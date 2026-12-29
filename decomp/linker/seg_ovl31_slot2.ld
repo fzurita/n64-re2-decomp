@@ -65,7 +65,7 @@ SECTIONS {
         build/matching/ovl31/w14_o2/ovl31_80169c00.o(.ovl31.text)
         build/matching/ovl31/auto/ovl31_80169f7c.o(.ovl31.text)
         build/matching/ovl31/auto/ovl31_80169f84.o(.ovl31.text)
-        build/res/ovl31_slot2/ovl31_text_000.o(.ovl31.text)
+        build/matching/ovl31/hard_h3_p8/ovl31_80169fb8.o(.ovl31.text)
         build/matching/ovl31/w14_o7/ovl31_8016a408.o(.ovl31.text)
         build/matching/ovl31/hard_h2_p8/ovl31_8016a87c.o(.ovl31.text)
         build/matching/ovl31/auto/ovl31_8016a8c0.o(.ovl31.text)
@@ -87,7 +87,7 @@ SECTIONS {
         build/matching/ovl31/hard_h3_p0/ovl31_8016bac8.o(.ovl31.text)
         build/matching/ovl31/w12_o1/ovl31_8016bdc4.o(.ovl31.text)
         build/matching/ovl31/w10_o2/ovl31_8016bf68.o(.ovl31.text)
-        build/res/ovl31_slot2/ovl31_text_001.o(.ovl31.text)
+        build/res/ovl31_slot2/ovl31_text_000.o(.ovl31.text)
     }
     .ovl31.data 0x80178ce0 : {
         build/matching/ovl31/hard_h3_p5/ovl31_801626c0.o(.rodata* .rdata*)

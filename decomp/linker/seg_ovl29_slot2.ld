@@ -50,7 +50,7 @@ SECTIONS {
         build/matching/ovl29/auto/ovl29_80168298.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_801683d0.o(.ovl29.text)
         build/matching/ovl29/w2_o0/ovl29_801683d8.o(.ovl29.text)
-        build/res/ovl29_slot2/ovl29_text_000.o(.ovl29.text)
+        build/matching/ovl29/hard_h3_p8/ovl29_801683f4.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_8016895c.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_80168990.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_80168998.o(.ovl29.text)
@@ -65,7 +65,7 @@ SECTIONS {
         build/matching/ovl29/w10_o0/ovl29_80169378.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_80169528.o(.ovl29.text)
         build/matching/ovl29/auto/ovl29_801695d0.o(.ovl29.text)
-        build/res/ovl29_slot2/ovl29_text_001.o(.ovl29.text)
+        build/res/ovl29_slot2/ovl29_text_000.o(.ovl29.text)
     }
     .ovl29.data 0x80176210 : {
         build/res/ovl29_slot2/ovl29_data_000.o(.ovl29.data)

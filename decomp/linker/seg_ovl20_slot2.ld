@@ -38,7 +38,7 @@ SECTIONS {
         build/matching/ovl20/w14_o2/ovl20_80165584.o(.ovl20.text)
         build/matching/ovl20/w14_o4/ovl20_80165954.o(.ovl20.text)
         build/matching/ovl20/w14_o6/ovl20_80165e1c.o(.ovl20.text)
-        build/res/ovl20_slot2/ovl20_text_000.o(.ovl20.text)
+        build/matching/ovl20/hard_h3_p8/ovl20_80166220.o(.ovl20.text)
         build/matching/ovl20/w10_o1/ovl20_801669bc.o(.ovl20.text)
         build/matching/ovl20/w14_o1/ovl20_80166b6c.o(.ovl20.text)
         build/matching/ovl20/auto/ovl20_80166e58.o(.ovl20.text)
@@ -51,16 +51,16 @@ SECTIONS {
         build/matching/ovl20/w10_o3/ovl20_8016796c.o(.ovl20.text)
         build/matching/ovl20/auto/ovl20_80167ae4.o(.ovl20.text)
         build/matching/ovl20/hard_h2_p0/ovl20_80167b18.o(.ovl20.text)
-        build/res/ovl20_slot2/ovl20_text_001.o(.ovl20.text)
+        build/res/ovl20_slot2/ovl20_text_000.o(.ovl20.text)
     }
     .ovl20.data 0x801749c0 : {
         build/matching/ovl20/w14_o6/ovl20_801637e8.o(.rodata* .rdata*)
         build/matching/ovl20/w14_o6/ovl20_80165e1c.o(.rodata* .rdata*)
-        build/res/ovl20_slot2/ovl20_data_000.o(.ovl20.data)
+        build/matching/ovl20/hard_h3_p8/ovl20_80166220.o(.rodata* .rdata*)
         build/matching/ovl20/w14_o6/ovl20_80166e9c.o(.rodata* .rdata*)
         build/matching/ovl20/w10_o3/ovl20_8016796c.o(.rodata* .rdata*)
         build/matching/ovl20/hard_h2_p0/ovl20_80167b18.o(.rodata* .rdata*)
-        build/res/ovl20_slot2/ovl20_data_001.o(.ovl20.data)
+        build/res/ovl20_slot2/ovl20_data_000.o(.ovl20.data)
     }
     /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.gnu.attributes) *(.pdr) *(.note*) *(.comment) *(.eh_frame) }
 }
