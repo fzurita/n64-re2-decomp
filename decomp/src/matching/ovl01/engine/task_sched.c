@@ -83,13 +83,13 @@ extern s32 D_80139b30;
 extern s32 D_80112bf0;
 extern s32 D_8010b6fc;
 
-extern void func_80006d30(void *, void *, s32);
-extern void func_80006d60(void *, s32, void *, void *, void *, s32);
-extern s32 func_80007010(void *);
-extern s32 func_800072e0(void);
-extern void func_80007300(s32);
-extern void func_8000c9e0(void *, void *, s32);
-extern void func_8000db90(void *);
+extern void osCreateMesgQueue(void *, void *, s32);
+extern void osCreateThread(void *, s32, void *, void *, void *, s32);
+extern s32 osGetThreadPri(void *);
+extern s32 os_disable_interrupts(void);
+extern void os_enable_interrupts(s32);
+extern void osRecvMesg(void *, void *, s32);
+extern void osStartThread(void *);
 extern void z104_stream_open_at(Ctx4cbf4 *, s32);
 extern void z104_stream_close(Ctx4cbf4 *, s32);
 extern void z104_inflate_buffer(Ctx4cbf4 *, s32, s32, s32);
@@ -104,7 +104,7 @@ void task_halt_forever(void) {
 void task_sched_init(void) {
     extern S_8010b328 D_8010b328;
 
-    func_80006d30(&D_80139b30, &D_80139b20, 1);
+    osCreateMesgQueue(&D_80139b30, &D_80139b20, 1);
     D_8010b328.f1BC = 4;
     D_8010b328.f384 = 5;
     D_8010b328.f1C0 = &D_800c24a0;
@@ -128,27 +128,27 @@ void task_sched_tick(void) {
         D_8010b328.cur = &D_8010b328.thr[i];
         switch (D_8010b328.cur->f0) {
         case 2: {
-            s32 mask = func_800072e0();
+            s32 mask = os_disable_interrupts();
             S_thr *t0 = D_8010b328.cur;
             S_thr *t1 = D_8010b328.cur;
             S_thr *t2 = D_8010b328.cur;
-            s32 pri = func_80007010(&D_80112bf0) + 1;
+            s32 pri = osGetThreadPri(&D_80112bf0) + 1;
             s32 id = t0->id;
             void *entry = t1->entry;
             void *stack = t2->stack;
-            func_80006d60(D_8010b328.cur->thread, id, entry, NULL, stack, pri);
-            func_80007300(mask);
+            osCreateThread(D_8010b328.cur->thread, id, entry, NULL, stack, pri);
+            os_enable_interrupts(mask);
         }
         case 4:
             D_8010b328.cur->f0 = 0x7F;
-            func_8000db90(D_8010b328.cur->thread);
-            func_8000c9e0(&D_80139b30, &msg, 1);
+            osStartThread(D_8010b328.cur->thread);
+            osRecvMesg(&D_80139b30, &msg, 1);
             break;
         case 1:
             if (--D_8010b328.cur->f2 <= 0) {
                 D_8010b328.cur->f0 = 0x7F;
-                func_8000db90(D_8010b328.cur->thread);
-                func_8000c9e0(&D_80139b30, &msg, 1);
+                osStartThread(D_8010b328.cur->thread);
+                osRecvMesg(&D_80139b30, &msg, 1);
             }
             break;
         }
@@ -202,25 +202,25 @@ S_4cd54 *task_spawn(s32 arg0, s32 arg1) {
 }
 
 void task_sleep(s16 arg0) {
-    extern void func_80007450(void *, s32, s32);
-    extern void func_8000dcb0(s32);
+    extern void osJamMesg(void *, s32, s32);
+    extern void osStopThread(s32);
     extern S_8010b328_u8 D_8010b328;
 
     D_8010b328.f390->f2 = arg0;
     D_8010b328.f390->f0 = 1;
-    func_80007450(&D_80139b30, 0, 0);
-    func_8000dcb0(0);
+    osJamMesg(&D_80139b30, 0, 0);
+    osStopThread(0);
 }
 
 void task_exit(void) {
     extern S D_8010b328;
-    extern s32 func_80007450();
-    extern s32 func_8000dcb0();
+    extern s32 osJamMesg();
+    extern s32 osStopThread();
 
     S *p = &D_8010b328;
     *p->unk390 = 0;
-    func_80007450(&D_80139b30, (((u32)p << 1) & 1U), 0);
-    func_8000dcb0(0);
+    osJamMesg(&D_80139b30, (((u32)p << 1) & 1U), 0);
+    osStopThread(0);
 }
 
 void task_kill(s32 arg0) {
@@ -230,8 +230,8 @@ void task_kill(s32 arg0) {
 }
 
 s32 task_chain(s32 arg0) {
-    extern s32 func_80007450();
-    extern s32 func_8000dcb0();
+    extern s32 osJamMesg();
+    extern s32 osStopThread();
     extern u16 D_8010b328;
 
     u16 *var_v0;
@@ -240,8 +240,8 @@ s32 task_chain(s32 arg0) {
     if ((*(s32 **)((s8 *)(&D_8010b328) + (0x390))) != NULL) {
         (*(s32 *)((s8 *)((*(s32 **)((s8 *)(&D_8010b328) + (0x390)))) + (0x1B8))) = arg0;
         (*(s16 *)((*(s32 **)((s8 *)(&D_8010b328) + (0x390))))) = 2;
-        func_80007450((s32) &D_80139b30, 0, 0);
-        var_v0 = func_8000dcb0(0);
+        osJamMesg((s32) &D_80139b30, 0, 0);
+        var_v0 = osStopThread(0);
     }
     return (s32) var_v0;
 }

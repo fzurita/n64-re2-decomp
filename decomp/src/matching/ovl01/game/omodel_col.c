@@ -854,13 +854,13 @@ extern s32 D_8010bf90;
 
 extern s32 gte_sqrt_u32(s32);
 extern void gte_mtx_mul_inplace(s32, MATRIX *);
-extern void func_80042824(MATRIX *, SVECTOR *, VECTOR *);
-extern void func_8000de9c(s32, void *, s32);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
+extern void memcpy(s32, void *, s32);
 extern s32 em_mgr_alloc_mesh_vtx_buf(void *, s32);
 extern s32 sca_check_object_collision(Obj4F *, s32, s32);
 extern void gte_mtx_to_n64_mtx(void *, void *);
-extern void func_8004226c(void *, void *, void *);
-extern void func_800424ec(s32, void *, void *);
+extern void gte_mul_matrix0_asm(void *, void *, void *);
+extern void gte_comp_matrix_asm(s32, void *, void *);
 extern void mirror_displace_mesh_normals(void *, void *);
 extern void camutil_calc_actor_lights(void *, void *);
 extern s32 geom2d_point_in_quad(void *, s32);
@@ -1081,7 +1081,7 @@ void col_update_actor_cylinders(Arg_4da40 *arg0, VECTOR *arg1) {
         sv.vx = p->f10;
         sv.vy = p->f14;
         sv.vz = p->f12;
-        func_80042824(&mat, &sv, &v);
+        gte_apply_matrix_asm(&mat, &sv, &v);
         p->f1C = v.vx;
         p->f1E = v.vz;
         p->x = arg1->vx + v.vx;
@@ -2175,7 +2175,7 @@ void omodel_init_slot(s32 arg0, Arg4f9f0 *arg1) {
 
         sub->f04 = s0;
         if (e->fC0 != 0) {
-            func_8000de9c(e->fC0, s0->f00, s0->f0E * 16);
+            memcpy(e->fC0, s0->f00, s0->f0E * 16);
         }
         i = s0->f0E;
         vp = s0->f00;
@@ -2452,12 +2452,12 @@ void omodel_render_all(void) {
         }
 
         gte_rot_matrix_yxz(obj->f_64, obj->f_14);
-        func_800424ec(obj->f_70, obj->f_14, obj->f_44);
+        gte_comp_matrix_asm(obj->f_70, obj->f_14, obj->f_44);
         if (obj->f_8 == 2) {
             obj->f_5C -= 0x384;
         }
         camutil_calc_actor_lights(obj->f_78, &obj->f_58);
-        func_8004226c(&D_800e905c, obj->f_44, sp10);
+        gte_mul_matrix0_asm(&D_800e905c, obj->f_44, sp10);
         if (i == 2) {
             D_8010bc2c++;
         }

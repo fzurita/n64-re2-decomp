@@ -37,10 +37,10 @@ extern u32 D_80112a18;
 extern s32 z104_alloc_init();
 extern s32 z104_free_block();
 extern void arena_free_intsafe();
-extern s32 func_8000319c(ZStreamCtx *, u8 *, s32);
+extern s32 inflateInit_(ZStreamCtx *, u8 *, s32);
 extern void task_sleep(s32);
-extern u32 func_800031c4(ZStreamCtx *, s32);
-extern void func_80002fe8(ZStreamCtx *);
+extern u32 inflate(ZStreamCtx *, s32);
+extern void inflateEnd(ZStreamCtx *);
 extern void *memcpy(void *, const void *, u32);
 extern void romdma_read_sync_swapped_args(u32, void *, u32);
 u32 z104_refill_input(ZCtx472c *ctx);
@@ -89,7 +89,7 @@ s32 z104_inflate_buffer(ZStreamCtx *arg0, s32 arg1, u8 * arg2, s32 arg3) {
     arg0->unk_3c = arg3;
     arg0->unk_48 = arg3;
     arg0->unk_0c = arg0->unk_50;
-    func_8000319c(arg0, &D_80011860, 0x38);
+    inflateInit_(arg0, &D_80011860, 0x38);
     while (1) {
         s32 cond = (D_80132110 != 0 && D_80112a18 != 0);
         if (cond) {
@@ -102,14 +102,14 @@ s32 z104_inflate_buffer(ZStreamCtx *arg0, s32 arg1, u8 * arg2, s32 arg3) {
         if (z104_refill_input(arg0) == 0) {
             break;
         }
-        arg0->unk_40 = func_800031c4(arg0, 0);
+        arg0->unk_40 = inflate(arg0, 0);
         z104_advance_output(arg0);
         if (arg0->unk_40 != 0) {
             break;
         }
     }
     while (arg0->unk_38 == 0) {
-        arg0->unk_40 = func_800031c4(arg0, 4);
+        arg0->unk_40 = inflate(arg0, 4);
         if (z104_advance_output(arg0) == 0) {
             break;
         }
@@ -117,7 +117,7 @@ s32 z104_inflate_buffer(ZStreamCtx *arg0, s32 arg1, u8 * arg2, s32 arg3) {
             break;
         }
     }
-    func_80002fe8(arg0);
+    inflateEnd(arg0);
     if (arg0->unk_38 == 0 && arg0->unk_40 < 2U) {
         arg0->unk_40 = 0;
     }

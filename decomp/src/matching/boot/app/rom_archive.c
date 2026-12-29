@@ -44,9 +44,9 @@ extern u8 *D_800c52d8;
 
 extern s32 *rom_get_segment_entry(s32);
 extern u8 *arena_alloc_top_down(s32);
-extern s32 func_800b3704(u32, s32, s32, u8, s32, s32, s32);
-extern s32 func_800b431c();
-extern s32 func_800b43a0();
+extern s32 speech_player_play(u32, s32, s32, u8, s32, s32, s32);
+extern s32 speech_player_stop();
+extern s32 speech_player_is_playing();
 extern void z104_stream_open_default(void *);
 extern void z104_stream_close(void *, s32);
 extern s32 z104_inflate_buffer(void *, u32, void *, s32);
@@ -110,15 +110,15 @@ void rom_voice_play(s32 arg0, s32 arg1) {
     D_80012884 = 1;
     val = D_8012a718[arg1];
     if (val & 0x8000) {
-        D_80012878 = func_800b3704(val & 0x7fff, 8000, 127, (u8)((u32)(D_80012888 * D_8012a28f) / 100U), 63, 0, 0);
+        D_80012878 = speech_player_play(val & 0x7fff, 8000, 127, (u8)((u32)(D_80012888 * D_8012a28f) / 100U), 63, 0, 0);
     } else {
-        D_80012878 = func_800b3704(val, 16000, 127, (u8)((u32)(D_80012888 * D_8012a28f) / 100U), 63, 0, 0);
+        D_80012878 = speech_player_play(val, 16000, 127, (u8)((u32)(D_80012888 * D_8012a28f) / 100U), 63, 0, 0);
     }
 }
 
 void rom_voice_stop(void) {
-    if (func_800b43a0(D_80012878) & 0xFF) {
-        func_800b431c(D_80012878);
+    if (speech_player_is_playing(D_80012878) & 0xFF) {
+        speech_player_stop(D_80012878);
     }
     D_80012884 = 3;
 }
@@ -147,7 +147,7 @@ void rom_voice_stub_sync(void) {
 }
 
 void rom_voice_state_wait_end(void) {
-    if (!(func_800b43a0(D_80012878) & 0xFF)) {
+    if (!(speech_player_is_playing(D_80012878) & 0xFF)) {
         D_80012884 = 3;
     }
 }

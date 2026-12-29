@@ -213,10 +213,10 @@ extern s32 fade_is_channel_done();
 extern void task_exit(void);
 extern f32 sndmgr_queue_sfx_3d();
 extern s32 t64rq_unregister_tex_range();
-extern void func_8000d3d0(char *, void *, s32, s32, s32, s32, s32, s32);
+extern void sprintf(char *, void *, s32, s32, s32, s32, s32, s32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
-extern void func_800424ec(s32, void *, void *);
+extern void gte_comp_matrix_asm(s32, void *, void *);
 extern void msg_printf_small(s32, s32, s32, s32, char *);
 extern void t64rq_enqueue_static_model(void *);
 extern f32 sqrtf(f32);
@@ -433,7 +433,7 @@ void doortrans_render_objects(void) {
         D_80132114 = diff;
     }
     if (D_800c4eac != 0) {
-        func_8000d3d0(buf, &D_800ba42c, D_8012bafc, D_8011253c[0], D_8011253c[1], D_8011253c[2], D_8011253c[3], D_8011253c[4]);
+        sprintf(buf, &D_800ba42c, D_8012bafc, D_8011253c[0], D_8011253c[1], D_8011253c[2], D_8011253c[3], D_8011253c[4]);
         msg_printf_small(0x32, 0x23, 0, 0, buf);
     }
     six = 6; D_8012483c = six;
@@ -441,7 +441,7 @@ void doortrans_render_objects(void) {
     do {
         if (p->f0 != 0) {
             gte_rot_matrix_yxz(p->f64, p->f14);
-            func_800424ec(p->f70, p->f14, p->f44);
+            gte_comp_matrix_asm(p->f70, p->f14, p->f44);
             gte_mtx_to_n64_mtx(p->f44, p->fE0);
             t64rq_enqueue_static_model(p->f78);
         }

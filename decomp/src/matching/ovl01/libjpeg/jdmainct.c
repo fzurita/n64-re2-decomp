@@ -78,9 +78,9 @@ METHODDEF void
 process_data_context_main (j_decompress_ptr cinfo,
 			   JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 			   JDIMENSION out_rows_avail);
-extern s32 func_8002a570();
-extern s32 func_8002aac8();
-extern s32 func_8002a900(Ctx *);
+GLOBAL void make_funny_pointers (j_decompress_ptr cinfo);
+GLOBAL void process_data_simple_main (j_decompress_ptr cinfo, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail);
+GLOBAL void set_bottom_pointers (j_decompress_ptr cinfo);
 void jdmainct_process_data_context(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3);
 
 #define JPEG_INTERNALS
@@ -232,12 +232,12 @@ void jdmainct_start_pass(void *arg0, s32 arg1) {
         if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
             if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (8))) != 0) {
                 (*(s32 **)((s8 *)(temp_s0) + (4))) = &jdmainct_process_data_context;
-                func_8002a570();
+                make_funny_pointers((j_decompress_ptr)arg0);
                 (*(s32 *)((s8 *)(temp_s0) + (0x44))) = 0;
                 (*(s32 *)((s8 *)(temp_s0) + (0x48))) = 0;
                 (*(s32 *)((s8 *)(temp_s0) + (0x50))) = 0;
             } else {
-                (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002aac8;
+                (*(s32 **)((s8 *)(temp_s0) + (4))) = &process_data_simple_main;
             }
             (*(s32 *)((s8 *)(temp_s0) + (0x34))) = 0;
             (*(s32 *)((s8 *)(temp_s0) + (0x38))) = 0;
@@ -305,7 +305,7 @@ void jdmainct_process_data_context(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3) {
         s0->f38 = 0;
         s0->f4c = arg0->f10c - 1;
         if (s0->f50 == arg0->f110) {
-            func_8002a900(arg0);
+            set_bottom_pointers(arg0);
         }
         s0->f48 = 1;
     case 1:

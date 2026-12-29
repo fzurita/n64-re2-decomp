@@ -25,7 +25,7 @@ typedef struct CInfo28f04 {
 extern s32 D_800b6b30;
 
 extern s32 rom_archive_load_entry();
-extern void func_8002cfdc(void);
+extern void jpeg_resync_to_restart(void);
 
 void jdatasrc_init_source(void *arg0) {
     (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (0x24))) = 1;
@@ -90,7 +90,7 @@ void jpeg_rom_src(CInfo28f04 *arg0, s32 arg1) {
     s0->f08 = jdatasrc_init_source;
     s0->f0C = jdatasrc_fill_input_buffer;
     s0->f10 = jdatasrc_skip_input_data;
-    s0->f14 = func_8002cfdc;
+    s0->f14 = jpeg_resync_to_restart;
     s0->f18 = jdatasrc_term_source;
     s0->f1C = arg1;
     s0->f04 = 0;

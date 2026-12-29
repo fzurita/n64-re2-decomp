@@ -665,7 +665,7 @@ extern s32 actor_check_struggle_input(void);
 extern s32 pl_apply_damage(s32, s32);
 extern s32 shadow_set_slot_color();
 extern void gte_rot_matrix_yxz(void *, MATRIX *);
-extern void func_800424ec(MATRIX *, void *, MATRIX *);
+extern void gte_comp_matrix_asm(MATRIX *, void *, MATRIX *);
 extern s32 sca_get_box_edge_dir();
 void crow_update_shadow_scale(void *arg0);
 void crow_detach_part_gib(void *arg0, s32 arg1);
@@ -2614,8 +2614,8 @@ void crow_sync_perch_pos(Obj_ovl13_80165bc4 *arg0) {
     u8 *base = arg0->f234;
 
     gte_rot_matrix_yxz(&arg0->f64, m);
-    func_800424ec(m, base + 8, &mat);
-    func_800424ec(&mat, base + 0x1030, &mat);
+    gte_comp_matrix_asm(m, base + 8, &mat);
+    gte_comp_matrix_asm(&mat, base + 0x1030, &mat);
     *(s32 *)((u8 *)arg0 + 0x28) -= mat.t[0] - *(s32 *)(base + 0x1074);
     *(s32 *)((u8 *)arg0 + 0x30) -= mat.t[2] - *(s32 *)(base + 0x107C);
 }

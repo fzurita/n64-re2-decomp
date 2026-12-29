@@ -517,14 +517,14 @@ extern void blk_path_update_enemy_route();
 extern s32 skin_update_and_draw_part();
 extern void shadow_alloc_slot(void *, s32, u32, s32, void *);
 extern s32 skin_init_single_joint_part(void *, s32);
-extern void func_80042824(MATRIX *, SVECTOR *, VECTOR *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s32 geom2d_point_in_quad();
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 actor_within_xz_dist(void *, void *, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern s32 pl_apply_damage(s32, s32);
-extern s32 func_8004226c();
+extern s32 gte_mul_matrix0_asm();
 extern void mirror_post_pass_noop(void *, s32);
 extern s32 actor_set_defeated_flag(void *);
 extern s32 skelanim_step_mtx_keyframe();
@@ -952,7 +952,7 @@ void g_adult_walk_think(Work *arg0) {
     sp10.vx = 0x7D0;
     sp10.vy = 0;
     sp10.vz = 0;
-    func_80042824(&sp28, &sp10, &sp18);
+    gte_apply_matrix_asm(&sp28, &sp10, &sp18);
     sp18.vx += arg0->f28;
     sp18.vz += arg0->f30;
     if (D_800c76b0.f19A76 < 5U && arg0->f2B4 == 0 && sca_check_actor_collision(&sp18, 0x190, 1 << (s16)(arg0->f25E / -1800), 0x400) == 0) {
@@ -1911,7 +1911,7 @@ void g_adult_spawn_spark_fx(EnemyWork *arg0, u8 arg1) {
 }
 
 void g_adult_update_blood_spray(Work_u31 *arg0) {
-    extern void func_8004276c(MATRIX_u31 *, SVECTOR_u31 *, SVECTOR_u31 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX_u31 *, SVECTOR_u31 *, SVECTOR_u31 *);
 
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(u32, s32, void *, SVECTOR_u31 *);
@@ -1940,12 +1940,12 @@ void g_adult_update_blood_spray(Work_u31 *arg0) {
 
         v1.vx = -(arg0->f2C0 * 200) - 200;
         v1.vy = 200;
-        func_8004276c(&mtx, &v1, &v2);
+        gte_apply_matrix_sv_asm(&mtx, &v1, &v2);
 
         v1.vx = -200;
         v1.vy = 0;
         v1.vz = 0;
-        func_8004276c(&mtx, &v1, &v3);
+        gte_apply_matrix_sv_asm(&mtx, &v1, &v3);
 
         {
             Part_u31 *p = arg0->f234;
@@ -2004,7 +2004,7 @@ void g_adult_damage(Work_u1 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(u32, s32, void *, SVECTOR_u1_2 *);
     extern void gte_rot_matrix_yxz(SVECTOR_u1_2 *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR_u1_2 *, SVECTOR_u1_2 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u1_2 *, SVECTOR_u1_2 *);
     extern GameState_u1 D_800c76b0;
     extern void (*ovl20_D_80168024[][9])(Work_u1 *, s32, s32);
 
@@ -2027,7 +2027,7 @@ void g_adult_damage(Work_u1 *arg0, s32 arg1, s32 arg2) {
                 sv.vx = 0x1F4;
                 sv.vy = 0xC8;
             }
-            func_8004276c(&mat, &sv, &sv);
+            gte_apply_matrix_sv_asm(&mat, &sv, &sv);
             sv.vx += *(s16 *)(p + 0x4E);
             sv.vy += *(s16 *)(p + 0x52);
             sv.vz += *(s16 *)(p + 0x56);
@@ -2136,7 +2136,7 @@ void g_adult_arm_sever_react(u8 *arg0, s32 arg1, s32 arg2) {
         actor_apply_local_vel_xz(arg0, 0);
         {
             u8 *p = *(u8 **)(arg0 + 0x234);
-            func_8004226c(p + 0x1B0, p + 0xD40, p + 0xD70);
+            gte_mul_matrix0_asm(p + 0x1B0, p + 0xD40, p + 0xD70);
         }
         break;
     case 2:

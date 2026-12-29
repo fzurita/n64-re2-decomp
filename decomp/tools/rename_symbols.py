@@ -354,15 +354,12 @@ def main():
                     if old not in new_ld:
                         continue
                     v = new_ld.pop(old)
-                    if new in future_elf_defs:
-                        if future_elf_defs[new] != v:
-                            sys.exit(f"ERROR: VMA mismatch for alias {old}={hex(v)} vs ELF {new}={hex(future_elf_defs[new])}")
-                        ld_removed += 1
-                    elif new in new_ld:
+                    if new in new_ld:
                         if new_ld[new] != v:
                             sys.exit(f"ERROR: VMA mismatch for ld alias {old}={hex(v)} vs {new}={hex(new_ld[new])}")
                         ld_removed += 1
                     else:
+                        # Keep PROVIDE(new = v) so cross-blob links (boot <-> ovl01 <-> ovl02..38) resolve!
                         new_ld[new] = v
                         ld_renamed += 1
                 if not args.dry_run and (ld_renamed or ld_removed):

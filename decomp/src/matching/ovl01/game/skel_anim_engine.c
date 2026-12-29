@@ -474,7 +474,7 @@ extern void mirror_displace_mesh_normals(s32, Obj88B5C *);
 extern void t64rq_enqueue_skinned_part(Obj88B5C *, s32, s32);
 extern u8 actor_rand_u8(void);
 extern void esp_spawn_basic(u32, s32, MATRIX *, s32);
-extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern s32 sca_check_actor_collision(s32 *, s32, s32, s32);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern void gte_mtx_orthonormalize_y_alt();
@@ -491,8 +491,8 @@ s32 skelanim_unpack_blend_mtx(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3);
 void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) {
     extern void gte_mtx_scale(MATRIX *, VECTOR *);
     extern void gte_rot_matrix_yxz(void *, MATRIX *);
-    extern void func_8004226c(void *, MATRIX *, MATRIX *);
-    extern void func_800424ec(void *, MATRIX *, MATRIX *);
+    extern void gte_mul_matrix0_asm(void *, MATRIX *, MATRIX *);
+    extern void gte_comp_matrix_asm(void *, MATRIX *, MATRIX *);
     extern s32 geom2d_point_in_quad(s32, s32);
     extern S_c76b0 D_800c76b0;
 
@@ -506,9 +506,9 @@ void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) 
             mat.t[0] = arg0->f14.t[0];
             mat.t[1] = arg0->f14.t[1];
             mat.t[2] = arg0->f14.t[2];
-            func_800424ec(arg0->f70, &mat, &arg0->f14);
+            gte_comp_matrix_asm(arg0->f70, &mat, &arg0->f14);
         } else {
-            func_8004226c(arg0->f70, &mat, &arg0->f14);
+            gte_mul_matrix0_asm(arg0->f70, &mat, &arg0->f14);
         }
     } else {
         gte_rot_matrix_yxz(arg0->f64, &arg0->f14);
@@ -549,9 +549,9 @@ void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) 
 
 void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3) {
     extern void gte_mtx_scale(MATRIX *, VECTOR_u1 *);
-    extern void func_8004226c(MATRIX *, MATRIX *, MATRIX *);
-    extern void func_80042454(MATRIX *, MATRIX *);
-    extern void func_800424ec(s32, MATRIX *, MATRIX *);
+    extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
+    extern void gte_mul_matrix2_asm(MATRIX *, MATRIX *);
+    extern void gte_comp_matrix_asm(s32, MATRIX *, MATRIX *);
     extern s32 geom2d_point_in_quad(void *, s32);
     extern SysC76B0 D_800c76b0;
     extern MATRIX D_800e9048;
@@ -572,7 +572,7 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
         }
     }
     if (!(arg2 & 0x40)) {
-        func_800424ec(f64, am, arg3);
+        gte_comp_matrix_asm(f64, am, arg3);
     }
     if (arg2 & 0x800) {
         s32 w4, t0;
@@ -591,12 +591,12 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
         mat.m.t[1] = (arg1->mat.m.t[1] * arg1->parent->sy) >> 12;
         mat.m.t[2] = (arg1->mat.m.t[2] * arg1->parent->sz) >> 12;
         mat.w[4] = w4;
-        func_800424ec(f64, &mat.m, arg3);
+        gte_comp_matrix_asm(f64, &mat.m, arg3);
     }
     if (arg2 & 0x20) {
         skelanim_step_detached_limb(arg1, arg3);
     }
-    func_80042454(arg3, &mat.m);
+    gte_mul_matrix2_asm(arg3, &mat.m);
     if (arg2 & 0x400) {
         vec.vx = arg1->sx;
         vec.vy = arg1->sy;
@@ -626,7 +626,7 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
             srow += 3;
         } while (--i != -1);
         gte_mtx_scale(&mat.m, &vec);
-        func_8004226c(&mat.m, arg3, &mat.m);
+        gte_mul_matrix0_asm(&mat.m, arg3, &mat.m);
         *(Vec4 *)&mat.m.t[0] = *(Vec4 *)&arg3->t[0];
     }
     if (geom2d_point_in_quad(arg1->f_0x4C, D_800c76b0.f_0x18290) == 0) {
@@ -652,8 +652,8 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
 }
 
 void skelanim_update_culled_bone(s32 arg0, Arg88e34 *arg1, s32 arg2, s32 arg3) {
-    extern void func_80042454(s32, void *);
-    extern void func_800424ec(s32, void *, s32);
+    extern void gte_mul_matrix2_asm(s32, void *);
+    extern void gte_comp_matrix_asm(s32, void *, s32);
 
     s32 sp10[12];
     s32 *p = arg1->f12C;
@@ -668,9 +668,9 @@ void skelanim_update_culled_bone(s32 arg0, Arg88e34 *arg1, s32 arg2, s32 arg3) {
         }
     }
     if (!(arg2 & 0x40)) {
-        func_800424ec(f64, f8, arg3);
+        gte_comp_matrix_asm(f64, f8, arg3);
     }
-    func_80042454(arg3, sp10);
+    gte_mul_matrix2_asm(arg3, sp10);
     if (arg2 & 8) {
         skelanim_step_flying_part(arg1);
         return;
@@ -1000,7 +1000,7 @@ void skelanim_step_detached_limb(Obj897d4 *arg0, MATRIX *arg1) {
         gte_rot_matrix_yxz(&sv, &m1);
         sv.vx = arg0->vz;
         sv.vy = arg0->vy;
-        func_8004276c(&m1, &sv, (SVECTOR *)&arg0->vx);
+        gte_apply_matrix_sv_asm(&m1, &sv, (SVECTOR *)&arg0->vx);
         arg0->state = 3;
         arg0->f112 = 15;
     }
@@ -1076,7 +1076,7 @@ void skelanim_step_flying_part(Arg_89a98 *arg0) {
     }
     sv.vx = arg0->f134;
     sv.vy = 0;
-    func_8004276c(&mat, &sv, &out);
+    gte_apply_matrix_sv_asm(&mat, &sv, &out);
     arg0->f4C += out.vx;
     arg0->f54 += out.vz;
 }

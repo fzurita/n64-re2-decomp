@@ -532,7 +532,7 @@ extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void skin_update_and_draw_torso();
 extern u32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
 extern void re2_memset(void *, s32, s32);
 extern s32 actor_same_facing_hemi(s32, PlayerObj *);
@@ -1652,14 +1652,14 @@ u32 partner_ai_pick_closer_offset(s16 arg0, s32 arg1, s32 arg2, SVECTOR *arg3) {
     in.vx = arg0;
     in.vz = 0;
     in.vy = 0;
-    func_8004276c(&mtx, &in, &out1);
+    gte_apply_matrix_sv_asm(&mtx, &in, &out1);
     dx = D_800c76b0.f18288->f2A - (D_800c76b0.f19AAA + out1.vx);
     dz = D_800c76b0.f18288->f32 - (D_800c76b0.f19AB2 + out1.vz);
     d1 = gte_sqrt_u32(dx * dx + dz * dz);
 
     rot.vy = D_800c76b0.f19AE6 + arg2;
     gte_rot_matrix_yxz(&rot, &mtx);
-    func_8004276c(&mtx, &in, &out2);
+    gte_apply_matrix_sv_asm(&mtx, &in, &out2);
     dx = D_800c76b0.f18288->f2A - (D_800c76b0.f19AAA + out2.vx);
     dz = D_800c76b0.f18288->f32 - (D_800c76b0.f19AB2 + out2.vz);
     d2 = gte_sqrt_u32(dx * dx + dz * dz);

@@ -194,7 +194,7 @@ extern void camutil_extract_euler_angles(void *, void *, void *, SVECTOR_u2 *);
 extern s32 pad_rumble_add_small();
 extern s32 pad_rumble_add_ramp();
 extern s32 pl_apply_damage();
-extern void func_8004276c(void *, void *, SVECTOR_u1 *);
+extern void gte_apply_matrix_sv_asm(void *, void *, SVECTOR_u1 *);
 void alligator_spawn_blood_spray(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void alligator_spawn_shotgun_blood(void *arg0);
 void alligator_spawn_elemental_fx(Work_u12 *arg0, s32 arg1, s32 arg2);
@@ -639,7 +639,7 @@ void alligator_spawn_esp_part(Work_u1 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
     Part_u1 *p;
 
     p = &arg0->f234[arg5];
-    func_8004276c(&p->mat, arg6, &sp10);
+    gte_apply_matrix_sv_asm(&p->mat, arg6, &sp10);
     sp10.vx += p->f4E;
     sp10.vy += p->f52;
     sp10.vz += p->f56;

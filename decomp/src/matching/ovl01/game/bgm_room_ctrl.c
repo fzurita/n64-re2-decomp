@@ -207,17 +207,17 @@ extern s32 D_80119d84;
 extern s32 rom_archive_get_entry_addr(s32);
 extern s32 rom_archive_get_unpacked_size(s32);
 extern void *arena_alloc_top_down(s32);
-extern void func_800aa4f8(void *, void *, void *, void *, void *, f32, f32, f32, s32, s32);
-extern s32 func_800ab580(s32, s32, s32, s32, s32, s32);
-extern void func_800b2694(S_80119db8 *);
-extern void func_800b3f54(s32, s32);
-extern void func_800b40c4(s32);
+extern void sndAddListener(void *, void *, void *, void *, void *, f32, f32, f32, s32, s32);
+extern s32 sndInit(s32, s32, s32, s32, s32, s32);
+extern void sndAddStudioInput(S_80119db8 *);
+extern void speech_player_set_bank(s32, s32);
+extern void speech_player_init(s32);
 extern void se_bank_pop_all_groups(void);
 extern void bgmseq_release_slot(s32);
 extern void bgmseq_stop_slot(s32);
-extern void func_800b202c(s32, s32, s32);
+extern void sndVolume(s32, s32, s32);
 extern s32 rom_cd_stub_set_mode();
-extern s32 func_800b2138();
+extern s32 sndOutputMode();
 extern void task_sleep(s32);
 extern void se_bank_remove_group(s32, s32);
 extern s32 sndmgr_load_main_bgm(void);
@@ -243,11 +243,11 @@ void bgm_ctrl_init_sound_engine(void) {
     for (i = 0xE; i >= 0; i--) {
         D_8011a37c[i].f28 = 0;
     }
-    if (func_800ab580(0x5622, 0x20, 0x18, 0xE, 0x3E8, 0x180000) != 0) {
+    if (sndInit(0x5622, 0x20, 0x18, 0xE, 0x3E8, 0x180000) != 0) {
         while (1) {
         }
     }
-    func_800b40c4(1);
+    speech_player_init(1);
     D_80119db8.f0 = 0xA0;
     D_80119db8.f1A = 2;
     D_80119db8.f1B = 0x64;
@@ -260,7 +260,7 @@ void bgm_ctrl_init_sound_engine(void) {
     D_80119db8.f4 = 0x9D;
     D_80119db8.f12 = 0x64;
     D_80119db8.f13 = 0x64;
-    func_800b2694(&D_80119db8);
+    sndAddStudioInput(&D_80119db8);
     D_8011a714 = (u32)arena_alloc_top_down(rom_archive_get_unpacked_size(0x7BC) + rom_archive_get_unpacked_size(0x7BD) + rom_archive_get_unpacked_size(0x7BE) + 0x30);
     if (D_8011a714 & 0xF) {
         D_8011a714 = (D_8011a714 + 0xF) & ~0xF;
@@ -281,8 +281,8 @@ void bgm_ctrl_init_sound_engine(void) {
         D_8011a714 = (D_8011a714 + 0xF) & ~0xF;
     }
     D_8011a704 = rom_archive_get_entry_addr(0x7BF);
-    func_800b3f54(rom_archive_get_entry_addr(0x7BB), 0);
-    func_800aa4f8(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 5000.0f, 20000.0f, 20000.0f, 0, 0x7F);
+    speech_player_set_bank(rom_archive_get_entry_addr(0x7BB), 0);
+    sndAddListener(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 5000.0f, 20000.0f, 20000.0f, 0, 0x7F);
     bgm_ctrl_reset_channels_and_mode();
 }
 
@@ -300,7 +300,7 @@ void bgm_ctrl_stop_all_and_unload(void) {
 
     u32 i;
 
-    func_800b202c(0x7F, 0, 0xFF);
+    sndVolume(0x7F, 0, 0xFF);
     D_8011a290 = 0;
     D_80119e78 = 0;
     D_8011a28e = 0;
@@ -439,10 +439,10 @@ void bgm_ctrl_set_stereo_mode(u8 arg0) {
     s32 var_a0;
 
     if (arg0) {
-        func_800b2138(1);
+        sndOutputMode(1);
         var_a0 = 0;
     } else {
-        func_800b2138(0);
+        sndOutputMode(0);
         var_a0 = 1;
     }
     rom_cd_stub_set_mode(var_a0);

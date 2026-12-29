@@ -710,7 +710,7 @@ extern void sndmgr_queue_sfx_3d(s32, void *);
 extern s32 skin_alloc_joint_blend_bufs();
 extern s32 skin_blend_joint_vertices();
 extern s32 skin_submit_scaled_part_dl();
-extern s32 func_800424ec();
+extern s32 gte_comp_matrix_asm();
 extern s32 morph_anim_eval_verts_only();
 extern s32 actor_within_xz_dist();
 extern void actor_scroll_part_tex_uv(Part32_u2 *, s16, s16, s32);
@@ -1669,7 +1669,7 @@ void birkin_g5_damage_dispatch(Work_u1 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(u32, s32, void *, SVECTOR *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
     extern void sndmgr_queue_actor_sfx(s32, Work_u1 *);
 
@@ -1687,7 +1687,7 @@ void birkin_g5_damage_dispatch(Work_u1 *arg0, s32 arg1, s32 arg2) {
         gte_rot_matrix_yxz(&sv1, &mat);
         sv1.vx = 0x1000;
         sv1.vy = 0;
-        func_8004276c(&mat, &sv1, &sv1);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv1);
         hit = 0;
         if (sv1.vx < -0x40 && arg0->f04.b.b1 != 0x10 && (arg0->f04.b.b1 < 9 || arg0->f04.b.b1 > 0xC)) {
             u32 r;
@@ -1807,7 +1807,7 @@ void birkin_g5_death_dispatch(u8 *arg0, s32 arg1, s32 arg2) {
 
 void birkin_g5_death_collapse(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
 
     extern s32 esp_spawn_basic();
     extern void gte_rot_matrix_yxz(void *, void *);
@@ -1836,7 +1836,7 @@ void birkin_g5_death_collapse(u8 *arg0, s32 arg1, s32 arg2) {
         gte_rot_matrix_yxz(&sp18, &sp20);
         sp18.vx = 0x1000;
         sp18.vy = 0;
-        func_8004276c(&sp20, &sp18, &sp18);
+        gte_apply_matrix_sv_asm(&sp20, &sp18, &sp18);
         flag = 0;
         if (sp18.vx < -0x40) {
             u8 c = *(u8 *)(arg0 + 5);
@@ -2183,10 +2183,10 @@ void birkin_g5_step_morph(void *arg0) {
     temp_s0 = (*(s32 *)((s8 *)(arg0) + (0x234)));
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, temp_s1);
     temp_s1_2 = temp_s0 + 0x38;
-    func_800424ec(temp_s1, temp_s0 + 8, temp_s1_2);
-    func_800424ec(temp_s1_2, temp_s0 + 0x180, temp_s0 + 0x1B0);
-    func_800424ec(temp_s1_2, temp_s0 + 0x2F8, temp_s0 + 0x328);
-    func_800424ec(temp_s1_2, temp_s0 + 0x470, temp_s0 + 0x4A0);
+    gte_comp_matrix_asm(temp_s1, temp_s0 + 8, temp_s1_2);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0x180, temp_s0 + 0x1B0);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0x2F8, temp_s0 + 0x328);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0x470, temp_s0 + 0x4A0);
     skin_blend_joint_vertices(arg0, temp_s0, &ovl32_D_8016731c);
     skin_blend_joint_vertices(arg0, temp_s0, &ovl32_D_80167388);
     skin_submit_scaled_part_dl(arg0, temp_s0);

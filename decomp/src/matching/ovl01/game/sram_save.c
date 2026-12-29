@@ -37,12 +37,12 @@ extern s32 D_80132158;
 extern s32 D_8013215c;
 extern S9c1e0 *D_8001290c;
 
-extern void func_80006650(void *, s32);
-extern s32 func_80006f60(void *, OSIoMesg *, s32);
-extern void func_80007320(void *, s32);
-extern s32 func_8000c9e0(void *, void *, s32);
-extern s32 func_8000cd40(s32);
-extern void func_80006d30(void *, void *, s32);
+extern void bzero(void *, s32);
+extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
+extern void osInvalDCache(void *, s32);
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSetIntMask(s32);
+extern void osCreateMesgQueue(void *, void *, s32);
 s32 sram_read_or_format(s32 *arg0);
 s32 sram_write_and_verify(s32 *arg0);
 void sram_init_pi_handle(S9c1e0 *arg0);
@@ -69,9 +69,9 @@ s32 sram_read_or_format(s32 *arg0) {
     sram_init_pi_handle(&D_8013215c);
 
     {
-        s32 saved = func_8000cd40(1);
-        func_80007320(arg0, 0x8000);
-        func_8000cd40(saved);
+        s32 saved = osSetIntMask(1);
+        osInvalDCache(arg0, 0x8000);
+        osSetIntMask(saved);
     }
 
     io.pri = 0;
@@ -79,17 +79,17 @@ s32 sram_read_or_format(s32 *arg0) {
     io.dramAddr = arg0;
     io.devAddr = 0x08000000;
     io.size = 0x8000;
-    func_80006f60(&D_8013215c, &io, 0);
-    func_8000c9e0(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&D_8013215c, &io, 0);
+    osRecvMesg(&D_80132140, &D_80132158, 1);
 
     if (*arg0 != 0x42494F32) {
-        func_80006650(arg0, 0x8000);
+        bzero(arg0, 0x8000);
         *arg0 = 0x42494F32;
 
         {
-            s32 saved = func_8000cd40(1);
-            func_80007320(arg0, 0x8000);
-            func_8000cd40(saved);
+            s32 saved = osSetIntMask(1);
+            osInvalDCache(arg0, 0x8000);
+            osSetIntMask(saved);
         }
 
         io.pri = 0;
@@ -97,15 +97,15 @@ s32 sram_read_or_format(s32 *arg0) {
         io.dramAddr = arg0;
         io.devAddr = 0x08000000;
         io.size = 0x8000;
-        func_80006f60(&D_8013215c, &io, 1);
-        func_8000c9e0(&D_80132140, &D_80132158, 1);
+        osEPiStartDma(&D_8013215c, &io, 1);
+        osRecvMesg(&D_80132140, &D_80132158, 1);
 
-        func_80006650(arg0, 0x8000);
+        bzero(arg0, 0x8000);
 
         {
-            s32 saved = func_8000cd40(1);
-            func_80007320(arg0, 0x8000);
-            func_8000cd40(saved);
+            s32 saved = osSetIntMask(1);
+            osInvalDCache(arg0, 0x8000);
+            osSetIntMask(saved);
         }
 
         io.pri = 0;
@@ -113,8 +113,8 @@ s32 sram_read_or_format(s32 *arg0) {
         io.dramAddr = arg0;
         io.devAddr = 0x08000000;
         io.size = 0x8000;
-        func_80006f60(&D_8013215c, &io, 0);
-        func_8000c9e0(&D_80132140, &D_80132158, 1);
+        osEPiStartDma(&D_8013215c, &io, 0);
+        osRecvMesg(&D_80132140, &D_80132158, 1);
 
         if (*arg0 != 0x42494F32) {
             return -2;
@@ -130,25 +130,25 @@ s32 sram_write_and_verify(s32 *arg0) {
 
     *arg0 = 0x42494F32;
     sram_init_pi_handle(&D_8013215c);
-    mask = func_8000cd40(1);
-    func_80007320(arg0, 0x8000);
-    func_8000cd40(mask);
+    mask = osSetIntMask(1);
+    osInvalDCache(arg0, 0x8000);
+    osSetIntMask(mask);
 
     iom.pri = 0;
     iom.retQueue = &D_80132140;
     iom.dramAddr = arg0;
     iom.devAddr = 0x08000000;
     iom.size = 0x8000;
-    func_80006f60(&D_8013215c, &iom, 1);
-    func_8000c9e0(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&D_8013215c, &iom, 1);
+    osRecvMesg(&D_80132140, &D_80132158, 1);
 
     iom.pri = 0;
     iom.retQueue = &D_80132140;
     iom.dramAddr = arg0;
     iom.devAddr = 0x08000000;
     iom.size = 0x8000;
-    func_80006f60(&D_8013215c, &iom, 0);
-    func_8000c9e0(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&D_8013215c, &iom, 0);
+    osRecvMesg(&D_80132140, &D_80132158, 1);
 
     if (*arg0 != 0x42494F32) {
         return -2;
@@ -160,7 +160,7 @@ void sram_init_pi_handle(S9c1e0 *arg0) {
     s32 mask;
 
     if (arg0->f0c != (s32)0xA8000000) {
-        func_80006d30(&D_80132140, &D_80132158, 1);
+        osCreateMesgQueue(&D_80132140, &D_80132158, 1);
         arg0->f04 = 3;
         arg0->f05 = 5;
         arg0->f08 = 0xC;
@@ -168,11 +168,11 @@ void sram_init_pi_handle(S9c1e0 *arg0) {
         arg0->f07 = 2;
         arg0->f0c = (s32)0xA8000000;
         arg0->f09 = 1;
-        func_80006650(arg0->f14, 0x60);
-        mask = func_8000cd40(1);
+        bzero(arg0->f14, 0x60);
+        mask = osSetIntMask(1);
         arg0->next = D_8001290c;
         D_8001290c = arg0;
-        func_8000cd40(mask);
+        osSetIntMask(mask);
     }
 }
 

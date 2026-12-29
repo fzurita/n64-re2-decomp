@@ -350,8 +350,8 @@ extern Entry5d700 D_80110f6c[];
 extern void (*D_80110fd8[])(Obj_5d7a0 *, s32, s32, s32);
 
 extern void gte_rot_matrix_yxz(s16 *, void *);
-extern void func_800424ec(void *, void *, void *);
-extern void func_8004276c(void *, Vec3s *, Vec3s *);
+extern void gte_comp_matrix_asm(void *, void *, void *);
+extern void gte_apply_matrix_sv_asm(void *, Vec3s *, Vec3s *);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern u32 *wpn_check_box_hit_enemies(s32 *, s16, s16 *, s32);
@@ -412,11 +412,11 @@ void wpn_action_knife_slash(Actor5C5AC *arg0, s32 arg1, s32 arg2, s32 arg3) {
     vec.x = 0;
     vec.z = 0x12C - ((((u8 *)arg0)[0x1E9] - 5) * 0xF);
     vec.y = 0;
-    func_8004276c(arg0->f14, &vec, &vec);
-    func_800424ec(arg0->f14, sub->f08, &mat);
-    func_800424ec(&mat, sub->fD40, &mat);
-    func_800424ec(&mat, sub->fEB8, &mat);
-    func_800424ec(&mat, sub->f1030, &mat);
+    gte_apply_matrix_sv_asm(arg0->f14, &vec, &vec);
+    gte_comp_matrix_asm(arg0->f14, sub->f08, &mat);
+    gte_comp_matrix_asm(&mat, sub->fD40, &mat);
+    gte_comp_matrix_asm(&mat, sub->fEB8, &mat);
+    gte_comp_matrix_asm(&mat, sub->f1030, &mat);
     if (arg0->f1A8 != 0) {
         if (arg0->f1A8 < arg0->f25E) {
             u8 st = ((u8 *)arg0)[0x1E9];

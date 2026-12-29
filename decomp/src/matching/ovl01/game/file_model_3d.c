@@ -69,8 +69,8 @@ typedef struct {
 extern f32 sqrtf(f32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
-extern void func_800424ec(s32, void *, void *);
-extern void func_80042824(void *, void *, void *);
+extern void gte_comp_matrix_asm(s32, void *, void *);
+extern void gte_apply_matrix_asm(void *, void *, void *);
 extern void camutil_noop_d(void *);
 extern void t64rq_enqueue_static_model(void *);
 
@@ -99,7 +99,7 @@ void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
         sp50.z = 0;
         sp58.z = 0;
         gte_rot_matrix_yxz(&sp58, &sp10);
-        func_80042824(&sp10, &sp50, sp60);
+        gte_apply_matrix_asm(&sp10, &sp50, sp60);
         {
             s32 x = sp50.x - 0x17;
             arg0->f18 = x - arg2;
@@ -115,7 +115,7 @@ void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
         sp50.z = 0;
         sp58.z = 0;
         gte_rot_matrix_yxz(&sp58, &sp10);
-        func_80042824(&sp10, &sp50, sp60);
+        gte_apply_matrix_asm(&sp10, &sp50, sp60);
         sp70 = D_800ba23c;
         idx = arg2;
         if ((u32)arg2 >= 8U) {
@@ -145,7 +145,7 @@ void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
         sp50.x = 0x1AE;
         sp50.y = 0;
         sp50.z = 0;
-        func_80042824(&sp10, &sp50, sp60);
+        gte_apply_matrix_asm(&sp10, &sp50, sp60);
         arg0->f18 = sp60[0];
         arg0->f1C = sp60[1];
         arg0->f20 = sp60[2];
@@ -181,7 +181,7 @@ do_neg:
     }
 
     gte_rot_matrix_yxz(&arg0->f54, arg0->mat4);
-    func_800424ec(arg0->f60, arg0->mat4, arg0->mat34);
+    gte_comp_matrix_asm(arg0->f60, arg0->mat4, arg0->mat34);
     gte_mtx_to_n64_mtx(arg0->mat34, arg0->fD0);
     lights = &arg0->lights;
     i = 0;

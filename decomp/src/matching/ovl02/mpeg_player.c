@@ -54,8 +54,8 @@ extern volatile s32 ovl02_D_80185488;
 extern s32 ovl02_D_8018548c;
 extern volatile s32 ovl02_D_80185490[2];
 
-extern void func_8000e980();
-extern s32 func_8000e9d0();
+extern void osViSetMode();
+extern s32 osViSetSpecialFeatures();
 extern s32 pad_ring_get_port();
 extern s32 pad_ring_poll_all();
 extern s32 rom_archive_get_unpacked_size(s32);
@@ -94,11 +94,11 @@ void mpeg_apply_vi_mode(void) {
 
     mpeg_setup_vi_mode(D_80134510[D_801344b0].f8, D_80134510[D_801344b0].fA);
     D_80112978 = D_801129c8;
-    func_8000e980(&D_80112978);
-    func_8000e9d0(2);
-    func_8000e9d0(8);
-    func_8000e9d0(0x20);
-    func_8000e9d0(0x40);
+    osViSetMode(&D_80112978);
+    osViSetSpecialFeatures(2);
+    osViSetSpecialFeatures(8);
+    osViSetSpecialFeatures(0x20);
+    osViSetSpecialFeatures(0x40);
 }
 
 void mpeg_init_pad_handle(void) {

@@ -859,7 +859,7 @@ void g_embryo_emerge_check(void) {
 
 void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR_u5 *);
-    extern void func_8004276c(void *, SVECTOR_u5 *, SVECTOR_u5 *);
+    extern void gte_apply_matrix_sv_asm(void *, SVECTOR_u5 *, SVECTOR_u5 *);
     extern void sndmgr_queue_actor_sfx(s32, Work19 *);
     extern void skelanim_step_euler_keyframe(Work19 *, s32, s32, s32);
     extern GameState_u5 D_800c76b0;
@@ -891,7 +891,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
         vec.vx = arg0->f1F4;
         vec.vy = arg0->f1F4 / 5 + 60;
         vec.vz = 0x40 - (actor_rand_u8() & 0x7F);
-        func_8004276c(&base[4].f38, &vec, &vec);
+        gte_apply_matrix_sv_asm(&base[4].f38, &vec, &vec);
         arg0->f28 = vec.vx + p->f4C;
         arg0->f2C = vec.vy + p->f50;
         arg0->f30 = vec.vz + p->f54;
@@ -1045,7 +1045,7 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
     extern S_800c76b0 D_800c76b0;
 
     SVECTOR_u8 sv;
@@ -1058,7 +1058,7 @@ void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
     sv.vx = arg1;
     sv.vy = 0;
     sv.vz = 0;
-    func_8004276c(&mat, &sv, &sv);
+    gte_apply_matrix_sv_asm(&mat, &sv, &sv);
     (*(s32 *)((s8 *)(arg0) + (0x28))) = sv.vx + D_800c76b0.unk19AA8;
     (*(s32 *)((s8 *)(arg0) + (0x30))) = sv.vz + D_800c76b0.unk19AB0;
 }

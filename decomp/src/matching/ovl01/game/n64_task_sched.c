@@ -145,28 +145,26 @@ extern s32 D_801137e8;
 extern s32 D_801137ec;
 
 extern u64 osGetTime(void);
-extern void func_80006f50(s32);
-extern s32 func_800072e0(void);
-extern void func_80007300(s32);
-extern void func_8000d460(void *);
-extern void func_8000d66c(void *);
-extern void func_8000f020(void);
-extern void func_8000cdf0(void *, s32);
-extern void func_8000dcb0(void *);
-extern s32 func_8000e9d0();
-extern void func_8000e980(void *);
-extern void func_8000ec60(s32);
+extern void osDpSetStatus(s32);
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
-extern void func_80006778(void *);
-extern void func_80006f00(void *);
-extern void func_8000cec0(void *, s64, s64, void *, s32);
-extern s32 func_8000db20(void *);
-extern void func_8000dd70(void *);
-extern void func_8000e350(s32);
-extern void func_8000e920(void *, s32, s32);
-extern void func_8000eb40(f32);
-extern void func_8000ec10(f32);
+extern void osSpTaskLoad(void *);
+extern void osSpTaskStartGo(void *);
+extern void osWritebackDCacheAll(void);
+extern void osSetThreadPri(void *, s32);
+extern void osStopThread(void *);
+extern s32 osViSetSpecialFeatures();
+extern void osViSetMode(void *);
+extern void osViSwapBuffer(s32);
+extern void osContGetReadData(void *);
+extern void osDpGetCounters(void *);
+extern void osSetTimer(void *, s64, s64, void *, s32);
+extern s32 osSpTaskYielded(void *);
+extern void osStopTimer(void *);
+extern void osViBlack(s32);
+extern void osViSetEvent(void *, s32, s32);
+extern void osViSetXScale(f32);
+extern void osViSetYScale(f32);
 extern void gfx_task_system_init(void *, void *, void *, void *);
 extern void main_present_active_fb(void);
 extern void main_present_fb_if_ready(void);
@@ -178,9 +176,9 @@ extern void sipak_request_motor_stop(s32);
 extern void romheap_init_audio_pool(void);
 extern void fmvplay_step_vblank_pipeline(void);
 extern void fmvplay_rsp_done_callback(void);
-extern void func_800b2010(void);
-extern s32 func_8000cc90();
-extern s32 func_8000e4c0();
+extern void sndSetActive(void);
+extern s32 osSetEventMesg();
+extern s32 osCreateViManager();
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2);
 
 void *n64_sched_get_prof_slot(s32 arg0, s32 arg1) {
@@ -270,10 +268,10 @@ void n64_sched_dispatch_rsp_task(void) {
     extern u8 D_80112968[5];
     extern void *D_80112a20;
 
-    s32 mask = func_800072e0();
+    s32 mask = os_disable_interrupts();
 
     if (D_8011277e == 5) {
-        func_80007300(mask);
+        os_enable_interrupts(mask);
         return;
     }
     {
@@ -299,64 +297,64 @@ void n64_sched_dispatch_rsp_task(void) {
             s3 = D_8011277d;
         }
         if (D_8011277e != 10) {
-            func_80007300(mask);
+            os_enable_interrupts(mask);
             return;
         }
         {
             s32 id = s3;
             if (id == 11) {
-                func_8000d460(D_80112778);
-                func_8000d66c(D_80112778);
+                osSpTaskLoad(D_80112778);
+                osSpTaskStartGo(D_80112778);
                 D_8011277c = 6;
                 D_8011277e = id;
             } else if (a0 != 10) {
                 D_80112968[4] = 6;
                 D_8011277e = 4;
-                func_8000f020();
-                func_8000d460(D_80112a20);
-                func_8000d66c(D_80112a20);
+                osWritebackDCacheAll();
+                osSpTaskLoad(D_80112a20);
+                osSpTaskStartGo(D_80112a20);
                 n64_sched_prof_mark(a0, 1, 1);
             } else if (s3 != 10 && (D_8011277d == 10 || s3 == D_8011277d)) {
                 Task64 *t;
                 D_80112968[id] = 6;
                 D_8011277e = id;
-                func_8000f020();
+                osWritebackDCacheAll();
                 t = &D_80112868[id];
-                func_8000d460(t);
-                func_8000d66c(t);
+                osSpTaskLoad(t);
+                osSpTaskStartGo(t);
                 n64_sched_prof_mark(id, 3, 1);
                 D_8011277d = s3;
-                func_80006f50(960);
+                osDpSetStatus(960);
             }
         }
     }
-    func_80007300(mask);
+    os_enable_interrupts(mask);
 }
 
 void n64_sched_update_thread_prios(void) {
     extern s32 D_80112bf0;
-    extern void func_8000db90(void *);
+    extern void osStartThread(void *);
 
     if (D_801127c8 == 0) {
-        func_8000dcb0(&D_80112da0);
+        osStopThread(&D_80112da0);
     } else {
-        func_8000db90(&D_80112da0);
+        osStartThread(&D_80112da0);
     }
     if (D_801127cc != 0) {
-        func_8000cdf0(&D_80112da0, 0x1E);
-        func_8000cdf0(&D_80112bf0, 0x14);
-        func_8000cdf0(&D_80112f50, 0x15);
-        func_8000cdf0(&D_80113100, 0x15);
+        osSetThreadPri(&D_80112da0, 0x1E);
+        osSetThreadPri(&D_80112bf0, 0x14);
+        osSetThreadPri(&D_80112f50, 0x15);
+        osSetThreadPri(&D_80113100, 0x15);
     } else if (D_80139e60 & 8) {
-        func_8000cdf0(&D_80112da0, 0x1E);
-        func_8000cdf0(&D_80112bf0, 0x14);
-        func_8000cdf0(&D_80112f50, 0x15);
-        func_8000cdf0(&D_80113100, 0x15);
+        osSetThreadPri(&D_80112da0, 0x1E);
+        osSetThreadPri(&D_80112bf0, 0x14);
+        osSetThreadPri(&D_80112f50, 0x15);
+        osSetThreadPri(&D_80113100, 0x15);
     } else {
-        func_8000cdf0(&D_80112bf0, 0x1E);
-        func_8000cdf0(&D_80112f50, 0x1F);
-        func_8000cdf0(&D_80113100, 0x1F);
-        func_8000cdf0(&D_80112da0, 0x14);
+        osSetThreadPri(&D_80112bf0, 0x1E);
+        osSetThreadPri(&D_80112f50, 0x1F);
+        osSetThreadPri(&D_80113100, 0x1F);
+        osSetThreadPri(&D_80112da0, 0x14);
     }
 }
 
@@ -380,11 +378,11 @@ void n64_sched_submit_audio_task(s32 arg0) {
 }
 
 void n64_sched_wait_audio_done(void) {
-    extern s32 func_8000c9e0();
+    extern s32 osRecvMesg();
 
     s32 sp10;
 
-    func_8000c9e0(&D_80139fd0, &sp10, 1);
+    osRecvMesg(&D_80139fd0, &sp10, 1);
 }
 
 void n64_sched_set_vi_swap_enable(s32 arg0) {
@@ -392,11 +390,11 @@ void n64_sched_set_vi_swap_enable(s32 arg0) {
 }
 
 void n64_sched_run_audio_step(void) {
-    extern void func_8000c9e0(void *, s32, s32);
+    extern void osRecvMesg(void *, s32, s32);
     extern void (*D_801127d8)(void);
     extern S80112968 D_80112968;
 
-    func_8000c9e0(&D_80112a24, 0, 1);
+    osRecvMesg(&D_80112a24, 0, 1);
     if (D_80112968.f04 == 0) {
         D_801137d4 = 0;
         n64_sched_prof_mark(4, 0, 1);
@@ -425,7 +423,7 @@ void n64_sched_audio_thread_entry(void) {
 s32 n64_sched_wait_retrace(s32 arg0) {
     extern volatile s32 D_80112a1c;
 
-    extern s32 func_8000c9e0(void *, s32 *, s32);
+    extern s32 osRecvMesg(void *, s32 *, s32);
 
     s32 sp10;
     s32 var_s0;
@@ -442,67 +440,67 @@ s32 n64_sched_wait_retrace(s32 arg0) {
         D_801127dc = D_80112a1c;
     }
     do {
-        func_8000c9e0(&D_80139f50, &sp10, 1);
+        osRecvMesg(&D_80139f50, &sp10, 1);
     } while (sp10 < (var_s0 + D_801127dc));
     D_801127dc = D_80112a1c;
 }
 
 void n64_sched_wait_fb_swap(void) {
-    extern s32 func_8000c9e0();
+    extern s32 osRecvMesg();
 
-    func_8000c9e0(&D_80139f30, 0, 1);
+    osRecvMesg(&D_80139f30, 0, 1);
 }
 
 void n64_sched_wait_gfx_task0(void) {
     extern volatile s32 D_801127e0;
 
-    extern s32 func_8000c9e0();
+    extern s32 osRecvMesg();
 
     while (1) {
         if (D_801127e4 == D_801127e0) {
             break;
         }
-        func_8000c9e0(&D_80139f70, &D_801127e4, 1);
+        osRecvMesg(&D_80139f70, &D_801127e4, 1);
     }
 }
 
 s32 n64_sched_wait_gfx_task1(s32 arg0) {
     extern volatile s32 D_801127e0;
 
-    extern s32 func_8000c9e0();
+    extern s32 osRecvMesg();
 
     if (arg0 != 0) {
         return 0;
     }
     if (D_801127e8 != D_801127e0) {
         while (D_801127e8 != D_801127e0) {
-            func_8000c9e0(&D_80139f90, &D_801127e8, 1);
+            osRecvMesg(&D_80139f90, &D_801127e8, 1);
         }
     }
     return 1;
 }
 
 void n64_sched_wait_gfx_task2(s32 arg0) {
-    extern s32 func_8000c9e0(void *, s32 *, s32);
+    extern s32 osRecvMesg(void *, s32 *, s32);
     extern s32 D_801127e0;
 
     while (1) {
         if (D_801127ec == D_801127e0 + arg0) {
             return;
         }
-        func_8000c9e0(&D_80139fb0, &D_801127ec, 1);
+        osRecvMesg(&D_80139fb0, &D_801127ec, 1);
     }
 }
 
 void n64_sched_wait_gfx_task3(s32 arg0) {
     extern volatile s32 D_801127e0;
-    extern void func_8000c9e0(void *, volatile void *, s32);
+    extern void osRecvMesg(void *, volatile void *, s32);
 
     while (1) {
         if (D_801127f0 == D_801127e0 + arg0) {
             return;
         }
-        func_8000c9e0(&D_8013a100, &D_801127f0, 1);
+        osRecvMesg(&D_8013a100, &D_801127f0, 1);
     }
 }
 
@@ -535,22 +533,22 @@ void n64_sched_apply_vi_features(void) {
     if (D_801127f4 & 1) {
         var_a0 = 1;
     }
-    func_8000e9d0(var_a0);
+    osViSetSpecialFeatures(var_a0);
     var_a0_2 = 8;
     if (D_801127f4 & 2) {
         var_a0_2 = 4;
     }
-    func_8000e9d0(var_a0_2);
+    osViSetSpecialFeatures(var_a0_2);
     var_a0_3 = 0x20;
     if (D_801127f4 & 4) {
         var_a0_3 = 0x10;
     }
-    func_8000e9d0(var_a0_3);
+    osViSetSpecialFeatures(var_a0_3);
     var_a0_4 = 0x80;
     if (D_801127f4 & 8) {
         var_a0_4 = 0x40;
     }
-    func_8000e9d0(var_a0_4);
+    osViSetSpecialFeatures(var_a0_4);
 }
 
 s32 n64_sched_is_busy(void) {
@@ -566,10 +564,10 @@ void n64_sched_commit_vi_and_swap(s32 arg0) {
     extern S6bebc80 D_801129c8;
 
     D_80112978 = D_801129c8;
-    func_8000e980(&D_80112978);
+    osViSetMode(&D_80112978);
     n64_sched_apply_vi_features();
     if (D_801127b8 != 0) {
-        func_8000ec60(arg0);
+        osViSwapBuffer(arg0);
     }
 }
 
@@ -593,7 +591,7 @@ void n64_sched_request_fb_swap(s32 arg0) {
 void n64_sched_signal_fb_swap(void) {
     extern u8 D_80112968[8];
 
-    extern s32 func_8000cb60(void *, s32, s32);
+    extern s32 osSendMesg(void *, s32, s32);
 
     s32 temp_a0;
 
@@ -607,7 +605,7 @@ void n64_sched_signal_fb_swap(void) {
         return;
     }
     os_enable_interrupts(temp_a0);
-    func_8000cb60(&D_80139f30, 0, 0);
+    osSendMesg(&D_80139f30, 0, 0);
 }
 
 void n64_sched_submit_custom_task(s32 arg0, s32 arg1) {
@@ -622,14 +620,14 @@ void n64_sched_submit_custom_task(s32 arg0, s32 arg1) {
 }
 
 void n64_sched_set_audio_pause(s32 arg0) {
-    extern s32 func_8000cb60();
+    extern s32 osSendMesg();
 
     s32 temp_v0;
 
     D_80112784 = arg0;
     if ((arg0 == 0) && (D_80112788 != 0)) {
         do {
-            func_8000cb60(&D_80112a24, 0, 0);
+            osSendMesg(&D_80112a24, 0, 0);
             temp_v0 = D_80112788 - 1;
             D_80112788 = temp_v0;
         } while (temp_v0 != 0);
@@ -642,12 +640,12 @@ void n64_sched_main_thread_entry(void) {
     extern u8 D_80112968[];
     extern s32 D_80112a1c;
     extern OSThread D_80112bf0;
-    extern s32 func_8000c9e0(void *, void *, s32);
-    extern void func_8000cb60(void *, s32, s32);
+    extern s32 osRecvMesg(void *, void *, s32);
+    extern void osSendMesg(void *, s32, s32);
 
-    extern void func_80006d30(void *, void *, s32);
-    extern void func_80006d60(void *, s32, void (*)(void), s32, void *, s32);
-    extern void func_8000db90(void *);
+    extern void osCreateMesgQueue(void *, void *, s32);
+    extern void osCreateThread(void *, s32, void (*)(void), s32, void *, s32);
+    extern void osStartThread(void *);
 
     u32 msg;
     s32 saved;
@@ -655,37 +653,37 @@ void n64_sched_main_thread_entry(void) {
     n64_sched_reset_state();
     romheap_init_audio_pool();
     gfx_task_system_init(D_80112868[0], D_80112868[1], D_80112868[2], D_80112868[3]);
-    func_8000e920(&D_80139f10, 3, 1);
-    func_8000c9e0(&D_80139f10, &msg, 1);
-    func_8000cb60(&D_80139f10, 0, 0);
-    func_80006d30(&D_80139f30, &D_8013a040, 1);
-    func_80006d30(&D_80139f50, &D_8013a044, 1);
-    func_80006d30(&D_80139f70, &D_8013a048, 1);
-    func_80006d30(&D_80139f90, &D_8013a04c, 1);
-    func_80006d30(&D_8013a100, &D_8013a118, 1);
-    func_80006d30(&D_80139fb0, &D_8013a050, 1);
+    osViSetEvent(&D_80139f10, 3, 1);
+    osRecvMesg(&D_80139f10, &msg, 1);
+    osSendMesg(&D_80139f10, 0, 0);
+    osCreateMesgQueue(&D_80139f30, &D_8013a040, 1);
+    osCreateMesgQueue(&D_80139f50, &D_8013a044, 1);
+    osCreateMesgQueue(&D_80139f70, &D_8013a048, 1);
+    osCreateMesgQueue(&D_80139f90, &D_8013a04c, 1);
+    osCreateMesgQueue(&D_8013a100, &D_8013a118, 1);
+    osCreateMesgQueue(&D_80139fb0, &D_8013a050, 1);
     D_80112bf0.f_12C |= 0x400;
-    func_80006d60(&D_80112bf0, 2, boot_intro_main_entry, 0, &D_800bfca0, 0x1E);
-    func_8000db90(&D_80112bf0);
-    func_8000cec0(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
+    osCreateThread(&D_80112bf0, 2, boot_intro_main_entry, 0, &D_800bfca0, 0x1E);
+    osStartThread(&D_80112bf0);
+    osSetTimer(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
     D_80139e60 &= ~0x80;
-    func_80006d30(&D_80112a24, &D_8013a060, 0x14);
-    func_80006d30(&D_80139fd0, &D_8013a0b0, 0x14);
-    func_80006d60(&D_80112da0, 3, n64_sched_audio_thread_entry, 0, &D_800c04a0, 0x14);
+    osCreateMesgQueue(&D_80112a24, &D_8013a060, 0x14);
+    osCreateMesgQueue(&D_80139fd0, &D_8013a0b0, 0x14);
+    osCreateThread(&D_80112da0, 3, n64_sched_audio_thread_entry, 0, &D_800c04a0, 0x14);
     if (D_801127c8 != 0) {
-        func_8000db90(&D_80112da0);
+        osStartThread(&D_80112da0);
     }
-    func_80006d60(&D_80112f50, 4, n64_sched_idle_spin_loop, 0, &D_800c24a0, 0x1F);
-    func_80006d60(&D_80113100, 5, n64_sched_idle_spin_loop, 0, &D_800c34a0, 0x1F);
-    func_80006d60(&D_801132b0, 8, sipak_thread_main, 0, &D_800c3ea0, 0x32);
-    func_8000db90(&D_801132b0);
+    osCreateThread(&D_80112f50, 4, n64_sched_idle_spin_loop, 0, &D_800c24a0, 0x1F);
+    osCreateThread(&D_80113100, 5, n64_sched_idle_spin_loop, 0, &D_800c34a0, 0x1F);
+    osCreateThread(&D_801132b0, 8, sipak_thread_main, 0, &D_800c3ea0, 0x32);
+    osStartThread(&D_801132b0);
     D_80113478.f_0 = 1;
     D_80113478.f_4 = &D_80113480;
     D_80113480.f_0 = 4;
     D_80113480.f_4 = &D_80139f10;
 
     while (1) {
-        func_8000c9e0(&D_80139f10, &msg, 1);
+        osRecvMesg(&D_80139f10, &msg, 1);
         switch (msg) {
         case 0:
             saved = os_disable_interrupts();
@@ -715,7 +713,7 @@ void n64_sched_main_thread_entry(void) {
         case 1:
             saved = os_disable_interrupts();
             if (D_8011277e == 5) {
-                if (func_8000db20(D_80112868[D_8011277f]) == 0) {
+                if (osSpTaskYielded(D_80112868[D_8011277f]) == 0) {
                     u8 v = D_8011277f;
                     D_8011277e = v;
                     D_80112968[v] = 6;
@@ -745,7 +743,7 @@ void n64_sched_main_thread_entry(void) {
                 if (D_8011277c == 5) {
                     D_8011277c = 4;
                 }
-                func_8000cb60(&D_80139fd0, 1, 0);
+                osSendMesg(&D_80139fd0, 1, 0);
                 D_80139e60 &= ~4;
                 if (~D_80139e60 & 2) {
                     D_80112968[4] = 8;
@@ -769,9 +767,9 @@ void n64_sched_main_thread_entry(void) {
                     D_8011277f = 0xA;
                 }
                 D_80112968[0] = 8;
-                while (func_8000c9e0(&D_80139f70, 0, 0) != -1) {
+                while (osRecvMesg(&D_80139f70, 0, 0) != -1) {
                 }
-                func_8000cb60(&D_80139f70, D_801127e0, 0);
+                osSendMesg(&D_80139f70, D_801127e0, 0);
                 main_present_active_fb();
                 break;
             case 1:
@@ -779,29 +777,29 @@ void n64_sched_main_thread_entry(void) {
                     D_8011277f = 0xA;
                 }
                 D_80112968[1] = 2;
-                while (func_8000c9e0(&D_80139f90, 0, 0) != -1) {
+                while (osRecvMesg(&D_80139f90, 0, 0) != -1) {
                 }
-                func_8000cb60(&D_80139f90, D_801127e0, 0);
+                osSendMesg(&D_80139f90, D_801127e0, 0);
                 main_present_active_fb();
                 break;
             case 2:
-                func_80006f00(&D_80112858);
+                osDpGetCounters(&D_80112858);
                 if (D_8011277f == 2) {
                     D_8011277f = 0xA;
                 }
                 D_80112968[2] = 8;
-                while (func_8000c9e0(&D_80139fb0, 0, 0) != -1) {
+                while (osRecvMesg(&D_80139fb0, 0, 0) != -1) {
                 }
-                func_8000cb60(&D_80139fb0, D_801127e0, 0);
+                osSendMesg(&D_80139fb0, D_801127e0, 0);
                 break;
             case 3:
                 if (D_8011277f == 3) {
                     D_8011277f = 0xA;
                 }
                 D_80112968[3] = 8;
-                while (func_8000c9e0(&D_8013a100, 0, 0) != -1) {
+                while (osRecvMesg(&D_8013a100, 0, 0) != -1) {
                 }
-                func_8000cb60(&D_8013a100, D_801127e0, 0);
+                osSendMesg(&D_8013a100, D_801127e0, 0);
                 break;
             }
             D_8011277d = 0xA;
@@ -819,20 +817,20 @@ void n64_sched_main_thread_entry(void) {
             }
             sipak_request_rumble_pattern(0, 0, val, 0xBEBC2 - val, 2);
             D_801127a8 ^= 1;
-            func_8000dd70(&D_80139ef0);
-            func_8000cec0(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
+            osStopTimer(&D_80139ef0);
+            osSetTimer(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
             D_80139e60 &= ~0x80;
             if (D_80112a1c & 1) {
                 if (D_801127d0 != 0) {
-                    func_8000dd70(&D_80139e90);
-                    func_8000cec0(&D_80139e90, (s64)D_801127b0, 0, &D_80139f10, 6);
+                    osStopTimer(&D_80139e90);
+                    osSetTimer(&D_80139e90, (s64)D_801127b0, 0, &D_80139f10, 6);
                     D_80139e60 &= ~8;
                 } else {
                     D_80139e60 |= 8;
                 }
                 if (D_801127d4 != 0) {
-                    func_8000dd70(&D_80139e70);
-                    func_8000cec0(&D_80139e70, (s64)D_801127ac, 0, &D_80139f10, 5);
+                    osStopTimer(&D_80139e70);
+                    osSetTimer(&D_80139e70, (s64)D_801127ac, 0, &D_80139f10, 5);
                     D_80139e60 &= ~1;
                 } else {
                     D_80139e60 |= 1;
@@ -843,12 +841,12 @@ void n64_sched_main_thread_entry(void) {
                     D_80139e60 |= 2;
                 }
                 if (D_80112784 == 0) {
-                    func_8000cb60(&D_80112a24, 0, 0);
+                    osSendMesg(&D_80112a24, 0, 0);
                 } else {
                     D_80112788++;
                 }
             }
-            func_8000cb60(&D_80139f10, 0, 0);
+            osSendMesg(&D_80139f10, 0, 0);
             if ((u32)D_801344c0 >= 2U) {
                 if (D_801344c0 == 3) {
                     fmvplay_step_vblank_pipeline();
@@ -858,9 +856,9 @@ void n64_sched_main_thread_entry(void) {
             } else {
                 n64_sched_dispatch_rsp_task();
                 n64_sched_update_thread_prios();
-                while (func_8000c9e0(&D_80139f50, 0, 0) != -1) {
+                while (osRecvMesg(&D_80139f50, 0, 0) != -1) {
                 }
-                func_8000cb60(&D_80139f50, D_80112a1c, 0);
+                osSendMesg(&D_80139f50, D_80112a1c, 0);
                 os_enable_interrupts(saved);
                 n64_sched_signal_fb_swap();
                 main_present_fb_if_ready();
@@ -868,40 +866,40 @@ void n64_sched_main_thread_entry(void) {
             break;
         }
         case 4:
-            func_80006778(&D_80113460);
+            osContGetReadData(&D_80113460);
             break;
         case 8:
             saved = os_disable_interrupts();
-            func_8000ec10(1.0f);
-            func_8000eb40(1.0f);
-            func_8000e980((osTvType == 2) ? &D_80013450 : &D_80012b90);
-            func_8000e350(1);
-            func_8000dcb0(&D_80112bf0);
-            func_8000dcb0(&D_80112f50);
-            func_8000dcb0(&D_80113100);
-            func_8000dcb0(&D_80112da0);
-            func_800b2010();
+            osViSetYScale(1.0f);
+            osViSetXScale(1.0f);
+            osViSetMode((osTvType == 2) ? &D_80013450 : &D_80012b90);
+            osViBlack(1);
+            osStopThread(&D_80112bf0);
+            osStopThread(&D_80112f50);
+            osStopThread(&D_80113100);
+            osStopThread(&D_80112da0);
+            sndSetActive();
             os_enable_interrupts(saved);
             sipak_request_motor_stop(0);
-            func_8000dcb0(&D_80112a40);
+            osStopThread(&D_80112a40);
             break;
         }
     }
 }
 
 void n64_sched_init_and_start(void) {
-    extern s32 func_80006d30();
-    extern s32 func_80006d60();
-    extern s32 func_8000db90();
+    extern s32 osCreateMesgQueue();
+    extern s32 osCreateThread();
+    extern s32 osStartThread();
 
-    func_8000e4c0(0xFE);
-    func_80006d30(&D_80139f10, &D_80139ff0, 0x14);
-    func_8000cc90(4, &D_80139f10, 1);
-    func_8000cc90(9, &D_80139f10, 2);
-    func_8000cc90(6, &D_80139f10, 0xA);
-    func_8000cc90(0xE, &D_80139f10, 8);
-    func_80006d60(&D_80112a40, 1, &n64_sched_main_thread_entry, 0, &D_800bdca0, 0x28);
-    func_8000db90(&D_80112a40);
+    osCreateViManager(0xFE);
+    osCreateMesgQueue(&D_80139f10, &D_80139ff0, 0x14);
+    osSetEventMesg(4, &D_80139f10, 1);
+    osSetEventMesg(9, &D_80139f10, 2);
+    osSetEventMesg(6, &D_80139f10, 0xA);
+    osSetEventMesg(0xE, &D_80139f10, 8);
+    osCreateThread(&D_80112a40, 1, &n64_sched_main_thread_entry, 0, &D_800bdca0, 0x28);
+    osStartThread(&D_80112a40);
 }
 
 void n64_sched_noop_stub(void) {

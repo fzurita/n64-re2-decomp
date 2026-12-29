@@ -281,12 +281,12 @@ extern s32 camutil_bswap16(s16);
 u8 flr_get_footstep_type_at(s32, s32, u32);
 void pad_rumble_add_ramp(u32, u32, u32, u32);
 void esp_spawn_basic(u32, s16, void *, SVECTOR *);
-extern s32 func_800aa940(s32, void *, void *, f32, s32, s32, u16, s32, u8);
-extern void func_800b1db8(s32, u8);
-extern s32 func_800b2298(u16, s32, s32);
-extern s32 func_800b230c(s32);
-extern void func_800b2344(s32);
-extern void func_800b2528(s32, u8);
+extern s32 sndAddEmitter(s32, void *, void *, f32, s32, s32, u16, s32, u8);
+extern void sndFXReverb(s32, u8);
+extern s32 sndFXStart(u16, s32, s32);
+extern s32 sndFXCheck(s32);
+extern void sndFXKeyOff(s32);
+extern void sndFXVolume(s32, u8);
 extern s32 gte_ratan(s32);
 extern void rom_archive_load_entry(s32, s32, s32, void *);
 u8 sndmgr_check_ch_priority(u8 arg0, s32 arg1);
@@ -1016,35 +1016,35 @@ void sndmgr_flush_sfx_queue(void) {
                     u16 snd = tbl[idx];
                     if (ch < 16) {
                         if (q->f12 != 0) {
-                            D_8011a2b0[ch] = func_800aa940(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
+                            D_8011a2b0[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
                         } else {
-                            D_8011a2b0[ch] = func_800b2298(snd, 0xFF, 0x3F);
+                            D_8011a2b0[ch] = sndFXStart(snd, 0xFF, 0x3F);
                         }
                         if (q->f04 != 0 && q->f04 != 4) {
                             if (D_8011a2b0[ch] != -1 && q->f20 != 0) {
-                                func_800b1db8(D_8011a2b0[ch], D_80119e4c[3]);
+                                sndFXReverb(D_8011a2b0[ch], D_80119e4c[3]);
                             }
                         }
                         q->f00 = 0;
                     } else if (bank == 2 && idx == 0) {
-                        func_800b2528(D_8011a2b0[ch], ((u32)((16 - q->f00) * 0x2FA)) / 100U);
+                        sndFXVolume(D_8011a2b0[ch], ((u32)((16 - q->f00) * 0x2FA)) / 100U);
                         q->f00++;
                         if (q->f00 == 16) {
                             q->f00 = 0;
                         }
                         D_80119efc[i].f00 = 0;
                     } else {
-                        if (func_800b230c(D_8011a2b0[ch]) != -1) {
-                            func_800b2344(D_8011a2b0[ch]);
+                        if (sndFXCheck(D_8011a2b0[ch]) != -1) {
+                            sndFXKeyOff(D_8011a2b0[ch]);
                         }
                         if (q->f12 != 0) {
-                            D_8011a2b0[ch] = func_800aa940(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
+                            D_8011a2b0[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
                         } else {
-                            D_8011a2b0[ch] = func_800b2298(snd, 0xFF, 0x3F);
+                            D_8011a2b0[ch] = sndFXStart(snd, 0xFF, 0x3F);
                         }
                         if (q->f04 != 0 && q->f04 != 4) {
                             if (D_8011a2b0[ch] != -1 && q->f20 != 0) {
-                                func_800b1db8(D_8011a2b0[ch], D_80119e4c[3]);
+                                sndFXReverb(D_8011a2b0[ch], D_80119e4c[3]);
                             }
                         }
                         q->f00 = 0;
@@ -1054,7 +1054,7 @@ void sndmgr_flush_sfx_queue(void) {
                 q->f00 = 0;
             }
         }
-        if (&D_80119efc[i] < ((Pair2 *)((u32)D_80119efc | (((u32)D_80119efc << 1) & 1U)) + 22) || func_800b230c(D_8011a2b0[ch]) == -1) {
+        if (&D_80119efc[i] < ((Pair2 *)((u32)D_80119efc | (((u32)D_80119efc << 1) & 1U)) + 22) || sndFXCheck(D_8011a2b0[ch]) == -1) {
             D_80119efc[i].f00 = 0;
         }
     } while (i != 0);

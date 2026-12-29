@@ -6,7 +6,7 @@ extern s32 D_8010b6f4;
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
-extern s32 func_8000cd40();
+extern s32 osSetIntMask();
 
 void arena_set_align_mode(s32 arg0) {
     extern s32 D_8012bd80;
@@ -67,12 +67,12 @@ s32 arena_alloc_intsafe(s32 arg0) {
     s32 var_s0;
 
     var_s0 = arg0;
-    temp_s1 = func_8000cd40(1);
+    temp_s1 = osSetIntMask(1);
     if (var_s0 == 0) {
         var_s0 = 1;
     }
     temp_s0 = arena_alloc_top_down(var_s0);
-    func_8000cd40(temp_s1);
+    osSetIntMask(temp_s1);
     return temp_s0;
 }
 
@@ -83,11 +83,11 @@ s32 arena_realloc_stub(s32 arg0, s32 arg1) {
 void arena_free_intsafe(s32 arg0) {
     s32 temp_s0;
 
-    temp_s0 = func_8000cd40(1);
+    temp_s0 = osSetIntMask(1);
     if (arg0 != 0) {
         arena_free_noop(arg0);
     }
-    func_8000cd40(temp_s0);
+    osSetIntMask(temp_s0);
 }
 
 void arena_malloc_wrap(s32 arg0) {

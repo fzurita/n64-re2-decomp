@@ -270,7 +270,7 @@ extern s32 bitflag_set();
 extern s32 actor_set_defeated_flag();
 extern s32 sndmgr_queue_actor_sfx();
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern s32 actor_within_xz_dist();
 extern s32 actor_same_facing_hemi();
 extern s32 pl_apply_damage();
@@ -1120,7 +1120,7 @@ void ivy_tendril_attach_to_parent(Work_u31 *arg0, s32 arg1) {
     v2.x = arg0->f2B6;
     v2.y = arg0->f2B8;
     v2.z = arg0->f2BA;
-    func_8004276c(&mat, &v2, &v1);
+    gte_apply_matrix_sv_asm(&mat, &v2, &v1);
     arg0->f64 = parent->f64;
     arg0->f66 = parent->f66 + arg0->f2BC;
     arg0->f68 = parent->f68 + arg0->f2C2;

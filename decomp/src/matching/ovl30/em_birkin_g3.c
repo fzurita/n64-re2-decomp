@@ -731,7 +731,7 @@ extern void actor_turn_toward_xz(Work_u9 *, s32, s32, s32);
 extern void actor_sync_grapple_origin(void *, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern void actor_set_defeated_flag(void *);
 extern s32 actor_apply_grapple_offset();
 extern s32 pad_rumble_add_ramp();
@@ -2436,7 +2436,7 @@ void birkin_g3_update_blood_spray(Work30 *arg0) {
         gte_rot_matrix_yxz(&sv0, &mtx);
         sv0.vx = -(arg0->f2D9 * 100);
         sv0.vy = 200;
-        func_8004276c(&mtx, &sv0, &sv1);
+        gte_apply_matrix_sv_asm(&mtx, &sv0, &sv1);
 
         sv0.vx = -100;
         sv0.vy = -500;
@@ -2444,7 +2444,7 @@ void birkin_g3_update_blood_spray(Work30 *arg0) {
         if ((u8)(arg0->f26E % 3) == 0) {
             sv0.vy = 500;
         }
-        func_8004276c(&mtx, &sv0, &sv2);
+        gte_apply_matrix_sv_asm(&mtx, &sv0, &sv2);
 
         {
             Part30 *p = arg0->f234;

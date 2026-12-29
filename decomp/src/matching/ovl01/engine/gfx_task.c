@@ -270,14 +270,14 @@ extern s32 D_800c4f4c;
 
 extern void rom_archive_init(void);
 extern void n64_sched_apply_vi_features(void);
-extern void func_8000e350(s32);
+extern void osViBlack(s32);
 extern void arena_set_align_mode(s32);
 extern s32 arena_malloc_wrap(s32);
 extern void t64rq_init_bucket_pool(void);
 extern s32 arena_alloc_intsafe(s32);
 extern s32 pad_ring_init_all(s32);
 extern s32 arena_alloc_top_down(s32);
-extern void func_8000e210(S25a60 *);
+extern void guS2DInitBg(S25a60 *);
 extern void n64_sched_vi_configure_mode(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void gfx_cam_update_viewport(void);
 extern s32 main_queue_bg_image();
@@ -1003,7 +1003,7 @@ void gfx_task_system_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_800c56e8 = D_8010b6e8;
     gfx_set_video_mode(0xC);
     n64_sched_apply_vi_features();
-    func_8000e350(1);
+    osViBlack(1);
 
     i = D_801137f0 * D_801137f4 * 2;
     if (D_8010b6e0 > D_8010b6e4) p = D_8010b6e4; else p = D_8010b6e0;
@@ -1048,8 +1048,8 @@ void gfx_init_bg_sprites(void) {
     D_800c4eb8.f0e = v;
     D_800c4f08.f0a = v;
     D_800c4f08.f0e = v;
-    func_8000e210(&D_800c4eb8);
-    func_8000e210(&D_800c4f08);
+    guS2DInitBg(&D_800c4eb8);
+    guS2DInitBg(&D_800c4f08);
 }
 
 s32 gfx_get_video_mode_idx(void) {

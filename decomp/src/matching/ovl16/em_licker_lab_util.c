@@ -292,7 +292,7 @@ extern void morph_anim_eval_part_and_bones(Work_u5 *, Part *);
 extern void re2_memset(void *, s32, s32);
 extern u32 em_util_classify_range_4();
 extern void gte_rot_matrix_yxz(void *, void *);
-extern void func_800424ec(void *, void *, void *);
+extern void gte_comp_matrix_asm(void *, void *, void *);
 void licker_lab_update_spark_fx(void *arg0);
 void licker_lab_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -705,11 +705,11 @@ void licker_lab_sync_foot_anchor(EWork *arg0, s32 arg1) {
     m = &arg0->m;
     p = arg0->parts;
     gte_rot_matrix_yxz(arg0->rot, m);
-    func_800424ec(m, &p->f08, &sp10);
+    gte_comp_matrix_asm(m, &p->f08, &sp10);
     p = &p[arg1 * 4 + 16];
-    func_800424ec(&sp10, &p[-2].f08, &sp10);
-    func_800424ec(&sp10, &p[-1].f08, &sp10);
-    func_800424ec(&sp10, &p[0].f08, &sp10);
+    gte_comp_matrix_asm(&sp10, &p[-2].f08, &sp10);
+    gte_comp_matrix_asm(&sp10, &p[-1].f08, &sp10);
+    gte_comp_matrix_asm(&sp10, &p[0].f08, &sp10);
     arg0->x -= sp10.t[0] - p->f4C;
     arg0->z -= sp10.t[2] - p->f54;
 }

@@ -278,19 +278,19 @@ extern u8 D_8012bfa2;
 extern u8 D_800e9183;
 extern u16 **D_8011c3b0[];
 
-extern void func_8000de9c(void *, void *, s32);
+extern void memcpy(void *, void *, s32);
 extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
 extern s32 gte_sqrt_u32(s32);
-extern void func_80041fe0(MATRIX *, MATRIX *);
+extern void gte_mul_matrix_asm(MATRIX *, MATRIX *);
 extern void mtx43_to_n64_scaled(f32 *, void *, s32);
 extern f32 sqrtf(f32);
 extern void re2_memset(void *, s32, s32);
-extern void func_8004276c(void *, s32, s32);
+extern void gte_apply_matrix_sv_asm(void *, s32, s32);
 extern s16 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_q12(s32);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_mtx_orthonormalize_y(MATRIX *, MATRIX *);
-extern void func_80042824(MATRIX *, SVECTOR *, VECTOR_u4 *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR_u4 *);
 extern void main_queue_video_mode(s32);
 extern void main_set_room_camera_cut(s32);
 extern void gfx_cam_set_projection(s32);
@@ -442,7 +442,7 @@ void *mdlutil_clone_model_instance(Obj82674 *arg0, Obj82674 *arg1, u32 arg2) {
         *new_hdr = *hdr;
         arg2 = ((u32)(new_hdr + 1) + 7) & ~7;
         new_entries = (Entry82674 *)arg2;
-        func_8000de9c(new_entries, src_entries, hdr->cnt * 16);
+        memcpy(new_entries, src_entries, hdr->cnt * 16);
         cnt = new_hdr->cnt;
         arg2 += hdr->cnt * 16;
         new_hdr->entries = new_entries;
@@ -460,10 +460,10 @@ void *mdlutil_clone_model_instance(Obj82674 *arg0, Obj82674 *arg1, u32 arg2) {
                 src_sub = new_entries->f4;
                 new_entries->f4 = sub;
                 arg2 += sub_cnt * 16;
-                func_8000de9c(sub, src_sub, sub_cnt * 16);
+                memcpy(sub, src_sub, sub_cnt * 16);
                 for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
                     arg2 = (arg2 + 7) & ~7;
-                    func_8000de9c((void *)arg2, sub->f0, sub->fE * 16);
+                    memcpy((void *)arg2, sub->f0, sub->fE * 16);
                     sub->f0 = (void *)arg2;
                     arg2 += sub->fE * 16;
                     sub++;
@@ -490,7 +490,7 @@ void camutil_noop_c(void) {
 }
 
 void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
-    extern void func_800421b4(MATRIX *, VEC *, s32 *);
+    extern void gte_apply_matrix_lv_asm(MATRIX *, VEC *, s32 *);
     extern Global131550 D_80131550;
 
     f32 mf[12];
@@ -530,7 +530,7 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     mat.m[2][2] = cos_x;
     mat.m[1][2] = -sin_x;
     mat.m[2][1] = sin_x;
-    func_80041fe0(&D_800e9134, &mat);
+    gte_mul_matrix_asm(&D_800e9134, &mat);
 
     if (dist_xz != 0) {
         s32 cos_y = (dz << 12) / dist_xz;
@@ -540,13 +540,13 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
         mat.m[2][2] = cos_y;
         mat.m[0][2] = -sin_y;
         mat.m[2][0] = sin_y;
-        func_80041fe0(&D_800e9134, &mat);
+        gte_mul_matrix_asm(&D_800e9134, &mat);
     }
 
     neg.x = -arg0->x;
     neg.y = -arg0->y;
     neg.z = -arg0->z;
-    func_800421b4(&D_800e9134, &neg, D_800e9134.t);
+    gte_apply_matrix_lv_asm(&D_800e9134, &neg, D_800e9134.t);
 
     mf[0] = D_800e9134.m[0][0] * (1.0 / 4096.0);
     mf[1] = -D_800e9134.m[1][0] * (1.0 / 4096.0);
@@ -576,7 +576,7 @@ void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
 }
 
 void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
-    extern void func_800421b4(MATRIX *, VECTOR *, s32 *);
+    extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, s32 *);
 
     extern S_800c76b0 D_800c76b0;
 
@@ -606,7 +606,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     m.m[2][2] = cos_x;
     m.m[1][2] = -sin_x;
     m.m[2][1] = sin_x;
-    func_80041fe0(&D_800e9154, &m);
+    gte_mul_matrix_asm(&D_800e9154, &m);
 
     if (dist_xz != 0) {
         s32 cos_y = (dz << 12) / dist_xz;
@@ -616,13 +616,13 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
         m.m[2][2] = cos_y;
         m.m[0][2] = -sin_y;
         m.m[2][0] = sin_y;
-        func_80041fe0(&D_800e9154, &m);
+        gte_mul_matrix_asm(&D_800e9154, &m);
     }
 
     v.x = -arg0->x;
     v.y = -arg0->y;
     v.z = -arg0->z;
-    func_800421b4(&D_800e9154, &v, D_800e9154.t);
+    gte_apply_matrix_lv_asm(&D_800e9154, &v, D_800e9154.t);
 
     if (D_800c76b0.f_19A41 != 2) {
         D_800e9154.m[0][0] *= -1;
@@ -781,7 +781,7 @@ void camutil_rotate_vec_y(s16 arg0, s32 arg1, s32 arg2) {
     re2_memset(&sp10, 0, 8);
     sp10.f2 = arg0;
     gte_rot_matrix_yxz(&sp10, sp18);
-    func_8004276c(sp18, arg1, arg2);
+    gte_apply_matrix_sv_asm(sp18, arg1, arg2);
 }
 
 void camutil_rotate_vec_y_mtx(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -795,7 +795,7 @@ void camutil_rotate_vec_y_mtx(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     sp10.f2 = arg0;
     gte_rot_matrix_yxz(&sp10, sp18);
     gte_mtx_mul_inplace(arg1, sp18);
-    func_8004276c(sp18, arg2, arg3);
+    gte_apply_matrix_sv_asm(sp18, arg2, arg3);
 }
 
 void camutil_extract_euler_angles(VECTOR_u4 *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
@@ -833,7 +833,7 @@ void camutil_extract_euler_angles(VECTOR_u4 *arg0, SVECTOR *arg1, MATRIX *arg2, 
     sv.vx = arg2->m[0][0];
     sv.vy = arg2->m[1][0];
     sv.vz = arg2->m[2][0];
-    func_80042824(&m2, &sv, &v);
+    gte_apply_matrix_asm(&m2, &sv, &v);
     arg1->vz = gte_ratan2(v.vy, v.vx);
 }
 

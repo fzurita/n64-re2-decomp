@@ -342,7 +342,7 @@ extern u32 sca_get_dominant_face(s32);
 extern s32 actor_set_defeated_flag();
 extern s32 licker_disable_part_hitboxes();
 extern s32 esp_spawn_basic();
-extern s32 func_8004276c();
+extern s32 gte_apply_matrix_sv_asm();
 void licker_select_damage_reaction(Work_u6 *arg0);
 
 void licker_state_scripted_drop(Work *arg0, s32 arg1, s32 arg2) {
@@ -1435,7 +1435,7 @@ void licker_spawn_esp_world(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
     u8 *temp_s0;
 
     temp_s0 = *(u8 **)((s8 *)(arg0) + (0x234)) + (arg5 * 0x178);
-    func_8004276c(temp_s0 + 0x38, arg6, &sv);
+    gte_apply_matrix_sv_asm(temp_s0 + 0x38, arg6, &sv);
     sv.vx += (*(s16 *)(temp_s0 + 0x4E));
     sv.vy += (*(s16 *)(temp_s0 + 0x52));
     sv.vz += (*(s16 *)(temp_s0 + 0x56));

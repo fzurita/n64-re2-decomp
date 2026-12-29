@@ -775,8 +775,8 @@ extern s32 actor_within_xz_dist(void *, void *, s32);
 extern s32 partner_ai_apply_damage(Work_u9 *, u8, s32);
 extern s32 gte_rot_matrix_yxz();
 extern s32 sca_check_actor_collision();
-extern s32 func_800424ec();
-extern s32 func_8004276c();
+extern s32 gte_comp_matrix_asm();
+extern s32 gte_apply_matrix_sv_asm();
 extern void col_actor_vs_actor(Obj_ovl26_801670b8 *, Obj_ovl26_801670b8 *);
 extern void col_update_actor_cylinders(Obj_ovl26_801670b8 *, void *);
 void ivy_check_burn_death(void *arg0);
@@ -3171,19 +3171,19 @@ void ivy_update_part_matrices(void *arg0) {
     temp_s0 = (*(s32 *)((s8 *)(arg0) + (0x234)));
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, temp_s1);
     temp_s1_2 = temp_s0 + 0x38;
-    func_800424ec(temp_s1, temp_s0 + 8, temp_s1_2);
-    func_800424ec(temp_s1_2, temp_s0 + 0x180, temp_s0 + 0x1B0);
-    func_800424ec(temp_s1_2, temp_s0 + 0x760, temp_s0 + 0x790);
+    gte_comp_matrix_asm(temp_s1, temp_s0 + 8, temp_s1_2);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0x180, temp_s0 + 0x1B0);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0x760, temp_s0 + 0x790);
     temp_s1_3 = temp_s0 + 0xD70;
-    func_800424ec(temp_s1_2, temp_s0 + 0xD40, temp_s1_3);
+    gte_comp_matrix_asm(temp_s1_2, temp_s0 + 0xD40, temp_s1_3);
     temp_s2 = temp_s0 + 0xEE8;
-    func_800424ec(temp_s1_3, temp_s0 + 0xEB8, temp_s2);
+    gte_comp_matrix_asm(temp_s1_3, temp_s0 + 0xEB8, temp_s2);
     temp_s1_4 = temp_s0 + 0x14C8;
-    func_800424ec(temp_s2, temp_s0 + 0x1498, temp_s1_4);
-    func_800424ec(temp_s1_4, temp_s0 + 0x1610, temp_s0 + 0x1640);
+    gte_comp_matrix_asm(temp_s2, temp_s0 + 0x1498, temp_s1_4);
+    gte_comp_matrix_asm(temp_s1_4, temp_s0 + 0x1610, temp_s0 + 0x1640);
     temp_s1_5 = temp_s0 + 0x1D98;
-    func_800424ec(temp_s2, temp_s0 + 0x1D68, temp_s1_5);
-    func_800424ec(temp_s1_5, temp_s0 + 0x1EE0, temp_s0 + 0x1F10);
+    gte_comp_matrix_asm(temp_s2, temp_s0 + 0x1D68, temp_s1_5);
+    gte_comp_matrix_asm(temp_s1_5, temp_s0 + 0x1EE0, temp_s0 + 0x1F10);
 }
 
 void ivy_position_grabbed_player(Work26_u10 *arg0, Work26_u10 *arg1, s32 arg2) {
@@ -3201,7 +3201,7 @@ void ivy_position_grabbed_player(Work26_u10 *arg0, Work26_u10 *arg1, s32 arg2) {
     sv2.vx = arg2;
     sv2.vz = 0;
     sv2.vy = 0;
-    func_8004276c(&mat, &sv2, &sv1);
+    gte_apply_matrix_sv_asm(&mat, &sv2, &sv1);
     arg0->f28 = arg1->f28 + sv1.vx;
     arg0->f30 = arg1->f30 + sv1.vz;
 }

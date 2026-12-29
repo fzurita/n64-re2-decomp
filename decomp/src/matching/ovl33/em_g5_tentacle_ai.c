@@ -322,7 +322,7 @@ extern s32 pl_apply_damage(s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, Work33 *);
 
 void g5_tentacle_main(Work *arg0) {
-    extern void func_8004276c(void *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(void *, SVECTOR *, SVECTOR *);
     extern S_c76b0 D_800c76b0;
 
     SVECTOR sv;
@@ -347,7 +347,7 @@ void g5_tentacle_main(Work *arg0) {
         case 0:
             p = &D_800c76b0.f19D40->f234[2];
             sv = ovl33_D_801670f0[arg0->f2B4];
-            func_8004276c(p->f38, &sv, &sv);
+            gte_apply_matrix_sv_asm(p->f38, &sv, &sv);
             arg0->f28 = p->f4C + sv.vx;
             arg0->f2C = p->f50 + sv.vy;
             arg0->f30 = p->f54 + sv.vz;
@@ -362,7 +362,7 @@ void g5_tentacle_main(Work *arg0) {
             if (arg0->f2B4 == 1 || arg0->f2B4 == 2) {
                 sv.vy -= 0xC8;
             }
-            func_8004276c(p->f38, &sv, &sv);
+            gte_apply_matrix_sv_asm(p->f38, &sv, &sv);
             arg0->f28 = p->f4C + sv.vx;
             arg0->f2C = p->f50 + sv.vy;
             arg0->f30 = p->f54 + sv.vz;
@@ -397,7 +397,7 @@ void g5_tentacle_morph_callback(void *arg0) {
 }
 
 void g5_tentacle_init(Work_u2 *arg0, s32 arg1, s32 arg2) {
-    extern void func_8004276c(MATRIX *, SVECTOR_u2 *, SVECTOR_u2 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u2 *, SVECTOR_u2 *);
     extern void skelanim_step_euler_keyframe(Work_u2 *, s32, s32, s32);
     extern GameState D_800c76b0;
 
@@ -523,7 +523,7 @@ void g5_tentacle_init(Work_u2 *arg0, s32 arg1, s32 arg2) {
     if ((arg0->f1AA & 0xFFF) == 0) {
         sv = ovl33_D_801670d8[i];
         gte_rot_matrix_yxz(&gs->f19D40->f64, &mat);
-        func_8004276c(&mat, &sv, &sv);
+        gte_apply_matrix_sv_asm(&mat, &sv, &sv);
         arg0->f28 = gs->f19D40->f28 + sv.vx;
         arg0->f2C = gs->f19D40->f2C + sv.vy;
         arg0->f30 = gs->f19D40->f30 + sv.vz;
@@ -644,7 +644,7 @@ void g5_tentacle_whip_think_noop(void) {
 
 void g5_tentacle_whip_strike(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
-    extern void func_8004276c(void *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(void *, SVECTOR *, SVECTOR *);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
     extern GameState_u11 D_800c76b0;
     extern s32 D_800e1134;
@@ -704,7 +704,7 @@ void g5_tentacle_whip_strike(u8 *arg0, s32 arg1, s32 arg2) {
         sv.vy = 0;
         sv.vz = 0;
         p = p2 + 0x468;
-        func_8004276c(p2 + 0x4A0, &sv, &sv);
+        gte_apply_matrix_sv_asm(p2 + 0x4A0, &sv, &sv);
         sv.vy += *(s16 *)(p + 0x52);
         sv.vz += *(s16 *)(p + 0x56);
         if (sv.vy > -0x190 && *(s8 *)(arg0 + 0x206) == 0) {
@@ -738,7 +738,7 @@ void g5_tentacle_whip_strike(u8 *arg0, s32 arg1, s32 arg2) {
         sv.vy = 0;
         sv.vz = 0;
         p = p2 + 0x468;
-        func_8004276c(p2 + 0x4A0, &sv, &sv);
+        gte_apply_matrix_sv_asm(p2 + 0x4A0, &sv, &sv);
         sv.vy += *(s16 *)(p + 0x52);
         sv.vz += *(s16 *)(p + 0x56);
         if (sv.vz < -0x6978) {

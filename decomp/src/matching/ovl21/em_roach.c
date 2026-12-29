@@ -618,7 +618,7 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
     extern s32 em_util_step_anim_primary(Work_u8 *, s32, s32, s32);
     extern void em_util_reset_local_rot_mtx(Work_u8 *);
     extern void gte_rot_matrix_yxz(SVECTOR3 *, MATRIX *);
-    extern void func_800424ec(void *, MATRIX *, MATRIX *);
+    extern void gte_comp_matrix_asm(void *, MATRIX *, MATRIX *);
     extern void sndmgr_queue_actor_sfx(s32, Work_u8 *);
     extern GameState_u8 D_800c76b0;
     extern TargetInfo ovl21_D_8016393c[];
@@ -697,7 +697,7 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
             mat1.t[0] = ti->x;
             mat1.t[1] = ti->y;
             mat1.t[2] = ti->z;
-            func_800424ec(p + ti->idx * 0x178 + 0x38, &mat1, &mat2);
+            gte_comp_matrix_asm(p + ti->idx * 0x178 + 0x38, &mat1, &mat2);
             arg0->f2BC = mat2.t[0];
             arg0->f2BE = mat2.t[1];
             arg0->f2C0 = mat2.t[2];
@@ -822,7 +822,7 @@ void roach_detach_fall_exec(u8 *arg0) {
     extern s16 actor_atan2_xz();
     extern void em_util_reset_local_rot_mtx();
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_800424ec();
+    extern s32 gte_comp_matrix_asm();
     extern s32 sca_query_floor_ceil_y();
     extern s32 sndmgr_queue_actor_sfx();
     extern void camutil_rotate_vec_y();
@@ -850,7 +850,7 @@ void roach_detach_fall_exec(u8 *arg0) {
         m0.t[0] = tbl->f02;
         m0.t[1] = tbl->f04;
         m0.t[2] = tbl->f06;
-        func_800424ec(p + tbl->f00 * 0x178 + 0x38, &m0, &m1);
+        gte_comp_matrix_asm(p + tbl->f00 * 0x178 + 0x38, &m0, &m1);
         *(s32 *)(arg0 + 0x28) = m1.t[0];
         *(s32 *)(arg0 + 0x2C) = m1.t[1];
         *(s32 *)(arg0 + 0x30) = m1.t[2];

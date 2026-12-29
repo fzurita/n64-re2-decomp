@@ -141,7 +141,7 @@ extern u16 *D_8010b6e4;
 extern s32 D_801137d8;
 extern s32 D_801137dc;
 
-extern s32 func_80007000(void);
+extern s32 osGetCount(void);
 extern void bitflag_set(void *, s32);
 extern s32 bitflag_test(void *, s32);
 extern void statcore_init_player_inventory(void);
@@ -202,7 +202,7 @@ void ending_prep_next_scenario_save(void) {
         u8 prev;
         s32 val;
 
-        D_800f9e30 = func_80007000();
+        D_800f9e30 = osGetCount();
         prev = g->f21962 >> 4;
         val = rand_1_15();
         while (1) {

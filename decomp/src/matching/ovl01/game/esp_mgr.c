@@ -469,7 +469,7 @@ extern s32 D_80160870[];
 extern u32 rom_archive_load_entry(u16, u32, s32, void *);
 extern void esp_emit_dynamic_light(s32, s32, s32);
 extern void gte_rot_matrix_y(s16, MATRIX *);
-extern void func_80042824(MATRIX *, SVECTOR *, VECTOR *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
 u32 esp_load_banks(u8 *arg0, u32 arg1, s32 arg2);
 void esp_normalize_sprite_y_offsets(s32 arg0, s32 arg1);
 void esp_step_active_slot(s32 arg0);
@@ -1538,21 +1538,21 @@ void esp_update_world_pos(void) {
     *(s32 *)&D_800ebb94->f3C = *(s32 *)&D_800ebb94->f34;
     D_800ebb94->f3C.vz = D_800ebb94->f34.vz;
     if (D_800ebb94->f18 & 0x400) {
-        func_80042824(&mtx, &D_800ebb94->f24, &v);
+        gte_apply_matrix_asm(&mtx, &D_800ebb94->f24, &v);
         sv.vx = v.vx + D_800ebb94->f2C.vx;
         sv.vy = v.vy + D_800ebb94->f2C.vy;
         sv.vz = v.vz + D_800ebb94->f2C.vz;
-        func_80042824(&D_800ebb94->f4C, &sv, &v);
+        gte_apply_matrix_asm(&D_800ebb94->f4C, &sv, &v);
         D_800ebb94->f34.vx = D_800ebb94->f4C.t[0] + v.vx;
         D_800ebb94->f34.vy = D_800ebb94->f4C.t[1] + v.vy;
         D_800ebb94->f34.vz = D_800ebb94->f4C.t[2] + v.vz;
     } else {
         gte_rot_matrix_y(D_800ebb94->f22, &mtx);
-        func_80042824(&mtx, &D_800ebb94->f24, &v);
+        gte_apply_matrix_asm(&mtx, &D_800ebb94->f24, &v);
         D_800ebb94->f34.vx = v.vx;
         D_800ebb94->f34.vy = v.vy;
         D_800ebb94->f34.vz = v.vz;
-        func_80042824(&D_800ebb94->f4C, &D_800ebb94->f2C, &v);
+        gte_apply_matrix_asm(&D_800ebb94->f4C, &D_800ebb94->f2C, &v);
         D_800ebb94->f34.vx += D_800ebb94->f4C.t[0] + v.vx;
         D_800ebb94->f34.vy += D_800ebb94->f4C.t[1] + v.vy;
         D_800ebb94->f34.vz += D_800ebb94->f4C.t[2] + v.vz;

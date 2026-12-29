@@ -39,12 +39,12 @@ extern s32 mpeg_get_motion_code();
 extern s32 mpeg_get_dmvector();
 extern s32 rom_archive_load_entry();
 extern s32 se_bank_push_group();
-extern s32 func_800a2218();
-extern s32 func_800a8bc8();
+extern s32 sndSeqVolume();
+extern s32 sndSeqPlay();
 extern s32 se_bank_remove_group();
-extern s32 func_800a1f40();
-extern s32 func_800b3704(s32, s32, s32, s32, s32, s32, s32);
-extern void func_800b21a8(void);
+extern s32 sndSeqStop();
+extern s32 speech_player_play(s32, s32, s32, s32, s32, s32, s32);
+extern void sndSilence(void);
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
 void mpeg_decode_motion_vector(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -153,27 +153,27 @@ s32 mpeg_audio_start_bgm(s32 arg0, s32 arg1, s32 arg2) {
     rom_archive_load_entry(arg0, (D_800c52dc + 0x3B807) & ~7, 0, 0);
     arg1 = (u16)arg1;
     se_bank_push_group(arg1, 8, 1);
-    temp_v0 = func_800a8bc8(arg1, (u16)arg2, (D_800c52dc + 0x3B807) & ~7, 0);
-    func_800a2218(((u32)(D_80119e74 * 0x7F) / 100U) & 0xFF, 0, temp_v0, 0);
+    temp_v0 = sndSeqPlay(arg1, (u16)arg2, (D_800c52dc + 0x3B807) & ~7, 0);
+    sndSeqVolume(((u32)(D_80119e74 * 0x7F) / 100U) & 0xFF, 0, temp_v0, 0);
     return temp_v0;
 }
 
 void mpeg_audio_stop_bgm(s32 arg0) {
-    func_800a1f40();
+    sndSeqStop();
     se_bank_remove_group(8, 1);
 }
 
 void mpeg_audio_sync_frame(void) {
-    extern void func_800b431c(s32);
+    extern void speech_player_stop(s32);
     extern volatile s32 D_801344b0;
     extern S_80134510 D_80134510[];
 
     if ((D_801344d4 & ~1) == D_80134510[D_801344b0].fD2[ovl02_D_80185474]) {
         s32 handle;
         if (ovl02_D_80185484 != -1) {
-            func_800b431c(ovl02_D_80185484);
+            speech_player_stop(ovl02_D_80185484);
         }
-        handle = func_800b3704(
+        handle = speech_player_play(
             D_80134510[D_801344b0].fB2[ovl02_D_80185474],
             D_80134510[D_801344b0].fAC,
             0x7F,
@@ -200,16 +200,16 @@ void mpeg_audio_sync_frame(void) {
 }
 
 void mpeg_audio_stop_all(void) {
-    extern void func_800b431c();
+    extern void speech_player_stop();
     extern s32 D_801344b0;
     extern S_80134510_u1 D_80134510[];
 
     if (ovl02_D_80185480 != -1) {
-        func_800b431c(ovl02_D_80185480);
+        speech_player_stop(ovl02_D_80185480);
         ovl02_D_80185480 = -1;
     }
     if (ovl02_D_80185484 != -1) {
-        func_800b431c(ovl02_D_80185484);
+        speech_player_stop(ovl02_D_80185484);
         ovl02_D_80185484 = -1;
     }
     if (ovl02_D_80185488 != -1) {
@@ -217,6 +217,6 @@ void mpeg_audio_stop_all(void) {
         ovl02_D_80185488 = -1;
     }
     if (D_80134510[D_801344b0].f0 == 3) {
-        func_800b21a8();
+        sndSilence();
     }
 }

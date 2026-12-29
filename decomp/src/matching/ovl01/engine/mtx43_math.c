@@ -30,8 +30,8 @@ typedef struct {
 
 extern s32 D_800efc40;
 
-extern f32 func_80006be0(f32);
-extern f32 func_8000d050(f32);
+extern f32 __cosf(f32);
+extern f32 __sinf(f32);
 extern f32 fmath_rsqrtf(f32);
 
 void mtx43_mul_inplace(Mtx43 *a, Mtx43 *b) {
@@ -295,22 +295,22 @@ void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
             y *= inv;
             z *= inv;
         }
-        c = func_80006be0(angle);
+        c = __cosf(angle);
         t = 1.0f - c;
         if (x == 0.0f) {
             f32 ty = t * y, tz = t * z, s;
             dst[0][0] = c; dst[1][1] = ty * y + c; dst[2][2] = tz * z + c;
-            s = func_8000d050(angle);
+            s = __sinf(angle);
             dst[0][1] = s * z; dst[1][0] = -s * z; dst[0][2] = -s * y; dst[2][0] = s * y; dst[1][2] = ty * z; dst[2][1] = ty * z;
         } else if (y == 0.0f) {
             f32 tx = t * x, tz = t * z, s;
             dst[1][1] = c; dst[0][0] = tx * x + c; dst[2][2] = tz * z + c;
-            s = func_8000d050(angle);
+            s = __sinf(angle);
             dst[0][1] = s * z; dst[1][0] = -s * z; dst[0][2] = tx * z; dst[2][0] = tx * z; dst[1][2] = s * x; dst[2][1] = -s * x;
         } else if (z == 0.0f) {
             f32 tx = t * x, ty = t * y, s;
             dst[2][2] = c; dst[0][0] = tx * x + c; dst[1][1] = ty * y + c;
-            s = func_8000d050(angle);
+            s = __sinf(angle);
             dst[0][1] = tx * y; dst[1][0] = tx * y; dst[0][2] = -s * y; dst[2][0] = s * y; dst[1][2] = s * x; dst[2][1] = -s * x;
         } else {
             f32 tx, ty, tz, s;
@@ -320,7 +320,7 @@ void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
             dst[1][1] = ty * y + c;
             tz = t * z;
             dst[2][2] = tz * z + c;
-            s = func_8000d050(angle);
+            s = __sinf(angle);
             dst[0][1] = tx * y + s * z; dst[1][0] = tx * y - s * z;
             dst[0][2] = tx * z - s * y; dst[2][0] = tx * z + s * y;
             dst[1][2] = ty * z + s * x; dst[2][1] = ty * z - s * x;
@@ -329,8 +329,8 @@ void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
 }
 
 void mtx33_rot_x(f32 *arg0, f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 a;
 
     a = arg0[1];
@@ -347,8 +347,8 @@ void mtx33_rot_x(f32 *arg0, f32 arg1) {
 }
 
 void mtx33_rot_y(f32 *arg0, f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 t;
 
     t = arg0[0];
@@ -363,8 +363,8 @@ void mtx33_rot_y(f32 *arg0, f32 arg1) {
 }
 
 void mtx33_rot_z(f32 (*arg0)[3], f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 t;
 
     t = arg0[0][0];
@@ -394,8 +394,8 @@ void mtx33_make_rot_x(void *arg0, f32 arg1) {
     void *temp_s0;
     void *temp_v0;
 
-    temp_f20 = func_8000d050(arg1);
-    temp_f0 = func_80006be0(arg1);
+    temp_f20 = __sinf(arg1);
+    temp_f0 = __cosf(arg1);
     temp_v0 = (unsigned char *)(arg0) + 0xC;
     (*(s32 *)((s8 *)(arg0) + (4))) = 0;
     (*(s32 *)((s8 *)(arg0) + (8))) = 0;
@@ -415,8 +415,8 @@ void mtx33_make_rot_y(void *arg0, f32 arg1) {
     void *temp_s0;
     void *temp_v0;
 
-    temp_f20 = func_8000d050(arg1);
-    temp_f0 = func_80006be0(arg1);
+    temp_f20 = __sinf(arg1);
+    temp_f0 = __cosf(arg1);
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) -temp_f20;
     temp_v0 = (unsigned char *)(arg0) + 0xC;
     (*(f32 *)(arg0)) = temp_f0;
@@ -436,8 +436,8 @@ void mtx33_make_rot_z(void *arg0, f32 arg1) {
     void *temp_s0;
     void *temp_v0;
 
-    temp_f20 = func_8000d050(arg1);
-    temp_f0 = func_80006be0(arg1);
+    temp_f20 = __sinf(arg1);
+    temp_f0 = __cosf(arg1);
     temp_v0 = (unsigned char *)(arg0) + 0xC;
     (*(f32 *)((s8 *)(arg0) + (4))) = temp_f20;
     (*(f32 *)(arg0)) = temp_f0;
@@ -452,8 +452,8 @@ void mtx33_make_rot_z(void *arg0, f32 arg1) {
 }
 
 void mtx43_rot_x(f32 (*m)[3], f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 t;
 
     t = m[0][1];
@@ -474,8 +474,8 @@ void mtx43_rot_x(f32 (*m)[3], f32 arg1) {
 }
 
 void mtx43_rot_y(f32 (*arg0)[3], f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 t;
 
     t = arg0[0][0];
@@ -496,8 +496,8 @@ void mtx43_rot_y(f32 (*arg0)[3], f32 arg1) {
 }
 
 void mtx43_rot_z(f32 *arg0, f32 arg1) {
-    f32 s = func_8000d050(arg1);
-    f32 c = func_80006be0(arg1);
+    f32 s = __sinf(arg1);
+    f32 c = __cosf(arg1);
     f32 a;
 
     a = arg0[0];
@@ -530,12 +530,12 @@ void mtx43_rot_axis(s32 arg0, f32 *arg1, f32 arg2) {
 }
 
 void mtx33_from_euler_xyz(f32 *m, Vec3f *ang) {
-    f32 sx = func_8000d050(ang->x);
-    f32 cx = func_80006be0(ang->x);
-    f32 sy = func_8000d050(ang->y);
-    f32 cy = func_80006be0(ang->y);
-    f32 sz = func_8000d050(ang->z);
-    f32 cz = func_80006be0(ang->z);
+    f32 sx = __sinf(ang->x);
+    f32 cx = __cosf(ang->x);
+    f32 sy = __sinf(ang->y);
+    f32 cy = __cosf(ang->y);
+    f32 sz = __sinf(ang->z);
+    f32 cz = __cosf(ang->z);
     f32 *r1 = m + 3;
     f32 *r2;
 

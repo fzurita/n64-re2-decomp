@@ -27,7 +27,7 @@ typedef struct {
 } my_coef_controller;
 typedef my_coef_controller * my_coef_ptr;
 
-extern s32 func_8002904c();
+extern s32 decompress_data();
 METHODDEF void
 start_pass_coef (j_decompress_ptr cinfo, J_BUF_MODE pass_mode);
 
@@ -42,7 +42,7 @@ void jdcoefct_start_pass(void *arg0, s32 arg1) {
             (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
             (*(s32 (**)())((*(s32 **)(arg0))))();
         }
-        (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002904c;
+        (*(s32 **)((s8 *)(temp_s0) + (4))) = &decompress_data;
         return;
     }
     (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;

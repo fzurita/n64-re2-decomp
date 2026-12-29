@@ -23,12 +23,12 @@ extern s32 D_801137f4;
 extern u8 D_801899f0[];
 extern s32 D_800c36a0;
 
-extern void func_80000518(void);
+extern void boot_init_fpu_asm(void);
 extern void n64_sched_init_and_start(void);
 extern void romdma_start_manager_thread(void);
 extern void arena_reset_cursor(void);
-extern s32 func_80006d60();
-extern s32 func_8000db90();
+extern s32 osCreateThread();
+extern s32 osStartThread();
 
 void rdram_init_thread_entry(void) {
     u32 sz;
@@ -66,7 +66,7 @@ void rdram_init_thread_entry(void) {
     arena_reset_cursor();
     romdma_start_manager_thread();
     n64_sched_init_and_start();
-    func_80000518();
+    boot_init_fpu_asm();
 }
 
 s32 rdram_consume_thread_token(void) {
@@ -80,6 +80,6 @@ s32 rdram_consume_thread_token(void) {
 void rdram_start_init_thread(void) {
     extern s32 D_8010b700;
 
-    func_80006d60(&D_8010b700, 7, &rdram_init_thread_entry, 0, &D_800c36a0, 0);
-    func_8000db90(&D_8010b700);
+    osCreateThread(&D_8010b700, 7, &rdram_init_thread_entry, 0, &D_800c36a0, 0);
+    osStartThread(&D_8010b700);
 }

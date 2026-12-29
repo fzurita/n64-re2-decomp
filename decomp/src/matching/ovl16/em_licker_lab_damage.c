@@ -316,7 +316,7 @@ extern s32 licker_lab_disable_part_hitboxes();
 extern s32 em_util_step_anim_secondary();
 extern s32 em_util_step_anim_move_surface();
 extern s32 esp_spawn_basic();
-extern s32 func_8004276c();
+extern s32 gte_apply_matrix_sv_asm();
 void licker_lab_select_damage_reaction(Work_u3 *arg0);
 
 void licker_lab_state_ceiling_drop(Work16 *arg0, s32 arg1, s32 arg2) {
@@ -1209,7 +1209,7 @@ void licker_lab_spawn_esp_world(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     void *temp_s0;
 
     temp_s0 = (s8 *)(*(s32 *)((s8 *)arg0 + 0x234)) + (arg5 * 0x178);
-    func_8004276c((s8 *)temp_s0 + 0x38, arg6, &sv);
+    gte_apply_matrix_sv_asm((s8 *)temp_s0 + 0x38, arg6, &sv);
     sv.vx += *(u16 *)((s8 *)temp_s0 + 0x4E);
     sv.vy += *(u16 *)((s8 *)temp_s0 + 0x52);
     sv.vz += *(u16 *)((s8 *)temp_s0 + 0x56);

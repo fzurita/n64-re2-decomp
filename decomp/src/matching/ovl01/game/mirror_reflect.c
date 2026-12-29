@@ -173,8 +173,8 @@ extern u32 D_80124830;
 extern s16 D_800f9e40[2][30];
 
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
-extern void func_800421b4(MATRIX *, VECTOR *, VECTOR *);
-extern void func_8004226c(MATRIX *, MATRIX *, MATRIX *);
+extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, VECTOR *);
+extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
 extern void skelanim_render_actor(S4a3e0Arg *, void *, u32, void *);
 extern void camutil_set_mirror_matrix(s32 *, s32 *);
 void mirror_cull_actor_parts(S4a490Obj *arg0);
@@ -207,11 +207,11 @@ void mirror_calc_rel_matrix(MATRIX *arg0, MATRIX *arg1, MATRIX *arg2) {
     VECTOR v;
 
     gte_mtx_transpose(arg0, &mat);
-    func_8004226c(&mat, arg1, arg2);
+    gte_mul_matrix0_asm(&mat, arg1, arg2);
     v.vx = arg1->t[0] - arg0->t[0];
     v.vy = arg1->t[1] - arg0->t[1];
     v.vz = arg1->t[2] - arg0->t[2];
-    func_800421b4(&mat, &v, &v);
+    gte_apply_matrix_lv_asm(&mat, &v, &v);
     arg2->t[0] = v.vx;
     arg2->t[1] = v.vy;
     arg2->t[2] = v.vz;

@@ -1600,7 +1600,7 @@ void birkin_g4_biped_slash_think_noop(void) {
 }
 
 void birkin_g4_biped_claw_slash(Work31 *arg0, s32 arg1, s32 arg2) {
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
     extern void actor_apply_local_vel_xz(Work31 *, s32);
     extern s16 actor_atan2_xz(s16, s16, s16, s16);
@@ -1710,7 +1710,7 @@ void birkin_g4_biped_claw_slash(Work31 *arg0, s32 arg1, s32 arg2) {
             sv1.vx = 0;
             sv1.vy = -500;
             sv1.vz = 0;
-            func_8004276c(&mtx, &sv1, &sv1);
+            gte_apply_matrix_sv_asm(&mtx, &sv1, &sv1);
             mtx.t[0] += sv1.vx;
             mtx.t[1] += sv1.vy;
             mtx.t[2] += sv1.vz;
@@ -3410,7 +3410,7 @@ void birkin_g4_fx_rocket_hit(Work_u45 *arg0) {
 }
 
 void birkin_g4_update_blood_spray(Enemy *arg0) {
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 
     extern s32 actor_atan2_xz(s16, s16, s16, s16);
@@ -3441,7 +3441,7 @@ void birkin_g4_update_blood_spray(Enemy *arg0) {
 
         sv1.vx = -(arg0->f2C6 * 100);
         sv1.vy = 200;
-        func_8004276c(&mat, &sv1, &sv2);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv2);
 
         sv1.vx = -100;
         sv1.vy = -500;
@@ -3449,7 +3449,7 @@ void birkin_g4_update_blood_spray(Enemy *arg0) {
         if ((arg0->f26E % 3) == 0) {
             sv1.vy = 500;
         }
-        func_8004276c(&mat, &sv1, &sv3);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv3);
 
         {
             u8 *p = arg0->f234;
@@ -3517,7 +3517,7 @@ void birkin_g4_biped_damage(u8 *arg0, s32 arg1, s32 arg2) {
 
     extern void esp_spawn_basic(s32, s32, void *, void *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
 
     SVECTOR sv1;
@@ -3551,12 +3551,12 @@ void birkin_g4_biped_damage(u8 *arg0, s32 arg1, s32 arg2) {
             sv2.vx = (*(u16 *)(arg0 + 0x1E0) * 2) + 0xC8;
             sv2.vy = -0x2BC;
         }
-        func_8004276c(&mat, &sv1, &sv1);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv1);
         sv1.vx += *(s16 *)(p + 0x4E);
         sv1.vy += *(s16 *)(p + 0x52);
         sv1.vz += *(s16 *)(p + 0x56);
 
-        func_8004276c(&mat, &sv2, &sv2);
+        gte_apply_matrix_sv_asm(&mat, &sv2, &sv2);
         sv2.vx += *(s16 *)(p + 0x4E);
         sv2.vy += *(s16 *)(p + 0x52);
         sv2.vz += *(s16 *)(p + 0x56);
@@ -3643,7 +3643,7 @@ void birkin_g4_beast_damage(Work31_u1 *arg0, s32 arg1, s32 arg2) {
 
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX_u2 *);
-    extern void func_8004276c(MATRIX_u2 *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX_u2 *, SVECTOR *, SVECTOR *);
     extern void sndmgr_queue_actor_sfx(s32, Work31_u1 *);
 
     SVECTOR v1;
@@ -3670,11 +3670,11 @@ void birkin_g4_beast_damage(Work31_u1 *arg0, s32 arg1, s32 arg2) {
             v2.vx = arg0->f1E0 * 2 + 150;
             v2.vy = 700;
         }
-        func_8004276c(&mat, &v1, &v1);
+        gte_apply_matrix_sv_asm(&mat, &v1, &v1);
         v1.vx += p->f4E;
         v1.vy += p->f52;
         v1.vz += p->f56;
-        func_8004276c(&mat, &v2, &v2);
+        gte_apply_matrix_sv_asm(&mat, &v2, &v2);
         v2.vx += p->f4E;
         v2.vy += p->f52;
         v2.vz += p->f56;

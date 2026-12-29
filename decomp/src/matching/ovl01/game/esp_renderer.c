@@ -168,7 +168,7 @@ extern Slot8457C D_800eec28[];
 extern u8 D_80120524[];
 
 extern void gte_rot_matrix_yxz(s32 *, Mat8457C *);
-extern void func_800424ec(Mat8457C *, Mat8457C *, Mat8457C *);
+extern void gte_comp_matrix_asm(Mat8457C *, Mat8457C *, Mat8457C *);
 extern void gte_set_rot_matrix(Mat8457C *);
 extern void gte_set_trans_matrix(Mat8457C *);
 extern void prim_reset_rdp_cache(void);
@@ -262,8 +262,8 @@ loop:
                         m2.t.y = p->f2E + p->f26;
                         m2.t.z = p->f30 + p->f28;
                         gte_rot_matrix_yxz(&p->f44, &m2);
-                        func_800424ec(&p->f4C, &m2, &m3);
-                        func_800424ec(mat0, &m3, &m1);
+                        gte_comp_matrix_asm(&p->f4C, &m2, &m3);
+                        gte_comp_matrix_asm(mat0, &m3, &m1);
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
                         if (D_800c76b0.f19A5C & 0x10000) {
@@ -273,7 +273,7 @@ loop:
                                 pos2.y = p->f36;
                                 pos2.z = p->f38;
                                 if (mirror_is_point_visible(g->f1827C->f24 + (D_800c76b0.f215FC << 5), g->f19A41, &pos2) != 0) {
-                                    func_800424ec(mat1, &m3, &m1);
+                                    gte_comp_matrix_asm(mat1, &m3, &m1);
                                     gte_set_rot_matrix(&m1);
                                     gte_set_trans_matrix(&m1);
                                     goto call_e04;

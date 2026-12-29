@@ -872,11 +872,11 @@ extern void actor_turn_toward_yaw();
 extern s32 actor_calc_turn_step_yaw();
 extern u32 gte_sqrt_u32();
 extern void gte_mtx_mul_inplace(MATRIX *, MATRIX *);
-extern void func_80041fe0(MATRIX *, MATRIX *);
+extern void gte_mul_matrix_asm(MATRIX *, MATRIX *);
 extern void actor_set_defeated_flag(Work_u18_u1 *);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void actor_scroll_part_tex_uv(s32, s16, s16, s32);
-extern s32 func_800424ec();
+extern s32 gte_comp_matrix_asm();
 void birkin_g1_update_embryo_organ(void *arg0, void *arg1);
 void birkin_g1_damage_flinch(void *arg0, s32 arg1, s32 arg2);
 void birkin_g1_spawn_fire_fx(void *arg0);
@@ -1381,7 +1381,7 @@ void birkin_g1_pipe_swing_think(void) {
 
 void birkin_g1_pipe_swing_exec(Work_u12 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_atan2_xz(s32, s32, s32, s32);
-    extern void func_8004276c(MATRIX *, SVECTOR_u12 *, SVECTOR_u12 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u12 *, SVECTOR_u12 *);
 
     extern void actor_apply_local_vel_xz(Work_u12 *, s32);
     extern void actor_turn_toward_xz(Work_u12 *, s32, s32, s32);
@@ -1527,7 +1527,7 @@ void birkin_g1_pipe_swing_exec(Work_u12 *arg0, s32 arg1, s32 arg2) {
             sv0.vx = 0x320;
             sv0.vy = 0x183;
             sv0.vz = 0;
-            func_8004276c(&mat, &sv0, &sv0);
+            gte_apply_matrix_sv_asm(&mat, &sv0, &sv0);
             mat.t[0] += sv0.vx;
             mat.t[1] += 0x96 + sv0.vy;
             mat.t[2] += sv0.vz;
@@ -2407,7 +2407,7 @@ void birkin_g1_implant_scene_exec(Work_u28 *arg0, s32 arg1, s32 arg2) {
             p->f58.vy = 0;
             p->f58.vz = 0x400;
             gte_rot_matrix_yxz(&p->f58, &p->f08);
-            func_80041fe0(&p->f38, &p->f08);
+            gte_mul_matrix_asm(&p->f38, &p->f08);
             p->f38.t[0] = -0x3543;
             p->f38.t[2] = -0x4450;
             arg0->f207 = 1;
@@ -2826,7 +2826,7 @@ void birkin_g1_damage(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(s32, s32, void *, void *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern GameState_u1 D_800c76b0;
 
@@ -2850,7 +2850,7 @@ void birkin_g1_damage(u8 *arg0, s32 arg1, s32 arg2) {
             sv.vx = 100;
             sv.vy = 0x3BC - ((actor_rand_u8() & 0xFF) * 2);
         }
-        func_8004276c(&mat, &sv, &sv);
+        gte_apply_matrix_sv_asm(&mat, &sv, &sv);
 
         sv.vx += *(s16 *)(p + 0x4E);
         sv.vy += *(s16 *)(p + 0x52);
@@ -3130,7 +3130,7 @@ void birkin_g1_update_blood_spray(u8 *arg0) {
     extern u32 actor_rand_u8(void);
     extern s32 esp_spawn_basic();
     extern void gte_rot_matrix_yxz(void *, void *);
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
     extern GameState_u1 D_800c76b0;
 
     SVECTOR sp10;
@@ -3154,14 +3154,14 @@ void birkin_g1_update_blood_spray(u8 *arg0) {
         gte_rot_matrix_yxz(&sp10, &sp28);
         sp10.vx = -(*(s8 *)(arg0 + 0x2C4) * 0x64);
         sp10.vy = 0xC8;
-        func_8004276c(&sp28, &sp10, &sp18);
+        gte_apply_matrix_sv_asm(&sp28, &sp10, &sp18);
         sp10.vx = -0x64;
         sp10.vy = -0x1F4;
         sp10.vz = 0;
         if ((u8)(*(u8 *)(arg0 + 0x26E) % 3U) == 0) {
             sp10.vy = 0x1F4;
         }
-        func_8004276c(&sp28, &sp10, &sp20);
+        gte_apply_matrix_sv_asm(&sp28, &sp10, &sp20);
         {
             u8 *p = *(u8 **)(arg0 + 0x234);
             sp10.vx = *(s16 *)(arg0 + 0x2A) + sp18.vx;
@@ -3254,7 +3254,7 @@ void birkin_g1_die(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern s32 esp_spawn_basic();
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
     extern s32 sndmgr_queue_actor_sfx();
     extern GlobalC76B0_u1 D_800c76b0;
 
@@ -3277,7 +3277,7 @@ void birkin_g1_die(u8 *arg0, s32 arg1, s32 arg2) {
             sp10.vx = 0x64;
             sp10.vy = 0x3BC - ((actor_rand_u8() & 0xFF) * 2);
         }
-        func_8004276c(&sp18, &sp10, &sp10);
+        gte_apply_matrix_sv_asm(&sp18, &sp10, &sp10);
         sp10.vx += *(s16 *)(p + 0x4E);
         sp10.vy += *(s16 *)(p + 0x52);
         sp10.vz += *(s16 *)(p + 0x56);
@@ -3836,10 +3836,10 @@ void birkin_g1_get_pipe_matrix(void *arg0, s32 arg1) {
     temp_s1 = (unsigned char *)(arg0) + 0x14;
     temp_s2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, temp_s1);
-    func_800424ec(temp_s1, temp_s2 + 8, arg1);
-    func_800424ec(arg1, temp_s2 + 0x180, arg1);
-    func_800424ec(arg1, temp_s2 + 0x2F8, arg1);
-    func_800424ec(arg1, temp_s2 + 0x5E8, arg1);
-    func_800424ec(arg1, temp_s2 + 0x760, arg1);
-    func_800424ec(arg1, temp_s2 + 0x8D8, arg1);
+    gte_comp_matrix_asm(temp_s1, temp_s2 + 8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s2 + 0x180, arg1);
+    gte_comp_matrix_asm(arg1, temp_s2 + 0x2F8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s2 + 0x5E8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s2 + 0x760, arg1);
+    gte_comp_matrix_asm(arg1, temp_s2 + 0x8D8, arg1);
 }

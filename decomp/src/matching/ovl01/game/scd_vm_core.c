@@ -1008,7 +1008,7 @@ extern void camutil_switch_camera_cut(s32);
 extern s32 msg_open_dialogue(s32, s32, s32, u32);
 extern s32 bitflag_test(s32, u32);
 extern void omodel_update_bounds(Omodel368 *);
-extern void func_8004276c(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
 extern s32 wpn_vec_to_yaw_pitch(SVECTOR_u1 *, SVECTOR_u1 *);
 extern s32 actor_calc_turn_step_xz();
 void scd_clear_aot_table(void);
@@ -2338,7 +2338,7 @@ s32 scd_op_obj_model_set(ScriptCtx_u57 *arg0) {
     extern void omodel_init_slot(s32, void *);
 
     extern void gte_rot_matrix_yxz(void *, void *);
-    extern void func_800424ec(void *, void *, void *);
+    extern void gte_comp_matrix_asm(void *, void *, void *);
     extern G800c76b0_u57 D_800c76b0;
     extern s32 D_800e9028;
 
@@ -2422,7 +2422,7 @@ s32 scd_op_obj_model_set(ScriptCtx_u57 *arg0) {
         om->f00 = 0;
     }
     gte_rot_matrix_yxz(&om->f64, om->f14);
-    func_800424ec(om->f70, om->f14, om->f44);
+    gte_comp_matrix_asm(om->f70, om->f14, om->f44);
     t0 = cmd->f03;
     t1 = cmd->f04;
     t2 = cmd->f05;
@@ -2497,7 +2497,7 @@ s32 scd_op_super_set(Arg_6f740 *arg0) {
 
 s32 scd_op_super_on(S_arg0 *arg0) {
     extern void gte_rot_matrix_yxz(SVECTOR_u1 *, MATRIX *);
-    extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
+    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
     extern S_800c76b0_u59 D_800c76b0;
     extern S_ent D_800e18f8[];
     extern MATRIX D_800e9028;
@@ -2555,7 +2555,7 @@ s32 scd_op_super_on(S_arg0 *arg0) {
         sv.vz = z;
     }
     gte_rot_matrix_yxz(svp, &m1);
-    func_800424ec(mp, &m1, &m2);
+    gte_comp_matrix_asm(mp, &m1, &m2);
     ent = arg0->f154;
     ent->f14.t[0] = m2.t[0];
     ent->f14.t[1] = m2.t[1];
@@ -2563,7 +2563,7 @@ s32 scd_op_super_on(S_arg0 *arg0) {
     sv.vx = 1000;
     sv.vy = 0;
     sv.vz = 0;
-    func_8004276c(&m2, svp, &v);
+    gte_apply_matrix_sv_asm(&m2, svp, &v);
     wpn_vec_to_yaw_pitch(&v, svp);
     ent->f64 = sv.vx;
     ent->f66 = sv.vy;

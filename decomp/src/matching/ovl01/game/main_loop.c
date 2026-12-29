@@ -300,16 +300,16 @@ extern void gfx_build_main_3d_task(void);
 extern void n64_sched_prof_mark(s32, s32, s32);
 extern void n64_sched_dispatch_rsp_task(void);
 extern s32 camutil_find_zone_list_for_cam(s16);
-extern void func_8000cb60(void *, s32, s32);
-extern void func_8000e350(s32);
+extern void osSendMesg(void *, s32, s32);
+extern void osViBlack(s32);
 extern void gfx_build_overlay_2d_task(void);
 extern void gfx_build_bg_zbuf_task(void);
 extern void gfx_build_bg_color_task(void);
 extern void mode_ovl_load_and_call(s32);
 extern void sndmgr_flush_sfx_queue(void);
 extern void camutil_zero_words(void *, s32);
-extern f32 func_80006be0(f32);
-extern f32 func_8000d050(f32);
+extern f32 __cosf(f32);
+extern f32 __sinf(f32);
 extern void re2_memset(void *, s32, s32);
 void main_boot_sequence_task(void);
 void main_submit_frame_and_swap(void);
@@ -841,7 +841,7 @@ void main_submit_frame_and_swap(void) {
     main_mark_rsp_stage_idle();
     n64_sched_wait_gfx_task1(0);
     if (D_80112788 != 0) {
-        func_8000cb60(&D_80112a24, 0, 0);
+        osSendMesg(&D_80112a24, 0, 0);
         D_80112788--;
     }
     n64_sched_wait_retrace(p1->f0E);
@@ -851,7 +851,7 @@ void main_submit_frame_and_swap(void) {
     }
     mask = os_disable_interrupts();
     if (D_801127e0 == 2) {
-        func_8000e350(0);
+        osViBlack(0);
     }
     D_800c56f4 = (D_800c56f4 == 0);
     os_enable_interrupts(mask);
@@ -1053,14 +1053,14 @@ void main_rotate_sprite_quad_2d(s16 *arg0, Pt16 *arg1, f32 arg2) {
         sy = arg1->y;
         pt[0] = (f32)(sx - 160);
         pt[1] = (f32)(sy - 120);
-        c = func_80006be0(arg2);
+        c = __cosf(arg2);
         y = pt[0];
         y *= c;
-        x = y - pt[1] * func_8000d050(arg2);
-        c = func_8000d050(arg2);
+        x = y - pt[1] * __sinf(arg2);
+        c = __sinf(arg2);
         y = pt[0];
         y *= c;
-        y = y + pt[1] * func_80006be0(arg2);
+        y = y + pt[1] * __cosf(arg2);
         if (x > 0.0f) {
             x += 0.5f;
         }

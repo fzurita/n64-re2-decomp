@@ -250,7 +250,7 @@ extern s32 D_80139aa0;
 extern s32 D_800b8934;
 
 extern s32 gte_sqrt_u32(s32);
-extern void func_80009170(void *);
+extern void guMtxIdent(void *);
 extern void rom_archive_load_entry(u16, Tex479c8 *, s32, void *);
 extern u16 camutil_bswap16(s32);
 s32 prim_draw_sprt8(s32 arg0, S43930 *arg1);
@@ -296,7 +296,7 @@ void gte_set_trans_matrix(s32 arg0) {
 void gte_rot_trans_pers(void *arg0_) {
     extern SVECTOR D_80139a70;
     extern SVECTOR D_80139a80;
-    extern s32 func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern s32 gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
     extern MATRIX D_80139a50;
 
@@ -309,7 +309,7 @@ void gte_rot_trans_pers(void *arg0_) {
     f32 z;
 
     D_80139a70 = *arg0;
-    func_8004276c(&D_80139a50, &D_80139a70, &sv);
+    gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sv);
     sv.vx += D_80139a50.t[0];
     sv.vy += D_80139a50.t[1];
     sv.vz += D_80139a50.t[2];
@@ -328,7 +328,7 @@ void gte_rot_trans_pers(void *arg0_) {
 
 void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
     extern Mat42 D_80139a50;
-    extern s32 func_8004276c(void *, void *, void *);
+    extern s32 gte_apply_matrix_sv_asm(void *, void *, void *);
 
     extern SVec4 D_80139a70;
     extern SVec4 D_80139a80;
@@ -340,7 +340,7 @@ void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
     {
         s32 qx, qy;
         D_80139a70 = *arg2;
-        func_8004276c(&D_80139a50, &D_80139a70, &sp10);
+        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
         sp10.x += D_80139a50.tx;
         sp10.y += D_80139a50.ty;
         sp10.z += D_80139a50.tz;
@@ -359,7 +359,7 @@ void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
     {
         s32 qx, qy;
         D_80139a70 = *arg1;
-        func_8004276c(&D_80139a50, &D_80139a70, &sp10);
+        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
         sp10.x += D_80139a50.tx;
         sp10.y += D_80139a50.ty;
         sp10.z += D_80139a50.tz;
@@ -378,7 +378,7 @@ void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
     {
         s32 qx, qy;
         D_80139a70 = *arg0;
-        func_8004276c(&D_80139a50, &D_80139a70, &sp10);
+        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
         sp10.x += D_80139a50.tx;
         sp10.y += D_80139a50.ty;
         sp10.z += D_80139a50.tz;
@@ -1535,7 +1535,7 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     extern s32 D_800efdf0;
     extern s32 D_800efe68;
 
-    func_80009170(&D_80139aa0);
+    guMtxIdent(&D_80139aa0);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDE000000;

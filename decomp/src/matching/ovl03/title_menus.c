@@ -552,7 +552,7 @@ extern s32 ovl03_D_801612f0;
 extern s32 ovl03_D_80161228;
 extern S_80160888 ovl03_D_80160888;
 
-extern u32 func_80007000(void);
+extern u32 osGetCount(void);
 extern void bgm_ctrl_set_stereo_mode(s32);
 extern s32 mode_ovl_load_and_spawn();
 extern void main_queue_bg_image(s32);
@@ -647,7 +647,7 @@ void title_menu_randomizer(void) {
                 D_800c76b0.f21962 &= 0xF;
                 if (ovl03_D_8016150c & 1) {
                     f32 v, av, frac;
-                    s32 rnd = func_80007000() * 0x41C64E6D + 0x3039;
+                    s32 rnd = osGetCount() * 0x41C64E6D + 0x3039;
                     s32 n;
                     D_800f9e30 = rnd;
                     v = (f32)(((f64)(((rnd >> 16) & 0x7FFF) % 32767) / 32767.0) * 14.0 + 1.0);

@@ -57,9 +57,9 @@ extern s32 ovl04_D_80181f94;
 extern Slot ovl04_D_80181fec[];
 extern PfsMgr ovl04_D_80180af0;
 
-extern void func_8000c9e0(void *, s32, s32);
-extern void func_8000cb60(void *, s32, s32);
-extern void func_8000de9c(void *, void *, s32);
+extern void osRecvMesg(void *, s32, s32);
+extern void osSendMesg(void *, s32, s32);
+extern void memcpy(void *, void *, s32);
 extern void re2_strncpy(void *, void *, s32);
 extern void sipak_send_request_msg(Req *);
 extern void saveui_clear_events_noop(void);
@@ -85,13 +85,13 @@ s32 saveui_read_save_file(void *arg0, u8 *arg1, u16 arg2, s32 arg3, s32 arg4, s3
     if (*ovl04_D_80180770 == 0) {
         s32 idx = (arg1[0x12] - 0x1A) * 10 + (arg1[0x13] - 0x1A);
         u8 *base_p = ovl04_D_80181fec;
-        func_8000de9c(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), ovl04_D_80180d3c.f14);
-        func_8000cb60(ovl04_D_80180d3c.f38, 0, 0);
+        memcpy(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), ovl04_D_80180d3c.f14);
+        osSendMesg(ovl04_D_80180d3c.f38, 0, 0);
         ovl04_D_80180ad8 = 0;
         return ovl04_D_80180ad8;
     }
     sipak_send_request_msg(&ovl04_D_80180adc);
-    func_8000c9e0(&ovl04_D_80181f94, 0, 1);
+    osRecvMesg(&ovl04_D_80181f94, 0, 1);
     return ovl04_D_80180ad8;
 }
 

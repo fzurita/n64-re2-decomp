@@ -302,7 +302,7 @@ void g_embryo_update(Work *arg0) {
 
 void g_embryo_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
-    extern void func_8004276c(void *, SVec *, SVec *);
+    extern void gte_apply_matrix_sv_asm(void *, SVec *, SVec *);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     extern GState_u1 D_800c76b0;
@@ -382,7 +382,7 @@ void g_embryo_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
         sp18.x = 0;
         sp18.y = 0x32;
         sp18.z = 0;
-        func_8004276c(part->f38, &sp18, &sp18);
+        gte_apply_matrix_sv_asm(part->f38, &sp18, &sp18);
         arg0->f28 = sp18.x + part->f4C;
         arg0->f2C = sp18.y + part->f50;
         arg0->f30 = sp18.z + part->f54;
@@ -428,7 +428,7 @@ void g_embryo_slither_check(void *arg0) {
 }
 
 void g_embryo_slither_update(Work_u1 *arg0, s32 arg1, s32 arg2) {
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
     extern void actor_turn_toward_xz(Work_u1 *, s32, s32, s32);
     extern s32 actor_calc_turn_step_xz(Work_u1 *, s32, s32, s32);
@@ -518,7 +518,7 @@ void g_embryo_slither_update(Work_u1 *arg0, s32 arg1, s32 arg2) {
         sv1.vx = arg0->f1E0;
         sv1.vy = 0;
         sv1.vz = 0;
-        func_8004276c(&mat, &sv1, &sv2);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv2);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         arg0->f28 += sv2.vx;
         arg0->f30 += sv2.vz;
@@ -587,7 +587,7 @@ void g_embryo_burst_out_check(void) {
 }
 
 void g_embryo_burst_out_update(Work_u8 *arg0, s32 arg1, s32 arg2) {
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
     extern void actor_apply_local_vel_yz(Work_u8 *, s32, s32);
     extern void actor_turn_toward_xz(Work_u8 *, s32, s32, s32);
@@ -637,7 +637,7 @@ void g_embryo_burst_out_update(Work_u8 *arg0, s32 arg1, s32 arg2) {
         sv0.vx = 0;
         sv0.vy = -0x190;
         sv0.vz = -0xC8;
-        func_8004276c(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
+        gte_apply_matrix_sv_asm(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
         arg0->f28 = sv0.vx + D_800c76b0.s18000.f1D40->f234[0].f38.t[0];
         arg0->f2C = sv0.vy + D_800c76b0.s18000.f1D40->f234[0].f38.t[1];
         arg0->f30 = sv0.vz + D_800c76b0.s18000.f1D40->f234[0].f38.t[2];
@@ -675,7 +675,7 @@ void g_embryo_burst_out_update(Work_u8 *arg0, s32 arg1, s32 arg2) {
         sv0.vx = arg0->f1F4 + 0x64;
         sv0.vy = arg0->f1F6;
         sv0.vz = -0x64;
-        func_8004276c(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
+        gte_apply_matrix_sv_asm(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
         arg0->f28 = sv0.vx + D_800c76b0.s18000.f1D40->f234[0].f38.t[0];
         arg0->f2C = sv0.vy + D_800c76b0.s18000.f1D40->f234[0].f38.t[1];
         arg0->f30 = sv0.vz + D_800c76b0.s18000.f1D40->f234[0].f38.t[2];
@@ -686,7 +686,7 @@ void g_embryo_burst_out_update(Work_u8 *arg0, s32 arg1, s32 arg2) {
         sv0.vx = arg0->f1F4 + 0x64;
         sv0.vy = arg0->f1F6;
         sv0.vz = -0x64;
-        func_8004276c(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
+        gte_apply_matrix_sv_asm(&D_800c76b0.s18000.f1D40->f234[0].f38, &sv0, &sv0);
         arg0->f28 = sv0.vx + D_800c76b0.s18000.f1D40->f234[0].f38.t[0];
         arg0->f2C = sv0.vy + D_800c76b0.s18000.f1D40->f234[0].f38.t[1];
         arg0->f30 = sv0.vz + D_800c76b0.s18000.f1D40->f234[0].f38.t[2];
@@ -746,7 +746,7 @@ void g_embryo_burst_out_update(Work_u8 *arg0, s32 arg1, s32 arg2) {
         sv1.vx = arg0->f1E0;
         sv1.vy = 0;
         sv1.vz = 0;
-        func_8004276c(&mat, &sv1, &sv2);
+        gte_apply_matrix_sv_asm(&mat, &sv1, &sv2);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         arg0->f28 += sv2.vx;
         arg0->f30 += sv2.vz;

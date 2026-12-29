@@ -741,7 +741,7 @@ extern void shadow_set_slot_color();
 extern void sndmgr_queue_sfx_3d(s32, void *);
 extern s32 gte_rot_matrix_yxz();
 extern s32 partner_ai_apply_damage();
-extern s32 func_8004276c();
+extern s32 gte_apply_matrix_sv_asm();
 void moth_check_wall_flee(void *arg0);
 void moth_spawn_wing_dust_burst(s32 arg0);
 void moth_check_flee_threshold(void *arg0);
@@ -2882,7 +2882,7 @@ void moth_spawn_rotated_fx(void *arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
 
     temp_s0 = &ovl35_D_80166858[arg1 & 0x7F];
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, &mat);
-    func_8004276c(&mat, arg3, &sv);
+    gte_apply_matrix_sv_asm(&mat, arg3, &sv);
     sv.vx += arg2->vx;
     sv.vy += arg2->vy;
     sv.vz += arg2->vz;

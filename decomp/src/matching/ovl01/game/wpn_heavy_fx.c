@@ -338,7 +338,7 @@ extern void wpn_eject_magazine_part(S5f39c *);
 extern void statmenu_reload_equipped_weapon(void);
 extern s32 actor_turn_toward_xz();
 extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
-extern void func_800424ec(void *, void *, void *);
+extern void gte_comp_matrix_asm(void *, void *, void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern u32 gte_sqrt_u32(s32);
 extern s32 wpn_step_angle_toward(s16, s16, s16, s32 *);
@@ -904,7 +904,7 @@ s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
                     dm += 3; i--; sm += 3;
                 } while (i != -1);
             }
-            func_800424ec(p->f64, p->m, p->f38);
+            gte_comp_matrix_asm(p->f64, p->m, p->f38);
             p->f116 = arg0->f66;
             {
                 u8 *tmp = arg0->f234;
@@ -964,7 +964,7 @@ s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
     p->f24 = 0;
     if (arg1 == 1) { p->f24 = 0x64; }
     if (arg1 == 2) { p->f24 = -0x64; }
-    func_800424ec(p->f64, p->m, p->f38);
+    gte_comp_matrix_asm(p->f64, p->m, p->f38);
     return 0;
 }
 
@@ -998,7 +998,7 @@ s32 wpn_bowgun_reset_bolts(Arg_5fa54 *arg0) {
             srow += 3;
             i--;
         } while (i != -1);
-        func_800424ec(p->f64, p->m, p->f38);
+        gte_comp_matrix_asm(p->f64, p->m, p->f38);
         p->f116 = arg0->f66;
         tmp = (u8 *)arg0->f234;
         p->f64 = tmp + 0x1060;

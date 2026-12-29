@@ -85,9 +85,9 @@ extern s32 D_80133250;
 extern s32 D_80133290;
 extern Dma9EF50 D_80134398;
 
-extern void func_8000f020(void);
+extern void osWritebackDCacheAll(void);
 extern void n64_sched_submit_custom_task(void *, s32);
-extern void func_8000efa0(void *, s32);
+extern void osWritebackDCache(void *, s32);
 extern u32 asset_tag_lookup_key(s32);
 
 void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
@@ -149,7 +149,7 @@ void fmvrsp_dispatch_yuv2rgb(S9ec1c *arg0, s32 arg1) {
     D_80134298.f04 = arg0->f04 & 0x0FFFFFFF;
     D_80134298.f08 = arg0->f08 & 0x0FFFFFFF;
     D_80134298.f0c = (arg1 + D_80134420) & 0x0FFFFFFF;
-    func_8000f020();
+    osWritebackDCacheAll();
     n64_sched_submit_custom_task(&D_80134428, 0);
 }
 
@@ -217,7 +217,7 @@ void fmvrsp_dispatch_fb_blend(s32 arg0, s32 arg1) {
 
     D_80134318[0] = (arg0 + D_80134420) & 0x0FFFFFFF;
     D_80134318[1] = (arg1 + D_80134420) & 0x0FFFFFFF;
-    func_8000efa0(D_80134318, 0x80);
+    osWritebackDCache(D_80134318, 0x80);
     D_801344f4 = 4;
     n64_sched_submit_custom_task(&D_80134468, 0);
 }
@@ -255,7 +255,7 @@ void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4
     D_80134398.f58 = x_step * 8;
     D_80134398.f5C = y_step;
     D_80134398.f60 = asset_tag_lookup_key(((D_800c76b0.f215F8 + 1) << 12) + (D_800c76b0.f215FA * 16) + D_800c76b0.f215FC) | 0x03C00000;
-    func_8000f020();
+    osWritebackDCacheAll();
 
     slice_step = (u32)((((f32)arg5 * 65536.0) / 6.0) + 1.0);
     frac_step = slice_step & 0xFFFF;
@@ -269,7 +269,7 @@ void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4
             h++;
         }
         D_80134398.f0C = h;
-        func_8000efa0(&D_80134398, 0x80);
+        osWritebackDCache(&D_80134398, 0x80);
         D_801344f4 = 2;
         n64_sched_submit_custom_task(&D_80133250, 1);
         while (D_801344f4 != 0) {

@@ -442,7 +442,7 @@ extern SVECTOR_u21 ovl23_D_80166004;
 extern void camutil_extract_euler_angles(void *, void *, void *, SVECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
-extern void func_800424ec();
+extern void gte_comp_matrix_asm();
 extern s32 pl_apply_damage();
 extern void morph_anim_eval_part_and_bones(void *, void *);
 extern void actor_turn_toward_yaw();
@@ -678,11 +678,11 @@ void super_tyrant_anchor_foot_pos(void *arg0, s32 arg1) {
     m = (u8 *)arg0 + 0x14;
     p = *(u8 **)((u8 *)arg0 + 0x234);
     gte_rot_matrix_yxz((u8 *)arg0 + 0x64, m);
-    func_800424ec(m, p + 8, &mtx);
+    gte_comp_matrix_asm(m, p + 8, &mtx);
     p += arg1 * 0x18F8 + 0x468;
-    func_800424ec(&mtx, p - 0x2E8, &mtx);
-    func_800424ec(&mtx, p - 0x170, &mtx);
-    func_800424ec(&mtx, p + 8, &mtx);
+    gte_comp_matrix_asm(&mtx, p - 0x2E8, &mtx);
+    gte_comp_matrix_asm(&mtx, p - 0x170, &mtx);
+    gte_comp_matrix_asm(&mtx, p + 8, &mtx);
     *(s32 *)((u8 *)arg0 + 0x28) -= mtx.t[0] - *(s32 *)(p + 0x4C);
     *(s32 *)((u8 *)arg0 + 0x30) -= mtx.t[2] - *(s32 *)(p + 0x54);
 }
@@ -751,7 +751,7 @@ u32 super_tyrant_roll_flinch_bag(s32 arg0, u32 *arg1, u32 *arg2) {
 }
 
 void super_tyrant_spawn_world_esp(Work_u11 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern void func_8004276c(void *, s32, SVECTOR_u11 *);
+    extern void gte_apply_matrix_sv_asm(void *, s32, SVECTOR_u11 *);
 
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR_u11 *);
 
@@ -759,7 +759,7 @@ void super_tyrant_spawn_world_esp(Work_u11 *arg0, s32 arg1, s32 arg2, s32 arg3, 
     Part_u11 *p;
 
     p = &arg0->parts[arg5];
-    func_8004276c(p->f38, arg6, &sv);
+    gte_apply_matrix_sv_asm(p->f38, arg6, &sv);
     sv.vx += p->f4E;
     sv.vy += p->f52;
     sv.vz += p->f56;
@@ -970,7 +970,7 @@ void super_tyrant_position_player_front(void *arg0, s32 arg1) {
 
 void super_tyrant_apply_knockback_vel(Obj_ovl23_80163154 *arg0, s16 arg1) {
     extern void gte_rot_matrix_yxz(SVECTOR_u11_u1 *, MATRIX *);
-    extern void func_8004276c(MATRIX *, void *, SVECTOR_u11_u1 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, void *, SVECTOR_u11_u1 *);
 
     SVECTOR_u11_u1 vec;
     MATRIX mat;
@@ -979,7 +979,7 @@ void super_tyrant_apply_knockback_vel(Obj_ovl23_80163154 *arg0, s16 arg1) {
     vec.x = 0;
     vec.z = 0;
     gte_rot_matrix_yxz(&vec, &mat);
-    func_8004276c(&mat, &arg0->f1E0, &vec);
+    gte_apply_matrix_sv_asm(&mat, &arg0->f1E0, &vec);
     arg0->f28 += vec.x;
     arg0->f30 += vec.z;
 }

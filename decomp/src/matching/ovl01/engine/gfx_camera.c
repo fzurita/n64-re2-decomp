@@ -67,13 +67,13 @@ extern u16 D_801137de;
 extern G800c76b0 D_800c76b0;
 
 extern f32 fmath_atan2f(f32, f32);
-extern f32 func_80009170();
+extern f32 guMtxIdent();
 extern s32 t64rq_flush_display_lists();
 extern void t64rq_begin_frame_queues(void);
 void gfx_cam_update_viewport(void);
 
 void gfx_cam_set_projection(s32 arg0) {
-    extern void func_80009470(void *, void *, f32, f32, f32, f32, f32);
+    extern void guPerspective(void *, void *, f32, f32, f32, f32, f32);
     extern S_80131550 D_80131550;
 
     S_80131550 *s = &D_80131550;
@@ -90,7 +90,7 @@ void gfx_cam_set_projection(s32 arg0) {
     s->f1BC = D_800efc48 / 384.0f;
     s->f1B4 = 128.0f;
     s->f1B0 = fov * 114.59155f;
-    func_80009470(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+    guPerspective(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
 }
 
 static __inline__ s32 *get_f0f0(S42a24 *p) {
@@ -102,7 +102,7 @@ void gfx_cam_init(void) {
 
     S42a24 *p = &D_80131550;
     gfx_cam_update_viewport();
-    func_80009170(get_f0f0(p));
+    guMtxIdent(get_f0f0(p));
     p->f1c4 = 0;
     p->f1c8 = 0;
     p->f1cc = 0;
@@ -139,7 +139,7 @@ void gfx_cam_flush_state(void) {
 }
 
 Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
-    extern void func_80009470(void *, u16 *, s32, s32, f32, f32, f32);
+    extern void guPerspective(void *, u16 *, s32, s32, f32, f32, f32);
 
     extern S80131550 D_80131550;
 
@@ -160,7 +160,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
         _g->w0 = 0xDC080008;
         _g->w1 = (u32)&s->fA0;
     }
-    func_80009470(&s->fB0, &s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+    guPerspective(&s->fB0, &s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDA380007;

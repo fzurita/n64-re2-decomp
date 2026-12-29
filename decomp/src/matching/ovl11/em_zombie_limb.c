@@ -67,7 +67,7 @@ extern u32 actor_rand_u8(void);
 extern void esp_spawn_basic(u32, s32, void *, SVECTOR *);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void func_80041fe0(void *, MATRIX *);
+extern void gte_mul_matrix_asm(void *, MATRIX *);
 extern void mirror_calc_rel_matrix(void *, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, Work *);
 extern S_c76b0 D_800c76b0;
@@ -113,7 +113,7 @@ void zombie_update_severed_arm(Work *arg0) {
         sv.vy = 0;
         sv.vz = (actor_rand_u8() & 0xF) * (1 - ((arg0->f2D7 & 1) << 1)) - 8;
         gte_rot_matrix_yxz(&sv, &mtx);
-        func_80041fe0(p->f08, &mtx);
+        gte_mul_matrix_asm(p->f08, &mtx);
         if (!(arg0->f2D7 & 3)) {
             esp_spawn_basic(((actor_rand_u8() & 1) << 16) | ((actor_rand_u8() & 0xFF) + 0xC18), arg0->f66, p->f38, NULL);
             sv.vx = 0;

@@ -698,7 +698,7 @@ extern s32 sca_check_actor_collision();
 extern s32 spider_ai_dispatch();
 extern s32 actor_set_defeated_flag();
 extern void shadow_set_slot_color(SubWork *, u32);
-extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
+extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
 extern s32 sca_get_box_edge_dir(void *, Obj *);
 extern void sca_query_floor_ceil_y(void *, s32, s32, s32);
 extern s32 actor_same_facing_hemi();
@@ -1021,7 +1021,7 @@ s32 spider_spit_poison_exec(Work_u6 *arg0, s32 arg1, s32 arg2) {
 void spider_sidestep_evade(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_atan2_xz();
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
 
     extern s32 actor_apply_local_vel_xz();
     extern s32 actor_rand_u8(void);
@@ -1056,7 +1056,7 @@ void spider_sidestep_evade(void *arg0, s32 arg1, s32 arg2) {
         sp30.vx = (actor_rand_u8() & 0x3F) + 0x190;
         sp30.vy = 0;
         sp30.vz = 0;
-        func_8004276c(&sp10, &sp30, (s8 *)arg0 + 0x1E0);
+        gte_apply_matrix_sv_asm(&sp10, &sp30, (s8 *)arg0 + 0x1E0);
     case 1:
         *(u16 *)((s8 *)arg0 + 0x66) += spider_angle_diff_to_target(arg0, 0x60);
         actor_apply_local_vel_xz(arg0, *(s16 *)((s8 *)arg0 + 0x2B6) + *(s16 *)((s8 *)arg0 + 0x1F4), *(s16 *)((s8 *)arg0 + 0x2B6));
@@ -2811,15 +2811,15 @@ void spider_calc_leg_stride(Work_u10_u5 *arg0, s8 arg1) {
     m0 = &arg0->mat;
     p = arg0->parts;
     gte_rot_matrix_yxz(&arg0->f64, m0);
-    func_800424ec(m0, &p->mat, &m);
+    gte_comp_matrix_asm(m0, &p->mat, &m);
     a = arg1;
     p = &p[(a << 3) + 4];
     if ((arg0->f2BC >> (u8)(arg1 << 2)) & 1) {
         arg0->f1E0 = 0;
         return;
     }
-    func_800424ec(&m, &(p - 1)->mat, &m);
-    func_800424ec(&m, &p->mat, &m);
+    gte_comp_matrix_asm(&m, &(p - 1)->mat, &m);
+    gte_comp_matrix_asm(&m, &p->mat, &m);
     dx = (s16)m.t[0] - p->f4E;
     dz = (s16)m.t[2] - p->f56;
     arg0->f1E0 = gte_sqrt_u32(dx * dx + dz * dz);
@@ -2890,7 +2890,7 @@ void spider_rotate_on_wall(s32 arg0, s32 arg1) {
 }
 
 void spider_move_along_surface(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
 
     extern s32 gte_rot_matrix_yxz();
 
@@ -2901,7 +2901,7 @@ void spider_move_along_surface(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     sv.vy = *(u16 *)((s8 *)arg0 + 0x66) + arg2;
     sv.vz = *(u16 *)((s8 *)arg0 + 0x68) + arg3;
     gte_rot_matrix_yxz(&sv, &mat);
-    func_8004276c(&mat, (s8 *)arg0 + 0x1E0, &sv);
+    gte_apply_matrix_sv_asm(&mat, (s8 *)arg0 + 0x1E0, &sv);
     *(s32 *)((s8 *)arg0 + 0x28) += sv.vx;
     *(s32 *)((s8 *)arg0 + 0x2C) += sv.vy;
     *(s32 *)((s8 *)arg0 + 0x30) += sv.vz;
@@ -3013,7 +3013,7 @@ void spider_spawn_fx(Work_u6_2 *arg0, u8 arg1, u8 arg2) {
 
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR_u6 *);
     extern void gte_rot_matrix_yxz(SVECTOR_u6 *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR_u6 *, SVECTOR_u6 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u6 *, SVECTOR_u6 *);
 
     SVECTOR_u6 sp10;
     SVECTOR_u6 sp18;
@@ -3052,7 +3052,7 @@ void spider_spawn_fx(Work_u6_2 *arg0, u8 arg1, u8 arg2) {
             sp18.vx = 0x190;
             break;
         }
-        func_8004276c(&sp20, &sp18, &sp10);
+        gte_apply_matrix_sv_asm(&sp20, &sp18, &sp10);
         sp10.vx += *((u16 *)((u8 *)p + 0x4E));
         sp10.vy += *((u16 *)((u8 *)p + 0x52));
         sp10.vz += *((u16 *)((u8 *)p + 0x56));
@@ -3066,7 +3066,7 @@ void spider_spawn_fx(Work_u6_2 *arg0, u8 arg1, u8 arg2) {
 void spider_spawn_poison_spit(Work_u1 *arg0, s32 arg1, s16 arg2) {
     extern void esp_spawn_basic(s32, s16, void *, SVECTOR_u1 *);
     extern void gte_rot_matrix_yxz(SVECTOR_u1 *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
 
     SVECTOR_u1 v1;
     SVECTOR_u1 v2;
@@ -3088,7 +3088,7 @@ void spider_spawn_poison_spit(Work_u1 *arg0, s32 arg1, s16 arg2) {
         v2.x = 0x3E8;
         v2.y = 0;
         v2.z = -0x64;
-        func_8004276c(&mat, &v2, &v1);
+        gte_apply_matrix_sv_asm(&mat, &v2, &v1);
         v1.x += p->f4E;
         v1.y += p->f52;
         v1.z += p->f56;

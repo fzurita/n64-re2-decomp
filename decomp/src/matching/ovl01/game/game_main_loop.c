@@ -275,7 +275,7 @@ extern u8 D_80131788[];
 extern s8 D_801314c5;
 extern s32 D_800e8ce0;
 
-void func_8000d3d0(char *, char *, ...);
+void sprintf(char *, char *, ...);
 void main_kick_primary_rsp_task(void);
 void fade_set_bg_clear_mode(s32, s32);
 void fade_start_channel(s32, s32, s32, s32);
@@ -319,7 +319,7 @@ void camutil_check_camera_zones(s32);
 void esprnd_render_if_enabled(void);
 void skelanim_render_actor(Actor *, s32, u32, s32 *);
 u32 arena_get_free_bytes(void);
-void func_8015fde0(void);
+void title_init_game_session(void);
 extern void task_exit(void);
 extern void main_set_room_camera_cut(s32);
 extern void shadow_system_init(void);
@@ -352,7 +352,7 @@ void gameloop_main_entry(void) {
     s16 timer_sub;
     s16 timer_frm;
 
-    func_8015fde0();
+    title_init_game_session();
     D_800e911c = -1;
     D_800e9120 = -1;
     gameloop_pre_init();
@@ -386,34 +386,34 @@ demo_end:
             case 0:
             case 1:
             case 2:
-                func_8000d3d0(buf, "%2d:     ", D_800c7640);
+                sprintf(buf, "%2d:     ", D_800c7640);
                 break;
             case 3:
-                func_8000d3d0(buf, "%2d:  XXX", D_800c7640);
+                sprintf(buf, "%2d:  XXX", D_800c7640);
                 break;
             case 4:
-                func_8000d3d0(buf, "%2d: XXXX", D_800c7640);
+                sprintf(buf, "%2d: XXXX", D_800c7640);
                 break;
             default:
-                func_8000d3d0(buf, "%2d:XXXXX", D_800c7640);
+                sprintf(buf, "%2d:XXXXX", D_800c7640);
                 break;
             }
             msg_printf_small(0xC8, 0x14, 0, 0, "%s", buf);
         }
         if (D_800c4eac != 0) {
-            func_8000d3d0(buf, "%1x%02x%1x", D_800c76b0.f215F8 + 1, D_800c76b0.f215FA, D_800c76b0.f215FC);
+            sprintf(buf, "%1x%02x%1x", D_800c76b0.f215F8 + 1, D_800c76b0.f215FA, D_800c76b0.f215FC);
             msg_printf_small(0xBE, 0x23, 0, 0, buf);
-            func_8000d3d0(buf, "%s", D_80012110);
+            sprintf(buf, "%s", D_80012110);
             msg_printf_small(0xBE, 0x32, 0, 0, buf);
-            func_8000d3d0(buf, "0x%08x", arena_get_free_bytes());
+            sprintf(buf, "0x%08x", arena_get_free_bytes());
             msg_printf_small(0xBE, 0x41, 0, 0, buf);
-            func_8000d3d0(buf, "0x%08x", D_80112538);
+            sprintf(buf, "0x%08x", D_80112538);
             msg_printf_small(0xBE, 0x50, 0, 0, buf);
-            func_8000d3d0(buf, "0x%08x", D_80112538);
+            sprintf(buf, "0x%08x", D_80112538);
             msg_printf_small(0xBE, 0x50, 0, 0, buf);
-            func_8000d3d0(buf, "%04x %04x", D_800e90e8, D_800e90ec);
+            sprintf(buf, "%04x %04x", D_800e90e8, D_800e90ec);
             msg_printf_small(0xBE, 0x5F, 0, 0, buf);
-            func_8000d3d0(buf, "%04x", D_800e90f0);
+            sprintf(buf, "%04x", D_800e90f0);
             msg_printf_small(0xBE, 0x6E, 0, 0, buf);
         }
 

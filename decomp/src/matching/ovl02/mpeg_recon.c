@@ -69,8 +69,8 @@ extern void *mpeg_arena_alloc(s32);
 extern void mpeg_init_fast_idct(void);
 extern s32 mpeg_get_headers(void);
 extern s32 mpeg_decode_picture();
-extern s32 func_8000c9e0(void *, void *, s32);
-extern void func_8000ec60(s32);
+extern s32 osRecvMesg(void *, void *, s32);
+extern void osViSwapBuffer(s32);
 extern s32 fmvrsp_dispatch_yuv2rgb(void *, s32);
 extern void mpeg_rom_stream_close(s32);
 extern void mpeg_submit_yuv_planes(void *);
@@ -210,13 +210,13 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
             D_801344d0 = 1;
             D_801344fc = ovl02_D_80184b38 ^ 1;
             fmvrsp_dispatch_yuv2rgb(&ovl02_D_80184b3c, ovl02_D_80184b30[ovl02_D_80184b38 ^ 1]);
-            func_8000c9e0(&D_801344dc, NULL, 1);
+            osRecvMesg(&D_801344dc, NULL, 1);
             if (ovl02_D_80185490[D_801344fc] == 0) {
                 mpeg_clear_pillarbox_borders(ovl02_D_80184b30[D_801344fc]);
                 ovl02_D_80185490[D_801344fc] = 1;
             }
             mpeg_apply_vi_mode();
-            func_8000ec60(ovl02_D_80184b30[ovl02_D_80184b38 ^ 1]);
+            osViSwapBuffer(ovl02_D_80184b30[ovl02_D_80184b38 ^ 1]);
         }
         while (mpeg_decode_next_frame() != 0) {
             mpeg_audio_sync_frame();
@@ -233,7 +233,7 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
                     goto exit_movie;
                 }
             }
-            func_8000c9e0(&D_801344dc, NULL, 1);
+            osRecvMesg(&D_801344dc, NULL, 1);
             if (ovl02_D_80185490[D_801344fc] == 0) {
                 mpeg_clear_pillarbox_borders(ovl02_D_80184b30[D_801344fc]);
                 ovl02_D_80185490[D_801344fc] = 1;
@@ -247,7 +247,7 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
         }
         D_801344d0 = 1;
         mpeg_submit_yuv_planes(&ovl02_D_80185710);
-        func_8000c9e0(&D_801344dc, NULL, 1);
+        osRecvMesg(&D_801344dc, NULL, 1);
         if (arg0 == 4 && arg1 == 0) {
             while (D_801344c4 != 3) {
             }

@@ -24,7 +24,6 @@ typedef struct { s32 f0, f4, f8, fc; s32 arr[16]; } Sub174;
 typedef struct { void (*fn)(void); u8 pad[0x10]; s32 f14; s32 f18; } Err;
 typedef struct { Err *err; u8 pad[0x170]; Sub174 *f174; } Ctx;
 
-extern s32 func_8002d188();
 extern s32 jmemnobs_memset();
 extern s32 jmemmgr_init_memory_mgr();
 extern s32 jcomapi_destroy();
@@ -47,7 +46,8 @@ GLOBAL boolean
 jpeg_finish_decompress (j_decompress_ptr cinfo);
 GLOBAL void
 jpeg_abort_decompress (j_decompress_ptr cinfo);
-extern s32 func_8002857c();
+LOCAL void
+default_decompress_parms (j_decompress_ptr cinfo);
 
 void jdapi_create_decompress(S28450 *arg0) {
     s32 temp_s0;
@@ -69,7 +69,7 @@ void jdapi_create_decompress(S28450 *arg0) {
     }
     arg0->f114 = 0;
     arg0->f174 = 0;
-    func_8002d188(arg0);
+    jinit_marker_reader(arg0);
     arg0->f10 = 0xC8;
 }
 
@@ -201,7 +201,7 @@ s32 jdapi_read_header(void *arg0, s32 arg1) {
     temp_v0 = (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (4)))(arg0);
     switch (temp_v0) {
     case 0:
-        func_8002857c(arg0);
+        default_decompress_parms(arg0);
         (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xCA;
         break;
     case 1:

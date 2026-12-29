@@ -201,10 +201,10 @@ extern s32 actor_turn_toward_xz();
 extern s32 actor_calc_turn_step_xz();
 extern s32 actor_is_outside_yaw_cone();
 extern u32 actor_rand_u8(void);
-extern void func_800424ec(void *, void *, MATRIX *);
+extern void gte_comp_matrix_asm(void *, void *, MATRIX *);
 extern void zombie_die_blast(void *, s32, s32);
 extern void zombie_die_back_fall(void *, s32, s32);
-extern s32 func_8004276c();
+extern s32 gte_apply_matrix_sv_asm();
 extern s32 skelanim_lerp_rot_matrix();
 extern s32 esp_kill_by_bank_id();
 extern void zombie_down_die(Work_u1 *, s32, s32);
@@ -219,7 +219,7 @@ void zombie_damage_flinch(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 esp_spawn_basic();
     extern s32 gte_mtx_mul_inplace();
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_80041fe0();
+    extern s32 gte_mul_matrix_asm();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
     extern GameState D_800c76b0;
@@ -305,7 +305,7 @@ void zombie_damage_flinch(u8 *arg0, s32 arg1, s32 arg2) {
         sp10.vy = 0;
         sp10.vz = -(*(s16 *)(arg0 + 0x1F4) * *(s8 *)(arg0 + 0x207) * 8) * *(s16 *)(arg0 + 0x1F6);
         gte_rot_matrix_yxz(&sp10, &sp18);
-        func_80041fe0(p + 8, &sp18);
+        gte_mul_matrix_asm(p + 8, &sp18);
         sp10.vx = 0;
         sp10.vy = 0;
         {
@@ -332,7 +332,7 @@ void zombie_damage_flinch(u8 *arg0, s32 arg1, s32 arg2) {
         sp10.vy = 0;
         sp10.vz = -(*(s16 *)(arg0 + 0x1F4) * *(s8 *)(arg0 + 0x207)) * *(s16 *)(arg0 + 0x1F6);
         gte_rot_matrix_yxz(&sp10, &sp18);
-        func_80041fe0(p + 8, &sp18);
+        gte_mul_matrix_asm(p + 8, &sp18);
         sp10.vx = 0;
         sp10.vy = 0;
         sp10.vz = *(s16 *)(arg0 + 0x1F4) * *(s8 *)(arg0 + 0x207) * *(s16 *)(arg0 + 0x1F6);
@@ -688,7 +688,7 @@ void zombie_damage_bisect(u8 *arg0, s32 arg1, s32 arg2) {
     extern void gte_mtx_mul_inplace(MATRIX *, void *);
     extern void gte_rot_matrix_yxz(void *, MATRIX *);
     extern void gte_mtx_transpose(MATRIX *, MATRIX *);
-    extern void func_80041fe0(void *, MATRIX *);
+    extern void gte_mul_matrix_asm(void *, MATRIX *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
     extern GameState_u6 D_800c76b0;
@@ -773,7 +773,7 @@ void zombie_damage_bisect(u8 *arg0, s32 arg1, s32 arg2) {
         if (*(u8 *)(arg0 + 6) == 2) {
             p = *(u8 **)(arg0 + 0x234);
             gte_rot_matrix_yxz(arg0 + 0x1D8, &m1);
-            func_80041fe0(p + 8, &m1);
+            gte_mul_matrix_asm(p + 8, &m1);
             p += 0x178;
             gte_mtx_transpose(&m1, &m2);
             gte_mtx_mul_inplace(&m2, p + 8);
@@ -834,7 +834,7 @@ void zombie_damage_bisect(u8 *arg0, s32 arg1, s32 arg2) {
         }
         {
             gte_rot_matrix_yxz(arg0 + 0x1D8, &m1);
-            func_80041fe0(p + 8, &m1);
+            gte_mul_matrix_asm(p + 8, &m1);
             p += 0x178;
             gte_mtx_transpose(&m1, &m2);
             gte_mtx_mul_inplace(&m2, p + 8);
@@ -864,7 +864,7 @@ void zombie_damage_bisect(u8 *arg0, s32 arg1, s32 arg2) {
         *(u32 *)(p + 0x8D0) |= 0x9000;
         *(u32 *)(p + 0xA48) |= 0x9000;
         gte_rot_matrix_yxz(arg0 + 0x64, (MATRIX *)(arg0 + 0x14));
-        func_800424ec(arg0 + 0x14, p + 8, &m1);
+        gte_comp_matrix_asm(arg0 + 0x14, p + 8, &m1);
         *(s32 *)(arg0 + 0x1B8) = ((s32 *)&m1)[0];
         *(s32 *)(arg0 + 0x1BC) = ((s32 *)&m1)[1];
         *(s32 *)(arg0 + 0x1C0) = ((s32 *)&m1)[2];
@@ -961,7 +961,7 @@ void zombie_damage_wall_slam(u8 *arg0) {
         sp30.vy = *(u16 *)(arg0 + 0x1F4);
         sp30.vz = 0;
         gte_rot_matrix_yxz(&sp30, &sp10);
-        func_8004276c(&sp10, arg0 + 0x1E0, &sp30);
+        gte_apply_matrix_sv_asm(&sp10, arg0 + 0x1E0, &sp30);
         skelanim_step_euler_keyframe(arg0, *(s32 *)(arg0 + 0x1A4), *(s32 *)(arg0 + 0x218), 0x100);
         *(s32 *)(arg0 + 0x28) += sp30.vx;
         *(s32 *)(arg0 + 0x30) += sp30.vz;
@@ -1217,7 +1217,7 @@ void zombie_down_damage(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 gte_mtx_mul_inplace();
     extern s32 gte_rot_matrix_yxz();
     extern s32 gte_mtx_transpose();
-    extern s32 func_80041fe0();
+    extern s32 gte_mul_matrix_asm();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
 
@@ -1288,7 +1288,7 @@ void zombie_down_damage(u8 *arg0, s32 arg1, s32 arg2) {
         p = *(u8 **)(arg0 + 0x234);
         sp10.vz = -(*(s16 *)(arg0 + 0x1F4) * *(s8 *)(arg0 + 0x207) * 8) * *(s16 *)(arg0 + 0x1F6);
         gte_rot_matrix_yxz(&sp10, &sp18);
-        func_80041fe0(p + 8, &sp18);
+        gte_mul_matrix_asm(p + 8, &sp18);
         p += 0x178;
         gte_mtx_transpose(&sp18, &sp38);
         gte_mtx_mul_inplace(&sp38, p + 8);
@@ -1304,7 +1304,7 @@ void zombie_down_damage(u8 *arg0, s32 arg1, s32 arg2) {
         p = *(u8 **)(arg0 + 0x234);
         sp10.vz = -(*(s16 *)(arg0 + 0x1F4) * *(s8 *)(arg0 + 0x207)) * *(s16 *)(arg0 + 0x1F6);
         gte_rot_matrix_yxz(&sp10, &sp18);
-        func_80041fe0(p + 8, &sp18);
+        gte_mul_matrix_asm(p + 8, &sp18);
         p += 0x178;
         gte_mtx_transpose(&sp18, &sp38);
         gte_mtx_mul_inplace(&sp38, p + 8);

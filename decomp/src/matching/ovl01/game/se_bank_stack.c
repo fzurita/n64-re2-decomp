@@ -37,21 +37,21 @@ extern f32 D_80119da0;
 extern s32 D_80119dac;
 extern s32 D_8013a170;
 
-extern void func_800b2098(s32, s32, s32, s32);
+extern void sndMasterVolume(s32, s32, s32, s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern void task_sleep(s32);
-extern void func_800a86a0(s32, u16, s32, s32, s32);
+extern void sndPushGroup(s32, u16, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
-extern f32 func_800aa6b8(void *, void *, void *, void *, void *, s32);
+extern f32 sndUpdateListener(void *, void *, void *, void *, void *, s32);
 
 void se_bank_apply_master_volume(u16 arg0) {
     if (arg0 != 0) {
         D_8011a28f = D_80119e73;
     }
-    func_800b2098(((s32)(D_80119e73 * D_80119e7c) >> 7) & 0xFF, 0, 0, 1);
-    func_800b2098(((s32)(D_80119e74 * D_80119e7c) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32)(D_80119e73 * D_80119e7c) >> 7) & 0xFF, 0, 0, 1);
+    sndMasterVolume(((s32)(D_80119e74 * D_80119e7c) >> 7) & 0xFF, 0, 1, 0);
 }
 
 s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
@@ -87,7 +87,7 @@ s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
 }
 
 u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
-    extern void func_800a8a04(void);
+    extern void sndPopGroup(void);
 
     Pair4 stack[10];
     s32 saved = 0;
@@ -110,12 +110,12 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                 saved = os_disable_interrupts();
             }
             count++;
-            func_800a8a04();
+            sndPopGroup();
         }
         D_8013a140[D_8013a168].f0 = arg0;
         D_8013a140[D_8013a168].f2 = arg1;
         D_8013a168++;
-        func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
+        sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
         while (count != 0) {
             Pair4 *src;
             Pair4 *dst;
@@ -141,7 +141,7 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                     }
                 }
             }
-            func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
+            sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
@@ -153,7 +153,7 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
         D_8013a140[D_8013a168].f0 = arg0;
         D_8013a140[D_8013a168].f2 = arg1;
         D_8013a168++;
-        func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
+        sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
         return D_8013a168;
     } else {
         return 0;
@@ -161,18 +161,18 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
 }
 
 void se_bank_pop_all_groups(void) {
-    extern s32 func_800a8a04();
+    extern s32 sndPopGroup();
 
     if (D_8013a168 != 0) {
         do {
             D_8013a168 -= 1;
-            func_800a8a04();
+            sndPopGroup();
         } while (D_8013a168 != 0);
     }
 }
 
 u16 se_bank_remove_group(u16 arg0, u16 arg1) {
-    extern void func_800a8a04(void);
+    extern void sndPopGroup(void);
 
     Pair4 stack[10];
     s32 saved = 0;
@@ -195,11 +195,11 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
                 saved = os_disable_interrupts();
             }
             count++;
-            func_800a8a04();
+            sndPopGroup();
         }
         if (D_8013a168 != 0) {
             if (D_8013a140[D_8013a168 - 1].f2 == arg0) {
-                func_800a8a04();
+                sndPopGroup();
                 D_8013a168--;
             }
         }
@@ -227,7 +227,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
                     }
                 }
             }
-            func_800a86a0(D_8011a700, val, D_8011a704, D_8011a708, D_8011a70c);
+            sndPushGroup(D_8011a700, val, D_8011a704, D_8011a708, D_8011a70c);
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
@@ -259,5 +259,5 @@ f32 se_bank_update_3d_listener(s32 *arg0, s32 *arg1) {
     (*(f32 *)(&D_80119da0)) = temp_f2 * (f32)temp_s0;
     (*(f32 *)((s8 *)(&D_80119da0) + 4)) = temp_f2 * (f32)temp_s1;
     (*(f32 *)((s8 *)(&D_80119da0) + 8)) = temp_f2 * (f32)temp_s2;
-    return func_800aa6b8(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 0x7F);
+    return sndUpdateListener(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 0x7F);
 }

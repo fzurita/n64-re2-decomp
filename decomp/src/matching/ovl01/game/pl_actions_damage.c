@@ -580,7 +580,7 @@ extern WpnOff D_8010dd18[];
 extern void actor_apply_local_vel_yz(Obj57 *, s32, s32);
 extern void actor_turn_toward_yaw(Obj57 *, s32, s32);
 extern s32 actor_calc_turn_step_yaw(Obj57 *, s32, s32);
-extern void func_8004276c(void *, SVec4 *, SVec4 *);
+extern void gte_apply_matrix_sv_asm(void *, SVec4 *, SVec4 *);
 extern s32 col_point_vs_omodel(void *, Obj368 *, u16, s32);
 extern void omodel_update_bounds(Obj368 *);
 extern s32 sca_query_floor_ceil_y(void *, u16, s32, s32);
@@ -590,7 +590,7 @@ extern void re2_memset(void *, s32, s32);
 extern s32 actor_check_struggle_input(void);
 extern s32 shadow_set_slot_color();
 extern void gte_vec_normalize(VECTOR *, VECTOR *);
-extern void func_80042824(MATRIX *, SVECTOR_u2 *, VECTOR *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR_u2 *, VECTOR *);
 
 void pl_anim_turn(Obj57c54 *arg0) {
     extern void esp_spawn_basic(u32, s32, void *, SVECTOR *);
@@ -775,7 +775,7 @@ case45_tail:
                 sp18.x = -0xC8;
             }
 do_xform:
-            func_8004276c(arg0->mat14, &sp18, &sp18);
+            gte_apply_matrix_sv_asm(arg0->mat14, &sp18, &sp18);
             p = arg0->f234;
             D_8010dcb8.x = sp18.x + p->x;
             D_8010dcb8.y = sp18.y + p->y;
@@ -805,7 +805,7 @@ do_xform:
                 }
             }
             sp18.x = arg0->f1F4;
-            func_8004276c(arg0->mat14, &sp18, &sp18);
+            gte_apply_matrix_sv_asm(arg0->mat14, &sp18, &sp18);
             p = arg0->f234;
             D_8010dcb8.x = sp18.x + p->x;
             D_8010dcb8.y = sp18.y + p->y;
@@ -1659,7 +1659,7 @@ void pl_check_muzzle_screen_flash(Player59F1C *arg0, WeaponMat *arg1) {
     sv.vx = off->f02;
     sv.vy = off->f04;
     sv.vz = 0;
-    func_80042824(&arg1->f38, &sv, &v60);
+    gte_apply_matrix_asm(&arg1->f38, &sv, &v60);
     gte_vec_normalize(&v60, &v60);
 
     if (v50.vx * v60.vx + v50.vy * v60.vy + v50.vz * v60.vz > 0x00FF069C) {

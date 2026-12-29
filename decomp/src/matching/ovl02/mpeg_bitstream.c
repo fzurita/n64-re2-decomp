@@ -74,9 +74,9 @@ extern s32 ovl02_D_8018581c;
 
 extern void *mpeg_arena_alloc();
 extern s32 rom_archive_read_raw_slice();
-extern s32 func_80007320();
+extern s32 osInvalDCache();
 extern s32 rom_archive_get_unpacked_size();
-extern void func_8000f020(void);
+extern void osWritebackDCacheAll(void);
 extern void fmvrsp_config_yuv2rgb(u16, u16, u16, u16, s32);
 extern void fmvrsp_config_fb_blend(u16, u16, u16, u16, s32);
 extern void mpeg_arena_init(void);
@@ -97,7 +97,7 @@ void mpeg_rom_stream_refill(s32 arg0) {
     extern s32 ovl02_D_80184b28;
 
     if (*(s32 *)((s32)&ovl02_D_80184b28) == 0) {
-        func_80007320(*(s32 *)((s32)&ovl02_D_80184b24), 0x1000);
+        osInvalDCache(*(s32 *)((s32)&ovl02_D_80184b24), 0x1000);
         rom_archive_read_raw_slice(arg0, *(s32 *)((s32)&ovl02_D_80184b24), *(s32 *)((s32)&ovl02_D_80184b20), 0x1000, 0, ((s32)&ovl02_D_80184ac0));
         *(s32 *)((s32)&ovl02_D_80184b28) = 0x1000;
         *(s32 *)((s32)&ovl02_D_80184b20) += 0x1000;
@@ -139,7 +139,7 @@ void mpeg_clear_framebuffer(u64 *arg0, u32 arg1, u32 arg2) {
     for (i = 0; i < n; i++) {
         arg0[i] = (u64)arg2;
     }
-    func_8000f020();
+    osWritebackDCacheAll();
 }
 
 void mpeg_submit_yuv_planes(s32 *arg0) {

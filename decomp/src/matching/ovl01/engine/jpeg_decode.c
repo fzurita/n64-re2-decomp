@@ -32,7 +32,7 @@ extern void jdapi_create_decompress(JpegDecomp *);
 extern void jdapi_destroy_decompress(JpegDecomp *);
 extern void jdapi_set_marker_processor(JpegDecomp *, s32, s32 (*)(JpegDecomp *));
 extern void jdapi_read_header(JpegDecomp *, s32);
-extern void func_800288c0(JpegDecomp *);
+extern void jpeg_start_decompress(JpegDecomp *);
 extern u32 jdapi_read_scanlines(JpegDecomp *, void *, u32);
 extern void jdapi_finish_decompress(JpegDecomp *);
 extern void jpeg_rom_src(JpegDecomp *, s32);
@@ -88,7 +88,7 @@ s32 jpeg_decode_rom_bg(s32 arg0, s32 arg1) {
     jdapi_read_header(&cinfo, 1);
     dest = jpeg_dest_init_buffer(&cinfo, 0);
     dest->output_file = arg0;
-    func_800288c0(&cinfo);
+    jpeg_start_decompress(&cinfo);
     while (cinfo.output_scanline < cinfo.output_height) {
         u32 num_scanlines = jdapi_read_scanlines(&cinfo, dest->buffer, dest->buffer_height);
         dest->put_pixel_rows(&cinfo, dest, num_scanlines);

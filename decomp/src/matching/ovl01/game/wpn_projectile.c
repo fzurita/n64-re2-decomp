@@ -226,9 +226,9 @@ extern s32 actor_point_in_xz_rect(s32 *, void *);
 extern u32 actor_rand_u8(void);
 extern void esp_spawn_basic(u32, s16, void *, Vec3s *);
 extern void gte_rot_matrix_yxz(void *, Mat5FCE0 *);
-extern void func_80041fe0(Mat5FCE0 *, Mat5FCE0 *);
-extern void func_8004226c(Mat5FCE0 *, Mat5FCE0 *, Mat5FCE0 *);
-extern void func_8004276c(Mat5FCE0 *, Vec3s *, Vec3s *);
+extern void gte_mul_matrix_asm(Mat5FCE0 *, Mat5FCE0 *);
+extern void gte_mul_matrix0_asm(Mat5FCE0 *, Mat5FCE0 *, Mat5FCE0 *);
+extern void gte_apply_matrix_sv_asm(Mat5FCE0 *, Vec3s *, Vec3s *);
 extern void mirror_calc_rel_matrix(void *, Mat5FCE0 *, void *);
 extern Actor5FCE0 *wpn_find_homing_enemy(s32 *, s16, s32, s32);
 extern void sca_query_floor_ceil_y(s32 *, s32, s32, s32);
@@ -298,7 +298,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                 }
                 v1.y = 0;
                 gte_rot_matrix_yxz(&v1, &mat);
-                func_80041fe0(&p->mat, &mat);
+                gte_mul_matrix_asm(&p->mat, &mat);
                 sca_query_floor_ceil_y(&p->mat.tx, 0xC8, 0x2000, 0);
                 if (D_8011270c != 0) {
                     p->state = 2;
@@ -313,7 +313,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                     v1.x = 0;
                     v1.y = 0x320;
                     v1.z = 0;
-                    func_8004276c(&p->mat, &v1, &v2);
+                    gte_apply_matrix_sv_asm(&p->mat, &v1, &v2);
                     p->mat.tx += v2.x;
                     p->mat.ty += v2.y;
                     p->mat.tz += v2.z;
@@ -412,7 +412,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                 v1.x = 0;
                 v1.y = 0x190;
                 v1.z = 0;
-                func_8004276c(&p->mat, &v1, &v2);
+                gte_apply_matrix_sv_asm(&p->mat, &v1, &v2);
                 v1.x = p->mat.tx += v2.x;
                 v1.y = p->mat.ty += v2.y;
                 v1.z = p->mat.tz += v2.z;
@@ -422,7 +422,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                 v1.y = p->f11C * (p->f111 << 3);
                 v1.z = p->f11C * (p->f111 << 3);
                 gte_rot_matrix_yxz(&v1, &mat);
-                func_8004226c(&p->mat, &mat, &p->mat);
+                gte_mul_matrix0_asm(&p->mat, &mat, &p->mat);
                 p->f111 *= -1;
                 if (--p->f11C == -1) {
                     p->state = 4;
@@ -469,7 +469,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                     v1.x = 0;
                     v1.y = (dist2 >> 2) * 3;
                     v1.z = 0;
-                    func_8004276c(&p->mat, &v1, &v2);
+                    gte_apply_matrix_sv_asm(&p->mat, &v1, &v2);
                     p->mat.tx += v2.x;
                     p->mat.ty += v2.y;
                     p->mat.tz += v2.z;

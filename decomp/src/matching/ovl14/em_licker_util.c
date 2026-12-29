@@ -287,7 +287,7 @@ extern s32 actor_rand_u8(void);
 extern s32 esp_spawn_basic();
 extern s32 re2_memset();
 extern void gte_rot_matrix_yxz(s16 *, MATRIX *);
-extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
+extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
 void licker_update_spark_fx(void *arg0);
 void licker_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -705,11 +705,11 @@ void licker_sync_foot_anchor(Work_u11 *arg0, s32 arg1) {
 
     p = arg0->f234;
     gte_rot_matrix_yxz(arg0->f64, &arg0->f14);
-    func_800424ec(&arg0->f14, &p->f08, &m);
+    gte_comp_matrix_asm(&arg0->f14, &p->f08, &m);
     p += arg1 * 4 + 16;
-    func_800424ec(&m, &p[-2].f08, &m);
-    func_800424ec(&m, &p[-1].f08, &m);
-    func_800424ec(&m, &p[0].f08, &m);
+    gte_comp_matrix_asm(&m, &p[-2].f08, &m);
+    gte_comp_matrix_asm(&m, &p[-1].f08, &m);
+    gte_comp_matrix_asm(&m, &p[0].f08, &m);
     arg0->f14.t[0] -= m.t[0] - p->f4C;
     arg0->f14.t[2] -= m.t[2] - p->f54;
 }

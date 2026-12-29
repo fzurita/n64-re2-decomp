@@ -429,7 +429,7 @@ extern s32 skin_alloc_joint_blend_bufs();
 extern s32 skin_blend_joint_vertices();
 extern s32 skin_submit_scaled_part_dl();
 extern void actor_scroll_part_tex_uv(Part_u27 *, s16, s16, s32);
-extern void func_80042824(MATRIX *, SVECTOR_u28 *, VECTOR *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR_u28 *, VECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s32 actor_calc_turn_step_xz();
 void birkin_g4_set_eye_target(u8 arg0, s32 arg1, s32 arg2);
@@ -439,7 +439,7 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
     extern void morph_anim_eval_part_and_bones(Work *, Part *);
     extern s32 skelanim_step_euler_keyframe(Work *, s32, s32, s32);
     extern GameState D_800c76b0;
@@ -474,11 +474,11 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
                 sv1.vx = arg0->f1E0 * 2 + 0x96;
                 sv1.vy = 0x2BC;
             }
-            func_8004276c(&mat, &sv0, &sv0);
+            gte_apply_matrix_sv_asm(&mat, &sv0, &sv0);
             sv0.vx += p->f4C.h.lo;
             sv0.vy += p->f50.h.lo;
             sv0.vz += p->f54.h.lo;
-            func_8004276c(&mat, &sv1, &sv1);
+            gte_apply_matrix_sv_asm(&mat, &sv1, &sv1);
             sv1.vx += p->f4C.h.lo;
             sv1.vy += p->f50.h.lo;
             sv1.vz += p->f54.h.lo;
@@ -1020,7 +1020,7 @@ s32 birkin_g4_calc_wall_kick_yaw(void *arg0, s16 arg1) {
 
 void birkin_g4_get_right_claw_mtx(void *arg0, s32 arg1) {
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_800424ec();
+    extern s32 gte_comp_matrix_asm();
 
     s32 temp_s1;
     s32 temp_s2;
@@ -1028,18 +1028,18 @@ void birkin_g4_get_right_claw_mtx(void *arg0, s32 arg1) {
     temp_s2 = (unsigned char *)(arg0) + 0x14;
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, temp_s2);
     temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    func_800424ec(temp_s2, temp_s1 + 8, arg1);
-    func_800424ec(arg1, temp_s1 + 0xD40, arg1);
-    func_800424ec(arg1, temp_s1 + 0xEB8, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1610, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1788, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1900, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1A78, arg1);
+    gte_comp_matrix_asm(temp_s2, temp_s1 + 8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0xD40, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0xEB8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1610, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1788, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1900, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1A78, arg1);
 }
 
 void birkin_g4_get_left_claw_mtx(void *arg0, s32 arg1) {
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_800424ec();
+    extern s32 gte_comp_matrix_asm();
 
     s32 temp_s1;
     s32 temp_s2;
@@ -1047,37 +1047,37 @@ void birkin_g4_get_left_claw_mtx(void *arg0, s32 arg1) {
     temp_s2 = (unsigned char *)(arg0) + 0x14;
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, temp_s2);
     temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    func_800424ec(temp_s2, temp_s1 + 8, arg1);
-    func_800424ec(arg1, temp_s1 + 0xD40, arg1);
-    func_800424ec(arg1, temp_s1 + 0xEB8, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1030, arg1);
-    func_800424ec(arg1, temp_s1 + 0x11A8, arg1);
-    func_800424ec(arg1, temp_s1 + 0x1320, arg1);
+    gte_comp_matrix_asm(temp_s2, temp_s1 + 8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0xD40, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0xEB8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1030, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x11A8, arg1);
+    gte_comp_matrix_asm(arg1, temp_s1 + 0x1320, arg1);
 }
 
 void birkin_g4_align_claw_root(Work_u13 *arg0, s32 arg1, s32 arg2) {
     extern s16 gte_sqrt_u32(s32);
     extern void gte_rot_matrix_yxz(void *, MATRIX *);
-    extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
+    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
 
     MATRIX mat;
     Part_u13 *p;
 
     p = arg0->f234;
     gte_rot_matrix_yxz(arg0->f64, &arg0->f14);
-    func_800424ec(&arg0->f14, &p[0].mat, &mat);
-    func_800424ec(&mat, &p[9].mat, &mat);
-    func_800424ec(&mat, &p[10].mat, &mat);
+    gte_comp_matrix_asm(&arg0->f14, &p[0].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[9].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[10].mat, &mat);
     if (arg2 == 0) {
         p = &p[19];
-        func_800424ec(&mat, &p[-4].mat, &mat);
+        gte_comp_matrix_asm(&mat, &p[-4].mat, &mat);
     } else {
         p = &p[14];
     }
-    func_800424ec(&mat, &p[-3].mat, &mat);
-    func_800424ec(&mat, &p[-2].mat, &mat);
-    func_800424ec(&mat, &p[-1].mat, &mat);
-    func_800424ec(&mat, &p[0].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[-3].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[-2].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[-1].mat, &mat);
+    gte_comp_matrix_asm(&mat, &p[0].mat, &mat);
     if (arg1 == 0) {
         arg0->f14.t[0] -= (mat.t[0] - p->f4C);
         arg0->f14.t[2] -= (mat.t[2] - p->f54);
@@ -1472,7 +1472,7 @@ void birkin_g4_update_head_aim(Obj_ovl31_8016b8d4 *arg0) {
 
 void birkin_g4_set_launch_vel(s32 arg0, s16 arg1, s32 arg2) {
     extern s32 gte_rot_matrix_yxz();
-    extern s32 func_8004276c();
+    extern s32 gte_apply_matrix_sv_asm();
 
     SVECTOR_u23 sv;
     MATRIX_u23 mat;
@@ -1481,7 +1481,7 @@ void birkin_g4_set_launch_vel(s32 arg0, s16 arg1, s32 arg2) {
     sv.vx = 0;
     sv.vz = 0;
     gte_rot_matrix_yxz(&sv, &mat);
-    func_8004276c(&mat, arg2, arg0 + 0x1E0);
+    gte_apply_matrix_sv_asm(&mat, arg2, arg0 + 0x1E0);
 }
 
 s32 birkin_g4_init_morph(s32 arg0, s32 arg1) {
@@ -1610,7 +1610,7 @@ s32 birkin_g4_calc_leap_target(Work_u28 *arg0, SVECTOR_u28 *arg1, s16 arg2, u16 
     gte_rot_matrix_yxz(&sv, &m);
     sv.vx = arg2;
     sv.vy = 0;
-    func_80042824(&m, &sv, &v);
+    gte_apply_matrix_asm(&m, &sv, &v);
     v.vx += D_800c76b0.f19AA8;
     v.vz += D_800c76b0.f19AB0;
     if (arg3 != 0) {

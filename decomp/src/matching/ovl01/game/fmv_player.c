@@ -46,12 +46,12 @@ extern void fade_set_bg_clear_mode(s32, s32);
 extern void fade_start_channel(s32, s32, s32, s32);
 extern void bitflag_clear(void *, s32);
 extern s32 bitflag_test(void *, s32);
-extern void func_80006d30(void *, void *, s32);
-extern void func_8000ec60(s32);
+extern void osCreateMesgQueue(void *, void *, s32);
+extern void osViSwapBuffer(s32);
 extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
 extern void fmvrsp_dispatch_fb_blend(s32, s32);
-extern s32 func_80180c10(void);
-extern void func_8000cb60(void *, s32, s32);
+extern s32 mpeg_check_skip_button(void);
+extern void osSendMesg(void *, s32, s32);
 
 void fmvplay_start_movie(s32 arg0) {
     extern S_800c76b0 D_800c76b0;
@@ -106,7 +106,7 @@ void fmvplay_finish_movie(void) {
 void fmvplay_init_display_state(void) {
     extern volatile s32 D_801344f4;
 
-    func_80006d30(&D_801344dc, &D_80134500, 1);
+    osCreateMesgQueue(&D_801344dc, &D_80134500, 1);
     D_801344c4 = D_801344c8 = 0;
     D_801344f4 = 0;
     D_801344f8 = 0;
@@ -137,13 +137,13 @@ void fmvplay_step_vblank_pipeline(void) {
     case 2:
         D_801344cc++;
         D_80184b38 ^= 1;
-        func_8000ec60(D_80184b30[D_80184b38]);
+        osViSwapBuffer(D_80184b30[D_80184b38]);
         D_801344c8 = 3;
         break;
     case 3:
         D_801344cc = 0;
         if (D_801344d8 != 0) {
-            if (func_80180c10() != 0) {
+            if (mpeg_check_skip_button() != 0) {
                 D_8018547c = 1;
                 D_801344d8 = 0;
             } else {
@@ -175,7 +175,7 @@ void fmvplay_rsp_done_callback(void) {
 
     switch (D_801344f4) {
     case 1:
-        func_8000cb60(&D_801344dc, 0, 0);
+        osSendMesg(&D_801344dc, 0, 0);
         D_801344f4 = 0;
         break;
     case 2:

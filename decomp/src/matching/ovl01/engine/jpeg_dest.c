@@ -45,7 +45,7 @@ extern s32 D_801137d8;
 extern s32 D_801137dc;
 
 extern void fmvrsp_dispatch_scale_blit(s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_8002d330();
+extern s32 jpeg_calc_output_dimensions();
 
 void jpeg_dest_put_pixel_rows(S311d0A *arg0, S311d0B *arg1) {
     u8 **buf;
@@ -95,7 +95,7 @@ s32 jpeg_dest_init_buffer(s32 arg0, s32 arg1) {
     (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (8))) = jpeg_dest_finish_output;
     (*(s32 *)((s8 *)(temp_v0) + (0x18))) = arg1;
     (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (4))) = jpeg_dest_put_pixel_rows;
-    func_8002d330(arg0);
+    jpeg_calc_output_dimensions(arg0);
     var_s0 = (*(s32 *)((s8 *)(arg0) + (0x5C))) * (*(s32 *)((s8 *)(arg0) + (0x68)));
     (*(s32 *)((s8 *)(temp_v0) + (0x20))) = var_s0;
     if (var_s0 & 3) {

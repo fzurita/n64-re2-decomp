@@ -394,8 +394,8 @@ void zombie_pl_death_eaten(Work11b *arg0, s32 arg1, s32 arg2) {
 }
 
 void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
-    extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR_u3 *, SVECTOR_u3 *);
+    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u3 *, SVECTOR_u3 *);
     extern s32 D_800c76b0;
 
     SubWork sub;
@@ -438,7 +438,7 @@ void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
         gte_rot_matrix_yxz(&sv0, &mat);
         sv0.vx = (actor_rand_u8() & 7) + 0xA;
         sv0.vy = 0;
-        func_8004276c(&mat, &sv0, &sv1);
+        gte_apply_matrix_sv_asm(&mat, &sv0, &sv1);
         arg0->f1CC += sv1.vx;
         arg0->f1D4 += sv1.vz;
         if (--arg0->f2BB == 0xFF) {
@@ -464,7 +464,7 @@ void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
         gte_rot_matrix_yxz(&sv0, &mat);
         sv0.vx = 0x1E;
         sv0.vy = 0;
-        func_8004276c(&mat, &sv0, &sv1);
+        gte_apply_matrix_sv_asm(&mat, &sv0, &sv1);
         arg0->f1CC += sv1.vx;
         arg0->f1D4 += sv1.vz;
         break;
@@ -518,7 +518,7 @@ void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
         arg0->f64.vy = arg0->f2BC;
         gte_rot_matrix_yxz(&arg0->f64, &arg0->f14);
         arg0->f64.vy = old_vy;
-        func_800424ec(&arg0->f14, &sub.f08, &mat);
+        gte_comp_matrix_asm(&arg0->f14, &sub.f08, &mat);
         arg0->f1B8.w[0] = mat.rot.w[0];
         arg0->f1B8.w[1] = mat.rot.w[1];
         arg0->f1B8.w[2] = mat.rot.w[2];
@@ -532,8 +532,8 @@ void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
 
 void zombie_update_severed_head(Work11 *arg0) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
-    extern void func_800424ec(void *, MATRIX_u4 *, void *);
-    extern void func_8004276c(MATRIX_u4 *, SVECTOR *, SVECTOR *);
+    extern void gte_comp_matrix_asm(void *, MATRIX_u4 *, void *);
+    extern void gte_apply_matrix_sv_asm(MATRIX_u4 *, SVECTOR *, SVECTOR *);
     extern MATRIX_u4 D_800e9028;
 
     MATRIX_u4 mat;
@@ -552,13 +552,13 @@ void zombie_update_severed_head(Work11 *arg0) {
             arg0->f2B6 = (arg0->f2B6 & ~0x80) | 0x100;
             mat = D_800e9028;
             gte_rot_matrix_y(arg0->f66 + 0x800, &mat);
-            func_8004276c(&mat, &sv, &base[8].f28);
+            gte_apply_matrix_sv_asm(&mat, &sv, &base[8].f28);
             p->f111 = 2;
         }
         mat = D_800e9028;
         gte_rot_matrix_z(0x80, &mat);
         gte_rot_matrix_x(0x40, &mat);
-        func_800424ec(&base[8].f38, &mat, &base[8].f38);
+        gte_comp_matrix_asm(&base[8].f38, &mat, &base[8].f38);
         old_pos = base[8].pos;
         p->pos.vx += p->f28.vx;
         p->pos.vy += p->f28.vy;
@@ -605,8 +605,8 @@ void zombie_update_severed_head(Work11 *arg0) {
 
 void zombie_spawn_water_splash(Work_u5 *arg0) {
     extern void esp_spawn_basic(u32, s16, void *, SVECTOR_u5 *);
-    extern void func_800424ec(void *, void *, void *);
-    extern void func_8004276c(void *, SVECTOR_u5 *, SVECTOR_u5 *);
+    extern void gte_comp_matrix_asm(void *, void *, void *);
+    extern void gte_apply_matrix_sv_asm(void *, SVECTOR_u5 *, SVECTOR_u5 *);
     extern s32 D_800e9028;
 
     SVECTOR_u5 sp10;
@@ -616,14 +616,14 @@ void zombie_spawn_water_splash(Work_u5 *arg0) {
 
     m = arg0->f14;
     p = arg0->f234;
-    func_800424ec(m, p->f08, p->f38);
+    gte_comp_matrix_asm(m, p->f08, p->f38);
     sp10.vx = p->f4E;
     sp10.vy = arg0->f1A8;
     sp10.vz = p->f56;
     sp18.vx = 0x12C;
     sp18.vy = 0;
     sp18.vz = 0;
-    func_8004276c(m, &sp18, &sp18);
+    gte_apply_matrix_sv_asm(m, &sp18, &sp18);
     sp18.vx += sp10.vx;
     sp18.vy += sp10.vy;
     sp18.vz += sp10.vz;

@@ -494,7 +494,7 @@ extern void *t64rq_load_texture_set(void *, s32 *, s32 *, s32, s32);
 extern void t64rq_validate_mesh_tex_ids(Work5A3D0 *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern u32 gte_sqrt_u32(s32);
-extern void func_8004226c(MATRIX *, MATRIX *, MATRIX *);
+extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
 extern void gte_mtx_mul_inplace(void *, void *);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void esp_spawn_basic(u32, s32, void *, SVECTOR_u21 *);
@@ -1186,8 +1186,8 @@ s32 wpn_get_vertical_hit_band(Struct5B4D8 *arg0, u8 arg1, s32 *arg2, s32 *arg3) 
 }
 
 s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
-    extern void func_800424ec(s32, MATRIX *, MATRIX *);
-    extern void func_8004276c(s32, SVECTOR *, SVECTOR *);
+    extern void gte_comp_matrix_asm(s32, MATRIX *, MATRIX *);
+    extern void gte_apply_matrix_sv_asm(s32, SVECTOR *, SVECTOR *);
     extern MATRIX D_800e9028;
 
     SVECTOR sv0, sv1, sv2;
@@ -1200,7 +1200,7 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     m0.t[0] = arg2->f_0x0;
     m0.t[1] = 0;
     m0.t[2] = -arg2->f_0x2 - arg2->f_0x6 * 4;
-    func_800424ec(base, &m0, &m1);
+    gte_comp_matrix_asm(base, &m0, &m1);
 
     p0.vy = 0;
     p0.vx = m1.t[0] >> 2;
@@ -1209,12 +1209,12 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     sv0.vx = arg2->f_0x4;
     *(s32 *)&sv0.vz = 0;
     sv0.vy = 0;
-    func_8004276c(base, &sv0, &sv1);
+    gte_apply_matrix_sv_asm(base, &sv0, &sv1);
 
     sv0.vz = (u16)arg2->f_0x6 * 2;
     *(s32 *)&sv0.vx = 0;
     sv0.pad = 0;
-    func_8004276c(base, &sv0, &sv2);
+    gte_apply_matrix_sv_asm(base, &sv0, &sv2);
 
     p1.vy = 0;
     p2.vy = 0;
@@ -1255,7 +1255,7 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     m1.m[2][1] = p1.vz;
     m1.m[2][2] = p2.vz;
 
-    func_8004226c(&m0, &m1, &m0);
+    gte_mul_matrix0_asm(&m0, &m1, &m0);
     if ((m0.m[0][0] & 0x8000) != (m0.m[0][1] & 0x8000)) {
         if ((m0.m[1][0] & 0x8000) != (m0.m[1][2] & 0x8000)) {
             return 1;
@@ -1266,8 +1266,8 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
 
 s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     extern void gte_rot_matrix_yxz(SVECTOR_u12 *, MATRIX *);
-    extern void func_800424ec(MATRIX *, MATRIX *, MATRIX *);
-    extern void func_8004276c(MATRIX *, SVECTOR_u12 *, SVECTOR_u12 *);
+    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u12 *, SVECTOR_u12 *);
     extern MATRIX D_800e9028;
 
     SVECTOR_u12 tmp;
@@ -1293,7 +1293,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     m2.t[0] = arg0->x;
     m2.t[1] = 0;
     m2.t[2] = arg0->z;
-    func_800424ec(&m2, &m1, &m3);
+    gte_comp_matrix_asm(&m2, &m1, &m3);
 
     v1.vy = 0;
     v1.vx = m3.t[0] >> 2;
@@ -1303,13 +1303,13 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     tmp.vy = 0;
     tmp.vz = 0;
     tmp.pad = 0;
-    func_8004276c(&m2, &tmp, &u0);
+    gte_apply_matrix_sv_asm(&m2, &tmp, &u0);
 
     tmp.vx = 0;
     tmp.vy = 0;
     tmp.vz = arg3->d << 1;
     tmp.pad = 0;
-    func_8004276c(&m2, &tmp, &v0);
+    gte_apply_matrix_sv_asm(&m2, &tmp, &v0);
 
     v2.vy = 0;
     v3.vy = 0;
@@ -1350,7 +1350,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     m3.m[2][1] = v2.vz;
     m3.m[2][2] = v3.vz;
 
-    func_8004226c(&m1, &m3, &m1);
+    gte_mul_matrix0_asm(&m1, &m3, &m1);
 
     if ((m1.m[0][0] & 0x8000) != (m1.m[0][1] & 0x8000)) {
         if ((m1.m[1][0] & 0x8000) != (m1.m[1][2] & 0x8000)) {
@@ -1439,8 +1439,8 @@ void wpn_update_aim_elevation(Obj5bdf4 *arg0, s32 arg1, s16 arg2) {
 
 void wpn_eject_magazine_part(Arg5bea0 *arg0) {
     extern void gte_rot_matrix_yxz(void *, void *);
-    extern void func_800424ec(void *, void *, void *);
-    extern void func_8004276c(void *, void *, void *);
+    extern void gte_comp_matrix_asm(void *, void *, void *);
+    extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 
     MATRIX mtx;
     SVECTOR_u15 sv;
@@ -1477,7 +1477,7 @@ void wpn_eject_magazine_part(Arg5bea0 *arg0) {
             part->f5A = 0;
             part->f5C = 0;
             gte_rot_matrix_yxz(svptr, part->f08);
-            func_800424ec(base + 0x1060, part->f08, part->f38);
+            gte_comp_matrix_asm(base + 0x1060, part->f08, part->f38);
             part->f28 = arg0->f25E;
             sv.vx = 0;
             sv.vy = tbl->f4 + arg0->f66;
@@ -1485,7 +1485,7 @@ void wpn_eject_magazine_part(Arg5bea0 *arg0) {
             gte_rot_matrix_yxz(&sv, &mtx);
             sv.vx = tbl->f2;
             sv.vy = 0;
-            func_8004276c(&mtx, &sv, &out);
+            gte_apply_matrix_sv_asm(&mtx, &sv, &out);
             part->f2A = out.vx;
             part->f2C = out.vy;
         }
@@ -1649,13 +1649,13 @@ static __inline__ s16 sub_ang(u16 a, s32 b) {
 
 void wpn_spawn_water_splash_ring(Obj5c3e8 *arg0) {
     extern u8 actor_rand_u8(void);
-    extern void func_800424ec(void *, void *, void *);
+    extern void gte_comp_matrix_asm(void *, void *, void *);
     extern s32 D_800e9028;
 
     SVECTOR_u21 sv;
     Sub5c3e8 *p = arg0->f234;
 
-    func_800424ec(arg0->f14, p->f8, p->f38);
+    gte_comp_matrix_asm(arg0->f14, p->f8, p->f38);
     sv.vx = p->f4E;
     sv.vy = arg0->f1A8;
     sv.vz = p->f56;

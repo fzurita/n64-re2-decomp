@@ -223,9 +223,9 @@ extern s32 task_sleep();
 extern s32 n64_sched_wait_retrace();
 extern s32 se_bank_apply_master_volume();
 extern void bgm_ctrl_set_stereo_mode();
-extern void func_8000c9e0(void *, s32, s32);
-extern void func_8000cb60(void *, s32, s32);
-extern void func_8000de9c(void *, void *, u32);
+extern void osRecvMesg(void *, s32, s32);
+extern void osSendMesg(void *, s32, s32);
+extern void memcpy(void *, void *, u32);
 extern void re2_memset(void *, s32, s32);
 extern void re2_strncpy(void *, void *, s32);
 extern void re2_strcpy(void *, s32);
@@ -739,7 +739,7 @@ s32 saveui_write_save_file(u8 *arg0, u8 arg1, u8 *arg2, u16 arg3, s32 arg4, s32 
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveSlot_u12));
         }
         *hdr = ovl04_D_80180d3c.u.c;
-        func_8000de9c(ovl04_D_80181fc0[idx].body, ovl04_D_80180d3c.f34, ovl04_D_80180d3c.u.s.f14);
+        memcpy(ovl04_D_80181fc0[idx].body, ovl04_D_80180d3c.f34, ovl04_D_80180d3c.u.s.f14);
         csum = sram_calc_checksum(hdr, 0x820);
         b = ovl04_D_80181fc0;
         b[idx].checksum = csum;
@@ -753,10 +753,10 @@ s32 saveui_write_save_file(u8 *arg0, u8 arg1, u8 *arg2, u16 arg3, s32 arg4, s32 
         } else {
             ovl04_D_80180ad8 = 0;
         }
-        func_8000cb60(ovl04_D_80180d74, 0, 0);
+        osSendMesg(ovl04_D_80180d74, 0, 0);
         return ovl04_D_80180ad8;
     }
     sipak_send_request_msg(&ovl04_D_80180adc);
-    func_8000c9e0(&ovl04_D_80181f94, 0, 1);
+    osRecvMesg(&ovl04_D_80181f94, 0, 1);
     return ovl04_D_80180ad8;
 }

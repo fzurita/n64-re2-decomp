@@ -168,7 +168,7 @@ extern s32 task_exit();
 extern s32 task_suspend();
 extern s32 task_resume();
 extern PadHandle *pad_ring_get_port(s32, u32);
-extern void func_80006d30(void *, void *, s32);
+extern void osCreateMesgQueue(void *, void *, s32);
 extern void font_draw_encoded_str(s32, s32, u8 *, s32);
 extern void sndmgr_queue_sfx_3d(s32, s32);
 extern void re2_strcpy(void *, void *);
@@ -455,7 +455,7 @@ void saveui_run_menu(void) {
     Work04 *p = ovl04_D_80180770;
 
     blink_cnt = 0;
-    func_80006d30(ovl04_D_80181f94, ovl04_D_80181ef4, 0x1E);
+    osCreateMesgQueue(ovl04_D_80181f94, ovl04_D_80181ef4, 0x1E);
     ovl04_D_80181fac = D_800e924c;
     main_queue_bg_image(0xFDA);
     {

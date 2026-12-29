@@ -58,16 +58,16 @@ extern s32 D_8012bcd8;
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern void *arena_alloc_top_down(s32);
-extern void func_800b1fc0(void *);
-extern s32 func_8000bd80(void *, s32, s32, s32, s32, s32, void *);
-extern void func_80006d30(void *, void *, s32);
-extern void func_8000cb60(void *, s32, s32);
-extern void func_80007320(s32, s32);
-extern void func_8000efa0(s32, s32);
-extern void func_80011390(void);
-extern s32 func_80006d60();
-extern s32 func_8000be60();
-extern s32 func_8000db90();
+extern void hwSetHooks(void *);
+extern s32 osPiStartDma(void *, s32, s32, s32, s32, s32, void *);
+extern void osCreateMesgQueue(void *, void *, s32);
+extern void osSendMesg(void *, s32, s32);
+extern void osInvalDCache(s32, s32);
+extern void osWritebackDCache(s32, s32);
+extern void osYieldThread(void);
+extern s32 osCreateThread();
+extern s32 osCreatePiManager();
+extern s32 osStartThread();
 
 s32 romdma_to_cart_kseg1(s32 arg0) {
     return (arg0 & 0x0FFFFFFF) | 0xB0000000;
@@ -157,7 +157,7 @@ void romheap_init_audio_pool(void) {
     void *t = arena_alloc_top_down(0x50000);
     *p = t;
     romheap_init_region(t, 0x50000);
-    func_800b1fc0(&D_8012bac0);
+    hwSetHooks(&D_8012bac0);
 }
 
 u8 romdma_submit_next_batch_entry(void) {
@@ -170,28 +170,28 @@ u8 romdma_submit_next_batch_entry(void) {
     if (g->f04 < g->f02) {
         idx = ++g->f04;
         e = (S885c0Ent *)(idx * sizeof(S885c0Ent) + (u32)g->f08) - 1;
-        func_8000bd80(&D_8013a350, 0, 0, e->f04, e->f08, ((S885c0Ent *)(g->f04 * sizeof(S885c0Ent) + (u32)g->f08) - 1)->f00, &D_8012bd30);
+        osPiStartDma(&D_8013a350, 0, 0, e->f04, e->f08, ((S885c0Ent *)(g->f04 * sizeof(S885c0Ent) + (u32)g->f08) - 1)->f00, &D_8012bd30);
         return 1;
     }
     return 0;
 }
 
 void romdma_thread_main(void) {
-    extern void func_8000c9e0(void *, s32, s32);
+    extern void osRecvMesg(void *, s32, s32);
     extern S_8012bcb0 D_8012bcb0;
 
-    func_80006d30(&D_8012bcf8, &D_8012bd10, 8);
-    func_80006d30(&D_8012bd30, &D_8012bd48, 0xA);
+    osCreateMesgQueue(&D_8012bcf8, &D_8012bd10, 8);
+    osCreateMesgQueue(&D_8012bd30, &D_8012bd48, 0xA);
     D_8012bcb0.f0 = 0;
     while (1) {
-        func_8000c9e0(&D_8012bd30, 0, 1);
+        osRecvMesg(&D_8012bd30, 0, 1);
         if (D_8012bcb0.f0 != 0) {
             if (!romdma_submit_next_batch_entry()) {
                 D_8012bcb0.f0 = 0;
-                func_8000cb60(D_8012bcb0.fC, 0, 1);
+                osSendMesg(D_8012bcb0.fC, 0, 1);
             }
         } else {
-            func_8000cb60(&D_8012bcf8, 0, 1);
+            osSendMesg(&D_8012bcf8, 0, 1);
         }
     }
 }
@@ -211,7 +211,7 @@ s32 romdma_start_batch_async(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void romdma_read_sync(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 func_8000c9e0(void *, s32, s32);
+    extern s32 osRecvMesg(void *, s32, s32);
 
     s32 sp20[6];
     s32 temp_a0;
@@ -227,7 +227,7 @@ void romdma_read_sync(s32 arg0, s32 arg1, s32 arg2) {
         D_8012bafc = temp_a1;
     }
     os_enable_interrupts(temp_v0);
-    func_8000efa0(arg0, arg2);
+    osWritebackDCache(arg0, arg2);
     var_s1 = 0;
     if (D_8012baf0 != 0) {
         do {
@@ -235,16 +235,16 @@ void romdma_read_sync(s32 arg0, s32 arg1, s32 arg2) {
             if ((u32) D_8012baf4 < var_s0) {
                 var_s0 = (u32) D_8012baf4;
             }
-            func_8000bd80(sp20, 0, 0, arg1 + var_s1, arg0 + var_s1, (s32) var_s0, &D_8012bd30);
-            func_8000c9e0(&D_8012bcf8, 0, 1);
+            osPiStartDma(sp20, 0, 0, arg1 + var_s1, arg0 + var_s1, (s32) var_s0, &D_8012bd30);
+            osRecvMesg(&D_8012bcf8, 0, 1);
             var_s1 += var_s0;
         } while (var_s1 != arg2);
     } else {
-        func_8000bd80(sp20, 0, 0, arg1, arg0, arg2, &D_8012bd30);
-        func_8000c9e0(&D_8012bcf8, 0, 1);
+        osPiStartDma(sp20, 0, 0, arg1, arg0, arg2, &D_8012bd30);
+        osRecvMesg(&D_8012bcf8, 0, 1);
     }
-    func_80007320(arg0, arg2);
-    func_80011390();
+    osInvalDCache(arg0, arg2);
+    osYieldThread();
     temp_a0 = os_disable_interrupts();
     D_8012baf8 -= 1;
     os_enable_interrupts(temp_a0);
@@ -255,7 +255,7 @@ void romdma_read_sync_swapped_args(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void romdma_start_manager_thread(void) {
-    func_8000be60(0x96, &D_8012bcc0, &D_8012bcd8, 8);
-    func_80006d60(&D_8012bb00, 9, &romdma_thread_main, 0, &D_800c4ea0, 0x3C);
-    func_8000db90(&D_8012bb00);
+    osCreatePiManager(0x96, &D_8012bcc0, &D_8012bcd8, 8);
+    osCreateThread(&D_8012bb00, 9, &romdma_thread_main, 0, &D_800c4ea0, 0x3C);
+    osStartThread(&D_8012bb00);
 }

@@ -72,20 +72,20 @@ typedef struct {
 extern u8 D_80119e73;
 extern u8 D_80119e74;
 
-extern s32 func_800b21a8();
-extern void func_800a1f40(s32);
-extern void func_800a1f84(s32);
-extern void func_800a1fc8(s32);
-extern s32 func_800a8bc8(u16, u16, s32, s32);
-extern s32 func_800b2098();
+extern s32 sndSilence();
+extern void sndSeqStop(s32);
+extern void sndSeqPause(s32);
+extern void sndSeqContinue(s32);
+extern s32 sndSeqPlay(u16, u16, s32, s32);
+extern s32 sndMasterVolume();
 void bgmseq_apply_track_volumes(s16 arg0);
 
 void bgmseq_stop_all_musyx(void) {
-    func_800b21a8();
+    sndSilence();
 }
 
 void bgmseq_release_slot(s16 arg0) {
-    extern u8 func_800a21a8(s32);
+    extern u8 sndSeqGetValid(s32);
     extern Entry3C D_8011a37c[];
 
     s32 i;
@@ -95,8 +95,8 @@ void bgmseq_release_slot(s16 arg0) {
             if (D_8011a37c[arg0].f14[i] == 0) {
                 break;
             }
-            if (func_800a21a8(D_8011a37c[arg0].f4[i])) {
-                func_800a1f40(D_8011a37c[arg0].f4[i]);
+            if (sndSeqGetValid(D_8011a37c[arg0].f4[i])) {
+                sndSeqStop(D_8011a37c[arg0].f4[i]);
             }
             D_8011a37c[arg0].f4[i] = -1;
         }
@@ -105,7 +105,7 @@ void bgmseq_release_slot(s16 arg0) {
 }
 
 void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
-    extern u8 func_800a21a8(s32);
+    extern u8 sndSeqGetValid(s32);
     extern S_78c48 D_8011a37c[];
 
     s32 i;
@@ -120,11 +120,11 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
                 break;
             }
             if (D_8011a37c[arg0].f04[i] != -1) {
-                if (func_800a21a8(D_8011a37c[arg0].f04[i])) {
-                    func_800a1f40(D_8011a37c[arg0].f04[i]);
+                if (sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
+                    sndSeqStop(D_8011a37c[arg0].f04[i]);
                 }
             }
-            D_8011a37c[arg0].f04[i] = func_800a8bc8(D_8011a37c[arg0].f2A, D_8011a37c[arg0].f2C[i], D_8011a37c[arg0].f14[i], 0);
+            D_8011a37c[arg0].f04[i] = sndSeqPlay(D_8011a37c[arg0].f2A, D_8011a37c[arg0].f2C[i], D_8011a37c[arg0].f14[i], 0);
             D_8011a37c[arg0].state = -2;
             if (arg3 != 0) {
                 D_8011a37c[arg0].f24[i] = 0;
@@ -141,8 +141,8 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
             if (D_8011a37c[arg0].f14[i] == 0) {
                 break;
             }
-            if (D_8011a37c[arg0].state == -2 && func_800a21a8(D_8011a37c[arg0].f04[i])) {
-                func_800a1f84(D_8011a37c[arg0].f04[i]);
+            if (D_8011a37c[arg0].state == -2 && sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
+                sndSeqPause(D_8011a37c[arg0].f04[i]);
             }
         }
         D_8011a37c[arg0].state = -1;
@@ -151,8 +151,8 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
             if (D_8011a37c[arg0].f14[i] == 0) {
                 break;
             }
-            if (D_8011a37c[arg0].state == -1 && func_800a21a8(D_8011a37c[arg0].f04[i])) {
-                func_800a1fc8(D_8011a37c[arg0].f04[i]);
+            if (D_8011a37c[arg0].state == -1 && sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
+                sndSeqContinue(D_8011a37c[arg0].f04[i]);
             }
         }
         D_8011a37c[arg0].state = -2;
@@ -160,8 +160,8 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
 }
 
 void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
-    extern u8 func_800a21a8(s32);
-    extern void func_800a2218(s32, u16, s32, s32);
+    extern u8 sndSeqGetValid(s32);
+    extern void sndSeqVolume(s32, u16, s32, s32);
     extern S_8011a37c D_8011a37c[];
 
     s32 i;
@@ -173,8 +173,8 @@ void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
             if (D_8011a37c[arg0].f14[i] == 0) {
                 break;
             }
-            if (func_800a21a8(D_8011a37c[arg0].f4[i]) != 0) {
-                func_800a2218(0, (u16)arg2, D_8011a37c[arg0].f4[i], 1);
+            if (sndSeqGetValid(D_8011a37c[arg0].f4[i]) != 0) {
+                sndSeqVolume(0, (u16)arg2, D_8011a37c[arg0].f4[i], 1);
                 D_8011a37c[arg0].f28 = 1;
             }
             i++;
@@ -183,7 +183,7 @@ void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
 }
 
 void bgmseq_resume_slot(s16 arg0) {
-    extern u8 func_800a21a8(s32);
+    extern u8 sndSeqGetValid(s32);
     extern Slot78fc0 D_8011a37c[];
 
     s32 i;
@@ -195,8 +195,8 @@ void bgmseq_resume_slot(s16 arg0) {
                 if (D_8011a37c[arg0].f14[i] == 0) {
                     break;
                 }
-                if (func_800a21a8(D_8011a37c[arg0].f4[i]) != 0) {
-                    func_800a1fc8(D_8011a37c[arg0].f4[i]);
+                if (sndSeqGetValid(D_8011a37c[arg0].f4[i]) != 0) {
+                    sndSeqContinue(D_8011a37c[arg0].f4[i]);
                 }
             }
         }
@@ -205,7 +205,7 @@ void bgmseq_resume_slot(s16 arg0) {
 }
 
 void bgmseq_stop_slot(s16 arg0) {
-    extern u8 func_800a21a8(s32);
+    extern u8 sndSeqGetValid(s32);
     extern Entry3C D_8011a37c[];
 
     s32 i;
@@ -215,8 +215,8 @@ void bgmseq_stop_slot(s16 arg0) {
             if (D_8011a37c[arg0].f14[i] == 0) {
                 break;
             }
-            if (func_800a21a8(D_8011a37c[arg0].f4[i])) {
-                func_800a1f40(D_8011a37c[arg0].f4[i]);
+            if (sndSeqGetValid(D_8011a37c[arg0].f4[i])) {
+                sndSeqStop(D_8011a37c[arg0].f4[i]);
             }
             D_8011a37c[arg0].f4[i] = -1;
         }
@@ -225,7 +225,7 @@ void bgmseq_stop_slot(s16 arg0) {
 }
 
 void bgmseq_pause_slot(s16 arg0) {
-    extern u8 func_800a21a8(s32);
+    extern u8 sndSeqGetValid(s32);
     extern S79194 D_8011a37c[];
 
     s32 i = 0;
@@ -236,8 +236,8 @@ void bgmseq_pause_slot(s16 arg0) {
                 return;
             }
             if (D_8011a37c[arg0].f28 == -2) {
-                if (func_800a21a8(D_8011a37c[arg0].f04[i]) != 0) {
-                    func_800a1f84(D_8011a37c[arg0].f04[i]);
+                if (sndSeqGetValid(D_8011a37c[arg0].f04[i]) != 0) {
+                    sndSeqPause(D_8011a37c[arg0].f04[i]);
                 }
             }
             D_8011a37c[arg0].f28 = -1;
@@ -247,8 +247,8 @@ void bgmseq_pause_slot(s16 arg0) {
 }
 
 void bgmseq_apply_track_volumes(s16 arg0) {
-    extern u8 func_800a21a8(s32);
-    extern void func_800a2218(u8, s32, s32, s32);
+    extern u8 sndSeqGetValid(s32);
+    extern void sndSeqVolume(u8, s32, s32, s32);
     extern S79260 D_8011a37c[];
 
     s32 i = 0;
@@ -260,8 +260,8 @@ void bgmseq_apply_track_volumes(s16 arg0) {
                 break;
             }
             vol = (u32)(D_8011a37c[arg0].f02 * D_8011a37c[arg0].f24[i]) >> 7;
-            if (func_800a21a8(D_8011a37c[arg0].f04[i]) != 0) {
-                func_800a2218(vol, 0, D_8011a37c[arg0].f04[i], 0);
+            if (sndSeqGetValid(D_8011a37c[arg0].f04[i]) != 0) {
+                sndSeqVolume(vol, 0, D_8011a37c[arg0].f04[i], 0);
             }
             i++;
         } while (i < 4);
@@ -283,16 +283,16 @@ void bgmseq_set_slot_volume(s16 arg0, s16 arg1, s16 arg2) {
 }
 
 void bgmseq_set_master_volume(s16 arg0) {
-    func_800b2098(((s32) (D_80119e73 * arg0) >> 7) & 0xFF, 0, 0, 1);
-    func_800b2098(((s32) (D_80119e74 * arg0) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32) (D_80119e73 * arg0) >> 7) & 0xFF, 0, 0, 1);
+    sndMasterVolume(((s32) (D_80119e74 * arg0) >> 7) & 0xFF, 0, 1, 0);
 }
 
 u8 bgmseq_is_slot_playing(s16 arg0) {
-    extern s32 func_800a21a8(s32);
+    extern s32 sndSeqGetValid(s32);
     extern S_3C D_8011a37c[];
 
     if (D_8011a37c[arg0].unk28 == 0) {
         return 0;
     }
-    return func_800a21a8(D_8011a37c[arg0].unk4);
+    return sndSeqGetValid(D_8011a37c[arg0].unk4);
 }

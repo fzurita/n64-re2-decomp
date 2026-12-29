@@ -28,16 +28,10 @@ LOCAL void
 master_selection (j_decompress_ptr cinfo);
 METHODDEF void
 finish_pass_master (j_decompress_ptr cinfo);
-extern s32 func_80029298();
 extern void jdcolor_init_deconverter();
 extern s32 jddctmgr_init_inverse_dct();
-extern s32 func_8002a4f8();
-extern s32 func_8002ad5c();
-extern s32 func_8002d260();
-extern s32 func_8002d330();
-extern s32 func_8002d918();
-extern s32 func_8002e4fc();
-extern s32 func_8002e6fc();
+GLOBAL boolean use_merged_upsample (j_decompress_ptr cinfo);
+GLOBAL void prepare_range_limit_table (j_decompress_ptr cinfo);
 extern void jdsample_init_upsampler();
 
 #define JPEG_INTERNALS
@@ -298,8 +292,8 @@ void jdmaster_selection(void *arg0) {
     void *temp_s1;
 
     temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x164)));
-    func_8002d330();
-    func_8002d918(arg0);
+    jpeg_calc_output_dimensions((j_decompress_ptr)arg0);
+    prepare_range_limit_table(arg0);
     (*(s32 *)((s8 *)(temp_s1) + (0xC))) = 0;
     (*(s32 *)((s8 *)(temp_s1) + (0x18))) = 0;
     (*(s32 *)((s8 *)(temp_s1) + (0x20))) = 0;
@@ -310,7 +304,7 @@ void jdmaster_selection(void *arg0) {
         (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
         (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
     }
-    (*(s32 *)((s8 *)(temp_s1) + (0x10))) = func_8002d260(arg0);
+    (*(s32 *)((s8 *)(temp_s1) + (0x10))) = use_merged_upsample(arg0);
     if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
         if ((*(s32 *)((s8 *)(arg0) + (0x40))) != 0) {
             (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x27;
@@ -322,22 +316,22 @@ void jdmaster_selection(void *arg0) {
     }
     if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
         if ((*(s32 *)((s8 *)(temp_s1) + (0x10))) != 0) {
-            func_8002e4fc(arg0);
+            jinit_merged_upsampler(arg0);
         } else {
             jdcolor_init_deconverter(arg0);
             jdsample_init_upsampler(arg0);
         }
-        func_8002e6fc(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x20))));
+        jinit_d_post_controller(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x20))));
     }
     jddctmgr_init_inverse_dct(arg0);
     if ((*(s32 *)((s8 *)(arg0) + (0xE4))) != 0) {
         (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 1;
         (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
     } else {
-        func_8002a4f8(arg0);
+        jinit_huff_decoder(arg0);
     }
-    func_80029298(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x14))) == 1);
-    func_8002ad5c(arg0, 0);
+    jinit_d_coef_controller(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x14))) == 1);
+    jinit_d_main_controller(arg0, 0);
     (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x18)))(arg0);
 }
 
