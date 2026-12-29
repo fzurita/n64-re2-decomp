@@ -341,7 +341,7 @@ extern OptuiLabelDesc g_optui_label_entries[87];
 extern u8 g_optui_main_state;
 extern u8 g_optui_next_page;
 extern u8 g_optui_page_cursors[5];
-extern OptuiTextPoly *g_optui_poly_cursor;
+extern F5_PTR_CELL(OptuiTextPoly) g_optui_poly_cursor;
 extern u32 g_pad_menu_mode_stack;
 extern Glyph4 k_optui_glyph_uv_table[];
 extern OptuiPageRange k_optui_page_item_ranges[];
@@ -449,7 +449,7 @@ void optui_main(void) {
     s32 da = 1, db = 2;
     optui_init();
     while (1) {
-        g_optui_poly_cursor = (OptuiTextPoly *)&g_optui_poly_buffers[((OptuiFrameBufState *)g_game_state_hi)->frame_parity * OPTUI_POLY_BUF_STRIDE];
+        F5_PTR_SET(g_optui_poly_cursor, OptuiTextPoly, (OptuiTextPoly *)&g_optui_poly_buffers[((OptuiFrameBufState *)g_game_state_hi)->frame_parity * OPTUI_POLY_BUF_STRIDE]);
         k_optui_main_state_tbl[g_optui_main_state]();
         optui_refresh_page_labels();
         if (g_optui_cur_page != OPTUI_PAGE_KEY_CONFIG) {
@@ -1178,7 +1178,7 @@ void optui_draw_menu_text(void) {
                 if (*str != INVALID_IDX_U8) {
                     do {
                         Glyph4 *g = &k_optui_glyph_uv_table[*str];
-                        OptuiTextPoly *poly = g_optui_poly_cursor;
+                        OptuiTextPoly *poly = F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
                         u8 u = g->u;
                         u8 w = g->w;
                         u8 v = g->v;
@@ -1217,7 +1217,7 @@ void optui_draw_menu_text(void) {
                         }
                         ((OptuiTextOtState *)g_game_state_hi)->ot_ptr = prim_draw_poly_ft4_quad(((OptuiTextOtState *)g_game_state_hi)->ot_ptr, poly, 0);
                         x += g->w;
-                        g_optui_poly_cursor++;
+                        F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
                     } while (*str != INVALID_IDX_U8);
                 }
             }
@@ -1237,7 +1237,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             i -= 2;
         } else {
             Glyph4 *t = &k_optui_glyph_uv_table[g_optui_vol_digit_glyphs[i]];
-            PolyFT4 *p = (PolyFT4 *)g_optui_poly_cursor;
+            PolyFT4 *p = (PolyFT4 *)F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
             s32 x0 = x.v[i];
             s32 y0 = y.v[i];
             s32 u = t->u;
@@ -1273,7 +1273,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             p->tex_info = g_optui_font_tex_info;
             p->pad1A = 0;
             ((OptuiDigitOtState *)g_game_state_hi)->ot_ptr = (s32)prim_draw_poly_ft4_quad((void *)((OptuiDigitOtState *)g_game_state_hi)->ot_ptr, p, 0);
-            g_optui_poly_cursor++;
+            F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
         }
     } while (i != 0);
 }

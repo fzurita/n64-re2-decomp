@@ -36,10 +36,10 @@ typedef struct {
 
 extern s32 k_mpeg_blocks_per_mb_tab[];
 extern FmvMovieEntry k_fmvplay_movie_table[];
-extern u8 *g_mpeg_backward_ref_frame[3];
-extern u8 *g_mpeg_forward_ref_frame[3];
-extern u8 *g_mpeg_aux_frame[3];
-extern u8 *g_mpeg_clip_table;
+extern F5_PTR_CELL(u8) g_mpeg_backward_ref_frame[3];
+extern F5_PTR_CELL(u8) g_mpeg_forward_ref_frame[3];
+extern F5_PTR_CELL(u8) g_mpeg_aux_frame[3];
+extern F5_PTR_CELL(u8) g_mpeg_clip_table;
 extern s32 g_mpeg_horizontal_size;
 extern s32 g_mpeg_vertical_size;
 extern s32 g_mpeg_mb_width;
@@ -58,9 +58,9 @@ extern s32 g_mpeg_lower_layer_pred_width;
 extern s32 g_mpeg_lower_layer_pred_height;
 extern s32 g_mpeg_vert_subsampling_m;
 extern s32 g_mpeg_vert_subsampling_n;
-extern u8 *g_mpeg_lower_layer_frame0[3];
-extern u8 *g_mpeg_lower_layer_frame1[3];
-extern s16 *g_mpeg_lower_layer_tmp_buf;
+extern F5_PTR_CELL(u8) g_mpeg_lower_layer_frame0[3];
+extern F5_PTR_CELL(u8) g_mpeg_lower_layer_frame1[3];
+extern F5_PTR_CELL(s16) g_mpeg_lower_layer_tmp_buf;
 extern s32 g_mpeg_matrix_coefficients;
 extern LayerBase g_mpeg_base_layer;
 extern s32 g_mpeg_frame_num;
@@ -77,7 +77,7 @@ extern s32 g_mpeg_yuv_planes;
 extern volatile s32 g_mpeg_skip_requested;
 extern s32 g_mpeg_fb_pillarbox_cleared[];
 extern s32 g_mpeg_base_layer_infile;
-extern u8 *g_mpeg_current_frame[3];
+extern F5_PTR_CELL(u8) g_mpeg_current_frame[3];
 extern s32 g_mpeg_picture_coding_type;
 extern s32 g_mpeg_second_field;
 
@@ -95,7 +95,7 @@ extern void mpeg_audio_sync_frame(void);
 extern void mpeg_apply_vi_mode(void);
 extern s32 mpeg_check_skip_button(void);
 extern void mpeg_dual_prime_arithmetic(s32 (*)[2], s32 *, s32, s32);
-void mpeg_form_prediction(s32 *src_planes, s32 sfield, s32 *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
+void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
 void mpeg_form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
 void mpeg_mc_copy_16(u8 *src, u8 *dst, s32 lx, s32 h);
 void mpeg_mc_copy_8(u8 *src, u8 *dst, s32 lx, s32 h);
@@ -120,10 +120,10 @@ void mpeg_init_sequence_buffers(void) {
     s32 size;
 
     do {
-        g_mpeg_clip_table = (u8 *)mpeg_arena_alloc(MPEG_CLIP_TABLE_SIZE) + MPEG_CLIP_TABLE_OFFSET;
+        F5_PTR_SET(g_mpeg_clip_table, u8, (u8 *)mpeg_arena_alloc(MPEG_CLIP_TABLE_SIZE) + MPEG_CLIP_TABLE_OFFSET);
     } while (0);
     for (i = MPEG_CLIP_MIN_IDX; i < MPEG_CLIP_MAX_IDX; i++) {
-        g_mpeg_clip_table[i] = (i < 0) ? 0 : ((i > MPEG_PIXEL_MAX) ? MPEG_PIXEL_MAX : i);
+        F5_PTR_GET(g_mpeg_clip_table, u8)[i] = (i < 0) ? 0 : ((i > MPEG_PIXEL_MAX) ? MPEG_PIXEL_MAX : i);
     }
 
     if (!g_mpeg_base_layer.MPEG2_Flag) {
@@ -155,21 +155,21 @@ void mpeg_init_sequence_buffers(void) {
             size = g_mpeg_chroma_width * g_mpeg_chroma_height;
         }
 
-        g_mpeg_backward_ref_frame[cc] = (u8 *)mpeg_arena_alloc(size);
-        g_mpeg_forward_ref_frame[cc] = (u8 *)mpeg_arena_alloc(size);
-        g_mpeg_aux_frame[cc] = (u8 *)mpeg_arena_alloc(size);
+        F5_PTR_SET(g_mpeg_backward_ref_frame[cc], u8, (u8 *)mpeg_arena_alloc(size));
+        F5_PTR_SET(g_mpeg_forward_ref_frame[cc], u8, (u8 *)mpeg_arena_alloc(size));
+        F5_PTR_SET(g_mpeg_aux_frame[cc], u8, (u8 *)mpeg_arena_alloc(size));
 
         if (g_mpeg_base_layer.scalable_mode == MPEG_SCALABLE_SPATIAL) {
-            g_mpeg_lower_layer_frame0[cc] = (u8 *)mpeg_arena_alloc(
-                (g_mpeg_lower_layer_pred_width * g_mpeg_lower_layer_pred_height) / (cc ? 4 : 1));
-            g_mpeg_lower_layer_frame1[cc] = (u8 *)mpeg_arena_alloc(
-                (g_mpeg_lower_layer_pred_width * g_mpeg_lower_layer_pred_height) / (cc ? 4 : 1));
+            F5_PTR_SET(g_mpeg_lower_layer_frame0[cc], u8, (u8 *)mpeg_arena_alloc(
+                (g_mpeg_lower_layer_pred_width * g_mpeg_lower_layer_pred_height) / (cc ? 4 : 1)));
+            F5_PTR_SET(g_mpeg_lower_layer_frame1[cc], u8, (u8 *)mpeg_arena_alloc(
+                (g_mpeg_lower_layer_pred_width * g_mpeg_lower_layer_pred_height) / (cc ? 4 : 1)));
         }
     }
 
     if (g_mpeg_base_layer.scalable_mode == MPEG_SCALABLE_SPATIAL) {
-        g_mpeg_lower_layer_tmp_buf = (s16 *)mpeg_arena_alloc(
-            g_mpeg_lower_layer_pred_width * ((g_mpeg_lower_layer_pred_height * g_mpeg_vert_subsampling_n) / g_mpeg_vert_subsampling_m) * 2);
+        F5_PTR_SET(g_mpeg_lower_layer_tmp_buf, s16, (s16 *)mpeg_arena_alloc(
+            g_mpeg_lower_layer_pred_width * ((g_mpeg_lower_layer_pred_height * g_mpeg_vert_subsampling_n) / g_mpeg_vert_subsampling_m) * 2));
     }
 
     mpeg_init_fast_idct();
@@ -220,7 +220,7 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
             fmvrsp_dispatch_yuv2rgb(&g_mpeg_yuv_planes, g_mpeg_fb_addrs[g_mpeg_fb_idx ^ 1]);
             osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
             if (g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] == 0) {
-                mpeg_clear_pillarbox_borders(g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]);
+                mpeg_clear_pillarbox_borders(F5_PTR(u32, g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]));
                 g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] = 1;
             }
             mpeg_apply_vi_mode();
@@ -243,7 +243,7 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
             }
             osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
             if (g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] == 0) {
-                mpeg_clear_pillarbox_borders(g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]);
+                mpeg_clear_pillarbox_borders(F5_PTR(u32, g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]));
                 g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] = 1;
             }
             if (max_fields != INVALID_IDX_U8) {
@@ -278,7 +278,7 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                     s32 PMV[2][2][2], s32 motion_vertical_field_select[2][2],
                     s32 dmvector[2], s32 stwtype) {
     s32 currentfield;
-    u8 **predframe;
+    F5_PTR_CELL(u8) *predframe;
     s32 DMV[2][2];
     s32 stwtop, stwbot;
 
@@ -423,15 +423,15 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
     }
 }
 
-void mpeg_form_prediction(s32 *src_planes, s32 sfield, s32 *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
-    s32 src_ptr;
-    s32 dst_ptr;
+void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
+    u8 *src_ptr;
+    u8 *dst_ptr;
 
-    src_ptr = src_planes[0];
+    src_ptr = F5_PTR_GET(src_planes[0], u8);
     if (sfield != 0) {
         src_ptr += lx2 >> 1;
     }
-    dst_ptr = dst_planes[0];
+    dst_ptr = F5_PTR_GET(dst_planes[0], u8);
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }
@@ -448,20 +448,20 @@ void mpeg_form_prediction(s32 *src_planes, s32 sfield, s32 *dst_planes, s32 dfie
         y >>= 1;
         dy /= 2;
     }
-    src_ptr = src_planes[1];
+    src_ptr = F5_PTR_GET(src_planes[1], u8);
     if (sfield != 0) {
         src_ptr += lx2 >> 1;
     }
-    dst_ptr = dst_planes[1];
+    dst_ptr = F5_PTR_GET(dst_planes[1], u8);
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }
     mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
-    src_ptr = src_planes[2];
+    src_ptr = F5_PTR_GET(src_planes[2], u8);
     if (sfield != 0) {
         src_ptr += lx2 >> 1;
     }
-    dst_ptr = dst_planes[2];
+    dst_ptr = F5_PTR_GET(dst_planes[2], u8);
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }

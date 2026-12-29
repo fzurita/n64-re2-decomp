@@ -462,7 +462,7 @@ extern WpnEspSlot g_esp_slot_pool[];
 extern u8 g_gameloop_muzzle_flash_flag;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
-extern WpnHomingEnemyActor *g_enemy_ptr_list[];
+extern F5_PTR_CELL(WpnHomingEnemyActor) g_enemy_ptr_list[];
 extern s16 k_gte_identity_rot3x3[3][3];
 
 extern u8 esp_spawn_basic(u32, s32, void *, void *);
@@ -1048,7 +1048,7 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
         p->owner_part_ptr = t2;
         if (((u32)bolt_slot << 1) & 1U) {
             *(s32 *)WPN_BOWGUN_DEAD_PTR_100 = one; *(s32 *)WPN_BOWGUN_DEAD_PTR_104 = one; *(s32 *)WPN_BOWGUN_DEAD_PTR_108 = one;
-            *(void **)WPN_BOWGUN_DEAD_PTR_10C = t2;
+            F5_PTR_STORE(WPN_BOWGUN_DEAD_PTR_10C, void, t2);
         }
         do {
             u16 *d = dm; s32 j = 2; u16 *s = sm;
@@ -1109,8 +1109,8 @@ s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *actor) {
 
 WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_dist, s16 max_angle) {
     s32 dx;
-    WpnHomingEnemyActor **ep;
     WpnHomingEnemyActor *best = NULL;
+    F5_PTR_CELL(WpnHomingEnemyActor) *ep;
     u32 best_dist;
 
     if (((WpnHomingGameView *)g_game_state)->enemy_count == 0) {
@@ -1119,7 +1119,7 @@ WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_d
     best_dist = max_dist;
     ep = g_enemy_ptr_list;
     do {
-        WpnHomingEnemyActor *e = *ep;
+        WpnHomingEnemyActor *e = F5_PTR_GET(*ep, WpnHomingEnemyActor);
         if (!(e->be_flag & 1)) {
             ep++;
             continue;
@@ -1140,7 +1140,7 @@ WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_d
             }
         }
         ep++;
-    } while (ep != ((WpnHomingGameView *)g_game_state)->enemy_list_end);
+    } while (ep != (F5_PTR_CELL(WpnHomingEnemyActor) *)((WpnHomingGameView *)g_game_state)->enemy_list_end);
     if (best == NULL) {
         return ((WpnHomingGameView *)g_game_state)->player_actor;
     }

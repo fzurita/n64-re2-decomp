@@ -410,12 +410,12 @@ extern LickerClimbVec3s k_licker_lab_climb_probe_vec;
 extern LickerSnapVec3s k_licker_lab_snap_surface_vec;
 extern Vec3s k_licker_lab_climb_rot_tbl[][4];
 extern Vec3s g_licker_lab_surface_rot_delta;
-extern ScaData *g_sca_hit_list[];
+extern F5_PTR_CELL(ScaData) g_sca_hit_list[];
 extern s32 g_licker_lab_active_tongue_id;
 extern s32 g_player_actor;
 extern LickerDamageFxEntry k_licker_lab_damage_fx_tbl[];
 extern LickerSparkFxEntry k_licker_lab_spark_fx_tbl[];
-extern LickerSparkFxEntry *g_licker_lab_spark_fx_cursor;
+extern F5_PTR_CELL(LickerSparkFxEntry) g_licker_lab_spark_fx_cursor;
 extern SVec8 k_licker_lab_wall_avoid_vec;
 extern u8 g_game_state[];
 
@@ -559,7 +559,7 @@ void licker_lab_snap_to_climb_surface(LickerClimbActor *actor) {
 u32 licker_lab_check_wall_edge(LickerWallEdgeActor *actor, s32 probe_vec) {
     SVEC sv;
     VEC v;
-    ScaData **p;
+    F5_PTR_CELL(ScaData) *p;
     u32 ret;
     s32 floor;
     s32 dir;
@@ -573,24 +573,24 @@ u32 licker_lab_check_wall_edge(LickerWallEdgeActor *actor, s32 probe_vec) {
     floor = 1 << (actor->y / LICKER_FLOOR_HEIGHT_DIV);
     sca_check_actor_collision(&v, LICKER_WALL_PROBE_RADIUS, floor, LICKER_COL_MASK_WALL);
     p = g_sca_hit_list;
-    if (*p == 0) {
+    if (F5_PTR_GET(*p, ScaData) == 0) {
         return LICKER_EDGE_NO_SURFACE;
     }
     sca_check_actor_collision(&v, LICKER_WALL_PROBE_RADIUS, floor, LICKER_COL_MASK_WALL_CEIL);
     do {
-        if ((*p)->attr & LICKER_COL_MASK_WALL) {
-            dir = sca_get_box_edge_dir(&v, *p);
-            if (*p != actor->wall_col_ptr) {
-                actor->wall_col_ptr = *p;
+        if (F5_PTR_GET(*p, ScaData)->attr & LICKER_COL_MASK_WALL) {
+            dir = sca_get_box_edge_dir(&v, F5_PTR_GET(*p, ScaData));
+            if (F5_PTR_GET(*p, ScaData) != actor->wall_col_ptr) {
+                actor->wall_col_ptr = F5_PTR_GET(*p, ScaData);
                 if ((dir ^ actor->wall_face_dir) & 1) {
-                    actor->wall_col_ptr = *p;
+                    actor->wall_col_ptr = F5_PTR_GET(*p, ScaData);
                     return dir & BYTE_MASK;
                 }
             } else {
                 if (actor->wall_face_dir & 1) {
-                    actor->z = sca_get_box_side_coord(actor->wall_face_dir, *p++);
+                    actor->z = sca_get_box_side_coord(actor->wall_face_dir, F5_PTR_GET(*p++, ScaData));
                 } else {
-                    actor->x = sca_get_box_side_coord(actor->wall_face_dir, *p++);
+                    actor->x = sca_get_box_side_coord(actor->wall_face_dir, F5_PTR_GET(*p++, ScaData));
                 }
                 continue;
             }
@@ -598,7 +598,7 @@ u32 licker_lab_check_wall_edge(LickerWallEdgeActor *actor, s32 probe_vec) {
             ret |= LICKER_EDGE_NON_WALL_HIT;
         }
         p++;
-    } while (*p != 0);
+    } while (F5_PTR_GET(*p, ScaData) != 0);
     return ret;
 }
 
@@ -925,18 +925,18 @@ void licker_lab_update_spark_fx(LickerFxActor *actor) {
 
     parts = actor->parts;
     if (actor->spark_fx_step == 0) {
-        g_licker_lab_spark_fx_cursor = k_licker_lab_spark_fx_tbl;
+        F5_PTR_SET(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry, k_licker_lab_spark_fx_tbl);
         actor->spark_fx_cb = licker_lab_update_spark_fx;
         actor->spark_fx_step += 1;
         return;
     }
     do {
-        if (!(g_licker_lab_spark_fx_cursor->flags & 2)) {
-            void *mtx = parts[g_licker_lab_spark_fx_cursor->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + LICKER_ESP_SPARK_BASE) | LICKER_ESP_SPARK_BANK, 0, mtx, g_licker_lab_spark_fx_cursor);
+        if (!(F5_PTR_GET(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry)->flags & 2)) {
+            void *mtx = parts[F5_PTR_GET(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry)->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + LICKER_ESP_SPARK_BASE) | LICKER_ESP_SPARK_BANK, 0, mtx, F5_PTR_GET(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry));
         }
-        flags = g_licker_lab_spark_fx_cursor->flags;
-        g_licker_lab_spark_fx_cursor += 1;
+        flags = F5_PTR_GET(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry)->flags;
+        F5_PTR_ADD(g_licker_lab_spark_fx_cursor, LickerSparkFxEntry, 1);
     } while (flags & 1);
     if (actor->spark_fx_step == LICKER_SPARK_FX_MAX_STEPS) {
         actor->spark_fx_cb = NULL;

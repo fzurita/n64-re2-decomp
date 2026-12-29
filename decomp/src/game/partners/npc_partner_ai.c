@@ -1329,8 +1329,8 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void t64rq_bind_secondary_tex_variant(void *, void *, s32);
 extern u8 g_game_state[];
-extern void *g_partner_ai_nearest_enemies;
-extern void *g_partner_ai_second_enemy_ptr;
+extern F5_PTR_CELL(void) g_partner_ai_nearest_enemies;
+extern F5_PTR_CELL(void) g_partner_ai_second_enemy_ptr;
 extern const u8 k_partner_walk_anim_ids[];
 
 void npcai_update_actor(NpcUpdateActor *actor) {
@@ -2570,7 +2570,7 @@ void adaai_try_aim_ground_target(AdaCloseTargetActor *actor, s32 tactic_flags) {
     AdaCloseTargetActor *target;
     u16 status_flags;
 
-    target = g_partner_ai_nearest_enemies;
+    target = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     if (actor->shoot_cooldown == 0) {
         if ((tactic_flags & BIT_MASK_4) == ADA_TACTIC_MULTI_FAR_BOTH) {
             target = partner_ai_pick_best_front_enemy(actor);
@@ -2602,7 +2602,7 @@ void adaai_try_aim_primary_or_second(AdaCloseTargetActor *actor) {
     u16 status_flags;
     u16 dist;
 
-    target = g_partner_ai_nearest_enemies;
+    target = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     if (actor->shoot_cooldown == 0) {
         if ((target != NULL) && (target->hp >= 0)) {
             status_flags = target->status_flags;
@@ -2617,7 +2617,7 @@ void adaai_try_aim_primary_or_second(AdaCloseTargetActor *actor) {
             goto engage_enemy;
         }
 check_second_enemy:
-        target = g_partner_ai_second_enemy_ptr;
+        target = F5_PTR_GET(g_partner_ai_second_enemy_ptr, void);
         dist = g_partner_ai_second_enemy_dist;
         if ((target != NULL) && (target->hp >= 0) && !(target->status_flags & NPC_TARGET_STATUS_PRONE) && (dist < ADA_THREAT_SCAN_RANGE_U)) {
 engage_enemy:
@@ -2630,7 +2630,7 @@ engage_enemy:
 
 void adaai_try_aim_elevated_target(AdaElevatedTargetActor *actor, s32 tactic_flags) {
 
-    AdaElevatedTargetActor *target = g_partner_ai_nearest_enemies;
+    AdaElevatedTargetActor *target = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     u32 dist = g_partner_ai_nearest_dists;
 
     if ((tactic_flags & BIT_MASK_4) == ADA_TACTIC_MULTI_FAR_BOTH) {
@@ -2665,7 +2665,7 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *actor) {
     s16 dy;
     u16 dist;
 
-    p = g_partner_ai_nearest_enemies;
+    p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     if (p != (void *)0) {
         dy = p->pos_y_lo - actor->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & NPC_TARGET_STATUS_PRONE) && dy > ADA_ELEV_DY_MIN && dy < ADA_ELEV_DY_MAX) {
@@ -2682,7 +2682,7 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *actor) {
             return;
         }
     }
-    p = g_partner_ai_second_enemy_ptr;
+    p = F5_PTR_GET(g_partner_ai_second_enemy_ptr, void);
     dist = g_partner_ai_second_enemy_dist;
     if (p != (void *)0) {
         dy = p->pos_y_lo - actor->pos_y_lo;
@@ -2727,8 +2727,8 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
             actor->anim_slot = 2;
         }
     }
-    if (g_partner_ai_nearest_enemies != NULL && (((AdaIdleCautiousGameView *)g_game_state)->partner_ctrl_flags & 1)) {
-        k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)g_partner_ai_nearest_enemies)->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
+    if (F5_PTR_GET(g_partner_ai_nearest_enemies, void) != NULL && (((AdaIdleCautiousGameView *)g_game_state)->partner_ctrl_flags & 1)) {
+        k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)F5_PTR_GET(g_partner_ai_nearest_enemies, void))->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
     }
     res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, ANGLE_90);
     if (actor->partner_flags & ADA_PFLAG_TACTIC_CHANGED) {
@@ -2776,7 +2776,7 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
 
 void adaai_decide_idle_alert(AdaIdleAlertActor *actor) {
 
-    AdaAlertEnemyIdView *p = g_partner_ai_nearest_enemies;
+    AdaAlertEnemyIdView *p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     s32 res;
     u16 d;
 
@@ -2837,7 +2837,7 @@ void adaai_anim_idle_stance(AdaIdleAnimActor *actor) {
 
 void adaai_try_aim_close_target(AdaCloseTargetActor *actor) {
 
-    AdaCloseTargetActor *p = g_partner_ai_nearest_enemies;
+    AdaCloseTargetActor *p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     u16 dist = g_partner_ai_nearest_dists;
     if (actor->shoot_cooldown != 0) {
         return;
@@ -2860,7 +2860,7 @@ void adaai_try_aim_close_target(AdaCloseTargetActor *actor) {
 
 void adaai_try_aim_close_elevated(AdaCloseElevatedActor *actor) {
 
-    AdaCloseElevatedActor *p = g_partner_ai_nearest_enemies;
+    AdaCloseElevatedActor *p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     u16 dist = g_partner_ai_nearest_dists;
     s16 dy;
 
@@ -2886,7 +2886,7 @@ void adaai_unused_stub_e(void) {
 
 void adaai_decide_walk_evade(AdaWalkEvadeActor *actor) {
 
-    AdaEvadeEnemyPosView *p = g_partner_ai_nearest_enemies;
+    AdaEvadeEnemyPosView *p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     u32 dist = g_partner_ai_nearest_dists;
 
     if (actor->combat_flags & 1) {
@@ -3051,7 +3051,7 @@ void adaai_anim_walk_step(AdaWalkStepActor *actor) {
 
 void adaai_decide_run_evade(AdaRunEvadeActor *actor) {
 
-    TargetObj *tgt = g_partner_ai_nearest_enemies;
+    TargetObj *tgt = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     u32 dist = g_partner_ai_nearest_dists;
 
     if ((actor->combat_flags & 1) && !(actor->partner_flags & ADA_PFLAG_EVADING)) {

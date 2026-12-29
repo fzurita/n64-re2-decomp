@@ -207,12 +207,12 @@ extern s32 g_n64_sched_vi_crop_right;
 extern s32 g_n64_sched_vi_crop_bottom;
 extern TimerSlot g_n64_sched_prof_slots[16][3];
 extern u32 g_n64_sched_prof_sample_limit;
-extern void *g_n64_sched_custom_sp_task;
+extern F5_PTR_CELL(void) g_n64_sched_custom_sp_task;
 extern Task64 g_n64_sched_rsp_tasks[];
 extern u8 g_n64_sched_task_states[8];
-extern void *g_n64_sched_audio_sp_task;
+extern F5_PTR_CELL(void) g_n64_sched_audio_sp_task;
 extern OSThread g_n64_sched_game_thread;
-extern N64SchedAudioStepCb g_n64_sched_audio_step_cb;
+extern F5_FPTR_CELL(N64SchedAudioStepCb) g_n64_sched_audio_step_cb;
 extern volatile s32 g_n64_sched_retrace_count;
 extern volatile s32 g_n64_sched_frame_submit_cnt;
 extern OSViMode g_n64_sched_vi_mode_pending;
@@ -369,16 +369,16 @@ void n64_sched_dispatch_rsp_task(void) {
         {
             s32 id = s3;
             if (id == 11) {
-                osSpTaskLoad(g_n64_sched_custom_sp_task);
-                osSpTaskStartGo(g_n64_sched_custom_sp_task);
+                osSpTaskLoad(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
+                osSpTaskStartGo(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
                 g_n64_sched_custom_task_state = 6;
                 g_n64_sched_active_sp_task_id = id;
             } else if (a0 != 10) {
                 g_n64_sched_task_states[4] = 6;
                 g_n64_sched_active_sp_task_id = 4;
                 osWritebackDCacheAll();
-                osSpTaskLoad(g_n64_sched_audio_sp_task);
-                osSpTaskStartGo(g_n64_sched_audio_sp_task);
+                osSpTaskLoad(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
+                osSpTaskStartGo(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
                 n64_sched_prof_mark(a0, 1, 1);
             } else if (s3 != 10 && (g_n64_sched_active_dp_task_id == 10 || s3 == g_n64_sched_active_dp_task_id)) {
                 Task64 *t;
@@ -422,15 +422,15 @@ void n64_sched_update_thread_prios(void) {
 }
 
 void n64_sched_set_audio_cb(s32 audio_cb) {
-    g_n64_sched_audio_step_cb = (N64SchedAudioStepCb)audio_cb;
+    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, (N64SchedAudioStepCb)audio_cb);
 }
 
 void n64_sched_clear_audio_cb(void) {
-    g_n64_sched_audio_step_cb = NULL;
+    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, NULL);
 }
 
 void n64_sched_submit_audio_task(s32 sp_task) {
-    g_n64_sched_audio_sp_task = (void *)sp_task;
+    F5_PTR_SET(g_n64_sched_audio_sp_task, void, F5_PTR(void, sp_task));
     g_n64_sched_audio_task_submitted = 1;
 }
 
@@ -451,8 +451,8 @@ void n64_sched_run_audio_step(void) {
         n64_sched_prof_mark(4, 0, 1);
         g_n64_sched_audio_step_state = 4;
         g_n64_sched_task_states[4] = 1;
-        if (g_n64_sched_audio_step_cb != NULL) {
-            g_n64_sched_audio_step_cb();
+        if (F5_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb) != NULL) {
+            F5_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb)();
         }
         g_n64_sched_task_states[4] = 4;
         if (g_n64_sched_audio_task_submitted == 0) {
@@ -629,7 +629,7 @@ void n64_sched_signal_fb_swap(void) {
 }
 
 void n64_sched_submit_custom_task(void *sp_task, s32 defer_until_audio) {
-    g_n64_sched_custom_sp_task = sp_task;
+    F5_PTR_SET(g_n64_sched_custom_sp_task, void, sp_task);
     if (defer_until_audio != 0) {
         g_n64_sched_custom_task_state = 5;
         return;
@@ -923,10 +923,10 @@ void n64_sched_vi_adjust_vstart(ViModeVStart *vi_mode, s32 delta_y) {
 
 void n64_sched_vi_shift_screen(s32 vi_mode, s32 delta_x, s32 delta_y) {
     if (delta_x != 0) {
-        n64_sched_vi_adjust_hstart(vi_mode, delta_x);
+        n64_sched_vi_adjust_hstart(F5_PTR(ViModeHStart, vi_mode), delta_x);
     }
     if (delta_y != 0) {
-        n64_sched_vi_adjust_vstart(vi_mode, delta_y);
+        n64_sched_vi_adjust_vstart(F5_PTR(ViModeVStart, vi_mode), delta_y);
     }
 }
 

@@ -197,9 +197,9 @@ typedef struct {
 } BgmStartSlotState;
 
 extern u8 g_game_state[];
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern u8 g_bgm_cur_room_track_pair[];
-extern BgmPair *g_bgm_room_track_pair_ptr;
+extern F5_PTR_CELL(BgmPair) g_bgm_room_track_pair_ptr;
 extern BgmSeqSlot g_bgmseq_slots[15];
 extern BgmPair g_room_bgm_table[];
 extern SoundSlot g_snd_bgm_slot_states[3];
@@ -245,13 +245,13 @@ extern u8 k_tag_arms_edt[];
 extern u16 k_bgm_wpn_se_group_ids[];
 extern s32 k_bgm_wpn_se_sfx_table_ptrs[];
 extern u16 k_bgm_wpn_se_edh_rom_ids[];
-extern s32 *k_bgm_stage_voice_table_ptrs[];
+extern F5_PTR_CELL(s32) k_bgm_stage_voice_table_ptrs[];
 extern volatile s32 g_bgm_stage_voice_ready_flag;
 extern s32 g_bgm_stage_voice_table_ptr;
-extern s32 *k_bgm_room_se_sfx_table_ptrs[];
-extern s32 *k_bgm_room_se_sfx_table_extra_ptr;
-extern u16 *k_bgm_room_se_group_id_ptrs[];
-extern u16 *k_bgm_room_se_group_id_extra_ptr;
+extern F5_PTR_CELL(s32) k_bgm_room_se_sfx_table_ptrs[];
+extern F5_PTR_CELL(s32) k_bgm_room_se_sfx_table_extra_ptr;
+extern F5_PTR_CELL(u16) k_bgm_room_se_group_id_ptrs[];
+extern F5_PTR_CELL(u16) k_bgm_room_se_group_id_extra_ptr;
 extern s32 g_snd_sfx_id_table_room_ptr[1];
 extern s32 k_tag_enem_edt;
 extern u16 k_bgm_em_se_group_ids[];
@@ -425,8 +425,8 @@ void bgm_ctrl_reset_se_channels(void) {
     g_snd_edh_bank_ptrs.room_dup_ptr = 0;
     g_snd_edh_bank_ptrs.enemy_ptr = 0;
     g_snd_edh_bank_ptrs.room_ptr = 0;
-    g_snd_edh_bank_ptrs.core_ptr = (s32)(g_arena_asset_work_buf + BGM_ARENA_CORE_EDH_OFS);
-    g_snd_edh_bank_ptrs.weapon_ptr = (s32)(g_arena_asset_work_buf + BGM_ARENA_WPN_EDH_OFS);
+    g_snd_edh_bank_ptrs.core_ptr = (s32)(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_CORE_EDH_OFS);
+    g_snd_edh_bank_ptrs.weapon_ptr = (s32)(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS);
 }
 
 void bgm_ctrl_clear_non_looping_se(void) {
@@ -502,7 +502,7 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
         se_bank_remove_group(4, 1);
         g_snd_se_group_handles[4] = -1;
     }
-    buf = ((s32)g_arena_asset_work_buf + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+    buf = ((s32)F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
     g_snd_edh_bank_player_ptr = buf;
     do {
         rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], (void *)buf, 1, &k_tag_core_edh);
@@ -513,7 +513,7 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
 }
 
 void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
-    u8 *buf = g_arena_asset_work_buf + BGM_ARENA_WPN_EDH_OFS;
+    u8 *buf = F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS;
     if (g_snd_se_group_handles[1] >= 0) {
         se_bank_remove_group(5, 1);
         g_snd_se_group_handles[1] = -1;
@@ -528,7 +528,7 @@ void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
 void bgm_ctrl_select_stage_bgm_table(void) {
     g_bgm_stage_voice_ready_flag = 0;
     g_bgm_stage_voice_ready_flag = 1;
-    g_bgm_stage_voice_table_ptr = k_bgm_stage_voice_table_ptrs[(((GameStateStageBgm *)g_game_state)->game_flags & S32_SIGN_BIT) != 0][((GameStateStageBgm *)g_game_state)->stage_id + 1];
+    g_bgm_stage_voice_table_ptr = F5_PTR_GET(k_bgm_stage_voice_table_ptrs[(((GameStateStageBgm *)g_game_state)->game_flags & S32_SIGN_BIT) != 0], s32)[((GameStateStageBgm *)g_game_state)->stage_id + 1];
 }
 
 void bgm_ctrl_load_room_se_bank(void) {
@@ -545,11 +545,11 @@ void bgm_ctrl_load_room_se_bank(void) {
         g_snd_se_group_handles[3] = -1;
     }
     if (((GameStateRoomSe *)g_game_state)->sys_flags & BGM_SYS_FLAG_EXTRA_ROOM_SE) {
-        g_snd_sfx_id_table_room_ptr[0] = *k_bgm_room_se_sfx_table_extra_ptr;
-        g_snd_se_group_handles[2] = se_bank_push_group(*k_bgm_room_se_group_id_extra_ptr, 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = *F5_PTR_GET(k_bgm_room_se_sfx_table_extra_ptr, s32);
+        g_snd_se_group_handles[2] = se_bank_push_group(*F5_PTR_GET(k_bgm_room_se_group_id_extra_ptr, u16), 6, 1);
     } else {
-        g_snd_sfx_id_table_room_ptr[0] = k_bgm_room_se_sfx_table_ptrs[((GameStateRoomSe *)g_game_state)->stage_id][((GameStateRoomSe *)g_game_state)->room_id];
-        g_snd_se_group_handles[2] = se_bank_push_group(k_bgm_room_se_group_id_ptrs[((GameStateRoomSe *)g_game_state)->stage_id][((GameStateRoomSe *)g_game_state)->room_id], 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = F5_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], s32)[((GameStateRoomSe *)g_game_state)->room_id];
+        g_snd_se_group_handles[2] = se_bank_push_group(F5_PTR_GET(k_bgm_room_se_group_id_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], u16)[((GameStateRoomSe *)g_game_state)->room_id], 6, 1);
     }
     g_snd_room_reverb_amount = ((GameStateRoomSe *)g_game_state)->rdt_hdr->reverb_level << 2;
 }
@@ -558,7 +558,7 @@ void bgm_ctrl_load_enemy_se_bank(void) {
     u8 idx = ((GameStateEnemySe *)g_game_state)->enemy_se_idx;
 
     if (idx != INVALID_IDX_U8) {
-        g_snd_edh_bank_enemy_ptr[0] = ((s32)g_arena_asset_work_buf + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+        g_snd_edh_bank_enemy_ptr[0] = ((s32)F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
         rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], (void *)g_snd_edh_bank_enemy_ptr[0], 1, &k_tag_enem_edt);
         task_sleep(1);
         if (g_snd_se_group_handles[3] >= 0) {
@@ -594,10 +594,10 @@ void bgm_ctrl_room_prepare_bgm(void) {
         return;
     }
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmPrep *)g_game_state)->stage_id]];
-    g_bgm_room_track_pair_ptr += ((GameStateRoomBgmPrep *)g_game_state)->room_id;
-    b0 = g_bgm_room_track_pair_ptr->main_track;
-    b1 = g_bgm_room_track_pair_ptr->sub_track;
+    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmPrep *)g_game_state)->stage_id]]);
+    F5_PTR_ADD(g_bgm_room_track_pair_ptr, BgmPair, ((GameStateRoomBgmPrep *)g_game_state)->room_id);
+    b0 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->main_track;
+    b1 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->sub_track;
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
     while (g_snd_bgm_fade_state != 0) {
         task_sleep(1);
@@ -660,7 +660,7 @@ void bgm_ctrl_room_prepare_bgm(void) {
         }
     }
     g_rdt_load_step_depth--;
-    *(BgmPair *)g_bgm_cur_room_track_pair = *g_bgm_room_track_pair_ptr;
+    *(BgmPair *)g_bgm_cur_room_track_pair = *F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair);
 }
 
 void bgm_ctrl_room_fadeout_bgm(void) {
@@ -670,9 +670,9 @@ void bgm_ctrl_room_fadeout_bgm(void) {
     if (((GameStateRoomBgmFade *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) {
         return;
     }
-    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmFade *)g_game_state)->stage_id]];
-    p = (u8 *)g_bgm_room_track_pair_ptr + ((GameStateRoomBgmFade *)g_game_state)->room_id * 2;
-    g_bgm_room_track_pair_ptr = (BgmPair *)p;
+    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmFade *)g_game_state)->stage_id]]);
+    p = F5_PTR_GET(g_bgm_room_track_pair_ptr, u8) + ((GameStateRoomBgmFade *)g_game_state)->room_id * 2;
+    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, (BgmPair *)p);
     if ((p[0] & BIT_MASK_6) != (g_bgm_cur_room_track_pair[0] & BIT_MASK_6)) {
         sndmgr_fade_out_bgm(BGM_FADE_DURATION_FRAMES, BGM_FADE_MAIN_RATE);
         return;

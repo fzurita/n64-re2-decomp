@@ -639,9 +639,10 @@ typedef struct {
     u8 pad254[9];
     u8 head_part_idx;
 } PlConeActor;
+typedef F5_PTR_CELL(PlConeActor) PlConeActorPtrCell;
 typedef struct {
     u8 pad0[0x1828C];
-    PlConeActor **end;
+    F5_PTR_CELL(PlConeActorPtrCell) end;
     u8 pad18290[0x17E6];
     u8 enemy_count;
 } PlConeGameState;
@@ -667,9 +668,10 @@ typedef struct {
     u8 pad25E[0x28C - 0x25E];
     u32 dist_to_pl;
 } PlLookActor;
+typedef F5_PTR_CELL(PlLookActor) PlLookActorPtrCell;
 typedef struct {
     u8 pad0[0x1828C];
-    PlLookActor **enemy_list_end;
+    F5_PTR_CELL(PlLookActorPtrCell) enemy_list_end;
     u8 pad18290[0x19A5C - 0x18290];
     u32 status_flg;
     u8 pad19A60[0x19A76 - 0x19A60];
@@ -708,8 +710,8 @@ extern s16 k_pl_walk_anim_ids[];
 extern u8 k_pl_run_anim_ids[];
 extern PlBackTurnRateTable k_pl_walk_back_turn_rates;
 extern u8 k_pl_walk_back_anim_ids[];
-extern PlConeActor *g_enemy_ptr_list[];
-extern PlLookActor *g_npc_enemy_ptr_list[];
+extern F5_PTR_CELL(PlConeActor) g_enemy_ptr_list[];
+extern F5_PTR_CELL(PlLookActor) g_npc_enemy_ptr_list[];
 extern u8 g_pl_head_look_timer;
 extern u8 g_game_state[];
 
@@ -913,7 +915,7 @@ void pl_main_update(PlMainWork *player) {
             }
         }
         k_pl_main_state_table[player->routine_0](player, player->anim_chunk_ptr, player->anim_delta_ptr);
-        pl_update_head_look_target(player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
+        pl_update_head_look_target((PlLookActor *)player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
         ik_update_head_look_at(player, player->cdir_y);
         if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
             wpn_bowgun_update_bolts(player);
@@ -1481,7 +1483,7 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
     case PL_ANIM_STEP_LOOP:
         if (player->scan_cooldown == 0) {
             if (player->health_tier == 0) {
-                if (pl_find_nearest_enemy_in_cone(player, PL_BACK_SCAN_DIST, PL_BACK_SCAN_HALF_ANG) != 0) {
+                if (pl_find_nearest_enemy_in_cone((PlConeActor *)player, PL_BACK_SCAN_DIST, PL_BACK_SCAN_HALF_ANG) != 0) {
                     if (player->enemy_near_flg == 0) {
                         s0 = player->u1E8.b.anim_frame;
                         player->u1E8.b.anim_id = 1;
@@ -1542,9 +1544,9 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
 
     if (((PlConeGameState *)g_game_state)->enemy_count != 0) {
         u32 min_dist = max_dist;
-        PlConeActor **pp = g_enemy_ptr_list;
+        PlConeActorPtrCell *pp = g_enemy_ptr_list;
         do {
-            PlConeActor *ent = *pp;
+            PlConeActor *ent = F5_PTR_GET(*pp, PlConeActor);
             if ((ent->be_flg & 1) && !(ent->wpn_id & PL_ENEMY_UNTARGETABLE_MASK)) {
                 s32 dx = player->x - ent->x;
                 s32 dz = player->z - ent->z;
@@ -1562,8 +1564,8 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
                 }
             }
             pp++;
-            if (((u32)pp << 1) & 1U) { *pp = ent; }
-        } while (pp != ((PlConeGameState *)g_game_state)->end);
+            if (((u32)F5_PTR_ADDR(pp) << 1) & 1U) { F5_PTR_SET(*pp, PlConeActor, ent); }
+        } while (pp != F5_PTR_GET(((PlConeGameState *)g_game_state)->end, PlConeActorPtrCell));
         if (best != NULL) {
             goto L_found;
         }
@@ -1580,7 +1582,7 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     PlLookActor *best1 = NULL;
     u32 best2_dist = S32_MAX_VAL;
     PlLookActor *best2 = NULL;
-    PlLookActor **ep;
+    PlLookActorPtrCell *ep;
     u32 best1_dist;
 
     if (player->ik_flg & 1) {
@@ -1597,7 +1599,7 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     best1_dist = max_dist;
     ep = g_npc_enemy_ptr_list;
     do {
-        PlLookActor *e = *ep;
+        PlLookActor *e = F5_PTR_GET(*ep, PlLookActor);
         if (!(e->be_flg & 1)) {
             ep++;
             continue;
@@ -1623,7 +1625,7 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
             }
         }
         ep++;
-    } while (ep != g->enemy_list_end);
+    } while (ep != F5_PTR_GET(g->enemy_list_end, PlLookActorPtrCell));
 
     if (best1 != NULL) {
         player->look_target = best1;

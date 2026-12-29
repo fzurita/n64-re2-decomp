@@ -240,10 +240,11 @@ typedef struct EnemyHitObj {
     u8 pad28C[0x0C];
     u32 prev_state;
 } EnemyHitObj;
+typedef F5_PTR_CELL(EnemyHitObj) EnemyHitObjPtrCell;
 typedef struct {
     u8 pad00[0x18288];
-    EnemyHitObj *player_actor;
-    EnemyHitObj **enemy_list_end;
+    F5_PTR_CELL(EnemyHitObj) player_actor;
+    F5_PTR_CELL(EnemyHitObjPtrCell) enemy_list_end;
     u8 pad18290[0x17E6];
     u8 enemy_count;
 } GameStateEnemyHit;
@@ -328,8 +329,8 @@ extern s32 k_wpn_bowgun_bone_mask;
 extern s32 k_wpn_bowgun_room409_bounds;
 extern s32 g_sca_query_floor_y;
 extern s32 g_sca_query_hit_flags;
-extern EnemyHitObj *g_enemy_ptr_list[];
-extern DmgEntry *g_wpn_em_dmg_table_ptrs[];
+extern F5_PTR_CELL(EnemyHitObj) g_enemy_ptr_list[];
+extern F5_PTR_CELL(DmgEntry) g_wpn_em_dmg_table_ptrs[];
 extern WpnAutoStateFn k_wpn_auto_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
@@ -436,14 +437,14 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         p->mat.ty -= v2.y;
                         p->mat.tz -= v2.z;
                     }
-                    wpn_vec_to_yaw_pitch(&v2, &v5);
+                    wpn_vec_to_yaw_pitch(&v2, (Vec3s *)&v5);
                     p->flight_yaw = v5.y;
                     if (p->rel_tz == 0) {
                         tgt = wpn_find_homing_enemy(&p->mat.tx, (s16)v5.y, BOLT_HOMING_RANGE_CENTER, BOLT_HOMING_CONE_WIDTH);
                     } else {
                         tgt = wpn_find_homing_enemy(&p->mat.tx, (s16)v5.y, BOLT_HOMING_RANGE_SIDE, BOLT_HOMING_CONE_WIDTH);
                     }
-                    part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, &k_wpn_bowgun_bone_mask);
+                    part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
                     tp2 = &tgt->parts_work[part_idx];
                     v3.x = (tp2->mat.tx - p->mat.tx) >> 3;
                     v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
@@ -477,9 +478,9 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         p->state = BOWGUN_BOLT_HIT_WALL_INIT;
                         p->wobble_dir = 1;
                     }
-                    p->hit_enemy = wpn_check_box_hit_enemies(&p->mat.tx, p->hitbox_yaw, &bolt_hitbox, WPN_BOWGUN);
+                    p->hit_enemy = (BowgunActor *)wpn_check_box_hit_enemies((PosVec *)&p->mat.tx, p->hitbox_yaw, (HitBox *)&bolt_hitbox, WPN_BOWGUN);
                     if (p->hit_enemy != NULL) {
-                        part_idx = (u16)wpn_find_nearest_enemy_bone(p->hit_enemy, &p->mat, &k_wpn_bowgun_bone_mask);
+                        part_idx = (u16)wpn_find_nearest_enemy_bone(p->hit_enemy, &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
                     }
                     water = aot_get_water_height_at(p->mat.tx, p->mat.tz);
                     if (water != 0) {
@@ -677,7 +678,7 @@ s32 wpn_atan2_12bit(s32 dx, s32 dz) {
 EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags) {
     GameStateEnemyHit *g = (GameStateEnemyHit *)g_game_state;
     EnemyHitObj *ret = 0;
-    EnemyHitObj **pp;
+    EnemyHitObjPtrCell *pp;
     u32 sh;
     u8 one = 1;
     u8 active;
@@ -692,7 +693,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
     pp = g_enemy_ptr_list;
     sh = hit_flags >> 28;
     do {
-        EnemyHitObj *o = *pp;
+        EnemyHitObj *o = F5_PTR_GET(*pp, EnemyHitObj);
         if ((o->flags & BE_FLAG_ALIVE) && o->invuln_timer == 0 && o->hp >= 0 && !(o->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
             s32 y0;
             o->hit_dir_flags &= HIT_DIR_KEEP_HIGH_MASK;
@@ -706,7 +707,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
                     ret->hit_dir_flags = flg;
                     if (hit_flags & WPN_HIT_FLAG_PIERCE) {
                         DmgEntry *dmg;
-                        dmg = g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP];
+                        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
                         dmg += (hit_flags & HALFWORD_MASK) - 1;
                         ret->hp -= (dmg->dmg_packed >> (sh * 10)) & WPN_DMG_VALUE_MASK;
                         if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL) {
@@ -758,14 +759,14 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
         if (((u32)ret << 1) & 1U) {
             pp++;
         }
-    } while (pp != g->enemy_list_end);
+    } while (pp != F5_PTR_GET(g->enemy_list_end, EnemyHitObjPtrCell));
 
     if (hit_flags & WPN_HIT_FLAG_PIERCE) {
         return ret;
     }
     if (ret != 0) {
         DmgEntry *dmg;
-        dmg = g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP];
+        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
         dmg += (hit_flags & HALFWORD_MASK) - 1;
         ret->hp -= (dmg->dmg_packed >> (sh * 10)) & WPN_DMG_VALUE_MASK;
         if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL && ret->state.l != RE2_RTN_DEAD_SPECIAL) {
@@ -788,7 +789,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
             }
         }
         if (hit_flags & WPN_HIT_FLAG_FLOOR_LOW_ZONE) {
-            if (ret->floor_no == ((GameStateEnemyHit *)g_game_state)->player_actor->floor_no) {
+            if (ret->floor_no == F5_PTR_GET(((GameStateEnemyHit *)g_game_state)->player_actor, EnemyHitObj)->floor_no) {
                 ret->hit_zone = 0;
             }
         }

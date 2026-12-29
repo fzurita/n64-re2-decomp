@@ -39,7 +39,7 @@ typedef struct {
 
 extern Src6 g_n64_sched_cont_pad_data[4];
 extern u8 g_sipak_cont_pattern;
-extern RingWrap *g_pad_ring_ports[4];
+extern F5_PTR_CELL(RingWrap) g_pad_ring_ports[4];
 
 extern void *arena_alloc_intsafe(s32);
 extern void *arena_malloc_wrap(s32);
@@ -69,13 +69,13 @@ RingWrap *pad_ring_create(RingWrap *wrap) {
 }
 
 s32 pad_ring_init_all(s32 mgr) {
-    RingWrap **port_slot;
+    F5_PTR_CELL(RingWrap) *port_slot;
     s32 port_idx;
 
     port_idx = 0;
     port_slot = g_pad_ring_ports;
     do {
-        *port_slot = pad_ring_create((RingWrap *)arena_alloc_intsafe(sizeof(RingWrap)));
+        F5_PTR_SET(*port_slot, RingWrap, pad_ring_create((RingWrap *)arena_alloc_intsafe(sizeof(RingWrap))));
         port_idx += 1;
         port_slot += 1;
     } while (port_idx < PAD_MAX_PORTS);
@@ -92,7 +92,7 @@ void pad_ring_poll_all(void *mgr) {
         if (i >= PAD_MAX_PORTS) {
             break;
         }
-        w = g_pad_ring_ports[i];
+        w = F5_PTR_GET(g_pad_ring_ports[i], RingWrap);
         pad_btn_zero(&st.evt.buttons);
         st.evt.stick_x = g_n64_sched_cont_pad_data[i].stick_x;
         st.evt.stick_y = g_n64_sched_cont_pad_data[i].stick_y;
@@ -120,7 +120,7 @@ ret0:
     if (!(((s32)g_sipak_cont_pattern >> port_idx) & 1)) {
         goto ret0;
     }
-    return g_pad_ring_ports[port_idx];
+    return F5_PTR_GET(g_pad_ring_ports[port_idx], RingWrap);
 }
 
 void pad_ring_clear(Ring *ring) {

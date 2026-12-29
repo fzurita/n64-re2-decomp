@@ -139,7 +139,7 @@ extern BgMaskQuadPrim g_bg_mask_overlay_quad;
 extern f32 k_bg_mask_depth_scale;
 extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
-extern u16 *g_gfx_bg_zbuf_scratch_addr;
+extern F5_PTR_CELL(u16) g_gfx_bg_zbuf_scratch_addr;
 extern u32 g_n64_sched_vi_width;
 extern u32 g_n64_sched_vi_height;
 extern u16 g_bgmask_src_width;
@@ -148,7 +148,7 @@ extern f32 g_bgmask_scale_x;
 extern f32 g_bgmask_scale_y;
 extern u8 g_game_state[];
 extern BgMaskFlagBits g_bg_mask_cam_flags[];
-extern BgMaskOverlayItem *g_bgmask_overlay_ptrs[];
+extern F5_PTR_CELL(BgMaskOverlayItem) g_bgmask_overlay_ptrs[];
 extern s32 g_bgmask_overlay_count;
 extern BgMaskRenderCtx g_bgmask_render_state;
 
@@ -181,7 +181,7 @@ void bg_mask_draw_alpha_overlays(void) {
                 if (i >= g_bgmask_overlay_count) {
                     return;
                 }
-                p = g_bgmask_overlay_ptrs[i];
+                p = F5_PTR_GET(g_bgmask_overlay_ptrs[i], BgMaskOverlayItem);
                 if (p != NULL) {
                     aligned = ((u32)p + BGMASK_HDR_ALIGN_PAD) & ~7;
                     if (bitflag_test(flags, p->id_flags & S16_MAX_VAL) != 0) {
@@ -328,7 +328,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
             } else {
                 u16 z;
 
-                g_bgmask_overlay_ptrs[count] = 0;
+                F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
                 x0 = hdr->x;
                 if (hdr->x < 0) {
                     x0 = 0;
@@ -374,7 +374,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                             cy = sy0;
 
                             while (cy++ < sy1) {
-                                u16 *dst = g_gfx_bg_zbuf_scratch_addr + cx + cy * g_n64_sched_vi_width;
+                                u16 *dst = F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16) + cx + cy * g_n64_sched_vi_width;
                                 do {
                                     if (z < *dst) {
                                         *dst = z;
@@ -403,14 +403,14 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
 
         while (count-- != 0) {
             hdr = (MaskHdr *)ptr;
-            g_bgmask_overlay_ptrs[count] = (BgMaskOverlayItem *)ptr;
+            F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, (BgMaskOverlayItem *)ptr);
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
                 g_bgmask_render_state.pal_addr = 1;
                 ptr = (u8 *)(((u32)ptr + 7) & ~7);
                 ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
-                g_bgmask_overlay_ptrs[count] = 0;
+                F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
                 x0 = hdr->x;
                 if (hdr->x < 0) {
                     x0 = 0;

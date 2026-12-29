@@ -561,7 +561,7 @@ extern s32 g_super_tyrant_bleed_hit_zone_word;
 extern u8 g_super_tyrant_bleed_hit_zone;
 extern SuperTyrantWordBytes g_super_tyrant_bleed_saved_zone;
 extern SuperTyrantSparkFxEntry k_super_tyrant_spark_fx_tbl[];
-extern SuperTyrantSparkFxEntry *g_super_tyrant_spark_fx_cursor;
+extern F5_PTR_CELL(SuperTyrantSparkFxEntry) g_super_tyrant_spark_fx_cursor;
 extern SuperTyrantBodyFlameEntry k_super_tyrant_body_flame_tbl[];
 extern s32 g_player_pos;
 extern void (*k_super_tyrant_main_state_tbl[])(SuperTyrantUpdateWork *, s32, s32);
@@ -1057,17 +1057,17 @@ void super_tyrant_tick_spark_fx(SuperTyrantCoreWork *work) {
 
     parts = work->parts;
     if (work->fx_step_a == 0) {
-        g_super_tyrant_spark_fx_cursor = k_super_tyrant_spark_fx_tbl;
+        F5_PTR_SET(g_super_tyrant_spark_fx_cursor, SuperTyrantSparkFxEntry, k_super_tyrant_spark_fx_tbl);
         work->fx_cb_primary = (void (*)(void *))super_tyrant_tick_spark_fx;
         work->fx_step_a = (u8) (work->fx_step_a + 1);
         return;
     }
     do {
-        if (!(g_super_tyrant_spark_fx_cursor->flags & 2)) {
-            part_mtx = parts[g_super_tyrant_spark_fx_cursor->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + STYR_SPARK_SCALE_BASE) | STYR_ESP_SPARK_BANK, 0, part_mtx, g_super_tyrant_spark_fx_cursor);
+        if (!(F5_PTR_GET(g_super_tyrant_spark_fx_cursor, SuperTyrantSparkFxEntry)->flags & 2)) {
+            part_mtx = parts[F5_PTR_GET(g_super_tyrant_spark_fx_cursor, SuperTyrantSparkFxEntry)->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + STYR_SPARK_SCALE_BASE) | STYR_ESP_SPARK_BANK, 0, part_mtx, F5_PTR_GET(g_super_tyrant_spark_fx_cursor, SuperTyrantSparkFxEntry));
         }
-    } while ((g_super_tyrant_spark_fx_cursor++)->flags & 1);
+    } while (F5_PTR_POSTINC(g_super_tyrant_spark_fx_cursor, SuperTyrantSparkFxEntry)->flags & 1);
     if (work->fx_step_a == STYR_SPARK_MAX_STEP) {
         work->fx_cb_primary = NULL;
     }

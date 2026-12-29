@@ -484,7 +484,7 @@ extern StatInitInvEntry k_stat_init_inventory_table[];
 extern u8 g_status_keep_files_flag;
 extern s32 g_map_special_icon_flags;
 extern MapFloorDescEntry g_mapui_floor_desc_tbl[];
-extern u8 *g_mapui_scenario_room_ptr;
+extern F5_PTR_CELL(u8) g_mapui_scenario_room_ptr;
 extern s32 g_scenario_flags;
 extern s32 g_item_picked_flags_a;
 extern u8 g_screen_overlay_mode;
@@ -494,7 +494,7 @@ extern s32 k_stat_dummy_room_header;
 extern u8 g_stat_saved_cam_cut;
 extern s32 k_mapui_floor_rooms_leon;
 extern s32 k_mapui_floor_rooms_claire;
-extern void *g_mapui_floor6_rooms_ptr;
+extern F5_PTR_CELL(void) g_mapui_floor6_rooms_ptr;
 extern s32 g_stat_saved_video_mode;
 extern s32 g_player_actor;
 extern s32 g_main_cached_bg0_id;
@@ -548,12 +548,12 @@ extern void statmenu_clear_inv_icon_tile(s32);
 extern void bitflag_set(void *, u32);
 extern s32 bitflag_test(void *, u32);
 extern void statmenu_upload_inv_icon(s32, void *);
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern u8 g_game_state[];
 extern u8 g_game_state_save_hi[];
 extern StatInvSlot g_player_inventory_slots[];
 extern u8 g_stat_item_attr_tbl[];
-extern void *g_stat_saved_room_light_ptr;
+extern F5_PTR_CELL(void) g_stat_saved_room_light_ptr;
 extern u8 g_stat_work[];
 void statcore_item_use_exit_noop(void *actor);
 void statcore_compact_inventory(void);
@@ -577,7 +577,7 @@ void statcore_load_ui_textures(void) {
     g_itembox_slot_atlas_tex.data_ptr += g_itembox_slot_atlas_tex.stride * STAT_ITEMBOX_SLOT_ROW_OFS;
     prim_load_rom_tex(tmp, &g_stat_ui_cursor_tex, STAT_TEX_CURSOR, 0);
     {
-        u8 *buf = g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS;
+        u8 *buf = F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS;
         StatInvSlot *q = g_player_inventory_slots;
         p = q + 10;
         statmenu_load_all_item_icons(buf);
@@ -587,9 +587,9 @@ void statcore_load_ui_textures(void) {
         p--;
         i--;
         if (p->size_flag == 2) {
-            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + ((p->item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
+            statmenu_upload_inv_icon((i >> 1) + i, F5_PTR_GET(g_arena_asset_work_buf, u8) + ((p->item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
         } else {
-            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + (p->item_id * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
+            statmenu_upload_inv_icon((i >> 1) + i, F5_PTR_GET(g_arena_asset_work_buf, u8) + (p->item_id * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
         }
     } while (i != 0);
 }
@@ -700,9 +700,9 @@ void statcore_init_session_flags(void) {
         bitflag_set(((StatSessionGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
     }
     if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B) {
-        g_mapui_scenario_room_ptr[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_B;
+        F5_PTR_GET(g_mapui_scenario_room_ptr, u8)[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_B;
     } else {
-        g_mapui_scenario_room_ptr[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_A;
+        F5_PTR_GET(g_mapui_scenario_room_ptr, u8)[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_A;
     }
     if (((StatSessionGameState *)g_game_state)->status_flg >= 0) {
         if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_EXTRA_MAP) {
@@ -786,19 +786,19 @@ void statcore_main_entry(void) {
     g_screen_overlay_mode = 0;
     statcore_load_ui_textures();
     if (g->status_flg >= 0) {
-        g_mapui_floor6_rooms_ptr = &k_mapui_floor_rooms_leon;
+        F5_PTR_SET(g_mapui_floor6_rooms_ptr, void, &k_mapui_floor_rooms_leon);
     } else {
-        g_mapui_floor6_rooms_ptr = &k_mapui_floor_rooms_claire;
+        F5_PTR_SET(g_mapui_floor6_rooms_ptr, void, &k_mapui_floor_rooms_claire);
     }
     if (bf->icon_reload_req != 0) {
-        statmenu_load_all_item_icons((void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS));
+        statmenu_load_all_item_icons((void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS));
         i = 10;
         do {
             i--;
             if (g->slots[i].size_flag == 2) {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS + (g->slots[i].item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + (g->slots[i].item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES));
             } else {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS + g->slots[i].item_id * STAT_ICON_TILE_BYTES));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + g->slots[i].item_id * STAT_ICON_TILE_BYTES));
             }
         } while (i != 0);
         bf->icon_reload_req = 0;
@@ -817,7 +817,7 @@ void statcore_main_entry(void) {
         }
     }
     g_stat_saved_cam_cut = ((StatMainGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
-    g_stat_saved_room_light_ptr = ((StatMainGameState *)g_game_state)->rdt_hdr->room_light_ptr;
+    F5_PTR_SET(g_stat_saved_room_light_ptr, void, ((StatMainGameState *)g_game_state)->rdt_hdr->room_light_ptr);
     ((StatMainGameState *)g_game_state)->cam_cut_union.cam_cut_word = 0;
     ((StatMainGameState *)g_game_state)->rdt_hdr->room_light_ptr = &k_stat_dummy_room_header;
     statdraw_init_inv_grid_frame();
@@ -914,7 +914,7 @@ void statcore_exit_cleanup(void) {
         ((StatExitGameState *)g_game_state)->cur_cam_cut = cam;
         gfx_cam_set_projection(((StatExitGameState *)g_game_state)->rdt_hdr->cam_list[cam].fov_fixed >> 7);
     }
-    ((StatExitGameState *)g_game_state)->rdt_hdr->room_light_ptr = g_stat_saved_room_light_ptr;
+    ((StatExitGameState *)g_game_state)->rdt_hdr->room_light_ptr = F5_PTR_GET(g_stat_saved_room_light_ptr, void);
     task_resume(0);
     g_main_cached_bg1_id = -1;
     g_main_cached_bg0_id = -1;

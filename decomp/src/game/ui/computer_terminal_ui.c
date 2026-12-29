@@ -285,7 +285,7 @@ extern s32 k_pc_term_newline_str;
 extern PcTermSpriteDefHdr k_pc_term_sprite_defs;
 extern s32 g_pc_term_font_tex;
 extern u8 g_game_state[];
-extern void *g_pc_term_work_ptr;
+extern F5_PTR_CELL(void) g_pc_term_work_ptr;
 
 extern void fade_stop_channel(s32);
 extern void task_sleep(s32);
@@ -366,7 +366,7 @@ done:
 
 s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
     s32 print_done = 0;
-    PcTermKbdInputWork *kbd = (PcTermKbdInputWork *)g_pc_term_work_ptr;
+    PcTermKbdInputWork *kbd = (PcTermKbdInputWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
 
     if (pc_term_update_kbd_cursor() != 0) {
         kbd->key_flash_flag = 1;
@@ -454,7 +454,7 @@ s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
 }
 
 void pc_term_set_keyboard_box(s32 visible, s32 width, s32 height, s32 brightness) {
-    PcTermKbdBoxWork *p = (PcTermKbdBoxWork *)g_pc_term_work_ptr;
+    PcTermKbdBoxWork *p = (PcTermKbdBoxWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     PcTermKbdBoxSprite *q = &p->kbd_box;
     u16 v2;
 
@@ -474,7 +474,7 @@ void pc_term_set_keyboard_box(s32 visible, s32 width, s32 height, s32 brightness
 }
 
 s32 pc_term_update_kbd_cursor(void) {
-    PcTermKbdCursorWork *w = (PcTermKbdCursorWork *)g_pc_term_work_ptr;
+    PcTermKbdCursorWork *w = (PcTermKbdCursorWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     s32 moved = 0;
 
     pad_ctrl_set_repeat_config(PC_TERM_PAD_REPEAT_MASK, PC_TERM_PAD_REPEAT_RATE);
@@ -607,7 +607,7 @@ s32 pc_term_update_window_anim(void) {
 }
 
 void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
-    PcTermBorderLine *p = ((PcTermBorderWork *)g_pc_term_work_ptr)->lines[((GameStateFrameBufView *)g_game_state)->frame_buf_idx];
+    PcTermBorderLine *p = ((PcTermBorderWork *)F5_PTR_GET(g_pc_term_work_ptr, void))->lines[((GameStateFrameBufView *)g_game_state)->frame_buf_idx];
     s32 val = PC_TERM_BORDER_LINE_CMD;
     s32 i;
 
@@ -635,7 +635,7 @@ void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
 }
 
 s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
-    PcTermBorderStepWork *s = (PcTermBorderStepWork *)g_pc_term_work_ptr;
+    PcTermBorderStepWork *s = (PcTermBorderStepWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
 
     switch (((GameStateBorderDirView *)g_game_state)->border_anim_dir) {
     case PC_TERM_BORDER_EXPAND:
@@ -664,7 +664,7 @@ s32 pc_term_key_code_to_ascii(u8 key_code) {
 }
 
 s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
-    PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
+    PcTermStreamWork *w = (PcTermStreamWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     u8 printed;
 
     if (*done_flag != 0) {
@@ -742,7 +742,7 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
 }
 
 s32 pc_term_put_char_at_cursor(s32 ch) {
-    PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
+    PcTermStreamWork *w = (PcTermStreamWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     s32 row_ofs;
 
     row_ofs = w->buf.grid.row * PC_TERM_GRID_COLS;
@@ -752,7 +752,7 @@ s32 pc_term_put_char_at_cursor(s32 ch) {
 
 void pc_term_scroll_text_up(void) {
     u32 i;
-    PcTermTextBufWork *p = (PcTermTextBufWork *)g_pc_term_work_ptr;
+    PcTermTextBufWork *p = (PcTermTextBufWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
 
     for (i = 0; i < 11U; i++) {
         camutil_byte_copy(p->chars[i], p->chars[i + 1], PC_TERM_GRID_COLS);
@@ -770,7 +770,7 @@ void pc_term_clear_screen_buf(void) {
     s8 *color_ptr;
     u32 idx;
 
-    p = (PcTermClearBufWork *)g_pc_term_work_ptr;
+    p = (PcTermClearBufWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     char_ptr = p->chars;
     color_ptr = p->colors;
     for (idx = 0; idx < PC_TERM_GRID_CELLS_U; idx++) {
@@ -792,7 +792,7 @@ void pc_term_build_glyph_entries(s32 visible) {
     u32 x;
 
     prim_reset_rdp_cache();
-    s = (PcTermGlyphWork *)g_pc_term_work_ptr;
+    s = (PcTermGlyphWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     p1 = s->arr1;
     p2 = s->arr2;
     it = s->items;
@@ -833,7 +833,7 @@ void pc_term_render_sprites(s32 sprite_count) {
     PcTermSpriteSlot *mid;
 
     prim_reset_rdp_cache();
-    base = (TermRenderWork *)g_pc_term_work_ptr;
+    base = (TermRenderWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
     dst = (PcTermSprtPrim *)base->sprt_pools[((GameStateTermRenderView *)g_game_state)->frame_buf_idx];
     src = base->entries;
     end = src + sprite_count;

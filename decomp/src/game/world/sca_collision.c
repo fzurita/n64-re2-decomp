@@ -539,10 +539,12 @@ typedef struct {
     CollElem *hit_entries[33];
 } ScaCollectGameView;
 
-extern s32 (*k_sca_pushout_handler_table[])(ScaCheckActor *, s32, ScaCollEntry *);
-extern ScaCollEntry *g_sca_last_hit_col_ptr[1];
+typedef s32 (*ScaPushoutHandlerFn)(ScaCheckActor *, s32, ScaCollEntry *);
+
+extern F5_FPTR_CELL(ScaPushoutHandlerFn) k_sca_pushout_handler_table[];
+extern F5_PTR_CELL(ScaCollEntry) g_sca_last_hit_col_ptr[1];
 extern s16 g_sca_actor_hit_bits[1];
-extern ScaCollEntry **g_sca_hit_list_cursor;
+extern F5_PTR_CELL(F5_PTR_CELL(ScaCollEntry)) g_sca_hit_list_cursor;
 extern s32 g_sca_saved_actor_x;
 extern s32 g_sca_saved_actor_z;
 extern s16 g_sca_object_hit_bits[];
@@ -598,8 +600,8 @@ s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32
     ScaCheckGameView *sys;
 
     sys = (ScaCheckGameView *)g_game_state;
-    g_sca_hit_list_cursor = sys->hit_list;
-    *g_sca_hit_list_cursor = NULL;
+    F5_PTR_SET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry), sys->hit_list);
+    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
     px = pos->x;
     pz = pos->z;
     p = sys->room->coll;
@@ -642,13 +644,13 @@ loop_body:
                 ((u32)(pz - p->z) < (u32)(p->h + radius * 2))) {
                 u16 t = p->type;
                 if ((t & lo_mask) && !(t & attr_mask) && (p->flags & floor_mask)) {
-                    *g_sca_hit_list_cursor = p;
-                    g_sca_hit_list_cursor++;
-                    *g_sca_hit_list_cursor = NULL;
+                    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, p);
+                    F5_PTR_POSTINC(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry));
+                    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
                     if (attr_mask != 0) {
                         g_sca_saved_actor_x = actor->col_x;
                         g_sca_saved_actor_z = actor->col_z;
-                        if (k_sca_pushout_handler_table[p->type & BIT_MASK_4](actor, radius, p) != 0) {
+                        if (F5_FPTR_GET(k_sca_pushout_handler_table[p->type & BIT_MASK_4], ScaPushoutHandlerFn)(actor, radius, p) != 0) {
                             s32 x1, x2, d, v28;
                             u32 v200;
                             x1 = actor->col_x;
@@ -686,7 +688,7 @@ loop_body:
                             g_sca_actor_hit_bits[0] |= 1;
                             break;
                         case SCA_COL_SHAPE_DIAG_SW:
-                            ret = sca_test_diag_sw(&actor->col_x, radius, p);
+                            ret = sca_test_diag_sw((ScaCheckPos3 *)&actor->col_x, radius, (ScaPushBox *)p);
                         or_ret:
                             {
                                 u32 v = (u16)g_sca_actor_hit_bits[0];
@@ -697,19 +699,19 @@ loop_body:
                             }
                             break;
                         case SCA_COL_SHAPE_DIAG_SE:
-                            ret = sca_test_diag_se(&actor->col_x, radius, p);
+                            ret = sca_test_diag_se((ScaCheckPos3 *)&actor->col_x, radius, (ScaPushBox *)p);
                             goto or_ret;
                         case SCA_COL_SHAPE_DIAG_NW:
-                            ret = sca_test_diag_nw(&actor->col_x, radius, p);
+                            ret = sca_test_diag_nw((ScaCheckPos3 *)&actor->col_x, radius, (ScaPushBox *)p);
                             goto or_ret;
                         case SCA_COL_SHAPE_DIAG_NE:
-                            ret = sca_test_diag_ne(&actor->col_x, radius, p);
+                            ret = sca_test_diag_ne((ScaPoint3 *)&actor->col_x, radius, (ScaBox2d *)p);
                             goto or_ret;
                         case SCA_COL_SHAPE_RHOMBUS:
-                            ret = sca_test_rhombus(&actor->col_x, radius, p);
+                            ret = sca_test_rhombus((Pos3 *)&actor->col_x, radius, (ScaRhombusTestBox *)p);
                             goto or_ret;
                         case SCA_COL_SHAPE_CIRCLE:
-                            ret = sca_test_circle(&actor->col_x, radius, p);
+                            ret = sca_test_circle((ScaCircleTestPos *)&actor->col_x, radius, (ScaCircleTestEntry *)p);
                             goto or_ret;
                         case SCA_COL_SHAPE_LEDGE:
                             g_sca_actor_hit_bits[0] |= 3;
@@ -722,7 +724,7 @@ loop_body:
                             break;
                         case SCA_COL_SHAPE_STAIRS:
                             g_sca_actor_hit_bits[0] |= SCA_HIT_BIT_STAIRS;
-                            g_sca_last_hit_col_ptr[0] = p;
+                            F5_PTR_SET(g_sca_last_hit_col_ptr[0], ScaCollEntry, p);
                             break;
                         }
                     }
@@ -775,7 +777,7 @@ loop_body:
             if ((attr & BIT_MASK_4) != SCA_COL_SHAPE_DROP) {
                 if (excl_attr_mask != 0) {
                     s32 hz = h2 >> 1;
-                    sca_pushout_box(actor, hz, p);
+                    sca_pushout_box((ScaBoxPushActor *)actor, hz, (ScaPushBox *)p);
                     px = (actor->x + actor->ox) + (w2 >> 1);
                     pz = (actor->z + actor->oz) + hz;
                 }
@@ -934,7 +936,7 @@ s32 sca_pushout_diag_sw(ScaDiagActor *actor, s32 radius, ScaDiagRect *box) {
 
         if (((dz18 * ox_18 - dx18 * oz_18) - x0_18 * z0_18 + x1_18 * z1_18) < 0) {
             if ((u32)(actor->col_x - box->x) < (u32)(box->w + radius) && (u32)(actor->col_z - box->z) < (u32)(box->h + radius)) {
-                return sca_pushout_box(actor, radius, box);
+                return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
         } else {
@@ -990,7 +992,7 @@ s32 sca_pushout_diag_se(ScaDiagSeActor *actor, s32 radius, ScaDiagBox *box) {
     if (((u32)num << 1) & 1U) { s32 a = (num^1)*(num+3); s32 b = (num^2)*(num+5); s32 c = (num^4)*(num+7); return (a^b) + (b^c) + (a*c) + num; }
     pz = actor->col_z;
     num_z2 = pz - num_z;
-    if (((u32)num_z << 1) & 1U) return sca_pushout_box((ScaDiagSeActor *)x0, num_z, NULL);
+    if (((u32)num_z << 1) & 1U) return sca_pushout_box((ScaBoxPushActor *)(unsigned long)x0, num_z, NULL);
     if (proj < num_z2) {
         s32 sx0 = (s16)(x0 / 18);
         s32 sz0 = (s16)(z0 / 18);
@@ -1001,7 +1003,7 @@ s32 sca_pushout_diag_se(ScaDiagSeActor *actor, s32 radius, ScaDiagBox *box) {
         if (((((sdz = sz1 - sz0) * (s16)((s16)actor->prev_x / 18)) - ((sdx = sx1 - sx0) * (s16)((s16)actor->prev_z / 18))) - (sx0 * sz1)) + (sx1 * sz0) < 0) {
             if (((u32)(px - (x0 - radius)) < (u32)(box->w + radius)) && ((u32)(pz - z0) < (u32)(box->d + radius))) {
                 if (((u32)actor << 1) & 1U) { s32 t = (s32)actor; t = (t ^ 1) + 3; if (t == 0) return t; }
-                return sca_pushout_box(actor, radius, box);
+                return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
         }
@@ -1071,7 +1073,7 @@ s32 sca_pushout_diag_nw(ScaDiagActor *actor, s32 radius, ScaDiagBox *box) {
         s32 sdx;
         if (((((sdz = sz1 - sz0) * (s16)(actor->prev_x / 18)) - ((sdx = sx1 - sx0) * (s16)(actor->prev_z / 18))) - (sx0 * sz1)) + (sx1 * sz0) > 0) {
             if (((u32)(px - x0) < (u32)(box->w + radius)) && ((u32)(pz - (z0 - radius)) < (u32)(box->d + radius))) {
-                return sca_pushout_box(actor, radius, box);
+                return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
         }
@@ -1130,7 +1132,7 @@ s32 sca_pushout_diag_ne(ScaDiagNeActor *actor, s32 radius, ScaDiagNeRect *box) {
         if (((((dz_r = rz1 - rz2) * (s16)(actor->prev_x / 18)) - ((dx_r = rx2 - rx1) * (s16)(actor->prev_z / 18))) - (rx1 * rz1)) + (rx2 * rz2) > 0) {
             if (((u32)(actor->col_x - (x1 - radius)) < (u32)(box->w + radius)) &&
                 ((u32)(actor->col_z - (z1 - radius)) < (u32)(box->h + radius))) {
-                return sca_pushout_box(actor, radius, box);
+                return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
         }
@@ -1455,17 +1457,17 @@ void sca_pushout_capsule_x(ScaCapsuleXActor *actor, s32 radius, ScaCapsuleXRect 
         g_sca_capsule_circle_tmp.x = capsule->w + capsule->x - capsule->h;
         g_sca_capsule_circle_tmp.h = capsule->h;
         g_sca_capsule_circle_tmp.z = capsule->z;
-        sca_pushout_circle(actor, radius, &g_sca_capsule_circle_tmp);
+        sca_pushout_circle((ScaCirclePushActor *)actor, radius, (ScaCircleEntry *)&g_sca_capsule_circle_tmp);
         break;
     case SCA_CAPSULE_REGION_MIDDLE:
-        sca_pushout_box(actor, radius, capsule);
+        sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)capsule);
         break;
     case SCA_CAPSULE_REGION_MIN_CAP:
         g_sca_capsule_circle_tmp.w = h;
         g_sca_capsule_circle_tmp.x = capsule->x;
         g_sca_capsule_circle_tmp.h = capsule->h;
         g_sca_capsule_circle_tmp.z = capsule->z;
-        sca_pushout_circle(actor, radius, &g_sca_capsule_circle_tmp);
+        sca_pushout_circle((ScaCirclePushActor *)actor, radius, (ScaCircleEntry *)&g_sca_capsule_circle_tmp);
         break;
     }
 }
@@ -1481,7 +1483,7 @@ s32 sca_test_capsule_x(ScaCapsuleXTestPos *pos, s32 radius, ScaCapsuleXTestRect 
         g_sca_capsule_circle_tmp.x = capsule->w + capsule->x - capsule->h;
         g_sca_capsule_circle_tmp.h = capsule->h;
         g_sca_capsule_circle_tmp.z = capsule->z;
-        return sca_test_circle(pos, radius, &g_sca_capsule_circle_tmp);
+        return sca_test_circle((ScaCircleTestPos *)pos, radius, (ScaCircleTestEntry *)&g_sca_capsule_circle_tmp);
     case SCA_CAPSULE_REGION_MIDDLE:
         return 1;
     case SCA_CAPSULE_REGION_MIN_CAP:
@@ -1489,7 +1491,7 @@ s32 sca_test_capsule_x(ScaCapsuleXTestPos *pos, s32 radius, ScaCapsuleXTestRect 
         g_sca_capsule_circle_tmp.x = capsule->x;
         g_sca_capsule_circle_tmp.h = capsule->h;
         g_sca_capsule_circle_tmp.z = capsule->z;
-        return sca_test_circle(pos, radius, &g_sca_capsule_circle_tmp);
+        return sca_test_circle((ScaCircleTestPos *)pos, radius, (ScaCircleTestEntry *)&g_sca_capsule_circle_tmp);
     }
 }
 
@@ -1504,17 +1506,17 @@ void sca_pushout_capsule_z(ScaCapsuleZActor *actor, s32 radius, ScaCapsuleZRect 
         g_sca_capsule_circle_tmp.z = capsule->h + capsule->z - capsule->w;
         g_sca_capsule_circle_tmp.w = capsule->w;
         g_sca_capsule_circle_tmp.x = capsule->x;
-        sca_pushout_circle(actor, radius, &g_sca_capsule_circle_tmp);
+        sca_pushout_circle((ScaCirclePushActor *)actor, radius, (ScaCircleEntry *)&g_sca_capsule_circle_tmp);
         break;
     case SCA_CAPSULE_REGION_MIDDLE:
-        sca_pushout_box(actor, radius, capsule);
+        sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)capsule);
         break;
     case SCA_CAPSULE_REGION_MIN_CAP:
         g_sca_capsule_circle_tmp.h = w;
         g_sca_capsule_circle_tmp.z = capsule->z;
         g_sca_capsule_circle_tmp.w = capsule->w;
         g_sca_capsule_circle_tmp.x = capsule->x;
-        sca_pushout_circle(actor, radius, &g_sca_capsule_circle_tmp);
+        sca_pushout_circle((ScaCirclePushActor *)actor, radius, (ScaCircleEntry *)&g_sca_capsule_circle_tmp);
         break;
     }
 }
@@ -1531,7 +1533,7 @@ s32 sca_test_capsule_z(ScaCapsuleZTestPos *pos, s32 radius, Rect4 *capsule) {
         g_sca_capsule_circle_tmp.z = (capsule->h + capsule->z) - capsule->w;
         g_sca_capsule_circle_tmp.w = capsule->w;
         g_sca_capsule_circle_tmp.x = capsule->x;
-        return sca_test_circle(pos, radius, &g_sca_capsule_circle_tmp);
+        return sca_test_circle((ScaCircleTestPos *)pos, radius, (ScaCircleTestEntry *)&g_sca_capsule_circle_tmp);
     case SCA_CAPSULE_REGION_MIDDLE:
         return 1;
     case SCA_CAPSULE_REGION_MIN_CAP:
@@ -1539,7 +1541,7 @@ s32 sca_test_capsule_z(ScaCapsuleZTestPos *pos, s32 radius, Rect4 *capsule) {
         g_sca_capsule_circle_tmp.z = capsule->z;
         g_sca_capsule_circle_tmp.w = capsule->w;
         g_sca_capsule_circle_tmp.x = capsule->x;
-        return sca_test_circle(pos, radius, &g_sca_capsule_circle_tmp);
+        return sca_test_circle((ScaCircleTestPos *)pos, radius, (ScaCircleTestEntry *)&g_sca_capsule_circle_tmp);
     }
 }
 
@@ -1547,11 +1549,11 @@ s32 sca_pushout_slope(ScaSlopeActor *actor, s32 radius, ScaSlopeColBox *slope) {
     s32 y;
     s32 pos_y_cur;
 
-    sca_get_slope_height(actor->col_x, actor->col_z, radius, slope);
+    sca_get_slope_height(actor->col_x, actor->col_z, radius, (ScaSlopeHeightRect *)slope);
     pos_y_cur = actor->pos_y;
     if (slope->floor_info & SCA_SLOPE_AXIS_Z_FLAG) {
         if (actor->prev_x < slope->x - radius || actor->prev_x > slope->x + slope->w + radius) {
-            return sca_pushout_box(actor, radius, slope);
+            return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)slope);
         }
         if (actor->col_z < slope->z || actor->col_z > slope->z + slope->h) {
             actor->floor_idx = (pos_y_cur - SCA_FLOOR_HALF_Y) / -SCA_FLOOR_STEP_Y;
@@ -1560,7 +1562,7 @@ s32 sca_pushout_slope(ScaSlopeActor *actor, s32 radius, ScaSlopeColBox *slope) {
         }
     } else {
         if (actor->prev_z + actor->col_ofs_z < slope->z - radius || actor->prev_z + actor->col_ofs_z > slope->z + slope->h + radius) {
-            return sca_pushout_box(actor, radius, slope);
+            return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)slope);
         }
         if (actor->col_x < slope->x || actor->col_x > slope->x + slope->w) {
             actor->floor_idx = (pos_y_cur - SCA_FLOOR_HALF_Y) / -SCA_FLOOR_STEP_Y;
@@ -1568,7 +1570,7 @@ s32 sca_pushout_slope(ScaSlopeActor *actor, s32 radius, ScaSlopeColBox *slope) {
             return 1;
         }
     }
-    y = sca_get_slope_height(actor->col_x, actor->col_z, radius, slope) - ((slope->floor_info >> 6) & BIT_MASK_5) * SCA_FLOOR_STEP_Y;
+    y = sca_get_slope_height(actor->col_x, actor->col_z, radius, (ScaSlopeHeightRect *)slope) - ((slope->floor_info >> 6) & BIT_MASK_5) * SCA_FLOOR_STEP_Y;
     actor->pos_y = y;
     actor->floor_idx = y / -SCA_FLOOR_STEP_Y;
     return 1;
@@ -1586,7 +1588,7 @@ s32 sca_trigger_stairs(ScaStairActor *actor, s32 radius, ScaStairBox *stairs) {
         { s32 t = stairs->z + SCA_STAIR_MARGIN_IN; if ((u32)(actor->col_z - t) > (u32)(stairs->h - SCA_STAIR_SPAN_IN)) return 0; }
         { s32 t = stairs->x - SCA_STAIR_MARGIN_OUT; if ((u32)(actor->col_x - t) > (u32)(stairs->w + SCA_STAIR_SPAN_OUT)) return 0; }
     }
-    h = sca_get_entry_top_y(stairs) - sca_get_entry_bottom_y(stairs);
+    h = sca_get_entry_top_y((ScaCollEntry *)stairs) - sca_get_entry_bottom_y((ScaCollEntry *)stairs);
     steps = h / -SCA_FLOOR_STEP_Y;
     actor->r_no_1 = 7;
     if (actor->r_no_0 == 4) {
@@ -1649,7 +1651,7 @@ s32 sca_pushout_curve_ramp(ScaCurveActor *actor, s32 radius, ScaCurveBox *curve)
         actor->pos_y += ((d * 2 - r) * SCA_CURVE_RAMP_SCALE) / r;
     }
     dx = (actor->col_z + actor->col_ofs_z) - (curve->z + r);
-    dy = actor->pos_y - (sca_get_entry_bottom_y(curve) - r);
+    dy = actor->pos_y - (sca_get_entry_bottom_y((ScaCollEntry *)curve) - r);
     dist = gte_sqrt_u32(dx * dx + dy * dy);
     r -= dist;
     adiff = r;
@@ -1803,39 +1805,39 @@ set_min:
                         if (((u32)pos << 1) & 1U) { g_sca_query_floor_y = m; }
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_SW:
-                        if (!sca_test_diag_sw(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_diag_sw((ScaCheckPos3 *)pos, radius, (ScaPushBox *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_SE:
-                        if (!sca_test_diag_se(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_diag_se((ScaCheckPos3 *)pos, radius, (ScaPushBox *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_NW:
-                        if (!sca_test_diag_nw(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_diag_nw((ScaCheckPos3 *)pos, radius, (ScaPushBox *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_NE:
-                        if (!sca_test_diag_ne(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_diag_ne((ScaPoint3 *)pos, radius, (ScaBox2d *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_RHOMBUS:
-                        if (!sca_test_rhombus(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_rhombus((Pos3 *)pos, radius, (ScaRhombusTestBox *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_CIRCLE:
-                        if (!sca_test_circle(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_circle((ScaCircleTestPos *)pos, radius, (ScaCircleTestEntry *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_CAPSULE_X:
-                        if (!sca_test_capsule_x(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_capsule_x((ScaCapsuleXTestPos *)pos, radius, (ScaCapsuleXTestRect *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_CAPSULE_Z:
-                        if (!sca_test_capsule_z(pos, radius, sca)) goto next_sca;
+                        if (!sca_test_capsule_z((ScaCapsuleZTestPos *)pos, radius, (Rect4 *)sca)) goto next_sca;
                         goto def_y;
                     case SCA_COL_SHAPE_DROP:
                         goto next_sca;
                     case SCA_COL_SHAPE_SLOPE:
-                        ceil_y += sca_get_slope_height(pos->x, pos->z, radius, sca);
+                        ceil_y += sca_get_slope_height(pos->x, pos->z, radius, (ScaSlopeHeightRect *)sca);
                         goto apply_y;
                     case SCA_COL_SHAPE_STAIRS:
-                        ceil_y += sca_get_stairs_height(pos, flr, ceil_y, sca);
+                        ceil_y += sca_get_stairs_height((Pos3 *)pos, flr, ceil_y, (ScaStairHeightBox *)sca);
                         goto apply_y;
                     case SCA_COL_SHAPE_CURVE:
-                        ceil_y = sca_get_curve_height(pos, flr, ceil_y, sca);
+                        ceil_y = sca_get_curve_height((ScaCheckPos3 *)pos, flr, ceil_y, (ScaPushBox *)sca);
                         goto apply_y;
                     default:
 def_y:
@@ -1897,10 +1899,10 @@ s32 sca_get_box_hit_face(Vec32 *pos, ScaHitFaceBox *box, void *rot_mtx, s32 use_
     u32 w, h;
 
     x = box->x;
-    y = sca_get_entry_top_y(box);
+    y = sca_get_entry_top_y((ScaCollEntry *)box);
     z = box->z;
     w = box->w;
-    dy = sca_get_entry_bottom_y(box) - y;
+    dy = sca_get_entry_bottom_y((ScaCollEntry *)box) - y;
     h = box->h;
 
     if (use_signed_face != 0) {
@@ -2010,10 +2012,10 @@ s32 sca_get_box_side_coord(s32 side, ScaSideCoordBox *box) {
 void sca_clamp_pos_to_box_surface(s32 *in_pos, RectLike *box, void *rot_mtx, s32 *out_pos) {
     Unaligned8 local = k_sca_box_clamp_offset_vec;
     s32 x = box->x;
-    s32 y = sca_get_entry_top_y(box);
+    s32 y = sca_get_entry_top_y((ScaCollEntry *)box);
     s32 z = box->z;
     s32 w = box->w;
-    s32 h = sca_get_entry_bottom_y(box) - y;
+    s32 h = sca_get_entry_bottom_y((ScaCollEntry *)box) - y;
     s32 d = box->d;
 
     switch (sca_get_dominant_axis(rot_mtx)) {

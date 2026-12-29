@@ -1259,7 +1259,7 @@ typedef struct {
 } RandTable;
 
 extern s32 g_scd_vm_prng_seed;
-extern ScdEnemySeActor *g_npc_enemy_ptr_list[];
+extern F5_PTR_CELL(ScdEnemySeActor) g_npc_enemy_ptr_list[];
 extern Pair2 k_scd_enemy_se_pair_table[];
 extern u8 g_scd_frame_trigger_latch;
 extern ScdPlayerEventBlock g_player_event_id;
@@ -1271,20 +1271,20 @@ typedef struct {
     u8 val;
 } ScdRbjResetFlag;
 extern ScdRbjResetFlag g_scd_rbj_reset_flag;
-extern u32 *k_scd_flag_bank_ptrs[];
+extern F5_PTR_CELL(u32) k_scd_flag_bank_ptrs[];
 extern u16 g_scd_member_is_u8_flag;
 extern u8 g_scd_prev_camera_cut;
 extern u8 g_cam_cut_pending_flag;
 extern s32 k_scd_item_flag_bank_lo;
 extern s32 k_scd_item_flag_bank_hi;
 extern s32 (*k_aot_handler_table[])(u8 *, u8 *);
-extern u8 *g_aot_cur_entry_ptr;
+extern F5_PTR_CELL(u8) g_aot_cur_entry_ptr;
 extern ScdSuperOnActor g_player_actor;
-extern void *g_doortrans_obj_ptrs[];
+extern F5_PTR_CELL(void) g_doortrans_obj_ptrs[];
 extern s32 g_lcg_rng_seed;
-extern u8 *g_rdt_rand_item_omd_buf;
+extern F5_PTR_CELL(u8) g_rdt_rand_item_omd_buf;
 extern s32 g_scd_rand_last_char_id;
-extern RandTable *k_scd_rand_item_table_ptrs[2];
+extern F5_PTR_CELL(RandTable) k_scd_rand_item_table_ptrs[2];
 extern s32 k_scd_rand_seed_table[];
 
 extern void omodel_pre_anim_noop(s32, ScdOmodelAnimElem *);
@@ -1308,7 +1308,7 @@ extern void omodel_init_slot(s32, void *);
 extern u8 g_game_state[];
 extern u8 g_omodel_array[];
 extern u8 g_omodel_tex_anim_table[];
-extern u8 *g_scd_event_script_base_ptr[1];
+extern F5_PTR_CELL(u8) g_scd_event_script_base_ptr[1];
 extern u8 g_scd_vm_work[];
 extern s16 g_scd_work_vars[];
 extern MATRIX k_gte_identity_mtx;
@@ -1446,7 +1446,7 @@ void scd_resolve_enemy_se_pair(void) {
     Pair2 *p;
     s32 idx;
     u32 target;
-    ScdEnemySeActor **ep;
+    F5_PTR_CELL(ScdEnemySeActor) *ep;
 
     if ((((ScdSePairVmWork *)g_scd_vm_work)->u.w & SCD_HI_HALFWORD_MASK_U) == 0) {
         ((ScdSePairGameState *)g_game_state)->enemy_se_pair_idx = INVALID_IDX_U8;
@@ -1469,8 +1469,8 @@ found_swap:
     swap = 1;
 found:
     ((ScdSePairGameState *)g_game_state)->enemy_se_pair_idx = idx;
-    for (ep = g_npc_enemy_ptr_list; ep != ((ScdSePairGameState *)g_game_state)->enemy_list_end; ep++) {
-        ScdEnemySeActor *e = *ep;
+    for (ep = g_npc_enemy_ptr_list; ep != (F5_PTR_CELL(ScdEnemySeActor) *)((ScdSePairGameState *)g_game_state)->enemy_list_end; ep++) {
+        ScdEnemySeActor *e = F5_PTR_GET(*ep, ScdEnemySeActor);
         if (e->be_flg & 1) {
             if (e->se_group_id == ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_a) {
                 if (swap == 1) {
@@ -1612,7 +1612,7 @@ void scd_clear_aot_table(void) {
 
 void scd_load_thread_entry(ScdLoadThreadCtx *thread, s32 entry_idx) {
 
-    u8 *base = g_scd_event_script_base_ptr[0];
+    u8 *base = F5_PTR_GET(g_scd_event_script_base_ptr[0], u8);
     u32 off = ((u16 *)base)[entry_idx];
 
     thread->pc = base + off;
@@ -1653,7 +1653,7 @@ void scd_spawn_event_thread(u32 slot_idx, s32 entry_idx) {
     do {
         *q++ = 0;
     } while (--i != 0);
-    if (((u32)entry_idx << 1) & 1U) { g->slots[0].speed_regs[0] = i; scd_load_thread_entry(q, entry_idx); } else { scd_load_thread_entry(p, entry_idx); }
+    if (((u32)entry_idx << 1) & 1U) { g->slots[0].speed_regs[0] = i; scd_load_thread_entry((ScdLoadThreadCtx *)q, entry_idx); } else { scd_load_thread_entry((ScdLoadThreadCtx *)p, entry_idx); }
 }
 
 void scd_update_dynamic_col_anims(void) {
@@ -1982,7 +1982,7 @@ s32 scd_op_while(ScdWhileThread *thread) {
     thread->pc = next;
     thread->loop_end[idx][sp] = next + off;
     thread->saved_if_sp[idx][sp] = thread->if_sp[idx];
-    if (scd_eval_cond_expr(thread, next, next[-3]) != 0) {
+    if (scd_eval_cond_expr((ScdCondThread *)thread, next, next[-3]) != 0) {
         return 1;
     }
     thread->pc = thread->loop_end[idx][sp];
@@ -2017,7 +2017,7 @@ s32 scd_op_edwhile(ScdEdwhileThread *thread) {
     s32 idx;
     thread->pc = p;
     idx = thread->gosub_depth;
-    if (scd_eval_cond_expr(thread, p, p[-1]) != 0) {
+    if (scd_eval_cond_expr((ScdCondThread *)thread, p, p[-1]) != 0) {
         thread->pc = thread->loop_start[idx][thread->loop_sp[idx]];
         return 1;
     }
@@ -2134,7 +2134,7 @@ s32 scd_op_gosub(ScdGosubThread *thread) {
     thread->if_sp[idx] = -1;
     thread->loop_sp[idx] = -1;
     thread->if_sp_ptr = &thread->if_stack[idx];
-    p = g_scd_event_script_base_ptr[0];
+    p = F5_PTR_GET(g_scd_event_script_base_ptr[0], u8);
     off = ((u16 *)p)[b1];
     thread->gosub_depth = idx;
     thread->pc = p + off;
@@ -2193,7 +2193,7 @@ s32 scd_op_ck_flag(ScdCkFlagThread *thread) {
     u8 *p = thread->pc;
     s32 b1 = p[1], b2 = p[2], b3 = p[3];
     thread->pc = p + 4;
-    return (((*(u32 *)((u8 *)k_scd_flag_bank_ptrs[b1] + ((b2 >> 5) << 2))) & (S32_SIGN_BIT_U >> (b2 & BIT_MASK_5))) != 0) ^ (b3 == 0);
+    return (((*(u32 *)((u8 *)F5_PTR_GET(k_scd_flag_bank_ptrs[b1], u32) + ((b2 >> 5) << 2))) & (S32_SIGN_BIT_U >> (b2 & BIT_MASK_5))) != 0) ^ (b3 == 0);
 }
 
 s32 scd_op_set_flag(ScdSetFlagThread *thread) {
@@ -2206,7 +2206,7 @@ s32 scd_op_set_flag(ScdSetFlagThread *thread) {
     u32 mask = S32_SIGN_BIT_U;
 
     thread->pc = p + 4;
-    dst = &k_scd_flag_bank_ptrs[a][b >> 5];
+    dst = &F5_PTR_GET(k_scd_flag_bank_ptrs[a], u32)[b >> 5];
     bit = b & BIT_MASK_5;
     switch (c) {
     case SCD_FLAG_CLEAR:
@@ -2639,7 +2639,7 @@ s32 scd_op_aot_on(ScdAotOnThread *thread) {
     u8 *p = ((ScdAotOnGameState *)g_game_state)->aot_ptrs[thread->pc[1]];
     u8 *a0;
 
-    g_aot_cur_entry_ptr = p;
+    F5_PTR_SET(g_aot_cur_entry_ptr, u8, p);
     if (p[1] & SCD_AOT_SAT_4P_FLAG) {
         a0 = p + SCD_AOT_4P_DATA_OFFS;
     } else {
@@ -2944,7 +2944,7 @@ s32 scd_op_work_set(ScdWorkSetThread *thread) {
         thread->target_actor = &((ScdWorkSetOmodel *)g_omodel_array)[id];
         break;
     case SCD_WORK_DOORTRANS:
-        thread->target_actor = g_doortrans_obj_ptrs[id];
+        thread->target_actor = F5_PTR_GET(g_doortrans_obj_ptrs[id], void);
         break;
     }
     return 1;
@@ -3235,7 +3235,7 @@ s32 scd_op_member_cmp(ScdMemberCmpThread *thread) {
     s32 lhs;
 
     thread->pc = cmd + 1;
-    lhs = scd_read_actor_member(thread->target_actor, op >> 8);
+    lhs = scd_read_actor_member(F5_PTR(u8, thread->target_actor), op >> 8);
     switch (op & BYTE_MASK) {
     case SCD_CMP_EQ:
         return lhs == val;
@@ -3361,7 +3361,7 @@ s32 scd_op_member_calc(ScdMemberCalcThread *thread) {
 
 s32 scd_op_member_calc2(ScdMemberCalc2Thread *thread) {
 
-    s32 tmp = scd_get_actor_member_ptr((u8 *)thread->target_actor, thread->pc[2]);
+    u16 *tmp = (u16 *)scd_get_actor_member_ptr((u8 *)thread->target_actor, thread->pc[2]);
     scd_apply_alu_op(thread->pc[1], tmp, g_scd_work_vars[thread->pc[3]]);
     thread->pc += 4;
     return 1;
@@ -3565,7 +3565,7 @@ void scd_randomize_room_items(void) {
         case SCD_ITEM_GRENADE_ROUNDS:
             RAND_ROUND(item->item_qty, 6.0, 6.0);
         pick_ammo:
-            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->ammo_tbl + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)], RandTable)->ammo_tbl + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }
@@ -3577,7 +3577,7 @@ void scd_randomize_room_items(void) {
         case SCD_ITEM_GREEN_HERB:
         case SCD_ITEM_RED_HERB:
         case SCD_ITEM_BLUE_HERB:
-            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->herb_tbl + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)], RandTable)->herb_tbl + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }
@@ -3594,7 +3594,7 @@ void scd_randomize_room_items(void) {
             item->item_id = entry[0];
             if (slot < SCD_MAX_OMODELS_U) {
                 s32 has_obj = ((ScdRandItemGameState *)g_game_state)->omodel_flags[slot].be_flg;
-                RoomEntryB0 *base = (RoomEntryB0 *)g_rdt_rand_item_omd_buf;
+                RoomEntryB0 *base = F5_PTR_GET(g_rdt_rand_item_omd_buf, RoomEntryB0);
                 if (base != NULL && has_obj != 0) {
                     omodel_init_slot(slot, base[entry[1]].md1_header);
                 }

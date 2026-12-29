@@ -193,8 +193,8 @@ extern EndingFadeChannel g_fade_channels[];
 extern s32 g_gfx_zbuf_addr;
 extern u8 g_gfx_cur_fb_idx;
 extern CreditsPauseEntry k_ending_credits_pause_lines[];
-extern u16 *g_gfx_fb_addr_0;
-extern u16 *g_gfx_fb_addr_1;
+extern F5_PTR_CELL(u16) g_gfx_fb_addr_0;
+extern F5_PTR_CELL(u16) g_gfx_fb_addr_1;
 extern s32 g_n64_sched_vi_width;
 extern s32 g_n64_sched_vi_height;
 extern u8 g_game_state[];
@@ -590,14 +590,14 @@ void ending_run_credits_scroll(void) {
     while (1) {
         if (i < total) {
         if (g_gfx_cur_fb_idx == 0) {
-            src = g_gfx_fb_addr_0;
+            src = F5_PTR_GET(g_gfx_fb_addr_0, u16);
         } else {
-            src = g_gfx_fb_addr_1;
+            src = F5_PTR_GET(g_gfx_fb_addr_1, u16);
         }
         if (g_gfx_cur_fb_idx == 0) {
-            dst = g_gfx_fb_addr_1;
+            dst = F5_PTR_GET(g_gfx_fb_addr_1, u16);
         } else {
-            dst = g_gfx_fb_addr_0;
+            dst = F5_PTR_GET(g_gfx_fb_addr_0, u16);
         }
         s = (u64 *)(src + g_n64_sched_vi_width);
         d = (u64 *)dst;

@@ -285,20 +285,20 @@ typedef struct {
 
 extern u32 g_gfx_fb_width;
 extern u32 g_gfx_fb_height;
-extern s32 *g_gfx_bg_color_buf_0;
-extern s32 *g_gfx_bg_color_buf_1;
+extern F5_PTR_CELL(s32) g_gfx_bg_color_buf_0;
+extern F5_PTR_CELL(s32) g_gfx_bg_color_buf_1;
 extern MATRIX k_gte_identity_mtx;
 extern MATRIX g_cam_view_mtx;
 extern s32 g_camutil_lookat_dist;
 extern MATRIX g_cam_mirror_view_mtx;
 extern s32 g_gfx_mirror_view_mtx;
 extern GameStateHiZone g_game_state_hi;
-extern s8 **k_camutil_room_lod_bias_ptrs[];
+extern F5_PTR_CELL(F5_PTR_CELL(s8)) k_camutil_room_lod_bias_ptrs[];
 extern WeightPair k_camutil_em_lod_weight_table[];
 extern u8 k_camutil_wpn_lod_penalty_table[];
 extern u8 g_stat_work_equipped_wpn_id;
 extern u8 g_cam_cut_pending_flag;
-extern u16 **k_camutil_room_bg_rom_id_ptrs[];
+extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_camutil_room_bg_rom_id_ptrs[];
 extern u8 g_game_state[];
 extern u8 g_gfx_camera_state[];
 
@@ -334,13 +334,13 @@ void camutil_clear_framebuffers(void) {
     s32 *p;
     u32 n;
 
-    p = g_gfx_bg_color_buf_0;
+    p = F5_PTR_GET(g_gfx_bg_color_buf_0, s32);
     n = (g_gfx_fb_width * g_gfx_fb_height) >> 1;
     while (n--) {
         *p++ = 0;
     }
-    if (g_gfx_bg_color_buf_1 != 0) {
-        p = g_gfx_bg_color_buf_1;
+    if (F5_PTR_GET(g_gfx_bg_color_buf_1, s32) != 0) {
+        p = F5_PTR_GET(g_gfx_bg_color_buf_1, s32);
         n = (g_gfx_fb_width * g_gfx_fb_height) >> 1;
         while (n--) {
             *p++ = 0;
@@ -355,12 +355,12 @@ void camutil_byte_copy(u8 *dst, u8 *src, s32 len) {
 
     dst_cur = dst;
     src_cur = src;
-    end_addr = dst_cur + len;
+    end_addr = F5_PTR_ADDR(dst_cur + len);
     do {
         *dst_cur = *src_cur;
         dst_cur += 1;
         src_cur += 1;
-    } while ((u32) dst_cur < end_addr);
+    } while (F5_PTR_ADDR(dst_cur) < end_addr);
 }
 
 void camutil_zero_words(u32 *dst, u32 count) {
@@ -885,7 +885,7 @@ s32 camutil_check_camera_zones(s32 force_switch) {
     while (p->from_cam_id == g->cam_id) {
         if (p->active_flag != 0) {
             if (p->floor_id == INVALID_IDX_U8 || p->floor_id == g->player_floor) {
-                if (geom2d_point_in_quad(&g->player_pos_x, p) != 0) {
+                if (geom2d_point_in_quad((Vec32 *)&g->player_pos_x, (Quad16 *)p) != 0) {
                     camutil_switch_camera_cut(p->to_cam_id);
                     return 1;
                 }
@@ -904,9 +904,9 @@ void camutil_switch_camera_cut(s32 cam_id) {
     GameStateCamSwitch *g = (GameStateCamSwitch *)g_game_state;
 
     main_set_room_camera_cut(cam_id);
-    g->cam_zone_ptr = camutil_find_zone_list_for_cam(cam_id);
+    g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
     if (g->rdt_hdr != (void *)0) {
-        camutil_set_lookat_matrix(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
+        camutil_set_lookat_matrix((VEC *)g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, (VEC *)g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
         se_bank_update_3d_listener(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
         gfx_cam_set_projection(g->rdt_hdr->cam_cuts[g->cam_id].fov_raw >> 7);
     }
@@ -1092,7 +1092,7 @@ s32 camutil_calc_lod_budget(void) {
     score = CAM_LOD_MAX_SCORE;
     {
         s32 sub = (s32)(factor * sum);
-        tbl = k_camutil_room_lod_bias_ptrs[g->stage_id][g->room_id];
+        tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_id], F5_PTR_CELL(s8))[g->room_id], s8);
         score -= sub;
     }
     if (tbl != NULL) {
@@ -1128,7 +1128,7 @@ void camutil_load_room_bg_image(void) {
             g->sys_flags &= ~SYS_FLG_SKIP_BG_LOAD;
             return;
         }
-        main_queue_bg_image(k_camutil_room_bg_rom_id_ptrs[g->stage_id][g->room_id][g->cam_id]);
+        main_queue_bg_image(F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[g->stage_id], F5_PTR_CELL(u16))[g->room_id], u16)[g->cam_id]);
         main_request_bg_zbuf_clear();
     }
 }

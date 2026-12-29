@@ -711,24 +711,25 @@ extern s32 g_room_flags;
 extern u16 k_omodel_em_climb_dist_table[];
 extern u16 k_omodel_em_drop_dist_table[];
 extern u8 g_partner_ai_tactic_eval_timer;
-extern void (*k_sherryai_tactic_dispatch_table[])(SherryTacticActor *, s32, s32);
+typedef void (*SherryTacticDispatchFn)(SherryTacticActor *, s32, s32);
+extern F5_FPTR_CELL(SherryTacticDispatchFn) k_sherryai_tactic_dispatch_table[];
 extern u8 k_sherryai_tactic_flags_table[];
 typedef void (*PartnerAiStateFn)(void *, s32, s32);
 
-extern PartnerAiStateFn k_sherryai_act_no_enemy_table[];
-extern PartnerAiStateFn k_sherryai_act_one_near_front_table[];
-extern PartnerAiStateFn k_sherryai_act_one_far_pl_front_table[];
-extern PartnerAiStateFn k_sherryai_act_one_near_back_table[];
-extern PartnerAiStateFn k_sherryai_act_one_far_pl_back_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_near_front_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_far_pl_front_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_near_back_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_far_pl_back_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_near_both_table[];
-extern PartnerAiStateFn k_sherryai_act_multi_far_pl_both_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_no_enemy_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_front_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_front_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_back_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_back_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_front_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_front_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_back_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_back_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_both_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_both_table[];
 extern PartnerIdleAnimTable k_partner_idle_anim_ids;
 extern s32 g_player_actor;
-extern PartnerScanActor *g_enemy_ptr_list[];
+extern F5_PTR_CELL(PartnerScanActor) g_enemy_ptr_list[];
 extern u16 g_partner_ai_nearest_angles[3];
 
 extern void actor_apply_local_vel_yz(PartnerStairActor *, s32, s32);
@@ -749,10 +750,10 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 
 void partner_ai_scan_nearest_enemies(PartnerScanActor *actor);
 s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist);
 
-extern PartnerAiStateFn k_partner_ai_anim_state_table[];
+extern F5_FPTR_CELL(PartnerAiStateFn) k_partner_ai_anim_state_table[];
 extern u8 g_game_state[];
 extern u16 g_partner_ai_nearest_dists[3];
-extern void *g_partner_ai_nearest_enemies[3];
+extern F5_PTR_CELL(void) g_partner_ai_nearest_enemies[3];
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
@@ -1136,7 +1137,7 @@ void partner_ai_noop_f(void) {
 void partner_ai_backstep_evade(PartnerEvadeActor *actor) {
 
 
-    PartnerEnemyPosX *p = g_partner_ai_nearest_enemies[0];
+    PartnerEnemyPosX *p = F5_PTR_GET(g_partner_ai_nearest_enemies[0], PartnerEnemyPosX);
     u32 d = g_partner_ai_nearest_dists[0];
 
     if (actor->state.b.phase == 0) {
@@ -1204,11 +1205,11 @@ void partner_ai_turn_to_goal(SherryIdleActor *actor) {
 }
 
 void sherryai_eval_tactics_and_run(SherryTacticActor *actor, s32 anim_chunk, s32 anim_delta) {
-    partner_ai_scan_nearest_enemies(actor);
+    partner_ai_scan_nearest_enemies((PartnerScanActor *)actor);
     if (g_partner_ai_tactic_eval_timer == 0) {
         u8 prev = actor->tactic_flags.b.lo & BIT_MASK_4;
         actor->tactic_flags.h &= PARTNER_TACTIC_HI_MASK;
-        actor->tactic_flags.h |= partner_ai_classify_threat_state(actor, PARTNER_DIST_THREAT_NEAR);
+        actor->tactic_flags.h |= partner_ai_classify_threat_state((s32 *)actor, PARTNER_DIST_THREAT_NEAR);
         actor->ai_flags &= S16_MAX_VAL;
         if (prev != (actor->tactic_flags.h & BIT_MASK_4)) {
             actor->ai_flags &= ~3;
@@ -1218,123 +1219,123 @@ void sherryai_eval_tactics_and_run(SherryTacticActor *actor, s32 anim_chunk, s32
     } else {
         g_partner_ai_tactic_eval_timer--;
     }
-    k_sherryai_tactic_dispatch_table[actor->tactic_flags.h & BIT_MASK_4](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_tactic_dispatch_table[actor->tactic_flags.h & BIT_MASK_4], SherryTacticDispatchFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_no_enemy(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_no_enemy_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_no_enemy_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_near_front(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_one_near_front_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_one_near_front_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_far_pl_front(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_one_far_pl_front_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_one_far_pl_front_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_near_back(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_one_near_back_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_one_near_back_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_far_pl_back(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_one_far_pl_back_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_one_far_pl_back_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_front(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_near_front_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_near_front_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_front(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_far_pl_front_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_far_pl_front_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_back(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_near_back_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_near_back_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_back(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_far_pl_back_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_far_pl_back_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_both(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_near_both_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_near_both_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_both(SherryTacticDispatchActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_sherryai_act_multi_far_pl_both_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_sherryai_act_multi_far_pl_both_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->sub_state == 0) {
-        sherryai_anim_idle_or_crouch(actor, anim_chunk, anim_delta);
+        sherryai_anim_idle_or_crouch((SherryCrouchActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    k_partner_ai_anim_state_table[actor->sub_state](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->sub_state], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_decide_idle_or_hide(SherryIdleActor *actor) {
 
 
-    s32 g1 = (s32)g_partner_ai_nearest_enemies[0];
+    s32 g1 = (s32)F5_PTR_ADDR(F5_PTR_GET(g_partner_ai_nearest_enemies[0], void));
     u32 g2 = g_partner_ai_nearest_dists[0];
     s32 res;
 
@@ -1475,7 +1476,7 @@ static __inline__ void split_cse2(SherryWalkActor *actor, s32 flag) {
 void sherryai_decide_walk_or_flee(SherryWalkActor *actor) {
 
 
-    SherryWalkActor *target = g_partner_ai_nearest_enemies[0];
+    SherryWalkActor *target = F5_PTR_GET(g_partner_ai_nearest_enemies[0], SherryWalkActor);
     u32 dist = g_partner_ai_nearest_dists[0];
     u16 v;
 
@@ -1559,7 +1560,7 @@ void sherryai_decide_run_or_flee(SherryRunActor *actor) {
     u16 fl;
     u32 res;
 
-    tgt = g_partner_ai_nearest_enemies[0];
+    tgt = F5_PTR_GET(g_partner_ai_nearest_enemies[0], SherryTargetPos);
     dist = g_partner_ai_nearest_dists[0];
     if ((actor->bg_hit_flags & 1) && !(actor->ai_flags & PARTNER_AI_FLAG_EVADING)) {
         actor->stuck_timer++;
@@ -1672,7 +1673,7 @@ void sherryai_align_player_yaw(PartnerOppAlignActor *actor) {
 void sherryai_backstep_evade(SherryEvadeActor *actor) {
 
 
-    SherryEvadeTarget *other = g_partner_ai_nearest_enemies[0];
+    SherryEvadeTarget *other = F5_PTR_GET(g_partner_ai_nearest_enemies[0], SherryEvadeTarget);
     u32 dist = g_partner_ai_nearest_dists[0];
 
     if (actor->u04.b.phase == 0) {
@@ -1826,7 +1827,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
 
 
     PartnerScanActor *best[3];
-    PartnerScanActor **pp;
+    F5_PTR_CELL(PartnerScanActor) *pp;
     PartnerScanActor *obj;
     PartnerScanGameState *g = (PartnerScanGameState *)g_game_state;
     u32 d0 = S32_MAX_VAL;
@@ -1837,9 +1838,9 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
     u32 dist;
 
     re2_memset(best, 0, sizeof(best));
-    g_partner_ai_nearest_enemies[0] = 0;
-    g_partner_ai_nearest_enemies[1] = 0;
-    g_partner_ai_nearest_enemies[2] = 0;
+    F5_PTR_SET(g_partner_ai_nearest_enemies[0], void, NULL);
+    F5_PTR_SET(g_partner_ai_nearest_enemies[1], void, NULL);
+    F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, NULL);
 
     if (g->active_enemy_cnt == 0) {
         return;
@@ -1847,7 +1848,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
 
     pp = g_enemy_ptr_list;
     do {
-        obj = *pp;
+        obj = F5_PTR_GET(*pp, PartnerScanActor);
         if (!(obj->flags & BE_FLAG_ALIVE)) {
             pp++;
             continue;
@@ -1886,14 +1887,14 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
             }
         }
         pp++;
-    } while (pp != g->enemy_list_end);
+    } while (pp != (F5_PTR_CELL(PartnerScanActor) *)g->enemy_list_end);
 
     g_partner_ai_nearest_dists[0] = d0;
     g_partner_ai_nearest_dists[1] = d1;
     g_partner_ai_nearest_dists[2] = d2;
-    g_partner_ai_nearest_enemies[0] = best[0];
-    g_partner_ai_nearest_enemies[1] = best[1];
-    g_partner_ai_nearest_enemies[2] = best[2];
+    F5_PTR_SET(g_partner_ai_nearest_enemies[0], void, best[0]);
+    F5_PTR_SET(g_partner_ai_nearest_enemies[1], void, best[1]);
+    F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, best[2]);
 
     if (best[0] != 0) {
         g_partner_ai_nearest_angles[0] = actor_atan2_xz(actor->x, actor->z, best[0]->x, best[0]->z);
@@ -1924,7 +1925,7 @@ s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist) {
 
     do {
         s32 next = i - 1;
-        if (g_partner_ai_nearest_enemies[next] != NULL) {
+        if (F5_PTR_GET(g_partner_ai_nearest_enemies[next], void) != NULL) {
             count++;
         }
         i = next;
@@ -1932,7 +1933,7 @@ s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist) {
     hits = 0;
     idx = 0;
     for (i = count - 1; i != -1; i--) {
-        PartnerThreatEnemy *o = g_partner_ai_nearest_enemies[idx];
+        PartnerThreatEnemy *o = F5_PTR_GET(g_partner_ai_nearest_enemies[idx], PartnerThreatEnemy);
         if (g_partner_ai_nearest_dists[idx] < threat_dist) {
             if (actor_calc_turn_step_xz(actor, o->pos_x, o->pos_z, ANGLE_90) == 0) {
                 flags |= PARTNER_THREAT_NEAR_FRONT;
@@ -1974,7 +1975,7 @@ PartnerFrontEnemy *partner_ai_pick_best_front_enemy(void *actor) {
     s32 idx = 0;
 
     for (cnt = 2; cnt != -1; cnt--) {
-        PartnerFrontEnemy *o = g_partner_ai_nearest_enemies[idx];
+        PartnerFrontEnemy *o = F5_PTR_GET(g_partner_ai_nearest_enemies[idx], PartnerFrontEnemy);
         if (o == NULL) {
             break;
         }
@@ -2004,7 +2005,7 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
     s32 cnt;
 
     for (cnt = 2; cnt != -1; cnt--) {
-        void *v = g_partner_ai_nearest_enemies[i];
+        void *v = F5_PTR_GET(g_partner_ai_nearest_enemies[i], void);
         if (v == NULL) {
             i++;
             continue;

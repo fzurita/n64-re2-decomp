@@ -48,7 +48,7 @@ extern s32 g_mpeg_intra_dc_precision;
 extern s32 g_mpeg_intra_vlc_format;
 extern LayerData g_mpeg_base_layer;
 extern LayerData g_mpeg_enhan_layer;
-extern LayerData *g_mpeg_cur_layer;
+extern F5_PTR_CELL(LayerData) g_mpeg_cur_layer;
 
 extern void mpeg_fill_buffer(void);
 extern s32 mpeg_get_byte(void);
@@ -65,7 +65,7 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
     s32 Incnt;
     u32 Bfr;
 
-    bp = g_mpeg_cur_layer->block[comp];
+    bp = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp];
 
     if (comp < 4) {
         bp[0] = (dc_dct_pred[0] += mpeg_get_luma_dc_diff()) << 3;
@@ -79,8 +79,8 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
         return;
     }
 
-    Incnt = g_mpeg_cur_layer->Incnt;
-    Bfr = g_mpeg_cur_layer->Bfr;
+    Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+    Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
 
     for (i = 1; ; i++) {
         code = Bfr >> 16;
@@ -109,39 +109,39 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
         Bfr <<= tab->len;
         Incnt -= tab->len;
         if (Incnt <= 24) {
-            if (g_mpeg_system_stream_flag && (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax - 4)) {
+            if (g_mpeg_system_stream_flag && (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax - 4)) {
                 do {
-                    if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax) {
+                    if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax) {
                         mpeg_next_packet();
                     }
                     Bfr |= mpeg_get_byte() << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
-            } else if (g_mpeg_cur_layer->Rdptr < g_mpeg_cur_layer->Rdbfr + 2044) {
+            } else if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr < F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2044) {
                 do {
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             } else {
                 do {
-                    if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+                    if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2048) {
                         mpeg_fill_buffer();
                     }
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             }
         }
 
         if (tab->run == 64) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
             return;
         }
 
         if (tab->run == 65) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
             i += mpeg_get_bits(6);
 
@@ -158,8 +158,8 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
                 val = -val;
             }
 
-            Incnt = g_mpeg_cur_layer->Incnt;
-            Bfr = g_mpeg_cur_layer->Bfr;
+            Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+            Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
         } else {
             i += tab->run;
             val = tab->level;
@@ -169,7 +169,7 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
         }
 
         j = k_mpeg_zigzag_scan[i];
-        val = (val * g_mpeg_cur_layer->quantizer_scale * g_mpeg_cur_layer->intra_quantizer_matrix[j]) >> 3;
+        val = (val * F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale * F5_PTR_GET(g_mpeg_cur_layer, LayerData)->intra_quantizer_matrix[j]) >> 3;
         val = (val - 1) | 1;
         bp[j] = sign ? -val : val;
     }
@@ -184,10 +184,10 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
     u32 Bfr;
     u8 *Rdptr;
 
-    bp = g_mpeg_cur_layer->block[comp];
-    Incnt = g_mpeg_cur_layer->Incnt;
-    Bfr = g_mpeg_cur_layer->Bfr;
-    Rdptr = g_mpeg_cur_layer->Rdptr;
+    bp = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp];
+    Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+    Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
+    Rdptr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr;
 
     for (i = 0; ; i++) {
         code = Bfr >> 16;
@@ -220,26 +220,26 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
         Bfr <<= tab->len;
         Incnt -= tab->len;
         if (Incnt <= 24) {
-            if (g_mpeg_system_stream_flag && (Rdptr >= g_mpeg_cur_layer->Rdmax - 4)) {
-                g_mpeg_cur_layer->Rdptr = Rdptr;
+            if (g_mpeg_system_stream_flag && (Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax - 4)) {
+                F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr = Rdptr;
                 do {
-                    if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax) {
+                    if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax) {
                         mpeg_next_packet();
                     }
                     Bfr |= mpeg_get_byte() << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
-                Rdptr = g_mpeg_cur_layer->Rdptr;
-            } else if (Rdptr < g_mpeg_cur_layer->Rdbfr + 2044) {
+                Rdptr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr;
+            } else if (Rdptr < F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2044) {
                 do {
                     Bfr |= *Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             } else {
                 do {
-                    if (Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+                    if (Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2048) {
                         mpeg_fill_buffer();
-                        Rdptr = g_mpeg_cur_layer->Rdptr;
+                        Rdptr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr;
                     }
                     Bfr |= *Rdptr++ << (24 - Incnt);
                     Incnt += 8;
@@ -248,16 +248,16 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
         }
 
         if (tab->run == 64) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
-            g_mpeg_cur_layer->Rdptr = Rdptr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr = Rdptr;
             return;
         }
 
         if (tab->run == 65) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
-            g_mpeg_cur_layer->Rdptr = Rdptr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr = Rdptr;
 
             i += mpeg_get_bits(6);
 
@@ -274,9 +274,9 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
                 val = -val;
             }
 
-            Incnt = g_mpeg_cur_layer->Incnt;
-            Bfr = g_mpeg_cur_layer->Bfr;
-            Rdptr = g_mpeg_cur_layer->Rdptr;
+            Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+            Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
+            Rdptr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr;
         } else {
             i += tab->run;
             val = tab->level;
@@ -286,7 +286,7 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
         }
 
         j = k_mpeg_zigzag_scan[i];
-        val = (((val << 1) + 1) * g_mpeg_cur_layer->quantizer_scale * g_mpeg_cur_layer->non_intra_quantizer_matrix[j]) >> 4;
+        val = (((val << 1) + 1) * F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale * F5_PTR_GET(g_mpeg_cur_layer, LayerData)->non_intra_quantizer_matrix[j]) >> 4;
         val = (val - 1) | 1;
         bp[j] = sign ? -val : val;
     }
@@ -302,14 +302,14 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
     s32 Incnt;
     u32 Bfr;
 
-    ld1 = (g_mpeg_cur_layer->scalable_mode == 1) ? &g_mpeg_base_layer : g_mpeg_cur_layer;
+    ld1 = (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->scalable_mode == 1) ? &g_mpeg_base_layer : F5_PTR_GET(g_mpeg_cur_layer, LayerData);
     bp = ld1->block[comp];
 
     if (g_mpeg_base_layer.scalable_mode == 1) {
         if (g_mpeg_base_layer.priority_breakpoint < 64) {
-            g_mpeg_cur_layer = &g_mpeg_enhan_layer;
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
         } else {
-            g_mpeg_cur_layer = &g_mpeg_base_layer;
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
         }
     }
 
@@ -330,8 +330,8 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
     bp[0] = val << (3 - g_mpeg_intra_dc_precision);
 
     ncoeff = 0;
-    Incnt = g_mpeg_cur_layer->Incnt;
-    Bfr = g_mpeg_cur_layer->Bfr;
+    Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+    Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
 
     for (i = 1; ; i++) {
         code = Bfr >> 16;
@@ -368,31 +368,31 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
         Bfr <<= tab->len;
         Incnt -= tab->len;
         if (Incnt <= 24) {
-            if (g_mpeg_cur_layer->Rdptr < g_mpeg_cur_layer->Rdbfr + 2044) {
+            if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr < F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2044) {
                 do {
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             } else {
                 do {
-                    if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+                    if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2048) {
                         mpeg_fill_buffer();
                     }
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             }
         }
 
         if (tab->run == 64) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
             return;
         }
 
         if (tab->run == 65) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
             i += mpeg_get_bits(6);
 
@@ -405,8 +405,8 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
                 val = 4096 - val;
             }
 
-            Incnt = g_mpeg_cur_layer->Incnt;
-            Bfr = g_mpeg_cur_layer->Bfr;
+            Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+            Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
         } else {
             i += tab->run;
             val = tab->level;
@@ -421,8 +421,8 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
         ncoeff++;
 
         if (g_mpeg_base_layer.scalable_mode == 1 && ncoeff == g_mpeg_base_layer.priority_breakpoint - 63) {
-            LayerData *tmp = g_mpeg_cur_layer;
-            g_mpeg_cur_layer = &g_mpeg_enhan_layer;
+            LayerData *tmp = F5_PTR_GET(g_mpeg_cur_layer, LayerData);
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
             tmp->Incnt = Incnt;
             tmp->Bfr = Bfr;
             Incnt = g_mpeg_enhan_layer.Incnt;
@@ -441,22 +441,22 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
     s32 Incnt;
     u32 Bfr;
 
-    ld1 = (g_mpeg_cur_layer->scalable_mode == 1) ? &g_mpeg_base_layer : g_mpeg_cur_layer;
+    ld1 = (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->scalable_mode == 1) ? &g_mpeg_base_layer : F5_PTR_GET(g_mpeg_cur_layer, LayerData);
     bp = ld1->block[comp];
 
     if (g_mpeg_base_layer.scalable_mode == 1) {
         if (g_mpeg_base_layer.priority_breakpoint < 64) {
-            g_mpeg_cur_layer = &g_mpeg_enhan_layer;
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
         } else {
-            g_mpeg_cur_layer = &g_mpeg_base_layer;
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
         }
     }
 
     qmat = (comp < 4 || g_mpeg_chroma_format == 1) ? ld1->non_intra_quantizer_matrix : ld1->chroma_non_intra_quantizer_matrix;
 
     ncoeff = 0;
-    Incnt = g_mpeg_cur_layer->Incnt;
-    Bfr = g_mpeg_cur_layer->Bfr;
+    Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+    Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
 
     for (i = 0; ; i++) {
         code = Bfr >> 16;
@@ -489,31 +489,31 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
         Bfr <<= tab->len;
         Incnt -= tab->len;
         if (Incnt <= 24) {
-            if (g_mpeg_cur_layer->Rdptr < g_mpeg_cur_layer->Rdbfr + 2044) {
+            if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr < F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2044) {
                 do {
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             } else {
                 do {
-                    if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+                    if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr >= F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr + 2048) {
                         mpeg_fill_buffer();
                     }
-                    Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                    Bfr |= *F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr++ << (24 - Incnt);
                     Incnt += 8;
                 } while (Incnt <= 24);
             }
         }
 
         if (tab->run == 64) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
             return;
         }
 
         if (tab->run == 65) {
-            g_mpeg_cur_layer->Incnt = Incnt;
-            g_mpeg_cur_layer->Bfr = Bfr;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
+            F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
             i += mpeg_get_bits(6);
 
@@ -526,8 +526,8 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
                 val = 4096 - val;
             }
 
-            Incnt = g_mpeg_cur_layer->Incnt;
-            Bfr = g_mpeg_cur_layer->Bfr;
+            Incnt = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt;
+            Bfr = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr;
         } else {
             i += tab->run;
             val = tab->level;
@@ -542,8 +542,8 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
         ncoeff++;
 
         if (g_mpeg_base_layer.scalable_mode == 1 && ncoeff == g_mpeg_base_layer.priority_breakpoint - 63) {
-            LayerData *tmp = g_mpeg_cur_layer;
-            g_mpeg_cur_layer = &g_mpeg_enhan_layer;
+            LayerData *tmp = F5_PTR_GET(g_mpeg_cur_layer, LayerData);
+            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
             tmp->Incnt = Incnt;
             tmp->Bfr = Bfr;
             Incnt = g_mpeg_enhan_layer.Incnt;

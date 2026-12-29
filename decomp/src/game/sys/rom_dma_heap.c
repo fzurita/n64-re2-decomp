@@ -56,7 +56,7 @@ typedef struct {
     s32 done_mq_addr;
 } RomDmaStartBatchState;
 
-extern void *g_romheap_audio_pool_ptr;
+extern F5_PTR_CELL(void) g_romheap_audio_pool_ptr;
 extern s32 k_romheap_musyx_hooks;
 extern s32 g_romdma_pi_done_mq;
 extern s32 g_romdma_batch_io_mesg;
@@ -71,7 +71,7 @@ extern s32 g_gfx_rsp_fifo_base;
 extern s32 g_romdma_mgr_thread;
 extern s32 g_romdma_pi_cmd_mq;
 extern s32 g_romdma_pi_cmd_mq_buf;
-extern void *g_romheap_head_block;
+extern F5_PTR_CELL(void) g_romheap_head_block;
 extern u8 g_romdma_batch_state[];
 
 extern s32 os_disable_interrupts(void);
@@ -102,7 +102,7 @@ void *romheap_alloc_tagged(u32 size, u16 tag) {
     if (size != 0) {
         mask = os_disable_interrupts();
         size = (size + BIT_MASK_4) & ~ROMHEAP_ALIGN_MASK_U;
-        cur = g_romheap_head_block;
+        cur = F5_PTR_GET(g_romheap_head_block, void);
         best = (MemBlock *)ret;
         while (!(cur->flags & ROMHEAP_FLAG_END)) {
             if ((cur->flags & ROMHEAP_FLAG_FREE) && (cur->size >= size)) {
@@ -134,7 +134,7 @@ void romheap_free_block(RomHeapFreeBlock *block) {
     RomHeapFreeBlock *prev;
     RomHeapFreeBlock *next;
 
-    cur = g_romheap_head_block;
+    cur = F5_PTR_GET(g_romheap_head_block, void);
     prev = NULL;
     while (!(cur->flags & ROMHEAP_FLAG_END)) {
         next = (RomHeapFreeBlock *)((u8 *)cur + cur->size) + 1;
@@ -156,7 +156,7 @@ void romheap_free_block(RomHeapFreeBlock *block) {
 void romheap_init_region(MemBlock *region, s32 size) {
     MemBlock *end;
 
-    g_romheap_head_block = region;
+    F5_PTR_SET(g_romheap_head_block, void, region);
     region->flags = ROMHEAP_FLAG_FREE;
     region->tag = 0;
     region->size = size - ROMHEAP_SENTINEL_BYTES;
@@ -167,9 +167,9 @@ void romheap_init_region(MemBlock *region, s32 size) {
 }
 
 void romheap_init_audio_pool(void) {
-    void **p = &g_romheap_audio_pool_ptr;
+    F5_PTR_CELL(void) *p = &g_romheap_audio_pool_ptr;
     void *t = arena_alloc_top_down(ROMHEAP_AUDIO_POOL_SIZE);
-    *p = t;
+    F5_PTR_SET(*p, void, t);
     romheap_init_region(t, ROMHEAP_AUDIO_POOL_SIZE);
     hwSetHooks(&k_romheap_musyx_hooks);
 }

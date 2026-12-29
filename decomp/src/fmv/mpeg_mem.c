@@ -10,7 +10,7 @@
 extern s32 g_mpeg_arena_offset;
 extern s32 g_mpeg_arena_bank_idx;
 extern s32 g_gfx_zbuf_addr;
-extern u8 *g_mpeg_arena_banks[];
+extern F5_PTR_CELL(u8) g_mpeg_arena_banks[];
 
 void *mpeg_arena_alloc(s32 size) {
     void *ret;
@@ -24,7 +24,7 @@ void *mpeg_arena_alloc(s32 size) {
         g_mpeg_arena_offset = 0;
         g_mpeg_arena_bank_idx += 1;
     }
-    ret = g_mpeg_arena_banks[g_mpeg_arena_bank_idx] + g_mpeg_arena_offset;
+    ret = F5_PTR_GET(g_mpeg_arena_banks[g_mpeg_arena_bank_idx], u8) + g_mpeg_arena_offset;
     g_mpeg_arena_offset += aligned_size;
     return ret;
 }
@@ -41,7 +41,7 @@ void mpeg_arena_init(void) {
     bank_ptr = (u32 *)g_mpeg_arena_banks;
     g_mpeg_arena_offset = 0;
     g_mpeg_arena_bank_idx = 0;
-    g_mpeg_arena_banks[0] = (u8 *)g_gfx_zbuf_addr;
+    F5_PTR_SET(g_mpeg_arena_banks[0], u8, F5_PTR(u8, g_gfx_zbuf_addr));
     do {
         u32 v = *bank_ptr;
         u32 rem = v & MPEG_ARENA_ALIGN_MASK;

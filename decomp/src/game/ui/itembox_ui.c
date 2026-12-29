@@ -146,12 +146,13 @@ typedef union {
     } b;
 } CursorPulseVal;
 
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern GameStateItemBox g_game_state;
 extern BoxWork g_stat_work;
 extern CursorPulseVal g_itembox_cursor_pulse_val;
 extern u16 g_itembox_cursor_pulse_dir;
-extern void (*k_itembox_state_handlers[])(void);
+typedef void (*ItemboxStateHandlerFn)(void);
+extern F5_FPTR_CELL(ItemboxStateHandlerFn) k_itembox_state_handlers[];
 extern MsgWork g_msg_work;
 extern s8 g_stat_work_itembox_cursor_y;
 extern StatItemAttr g_stat_item_attr_tbl[];
@@ -193,7 +194,7 @@ extern void prim_set_semi_trans_line(void *, s32);
 void itembox_transfer_or_stack_item(void);
 void itembox_init_ui_primitives(void);
 
-#define MAX_BUF() ((((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A) >= ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B)) ? ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A) : ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B))
+#define MAX_BUF() (((F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + ITEMBOX_WORK_BUF_OFS_A) >= (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + ITEMBOX_WORK_BUF_OFS_B)) ? (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + ITEMBOX_WORK_BUF_OFS_A) : (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + ITEMBOX_WORK_BUF_OFS_B))
 void itembox_open_fade_in(void) {
     BoxWork *m = &g_stat_work;
     GameStateItemBox *g = &g_game_state;
@@ -247,7 +248,7 @@ void itembox_update_and_draw(void) {
     statdraw_render_msg_box_frame();
     statdraw_render_inv_grid_frame();
     statdraw_render_equip_box();
-    k_itembox_state_handlers[g_stat_work.state]();
+    F5_FPTR_GET(k_itembox_state_handlers[g_stat_work.state], ItemboxStateHandlerFn)();
     statdraw_render_itembox_panel();
     statdraw_render_all_qty_counts();
     statdraw_render_primary_cursor(g->inv_slots[g_stat_work.inv_cursor].flag);
@@ -269,7 +270,7 @@ void itembox_handle_header_input(void) {
 #define LOAD_BOX(slot, idx_expr)                                                                  \
     {                                                                                             \
         u32 _id = g->box_slots[(idx_expr) & BIT_MASK_6].id;                                       \
-        u8 *_base = g_arena_asset_work_buf;                                                       \
+        u8 *_base = F5_PTR_GET(g_arena_asset_work_buf, u8);                                       \
         u32 _c1 = ITEMBOX_WORK_BUF_OFS_B_S32;                                                     \
         u32 _c2 = ITEMBOX_WORK_BUF_OFS_A_S32;                                                     \
         u8 *_a = _base + _c2;                                                                     \
@@ -449,8 +450,8 @@ void itembox_handle_grid_and_list(void) {
 
 #define ICON_BASE()                                                           \
     ({                                                                        \
-        u8 *_b = g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B_S32;         \
-        u8 *_a = g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A_S32;         \
+        u8 *_b = F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_WORK_BUF_OFS_B_S32;         \
+        u8 *_a = F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_WORK_BUF_OFS_A_S32;         \
         if (_a < _b) {                                                        \
             _a = _b;                                                          \
         }                                                                     \
@@ -638,10 +639,10 @@ void itembox_init_ui_primitives(void) {
     s16 z;
     void *ref;
 
-    p6 = (UiTilePrim *)(g_arena_asset_work_buf + ITEMBOX_TILE_BG_OFS);
-    p5 = (UiTilePrim *)(g_arena_asset_work_buf + ITEMBOX_TILE_LINE_OFS);
-    p4 = (UiFt4Prim *)(g_arena_asset_work_buf + ITEMBOX_FT4_SLOT_OFS);
-    p0 = (UiSpritePrim *)(g_arena_asset_work_buf + ITEMBOX_SPRT_PANEL_OFS);
+    p6 = (UiTilePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_TILE_BG_OFS);
+    p5 = (UiTilePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_TILE_LINE_OFS);
+    p4 = (UiFt4Prim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_FT4_SLOT_OFS);
+    p0 = (UiSpritePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_SPRT_PANEL_OFS);
     z = (s16)(((u32)p4 << 1) & 1U);
     i = 25;
     ref = &g_itembox_icon_atlas_tex;

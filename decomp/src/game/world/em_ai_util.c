@@ -78,9 +78,10 @@ typedef struct {
     u8 pad4[4];
     u8 actor_id;
 } EmActorEntry;
+typedef F5_PTR_CELL(EmActorEntry) EmActorPtrCell;
 typedef struct {
     u8 pad[0x1828C];
-    EmActorEntry **actor_list_end;
+    F5_PTR_CELL(EmActorPtrCell) actor_list_end;
 } EmUtilGameState;
 typedef struct {
     s16 vx;
@@ -122,7 +123,7 @@ typedef struct {
 } EmSurfaceYawActor;
 
 extern EmUtilGameState g_game_state;
-extern EmActorEntry *g_actor_ptr_list[];
+extern F5_PTR_CELL(EmActorEntry) g_actor_ptr_list[];
 extern EmVec3sPadded k_em_util_forward_vec;
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
@@ -258,11 +259,11 @@ s32 em_util_classify_range_4(u32 value, u32 thresh0, u32 thresh1, u32 thresh2) {
 }
 
 s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_list, s32 target_id, s32 max_count) {
-    EmActorEntry **p;
+    EmActorPtrCell *p;
     s32 count = 0;
 
-    for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
-        EmActorEntry *e = *p;
+    for (p = g_actor_ptr_list; p != F5_PTR_GET(g_game_state.actor_list_end, EmActorPtrCell); p++) {
+        EmActorEntry *e = F5_PTR_GET(*p, EmActorEntry);
         if ((e->flags & BE_FLAG_ALIVE) && e->actor_id == target_id && e != exclude_actor) {
             count++;
             if (out_list != NULL && max_count != 0) {

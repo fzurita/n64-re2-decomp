@@ -1009,7 +1009,7 @@ typedef struct {
 } CrowReleaseLockGameState;
 typedef struct {
     u8 pad0[0x1828C];
-    CrowActor **enemy_ptr_end;
+    F5_PTR_CELL(F5_PTR_CELL(CrowActor)) enemy_ptr_end;
 } CrowAlertFlockGameState;
 typedef struct {
     s16 x, y, z, pad;
@@ -1052,7 +1052,7 @@ extern s32 k_gte_identity_mtx;
 extern s32 k_crow_damage_state_tbl;
 extern s32 k_crow_event_state_tbl;
 extern s32 k_crow_dead_state_tbl;
-extern CrowActor *g_enemy_ptr_list[];
+extern F5_PTR_CELL(CrowActor) g_enemy_ptr_list[];
 extern s32 k_crow_pl_pecked_state_tbl;
 
 extern void col_resolve_actor_all(CrowUpdateActor *);
@@ -3133,12 +3133,12 @@ void crow_release_attack_lock(CrowActor *actor) {
 }
 
 void crow_alert_flock(s32 flag_mask) {
-    CrowActor **enemy_slot;
+    F5_PTR_CELL(CrowActor) *enemy_slot;
     CrowActor *enemy;
     u16 flags;
 
-    for (enemy_slot = g_enemy_ptr_list; enemy_slot != ((CrowAlertFlockGameState *)g_game_state)->enemy_ptr_end; enemy_slot++) {
-        enemy = *enemy_slot;
+    for (enemy_slot = g_enemy_ptr_list; enemy_slot != F5_PTR_GET(((CrowAlertFlockGameState *)g_game_state)->enemy_ptr_end, F5_PTR_CELL(CrowActor)); enemy_slot++) {
+        enemy = F5_PTR_GET(*enemy_slot, CrowActor);
         if (enemy->enemy_id == EM_ID_CROW) {
             flags = enemy->sub.f.crow_flags;
             if (!(flags & CROW_FLG_ATTACK_LOCK)) {

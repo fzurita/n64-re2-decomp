@@ -714,7 +714,7 @@ extern void title_load_main_graphics(void);
 extern u8 g_game_state[];
 extern u8 g_game_state_hi[];
 extern u8 g_title_menu_sprites[];
-extern void *g_title_sprite_def_ptr;
+extern F5_PTR_CELL(void) g_title_sprite_def_ptr;
 extern u8 g_title_work[];
 void title_init_sprites(void);
 void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 is_closing);
@@ -1422,19 +1422,19 @@ void title_init_sprites(void) {
     u32 i;
     u32 j;
 
-    g_title_sprite_def_ptr = k_title_sprite_defs;
+    F5_PTR_SET(g_title_sprite_def_ptr, void, k_title_sprite_defs);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < TITLE_SPRITE_COUNT; j++) {
             Sprite *sp = &((Sprite (*)[2])g_title_menu_sprites)[j][i];
             sp->rgba.w = TITLE_RGB_NEUTRAL_PACKED;
             sp->rgba.b.b3 = 0;
             sp->tex_info = &g_title_menu_tex_info;
-            sp->pos_x = ((Entry *)g_title_sprite_def_ptr)[j].pos_x;
-            sp->pos_y = ((Entry *)g_title_sprite_def_ptr)[j].pos_y;
-            sp->width = ((Entry *)g_title_sprite_def_ptr)[j].width;
-            sp->height = ((Entry *)g_title_sprite_def_ptr)[j].height;
-            sp->u0 = ((Entry *)g_title_sprite_def_ptr)[j].u0;
-            sp->v0 = ((Entry *)g_title_sprite_def_ptr)[j].v0;
+            sp->pos_x = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].pos_x;
+            sp->pos_y = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].pos_y;
+            sp->width = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].width;
+            sp->height = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].height;
+            sp->u0 = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].u0;
+            sp->v0 = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].v0;
             if (j < TITLE_SPRITE_CLUT_ALT_START) {
                 sp->clut = 0;
             } else if (j == TITLE_SPRITE_CLUT_SPEC_IDX) {
@@ -1445,7 +1445,7 @@ void title_init_sprites(void) {
             } else {
                 sp->clut = TITLE_CLUT_DIM;
             }
-            prim_set_semi_trans_ft4(sp, ((Entry *)g_title_sprite_def_ptr)[j].semi_trans);
+            prim_set_semi_trans_ft4(sp, F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].semi_trans);
         }
     }
     if (((TitleInitSprGameView *)g_game_state)->sys_flags & 1) {
@@ -1470,7 +1470,7 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
             Spr40 *sp = &((Ovl03Dat *)g_title_work)->spr[(i + 1) * 2 + j];
-            MenuTbl *mt = g_title_sprite_def_ptr; u32 val = (i * 2 + j)[mt->items].pos_y;
+            MenuTbl *mt = F5_PTR_GET(g_title_sprite_def_ptr, MenuTbl); u32 val = (i * 2 + j)[mt->items].pos_y;
             {
                 u8 c80 = (u8)(TITLE_RGB_FULL | ((j << 1) & 1U));
                 sp->s.b = c80;

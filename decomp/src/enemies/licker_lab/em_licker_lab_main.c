@@ -373,19 +373,20 @@ typedef struct {
     s16 death_facing_hemi;
 } GameStateBloodAngleView;
 
-typedef s32 (*LickerLabAiFn)();
+typedef s32 (*LickerLabAiFn)(void);
+typedef void (*LickerLabMainStateFn)(void *, s32, s32);
 
 extern SVECTOR k_licker_lab_ceiling_drop_vec;
 extern s32 g_player_pos;
-extern u8 **g_actor_ptr_list[];
-extern void (*k_licker_lab_main_state_tbl[])(void *, s32, s32);
+extern F5_PTR_CELL(u8 *) g_actor_ptr_list[];
+extern F5_FPTR_CELL(LickerLabMainStateFn) k_licker_lab_main_state_tbl[];
 extern s32 g_common_flags;
 extern Chunk32 k_gte_identity_mtx;
 extern u16 k_licker_lab_hp_easy_tbl[];
 extern u16 k_licker_lab_hp_normal_tbl[];
 extern u8 k_licker_lab_init_state_tbl[];
 extern s32 g_licker_lab_active_tongue_id;
-extern LickerLabAiFn k_licker_lab_ai_state_tbl[];
+extern F5_FPTR_CELL(LickerLabAiFn) k_licker_lab_ai_state_tbl[];
 extern s32 g_player_state_word;
 extern Sv4 k_licker_lab_leap_blood_vec;
 extern u8 g_game_state[];
@@ -493,7 +494,7 @@ void licker_lab_update(LickerLabWork *work) {
     SVECTOR head_ofs_rot;
     SVECTOR head_ofs;
     LickerPartSlot *parts;
-    u8 ***pp;
+    F5_PTR_CELL(u8 *) *pp;
 
     parts = work->parts;
     blk_path_update_enemy_route(work, &g_player_pos, 0, 0);
@@ -508,7 +509,7 @@ void licker_lab_update(LickerLabWork *work) {
     if (work->sfx_cooldown != 0) {
         work->sfx_cooldown -= 1;
     }
-    k_licker_lab_main_state_tbl[work->state.b.main](work, work->anim_ptr_a, work->anim_ptr_b);
+    F5_FPTR_GET(k_licker_lab_main_state_tbl[work->state.b.main], LickerLabMainStateFn)(work, work->anim_ptr_a, work->anim_ptr_b);
     licker_lab_set_height_aim_flags(work, work->height_mode);
     if (g_licker_lab_surface_rot_delta.vx != 0 || g_licker_lab_surface_rot_delta.vy != 0 || g_licker_lab_surface_rot_delta.vz != 0) {
         camutil_extract_euler_angles(&work->pos_x, &work->surf_rot_x, &work->local_mtx, &g_licker_lab_surface_rot_delta);
@@ -529,8 +530,8 @@ void licker_lab_update(LickerLabWork *work) {
     root_pos.vz = parts[0].world_z;
     col_update_actor_cylinders(work, &root_pos);
     work->col_slot = INVALID_IDX_U8;
-    for (pp = (u8 ***)g_actor_ptr_list; pp != ((GameStateLickerUpdateView *)g_game_state)->actor_list_end; pp++) {
-        u8 *other = (u8 *)*pp;
+    for (pp = g_actor_ptr_list; pp != (F5_PTR_CELL(u8 *) *)((GameStateLickerUpdateView *)g_game_state)->actor_list_end; pp++) {
+        u8 *other = (u8 *)F5_PTR_GET(*pp, u8 *);
         if ((u8 *)work != other && (*(u32 *)other & BE_FLAG_ALIVE)) {
             col_actor_vs_actor(other, work);
         }
@@ -679,7 +680,7 @@ void licker_lab_init(LickerLabWork *work, s32 anim_a, s32 anim_b) {
 }
 
 void licker_lab_ai_dispatch(LickerLabWork *work) {
-    k_licker_lab_ai_state_tbl[work->state.b.ai]();
+    F5_FPTR_GET(k_licker_lab_ai_state_tbl[work->state.b.ai], LickerLabAiFn)();
 }
 
 void licker_lab_state_leap_slash(LickerLeapSlashWork *work, s32 anim_a, s32 anim_b) {

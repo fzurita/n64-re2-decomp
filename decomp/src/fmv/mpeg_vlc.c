@@ -45,7 +45,7 @@ typedef struct {
 } MpegLayerState;
 
 extern s32 g_mpeg_picture_coding_type;
-extern MpegLayerState *g_mpeg_cur_layer;
+extern F5_PTR_CELL(MpegLayerState) g_mpeg_cur_layer;
 extern s32 g_mpeg_fault_flag;
 extern VLCtab k_mpeg_vlc_pmb_tab0[];
 extern VLCtab k_mpeg_vlc_pmb_tab1[];
@@ -87,26 +87,26 @@ s32 mpeg_get_snr_mb_type(void);
 s32 mpeg_get_macroblock_type(void) {
     s32 ret;
 
-    if (g_mpeg_cur_layer->scalable_mode == MPEG_SCALABLE_SNR) {
+    if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->scalable_mode == MPEG_SCALABLE_SNR) {
         ret = mpeg_get_snr_mb_type();
     } else {
         switch (g_mpeg_picture_coding_type) {
         case MPEG_PIC_TYPE_I:
-            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
+            if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
                 ret = mpeg_get_i_spatial_mb_type();
             } else {
                 ret = mpeg_get_i_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_P:
-            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
+            if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
                 ret = mpeg_get_p_spatial_mb_type();
             } else {
                 ret = mpeg_get_p_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_B:
-            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
+            if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
                 ret = mpeg_get_b_spatial_mb_type();
             } else {
                 ret = mpeg_get_b_macroblock_type();

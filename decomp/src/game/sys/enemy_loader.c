@@ -286,9 +286,9 @@ extern s32 g_em_slot1_moth_entry;
 extern s32 g_em_slot1_larva_entry;
 extern s32 g_em_slot1_cutscene_ent_entry;
 extern s32 g_em_slot1_event_ent_entry;
-extern u8 *k_em_overlay_slot_tables[2];
+extern F5_PTR_CELL(u8) k_em_overlay_slot_tables[2];
 extern u8 g_game_state[];
-extern EmOvlRelocPatch *g_gfx_bg_zbuf_scratch_addr;
+extern F5_PTR_CELL(EmOvlRelocPatch) g_gfx_bg_zbuf_scratch_addr;
 
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern s32 rom_archive_load_entry_sync(s32, void *, s32, void *);
@@ -713,7 +713,7 @@ s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
     if (comp_size != 0) {
         if (comp_size != src_seg->dst_end - src_seg->dst_start) {
             s32 ret;
-            zlib_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr);
+            zlib_stream_open_at(&buf, (s32)F5_PTR_ADDR(F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch)));
             zlib_inflate_buffer(&buf, src_seg->rom_src, F5_PTR(u8, dst_seg->dst_start), src_seg->comp_size);
             ret = buf.out_size;
             zlib_stream_close(&buf, 2);
@@ -770,20 +770,20 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
     if (id == EM_ID_IVY_PURPLE) {
         id = EM_ID_IVY;
     }
-    r0 = rom_get_segment_entry(k_em_overlay_slot_tables[0][id - EM_ID_ZOMBIE_COP]);
+    r0 = rom_get_segment_entry(F5_PTR_GET(k_em_overlay_slot_tables[0], u8)[id - EM_ID_ZOMBIE_COP]);
     if (slot == 0) {
-        em_mgr_load_overlay_bin(r0, r0);
+        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlDstSeg *)r0);
         return;
     }
-    r1 = rom_get_segment_entry(k_em_overlay_slot_tables[slot][id - EM_ID_ZOMBIE_COP]);
+    r1 = rom_get_segment_entry(F5_PTR_GET(k_em_overlay_slot_tables[slot], u8)[id - EM_ID_ZOMBIE_COP]);
     if (r1->vram_end != r1->vram_start) {
         s32 i, cnt, pos;
         EmOvlRelocPatch *pp;
-        em_mgr_load_overlay_bin(r0, r1);
-        romdma_read_sync_swapped_args(r1->rom_src, g_gfx_bg_zbuf_scratch_addr, r1->data_size);
+        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlDstSeg *)r1);
+        romdma_read_sync_swapped_args(r1->rom_src, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch), r1->data_size);
         pos = 0;
         cnt = r1->data_size >> 2;
-        pp = g_gfx_bg_zbuf_scratch_addr;
+        pp = F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch);
         for (i = 0; i < cnt; i++) {
             pos += pp[i].off;
             r1->vram_start[pos] = pp[i].val;

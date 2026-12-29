@@ -949,7 +949,7 @@ extern void t64rq_bind_primary_tex_variant(void *, void *, s32);
 extern void camutil_extract_euler_angles(s32 *, void *, void *, Vec3s *);
 extern u8 g_game_state[];
 extern u8 g_omodel_array[];
-extern void *g_actor_ptr_list[];
+extern F5_PTR_CELL(void) g_actor_ptr_list[];
 extern u8 g_player_actor[];
 extern u32 g_sca_query_hit_flags;
 extern OmodelClampVec4 k_omodel_clamp_default_vec;
@@ -962,7 +962,7 @@ void col_clamp_omodel_x(OmodelClampActor *actor, OmodelClampBox *box_obj, s32 dx
 void col_clamp_omodel_z(OmodelClampActor *actor, OmodelClampBox *box_obj, s32 dz, s32 limit_z);
 OmodelStandingObj *col_find_standing_omodel(OmodelStandingActor *actor, OmodelStandingBounds *bounds);
 s32 col_point_vs_omodel(Vec3i *pos, BoxObj *omodel, s32 margin_xz, s32 check_y);
-s32 col_pos_vs_all_actors(s32 pos_ptr, s32 *self_actor);
+s32 col_pos_vs_all_actors(void *pos_ptr, s32 *self_actor);
 void omodel_tex_anim_step(OmodelTexAnimCtrl *ctrl, s16 *out_uv_ofs, s32 mode);
 void omodel_tex_anim_alt_noop(void *ctrl, void *out_slot, s32 mode);
 void omodel_tip_fall_update(OmodelTipFallObj *omodel);
@@ -1182,31 +1182,31 @@ void col_update_actor_cylinders(OmodelCylinderOwner *actor, VECTOR *base_pos) {
 
 void col_resolve_actor_all(OmodelResolveActor *actor) {
 
-    OmodelResolveActor **p;
+    F5_PTR_CELL(OmodelResolveActor) *p;
 
-    col_update_actor_cylinders(actor, &actor->pos_x);
+    col_update_actor_cylinders((OmodelCylinderOwner *)actor, (VECTOR *)&actor->pos_x);
     actor->last_hit_actor = INVALID_IDX_U8;
-    for (p = (OmodelResolveActor **)g_actor_ptr_list; p != ((OmodelResolveGameState *)g_game_state)->actor_list_end; p++) {
-        OmodelResolveActor *o = *p;
+    for (p = (F5_PTR_CELL(OmodelResolveActor) *)g_actor_ptr_list; p != (F5_PTR_CELL(OmodelResolveActor) *)((OmodelResolveGameState *)g_game_state)->actor_list_end; p++) {
+        OmodelResolveActor *o = F5_PTR_GET(*p, OmodelResolveActor);
         if (actor != o && (o->flags & 1)) {
-            col_actor_vs_actor(o, actor);
+            col_actor_vs_actor((OmodelActorColObj *)o, (OmodelActorColObj *)actor);
         }
     }
 }
 
 void col_resolve_actor_mask(OmodelMaskActor *actor) {
 
-    OmodelMaskActor **p;
+    F5_PTR_CELL(OmodelMaskActor) *p;
     u32 bit;
     u16 flags;
 
-    col_update_actor_cylinders(actor, &actor->pos_x);
+    col_update_actor_cylinders((OmodelCylinderOwner *)actor, (VECTOR *)&actor->pos_x);
     bit = S16_SIGN_BIT;
     actor->last_hit_actor = INVALID_IDX_U8;
     flags = 0;
-    for (p = (OmodelMaskActor **)g_actor_ptr_list; p != ((OmodelMaskGameState *)g_game_state)->actor_list_end; p++) {
-        OmodelMaskActor *o = *p;
-        if (actor != o && (o->flags & 1) && col_actor_vs_actor(o, actor) != 0) {
+    for (p = (F5_PTR_CELL(OmodelMaskActor) *)g_actor_ptr_list; p != (F5_PTR_CELL(OmodelMaskActor) *)((OmodelMaskGameState *)g_game_state)->actor_list_end; p++) {
+        OmodelMaskActor *o = F5_PTR_GET(*p, OmodelMaskActor);
+        if (actor != o && (o->flags & 1) && col_actor_vs_actor((OmodelActorColObj *)o, (OmodelActorColObj *)actor) != 0) {
             flags |= bit;
         }
         bit >>= 1;
@@ -1492,11 +1492,11 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
         pos.y = pl->pos_y - FLOOR_HEIGHT_STEP;
         pos.z = sv.vz + pl->pos_z;
         res = sca_check_actor_collision(&pos, 0, 1 << pl->floor_no, SCA_COL_MASK_CLIMB_PL);
-        om = col_find_climb_omodel(pl);
+        om = (OmodelClimbEntry *)col_find_climb_omodel((OmodelFindClimbObj *)pl);
         if ((res & 2) || om != NULL) {
             if (pos.y >= (s16)sca_query_floor_ceil_y(&pos, pl->col_size_x, SCA_COL_MASK_CLIMB_PL, 0)) {
                 if (!(g_sca_query_hit_flags & 1)) {
-                    if (col_pos_vs_all_actors(&pos, pl) == 0) {
+                    if (col_pos_vs_all_actors(&pos, (s32 *)pl) == 0) {
                         if (om != NULL) {
                             pl->standing_omodel = om;
                         } else {
@@ -1528,13 +1528,13 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
             for (om2 = (OmodelClimbEntry *)g_omodel_array; om2 < ((OmodelPlayerGameState *)g_game_state)->omodel_end; om2++) {
                 if (om2->flags & 1) {
                     if (!(om2->flags & 2) && om2 != pl->standing_omodel) {
-                        if (col_point_vs_omodel(&pos, om2, pl->col_size_x, 1) != 0) {
+                        if (col_point_vs_omodel((Vec3i *)&pos, (BoxObj *)om2, pl->col_size_x, 1) != 0) {
                             return 0;
                         }
                         {
                             s16 saved_y = pos.y;
                             pos.y = pl->pos_y;
-                            if (col_point_vs_omodel(&pos, om2, pl->col_size_x, 1) != 0) {
+                            if (col_point_vs_omodel((Vec3i *)&pos, (BoxObj *)om2, pl->col_size_x, 1) != 0) {
                                 return 0;
                             }
                             pos.y = saved_y;
@@ -1542,7 +1542,7 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
                     }
                 }
             }
-            if (col_pos_vs_all_actors(&pos, pl) == 0) {
+            if (col_pos_vs_all_actors(&pos, (s32 *)pl) == 0) {
                 if (pl->standing_omodel != NULL) {
                     pl->standing_omodel = NULL;
                 }
@@ -1583,7 +1583,7 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
         hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, SCA_COL_MASK_ENEMY);
     }
 
-    if ((hit & 2) && actor->floor_no < COL_MAX_FLOOR_NO && v.y.l >= (s16)sca_query_floor_ceil_y(&v, actor->col_size_x, actor->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, actor) == 0) {
+    if ((hit & 2) && actor->floor_no < COL_MAX_FLOOR_NO && v.y.l >= (s16)sca_query_floor_ceil_y(&v, actor->col_size_x, actor->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, (s32 *)actor) == 0) {
         if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & SYS_FLAG_PARTNER_ACTIVE) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
             actor->sub_state = 8;
         } else if (actor->sub_state == 4) {
@@ -1619,19 +1619,19 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
             if (p->flags & 1) {
                 if (!(p->flags & 2) && p != actor->standing_omodel) {
                     s16 old_y;
-                    if (col_point_vs_omodel(&v, p, actor->col_size_x, 1) != 0) {
+                    if (col_point_vs_omodel((Vec3i *)&v, (BoxObj *)p, actor->col_size_x, 1) != 0) {
                         return 0;
                     }
                     old_y = v.y.w.l;
                     v.y.l = actor->pos_y;
-                    if (col_point_vs_omodel(&v, p, actor->col_size_x, 1) != 0) {
+                    if (col_point_vs_omodel((Vec3i *)&v, (BoxObj *)p, actor->col_size_x, 1) != 0) {
                         return 0;
                     }
                     v.y.l = old_y;
                 }
             }
         }
-        if (col_pos_vs_all_actors(&v, actor) == 0) {
+        if (col_pos_vs_all_actors(&v, (s32 *)actor) == 0) {
             if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & SYS_FLAG_PARTNER_ACTIVE) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
                 actor->sub_state = 8;
             } else if (actor->sub_state == 4) {
@@ -1699,7 +1699,7 @@ OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *actor) {
     OmodelFindClimbObj *p;
 
     for (p = (OmodelFindClimbObj *)g_omodel_array; p < ((OmodelFindClimbGameState *)g_game_state)->omodel_end; p++) {
-        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) == OMODEL_FLAG_CLIMBABLE_ACT && actor->floor_no == p->floor_no && actor->standing_omodel != p && col_check_climb_contact(actor, p) != 0) {
+        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) == OMODEL_FLAG_CLIMBABLE_ACT && actor->floor_no == p->floor_no && actor->standing_omodel != p && col_check_climb_contact((OmodelClimbContactObj *)actor, (OmodelClimbContactObj *)p) != 0) {
             return p;
         }
     }
@@ -1732,7 +1732,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
         return;
     }
     b0 = &actor->box;
-    actor->standing_omodel = col_find_standing_omodel(actor, b0);
+    actor->standing_omodel = (OmodelClampActor *)col_find_standing_omodel((OmodelStandingActor *)actor, (OmodelStandingBounds *)b0);
     if (actor->standing_omodel != omodel) {
         return;
     }
@@ -1944,7 +1944,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
         actor->pz = new_z;
         b0->z += new_z - old_z;
     }
-    actor->standing_omodel = col_find_standing_omodel(actor, b0);
+    actor->standing_omodel = (OmodelClampActor *)col_find_standing_omodel((OmodelStandingActor *)actor, (OmodelStandingBounds *)b0);
 }
 
 void col_clamp_omodel_x(OmodelClampActor *actor, OmodelClampBox *box_obj, s32 dx, s32 limit_x) {
@@ -2114,16 +2114,16 @@ s32 col_point_vs_omodel(Vec3i *pos, BoxObj *omodel, s32 margin_xz, s32 check_y) 
     return 1;
 }
 
-s32 col_pos_vs_all_actors(s32 pos_ptr, s32 *self_actor) {
+s32 col_pos_vs_all_actors(void *pos_ptr, s32 *self_actor) {
 
-    s32 **p;
+    F5_PTR_CELL(s32) *p;
 
     if (*self_actor & 2) {
         return 0;
     }
-    for (p = (s32 **)g_actor_ptr_list; p != ((OmodelPosAllGameState *)g_game_state)->actor_list_end; p++) {
-        s32 *e = *p;
-        if (self_actor != e && (*e & 1) && col_pos_vs_actor(pos_ptr, self_actor, e) != 0) {
+    for (p = (F5_PTR_CELL(s32) *)g_actor_ptr_list; p != (F5_PTR_CELL(s32) *)((OmodelPosAllGameState *)g_game_state)->actor_list_end; p++) {
+        s32 *e = F5_PTR_GET(*p, s32);
+        if (self_actor != e && (*e & 1) && col_pos_vs_actor((Vec32 *)pos_ptr, (OmodelPosColActor *)self_actor, (OmodelPosColActor *)e) != 0) {
             return 1;
         }
     }
@@ -2268,7 +2268,7 @@ void omodel_tex_anim_update(void) {
         do {
             void *a1 = &p->slots[slot_idx];
             if (p->flags & OMODEL_TEX_ANIM_ACTIVE) {
-                omodel_tex_anim_step(p, a1, p->flags & ~OMODEL_TEX_ANIM_ACTIVE);
+                omodel_tex_anim_step((OmodelTexAnimCtrl *)p, a1, p->flags & ~OMODEL_TEX_ANIM_ACTIVE);
             } else if (p->flags & OMODEL_TEX_ANIM_ALT) {
                 omodel_tex_anim_alt_noop(p, a1, p->flags & ~OMODEL_TEX_ANIM_ALT);
             }
@@ -2348,34 +2348,34 @@ void omodel_update_all(void) {
     for (p = g->omodel_array; p != g->omodel_end; p++) {
         if (p->flags & 1) {
             if (p->model_type == 2) {
-                omodel_tip_fall_update(p);
+                omodel_tip_fall_update((OmodelTipFallObj *)p);
             }
-            omodel_update_bounds(p);
+            omodel_update_bounds((OmodelBoundsObj *)p);
             p->floor_no = p->pos_y / FLOOR_HEIGHT_NEG;
             if (g->player_sub_state != 1 && g->player_sub_state != PL_SUB_STATE_PUSH_ALT && g->player_sub_state != 2) {
                 p->push_timer = 0;
             }
             for (ep = g->enemy_ptr_list; ep != g->actor_list_end; ep++) {
                 if ((*ep)->flags & 1) {
-                    col_actor_vs_omodel(*ep, p, 0);
+                    col_actor_vs_omodel((OmodelActorVsObj *)*ep, (OmodelActorVsObj *)p, 0);
                 }
             }
             if (p->flags & OMODEL_FLAG_AUTO_PUSH) {
-                col_actor_vs_omodel(g->player_actor_buf, p, 1);
+                col_actor_vs_omodel((OmodelActorVsObj *)g->player_actor_buf, (OmodelActorVsObj *)p, 1);
             } else if (p != g->player_standing_omodel) {
-                if (col_actor_vs_omodel((s32 *)g_player_actor, p, 2) != 0) {
+                if (col_actor_vs_omodel((OmodelActorVsObj *)g_player_actor, (OmodelActorVsObj *)p, 2) != 0) {
                     hit_cnt++;
                     if (g->player_floor_no == p->floor_no) {
-                        if (col_check_push_contact((s32 *)g_player_actor, p) != 0) {
+                        if (col_check_push_contact((OmodelPushActor *)g_player_actor, (OmodelPushActor *)p) != 0) {
                             hit_obj = p;
                         }
                     }
                 }
             } else {
-                col_clamp_on_omodel(g->player_actor_buf, p);
+                col_clamp_on_omodel((OmodelClampActor *)g->player_actor_buf, (OmodelClampActor *)p);
             }
             if (p->model_type == 2 && p->tip_state == 0 && (sca_check_object_collision(p, SCA_COL_MASK_OMODEL, SCA_OBJ_CHECK_TIP_EDGE) & 4)) {
-                omodel_init_tip_dir(p);
+                omodel_init_tip_dir((OmodelTipDirObj *)p);
                 p->tip_state = 1;
             }
         }
@@ -2391,7 +2391,7 @@ void omodel_update_all(void) {
                 p->push_timer++;
                 if (p->push_timer >= 6) {
                     OmodelUpdateObj *q;
-                    col_actor_vs_omodel(g->player_actor_buf, p, 1);
+                    col_actor_vs_omodel((OmodelActorVsObj *)g->player_actor_buf, (OmodelActorVsObj *)p, 1);
                     if (sca_check_object_collision(p, SCA_COL_MASK_OMODEL, 0) & 1) {
                         p->push_timer = 0;
                         goto restore;
@@ -2399,12 +2399,12 @@ void omodel_update_all(void) {
                     hit_cnt = 0;
                     for (ep = g->enemy_ptr_list; ep != g->actor_list_end; ep++) {
                         if ((*ep)->flags & 1) {
-                            hit_cnt += col_actor_vs_omodel(*ep, p, 1);
+                            hit_cnt += col_actor_vs_omodel((OmodelActorVsObj *)*ep, (OmodelActorVsObj *)p, 1);
                         }
                     }
                     for (q = g->omodel_array; q != g->omodel_end; q++) {
                         if (p != q && (q->flags & 1)) {
-                            hit_cnt += col_omodel_vs_omodel(q, p);
+                            hit_cnt += col_omodel_vs_omodel((OmodelBoxObj *)q, (OmodelBoxObj *)p);
                         }
                     }
                     if (hit_cnt != 0) {
@@ -2420,7 +2420,7 @@ void omodel_update_all(void) {
                 restore:
                     p->pos_x.w = sx;
                     p->pos_z.w = sz;
-                    omodel_update_bounds(p);
+                    omodel_update_bounds((OmodelBoundsObj *)p);
                     sca_check_object_collision(p, SCA_COL_MASK_OMODEL, 0);
                 }
             }
@@ -2429,7 +2429,7 @@ void omodel_update_all(void) {
 
     for (p = g->omodel_array; p != g->omodel_end; p++) {
         if (p->flags & 1) {
-            col_actor_vs_omodel(g->player_actor_buf, p, 0);
+            col_actor_vs_omodel((OmodelActorVsObj *)g->player_actor_buf, (OmodelActorVsObj *)p, 0);
         }
         p->prev_col_x = p->col_x_lo;
         p->prev_col_z = p->col_z_lo;

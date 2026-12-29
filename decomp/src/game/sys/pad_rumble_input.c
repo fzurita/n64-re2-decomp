@@ -177,8 +177,8 @@ extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
 extern RumbleResetSlot g_pad_rumble_small_queue[];
 extern RumbleResetSlot g_pad_rumble_large_queue[];
-extern void *g_pad_rumble_small_cur_slot;
-extern void *g_pad_rumble_large_cur_slot;
+extern F5_PTR_CELL(void) g_pad_rumble_small_cur_slot;
+extern F5_PTR_CELL(void) g_pad_rumble_large_cur_slot;
 
 extern void pad_ring_poll_all(void *);
 extern PadHandle *pad_ring_get_port(void *, u32);
@@ -512,13 +512,13 @@ void pad_rumble_add_small(s32 duration, s32 delay) {
     RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
-        g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue);
-        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->active = 1;
-        p = (RumbleSmallSlot *)g_pad_rumble_small_cur_slot;
+        F5_PTR_SET(g_pad_rumble_small_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue));
+        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->active = 1;
+        p = F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot);
         p->duty = (duration != 0);
         p->duration = duration;
-        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->delay = delay;
-        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->ramp_step = 0;
+        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->delay = delay;
+        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->ramp_step = 0;
     }
 }
 
@@ -526,25 +526,25 @@ void pad_rumble_add_large(s32 duration, s32 duty, s32 delay) {
     RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
-        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
-        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->active = 1;
-        p = (RumbleLargeSlot *)g_pad_rumble_large_cur_slot;
+        F5_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->active = 1;
+        p = F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot);
         p->duty = duty;
         p->duration = duration;
-        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->delay = delay;
-        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->ramp_step = 0;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->delay = delay;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_ramp(s32 duration, s32 start_duty, s32 end_duty, s32 delay) {
     g_pad_rumble_active_flag = 1;
     if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U && duration != 0) {
-        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->active = 1;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->duration = duration;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->delay = delay;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = start_duty << RUMBLE_RAMP_SHIFT;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((end_duty - start_duty) << RUMBLE_RAMP_SHIFT) / duration;
+        F5_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->active = 1;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->duration = duration;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->delay = delay;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_accum = start_duty << RUMBLE_RAMP_SHIFT;
+        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_step = ((end_duty - start_duty) << RUMBLE_RAMP_SHIFT) / duration;
     }
 }
 
@@ -563,8 +563,8 @@ void pad_rumble_reset_all(void) {
         idx += 1;
         small_slot += 1;
     } while (idx < RUMBLE_QUEUE_RESET_CNT);
-    g_pad_rumble_small_cur_slot = g_pad_rumble_small_queue;
-    g_pad_rumble_large_cur_slot = g_pad_rumble_large_queue;
+    F5_PTR_SET(g_pad_rumble_small_cur_slot, void, g_pad_rumble_small_queue);
+    F5_PTR_SET(g_pad_rumble_large_cur_slot, void, g_pad_rumble_large_queue);
     g_n64_sched_rumble_duty[1] = 0;
     g_n64_sched_rumble_duty[0] = 0;
 }

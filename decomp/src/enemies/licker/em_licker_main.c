@@ -271,9 +271,11 @@ typedef struct {
 } LickerClimbGameState;
 typedef s32 (*LickerAiStateFn)();
 
+typedef void (*LickerMainStateFn)(LickerUpdateActor *, s32, s32);
+
 extern s32 g_player_pos;
-extern LickerUpdateActor *g_actor_ptr_list[];
-extern void (*k_licker_main_state_tbl[])(LickerUpdateActor *, s32, s32);
+extern F5_PTR_CELL(LickerUpdateActor) g_actor_ptr_list[];
+extern F5_FPTR_CELL(LickerMainStateFn) k_licker_main_state_tbl[];
 extern s32 g_player_actor;
 extern s32 g_common_flags;
 extern Chunk32 k_gte_identity_mtx;
@@ -282,7 +284,7 @@ extern u16 k_licker_hp_easy_tbl[];
 extern u8 k_licker_init_floor_state_tbl[];
 extern u8 k_licker_init_ceil_state_tbl[];
 extern s32 g_licker_active_tongue_id;
-extern LickerAiStateFn k_licker_ai_state_tbl[];
+extern F5_FPTR_CELL(LickerAiStateFn) k_licker_ai_state_tbl[];
 extern s32 k_licker_wall_edge_probe;
 extern u8 g_game_state[];
 extern SVECTOR k_licker_ceiling_drop_vec;
@@ -390,7 +392,7 @@ void licker_update(LickerUpdateActor *actor) {
     LickerRotVec sv1;
     LickerRotVec sv2;
     LickerPartPos *p;
-    LickerUpdateActor **wp;
+    F5_PTR_CELL(LickerUpdateActor) *wp;
 
     p = actor->parts;
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
@@ -408,7 +410,7 @@ void licker_update(LickerUpdateActor *actor) {
         actor->atk_cooldown--;
     }
 
-    k_licker_main_state_tbl[actor->main_state](actor, actor->anim_hdr, actor->anim_data);
+    F5_FPTR_GET(k_licker_main_state_tbl[actor->main_state], LickerMainStateFn)(actor, actor->anim_hdr, actor->anim_data);
     licker_set_height_aim_flags(actor, actor->stance_mode);
 
     if (g_licker_surface_rot_delta.vx != 0 || g_licker_surface_rot_delta.vy != 0 || g_licker_surface_rot_delta.vz != 0) {
@@ -433,9 +435,9 @@ void licker_update(LickerUpdateActor *actor) {
     col_update_actor_cylinders(actor, &v1);
 
     actor->col_hit_id = INVALID_IDX_U8;
-    for (wp = g_actor_ptr_list; wp != ((LickerUpdateGameState *)g_game_state)->actor_list_end; wp++) {
-        if (actor != *wp && ((*wp)->flags & 1)) {
-            col_actor_vs_actor(*wp, actor);
+    for (wp = g_actor_ptr_list; wp != (F5_PTR_CELL(LickerUpdateActor) *)((LickerUpdateGameState *)g_game_state)->actor_list_end; wp++) {
+        if (actor != F5_PTR_GET(*wp, LickerUpdateActor) && (F5_PTR_GET(*wp, LickerUpdateActor)->flags & 1)) {
+            col_actor_vs_actor(F5_PTR_GET(*wp, LickerUpdateActor), actor);
         }
     }
 
@@ -689,7 +691,7 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
 }
 
 void licker_ai_dispatch(LickerAmbushActor *actor) {
-    k_licker_ai_state_tbl[actor->state.parts.sub_mode]();
+    F5_FPTR_GET(k_licker_ai_state_tbl[actor->state.parts.sub_mode], LickerAiStateFn)();
 }
 
 void licker_state_climb_wall(LickerClimbActor *actor) {

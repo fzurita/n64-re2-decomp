@@ -127,13 +127,13 @@ extern s32 g_pc_rodem_stream_done_flag;
 extern u8 g_pc_rodem_task_state;
 extern u8 g_pc_rodem_prev_state;
 extern u8 g_pc_rodem_state;
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern PcTermSpriteDef k_pc_term_sprite_defs[0x16C];
 extern s32 g_pc_term_font_tex;
 extern s32 g_pad_menu_mode_stack;
 extern u8 g_game_state[];
 extern ScreenFadeCtrlOpenView g_screen_fade_ctrl;
-extern void *g_pc_term_work_ptr;
+extern F5_PTR_CELL(void) g_pc_term_work_ptr;
 
 extern s32 pc_term_read_input_line(s32, s32);
 extern s32 pc_term_update_window_anim(void);
@@ -158,7 +158,7 @@ void pc_rodem_registry_task(void) {
     PcTermWorkRodemView *w;
     s32 state;
 
-    w = (PcTermWorkRodemView *)g_pc_term_work_ptr;
+    w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRodemView);
     if (pc_term_update_window_anim() == 0) {
         switch (g_pc_rodem_task_state) {
         case RODEM_INPUT_CONFIRM:
@@ -184,8 +184,8 @@ void pc_rodem_registry_task(void) {
         state = ((GameStateRodemView *)g_game_state)->pc_sub_state;
         switch (state) {
         case RODEM_STEP_INIT:
-            g_pc_term_work_ptr = ((GameStateRodemView *)g_game_state)->work_heap_ptr;
-            w = (PcTermWorkRodemView *)g_pc_term_work_ptr;
+            F5_PTR_SET(g_pc_term_work_ptr, void, ((GameStateRodemView *)g_game_state)->work_heap_ptr);
+            w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRodemView);
             ((GameStateRodemView *)g_game_state)->work_heap_ptr = w + 1;
             if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
                 pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 0);
@@ -307,8 +307,8 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
     u32 i;
 
     g_screen_fade_ctrl.fade_mode = 0;
-    p = (PcTermWorkOpenView *)g_pc_term_work_ptr;
-    prim_load_rom_tex(g_arena_asset_work_buf + RODEM_FONT_WORK_OFFSET, &g_pc_term_font_tex, RODEM_FONT_ROM_ID, 1);
+    p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkOpenView);
+    prim_load_rom_tex(F5_PTR_GET(g_arena_asset_work_buf, u8) + RODEM_FONT_WORK_OFFSET, &g_pc_term_font_tex, RODEM_FONT_ROM_ID, 1);
     g_screen_fade_ctrl.fade_mode = 0;
     pc_term_clear_screen_buf();
     for (i = 0; i < RODEM_SPRITE_COUNT; i++) {
@@ -335,7 +335,7 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
 }
 
 void pc_term_close_session(s32 play_close_anim) {
-    PcTermWorkCloseView *p = (PcTermWorkCloseView *)g_pc_term_work_ptr;
+    PcTermWorkCloseView *p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkCloseView);
 
     if (play_close_anim != 0) {
         sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_CLOSE, NULL);

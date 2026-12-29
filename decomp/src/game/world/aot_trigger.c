@@ -581,26 +581,28 @@ typedef struct {
     FlrRdtHeader *rdt_hdr;
 } FlrFootstepGameState;
 
+typedef s32 (*AotHandlerFn)(void *);
+
 extern u8 g_game_state[];
 extern u8 g_msg_work[];
 extern u8 g_gameloop_ctrl[];
-extern void *g_aot_cur_entry_ptr;
+extern F5_PTR_CELL(void) g_aot_cur_entry_ptr;
 extern u32 g_gameloop_saved_status_flags;
 extern u8 g_stat_work_screen_mode;
-extern s32 (*k_aot_handler_table[])(void *);
+extern F5_FPTR_CELL(AotHandlerFn) k_aot_handler_table[];
 extern s32 g_aot_saved_hit_idx_a;
 extern s32 g_aot_saved_hit_idx_b;
 extern u16 g_aot_saved_hit_idx_a_lo;
 extern u16 g_aot_saved_hit_idx_b_lo;
 extern s32 g_aot_discard_key_slot;
-extern s32 k_scd_flag_bank_ptrs;
+extern F5_PTR_CELL(u8) k_scd_flag_bank_ptrs[];
 extern u8 g_stat_work_itembox_id;
 extern s16 g_aot_itembox_lid_vel;
 extern s16 g_aot_itembox_lid_accel;
-extern AotItemBoxModel *g_aot_itembox_omodel_ptr;
+extern F5_PTR_CELL(AotItemBoxModel) g_aot_itembox_omodel_ptr;
 extern s32 g_aot_lockpick_item_slot;
-extern AotRewardCmd *g_aot_lockpick_reward_cmd;
-extern u8 *g_aot_lockpick_saved_scd_ptr;
+extern F5_PTR_CELL(AotRewardCmd) g_aot_lockpick_reward_cmd;
+extern F5_PTR_CELL(u8) g_aot_lockpick_saved_scd_ptr;
 extern AotPlayerActorRef g_player_actor;
 extern AotUpdateActor g_omodel_array[];
 
@@ -645,7 +647,7 @@ s32 aot_check_actor_triggers(AotTriggerActor *actor, s32 sat_mask, s32 action_fl
     if (total != 0) {
         idx = 0;
         do {
-            g_aot_cur_entry_ptr = aot = ((AotTriggerGameState *)g_game_state)->aot_ptrs[idx++];
+            F5_PTR_SET(g_aot_cur_entry_ptr, void, aot = ((AotTriggerGameState *)g_game_state)->aot_ptrs[idx++]);
             if (aot != NULL) {
                 g_aot_saved_hit_idx_a = ((AotTriggerGameState *)g_game_state)->front_hit_aot;
                 g_aot_saved_hit_idx_b = ((AotTriggerGameState *)g_game_state)->body_hit_aot;
@@ -705,17 +707,17 @@ hit:
                                 if (aot->sce_type != 0) {
                                     actor->hit_aot_idx = idx - 1;
                                     if (aot->sat_flags & AOT_SAT_IS_QUAD) {
-                                        return k_aot_handler_table[aot->sce_type](aot->quad_payload);
+                                        return F5_FPTR_GET(k_aot_handler_table[aot->sce_type], AotHandlerFn)(aot->quad_payload);
                                     } else {
-                                        return k_aot_handler_table[aot->sce_type](&aot->x2);
+                                        return F5_FPTR_GET(k_aot_handler_table[aot->sce_type], AotHandlerFn)(&aot->x2);
                                     }
                                 }
                             } else {
                                 actor->hit_aot_idx = idx - 1;
                                 if (aot->sat_flags & AOT_SAT_IS_QUAD) {
-                                    k_aot_handler_table[aot->sce_type](aot->quad_payload);
+                                    F5_FPTR_GET(k_aot_handler_table[aot->sce_type], AotHandlerFn)(aot->quad_payload);
                                 } else {
-                                    k_aot_handler_table[aot->sce_type](&aot->x2);
+                                    F5_FPTR_GET(k_aot_handler_table[aot->sce_type], AotHandlerFn)(&aot->x2);
                                 }
                             }
                         }
@@ -818,7 +820,7 @@ s32 aot_exec_item_pickup(AotPickupParam *param) {
     s32 t;
 
     ((AotPickupMsgWork *)g_msg_work)->msg_item_id = val;
-    t = (s32)g_aot_cur_entry_ptr;
+    t = (s32)F5_PTR_ADDR(F5_PTR_GET(g_aot_cur_entry_ptr, void));
     ((AotPickupGameState *)g_game_state)->pickup_item_id = val;
     ((AotPickupGameState *)g_game_state)->cur_pickup_aot = t;
     if ((((AotPickupGameState *)g_game_state)->system_flg & AOT_SYS_FLG_EASY_INK) && val == AOT_ITEM_INK_RIBBON) {
@@ -858,7 +860,7 @@ s32 aot_exec_flag_chg(AotFlagChgParam *param) {
     u16 bit_idx;
 
     bit_idx = param->bit_idx;
-    flag_word = (&k_scd_flag_bank_ptrs)[param->bank_id] + ((bit_idx >> 3) & AOT_FLAG_WORD_OFS_MASK);
+    flag_word = (s32 *)(F5_PTR_GET(k_scd_flag_bank_ptrs[param->bank_id], u8) + ((bit_idx >> 3) & AOT_FLAG_WORD_OFS_MASK));
     if (param->value != 0) {
         *flag_word |= S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5);
     } else {
@@ -884,7 +886,7 @@ s32 aot_exec_move_actor(Vec16 *delta) {
 s32 aot_exec_typewriter(void) {
     ((AotTypewriterGameState *)g_game_state)->sub_task_fn = &aot_typewriter_save_task;
     ((AotTypewriterGameState *)g_game_state)->sub_task_step = 0;
-    ((AotTypewriterGameState *)g_game_state)->typewriter_room_id = ((AotTypewriterEntry *)g_aot_cur_entry_ptr)->room_save_id;
+    ((AotTypewriterGameState *)g_game_state)->typewriter_room_id = F5_PTR_GET(g_aot_cur_entry_ptr, AotTypewriterEntry)->room_save_id;
     g_gameloop_saved_status_flags = ((AotTypewriterGameState *)g_game_state)->stop_flg;
     ((AotTypewriterGameState *)g_game_state)->stop_flg |= AOT_STOP_FLG_ALL;
     return 0;
@@ -921,8 +923,8 @@ void aot_typewriter_save_task(void) {
 }
 
 s32 aot_exec_item_box(void) {
-    ((AotItemBoxGameState *)g_game_state)->itembox_omodel_idx = ((AotItemBoxEntry *)g_aot_cur_entry_ptr)->omodel_idx;
-    g_stat_work_itembox_id = ((AotItemBoxEntry *)g_aot_cur_entry_ptr)->box_id;
+    ((AotItemBoxGameState *)g_game_state)->itembox_omodel_idx = F5_PTR_GET(g_aot_cur_entry_ptr, AotItemBoxEntry)->omodel_idx;
+    g_stat_work_itembox_id = F5_PTR_GET(g_aot_cur_entry_ptr, AotItemBoxEntry)->box_id;
     ((AotItemBoxGameState *)g_game_state)->sub_task_fn = &aot_item_box_open_task;
     ((AotItemBoxGameState *)g_game_state)->sub_task_step = 0;
     return 0;
@@ -939,17 +941,17 @@ void aot_item_box_open_task(void) {
         g->stop_flg |= AOT_STOP_FLG_ITEMBOX;
         sndmgr_queue_sfx_3d(AOT_SFX_ITEMBOX_OPEN, NULL);
         g->sub_task_step = 1;
-        g_aot_itembox_omodel_ptr = &g->omodel_array[g->itembox_omodel_idx];
+        F5_PTR_SET(g_aot_itembox_omodel_ptr, AotItemBoxModel, &g->omodel_array[g->itembox_omodel_idx]);
     case AOT_ITEMBOX_LID_ACCEL:
-        g_aot_itembox_omodel_ptr->lid_rot_z -= g_aot_itembox_lid_vel;
+        F5_PTR_GET(g_aot_itembox_omodel_ptr, AotItemBoxModel)->lid_rot_z -= g_aot_itembox_lid_vel;
         g_aot_itembox_lid_vel += g_aot_itembox_lid_accel;
-        if (g_aot_itembox_omodel_ptr->lid_rot_z < AOT_ITEMBOX_LID_MID_ROT) {
+        if (F5_PTR_GET(g_aot_itembox_omodel_ptr, AotItemBoxModel)->lid_rot_z < AOT_ITEMBOX_LID_MID_ROT) {
             g->sub_task_step = 2;
             g_aot_itembox_lid_accel *= -1;
         }
         break;
     case AOT_ITEMBOX_LID_DECEL:
-        g_aot_itembox_omodel_ptr->lid_rot_z -= g_aot_itembox_lid_vel;
+        F5_PTR_GET(g_aot_itembox_omodel_ptr, AotItemBoxModel)->lid_rot_z -= g_aot_itembox_lid_vel;
         g_aot_itembox_lid_vel += g_aot_itembox_lid_accel;
         if (g_aot_itembox_lid_vel <= 0) {
             g_stat_work_screen_mode = 1;
@@ -963,7 +965,7 @@ void aot_item_box_open_task(void) {
     case AOT_ITEMBOX_WAIT_FINISH:
         g_aot_itembox_lid_vel++;
         if (g_aot_itembox_lid_vel >= 7) {
-            g_aot_itembox_omodel_ptr->lid_rot_z = 0;
+            F5_PTR_GET(g_aot_itembox_omodel_ptr, AotItemBoxModel)->lid_rot_z = 0;
             g->sub_task_step = 0;
             g->sub_task_fn = 0;
         }
@@ -992,8 +994,8 @@ s32 aot_exec_damage_zone(AotDamageParam *param) {
                 ((AotDamageGameState *)g_game_state)->cur_actor->routine_2 = 0;
                 ((AotDamageGameState *)g_game_state)->cur_actor->routine_3 = 0;
                 ang = actor_atan2_xz(
-                    (s16)(((AotDamageRectEntry *)g_aot_cur_entry_ptr)->rect_x + (((AotDamageRectEntry *)g_aot_cur_entry_ptr)->rect_w >> 1)),
-                    (s16)(((AotDamageRectEntry *)g_aot_cur_entry_ptr)->rect_z + (((AotDamageRectEntry *)g_aot_cur_entry_ptr)->rect_h >> 1)),
+                    (s16)(F5_PTR_GET(g_aot_cur_entry_ptr, AotDamageRectEntry)->rect_x + (F5_PTR_GET(g_aot_cur_entry_ptr, AotDamageRectEntry)->rect_w >> 1)),
+                    (s16)(F5_PTR_GET(g_aot_cur_entry_ptr, AotDamageRectEntry)->rect_z + (F5_PTR_GET(g_aot_cur_entry_ptr, AotDamageRectEntry)->rect_h >> 1)),
                     ((AotDamageGameState *)g_game_state)->cur_actor->pos_x_lo,
                     ((AotDamageGameState *)g_game_state)->cur_actor->pos_z_lo
                 );
@@ -1020,18 +1022,18 @@ s32 aot_exec_lockpick_cabinet(AotLockpickParam *param) {
     AotLockpickGameState *g = (AotLockpickGameState *)g_game_state;
 
     if (g->aot_sub_task == NULL && g->event_busy == 0 && !(g->status_flg & AOT_STATUS_FLG_LOCKPICK_BUSY)) {
-        if (((u32)param << 1) & 1U) { s32 t0 = param->unlock_flag_bit; s32 t1 = param->reward_aot_idx; g_aot_cur_entry_ptr = (void *)(t0 + t1); }
+        if ((F5_PTR_ADDR(param) << 1) & 1U) { s32 t0 = param->unlock_flag_bit; s32 t1 = param->reward_aot_idx; F5_PTR_SET(g_aot_cur_entry_ptr, void, F5_PTR(void, t0 + t1)); }
         if (bitflag_test((g->stage_id >= 4) ? g->item_flags_b : g->item_flags_a, g->aot_ptrs[param->reward_aot_idx]->item_flag_bit) == 0) {
             if (bitflag_test(&g->door_unlock_flags, param->unlock_flag_bit) == 0) {
                 if (statcore_find_item_slot(AOT_ITEM_SMALL_KEY) >= 0 || g->special_item_id == AOT_ITEM_LOCKPICK) {
-                    g->cur_lockpick_aot = (s32)g_aot_cur_entry_ptr;
+                    g->cur_lockpick_aot = (s32)F5_PTR_ADDR(F5_PTR_GET(g_aot_cur_entry_ptr, void));
                     g->door_task_state = 1;
                     g->aot_sub_task = &aot_lockpick_cabinet_task;
                 } else {
                     msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 2, AOT_MSG_FLAGS_STOP_ALL);
                 }
             } else {
-                g->cur_lockpick_aot = (s32)g_aot_cur_entry_ptr;
+                g->cur_lockpick_aot = (s32)F5_PTR_ADDR(F5_PTR_GET(g_aot_cur_entry_ptr, void));
                 sndmgr_queue_sfx_3d(AOT_SFX_CABINET_OPEN, NULL);
                 g->omodel_array[g->aot_ptrs[param->reward_aot_idx]->omodel_idx].be_flg |= AOT_BE_FLG_CABINET_OPEN;
                 camutil_switch_camera_cut(param->camera_cut_id);
@@ -1102,19 +1104,19 @@ void aot_lockpick_cabinet_task(void) {
             }
             camutil_switch_camera_cut(g->cur_camera_cut);
             ((AotLockpickTaskGameState *)g_game_state)->status_flg &= ~AOT_STATUS_FLG_LOCKPICK_REWARD;
-            g->omodel_array[g_aot_lockpick_reward_cmd->omodel_idx].be_flg &= ~AOT_BE_FLG_CABINET_OPEN;
+            g->omodel_array[F5_PTR_GET(g_aot_lockpick_reward_cmd, AotRewardCmd)->omodel_idx].be_flg &= ~AOT_BE_FLG_CABINET_OPEN;
             g->aot_sub_task = 0;
             g->door_task_state = 0;
             break;
         case AOT_LOCKPICK_OPEN_REWARD:
-            g_aot_lockpick_saved_scd_ptr = g->cur_lockpick_aot;
-            g_aot_lockpick_reward_cmd = (AotRewardCmd *)(g->aot_ptrs[((u16 *)cmd)[1]] + 12);
+            F5_PTR_SET(g_aot_lockpick_saved_scd_ptr, u8, g->cur_lockpick_aot);
+            F5_PTR_SET(g_aot_lockpick_reward_cmd, AotRewardCmd, (AotRewardCmd *)(g->aot_ptrs[((u16 *)cmd)[1]] + 12));
             g->cur_lockpick_aot = g->aot_ptrs[((u16 *)cmd)[1]];
             ((AotStatusScreenMode *)&g_stat_work_screen_mode)->mode = 2;
             ((AotLockpickTaskGameState *)g_game_state)->status_flg = (((AotLockpickTaskGameState *)g_game_state)->status_flg & ~AOT_STATUS_FLG_LOCKPICK) | AOT_STATUS_FLG_MENU;
             ((AotTaskLoopCtrl *)g_gameloop_ctrl)->mode_req = 1;
             ((AotLockpickTaskGameState *)g_game_state)->status_flg |= AOT_STATUS_FLG_LOCKPICK_REWARD;
-            g->pickup_item_id = ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = g_aot_lockpick_reward_cmd->item_id;
+            g->pickup_item_id = ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = F5_PTR_GET(g_aot_lockpick_reward_cmd, AotRewardCmd)->item_id;
             g->door_task_state--;
             break;
         default:

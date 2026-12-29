@@ -55,7 +55,7 @@ extern SramGameState g_game_state;
 extern s32 g_sram_dma_mesg_queue;
 extern s32 g_sram_dma_mesg_buf;
 extern s32 g_sram_pi_handle;
-extern SramPiHandle *g_os_pi_handle_list;
+extern F5_PTR_CELL(SramPiHandle) g_os_pi_handle_list;
 
 extern void bzero(void *, s32);
 extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
@@ -86,7 +86,7 @@ void sram_write_header_word(SramHeader *header, s32 value) {
 s32 sram_read_or_format(s32 *buf) {
     OSIoMesg io;
 
-    sram_init_pi_handle(&g_sram_pi_handle);
+    sram_init_pi_handle((SramPiHandle *)&g_sram_pi_handle);
 
     {
         s32 saved = osSetIntMask(1);
@@ -149,7 +149,7 @@ s32 sram_write_and_verify(s32 *buf) {
     s32 mask;
 
     *buf = SRAM_MAGIC_BIO2;
-    sram_init_pi_handle(&g_sram_pi_handle);
+    sram_init_pi_handle((SramPiHandle *)&g_sram_pi_handle);
     mask = osSetIntMask(1);
     osInvalDCache(buf, SRAM_SIZE);
     osSetIntMask(mask);
@@ -190,8 +190,8 @@ void sram_init_pi_handle(SramPiHandle *handle) {
         handle->domain = SRAM_PI_DOMAIN;
         bzero(handle->transfer_info, SRAM_TRANSFER_INFO_SIZE);
         mask = osSetIntMask(1);
-        handle->next = g_os_pi_handle_list;
-        g_os_pi_handle_list = handle;
+        handle->next = F5_PTR_GET(g_os_pi_handle_list, SramPiHandle);
+        F5_PTR_SET(g_os_pi_handle_list, SramPiHandle, handle);
         osSetIntMask(mask);
     }
 }

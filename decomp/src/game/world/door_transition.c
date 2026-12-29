@@ -252,7 +252,7 @@ extern InitVecs k_doortrans_default_cam_vecs;
 extern s32 k_tag_door_mdl;
 extern s32 k_tag_door_scd;
 extern s32 g_pad_rumble_stop_req;
-extern u8 *g_scd_event_script_base_ptr;
+extern F5_PTR_CELL(u8) g_scd_event_script_base_ptr;
 extern s32 g_doortrans_override_door_id;
 extern u16 k_doortrans_script_asset_ids[];
 extern u16 k_doortrans_model_asset_ids[];
@@ -276,14 +276,14 @@ extern s32 g_doortrans_heap_peak_used;
 extern s16 g_gte_light_dir_mtx[3][3];
 extern u16 k_doortrans_obj_light_colors[3][3];
 extern s32 k_gte_identity_mtx;
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern GameStateDoorInitView g_game_state;
 extern u8 g_scd_vm_work[];
-extern u8 *g_doortrans_heap_cursor;
-extern u8 *g_doortrans_tex_range_start;
-extern u8 *g_doortrans_tex_range_end;
-extern u8 *g_doortrans_obj_ptrs[10];
-extern DoorSceneCtx *g_doortrans_scene_ctx;
+extern F5_PTR_CELL(u8) g_doortrans_heap_cursor;
+extern F5_PTR_CELL(u8) g_doortrans_tex_range_start;
+extern F5_PTR_CELL(u8) g_doortrans_tex_range_end;
+extern F5_PTR_CELL(u8) g_doortrans_obj_ptrs[10];
+extern F5_PTR_CELL(DoorSceneCtx) g_doortrans_scene_ctx;
 
 extern s32 rom_archive_load_entry(u16, void *, s32, void *);
 extern void main_queue_video_mode(s32);
@@ -330,37 +330,37 @@ void doortrans_init_scene(void) {
     s16 *p;
     u16 id;
 
-    g_doortrans_heap_cursor = (u8 *)(((u32)g_arena_asset_work_buf + DOOR_HEAP_BASE_OFS) & ~7);
+    F5_PTR_SET(g_doortrans_heap_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + DOOR_HEAP_BASE_OFS) & ~7));
     g_game_state.engine_flags |= DOOR_ENG_FLG_ACTIVE;
-    g_doortrans_scene_ctx = (DoorSceneCtx *)g_doortrans_heap_cursor;
-    g_doortrans_heap_cursor += DOOR_SCENE_CTX_SIZE;
+    F5_PTR_SET(g_doortrans_scene_ctx, DoorSceneCtx, (DoorSceneCtx *)F5_PTR_GET(g_doortrans_heap_cursor, u8));
+    F5_PTR_ADD(g_doortrans_heap_cursor, u8, DOOR_SCENE_CTX_SIZE);
 
     for (; i < DOOR_OBJ_MAX_COUNT; i++) {
-        g_doortrans_obj_ptrs[i] = g_doortrans_heap_cursor;
-        g_doortrans_heap_cursor += DOOR_OBJ_STRIDE;
+        F5_PTR_SET(g_doortrans_obj_ptrs[i], u8, F5_PTR_GET(g_doortrans_heap_cursor, u8));
+        F5_PTR_ADD(g_doortrans_heap_cursor, u8, DOOR_OBJ_STRIDE);
     }
 
-    for (p = (s16 *)g_doortrans_obj_ptrs[0]; (u32)p <= (u32)(g_doortrans_obj_ptrs[9] + DOOR_OBJ_CLEAR_END_OFS); p++) {
+    for (p = (s16 *)F5_PTR_GET(g_doortrans_obj_ptrs[0], u8); F5_PTR_ADDR(p) <= F5_PTR_ADDR(F5_PTR_GET(g_doortrans_obj_ptrs[9], u8) + DOOR_OBJ_CLEAR_END_OFS); p++) {
         *p = 0;
     }
 
-    g_doortrans_scene_ctx->model_data_ptr = g_doortrans_heap_cursor;
-    g_doortrans_heap_cursor += rom_archive_load_entry(
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->model_data_ptr = F5_PTR_GET(g_doortrans_heap_cursor, u8);
+    F5_PTR_ADD(g_doortrans_heap_cursor, u8, rom_archive_load_entry(
         k_doortrans_model_asset_ids[g_doortrans_override_door_id != -1 ? g_doortrans_override_door_id : g_game_state.active_door_info->door_model_id],
-        g_doortrans_scene_ctx->model_data_ptr, 0, &k_tag_door_mdl);
-    mdlutil_fixup_model_ptrs(g_doortrans_scene_ctx->model_data_ptr);
+        F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->model_data_ptr, 0, &k_tag_door_mdl));
+    mdlutil_fixup_model_ptrs(F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->model_data_ptr);
 
     id = k_doortrans_tex_asset_ids[g_doortrans_override_door_id != -1 ? g_doortrans_override_door_id : g_game_state.active_door_info->door_model_id];
-    t64rq_validate_mesh_tex_ids(&g_doortrans_scene_ctx->tex_info_buf, id);
+    t64rq_validate_mesh_tex_ids(&F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->tex_info_buf, id);
 
-    g_doortrans_tex_range_start = g_doortrans_heap_cursor;
-    g_doortrans_tex_range_end = t64rq_load_texture_set(g_doortrans_heap_cursor, &g_doortrans_scene_ctx->tex_vram_start, &g_doortrans_scene_ctx->tex_vram_end, id, &g_doortrans_scene_ctx->tex_info_buf);
-    g_doortrans_heap_cursor = g_doortrans_tex_range_end;
+    F5_PTR_SET(g_doortrans_tex_range_start, u8, F5_PTR_GET(g_doortrans_heap_cursor, u8));
+    F5_PTR_SET(g_doortrans_tex_range_end, u8, t64rq_load_texture_set(F5_PTR_GET(g_doortrans_heap_cursor, u8), &F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->tex_vram_start, &F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->tex_vram_end, id, &F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->tex_info_buf));
+    F5_PTR_SET(g_doortrans_heap_cursor, u8, F5_PTR_GET(g_doortrans_tex_range_end, u8));
 
-    g_doortrans_scene_ctx->frame_div = 3;
-    g_doortrans_scene_ctx->screen_w = RE2_SCREEN_WIDTH;
-    g_doortrans_scene_ctx->screen_h = RE2_SCREEN_HEIGHT;
-    g_doortrans_scene_ctx->frame_counter = 0;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->frame_div = 3;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->screen_w = RE2_SCREEN_WIDTH;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->screen_h = RE2_SCREEN_HEIGHT;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->frame_counter = 0;
 
     for (i = DOOR_SCD_THREAD_START; i < DOOR_SCD_THREAD_END; i++) {
         ((ScdVmDoorInitView *)g_scd_vm_work)->arr[i].thread_id = i;
@@ -370,14 +370,14 @@ void doortrans_init_scene(void) {
         ((ScdVmDoorInitView *)g_scd_vm_work)->arr[i].wait_timer = -1;
     }
 
-    g_scd_event_script_base_ptr = g_arena_asset_work_buf + DOOR_SCD_BUF_OFS;
+    F5_PTR_SET(g_scd_event_script_base_ptr, u8, F5_PTR_GET(g_arena_asset_work_buf, u8) + DOOR_SCD_BUF_OFS);
     rom_archive_load_entry(
         k_doortrans_script_asset_ids[g_doortrans_override_door_id != -1 ? g_doortrans_override_door_id : g_game_state.active_door_info->door_model_id],
         ((ScdVmDoorInitView *)g_scd_vm_work)->script_base_ptr, 0, &k_tag_door_scd);
     scd_load_thread_entry(&((ScdVmDoorInitView *)g_scd_vm_work)->arr[DOOR_SCD_THREAD_START], 0);
     gfx_cam_set_projection(DOOR_CAM_PROJ_FOV);
     camutil_set_lookat_matrix(vecs.cam_eye, vecs.cam_at);
-    g_doortrans_scene_ctx->active_mesh_idx = -1;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->active_mesh_idx = -1;
     fade_set_bg_clear_mode(4, 1);
     main_queue_video_mode(DOOR_VIDEO_MODE_IDX);
     g_pad_rumble_stop_req = 1;
@@ -390,7 +390,7 @@ void doortrans_init_scene(void) {
     }
     g_game_state.door_reverse_flag = g_game_state.active_door_info->door_lock_flags & DOOR_LOCK_FLAG_REVERSE;
     g_game_state.door_id = (g_doortrans_override_door_id == -1) ? g_game_state.active_door_info->door_model_id : ((DoorOverrideId *)&g_doortrans_override_door_id)->half.lo;
-    g_doortrans_scene_ctx->sfx_pending_flag = 0;
+    F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneCtx)->sfx_pending_flag = 0;
 }
 
 void doortrans_run_frame_loop(void) {
@@ -402,7 +402,7 @@ void doortrans_run_frame_loop(void) {
     }
     sndmgr_load_door_edh_bank();
     g_doortrans_active_flag = 1;
-    tmp = ((DoorObjFlagsView *)g_doortrans_obj_ptrs[0])->obj_flags & DOOR_OBJ_FLG_HALF_RATE;
+    tmp = F5_PTR_GET(g_doortrans_obj_ptrs[0], DoorObjFlagsView)->obj_flags & DOOR_OBJ_FLG_HALF_RATE;
     flag = (tmp == 0);
     while (1) {
         if (((ScdVmDoorLoopView *)g_scd_vm_work)->door_thread_active == 0) {
@@ -426,7 +426,7 @@ void doortrans_run_frame_loop(void) {
             _g->w1 = GBI_SETOTHERMODE_H_DOOR_B_LO;
         }
         doortrans_render_objects();
-        if (((DoorSceneFrameView *)g_doortrans_scene_ctx)->frame_counter > DOOR_MSG_FRAME_MIN && ((DoorSceneFrameView *)g_doortrans_scene_ctx)->frame_counter < DOOR_MSG_FRAME_MAX) {
+        if (F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneFrameView)->frame_counter > DOOR_MSG_FRAME_MIN && F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneFrameView)->frame_counter < DOOR_MSG_FRAME_MAX) {
             if (g_game_state_save_hi.door_id == DOOR_MSG_ID_A) {
                 font_draw_encoded_str(DOOR_MSG_X, DOOR_MSG_Y_BOT, &k_doortrans_msg_str_blob[k_doortrans_msg_str_offs[0]], DOOR_FONT_DRAW_FLAGS);
             }
@@ -436,7 +436,7 @@ void doortrans_run_frame_loop(void) {
             }
         }
         gfx_cam_flush_state();
-        ((DoorSceneFrameView *)g_doortrans_scene_ctx)->frame_counter++;
+        F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneFrameView)->frame_counter++;
         task_sleep(1);
     }
     g_doortrans_active_flag = 0;
@@ -446,7 +446,7 @@ void doortrans_step_script_threads(void) {
     u32 i;
 
     ((ScdVmDoorStepView *)g_scd_vm_work)->is_door_script = 1;
-    ((ScdVmDoorStepView *)g_scd_vm_work)->script_base_addr = (u32)(g_arena_asset_work_buf + DOOR_SCD_BUF_OFS);
+    ((ScdVmDoorStepView *)g_scd_vm_work)->script_base_addr = F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8) + DOOR_SCD_BUF_OFS);
     for (i = DOOR_SCD_THREAD_START; i < DOOR_SCD_THREAD_END_U; i++) {
         ScriptCtx *p = &((ScdVmDoorStepView *)g_scd_vm_work)->ctx[i];
         if (p->active != 0) {
@@ -475,10 +475,10 @@ void doortrans_cleanup_and_exit(void) {
     } while (1);
     fade_start_channel(DOOR_FADE_SPEED, 0, 7, 1);
     fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, NULL);
-    if (((DoorSceneSpawnView *)g_doortrans_scene_ctx)->sfx_pending_flag != 0) {
+    if (F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneSpawnView)->sfx_pending_flag != 0) {
         sndmgr_queue_sfx_3d(DOOR_SFX_CLOSE, &g_player_pos);
     }
-    t64rq_unregister_tex_range(g_doortrans_tex_range_start, g_doortrans_tex_range_end, &k_tag_door_tex);
+    t64rq_unregister_tex_range(F5_PTR_GET(g_doortrans_tex_range_start, u8), F5_PTR_GET(g_doortrans_tex_range_end, u8), &k_tag_door_tex);
     g_game_state.engine_flags &= DOOR_ENG_FLG_ACTIVE_MASK;
     task_exit();
 }
@@ -491,8 +491,8 @@ void doortrans_render_objects(void) {
     s32 i;
     s32 six;
 
-    p = (DoorRenderObj *)g_doortrans_obj_ptrs[0];
-    diff = (s32)g_doortrans_heap_cursor - g_doortrans_heap_start;
+    p = F5_PTR_GET(g_doortrans_obj_ptrs[0], DoorRenderObj);
+    diff = (s32)F5_PTR_ADDR(F5_PTR_GET(g_doortrans_heap_cursor, u8)) - g_doortrans_heap_start;
     if (g_doortrans_heap_peak_used < diff) {
         g_doortrans_heap_peak_used = diff;
     }
@@ -515,7 +515,7 @@ void doortrans_render_objects(void) {
 }
 
 void doortrans_setup_obj_lights(DoorLightObj *obj, s32 mesh_idx) {
-    DoorSceneLightSrc *src = (DoorSceneLightSrc *)g_doortrans_scene_ctx;
+    DoorSceneLightSrc *src = F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneLightSrc);
     DoorObjLights *lights;
     u8 *p;
     s32 i, j;
@@ -568,7 +568,7 @@ s32 doortrans_scd_spawn_obj(ScriptCtx *ctx) {
     DoorSpawnCmd *cmd;
 
     cmd = (DoorSpawnCmd *)ctx->pc;
-    obj = (DoorSpawnObj *)g_doortrans_obj_ptrs[cmd->obj_idx];
+    obj = F5_PTR_GET(g_doortrans_obj_ptrs[cmd->obj_idx], DoorSpawnObj);
     obj->model_flags = cmd->model_flags;
     obj->extra_param = cmd->extra_param;
     obj->active = cmd->active;
@@ -584,13 +584,13 @@ s32 doortrans_scd_spawn_obj(ScriptCtx *ctx) {
     flags_i = flags;
     obj->rot_z = cmd->rot_z;
     if (flags_i & DOOR_OBJ_FLG_HAS_PARENT) {
-        parent_mtx = ((DoorSpawnObj *)g_doortrans_obj_ptrs[flags_i & BIT_MASK_4])->world_mtx;
+        parent_mtx = F5_PTR_GET(g_doortrans_obj_ptrs[flags_i & BIT_MASK_4], DoorSpawnObj)->world_mtx;
     } else {
         parent_mtx = &k_gte_identity_mtx;
     }
     obj->parent_mtx = parent_mtx;
     if (flags_i & DOOR_OBJ_FLG_QUEUE_SFX) {
-        ((DoorSceneSpawnView *)g_doortrans_scene_ctx)->sfx_pending_flag = 1;
+        F5_PTR_GET(g_doortrans_scene_ctx, DoorSceneSpawnView)->sfx_pending_flag = 1;
     }
     ctx->pc = (u8 *)(cmd + 1);
     doortrans_setup_obj_lights((DoorLightObj *)obj, obj->mesh_idx);

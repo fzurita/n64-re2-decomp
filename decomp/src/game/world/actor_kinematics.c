@@ -961,10 +961,10 @@ extern s32 g_shadow_rot_x;
 extern s32 g_shadow_rot_y;
 extern s32 g_shadow_rot_z;
 extern u8 g_shadow_mtx_pool[50][0x40];
-extern IkHairChainParam *k_ik_hair_chain_tables[];
+extern F5_PTR_CELL(IkHairChainParam) k_ik_hair_chain_tables[];
 extern IkPendulumMtx g_player_world_mtx;
-extern u16 **k_actor_room_event_anim_scen_a;
-extern u16 **k_actor_room_event_anim_scen_b;
+extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_actor_room_event_anim_scen_a;
+extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_actor_room_event_anim_scen_b;
 extern s32 g_enemy_defeated_flags_a;
 extern s32 g_enemy_defeated_flags_b;
 extern s32 k_skin_joint_pelvis_torso;
@@ -1067,7 +1067,7 @@ void actor_apply_surface_vel(KinSurfaceVelActor *actor, s32 yaw_ofs, s32 roll_of
     v.y = actor->rot_y + yaw_ofs;
     v.z = actor->rot_z + roll_ofs;
     gte_rot_matrix_yxz(&v, &m1);
-    gte_comp_matrix_asm(actor->root_mtx_ptr, &m1, &m2);
+    gte_comp_matrix_asm(F5_PTR(void, actor->root_mtx_ptr), &m1, &m2);
     gte_apply_matrix_sv_asm(&m2, actor->spd_x, &v);
     actor->x += v.x;
     actor->y += v.y;
@@ -1234,7 +1234,7 @@ void actor_sync_grapple_origin(KinGrappleSyncActor *actor, s32 anim_data, s32 an
     KinGrappleSvec sv;
     KinGrappleSyncActor *p = ((KinGameStateGrapple *)g_game_state)->cur_actor_ptr;
 
-    actor_sample_player_root_pos(&sv, reverse_flg, anim_data, anim_tbl);
+    actor_sample_player_root_pos((KinRootSampleOut *)&sv, reverse_flg, F5_PTR(KinRootSampleIn, anim_data), F5_PTR(u32, anim_tbl));
     mat = k_gte_identity_mtx;
     gte_rot_matrix_y(p->rot_y, &mat);
     gte_apply_matrix_sv_asm(&mat, &sv, &sv);
@@ -1251,7 +1251,7 @@ void actor_apply_grapple_offset(KinGrappleOfsActor *actor, KinRootSampleIn *anim
     MATRIX mat;
     KinGrappleOfsSvec vec;
 
-    actor_sample_player_root_pos(&vec, reverse_flg, anim_data, anim_tbl);
+    actor_sample_player_root_pos((KinRootSampleOut *)&vec, reverse_flg, anim_data, anim_tbl);
     mat = k_gte_identity_mtx;
     gte_rot_matrix_y(actor->ry, &mat);
     gte_apply_matrix_sv_asm(&mat, &vec, &vec);
@@ -2049,7 +2049,7 @@ void ik_update_ponytail_part9(IkPonytailActor *actor) {
     gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
     ang = actor->rot_y + p1->rot_y_5a;
     p1->rot_z_5c &= ANGLE_MASK;
-    ik_step_pendulum_spring(p, st.mat, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
+    ik_step_pendulum_spring((IkPendulumBone *)p, (IkPendulumMtx *)st.mat, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
 }
 
 void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_yaw) {
@@ -2073,7 +2073,7 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
     u16 base_rot;
     s32 ang;
 
-    tbl = k_ik_hair_chain_tables[seg_idx];
+    tbl = F5_PTR_GET(k_ik_hair_chain_tables[seg_idx], IkHairChainParam);
     parts = actor->parts;
     cur = &parts[seg_idx + 15];
     if (tbl->param_c == 0) {
@@ -2150,10 +2150,10 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
     if (!(actor->ik_flags & IK_FLAG_DISABLED)) {
         ang += p2->ik_rot_x;
     }
-    ik_step_hair_chain_segment(actor, 0, ang);
-    ik_step_hair_chain_segment(actor, 1, ang);
-    ik_step_hair_chain_segment(actor, 2, ang);
-    ik_step_hair_chain_segment(actor, 3, ang);
+    ik_step_hair_chain_segment((IkHairChainActor *)actor, 0, ang);
+    ik_step_hair_chain_segment((IkHairChainActor *)actor, 1, ang);
+    ik_step_hair_chain_segment((IkHairChainActor *)actor, 2, ang);
+    ik_step_hair_chain_segment((IkHairChainActor *)actor, 3, ang);
 }
 
 void ik_update_coat_tail_part(IkCoatTailActor *actor) {
@@ -2174,7 +2174,7 @@ void ik_update_coat_tail_part(IkCoatTailActor *actor) {
     gte_comp_matrix_asm(actor->world_mtx, s2->hdr_e, s0);
     ang = actor->rot_y + s2->rot_y_5a;
     s2->rot_z_5c &= ANGLE_MASK;
-    ik_step_pendulum_spring(s1, s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, 48, 4, 0, 50, 0, 48, 6, 0, ang);
+    ik_step_pendulum_spring((IkPendulumBone *)s1, (IkPendulumMtx *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, 48, 4, 0, 50, 0, 48, 6, 0, ang);
 }
 
 void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw) {
@@ -2309,16 +2309,16 @@ s16 ik_atan2_roll(s16 dz, s16 dy) {
 
 void actor_load_room_event_anim(void) {
 
-    u16 **tbl;
+    F5_PTR_CELL(u16) *tbl;
 
     if (((EvtAnimGameStateLoad *)g_game_state)->game_status_flg < 0) {
-        tbl = k_actor_room_event_anim_scen_b;
+        tbl = F5_PTR_GET(k_actor_room_event_anim_scen_b, F5_PTR_CELL(u16));
     } else {
-        tbl = k_actor_room_event_anim_scen_a;
+        tbl = F5_PTR_GET(k_actor_room_event_anim_scen_a, F5_PTR_CELL(u16));
     }
-    if (tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id] != INVALID_IDX_U16) {
+    if (F5_PTR_GET(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id], u16)[((EvtAnimGameStateLoad *)g_game_state)->stage_id] != INVALID_IDX_U16) {
         ((EvtAnimGameStateLoad *)g_game_state)->stage_info->room_anim_ptr = ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf;
-        ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf = F5_PTR_ADDR(rom_load_paired_bundle(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id], F5_PTR(u32, ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf)));
+        ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf = F5_PTR_ADDR(rom_load_paired_bundle(F5_PTR_GET(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id], u16)[((EvtAnimGameStateLoad *)g_game_state)->stage_id], F5_PTR(u32, ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf)));
     }
 }
 
@@ -2428,8 +2428,8 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
 
     void *p = actor->parts_ptr;
 
-    skin_blend_joint_vertices(actor, p, &k_skin_joint_mirror_torso);
-    skin_submit_scaled_part_dl(actor, p);
+    skin_blend_joint_vertices((SkinBlendPartsActor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
+    skin_submit_scaled_part_dl((SkinScaledActor *)actor, (SkinScaledBone *)p);
     if ((((SkinGameStateMirror *)g_game_state)->game_status_flg & GAME_STATUS_MIRROR_ROOM_FLAG) &&
         (((SkinGameStateMirror *)g_game_state)->mirror_room_flg == 2 || mirror_is_point_visible(((SkinGameStateMirror *)g_game_state)->stage_info->trans_z + (((SkinGameStateMirror *)g_game_state)->cur_cam_idx << 5), ((SkinGameStateMirror *)g_game_state)->mirror_room_flg, actor->pos_x))) {
         SkinCamMtx saved;
@@ -2438,10 +2438,10 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
         mirror_clone_actor_parts(actor);
         old_p = actor->parts_ptr;
         actor->parts_ptr = actor->skin_buf_ptr;
-        skin_blend_joint_vertices(actor, p, &k_skin_joint_mirror_torso);
+        skin_blend_joint_vertices((SkinBlendPartsActor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
         saved = g_cam_view_mtx;
         g_cam_view_mtx = g_cam_mirror_view_mtx;
-        skin_submit_scaled_part_dl(actor, actor->parts_ptr);
+        skin_submit_scaled_part_dl((SkinScaledActor *)actor, (SkinScaledBone *)actor->parts_ptr);
         g_cam_view_mtx = saved;
         actor->parts_ptr = old_p;
     }
@@ -2534,7 +2534,7 @@ SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_
 
 void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *model_actor, SkinBlendBufArg *blend_cfg) {
 
-    u8 *bufs[8];
+    F5_PTR_CELL(u8) bufs[8];
     SVec3 pos0;
     SVec3 norm0;
     SVec3 pos1;
@@ -2553,14 +2553,14 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
         i = 0;
         if (info->count != 0) {
             do {
-                bufs[i] = (u8 *)*src_ptrs;
+                F5_PTR_SET(bufs[i], u8, F5_PTR(u8, *src_ptrs));
                 src_ptrs += 4;
                 i++;
             } while (i < info->count);
         }
         if (((u32)i << 1) & 1U) { *base = (i ^ 5) + (i ^ 7) + (i ^ 9) + (i ^ 11) + (i ^ 13) + (i ^ 15) + (i ^ 17) + (i ^ 19) + (i ^ 21) + (i ^ 23) + (i ^ 25) + (i ^ 27) + (i ^ 29) + (i ^ 31) + (i ^ 33) + (i ^ 35); }
         while (i < 8) {
-            bufs[i] = NULL;
+            F5_PTR_SET(bufs[i], u8, NULL);
             i++;
         }
         {
@@ -2618,7 +2618,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                 }
             L_apply:
                 {
-                    u8 **bp = bufs;
+                    F5_PTR_CELL(u8) *bp = bufs;
                     VtxGrp *g = (VtxGrp *)((u32)(ent->grp_idx * 4) + (u32)hdr);
                     u16 n = g->count;
                     u16 *idxp = (u16 *)(base + g->off);
@@ -2629,7 +2629,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                         VtxOut *vo;
                         bi = *idxp++;
                         vi = *idxp;
-                        vo = (VtxOut *)(*(u8 **)((u32)bp + ((u32)bi << 2)) + vi * SKIN_VTX_STRIDE);
+                        vo = (VtxOut *)(F5_PTR_LOAD((u8 *)bp + ((u32)bi << 2), u8) + vi * SKIN_VTX_STRIDE);
                         vo->x = pos0.x;
                         vo->y = pos0.y;
                         vo->z = pos0.z;

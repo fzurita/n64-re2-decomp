@@ -1206,7 +1206,7 @@ extern u8 g_tyrant_bleed_hit_zone;
 extern U32Parts g_tyrant_bleed_saved_zone;
 extern TyrantFlameFxEntry k_tyrant_flame_fx_tbl[];
 extern TyrantSparkFxEntry k_tyrant_spark_fx_tbl[];
-extern TyrantSparkFxEntry *g_tyrant_spark_fx_cursor;
+extern F5_PTR_CELL(TyrantSparkFxEntry) g_tyrant_spark_fx_cursor;
 extern void (*k_tyrant_main_state_tbl[])(void *, s32, s32);
 extern u16 k_tyrant_init_hp_tbl[];
 extern u8 k_tyrant_init_substate_tbl[];
@@ -1351,7 +1351,7 @@ s32 tyrant_check_sweep_hit(TyrantSweepWork *actor, s32 part_idx, u16 min_frame, 
     return 0;
 }
 
-void tyrant_damage_player(void *damage) {
+void tyrant_damage_player(s32 damage) {
     if (pl_apply_damage(damage, 0) & 2) {
         g_player_state_word = RE2_RTN_DEAD_0;
     }
@@ -1587,17 +1587,17 @@ void tyrant_tick_spark_fx(TyrantActor *actor) {
 
     parts = actor->parts;
     if (actor->fx_step == 0) {
-        g_tyrant_spark_fx_cursor = k_tyrant_spark_fx_tbl;
+        F5_PTR_SET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry, k_tyrant_spark_fx_tbl);
         actor->fx_cb = (TyrantFxCb)tyrant_tick_spark_fx;
         actor->fx_step += 1;
         return;
     }
     do {
-        if (!(g_tyrant_spark_fx_cursor->flags & 2)) {
-            mtx = parts[g_tyrant_spark_fx_cursor->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + TYRANT_BLOOD_SCALE_STD) | TYRANT_SPARK_ESP_BASE, 0, mtx, g_tyrant_spark_fx_cursor);
+        if (!(F5_PTR_GET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry)->flags & 2)) {
+            mtx = parts[F5_PTR_GET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry)->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + TYRANT_BLOOD_SCALE_STD) | TYRANT_SPARK_ESP_BASE, 0, mtx, F5_PTR_GET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry));
         }
-    } while ((g_tyrant_spark_fx_cursor++)->flags & 1);
+    } while (F5_PTR_POSTINC(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry)->flags & 1);
     if (actor->fx_step == TYRANT_SPARK_FX_END_STEP) {
         actor->fx_cb = NULL;
     }
@@ -1709,7 +1709,7 @@ void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
         bone_data = tmp;
     }
 
-    ((TyrantInitGameState *)g_game_state)->s18000.pl_grab_cb = tyrant_player_grab_update;
+    ((TyrantInitGameState *)g_game_state)->s18000.pl_grab_cb = (void (*)(void))tyrant_player_grab_update;
     actor->state.word = RE2_RTN_MOVE_1;
     actor->ai_flags = 0;
     actor->anim_state = TYRANT_ANIM_STATE_UNSET;
@@ -1879,7 +1879,7 @@ void tyrant_select_attack(TyrantSelectActor *actor) {
         return;
     }
     dir = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_x.h.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_z.h.lo);
-    ang = tyrant_angle_to_player(actor);
+    ang = tyrant_angle_to_player((TyrantAngleWork *)actor);
     if (iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_SLAM_DIST_U && ((TyrantSelectGameState *)g_game_state)->pl_hp < TYRANT_SEL_SLAM_HP) {
         probe_ofs.vz = 0;
         probe_ofs.vx = ((TyrantSelectGameState *)g_game_state)->pl_hit_radius + TYRANT_SEL_SLAM_PROBE_PAD;
@@ -1954,7 +1954,7 @@ void tyrant_walk_exec(TyrantWalkWork *actor) {
 
     s32 ok;
 
-    tyrant_select_attack(actor);
+    tyrant_select_attack((TyrantSelectActor *)actor);
     if ((actor->type_flags & TYRANT_TYPE_TIER_MASK) == TYRANT_TYPE_TIER_1) {
         ok = actor->player_dist < TYRANT_WALK_MAX_DIST_T1_U;
     } else {
@@ -1983,7 +1983,7 @@ void tyrant_walk_exec(TyrantWalkWork *actor) {
         }
         actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_WALK_TURN_SPEED);
         if (actor->avoid_rect != NULL && actor->state_timer >= TYRANT_AVOID_TURN_TICKS) {
-            actor->rot_y += tyrant_get_avoid_turn_dir(actor) << 5;
+            actor->rot_y += tyrant_get_avoid_turn_dir((TyrantAvoidWork *)actor) << 5;
             if (actor->state_timer >= TYRANT_AVOID_WALK_WRAP_TICKS) {
                 actor->state_timer = 0;
             }
@@ -2050,7 +2050,7 @@ void tyrant_heavy_smash_exec(TyrantSmashWork *actor) {
         actor->state.bytes.step = 1;
         actor->state_timer = 0;
     case TYRANT_SMASH_SWING:
-        ang = tyrant_angle_to_player(actor);
+        ang = tyrant_angle_to_player((TyrantAngleWork *)actor);
         if ((u32)(actor->anim_frame - 1) < TYRANT_SMASH_ABORT_FRAMES_U) {
             s32 a = ang;
             if (a < 0) {
@@ -2067,12 +2067,12 @@ void tyrant_heavy_smash_exec(TyrantSmashWork *actor) {
         actor_turn_toward_xz(actor, ((TyrantSmashGameState *)g_game_state)->pl_pos_x, ((TyrantSmashGameState *)g_game_state)->pl_pos_z, 4);
         sv1.vx = actor->prev_hand_x;
         sv1.vz = actor->prev_hand_z;
-        if (tyrant_check_punch_hit(actor, TYRANT_PART_RIGHT_HAND, TYRANT_SMASH_HIT_MIN_FRAME, TYRANT_SMASH_HIT_MAX_FRAME, TYRANT_SMASH_HIT_RADIUS) != 0) {
+        if (tyrant_check_punch_hit((TyrantActor *)actor, TYRANT_PART_RIGHT_HAND, TYRANT_SMASH_HIT_MIN_FRAME, TYRANT_SMASH_HIT_MAX_FRAME, TYRANT_SMASH_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(8, BYTE_MASK, 0);
             pad_rumble_add_ramp(4, BYTE_MASK, TYRANT_RUMBLE_RAMP_END, 8);
-            tyrant_knockback_player(actor, &sv1, TYRANT_PART_RIGHT_HAND);
+            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&sv1, TYRANT_PART_RIGHT_HAND);
             sv2.vx = parts->rhand_x;
             sv2.vy = parts->rhand_y;
             sv2.vz = parts->rhand_z;
@@ -2141,7 +2141,7 @@ void tyrant_right_hook_exec(TyrantActor *actor) {
                 hit_pos.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
             }
             esp_spawn_basic(TYRANT_HIT_ESP_IMPACT, 0, &k_gte_identity_mtx, &hit_pos);
-            tyrant_damage_player((void *)TYRANT_HOOK_DAMAGE);
+            tyrant_damage_player(TYRANT_HOOK_DAMAGE);
         }
         actor->vel_z = TYRANT_HOOK_VEL_Z;
         break;
@@ -2171,12 +2171,12 @@ void tyrant_left_hook_exec(TyrantLeftHookWork *actor) {
         actor_turn_toward_xz(actor, p->pos_x, p->pos_z, 8);
         sv1.vx = actor->prev_hand_x;
         sv1.vz = actor->prev_hand_z;
-        if (tyrant_check_sweep_hit(actor, TYRANT_PART_LEFT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, p->hit_radius * 2) != 0) {
+        if (tyrant_check_sweep_hit((TyrantSweepWork *)actor, TYRANT_PART_LEFT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, p->hit_radius * 2) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, TYRANT_RUMBLE_HOOK_MAG, 0);
             pad_rumble_add_ramp(4, TYRANT_RUMBLE_HOOK_MAG, TYRANT_RUMBLE_RAMP_END, 5);
-            tyrant_knockback_player(actor, &sv1, TYRANT_PART_LEFT_HAND);
+            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&sv1, TYRANT_PART_LEFT_HAND);
             sv2.vx = s1->lhand_x;
             sv2.vy = s1->lhand_y;
             sv2.vz = s1->lhand_z;
@@ -2223,7 +2223,7 @@ void tyrant_corner_slam_exec(TyrantCornerSlamWork *actor) {
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(8, BYTE_MASK, 0);
             pad_rumble_add_ramp(4, BYTE_MASK, TYRANT_RUMBLE_RAMP_END, 8);
-            tyrant_damage_player((void *)TYRANT_SLAM_DAMAGE);
+            tyrant_damage_player(TYRANT_SLAM_DAMAGE);
         }
         break;
     case TYRANT_SLAM_RECOVER:
@@ -2257,7 +2257,7 @@ void tyrant_combo_punch_exec(TyrantComboPunchWork *actor) {
         actor_turn_toward_xz(actor, pl->pos_x, pl->pos_z, 8);
         sv2.vx = actor->prev_hand_x;
         sv2.vz = actor->prev_hand_z;
-        if (tyrant_check_punch_hit(actor, TYRANT_PART_LEFT_HAND, TYRANT_COMBO_HIT_MIN_FRAME, TYRANT_COMBO_HIT_MAX_FRAME, TYRANT_COMBO_HIT_RADIUS) != 0) {
+        if (tyrant_check_punch_hit((TyrantActor *)actor, TYRANT_PART_LEFT_HAND, TYRANT_COMBO_HIT_MIN_FRAME, TYRANT_COMBO_HIT_MAX_FRAME, TYRANT_COMBO_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             actor_turn_toward_xz(pl, actor->pos_x, actor->pos_z, ANGLE_22_5);
             do {
@@ -2333,7 +2333,7 @@ void tyrant_lunge_punch_exec(TyrantActor *actor) {
             hit_pos.vy = s1[TYRANT_PART_RIGHT_HAND].world_y.h.lo;
             hit_pos.vz = s1[TYRANT_PART_RIGHT_HAND].world_z.h.lo;
             esp_spawn_basic(TYRANT_HIT_ESP_IMPACT, 0, &k_gte_identity_mtx, &hit_pos);
-            tyrant_damage_player((void *)TYRANT_LUNGE_DAMAGE);
+            tyrant_damage_player(TYRANT_LUNGE_DAMAGE);
         }
         break;
     case TYRANT_LUNGE_FINISH:
@@ -2903,7 +2903,7 @@ void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, 
         player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
     case TYRANT_PLDEATH_FALL:
         if (flag != 0) {
-            tyrant_turn_away_from(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
+            tyrant_turn_away_from((TyrantActor *)player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
         } else {
             actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
         }
@@ -2920,7 +2920,7 @@ void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, 
         player->routine.b.b2++;
     case TYRANT_PLDEATH_LIFT:
         if (flag != 0) {
-            tyrant_turn_away_from(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
+            tyrant_turn_away_from((TyrantActor *)player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
         } else {
             actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
         }

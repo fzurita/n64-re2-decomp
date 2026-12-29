@@ -1140,7 +1140,7 @@ extern ScdPlcSpeedPair k_scd_plc_walk_back_speed_table[];
 extern ScdPlcSpeedPair k_scd_plc_limp_speed_table[];
 extern ScdPlcSpeedPair k_scd_plc_limp_back_speed_table[];
 extern ScdPlcSpeedPair k_scd_plc_run_speed_table[];
-extern ScdEmSetCmd *g_scd_em_set_cmd_ptr;
+extern F5_PTR_CELL(ScdEmSetCmd) g_scd_em_set_cmd_ptr;
 extern u8 g_enemy_defeated_flags_a[];
 extern u8 g_enemy_defeated_flags_b[];
 extern FadeSlot g_fade_channels[];
@@ -1345,7 +1345,7 @@ s32 scd_op_espr_kill_all(ScdEsprKillAllCtx *ctx) {
     u8 type = cmd[1];
 
     if (type != 6) {
-        s32 id = scd_resolve_parent_matrix((s8)type, (s8)cmd[2]);
+        s32 id = (s32)F5_PTR_ADDR(scd_resolve_parent_matrix((s8)type, (s8)cmd[2]));
         u32 i;
         for (i = 0; i < SCD_ESP_POOL_COUNT; i++) {
             if (g_esp_slot_pool[i].parent_mtx == id) {
@@ -1638,17 +1638,17 @@ s32 scd_op_em_set(ScdEmSetCtx *ctx) {
     ScdEnemyWork *obj;
     u32 mem;
 
-    g_scd_em_set_cmd_ptr = (ScdEmSetCmd *)ctx->pc;
+    F5_PTR_SET(g_scd_em_set_cmd_ptr, ScdEmSetCmd, (ScdEmSetCmd *)ctx->pc);
     if (g->scenario_id >= 3 || (g->status_flg & SCD_STATUS_SCENARIO_B)) {
         tbl = g_enemy_defeated_flags_b;
     } else {
         tbl = g_enemy_defeated_flags_a;
     }
 
-    if (g_scd_em_set_cmd_ptr->defeat_flag_id == INVALID_IDX_U8 || bitflag_test(tbl, g_scd_em_set_cmd_ptr->defeat_flag_id) == 0) {
+    if (F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->defeat_flag_id == INVALID_IDX_U8 || bitflag_test(tbl, F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->defeat_flag_id) == 0) {
 
-    em_mgr_load_enemy_overlay(g_scd_em_set_cmd_ptr->enemy_id);
-    idx = g_scd_em_set_cmd_ptr->slot_idx + 2;
+    em_mgr_load_enemy_overlay(F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->enemy_id);
+    idx = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->slot_idx + 2;
     if (idx != 1) {
         g->enemy_count++;
     }
@@ -1662,29 +1662,29 @@ s32 scd_op_em_set(ScdEmSetCtx *ctx) {
     mem = g->arena_cursor;
 
     obj->be_flg = 1;
-    obj->sound_bank = g_scd_em_set_cmd_ptr->sound_bank;
-    if (((ScdVmWork *)g_scd_vm_work)->em_se_bank_a != g_scd_em_set_cmd_ptr->sound_bank) {
+    obj->sound_bank = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->sound_bank;
+    if (((ScdVmWork *)g_scd_vm_work)->em_se_bank_a != F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->sound_bank) {
         if (((ScdVmWork *)g_scd_vm_work)->em_se_bank_a != 0) {
-            ((ScdVmWork *)g_scd_vm_work)->em_se_bank_b = g_scd_em_set_cmd_ptr->sound_bank;
+            ((ScdVmWork *)g_scd_vm_work)->em_se_bank_b = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->sound_bank;
         } else {
-            ((ScdVmWork *)g_scd_vm_work)->em_se_bank_a = g_scd_em_set_cmd_ptr->sound_bank;
+            ((ScdVmWork *)g_scd_vm_work)->em_se_bank_a = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->sound_bank;
         }
     }
 
-    obj->pos_x = obj->spawn_x = g_scd_em_set_cmd_ptr->pos_x;
-    obj->pos_y = obj->spawn_y = g_scd_em_set_cmd_ptr->pos_y;
-    obj->pos_z = obj->spawn_z = g_scd_em_set_cmd_ptr->pos_z;
-    obj->home_x = g_scd_em_set_cmd_ptr->pos_x;
-    obj->home_z = g_scd_em_set_cmd_ptr->pos_z;
+    obj->pos_x = obj->spawn_x = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->pos_x;
+    obj->pos_y = obj->spawn_y = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->pos_y;
+    obj->pos_z = obj->spawn_z = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->pos_z;
+    obj->home_x = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->pos_x;
+    obj->home_z = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->pos_z;
     obj->cdir_x = 0;
-    obj->cdir_y = g_scd_em_set_cmd_ptr->yaw;
+    obj->cdir_y = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->yaw;
     obj->cdir_z = 0;
-    obj->actor_id = g_scd_em_set_cmd_ptr->enemy_id;
-    obj->type_flags = g_scd_em_set_cmd_ptr->type_flags;
-    obj->defeat_flag_id = g_scd_em_set_cmd_ptr->defeat_flag_id;
-    obj->model_flags = g_scd_em_set_cmd_ptr->model_flags;
-    obj->floor_no = g_scd_em_set_cmd_ptr->floor_no;
-    obj->ground_y = g_scd_em_set_cmd_ptr->floor_no * SCD_FLOOR_HEIGHT_UNIT;
+    obj->actor_id = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->enemy_id;
+    obj->type_flags = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->type_flags;
+    obj->defeat_flag_id = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->defeat_flag_id;
+    obj->model_flags = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->model_flags;
+    obj->floor_no = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->floor_no;
+    obj->ground_y = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->floor_no * SCD_FLOOR_HEIGHT_UNIT;
 
     obj->routine_word = 0;
     obj->neck_rot_z = 0;
@@ -1760,8 +1760,8 @@ s32 scd_op_em_set(ScdEmSetCtx *ctx) {
     morph_anim_init_actor_data(obj, obj->morph_data);
     g->arena_cursor = mem;
     obj->anim_id = 0;
-    obj->init_param_a = g_scd_em_set_cmd_ptr->init_param_a;
-    obj->init_param_b = g_scd_em_set_cmd_ptr->init_param_b;
+    obj->init_param_a = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->init_param_a;
+    obj->init_param_b = F5_PTR_GET(g_scd_em_set_cmd_ptr, ScdEmSetCmd)->init_param_b;
     if (obj->type_flags & SCD_EM_TYPE_IK_LOCK) {
         obj->ik_flg = SCD_IK_EVENT_LOCK;
     }

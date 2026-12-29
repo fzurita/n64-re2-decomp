@@ -317,7 +317,7 @@ extern EndingRoomObj g_ending_room_obj;
 extern s16 g_fade_channels;
 extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern u8 g_snd_bgm_fade_state;
-extern u16 *g_bgm_room_track_pair_ptr;
+extern F5_PTR_CELL(u16) g_bgm_room_track_pair_ptr;
 extern EndingBgmSlotState g_snd_bgm_slot_states[];
 extern u8 g_ending_seq_substep;
 extern u32 g_ending_label_fade_step;
@@ -542,7 +542,7 @@ void ending_state_sequence(void) {
                 fmvplay_start_movie(ENDING_FMV_ID_SCENARIO_B);
             }
             bgm_track_pair = ENDING_BGM_PAIR_RESULTS;
-            g_bgm_room_track_pair_ptr = &bgm_track_pair;
+            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -575,7 +575,7 @@ void ending_state_sequence(void) {
         if (g_snd_bgm_fade_state == 0) {
             if (!(((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B)) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
-                g_bgm_room_track_pair_ptr = &bgm_track_pair;
+                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -590,7 +590,7 @@ void ending_state_sequence(void) {
             g_ending_unlock_flags |= ENDING_FLAG_BG_KEEP;
             ending_state_fade_in();
             bgm_track_pair = ENDING_BGM_PAIR_RESULTS;
-            g_bgm_room_track_pair_ptr = &bgm_track_pair;
+            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -691,13 +691,13 @@ void ending_state_sequence(void) {
             }
             if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
-                g_bgm_room_track_pair_ptr = &bgm_track_pair;
+                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
                 sndmgr_load_main_bgm();
                 bgm_track_pair = ENDING_BGM_PAIR_UNLOCK;
-                g_bgm_room_track_pair_ptr = &bgm_track_pair;
+                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[1].play_state = 0;
                 g_snd_bgm_slot_states[1].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[1].vol_target = ENDING_BGM_VOL_FULL;
@@ -846,7 +846,7 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_EXTRA_START:
         if (g_snd_bgm_fade_state == 0) {
             bgm_track_pair = ENDING_BGM_PAIR_EXTRA;
-            g_bgm_room_track_pair_ptr = &bgm_track_pair;
+            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;

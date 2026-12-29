@@ -59,7 +59,7 @@ typedef struct {
     s32 sizes[16];
 } PfsList;
 
-extern u8 *g_saveui_work_ptr;
+extern F5_PTR_CELL(u8) g_saveui_work_ptr;
 extern volatile s32 g_saveui_pak_io_result;
 extern Req g_saveui_sipak_req;
 extern Param g_saveui_fileio_param;
@@ -81,7 +81,7 @@ extern s32 saveui_format_pak_stub(void *);
 s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 game_code, s32 nbytes, s32 offset) {
     g_saveui_sipak_req.type = SIPAK_REQ_READ_FILE;
     g_saveui_sipak_req.param = &g_saveui_fileio_param;
-    g_saveui_fileio_param.port = *g_saveui_work_ptr;
+    g_saveui_fileio_param.port = *F5_PTR_GET(g_saveui_work_ptr, u8);
     g_saveui_fileio_param.company_code = company_code;
     g_saveui_fileio_param.result_ptr = &g_saveui_pak_io_result;
     g_saveui_fileio_param.nbytes = nbytes;
@@ -92,9 +92,9 @@ s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 ga
     g_saveui_fileio_param.offset = offset;
     g_saveui_fileio_param.data_buf = dst_buf;
     g_saveui_fileio_param.reply_mq = &g_saveui_reply_mesg_queue;
-    if (*g_saveui_work_ptr == 0) {
+    if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
         s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * 10 + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
-        u8 *base_p = g_saveui_sram_slot_bodies;
+        u8 *base_p = (u8 *)g_saveui_sram_slot_bodies;
         memcpy(dst_buf, (void *)((idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)base_p), g_saveui_fileio_param.nbytes);
         osSendMesg(g_saveui_fileio_param.reply_mq, 0, 0);
         g_saveui_pak_io_result = 0;

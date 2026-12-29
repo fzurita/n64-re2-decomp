@@ -273,7 +273,7 @@ extern u8 g_n64_sched_rumble_duty[2];
 extern u8 g_gameloop_ctrl;
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
-extern u8 *g_arena_asset_work_buf;
+extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
 extern s32 g_font_atlas_tex;
 extern u8 g_gfx_cur_fb_idx;
 extern s32 g_gfx_fb_addr_0;
@@ -303,7 +303,7 @@ extern u32 g_gfx_bg_zbuf_scratch_addr;
 extern u32 g_gfx_zbuf_addr;
 extern u32 g_n64_sched_vi_width;
 extern u32 g_n64_sched_vi_height;
-extern u16 **k_camutil_room_bg_rom_id_ptrs[];
+extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_camutil_room_bg_rom_id_ptrs[];
 extern s32 g_main_last_vi_tick;
 extern s32 g_main_frame_vi_delta;
 extern s32 g_mpeg_last_fb_addr;
@@ -372,7 +372,7 @@ extern void camutil_zero_words(void *, s32);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern void re2_memset(void *, s32, s32);
-typedef s32 (*MainRspStageCallbackFn)(void);
+typedef void (*MainRspStageCallbackFn)(void);
 extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
 extern u8 g_fade_channels[];
@@ -577,7 +577,7 @@ void main_boot_sequence_task(void) {
     }
     asset_tag_load_table();
     task_sleep(1);
-    prim_load_rom_tex(g_arena_asset_work_buf + MAIN_FONT_ATLAS_WORK_OFS, &g_font_atlas_tex, MAIN_FONT_ATLAS_ROM_ID, 0);
+    prim_load_rom_tex(F5_PTR_GET(g_arena_asset_work_buf, u8) + MAIN_FONT_ATLAS_WORK_OFS, &g_font_atlas_tex, MAIN_FONT_ATLAS_ROM_ID, 0);
     ((MainBootFadeCtrl *)g_screen_fade_ctrl)->intro_done_flag = 0;
     task_spawn(1, boot_intro_logo_sequence);
     while (((MainBootFadeCtrl *)g_screen_fade_ctrl)->intro_done_flag == 0) {
@@ -587,7 +587,7 @@ void main_boot_sequence_task(void) {
     mode_ovl_load_and_chain(1);
 }
 
-void main_run_rsp_stage_locked(s32 stage_idx, s32 callback_fn, s32 done_state) {
+void main_run_rsp_stage_locked(s32 stage_idx, MainRspStageCallbackFn callback_fn, s32 done_state) {
     s32 saved_mask;
     s32 saved_mask2;
     u8 *state_ptr;
@@ -597,7 +597,7 @@ void main_run_rsp_stage_locked(s32 stage_idx, s32 callback_fn, s32 done_state) {
     state_ptr = &g_n64_sched_task_states[stage_idx];
     *state_ptr = 1;
     os_enable_interrupts(saved_mask);
-    ((MainRspStageCallbackFn)callback_fn)();
+    callback_fn();
     saved_mask2 = os_disable_interrupts();
     *state_ptr = (u8) done_state;
     os_enable_interrupts(saved_mask2);
@@ -679,7 +679,7 @@ typedef enum MainSpecialBgRomId {
 void main_process_bg_and_mode_queue(void) {
 
     if (((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 0 || ((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 3) {
-        u16 val = k_camutil_room_bg_rom_id_ptrs[((MainBgQueueGameState *)g_game_state)->stage][((MainBgQueueGameState *)g_game_state)->room][((MainBgQueueGameState *)g_game_state)->cut];
+        u16 val = F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[((MainBgQueueGameState *)g_game_state)->stage], F5_PTR_CELL(u16))[((MainBgQueueGameState *)g_game_state)->room], u16)[((MainBgQueueGameState *)g_game_state)->cut];
         if (val == MAIN_BG_ROM_DUAL_LAYER_A || val == MAIN_BG_ROM_DUAL_LAYER_B) {
             ((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 3;
         } else {

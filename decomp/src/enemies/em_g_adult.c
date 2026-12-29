@@ -746,8 +746,9 @@ typedef struct {
 } GAdultEndGameState;
 
 extern u8 g_player_actor[];
-extern u8 *g_actor_ptr_list[];
-extern void (*k_g_adult_main_state_tbl[])(u8 *, s32, s32);
+extern F5_PTR_CELL(u8) g_actor_ptr_list[];
+typedef void (*GAdultMainStateFn)(u8 *, s32, s32);
+extern F5_FPTR_CELL(GAdultMainStateFn) k_g_adult_main_state_tbl[];
 extern s8 k_g_adult_body_pulse_curve[];
 extern s8 g_g_adult_eye_uv_target_x;
 extern s8 g_g_adult_eye_uv_target_y;
@@ -769,13 +770,13 @@ typedef void (*GAdultReact1Fn)(void *);
 typedef void (*GAdultReact3Fn)(GAdultDmgActor *, s32, s32);
 typedef GAdultReact3Fn GAdultReactRow[9];
 typedef void (*GAdultState3Fn)(void *, s32, s32);
-extern GAdultThinkFn k_g_adult_move_think_tbl[];
-extern GAdultExecFn k_g_adult_move_exec_tbl[];
+extern F5_FPTR_CELL(GAdultThinkFn) k_g_adult_move_think_tbl[];
+extern F5_FPTR_CELL(GAdultExecFn) k_g_adult_move_exec_tbl[];
 extern s32 g_player_state_word;
 extern s32 k_gte_identity_mtx;
 extern DmgEntry k_g_adult_weapon_dmg_tbl[];
-extern GAdultNoArgFn k_g_adult_event_grab_tbl[];
-extern GAdultNoArgFn k_g_adult_pl_death_tbl[];
+extern F5_FPTR_CELL(GAdultNoArgFn) k_g_adult_event_grab_tbl[];
+extern F5_FPTR_CELL(GAdultNoArgFn) k_g_adult_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 
 extern void actor_trigger_anim_sfx(void *);
@@ -1094,7 +1095,7 @@ void g_adult_update_eyeball_uv(s32 work, s32 eye_part);
 
 extern u8 g_game_state[];
 extern u8 g_player_pos[];
-extern GAdultReact3Fn k_g_adult_damage_react_tbl[][9];
+extern F5_FPTR_CELL(GAdultReact3Fn) k_g_adult_damage_react_tbl[][9];
 extern u8 k_g_adult_move_mode_tbl[];
 extern s16 g_g_adult_eye_uv_acc_x;
 extern s16 g_g_adult_eye_uv_acc_y;
@@ -1117,7 +1118,7 @@ void g_adult_update(GAdultWork *work) {
     s32 pad[2];
     s16 head_yaw_ofs;
     GAdultPart *part;
-    u8 **p;
+    F5_PTR_CELL(u8) *p;
 
     blk_path_update_enemy_route(work, g_player_pos, 0, 0);
     if (((GAdultUpdateGameState *)g_game_state)->event_flg & G_ADULT_EVENT_PAUSE_FLAG) {
@@ -1129,7 +1130,7 @@ void g_adult_update(GAdultWork *work) {
     if (work->flinch_timer.u & BIT_MASK_7) {
         work->flinch_timer.u -= 1;
     }
-    k_g_adult_main_state_tbl[work->state.bytes.main](work, work->anim_bank_a, work->anim_bank_b);
+    F5_FPTR_GET(k_g_adult_main_state_tbl[work->state.bytes.main], GAdultMainStateFn)((u8 *)work, work->anim_bank_a, work->anim_bank_b);
     if (work->attack_cooldown.u != 0) {
         work->attack_cooldown.u -= 1;
     }
@@ -1188,9 +1189,9 @@ void g_adult_update(GAdultWork *work) {
     work->col_cyl[1].world_x = part->world_x.full;
     work->col_cyl[1].world_z = part->world_z.full;
     work->col_mask = INVALID_IDX_U8;
-    for (p = g_actor_ptr_list; p != ((GAdultUpdateGameState *)g_game_state)->enemy_list_end; p++) {
-        if ((u8 *)work != *p && (*(s32 *)(*p) & BE_FLAG_ALIVE)) {
-            col_actor_vs_actor(*p, work);
+    for (p = g_actor_ptr_list; p != (F5_PTR_CELL(u8) *)((GAdultUpdateGameState *)g_game_state)->enemy_list_end; p++) {
+        if ((u8 *)work != F5_PTR_GET(*p, u8) && (*(s32 *)F5_PTR_GET(*p, u8) & BE_FLAG_ALIVE)) {
+            col_actor_vs_actor(F5_PTR_GET(*p, u8), work);
         }
     }
     col_check_actor_bg(work, G_ADULT_BG_COL_MASK);
@@ -1278,8 +1279,8 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     work->flags |= G_ADULT_FLAG_COL_LAYERS;
     skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_INIT);
     shadow_alloc_slot(&work->shadow_slot, 0, G_ADULT_SHADOW_SIZE_PACK, 0, &work->pos_x);
-    ((GAdultInitGameState *)g_game_state)->s18000.saved_state[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = g_adult_player_grab_update;
-    ((GAdultInitGameState *)g_game_state)->s18000.em_main_tbl[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = g_adult_player_death_update;
+    ((GAdultInitGameState *)g_game_state)->s18000.saved_state[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = (void (*)(void *))g_adult_player_grab_update;
+    ((GAdultInitGameState *)g_game_state)->s18000.em_main_tbl[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = (void (*)(void *))g_adult_player_death_update;
     work->flags |= BE_FLAG_COLLIDE;
 
     base = work->parts;
@@ -1440,18 +1441,18 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 }
 
 void g_adult_move(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
-    ((GAdultNoArgFn *)k_g_adult_move_mode_tbl)[work->status_flags.u & BIT_MASK_6]();
+    F5_FPTR_GET(((F5_FPTR_CELL(GAdultNoArgFn) *)k_g_adult_move_mode_tbl)[work->status_flags.u & BIT_MASK_6], GAdultNoArgFn)();
 }
 
 void g_adult_move_normal(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
-    k_g_adult_move_think_tbl[work->state.bytes.sub.u](work);
-    k_g_adult_move_exec_tbl[work->state.bytes.sub.u](work, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(k_g_adult_move_think_tbl[work->state.bytes.sub.u], GAdultThinkFn)(work);
+    F5_FPTR_GET(k_g_adult_move_exec_tbl[work->state.bytes.sub.u], GAdultExecFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_move_alt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 
-    ((GAdultReact1Fn *)k_g_adult_damage_react_tbl)[work->state.bytes.sub.u](work);
-    ((GAdultState3Fn *)(k_g_adult_move_mode_tbl + G_ADULT_ALT_EXEC_TBL_OFS))[work->state.bytes.sub.u](work, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(((F5_FPTR_CELL(GAdultReact1Fn) *)k_g_adult_damage_react_tbl)[work->state.bytes.sub.u], GAdultReact1Fn)(work);
+    F5_FPTR_GET(((F5_FPTR_CELL(GAdultState3Fn) *)(k_g_adult_move_mode_tbl + G_ADULT_ALT_EXEC_TBL_OFS))[work->state.bytes.sub.u], GAdultState3Fn)(work, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_idle_think(GAdultWork *work) {
@@ -2627,7 +2628,7 @@ void g_adult_damage(GAdultDmgActor *work, s32 anim_bank_a, s32 anim_bank_b) {
         g_adult_arm_sever_react((GAdultWork *)work, anim_bank_a, anim_bank_b);
         return;
     }
-    k_g_adult_damage_react_tbl[work->routine_word.b.b1 - 1][work->hit_part_idx](work, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(k_g_adult_damage_react_tbl[work->routine_word.b.b1 - 1][work->hit_part_idx], GAdultReact3Fn)(work, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_arm_sever_react(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2945,7 +2946,7 @@ void g_adult_damage_flinch_heavy(GAdultWork *work, s32 anim_bank_a, s32 anim_ban
     case G_ADULT_HEAVY_FLINCH_STAGGER:
         if (work->state.bytes.sub.u == WPN_SPARK_SHOT) {
             if (!(work->anim_cmd.bytes.frame & 3)) {
-                g_adult_spawn_spark_fx(work, 0);
+                g_adult_spawn_spark_fx((GAdultEmbryoActor *)work, 0);
             }
         }
         actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
@@ -2963,7 +2964,7 @@ void g_adult_damage_flinch_heavy(GAdultWork *work, s32 anim_bank_a, s32 anim_ban
             p4 = work->parts;
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G_ADULT_ESP_SIZE_1000) | G_ADULT_ESP_ACID_BANK, work->rot_y.s, p4[1].world_mtx, 0);
             if (work->state.bytes.sub.u == WPN_SPARK_SHOT) {
-                g_adult_spawn_spark_fx(work, 1);
+                g_adult_spawn_spark_fx((GAdultEmbryoActor *)work, 1);
             }
         }
         actor_apply_local_vel_xz(work, 0);
@@ -3029,7 +3030,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
             g_adult_spawn_acid_fx(work);
         }
         if (work->state.bytes.sub.u == WPN_SPARK_SHOT) {
-            g_adult_spawn_spark_fx(work, 1);
+            g_adult_spawn_spark_fx((GAdultEmbryoActor *)work, 1);
         }
         if ((u32)(work->state.bytes.sub.u - WPN_MAGNUM) < 2U && work->acid_flag.u == 0) {
             work->acid_flag.u = 1;
@@ -3233,7 +3234,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 }
 
 void g_adult_event(GAdultWork *work) {
-    k_g_adult_event_grab_tbl[work->state.bytes.sub.u]();
+    F5_FPTR_GET(k_g_adult_event_grab_tbl[work->state.bytes.sub.u], GAdultNoArgFn)();
 }
 
 void g_adult_stub_a(void) {
@@ -3245,7 +3246,7 @@ void g_adult_stub_b(void) {
 }
 
 void g_adult_player_grab_update(GAdultWork *pl) {
-    k_g_adult_event_grab_tbl[pl->state.bytes.sub.u]();
+    F5_FPTR_GET(k_g_adult_event_grab_tbl[pl->state.bytes.sub.u], GAdultNoArgFn)();
 }
 
 void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
@@ -3317,7 +3318,7 @@ void g_adult_player_slam_slide(GAdultStunActor *pl, s32 anim_bank_a, s32 anim_ba
 }
 
 void g_adult_player_death_update(GAdultWork *pl) {
-    k_g_adult_pl_death_tbl[pl->state.bytes.sub.u]();
+    F5_FPTR_GET(k_g_adult_pl_death_tbl[pl->state.bytes.sub.u], GAdultNoArgFn)();
 }
 
 void g_adult_update_eyeball_uv(s32 work, s32 eye_part) {

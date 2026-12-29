@@ -565,17 +565,18 @@ extern u32 g_arena_asset_work_buf;
 extern s16 k_gte_identity_rot3x3[3][3];
 extern MATRIX k_gte_identity_mtx;
 extern u8 g_game_state[];
-extern void *g_enemy_ptr_list[];
-extern s32 *k_wpn_model_rom_id_ptrs[];
-extern s32 *k_wpn_tex_set_id_ptrs[];
-extern u32 *k_wpn_anim_delta_id_ptrs[];
-extern u32 *k_wpn_anim_chunk_id_ptrs[];
-extern void (*k_wpn_post_load_init_table[])(WpnLoadActor *);
+extern F5_PTR_CELL(void) g_enemy_ptr_list[];
+extern F5_PTR_CELL(s32) k_wpn_model_rom_id_ptrs[];
+extern F5_PTR_CELL(s32) k_wpn_tex_set_id_ptrs[];
+extern F5_PTR_CELL(u32) k_wpn_anim_delta_id_ptrs[];
+extern F5_PTR_CELL(u32) k_wpn_anim_chunk_id_ptrs[];
+typedef void (*WpnPostLoadInitFn)(WpnLoadActor *);
+extern F5_FPTR_CELL(WpnPostLoadInitFn) k_wpn_post_load_init_table[];
 extern u32 g_wpn_emd_area_overflow_bytes;
 extern s32 g_wpn_loaded_part_count;
 extern WpnAimFrameParams g_wpn_aim_frame_params;
 extern u8 g_wpn_loaded_part_count_u8;
-extern WpnDamageEntry *g_wpn_em_dmg_table_ptrs[];
+extern F5_PTR_CELL(WpnDamageEntry) g_wpn_em_dmg_table_ptrs[];
 extern u8 k_wpn_hit_zone_priority_table[];
 extern s16 k_wpn_aim_elevation_limits[][4];
 extern s8 k_wpn_char_height_group_table[];
@@ -637,7 +638,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     buf_alt = ((WpnLoadArena *)base)->model_buf;
     t64rq_unregister_tex_range(buf, buf_alt, &k_tag_weapon);
 
-    id2 = k_wpn_tex_set_id_ptrs[kind][idx];
+    id2 = F5_PTR_GET(k_wpn_tex_set_id_ptrs[kind], s32)[idx];
     tex_handle_a = 0;
     tex_handle_b = 0;
     if (id2 >= 0) {
@@ -648,7 +649,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     }
 
     hdr = (WpnModelHeader *)buf;
-    buf += rom_archive_load_entry(k_wpn_model_rom_id_ptrs[kind][idx], buf, 0, &k_tag_wep_tm3);
+    buf += rom_archive_load_entry(F5_PTR_GET(k_wpn_model_rom_id_ptrs[kind], s32)[idx], buf, 0, &k_tag_wep_tm3);
     buf = (u8 *)(((u32)buf + 7) & ~7);
     mdlutil_fixup_model_ptrs(hdr);
     work.model_hdr = hdr;
@@ -661,9 +662,9 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     actor->part_count = part_no + n_parts;
     g_wpn_loaded_part_count = n_parts;
 
-    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_delta_stream((u16)k_wpn_anim_delta_id_ptrs[kind][idx], buf)) + 7) & ~7);
+    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_delta_stream((u16)F5_PTR_GET(k_wpn_anim_delta_id_ptrs[kind], u32)[idx], buf)) + 7) & ~7);
     actor->anim_chunk_ptr = (u32)buf;
-    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_chunk_table((u16)k_wpn_anim_chunk_id_ptrs[kind][idx], buf)) + 7) & ~7);
+    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_chunk_table((u16)F5_PTR_GET(k_wpn_anim_chunk_id_ptrs[kind], u32)[idx], buf)) + 7) & ~7);
 
     do {
         s16 *dst_row;
@@ -719,7 +720,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     base->tex_handle_a = p->tex_handle_a;
     base->tex_handle_b = p->tex_handle_b;
 
-    k_wpn_post_load_init_table[actor->weapon_id & WPN_ID_MASK](actor);
+    F5_FPTR_GET(k_wpn_post_load_init_table[actor->weapon_id & WPN_ID_MASK], WpnPostLoadInitFn)(actor);
     if (g_arena_asset_work_buf + WPN_ARENA_EMD_LIMIT < (u32)buf) {
         u32 c = WPN_ARENA_EMD_LIMIT;
         g_wpn_emd_area_overflow_bytes = ((u32)buf - c) - g_arena_asset_work_buf;
@@ -939,7 +940,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
     s32 min_y;
     s32 max_y;
     s32 best_hit;
-    WpnHitActor **ptr;
+    F5_PTR_CELL(WpnHitActor) *ptr;
     WpnDamageEntry *dmg;
     WpnDamageEntry *best_dmg;
     u32 best_dist;
@@ -979,12 +980,12 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
             return 0;
         }
 
-        ptr = (WpnHitActor **)g_enemy_ptr_list;
+        ptr = (F5_PTR_CELL(WpnHitActor) *)g_enemy_ptr_list;
         {
             WpnAttackBoxEntry *atk = &atk_tbl->entries[idx];
             src_pos = &actor->parts[actor->aim_part_idx].world_x;
             do {
-                WpnHitActor *e = *ptr;
+                WpnHitActor *e = F5_PTR_GET(*ptr, WpnHitActor);
                 if (!(e->flags & 1) || e->damage_cnt != 0) {
                     ptr++;
                     continue;
@@ -1026,14 +1027,14 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                     e->pos_z = e->col_pos_z;
                     e->hit_dir_flags &= WPN_HIT_DIR_PRESERVE_MASK;
 
-                    dmg = g_wpn_em_dmg_table_ptrs[e->enemy_id - EM_ID_ZOMBIE_COP];
+                    dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[e->enemy_id - EM_ID_ZOMBIE_COP], WpnDamageEntry);
                     dmg += (hit_param >> 16);
                     dy = e->pos_y - actor->pos_y;
                     mask = (e->flags >> 26) & 7;
 
                     if (mask != 0) {
                         if (atk->zone0_mask != 0) {
-                            step = wpn_get_vertical_hit_band(dmg, atk->zone0_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone0_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone0_mask & 8;
@@ -1045,7 +1046,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone0_box) != 0) {
+                                if (wpn_test_obb_hit_entity((s32)F5_PTR_ADDR(actor->world_mtx), (WpnObbTargetPos *)e->world_mtx, (WpnObbBox *)atk->zone0_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1070,7 +1071,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                             }
                         }
                         if (atk->zone1_mask != 0) {
-                            step = wpn_get_vertical_hit_band(dmg, atk->zone1_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone1_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone1_mask & 8;
@@ -1082,7 +1083,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone1_box) != 0) {
+                                if (wpn_test_obb_hit_entity((s32)F5_PTR_ADDR(actor->world_mtx), (WpnObbTargetPos *)e->world_mtx, (WpnObbBox *)atk->zone1_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1108,7 +1109,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                             }
                         }
                         if (atk->zone2_mask != 0) {
-                            step = wpn_get_vertical_hit_band(dmg, atk->zone2_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone2_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone2_mask & 8;
@@ -1120,7 +1121,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone2_box) != 0) {
+                                if (wpn_test_obb_hit_entity((s32)F5_PTR_ADDR(actor->world_mtx), (WpnObbTargetPos *)e->world_mtx, (WpnObbBox *)atk->zone2_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1169,7 +1170,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                     ptr++;
                     e->pos_z = saved_pos[2];
                 }
-            } while (ptr != g->enemy_list_end);
+            } while (ptr != (F5_PTR_CELL(WpnHitActor) *)g->enemy_list_end);
         }
     }
 
@@ -1457,7 +1458,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObb
 
 s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
     WpnRayVec3 vec;
-    WpnAutoAimActor **p;
+    F5_PTR_CELL(WpnAutoAimActor) *p;
     WpnAutoAimActor *best1;
     WpnAutoAimActor *best2;
     u32 min1;
@@ -1474,9 +1475,9 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
     if (max_dist != 0) {
         min1 = max_dist;
     }
-    p = (WpnAutoAimActor **)g_enemy_ptr_list;
+    p = (F5_PTR_CELL(WpnAutoAimActor) *)g_enemy_ptr_list;
     do {
-        WpnAutoAimActor *cur = *p;
+        WpnAutoAimActor *cur = F5_PTR_GET(*p, WpnAutoAimActor);
         if ((cur->flags & 1) && !(cur->weapon_id & WPN_EM_UNHITTABLE_MASK)) {
             s32 dx = actor->x - cur->x;
             s32 dz = actor->z - cur->z;
@@ -1501,7 +1502,7 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
             }
         }
         do { p++; } while (0);
-    } while (p != ((WpnAutoAimGameState *)g_game_state)->end);
+    } while (p != (F5_PTR_CELL(WpnAutoAimActor) *)((WpnAutoAimGameState *)g_game_state)->end);
     if (best1 != NULL) {
         actor->autoaim_target = best1;
     } else if (best2 != NULL) {

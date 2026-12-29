@@ -463,12 +463,12 @@ extern SVECTOR k_licker_climb_probe_vec;
 extern SVec8 k_licker_snap_surface_vec;
 extern SVec6 k_licker_climb_rot_tbl[][4];
 extern SVec6 g_licker_surface_rot_delta;
-extern ScaData *g_sca_hit_list[];
+extern F5_PTR_CELL(ScaData) g_sca_hit_list[];
 extern s32 g_licker_active_tongue_id;
 extern s32 g_player_actor;
 extern LickerDamageFxEntry k_licker_damage_fx_tbl[];
 extern LickerSparkFxEntry k_licker_spark_fx_tbl[];
-extern LickerSparkFxEntry *g_licker_spark_fx_cursor;
+extern F5_PTR_CELL(LickerSparkFxEntry) g_licker_spark_fx_cursor;
 extern LickerAvoidSVec k_licker_wall_avoid_vec;
 extern u8 g_game_state[];
 
@@ -613,7 +613,7 @@ void licker_snap_to_climb_surface(LickerSnapWork *work) {
 u32 licker_check_wall_edge(Work14 *work, void *probe_ofs) {
     SVEC sv;
     VEC v;
-    ScaData **p;
+    F5_PTR_CELL(ScaData) *p;
     u32 ret;
     s32 floor;
     s32 dir;
@@ -627,24 +627,24 @@ u32 licker_check_wall_edge(Work14 *work, void *probe_ofs) {
     floor = 1 << (work->y / -LICKER_WALL_FLOOR_HEIGHT);
     sca_check_actor_collision(&v, LICKER_PROBE_COL_RADIUS, floor, LICKER_PROBE_WALL_MASK);
     p = g_sca_hit_list;
-    if (*p == 0) {
+    if (F5_PTR_GET(*p, ScaData) == 0) {
         return LICKER_WALL_EDGE_DROP;
     }
     sca_check_actor_collision(&v, LICKER_PROBE_COL_RADIUS, floor, LICKER_PROBE_WALL_ALL_MASK);
     do {
-        if ((*p)->attr & LICKER_PROBE_WALL_MASK) {
-            dir = sca_get_box_edge_dir(&v, *p);
-            if (*p != work->wall_sca_box) {
-                work->wall_sca_box = *p;
+        if (F5_PTR_GET(*p, ScaData)->attr & LICKER_PROBE_WALL_MASK) {
+            dir = sca_get_box_edge_dir(&v, F5_PTR_GET(*p, ScaData));
+            if (F5_PTR_GET(*p, ScaData) != work->wall_sca_box) {
+                work->wall_sca_box = F5_PTR_GET(*p, ScaData);
                 if ((dir ^ work->wall_src_dir) & 1) {
-                    work->wall_sca_box = *p;
+                    work->wall_sca_box = F5_PTR_GET(*p, ScaData);
                     return dir & BYTE_MASK;
                 }
             } else {
                 if (work->wall_src_dir & 1) {
-                    work->z = sca_get_box_side_coord(work->wall_src_dir, *p++);
+                    work->z = sca_get_box_side_coord(work->wall_src_dir, F5_PTR_GET(*p++, ScaData));
                 } else {
-                    work->x = sca_get_box_side_coord(work->wall_src_dir, *p++);
+                    work->x = sca_get_box_side_coord(work->wall_src_dir, F5_PTR_GET(*p++, ScaData));
                 }
                 continue;
             }
@@ -652,7 +652,7 @@ u32 licker_check_wall_edge(Work14 *work, void *probe_ofs) {
             ret |= LICKER_WALL_EDGE_BLOCKED;
         }
         p++;
-    } while (*p != 0);
+    } while (F5_PTR_GET(*p, ScaData) != 0);
     return ret;
 }
 
@@ -952,17 +952,17 @@ void licker_update_spark_fx(LickerFxWork *work) {
 
     parts = work->parts;
     if (work->spark_fx_step.u == 0) {
-        g_licker_spark_fx_cursor = k_licker_spark_fx_tbl;
+        F5_PTR_SET(g_licker_spark_fx_cursor, LickerSparkFxEntry, k_licker_spark_fx_tbl);
         work->spark_fx_cb = licker_update_spark_fx;
         work->spark_fx_step.u = (u8) (work->spark_fx_step.u + 1);
         return;
     }
     do {
-        if (!(g_licker_spark_fx_cursor->flags & 2)) {
-            part_mtx = parts[g_licker_spark_fx_cursor->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + FX_ONE) | LICKER_SPARK_FX_BASE, 0, part_mtx, g_licker_spark_fx_cursor);
+        if (!(F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 2)) {
+            part_mtx = parts[F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + FX_ONE) | LICKER_SPARK_FX_BASE, 0, part_mtx, F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry));
         }
-    } while ((g_licker_spark_fx_cursor++)->flags & 1);
+    } while (F5_PTR_POSTINC(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 1);
     if (work->spark_fx_step.u == LICKER_SPARK_FX_STEPS) {
         work->spark_fx_cb = NULL;
     }
