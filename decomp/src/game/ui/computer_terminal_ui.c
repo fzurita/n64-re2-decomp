@@ -49,8 +49,16 @@
 #define PC_TERM_ASCII_KEY_OFFSET     0x3F
 #define PC_TERM_ASCII_SPACE          0x20
 #define PC_TERM_GRID_COLS            30
+#define PC_TERM_GRID_COLS_U          30U
 #define PC_TERM_GRID_ROWS            12
+#define PC_TERM_SCROLL_ROWS_U        11U
 #define PC_TERM_GRID_CELLS_U         360U
+#define PC_TERM_KBD_COLS             10
+#define PC_TERM_BORDER_ANIM_STEPS_U  13U
+#define PC_TERM_BORDER_ANIM_DIV_U    12U
+#define PC_TERM_DEC_HUNDREDS         100
+#define PC_TERM_DEC_TENS             10
+#define PC_TERM_GLYPH_LINE_HEIGHT    10
 #define PC_TERM_GLYPH_WH_PACKED      0x0008000A
 #define PC_TERM_GLYPH_UV_MASK        0xFEF8
 #define PC_TERM_SPRT_CMD_BASE_U      0x64000000U
@@ -320,6 +328,8 @@ enum PcTermPromptMode {
 };
 
 enum PcTermSpecialKey {
+    PC_TERM_KEY_N         = 15,
+    PC_TERM_KEY_Y         = 26,
     PC_TERM_KEY_ENTER     = 28,
     PC_TERM_KEY_BACKSPACE = 29
 };
@@ -378,11 +388,11 @@ s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
             switch (prompt_mode) {
                 case PC_TERM_PROMPT_YES_NO:
                     kbd->buf[kbd->input_len] = kbd->last_key_code;
-                    if (kbd->last_key_code == 26) {
+                    if (kbd->last_key_code == PC_TERM_KEY_Y) {
                         kbd->input_len = 1;
                         pc_term_put_char_at_cursor('Y');
                         goto submit;
-                    } else if (kbd->last_key_code == 15) {
+                    } else if (kbd->last_key_code == PC_TERM_KEY_N) {
                         kbd->input_len = 1;
                         pc_term_put_char_at_cursor('N');
                         goto submit;
@@ -507,7 +517,7 @@ s32 pc_term_update_kbd_cursor(void) {
         if (((GameStateTermKbdView *)g_game_state)->pad_repeat & PC_TERM_PAD_RIGHT) {
             moved = 1;
             w->cursor.pos.cx++;
-            if (w->cursor.pos.cx >= 10) {
+            if (w->cursor.pos.cx >= PC_TERM_KBD_COLS) {
                 w->cursor.pos.cx = 0;
             }
         }
@@ -537,7 +547,7 @@ s32 pc_term_update_kbd_cursor(void) {
 
     if (((GameStateTermKbdView *)g_game_state)->pad_trig & PC_TERM_PAD_CONFIRM) {
         sndmgr_queue_sfx_3d(PC_TERM_SFX_SELECT, NULL);
-        w->selected_key = w->cursor.pos.cx + w->cursor.pos.cy * 10;
+        w->selected_key = w->cursor.pos.cx + w->cursor.pos.cy * PC_TERM_KBD_COLS;
         if (w->selected_key == 9) {
             w->selected_key = PC_TERM_KEY_RAW_SPACE;
         }
@@ -639,8 +649,8 @@ s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
 
     switch (((GameStateBorderDirView *)g_game_state)->border_anim_dir) {
     case PC_TERM_BORDER_EXPAND:
-        if (s->border_step < 13U) {
-            pc_term_set_border_lines(x, y, x + s->border_step * (width / 12U), y + s->border_step * (height / 12U));
+        if (s->border_step < PC_TERM_BORDER_ANIM_STEPS_U) {
+            pc_term_set_border_lines(x, y, x + s->border_step * (width / PC_TERM_BORDER_ANIM_DIV_U), y + s->border_step * (height / PC_TERM_BORDER_ANIM_DIV_U));
             s->border_step++;
             return 1;
         }
@@ -648,12 +658,12 @@ s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
         ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
         return 0;
     case PC_TERM_BORDER_CONTRACT:
-        if (s->border_step >= 13U) {
+        if (s->border_step >= PC_TERM_BORDER_ANIM_STEPS_U) {
             s->border_step = 0;
             ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
             return 0;
         }
-        pc_term_set_border_lines(x, y, (x + width) - ((u32)(s->border_step * width) / 12U), (y + height) - ((u32)(s->border_step * height) / 12U));
+        pc_term_set_border_lines(x, y, (x + width) - ((u32)(s->border_step * width) / PC_TERM_BORDER_ANIM_DIV_U), (y + height) - ((u32)(s->border_step * height) / PC_TERM_BORDER_ANIM_DIV_U));
         s->border_step++;
         return 1;
     }
@@ -691,15 +701,15 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
                 w->buf.grid.row++;
                 break;
             case '[':
-                w->delay = (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * 100;
-                w->delay += (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * 10;
+                w->delay = (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_HUNDREDS;
+                w->delay += (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_TENS;
                 w->delay += *F5_PTR_ADD(w->str_ptr, u8, 1) - '0';
                 F5_PTR_POSTINC(w->str_ptr, u8);
                 return 0;
             case '^':
                 F5_PTR_POSTINC(w->str_ptr, u8);
                 {
-                    u8 n = (*F5_PTR_GET(w->str_ptr, u8) - '0') * 10;
+                    u8 n = (*F5_PTR_GET(w->str_ptr, u8) - '0') * PC_TERM_DEC_TENS;
                     F5_PTR_POSTINC(w->str_ptr, u8);
                     n += *F5_PTR_GET(w->str_ptr, u8) - '0';
                     w->buf.grid.col -= n;
@@ -754,11 +764,11 @@ void pc_term_scroll_text_up(void) {
     u32 i;
     PcTermTextBufWork *p = (PcTermTextBufWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
 
-    for (i = 0; i < 11U; i++) {
+    for (i = 0; i < PC_TERM_SCROLL_ROWS_U; i++) {
         camutil_byte_copy(p->chars[i], p->chars[i + 1], PC_TERM_GRID_COLS);
         camutil_byte_copy(p->colors[i], p->colors[i + 1], PC_TERM_GRID_COLS);
     }
-    for (i = 0; i < 30U; i++) {
+    for (i = 0; i < PC_TERM_GRID_COLS_U; i++) {
         p->chars[11][i] = PC_TERM_ASCII_SPACE;
         p->colors[11][i] = 0;
     }
@@ -813,7 +823,7 @@ void pc_term_build_glyph_entries(s32 visible) {
         cur++;
     } while (it < end);
     x = s->col * 8 + PC_TERM_TEXT_WIN_X; s->cursor_x = x;
-    s->cursor_y = s->row * 10 + PC_TERM_TEXT_WIN_Y;
+    s->cursor_y = s->row * PC_TERM_GLYPH_LINE_HEIGHT + PC_TERM_TEXT_WIN_Y;
     s->blink_timer = (s->blink_timer + 1) & BIT_MASK_5;
     s->cursor_clut = s->cur_color;
     if (visible != 0) {

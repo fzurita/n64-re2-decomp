@@ -47,7 +47,11 @@ enum LarvaSpawnType {
 #define LARVA_DROP_MAX_VEL_Y        0x258
 #define LARVA_PL_RTN_HI_MASK        0xFFFF0000
 #define LARVA_PL_RTN_MOVE_3         0x01030000
+#define LARVA_SUB_WORD_COUNT        12
 #define LARVA_SPAWN_WAIT_BASE       300
+#define LARVA_SPAWN_TIMER_STEP_WALK 10
+#define LARVA_SPAWN_TIMER_STEP_RUN  15
+#define LARVA_FADE_SHADOW_SHRINK_X  12
 #define LARVA_SPAWN_PROB_MASK       0x5335
 #define LARVA_SPAWN_BURST_MASK      0x990
 #define LARVA_EMIT_SPREAD_STEP      0x10
@@ -561,7 +565,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
     actor->dmg_flags = 0;
     actor->dmg_timer_b = 0;
     actor->dmg_timer_a = 0;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < LARVA_SUB_WORD_COUNT; i++) {
         actor->sub.words[i] = 0;
     }
     actor->hp = 1;
@@ -837,9 +841,9 @@ void larva_spawner_wait_player(LarvaSpawnerWaitActor *actor) {
     if (actor->trigger_flag != 0) {
         st = pl->state.routine_state & LARVA_PL_RTN_HI_MASK;
         if (st == RE2_RTN_MOVE_1 || st == LARVA_PL_RTN_MOVE_3) {
-            actor->wait_timer -= 10;
+            actor->wait_timer -= LARVA_SPAWN_TIMER_STEP_WALK;
         } else if (st == RE2_RTN_MOVE_2) {
-            actor->wait_timer -= 15;
+            actor->wait_timer -= LARVA_SPAWN_TIMER_STEP_RUN;
         }
         if (--actor->wait_timer <= 0 || pl->hp < 0) {
             if ((LARVA_SPAWN_PROB_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1) {
@@ -1038,7 +1042,7 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
                 }
             }
             if (p208->radius_x != 0) {
-                p208->radius_x -= 12;
+                p208->radius_x -= LARVA_FADE_SHADOW_SHRINK_X;
                 if (p208->radius_x <= 0) {
                     if (actor->spit_cooldown != 0) {
                         ((LarvaFadeGameState *)g_game_state)->status_flags &= LARVA_STATUS_SPIT_LOCK_INV;

@@ -16,6 +16,9 @@
 #define WPN_BURST_FRAME_SHOT3       6
 #define WPN_BURST_FRAME_END         10
 #define WPN_BURST_END_BLEND_FRAMES  3
+#define WPN_BURST_ANIM_AIM_UP       14
+#define WPN_BURST_ANIM_AIM_MID      10
+#define WPN_BURST_ANIM_AIM_DOWN     12
 
 typedef struct {
     u8 pad_head[0x1028];
@@ -96,7 +99,7 @@ extern s32 statmenu_has_weapon_ammo(s32);
 extern s32 statmenu_consume_weapon_ammo(s32, s32);
 
 void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 btn_held) {
-    s16 aim_anim_ids[5] = { 0, 14, 10, 0, 12 };
+    s16 aim_anim_ids[5] = { 0, WPN_BURST_ANIM_AIM_UP, WPN_BURST_ANIM_AIM_MID, 0, WPN_BURST_ANIM_AIM_DOWN };
     u32 aim_pitch;
     s32 stick_x;
     u8 st;

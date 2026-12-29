@@ -42,6 +42,9 @@
 #define SND_ESP_SPLASH_STD_RUN_SIDE  0x1A001100
 #define SND_SFX_FALLBACK_CHAN        23
 #define SND_SFX_CHAN_COUNT           24
+#define SND_SFX_STD_CHAN_COUNT       16
+#define SND_SFX_PRIO_CLEAR_LIMIT     22
+#define SND_FADE_CHAN_STEPS          16
 #define SND_EMITTER_MAX_DIST_F       40000.0f
 #define SND_EMITTER_DEFAULT_VOL      0x7F
 #define SND_EMITTER_GAIN_SCALE       0x1F
@@ -1030,7 +1033,7 @@ void sndmgr_flush_sfx_queue(void) {
                 if (tbl != 0) {
                     u8 idx = q->sfx_idx;
                     u16 snd = tbl[idx];
-                    if (ch < 16) {
+                    if (ch < SND_SFX_STD_CHAN_COUNT) {
                         if (q->is_3d != 0) {
                             g_snd_sfx_voice_handles[ch] = sndAddEmitter(0, q->pos_xyz, q->pos_xyz, SND_EMITTER_MAX_DIST_F, 0, 0, snd, SND_EMITTER_DEFAULT_VOL, (g_snd_se_master_vol * SND_EMITTER_GAIN_SCALE) / SND_VOL_PERCENT_DENOM);
                         } else {
@@ -1043,9 +1046,9 @@ void sndmgr_flush_sfx_queue(void) {
                         }
                         q->active = 0;
                     } else if (bank == 2 && idx == 0) {
-                        sndFXVolume(g_snd_sfx_voice_handles[ch], ((u32)((16 - q->active) * SND_FADE_CHAN_VOL_STEP)) / SND_VOL_PERCENT_DENOM_U);
+                        sndFXVolume(g_snd_sfx_voice_handles[ch], ((u32)((SND_FADE_CHAN_STEPS - q->active) * SND_FADE_CHAN_VOL_STEP)) / SND_VOL_PERCENT_DENOM_U);
                         q->active++;
-                        if (q->active == 16) {
+                        if (q->active == SND_FADE_CHAN_STEPS) {
                             q->active = 0;
                         }
                         ((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i].prio = 0;
@@ -1070,7 +1073,7 @@ void sndmgr_flush_sfx_queue(void) {
                 q->active = 0;
             }
         }
-        if (&((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i] < (F5_PTR(SndFlushChanPrio, F5_PTR_ADDR(g_snd_sfx_chan_prios) | ((F5_PTR_ADDR(g_snd_sfx_chan_prios) << 1) & 1U)) + 22) || sndFXCheck(g_snd_sfx_voice_handles[ch]) == -1) {
+        if (&((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i] < (F5_PTR(SndFlushChanPrio, F5_PTR_ADDR(g_snd_sfx_chan_prios) | ((F5_PTR_ADDR(g_snd_sfx_chan_prios) << 1) & 1U)) + SND_SFX_PRIO_CLEAR_LIMIT) || sndFXCheck(g_snd_sfx_voice_handles[ch]) == -1) {
             ((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i].prio = 0;
         }
     } while (i != 0);

@@ -38,6 +38,8 @@
 #define LICKER_TURN_RATE_EVADE      0x32
 #define LICKER_TURN_RATE_CROUCH     0x20
 #define LICKER_TURN_RATE_SLOW       0x10
+#define LICKER_TURN_RATE_PATROL     12
+#define LICKER_LISTEN_SENSE_DELAY   11
 #define LICKER_RUSH_LISTEN_MAX      0x79U
 #define LICKER_RUSH_CHASE_MAX       0x21U
 #define LICKER_RUSH_DIST_THRESH     0xFA0
@@ -456,7 +458,7 @@ void licker_lab_state_patrol_crawl(LickerPatrolActor *actor, s32 anim_tbl, s32 a
         L_init4:
             actor->anim_word = LICKER_ANIM_CRAWL_PATROL;
         case LICKER_PATROL_CRAWL:
-            licker_lab_avoid_wall_obstacle(actor, 12, 0);
+            licker_lab_avoid_wall_obstacle(actor, LICKER_TURN_RATE_PATROL, 0);
             actor_extract_anim_root_delta(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), 0);
             if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LICKER_STEP_PATROL) != 0) {
                 if ((actor_rand_u8() & 3) == 0) {
@@ -847,7 +849,7 @@ void licker_lab_state_listen_alert(LickerListenActor *actor, s32 anim_tbl, s32 a
         }
         break;
     }
-    if (++actor->state.parts.sub_timer >= 11) {
+    if (++actor->state.parts.sub_timer >= LICKER_LISTEN_SENSE_DELAY) {
         s32 *r = licker_lab_sense_target_alert(actor);
         actor->target_actor = (s32)F5_PTR_ADDR(r);
         if (r != NULL) {

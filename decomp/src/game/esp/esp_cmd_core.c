@@ -10,6 +10,7 @@
 #define ESP_WIDTH_GROW_STEP           0x0100
 #define ESP_STATUS_ACTIVE_RAND_VEL    0x8003
 #define ESP_STATUS_SPRITE_ONLY        0xA003
+#define ESP_RAND_VEL_Y_STEP           10
 #define ESP_VEL_SCALE_DIVISOR         3000
 #define ESP_TRAIL_SCALE_BASE          1000
 #define ESP_TRAIL_CHILD_SCALE_RATIO   800
@@ -474,7 +475,7 @@ void esp_cmd_set_anim_rand_vel(void) {
     F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->anim_timer = q[2];
     if (F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->variant != 6) {
         F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->vel_z = (actor_rand_u8() & 3) * 5;
-        F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->vel_y -= ((u8)(actor_rand_u8() & BYTE_MASK) % 3U) * 10;
+        F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->vel_y -= ((u8)(actor_rand_u8() & BYTE_MASK) % 3U) * ESP_RAND_VEL_Y_STEP;
     }
 }
 

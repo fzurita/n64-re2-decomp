@@ -27,6 +27,7 @@
 #define PR2_MASK_X_HI_MASK          0xC000
 #define PR2_MASK_Y_HI_MASK          0x2000
 #define PR2_MASK_DEPTH_MASK         0x1FFF
+#define PR2_MASK_OUT_HDR_SIZE       12
 
 typedef struct {
     u8 pad0[0x1C];
@@ -484,7 +485,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
         in_hdr = (Pr2MaskInHdr *)src;
         src += 8;
         out_hdr = (Pr2MaskOutHdr *)dst;
-        dst += 12;
+        dst += PR2_MASK_OUT_HDR_SIZE;
 
         {
             u16 tmp = in_hdr->packed_xyz;

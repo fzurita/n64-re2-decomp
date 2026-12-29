@@ -65,6 +65,8 @@
 #define GAMELOOP_TIMER_LAST_FRM    29
 #define GAMELOOP_TIMER_MAX_SECS    5999
 #define GAMELOOP_TIMER_MAX_FRM     27
+#define GAMELOOP_SECS_PER_MIN      60
+#define GAMELOOP_DECIMAL_BASE      10
 #define GAMELOOP_PAD_START_BIT     0x100
 #define GAMELOOP_PAD_ITEM_MENU     0x4000
 #define GAMELOOP_PAD_MAP_BTN       2
@@ -676,9 +678,9 @@ demo_end:
                             g->countdown_secs++;
                         }
                         msg_printf_large(HUD_TIMER_X, HUD_TIMER_Y, 0, 2, "%2d^%d%d=%d%d",
-                                      (s16)((s16)g->countdown_secs / 60),
-                                      (s16)(((s16)g->countdown_secs % 60) / 10),
-                                      (s16)(((s16)g->countdown_secs % 60) % 10),
+                                      (s16)((s16)g->countdown_secs / GAMELOOP_SECS_PER_MIN),
+                                      (s16)(((s16)g->countdown_secs % GAMELOOP_SECS_PER_MIN) / GAMELOOP_DECIMAL_BASE),
+                                      (s16)(((s16)g->countdown_secs % GAMELOOP_SECS_PER_MIN) % GAMELOOP_DECIMAL_BASE),
                                       (s16)(timer_frm / 3),
                                       k_gameloop_timer_subsec_digits[(s16)(timer_sub % 9)]);
                         if ((s16)g->countdown_secs == GAMELOOP_TIMER_MAX_SECS && timer_frm == GAMELOOP_TIMER_MAX_FRM) {
@@ -695,14 +697,14 @@ demo_end:
                             timer_sub = 8;
                             g->countdown_secs--;
                         }
-                        if ((s16)g->countdown_secs < 60) {
+                        if ((s16)g->countdown_secs < GAMELOOP_SECS_PER_MIN) {
                             color = 2;
                         }
                         if ((s16)g->countdown_secs >= 0) {
                             msg_printf_large(HUD_TIMER_X, HUD_TIMER_Y, color, 2, "%2d^%d%d=%d%d",
-                                          (s16)((s16)g->countdown_secs / 60),
-                                          (s16)(((s16)g->countdown_secs % 60) / 10),
-                                          (s16)(((s16)g->countdown_secs % 60) % 10),
+                                          (s16)((s16)g->countdown_secs / GAMELOOP_SECS_PER_MIN),
+                                          (s16)(((s16)g->countdown_secs % GAMELOOP_SECS_PER_MIN) / GAMELOOP_DECIMAL_BASE),
+                                          (s16)(((s16)g->countdown_secs % GAMELOOP_SECS_PER_MIN) % GAMELOOP_DECIMAL_BASE),
                                           9 - (s16)(timer_frm / 3),
                                           timer_sub);
                         } else {

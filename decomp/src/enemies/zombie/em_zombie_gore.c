@@ -22,6 +22,9 @@
 #define ZOMBIE_WATER_SPLASH_THRESH    500
 #define ZOMBIE_ANIM_EATEN_FRONT       13
 #define ZOMBIE_ANIM_EATEN_BACK        15
+#define ZOMBIE_ANIM_LEGBITE_FRONT     6
+#define ZOMBIE_ANIM_LEGBITE_BACK      10
+#define ZOMBIE_EATEN_LOOP_BLEND_STEPS 10
 #define ZOMBIE_RUMBLE_EATEN_RAMP1_DUR 0x21
 #define ZOMBIE_RUMBLE_EATEN_RAMP1_LO  0x32
 #define ZOMBIE_RUMBLE_EATEN_RAMP1_HI  0x96
@@ -353,7 +356,7 @@ enum ZombieCrawlBloodStep {
 
 void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) {
     SVECTOR fx_ofs;
-    u8 bite_anim_ids[2] = { 6, 10 };
+    u8 bite_anim_ids[2] = { ZOMBIE_ANIM_LEGBITE_FRONT, ZOMBIE_ANIM_LEGBITE_BACK };
     ZombieBiteOffsetTbl bite_offsets = k_zombie_leg_bite_offsets;
     ZombieLegBiteActor *target;
 
@@ -514,7 +517,7 @@ void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data)
         actor->anim_speed = ZOMBIE_ANIM_SPEED_LOOP_FLAG;
         actor->anim.b.b0++;
     case ZOMBIE_EATEN_LOOP_STEP:
-        actor->anim.b.b2 = 10;
+        actor->anim.b.b2 = ZOMBIE_EATEN_LOOP_BLEND_STEPS;
         actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_EATEN_PAUSE_INIT:

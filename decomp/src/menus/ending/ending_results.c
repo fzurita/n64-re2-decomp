@@ -93,6 +93,38 @@
 #define ENDING_SAVE_FLAG_EX_SEEN      0x9C
 #define ENDING_INV_SLOT_COUNT         11
 #define ENDING_BOX_SLOT_COUNT         64
+#define ENDING_LABEL_COUNT_S32        31
+#define ENDING_STAT_DIGIT_COUNT       10
+#define ENDING_DEC_RADIX              10
+#define ENDING_RANK_TIME_STEPS_MAX    10
+#define ENDING_RANK_TIME_PENALTY_STEP 10
+#define ENDING_RANK_SAVES_ZERO_THRESH 20
+#define ENDING_RANK_SPRAY_PENALTY_STEP 15
+#define ENDING_PHASE_DELAY_SHORT      600
+#define ENDING_PHASE_DELAY_LONG       1200
+#define ENDING_CREDITS_START_DELAY    300
+#define ENDING_RESULTS_SKIP_MIN_U     300U
+#define ENDING_RESULTS_SHOW_TIME      480
+#define ENDING_RESULTS_HOLD_END       1201
+#define ENDING_RESULTS_HOLD_END_U     1201U
+#define ENDING_WPN_SKIP_MIN_U         301U
+#define ENDING_WPN_HOLD_END           901
+#define ENDING_WPN_HOLD_END_U         901U
+#define ENDING_CHAR_UNLOCK_SKIP_MIN_U 181U
+#define ENDING_CHAR_UNLOCK_HOLD_END   341
+#define ENDING_CHAR_UNLOCK_HOLD_END_U 341U
+#define ENDING_UNLOCK_LABEL_DELAY     40
+#define ENDING_EX_LABEL_B_TIME        240
+#define ENDING_EX_LABEL_B_SUB_TIME    260
+#define ENDING_EX_UNLOCK_HOLD_END_U   441U
+#define ENDING_EX_EXIT_DELAY          30
+#define ENDING_EXTRA_LABEL1_TIME      180
+#define ENDING_EXTRA_LABEL1_SUB_TIME  200
+#define ENDING_EXTRA_LABEL1_FADE_TIME 500
+#define ENDING_EXTRA_LABEL2_TIME      640
+#define ENDING_EXTRA_LABEL2_SUB_TIME  660
+#define ENDING_EXTRA_LABEL2_FADE_TIME 1060
+#define ENDING_EXTRA_EXIT_TIME        1200
 
 typedef enum EndingSeqPhase {
     ENDING_SEQ_START_BGM         = 0,
@@ -532,7 +564,7 @@ void ending_state_fade_out(void) {
 
 void ending_state_sequence(void) {
 
-    s16 phase_delays[2] = { 600, 1200 };
+    s16 phase_delays[2] = { ENDING_PHASE_DELAY_SHORT, ENDING_PHASE_DELAY_LONG };
     u16 bgm_track_pair;
 
     switch (g_ending_seq_phase) {
@@ -553,7 +585,7 @@ void ending_state_sequence(void) {
         }
         break;
     case ENDING_SEQ_START_CREDITS:
-        if (g_ending_phase_timer == 300) {
+        if (g_ending_phase_timer == ENDING_CREDITS_START_DELAY) {
             ending_run_credits_scroll();
             g_ending_seq_phase = 3;
             g_ending_phase_timer = 0;
@@ -603,20 +635,20 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_RESULTS_HOLD:
         if (((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) {
-            if (g_ending_phase_timer < 300U) {
+            if (g_ending_phase_timer < ENDING_RESULTS_SKIP_MIN_U) {
                 if (g_ending_seq_substep == 0) {
-                    g_ending_phase_timer = 480;
+                    g_ending_phase_timer = ENDING_RESULTS_SHOW_TIME;
                 }
             } else {
                 if (g_ending_seq_substep == 0) {
-                    g_ending_phase_timer = 480;
+                    g_ending_phase_timer = ENDING_RESULTS_SHOW_TIME;
                 }
                 if (g_ending_seq_substep == 1) {
-                    g_ending_phase_timer = 1201;
+                    g_ending_phase_timer = ENDING_RESULTS_HOLD_END;
                 }
             }
         }
-        if (g_ending_phase_timer == 480 && g_ending_seq_substep == 0) {
+        if (g_ending_phase_timer == ENDING_RESULTS_SHOW_TIME && g_ending_seq_substep == 0) {
             g_ending_label_entries[g_ending_clear_rank + 4].flags = 5;
             if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
                 if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
@@ -636,7 +668,7 @@ void ending_state_sequence(void) {
             g_ending_seq_substep = 1;
             g_ending_phase_timer = 0;
         }
-        if (g_ending_phase_timer >= 1201U) {
+        if (g_ending_phase_timer >= ENDING_RESULTS_HOLD_END_U) {
             if (g_ending_unlock_flags & ENDING_FLAG_NEW_WEAPON) {
                 g_ending_unlock_flags |= ENDING_FLAG_FADE_SHOW_NEXT;
                 g_ending_fade_label_idx = ENDING_LABEL_MASK_WEAPON;
@@ -651,10 +683,10 @@ void ending_state_sequence(void) {
         }
         break;
     case ENDING_SEQ_WEAPON_UNLOCK:
-        if (g_ending_phase_timer >= 301U && (((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK)) {
-            g_ending_phase_timer = 901;
+        if (g_ending_phase_timer >= ENDING_WPN_SKIP_MIN_U && (((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK)) {
+            g_ending_phase_timer = ENDING_WPN_HOLD_END;
         }
-        if (g_ending_phase_timer >= 901U) {
+        if (g_ending_phase_timer >= ENDING_WPN_HOLD_END_U) {
             sndmgr_fade_out_bgm(ENDING_BGM_FADE_RATE, ENDING_BGM_FADE_VOL);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
@@ -722,24 +754,24 @@ void ending_state_sequence(void) {
             sndmgr_exec_bgm_cmd(ENDING_BGM_CMD_PLAY_SUB1);
             g_ending_seq_phase = 9;
         } else {
-            g_ending_seq_phase = 11;
+            g_ending_seq_phase = ENDING_SEQ_CHECK_TOFU_UNLOCK;
         }
         g_ending_phase_timer = 0;
         g_ending_seq_substep = 1;
         break;
     case ENDING_SEQ_HUNK_UNLOCK_HOLD:
-        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
-            g_ending_phase_timer = 341;
+        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
+            g_ending_phase_timer = ENDING_CHAR_UNLOCK_HOLD_END;
         }
-        if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
+        if (g_ending_phase_timer == ENDING_UNLOCK_LABEL_DELAY && g_ending_seq_substep == 0) {
             ending_set_label_flags(ENDING_LABEL_MASK_HUNK, 1, 0);
             g_ending_seq_substep = 1;
         }
-        if (g_ending_phase_timer >= 341U) {
+        if (g_ending_phase_timer >= ENDING_CHAR_UNLOCK_HOLD_END_U) {
             ending_set_label_flags(ENDING_LABEL_MASK_HUNK, 0, 0);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
-            g_ending_seq_phase = 10;
+            g_ending_seq_phase = ENDING_SEQ_HUNK_UNLOCK_SAVE;
             g_ending_phase_timer = 0;
         }
         break;
@@ -751,7 +783,7 @@ void ending_state_sequence(void) {
             ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
-            g_ending_seq_phase = 11;
+            g_ending_seq_phase = ENDING_SEQ_CHECK_TOFU_UNLOCK;
             g_ending_phase_timer = 0;
             ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~8;
         }
@@ -763,27 +795,27 @@ void ending_state_sequence(void) {
             g_ending_unlock_flags |= ENDING_FLAG_BG_KEEP;
             ending_state_fade_in();
             sndmgr_exec_bgm_cmd(ENDING_BGM_CMD_PLAY_SUB1);
-            g_ending_seq_phase = 12;
+            g_ending_seq_phase = ENDING_SEQ_TOFU_UNLOCK_HOLD;
         } else {
-            g_ending_seq_phase = 14;
+            g_ending_seq_phase = ENDING_SEQ_CHECK_EX_UNLOCK;
         }
         g_ending_phase_timer = 0;
         g_ending_seq_substep = 1;
         break;
     case ENDING_SEQ_TOFU_UNLOCK_HOLD:
-        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
-            g_ending_phase_timer = 341;
+        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
+            g_ending_phase_timer = ENDING_CHAR_UNLOCK_HOLD_END;
         }
-        if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
+        if (g_ending_phase_timer == ENDING_UNLOCK_LABEL_DELAY && g_ending_seq_substep == 0) {
             ending_set_label_flags(ENDING_LABEL_MASK_TOFU, 1, 0);
             g_ending_seq_substep = 1;
             g_ending_phase_timer = 0;
         }
-        if (g_ending_phase_timer >= 341U) {
+        if (g_ending_phase_timer >= ENDING_CHAR_UNLOCK_HOLD_END_U) {
             ending_set_label_flags(ENDING_LABEL_MASK_TOFU, 0, 0);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
-            g_ending_seq_phase = 13;
+            g_ending_seq_phase = ENDING_SEQ_TOFU_UNLOCK_SAVE;
             g_ending_phase_timer = 0;
         }
         break;
@@ -795,7 +827,7 @@ void ending_state_sequence(void) {
             ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
-            g_ending_seq_phase = 14;
+            g_ending_seq_phase = ENDING_SEQ_CHECK_EX_UNLOCK;
             g_ending_phase_timer = 0;
             ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~8;
             ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~1;
@@ -808,7 +840,7 @@ void ending_state_sequence(void) {
             g_ending_unlock_flags |= ENDING_FLAG_BG_KEEP;
             ending_state_fade_in();
             sndmgr_exec_bgm_cmd(ENDING_BGM_CMD_PLAY_SUB2);
-            g_ending_seq_phase = 15;
+            g_ending_seq_phase = ENDING_SEQ_EX_UNLOCK_HOLD;
             g_ending_phase_timer = 0;
             g_ending_seq_substep = 1;
         } else {
@@ -816,29 +848,29 @@ void ending_state_sequence(void) {
         }
         break;
     case ENDING_SEQ_EX_UNLOCK_HOLD:
-        if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
+        if (g_ending_phase_timer == ENDING_UNLOCK_LABEL_DELAY && g_ending_seq_substep == 0) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_A, 5, 0);
         }
         if (g_ending_phase_timer == ENDING_FRAMES_PER_SEC) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_A_SUB, 1, 0);
         }
-        if (g_ending_phase_timer == 240) {
+        if (g_ending_phase_timer == ENDING_EX_LABEL_B_TIME) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_A_ALL, 0, 0);
             ending_set_label_flags(ENDING_LABEL_MASK_EX_B, 5, 0);
         }
-        if (g_ending_phase_timer == 260) {
+        if (g_ending_phase_timer == ENDING_EX_LABEL_B_SUB_TIME) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_B_SUB, 1, 0);
         }
-        if (g_ending_phase_timer >= 441U) {
+        if (g_ending_phase_timer >= ENDING_EX_UNLOCK_HOLD_END_U) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_B_SUB, 0, 0);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
-            g_ending_seq_phase = 16;
+            g_ending_seq_phase = ENDING_SEQ_EX_UNLOCK_EXIT;
             g_ending_phase_timer = 0;
         }
         break;
     case ENDING_SEQ_EX_UNLOCK_EXIT:
-        if (g_ending_phase_timer == 30) {
+        if (g_ending_phase_timer == ENDING_EX_EXIT_DELAY) {
             ending_set_label_flags(ENDING_LABEL_MASK_EX_B_ALL, 0, 0);
             ending_exit_to_title();
         }
@@ -854,35 +886,35 @@ void ending_state_sequence(void) {
             sndmgr_exec_bgm_cmd(ENDING_BGM_CMD_PLAY_MAIN);
             ending_state_fade_in();
             g_ending_label_fade_step = ENDING_LABEL_FADE_STEP_INIT;
-            g_ending_seq_phase = 18;
+            g_ending_seq_phase = ENDING_SEQ_EXTRA_HOLD;
             g_ending_phase_timer = 0;
         }
         break;
     case ENDING_SEQ_EXTRA_HOLD:
-        if (g_ending_phase_timer == 180) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL1_TIME) {
             ending_set_label_flags(1, 5, 0);
         }
-        if (g_ending_phase_timer == 200) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL1_SUB_TIME) {
             ending_set_label_flags(4, 1, 0);
         }
-        if (g_ending_phase_timer == 500) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL1_FADE_TIME) {
             ending_set_label_flags(4, 0, 0);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
         }
-        if (g_ending_phase_timer == 640) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL2_TIME) {
             ending_set_label_flags(2, 5, 0);
         }
-        if (g_ending_phase_timer == 660) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL2_SUB_TIME) {
             ending_set_label_flags(8, 1, 0);
         }
-        if (g_ending_phase_timer == 1060) {
+        if (g_ending_phase_timer == ENDING_EXTRA_LABEL2_FADE_TIME) {
             ending_set_label_flags(8, 0, 0);
             g_ending_unlock_flags |= ENDING_FLAG_FADE_EXIT_SEQ;
             ending_state_fade_out();
             sndmgr_fade_out_bgm(ENDING_BGM_FADE_RATE, ENDING_BGM_FADE_VOL);
         }
-        if (g_ending_phase_timer == 1200) {
+        if (g_ending_phase_timer == ENDING_EXTRA_EXIT_TIME) {
             ending_exit_to_title();
         }
         break;
@@ -905,7 +937,7 @@ void ending_draw_result_labels(void) {
 
     p->pad1A = 0;
     sp = (EndingLabelEntry *)g_ending_label_entries;
-    i = 31;
+    i = ENDING_LABEL_COUNT_S32;
     do {
         i--;
         if (sp->attr & ENDING_LABEL_ATTR_HIDDEN) {
@@ -1004,7 +1036,7 @@ void ending_draw_clear_stats(void) {
         color |= ENDING_POLY_CODE_OPAQUE;
     }
 
-    i = 10;
+    i = ENDING_STAT_DIGIT_COUNT;
     p->pad1A = 0;
     do {
         EndingGlyphEntry *e;
@@ -1099,8 +1131,8 @@ void ending_calc_rank_and_unlocks(void) {
             g_ending_stat_digit_glyphs[0] = ENDING_GLYPH_DIGIT_9;
             g_ending_stat_digit_glyphs[1] = ENDING_GLYPH_DIGIT_9;
         } else {
-            g_ending_stat_digit_glyphs[0] = (g_ending_clear_hours / 10) + ENDING_GLYPH_DIGIT_0;
-            g_ending_stat_digit_glyphs[1] = (g_ending_clear_hours % 10) + ENDING_GLYPH_DIGIT_0;
+            g_ending_stat_digit_glyphs[0] = (g_ending_clear_hours / ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
+            g_ending_stat_digit_glyphs[1] = (g_ending_clear_hours % ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
         }
     } else {
         g_ending_stat_digit_glyphs[0] = ENDING_GLYPH_DIGIT_0;
@@ -1112,17 +1144,17 @@ void ending_calc_rank_and_unlocks(void) {
     g_ending_clear_minutes = limit / ENDING_FRAMES_PER_MIN;
     limit = elapsed % ENDING_FRAMES_PER_MIN;
     g_ending_clear_seconds = limit / ENDING_FRAMES_PER_SEC;
-    g_ending_stat_digit_glyphs[3] = (g_ending_clear_minutes / 10) + ENDING_GLYPH_DIGIT_0;
-    g_ending_stat_digit_glyphs[4] = (g_ending_clear_minutes % 10) + ENDING_GLYPH_DIGIT_0;
-    g_ending_stat_digit_glyphs[6] = (g_ending_clear_seconds / 10) + ENDING_GLYPH_DIGIT_0;
-    g_ending_stat_digit_glyphs[7] = (g_ending_clear_seconds % 10) + ENDING_GLYPH_DIGIT_0;
+    g_ending_stat_digit_glyphs[3] = (g_ending_clear_minutes / ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
+    g_ending_stat_digit_glyphs[4] = (g_ending_clear_minutes % ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
+    g_ending_stat_digit_glyphs[6] = (g_ending_clear_seconds / ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
+    g_ending_stat_digit_glyphs[7] = (g_ending_clear_seconds % ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
     g_ending_clear_saves = g_ending_snapshot_save_count;
     if (g_ending_clear_saves >= ENDING_STAT_MAX_TWO_DIGIT) {
         g_ending_stat_digit_glyphs[8] = ENDING_GLYPH_DIGIT_9;
         g_ending_stat_digit_glyphs[9] = ENDING_GLYPH_DIGIT_9;
     } else {
-        g_ending_stat_digit_glyphs[8] = (g_ending_clear_saves / 10) + ENDING_GLYPH_DIGIT_0;
-        g_ending_stat_digit_glyphs[9] = (g_ending_clear_saves % 10) + ENDING_GLYPH_DIGIT_0;
+        g_ending_stat_digit_glyphs[8] = (g_ending_clear_saves / ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
+        g_ending_stat_digit_glyphs[9] = (g_ending_clear_saves % ENDING_DEC_RADIX) + ENDING_GLYPH_DIGIT_0;
     }
 
     limit = ENDING_RANK_TIME_BASE_FRAMES;
@@ -1130,14 +1162,14 @@ void ending_calc_rank_and_unlocks(void) {
     while (elapsed > limit) {
         i++;
         limit += ENDING_RANK_TIME_STEP_FRAMES;
-        if (i >= 10) {
-            i = 10;
+        if (i >= ENDING_RANK_TIME_STEPS_MAX) {
+            i = ENDING_RANK_TIME_STEPS_MAX;
             break;
         }
     }
-    g_ending_score_time = ENDING_RANK_SCORE_MAX - i * 10;
+    g_ending_score_time = ENDING_RANK_SCORE_MAX - i * ENDING_RANK_TIME_PENALTY_STEP;
 
-    if (((Ovl07Stat *)g_ending_clear_data_snapshot)->save_count >= 20) {
+    if (((Ovl07Stat *)g_ending_clear_data_snapshot)->save_count >= ENDING_RANK_SAVES_ZERO_THRESH) {
         g_ending_score_saves = 0;
     } else {
         g_ending_score_saves = ENDING_RANK_SCORE_MAX - ((Ovl07Stat *)g_ending_clear_data_snapshot)->save_count * 5;
@@ -1146,7 +1178,7 @@ void ending_calc_rank_and_unlocks(void) {
     if (((Ovl07Stat *)g_ending_clear_data_snapshot)->spray_count >= 6) {
         g_ending_score_sprays = 0;
     } else {
-        g_ending_score_sprays = ENDING_RANK_SCORE_MAX - ((Ovl07Stat *)g_ending_clear_data_snapshot)->spray_count * 15;
+        g_ending_score_sprays = ENDING_RANK_SCORE_MAX - ((Ovl07Stat *)g_ending_clear_data_snapshot)->spray_count * ENDING_RANK_SPRAY_PENALTY_STEP;
     }
 
     g_ending_clear_rank = g_ending_score_time + g_ending_score_saves + g_ending_score_sprays;

@@ -12,6 +12,7 @@
 #define MPEG_VLC_MV_TAB1_THRESH      0x18
 #define MPEG_VLC_MV_TAB2_BASE        0xC
 #define MPEG_VLC_CBP_TAB0_THRESH     0x80
+#define MPEG_VLC_MBA_PEEK_BITS       11
 #define MPEG_VLC_MBA_MIN_CODE        24
 #define MPEG_VLC_MBA_STUFFING        15
 #define MPEG_VLC_MBA_ESCAPE          8
@@ -19,6 +20,7 @@
 #define MPEG_VLC_MBA_ONE_THRESH      1024
 #define MPEG_VLC_MBA_TAB1_THRESH     128
 #define MPEG_VLC_DC_LUM_EXT_BASE     0x1F0
+#define MPEG_VLC_DC_CHROM_EXT_BITS   10
 #define MPEG_VLC_DC_CHROM_EXT_BASE   0x3E0
 
 typedef enum MpegPictureCodingType {
@@ -325,7 +327,7 @@ s32 mpeg_get_mb_addr_increment(void) {
     s32 val;
 
     val = 0;
-    while ((code = mpeg_show_bits(11)) < MPEG_VLC_MBA_MIN_CODE) {
+    while ((code = mpeg_show_bits(MPEG_VLC_MBA_PEEK_BITS)) < MPEG_VLC_MBA_MIN_CODE) {
         if (code != MPEG_VLC_MBA_STUFFING) {
             if (code == MPEG_VLC_MBA_ESCAPE) {
                 val += MPEG_VLC_MBA_ESCAPE_INC;
@@ -334,7 +336,7 @@ s32 mpeg_get_mb_addr_increment(void) {
                 return 1;
             }
         }
-        mpeg_flush_buffer(11);
+        mpeg_flush_buffer(MPEG_VLC_MBA_PEEK_BITS);
     }
 
     if (code >= MPEG_VLC_MBA_ONE_THRESH) {
@@ -385,7 +387,7 @@ s32 mpeg_get_chroma_dc_diff(void) {
         size = k_mpeg_vlc_dc_chrom_tab0[code].val;
         mpeg_flush_buffer(k_mpeg_vlc_dc_chrom_tab0[code].len);
     } else {
-        code = mpeg_show_bits(10) - MPEG_VLC_DC_CHROM_EXT_BASE;
+        code = mpeg_show_bits(MPEG_VLC_DC_CHROM_EXT_BITS) - MPEG_VLC_DC_CHROM_EXT_BASE;
         size = k_mpeg_vlc_dc_chrom_tab1[code].val;
         mpeg_flush_buffer(k_mpeg_vlc_dc_chrom_tab1[code].len);
     }

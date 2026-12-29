@@ -33,6 +33,12 @@
 #define ESP_FLAME_RAND_ANGLE_CENTER  40
 #define ESP_FLAME_RAND_ANGLE_SIDE    80
 #define ESP_FLAME_RAND_SCALE_RANGE   25
+#define ESP_GRENADE_HITBOX_LG_X      (-2000)
+#define ESP_GRENADE_HITBOX_LG_Z      1000
+#define ESP_GRENADE_HITBOX_LG_R      500
+#define ESP_GRENADE_HITBOX_SM_X      (-1000)
+#define ESP_GRENADE_HITBOX_SM_Z      500
+#define ESP_GRENADE_HITBOX_SM_R      250
 
 typedef struct {
     s32 vx;
@@ -122,8 +128,8 @@ extern void sndmgr_queue_sfx_3d(u32, void *);
 void esp_cmd_grenade_explosion(void) {
     VECTOR pos;
     SVECTOR tbl[2] = {
-        { -2000, 0, 1000, 500 },
-        { -1000, 0, 500, 250 },
+        { ESP_GRENADE_HITBOX_LG_X, 0, ESP_GRENADE_HITBOX_LG_Z, ESP_GRENADE_HITBOX_LG_R },
+        { ESP_GRENADE_HITBOX_SM_X, 0, ESP_GRENADE_HITBOX_SM_Z, ESP_GRENADE_HITBOX_SM_R },
     };
     u16 off;
 

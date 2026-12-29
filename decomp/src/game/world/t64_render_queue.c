@@ -103,6 +103,7 @@
 #define GBI_TMEM_MASK                        0x01FF
 #define GBI_LOADBLOCK_MAX_TEXELS             0x07FF
 #define GBI_LOADBLOCK_DXT_ONE                0x0800
+#define GBI_LOADBLOCK_TEXELS_PER_WORD_4B     16
 #define GBI_COORD_12BIT_MASK                 0x0FFF
 #define GBI_CMD_SETPRIMCOLOR_W0              0xFA000000
 #define GBI_CMD_SETPRIMCOLOR_MINLOD_W0       0xFA0000FF
@@ -854,7 +855,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_LOADBLOCK_W0,
                                          ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
                                          GBI_TILE_LOAD_W1 |
-                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & GBI_COORD_12BIT_MASK));
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / GBI_LOADBLOCK_TEXELS_PER_WORD_4B) - 1) / MAX(1, (s32)tex->w / GBI_LOADBLOCK_TEXELS_PER_WORD_4B)) & GBI_COORD_12BIT_MASK));
                                     EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
                                     EMIT(GBI_CMD_SETTILE_CI4_W0 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
                                          ((t & 7) << 24) | ((t & BIT_MASK_4) << 20) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
@@ -896,7 +897,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_LOADBLOCK_W0,
                                          ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
                                          GBI_TILE_LOAD_W1 |
-                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & GBI_COORD_12BIT_MASK));
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / GBI_LOADBLOCK_TEXELS_PER_WORD_4B) - 1) / MAX(1, (s32)tex->w / GBI_LOADBLOCK_TEXELS_PER_WORD_4B)) & GBI_COORD_12BIT_MASK));
                                     EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
                                     EMIT(GBI_CMD_SETTILE_IA4_W0 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
                                          ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |

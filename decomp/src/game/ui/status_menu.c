@@ -39,6 +39,11 @@
 #define STAT_DIARY_FLAG_CLAIRE_OFS_A 0x2E
 #define STAT_DIARY_FLAG_CLAIRE_OFS_B 0x22
 #define STAT_DIARY_FLAG_CLAIRE_43    0x43
+#define STAT_DIARY_LEON_PAGES_A      11
+#define STAT_DIARY_LEON_PAGES_B      12
+#define STAT_DIARY_LEON_PAGES_FINAL  14
+#define STAT_DIARY_CLAIRE_PAGES_A    10
+#define STAT_DIARY_CLAIRE_PAGES_FINAL 14
 
 #define STAT_FADE_IN_SPEED           0x200
 #define STAT_FADE_IN_STEP            0x1800
@@ -657,13 +662,13 @@ void statmenu_open_fade_in(void) {
                 g_stat_file_meta_tbl.leon_diary_pages = 9;
             }
             if (bitflag_test(g_map_visited_room_flags, STAT_DIARY_FLAG_ROOM_69) != 0) {
-                g_stat_file_meta_tbl.leon_diary_pages = 11;
+                g_stat_file_meta_tbl.leon_diary_pages = STAT_DIARY_LEON_PAGES_A;
             }
             if (bitflag_test(g_map_visited_room_flags - STAT_DIARY_FLAG_OFS_A, STAT_DIARY_FLAG_BIT_2B) != 0) {
-                g_stat_file_meta_tbl.leon_diary_pages = 12;
+                g_stat_file_meta_tbl.leon_diary_pages = STAT_DIARY_LEON_PAGES_B;
             }
             if (bitflag_test(g_map_visited_room_flags - STAT_DIARY_FLAG_OFS_B, STAT_DIARY_FLAG_BIT_24) != 0) {
-                g_stat_file_meta_tbl.leon_diary_pages = 14;
+                g_stat_file_meta_tbl.leon_diary_pages = STAT_DIARY_LEON_PAGES_FINAL;
             }
         }
     } else if (((StatMenuFadeInGameView *)g_game_state)->game_flags & GAME_FLG_SCENARIO_B) {
@@ -678,10 +683,10 @@ void statmenu_open_fade_in(void) {
             g_stat_file_meta_tbl.claire_diary_pages = 9;
         }
         if (bitflag_test(g_common_flags + STAT_DIARY_FLAG_CLAIRE_OFS_B, STAT_DIARY_FLAG_BIT_2B) != 0) {
-            g_stat_file_meta_tbl.claire_diary_pages = 10;
+            g_stat_file_meta_tbl.claire_diary_pages = STAT_DIARY_CLAIRE_PAGES_A;
         }
         if (bitflag_test(g_common_flags - 8, STAT_DIARY_FLAG_CLAIRE_43) != 0) {
-            g_stat_file_meta_tbl.claire_diary_pages = 14;
+            g_stat_file_meta_tbl.claire_diary_pages = STAT_DIARY_CLAIRE_PAGES_FINAL;
         }
     }
     fade_start_channel(STAT_FADE_IN_SPEED, -STAT_FADE_IN_STEP, 7, 1);

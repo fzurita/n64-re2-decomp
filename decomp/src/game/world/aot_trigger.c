@@ -58,6 +58,8 @@
 #define AOT_SCE_TYPE_WATER            7
 #define AOT_FLR_DISABLED_FLAG         0x80
 #define AOT_FLR_DEFAULT_SOUND         29
+#define AOT_RECT_PAYLOAD_OFFSET       12
+#define AOT_FLR_ENTRY_SIZE            12
 
 typedef enum AotTypewriterStep {
     AOT_TYPEWRITER_CHECK_RIBBON = 0,
@@ -1060,7 +1062,7 @@ s32 aot_exec_lockpick_cabinet(AotLockpickParam *param) {
 
 void aot_lockpick_cabinet_task(void) {
     AotLockpickTaskGameState *g = (AotLockpickTaskGameState *)g_game_state;
-    u8 *cmd = F5_PTR_GET(g->cur_lockpick_aot, u8) + 12;
+    u8 *cmd = F5_PTR_GET(g->cur_lockpick_aot, u8) + AOT_RECT_PAYLOAD_OFFSET;
 
     switch (g->door_task_state) {
         case AOT_LOCKPICK_IDLE:
@@ -1110,7 +1112,7 @@ void aot_lockpick_cabinet_task(void) {
             break;
         case AOT_LOCKPICK_OPEN_REWARD:
             F5_PTR_SET(g_aot_lockpick_saved_scd_ptr, u8, F5_PTR_GET(g->cur_lockpick_aot, u8));
-            F5_PTR_SET(g_aot_lockpick_reward_cmd, AotRewardCmd, (AotRewardCmd *)(F5_PTR_GET(g->aot_ptrs[((u16 *)cmd)[1]], u8) + 12));
+            F5_PTR_SET(g_aot_lockpick_reward_cmd, AotRewardCmd, (AotRewardCmd *)(F5_PTR_GET(g->aot_ptrs[((u16 *)cmd)[1]], u8) + AOT_RECT_PAYLOAD_OFFSET));
             F5_PTR_SET(g->cur_lockpick_aot, u8, F5_PTR_GET(g->aot_ptrs[((u16 *)cmd)[1]], u8));
             ((AotStatusScreenMode *)&g_stat_work_screen_mode)->mode = 2;
             ((AotLockpickTaskGameState *)g_game_state)->status_flg = (((AotLockpickTaskGameState *)g_game_state)->status_flg & ~AOT_STATUS_FLG_LOCKPICK) | AOT_STATUS_FLG_MENU;
@@ -1212,12 +1214,12 @@ u8 flr_get_footstep_type_at(s32 pos_x, s32 pos_z, s32 floor_id) {
     s32 cnt = *(s16 *)p;
 
     p += 2;
-    p += cnt * 12;
+    p += cnt * AOT_FLR_ENTRY_SIZE;
     v.vx = pos_x;
     v.vz = pos_z;
     while (--cnt != -1) {
         s32 val;
-        p -= 12;
+        p -= AOT_FLR_ENTRY_SIZE;
         val = ((FlrFootstepEntry *)p)->floor_flags;
         if (!(val & AOT_FLR_DISABLED_FLAG) && floor_id == (val & BIT_MASK_7)) {
             if (geom2d_point_in_rect(&v, p) != 0) {

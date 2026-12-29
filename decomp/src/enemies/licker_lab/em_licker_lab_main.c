@@ -41,6 +41,8 @@
 #define LICKER_ANIM_ID_LEAP_WINDUP      0x17
 #define LICKER_ANIM_ID_LEAP_AIR         0x18
 #define LICKER_ANIM_ID_LEAP_LAND        0x19
+#define LICKER_LEAP_INIT_OFS_Y          400
+#define LICKER_LEAP_WINDUP_DECEL        10
 #define LICKER_LEAP_VEL_FWD             0x226
 #define LICKER_LEAP_VEL_Y               0xF5
 #define LICKER_LEAP_GRAVITY             0x23
@@ -686,7 +688,7 @@ void licker_lab_ai_dispatch(LickerLabWork *work) {
 }
 
 void licker_lab_state_leap_slash(LickerLeapSlashWork *work, s32 anim_a, s32 anim_b) {
-    static const SVECTOR init = { 0, 400, 0, 0 };
+    static const SVECTOR init = { 0, LICKER_LEAP_INIT_OFS_Y, 0, 0 };
     SVECTOR sv = init;
     TargetWork *t;
 
@@ -712,7 +714,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *work, s32 anim_a, s32 anim
     case LICKER_LAB_LEAP_WINDUP_SETUP:
     case_2:
         work->height_mode = 3;
-        work->accel_fwd = -10;
+        work->accel_fwd = -LICKER_LEAP_WINDUP_DECEL;
         work->gravity_y = 0;
         work->ai_flags &= ~2;
         sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_WINDUP, work);

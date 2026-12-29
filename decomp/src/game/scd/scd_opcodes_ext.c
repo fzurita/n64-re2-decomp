@@ -50,6 +50,19 @@
 #define SCD_PART_GORE_BOMB_FLAGS     0x4A
 #define SCD_PART_GORE_DOWN_FLAGS     0x1062
 #define SCD_TEX_ANIM_CTRL_HIGH_MASK  0xC0
+#define SCD_PARENT_REF_SHIFT         16
+#define SCD_PLC_PLAYER_ID_MAX        16
+#define SCD_PLC_PLAYER_SPD_OFFSET    16
+#define SCD_PLC_NPC_ID_BASE          64
+#define SCD_GUN_MUZZLE_HI_X          140
+#define SCD_GUN_MUZZLE_HI_Y          605
+#define SCD_GUN_MUZZLE_MID_X         145
+#define SCD_GUN_MUZZLE_MID_Y         500
+#define SCD_GUN_MUZZLE_MID_Z         (-25)
+#define SCD_GUN_MUZZLE_LO_X          145
+#define SCD_GUN_MUZZLE_LO_Y          265
+#define SCD_GUN_MUZZLE_LO_Z          (-50)
+#define SCD_FLR_ENTRY_HDR_OFS        12
 
 enum ScdOwnerKind {
     SCD_OWNER_WORLD   = 0,
@@ -1300,7 +1313,7 @@ s32 scd_op_espr3d_on(ScdEspr3dOnCtx *ctx) {
     ScdEspr3dVec v1;
     ScdEspr3dVec v2;
 
-    parent_ref <<= 16;
+    parent_ref <<= SCD_PARENT_REF_SHIFT;
     res = scd_resolve_parent_matrix(parent_ref >> 24, (parent_ref << 8) >> 24);
     id = ((esp_id >> 8) << 24) | ((esp_id & BYTE_MASK) << 16) | cmd->param_lo;
     v1.x = cmd->pos_x;
@@ -1428,42 +1441,42 @@ s32 scd_op_plc_dest(ScdPlcDestCtx *ctx) {
     if (!(a2->plc_flags & 4) || ((u8 *)a2)[5] != a1) {
         a2->routine_word = (a1 << 16) | SCD_RTN_EVENT_BASE;
     }
-    if (a3 < 16) {
+    if (a3 < SCD_PLC_PLAYER_ID_MAX) {
         switch (a1) {
         case SCD_PLC_ACT_WALK:
         case SCD_PLC_ACT_WALK_ALT:
-            a2->move_spd_x = k_scd_plc_walk_speed_table[a3 + 16].b;
+            a2->move_spd_x = k_scd_plc_walk_speed_table[a3 + SCD_PLC_PLAYER_SPD_OFFSET].b;
             break;
         case SCD_PLC_ACT_RUN:
-            a2->move_spd_x = k_scd_plc_run_speed_table[a3 + 16].b;
+            a2->move_spd_x = k_scd_plc_run_speed_table[a3 + SCD_PLC_PLAYER_SPD_OFFSET].b;
             break;
         case SCD_PLC_ACT_WALK_BACK:
-            a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 + 16].b;
+            a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 + SCD_PLC_PLAYER_SPD_OFFSET].b;
             break;
         case SCD_PLC_ACT_LIMP_BACK:
-            a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 + 16].b;
+            a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 + SCD_PLC_PLAYER_SPD_OFFSET].b;
             break;
         case SCD_PLC_ACT_LIMP:
-            a2->move_spd_x = k_scd_plc_limp_speed_table[a3 + 16].b;
+            a2->move_spd_x = k_scd_plc_limp_speed_table[a3 + SCD_PLC_PLAYER_SPD_OFFSET].b;
             break;
         }
     } else {
         switch (a1) {
         case SCD_PLC_ACT_WALK:
         case SCD_PLC_ACT_WALK_ALT:
-            a2->move_spd_x = k_scd_plc_walk_speed_table[a3 - 64].b;
+            a2->move_spd_x = k_scd_plc_walk_speed_table[a3 - SCD_PLC_NPC_ID_BASE].b;
             break;
         case SCD_PLC_ACT_RUN:
-            a2->move_spd_x = k_scd_plc_run_speed_table[a3 - 64].b;
+            a2->move_spd_x = k_scd_plc_run_speed_table[a3 - SCD_PLC_NPC_ID_BASE].b;
             break;
         case SCD_PLC_ACT_WALK_BACK:
-            a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 - 64].b;
+            a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 - SCD_PLC_NPC_ID_BASE].b;
             break;
         case SCD_PLC_ACT_LIMP_BACK:
-            a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 - 64].b;
+            a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 - SCD_PLC_NPC_ID_BASE].b;
             break;
         case SCD_PLC_ACT_LIMP:
-            a2->move_spd_x = k_scd_plc_limp_speed_table[a3 - 64].b;
+            a2->move_spd_x = k_scd_plc_limp_speed_table[a3 - SCD_PLC_NPC_ID_BASE].b;
             break;
         }
     }
@@ -1491,9 +1504,9 @@ s32 scd_op_plc_gun(ScdPlcActorCtx *ctx) {
 
 s32 scd_op_plc_gun_eff_noop(ScdPlcGunEffCtx *ctx) {
     s32 sp[3];
-    sp[0] = 140; sp[1] = 605; sp[2] = 0;
-    sp[0] = 145; sp[1] = 500; sp[2] = -25;
-    sp[0] = 145; sp[1] = 265; sp[2] = -50;
+    sp[0] = SCD_GUN_MUZZLE_HI_X; sp[1] = SCD_GUN_MUZZLE_HI_Y; sp[2] = 0;
+    sp[0] = SCD_GUN_MUZZLE_MID_X; sp[1] = SCD_GUN_MUZZLE_MID_Y; sp[2] = SCD_GUN_MUZZLE_MID_Z;
+    sp[0] = SCD_GUN_MUZZLE_LO_X; sp[1] = SCD_GUN_MUZZLE_LO_Y; sp[2] = SCD_GUN_MUZZLE_LO_Z;
     F5_PTR_POSTINC(ctx->pc, u8);
     return 1;
 }
@@ -2133,7 +2146,7 @@ s32 scd_op_flr_set(ScdFloorSetCtx *ctx) {
     u32 idx = p[1];
 
     if (idx < arr[0].floor_flags) {
-        ScdFloorEntry *e = (ScdFloorEntry *)((u8 *)&arr[idx] + (12 | (((u32)idx << 1) & 1U)));
+        ScdFloorEntry *e = (ScdFloorEntry *)((u8 *)&arr[idx] + (SCD_FLR_ENTRY_HDR_OFS | (((u32)idx << 1) & 1U)));
         if (p[2] == 1) {
             e->floor_flags &= ~SCD_FLR_DISABLE_BIT;
         } else {

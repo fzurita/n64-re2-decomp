@@ -13,6 +13,9 @@
 #define MPEG_MB_CLASS4              0x40
 #define MPEG_DCT_BLOCK_SIZE         0x40
 #define MPEG_CLIP_OFFSET_INTRA      128
+#define MPEG_START_CODE_PREFIX_BITS 23
+#define MPEG_START_CODE_BITS        32
+#define MPEG_MACROBLOCK_SIZE        16
 
 typedef struct { F5_PTR_CELL(u8) p; } PtrBox;
 typedef struct {
@@ -186,7 +189,7 @@ void mpeg_decode_picture_data(s32 framenum) {
                 F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
             }
 
-            if (!mpeg_show_bits(23) || g_mpeg_fault_flag) {
+            if (!mpeg_show_bits(MPEG_START_CODE_PREFIX_BITS) || g_mpeg_fault_flag) {
 resync:
                 g_mpeg_fault_flag = 0;
                 F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
@@ -196,7 +199,7 @@ resync:
                 }
 
                 mpeg_next_start_code();
-                code = mpeg_show_bits(32);
+                code = mpeg_show_bits(MPEG_START_CODE_BITS);
 
                 if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                     return;
@@ -208,7 +211,7 @@ resync:
                 if (g_mpeg_base_layer.scalable_mode == 1) {
                     F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
                     mpeg_next_start_code();
-                    code = mpeg_show_bits(32);
+                    code = mpeg_show_bits(MPEG_START_CODE_BITS);
                     if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                         return;
                     }
@@ -414,9 +417,9 @@ resync:
             F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
 
             if (snr_MBAinc == 0) {
-                if (!mpeg_show_bits(23)) {
+                if (!mpeg_show_bits(MPEG_START_CODE_PREFIX_BITS)) {
                     mpeg_next_start_code();
-                    code = mpeg_show_bits(32);
+                    code = mpeg_show_bits(MPEG_START_CODE_BITS);
                     if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                         return;
                     }
@@ -477,8 +480,8 @@ resync:
             F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
         }
 
-        bx = 16 * (MBA % g_mpeg_mb_width);
-        by = 16 * (MBA / g_mpeg_mb_width);
+        bx = MPEG_MACROBLOCK_SIZE * (MBA % g_mpeg_mb_width);
+        by = MPEG_MACROBLOCK_SIZE * (MBA / g_mpeg_mb_width);
 
         if (!(macroblock_type & 1)) {
             mpeg_form_predictions(bx, by, macroblock_type, motion_type, PMV,

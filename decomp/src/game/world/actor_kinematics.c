@@ -10,6 +10,7 @@
 #define ANIM_FRAME_IDX_MASK           0xFFF
 #define ANIM_SFX_TRIGGER_FLAG         0x08000000
 #define ANIM_SFX_ID_SHIFT             28
+#define KIN_S16_SIGN_EXT_SHIFT        16
 #define RAD_TO_ANGLE_SCALE_F          651.89862060546875f
 
 /* Shadow pool, color banding, and F3DEX2/RDP GBI command constants */
@@ -17,6 +18,8 @@
 #define SHADOW_DEFAULT_RGBA           0x80808000
 #define SHADOW_SLOT_COUNT             50
 #define SHADOW_PACKED_HI_SHIFT        16
+#define SHADOW_TEX_DATA_ALIGN_OFS     27
+#define SHADOW_SLOT_MTX_BYTES         40
 #define N64_MTX_BYTES                 0x40
 #define GAME_FLG_SHADOW_SKIP          0x80000
 #define SYS_FLG0_SHADOW_FORCE         0x100
@@ -73,6 +76,12 @@
 #define IK_PONYTAIL_STIFF_B           0x18
 #define IK_COAT_LEN_A                 400
 #define IK_COAT_GRAV_A                100
+#define IK_COAT_STIFF_A               48
+#define IK_COAT_LEN_B                 50
+#define IK_COAT_STIFF_B               48
+#define IK_HAIR_CHAIN_BASE_PART       15
+#define IK_HAIR_CHAIN_PREV_PART       14
+#define IK_GTE_VEC_PRESCALE           16
 #define IK_HAIR_PART_OFS              0xBC0
 #define IK_COAT_PART_OFS              0x1608
 #define IK_PENDULUM_LOCAL_MTX_OFS     0xBC8
@@ -91,6 +100,7 @@
 #define SKIN_BONE_SCALE_LOCAL_FLAG    0x400
 #define SKIN_BONE_SCALE_WORLD_FLAG    0x2000
 #define SKIN_NORMAL_SHIFT_SCALE       256
+#define SKIN_BLEND_SCHED_GUARD(dst_ptr, idx) if (((u32)(idx) << 1) & 1U) { *(dst_ptr) = ((idx) ^ 5) + ((idx) ^ 7) + ((idx) ^ 9) + ((idx) ^ 11) + ((idx) ^ 13) + ((idx) ^ 15) + ((idx) ^ 17) + ((idx) ^ 19) + ((idx) ^ 21) + ((idx) ^ 23) + ((idx) ^ 25) + ((idx) ^ 27) + ((idx) ^ 29) + ((idx) ^ 31) + ((idx) ^ 33) + ((idx) ^ 35); }
 
 typedef struct {
     u8 pad0[0x28];
@@ -1101,8 +1111,8 @@ void actor_turn_toward_xz(KinTurnXzActor *actor, s16 dst_x, s16 dst_z, s32 turn_
 
     step = turn_spd;
     tgt = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, dst_x, dst_z);
-    turn_spd <<= 16;
-    turn_spd >>= 16;
+    turn_spd <<= KIN_S16_SIGN_EXT_SHIFT;
+    turn_spd >>= KIN_S16_SIGN_EXT_SHIFT;
     if (turn_spd & S16_SIGN_BIT) {
         step = -turn_spd;
         tgt = (tgt + ANGLE_180) & ANGLE_MASK;
@@ -1141,8 +1151,8 @@ void actor_turn_toward_yaw(KinTurnYawActor *actor, s32 target_yaw, s32 turn_spd)
     u16 cur;
     s32 diff;
 
-    turn_spd <<= 16;
-    turn_spd >>= 16;
+    turn_spd <<= KIN_S16_SIGN_EXT_SHIFT;
+    turn_spd >>= KIN_S16_SIGN_EXT_SHIFT;
     if (turn_spd & S16_SIGN_BIT) {
         spd = -turn_spd;
         target = (target_yaw + ANGLE_180) & ANGLE_MASK;
@@ -1422,7 +1432,7 @@ void shadow_system_init(void) {
     {
         u32 p1 = g_shadow_tex_hdr.hdr_c * g_shadow_tex_hdr.hdr_e;
         u32 p2 = g_shadow_tex_hdr.hdr_g * g_shadow_tex_hdr.slot_param;
-        dst1 = F5_PTR(u8, (F5_PTR_ADDR(&g_shadow_tex_buf) + 27) & ~7);
+        dst1 = F5_PTR(u8, (F5_PTR_ADDR(&g_shadow_tex_buf) + SHADOW_TEX_DATA_ALIGN_OFS) & ~7);
         src1 = (u8 *)&g_shadow_tex_buf.world_mtx;
         F5_PTR_SET(g_shadow_tex_hdr.world_mtx, u8, dst1);
         sz1 = p1 >> 1;
@@ -1462,7 +1472,7 @@ void shadow_system_init(void) {
             vp[1].ob[1] = 0;
             vp[2].ob[1] = 0;
             vp[3].ob[1] = 0;
-            camutil_byte_copy(ep->mtx_buf, &ep->tex_or_mtx, 40);
+            camutil_byte_copy(ep->mtx_buf, &ep->tex_or_mtx, SHADOW_SLOT_MTX_BYTES);
             vp += 4;
             ep++;
         } while (--i != 0);
@@ -2078,19 +2088,19 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
 
     tbl = F5_PTR_GET(k_ik_hair_chain_tables[seg_idx], IkHairChainParam);
     parts = F5_PTR_GET(actor->parts, IkHairChainPart);
-    cur = &parts[seg_idx + 15];
+    cur = &parts[seg_idx + IK_HAIR_CHAIN_BASE_PART];
     if (tbl->param_c == 0) {
         prev = &parts[8];
         base_rot = parts[0].rot.vz + prev->rot.vz;
     } else {
-        prev = &parts[seg_idx + 14];
+        prev = &parts[seg_idx + IK_HAIR_CHAIN_PREV_PART];
         base_rot = prev->rot.vz;
     }
 
     m_cur = &cur->mat;
     m_prev = &prev->mat;
-    sv1.vx = tbl->seg_len_x * 16;
-    sv1.vy = tbl->seg_len_y * 16;
+    sv1.vx = tbl->seg_len_x * IK_GTE_VEC_PRESCALE;
+    sv1.vy = tbl->seg_len_y * IK_GTE_VEC_PRESCALE;
     sv1.vz = 0;
     gte_apply_matrix_asm(m_cur, &sv1, &v1);
     t_cur = cur->mat.t;
@@ -2098,17 +2108,17 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
     v1.vy = (v1.vy >> 4) + t_cur[1];
     v1.vz = (v1.vz >> 4) + t_cur[2];
 
-    sv0.vx = (u16)cur->trans_x * 16;
-    sv0.vy = (u16)cur->trans_y * 16;
-    sv0.vz = (u16)cur->trans_z * 16;
+    sv0.vx = (u16)cur->trans_x * IK_GTE_VEC_PRESCALE;
+    sv0.vy = (u16)cur->trans_y * IK_GTE_VEC_PRESCALE;
+    sv0.vz = (u16)cur->trans_z * IK_GTE_VEC_PRESCALE;
     gte_apply_matrix_asm(m_prev, &sv0, &v0);
     t_cur[0] = v0.vx = (v0.vx >> 4) + m_prev->t[0];
     t_cur[1] = v0.vy = (v0.vy >> 4) + m_prev->t[1];
     t_cur[2] = v0.vz = (v0.vz >> 4) + m_prev->t[2];
 
-    sv2.vx = ((u16)v1.vx - (u16)v0.vx) * 16;
-    sv2.vy = ((u16)v1.vy - (u16)v0.vy) * 16;
-    sv2.vz = ((u16)v1.vz - (u16)v0.vz) * 16;
+    sv2.vx = ((u16)v1.vx - (u16)v0.vx) * IK_GTE_VEC_PRESCALE;
+    sv2.vy = ((u16)v1.vy - (u16)v0.vy) * IK_GTE_VEC_PRESCALE;
+    sv2.vz = ((u16)v1.vz - (u16)v0.vz) * IK_GTE_VEC_PRESCALE;
     mat = k_gte_identity_mtx;
     gte_rot_matrix_y(-base_yaw, &mat);
     gte_apply_matrix_asm(&mat, &sv2, &v2);
@@ -2177,7 +2187,7 @@ void ik_update_coat_tail_part(IkCoatTailActor *actor) {
     gte_comp_matrix_asm(actor->world_mtx, s2->hdr_e, s0);
     ang = actor->rot_y + s2->rot_y_5a;
     s2->rot_z_5c &= ANGLE_MASK;
-    ik_step_pendulum_spring((IkPendulumBone *)s1, (IkPendulumMtx *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, 48, 4, 0, 50, 0, 48, 6, 0, ang);
+    ik_step_pendulum_spring((IkPendulumBone *)s1, (IkPendulumMtx *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, IK_COAT_STIFF_A, 4, 0, IK_COAT_LEN_B, 0, IK_COAT_STIFF_B, 6, 0, ang);
 }
 
 void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw) {
@@ -2223,9 +2233,9 @@ void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s1
     m2.ty = v1.y;
     m2.tz = v1.z;
     mirror_calc_rel_matrix(base + IK_PENDULUM_WORLD_MTX_OFS, &m2, &m3);
-    sv.u.s.x = bone->prev_tx * 16;
-    sv.u.s.y = bone->prev_ty * 16;
-    sv.z = bone->prev_tz * 16;
+    sv.u.s.x = bone->prev_tx * IK_GTE_VEC_PRESCALE;
+    sv.u.s.y = bone->prev_ty * IK_GTE_VEC_PRESCALE;
+    sv.z = bone->prev_tz * IK_GTE_VEC_PRESCALE;
     gte_apply_matrix_asm(parent_mtx, &sv, &v3);
     mat->tx = (v3.x >> 4) + parent_mtx->tx;
     mat->ty = (v3.y >> 4) + parent_mtx->ty;
@@ -2561,7 +2571,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                 i++;
             } while (i < info->count);
         }
-        if (((u32)i << 1) & 1U) { *base = (i ^ 5) + (i ^ 7) + (i ^ 9) + (i ^ 11) + (i ^ 13) + (i ^ 15) + (i ^ 17) + (i ^ 19) + (i ^ 21) + (i ^ 23) + (i ^ 25) + (i ^ 27) + (i ^ 29) + (i ^ 31) + (i ^ 33) + (i ^ 35); }
+        SKIN_BLEND_SCHED_GUARD(base, i)
         while (i < 8) {
             F5_PTR_SET(bufs[i], u8, NULL);
             i++;

@@ -125,6 +125,7 @@
 #define ZOMBIE_KNOCK_BLOOD_TICKS        10
 #define ZOMBIE_KNOCK_BLOOD_Y_STEP       500
 #define ZOMBIE_DISSOLVE_SCALE_RATE      (-0x7FCE)
+#define ZOMBIE_PART_LEFT_ARM_BASE       10
 #define ZOMBIE_BURN_FX_Y_OFS            200
 #define ZOMBIE_BISECT_FX_PARAM_A        0x40
 #define ZOMBIE_BISECT_FX_PARAM_B        0x101030
@@ -827,7 +828,7 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
                 if (bit != 0) {
                     actor->status_bits = (actor->status_bits & ZOMBIE_STATUS_CLEAR_LEFT_ARM) | ZOMBIE_STATUS_NO_RIGHT_ARM;
                 }
-                p = &F5_PTR_GET(actor->parts, ZombieBonePart)[bit * 3 + 10];
+                p = &F5_PTR_GET(actor->parts, ZombieBonePart)[bit * 3 + ZOMBIE_PART_LEFT_ARM_BASE];
                 p->fx.dissolve.off_x = 0;
                 p->fx.dissolve.off_y = 0;
                 p->fx.dissolve.scale_rate = ZOMBIE_DISSOLVE_SCALE_RATE;

@@ -58,6 +58,9 @@
 #define G3_PART_CLAW_L_LIMIT        0x17
 #define G3_PART_CLAW_L_LIMIT_U      0x17U
 #define G3_PART_COUNT               0x1D
+#define G3_EXTRA_WORK_WORDS         12
+#define G3_PL_HEAD_EXTRA_PART_START 15
+#define G3_PL_HEAD_EXTRA_PART_END_U 19U
 
 /* Packed routine state words and step values */
 #define G3_RTN_LEAP_ATTACK          0x01070000
@@ -1553,7 +1556,7 @@ void birkin_g3_init(BirkinG3InitWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     work->col_param_c = 0;
     work->col_param_b = 0;
     work->col_param_a = 0;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < G3_EXTRA_WORK_WORDS; i++) {
         work->extra.w[i] = 0;
     }
     work->vel_x = 0;
@@ -3538,7 +3541,7 @@ void birkin_g3_player_dead_exec(BirkinG3PlayerWork *pl, s32 anim_bank_a, s32 ani
         parts = F5_PTR_GET(pl->parts, BirkinG3BodyPart);
         parts[8].flags &= ~1;
         if (pl->char_id & 1) {
-            for (i = 15; i < 19U; i++) {
+            for (i = G3_PL_HEAD_EXTRA_PART_START; i < G3_PL_HEAD_EXTRA_PART_END_U; i++) {
                 part = &F5_PTR_GET(pl->parts, BirkinG3BodyPart)[i];
                 part->flags &= ~1;
             }

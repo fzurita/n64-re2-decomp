@@ -11,6 +11,19 @@
 #define WPN_GRENADE_ALT_ANIM_STATE    12
 #define WPN_GRENADE_RUMBLE_AMP        150
 #define WPN_GRENADE_RUMBLE_DUR        17
+#define WPN_GRENADE_PUFF_MID_VX_LO    120
+#define WPN_GRENADE_PUFF_FAR_VX_LO    240
+#define WPN_GRENADE_PUFF_NEAR_VX_HI   250
+#define WPN_GRENADE_PUFF_MID_VX_HI    200
+#define WPN_GRENADE_PUFF_FAR_VX_HI    150
+#define WPN_GRENADE_PUFF_NEAR_DELAY   10
+#define WPN_GRENADE_PUFF_NEAR_VY      600
+#define WPN_GRENADE_PUFF_MID_DELAY    20
+#define WPN_GRENADE_PUFF_MID_VY       400
+#define WPN_GRENADE_PUFF_MID_VZ       100
+#define WPN_GRENADE_PUFF_FAR_DELAY    40
+#define WPN_GRENADE_PUFF_FAR_VY       250
+#define WPN_GRENADE_PUFF_FAR_VZ       50
 
 #define WPN_ANIM_EVT_SFX_FLAG         0x100000
 #define WPN_ANIM_EVT_SFX_ID_MASK      0xF0000
@@ -50,11 +63,30 @@
 #define WPN_COLT_MUZZLE_Y3            0x33E
 #define WPN_COLT_MUZZLE_Y4            0x38E
 #define WPN_SMG_SHELL_ANGLE_OFS       0x4B0
+#define WPN_SMG_MUZZLE_X              70
+#define WPN_SMG_MUZZLE_Y              1000
+#define WPN_SMG_MUZZLE_Z_HUNK         100
+#define WPN_SMG_MUZZLE_Z_STD          60
+#define WPN_SMG_SHELL_X               170
+#define WPN_SMG_SHELL_Y               280
+#define WPN_SMG_SHELL_Z               80
 #define WPN_FLAME_MUZZLE_X            0x96
 #define WPN_ROCKET_MUZZLE_Y           0x44C
 #define WPN_ROCKET_BACKBLAST_X        0x12C
 #define WPN_ROCKET_BACKBLAST_Y        0x384
 #define WPN_GATLING_SHELL_ANGLE_BASE  0xA00
+#define WPN_GATLING_MUZZLE_X          200
+#define WPN_GATLING_MUZZLE_Y          1230
+#define WPN_GATLING_MUZZLE_ROT_Y      200
+#define WPN_GATLING_SPARK_X           150
+#define WPN_GATLING_SPARK_Y           1490
+#define WPN_GATLING_SMOKE_Y           400
+#define WPN_GATLING_SHELL_Y           130
+#define WPN_GATLING_SHELL_Z           20
+#define WPN_GATLING_SHELL_ANGLE_MOD   10
+#define WPN_GATLING_SHELL_ANGLE_STEP  20
+#define WPN_WATER_SPLASH_OFS_Y        200
+#define WPN_WATER_SPLASH_MARGIN_Y     300
 
 #define WPN_ANIM_LOWER_AIM            0x09010F00
 #define WPN_ANIM_RELOAD               0x10000700
@@ -488,7 +520,10 @@ void wpn_select_next_target(WpnTargetActor *actor);
 
 void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *actor) {
     SVECTOR sv;
-    s16 tbl[2][3] = { { 0, -120, -240 }, { 250, 200, 150 } };
+    s16 tbl[2][3] = {
+        { 0, -WPN_GRENADE_PUFF_MID_VX_LO, -WPN_GRENADE_PUFF_FAR_VX_LO },
+        { WPN_GRENADE_PUFF_NEAR_VX_HI, WPN_GRENADE_PUFF_MID_VX_HI, WPN_GRENADE_PUFF_FAR_VX_HI }
+    };
     u8 idx;
     u8 mode;
     u8 *part;
@@ -506,46 +541,46 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *actor) {
         idx = esp_spawn_basic(WPN_ESP_GRENADE_PUFF, actor->rot_y, part, &sv);
         if (idx < INVALID_IDX_U8) {
             s16 v;
-            g_esp_slot_pool[idx].esp_delay = -10;
+            g_esp_slot_pool[idx].esp_delay = -WPN_GRENADE_PUFF_NEAR_DELAY;
             v = tbl[mode][0];
-            g_esp_slot_pool[idx].esp_vel_y = 600;
+            g_esp_slot_pool[idx].esp_vel_y = WPN_GRENADE_PUFF_NEAR_VY;
             g_esp_slot_pool[idx].esp_vel_z = 0;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
         idx = esp_spawn_basic(WPN_ESP_GRENADE_PUFF, actor->rot_y, part, &sv);
         if (idx < INVALID_IDX_U8) {
             s16 v;
-            g_esp_slot_pool[idx].esp_delay = -20;
+            g_esp_slot_pool[idx].esp_delay = -WPN_GRENADE_PUFF_MID_DELAY;
             v = tbl[mode][1];
-            g_esp_slot_pool[idx].esp_vel_y = 400;
-            g_esp_slot_pool[idx].esp_vel_z = 100;
+            g_esp_slot_pool[idx].esp_vel_y = WPN_GRENADE_PUFF_MID_VY;
+            g_esp_slot_pool[idx].esp_vel_z = WPN_GRENADE_PUFF_MID_VZ;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
         idx = esp_spawn_basic(WPN_ESP_GRENADE_PUFF, actor->rot_y, part, &sv);
         if (idx < INVALID_IDX_U8) {
             s16 v;
-            g_esp_slot_pool[idx].esp_delay = -20;
+            g_esp_slot_pool[idx].esp_delay = -WPN_GRENADE_PUFF_MID_DELAY;
             v = tbl[mode][1];
-            g_esp_slot_pool[idx].esp_vel_y = 400;
-            g_esp_slot_pool[idx].esp_vel_z = -100;
+            g_esp_slot_pool[idx].esp_vel_y = WPN_GRENADE_PUFF_MID_VY;
+            g_esp_slot_pool[idx].esp_vel_z = -WPN_GRENADE_PUFF_MID_VZ;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
         idx = esp_spawn_basic(WPN_ESP_GRENADE_PUFF, actor->rot_y, part, &sv);
         if (idx < INVALID_IDX_U8) {
             s16 v;
-            g_esp_slot_pool[idx].esp_delay = -40;
+            g_esp_slot_pool[idx].esp_delay = -WPN_GRENADE_PUFF_FAR_DELAY;
             v = tbl[mode][2];
-            g_esp_slot_pool[idx].esp_vel_y = 250;
-            g_esp_slot_pool[idx].esp_vel_z = 50;
+            g_esp_slot_pool[idx].esp_vel_y = WPN_GRENADE_PUFF_FAR_VY;
+            g_esp_slot_pool[idx].esp_vel_z = WPN_GRENADE_PUFF_FAR_VZ;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
         idx = esp_spawn_basic(WPN_ESP_GRENADE_PUFF, actor->rot_y, part, &sv);
         if (idx < INVALID_IDX_U8) {
             s16 v;
-            g_esp_slot_pool[idx].esp_delay = -40;
+            g_esp_slot_pool[idx].esp_delay = -WPN_GRENADE_PUFF_FAR_DELAY;
             v = tbl[mode][2];
-            g_esp_slot_pool[idx].esp_vel_y = 250;
-            g_esp_slot_pool[idx].esp_vel_z = -50;
+            g_esp_slot_pool[idx].esp_vel_y = WPN_GRENADE_PUFF_FAR_VY;
+            g_esp_slot_pool[idx].esp_vel_z = -WPN_GRENADE_PUFF_FAR_VZ;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
     }
@@ -688,12 +723,12 @@ void wpn_fx_smg(WpnSmgActor *actor) {
 
     if ((u8)(actor->anim_seq_frame % 3) == 1) {
         p = &F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub;
-        sv.vx = 70;
-        sv.vy = 1000;
+        sv.vx = WPN_SMG_MUZZLE_X;
+        sv.vy = WPN_SMG_MUZZLE_Y;
         if (((WpnSmgGameView *)g_game_state)->character_id >= PL_CHAR_HUNK) {
-            sv.vz = -100;
+            sv.vz = -WPN_SMG_MUZZLE_Z_HUNK;
         } else {
-            sv.vz = -60;
+            sv.vz = -WPN_SMG_MUZZLE_Z_STD;
         }
         esp_spawn_basic(WPN_ESP_MUZZLE_FLASH_SMG, 0, &p->world_mtx, &sv);
         esp_spawn_basic(WPN_ESP_COLT_SMOKE_B, 0, &p->world_mtx, &sv);
@@ -701,9 +736,9 @@ void wpn_fx_smg(WpnSmgActor *actor) {
     }
     if ((u8)(actor->anim_seq_frame % 6) == 1) {
         WpnSmgPartsBuf *q = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
-        sv.vx = 170;
-        sv.vy = 280;
-        sv.vz = 80;
+        sv.vx = WPN_SMG_SHELL_X;
+        sv.vy = WPN_SMG_SHELL_Y;
+        sv.vz = WPN_SMG_SHELL_Z;
         esp_spawn_basic(WPN_ESP_SMG_SHELL, (s16)(((WpnSmgGameView *)g_game_state)->player_rot_y + WPN_SMG_SHELL_ANGLE_OFS), &q->sub.world_mtx, &sv);
     }
 }
@@ -756,36 +791,36 @@ void wpn_fx_gatling(WpnGatlingActor *actor) {
 
     if ((u8)(actor->anim_seq_frame % 3) == 1) {
         p = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
-        muzzle_ofs.x = -200;
-        muzzle_ofs.y = 1230;
+        muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
+        muzzle_ofs.y = WPN_GATLING_MUZZLE_Y;
         muzzle_ofs.z = 0;
         muzzle_rot.x = 0;
-        muzzle_rot.y = -200;
+        muzzle_rot.y = -WPN_GATLING_MUZZLE_ROT_Y;
         muzzle_rot.z = ANGLE_90;
         esp_spawn_basic(WPN_ESP_MUZZLE_FLASH_MD, 0, p, &muzzle_ofs);
         esp_spawn_basic(WPN_ESP_GATLING_SMOKE_A, 0, p, &muzzle_ofs);
-        muzzle_ofs.x = -150;
-        muzzle_ofs.y = 1490;
+        muzzle_ofs.x = -WPN_GATLING_SPARK_X;
+        muzzle_ofs.y = WPN_GATLING_SPARK_Y;
         esp_spawn_with_rot(WPN_ESP_GATLING_SPARK, 0, p, &muzzle_ofs, &muzzle_rot);
         wpn_trigger_fire_rumble(actor);
     }
     m = actor->anim_seq_frame % 6;
     if (m == 1) {
         WpnSmgPartsBuf *p2 = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
-        muzzle_ofs.x = -200;
-        muzzle_ofs.y = 400;
+        muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
+        muzzle_ofs.y = WPN_GATLING_SMOKE_Y;
         muzzle_ofs.z = 0;
         esp_spawn_basic(WPN_ESP_GATLING_SMOKE_B, 0, p2->sub.world_mtx, &muzzle_ofs);
         if ((u8)(actor->anim_seq_frame % 6) == m) {
             WpnSmgPartsBuf *p3;
             p3 = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
-            muzzle_ofs.y = 130;
-            muzzle_ofs.x = -200;
-            muzzle_ofs.z = 20;
+            muzzle_ofs.y = WPN_GATLING_SHELL_Y;
+            muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
+            muzzle_ofs.z = WPN_GATLING_SHELL_Z;
             {
                 u32 rnd = (u8)actor_rand_u8();
                 u16 v = ((WpnGatlingGameView *)g_game_state)->player_rot_y;
-                u32 off = (u8)(rnd % 10) * 20 + WPN_GATLING_SHELL_ANGLE_BASE;
+                u32 off = (u8)(rnd % WPN_GATLING_SHELL_ANGLE_MOD) * WPN_GATLING_SHELL_ANGLE_STEP + WPN_GATLING_SHELL_ANGLE_BASE;
                 esp_spawn_basic(WPN_ESP_GATLING_SHELL, (s16)(v + off), p3->sub.world_mtx, &muzzle_ofs);
             }
         }
@@ -802,13 +837,13 @@ void wpn_action_lower_aim(WpnLowerAimActor *actor, s32 anim_bank_a, s32 anim_ban
     if (actor->water_level_y != 0) {
         WpnLowerAimPartsBuf *p = F5_PTR_GET(actor->parts_ptr, WpnLowerAimPartsBuf);
         splash_ofs.vx = 0;
-        splash_ofs.vy = 200;
+        splash_ofs.vy = WPN_WATER_SPLASH_OFS_Y;
         splash_ofs.vz = 0;
-        if (actor->water_level_y < p->part_a_pos_y + 300) {
+        if (actor->water_level_y < p->part_a_pos_y + WPN_WATER_SPLASH_MARGIN_Y) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + WPN_ESP_WATER_SPLASH_BASE) | WPN_ESP_WATER_SPLASH_TYPE, actor->rot_y, p->muzzle_mtx, &splash_ofs);
         }
         p = F5_PTR_GET(actor->parts_ptr, WpnLowerAimPartsBuf);
-        if (actor->water_level_y < p->part_b_pos_y + 300) {
+        if (actor->water_level_y < p->part_b_pos_y + WPN_WATER_SPLASH_MARGIN_Y) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + WPN_ESP_WATER_SPLASH_BASE) | WPN_ESP_WATER_SPLASH_TYPE, actor->rot_y, p->part_b_mtx, &splash_ofs);
         }
     }

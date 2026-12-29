@@ -68,6 +68,7 @@
 
 #define LICKER_WALL_AVOID_RADIUS      400
 #define LICKER_PART_FLG_NO_HITBOX     0x8000
+#define LICKER_LEG_ANKLE_PART_BASE    16
 
 typedef struct {
     s32 vx;
@@ -862,7 +863,7 @@ void licker_lab_sync_foot_anchor(EWork *actor, s32 leg_idx) {
     p = F5_PTR_GET(actor->parts, LickerFootPart);
     gte_rot_matrix_yxz(actor->rot, m);
     gte_comp_matrix_asm(m, &p->local_mtx, &world_mtx);
-    p = &p[leg_idx * 4 + 16];
+    p = &p[leg_idx * 4 + LICKER_LEG_ANKLE_PART_BASE];
     gte_comp_matrix_asm(&world_mtx, &p[-2].local_mtx, &world_mtx);
     gte_comp_matrix_asm(&world_mtx, &p[-1].local_mtx, &world_mtx);
     gte_comp_matrix_asm(&world_mtx, &p[0].local_mtx, &world_mtx);

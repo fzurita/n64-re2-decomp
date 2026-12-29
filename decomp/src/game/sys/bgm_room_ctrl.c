@@ -51,6 +51,14 @@
 #define BGM_PLAY_STATE_FADING_OUT     15
 #define BGM_PLAY_STATE_SUB_FADING     50
 
+typedef enum BgmRoomLoadStep {
+    BGM_LOAD_STEP_SUB_LOADED      = 10,
+    BGM_LOAD_STEP_SUB1_FADE_BEGIN = 11,
+    BGM_LOAD_STEP_SUB1_FADE_DONE  = 12,
+    BGM_LOAD_STEP_SUB2_FADE_BEGIN = 13,
+    BGM_LOAD_STEP_SUB2_FADE_DONE  = 14
+} BgmRoomLoadStep;
+
 typedef struct {
     u8 pad0[0x28];
     s8 active;
@@ -646,17 +654,17 @@ void bgm_ctrl_room_prepare_bgm(void) {
             g_snd_bgm_slot_states[1].pending_mode = ((b1 & HALFWORD_MASK) >> 6) & 1;
             g_snd_bgm_slot_states[2].pending_mode = (b1 & HALFWORD_MASK) >> 7;
         }
-        g_rdt_load_step_counters[g_rdt_load_step_depth] = 10;
+        g_rdt_load_step_counters[g_rdt_load_step_depth] = BGM_LOAD_STEP_SUB_LOADED;
     } else {
         if (((b1 >> 6) & 1) && g_snd_bgm_slot_states[1].play_state != 0) {
-            g_rdt_load_step_counters[g_rdt_load_step_depth] = 11;
+            g_rdt_load_step_counters[g_rdt_load_step_depth] = BGM_LOAD_STEP_SUB1_FADE_BEGIN;
             bgmseq_fade_slot(g_snd_bgm_slot_states[1].seq_slot, BGM_VOL_MAX, BGM_FADE_DURATION_FRAMES);
-            g_rdt_load_step_counters[g_rdt_load_step_depth] = 12;
+            g_rdt_load_step_counters[g_rdt_load_step_depth] = BGM_LOAD_STEP_SUB1_FADE_DONE;
         }
         if ((b1 >> 7) != 0 && g_snd_bgm_slot_states[2].play_state != 0) {
-            g_rdt_load_step_counters[g_rdt_load_step_depth] = 13;
+            g_rdt_load_step_counters[g_rdt_load_step_depth] = BGM_LOAD_STEP_SUB2_FADE_BEGIN;
             bgmseq_fade_slot(g_snd_bgm_slot_states[2].seq_slot, BGM_VOL_MAX, BGM_FADE_DURATION_FRAMES);
-            g_rdt_load_step_counters[g_rdt_load_step_depth] = 14;
+            g_rdt_load_step_counters[g_rdt_load_step_depth] = BGM_LOAD_STEP_SUB2_FADE_DONE;
         }
     }
     g_rdt_load_step_depth--;

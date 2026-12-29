@@ -29,6 +29,7 @@
 #define SAVEUI_PFS_GAME_CODE        0xDEADBEEF
 #define SAVEUI_SLOT_COUNT           15
 #define SAVEUI_SLOT_COUNT_U         15U
+#define SAVEUI_SLOT_DIGIT_BASE      10
 #define SAVEUI_SCROLL_MAX_TOP       10
 #define SAVEUI_SCROLL_STEP_PX       20
 #define SAVEUI_ITEM_INK_RIBBON      0x1E
@@ -830,8 +831,8 @@ void saveui_run_menu(void) {
                     pfs.entries[cur + p->scroll_top].info.name[idx] = 0;
                 }
                 (&pfs.entries[cur + p->scroll_top])->full_name = default_name;
-                pfs.entries[cur + p->scroll_top].info.ext[2] += (cur + p->scroll_top) / 10;
-                pfs.entries[cur + p->scroll_top].info.ext[3] += (cur + p->scroll_top) % 10;
+                pfs.entries[cur + p->scroll_top].info.ext[2] += (cur + p->scroll_top) / SAVEUI_SLOT_DIGIT_BASE;
+                pfs.entries[cur + p->scroll_top].info.ext[3] += (cur + p->scroll_top) % SAVEUI_SLOT_DIGIT_BASE;
                 pfs.entries[cur + p->scroll_top].info.pad[0] = 0;
                 if (p->slot_map[cur + p->scroll_top] < SAVEUI_SLOT_COUNT_U) {
                     state = SAVEUI_STATE_OVERWRITE_PROMPT;

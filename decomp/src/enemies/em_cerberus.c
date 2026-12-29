@@ -166,6 +166,46 @@
 #define CERB_RUMBLE_POWER_RAMP      150
 #define CERB_RUMBLE_POWER_LUNGE     200
 #define CERB_RUMBLE_POWER_MAX       250
+#define CERB_RUMBLE_DUR_20          20
+#define CERB_RUMBLE_DUR_30          30
+#define CERB_RUMBLE_DUR_60          60
+#define CERB_RUMBLE_DELAY_30        30
+#define CERB_RUMBLE_DELAY_50        50
+#define CERB_RUMBLE_DELAY_70        70
+#define CERB_RUMBLE_DELAY_85        85
+#define CERB_RUMBLE_DELAY_100       100
+#define CERB_RUMBLE_DELAY_113       113
+#define CERB_RUMBLE_DELAY_121       121
+
+#define CERB_SUB_DATA_WORDS         12
+#define CERB_WALK_SE_BOOST          20
+#define CERB_RUN_STALL_LIMIT        16
+#define CERB_STUCK_ADD_MINOR        10
+#define CERB_STUCK_ADD_LUNGE        20
+#define CERB_CIRCLE_STALL_LIMIT     16
+#define CERB_ANIM_ID_FEAST_INIT     11
+#define CERB_ANIM_ID_LEAN_L         12
+#define CERB_ANIM_ID_LEAN_R         13
+#define CERB_ANIM_BLEND_NORM_U      15U
+#define CERB_SFX_LAND_THUD          10
+#define CERB_SFX_WHIMPER            11
+#define CERB_LAND_ANIM_END_FRM      17
+#define CERB_LAND_ANIM_END_FRM_U    17U
+#define CERB_BARK_FX_BURST_CNT      32
+#define CERB_BACKSTEP_DECEL_END_FRM 15
+#define CERB_MAUL_SE_COUNT          12
+#define CERB_MAUL_BLOOD_BURST_CNT   18
+#define CERB_DMG_FX_BURST_CNT       18
+#define CERB_SPARK_FX_BURST_CNT     20
+#define CERB_STATE_CORPSE_FEED      11
+#define CERB_STATE_FLEE             12
+#define CERB_STATE_TAUNT_CIRCLE     13
+#define CERB_STATE_FENCE_EXIT       15
+#define CERB_DECEL_SLIDE            10
+#define CERB_GIB_GRAVITY            10
+#define CERB_FX_BURN_B              10
+#define CERB_FX_SPARK_A             11
+#define CERB_FX_SPARK_B             12
 
 enum CerberusSpawnType {
     CERB_SPAWN_IDLE_A     = 0,
@@ -1236,7 +1276,7 @@ void cerberus_init(CerberusInitActor *actor, s32 anim_chunk, s32 anim_delta) {
     actor->neck_rot_z = 0;
     actor->neck_rot_y = 0;
     actor->neck_rot_x = 0;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < CERB_SUB_DATA_WORDS; i++) {
         actor->sub_data.words[i] = 0;
     }
 
@@ -1431,7 +1471,7 @@ void cerberus_state_walk(CerberusWalkActor *actor, s32 anim_chunk, s32 anim_delt
     if (actor->target_dist < CERB_DIST_WALK_CLOSE) {
         actor->se_flg++;
         if (((CerberusWalkGameState *)g_game_state)->hud_flg & 4) {
-            actor->se_flg += 20;
+            actor->se_flg += CERB_WALK_SE_BOOST;
         }
         if (actor_is_outside_yaw_cone(&actor->pos_x, &tgt->pos_x, actor->cdir_y, ANGLE_11_25) == 0 && actor->target_dist >= CERB_DIST_WALK_LUNGE_MIN) {
             actor->routine_1 = 3;
@@ -1442,7 +1482,7 @@ void cerberus_state_walk(CerberusWalkActor *actor, s32 anim_chunk, s32 anim_delt
             actor->se_flg--;
         }
         if (actor_is_outside_yaw_cone(&actor->pos_x, &tgt->pos_x, actor->cdir_y, ANGLE_11_25) == 0 && (((CerberusWalkGameState *)g_game_state)->hud_flg & 4)) {
-            actor->se_flg += 20;
+            actor->se_flg += CERB_WALK_SE_BOOST;
         }
     }
     if (actor->se_flg >= CERB_WALK_SE_TRIG || (((CerberusWalkGameState *)g_game_state)->hud_flg & 1) || (((CerberusWalkGameState *)g_game_state)->pl_status_flg & CERB_PL_STATUS_ALERT)) {
@@ -1510,7 +1550,7 @@ void cerberus_run_chase(CerberusWork *actor) {
         target = (CerberusTargetActor *)cerberus_select_target(actor);
         blk_path_update_enemy_route(actor, target->pos_block, 0, 0);
         turn_step = actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, p->turn_rate.s);
-        if (p->stall_count >= 16 && turn_step == 0) {
+        if (p->stall_count >= CERB_RUN_STALL_LIMIT && turn_step == 0) {
             turn_step = p->turn_rate.s;
         }
         actor->cdir_y.u += turn_step;
@@ -1525,7 +1565,7 @@ void cerberus_run_chase(CerberusWork *actor) {
     res = cerberus_check_lunge_range(actor);
     if (res != 0) {
         if (res < 0) {
-            p->stuck_timer.u += 10;
+            p->stuck_timer.u += CERB_STUCK_ADD_MINOR;
             if (res == -2) {
                 actor->state.sbytes.r1 = 8;
                 actor->state.halves.lo = 0;
@@ -1613,7 +1653,7 @@ void cerberus_run_circle(CerberusRunActor *actor) {
     if (actor->aux_counter != 0) {
         turn = actor->se_flg;
         actor->aux_counter--;
-    } else if (actor->ai_step_a >= 16) {
+    } else if (actor->ai_step_a >= CERB_CIRCLE_STALL_LIMIT) {
         actor->aux_counter = CERB_CIRCLE_UNSTUCK_FRAMES;
         if (turn != 0) {
             actor->se_flg = -turn;
@@ -1656,9 +1696,9 @@ void cerberus_lunge_prep(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
         actor->state.parts.r3 = 1;
         cerberus_init_jump_arc(actor, CERB_SPD_LUNGE_PREP, -CERB_JUMP_VEL_LUNGE);
         actor->ik_flg |= CERB_IK_FLG_HEAD_TRACK;
-        if (actor->anim_state.bytes.anim_id == 12) {
+        if (actor->anim_state.bytes.anim_id == CERB_ANIM_ID_LEAN_L) {
             actor->cdir_y.u -= CERB_TURN_LUNGE_LEAN;
-        } else if (actor->anim_state.bytes.anim_id == 13) {
+        } else if (actor->anim_state.bytes.anim_id == CERB_ANIM_ID_LEAN_R) {
             actor->cdir_y.u += CERB_TURN_LUNGE_LEAN;
         }
     }
@@ -1708,7 +1748,7 @@ void cerberus_lunge_air(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
         actor->anim_state.word = CERB_ANIM_LUNGE_LAND;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
         sub->lunge_air_flag = 0;
-        sub->stuck_timer.u = (u16) (sub->stuck_timer.u + 20);
+        sub->stuck_timer.u = (u16) (sub->stuck_timer.u + CERB_STUCK_ADD_LUNGE);
     }
 }
 
@@ -1746,7 +1786,7 @@ s32 cerberus_update_land_physics(CerberusJumpActor *actor, s32 anim_chunk, s32 a
             actor->air_flag = 0;
             actor->pos_y = actor->ground_y;
             actor->be_flg = (actor->be_flg & ~CERB_BE_FLG_AIR) | CERB_BE_FLG_GROUND;
-            sndmgr_queue_actor_sfx(10, actor);
+            sndmgr_queue_actor_sfx(CERB_SFX_LAND_THUD, actor);
         }
         if (actor->anim_frame != 8) {
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
@@ -1782,9 +1822,9 @@ void cerberus_lunge_bounce(CerberusLungeActor *actor, s32 anim_chunk, s32 anim_d
             actor->sub_data.air_flag = 0;
             actor->pos_y = actor->ground_y;
             actor->be_flg = (actor->be_flg & ~CERB_BE_FLG_AIR) | CERB_BE_FLG_GROUND;
-            sndmgr_queue_actor_sfx(10, actor);
+            sndmgr_queue_actor_sfx(CERB_SFX_LAND_THUD, actor);
         }
-        if (actor->anim_state.b.b1 < 17) {
+        if (actor->anim_state.b.b1 < CERB_LAND_ANIM_END_FRM) {
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
         } else {
             actor->move_spd = 0;
@@ -1891,7 +1931,7 @@ void cerberus_state_bark(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
     if (actor->state.parts.r2 == 0) {
         actor->state.parts.r2 = 1U;
         actor->anim_state.word = CERB_ANIM_BARK;
-        actor->sub.fx_burst_cnt = 32;
+        actor->sub.fx_burst_cnt = CERB_BARK_FX_BURST_CNT;
         actor->ik_flg = (u8) (actor->ik_flg & CERB_IK_FLG_CLEAR_TRACK);
     }
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_RAPID) != 0) {
@@ -1927,7 +1967,7 @@ void cerberus_state_backstep(CerberusWork *actor, s32 anim_chunk, s32 anim_delta
         actor->ik_flg &= ~CERB_IK_FLG_HEAD_TRACK;
     }
     tmp = actor->anim_state.bytes.anim_frame;
-    if (tmp < 15) {
+    if (tmp < CERB_BACKSTEP_DECEL_END_FRM) {
         if (tmp >= 8) {
             cerberus_decel_speed(actor, CERB_DECEL_BACKSTEP, CERB_SPD_WALK);
         }
@@ -1960,7 +2000,7 @@ void cerberus_maul_bite(CerberusBiteActor *actor, s32 anim_chunk, s32 anim_delta
         actor->routine_3 = 1;
         sub->ground_flag = 0;
         actor->move_spd = 0;
-        actor->se_flg = 12;
+        actor->se_flg = CERB_MAUL_SE_COUNT;
         actor->anim_state = CERB_ANIM_MAUL_BITE;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_SLOW);
         sub->sub_flag_7 = 0;
@@ -1971,15 +2011,15 @@ void cerberus_maul_bite(CerberusBiteActor *actor, s32 anim_chunk, s32 anim_delta
         pl->invuln_timer |= S8_SIGN_BIT;
         pl->cdir_y = actor->cdir_y + ANGLE_180;
         pl->routine_word = CERB_PL_RTN_GRAPPLED;
-        pad_rumble_add_ramp(30, CERB_RUMBLE_POWER_LOW, CERB_RUMBLE_POWER_RAMP, 0);
-        pad_rumble_add_large(8, CERB_RUMBLE_POWER_MAX, 30);
-        pad_rumble_add_small(5, 50);
-        pad_rumble_add_large(60, CERB_RUMBLE_POWER_MAUL, 50);
-        pad_rumble_add_small(5, 70);
-        pad_rumble_add_small(5, 85);
-        pad_rumble_add_small(20, 100);
-        pad_rumble_add_ramp(8, CERB_RUMBLE_POWER_MID, CERB_RUMBLE_POWER_MAX, 113);
-        pad_rumble_add_ramp(60, CERB_RUMBLE_POWER_MAX, 0, 121);
+        pad_rumble_add_ramp(CERB_RUMBLE_DUR_30, CERB_RUMBLE_POWER_LOW, CERB_RUMBLE_POWER_RAMP, 0);
+        pad_rumble_add_large(8, CERB_RUMBLE_POWER_MAX, CERB_RUMBLE_DELAY_30);
+        pad_rumble_add_small(5, CERB_RUMBLE_DELAY_50);
+        pad_rumble_add_large(CERB_RUMBLE_DUR_60, CERB_RUMBLE_POWER_MAUL, CERB_RUMBLE_DELAY_50);
+        pad_rumble_add_small(5, CERB_RUMBLE_DELAY_70);
+        pad_rumble_add_small(5, CERB_RUMBLE_DELAY_85);
+        pad_rumble_add_small(CERB_RUMBLE_DUR_20, CERB_RUMBLE_DELAY_100);
+        pad_rumble_add_ramp(8, CERB_RUMBLE_POWER_MID, CERB_RUMBLE_POWER_MAX, CERB_RUMBLE_DELAY_113);
+        pad_rumble_add_ramp(CERB_RUMBLE_DUR_60, CERB_RUMBLE_POWER_MAX, 0, CERB_RUMBLE_DELAY_121);
     } else {
         actor_sync_grapple_origin(pl, anim_chunk, anim_delta, 0);
         actor_apply_grapple_offset(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
@@ -1992,7 +2032,7 @@ void cerberus_maul_bite(CerberusBiteActor *actor, s32 anim_chunk, s32 anim_delta
             return;
         }
         if (((CerberusBiteAltActor *)actor)->anim_frame == CERB_MAUL_BLOOD_FRAME_A) {
-            sub->sub_flag_7 = 18;
+            sub->sub_flag_7 = CERB_MAUL_BLOOD_BURST_CNT;
             p = &F5_PTR_GET(actor->parts, CerberusBitePart)[4];
             p->flags |= S8_SIGN_BIT;
             p->ik_param_0 = CERB_MAUL_PART_IK_P0;
@@ -2055,7 +2095,7 @@ void cerberus_maul_finish(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
             next_timer = actor->ai_timer.u - 1;
             actor->ai_timer.u = next_timer;
             if ((next_timer << 16) == 0) {
-                actor->state.sbytes.r1 = 12;
+                actor->state.sbytes.r1 = CERB_STATE_FLEE;
                 actor->state.halves.lo = 0;
             }
         }
@@ -2259,7 +2299,7 @@ void cerberus_taunt_snarl(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
                 actor->anim_state.word = (s32) ((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 24) + CERB_ANIM_FLAGS_NORM);
             }
         }
-        if (actor->anim_state.bytes.anim_id == 11) {
+        if (actor->anim_state.bytes.anim_id == CERB_ANIM_ID_FEAST_INIT) {
             actor_apply_local_vel_xz(actor, 0);
         }
         break;
@@ -2305,7 +2345,7 @@ void cerberus_taunt_circle(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
         actor->cdir_y.u = next_yaw;
         if ((u32) (next_yaw - CERB_TAUNT_ALIGN_MIN) < CERB_TAUNT_ALIGN_SPAN) {
             if ((CERB_TAUNT_EXIT_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1) {
-                actor->state.sbytes.r1 = 15;
+                actor->state.sbytes.r1 = CERB_STATE_FENCE_EXIT;
                 actor->state.halves.lo = 1;
             } else {
                 actor->state.parts.r3 = 3U;
@@ -2410,7 +2450,7 @@ void cerberus_fence_jump_air(CerberusWork *actor, s32 anim_chunk, s32 anim_delta
 
 void cerberus_fence_jump_land(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
     if (cerberus_update_land_physics((CerberusJumpActor *)actor, anim_chunk, anim_delta) != 0) {
-        actor->state.sbytes.r1 = 13;
+        actor->state.sbytes.r1 = CERB_STATE_TAUNT_CIRCLE;
         actor->state.halves.lo = CERB_SUB_1;
         actor->invuln_timer = (u8) (actor->invuln_timer & BIT_MASK_7);
     }
@@ -2427,15 +2467,15 @@ void cerberus_fence_jump_recoil(CerberusWork *actor, s32 anim_chunk, s32 anim_de
             actor->sub.air_flag = 0;
             actor->pos_y = (s32) actor->ground_y;
             actor->be_flg = (s32) ((actor->be_flg & CERB_BE_FLG_CLEAR_AIR) | CERB_BE_FLG_GROUND);
-            sndmgr_queue_actor_sfx(10, actor);
+            sndmgr_queue_actor_sfx(CERB_SFX_LAND_THUD, actor);
         }
-        if ((u8) actor->anim_state.bytes.anim_frame < 17U) {
+        if ((u8) actor->anim_state.bytes.anim_frame < CERB_LAND_ANIM_END_FRM_U) {
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
         } else {
             actor->move_spd.s = 0;
         }
     } else if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL) != 0) {
-        actor->state.sbytes.r1 = 13;
+        actor->state.sbytes.r1 = CERB_STATE_TAUNT_CIRCLE;
         actor->state.halves.lo = CERB_SUB_1;
         actor->invuln_timer = (u8) (actor->invuln_timer & BIT_MASK_7);
     }
@@ -2554,10 +2594,10 @@ void cerberus_damage_air_fall(CerberusWork *actor, s32 anim_chunk, s32 anim_delt
             && !(sub->status_bits & S8_SIGN_BIT)
             && (actor->hp >= 0)
             && (sub->no_howl_flag == 0)) {
-            sndmgr_queue_actor_sfx(10, actor);
+            sndmgr_queue_actor_sfx(CERB_SFX_LAND_THUD, actor);
             next_substate = CERB_SUB_3;
         } else {
-            sndmgr_queue_actor_sfx(11, actor);
+            sndmgr_queue_actor_sfx(CERB_SFX_WHIMPER, actor);
             next_substate = CERB_SUB_2;
         }
         actor->state.halves.lo = next_substate;
@@ -2579,7 +2619,7 @@ void cerberus_damage_ground_slide(CerberusKnockdownActor *actor, s32 anim_chunk,
     }
     if (actor->turn_rate == 0) {
         actor_apply_local_vel_xz(actor, actor->ai_timer);
-        cerberus_decel_speed((CerberusWork *)actor, 10, 0);
+        cerberus_decel_speed((CerberusWork *)actor, CERB_DECEL_SLIDE, 0);
     }
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), actor->aux_counter) != 0) {
         switch (actor->routine_word.b.b3) {
@@ -2715,7 +2755,7 @@ void cerberus_damage_combo_slide(CerberusWork *actor, s32 anim_chunk, s32 anim_d
     p = &actor->sub;
     if (p->ground_flag == 0) {
         actor_apply_local_vel_xz(actor, actor->ai_timer.s);
-        cerberus_decel_speed(actor, 10, 0);
+        cerberus_decel_speed(actor, CERB_DECEL_SLIDE, 0);
         if (actor->state.parts.r3 == 0) {
             s32 r;
             actor->state.parts.r3 = 1U;
@@ -2803,14 +2843,14 @@ void cerberus_damage_spark(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
     if (actor->state.parts.r2 == 0) {
         cerberus_damage_hit_init((CerberusAttackActor *)actor, anim_chunk, anim_delta);
         actor->sub.fx_burst_cnt = 8;
-        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
+        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
         actor->spark_timer.u = 0U;
     }
     cerberus_damage_std_dispatch(actor, anim_chunk, anim_delta);
     actor->spark_timer.s += 1;
     if ((s8)(actor->spark_timer.s % 3) == 0) {
-        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
-        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
+        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
+        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
     }
 }
 
@@ -2872,7 +2912,7 @@ void cerberus_die_collapse(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
 
     if (actor->sub.ground_flag == 0) {
         actor_apply_local_vel_xz(actor, actor->ai_timer.s);
-        cerberus_decel_speed(actor, 10, 0);
+        cerberus_decel_speed(actor, CERB_DECEL_SLIDE, 0);
     }
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), actor->aux_counter.s) != 0) {
         if (actor->state.parts.r3 == 0) {
@@ -2908,7 +2948,7 @@ void cerberus_die_midair_init(CerberusDeathActor *actor, s32 anim_chunk, s32 ani
     if (actor->death_flag == 0) {
         cerberus_set_target_damage_state(0, actor_same_facing_hemi(actor, (void *)g_player_actor) & BYTE_MASK);
     }
-    actor->sub.fx_burst_cnt = 18;
+    actor->sub.fx_burst_cnt = CERB_DMG_FX_BURST_CNT;
     actor->anim_state = CERB_ANIM_DMG_HIT;
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_FAST);
 }
@@ -2931,7 +2971,7 @@ void cerberus_spawn_body_gibs(CerberusWork *actor) {
         p->pitch_vel = 0;
         p->vel_z = CERB_GIB_VEL_Z;
         p->vel_y = -CERB_GIB_VEL_Y;
-        p->gravity = 10;
+        p->gravity = CERB_GIB_GRAVITY;
         p->bounce_vel = -CERB_GIB_BOUNCE_VEL;
         p->tint_color = CERB_GIB_TINT_RGB;
         p->gib_rot = rot;
@@ -3001,7 +3041,7 @@ void cerberus_die_blast_init(CerberusWork *actor, s32 anim_chunk, s32 anim_delta
             cerberus_spawn_fx((CerberusFxActor *)actor, idx, 7);
         }
     }
-    actor->sub.fx_burst_cnt = 18;
+    actor->sub.fx_burst_cnt = CERB_DMG_FX_BURST_CNT;
 }
 
 void cerberus_die_burn_init(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
@@ -3038,7 +3078,7 @@ void cerberus_die_acid_init(CerberusWork *actor, s32 anim_chunk, s32 anim_delta)
         }
         actor->sub.fx_burst_cnt = 2;
         cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & 7, 9);
-        cerberus_spawn_fx((CerberusFxActor *)actor, (actor_rand_u8() & 7) | 8, 10);
+        cerberus_spawn_fx((CerberusFxActor *)actor, (actor_rand_u8() & 7) | 8, CERB_FX_BURN_B);
     }
 }
 
@@ -3051,8 +3091,8 @@ void cerberus_die_spark_dispatch(CerberusWork *actor) {
     next_timer = actor->spark_timer.u + 1;
     actor->spark_timer.u = next_timer;
     if (next_timer & 1) {
-        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
-        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
+        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
+        cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
     }
 }
 
@@ -3067,11 +3107,11 @@ void cerberus_die_spark_init(CerberusWork *actor, s32 anim_chunk, s32 anim_delta
         CerberusBodyPart *p = &F5_PTR_GET(actor->parts, CerberusBodyPart)[i];
         p->tint_color = CERB_TINT_SPARK;
     }
-    actor->sub.fx_burst_cnt = 20;
+    actor->sub.fx_burst_cnt = CERB_SPARK_FX_BURST_CNT;
     actor->spark_timer.s = 0;
-    cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 11);
-    cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 12);
-    cerberus_spawn_fx((CerberusFxActor *)actor, 1, 12);
+    cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_A);
+    cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, CERB_FX_SPARK_B);
+    cerberus_spawn_fx((CerberusFxActor *)actor, 1, CERB_FX_SPARK_B);
 }
 
 void cerberus_state_unused_noop(void) {
@@ -3164,7 +3204,7 @@ void cerberus_set_run_lean_anim(CerberusWork *actor, s16 turn_step) {
     if (actor->anim_state.bytes.anim_id != lean_anim_id) {
         actor->anim_state.bytes.anim_id = lean_anim_id;
         if ((u8)actor->anim_state.bytes.anim_flags < 7U) {
-            actor->anim_state.bytes.anim_flags = 15U;
+            actor->anim_state.bytes.anim_flags = CERB_ANIM_BLEND_NORM_U;
         }
     }
 }
@@ -3367,7 +3407,7 @@ void cerberus_check_zone_change(CerberusWork *actor) {
 void cerberus_check_corpse_alert(CerberusWork *actor) {
 
     if (((CerberusStatusGameState *)g_game_state)->pl_status_flg & CERB_PL_STATUS_CORPSE) {
-        actor->state.sbytes.r1 = 11;
+        actor->state.sbytes.r1 = CERB_STATE_CORPSE_FEED;
         actor->state.halves.lo = 0;
     }
 }

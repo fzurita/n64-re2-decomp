@@ -16,6 +16,7 @@
 #define WPN_BANK_LEFT_MAG_OFS       0x1780
 #define WPN_BANK_RIGHT_MAG_OFS      0x1D60
 #define WPN_PART_STRIDE             0x178
+#define WPN_PART_WEAPON_SLOT_IDX    11
 #define WPN_GATLING_MESH_OFS        0x38
 
 #define WPN_CHAR_ID_ALT_A           8
@@ -47,6 +48,7 @@
 #define WPN_HIT_DIR_PRESERVE_MASK   0xFF00
 #define WPN_HIT_PARAM_PROBE_ONLY    0x8000
 #define WPN_DMG_FIELD_MASK          0x03FF
+#define WPN_DMG_FIELD_BITS          10
 #define WPN_HIT_DIR_FRONT           0x20
 #define WPN_HIT_DIR_LEFT            0x40
 #define WPN_HIT_DIR_RIGHT           0x80
@@ -712,7 +714,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     } while (--n_parts != 0);
 
     p = base;
-    base = F5_PTR_GET(actor->parts, WpnLoadPart) + 11;
+    base = F5_PTR_GET(actor->parts, WpnLoadPart) + WPN_PART_WEAPON_SLOT_IDX;
     base->tex_handle_a = p->tex_handle_a;
     base->mesh_ofs = p->mesh_ofs;
     base->vtx_flags_a = p->vtx_flags_a;
@@ -1187,7 +1189,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
             zone = 2;
         }
         old_state = best->state;
-        best->life -= (best_dmg->dmg_packed >> (zone * 10)) & WPN_DMG_FIELD_MASK;
+        best->life -= (best_dmg->dmg_packed >> (zone * WPN_DMG_FIELD_BITS)) & WPN_DMG_FIELD_MASK;
         best->state = RE2_RTN_DAMAGE_0;
         best->saved_state = old_state;
         if (best->life < 0) {

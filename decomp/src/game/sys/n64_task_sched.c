@@ -35,6 +35,8 @@
 #define N64_VI_REG_MOD              65535
 #define N64_VI_BASE_WIDTH           640
 #define N64_VI_BASE_HEIGHT          480
+#define N64_VI_MODE_TBL_HIRES_OFS   16
+#define N64_VI_MODE_TBL_TV_OFS      32
 
 typedef enum N64SchedProfOp {
     N64_PROF_OP_RESET = 0,
@@ -342,12 +344,12 @@ void n64_sched_dispatch_rsp_task(void) {
     }
     {
         u8 s3;
-        u8 a0 = 10;
+        u8 a0 = N64_SCHED_TASK_NONE;
         if (g_n64_sched_task_states[4] == 4) {
             a0 = 4;
         }
         if (g_n64_sched_custom_task_state == 4) {
-            s3 = 11;
+            s3 = N64_SCHED_TASK_CUSTOM;
         } else if (g_n64_sched_task_states[3] == 4) {
             s3 = 3;
         } else if (g_n64_sched_task_states[0] == 4) {
@@ -357,30 +359,30 @@ void n64_sched_dispatch_rsp_task(void) {
         } else if (g_n64_sched_task_states[2] == 4) {
             s3 = 2;
         } else {
-            s3 = 10;
+            s3 = N64_SCHED_TASK_NONE;
         }
         if (g_n64_sched_task_states[g_n64_sched_active_dp_task_id] == 4) {
             s3 = g_n64_sched_active_dp_task_id;
         }
-        if (g_n64_sched_active_sp_task_id != 10) {
+        if (g_n64_sched_active_sp_task_id != N64_SCHED_TASK_NONE) {
             os_enable_interrupts(mask);
             return;
         }
         {
             s32 id = s3;
-            if (id == 11) {
+            if (id == N64_SCHED_TASK_CUSTOM) {
                 osSpTaskLoad(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
                 osSpTaskStartGo(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
                 g_n64_sched_custom_task_state = 6;
                 g_n64_sched_active_sp_task_id = id;
-            } else if (a0 != 10) {
+            } else if (a0 != N64_SCHED_TASK_NONE) {
                 g_n64_sched_task_states[4] = 6;
                 g_n64_sched_active_sp_task_id = 4;
                 osWritebackDCacheAll();
                 osSpTaskLoad(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
                 osSpTaskStartGo(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
                 n64_sched_prof_mark(a0, 1, 1);
-            } else if (s3 != 10 && (g_n64_sched_active_dp_task_id == 10 || s3 == g_n64_sched_active_dp_task_id)) {
+            } else if (s3 != N64_SCHED_TASK_NONE && (g_n64_sched_active_dp_task_id == N64_SCHED_TASK_NONE || s3 == g_n64_sched_active_dp_task_id)) {
                 Task64 *t;
                 g_n64_sched_task_states[id] = 6;
                 g_n64_sched_active_sp_task_id = id;
@@ -947,10 +949,10 @@ void n64_sched_vi_configure_mode(s32 width, s32 height, s32 crop_left, s32 crop_
     tbl = k_n64_sched_vi_mode_ids;
     off = aa_mode * 4 + color_mode * 8;
     if (height > RE2_SCREEN_HEIGHT) {
-        off += 16;
+        off += N64_VI_MODE_TBL_HIRES_OFS;
     }
     {
-        s32 off2 = (g_os_tv_type != 2) ? (off + 32) : off;
+        s32 off2 = (g_os_tv_type != 2) ? (off + N64_VI_MODE_TBL_TV_OFS) : off;
         s32 idx = *(s32 *)(tbl + off2);
         mode = k_vi_mode_table[idx];
     }

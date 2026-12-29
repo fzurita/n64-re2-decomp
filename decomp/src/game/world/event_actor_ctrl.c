@@ -44,6 +44,8 @@
 #define EVTACT_BURN_SHADE_LVL_ROOT 0x80
 #define EVTACT_BURN_SHADE_RGB_BODY 0x202030
 #define EVTACT_BURN_SHADE_RGB_ROOT 0x101030
+#define EVTACT_BURN_ANIM_ID_A      15
+#define EVTACT_BURN_ANIM_ID_B      17
 
 #define EVTACT_TURN_POINT_TOL      0x15E
 #define EVTACT_ARRIVE_DIST_TOL     100
@@ -730,7 +732,7 @@ void evtact_noop_slot_24(void) {
 
 void evtact_burn_explode_seq(EvtActBurnWork *actor) {
     SVECTOR sv;
-    s8 arr[2] = { 15, 17 };
+    s8 arr[2] = { EVTACT_BURN_ANIM_ID_A, EVTACT_BURN_ANIM_ID_B };
     u8 v;
 
     switch (actor->routine_2) {

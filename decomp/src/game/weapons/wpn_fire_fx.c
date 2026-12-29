@@ -51,6 +51,12 @@
 #define WPN_KNIFE_HIT_FLG_MID       0x20001
 #define WPN_KNIFE_HIT_FLG_UP        0x60001
 #define WPN_KNIFE_HIT_Y_OFS         200
+#define WPN_KNIFE_BOX_OFS_X         (-200)
+#define WPN_KNIFE_BOX_WIDTH         250
+#define WPN_KNIFE_BOX_DEPTH         125
+#define WPN_HGC_SHELL_FRAME_3       10
+#define WPN_SG_SHELL_EJECT_FRAME    26
+#define WPN_SG_SHELL_SMOKE_FRAME    27
 #define WPN_KNIFE_REACH_BASE        300
 #define WPN_KNIFE_REACH_STEP        15
 #define WPN_KNIFE_WALL_SCA_RAD      10
@@ -573,7 +579,7 @@ void wpn_action_knife_slash(WpnKnifePlayer *player, s32 skel_data, s32 anim_data
     WpnFireAnimTable arr1 = *(const WpnFireAnimTable *)k_wpn_fire_aim_anim_ids;
     WpnMatrix mat;
     Vec3s vec;
-    s16 arr2[4] = { -200, 0, 250, 125 };
+    s16 arr2[4] = { WPN_KNIFE_BOX_OFS_X, 0, WPN_KNIFE_BOX_WIDTH, WPN_KNIFE_BOX_DEPTH };
     u32 *hit;
     WpnKnifeParts *sub;
 
@@ -1124,7 +1130,7 @@ void wpn_fx_handgun_custom(WpnHandgunCustomPlayer *player) {
         esp_spawn_basic(WPN_ESP_MUZZLE_HGC_FLASH, 0, p, &sv);
     }
     t = player->anim_frame;
-    if (t == 3 || t == 6 || t == 10) {
+    if (t == 3 || t == 6 || t == WPN_HGC_SHELL_FRAME_3) {
         p = F5_PTR_GET(player->parts, u8);
         sv.vx = WPN_FX_HGC_SHELL_X;
         sv.vy = WPN_FX_HGC_SHELL_Y;
@@ -1212,7 +1218,7 @@ void wpn_fx_shotgun(WpnShotgunPlayer *player) {
         sv.vy = WPN_FX_SG_MUZZLE_Y3;
         esp_spawn_basic(WPN_ESP_MUZZLE_SG_SMOKE3, 0, p, &sv);
     }
-    if (player->anim_frame == 26) {
+    if (player->anim_frame == WPN_SG_SHELL_EJECT_FRAME) {
         p = F5_PTR_GET(player->parts, u8);
         sv.vx = WPN_FX_SG_SHELL_X;
         sv.vy = WPN_FX_SG_SHELL_Y1;
@@ -1221,7 +1227,7 @@ void wpn_fx_shotgun(WpnShotgunPlayer *player) {
         esp_spawn_basic(WPN_ESP_SHELL_SMOKE_SG, 0, p, &sv);
         esp_spawn_basic(WPN_ESP_SHELL_CASING_SG, (s16)(((WpnShotgunGameState *)g_game_state)->cam_yaw + WPN_SHELL_YAW_STD), p, &sv);
     }
-    if (player->anim_frame == 27) {
+    if (player->anim_frame == WPN_SG_SHELL_SMOKE_FRAME) {
         u8 *q = F5_PTR_GET(player->parts, u8);
         sv.vx = WPN_FX_SG_SHELL_X;
         sv.vy = WPN_FX_SG_SHELL_Y2;

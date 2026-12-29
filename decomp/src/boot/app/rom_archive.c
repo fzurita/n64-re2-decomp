@@ -20,8 +20,19 @@
 #define ROM_DELTA_12BIT_MASK_U   0xFFFU
 #define ROM_OFFSET_MED_BASE      0x10
 #define ROM_OFFSET_LONG_BASE     0x50
-#define ROM_SCRATCH_TOP_OFFSET   0xAF800
-#define ROM_PAIRED_ENTRY_BASE    0x49B
+#define ROM_SCRATCH_TOP_OFFSET        0xAF800
+#define ROM_PAIRED_ENTRY_BASE         0x49B
+#define ROM_BITSTREAM_INIT_BITS       32
+#define ROM_BITSTREAM_REFILL_BITS     16
+#define ROM_BIT_HDR_HI_WIDTH          15
+#define ROM_BIT_FIRST_VAL_WIDTH       12
+#define ROM_BIT_RUN_MED_WIDTH         12
+#define ROM_BIT_RUN_LONG_WIDTH        16
+#define ROM_BIT_SECTION_END_BITS      16
+#define ROM_BIT_DELTA_MED_WIDTH       14
+#define ROM_BIT_DELTA_12BIT_WIDTH     12
+#define ROM_BIT_PATCH_RUN_WIDTH       10
+#define ROM_BIT_PATCH_OFF_LONG_WIDTH  13
 
 enum RomArchiveCodecMode {
     ROM_CODEC_RAW   = 0,
@@ -427,7 +438,7 @@ void rom_bitstream_init(u16 *stream_ptr) {
     F5_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
     g_rom_bitstream_buf = *F5_PTR_POSTINC(g_rom_bitstream_ptr, u16);
     g_rom_bitstream_buf |= (*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
-    g_rom_bitstream_bits_left = 32;
+    g_rom_bitstream_bits_left = ROM_BITSTREAM_INIT_BITS;
 }
 
 #define RE2_BOOST_PTR_1(p)  ((p) = F5_PTR(u32, F5_PTR_ADDR(p) | ((F5_PTR_ADDR(p) << 1) & 1U)))
@@ -438,9 +449,9 @@ static inline u32 get_bits(s32 n) {
     u32 val = g_rom_bitstream_buf & ((1U << n) - 1U);
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
-    if (g_rom_bitstream_bits_left < 16) {
+    if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
         g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
-        g_rom_bitstream_bits_left += 16;
+        g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
     return val;
 }
@@ -448,9 +459,9 @@ static inline u32 get_bits(s32 n) {
 static inline void skip_bits(s32 n) {
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
-    if (g_rom_bitstream_bits_left < 16) {
+    if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
         g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
-        g_rom_bitstream_bits_left += 16;
+        g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
 }
 
@@ -474,10 +485,10 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
             break;
         }
         lo = get_bits(9);
-        hi = get_bits(15);
+        hi = get_bits(ROM_BIT_HDR_HI_WIDTH);
         *dst++ = lo | (hi << 16);
     }
-    first = get_bits(12);
+    first = get_bits(ROM_BIT_FIRST_VAL_WIDTH);
     *dst++ = first;
     acc = first * 2;
     while (1) {
@@ -494,11 +505,11 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
             skip_bits(3);
             run = 3;
         } else if (g_rom_bitstream_buf & 8) {
-            run = get_bits(12) >> 4;
+            run = get_bits(ROM_BIT_RUN_MED_WIDTH) >> 4;
         } else if (g_rom_bitstream_buf & ROM_BIT_RUN_16BIT_FLAG) {
-            run = get_bits(16) >> 5;
+            run = get_bits(ROM_BIT_RUN_LONG_WIDTH) >> 5;
         } else {
-            skip_bits(16);
+            skip_bits(ROM_BIT_SECTION_END_BITS);
             break;
         }
 
@@ -514,13 +525,13 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
         } else if (g_rom_bitstream_buf & 8) {
             delta = get_bits(8) >> 4;
         } else if (g_rom_bitstream_buf & ROM_BIT_DELTA_14BIT_FLAG) {
-            delta = get_bits(14) >> 5;
+            delta = get_bits(ROM_BIT_DELTA_MED_WIDTH) >> 5;
         } else if (g_rom_bitstream_buf & ROM_BIT_DELTA_NEG2_FLAG) {
             skip_bits(6);
             delta = ~get_bits(2);
         } else {
             skip_bits(7);
-            delta = get_bits(12) | ~ROM_DELTA_12BIT_MASK_U;
+            delta = get_bits(ROM_BIT_DELTA_12BIT_WIDTH) | ~ROM_DELTA_12BIT_MASK_U;
         }
 
         acc &= ~1U;
@@ -540,10 +551,10 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
             skip_bits(1);
             run = 1;
         } else if (bits & 2) {
-            bits = get_bits(10);
+            bits = get_bits(ROM_BIT_PATCH_RUN_WIDTH);
             run = bits >> 2;
         } else {
-            skip_bits(16);
+            skip_bits(ROM_BIT_SECTION_END_BITS);
             break;
         }
 
@@ -555,7 +566,7 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
             bits = get_bits(8);
             off = (bits >> 2) + ROM_OFFSET_MED_BASE;
         } else if (bits & 4) {
-            bits = get_bits(13);
+            bits = get_bits(ROM_BIT_PATCH_OFF_LONG_WIDTH);
             off = (bits >> 3) + ROM_OFFSET_LONG_BASE;
         }
 

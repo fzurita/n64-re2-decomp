@@ -54,6 +54,12 @@
 #define SCD_LCG_INC                 0x3039
 #define SCD_OP_DEFAULT_TAG          21
 #define SCD_OP_ESWITCH_TAG          22
+#define SCD_TOTAL_THREAD_SLOTS      14
+#define SCD_MAIN_THREAD_SLOTS       10
+#define SCD_MAIN_THREAD_SLOTS_U     10U
+#define SCD_SUB_THREAD_SLOT_LAST    13
+#define SCD_RAND_SKIP_CHAR_HUNK     14
+#define SCD_RAND_SKIP_CHAR_TOFU     15
 
 enum ScdExecResult {
     SCD_EXEC_CONTINUE = 1,
@@ -1412,7 +1418,7 @@ void scd_init_all_threads(void) {
     s32 i;
     ScdThreadInit *p = (ScdThreadInit *)g_scd_vm_work;
 
-    i = 14;
+    i = SCD_TOTAL_THREAD_SLOTS;
     do {
         i--;
         p->thread_id = i;
@@ -1502,7 +1508,7 @@ void scd_reset_room_objects(void) {
     g->aot_work_a = 0;
     g->aot_work_b = 0;
     p = g->omodels;
-    for (i = 32; i != 0; i--) {
+    for (i = SCD_MAX_OMODELS; i != 0; i--) {
         p->be_flg = 0;
         p->item_glint_flags = 0;
         p++;
@@ -1562,7 +1568,7 @@ void scd_reset_room_vm_state(void) {
         q->loop_sp = -1;
         q++;
         i++;
-    } while (i < 10U);
+    } while (i < SCD_MAIN_THREAD_SLOTS_U);
     scd_clear_aot_table();
     g->scd_room_flags = 0;
     ((ScdRoomResetVmWork *)g_scd_vm_work)->se_slot_0 = 0;
@@ -1630,19 +1636,19 @@ void scd_spawn_event_thread(u32 slot_idx, s32 entry_idx) {
     s32 *q;
     s32 i;
     if (g->sub_mode == 0) {
-        if (slot_idx >= 10) {
+        if (slot_idx >= SCD_MAIN_THREAD_SLOTS) {
             slot_idx = 2;
             while (g->slots[slot_idx].active != 0 && slot_idx != 9) {
                 slot_idx++;
-                if (slot_idx >= 10) return;
+                if (slot_idx >= SCD_MAIN_THREAD_SLOTS) return;
             }
         }
     } else {
-        if (slot_idx >= 14) {
-            slot_idx = 10;
-            while (g->slots[slot_idx].active != 0 && slot_idx != 13) {
+        if (slot_idx >= SCD_TOTAL_THREAD_SLOTS) {
+            slot_idx = SCD_MAIN_THREAD_SLOTS;
+            while (g->slots[slot_idx].active != 0 && slot_idx != SCD_SUB_THREAD_SLOT_LAST) {
                 slot_idx++;
-                if (slot_idx >= 14) return;
+                if (slot_idx >= SCD_TOTAL_THREAD_SLOTS) return;
             }
         }
     }
@@ -1746,7 +1752,7 @@ void scd_execute_all_threads(void) {
 
     u32 i;
 
-    for (i = 0; i < 10U; i++) {
+    for (i = 0; i < SCD_MAIN_THREAD_SLOTS_U; i++) {
         ScdExecThread *p = &((ScdExecThread *)g_scd_vm_work)[i];
         if (p->active == 0) {
             continue;
@@ -3483,7 +3489,7 @@ s32 scd_op_dir_ck(ScdDirCkThread *thread) {
     { \
         f32 v, av, frac; \
         g_lcg_rng_seed = g_lcg_rng_seed * SCD_LCG_MULT + SCD_LCG_INC; \
-        v = (f32)((((f64)(((g_lcg_rng_seed >> 16) & S16_MAX_VAL) % 32767) / 32767.0) * (scale)) + (bias)); \
+        v = (f32)((((f64)(((g_lcg_rng_seed >> 16) & S16_MAX_VAL) % S16_MAX_VAL) / 32767.0) * (scale)) + (bias)); \
         frac = av = (v < 0.0f) ? -v : v; \
         frac = frac - (f32)(s32)av; \
         if ((f64)frac > 0.5) { \
@@ -3511,11 +3517,11 @@ void scd_randomize_room_items(void) {
     if (((ScdRandItemGameState *)g_game_state)->stage_room.s == 0 || ((ScdRandItemGameState *)g_game_state)->stage_room.w == SCD_STAGE_ROOM_INTRO_SKIP) {
         return;
     }
-    if (((ScdRandItemGameState *)g_game_state)->player_char_id == 14 || ((ScdRandItemGameState *)g_game_state)->player_char_id == 15) {
+    if (((ScdRandItemGameState *)g_game_state)->player_char_id == SCD_RAND_SKIP_CHAR_HUNK || ((ScdRandItemGameState *)g_game_state)->player_char_id == SCD_RAND_SKIP_CHAR_TOFU) {
         g_scd_rand_last_char_id = ((ScdRandItemGameState *)g_game_state)->player_char_id;
         return;
     }
-    if (g_scd_rand_last_char_id == 14 || g_scd_rand_last_char_id == 15) {
+    if (g_scd_rand_last_char_id == SCD_RAND_SKIP_CHAR_HUNK || g_scd_rand_last_char_id == SCD_RAND_SKIP_CHAR_TOFU) {
         g_scd_rand_last_char_id = ((ScdRandItemGameState *)g_game_state)->player_char_id;
         return;
     }

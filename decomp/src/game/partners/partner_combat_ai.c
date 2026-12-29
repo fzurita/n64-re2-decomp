@@ -13,6 +13,9 @@
 #define PARTNER_ANIM_AIM_BASE_FLAGS    0x0700
 #define PARTNER_ANIM_STEP_NORMAL       0x0200
 #define PARTNER_ANIM_STEP_HOLSTER      0x10100
+#define PARTNER_ANIM_ID_FIRE_LOW       14
+#define PARTNER_ANIM_ID_FIRE_MID       10
+#define PARTNER_ANIM_ID_FIRE_HIGH      12
 #define PARTNER_COMBAT_FLAG_GUN_DRAWN  0x12
 #define PARTNER_COMBAT_FLAG_CLEAR_MASK 0xED
 #define PARTNER_AI_FLAG_CAN_FIRE       0x4000
@@ -310,7 +313,7 @@ void partner_gun_noop_b(void) {
 }
 
 void partner_gun_fire_shot(PartnerFireShotWork *partner, s32 anim_data, s32 skel_data) {
-    s16 arr[5] = { 0, 14, 10, 0, 12 };
+    s16 arr[5] = { 0, PARTNER_ANIM_ID_FIRE_LOW, PARTNER_ANIM_ID_FIRE_MID, 0, PARTNER_ANIM_ID_FIRE_HIGH };
     SVECTOR sv;
     u8 saved;
     void *p;

@@ -84,6 +84,7 @@
 #define CROW_ALT_CLIMB_MAX          4800
 #define CROW_ALT_LAND_FLARE_DELTA   299
 #define CROW_ALT_SHOVE_TOL          360
+#define CROW_ALT_PECK_TOL           100
 
 #define CROW_VEL_X_SETTLE           10
 #define CROW_VEL_X_WALL_BOUNCE      20
@@ -98,6 +99,8 @@
 #define CROW_VEL_X_BLAST            600
 
 #define CROW_VEL_Y_GRAVITY          20
+#define CROW_VEL_Y_TAKEOFF_INIT     10
+#define CROW_VEL_Y_LAND_FLARE       15
 #define CROW_VEL_Y_FLY_STEP         40
 #define CROW_VEL_Y_CLIMB_2          60
 #define CROW_VEL_Y_PECK_SEEK        60
@@ -126,11 +129,33 @@
 #define CROW_PECK_STRUGGLE_INIT     100
 #define CROW_PECK_BLOOD_OFS_Y       500
 #define CROW_RUMBLE_POWER           150
+#define CROW_RUMBLE_IMPACT_DUR      10
 #define CROW_ROAM_SCATTER_MASK      0x9D
 #define CROW_SCATTER_COOLDOWN       30
 #define CROW_ALERT_DURATION         120
+#define CROW_PERCH_WAIT_RANGE_U     100U
+#define CROW_PERCH_HOP_MIN_FRAMES   15
+#define CROW_TAKEOFF_DROP_FRAMES    12
+#define CROW_FLY_DESCEND_TICKS_U    15U
+#define CROW_LAND_FLAP_SFX_TICKS    15
+#define CROW_LAND_FLARE_TICKS       15
+#define CROW_FLAP_SFX_INTERVAL      14
+#define CROW_FLAP_SFX_INTERVAL_U    14U
+#define CROW_SWOOP_PECK_ACCEL       12
+#define CROW_PECK_BOB_ACCEL         15
+#define CROW_BLAST_SLIDE_FRAMES     16
+#define CROW_WINDOW_FLY_FRAMES_U    60U
+#define CROW_FLYIN_DECEL_X          10
+#define CROW_STUCK_BUMP_LIMIT_U     11U
+#define CROW_RAND_ANGLE_SCALE       16
 
 #define CROW_CORPSE_BLEED_FRAMES    60
+#define CROW_CORPSE_SETTLE_FRAMES   11
+#define CROW_CORPSE_SETTLE_FRAMES_U 11U
+#define CROW_TWITCH_START_FRAME_U   11U
+#define CROW_TWITCH_FULL_FRAMES     12
+#define CROW_CORPSE_TWITCH_STEP_MIN 10
+#define CROW_FLUTTER_LATE_MIN_TICKS 10
 #define CROW_CORPSE_DELAY_BASE      25
 #define CROW_CORPSE_SFX_MAX         90
 #define CROW_CORPSE_SLOW_THRESH     91
@@ -141,7 +166,9 @@
 
 #define CROW_GIB_DETACH_FLAGS       0x4A
 #define CROW_GIB_DETACH_VEL_X       800
+#define CROW_GIB_DETACH_VEL_Y       10
 #define CROW_GIB_DETACH_GRAV        100
+#define CROW_GIB_PART12_RAND_BIT    16
 #define CROW_GIB_TINT_RGB           0x101040
 #define CROW_GIB_SCATTER_FLAGS      0x1062
 #define CROW_GIB_SCATTER_VEL_BASE   100
@@ -1282,6 +1309,14 @@ void crow_perch_check(CrowActor *actor) {
     }
 }
 
+enum CrowMoveSubstate {
+    CROW_AI_WALL_STUN    = 10,
+    CROW_AI_SWOOP_SHOVE  = 11,
+    CROW_AI_SWOOP_IMPACT = 12,
+    CROW_AI_SWOOP_PECK   = 13,
+    CROW_AI_PECK_ATTACK  = 14
+};
+
 enum CrowTwoStep {
     CROW_STEP_INIT = 0,
     CROW_STEP_RUN  = 1
@@ -1426,13 +1461,13 @@ enum CrowPlayerPeckedStep {
 void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
     switch (actor->routine.b.r2) {
     case CROW_PERCH_WAIT_INIT:
-        actor->action_timer = (actor_rand_u8() & BYTE_MASK) % 100U;
+        actor->action_timer = (actor_rand_u8() & BYTE_MASK) % CROW_PERCH_WAIT_RANGE_U;
         actor->routine.b.r2 = 7;
         break;
     case CROW_PERCH_CAW_INIT:
         actor->anim_cmd.w = (((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD;
         actor->action_timer = 5;
-        actor->routine.b.r2 = 10;
+        actor->routine.b.r2 = CROW_PERCH_CAW_DELAY;
         break;
     case CROW_PERCH_LOOK_FWD_INIT:
         actor->anim_cmd.w = CROW_ANIM_PERCH_LOOK;
@@ -1444,7 +1479,7 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case CROW_PERCH_LOOK_HOLD_INIT:
         actor->anim_cmd.w = CROW_ANIM_PERCH_LOOK;
-        actor->routine.b.r2 = 11;
+        actor->routine.b.r2 = CROW_PERCH_LOOK_OPEN;
         break;
     case CROW_PERCH_RUFFLE_INIT:
         actor->anim_cmd.w = (((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16) + CROW_ANIM_PERCH_RUFFLE;
@@ -1452,8 +1487,8 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case CROW_PERCH_HOP_INIT:
         actor->anim_cmd.w = CROW_ANIM_HOP_LAND;
-        actor->action_timer = ((actor_rand_u8() & BYTE_MASK) % 5U) + 15;
-        actor->routine.b.r2 = 13;
+        actor->action_timer = ((actor_rand_u8() & BYTE_MASK) % 5U) + CROW_PERCH_HOP_MIN_FRAMES;
+        actor->routine.b.r2 = CROW_PERCH_HOP_OUT;
         actor->swoop_target_y = actor->pos_x;
         actor->saved_pos_z = actor->pos_z;
         break;
@@ -1488,8 +1523,8 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case CROW_PERCH_LOOK_OPEN:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
-            actor->routine.b.r2 = 12;
-            actor->action_timer = (actor_rand_u8() & BYTE_MASK) % 100U;
+            actor->routine.b.r2 = CROW_PERCH_LOOK_PAUSE;
+            actor->action_timer = (actor_rand_u8() & BYTE_MASK) % CROW_PERCH_WAIT_RANGE_U;
         }
         break;
     case CROW_PERCH_LOOK_PAUSE:
@@ -1502,7 +1537,7 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_REV);
         crow_sync_perch_pos((CrowPerchSyncActor *)actor);
         if (actor->anim_cmd.b.b1 == actor->action_timer) {
-            actor->routine.b.r2 = 14;
+            actor->routine.b.r2 = CROW_PERCH_HOP_RETURN;
             actor->anim_cmd.w = ((CROW_HOP_TOTAL_FRAMES - actor->action_timer) << 16) + CROW_ANIM_HOP_LAND;
         }
         break;
@@ -1559,7 +1594,7 @@ void crow_takeoff_up_update(CrowTakeoffUpActor *actor, s32 anim_a, s32 anim_b) {
         actor->anim_cmd = (r << 16) + CROW_ANIM_TAKEOFF_UP;
         actor->wall_hit_cnt = 0;
         actor->vel_x = (actor_rand_u8() & BIT_MASK_5) + CROW_VEL_X_TAKEOFF_BASE;
-        actor->vel_y = -10;
+        actor->vel_y = -CROW_VEL_Y_TAKEOFF_INIT;
         actor->action_timer = 9 - r;
         actor->next_step = 1;
         actor->step = 5;
@@ -1630,7 +1665,7 @@ void crow_takeoff_drop_update(CrowTakeoffDropActor *actor, s32 anim_a, s32 anim_
         actor->anim_cmd = ((actor_rand_u8() & 7) << 16) + CROW_ANIM_TAKEOFF_DROP;
         actor->wall_hit_cnt = 0;
         actor->vel_x = (actor_rand_u8() & 7) + CROW_VEL_X_DROP_BASE;
-        actor->action_timer = 12;
+        actor->action_timer = CROW_TAKEOFF_DROP_FRAMES;
         actor->vel_y = 0;
         actor->turn_step = 0;
         actor->next_step = 1;
@@ -1798,7 +1833,7 @@ void crow_fly_descend_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         timer = actor->sub.f.action_timer.u - 1;
         actor->sub.f.action_timer.u = timer;
         if (timer == INVALID_IDX_U8) {
-            actor->sub.f.action_timer.u = 15U;
+            actor->sub.f.action_timer.u = CROW_FLY_DESCEND_TICKS_U;
         }
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, CROW_TURN_SLOW);
         actor_apply_local_vel_yz(actor, 0, 0);
@@ -1829,7 +1864,7 @@ void crow_land_update(CrowLandActor *actor, s32 anim_a, s32 anim_b) {
             if (actor_rand_u8() & 1) {
                 sndmgr_queue_actor_sfx(1, actor);
             }
-            actor->action_timer = 15;
+            actor->action_timer = CROW_LAND_FLAP_SFX_TICKS;
         }
         sv.vx = actor->pos_x;
         sv.vy = actor->pos_y;
@@ -1849,8 +1884,8 @@ void crow_land_update(CrowLandActor *actor, s32 anim_a, s32 anim_b) {
             sndmgr_queue_actor_sfx(1, actor);
         }
         actor->vel_x = CROW_VEL_X_LAND;
-        actor->vel_y = 15;
-        actor->action_timer = 15;
+        actor->vel_y = CROW_VEL_Y_LAND_FLARE;
+        actor->action_timer = CROW_LAND_FLARE_TICKS;
         actor->next_step = 3;
         actor->routine.b.b2 = 5;
         goto lbl_5;
@@ -1929,7 +1964,7 @@ void crow_circle_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         turn_timer = actor->sub.f.turn_step.u - 1;
         sub_fields->turn_step.s = turn_timer;
         if ((turn_timer & BYTE_MASK) == INVALID_IDX_U8) {
-            actor->sub.f.turn_step.u = 14U;
+            actor->sub.f.turn_step.u = CROW_FLAP_SFX_INTERVAL_U;
         }
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, CROW_TURN_MED);
         done = 0;
@@ -2046,7 +2081,7 @@ void crow_swoop_shove_update(CrowSwoopShoveActor *actor, s32 anim_a, s32 anim_b)
     case CROW_STEP_RUN:
         if (--actor->action_timer == INVALID_IDX_U8) {
             sndmgr_queue_actor_sfx(1, actor);
-            actor->turn_step = 14;
+            actor->turn_step = CROW_FLAP_SFX_INTERVAL;
         }
         actor_turn_toward_xz(actor, ((CrowSwoopShoveGameState *)g_game_state)->player_pos_x, ((CrowSwoopShoveGameState *)g_game_state)->player_pos_z, CROW_TURN_MED);
         if (actor->vel_x < CROW_VEL_X_MAX) {
@@ -2066,7 +2101,7 @@ void crow_swoop_shove_update(CrowSwoopShoveActor *actor, s32 anim_a, s32 anim_b)
             s32 c0 = actor->swoop_target_y;
             if (c0 - actor->pos_y > -CROW_ALT_SHOVE_TOL && c0 - actor->pos_y < CROW_ALT_SHOVE_TOL) {
                 if (actor->vel_x >= CROW_VEL_X_IMPACT_MIN) {
-                    crow_set_substate((CrowActor *)actor, 12);
+                    crow_set_substate((CrowActor *)actor, CROW_AI_SWOOP_IMPACT);
                     return;
                 }
                 actor->roam_timer = actor_rand_u8() & BIT_MASK_7;
@@ -2101,7 +2136,7 @@ void crow_swoop_impact_update(CrowSwoopImpactActor *actor, s32 anim_a, s32 anim_
             crow_set_state((CrowActor *)g_player_actor, RE2_ROUTINE_DAMAGE, 0);
         }
         pad_rumble_add_small(4, 0);
-        pad_rumble_add_large(10, CROW_RUMBLE_POWER, 0);
+        pad_rumble_add_large(CROW_RUMBLE_IMPACT_DUR, CROW_RUMBLE_POWER, 0);
         sndmgr_queue_actor_sfx(4, actor);
         actor->anim_cmd.w = CROW_ANIM_STUN_AIR;
         actor->vel_y = 0;
@@ -2178,7 +2213,7 @@ void crow_swoop_peck_update(CrowSwoopPeckActor *actor, s32 anim_a, s32 anim_b) {
     case CROW_STEP_RUN:
         if (--actor->action_timer == INVALID_IDX_U8) {
             sndmgr_queue_actor_sfx(1, actor);
-            actor->turn_step = 14;
+            actor->turn_step = CROW_FLAP_SFX_INTERVAL;
         }
         if (actor->crow_flags & CROW_FLG_ATTACK_LOCK) {
             actor_turn_toward_xz(actor, ((CrowSwoopPeckGameState *)g_game_state)->player_pos_x, ((CrowSwoopPeckGameState *)g_game_state)->player_pos_z, CROW_TURN_MED);
@@ -2188,7 +2223,7 @@ void crow_swoop_peck_update(CrowSwoopPeckActor *actor, s32 anim_a, s32 anim_b) {
         } else {
             actor_turn_toward_xz(actor, ((CrowSwoopPeckGameState *)g_game_state)->player_pos_x, ((CrowSwoopPeckGameState *)g_game_state)->player_pos_z, CROW_TURN_FAST);
             if (actor->vel_x < CROW_VEL_X_MAX) {
-                actor->vel_x += 12;
+                actor->vel_x += CROW_SWOOP_PECK_ACCEL;
             }
         }
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
@@ -2205,8 +2240,8 @@ void crow_swoop_peck_update(CrowSwoopPeckActor *actor, s32 anim_a, s32 anim_b) {
         }
         if (actor->dist_to_player < CROW_DIST_PECK_START) {
             d = actor->swoop_target_y;
-            if (d - actor->pos_y > -100 && d - actor->pos_y < 100) {
-                crow_set_substate((CrowActor *)actor, 14);
+            if (d - actor->pos_y > -CROW_ALT_PECK_TOL && d - actor->pos_y < CROW_ALT_PECK_TOL) {
+                crow_set_substate((CrowActor *)actor, CROW_AI_PECK_ATTACK);
             }
         } else {
             actor_apply_local_vel_yz(actor, 0, 0);
@@ -2311,7 +2346,7 @@ void crow_peck_attack_update(CrowPeckAttackActor *actor, s32 anim_a, s32 anim_b)
             goto case_5;
         }
         actor->pos_y.full -= actor->swoop_target_y;
-        actor->swoop_target_y -= 15;
+        actor->swoop_target_y -= CROW_PECK_BOB_ACCEL;
         if (--actor->peck_state[2] == INVALID_IDX_U8) {
             actor->step = 4;
         }
@@ -2326,7 +2361,7 @@ void crow_peck_attack_update(CrowPeckAttackActor *actor, s32 anim_a, s32 anim_b)
         if ((s8)actor->peck_state[1] < 0) {
             goto case_5;
         }
-        actor->swoop_target_y += 15;
+        actor->swoop_target_y += CROW_PECK_BOB_ACCEL;
         actor->pos_y.full += actor->swoop_target_y;
         if (--actor->peck_state[3] == INVALID_IDX_U8) {
             actor->anim_cmd = CROW_ANIM_PECK;
@@ -2420,7 +2455,7 @@ void crow_damage_fall(CrowDamageFallActor *actor, s32 anim_a, s32 anim_b) {
             actor->sub.feather_cnt_a = actor_rand_u8() & BIT_MASK_4;
             actor->rot_z = 0;
             if (actor->hp < 0) {
-                actor->sub.feather_cnt_a = 11;
+                actor->sub.feather_cnt_a = CROW_CORPSE_SETTLE_FRAMES;
                 actor_set_defeated_flag(actor);
                 actor->step = 5;
             } else {
@@ -2495,7 +2530,7 @@ void crow_die_gib_burst(CrowGibBurstActor *actor) {
     } else {
         crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[11], ang);
     }
-    if (r & 16) {
+    if (r & CROW_GIB_PART12_RAND_BIT) {
         crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[12], ang);
     } else {
         crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[12], ang);
@@ -2515,7 +2550,7 @@ void crow_detach_part_gib(CrowPart *part, s32 knock_yaw) {
         part->flags = 0;
     }
     part->spring_vel_x = CROW_GIB_DETACH_VEL_X;
-    part->spring_vel_y = 10;
+    part->spring_vel_y = CROW_GIB_DETACH_VEL_Y;
     part->spring_rot_x = (s16) knock_yaw;
     part->spring_limit_x = 0;
     part->spring_rot_y = 0;
@@ -2535,7 +2570,7 @@ void crow_scatter_part_gib(CrowPart *part, s32 knock_yaw) {
     part->scatter_pitch = 0;
     part->bounce_timer = CROW_GIB_SCATTER_BOUNCE;
     part->scatter_vel_z = 0;
-    part->scatter_spin = (s16) ((actor_rand_u8() & BYTE_MASK) * 16);
+    part->scatter_spin = (s16) ((actor_rand_u8() & BYTE_MASK) * CROW_RAND_ANGLE_SCALE);
     part->scatter_roll = 0;
 }
 
@@ -2574,11 +2609,11 @@ void crow_die_spiral_fall(CrowSpiralFallActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->move_flags & 1) {
             if (actor->flags & CROW_ATTR_EVENT_START) {
                 actor->rot_x = ((actor_rand_u8() & 1) << 11) + ANGLE_90;
-                actor->rot_y = (actor_rand_u8() & BYTE_MASK) * 16;
+                actor->rot_y = (actor_rand_u8() & BYTE_MASK) * CROW_RAND_ANGLE_SCALE;
                 actor->rot_z = 0;
             } else {
                 actor->rot_z = ((actor_rand_u8() & 1) << 11) + ANGLE_90;
-                actor->rot_x = (actor_rand_u8() & BYTE_MASK) * 16;
+                actor->rot_x = (actor_rand_u8() & BYTE_MASK) * CROW_RAND_ANGLE_SCALE;
                 actor->rot_y = 0;
             }
             actor->anim_cmd.w = CROW_ANIM_WALL_DIE;
@@ -2594,7 +2629,7 @@ void crow_die_spiral_fall(CrowSpiralFallActor *actor, s32 anim_a, s32 anim_b) {
         actor->vel_z >>= 1;
         if (--actor->action_timer == INVALID_IDX_U8) {
             actor->anim_cmd.w = CROW_ANIM_GROUND_DAZE;
-            actor->action_timer = 11;
+            actor->action_timer = CROW_CORPSE_SETTLE_FRAMES;
             actor->step = 4;
         }
         break;
@@ -2639,7 +2674,7 @@ void crow_die_blast_throw(CrowBlastThrowActor *actor, s32 anim_a, s32 anim_b) {
         y = actor->ground_y - CROW_GROUND_CLEARANCE;
         if (y < actor->pos_y) {
             sndmgr_queue_actor_sfx(5, actor);
-            actor->action_timer = 16;
+            actor->action_timer = CROW_BLAST_SLIDE_FRAMES;
             actor->pos_y = y;
             actor->vel_y = 0;
             actor->step = 3;
@@ -2736,7 +2771,7 @@ void crow_event_window_crash(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.action_timer.u = entry_timer;
         if (entry_timer == INVALID_IDX_U8) {
             sndmgr_queue_actor_sfx(1, actor);
-            actor->sub.f.action_timer.u = 60U;
+            actor->sub.f.action_timer.u = CROW_WINDOW_FLY_FRAMES_U;
             actor->sub.f.turn_step.s = 5;
             actor->routine.s.lo.b.r2 = 2U;
             return;
@@ -2784,7 +2819,7 @@ void crow_event_fly_in(CrowActor *actor, s32 anim_a, s32 anim_b) {
     case CROW_EV_FLYIN_GLIDE:
         actor_apply_local_vel_yz(actor, 0, 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
-        actor->vel_x.u = (u16) (actor->vel_x.u - 10);
+        actor->vel_x.u = (u16) (actor->vel_x.u - CROW_FLYIN_DECEL_X);
         glide_timer = actor->sub.f.action_timer.u - 1;
         actor->sub.f.action_timer.u = glide_timer;
         if (glide_timer == INVALID_IDX_U8) {
@@ -2826,14 +2861,14 @@ void crow_dead_corpse_bleed(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
         actor->action_timer = wait_timer;
         if (wait_timer == INVALID_IDX_U8) {
             if (actor->phase_timer.h >= CROW_CORPSE_SLOW_THRESH) {
-                actor->anim_cmd.bytes.frame = 11U;
+                actor->anim_cmd.bytes.frame = CROW_TWITCH_START_FRAME_U;
                 actor->action_timer = 6;
             } else {
                 if (actor_rand_u8() & 1) {
                     actor->anim_cmd.bytes.frame = 0U;
-                    actor->action_timer = 12;
+                    actor->action_timer = CROW_TWITCH_FULL_FRAMES;
                 } else {
-                    actor->anim_cmd.bytes.frame = 11U;
+                    actor->anim_cmd.bytes.frame = CROW_TWITCH_START_FRAME_U;
                     actor->action_timer = 7;
                 }
             }
@@ -2865,7 +2900,7 @@ void crow_dead_corpse_bleed(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
             actor->action_timer -= 1;
         }
         if (actor->action_timer == 0) {
-            s32 r = (actor_rand_u8() & BIT_MASK_4) + 10;
+            s32 r = (actor_rand_u8() & BIT_MASK_4) + CROW_CORPSE_TWITCH_STEP_MIN;
             actor->phase_timer.h += r;
             if (actor->phase_timer.h >= CROW_CORPSE_END_THRESH) {
                 actor->step = 3U;
@@ -2904,7 +2939,7 @@ void crow_dead_flutter(CrowDeadFlutterActor *actor, s32 anim_a, s32 anim_b) {
         if (--actor->action_timer == INVALID_IDX_U8) {
             actor->anim_cmd.w = CROW_ANIM_FLY_FLAP;
             if (actor->phase_timer.h >= CROW_FLUTTER_LATE_THRESH) {
-                actor->action_timer = ((actor_rand_u8() & 1) * 5) + 10;
+                actor->action_timer = ((actor_rand_u8() & 1) * 5) + CROW_FLUTTER_LATE_MIN_TICKS;
             } else {
                 actor->action_timer = ((actor_rand_u8() & 7) * 5) + 5;
             }
@@ -2926,7 +2961,7 @@ void crow_dead_flutter(CrowDeadFlutterActor *actor, s32 anim_a, s32 anim_b) {
             actor->action_timer--;
         }
         if (actor->action_timer == 0) {
-            s32 r = (actor_rand_u8() & BIT_MASK_4) + 10;
+            s32 r = (actor_rand_u8() & BIT_MASK_4) + CROW_CORPSE_TWITCH_STEP_MIN;
             actor->phase_timer.h += r;
             if (actor->phase_timer.h >= CROW_CORPSE_END_THRESH) {
                 actor->vel_y = 0;
@@ -2945,7 +2980,7 @@ void crow_dead_flutter(CrowDeadFlutterActor *actor, s32 anim_a, s32 anim_b) {
             crow_set_collision_radius((CrowActor *)actor, CROW_COL_RADIUS_STD);
             sndmgr_queue_actor_sfx(5, actor);
             actor->anim_cmd.w = CROW_ANIM_GROUND_DAZE;
-            actor->action_timer = 11;
+            actor->action_timer = CROW_CORPSE_SETTLE_FRAMES;
             actor->rot_z = 0;
             actor->rot_x = 0;
             actor->pos_y = y;
@@ -2973,7 +3008,7 @@ void crow_dead_pool_only(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
         F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_x = CROW_SHADOW_BLOOD_BASE;
         F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_z = CROW_SHADOW_BLOOD_BASE;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
-        actor->action_timer = 11U;
+        actor->action_timer = CROW_CORPSE_SETTLE_FRAMES_U;
         actor->step = 1U;
     case CROW_POOL_GROW:
         if (actor->action_timer != 0) {
@@ -3032,17 +3067,17 @@ void crow_check_wall_avoid(CrowActor *actor) {
                 edge_dir = sca_get_box_edge_dir(&sv, F5_PTR(void, actor->wall_hit_box)) & HALFWORD_MASK;
                 if (edge_dir == 2) {
                     if ((u32) (yaw - ANGLE_11_25) >= CROW_WALL_EDGE_WRAP_MIN) {
-                        crow_set_substate(actor, 10);
+                        crow_set_substate(actor, CROW_AI_WALL_STUN);
                     }
                 } else {
                     edge_yaw = edge_dir << 10;
                     if (((u32) ((edge_yaw + CROW_WALL_EDGE_LOW_OFF) & ANGLE_MASK) < yaw) && (yaw < (u32) ((edge_yaw + CROW_WALL_EDGE_HIGH_OFF) & ANGLE_MASK))) {
-                        crow_set_substate(actor, 10);
+                        crow_set_substate(actor, CROW_AI_WALL_STUN);
                     }
                 }
             }
         }
-        if (actor->sub.f.wall_hit_cnt.u >= 11U) {
+        if (actor->sub.f.wall_hit_cnt.u >= CROW_STUCK_BUMP_LIMIT_U) {
             if ((actor_rand_u8() & BIT_MASK_7) == 0) {
                 crow_set_substate(actor, 7);
             } else {
@@ -3063,7 +3098,7 @@ void crow_check_attack_trigger(CrowAttackTriggerActor *actor) {
         return;
     }
     if ((actor->flock_word.w & CROW_FLG_JOIN_MASK) == CROW_FLG_JOIN_MASK) {
-        crow_set_substate((CrowActor *)actor, 13);
+        crow_set_substate((CrowActor *)actor, CROW_AI_SWOOP_PECK);
         actor->attack_cooldown = 0;
         actor->flock_word.h.h2 &= ~CROW_FLG_CLEAR_JOIN_NOROAM;
         return;
@@ -3078,9 +3113,9 @@ void crow_check_attack_trigger(CrowAttackTriggerActor *actor) {
         ((CrowAttackTriggerGameState *)g_game_state)->flock_attack_lock |= 1;
         actor->flock_word.h.h2 |= CROW_FLG_ATTACK_LOCK;
         if (!(actor_rand_u8() & BIT_MASK_4)) {
-            crow_set_substate((CrowActor *)actor, 11);
+            crow_set_substate((CrowActor *)actor, CROW_AI_SWOOP_SHOVE);
         } else {
-            crow_set_substate((CrowActor *)actor, 13);
+            crow_set_substate((CrowActor *)actor, CROW_AI_SWOOP_PECK);
         }
         return;
     }
@@ -3088,10 +3123,10 @@ void crow_check_attack_trigger(CrowAttackTriggerActor *actor) {
         if (actor->player_bump_cnt == 0) {
             if (actor->vel_x >= CROW_VEL_X_IMPACT_MIN && !(((CrowAttackTriggerGameState *)g_game_state)->flock_attack_lock & 1) &&
                 actor_calc_turn_step_xz(actor, ((CrowAttackTriggerGameState *)g_game_state)->player_pos_x, ((CrowAttackTriggerGameState *)g_game_state)->player_pos_z, ANGLE_22_5) == 0) {
-                crow_set_substate((CrowActor *)actor, 12);
+                crow_set_substate((CrowActor *)actor, CROW_AI_SWOOP_IMPACT);
             }
         }
-        if (actor->player_bump_cnt >= 11U) {
+        if (actor->player_bump_cnt >= CROW_STUCK_BUMP_LIMIT_U) {
             crow_set_substate((CrowActor *)actor, 8);
             actor->roam_timer = actor_rand_u8() & BIT_MASK_7;
             actor->roam_zone_id = blk_path_pick_random_zone();
@@ -3123,7 +3158,7 @@ void crow_check_player_dead_land(CrowActor *actor) {
 }
 
 void crow_release_attack_lock(CrowActor *actor) {
-    if ((actor->sub.f.crow_flags & CROW_FLG_ATTACK_LOCK) && (u32)(actor->routine.s.r1.u - 11) >= 4U) {
+    if ((actor->sub.f.crow_flags & CROW_FLG_ATTACK_LOCK) && (u32)(actor->routine.s.r1.u - CROW_AI_SWOOP_SHOVE) >= 4U) {
         ((CrowReleaseLockGameState *)g_game_state)->flock_attack_lock &= ~1;
         actor->sub.f.crow_flags &= ~CROW_FLG_ATTACK_LOCK;
     }
@@ -3157,7 +3192,7 @@ void crow_spawn_blood_fx(CrowBloodFxActor *actor) {
     vec.x = actor->pos_x_lo + (s8)actor_rand_u8();
     vec.y = actor->pos_y_lo + (s8)actor_rand_u8();
     vec.z = actor->pos_z_lo + (s8)actor_rand_u8();
-    esp_spawn_basic(CROW_ESP_HIT_BLOOD, (actor_rand_u8() & BYTE_MASK) * 16, &k_gte_identity_mtx, &vec);
+    esp_spawn_basic(CROW_ESP_HIT_BLOOD, (actor_rand_u8() & BYTE_MASK) * CROW_RAND_ANGLE_SCALE, &k_gte_identity_mtx, &vec);
 }
 
 void crow_spawn_dust_fx(CrowActor *actor) {
@@ -3179,7 +3214,7 @@ void crow_spawn_feathers_fx(CrowFeatherFxActor *actor, s32 count) {
             vec.x = actor->pos_x_lo + ((s8)actor_rand_u8() << 2);
             vec.y = actor->pos_y_lo + ((s8)actor_rand_u8() << 2);
             vec.z = actor->pos_z_lo + ((s8)actor_rand_u8() << 2);
-            esp_spawn_basic(CROW_ESP_FEATHER, (actor_rand_u8() & BYTE_MASK) * 16, &k_gte_identity_mtx, &vec);
+            esp_spawn_basic(CROW_ESP_FEATHER, (actor_rand_u8() & BYTE_MASK) * CROW_RAND_ANGLE_SCALE, &k_gte_identity_mtx, &vec);
         } while (n != -1);
     }
 }

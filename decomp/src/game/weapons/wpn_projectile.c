@@ -66,6 +66,7 @@
 #define WPN_HIT_FLAG_CHECK_HEIGHT       0x00020000
 #define WPN_HIT_FLAG_FLOOR_LOW_ZONE     0x00040000
 #define WPN_DMG_VALUE_MASK              0x03FF
+#define WPN_DMG_FIELD_BITS              10
 #define RE2_RTN_DAMAGE_SPECIAL          0x020C0000
 #define RE2_RTN_DEAD_SPECIAL            0x30C00000
 #define ENEMY_FLAG_NO_BLOOD             0x00010000
@@ -99,6 +100,9 @@
 #define WPN_SFX_DRY_FIRE                0x01010001
 #define WPN_HEAVY_AIM_TURN_STEP         0x0040
 #define WPN_AIM_ANIM_STEP_SPEED         0x0200
+#define WPN_AIM_ANIM_DOWN               18
+#define WPN_AIM_ANIM_MID                12
+#define WPN_AIM_ANIM_UP                 15
 
 typedef enum BowgunBoltState {
     BOWGUN_BOLT_SPAWN             = 0,
@@ -709,7 +713,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
                         DmgEntry *dmg;
                         dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
                         dmg += (hit_flags & HALFWORD_MASK) - 1;
-                        ret->hp -= (dmg->dmg_packed >> (sh * 10)) & WPN_DMG_VALUE_MASK;
+                        ret->hp -= (dmg->dmg_packed >> (sh * WPN_DMG_FIELD_BITS)) & WPN_DMG_VALUE_MASK;
                         if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL) {
                             ret->prev_state = ret->state.l;
                         }
@@ -768,7 +772,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
         DmgEntry *dmg;
         dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
         dmg += (hit_flags & HALFWORD_MASK) - 1;
-        ret->hp -= (dmg->dmg_packed >> (sh * 10)) & WPN_DMG_VALUE_MASK;
+        ret->hp -= (dmg->dmg_packed >> (sh * WPN_DMG_FIELD_BITS)) & WPN_DMG_VALUE_MASK;
         if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL && ret->state.l != RE2_RTN_DEAD_SPECIAL) {
             ret->prev_state = ret->state.l;
         }
@@ -914,7 +918,7 @@ void wpn_dispatch_auto_weapon_state(PlayerAimWork *player) {
 }
 
 void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {
-    s16 tbl[5] = { 0, 18, 12, 0, 15 };
+    s16 tbl[5] = { 0, WPN_AIM_ANIM_DOWN, WPN_AIM_ANIM_MID, 0, WPN_AIM_ANIM_UP };
     u16 idx = player->aim_pose_flags.raw >> 13;
 
     if (player->state_sub.b.sub_state == 0) {

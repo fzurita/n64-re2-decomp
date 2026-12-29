@@ -20,6 +20,43 @@
 #define FMV_VBLANK_STATE_DONE       3
 #define FMV_VBLANK_STATE_PLAYING    4
 
+/* Dead-code GCC 2.8.1 insn-scheduler / CSE-cost padding (under always-false guard) */
+#define MPEG_MC_SCHED_PAD_PTR(acc, ptr) \
+    do { \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 1; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 2; \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 3; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 4; \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 5; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 6; \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 7; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 8; \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 9; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 10; \
+        (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 11; (acc) = ((acc) ^ F5_PTR_ADDR(ptr)) + 12; \
+    } while (0)
+
+#define MPEG_MC_SCHED_PAD_STEP(a, n) ((a) = ((a) ^ (n)) + ((a) | ((n) + 1)))
+
+#define MPEG_MC_SCHED_PAD_80(a) \
+    do { \
+        MPEG_MC_SCHED_PAD_STEP(a, 1);  MPEG_MC_SCHED_PAD_STEP(a, 2);  MPEG_MC_SCHED_PAD_STEP(a, 3);  MPEG_MC_SCHED_PAD_STEP(a, 4); \
+        MPEG_MC_SCHED_PAD_STEP(a, 5);  MPEG_MC_SCHED_PAD_STEP(a, 6);  MPEG_MC_SCHED_PAD_STEP(a, 7);  MPEG_MC_SCHED_PAD_STEP(a, 8); \
+        MPEG_MC_SCHED_PAD_STEP(a, 9);  MPEG_MC_SCHED_PAD_STEP(a, 10); MPEG_MC_SCHED_PAD_STEP(a, 11); MPEG_MC_SCHED_PAD_STEP(a, 12); \
+        MPEG_MC_SCHED_PAD_STEP(a, 13); MPEG_MC_SCHED_PAD_STEP(a, 14); MPEG_MC_SCHED_PAD_STEP(a, 15); MPEG_MC_SCHED_PAD_STEP(a, 16); \
+        MPEG_MC_SCHED_PAD_STEP(a, 17); MPEG_MC_SCHED_PAD_STEP(a, 18); MPEG_MC_SCHED_PAD_STEP(a, 19); MPEG_MC_SCHED_PAD_STEP(a, 20); \
+        MPEG_MC_SCHED_PAD_STEP(a, 21); MPEG_MC_SCHED_PAD_STEP(a, 22); MPEG_MC_SCHED_PAD_STEP(a, 23); MPEG_MC_SCHED_PAD_STEP(a, 24); \
+        MPEG_MC_SCHED_PAD_STEP(a, 25); MPEG_MC_SCHED_PAD_STEP(a, 26); MPEG_MC_SCHED_PAD_STEP(a, 27); MPEG_MC_SCHED_PAD_STEP(a, 28); \
+        MPEG_MC_SCHED_PAD_STEP(a, 29); MPEG_MC_SCHED_PAD_STEP(a, 30); MPEG_MC_SCHED_PAD_STEP(a, 31); MPEG_MC_SCHED_PAD_STEP(a, 32); \
+        MPEG_MC_SCHED_PAD_STEP(a, 33); MPEG_MC_SCHED_PAD_STEP(a, 34); MPEG_MC_SCHED_PAD_STEP(a, 35); MPEG_MC_SCHED_PAD_STEP(a, 36); \
+        MPEG_MC_SCHED_PAD_STEP(a, 37); MPEG_MC_SCHED_PAD_STEP(a, 38); MPEG_MC_SCHED_PAD_STEP(a, 39); MPEG_MC_SCHED_PAD_STEP(a, 40); \
+        MPEG_MC_SCHED_PAD_STEP(a, 41); MPEG_MC_SCHED_PAD_STEP(a, 42); MPEG_MC_SCHED_PAD_STEP(a, 43); MPEG_MC_SCHED_PAD_STEP(a, 44); \
+        MPEG_MC_SCHED_PAD_STEP(a, 45); MPEG_MC_SCHED_PAD_STEP(a, 46); MPEG_MC_SCHED_PAD_STEP(a, 47); MPEG_MC_SCHED_PAD_STEP(a, 48); \
+        MPEG_MC_SCHED_PAD_STEP(a, 49); MPEG_MC_SCHED_PAD_STEP(a, 50); MPEG_MC_SCHED_PAD_STEP(a, 51); MPEG_MC_SCHED_PAD_STEP(a, 52); \
+        MPEG_MC_SCHED_PAD_STEP(a, 53); MPEG_MC_SCHED_PAD_STEP(a, 54); MPEG_MC_SCHED_PAD_STEP(a, 55); MPEG_MC_SCHED_PAD_STEP(a, 56); \
+        MPEG_MC_SCHED_PAD_STEP(a, 57); MPEG_MC_SCHED_PAD_STEP(a, 58); MPEG_MC_SCHED_PAD_STEP(a, 59); MPEG_MC_SCHED_PAD_STEP(a, 60); \
+        MPEG_MC_SCHED_PAD_STEP(a, 61); MPEG_MC_SCHED_PAD_STEP(a, 62); MPEG_MC_SCHED_PAD_STEP(a, 63); MPEG_MC_SCHED_PAD_STEP(a, 64); \
+        MPEG_MC_SCHED_PAD_STEP(a, 65); MPEG_MC_SCHED_PAD_STEP(a, 66); MPEG_MC_SCHED_PAD_STEP(a, 67); MPEG_MC_SCHED_PAD_STEP(a, 68); \
+        MPEG_MC_SCHED_PAD_STEP(a, 69); MPEG_MC_SCHED_PAD_STEP(a, 70); MPEG_MC_SCHED_PAD_STEP(a, 71); MPEG_MC_SCHED_PAD_STEP(a, 72); \
+        MPEG_MC_SCHED_PAD_STEP(a, 73); MPEG_MC_SCHED_PAD_STEP(a, 74); MPEG_MC_SCHED_PAD_STEP(a, 75); MPEG_MC_SCHED_PAD_STEP(a, 76); \
+        MPEG_MC_SCHED_PAD_STEP(a, 77); MPEG_MC_SCHED_PAD_STEP(a, 78); MPEG_MC_SCHED_PAD_STEP(a, 79); MPEG_MC_SCHED_PAD_STEP(a, 80); \
+    } while (0)
+
 typedef struct {
     u8 pad0[0x41C];
     s32 MPEG2_Flag;
@@ -290,42 +327,42 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
             if ((motion_type == 2) || !(macroblock_type & 8)) {
                 if (stwtop < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
-                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
                 }
                 if (stwbot < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
-                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][0][0], PMV[0][0][1], stwbot);
                 }
             } else if (motion_type == 1) {
                 if (stwtop < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, stwtop);
+                                   MPEG_MB_SIZE, 8, bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, stwtop);
                 }
                 if (stwbot < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[1][0],
                                    g_mpeg_current_frame, 1, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by >> 1, PMV[1][0][0], PMV[1][0][1] >> 1, stwbot);
+                                   MPEG_MB_SIZE, 8, bx, by >> 1, PMV[1][0][0], PMV[1][0][1] >> 1, stwbot);
                 }
             } else if (motion_type == 3) {
                 mpeg_dual_prime_arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1] >> 1);
 
                 if (stwtop < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
-                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, 0);
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 0,
-                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, DMV[0][0], DMV[0][1], 1);
                 }
                 if (stwbot < 2) {
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
-                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, 0);
                     mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 1,
-                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, DMV[1][0], DMV[1][1], 1);
                 }
             }
@@ -342,13 +379,13 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                 if (stwtop < 2) {
                     mpeg_form_prediction(predframe, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 16, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
+                                   MPEG_MB_SIZE, MPEG_MB_SIZE, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
                 }
             } else if (motion_type == 2) {
                 if (stwtop < 2) {
                     mpeg_form_prediction(predframe, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
+                                   MPEG_MB_SIZE, 8, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
 
                     if ((g_mpeg_picture_coding_type == 2) && g_mpeg_second_field && (currentfield != motion_vertical_field_select[1][0])) {
                         predframe = g_mpeg_backward_ref_frame;
@@ -358,7 +395,7 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
 
                     mpeg_form_prediction(predframe, motion_vertical_field_select[1][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by + 8, PMV[1][0][0], PMV[1][0][1], stwtop);
+                                   MPEG_MB_SIZE, 8, bx, by + 8, PMV[1][0][0], PMV[1][0][1], stwtop);
                 }
             } else if (motion_type == 3) {
                 if (g_mpeg_second_field) {
@@ -370,11 +407,11 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                 mpeg_dual_prime_arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1]);
 
                 mpeg_form_prediction(g_mpeg_forward_ref_frame, currentfield, g_mpeg_current_frame, 0,
-                               g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 16,
+                               g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, MPEG_MB_SIZE,
                                bx, by, PMV[0][0][0], PMV[0][0][1], 0);
 
                 mpeg_form_prediction(predframe, !currentfield, g_mpeg_current_frame, 0,
-                               g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, 16, 16,
+                               g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, MPEG_MB_SIZE,
                                bx, by, DMV[0][0], DMV[0][1], 1);
             }
         }
@@ -386,38 +423,38 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
             if (motion_type == 2) {
                 if (stwtop < 2) {
                     mpeg_form_prediction(g_mpeg_backward_ref_frame, 0, g_mpeg_current_frame, 0,
-                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
                 }
                 if (stwbot < 2) {
                     mpeg_form_prediction(g_mpeg_backward_ref_frame, 1, g_mpeg_current_frame, 1,
-                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, 16, 8,
+                                   g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][1][0], PMV[0][1][1], stwbot);
                 }
             } else {
                 if (stwtop < 2) {
                     mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by >> 1, PMV[0][1][0], PMV[0][1][1] >> 1, stwtop);
+                                   MPEG_MB_SIZE, 8, bx, by >> 1, PMV[0][1][0], PMV[0][1][1] >> 1, stwtop);
                 }
                 if (stwbot < 2) {
                     mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
                                    g_mpeg_current_frame, 1, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                                   16, 8, bx, by >> 1, PMV[1][1][0], PMV[1][1][1] >> 1, stwbot);
+                                   MPEG_MB_SIZE, 8, bx, by >> 1, PMV[1][1][0], PMV[1][1][1] >> 1, stwbot);
                 }
             }
         } else {
             if (motion_type == 1) {
                 mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                               16, 16, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
+                               MPEG_MB_SIZE, MPEG_MB_SIZE, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
             } else if (motion_type == 2) {
                 mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                               16, 8, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
+                               MPEG_MB_SIZE, 8, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
                 mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
-                               16, 8, bx, by + 8, PMV[1][1][0], PMV[1][1][1], stwtop);
+                               MPEG_MB_SIZE, 8, bx, by + 8, PMV[1][1][0], PMV[1][1][1], stwtop);
             }
         }
     }
@@ -984,8 +1021,10 @@ void mpeg_mc_hv_avg_16(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h) {
     }
     if (((u32)lx << 1) & 1U) {
         u32 z = F5_PTR_ADDR(p1);
-        do { z = (z ^ F5_PTR_ADDR(p1)) + 1; z = (z ^ F5_PTR_ADDR(p1)) + 2; z = (z ^ F5_PTR_ADDR(p1)) + 3; z = (z ^ F5_PTR_ADDR(p1)) + 4; z = (z ^ F5_PTR_ADDR(p1)) + 5; z = (z ^ F5_PTR_ADDR(p1)) + 6; z = (z ^ F5_PTR_ADDR(p1)) + 7; z = (z ^ F5_PTR_ADDR(p1)) + 8; z = (z ^ F5_PTR_ADDR(p1)) + 9; z = (z ^ F5_PTR_ADDR(p1)) + 10; z = (z ^ F5_PTR_ADDR(p1)) + 11; z = (z ^ F5_PTR_ADDR(p1)) + 12; } while (0);
-        a = z; a = (a ^ 1) + (a | 2); a = (a ^ 2) + (a | 3); a = (a ^ 3) + (a | 4); a = (a ^ 4) + (a | 5); a = (a ^ 5) + (a | 6); a = (a ^ 6) + (a | 7); a = (a ^ 7) + (a | 8); a = (a ^ 8) + (a | 9); a = (a ^ 9) + (a | 10); a = (a ^ 10) + (a | 11); a = (a ^ 11) + (a | 12); a = (a ^ 12) + (a | 13); a = (a ^ 13) + (a | 14); a = (a ^ 14) + (a | 15); a = (a ^ 15) + (a | 16); a = (a ^ 16) + (a | 17); a = (a ^ 17) + (a | 18); a = (a ^ 18) + (a | 19); a = (a ^ 19) + (a | 20); a = (a ^ 20) + (a | 21); a = (a ^ 21) + (a | 22); a = (a ^ 22) + (a | 23); a = (a ^ 23) + (a | 24); a = (a ^ 24) + (a | 25); a = (a ^ 25) + (a | 26); a = (a ^ 26) + (a | 27); a = (a ^ 27) + (a | 28); a = (a ^ 28) + (a | 29); a = (a ^ 29) + (a | 30); a = (a ^ 30) + (a | 31); a = (a ^ 31) + (a | 32); a = (a ^ 32) + (a | 33); a = (a ^ 33) + (a | 34); a = (a ^ 34) + (a | 35); a = (a ^ 35) + (a | 36); a = (a ^ 36) + (a | 37); a = (a ^ 37) + (a | 38); a = (a ^ 38) + (a | 39); a = (a ^ 39) + (a | 40); a = (a ^ 40) + (a | 41); a = (a ^ 41) + (a | 42); a = (a ^ 42) + (a | 43); a = (a ^ 43) + (a | 44); a = (a ^ 44) + (a | 45); a = (a ^ 45) + (a | 46); a = (a ^ 46) + (a | 47); a = (a ^ 47) + (a | 48); a = (a ^ 48) + (a | 49); a = (a ^ 49) + (a | 50); a = (a ^ 50) + (a | 51); a = (a ^ 51) + (a | 52); a = (a ^ 52) + (a | 53); a = (a ^ 53) + (a | 54); a = (a ^ 54) + (a | 55); a = (a ^ 55) + (a | 56); a = (a ^ 56) + (a | 57); a = (a ^ 57) + (a | 58); a = (a ^ 58) + (a | 59); a = (a ^ 59) + (a | 60); a = (a ^ 60) + (a | 61); a = (a ^ 61) + (a | 62); a = (a ^ 62) + (a | 63); a = (a ^ 63) + (a | 64); a = (a ^ 64) + (a | 65); a = (a ^ 65) + (a | 66); a = (a ^ 66) + (a | 67); a = (a ^ 67) + (a | 68); a = (a ^ 68) + (a | 69); a = (a ^ 69) + (a | 70); a = (a ^ 70) + (a | 71); a = (a ^ 71) + (a | 72); a = (a ^ 72) + (a | 73); a = (a ^ 73) + (a | 74); a = (a ^ 74) + (a | 75); a = (a ^ 75) + (a | 76); a = (a ^ 76) + (a | 77); a = (a ^ 77) + (a | 78); a = (a ^ 78) + (a | 79); a = (a ^ 79) + (a | 80); a = (a ^ 80) + (a | 81); *p1 = (u8)a;
+        MPEG_MC_SCHED_PAD_PTR(z, p1);
+        a = z;
+        MPEG_MC_SCHED_PAD_80(a);
+        *p1 = (u8)a;
     }
 }
 
@@ -1033,7 +1072,7 @@ void mpeg_mc_hv_avg_8(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h) {
     }
     if (((u32)lx << 1) & 1U) {
         a = F5_PTR_ADDR(p1);
-        do { a = (a ^ F5_PTR_ADDR(p1)) + 1; a = (a ^ F5_PTR_ADDR(p1)) + 2; a = (a ^ F5_PTR_ADDR(p1)) + 3; a = (a ^ F5_PTR_ADDR(p1)) + 4; a = (a ^ F5_PTR_ADDR(p1)) + 5; a = (a ^ F5_PTR_ADDR(p1)) + 6; a = (a ^ F5_PTR_ADDR(p1)) + 7; a = (a ^ F5_PTR_ADDR(p1)) + 8; a = (a ^ F5_PTR_ADDR(p1)) + 9; a = (a ^ F5_PTR_ADDR(p1)) + 10; a = (a ^ F5_PTR_ADDR(p1)) + 11; a = (a ^ F5_PTR_ADDR(p1)) + 12; } while (0);
+        MPEG_MC_SCHED_PAD_PTR(a, p1);
         *p1 = (u8)a;
     }
 }

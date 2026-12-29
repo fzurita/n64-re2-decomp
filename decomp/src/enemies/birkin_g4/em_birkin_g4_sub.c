@@ -141,6 +141,7 @@
 #define G4_JAW_GNASH_TARGET_NEG        0x0138
 #define G4_JAW_GNASH_TARGET_POS        0x0178
 #define G4_JAW_GNASH_MAX_SPD           256
+#define G4_JAW_BONE_PAIR_SUM           11
 
 #define G4_HEAD_YAW_HALF_PLUS_ONE      0x0801
 #define G4_HEAD_PITCH_MIN              0x02C8
@@ -1565,7 +1566,7 @@ void birkin_g4_jaw_open_slow(BirkinG4JawSlowOpenActor *actor, Work2 *jaw_part) {
         r = actor_rand_u8();
         idx = (((r & BYTE_MASK) >> (actor_rand_u8() & 3)) & 1) + 5;
         actor->jaw_bone_a = idx;
-        actor->jaw_bone_b = 11 - idx;
+        actor->jaw_bone_b = G4_JAW_BONE_PAIR_SUM - idx;
         actor->jaw_target = k_birkin_g4_jaw_open_amp_tbl[actor_rand_u8() & BIT_MASK_5] + FX_HALF;
     case BIRKIN_G4_JAW_SLOW_OPEN_MOVE:
         F5_PTR_GET(jaw_part->morph_weights, BirkinG4JawWeight)[actor->jaw_bone_a].weight += actor->jaw_speed;
@@ -1636,7 +1637,7 @@ void birkin_g4_jaw_open_fast(BirkinG4JawFastOpenActor *actor, BirkinG4JawSubPart
         r = actor_rand_u8();
         idx = ((r >> (actor_rand_u8() & 3)) & 1) + 5;
         actor->jaw_bone_a = idx;
-        actor->jaw_bone_b = 11 - idx;
+        actor->jaw_bone_b = G4_JAW_BONE_PAIR_SUM - idx;
         actor->jaw_target = k_birkin_g4_jaw_open_amp_tbl[actor_rand_u8() & BIT_MASK_5] + FX_HALF;
     case BIRKIN_G4_JAW_FAST_OPEN_MOVE:
         F5_PTR_GET(jaw_part->morph_weights, Pair)[actor->jaw_bone_a].x += actor->jaw_speed;

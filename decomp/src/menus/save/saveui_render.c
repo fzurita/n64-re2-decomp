@@ -91,6 +91,20 @@
 #define SAVEUI_NOTE_ONE_IDX         0x13
 #define SAVEUI_SRAM_CSUM_LEN        0x820
 #define SAVEUI_PAK_ERR_SRAM_VERIFY  11
+#define SAVEUI_DECIMAL_BASE         10
+#define SAVEUI_DECIMAL_BASE_U       10U
+#define SAVEUI_GLYPH_DIGIT_ZERO     12
+#define SAVEUI_CHAR_NAME_LEN        14
+#define SAVEUI_STAGE_LABEL_COPY_LEN 24
+#define SAVEUI_EMPTY_SLOT_STR_LEN   15
+#define SAVEUI_TYPEWRITER_SPACE_DELAY 10
+#define SAVEUI_MAX_SCROLL_TOP_U     10U
+#define SAVEUI_BG_ALPHA_MAX         30
+#define SAVEUI_IO_STEP_READ_HDR     10
+#define SAVEUI_IO_STEP_READ_HDR_DONE 11
+#define SAVEUI_IO_STEP_CHECK_READY  12
+#define SAVEUI_IO_STEP_CHECK_READY_DONE 13
+#define SAVEUI_IO_STEP_READ_DIR_DONE 14
 
 typedef enum SaveUiMsgId {
     SAVEUI_MSG_SAVE_PROMPT     = 0,
@@ -444,9 +458,9 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                 if (slot < 9U) {
                     buf[0] = 0;
                 } else {
-                    buf[0] = (slot + 1) / 10 + 12;
+                    buf[0] = (slot + 1) / SAVEUI_DECIMAL_BASE + SAVEUI_GLYPH_DIGIT_ZERO;
                 }
-                buf[1] = (slot + 1) % 10 + 12;
+                buf[1] = (slot + 1) % SAVEUI_DECIMAL_BASE + SAVEUI_GLYPH_DIGIT_ZERO;
                 buf[2] = SAVEUI_STR_END;
                 {
                     s32 x = ((SAVEUI_SLOT_CENTER_BASE_X - saveui_get_text_width(SAVEUI_SLOT_WIDTH_REF_MSG)) / 2) + 2;
@@ -463,18 +477,18 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                     u32 k;
                     if (s->status_flags & SAVEUI_STATUS_SCENARIO_B) {
                         if (s->player_id & 1) {
-                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_CLAIRE_B]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_CLAIRE_B]], SAVEUI_CHAR_NAME_LEN);
                             color = 2;
                         } else {
-                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_LEON_B]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_LEON_B]], SAVEUI_CHAR_NAME_LEN);
                             color = 4;
                         }
                     } else {
                         if (s->player_id & 1) {
-                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_CLAIRE_A]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_CLAIRE_A]], SAVEUI_CHAR_NAME_LEN);
                             color = 2;
                         } else {
-                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_LEON_A]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_LEON_A]], SAVEUI_CHAR_NAME_LEN);
                             color = 4;
                         }
                     }
@@ -482,20 +496,20 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                         color = 0;
                     }
                     if (s->player_id == SAVEUI_PLAYER_HUNK) {
-                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_HUNK]], 14);
+                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_HUNK]], SAVEUI_CHAR_NAME_LEN);
                         color = 3;
                     }
                     if (s->player_id == SAVEUI_PLAYER_TOFU) {
-                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_TOFU]], 14);
+                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_TOFU]], SAVEUI_CHAR_NAME_LEN);
                         color = 0;
                     }
                     for (q = buf, len = 0; *q != SAVEUI_STR_END; q++, len++) {
                     }
                     k = len;
                     camutil_byte_copy(&buf[k], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_SAVE_COUNT_FMT]], 4);
-                    buf[k + 1] += s->save_count / 10;
-                    buf[k + 2] += s->save_count % 10;
-                    camutil_byte_copy(&buf[k + 4], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[s->stage_id + SAVEUI_MSG_STAGE_BASE]], 24);
+                    buf[k + 1] += s->save_count / SAVEUI_DECIMAL_BASE;
+                    buf[k + 2] += s->save_count % SAVEUI_DECIMAL_BASE;
+                    camutil_byte_copy(&buf[k + 4], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[s->stage_id + SAVEUI_MSG_STAGE_BASE]], SAVEUI_STAGE_LABEL_COPY_LEN);
                     if (screen_mode == SAVEUI_SCREEN_SLOT_TYPEWRITER && i == (u32)cursor_row) {
                         u8 done = 0;
                         if (p->typewriter_delay == 1) {
@@ -510,7 +524,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                                     sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_KEY, NULL);
                                 } else {
                                     sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_SPACE, NULL);
-                                    p->typewriter_delay = 10;
+                                    p->typewriter_delay = SAVEUI_TYPEWRITER_SPACE_DELAY;
                                 }
                             }
                             buf[p->typewriter_pos + 1] = SAVEUI_STR_END;
@@ -547,7 +561,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                     if (p->ui_state_flags == SAVEUI_STATE_LOAD_DIM_EMPTY) {
                         color = 3;
                     }
-                    camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_EMPTY_SLOT]], 15);
+                    camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_EMPTY_SLOT]], SAVEUI_EMPTY_SLOT_STR_LEN);
                 }
                 {
                     s32 x2 = ((SAVEUI_SLOT_CENTER_BASE_X - saveui_get_text_width(SAVEUI_SLOT_WIDTH_REF_MSG)) / 2) + SAVEUI_SLOT_TEXT_OFF_X;
@@ -579,7 +593,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                         buf[0] = SAVEUI_GLYPH_UP_ARROW;
                         font_draw_encoded_str(SAVEUI_ARROW_X, SAVEUI_UP_ARROW_Y, buf, SAVEUI_FONT_STYLE_PLAIN);
                     }
-                    if (p->scroll_top < 10U) {
+                    if (p->scroll_top < SAVEUI_MAX_SCROLL_TOP_U) {
                         buf[0] = SAVEUI_GLYPH_DOWN_ARROW;
                         font_draw_encoded_str(SAVEUI_ARROW_X, SAVEUI_DOWN_ARROW_Y, buf, SAVEUI_FONT_STYLE_PLAIN);
                     }
@@ -632,8 +646,8 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
 
     if (fade_flag != 0) {
         p->bg_alpha.h += 3;
-        if (p->bg_alpha.h > 30) {
-            p->bg_alpha.h = 30;
+        if (p->bg_alpha.h > SAVEUI_BG_ALPHA_MAX) {
+            p->bg_alpha.h = SAVEUI_BG_ALPHA_MAX;
         }
     } else {
         p->bg_alpha.h = 0;
@@ -665,7 +679,7 @@ void saveui_map_slot_indices(u8 *slot_map) {
         ent = base + i * SAVEUI_DIR_ENTRY_STRIDE;
         y = ent[SAVEUI_DIR_ENTRY_TEN_OFF];
         y -= SAVEUI_NOTE_DIGIT_ZERO;
-        slot_map[(y * 10 + ent[SAVEUI_DIR_ENTRY_ONE_OFF]) - SAVEUI_NOTE_DIGIT_ZERO] = i;
+        slot_map[(y * SAVEUI_DECIMAL_BASE + ent[SAVEUI_DIR_ENTRY_ONE_OFF]) - SAVEUI_NOTE_DIGIT_ZERO] = i;
     }
 }
 
@@ -686,9 +700,9 @@ s32 saveui_load_slot_headers(u8 *slot_map) {
         i = 0;
         while (i < SAVEUI_MAX_SLOTS_U) {
             if (slot_map[i] != SAVEUI_SLOT_EMPTY) {
-                g_saveui_io_progress_step = 10;
+                g_saveui_io_progress_step = SAVEUI_IO_STEP_READ_HDR;
                 res = saveui_read_save_file(s1 + SAVEUI_WORK_TMP_HDR_OFF, s1 + (slot_map[i] * SAVEUI_DIR_ENTRY_STRIDE + SAVEUI_WORK_DIR_OFF), SAVEUI_GAME_CODE, SAVEUI_COMPANY_CODE, SAVEUI_SLOT_HDR_SIZE, SAVEUI_SLOT_HDR_OFFSET);
-                g_saveui_io_progress_step = 11;
+                g_saveui_io_progress_step = SAVEUI_IO_STEP_READ_HDR_DONE;
                 if (res != 0) {
                     goto fail;
                 }
@@ -699,15 +713,15 @@ s32 saveui_load_slot_headers(u8 *slot_map) {
         return 0;
     }
 fail:
-    g_saveui_io_progress_step = 12;
+    g_saveui_io_progress_step = SAVEUI_IO_STEP_CHECK_READY;
     res = saveui_check_device_ready(*s1);
-    g_saveui_io_progress_step = 13;
+    g_saveui_io_progress_step = SAVEUI_IO_STEP_CHECK_READY_DONE;
     if (res != 0) {
         if (res == 3) {
             return 3;
         }
         res = saveui_read_device_dir(*s1);
-        g_saveui_io_progress_step = 14;
+        g_saveui_io_progress_step = SAVEUI_IO_STEP_READ_DIR_DONE;
         return res;
     }
     return 0;
@@ -756,17 +770,17 @@ void saveui_format_slot_label(u8 *dst_label, void *unused_buf, u8 slot_idx) {
             camutil_byte_copy(dst_label, k_saveui_label_tofu, SAVEUI_LABEL_BASE_LEN);
         }
     }
-    if (s2 >= 10U) {
-        dst_label[SAVEUI_LABEL_TEN_OFF] += (u32)s2 / 10U;
+    if (s2 >= SAVEUI_DECIMAL_BASE_U) {
+        dst_label[SAVEUI_LABEL_TEN_OFF] += (u32)s2 / SAVEUI_DECIMAL_BASE_U;
     } else {
         camutil_byte_copy(dst_label + SAVEUI_LABEL_PAD_OFF, k_saveui_label_pad_space, 2);
     }
     if (g->save_status_flags & SAVEUI_STATUS_ARRANGE_MODE) {
         camutil_byte_copy(dst_label + SAVEUI_LABEL_ARRANGE_OFF, k_saveui_label_arrange_tag, 2);
     }
-    dst_label[SAVEUI_LABEL_ONE_OFF] += (u32)s2 % 10U;
-    dst_label[SAVEUI_LABEL_COUNT_TEN_OFF] += (u32)g->save_count / 10U;
-    dst_label[SAVEUI_LABEL_COUNT_ONE_OFF] += (u32)g->save_count % 10U;
+    dst_label[SAVEUI_LABEL_ONE_OFF] += (u32)s2 % SAVEUI_DECIMAL_BASE_U;
+    dst_label[SAVEUI_LABEL_COUNT_TEN_OFF] += (u32)g->save_count / SAVEUI_DECIMAL_BASE_U;
+    dst_label[SAVEUI_LABEL_COUNT_ONE_OFF] += (u32)g->save_count % SAVEUI_DECIMAL_BASE_U;
     camutil_byte_copy(dst_label + SAVEUI_LABEL_BASE_LEN, &k_saveui_stage_names[g->save_stage_id * SAVEUI_STAGE_NAME_STRIDE], SAVEUI_STAGE_NAME_LEN);
 }
 
@@ -855,7 +869,7 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
         Chunk32 *hdr;
         s32 csum;
         SaveUiSramSlot *b;
-        idx = (note_name[SAVEUI_NOTE_TEN_IDX] - SAVEUI_NOTE_DIGIT_ZERO) * 10 + (note_name[SAVEUI_NOTE_ONE_IDX] - SAVEUI_NOTE_DIGIT_ZERO);
+        idx = (note_name[SAVEUI_NOTE_TEN_IDX] - SAVEUI_NOTE_DIGIT_ZERO) * SAVEUI_DECIMAL_BASE + (note_name[SAVEUI_NOTE_ONE_IDX] - SAVEUI_NOTE_DIGIT_ZERO);
         {
             u8 *hbase = (u8 *)&g_saveui_sram_slots[0].hdr;
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveUiSramSlot));

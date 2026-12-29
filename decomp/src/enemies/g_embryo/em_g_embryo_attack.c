@@ -113,6 +113,26 @@
 #define EMBRYO_RUMBLE_KILL_PEAK_MAG     0xFA
 #define EMBRYO_RUMBLE_KILL_END_DUR      0x5A
 #define EMBRYO_RUMBLE_KILL_END_DELAY    0x87
+#define EMBRYO_RUMBLE_KILL_S4_DELAY     12
+#define EMBRYO_RUMBLE_KILL_L4_DELAY     16
+#define EMBRYO_RUMBLE_KILL_S5_DELAY     18
+#define EMBRYO_RUMBLE_KILL_L5_DELAY     20
+#define EMBRYO_RUMBLE_KILL_S6_DELAY     22
+#define EMBRYO_RUMBLE_KILL_L6_DELAY     26
+#define EMBRYO_RUMBLE_KILL_S7_DELAY     29
+#define EMBRYO_RUMBLE_KILL_L7_DELAY     31
+#define EMBRYO_RUMBLE_KILL_RAMP_DUR     20
+#define EMBRYO_RUMBLE_KILL_RAMP_DELAY   37
+#define EMBRYO_RUMBLE_KILL_S8_DELAY     41
+#define EMBRYO_RUMBLE_KILL_S9_DELAY     48
+#define EMBRYO_RUMBLE_KILL_HOLD_DELAY   55
+#define EMBRYO_RUMBLE_KILL_S11_DELAY    70
+#define EMBRYO_RUMBLE_KILL_PEAK1_DUR    15
+#define EMBRYO_RUMBLE_KILL_PEAK1_DELAY  75
+#define EMBRYO_RUMBLE_KILL_S12_DELAY    90
+#define EMBRYO_RUMBLE_KILL_PEAK2_DUR    10
+#define EMBRYO_RUMBLE_KILL_PEAK2_DELAY  95
+#define EMBRYO_RAND_YAW_STEP            16
 
 /* Movement, emerge, stalk, splat, and dissolve parameters */
 #define EMBRYO_STOMP_DIST_U             0x190U
@@ -928,25 +948,25 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         pad_rumble_add_large(2, EMBRYO_RUMBLE_BITE_MAG, 5);
         pad_rumble_add_small(2, 7);
         pad_rumble_add_large(4, EMBRYO_RUMBLE_BITE_MAG, 9);
-        pad_rumble_add_small(3, 12);
-        pad_rumble_add_large(2, EMBRYO_RUMBLE_BITE_MAG, 16);
-        pad_rumble_add_small(2, 18);
-        pad_rumble_add_large(4, EMBRYO_RUMBLE_BITE_MAG, 20);
-        pad_rumble_add_small(1, 22);
-        pad_rumble_add_large(3, EMBRYO_RUMBLE_BITE_MAG, 26);
-        pad_rumble_add_small(3, 22);
-        pad_rumble_add_large(3, EMBRYO_RUMBLE_BITE_MAG, 31);
-        pad_rumble_add_small(3, 29);
-        pad_rumble_add_ramp(20, EMBRYO_RUMBLE_KILL_RAMP_MAG, EMBRYO_RUMBLE_KILL_RAMP_END, 37);
-        pad_rumble_add_small(2, 37);
-        pad_rumble_add_small(3, 41);
-        pad_rumble_add_small(3, 48);
-        pad_rumble_add_small(2, 55);
-        pad_rumble_add_large(EMBRYO_RUMBLE_KILL_HOLD_DUR, EMBRYO_RUMBLE_KILL_HOLD_MAG, 55);
-        pad_rumble_add_small(5, 70);
-        pad_rumble_add_large(15, EMBRYO_RUMBLE_KILL_PEAK_MAG, 75);
-        pad_rumble_add_small(3, 90);
-        pad_rumble_add_large(10, EMBRYO_RUMBLE_KILL_PEAK_MAG, 95);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S4_DELAY);
+        pad_rumble_add_large(2, EMBRYO_RUMBLE_BITE_MAG, EMBRYO_RUMBLE_KILL_L4_DELAY);
+        pad_rumble_add_small(2, EMBRYO_RUMBLE_KILL_S5_DELAY);
+        pad_rumble_add_large(4, EMBRYO_RUMBLE_BITE_MAG, EMBRYO_RUMBLE_KILL_L5_DELAY);
+        pad_rumble_add_small(1, EMBRYO_RUMBLE_KILL_S6_DELAY);
+        pad_rumble_add_large(3, EMBRYO_RUMBLE_BITE_MAG, EMBRYO_RUMBLE_KILL_L6_DELAY);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S6_DELAY);
+        pad_rumble_add_large(3, EMBRYO_RUMBLE_BITE_MAG, EMBRYO_RUMBLE_KILL_L7_DELAY);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S7_DELAY);
+        pad_rumble_add_ramp(EMBRYO_RUMBLE_KILL_RAMP_DUR, EMBRYO_RUMBLE_KILL_RAMP_MAG, EMBRYO_RUMBLE_KILL_RAMP_END, EMBRYO_RUMBLE_KILL_RAMP_DELAY);
+        pad_rumble_add_small(2, EMBRYO_RUMBLE_KILL_RAMP_DELAY);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S8_DELAY);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S9_DELAY);
+        pad_rumble_add_small(2, EMBRYO_RUMBLE_KILL_HOLD_DELAY);
+        pad_rumble_add_large(EMBRYO_RUMBLE_KILL_HOLD_DUR, EMBRYO_RUMBLE_KILL_HOLD_MAG, EMBRYO_RUMBLE_KILL_HOLD_DELAY);
+        pad_rumble_add_small(5, EMBRYO_RUMBLE_KILL_S11_DELAY);
+        pad_rumble_add_large(EMBRYO_RUMBLE_KILL_PEAK1_DUR, EMBRYO_RUMBLE_KILL_PEAK_MAG, EMBRYO_RUMBLE_KILL_PEAK1_DELAY);
+        pad_rumble_add_small(3, EMBRYO_RUMBLE_KILL_S12_DELAY);
+        pad_rumble_add_large(EMBRYO_RUMBLE_KILL_PEAK2_DUR, EMBRYO_RUMBLE_KILL_PEAK_MAG, EMBRYO_RUMBLE_KILL_PEAK2_DELAY);
         pad_rumble_add_ramp(EMBRYO_RUMBLE_KILL_END_DUR, EMBRYO_RUMBLE_KILL_RAMP_MAG, 0, EMBRYO_RUMBLE_KILL_END_DELAY);
     case EMBRYO_LATCH_KILL_BURROW:
         {
@@ -1220,9 +1240,9 @@ void g_embryo_stalk_update(EmbryoStalkWork *work, s32 anim_bank_a, s32 anim_bank
         work->state.word = EMBRYO_RTN_DIE_STOMP;
         work->hit_zone = 0;
         work->vel_x = 0;
-        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) * 16, work->world_mtx, 0);
-        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * 16, work->world_mtx, 0);
-        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * 16, work->world_mtx, 0);
+        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
+        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
+        esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
         work->anim_state = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
         work->timer_a = 0;
         pad_rumble_add_small(1, 0);

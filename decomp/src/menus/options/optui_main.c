@@ -72,6 +72,18 @@
 #define OPTUI_GLYPH_DIGIT_ZERO         23
 #define OPTUI_GLYPH_DIGIT_ONE          24
 #define OPTUI_GLYPH_SPACE              55
+#define OPTUI_DECIMAL_BASE             10
+
+enum OptuiSoundArrowLabelOffset {
+    OPTUI_SND_LBL_BGM_LEFT_ON   = 7,
+    OPTUI_SND_LBL_BGM_LEFT_OFF  = 8,
+    OPTUI_SND_LBL_BGM_RIGHT_ON  = 9,
+    OPTUI_SND_LBL_BGM_RIGHT_OFF = 10,
+    OPTUI_SND_LBL_SE_LEFT_ON    = 11,
+    OPTUI_SND_LBL_SE_LEFT_OFF   = 12,
+    OPTUI_SND_LBL_SE_RIGHT_ON   = 13,
+    OPTUI_SND_LBL_SE_RIGHT_OFF  = 14
+};
 
 enum OptuiPageId {
     OPTUI_PAGE_MAIN         = 0,
@@ -889,7 +901,7 @@ void optui_page_sound(void) {
                     sndmgr_queue_sfx_3d(OPTUI_SFX_CURSOR, NULL);
                 }
                 optui_format_volume_digits(3, g_snd_se_master_vol, g_optui_cur_page);
-                g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 11].flags = 1;
+                g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_LEFT_ON].flags = 1;
                 se_bank_apply_master_volume(1);
                 break;
             case OPTUI_SND_CURSOR_MONO:
@@ -936,7 +948,7 @@ void optui_page_sound(void) {
                     sndmgr_queue_sfx_3d(OPTUI_SFX_CURSOR, NULL);
                 }
                 optui_format_volume_digits(3, g_snd_se_master_vol, g_optui_cur_page);
-                g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 13].flags = 1;
+                g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_RIGHT_ON].flags = 1;
                 se_bank_apply_master_volume(1);
                 break;
             case OPTUI_SND_CURSOR_MONO:
@@ -950,33 +962,33 @@ void optui_page_sound(void) {
         }
     }
 
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 7].flags = 0;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 8].flags = 1;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 9].flags = 0;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 10].flags = 1;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 11].flags = 0;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 12].flags = 1;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 13].flags = 0;
-    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 14].flags = 1;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_LEFT_ON].flags = 0;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_LEFT_OFF].flags = 1;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_RIGHT_ON].flags = 0;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_RIGHT_OFF].flags = 1;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_LEFT_ON].flags = 0;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_LEFT_OFF].flags = 1;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_RIGHT_ON].flags = 0;
+    g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_RIGHT_OFF].flags = 1;
 
     if (((OptuiSoundGameState *)g_game_state)->s18000.pad_rep & OPTUI_PAD_LEFT) {
         if (g_optui_page_cursors[g_optui_cur_page] == OPTUI_SND_CURSOR_BGM_VOL) {
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 7].flags = 1;
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 8].flags = 0;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_LEFT_ON].flags = 1;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_LEFT_OFF].flags = 0;
         }
         if (g_optui_page_cursors[g_optui_cur_page] == OPTUI_SND_CURSOR_SE_VOL) {
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 11].flags = 1;
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 12].flags = 0;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_LEFT_ON].flags = 1;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_LEFT_OFF].flags = 0;
         }
     }
     if (((OptuiSoundGameState *)g_game_state)->s18000.pad_rep & OPTUI_PAD_RIGHT) {
         if (g_optui_page_cursors[g_optui_cur_page] == OPTUI_SND_CURSOR_BGM_VOL) {
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 9].flags = 1;
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 10].flags = 0;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_RIGHT_ON].flags = 1;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_BGM_RIGHT_OFF].flags = 0;
         }
         if (g_optui_page_cursors[g_optui_cur_page] == OPTUI_SND_CURSOR_SE_VOL) {
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 13].flags = 1;
-            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + 14].flags = 0;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_RIGHT_ON].flags = 1;
+            g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + OPTUI_SND_LBL_SE_RIGHT_OFF].flags = 0;
         }
     }
 }
@@ -1302,13 +1314,13 @@ void optui_format_volume_digits(s32 digit_base_idx, u32 volume, s32 page_idx) {
             g_optui_vol_digit_glyphs[digit_base_idx + 1] = OPTUI_GLYPH_DIGIT_ZERO;
             g_optui_vol_digit_glyphs[digit_base_idx + 2] = OPTUI_GLYPH_DIGIT_ONE;
         } else {
-            tens = volume / 10;
+            tens = volume / OPTUI_DECIMAL_BASE;
             if (tens != 0) {
                 g_optui_vol_digit_glyphs[digit_base_idx + 1] = tens + OPTUI_GLYPH_DIGIT_ZERO;
             } else {
                 g_optui_vol_digit_glyphs[digit_base_idx + 1] = OPTUI_GLYPH_SPACE;
             }
-            g_optui_vol_digit_glyphs[digit_base_idx] = volume % 10 + OPTUI_GLYPH_DIGIT_ZERO;
+            g_optui_vol_digit_glyphs[digit_base_idx] = volume % OPTUI_DECIMAL_BASE + OPTUI_GLYPH_DIGIT_ZERO;
             g_optui_vol_digit_glyphs[digit_base_idx + 2] = OPTUI_GLYPH_SPACE;
         }
         if (digit_base_idx != 0) {

@@ -50,6 +50,9 @@
 #define ITEMBOX_BG_TILE_B          0x40
 #define ITEMBOX_LINE_R             0x80
 #define ITEMBOX_LINE_GB            0x20
+#define ITEMBOX_ROW_ICON_SLOT_BASE 10
+#define ITEMBOX_PANEL_SPRITE_COUNT 25
+#define ITEMBOX_PANEL_INIT_Y       14
 
 enum ItemBoxSubState {
     ITEMBOX_SUB_INV_SELECT  = 0,
@@ -224,7 +227,7 @@ void itembox_open_fade_in(void) {
         id2 = g->box_slots[(m->box_top_idx + i) & BIT_MASK_6].id;
         buf = MAX_BUF();
         off = id2 * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS;
-        statmenu_upload_box_icon(i * 3 + 10, id2, F5_PTR(u8, buf + off));
+        statmenu_upload_box_icon(i * 3 + ITEMBOX_ROW_ICON_SLOT_BASE, id2, F5_PTR(u8, buf + off));
     } while (i != 0);
     fade_start_channel(ITEMBOX_FADE_SPEED, -ITEMBOX_FADE_START_VAL, 7, 1);
     do {
@@ -390,7 +393,7 @@ void itembox_handle_grid_and_list(void) {
         reload_up:
             LOAD_BOX(7, work->box_top_idx - 1);
             for (i = 0; i < 5; i++) {
-                LOAD_BOX(i * 3 + 10, work->box_top_idx + i);
+                LOAD_BOX(i * 3 + ITEMBOX_ROW_ICON_SLOT_BASE, work->box_top_idx + i);
             }
         } else {
             work->box_scroll_y += 3;
@@ -417,7 +420,7 @@ void itembox_handle_grid_and_list(void) {
             work->box_top_idx = (work->box_top_idx + 1) & BIT_MASK_6;
             LOAD_BOX(7, work->box_top_idx + 5);
             for (i = 0; i < 5; i++) {
-                LOAD_BOX(i * 3 + 10, work->box_top_idx + i);
+                LOAD_BOX(i * 3 + ITEMBOX_ROW_ICON_SLOT_BASE, work->box_top_idx + i);
             }
         } else {
             work->box_scroll_y -= 3;
@@ -644,7 +647,7 @@ void itembox_init_ui_primitives(void) {
     p4 = (UiFt4Prim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_FT4_SLOT_OFS);
     p0 = (UiSpritePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_SPRT_PANEL_OFS);
     z = (s16)((F5_PTR_ADDR(p4) << 1) & 1U);
-    i = 25;
+    i = ITEMBOX_PANEL_SPRITE_COUNT;
     ref = &g_itembox_icon_atlas_tex;
     do {
         i--;
@@ -685,5 +688,5 @@ void itembox_init_ui_primitives(void) {
         p5++;
     } while (i != 0);
     g_stat_work.panel_x = 7;
-    g_stat_work.panel_y = 14;
+    g_stat_work.panel_y = ITEMBOX_PANEL_INIT_Y;
 }

@@ -87,6 +87,29 @@
 #define STYR_GRAB_PULL_STEP          0x96
 #define STYR_GRAB_CHECK_FRM          0x14
 #define STYR_RTN_GRAB_FOLLOWUP       0x01050000
+#define STYR_GIB_PART_COUNT          15
+#define STYR_GIB_GRAVITY_NUM         98
+#define STYR_GIB_GRAVITY_DENOM       20
+#define STYR_GIB_BOUNCE_HORIZ_DIV    20
+#define STYR_GIB_BOUNCE_VERT_DIV     28
+#define STYR_GIB_SETTLE_SPIN_ACCEL   10
+#define STYR_GIB_FLIP_SPIN_DIV       20
+#define STYR_GIB_SETTLE_SPIN_MAX     10
+#define STYR_GIB_ARENA_ORIGIN_X      14547
+#define STYR_GIB_ARENA_ORIGIN_Z      14636
+#define STYR_CLAW_BASE_REACH         500
+#define STYR_FOOT_SIDE_PART_STRIDE   17
+#define STYR_HEART_PULSE_DENOM_U     100U
+#define STYR_HEART_PULSE_MAX_STEP    10
+#define STYR_HIT_BLOOD_TBL_TOTAL     36
+#define STYR_HIT_BLOOD_HEMI_COUNT    18
+#define STYR_BODY_FLAME_COUNT        14
+#define STYR_CHAR_PART_OFS_Y         10
+#define STYR_MIRROR_DISP_TBL_LEN     30
+#define STYR_INIT_BASE_HP            20000
+#define STYR_INIT_COL_HEIGHT         1800
+#define STYR_INIT_COL_RADIUS         1000
+#define STYR_INIT_SIGHT_RANGE        800
 
 typedef struct {
     u8 pad00[0x18270];
@@ -613,7 +636,7 @@ void super_tyrant_init_gibs(SuperTyrantGibWork *work) {
     SVECTOR sv;
 
     ((SuperTyrantGibGameState *)g_game_state)->gib_timer_flag = STYR_GIB_TIMER_INIT;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
         p = &((SuperTyrantGibInitState *)g_super_tyrant_gib_states)[i];
         part = &F5_PTR_GET(work->parts, SuperTyrantGibPart)[p->part_id];
         part->be_flg |= BE_FLAG_FLOOR_SNAP;
@@ -637,26 +660,26 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
     u32 i;
     SuperTyrantGibUpdatePart *p;
 
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
         u8 *base = F5_PTR_GET(work->parts, u8);
         SuperTyrantGibState *d = &g_super_tyrant_gib_states[i];
         s16 t = ++d->air_frames;
-        s32 cur = ((t * 98) * t) / 20;
-        s32 prev = (((t - 1) * 98) * (t - 1)) / 20;
+        s32 cur = ((t * STYR_GIB_GRAVITY_NUM) * t) / STYR_GIB_GRAVITY_DENOM;
+        s32 prev = (((t - 1) * STYR_GIB_GRAVITY_NUM) * (t - 1)) / STYR_GIB_GRAVITY_DENOM;
         d->vert_vel += cur - prev;
         p = (SuperTyrantGibUpdatePart *)(base + d->part_id * STYR_PART_STRIDE);
         if (p->world_y >= 0) {
             s32 ang;
-            d->horiz_vel = d->horiz_vel / 20;
-            d->vert_vel = d->vert_vel / -28;
+            d->horiz_vel = d->horiz_vel / STYR_GIB_BOUNCE_HORIZ_DIV;
+            d->vert_vel = d->vert_vel / -STYR_GIB_BOUNCE_VERT_DIV;
             p->world_y = 0;
             d->air_frames = 0;
             ang = p->rot_z & ANGLE_MASK;
             p->rot_z = ang;
             if (ang < ANGLE_90 || ang >= ANGLE_270) {
-                d->spin_accel = (ang < ANGLE_90) ? 10 : -10;
+                d->spin_accel = (ang < ANGLE_90) ? STYR_GIB_SETTLE_SPIN_ACCEL : -STYR_GIB_SETTLE_SPIN_ACCEL;
             } else {
-                d->spin_accel = (ang > ANGLE_180) ? 10 : -10;
+                d->spin_accel = (ang > ANGLE_180) ? STYR_GIB_SETTLE_SPIN_ACCEL : -STYR_GIB_SETTLE_SPIN_ACCEL;
             }
         }
         p->rot_z += d->spin_vel;
@@ -666,17 +689,17 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
             s16 side = (p->rot_z >= ANGLE_90 && p->rot_z < ANGLE_270);
             if (d->spin_accel != 0) {
                 if (side != d->flip_side) {
-                    d->spin_vel = d->spin_vel / -20;
+                    d->spin_vel = d->spin_vel / -STYR_GIB_FLIP_SPIN_DIV;
                 }
             } else {
                 d->flip_side = side;
             }
         }
-        if (d->spin_vel < 10 && p->rot_z >= STYR_GIB_SETTLE_90_MIN && p->rot_z < STYR_GIB_SETTLE_90_MAX) {
+        if (d->spin_vel < STYR_GIB_SETTLE_SPIN_MAX && p->rot_z >= STYR_GIB_SETTLE_90_MIN && p->rot_z < STYR_GIB_SETTLE_90_MAX) {
             d->spin_vel = 0;
             d->spin_accel = 0;
         }
-        if (d->spin_vel < 10 && p->rot_z >= STYR_GIB_SETTLE_270_MIN && p->rot_z < STYR_GIB_SETTLE_270_MAX) {
+        if (d->spin_vel < STYR_GIB_SETTLE_SPIN_MAX && p->rot_z >= STYR_GIB_SETTLE_270_MIN && p->rot_z < STYR_GIB_SETTLE_270_MAX) {
             d->spin_vel = 0;
             d->spin_accel = 0;
         }
@@ -704,7 +727,7 @@ void super_tyrant_spawn_gib_blood(void *actor) {
 
     i = 0;
     p = (SuperTyrantGibBloodEntry *)g_super_tyrant_gib_states;
-    for (; i < 15; i++, p++) {
+    for (; i < STYR_GIB_PART_COUNT; i++, p++) {
         part = &F5_PTR_GET(work->parts, SuperTyrantPart)[p->part_id];
         if (p->blood_active != 0) {
             ofs[2] = 0;
@@ -721,9 +744,9 @@ void super_tyrant_place_gibs(SuperTyrantPlaceWork *work, s16 base_x, s16 base_z)
     u32 i;
     SuperTyrantPlacePart *p;
 
-    for (i = 0; i < 15; i++) {
-        s32 x = base_x + 14547;
-        s32 z = base_z + 14636;
+    for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
+        s32 x = base_x + STYR_GIB_ARENA_ORIGIN_X;
+        s32 z = base_z + STYR_GIB_ARENA_ORIGIN_Z;
         p = &F5_PTR_GET(work->parts, SuperTyrantPlacePart)[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
         p->world_x = x + p->world_x;
         p->world_z = z + p->world_z;
@@ -758,7 +781,7 @@ s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *work, s32 part_idx, u16 fra
     }
     dist = gte_sqrt_u32((work->pos_x.l - part->world_x.l) * (work->pos_x.l - part->world_x.l) + (work->pos_z.l - part->world_z.l) * (work->pos_z.l - part->world_z.l));
     dist += gte_sqrt_u32((work->pos_x.l - old_x) * (work->pos_x.l - old_x) + (work->pos_z.l - old_z) * (work->pos_z.l - old_z));
-    d1 = dist + 500;
+    d1 = dist + STYR_CLAW_BASE_REACH;
     dist = d1 + radius_bonus;
     half = dist >> 1;
     if (work->hit_confirmed == 0 && work->player_dist < half) {
@@ -826,7 +849,7 @@ void super_tyrant_anchor_foot_pos(SuperTyrantFootActor *actor, s32 foot_side) {
     p = F5_PTR_GET(actor->parts, SuperTyrantFootPart);
     gte_rot_matrix_yxz(actor->rot, m);
     gte_comp_matrix_asm(m, p->local_mtx, &mtx);
-    p = &p[foot_side * 17 + 3];
+    p = &p[foot_side * STYR_FOOT_SIDE_PART_STRIDE + 3];
     gte_comp_matrix_asm(&mtx, p[-2].local_mtx, &mtx);
     gte_comp_matrix_asm(&mtx, p[-1].local_mtx, &mtx);
     gte_comp_matrix_asm(&mtx, p[0].local_mtx, &mtx);
@@ -869,9 +892,9 @@ void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
         g_super_tyrant_heart_pulse_step = 0;
         work->heart_phase++;
     case STYR_HEART_EXPAND_IN:
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
+        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
-        if (++g_super_tyrant_heart_pulse_step == 10) {
+        if (++g_super_tyrant_heart_pulse_step == STYR_HEART_PULSE_MAX_STEP) {
             work->heart_phase++;
         }
         break;
@@ -879,13 +902,13 @@ void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
         if (--g_super_tyrant_heart_pulse_step == 0) {
             work->heart_phase++;
         }
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
+        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         break;
     case STYR_HEART_SHRINK_IN:
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
+        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
-        if (++g_super_tyrant_heart_pulse_step == 10) {
+        if (++g_super_tyrant_heart_pulse_step == STYR_HEART_PULSE_MAX_STEP) {
             work->heart_phase++;
         }
         break;
@@ -893,7 +916,7 @@ void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
         if (--g_super_tyrant_heart_pulse_step == 0) {
             work->heart_phase = 1;
         }
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
+        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         break;
     }
@@ -939,12 +962,12 @@ void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp
     SuperTyrantHitBloodEntry *e;
 
     base = 0;
-    n = 36;
+    n = STYR_HIT_BLOOD_TBL_TOTAL;
     if (flags & 2) {
         if (actor_same_facing_hemi(work, g_player_actor)) {
-            base = 18;
+            base = STYR_HIT_BLOOD_HEMI_COUNT;
         }
-        n = 18;
+        n = STYR_HIT_BLOOD_HEMI_COUNT;
     }
     if (flags & 1) {
         n = 6;
@@ -1082,7 +1105,7 @@ void super_tyrant_spawn_body_flames(void *actor) {
     u32 i;
     SuperTyrantPart *base = F5_PTR_GET(work->parts, SuperTyrantPart);
 
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < STYR_BODY_FLAME_COUNT; i++) {
         esp_spawn_ext(
             k_super_tyrant_body_flame_tbl[i].esp_param | STYR_ESP_BODY_FLAME_BASE,
             (work->rot_y << 16) | (i + STYR_BODY_FLAME_SLOT_BASE),
@@ -1100,7 +1123,7 @@ void super_tyrant_char_part(SuperTyrantCharWork *work, s32 part_idx) {
     rot = work->rot_y;
     p->char_flags = S16_SIGN_BIT;
     p->char_ofs_z = 0;
-    p->char_ofs_y = -10;
+    p->char_ofs_y = -STYR_CHAR_PART_OFS_Y;
     p->char_param_0 = 0;
     p->char_param_1 = 0;
     p->tint_rgb = STYR_CHAR_TINT_RGB;
@@ -1109,14 +1132,14 @@ void super_tyrant_char_part(SuperTyrantCharWork *work, s32 part_idx) {
 
 void super_tyrant_scale_sound_up(void) {
     u32 i;
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < STYR_MIRROR_DISP_TBL_LEN; i++) {
         g_mirror_normal_disp_table[i] *= 6;
     }
 }
 
 void super_tyrant_scale_sound_down(void) {
     u32 i;
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < STYR_MIRROR_DISP_TBL_LEN; i++) {
         g_mirror_normal_disp_table[i] = (s16)g_mirror_normal_disp_table[i] / 6;
     }
 }
@@ -1274,14 +1297,14 @@ void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank
     work->ai_var_0 = 0;
     work->be_flg |= STYR_BE_FLAGS_INIT;
     if (((SuperTyrantInitGameState *)g_game_state)->game_flags & STYR_GAME_FLAG_EASY) {
-        work->hp = k_super_tyrant_easy_hp_bonus + 20000;
+        work->hp = k_super_tyrant_easy_hp_bonus + STYR_INIT_BASE_HP;
     } else {
-        work->hp = k_super_tyrant_normal_hp_bonus + 20000;
+        work->hp = k_super_tyrant_normal_hp_bonus + STYR_INIT_BASE_HP;
     }
     work->ai_flags = 2;
     work->scale_param = 1;
     work->heart_phase = 0;
-    work->col_rad_y = -1800;
+    work->col_rad_y = -STYR_INIT_COL_HEIGHT;
     work->fx_step_a = 0;
     work->fx_step_b = 0;
     work->fx_cb_primary = 0;
@@ -1295,12 +1318,12 @@ void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank
     work->far_chase_flag = 0;
     work->col_ofs_z = 0;
     work->col_rad_x = 0;
-    work->col_ofs_x = 1000;
-    work->col_ceil = 1800;
-    work->col_rad_z = 1000;
-    work->col_ofs_y = 1000;
-    work->col_floor = 1000;
-    work->sight_range = 800;
+    work->col_ofs_x = STYR_INIT_COL_RADIUS;
+    work->col_ceil = STYR_INIT_COL_HEIGHT;
+    work->col_rad_z = STYR_INIT_COL_RADIUS;
+    work->col_ofs_y = STYR_INIT_COL_RADIUS;
+    work->col_floor = STYR_INIT_COL_RADIUS;
+    work->sight_range = STYR_INIT_SIGHT_RANGE;
     super_tyrant_spawn_body_flames(work);
     shadow_alloc_slot(work->shadow_work, 0, STYR_SHADOW_SIZE_PACKED, 0, work->pos_x);
 }

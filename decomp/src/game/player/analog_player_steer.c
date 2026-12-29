@@ -14,6 +14,9 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
+#define ANALOG_STICK_AXIS_HALF_RANGE 0x80
+#define ANALOG_STICK_DEADZONE_SCALE  16
+
 typedef struct {
     u8 pad0[0x66];
     u16 yaw;
@@ -66,11 +69,11 @@ void analog_pl_steer_heading(PlayerSteerWork *player, u8 max_turn_rate)
             if (x < k_analog_stick_deadzone_neg_x) {
                 x -= k_analog_stick_deadzone_neg_x;
                 x <<= 8;
-                d = (k_analog_stick_deadzone_neg_x + 0x80) / 16;
+                d = (k_analog_stick_deadzone_neg_x + ANALOG_STICK_AXIS_HALF_RANGE) / ANALOG_STICK_DEADZONE_SCALE;
             } else {
                 x -= k_analog_stick_deadzone_pos_x;
                 x <<= 8;
-                d = (0x80 - k_analog_stick_deadzone_pos_x) / 16;
+                d = (ANALOG_STICK_AXIS_HALF_RANGE - k_analog_stick_deadzone_pos_x) / ANALOG_STICK_DEADZONE_SCALE;
             }
             x /= d;
             x *= max_turn_rate;

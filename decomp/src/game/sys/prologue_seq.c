@@ -30,6 +30,12 @@
 #define PROLOGUE_FMV_ID_OPENING         3
 #define PROLOGUE_FMV_ID_INTRO_A         0xF
 #define PROLOGUE_FMV_ID_INTRO_B         0x10
+#define PROLOGUE_VOICE_LINE_10          10
+#define PROLOGUE_VOICE_LINE_11          11
+#define PROLOGUE_VOICE_LINE_12          12
+#define PROLOGUE_VOICE_LINE_13          13
+#define PROLOGUE_VOICE_LINE_14          14
+#define PROLOGUE_SCROLL_SLOW_INTERVAL   10
 
 /* Arena scratch offsets, ROM textures, and graphics layout */
 #define PROLOGUE_BG_SCRATCH_OFS         0x3B800
@@ -1102,7 +1108,7 @@ void prologue_run_leon_b(void) {
             break;
         case PROLOGUE_LB_STEP_VOICE10:
             if (g_prologue_step_timer == PROLOGUE_LB_CUE_V10_PLAY) {
-                rom_voice_play(1, 10);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_10);
             }
             if (g_prologue_step_timer == PROLOGUE_LB_CUE_V10_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_6_7;
@@ -1117,7 +1123,7 @@ void prologue_run_leon_b(void) {
             break;
         case PROLOGUE_LB_STEP_VOICE11:
             if (g_prologue_step_timer == 1) {
-                rom_voice_play(1, 11);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_11);
             }
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SUB_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_8_9;
@@ -1134,7 +1140,7 @@ void prologue_run_leon_b(void) {
             break;
         case PROLOGUE_LB_STEP_SLIDE1_FADE_OUT:
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SLIDE0_VOICE) {
-                rom_voice_play(1, 12);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_12);
             }
             if (g_prologue_step_timer == PROLOGUE_LB_CUE_V12_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_10_11;
@@ -1278,7 +1284,7 @@ void prologue_run_claire_b(void) {
             break;
         case PROLOGUE_CB_STEP_SLIDE0_VOICE14:
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SLIDE0_VOICE) {
-                rom_voice_play(1, 14);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_14);
             }
             if (g_prologue_step_timer == PROLOGUE_CB_CUE_SLIDE0_END) {
                 prologue_step_fade_out();
@@ -1289,7 +1295,7 @@ void prologue_run_claire_b(void) {
             break;
         case PROLOGUE_CB_STEP_VOICE10:
             if (g_prologue_step_timer == PROLOGUE_CB_CUE_V10_PLAY) {
-                rom_voice_play(1, 10);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_10);
             }
             if (g_prologue_step_timer == PROLOGUE_CB_CUE_V10_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_8_9;
@@ -1304,7 +1310,7 @@ void prologue_run_claire_b(void) {
             break;
         case PROLOGUE_CB_STEP_VOICE11:
             if (g_prologue_step_timer == 1) {
-                rom_voice_play(1, 11);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_11);
             }
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SUB_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_10_11;
@@ -1319,7 +1325,7 @@ void prologue_run_claire_b(void) {
             break;
         case PROLOGUE_CB_STEP_VOICE12_SLIDE1:
             if (g_prologue_step_timer == 1) {
-                rom_voice_play(1, 12);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_12);
             }
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SUB_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_12_13;
@@ -1346,7 +1352,7 @@ void prologue_run_claire_b(void) {
             break;
         case PROLOGUE_CB_STEP_VOICE13_FADE_OUT:
             if (g_prologue_step_timer == 1) {
-                rom_voice_play(1, 13);
+                rom_voice_play(1, PROLOGUE_VOICE_LINE_13);
             }
             if (g_prologue_step_timer == PROLOGUE_B_CUE_SUB_SHOW) {
                 g_prologue_sprite_vis_mask = PROLOGUE_SPR_MASK_16_17;
@@ -1432,7 +1438,7 @@ void prologue_render_text_sprites(void) {
         g_prologue_scroll_slow_timer--;
         g_prologue_scroll_slow_delta = 0;
     } else {
-        g_prologue_scroll_slow_timer = 10;
+        g_prologue_scroll_slow_timer = PROLOGUE_SCROLL_SLOW_INTERVAL;
         g_prologue_scroll_slow_delta = -1;
     }
     if (g_prologue_scroll_fast_timer != 0) {

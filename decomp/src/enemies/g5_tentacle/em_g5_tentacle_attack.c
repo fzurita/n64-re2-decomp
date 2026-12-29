@@ -81,6 +81,8 @@
 
 /* Timers, frame thresholds, SFX, VFX, rumble, and tint constants */
 #define G5_EXTEND_ACCEL                 16
+#define G5_ANCHOR_IMPACT_PUSH_STEP      10
+#define G5_ANCHOR_RECOIL_STEP           10
 #define G5_ANCHOR_PULL_DIP_END          20
 #define G5_ANCHOR_SHAKE_START           16
 #define G5_ANCHOR_RECOIL_SPAN_U         0x1DU
@@ -107,6 +109,7 @@
 #define G5_DEATH_WRITHE_TIME            150
 #define G5_TIP_VIS_HOLD_TIME_U          150U
 #define G5_PL_SLAM_DOWN_TIME            15
+#define G5_PL_SLAM_STEP_SFX_FRAME_2     11
 #define G5_ENEMY_SLOT_COUNT             32
 #define G5_SFX_SWING_WHOOSH             15
 #define G5_SFX3D_PL_WALL_THUD           0x02290001
@@ -161,7 +164,8 @@ typedef enum G5TentacleBraceStep {
     G5_TENT_BRACE_IMPACT_SETTLE = 5,
     G5_TENT_BRACE_HOLD          = 6,
     G5_TENT_BRACE_PULL_SHAKE    = 7,
-    G5_TENT_BRACE_RETRACT       = 9
+    G5_TENT_BRACE_RETRACT       = 9,
+    G5_TENT_BRACE_DONE          = 10
 } G5TentacleBraceStep;
 
 typedef enum G5TentacleSwayStep {
@@ -1195,10 +1199,10 @@ void g5_tentacle_anchor_thrust(G5AnchorThrustActor *actor, s32 anim_a, s32 anim_
         actor->shake_timer = 7;
     case G5_TENT_ANCHOR_IMPACT:
         if (actor->timer < 5) {
-            actor->pos_x -= actor->timer * 10;
+            actor->pos_x -= actor->timer * G5_ANCHOR_IMPACT_PUSH_STEP;
         }
         if ((u16)(actor->timer - 6) < G5_ANCHOR_RECOIL_SPAN_U) {
-            actor->pos_x += 10;
+            actor->pos_x += G5_ANCHOR_RECOIL_STEP;
         }
         if (actor->timer == G5_ANCHOR_IMPACT_END) {
             actor->routine.b.r2 = 5;
@@ -1389,7 +1393,7 @@ void g5_tentacle_brace_slam(G5BraceSlamActor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_z += 8;
         if (parts->scale_x < 0) {
             parts->scale_x = 0;
-            actor->step = 10;
+            actor->step = G5_TENT_BRACE_DONE;
             sndmgr_queue_actor_sfx(0, actor);
         }
         break;
@@ -2188,7 +2192,7 @@ void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *player, s32 anim_a, s32 a
             player->pos_z.w += player->vel_z;
             player->vel_x >>= 1;
             player->vel_z >>= 1;
-            if (player->anim_cmd.bytes.b1 == 3 || player->anim_cmd.bytes.b1 == 11) {
+            if (player->anim_cmd.bytes.b1 == 3 || player->anim_cmd.bytes.b1 == G5_PL_SLAM_STEP_SFX_FRAME_2) {
                 sndmgr_play_footstep_sfx(2, 0, player);
             }
             break;

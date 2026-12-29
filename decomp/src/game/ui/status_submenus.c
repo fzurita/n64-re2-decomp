@@ -61,9 +61,35 @@
 #define STAT_EXAMINE_PHOTO_START_X    258
 #define STAT_EXAMINE_FRAME_STEP_X     12
 #define STAT_EXAMINE_PHOTO_STEP_X     15
+#define STAT_INV_SPECIAL_SLOT         10
+#define STAT_COMBINE_MERGE_FRAMES     10
 
 /* File browser 3D carousel & reader parameters */
 #define STAT_FILE_MODEL_GROUP_STRIDE  2720
+#define STAT_FILE_BINDER_SLOT_STRIDE  10
+#define STAT_FILE_EX_BINDER_SLOTS     16
+#define STAT_FILE_ENTER_EXIT_FRAMES   12
+#define STAT_FILE_EXIT_DONE_STEP      13
+#define STAT_FILE_SPIN_FRAMES         10
+#define STAT_FILE_BINDER_ANIM_FRAMES  11
+#define STAT_FILE_READER_ENTER_FRAMES 14
+#define STAT_FILE_READER_EXIT_FRAMES  13
+#define STAT_FILE_PAGE_SLIDE_FRAMES   11
+#define STAT_FILE_BLINK_VAL_MAX       51
+#define STAT_BLINK_VAL_MIN            10
+#define STAT_REGALLOC_HINT_A          288
+#define STAT_REGALLOC_HINT_B          292
+#define STAT_REGALLOC_HINT_C          296
+#define STAT_REGALLOC_HINT_D          300
+#define STAT_REGALLOC_HINT_E          304
+#define STAT_REGALLOC_HINT_F          308
+#define STAT_REGALLOC_HINT_G          312
+#define STAT_REGALLOC_HINT_H          316
+#define STAT_REGALLOC_HINT_I          320
+#define STAT_REGALLOC_HINT_J          324
+#define STAT_REGALLOC_HINT_K          328
+#define STAT_REGALLOC_HINT_L          332
+#define STAT_REGALLOC_HINT_M          336
 #define STAT_FILE_TINT_NEUTRAL        0x00808080
 #define STAT_FILE_TAG_SEL_R           0xB0
 #define STAT_FILE_TAG_SEL_G           0xC8
@@ -143,6 +169,26 @@
 #define MAPUI_STG2_ROOM_CHIEF_2F      0x1B
 #define MAPUI_STG6_ROOM_SHAFT_EXIT    0x0E
 #define MAPUI_STG6_ROOM_B5_END        0x12
+#define MAPUI_PANEL_ANIM_FRAMES       13
+#define MAPUI_ITEM_MARKER_COUNT       14
+#define MAPUI_PL_ARROW_SPR_SIZE       12
+#define MAPUI_FLOOR_ARROW_SPR_W       14
+#define MAPUI_FLOOR_ARROW_SPR_H       12
+#define MAPUI_SEWER_ROOM_MID_11       11
+#define MAPUI_STREET_A_SPLIT_ROOM     24
+#define MAPUI_STREET_A_HI_OFS         20
+#define MAPUI_RPD_1F_ROOM_22          22
+#define MAPUI_RPD_1F_SLOT_17          17
+#define MAPUI_RPD_2F_CHIEF_SLOT       14
+#define MAPUI_RPD_2F_SKIP_ROOM        18
+#define MAPUI_RPD_3F_BASE_ROOM        16
+#define MAPUI_RPD_B1_HI_SPLIT         25
+#define MAPUI_RPD_B1_HI_OFS           16
+#define MAPUI_RPD_B1_MID_OFS          14
+#define MAPUI_SEWER_LOWER_DIRECT_MIN  17
+#define MAPUI_LAB_B5_SLOT_POWER       12
+#define MAPUI_LAB_B5_SLOT_LIFT        11
+#define MAPUI_LAB_B5_ROOM_17          17
 
 typedef enum StatCombinePhase {
     STAT_COMBINE_SELECT_TARGET   = 0,
@@ -853,7 +899,7 @@ void statsub_handle_combine_item(void) {
                 m->dst_slot++;
             }
             if (sys->pad_repeat & STAT_PAD_LEFT) {
-                if ((m->dst_slot != 0) && (m->dst_slot != 10)) {
+                if ((m->dst_slot != 0) && (m->dst_slot != STAT_INV_SPECIAL_SLOT)) {
                     if (sys->items[m->dst_slot].size == 2) {
                         if (m->dst_slot == 1) {
                             m->dst_slot++;
@@ -867,16 +913,16 @@ void statsub_handle_combine_item(void) {
             if (sys->pad_repeat & STAT_PAD_DOWN) {
                 if (m->dst_slot < sys->inv_capacity - 2) {
                     m->dst_slot += 2;
-                } else if (m->dst_slot == 10) {
+                } else if (m->dst_slot == STAT_INV_SPECIAL_SLOT) {
                     m->dst_slot = 1;
                 }
             }
             if (sys->pad_repeat & STAT_PAD_UP) {
-                if (m->dst_slot != 10) {
+                if (m->dst_slot != STAT_INV_SPECIAL_SLOT) {
                     if (m->dst_slot >= 2) {
                         m->dst_slot -= 2;
                     } else {
-                        m->dst_slot = 10;
+                        m->dst_slot = STAT_INV_SPECIAL_SLOT;
                     }
                 }
             }
@@ -901,7 +947,7 @@ void statsub_handle_combine_item(void) {
         statcore_draw_item_name(STAT_ITEM_NAME_X, STAT_ITEM_NAME_Y, 2, sys->items[m->dst_slot].id);
         break;
     case STAT_COMBINE_ANIM_MERGE:
-        if (m->anim_timer++ < 10) {
+        if (m->anim_timer++ < STAT_COMBINE_MERGE_FRAMES) {
             m->src_ofs_x += m->src_step_x;
             m->src_ofs_y += m->src_step_y;
             m->dst_ofs_x += m->dst_step_x;
@@ -1339,10 +1385,10 @@ void statsub_handle_file_browser(void) {
                     p->rot_z = 0;
                     p->mat = k_gte_identity_mtx;
                     F5_PTR_SET(g_stat_file_heap_cursor, u8, t64rq_load_texture_set(F5_PTR_GET(g_stat_file_heap_cursor, u8), &p->tex_id, &p->tex_clut, k_stat_file_binder_tex_ids[i], p->tex_work));
-                    j = (i == 3) ? 16 : 8;
+                    j = (i == 3) ? STAT_FILE_EX_BINDER_SLOTS : 8;
                     do {
                         j--;
-                        p = &g_stat_file_item_slots[i * 10 + j];
+                        p = &g_stat_file_item_slots[i * STAT_FILE_BINDER_SLOT_STRIDE + j];
                         p->anim_frame = -1;
                         p->tint_rgb = STAT_FILE_TINT_NEUTRAL;
                         p->mat.m[5] = 0;
@@ -1357,7 +1403,7 @@ void statsub_handle_file_browser(void) {
                         F5_PTR_SET(p->parent_mtx, Matrix32, F5_PTR(Matrix32, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE));
                         p->mat = k_gte_identity_mtx;
                     } while (j != 0);
-                    if ((F5_PTR_ADDR(p) << 1) & 1U) { *(u32 *)STAT_REGALLOC_DUMMY_ADDR = base; F5_PTR_STORE(288, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(292, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(296, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(300, u32, &k_stat_file_binder_tex_ids[i]); *(s32 *)304 = i * 10; *(s32 *)308 = i * STAT_FILE_MODEL_GROUP_STRIDE; F5_PTR_STORE(312, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(316, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(320, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); *(s32 *)324 = i; *(s32 *)328 = i; F5_PTR_STORE(332, u8, buf); F5_PTR_STORE(336, u8, buf); }
+                    if ((F5_PTR_ADDR(p) << 1) & 1U) { *(u32 *)STAT_REGALLOC_DUMMY_ADDR = base; F5_PTR_STORE(STAT_REGALLOC_HINT_A, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(STAT_REGALLOC_HINT_B, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(STAT_REGALLOC_HINT_C, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(STAT_REGALLOC_HINT_D, u32, &k_stat_file_binder_tex_ids[i]); *(s32 *)STAT_REGALLOC_HINT_E = i * STAT_FILE_BINDER_SLOT_STRIDE; *(s32 *)STAT_REGALLOC_HINT_F = i * STAT_FILE_MODEL_GROUP_STRIDE; F5_PTR_STORE(STAT_REGALLOC_HINT_G, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(STAT_REGALLOC_HINT_H, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(STAT_REGALLOC_HINT_I, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); *(s32 *)STAT_REGALLOC_HINT_J = i; *(s32 *)STAT_REGALLOC_HINT_K = i; F5_PTR_STORE(STAT_REGALLOC_HINT_L, u8, buf); F5_PTR_STORE(STAT_REGALLOC_HINT_M, u8, buf); }
                 } while (i != 0);
             }
 
@@ -1401,7 +1447,7 @@ void statsub_handle_file_browser(void) {
         /* fallthrough */
 
     case STAT_FILE_ENTER_ANIM:
-        if (work->step++ >= 12) {
+        if (work->step++ >= STAT_FILE_ENTER_EXIT_FRAMES) {
             work->substate = STAT_FILE_SELECT_BINDER;
             work->step = 0;
         }
@@ -1413,7 +1459,7 @@ void statsub_handle_file_browser(void) {
         break;
 
     case STAT_FILE_EXIT_ANIM:
-        if (work->step++ >= 12) {
+        if (work->step++ >= STAT_FILE_ENTER_EXIT_FRAMES) {
             work->submode = 6;
             work->substate = STAT_FILE_INIT;
         }
@@ -1422,7 +1468,7 @@ void statsub_handle_file_browser(void) {
         work->frame_w += 6;
         statdraw_render_file_arrows();
         statdraw_render_file_carousel_3d();
-        if (work->step >= 13) {
+        if (work->step >= STAT_FILE_EXIT_DONE_STEP) {
             work->step = 0;
             camutil_set_lookat_matrix(&g_stat_file_saved_cam_eye, &g_stat_file_saved_cam_target);
         }
@@ -1458,7 +1504,7 @@ void statsub_handle_file_browser(void) {
 
     case STAT_FILE_SPIN_LEFT:
     case STAT_FILE_SPIN_RIGHT:
-        if (work->step++ >= 10) {
+        if (work->step++ >= STAT_FILE_SPIN_FRAMES) {
             u8 v;
             if (work->substate == STAT_FILE_SPIN_LEFT) {
                 work->binder_idx--;
@@ -1506,7 +1552,7 @@ void statsub_handle_file_browser(void) {
         break;
 
     case STAT_FILE_OPEN_BINDER:
-        if (work->step++ >= 11) {
+        if (work->step++ >= STAT_FILE_BINDER_ANIM_FRAMES) {
             work->substate = STAT_FILE_ZOOM_IN_FILES;
             work->step = 0;
         } else {
@@ -1516,7 +1562,7 @@ void statsub_handle_file_browser(void) {
         break;
 
     case STAT_FILE_CLOSE_BINDER:
-        if (work->step++ >= 11) {
+        if (work->step++ >= STAT_FILE_BINDER_ANIM_FRAMES) {
             work->substate = STAT_FILE_SELECT_BINDER;
             work->step = 0;
         } else {
@@ -1527,7 +1573,7 @@ void statsub_handle_file_browser(void) {
 
     case STAT_FILE_ZOOM_IN_FILES:
     case STAT_FILE_ZOOM_OUT_FILES:
-        if (work->step++ >= 11) {
+        if (work->step++ >= STAT_FILE_BINDER_ANIM_FRAMES) {
             if (work->substate == STAT_FILE_ZOOM_IN_FILES) { work->substate = STAT_FILE_SELECT_ENTRY; } else { work->substate = STAT_FILE_CLOSE_BINDER; }
             work->step = 0;
         }
@@ -1584,7 +1630,7 @@ void statsub_handle_file_browser(void) {
         break;
 
     case STAT_FILE_ENTER_READER:
-        if (work->step++ >= 14) {
+        if (work->step++ >= STAT_FILE_READER_ENTER_FRAMES) {
             work->substate = STAT_FILE_NEXT_PAGE_IN;
             work->step = 0;
             work->page_slide_x = STAT_FILE_READER_NEXT_X;
@@ -1602,7 +1648,7 @@ void statsub_handle_file_browser(void) {
 
     case STAT_FILE_EXIT_READER:
     do_case12:
-        if (work->step++ >= 13) {
+        if (work->step++ >= STAT_FILE_READER_EXIT_FRAMES) {
             fade_set_bg_clear_mode(4, STAT_FILE_BG_CLEAR_RESTORE);
             work->substate = STAT_FILE_SELECT_ENTRY;
             work->step = 0;
@@ -1638,12 +1684,12 @@ void statsub_handle_file_browser(void) {
                 }
             }
             if (work->blink_dir != 0) {
-                if (work->blink_val < 10) {
+                if (work->blink_val < STAT_BLINK_VAL_MIN) {
                     work->blink_dir = 0;
                 }
                 work->blink_val -= 4;
             } else {
-                if (work->blink_val >= 51) {
+                if (work->blink_val >= STAT_FILE_BLINK_VAL_MAX) {
                     work->blink_dir = 1;
                 }
                 work->blink_val += 4;
@@ -1696,7 +1742,7 @@ void statsub_handle_file_browser(void) {
 
     case STAT_FILE_NEXT_PAGE_OUT:
     case STAT_FILE_NEXT_PAGE_IN:
-        if (work->step++ >= 11) {
+        if (work->step++ >= STAT_FILE_PAGE_SLIDE_FRAMES) {
             if (work->substate == STAT_FILE_NEXT_PAGE_OUT) {
                 statdraw_load_file_page_text();
                 work->page_slide_x = STAT_FILE_READER_NEXT_X;
@@ -1711,7 +1757,7 @@ void statsub_handle_file_browser(void) {
             if (work->substate == STAT_FILE_NEXT_PAGE_OUT) {
                 work->page_slide_x -= k_stat_file_page_slide_steps[work->step];
             } else {
-                work->page_slide_x -= k_stat_file_page_slide_steps[11 - work->step];
+                work->page_slide_x -= k_stat_file_page_slide_steps[STAT_FILE_PAGE_SLIDE_FRAMES - work->step];
             }
         }
         statdraw_render_file_page();
@@ -1719,7 +1765,7 @@ void statsub_handle_file_browser(void) {
 
     case STAT_FILE_PREV_PAGE_OUT:
     case STAT_FILE_PREV_PAGE_IN:
-        if (work->step++ >= 11) {
+        if (work->step++ >= STAT_FILE_PAGE_SLIDE_FRAMES) {
             if (work->substate == STAT_FILE_PREV_PAGE_OUT) {
                 statdraw_load_file_page_text();
                 work->page_slide_x = STAT_FILE_READER_PREV_X;
@@ -1734,7 +1780,7 @@ void statsub_handle_file_browser(void) {
             if (work->substate == STAT_FILE_PREV_PAGE_OUT) {
                 work->page_slide_x += k_stat_file_page_slide_steps[work->step];
             } else {
-                work->page_slide_x += k_stat_file_page_slide_steps[11 - work->step];
+                work->page_slide_x += k_stat_file_page_slide_steps[STAT_FILE_PAGE_SLIDE_FRAMES - work->step];
             }
         }
         statdraw_render_file_page();
@@ -1834,7 +1880,7 @@ s32 mapui_handle_status_map(void) {
         break;
 
     case MAPUI_STATUS_OPEN_ANIM:
-        if (m->step++ >= 13) {
+        if (m->step++ >= MAPUI_PANEL_ANIM_FRAMES) {
             m->substate = MAPUI_STATUS_BROWSE;
             m->step = 0;
             sndmgr_queue_sfx_3d(STAT_SFX_MAP_OPEN, NULL);
@@ -1846,7 +1892,7 @@ s32 mapui_handle_status_map(void) {
         break;
 
     case MAPUI_STATUS_CLOSE_ANIM:
-        if (m->step++ >= 13) {
+        if (m->step++ >= MAPUI_PANEL_ANIM_FRAMES) {
             m->submode = 2;
             m->substate = MAPUI_STATUS_INIT;
             m->step = 0;
@@ -1860,7 +1906,7 @@ s32 mapui_handle_status_map(void) {
     case MAPUI_STATUS_BROWSE:
         prev = m->area_idx;
         if (m->blink_dir != 0) {
-            if (m->blink_val < 10) {
+            if (m->blink_val < STAT_BLINK_VAL_MIN) {
                 m->blink_dir = 0;
             }
             m->blink_val -= 4;
@@ -1925,7 +1971,7 @@ void mapui_init_marker_sprites(void) {
         a = b;
     }
     p = (MapUiMarkerSprt *)(a + STAT_ARENA_MAP_MARKER_SPR_OFS);
-    i = 14;
+    i = MAPUI_ITEM_MARKER_COUNT;
     do {
         i--;
         j = 2;
@@ -1962,7 +2008,7 @@ void mapui_draw_item_markers(void) {
         a = b;
     }
     p = (MapUiMarkerSprtPair *)(a + STAT_ARENA_MAP_MARKER_SPR_OFS);
-    i = 14;
+    i = MAPUI_ITEM_MARKER_COUNT;
     do {
         i--;
         if (((MapUiMarkerStatWork *)g_stat_work)->blink_dir != 0) {
@@ -1995,7 +2041,7 @@ void mapui_init_floor_sprites(void) {
         prim_set_semi_trans_ft4(p, 0);
         prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
         prim_set_uv0(p, 0, 0);
-        prim_set_sprt_wh(p, 12, 12);
+        prim_set_sprt_wh(p, MAPUI_PL_ARROW_SPR_SIZE, MAPUI_PL_ARROW_SPR_SIZE);
         F5_PTR_SET(p->tex_info, void, &g_stat_ui_cursor_tex);
         p->clut = MAPUI_CLUT_UNVISITED;
         p++;
@@ -2005,8 +2051,8 @@ void mapui_init_floor_sprites(void) {
         for (j = 2; j != 0; j--) {
             prim_set_semi_trans_ft4(p, 1);
             prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
-            prim_set_uv0(p, (u16)(i * 14), 12);
-            prim_set_sprt_wh(p, 14, 12);
+            prim_set_uv0(p, (u16)(i * MAPUI_FLOOR_ARROW_SPR_W), MAPUI_FLOOR_ARROW_SPR_H);
+            prim_set_sprt_wh(p, MAPUI_FLOOR_ARROW_SPR_W, MAPUI_FLOOR_ARROW_SPR_H);
             F5_PTR_SET(p->tex_info, void, &g_stat_ui_cursor_tex);
             p->clut = MAPUI_CLUT_DEFAULT;
             p++;
@@ -2181,7 +2227,7 @@ void mapui_draw_current_floor(void) {
         p->pl_marker_y = -((((MapUiDrawGameState *)g_game_state)->pl_pos_z + MAPUI_PL_POS_ORIGIN_OFS) / MAPUI_PL_POS_SCALE_DIV);
         p->pl_marker_x += p->scroll_x;
         p->pl_marker_y += p->scroll_y;
-        prim_set_uv0(spr, cnt * 12, 0);
+        prim_set_uv0(spr, cnt * MAPUI_PL_ARROW_SPR_SIZE, 0);
         cnt = p->blink_val + MAPUI_PL_BLINK_RGB_BASE;
         prim_set_rgb0_ft4(spr, (u8)cnt, (u8)cnt, (u8)cnt);
         prim_set_xy0(spr, (u16)(((MapUiDrawStatWork *)g_stat_work)->pl_marker_x + base[cur_room_slot].pl_ofs_x),
@@ -2242,7 +2288,7 @@ s32 mapui_room_to_area_index(u32 stage_no, u32 room_no) {
         if (room_no == 3 && stage >= 4) {
             return MAPUI_AREA_SEWER_MID;
         }
-        if (room_no == 11 || room_no == 2 || room_no == 9) {
+        if (room_no == MAPUI_SEWER_ROOM_MID_11 || room_no == 2 || room_no == 9) {
             return MAPUI_AREA_SEWER_MID;
         }
         return MAPUI_AREA_SEWER_LOWER;
@@ -2313,39 +2359,39 @@ s32 mapui_room_to_area_index(u32 stage_no, u32 room_no) {
 s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no) {
     switch (area_idx) {
     case MAPUI_AREA_STREET_A:
-        if (room_no < 24) {
+        if (room_no < MAPUI_STREET_A_SPLIT_ROOM) {
             return room_no;
         }
-        return room_no - 20;
+        return room_no - MAPUI_STREET_A_HI_OFS;
     case MAPUI_AREA_RPD_1F:
-        if (room_no == 22) {
-            return 17;
+        if (room_no == MAPUI_RPD_1F_ROOM_22) {
+            return MAPUI_RPD_1F_SLOT_17;
         }
         return room_no;
     case MAPUI_AREA_RPD_2F:
-        if (room_no == 27) {
-            return 14;
+        if (room_no == MAPUI_STG2_ROOM_CHIEF_2F) {
+            return MAPUI_RPD_2F_CHIEF_SLOT;
         }
-        if (room_no >= 18) {
+        if (room_no >= MAPUI_RPD_2F_SKIP_ROOM) {
             room_no--;
         }
         return room_no - 8;
     case MAPUI_AREA_RPD_3F:
-        if (room_no == 23) {
-            room_no = 16;
+        if (room_no == MAPUI_STG1_ROOM_BELL_B) {
+            room_no = MAPUI_RPD_3F_BASE_ROOM;
         }
-        return room_no - 16;
+        return room_no - MAPUI_RPD_3F_BASE_ROOM;
     case MAPUI_AREA_RPD_B1:
         if (room_no == 8) {
             return 2;
         }
-        if (room_no >= 25) {
-            return room_no - 16;
+        if (room_no >= MAPUI_RPD_B1_HI_SPLIT) {
+            return room_no - MAPUI_RPD_B1_HI_OFS;
         }
-        if (room_no < 17) {
+        if (room_no < MAPUI_STG2_ROOM_B1_START) {
             return room_no;
         }
-        return room_no - 14;
+        return room_no - MAPUI_RPD_B1_MID_OFS;
     case MAPUI_AREA_SEWER_UPPER:
         if (room_no >= 9) {
             return room_no - 3;
@@ -2355,7 +2401,7 @@ s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no) {
         if (room_no == 9) {
             return 4;
         }
-        if (room_no == 11) {
+        if (room_no == MAPUI_SEWER_ROOM_MID_11) {
             return 5;
         }
         return room_no;
@@ -2369,10 +2415,10 @@ s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no) {
         if (room_no < 9) {
             return room_no - 2;
         }
-        if (room_no < 11) {
+        if (room_no < MAPUI_SEWER_ROOM_MID_11) {
             return room_no - 3;
         }
-        if (room_no >= 17) {
+        if (room_no >= MAPUI_SEWER_LOWER_DIRECT_MIN) {
             return room_no;
         }
     case MAPUI_AREA_STREET_B:
@@ -2398,20 +2444,20 @@ s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no) {
         return 0;
     case MAPUI_AREA_LAB_B5:
         if (room_no == 5) {
-            return 12;
+            return MAPUI_LAB_B5_SLOT_POWER;
         }
         if (room_no == 1) {
-            return 11;
+            return MAPUI_LAB_B5_SLOT_LIFT;
         }
-        if (room_no == 17) {
+        if (room_no == MAPUI_LAB_B5_ROOM_17) {
             return 2;
         }
         return room_no - 6;
     case MAPUI_AREA_LAB_B6:
-        if (room_no == 14) {
+        if (room_no == MAPUI_STG6_ROOM_SHAFT_EXIT) {
             return 6;
         }
-        return room_no - 18;
+        return room_no - MAPUI_STG6_ROOM_B5_END;
     case MAPUI_AREA_TRAIN_PLATFORM:
         return room_no;
     case MAPUI_AREA_TRAIN_CAR:
@@ -2429,7 +2475,7 @@ void mapui_handle_quick_map_input(void) {
         case MAPUI_QUICK_BROWSE: {
             u32 prev = bf->area_idx;
             if (bf->blink_dir != 0) {
-                if (bf->blink_val < 10) {
+                if (bf->blink_val < STAT_BLINK_VAL_MIN) {
                     bf->blink_dir = 0;
                 }
                 bf->blink_val -= 4;
@@ -2537,7 +2583,7 @@ void mapui_draw_highlight_floor(void) {
     u32 *p98;
 
     if (m->blink_dir != 0) {
-        if (m->blink_val < 10) {
+        if (m->blink_val < STAT_BLINK_VAL_MIN) {
             sndmgr_queue_sfx_3d(STAT_SFX_MAP_PING, NULL);
             m->blink_dir = 0;
         }
@@ -2673,7 +2719,7 @@ void mapui_open_objective_map(void) {
     p->submode = 2;
     p->scroll_x = 0;
     p->scroll_y = 0;
-    p->blink_val = 10;
+    p->blink_val = STAT_BLINK_VAL_MIN;
     switch (p->objective_idx) {
     case MAPUI_OBJ_RPD_B1_A:
         p->area_idx = MAPUI_AREA_RPD_B1;

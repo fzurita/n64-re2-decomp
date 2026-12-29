@@ -44,6 +44,7 @@
 #define ALLIGATOR_ESP_HEAD_GORE_B           0x00034000
 #define ALLIGATOR_ESP_HEAD_CHUNK            0x08024000
 #define ALLIGATOR_HEAD_BLAST_END_STEP       64
+#define ALLIGATOR_HEAD_BLAST_YAW_SCALE      16
 #define ALLIGATOR_ESP_ELEM_SCALE_A          0x2000
 #define ALLIGATOR_ESP_ELEM_SCALE_B          0x2800
 #define ALLIGATOR_ELEM_OFS_1_Y              (-400)
@@ -59,6 +60,7 @@
 #define ALLIGATOR_HEAD_GORE_FLAG_MASK       0x4A
 #define ALLIGATOR_HEAD_DETACH_ACTIVE        0x8000
 #define ALLIGATOR_HEAD_DETACH_TINT          0x202038
+#define ALLIGATOR_HEAD_DETACH_VEL_Y         (-10)
 #define ALLIGATOR_ESP_SPARK_BASE_SCALE      0x1800
 #define ALLIGATOR_ESP_SPARK_BANK_ID         0x06000000
 #define ALLIGATOR_SPARK_FX_DURATION         24
@@ -595,16 +597,16 @@ void alligator_update_head_blast_gore(AlligatorGoreWork *actor) {
         offset_vec.vx = ((s8)actor_rand_u8()) * 4 + ALLIGATOR_HEAD_BLAST_OFS_X;
         offset_vec.vy = ((s8)actor_rand_u8()) * 2;
         offset_vec.vz = ((s8)actor_rand_u8()) * 2 + ALLIGATOR_HEAD_BLAST_OFS_Z;
-        esp_spawn_basic(ALLIGATOR_ESP_HEAD_GORE_A, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &offset_vec);
+        esp_spawn_basic(ALLIGATOR_ESP_HEAD_GORE_A, ((s8)actor_rand_u8()) * ALLIGATOR_HEAD_BLAST_YAW_SCALE, &parts[7].world_mtx, &offset_vec);
         offset_vec.vx = ((s8)actor_rand_u8()) * 4 + ALLIGATOR_HEAD_BLAST_OFS_X;
         offset_vec.vy = ((s8)actor_rand_u8()) * 2;
         offset_vec.vz = ((s8)actor_rand_u8()) * 2 + ALLIGATOR_HEAD_BLAST_OFS_Z;
-        esp_spawn_basic(ALLIGATOR_ESP_HEAD_GORE_B, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &offset_vec);
+        esp_spawn_basic(ALLIGATOR_ESP_HEAD_GORE_B, ((s8)actor_rand_u8()) * ALLIGATOR_HEAD_BLAST_YAW_SCALE, &parts[7].world_mtx, &offset_vec);
         offset_vec.vx = ((s8)actor_rand_u8()) * 2 + ALLIGATOR_HEAD_BLAST_OFS_X;
         offset_vec.vy = ((s8)actor_rand_u8()) * 2;
         offset_vec.vz = ((s8)actor_rand_u8()) * 4 + ALLIGATOR_HEAD_BLAST_OFS_Z;
-        esp_spawn_basic(ALLIGATOR_ESP_HEAD_CHUNK, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &offset_vec);
-        esp_spawn_basic(ALLIGATOR_ESP_HEAD_CHUNK, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &offset_vec);
+        esp_spawn_basic(ALLIGATOR_ESP_HEAD_CHUNK, ((s8)actor_rand_u8()) * ALLIGATOR_HEAD_BLAST_YAW_SCALE, &parts[6].world_mtx, &offset_vec);
+        esp_spawn_basic(ALLIGATOR_ESP_HEAD_CHUNK, ((s8)actor_rand_u8()) * ALLIGATOR_HEAD_BLAST_YAW_SCALE, &parts[6].world_mtx, &offset_vec);
         break;
     }
     if (actor->fx_step == ALLIGATOR_HEAD_BLAST_END_STEP) {
@@ -673,7 +675,7 @@ void alligator_detach_head_part(AlligatorHeadActorView *actor, AlligatorHeadPart
     rot = actor->rot_y;
     part->detach_flags = ALLIGATOR_HEAD_DETACH_ACTIVE;
     part->vel_x = 0;
-    part->vel_y = -10;
+    part->vel_y = ALLIGATOR_HEAD_DETACH_VEL_Y;
     part->vel_z = 0;
     part->bounce_count = 0;
     part->tint_color = ALLIGATOR_HEAD_DETACH_TINT;

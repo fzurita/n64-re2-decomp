@@ -63,6 +63,7 @@ typedef enum SpiderlingAiSubState {
 #define SPIDERLING_BITE_BOUNCE_VEL      90
 #define SPIDERLING_HIT_EXTENT           10
 #define SPIDERLING_COL_RADIUS           20
+#define SPIDERLING_AI_WORK_WORDS        12
 
 typedef enum SpiderlingSpawnMode {
     SPIDERLING_SPAWN_HIDDEN = 0,
@@ -427,7 +428,7 @@ void spiderling_init(SpiderlingInitActor *work) {
     work->dmg_z = 0;
     work->dmg_y = 0;
     work->dmg_x = 0;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < SPIDERLING_AI_WORK_WORDS; i++) {
         work->ai_work.words[i] = 0;
     }
     work->anim_word = SPIDERLING_ANIM_INIT_WORD;

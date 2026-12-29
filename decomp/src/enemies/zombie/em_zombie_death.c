@@ -86,6 +86,15 @@
 #define ZMB_EVENT_WALK_TURN_SPD      0x24
 #define ZMB_REVIVE_HIT_RAD           200
 #define ZMB_REVIVE_HIT_H             350
+#define ZMB_ACID_PART_VEL_XZ         10
+#define ZMB_FALL_BLOOD_SIDE_FRAME_OFS 10
+#define ZMB_FALL_BLOOD_FRAME_END     16
+#define ZMB_HEADBLOW_RECOIL_BACK_VEL 450
+#define ZMB_HEADBLOW_RECOIL_FWD_VEL  250
+#define ZMB_HEADBLOW_BLOOD_FRAMES    10
+#define ZMB_ESP_RAND_YAW_STEP        16
+#define ZMB_HEADBLOW_FALL_SIDE_FRAME 15
+#define ZMB_HEADBLOW_FALL_BASE_FRAME 10
 
 enum ZombieFallSubState {
     ZOMBIE_FALL_INIT      = 0,
@@ -490,8 +499,8 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
                 p->acid_param = ZMB_ACID_MELT_PARAM;
                 p->acid_rx = 0;
                 p->acid_rz = 0;
-                p->acid_vx = 10;
-                p->acid_vz = 10;
+                p->acid_vx = ZMB_ACID_PART_VEL_XZ;
+                p->acid_vz = ZMB_ACID_PART_VEL_XZ;
                 p->tint_color = ZMB_ACID_TINT_RGB;
                 esp_spawn_basic(ZMB_ESP_ACID_SMOKE, actor->rot_y, &base[8].world_mtx, NULL);
                 actor->acid_melt_flag = 1;
@@ -509,7 +518,7 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
         actor->vel_x = ZMB_FALL_INIT_VEL_X;
     case ZOMBIE_FALL_PLAY_ANIM:
         if ((u8)(actor->blood_var % 3) != 0) {
-            if (actor->anim.b.b1 >= actor->fall_side * 10 + 4 && actor->anim.b.b1 <= actor->fall_side * 10 + 16) {
+            if (actor->anim.b.b1 >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.b.b1 <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
                 if (actor->anim.b.b1 & 1) {
                     p = &F5_PTR_GET(actor->parts, ZombieFallPart)[8];
                     vec.vx = p->joint_x;
@@ -712,7 +721,7 @@ typedef struct {
 } ZombieDeathActor;
 
 void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
-    s16 recoil_vel_tbl[2] = { -450, 250 };
+    s16 recoil_vel_tbl[2] = { -ZMB_HEADBLOW_RECOIL_BACK_VEL, ZMB_HEADBLOW_RECOIL_FWD_VEL };
     SVECTOR blood_pos;
     u8 fall_anim_tbl[2] = { 2, 1 };
 
@@ -743,7 +752,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             actor->zombie_flags |= ZMB_FLG_FALL_BACK;
         }
         actor->state.parts.sub_state = 1;
-        actor->blood_timer.s = 10;
+        actor->blood_timer.s = ZMB_HEADBLOW_BLOOD_FRAMES;
         actor->anim.word = ((4 - actor->blow_side) << 24) + ZMB_ANIM_BLEND_3;
         actor->vel_x = recoil_vel_tbl[actor->blow_side];
         actor->vel_z = 0;
@@ -761,7 +770,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             p->fx.gib.step_a = ZMB_GIB_STEP_A;
             p->fx.gib.gravity = ZMB_GIB_GRAVITY;
             p->blood_color = ZMB_HEAD_BLOOD_RGB;
-            esp_spawn_basic(ZMB_ESP_HEAD_BURST, (actor_rand_u8() & BYTE_MASK) * 16, base[8].world_mtx, NULL);
+            esp_spawn_basic(ZMB_ESP_HEAD_BURST, (actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP, base[8].world_mtx, NULL);
             esp_kill_by_bank_id(5, 3, base[8].world_mtx);
         }
 
@@ -841,8 +850,8 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         blood_pos.vx = 0;
         blood_pos.vy = -ZMB_BLOOD_OFS_Y_500;
         blood_pos.vz = 0;
-        esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * 16) - ((actor_rand_u8() & BYTE_MASK) * 16)), p->world_mtx, &blood_pos);
-        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) + ZMB_ESP_BLOOD_BURST_BASE) * 4) | ZMB_ESP_BANK_BLOOD_U, (actor_rand_u8() & BYTE_MASK) * 16, p->world_mtx, &blood_pos);
+        esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP) - ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP)), p->world_mtx, &blood_pos);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) + ZMB_ESP_BLOOD_BURST_BASE) * 4) | ZMB_ESP_BANK_BLOOD_U, (actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP, p->world_mtx, &blood_pos);
         sndmgr_queue_actor_sfx(ZMB_SFX_DIE_HEADBLOW, actor);
         actor_set_defeated_flag(actor);
         actor->vel_x = ZMB_FALL_INIT_VEL_X;
@@ -854,8 +863,8 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         if (actor->blood_timer.s != 0) {
             if (!(actor->blood_timer.u & 1)) {
                 ZombieDeathPart *p = F5_PTR_GET(actor->parts, ZombieDeathPart);
-                esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * 16) - ((actor_rand_u8() & BYTE_MASK) * 16)), p->world_mtx, &actor->vel_x);
-                esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * 16) - ((actor_rand_u8() & BYTE_MASK) * 16)), p->world_mtx, &actor->vel_x);
+                esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP) - ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP)), p->world_mtx, &actor->vel_x);
+                esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP) - ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP)), p->world_mtx, &actor->vel_x);
             }
             actor->blood_timer.s -= 1;
         }
@@ -865,7 +874,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             actor->state.parts.sub_state = 5;
             return;
         }
-        actor->anim.word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * 15 + 10) << 16) + ZMB_ANIM_BLEND_7;
+        actor->anim.word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * ZMB_HEADBLOW_FALL_SIDE_FRAME + ZMB_HEADBLOW_FALL_BASE_FRAME) << 16) + ZMB_ANIM_BLEND_7;
         actor->state.parts.sub_state = 3;
     case ZOMBIE_HEADBLOW_COLLAPSE:
         actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_FAST);
@@ -1034,7 +1043,7 @@ void zombie_die_back_fall(ZombieBackFallActor *actor, s32 anim_seq, s32 skel_dat
         actor->vel_z = 0;
     case ZOMBIE_BACKFALL_PLAY_ANIM:
         if (actor->state.b.b1 != WPN_BOWGUN) {
-            if (actor->anim.b.b1 >= actor->fall_side * 10 + 4 && actor->anim.b.b1 <= actor->fall_side * 10 + 16) {
+            if (actor->anim.b.b1 >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.b.b1 <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
                 if (actor->anim.b.b1 & 1) {
                     p = &F5_PTR_GET(actor->parts, ZombieBackFallPart)[8];
                     vec.vx = p->joint_x;

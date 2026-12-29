@@ -3,6 +3,9 @@
 #include "re2_constants.h"
 
 #define MSG_COLOR_SCALE               16
+#define MSG_DEC_RADIX                 10
+#define MSG_DEC_RADIX_U               10U
+#define MSG_VPRINTF_GUARD_SALT_LAST   10
 #define MSG_DRAW_FLAG_LARGE_FONT      0x0200
 #define MSG_DRAW_DEFAULT_STYLE        3
 #define MSG_DRAW_FLAG_COMMON_BANK     0x0400
@@ -243,13 +246,13 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             width = 0;
             goto chk_digit;
         digit_loop:
-            width *= 10;
+            width *= MSG_DEC_RADIX;
             t_ch = *fmt++;
             t_w = width - '0';
             width = t_w + t_ch;
             c = *fmt;
         chk_digit:
-            if ((u32)(c - '0') < 10U) {
+            if ((u32)(c - '0') < MSG_DEC_RADIX_U) {
                 goto digit_loop;
             }
             switch (*fmt++) {
@@ -270,8 +273,8 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
                 abs_n = val * sign;
                 digits = 1;
                 a2v = 1;
-                while (abs_n / a2v >= 10) {
-                    a2v *= 10;
+                while (abs_n / a2v >= MSG_DEC_RADIX) {
+                    a2v *= MSG_DEC_RADIX;
                     digits++;
                 }
                 if (width != 0) {
@@ -298,9 +301,9 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
                     if (width != 0) {
                         do {
                             s32 q = val / a2v;
-                            s32 d = (q % 10) * sign;
+                            s32 d = (q % MSG_DEC_RADIX) * sign;
                             val %= a2v;
-                            a2v /= 10;
+                            a2v /= MSG_DEC_RADIX;
                             *out++ = tbl[d];
                             width--;
                         } while (width != 0);
@@ -308,9 +311,9 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
                 } else {
                     do {
                         s32 q = val / a2v;
-                        s32 d = (q % 10) * sign;
+                        s32 d = (q % MSG_DEC_RADIX) * sign;
                         val %= a2v;
-                        a2v /= 10;
+                        a2v /= MSG_DEC_RADIX;
                         *out++ = tbl[d];
                         digits--;
                     } while (digits != 0);
@@ -347,7 +350,7 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 7);
             val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 8);
             val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 9);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 10);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ MSG_VPRINTF_GUARD_SALT_LAST);
             } while (0);
             width = val;
             width = width ^ 1;

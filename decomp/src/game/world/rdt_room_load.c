@@ -28,6 +28,22 @@
 #define RDT_ENEMY_INIT_SUB_MASK       0xFF00
 #define RDT_ENEMY_INIT_SUB_BIAS       0x100
 #define RDT_ENEMY_INIT_RTN_BASE       0x04000000
+#define RDT_ACTOR_PTR_SLOT_COUNT      33
+#define RDT_OBJ_WORK_SLOT_COUNT       32
+#define RDT_PL_ID_SPECIAL_MIN         12
+#define RDT_SCEN_FLAG_COSTUME_ALT     15
+#define RDT_PL_ID_LEON_ALT_COSTUME    10
+#define RDT_PL_ID_PARTNER_A           14
+#define RDT_PL_ID_PARTNER_B           15
+#define RDT_RID_CLEAR_COUNT           30
+#define RDT_MAX_FALLBACK_CUTS         16
+#define RDT_FALLBACK_CAM_EYE_COORD    1000
+#define RDT_FALLBACK_CAM_AT_COORD     100
+#define RDT_FALLBACK_SCA_HDR_TAIL     12
+#define RDT_FALLBACK_RVD_MIN_COORD    (-25000)
+#define RDT_FALLBACK_RVD_MAX_COORD    (-21000)
+#define RDT_FALLBACK_LIGHT_POS        1500
+#define RDT_FALLBACK_LIGHT_RADIUS     2000
 
 typedef struct {
     u8 be_flg;
@@ -323,7 +339,7 @@ void rdt_room_load_all(void) {
     STEP();
     F5_PTR_SET(g->actor_list_end, F5_PTR_CELL(void), &g->actor_ptrs[1]);
     g->active_em_count = 0;
-    i = 33;
+    i = RDT_ACTOR_PTR_SLOT_COUNT;
     p_arr = &g->actor_ptrs[0];
     do {
         F5_PTR_SET(*p_arr++, void, &g->dummy_actor_buf[0]);
@@ -335,12 +351,12 @@ void rdt_room_load_all(void) {
     do {
         g->obj_works[i].flags = 0;
         i++;
-    } while (i < 32);
+    } while (i < RDT_OBJ_WORK_SLOT_COUNT);
     STEP();
     if (pl->pl_id != g->pl_id) {
         u32 old_pl;
         u32 next_pl;
-        if (g->pl_id < 12) {
+        if (g->pl_id < RDT_PL_ID_SPECIAL_MIN) {
             if (g->pl_id & 1) {
                 if (bitflag_test(g->flags, 6) != 0) {
                     g->pl_id = 9;
@@ -349,8 +365,8 @@ void rdt_room_load_all(void) {
                 if (bitflag_test(g->flags, 5) != 0) {
                     g->pl_id = 8;
                 }
-                if (bitflag_test(g->flags, 15) != 0) {
-                    g->pl_id = 10;
+                if (bitflag_test(g->flags, RDT_SCEN_FLAG_COSTUME_ALT) != 0) {
+                    g->pl_id = RDT_PL_ID_LEON_ALT_COSTUME;
                 }
             }
         }
@@ -360,14 +376,14 @@ void rdt_room_load_all(void) {
         pl_init_model_and_state(pl);
         next_pl = (u16)g->pl_id;
         pl->state_word = 0;
-        if (next_pl == 14 || next_pl == 15) {
+        if (next_pl == RDT_PL_ID_PARTNER_A || next_pl == RDT_PL_ID_PARTNER_B) {
             g->saved_player_hp = g->player.hp;
             g->saved_equip_slot = g->player.equip_slot;
             g->saved_equip_item = g->player.equip_item;
             g->player.equip_slot = 0;
             g->player.equip_item = 0;
             g->player.hp = g->player.max_hp;
-        } else if (old_pl >= 12) {
+        } else if (old_pl >= RDT_PL_ID_SPECIAL_MIN) {
             g->player.hp = g->saved_player_hp;
             g->player.equip_slot = g->saved_equip_slot;
             g->player.equip_item = g->saved_equip_item;
@@ -387,7 +403,7 @@ void rdt_room_load_all(void) {
     ptr = F5_PTR_GET(g->rdt_end, u8);
     camutil_zero_words(F5_PTR_GET(g->rdt, RdtHdr), RDT_HDR_ZERO_WORDS);
     F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry, F5_PTR_GET(g->rdt, RdtHdr)->rid_buf);
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < RDT_RID_CLEAR_COUNT; i++) {
     }
     F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].end_flag = 0;
     STEP();
@@ -397,7 +413,7 @@ void rdt_room_load_all(void) {
         RidEntry *rid = F5_PTR_GET(g->rdt, RdtHdr)->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
         camutil_zero_words(ptr, RDT_HDR_ZERO_WORDS);
-        for (F5_PTR_GET(g->rdt, RdtHdr)->nCut = 0; F5_PTR_GET(g->rdt, RdtHdr)->nCut < 16; F5_PTR_GET(g->rdt, RdtHdr)->nCut++) {
+        for (F5_PTR_GET(g->rdt, RdtHdr)->nCut = 0; F5_PTR_GET(g->rdt, RdtHdr)->nCut < RDT_MAX_FALLBACK_CUTS; F5_PTR_GET(g->rdt, RdtHdr)->nCut++) {
             if (F5_PTR_GET(g->cam_cut_flags, RdtCamCutRow)[g->room][F5_PTR_GET(g->rdt, RdtHdr)->nCut] == 8) {
                 break;
             }
@@ -407,8 +423,8 @@ void rdt_room_load_all(void) {
             rid->end_flag = 0;
             rid->fov = RDT_DEFAULT_CAM_FOV;
             for (j = 0; j < 3; j++) {
-                rid->v1[j] = 1000;
-                rid->v2[j] = 100;
+                rid->v1[j] = RDT_FALLBACK_CAM_EYE_COORD;
+                rid->v2[j] = RDT_FALLBACK_CAM_AT_COORD;
             }
             rid++;
         }
@@ -446,7 +462,7 @@ void rdt_room_load_all(void) {
     } else {
         ptr += 4;
         *(s32 *)ptr = 1;
-        ptr += 12;
+        ptr += RDT_FALLBACK_SCA_HDR_TAIL;
     }
     STEP();
     if (F5_PTR_ADDR(ptr) & 7) {
@@ -468,14 +484,14 @@ void rdt_room_load_all(void) {
                 p->floor_id = INVALID_IDX_U8;
                 p->from_cut = i;
                 p->to_cut = k;
-                p->x1 = -25000;
-                p->z1 = -25000;
-                p->x2 = -25000;
-                p->z2 = -21000;
-                p->x3 = -21000;
-                p->z3 = -21000;
-                p->x4 = -21000;
-                p->z4 = -25000;
+                p->x1 = RDT_FALLBACK_RVD_MIN_COORD;
+                p->z1 = RDT_FALLBACK_RVD_MIN_COORD;
+                p->x2 = RDT_FALLBACK_RVD_MIN_COORD;
+                p->z2 = RDT_FALLBACK_RVD_MAX_COORD;
+                p->x3 = RDT_FALLBACK_RVD_MAX_COORD;
+                p->z3 = RDT_FALLBACK_RVD_MAX_COORD;
+                p->x4 = RDT_FALLBACK_RVD_MAX_COORD;
+                p->z4 = RDT_FALLBACK_RVD_MIN_COORD;
                 p++;
                 sz += sizeof(RvdCamZoneEntry);
             }
@@ -502,11 +518,11 @@ void rdt_room_load_all(void) {
                 F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
                 F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
                 F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][0] = 1500;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][1] = 1500;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][2] = 1500;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][0] = RDT_FALLBACK_LIGHT_POS;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][1] = RDT_FALLBACK_LIGHT_POS;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][2] = RDT_FALLBACK_LIGHT_POS;
                 F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_radius[k] = 2000;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_radius[k] = RDT_FALLBACK_LIGHT_RADIUS;
             }
             ptr += RDT_LIT_ENTRY_SIZE;
             i++;

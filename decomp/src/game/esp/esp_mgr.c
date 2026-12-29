@@ -1265,7 +1265,7 @@ s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, void *src_mtx) {
     u32 i;
 
     if (src_mtx != NULL) {
-        for (i = 0; i < 96; i++) {
+        for (i = 0; i < ESP_SLOT_COUNT; i++) {
             if (((EspKillBankSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspKillBankSlot *)g_esp_slot_pool)[i].seq_id == seq_id && F5_PTR_GET(((EspKillBankSlot *)g_esp_slot_pool)[i].src_mtx, void) == src_mtx) {
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].sub_cmd_id = 0;
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].cmd_id = 0;
@@ -1273,7 +1273,7 @@ s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, void *src_mtx) {
             }
         }
     } else {
-        for (i = 0; i < 96; i++) {
+        for (i = 0; i < ESP_SLOT_COUNT; i++) {
             if (((EspKillBankSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspKillBankSlot *)g_esp_slot_pool)[i].seq_id == seq_id) {
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].sub_cmd_id = 0;
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].cmd_id = 0;
@@ -1287,7 +1287,7 @@ s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, void *src_mtx) {
 s32 esp_kill_by_tag(s32 tag_id) {
 
     EspKillTagSlot *end = (EspKillTagSlot *)g_esp_work_pool_end;
-    EspKillTagSlot *p = end - 96;
+    EspKillTagSlot *p = end - ESP_SLOT_COUNT;
     do {
         p++;
         if (p->tag_id == tag_id) {
@@ -1302,7 +1302,7 @@ s32 esp_kill_by_tag(s32 tag_id) {
 void esp_kill_non_persistent(void) {
 
     EspKillNonPersistSlot *end = (EspKillNonPersistSlot *)g_esp_work_pool_end;
-    EspKillNonPersistSlot *p = end - 96;
+    EspKillNonPersistSlot *p = end - ESP_SLOT_COUNT;
 
     do {
         s32 clear;
@@ -1331,7 +1331,7 @@ void esp_kill_all(void) {
     EspKillAllSlot *p;
     EspKillAllSlot *end = (EspKillAllSlot *)g_esp_work_pool_end;
 
-    p = end - 96;
+    p = end - ESP_SLOT_COUNT;
     do {
         p++;
         p->sub_cmd_id = 0;
@@ -1350,14 +1350,14 @@ s32 esp_set_cmd_by_bank_id(u8 bank_id, u8 seq_id, s8 cmd_id, s32 src_mtx_addr) {
                 ((EspSetCmdSlot *)g_esp_slot_pool)[i].cmd_id = cmd_id;
             }
             i++;
-        } while (i < 96);
+        } while (i < ESP_SLOT_COUNT);
     } else {
         do {
             if (((EspSetCmdSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspSetCmdSlot *)g_esp_slot_pool)[i].seq_id == seq_id) {
                 ((EspSetCmdSlot *)g_esp_slot_pool)[i].cmd_id = cmd_id;
             }
             i++;
-        } while (i < 96);
+        } while (i < ESP_SLOT_COUNT);
     }
     return 0;
 }
@@ -1380,7 +1380,7 @@ s32 esp_set_scale_param_by_bank(u8 bank_id, u8 seq_id, s16 scale_param, s8 scale
                 ((EspSetScaleSlot *)g_esp_slot_pool)[i].scale_flags = scale_flags;
             }
             i++;
-        } while (i < 96);
+        } while (i < ESP_SLOT_COUNT);
     } else {
         do {
             if (((EspSetScaleSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspSetScaleSlot *)g_esp_slot_pool)[i].seq_id == seq_id) {
@@ -1388,7 +1388,7 @@ s32 esp_set_scale_param_by_bank(u8 bank_id, u8 seq_id, s16 scale_param, s8 scale
                 ((EspSetScaleSlot *)g_esp_slot_pool)[i].scale_flags = scale_flags;
             }
             i++;
-        } while (i < 96);
+        } while (i < ESP_SLOT_COUNT);
     }
     return 0;
 }

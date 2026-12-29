@@ -48,6 +48,12 @@
 #define ZOMBIE_SHOVE_INIT_VEL       0x190
 #define ZOMBIE_SHOVE_DECEL          0x1E
 #define ZOMBIE_SHOVE_ALT_FRAME_BASE 0x14
+#define ZOMBIE_SHOVE_ANIM_BACK_ALT  13
+#define ZOMBIE_CRAWL_FALL_FRAME_BASE 10
+#define ZOMBIE_PART_R_SHIN          10
+#define ZOMBIE_PART_L_THIGH         12
+#define ZOMBIE_PART_L_SHIN          13
+#define ZOMBIE_PART_EXTRA_16        16
 #define ZOMBIE_STAGGER_BASE         0x10
 #define ZOMBIE_LOW_AIM_CLEAR_MASK   0x0C000000
 #define ZOMBIE_LOW_AIM_KEEP_MASK    0xF3FFFFFF
@@ -709,7 +715,7 @@ void zombie_shove_back_check(void) {
 }
 
 void zombie_shove_back_update(Work *zombie, s32 anim_tbl, s32 anim_data) {
-    u8 tbl1[2][2] = { { 3, 3 }, { 4, 13 } };
+    u8 tbl1[2][2] = { { 3, 3 }, { 4, ZOMBIE_SHOVE_ANIM_BACK_ALT } };
     Arr6 tbl2 = k_zombie_shove_anim_tbl;
 
     switch (zombie->st.b.step) {
@@ -747,7 +753,7 @@ void zombie_shove_back_update(Work *zombie, s32 anim_tbl, s32 anim_data) {
                 if (zombie->shove_variant != 0) {
                     zombie->status_bits |= ZOMBIE_STATUS_BACK_DOWN;
                 }
-                zombie->anim_seq.w = (tbl2.b[zombie->shove_variant] << 24) + ((zombie->shove_variant * 5 + 10) << 16) + ZOMBIE_ANIM_BLEND_15;
+                zombie->anim_seq.w = (tbl2.b[zombie->shove_variant] << 24) + ((zombie->shove_variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15;
                 zombie->st.b.step = 1;
                 zombie->posture_mode = 0;
                 zombie->shove_dir = 0;
@@ -1013,13 +1019,13 @@ void zombie_respawn_reset_update(ZombieRespawnActor *actor, s32 anim_tbl, s32 an
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
         p = F5_PTR_GET(actor->parts, Part178) + 9;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = F5_PTR_GET(actor->parts, Part178) + 10;
+        p = F5_PTR_GET(actor->parts, Part178) + ZOMBIE_PART_R_SHIN;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = F5_PTR_GET(actor->parts, Part178) + 12;
+        p = F5_PTR_GET(actor->parts, Part178) + ZOMBIE_PART_L_THIGH;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = F5_PTR_GET(actor->parts, Part178) + 13;
+        p = F5_PTR_GET(actor->parts, Part178) + ZOMBIE_PART_L_SHIN;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = F5_PTR_GET(actor->parts, Part178) + 16;
+        p = F5_PTR_GET(actor->parts, Part178) + ZOMBIE_PART_EXTRA_16;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
     }
     p = F5_PTR_GET(actor->parts, Part178);

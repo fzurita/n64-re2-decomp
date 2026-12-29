@@ -1,5 +1,6 @@
 /* game/world/screen_quake.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
 
 typedef struct {
     u8 pad[0x19A5C];
@@ -39,7 +40,7 @@ void screen_quake_apply_vi_offset(s32 intensity) {
     VideoModeEntry *base;
     VideoModeEntry *l;
 
-    idx = (g_quake_state.step_idx + 1) & 0xF;
+    idx = (g_quake_state.step_idx + 1) & BIT_MASK_4;
     g_quake_state.step_idx = idx;
     off = idx * 2;
     if (intensity == 1) {

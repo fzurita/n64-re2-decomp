@@ -29,6 +29,7 @@
 #define ESP_FLAME_GROW_X_NUM        1009
 #define ESP_FLAME_GROW_Y_NUM        1002
 #define ESP_FLAME_SHRINK_TIMER_BASE 90
+#define ESP_FLAME_SHRINK_TIMER_MOD_U 11U
 #define ESP_FLAME_GROW_TIMER_BASE   30
 #define ESP_SMOKE_SCALE_OFFSET      0xB00
 #define ESP_SPAWN_SMOKE_TRAIL       0x03090000
@@ -102,6 +103,7 @@
 #define ESP_SUB_SPARK_ARC           0x1D
 #define ESP_SPARK_ARC_INIT_VX       0xB4
 #define ESP_SPARK_ARC_ACC_BASE      0xF6
+#define ESP_SPARK_ARC_ACC_MOD_U     11U
 #define ESP_SPARK_ARC_TIMER_BASE    0x26
 
 typedef enum EspFlameLifePhase {
@@ -697,7 +699,7 @@ void esp_cmd_fire_flame_lifecycle(void) {
             return;
         }
         F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase = ESP_FLAME_PHASE_SHRINK;
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer = (u8)((u8)actor_rand_u8() % 11U) + ESP_FLAME_SHRINK_TIMER_BASE;
+        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer = (u8)((u8)actor_rand_u8() % ESP_FLAME_SHRINK_TIMER_MOD_U) + ESP_FLAME_SHRINK_TIMER_BASE;
         return;
     case ESP_FLAME_PHASE_BURN:
         if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer != 0) {
@@ -1158,7 +1160,7 @@ void esp_cmd_init_spark_arc(void) {
     F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->cmd_id = ESP_CMD_SPARK_ARC;
     F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->sub_cmd_id = ESP_SUB_SPARK_ARC;
     F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->vel_x = ESP_SPARK_ARC_INIT_VX;
-    F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->acc_x = ESP_SPARK_ARC_ACC_BASE - ((actor_rand_u8() & BYTE_MASK) % 11U);
+    F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->acc_x = ESP_SPARK_ARC_ACC_BASE - ((actor_rand_u8() & BYTE_MASK) % ESP_SPARK_ARC_ACC_MOD_U);
     F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->phase_timer = (actor_rand_u8() & 7) + ESP_SPARK_ARC_TIMER_BASE;
     F5_PTR_GET(g_esp_cur_slot, EspSparkArcSlot)->sfx_or_flg &= ~1;
 }

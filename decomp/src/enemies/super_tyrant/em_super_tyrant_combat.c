@@ -163,6 +163,11 @@
 #define ST_ESP_TAG_ROCKET_MID      0x81
 #define ST_ESP_TAG_ROCKET_CLOSE    0x82
 #define ST_ESP_TAG_FIRE_BASE       0x90
+#define ST_ESP_TAG_FIRE_10         (ST_ESP_TAG_FIRE_BASE + 10)
+#define ST_ESP_TAG_FIRE_11         (ST_ESP_TAG_FIRE_BASE + 11)
+#define ST_ESP_TAG_FIRE_12         (ST_ESP_TAG_FIRE_BASE + 12)
+#define ST_ESP_TAG_FIRE_13         (ST_ESP_TAG_FIRE_BASE + 13)
+#define ST_ESP_TAG_FIRE_14         (ST_ESP_TAG_FIRE_BASE + 14)
 
 #define ST_SFX_ROCKET_FIRE         0x01000001
 #define ST_SFX_ROCKET_EXPLODE_A    0x010A0001
@@ -1376,11 +1381,11 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 7);
         esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 8);
         esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 9);
-        esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 10);
-        esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 11);
-        esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 12);
-        esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 13);
-        esp_kill_by_tag(ST_ESP_TAG_FIRE_BASE + 14);
+        esp_kill_by_tag(ST_ESP_TAG_FIRE_10);
+        esp_kill_by_tag(ST_ESP_TAG_FIRE_11);
+        esp_kill_by_tag(ST_ESP_TAG_FIRE_12);
+        esp_kill_by_tag(ST_ESP_TAG_FIRE_13);
+        esp_kill_by_tag(ST_ESP_TAG_FIRE_14);
         rom_voice_play(0, 3);
         ((GameState *)g_game_state)->s18000.status_flg |= ST_STATUS_FLG_GIB_BURST;
         super_tyrant_init_gibs(work);

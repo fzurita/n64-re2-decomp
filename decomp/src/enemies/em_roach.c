@@ -73,6 +73,8 @@
 #define ROACH_ESP_HIT_ACID_SCALE       0x0800
 #define ROACH_ESP_HIT_FIRE_SCALE       0x1300
 #define ROACH_PART_GORE_FLAG_MASK      0x4A
+#define ROACH_RAND_YAW_STEP            16
+#define ROACH_PART_GORE_ROT_VEL_Y      10
 
 typedef struct {
     s16 part_idx;
@@ -711,7 +713,7 @@ void roach_init(RoachInitWork *roach, s32 skel_data, s32 anim_data) {
     roach->col_floor = 1;
     roach->sight_range = ROACH_SIGHT_RANGE;
     em_util_reset_local_rot_mtx(roach);
-    roach->rot_y = (actor_rand_u8() & BYTE_MASK) * 16;
+    roach->rot_y = (actor_rand_u8() & BYTE_MASK) * ROACH_RAND_YAW_STEP;
     roach->rot_z = 0;
     roach_snap_to_pipe((RoachCrawlWork *)roach);
     roach->be_flg |= ROACH_BE_FLAG_ACTIVE_MASK;
@@ -1366,7 +1368,7 @@ void roach_update_part_flags(RoachPartFlagActor *actor, RoachPartFlagPart *part)
     rot = actor->rot_y;
     part->ang_acc_y = 0;
     part->rot_vel_z = 0;
-    part->rot_vel_y = -10;
+    part->rot_vel_y = -ROACH_PART_GORE_ROT_VEL_Y;
     part->ang_acc_x = 0;
     part->ang_acc_z = 0;
     part->rot_vel_x = (s16)(rot + ANGLE_180);

@@ -82,6 +82,10 @@
 #define OMODEL_LCG_MUL              0x41C64E6D
 #define OMODEL_LCG_ADD              0x3039
 #define OMODEL_SHATTER_NORM_LIMIT   0x80
+#define OMODEL_CUTS_PER_ROOM        16
+#define OMODEL_VTX_STRIDE_BYTES     16
+#define OMODEL_TRI_VTX_S16_STRIDE   24
+#define OMODEL_SHATTER_INIT_VEL_Y   (-10)
 
 typedef struct {
     s32 x;
@@ -2211,7 +2215,7 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
     e->mesh_flags = -1;
     e->part_tex_b = tex_b;
     p = k_omodel_slot_preset_table;
-    key = ((((OmodelInitGameState *)g_game_state)->stage_no + 1) << 12) + (((OmodelInitGameState *)g_game_state)->room_no * 16);
+    key = ((((OmodelInitGameState *)g_game_state)->stage_no + 1) << 12) + (((OmodelInitGameState *)g_game_state)->room_no * OMODEL_CUTS_PER_ROOM);
     F5_PTR_SET(e->uv_scroll_cfg, s16, NULL);
     while (p[0] != -1) {
         if (p[0] == key && slot_idx == p[1]) {
@@ -2230,7 +2234,7 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
 
         F5_PTR_SET(sub->active_prim, OmodelInitPrim, s0);
         if (e->vtx_buf != 0) {
-            memcpy(F5_PTR(void, e->vtx_buf), F5_PTR_GET(s0->verts, OmodelScrollVtx), s0->vtx_count * 16);
+            memcpy(F5_PTR(void, e->vtx_buf), F5_PTR_GET(s0->verts, OmodelScrollVtx), s0->vtx_count * OMODEL_VTX_STRIDE_BYTES);
         }
         i = s0->vtx_count;
         vp = F5_PTR_GET(s0->verts, OmodelScrollVtx);
@@ -2561,7 +2565,7 @@ void omodel_render_all(void) {
                         p[0] = v0;
                         p[8] = v1;
                         p[16] = v2;
-                        p += 24;
+                        p += OMODEL_TRI_VTX_S16_STRIDE;
                         n -= 3;
                     }
                 }
@@ -2785,7 +2789,7 @@ void omodel_start_shatter(OmodelShatterObj *omodel) {
     sub->tint_color = OMODEL_SHATTER_TINT_COLOR;
     do { do { sub->shatter_yaw = tmp + ANGLE_180; } while (0); } while (0);
     sub->shatter_flags = OMODEL_SHATTER_INIT_FLAGS;
-    sub->shatter_vel_y = -10;
+    sub->shatter_vel_y = OMODEL_SHATTER_INIT_VEL_Y;
     mdl = F5_PTR_GET(sub->model_hdr, OmodelShatterModel);
     mesh = F5_PTR_GET(mdl->meshes, OmodelShatterMesh);
     if (omodel->vtx_buf == 0 || mesh == NULL) {

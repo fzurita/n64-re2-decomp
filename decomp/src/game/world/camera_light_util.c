@@ -17,6 +17,10 @@
 #define BSWAP_MID_BYTE_MASK       0xFF00
 #define BSWAP_SHIFT_16            16
 #define BSWAP_SHIFT_24            24
+#define MDL_OBJ_ENTRY_BYTES       16
+#define MDL_MESH_PART_BYTES       16
+#define MDL_VTX_ENTRY_BYTES       16
+#define MDLUTIL_CLONE_SCHED_GUARD(addr, entry_ptr) if (((u32)(addr) << 1) & 1U) { s32 t = (s32)(addr); t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return F5_PTR(void, t + (s32)F5_PTR_ADDR(entry_ptr)); }
 
 typedef struct {
     F5_PTR_CELL(void) vtx_ptr;
@@ -463,16 +467,16 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
         MdlCloneObjEntry *new_entries;
         MdlCloneObjEntry *src_entries;
 
-        if (((u32)buf_addr << 1) & 1U) { s32 t = (s32)buf_addr; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return F5_PTR(void, t + (s32)F5_PTR_ADDR(entry)); }
+        MDLUTIL_CLONE_SCHED_GUARD(buf_addr, entry)
         buf_addr = (buf_addr + 7) & ~7;
         new_hdr = F5_PTR(MdlCloneFileHdr, buf_addr);
         src_entries = F5_PTR_GET(hdr->entries, MdlCloneObjEntry);
         *new_hdr = *hdr;
         buf_addr = (F5_PTR_ADDR(new_hdr + 1) + 7) & ~7;
         new_entries = F5_PTR(MdlCloneObjEntry, buf_addr);
-        memcpy(new_entries, src_entries, hdr->cnt * 16);
+        memcpy(new_entries, src_entries, hdr->cnt * MDL_OBJ_ENTRY_BYTES);
         cnt = new_hdr->cnt;
-        buf_addr += hdr->cnt * 16;
+        buf_addr += hdr->cnt * MDL_OBJ_ENTRY_BYTES;
         F5_PTR_SET(new_hdr->entries, MdlCloneObjEntry, new_entries);
         while (1) {
             cnt--;
@@ -487,13 +491,13 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
                 sub_cnt = new_entries->sub_count;
                 src_sub = F5_PTR_GET(new_entries->subs, MdlCloneMeshPart);
                 F5_PTR_SET(new_entries->subs, MdlCloneMeshPart, sub);
-                buf_addr += sub_cnt * 16;
-                memcpy(sub, src_sub, sub_cnt * 16);
+                buf_addr += sub_cnt * MDL_MESH_PART_BYTES;
+                memcpy(sub, src_sub, sub_cnt * MDL_MESH_PART_BYTES);
                 for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
                     buf_addr = (buf_addr + 7) & ~7;
-                    memcpy(F5_PTR(void, buf_addr), F5_PTR_GET(sub->vtx_data, void), sub->vtx_count * 16);
+                    memcpy(F5_PTR(void, buf_addr), F5_PTR_GET(sub->vtx_data, void), sub->vtx_count * MDL_VTX_ENTRY_BYTES);
                     F5_PTR_SET(sub->vtx_data, void, F5_PTR(void, buf_addr));
-                    buf_addr += sub->vtx_count * 16;
+                    buf_addr += sub->vtx_count * MDL_VTX_ENTRY_BYTES;
                     sub++;
                 }
             }

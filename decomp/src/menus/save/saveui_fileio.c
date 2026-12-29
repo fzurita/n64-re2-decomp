@@ -13,6 +13,8 @@
 #define SAVEUI_PROBE_MAX_RETRIES       8
 #define SAVEUI_PROBE_ERR_UNFORMATTED   3
 #define SAVEUI_READ_DIR_RETRIES        3
+#define SAVEUI_DECIMAL_BASE            10
+#define SAVEUI_PORT_CHANNEL_STRIDE     16
 
 typedef struct {
     s32 type;
@@ -93,7 +95,7 @@ s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 ga
     F5_PTR_SET(g_saveui_fileio_param.data_buf, void, dst_buf);
     F5_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
     if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
-        s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * 10 + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
+        s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * SAVEUI_DECIMAL_BASE + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
         u8 *base_p = (u8 *)g_saveui_sram_slot_bodies;
         memcpy(dst_buf, F5_PTR(void, (idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)F5_PTR_ADDR(base_p)), g_saveui_fileio_param.nbytes);
         osSendMesg(F5_PTR_GET(g_saveui_fileio_param.reply_mq, void), 0, 0);
@@ -153,7 +155,7 @@ s32 saveui_read_device_dir(s32 port) {
 
     saveui_clear_events_noop();
     do {
-        if (saveui_req_read_dir(port * 16) != 0) {
+        if (saveui_req_read_dir(port * SAVEUI_PORT_CHANNEL_STRIDE) != 0) {
             res = saveui_wait_pak_result();
             if (res == 0) {
                 return 0;

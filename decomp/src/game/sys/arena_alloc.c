@@ -7,6 +7,8 @@ enum ArenaAlignMode {
     ARENA_ALIGN_CACHE_MASK = 3
 };
 
+#define ARENA_ALIGN_CACHE_BITS 14U
+
 extern s32 g_rdram_arena_top_addr;
 extern s32 g_rdram_arena_bot_addr;
 extern u32 g_arena_align_mode;
@@ -42,7 +44,7 @@ void *arena_alloc_top_down(s32 size) {
         g_arena_top_cursor &= ~7U;
         break;
     case ARENA_ALIGN_CACHE_MASK:
-        g_arena_top_cursor &= ~14U;
+        g_arena_top_cursor &= ~ARENA_ALIGN_CACHE_BITS;
         break;
     }
     ret = F5_PTR(void, g_arena_top_cursor);

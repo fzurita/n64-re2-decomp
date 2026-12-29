@@ -130,6 +130,19 @@
 #define STATDRAW_BOX_QTY_DY_UP           (-0x26)
 #define STATDRAW_EQUIP_QTY_SINGLE_X_OFS  0x14
 #define STATDRAW_EQUIP_QTY_BOXMODE_X_OFS 0x36
+#define STATDRAW_BOX_ROW_SPRT_BASE_IDX   20
+#define STATDRAW_BOX_FRAME_SPRT_COUNT    16
+#define STATDRAW_QTY_INV_SLOT_COUNT      13
+#define STATDRAW_QTY_PERCENT_GLYPH_IDX   10
+#define STATDRAW_QTY_BOX_SCROLL_POS_IDX  12
+#define STATDRAW_QTY_BOX_ROW_POS_BASE    13
+#define STATDRAW_DEC_HUNDREDS            100
+#define STATDRAW_DEC_BASE                10
+#define STATDRAW_PORTRAIT_PL_SPRT_COUNT  13
+#define STATDRAW_PORTRAIT_PT_SPRT_COUNT  10
+#define STATDRAW_MSG_BOX_SPRT_COUNT      17
+#define STATDRAW_FILE_ARROW_UV_STEP      16
+#define STATDRAW_FILE_ROW_SLOT_STRIDE    10
 
 /* File viewer, text, slide, and 3D carousel constants */
 #define STATDRAW_ASCII_CR                0xD
@@ -1356,10 +1369,10 @@ void statdraw_render_itembox_panel(void) {
     i = 5;
     do {
         i--;
-        prim_set_xy0(spr, k_itembox_panel_sprite_pos[20 - i].x + bx, k_itembox_panel_sprite_pos[20 - i].y + by + (((m->box_scroll_top + i) & STATDRAW_BOX_SLOT_MASK) * 2));
+        prim_set_xy0(spr, k_itembox_panel_sprite_pos[STATDRAW_BOX_ROW_SPRT_BASE_IDX - i].x + bx, k_itembox_panel_sprite_pos[STATDRAW_BOX_ROW_SPRT_BASE_IDX - i].y + by + (((m->box_scroll_top + i) & STATDRAW_BOX_SLOT_MASK) * 2));
         spr++;
     } while (i != 0);
-    i = 16;
+    i = STATDRAW_BOX_FRAME_SPRT_COUNT;
     do {
         i--;
         prim_set_xy0(spr++, k_itembox_panel_sprite_pos[i].x + bx, k_itembox_panel_sprite_pos[i].y + by);
@@ -2057,7 +2070,7 @@ void statdraw_render_all_qty_counts(void) {
     }
     menu = (StatQtyWork *)g_stat_work;
     info = F5_PTR_ADDR(g_stat_item_attr_tbl);
-    i = 13;
+    i = STATDRAW_QTY_INV_SLOT_COUNT;
     s4 = 0;
     for (; i != 0; ) {
         i--;
@@ -2065,7 +2078,7 @@ void statdraw_render_all_qty_counts(void) {
         t0 = F5_PTR(StatQtyItemAttr, (s0->id << 3) + info);
         a3 = 0;
         if (t0->display_flags & STATDRAW_ITEM_ATTR_PERCENT_FLAG) {
-            a3 = 10;
+            a3 = STATDRAW_QTY_PERCENT_GLYPH_IDX;
         }
         if (s0->flg == 2) {
             a1 += STATDRAW_QTY_SLOT_STRIDE;
@@ -2081,7 +2094,7 @@ void statdraw_render_all_qty_counts(void) {
         t0 = F5_PTR(StatQtyItemAttr, (s0->id << 3) + info);
         a3 = 0;
         if (t0->display_flags & STATDRAW_ITEM_ATTR_PERCENT_FLAG) {
-            a3 = 10;
+            a3 = STATDRAW_QTY_PERCENT_GLYPH_IDX;
         }
         if (s0->flg == 0) {
             s4 = STATDRAW_EQUIP_QTY_SINGLE_X_OFS;
@@ -2107,10 +2120,10 @@ void statdraw_render_all_qty_counts(void) {
         t0 = F5_PTR(StatQtyItemAttr, (s0->id << 3) + info);
         a3 = 0;
         if (t0->display_flags & STATDRAW_ITEM_ATTR_PERCENT_FLAG) {
-            a3 = 10;
+            a3 = STATDRAW_QTY_PERCENT_GLYPH_IDX;
         }
         if (mode == 2 || mode == 3) {
-            a1 = (u8 *)statdraw_emit_qty_digits((StatQtyDigitSprt *)a1, s0->cnt, ((k_statdraw_qty_digit_pos[i + 12].x + menu->grid_x) << 16) + (menu->grid_y + menu->box_scroll_ofs + s7), (a3 << 16) | t0->display_flags);
+            a1 = (u8 *)statdraw_emit_qty_digits((StatQtyDigitSprt *)a1, s0->cnt, ((k_statdraw_qty_digit_pos[i + STATDRAW_QTY_BOX_SCROLL_POS_IDX].x + menu->grid_x) << 16) + (menu->grid_y + menu->box_scroll_ofs + s7), (a3 << 16) | t0->display_flags);
         }
         for (i = 5; i != 0; ) {
             i--;
@@ -2118,9 +2131,9 @@ void statdraw_render_all_qty_counts(void) {
             t0 = F5_PTR(StatQtyItemAttr, (s0->id << 3) + info);
             a3 = 0;
             if (t0->display_flags & STATDRAW_ITEM_ATTR_PERCENT_FLAG) {
-                a3 = 10;
+                a3 = STATDRAW_QTY_PERCENT_GLYPH_IDX;
             }
-            a1 = (u8 *)statdraw_emit_qty_digits((StatQtyDigitSprt *)a1, s0->cnt, ((k_statdraw_qty_digit_pos[i + 13].x + menu->grid_x) << 16) + k_statdraw_qty_digit_pos[i + 13].y + menu->grid_y + menu->box_scroll_ofs, (a3 << 16) | t0->display_flags);
+            a1 = (u8 *)statdraw_emit_qty_digits((StatQtyDigitSprt *)a1, s0->cnt, ((k_statdraw_qty_digit_pos[i + STATDRAW_QTY_BOX_ROW_POS_BASE].x + menu->grid_x) << 16) + k_statdraw_qty_digit_pos[i + STATDRAW_QTY_BOX_ROW_POS_BASE].y + menu->grid_y + menu->box_scroll_ofs, (a3 << 16) | t0->display_flags);
         }
     }
 }
@@ -2136,9 +2149,9 @@ StatQtyDigitSprt *statdraw_emit_qty_digits(StatQtyDigitSprt *spr, u32 qty, u32 p
     }
     if (qty == INVALID_IDX_U8 ||
         (g_statdraw_qty_digit_buf[0] = attr_flags >> 16,
-         g_statdraw_qty_digit_buf[3] = qty / 100,
-         g_statdraw_qty_digit_buf[2] = (qty % 100) / 10,
-         g_statdraw_qty_digit_buf[1] = (qty % 100) % 10,
+         g_statdraw_qty_digit_buf[3] = qty / STATDRAW_DEC_HUNDREDS,
+         g_statdraw_qty_digit_buf[2] = (qty % STATDRAW_DEC_HUNDREDS) / STATDRAW_DEC_BASE,
+         g_statdraw_qty_digit_buf[1] = (qty % STATDRAW_DEC_HUNDREDS) % STATDRAW_DEC_BASE,
          (attr_flags & STATDRAW_ITEM_ATTR_INF_FLAG) != 0)) {
         i = 2;
         do {
@@ -2350,7 +2363,7 @@ void statdraw_render_combine_cursor(s32 cursor_style) {
 void statdraw_init_portrait_sprites(void) {
 
     StatPortraitInitSprt *spr = (StatPortraitInitSprt *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STATDRAW_ARENA_PORTRAIT_PL_OFS);
-    s32 i = 13;
+    s32 i = STATDRAW_PORTRAIT_PL_SPRT_COUNT;
     u8 v = ((StatPortraitInitGameState *)g_game_state)->player_id;
 
     if (v == STATDRAW_PORTRAIT_PL_ID_TOFU) {
@@ -2390,7 +2403,7 @@ void statdraw_init_portrait_sprites(void) {
     } while (i != 0);
 
     spr = (StatPortraitInitSprt *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STATDRAW_ARENA_PORTRAIT_PT_OFS);
-    i = 10;
+    i = STATDRAW_PORTRAIT_PT_SPRT_COUNT;
     do {
         i--;
         prim_set_semi_trans_ft4(spr, 0);
@@ -2415,8 +2428,8 @@ void statdraw_render_portraits(void) {
 
     p0 = (StatPortraitSprt *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STATDRAW_ARENA_PORTRAIT_PL_OFS);
     p1 = (StatPortraitSprt *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STATDRAW_ARENA_PORTRAIT_PT_OFS);
-    c0 = 13;
-    c1 = 10;
+    c0 = STATDRAW_PORTRAIT_PL_SPRT_COUNT;
+    c1 = STATDRAW_PORTRAIT_PT_SPRT_COUNT;
     x0 = ((StatPortraitWork *)g_stat_work)->x0 - STATDRAW_PORTRAIT_BASE_X_OFS;
     partner_x = ((StatPortraitWork *)g_stat_work)->x1 + x0;
     y0 = ((StatPortraitWork *)g_stat_work)->y0 - STATDRAW_PORTRAIT_BASE_Y_OFS;
@@ -2472,7 +2485,7 @@ void statdraw_init_msg_box_frame(void) {
     }
     p = (StatMsgBoxSprt *)(base + STATDRAW_SUB_MSG_BOX_OFS);
     g = (StatMsgBoxInitWork *)g_stat_work;
-    i = 17;
+    i = STATDRAW_MSG_BOX_SPRT_COUNT;
     do {
         i--;
         prim_set_semi_trans_ft4(p, 0);
@@ -2501,7 +2514,7 @@ void statdraw_render_msg_box_frame(void) {
         b = a;
     }
     base = b + STATDRAW_SUB_MSG_BOX_OFS;
-    i = 17;
+    i = STATDRAW_MSG_BOX_SPRT_COUNT;
     ox = ((StatMsgBoxWork *)g_stat_work)->msg_box_x;
     oy = ((StatMsgBoxWork *)g_stat_work)->msg_box_y;
     do {
@@ -3281,9 +3294,9 @@ void statdraw_render_file_arrows(void) {
         u16 x;
         i--;
         if (((StatFileArrowWork *)g_stat_work)->routine_2 == i + 4) {
-            prim_set_uv0(p, i * 16 + STATDRAW_FILE_ARROW_UV_ACT_BASE, 8);
+            prim_set_uv0(p, i * STATDRAW_FILE_ARROW_UV_STEP + STATDRAW_FILE_ARROW_UV_ACT_BASE, 8);
         } else {
-            prim_set_uv0(p, i * 16 + STATDRAW_FILE_ARROW_UV_IDLE_BASE, 8);
+            prim_set_uv0(p, i * STATDRAW_FILE_ARROW_UV_STEP + STATDRAW_FILE_ARROW_UV_IDLE_BASE, 8);
         }
         x = ((StatFileArrowWork *)g_stat_work)->preview_x + (i * STATDRAW_FILE_ARROW_STEP_X + STATDRAW_FILE_ARROW_BASE_X);
         prim_set_xy0(p, x - STATDRAW_FILE_ARROW_ADJ_X, ((StatFileArrowWork *)g_stat_work)->preview_y + STATDRAW_FILE_ARROW_Y_OFS);
@@ -3387,11 +3400,11 @@ void statdraw_render_file_carousel_3d(void) {
         i--;
         gfx_cam_emit_setup_dl(F5_PTR(void, ((F5_PTR_ADDR(&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y) << 1) & 1U)));
         filemdl_transform_and_submit(&((StatFileCarouselWork *)g_stat_work)->arr[i], 0, i);
-        j = 16; if (i != 3) { j = 8; }
+        j = STATDRAW_EX_FILE_MAX_COUNT; if (i != 3) { j = 8; }
         do {
             StatFileItemModelSlot *item;
             j--;
-            item = &g_stat_file_item_slots[i * 10 + j];
+            item = &g_stat_file_item_slots[i * STATDRAW_FILE_ROW_SLOT_STRIDE + j];
             if (i == ((StatFileCarouselWork *)g_stat_work)->file_row && (s32)j == ((StatFileCarouselWork *)g_stat_work)->file_col) {
                 item->model_ptr = g_stat_file_tag_selected_mdl;
             } else {

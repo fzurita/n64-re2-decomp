@@ -50,6 +50,9 @@
 #define SKEL_PACK12_BITS_16_19          0x000F0000
 #define SKEL_ROT_XY_ANGLE_MASK          0x0FFF0FFF
 #define SKEL_ANGLE_WRAP_THRESH_U        0x1001U
+#define SKEL_LIMB_ROT_LERP_STEPS        15
+#define SKEL_RAND_ANGLE_SCALE           16
+#define SKEL_HALFWORD_SHIFT             16
 
 typedef struct {
     s16 m[3][3];
@@ -1105,7 +1108,7 @@ void skelanim_step_detached_limb(SkelDetachedLimb *limb, MATRIX *world_mtx) {
         sv.vy = limb->vy;
         gte_apply_matrix_sv_asm(&m1, &sv, (SVECTOR *)&limb->vx);
         limb->state = 3;
-        limb->bounce_cnt = 15;
+        limb->bounce_cnt = SKEL_LIMB_ROT_LERP_STEPS;
     }
 
     if (limb->state >= 2) {
@@ -1121,7 +1124,7 @@ void skelanim_step_detached_limb(SkelDetachedLimb *limb, MATRIX *world_mtx) {
             limb->vy = (s16)(limb->vy * -1) >> 2;
             limb->vx >>= 2;
             limb->vz >>= 2;
-            esp_spawn_basic((((*gptr >> 19) & SKEL_LIMB_BLOOD_SHIFT_MASK) << 16) | SKEL_LIMB_ESP_BLOOD_SCALE, actor_rand_u8() * 16, &limb->mat, NULL);
+            esp_spawn_basic((((*gptr >> 19) & SKEL_LIMB_BLOOD_SHIFT_MASK) << 16) | SKEL_LIMB_ESP_BLOOD_SCALE, actor_rand_u8() * SKEL_RAND_ANGLE_SCALE, &limb->mat, NULL);
             if (limb->flags & SKEL_BONE_FLAG_DETACH_COUNTDOWN) {
                 limb->flags |= SKEL_BONE_FLAG_WORLD_SCALE;
                 limb->vel_x = SKEL_LIMB_SLIDE_VEL;
@@ -1235,7 +1238,7 @@ s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *an
         }
     } else {
         u8 *b;
-        v >>= 16;
+        v >>= SKEL_HALFWORD_SHIFT;
         idx = actor->move_cnt;
         b = seq_tbl + v;
         v = F5_PTR_ADDR(b);
@@ -1430,11 +1433,11 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
     hdr = *entry;
     cnt_frames = hdr & HALFWORD_MASK;
     if (blend_param & SKEL_BLEND_REVERSE_MASK) {
-        hdr >>= 16;
+        hdr >>= SKEL_HALFWORD_SHIFT;
         tbl = seq_tbl + hdr;
         frame_idx = (cnt_frames - anim_state->hdr_b1) - 1;
     } else {
-        hdr >>= 16;
+        hdr >>= SKEL_HALFWORD_SHIFT;
         frame_idx = anim_state->hdr_b1;
         tbl = seq_tbl + hdr;
     }
@@ -1663,7 +1666,7 @@ s32 skelanim_step_mtx_keyframe(SkelMtxStepActor *actor, SkelAnimTableHdr *anim_h
         base = seq_tbl + (val >> 16);
         idx = cnt - actor->move_cnt - 1;
     } else {
-        val >>= 16;
+        val >>= SKEL_HALFWORD_SHIFT;
         idx = actor->move_cnt;
         base = seq_tbl + val;
     }

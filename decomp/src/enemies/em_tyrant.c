@@ -168,6 +168,7 @@
 #define TYRANT_HELI_DESCEND_Y_STEP     1000
 #define TYRANT_HELI_HOLD_FRAME         51
 #define TYRANT_HELI_LOOP_FRAME         50
+#define TYRANT_HELI_HOLD_TICKS         10
 #define TYRANT_HELI_LAND_X             (-25650)
 #define TYRANT_HELI_LAND_Y             (-14401)
 #define TYRANT_HELI_LAND_Z             (-4200)
@@ -2352,7 +2353,7 @@ void tyrant_heli_drop_exec(TyrantHeliDropWork *actor) {
 
     switch (actor->routine.b.b2) {
     case TYRANT_HELI_INIT:
-        actor->state_timer = 10;
+        actor->state_timer = TYRANT_HELI_HOLD_TICKS;
         actor->script_trigger = 0;
         actor->routine.b.b2++;
         actor->be_flg |= TYRANT_BE_FLAG_HELI;

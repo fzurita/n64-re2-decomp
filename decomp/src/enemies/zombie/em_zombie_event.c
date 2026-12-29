@@ -63,6 +63,9 @@
 #define ZOMBIE_BITE_CHOMP_FRAME     0xF
 #define ZOMBIE_SHOVE_HIT_FRAME_END  0xE
 #define ZOMBIE_ACTOR_TYPE_ZOMBIE    0x10
+#define ZOMBIE_BODY_PART_COUNT      15
+#define ZOMBIE_BITE_BLOOD_OFS_SHORT 100
+#define ZOMBIE_BITE_BLOOD_OFS_LONG  200
 
 typedef enum ZombieGrabStep {
     ZOMBIE_GRAB_INIT        = 0,
@@ -642,7 +645,7 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
         if (actor->ai_flags & 4) {
             actor->anim_word = ZOMBIE_ANIM_CORPSE_PRONE;
         }
-        actor->routine_sub = 10;
+        actor->routine_sub = ZOMBIE_CORPSE_COLLAPSE_ANIM;
     case ZOMBIE_CORPSE_COLLAPSE_ANIM:
         actor->routine_sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
@@ -654,7 +657,7 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
     actor->frame_timer++;
     if (actor->status_flags & ZOMBIE_STATUS_BURNT) {
         ZombieCorpsePart *p = F5_PTR_GET(actor->parts, ZombieCorpsePart);
-        s32 i = 15;
+        s32 i = ZOMBIE_BODY_PART_COUNT;
         if (p->color.b.b3 != ZOMBIE_BURNT_COLOR_MIN && !(actor->frame_timer & 3)) {
             do {
                 p->color.w += ZOMBIE_BURNT_COLOR_DEC;
@@ -696,7 +699,10 @@ void zombie_pl_bite_dispatch(ZombieBiteDispatchWork *actor) {
 void zombie_pl_bite_neck(ZombieBiteActor *actor, s32 anim_seq, s32 skel_data) {
     ZombieBiteSVec sv;
     u8 anim[2] = { 0, 3 };
-    s16 tbl[2][3] = { { 0, 200, 100 }, { -100, 100, -200 } };
+    s16 tbl[2][3] = {
+        { 0, ZOMBIE_BITE_BLOOD_OFS_LONG, ZOMBIE_BITE_BLOOD_OFS_SHORT },
+        { -ZOMBIE_BITE_BLOOD_OFS_SHORT, ZOMBIE_BITE_BLOOD_OFS_SHORT, -ZOMBIE_BITE_BLOOD_OFS_LONG }
+    };
     ZombieBiteActor *p250;
 
     p250 = F5_PTR_GET(actor->attacker, ZombieBiteActor);

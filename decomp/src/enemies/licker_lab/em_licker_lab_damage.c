@@ -73,6 +73,8 @@
 #define LICKER_DIE_BACK_Y_STEP       25
 #define LICKER_SFX_DAMAGE            7
 #define LICKER_SFX_DEATH             8
+#define LICKER_TARGET_LOW_HP_THRESH  101
+#define LICKER_AI_SUB_COMBAT_SELECT  15
 
 typedef enum LickerLabCeilDropStep {
     LICKER_LAB_CEIL_INIT        = 0,
@@ -694,7 +696,7 @@ void licker_lab_state_combat_select(LickerCombatWork *actor, s32 anim_hdr, s32 a
                     actor->rno.w = RE2_RTN_MOVE_2;
                 } else if (!(actor_rand_u8() & 1)) {
                     actor->rno.w = LICKER_RTN_AI_STRAFE_ADV;
-                } else if (F5_PTR_GET(actor->target, LickerCombatWork)->hp < 101) {
+                } else if (F5_PTR_GET(actor->target, LickerCombatWork)->hp < LICKER_TARGET_LOW_HP_THRESH) {
                     actor->rno.w = LICKER_RTN_AI_LEAP_ATK;
                 } else {
                     actor->rno.w = LICKER_RTN_AI_STRAFE_ADV;
@@ -729,7 +731,7 @@ void licker_lab_state_combat_select(LickerCombatWork *actor, s32 anim_hdr, s32 a
             break;
         }
     }
-    if (actor->rno.b[1] != 15) {
+    if (actor->rno.b[1] != LICKER_AI_SUB_COMBAT_SELECT) {
         k_licker_lab_ai_state_tbl[actor->rno.b[1]](actor, anim_hdr, anim_data);
     }
     actor->flags &= ~1;

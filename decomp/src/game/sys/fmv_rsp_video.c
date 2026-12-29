@@ -26,6 +26,7 @@
 #define FMVRSP_SCALE_CONST_4         0x00800007
 #define FMVRSP_SCALE_CONST_5         0x800000FF
 #define FMVRSP_ASSET_KEY_FLAG        0x03C00000
+#define FMVRSP_CUT_SLOTS_PER_ROOM    16
 #define FMVRSP_FIXED16_SCALE_D       65536.0
 #define FMVRSP_FIXED16_INT_MASK      0xFFFF0000
 #define FMVRSP_SCALE_SLICE_COUNT     6
@@ -282,7 +283,7 @@ void fmvrsp_dispatch_scale_blit(u32 src_addr, u32 dst_addr, u32 src_width, u32 s
     g_fmvrsp_scale_blit_params.lut_addr = F5_PTR_ADDR(&k_fmvrsp_scale_blit_lut) & FMVRSP_PHYS_ADDR_MASK;
     g_fmvrsp_scale_blit_params.x_step_8 = x_step * 8;
     g_fmvrsp_scale_blit_params.y_step_copy = y_step;
-    g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * 16) + g_game_state.cut_no) | FMVRSP_ASSET_KEY_FLAG;
+    g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * FMVRSP_CUT_SLOTS_PER_ROOM) + g_game_state.cut_no) | FMVRSP_ASSET_KEY_FLAG;
     osWritebackDCacheAll();
 
     slice_step = (u32)((((f32)dst_height * FMVRSP_FIXED16_SCALE_D) / FMVRSP_SCALE_SLICE_COUNT_D) + 1.0);

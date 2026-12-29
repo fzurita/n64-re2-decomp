@@ -29,6 +29,7 @@
 #define ESP_POLY_S16_DEPTH_IDX      13
 #define ESP_POLY_S16_FLAG_IDX       17
 #define ESP_QUAD_POOL_SLOT_COUNT    0x300
+#define ESP_PACKED_HALFWORD_SHIFT   16
 
 typedef struct {
     u8 pad0[0x19A3C];
@@ -468,9 +469,9 @@ loop:
         *F5_PTR(s32, F5_PTR_ADDR(&sp.b) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = sub;
         ya = y0 + dy_g;
         tmp2 = ya + h_scaled;
-        tmp2 >>= 16;
+        tmp2 >>= ESP_PACKED_HALFWORD_SHIFT;
         sp.a = ya;
-        ya >>= 16;
+        ya >>= ESP_PACKED_HALFWORD_SHIFT;
         {
             u32 c4 = sub | ya;
             do { *F5_PTR(s32, F5_PTR_ADDR(&sp.a) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
@@ -487,7 +488,7 @@ loop:
         v0 = p[1];
         p += 4;
         F5_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
-        { u32 s8 = tile_v_step << 8; v0 <<= 16; do { tmp2 = v0 + s8; } while (0); }
+        { u32 s8 = tile_v_step << 8; v0 <<= ESP_PACKED_HALFWORD_SHIFT; do { tmp2 = v0 + s8; } while (0); }
         {
             u32 c8 = u0 | v0 | flags;
             u32 c10 = u0 | tmp2;

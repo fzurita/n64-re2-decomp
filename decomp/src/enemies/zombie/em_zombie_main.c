@@ -90,6 +90,27 @@
 #define ZMB_ANIM_FEAST_LOOP         0x12000000
 #define ZMB_ANIM_LYING_FACE_UP      0x16000000
 #define ZMB_ANIM_LYING_FACE_DOWN    0x17000000
+#define ZMB_ANIM_ID_DOWN_SUPINE     22
+#define ZMB_ANIM_ID_DOWN_PRONE      23
+#define ZMB_SHOVE_FALL_FRM_STEP     10
+#define ZMB_SHOVE_FALL_FRM_BASE     10
+#define ZMB_KNOCKDOWN_FRM_BASE      10
+#define ZMB_INIT_MODE_CRAWL_AMBUSH  10
+#define ZMB_FALL_COL_MORPH_STEP     10
+#define ZMB_DOWN_WAIT_MIN           10
+#define ZMB_DOWN_WAIT_BRIEF         20
+#define ZMB_DOWN_WAIT_SHORT         30
+#define ZMB_DOWN_WAIT_SHORT_PLUS    35
+#define ZMB_DOWN_WAIT_LOW           40
+#define ZMB_DOWN_WAIT_MED_LOW       50
+#define ZMB_DOWN_WAIT_MED           60
+#define ZMB_DOWN_WAIT_MED_HIGH      70
+#define ZMB_DOWN_WAIT_LONG_LOW      90
+#define ZMB_DOWN_WAIT_LONG          100
+#define ZMB_DOWN_WAIT_LONG_PLUS     110
+#define ZMB_DOWN_WAIT_EXT_LOW       160
+#define ZMB_DOWN_WAIT_EXT           170
+#define ZMB_DOWN_WAIT_MAX           180
 #define ZMB_ANIM_BITE_RELEASE       0x18000F00
 #define ZMB_FRAME_HEAD_STOMP        0x16
 #define ZMB_FRAME_BLOOD_START       0x17
@@ -998,7 +1019,7 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
     }
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
 
-    if ((actor->attr_flags & BIT_MASK_6) == 10) {
+    if ((actor->attr_flags & BIT_MASK_6) == ZMB_INIT_MODE_CRAWL_AMBUSH) {
         actor->col_ofs_y = -ZMB_CRAWL_COL_HEIGHT;
         actor->col_h = ZMB_CRAWL_COL_HEIGHT;
         actor->state_word = ZMB_RTN_CRAWL_AMBUSH;
@@ -1655,7 +1676,7 @@ void zombie_grab_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_data) {
             actor->sway_timer = 1;
             actor->state.b.sub = 1;
             actor->ai_flags &= ~8;
-            actor->anim_state.w = (((actor->sway_timer * 10) + 10) << 16) + ZMB_ANIM_SHOVE_FALL_BASE;
+            actor->anim_state.w = (((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16) + ZMB_ANIM_SHOVE_FALL_BASE;
             actor->flags = (actor->flags & ZMB_BE_FLAG_TARGET_CLR) | ZMB_BE_FLAG_LOW_TARGET;
             actor->fall_sub_a = 0;
             actor->knock_dir = 0;
@@ -1767,11 +1788,13 @@ enum ZombieKnockdownStep {
 };
 
 void zombie_knockdown_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_data) {
-    u8 anim_ids[3][2] = { { 1, 2 }, { 23, 22 }, { 8, 9 } };
+    u8 anim_ids[3][2] = { { 1, 2 }, { ZMB_ANIM_ID_DOWN_PRONE, ZMB_ANIM_ID_DOWN_SUPINE }, { 8, 9 } };
     SVECTOR fx_offset;
     u16 down_wait_tbl[16] = {
-        90, 30, 170, 160, 10, 40, 100, 50,
-        110, 20, 35, 70, 30, 180, 30, 60
+        ZMB_DOWN_WAIT_LONG_LOW, ZMB_DOWN_WAIT_SHORT, ZMB_DOWN_WAIT_EXT, ZMB_DOWN_WAIT_EXT_LOW,
+        ZMB_DOWN_WAIT_MIN, ZMB_DOWN_WAIT_LOW, ZMB_DOWN_WAIT_LONG, ZMB_DOWN_WAIT_MED_LOW,
+        ZMB_DOWN_WAIT_LONG_PLUS, ZMB_DOWN_WAIT_BRIEF, ZMB_DOWN_WAIT_SHORT_PLUS, ZMB_DOWN_WAIT_MED_HIGH,
+        ZMB_DOWN_WAIT_SHORT, ZMB_DOWN_WAIT_MAX, ZMB_DOWN_WAIT_SHORT, ZMB_DOWN_WAIT_MED
     };
 
     switch (actor->state.b.sub) {
@@ -1781,7 +1804,7 @@ void zombie_knockdown_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_dat
         if (actor->sway_timer != 0) {
             actor->ai_flags |= 4;
         }
-        actor->anim_state.w = (anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + 10) << 16) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.w = (anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND;
         actor->state.b.sub = 1;
         actor->fall_sub_a = 0;
         actor->knock_dir = 0;
@@ -1798,11 +1821,11 @@ void zombie_knockdown_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_dat
     case ZOMBIE_KNOCKDOWN_FALL_ANIM:
         actor->state.b.sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
         if (actor->col_w >= ZMB_FALL_COL_SHRINK_MIN_U) {
-            actor->col_w -= 10;
-            actor->col_d -= 10;
+            actor->col_w -= ZMB_FALL_COL_MORPH_STEP;
+            actor->col_d -= ZMB_FALL_COL_MORPH_STEP;
             if (actor->col_rad_x >= ZMB_FALL_COL_RAD_MIN_U) {
-                actor->col_rad_x -= 10;
-                actor->col_rad_z -= 10;
+                actor->col_rad_x -= ZMB_FALL_COL_MORPH_STEP;
+                actor->col_rad_z -= ZMB_FALL_COL_MORPH_STEP;
             }
         }
         if (actor->anim_state.b.b2 == 0 || actor->timer_a != 0) {
@@ -1876,16 +1899,16 @@ void zombie_knockdown_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_dat
         actor->ai_flags &= ~ZMB_AI_FLAG_DOWNED;
     case ZOMBIE_KNOCKDOWN_RISE_ANIM:
         if (actor->col_w < ZMB_STAND_COL_RAD_U) {
-            actor->col_w += 10;
-            actor->col_d += 10;
+            actor->col_w += ZMB_FALL_COL_MORPH_STEP;
+            actor->col_d += ZMB_FALL_COL_MORPH_STEP;
             if (actor->col_rad_x < ZMB_STAND_COL_RAD_U) {
-                actor->col_rad_x += 10;
-                actor->col_rad_z += 10;
+                actor->col_rad_x += ZMB_FALL_COL_MORPH_STEP;
+                actor->col_rad_z += ZMB_FALL_COL_MORPH_STEP;
             }
         }
         if (actor->col_ofs_y >= ZMB_RISE_COL_Y_MIN) {
-            actor->col_ofs_y -= 10;
-            actor->col_h += 10;
+            actor->col_ofs_y -= ZMB_FALL_COL_MORPH_STEP;
+            actor->col_h += ZMB_FALL_COL_MORPH_STEP;
         }
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL) != 0) {
             actor->ai_flags &= ~ZMB_AI_FLAG_RISING;

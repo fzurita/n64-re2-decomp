@@ -9,9 +9,13 @@
 #define PL_ADA_SKIN_BUF_SIZE        0x2800
 #define PL_ARENA_MAGIC              0xD2706CA4
 
+#define PL_ACTOR_HAIR_ID_MAX        10
 #define PL_ACTOR_TOFU               0xD
 #define PL_ACTOR_ADA                0xE
 #define PL_ACTOR_SHERRY             0xF
+#define PL_RUN_TURN_RATE_FINE       56
+#define PL_RUN_TURN_RATE_CAUTION    48
+#define PL_RUN_TURN_RATE_DANGER     24
 #define PL_TYPE_PLAYER              0x80
 #define PL_EQUIP_SLOT_NONE          0x80
 #define PL_WPN_ID_MASK              0xFFF
@@ -853,7 +857,7 @@ void pl_init_model_and_state(PlInitWork *player) {
 void pl_update_hair_and_skirt(PlHairSkirtActor *player) {
     if (((PlHairSkirtGameState *)g_game_state)->event_flg >= 0) {
         u8 v = player->actor_id;
-        if (v < 10 && (v & 1)) {
+        if (v < PL_ACTOR_HAIR_ID_MAX && (v & 1)) {
             ik_update_hair_chain_all(player);
             return;
         }
@@ -1264,7 +1268,7 @@ void pl_anim_walk(PlWalkAnimWork *player) {
 }
 
 void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
-    u8 sp[3] = { 56, 48, 24 };
+    u8 sp[3] = { PL_RUN_TURN_RATE_FINE, PL_RUN_TURN_RATE_CAUTION, PL_RUN_TURN_RATE_DANGER };
     s32 mag;
 
     if (player->routine.b.r2 == 0 || player->anim_frame == 0) {

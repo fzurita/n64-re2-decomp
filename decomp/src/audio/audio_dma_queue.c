@@ -1,6 +1,9 @@
 /* audio/audio_dma_queue.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+#define AUDDMA_HW_REQ_ENTRY_SIZE  0xC
+#define AUDDMA_DMA_ALIGN_MASK     0xF
+
 typedef struct {
     s32 addr_or_size;
     s32 rom_addr;
@@ -41,7 +44,7 @@ void auddma_service_queue_cb(void) {
     }
     if (g_auddma_pending_count != 0) {
         for (i = 0; i < g_auddma_pending_count; i++) {
-            g_auddma_hw_req_bytes += 0xC;
+            g_auddma_hw_req_bytes += AUDDMA_HW_REQ_ENTRY_SIZE;
             g_auddma_hw_buf_ptr = auddma_callback_fn(g_auddma_hw_buf_ptr, g_auddma_hw_req_bytes);
             F5_PTR_GET(g_auddma_hw_req_list, DmaReq)[g_auddma_hw_req_count].rom_addr = g_auddma_pending_queue[i].rom_addr;
             F5_PTR_GET(g_auddma_hw_req_list, DmaReq)[g_auddma_hw_req_count].addr_or_size = g_auddma_pending_queue[i].size_or_addr;
@@ -64,7 +67,7 @@ void auddma_enqueue_sync(s32 dram_addr, s32 rom_addr, s32 size) {
     if (g_auddma_pending_count < 4U) {
         g_auddma_pending_queue[g_auddma_pending_count].addr_or_size = dram_addr;
         g_auddma_pending_queue[g_auddma_pending_count].rom_addr = rom_addr;
-        g_auddma_pending_queue[g_auddma_pending_count].size_or_addr = (size + 0xF) & ~0xF;
+        g_auddma_pending_queue[g_auddma_pending_count].size_or_addr = (size + AUDDMA_DMA_ALIGN_MASK) & ~AUDDMA_DMA_ALIGN_MASK;
         g_auddma_pending_count++;
         osInvalDCache(dram_addr, size);
         hwEnableIrq();
@@ -97,7 +100,7 @@ void auddma_enqueue_async(s32 dram_addr, s32 rom_addr, s32 size) {
     if (g_auddma_pending_count < 4) {
         ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].dram_addr = dram_addr;
         ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].rom_addr = rom_addr;
-        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].size = (size + 15) & ~15;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].size = (size + AUDDMA_DMA_ALIGN_MASK) & ~AUDDMA_DMA_ALIGN_MASK;
         g_auddma_pending_count++;
         osInvalDCache(dram_addr, size);
     }

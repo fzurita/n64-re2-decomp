@@ -39,6 +39,14 @@
 #define LICKER_RTN_POST_LEAP       0x010F0000
 #define LICKER_BLOOD_ESP_PARAM     0x2400
 #define LICKER_BLOOD_STEPS_MAX     7
+#define LICKER_RUMBLE_SMALL_DUR    10
+#define LICKER_RUMBLE_RAMP1_DUR    22
+#define LICKER_RUMBLE_RAMP1_START  255
+#define LICKER_RUMBLE_RAMP1_END    50
+#define LICKER_RUMBLE_RAMP2_DUR    12
+#define LICKER_RUMBLE_RAMP2_START  55
+#define LICKER_RUMBLE_RAMP2_END    40
+#define LICKER_RUMBLE_RAMP2_DELAY  22
 
 typedef enum LickerLeapSlashStep {
     LICKER_LEAP_INIT        = 0,
@@ -208,9 +216,9 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
                 work->blood_step = 0;
                 work->hit_applied = 1;
                 F5_PTR_SET(F5_PTR_GET(work->target, LickerWork)->attacker, LickerWork, work);
-                pad_rumble_add_small(10, 0);
-                pad_rumble_add_ramp(22, 255, 50, 3);
-                pad_rumble_add_ramp(12, 55, 40, 22);
+                pad_rumble_add_small(LICKER_RUMBLE_SMALL_DUR, 0);
+                pad_rumble_add_ramp(LICKER_RUMBLE_RAMP1_DUR, LICKER_RUMBLE_RAMP1_START, LICKER_RUMBLE_RAMP1_END, 3);
+                pad_rumble_add_ramp(LICKER_RUMBLE_RAMP2_DUR, LICKER_RUMBLE_RAMP2_START, LICKER_RUMBLE_RAMP2_END, LICKER_RUMBLE_RAMP2_DELAY);
                 pl_apply_damage((F5_PTR_GET(work->target, LickerWork)->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
                 sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_HIT, work);
                 p = F5_PTR_GET(work->target, LickerWork);
