@@ -36,13 +36,20 @@ def main():
                 matched_fns += 1
                 break
 
-    hard_cnt = len(hard_cfg.get("functions", {}))
+    hard_fns = hard_cfg.get("functions", {})
+    asm_fns = sum(1 for v in hard_fns.values() if v.get("category") == "hand_written_asm_or_rsp")
+    asm_bytes = sum(v.get("size", 0) for v in hard_fns.values() if v.get("category") == "hand_written_asm_or_rsp")
+    rem_c = len(hard_fns) - asm_fns
+    c_total_fns = total_fns - asm_fns
+    c_total_bytes = total_bytes - asm_bytes
     pct_b = 100.0 * matched_bytes / total_bytes if total_bytes else 0.0
     pct_f = 100.0 * matched_fns / total_fns if total_fns else 0.0
+    pct_cf = 100.0 * matched_fns / c_total_fns if c_total_fns else 0.0
+    pct_cb = 100.0 * matched_bytes / c_total_bytes if c_total_bytes else 0.0
     print(f"Matched TUs      : {len(tus)}")
-    print(f"Matched Functions: {matched_fns:,} / {total_fns:,} ({pct_f:.2f}%)")
-    print(f"Matched .text    : {matched_bytes:,} / {total_bytes:,} B ({pct_b:.2f}%) (+{rodata_bytes:,} B .rodata)")
-    print(f"Hard Queue       : {hard_cnt}")
+    print(f"Matched C Fns    : {matched_fns:,} / {c_total_fns:,} ({pct_cf:.2f}%)  [raw: {matched_fns:,} / {total_fns:,} ({pct_f:.2f}%)]")
+    print(f"Matched .text    : {matched_bytes:,} / {total_bytes:,} B ({pct_b:.2f}%)  [excl. ASM: {pct_cb:.2f}%] (+{rodata_bytes:,} B .rodata)")
+    print(f"Remaining C      : {rem_c}  (Hand-written ASM/RSP: {asm_fns} fns, {asm_bytes:,} B)")
 
     # Per major bucket
     buckets = {"boot": [0, 0], "ovl01": [0, 0], "ovl02..38": [0, 0]}

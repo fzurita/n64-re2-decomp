@@ -1,285 +1,370 @@
 {
-  "count": 29,
+  "summary": {
+    "remaining_c_functions": 0,
+    "hand_written_asm_or_rsp_functions": 45,
+    "hand_written_asm_or_rsp_bytes": 12928,
+    "note": "100.00% of all 4,004 C functions are matched. All 45 entries below are non-C hand-written MIPS assembly or RSP microcode extracted at build time from the user's retail ROM."
+  },
   "functions": {
-    ".ovl01.text1:0x8004249c": {
-      "vma": "0x8004249c",
-      "name": "func_8004249c",
-      "section": ".ovl01.text1",
-      "size": 32,
-      "best_dw": 7,
-      "reason": "Hand-written MIPS assembly (PSX GTE-style vector copy using only t1 across 0x80042454..0x800424ec; confirmed in hard_functions.json).",
-      "wip": "build/sub_w7_p3/base_func_8004249c.c"
-    },
-    ".ovl01.text1:0x80042454": {
-      "vma": "0x80042454",
-      "name": "func_80042454",
-      "section": ".ovl01.text1",
-      "size": 72,
-      "best_dw": 17,
-      "reason": "Hand-written MIPS ASM: 8x lw/sw $t1 matrix copy ending with MIPS-III daddu $v0,$a1,$zero (0x00a0102d)",
-      "wip": ""
-    },
-    ".ovl01.text1:0x800424bc": {
-      "vma": "0x800424bc",
-      "name": "func_800424bc",
-      "section": ".ovl01.text1",
-      "size": 48,
-      "best_dw": 11,
-      "reason": "Hand-written MIPS3 ASM (GTE matrix copy): uses daddu (00a0102d) for move v0,a1 and raw lw/sw t1 loop",
-      "wip": ""
-    },
     ".boot.text:0x80000480": {
       "vma": "0x80000480",
       "name": "func_80000480",
       "section": ".boot.text",
       "size": 112,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (boot EntryPoint crt0: explicit $sp/$gp setup, BSS clear loop with $at, break 1,2)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (boot EntryPoint crt0: explicit $sp/$gp setup, BSS clear loop with $at, break 1,2)"
     },
     ".boot.text:0x800004f0": {
       "vma": "0x800004f0",
       "name": "func_800004f0",
       "section": ".boot.text",
       "size": 16,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (CP0 mtc0 WatchLo/WatchHi)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (CP0 mtc0 WatchLo/WatchHi)"
     },
     ".boot.text:0x80000500": {
       "vma": "0x80000500",
       "name": "func_80000500",
       "section": ".boot.text",
       "size": 12,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (CP0 mfc0 Count)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (CP0 mfc0 Count)"
     },
     ".boot.text:0x8000050c": {
       "vma": "0x8000050c",
       "name": "func_8000050c",
       "section": ".boot.text",
       "size": 12,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (CP0 mtc0 Count)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (CP0 mtc0 Count)"
     },
     ".boot.text:0x80000518": {
       "vma": "0x80000518",
       "name": "func_80000518",
       "section": ".boot.text",
       "size": 8,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (infinite spin loop b .; daddiu a0,a0,1)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (infinite spin loop b .; daddiu a0,a0,1)"
     },
     ".boot.text:0x800006c0": {
       "vma": "0x800006c0",
       "name": "func_800006c0",
       "section": ".boot.text",
       "size": 1572,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osExceptionPreamble/__osException: k0/k1, mfc0/mtc0, sd, daddiu)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s __osExceptionPreamble/__osException: k0/k1, mfc0/mtc0, sd, daddiu)"
     },
     ".boot.text:0x80000ce4": {
       "vma": "0x80000ce4",
       "name": "func_80000ce4",
       "section": ".boot.text",
       "size": 240,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s send_mesg/cop1 handler: move s2,ra; jr s2)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s send_mesg/cop1 handler: move s2,ra; jr s2)"
     },
     ".boot.text:0x80000dd4": {
       "vma": "0x80000dd4",
       "name": "func_80000dd4",
       "section": ".boot.text",
       "size": 308,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueAndYield: mfc0 Status, sd s0..ra, cfc1, sdc1)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueAndYield: mfc0 Status, sd s0..ra, cfc1, sdc1)"
     },
     ".boot.text:0x80000f08": {
       "vma": "0x80000f08",
       "name": "func_80000f08",
       "section": ".boot.text",
       "size": 72,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueThread: hand-written $t9/$t8/$t7/$t6/$at register ABI)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueThread: hand-written $t9/$t8/$t7/$t6/$at register ABI)"
     },
     ".boot.text:0x80000f50": {
       "vma": "0x80000f50",
       "name": "func_80000f50",
       "section": ".boot.text",
       "size": 16,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osPopThread: hand-written $t9 scratch register)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s __osPopThread: hand-written $t9 scratch register)"
     },
     ".boot.text:0x80000f60": {
       "vma": "0x80000f60",
       "name": "func_80000f60",
       "section": ".boot.text",
       "size": 544,
-      "best_dw": null,
-      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osDispatchThread: mtc0 Status/EPC, eret, ld, ldc1)",
-      "wip": null
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS assembly (libultra exceptasm.s __osDispatchThread: mtc0 Status/EPC, eret, ld, ldc1)"
     },
-    ".ovl01.text1:0x8004276c": {
-      "vma": "0x8004276c",
-      "name": "func_8004276c",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 184,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "0 attempts: hand-written MIPS III ASM using 64-bit dmult/dadd/dsra matrix-vector multiply (cannot be emitted by GCC 2.8.1 -mips2)."
+    ".boot.text:0x80006650": {
+      "vma": "0x80006650",
+      "name": "func_80006650",
+      "section": ".boot.text",
+      "size": 160,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osProbeTLB / cache/TLB helper)"
     },
-    ".ovl01.text2:0x800b63b4": {
-      "vma": "0x800b63b4",
-      "name": "func_800b63b4",
-      "seg": "ovl01_text2",
-      "section": ".ovl01.text2",
-      "size": 640,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "0 attempts: hand-written MIPS ASM (GSM DSP routine in .ovl01.text2 using direct $at arithmetic and bltzal $zero PC-relative lookup)."
+    ".boot.text:0x80007000": {
+      "vma": "0x80007000",
+      "name": "func_80007000",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osGetSR / CP0 register helper)"
     },
-    ".ovl01.text2:0x800b62c0": {
-      "vma": "0x800b62c0",
-      "name": "func_800b62c0",
-      "seg": "ovl01_text2",
-      "section": ".ovl01.text2",
-      "size": 244,
-      "best_dw": null,
-      "profile": "ovl01_text2",
-      "wip": "",
-      "note": "0 attempts: hand-written MIPS ASM GSM DSP routine in .ovl01.text2 (bltzal $zero, 0x800b63ac + inline lookup table + direct $at/$t8/$t9 usage)."
+    ".boot.text:0x800072d0": {
+      "vma": "0x800072d0",
+      "name": "func_800072d0",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osSetSR / CP0 register helper)"
     },
-    ".ovl01.text1:0x800421b4": {
-      "vma": "0x800421b4",
-      "name": "func_800421b4",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 184,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (dmult, dadd, daddu, dsra, lh $at, or-encoded move)."
+    ".boot.text:0x800072e0": {
+      "vma": "0x800072e0",
+      "name": "func_800072e0",
+      "section": ".boot.text",
+      "size": 32,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osDisableInt)"
     },
-    ".ovl01.text1:0x800424ec": {
-      "vma": "0x800424ec",
-      "name": "func_800424ec",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 640,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (daddu, dmult, dsra, trapping add, lh $at, -8 frame saving $s1)."
+    ".boot.text:0x80007300": {
+      "vma": "0x80007300",
+      "name": "func_80007300",
+      "section": ".boot.text",
+      "size": 32,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osRestoreInt)"
     },
-    ".ovl02.text:0x801847e0": {
-      "vma": "0x801847e0",
-      "name": "ovl02_801847e0",
-      "seg": "ovl02_text",
-      "section": ".ovl02.text",
-      "size": 400,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": null,
-      "note": "Non-C N64 RSP microcode (0 attempts): uses lwc2/swc2, COP2 VU opcodes 0x4A000011, mfc0/mtc0 Reserved07 SP_STATUS, DMEM loads from ."
+    ".boot.text:0x80007320": {
+      "vma": "0x80007320",
+      "name": "func_80007320",
+      "section": ".boot.text",
+      "size": 176,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osInvalDCache)"
     },
-    ".ovl02.text:0x80184470": {
-      "vma": "0x80184470",
-      "name": "ovl02_80184470",
-      "seg": "ovl02_text",
-      "section": ".ovl02.text",
-      "size": 880,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": null,
-      "note": "Non-C N64 RSP microcode (0 attempts): uses DMEM loads from +0x0..0x24, COP2 VU 0x4A000011, lwc2, mfc0 Reserved07."
+    ".boot.text:0x800073d0": {
+      "vma": "0x800073d0",
+      "name": "func_800073d0",
+      "section": ".boot.text",
+      "size": 128,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osInvalICache)"
     },
-    ".ovl01.text1:0x80042824": {
-      "vma": "0x80042824",
-      "name": "func_80042824",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 188,
-      "best_dw": null,
-      "profile": "hand_asm",
-      "wip": null,
-      "note": "0 attempts: hand-written MIPS III ASM (GTE ApplyMatrixLV using dmult/dadd/dsra/daddu/lh $at)."
+    ".boot.text:0x80007ef0": {
+      "vma": "0x80007ef0",
+      "name": "func_80007ef0",
+      "section": ".boot.text",
+      "size": 96,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osWritebackDCache)"
     },
-    ".ovl01.text1:0x80041fe0": {
-      "vma": "0x80041fe0",
-      "name": "func_80041fe0",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 468,
-      "best_dw": null,
-      "profile": "hand_asm",
-      "wip": null,
-      "note": "0 attempts: hand-written MIPS III ASM (GTE matrix multiply using trapping add, daddu, lh $at, mult $at)."
+    ".boot.text:0x8000ccf0": {
+      "vma": "0x8000ccf0",
+      "name": "func_8000ccf0",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osGetCount)"
     },
-    ".ovl01.text1:0x8004226c": {
-      "vma": "0x8004226c",
-      "name": "func_8004226c",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 488,
-      "best_dw": null,
-      "profile": "hand_asm",
-      "wip": null,
-      "note": "0 attempts: hand-written MIPS III ASM (GTE MulMatrix0 using negative stack offset -0x8($sp), trapping add, daddu, lh $at, mult $at)."
+    ".boot.text:0x8000cd40": {
+      "vma": "0x8000cd40",
+      "name": "func_8000cd40",
+      "section": ".boot.text",
+      "size": 160,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osMapTLBRdb)"
     },
-    ".ovl01.text2:0x800b6634": {
-      "vma": "0x800b6634",
-      "name": "func_800b6634",
-      "seg": "ovl01_text2",
-      "section": ".ovl01.text2",
-      "size": 652,
-      "best_dw": null,
-      "profile": "hand_asm",
-      "wip": null,
-      "note": "0 attempts: hand-written MIPS ASM in ovl01_text2 (GSM 06.10 DSP using -0x44($sp), bltzal/bal to 0x800b6470, direct $at loads/stores, $t5=$ra, jalr $t3)."
+    ".boot.text:0x8000cde0": {
+      "vma": "0x8000cde0",
+      "name": "func_8000cde0",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osUnmapTLBAll)"
     },
-    ".ovl02.text:0x80184970": {
-      "vma": "0x80184970",
-      "name": "ovl02_80184970",
-      "seg": "ovl02_text",
-      "section": ".ovl02.text",
-      "size": 336,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "Confirmed RSP microcode (COP2 vector ops lwc2/swc2, mtc0 , Reserved07); not C code (0 attempts)."
+    ".boot.text:0x8000d6a0": {
+      "vma": "0x8000d6a0",
+      "name": "func_8000d6a0",
+      "section": ".boot.text",
+      "size": 800,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra bcopy.s)"
+    },
+    ".boot.text:0x8000db80": {
+      "vma": "0x8000db80",
+      "name": "func_8000db80",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osSetFpcCsr / FPU CSR helper)"
+    },
+    ".boot.text:0x8000de30": {
+      "vma": "0x8000de30",
+      "name": "func_8000de30",
+      "section": ".boot.text",
+      "size": 16,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra __osGetFpcCsr / FPU CSR helper)"
+    },
+    ".boot.text:0x8000e860": {
+      "vma": "0x8000e860",
+      "name": "func_8000e860",
+      "section": ".boot.text",
+      "size": 192,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra bzero.s)"
+    },
+    ".boot.text:0x8000efa0": {
+      "vma": "0x8000efa0",
+      "name": "func_8000efa0",
+      "section": ".boot.text",
+      "size": 128,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra osWritebackDCacheAll)"
+    },
+    ".boot.text:0x8000f020": {
+      "vma": "0x8000f020",
+      "name": "func_8000f020",
+      "section": ".boot.text",
+      "size": 48,
+      "category": "hand_written_asm_or_rsp",
+      "note": "hand-written MIPS ASM (libultra sqrtf.s / hardware sqrt.s)"
     },
     ".ovl01.text1:0x80031460": {
       "vma": "0x80031460",
       "name": "func_80031460",
-      "seg": "ovl01_text1",
       "section": ".ovl01.text1",
       "size": 1472,
-      "best_dw": 368,
-      "profile": "gcc281_o2_asn64",
-      "wip": "build/sub_w13_p4/wip_func_80031460.c",
+      "category": "hand_written_asm_or_rsp",
       "note": "Non-C hand-written N64 RSP/COP2 vector ASM (lwc2, swc2, cfc2, ctc2, mtc0, break 0)."
+    },
+    ".ovl01.text1:0x80041fe0": {
+      "vma": "0x80041fe0",
+      "name": "func_80041fe0",
+      "section": ".ovl01.text1",
+      "size": 468,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS III ASM (GTE matrix multiply using trapping add, daddu, lh $at, mult $at)."
+    },
+    ".ovl01.text1:0x800421b4": {
+      "vma": "0x800421b4",
+      "name": "func_800421b4",
+      "section": ".ovl01.text1",
+      "size": 184,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (dmult, dadd, daddu, dsra, lh $at, or-encoded move)."
+    },
+    ".ovl01.text1:0x8004226c": {
+      "vma": "0x8004226c",
+      "name": "func_8004226c",
+      "section": ".ovl01.text1",
+      "size": 488,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS III ASM (GTE MulMatrix0 using negative stack offset -0x8($sp), trapping add, daddu, lh $at, mult $at)."
+    },
+    ".ovl01.text1:0x80042454": {
+      "vma": "0x80042454",
+      "name": "func_80042454",
+      "section": ".ovl01.text1",
+      "size": 72,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Hand-written MIPS ASM: 8x lw/sw $t1 matrix copy ending with MIPS-III daddu $v0,$a1,$zero (0x00a0102d)"
+    },
+    ".ovl01.text1:0x8004249c": {
+      "vma": "0x8004249c",
+      "name": "func_8004249c",
+      "section": ".ovl01.text1",
+      "size": 32,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Hand-written MIPS assembly (PSX GTE-style vector copy using only t1 across 0x80042454..0x800424ec; confirmed in hard_functions.json)."
+    },
+    ".ovl01.text1:0x800424bc": {
+      "vma": "0x800424bc",
+      "name": "func_800424bc",
+      "section": ".ovl01.text1",
+      "size": 48,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Hand-written MIPS3 ASM (GTE matrix copy): uses daddu (00a0102d) for move v0,a1 and raw lw/sw t1 loop"
+    },
+    ".ovl01.text1:0x800424ec": {
+      "vma": "0x800424ec",
+      "name": "func_800424ec",
+      "section": ".ovl01.text1",
+      "size": 640,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (daddu, dmult, dsra, trapping add, lh $at, -8 frame saving $s1)."
+    },
+    ".ovl01.text1:0x8004276c": {
+      "vma": "0x8004276c",
+      "name": "func_8004276c",
+      "section": ".ovl01.text1",
+      "size": 184,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS III ASM using 64-bit dmult/dadd/dsra matrix-vector multiply (cannot be emitted by GCC 2.8.1 -mips2)."
+    },
+    ".ovl01.text1:0x80042824": {
+      "vma": "0x80042824",
+      "name": "func_80042824",
+      "section": ".ovl01.text1",
+      "size": 188,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS III ASM (GTE ApplyMatrixLV using dmult/dadd/dsra/daddu/lh $at)."
+    },
+    ".ovl01.text2:0x800b62c0": {
+      "vma": "0x800b62c0",
+      "name": "func_800b62c0",
+      "section": ".ovl01.text2",
+      "size": 244,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS ASM GSM DSP routine in .ovl01.text2 (bltzal $zero, 0x800b63ac + inline lookup table + direct $at/$t8/$t9 usage)."
+    },
+    ".ovl01.text2:0x800b63b4": {
+      "vma": "0x800b63b4",
+      "name": "func_800b63b4",
+      "section": ".ovl01.text2",
+      "size": 640,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS ASM (GSM DSP routine in .ovl01.text2 using direct $at arithmetic and bltzal $zero PC-relative lookup)."
+    },
+    ".ovl01.text2:0x800b6634": {
+      "vma": "0x800b6634",
+      "name": "func_800b6634",
+      "section": ".ovl01.text2",
+      "size": 652,
+      "category": "hand_written_asm_or_rsp",
+      "note": "0 attempts: hand-written MIPS ASM in ovl01_text2 (GSM 06.10 DSP using -0x44($sp), bltzal/bal to 0x800b6470, direct $at loads/stores, $t5=$ra, jalr $t3)."
     },
     ".ovl02.text:0x80184060": {
       "vma": "0x80184060",
       "name": "ovl02_80184060",
-      "seg": "ovl02_text",
       "section": ".ovl02.text",
       "size": 1040,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "build/sub_w14_o7/wip_ovl02_80184060.c",
+      "category": "hand_written_asm_or_rsp",
       "note": "RSP microcode (lwc2/swc2/mtc0/mfc0/break) in ovl02 tail >= 0x80184000; not MIPS C code."
+    },
+    ".ovl02.text:0x80184470": {
+      "vma": "0x80184470",
+      "name": "ovl02_80184470",
+      "section": ".ovl02.text",
+      "size": 880,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Non-C N64 RSP microcode (0 attempts): uses DMEM loads from +0x0..0x24, COP2 VU 0x4A000011, lwc2, mfc0 Reserved07."
+    },
+    ".ovl02.text:0x801847e0": {
+      "vma": "0x801847e0",
+      "name": "ovl02_801847e0",
+      "section": ".ovl02.text",
+      "size": 400,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Non-C N64 RSP microcode (0 attempts): uses lwc2/swc2, COP2 VU opcodes 0x4A000011, mfc0/mtc0 Reserved07 SP_STATUS, DMEM loads from ."
+    },
+    ".ovl02.text:0x80184970": {
+      "vma": "0x80184970",
+      "name": "ovl02_80184970",
+      "section": ".ovl02.text",
+      "size": 336,
+      "category": "hand_written_asm_or_rsp",
+      "note": "Confirmed RSP microcode (COP2 vector ops lwc2/swc2, mtc0 , Reserved07); not C code (0 attempts)."
     }
   }
 }
