@@ -95,9 +95,11 @@ typedef struct {
 } SVec3;
 typedef struct {
     u8 pad00[0x14];
-    Vec3 *root_pos;
+    F5_PTR_CELL(Vec3) root_pos;
 } ModelInfo;
 typedef struct Actor Actor;
+typedef void (*ActorCbFn)(Actor *);
+typedef void (*GameloopCbFn)(void);
 struct Actor {
     u32 flags;
     s32 state_word;
@@ -131,7 +133,7 @@ struct Actor {
     s16 probe_y;
     s16 probe_z;
     u8 pad1FE[0xA];
-    ModelInfo *shadow_info;
+    F5_PTR_CELL(ModelInfo) shadow_info;
     u8 pad20C[0x28];
     s32 parts_ptr;
     u8 pad238[0x26];
@@ -141,14 +143,14 @@ struct Actor {
     u8 pad270[0x1C];
     s32 dist_to_player;
     u8 pad290[0x10];
-    void (*pre_render_cb)(Actor *);
-    void (*post_render_cb)(Actor *);
+    F5_FPTR_CELL(ActorCbFn) pre_render_cb;
+    F5_FPTR_CELL(ActorCbFn) post_render_cb;
     u8 pad2A8[6];
     u16 floor_probe_ofs;
 };
 typedef struct {
     u8 pad00[0x288];
-    Actor *cur_actor;
+    F5_PTR_CELL(Actor) cur_actor;
     u8 pad28C[0x1A3C - 0x28C];
     u32 engine_flags;
     u8 pad2[0x1C];
@@ -161,8 +163,8 @@ typedef struct {
     u8 pad18260[8];
     u32 pad_press;
     u8 pad1826C[0x1C];
-    Actor *cur_actor;
-    Actor **actor_list_end;
+    F5_PTR_CELL(Actor) cur_actor;
+    F5_PTR_CELL(F5_PTR_CELL(Actor)) actor_list_end;
     u8 pad18290[0x17AC];
     u32 engine_flags;
     u8 pad19A40[0x1C];
@@ -176,13 +178,13 @@ typedef struct {
     u8 pad19A7A[6];
     Actor player;
     u8 pad_after_player[0x19D38 - (0x19A80 + sizeof(Actor))];
-    Actor *actor_list[34];
-    void (*enemy_funcs[64])(Actor *);
-    u8 pad_to_20F56[0x20F56 - (0x19DC0 + 64 * 4)];
+    F5_PTR_CELL(Actor) actor_list[34];
+    F5_FPTR_CELL(ActorCbFn) enemy_funcs[64];
+    u8 pad_to_20F56[0x20F56 - 0x19EC0];
     u16 demo_frame_counter;
     u8 pad20F58[0x31C];
-    void (*pre_update_cb)(void);
-    void (*post_update_cb)(void);
+    F5_FPTR_CELL(GameloopCbFn) pre_update_cb;
+    F5_FPTR_CELL(GameloopCbFn) post_update_cb;
     u8 pad2127C[0x212];
     u8 demo_exit_code;
     u8 pad2148F[0x11];
@@ -239,7 +241,7 @@ typedef struct {
 } DoorData;
 typedef struct {
     u8 pad0[0x184A8];
-    DoorData *active_door;
+    F5_PTR_CELL(DoorData) active_door;
     u8 pad184AC[0x1590];
     u32 engine_flags;
     u8 pad19A40[0x1C];
@@ -288,11 +290,11 @@ typedef struct {
 } RoomLightData;
 typedef struct {
     u8 pad0[0x2C];
-    RoomLightData *lights;
+    F5_PTR_CELL(RoomLightData) lights;
 } RdtHeaderLightView;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtHeaderLightView *cur_rdt_hdr;
+    F5_PTR_CELL(RdtHeaderLightView) cur_rdt_hdr;
     u8 pad18280[0x1828];
     s32 pl_pos_x;
     u8 pad19AAC[4];
@@ -317,11 +319,11 @@ typedef struct {
 } GameloopMuzzleLightCtrl;
 typedef struct {
     u8 pad[0x2C];
-    u8 *lights_raw;
+    F5_PTR_CELL(u8) lights_raw;
 } RdtHeaderRestoreView;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtHeaderRestoreView *cur_rdt_hdr;
+    F5_PTR_CELL(RdtHeaderRestoreView) cur_rdt_hdr;
     u8 pad1[0x937C];
     s16 cur_camera_cut;
 } GameStateLightRestoreView;
@@ -616,7 +618,7 @@ demo_end:
 
             case GAMELOOP_MODE_ROOM_RESUME:
             case3_enter:
-                g->cur_actor = &g->player;
+                F5_PTR_SET(g->cur_actor, Actor, &g->player);
                 g->player.state_word = 0;
                 pl_main_update(&g->player);
             case3_post:
@@ -729,8 +731,8 @@ demo_end:
                 }
 
                 g_gameloop_prev_scenario_flags = g->system_flags;
-                if (g->pre_update_cb != NULL) {
-                    g->pre_update_cb();
+                if (F5_FPTR_GET(g->pre_update_cb, GameloopCbFn) != NULL) {
+                    F5_FPTR_GET(g->pre_update_cb, GameloopCbFn)();
                 }
                 if (!(g_game_state.system_flags & SYS_FLAG_CAM_LOCKED)) {
                     camutil_check_camera_zones(0);
@@ -767,24 +769,24 @@ demo_end:
                 g_gameloop_ctrl.logic_ticked |= 1;
                 {
                     Actor *pl1 = &g->player;
-                    Actor **ap;
+                    F5_PTR_CELL(Actor) *ap;
                     g->active_em_slot.s = g->active_em_slot.b[1];
-                    for (ap = &g->actor_list[1]; ap != g->actor_list_end; ap++) {
-                        Actor *a = *ap;
+                    for (ap = &g->actor_list[1]; ap != F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(Actor)); ap++) {
+                        Actor *a = F5_PTR_GET(*ap, Actor);
                         if (((u32)a << 1) & 1U) { a->rot_y = timer_frm; a->probe_x = timer_frm; }
-                        g->cur_actor = a;
+                        F5_PTR_SET(g->cur_actor, Actor, a);
                         if ((a->flags & BE_FLAG_ALIVE) && !(a->attr_flags & S16_SIGN_BIT)) {
                             s32 dx = a->x - pl1->x;
                             s32 dz = a->z - pl1->z;
                             a->dist_to_player = gte_sqrt_u32(dx * dx + dz * dz);
-                            g->enemy_funcs[a->id - EM_ID_ZOMBIE_COP](a);
+                            F5_FPTR_GET(g->enemy_funcs[a->id - EM_ID_ZOMBIE_COP], ActorCbFn)(a);
                         }
                     }
                 }
                 {
                     u32 sec_ofs = sizeof(g->low_region);
                     Actor *pl = &g->player;
-                    ((GameStateMainSub18000 *)&g->low_region[sec_ofs])->cur_actor = pl;
+                    F5_PTR_SET(((GameStateMainSub18000 *)&g->low_region[sec_ofs])->cur_actor, Actor, pl);
                     if (!(pl->attr_flags & S16_SIGN_BIT)) {
                         pl_main_update(pl);
                         col_resolve_actor_mask(pl);
@@ -797,8 +799,8 @@ demo_end:
                 }
                 omodel_update_all();
                 aot_update_all_actors();
-                if (g->post_update_cb != NULL) {
-                    g->post_update_cb();
+                if (F5_FPTR_GET(g->post_update_cb, GameloopCbFn) != NULL) {
+                    F5_FPTR_GET(g->post_update_cb, GameloopCbFn)();
                 }
             }
 
@@ -820,39 +822,39 @@ demo_end:
         }
         gfx_cam_emit_setup_dl(0);
         {
-        Actor **ap = &g->actor_list[0];
+        F5_PTR_CELL(Actor) *ap = &g->actor_list[0];
         while (1) {
             Actor *a;
             ModelInfo *mi;
-            if (ap == g->actor_list_end) {
+            if (ap == F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(Actor))) {
                 break;
             }
-            a = *ap;
-            g->cur_actor = a;
+            a = F5_PTR_GET(*ap, Actor);
+            F5_PTR_SET(g->cur_actor, Actor, a);
             if (a->slot_idx != g_gameloop_skip_actor_id && (a->flags & BE_FLAG_ALIVE)) {
-                mi = a->shadow_info;
+                mi = F5_PTR_GET(a->shadow_info, ModelInfo);
                 if (((u32)a << 1) & 1U) { a->dist_to_player = (s32)&g->player; a->col_x = (s32)&g->player; }
                 if (a == &g->player) {
                     g_gameloop_pl_floor_probe_off.x = a->floor_probe_ofs;
                     g_gameloop_pl_floor_probe_off.z = 0;
                     camutil_rotate_vec_y(a->rot_y, &g_gameloop_pl_floor_probe_off, &g_gameloop_pl_floor_probe_off);
-                    g_gameloop_pl_floor_probe_pos.x = mi->root_pos->x + g_gameloop_pl_floor_probe_off.x;
-                    g_gameloop_pl_floor_probe_pos.y = mi->root_pos->y;
-                    g_gameloop_pl_floor_probe_pos.z = mi->root_pos->z + g_gameloop_pl_floor_probe_off.z;
+                    g_gameloop_pl_floor_probe_pos.x = F5_PTR_GET(mi->root_pos, Vec3)->x + g_gameloop_pl_floor_probe_off.x;
+                    g_gameloop_pl_floor_probe_pos.y = F5_PTR_GET(mi->root_pos, Vec3)->y;
+                    g_gameloop_pl_floor_probe_pos.z = F5_PTR_GET(mi->root_pos, Vec3)->z + g_gameloop_pl_floor_probe_off.z;
                     a->ground_y = sca_query_floor_ceil_y(&g_gameloop_pl_floor_probe_pos, 0, a->floor_level << 8, 0);
                 } else {
-                    a->ground_y = sca_query_floor_ceil_y(mi->root_pos, 0, a->floor_level << 8, 0);
+                    a->ground_y = sca_query_floor_ceil_y(F5_PTR_GET(mi->root_pos, Vec3), 0, a->floor_level << 8, 0);
                 }
-                if (a->pre_render_cb != NULL) {
-                    a->pre_render_cb(a);
+                if (F5_FPTR_GET(a->pre_render_cb, ActorCbFn) != NULL) {
+                    F5_FPTR_GET(a->pre_render_cb, ActorCbFn)(a);
                 }
                 skelanim_render_actor(a, a->parts_ptr, a->flags, &a->x);
                 if (g_game_state.system_flags & SYS_FLAG_MIRROR_ROOM) {
                     mirror_render_actor(a);
                 }
                 shadow_update_slot_pos(mi, a->ground_y + 2, a->rot_y, (a->flags & GAMELOOP_ACTOR_SHADOW_BIT) >> 9);
-                if (a->post_render_cb != NULL) {
-                    a->post_render_cb(a);
+                if (F5_FPTR_GET(a->post_render_cb, ActorCbFn) != NULL) {
+                    F5_FPTR_GET(a->post_render_cb, ActorCbFn)(a);
                 }
                 a->prev_x = a->x;
                 a->prev_y = a->y;
@@ -931,7 +933,7 @@ void gameloop_exec_room_transition(void) {
         task_spawn(1, k_doortrans_task_entry);
     }
     task_sleep(1);
-    d = ((GameStateRoomTransView *)&g_game_state)->active_door;
+    d = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData);
     ((GameStateRoomTransView *)&g_game_state)->pl_pos_x = ((GameStateRoomTransView *)&g_game_state)->pl_col_x = ((GameStateRoomTransView *)&g_game_state)->pl_prev_x = d->dest_x;
     ((GameStateRoomTransView *)&g_game_state)->pl_pos_y = ((GameStateRoomTransView *)&g_game_state)->pl_prev_y = d->dest_y;
     ((GameStateRoomTransView *)&g_game_state)->pl_pos_z = ((GameStateRoomTransView *)&g_game_state)->pl_col_z = ((GameStateRoomTransView *)&g_game_state)->pl_prev_z = d->dest_z;
@@ -941,9 +943,9 @@ void gameloop_exec_room_transition(void) {
     main_set_room_camera_cut(d->dest_cut);
     prev_room = ((GameStateRoomTransView *)&g_game_state)->cur_stage;
     ((GameStateRoomTransView *)&g_game_state)->prev_stage_room = ((prev_room + 1) << 8) + ((GameStateRoomTransView *)&g_game_state)->cur_room;
-    ((GameStateRoomTransView *)&g_game_state)->cur_room = ((GameStateRoomTransView *)&g_game_state)->active_door->dest_room;
-    if (prev_room != ((GameStateRoomTransView *)&g_game_state)->active_door->dest_stage) {
-        ((GameStateRoomTransView *)&g_game_state)->cur_stage = ((GameStateRoomTransView *)&g_game_state)->active_door->dest_stage;
+    ((GameStateRoomTransView *)&g_game_state)->cur_room = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_room;
+    if (prev_room != F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_stage) {
+        ((GameStateRoomTransView *)&g_game_state)->cur_stage = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_stage;
         rdt_room_reset_heap();
     }
     bgm_ctrl_room_fadeout_bgm();
@@ -973,7 +975,7 @@ void gameloop_apply_muzzle_light(void) {
     RoomLightData *lt;
     GameloopMuzzleLightCtrl *p;
 
-    lt = &((GameStateMuzzleLightView *)&g_game_state)->cur_rdt_hdr->lights[((GameStateMuzzleLightView *)&g_game_state)->cur_camera_cut];
+    lt = &F5_PTR_GET(F5_PTR_GET(((GameStateMuzzleLightView *)&g_game_state)->cur_rdt_hdr, RdtHeaderLightView)->lights, RoomLightData)[((GameStateMuzzleLightView *)&g_game_state)->cur_camera_cut];
     camutil_byte_copy(g_gameloop_saved_room_light, lt, GAMELOOP_ROOM_LIGHT_SIZE);
     p = (GameloopMuzzleLightCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
@@ -1015,7 +1017,7 @@ void gameloop_apply_muzzle_light(void) {
 
 void gameloop_restore_room_light(void) {
     u8 *p;
-    camutil_byte_copy(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr->lights_raw + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
+    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr, RdtHeaderRestoreView)->lights_raw, u8) + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;

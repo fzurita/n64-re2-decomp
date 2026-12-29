@@ -177,14 +177,14 @@ typedef struct {
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    PlInitPart *parts;
+    F5_PTR_CELL(PlInitPart) parts;
     u8 pad238[0x42];
     s16 scale;
     u8 pad27C[8];
     s32 shadow_enabled;
     u8 pad288[0x18];
-    void *pre_draw_cb;
-    void *post_draw_cb;
+    F5_PTR_CELL(void) pre_draw_cb;
+    F5_PTR_CELL(void) post_draw_cb;
 } PlInitWork;
 typedef struct {
     u8 pad0[0x18270];
@@ -253,7 +253,7 @@ typedef struct {
     u8 pad200[0x18];
     s32 anim_delta_ptr;
     u8 pad21C[0x18];
-    PlTofuParts *parts;
+    F5_PTR_CELL(PlTofuParts) parts;
     u8 pad238[0x37];
     u8 invuln_timer;
 } PlMainWork;
@@ -270,9 +270,9 @@ typedef struct {
     s16 rot_y;
     s16 rot_z;
     u8 pad5E[6];
-    void *parent_mat;
+    F5_PTR_CELL(void) parent_mat;
     u8 pad68[0xC4];
-    void *parent_part;
+    F5_PTR_CELL(void) parent_part;
     s16 ik_angle_x;
     s16 ik_angle_y;
     s16 ik_min_x;
@@ -303,10 +303,10 @@ typedef struct {
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    PlPartWork *parts;
+    F5_PTR_CELL(PlPartWork) parts;
     u8 pad238[0x18];
-    void *aim_target;
-    void *look_target;
+    F5_PTR_CELL(void) aim_target;
+    F5_PTR_CELL(void) look_target;
     u8 pad258[4];
     s8 ik_flg;
     s8 head_part_idx;
@@ -466,12 +466,12 @@ typedef struct {
     u8 pad1EC;
     s8 health_tier;
     u8 pad1EE[0x26];
-    u32 *anim_snd_flags;
+    F5_PTR_CELL(u32) anim_snd_flags;
     u8 pad218[4];
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    PlWalkPart *parts;
+    F5_PTR_CELL(PlWalkPart) parts;
     u8 pad238[0x26];
     s16 ground_y;
 } PlWalkAnimWork;
@@ -540,12 +540,12 @@ typedef struct {
     u8 pad1EC;
     s8 health_tier;
     u8 pad1EE[0x26];
-    u32 *anim_snd_flags;
+    F5_PTR_CELL(u32) anim_snd_flags;
     u8 pad218[4];
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    PlRunParts *parts;
+    F5_PTR_CELL(PlRunParts) parts;
     u8 pad238[0x26];
     s16 ground_y;
 } PlRunAnimWork;
@@ -606,9 +606,9 @@ typedef struct {
     s8 enemy_near_flg;
     s8 scan_cooldown;
     u8 pad208[0xC];
-    s32 *anim_snd_flags;
+    F5_PTR_CELL(s32) anim_snd_flags;
     u8 pad218[0x1C];
-    PlWalkBackParts *parts;
+    F5_PTR_CELL(PlWalkBackParts) parts;
     u8 pad238[0x26];
     s16 ground_y;
 } PlWalkBackAnimWork;
@@ -633,9 +633,9 @@ typedef struct {
     u8 pad1AC[0x46];
     s16 hp;
     u8 pad1F4[0x40];
-    PlConePart *parts;
+    F5_PTR_CELL(PlConePart) parts;
     u8 pad238[0x18];
-    void *aim_target;
+    F5_PTR_CELL(void) aim_target;
     u8 pad254[9];
     u8 head_part_idx;
 } PlConeActor;
@@ -659,9 +659,9 @@ typedef struct {
     u8 pad34[0x1AA - 0x34];
     u16 wpn_id;
     u8 pad1AC[0x234 - 0x1AC];
-    PlLookPart *parts;
+    F5_PTR_CELL(PlLookPart) parts;
     u8 pad238[0x254 - 0x238];
-    void *look_target;
+    F5_PTR_CELL(void) look_target;
     u8 pad258[4];
     u8 ik_flg;
     u8 head_part_idx;
@@ -802,7 +802,7 @@ void pl_init_model_and_state(PlInitWork *player) {
     }
     ((PlInitGameState *)g_game_state)->pl_skel_end = buf;
     ((PlInitGameState *)g_game_state)->pl_arena_magic = PL_ARENA_MAGIC;
-    p = &player->parts[11];
+    p = &F5_PTR_GET(player->parts, PlInitPart)[11];
     a = p->mesh_b4;
     b = p->mesh_bc;
     c = p->mesh_b8;
@@ -834,16 +834,16 @@ void pl_init_model_and_state(PlInitWork *player) {
     player->col_y_max = PL_COL_HEIGHT_STD;
     player->col_radius_x = PL_COL_HALF_W_STD;
     player->col_radius_z = PL_COL_HALF_W_STD;
-    player->pre_draw_cb = pl_update_hair_and_skirt;
-    player->post_draw_cb = pl_post_draw_noop;
+    F5_PTR_SET(player->pre_draw_cb, void, (void *)pl_update_hair_and_skirt);
+    F5_PTR_SET(player->post_draw_cb, void, (void *)pl_post_draw_noop);
     player->col_center_x = 0;
     player->col_center_z = 0;
     if (player->actor_id == PL_ACTOR_ADA) {
-        player->parts->be_flg |= PL_PART_BE_SKIN_OVERLAY;
+        F5_PTR_GET(player->parts, PlInitPart)->be_flg |= PL_PART_BE_SKIN_OVERLAY;
     }
     g_pl_poison_tint_level = 0;
     if ((player->actor_id == 0 || player->actor_id == 2) && bitflag_test(&g_common_flags, PL_COMMON_FLAG_BANDAGE) != 0) {
-        t64rq_bind_secondary_tex_variant(player, player->parts, 1);
+        t64rq_bind_secondary_tex_variant(player, F5_PTR_GET(player->parts, PlInitPart), 1);
     }
     if (statmenu_has_weapon_ammo(player->wpn_id.id & PL_WPN_ID_MASK) != 0) {
         player->pl_flg |= 1;
@@ -885,7 +885,7 @@ void pl_main_update(PlMainWork *player) {
             player->invuln_timer--;
         }
         if (player->actor_id == PL_ACTOR_TOFU) {
-            PlTofuParts *p = player->parts;
+            PlTofuParts *p = F5_PTR_GET(player->parts, PlTofuParts);
             u32 v = (u32)((player->hp << 15) / player->max_hp) >> 8;
             u32 rgb = (v << 16) | (v << 8);
             p->tint_rgb = rgb + PL_TOFU_BASE_BLUE;
@@ -938,14 +938,14 @@ void pl_state_init_setup(PlSetupWork *player) {
     player->neck_rot_y = 0;
     player->neck_rot_x = 0;
     player->invuln_timer = 0;
-    player->aim_target = player;
-    player->look_target = player;
+    F5_PTR_SET(player->aim_target, void, player);
+    F5_PTR_SET(player->look_target, void, player);
     player->anim_state = PL_ANIM_INIT_POSE;
     skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_INIT);
     shadow_w = PL_SHADOW_W_STD;
     player->head_part_idx = 8;
     player->ik_flg = 0;
-    b = &player->parts[8];
+    b = &F5_PTR_GET(player->parts, PlPartWork)[8];
     b->ik_min_x = PL_HEAD_IK_PITCH_LIMIT;
     b->ik_max_x = PL_HEAD_IK_PITCH_LIMIT;
     b->ik_max_y = PL_HEAD_IK_YAW_MAX;
@@ -971,17 +971,17 @@ void pl_state_init_setup(PlSetupWork *player) {
         player->col_half_d = PL_COL_HALF_W_FEMALE;
         player->col_radius_x = PL_COL_HALF_W_FEMALE;
         player->col_radius_z = PL_COL_HALF_W_FEMALE;
-        b = &player->parts[15];
-        base = player->parts;
+        b = &F5_PTR_GET(player->parts, PlPartWork)[15];
+        base = F5_PTR_GET(player->parts, PlPartWork);
         base[15].be_flg = 0;
         if (bitflag_test(&g_scenario_flags, PL_SCENARIO_FLAG_ADA_HOLST) != 0) {
             base[15].be_flg = 1;
         }
         shadow_w = PL_SHADOW_W_FEMALE;
         shadow_h = PL_SHADOW_H_FEMALE;
-        b->parent_mat = base->world_mat;
+        F5_PTR_SET(b->parent_mat, void, base->world_mat);
         b->ofs_x = PL_ADA_HOLSTER_OFS_X;
-        b->parent_part = base;
+        F5_PTR_SET(b->parent_part, void, base);
         b->ofs_y = -PL_ADA_HOLSTER_OFS_Y;
         b->ofs_z = 0;
         b->rot_x = 0;
@@ -997,12 +997,12 @@ void pl_state_init_setup(PlSetupWork *player) {
         player->col_half_d = PL_COL_HALF_W_SHERRY;
         player->col_radius_x = PL_COL_HALF_W_SHERRY;
         player->col_radius_z = PL_COL_HALF_W_SHERRY;
-        b = &player->parts[15];
-        base = player->parts;
+        b = &F5_PTR_GET(player->parts, PlPartWork)[15];
+        base = F5_PTR_GET(player->parts, PlPartWork);
         base[15].be_flg = 0;
-        b->parent_mat = base->world_mat;
+        F5_PTR_SET(b->parent_mat, void, base->world_mat);
         b->ofs_x = 8;
-        b->parent_part = base;
+        F5_PTR_SET(b->parent_part, void, base);
         b->ofs_y = -PL_SHERRY_JACKET_OFS_Y;
         b->ofs_z = 0;
         b->rot_x = 0;
@@ -1018,9 +1018,9 @@ void pl_state_init_setup(PlSetupWork *player) {
         shadow_h = PL_SHADOW_H_SHERRY;
     }
     if (player->actor_id == 1 || player->actor_id == 3 || player->actor_id == 5 || player->actor_id == 7 || player->actor_id == 9) {
-        PlPartWork *base = player->parts;
-        b = &player->parts[15];
-        base = player->parts;
+        PlPartWork *base = F5_PTR_GET(player->parts, PlPartWork);
+        b = &F5_PTR_GET(player->parts, PlPartWork)[15];
+        base = F5_PTR_GET(player->parts, PlPartWork);
         b[0].ofs_x = -PL_HAIR_SEG0_OFS_X;
         b[0].ofs_y = -PL_HAIR_SEG0_OFS_Y;
         b[0].ofs_z = 0;
@@ -1051,7 +1051,7 @@ void pl_state_init_setup(PlSetupWork *player) {
         b[3].be_flg |= PL_PART_BE_HAIR_CHAIN;
     }
     if (!(((PlSetupGameState *)g_game_state)->room_shadow_flg & 1)) {
-        shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, player->parts->world_pos);
+        shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, F5_PTR_GET(player->parts, PlPartWork)->world_pos);
     }
     if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
         wpn_bowgun_reset_bolts(player);
@@ -1237,20 +1237,20 @@ void pl_anim_walk(PlWalkAnimWork *player) {
     case PL_ANIM_STEP_LOOP:
         actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
-        flags = *player->anim_snd_flags;
+        flags = *F5_PTR_GET(player->anim_snd_flags, u32);
         if (flags & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((flags & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
         }
         if (player->water_y != 0 && (player->anim_state.b.b1 & 1)) {
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlWalkPart);
             sv.vx = 0;
             sv.vy = PL_WATER_SPLASH_HAND_Y;
             sv.vz = 0;
             if (player->water_y < p[11].pos_y + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p[11].world_mat, &sv);
             }
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlWalkPart);
             if (player->water_y < p[14].pos_y + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p[14].world_mat, &sv);
             }
@@ -1359,27 +1359,27 @@ void pl_anim_run(PlRunAnimWork *player) {
         case PL_ANIM_STEP_LOOP:
             actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
             skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
-            tmp = *player->anim_snd_flags;
+            tmp = *F5_PTR_GET(player->anim_snd_flags, u32);
             if (tmp & PL_ANIM_SND_FOOTSTEP_BIT) {
                 sndmgr_play_footstep_sfx(1, (((tmp & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
                 ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
             }
             if (player->water_y != 0 && (player->anim_state.b.anim_frame & 1)) {
-                PlRunParts *sub = player->parts;
+                PlRunParts *sub = F5_PTR_GET(player->parts, PlRunParts);
                 sv.vx = 0;
                 sv.vy = PL_WATER_SPLASH_HAND_Y;
                 sv.vz = 0;
                 if (player->water_y < sub->rhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
                     esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, sub->rhand_world, &sv);
                 }
-                sub = player->parts;
+                sub = F5_PTR_GET(player->parts, PlRunParts);
                 if (player->water_y < sub->lhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
                     esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, sub->lhand_world, &sv);
                 }
             }
             if (player->actor_id == PL_ACTOR_TOFU && (player->anim_state.b.anim_frame & 7) == 7) {
                 s32 ang;
-                sub2 = player->parts;
+                sub2 = F5_PTR_GET(player->parts, PlRunParts);
                 sv.vx = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
                 sv.vy = -PL_TOFU_CRUMB_Y_BIAS - actor_rand_u8() * 2;
                 sv.vz = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
@@ -1511,7 +1511,7 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
         player->scan_cooldown--;
         actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
         skelanim_step_euler_keyframe(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PL_ANIM_STEP_NORMAL);
-        v1 = *player->anim_snd_flags;
+        v1 = *F5_PTR_GET(player->anim_snd_flags, s32);
         if (v1 & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((u32)(v1 & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((PlWalkBackGameState *)g_game_state)->hud_flg |= 2;
@@ -1519,14 +1519,14 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
         if ((player->water_y != 0) && (player->u1E8.b.anim_frame & 1)) {
             PlVec3s sv;
             PlWalkBackParts *p;
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlWalkBackParts);
             sv.x = 0;
             sv.y = PL_WATER_SPLASH_HAND_Y;
             sv.z = 0;
             if (player->water_y < p->rhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p->rhand_world, &sv);
             }
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlWalkBackParts);
             if (player->water_y < p->lhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p->lhand_world, &sv);
             }
@@ -1553,7 +1553,7 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
                 u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                 s32 ok = 0;
                 if (ent->hp >= 0) {
-                    if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, ent->parts[ent->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0 &&
+                    if (sca_raycast_los(F5_PTR_GET(player->parts, PlConePart)[player->head_part_idx].world_pos, F5_PTR_GET(ent->parts, PlConePart)[ent->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0 &&
                         actor_calc_turn_step_xz(player, ent->x, ent->z, half_angle) == 0) {
                         ok = (actor_same_facing_hemi(player, ent) == 0);
                     }
@@ -1570,10 +1570,10 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
             goto L_found;
         }
     }
-    player->aim_target = player;
+    F5_PTR_SET(player->aim_target, void, player);
     return 0;
 L_found:
-    player->aim_target = best;
+    F5_PTR_SET(player->aim_target, void, best);
     return 1;
 }
 
@@ -1593,7 +1593,7 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     }
     g_pl_head_look_timer = PL_HEAD_LOOK_PERIOD;
     if (g->enemy_count == 0 && !(g->status_flg & PL_STATUS_NPC_PRESENT)) {
-        player->look_target = player;
+        F5_PTR_SET(player->look_target, void, player);
         return;
     }
     best1_dist = max_dist;
@@ -1607,7 +1607,7 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
         if (!(e->wpn_id & PL_LOOK_IGNORE_MASK)) {
             s32 ok = 0;
             u32 d = e->dist_to_pl;
-            if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, e->parts[e->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0) {
+            if (sca_raycast_los(F5_PTR_GET(player->parts, PlLookPart)[player->head_part_idx].world_pos, F5_PTR_GET(e->parts, PlLookPart)[e->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0) {
                 ok = (actor_calc_turn_step_xz(player, e->x, e->z, half_angle) == 0);
             }
             if (ok != 0) {
@@ -1628,12 +1628,12 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     } while (ep != F5_PTR_GET(g->enemy_list_end, PlLookActorPtrCell));
 
     if (best1 != NULL) {
-        player->look_target = best1;
+        F5_PTR_SET(player->look_target, void, best1);
         return;
     }
     if (best2 != NULL) {
-        player->look_target = best2;
+        F5_PTR_SET(player->look_target, void, best2);
         return;
     }
-    player->look_target = player;
+    F5_PTR_SET(player->look_target, void, player);
 }

@@ -52,7 +52,7 @@ typedef struct {
     s16 fov;
     s32 v1[3];
     s32 v2[3];
-    u8 *pPri;
+    F5_PTR_CELL(u8) pPri;
 } RidEntry;
 typedef struct {
     u8 ambient_mode;
@@ -68,8 +68,8 @@ typedef struct {
     s32 height;
     s32 clut_w;
     s32 clut_h;
-    u8 *pixel_ptr;
-    u8 *clut_ptr;
+    F5_PTR_CELL(u8) pixel_ptr;
+    F5_PTR_CELL(u8) clut_ptr;
 } E64Hdr;
 typedef struct {
     s32 flags;
@@ -89,22 +89,22 @@ typedef struct {
     u8 nOmodel;
     u8 pad03[3];
     u8 reverb_preset;
-    u8 *pEdt;
+    F5_PTR_CELL(u8) pEdt;
     u8 pad0C[4];
-    u8 *pEndOverride;
+    F5_PTR_CELL(u8) pEndOverride;
     u8 pad14[0x0C];
-    u8 *pSca;
-    RidEntry *pRid;
-    u8 *pRvd;
-    LitEntry *pLit;
-    OmdEntry *pOmd;
-    u8 *pFlr;
-    u8 *pBlk;
-    u8 *pMsg;
+    F5_PTR_CELL(u8) pSca;
+    F5_PTR_CELL(RidEntry) pRid;
+    F5_PTR_CELL(u8) pRvd;
+    F5_PTR_CELL(LitEntry) pLit;
+    F5_PTR_CELL(OmdEntry) pOmd;
+    F5_PTR_CELL(u8) pFlr;
+    F5_PTR_CELL(u8) pBlk;
+    F5_PTR_CELL(u8) pMsg;
     u8 pad40[8];
-    u8 *pScdX;
-    u8 *pScd;
-    u8 *pEspIds;
+    F5_PTR_CELL(u8) pScdX;
+    F5_PTR_CELL(u8) pScd;
+    F5_PTR_CELL(u8) pEspIds;
     u8 pad54[0x14];
     RidEntry rid_buf[1];
 } RdtHdr;
@@ -128,15 +128,16 @@ typedef struct {
     s32 flags;
     u8 pad04[0x364];
 } RdtObjectWork;
+typedef u16 RdtCamCutRow[16];
 typedef struct {
     u8 pad0[0x1827C];
-    RdtHdr *rdt;
-    u8 *rdt_base;
-    u8 *rdt_end;
-    RdtPlayerWork *pPlayer;
-    void **actor_list_end;
+    F5_PTR_CELL(RdtHdr) rdt;
+    F5_PTR_CELL(u8) rdt_base;
+    F5_PTR_CELL(u8) rdt_end;
+    F5_PTR_CELL(RdtPlayerWork) pPlayer;
+    F5_PTR_CELL(F5_PTR_CELL(void)) actor_list_end;
     u8 pad18290[0x1724];
-    u16 (*cam_cut_flags)[16];
+    F5_PTR_CELL(RdtCamCutRow) cam_cut_flags;
     u8 pad199B8[0x80];
     s32 model_compact_mask;
     u32 sys_flags;
@@ -146,13 +147,13 @@ typedef struct {
     u8 active_em_count;
     u8 pad19A77[9];
     RdtPlayerWork player;
-    void *actor_ptrs[33];
+    F5_PTR_CELL(void) actor_ptrs[33];
     u8 pad19DC0[0x482];
     s16 item_work_cnt;
     s16 pad1A244;
     s16 obj_work_cnt;
     RdtObjectWork obj_works[32];
-    RdtObjectWork *obj_work_cur;
+    F5_PTR_CELL(RdtObjectWork) obj_work_cur;
     u8 pad20F4C[0x24];
     u8 dummy_actor_buf[0x51F];
     u8 saved_equip_slot;
@@ -184,11 +185,11 @@ typedef struct {
 } RdtCompactHdr;
 typedef struct {
     u8 pad0[0x60];
-    RdtCompactHdr *compact_hdr;
+    F5_PTR_CELL(RdtCompactHdr) compact_hdr;
 } RdtCompactRoot;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtCompactRoot *rdt_root;
+    F5_PTR_CELL(RdtCompactRoot) rdt_root;
     u8 pad18280[0x17B8];
     s32 model_compact_mask;
 } RdtCompactGameState;
@@ -209,12 +210,12 @@ typedef struct {
 typedef void (*RdtEnemyInitFn)(RdtEnemyInitActor *);
 typedef struct {
     u8 pad0[0x18288];
-    RdtEnemyInitActor *cur;
-    RdtEnemyInitActor **end;
+    F5_PTR_CELL(RdtEnemyInitActor) cur;
+    F5_PTR_CELL(F5_PTR_CELL(RdtEnemyInitActor)) end;
     u8 pad18290[0x17D0];
     u32 sys_flags_b;
     u8 pad19A64[0x35C];
-    RdtEnemyInitFn fn_tbl[1];
+    F5_FPTR_CELL(RdtEnemyInitFn) fn_tbl[1];
 } RdtEnemyInitGameState;
 
 extern u16 g_vram_tex_page_id;
@@ -290,7 +291,7 @@ void rdt_room_load_all(void) {
     s32 j;
     u8 *ptr;
     s32 sz;
-    void **p_arr;
+    F5_PTR_CELL(void) *p_arr;
 
     pl = &g->player;
     g_rdt_load_step_depth = 0;
@@ -308,8 +309,8 @@ void rdt_room_load_all(void) {
     pl->action_flags &= RDT_PL_ACTION_FLAGS_KEEP_MASK;
     t64rq_unregister_tex_range(F5_PTR_GET(g_arena_room_scratch_buf, u8), F5_PTR_GET(g_arena_room_scratch_buf, u8) + RDT_ROOM_SCRATCH_SIZE, "room");
     g_scd_col_chg_anim_timer = 0;
-    g->rdt_end = g->rdt_base;
-    g->rdt = (RdtHdr *)g->rdt_base;
+    F5_PTR_SET(g->rdt_end, u8, F5_PTR_GET(g->rdt_base, u8));
+    F5_PTR_SET(g->rdt, RdtHdr, (RdtHdr *)F5_PTR_GET(g->rdt_base, u8));
     STEP();
     g_rdt_load_step_depth++;
     if (g->sys_flags & RDT_SYS_FLAG_DOOR_TRANSITION) {
@@ -320,17 +321,17 @@ void rdt_room_load_all(void) {
     bgm_ctrl_room_prepare_bgm();
     g_rdt_load_step_depth--;
     STEP();
-    g->actor_list_end = &g->actor_ptrs[1];
+    F5_PTR_SET(g->actor_list_end, F5_PTR_CELL(void), &g->actor_ptrs[1]);
     g->active_em_count = 0;
     i = 33;
     p_arr = &g->actor_ptrs[0];
     do {
-        *p_arr++ = &g->dummy_actor_buf[0];
+        F5_PTR_SET(*p_arr++, void, &g->dummy_actor_buf[0]);
         i--;
     } while (i != 0);
     g->item_work_cnt = 0;
     g->obj_work_cnt = 0;
-    g->obj_work_cur = &g->obj_works[0];
+    F5_PTR_SET(g->obj_work_cur, RdtObjectWork, &g->obj_works[0]);
     do {
         g->obj_works[i].flags = 0;
         i++;
@@ -383,26 +384,26 @@ void rdt_room_load_all(void) {
         g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     }
     STEP();
-    ptr = g->rdt_end;
-    camutil_zero_words(g->rdt, RDT_HDR_ZERO_WORDS);
-    g->rdt->pRid = g->rdt->rid_buf;
+    ptr = F5_PTR_GET(g->rdt_end, u8);
+    camutil_zero_words(F5_PTR_GET(g->rdt, RdtHdr), RDT_HDR_ZERO_WORDS);
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry, F5_PTR_GET(g->rdt, RdtHdr)->rid_buf);
     for (i = 0; i < 30; i++) {
     }
-    g->rdt->pRid[i].end_flag = 0;
+    F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].end_flag = 0;
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rid_rom_id_ptrs[g->stage], u16)[g->room], g->rdt->rid_buf, 1, "RID");
+    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rid_rom_id_ptrs[g->stage], u16)[g->room], F5_PTR_GET(g->rdt, RdtHdr)->rid_buf, 1, "RID");
     if (((u32)ptr << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
     if (sz <= 0) {
-        RidEntry *rid = g->rdt->rid_buf;
+        RidEntry *rid = F5_PTR_GET(g->rdt, RdtHdr)->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
         camutil_zero_words(ptr, RDT_HDR_ZERO_WORDS);
-        for (g->rdt->nCut = 0; g->rdt->nCut < 16; g->rdt->nCut++) {
-            if (g->cam_cut_flags[g->room][g->rdt->nCut] == 8) {
+        for (F5_PTR_GET(g->rdt, RdtHdr)->nCut = 0; F5_PTR_GET(g->rdt, RdtHdr)->nCut < 16; F5_PTR_GET(g->rdt, RdtHdr)->nCut++) {
+            if (F5_PTR_GET(g->cam_cut_flags, RdtCamCutRow)[g->room][F5_PTR_GET(g->rdt, RdtHdr)->nCut] == 8) {
                 break;
             }
         }
-        hdr->nCut = g->rdt->nCut;
-        for (i = 0; i < g->rdt->nCut; i++) {
+        hdr->nCut = F5_PTR_GET(g->rdt, RdtHdr)->nCut;
+        for (i = 0; i < F5_PTR_GET(g->rdt, RdtHdr)->nCut; i++) {
             rid->end_flag = 0;
             rid->fov = RDT_DEFAULT_CAM_FOV;
             for (j = 0; j < 3; j++) {
@@ -415,13 +416,13 @@ void rdt_room_load_all(void) {
         ptr += (hdr->nCut << 5) + RDT_HDR_SIZE_FALLBACK;
     } else {
         ptr += sz + RDT_HDR_RID_OFFSET;
-        g->rdt->nCut = ((u8 *)g->rdt)[sz + RDT_HDR_NCUT_OFFSET];
+        F5_PTR_GET(g->rdt, RdtHdr)->nCut = ((u8 *)F5_PTR_GET(g->rdt, RdtHdr))[sz + RDT_HDR_NCUT_OFFSET];
     }
     {
-        RidEntry *rid = g->rdt->pRid;
+        RidEntry *rid = F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry);
         for (i = 0; rid[i].end_flag != 1; i++) {
         }
-        if ((s32)i != g->rdt->nCut - 1) {
+        if ((s32)i != F5_PTR_GET(g->rdt, RdtHdr)->nCut - 1) {
             return;
         }
     }
@@ -430,7 +431,7 @@ void rdt_room_load_all(void) {
     }
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_flr_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "FLR");
-    g->rdt->pFlr = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pFlr, u8, ptr);
     if (sz >= 0) {
         ptr += sz;
     }
@@ -439,7 +440,7 @@ void rdt_room_load_all(void) {
     }
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_sca_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCA");
-    g->rdt->pSca = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pSca, u8, ptr);
     if (sz > 0) {
         ptr += sz;
     } else {
@@ -452,14 +453,14 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rvd_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "RVD");
-    g->rdt->pRvd = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRvd, u8, ptr);
     if (sz <= 0) {
-        RvdCamZoneEntry *p = (RvdCamZoneEntry *)g->rdt->pRvd;
+        RvdCamZoneEntry *p = (RvdCamZoneEntry *)F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRvd, u8);
         sz = 0;
         i = 0;
         while (1) {
             u32 k;
-            if (i >= g->rdt->nCut) {
+            if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
                 break;
             }
             for (k = 0; k < 2; k++) {
@@ -484,28 +485,28 @@ void rdt_room_load_all(void) {
         sz += 4;
     }
     ptr += sz;
-    g->rdt->pLit = (LitEntry *)ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_lit_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "LIT");
     if (sz <= 0) {
-        g->rdt->pLit = (LitEntry *)ptr;
+        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
         i = 0;
         while (1) {
             u32 k;
-            if (i >= g->rdt->nCut) {
+            if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
                 break;
             }
-            g->rdt->pLit[i].ambient_mode = 1;
+            F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].ambient_mode = 1;
             for (k = 0; k < 3; k++) {
-                g->rdt->pLit[i].light_types[k] = 1;
-                g->rdt->pLit[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
-                g->rdt->pLit[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
-                g->rdt->pLit[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
-                g->rdt->pLit[i].pos[k][0] = 1500;
-                g->rdt->pLit[i].pos[k][1] = 1500;
-                g->rdt->pLit[i].pos[k][2] = 1500;
-                g->rdt->pLit[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
-                g->rdt->pLit[i].light_radius[k] = 2000;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_types[k] = 1;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][0] = 1500;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][1] = 1500;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][2] = 1500;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
+                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_radius[k] = 2000;
             }
             ptr += RDT_LIT_ENTRY_SIZE;
             i++;
@@ -516,7 +517,7 @@ void rdt_room_load_all(void) {
     if ((u32)ptr & 7) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
-    g->rdt->pScdX = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScdX, u8, ptr);
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_scdx_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCD (X)");
     if (sz > 0) {
@@ -531,7 +532,7 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     STEP();
-    g->rdt->pScd = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScd, u8, ptr);
     {
         s32 id;
         if (g_game_state.status_flags >= 0) {
@@ -555,23 +556,23 @@ void rdt_room_load_all(void) {
     STEP();
     i = 0;
     while (1) {
-        if (i >= g->rdt->nCut) {
+        if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
             break;
         }
         if (F5_PTR_GET(F5_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], F5_PTR_CELL(u16))[g->room], u16)[i] != INVALID_IDX_U16) {
             s32 len = rom_archive_load_entry(F5_PTR_GET(F5_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], F5_PTR_CELL(u16))[g->room], u16)[i], ptr, S32_SIGN_BIT, "PR2");
-            g->rdt->pRid[i].pPri = ptr;
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, ptr);
             len = bg_mask_unpack_pr2(ptr, len) + 7;
             ptr = (u8 *)(((u32)ptr + len) & ~7);
         } else {
-            g->rdt->pRid[i].pPri = (u8 *)-1;
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, (u8 *)-1);
         }
         i++;
     }
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_blk_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "BLK");
     STEP();
-    g->rdt->pBlk = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pBlk, u8, ptr);
     if (sz > 0) {
         ptr += sz;
     }
@@ -579,10 +580,10 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     if (F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8) != 0) {
-        g->rdt->pEspIds = F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8);
+        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8));
     } else {
         *(s32 *)ptr = -1;
-        g->rdt->pEspIds = ptr;
+        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, ptr);
         ptr += 8;
     }
     if ((u32)ptr & 7) {
@@ -602,7 +603,7 @@ void rdt_room_load_all(void) {
             sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, S32_SIGN_BIT, "E64");
             g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
             dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
-            g_esprnd_tex_descriptors[i].pixel_ptr = dst;
+            F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
             src = ptr + RDT_E64_HDR_SIZE;
             sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
             sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
@@ -612,12 +613,12 @@ void rdt_room_load_all(void) {
                     dst[k] = src[k];
                 }
             }
-            src = g_esprnd_tex_descriptors[i].pixel_ptr;
+            src = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
             src += sz1;
             dst = (u8 *)(((u32)src + 7) & ~7);
-            g_esprnd_tex_descriptors[i].clut_ptr = dst;
+            F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
             esp_copy_palette_with_blood_mode(dst, src, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i);
-            ptr = g_esprnd_tex_descriptors[i].clut_ptr + sz2;
+            ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
         }
         if ((u32)ptr & 7) {
             ptr = (u8 *)(((u32)ptr + 7) & ~7);
@@ -643,7 +644,7 @@ void rdt_room_load_all(void) {
             s32 sz2;
                 g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
                 dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
-                g_esprnd_tex_descriptors[i].pixel_ptr = dst;
+                F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
                 src = ptr + RDT_E64_HDR_SIZE;
                 sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
                 sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
@@ -653,12 +654,12 @@ void rdt_room_load_all(void) {
                         dst[k] = src[k];
                     }
                 }
-                { u8 *s2 = g_esprnd_tex_descriptors[i].pixel_ptr;
+                { u8 *s2 = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
                 s2 += sz1;
                 dst = (u8 *)(((u32)s2 + 7) & ~7);
-                g_esprnd_tex_descriptors[i].clut_ptr = dst;
+                F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
                 esp_copy_palette_with_blood_mode(dst, s2, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i); }
-                ptr = g_esprnd_tex_descriptors[i].clut_ptr + sz2;
+                ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
             }
             if ((u32)ptr & 7) {
                 ptr = (u8 *)(((u32)ptr + 7) & ~7);
@@ -669,7 +670,7 @@ void rdt_room_load_all(void) {
     STEP();
     if (F5_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room] != INVALID_IDX_U16) {
         sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "MSG");
-        g->rdt->pMsg = ptr;
+        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pMsg, u8, ptr);
     }
     STEP();
     if (sz >= 0) {
@@ -677,23 +678,23 @@ void rdt_room_load_all(void) {
     }
     {
         u16 *p_id = (u16 *)F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], F5_PTR_CELL(F5_PTR_CELL(u8)))[g->stage], F5_PTR_CELL(u8))[g->room], u8);
-        g->rdt->nOmodel = ((u8 *)p_id)[1];
+        F5_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
         STEP();
         p_id++;
-        if (g->rdt->nOmodel != 0) {
+        if (F5_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
             OmdEntry *omd = (OmdEntry *)ptr;
             s32 prev_48 = 0;
             s32 prev_4C = 0;
             u16 prev_id1 = INVALID_IDX_U16;
             u32 k_ffff = INVALID_IDX_U16;
             s32 prev_54 = 0;
-            g->rdt->pOmd = omd;
-            ptr += g->rdt->nOmodel * sizeof(OmdEntry);
+            F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, omd);
+            ptr += F5_PTR_GET(g->rdt, RdtHdr)->nOmodel * sizeof(OmdEntry);
             i = 0;
             while (1) {
                 u16 id1;
                 u16 id2;
-                if (i >= g->rdt->nOmodel) {
+                if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nOmodel) {
                     break;
                 }
                 id1 = *p_id++;
@@ -739,7 +740,7 @@ void rdt_room_load_all(void) {
                 i++;
             }
         } else {
-            g->rdt->pOmd = 0;
+            F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, 0);
         }
     }
     {
@@ -821,9 +822,9 @@ void rdt_room_load_all(void) {
     if ((u32)ptr & 7) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
-    g->rdt->pEdt = ptr;
+    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEdt, u8, ptr);
     ptr += rom_archive_load_entry(F5_PTR_GET(k_rdt_edt_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "EDT");
-    g->rdt_end = ptr;
+    F5_PTR_SET(g->rdt_end, u8, ptr);
     STEP();
     actor_load_room_event_anim();
     STEP();
@@ -833,7 +834,7 @@ void rdt_room_load_all(void) {
     STEP();
     esp_room_init();
     STEP();
-    g->rdt->reverb_preset = F5_PTR_GET(k_rdt_reverb_preset_ptrs[g->stage], u8)[g->room];
+    F5_PTR_GET(g->rdt, RdtHdr)->reverb_preset = F5_PTR_GET(k_rdt_reverb_preset_ptrs[g->stage], u8)[g->room];
     bgm_ctrl_load_room_se_bank();
     STEP();
     scd_reset_room_objects();
@@ -841,11 +842,11 @@ void rdt_room_load_all(void) {
     STEP();
     bgm_ctrl_room_start_bgm();
     STEP();
-    if (g->rdt->pEndOverride != 0) {
-        g->rdt_end = g->rdt->pEndOverride;
+    if (F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8) != 0) {
+        F5_PTR_SET(g->rdt_end, u8, F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8));
     }
     STEP();
-    g->pPlayer = &g->player;
+    F5_PTR_SET(g->pPlayer, RdtPlayerWork, &g->player);
     g->player.state_word = 0;
     pl_main_update(&g->player);
     STEP();
@@ -871,7 +872,7 @@ void rdt_room_load_all(void) {
     STEP();
     {
         s32 *p_d0 = &g_rdt_last_free_mem_bytes;
-        u8 *end_adj = g->rdt_end - RDT_ROOM_SCRATCH_SIZE;
+        u8 *end_adj = F5_PTR_GET(g->rdt_end, u8) - RDT_ROOM_SCRATCH_SIZE;
         s32 free_mem = F5_PTR_GET(g_arena_room_scratch_buf, u8) - end_adj;
         *p_d0 = free_mem;
         if (free_mem > 0) {
@@ -890,7 +891,7 @@ void rdt_room_reset_heap(void) {
     task_sleep(1);
 }
 
-#define HDR (g->rdt_root->compact_hdr)
+#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_root, RdtCompactRoot)->compact_hdr, RdtCompactHdr)
 #define ENT(h, idx) ((RdtCompactEntry *)((u8 *)((RdtCompactEntry *)(h) + (idx)) + (h)->table_off))
 void rdt_room_compact_models(void) {
     RdtCompactGameState *g = (RdtCompactGameState *)&g_game_state;
@@ -955,27 +956,27 @@ void rdt_room_init_enemies(void) {
         flag = 0;
     }
     pp = g_npc_enemy_ptr_list;
-    if (pp != (F5_PTR_CELL(RdtEnemyInitActor) *)((RdtEnemyInitGameState *)&g_game_state)->end) {
+    if (pp != F5_PTR_GET(((RdtEnemyInitGameState *)&g_game_state)->end, F5_PTR_CELL(RdtEnemyInitActor))) {
         do {
             RdtEnemyInitActor *ent = F5_PTR_GET(*pp, RdtEnemyInitActor);
-            ((RdtEnemyInitGameState *)&g_game_state)->cur = ent;
+            F5_PTR_SET(((RdtEnemyInitGameState *)&g_game_state)->cur, RdtEnemyInitActor, ent);
             if (ent->flags & BE_FLAG_ALIVE) {
                 u16 tmp = ent->spawn_flags;
                 s32 init_anim = ent->init_anim_state;
                 u32 saved;
                 ent->spawn_flags = tmp & S16_MAX_VAL;
                 saved = (u16)(tmp & S16_SIGN_BIT);
-                ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP](ent);
+                F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 if (init_anim != 0) {
                     ent->state_word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
                     ent->anim_id = init_anim;
                     ent->pose_param = ent->init_pose_param;
-                    ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP](ent);
+                    F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 }
                 ent->spawn_flags |= saved;
             }
             pp++;
-        } while (pp != (F5_PTR_CELL(RdtEnemyInitActor) *)((RdtEnemyInitGameState *)&g_game_state)->end);
+        } while (pp != F5_PTR_GET(((RdtEnemyInitGameState *)&g_game_state)->end, F5_PTR_CELL(RdtEnemyInitActor)));
     }
     if (flag) {
         ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b |= RDT_SYS_FLAG_ENEMY_FREEZE;

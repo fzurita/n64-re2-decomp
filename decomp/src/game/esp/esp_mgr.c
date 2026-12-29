@@ -45,14 +45,14 @@ typedef struct {
 } EspRoomInitSlot;
 typedef struct {
     u8 pad0[0x50];
-    s32 *esp_bank_ids;
+    F5_PTR_CELL(s32) esp_bank_ids;
     u8 pad1[4];
     s32 esp_eff_ptr;
     s32 esp_tim_ptr;
 } EspRdtHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    EspRdtHeader *rdt_hdr;
+    F5_PTR_CELL(EspRdtHeader) rdt_hdr;
     u8 pad1[4];
     s32 arena_cur_ptr;
 } EspRoomGameState;
@@ -106,10 +106,10 @@ typedef struct {
     s32 rot_xy;
     s32 rot_z;
     EspBasicMtx mat;
-    EspBasicMtx *src_mtx;
-    void *anim_frames;
-    void *sprite_defs;
-    EspBasicSeqHead *seq_cmd_ptr;
+    F5_PTR_CELL(EspBasicMtx) src_mtx;
+    F5_PTR_CELL(void) anim_frames;
+    F5_PTR_CELL(void) sprite_defs;
+    F5_PTR_CELL(EspBasicSeqHead) seq_cmd_ptr;
 } EspBasicBody;
 typedef struct {
     s32 cmd_state_word;
@@ -188,10 +188,10 @@ typedef struct {
         u16 hi;
     } rot_z;
     EspMtxWords world_mtx;
-    EspMtxWords *src_mtx;
-    void *anim_frames;
-    void *sprite_defs;
-    EspSeqHead *seq_cmd_ptr;
+    F5_PTR_CELL(EspMtxWords) src_mtx;
+    F5_PTR_CELL(void) anim_frames;
+    F5_PTR_CELL(void) sprite_defs;
+    F5_PTR_CELL(EspSeqHead) seq_cmd_ptr;
 } EspRotBody;
 typedef struct {
     EspSeqHead head;
@@ -240,10 +240,10 @@ typedef struct {
         u16 h;
     } rot_z;
     EspExtRotMtx mat;
-    EspExtRotMtx *src_mtx;
-    void *anim_frames;
-    void *sprite_defs;
-    EspExtRotSeqHead *seq_cmd_ptr;
+    F5_PTR_CELL(EspExtRotMtx) src_mtx;
+    F5_PTR_CELL(void) anim_frames;
+    F5_PTR_CELL(void) sprite_defs;
+    F5_PTR_CELL(EspExtRotSeqHead) seq_cmd_ptr;
 } EspExtRotBody;
 typedef struct {
     s32 cmd_state_word;
@@ -294,10 +294,10 @@ typedef struct {
     s32 rot_xy;
     s32 rot_z;
     EspMtxWords world_mtx;
-    EspMtxWords *src_mtx;
-    void *anim_frames;
-    void *sprite_defs;
-    EspSeqHead *seq_cmd_ptr;
+    F5_PTR_CELL(EspMtxWords) src_mtx;
+    F5_PTR_CELL(void) anim_frames;
+    F5_PTR_CELL(void) sprite_defs;
+    F5_PTR_CELL(EspSeqHead) seq_cmd_ptr;
 } EspExtBody;
 typedef struct {
     EspSeqHead head;
@@ -328,10 +328,10 @@ typedef struct {
     s32 rot_xy;
     s32 rot_z;
     EspMtxWords world_mtx;
-    EspMtxWords *src_mtx;
-    void *anim_frames;
-    void *sprite_defs;
-    EspSeqHead *seq_cmd_ptr;
+    F5_PTR_CELL(EspMtxWords) src_mtx;
+    F5_PTR_CELL(void) anim_frames;
+    F5_PTR_CELL(void) sprite_defs;
+    F5_PTR_CELL(EspSeqHead) seq_cmd_ptr;
 } EspDeferredBody;
 typedef struct {
     EspSeqHead head;
@@ -451,7 +451,7 @@ typedef struct {
     u16 local_pos_y;
     u16 local_pos_z;
     u8 pad2A[0x46];
-    EspAnimFrame *anim_frames;
+    F5_PTR_CELL(EspAnimFrame) anim_frames;
 } EspStepSlot;
 typedef struct {
     s16 m[3][3];
@@ -489,7 +489,7 @@ typedef struct {
     SVEC3 prev_world_pos;
     u8 pad44[0x8];
     MATRIX world_mtx;
-    MATRIX *src_mtx;
+    F5_PTR_CELL(MATRIX) src_mtx;
 } EspWorldPosSlot;
 
 typedef void (*EspCmdDispatchFn)(void);
@@ -570,14 +570,14 @@ s32 esp_room_init(void) {
         }
     } while (i < ESP_LOADED_BANK_MAX);
 
-    p = ((EspRoomGameState *)g_game_state)->rdt_hdr->esp_bank_ids;
+    p = F5_PTR_GET(F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_bank_ids, s32);
     if (p == NULL) {
         return 0;
     }
     if (*p != -1) {
         ((EspRoomGameState *)g_game_state)->arena_cur_ptr = esp_load_banks((u8 *)p, ((EspRoomGameState *)g_game_state)->arena_cur_ptr, ESP_COMMON_BANK_MAX);
     }
-    esp_normalize_sprite_y_offsets(((EspRoomGameState *)g_game_state)->rdt_hdr->esp_tim_ptr, ((EspRoomGameState *)g_game_state)->rdt_hdr->esp_eff_ptr);
+    esp_normalize_sprite_y_offsets(F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_tim_ptr, F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_eff_ptr);
     return 0;
 }
 
@@ -725,21 +725,21 @@ found1:
         p->sub.offset_z_clut.h.hi = clut_base + ((id >> 3) << 6);
     }
     p->sub.mat = *src_mtx;
-    p->sub.src_mtx = src_mtx;
-    p->sub.anim_frames = hdr->anim_frames;
-    p->sub.sprite_defs = (u8 *)hdr + (sprite_ofs * 2);
-    p->sub.seq_cmd_ptr = (EspBasicSeqHead *)(seq + 2);
-    p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
+    F5_PTR_SET(p->sub.src_mtx, EspBasicMtx, src_mtx);
+    F5_PTR_SET(p->sub.anim_frames, void, hdr->anim_frames);
+    F5_PTR_SET(p->sub.sprite_defs, void, (u8 *)hdr + (sprite_ofs * 2));
+    F5_PTR_SET(p->sub.seq_cmd_ptr, EspBasicSeqHead, (EspBasicSeqHead *)(seq + 2));
+    p->cmd_state_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->cmd_state_word;
     cnt--;
-    p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
-    p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
-    p->accel_word = p->sub.seq_cmd_ptr->accel_word;
-    p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
-    p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
-    p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
-    p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
-    p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
-    p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
+    p->scale_param = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->scale_param);
+    p->size_param_a = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->size_param_a);
+    p->accel_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->accel_word;
+    p->vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_x);
+    p->vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_y);
+    p->vel_z = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_z);
+    p->size_param_b = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->size_param_b);
+    p->rot_vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->rot_vel_x);
+    p->rot_vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->rot_vel_y);
     if (cnt != 0) {
         EspBasicSlot *base_slot = (EspBasicSlot *)g_esp_slot_pool;
         s16 *cur;
@@ -773,18 +773,18 @@ found1:
                 cur = (s16 *)((EspBasicSeqHead *)(cur + 2) + camutil_bswap16(*cur));
             } while (k != 0);
             cur += 2;
-            p->sub.seq_cmd_ptr = (EspBasicSeqHead *)cur;
+            F5_PTR_SET(p->sub.seq_cmd_ptr, EspBasicSeqHead, (EspBasicSeqHead *)cur);
             p->cmd_state_word = ((EspBasicSeqHead *)cur)->cmd_state_word;
             cnt--;
-            p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
-            p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
-            p->accel_word = p->sub.seq_cmd_ptr->accel_word;
-            p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
-            p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
-            p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
-            p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
-            p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
-            p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
+            p->scale_param = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->scale_param);
+            p->size_param_a = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->size_param_a);
+            p->accel_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->accel_word;
+            p->vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_x);
+            p->vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_y);
+            p->vel_z = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->vel_z);
+            p->size_param_b = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->size_param_b);
+            p->rot_vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->rot_vel_x);
+            p->rot_vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspBasicSeqHead)->rot_vel_y);
         } while (cnt != 0);
     }
     return first_idx;
@@ -843,21 +843,21 @@ found1:
     e->body.rot_xy = 0;
     e->body.rot_z.w = 0;
     e->body.world_mtx = *src_mtx;
-    e->body.src_mtx = src_mtx;
-    e->body.anim_frames = p_ba8->anim_frames;
-    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    F5_PTR_SET(e->body.src_mtx, EspMtxWords, src_mtx);
+    F5_PTR_SET(e->body.anim_frames, void, p_ba8->anim_frames);
+    F5_PTR_SET(e->body.sprite_defs, void, (u8 *)p_ba8 + hdr_off * 2);
+    F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word);
     e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
-    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+    e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+    e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+    e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+    e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+    e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+    e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+    e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
     e->body.rot_xy = rot_arg->rot_xy;
     e->body.rot_z.hi = rot_arg->rot_z;
 
@@ -884,18 +884,18 @@ found2:
             cur += camutil_bswap16(*(s16 *)cur) * ESP_SEQ_CMD_STRIDE + 4;
         } while (step != 0);
         cur += 4;
-        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)cur);
         e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+        e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+        e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+        e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+        e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+        e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+        e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+        e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
         e->body.rot_xy = rot_arg->rot_xy;
         e->body.rot_z.hi = rot_arg->rot_z;
     }
@@ -964,21 +964,21 @@ found1:
         p->sub.offset_z_clut.h.hi = clut_base + ((id >> 3) << 6);
     }
     p->sub.mat = *src_mtx;
-    p->sub.src_mtx = src_mtx;
-    p->sub.anim_frames = hdr->anim_frames;
-    p->sub.sprite_defs = (u8 *)hdr + (sprite_ofs * 2);
-    p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)(seq + 2);
-    p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
+    F5_PTR_SET(p->sub.src_mtx, EspExtRotMtx, src_mtx);
+    F5_PTR_SET(p->sub.anim_frames, void, hdr->anim_frames);
+    F5_PTR_SET(p->sub.sprite_defs, void, (u8 *)hdr + (sprite_ofs * 2));
+    F5_PTR_SET(p->sub.seq_cmd_ptr, EspExtRotSeqHead, (EspExtRotSeqHead *)(seq + 2));
+    p->cmd_state_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->cmd_state_word;
     cnt--;
-    p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
-    p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
-    p->accel_word = p->sub.seq_cmd_ptr->accel_word;
-    p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
-    p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
-    p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
-    p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
-    p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
-    p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
+    p->scale_param = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->scale_param);
+    p->size_param_a = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->size_param_a);
+    p->accel_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->accel_word;
+    p->vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_x);
+    p->vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_y);
+    p->vel_z = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_z);
+    p->size_param_b = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->size_param_b);
+    p->rot_vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_x);
+    p->rot_vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_y);
     if (((u32)p << 1) & 1U) {
         p->cmd_state_word = (s32)spawn_desc;
     }
@@ -1017,18 +1017,18 @@ found1:
                 cur = (s16 *)((EspExtRotSeqHead *)(cur + 2) + camutil_bswap16(*cur));
             } while (k != 0);
             cur += 2;
-            p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)cur;
+            F5_PTR_SET(p->sub.seq_cmd_ptr, EspExtRotSeqHead, (EspExtRotSeqHead *)cur);
             p->cmd_state_word = ((EspExtRotSeqHead *)cur)->cmd_state_word;
             cnt--;
-            p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
-            p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
-            p->accel_word = p->sub.seq_cmd_ptr->accel_word;
-            p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
-            p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
-            p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
-            p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
-            p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
-            p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
+            p->scale_param = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->scale_param);
+            p->size_param_a = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->size_param_a);
+            p->accel_word = F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->accel_word;
+            p->vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_x);
+            p->vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_y);
+            p->vel_z = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->vel_z);
+            p->size_param_b = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->size_param_b);
+            p->rot_vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_x);
+            p->rot_vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_y);
             p->sub.rot_xy = rot_arg->rot_xy;
             p->sub.rot_z.h = rot_arg->rot_z;
         }
@@ -1097,21 +1097,21 @@ found1:
     e->body.rot_xy = 0;
     e->body.rot_z = 0;
     e->body.world_mtx = *src_mtx;
-    e->body.src_mtx = src_mtx;
-    e->body.anim_frames = p_ba8->anim_frames;
-    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    F5_PTR_SET(e->body.src_mtx, EspMtxWords, src_mtx);
+    F5_PTR_SET(e->body.anim_frames, void, p_ba8->anim_frames);
+    F5_PTR_SET(e->body.sprite_defs, void, (u8 *)p_ba8 + hdr_off * 2);
+    F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word);
     e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
-    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+    e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+    e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+    e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+    e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+    e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+    e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+    e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
 
     while (cnt != 0) {
         u8 *cur;
@@ -1136,18 +1136,18 @@ found2:
             cur += *(u16 *)cur * ESP_SEQ_CMD_STRIDE + 4;
         } while (step != 0);
         cur += 4;
-        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)cur);
         e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+        e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+        e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+        e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+        e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+        e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+        e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+        e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
     }
     return first_idx;
 }
@@ -1205,21 +1205,21 @@ found1:
     e->body.rot_xy = 0;
     e->body.rot_z = 0;
     e->body.world_mtx = *src_mtx;
-    e->body.src_mtx = src_mtx;
-    e->body.anim_frames = p_ba8->anim_frames;
-    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    F5_PTR_SET(e->body.src_mtx, EspMtxWords, src_mtx);
+    F5_PTR_SET(e->body.anim_frames, void, p_ba8->anim_frames);
+    F5_PTR_SET(e->body.sprite_defs, void, (u8 *)p_ba8 + hdr_off * 2);
+    F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word);
     e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
-    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+    e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+    e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+    e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+    e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+    e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+    e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+    e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
 
     while (cnt != 0) {
         u8 *cur;
@@ -1244,18 +1244,18 @@ found2:
             cur += camutil_bswap16(*(s16 *)cur) * ESP_SEQ_CMD_STRIDE + 4;
         } while (step != 0);
         cur += 4;
-        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        F5_PTR_SET(e->body.seq_cmd_ptr, EspSeqHead, (EspSeqHead *)cur);
         e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
-        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
-        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
-        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
-        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
-        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
-        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
-        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
-        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+        e->head.scale_param = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->scale_param);
+        e->head.size_param_a = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_a);
+        e->head.accel_word = F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->accel_word;
+        e->head.vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_x);
+        e->head.vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_y);
+        e->head.vel_z = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->vel_z);
+        e->head.size_param_b = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(F5_PTR_GET(e->body.seq_cmd_ptr, EspSeqHead)->rot_vel_y);
     }
     return first_idx;
 }
@@ -1502,7 +1502,7 @@ void esp_step_active_slot(s32 run_cmd) {
         if (F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->frame_timer == 0) {
             F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->frame_idx += F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->flags.b.lo & 1;
             e = F5_PTR_GET(g_esp_cur_slot, EspStepSlot);
-            p = &e->anim_frames[e->frame_idx];
+            p = &F5_PTR_GET(e->anim_frames, EspAnimFrame)[e->frame_idx];
             if (p->duration == 0) {
                 if (p->sprite_idx == 0) {
                     e->sub_cmd_id = 0;
@@ -1511,7 +1511,7 @@ void esp_step_active_slot(s32 run_cmd) {
                 }
             } else if (p->duration == INVALID_IDX_U8) {
                 e->frame_idx = p->sprite_idx;
-                p = F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->anim_frames;
+                p = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->anim_frames, EspAnimFrame);
                 p += F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->frame_idx;
             }
             F5_PTR_GET(g_esp_cur_slot, EspStepSlot)->frame_timer = p->duration;
@@ -1527,7 +1527,7 @@ void esp_update_world_pos(void) {
     VECTOR v;
 
     if (F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->flags & ESP_FLAG_FOLLOW_SRC_MTX) {
-        F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->world_mtx = *F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->src_mtx;
+        F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->world_mtx = *F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->src_mtx, MATRIX);
     }
     mtx = k_gte_identity_mtx;
     F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->prev_world_pos.u.xy = F5_PTR_GET(g_esp_cur_slot, EspWorldPosSlot)->world_pos.u.xy;

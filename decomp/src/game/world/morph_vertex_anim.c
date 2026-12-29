@@ -14,18 +14,18 @@ typedef struct {
     u8 pad6[10];
 } MorphVtx;
 typedef struct {
-    MorphVtx *vtx;
+    F5_PTR_CELL(MorphVtx) vtx;
     u8 pad4[12];
 } MorphPart;
 typedef struct {
     s32 count;
-    MorphPart *parts;
+    F5_PTR_CELL(MorphPart) parts;
     s32 pad8;
-    u32 *table;
+    F5_PTR_CELL(u32) table;
 } MorphModelView;
 typedef struct {
     u8 pad0[0xC8];
-    MorphModelView *model;
+    F5_PTR_CELL(MorphModelView) model;
 } MorphTargetObj;
 typedef struct {
     s16 x;
@@ -34,18 +34,18 @@ typedef struct {
     u8 pad[0xA];
 } MorphBlendVtx;
 typedef struct {
-    MorphBlendVtx *vtx;
+    F5_PTR_CELL(MorphBlendVtx) vtx;
     u8 pad[0xC];
 } MorphBlendPart;
 typedef struct {
     s32 count;
-    MorphBlendPart *items;
+    F5_PTR_CELL(MorphBlendPart) items;
     s32 reserved08;
-    u32 *vert_table;
+    F5_PTR_CELL(u32) vert_table;
 } MorphBlendModel;
 typedef struct {
     u8 pad[0xC8];
-    MorphBlendModel *model;
+    F5_PTR_CELL(MorphBlendModel) model;
 } MorphBlendTarget;
 typedef struct {
     u16 cnt;
@@ -53,8 +53,8 @@ typedef struct {
 } MorphGroupHdr;
 typedef struct { u8 pad0[4]; s32 count; } MorphActorPartHdr;
 typedef struct {
-    u8 pad0[0xC4]; MorphActorPartHdr *part_hdr; u8 padC8[0x16C];
-    u8 *part_work; u8 pad238[0x20]; u32 *morph_data;
+    u8 pad0[0xC4]; F5_PTR_CELL(MorphActorPartHdr) part_hdr; u8 padC8[0x16C];
+    F5_PTR_CELL(u8) part_work; u8 pad238[0x20]; F5_PTR_CELL(u32) morph_data;
 } MorphActorInit;
 typedef struct {
     s32 base_offset;
@@ -75,11 +75,11 @@ typedef struct {
 } MorphEvalDataHdr;
 typedef struct {
     u8 pad0[0x1A4];
-    MorphBoneTableHdr *bone_table;
+    F5_PTR_CELL(MorphBoneTableHdr) bone_table;
     u8 pad1A8[0x8C];
-    u8 *bones;
+    F5_PTR_CELL(u8) bones;
     u8 pad238[0x20];
-    MorphEvalDataHdr *morph_data;
+    F5_PTR_CELL(MorphEvalDataHdr) morph_data;
 } MorphEvalActor;
 typedef struct {
     u8 pad0[0xC];
@@ -96,11 +96,11 @@ typedef struct {
 } MorphEvalBlendHdr;
 typedef struct {
     u8 pad0[0xC8];
-    MorphEvalModel *model;
+    F5_PTR_CELL(MorphEvalModel) model;
     u8 padCC[0x44];
     u8 part_idx;
     u8 pad111[0xF];
-    MorphEvalBlendHdr *blend_hdr;
+    F5_PTR_CELL(MorphEvalBlendHdr) blend_hdr;
 } MorphEvalTarget;
 typedef struct {
     u8 pad0[0x1C];
@@ -118,7 +118,7 @@ typedef struct { s16 x, y, z; } SVEC3;
 typedef struct { u8 pad0[6]; u16 bone_count; } MorphBoneCountHdr;
 typedef struct { u8 pad0[4]; s32 frames_offset; s32 frame_stride; } MorphBoneDataHdr;
 typedef struct { u8 pad0[0x1C]; s32 x, y, z; u8 pad28[0x178 - 0x28]; } Part178;
-typedef struct { u8 pad0[0x1A4]; MorphBoneCountHdr *bone_hdr; u8 pad1A8[0x234 - 0x1A8]; Part178 *parts; u8 pad238[0x258 - 0x238]; MorphBoneDataHdr *morph_data; } MorphBoneActor;
+typedef struct { u8 pad0[0x1A4]; F5_PTR_CELL(MorphBoneCountHdr) bone_hdr; u8 pad1A8[0x234 - 0x1A8]; F5_PTR_CELL(Part178) parts; u8 pad238[0x258 - 0x238]; F5_PTR_CELL(MorphBoneDataHdr) morph_data; } MorphBoneActor;
 typedef struct { s16 w; s16 frame; } BlendEnt;
 typedef struct {
     u8 pad0[8];
@@ -130,30 +130,30 @@ typedef struct {
         BlendEnt ent[1];
     } u;
 } BlendHdr;
-typedef struct { u8 pad0[0x110]; u8 part_idx; u8 pad111[0xF]; BlendHdr *blend_hdr; } MorphBoneTarget;
+typedef struct { u8 pad0[0x110]; u8 part_idx; u8 pad111[0xF]; F5_PTR_CELL(BlendHdr) blend_hdr; } MorphBoneTarget;
 
 extern s32 g_morph_anim_init_flag;
 
 void morph_anim_apply_base_verts(MorphTargetObj *target, s16 *src_verts) {
     MorphVtx *buf[MORPH_MAX_MODEL_PARTS];
-    MorphModelView *c8 = target->model;
+    MorphModelView *c8 = F5_PTR_GET(target->model, MorphModelView);
     u16 *q;
     u32 *p;
     s32 i;
     MorphVtx **dst;
     MorphPart *parts;
 
-    if (c8->table == NULL) {
+    if (F5_PTR_GET(c8->table, u32) == NULL) {
         return;
     }
-    q = (u16 *)c8->table;
+    q = (u16 *)F5_PTR_GET(c8->table, u32);
     p = (u32 *)q;
-    parts = c8->parts;
+    parts = F5_PTR_GET(c8->parts, MorphPart);
     i = 0;
     if (c8->count > 0) {
         dst = buf;
         do {
-            *dst++ = parts++->vtx;
+            *dst++ = F5_PTR_GET(parts++->vtx, MorphVtx);
             i++;
         } while (i < c8->count);
     }
@@ -196,17 +196,17 @@ void morph_anim_blend_target_verts(MorphBlendTarget *target, s16 *src_verts, s32
     s32 i;
     MorphBlendVtx *dst;
 
-    sub = target->model;
-    hdr = sub->vert_table;
+    sub = F5_PTR_GET(target->model, MorphBlendModel);
+    hdr = F5_PTR_GET(sub->vert_table, u32);
     if (hdr == 0) {
         return;
     }
 
     p = (u16 *)hdr;
     gp = (MorphGroupHdr *)hdr;
-    it = sub->items;
+    it = F5_PTR_GET(sub->items, MorphBlendPart);
     for (i = 0; i < sub->count; i++) {
-        ptrs[i] = it->vtx;
+        ptrs[i] = F5_PTR_GET(it->vtx, MorphBlendVtx);
         it++;
     }
     for (; i < MORPH_MAX_MODEL_PARTS; i++) {
@@ -255,14 +255,14 @@ void morph_anim_blend_target_verts(MorphBlendTarget *target, s16 *src_verts, s32
 
 void morph_anim_init_actor_data(MorphActorInit *actor, u32 *morph_buf) {
     u32 *hdr = morph_buf;
-    actor->morph_data = morph_buf;
+    F5_PTR_SET(actor->morph_data, u32, morph_buf);
     if (morph_buf != NULL && *morph_buf != 0) {
         void **slot;
         s32 n;
         s32 bit = 0;
         morph_buf += 3;
-        slot = (void **)(actor->part_work + MORPH_PART_WORK_SLOT_OFF);
-        n = actor->part_hdr->count;
+        slot = (void **)(F5_PTR_GET(actor->part_work, u8) + MORPH_PART_WORK_SLOT_OFF);
+        n = F5_PTR_GET(actor->part_hdr, MorphActorPartHdr)->count;
         do {
             u32 mask = 1U << bit;
             *slot = NULL;
@@ -322,19 +322,19 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
     s32 pad[2];
     (void)&pad;
 
-    if (target->model->vert_table == 0) {
+    if (F5_PTR_GET(target->model, MorphEvalModel)->vert_table == 0) {
         if (g_morph_anim_init_flag == 0) {
             g_morph_anim_init_flag = 1;
         }
         return;
     }
-    sub120 = target->blend_hdr;
-    p258 = actor->morph_data;
+    sub120 = F5_PTR_GET(target->blend_hdr, MorphEvalBlendHdr);
+    p258 = F5_PTR_GET(actor->morph_data, MorphEvalDataHdr);
     t = (u32)sub120->base_offset + (u32)p258;
     base = (u16 *)(t | ((t << 1) & 1U));
-    morph_anim_apply_base_verts(target, (void *)t);
+    morph_anim_apply_base_verts((MorphTargetObj *)target, (void *)t);
 
-    p1a4 = actor->bone_table;
+    p1a4 = F5_PTR_GET(actor->bone_table, MorphBoneTableHdr);
     idx = target->part_idx;
     tbl = (u8 *)p1a4 + (p1a4->tbl_offset & MORPH_BONE_TBL_ALIGN_MASK);
     entry = *(u32 *)((u32)tbl + (idx << 2));
@@ -344,7 +344,7 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
     list_ptr = (u8 *)((u32)lp1 | (((u32)lp1 << 1) & 1U));
     frames = (u8 *)((u32)p258->frames_offset + (u32)p258);
     limit = p1a4->bone_count;
-    bones = (Bone178 *)actor->bones;
+    bones = (Bone178 *)F5_PTR_GET(actor->bones, u8);
 
     if (((u32)idx << 1) & 1U) { t = ((u32 *)idx)[26]; ((u32 *)idx)[27] = t; ((u32 *)idx)[0] = idx; ((u32 *)idx)[1] = idx; ((u32 *)idx)[2] = idx; ((u32 *)idx)[3] = idx; ((u32 *)idx)[4] = idx; ((u32 *)idx)[5] = idx; ((u32 *)idx)[6] = idx; ((u32 *)idx)[7] = idx; ((u32 *)idx)[8] = limit; ((u32 *)idx)[9] = limit; ((u32 *)idx)[10] = limit; ((u32 *)idx)[11] = limit; ((u32 *)idx)[12] = limit; ((u32 *)idx)[13] = limit; ((u32 *)idx)[14] = limit; ((u32 *)idx)[15] = limit; }
     if (idx < limit) {
@@ -376,7 +376,7 @@ outer_loop:
         w = ep->entries[0].w;
         do { do { inv_w = FX_ONE - w; } while (0); } while (0);
         if (w != 0) {
-            morph_anim_blend_target_verts(target, base + off, inv_w, w);
+            morph_anim_blend_target_verts((MorphBlendTarget *)target, base + off, inv_w, w);
             if (!out_of_range) {
                 u8 *lp = list_ptr;
                 u8 *fbase;
@@ -419,11 +419,11 @@ outer_loop:
 }
 
 void morph_anim_eval_bones_only(MorphBoneActor *actor, MorphBoneTarget *target) {
-    MorphBoneDataHdr *s258 = actor->morph_data;
-    Part178 *parts = actor->parts;
-    u32 num = actor->bone_hdr->bone_count;
+    MorphBoneDataHdr *s258 = F5_PTR_GET(actor->morph_data, MorphBoneDataHdr);
+    Part178 *parts = F5_PTR_GET(actor->parts, Part178);
+    u32 num = F5_PTR_GET(actor->bone_hdr, MorphBoneCountHdr)->bone_count;
     u8 *anim = (u8 *)((u32)s258->frames_offset + (u32)s258);
-    BlendHdr *hdr = target->blend_hdr;
+    BlendHdr *hdr = F5_PTR_GET(target->blend_hdr, BlendHdr);
     s32 i;
     s32 cnt;
     s32 bidx = 1;

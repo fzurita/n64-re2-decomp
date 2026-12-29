@@ -198,16 +198,16 @@ typedef struct {
 } T64BucketMgrRange;
 typedef struct SkinnedMeshPartList {
     s32 count;
-    u8 *list0;
-    u8 *list1;
+    F5_PTR_CELL(u8) list0;
+    F5_PTR_CELL(u8) list1;
 } SkinnedMeshPartList;
 typedef struct SkinnedPartObj {
     s32 flags;
     u8 pad_04[0x64];
     u8 mtx_data[0x44];
-    s32 *tex_handle_tbl;
+    F5_PTR_CELL(s32) tex_handle_tbl;
     u8 pad_b0[0x18];
-    SkinnedMeshPartList *part_list;
+    F5_PTR_CELL(SkinnedMeshPartList) part_list;
     s32 prim_color;
 } SkinnedPartObj;
 typedef struct SkinnedRenderCtx {
@@ -217,17 +217,17 @@ typedef struct SkinnedRenderCtx {
 typedef struct T64SkinnedBucket {
     s32 key;
     s32 pad_04;
-    struct T64SkinnedNode *head;
+    F5_PTR_CELL(struct T64SkinnedNode) head;
     s32 pad_0c;
 } T64SkinnedBucket;
 typedef struct T64SkinnedNode {
-    void *sub_elem;
-    struct T64SkinnedNode *next;
-    SkinnedRenderCtx *light_ctx;
-    void *mtx_ptr;
+    F5_PTR_CELL(void) sub_elem;
+    F5_PTR_CELL(struct T64SkinnedNode) next;
+    F5_PTR_CELL(SkinnedRenderCtx) light_ctx;
+    F5_PTR_CELL(void) mtx_ptr;
     s32 seg6_addr;
     s32 draw_flags;
-    void *sort_key;
+    F5_PTR_CELL(void) sort_key;
 } T64SkinnedNode;
 typedef struct {
     u8 pad0[8];
@@ -235,7 +235,7 @@ typedef struct {
 } MeshMatInfo;
 typedef struct SkinnedSubElem {
     u8 pad_00[8];
-    MeshMatInfo *mat_ptr;
+    F5_PTR_CELL(MeshMatInfo) mat_ptr;
     s16 vtx_off_idx;
 } SkinnedSubElem;
 typedef struct T64BucketMgrSkinned {
@@ -246,32 +246,32 @@ typedef struct T64BucketMgrSkinned {
 } T64BucketMgrSkinned;
 typedef struct {
     u8 pad0[8];
-    MeshMatInfo *mat_info;
+    F5_PTR_CELL(MeshMatInfo) mat_info;
     u8 padC[4];
 } MeshSubElem;
 typedef struct {
     s32 count;
-    MeshSubElem *items;
+    F5_PTR_CELL(MeshSubElem) items;
 } MeshGroupHdr;
 typedef struct {
     u8 pad0[0x44];
-    s32 *tex_handle_tbl;
+    F5_PTR_CELL(s32) tex_handle_tbl;
     u8 pad48[0x18];
-    MeshGroupHdr *group_hdr;
+    F5_PTR_CELL(MeshGroupHdr) group_hdr;
     s32 prim_color;
 } StaticModelObj;
 typedef struct T64StaticNode {
-    MeshSubElem *sub_elem;
-    struct T64StaticNode *next;
-    StaticModelObj *light_ctx;
-    StaticModelObj *model_obj;
+    F5_PTR_CELL(MeshSubElem) sub_elem;
+    F5_PTR_CELL(struct T64StaticNode) next;
+    F5_PTR_CELL(StaticModelObj) light_ctx;
+    F5_PTR_CELL(StaticModelObj) model_obj;
     s32 seg6_addr;
     s32 draw_flags;
     s32 sort_key;
 } T64StaticNode;
 typedef struct {
     u8 pad0[8];
-    T64StaticNode *head;
+    F5_PTR_CELL(T64StaticNode) head;
     u8 padC[4];
 } T64StaticBucket;
 typedef struct {
@@ -297,11 +297,11 @@ typedef struct {
 } Gfx;
 typedef struct {
     u8 pad0[0x18200];
-    Gfx *gdl;
+    F5_PTR_CELL(Gfx) gdl;
 } GameStateGdl;
 typedef struct {
     u8 pad0[0x200];
-    Gfx *gdl;
+    F5_PTR_CELL(Gfx) gdl;
 } GameStateHiGdl;
 typedef struct {
     u16 magic;
@@ -330,7 +330,7 @@ typedef struct {
 typedef struct {
     u32 seg_addr;
     u32 dl_addr;
-    MatColor *col;
+    F5_PTR_CELL(MatColor) col;
 } T64DrawSubElem;
 typedef struct {
     u8 pad0[8];
@@ -343,19 +343,19 @@ typedef struct {
     u8 mtx[0x40];
 } T64DrawObj;
 typedef struct T64DrawNode {
-    T64DrawSubElem *sub;
-    struct T64DrawNode *next;
-    LightGroup *lights;
-    T64DrawObj *obj;
+    F5_PTR_CELL(T64DrawSubElem) sub;
+    F5_PTR_CELL(struct T64DrawNode) next;
+    F5_PTR_CELL(LightGroup) lights;
+    F5_PTR_CELL(T64DrawObj) obj;
     u32 seg6;
     u32 flags;
     s32 sort_key;
 } T64DrawNode;
 typedef struct {
     u32 key;
-    T64TexHeader *tex0;
-    T64DrawNode *head;
-    T64TexHeader *tex1;
+    F5_PTR_CELL(T64TexHeader) tex0;
+    F5_PTR_CELL(T64DrawNode) head;
+    F5_PTR_CELL(T64TexHeader) tex1;
 } T64DrawBucket;
 typedef struct {
     u8 pad0[0x14];
@@ -376,17 +376,17 @@ typedef struct {
 } TexSetOutDims;
 typedef struct {
     s32 count;
-    MeshSubElem *items;
+    F5_PTR_CELL(MeshSubElem) items;
     u8 pad8[8];
 } MeshGroupEntry;
 typedef struct {
     u8 pad0[4];
     s32 count;
-    MeshGroupEntry *groups;
+    F5_PTR_CELL(MeshGroupEntry) groups;
 } MeshModelData;
 typedef struct {
     u8 pad0[0x4C];
-    MeshModelData *model_data;
+    F5_PTR_CELL(MeshModelData) model_data;
 } MeshValidateObj;
 typedef struct {
     u8 pad_00[0x40];
@@ -542,26 +542,26 @@ void t64rq_unregister_tex_range(void *addr_start, void *addr_end, const void *ta
 
 void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *render_ctx, void *sort_key) {
     T64BucketMgrSkinned *g = (T64BucketMgrSkinned *)g_t64rq_bucket_mgr;
-    SkinnedMeshPartList *sub = part_obj->part_list;
+    SkinnedMeshPartList *sub = F5_PTR_GET(part_obj->part_list, SkinnedMeshPartList);
     s32 count = sub->count;
     SkinnedSubElem *elem;
     T64SkinnedBucket *bucket;
     T64SkinnedNode *node;
 
-    if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (sub->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
-        elem = (SkinnedSubElem *)sub->list1;
+    if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (F5_PTR_GET(sub->list1, u8) != NULL) && (render_ctx->vtx_seg_base != 0)) {
+        elem = (SkinnedSubElem *)F5_PTR_GET(sub->list1, u8);
     } else {
-        elem = (SkinnedSubElem *)part_obj->part_list->list0;
+        elem = (SkinnedSubElem *)F5_PTR_GET(F5_PTR_GET(part_obj->part_list, SkinnedMeshPartList)->list0, u8);
     }
     while (1) {
         s32 idx;
         if (--count == -1) {
             break;
         }
-        idx = elem->mat_ptr->tex_idx;
+        idx = F5_PTR_GET(elem->mat_ptr, MeshMatInfo)->tex_idx;
         bucket = &g->buckets[0];
         if (idx >= 0) {
-            s32 *tbl = part_obj->tex_handle_tbl;
+            s32 *tbl = F5_PTR_GET(part_obj->tex_handle_tbl, s32);
             if (tbl != NULL) {
                 s32 key = tbl[idx];
                 bucket = &g->buckets[key & BIT_MASK_7];
@@ -571,12 +571,12 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
             }
         }
         node = &((T64SkinnedNode *)g_t64rq_render_node_pool)[g->node_count++];
-        node->next = bucket->head;
-        bucket->head = node;
-        node->sub_elem = elem;
-        node->light_ctx = render_ctx;
-        node->mtx_ptr = part_obj->mtx_data;
-        if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (part_obj->part_list->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
+        F5_PTR_SET(node->next, struct T64SkinnedNode, F5_PTR_GET(bucket->head, struct T64SkinnedNode));
+        F5_PTR_SET(bucket->head, struct T64SkinnedNode, node);
+        F5_PTR_SET(node->sub_elem, void, elem);
+        F5_PTR_SET(node->light_ctx, SkinnedRenderCtx, render_ctx);
+        F5_PTR_SET(node->mtx_ptr, void, part_obj->mtx_data);
+        if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (F5_PTR_GET(F5_PTR_GET(part_obj->part_list, SkinnedMeshPartList)->list1, u8) != NULL) && (render_ctx->vtx_seg_base != 0)) {
             node->seg6_addr = render_ctx->vtx_seg_base + (elem->vtx_off_idx * T64RQ_VTX_STRIDE);
         } else {
             node->seg6_addr = 0;
@@ -586,7 +586,7 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
         } else {
             node->draw_flags = g_t64rq_cur_draw_flags;
         }
-        node->sort_key = sort_key;
+        F5_PTR_SET(node->sort_key, void, sort_key);
         elem++;
     }
 }
@@ -594,10 +594,10 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
 void t64rq_enqueue_static_model(StaticModelObj *model_obj) {
     T64BucketMgrStatic *mgr = (T64BucketMgrStatic *)g_t64rq_bucket_mgr;
     s32 flag0 = g_t64rq_cur_draw_flags;
-    MeshGroupHdr *hdr = model_obj->group_hdr;
+    MeshGroupHdr *hdr = F5_PTR_GET(model_obj->group_hdr, MeshGroupHdr);
     s32 flag1 = flag0 | T64RQ_DRAW_FLAG_PRIM_COLOR;
     s32 n = hdr->count;
-    MeshSubElem *sub = hdr->items;
+    MeshSubElem *sub = F5_PTR_GET(hdr->items, MeshSubElem);
 
     while (1) {
         s32 idx;
@@ -607,17 +607,17 @@ void t64rq_enqueue_static_model(StaticModelObj *model_obj) {
         if (--n == -1) {
             break;
         }
-        idx = sub->mat_info->tex_idx;
+        idx = F5_PTR_GET(sub->mat_info, MeshMatInfo)->tex_idx;
         bkt = &mgr->buckets[0];
-        if (idx >= 0 && model_obj->tex_handle_tbl != NULL) {
-            bkt = &mgr->buckets[model_obj->tex_handle_tbl[idx] & BIT_MASK_7];
+        if (idx >= 0 && F5_PTR_GET(model_obj->tex_handle_tbl, s32) != NULL) {
+            bkt = &mgr->buckets[F5_PTR_GET(model_obj->tex_handle_tbl, s32)[idx] & BIT_MASK_7];
         }
         node = &((T64StaticNode *)g_t64rq_render_node_pool)[mgr->node_count++];
-        node->next = bkt->head;
-        bkt->head = node;
-        node->sub_elem = sub;
-        node->light_ctx = model_obj;
-        node->model_obj = model_obj;
+        F5_PTR_SET(node->next, struct T64StaticNode, F5_PTR_GET(bkt->head, T64StaticNode));
+        F5_PTR_SET(bkt->head, T64StaticNode, node);
+        F5_PTR_SET(node->sub_elem, MeshSubElem, sub);
+        F5_PTR_SET(node->light_ctx, StaticModelObj, model_obj);
+        F5_PTR_SET(node->model_obj, StaticModelObj, model_obj);
         node->seg6_addr = 0;
         if ((u32)(model_obj->prim_color - 1) < T64RQ_PRIM_COLOR_CUSTOM_MAX_U) {
             node->draw_flags = flag1;
@@ -645,8 +645,8 @@ void t64rq_begin_frame_queues(void) {
     g_t64rq_cached_tex_id = -1;
 }
 
-#define EMIT(a, b) { Gfx *_g = g->gdl++; _g->w0 = (a); _g->w1 = (b); }
-#define EMIT_DF(a, b) { Gfx *_g = g_game_state_hi.gdl++; _g->w0 = (a); _g->w1 = (b); }
+#define EMIT(a, b) { Gfx *_g = F5_PTR_POSTINC(g->gdl, Gfx); _g->w0 = (a); _g->w1 = (b); }
+#define EMIT_DF(a, b) { Gfx *_g = F5_PTR_POSTINC(g_game_state_hi.gdl, Gfx); _g->w0 = (a); _g->w1 = (b); }
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 void t64rq_flush_display_lists(void) {
@@ -661,7 +661,7 @@ void t64rq_flush_display_lists(void) {
     T64DrawNode *node;
     s32 pass;
 
-    node = mgr->buckets[0].head;
+    node = F5_PTR_GET(mgr->buckets[0].head, T64DrawNode);
     EMIT(GBI_CMD_MW_NUMLIGHT_W0, T64RQ_NUMLIGHT_STRIDE);
     EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, (u32)&k_t64rq_default_light_ambient[2]);
     EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, (u32)&k_t64rq_default_light_ambient[0]);
@@ -690,10 +690,10 @@ void t64rq_flush_display_lists(void) {
             if (node == NULL) {
                 break;
             }
-            col = node->sub->col;
+            col = F5_PTR_GET(F5_PTR_GET(node->sub, T64DrawSubElem)->col, MatColor);
             EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
-            if (node->lights != NULL && cur_lights != node->lights) {
-                LightGroup *lg = node->lights;
+            if (F5_PTR_GET(node->lights, LightGroup) != NULL && cur_lights != F5_PTR_GET(node->lights, LightGroup)) {
+                LightGroup *lg = F5_PTR_GET(node->lights, LightGroup);
                 s32 n = lg->num_lights;
                 s32 i = 1;
                 u8 *lp = lg->lights[0];
@@ -708,20 +708,20 @@ void t64rq_flush_display_lists(void) {
                     i++;
                 }
                 EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
-                cur_lights = node->lights;
+                cur_lights = F5_PTR_GET(node->lights, LightGroup);
                 EMIT(GBI_CMD_MW_NUMLIGHT_W0, n * T64RQ_NUMLIGHT_STRIDE);
             }
             EMIT(GBI_CMD_SETPRIMCOLOR_W0, (col->r << 24) | (col->g << 16) | (col->b << 8) | col->a);
             EMIT(GBI_CMD_SETENVCOLOR_W0, (col->er << 24) | (col->eg << 16) | (col->eb << 8) | col->ea);
-            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, (u32)node->obj->mtx);
+            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(node->obj, T64DrawObj)->mtx));
             if (node->seg6 != 0) {
                 EMIT(GBI_CMD_MW_SEG2_W0, node->seg6);
             } else {
-                EMIT(GBI_CMD_MW_SEG2_W0, node->sub->seg_addr);
+                EMIT(GBI_CMD_MW_SEG2_W0, F5_PTR_GET(node->sub, T64DrawSubElem)->seg_addr);
             }
-            EMIT(GBI_CMD_DL_PUSH_W0, node->sub->dl_addr);
+            EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(node->sub, T64DrawSubElem)->dl_addr);
             EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
-            node = node->next;
+            node = F5_PTR_GET(node->next, T64DrawNode);
         }
     }
 
@@ -790,7 +790,7 @@ void t64rq_flush_display_lists(void) {
                 cur_mask = *mask_ptr++;
             }
             if (cur_mask & bit) {
-                T64DrawNode *rn = bkt->head;
+                T64DrawNode *rn = F5_PTR_GET(bkt->head, T64DrawNode);
                 if (rn != NULL) {
                     s32 clamp;
                     u32 cmd_numlight = GBI_CMD_MW_NUMLIGHT_W0;
@@ -810,7 +810,7 @@ void t64rq_flush_display_lists(void) {
                     } else {
                         EMIT(GBI_CMD_SETOTHERMODE_H_TEXTFILT_W0, GBI_TEXTFILT_BILERP_W1);
                     }
-                    tex = bkt->tex0;
+                    tex = F5_PTR_GET(bkt->tex0, T64TexHeader);
                     tex_cnt = 0;
                     if ((pass == 0 && tex->fmt < T64_FMT_XLU_THRESHOLD) || (pass == 1 && tex->fmt >= T64_FMT_XLU_THRESHOLD)) {
                         s32 t = 0;
@@ -820,7 +820,7 @@ void t64rq_flush_display_lists(void) {
                                 break;
                             }
                             tmem = t << 7;
-                            tex = (t != 0) ? bkt->tex1 : bkt->tex0;
+                            tex = (t != 0) ? F5_PTR_GET(bkt->tex1, T64TexHeader) : F5_PTR_GET(bkt->tex0, T64TexHeader);
                             if (tex != NULL) {
                                 s32 mask_s;
                                 s32 mask_t;
@@ -992,7 +992,7 @@ void t64rq_flush_display_lists(void) {
                                 }
                             if (rn->flags & T64RQ_DRAW_FLAG_PRIM_COLOR) {
                                 if (prim_mode != 3) {
-                                    EMIT(GBI_CMD_SETPRIMCOLOR_MINLOD_W0, rn->obj->prim_col);
+                                    EMIT(GBI_CMD_SETPRIMCOLOR_MINLOD_W0, F5_PTR_GET(rn->obj, T64DrawObj)->prim_col);
                                 }
                             } else if (tex_cnt == 2) {
                                 if (prim_mode != 2) {
@@ -1020,9 +1020,9 @@ void t64rq_flush_display_lists(void) {
                                 }
                             }
                             EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
-                            if (rn->lights != NULL) {
-                                if (cur_lights != rn->lights) {
-                                    LightGroup *lg = rn->lights;
+                            if (F5_PTR_GET(rn->lights, LightGroup) != NULL) {
+                                if (cur_lights != F5_PTR_GET(rn->lights, LightGroup)) {
+                                    LightGroup *lg = F5_PTR_GET(rn->lights, LightGroup);
                                     s32 n = lg->num_lights;
                                     s32 i = 1;
                                     u8 *lp = lg->lights[0];
@@ -1039,18 +1039,18 @@ void t64rq_flush_display_lists(void) {
                                     }
                                     EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
                                     EMIT(cmd_numlight, n * T64RQ_NUMLIGHT_STRIDE);
-                                    cur_lights = rn->lights;
+                                    cur_lights = F5_PTR_GET(rn->lights, LightGroup);
                                 }
                             }
-                            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, (u32)rn->obj->mtx);
+                            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(rn->obj, T64DrawObj)->mtx));
                             if (rn->seg6 != 0) {
                                 EMIT(GBI_CMD_MW_SEG2_W0, rn->seg6);
                             } else {
-                                EMIT(GBI_CMD_MW_SEG2_W0, rn->sub->seg_addr);
+                                EMIT(GBI_CMD_MW_SEG2_W0, F5_PTR_GET(rn->sub, T64DrawSubElem)->seg_addr);
                             }
-                            EMIT(GBI_CMD_DL_PUSH_W0, rn->sub->dl_addr);
+                            EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(rn->sub, T64DrawSubElem)->dl_addr);
                             EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
-                            rn = rn->next;
+                            rn = F5_PTR_GET(rn->next, T64DrawNode);
                             }
                         }
 
@@ -1225,9 +1225,9 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
 
 s32 t64rq_validate_mesh_tex_ids(MeshValidateObj *mesh_obj, s32 table_offset) {
     s32 max_v = 0;
-    MeshModelData *p4c = mesh_obj->model_data;
+    MeshModelData *p4c = F5_PTR_GET(mesh_obj->model_data, MeshModelData);
     s32 n_grp = p4c->count;
-    MeshGroupEntry *grp = p4c->groups;
+    MeshGroupEntry *grp = F5_PTR_GET(p4c->groups, MeshGroupEntry);
     s32 hits = 0;
     s32 thresh;
     s32 n_sub;
@@ -1243,14 +1243,14 @@ s32 t64rq_validate_mesh_tex_ids(MeshValidateObj *mesh_obj, s32 table_offset) {
         if (--n_grp == -1) {
             break;
         }
-        sub = grp->items;
+        sub = F5_PTR_GET(grp->items, MeshSubElem);
         n_sub = grp->count;
         while (1) {
             MeshMatInfo *ns;
             if (--n_sub == -1) {
                 break;
             }
-            ns = sub->mat_info;
+            ns = F5_PTR_GET(sub->mat_info, MeshMatInfo);
             if (ns->tex_idx >= thresh) {
                 hits++;
                 ns->tex_idx = -1;

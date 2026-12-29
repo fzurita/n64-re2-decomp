@@ -267,12 +267,12 @@ typedef struct {
     u8 pad1EC;
     s8 turn_dir;
     u8 pad1EE[0x26];
-    u32 *keyframe_flg_ptr;
+    F5_PTR_CELL(u32) keyframe_flg_ptr;
     u8 pad218[4];
     s32 prim_anim_tbl;
     s32 prim_anim_data;
     u8 pad224[0x10];
-    PlTurnPartsWork *parts;
+    F5_PTR_CELL(PlTurnPartsWork) parts;
 } PlTurnWork;
 typedef struct {
     u8 pad0[0x1E9];
@@ -304,7 +304,7 @@ typedef struct {
 } SVec4;
 typedef struct {
     u8 pad0[0x14];
-    void *col_or_at_y;
+    F5_PTR_CELL(void) col_or_at_y;
 } PlStairsColData;
 typedef struct {
     u8 pad0[0x4C];
@@ -338,16 +338,16 @@ typedef struct {
     u8 pad1F8[0xE];
     s8 step_phase;
     u8 pad207;
-    PlStairsColData *col_obj_ptr;
+    F5_PTR_CELL(PlStairsColData) col_obj_ptr;
     u8 pad20C[8];
-    s32 *keyframe_flg_ptr;
+    F5_PTR_CELL(s32) keyframe_flg_ptr;
     u8 pad218[4];
     s32 prim_anim_tbl;
     s32 prim_anim_data;
     u8 pad224[8];
     s32 wpn_anim_tbl;
     s32 wpn_anim_data;
-    PlStairsPartWork *parts;
+    F5_PTR_CELL(PlStairsPartWork) parts;
     u8 pad238[0x37];
     u8 dmg_type_flg;
     u8 pad270[0x3E];
@@ -391,7 +391,7 @@ typedef struct {
         u32 w;
     } anim;
     u8 pad_1EC[0x28];
-    s32 *keyframe_flg_ptr;
+    F5_PTR_CELL(s32) keyframe_flg_ptr;
     u8 pad_218[4];
     s32 prim_anim_tbl;
     s32 prim_anim_data;
@@ -474,7 +474,7 @@ typedef struct {
     u8 pad260[0xF];
     u8 dmg_type_flg;
     u8 pad270[0x10];
-    void *climb_target_ptr;
+    F5_PTR_CELL(void) climb_target_ptr;
     u8 pad284[0xE4];
 } PlClimbDownWork;
 typedef struct {
@@ -483,7 +483,7 @@ typedef struct {
     u8 pad19A60[0x1A];
     u16 footstep_snd_flg;
     u8 pad19A7C[0x74CC];
-    PlClimbDownWork *cur_climb_omodel;
+    F5_PTR_CELL(PlClimbDownWork) cur_climb_omodel;
 } PlGameStateClimbDown;
 typedef struct {
     u8 pad0[0x18210];
@@ -520,7 +520,7 @@ typedef struct {
     u8 pad1EC[1];
     s8 turn_dir;
     u8 pad1EE[0x26];
-    u32 *keyframe_flg_ptr;
+    F5_PTR_CELL(u32) keyframe_flg_ptr;
     u8 pad218[4];
     s32 prim_anim_tbl;
     s32 prim_anim_data;
@@ -553,7 +553,7 @@ typedef struct {
     u8 pad1EC[0x1F4 - 0x1EC];
     s16 step_yaw;
     u8 pad1F6[0x214 - 0x1F6];
-    u32 *keyframe_flg_ptr;
+    F5_PTR_CELL(u32) keyframe_flg_ptr;
     u8 pad218[4];
     s32 prim_anim_tbl;
     s32 prim_anim_data;
@@ -622,7 +622,7 @@ typedef struct {
     u8 pad06[0x1EE];
     u16 timer;
     u8 pad1F6[0x12];
-    PlBloodShadowSlot *shadow_slot;
+    F5_PTR_CELL(PlBloodShadowSlot) shadow_slot;
 } PlBloodPoolActor;
 typedef struct {
     s32 color_val;
@@ -723,12 +723,12 @@ struct PlGrabbedActor {
     s32 sec_anim_tbl;
     s32 sec_anim_data;
     u8 pad1[0x250 - 0x22C];
-    PlGrabberActor *grabber_ptr;
+    F5_PTR_CELL(PlGrabberActor) grabber_ptr;
 };
 typedef struct {
     u8 pad0[0x18298];
-    PlGrabbedHandlerFn grab_handler_tbl[64];
-    u8 pad1[0x19A5C - 0x18298 - 64 * 4];
+    F5_FPTR_CELL(PlGrabbedHandlerFn) grab_handler_tbl[64];
+    u8 pad1[0x19A5C - 0x18298 - 0x100];
     u32 game_status_flg;
 } PlGameStateGrabbed;
 typedef struct PlSpecDeathActor {
@@ -737,12 +737,13 @@ typedef struct PlSpecDeathActor {
     s32 sec_anim_tbl;
     s32 sec_anim_data;
     u8 pad1[0x24];
-    u8 *grabber_ptr;
+    F5_PTR_CELL(u8) grabber_ptr;
 } PlSpecDeathActor;
+typedef void (*PlSpecDeathHandlerFn)(PlSpecDeathActor *, s32, s32);
 typedef struct {
     u8 pad0[0x18398];
-    void (*spec_death_handler_tbl[64])(PlSpecDeathActor *, s32, s32);
-    u8 pad1[0x19A5C - 0x18398 - 64 * 4];
+    F5_FPTR_CELL(PlSpecDeathHandlerFn) spec_death_handler_tbl[64];
+    u8 pad1[0x19A5C - 0x18398 - 0x100];
     s32 game_status_flg;
 } PlGameStateSpecDeath;
 typedef struct {
@@ -810,11 +811,11 @@ typedef struct {
 } CamEntry;
 typedef struct {
     u8 pad0[0x24];
-    CamEntry *cam_table;
+    F5_PTR_CELL(CamEntry) cam_table;
 } StageInfo;
 typedef struct {
     u8 pad0[0x1827C];
-    StageInfo *stage_info;
+    F5_PTR_CELL(StageInfo) stage_info;
     u8 pad18280[0x17F6];
     u8 cur_cam_idx;
     u8 pad19A77[0x7B85];
@@ -900,20 +901,20 @@ void pl_anim_turn(PlTurnWork *player) {
         }
     case PL_TURN_STEP:
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
-        bits = *player->keyframe_flg_ptr;
+        bits = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
         if (bits & PL_KEYFRAME_FOOTSTEP_FLG) {
             sndmgr_play_footstep_sfx(0, (((bits & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
             ((PlGameStateTurn *)g_game_state)->footstep_snd_flg |= 2;
         }
         if (player->climb_rot_y != 0 && (((PlTurnFrameView *)player)->move_cnt & 1)) {
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlTurnPartsWork);
             sv.vx = 0;
             sv.vy = PL_WATER_FOOT_OFS_Y;
             sv.vz = 0;
             if (player->climb_rot_y < p->left_foot_y + PL_WATER_FOOT_OFS_Y) {
                 esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y, p->left_foot_mtx, &sv);
             }
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlTurnPartsWork);
             if (player->climb_rot_y < p->right_foot_y + PL_WATER_FOOT_OFS_Y) {
                 esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y, p->right_foot_mtx, &sv);
             }
@@ -992,7 +993,7 @@ void pl_anim_stairs(PlStairsWork *player) {
             if (player->step_phase != 0) {
                 player->step_flg = player->step_flg - (player->step_cnt_u.b.lo << 1);
             }
-            player->col_obj_ptr->col_or_at_y = &g_pl_stairs_target_pos;
+            F5_PTR_SET(F5_PTR_GET(player->col_obj_ptr, PlStairsColData)->col_or_at_y, void, &g_pl_stairs_target_pos);
             player->step_yaw = 0;
         case PL_STAIRS_ENTRY_STEP:
             actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), 0);
@@ -1044,7 +1045,7 @@ case45_tail:
             }
 do_xform:
             gte_apply_matrix_sv_asm(player->mat14, &step_ofs, &step_ofs);
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlStairsPartWork);
             g_pl_stairs_target_pos.x = step_ofs.x + p->x;
             g_pl_stairs_target_pos.y = step_ofs.y + p->y;
             g_pl_stairs_target_pos.z = step_ofs.z + p->z;
@@ -1074,7 +1075,7 @@ do_xform:
             }
             step_ofs.x = player->step_yaw;
             gte_apply_matrix_sv_asm(player->mat14, &step_ofs, &step_ofs);
-            p = player->parts;
+            p = F5_PTR_GET(player->parts, PlStairsPartWork);
             g_pl_stairs_target_pos.x = step_ofs.x + p->x;
             g_pl_stairs_target_pos.y = step_ofs.y + p->y;
             g_pl_stairs_target_pos.z = step_ofs.z + p->z;
@@ -1088,12 +1089,12 @@ do_xform:
                 ((PlGameStateStairs *)g_game_state)->game_status_flg &= ~PL_GSTAT_LOCK_INPUT;
                 player->dmg_type_flg &= ~S8_SIGN_BIT;
                 player->be_flg &= ~4;
-                player->col_obj_ptr->col_or_at_y = &player->parts->x;
+                F5_PTR_SET(F5_PTR_GET(player->col_obj_ptr, PlStairsColData)->col_or_at_y, void, &F5_PTR_GET(player->parts, PlStairsPartWork)->x);
             }
             break;
     }
 
-    flags = *player->keyframe_flg_ptr;
+    flags = *F5_PTR_GET(player->keyframe_flg_ptr, s32);
     if (flags & PL_KEYFRAME_FOOTSTEP_FLG) {
         sndmgr_play_footstep_sfx(0, (((u32)(flags & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
         ((PlGameStateStairs *)g_game_state)->footstep_snd_flg |= 4;
@@ -1193,8 +1194,8 @@ void pl_anim_climb_up(PlClimbUpWork *player) {
         ((PlGameStateClimbUp *)g_game_state)->game_status_flg &= ~PL_GSTAT_LOCK_INPUT;
         return;
     }
-    if (*player->keyframe_flg_ptr & PL_KEYFRAME_FOOTSTEP_FLG) {
-        sndmgr_play_footstep_sfx(1, (((u32)(*player->keyframe_flg_ptr & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
+    if (*F5_PTR_GET(player->keyframe_flg_ptr, s32) & PL_KEYFRAME_FOOTSTEP_FLG) {
+        sndmgr_play_footstep_sfx(1, (((u32)(*F5_PTR_GET(player->keyframe_flg_ptr, s32) & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
         ((PlGameStateClimbUp *)g_game_state)->footstep_snd_flg |= 4;
     }
 }
@@ -1245,21 +1246,21 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
         player->pos_y += player->step_yaw++ * PL_CLIMB_DN_GRAV_STEP;
         player->climb_base_y = sca_query_floor_ceil_y(&player->pos_x, player->omodel_half_w, PL_SCA_FLOOR_QUERY_MASK, 0);
         player->step_flg = player->pos_y / PL_FLOOR_HEIGHT_UNIT;
-        for (p = g_omodel_array; p < ((PlGameStateClimbDown *)g_game_state)->cur_climb_omodel; p++) {
+        for (p = g_omodel_array; p < F5_PTR_GET(((PlGameStateClimbDown *)g_game_state)->cur_climb_omodel, PlClimbDownWork); p++) {
             if (p->be_flg & 1) {
                 if (!(p->be_flg & 2)) {
                     omodel_update_bounds(p);
                     if (col_point_vs_omodel(&player->pos_x, p, player->omodel_half_w, 0) != 0) {
                         if (player->climb_base_y == p->omodel_col_ptr - p->omodel_half_d) {
-                            player->climb_target_ptr = p;
+                            F5_PTR_SET(player->climb_target_ptr, void, p);
                             break;
                         }
                     }
                 }
             }
         }
-        if (player->climb_target_ptr != NULL) {
-            col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FALL);
+        if (F5_PTR_GET(player->climb_target_ptr, void) != NULL) {
+            col_pull_inside_omodel(g_player_actor, F5_PTR_GET(player->climb_target_ptr, void), player->actor_type << 8, PL_CLIMB_PULL_FALL);
         }
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->climb_rot_y < player->climb_base_y) {
@@ -1295,15 +1296,15 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
             sndmgr_play_footstep_sfx(1, 7, player);
         }
         player->step_flg = player->pos_y / PL_FLOOR_HEIGHT_UNIT;
-        if (player->climb_target_ptr != NULL) {
-            col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FALL);
+        if (F5_PTR_GET(player->climb_target_ptr, void) != NULL) {
+            col_pull_inside_omodel(g_player_actor, F5_PTR_GET(player->climb_target_ptr, void), player->actor_type << 8, PL_CLIMB_PULL_FALL);
         }
         player->routine_3 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_CLIMB_DN_DONE:
         ((PlGameStateClimbDown *)g_game_state)->game_status_flg &= ~PL_GSTAT_LOCK_INPUT;
-        if (player->climb_target_ptr != NULL) {
-            col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FINAL);
+        if (F5_PTR_GET(player->climb_target_ptr, void) != NULL) {
+            col_pull_inside_omodel(g_player_actor, F5_PTR_GET(player->climb_target_ptr, void), player->actor_type << 8, PL_CLIMB_PULL_FINAL);
         }
         player->routine_1 = 0;
         player->routine_2 = 0;
@@ -1346,7 +1347,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         ((PlPushFrameView *)player)->routine_2 = PL_PUSH_ALIGN_YAW;
         player->anim_ctrl = (k_pl_walk_anim_ids[player->turn_dir] << 24) + PL_ANIM_BLEND_7;
     case PL_PUSH_ALIGN_YAW:
-        flags = *player->keyframe_flg_ptr;
+        flags = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
         if (flags & PL_KEYFRAME_FOOTSTEP_FLG) {
             sndmgr_play_footstep_sfx(1, (((u32)(flags & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
             ((PlGameStatePushSfx *)g_game_state)->footstep_snd_flg |= 4;
@@ -1382,7 +1383,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         if (player->actor_id == PL_ACTOR_ID_SHERRY) {
             player->spd_x = 5;
         }
-        if (*player->keyframe_flg_ptr & PL_KEYFRAME_FOOT_SIDE_FLG) {
+        if (*F5_PTR_GET(player->keyframe_flg_ptr, u32) & PL_KEYFRAME_FOOT_SIDE_FLG) {
             if (player->actor_id != PL_ACTOR_ID_SHERRY) {
                 actor_pin_foot_ik_anchor(player, 1, 0);
             } else {
@@ -1442,7 +1443,7 @@ void pl_anim_auto_walk(PlAutoWalkWork *player) {
         break;
     }
 
-    flg = *player->keyframe_flg_ptr;
+    flg = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
     if (flg & PL_KEYFRAME_FOOTSTEP_FLG) {
         sndmgr_play_footstep_sfx(0, (((flg & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
         ((PlGameStateAutoWalk *)g_game_state)->footstep_snd_flg |= 2;
@@ -1726,13 +1727,13 @@ void pl_death_collapse(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) {
 void pl_state_grabbed_dispatch(PlGrabbedActor *player) {
     ((PlGameStateGrabbed *)g_game_state)->game_status_flg |= PL_GSTAT_LOCK_INPUT;
     player->be_flg &= ~4;
-    ((PlGameStateGrabbed *)g_game_state)->grab_handler_tbl[player->grabber_ptr->actor_id - PL_ENEMY_ID_BASE](player, player->sec_anim_tbl, player->sec_anim_data);
+    F5_FPTR_GET(((PlGameStateGrabbed *)g_game_state)->grab_handler_tbl[F5_PTR_GET(player->grabber_ptr, PlGrabberActor)->actor_id - PL_ENEMY_ID_BASE], PlGrabbedHandlerFn)(player, player->sec_anim_tbl, player->sec_anim_data);
 }
 
 void pl_state_special_death_dispatch(PlSpecDeathActor *player) {
     ((PlGameStateSpecDeath *)g_game_state)->game_status_flg |= PL_GSTAT_LOCK_INPUT;
     player->be_flg &= ~4;
-    ((PlGameStateSpecDeath *)g_game_state)->spec_death_handler_tbl[player->grabber_ptr[8] - PL_ENEMY_ID_BASE](player, player->sec_anim_tbl, player->sec_anim_data);
+    F5_FPTR_GET(((PlGameStateSpecDeath *)g_game_state)->spec_death_handler_tbl[F5_PTR_GET(player->grabber_ptr, u8)[8] - PL_ENEMY_ID_BASE], PlSpecDeathHandlerFn)(player, player->sec_anim_tbl, player->sec_anim_data);
 }
 
 void pl_state_blood_pool(PlBloodPoolActor *player) {
@@ -1741,7 +1742,7 @@ void pl_state_blood_pool(PlBloodPoolActor *player) {
     PlBloodShadowSlot *slot;
 
     step = player->routine_1;
-    slot = player->shadow_slot;
+    slot = F5_PTR_GET(player->shadow_slot, PlBloodShadowSlot);
     switch (step) {                              
     case PL_BLOOD_INIT:
         player->routine_1 = 1U;
@@ -1819,7 +1820,7 @@ void pl_check_muzzle_screen_flash(PlMuzzleFlashActor *player, WeaponMat *wpn_mat
         return;
     }
 
-    cam = &((PlGameStateMuzzle *)g_game_state)->stage_info->cam_table[((PlGameStateMuzzle *)g_game_state)->screen_flash_timer];
+    cam = &F5_PTR_GET(F5_PTR_GET(((PlGameStateMuzzle *)g_game_state)->stage_info, StageInfo)->cam_table, CamEntry)[((PlGameStateMuzzle *)g_game_state)->screen_flash_timer];
     v50.vx = cam->routine_word.l - wpn_mat->world_mtx.t[0];
     v50.vy = cam->actor_id.l - wpn_mat->world_mtx.t[1];
     v50.vz = cam->cam_eye_z.l - wpn_mat->world_mtx.t[2];

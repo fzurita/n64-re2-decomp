@@ -19,41 +19,41 @@
 #define BSWAP_SHIFT_24            24
 
 typedef struct {
-    void *vtx_ptr;
-    void *nrm_ptr;
-    void *prim_ptr;
-    void *extra_ptr;
+    F5_PTR_CELL(void) vtx_ptr;
+    F5_PTR_CELL(void) nrm_ptr;
+    F5_PTR_CELL(void) prim_ptr;
+    F5_PTR_CELL(void) extra_ptr;
 } MdlPrimGroup;
 typedef struct {
     s32 count;
-    MdlPrimGroup *prim_groups;
-    MdlPrimGroup *alt_prim_groups;
-    void *extra_data;
+    F5_PTR_CELL(MdlPrimGroup) prim_groups;
+    F5_PTR_CELL(MdlPrimGroup) alt_prim_groups;
+    F5_PTR_CELL(void) extra_data;
 } MdlObjectEntry;
 typedef struct {
     s16 ver;
     s16 flag;
     s32 count;
-    MdlObjectEntry *entries;
-    void *extra_ptr;
-    void **tex_list;
+    F5_PTR_CELL(MdlObjectEntry) entries;
+    F5_PTR_CELL(void) extra_ptr;
+    F5_PTR_CELL(F5_PTR_CELL(void)) tex_list;
     s32 tex_count;
 } MdlFileHeader;
 typedef struct {
-    void *vtx_data;
+    F5_PTR_CELL(void) vtx_data;
     u8 pad4[0xA];
     s16 vtx_count;
 } MdlCloneMeshPart;
 typedef struct {
     s32 sub_count;
-    MdlCloneMeshPart *subs;
+    F5_PTR_CELL(MdlCloneMeshPart) subs;
     u32 tex_info;
     u32 dynamic_flag;
 } MdlCloneObjEntry;
 typedef struct {
     u32 ver_flags;
     s32 cnt;
-    MdlCloneObjEntry *entries;
+    F5_PTR_CELL(MdlCloneObjEntry) entries;
     u32 extra_ptr;
     u32 tex_list;
     u32 tex_count;
@@ -64,7 +64,7 @@ typedef struct {
     u32 mesh_a;
     u32 mesh_b;
     u32 padC0;
-    MdlCloneFileHdr *mdl_hdr;
+    F5_PTR_CELL(MdlCloneFileHdr) mdl_hdr;
     u8 padC8[0xC];
     u16 param_a;
     u16 param_b;
@@ -108,11 +108,11 @@ typedef struct {
 } LightRoom;
 typedef struct {
     u8 pad[0x2C];
-    LightRoom *lights;
+    F5_PTR_CELL(LightRoom) lights;
 } RdtLightHeader;
 typedef struct {
     u8 pad[0x1827C];
-    RdtLightHeader *rdt_hdr;
+    F5_PTR_CELL(RdtLightHeader) rdt_hdr;
     u8 pad2[0x215FC - 0x18280];
     s16 cam_id;
 } GameStateLights;
@@ -178,7 +178,7 @@ typedef struct {
 } CamEntry;
 typedef struct {
     u8 pad0[0x18294];
-    CamEntry *cam_zone_ptr;
+    F5_PTR_CELL(CamEntry) cam_zone_ptr;
     u8 pad18298[0x1810];
     s32 player_pos_x;
     u8 pad19AAC[0x176];
@@ -194,11 +194,11 @@ typedef struct {
 } RdtCamCutParam;
 typedef struct {
     u8 pad0[0x24];
-    RdtCamCutParam *cam_cuts;
+    F5_PTR_CELL(RdtCamCutParam) cam_cuts;
 } RdtCamCutHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtCamCutHeader *rdt_hdr;
+    F5_PTR_CELL(RdtCamCutHeader) rdt_hdr;
     u8 pad1[0x14];
     s32 cam_zone_ptr;
     u8 pad2[0x9364];
@@ -206,11 +206,11 @@ typedef struct {
 } GameStateCamSwitch;
 typedef struct {
     u8 pad[0x28];
-    void *cam_zones;
+    F5_PTR_CELL(void) cam_zones;
 } RdtCamZoneHeader;
 typedef struct {
     u8 pad[0x1827C];
-    RdtCamZoneHeader *rdt_hdr;
+    F5_PTR_CELL(RdtCamZoneHeader) rdt_hdr;
 } GameStateZoneLookup;
 typedef struct {
     s32 x;
@@ -240,7 +240,7 @@ typedef struct {
 } QuadArea;
 typedef struct {
     u8 pad0[0x290];
-    QuadArea *cur_cam_quad;
+    F5_PTR_CELL(QuadArea) cur_cam_quad;
 } GameStateHiZone;
 typedef struct {
     u32 flags;
@@ -249,13 +249,13 @@ typedef struct {
 } EnemyPtr;
 typedef struct {
     u8 pad0[0x1828C];
-    EnemyPtr **enemy_list_end;
+    F5_PTR_CELL(F5_PTR_CELL(EnemyPtr)) enemy_list_end;
     u8 pad18290[0x17AC];
     u32 sys_flags;
     u8 pad19A40[0x1C];
     u32 game_flags;
     u8 pad19A60[0x2E0];
-    EnemyPtr *enemy_list[1];
+    F5_PTR_CELL(EnemyPtr) enemy_list[1];
     u8 pad19D44[0x78B4];
     s16 stage_id;
     s16 room_id;
@@ -376,24 +376,24 @@ void camutil_vram_sync_noop(void) {
 void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
     MdlObjectEntry *ent;
     MdlPrimGroup *sub;
-    void **pp;
+    F5_PTR_CELL(void) *pp;
     s32 i, j;
 
     if (hdr->flag == 0) {
-        hdr->entries = (MdlObjectEntry *)((u8 *)hdr + (u32)hdr->entries);
+        F5_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->entries, MdlObjectEntry))));
         if (hdr->ver >= MDL_VER_EXT_TEX) {
-            hdr->extra_ptr = hdr->extra_ptr ? ((u8 *)hdr + (u32)hdr->extra_ptr) : NULL;
-            hdr->tex_list = hdr->tex_list ? (void **)((u8 *)hdr + (u32)hdr->tex_list) : NULL;
-            pp = hdr->tex_list;
+            F5_PTR_SET(hdr->extra_ptr, void, F5_PTR_GET(hdr->extra_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->extra_ptr, void))) : NULL);
+            F5_PTR_SET(hdr->tex_list, F5_PTR_CELL(void), F5_PTR_GET(hdr->tex_list, F5_PTR_CELL(void)) ? (F5_PTR_CELL(void) *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->tex_list, F5_PTR_CELL(void)))) : NULL);
+            pp = F5_PTR_GET(hdr->tex_list, F5_PTR_CELL(void));
             i = hdr->tex_count;
             if (pp != NULL) {
                 while (--i != -1) {
-                    *pp = (u8 *)hdr + (u32)*pp;
+                    F5_PTR_SET(*pp, void, (u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(*pp, void)));
                     pp++;
                 }
             }
         }
-        ent = hdr->entries;
+        ent = F5_PTR_GET(hdr->entries, MdlObjectEntry);
         i = hdr->count;
         for (;;) {
             i--;
@@ -401,25 +401,25 @@ void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
                 goto done;
             }
             if (hdr->ver >= MDL_VER_OBJ_EXTRA) {
-                ent->extra_data = ent->extra_data ? ((u8 *)hdr + (u32)ent->extra_data) : NULL;
+                F5_PTR_SET(ent->extra_data, void, F5_PTR_GET(ent->extra_data, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(ent->extra_data, void))) : NULL);
             }
-            ent->prim_groups = (MdlPrimGroup *)((u8 *)hdr + (u32)ent->prim_groups);
-            sub = ent->prim_groups;
+            F5_PTR_SET(ent->prim_groups, MdlPrimGroup, (MdlPrimGroup *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(ent->prim_groups, MdlPrimGroup))));
+            sub = F5_PTR_GET(ent->prim_groups, MdlPrimGroup);
             j = ent->count;
             while (--j != -1) {
-                sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)hdr + (u32)sub->vtx_ptr) : NULL;
-                sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)hdr + (u32)sub->nrm_ptr) : NULL;
-                sub->prim_ptr = sub->prim_ptr ? ((u8 *)hdr + (u32)sub->prim_ptr) : NULL;
+                F5_PTR_SET(sub->vtx_ptr, void, F5_PTR_GET(sub->vtx_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->vtx_ptr, void))) : NULL);
+                F5_PTR_SET(sub->nrm_ptr, void, F5_PTR_GET(sub->nrm_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->nrm_ptr, void))) : NULL);
+                F5_PTR_SET(sub->prim_ptr, void, F5_PTR_GET(sub->prim_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->prim_ptr, void))) : NULL);
                 sub++;
             }
-            if (ent->alt_prim_groups != NULL) {
-                ent->alt_prim_groups = (MdlPrimGroup *)((u8 *)hdr + (u32)ent->alt_prim_groups);
-                sub = ent->alt_prim_groups;
+            if (F5_PTR_GET(ent->alt_prim_groups, MdlPrimGroup) != NULL) {
+                F5_PTR_SET(ent->alt_prim_groups, MdlPrimGroup, (MdlPrimGroup *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(ent->alt_prim_groups, MdlPrimGroup))));
+                sub = F5_PTR_GET(ent->alt_prim_groups, MdlPrimGroup);
                 j = ent->count;
                 while (--j != -1) {
-                    sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)hdr + (u32)sub->vtx_ptr) : NULL;
-                    sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)hdr + (u32)sub->nrm_ptr) : NULL;
-                    sub->prim_ptr = sub->prim_ptr ? ((u8 *)hdr + (u32)sub->prim_ptr) : NULL;
+                    F5_PTR_SET(sub->vtx_ptr, void, F5_PTR_GET(sub->vtx_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->vtx_ptr, void))) : NULL);
+                    F5_PTR_SET(sub->nrm_ptr, void, F5_PTR_GET(sub->nrm_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->nrm_ptr, void))) : NULL);
+                    F5_PTR_SET(sub->prim_ptr, void, F5_PTR_GET(sub->prim_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(sub->prim_ptr, void))) : NULL);
                     sub++;
                 }
             }
@@ -445,9 +445,9 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
     dst->param_d = src->param_d;
     dst->param_c = src->param_c;
 
-    hdr = src->mdl_hdr;
+    hdr = F5_PTR_GET(src->mdl_hdr, MdlCloneFileHdr);
     cnt = hdr->cnt;
-    entry = hdr->entries;
+    entry = F5_PTR_GET(hdr->entries, MdlCloneObjEntry);
     found = 0;
     for (cnt--; cnt != -1; cnt--) {
         if (entry->dynamic_flag != 0) {
@@ -456,8 +456,8 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
         entry++;
     }
     if (found == 0) {
-        dst->mdl_hdr = src->mdl_hdr;
-        return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, (void *)buf_addr);
+        F5_PTR_SET(dst->mdl_hdr, MdlCloneFileHdr, F5_PTR_GET(src->mdl_hdr, MdlCloneFileHdr));
+        return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, F5_PTR(void, buf_addr));
     } {
         MdlCloneFileHdr *new_hdr;
         MdlCloneObjEntry *new_entries;
@@ -465,15 +465,15 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
 
         if (((u32)buf_addr << 1) & 1U) { s32 t = (s32)buf_addr; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return (void *)(t + (s32)entry); }
         buf_addr = (buf_addr + 7) & ~7;
-        new_hdr = (MdlCloneFileHdr *)buf_addr;
-        src_entries = hdr->entries;
+        new_hdr = F5_PTR(MdlCloneFileHdr, buf_addr);
+        src_entries = F5_PTR_GET(hdr->entries, MdlCloneObjEntry);
         *new_hdr = *hdr;
-        buf_addr = ((u32)(new_hdr + 1) + 7) & ~7;
-        new_entries = (MdlCloneObjEntry *)buf_addr;
+        buf_addr = (F5_PTR_ADDR(new_hdr + 1) + 7) & ~7;
+        new_entries = F5_PTR(MdlCloneObjEntry, buf_addr);
         memcpy(new_entries, src_entries, hdr->cnt * 16);
         cnt = new_hdr->cnt;
         buf_addr += hdr->cnt * 16;
-        new_hdr->entries = new_entries;
+        F5_PTR_SET(new_hdr->entries, MdlCloneObjEntry, new_entries);
         while (1) {
             cnt--;
             if (cnt == -1) break;
@@ -483,26 +483,26 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
                 void *src_sub;
 
                 buf_addr = (buf_addr + 7) & ~7;
-                sub = (MdlCloneMeshPart *)buf_addr;
+                sub = F5_PTR(MdlCloneMeshPart, buf_addr);
                 sub_cnt = new_entries->sub_count;
-                src_sub = new_entries->subs;
-                new_entries->subs = sub;
+                src_sub = F5_PTR_GET(new_entries->subs, MdlCloneMeshPart);
+                F5_PTR_SET(new_entries->subs, MdlCloneMeshPart, sub);
                 buf_addr += sub_cnt * 16;
                 memcpy(sub, src_sub, sub_cnt * 16);
                 for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
                     buf_addr = (buf_addr + 7) & ~7;
-                    memcpy((void *)buf_addr, sub->vtx_data, sub->vtx_count * 16);
-                    sub->vtx_data = (void *)buf_addr;
+                    memcpy(F5_PTR(void, buf_addr), F5_PTR_GET(sub->vtx_data, void), sub->vtx_count * 16);
+                    F5_PTR_SET(sub->vtx_data, void, F5_PTR(void, buf_addr));
                     buf_addr += sub->vtx_count * 16;
                     sub++;
                 }
             }
             new_entries++;
-            if (((u32)buf_addr << 1) & 1U) return (void *)(buf_addr + (buf_addr ^ 1));
+            if (((u32)buf_addr << 1) & 1U) return F5_PTR(void, buf_addr + (buf_addr ^ 1));
         }
-        dst->mdl_hdr = new_hdr;
+        F5_PTR_SET(dst->mdl_hdr, MdlCloneFileHdr, new_hdr);
     }
-    return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, (void *)buf_addr);
+    return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, F5_PTR(void, buf_addr));
 }
 
 void camutil_noop_a(void) {
@@ -677,7 +677,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &((GameStateLights *)g_game_state)->rdt_hdr->lights[((GameStateLights *)g_game_state)->cam_id];
+    lr = &F5_PTR_GET(F5_PTR_GET(((GameStateLights *)g_game_state)->rdt_hdr, RdtLightHeader)->lights, LightRoom)[((GameStateLights *)g_game_state)->cam_id];
     cnt = 0;
 
     i = 0;
@@ -880,7 +880,7 @@ void camutil_prof_noop_g(void) {
 
 s32 camutil_check_camera_zones(s32 force_switch) {
     GameStateCamZones *g = (GameStateCamZones *)g_game_state;
-    CamEntry *p = g->cam_zone_ptr + 1;
+    CamEntry *p = F5_PTR_GET(g->cam_zone_ptr, CamEntry) + 1;
 
     while (p->from_cam_id == g->cam_id) {
         if (p->active_flag != 0) {
@@ -905,10 +905,10 @@ void camutil_switch_camera_cut(s32 cam_id) {
 
     main_set_room_camera_cut(cam_id);
     g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
-    if (g->rdt_hdr != (void *)0) {
-        camutil_set_lookat_matrix((VEC *)g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, (VEC *)g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
-        se_bank_update_3d_listener(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
-        gfx_cam_set_projection(g->rdt_hdr->cam_cuts[g->cam_id].fov_raw >> 7);
+    if (F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader) != NULL) {
+        camutil_set_lookat_matrix((VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].eye_pos, (VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].target_pos);
+        se_bank_update_3d_listener(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].eye_pos, F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].target_pos);
+        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].fov_raw >> 7);
     }
     main_queue_video_mode(camutil_calc_lod_budget());
     bg_mask_rasterize_zbuf(0);
@@ -917,7 +917,7 @@ void camutil_switch_camera_cut(s32 cam_id) {
 void *camutil_find_zone_list_for_cam(s32 cam_id) {
     u8 *zone_ptr;
 
-    zone_ptr = (u8 *)((GameStateZoneLookup *)g_game_state)->rdt_hdr->cam_zones;
+    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((GameStateZoneLookup *)g_game_state)->rdt_hdr, RdtCamZoneHeader)->cam_zones, void);
     while (zone_ptr[2] != cam_id) {
         zone_ptr += CAM_ZONE_ENTRY_SIZE;
     }
@@ -995,7 +995,7 @@ s32 camutil_calc_lod_budget(void) {
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
-    EnemyPtr **ep;
+    F5_PTR_CELL(EnemyPtr) *ep;
     f32 ratio;
     f32 factor;
     s32 score;
@@ -1010,7 +1010,7 @@ s32 camutil_calc_lod_budget(void) {
             break;
         }
         next = (i == 3) ? 0 : i + 1;
-        q = g_game_state_hi.cur_cam_quad;
+        q = F5_PTR_GET(g_game_state_hi.cur_cam_quad, QuadArea);
         d = geom2d_point_to_seg_dist_sq(
             (f32)q->pts[i].x, (f32)q->pts[i].z,
             (f32)q->pts[next].x, (f32)q->pts[next].z,
@@ -1028,10 +1028,10 @@ s32 camutil_calc_lod_budget(void) {
         EnemyPtr *e;
         u8 id;
         s32 idx;
-        if (ep == g->enemy_list_end) {
+        if (ep == F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(EnemyPtr))) {
             break;
         }
-        e = *ep;
+        e = F5_PTR_GET(*ep, EnemyPtr);
         id = e->enemy_id;
         if (id != 0) {
             if (id < EM_ID_ZOMBIE_BRAD) {

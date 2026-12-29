@@ -326,11 +326,11 @@ typedef struct {
     u8 downed_flag;
     u8 pad207[0x0B];
     s16 burn_scale;
-    s32 *anim_event_ptr;
+    F5_PTR_CELL(s32) anim_event_ptr;
     u8 pad218[0x1C];
-    IvyTendrilPart *parts;
+    F5_PTR_CELL(IvyTendrilPart) parts;
     u8 pad238[0x18];
-    IvyParentWork *parent_actor;
+    F5_PTR_CELL(IvyParentWork) parent_actor;
     u8 pad254[0x1C];
     s16 trigger_flag;
     u8 pad272[0x1A];
@@ -347,7 +347,7 @@ typedef struct {
     u8 pad1A8[0x70];
     s32 anim_work_ptr;
     u8 pad21C[0x34];
-    IvyParentWork *parent_actor;
+    F5_PTR_CELL(IvyParentWork) parent_actor;
     u8 pad254[0x1B];
     u8 invuln_timer;
     u8 pad270[0x4E];
@@ -367,6 +367,7 @@ typedef struct {
     s32 world_pos_x;
     u8 pad50[0x128];
 } IvyBonePart;
+typedef void (*IvyRenderCbFn)(void *);
 typedef struct {
     u32 flags;
     union {
@@ -395,7 +396,7 @@ typedef struct {
     s16 hp;
     u8 pad1F4[0x14];
     u8 shadow_work[0x2C];
-    IvyBonePart *parts_work;
+    F5_PTR_CELL(IvyBonePart) parts_work;
     u8 pad238[0x24];
     s8 part_count_flag;
     s8 shadow_flag;
@@ -410,7 +411,7 @@ typedef struct {
     u8 pad288[2];
     s16 hit_radius_bonus;
     u8 pad28C[0x18];
-    void (*render_cb)(void *);
+    F5_FPTR_CELL(IvyRenderCbFn) render_cb;
     u8 pad2A8[0x16];
     s8 attack_cooldown;
     u8 pad2BF;
@@ -426,15 +427,15 @@ typedef struct {
 } IvyTendrilInitWork;
 typedef struct {
     u8 pad[0x19D3C];
-    IvyTargetActor *partner_actor;
+    F5_PTR_CELL(IvyTargetActor) partner_actor;
 } GameStatePartnerPtrU8;
 typedef struct {
     u8 pad[0x19D3C];
-    IvyTargetActor *partner_actor;
+    F5_PTR_CELL(IvyTargetActor) partner_actor;
 } GameStatePartnerPtrS32;
 typedef struct {
     u8 pad0[0x19D3C];
-    IvyTargetActor *partner_actor;
+    F5_PTR_CELL(IvyTargetActor) partner_actor;
 } GameStatePartnerPtrVoid;
 typedef struct {
     u8 pad[0x19A78];
@@ -462,9 +463,9 @@ struct IvyCollapseWork {
     u8 pad1EC[8];
     s16 pitch_step;
     u8 pad1F6[0x3E];
-    IvyCollapseParts *parts_work;
+    F5_PTR_CELL(IvyCollapseParts) parts_work;
     u8 pad238[0x18];
-    IvyCollapseWork *parent_actor;
+    F5_PTR_CELL(IvyCollapseWork) parent_actor;
     u8 pad254[0xA];
     s16 floor_y;
     u8 pad260[0x54];
@@ -532,7 +533,7 @@ struct IvyAttachWork {
     u8 pad6A[0x141];
     u8 parent_bone_idx;
     u8 pad1AC[0xA4];
-    IvyAttachWork *parent_actor;
+    F5_PTR_CELL(IvyAttachWork) parent_actor;
     u8 pad254[0x62];
     u16 attach_off_x;
     u16 attach_off_y;
@@ -545,7 +546,7 @@ typedef struct {
     u8 pad0[0x19A78];
     u16 room_event_flags;
     u8 pad1[0x19D3C - 0x19A7A];
-    IvyTargetActor *partner_actor;
+    F5_PTR_CELL(IvyTargetActor) partner_actor;
 } GameStateHitTarget;
 typedef struct {
     u8 pad[0x19A5C];
@@ -566,7 +567,7 @@ typedef struct {
     u8 pad0[0x66];
     s16 rot_y;
     u8 pad68[0x1CC];
-    IvyPartMtx *parts_work;
+    F5_PTR_CELL(IvyPartMtx) parts_work;
 } IvyEspActor;
 
 extern void (*k_ivy_tendril_main_state_tbl[])(IvyTendrilWork *, s32, s32);
@@ -634,7 +635,7 @@ void ivy_tendril_update(IvyTendrilWork *work) {
         }
         k_ivy_tendril_main_state_tbl[work->routine_0](work, work->anim_data_ptr, work->anim_work_ptr);
         if (work->is_shaft_tendril == 0) {
-            IvyParentCtrl *p = &work->parent_actor->ctrl;
+            IvyParentCtrl *p = &F5_PTR_GET(work->parent_actor, IvyParentWork)->ctrl;
             if (work->fade_active != 0 && p->fade_trigger != 0) {
                 ivy_tendril_fade_part_tint((IvyTendrilActor *)work);
             }
@@ -669,7 +670,7 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
     work->is_downed = 0;
     work->flags |= IVY_BE_FLAG_INIT;
     for (i = 1; i < 3; i++) {
-        p = &work->parts_work[i];
+        p = &F5_PTR_GET(work->parts_work, IvyBonePart)[i];
         p->flags |= IVY_PART_FLAG_ACTIVE;
     }
     work->target_mask = 1;
@@ -692,15 +693,15 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
         work->type_flags |= IVY_TYPE_FLAG_NO_TARGET;
         return;
     }
-    p = work->parts_work;
+    p = F5_PTR_GET(work->parts_work, IvyBonePart);
     p->flags |= IVY_PART_FLAG_ROOT_SKIN;
-    work->render_cb = ivy_tendril_render_cb;
+    F5_FPTR_SET(work->render_cb, IvyRenderCbFn, ivy_tendril_render_cb);
     work->is_shaft_tendril = 0;
     work->is_dissolved = 0;
     if ((work->type_flags & BYTE_MASK) < IVY_SHAFT_TYPE_MIN) {
         work->type_flags |= IVY_TYPE_FLAG_NO_TARGET;
         work->base_yaw_offset = work->rot_y = (actor_rand_u8() & BYTE_MASK) * 2;
-        ivy_tendril_attach_to_parent(work, 0);
+        ivy_tendril_attach_to_parent((IvyAttachWork *)work, 0);
         return;
     }
     work->rot_x = ANGLE_90;
@@ -734,7 +735,7 @@ void ivy_tendril_move_dispatch(IvyTendrilActor *actor) {
     IvyParentCtrl *parent_ctrl;
 
     k_ivy_tendril_move_state_tbl[actor->state.s.sub.u]();
-    if ((actor->sub.is_shaft_tendril == 0) && (parent_ctrl = &actor->parent_actor->ctrl, cmd_id = parent_ctrl->command_id, (cmd_id != 0)) && (cmd_state = ((cmd_id & BIT_MASK_7) - 1) & BYTE_MASK, (actor->state.s.sub.u != cmd_state))) {
+    if ((actor->sub.is_shaft_tendril == 0) && (parent_ctrl = &F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl, cmd_id = parent_ctrl->command_id, (cmd_id != 0)) && (cmd_state = ((cmd_id & BIT_MASK_7) - 1) & BYTE_MASK, (actor->state.s.sub.u != cmd_state))) {
         if (cmd_id & IVY_CMD_TARGET_SINGLE_BIT) {
             if (parent_ctrl->command_mask != actor->sub.tendril_idx) {
                 return;
@@ -764,8 +765,8 @@ void ivy_tendril_lash_attack(IvyTendrilActor *actor) {
 
     IvyTargetActor *p;
     k_ivy_tendril_lash_state_tbl[actor->state.s.lo.b.sub_state](actor);
-    if (actor->parent_actor->ctrl.target_partner != 0) {
-        p = ((GameStatePartnerPtrU8 *)g_game_state)->partner_actor;
+    if (F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl.target_partner != 0) {
+        p = F5_PTR_GET(((GameStatePartnerPtrU8 *)g_game_state)->partner_actor, IvyTargetActor);
     } else {
         p = (IvyTargetActor *)g_player_actor;
     }
@@ -795,11 +796,11 @@ void ivy_tendril_lash_aim(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) 
     actor->timer_a.u = timer;
     if ((timer << 16) == 0) {
         actor->anim_cmd = IVY_ANIM_CMD_LASH;
-        parent = actor->parent_actor;
+        parent = F5_PTR_GET(actor->parent_actor, IvyParentWork);
         actor->sub.hit_landed.s = 0;
         actor->state.s.lo.b.sub_state += 1;
         if (parent->ctrl.target_partner != 0) {
-            target = ((GameStatePartnerPtrS32 *)g_game_state)->partner_actor;
+            target = F5_PTR_GET(((GameStatePartnerPtrS32 *)g_game_state)->partner_actor, IvyTargetActor);
         } else {
             target = (IvyTargetActor *)g_player_actor;
         }
@@ -827,10 +828,10 @@ void ivy_tendril_lash_swing(IvyTendrilActor *actor, s32 anim_data, s32 anim_work
     s32 anim_evt;
     s32 anim_done;
 
-    actor->sub.yaw_offset.s = (s16) (actor->aim_yaw.u - actor->parent_actor->rot_y);
+    actor->sub.yaw_offset.s = (s16) (actor->aim_yaw.u - F5_PTR_GET(actor->parent_actor, IvyParentWork)->rot_y);
     anim_done = skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
     actor_trigger_anim_sfx(actor);
-    anim_evt = *actor->anim_event_ptr;
+    anim_evt = *F5_PTR_GET(actor->anim_event_ptr, s32);
     if ((anim_evt & IVY_ANIM_EVT_HITBOX) && (actor->sub.hit_landed.u == 0)) {
         actor->sub.hit_landed.u = ivy_tendril_check_attack_hit(actor, 5);
     }
@@ -863,7 +864,7 @@ void ivy_tendril_curl_back(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
     IvyParentWork *s2;
     IvyParentCtrl *s3;
 
-    s2 = actor->parent_actor;
+    s2 = F5_PTR_GET(actor->parent_actor, IvyParentWork);
     s3 = &s2->ctrl;
     switch (actor->state.s.lo.b.sub_state) {
     case IVY_CURL_DONE:
@@ -873,7 +874,7 @@ void ivy_tendril_curl_back(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
         s0 = actor_rand_u8();
         actor->anim_cmd = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
         if (s3->target_partner != 0) {
-            v0 = ((GameStatePartnerPtrVoid *)g_game_state)->partner_actor;
+            v0 = F5_PTR_GET(((GameStatePartnerPtrVoid *)g_game_state)->partner_actor, IvyTargetActor);
         } else {
             v0 = (IvyTargetActor *)g_player_actor;
         }
@@ -1011,7 +1012,7 @@ void ivy_tendril_shaft_attack(IvyTendrilActor *actor, s32 anim_data, s32 anim_wo
         actor->rot_y = ANGLE_180;
     }
     actor_trigger_anim_sfx(actor);
-    if ((*actor->anim_event_ptr & IVY_ANIM_EVT_HITBOX) && (actor->sub.hit_landed.u == 0)) {
+    if ((*F5_PTR_GET(actor->anim_event_ptr, s32) & IVY_ANIM_EVT_HITBOX) && (actor->sub.hit_landed.u == 0)) {
         actor->sub.hit_landed.u = ivy_tendril_check_attack_hit(actor, 1);
     }
 }
@@ -1046,7 +1047,7 @@ void ivy_tendril_collapse(IvyCollapseWork *work, s32 anim_data, s32 anim_work) {
     case IVY_COLLAPSE_DROP_TIP:
         work->yaw_offset -= 8;
         work->pitch_offset -= work->pitch_step;
-        if (work->parts_work->tip_world_y >= work->parent_actor->floor_y) {
+        if (F5_PTR_GET(work->parts_work, IvyCollapseParts)->tip_world_y >= F5_PTR_GET(work->parent_actor, IvyCollapseWork)->floor_y) {
             work->state.b.b2 = 3;
             work->pitch_step = (actor_rand_u8() & 7) + IVY_COLLAPSE_PITCH_BASE;
         }
@@ -1073,7 +1074,7 @@ void ivy_tendril_collapse(IvyCollapseWork *work, s32 anim_data, s32 anim_work) {
     case IVY_COLLAPSE_IDLE:
         break;
     }
-    ivy_tendril_attach_to_parent(work, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)work, 0);
 }
 
 void ivy_tendril_drop_to_floor(IvyDropWork *work, s32 anim_data, s32 anim_work) {
@@ -1085,7 +1086,7 @@ void ivy_tendril_drop_to_floor(IvyDropWork *work, s32 anim_data, s32 anim_work) 
         work->pitch_offset = (actor_rand_u8() & 1) ? ANGLE_90 : -ANGLE_90;
         work->vel_y = IVY_DROP_GRAVITY;
         work->anim_cmd = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
-        ivy_tendril_spawn_esp(work, 0, 1);
+        ivy_tendril_spawn_esp((IvyEspActor *)work, 0, 1);
     case IVY_DROP_FALL:
         work->pos_y += work->vel_y;
         work->vel_y += IVY_DROP_GRAVITY;
@@ -1101,7 +1102,7 @@ void ivy_tendril_drop_to_floor(IvyDropWork *work, s32 anim_data, s32 anim_work) 
 
 void ivy_tendril_corpse_ambush(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
     u8 cmd_id;
-    IvyParentCtrl *parent_ctrl = &actor->parent_actor->ctrl;
+    IvyParentCtrl *parent_ctrl = &F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl;
     if (actor->state.s.lo.b.sub_state < 2U) {
         k_ivy_tendril_corpse_ambush_tbl[actor->state.s.lo.b.sub_state](actor, anim_data, anim_work);
     }
@@ -1128,7 +1129,7 @@ void ivy_tendril_corpse_wait(IvyTendrilActor *actor, s32 anim_data, s32 anim_wor
     u8 step;
 
     step = actor->state.s.lo.b.step;
-    parent_ctrl = &actor->parent_actor->ctrl;
+    parent_ctrl = &F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl;
     switch (step) {
     case IVY_CORPSE_WAIT_INIT:
         actor->state.s.lo.b.step = 1U;
@@ -1181,7 +1182,7 @@ typedef struct {
     s8 swing_steps;
     s8 anim_done_flag;
     u8 pad208[0x0C];
-    s32 *anim_event_ptr;
+    F5_PTR_CELL(s32) anim_event_ptr;
     u8 pad218[0xA4];
     u16 yaw_offset;
     s8 lash_cooldown;
@@ -1230,7 +1231,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *work, s32 anim_data, s32 anim_w
     }
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
         actor_trigger_anim_sfx(work);
-        tmp = *work->anim_event_ptr;
+        tmp = *F5_PTR_GET(work->anim_event_ptr, s32);
         if ((tmp & IVY_ANIM_EVT_HITBOX) && (work->hit_landed == 0)) {
             work->hit_landed = ivy_tendril_check_attack_hit((IvyTendrilActor *)work, 5);
         }
@@ -1304,7 +1305,7 @@ void ivy_tendril_burn_shrink(IvyTendrilActor *actor, s32 anim_data, s32 anim_wor
         actor->burn_scale = FX_ONE;
         actor->flags |= IVY_BE_FLAG_BURN_SCALE;
         for (i = 0; i < 3U; i++) {
-            p = &actor->parts[i];
+            p = &F5_PTR_GET(actor->parts, IvyTendrilPart)[i];
             p->tint_rgb = IVY_TINT_RGB_CHARRED;
         }
         ivy_tendril_spawn_esp((IvyEspActor *)actor, 0, 2);
@@ -1317,7 +1318,7 @@ void ivy_tendril_burn_shrink(IvyTendrilActor *actor, s32 anim_data, s32 anim_wor
             actor->state.s.lo.b.sub_state = 2;
             actor->burn_scale = IVY_BURN_SCALE_MIN;
             for (i = 0; i < 3U; i++) {
-                p = &actor->parts[i];
+                p = &F5_PTR_GET(actor->parts, IvyTendrilPart)[i];
                 p->burn_rot_x = 0;
                 p->burn_rot_y = 0;
                 p->burn_timer = IVY_BURN_PART_TIMER;
@@ -1345,7 +1346,7 @@ void ivy_tendril_dissolve(IvyTendrilActor *actor) {
         actor->state.s.lo.b.sub_state = 1U;
         actor->sub.is_dissolved.s = 1;
         for (part_idx = 0; part_idx < 3U; part_idx++) {
-            p = &actor->parts[part_idx];
+            p = &F5_PTR_GET(actor->parts, IvyTendrilPart)[part_idx];
             p->tint_rgb = IVY_TINT_RGB_DISSOLVED;
             ivy_tendril_spawn_esp((IvyEspActor *)actor, part_idx & BYTE_MASK, 0);
         }
@@ -1421,7 +1422,7 @@ void ivy_tendril_despawn(IvyTendrilActor *actor) {
 IvyTendrilPart *ivy_tendril_get_part_pos(IvyTendrilActor *actor, SVECTOR *out_pos, s32 part_idx) {
     IvyTendrilPart *part;
 
-    part = &actor->parts[part_idx];
+    part = &F5_PTR_GET(actor->parts, IvyTendrilPart)[part_idx];
     out_pos->x = part->world_x.half.lo;
     out_pos->y = part->world_y.half.lo;
     out_pos->z = part->world_z.half.lo;
@@ -1435,7 +1436,7 @@ void ivy_tendril_attach_to_parent(IvyAttachWork *work, s32 add_part_rot) {
     IvyAttachWork *parent;
     IvyAttachPart *part;
 
-    parent = work->parent_actor;
+    parent = F5_PTR_GET(work->parent_actor, IvyAttachWork);
     part = (IvyAttachPart *)ivy_tendril_get_part_pos((IvyTendrilActor *)parent, &v1, work->parent_bone_idx - 1);
     work->pos_x = v1.x;
     work->pos_y = v1.y;
@@ -1465,12 +1466,12 @@ s32 ivy_tendril_hit_target(IvyTendrilActor *actor, s32 target_partner, s16 damag
     s32 v1;
 
     if (target_partner != 0) {
-        s0 = ((GameStateHitTarget *)g_game_state)->partner_actor;
+        s0 = F5_PTR_GET(((GameStateHitTarget *)g_game_state)->partner_actor, IvyTargetActor);
     } else {
         s0 = (IvyTargetActor *)g_player_actor;
     }
     for (i = 1; i < 3; i++) {
-        IvyTendrilPart *p = &actor->parts[i];
+        IvyTendrilPart *p = &F5_PTR_GET(actor->parts, IvyTendrilPart)[i];
         if (s0->hp >= 0 &&
             actor_within_xz_dist(&s0->pos_x, &p->world_x, IVY_HIT_XZ_RADIUS) != 0 &&
             actor->floor_id == s0->floor_id) {
@@ -1552,7 +1553,7 @@ void ivy_tendril_fade_part_tint(IvyTendrilActor *actor) {
     IvyTendrilPart *part;
 
     for (part_idx = 0; part_idx < 3U; part_idx++) {
-        part = &actor->parts[part_idx];
+        part = &F5_PTR_GET(actor->parts, IvyTendrilPart)[part_idx];
         tint = part->tint_rgb;
         r_ch = tint & BYTE_MASK;
         if (r_ch != 0) {
@@ -1574,7 +1575,7 @@ void ivy_tendril_spawn_esp(IvyEspActor *actor, u8 part_idx, u8 esp_idx) {
     SVECTOR vec;
     IvyEspDef *e = &k_ivy_tendril_esp_def_tbl[esp_idx];
     s32 rot = actor->rot_y;
-    void *ptr = &actor->parts_work[part_idx].world_mtx;
+    void *ptr = &F5_PTR_GET(actor->parts_work, IvyPartMtx)[part_idx].world_mtx;
 
     vec.x = 0;
     vec.y = 0;
@@ -1583,14 +1584,14 @@ void ivy_tendril_spawn_esp(IvyEspActor *actor, u8 part_idx, u8 esp_idx) {
 }
 
 s32 ivy_tendril_register_mesh(IvyTendrilActor *actor, s32 heap_cursor) {
-    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, actor->parts, &g_ivy_tendril_skin_joint_1, skin_alloc_joint_blend_bufs(actor, actor->parts, &g_ivy_tendril_skin_joint_0, F5_PTR(void, heap_cursor))));
+    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, IvyTendrilPart), &g_ivy_tendril_skin_joint_1, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, IvyTendrilPart), &g_ivy_tendril_skin_joint_0, F5_PTR(void, heap_cursor))));
 }
 
 void ivy_tendril_draw_mesh(IvyTendrilActor *actor) {
     IvyTendrilPart *parts;
 
     if (actor->sub.is_dissolved.u == 0) {
-        parts = actor->parts;
+        parts = F5_PTR_GET(actor->parts, IvyTendrilPart);
         skin_blend_joint_vertices(actor, parts, &g_ivy_tendril_skin_joint_0);
         skin_blend_joint_vertices(actor, parts, &g_ivy_tendril_skin_joint_1);
         skin_submit_root_part_dl(actor);
