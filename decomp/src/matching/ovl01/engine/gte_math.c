@@ -16,7 +16,7 @@ typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
-} SVECTOR_u7;
+} RotAngleVec;
 typedef struct {
     s16 m[3][3];
 } MATRIX3;
@@ -24,16 +24,16 @@ typedef struct {
     s16 m[3][3];
 } Mat3;
 typedef struct {
-    s16 f00;
-    s16 f02;
-    s16 f04;
-    s16 f06;
-    s16 f08;
-    s16 f0A;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-} Obj;
+    s16 m00;
+    s16 m01;
+    s16 m02;
+    s16 m10;
+    s16 m11;
+    s16 m12;
+    s16 m20;
+    s16 m21;
+    s16 m22;
+} GteRotMatrix3x3;
 
 extern s32 k_gte_rcos_q12_table[];
 extern f32 k_gte_sin_f32_table[];
@@ -190,7 +190,7 @@ void gte_rot_matrix_yxz(SVECTOR *arg0, MATRIX *arg1) {
     arg1->m[2][1] = (sx * cz + cx * ((sy * sz) >> 12)) >> 12;
 }
 
-void gte_rot_matrix_zyx(SVECTOR_u7 *r, MATRIX3 *m) {
+void gte_rot_matrix_zyx(RotAngleVec *r, MATRIX3 *m) {
     s32 sx = gte_rcos(r->vx);
     s32 cx = gte_rsin(r->vx);
     s32 sy = gte_rcos(r->vy);
@@ -380,32 +380,32 @@ void gte_mtx_orthonormalize_y_alt(s16 *arg0, s16 *arg1) {
     gte_mtx_orthonormalize_y(arg0, arg1);
 }
 
-void gte_mtx_normalize_xz(Obj *arg0, Obj *arg1) {
+void gte_mtx_normalize_xz(GteRotMatrix3x3 *arg0, GteRotMatrix3x3 *arg1) {
     f32 v[6];
     f32 inv;
 
-    v[0] = (f32)arg0->f00 * (1.0f / 4096.0f);
-    v[1] = (f32)arg0->f02 * (1.0f / 4096.0f);
-    v[2] = (f32)arg0->f04 * (1.0f / 4096.0f);
-    v[3] = (f32)arg0->f0C * (1.0f / 4096.0f);
-    v[4] = (f32)arg0->f0E * (1.0f / 4096.0f);
-    v[5] = (f32)arg0->f10 * (1.0f / 4096.0f);
+    v[0] = (f32)arg0->m00 * (1.0f / 4096.0f);
+    v[1] = (f32)arg0->m01 * (1.0f / 4096.0f);
+    v[2] = (f32)arg0->m02 * (1.0f / 4096.0f);
+    v[3] = (f32)arg0->m20 * (1.0f / 4096.0f);
+    v[4] = (f32)arg0->m21 * (1.0f / 4096.0f);
+    v[5] = (f32)arg0->m22 * (1.0f / 4096.0f);
 
     inv = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     v[0] *= inv;
-    arg1->f00 = (s16)(v[0] * 4096.0f);
+    arg1->m00 = (s16)(v[0] * 4096.0f);
     v[1] *= inv;
-    arg1->f02 = (s16)(v[1] * 4096.0f);
+    arg1->m01 = (s16)(v[1] * 4096.0f);
     v[2] *= inv;
-    arg1->f04 = (s16)(v[2] * 4096.0f);
+    arg1->m02 = (s16)(v[2] * 4096.0f);
 
     inv = 1.0f / sqrtf(v[3] * v[3] + v[4] * v[4] + v[5] * v[5]);
     v[3] *= inv;
-    arg1->f0C = (s16)(v[3] * 4096.0f);
+    arg1->m20 = (s16)(v[3] * 4096.0f);
     v[4] *= inv;
-    arg1->f0E = (s16)(v[4] * 4096.0f);
+    arg1->m21 = (s16)(v[4] * 4096.0f);
     v[5] *= inv;
-    arg1->f10 = (s16)(v[5] * 4096.0f);
+    arg1->m22 = (s16)(v[5] * 4096.0f);
 }
 
 f32 gte_vec3f_length(f32 *arg0) {

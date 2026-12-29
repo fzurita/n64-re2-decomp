@@ -26,34 +26,34 @@ typedef struct {
 typedef struct {
     u8 pad[0x80];
     s32 x, y, z;
-} S_131550;
+} GfxCameraPosState;
 typedef struct {
     s16 x, y, z;
-} S_139a70;
+} GteInputVec16;
 typedef struct {
     u8 pad0[4];
-    u32 f4;
+    u32 pitch;
     u8 pad8[0xC];
-    s32 f14;
-} S_tex;
+    s32 img_addr;
+} PrimSortTex;
 typedef struct {
     u8 pad0[3];
-    u8 f3;
+    u8 mode;
     u8 pad4[4];
-    u8 f8;
-    u8 f9;
+    u8 u0;
+    u8 v0;
     u8 padA[0x18];
-    u16 f22;
-    S_tex *f24;
-} S_item;
+    u16 active;
+    PrimSortTex *tex;
+} PrimSortFt4Item;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fc;
-    s16 f10;
-    s16 f12;
-} S43930;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+    s32 w3;
+    s16 w;
+    s16 h;
+} PrimSprt8;
 typedef struct {
     u32 w0;
     u32 w1;
@@ -126,7 +126,7 @@ typedef struct {
     u8 pad_8[0xC];
     u32 f_14;         /* 0x14 */
     u32 f_18;         /* 0x18 */
-} Tex44_u2;
+} PrimQuadTex;
 typedef struct {
     union {
         u32 rgba;
@@ -154,8 +154,8 @@ typedef struct {
     u8 u3;            /* 0x20 */
     u8 v3;            /* 0x21 */
     u16 f_22;         /* 0x22 */
-    Tex44_u2 *tex;       /* 0x24 */
-} Spr44_u2;
+    PrimQuadTex *tex; /* 0x24 */
+} PrimQuadFt4;
 typedef struct {
     s32 fmt;
     u32 pitch;
@@ -215,19 +215,19 @@ typedef struct {
     u16 x1;
     u16 y1;
 } Rect47;
-typedef struct { s32 f0, f4, f8, fC, f10; u32 f14, f18; } Tex479c8;
+typedef struct { s32 fmt, pitch, height, pal_w, pal_h; u32 img_addr, tlut_addr; } PrimRomTexHdr;
 typedef struct {
     u8 pad0[4];
-    s32 f4;
+    s32 pitch;
     u8 pad8[0x10];
-    u8 *f18;
-} Dst_47bf8;
+    u8 *tlut_ptr;
+} PrimClutDst;
 typedef struct {
     s16 x;
     s16 y;
     s16 w;
     s16 h;
-} Rect_47bf8;
+} PrimClutRect;
 
 extern s32 g_gte_trans_vec;
 extern s16 g_gte_screen_z;
@@ -235,7 +235,7 @@ extern u16 g_gfx_cam_proj_h_x;
 extern u16 g_gfx_cam_proj_h_y;
 extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
-extern S_131550 g_gfx_camera_state;
+extern GfxCameraPosState g_gfx_camera_state;
 extern s32 g_prim2d_cached_rgba_tag;
 extern s32 g_prim2d_cached_draw_mode;
 extern u16 g_prim2d_pipe_synced;
@@ -251,9 +251,9 @@ extern s32 k_tag_tim;
 
 extern s32 gte_sqrt_u32(s32);
 extern void guMtxIdent(void *);
-extern void rom_archive_load_entry(u16, Tex479c8 *, s32, void *);
+extern void rom_archive_load_entry(u16, PrimRomTexHdr *, s32, void *);
 extern u16 camutil_bswap16(s32);
-s32 prim_draw_sprt8(s32 arg0, S43930 *arg1);
+s32 prim_draw_sprt8(s32 arg0, PrimSprt8 *arg1);
 Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3);
 Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1);
 
@@ -404,7 +404,7 @@ void gte_read_sxy_svector(void *arg0) {
 }
 
 s32 gte_calc_cam_dist(s32 *arg0) {
-    extern S_139a70 g_gte_input_vec;
+    extern GteInputVec16 g_gte_input_vec;
 
     s32 dx = g_gte_input_vec.x - g_gfx_camera_state.x;
     s32 dy = g_gte_input_vec.y - g_gfx_camera_state.y;
@@ -476,13 +476,13 @@ void prim_reset_rdp_cache(void) {
     g_prim2d_cached_draw_mode = -1;
 }
 
-s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
+s32 prim_draw_ft4_batch_sorted(s32 arg0, PrimSortFt4Item *arg1, PrimSortFt4Item *arg2) {
     extern s32 g_prim2d_cached_tile_key;
     extern s32 g_prim2d_cached_tlut_addr;
 
-    S_item *q;
-    S_item *saved;
-    S_tex *tex;
+    PrimSortFt4Item *q;
+    PrimSortFt4Item *saved;
+    PrimSortTex *tex;
     s32 key;
 
     g_prim2d_cached_rgba_tag = -1;
@@ -490,12 +490,12 @@ s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
     g_prim2d_cached_tile_key = 0;
     saved = arg1;
     for (q = arg1; arg1 != arg2; arg1++, q = arg1) {
-        tex = arg1->f24;
-        if (tex != NULL && arg1->f22 != 0 && arg1->f3 != 2) {
-            key = tex->f14 + (arg1->f8 >> 1) + (tex->f4 >> 1) * arg1->f9;
+        tex = arg1->tex;
+        if (tex != NULL && arg1->active != 0 && arg1->mode != 2) {
+            key = tex->img_addr + (arg1->u0 >> 1) + (tex->pitch >> 1) * arg1->v0;
             for (; q != arg2; q++) {
-                tex = q->f24;
-                if (tex != NULL && (tex->f14 + (q->f8 >> 1) + (tex->f4 >> 1) * q->f9) == key) {
+                tex = q->tex;
+                if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
                     arg0 = prim_draw_poly_ft4_rect(arg0, q);
                 }
             }
@@ -506,12 +506,12 @@ s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
     g_prim2d_cached_tile_key = 0;
     arg1 = saved;
     for (q = arg1; arg1 != arg2; arg1++, q = arg1) {
-        tex = arg1->f24;
-        if (tex != NULL && arg1->f22 != 0) {
-            key = tex->f14 + (arg1->f8 >> 1) + (tex->f4 >> 1) * arg1->f9;
+        tex = arg1->tex;
+        if (tex != NULL && arg1->active != 0) {
+            key = tex->img_addr + (arg1->u0 >> 1) + (tex->pitch >> 1) * arg1->v0;
             for (; q != arg2; q++) {
-                tex = q->f24;
-                if (tex != NULL && (tex->f14 + (q->f8 >> 1) + (tex->f4 >> 1) * q->f9) == key) {
+                tex = q->tex;
+                if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
                     arg0 = prim_draw_poly_ft4_rect(arg0, q);
                 }
             }
@@ -546,12 +546,12 @@ s32 prim_draw_sprt8_list(s32 arg0, s32 arg1, s32 arg2) {
     return arg0;
 }
 
-s32 prim_draw_sprt8(s32 arg0, S43930 *arg1) {
-    S43930 sp10;
+s32 prim_draw_sprt8(s32 arg0, PrimSprt8 *arg1) {
+    PrimSprt8 sp10;
 
     sp10 = *arg1;
-    sp10.f12 = 8;
-    sp10.f10 = 8;
+    sp10.h = 8;
+    sp10.w = 8;
     return (s32)prim_draw_sprt((Gfx *)arg0, &sp10, 0, 0);
 }
 
@@ -1001,7 +1001,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
     return dl;
 }
 
-Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
+Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
     extern u32 g_prim2d_cached_tile_key;
     extern u32 g_prim2d_cached_tlut_addr;
 
@@ -1014,7 +1014,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
     s16 u0, v0;
     s16 tw, th;
     s16 dx, dy;
-    Tex44_u2 *tex;
+    PrimQuadTex *tex;
     f32 scale_y;
     u16 u_rem;
     u16 load_w;
@@ -1826,7 +1826,7 @@ void prim_set_sprt_wh(void *arg0, s16 arg1, s16 arg2) {
     (*(s16 *)((s8 *)(arg0) + (0x12))) = arg2;
 }
 
-u32 prim_load_rom_tex(Tex479c8 *arg0, Tex479c8 *arg1, u16 arg2) {
+u32 prim_load_rom_tex(PrimRomTexHdr *arg0, PrimRomTexHdr *arg1, u16 arg2) {
     u32 pix_sz;
     u32 pal_sz;
     u8 *src;
@@ -1836,15 +1836,15 @@ u32 prim_load_rom_tex(Tex479c8 *arg0, Tex479c8 *arg1, u16 arg2) {
 
     rom_archive_load_entry(arg2, arg0, 0, &k_tag_tim);
     *arg1 = *arg0;
-    pix_sz = arg1->f4 * arg1->f8;
+    pix_sz = arg1->pitch * arg1->height;
     src = (u8 *)arg0 + 0x14;
-    if (arg1->f0 == 0 || (arg1->f0 & 0xFF) == 0xFF) {
+    if (arg1->fmt == 0 || (arg1->fmt & 0xFF) == 0xFF) {
         do { do { do { do { do { do { pix_sz >>= 1; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
     }
-    { u32 _p = (u32)arg0; if ((_p << 1) & 1U) { do { do { do { do { do { do { do { do { do { do { do { do { do { do { arg1->f14 = _p + (u32)src; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } }
+    { u32 _p = (u32)arg0; if ((_p << 1) & 1U) { do { do { do { do { do { do { do { do { do { do { do { do { do { do { arg1->img_addr = _p + (u32)src; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } }
     dst = (u8 *)(((u32)src + 7) & ~7);
-    arg1->f14 = (u32)dst;
-    pal_sz = arg1->fC * arg1->f10 * 2;
+    arg1->img_addr = (u32)dst;
+    pal_sz = arg1->pal_w * arg1->pal_h * 2;
     if (src != dst) {
         n1 = pix_sz + pal_sz;
         if (n1 == 0) goto L1_done;
@@ -1854,9 +1854,9 @@ u32 prim_load_rom_tex(Tex479c8 *arg0, Tex479c8 *arg1, u16 arg2) {
         if (n1 != 0) goto L1;
     }
 L1_done:
-    src2 = (u8 *)(arg1->f14 + pix_sz);
+    src2 = (u8 *)(arg1->img_addr + pix_sz);
     dst = (u8 *)(((u32)src2 + 7) & ~7);
-    arg1->f18 = (u32)dst;
+    arg1->tlut_addr = (u32)dst;
     if (src2 != dst) {
         n2 = pal_sz;
         while (n2 != 0) {
@@ -1865,7 +1865,7 @@ L1_done:
         }
     }
     
-    return arg1->f18 + pal_sz;
+    return arg1->tlut_addr + pal_sz;
 }
 
 void prim_set_semi_trans_ft4(void *arg0, u16 arg1) {
@@ -1928,16 +1928,16 @@ void prim_load_image_rect(void *arg0, void *arg1, u16 *arg2) {
     }
 }
 
-void prim_load_clut_rect_swap(Dst_47bf8 *arg0, Rect_47bf8 *arg1, s16 *arg2) {
+void prim_load_clut_rect_swap(PrimClutDst *arg0, PrimClutRect *arg1, s16 *arg2) {
     s16 *dst;
     s32 y;
     s32 x;
-    dst = (s16 *)(arg0->f18 + arg0->f4 * arg1->y * 2 + arg1->x);
+    dst = (s16 *)(arg0->tlut_ptr + arg0->pitch * arg1->y * 2 + arg1->x);
     for (y = 0; y < arg1->h; y++) {
         for (x = 0; x < arg1->w; x += 2) {
             *dst++ = camutil_bswap16(*arg2++);
         }
-        dst = (s16 *)((u8 *)dst + (arg0->f4 - arg1->w));
+        dst = (s16 *)((u8 *)dst + (arg0->pitch - arg1->w));
     }
 }
 

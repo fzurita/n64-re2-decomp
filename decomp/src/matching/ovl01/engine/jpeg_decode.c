@@ -11,13 +11,13 @@ typedef struct {
 } JpegDecomp;
 typedef struct {
     u8 pad0[0x78];
-    void *f78;
-    s32 f7C;
-    s32 f80;
+    void *addon_message_table;
+    s32 first_addon_message;
+    s32 last_addon_message;
 } JpegErr;
 typedef struct DjpegDest DjpegDest;
 struct DjpegDest {
-    void *f00;
+    void *start_output;
     void (*put_pixel_rows)(JpegDecomp *, DjpegDest *, u32);
     void (*finish_output)(JpegDecomp *, DjpegDest *);
     s32 output_file;
@@ -80,9 +80,9 @@ s32 jpeg_decode_rom_bg(s32 arg0, s32 arg1) {
     }
     cinfo.err = jerror_std_error(&jerr);
     jdapi_create_decompress(&cinfo);
-    jerr.f78 = &k_jpeg_addon_message_table;
-    jerr.f7C = 1000;
-    jerr.f80 = 1043;
+    jerr.addon_message_table = &k_jpeg_addon_message_table;
+    jerr.first_addon_message = 1000;
+    jerr.last_addon_message = 1043;
     jdapi_set_marker_processor(&cinfo, 0xFE, jpeg_skip_com_marker);
     jpeg_rom_src(&cinfo, arg1);
     jdapi_read_header(&cinfo, 1);

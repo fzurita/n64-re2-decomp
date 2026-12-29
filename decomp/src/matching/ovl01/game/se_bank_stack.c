@@ -2,34 +2,34 @@
 #include "types.h"
 
 typedef struct {
-    u16 f0;
-    u16 a[4];
-    u16 b[4];
-} Arg75140;
+    u16 bank_id;
+    u16 entry_ids[4];
+    u16 rom_ids[4];
+} SeBankSampleDesc;
 typedef struct {
     u8 pad0[0x14];
     u32 ptrs[4];
     u8 pad24[4];
     s8 used;
     u8 pad29;
-    Arg75140 info;
-} Slot75140;
+    SeBankSampleDesc info;
+} SeBankSampleSlot;
 typedef struct {
-    u16 f0;
-    u16 f2;
-} Pair4;
+    u16 group_id;
+    u16 priority_id;
+} SeBankGroupEntry;
 
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 extern u16 g_snd_master_vol_lr;
 extern u8 g_snd_se_master_vol_shadow;
 extern s32 k_tag_song;
-extern Slot75140 g_bgmseq_slots[15];
+extern SeBankSampleSlot g_bgmseq_slots[15];
 extern s32 g_snd_musyx_proj_ptr;
 extern s32 g_snd_musyx_samp_rom_addr;
 extern s32 g_snd_musyx_sdir_ptr;
 extern s32 g_snd_musyx_pool_ptr;
-extern Pair4 g_sebank_group_stack[];
+extern SeBankGroupEntry g_sebank_group_stack[];
 extern u16 g_sebank_group_stack_top;
 extern f32 g_snd_listener_pos;
 extern f32 g_snd_listener_dir;
@@ -54,7 +54,7 @@ void se_bank_apply_master_volume(u16 arg0) {
     sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 1, 0);
 }
 
-s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
+s32 se_bank_load_sample_slot(SeBankSampleDesc arg0, u32 arg1) {
     s32 j = 0;
     s32 i = 0;
     u32 cur = arg1;
@@ -75,8 +75,8 @@ s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
         if (arg1 & 0xF) {
             arg1 = (arg1 + 15) & ~0xF;
         }
-        if (arg0.a[j] != 0xFFFF) {
-            cur += rom_archive_load_entry(arg0.b[j], arg1, 0, &k_tag_song);
+        if (arg0.entry_ids[j] != 0xFFFF) {
+            cur += rom_archive_load_entry(arg0.rom_ids[j], arg1, 0, &k_tag_song);
             g_bgmseq_slots[i].ptrs[j] = arg1;
             arg1 = cur;
         } else {
@@ -89,20 +89,20 @@ s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
 u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
     extern void sndPopGroup(void);
 
-    Pair4 stack[10];
+    SeBankGroupEntry stack[10];
     s32 saved = 0;
 
     if (arg1 < 4) {
         u16 count = 0;
         while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 < 4) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id < 4) {
                 break;
             }
             g_sebank_group_stack_top--;
-            stack[count].f0 = g_sebank_group_stack[g_sebank_group_stack_top].f0;
-            id = g_sebank_group_stack[g_sebank_group_stack_top].f2;
-            stack[count].f2 = id;
+            stack[count].group_id = g_sebank_group_stack[g_sebank_group_stack_top].group_id;
+            id = g_sebank_group_stack[g_sebank_group_stack_top].priority_id;
+            stack[count].priority_id = id;
             if (id < 4 && saved == 0) {
                 if (arg2 != 0) {
                     task_sleep(1);
@@ -112,26 +112,26 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
             count++;
             sndPopGroup();
         }
-        g_sebank_group_stack[g_sebank_group_stack_top].f0 = arg0;
-        g_sebank_group_stack[g_sebank_group_stack_top].f2 = arg1;
+        g_sebank_group_stack[g_sebank_group_stack_top].group_id = arg0;
+        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = arg1;
         g_sebank_group_stack_top++;
         sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         while (count != 0) {
-            Pair4 *src;
-            Pair4 *dst;
+            SeBankGroupEntry *src;
+            SeBankGroupEntry *dst;
             u16 id;
             count--;
             {
                 u16 tmp;
                 src = &stack[count];
-                tmp = src->f0;
+                tmp = src->group_id;
                 dst = &g_sebank_group_stack[g_sebank_group_stack_top];
-                dst->f0 = tmp;
+                dst->group_id = tmp;
                 arg0 = tmp;
             }
-            id = src->f2;
+            id = src->priority_id;
             g_sebank_group_stack_top++;
-            dst->f2 = id;
+            dst->priority_id = id;
             if (id >= 4) {
                 if (saved != 0) {
                     os_enable_interrupts(saved);
@@ -150,8 +150,8 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
             }
         }
     } else if (g_sebank_group_stack_top < 10) {
-        g_sebank_group_stack[g_sebank_group_stack_top].f0 = arg0;
-        g_sebank_group_stack[g_sebank_group_stack_top].f2 = arg1;
+        g_sebank_group_stack[g_sebank_group_stack_top].group_id = arg0;
+        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = arg1;
         g_sebank_group_stack_top++;
         sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         return g_sebank_group_stack_top;
@@ -174,20 +174,20 @@ void se_bank_pop_all_groups(void) {
 u16 se_bank_remove_group(u16 arg0, u16 arg1) {
     extern void sndPopGroup(void);
 
-    Pair4 stack[10];
+    SeBankGroupEntry stack[10];
     s32 saved = 0;
     u16 count = 0;
 
     if (g_sebank_group_stack_top != 0) {
         while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 == arg0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == arg0) {
                 break;
             }
             g_sebank_group_stack_top--;
-            stack[count].f0 = g_sebank_group_stack[g_sebank_group_stack_top].f0;
-            id = g_sebank_group_stack[g_sebank_group_stack_top].f2;
-            stack[count].f2 = id;
+            stack[count].group_id = g_sebank_group_stack[g_sebank_group_stack_top].group_id;
+            id = g_sebank_group_stack[g_sebank_group_stack_top].priority_id;
+            stack[count].priority_id = id;
             if (id < 4 && saved == 0) {
                 if (arg1 != 0) {
                     task_sleep(1);
@@ -198,7 +198,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             sndPopGroup();
         }
         if (g_sebank_group_stack_top != 0) {
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 == arg0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == arg0) {
                 sndPopGroup();
                 g_sebank_group_stack_top--;
             }
@@ -207,17 +207,17 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             g_sebank_group_stack_top = 0;
         }
         while (count != 0) {
-            Pair4 *src;
-            Pair4 *dst;
+            SeBankGroupEntry *src;
+            SeBankGroupEntry *dst;
             u16 val;
             u16 id;
             count--;
             dst = &g_sebank_group_stack[g_sebank_group_stack_top];
             src = &stack[count];
-            val = dst->f0 = src->f0;
-            id = src->f2;
+            val = dst->group_id = src->group_id;
+            id = src->priority_id;
             g_sebank_group_stack_top++;
-            dst->f2 = id;
+            dst->priority_id = id;
             if (id >= 4) {
                 if (saved != 0) {
                     os_enable_interrupts(saved);

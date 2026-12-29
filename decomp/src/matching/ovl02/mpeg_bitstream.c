@@ -4,43 +4,43 @@
 
 typedef struct {
     u8 pad00[4];
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u16 fA;
+    u16 src_width;
+    u16 src_height;
+    u16 fb_width;
+    u16 fb_height;
     u8 pad0C[0x106];
-} S_80134510;
+} FmvMovieEntry;
 typedef struct {
-    s32 f0;
-    s32 f4;
-} Pair;
+    s32 buf0;
+    s32 buf1;
+} MpegFbPair;
 typedef struct {
-    s32 f0;
-    s32 f4;
-} LayerBase;
+    s32 rdbfr;
+    s32 infile;
+} MpegLayerBase;
 typedef struct {
     u8 *Rdbfr;
     s32 Infile;
     u8 *Rdptr;
     u8 pad0C[0x0C];
     s32 Rdmax;
-} LayerData;
+} MpegLayerData;
 typedef struct {
     u8 *buf;
-    s32 f4;
+    s32 infile;
     u8 *cur;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-} Stream;
+    s32 bfr;
+    s32 incnt;
+    s32 bitcnt;
+    s32 rdmax;
+} MpegByteStream;
 typedef struct {
     u8 *Rdbfr;
     u8 pad4[4];
     u8 *Rdptr;
     u8 padC[0xC];
     u8 *Rdmax;
-} LayerData_u2;
+} MpegPacketLayer;
 typedef struct {
     u8 *Rdbfr;
     u32 pad04;
@@ -49,7 +49,7 @@ typedef struct {
     s32 Incnt;
     u32 pad14;
     u8 *Rdmax;
-} LayerData_u5;
+} MpegFlushLayer;
 typedef struct {
     u8 *Rdbfr;
     u32 pad04;
@@ -58,7 +58,7 @@ typedef struct {
     s32 Incnt;
     u32 pad14;
     u8 *Rdmax;
-} LayerData_u6;
+} MpegFlush32Layer;
 
 extern s32 g_mpeg_rom_stream_offset;
 extern s32 g_mpeg_rom_stream_dma_ctx;
@@ -67,9 +67,9 @@ extern s32 g_mpeg_yuv_planes[];
 extern s32 g_gfx_fb_addr_0;
 extern s32 g_gfx_fb_addr_1;
 extern volatile s32 g_fmvplay_movie_idx;
-extern S_80134510 k_fmvplay_movie_table[];
-extern Pair g_mpeg_fb_addrs;
-extern LayerBase g_mpeg_base_layer;
+extern FmvMovieEntry k_fmvplay_movie_table[];
+extern MpegFbPair g_mpeg_fb_addrs;
+extern MpegLayerBase g_mpeg_base_layer;
 extern s32 g_mpeg_system_stream_flag;
 
 extern void *mpeg_arena_alloc();
@@ -149,26 +149,26 @@ void mpeg_submit_yuv_planes(s32 *arg0) {
 }
 
 void mpeg_clip_open(s32 arg0) {
-    extern LayerBase *g_mpeg_cur_layer;
+    extern MpegLayerBase *g_mpeg_cur_layer;
 
     mpeg_arena_init();
     mpeg_rom_stream_init();
     g_mpeg_cur_layer = &g_mpeg_base_layer;
-    g_mpeg_fb_addrs.f0 = g_gfx_fb_addr_0;
-    g_mpeg_fb_addrs.f4 = g_gfx_fb_addr_1;
-    g_mpeg_base_layer.f4 = mpeg_rom_stream_open(arg0);
+    g_mpeg_fb_addrs.buf0 = g_gfx_fb_addr_0;
+    g_mpeg_fb_addrs.buf1 = g_gfx_fb_addr_1;
+    g_mpeg_base_layer.infile = mpeg_rom_stream_open(arg0);
     fmvrsp_config_yuv2rgb(
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f4,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f6,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f8,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].fA,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].src_height,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_height,
         1
     );
     fmvrsp_config_fb_blend(
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f4,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f6,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].f8,
-        k_fmvplay_movie_table[g_fmvplay_movie_idx].fA,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].src_height,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width,
+        k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_height,
         1
     );
 }
@@ -192,7 +192,7 @@ void mpeg_init_buffer(void) {
 }
 
 void mpeg_fill_buffer(void) {
-    extern LayerData *g_mpeg_cur_layer;
+    extern MpegLayerData *g_mpeg_cur_layer;
 
     s32 Buffer_Level;
 
@@ -220,12 +220,12 @@ void mpeg_fill_buffer(void) {
 }
 
 s32 mpeg_get_byte(void) {
-    extern Stream *g_mpeg_cur_layer;
+    extern MpegByteStream *g_mpeg_cur_layer;
 
     while (g_mpeg_cur_layer->cur >= g_mpeg_cur_layer->buf + 0x800) {
-        mpeg_rom_stream_read(g_mpeg_cur_layer->f4, g_mpeg_cur_layer, 0x800);
+        mpeg_rom_stream_read(g_mpeg_cur_layer->infile, g_mpeg_cur_layer, 0x800);
         g_mpeg_cur_layer->cur -= 0x800;
-        g_mpeg_cur_layer->f18 -= 0x800;
+        g_mpeg_cur_layer->rdmax -= 0x800;
     }
     return *g_mpeg_cur_layer->cur++;
 }
@@ -246,7 +246,7 @@ s32 mpeg_get_long(void) {
 }
 
 void mpeg_next_packet(void) {
-    extern LayerData_u2 *g_mpeg_cur_layer;
+    extern MpegPacketLayer *g_mpeg_cur_layer;
 
     u32 code;
     s32 l;
@@ -303,7 +303,7 @@ void mpeg_get_bits1(void) {
 }
 
 void mpeg_flush_buffer(s32 N) {
-    extern LayerData_u5 *g_mpeg_cur_layer;
+    extern MpegFlushLayer *g_mpeg_cur_layer;
 
     s32 Incnt;
 
@@ -338,7 +338,7 @@ void mpeg_flush_buffer(s32 N) {
 }
 
 void mpeg_flush_buffer32(void) {
-    extern LayerData_u6 *g_mpeg_cur_layer;
+    extern MpegFlush32Layer *g_mpeg_cur_layer;
 
     s32 Incnt;
 

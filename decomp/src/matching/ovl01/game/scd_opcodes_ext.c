@@ -981,16 +981,16 @@ s32 scd_op_sca_id_set(ScdScaIdSetCtx *arg0) {
 
 s32 scd_op_espr_on(ScdEsprOnCtx *arg0) {
     u16 sp10[3];
-    u32 f2;
+    u32 esp_id;
     ScdEsprOnCmd *p = arg0->pc;
-    u32 f4 = p->parent_ref;
+    u32 param_val = p->parent_ref;
     s32 tmp;
     u32 a0;
 
-    f2 = p->esp_id;
-    tmp = scd_resolve_parent_matrix((s32)(f4 << 16) >> 24, (s8)f4);
-    f4 = p->param_lo;
-    a0 = ((f2 >> 8) << 24) | ((f2 & 0xFF) << 16) | f4;
+    esp_id = p->esp_id;
+    tmp = scd_resolve_parent_matrix((s32)(param_val << 16) >> 24, (s8)param_val);
+    param_val = p->param_lo;
+    a0 = ((esp_id >> 8) << 24) | ((esp_id & 0xFF) << 16) | param_val;
     sp10[0] = p->pos[0];
     sp10[1] = p->pos[1];
     sp10[2] = p->pos[2];
@@ -1047,9 +1047,9 @@ s32 scd_op_espr3d_on(ScdEspr3dOnCtx *arg0) {
 s32 scd_op_espr3d_on2(ScdEspr3dOn2Ctx *arg0) {
     SVECTOR v1, v2;
     ScdEspr3dOn2Cmd *op = arg0->pc;
-    s32 f2 = op->esp_id;
-    s32 f4 = (s16)op->parent_ref; s32 res = scd_resolve_parent_matrix(f4 >> 8, (s8)f4);
-    u32 a0 = (((u32)f2 >> 8) << 24) | ((f2 & 0xFF) << 16) | op->param_lo;
+    s32 esp_id = op->esp_id;
+    s32 parent_ref = (s16)op->parent_ref; s32 res = scd_resolve_parent_matrix(parent_ref >> 8, (s8)parent_ref);
+    u32 a0 = (((u32)esp_id >> 8) << 24) | ((esp_id & 0xFF) << 16) | op->param_lo;
     v1.vx = op->pos_x; v1.vy = op->pos_y; v1.vz = op->pos_z;
     v2.vx = op->rot_x; v2.vy = op->rot_y; v2.vz = op->rot_z;
     esp_spawn_ext_with_rot(a0, (op->tag_hi << 16) | op->tag_lo, res, &v1, &v2);
@@ -1237,15 +1237,15 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *arg0) {
     s32 mode = arg0->pc->mode;
     ScdPlcNeckCmd *cmd;
     ScdPlcNeckPart *sub;
-    s32 f8, f2, f4, f6;
+    s32 spd_pair, tgt_x, tgt_y, tgt_z;
 
     obj->ik_flg = 0x80;
     cmd = arg0->pc;
     sub = (ScdPlcNeckPart *)(obj->parts + 0xBC0);
-    f2 = cmd->tgt_x;
-    f4 = cmd->tgt_y;
-    f6 = cmd->tgt_z;
-    f8 = cmd->spd_pair;
+    tgt_x = cmd->tgt_x;
+    tgt_y = cmd->tgt_y;
+    tgt_z = cmd->tgt_z;
+    spd_pair = cmd->spd_pair;
     switch (mode) {
     case 0:
         obj->ik_flg |= 0x12;
@@ -1267,9 +1267,9 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *arg0) {
         obj->ik_flg = 0;
         break;
     }
-    obj->neck_x = f2;
-    obj->neck_y = f4;
-    obj->neck_z = f6;
+    obj->neck_x = tgt_x;
+    obj->neck_y = tgt_y;
+    obj->neck_z = tgt_z;
     if (mode == 5) {
         switch (obj->neck_x) {
         case 1:
@@ -1287,11 +1287,11 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *arg0) {
     {
         u32 hi;
         do {
-            hi = (u32)f8 >> 8;
+            hi = (u32)spd_pair >> 8;
         } while (0);
         sub->turn_spd_h = hi;
     }
-    sub->turn_spd_v = f8;
+    sub->turn_spd_v = spd_pair;
     arg0->pc++;
     return 1;
 }

@@ -201,9 +201,9 @@ typedef struct {
     s32 col_z;
 } ScaCirclePushActor;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u16 f4;
+    s16 x;
+    s16 z;
+    u16 w;
 } ScaCircleEntry;
 typedef struct {
     s32 x;
@@ -215,22 +215,22 @@ typedef struct {
     s16 z;
     u16 w;
 } ScaCircleTestEntry;
-typedef struct { u16 f0; u16 f2; u16 f4; u16 f6; } ScaCapsuleXRect;
+typedef struct { u16 x; u16 z; u16 w; u16 h; } ScaCapsuleXRect;
 typedef struct { u8 pad0[0x120]; s32 col_x; } ScaCapsuleXActor;
-typedef struct { u16 f0; u16 f2; u16 f4; u16 f6; } ScaCapsuleXTestRect;
-typedef struct { s32 f0; } ScaCapsuleXTestPos;
-typedef struct { u16 f0; u16 f2; u16 f4; u16 f6; } ScaCapsuleZRect;
+typedef struct { u16 x; u16 z; u16 w; u16 h; } ScaCapsuleXTestRect;
+typedef struct { s32 x; } ScaCapsuleXTestPos;
+typedef struct { u16 x; u16 z; u16 w; u16 h; } ScaCapsuleZRect;
 typedef struct { u8 pad0[0x128]; s32 col_z; } ScaCapsuleZActor;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
+    u16 x;
+    u16 z;
+    u16 w;
+    u16 h;
 } Rect4;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 x;
+    s32 y;
+    s32 z;
 } ScaCapsuleZTestPos;
 typedef struct {
     u8 pad0[0x2C];
@@ -248,12 +248,12 @@ typedef struct {
     s16 prev_z;
 } ScaSlopeActor;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u16 fA;
+    s16 x;
+    s16 z;
+    u16 w;
+    u16 h;
+    u16 attr;
+    u16 floor_info;
 } ScaSlopeColBox;
 typedef struct {
     u32 flags;
@@ -309,7 +309,7 @@ typedef struct {
     s16 z;
     u16 w;
     u16 d;
-    u16 f8;
+    u16 attr;
     u16 flags;
 } ScaStairHeightBox;
 typedef struct {
@@ -338,7 +338,7 @@ typedef struct {
     ScaHead *sca_entries;
 } StagePtr;
 typedef struct {
-    u32 f0;
+    u32 flags;
     u8 pad4[0x24];
     Vec3i pos;
     u8 pad34[0xF0];
@@ -375,10 +375,10 @@ typedef struct {
     u16 h;
 } ScaHitFaceBox;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
 } ScaAxisVec3s;
 typedef struct {
     s16 x;
@@ -387,19 +387,19 @@ typedef struct {
     s16 pad;
 } ScaFaceVec3s;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u16 f4;
-    u16 f6;
+    s16 x;
+    s16 z;
+    u16 w;
+    u16 h;
 } ScaSideCoordBox;
 typedef struct {
     u8 b[8];
 } Unaligned8;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u16 f4;
-    u16 f6;
+    s16 x;
+    s16 z;
+    u16 w;
+    u16 d;
 } RectLike;
 typedef struct {
     s32 vx;
@@ -432,9 +432,9 @@ typedef struct {
 typedef struct {
     u8 pad0[4];
     s32 count;
-    u16 f8;
-    u16 fA;
-    s32 fC;
+    u16 attr;
+    u16 floor_info;
+    s32 floor_mask;
 } CollElem;
 typedef struct {
     u8 pad0[0x20];
@@ -1330,9 +1330,9 @@ s32 sca_test_rhombus(Pos3 *arg0, s32 arg1, ScaRhombusTestBox *arg2) {
 s32 sca_pushout_circle(ScaCirclePushActor *arg0, s32 arg1, ScaCircleEntry *arg2) {
     extern s32 gte_sqrt_u32(s32);
 
-    u32 half = arg2->f4 >> 1;
-    s32 dx = arg0->col_x - (arg2->f0 + half);
-    s32 dz = arg0->col_z - (arg2->f2 + half);
+    u32 half = arg2->w >> 1;
+    s32 dx = arg0->col_x - (arg2->x + half);
+    s32 dz = arg0->col_z - (arg2->z + half);
     s32 rad = half + arg1;
     s32 dist = gte_sqrt_u32(dx * dx + dz * dz);
 
@@ -1360,25 +1360,25 @@ void sca_pushout_capsule_x(ScaCapsuleXActor *arg0, s32 arg1, ScaCapsuleXRect *ar
     extern ScaCapsuleXRect g_sca_capsule_circle_tmp;
 
     u32 code;
-    u16 h = arg2->f6;
-    code = ((u32)(arg0->col_x - (s16)((arg2->f4 + arg2->f0) - (h >> 1))) >> 30) & 2;
-    code |= (u32)(arg0->col_x - (s16)(arg2->f0 + (h >> 1))) >> 31;
+    u16 h = arg2->h;
+    code = ((u32)(arg0->col_x - (s16)((arg2->w + arg2->x) - (h >> 1))) >> 30) & 2;
+    code |= (u32)(arg0->col_x - (s16)(arg2->x + (h >> 1))) >> 31;
     switch (code) {
     case 0:
-        g_sca_capsule_circle_tmp.f4 = h;
-        g_sca_capsule_circle_tmp.f0 = arg2->f4 + arg2->f0 - arg2->f6;
-        g_sca_capsule_circle_tmp.f6 = arg2->f6;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.w = h;
+        g_sca_capsule_circle_tmp.x = arg2->w + arg2->x - arg2->h;
+        g_sca_capsule_circle_tmp.h = arg2->h;
+        g_sca_capsule_circle_tmp.z = arg2->z;
         sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     case 2:
         sca_pushout_box(arg0, arg1, arg2);
         break;
     case 3:
-        g_sca_capsule_circle_tmp.f4 = h;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
-        g_sca_capsule_circle_tmp.f6 = arg2->f6;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.w = h;
+        g_sca_capsule_circle_tmp.x = arg2->x;
+        g_sca_capsule_circle_tmp.h = arg2->h;
+        g_sca_capsule_circle_tmp.z = arg2->z;
         sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     }
@@ -1388,23 +1388,23 @@ s32 sca_test_capsule_x(ScaCapsuleXTestPos *arg0, s32 arg1, ScaCapsuleXTestRect *
     extern ScaCapsuleXTestRect g_sca_capsule_circle_tmp;
 
     u32 code;
-    u16 h = arg2->f6;
-    code = ((u32)(arg0->f0 - (s16)((arg2->f4 + arg2->f0) - (h >> 1))) >> 30) & 2;
-    code |= (u32)(arg0->f0 - (s16)(arg2->f0 + (h >> 1))) >> 31;
+    u16 h = arg2->h;
+    code = ((u32)(arg0->x - (s16)((arg2->w + arg2->x) - (h >> 1))) >> 30) & 2;
+    code |= (u32)(arg0->x - (s16)(arg2->x + (h >> 1))) >> 31;
     switch (code) {
     case 0:
-        g_sca_capsule_circle_tmp.f4 = h;
-        g_sca_capsule_circle_tmp.f0 = arg2->f4 + arg2->f0 - arg2->f6;
-        g_sca_capsule_circle_tmp.f6 = arg2->f6;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.w = h;
+        g_sca_capsule_circle_tmp.x = arg2->w + arg2->x - arg2->h;
+        g_sca_capsule_circle_tmp.h = arg2->h;
+        g_sca_capsule_circle_tmp.z = arg2->z;
         return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     case 2:
         return 1;
     case 3:
-        g_sca_capsule_circle_tmp.f4 = h;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
-        g_sca_capsule_circle_tmp.f6 = arg2->f6;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.w = h;
+        g_sca_capsule_circle_tmp.x = arg2->x;
+        g_sca_capsule_circle_tmp.h = arg2->h;
+        g_sca_capsule_circle_tmp.z = arg2->z;
         return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     }
 }
@@ -1413,25 +1413,25 @@ void sca_pushout_capsule_z(ScaCapsuleZActor *arg0, s32 arg1, ScaCapsuleZRect *ar
     extern ScaCapsuleZRect g_sca_capsule_circle_tmp;
 
     u32 code;
-    u16 w = arg2->f4;
-    code = ((u32)(arg0->col_z - (s16)((arg2->f6 + arg2->f2) - (w >> 1))) >> 30) & 2;
-    code |= (u32)(arg0->col_z - (s16)(arg2->f2 + (w >> 1))) >> 31;
+    u16 w = arg2->w;
+    code = ((u32)(arg0->col_z - (s16)((arg2->h + arg2->z) - (w >> 1))) >> 30) & 2;
+    code |= (u32)(arg0->col_z - (s16)(arg2->z + (w >> 1))) >> 31;
     switch (code) {
     case 0:
-        g_sca_capsule_circle_tmp.f6 = w;
-        g_sca_capsule_circle_tmp.f2 = arg2->f6 + arg2->f2 - arg2->f4;
-        g_sca_capsule_circle_tmp.f4 = arg2->f4;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.h = w;
+        g_sca_capsule_circle_tmp.z = arg2->h + arg2->z - arg2->w;
+        g_sca_capsule_circle_tmp.w = arg2->w;
+        g_sca_capsule_circle_tmp.x = arg2->x;
         sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     case 2:
         sca_pushout_box(arg0, arg1, arg2);
         break;
     case 3:
-        g_sca_capsule_circle_tmp.f6 = w;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
-        g_sca_capsule_circle_tmp.f4 = arg2->f4;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.h = w;
+        g_sca_capsule_circle_tmp.z = arg2->z;
+        g_sca_capsule_circle_tmp.w = arg2->w;
+        g_sca_capsule_circle_tmp.x = arg2->x;
         sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     }
@@ -1442,23 +1442,23 @@ s32 sca_test_capsule_z(ScaCapsuleZTestPos *arg0, s32 arg1, Rect4 *arg2) {
 
     u32 code;
 
-    code = ((u32)(arg0->f8 - (s16)(arg2->f6 + arg2->f2 - (arg2->f4 >> 1))) >> 30) & 2;
-    code |= (u32)(arg0->f8 - (s16)(arg2->f2 + (arg2->f4 >> 1))) >> 31;
+    code = ((u32)(arg0->z - (s16)(arg2->h + arg2->z - (arg2->w >> 1))) >> 30) & 2;
+    code |= (u32)(arg0->z - (s16)(arg2->z + (arg2->w >> 1))) >> 31;
 
     switch (code) {
     case 0:
-        g_sca_capsule_circle_tmp.f6 = arg2->f4;
-        g_sca_capsule_circle_tmp.f2 = (arg2->f6 + arg2->f2) - arg2->f4;
-        g_sca_capsule_circle_tmp.f4 = arg2->f4;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.h = arg2->w;
+        g_sca_capsule_circle_tmp.z = (arg2->h + arg2->z) - arg2->w;
+        g_sca_capsule_circle_tmp.w = arg2->w;
+        g_sca_capsule_circle_tmp.x = arg2->x;
         return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     case 2:
         return 1;
     case 3:
-        g_sca_capsule_circle_tmp.f6 = arg2->f4;
-        g_sca_capsule_circle_tmp.f2 = arg2->f2;
-        g_sca_capsule_circle_tmp.f4 = arg2->f4;
-        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.h = arg2->w;
+        g_sca_capsule_circle_tmp.z = arg2->z;
+        g_sca_capsule_circle_tmp.w = arg2->w;
+        g_sca_capsule_circle_tmp.x = arg2->x;
         return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     }
 }
@@ -1469,26 +1469,26 @@ s32 sca_pushout_slope(ScaSlopeActor *arg0, s32 arg1, ScaSlopeColBox *arg2) {
 
     sca_get_slope_height(arg0->col_x, arg0->col_z, arg1, arg2);
     pos_y_cur = arg0->pos_y;
-    if (arg2->fA & 0x20) {
-        if (arg0->prev_x < arg2->f0 - arg1 || arg0->prev_x > arg2->f0 + arg2->f4 + arg1) {
+    if (arg2->floor_info & 0x20) {
+        if (arg0->prev_x < arg2->x - arg1 || arg0->prev_x > arg2->x + arg2->w + arg1) {
             return sca_pushout_box(arg0, arg1, arg2);
         }
-        if (arg0->col_z < arg2->f2 || arg0->col_z > arg2->f2 + arg2->f6) {
+        if (arg0->col_z < arg2->z || arg0->col_z > arg2->z + arg2->h) {
             arg0->floor_idx = (pos_y_cur - 900) / -1800;
             arg0->pos_y = -((u8)arg0->floor_idx * 1800);
             return 1;
         }
     } else {
-        if (arg0->prev_z + arg0->col_ofs_z < arg2->f2 - arg1 || arg0->prev_z + arg0->col_ofs_z > arg2->f2 + arg2->f6 + arg1) {
+        if (arg0->prev_z + arg0->col_ofs_z < arg2->z - arg1 || arg0->prev_z + arg0->col_ofs_z > arg2->z + arg2->h + arg1) {
             return sca_pushout_box(arg0, arg1, arg2);
         }
-        if (arg0->col_x < arg2->f0 || arg0->col_x > arg2->f0 + arg2->f4) {
+        if (arg0->col_x < arg2->x || arg0->col_x > arg2->x + arg2->w) {
             arg0->floor_idx = (pos_y_cur - 900) / -1800;
             arg0->pos_y = -((u8)arg0->floor_idx * 1800);
             return 1;
         }
     }
-    y = sca_get_slope_height(arg0->col_x, arg0->col_z, arg1, arg2) - ((arg2->fA >> 6) & 0x1F) * 1800;
+    y = sca_get_slope_height(arg0->col_x, arg0->col_z, arg1, arg2) - ((arg2->floor_info >> 6) & 0x1F) * 1800;
     arg0->pos_y = y;
     arg0->floor_idx = y / -1800;
     return 1;
@@ -1680,7 +1680,7 @@ s16 sca_query_floor_ceil_y(Vec3i *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg3 == 0) {
         ScaOmodelObj *obj;
         for (obj = g_omodel_array; obj != g_game_state.omodel_tail; obj++) {
-                do { if ((obj->f0 & 1) && arg0 != &obj->pos) {
+                do { if ((obj->flags & 1) && arg0 != &obj->pos) {
                     omodel_update_bounds(obj);
                     if (col_point_vs_omodel(arg0, obj, arg1, 0) != 0) {
                         s32 cy;
@@ -1883,14 +1883,14 @@ u32 sca_get_dominant_axis(s32 arg0) {
     s32 v;
 
     camutil_rotate_vec_y_mtx(0, arg0, &sp10, &sp10);
-    v = sp10.f0;
+    v = sp10.x;
     if (v < 0) {
         v = -v;
     }
     if (v > 0x4000) {
         res = 1;
     }
-    v = sp10.f4;
+    v = sp10.z;
     if (v < 0) {
         v = -v;
     }
@@ -1929,24 +1929,24 @@ u32 sca_get_dominant_face(s32 arg0) {
 s32 sca_get_box_side_coord(s32 arg0, ScaSideCoordBox *arg1) {
     switch (arg0) {
     case 0:
-        return arg1->f0 + arg1->f4;
+        return arg1->x + arg1->w;
     case 1:
-        return arg1->f2;
+        return arg1->z;
     case 2:
-        return arg1->f0;
+        return arg1->x;
     case 3:
-        return arg1->f2 + arg1->f6;
+        return arg1->z + arg1->h;
     }
 }
 
 void sca_clamp_pos_to_box_surface(s32 *arg0, RectLike *arg1, s32 arg2, s32 *arg3) {
     Unaligned8 local = k_sca_box_clamp_offset_vec;
-    s32 x = arg1->f0;
+    s32 x = arg1->x;
     s32 y = sca_get_entry_top_y(arg1);
-    s32 z = arg1->f2;
-    s32 w = arg1->f4;
+    s32 z = arg1->z;
+    s32 w = arg1->w;
     s32 h = sca_get_entry_bottom_y(arg1) - y;
-    s32 d = arg1->f6;
+    s32 d = arg1->d;
 
     switch (sca_get_dominant_axis(arg2)) {
     case 0:
@@ -2207,7 +2207,7 @@ void sca_collect_entries(s32 arg0, s32 arg1, s32 arg2) {
     end = p + p->count;
     goto next;
 loop:
-    if ((p->fA & arg0) && (p->f8 & arg1) && (p->fC & arg2)) {
+    if ((p->floor_info & arg0) && (p->attr & arg1) && (p->floor_mask & arg2)) {
         *dst++ = p;
         cnt++;
         *dst = NULL;

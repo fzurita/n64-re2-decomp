@@ -3,27 +3,27 @@
 
 typedef struct {
     u8 pad[0x19A60];
-    u32 unk19A60;
-} S_800c76b0;
+    u32 status_flags;
+} CutsceneGameState;
 typedef struct {
     u8 pad0[4];
-    s8 f4;
-    u8 f5;
+    s8 routine_0;
+    u8 routine_1;
     u8 pad1[0x1E8 - 6];
-    s32 f1E8;
+    s32 anim_seq_cmd;
     u8 pad2[0x2B4 - 0x1EC];
-    s32 f2B4;
-    s32 f2B8;
-} Work37;
+    s32 anim_slot_idx;
+    s32 next_anim_bank;
+} CutsceneEntWork;
 
-extern S_800c76b0 g_game_state;
+extern CutsceneGameState g_game_state;
 extern void (*k_cutscene_ent_main_state_tbl[])(void *, s32, s32);
 
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
 void cutscene_ent_main(void *arg0) {
-    if (!(g_game_state.unk19A60 & 0x20000000)) {
+    if (!(g_game_state.status_flags & 0x20000000)) {
         k_cutscene_ent_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
     }
 }
@@ -54,36 +54,36 @@ s32 cutscene_ent_init(s32 arg0) {
     return temp_v0;
 }
 
-void cutscene_ent_play_anim(Work37 *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->f5) {
+void cutscene_ent_play_anim(CutsceneEntWork *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->routine_1) {
     case 10:
-        arg0->f2B8 = 1;
-        arg0->f1E8 = 0x700;
-        arg0->f2B4 = 0;
-        arg0->f5 = 12;
+        arg0->next_anim_bank = 1;
+        arg0->anim_seq_cmd = 0x700;
+        arg0->anim_slot_idx = 0;
+        arg0->routine_1 = 12;
         goto c12;
     case 11:
-        arg0->f2B4 = 1;
-        arg0->f1E8 = 0x01000700;
-        arg0->f2B8 = 0;
-        arg0->f5 = 12;
+        arg0->anim_slot_idx = 1;
+        arg0->anim_seq_cmd = 0x01000700;
+        arg0->next_anim_bank = 0;
+        arg0->routine_1 = 12;
     case 12:
     c12:
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->f2B4 << 16) | 0x200) == 0) {
+        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) == 0) {
             break;
         }
-        arg0->f5 = 13;
-        arg0->f1E8 = (arg0->f2B8 << 24) + 0x700;
+        arg0->routine_1 = 13;
+        arg0->anim_seq_cmd = (arg0->next_anim_bank << 24) + 0x700;
     case 13:
     c13:
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->f2B4 << 16) | 0x200) != 0) {
-            arg0->f4 = 2;
+        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) != 0) {
+            arg0->routine_0 = 2;
         }
         break;
     default:
-        arg0->f2B4 = arg0->f5 % 2;
-        arg0->f1E8 = ((arg0->f5 / 2) << 24) + 0x700;
-        arg0->f5 = 13;
+        arg0->anim_slot_idx = arg0->routine_1 % 2;
+        arg0->anim_seq_cmd = ((arg0->routine_1 / 2) << 24) + 0x700;
+        arg0->routine_1 = 13;
         goto c13;
     }
 }

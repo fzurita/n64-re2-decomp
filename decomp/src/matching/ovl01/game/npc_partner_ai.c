@@ -9,9 +9,9 @@ typedef struct {
 } NpcUpdateGameView;
 typedef struct {
     u8 pad0[4];
-    u8 f4;
+    u8 routine;
     u8 pad5[3];
-    u8 f8;
+    u8 em_id;
     u8 pad9[0x5D];
     s16 rot_y;
     u8 pad68[0x13C];
@@ -125,9 +125,9 @@ typedef struct {
     s16 morph_weight;
 } NpcIronsMorphData;
 typedef struct {
-    u32 f0;
+    u32 be_flag;
     u8 pad4[4];
-    u8 f8[0x14];
+    u8 local_mtx[0x14];
     s32 local_tx;
     s32 local_ty;
     s32 local_tz;
@@ -278,9 +278,9 @@ typedef struct {
     u16 extra_flags;
 } NpcSherryInitGameView;
 typedef struct {
-    u32 f0;
+    u32 be_flag;
     u8 pad4[4];
-    u8 f8[0x14];
+    u8 local_mtx[0x14];
     s32 local_tx;
     s32 local_ty;
     s32 local_tz;
@@ -303,8 +303,8 @@ typedef struct {
 } NpcSherryPartsBuf;
 typedef struct {
     u8 pad0[4];
-    u8 f4;
-    u8 f5;
+    u8 routine;
+    u8 r_no_1;
     u8 pad6[0x1E7];
     u8 anim_slot;
     u8 pad1EE[4];
@@ -328,8 +328,8 @@ typedef struct {
     u8 shoot_cooldown;
 } NpcSherryInitActor;
 typedef struct {
-    u8 f0;
-    u8 f1;
+    u8 part_idx;
+    u8 pair_flags;
 } Pair2;
 typedef struct {
     s32 be_flag;
@@ -409,7 +409,7 @@ typedef struct {
     s16 morph_weight;
 } NpcIronsBurstMorph;
 typedef struct {
-    u32 f0;
+    u32 be_flag;
     u8 pad4[0x34];
     u8 world_mtx[0xE8];
     NpcIronsBurstMorph *morph_data;
@@ -417,7 +417,7 @@ typedef struct {
 } Part178;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x5F];
     s16 rot_y;
     u8 pad68[0x180];
@@ -437,7 +437,7 @@ typedef struct {
 } NpcIronsBurstActor;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
 } NpcBurstEventActor;
 typedef struct {
     u8 pad0[0x19D44];
@@ -548,33 +548,33 @@ typedef struct {
 } AdaNoEnemyActor;
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaOneNearFrontActor;
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaOneFarFrontActor;
 typedef void (*Fn3)(void *, s32, s32);
 typedef void (*Fn1)(void *);
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaMultiNearFrontActor;
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaMultiFarFrontActor;
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaMultiNearBothActor;
 typedef struct {
     u8 pad[5];
-    u8 f5;
+    u8 r_no_1;
 } AdaMultiFarBothActor;
 typedef struct AdaElevatedTargetActor {
     u8 pad0[4];
-    s32 f4;
+    s32 routine;
     u8 pad8[0x26];
     u16 pos_y_lo;
     u8 pad30[0x1C0];
@@ -585,7 +585,7 @@ typedef struct AdaElevatedTargetActor {
 } AdaElevatedTargetActor;
 typedef struct AdaElevatedPairActor {
     u8 pad0[4];
-    s32 f4;
+    s32 routine;
     u8 pad8[0x26];
     s16 pos_y_lo;
     u8 pad30[0x17A];
@@ -641,11 +641,11 @@ typedef struct {
 } AdaIdleAlertGameView;
 typedef struct {
     u8 pad0[8];
-    u8 f8;
+    u8 em_id;
 } AdaAlertEnemyIdView;
 typedef struct {
-    u32 f0;
-    u32 f4;
+    u32 be_flag;
+    u32 routine;
     u8 pad8[0x1A2];
     u16 status_flags;
     u8 pad1AC[0x41];
@@ -675,8 +675,8 @@ typedef struct {
     s32 goal_z;
 } AdaIdleAnimActor;
 typedef struct {
-    u32 f0;
-    s32 f4;
+    u32 be_flag;
+    s32 routine;
     u8 pad8[0x1A2];
     u16 status_flags;
     u8 pad1AC[0x44];
@@ -689,7 +689,7 @@ typedef struct {
 } AdaCloseTargetActor;
 typedef struct AdaCloseElevatedActor {
     u8 pad0[4];
-    s32 f4;
+    s32 routine;
     u8 pad8[0x26];
     s16 pos_y_lo;
     u8 pad30[0x17A];
@@ -706,7 +706,7 @@ typedef struct {
 } AdaWalkEvadeGameView;
 typedef struct {
     u8 pad0[8];
-    u8 f8;
+    u8 em_id;
     u8 pad9[0x1F];
     s32 pos_x;
     u8 pad2C[4];
@@ -714,7 +714,7 @@ typedef struct {
 } AdaEvadeEnemyPosView;
 typedef struct {
     u8 pad0[4];
-    u32 f4;
+    u32 routine;
     u8 pad8[0x5E];
     u16 rot_y;
     u8 pad68[0x142];
@@ -798,7 +798,7 @@ typedef struct {
 } TargetObj;
 typedef struct {
     u8 pad0[4];
-    s32 f4;
+    s32 routine;
     u8 pad8[0x5E];
     u16 rot_y;
     u8 pad68[0x144];
@@ -819,7 +819,7 @@ typedef struct {
 } AdaRunAnimIdTbl;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x1A1];
     s16 floor_y;
     u8 pad1AA[0x36];
@@ -831,7 +831,7 @@ typedef struct {
 } AdaRunStepDummyView;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x1A1];
     s16 floor_y;
     u8 pad1AA[0x36];
@@ -850,7 +850,7 @@ typedef struct {
 } AdaRunStepAltAView;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x1A1];
     s16 floor_y;
     u8 pad1AA[0x36];
@@ -869,7 +869,7 @@ typedef struct {
 } AdaRunStepAltBView;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x1A1];
     s16 floor_y;
     u8 pad1AA[0x36];
@@ -888,7 +888,7 @@ typedef struct {
 } AdaRunStepAltCView;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
+    u8 r_no_2;
     u8 pad7[0x1A1];
     s16 floor_y;
     u8 pad1AA[0x36];
@@ -1061,11 +1061,11 @@ void npcai_update_actor(NpcUpdateActor *arg0) {
             return;
         }
     }
-    k_npcai_main_state_table[arg0->f4](arg0, arg0->anim_table, arg0->anim_data);
+    k_npcai_main_state_table[arg0->routine](arg0, arg0->anim_table, arg0->anim_data);
     ik_update_head_look_at(arg0, arg0->rot_y);
-    k_npcai_post_update_table[arg0->f8 - 0x40](arg0);
+    k_npcai_post_update_table[arg0->em_id - 0x40](arg0);
     col_resolve_actor_all(arg0);
-    if (arg0->f8 == 0x45 || arg0->f8 == 0x4F) {
+    if (arg0->em_id == 0x45 || arg0->em_id == 0x4F) {
         col_check_actor_bg(arg0, 0x800);
     } else {
         col_check_actor_bg(arg0, 0x1000);
@@ -1241,7 +1241,7 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
 
     NpcIronsPart *p;
 
-    arg0->parts[15].f0 = 0;
+    arg0->parts[15].be_flag = 0;
     if (arg0->status_flags & 0x800) {
         NpcIronsPart *base = arg0->parts;
         NpcIronsPart *src = &base[15];
@@ -1254,13 +1254,13 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
         p->clut_y = src->clut_y;
         p->prim_ptr = src->prim_ptr;
         p->vtx_ptr = src->vtx_ptr;
-        base[15].f0 = 0;
-        base[11].f0 = 1;
+        base[15].be_flag = 0;
+        base[11].be_flag = 1;
     }
     {
         NpcIronsPart *base = arg0->parts;
         p = &base[16];
-        base[16].f0 = 0;
+        base[16].be_flag = 0;
         p->parent_mtx = base->parent_mtx;
         p->parent_part = base->parent_part;
         p->local_tx = base->local_tx;
@@ -1269,7 +1269,7 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
         p->rot_x = 0;
         p->rot_y = 0;
         p->rot_z = 0;
-        gte_rot_matrix_yxz(&base[16].rot_x, &base[16].f8);
+        gte_rot_matrix_yxz(&base[16].rot_x, &base[16].local_mtx);
     }
     t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 0);
     t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 0);
@@ -1289,7 +1289,7 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
             morph_anim_eval_part_and_bones(arg0, p);
             {
                 NpcIronsPart *base = arg0->parts;
-                base[16].f0 |= 1;
+                base[16].be_flag |= 1;
                 p = &base[16];
                 p->morph_data->morph_weight = 0x1000;
                 morph_anim_eval_part_and_bones(arg0, p);
@@ -1446,9 +1446,9 @@ void npcai_init_sherry(NpcSherryInitActor *arg0) {
     if (g_game_state.game_flags & 0x10000000) {
         u16 hp;
         arg0->hit_col_ptr = &g_player_actor;
-        arg0->f4 = 1;
+        arg0->routine = 1;
         arg0->action_flags = 0;
-        arg0->f5 = 0;
+        arg0->r_no_1 = 0;
         hp = g_game_state.extra_flags;
         arg0->max_hp = 0xC8;
         arg0->hp = hp;
@@ -1461,7 +1461,7 @@ void npcai_init_sherry(NpcSherryInitActor *arg0) {
     arg0->shoot_cooldown = 0;
     arg0->anim_slot = 0;
     s0 = &s1->part_weapon;
-    s1->part_weapon.f0 = 0;
+    s1->part_weapon.be_flag = 0;
     s0->parent_mtx = s1->world_mtx;
     s0->local_tx = 8;
     s0->parent_part = s1;
@@ -1470,12 +1470,12 @@ void npcai_init_sherry(NpcSherryInitActor *arg0) {
     s0->rot_x = 0;
     s0->rot_y = 0;
     s0->rot_z = 0;
-    gte_rot_matrix_yxz(&s1->part_weapon.rot_x, s1->part_weapon.f8);
+    gte_rot_matrix_yxz(&s1->part_weapon.rot_x, s1->part_weapon.local_mtx);
     s0->attach_ofs_x = 0;
     s0->attach_ofs_y = 0;
-    s1->part_weapon.f0 |= 0x40;
+    s1->part_weapon.be_flag |= 0x40;
     if (bitflag_test(&g_common_flags, 0xFF) != 0) {
-        s1->part_weapon.f0 |= 1;
+        s1->part_weapon.be_flag |= 1;
     }
 }
 
@@ -1534,7 +1534,7 @@ void npcai_init_fade_npc(NpcFadeActor *arg0) {
         return;
     }
     do {
-        p = &arg0->parts[k_npcai_fade_part_pairs[i - 1].f0];
+        p = &arg0->parts[k_npcai_fade_part_pairs[i - 1].part_idx];
         mirror_post_pass_noop(&p->part_sub_flags, 1);
         p->part_alpha = 0;
         p->part_scale = 0;
@@ -1675,7 +1675,7 @@ void npcai_update_fade_parts(void *arg0) {
     var_a2 = 7;
     if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x200) {
         do {
-            temp_v1 = (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + (k_npcai_fade_part_pairs[var_a2 - 1].f0 * 0x178));
+            temp_v1 = (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + (k_npcai_fade_part_pairs[var_a2 - 1].part_idx * 0x178));
             if ((*(s16 *)((s8 *)(temp_v1) + (0x11C))) == 0) {
                 temp_v0 = (*(s32 *)((s8 *)(temp_v1) + (0x60))) + 0x10101;
                 (*(s32 *)((s8 *)(temp_v1) + (0x60))) = temp_v0;
@@ -1863,12 +1863,12 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
     s32 s4 = arg0->saved_pos_z;
     Part178 *p;
 
-    switch (arg0->f6) {
+    switch (arg0->r_no_2) {
         case 0:
             arg0->anim_state.w = 0xF00;
-            arg0->f6 = 1;
+            arg0->r_no_2 = 1;
             if (g_game_state.opt_flags & 8) {
-                arg0->parts[16].f0 |= 1;
+                arg0->parts[16].be_flag |= 1;
                 p = &arg0->parts[0];
                 p->morph_data->morph_weight = 0x200;
                 call_66288(arg0, p);
@@ -1892,9 +1892,9 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
             arg0->target_yaw = 0;
             arg0->step_cnt = 5;
             arg0->step_timer = 0;
-            arg0->parts[9].f0 |= 0x8000;
-            arg0->parts[10].f0 |= 0x8000;
-            arg0->parts[11].f0 |= 0x8000;
+            arg0->parts[9].be_flag |= 0x8000;
+            arg0->parts[10].be_flag |= 0x8000;
+            arg0->parts[11].be_flag |= 0x8000;
         case 1:
             if (arg0->anim_state.b[1] < 0x2AU) {
                 if (!(arg0->anim_state.b[1] & 3)) {
@@ -1966,16 +1966,16 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
                 esp_spawn_basic(0x21770, arg0->rot_y, arg0->parts[0].world_mtx, NULL);
             }
             if (arg0->anim_state.b[1] == 0x46) {
-                g_game_state.event_actor->f6 = 5;
+                g_game_state.event_actor->r_no_2 = 5;
             }
-            arg0->f6 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
+            arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
             break;
         case 2:
             arg0->target_yaw = 0x96;
-            arg0->f6 = 3;
+            arg0->r_no_2 = 3;
         case 3:
             if (arg0->target_yaw == 0x82) {
-                g_game_state.event_actor->f6++;
+                g_game_state.event_actor->r_no_2++;
             }
             if (g_game_state.opt_flags & 8) {
                 if (arg0->target_yaw >= 0x78 && arg0->target_yaw < 0x82) {
@@ -2016,8 +2016,8 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
             }
             arg0->target_yaw--;
             if (arg0->target_yaw == -1) {
-                arg0->f6 = 4;
-                g_game_state.event_actor->f6++;
+                arg0->r_no_2 = 4;
+                g_game_state.event_actor->r_no_2++;
             }
             break;
         case 4:
@@ -2260,15 +2260,15 @@ void adaai_tactic_no_enemy(AdaNoEnemyActor *arg0, s32 arg1, s32 arg2) {
 void adaai_tactic_one_near_front(AdaOneNearFrontActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaOneNearFrontActor *, s32, s32);
 
-    k_adaai_act_one_near_front_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_one_near_front_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_one_far_pl_front(AdaOneFarFrontActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaOneFarFrontActor *, s32, s32);
 
-    k_adaai_act_one_far_pl_front_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_one_far_pl_front_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_one_near_back(void *arg0, s32 arg1, s32 arg2) {
@@ -2288,15 +2288,15 @@ void adaai_tactic_one_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
 void adaai_tactic_multi_near_front(AdaMultiNearFrontActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaMultiNearFrontActor *, s32, s32);
 
-    k_adaai_act_multi_near_front_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_multi_near_front_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_multi_far_pl_front(AdaMultiFarFrontActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaMultiFarFrontActor *, s32, s32);
 
-    k_adaai_act_multi_far_pl_front_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_front_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_multi_near_back(void *arg0, s32 arg1, s32 arg2) {
@@ -2316,15 +2316,15 @@ void adaai_tactic_multi_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
 void adaai_tactic_multi_near_both(AdaMultiNearBothActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaMultiNearBothActor *, s32, s32);
 
-    k_adaai_act_multi_near_both_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_multi_near_both_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_multi_far_pl_both(AdaMultiFarBothActor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_partner_ai_anim_state_table[])(AdaMultiFarBothActor *, s32, s32);
 
-    k_adaai_act_multi_far_pl_both_table[arg0->f5](arg0);
-    k_partner_ai_anim_state_table[arg0->f5](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_both_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_try_aim_ground_target(void *arg0, s32 arg1) {
@@ -2414,7 +2414,7 @@ void adaai_try_aim_elevated_target(AdaElevatedTargetActor *arg0, s32 arg1) {
         if (target->hp >= 0 && dist < 1500) {
             if (dy > -5000) {
                 if (dy < 2000) {
-                    arg0->f4 = 0x01050000;
+                    arg0->routine = 0x01050000;
                     arg0->lock_target = target;
                     arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
                     if (dy < -2000 && dy > -5000) {
@@ -2441,7 +2441,7 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *arg0) {
     if (p != (void *)0) {
         dy = p->pos_y_lo - arg0->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dy > -5000 && dy < 2000) {
-            arg0->f4 = 0x01050000;
+            arg0->routine = 0x01050000;
             arg0->lock_target = p;
             arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
             dy = p->pos_y_lo - arg0->pos_y_lo;
@@ -2459,7 +2459,7 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *arg0) {
     if (p != (void *)0) {
         dy = p->pos_y_lo - arg0->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2000 && dy > -5000 && dy < 2000) {
-            arg0->f4 = 0x01050000;
+            arg0->routine = 0x01050000;
             arg0->lock_target = p;
             arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
             if (dy < -2000 && dy > -5000) {
@@ -2574,7 +2574,7 @@ void adaai_decide_idle_alert(AdaIdleAlertActor *arg0) {
         }
     }
     if (p != NULL) {
-        k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->f8 - 16]](arg0, arg0->status_flags);
+        k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
     }
     res = actor_calc_turn_step_xz(arg0, arg0->follow_goal_x, arg0->follow_goal_z, 0x400);
     d = arg0->tactic_state;
@@ -2583,12 +2583,12 @@ void adaai_decide_idle_alert(AdaIdleAlertActor *arg0) {
         if (res != 0) {
             val = 0x010C0000;
         }
-        arg0->f4 = val;
+        arg0->routine = val;
     } else if (d > 6000) {
         if (res != 0) {
-            arg0->f4 = 0x010D0000;
+            arg0->routine = 0x010D0000;
         } else {
-            arg0->f4 = 0x01020000;
+            arg0->routine = 0x01020000;
         }
     }
 }
@@ -2622,13 +2622,13 @@ void adaai_try_aim_close_target(AdaCloseTargetActor *arg0) {
         return;
     }
     if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2500) {
-        arg0->f4 = 0x01050000;
+        arg0->routine = 0x01050000;
         arg0->lock_target = p;
         arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
         return;
     }
-    if (p->hp >= 0 && (p->status_flags & 1) && (p->f0 & 0x04000000)) {
-        arg0->f4 = 0x01050000;
+    if (p->hp >= 0 && (p->status_flags & 1) && (p->be_flag & 0x04000000)) {
+        arg0->routine = 0x01050000;
         arg0->lock_target = p;
         arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
     }
@@ -2644,7 +2644,7 @@ void adaai_try_aim_close_elevated(AdaCloseElevatedActor *arg0) {
     if (p != (void *)0) {
         dy = p->pos_y_lo - arg0->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2500 && dy > -5000 && dy < 2000) {
-            arg0->f4 = 0x01050000;
+            arg0->routine = 0x01050000;
             arg0->lock_target = p;
             arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
             if (dy < -2000 && dy > -5000) {
@@ -2702,22 +2702,22 @@ void adaai_decide_walk_evade(AdaWalkEvadeActor *arg0) {
     }
     if (p != NULL) {
         if (arg0->anim_slot != 0) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->f8 - 16]](arg0, arg0->status_flags);
+            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
         }
         if (dist < 2000 && dist < arg0->tactic_timer) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->f8 - 16]](arg0, arg0->status_flags);
+            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
         }
     }
     if (arg0->tactic_state < 300) {
-        arg0->f4 = 0x010B0000;
+        arg0->routine = 0x010B0000;
         return;
     }
     if (arg0->tactic_state > 5000) {
-        arg0->f4 = 0x01020000;
+        arg0->routine = 0x01020000;
         return;
     }
     if (arg0->tactic_state < 2000 && g_game_state.pl_r_no_1 == 2 && !actor_is_target_in_front(arg0, &g_player_actor)) {
-        arg0->f4 = 0x01030000;
+        arg0->routine = 0x01030000;
         return;
     }
     if (dist < 1500 && actor_calc_turn_step_xz(arg0, p->pos_x, p->pos_z, 1200) == 0 && !(arg0->combat_flags & 1)) {
@@ -2880,7 +2880,7 @@ void adaai_decide_run_evade(AdaRunEvadeActor *arg0) {
         return;
     }
     if (arg0->tactic_state < 3000) {
-        arg0->f4 = 0x01010000;
+        arg0->routine = 0x01010000;
         return;
     }
     if (dist < 2000 && actor_calc_turn_step_xz(arg0, tgt->pos_x, tgt->pos_z, 0x400) == 0 && !(arg0->combat_flags & 1)) {
@@ -2957,10 +2957,10 @@ void adaai_anim_run_step(AdaRunStepActor *arg0) {
     AdaRunAnimIdTbl tab = k_partner_run_anim_ids;
     u32 flags;
 
-    switch (arg0->f6) {
+    switch (arg0->r_no_2) {
     case 0: {
         u8 b = tab.a[arg0->anim_slot];
-        arg0->f6 = 1;
+        arg0->r_no_2 = 1;
         arg0->u1E8.anim_state = (b << 24) + 0x700;
     }
     case 1:

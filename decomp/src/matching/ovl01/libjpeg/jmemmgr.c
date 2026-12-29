@@ -105,98 +105,98 @@ struct jvirt_barray_control {
 typedef struct {
     void (*fn)(void);
     u8 pad[0x10];
-    s32 f14;
-    s32 f18;
-} Err_jmem;
+    s32 msg_code;
+    s32 msg_parm;
+} JmemErrMgr;
 
 typedef struct {
     u8 pad[0x40];
-    void *f40;
-} Mem_jmem;
+    void *virt_sarray_list;
+} JmemMgrView;
 
 typedef struct {
-    Err_jmem *err;
-    Mem_jmem *mem;
-} Ctx_jmem;
+    JmemErrMgr *err;
+    JmemMgrView *mem;
+} JmemCommonCtx;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 mem_buffer;
+    s32 rows_in_array;
+    s32 samplesperrow;
+    s32 unitheight;
     u8 pad[0x10];
-    s32 f20;
-    void *f24;
-} Node_jmem;
+    s32 b_s_open;
+    void *next;
+} JmemVirtSarrayNode;
 
-typedef struct S30b8cErr {
+typedef struct JmemPoolErrMgr {
     void (*error_exit)(void);
     u8 pad0[0x10];
     s32 msg_code;
     u32 msg_parm;
-} S30b8cErr;
+} JmemPoolErrMgr;
 
-typedef struct S30b8cPool {
-    struct S30b8cPool *next;
+typedef struct JmemPoolHdr {
+    struct JmemPoolHdr *next;
     s32 bytes_used;
     s32 bytes_left;
-} S30b8cPool;
+} JmemPoolHdr;
 
-typedef struct S30b8cVirt {
+typedef struct JmemVirtArrayHdr {
     u8 pad0[0x20];
     s32 open;
-    struct S30b8cVirt *next;
+    struct JmemVirtArrayHdr *next;
     u8 info[8];
     void (*close_backing_store)(void *, void *);
-} S30b8cVirt;
+} JmemVirtArrayHdr;
 
-typedef struct S30b8cMem {
+typedef struct JmemPoolMemMgr {
     u8 pad0[0x30];
-    S30b8cPool *small_list[2];
-    S30b8cPool *large_list[2];
-    S30b8cVirt *virt_sarray_list;
-    S30b8cVirt *virt_barray_list;
+    JmemPoolHdr *small_list[2];
+    JmemPoolHdr *large_list[2];
+    JmemVirtArrayHdr *virt_sarray_list;
+    JmemVirtArrayHdr *virt_barray_list;
     s32 total_space_allocated;
-} S30b8cMem;
+} JmemPoolMemMgr;
 
 typedef struct {
-    S30b8cErr *err;
-    S30b8cMem *mem;
-} S30b8cCinfo;
+    JmemPoolErrMgr *err;
+    JmemPoolMemMgr *mem;
+} JmemPoolCinfo;
 
 typedef struct {
     void (*err)(void *);
     u8 pad4[0x10];
-    s32 f14;
-    s32 f18;
-} Err_30d68;
+    s32 msg_code;
+    s32 msg_parm;
+} JmemInitErrMgr;
 
 typedef struct {
-    Err_30d68 *err;
-    void *f4;
-} Ctx_30d68;
+    JmemInitErrMgr *err;
+    void *mem;
+} JmemInitCinfo;
 
 typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
-    void *fC;
-    void *f10;
-    void *f14;
-    void *f18;
-    void *f1C;
-    void *f20;
-    void *f24;
-    void *f28;
-    s32 f2C;
-    s32 f30[2];
-    s32 f38[2];
-    s32 f40;
-    s32 f44;
-    s32 f48;
-} Mem_30d68;
+    void *alloc_small_fn;
+    void *alloc_large_fn;
+    void *alloc_sarray_fn;
+    void *alloc_barray_fn;
+    void *request_virt_sarray_fn;
+    void *request_virt_barray_fn;
+    void *realize_virt_arrays_fn;
+    void *access_virt_sarray_fn;
+    void *access_virt_barray_fn;
+    void *free_pool_fn;
+    void *self_destruct_fn;
+    s32 max_memory_to_use;
+    s32 small_list[2];
+    s32 large_list[2];
+    s32 virt_sarray_list;
+    s32 virt_barray_list;
+    s32 total_space_allocated;
+} JmemInitMemMgr;
 
-extern void jmemnobs_free_large(S30b8cCinfo *, S30b8cPool *, s32);
+extern void jmemnobs_free_large(JmemPoolCinfo *, JmemPoolHdr *, s32);
 extern void *jmemnobs_get_small(void *, s32);
 extern s32 jmemnobs_mem_init(void);
 s32 jutils_round_up(s32 arg0, s32 arg1);
@@ -402,26 +402,26 @@ alloc_barray (j_common_ptr cinfo, int pool_id,
 }
 
 
-void jmemmgr_request_virt_sarray(Ctx_jmem *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    Mem_jmem *mem = arg0->mem;
-    Node_jmem *node;
+void jmemmgr_request_virt_sarray(JmemCommonCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    JmemMgrView *mem = arg0->mem;
+    JmemVirtSarrayNode *node;
 
     if (arg1 != 1) {
         do {
-            arg0->err->f14 = 0xB;
-            arg0->err->f18 = arg1;
+            arg0->err->msg_code = 0xB;
+            arg0->err->msg_parm = arg1;
             arg0->err->fn();
         } while (0);
     }
     arg3 = jutils_round_up(arg3, arg4);
-    node = (Node_jmem *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
-    node->f0 = 0;
-    node->f4 = arg3;
-    node->f8 = arg2;
-    node->fC = arg4;
-    node->f20 = 0;
-    node->f24 = mem->f40;
-    mem->f40 = node;
+    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
+    node->mem_buffer = 0;
+    node->rows_in_array = arg3;
+    node->samplesperrow = arg2;
+    node->unitheight = arg4;
+    node->b_s_open = 0;
+    node->next = mem->virt_sarray_list;
+    mem->virt_sarray_list = node;
 }
 
 
@@ -676,11 +676,11 @@ mark_dirty:
 }
 
 
-void jmemmgr_free_pool(S30b8cCinfo *arg0, u32 arg1) {
-    extern void jmemnobs_free_small(S30b8cCinfo *, S30b8cPool *, s32);
+void jmemmgr_free_pool(JmemPoolCinfo *arg0, u32 arg1) {
+    extern void jmemnobs_free_small(JmemPoolCinfo *, JmemPoolHdr *, s32);
 
-    S30b8cMem *mem = arg0->mem;
-    S30b8cPool *hdr;
+    JmemPoolMemMgr *mem = arg0->mem;
+    JmemPoolHdr *hdr;
     void *next;
     s32 freed;
 
@@ -690,17 +690,17 @@ void jmemmgr_free_pool(S30b8cCinfo *arg0, u32 arg1) {
         arg0->err->error_exit();
     }
     if (arg1 == 1) {
-        for (next = mem->virt_sarray_list; next != NULL; next = ((S30b8cVirt *)next)->next) {
-            if (((S30b8cVirt *)next)->open) {
-                ((S30b8cVirt *)next)->open = 0;
-                ((S30b8cVirt *)next)->close_backing_store(arg0, ((S30b8cVirt *)next)->info);
+        for (next = mem->virt_sarray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
+            if (((JmemVirtArrayHdr *)next)->open) {
+                ((JmemVirtArrayHdr *)next)->open = 0;
+                ((JmemVirtArrayHdr *)next)->close_backing_store(arg0, ((JmemVirtArrayHdr *)next)->info);
             }
         }
         mem->virt_sarray_list = NULL;
-        for (next = mem->virt_barray_list; next != NULL; next = ((S30b8cVirt *)next)->next) {
-            if (((S30b8cVirt *)next)->open) {
-                ((S30b8cVirt *)next)->open = 0;
-                ((S30b8cVirt *)next)->close_backing_store(arg0, ((S30b8cVirt *)next)->info);
+        for (next = mem->virt_barray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
+            if (((JmemVirtArrayHdr *)next)->open) {
+                ((JmemVirtArrayHdr *)next)->open = 0;
+                ((JmemVirtArrayHdr *)next)->close_backing_store(arg0, ((JmemVirtArrayHdr *)next)->info);
             }
         }
         mem->virt_barray_list = NULL;
@@ -713,7 +713,7 @@ loop1:
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
         jmemnobs_free_large(arg0, hdr, freed);
         mem->total_space_allocated -= freed;
-        hdr = (S30b8cPool *)next;
+        hdr = (JmemPoolHdr *)next;
         goto loop1;
     }
     hdr = mem->small_list[arg1];
@@ -724,7 +724,7 @@ loop2:
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
         jmemnobs_free_small(arg0, hdr, freed);
         mem->total_space_allocated -= freed;
-        hdr = (S30b8cPool *)next;
+        hdr = (JmemPoolHdr *)next;
         goto loop2;
     }
 }
@@ -738,7 +738,7 @@ void jmemmgr_self_destruct(void *arg0) {
 
     var_s0 = 1;
     do {
-        jmemmgr_free_pool((S30b8cCinfo *)arg0, var_s0);
+        jmemmgr_free_pool((JmemPoolCinfo *)arg0, var_s0);
         var_s0 -= 1;
     } while (var_s0 >= 0);
     jmemnobs_free_small(arg0, (*(s32 *)((s8 *)(arg0) + (4))), 0x50);
@@ -747,41 +747,41 @@ void jmemmgr_self_destruct(void *arg0) {
 }
 
 
-void jmemmgr_init_memory_mgr(Ctx_30d68 *arg0) {
+void jmemmgr_init_memory_mgr(JmemInitCinfo *arg0) {
     extern void jmemnobs_mem_term(void *);
 
     s32 max_mem;
-    Mem_30d68 *mem;
+    JmemInitMemMgr *mem;
     s32 i;
-    arg0->f4 = NULL;
+    arg0->mem = NULL;
     max_mem = jmemnobs_mem_init();
-    mem = (Mem_30d68 *)jmemnobs_get_small(arg0, 0x50);
+    mem = (JmemInitMemMgr *)jmemnobs_get_small(arg0, 0x50);
     if (mem == NULL) {
         jmemnobs_mem_term(arg0);
-        arg0->err->f14 = 0x2E;
-        arg0->err->f18 = 0;
+        arg0->err->msg_code = 0x2E;
+        arg0->err->msg_parm = 0;
         arg0->err->err(arg0);
     }
-    mem->f0 = (void *)alloc_small;
-    mem->f4 = (void *)alloc_large;
-    mem->f8 = (void *)alloc_sarray;
-    mem->fC = (void *)alloc_barray;
-    mem->f10 = (void *)jmemmgr_request_virt_sarray;
-    mem->f14 = (void *)jmemmgr_request_virt_barray;
-    mem->f18 = (void *)realize_virt_arrays;
-    mem->f1C = (void *)jmemmgr_access_virt_sarray;
-    mem->f20 = (void *)jmemmgr_access_virt_barray;
-    mem->f24 = (void *)jmemmgr_free_pool;
-    mem->f28 = (void *)jmemmgr_self_destruct;
-    mem->f2C = max_mem;
+    mem->alloc_small_fn = (void *)alloc_small;
+    mem->alloc_large_fn = (void *)alloc_large;
+    mem->alloc_sarray_fn = (void *)alloc_sarray;
+    mem->alloc_barray_fn = (void *)alloc_barray;
+    mem->request_virt_sarray_fn = (void *)jmemmgr_request_virt_sarray;
+    mem->request_virt_barray_fn = (void *)jmemmgr_request_virt_barray;
+    mem->realize_virt_arrays_fn = (void *)realize_virt_arrays;
+    mem->access_virt_sarray_fn = (void *)jmemmgr_access_virt_sarray;
+    mem->access_virt_barray_fn = (void *)jmemmgr_access_virt_barray;
+    mem->free_pool_fn = (void *)jmemmgr_free_pool;
+    mem->self_destruct_fn = (void *)jmemmgr_self_destruct;
+    mem->max_memory_to_use = max_mem;
     for (i = 1; i >= 0; i--) {
-        mem->f30[i] = 0;
-        mem->f38[i] = 0;
+        mem->small_list[i] = 0;
+        mem->large_list[i] = 0;
     }
-    mem->f40 = 0;
-    mem->f44 = 0;
-    mem->f48 = 0x50;
-    arg0->f4 = mem;
+    mem->virt_sarray_list = 0;
+    mem->virt_barray_list = 0;
+    mem->total_space_allocated = 0x50;
+    arg0->mem = mem;
 }
 
 

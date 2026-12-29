@@ -5,24 +5,24 @@
 #include "ijg_v5/jpeglib.h"
 
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    s32 f14;
+    s32 err;
+    s32 mem;
+    s32 progress;
+    s32 is_decompressor;
+    s32 global_state;
+    s32 src;
     u8 pad18[0x64];
-    s32 f7c[4];
-    s32 f8c[4];
-    s32 f9c[4];
+    s32 quant_tbl_ptrs[4];
+    s32 dc_huff_tbl_ptrs[4];
+    s32 ac_huff_tbl_ptrs[4];
     u8 padac[0x68];
-    s32 f114;
+    s32 sample_range_limit;
     u8 pad118[0x5c];
-    s32 f174;
-} S28450;
-typedef struct { s32 f0, f4, f8, fc; s32 arr[16]; } Sub174;
-typedef struct { void (*fn)(void); u8 pad[0x10]; s32 f14; s32 f18; } Err;
-typedef struct { Err *err; u8 pad[0x170]; Sub174 *f174; } Ctx;
+    s32 marker;
+} JpegDecompressLayout;
+typedef struct { s32 reset_marker_reader, read_markers, read_restart_marker, process_COM; s32 process_APPn[16]; } JpegMarkerReader;
+typedef struct { void (*error_exit)(void); u8 pad[0x10]; s32 msg_code; s32 msg_parm_i0; } JpegErrorMgr;
+typedef struct { JpegErrorMgr *err; u8 pad[0x170]; JpegMarkerReader *marker; } JpegMarkerCtx;
 
 extern s32 jmemnobs_memset();
 extern s32 jmemmgr_init_memory_mgr();
@@ -49,46 +49,46 @@ jpeg_abort_decompress (j_decompress_ptr cinfo);
 LOCAL void
 default_decompress_parms (j_decompress_ptr cinfo);
 
-void jdapi_create_decompress(S28450 *arg0) {
+void jdapi_create_decompress(JpegDecompressLayout *arg0) {
     s32 temp_s0;
     s32 i;
 
-    temp_s0 = arg0->f00;
+    temp_s0 = arg0->err;
     jmemnobs_memset(arg0, 0, 0x190);
-    arg0->f0c = 1;
-    arg0->f00 = temp_s0;
+    arg0->is_decompressor = 1;
+    arg0->err = temp_s0;
     jmemmgr_init_memory_mgr(arg0);
-    arg0->f08 = 0;
-    arg0->f14 = 0;
+    arg0->progress = 0;
+    arg0->src = 0;
     for (i = 3; i >= 0; i--) {
-        arg0->f7c[i] = 0;
+        arg0->quant_tbl_ptrs[i] = 0;
     }
     for (i = 0; i < 4; i++) {
-        arg0->f8c[i] = 0;
-        arg0->f9c[i] = 0;
+        arg0->dc_huff_tbl_ptrs[i] = 0;
+        arg0->ac_huff_tbl_ptrs[i] = 0;
     }
-    arg0->f114 = 0;
-    arg0->f174 = 0;
+    arg0->sample_range_limit = 0;
+    arg0->marker = 0;
     jinit_marker_reader(arg0);
-    arg0->f10 = 0xC8;
+    arg0->global_state = 0xC8;
 }
 
 void jdapi_destroy_decompress(void) {
     jcomapi_destroy();
 }
 
-void jdapi_set_marker_processor(Ctx *arg0, s32 arg1, s32 arg2) {
+void jdapi_set_marker_processor(JpegMarkerCtx *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 0xFE) {
-        arg0->f174->fc = arg2;
+        arg0->marker->process_COM = arg2;
         return;
     }
     if ((u32)(arg1 - 0xE0) < 0x10U) {
-        arg0->f174->arr[arg1 - 0xE0] = arg2;
+        arg0->marker->process_APPn[arg1 - 0xE0] = arg2;
         return;
     }
-    arg0->err->f14 = 0x3C;
-    arg0->err->f18 = arg1;
-    arg0->err->fn();
+    arg0->err->msg_code = 0x3C;
+    arg0->err->msg_parm_i0 = arg1;
+    arg0->err->error_exit();
 }
 
 #define JPEG_INTERNALS

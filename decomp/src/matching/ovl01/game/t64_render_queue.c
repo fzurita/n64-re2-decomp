@@ -3,175 +3,175 @@
 #include "re2_debug.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-} Elem850e0;
+    s32 key;
+    s32 next_free;
+    s32 head;
+    s32 tex1;
+} T64TexBucketInit;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 gen_counter;
+    s32 free_head;
     u8 pad8[8];
-    s32 f10;
-    s32 f14[4];
-    Elem850e0 f24[128];
-} S_80124858;
+    s32 active_count;
+    s32 used_mask[4];
+    T64TexBucketInit buckets[128];
+} T64BucketMgrInit;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-} S85164Ent;
+    s32 key;
+    s32 tex0;
+    s32 head;
+    s32 tex1;
+} T64TexBucketSingle;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    u32 f14[4];
-    S85164Ent arr[1];
-} S85164Glob;
+    s32 gen_counter;
+    s32 free_head;
+    s32 node_count;
+    s32 reserved_0c;
+    s32 active_count;
+    u32 used_mask[4];
+    T64TexBucketSingle buckets[1];
+} T64BucketMgrSingle;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-} Ent8522c;
+    s32 key;
+    s32 tex0;
+    s32 head;
+    s32 tex1;
+} T64TexBucketDual;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    u32 bits[4];
-    Ent8522c ents[16];
-} S80124858;
+    s32 gen_counter;
+    s32 free_head;
+    s32 node_count;
+    s32 reserved_0c;
+    s32 active_count;
+    u32 used_mask[4];
+    T64TexBucketDual buckets[16];
+} T64BucketMgrDual;
 typedef struct {
-    s32 f0;
-    u32 f4;
-    s32 f8;
-    s32 fc;
-} S85300Item;
+    s32 key;
+    u32 tex0;
+    s32 head;
+    s32 tex1;
+} T64TexBucketUnreg;
 typedef struct {
-    s32 f00;
-    u32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    u32 f14[4];
-    S85300Item items[128];
-} S85300;
+    s32 gen_counter;
+    u32 free_head;
+    s32 node_count;
+    s32 reserved_0c;
+    s32 active_count;
+    u32 used_mask[4];
+    T64TexBucketUnreg buckets[128];
+} T64BucketMgrUnreg;
 typedef struct {
-    u32 f0;
-    u32 f4;
-    u32 f8;
-    u32 fC;
-} Node16;
-typedef struct {
-    u32 f0;
+    u32 key;
+    u32 tex0;
     u32 head;
-    u32 f8;
-    u32 fC;
-    s32 count;
-    u32 bits[4];
-    Node16 nodes[128];
-} S_80124858_u4;
-typedef struct Sub8548cA {
+    u32 tex1;
+} T64TexBucketRange;
+typedef struct {
+    u32 gen_counter;
+    u32 free_head;
+    u32 node_count;
+    u32 reserved_0c;
+    s32 active_count;
+    u32 used_mask[4];
+    T64TexBucketRange buckets[128];
+} T64BucketMgrRange;
+typedef struct SkinnedMeshPartList {
     s32 count;
     u8 *list0;
     u8 *list1;
-} Sub8548cA;
-typedef struct Obj8548c {
+} SkinnedMeshPartList;
+typedef struct SkinnedPartObj {
     s32 flags;
     u8 pad_04[0x64];
-    u8 unk_68[0x44];
-    s32 *unk_ac;
+    u8 mtx_data[0x44];
+    s32 *tex_handle_tbl;
     u8 pad_b0[0x18];
-    Sub8548cA *unk_c8;
-    s32 unk_cc;
-} Obj8548c;
-typedef struct Arg1_8548c {
+    SkinnedMeshPartList *part_list;
+    s32 prim_color;
+} SkinnedPartObj;
+typedef struct SkinnedRenderCtx {
     u8 pad_00[0x48];
-    s32 unk_48;
-} Arg1_8548c;
-typedef struct Bucket8548c {
+    s32 vtx_seg_base;
+} SkinnedRenderCtx;
+typedef struct T64SkinnedBucket {
     s32 key;
     s32 pad_04;
-    struct Node8548c *head;
+    struct T64SkinnedNode *head;
     s32 pad_0c;
-} Bucket8548c;
-typedef struct Node8548c {
-    void *unk_00;
-    struct Node8548c *next;
-    Arg1_8548c *unk_08;
-    void *unk_0c;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} Node8548c;
-typedef struct Elem8548c {
+} T64SkinnedBucket;
+typedef struct T64SkinnedNode {
+    void *sub_elem;
+    struct T64SkinnedNode *next;
+    SkinnedRenderCtx *light_ctx;
+    void *mtx_ptr;
+    s32 seg6_addr;
+    s32 draw_flags;
+    s32 sort_key;
+} T64SkinnedNode;
+typedef struct SkinnedSubElem {
     u8 pad_00[8];
-    void *ptr_08;
-    s16 unk_0c;
+    void *mat_ptr;
+    s16 vtx_off_idx;
     s16 pad_0e;
-} Elem8548c;
-typedef struct Global8548c {
+} SkinnedSubElem;
+typedef struct T64BucketMgrSkinned {
     u8 pad_00[8];
-    s32 count;
+    s32 node_count;
     u8 pad_0c[0x18];
-    Bucket8548c buckets[128];
-} Global8548c;
+    T64SkinnedBucket buckets[128];
+} T64BucketMgrSkinned;
 typedef struct {
     u8 pad0[8];
-    s32 f8;
-} NodeSub;
+    s32 tex_idx;
+} MeshMatInfo;
 typedef struct {
     u8 pad0[8];
-    NodeSub *f8;
+    MeshMatInfo *mat_info;
     u8 padC[4];
-} SubElem;
+} MeshSubElem;
 typedef struct {
     s32 count;
-    SubElem *items;
-} GroupHdr;
+    MeshSubElem *items;
+} MeshGroupHdr;
 typedef struct {
     u8 pad0[0x44];
-    s32 *f44;
+    s32 *tex_handle_tbl;
     u8 pad48[0x18];
-    GroupHdr *f60;
-    s32 f64;
-} S_arg0;
-typedef struct RenderNode {
-    SubElem *f0;
-    struct RenderNode *f4;
-    S_arg0 *f8;
-    S_arg0 *fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-} RenderNode;
+    MeshGroupHdr *group_hdr;
+    s32 prim_color;
+} StaticModelObj;
+typedef struct T64StaticNode {
+    MeshSubElem *sub_elem;
+    struct T64StaticNode *next;
+    StaticModelObj *light_ctx;
+    StaticModelObj *model_obj;
+    s32 seg6_addr;
+    s32 draw_flags;
+    s32 sort_key;
+} T64StaticNode;
 typedef struct {
     u8 pad0[8];
-    RenderNode *head;
+    T64StaticNode *head;
     u8 padC[4];
-} Bucket10;
+} T64StaticBucket;
 typedef struct {
     u8 pad0[8];
-    s32 count;
+    s32 node_count;
     u8 padC[0x18];
-    Bucket10 buckets[128];
-} RenderMgr;
+    T64StaticBucket buckets[128];
+} T64BucketMgrStatic;
 typedef struct {
     u8 pad0[8];
-    s32 unk8;
+    s32 head;
     u8 padC[4];
-} S_Elem;
+} T64BucketHeadClear;
 typedef struct {
     u8 pad0[8];
-    s32 unk8;
+    s32 node_count;
     u8 padC[0x18];
-    S_Elem arr[128];
-} S_80124858_u7;
+    T64BucketHeadClear buckets[128];
+} T64BucketMgrClear;
 typedef struct {
     u32 w0;
     u32 w1;
@@ -179,20 +179,20 @@ typedef struct {
 typedef struct {
     u8 pad0[0x18200];
     Gfx *gdl;
-} GlobalC76B0;
+} GameStateGdl;
 typedef struct {
     u8 pad0[0x200];
     Gfx *gdl;
-} GlobalDF6B0;
+} GameStateHiGdl;
 typedef struct {
-    u16 f0;
+    u16 magic;
     u16 w;
     u16 h;
-    u16 f6;
+    u16 flags;
     u16 fmt;
-    u16 fA;
-    u32 fC;
-} Tex856f0;
+    u16 pal_id;
+    u32 data_size;
+} T64TexHeader;
 typedef struct {
     u8 r, g, b, a;
     u8 er, eg, eb, ea;
@@ -201,7 +201,7 @@ typedef struct {
     u32 seg_addr;
     u32 dl_addr;
     MatColor *col;
-} SubElem_u8;
+} T64DrawSubElem;
 typedef struct {
     u8 pad0[8];
     u8 lights[3][0x10];
@@ -211,67 +211,62 @@ typedef struct {
     u8 pad0[0x64];
     u32 prim_col;
     u8 mtx[0x40];
-} Obj856f0;
-typedef struct RenderNode_u8 {
-    SubElem_u8 *sub;
-    struct RenderNode_u8 *next;
+} T64DrawObj;
+typedef struct T64DrawNode {
+    T64DrawSubElem *sub;
+    struct T64DrawNode *next;
     LightGroup *lights;
-    Obj856f0 *obj;
+    T64DrawObj *obj;
     u32 seg6;
     u32 flags;
-    s32 f18;
-} RenderNode_u8;
+    s32 sort_key;
+} T64DrawNode;
 typedef struct {
-    u32 f0;
-    Tex856f0 *tex0;
-    RenderNode_u8 *head;
-    Tex856f0 *tex1;
-} Bucket10_u8;
+    u32 key;
+    T64TexHeader *tex0;
+    T64DrawNode *head;
+    T64TexHeader *tex1;
+} T64DrawBucket;
 typedef struct {
     u8 pad0[0x14];
     u32 mask[4];
-    Bucket10_u8 buckets[128];
-} RenderMgr_u8;
+    T64DrawBucket buckets[128];
+} T64BucketMgrDraw;
 typedef struct {
     u8 pad0[0xB0];
     u8 mtx_proj[0x130];
-    s32 f1E0;
+    s32 fog_enabled;
     u8 pad1E4[0x44];
-    s32 f228;
-} Glob131550;
+    s32 unlit_mode;
+} GfxCameraState;
 typedef struct {
     u8 pad0[0x5C];
-    u16 f5C;
-    u16 f5E;
-} Arg4_874d4;
-typedef struct {
-    u8 pad0[0x5C];
-    u16 f5C;
-    u16 f5E;
-} Arg4_8769c;
+    u16 tex_count;
+    u16 variant_count;
+} TexSetOutDims;
 typedef struct {
     s32 count;
-    SubElem *items;
+    MeshSubElem *items;
     u8 pad8[8];
-} GroupElem;
+} MeshGroupEntry;
 typedef struct {
     u8 pad0[4];
     s32 count;
-    GroupElem *groups;
-} S_4C;
+    MeshGroupEntry *groups;
+} MeshModelData;
 typedef struct {
     u8 pad0[0x4C];
-    S_4C *f4C;
-} S_arg0_u11;
+    MeshModelData *model_data;
+} MeshValidateObj;
 
 extern s32 g_t64rq_cur_draw_flags;
 extern s32 g_t64rq_cached_tex_id;
 extern s32 g_t64rq_render_pass_count;
-extern GlobalC76B0 g_game_state;
-extern GlobalDF6B0 g_game_state_hi;
+extern GameStateGdl g_game_state;
+extern GameStateHiGdl g_game_state_hi;
 extern u8 g_t64rq_dual_tex_prim_alpha;
 extern u32 k_t64rq_default_light_ambient[4];
-extern Glob131550 g_gfx_camera_state;
+extern GfxCameraState g_gfx_camera_state;
 extern u8 g_gfx_mirror_view_mtx[];
 extern s32 k_tag_t64;
 extern s32 g_em_eyeball_tex_slot;
@@ -282,116 +277,116 @@ extern void os_enable_interrupts(s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 
 s32 t64rq_init_bucket_pool(void) {
-    extern S_80124858 g_t64rq_bucket_mgr;
+    extern T64BucketMgrInit g_t64rq_bucket_mgr;
 
     s32 i;
 
     for (i = 0; i < 128; i++) {
-        g_t64rq_bucket_mgr.f24[i].f0 = 0;
-        g_t64rq_bucket_mgr.f24[i].f4 = i + 1;
-        g_t64rq_bucket_mgr.f24[i].f8 = 0;
+        g_t64rq_bucket_mgr.buckets[i].key = 0;
+        g_t64rq_bucket_mgr.buckets[i].next_free = i + 1;
+        g_t64rq_bucket_mgr.buckets[i].head = 0;
     }
-    g_t64rq_bucket_mgr.f24[0].f4 = 0;
-    g_t64rq_bucket_mgr.f14[0] = 1;
+    g_t64rq_bucket_mgr.buckets[0].next_free = 0;
+    g_t64rq_bucket_mgr.used_mask[0] = 1;
     for (i = 1; i < 4; i++) {
-        g_t64rq_bucket_mgr.f14[i] = 0;
+        g_t64rq_bucket_mgr.used_mask[i] = 0;
     }
-    g_t64rq_bucket_mgr.f10 = 0;
-    g_t64rq_bucket_mgr.f24[127].f4 = 0;
-    g_t64rq_bucket_mgr.f0 = 0;
-    g_t64rq_bucket_mgr.f4 = 1;
+    g_t64rq_bucket_mgr.active_count = 0;
+    g_t64rq_bucket_mgr.buckets[127].next_free = 0;
+    g_t64rq_bucket_mgr.gen_counter = 0;
+    g_t64rq_bucket_mgr.free_head = 1;
     return 1;
 }
 
 s32 t64rq_register_tex_single(s32 arg0) {
-    extern S85164Glob g_t64rq_bucket_mgr;
+    extern T64BucketMgrSingle g_t64rq_bucket_mgr;
 
     s32 mask;
     s32 idx;
     s32 gen;
 
     mask = os_disable_interrupts();
-    idx = g_t64rq_bucket_mgr.f04;
+    idx = g_t64rq_bucket_mgr.free_head;
     if (idx >= 0) {
-        g_t64rq_bucket_mgr.f04 = g_t64rq_bucket_mgr.arr[idx].f04;
+        g_t64rq_bucket_mgr.free_head = g_t64rq_bucket_mgr.buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    g_t64rq_bucket_mgr.f14[idx >> 5] |= 1 << (idx & 0x1F);
-    g_t64rq_bucket_mgr.arr[idx].f04 = arg0;
-    g_t64rq_bucket_mgr.arr[idx].f0c = 0;
-    g_t64rq_bucket_mgr.arr[idx].f08 = 0;
-    gen = g_t64rq_bucket_mgr.f00;
-    g_t64rq_bucket_mgr.arr[idx].f00 = idx | (gen << 8);
-    g_t64rq_bucket_mgr.f00 = gen + 1;
-    g_t64rq_bucket_mgr.f10++;
-    return g_t64rq_bucket_mgr.arr[idx].f00;
+    g_t64rq_bucket_mgr.used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    g_t64rq_bucket_mgr.buckets[idx].tex0 = arg0;
+    g_t64rq_bucket_mgr.buckets[idx].tex1 = 0;
+    g_t64rq_bucket_mgr.buckets[idx].head = 0;
+    gen = g_t64rq_bucket_mgr.gen_counter;
+    g_t64rq_bucket_mgr.buckets[idx].key = idx | (gen << 8);
+    g_t64rq_bucket_mgr.gen_counter = gen + 1;
+    g_t64rq_bucket_mgr.active_count++;
+    return g_t64rq_bucket_mgr.buckets[idx].key;
 }
 
 s32 t64rq_register_tex_dual(s32 arg0, s32 arg1) {
-    extern S80124858 g_t64rq_bucket_mgr;
+    extern T64BucketMgrDual g_t64rq_bucket_mgr;
 
     s32 mask = os_disable_interrupts();
-    s32 idx = g_t64rq_bucket_mgr.f04;
+    s32 idx = g_t64rq_bucket_mgr.free_head;
 
     if (idx >= 0) {
-        g_t64rq_bucket_mgr.f04 = g_t64rq_bucket_mgr.ents[idx].f04;
+        g_t64rq_bucket_mgr.free_head = g_t64rq_bucket_mgr.buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    g_t64rq_bucket_mgr.bits[idx >> 5] |= 1 << (idx & 0x1F);
-    g_t64rq_bucket_mgr.ents[idx].f04 = arg0;
-    g_t64rq_bucket_mgr.ents[idx].f0c = arg1;
-    g_t64rq_bucket_mgr.ents[idx].f08 = 0;
-    g_t64rq_bucket_mgr.ents[idx].f00 = idx | (g_t64rq_bucket_mgr.f00++ << 8);
-    g_t64rq_bucket_mgr.f10++;
-    return g_t64rq_bucket_mgr.ents[idx].f00;
+    g_t64rq_bucket_mgr.used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    g_t64rq_bucket_mgr.buckets[idx].tex0 = arg0;
+    g_t64rq_bucket_mgr.buckets[idx].tex1 = arg1;
+    g_t64rq_bucket_mgr.buckets[idx].head = 0;
+    g_t64rq_bucket_mgr.buckets[idx].key = idx | (g_t64rq_bucket_mgr.gen_counter++ << 8);
+    g_t64rq_bucket_mgr.active_count++;
+    return g_t64rq_bucket_mgr.buckets[idx].key;
 }
 
-static __inline__ S85300Item *get_item(S85300 *base, u32 idx) {
-    return &base->items[idx];
+static __inline__ T64TexBucketUnreg *get_item(T64BucketMgrUnreg *base, u32 idx) {
+    return &base->buckets[idx];
 }
 
 void t64rq_unregister_tex_handle(s32 arg0) {
-    extern S85300 g_t64rq_bucket_mgr;
+    extern T64BucketMgrUnreg g_t64rq_bucket_mgr;
 
     u32 idx;
-    S85300 *base;
-    S85300Item *item;
+    T64BucketMgrUnreg *base;
+    T64TexBucketUnreg *item;
     s32 sr;
 
     idx = arg0 & 0x7F;
     base = &g_t64rq_bucket_mgr;
     item = get_item(base, idx);
-    if (item->f0 == arg0) {
-        base->f14[idx >> 5] &= ~(1 << (item->f0 & 0x1F));
+    if (item->key == arg0) {
+        base->used_mask[idx >> 5] &= ~(1 << (item->key & 0x1F));
         sr = os_disable_interrupts();
-        item->f4 = base->f04;
-        base->f04 = idx;
-        base->f10 -= 1;
+        item->tex0 = base->free_head;
+        base->free_head = idx;
+        base->active_count -= 1;
         os_enable_interrupts(sr);
     }
 }
 
 void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
-    extern S_80124858_u4 g_t64rq_bucket_mgr;
+    extern T64BucketMgrRange g_t64rq_bucket_mgr;
 
-    S_80124858_u4 *g = &g_t64rq_bucket_mgr;
-    Node16 *p = g->nodes;
-    Node16 *first = NULL;
+    T64BucketMgrRange *g = &g_t64rq_bucket_mgr;
+    T64TexBucketRange *p = g->buckets;
+    T64TexBucketRange *first = NULL;
     s32 head = -1;
     s32 i = 0;
 
     do {
-        if (g->bits[i >> 5] & (1 << (i & 31))) {
-            u32 v = p->f4;
+        if (g->used_mask[i >> 5] & (1 << (i & 31))) {
+            u32 v = p->tex0;
             if (v >= arg0 && v < arg1) {
-                p->f4 = head;
+                p->tex0 = head;
                 head = i;
-                p->f0 |= 0xFF;
-                g->bits[i >> 5] &= ~(1 << (i & 31));
+                p->key |= 0xFF;
+                g->used_mask[i >> 5] &= ~(1 << (i & 31));
                 if (first == NULL) {
                     first = p;
                 }
-                g_t64rq_bucket_mgr.count--;
+                g_t64rq_bucket_mgr.active_count--;
             }
         }
         i++;
@@ -399,119 +394,119 @@ void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
     } while (i < 128);
     if (head >= 0) {
         s32 irq = os_disable_interrupts();
-        first->f4 = g->head;
-        g->head = head;
+        first->tex0 = g->free_head;
+        g->free_head = head;
         os_enable_interrupts(irq);
     }
 }
 
-void t64rq_enqueue_skinned_part(Obj8548c *arg0, Arg1_8548c *arg1, s32 arg2) {
-    extern Global8548c g_t64rq_bucket_mgr;
-    extern Node8548c g_t64rq_render_node_pool[];
+void t64rq_enqueue_skinned_part(SkinnedPartObj *arg0, SkinnedRenderCtx *arg1, s32 arg2) {
+    extern T64BucketMgrSkinned g_t64rq_bucket_mgr;
+    extern T64SkinnedNode g_t64rq_render_node_pool[];
 
-    Global8548c *g = &g_t64rq_bucket_mgr;
-    Sub8548cA *sub = arg0->unk_c8;
+    T64BucketMgrSkinned *g = &g_t64rq_bucket_mgr;
+    SkinnedMeshPartList *sub = arg0->part_list;
     s32 count = sub->count;
-    Elem8548c *elem;
-    Bucket8548c *bucket;
-    Node8548c *node;
+    SkinnedSubElem *elem;
+    T64SkinnedBucket *bucket;
+    T64SkinnedNode *node;
 
-    if ((arg0->flags & 8) && (sub->list1 != NULL) && (arg1->unk_48 != 0)) {
-        elem = (Elem8548c *)sub->list1;
+    if ((arg0->flags & 8) && (sub->list1 != NULL) && (arg1->vtx_seg_base != 0)) {
+        elem = (SkinnedSubElem *)sub->list1;
     } else {
-        elem = (Elem8548c *)arg0->unk_c8->list0;
+        elem = (SkinnedSubElem *)arg0->part_list->list0;
     }
     while (1) {
         s32 idx;
         if (--count == -1) {
             break;
         }
-        idx = *(s32 *)((u8 *)elem->ptr_08 + 8);
+        idx = *(s32 *)((u8 *)elem->mat_ptr + 8);
         bucket = &g->buckets[0];
         if (idx >= 0) {
-            s32 *tbl = arg0->unk_ac;
+            s32 *tbl = arg0->tex_handle_tbl;
             if (tbl != NULL) {
                 s32 key = tbl[idx];
                 s32 off = ((key & 0x7F) * 0x10) + 0x24;
-                bucket = (Bucket8548c *)((u8 *)g + off);
+                bucket = (T64SkinnedBucket *)((u8 *)g + off);
                 if (key != bucket->key) {
                     RE2_BREAK0();
                 }
             }
         }
-        node = &g_t64rq_render_node_pool[g->count++];
+        node = &g_t64rq_render_node_pool[g->node_count++];
         node->next = bucket->head;
         bucket->head = node;
-        node->unk_00 = elem;
-        node->unk_08 = arg1;
-        node->unk_0c = arg0->unk_68;
-        if ((arg0->flags & 8) && (arg0->unk_c8->list1 != NULL) && (arg1->unk_48 != 0)) {
-            node->unk_10 = arg1->unk_48 + (elem->unk_0c * 0x10);
+        node->sub_elem = elem;
+        node->light_ctx = arg1;
+        node->mtx_ptr = arg0->mtx_data;
+        if ((arg0->flags & 8) && (arg0->part_list->list1 != NULL) && (arg1->vtx_seg_base != 0)) {
+            node->seg6_addr = arg1->vtx_seg_base + (elem->vtx_off_idx * 0x10);
         } else {
-            node->unk_10 = 0;
+            node->seg6_addr = 0;
         }
-        if ((u32)(arg0->unk_cc - 1) < 0xFFFFFFFEU) {
-            node->unk_14 = g_t64rq_cur_draw_flags | 0x10;
+        if ((u32)(arg0->prim_color - 1) < 0xFFFFFFFEU) {
+            node->draw_flags = g_t64rq_cur_draw_flags | 0x10;
         } else {
-            node->unk_14 = g_t64rq_cur_draw_flags;
+            node->draw_flags = g_t64rq_cur_draw_flags;
         }
-        node->unk_18 = arg2;
+        node->sort_key = arg2;
         elem++;
     }
 }
 
-void t64rq_enqueue_static_model(S_arg0 *arg0) {
-    extern RenderMgr g_t64rq_bucket_mgr;
-    extern RenderNode g_t64rq_render_node_pool[];
+void t64rq_enqueue_static_model(StaticModelObj *arg0) {
+    extern T64BucketMgrStatic g_t64rq_bucket_mgr;
+    extern T64StaticNode g_t64rq_render_node_pool[];
 
-    RenderMgr *mgr = &g_t64rq_bucket_mgr;
+    T64BucketMgrStatic *mgr = &g_t64rq_bucket_mgr;
     s32 flag0 = g_t64rq_cur_draw_flags;
-    GroupHdr *hdr = arg0->f60;
+    MeshGroupHdr *hdr = arg0->group_hdr;
     s32 flag1 = flag0 | 0x10;
     s32 n = hdr->count;
-    SubElem *sub = hdr->items;
+    MeshSubElem *sub = hdr->items;
 
     while (1) {
         s32 idx;
-        Bucket10 *bkt;
-        RenderNode *node;
+        T64StaticBucket *bkt;
+        T64StaticNode *node;
 
         if (--n == -1) {
             break;
         }
-        idx = sub->f8->f8;
+        idx = sub->mat_info->tex_idx;
         bkt = &mgr->buckets[0];
-        if (idx >= 0 && arg0->f44 != NULL) {
-            bkt = &mgr->buckets[arg0->f44[idx] & 0x7F];
+        if (idx >= 0 && arg0->tex_handle_tbl != NULL) {
+            bkt = &mgr->buckets[arg0->tex_handle_tbl[idx] & 0x7F];
         }
-        node = &g_t64rq_render_node_pool[mgr->count++];
-        node->f4 = bkt->head;
+        node = &g_t64rq_render_node_pool[mgr->node_count++];
+        node->next = bkt->head;
         bkt->head = node;
-        node->f0 = sub;
-        node->f8 = arg0;
-        node->fC = arg0;
-        node->f10 = 0;
-        if ((u32)(arg0->f64 - 1) < 0xFFFFFFFEU) {
-            node->f14 = flag1;
+        node->sub_elem = sub;
+        node->light_ctx = arg0;
+        node->model_obj = arg0;
+        node->seg6_addr = 0;
+        if ((u32)(arg0->prim_color - 1) < 0xFFFFFFFEU) {
+            node->draw_flags = flag1;
         } else {
-            node->f14 = flag0;
+            node->draw_flags = flag0;
         }
         sub++;
     }
 }
 
 void t64rq_begin_frame_queues(void) {
-    extern S_80124858_u7 g_t64rq_bucket_mgr;
+    extern T64BucketMgrClear g_t64rq_bucket_mgr;
 
-    S_Elem *var_a2;
+    T64BucketHeadClear *var_a2;
     s32 var_a1;
 
     g_t64rq_render_pass_count = 2;
-    g_t64rq_bucket_mgr.unk8 = 0;
-    var_a2 = g_t64rq_bucket_mgr.arr;
+    g_t64rq_bucket_mgr.node_count = 0;
+    var_a2 = g_t64rq_bucket_mgr.buckets;
     var_a1 = 0x7F;
     do {
-        var_a2->unk8 = 0;
+        var_a2->head = 0;
         var_a1 -= 1;
         var_a2 += 1;
     } while (var_a1 != -1);
@@ -524,17 +519,17 @@ void t64rq_begin_frame_queues(void) {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 void t64rq_flush_display_lists(void) {
-    extern RenderMgr_u8 g_t64rq_bucket_mgr;
+    extern T64BucketMgrDraw g_t64rq_bucket_mgr;
 
-    GlobalC76B0 *g = &g_game_state;
-    RenderMgr_u8 *mgr = &g_t64rq_bucket_mgr;
-    Glob131550 *g13 = &g_gfx_camera_state;
+    GameStateGdl *g = &g_game_state;
+    T64BucketMgrDraw *mgr = &g_t64rq_bucket_mgr;
+    GfxCameraState *g13 = &g_gfx_camera_state;
     s32 count;
     LightGroup *cur_lights = NULL;
     s32 cur_flip = 0;
     s32 lit_state;
     s32 prim_mode = 0;
-    RenderNode_u8 *node;
+    T64DrawNode *node;
     s32 pass;
 
     node = mgr->buckets[0].head;
@@ -552,7 +547,7 @@ void t64rq_flush_display_lists(void) {
         EMIT(0xD7000000, 0);
         EMIT(0xFC327E64, 0x55FEFB7D);
         EMIT(0xD9D0F9FA, 0);
-        if (g13->f1E0 != 0) {
+        if (g13->fog_enabled != 0) {
             EMIT(0xD9FFFFFF, 0x00220405);
             EMIT(0xE200001C, 0x00552230);
         } else {
@@ -620,12 +615,12 @@ void t64rq_flush_display_lists(void) {
 
         EMIT(0xD9D0F9FA, 0);
         if (pass == 0) {
-            if (g13->f228 != 0) {
+            if (g13->unlit_mode != 0) {
                 EMIT(0xFC6278C4, 0xFFF3FFFF);
             } else {
                 EMIT(0xFC127E24, 0xFFFFF3F9);
             }
-            if (g13->f1E0 != 0) {
+            if (g13->fog_enabled != 0) {
                 EMIT(0xD9FFFFFF, 0x00220405);
                 EMIT(0xE200001C, 0x00552230);
             } else {
@@ -633,12 +628,12 @@ void t64rq_flush_display_lists(void) {
                 EMIT(0xE200001C, 0x0F0A4000);
             }
         } else {
-            if (g13->f228 != 0) {
+            if (g13->unlit_mode != 0) {
                 EMIT(0xFC6278C4, 0xFFF3FFFF);
             } else {
                 EMIT(0xFC127E24, 0xFFFFF3F9);
             }
-            if (g13->f1E0 != 0) {
+            if (g13->fog_enabled != 0) {
                 EMIT(0xD9FFFFFF, 0x00220405);
             } else {
                 EMIT(0xD9FFFFFF, 0x00220404);
@@ -650,7 +645,7 @@ void t64rq_flush_display_lists(void) {
             u32 *mask_ptr;
             u32 cur_mask;
             u32 bit;
-            Bucket10_u8 *bkt;
+            T64DrawBucket *bkt;
             count = 0x7E;
             cur_mask = mgr->mask[0];
             mask_ptr = &mgr->mask[1];
@@ -666,15 +661,15 @@ void t64rq_flush_display_lists(void) {
                 cur_mask = *mask_ptr++;
             }
             if (cur_mask & bit) {
-                RenderNode_u8 *rn = bkt->head;
+                T64DrawNode *rn = bkt->head;
                 if (rn != NULL) {
                     s32 clamp;
                     u32 cmd_db02 = 0xDB020000;
-                    Tex856f0 *tex;
+                    T64TexHeader *tex;
                     s32 tex_cnt;
                     if (rn->flags & 2) {
                         clamp = 0;
-                        if (((u32)g13 << 1) & 1U) { g13->f228 = 1; }
+                        if (((u32)g13 << 1) & 1U) { g13->unlit_mode = 1; }
                     } else {
                         clamp = 2;
                     }
@@ -885,7 +880,7 @@ void t64rq_flush_display_lists(void) {
                                 lit_state = lit;
                                 if (lit != 0) {
                                     EMIT(0xD9FFFFFF, 0x20000);
-                                    if (g13->f228 != 0) {
+                                    if (g13->unlit_mode != 0) {
                                         EMIT(0xFC6278C4, 0xFFF3FFFF);
                                     } else {
                                         EMIT(0xFC127E24, 0xFFFFF3F9);
@@ -933,7 +928,7 @@ void t64rq_flush_display_lists(void) {
                         if (tex_cnt == 2) {
                             EMIT(0xE7000000, 0);
                             EMIT(0xE3000A01, 0);
-                            if (g13->f228 != 0) {
+                            if (g13->unlit_mode != 0) {
                                 EMIT(0xFC6278C4, 0xFFF3FFFF);
                             } else {
                                 EMIT(0xFC127E24, 0xFFFFF3F9);
@@ -949,10 +944,10 @@ void t64rq_flush_display_lists(void) {
         }
         pass++;
     }
-    if (((u32)pass << 1) & 1U) { g13->f228 = pass; }
+    if (((u32)pass << 1) & 1U) { g13->unlit_mode = pass; }
 }
 
-u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4 *arg4) {
+u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, TexSetOutDims *arg4) {
     u32 cur;
     u16 *p;
     u32 *out1;
@@ -971,8 +966,8 @@ u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4
     cnt1 = *p++;
     cnt2 = *p++;
     if (arg4 != NULL) {
-        arg4->f5C = cnt1;
-        arg4->f5E = cnt2;
+        arg4->tex_count = cnt1;
+        arg4->variant_count = cnt2;
     }
     if (cnt1 == 0) {
         *arg1 = 0;
@@ -1032,7 +1027,7 @@ u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4
     return (cur + 7) & ~7;
 }
 
-u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_8769c *arg4) {
+u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, TexSetOutDims *arg4) {
     u32 cur;
     u16 *p;
     u16 *p2;
@@ -1055,8 +1050,8 @@ u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_
         return t64rq_load_texture_set(cur, arg1, arg2, arg3, arg4);
     }
     if (arg4 != NULL) {
-        arg4->f5C = cnt;
-        arg4->f5E = typ;
+        arg4->tex_count = cnt;
+        arg4->variant_count = typ;
     }
     if (cnt == 0) {
         *arg1 = 0;
@@ -1099,15 +1094,15 @@ u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_
     return (cur + 7) & ~7;
 }
 
-s32 t64rq_validate_mesh_tex_ids(S_arg0_u11 *arg0, s32 arg1) {
+s32 t64rq_validate_mesh_tex_ids(MeshValidateObj *arg0, s32 arg1) {
     s32 max_v = 0;
-    S_4C *p4c = arg0->f4C;
+    MeshModelData *p4c = arg0->model_data;
     s32 n_grp = p4c->count;
-    GroupElem *grp = p4c->groups;
+    MeshGroupEntry *grp = p4c->groups;
     s32 hits = 0;
     s32 thresh;
     s32 n_sub;
-    SubElem *sub;
+    MeshSubElem *sub;
 
     if (arg1 < 0) {
         thresh = -1;
@@ -1121,17 +1116,17 @@ s32 t64rq_validate_mesh_tex_ids(S_arg0_u11 *arg0, s32 arg1) {
         sub = grp->items;
         n_sub = grp->count;
         while (1) {
-            NodeSub *ns;
+            MeshMatInfo *ns;
             if (--n_sub == -1) {
                 break;
             }
-            ns = sub->f8;
-            if (ns->f8 >= thresh) {
+            ns = sub->mat_info;
+            if (ns->tex_idx >= thresh) {
                 hits++;
-                ns->f8 = -1;
+                ns->tex_idx = -1;
             }
-            if (max_v < ns->f8) {
-                max_v = ns->f8;
+            if (max_v < ns->tex_idx) {
+                max_v = ns->tex_idx;
             }
             sub++;
         }

@@ -2,14 +2,14 @@
 #include "types.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 addr_or_size;
+    s32 rom_addr;
+    s32 size_or_addr;
 } DmaReq;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 dram_addr;
+    s32 rom_addr;
+    s32 size;
 } DmaEntry;
 
 extern u16 g_auddma_hw_req_count;
@@ -41,9 +41,9 @@ void auddma_service_queue_cb(void) {
         for (i = 0; i < g_auddma_pending_count; i++) {
             g_auddma_hw_req_bytes += 0xC;
             g_auddma_hw_buf_ptr = auddma_callback_fn(g_auddma_hw_buf_ptr, g_auddma_hw_req_bytes);
-            g_auddma_hw_req_list[g_auddma_hw_req_count].f4 = g_auddma_pending_queue[i].f4;
-            g_auddma_hw_req_list[g_auddma_hw_req_count].f0 = g_auddma_pending_queue[i].f8;
-            g_auddma_hw_req_list[g_auddma_hw_req_count++].f8 = g_auddma_pending_queue[i].f0;
+            g_auddma_hw_req_list[g_auddma_hw_req_count].rom_addr = g_auddma_pending_queue[i].rom_addr;
+            g_auddma_hw_req_list[g_auddma_hw_req_count].addr_or_size = g_auddma_pending_queue[i].size_or_addr;
+            g_auddma_hw_req_list[g_auddma_hw_req_count++].size_or_addr = g_auddma_pending_queue[i].addr_or_size;
         }
         g_auddma_pending_count = 0;
         g_auddma_sync_pending = 1;
@@ -65,9 +65,9 @@ void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
         g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
     if (g_auddma_pending_count < 4U) {
-        g_auddma_pending_queue[g_auddma_pending_count].f0 = arg0;
-        g_auddma_pending_queue[g_auddma_pending_count].f4 = arg1;
-        g_auddma_pending_queue[g_auddma_pending_count].f8 = (arg2 + 0xF) & ~0xF;
+        g_auddma_pending_queue[g_auddma_pending_count].addr_or_size = arg0;
+        g_auddma_pending_queue[g_auddma_pending_count].rom_addr = arg1;
+        g_auddma_pending_queue[g_auddma_pending_count].size_or_addr = (arg2 + 0xF) & ~0xF;
         g_auddma_pending_count++;
         osInvalDCache(arg0, arg2);
         hwEnableIrq();
@@ -109,9 +109,9 @@ void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
         g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
     if (g_auddma_pending_count < 4) {
-        g_auddma_pending_queue[g_auddma_pending_count].f0 = arg0;
-        g_auddma_pending_queue[g_auddma_pending_count].f4 = arg1;
-        g_auddma_pending_queue[g_auddma_pending_count].f8 = (arg2 + 15) & ~15;
+        g_auddma_pending_queue[g_auddma_pending_count].dram_addr = arg0;
+        g_auddma_pending_queue[g_auddma_pending_count].rom_addr = arg1;
+        g_auddma_pending_queue[g_auddma_pending_count].size = (arg2 + 15) & ~15;
         g_auddma_pending_count++;
         osInvalDCache(arg0, arg2);
     }

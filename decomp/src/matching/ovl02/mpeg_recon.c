@@ -9,16 +9,16 @@ typedef struct {
 } LayerBase;
 typedef struct {
     u8 pad0[4];
-    u16 f4;
-    u16 f6;
-    u16 f8;
+    u16 src_width;
+    u16 src_height;
+    u16 fb_width;
     u8 padA[0x108];
-} S_80134510;
+} FmvMovieDims;
 typedef struct {
-    u16 f0;
-    u16 f2;
+    u16 clip_id;
+    u16 flags;
     u8 pad4[0x10E];
-} S_80134510_u1;
+} FmvMovieFlags;
 
 extern s32 k_mpeg_blocks_per_mb_tab[];
 extern u8 *g_mpeg_forward_ref_frame[3];
@@ -176,27 +176,27 @@ s32 mpeg_decode_next_frame(void) {
 }
 
 void mpeg_clear_pillarbox_borders(u32 *arg0) {
-    extern S_80134510 k_fmvplay_movie_table[];
+    extern FmvMovieDims k_fmvplay_movie_table[];
 
     u32 x, y;
-    s32 w = (k_fmvplay_movie_table[g_fmvplay_movie_idx].f8 - k_fmvplay_movie_table[g_fmvplay_movie_idx].f4) >> 1;
+    s32 w = (k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width - k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width) >> 1;
 
     y = 0;
     while (1) {
-        if (y >= k_fmvplay_movie_table[g_fmvplay_movie_idx].f6) {
+        if (y >= k_fmvplay_movie_table[g_fmvplay_movie_idx].src_height) {
             break;
         }
         for (x = 0; x < (u32)w; x++) {
             arg0[x] = 0;
-            arg0[x + w + k_fmvplay_movie_table[g_fmvplay_movie_idx].f4] = 0;
+            arg0[x + w + k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width] = 0;
         }
         y++;
-        arg0 += k_fmvplay_movie_table[g_fmvplay_movie_idx].f8;
+        arg0 += k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width;
     }
 }
 
 void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
-    extern S_80134510_u1 k_fmvplay_movie_table[];
+    extern FmvMovieFlags k_fmvplay_movie_table[];
 
     extern s32 g_mpeg_backward_ref_frame;
 
@@ -225,7 +225,7 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
                 g_fmvplay_vblank_next_state = 4;
             }
             {
-                s32 stop = (!(k_fmvplay_movie_table[g_fmvplay_movie_idx].f2 & 0x8000) && mpeg_check_skip_button());
+                s32 stop = (!(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x8000) && mpeg_check_skip_button());
                 if (stop) {
                     g_mpeg_skip_requested = 1;
                     while (g_fmvplay_vblank_state != 3) {

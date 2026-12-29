@@ -7,12 +7,12 @@ typedef struct {
 } SVECTOR;
 typedef struct {
     u8 pad0[0x66];
-    s16 f66;
-} Player;
+    s16 rot_y;
+} PlayerRotView;
 typedef struct {
     u8 pad0[0x18288];
-    Player *f18288;
-} GState;
+    PlayerRotView *player_actor;
+} GameStatePlayerView;
 typedef struct {
     u8 pad0[0x4];
     union {
@@ -20,43 +20,43 @@ typedef struct {
         struct { u8 b0, b1, b2, b3; } b;
     } state;
     u8 pad8[0x24];
-    s32 f2C;
+    s32 pos_y;
     u8 pad30[0x36];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[0x8];
-    s32 f70;
+    s32 rot_mtx_ptr;
     u8 pad74[0x136];
-    u16 f1AA;
+    u16 attr_flags;
     u8 pad1AC[0x36];
-    s16 f1E2;
+    s16 vel_y;
     u8 pad1E4[0x4];
-    s32 f1E8;
+    s32 anim_state;
     u8 pad1EC[0x8];
-    s16 f1F4;
+    s16 ambush_timer;
     u8 pad1F6[0x7A];
-    s16 f270;
+    s16 trigger_active;
     u8 pad272[0x4A];
-    s32 f2BC;
+    s32 route_timer;
     u8 pad2C0[0x8];
-    u16 f2C8;
+    u16 ai_flags;
     u8 pad2CA[0x4];
-    s8 f2CE;
-} Work;
+    s8 height_mode;
+} LickerCeilingAmbushWork;
 typedef struct {
     s32 vx, vy, vz, pad;
 } VECTOR;
 typedef struct {
     u8 pad0[0x1828C];
-    u8 ***f1828C;
+    u8 ***actor_list_end;
     u8 pad18290[0x17D0];
-    u32 f19A60;
-} GlobalC76B0;
+    u32 status_flags;
+} GameStateLickerUpdateView;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u2;
+} LickerSurfaceRotVec;
 typedef struct {
     s32 w[8];
 } Chunk32;
@@ -64,14 +64,14 @@ typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x2E8];
-        void (*f2E8)(void *);
+        void (*pl_attack_cb)(void *);
         u8 pad2EC[0x1750];
-        u32 f1A3C;
+        u32 difficulty_flags;
     } s18000;
 } GameState;
 typedef struct {
     u8 pad00[4];
-    s32 f04;
+    s32 state_word;
 } PlayerWork;
 typedef struct {
     s32 xy;
@@ -188,14 +188,14 @@ typedef struct {
 } LickerLabWork;
 typedef struct {
     u8 pad00[0x1A3C];
-    u32 f1A3C;
+    u32 difficulty_flags;
     u8 pad1A40[0x234];
-    s16 f1C74;
+    s16 death_facing_hemi;
 } GameStateSec18000;
 typedef struct {
     u8 pad00[0x18000];
     GameStateSec18000 s18000;
-} GameState_u4;
+} GameStateLeapView;
 typedef struct {
     u8 pad00[4];
     union {
@@ -205,15 +205,15 @@ typedef struct {
         } b;
     } state;
     u8 pad08[0x20];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x1BE];
-    s16 f1F2;
+    s16 hp;
     u8 pad1F4[0x5C];
-    void *f250;
+    void *attacker_actor;
     u8 pad254[0x1B];
-    u8 f26F;
+    u8 invuln_timer;
 } TargetWork;
 typedef struct {
     u8 pad00[4];
@@ -229,54 +229,54 @@ typedef struct {
         struct {
             u16 hi, lo;
         } u;
-    } f2C;
+    } pos_y;
     u8 pad30[0x1B0];
-    u16 f1E0;
-    s16 f1E2;
-    s16 f1E4;
+    u16 vel_fwd;
+    s16 vel_y;
+    s16 vel_side;
     u8 pad1E6[2];
     union {
         s32 w;
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f1E8;
+    } anim_state;
     u8 pad1EC[8];
-    s16 f1F4;
+    s16 hit_applied;
     u8 pad1F6[0x96];
-    u32 f28C;
+    u32 dist_to_target;
     u8 pad290[0x34];
-    TargetWork *f2C4;
-    u16 f2C8;
+    TargetWork *target_actor;
+    u16 ai_flags;
     u8 pad2CA[4];
-    s8 f2CE;
-    s8 f2CF;
+    s8 height_mode;
+    s8 blood_step;
     u8 pad2D0[8];
-    void *f2D8;
+    void *extra_cb;
     u8 pad2DC[1];
-    s8 f2DD;
-    u16 f2DE;
-    s16 f2E0;
-} Work_u4;
+    s8 accel_fwd;
+    u16 gravity_y;
+    s16 ground_y;
+} LickerLeapSlashWork;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u5;
+} LickerBloodVec;
 typedef struct {
-    SVECTOR_u5 v[4];
+    LickerBloodVec v[4];
 } Sv4;
 typedef struct {
     u8 pad0[0x2CF];
-    u8 f2CF;
+    u8 blood_step;
     u8 pad2D0[8];
-    s32 f2D8;
-} Work_u5;
+    s32 extra_cb;
+} LickerLeapBloodWork;
 typedef struct {
     u8 pad0[0x19C74];
-    s16 f19C74;
-} GlobalC76B0_u5;
+    s16 death_facing_hemi;
+} GameStateBloodAngleView;
 
 extern SVECTOR k_licker_lab_ceiling_drop_vec;
 extern s32 g_player_pos;
@@ -293,7 +293,7 @@ extern s32 g_player_state_word;
 extern Sv4 k_licker_lab_leap_blood_vec;
 
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
-extern void em_util_reset_local_rot_mtx(Work *);
+extern void em_util_reset_local_rot_mtx(LickerCeilingAmbushWork *);
 extern void camutil_rotate_vec_y_mtx(s16, s32, SVECTOR *, SVECTOR *);
 extern s32 actor_trigger_anim_sfx();
 extern s32 col_actor_vs_actor();
@@ -312,84 +312,84 @@ extern void licker_lab_update_shadow_and_blood(void *);
 extern s32 licker_lab_set_floor_hitboxes(void *);
 extern void licker_lab_set_wall_hitboxes(void *);
 extern void licker_lab_pl_attack_dispatch(void *);
-extern void actor_apply_local_vel_xz(Work_u4 *, s32);
-extern void actor_turn_toward_xz(Work_u4 *, s32, s32, s32);
-extern u32 actor_same_facing_hemi(Work_u4 *, void *);
-extern s32 em_util_step_anim_secondary(Work_u4 *, s32, s32, s32);
+extern void actor_apply_local_vel_xz(LickerLeapSlashWork *, s32);
+extern void actor_turn_toward_xz(LickerLeapSlashWork *, s32, s32, s32);
+extern u32 actor_same_facing_hemi(LickerLeapSlashWork *, void *);
+extern s32 em_util_step_anim_secondary(LickerLeapSlashWork *, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void pl_apply_damage(s32, s32);
-extern void sndmgr_queue_actor_sfx(s32, Work_u4 *);
-extern s32 licker_lab_calc_signed_angle_to_player(Work_u4 *);
+extern void sndmgr_queue_actor_sfx(s32, LickerLeapSlashWork *);
+extern s32 licker_lab_calc_signed_angle_to_player(LickerLeapSlashWork *);
 extern void licker_lab_spawn_esp_part(void *, s32, s32, s32, s32, s32, void *);
-void licker_lab_update_leap_slash_blood(Work_u5 *arg0);
+void licker_lab_update_leap_slash_blood(LickerLeapBloodWork *arg0);
 
-void licker_lab_state_ceiling_ambush(Work *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_mtx_keyframe(Work *, s32, s32, s32);
-    extern GState g_game_state;
+void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_mtx_keyframe(LickerCeilingAmbushWork *, s32, s32, s32);
+    extern GameStatePlayerView g_game_state;
 
     SVECTOR sv;
 
     switch (arg0->state.b.b2) {
     case 0:
-        arg0->f2BC = 0;
-        arg0->f270 = 0;
-        arg0->f1E8 = 0x03000000;
+        arg0->route_timer = 0;
+        arg0->trigger_active = 0;
+        arg0->anim_state = 0x03000000;
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        arg0->f2CE = 0;
-        arg0->f1E2 = 0;
-        arg0->f2C8 |= 2;
-        arg0->f1AA |= 0x4000;
+        arg0->height_mode = 0;
+        arg0->vel_y = 0;
+        arg0->ai_flags |= 2;
+        arg0->attr_flags |= 0x4000;
         arg0->state.b.b2++;
     case 1:
-        if (arg0->f270 != 0) {
-            arg0->f2CE = 5;
-            arg0->f1E8 = 0x0C000000;
-            arg0->f1F4 = -1;
-            arg0->f1AA &= ~0x4000;
+        if (arg0->trigger_active != 0) {
+            arg0->height_mode = 5;
+            arg0->anim_state = 0x0C000000;
+            arg0->ambush_timer = -1;
+            arg0->attr_flags &= ~0x4000;
             arg0->state.b.b2++;
         }
         break;
     case 2:
-        arg0->f1E2 += 0x48;
-        arg0->f2C += arg0->f1E2;
+        arg0->vel_y += 0x48;
+        arg0->pos_y += arg0->vel_y;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
-            arg0->f1E8 = 0x0D000000;
+            arg0->anim_state = 0x0D000000;
             arg0->state.b.b2++;
         }
         break;
     case 3:
         sv = k_licker_lab_ceiling_drop_vec;
-        arg0->f2C += 0xA8C;
-        camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &sv, &sv);
-        g_game_state.f18288->f66 = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
+        arg0->pos_y += 0xA8C;
+        camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->rot_mtx_ptr, &sv, &sv);
+        g_game_state.player_actor->rot_y = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
         em_util_reset_local_rot_mtx(arg0);
         arg0->state.b.b2++;
     case 4:
-        arg0->f1E8 = 0x0D000000;
-        arg0->f1E2 += 0x48;
-        arg0->f2C += arg0->f1E2;
+        arg0->anim_state = 0x0D000000;
+        arg0->vel_y += 0x48;
+        arg0->pos_y += arg0->vel_y;
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        if (arg0->f2C + arg0->f1E2 + 0x48 >= 0) {
-            arg0->f1E8 = 0x0D000000;
+        if (arg0->pos_y + arg0->vel_y + 0x48 >= 0) {
+            arg0->anim_state = 0x0D000000;
             arg0->state.b.b2++;
         }
         break;
     case 5:
-        arg0->f2CE = 4;
-        arg0->f2C = 0;
+        arg0->height_mode = 4;
+        arg0->pos_y = 0;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
             arg0->state.w = 0x01000000;
         }
         break;
     }
-    arg0->f1F4++;
+    arg0->ambush_timer++;
 }
 
 void licker_lab_update(LickerLabWork *arg0) {
     extern s32 gte_rot_matrix_yxz();
     extern void camutil_rotate_vec_y();
-    extern GlobalC76B0 g_game_state;
+    extern GameStateLickerUpdateView g_game_state;
     extern SVECTOR g_licker_lab_surface_rot_delta;
 
     VECTOR sp10;
@@ -401,7 +401,7 @@ void licker_lab_update(LickerLabWork *arg0) {
 
     parts = arg0->parts;
     blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
-    if (g_game_state.f19A60 & 0x20000000) {
+    if (g_game_state.status_flags & 0x20000000) {
         return;
     }
     ((RotDeltaPair *)&g_licker_lab_surface_rot_delta)->xy = 0;
@@ -433,7 +433,7 @@ void licker_lab_update(LickerLabWork *arg0) {
     sp10.vz = parts[0].world_z;
     col_update_actor_cylinders(arg0, &sp10);
     arg0->col_slot = 0xFF;
-    for (pp = (u8 ***)g_actor_ptr_list; pp != g_game_state.f1828C; pp++) {
+    for (pp = (u8 ***)g_actor_ptr_list; pp != g_game_state.actor_list_end; pp++) {
         u8 *other = (u8 *)*pp;
         if ((u8 *)arg0 != other && (*(u32 *)other & 1)) {
             col_actor_vs_actor(other, arg0);
@@ -461,20 +461,20 @@ void licker_lab_init(LickerLabWork *arg0, s32 arg1, s32 arg2) {
     extern void gte_rot_matrix_yxz(void *, void *);
     extern GameState g_game_state;
     extern s32 g_player_actor;
-    extern SVECTOR_u2 g_licker_lab_surface_rot_delta;
+    extern LickerSurfaceRotVec g_licker_lab_surface_rot_delta;
 
     LickerPartSlot *p;
     LickerPartSlot *q;
 
     arg0->anim_state = 0x01000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
-    g_game_state.s18000.f2E8 = licker_lab_pl_attack_dispatch;
+    g_game_state.s18000.pl_attack_cb = licker_lab_pl_attack_dispatch;
     arg0->hit_flags = 0;
     arg0->invuln_timer = 0;
     arg0->hit_z = 0;
     arg0->hit_x = 0;
     arg0->flags |= 0x1C000000;
-    if (g_game_state.s18000.f1A3C & 0x20) {
+    if (g_game_state.s18000.difficulty_flags & 0x20) {
         arg0->hp = k_licker_lab_hp_easy_tbl[actor_rand_u8() & 0xF];
         if (bitflag_test(&g_common_flags, 0xA4U) != 0) {
             arg0->hp -= 0x28;
@@ -591,9 +591,9 @@ void licker_lab_ai_dispatch(void *arg0) {
     ((s32 (*)()) (&k_licker_lab_ai_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
-void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_mtx_keyframe(Work_u4 *, s32, s32, s32);
-    extern GameState_u4 g_game_state;
+void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_mtx_keyframe(LickerLeapSlashWork *, s32, s32, s32);
+    extern GameStateLeapView g_game_state;
     extern u8 g_player_actor[];
 
     static const SVECTOR init = { 0, 400, 0, 0 };
@@ -602,15 +602,15 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
 
     switch (arg0->state.b.b2) {
     case 0:
-        arg0->f1E0 = 0;
-        arg0->f1E4 = 0;
-        arg0->f1E2 = 0;
-        arg0->f2DD = 0;
-        arg0->f2DE = 0;
-        arg0->f1F4 = 0;
-        arg0->f2E0 = arg0->f2C.u.lo;
-        if (arg0->f2C8 & 2) {
-            arg0->f1E8.w = 0x06000300;
+        arg0->vel_fwd = 0;
+        arg0->vel_side = 0;
+        arg0->vel_y = 0;
+        arg0->accel_fwd = 0;
+        arg0->gravity_y = 0;
+        arg0->hit_applied = 0;
+        arg0->ground_y = arg0->pos_y.u.lo;
+        if (arg0->ai_flags & 2) {
+            arg0->anim_state.w = 0x06000300;
             arg0->state.b.b2++;
         } else {
             arg0->state.b.b2 = 2;
@@ -621,40 +621,40 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
         break;
     case 2:
     case_2:
-        arg0->f2CE = 3;
-        arg0->f2DD = -10;
-        arg0->f2DE = 0;
-        arg0->f2C8 &= ~2;
+        arg0->height_mode = 3;
+        arg0->accel_fwd = -10;
+        arg0->gravity_y = 0;
+        arg0->ai_flags &= ~2;
         sndmgr_queue_actor_sfx(8, arg0);
         arg0->state.b.b2++;
     case 3:
         arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x17, 0, 0);
-        actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 6);
+        actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 6);
         break;
     case 4:
-        arg0->f1E0 = 0x226;
-        arg0->f1E2 = -0xF5;
-        arg0->f2DD = -8;
-        arg0->f2DE = 0x23;
-        arg0->f2C.l -= 0x72F;
-        arg0->f2C8 |= 0x200;
+        arg0->vel_fwd = 0x226;
+        arg0->vel_y = -0xF5;
+        arg0->accel_fwd = -8;
+        arg0->gravity_y = 0x23;
+        arg0->pos_y.l -= 0x72F;
+        arg0->ai_flags |= 0x200;
         arg0->state.b.b2++;
     case 5:
         arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x18, 0, 0);
-        actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x20);
-        if (arg0->f2C4->f26F == 0 && (u32)(arg0->f1E8.b.b1 - 0xB) < 4U) {
-            if ((u32)(licker_lab_calc_signed_angle_to_player(arg0) + 0xC7) < 0x38FU && arg0->f28C < 0x898U && arg0->f1F4 == 0) {
-                arg0->f2D8 = licker_lab_update_leap_slash_blood;
-                arg0->f2CF = 0;
-                arg0->f1F4 = 1;
-                arg0->f2C4->f250 = arg0;
+        actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x20);
+        if (arg0->target_actor->invuln_timer == 0 && (u32)(arg0->anim_state.b.b1 - 0xB) < 4U) {
+            if ((u32)(licker_lab_calc_signed_angle_to_player(arg0) + 0xC7) < 0x38FU && arg0->dist_to_target < 0x898U && arg0->hit_applied == 0) {
+                arg0->extra_cb = licker_lab_update_leap_slash_blood;
+                arg0->blood_step = 0;
+                arg0->hit_applied = 1;
+                arg0->target_actor->attacker_actor = arg0;
                 pad_rumble_add_small(0xA, 0);
                 pad_rumble_add_ramp(0x16, 0xFF, 0x32, 3);
                 pad_rumble_add_ramp(0xC, 0x37, 0x28, 0x16);
-                pl_apply_damage(arg0->f2C4->f1F2 >= 0x6F ? 0x64 : 0x50, 0);
+                pl_apply_damage(arg0->target_actor->hp >= 0x6F ? 0x64 : 0x50, 0);
                 sndmgr_queue_actor_sfx(0xA, arg0);
-                t = arg0->f2C4;
-                if (t->f1F2 < 0) {
+                t = arg0->target_actor;
+                if (t->hp < 0) {
                     s32 off1 = 0x18000;
                     s32 mask1 = 0x04000100;
                     u8 *base_g;
@@ -662,32 +662,32 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
                     u32 v;
                     s32 *p1134;
                     if (((u32)arg0 << 1) & 1U) { s32 u0 = *((s32 *)g_player_actor + 2); s32 u1 = *((s32 *)g_player_actor + 3); s32 u2 = *((s32 *)g_player_actor + 4); s32 u3 = *((s32 *)g_player_actor + 5); t = (TargetWork *)(off1 + mask1 + (u0 + u1 + u2 + u3) + (u0 ^ u3)); }
-                    t->f1F2 = -1;
+                    t->hp = -1;
                     p1134 = &g_player_state_word;
                     base_g = (u8 *)((u32)&g_game_state | (((u32)arg0 << 2) & 1U));
                     gs = (GameStateSec18000 *)(base_g + off1);
-                    v = gs->f1A3C;
+                    v = gs->difficulty_flags;
                     *p1134 = 0x03000000;
-                    gs->f1A3C = v | mask1;
-                    gs->f1C74 = actor_same_facing_hemi(arg0, g_player_actor) & 0xFF;
+                    gs->difficulty_flags = v | mask1;
+                    gs->death_facing_hemi = actor_same_facing_hemi(arg0, g_player_actor) & 0xFF;
                 } else {
-                    if (t->f1F2 < 0x28) {
-                        t->f1F2 = 0x28;
+                    if (t->hp < 0x28) {
+                        t->hp = 0x28;
                     }
-                    arg0->f2C4->state.w = 0x02020000;
-                    arg0->f2C4->state.b.b1 += actor_same_facing_hemi(arg0, g_player_actor);
+                    arg0->target_actor->state.w = 0x02020000;
+                    arg0->target_actor->state.b.b1 += actor_same_facing_hemi(arg0, g_player_actor);
                 }
             }
         }
         break;
     case 6:
-        arg0->f1E8.w = 0x181C0000;
-        if (arg0->f2E0 - 0x60F < arg0->f2C.l) {
-            arg0->f2DD = -0x3C;
-            arg0->f1E2 = 0;
-            arg0->f2DE = 0;
-            arg0->f2C.l = arg0->f2E0;
-            arg0->f2C8 &= ~0x200;
+        arg0->anim_state.w = 0x181C0000;
+        if (arg0->ground_y - 0x60F < arg0->pos_y.l) {
+            arg0->accel_fwd = -0x3C;
+            arg0->vel_y = 0;
+            arg0->gravity_y = 0;
+            arg0->pos_y.l = arg0->ground_y;
+            arg0->ai_flags &= ~0x200;
             arg0->state.b.b2++;
         } else {
             break;
@@ -699,31 +699,31 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
         break;
     }
 
-    arg0->f2C.l += arg0->f1E2;
+    arg0->pos_y.l += arg0->vel_y;
     actor_apply_local_vel_xz(arg0, 0);
-    arg0->f1E0 += (s8)arg0->f2DD;
-    arg0->f1E2 += arg0->f2DE;
-    if ((s16)arg0->f1E0 < 0) {
-        arg0->f2DD = 0;
-        arg0->f1E0 = 0;
+    arg0->vel_fwd += (s8)arg0->accel_fwd;
+    arg0->vel_y += arg0->gravity_y;
+    if ((s16)arg0->vel_fwd < 0) {
+        arg0->accel_fwd = 0;
+        arg0->vel_fwd = 0;
     }
 }
 
-void licker_lab_update_leap_slash_blood(Work_u5 *arg0) {
+void licker_lab_update_leap_slash_blood(LickerLeapBloodWork *arg0) {
     extern void camutil_rotate_vec_y(s32, void *, void *);
-    extern GlobalC76B0_u5 g_game_state;
+    extern GameStateBloodAngleView g_game_state;
     extern s32 g_player_actor;
 
     Sv4 buf = k_licker_lab_leap_blood_vec;
 
-    if (!(arg0->f2CF & 1)) {
+    if (!(arg0->blood_step & 1)) {
         if (((u32)arg0 << 1) & 1U) {
-            arg0->f2CF = 0;
+            arg0->blood_step = 0;
         }
-        camutil_rotate_vec_y((g_game_state.f19C74 << 27) >> 16, &buf.v[arg0->f2CF >> 1], &buf.v[arg0->f2CF >> 1]);
-        licker_lab_spawn_esp_part(&g_player_actor, 0, 2, 0x2400, 0, 0, &buf.v[arg0->f2CF >> 1]);
+        camutil_rotate_vec_y((g_game_state.death_facing_hemi << 27) >> 16, &buf.v[arg0->blood_step >> 1], &buf.v[arg0->blood_step >> 1]);
+        licker_lab_spawn_esp_part(&g_player_actor, 0, 2, 0x2400, 0, 0, &buf.v[arg0->blood_step >> 1]);
     }
-    if (++arg0->f2CF == 7) {
-        arg0->f2D8 = 0;
+    if (++arg0->blood_step == 7) {
+        arg0->extra_cb = 0;
     }
 }

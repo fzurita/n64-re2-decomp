@@ -5,38 +5,38 @@
 #include "ijg_v5/jpeglib.h"
 
 typedef struct {
-    void (*fn0)(void *);
-    void (*fn4)(void *, s32);
+    void (*error_exit)(void *);
+    void (*emit_message)(void *, s32);
     u8 pad8[0xC];
-    s32 f14;
-} Vtable;
+    s32 msg_code;
+} JpegErrVtable;
 typedef struct {
     u8 pad0[0x50];
-    s32 f50;
-} Sub174;
+    s32 saw_SOI;
+} JpegMarkerState;
 typedef struct {
-    Vtable *vt;
+    JpegErrVtable *err;
     u8 pad4[0x20];
-    s32 f24;
+    s32 jpeg_color_space;
     u8 pad28[0x8C];
-    u8 fB4[0x10];
-    u8 fC4[0x10];
-    u8 fD4[0x10];
+    u8 arith_dc_L[0x10];
+    u8 arith_dc_U[0x10];
+    u8 arith_ac_K[0x10];
     u8 padE4[0x4];
-    s32 fE8;
-    s32 fEC;
-    u8 fF0;
+    s32 restart_interval;
+    s32 saw_JFIF_marker;
+    u8 density_unit;
     u8 padF1;
-    s16 fF2;
-    s16 fF4;
+    s16 X_density;
+    s16 Y_density;
     u8 padF6[0x2];
-    s32 fF8;
-    u8 fFC;
+    s32 saw_Adobe_marker;
+    u8 Adobe_transform;
     u8 padFD[0x3];
-    s32 f100;
+    s32 CCIR601_sampling;
     u8 pad104[0x70];
-    Sub174 *f174;
-} Obj2aee0;
+    JpegMarkerState *marker;
+} JpegDecompSoi;
 typedef enum {			/* JPEG marker codes */
   M_SOF0  = 0xc0,
   M_SOF1  = 0xc1,
@@ -124,30 +124,30 @@ read_restart_marker (j_decompress_ptr cinfo);
 METHODDEF void
 reset_marker_reader (j_decompress_ptr cinfo);
 
-void jdmarker_get_soi(Obj2aee0 *arg0) {
+void jdmarker_get_soi(JpegDecompSoi *arg0) {
     s32 i;
 
-    arg0->vt->f14 = 0x5E;
-    arg0->vt->fn4(arg0, 1);
-    if (arg0->f174->f50 != 0) {
-        arg0->vt->f14 = 0x35;
-        arg0->vt->fn0(arg0);
+    arg0->err->msg_code = 0x5E;
+    arg0->err->emit_message(arg0, 1);
+    if (arg0->marker->saw_SOI != 0) {
+        arg0->err->msg_code = 0x35;
+        arg0->err->error_exit(arg0);
     }
     for (i = 0; i < 0x10; i++) {
-        arg0->fB4[i] = 0;
-        arg0->fC4[i] = 1;
-        arg0->fD4[i] = 5;
+        arg0->arith_dc_L[i] = 0;
+        arg0->arith_dc_U[i] = 1;
+        arg0->arith_ac_K[i] = 5;
     }
-    arg0->fF2 = 1;
-    arg0->fF4 = 1;
-    arg0->fE8 = 0;
-    arg0->f24 = 0;
-    arg0->f100 = 0;
-    arg0->fEC = 0;
-    arg0->fF0 = 0;
-    arg0->fF8 = 0;
-    arg0->fFC = 0;
-    arg0->f174->f50 = 1;
+    arg0->X_density = 1;
+    arg0->Y_density = 1;
+    arg0->restart_interval = 0;
+    arg0->jpeg_color_space = 0;
+    arg0->CCIR601_sampling = 0;
+    arg0->saw_JFIF_marker = 0;
+    arg0->density_unit = 0;
+    arg0->saw_Adobe_marker = 0;
+    arg0->Adobe_transform = 0;
+    arg0->marker->saw_SOI = 1;
 }
 
 #define JPEG_INTERNALS

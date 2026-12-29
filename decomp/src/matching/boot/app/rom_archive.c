@@ -19,7 +19,7 @@ typedef struct {
     u8 pad[0x19a5c];
     u32 flags;
 } GameState4c6c;
-typedef struct { s32 off; s32 len; } Entry4c9c;
+typedef struct { s32 off; s32 len; } RomArchiveEntry;
 typedef struct FileEntry {
     s32 off;
     s32 size;
@@ -161,11 +161,11 @@ void rom_voice_state_finish(void) {
 
 s32 rom_archive_get_unpacked_size(s32 arg0) {
     extern void romdma_read_sync_swapped_args(s32, void *, s32);
-    extern Entry4c9c *g_rom_archive_entries;
+    extern RomArchiveEntry *g_rom_archive_entries;
     extern s32 g_rom_archive_rom_base;
 
     s32 buf[2];
-    Entry4c9c *e = (Entry4c9c *)((u32)(arg0 * 8) + (u32)g_rom_archive_entries);
+    RomArchiveEntry *e = (RomArchiveEntry *)((u32)(arg0 * 8) + (u32)g_rom_archive_entries);
     s32 base = g_rom_archive_rom_base + e->off;
     s32 len = e->len;
     if (len == 0) return 0;

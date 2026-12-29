@@ -482,7 +482,7 @@ typedef struct {
     u8 air_flag;
     u8 pad2[5];
     s8 sub_flag_7;
-    s8 f8;
+    s8 ground_flag;
     u8 pad9[2];
     u8 status_bits;
     u8 padC[9];
@@ -2259,7 +2259,7 @@ void cerberus_damage_hit_init(CerberusAttackActor *arg0, s32 arg1, s32 arg2) {
         arg0->move_spd = 0xF0;
         cerberus_set_hurtbox_size(arg0, 0);
     }
-    sub->f8 = 0;
+    sub->ground_flag = 0;
     arg0->anim_state = 0x11000700;
     *((s8 *)arg0 + 0x2BF) = 1;
     arg0->aux_counter = 0x200;

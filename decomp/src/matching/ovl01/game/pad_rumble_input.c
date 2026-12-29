@@ -17,18 +17,18 @@ typedef struct {
 } PadHandle;
 typedef struct {
     u8 pad_0[0x1820E];
-    u8 f_1820E;
-    u8 f_1820F;
-    u8 f_18210;
-    u8 f_18211;
+    u8 p1_btn_hi;
+    u8 p1_btn_lo;
+    u8 p1_stick_x;
+    u8 p1_stick_y;
     u8 pad_18212[0x18232 - 0x18212];
-    u8 f_18232;
-    u8 f_18233;
-    u8 f_18234;
-    u8 f_18235;
+    u8 p2_btn_hi;
+    u8 p2_btn_lo;
+    u8 p2_stick_x;
+    u8 p2_stick_y;
     u8 pad_18236[0x2148E - 0x18236];
-    u8 f_2148E;
-} S_800c76b0;
+    u8 control_mode;
+} GameStatePadPoll;
 typedef union {
     u32 l;
     struct {
@@ -38,92 +38,92 @@ typedef union {
 } U32Split;
 typedef struct {
     u8 pad0[0x1820E];
-    u8 f1820E;
-    u8 f1820F;
-    s8 f18210;
-    s8 f18211;
+    u8 p1_btn_hi;
+    u8 p1_btn_lo;
+    s8 p1_stick_x;
+    s8 p1_stick_y;
     u8 pad18212[0x20];
-    u8 f18232;
-    u8 f18233;
+    u8 p2_btn_hi;
+    u8 p2_btn_lo;
     u8 pad18234[0x20];
-    U32Split f18254;
-    U32Split f18258;
-    u16 f1825C;
-    u16 f1825E;
-    u16 f18260;
-    u16 f18262;
-    u32 f18264;
-    u32 f18268;
-    u32 f1826C;
+    U32Split raw_held;
+    U32Split raw_trig;
+    u16 p1_raw_held;
+    u16 p1_raw_trig;
+    u16 p2_raw_held;
+    u16 p2_raw_trig;
+    u32 mapped_held;
+    u32 mapped_trig;
+    u32 mapped_prev;
     u8 pad18270[0x17CC];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x1C];
-    u32 f19A5C;
-    u32 f19A60;
+    u32 game_flags;
+    u32 status_flags;
     u8 pad19A64[0x74F2];
-    u16 f20F56;
-} GlobalC76B0;
+    u16 demo_frame_idx;
+} GameStatePadUpdate;
 typedef struct {
     u8 pad0[0xD00C];
-    u8 fD00C;
-    u8 fD00D;
-    u8 fD00E;
-    u8 fD00F;
-} GlobalFE288;
+    u8 demo_flag0;
+    u8 demo_flag1;
+    u8 demo_flag2;
+    u8 demo_flag3;
+} MsgWorkDemo;
 typedef struct {
     u8 pad0[0x7C];
-    u16 f7C;
+    u16 demo_len;
     u8 pad7E[8];
-    u16 f86[1];
-} Struct131780;
+    u16 demo_inputs[1];
+} GameLoopDemoCtrl;
 typedef struct {
     u8 pad0[8];
-    u32 f8;
-    u8 fC;
-    u8 fD;
+    u32 repeat_mask;
+    u8 repeat_delay;
+    u8 repeat_rate;
     u8 padE[0xC1];
-    u8 fCF;
-} StructE9174;
+    u8 demo_skip_flag;
+} ScreenFadePadCtrl;
 typedef struct {
     u8 pad[8];
-    s32 unk8;
-    s16 unkC;
-} Struct_800e9174;
+    s32 repeat_mask;
+    s16 repeat_cfg;
+} ScreenFadeRepeatCfg;
 typedef struct {
-    s8 unk0;
-    s8 unk1;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} S_8010bfa0;
-typedef struct GlobalStruct_D_8010bfa4 {
-    u8 f_0x0;
-    s8 f_0x1;
-    u16 f_0x2;
-    s16 f_0x4;
-    u16 f_0x6;
-    u16 f_0x8;
-} GlobalStruct_D_8010bfa4;
+    s8 active;
+    s8 duty;
+    s16 delay;
+    s16 duration;
+    s16 ramp_step;
+} RumbleSmallSlot;
+typedef struct RumbleLargeSlot {
+    u8 active;
+    s8 duty;
+    u16 delay;
+    s16 duration;
+    u16 ramp_step;
+    u16 ramp_accum;
+} RumbleLargeSlot;
 typedef struct {
-    s8 f0;
+    s8 active;
     u8 pad1;
-    s16 f2;
-    s16 f4;
-    s16 f6;
-    s16 f8;
-} S_bfa4;
+    s16 delay;
+    s16 duration;
+    s16 ramp_step;
+    s16 ramp_accum;
+} RumbleRampSlot;
 typedef struct {
-    u8 unk0;
+    u8 active;
     u8 pad[9];
-} S_10;
+} RumbleResetSlot;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    u16 f02;
-    u16 f04;
-    s16 f06;
-    u16 f08;
-} S52e58;
+    u8 active;
+    u8 duty;
+    u16 delay;
+    u16 duration;
+    s16 ramp_step;
+    u16 ramp_accum;
+} RumbleStepSlot;
 
 extern s32 g_msg_choice_input_active;
 extern s32 g_pad_ring_mgr;
@@ -131,18 +131,18 @@ extern s32 g_pad_menu_mode_stack;
 extern s32 k_pad_dpad_emulate_enabled;
 extern s32 g_pad_stick_dir_pressed;
 extern s32 g_pad_stick_dir_held;
-extern GlobalFE288 g_msg_work;
+extern MsgWorkDemo g_msg_work;
 extern u16 k_pad_btn_remap_table[];
 extern u32 g_pad_input_lock_mask_prev;
 extern u8 g_pad_key_repeat_timer;
 extern u8 g_n64_sched_rumble_duty[2];
-extern Struct131780 g_gameloop_ctrl;
+extern GameLoopDemoCtrl g_gameloop_ctrl;
 extern s32 g_pad_rumble_active_flag;
 
 extern void pad_ring_poll_all(s32);
 extern PadHandle *pad_ring_get_port(s32, u32);
 extern void n64_sched_reset_all_prof(void);
-u8 pad_rumble_step_queue(S52e58 *arg0);
+u8 pad_rumble_step_queue(RumbleStepSlot *arg0);
 u8 *pad_rumble_alloc_slot(u8 *arg0);
 u32 pad_rumble_count_active(u8 *arg0);
 
@@ -225,7 +225,7 @@ static __inline__ s8 get_stick_y(PadHandle *p) {
 }
 
 void pad_ctrl_poll_ring_samples(void) {
-    extern S_800c76b0 g_game_state;
+    extern GameStatePadPoll g_game_state;
 
     u16 bits = 0;
     PadHandle *pad;
@@ -266,20 +266,20 @@ void pad_ctrl_poll_ring_samples(void) {
         }
         g_msg_choice_input_active = 0;
     } else {
-        g_game_state.f_18210 = get_stick_x(pad);
-        g_game_state.f_18211 = get_stick_y(pad);
+        g_game_state.p1_stick_x = get_stick_x(pad);
+        g_game_state.p1_stick_y = get_stick_y(pad);
         if (k_pad_dpad_emulate_enabled != 0) {
             if (btn_held(pad, 0x200) != 0) {
-                g_game_state.f_18210 = (g_game_state.f_2148E < 2U) ? -80 : -40;
+                g_game_state.p1_stick_x = (g_game_state.control_mode < 2U) ? -80 : -40;
             }
             if (btn_held(pad, 0x100) != 0) {
-                g_game_state.f_18210 = (g_game_state.f_2148E < 2U) ? 80 : 40;
+                g_game_state.p1_stick_x = (g_game_state.control_mode < 2U) ? 80 : 40;
             }
             if (btn_held(pad, 0x800) != 0) {
-                g_game_state.f_18211 = 40;
+                g_game_state.p1_stick_y = 40;
             }
             if (btn_held(pad, 0x400) != 0) {
-                g_game_state.f_18211 = -40;
+                g_game_state.p1_stick_y = -40;
             }
         }
     }
@@ -331,8 +331,8 @@ void pad_ctrl_poll_ring_samples(void) {
         bits |= 0x40;
     }
 
-    g_game_state.f_1820F = ~bits;
-    g_game_state.f_1820E = ~(bits >> 8);
+    g_game_state.p1_btn_lo = ~bits;
+    g_game_state.p1_btn_hi = ~(bits >> 8);
 
     pad = pad_ring_get_port(g_pad_ring_mgr, 1);
     if (pad != NULL) {
@@ -370,16 +370,16 @@ void pad_ctrl_poll_ring_samples(void) {
         if (btn_held(pad, 0x10) != 0) {
             bits |= 8;
         }
-        g_game_state.f_18233 = ~bits;
-        g_game_state.f_18232 = ~(bits >> 8);
-        g_game_state.f_18234 = get_stick_x(pad);
-        g_game_state.f_18235 = get_stick_y(pad);
+        g_game_state.p2_btn_lo = ~bits;
+        g_game_state.p2_btn_hi = ~(bits >> 8);
+        g_game_state.p2_stick_x = get_stick_x(pad);
+        g_game_state.p2_stick_y = get_stick_y(pad);
     }
 }
 
 void pad_ctrl_update_state(void) {
-    extern GlobalC76B0 g_game_state;
-    extern StructE9174 g_screen_fade_ctrl;
+    extern GameStatePadUpdate g_game_state;
+    extern ScreenFadePadCtrl g_screen_fade_ctrl;
     extern s32 g_pad_rumble_small_queue;
     extern s32 g_pad_rumble_large_queue;
 
@@ -387,7 +387,7 @@ void pad_ctrl_update_state(void) {
     u32 raw;
     u32 trg;
 
-    if (!(g_game_state.f19A3C & 0x2000) && !(g_game_state.f19A5C & 0x8000)) {
+    if (!(g_game_state.sys_flags & 0x2000) && !(g_game_state.game_flags & 0x8000)) {
         g_n64_sched_rumble_duty[0] = pad_rumble_step_queue(&g_pad_rumble_small_queue);
         g_n64_sched_rumble_duty[1] = pad_rumble_step_queue(&g_pad_rumble_large_queue);
     } else {
@@ -395,152 +395,152 @@ void pad_ctrl_update_state(void) {
         g_n64_sched_rumble_duty[0] = 0;
     }
 
-    g_game_state.f18258.l = g_game_state.f18254.l;
+    g_game_state.raw_trig.l = g_game_state.raw_held.l;
     pad_ctrl_poll_ring_samples();
 
-    if (!(g_game_state.f19A3C & 0x2000)) {
-        g_game_state.f18254.l = ~((g_game_state.f18232 << 24) + (g_game_state.f18233 << 16) + (g_game_state.f1820E << 8) | g_game_state.f1820F);
+    if (!(g_game_state.sys_flags & 0x2000)) {
+        g_game_state.raw_held.l = ~((g_game_state.p2_btn_hi << 24) + (g_game_state.p2_btn_lo << 16) + (g_game_state.p1_btn_hi << 8) | g_game_state.p1_btn_lo);
     } else {
-        raw = ~((g_game_state.f18232 << 24) + (g_game_state.f18233 << 16) + (g_game_state.f1820E << 8) | g_game_state.f1820F);
-        g_game_state.f18254.l = raw;
-        if ((((g_game_state.f18258.l ^ raw) & raw) & 0x20) || g_game_state.f20F56 >= g_gameloop_ctrl.f7C) {
-            if (g_game_state.f19A3C & 0x40000000) {
-                if (g_game_state.f20F56 < g_gameloop_ctrl.f7C) {
-                    g_screen_fade_ctrl.fCF = 1;
+        raw = ~((g_game_state.p2_btn_hi << 24) + (g_game_state.p2_btn_lo << 16) + (g_game_state.p1_btn_hi << 8) | g_game_state.p1_btn_lo);
+        g_game_state.raw_held.l = raw;
+        if ((((g_game_state.raw_trig.l ^ raw) & raw) & 0x20) || g_game_state.demo_frame_idx >= g_gameloop_ctrl.demo_len) {
+            if (g_game_state.sys_flags & 0x40000000) {
+                if (g_game_state.demo_frame_idx < g_gameloop_ctrl.demo_len) {
+                    g_screen_fade_ctrl.demo_skip_flag = 1;
                 }
-                g_game_state.f18254.l = 0;
-                g_game_state.f20F56 = g_gameloop_ctrl.f7C + 1;
+                g_game_state.raw_held.l = 0;
+                g_game_state.demo_frame_idx = g_gameloop_ctrl.demo_len + 1;
             } else {
-                g_game_state.f19A3C |= 0x1000;
+                g_game_state.sys_flags |= 0x1000;
             }
-            g_msg_work.fD00C = 0;
-            g_msg_work.fD00D = 0;
-            g_msg_work.fD00E = 0;
-            g_msg_work.fD00F = 0;
-        } else if (g_game_state.f19A3C & 0x40000000) {
-            g_game_state.f18210 = 0;
-            g_game_state.f18211 = 0;
-            g_game_state.f18254.l = g_gameloop_ctrl.f86[g_game_state.f20F56++];
+            g_msg_work.demo_flag0 = 0;
+            g_msg_work.demo_flag1 = 0;
+            g_msg_work.demo_flag2 = 0;
+            g_msg_work.demo_flag3 = 0;
+        } else if (g_game_state.sys_flags & 0x40000000) {
+            g_game_state.p1_stick_x = 0;
+            g_game_state.p1_stick_y = 0;
+            g_game_state.raw_held.l = g_gameloop_ctrl.demo_inputs[g_game_state.demo_frame_idx++];
         }
     }
 
-    g_game_state.f1826C = g_game_state.f18264;
-    g_game_state.f18264 = 0;
+    g_game_state.mapped_prev = g_game_state.mapped_held;
+    g_game_state.mapped_held = 0;
     i = 16;
     do {
         i--;
-        if (g_game_state.f18254.l & k_pad_btn_remap_table[i]) {
-            g_game_state.f18264 |= (1 << i);
+        if (g_game_state.raw_held.l & k_pad_btn_remap_table[i]) {
+            g_game_state.mapped_held |= (1 << i);
         }
     } while (i != 0);
 
-    if (g_game_state.f19A60 & 0x01000000) {
-        g_pad_input_lock_mask_prev = g_game_state.f19A60;
-        g_game_state.f18210 = 0;
-        g_game_state.f18211 = 0;
-        g_game_state.f18264 &= 0x3C00;
+    if (g_game_state.status_flags & 0x01000000) {
+        g_pad_input_lock_mask_prev = g_game_state.status_flags;
+        g_game_state.p1_stick_x = 0;
+        g_game_state.p1_stick_y = 0;
+        g_game_state.mapped_held &= 0x3C00;
     } else if (g_pad_input_lock_mask_prev & 0x01000000) {
         g_pad_input_lock_mask_prev = 0;
-        g_game_state.f18210 = 0;
-        g_game_state.f18211 = 0;
-        g_game_state.f1826C = g_game_state.f18264;
+        g_game_state.p1_stick_x = 0;
+        g_game_state.p1_stick_y = 0;
+        g_game_state.mapped_prev = g_game_state.mapped_held;
     }
 
-    g_game_state.f18258.l = (g_game_state.f18258.l ^ g_game_state.f18254.l) & g_game_state.f18254.l;
-    g_game_state.f18268 = (g_game_state.f1826C ^ g_game_state.f18264) & g_game_state.f18264;
-    g_game_state.f1825C = g_game_state.f18254.w.l;
-    g_game_state.f18260 = g_game_state.f18254.l >> 16;
-    g_game_state.f18262 = g_game_state.f18258.l >> 16;
-    g_game_state.f1825E = g_game_state.f18258.w.l;
+    g_game_state.raw_trig.l = (g_game_state.raw_trig.l ^ g_game_state.raw_held.l) & g_game_state.raw_held.l;
+    g_game_state.mapped_trig = (g_game_state.mapped_prev ^ g_game_state.mapped_held) & g_game_state.mapped_held;
+    g_game_state.p1_raw_held = g_game_state.raw_held.w.l;
+    g_game_state.p2_raw_held = g_game_state.raw_held.l >> 16;
+    g_game_state.p2_raw_trig = g_game_state.raw_trig.l >> 16;
+    g_game_state.p1_raw_trig = g_game_state.raw_trig.w.l;
 
-    if (g_game_state.f18258.l & g_screen_fade_ctrl.f8) {
-        g_pad_key_repeat_timer = g_screen_fade_ctrl.fC;
+    if (g_game_state.raw_trig.l & g_screen_fade_ctrl.repeat_mask) {
+        g_pad_key_repeat_timer = g_screen_fade_ctrl.repeat_delay;
     } else {
         if (g_pad_key_repeat_timer != 0) {
-            if (g_game_state.f18254.l & g_screen_fade_ctrl.f8) {
+            if (g_game_state.raw_held.l & g_screen_fade_ctrl.repeat_mask) {
                 g_pad_key_repeat_timer--;
             }
-            g_game_state.f19A3C &= 0x7FFFFFFF;
+            g_game_state.sys_flags &= 0x7FFFFFFF;
             return;
         }
-        g_pad_key_repeat_timer = g_screen_fade_ctrl.fD;
+        g_pad_key_repeat_timer = g_screen_fade_ctrl.repeat_rate;
     }
-    g_game_state.f19A3C |= 0x80000000;
+    g_game_state.sys_flags |= 0x80000000;
 }
 
 void pad_ctrl_set_repeat_config(s32 arg0, s16 arg1) {
-    extern Struct_800e9174 g_screen_fade_ctrl;
+    extern ScreenFadeRepeatCfg g_screen_fade_ctrl;
 
-    Struct_800e9174 *p = &g_screen_fade_ctrl;
-    p->unk8 = arg0;
-    p->unkC = arg1;
+    ScreenFadeRepeatCfg *p = &g_screen_fade_ctrl;
+    p->repeat_mask = arg0;
+    p->repeat_cfg = arg1;
 }
 
 void pad_rumble_add_small(s32 arg0, s32 arg1) {
-    extern S_8010bfa0 *g_pad_rumble_small_cur_slot;
+    extern RumbleSmallSlot *g_pad_rumble_small_cur_slot;
     extern s32 g_pad_rumble_small_queue;
 
-    S_8010bfa0 *p;
+    RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active(&g_pad_rumble_small_queue) < 0x20U) && (arg0 != 0)) {
         g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_small_queue);
-        g_pad_rumble_small_cur_slot->unk0 = 1;
+        g_pad_rumble_small_cur_slot->active = 1;
         p = g_pad_rumble_small_cur_slot;
-        p->unk1 = (arg0 != 0);
-        p->unk4 = arg0;
-        g_pad_rumble_small_cur_slot->unk2 = arg1;
-        g_pad_rumble_small_cur_slot->unk6 = 0;
+        p->duty = (arg0 != 0);
+        p->duration = arg0;
+        g_pad_rumble_small_cur_slot->delay = arg1;
+        g_pad_rumble_small_cur_slot->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_large(s32 arg0, s32 arg1, s32 arg2) {
-    extern GlobalStruct_D_8010bfa4 *g_pad_rumble_large_cur_slot;
+    extern RumbleLargeSlot *g_pad_rumble_large_cur_slot;
     extern s32 g_pad_rumble_large_queue;
 
-    GlobalStruct_D_8010bfa4 *p;
+    RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U) && (arg0 != 0)) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
-        g_pad_rumble_large_cur_slot->f_0x0 = 1;
+        g_pad_rumble_large_cur_slot->active = 1;
         p = g_pad_rumble_large_cur_slot;
-        p->f_0x1 = arg1;
-        p->f_0x4 = arg0;
-        g_pad_rumble_large_cur_slot->f_0x2 = arg2;
-        g_pad_rumble_large_cur_slot->f_0x6 = 0;
+        p->duty = arg1;
+        p->duration = arg0;
+        g_pad_rumble_large_cur_slot->delay = arg2;
+        g_pad_rumble_large_cur_slot->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_ramp(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_bfa4 *g_pad_rumble_large_cur_slot;
+    extern RumbleRampSlot *g_pad_rumble_large_cur_slot;
     extern s32 g_pad_rumble_large_queue;
 
     g_pad_rumble_active_flag = 1;
     if (pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U && arg0 != 0) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
-        g_pad_rumble_large_cur_slot->f0 = 1;
-        g_pad_rumble_large_cur_slot->f4 = arg0;
-        g_pad_rumble_large_cur_slot->f2 = arg3;
-        g_pad_rumble_large_cur_slot->f8 = arg1 << 7;
-        g_pad_rumble_large_cur_slot->f6 = ((arg2 - arg1) << 7) / arg0;
+        g_pad_rumble_large_cur_slot->active = 1;
+        g_pad_rumble_large_cur_slot->duration = arg0;
+        g_pad_rumble_large_cur_slot->delay = arg3;
+        g_pad_rumble_large_cur_slot->ramp_accum = arg1 << 7;
+        g_pad_rumble_large_cur_slot->ramp_step = ((arg2 - arg1) << 7) / arg0;
     }
 }
 
 void pad_rumble_reset_all(void) {
-    extern S_10 *g_pad_rumble_small_cur_slot;
-    extern S_10 *g_pad_rumble_large_cur_slot;
-    extern S_10 g_pad_rumble_small_queue[];
-    extern S_10 g_pad_rumble_large_queue[];
+    extern RumbleResetSlot *g_pad_rumble_small_cur_slot;
+    extern RumbleResetSlot *g_pad_rumble_large_cur_slot;
+    extern RumbleResetSlot g_pad_rumble_small_queue[];
+    extern RumbleResetSlot g_pad_rumble_large_queue[];
 
-    S_10 *var_a0;
-    S_10 *var_v1;
+    RumbleResetSlot *var_a0;
+    RumbleResetSlot *var_v1;
     u32 var_a1;
 
     var_a1 = 0;
     var_a0 = g_pad_rumble_large_queue;
     var_v1 = g_pad_rumble_small_queue;
     do {
-        var_v1->unk0 = 0;
-        var_a0->unk0 = 0;
+        var_v1->active = 0;
+        var_a0->active = 0;
         var_a0 += 1;
         var_a1 += 1;
         var_v1 += 1;
@@ -551,25 +551,25 @@ void pad_rumble_reset_all(void) {
     g_n64_sched_rumble_duty[0] = 0;
 }
 
-u8 pad_rumble_step_queue(S52e58 *arg0) {
+u8 pad_rumble_step_queue(RumbleStepSlot *arg0) {
     u8 max_val = 0;
     u32 i;
 
     for (i = 0; i < 32; i++, arg0++) {
-        if (arg0->f00 != 0) {
-            if (arg0->f02 != 0) {
-                arg0->f02--;
+        if (arg0->active != 0) {
+            if (arg0->delay != 0) {
+                arg0->delay--;
             } else {
-                arg0->f04--;
-                if (arg0->f04 == 0) {
-                    arg0->f00 = 0;
+                arg0->duration--;
+                if (arg0->duration == 0) {
+                    arg0->active = 0;
                 }
-                if (arg0->f06 != 0) {
-                    arg0->f08 += arg0->f06;
-                    arg0->f01 = arg0->f08 >> 7;
+                if (arg0->ramp_step != 0) {
+                    arg0->ramp_accum += arg0->ramp_step;
+                    arg0->duty = arg0->ramp_accum >> 7;
                 }
-                if (max_val < arg0->f01) {
-                    max_val = arg0->f01;
+                if (max_val < arg0->duty) {
+                    max_val = arg0->duty;
                 }
             }
         }

@@ -32,7 +32,7 @@ typedef struct {
     u8 pad21C[0x218];
     s32 quantizer_scale;
     s16 block[12][64];
-} LayerData_u1;
+} Mpeg1NonIntraLayer;
 typedef struct {
     u8 *Rdbfr;
     u8 pad04[4];
@@ -53,7 +53,7 @@ typedef struct {
     s32 priority_breakpoint;
     s32 quantizer_scale;
     s16 block[12][64];
-} LayerData_u2;
+} Mpeg2IntraLayer;
 typedef struct {
     u8 *Rdbfr;
     u8 pad04[4];
@@ -74,7 +74,7 @@ typedef struct {
     s32 priority_breakpoint;
     s32 quantizer_scale;
     s16 block[12][64];
-} LayerData_u3;
+} Mpeg2NonIntraLayer;
 
 extern DCTtab k_mpeg_dct_tab_next[];
 extern DCTtab k_mpeg_dct_tab0[];
@@ -223,7 +223,7 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
 }
 
 void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
-    extern LayerData_u1 *g_mpeg_cur_layer;
+    extern Mpeg1NonIntraLayer *g_mpeg_cur_layer;
 
     s32 val, i, j, sign;
     u32 code;
@@ -342,16 +342,16 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
 }
 
 void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
-    extern LayerData_u2 g_mpeg_base_layer;
-    extern LayerData_u2 g_mpeg_enhan_layer;
-    extern LayerData_u2 *g_mpeg_cur_layer;
+    extern Mpeg2IntraLayer g_mpeg_base_layer;
+    extern Mpeg2IntraLayer g_mpeg_enhan_layer;
+    extern Mpeg2IntraLayer *g_mpeg_cur_layer;
 
     s32 val, i, j, sign, ncoeff, run;
     u32 code;
     DCTtab *tab;
     s16 *bp;
     s32 *qmat;
-    LayerData_u2 *ld1;
+    Mpeg2IntraLayer *ld1;
     s32 Incnt;
     u32 Bfr;
 
@@ -474,7 +474,7 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
         ncoeff++;
 
         if (g_mpeg_base_layer.scalable_mode == 1 && ncoeff == g_mpeg_base_layer.priority_breakpoint - 63) {
-            LayerData_u2 *tmp = g_mpeg_cur_layer;
+            Mpeg2IntraLayer *tmp = g_mpeg_cur_layer;
             g_mpeg_cur_layer = &g_mpeg_enhan_layer;
             tmp->Incnt = Incnt;
             tmp->Bfr = Bfr;
@@ -485,16 +485,16 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
 }
 
 void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
-    extern LayerData_u3 g_mpeg_base_layer;
-    extern LayerData_u3 g_mpeg_enhan_layer;
-    extern LayerData_u3 *g_mpeg_cur_layer;
+    extern Mpeg2NonIntraLayer g_mpeg_base_layer;
+    extern Mpeg2NonIntraLayer g_mpeg_enhan_layer;
+    extern Mpeg2NonIntraLayer *g_mpeg_cur_layer;
 
     s32 val, i, j, sign, ncoeff, run;
     u32 code;
     DCTtab *tab;
     s16 *bp;
     s32 *qmat;
-    LayerData_u3 *ld1;
+    Mpeg2NonIntraLayer *ld1;
     s32 Incnt;
     u32 Bfr;
 
@@ -599,7 +599,7 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
         ncoeff++;
 
         if (g_mpeg_base_layer.scalable_mode == 1 && ncoeff == g_mpeg_base_layer.priority_breakpoint - 63) {
-            LayerData_u3 *tmp = g_mpeg_cur_layer;
+            Mpeg2NonIntraLayer *tmp = g_mpeg_cur_layer;
             g_mpeg_cur_layer = &g_mpeg_enhan_layer;
             tmp->Incnt = Incnt;
             tmp->Bfr = Bfr;

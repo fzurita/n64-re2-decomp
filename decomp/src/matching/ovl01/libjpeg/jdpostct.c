@@ -7,25 +7,25 @@
 
 typedef struct {
     u8 pad0[0xC];
-    s32 fC;
-    u32 f10;
-} Sub170;
+    s32 strip_buffer;
+    u32 strip_height;
+} JpegPostCtrlView;
 typedef struct {
-    s32 f0;
-    void (*fn)(void *, s32, s32, s32, s32, u32 *, u32);
-} Sub180;
+    s32 start_pass;
+    void (*upsample)(void *, s32, s32, s32, s32, u32 *, u32);
+} JpegUpsampleView;
 typedef struct {
-    s32 f0;
-    void (*fn)(void *, s32, s32, u32);
-} Sub188;
+    s32 start_pass;
+    void (*color_quantize)(void *, s32, s32, u32);
+} JpegQuantView;
 typedef struct {
     u8 pad0[0x170];
-    Sub170 *f170;
+    JpegPostCtrlView *post;
     u8 pad174[0xC];
-    Sub180 *f180;
+    JpegUpsampleView *upsample;
     u8 pad184[4];
-    Sub188 *f188;
-} Ctx_2e640;
+    JpegQuantView *cquantize;
+} JpegDecompPostView;
 typedef struct {
   struct jpeg_d_post_controller pub; /* public fields */
 
@@ -60,7 +60,7 @@ post_process_1pass (j_decompress_ptr cinfo,
 		    JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 		    JDIMENSION out_rows_avail);
 extern s32 jcomapi_destroy();
-void jdpostct_process_1pass(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
+void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
 
 void jdpostct_start_pass(void *arg0, s32 arg1) {
     void *temp_s0;
@@ -80,17 +80,17 @@ void jdpostct_start_pass(void *arg0, s32 arg1) {
     (*(s32 *)((s8 *)(temp_s0) + (0x14))) = 0;
 }
 
-void jdpostct_process_1pass(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
-    Sub170 *s = arg0->f170;
+void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
+    JpegPostCtrlView *s = arg0->post;
     u32 cnt;
     u32 done;
     cnt = arg6 - *arg5;
-    if (cnt > s->f10) {
-        cnt = s->f10;
+    if (cnt > s->strip_height) {
+        cnt = s->strip_height;
     }
     done = 0;
-    arg0->f180->fn(arg0, arg1, arg2, arg3, s->fC, &done, cnt);
-    arg0->f188->fn(arg0, s->fC, arg4 + *arg5 * 4, done);
+    arg0->upsample->upsample(arg0, arg1, arg2, arg3, s->strip_buffer, &done, cnt);
+    arg0->cquantize->color_quantize(arg0, s->strip_buffer, arg4 + *arg5 * 4, done);
     *arg5 += done;
 }
 

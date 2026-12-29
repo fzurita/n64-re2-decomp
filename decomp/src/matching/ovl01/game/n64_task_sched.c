@@ -3,7 +3,7 @@
 
 typedef struct {
     u8 pad[0x38];
-} Elem38;
+} SchedProfSlot;
 typedef struct {
     u8 state;
     u8 pad[7];
@@ -20,11 +20,11 @@ typedef struct {
 } Task64;
 typedef struct {
     u8 pad[4];
-    u8 f04;
-} S80112968;
+    u8 audio_state;
+} SchedTaskStateRow;
 typedef struct {
     u32 d[20];
-} S6bebc80;
+} SchedViModeBlock;
 typedef struct {
     u8 pad[0x12C];
     u32 f_12C;
@@ -35,14 +35,14 @@ typedef struct {
 } Pair8;
 typedef struct {
     u8 pad[0x1C];
-    u32 f1c;
-} S6cc58;
+    u32 h_start;
+} ViModeHStart;
 typedef struct {
     u8 pad0[0x30];
-    u32 f30;
+    u32 fld0_v_start;
     u8 pad34[0x10];
-    u32 f44;
-} S_arg0;
+    u32 fld1_v_start;
+} ViModeVStart;
 typedef struct {
     u32 ctrl;
     u32 width;
@@ -93,7 +93,7 @@ extern s32 g_n64sched_gfx_task2_done_mq;
 extern volatile s32 g_n64_sched_gfx_task3_done_cnt;
 extern s32 g_n64sched_gfx_task3_done_mq;
 extern u8 g_n64_sched_vi_feature_flags;
-extern S6bebc80 g_n64_sched_vi_mode_active;
+extern SchedViModeBlock g_n64_sched_vi_mode_active;
 extern s32 g_n64_sched_audio_paused;
 extern s32 g_n64_sched_audio_deferred_ticks;
 extern s32 osTvType;
@@ -182,7 +182,7 @@ extern s32 osCreateViManager();
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2);
 
 void *n64_sched_get_prof_slot(s32 arg0, s32 arg1) {
-    extern Elem38 g_n64_sched_prof_slots[][3];
+    extern SchedProfSlot g_n64_sched_prof_slots[][3];
 
     return &g_n64_sched_prof_slots[arg0][arg1];
 }
@@ -392,20 +392,20 @@ void n64_sched_set_vi_swap_enable(s32 arg0) {
 void n64_sched_run_audio_step(void) {
     extern void osRecvMesg(void *, s32, s32);
     extern void (*g_n64_sched_audio_step_cb)(void);
-    extern S80112968 g_n64_sched_task_states;
+    extern SchedTaskStateRow g_n64_sched_task_states;
 
     osRecvMesg(&g_n64_sched_audio_tick_mq, 0, 1);
-    if (g_n64_sched_task_states.f04 == 0) {
+    if (g_n64_sched_task_states.audio_state == 0) {
         g_n64_sched_audio_task_submitted = 0;
         n64_sched_prof_mark(4, 0, 1);
         g_n64_sched_audio_step_state = 4;
-        g_n64_sched_task_states.f04 = 1;
+        g_n64_sched_task_states.audio_state = 1;
         if (g_n64_sched_audio_step_cb != NULL) {
             g_n64_sched_audio_step_cb();
         }
-        g_n64_sched_task_states.f04 = 4;
+        g_n64_sched_task_states.audio_state = 4;
         if (g_n64_sched_audio_task_submitted == 0) {
-            g_n64_sched_task_states.f04 = 8;
+            g_n64_sched_task_states.audio_state = 8;
         }
         g_n64_sched_audio_step_state = 0xA;
         n64_sched_dispatch_rsp_task();
@@ -561,7 +561,7 @@ void n64_sched_idle_spin_loop(void) {
 }
 
 void n64_sched_commit_vi_and_swap(s32 arg0) {
-    extern S6bebc80 g_n64_sched_vi_mode_pending;
+    extern SchedViModeBlock g_n64_sched_vi_mode_pending;
 
     g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
@@ -906,19 +906,19 @@ void n64_sched_noop_stub(void) {
 
 }
 
-void n64_sched_vi_adjust_hstart(S6cc58 *arg0, s32 arg1) {
-    u32 v = arg0->f1c;
+void n64_sched_vi_adjust_hstart(ViModeHStart *arg0, s32 arg1) {
+    u32 v = arg0->h_start;
 
-    arg0->f1c = ((((s32)(v >> 16) + arg1) % 65535) << 16) | (((s32)(v & 0xFFFF) + arg1) % 65535);
+    arg0->h_start = ((((s32)(v >> 16) + arg1) % 65535) << 16) | (((s32)(v & 0xFFFF) + arg1) % 65535);
 }
 
-void n64_sched_vi_adjust_vstart(S_arg0 *arg0, s32 arg1) {
+void n64_sched_vi_adjust_vstart(ViModeVStart *arg0, s32 arg1) {
     u32 tmp;
 
-    tmp = arg0->f30;
-    arg0->f30 = ((((s32)(tmp >> 16) + arg1) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + arg1) % 65535);
-    tmp = arg0->f44;
-    arg0->f44 = ((((s32)(tmp >> 16) + arg1) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + arg1) % 65535);
+    tmp = arg0->fld0_v_start;
+    arg0->fld0_v_start = ((((s32)(tmp >> 16) + arg1) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + arg1) % 65535);
+    tmp = arg0->fld1_v_start;
+    arg0->fld1_v_start = ((((s32)(tmp >> 16) + arg1) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + arg1) % 65535);
 }
 
 void n64_sched_vi_shift_screen(s32 arg0, s32 arg1, s32 arg2) {

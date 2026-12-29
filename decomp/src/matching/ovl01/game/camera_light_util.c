@@ -2,58 +2,58 @@
 #include "types.h"
 
 typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
-    void *fC;
-} S_sub;
+    void *vtx_ptr;
+    void *nrm_ptr;
+    void *prim_ptr;
+    void *extra_ptr;
+} MdlPrimGroup;
 typedef struct {
     s32 count;
-    S_sub *p4;
-    S_sub *p8;
-    void *pC;
-} S_entry;
+    MdlPrimGroup *prim_groups;
+    MdlPrimGroup *alt_prim_groups;
+    void *extra_data;
+} MdlObjectEntry;
 typedef struct {
     s16 ver;
     s16 flag;
     s32 count;
-    S_entry *entries;
-    void *pC;
-    void **p10;
-    s32 n14;
-} S_hdr;
+    MdlObjectEntry *entries;
+    void *extra_ptr;
+    void **tex_list;
+    s32 tex_count;
+} MdlFileHeader;
 typedef struct {
-    void *f0;
+    void *vtx_data;
     u8 pad4[0xA];
-    s16 fE;
-} Sub82674;
+    s16 vtx_count;
+} MdlCloneMeshPart;
 typedef struct {
-    s32 f0;
-    Sub82674 *f4;
-    u32 f8;
-    u32 fC;
-} Entry82674;
+    s32 sub_count;
+    MdlCloneMeshPart *subs;
+    u32 tex_info;
+    u32 dynamic_flag;
+} MdlCloneObjEntry;
 typedef struct {
-    u32 f0;
+    u32 ver_flags;
     s32 cnt;
-    Entry82674 *entries;
-    u32 fC;
-    u32 f10;
-    u32 f14;
-} Hdr82674;
+    MdlCloneObjEntry *entries;
+    u32 extra_ptr;
+    u32 tex_list;
+    u32 tex_count;
+} MdlCloneFileHdr;
 typedef struct {
     u8 pad0[0x78];
-    u8 f78[0x40];
-    u32 fB8;
-    u32 fBC;
+    u8 vtx_work[0x40];
+    u32 mesh_a;
+    u32 mesh_b;
     u32 padC0;
-    Hdr82674 *fC4;
+    MdlCloneFileHdr *mdl_hdr;
     u8 padC8[0xC];
-    u16 fD4;
-    u16 fD6;
-    u32 fD8;
-    u32 fDC;
-} Obj82674;
+    u16 param_a;
+    u16 param_b;
+    u32 param_c;
+    u32 param_d;
+} MdlCloneInstance;
 typedef struct {
     s16 m[3][3];
     s16 pad;
@@ -66,24 +66,24 @@ typedef struct {
 } VEC;
 typedef struct {
     u8 pad0[0x40];
-    u8 f40[0x40];
-    VEC f80;
-    VEC f8C;
-} Global131550;
+    u8 n64_view_mtx[0x40];
+    VEC eye;
+    VEC target;
+} GfxCameraLookAtState;
 typedef struct {
     u8 pad[0x80];
     s32 a[3];
     s32 b[3];
-} S_82d10;
+} GfxCameraEyeTarget;
 typedef struct {
     s32 x, y, z;
 } VECTOR;
 typedef struct {
     u8 pad[0x19A41];
-    u8 f_19A41;
-} S_800c76b0;
+    u8 mirror_axis_mode;
+} GameStateMirror;
 typedef struct {
-    u8 f_0;
+    u8 flags;
     u8 type[3];       /* 0x01..0x03 */
     u8 col[3][3];     /* 0x04..0x0C */
     u8 amb[3];        /* 0x0D..0x0F */
@@ -93,13 +93,13 @@ typedef struct {
 typedef struct {
     u8 pad[0x2C];
     LightRoom *lights;
-} S_1827C;
+} RdtLightHeader;
 typedef struct {
     u8 pad[0x1827C];
-    S_1827C *f_1827C;
+    RdtLightHeader *rdt_hdr;
     u8 pad2[0x215FC - 0x18280];
-    s16 f_215FC;
-} S_800c76b0_u1;
+    s16 cam_id;
+} GameStateLights;
 typedef struct {
     u8 col1[4];       /* 0x00 */
     u8 col2[4];       /* 0x04 */
@@ -113,16 +113,16 @@ typedef struct {
     s32 num;          /* 0x38 */
 } LightOut;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-} S837d0A;
+    s16 rx;
+    s16 ry;
+    s32 rz_pad;
+} RotYVec;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
-} S8_8383c;
+    s16 rx;
+    s16 ry;
+    s16 rz;
+    s16 pad;
+} RotYMtxVec;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -133,7 +133,7 @@ typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
-} VECTOR_u4;
+} Vec3i;
 typedef struct {
     s16 x;
     s16 y;
@@ -141,61 +141,61 @@ typedef struct {
 } Vec3s;
 typedef struct {
     u8 pad0[0x2A];
-    u16 f2a;
+    u16 pos_x_lo;
     u8 pad1[0x32 - 0x2C];
-    u16 f32;
+    u16 pos_z_lo;
     u8 pad2[0x66 - 0x34];
-    s16 f66;
+    s16 yaw;
     u8 pad3[0x12C - 0x68];
-    u16 f12c;
+    u16 probe_radius;
     u8 pad4[0x1F8 - 0x12E];
-    s16 f1f8;
+    s16 probe_x;
     u8 pad5[2];
-    s16 f1fc;
-} S83a4c;
+    s16 probe_z;
+} ActorProbeWork;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 active_flag;
+    u8 floor_id;
+    u8 from_cam_id;
+    u8 to_cam_id;
     u8 pad4[0x10];
 } CamEntry;
 typedef struct {
     u8 pad0[0x18294];
-    CamEntry *f18294;
+    CamEntry *cam_zone_ptr;
     u8 pad18298[0x1810];
-    s32 f19AA8;
+    s32 player_pos_x;
     u8 pad19AAC[0x176];
-    u8 f19C22;
+    u8 player_floor;
     u8 pad19C23[0x79D9];
-    s16 f215FC;
-} GlobalC76B0;
+    s16 cam_id;
+} GameStateCamZones;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u8 f4[0xC];
-    u8 f10[0x10];
-} Cam83c14;
+    u16 flags;
+    u16 fov_raw;
+    u8 eye_pos[0xC];
+    u8 target_pos[0x10];
+} RdtCamCutParam;
 typedef struct {
     u8 pad0[0x24];
-    Cam83c14 *f24;
-} Sub83c14;
+    RdtCamCutParam *cam_cuts;
+} RdtCamCutHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub83c14 *f1827C;
+    RdtCamCutHeader *rdt_hdr;
     u8 pad1[0x14];
-    s32 f18294;
+    s32 cam_zone_ptr;
     u8 pad2[0x9364];
-    s16 f215FC;
-} S_800c76b0_u4;
+    s16 cam_id;
+} GameStateCamSwitch;
 typedef struct {
     u8 pad[0x28];
-    void *f28;
-} S83cecSub;
+    void *cam_zones;
+} RdtCamZoneHeader;
 typedef struct {
     u8 pad[0x1827C];
-    S83cecSub *f1827c;
-} S83cec;
+    RdtCamZoneHeader *rdt_hdr;
+} GameStateZoneLookup;
 typedef struct {
     s32 x;
     s32 y;
@@ -218,48 +218,48 @@ typedef struct {
 } QuadArea;
 typedef struct {
     u8 pad0[0x290];
-    QuadArea *f290;
-} GlobalDF6B0;
+    QuadArea *cur_cam_quad;
+} GameStateHiZone;
 typedef struct {
-    u32 f00;
+    u32 flags;
     u8 pad04[4];
-    u8 f08;
+    u8 enemy_id;
 } EnemyPtr;
 typedef struct {
     u8 pad0[0x1828C];
-    EnemyPtr **f1828C;
+    EnemyPtr **enemy_list_end;
     u8 pad18290[0x17AC];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x1C];
-    u32 f19A5C;
+    u32 game_flags;
     u8 pad19A60[0x2E0];
-    EnemyPtr *f19D40[1];
+    EnemyPtr *enemy_list[1];
     u8 pad19D44[0x78B4];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
-} GlobalC76B0_u5;
+    s16 stage_id;
+    s16 room_id;
+    s16 cam_id;
+} GameStateLodBudget;
 typedef struct {
     u8 pad0[0x80];
-    s32 f80;
-    s32 f84;
-    s32 f88;
-    s32 f8C;
-    s32 f90;
-    s32 f94;
-} Global131550_u5;
+    s32 eye_x;
+    s32 eye_y;
+    s32 eye_z;
+    s32 target_x;
+    s32 target_y;
+    s32 target_z;
+} GfxCameraCoords;
 typedef struct {
-    f32 f0;
-    f32 f4;
+    f32 alt_weight;
+    f32 base_weight;
 } WeightPair;
 typedef struct {
     u8 pad0[0x19A3C];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad1[0x7BB8];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
-} S_800c76b0_u6;
+    s16 stage_id;
+    s16 room_id;
+    s16 cam_id;
+} GameStateBgLoad;
 
 extern u32 g_gfx_fb_width;
 extern u32 g_gfx_fb_height;
@@ -270,7 +270,7 @@ extern MATRIX g_cam_view_mtx;
 extern s32 g_camutil_lookat_dist;
 extern MATRIX g_cam_mirror_view_mtx;
 extern s32 g_gfx_mirror_view_mtx;
-extern GlobalDF6B0 g_game_state_hi;
+extern GameStateHiZone g_game_state_hi;
 extern s8 **k_camutil_room_lod_bias_ptrs[];
 extern WeightPair k_camutil_em_lod_weight_table[];
 extern u8 k_camutil_wpn_lod_penalty_table[];
@@ -290,7 +290,7 @@ extern s16 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_q12(s32);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_mtx_orthonormalize_y(MATRIX *, MATRIX *);
-extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR_u4 *);
+extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, Vec3i *);
 extern void main_queue_video_mode(s32);
 extern void main_set_room_camera_cut(s32);
 extern void gfx_cam_set_projection(s32);
@@ -346,19 +346,19 @@ void camutil_vram_sync_noop(void) {
 
 }
 
-void mdlutil_fixup_model_ptrs(S_hdr *arg0) {
-    S_entry *ent;
-    S_sub *sub;
+void mdlutil_fixup_model_ptrs(MdlFileHeader *arg0) {
+    MdlObjectEntry *ent;
+    MdlPrimGroup *sub;
     void **pp;
     s32 i, j;
 
     if (arg0->flag == 0) {
-        arg0->entries = (S_entry *)((u8 *)arg0 + (u32)arg0->entries);
+        arg0->entries = (MdlObjectEntry *)((u8 *)arg0 + (u32)arg0->entries);
         if (arg0->ver >= 0x12D) {
-            arg0->pC = arg0->pC ? ((u8 *)arg0 + (u32)arg0->pC) : NULL;
-            arg0->p10 = arg0->p10 ? (void **)((u8 *)arg0 + (u32)arg0->p10) : NULL;
-            pp = arg0->p10;
-            i = arg0->n14;
+            arg0->extra_ptr = arg0->extra_ptr ? ((u8 *)arg0 + (u32)arg0->extra_ptr) : NULL;
+            arg0->tex_list = arg0->tex_list ? (void **)((u8 *)arg0 + (u32)arg0->tex_list) : NULL;
+            pp = arg0->tex_list;
+            i = arg0->tex_count;
             if (pp != NULL) {
                 while (--i != -1) {
                     *pp = (u8 *)arg0 + (u32)*pp;
@@ -374,25 +374,25 @@ void mdlutil_fixup_model_ptrs(S_hdr *arg0) {
                 goto done;
             }
             if (arg0->ver >= 0x140) {
-                ent->pC = ent->pC ? ((u8 *)arg0 + (u32)ent->pC) : NULL;
+                ent->extra_data = ent->extra_data ? ((u8 *)arg0 + (u32)ent->extra_data) : NULL;
             }
-            ent->p4 = (S_sub *)((u8 *)arg0 + (u32)ent->p4);
-            sub = ent->p4;
+            ent->prim_groups = (MdlPrimGroup *)((u8 *)arg0 + (u32)ent->prim_groups);
+            sub = ent->prim_groups;
             j = ent->count;
             while (--j != -1) {
-                sub->f0 = sub->f0 ? ((u8 *)arg0 + (u32)sub->f0) : NULL;
-                sub->f4 = sub->f4 ? ((u8 *)arg0 + (u32)sub->f4) : NULL;
-                sub->f8 = sub->f8 ? ((u8 *)arg0 + (u32)sub->f8) : NULL;
+                sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)arg0 + (u32)sub->vtx_ptr) : NULL;
+                sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)arg0 + (u32)sub->nrm_ptr) : NULL;
+                sub->prim_ptr = sub->prim_ptr ? ((u8 *)arg0 + (u32)sub->prim_ptr) : NULL;
                 sub++;
             }
-            if (ent->p8 != NULL) {
-                ent->p8 = (S_sub *)((u8 *)arg0 + (u32)ent->p8);
-                sub = ent->p8;
+            if (ent->alt_prim_groups != NULL) {
+                ent->alt_prim_groups = (MdlPrimGroup *)((u8 *)arg0 + (u32)ent->alt_prim_groups);
+                sub = ent->alt_prim_groups;
                 j = ent->count;
                 while (--j != -1) {
-                    sub->f0 = sub->f0 ? ((u8 *)arg0 + (u32)sub->f0) : NULL;
-                    sub->f4 = sub->f4 ? ((u8 *)arg0 + (u32)sub->f4) : NULL;
-                    sub->f8 = sub->f8 ? ((u8 *)arg0 + (u32)sub->f8) : NULL;
+                    sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)arg0 + (u32)sub->vtx_ptr) : NULL;
+                    sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)arg0 + (u32)sub->nrm_ptr) : NULL;
+                    sub->prim_ptr = sub->prim_ptr ? ((u8 *)arg0 + (u32)sub->prim_ptr) : NULL;
                     sub++;
                 }
             }
@@ -404,44 +404,44 @@ done:
     arg0->flag = 1;
 }
 
-void *mdlutil_clone_model_instance(Obj82674 *arg0, Obj82674 *arg1, u32 arg2) {
-    Hdr82674 *hdr;
-    Entry82674 *entry;
+void *mdlutil_clone_model_instance(MdlCloneInstance *arg0, MdlCloneInstance *arg1, u32 arg2) {
+    MdlCloneFileHdr *hdr;
+    MdlCloneObjEntry *entry;
     s32 cnt;
     s32 found;
 
-    arg1->fB8 = arg0->fB8;
-    arg1->fBC = arg0->fBC;
-    arg1->fD4 = arg0->fD4;
-    arg1->fD6 = arg0->fD6;
-    arg1->fDC = arg0->fDC;
-    arg1->fD8 = arg0->fD8;
+    arg1->mesh_a = arg0->mesh_a;
+    arg1->mesh_b = arg0->mesh_b;
+    arg1->param_a = arg0->param_a;
+    arg1->param_b = arg0->param_b;
+    arg1->param_d = arg0->param_d;
+    arg1->param_c = arg0->param_c;
 
-    hdr = arg0->fC4;
+    hdr = arg0->mdl_hdr;
     cnt = hdr->cnt;
     entry = hdr->entries;
     found = 0;
     for (cnt--; cnt != -1; cnt--) {
-        if (entry->fC != 0) {
+        if (entry->dynamic_flag != 0) {
             do { found++; } while (0);
         }
         entry++;
     }
     if (found == 0) {
-        arg1->fC4 = arg0->fC4;
-        return em_mgr_alloc_mesh_vtx_buf(arg1->f78, (void *)arg2);
+        arg1->mdl_hdr = arg0->mdl_hdr;
+        return em_mgr_alloc_mesh_vtx_buf(arg1->vtx_work, (void *)arg2);
     } {
-        Hdr82674 *new_hdr;
-        Entry82674 *new_entries;
-        Entry82674 *src_entries;
+        MdlCloneFileHdr *new_hdr;
+        MdlCloneObjEntry *new_entries;
+        MdlCloneObjEntry *src_entries;
 
         if (((u32)arg2 << 1) & 1U) { s32 t = (s32)arg2; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return (void *)(t + (s32)entry); }
         arg2 = (arg2 + 7) & ~7;
-        new_hdr = (Hdr82674 *)arg2;
+        new_hdr = (MdlCloneFileHdr *)arg2;
         src_entries = hdr->entries;
         *new_hdr = *hdr;
         arg2 = ((u32)(new_hdr + 1) + 7) & ~7;
-        new_entries = (Entry82674 *)arg2;
+        new_entries = (MdlCloneObjEntry *)arg2;
         memcpy(new_entries, src_entries, hdr->cnt * 16);
         cnt = new_hdr->cnt;
         arg2 += hdr->cnt * 16;
@@ -449,32 +449,32 @@ void *mdlutil_clone_model_instance(Obj82674 *arg0, Obj82674 *arg1, u32 arg2) {
         while (1) {
             cnt--;
             if (cnt == -1) break;
-            if (new_entries->fC != 0) {
-                Sub82674 *sub;
+            if (new_entries->dynamic_flag != 0) {
+                MdlCloneMeshPart *sub;
                 s32 sub_cnt;
                 void *src_sub;
 
                 arg2 = (arg2 + 7) & ~7;
-                sub = (Sub82674 *)arg2;
-                sub_cnt = new_entries->f0;
-                src_sub = new_entries->f4;
-                new_entries->f4 = sub;
+                sub = (MdlCloneMeshPart *)arg2;
+                sub_cnt = new_entries->sub_count;
+                src_sub = new_entries->subs;
+                new_entries->subs = sub;
                 arg2 += sub_cnt * 16;
                 memcpy(sub, src_sub, sub_cnt * 16);
                 for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
                     arg2 = (arg2 + 7) & ~7;
-                    memcpy((void *)arg2, sub->f0, sub->fE * 16);
-                    sub->f0 = (void *)arg2;
-                    arg2 += sub->fE * 16;
+                    memcpy((void *)arg2, sub->vtx_data, sub->vtx_count * 16);
+                    sub->vtx_data = (void *)arg2;
+                    arg2 += sub->vtx_count * 16;
                     sub++;
                 }
             }
             new_entries++;
             if (((u32)arg2 << 1) & 1U) return (void *)(arg2 + (arg2 ^ 1));
         }
-        arg1->fC4 = new_hdr;
+        arg1->mdl_hdr = new_hdr;
     }
-    return em_mgr_alloc_mesh_vtx_buf(arg1->f78, (void *)arg2);
+    return em_mgr_alloc_mesh_vtx_buf(arg1->vtx_work, (void *)arg2);
 }
 
 void camutil_noop_a(void) {
@@ -491,7 +491,7 @@ void camutil_noop_c(void) {
 
 void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     extern void gte_apply_matrix_lv_asm(MATRIX *, VEC *, s32 *);
-    extern Global131550 g_gfx_camera_state;
+    extern GfxCameraLookAtState g_gfx_camera_state;
 
     f32 mf[12];
     MATRIX mat;
@@ -503,12 +503,12 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     s32 dx2, dy2, dz2;
     s32 sin_x, cos_x;
 
-    g_gfx_camera_state.f80.x = arg0->x;
-    g_gfx_camera_state.f80.y = arg0->y;
-    g_gfx_camera_state.f80.z = arg0->z;
-    g_gfx_camera_state.f8C.x = arg1->x;
-    g_gfx_camera_state.f8C.y = arg1->y;
-    g_gfx_camera_state.f8C.z = arg1->z;
+    g_gfx_camera_state.eye.x = arg0->x;
+    g_gfx_camera_state.eye.y = arg0->y;
+    g_gfx_camera_state.eye.z = arg0->z;
+    g_gfx_camera_state.target.x = arg1->x;
+    g_gfx_camera_state.target.y = arg1->y;
+    g_gfx_camera_state.target.z = arg1->z;
 
     g_cam_view_mtx = k_gte_identity_mtx;
 
@@ -561,11 +561,11 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     mf[10] = -g_cam_view_mtx.t[1];
     mf[11] = -g_cam_view_mtx.t[2];
 
-    mtx43_to_n64_scaled(mf_ptr, g_gfx_camera_state.f40, 1);
+    mtx43_to_n64_scaled(mf_ptr, g_gfx_camera_state.n64_view_mtx, 1);
 }
 
 void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
-    extern S_82d10 g_gfx_camera_state;
+    extern GfxCameraEyeTarget g_gfx_camera_state;
 
     arg0[0] = g_gfx_camera_state.a[0];
     arg0[1] = g_gfx_camera_state.a[1];
@@ -578,7 +578,7 @@ void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
 void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, s32 *);
 
-    extern S_800c76b0 g_game_state;
+    extern GameStateMirror g_game_state;
 
     f32 mtxf[12];
     MATRIX m;
@@ -624,7 +624,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     v.z = -arg0->z;
     gte_apply_matrix_lv_asm(&g_cam_mirror_view_mtx, &v, g_cam_mirror_view_mtx.t);
 
-    if (g_game_state.f_19A41 != 2) {
+    if (g_game_state.mirror_axis_mode != 2) {
         g_cam_mirror_view_mtx.m[0][0] *= -1;
         g_cam_mirror_view_mtx.m[0][1] *= -1;
         g_cam_mirror_view_mtx.m[0][2] *= -1;
@@ -652,7 +652,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
 }
 
 void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
-    extern S_800c76b0_u1 g_game_state;
+    extern GameStateLights g_game_state;
 
     s32 d[3];
     u8 tmpc[4];
@@ -660,7 +660,7 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &g_game_state.f_1827C->lights[g_game_state.f_215FC];
+    lr = &g_game_state.rdt_hdr->lights[g_game_state.cam_id];
     cnt = 0;
 
     i = 0;
@@ -775,11 +775,11 @@ s32 bitflag_test(s32 arg0, u32 arg1) {
 void camutil_rotate_vec_y(s16 arg0, s32 arg1, s32 arg2) {
     extern void gte_rot_matrix_yxz(void *, void *);
 
-    S837d0A sp10;
+    RotYVec sp10;
     u8 sp18[32];
 
     re2_memset(&sp10, 0, 8);
-    sp10.f2 = arg0;
+    sp10.ry = arg0;
     gte_rot_matrix_yxz(&sp10, sp18);
     gte_apply_matrix_sv_asm(sp18, arg1, arg2);
 }
@@ -788,24 +788,24 @@ void camutil_rotate_vec_y_mtx(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void gte_mtx_mul_inplace(s32, void *);
     extern void gte_rot_matrix_yxz(void *, void *);
 
-    S8_8383c sp10;
+    RotYMtxVec sp10;
     s32 sp18[8];
 
     re2_memset(&sp10, 0, sizeof(sp10));
-    sp10.f2 = arg0;
+    sp10.ry = arg0;
     gte_rot_matrix_yxz(&sp10, sp18);
     gte_mtx_mul_inplace(arg1, sp18);
     gte_apply_matrix_sv_asm(sp18, arg2, arg3);
 }
 
-void camutil_extract_euler_angles(VECTOR_u4 *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
+void camutil_extract_euler_angles(Vec3i *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
     extern void gte_mtx_mul_inplace(MATRIX *, MATRIX *);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 
     MATRIX m1;
     MATRIX m2;
     SVECTOR sv;
-    VECTOR_u4 v;
+    Vec3i v;
     s16 a, b, c;
     s32 d;
 
@@ -837,14 +837,14 @@ void camutil_extract_euler_angles(VECTOR_u4 *arg0, SVECTOR *arg1, MATRIX *arg2, 
     arg1->vz = gte_ratan2(v.vy, v.vx);
 }
 
-void camutil_calc_actor_probe_pos(S83a4c *arg0) {
+void camutil_calc_actor_probe_pos(ActorProbeWork *arg0) {
     Vec3s v;
 
-    v.x = (s32)(arg0->f12c * 0xB3) >> 7;
+    v.x = (s32)(arg0->probe_radius * 0xB3) >> 7;
     v.z = 0;
-    camutil_rotate_vec_y(arg0->f66, &v, &v);
-    arg0->f1f8 = arg0->f2a + v.x;
-    arg0->f1fc = arg0->f32 + v.z;
+    camutil_rotate_vec_y(arg0->yaw, &v, &v);
+    arg0->probe_x = arg0->pos_x_lo + v.x;
+    arg0->probe_z = arg0->pos_z_lo + v.z;
 }
 
 void camutil_prof_noop_a(void) {
@@ -876,16 +876,16 @@ void camutil_prof_noop_g(void) {
 }
 
 s32 camutil_check_camera_zones(s32 arg0) {
-    extern GlobalC76B0 g_game_state;
+    extern GameStateCamZones g_game_state;
 
-    GlobalC76B0 *g = &g_game_state;
-    CamEntry *p = g->f18294 + 1;
+    GameStateCamZones *g = &g_game_state;
+    CamEntry *p = g->cam_zone_ptr + 1;
 
-    while (p->f2 == g->f215FC) {
-        if (p->f0 != 0) {
-            if (p->f1 == 0xFF || p->f1 == g->f19C22) {
-                if (geom2d_point_in_quad(&g->f19AA8, p) != 0) {
-                    camutil_switch_camera_cut(p->f3);
+    while (p->from_cam_id == g->cam_id) {
+        if (p->active_flag != 0) {
+            if (p->floor_id == 0xFF || p->floor_id == g->player_floor) {
+                if (geom2d_point_in_quad(&g->player_pos_x, p) != 0) {
+                    camutil_switch_camera_cut(p->to_cam_id);
                     return 1;
                 }
             }
@@ -893,34 +893,34 @@ s32 camutil_check_camera_zones(s32 arg0) {
         p++;
     }
     if (arg0 != 0) {
-        camutil_switch_camera_cut(g->f215FC);
+        camutil_switch_camera_cut(g->cam_id);
         return 1;
     }
     return 0;
 }
 
 void camutil_switch_camera_cut(s32 arg0) {
-    extern S_800c76b0_u4 g_game_state;
+    extern GameStateCamSwitch g_game_state;
 
-    S_800c76b0_u4 *g = &g_game_state;
+    GameStateCamSwitch *g = &g_game_state;
 
     main_set_room_camera_cut(arg0);
-    g->f18294 = camutil_find_zone_list_for_cam(arg0);
-    if (g->f1827C != (void *)0) {
-        camutil_set_lookat_matrix(g->f1827C->f24[g->f215FC].f4, g->f1827C->f24[g->f215FC].f10);
-        se_bank_update_3d_listener(g->f1827C->f24[g->f215FC].f4, g->f1827C->f24[g->f215FC].f10);
-        gfx_cam_set_projection(g->f1827C->f24[g->f215FC].f2 >> 7);
+    g->cam_zone_ptr = camutil_find_zone_list_for_cam(arg0);
+    if (g->rdt_hdr != (void *)0) {
+        camutil_set_lookat_matrix(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
+        se_bank_update_3d_listener(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
+        gfx_cam_set_projection(g->rdt_hdr->cam_cuts[g->cam_id].fov_raw >> 7);
     }
     main_queue_video_mode(camutil_calc_lod_budget());
     bg_mask_rasterize_zbuf(0);
 }
 
 void *camutil_find_zone_list_for_cam(s32 arg0) {
-    extern S83cec g_game_state;
+    extern GameStateZoneLookup g_game_state;
 
     u8 *var_v1;
 
-    var_v1 = (u8 *)g_game_state.f1827c->f28;
+    var_v1 = (u8 *)g_game_state.rdt_hdr->cam_zones;
     while (var_v1[2] != arg0) {
         var_v1 += 0x14;
     }
@@ -994,10 +994,10 @@ f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) 
 }
 
 s32 camutil_calc_lod_budget(void) {
-    extern GlobalC76B0_u5 g_game_state;
-    extern Global131550_u5 g_gfx_camera_state;
+    extern GameStateLodBudget g_game_state;
+    extern GfxCameraCoords g_gfx_camera_state;
 
-    GlobalC76B0_u5 *g = &g_game_state;
+    GameStateLodBudget *g = &g_game_state;
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
@@ -1016,11 +1016,11 @@ s32 camutil_calc_lod_budget(void) {
             break;
         }
         next = (i == 3) ? 0 : i + 1;
-        q = g_game_state_hi.f290;
+        q = g_game_state_hi.cur_cam_quad;
         d = geom2d_point_to_seg_dist_sq(
             (f32)q->pts[i].x, (f32)q->pts[i].z,
             (f32)q->pts[next].x, (f32)q->pts[next].z,
-            (f32)g_gfx_camera_state.f80, (f32)g_gfx_camera_state.f88);
+            (f32)g_gfx_camera_state.eye_x, (f32)g_gfx_camera_state.eye_z);
         if (min_d == -1.0f || d < min_d) {
             min_d = d;
         }
@@ -1029,28 +1029,28 @@ s32 camutil_calc_lod_budget(void) {
 
     min_d /= 1000000.0f;
 
-    ep = g->f19D40;
+    ep = g->enemy_list;
     while (1) {
         EnemyPtr *e;
         u8 id;
         s32 idx;
-        if (ep == g->f1828C) {
+        if (ep == g->enemy_list_end) {
             break;
         }
         e = *ep;
-        id = e->f08;
+        id = e->enemy_id;
         if (id != 0) {
             if (id < 0x11) {
                 idx = 0;
             } else if (id < 0x40) {
-                idx = e->f08 - 0x10;
+                idx = e->enemy_id - 0x10;
             } else {
                 idx = 0;
             }
-            if (e->f00 & 2) {
-                sum += k_camutil_em_lod_weight_table[idx].f0;
+            if (e->flags & 2) {
+                sum += k_camutil_em_lod_weight_table[idx].alt_weight;
             } else {
-                sum += k_camutil_em_lod_weight_table[idx].f4;
+                sum += k_camutil_em_lod_weight_table[idx].base_weight;
             }
         }
         ep++;
@@ -1058,11 +1058,11 @@ s32 camutil_calc_lod_budget(void) {
 
     {
         u32 dy, dx, dz;
-        dy = g_gfx_camera_state.f90 - g_gfx_camera_state.f84;
+        dy = g_gfx_camera_state.target_y - g_gfx_camera_state.eye_y;
         dy *= dy;
-        dx = g_gfx_camera_state.f8C - g_gfx_camera_state.f80;
+        dx = g_gfx_camera_state.target_x - g_gfx_camera_state.eye_x;
         dx *= dx;
-        dz = g_gfx_camera_state.f94 - g_gfx_camera_state.f88;
+        dz = g_gfx_camera_state.target_z - g_gfx_camera_state.eye_z;
         dz *= dz;
         ratio = ((f32)dy / ((f32)dx + (f32)dz)) * 1000.0f;
     }
@@ -1077,7 +1077,7 @@ s32 camutil_calc_lod_budget(void) {
         factor = 0.45f;
     }
 
-    if (g_gfx_camera_state.f90 < g_gfx_camera_state.f84) {
+    if (g_gfx_camera_state.target_y < g_gfx_camera_state.eye_y) {
         factor *= 1.25f;
     }
 
@@ -1098,20 +1098,20 @@ s32 camutil_calc_lod_budget(void) {
     score = 20;
     {
         s32 sub = (s32)(factor * sum);
-        tbl = k_camutil_room_lod_bias_ptrs[g->f215F8][g->f215FA];
+        tbl = k_camutil_room_lod_bias_ptrs[g->stage_id][g->room_id];
         score -= sub;
     }
     if (tbl != NULL) {
-        score -= tbl[g->f215FC];
+        score -= tbl[g->cam_id];
     }
 
-    if (g_game_state.f19A5C & 0x00080000) {
+    if (g_game_state.game_flags & 0x00080000) {
         score -= 5;
     }
-    if (g_game_state.f19A3C & 9) {
+    if (g_game_state.sys_flags & 9) {
         score -= 5;
     }
-    if (g_game_state.f19A5C & 0x10) {
+    if (g_game_state.game_flags & 0x10) {
         score -= 6;
     } else {
         score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];
@@ -1127,16 +1127,16 @@ s32 camutil_calc_lod_budget(void) {
 }
 
 void camutil_load_room_bg_image(void) {
-    extern S_800c76b0_u6 g_game_state;
+    extern GameStateBgLoad g_game_state;
 
-    S_800c76b0_u6 *g = &g_game_state;
+    GameStateBgLoad *g = &g_game_state;
 
     if (g_cam_cut_pending_flag != 2) {
-        if (g->f19A3C & 0x20000000) {
-            g->f19A3C &= ~0x20000000;
+        if (g->sys_flags & 0x20000000) {
+            g->sys_flags &= ~0x20000000;
             return;
         }
-        main_queue_bg_image(k_camutil_room_bg_rom_id_ptrs[g->f215F8][g->f215FA][g->f215FC]);
+        main_queue_bg_image(k_camutil_room_bg_rom_id_ptrs[g->stage_id][g->room_id][g->cam_id]);
         main_request_bg_zbuf_clear();
     }
 }

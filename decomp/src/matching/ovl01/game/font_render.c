@@ -9,29 +9,29 @@ typedef struct {
     s16 clut;
     void *tpage;
     u32 wh;
-} Sprt4bbf4;
+} FontMsgSprite;
 typedef struct {
     u8 pad0[0xD00F];
-    u8 fD00F;
+    u8 item_id;
     u8 padD010[4];
-    u8 *fD014;
-    u8 *fD018;
+    u8 *str_cur;
+    u8 *str_end;
     u8 padD01C[4];
-    u16 fD020;
-    u16 fD022;
-    u16 fD024;
-    u16 fD026;
-    u16 fD028;
-} Msg4bbf4;
+    u16 cursor_x;
+    u16 cursor_y;
+    u16 origin_x;
+    u16 origin_y;
+    u16 draw_flags;
+} FontMsgState;
 typedef struct {
-    Sprt4bbf4 spr[256];
+    FontMsgSprite spr[256];
     u8 pad0[0xB400];
-    Sprt4bbf4 *fC800;
-} GfxBuf4bbf4;
+    FontMsgSprite *cur;
+} FontMsgSpritePool;
 typedef struct {
     u8 pad0[0x18204];
-    s32 f18204;
-} Global4bbf4;
+    s32 ovl0_dl_ptr;
+} FontMsgGameState;
 typedef struct {
     union {
         s32 w;
@@ -39,95 +39,95 @@ typedef struct {
             u8 b0, b1, b2;
             s8 b3;
         } b;
-    } f_0x0;
+    } tag;
     s32 xy;
     s8 u;
     s8 v;
     s16 clut;
     void *tex;
     s32 wh;
-} Sprite20;
+} FontItemSprite;
 typedef struct {
-    Sprite20 spr[256];
+    FontItemSprite spr[256];
     u8 pad[0xB400];
-    Sprite20 *cur;
-} SprPool;
+    FontItemSprite *cur;
+} FontItemSpritePool;
 typedef struct {
     u8 pad[0x18204];
     s32 ot;
-} SysC76B0;
+} FontItemGameState;
 typedef struct {
-    u32 f00;
-    u32 f04;
-    u8 f08;
-    u8 f09;
-    s16 f0A;
-    void *f0C;
-    u32 f10;
-} Sprt20;
+    u32 tag;
+    u32 xy;
+    u8 u;
+    u8 v;
+    s16 clut;
+    void *tpage;
+    u32 wh;
+} FontGlyphSprite14;
 typedef struct {
-    Sprt20 arr[256];
+    FontGlyphSprite14 arr[256];
     u8 pad1400[0xB400];
-    Sprt20 *ptr;
-} GlobalFE288;
+    FontGlyphSprite14 *ptr;
+} FontGlyphSpritePool14;
 typedef struct {
     u8 pad0[0x18204];
-    s32 f18204;
-} GlobalC76B0;
+    s32 ovl0_dl_ptr;
+} FontRenderGameState;
 typedef struct {
     u8 pad0[0xC808];
-    s16 fC808[0x400];
-    s16 *fD008;
-} S_arg0;
+    s16 entries[0x400];
+    s16 *write_ptr;
+} FontPrintfQueue;
 typedef struct {
-    u32 f00;
-    u32 f04;
-    s16 f08;
-    s16 f0A;
-    void *f0C;
-    s16 f10;
-    s16 f12;
-} Sprt20_u4;
+    u32 tag;
+    u32 xy;
+    s16 uv;
+    s16 clut;
+    void *tpage;
+    s16 w;
+    s16 h;
+} FontGlyphSprite8;
 typedef struct {
-    Sprt20_u4 arr[1536];
+    FontGlyphSprite8 arr[1536];
     u8 pad7800[0x5004];
-    Sprt20_u4 *ptr;
-} GlobalFE288_u4;
+    FontGlyphSprite8 *ptr;
+} FontGlyphSpritePool8;
 typedef struct {
     u8 pad0[0xD008];
-    s32 fD008;
-} Arg2C564;
+    s32 write_ptr;
+} FontPrintfQueue8;
 typedef struct {
     u8 pad0[0xD008];
-    s32 fD008;
-} Arg2C70C;
+    s32 write_ptr;
+} FontPrintfQueue14;
 typedef struct {
     u8 pad[0xD008];
     s32 *ptr;
-} Unk4c910;
+} FontPrintfQueueWork;
 typedef struct {
     u8 buf0[0x2800];
     u8 buf1[0xA000];
     void *p0;
     void *p1;
-} S_8004c9d4;
+} FontSpritePoolsReset;
 
 extern s8 k_font_glyph_kern_width_table[];
 extern s32 g_font_printf_queue_buf;
 
-u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, Arg2C564 *arg2);
-u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, Arg2C70C *arg2);
+u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, FontPrintfQueue8 *arg2);
+u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, FontPrintfQueue14 *arg2);
 void font_reset_sprite_pools(void);
 
-void font_draw_msg_body(Msg4bbf4 *arg0) {
-    extern s32 prim_draw_sprt_list(s32, Sprt4bbf4 *, Sprt4bbf4 *);
+void font_draw_msg_body(FontMsgState *arg0) {
+    extern s32 prim_draw_sprt_list(s32, FontMsgSprite *, FontMsgSprite *);
     extern u8 *msg_get_item_name_ptr(u8);
-    extern Global4bbf4 g_game_state;
-    extern GfxBuf4bbf4 g_msg_work;
+    extern FontMsgGameState g_game_state;
+    extern FontMsgSpritePool g_msg_work;
     extern u32 g_font_atlas_tex;
 
-    Sprt4bbf4 *s4;
-    Sprt4bbf4 *end;
+    FontMsgSprite *s4;
+    FontMsgSprite *end;
     u8 *p;
     u8 *saved_p;
     u32 s2;
@@ -136,14 +136,14 @@ void font_draw_msg_body(Msg4bbf4 *arg0) {
     s32 adv;
     u32 c;
 
-    s4 = g_msg_work.fC800;
+    s4 = g_msg_work.cur;
     end = &g_msg_work.spr[256];
-    p = arg0->fD014;
+    p = arg0->str_cur;
     clut = 0;
-    arg0->fD022 = arg0->fD026;
-    s2 = arg0->fD024 | (arg0->fD022 << 16);
-    flag = arg0->fD028 & 0x4000;
-    if (p != arg0->fD018) {
+    arg0->cursor_y = arg0->origin_y;
+    s2 = arg0->origin_x | (arg0->cursor_y << 16);
+    flag = arg0->draw_flags & 0x4000;
+    if (p != arg0->str_end) {
         do {
         u8 ch = *p;
         adv = 14;
@@ -152,12 +152,12 @@ void font_draw_msg_body(Msg4bbf4 *arg0) {
         }
         switch (ch) {
         case 0xFD:
-            arg0->fD022 = arg0->fD026;
+            arg0->cursor_y = arg0->origin_y;
         case 0xFA:
             p++;
         case 0xFE:
             p++;
-            arg0->fD022 = arg0->fD026;
+            arg0->cursor_y = arg0->origin_y;
             break;
         case 0xF9:
             p++;
@@ -166,8 +166,8 @@ void font_draw_msg_body(Msg4bbf4 *arg0) {
             break;
         case 0xFC:
             p++;
-            arg0->fD022 += 16;
-            s2 = arg0->fD024 | (arg0->fD022 << 16);
+            arg0->cursor_y += 16;
+            s2 = arg0->origin_x | (arg0->cursor_y << 16);
             break;
         case 0xEE:
             p++;
@@ -184,7 +184,7 @@ void font_draw_msg_body(Msg4bbf4 *arg0) {
         case 0xF8:
             saved_p = p;
             p++;
-            c = (*p != 0) ? *p : arg0->fD00F;
+            c = (*p != 0) ? *p : arg0->item_id;
             p = msg_get_item_name_ptr((u8)c);
             break;
         case 0xF7:
@@ -227,25 +227,25 @@ case_0:
 advance:
             p++;
             s2 += adv;
-        } while (p != arg0->fD018);
+        } while (p != arg0->str_end);
     }
 done:
-    if (g_msg_work.fC800 != s4) {
-        g_game_state.f18204 = prim_draw_sprt_list(g_game_state.f18204, g_msg_work.fC800, s4);
+    if (g_msg_work.cur != s4) {
+        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, g_msg_work.cur, s4);
     }
-    g_msg_work.fC800 = s4;
-    arg0->fD020 = s2;
+    g_msg_work.cur = s4;
+    arg0->cursor_x = s2;
 }
 
 void font_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    extern s32 prim_draw_sprt_list(s32, Sprite20 *, Sprite20 *);
+    extern s32 prim_draw_sprt_list(s32, FontItemSprite *, FontItemSprite *);
     extern u8 *msg_get_item_name_ptr(u32);
-    extern SysC76B0 g_game_state;
-    extern SprPool g_msg_work;
+    extern FontItemGameState g_game_state;
+    extern FontItemSpritePool g_msg_work;
     extern s32 g_font_atlas_tex;
 
-    Sprite20 *p;
-    Sprite20 *end;
+    FontItemSprite *p;
+    FontItemSprite *end;
     s32 clut;
     u8 *str;
     u32 ch = arg3;
@@ -293,11 +293,11 @@ void font_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
             }
             break;
         }
-        p->f_0x0.w = 0x64808080;
+        p->tag.w = 0x64808080;
         p->xy = (arg1 & 0xFFFF) | (arg0 << 16);
         p->wh = 0xE000E;
         p->u = (*str % 18) * 14;
-        p->f_0x0.b.b3 = 0;
+        p->tag.b.b3 = 0;
         p->clut = clut;
         p->tex = &g_font_atlas_tex;
         p++;
@@ -314,13 +314,13 @@ void font_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 }
 
 void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
-    extern s32 prim_draw_sprt_list(s32, Sprt20 *, Sprt20 *);
-    extern GlobalC76B0 g_game_state;
-    extern GlobalFE288 g_msg_work;
+    extern s32 prim_draw_sprt_list(s32, FontGlyphSprite14 *, FontGlyphSprite14 *);
+    extern FontRenderGameState g_game_state;
+    extern FontGlyphSpritePool14 g_msg_work;
     extern s32 g_font_atlas_tex;
 
-    Sprt20 *p;
-    Sprt20 *end;
+    FontGlyphSprite14 *p;
+    FontGlyphSprite14 *end;
     u32 raw;
     s32 clut;
     s32 prop;
@@ -342,15 +342,15 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
                     goto next;
                 case 0xEE:
                     arg2++;
-                    p->f09 = (u8)(*arg2 / 18U) * 14 - 0x2E;
+                    p->v = (u8)(*arg2 / 18U) * 14 - 0x2E;
                     break;
                 case 0xEF:
                     arg2++;
-                    p->f09 = (u8)(*arg2 / 18U) * 14;
+                    p->v = (u8)(*arg2 / 18U) * 14;
                     break;
                 case 0xF0:
                     arg2++;
-                    p->f09 = (u8)(*arg2 / 18U) * 14 - 0x3C;
+                    p->v = (u8)(*arg2 / 18U) * 14 - 0x3C;
                     break;
                 case 0xF5:
                     goto next;
@@ -358,7 +358,7 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
                 case 0xFE:
                     return;
                 default:
-                    do { do { p->f09 = (u8)(*arg2 / 18U) * 14 + 0x1C; } while (0); } while (0);
+                    do { do { p->v = (u8)(*arg2 / 18U) * 14 + 0x1C; } while (0); } while (0);
                     if (((u32)arg2 << 1) & 1U) { prop = 1; }
                     if (prop != 0) {
                         raw = *arg2;
@@ -372,14 +372,14 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
                 }
                 {
                     u8 u;
-                    p->f00 = 0x64808080;
-                    p->f10 = 0x000E000E;
-                    p->f04 = arg1 | (arg0 << 16);
+                    p->tag = 0x64808080;
+                    p->wh = 0x000E000E;
+                    p->xy = arg1 | (arg0 << 16);
                     u = (u8)(*arg2 % 18U) * 14;
                     *((u8 *)p + 3) = 0;
-                    p->f0A = clut;
-                    p->f08 = u;
-                    p->f0C = &g_font_atlas_tex;
+                    p->clut = clut;
+                    p->u = u;
+                    p->tpage = &g_font_atlas_tex;
                 }
                 p++;
                 if (p == end) {
@@ -399,17 +399,17 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
         } while (c != 0xFE);
     }
     if (g_msg_work.ptr != p) {
-        g_game_state.f18204 = prim_draw_sprt_list(g_game_state.f18204, g_msg_work.ptr, p);
+        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, g_msg_work.ptr, p);
     }
     g_msg_work.ptr = p;
 }
 
-void font_flush_printf_queue(S_arg0 *arg0) {
+void font_flush_printf_queue(FontPrintfQueue *arg0) {
     extern s32 camutil_bswap16(s32);
 
-    if (arg0->fD008 != arg0->fC808) {
-        s16 *p = arg0->fC808;
-        s16 *end = arg0->fD008;
+    if (arg0->write_ptr != arg0->entries) {
+        s16 *p = arg0->entries;
+        s16 *end = arg0->write_ptr;
         do {
             s32 val = (s16)camutil_bswap16(*p++);
             val += camutil_bswap16(*p++) << 16;
@@ -422,15 +422,15 @@ void font_flush_printf_queue(S_arg0 *arg0) {
     }
 }
 
-u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, Arg2C564 *arg2) {
-    extern s32 prim_draw_sprt_list(s32, Sprt20_u4 *, Sprt20_u4 *);
+u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, FontPrintfQueue8 *arg2) {
+    extern s32 prim_draw_sprt_list(s32, FontGlyphSprite8 *, FontGlyphSprite8 *);
     extern s16 camutil_bswap16(s32);
-    extern GlobalC76B0 g_game_state;
-    extern GlobalFE288_u4 g_msg_work;
+    extern FontRenderGameState g_game_state;
+    extern FontGlyphSpritePool8 g_msg_work;
     extern s32 g_font_atlas_tex;
 
-    Sprt20_u4 *p;
-    Sprt20_u4 *end;
+    FontGlyphSprite8 *p;
+    FontGlyphSprite8 *end;
     s32 t;
     s16 clut;
     u8 *s;
@@ -438,7 +438,7 @@ u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, Arg2C564 *arg2) {
     p = g_msg_work.ptr;
     end = &g_msg_work.arr[1536];
     if (p == end) {
-        return arg2->fD008;
+        return arg2->write_ptr;
     }
     t = camutil_bswap16(*(s16 *)arg0);
     {
@@ -450,19 +450,19 @@ u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, Arg2C564 *arg2) {
     do {
         if (*s != ' ') {
             s32 ch;
-            p->f00 = 0x80808000;
+            p->tag = 0x80808000;
             *((u8 *)p + 3) = 0;
-            p->f04 = (arg1 << 16) | (arg1 >> 16);
+            p->xy = (arg1 << 16) | (arg1 >> 16);
             ch = *s - ' ';
-            p->f08 = camutil_bswap16(((ch & 0x1F) * 8) | ((ch & 0xE0) << 6));
+            p->uv = camutil_bswap16(((ch & 0x1F) * 8) | ((ch & 0xE0) << 6));
             if (*((u8 *)p + 9) == 0x10) {
-                p->f12 = 11;
+                p->h = 11;
             } else {
-                p->f12 = 8;
+                p->h = 8;
             }
-            p->f10 = 8;
-            p->f0A = clut;
-            p->f0C = &g_font_atlas_tex;
+            p->w = 8;
+            p->clut = clut;
+            p->tpage = &g_font_atlas_tex;
             p++;
             if (p == end) {
                 break;
@@ -472,21 +472,21 @@ u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, Arg2C564 *arg2) {
         arg1 += 8;
     } while (*s != 0);
     if (g_msg_work.ptr != p) {
-        g_game_state.f18204 = prim_draw_sprt_list(g_game_state.f18204, g_msg_work.ptr, p);
+        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, g_msg_work.ptr, p);
     }
     g_msg_work.ptr = p;
     return ((u32)(s + 2) >> 1) * 2;
 }
 
-u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, Arg2C70C *arg2) {
-    extern s32 prim_draw_sprt_list(s32, Sprt20 *, Sprt20 *);
+u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, FontPrintfQueue14 *arg2) {
+    extern s32 prim_draw_sprt_list(s32, FontGlyphSprite14 *, FontGlyphSprite14 *);
     extern s16 camutil_bswap16(s32);
-    extern GlobalC76B0 g_game_state;
-    extern GlobalFE288 g_msg_work;
+    extern FontRenderGameState g_game_state;
+    extern FontGlyphSpritePool14 g_msg_work;
     extern s32 g_font_atlas_tex;
 
-    Sprt20 *p;
-    Sprt20 *end;
+    FontGlyphSprite14 *p;
+    FontGlyphSprite14 *end;
     s32 t;
     s32 prop;
     s16 clut;
@@ -495,7 +495,7 @@ u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, Arg2C70C *arg2) {
     p = g_msg_work.ptr;
     end = &g_msg_work.arr[256];
     if (p == end) {
-        return arg2->fD008;
+        return arg2->write_ptr;
     }
     t = camutil_bswap16(*(s16 *)arg0);
     s = arg0 + 2;
@@ -519,14 +519,14 @@ u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, Arg2C70C *arg2) {
                     adv = b1 + b0;
                 }
             }
-            p->f00 = 0x80808000;
+            p->tag = 0x80808000;
             *((u8 *)p + 3) = 0;
-            p->f04 = (arg1 << 16) | (arg1 >> 16);
-            p->f08 = (u8)(*s % 18U) * 14;
-            p->f09 = (u8)(*s / 18U) * 14;
-            p->f0A = clut;
-            p->f10 = 0x000E000E;
-            p->f0C = &g_font_atlas_tex;
+            p->xy = (arg1 << 16) | (arg1 >> 16);
+            p->u = (u8)(*s % 18U) * 14;
+            p->v = (u8)(*s / 18U) * 14;
+            p->clut = clut;
+            p->wh = 0x000E000E;
+            p->tpage = &g_font_atlas_tex;
             p++;
             if (p == end) {
                 break;
@@ -541,14 +541,14 @@ u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, Arg2C70C *arg2) {
         arg1 += adv;
     } while (*s != 0);
     if (g_msg_work.ptr != p) {
-        g_game_state.f18204 = prim_draw_sprt_list(g_game_state.f18204, g_msg_work.ptr, p);
+        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, g_msg_work.ptr, p);
     }
     g_msg_work.ptr = p;
     return ((u32)(s + 2) >> 1) * 2;
 }
 
 void font_clear_printf_queue(void) {
-    extern Unk4c910 g_msg_work;
+    extern FontPrintfQueueWork g_msg_work;
 
     s32 *var_v0;
     s32 var_v1;
@@ -597,7 +597,7 @@ void font_init_sprite_pools(void) {
 }
 
 void font_reset_sprite_pools(void) {
-    extern S_8004c9d4 g_msg_work;
+    extern FontSpritePoolsReset g_msg_work;
 
     s32 i;
     for (i = 8; i != 0; i--) {

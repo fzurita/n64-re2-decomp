@@ -5,7 +5,7 @@ typedef struct {
     u32 rom;
     u32 size;
     u32 dst;
-} Entry0598;
+} RomSegmentEntry;
 
 extern s32 g_boot_bss_start[];
 extern s32 k_rsp_boot_ucode_start[];
@@ -16,7 +16,7 @@ extern s32 g_title_ovl_base[];
 
 extern void boot_set_cp0_sr_asm(s32);
 extern void osInitialize(void);
-extern Entry0598 *rom_get_segment_entry(s32);
+extern RomSegmentEntry *rom_get_segment_entry(s32);
 extern void z104_stream_open_at(void *, u32);
 extern void z104_stream_close(void *, s32);
 extern void z104_inflate_buffer(void *, u32, u32, u32);
@@ -39,7 +39,7 @@ void boot_main(void) {
 
 void boot_load_main_overlay(void) {
     u8 zctx[0x58];
-    Entry0598 *e = rom_get_segment_entry(1);
+    RomSegmentEntry *e = rom_get_segment_entry(1);
     u32 buf = (u32)g_title_ovl_base;
     u32 dma_len;
     s32 *p;

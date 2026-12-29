@@ -3,10 +3,10 @@
 
 typedef struct {
     u8 pad0[0x18498];
-    s32 f18498;
+    s32 sram_slot_flags;
     u8 pad1[0x199B4 - 0x1849C];
-    s32 f199B4;
-} Unk9be80;
+    s32 sram_status_flags;
+} SramGameState;
 typedef struct {
     u16 type;
     u8 pri;
@@ -17,25 +17,25 @@ typedef struct {
     u32 size;
     void *piHandle;
 } OSIoMesg;
-typedef struct S9c1e0 {
-    struct S9c1e0 *next;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
+typedef struct SramPiHandle {
+    struct SramPiHandle *next;
+    u8 type;
+    u8 latency;
+    u8 page_size;
+    u8 rel_duration;
+    u8 pulse;
+    u8 domain;
     u8 pad[2];
-    s32 f0c;
+    s32 base_address;
     u8 pad2[4];
-    u8 f14[0x60];
-} S9c1e0;
+    u8 transfer_info[0x60];
+} SramPiHandle;
 
-extern Unk9be80 g_game_state;
+extern SramGameState g_game_state;
 extern s32 g_sram_dma_mesg_queue;
 extern s32 g_sram_dma_mesg_buf;
 extern s32 g_sram_pi_handle;
-extern S9c1e0 *g_os_pi_handle_list;
+extern SramPiHandle *g_os_pi_handle_list;
 
 extern void bzero(void *, s32);
 extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
@@ -45,11 +45,11 @@ extern s32 osSetIntMask(s32);
 extern void osCreateMesgQueue(void *, void *, s32);
 s32 sram_read_or_format(s32 *arg0);
 s32 sram_write_and_verify(s32 *arg0);
-void sram_init_pi_handle(S9c1e0 *arg0);
+void sram_init_pi_handle(SramPiHandle *arg0);
 
 void sram_clear_state_flags(void) {
-    g_game_state.f199B4 = 0;
-    g_game_state.f18498 = 0;
+    g_game_state.sram_status_flags = 0;
+    g_game_state.sram_slot_flags = 0;
 }
 
 s32 sram_read_header_word(void *arg0) {
@@ -156,19 +156,19 @@ s32 sram_write_and_verify(s32 *arg0) {
     return 0;
 }
 
-void sram_init_pi_handle(S9c1e0 *arg0) {
+void sram_init_pi_handle(SramPiHandle *arg0) {
     s32 mask;
 
-    if (arg0->f0c != (s32)0xA8000000) {
+    if (arg0->base_address != (s32)0xA8000000) {
         osCreateMesgQueue(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
-        arg0->f04 = 3;
-        arg0->f05 = 5;
-        arg0->f08 = 0xC;
-        arg0->f06 = 0xD;
-        arg0->f07 = 2;
-        arg0->f0c = (s32)0xA8000000;
-        arg0->f09 = 1;
-        bzero(arg0->f14, 0x60);
+        arg0->type = 3;
+        arg0->latency = 5;
+        arg0->pulse = 0xC;
+        arg0->page_size = 0xD;
+        arg0->rel_duration = 2;
+        arg0->base_address = (s32)0xA8000000;
+        arg0->domain = 1;
+        bzero(arg0->transfer_info, 0x60);
         mask = osSetIntMask(1);
         arg0->next = g_os_pi_handle_list;
         g_os_pi_handle_list = arg0;

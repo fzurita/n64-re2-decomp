@@ -1364,13 +1364,13 @@ void statdraw_handle_item_pickup(void) {
                         }
                     }
                     {
-                        u8 f3;
+                        u8 fly_steps;
                         g_statdraw_examine_photo_x = k_statdraw_pickup_fly_targets[idx].start_x;
                         g_statdraw_examine_photo_y = k_statdraw_pickup_fly_targets[idx].start_y;
                         g_statdraw_pickup_fly_vel_x = k_statdraw_pickup_fly_targets[idx].vel_x;
-                        f3 = k_statdraw_pickup_fly_targets[idx].fly_steps;
+                        fly_steps = k_statdraw_pickup_fly_targets[idx].fly_steps;
                         m->routine_2 = 2;
-                        m->fly_timer = f3;
+                        m->fly_timer = fly_steps;
                     }
                 } else {
                     m->routine_2 = 4;

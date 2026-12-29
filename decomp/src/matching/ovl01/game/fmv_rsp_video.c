@@ -3,87 +3,87 @@
 
 typedef struct {
     u32 w[16];
-} Blk64;
+} RspTaskBlock;
 typedef struct {
     u8 pad0[0x10];
-    u32 f10;
-    u32 f14;
-    u32 f18;
-    u32 f1C;
-    u32 f20;
-    u32 f24;
+    u32 src_width;
+    u32 src_height;
+    u32 rows_per_slice;
+    u32 slice_count;
+    u32 dma_ctrl;
+    u32 dst_stride;
     u8 pad28[0x18];
-    u32 f40;
-    u32 f44;
-    u32 f48;
-    u32 f4C;
-    u32 f50;
-    u32 f54;
-} S_134298;
+    u32 coeff_0;
+    u32 coeff_1;
+    u32 coeff_2;
+    u32 coeff_3;
+    u32 coeff_4;
+    u32 coeff_5;
+} FmvRspYuv2RgbParams;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-} S9ec1c;
+    s32 y_addr;
+    s32 u_addr;
+    s32 v_addr;
+    s32 fb_addr;
+} FmvRspYuvPlanes;
 typedef struct {
     u32 pad0[2];
-    u32 f8;
-    u32 fC;
-    u32 f10;
-    u32 f14;
-    u32 f18;
-    u32 f1C;
-    u32 f20;
-    u32 f24;
-    u32 f28;
-    u32 f2C;
-} S_80134318;
+    u32 src_slice_bytes;
+    u32 lines_per_slice;
+    u32 slice_count;
+    u32 rem_lines;
+    u32 dma_ctrl;
+    u32 dst_slice_bytes;
+    u32 mask_0;
+    u32 mask_1;
+    u32 mask_2;
+    u32 mask_3;
+} FmvRspFbBlendParams;
 typedef struct {
     s32 w[16];
-} S_64;
+} RspTaskBlockSigned;
 typedef struct {
     u8 pad0[0x215F8];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
-} Sys9EF50;
+    s16 stage_no;
+    s16 room_no;
+    s16 cut_no;
+} GameState;
 typedef struct {
-    u32 f00;
-    u32 f04;
-    u32 f08;
-    u32 f0C;
-    u32 f10;
-    u32 f14;
-    u32 f18;
-    u32 f1C;
-    u32 f20;
-    u32 f24;
-    u32 f28;
-    u32 f2C;
-    u32 f30;
-    u32 f34;
-    u32 f38;
-    u32 f3C;
-    u32 f40;
-    u32 f44;
-    u32 f48;
-    u32 f4C;
-    u32 f50;
-    u32 f54;
-    u32 f58;
-    u32 f5C;
-    u32 f60;
-} Dma9EF50;
+    u32 src_addr;
+    u32 dst_addr;
+    u32 dst_width;
+    u32 slice_height;
+    u32 x_step;
+    u32 y_step;
+    u32 dst_pitch;
+    u32 lut_addr;
+    u32 src_x_acc;
+    u32 src_y_acc;
+    u32 reserved_28;
+    u32 reserved_2c;
+    u32 reserved_30;
+    u32 reserved_34;
+    u32 reserved_38;
+    u32 reserved_3c;
+    u32 rsp_const_0;
+    u32 rsp_const_1;
+    u32 rsp_const_2;
+    u32 rsp_const_3;
+    u32 rsp_const_4;
+    u32 rsp_const_5;
+    u32 x_step_8;
+    u32 y_step_copy;
+    u32 asset_key;
+} FmvRspScaleBlitParams;
 
-extern Blk64 k_fmvrsp_yuv2rgb_16_task_tpl;
-extern Blk64 k_fmvrsp_yuv2rgb_32_task_tpl;
-extern S_64 k_fmvrsp_fb_blend_16_task_tpl;
-extern S_64 k_fmvrsp_fb_blend_32_task_tpl;
-extern Sys9EF50 g_game_state;
+extern RspTaskBlock k_fmvrsp_yuv2rgb_16_task_tpl;
+extern RspTaskBlock k_fmvrsp_yuv2rgb_32_task_tpl;
+extern RspTaskBlockSigned k_fmvrsp_fb_blend_16_task_tpl;
+extern RspTaskBlockSigned k_fmvrsp_fb_blend_32_task_tpl;
+extern GameState g_game_state;
 extern s32 k_fmvrsp_scale_blit_task_tpl;
 extern s32 k_fmvrsp_scale_blit_lut;
-extern Dma9EF50 g_fmvrsp_scale_blit_params;
+extern FmvRspScaleBlitParams g_fmvrsp_scale_blit_params;
 
 extern void osWritebackDCacheAll(void);
 extern void n64_sched_submit_custom_task(void *, s32);
@@ -91,71 +91,71 @@ extern void osWritebackDCache(void *, s32);
 extern u32 asset_tag_lookup_key(s32);
 
 void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
-    extern S_134298 g_fmvrsp_yuv2rgb_params;
+    extern FmvRspYuv2RgbParams g_fmvrsp_yuv2rgb_params;
     extern u32 g_fmvrsp_fb_center_offset;
-    extern Blk64 g_fmvrsp_yuv2rgb_task;
+    extern RspTaskBlock g_fmvrsp_yuv2rgb_task;
 
     switch (arg4) {
         case 0:
-            g_fmvrsp_yuv2rgb_params.f18 = 4;
-            g_fmvrsp_yuv2rgb_params.f1C = arg1 / g_fmvrsp_yuv2rgb_params.f18;
-            g_fmvrsp_yuv2rgb_params.f10 = arg0;
-            g_fmvrsp_yuv2rgb_params.f14 = arg1;
+            g_fmvrsp_yuv2rgb_params.rows_per_slice = 4;
+            g_fmvrsp_yuv2rgb_params.slice_count = arg1 / g_fmvrsp_yuv2rgb_params.rows_per_slice;
+            g_fmvrsp_yuv2rgb_params.src_width = arg0;
+            g_fmvrsp_yuv2rgb_params.src_height = arg1;
             {
                 u32 t = ((arg2 - arg0) << 21) | 0x3000;
-                g_fmvrsp_yuv2rgb_params.f20 = t | (arg0 * 2 - 1);
+                g_fmvrsp_yuv2rgb_params.dma_ctrl = t | (arg0 * 2 - 1);
             }
-            g_fmvrsp_yuv2rgb_params.f24 = arg2 << 3;
-            g_fmvrsp_yuv2rgb_params.f40 = 0xB3755B69;
-            g_fmvrsp_yuv2rgb_params.f44 = 0x2C0DE2D1;
-            g_fmvrsp_yuv2rgb_params.f48 = 0x950B1000;
-            g_fmvrsp_yuv2rgb_params.f4C = 0x02000080;
-            g_fmvrsp_yuv2rgb_params.f50 = 0x40007C00;
-            g_fmvrsp_yuv2rgb_params.f54 = 0x00017F80;
+            g_fmvrsp_yuv2rgb_params.dst_stride = arg2 << 3;
+            g_fmvrsp_yuv2rgb_params.coeff_0 = 0xB3755B69;
+            g_fmvrsp_yuv2rgb_params.coeff_1 = 0x2C0DE2D1;
+            g_fmvrsp_yuv2rgb_params.coeff_2 = 0x950B1000;
+            g_fmvrsp_yuv2rgb_params.coeff_3 = 0x02000080;
+            g_fmvrsp_yuv2rgb_params.coeff_4 = 0x40007C00;
+            g_fmvrsp_yuv2rgb_params.coeff_5 = 0x00017F80;
             g_fmvrsp_fb_center_offset = (((arg3 - arg1) >> 1) * arg2 + ((arg2 - arg0) >> 1)) * 2;
             g_fmvrsp_yuv2rgb_task = k_fmvrsp_yuv2rgb_16_task_tpl;
             break;
         case 1:
-            g_fmvrsp_yuv2rgb_params.f18 = 2;
-            g_fmvrsp_yuv2rgb_params.f1C = arg1 / g_fmvrsp_yuv2rgb_params.f18;
-            g_fmvrsp_yuv2rgb_params.f10 = arg0;
-            g_fmvrsp_yuv2rgb_params.f14 = arg1;
+            g_fmvrsp_yuv2rgb_params.rows_per_slice = 2;
+            g_fmvrsp_yuv2rgb_params.slice_count = arg1 / g_fmvrsp_yuv2rgb_params.rows_per_slice;
+            g_fmvrsp_yuv2rgb_params.src_width = arg0;
+            g_fmvrsp_yuv2rgb_params.src_height = arg1;
             {
                 u32 t = ((arg2 - arg0) << 22) | 0x1000;
-                g_fmvrsp_yuv2rgb_params.f20 = t | (arg0 * 4 - 1);
+                g_fmvrsp_yuv2rgb_params.dma_ctrl = t | (arg0 * 4 - 1);
             }
-            g_fmvrsp_yuv2rgb_params.f24 = arg2 << 3;
-            g_fmvrsp_yuv2rgb_params.f40 = 0xB3755B69;
-            g_fmvrsp_yuv2rgb_params.f44 = 0x2C0DE2D1;
-            g_fmvrsp_yuv2rgb_params.f48 = 0x950B1000;
-            g_fmvrsp_yuv2rgb_params.f4C = 0x02000080;
-            g_fmvrsp_yuv2rgb_params.f50 = 0x40007C00;
-            g_fmvrsp_yuv2rgb_params.f54 = 0x00017F80;
+            g_fmvrsp_yuv2rgb_params.dst_stride = arg2 << 3;
+            g_fmvrsp_yuv2rgb_params.coeff_0 = 0xB3755B69;
+            g_fmvrsp_yuv2rgb_params.coeff_1 = 0x2C0DE2D1;
+            g_fmvrsp_yuv2rgb_params.coeff_2 = 0x950B1000;
+            g_fmvrsp_yuv2rgb_params.coeff_3 = 0x02000080;
+            g_fmvrsp_yuv2rgb_params.coeff_4 = 0x40007C00;
+            g_fmvrsp_yuv2rgb_params.coeff_5 = 0x00017F80;
             g_fmvrsp_fb_center_offset = (((arg3 - arg1) >> 1) * arg2 + ((arg2 - arg0) >> 1)) * 4;
             g_fmvrsp_yuv2rgb_task = k_fmvrsp_yuv2rgb_32_task_tpl;
             break;
     }
 }
 
-void fmvrsp_dispatch_yuv2rgb(S9ec1c *arg0, s32 arg1) {
+void fmvrsp_dispatch_yuv2rgb(FmvRspYuvPlanes *arg0, s32 arg1) {
     extern s32 g_fmvplay_rsp_job_kind[1];
 
-    extern S9ec1c g_fmvrsp_yuv2rgb_params;
+    extern FmvRspYuvPlanes g_fmvrsp_yuv2rgb_params;
     extern s32 g_fmvrsp_fb_center_offset;
     extern s32 g_fmvrsp_yuv2rgb_task;
 
-    g_fmvrsp_yuv2rgb_params.f00 = arg0->f00 & 0x0FFFFFFF;
+    g_fmvrsp_yuv2rgb_params.y_addr = arg0->y_addr & 0x0FFFFFFF;
     g_fmvplay_rsp_job_kind[0] = 1;
-    g_fmvrsp_yuv2rgb_params.f04 = arg0->f04 & 0x0FFFFFFF;
-    g_fmvrsp_yuv2rgb_params.f08 = arg0->f08 & 0x0FFFFFFF;
-    g_fmvrsp_yuv2rgb_params.f0c = (arg1 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
+    g_fmvrsp_yuv2rgb_params.u_addr = arg0->u_addr & 0x0FFFFFFF;
+    g_fmvrsp_yuv2rgb_params.v_addr = arg0->v_addr & 0x0FFFFFFF;
+    g_fmvrsp_yuv2rgb_params.fb_addr = (arg1 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
     osWritebackDCacheAll();
     n64_sched_submit_custom_task(&g_fmvrsp_yuv2rgb_task, 0);
 }
 
 s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
-    extern S_80134318 g_fmvrsp_fb_blend_params;
-    extern S_64 g_fmvrsp_fb_blend_task;
+    extern FmvRspFbBlendParams g_fmvrsp_fb_blend_params;
+    extern RspTaskBlockSigned g_fmvrsp_fb_blend_task;
 
     u32 lines;
     u32 q;
@@ -168,18 +168,18 @@ s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
         stride = arg0 * 2;
         lines = 0x800U / stride;
         q = arg1 / lines;
-        g_fmvrsp_fb_blend_params.fC = lines;
-        g_fmvrsp_fb_blend_params.f10 = q;
+        g_fmvrsp_fb_blend_params.lines_per_slice = lines;
+        g_fmvrsp_fb_blend_params.slice_count = q;
         rem = arg1 - q * lines;
-        g_fmvrsp_fb_blend_params.f14 = rem;
-        g_fmvrsp_fb_blend_params.f18 = ((arg2 - arg0) << 21) | (stride - 1);
-        g_fmvrsp_fb_blend_params.f20 = 0xF80007C0;
-        g_fmvrsp_fb_blend_params.f24 = 0x003E0001;
-        g_fmvrsp_fb_blend_params.f28 = 0x80000800;
-        g_fmvrsp_fb_blend_params.f2C = 0x00400002;
+        g_fmvrsp_fb_blend_params.rem_lines = rem;
+        g_fmvrsp_fb_blend_params.dma_ctrl = ((arg2 - arg0) << 21) | (stride - 1);
+        g_fmvrsp_fb_blend_params.mask_0 = 0xF80007C0;
+        g_fmvrsp_fb_blend_params.mask_1 = 0x003E0001;
+        g_fmvrsp_fb_blend_params.mask_2 = 0x80000800;
+        g_fmvrsp_fb_blend_params.mask_3 = 0x00400002;
         line_bytes = lines * 2;
-        g_fmvrsp_fb_blend_params.f8 = arg0 * line_bytes;
-        g_fmvrsp_fb_blend_params.f1C = arg2 * line_bytes;
+        g_fmvrsp_fb_blend_params.src_slice_bytes = arg0 * line_bytes;
+        g_fmvrsp_fb_blend_params.dst_slice_bytes = arg2 * line_bytes;
         g_fmvrsp_fb_blend_task = k_fmvrsp_fb_blend_16_task_tpl;
         return rem;
     }
@@ -189,18 +189,18 @@ s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
         stride = arg0 * 4;
         lines = 0x800U / stride;
         q = arg1 / lines;
-        g_fmvrsp_fb_blend_params.fC = lines;
-        g_fmvrsp_fb_blend_params.f10 = q;
+        g_fmvrsp_fb_blend_params.lines_per_slice = lines;
+        g_fmvrsp_fb_blend_params.slice_count = q;
         rem = arg1 - q * lines;
-        g_fmvrsp_fb_blend_params.f14 = rem;
-        g_fmvrsp_fb_blend_params.f18 = ((arg2 - arg0) << 22) | (stride - 1);
-        g_fmvrsp_fb_blend_params.f20 = 0xF80007C0;
-        g_fmvrsp_fb_blend_params.f24 = 0x003E0001;
-        g_fmvrsp_fb_blend_params.f28 = 0x80000800;
-        g_fmvrsp_fb_blend_params.f2C = 0x00400002;
+        g_fmvrsp_fb_blend_params.rem_lines = rem;
+        g_fmvrsp_fb_blend_params.dma_ctrl = ((arg2 - arg0) << 22) | (stride - 1);
+        g_fmvrsp_fb_blend_params.mask_0 = 0xF80007C0;
+        g_fmvrsp_fb_blend_params.mask_1 = 0x003E0001;
+        g_fmvrsp_fb_blend_params.mask_2 = 0x80000800;
+        g_fmvrsp_fb_blend_params.mask_3 = 0x00400002;
         line_bytes = lines * 4;
-        g_fmvrsp_fb_blend_params.f8 = arg0 * line_bytes;
-        g_fmvrsp_fb_blend_params.f1C = arg2 * line_bytes;
+        g_fmvrsp_fb_blend_params.src_slice_bytes = arg0 * line_bytes;
+        g_fmvrsp_fb_blend_params.dst_slice_bytes = arg2 * line_bytes;
         g_fmvrsp_fb_blend_task = k_fmvrsp_fb_blend_32_task_tpl;
         return rem;
     }
@@ -237,24 +237,24 @@ void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4
     x_step = (u32)((((f32)arg2 * 65536.0) / (f32)arg4) + 1.0);
     y_step = (u32)((((f32)(arg3 - 1) * 65536.0) / (f32)arg5) + 1.0);
 
-    g_fmvrsp_scale_blit_params.f00 = arg0 & 0x0FFFFFFF;
-    g_fmvrsp_scale_blit_params.f04 = arg1 & 0x0FFFFFFF;
-    g_fmvrsp_scale_blit_params.f08 = arg4;
-    g_fmvrsp_scale_blit_params.f10 = x_step;
-    g_fmvrsp_scale_blit_params.f14 = y_step;
-    g_fmvrsp_scale_blit_params.f18 = arg6 * 2;
-    g_fmvrsp_scale_blit_params.f20 = 0;
-    g_fmvrsp_scale_blit_params.f24 = 0;
-    g_fmvrsp_scale_blit_params.f40 = 0xFFFF7FFF;
-    g_fmvrsp_scale_blit_params.f44 = 0x30004;
-    g_fmvrsp_scale_blit_params.f48 = 0x100F8;
-    g_fmvrsp_scale_blit_params.f4C = 0x40000008;
-    g_fmvrsp_scale_blit_params.f50 = 0x800007;
-    g_fmvrsp_scale_blit_params.f54 = 0x800000FF;
-    g_fmvrsp_scale_blit_params.f1C = (u32)&k_fmvrsp_scale_blit_lut & 0x0FFFFFFF;
-    g_fmvrsp_scale_blit_params.f58 = x_step * 8;
-    g_fmvrsp_scale_blit_params.f5C = y_step;
-    g_fmvrsp_scale_blit_params.f60 = asset_tag_lookup_key(((g_game_state.f215F8 + 1) << 12) + (g_game_state.f215FA * 16) + g_game_state.f215FC) | 0x03C00000;
+    g_fmvrsp_scale_blit_params.src_addr = arg0 & 0x0FFFFFFF;
+    g_fmvrsp_scale_blit_params.dst_addr = arg1 & 0x0FFFFFFF;
+    g_fmvrsp_scale_blit_params.dst_width = arg4;
+    g_fmvrsp_scale_blit_params.x_step = x_step;
+    g_fmvrsp_scale_blit_params.y_step = y_step;
+    g_fmvrsp_scale_blit_params.dst_pitch = arg6 * 2;
+    g_fmvrsp_scale_blit_params.src_x_acc = 0;
+    g_fmvrsp_scale_blit_params.src_y_acc = 0;
+    g_fmvrsp_scale_blit_params.rsp_const_0 = 0xFFFF7FFF;
+    g_fmvrsp_scale_blit_params.rsp_const_1 = 0x30004;
+    g_fmvrsp_scale_blit_params.rsp_const_2 = 0x100F8;
+    g_fmvrsp_scale_blit_params.rsp_const_3 = 0x40000008;
+    g_fmvrsp_scale_blit_params.rsp_const_4 = 0x800007;
+    g_fmvrsp_scale_blit_params.rsp_const_5 = 0x800000FF;
+    g_fmvrsp_scale_blit_params.lut_addr = (u32)&k_fmvrsp_scale_blit_lut & 0x0FFFFFFF;
+    g_fmvrsp_scale_blit_params.x_step_8 = x_step * 8;
+    g_fmvrsp_scale_blit_params.y_step_copy = y_step;
+    g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * 16) + g_game_state.cut_no) | 0x03C00000;
     osWritebackDCacheAll();
 
     slice_step = (u32)((((f32)arg5 * 65536.0) / 6.0) + 1.0);
@@ -268,13 +268,13 @@ void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4
             frac_acc &= 0xFFFF;
             h++;
         }
-        g_fmvrsp_scale_blit_params.f0C = h;
+        g_fmvrsp_scale_blit_params.slice_height = h;
         osWritebackDCache(&g_fmvrsp_scale_blit_params, 0x80);
         g_fmvplay_rsp_job_kind = 2;
         n64_sched_submit_custom_task(&k_fmvrsp_scale_blit_task_tpl, 1);
         while (g_fmvplay_rsp_job_kind != 0) {
         }
-        g_fmvrsp_scale_blit_params.f04 += arg6 * (s32)(h << 1);
-        g_fmvrsp_scale_blit_params.f24 += h * y_step;
+        g_fmvrsp_scale_blit_params.dst_addr += arg6 * (s32)(h << 1);
+        g_fmvrsp_scale_blit_params.src_y_acc += h * y_step;
     }
 }

@@ -17,61 +17,61 @@ typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x1AA8];
-        s32 f1AA8;
+        s32 player_pos_x;
         u8 pad1AAC[4];
-        s32 f1AB0;
+        s32 player_pos_z;
         u8 pad1AB4[0x16E];
-        u8 f1C22;
+        u8 player_floor_id;
         u8 pad1C23[0xCC];
-        u8 f1CEF;
+        u8 grapple_state;
         u8 pad1CF0[0x4C];
-        u32 *f1D3C;
+        u32 *partner_flags_ptr;
     } s18000;
-} GameState;
+} ZombieFlinchGameState;
 typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x1AA8];
-        s32 f1AA8;
+        s32 player_pos_x;
         s32 pad1AAC;
-        s32 f1AB0;
+        s32 player_pos_z;
         u8 pad1AB4[0x23B];
-        u8 f1CEF;
+        u8 grapple_state;
     } s18000;
-} GameState_u1;
+} ZombieKnockGameState;
 typedef struct {
     s16 vx, vy, vz, pad;
-} SVECTOR_u2;
+} ZombieBurnSVec;
 typedef struct {
-    s32 f00;
+    s32 flags;
     u8 pad04[0x34];
-    u8 f38[0x28];
-    s32 f60;
+    u8 world_mtx[0x28];
+    s32 tint_rgb;
     u8 pad64[0x114];
-} Part;
+} ZombieBurnPart;
 typedef struct {
     u8 pad00[5];
-    u8 f05;
+    u8 sub_state;
     u8 pad06[0x60];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[0x142];
-    u16 f1AA;
+    u16 spawn_flags;
     u8 pad1AC[0x88];
-    Part *f234;
-} Work;
+    ZombieBurnPart *parts;
+} ZombieBurnWork;
 typedef struct {
     s16 vx, vy, vz, pad;
-} SVECTOR_u5;
+} ZombieSparkSVec;
 typedef struct {
     u8 pad0[0x38];
-    u8 f38[0x140];
-} Part_u5;
+    u8 world_mtx[0x140];
+} ZombieSparkPart;
 typedef struct {
     u8 pad0[0x66];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[0x1CC];
-    Part_u5 *f234;
-} Work_u5;
+    ZombieSparkPart *parts;
+} ZombieSparkWork;
 typedef struct {
     s32 w[5];
 } Chunk20;
@@ -82,41 +82,41 @@ typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x1A5C];
-        u32 f1A5C;
+        u32 scenario_flags;
         u8 pad1A60[0x1A80 - 0x1A60];
-        s32 f1A80;
+        s32 player_flags;
         u8 pad1A84[0x20000 - 0x19A84];
     } s18000;
     struct {
         u8 pad0[0x1962];
-        u8 f1962;
+        u8 gore_flags;
     } s20000;
-} GameState_u6;
+} ZombieBisectGameState;
 typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x1AA8];
-        s32 f1AA8;
-        s32 f1AAC;
-        s32 f1AB0;
+        s32 player_pos_x;
+        s32 player_pos_y;
+        s32 player_pos_z;
     } s18000;
-} GameState_u8;
+} ZombieSlamGameState;
 typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad[0x1A5C];
-        u32 f1A5C;
+        u32 scenario_flags;
     } s18000;
     u8 pad19A60[0x65A0];
     struct {
         u8 pad[0x1962];
-        u8 f1962;
+        u8 gore_flags;
     } s20000;
-} GameState_u9;
+} ZombieHeadshotGameState;
 typedef struct {
     u8 pad00[0x38];
-    s32 f38;
-} Part38;
+    s32 world_mtx;
+} ZombieCrawlPart;
 typedef struct {
     u8 pad00[4];
     union {
@@ -124,22 +124,22 @@ typedef struct {
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f04;
+    } state;
     u8 pad08[0x1A2];
-    u16 f1AA;
+    u16 spawn_flags;
     u8 pad1AC[0x3C];
-    s32 f1E8;
+    s32 anim_word;
     u8 pad1EC[0x48];
-    Part38 *f234;
+    ZombieCrawlPart *parts;
     u8 pad238[0x7E];
-    u16 f2B6;
+    u16 status_bits;
     u8 pad2B8[0x1D];
-    u8 f2D5;
-    u8 f2D6;
-} Work_u10;
+    u8 voice_cooldown;
+    u8 flame_hit_cnt;
+} ZombieCrawlWork;
 typedef struct {
     s16 vx, vy, vz, pad;
-} SVECTOR_u12;
+} ZombieSpinSVec;
 typedef struct {
     u8 b[8];
 } Chunk8;
@@ -305,53 +305,53 @@ typedef struct {
 } ZombieDamageActor;
 typedef struct {
     u8 pad0[0x19AA8];
-    WordHalf f19AA8;
-    s32 f19AAC;
-    WordHalf f19AB0;
+    WordHalf player_pos_x;
+    s32 player_pos_y;
+    WordHalf player_pos_z;
     u8 pad19AB4[0x23B];
-    u8 f19CEF;
-} GlobalC76B0;
+    u8 grapple_state;
+} ZombieSpinGameState;
 typedef struct {
-    u32 f00;
+    u32 flags;
     u8 pad04[0x34];
-    u8 f38[0x140];
-} Part_u1;
-typedef struct Work_u1 {
-    u32 f00;
+    u8 world_mtx[0x140];
+} ZombieDieDispPart;
+typedef struct ZombieDieDispWork {
+    u32 flags;
     union {
         u32 w;
         struct { u8 b0, b1, b2, b3; } b;
     } state;
     u8 pad08[0x1A2];
-    u16 f1AA;
+    u16 spawn_flags;
     u8 pad1AC[0x88];
-    Part_u1 *f234;
+    ZombieDieDispPart *parts;
     u8 pad238[0x36];
-    u8 f26E;
+    u8 hit_zone;
     u8 pad26F[0x47];
-    u16 f2B6;
-} Work_u1;
+    u16 status_bits;
+} ZombieDieDispWork;
 typedef struct {
     u8 pad0[0x19A80];
-    u32 f19A80;
-    u8 f19A84;
+    u32 player_flags;
+    u8 player_main_state;
     u8 pad19A85[0x24B];
-    Work_u1 *f19CD0;
+    ZombieDieDispWork *player_attacker;
     u8 pad19CD4[0x8];
-    u8 f19CDC;
+    u8 player_grapple_flags;
     u8 pad19CDD[0x12];
-    u8 f19CEF;
+    u8 grapple_state;
     u8 pad19CF0[0x77AC];
-    u16 f2149C;
-} GState;
+    u16 kill_count;
+} ZombieDieDispGameState;
 
 extern s32 g_player_pos;
 extern u8 k_zombie_flinch_stagger_tbl[];
 extern s32 k_gte_identity_mtx;
 extern const Chunk8 k_zombie_spin_hit_anim_tbl;
 extern s32 g_player_state_word;
-extern void (*k_zombie_die_weapon_tbl[][9])(Work_u1 *, s32, s32);
-extern void (*k_zombie_die_posture_tbl[])(Work_u1 *, s32, s32);
+extern void (*k_zombie_die_weapon_tbl[][9])(ZombieDieDispWork *, s32, s32);
+extern void (*k_zombie_die_posture_tbl[])(ZombieDieDispWork *, s32, s32);
 
 extern s32 actor_turn_toward_xz();
 extern s32 actor_calc_turn_step_xz();
@@ -363,11 +363,11 @@ extern void zombie_die_back_fall(void *, s32, s32);
 extern s32 gte_apply_matrix_sv_asm();
 extern s32 skelanim_lerp_rot_matrix();
 extern s32 esp_kill_by_bank_id();
-extern void zombie_down_die(Work_u1 *, s32, s32);
+extern void zombie_down_die(ZombieDieDispWork *, s32, s32);
 void zombie_damage_knockback(ZombieDamageActor *actor, s32 arg1, s32 arg2);
-void zombie_apply_burn_fx(Work *arg0);
+void zombie_apply_burn_fx(ZombieBurnWork *arg0);
 void zombie_apply_acid_fx(ZombieDamageActor *actor);
-void zombie_spawn_spark_fx(Work_u5 *arg0);
+void zombie_spawn_spark_fx(ZombieSparkWork *arg0);
 
 void zombie_damage_flinch(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern s32 actor_apply_local_vel_xz();
@@ -378,7 +378,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern s32 gte_mul_matrix_asm();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState g_game_state;
+    extern ZombieFlinchGameState g_game_state;
 
     SVECTOR sp10;
     MATRIX sp18;
@@ -499,7 +499,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
         if (actor->timer_a == -1) {
             actor->state.bytes.step = 3;
         }
-        if (dist < 0x514U && !(g_game_state.s18000.f1CEF & 0x80) && actor->floor_id == g_game_state.s18000.f1C22 && !(*g_game_state.s18000.f1D3C & 1)) {
+        if (dist < 0x514U && !(g_game_state.s18000.grapple_state & 0x80) && actor->floor_id == g_game_state.s18000.player_floor_id && !(*g_game_state.s18000.partner_flags_ptr & 1)) {
             if (!(actor->status_bits & 0x20) && actor_is_outside_yaw_cone(&actor->transform.pos.x, &g_player_pos, (s16)((u16)actor->rot_y + 0x100), 0x120) == 0) {
                 actor->state.word = 0x01030000;
             }
@@ -514,7 +514,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
             zombie_spawn_spark_fx(actor);
         }
         flag1 = 0;
-        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x200) == 0 && actor->dist_to_player < 0xFA0U && !(g_game_state.s18000.f1CEF & 0x80)) {
+        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.player_pos_x, g_game_state.s18000.player_pos_z, 0x200) == 0 && actor->dist_to_player < 0xFA0U && !(g_game_state.s18000.grapple_state & 0x80)) {
             u32 r = actor_rand_u8() & 0xF;
             flag1 = (r == 0);
         }
@@ -523,7 +523,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
             return;
         }
         flag2 = 0;
-        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x400) != 0) {
+        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.player_pos_x, g_game_state.s18000.player_pos_z, 0x400) != 0) {
             flag2 = actor_rand_u8() & 1;
         }
         if (flag2 != 0) {
@@ -557,7 +557,7 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern s32 esp_spawn_basic();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState_u1 g_game_state;
+    extern ZombieKnockGameState g_game_state;
 
     s16 sp10[2] = { -450, 0 };
     SVECTOR sp18;
@@ -659,28 +659,28 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
         }
         break;
     case 2: {
-        s32 f1;
+        s32 flag1;
         actor->state.word = 0x01010000;
         if ((s8)actor->stagger_hp <= 0) {
             actor->stagger_hp = (actor_rand_u8() & 0x10) + 0xF;
             actor->knockback_flag = 0;
         }
-        f1 = 0;
-        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x200) == 0 &&
+        flag1 = 0;
+        if (actor_calc_turn_step_xz(actor, g_game_state.s18000.player_pos_x, g_game_state.s18000.player_pos_z, 0x200) == 0 &&
             actor->dist_to_player < 0xFA0U &&
-            !(g_game_state.s18000.f1CEF & 0x80)) {
+            !(g_game_state.s18000.grapple_state & 0x80)) {
             u32 r = actor_rand_u8() & 3;
-            f1 = (r == 0);
+            flag1 = (r == 0);
         }
-        if (f1 != 0) {
+        if (flag1 != 0) {
             actor->state.word = 0x010B0000;
         } else {
-            s32 f2 = 0;
+            s32 flag2 = 0;
             if (actor->dist_to_player < 0xBB8U &&
-                actor_calc_turn_step_xz(actor, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x384) != 0) {
-                f2 = actor_rand_u8() & 1;
+                actor_calc_turn_step_xz(actor, g_game_state.s18000.player_pos_x, g_game_state.s18000.player_pos_z, 0x384) != 0) {
+                flag2 = actor_rand_u8() & 1;
             }
-            if (f2 != 0) {
+            if (flag2 != 0) {
                 actor->state.word = 0x010C0000;
             } else if (actor_rand_u8() & 1) {
                 actor->state.word = 0x01020000;
@@ -691,51 +691,51 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     }
 }
 
-void zombie_apply_burn_fx(Work *arg0) {
-    extern void esp_spawn_basic(s32, s32, void *, SVECTOR_u2 *);
+void zombie_apply_burn_fx(ZombieBurnWork *arg0) {
+    extern void esp_spawn_basic(s32, s32, void *, ZombieBurnSVec *);
 
-    SVECTOR_u2 sv;
-    Part *p;
+    ZombieBurnSVec sv;
+    ZombieBurnPart *p;
 
-    arg0->f1AA |= 0x80;
+    arg0->spawn_flags |= 0x80;
     sv.vx = 0;
     sv.vy = 0xC8;
     sv.vz = 0;
-    p = arg0->f234;
+    p = arg0->parts;
     if (actor_rand_u8() & 1) {
-        esp_spawn_basic(0x05032710, arg0->f66, p->f38, &sv);
-        if (arg0->f234[8].f00 & 1) {
-            esp_spawn_basic(0x05031388, arg0->f66, arg0->f234[8].f38, NULL);
+        esp_spawn_basic(0x05032710, arg0->rot_y, p->world_mtx, &sv);
+        if (arg0->parts[8].flags & 1) {
+            esp_spawn_basic(0x05031388, arg0->rot_y, arg0->parts[8].world_mtx, NULL);
         }
-        if (arg0->f234[3].f00 & 1) {
-            esp_spawn_basic(0x050313E8, arg0->f66, arg0->f234[3].f38, &sv);
+        if (arg0->parts[3].flags & 1) {
+            esp_spawn_basic(0x050313E8, arg0->rot_y, arg0->parts[3].world_mtx, &sv);
         }
     } else {
-        esp_spawn_basic(0x05032710, arg0->f66, p->f38, NULL);
-        if (arg0->f234[3].f00 & 1) {
-            esp_spawn_basic(0x05031388, arg0->f66, arg0->f234[3].f38, &sv);
+        esp_spawn_basic(0x05032710, arg0->rot_y, p->world_mtx, NULL);
+        if (arg0->parts[3].flags & 1) {
+            esp_spawn_basic(0x05031388, arg0->rot_y, arg0->parts[3].world_mtx, &sv);
         }
         {
-            Part *q = arg0->f234;
+            ZombieBurnPart *q = arg0->parts;
             sv.vy = -0xC8;
-            if (q[6].f00 & 1) {
-                esp_spawn_basic(0x050313E8, arg0->f66, q[6].f38, &sv);
+            if (q[6].flags & 1) {
+                esp_spawn_basic(0x050313E8, arg0->rot_y, q[6].world_mtx, &sv);
             }
         }
     }
-    if (arg0->f05 != 0x10) {
-        p = arg0->f234;
-        p[0].f60 = 0x404040;
-        arg0->f234[1].f60 = 0x484848;
-        arg0->f234[2].f60 = 0x707070;
-        arg0->f234[5].f60 = 0x707070;
-        arg0->f234[8].f60 = 0x505050;
-        arg0->f234[9].f60 = 0x505050;
-        arg0->f234[10].f60 = 0x484848;
-        arg0->f234[11].f60 = 0x404040;
-        arg0->f234[12].f60 = 0x505050;
-        arg0->f234[13].f60 = 0x404040;
-        arg0->f234[14].f60 = 0x404040;
+    if (arg0->sub_state != 0x10) {
+        p = arg0->parts;
+        p[0].tint_rgb = 0x404040;
+        arg0->parts[1].tint_rgb = 0x484848;
+        arg0->parts[2].tint_rgb = 0x707070;
+        arg0->parts[5].tint_rgb = 0x707070;
+        arg0->parts[8].tint_rgb = 0x505050;
+        arg0->parts[9].tint_rgb = 0x505050;
+        arg0->parts[10].tint_rgb = 0x484848;
+        arg0->parts[11].tint_rgb = 0x404040;
+        arg0->parts[12].tint_rgb = 0x505050;
+        arg0->parts[13].tint_rgb = 0x404040;
+        arg0->parts[14].tint_rgb = 0x404040;
     }
 }
 
@@ -793,46 +793,46 @@ void zombie_apply_char_fx(ZombieDamageActor *actor) {
     actor->parts[14].tint_rgb = 0x404040;
 }
 
-void zombie_spawn_spark_fx(Work_u5 *arg0) {
-    extern void esp_spawn_basic(u32, s16, void *, SVECTOR_u5 *);
+void zombie_spawn_spark_fx(ZombieSparkWork *arg0) {
+    extern void esp_spawn_basic(u32, s16, void *, ZombieSparkSVec *);
 
-    SVECTOR_u5 sp10;
-    Part_u5 *p;
+    ZombieSparkSVec sp10;
+    ZombieSparkPart *p;
 
-    p = arg0->f234;
+    p = arg0->parts;
     sp10.vx = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vy = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vz = 0x80 - (actor_rand_u8() & 0xFF);
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x13E8) | 0x06000000, arg0->f66, &p[0].f38, &sp10);
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x13E8) | 0x06000000, arg0->rot_y, &p[0].world_mtx, &sp10);
 
-    p = arg0->f234;
+    p = arg0->parts;
     sp10.vx = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vy = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vz = 0x80 - (actor_rand_u8() & 0xFF);
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x06000000, arg0->f66, &p[0].f38, &sp10);
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x06000000, arg0->rot_y, &p[0].world_mtx, &sp10);
 
-    p = arg0->f234;
+    p = arg0->parts;
     sp10.vx = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vy = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vz = 0x80 - (actor_rand_u8() & 0xFF);
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x06000000, arg0->f66, &p[0].f38, &sp10);
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x06000000, arg0->rot_y, &p[0].world_mtx, &sp10);
 
-    p = arg0->f234;
+    p = arg0->parts;
     sp10.vx = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vy = 0x80 - (actor_rand_u8() & 0xFF);
     sp10.vz = 0x80 - (actor_rand_u8() & 0xFF);
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->f66, &p[0].f38, &sp10);
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->rot_y, &p[0].world_mtx, &sp10);
 
-    p = arg0->f234;
-    esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x040C1000, arg0->f66, &p[0].f38, NULL);
+    p = arg0->parts;
+    esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x040C1000, arg0->rot_y, &p[0].world_mtx, NULL);
 
     {
-        Part_u5 *p2;
-        p2 = arg0->f234;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->f66, &p2[9].f38, &sp10);
+        ZombieSparkPart *p2;
+        p2 = arg0->parts;
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->rot_y, &p2[9].world_mtx, &sp10);
 
-        p2 = arg0->f234;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->f66, &p2[3].f38, &sp10);
+        p2 = arg0->parts;
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x06000000, arg0->rot_y, &p2[3].world_mtx, &sp10);
     }
 }
 
@@ -847,7 +847,7 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern void gte_mul_matrix_asm(void *, MATRIX *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GameState_u6 g_game_state;
+    extern ZombieBisectGameState g_game_state;
 
     s16 spd[2] = { -0xFA, 0x64 };
     s32 pad[2];
@@ -870,7 +870,7 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
 
     switch (actor->state.bytes.step) {
     case 0:
-        if (g_game_state.s18000.f1A80 < 0) {
+        if (g_game_state.s18000.player_flags < 0) {
             actor->bisect_fallback = 2;
             zombie_die_blast(actor, arg1, arg2);
             return;
@@ -880,12 +880,12 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
             zombie_die_back_fall(actor, arg1, arg2);
             return;
         }
-        if (g_game_state.s18000.f1A5C & 0x10000000) {
+        if (g_game_state.s18000.scenario_flags & 0x10000000) {
             actor->bisect_fallback = 1;
             zombie_die_back_fall(actor, arg1, arg2);
             return;
         }
-        if (!(g_game_state.s20000.f1962 & 8)) {
+        if (!(g_game_state.s20000.gore_flags & 8)) {
             actor->bisect_fallback = 1;
             zombie_die_back_fall(actor, arg1, arg2);
             return;
@@ -1082,7 +1082,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
     extern void gte_rot_matrix_yxz(void *, void *);
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState_u8 g_game_state;
+    extern ZombieSlamGameState g_game_state;
 
     MATRIX sp10;
     SVECTOR sp30;
@@ -1111,7 +1111,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         actor->vel_y = 0;
         actor->vel_z = 0;
         actor->timer_b = 0;
-        ang = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, (s16)g_game_state.s18000.f1AA8, (s16)g_game_state.s18000.f1AB0);
+        ang = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, (s16)g_game_state.s18000.player_pos_x, (s16)g_game_state.s18000.player_pos_z);
         p = &actor->parts[actor->work_cnt_a];
         esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x1770, (s16)ang, &p->world_mtx, 0);
     }
@@ -1183,7 +1183,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern s32 esp_spawn_basic();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState_u9 g_game_state;
+    extern ZombieHeadshotGameState g_game_state;
 
     s16 sp10[2] = { -450, 250 };
     SVECTOR sp18;
@@ -1204,7 +1204,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
                     u32 flg = p[3].flags;
                     u16 rot;
                     q = &p[3];
-                    if (g_game_state.s20000.f1962 & 8) {
+                    if (g_game_state.s20000.gore_flags & 8) {
                         flg |= 0x4A;
                     }
                     p[3].flags = flg;
@@ -1226,7 +1226,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
                         u32 flg = p[5].flags;
                         u16 rot;
                         q = &p[5];
-                        if (g_game_state.s20000.f1962 & 8) {
+                        if (g_game_state.s20000.gore_flags & 8) {
                             flg |= 0x4A;
                         }
                         p[5].flags = flg;
@@ -1247,7 +1247,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
                         u32 flg = p[6].flags;
                         u16 rot;
                         q = &p[6];
-                        if (g_game_state.s20000.f1962 & 8) {
+                        if (g_game_state.s20000.gore_flags & 8) {
                             flg |= 0x4A;
                         }
                         p[6].flags = flg;
@@ -1296,7 +1296,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
                 goto dead;
             }
         }
-        if (actor->ground_y != 0 || (g_game_state.s18000.f1A5C & 0x10000000)) {
+        if (actor->ground_y != 0 || (g_game_state.s18000.scenario_flags & 0x10000000)) {
         dead:
             actor->state.word = 0x07000000;
             actor->status_bits &= 0xFFFB;
@@ -1320,53 +1320,53 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     }
 }
 
-void zombie_crawl_damage(Work_u10 *arg0, s32 arg1, s32 arg2) {
+void zombie_crawl_damage(ZombieCrawlWork *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
-    extern void sndmgr_queue_actor_sfx(s32, Work_u10 *);
-    extern s32 skelanim_step_euler_keyframe(Work_u10 *, s32, s32, s32);
+    extern void sndmgr_queue_actor_sfx(s32, ZombieCrawlWork *);
+    extern s32 skelanim_step_euler_keyframe(ZombieCrawlWork *, s32, s32, s32);
 
     s16 tbl[2] = { -0x1C2, 0xFA };
     SVECTOR sv;
 
-    switch (arg0->f04.b.b2) {
+    switch (arg0->state.b.b2) {
     case 0:
         {
-            Part38 *p;
-            arg0->f1E8 = ((actor_rand_u8() & 7) << 16) + 0x06000300;
-            p = arg0->f234;
-            arg0->f04.b.b2 = 1;
+            ZombieCrawlPart *p;
+            arg0->anim_word = ((actor_rand_u8() & 7) << 16) + 0x06000300;
+            p = arg0->parts;
+            arg0->state.b.b2 = 1;
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
-            esp_spawn_basic(0x1770, 0, &p->f38, &sv);
+            esp_spawn_basic(0x1770, 0, &p->world_mtx, &sv);
         }
-        if (arg0->f2D5 == 0) {
+        if (arg0->voice_cooldown == 0) {
             sndmgr_queue_actor_sfx(0xC, arg0);
-            arg0->f2D5 = 0x96;
+            arg0->voice_cooldown = 0x96;
         }
-        if (arg0->f04.b.b1 == 0xA && !(arg0->f1AA & 0x80)) {
+        if (arg0->state.b.b1 == 0xA && !(arg0->spawn_flags & 0x80)) {
             zombie_apply_burn_fx(arg0);
-            arg0->f2B6 |= 0x800;
+            arg0->status_bits |= 0x800;
         }
-        if (arg0->f04.b.b1 == 0xB) {
+        if (arg0->state.b.b1 == 0xB) {
             zombie_apply_acid_fx(arg0);
         }
-        if (arg0->f04.b.b1 == 0xE) {
+        if (arg0->state.b.b1 == 0xE) {
             zombie_spawn_spark_fx(arg0);
         }
-        if (arg0->f04.b.b1 == 0x10) {
-            if (!(arg0->f1AA & 0x80) && arg0->f2D6 >= 9) {
+        if (arg0->state.b.b1 == 0x10) {
+            if (!(arg0->spawn_flags & 0x80) && arg0->flame_hit_cnt >= 9) {
                 zombie_apply_burn_fx(arg0);
-                arg0->f2B6 |= 0x800;
+                arg0->status_bits |= 0x800;
             }
-            arg0->f2D6++;
+            arg0->flame_hit_cnt++;
         }
     case 1:
-        arg0->f04.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->state.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         break;
     case 2:
-        arg0->f1AA = 1;
-        arg0->f04.w = 0x01000000;
+        arg0->spawn_flags = 1;
+        arg0->state.w = 0x01000000;
         break;
     }
 }
@@ -1497,9 +1497,9 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     extern s32 esp_spawn_basic();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GlobalC76B0 g_game_state;
+    extern ZombieSpinGameState g_game_state;
 
-    SVECTOR_u12 sp10;
+    ZombieSpinSVec sp10;
     Chunk8 sp18 = k_zombie_spin_hit_anim_tbl;
 
     switch (actor->state.bytes.step) {
@@ -1507,7 +1507,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
         u8 v = sp18.b[actor_rand_u8() & 7];
         actor->state.bytes.step = 1;
         actor->anim.word = (v << 24) + 0x700;
-        actor->timer_a = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, g_game_state.f19AA8.h.lo, g_game_state.f19AB0.h.lo);
+        actor->timer_a = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, g_game_state.player_pos_x.h.lo, g_game_state.player_pos_z.h.lo);
         if ((u8)(actor->hit_zone % 3U) != 0) {
             ZombieBonePart *p = actor->parts;
             u32 r;
@@ -1529,7 +1529,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(0xC, actor);
             actor->voice_cooldown = 0x96;
         }
-        actor->timer_a = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, g_game_state.f19AA8.h.lo, g_game_state.f19AB0.h.lo);
+        actor->timer_a = actor_atan2_xz(actor->transform.pos.x.h.lo, actor->transform.pos.z.h.lo, g_game_state.player_pos_x.h.lo, g_game_state.player_pos_z.h.lo);
         actor->vel_x = (actor_rand_u8() & 0x3F) + 0x14;
         actor->vel_z = 0x40 - (actor_rand_u8() & 0x7F);
         actor_apply_local_vel_xz(actor, (actor->timer_a - actor->rot_y) + 0x800);
@@ -1537,7 +1537,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
             s32 r = (actor_rand_u8() & 0x7F) - 0x40;
             actor->rot_y -= r;
         }
-        actor_turn_toward_xz(actor, g_game_state.f19AA8.w, g_game_state.f19AB0.w, 0x10);
+        actor_turn_toward_xz(actor, g_game_state.player_pos_x.w, g_game_state.player_pos_z.w, 0x10);
     }
     case 1:
         actor->state.bytes.step += skelanim_step_euler_keyframe(actor, arg1, arg2, 0x200);
@@ -1548,9 +1548,9 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
         if (actor_rand_u8() & 1) {
             actor->state.word = 0x01020000;
         }
-        flag = (actor_calc_turn_step_xz(actor, g_game_state.f19AA8.w, g_game_state.f19AB0.w, 0x200) == 0 &&
+        flag = (actor_calc_turn_step_xz(actor, g_game_state.player_pos_x.w, g_game_state.player_pos_z.w, 0x200) == 0 &&
                 actor->dist_to_player < 0x1388U &&
-                !(g_game_state.f19CEF & 0x80) &&
+                !(g_game_state.grapple_state & 0x80) &&
                 (actor_rand_u8() & 7) == 0);
         if (flag) {
             actor->state.word = 0x010B0000;
@@ -1560,48 +1560,48 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 arg1, s32 arg2) {
     }
 }
 
-void zombie_die_dispatch(Work_u1 *arg0, s32 arg1, s32 arg2) {
+void zombie_die_dispatch(ZombieDieDispWork *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(u32, s32, void *, void *);
-    extern void sndmgr_queue_actor_sfx(s32, Work_u1 *);
-    extern GState g_game_state;
+    extern void sndmgr_queue_actor_sfx(s32, ZombieDieDispWork *);
+    extern ZombieDieDispGameState g_game_state;
 
-    if (!(arg0->f2B6 & 0x4000)) {
-        g_game_state.f2149C++;
-        arg0->f2B6 |= 0x4000;
+    if (!(arg0->status_bits & 0x4000)) {
+        g_game_state.kill_count++;
+        arg0->status_bits |= 0x4000;
     }
-    arg0->f2B6 &= ~0x200;
-    if (g_game_state.f19A84 == 5 && g_game_state.f19CD0 == arg0) {
-        g_game_state.f19CEF &= ~0x80;
-        g_game_state.f19CDC &= ~0x12;
-        arg0->f00 &= ~0x1004;
+    arg0->status_bits &= ~0x200;
+    if (g_game_state.player_main_state == 5 && g_game_state.player_attacker == arg0) {
+        g_game_state.grapple_state &= ~0x80;
+        g_game_state.player_grapple_flags &= ~0x12;
+        arg0->flags &= ~0x1004;
         g_player_state_word = 0x01000000;
-        g_game_state.f19A80 &= ~0x1004;
+        g_game_state.player_flags &= ~0x1004;
     }
     if (arg0->state.b.b2 == 0) {
-        arg0->f234[3].f00 |= 0x8000;
-        arg0->f234[4].f00 |= 0x8000;
-        arg0->f234[6].f00 |= 0x8000;
-        arg0->f234[7].f00 |= 0x8000;
-        arg0->f234[8].f00 |= 0x8000;
+        arg0->parts[3].flags |= 0x8000;
+        arg0->parts[4].flags |= 0x8000;
+        arg0->parts[6].flags |= 0x8000;
+        arg0->parts[7].flags |= 0x8000;
+        arg0->parts[8].flags |= 0x8000;
     }
-    if (arg0->f1AA & 1) {
+    if (arg0->spawn_flags & 1) {
         k_zombie_die_posture_tbl[arg0->state.b.b1 - 1](arg0, arg1, arg2);
         return;
     }
-    if (arg0->f2B6 & 0x10) {
+    if (arg0->status_bits & 0x10) {
         zombie_down_die(arg0, arg1, arg2);
         return;
     }
-    if (arg0->f2B6 & 2) {
-        esp_spawn_basic(0x1F40, 0, &arg0->f234[0].f38, NULL);
+    if (arg0->status_bits & 2) {
+        esp_spawn_basic(0x1F40, 0, &arg0->parts[0].world_mtx, NULL);
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? 0xD : 0xB, arg0);
-        if (arg0->state.b.b1 == 0xA && !(arg0->f1AA & 0x80)) {
+        if (arg0->state.b.b1 == 0xA && !(arg0->spawn_flags & 0x80)) {
             zombie_apply_burn_fx(arg0);
         }
         if (arg0->state.b.b1 == 0xB) {
             zombie_apply_acid_fx(arg0);
         }
-        if ((arg0->state.b.b1 == 9 || arg0->state.b.b1 == 0x11) && !(arg0->f1AA & 0x80)) {
+        if ((arg0->state.b.b1 == 9 || arg0->state.b.b1 == 0x11) && !(arg0->spawn_flags & 0x80)) {
             zombie_apply_char_fx(arg0);
         }
         if (arg0->state.b.b1 == 0xE) {
@@ -1610,5 +1610,5 @@ void zombie_die_dispatch(Work_u1 *arg0, s32 arg1, s32 arg2) {
         arg0->state.w = 0x07090000;
         return;
     }
-    k_zombie_die_weapon_tbl[arg0->state.b.b1 - 1][arg0->f26E](arg0, arg1, arg2);
+    k_zombie_die_weapon_tbl[arg0->state.b.b1 - 1][arg0->hit_zone](arg0, arg1, arg2);
 }

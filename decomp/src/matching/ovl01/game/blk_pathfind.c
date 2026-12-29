@@ -8,57 +8,57 @@ typedef struct {
 } VecS32;
 typedef struct {
     u8 pad0[0x4C];
-    u8 f4C[0x12C];
-} Part653d0;
+    u8 world_mtx[0x12C];
+} BlkActorPart;
 typedef struct {
     u8 pad0[0x2A];
-    s16 f2A;
+    s16 pos_x;
     u8 pad2C[6];
-    s16 f32;
+    s16 pos_z;
     u8 pad34[0x176];
-    u16 f1AA;
+    u16 path_flags;
     u8 pad1AC[0x40];
-    u8 f1EC;
+    u8 los_timer;
     u8 pad1ED[3];
-    u16 f1F0;
+    u16 state_flags;
     u8 pad1F2[0x42];
-    Part653d0 *f234;
+    BlkActorPart *parts;
     u8 pad238[0x25];
-    u8 f25D;
+    u8 los_part_idx;
     u8 pad25E[2];
-    s16 f260;
-    s16 f262;
-} Ent653d0;
+    s16 dest_x;
+    s16 dest_z;
+} BlkEnemyActor;
 typedef struct {
-    u32 f0;
+    u32 header;
     s16 v[2][2];
-} Area653d0;
+} BlkZoneArea;
 typedef struct {
     u8 pad0[0x38];
-    Area653d0 *f38;
-} Room653d0;
+    BlkZoneArea *zone_table;
+} BlkRoomData;
 typedef struct {
     u8 pad0[0x1827C];
-    Room653d0 *f1827C;
+    BlkRoomData *room_data;
     u8 pad18280[8];
-    Ent653d0 *f18288;
+    BlkEnemyActor *cur_enemy;
     u8 pad1828C[0x1A28];
-    Part653d0 *f19CB4;
+    BlkActorPart *player_parts;
     u8 pad19CB8[0x25];
-    u8 f19CDD;
-} S_c76b0;
+    u8 player_los_part_idx;
+} BlkGameState;
 typedef struct {
     u8 pad[0x38];
-    u16 *f38;
-} Sub65628;
+    u16 *zone_count_ptr;
+} BlkRoomZoneCount;
 typedef struct {
     u8 pad[0x1827C];
-    Sub65628 *f1827c;
-} G800c76b0;
+    BlkRoomZoneCount *room_data;
+} BlkRandGameState;
 typedef struct { u16 x0, y0, x1, y1, p0, p1; } Rect;
 typedef struct { u16 count, pad, x0, y0, x1, y1; } SRect;
-typedef struct { u8 pad[0x38]; SRect *f38; } Room;
-typedef struct { u8 pad[0x1827C]; Room *f1827c; } Glob;
+typedef struct { u8 pad[0x38]; SRect *zone_table; } BlkRoomZones;
+typedef struct { u8 pad[0x1827C]; BlkRoomZones *room_data; } BlkFindGameState;
 typedef struct {
     s16 x0;
     s16 z0;
@@ -66,26 +66,26 @@ typedef struct {
     s16 z1;
     u16 pad08;
     u16 adj;
-} Node65730;
+} BlkZoneNode;
 typedef struct {
     u8 pad0[0x38];
     u8 *nodes_tbl;
-} Cam65730;
+} BlkRoomNodeData;
 typedef struct {
     u8 pad0[0x28];
     s32 x;
     u8 pad2C[4];
     s32 z;
     u8 pad34[0x22C];
-    u16 f260;
-    u16 f262;
-} Actor65730;
+    u16 dest_x;
+    u16 dest_z;
+} BlkSearchActor;
 typedef struct {
     u8 pad0[0x1827C];
-    Cam65730 *f1827C;
+    BlkRoomNodeData *room_data;
     u8 pad18280[8];
-    Actor65730 *f18288;
-} Sys65730;
+    BlkSearchActor *cur_enemy;
+} BlkSearchGameState;
 typedef struct {
     s16 x;
     s16 z;
@@ -110,34 +110,34 @@ extern void gte_vec_cross(VECTOR *, VECTOR *, VECTOR *);
 s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1);
 void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3);
 
-s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) {
-    extern S_c76b0 g_game_state;
+s32 blk_path_update_enemy_route(BlkEnemyActor *arg0, VecS32 *arg1, u8 arg2, u8 arg3) {
+    extern BlkGameState g_game_state;
 
     u32 r1, r2;
     s32 tx, tz;
 
-    if ((arg0->f1EC & 0x7F) == 0) {
-        arg0->f1EC |= 7;
+    if ((arg0->los_timer & 0x7F) == 0) {
+        arg0->los_timer |= 7;
     }
-    arg0->f1EC--;
-    if (!(arg0->f1EC & 0x80)) {
-        arg0->f1F0 &= ~0x800;
-        if (sca_raycast_los(arg0->f234[arg0->f25D].f4C, g_game_state.f19CB4[g_game_state.f19CDD].f4C, 0x2000, 1) == 0) {
-            arg0->f1F0 |= 0x800;
+    arg0->los_timer--;
+    if (!(arg0->los_timer & 0x80)) {
+        arg0->state_flags &= ~0x800;
+        if (sca_raycast_los(arg0->parts[arg0->los_part_idx].world_mtx, g_game_state.player_parts[g_game_state.player_los_part_idx].world_mtx, 0x2000, 1) == 0) {
+            arg0->state_flags |= 0x800;
         }
     }
-    if (arg0->f1AA & 0x1000) {
-        arg0->f260 = arg1->x;
-        arg0->f262 = arg1->z;
+    if (arg0->path_flags & 0x1000) {
+        arg0->dest_x = arg1->x;
+        arg0->dest_z = arg1->z;
         return 2;
     }
-    if (arg0->f1AA & 0x4000) {
+    if (arg0->path_flags & 0x4000) {
         return 2;
     }
-    if (arg0->f1EC & 0x80) {
+    if (arg0->los_timer & 0x80) {
         return 2;
     }
-    r1 = (u8)blk_path_find_zone_at_pos(arg0->f2A, arg0->f32);
+    r1 = (u8)blk_path_find_zone_at_pos(arg0->pos_x, arg0->pos_z);
     if (arg1 != NULL) {
         tx = arg1->x;
         tz = arg1->z;
@@ -149,20 +149,20 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
         }
     }
     if (arg3 != 0) {
-        Area653d0 *a;
+        BlkZoneArea *a;
         s16 *p;
         r2 = arg2;
-        a = &g_game_state.f1827C->f38[r2];
+        a = &g_game_state.room_data->zone_table[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
     }
     if (r1 == r2) {
-        arg0->f260 = tx;
-        arg0->f262 = tz;
+        arg0->dest_x = tx;
+        arg0->dest_z = tz;
         return 1;
     }
-    if (g_game_state.f18288->f1EC != 0) {
+    if (g_game_state.cur_enemy->los_timer != 0) {
         return 2;
     }
     blk_path_search_shortest(r1, r2, tx, tz);
@@ -170,9 +170,9 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
 }
 
 u32 blk_path_pick_random_zone(void) {
-    extern G800c76b0 g_game_state;
+    extern BlkRandGameState g_game_state;
 
-    u16 n = *g_game_state.f1827c->f38;
+    u16 n = *g_game_state.room_data->zone_count_ptr;
     if (n == 0) {
         return 0xFF;
     }
@@ -180,9 +180,9 @@ u32 blk_path_pick_random_zone(void) {
 }
 
 s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
-    extern Glob g_game_state;
+    extern BlkFindGameState g_game_state;
 
-    SRect *tbl = g_game_state.f1827c->f38;
+    SRect *tbl = g_game_state.room_data->zone_table;
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
     do {
@@ -206,7 +206,7 @@ s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
 }
 
 void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
-    extern Sys65730 g_game_state;
+    extern BlkSearchGameState g_game_state;
 
     u16 stack_adj[16];
     u16 stack_vis[16];
@@ -234,7 +234,7 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     u8 cur;
     s32 depth;
     u8 *tbl;
-    Actor65730 *actor;
+    BlkSearchActor *actor;
     s16 mx;
     s16 mz;
     s32 off_x;
@@ -244,11 +244,11 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     s16 init_x;
     s16 init_z;
     s32 total;
-    Node65730 *a;
-    Node65730 *b;
+    BlkZoneNode *a;
+    BlkZoneNode *b;
 
-    tbl = g_game_state.f1827C->nodes_tbl;
-    actor = g_game_state.f18288;
+    tbl = g_game_state.room_data->nodes_tbl;
+    actor = g_game_state.cur_enemy;
     target_mask = 1 << arg1;
     p_adj = stack_adj;
     p_vis = stack_vis;
@@ -291,8 +291,8 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             s32 dx1, dz1, dx2, dz2;
             s32 d1;
 
-            a = (Node65730 *)(a_raw + 4);
-            b = (Node65730 *)(b_raw + 4);
+            a = (BlkZoneNode *)(a_raw + 4);
+            b = (BlkZoneNode *)(b_raw + 4);
             *p_adj &= ~target_mask;
             az1 = a->z1;
             bz0 = b->z0;
@@ -381,9 +381,9 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             p_pt++;
             p_seg++;
             a_raw = tbl + total * 0xC;
-            a = (Node65730 *)(a_raw + 4);
+            a = (BlkZoneNode *)(a_raw + 4);
             b_raw = tbl + (cur & 0xFF) * 0xC;
-            b = (Node65730 *)(b_raw + 4);
+            b = (BlkZoneNode *)(b_raw + 4);
             p_axis++;
             *p_adj &= ~(1 << (cur & 0xFF));
             az1 = a->z1;
@@ -507,6 +507,6 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
         best_x = best_x2;
         best_z = best_z2;
     }
-    actor->f260 = best_x;
-    actor->f262 = best_z;
+    actor->dest_x = best_x;
+    actor->dest_z = best_z;
 }

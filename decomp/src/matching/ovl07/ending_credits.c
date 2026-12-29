@@ -4,111 +4,111 @@
 typedef struct {
     u8 id;
     u8 qty;
-    u8 f02;
+    u8 part_id;
     u8 pad;
 } Slot;
 typedef struct {
     u8 pad0[0x18539];
-    u8 f18539;
+    u8 sound_mode;
     u8 pad1853A[0x19A3C - 0x1853A];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x19A4A - 0x19A40];
-    u8 f19A4A;
+    u8 scenario_slot;
     u8 pad19A4B[0x19A5C - 0x19A4B];
-    s32 f19A5C;
+    s32 scenario_flags;
     u8 pad19A60[0x19A88 - 0x19A60];
-    u8 f19A88;
+    u8 player_char_id;
     u8 pad19A89[0x19AA8 - 0x19A89];
-    s32 f19AA8;
-    s32 f19AAC;
-    s32 f19AB0;
+    s32 player_pos_x;
+    s32 player_pos_y;
+    s32 player_pos_z;
     u8 pad19AB4[0x19AE6 - 0x19AB4];
-    s16 f19AE6;
+    s16 player_rot_y;
     u8 pad19AE8[0x19C72 - 0x19AE8];
-    s16 f19C72;
+    s16 player_hp;
     u8 pad19C74[0x19D34 - 0x19C74];
-    s16 f19D34;
-    u8 f19D36;
+    s16 active_em_count;
+    u8 room_em_flag;
     u8 pad19D37[0x21480 - 0x19D37];
-    s32 f21480;
-    s32 f21484;
-    u8 f21488;
-    u8 f21489;
-    u8 f2148A;
-    u8 f2148B;
-    u8 f2148C;
-    u8 f2148D;
-    u8 f2148E;
-    u8 f2148F;
-    s16 f21490;
-    u16 f21492;
-    s32 f21494;
+    s32 play_time;
+    s32 save_count;
+    u8 inv_slot_count;
+    u8 saved_sound_mode;
+    u8 saved_char_id;
+    u8 saved_costume_id;
+    u8 saved_se_vol;
+    u8 saved_bgm_vol;
+    u8 saved_ctrl_scheme;
+    u8 saved_extra_flag;
+    s16 saved_ink_ribbons;
+    u16 saved_clear_count;
+    s32 saved_scenario_flags;
     u8 pad21498[2];
-    s16 f2149A;
-    u16 f2149C;
-    s16 f2149E;
-    u16 f214A0;
+    s16 saved_max_hp;
+    u16 saved_rank_flags;
+    s16 saved_equip_slot;
+    u16 saved_partner_id;
     u8 pad214A2[6];
-    s32 f214A8;
+    s32 saved_unlock_flags;
     u8 pad214AC[0x215F8 - 0x214AC];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
+    s16 stage_id;
+    s16 room_id;
+    s16 cut_id;
     u8 pad215FE[6];
-    s16 f21604;
+    s16 player_max_hp;
     u8 pad21606[0x21808 - 0x21606];
-    s32 f21808;
-    s32 f2180C;
+    s32 zapping_flags;
+    s32 zapping_flags2;
     u8 pad21810[0x21844 - 0x21810];
     Slot inv[16];
     u8 pad21884[0x2195E - 0x21884];
-    u8 f2195E;
-    u8 f2195F;
-    s16 f21960;
-    u8 f21962;
+    u8 clear_scenario_num;
+    u8 clear_sub_flag;
+    s16 saved_hp;
+    u8 randomizer_seed;
 } GameState;
 typedef struct {
     u8 pad0[0x1C];
-    u16 f1C;
+    u16 rank_flags;
     u8 pad1E[2];
-    u16 f20;
+    u16 clear_count;
     u8 pad22[0x388 - 0x22];
-    s32 f388;
-    s32 f38C;
+    s32 zapping_flags;
+    s32 zapping_flags2;
     u8 pad390[0x4DE - 0x390];
-    u8 f4DE;
-} Ovl07Dat;
+    u8 clear_scenario_num;
+} EndingClearSnapshot;
 typedef struct {
     u8 data[0x6EC];
 } Copy6EC;
 typedef struct {
     u8 pad00[0x18284];
-    s32 f18284;
+    s32 scratch_buf_ptr;
     u8 pad18288[0x17C2];
-    u8 f19A4A;
+    u8 scenario_slot;
     u8 pad19A4B[0x11];
-    u32 f19A5C;
+    u32 scenario_flags;
     u8 pad19A60[0x7820];
     union {
         Copy6EC block;
         struct {
             u8 pad00[0x6E2];
-            u8 f21962;
-            u8 f21963[8];
-            u8 f2196B;
+            u8 randomizer_seed;
+            u8 scenario_carry[8];
+            u8 scenario_carry_end;
         } s;
     } u;
-} GState;
+} EndingTemplateGameState;
 typedef struct {
-    s32 f0;
-    u32 f4;
-    s32 f8;
-} Entry;
+    s32 rom_entry_id;
+    u32 line_count;
+    s32 line_type;
+} CreditsChunkDesc;
 typedef struct {
-    u32 f0;
-    u32 f4;
-    u32 f8;
-} Entry07;
+    u32 rom_entry_id;
+    u32 line_count;
+    u32 line_type;
+} CreditsScrollChunk;
 typedef struct {
     u32 w[8];
 } Chunk32;
@@ -116,9 +116,9 @@ typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad[0x200];
-        s32 f200;
+        s32 fb_clear_arg;
     } s18000;
-} GameState_u1;
+} CreditsClearGameState;
 
 extern u8 g_pad_control_scheme;
 extern s32 g_lcg_rng_seed;
@@ -126,7 +126,7 @@ extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 extern u8 g_ending_keep_files_flag;
 extern u16 g_ending_unlock_flags;
-extern Ovl07Dat g_ending_clear_data_snapshot;
+extern EndingClearSnapshot g_ending_clear_data_snapshot;
 extern s32 g_ending_snapshot_clear_flags;
 extern s32 g_arena_room_scratch_buf;
 extern s32 g_ending_scenario_tpl_load_ctx;
@@ -184,26 +184,26 @@ void ending_prep_next_scenario_save(void) {
     GameState *g = &g_game_state;
     s32 idx;
 
-    if (g->f19A3C & 8) {
-        g->f19A4A = 4;
-    } else if (g->f19A5C & 0x40000000) {
-        g->f19A4A = 1;
-        if (g->f19A5C < 0) {
-            g->f19A4A = 3;
+    if (g->sys_flags & 8) {
+        g->scenario_slot = 4;
+    } else if (g->scenario_flags & 0x40000000) {
+        g->scenario_slot = 1;
+        if (g->scenario_flags < 0) {
+            g->scenario_slot = 3;
         }
     } else {
-        g->f19A4A = 0;
-        if (g->f19A5C < 0) {
-            g->f19A4A = 2;
+        g->scenario_slot = 0;
+        if (g->scenario_flags < 0) {
+            g->scenario_slot = 2;
         }
     }
 
-    if (g->f21962 & 0xF0) {
+    if (g->randomizer_seed & 0xF0) {
         u8 prev;
         s32 val;
 
         g_lcg_rng_seed = osGetCount();
-        prev = g->f21962 >> 4;
+        prev = g->randomizer_seed >> 4;
         val = rand_1_15();
         while (1) {
             if (prev != (u8)val) {
@@ -211,63 +211,63 @@ void ending_prep_next_scenario_save(void) {
             }
             val = rand_1_15();
         }
-        g->f21962 = (g->f21962 & 0xF) | (val << 4);
+        g->randomizer_seed = (g->randomizer_seed & 0xF) | (val << 4);
     }
 
     ending_load_scenario_template();
 
-    if (g_game_state.f19A3C & 8) {
-        g->f215F8 = 2;
-        g->f215FA = 4;
-        g->f215FC = 3;
-        g->f19AA8 = -0x1CFF;
-        g->f19AB0 = -0x5FAC;
-        g->f19AAC = 0;
-        g->f19AE6 = 0x800;
-        if (g_game_state.f19A3C & 1) {
-            g->f19A88 = 0xD;
-            g->f2148A = 0xD;
-            g->f21604 = 0x190;
-            g->f2149A = 0x190;
-            g->f19C72 = 0x190;
-            g->f21960 = 0x190;
+    if (g_game_state.sys_flags & 8) {
+        g->stage_id = 2;
+        g->room_id = 4;
+        g->cut_id = 3;
+        g->player_pos_x = -0x1CFF;
+        g->player_pos_z = -0x5FAC;
+        g->player_pos_y = 0;
+        g->player_rot_y = 0x800;
+        if (g_game_state.sys_flags & 1) {
+            g->player_char_id = 0xD;
+            g->saved_char_id = 0xD;
+            g->player_max_hp = 0x190;
+            g->saved_max_hp = 0x190;
+            g->player_hp = 0x190;
+            g->saved_hp = 0x190;
         } else {
-            g->f19A88 = 0xC;
-            g->f2148A = 0xC;
-            g->f21604 = 0xC8;
-            g->f2149A = 0xC8;
-            g->f19C72 = 0xC8;
-            g->f21960 = 0xC8;
+            g->player_char_id = 0xC;
+            g->saved_char_id = 0xC;
+            g->player_max_hp = 0xC8;
+            g->saved_max_hp = 0xC8;
+            g->player_hp = 0xC8;
+            g->saved_hp = 0xC8;
         }
     } else {
-        if (g_game_state.f19A5C & 0x40000000) {
-            g->f215FA = 4;
-            g->f215F8 = 0;
-            g->f215FC = 0;
-            g->f19AA8 = -0x4600;
-            g->f19AB0 = -0x54DA;
-            g->f19AAC = 0;
-            g->f19AE6 = 0x190;
+        if (g_game_state.scenario_flags & 0x40000000) {
+            g->room_id = 4;
+            g->stage_id = 0;
+            g->cut_id = 0;
+            g->player_pos_x = -0x4600;
+            g->player_pos_z = -0x54DA;
+            g->player_pos_y = 0;
+            g->player_rot_y = 0x190;
         } else {
-            g->f215F8 = 0;
-            g->f215FA = 0;
-            g->f215FC = 0;
-            g->f19AA8 = 0x4972;
-            g->f19AB0 = -0xC5C;
-            g->f19AAC = 0;
-            g->f19AE6 = 0x800;
+            g->stage_id = 0;
+            g->room_id = 0;
+            g->cut_id = 0;
+            g->player_pos_x = 0x4972;
+            g->player_pos_z = -0xC5C;
+            g->player_pos_y = 0;
+            g->player_rot_y = 0x800;
         }
-        g->f19A88 = 0;
-        g->f2148A = 0;
-        if (g_game_state.f19A5C < 0) {
-            g->f19A88 = 1;
-            g->f2148A = 1;
+        g->player_char_id = 0;
+        g->saved_char_id = 0;
+        if (g_game_state.scenario_flags < 0) {
+            g->player_char_id = 1;
+            g->saved_char_id = 1;
         }
-        g->f21604 = 0xC8;
-        g->f2149A = 0xC8;
-        g->f19C72 = 0xC8;
-        g->f21960 = 0xC8;
-        g->f2195F = 0;
+        g->player_max_hp = 0xC8;
+        g->saved_max_hp = 0xC8;
+        g->player_hp = 0xC8;
+        g->saved_hp = 0xC8;
+        g->clear_sub_flag = 0;
     }
 
     g_ending_keep_files_flag = 1;
@@ -275,78 +275,78 @@ void ending_prep_next_scenario_save(void) {
     statcore_init_session_flags();
     g_ending_keep_files_flag = 0;
 
-    g->f21480 = 0;
-    g->f21488 = 8;
-    g->f21489 = g->f18539;
-    g->f2148B = tab[g_game_state.f19A4A];
-    g->f2148C = g_snd_se_master_vol;
-    g->f2148D = g_snd_bgm_master_vol;
-    g->f2148E = g_pad_control_scheme;
-    g->f2148F = 0;
-    g->f19D36 = 0;
-    g->f21490 = 0;
-    g->f19D34 = 0;
-    g->f21492 = g_ending_clear_data_snapshot.f20;
+    g->play_time = 0;
+    g->inv_slot_count = 8;
+    g->saved_sound_mode = g->sound_mode;
+    g->saved_costume_id = tab[g_game_state.scenario_slot];
+    g->saved_se_vol = g_snd_se_master_vol;
+    g->saved_bgm_vol = g_snd_bgm_master_vol;
+    g->saved_ctrl_scheme = g_pad_control_scheme;
+    g->saved_extra_flag = 0;
+    g->room_em_flag = 0;
+    g->saved_ink_ribbons = 0;
+    g->active_em_count = 0;
+    g->saved_clear_count = g_ending_clear_data_snapshot.clear_count;
     {
-        s32 mask = g->f19A5C & 0xC4000000;
-        g->f21494 = mask;
-        g->f19A5C = mask;
+        s32 mask = g->scenario_flags & 0xC4000000;
+        g->saved_scenario_flags = mask;
+        g->scenario_flags = mask;
     }
 
-    if (g_game_state.f19A3C & 8) {
-        bitflag_set(&g->f19A5C, 6);
-        bitflag_set(&g->f21494, 6);
+    if (g_game_state.sys_flags & 8) {
+        bitflag_set(&g->scenario_flags, 6);
+        bitflag_set(&g->saved_scenario_flags, 6);
     }
-    if (g_game_state.f19A3C & 1) {
-        bitflag_set(&g->f19A5C, 6);
-        bitflag_set(&g->f21494, 6);
+    if (g_game_state.sys_flags & 1) {
+        bitflag_set(&g->scenario_flags, 6);
+        bitflag_set(&g->saved_scenario_flags, 6);
     }
 
-    g->f2149E = 0;
-    g->f214A0 = 0xFFFF;
+    g->saved_equip_slot = 0;
+    g->saved_partner_id = 0xFFFF;
 
-    if (!(g_game_state.f19A3C & 8)) {
-        g->f2149C = g_ending_clear_data_snapshot.f1C;
-        if (g_game_state.f19A5C & 0x40000000) {
-            g->f21484 = 0;
-            g->f2195E = g_ending_clear_data_snapshot.f4DE;
-            g->f21808 = g_ending_clear_data_snapshot.f388;
-            g->f2180C = g_ending_clear_data_snapshot.f38C;
+    if (!(g_game_state.sys_flags & 8)) {
+        g->saved_rank_flags = g_ending_clear_data_snapshot.rank_flags;
+        if (g_game_state.scenario_flags & 0x40000000) {
+            g->save_count = 0;
+            g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num;
+            g->zapping_flags = g_ending_clear_data_snapshot.zapping_flags;
+            g->zapping_flags2 = g_ending_clear_data_snapshot.zapping_flags2;
         } else {
-            g->f21484 = 0;
-            g->f2195E = g_ending_clear_data_snapshot.f4DE + 1;
-            if (bitflag_test(&g_ending_clear_data_snapshot.f388, 0x14) != 0) {
-                bitflag_set(&g->f21808, 0x14);
+            g->save_count = 0;
+            g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num + 1;
+            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, 0x14) != 0) {
+                bitflag_set(&g->zapping_flags, 0x14);
             }
-            if (bitflag_test(&g_ending_clear_data_snapshot.f388, 0x13) != 0) {
-                bitflag_set(&g->f21808, 0x13);
+            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, 0x13) != 0) {
+                bitflag_set(&g->zapping_flags, 0x13);
             }
         }
         idx = 2;
-        g->f214A8 = g_ending_snapshot_clear_flags & 1;
+        g->saved_unlock_flags = g_ending_snapshot_clear_flags & 1;
         if (g_ending_unlock_flags & 0x10) {
             g->inv[idx].id = 0xF;
             g->inv[idx].qty = 0xFF;
-            g->inv[idx].f02 = 1;
+            g->inv[idx].part_id = 1;
             idx++;
         }
         if (g_ending_unlock_flags & 0x20) {
             g->inv[idx].id = 0x11;
             g->inv[idx].qty = 0xFF;
-            g->inv[idx].f02 = 1;
+            g->inv[idx].part_id = 1;
             idx++;
         }
         if (g_ending_unlock_flags & 0x40) {
-            bitflag_set(&g->f214A8, 0x12);
+            bitflag_set(&g->saved_unlock_flags, 0x12);
             g->inv[idx].id = 0x12;
             g->inv[idx].qty = 1;
-            g->inv[idx].f02 = 1;
+            g->inv[idx].part_id = 1;
         }
     }
 }
 
 void ending_load_scenario_template(void) {
-    extern GState g_game_state;
+    extern EndingTemplateGameState g_game_state;
 
     extern void rom_archive_load_entry(s32, void *, s32, void *);
 
@@ -354,29 +354,29 @@ void ending_load_scenario_template(void) {
     u8 saved_62;
     s32 i;
     Copy6EC *buf;
-    GState *g = &g_game_state;
+    EndingTemplateGameState *g = &g_game_state;
 
     buf = (Copy6EC *)((g_arena_room_scratch_buf + 7) & ~7);
-    g->f18284 = g_arena_room_scratch_buf;
+    g->scratch_buf_ptr = g_arena_room_scratch_buf;
     rom_archive_load_entry(0x1F94, buf, 0, &g_ending_scenario_tpl_load_ctx);
 
-    buf = &buf[g->f19A4A];
-    saved_62 = g->u.s.f21962;
+    buf = &buf[g->scenario_slot];
+    saved_62 = g->u.s.randomizer_seed;
     for (i = 0; i < 8; i++) {
-        saved_arr[i] = g_game_state.u.s.f21963[i];
+        saved_arr[i] = g_game_state.u.s.scenario_carry[i];
     }
-    saved_arr[8] = g_game_state.u.s.f2196B;
+    saved_arr[8] = g_game_state.u.s.scenario_carry_end;
 
     g->u.block = *buf;
 
-    g_game_state.u.s.f21962 = saved_62;
-    if (g_game_state.f19A5C & 0x40000000) {
+    g_game_state.u.s.randomizer_seed = saved_62;
+    if (g_game_state.scenario_flags & 0x40000000) {
         for (i = 0; i < 8; i++) {
-            g_game_state.u.s.f21963[i] = saved_arr[i];
+            g_game_state.u.s.scenario_carry[i] = saved_arr[i];
         }
-        g_game_state.u.s.f2196B = saved_arr[8];
+        g_game_state.u.s.scenario_carry_end = saved_arr[8];
     } else {
-        g_game_state.u.s.f2196B = 0xFF;
+        g_game_state.u.s.scenario_carry_end = 0xFF;
     }
 }
 
@@ -454,7 +454,7 @@ void ending_credits_clear_line(s16 **arg0) {
 }
 
 u32 ending_credits_get_line_type(u32 arg0) {
-    extern Entry k_ending_credits_chunks[];
+    extern CreditsChunkDesc k_ending_credits_chunks[];
     extern u32 g_ending_credits_loaded_chunk;
     extern s32 g_ending_credits_chunk_buf;
 
@@ -465,9 +465,9 @@ u32 ending_credits_get_line_type(u32 arg0) {
 
     acc = 0;
     for (i = 0; i < 9; i++) {
-        if (arg0 >= acc && arg0 < acc + k_ending_credits_chunks[i].f4) {
+        if (arg0 >= acc && arg0 < acc + k_ending_credits_chunks[i].line_count) {
             if (g_ending_credits_loaded_chunk != i) {
-                s32 type = k_ending_credits_chunks[i].f8;
+                s32 type = k_ending_credits_chunks[i].line_type;
                 s32 c2;
                 do { c2 = 2; } while (0);
                 if (type != c2) {
@@ -478,13 +478,13 @@ u32 ending_credits_get_line_type(u32 arg0) {
                     }
                     do { p = &g_ending_credits_chunk_buf; } while (0);
                     *p = dst;
-                    rom_archive_load_entry(k_ending_credits_chunks[i].f0, g_ending_credits_chunk_buf, 0, 0);
+                    rom_archive_load_entry(k_ending_credits_chunks[i].rom_entry_id, g_ending_credits_chunk_buf, 0, 0);
                     g_ending_credits_loaded_chunk = i;
                 }
             }
-            return k_ending_credits_chunks[i].f8;
+            return k_ending_credits_chunks[i].line_type;
         }
-        acc += k_ending_credits_chunks[i].f4;
+        acc += k_ending_credits_chunks[i].line_count;
     }
     return -1;
 }
@@ -520,8 +520,8 @@ void ending_credits_check_pause(s32 arg0) {
 
 void ending_run_credits_scroll(void) {
     extern void task_sleep(s32);
-    extern GameState_u1 g_game_state;
-    extern Entry07 k_ending_credits_chunks[];
+    extern CreditsClearGameState g_game_state;
+    extern CreditsScrollChunk k_ending_credits_chunks[];
     extern s32 g_ending_credits_loaded_chunk;
     extern u8 g_ending_credits_chunk_buf[];
 
@@ -538,7 +538,7 @@ void ending_run_credits_scroll(void) {
     total = 0;
     fade_set_bg_clear_mode(1, 0);
     for (i = 0; i < 9; i++) {
-        total += k_ending_credits_chunks[i].f4;
+        total += k_ending_credits_chunks[i].line_count;
     }
     i = 0;
     while (1) {
@@ -580,6 +580,6 @@ void ending_run_credits_scroll(void) {
             break;
         }
     }
-    g_game_state.s18000.f200 = gfx_clear_framebuffers(g_game_state.s18000.f200);
+    g_game_state.s18000.fb_clear_arg = gfx_clear_framebuffers(g_game_state.s18000.fb_clear_arg);
     task_sleep(1);
 }

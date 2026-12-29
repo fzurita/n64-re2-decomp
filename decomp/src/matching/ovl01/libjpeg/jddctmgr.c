@@ -20,26 +20,26 @@ typedef union {
 #endif
 } multiplier_table;
 typedef struct {
-    void (*err)(void *);
+    void (*error_exit)(void *);
     u8 pad4[0x10];
-    s32 f14;
-    s32 f18;
-} Err_29648;
+    s32 msg_code;
+    s32 msg_parm_i0;
+} JpegErrMgrView;
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 quant_tbl_no;
     u8 pad14[0x1C];
-    s32 f30;
+    s32 component_needed;
     u8 pad34[0x18];
-    s32 f4C;
-} Item_29648;
+    s32 dct_table;
+} JpegCompInfoView;
 typedef struct {
-    Err_29648 *err;
+    JpegErrMgrView *err;
     u8 pad4[0x1C];
     s32 count;
     u8 pad24[0x8C];
-    Item_29648 *items;
-} Obj_29648;
+    JpegCompInfoView *comp_info;
+} JpegDecompView;
 
 extern const INT16 k_jpeg_ifast_aan_scale_factors[DCTSIZE2];
 extern const double k_jpeg_float_aan_scale_factors[DCTSIZE];
@@ -126,14 +126,14 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
   }
 }
 
-void jddctmgr_start_output_pass(Obj_29648 *arg0) {
+void jddctmgr_start_output_pass(JpegDecompView *arg0) {
     s32 i;
-    Item_29648 *p = arg0->items;
+    JpegCompInfoView *p = arg0->comp_info;
     for (i = 0; i < arg0->count; i++, p++) {
-        if (p->f30 != 0 && p->f4C == 0) {
-            arg0->err->f14 = 0x2C;
-            arg0->err->f18 = p->f10;
-            arg0->err->err(arg0);
+        if (p->component_needed != 0 && p->dct_table == 0) {
+            arg0->err->msg_code = 0x2C;
+            arg0->err->msg_parm_i0 = p->quant_tbl_no;
+            arg0->err->error_exit(arg0);
         }
     }
 }

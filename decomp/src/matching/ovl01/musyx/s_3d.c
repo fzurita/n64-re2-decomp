@@ -17,7 +17,7 @@ typedef struct BfnSndEmitter {
     /* 0x38 */ u32 group;
     /* 0x3C */ SND_FXID fxid;
     /* 0x3E */ u16 VolLevelCnt;
-    /* 0x40 */ f32 fade;
+    /* 0x40 */ f32 fade_gain;
 } BfnSndEmitter;
 typedef struct BfnSndListener {
     /* 0x00 */ F5_PTR_CELL(struct BfnSndListener) next;
@@ -197,7 +197,7 @@ void SetFXParameters(BfnSndEmitter *const em, f32 vol, f32 xPan, f32 yPan, f32 z
     SND_VOICEID vid = em->vid;
 
     if ((em->flags & 0x100000) != 0) {
-        synthFXVolume(vid, clip127_u1((em->fade * vol) * 127.f));
+        synthFXVolume(vid, clip127_u1((em->fade_gain * vol) * 127.f));
     } else {
         synthFXVolume(vid, clip127_u1(vol * 127.f));
     }
@@ -321,7 +321,7 @@ void StartContinousEmitters(void) {
                     em->flags &= ~0x20000;
                 }
             } else {
-                em->fade = 0.f;
+                em->fade_gain = 0.f;
                 em->flags |= 0x100000;
                 SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch);
                 em->flags &= ~0x20000;
@@ -422,8 +422,8 @@ void s3dHandle(void) {
                 }
             }
             if ((em->flags & 0x100000) != 0) {
-                em->fade += 0.3f;
-                if (em->fade >= 1.f) {
+                em->fade_gain += 0.3f;
+                if (em->fade_gain >= 1.f) {
                     em->flags &= ~0x100000;
                 }
             }

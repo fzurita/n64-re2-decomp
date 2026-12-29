@@ -26,11 +26,11 @@ typedef struct {
 typedef struct {
     u8 pad00[0x438];
     s16 block[12][64];
-} LayerData_u2;
+} LayerBlockClearView;
 typedef struct {
     u8 pad0[0x438];
     s16 block[12][64];
-} LayerData_u4;
+} LayerBlockAddView;
 
 extern u8 *g_mpeg_forward_ref_frame[3];
 extern u8 *g_mpeg_aux_frame[3];
@@ -577,7 +577,7 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
 }
 
 void mpeg_clear_block(s32 comp) {
-    extern LayerData_u2 *g_mpeg_cur_layer;
+    extern LayerBlockClearView *g_mpeg_cur_layer;
 
     s64 *p = (s64 *)g_mpeg_cur_layer->block[comp];
     p[0] = 0;
@@ -621,7 +621,7 @@ void mpeg_sum_block(s32 arg0) {
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
     extern u8 *g_mpeg_current_frame[3];
 
-    extern LayerData_u4 *g_mpeg_cur_layer;
+    extern LayerBlockAddView *g_mpeg_cur_layer;
 
     s32 cc, i, iincr;
     u8 *rfp;

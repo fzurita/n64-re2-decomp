@@ -13,117 +13,117 @@ typedef struct {
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f04;
+    } state;
     u8 pad08[0x1E0];
-    s32 f1E8;
+    s32 anim_state;
     u8 pad1EC[0xC9];
-    u8 f2B5;
+    u8 alert_mode;
     u8 pad2B6[0xE];
-    s32 f2C4;
-    u16 f2C8;
+    s32 target_actor;
+    u16 ai_flags;
     u8 pad2CA[2];
-    s8 f2CC;
+    s8 wall_avoid_dir;
     u8 pad2CD;
-    s8 f2CE;
+    s8 posture_mode;
 } Work;
 typedef union {
     u32 w;
     struct {
-        u8 f0;
-        u8 f1;
-        u8 f2;
-        u8 f3;
+        u8 b0;
+        u8 b1;
+        u8 b2;
+        u8 b3;
     } b;
 } U32Parts;
 typedef struct SubWork {
     u8 pad0[0x28];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x1BE];
-    s16 f1F2;
+    s16 hp;
 } SubWork;
 typedef struct {
-    /* 0x000 */ u32 f00;
-    /* 0x004 */ U32Parts f04;
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ U32Parts state;
     /* 0x008 */ u8 pad08[0x1E0];
-    /* 0x1E8 */ U32Parts f1E8;
+    /* 0x1E8 */ U32Parts anim_state;
     /* 0x1EC */ u8 pad1EC[0xA0];
-    /* 0x28C */ u32 f28C;
+    /* 0x28C */ u32 target_dist;
     /* 0x290 */ u8 pad290[0x34];
-    /* 0x2C4 */ SubWork *f2C4;
-    /* 0x2C8 */ u16 f2C8;
-    /* 0x2CA */ u8 f2CA;
+    /* 0x2C4 */ SubWork *target_actor;
+    /* 0x2C8 */ u16 ai_flags;
+    /* 0x2CA */ u8 attack_cooldown;
     /* 0x2CB */ u8 pad2CB[0x3];
-    /* 0x2CE */ u8 f2CE;
-} Work_u5;
+    /* 0x2CE */ u8 posture_mode;
+} LickerStalkWork;
 typedef struct {
     s16 x, y, z, pad;
 } SVec;
 typedef struct EnemyWork EnemyWork;
 struct EnemyWork {
-    u32 f00;
+    u32 flags;
     union {
         u32 word;
         struct {
-            u8 f04;
-            u8 f05;
+            u8 b0;
+            u8 b1;
             union {
                 s16 half;
                 struct {
-                    u8 f06;
-                    u8 f07;
+                    u8 b2;
+                    u8 b3;
                 } b;
             } s;
         } p;
-    } f04;
+    } state;
     u8 pad08[4];
-    u8 f0C;
+    u8 actor_id;
     u8 pad0D[0x1B];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x1B4];
-    u32 f1E8;
+    u32 anim_state;
     u8 pad1EC[8];
-    s16 f1F4;
+    s16 hit_applied;
     u8 pad1F6[0x3E];
-    u8 *f234;
+    u8 *parts_work;
     u8 pad238[0x18];
-    EnemyWork *f250;
+    EnemyWork *attacker_actor;
     u8 pad254[0x1B];
-    u8 f26F;
+    u8 invuln_timer;
     u8 pad270[0x1C];
-    u32 f28C;
+    u32 target_dist;
     u8 pad290[0x26];
-    u8 f2B6;
+    u8 tongue_active;
     u8 pad2B7[0xD];
-    EnemyWork *f2C4;
-    u16 f2C8;
-    s8 f2CA;
+    EnemyWork *target_actor;
+    u16 ai_flags;
+    s8 attack_cooldown;
     u8 pad2CB[3];
-    s8 f2CE;
+    s8 posture_mode;
 };
 typedef struct {
     u8 pad0[4];
     union {
         u32 word;
         struct {
-            u8 f04;
-            u8 f05;
+            u8 b0;
+            u8 b1;
             union {
                 s16 half;
                 struct {
-                    u8 f06;
-                    u8 f07;
+                    u8 b2;
+                    u8 b3;
                 } b;
             } s;
         } p;
-    } f04;
+    } state;
     u8 pad08[0x20];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
 } PlayerWork;
 typedef struct {
     s16 vx;
@@ -133,44 +133,44 @@ typedef struct {
 } SVECTOR;
 typedef struct {
     u8 pad00[0x4E];
-    u16 f4E;
+    u16 world_x;
     u8 pad50[2];
-    u16 f52;
+    u16 world_y;
     u8 pad54[2];
-    u16 f56;
+    u16 world_z;
 } Part;
-typedef struct Work_u7 Work_u7;
-struct Work_u7 {
+typedef struct LickerClawWork LickerClawWork;
+struct LickerClawWork {
     u8 pad00[4];
     union {
         s32 w;
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f04;
+    } state;
     u8 pad08[0x20];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x1B4];
-    s32 f1E8;
+    s32 anim_state;
     u8 pad1EC[6];
-    s16 f1F2;
-    s16 f1F4;
+    s16 hp;
+    s16 hit_applied;
     u8 pad1F6[0x3E];
-    u8 *f234;
+    u8 *parts_work;
     u8 pad238[0x18];
-    Work_u7 *f250;
+    LickerClawWork *attacker_actor;
     u8 pad254[0x1B];
-    u8 f26F;
+    u8 invuln_timer;
     u8 pad270[0x1C];
-    u32 f28C;
+    u32 target_dist;
     u8 pad290[0x34];
-    Work_u7 *f2C4;
-    u16 f2C8;
-    s8 f2CA;
+    LickerClawWork *target_actor;
+    u16 ai_flags;
+    s8 attack_cooldown;
     u8 pad2CB[3];
-    s8 f2CE;
+    s8 posture_mode;
 };
 
 extern SVec k_licker_tongue_offset_vec;
@@ -193,49 +193,49 @@ void licker_state_patrol_crawl(Work *arg0, s32 arg1, s32 arg2) {
     extern s32 licker_sense_target_floor(Work *);
     extern void licker_avoid_wall_obstacle(Work *, s32, s32);
 
-    arg0->f2CE = 4;
-    arg0->f2C4 = licker_sense_target_floor(arg0);
-    if (arg0->f2C4 != 0) {
-        switch (arg0->f2B5) {
+    arg0->posture_mode = 4;
+    arg0->target_actor = licker_sense_target_floor(arg0);
+    if (arg0->target_actor != 0) {
+        switch (arg0->alert_mode) {
         case 1:
-            arg0->f04.w = 0x010E0000;
+            arg0->state.w = 0x010E0000;
             break;
         case 2:
-            arg0->f04.w = 0x010F0000;
+            arg0->state.w = 0x010F0000;
             break;
         }
         return;
     }
 
-    switch (arg0->f04.b.b2) {
+    switch (arg0->state.b.b2) {
     case 0:
     case 3:
-        arg0->f1E8 = 0x03002F00;
-        arg0->f2CC = 0;
-        arg0->f2C8 |= 2;
-        if (++arg0->f04.b.b3 >= 2) {
-            arg0->f04.h.h2 = 0x400;
+        arg0->anim_state = 0x03002F00;
+        arg0->wall_avoid_dir = 0;
+        arg0->ai_flags |= 2;
+        if (++arg0->state.b.b3 >= 2) {
+            arg0->state.h.h2 = 0x400;
             goto L_to_4;
         }
-        arg0->f04.b.b2 = 1;
+        arg0->state.b.b2 = 1;
     case 1:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x55) != 0) {
-            arg0->f04.b.b2 = 3;
+            arg0->state.b.b2 = 3;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
     case 2:
-        arg0->f04.b.b2 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
+        arg0->state.b.b2 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
         break;
     L_to_4:
-        arg0->f1E8 = 0x01001F00;
+        arg0->anim_state = 0x01001F00;
     case 4:
         licker_avoid_wall_obstacle(arg0, 0xC, 0);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             if ((actor_rand_u8() & 3) == 0) {
-                arg0->f04.h.h2 = 0;
+                arg0->state.h.h2 = 0;
             }
         }
         actor_apply_surface_vel(arg0, 0, 0);
@@ -259,7 +259,7 @@ void licker_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
         *(u16 *)((u8 *)arg0 + 0x2C8) &= ~2;
     case 1:
         target = *(SubWork **)((u8 *)arg0 + 0x2C4);
-        actor_turn_toward_xz(arg0, target->f28, target->f30, 0x60);
+        actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0x60);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         *(s16 *)((u8 *)arg0 + 0x1E0) /= 4;
         *(s16 *)((u8 *)arg0 + 0x1E4) /= 4;
@@ -412,50 +412,50 @@ chase_active:
     }
 }
 
-void licker_state_stalk_approach(Work_u5 *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(Work_u5 *, s32);
-    extern s32 actor_calc_turn_step_xz(Work_u5 *, s32, s32, s32);
-    extern void actor_extract_anim_root_delta(Work_u5 *, s32, s32, s32);
-    extern void skelanim_step_mtx_keyframe(Work_u5 *, s32, s32, s32);
+void licker_state_stalk_approach(LickerStalkWork *arg0, s32 arg1, s32 arg2) {
+    extern void actor_apply_local_vel_xz(LickerStalkWork *, s32);
+    extern s32 actor_calc_turn_step_xz(LickerStalkWork *, s32, s32, s32);
+    extern void actor_extract_anim_root_delta(LickerStalkWork *, s32, s32, s32);
+    extern void skelanim_step_mtx_keyframe(LickerStalkWork *, s32, s32, s32);
 
-    switch (arg0->f04.b.f2) {
+    switch (arg0->state.b.b2) {
     case 0:
-        arg0->f1E8.w = 0x01000F00;
-        arg0->f2CE = 4;
-        arg0->f2C8 |= 2;
-        arg0->f04.b.f2++;
+        arg0->anim_state.w = 0x01000F00;
+        arg0->posture_mode = 4;
+        arg0->ai_flags |= 2;
+        arg0->state.b.b2++;
     case 1:
-        if (arg0->f2CA == 0 && arg0->f28C < 0x7D0U) {
-            if (actor_calc_turn_step_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x300) == 0) {
-                arg0->f04.w = 0x01090000;
+        if (arg0->attack_cooldown == 0 && arg0->target_dist < 0x7D0U) {
+            if (actor_calc_turn_step_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x300) == 0) {
+                arg0->state.w = 0x01090000;
             } else {
-                arg0->f04.w = 0x01020000;
+                arg0->state.w = 0x01020000;
             }
             break;
         }
-        if (arg0->f28C >= 0xFA1U) {
-            if (arg0->f2C4->f1F2 >= 0x64) {
+        if (arg0->target_dist >= 0xFA1U) {
+            if (arg0->target_actor->hp >= 0x64) {
                 if ((u32)(actor_rand_u8() & 7) < 3U) {
-                    arg0->f04.w = 0x010A0000;
+                    arg0->state.w = 0x010A0000;
                 } else if (actor_rand_u8() & 2) {
-                    arg0->f04.w = 0x01140000;
+                    arg0->state.w = 0x01140000;
                 } else {
-                    arg0->f04.w = 0x01080000;
+                    arg0->state.w = 0x01080000;
                 }
             }
-            if (arg0->f2C4->f1F2 < 0x64) {
+            if (arg0->target_actor->hp < 0x64) {
                 if ((u32)(actor_rand_u8() & 7) < 2U) {
-                    arg0->f04.w = 0x010A0000;
+                    arg0->state.w = 0x010A0000;
                 } else {
-                    arg0->f04.w = 0x01140000;
+                    arg0->state.w = 0x01140000;
                 }
             }
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, 1);
         actor_apply_local_vel_xz(arg0, 0);
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10100);
-        if (arg0->f1E8.b.f1 == 0x2E) {
-            arg0->f04.w = 0x010F0000;
+        if (arg0->anim_state.b.b1 == 0x2E) {
+            arg0->state.w = 0x010F0000;
         }
         break;
     }
@@ -474,7 +474,7 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern PlayerWork g_player_actor;
 
     SVec sp10 = k_licker_tongue_offset_vec;
-    u8 *p234 = arg0->f234 + 0xD38;
+    u8 *p234 = arg0->parts_work + 0xD38;
     u8 cnt;
     u32 c8;
     u32 e8;
@@ -482,8 +482,8 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
     switch (*((u8 *)arg0 + 6)) {
     case 0:
         *((u8 *)arg0 + 7) = 0;
-        if (arg0->f2C8 & 2) {
-            actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x10);
+        if (arg0->ai_flags & 2) {
+            actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x10);
             *((u8 *)arg0 + 6) += em_util_step_anim_secondary(arg0, 6, 0xF, 1);
             break;
         }
@@ -491,22 +491,22 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
     case 1:
         if (g_licker_active_tongue_id[0] == 0) {
             e8 = 0x07000300;
-            arg0->f1F4 = 0;
-            g_licker_active_tongue_id[0] = arg0->f0C;
-            c8 = arg0->f2C8;
-            arg0->f2B6 = 1;
-            arg0->f2CE = 3;
-            arg0->f1E8 = e8;
-            arg0->f04.p.s.half = 0x200;
+            arg0->hit_applied = 0;
+            g_licker_active_tongue_id[0] = arg0->actor_id;
+            c8 = arg0->ai_flags;
+            arg0->tongue_active = 1;
+            arg0->posture_mode = 3;
+            arg0->anim_state = e8;
+            arg0->state.p.s.half = 0x200;
             c8 &= 0xFFFD;
-            arg0->f2C8 = c8;
+            arg0->ai_flags = c8;
         } else {
-            arg0->f04.word = 0x010F0000;
+            arg0->state.word = 0x010F0000;
             break;
         }
     case 2:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 8);
+        actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 8);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             *((u8 *)arg0 + 6) += 1;
         }
@@ -517,97 +517,97 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
         }
         break;
     case 3:
-        if (arg0->f2B6 == 0) {
-            arg0->f04.word = 0x010F0000;
+        if (arg0->tongue_active == 0) {
+            arg0->state.word = 0x010F0000;
         }
         break;
     }
 
     cnt = (*((u8 *)arg0 + 7))++;
-    if ((u8)(cnt - 0x11) < 8 && arg0->f1F4 == 0 && arg0->f2C4->f26F == 0 &&
-        actor_calc_turn_step_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x100) == 0 &&
-        arg0->f28C < k_licker_tongue_range_tbl[*((u8 *)arg0 + 7) - 0x11]) {
-        arg0->f2C4->f250 = arg0;
-        arg0->f2C4->f04.word = 0x02000000;
-        *((u8 *)arg0->f2C4 + 5) += actor_same_facing_hemi(arg0, &g_player_actor);
+    if ((u8)(cnt - 0x11) < 8 && arg0->hit_applied == 0 && arg0->target_actor->invuln_timer == 0 &&
+        actor_calc_turn_step_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x100) == 0 &&
+        arg0->target_dist < k_licker_tongue_range_tbl[*((u8 *)arg0 + 7) - 0x11]) {
+        arg0->target_actor->attacker_actor = arg0;
+        arg0->target_actor->state.word = 0x02000000;
+        *((u8 *)arg0->target_actor + 5) += actor_same_facing_hemi(arg0, &g_player_actor);
         pad_rumble_add_small(3, 0);
         pad_rumble_add_ramp(4, 0xFF, 0x32, 2);
         pad_rumble_add_ramp(0xA, 0x8C, 0x32, 2);
         if (pl_apply_damage(0x19, 0) & 2) {
-            g_player_actor.f04.word = 0x03000000;
+            g_player_actor.state.word = 0x03000000;
         }
-        arg0->f2CA = 0x28;
-        arg0->f1F4 = 1;
+        arg0->attack_cooldown = 0x28;
+        arg0->hit_applied = 1;
     }
     if (((u32)arg0 << 1) & 1U) {
-        c8 = arg0->f2C8;
-        arg0->f2C8 = c8;
+        c8 = arg0->ai_flags;
+        arg0->ai_flags = c8;
     }
     if (((u32)arg0 << 1) & 1U) {
-        e8 = arg0->f1E8;
-        arg0->f1E8 = e8;
+        e8 = arg0->anim_state;
+        arg0->anim_state = e8;
     }
 
 }
 
-void licker_state_claw_slash(Work_u7 *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(Work_u7 *, s32);
-    extern void actor_turn_toward_xz(Work_u7 *, s32, s32, s32);
-    extern s16 actor_calc_turn_step_xz(Work_u7 *, s32, s32, s32);
-    extern s32 actor_same_facing_hemi(Work_u7 *, Work_u7 *);
-    extern void actor_extract_anim_root_delta(Work_u7 *, s32, s32, s32);
-    extern s32 em_util_step_anim_secondary(Work_u7 *, s32, s32, s32);
+void licker_state_claw_slash(LickerClawWork *arg0, s32 arg1, s32 arg2) {
+    extern void actor_apply_local_vel_xz(LickerClawWork *, s32);
+    extern void actor_turn_toward_xz(LickerClawWork *, s32, s32, s32);
+    extern s16 actor_calc_turn_step_xz(LickerClawWork *, s32, s32, s32);
+    extern s32 actor_same_facing_hemi(LickerClawWork *, LickerClawWork *);
+    extern void actor_extract_anim_root_delta(LickerClawWork *, s32, s32, s32);
+    extern s32 em_util_step_anim_secondary(LickerClawWork *, s32, s32, s32);
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern s32 pl_apply_damage(s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(Work_u7 *, s32, s32, s32);
-    extern Work_u7 g_player_actor;
+    extern s32 skelanim_step_mtx_keyframe(LickerClawWork *, s32, s32, s32);
+    extern LickerClawWork g_player_actor;
 
     SVECTOR sv;
-    Part *part = (Part *)(arg0->f234 + 0x1318);
+    Part *part = (Part *)(arg0->parts_work + 0x1318);
     u8 t;
-    Work_u7 *tgt;
+    LickerClawWork *tgt;
 
-    switch (arg0->f04.b.b2) {
+    switch (arg0->state.b.b2) {
     case 0:
-        arg0->f04.b.b3 = 0;
-        if (!(arg0->f2C8 & 2)) {
-            arg0->f04.b.b2 += em_util_step_anim_secondary(arg0, 6, 0xF, 0);
+        arg0->state.b.b3 = 0;
+        if (!(arg0->ai_flags & 2)) {
+            arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 6, 0xF, 0);
             break;
         }
-        arg0->f04.b.b2++;
+        arg0->state.b.b2++;
     case 1:
-        arg0->f1E8 = 0x15000300;
-        arg0->f2CE = 4;
-        arg0->f1F4 = 0;
-        arg0->f2C8 |= 2;
-        arg0->f04.b.b2++;
+        arg0->anim_state = 0x15000300;
+        arg0->posture_mode = 4;
+        arg0->hit_applied = 0;
+        arg0->ai_flags |= 2;
+        arg0->state.b.b2++;
     case 2:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 8);
+        actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 8);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            arg0->f04.w = 0x010F0000;
+            arg0->state.w = 0x010F0000;
         }
         actor_apply_local_vel_xz(arg0, 0);
-        t = arg0->f04.b.b3++;
-        tgt = arg0->f2C4;
-        if (tgt->f26F == 0 && arg0->f1F4 == 0 && (u8)(t - 1) < 5 &&
-            actor_calc_turn_step_xz(arg0, tgt->f28, tgt->f30, 0x154) == 0 &&
-            arg0->f28C < 0xAF0U) {
-            if (arg0->f2C4->f1F2 >= 0) {
-                arg0->f2C4->f250 = arg0;
-                arg0->f2C4->f04.w = 0x02000000;
-                arg0->f2C4->f04.b.b1 += actor_same_facing_hemi(arg0, &g_player_actor);
-                sv.vx = part->f4E;
-                sv.vy = part->f52 + 0xC8;
-                sv.vz = part->f56;
+        t = arg0->state.b.b3++;
+        tgt = arg0->target_actor;
+        if (tgt->invuln_timer == 0 && arg0->hit_applied == 0 && (u8)(t - 1) < 5 &&
+            actor_calc_turn_step_xz(arg0, tgt->pos_x, tgt->pos_z, 0x154) == 0 &&
+            arg0->target_dist < 0xAF0U) {
+            if (arg0->target_actor->hp >= 0) {
+                arg0->target_actor->attacker_actor = arg0;
+                arg0->target_actor->state.w = 0x02000000;
+                arg0->target_actor->state.b.b1 += actor_same_facing_hemi(arg0, &g_player_actor);
+                sv.vx = part->world_x;
+                sv.vy = part->world_y + 0xC8;
+                sv.vz = part->world_z;
                 esp_spawn_basic(0x2400, 0, &k_gte_identity_mtx, &sv);
                 pad_rumble_add_small(5, 0);
                 pad_rumble_add_ramp(0xB, 0xC8, 0x28, 3);
                 if (pl_apply_damage(0xF, 0) & 2) {
-                    g_player_actor.f04.w = 0x03000000;
+                    g_player_actor.state.w = 0x03000000;
                 }
-                arg0->f2CA = 0x28;
-                arg0->f1F4 = 1;
+                arg0->attack_cooldown = 0x28;
+                arg0->hit_applied = 1;
             }
         }
         break;
@@ -786,7 +786,7 @@ void licker_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
         } else {
             if (actor_rand_u8() & 2) {
                 target = *(SubWork **)((u8 *)arg0 + 0x2C4);
-                actor_turn_toward_xz(arg0, target->f28, target->f30, 0x32);
+                actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0x32);
             } else {
                 actor_turn_toward_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), 0x32);
             }

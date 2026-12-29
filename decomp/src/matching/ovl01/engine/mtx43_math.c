@@ -10,9 +10,9 @@ typedef struct {
 } S48994Mtx;
 typedef struct {
     u8 pad[0x24];
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
+    s32 trans_x;
+    s32 trans_y;
+    s32 trans_z;
 } S48;
 typedef struct {
     f32 x;
@@ -522,9 +522,9 @@ void mtx43_rot_axis(s32 arg0, f32 *arg1, f32 arg2) {
     S48 sp10;
     S48 *p = &sp10;
 
-    sp10.unk24 = 0;
-    sp10.unk28 = 0;
-    sp10.unk2C = 0;
+    sp10.trans_x = 0;
+    sp10.trans_y = 0;
+    sp10.trans_z = 0;
     mtx33_from_axis_angle((f32 (*)[3])p, arg1, arg2);
     mtx43_mul_inplace(arg0, p);
 }

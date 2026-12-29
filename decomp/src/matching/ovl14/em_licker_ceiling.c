@@ -16,65 +16,65 @@ struct Work {
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f04;
+    } state;
     u8 pad08[0x24];
-    s32 f2C;
+    s32 pos_y;
     u8 pad30[0x36];
-    s16 f66;
+    s16 yaw;
     u8 pad68[8];
-    s32 f70;
+    s32 local_rot_mtx;
     u8 pad74[0x16E];
-    s16 f1E2;
+    s16 vel_y;
     u8 pad1E4[4];
-    s32 f1E8;
+    s32 anim_seq;
     u8 pad1EC[8];
-    s16 f1F4;
+    s16 frame_timer;
     u8 pad1F6[0xBF];
-    u8 f2B5;
+    u8 alert_level;
     u8 pad2B6[6];
-    s32 f2BC;
+    s32 surface_mode;
     u8 pad2C0[4];
-    s32 f2C4;
-    u16 f2C8;
+    s32 target_actor;
+    u16 combat_flags;
     u8 pad2CA[4];
-    s8 f2CE;
+    s8 posture_mode;
 };
 typedef struct {
     u8 pad00[0x18288];
-    Work *f18288;
+    Work *player_actor;
 } GState;
 typedef struct {
     s16 x, y, z, pad;
 } SVec;
 typedef struct {
-    u32 f00;
-    u32 f04;
+    u32 flags;
+    u32 state_word;
     u8 pad08[0x20];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x32];
-    s16 f66;
+    s16 yaw;
     u8 pad68[0x17A];
-    s16 f1E2;
+    s16 step_vel_y;
     u8 pad1E4[4];
-    u32 f1E8;
+    u32 anim_seq;
     u8 pad1EC[8];
-    s16 f1F4;
-    s16 f1F6;
+    s16 timer;
+    s16 height_delta;
     u8 pad1F8[0xE];
-    u8 f206;
-    u8 f207;
+    u8 wall_dst_dir;
+    u8 wall_src_dir;
     u8 pad208[0x56];
-    s16 f25E;
+    s16 floor_y;
     u8 pad260[0xF];
-    u8 f26F;
+    u8 col_flags;
     u8 pad270[0x4C];
-    s32 f2BC;
+    s32 surface_mode;
     u8 pad2C0[8];
-    u16 f2C8;
+    u16 combat_flags;
     u8 pad2CA[4];
-    s8 f2CE;
+    s8 posture_mode;
 } EnemyWork;
 typedef struct LickerCombatActor LickerCombatActor;
 struct LickerCombatActor {
@@ -140,59 +140,59 @@ void licker_state_ceiling_drop(Work *arg0, s32 arg1, s32 arg2) {
     extern void em_util_reset_local_rot_mtx(Work *);
     extern s32 skelanim_step_mtx_keyframe(Work *, s32, s32, s32);
 
-    switch (arg0->f04.b.b2) {
+    switch (arg0->state.b.b2) {
     case 0:
-        arg0->f1E8 = 0x03000000;
-        arg0->f2BC = 0;
-        arg0->f2CE = 0;
-        arg0->f1E2 = 0;
-        arg0->f2C8 |= 2;
-        arg0->f04.b.b2++;
+        arg0->anim_seq = 0x03000000;
+        arg0->surface_mode = 0;
+        arg0->posture_mode = 0;
+        arg0->vel_y = 0;
+        arg0->combat_flags |= 2;
+        arg0->state.b.b2++;
     case 1:
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        if (arg0->f2B5 == 2 || (arg0->f2C4 = licker_sense_target_floor(arg0)) != 0) {
-            arg0->f2CE = 5;
-            arg0->f1E8 = 0x12000000;
-            arg0->f1F4 = -1;
-            arg0->f04.b.b2++;
+        if (arg0->alert_level == 2 || (arg0->target_actor = licker_sense_target_floor(arg0)) != 0) {
+            arg0->posture_mode = 5;
+            arg0->anim_seq = 0x12000000;
+            arg0->frame_timer = -1;
+            arg0->state.b.b2++;
         }
         break;
     case 2:
-        arg0->f1E2 += 0x48;
-        arg0->f2C += arg0->f1E2;
+        arg0->vel_y += 0x48;
+        arg0->pos_y += arg0->vel_y;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
-            arg0->f1E8 = 0x13000000;
-            arg0->f04.b.b2++;
+            arg0->anim_seq = 0x13000000;
+            arg0->state.b.b2++;
         }
         break;
     case 3:
         {
             SVECTOR sv = k_licker_ceiling_drop_vec;
-            arg0->f2C += 0xA8C;
-            camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &sv, &sv);
-            g_game_state.f18288->f66 = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
+            arg0->pos_y += 0xA8C;
+            camutil_rotate_vec_y_mtx(arg0->yaw, arg0->local_rot_mtx, &sv, &sv);
+            g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
             em_util_reset_local_rot_mtx(arg0);
-            arg0->f04.b.b2++;
+            arg0->state.b.b2++;
         }
     case 4:
-        arg0->f1E8 = 0x13000000;
-        arg0->f1E2 += 0x48;
-        arg0->f2C += arg0->f1E2;
+        arg0->anim_seq = 0x13000000;
+        arg0->vel_y += 0x48;
+        arg0->pos_y += arg0->vel_y;
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        if (arg0->f2C + arg0->f1E2 + 0x48 >= 0) {
-            arg0->f1E8 = 0x13000000;
-            arg0->f04.b.b2++;
+        if (arg0->pos_y + arg0->vel_y + 0x48 >= 0) {
+            arg0->anim_seq = 0x13000000;
+            arg0->state.b.b2++;
         }
         break;
     case 5:
-        arg0->f2CE = 4;
-        arg0->f2C = 0;
+        arg0->posture_mode = 4;
+        arg0->pos_y = 0;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
-            arg0->f04.w = 0x01000000;
+            arg0->state.w = 0x01000000;
         }
         break;
     }
-    arg0->f1F4++;
+    arg0->frame_timer++;
 }
 
 void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
@@ -204,71 +204,71 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
 
     switch (*((u8 *)arg0 + 6)) {
     case 0:
-        arg0->f1F4 = 0;
-        arg0->f1F6 = 0;
-        arg0->f00 |= 0xC;
-        arg0->f26F |= 0x80;
-        diff = arg0->f207 - arg0->f206;
+        arg0->timer = 0;
+        arg0->height_delta = 0;
+        arg0->flags |= 0xC;
+        arg0->col_flags |= 0x80;
+        diff = arg0->wall_src_dir - arg0->wall_dst_dir;
         abs_diff = diff < 0 ? -diff : diff;
         if (abs_diff >= 2) {
             diff /= -3;
         }
-        if (arg0->f2C >= arg0->f25E - 0x903) {
-            if (arg0->f2C > arg0->f25E - 0x631 || arg0->f2C < arg0->f25E - 0x66D) {
-                s32 tmp = (u16)arg0->f2C + 0x64F;
-                arg0->f1F6 = arg0->f25E - tmp;
-                arg0->f1E2 = arg0->f1F6 / 22;
+        if (arg0->pos_y >= arg0->floor_y - 0x903) {
+            if (arg0->pos_y > arg0->floor_y - 0x631 || arg0->pos_y < arg0->floor_y - 0x66D) {
+                s32 tmp = (u16)arg0->pos_y + 0x64F;
+                arg0->height_delta = arg0->floor_y - tmp;
+                arg0->step_vel_y = arg0->height_delta / 22;
             } else {
-                arg0->f1E2 = 0;
-                arg0->f2C = arg0->f25E - 0x64F;
+                arg0->step_vel_y = 0;
+                arg0->pos_y = arg0->floor_y - 0x64F;
             }
-            arg0->f1E8 = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
+            arg0->anim_seq = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
             *((u8 *)arg0 + 6) += 1;
         } else {
-            arg0->f1E8 = 0x1B000F00;
+            arg0->anim_seq = 0x1B000F00;
             if (diff < 0) {
-                arg0->f1F6 = 1;
+                arg0->height_delta = 1;
             }
             *((u8 *)arg0 + 6) = 3;
             licker_set_floor_hitboxes(arg0);
             goto case_3;
         }
     case 1:
-        if ((u16)(arg0->f1F6 + 0x14) >= 0x29U) {
-            arg0->f1F6 -= arg0->f1E2;
-            arg0->f2C += arg0->f1E2;
+        if ((u16)(arg0->height_delta + 0x14) >= 0x29U) {
+            arg0->height_delta -= arg0->step_vel_y;
+            arg0->pos_y += arg0->step_vel_y;
         }
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             SVec sp10 = k_licker_wall_descend_vec;
-            camutil_rotate_vec_y(arg0->f207 << 10, &sp10, &sp10);
-            arg0->f28 += sp10.x;
-            arg0->f30 += sp10.z;
-            arg0->f2C = 0;
+            camutil_rotate_vec_y(arg0->wall_src_dir << 10, &sp10, &sp10);
+            arg0->pos_x += sp10.x;
+            arg0->pos_z += sp10.z;
+            arg0->pos_y = 0;
             em_util_reset_local_rot_mtx(arg0);
-            arg0->f2BC = 0;
-            arg0->f66 = arg0->f206 << 10;
+            arg0->surface_mode = 0;
+            arg0->yaw = arg0->wall_dst_dir << 10;
             *((u8 *)arg0 + 6) += 1;
         }
         break;
     case 2:
         *((s8 *)arg0 + 0x1E9) = 0;
         em_util_step_anim_sec_move_xz(arg0, 3, 3, 0);
-        arg0->f2CE = 4;
-        arg0->f2C8 |= 2;
-        arg0->f1F4++;
-        arg0->f00 &= ~0xC;
-        arg0->f26F &= 0x7F;
-        if (arg0->f1F4 >= 4) {
-            arg0->f04 = 0x010E0000;
+        arg0->posture_mode = 4;
+        arg0->combat_flags |= 2;
+        arg0->timer++;
+        arg0->flags &= ~0xC;
+        arg0->col_flags &= 0x7F;
+        if (arg0->timer >= 4) {
+            arg0->state_word = 0x010E0000;
         }
         break;
     case 3:
     case_3:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, (arg0->f1F6 << 16) | 0x100) != 0) {
+        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, (arg0->height_delta << 16) | 0x100) != 0) {
             *((u8 *)arg0 + 6) = 0;
         }
-        if (arg0->f1F6 != 0) {
+        if (arg0->height_delta != 0) {
             actor_apply_surface_vel(arg0, 0x800, 0);
         } else {
             actor_apply_surface_vel(arg0, 0, 0);

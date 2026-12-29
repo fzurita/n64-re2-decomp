@@ -7,11 +7,11 @@ enum SpeechSlotState {
     SPEECH_STATE_STOPPING = 3
 };
 
-typedef struct SpeechMesgQueue {
+typedef struct VoiceMesgQueue {
     u8 pad[0x18];
-} SpeechMesgQueue;
+} VoiceMesgQueue;
 
-typedef struct SpeechSlot {
+typedef struct VoiceStreamSlot {
     u8 dec_pad0[0x11A0];
     u16 framesLeft;
     u16 headerRate;
@@ -37,20 +37,20 @@ typedef struct SpeechSlot {
     u32 samplesPlayed;
     f32 durationSec;
     u32 id;
-} SpeechSlot;
+} VoiceStreamSlot;
 
-typedef struct SpeechSalHooks {
+typedef struct VoiceSalHooks {
     u8 pad0[0x14];
     u32 (*mapRom)(void *);
     void *(*alloc)(u32, u32);
     void (*free)(void *);
-} SpeechSalHooks;
+} VoiceSalHooks;
 
-extern SpeechSlot g_speechSlots[2];
+extern VoiceStreamSlot g_speechSlots[2];
 extern u8 g_speechOwnsBank;
 extern volatile u8 g_speechActive;
 extern u32 g_speechNextId;
-extern SpeechMesgQueue g_speechSem;
+extern VoiceMesgQueue g_speechSem;
 extern F5_PTR_CELL(void) g_speechSemBuf[1];
 extern u32 g_speechBankCount;
 extern F5_PTR_CELL(s16) g_speechBuffers[2];
@@ -58,11 +58,11 @@ extern F5_PTR_CELL(u32) g_speechBankEntries;
 extern u32 g_speechBankRomBase;
 extern u32 g_speechBankRawBase;
 extern u32 g_speechFlags;
-extern SpeechSalHooks g_speechSalHooks;
+extern VoiceSalHooks g_speechSalHooks;
 extern void (*g_speechTimerHook)(void);
 extern u8 g_speechPalMode;
 
-extern void re2_bzero_80007320(void *, u32);
+extern void osInvalDCache(void *, u32);
 extern void speech_dma_read(void *, u32, u32);
 extern void speech_dma_read_cb(void *, u32, u32);
 extern void speech_dma_wait_idle(void);
@@ -75,10 +75,10 @@ extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, void *, u32);
 extern u32 sndStreamAllocLength(u32);
 extern void sndStreamFree(s32);
 extern void sndStreamMixParameter(s32, u8, u8, u8, u8);
-extern void audio_stream_decode_pump(SpeechSlot *);
-extern void audio_stream_slot_init(SpeechSlot *, u32, s16 *, u32, void *);
-extern void audio_stream_slot_activate_decode(SpeechSlot *);
-extern void audio_stream_slot_stop_decode(SpeechSlot *);
+extern void audio_stream_decode_pump(VoiceStreamSlot *);
+extern void audio_stream_slot_init(VoiceStreamSlot *, u32, s16 *, u32, void *);
+extern void audio_stream_slot_activate_decode(VoiceStreamSlot *);
+extern void audio_stream_slot_stop_decode(VoiceStreamSlot *);
 extern s32 consume_stream_counter_clamped_by_remaining(void *, u32);
 extern u32 speech_player_assign_id(u32 slot);
 
@@ -105,7 +105,7 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                 }
             }
             if (i != 2) {
-                SpeechSlot *s = &g_speechSlots[i];
+                VoiceStreamSlot *s = &g_speechSlots[i];
                 osCreateMesgQueue(s->dmaQueue, s->dmaMesgBuf, 2);
                 if (rate == 0) {
                     if ((F5_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
@@ -127,7 +127,7 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                     u32 len = sndStreamAllocLength(s->bufferSamples);
                     s16 *buf = (s16 *)g_speechSalHooks.alloc(len, 0);
                     F5_PTR_SET(s->buffer, s16, buf);
-                    re2_bzero_80007320(buf, len);
+                    osInvalDCache(buf, len);
                 }
                 if (F5_PTR_GET(s->buffer, s16) != NULL) {
                     osRecvMesg(&g_speechSem, NULL, 1);
@@ -319,7 +319,7 @@ void speech_player_init(u32 flags) {
         for (i = 0; i < 2; i++) {
             s16 *buf = (s16 *)g_speechSalHooks.alloc(len, 0);
             F5_PTR_SET(g_speechBuffers[i], s16, buf);
-            re2_bzero_80007320(buf, len);
+            osInvalDCache(buf, len);
         }
     }
     g_speechTimerHook = speech_player_timer_tick;

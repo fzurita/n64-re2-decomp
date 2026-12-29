@@ -16,20 +16,20 @@ typedef double f64;
 
 typedef struct {
     u8 pad0[0x66];
-    u16 f66;
-} S_en;
+    u16 yaw;
+} PlayerSteerWork;
 
 typedef struct {
     u8 pad0[0x18210];
-    s8 f18210;
-    s8 f18211;
+    s8 stick_x;
+    s8 stick_y;
     u8 pad18212[0x927C];
-    u8 f2148E;
-} S_800c76b0;
+    u8 control_mode;
+} GameStateSteer;
 
 extern f32 fmath_atan2f(f32, f32);
 extern f32 fmath_rsqrtf(f32);
-extern S_800c76b0 g_game_state;
+extern GameStateSteer g_game_state;
 extern s8 k_analog_steer_turn_divisor;
 extern s8 k_analog_steer_full_pos_x;
 extern s8 k_analog_steer_full_neg_x;
@@ -44,11 +44,11 @@ extern u16 g_analog_steer_turn_vel_lo;
 extern f32 g_analog_cam_yaw;
 extern s32 g_analog_stick_mag;
 
-void analog_pl_steer_heading(S_en *arg0, u8 arg1)
+void analog_pl_steer_heading(PlayerSteerWork *arg0, u8 arg1)
 {
-    if (g_game_state.f2148E < 2) {
-        s32 x = g_game_state.f18210;
-        if ((g_game_state.f18211 > k_analog_stick_run_thresh_y || g_game_state.f18211 < k_analog_stick_deadzone_neg_y) && (x > k_analog_stick_deadzone_pos_y || x < k_analog_stick_deadzone_neg_y)) {
+    if (g_game_state.control_mode < 2) {
+        s32 x = g_game_state.stick_x;
+        if ((g_game_state.stick_y > k_analog_stick_run_thresh_y || g_game_state.stick_y < k_analog_stick_deadzone_neg_y) && (x > k_analog_stick_deadzone_pos_y || x < k_analog_stick_deadzone_neg_y)) {
             x *= 3;
         }
         if (x > k_analog_steer_full_pos_x) {
@@ -80,15 +80,15 @@ void analog_pl_steer_heading(S_en *arg0, u8 arg1)
         } else {
             g_analog_steer_turn_vel = 0;
         }
-        arg0->f66 += g_analog_steer_turn_vel_lo;
+        arg0->yaw += g_analog_steer_turn_vel_lo;
     } else {
-        s32 y = -g_game_state.f18211;
-        s32 x = g_game_state.f18210;
+        s32 y = -g_game_state.stick_y;
+        s32 x = g_game_state.stick_x;
         f32 ang = fmath_atan2f((f32)y, (f32)x) - 1.5708f;
         f32 d2 = (f32)(x * x + y * y);
         f32 len = d2 * fmath_rsqrtf(d2);
         g_analog_steer_last_angle = ang;
         g_analog_stick_mag = (s32)len;
-        arg0->f66 = (s32)(((f32)((f64)(g_analog_cam_yaw + ang) + 1.57081) * 4096.0f) / 6.2831f);
+        arg0->yaw = (s32)(((f32)((f64)(g_analog_cam_yaw + ang) + 1.57081) * 4096.0f) / 6.2831f);
     }
 }

@@ -3,8 +3,8 @@
 
 typedef struct {
     u8 pad[0x1825C];
-    s16 f1825c;
-} S260d0;
+    s16 reset_flag;
+} MainResetGameState;
 typedef struct {
     u32 w0;
     u32 w1;
@@ -13,132 +13,132 @@ typedef struct {
     u8 pad0[0x10];
     Gfx gfx0[1];
     u8 pad18[0x181E8];
-    Gfx *f18200;
-    Gfx *f18204;
-    Gfx *f18208;
+    Gfx *dl_3d_cur;
+    Gfx *dl_ovl0_cur;
+    Gfx *dl_ovl1_cur;
     u8 pad1820C[2];
-    u8 f1820E;
-    u8 f1820F;
+    u8 pad_hi;
+    u8 pad_lo;
     u8 pad18210[0x182C];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x1C];
-    u32 f19A5C;
-    u32 f19A60;
-} S_c76b0;
+    u32 status_flags;
+    u32 sys_flags_b;
+} MainTickGameState;
 typedef struct {
     u8 pad0[0xF];
-    u8 fF;
-    s16 f10;
+    u8 vi_hold_flag;
+    s16 ch0_level;
     u8 pad12[0xA];
-    u8 f1C[0xB0];
-    u8 fCC;
+    u8 ch0_tile_buf[0xB0];
+    u8 pause_step;
     u8 padCD;
-    u8 fCE;
+    u8 pause_req;
     u8 padCF;
-    u16 fD0;
-    u16 fD2;
-} S_e9174;
+    u16 pause_pad_cur;
+    u16 pause_pad_trg;
+} MainTickFadeCtrl;
 typedef struct {
     u8 pad0[0x18538];
-    s8 f18538;
-    s8 f18539;
+    s8 fb_toggle;
+    s8 sound_mode;
     u8 pad1[0x1502];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad2[0x7F22];
-    s8 f21962;
-} S_800c76b0;
+    s8 game_config_flags;
+} MainInitGameState;
 typedef struct {
     u8 pad0[0xC0];
-    s32 fC0;
-    s32 fC4;
+    s32 viewport_xy;
+    s32 viewport_wh;
     u8 padC8[2];
-    s8 fCA;
-} S_800e9174;
+    s8 default_ctrl_mode;
+} MainInitFadeCtrl;
 typedef struct {
     u8 pad0[8];
     s16 x;
     s16 y;
     s16 w;
     s16 h;
-} S_tile;
+} FadeTilePrim;
 typedef struct {
     u8 pad0[0xC];
-    S_tile sub[2];
-} S_entry;
+    FadeTilePrim sub[2];
+} FadeChannelTiles;
 typedef struct {
     u8 pad0[0x10];
-    S_entry arr[4];
+    FadeChannelTiles arr[4];
     u8 padC0[0xD];
-    u8 fCD;
-} S_800e9174_u4;
+    u8 intro_done_flag;
+} MainBootFadeCtrl;
 typedef struct {
     u8 pad0[0x19A3C];
-    u32 f_19a3c;
-} S_800c76b0_u4;
-typedef struct Entry28 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-} Entry28;
+    u32 sys_flags;
+} MainBootGameState;
+typedef struct MainVideoModeEntry {
+    s32 width;
+    s32 height;
+    s32 crop_l;
+    s32 crop_r;
+    s32 crop_t;
+    s32 crop_b;
+    s32 vi_h0;
+    s32 vi_h1;
+    s32 vi_v0;
+    s32 vi_v1;
+} MainVideoModeEntry;
 typedef struct {
     u8 pad00[0x215F8];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
-} GlobalC76B0;
+    s16 stage;
+    s16 room;
+    s16 cut;
+} MainBgQueueGameState;
 typedef struct {
     u8 pad00[0xC8];
-    u8 fC8;
-} GlobalE9174;
+    u8 bg_clear_mode;
+} MainBgQueueFadeCtrl;
 typedef struct {
     u8 pad0[0x18290];
-    s32 f18290;
+    s32 zone_list_ptr;
     u8 pad1[0x19A5C - 0x18294];
-    s32 f19a5c;
+    s32 status_flags;
     u8 pad2[0x215FC - 0x19A60];
-    s16 f215fc;
+    s16 cut;
     u8 pad3[2];
-    s16 f21600;
-} S27148G;
+    s16 prev_cut;
+} MainCamCutGameState;
 typedef struct {
     u8 pad0[0x18538];
-    u8 f18538;
+    u8 fb_toggle;
     u8 pad18539[0x19A3C - 0x18539];
-    u32 f19A3C;
-} GlobalC76B0_u2;
+    u32 sys_flags;
+} MainSubmitGameState;
 typedef struct {
     u8 pad0[0xE];
-    u8 f0E;
-    u8 f0F;
-} S_e9174_u2;
+    u8 retrace_interval;
+    u8 vi_hold_flag;
+} MainSubmitFadeCtrl;
 typedef struct {
     u8 pad0[0x19A3C];
-    s32 f19A3C;
-} S_800c76b0_u2;
+    s32 sys_flags;
+} FadeStartGameState;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    u8 f8;
+    s16 level;
+    s16 step;
+    u8 blend_mode;
+    u8 mask_r;
+    u8 mask_g;
+    u8 mask_b;
+    u8 priority;
     u8 pad9[0x23];
-} FadeSlot;
-typedef struct { u8 pad0[0x18538]; u8 f18538; } S_800c76b0_u3;
+} FadeChannelWork;
+typedef struct { u8 pad0[0x18538]; u8 fb_toggle; } FadeRectGameState;
 typedef struct {
-    s16 f0; u8 pad2[0xE]; u8 f10[3]; u8 f13;
-    union { u16 h[4]; u32 w[2]; } f14; u8 pad1C[0x10];
-} Slot275c0;
-typedef struct M2cAutoElem_func_80027650_D_800e9174 { u8 pad_0[0x10]; s16 f_0x10; u8 pad_end[0x1A]; } M2cAutoElem_func_80027650_D_800e9174;
-typedef struct M2cAutoElem_func_8002767c_D_800e9174 { u8 pad_0[0x10]; s16 f_0x10; u8 pad_end[0x1A]; } M2cAutoElem_func_8002767c_D_800e9174;
+    s16 level; u8 pad2[0xE]; u8 rgb_pad[3]; u8 prim_code;
+    union { u16 h[4]; u32 w[2]; } rect; u8 pad1C[0x10];
+} FadeRectSlot;
+typedef struct FadeStopChannelElem { u8 pad_0[0x10]; s16 level; u8 pad_end[0x1A]; } FadeStopChannelElem;
+typedef struct FadeQueryChannelElem { u8 pad_0[0x10]; s16 level; u8 pad_end[0x1A]; } FadeQueryChannelElem;
 typedef struct {
     u8 pad0[4];
     u8 r;
@@ -146,49 +146,49 @@ typedef struct {
     u8 b;
     u8 a;
     u8 pad8[0x18];
-} Prim276a8;
+} FadeDrawPrim;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
+    u16 level;
+    u16 step;
+    u8 blend_mode;
+    u8 mask_r;
+    u8 mask_g;
+    u8 mask_b;
     u8 pad8[4];
-    Prim276a8 prim;
-} Entry276a8;
+    FadeDrawPrim prim;
+} FadeDrawChannel;
 typedef struct {
     u8 pad0[0x10];
-    Entry276a8 entries[4];
+    FadeDrawChannel entries[4];
     u8 padC0[8];
-    u8 fC8;
-    u8 fC9;
-} S_e9174_u6;
+    u8 bg_clear_mode;
+    u8 letterbox_alpha;
+} FadeUpdateCtrl;
 typedef struct {
     u8 pad0[0x18208];
-    s32 f18208;
+    s32 dl_ovl1_cur;
     u8 pad1820C[0x1830];
-    s32 f19A3C;
+    s32 sys_flags;
     u8 pad19A40[0x1C];
-    s32 f19A5C;
-} S_c76b0_u2;
+    s32 status_flags;
+} FadeUpdateGameState;
 typedef struct {
     u8 pad0[0x208];
-    s32 f208;
-} S_df6b0;
+    s32 dl_ovl1_cur;
+} MainGameStateHi;
 typedef struct {
     u8 pad0[7];
-    u8 f7;
+    u8 alpha;
     u8 pad8[0x18];
-} S_e909c;
+} FadeLetterboxTile;
 typedef struct {
-    u8 pad0[0x1820C]; s32 f1820C; u8 pad18210[0x20]; s32 f18230;
-    u8 pad18234[0x1808]; s32 f19A3C; u8 pad19A40[0x1C]; u8 f19A5C[0x1FC4];
-    u8 pad1BA20[0x5A6E]; u8 f2148E; u8 pad2148F[0x16F]; s16 f215FE; s16 f21600;
-    u8 pad21602[0x360]; u8 f21962;
-} S_800c76b0_u7;
-typedef struct { s16 f0; u8 pad2[0x2A]; } Entry2C;
-typedef struct { u8 pad0[0x10]; Entry2C entries[4]; u8 padC0[0xA]; u8 fCA; } S_800e9174_u2;
+    u8 pad0[0x1820C]; s32 pad_cur; u8 pad18210[0x20]; s32 pad_prev;
+    u8 pad18234[0x1808]; s32 sys_flags; u8 pad19A40[0x1C]; u8 clear_region[0x1FC4];
+    u8 pad1BA20[0x5A6E]; u8 control_mode; u8 pad2148F[0x16F]; s16 prev_room_cut; s16 prev_cut;
+    u8 pad21602[0x360]; u8 game_config_flags;
+} MainResetStateLayout;
+typedef struct { s16 level; u8 pad2[0x2A]; } FadeResetChannel;
+typedef struct { u8 pad0[0x10]; FadeResetChannel entries[4]; u8 padC0[0xA]; u8 default_ctrl_mode; } MainResetFadeCtrl;
 typedef struct {
     u16 x;
     u16 y;
@@ -219,7 +219,7 @@ extern s32 g_gfx_fb_addr_0;
 extern s32 g_n64_sched_gfx_task1_done_cnt;
 extern f32 g_main_screen_scale_x;
 extern f32 g_main_screen_scale_y;
-extern Entry28 g_gfx_video_mode_table[];
+extern MainVideoModeEntry g_gfx_video_mode_table[];
 extern u32 g_gfx_fb_width;
 extern u32 g_gfx_fb_height;
 extern s32 g_main_queued_video_mode;
@@ -250,8 +250,8 @@ extern s32 g_n64_sched_audio_deferred_ticks;
 extern s32 g_n64_sched_retrace_count;
 extern s32 g_n64_sched_audio_tick_mq;
 extern volatile s32 g_fmvplay_display_mode;
-extern S_df6b0 g_game_state_hi;
-extern S_e909c g_fade_letterbox_tiles[2];
+extern MainGameStateHi g_game_state_hi;
+extern FadeLetterboxTile g_fade_letterbox_tiles[2];
 
 extern void font_reset_sprite_pools(void);
 extern void mode_ovl_load_and_spawn(s32, s32);
@@ -320,9 +320,9 @@ void fade_update_and_draw_all(void);
 void main_reset_global_game_state(void);
 
 void main_reset_to_title(void) {
-    extern S260d0 g_game_state;
+    extern MainResetGameState g_game_state;
 
-    g_game_state.f1825c = 0;
+    g_game_state.reset_flag = 0;
     n64_sched_wait_gfx_task1(0);
     n64_sched_wait_retrace(0);
     fade_set_bg_clear_mode(2, 1);
@@ -341,61 +341,61 @@ void main_reset_to_title(void) {
 void main_frame_tick(void) {
     extern Gfx *prim_draw_tile(Gfx *, void *);
 
-    extern S_c76b0 g_game_state;
-    extern S_e9174 g_screen_fade_ctrl;
+    extern MainTickGameState g_game_state;
+    extern MainTickFadeCtrl g_screen_fade_ctrl;
 
-    S_c76b0 *g = &g_game_state;
-    S_e9174 *e = &g_screen_fade_ctrl;
+    MainTickGameState *g = &g_game_state;
+    MainTickFadeCtrl *e = &g_screen_fade_ctrl;
     Gfx *p0 = g->gfx0;
     Gfx *p1;
     Gfx *p2;
     s32 n;
 
-    n = g->f18200 - p0;
+    n = g->dl_3d_cur - p0;
     if (g_main_dl_3d_peak_len < n) {
         g_main_dl_3d_peak_len = n;
     }
     p1 = g_gfx_overlay_dl_buf_a;
-    n = g->f18204 - p1;
+    n = g->dl_ovl0_cur - p1;
     if (g_main_dl_ovl0_peak_len < n) {
         g_main_dl_ovl0_peak_len = n;
     }
     p2 = g_gfx_overlay_dl_buf_b;
-    n = g->f18208 - p2;
+    n = g->dl_ovl1_cur - p2;
     if (g_main_dl_ovl1_peak_len < n) {
         g_main_dl_ovl1_peak_len = n;
     }
-    g->f18200 = p0;
-    g->f18204 = p1;
-    g->f18208 = p2;
+    g->dl_3d_cur = p0;
+    g->dl_ovl0_cur = p1;
+    g->dl_ovl1_cur = p2;
 
-    if (g->f19A3C & 0x1000) {
+    if (g->sys_flags & 0x1000) {
         main_reset_to_title();
         return;
     }
-    if ((g->f19A3C & 0x40000000) && e->fF == 0 && g_gameloop_ctrl == 0 &&
-        !(g->f19A60 & 0x01000000) && !(g->f19A3C & 0x02202200) &&
-        !(g->f19A5C & 0x00100010) && e->fCE != 0) {
-        if (e->fCC < 2) {
-            if (e->fCC == 0) {
+    if ((g->sys_flags & 0x40000000) && e->vi_hold_flag == 0 && g_gameloop_ctrl == 0 &&
+        !(g->sys_flags_b & 0x01000000) && !(g->sys_flags & 0x02202200) &&
+        !(g->status_flags & 0x00100010) && e->pause_req != 0) {
+        if (e->pause_step < 2) {
+            if (e->pause_step == 0) {
                 msg_printf_large(135, 107, 0, 0x4000, &k_str_paused);
             }
-            e->fCC++;
-            if (e->fCE != 0) {
+            e->pause_step++;
+            if (e->pause_req != 0) {
                 sndmgr_set_bgm_paused(0);
             } else {
-                goto do_5280c;
+                goto update_pad_input;
             }
         } else {
-            u16 old = e->fD0;
+            u16 old = e->pause_pad_cur;
             u16 cur;
-            e->fD2 = old;
-            cur = ~((g->f1820E << 8) | g->f1820F);
-            e->fD0 = cur;
-            e->fD2 = cur & (old ^ cur);
-            if (e->fD2 & 0x800) {
+            e->pause_pad_trg = old;
+            cur = ~((g->pad_hi << 8) | g->pad_lo);
+            e->pause_pad_cur = cur;
+            e->pause_pad_trg = cur & (old ^ cur);
+            if (e->pause_pad_trg & 0x800) {
                 sndmgr_set_bgm_paused(1);
-                e->fCE = 0;
+                e->pause_req = 0;
             }
             g_n64_sched_rumble_duty[1] = 0;
             g_n64_sched_rumble_duty[0] = 0;
@@ -404,9 +404,9 @@ void main_frame_tick(void) {
             return;
         }
     } else {
-        e->fCC = 0;
+        e->pause_step = 0;
         if (g_pad_skip_update_flag == 0) {
-        do_5280c:
+        update_pad_input:
             pad_ctrl_update_state();
         }
         g_pad_skip_update_flag = 0;
@@ -430,18 +430,18 @@ void main_frame_tick(void) {
         g_pad_rumble_active_flag = 0;
     }
     g_pad_rumble_probe_timer++;
-    g->f19A5C &= ~0x00300000;
-    if (g_game_state.f19A3C & 0x10000) {
+    g->status_flags &= ~0x00300000;
+    if (g_game_state.sys_flags & 0x10000) {
         if (fade_is_channel_done(0) != 0) {
             fade_set_channel_rect(0, 31, 0x08080800, 0);
             g_fade_ch0_color = 0x08080810;
             n64_sched_set_vi_swap_enable(0);
         }
         prim_reset_rdp_cache();
-        g_game_state.f18208 = prim_draw_tile(g_game_state.f18208, e->f1C);
-        e->f10 -= 2;
-        if (e->f10 < 0) {
-            g_game_state.f19A3C &= ~0x10000;
+        g_game_state.dl_ovl1_cur = prim_draw_tile(g_game_state.dl_ovl1_cur, e->ch0_tile_buf);
+        e->ch0_level -= 2;
+        if (e->ch0_level < 0) {
+            g_game_state.sys_flags &= ~0x10000;
             n64_sched_set_vi_swap_enable(1);
         }
         main_submit_frame_and_swap();
@@ -454,27 +454,27 @@ void main_frame_tick(void) {
 
 void main_system_init(void) {
     extern void task_spawn(s32, void (*)(void));
-    extern S_800c76b0 g_game_state;
-    extern S_800e9174 g_screen_fade_ctrl;
+    extern MainInitGameState g_game_state;
+    extern MainInitFadeCtrl g_screen_fade_ctrl;
 
-    S_800e9174 *e = &g_screen_fade_ctrl;
-    S_800c76b0 *g = &g_game_state;
+    MainInitFadeCtrl *e = &g_screen_fade_ctrl;
+    MainInitGameState *g = &g_game_state;
     u32 tmp_flags;
 
     gfx_cam_init();
     task_sched_init();
     rom_voice_reset();
-    tmp_flags = g->f19A3C | 0x40;
-    g->f21962 = 0;
-    g->f19A3C = tmp_flags;
+    tmp_flags = g->sys_flags | 0x40;
+    g->game_config_flags = 0;
+    g->sys_flags = tmp_flags;
     main_reset_global_game_state();
-    g->f18538 = 0;
+    g->fb_toggle = 0;
     g_snd_se_master_vol = 100;
     g_snd_bgm_master_vol = 100;
-    g->f18539 = 0;
-    e->fCA = 0;
-    e->fC0 = 0;
-    e->fC4 = 0x014000F0;
+    g->sound_mode = 0;
+    e->default_ctrl_mode = 0;
+    e->viewport_xy = 0;
+    e->viewport_wh = 0x014000F0;
     se_bank_apply_master_volume(1);
     bgm_ctrl_clear_bank_slots();
     font_init_sprite_pools();
@@ -488,10 +488,10 @@ void main_exit_current_task(void) {
 
 void main_boot_sequence_task(void) {
     extern void task_spawn(s32, void *);
-    extern S_800c76b0_u4 g_game_state;
-    extern S_800e9174_u4 g_screen_fade_ctrl;
+    extern MainBootGameState g_game_state;
+    extern MainBootFadeCtrl g_screen_fade_ctrl;
 
-    S_800e9174_u4 *p = &g_screen_fade_ctrl;
+    MainBootFadeCtrl *p = &g_screen_fade_ctrl;
     s32 i;
     s32 j;
 
@@ -501,7 +501,7 @@ void main_boot_sequence_task(void) {
     fade_set_bg_clear_mode(2, 1);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
-            S_entry *e = &p->arr[i];
+            FadeChannelTiles *e = &p->arr[i];
             p->arr[i].sub[j].x = 0;
             p->arr[i].sub[j].y = 0;
             p->arr[i].sub[j].w = 320;
@@ -512,12 +512,12 @@ void main_boot_sequence_task(void) {
     asset_tag_load_table();
     task_sleep(1);
     prim_load_rom_tex(g_arena_asset_work_buf + 0xF400, &g_font_atlas_tex, 5331, 0);
-    g_screen_fade_ctrl.fCD = 0;
+    g_screen_fade_ctrl.intro_done_flag = 0;
     task_spawn(1, boot_intro_logo_sequence);
-    while (g_screen_fade_ctrl.fCD == 0) {
+    while (g_screen_fade_ctrl.intro_done_flag == 0) {
         task_sleep(1);
     }
-    g_game_state.f_19a3c |= 2;
+    g_game_state.sys_flags |= 2;
     mode_ovl_load_and_chain(1);
 }
 
@@ -603,13 +603,13 @@ void main_queue_video_mode(s32 arg0) {
     u32 area;
 
     area = g_gfx_fb_width * g_gfx_fb_height;
-    while (area < (u32)((g_gfx_video_mode_table[arg0].f0 - g_gfx_video_mode_table[arg0].fC - g_gfx_video_mode_table[arg0].f8) *
-                        (g_gfx_video_mode_table[arg0].f4 - g_gfx_video_mode_table[arg0].f14 - g_gfx_video_mode_table[arg0].f10))) {
+    while (area < (u32)((g_gfx_video_mode_table[arg0].width - g_gfx_video_mode_table[arg0].crop_r - g_gfx_video_mode_table[arg0].crop_l) *
+                        (g_gfx_video_mode_table[arg0].height - g_gfx_video_mode_table[arg0].crop_b - g_gfx_video_mode_table[arg0].crop_t))) {
         arg0--;
     }
     g_main_queued_video_mode = arg0;
-    main_set_screen_scale_factors(g_gfx_video_mode_table[arg0].f0, g_gfx_video_mode_table[arg0].f4, g_gfx_video_mode_table[arg0].f8,
-                  g_gfx_video_mode_table[arg0].fC, g_gfx_video_mode_table[arg0].f10, g_gfx_video_mode_table[arg0].f14);
+    main_set_screen_scale_factors(g_gfx_video_mode_table[arg0].width, g_gfx_video_mode_table[arg0].height, g_gfx_video_mode_table[arg0].crop_l,
+                  g_gfx_video_mode_table[arg0].crop_r, g_gfx_video_mode_table[arg0].crop_t, g_gfx_video_mode_table[arg0].crop_b);
 }
 
 void main_request_bg_zbuf_clear(void) {
@@ -622,20 +622,20 @@ void main_request_bg_layout_reset(void) {
 
 void main_process_bg_and_mode_queue(void) {
     extern u32 g_gfx_bg_redraw_flag;
-    extern GlobalE9174 g_screen_fade_ctrl;
+    extern MainBgQueueFadeCtrl g_screen_fade_ctrl;
     extern void n64_sched_wait_gfx_task2(u32);
     extern void n64_sched_wait_gfx_task3(u32);
 
-    extern GlobalC76B0 g_game_state;
+    extern MainBgQueueGameState g_game_state;
     extern u32 g_main_queued_bg_id;
     extern u32 g_gfx_fb_addr_1;
 
-    if (g_screen_fade_ctrl.fC8 == 0 || g_screen_fade_ctrl.fC8 == 3) {
-        u16 val = k_camutil_room_bg_rom_id_ptrs[g_game_state.f215F8][g_game_state.f215FA][g_game_state.f215FC];
+    if (g_screen_fade_ctrl.bg_clear_mode == 0 || g_screen_fade_ctrl.bg_clear_mode == 3) {
+        u16 val = k_camutil_room_bg_rom_id_ptrs[g_game_state.stage][g_game_state.room][g_game_state.cut];
         if (val == 0x1112 || val == 0x14AA) {
-            g_screen_fade_ctrl.fC8 = 3;
+            g_screen_fade_ctrl.bg_clear_mode = 3;
         } else {
-            g_screen_fade_ctrl.fC8 = 0;
+            g_screen_fade_ctrl.bg_clear_mode = 0;
         }
         if (g_cam_cut_pending_flag != 0) {
             u8 saved[2];
@@ -781,15 +781,15 @@ void main_kick_primary_rsp_task(void) {
 }
 
 void main_set_room_camera_cut(s32 arg0) {
-    extern S27148G g_game_state;
+    extern MainCamCutGameState g_game_state;
 
-    g_game_state.f21600 = g_game_state.f215fc;
-    if (g_game_state.f215fc != arg0) {
-        g_game_state.f215fc = arg0;
+    g_game_state.prev_cut = g_game_state.cut;
+    if (g_game_state.cut != arg0) {
+        g_game_state.cut = arg0;
         g_cam_cut_pending_flag = 1;
-        g_game_state.f19a5c |= 0x100000;
+        g_game_state.status_flags |= 0x100000;
     }
-    g_game_state.f18290 = camutil_find_zone_list_for_cam(g_game_state.f215fc);
+    g_game_state.zone_list_ptr = camutil_find_zone_list_for_cam(g_game_state.cut);
 }
 
 void main_submit_frame_and_swap(void) {
@@ -802,24 +802,24 @@ void main_submit_frame_and_swap(void) {
     extern void n64_sched_wait_gfx_task2(s32);
     extern void n64_sched_wait_gfx_task3(s32);
 
-    extern GlobalC76B0_u2 g_game_state;
-    extern S_e9174_u2 g_screen_fade_ctrl;
+    extern MainSubmitGameState g_game_state;
+    extern MainSubmitFadeCtrl g_screen_fade_ctrl;
 
-    S_e9174_u2 *p1 = &g_screen_fade_ctrl;
-    GlobalC76B0_u2 *g = &g_game_state;
+    MainSubmitFadeCtrl *p1 = &g_screen_fade_ctrl;
+    MainSubmitGameState *g = &g_game_state;
     s32 mask;
 
     if (g_n64_sched_task_states[0] == 1) {
         main_kick_primary_rsp_task();
     }
     { s32 z = 0; if (z) { gfx_build_overlay_2d_task(); } else { mask = 0; } }
-    if (!(g->f19A3C & 0x10000)) {
+    if (!(g->sys_flags & 0x10000)) {
         fade_update_and_draw_all();
     }
     n64_sched_prof_mark(1, 0, 2);
     gfx_build_overlay_2d_task();
-    if (!(g->f19A3C & 0x200)) {
-        p1->f0F = 0;
+    if (!(g->sys_flags & 0x200)) {
+        p1->vi_hold_flag = 0;
     }
     main_mark_rsp_stage_idle();
     if (g_n64_sched_frame_submit_cnt != 0) {
@@ -844,7 +844,7 @@ void main_submit_frame_and_swap(void) {
         osSendMesg(&g_n64_sched_audio_tick_mq, 0, 0);
         g_n64_sched_audio_deferred_ticks--;
     }
-    n64_sched_wait_retrace(p1->f0E);
+    n64_sched_wait_retrace(p1->retrace_interval);
     n64_sched_wait_fb_swap();
     if (g_fmvplay_display_mode == 1) {
         g_fmvplay_display_mode = 2;
@@ -875,7 +875,7 @@ void main_submit_frame_and_swap(void) {
     g_n64_sched_task_states[g_main_rsp_stage_cur] = 1;
     g_n64_sched_task_states[1] = 1;
     os_enable_interrupts(mask);
-    g->f18538 ^= 1;
+    g->fb_toggle ^= 1;
 }
 
 typedef struct {
@@ -894,145 +894,145 @@ void fade_set_bg_clear_mode(s8 arg0, s16 arg1) {
 }
 
 void fade_start_channel(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_800c76b0_u2 g_game_state;
-    extern FadeSlot g_fade_channels[];
+    extern FadeStartGameState g_game_state;
+    extern FadeChannelWork g_fade_channels[];
 
-    FadeSlot *slot;
+    FadeChannelWork *slot;
     u16 speed;
 
-    speed = arg1; if (g_game_state.f19A3C & 0x02000000) speed = arg1 * 2;
+    speed = arg1; if (g_game_state.sys_flags & 0x02000000) speed = arg1 * 2;
     slot = &g_fade_channels[arg0 & 0xFF];
-    slot->f4 = (u32)arg0 >> 8;
-    slot->f2 = speed;
-    slot->f8 = arg3;
+    slot->blend_mode = (u32)arg0 >> 8;
+    slot->step = speed;
+    slot->priority = arg3;
     if (arg2 & 4) {
-        slot->f5 = 0xFF;
+        slot->mask_r = 0xFF;
     } else {
-        slot->f5 = 0;
+        slot->mask_r = 0;
     }
     if (arg2 & 2) {
-        slot->f6 = 0xFF;
+        slot->mask_g = 0xFF;
     } else {
-        slot->f6 = 0;
+        slot->mask_g = 0;
     }
     if (arg2 & 1) {
-        slot->f7 = 0xFF;
+        slot->mask_b = 0xFF;
     } else {
-        slot->f7 = 0;
+        slot->mask_b = 0;
     }
     if ((s16)speed < 0) {
-        slot->f0 = speed + 0x8000;
+        slot->level = speed + 0x8000;
     } else {
-        slot->f0 = 0;
+        slot->level = 0;
     }
 }
 
 void fade_set_channel_rect(s32 arg0, s16 arg1, s32 arg2, u16 *arg3) {
-    extern S_800c76b0_u3 g_game_state;
-    extern Slot275c0 g_fade_channels[];
+    extern FadeRectGameState g_game_state;
+    extern FadeRectSlot g_fade_channels[];
 
-    Slot275c0 *p;
+    FadeRectSlot *p;
     s32 val;
     u32 idx;
     p = &g_fade_channels[arg0];
-    val = ((unsigned int)(arg2 | (p->f13 << 24)) | (((unsigned int)(arg2 | (p->f13 << 24)) << 1) & 1U));
-    p->f0 = arg1;
-    idx = g_game_state.f18538;
+    val = ((unsigned int)(arg2 | (p->prim_code << 24)) | (((unsigned int)(arg2 | (p->prim_code << 24)) << 1) & 1U));
+    p->level = arg1;
+    idx = g_game_state.fb_toggle;
     do { *(s32 *)((u8 *)p + 0x10 + idx * 0x10) = val; } while (0);
     if (arg3 != NULL) {
-        p->f14.h[0] = arg3[0];
-        p->f14.h[1] = arg3[1];
-        p->f14.h[2] = arg3[2];
-        p->f14.h[3] = arg3[3];
+        p->rect.h[0] = arg3[0];
+        p->rect.h[1] = arg3[1];
+        p->rect.h[2] = arg3[2];
+        p->rect.h[3] = arg3[3];
         return;
     }
-    p->f14.w[0] = 0;
-    p->f14.w[1] = 0x014000F0;
+    p->rect.w[0] = 0;
+    p->rect.w[1] = 0x014000F0;
 }
 
 void fade_stop_channel(s32 arg0) {
     extern s32 g_screen_fade_ctrl;
 
-    ((M2cAutoElem_func_80027650_D_800e9174 *)&g_screen_fade_ctrl)[arg0].f_0x10 = -1;
+    ((FadeStopChannelElem *)&g_screen_fade_ctrl)[arg0].level = -1;
 }
 
 u32 fade_is_channel_done(s32 arg0) {
     extern s32 g_screen_fade_ctrl;
 
-    return (u32) ((M2cAutoElem_func_8002767c_D_800e9174 *)&g_screen_fade_ctrl)[arg0].f_0x10 >> 0x1F;
+    return (u32) ((FadeQueryChannelElem *)&g_screen_fade_ctrl)[arg0].level >> 0x1F;
 }
 
 void fade_update_and_draw_all(void) {
     extern s32 prim_draw_tile(s32, void *);
 
-    extern S_c76b0_u2 g_game_state;
-    extern S_e9174_u6 g_screen_fade_ctrl;
+    extern FadeUpdateGameState g_game_state;
+    extern FadeUpdateCtrl g_screen_fade_ctrl;
 
-    Entry276a8 *p = g_screen_fade_ctrl.entries;
+    FadeDrawChannel *p = g_screen_fade_ctrl.entries;
     s32 i;
     s32 v;
 
     prim_reset_rdp_cache();
     i = 4;
     do {
-        if ((s16)p->f0 >= 0) {
-            v = (s16)p->f0 >> 7;
-            if (p->f4 == 1) {
-                p->prim.r = p->f5 & v;
-                p->prim.g = p->f6 & v;
-                p->prim.b = p->f7 & v;
+        if ((s16)p->level >= 0) {
+            v = (s16)p->level >> 7;
+            if (p->blend_mode == 1) {
+                p->prim.r = p->mask_r & v;
+                p->prim.g = p->mask_g & v;
+                p->prim.b = p->mask_b & v;
             } else {
                 p->prim.b = 0;
                 p->prim.g = 0;
                 p->prim.r = 0;
             }
-            p->prim.a = p->f0 >> 7;
-            p->f0 += p->f2;
-            if (p->prim.a != 0 && g_screen_fade_ctrl.fC8 != 5) {
-                g_game_state_hi.f208 = prim_draw_tile(g_game_state_hi.f208, &p->prim);
+            p->prim.a = p->level >> 7;
+            p->level += p->step;
+            if (p->prim.a != 0 && g_screen_fade_ctrl.bg_clear_mode != 5) {
+                g_game_state_hi.dl_ovl1_cur = prim_draw_tile(g_game_state_hi.dl_ovl1_cur, &p->prim);
             }
         }
         { s32 da = i, db = (s32)p; da ^= db; db ^= da; da ^= db; db ^= da; }
         p++;
     } while (--i > 0);
-    if (g_game_state.f19A5C & 0x10) {
-        if (g_screen_fade_ctrl.fC9 < 0xF0) {
-            g_screen_fade_ctrl.fC9 += 0x10;
+    if (g_game_state.status_flags & 0x10) {
+        if (g_screen_fade_ctrl.letterbox_alpha < 0xF0) {
+            g_screen_fade_ctrl.letterbox_alpha += 0x10;
         }
     } else {
-        if (g_screen_fade_ctrl.fC9 >= 0x10) {
-            g_screen_fade_ctrl.fC9 -= 0x10;
+        if (g_screen_fade_ctrl.letterbox_alpha >= 0x10) {
+            g_screen_fade_ctrl.letterbox_alpha -= 0x10;
         }
     }
-    g_fade_letterbox_tiles[1].f7 = g_screen_fade_ctrl.fC9;
-    g_fade_letterbox_tiles[0].f7 = g_screen_fade_ctrl.fC9;
-    if (!(g_game_state.f19A3C & 0x4000) && g_screen_fade_ctrl.fC9 != 0) {
-        g_game_state.f18208 = prim_draw_tile(g_game_state.f18208, &g_fade_letterbox_tiles[0]);
-        g_game_state.f18208 = prim_draw_tile(g_game_state.f18208, &g_fade_letterbox_tiles[1]);
+    g_fade_letterbox_tiles[1].alpha = g_screen_fade_ctrl.letterbox_alpha;
+    g_fade_letterbox_tiles[0].alpha = g_screen_fade_ctrl.letterbox_alpha;
+    if (!(g_game_state.sys_flags & 0x4000) && g_screen_fade_ctrl.letterbox_alpha != 0) {
+        g_game_state.dl_ovl1_cur = prim_draw_tile(g_game_state.dl_ovl1_cur, &g_fade_letterbox_tiles[0]);
+        g_game_state.dl_ovl1_cur = prim_draw_tile(g_game_state.dl_ovl1_cur, &g_fade_letterbox_tiles[1]);
     }
 }
 
 void main_reset_global_game_state(void) {
-    extern S_800c76b0_u7 g_game_state;
-    extern S_800e9174_u2 g_screen_fade_ctrl;
+    extern MainResetStateLayout g_game_state;
+    extern MainResetFadeCtrl g_screen_fade_ctrl;
 
-    S_800e9174_u2 *e = &g_screen_fade_ctrl;
-    S_800c76b0_u7 *g = &g_game_state;
-    u8 saved = g->f21962;
+    MainResetFadeCtrl *e = &g_screen_fade_ctrl;
+    MainResetStateLayout *g = &g_game_state;
+    u8 saved = g->game_config_flags;
     s16 *p;
-    camutil_zero_words(g->f19A5C, 0x1FC4);
-    p = &e->entries[0].f0;
+    camutil_zero_words(g->clear_region, 0x1FC4);
+    p = &e->entries[0].level;
     *p = -1;
     *(s16 *)((u8 *)p + 0x2C) = -1;
     *(s16 *)((u8 *)p + 0x58) = -1;
     *(s16 *)((u8 *)p + 0x84) = -1;
-    g->f21600 = -1;
-    g->f215FE = -1;
-    g->f1820C = 0xFFFF0000;
-    g->f18230 = 0xFFFF0000;
-    g->f21962 = saved;
-    g->f19A3C &= 0xD9;
-    g->f2148E = e->fCA;
+    g->prev_cut = -1;
+    g->prev_room_cut = -1;
+    g->pad_cur = 0xFFFF0000;
+    g->pad_prev = 0xFFFF0000;
+    g->game_config_flags = saved;
+    g->sys_flags &= 0xD9;
+    g->control_mode = e->default_ctrl_mode;
 }
 
 void main_frame_hook_noop(void) {

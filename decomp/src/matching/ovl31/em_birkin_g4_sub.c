@@ -327,8 +327,8 @@ typedef struct {
     s8 jaw_repeat_cnt;
 } EnemyWork;
 typedef struct {
-    s16 f0;
-    s16 f2;
+    s16 weight;
+    s16 pad;
 } BirkinG4JawWeight;
 typedef struct {
     u8 pad0[0x120];
@@ -1340,15 +1340,15 @@ void birkin_g4_jaw_open_slow(BirkinG4JawSlowOpenActor *arg0, Work2 *arg1) {
         arg0->jaw_bone_b = 11 - idx;
         arg0->jaw_target = k_birkin_g4_jaw_open_amp_tbl[actor_rand_u8() & 0x1F] + 0x800;
     case 1:
-        arg1->morph_weights[arg0->jaw_bone_a].f0 += arg0->jaw_speed;
+        arg1->morph_weights[arg0->jaw_bone_a].weight += arg0->jaw_speed;
         arg0->jaw_speed++;
-        arg1->morph_weights[arg0->jaw_bone_b].f0 += arg0->jaw_speed / 3;
-        if (arg1->morph_weights[arg0->jaw_bone_b].f0 > 0x1000 - arg0->jaw_target) {
-            arg1->morph_weights[arg0->jaw_bone_b].f0 = 0x1000 - arg0->jaw_target;
+        arg1->morph_weights[arg0->jaw_bone_b].weight += arg0->jaw_speed / 3;
+        if (arg1->morph_weights[arg0->jaw_bone_b].weight > 0x1000 - arg0->jaw_target) {
+            arg1->morph_weights[arg0->jaw_bone_b].weight = 0x1000 - arg0->jaw_target;
         }
-        arg1->morph_weights[4].f0 >>= 1;
-        if (arg1->morph_weights[arg0->jaw_bone_a].f0 > arg0->jaw_target) {
-            arg1->morph_weights[arg0->jaw_bone_a].f0 = arg0->jaw_target;
+        arg1->morph_weights[4].weight >>= 1;
+        if (arg1->morph_weights[arg0->jaw_bone_a].weight > arg0->jaw_target) {
+            arg1->morph_weights[arg0->jaw_bone_a].weight = arg0->jaw_target;
             arg0->jaw_state = 6;
             arg0->jaw_substate = 0;
         }
@@ -1364,27 +1364,27 @@ void birkin_g4_jaw_snap_shut(void *arg0, void *arg1) {
         *(u8 *)((u8 *)arg0 + 0x2C5) = 1;
         *(s16 *)((u8 *)arg0 + 0x2C6) = 8;
     case 1:
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 -= *(s16 *)((u8 *)arg0 + 0x2C6);
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].f0 -= *(s16 *)((u8 *)arg0 + 0x2C6);
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].f0 < 0) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].f0 = 0;
+        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
+        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
+        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight < 0) {
+            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight = 0;
         }
         *(s16 *)((u8 *)arg0 + 0x2C6) *= 2;
         *(s16 *)(*(u8 **)((u8 *)arg1 + 0x120) + 0x10) >>= 1;
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 < -0x338) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 = -0x338;
+        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight < -0x338) {
+            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight = -0x338;
         }
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 == -0x338 &&
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].f0 == 0) {
+        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight == -0x338 &&
+            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight == 0) {
             *(u8 *)((u8 *)arg0 + 0x2C5) = 2;
             *(s16 *)((u8 *)arg0 + 0x2C6) = 0;
         }
         break;
     case 2:
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 += *(s16 *)((u8 *)arg0 + 0x2C6);
+        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight += *(s16 *)((u8 *)arg0 + 0x2C6);
         *(s16 *)((u8 *)arg0 + 0x2C6) += 1;
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 > 0) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].f0 = 0;
+        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight > 0) {
+            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight = 0;
             *(u8 *)((u8 *)arg0 + 0x2C5) = 3;
         }
         break;

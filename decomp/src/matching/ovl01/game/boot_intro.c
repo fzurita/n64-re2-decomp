@@ -32,19 +32,19 @@ typedef struct {
 } Quad16;
 typedef struct {
     u8 pad[0x204];
-    s32 f_204;
-} S_800df6b0;
+    s32 ot_head;
+} GameStateHi;
 typedef struct {
     u8 pad[0xCB];
-    u8 f_CB;
+    u8 fade_active;
     u8 pad_CC;
-    u8 f_CD;
-} S_800e9174;
+    u8 intro_sync_state;
+} ScreenFadeCtrl;
 
 extern s32 k_str_no_controller;
 extern s32 g_arena_room_scratch_buf;
-extern S_800df6b0 g_game_state_hi;
-extern S_800e9174 g_screen_fade_ctrl;
+extern GameStateHi g_game_state_hi;
+extern ScreenFadeCtrl g_screen_fade_ctrl;
 extern u8 g_pause_disable_flag;
 extern u8 g_demo_skip_flag;
 extern s32 g_pad_ring_mgr;
@@ -176,7 +176,7 @@ void boot_intro_logo_sequence(void) {
             if (t > 2.0f) {
                 state = 2;
             }
-            g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
+            g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
         } else if (state == 2) {
             f32 dt = t - 2.0f;
             f32 ratio = 1.0f;
@@ -224,13 +224,13 @@ void boot_intro_logo_sequence(void) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
-                    g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
+                    g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
                 }
                 if (old0 != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, old0);
                     old0 = 0.0f;
                     spr->b = 0;
-                    g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
+                    g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
                 }
             }
             if (t > 4.6167f) {
@@ -252,17 +252,17 @@ void boot_intro_logo_sequence(void) {
     for (cnt = 0; cnt < 0x50U; cnt++) {
         task_sleep(1);
     }
-    g_screen_fade_ctrl.f_CD = 1;
+    g_screen_fade_ctrl.intro_sync_state = 1;
     do {
         task_sleep(1);
-    } while (g_screen_fade_ctrl.f_CD != 2);
+    } while (g_screen_fade_ctrl.intro_sync_state != 2);
     fade_start_channel(0x200, 0x400, 7, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
     fade_set_bg_clear_mode(2, 0);
-    g_screen_fade_ctrl.f_CB = 0;
-    g_screen_fade_ctrl.f_CD = 0;
+    g_screen_fade_ctrl.fade_active = 0;
+    g_screen_fade_ctrl.intro_sync_state = 0;
     task_exit();
 }
 

@@ -2,15 +2,15 @@
 #include "types.h"
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u16 f2;
+    u8 stick_x;
+    u8 stick_y;
+    u16 buttons;
 } Evt4;
 typedef struct {
-    u16 f0;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u16 buttons;
+    u8 stick_x;
+    u8 stick_y;
+    u16 err_status;
 } Src6;
 typedef struct {
     Evt4 evt;
@@ -89,11 +89,11 @@ void pad_ring_poll_all(void) {
             break;
         }
         w = g_pad_ring_ports[i];
-        pad_btn_zero(&st.evt.f2);
-        st.evt.f0 = g_n64_sched_cont_pad_data[i].f2;
-        st.evt.f1 = g_n64_sched_cont_pad_data[i].f3;
-        st.tmp = g_n64_sched_cont_pad_data[i].f0;
-        st.evt.f2 = st.tmp;
+        pad_btn_zero(&st.evt.buttons);
+        st.evt.stick_x = g_n64_sched_cont_pad_data[i].stick_x;
+        st.evt.stick_y = g_n64_sched_cont_pad_data[i].stick_y;
+        st.tmp = g_n64_sched_cont_pad_data[i].buttons;
+        st.evt.buttons = st.tmp;
         r = w->ring;
         st.e = st.evt;
         {

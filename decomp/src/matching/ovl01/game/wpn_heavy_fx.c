@@ -43,7 +43,7 @@ typedef struct {
 } WpnFlameVec3s;
 typedef struct {
     u8 pad0[6];
-    s16 f6;
+    s16 routine_sub;
     u8 pad8[0x20];
     s32 pos_x[3];
     u8 pad34[0x32];
@@ -63,7 +63,7 @@ typedef struct {
 } WpnGrenadeFlameActor;
 typedef struct {
     u8 pad0[6];
-    s16 f6;
+    s16 routine_sub;
     u8 pad8[0x20];
     u8 pos_x[0x3E];
     s16 rot_y;
@@ -185,7 +185,7 @@ typedef struct {
 } WpnLowerAimGameView;
 typedef struct {
     u8 pad0[6];
-    u16 f6;
+    u16 routine_sub;
     u8 pad1[0x28 - 8];
     u8 pos_x[0x66 - 0x28];
     s16 rot_y;
@@ -272,7 +272,7 @@ typedef struct {
     u8 *parts_ptr;
 } WpnBowgunActor;
 typedef struct {
-    u32 f0;
+    u32 be_flag;
     u8 pad4[4];
     s16 m[3][3];
     u8 pad1A[0x1E];
@@ -457,7 +457,7 @@ void wpn_fx_grenade_flame(WpnGrenadeFlameActor *arg0) {
         esp_spawn_basic(0x03081200, 0, p, &sv);
     }
     if (arg0->anim_seq_frame == 8 && statmenu_has_weapon_ammo(arg0->wpn_flags & 0xFFF) == 0) {
-        arg0->f6 = 0x100;
+        arg0->routine_sub = 0x100;
         arg0->anim_timer = 0;
         arg0->anim_frame_lo = 0;
     }
@@ -499,7 +499,7 @@ void wpn_fx_grenade_acid(WpnGrenadeAcidActor *arg0) {
         esp_spawn_basic(0x03081200, 0, p, &sv);
     }
     if (arg0->anim_seq_frame == 8 && statmenu_has_weapon_ammo(arg0->wpn_flags & 0xFFF) == 0) {
-        arg0->f6 = 0x100;
+        arg0->routine_sub = 0x100;
         arg0->anim_timer = 0;
         arg0->anim_frame_lo = 0;
     }
@@ -740,7 +740,7 @@ void wpn_action_reload(WpnReloadActor *arg0, s32 arg1, s32 arg2) {
         arg0->anim_state = 0x10000700;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        arg0->f6 = 0x100;
+        arg0->routine_sub = 0x100;
     }
     v = *arg0->anim_event_ptr;
     if (v & 0x100000) {
@@ -981,7 +981,7 @@ s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *arg0) {
         s16 *srow;
 
         p->bolt_state = 0xFF;
-        p->f0 = 0;
+        p->be_flag = 0;
         p->bolt_active = 0;
         drow = &p->m[0][0];
         i = 2;

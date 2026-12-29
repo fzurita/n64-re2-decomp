@@ -3,112 +3,112 @@
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1C;
-} S_cam;
+    s32 mask_ptr;
+} RdtCamEntry;
 typedef struct {
     u8 pad0[0x24];
-    S_cam *f24;
-} S_rdt;
+    RdtCamEntry *cam_table;
+} RdtHeader;
 typedef struct {
     u8 pad0[0x18204];
-    s32 f18204;
+    s32 gfx_dl_ptr;
     u8 pad18208[0x74];
-    S_rdt *f1827C;
+    RdtHeader *rdt_hdr;
     u8 pad18280[0x17BC];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x7BBC];
-    s16 f215FC;
-} S_800c76b0;
+    s16 cam_id;
+} GameStateBgMask;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    s16 f4;
-    u16 f6;
-    u16 f8;
-    u16 fA;
-} S_item;
+    u16 id_flags;
+    u16 x;
+    s16 y;
+    u16 depth_z;
+    u16 width;
+    u16 height;
+} BgMaskOverlayItem;
 typedef struct {
     u8 pad0[4];
-    u16 f4;
-    s16 f6;
+    u16 x0;
+    s16 y0;
     u8 pad8[4];
-    s16 fC;
-    s16 fE;
-    u8 f10;
+    s16 x1;
+    s16 y1;
+    u8 u1;
     u8 pad11[3];
-    u16 f14;
-    s16 f16;
+    u16 x2;
+    s16 y2;
     u8 pad18;
-    u8 f19;
-    u16 f1A;
-    s16 f1C;
-    s16 f1E;
-    u8 f20;
-    u8 f21;
-} S_80111170;
+    u8 v2;
+    u16 depth_z;
+    s16 x3;
+    s16 y3;
+    u8 u3;
+    u8 v3;
+} BgMaskQuadPrim;
 typedef struct {
-    u32 f0;
-    s32 f4;
-    s32 f8;
-    u32 fC;
-    u32 f10;
-    u32 f14;
-    s32 f18;
-} S_80139e00;
+    u32 mode;
+    s32 tex_w;
+    s32 tex_h;
+    u32 alpha;
+    u32 enable;
+    u32 tex_addr;
+    s32 pal_addr;
+} BgMaskRenderCtx;
 typedef struct {
     u32 w[4];
-} S_flag16;
+} BgMaskFlagBits;
 typedef struct {
     u8 pad00[0x1C];
-    u8 *f1C;
+    u8 *mask_data;
 } CamMaskEntry;
 typedef struct {
     u8 pad00[0x24];
-    CamMaskEntry *f24;
-} Sub27C;
+    CamMaskEntry *cam_entries;
+} RdtCamHeader;
 typedef struct {
     u8 pad00[0x1827C];
-    Sub27C *f1827C;
+    RdtCamHeader *rdt_hdr;
     u8 pad18280[0x17BC];
-    u32 f19A3C;
+    u32 sys_flags;
     u8 pad19A40[0x7BBC];
-    s16 f215FC;
-} GlobalC76B0;
+    s16 cam_id;
+} GameStateZbuf;
 typedef struct {
-    s16 f00;
-    s16 f02;
-    s16 f04;
-    u16 f06;
-    u16 f08;
-    u16 f0A;
+    s16 id_flags;
+    s16 x;
+    s16 y;
+    u16 depth;
+    u16 width;
+    u16 height;
 } MaskHdr;
 typedef struct {
-    u32 f00;
-    u32 f04;
-    u32 f08;
-    u32 f0C;
-    u32 f10;
-    u32 f14;
-    u32 f18;
+    u32 mode;
+    u32 tex_w;
+    u32 tex_h;
+    u32 alpha;
+    u32 enable;
+    u32 tex_addr;
+    u32 pal_addr;
 } MaskState;
 typedef struct {
-    u16 f00;
-    u8 f02;
-    u8 f03;
-    u16 f04;
-    u8 f06;
-    u8 f07;
-} InHdr632d8;
+    u16 id_flags;
+    u8 x_lo;
+    u8 y_lo;
+    u16 packed_xyz;
+    u8 width;
+    u8 height;
+} Pr2MaskInHdr;
 typedef struct {
-    u16 f00;
-    u16 f02;
-    u16 f04;
-    u16 f06;
-    u16 f08;
-    u16 f0A;
-} OutHdr632d8;
+    u16 id_flags;
+    u16 x;
+    u16 y;
+    u16 depth;
+    u16 width;
+    u16 height;
+} Pr2MaskOutHdr;
 
-extern S_80111170 g_bg_mask_overlay_quad;
+extern BgMaskQuadPrim g_bg_mask_overlay_quad;
 extern f32 k_bg_mask_depth_scale;
 extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
@@ -121,31 +121,31 @@ extern f32 g_bgmask_scale_x;
 extern f32 g_bgmask_scale_y;
 
 extern void prim_reset_rdp_cache(void);
-extern s32 prim_draw_poly_ft4_quad(s32, S_80111170 *, s32);
+extern s32 prim_draw_poly_ft4_quad(s32, BgMaskQuadPrim *, s32);
 
 void bg_mask_draw_alpha_overlays(void) {
-    extern s32 bitflag_test(S_flag16 *, u16);
-    extern S_800c76b0 g_game_state;
-    extern S_flag16 g_bg_mask_cam_flags[];
-    extern S_item *g_bgmask_overlay_ptrs[];
+    extern s32 bitflag_test(BgMaskFlagBits *, u16);
+    extern GameStateBgMask g_game_state;
+    extern BgMaskFlagBits g_bg_mask_cam_flags[];
+    extern BgMaskOverlayItem *g_bgmask_overlay_ptrs[];
     extern s32 g_bgmask_overlay_count;
-    extern S_80139e00 g_bgmask_render_state;
+    extern BgMaskRenderCtx g_bgmask_render_state;
 
     f32 scale = 15.0f / 14.0f;
-    S_flag16 *flags;
+    BgMaskFlagBits *flags;
     s32 i;
-    S_item *p;
+    BgMaskOverlayItem *p;
     u32 aligned;
     u16 w, h;
     s16 x2, y2, y1;
     u16 x1;
-    S_80139e00 *r;
-    S_80111170 *q;
+    BgMaskRenderCtx *r;
+    BgMaskQuadPrim *q;
 
     prim_reset_rdp_cache();
-    if (g_bgmask_render_state.f18 != 0 && (g_game_state.f19A3C & 0x40000000)) {
-        s16 cam = g_game_state.f215FC;
-        aligned = g_game_state.f1827C->f24[cam].f1C;
+    if (g_bgmask_render_state.pal_addr != 0 && (g_game_state.sys_flags & 0x40000000)) {
+        s16 cam = g_game_state.cam_id;
+        aligned = g_game_state.rdt_hdr->cam_table[cam].mask_ptr;
         if (aligned != (u32)-1) {
             flags = &g_bg_mask_cam_flags[cam];
             i = 0;
@@ -158,30 +158,30 @@ void bg_mask_draw_alpha_overlays(void) {
                 p = g_bgmask_overlay_ptrs[i];
                 if (p != NULL) {
                     aligned = ((u32)p + 0x13) & ~7;
-                    if (bitflag_test(flags, p->f0 & 0x7FFF) != 0) {
-                        r->f14 = aligned;
-                        w = p->f8;
-                        r->f4 = w;
-                        do { q->f20 = w; } while (0);
-                        q->f10 = w;
-                        x2 = p->f2 + (u8)w;
-                        q->f1C = x2;
-                        q->fC = x2;
-                        h = p->fA;
-                        r->f8 = h;
-                        q->f21 = h;
-                        q->f19 = h;
-                        y2 = (u32)((f32)(p->f4 + (u8)h) * scale);
-                        q->f1E = y2;
-                        q->f16 = y2;
-                        x1 = p->f2;
-                        q->f14 = x1;
-                        q->f4 = x1;
-                        q->f1A = p->f6;
-                        y1 = (u32)((f32)p->f4 * scale);
-                        q->fE = y1;
-                        q->f6 = y1;
-                        g_game_state.f18204 = prim_draw_poly_ft4_quad(g_game_state.f18204, &g_bg_mask_overlay_quad, 1);
+                    if (bitflag_test(flags, p->id_flags & 0x7FFF) != 0) {
+                        r->tex_addr = aligned;
+                        w = p->width;
+                        r->tex_w = w;
+                        do { q->u3 = w; } while (0);
+                        q->u1 = w;
+                        x2 = p->x + (u8)w;
+                        q->x3 = x2;
+                        q->x1 = x2;
+                        h = p->height;
+                        r->tex_h = h;
+                        q->v3 = h;
+                        q->v2 = h;
+                        y2 = (u32)((f32)(p->y + (u8)h) * scale);
+                        q->y3 = y2;
+                        q->y2 = y2;
+                        x1 = p->x;
+                        q->x2 = x1;
+                        q->x0 = x1;
+                        q->depth_z = p->depth_z;
+                        y1 = (u32)((f32)p->y * scale);
+                        q->y1 = y1;
+                        q->y0 = y1;
+                        g_game_state.gfx_dl_ptr = prim_draw_poly_ft4_quad(g_game_state.gfx_dl_ptr, &g_bg_mask_overlay_quad, 1);
                     }
                 }
                 i++;
@@ -251,7 +251,7 @@ u16 bg_mask_project_depth_to_z(f32 arg0) {
 }
 
 void bg_mask_rasterize_zbuf(u8 arg0) {
-    extern GlobalC76B0 g_game_state;
+    extern GameStateZbuf g_game_state;
     extern u8 g_bg_mask_cam_flags[][0x10];
     extern u8 *g_bgmask_overlay_ptrs[];
     extern u32 g_bgmask_overlay_count;
@@ -271,12 +271,12 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
     MaskHdr *hdr;
     u32 run;
 
-    if ((g_game_state.f19A3C & 0x40200000) != 0x40000000) {
+    if ((g_game_state.sys_flags & 0x40200000) != 0x40000000) {
         return;
     }
 
-    cam = g_game_state.f215FC;
-    ptr = g_game_state.f1827C->f24[cam].f1C;
+    cam = g_game_state.cam_id;
+    ptr = g_game_state.rdt_hdr->cam_entries[cam].mask_data;
     if (ptr == (u8 *)-1) {
         return;
     }
@@ -303,26 +303,26 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
             hdr = (MaskHdr *)ptr;
             active = bitflag_test(flag_tbl, (*(u16 *)ptr) & 0x7FFF);
             ptr += sizeof(MaskHdr);
-            if (hdr->f00 & 0x8000) {
+            if (hdr->id_flags & 0x8000) {
                 ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                ptr += (u32)hdr->f08 * (u32)hdr->f0A;
+                ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
                 u16 z;
 
                 g_bgmask_overlay_ptrs[count] = 0;
-                x0 = hdr->f02;
-                if (hdr->f02 < 0) {
+                x0 = hdr->x;
+                if (hdr->x < 0) {
                     x0 = 0;
                 }
-                y0 = hdr->f04;
+                y0 = hdr->y;
                 x = x0;
-                if (hdr->f04 < 0) {
+                if (hdr->y < 0) {
                     y0 = 0;
                 }
                 y = y0;
-                z = bg_mask_project_depth_to_z((f32)hdr->f06) | 1;
-                x_end = hdr->f08 + x0;
-                y_end = hdr->f0A + y0;
+                z = bg_mask_project_depth_to_z((f32)hdr->depth) | 1;
+                x_end = hdr->width + x0;
+                y_end = hdr->height + y0;
 
                 while (1) {
                     if (y >= y_end) {
@@ -377,33 +377,33 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
             }
         }
     } else {
-        g_bgmask_render_state.f0C = 0x100;
-        g_bgmask_render_state.f18 = 0;
-        g_bgmask_render_state.f10 = 1;
-        g_bgmask_render_state.f00 = 1;
+        g_bgmask_render_state.alpha = 0x100;
+        g_bgmask_render_state.pal_addr = 0;
+        g_bgmask_render_state.enable = 1;
+        g_bgmask_render_state.mode = 1;
 
         while (count-- != 0) {
             hdr = (MaskHdr *)ptr;
             g_bgmask_overlay_ptrs[count] = ptr;
             ptr += sizeof(MaskHdr);
-            if (hdr->f00 & 0x8000) {
-                g_bgmask_render_state.f18 = 1;
+            if (hdr->id_flags & 0x8000) {
+                g_bgmask_render_state.pal_addr = 1;
                 ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                ptr += (u32)hdr->f08 * (u32)hdr->f0A;
+                ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
                 g_bgmask_overlay_ptrs[count] = 0;
-                x0 = hdr->f02;
-                if (hdr->f02 < 0) {
+                x0 = hdr->x;
+                if (hdr->x < 0) {
                     x0 = 0;
                 }
-                y0 = hdr->f04;
+                y0 = hdr->y;
                 x = x0;
-                if (hdr->f04 < 0) {
+                if (hdr->y < 0) {
                     y0 = 0;
                 }
                 y = y0;
-                x_end = hdr->f08 + x0;
-                y_end = hdr->f0A + y0;
+                x_end = hdr->width + x0;
+                y_end = hdr->height + y0;
 
                 while (y < y_end) {
                     while (x != x_end) {
@@ -423,8 +423,8 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
         }
 
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
-        if (g_bgmask_render_state.f18 != 0) {
-            g_bgmask_render_state.f18 = (u32)ptr;
+        if (g_bgmask_render_state.pal_addr != 0) {
+            g_bgmask_render_state.pal_addr = (u32)ptr;
         }
     }
 }
@@ -436,8 +436,8 @@ s32 bg_mask_unpack_pr2(u8 *arg0, s32 arg1) {
     s32 cnt;
     u16 has_pal;
     s32 size;
-    InHdr632d8 *in_hdr;
-    OutHdr632d8 *out_hdr;
+    Pr2MaskInHdr *in_hdr;
+    Pr2MaskOutHdr *out_hdr;
     u16 x0, y0, z;
     u16 x, y, x_end, y_end;
 
@@ -462,39 +462,39 @@ s32 bg_mask_unpack_pr2(u8 *arg0, s32 arg1) {
         if (cnt == -1) {
             break;
         }
-        in_hdr = (InHdr632d8 *)src;
+        in_hdr = (Pr2MaskInHdr *)src;
         src += 8;
-        out_hdr = (OutHdr632d8 *)dst;
+        out_hdr = (Pr2MaskOutHdr *)dst;
         dst += 12;
 
         {
-            u16 tmp = in_hdr->f04;
-            u16 ww = in_hdr->f06;
-            u16 hh = in_hdr->f07;
-            x0 = in_hdr->f02 | ((tmp & 0xC000) >> 6);
+            u16 tmp = in_hdr->packed_xyz;
+            u16 ww = in_hdr->width;
+            u16 hh = in_hdr->height;
+            x0 = in_hdr->x_lo | ((tmp & 0xC000) >> 6);
             x = x0;
-            y0 = in_hdr->f03 | ((tmp & 0x2000) >> 5);
+            y0 = in_hdr->y_lo | ((tmp & 0x2000) >> 5);
             y = y0;
             z = tmp & 0x1FFF;
             x_end = ww + x0;
-            out_hdr->f00 = in_hdr->f00;
-            out_hdr->f02 = x0;
-            out_hdr->f04 = y0;
-            out_hdr->f06 = z;
-            out_hdr->f08 = ww;
-            out_hdr->f0A = hh;
+            out_hdr->id_flags = in_hdr->id_flags;
+            out_hdr->x = x0;
+            out_hdr->y = y0;
+            out_hdr->depth = z;
+            out_hdr->width = ww;
+            out_hdr->height = hh;
             y_end = hh + y0;
         }
 
-        if ((s16)in_hdr->f00 & 0x8000) {
-            s32 zv = (s32)out_hdr->f06 << 5;
+        if ((s16)in_hdr->id_flags & 0x8000) {
+            s32 zv = (s32)out_hdr->depth << 5;
             has_pal = 1;
             if ((f64)zv < 512.0) {
                 zv = 512;
             }
             zv = -zv;
             dst = (u8 *)(((u32)(dst + 7)) & ~7);
-            out_hdr->f06 = (s32)(((((f32)zv * g_gfx_cam_z_proj_a) + g_gfx_cam_z_proj_b) / (f32)(-zv)) * 16352.0f + 16352.0f);
+            out_hdr->depth = (s32)(((((f32)zv * g_gfx_cam_z_proj_a) + g_gfx_cam_z_proj_b) / (f32)(-zv)) * 16352.0f + 16352.0f);
             while (y < y_end) {
                 while (x != x_end) {
                     *dst++ = *src++;

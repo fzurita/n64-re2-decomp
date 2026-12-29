@@ -7,7 +7,7 @@ typedef struct {
         u64 all;
         struct { s32 hi; s32 lo; } s;
     } u;
-} S_4d320;
+} RdramInitThreadSlot;
 
 extern u32 g_os_mem_size;
 extern u32 g_gfx_fb_addr_0;
@@ -70,7 +70,7 @@ void rdram_init_thread_entry(void) {
 }
 
 s32 rdram_consume_thread_token(void) {
-    extern S_4d320 g_rdram_init_thread;
+    extern RdramInitThreadSlot g_rdram_init_thread;
 
     s32 ret = g_rdram_init_thread.u.s.lo;
     g_rdram_init_thread.u.all = 0;

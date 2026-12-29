@@ -92,7 +92,6 @@ PROVIDE(__osRestoreInt = 0x80007300);
 PROVIDE(os_enable_interrupts = 0x80007300);
 PROVIDE(osInvalDCache = 0x80007320);
 PROVIDE(os_inval_dcache = 0x80007320);
-PROVIDE(re2_bzero_80007320 = 0x80007320);
 PROVIDE(osInvalICache = 0x800073d0);
 PROVIDE(osJamMesg = 0x80007450);
 PROVIDE(__osLeoAbnormalResume = 0x80007a9c);

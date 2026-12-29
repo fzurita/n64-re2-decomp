@@ -4,25 +4,25 @@
 
 typedef struct {
     u8 pad0[0x1827C];
-    void *f1827C;
+    void *room_data;
     u8 pad18280[4];
-    s32 f18284;
+    s32 scratch_buf;
     u8 pad18288[0x17D4];
-    s32 f19A5C;
+    s32 scenario_flags;
     u8 pad19A60[0x14];
-    s8 f19A74;
-    s8 f19A75;
-} GState;
+    s8 bgm_vol_a;
+    s8 bgm_vol_b;
+} EndingInitGameState;
 typedef struct {
     u8 pad0[0x18];
-    s32 f18;
+    s32 tlut_addr;
 } ImgInfo;
 typedef struct {
     u8 pad0[6];
-    s8 f06;
+    s8 room_flags;
     u8 pad7;
-    s32 f08;
-} ObjDF8;
+    s32 snd_bank_addr;
+} EndingRoomObj;
 typedef struct {
     s32 w[0x13B];
 } Copy4EC;
@@ -30,36 +30,36 @@ typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x25C];
-        u16 f025C;
+        u16 pad_repeat;
         u8 pad25E[0x17DE];
-        u32 f1A3C;
+        u32 game_flags;
         u8 pad1A40[0x1C];
-        u32 f1A5C;
+        u32 scenario_flags;
     } s18000;
-} GameState;
+} EndingSeqGameState;
 typedef struct {
-    u8 f0;
-    u8 f1;
+    u8 track_id;
+    u8 play_state;
     u8 pad2[2];
-    s16 f4;
-    s16 f6;
-} Struct9EE4;
+    s16 vol_cur;
+    s16 vol_target;
+} EndingBgmSlotState;
 typedef struct {
-    u8 f0;
+    u8 flags;
     u8 pad[11];
-} Struct1AAC;
+} EndingLabelFlagSlot;
 typedef struct {
     s32 w[315];
 } Copy1260;
 typedef struct {
-    u8 f00;
-    u8 f01;
+    u8 flags;
+    u8 attr;
     u8 pad02;
-    u8 f03;
-    u16 f04;
-    u16 f06;
-    u32 f08;
-} SlotC;
+    u8 str_idx;
+    u16 pos_x;
+    u16 pos_y;
+    u32 color_rgb;
+} EndingLabelEntry;
 typedef struct {
     u16 tpage;
     u16 clut;
@@ -104,32 +104,32 @@ typedef struct {
 } PolyFT4;
 typedef struct {
     u8 pad0[0x204];
-    s32 f204;
+    s32 dl_ptr;
 } Ovl07Disp;
 typedef struct {
     u16 v[10];
 } Arr10;
 typedef struct {
-    u16 f00;
-    u16 f02;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
-} EntryA;
+    u16 tpage;
+    u16 clut;
+    u8 u;
+    u8 v;
+    u8 uw;
+    u8 vh;
+    u8 w;
+    u8 h;
+} EndingGlyphEntry;
 typedef struct {
     u8 pad00[0x9C];
-    u8 f9C;
+    u8 rank_flags;
     u8 pad9D[7];
-    u32 fA4;
-} State1AAC;
+    u32 rank_color;
+} EndingRankLabelState;
 typedef struct {
     union {
         u32 w;
         struct { u8 r, g, b, code; } c;
-    } f00;
+    } color;
     s16 x0, y0;
     u8 u0, v0;
     s16 clut;
@@ -142,11 +142,11 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad22;
-    s32 f24;
-} PolyFT4_u7;
+    s32 tex;
+} EndingStatPolyFT4;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 dl_ptr;
 } OtStruct;
 typedef struct {
     u16 a[5];
@@ -155,27 +155,27 @@ typedef struct {
     u8 pad00[0x18000];
     struct {
         u8 pad00[0x534];
-        s32 f534;
+        s32 start_frame;
         u8 pad538[0x1524];
-        u32 f1A5C;
+        u32 scenario_flags;
     } s18000;
     u8 pad19A60[0x65A0];
     struct {
         u8 pad00[0x1480];
-        s32 f1480;
+        s32 accum_frames;
     } s20000;
-} GameState_u9;
+} EndingRankGameState;
 typedef struct {
     u8 pad00[0x1E];
-    u16 f1E;
-    u16 f20;
+    u16 spray_count;
+    u16 save_count;
 } Ovl07Stat;
 typedef struct {
     u8 pad00[0x170];
     struct {
         u8 pad00[0x156];
-        u8 f156;
-    } f170;
+        u8 clear_count;
+    } extra_flags;
 } Ovl07Save;
 typedef struct {
     u8 id;
@@ -200,12 +200,12 @@ extern ImgInfo g_ending_tex_info_2;
 extern ImgInfo g_ending_tex_info_3;
 extern s8 g_ending_backdrop_loaded_flag;
 extern u16 g_ending_unlock_flags;
-extern ObjDF8 g_ending_room_obj;
+extern EndingRoomObj g_ending_room_obj;
 extern s16 g_fade_channels;
 extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern u8 g_snd_bgm_fade_state;
 extern u16 *g_bgm_room_track_pair_ptr;
-extern Struct9EE4 g_snd_bgm_slot_states[];
+extern EndingBgmSlotState g_snd_bgm_slot_states[];
 extern u8 g_ending_seq_substep;
 extern u32 g_ending_label_fade_step;
 extern u8 g_ending_rank_label_flags;
@@ -269,7 +269,7 @@ void ending_main(void) {
 
 void ending_init(void) {
     extern void fade_set_bg_clear_mode(s32, s32);
-    extern GState g_game_state;
+    extern EndingInitGameState g_game_state;
     extern Copy4EC g_save_slot_summary_buf;
     extern s8 g_ending_seq_phase;
     extern s16 g_ending_clear_rank;
@@ -286,39 +286,39 @@ void ending_init(void) {
     main_queue_video_mode(0);
     sndmgr_fade_out_bgm(0xB4, 0x18);
     g_pad_rumble_stop_req = 1;
-    g_game_state.f19A5C &= ~0x10;
+    g_game_state.scenario_flags &= ~0x10;
     fade_set_bg_clear_mode(2, 1);
     g_screen_fade_ctrl[0xF] = 0;
     pad_ctrl_set_repeat_config(0xF01C, 0x803);
     gfx_cam_set_projection(0xC8);
     g_screen_fade_ctrl[0xE] = 0;
     g_ending_backdrop_loaded_flag = 0;
-    g_game_state.f18284 = (g_arena_room_scratch_buf + 0x10007) & ~7;
-    g_game_state.f18284 = (prim_load_rom_tex(g_game_state.f18284, &g_ending_tex_info_0, 0x15BE, 1) + 7) & ~7;
-    g_game_state.f18284 = (prim_load_rom_tex(g_game_state.f18284, &g_ending_tex_info_1, 0x15BF, 1) + 7) & ~7;
-    g_game_state.f18284 = (prim_load_rom_tex(g_game_state.f18284, &g_ending_tex_info_2, 0x15C0, 1) + 7) & ~7;
-    g_game_state.f18284 = (prim_load_rom_tex(g_game_state.f18284, &g_ending_tex_info_3, 0x15C1, 1) + 7) & ~7;
+    g_game_state.scratch_buf = (g_arena_room_scratch_buf + 0x10007) & ~7;
+    g_game_state.scratch_buf = (prim_load_rom_tex(g_game_state.scratch_buf, &g_ending_tex_info_0, 0x15BE, 1) + 7) & ~7;
+    g_game_state.scratch_buf = (prim_load_rom_tex(g_game_state.scratch_buf, &g_ending_tex_info_1, 0x15BF, 1) + 7) & ~7;
+    g_game_state.scratch_buf = (prim_load_rom_tex(g_game_state.scratch_buf, &g_ending_tex_info_2, 0x15C0, 1) + 7) & ~7;
+    g_game_state.scratch_buf = (prim_load_rom_tex(g_game_state.scratch_buf, &g_ending_tex_info_3, 0x15C1, 1) + 7) & ~7;
     {
-        s32 p = g_ending_tex_info_0.f18;
-        g_game_state.f18284 = (g_game_state.f18284 + 7) & ~7;
-        g_game_state.f19A75 = 0x10;
-        g_game_state.f19A74 = 8;
-        g_ending_tex_info_3.f18 = p;
-        g_ending_tex_info_2.f18 = p;
-        g_ending_tex_info_1.f18 = p;
+        s32 p = g_ending_tex_info_0.tlut_addr;
+        g_game_state.scratch_buf = (g_game_state.scratch_buf + 7) & ~7;
+        g_game_state.bgm_vol_b = 0x10;
+        g_game_state.bgm_vol_a = 8;
+        g_ending_tex_info_3.tlut_addr = p;
+        g_ending_tex_info_2.tlut_addr = p;
+        g_ending_tex_info_1.tlut_addr = p;
     }
-    sz = rom_archive_load_entry(0x758, g_game_state.f18284, 1, g_ending_room_snd_load_ctx);
-    g_ending_room_obj.f06 = 0;
-    g_game_state.f1827C = &g_ending_room_obj;
+    sz = rom_archive_load_entry(0x758, g_game_state.scratch_buf, 1, g_ending_room_snd_load_ctx);
+    g_ending_room_obj.room_flags = 0;
+    g_game_state.room_data = &g_ending_room_obj;
     {
-        s32 cur = g_game_state.f18284;
-        g_ending_room_obj.f08 = cur;
+        s32 cur = g_game_state.scratch_buf;
+        g_ending_room_obj.snd_bank_addr = cur;
         cur += sz;
-        g_game_state.f18284 = cur;
+        g_game_state.scratch_buf = cur;
         bgm_ctrl_load_room_se_bank(cur);
     }
     g_ending_main_state = 1;
-    if (g_game_state.f19A5C & 0x02000000) {
+    if (g_game_state.scenario_flags & 0x02000000) {
         g_ending_seq_phase = 0x11;
     } else {
         g_ending_seq_phase = 0;
@@ -418,9 +418,9 @@ void ending_state_fade_out(void) {
 
 void ending_state_sequence(void) {
     extern void task_sleep(s32);
-    extern GameState g_game_state;
+    extern EndingSeqGameState g_game_state;
     extern Copy1260 g_save_slot_summary_buf;
-    extern Struct1AAC g_ending_label_entries[];
+    extern EndingLabelFlagSlot g_ending_label_entries[];
     extern u8 g_ending_seq_phase;
     extern u16 g_ending_clear_rank;
     extern u32 g_ending_phase_timer;
@@ -433,14 +433,14 @@ void ending_state_sequence(void) {
     switch (g_ending_seq_phase) {
     case 0:
         if (g_snd_bgm_fade_state == 0) {
-            if (g_game_state.s18000.f1A5C & 0x40000000) {
+            if (g_game_state.s18000.scenario_flags & 0x40000000) {
                 fmvplay_start_movie(0xE);
             }
             sp18 = 0x26FF;
             g_bgm_room_track_pair_ptr = &sp18;
-            g_snd_bgm_slot_states[0].f1 = 0;
-            g_snd_bgm_slot_states[0].f4 = 100;
-            g_snd_bgm_slot_states[0].f6 = 100;
+            g_snd_bgm_slot_states[0].play_state = 0;
+            g_snd_bgm_slot_states[0].vol_cur = 100;
+            g_snd_bgm_slot_states[0].vol_target = 100;
             sndmgr_load_main_bgm();
             sndmgr_exec_bgm_cmd(0x01000000);
             g_ending_seq_phase = 1;
@@ -457,8 +457,8 @@ void ending_state_sequence(void) {
     case 2:
         break;
     case 3:
-        if (!(g_game_state.s18000.f1A3C & 0x200)) {
-            if (!(g_game_state.s18000.f1A5C & 0x40000000)) {
+        if (!(g_game_state.s18000.game_flags & 0x200)) {
+            if (!(g_game_state.s18000.scenario_flags & 0x40000000)) {
                 g_ending_unlock_flags |= 0x800;
                 sndmgr_fade_out_bgm(180, 24);
             }
@@ -468,15 +468,15 @@ void ending_state_sequence(void) {
         break;
     case 4:
         if (g_snd_bgm_fade_state == 0) {
-            if (!(g_game_state.s18000.f1A5C & 0x40000000)) {
+            if (!(g_game_state.s18000.scenario_flags & 0x40000000)) {
                 sp18 = 0xFFFF;
                 g_bgm_room_track_pair_ptr = &sp18;
-                g_snd_bgm_slot_states[0].f1 = 0;
-                g_snd_bgm_slot_states[0].f4 = 100;
-                g_snd_bgm_slot_states[0].f6 = 100;
+                g_snd_bgm_slot_states[0].play_state = 0;
+                g_snd_bgm_slot_states[0].vol_cur = 100;
+                g_snd_bgm_slot_states[0].vol_target = 100;
                 sndmgr_load_main_bgm();
             }
-            if (g_game_state.s18000.f1A5C & 0x80000000U) {
+            if (g_game_state.s18000.scenario_flags & 0x80000000U) {
                 ending_load_backdrop(1);
             } else {
                 ending_load_backdrop(0);
@@ -486,9 +486,9 @@ void ending_state_sequence(void) {
             ending_state_fade_in();
             sp18 = 0x26FF;
             g_bgm_room_track_pair_ptr = &sp18;
-            g_snd_bgm_slot_states[0].f1 = 0;
-            g_snd_bgm_slot_states[0].f4 = 100;
-            g_snd_bgm_slot_states[0].f6 = 100;
+            g_snd_bgm_slot_states[0].play_state = 0;
+            g_snd_bgm_slot_states[0].vol_cur = 100;
+            g_snd_bgm_slot_states[0].vol_target = 100;
             sndmgr_load_main_bgm();
             sndmgr_exec_bgm_cmd(0x01000000);
             g_ending_seq_phase = 5;
@@ -497,7 +497,7 @@ void ending_state_sequence(void) {
         }
         break;
     case 5:
-        if (g_game_state.s18000.f025C & 0x800) {
+        if (g_game_state.s18000.pad_repeat & 0x800) {
             if (g_ending_phase_timer < 300U) {
                 if (g_ending_seq_substep == 0) {
                     g_ending_phase_timer = 480;
@@ -512,18 +512,18 @@ void ending_state_sequence(void) {
             }
         }
         if (g_ending_phase_timer == 480 && g_ending_seq_substep == 0) {
-            g_ending_label_entries[g_ending_clear_rank + 4].f0 = 5;
-            if (g_game_state.s18000.f1A5C & 0x40000000) {
-                if (g_game_state.s18000.f1A5C & 0x80000000U) {
-                    g_ending_label_entries[12].f0 = 5;
+            g_ending_label_entries[g_ending_clear_rank + 4].flags = 5;
+            if (g_game_state.s18000.scenario_flags & 0x40000000) {
+                if (g_game_state.s18000.scenario_flags & 0x80000000U) {
+                    g_ending_label_entries[12].flags = 5;
                 } else {
-                    g_ending_label_entries[11].f0 = 5;
+                    g_ending_label_entries[11].flags = 5;
                 }
             } else {
-                if (g_game_state.s18000.f1A5C & 0x80000000U) {
-                    g_ending_label_entries[10].f0 = 5;
+                if (g_game_state.s18000.scenario_flags & 0x80000000U) {
+                    g_ending_label_entries[10].flags = 5;
                 } else {
-                    g_ending_label_entries[9].f0 = 5;
+                    g_ending_label_entries[9].flags = 5;
                 }
             }
             ending_set_label_flags(0x0003E000, 5, 0);
@@ -546,7 +546,7 @@ void ending_state_sequence(void) {
         }
         break;
     case 6:
-        if (g_ending_phase_timer >= 301U && (g_game_state.s18000.f025C & 0x800)) {
+        if (g_ending_phase_timer >= 301U && (g_game_state.s18000.pad_repeat & 0x800)) {
             g_ending_phase_timer = 901;
         }
         if (g_ending_phase_timer >= 901U) {
@@ -559,46 +559,46 @@ void ending_state_sequence(void) {
         break;
     case 7:
         if (g_snd_bgm_fade_state == 0) {
-            if (g_game_state.s18000.f1A5C & 0x40000000) {
+            if (g_game_state.s18000.scenario_flags & 0x40000000) {
                 s32 id = g_gfx_bg_zbuf_scratch_addr;
-                g_game_state.s18000.f1A5C &= ~0x40000000;
+                g_game_state.s18000.scenario_flags &= ~0x40000000;
                 sram_write_header_word(g_gfx_bg_zbuf_scratch_addr, sram_read_header_word(id) | 1);
             } else {
-                g_game_state.s18000.f1A5C |= 0x40000000;
+                g_game_state.s18000.scenario_flags |= 0x40000000;
             }
-            if (g_game_state.s18000.f1A5C & 0x80000000U) {
-                g_game_state.s18000.f1A5C &= ~0x80000000U;
+            if (g_game_state.s18000.scenario_flags & 0x80000000U) {
+                g_game_state.s18000.scenario_flags &= ~0x80000000U;
             } else {
-                g_game_state.s18000.f1A5C |= 0x80000000U;
+                g_game_state.s18000.scenario_flags |= 0x80000000U;
             }
             ending_prep_next_scenario_save();
-            g_game_state.s18000.f1A3C &= ~0x00040000;
+            g_game_state.s18000.game_flags &= ~0x00040000;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             {
-                u32 f = g_game_state.s18000.f1A5C;
-                g_game_state.s18000.f1A5C = (f & 0x40000000) ? (f & ~0x40000000) : (f | 0x40000000);
+                u32 f = g_game_state.s18000.scenario_flags;
+                g_game_state.s18000.scenario_flags = (f & 0x40000000) ? (f & ~0x40000000) : (f | 0x40000000);
             }
-            if (g_game_state.s18000.f1A5C & 0x80000000U) {
-                g_game_state.s18000.f1A5C &= ~0x80000000U;
+            if (g_game_state.s18000.scenario_flags & 0x80000000U) {
+                g_game_state.s18000.scenario_flags &= ~0x80000000U;
             } else {
-                g_game_state.s18000.f1A5C |= 0x80000000U;
+                g_game_state.s18000.scenario_flags |= 0x80000000U;
             }
-            if (g_game_state.s18000.f1A5C & 0x40000000) {
+            if (g_game_state.s18000.scenario_flags & 0x40000000) {
                 sp18 = 0xFFFF;
                 g_bgm_room_track_pair_ptr = &sp18;
-                g_snd_bgm_slot_states[0].f1 = 0;
-                g_snd_bgm_slot_states[0].f4 = 100;
-                g_snd_bgm_slot_states[0].f6 = 100;
+                g_snd_bgm_slot_states[0].play_state = 0;
+                g_snd_bgm_slot_states[0].vol_cur = 100;
+                g_snd_bgm_slot_states[0].vol_target = 100;
                 sndmgr_load_main_bgm();
                 sp18 = 0xFF33;
                 g_bgm_room_track_pair_ptr = &sp18;
-                g_snd_bgm_slot_states[1].f1 = 0;
-                g_snd_bgm_slot_states[1].f4 = 100;
-                g_snd_bgm_slot_states[1].f6 = 100;
-                g_snd_bgm_slot_states[2].f1 = 0;
-                g_snd_bgm_slot_states[2].f4 = 100;
-                g_snd_bgm_slot_states[2].f6 = 100;
+                g_snd_bgm_slot_states[1].play_state = 0;
+                g_snd_bgm_slot_states[1].vol_cur = 100;
+                g_snd_bgm_slot_states[1].vol_target = 100;
+                g_snd_bgm_slot_states[2].play_state = 0;
+                g_snd_bgm_slot_states[2].vol_cur = 100;
+                g_snd_bgm_slot_states[2].vol_target = 100;
                 sndmgr_load_main_bgm();
                 sndmgr_load_sub_bgm();
                 g_ending_seq_phase = 8;
@@ -623,7 +623,7 @@ void ending_state_sequence(void) {
         g_ending_seq_substep = 1;
         break;
     case 9:
-        if ((g_game_state.s18000.f025C & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
+        if ((g_game_state.s18000.pad_repeat & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = 341;
         }
         if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
@@ -641,14 +641,14 @@ void ending_state_sequence(void) {
     case 10:
         if (g_ending_phase_timer == 60) {
             g_save_slot_summary_buf = g_ending_clear_data_snapshot;
-            g_game_state.s18000.f1A3C |= 8;
+            g_game_state.s18000.game_flags |= 8;
             ending_prep_next_scenario_save();
-            g_game_state.s18000.f1A3C &= ~0x00040000;
+            g_game_state.s18000.game_flags &= ~0x00040000;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             g_ending_seq_phase = 11;
             g_ending_phase_timer = 0;
-            g_game_state.s18000.f1A3C &= ~8;
+            g_game_state.s18000.game_flags &= ~8;
         }
         break;
     case 11:
@@ -666,7 +666,7 @@ void ending_state_sequence(void) {
         g_ending_seq_substep = 1;
         break;
     case 12:
-        if ((g_game_state.s18000.f025C & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
+        if ((g_game_state.s18000.pad_repeat & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = 341;
         }
         if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
@@ -685,15 +685,15 @@ void ending_state_sequence(void) {
     case 13:
         if (g_ending_phase_timer == 60) {
             g_save_slot_summary_buf = g_ending_clear_data_snapshot;
-            g_game_state.s18000.f1A3C |= 9;
+            g_game_state.s18000.game_flags |= 9;
             ending_prep_next_scenario_save();
-            g_game_state.s18000.f1A3C &= ~0x00040000;
+            g_game_state.s18000.game_flags &= ~0x00040000;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             g_ending_seq_phase = 14;
             g_ending_phase_timer = 0;
-            g_game_state.s18000.f1A3C &= ~8;
-            g_game_state.s18000.f1A3C &= ~1;
+            g_game_state.s18000.game_flags &= ~8;
+            g_game_state.s18000.game_flags &= ~1;
         }
         break;
     case 14:
@@ -742,9 +742,9 @@ void ending_state_sequence(void) {
         if (g_snd_bgm_fade_state == 0) {
             sp18 = 0x30FF;
             g_bgm_room_track_pair_ptr = &sp18;
-            g_snd_bgm_slot_states[0].f1 = 0;
-            g_snd_bgm_slot_states[0].f4 = 100;
-            g_snd_bgm_slot_states[0].f6 = 100;
+            g_snd_bgm_slot_states[0].play_state = 0;
+            g_snd_bgm_slot_states[0].vol_cur = 100;
+            g_snd_bgm_slot_states[0].vol_target = 100;
             sndmgr_load_main_bgm();
             sndmgr_exec_bgm_cmd(0x01000000);
             ending_state_fade_in();
@@ -789,12 +789,12 @@ void ending_draw_result_labels(void) {
     extern s32 prim_draw_poly_ft4_quad(s32, PolyFT4 *, s32);
     extern Ovl07Disp g_game_state_hi;
     extern GlyphA k_ending_glyph_uv_table[];
-    extern SlotC g_ending_label_entries[31];
+    extern EndingLabelEntry g_ending_label_entries[31];
     extern u32 k_ending_tex_info_ptrs[];
 
     PolyFT4 poly;
     PolyFT4 *p = &poly;
-    SlotC *sp;
+    EndingLabelEntry *sp;
     u8 *txt;
     s32 i;
     s32 k;
@@ -808,37 +808,37 @@ void ending_draw_result_labels(void) {
     i = 31;
     do {
         i--;
-        if (sp->f01 & 0x20) {
-            sp->f00 = 0;
+        if (sp->attr & 0x20) {
+            sp->flags = 0;
         }
-        if (sp->f00 & 1) {
+        if (sp->flags & 1) {
             txt = k_ending_result_strings;
-            for (k = 0; sp->f03 != k; txt++) {
+            for (k = 0; sp->str_idx != k; txt++) {
                 if (*txt == 0xFF) {
                     k++;
                 }
             }
             col = 0x2C;
-            if (sp->f00 & 8) {
+            if (sp->flags & 8) {
                 col = 0x2E;
-                sp->f08 -= g_ending_label_fade_step;
-                if (sp->f08 > 0x80807FFFU) {
-                    sp->f00 = 0;
-                    sp->f08 = 0;
+                sp->color_rgb -= g_ending_label_fade_step;
+                if (sp->color_rgb > 0x80807FFFU) {
+                    sp->flags = 0;
+                    sp->color_rgb = 0;
                 }
             }
-            if (sp->f00 & 4) {
+            if (sp->flags & 4) {
                 col = 0x2E;
-                sp->f08 += g_ending_label_fade_step;
-                if (sp->f08 > 0x80807FFFU) {
-                    sp->f00 &= ~4;
-                    sp->f08 = 0x80808000U;
+                sp->color_rgb += g_ending_label_fade_step;
+                if (sp->color_rgb > 0x80807FFFU) {
+                    sp->flags &= ~4;
+                    sp->color_rgb = 0x80808000U;
                     col = 0x2C;
                 }
             }
-            col += sp->f08;
-            x = sp->f04;
-            y = sp->f06;
+            col += sp->color_rgb;
+            x = sp->pos_x;
+            y = sp->pos_y;
             while (*txt != 0xFF) {
                 u8 u1, v1;
                 s16 x1, y1;
@@ -878,7 +878,7 @@ void ending_draw_result_labels(void) {
                 p->v3 = v1;
                 p->tex = k_ending_tex_info_ptrs[(p->tpage - 0x88) >> 1];
                 p->color.c.code = 4;
-                g_game_state_hi.f204 = prim_draw_poly_ft4_quad(g_game_state_hi.f204, p, 0);
+                g_game_state_hi.dl_ptr = prim_draw_poly_ft4_quad(g_game_state_hi.dl_ptr, p, 0);
                 x += g->w;
             }
         }
@@ -890,21 +890,21 @@ void ending_draw_result_labels(void) {
 }
 
 void ending_draw_clear_stats(void) {
-    extern s32 prim_draw_poly_ft4_quad(s32, PolyFT4_u7 *, s32);
+    extern s32 prim_draw_poly_ft4_quad(s32, EndingStatPolyFT4 *, s32);
     extern OtStruct g_game_state_hi;
-    extern EntryA k_ending_glyph_uv_table[];
-    extern State1AAC g_ending_label_entries;
+    extern EndingGlyphEntry k_ending_glyph_uv_table[];
+    extern EndingRankLabelState g_ending_label_entries;
     extern s32 k_ending_tex_info_ptrs[];
     extern u8 g_ending_stat_digit_glyphs[];
 
-    PolyFT4_u7 poly;
+    EndingStatPolyFT4 poly;
     Arr10 x_arr = k_ending_stat_digit_x;
     Arr10 y_arr = k_ending_stat_digit_y;
-    PolyFT4_u7 *p = &poly;
-    u32 color = g_ending_label_entries.fA4;
+    EndingStatPolyFT4 *p = &poly;
+    u32 color = g_ending_label_entries.rank_color;
     s32 i;
 
-    if (g_ending_label_entries.f9C & 0xC) {
+    if (g_ending_label_entries.rank_flags & 0xC) {
         color |= 0x2E;
     } else {
         color |= 0x2C;
@@ -913,7 +913,7 @@ void ending_draw_clear_stats(void) {
     i = 10;
     p->pad1A = 0;
     do {
-        EntryA *e;
+        EndingGlyphEntry *e;
         u8 u1, v1;
         s16 x1, y1;
         s32 b;
@@ -922,45 +922,45 @@ void ending_draw_clear_stats(void) {
         prim_reset_rdp_cache();
         e = &k_ending_glyph_uv_table[g_ending_stat_digit_glyphs[i]];
         {
-        u32 f8 = e->f08;
+        u32 gw = e->w;
         u32 tx = x_arr.v[i];
-        u32 f9 = e->f09;
+        u32 gh = e->h;
         u32 ty = y_arr.v[i];
-        u32 f4 = e->f04;
-        u32 f6 = e->f06;
-        u32 f5 = e->f05;
-        u32 f7 = e->f07;
-        p->f00.w = color;
-        u1 = f4 + f6;
-        v1 = f5 + f7;
-        x1 = tx + f8;
-        y1 = ty + f9;
+        u32 gu = e->u;
+        u32 guw = e->uw;
+        u32 gv = e->v;
+        u32 gvh = e->vh;
+        p->color.w = color;
+        u1 = gu + guw;
+        v1 = gv + gvh;
+        x1 = tx + gw;
+        y1 = ty + gh;
         }
-        b = p->f00.c.b;
+        b = p->color.c.b;
         if (b != 0) {
-            p->f00.c.b = (b - 1) * 2;
+            p->color.c.b = (b - 1) * 2;
         }
         p->x0 = x_arr.v[i];
         p->y0 = y_arr.v[i];
-        p->u0 = e->f04;
-        p->v0 = e->f05;
-        p->clut = e->f02 * 8;
+        p->u0 = e->u;
+        p->v0 = e->v;
+        p->clut = e->clut * 8;
         p->x1 = x1;
         p->y1 = y_arr.v[i];
         p->u1 = u1;
-        p->v1 = e->f05;
-        p->tpage = e->f00 + 0x80;
+        p->v1 = e->v;
+        p->tpage = e->tpage + 0x80;
         p->x2 = x_arr.v[i];
         p->y2 = y1;
-        p->u2 = e->f04;
+        p->u2 = e->u;
         p->u3 = u1;
         p->v2 = v1;
         p->x3 = x1;
         p->y3 = y1;
         p->v3 = v1;
-        p->f24 = k_ending_tex_info_ptrs[(p->tpage - 0x88) >> 1];
-        p->f00.c.code = 4;
-        g_game_state_hi.f204 = prim_draw_poly_ft4_quad(g_game_state_hi.f204, p, 0);
+        p->tex = k_ending_tex_info_ptrs[(p->tpage - 0x88) >> 1];
+        p->color.c.code = 4;
+        g_game_state_hi.dl_ptr = prim_draw_poly_ft4_quad(g_game_state_hi.dl_ptr, p, 0);
     } while (i != 0);
 }
 
@@ -987,7 +987,7 @@ void ending_set_label_flags(u32 arg0, s8 arg1, u8 arg2) {
 }
 
 void ending_calc_rank_and_unlocks(void) {
-    extern GameState_u9 g_game_state;
+    extern EndingRankGameState g_game_state;
     extern u16 g_ending_clear_rank;
     extern u8 g_ending_score_time;
     extern u8 g_ending_score_saves;
@@ -996,7 +996,7 @@ void ending_calc_rank_and_unlocks(void) {
     extern s8 g_ending_stat_digit_glyphs[];
 
     RankTable tbl;
-    GameState_u9 *gs;
+    EndingRankGameState *gs;
     u32 elapsed;
     u32 limit;
     u32 i;
@@ -1004,8 +1004,8 @@ void ending_calc_rank_and_unlocks(void) {
     tbl = k_ending_rank_thresholds;
     gs = &g_game_state;
     {
-        s32 tmp = gs->s20000.f1480 + n64_sched_wait_retrace(-1);
-        elapsed = tmp - gs->s18000.f534;
+        s32 tmp = gs->s20000.accum_frames + n64_sched_wait_retrace(-1);
+        elapsed = tmp - gs->s18000.start_frame;
     }
     g_ending_clear_hours = elapsed / 216000;
     if (g_ending_clear_hours != 0) {
@@ -1051,20 +1051,20 @@ void ending_calc_rank_and_unlocks(void) {
     }
     g_ending_score_time = 100 - i * 10;
 
-    if (g_ending_clear_data_snapshot.f20 >= 20) {
+    if (g_ending_clear_data_snapshot.save_count >= 20) {
         g_ending_score_saves = 0;
     } else {
-        g_ending_score_saves = 100 - g_ending_clear_data_snapshot.f20 * 5;
+        g_ending_score_saves = 100 - g_ending_clear_data_snapshot.save_count * 5;
     }
 
-    if (g_ending_clear_data_snapshot.f1E >= 6) {
+    if (g_ending_clear_data_snapshot.spray_count >= 6) {
         g_ending_score_sprays = 0;
     } else {
-        g_ending_score_sprays = 100 - g_ending_clear_data_snapshot.f1E * 15;
+        g_ending_score_sprays = 100 - g_ending_clear_data_snapshot.spray_count * 15;
     }
 
     g_ending_clear_rank = g_ending_score_time + g_ending_score_saves + g_ending_score_sprays;
-    if (g_game_state.s18000.f1A5C & 0x800000) {
+    if (g_game_state.s18000.scenario_flags & 0x800000) {
         if (g_ending_clear_rank >= 50) {
             g_ending_clear_rank -= 50;
         } else {
@@ -1078,7 +1078,7 @@ void ending_calc_rank_and_unlocks(void) {
     }
     g_ending_clear_rank = i;
 
-    if (!(g_game_state.s18000.f1A5C & 0x04000000)) {
+    if (!(g_game_state.s18000.scenario_flags & 0x04000000)) {
         if (g_ending_score_time == 100 && g_ending_clear_rank < 2) {
             if (ending_find_unlocked_weapon(0x11) == 0) {
                 g_ending_unlock_rocket_color = 0x808080;
@@ -1092,7 +1092,7 @@ void ending_calc_rank_and_unlocks(void) {
             g_ending_unlock_flags |= 0x20;
         }
 
-        if (g_game_state.s18000.f1A5C & 0x40000000) {
+        if (g_game_state.s18000.scenario_flags & 0x40000000) {
             if (g_ending_score_sprays == 100 && g_ending_clear_rank < 2) {
                 if (ending_find_unlocked_weapon(0xF) == 0) {
                     g_ending_unlock_smg_color = 0x808080;
@@ -1119,17 +1119,17 @@ void ending_calc_rank_and_unlocks(void) {
                 g_ending_unlock_flags |= 0x40;
             }
 
-            if (bitflag_test(&g_ending_next_scenario_save.f170, 0x13) != 0) {
-                if (bitflag_test(&g_ending_next_scenario_save.f170, 0x14) == 0 && g_ending_next_scenario_save.f170.f156 >= 2) {
-                    bitflag_set(&g_ending_next_scenario_save.f170, 0x14);
+            if (bitflag_test(&g_ending_next_scenario_save.extra_flags, 0x13) != 0) {
+                if (bitflag_test(&g_ending_next_scenario_save.extra_flags, 0x14) == 0 && g_ending_next_scenario_save.extra_flags.clear_count >= 2) {
+                    bitflag_set(&g_ending_next_scenario_save.extra_flags, 0x14);
                     g_ending_unlock_flags |= 0x200;
                 }
             } else if (g_ending_clear_rank == 0) {
-                bitflag_set(&g_ending_next_scenario_save.f170, 0x13);
+                bitflag_set(&g_ending_next_scenario_save.extra_flags, 0x13);
                 g_ending_unlock_flags |= 0x100;
             }
 
-            if (bitflag_test(&g_ending_next_scenario_save, 0x9C) == 0 && bitflag_test(&g_ending_next_scenario_save.f170, 0x12) != 0) {
+            if (bitflag_test(&g_ending_next_scenario_save, 0x9C) == 0 && bitflag_test(&g_ending_next_scenario_save.extra_flags, 0x12) != 0) {
                 g_ending_unlock_flags |= 0x400;
             }
         } else {
@@ -1142,7 +1142,7 @@ void ending_calc_rank_and_unlocks(void) {
                 g_ending_unlock_flags |= 0x40;
             }
             if (bitflag_test(&g_ending_next_scenario_save, 0x9C) == 0) {
-                bitflag_set(&g_ending_next_scenario_save.f170, 0x12);
+                bitflag_set(&g_ending_next_scenario_save.extra_flags, 0x12);
             }
         }
     }

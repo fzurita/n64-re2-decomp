@@ -119,8 +119,8 @@ typedef struct {
     u8 fade_in_rgb;
 } MenuState;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 blood_mode_hi;
+    s32 blood_mode_lo;
     u8 pad0[0x19A34];
     s32 sys_flags;
     u8 pad1[0x7F22];
@@ -135,21 +135,21 @@ typedef struct {
     u32 sys_flags;
 } TitleInitExtraGameView;
 typedef struct {
-    u8 f0;
-    s8 f1;
-    s8 f2;
-    s8 f3;
-    s8 f4;
-    s8 f5;
-    s8 f6;
-    s8 f7;
-    s8 f8;
-    s8 f9;
-    s8 fA;
-    s8 fB;
-    s8 fC;
-    s8 fD;
-    s16 fE;
+    u8 main_state;
+    s8 extra_substate;
+    s8 menu_mode;
+    s8 menu_step;
+    s8 saved_stereo_mode;
+    s8 confirm_flag;
+    s8 cursor_idx;
+    s8 pulse_val;
+    s8 pulse_dir;
+    s8 fade_step;
+    s8 fade_out_rgb;
+    s8 fade_in_rgb;
+    s8 reserved_c;
+    s8 sub_choice;
+    s16 reserved_e;
     s16 curtain_alpha;
     s16 curtain_step;
     s16 flash_alpha;
@@ -161,12 +161,12 @@ typedef struct {
     u16 pad_repeat;
 } TitleExtraFadeGameView;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
+    u8 main_state;
+    u8 extra_substate;
+    u8 menu_mode;
     u8 pad3[7];
-    u8 fA;
-    u8 fB;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
     u8 padC[4];
     s16 curtain_alpha;
     s16 curtain_step;
@@ -217,13 +217,13 @@ typedef struct {
     u32 sys_flags;
 } TitleExtraSelectGameHiView;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    u16 pos_x;
+    u16 pos_y;
+    u16 width;
+    u16 height;
+    u8 u0;
+    u8 v0;
+    u8 semi_trans;
     u8 padB;
 } Entry;
 typedef struct {
@@ -995,8 +995,8 @@ void title_substate_load_game(void) {
     g_screen_fade_ctrl[0xCB] = 1;
     tbl = k_title_blood_mode_hi_tbl;
     temp_v1 = g_game_state.opt_flags & 3;
-    g_game_state.f0 = tbl[temp_v1];
-    g_game_state.f4 = k_title_blood_mode_lo_tbl[temp_v1];
+    g_game_state.blood_mode_hi = tbl[temp_v1];
+    g_game_state.blood_mode_lo = k_title_blood_mode_lo_tbl[temp_v1];
     temp_v1_2 = g_game_state.sys_flags;
     if (temp_v1_2 & 0x400) {
         g_game_state.sys_flags = temp_v1_2 & ~0x400;
@@ -1053,20 +1053,20 @@ void title_state_init_extra(void) {
         main_queue_bg_image(0x14BB);
     }
     title_init_sprites();
-    g_title_work.f8 = 2;
-    g_title_work.f6 = 0;
+    g_title_work.pulse_dir = 2;
+    g_title_work.cursor_idx = 0;
     g_title_work.curtain_step = 0;
     g_title_work.curtain_alpha = 0;
-    g_title_work.f7 = 0;
-    g_title_work.f1 = 0;
-    g_title_work.f2 = 0;
-    g_title_work.f3 = 0;
-    g_title_work.fA = 0;
-    g_title_work.fB = 0;
+    g_title_work.pulse_val = 0;
+    g_title_work.extra_substate = 0;
+    g_title_work.menu_mode = 0;
+    g_title_work.menu_step = 0;
+    g_title_work.fade_out_rgb = 0;
+    g_title_work.fade_in_rgb = 0;
     g_title_work.logo_y_ofs = 0xF0;
     g_title_work.flash_alpha = 0;
     g_title_work.logo_drop_timer = -1;
-    g_title_work.f0++;
+    g_title_work.main_state++;
     fade_set_bg_clear_mode(0, 0);
     fade_stop_channel(0);
 }
@@ -1081,23 +1081,23 @@ void title_extra_fade_in(void) {
     extern TitleExtraFadeWorkView g_title_work;
 
     fade_set_channel_rect(3, 0x7C00, 0, 0);
-    switch (g_title_work.f2) {
+    switch (g_title_work.menu_mode) {
     case 0:
-        g_title_work.fA += 2;
-        title_draw_extra_banner(0, g_title_work.fA, 0);
-        if ((s8)g_title_work.fA < 0) {
-            g_title_work.fA = 0x80;
-            g_title_work.f2++;
+        g_title_work.fade_out_rgb += 2;
+        title_draw_extra_banner(0, g_title_work.fade_out_rgb, 0);
+        if ((s8)g_title_work.fade_out_rgb < 0) {
+            g_title_work.fade_out_rgb = 0x80;
+            g_title_work.menu_mode++;
         }
         break;
     case 1:
-        g_title_work.fB++;
-        title_draw_extra_banner(g_title_work.fB, 0x80, 0);
-        if ((s8)g_title_work.fB < 0) {
-            g_title_work.fB = 0x80;
+        g_title_work.fade_in_rgb++;
+        title_draw_extra_banner(g_title_work.fade_in_rgb, 0x80, 0);
+        if ((s8)g_title_work.fade_in_rgb < 0) {
+            g_title_work.fade_in_rgb = 0x80;
             g_title_work.curtain_step = -0x100;
             g_title_work.curtain_alpha = 0x5A00;
-            g_title_work.f2++;
+            g_title_work.menu_mode++;
         }
         break;
     case 2:
@@ -1108,14 +1108,14 @@ void title_extra_fade_in(void) {
             sndmgr_queue_sfx_3d(0x04060000, 0);
             g_title_work.curtain_step = 0;
             g_title_work.curtain_alpha = -1;
-            g_title_work.f1 = 1;
+            g_title_work.extra_substate = 1;
         }
         break;
     }
     if (g_game_state.pad_repeat & 0x9FF) {
         sndmgr_queue_sfx_3d(0x04060000, 0);
         g_title_work.curtain_step = -0x1000;
-        g_title_work.f1++;
+        g_title_work.extra_substate++;
         if (g_title_work.curtain_alpha == 0) {
             g_title_work.curtain_alpha = 0x5A00;
         }
@@ -1330,12 +1330,12 @@ void title_init_sprites(void) {
             sp->rgba.w = 0x808080;
             sp->rgba.b.b3 = 0;
             sp->tex_info = &g_title_menu_tex_info;
-            sp->pos_x = g_title_sprite_def_ptr[j].f0;
-            sp->pos_y = g_title_sprite_def_ptr[j].f2;
-            sp->width = g_title_sprite_def_ptr[j].f4;
-            sp->height = g_title_sprite_def_ptr[j].f6;
-            sp->u0 = g_title_sprite_def_ptr[j].f8;
-            sp->v0 = g_title_sprite_def_ptr[j].f9;
+            sp->pos_x = g_title_sprite_def_ptr[j].pos_x;
+            sp->pos_y = g_title_sprite_def_ptr[j].pos_y;
+            sp->width = g_title_sprite_def_ptr[j].width;
+            sp->height = g_title_sprite_def_ptr[j].height;
+            sp->u0 = g_title_sprite_def_ptr[j].u0;
+            sp->v0 = g_title_sprite_def_ptr[j].v0;
             if (j < 0x2C) {
                 sp->clut = 0;
             } else if (j == 0x30) {
@@ -1346,7 +1346,7 @@ void title_init_sprites(void) {
             } else {
                 sp->clut = 0x100;
             }
-            prim_set_semi_trans_ft4(sp, g_title_sprite_def_ptr[j].fA);
+            prim_set_semi_trans_ft4(sp, g_title_sprite_def_ptr[j].semi_trans);
         }
     }
     if (g_game_state.sys_flags & 1) {

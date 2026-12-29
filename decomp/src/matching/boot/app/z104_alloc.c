@@ -6,7 +6,7 @@ typedef struct {
     s32 ptr;
     s32 size;
     s32 used;
-} AllocEntry_u2;
+} AllocEntrySigned;
 
 extern s32 g_boot_bss_start;
 extern s32 g_z104_alloc_start;
@@ -54,7 +54,7 @@ u32 z104_alloc_block(u32 size) {
 }
 
 void z104_free_block(s32 arg0) {
-    extern AllocEntry_u2 g_z104_alloc_entries[];
+    extern AllocEntrySigned g_z104_alloc_entries[];
     extern u32 g_z104_alloc_count;
 
     u32 i;

@@ -1651,7 +1651,7 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
     u32 prev_flags;
     OmodelClampActor *p;
     s32 px, pz;
-    s32 f1, f2;
+    s32 z_overlap_flags, x_overlap_flags;
 
     (void)unused_vec;
 
@@ -1723,27 +1723,27 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
                                 l2 = -(s32)(b0->rz >> 1);
                                 l1 = l2 + rz1;
                                 l2 += rz_p;
-                                f1 = ((u32)((z1 - z0) + l1) < (u32)(l1 * 2));
+                                z_overlap_flags = ((u32)((z1 - z0) + l1) < (u32)(l1 * 2));
                                 if ((u32)(dz_p + l2) < (u32)(l2 * 2)) {
-                                f1 |= 2;
+                                z_overlap_flags |= 2;
                             }
-                            if (f1 == 3) {
+                            if (z_overlap_flags == 3) {
                                 pz = arg0->prev_z + b0->oz;
-                                f1 = ((u32)((z1 - pz) + l1) > (u32)(l1 * 2));
+                                z_overlap_flags = ((u32)((z1 - pz) + l1) > (u32)(l1 * 2));
                                 if ((u32)((z_p - pz) + l2) > (u32)(l2 * 2)) {
-                                    f1 |= 2;
+                                    z_overlap_flags |= 2;
                                 }
-                                if (f1 != 0) {
+                                if (z_overlap_flags != 0) {
                                     col_clamp_omodel_x(arg0, b1, dx, dx_lim);
                                 }
                                 return;
                             }
-                            if (prev_flags == 0 && (f1 & 1)) {
+                            if (prev_flags == 0 && (z_overlap_flags & 1)) {
                                 col_clamp_omodel_x(arg0, b1, dx, dx_lim);
                                 return;
                             }
                             out_flags = 2;
-                            if (f1 == 1) {
+                            if (z_overlap_flags == 1) {
                                 b1 = pb;
                                 col_clamp_omodel_z(arg0, b1, b1->z - z0, dz_lim);
                                 return;
@@ -1805,27 +1805,27 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
                                 l2 = -(s32)(rx0 >> 1);
                                 l1 = l2 + rx1;
                                 l2 += rx_p;
-                                f2 = ((u32)((x1 - x0) + l1) < (u32)(l1 * 2));
+                                x_overlap_flags = ((u32)((x1 - x0) + l1) < (u32)(l1 * 2));
                                 if ((u32)(dx_p + l2) < (u32)(l2 * 2)) {
-                                f2 |= 2;
+                                x_overlap_flags |= 2;
                             }
-                            if (f2 == 3) {
+                            if (x_overlap_flags == 3) {
                                 px = arg0->prev_x + b0->ox;
-                                f2 = ((u32)((x1 - px) + l1) < (u32)(l1 * 2));
+                                x_overlap_flags = ((u32)((x1 - px) + l1) < (u32)(l1 * 2));
                                 if ((u32)((x_p - px) + l2) < (u32)(l2 * 2)) {
-                                    f2 |= 2;
+                                    x_overlap_flags |= 2;
                                 }
-                                if (f2 != 3) {
+                                if (x_overlap_flags != 3) {
                                     col_clamp_omodel_z(arg0, b1, dz, dz_lim);
                                 }
                                 return;
                             }
-                            if (prev_flags == 0 && (f2 & 1)) {
+                            if (prev_flags == 0 && (x_overlap_flags & 1)) {
                                 col_clamp_omodel_z(arg0, b1, dz, dz_lim);
                                 return;
                             }
                             out_flags = 1;
-                            if (f2 == 1) {
+                            if (x_overlap_flags == 1) {
                                 col_clamp_omodel_x(arg0, pb, pb->x - x0, dx_lim);
                                 return;
                             }
@@ -1848,7 +1848,7 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
         }
     }
     if (((u32)dz << 1) & 1U) {
-        if (dz) { s32 t0, t1; f1 = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + f1; } else { s32 t0, t1; f2 = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + f2; }
+        if (dz) { s32 t0, t1; z_overlap_flags = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + z_overlap_flags; } else { s32 t0, t1; x_overlap_flags = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + x_overlap_flags; }
     }
     out_flags &= prev_flags ^ out_flags;
     if (out_flags & 1) {
@@ -2457,21 +2457,21 @@ void omodel_render_all(void) {
             g_t64rq_cur_draw_flags |= 2;
             if (obj->model_hdr != 0) {
                 OmodelUvScrollCfg *s364 = obj->uv_scroll_cfg;
-                s32 f2 = s364->scroll_flags;
+                s32 scroll_flags = s364->scroll_flags;
                 s32 delta = s364->scroll_speed;
                 s32 draw;
-                if ((f2 & 4) && i >= 2U) {
+                if ((scroll_flags & 4) && i >= 2U) {
                     obj->flags |= 0x80000;
                     continue;
                 }
-                if (f2 & 2) {
+                if (scroll_flags & 2) {
                     delta = -delta;
                 }
                 if (obj->uv_scroll_enabled != 0) {
                     s16 *p;
                     s32 n;
-                    f2 &= 1;
-                    p = (s16 *)(obj->vtx_buf + 8 + (f2 * 2));
+                    scroll_flags &= 1;
+                    p = (s16 *)(obj->vtx_buf + 8 + (scroll_flags * 2));
                     n = obj->model_hdr->mesh_hdr->prim->vtx_count;
                     while (1) {
                         s32 v0, v1, v2;

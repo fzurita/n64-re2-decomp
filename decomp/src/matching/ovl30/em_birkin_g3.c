@@ -3383,15 +3383,15 @@ void birkin_g3_spawn_part_fx_offset(BirkinG3PartFxOffsetWork *arg0, u8 arg1, u8 
     BirkinG3PartFxOffsetEntry *e;
     s32 ang;
     BirkinG3PartFxOffsetPart *p;
-    u8 f0;
+    u8 fx_flags;
     s32 id;
 
     e = &k_birkin_g3_esp_def_tbl[arg2];
     ang = (s16)actor_atan2_xz(arg0->x, arg0->z, g_player_actor.x, g_player_actor.z);
     p = &arg0->parts[arg1];
-    f0 = e->a;
-    id = f0 & 0x7F;
-    if (!(f0 & 0x80)) {
+    fx_flags = e->a;
+    id = fx_flags & 0x7F;
+    if (!(fx_flags & 0x80)) {
         sv.vx = p->world_x_lo + arg3->vx;
         sv.vy = p->world_y_lo + arg3->vy;
         sv.vz = p->world_z_lo + arg3->vz;

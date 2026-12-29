@@ -11,20 +11,20 @@ typedef struct {
 } LayerData;
 typedef struct {
     u8 pad[0x41C];
-    s32 f41C;
-    s32 f420;
-    s32 f424;
+    s32 mpeg2_flag;
+    s32 scalable_mode;
+    s32 q_scale_type;
     u8 pad2[8];
-    void *f430;
-    s32 f434;
-} S_80186c94;
+    void *priority_breakpoint;
+    s32 quantizer_scale;
+} MpegSliceLayer;
 typedef struct {
     u8 pad[0x1C];
     s32 intra[64];
     s32 non_intra[64];
     s32 chroma_intra[64];
     s32 chroma_non_intra[64];
-} LayerData_u10;
+} MpegQuantMatrixLayer;
 
 extern s32 g_mpeg_two_streams;
 extern s32 g_mpeg_base_layer;
@@ -221,12 +221,12 @@ void mpeg_picture_header(void) {
 void *mpeg_slice_header(void) {
     extern s32 mpeg_flush_buffer();
     extern void *mpeg_get_bits();
-    extern S_80186c94 *g_mpeg_cur_layer;
+    extern MpegSliceLayer *g_mpeg_cur_layer;
 
     s32 temp_a0;
     void *var_s1;
 
-    if (g_mpeg_cur_layer->f41C != 0) {
+    if (g_mpeg_cur_layer->mpeg2_flag != 0) {
         var_s1 = NULL;
         if (g_mpeg_vertical_size >= 0xAF1) {
             var_s1 = mpeg_get_bits(3);
@@ -234,15 +234,15 @@ void *mpeg_slice_header(void) {
     } else {
         var_s1 = NULL;
     }
-    if (g_mpeg_cur_layer->f420 == 1) {
-        g_mpeg_cur_layer->f430 = mpeg_get_bits(7);
+    if (g_mpeg_cur_layer->scalable_mode == 1) {
+        g_mpeg_cur_layer->priority_breakpoint = mpeg_get_bits(7);
     }
     temp_a0 = (s32) mpeg_get_bits(5);
     {
-        S_80186c94 *p = g_mpeg_cur_layer;
+        MpegSliceLayer *p = g_mpeg_cur_layer;
         s32 v;
-        if (p->f41C != 0) {
-            if (p->f424 != 0) {
+        if (p->mpeg2_flag != 0) {
+            if (p->q_scale_type != 0) {
                 v = k_mpeg_nonlinear_qscale[temp_a0];
             } else {
                 v = temp_a0 * 2;
@@ -250,7 +250,7 @@ void *mpeg_slice_header(void) {
         } else {
             v = temp_a0;
         }
-        p->f434 = v;
+        p->quantizer_scale = v;
     }
     if (mpeg_get_bits(1) != NULL) {
         mpeg_get_bits(1);
@@ -351,7 +351,7 @@ void mpeg_sequence_display_extension(void) {
 
 void mpeg_quant_matrix_extension(void) {
     extern s32 mpeg_get_bits(s32);
-    extern LayerData_u10 *g_mpeg_cur_layer;
+    extern MpegQuantMatrixLayer *g_mpeg_cur_layer;
 
     s32 i;
 

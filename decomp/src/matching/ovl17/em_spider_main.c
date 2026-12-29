@@ -3,34 +3,34 @@
 
 typedef struct {
     u8 pad00[0x19A60];
-    s32 f19A60;
-} GState;
+    s32 status_flags;
+} SpiderGameStatus;
 typedef struct {
     u8 pad00[4];
-    u8 f04;
+    u8 routine_0;
     u8 pad05[0x23];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x16E];
-    s8 f1A2;
+    s8 floor_idx;
     u8 pad1A3;
-    s32 f1A4;
+    s32 anim_data_ptr;
     u8 pad1A8[0x70];
-    s32 f218;
+    s32 parts_ptr;
     u8 pad21C[0x42];
-    s16 f25E;
+    s16 ground_y;
     u8 pad260[0x0F];
-    u8 f26F;
+    u8 damage_timer;
     u8 pad270[0x69];
-    u8 f2D9;
+    u8 attack_cooldown;
     u8 pad2DA;
-    u8 f2DB;
-} Work;
+    u8 in_water_flag;
+} SpiderWork;
 typedef struct {
     u8 pad0[0x19A3C];
-    s32 unk_19A3C;
-} GlobalC76B0;
+    s32 difficulty_flags;
+} SpiderGameConfig;
 typedef struct {
     s32 w[8];
 } Copy32;
@@ -73,18 +73,18 @@ typedef struct {
     s32 pos_z;
 } SpiderBaseWork;
 
-extern void (*k_spider_main_state_tbl[])(Work *, s32, s32);
+extern void (*k_spider_main_state_tbl[])(SpiderWork *, s32, s32);
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
 extern Copy32 k_spider_surface_hitbox_tbl[];
 extern void (*k_spider_surface_mode_tbl[])(void *, s32, s32);
 extern s32 k_spider_floor_state_tbl;
 
-extern void col_resolve_actor_all(Work *);
-extern void col_check_actor_bg(Work *, s32);
+extern void col_resolve_actor_all(SpiderWork *);
+extern void col_check_actor_bg(SpiderWork *, s32);
 extern s32 aot_get_water_height_at(s32, s32);
-extern void spider_update_blood_pool(Work *);
-extern void spider_update_spark_fx(Work *);
+extern void spider_update_blood_pool(SpiderWork *);
+extern void spider_update_spark_fx(SpiderWork *);
 extern s32 actor_rand_u8(void);
 extern s32 shadow_alloc_slot();
 extern s32 em_util_find_active_by_type();
@@ -94,34 +94,34 @@ extern s32 spider_find_adjacent_wall();
 extern s32 spider_select_target();
 extern s32 spider_set_height_aim_flags();
 
-void spider_update(Work *arg0) {
-    extern GState g_game_state;
+void spider_update(SpiderWork *arg0) {
+    extern SpiderGameStatus g_game_state;
 
-    if (!(g_game_state.f19A60 & 0x20000000)) {
-        if (arg0->f26F & 0x7F) {
-            arg0->f26F--;
+    if (!(g_game_state.status_flags & 0x20000000)) {
+        if (arg0->damage_timer & 0x7F) {
+            arg0->damage_timer--;
         }
-        if (arg0->f2D9 != 0) {
-            arg0->f2D9--;
+        if (arg0->attack_cooldown != 0) {
+            arg0->attack_cooldown--;
         }
-        k_spider_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
-        arg0->f1A2 = -arg0->f2C / 1800;
+        k_spider_main_state_tbl[arg0->routine_0](arg0, arg0->anim_data_ptr, arg0->parts_ptr);
+        arg0->floor_idx = -arg0->pos_y / 1800;
         col_resolve_actor_all(arg0);
         col_check_actor_bg(arg0, 0x600);
         spider_update_blood_pool(arg0);
         spider_update_spark_fx(arg0);
-    } else if (arg0->f2DB != 0) {
-        s32 y = aot_get_water_height_at(arg0->f28, arg0->f30) + 0x46;
-        if (y < arg0->f25E) {
-            arg0->f2C = y;
+    } else if (arg0->in_water_flag != 0) {
+        s32 y = aot_get_water_height_at(arg0->pos_x, arg0->pos_z) + 0x46;
+        if (y < arg0->ground_y) {
+            arg0->pos_y = y;
         } else {
-            arg0->f2C = arg0->f25E;
+            arg0->pos_y = arg0->ground_y;
         }
     }
 }
 
 void spider_init(void *arg0, s32 arg1, s32 arg2) {
-    extern GlobalC76B0 g_game_state;
+    extern SpiderGameConfig g_game_state;
 
     s32 s0;
     u32 i;
@@ -135,7 +135,7 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
     {
         s32 hp;
         SpiderClearSlot *q;
-        if (g_game_state.unk_19A3C & 0x20) {
+        if (g_game_state.difficulty_flags & 0x20) {
             hp = k_spider_hp_easy_tbl[actor_rand_u8() & 0xF] + s0;
         } else {
             hp = k_spider_hp_normal_tbl[actor_rand_u8() & 0xF] + s0;

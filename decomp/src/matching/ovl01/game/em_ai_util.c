@@ -13,74 +13,74 @@ typedef struct {
 } VECTOR;
 typedef struct {
     u8 pad0[0x1A4];
-    s32 f1A4;
+    s32 anim_bank_a;
     u8 pad1[0x40];
-    u8 f1E8;
-    s8 f1E9;
-    s8 f1EA;
+    u8 anim_id;
+    s8 anim_frame;
+    s8 anim_blend;
     u8 pad2[0x2D];
-    s32 f218;
-} Arg36c68;
+    s32 anim_bank_b;
+} EmAnimMoveActor;
 typedef struct {
     u8 pad0[0x1A4];
-    s32 f1A4;
+    s32 anim_bank_a;
     u8 pad1[0x40];
-    u8 f1E8;
-    s8 f1E9;
-    s8 f1EA;
+    u8 anim_id;
+    s8 anim_frame;
+    s8 anim_blend;
     u8 pad2[0x2D];
-    s32 f218;
-} Arg36d14;
+    s32 anim_bank_b;
+} EmAnimSurfaceActor;
 typedef struct {
-    s32 f0;
+    s32 flags;
     u8 pad4[4];
-    u8 f8;
-} Ent36ed8;
+    u8 actor_id;
+} EmActorEntry;
 typedef struct {
     u8 pad[0x1828C];
-    Ent36ed8 **f1828C;
-} S_800c76b0;
+    EmActorEntry **actor_list_end;
+} EmUtilGameState;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u11;
+} EmVec3sPadded;
 typedef struct {
     u8 pad0[0x2A];
-    s16 f2A;
+    s16 pos_x_lo;
     u8 pad2C[2];
-    s16 f2E;
+    s16 pos_y_lo;
     u8 pad30[2];
-    s16 f32;
+    s16 pos_z_lo;
     u8 pad34[0x32];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[8];
-    s32 f70;
-} Obj36f64;
+    s32 surface_mtx;
+} EmSurfaceTurnActor;
 typedef struct {
     u8 pad0[2];
-    s16 f02;
+    s16 pos_x_lo;
     u8 pad04[2];
-    s16 f06;
+    s16 pos_y_lo;
     u8 pad08[2];
-    s16 f0A;
-} Arg136f64;
+    s16 pos_z_lo;
+} EmTargetPosLo;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u12;
+} EmYawVec3sPadded;
 typedef struct {
     u8 pad0[0x66];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[8];
-    s32 f70;
-} S_arg0;
+    s32 surface_mtx;
+} EmSurfaceYawActor;
 
-extern S_800c76b0 g_game_state;
-extern Ent36ed8 *g_actor_ptr_list[];
+extern EmUtilGameState g_game_state;
+extern EmActorEntry *g_actor_ptr_list[];
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
 extern void actor_apply_surface_vel(void *, s32, s32);
@@ -152,35 +152,35 @@ void em_util_reset_anim_on_state(void *arg0, s32 arg1) {
     }
 }
 
-s32 em_util_step_anim_move_xz(Arg36c68 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 em_util_step_anim_move_xz(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void actor_apply_local_vel_xz(void *, s32);
     extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, u32);
 
-    if (arg0->f1E8 != arg1) {
-        arg0->f1E8 = arg1;
-        arg0->f1E9 = 0;
-        arg0->f1EA = arg2;
+    if (arg0->anim_id != arg1) {
+        arg0->anim_id = arg1;
+        arg0->anim_frame = 0;
+        arg0->anim_blend = arg2;
     }
-    actor_extract_anim_root_delta(arg0, arg0->f1A4, arg0->f218, 0);
-    if (skelanim_step_euler_keyframe(arg0, arg0->f1A4, arg0->f218, (0x1000U / (u32)(arg2 + 1)) | (arg3 << 16)) == 0) {
+    actor_extract_anim_root_delta(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0);
+    if (skelanim_step_euler_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, (0x1000U / (u32)(arg2 + 1)) | (arg3 << 16)) == 0) {
         actor_apply_local_vel_xz(arg0, 0);
         return 0;
     }
     return 1;
 }
 
-s32 em_util_step_anim_move_surface(Arg36d14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
     extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, u32);
 
-    if (arg0->f1E8 != arg1) {
-        arg0->f1E8 = arg1;
-        arg0->f1E9 = 0;
-        arg0->f1EA = arg2;
+    if (arg0->anim_id != arg1) {
+        arg0->anim_id = arg1;
+        arg0->anim_frame = 0;
+        arg0->anim_blend = arg2;
     }
-    actor_extract_anim_root_delta(arg0, arg0->f1A4, arg0->f218, 0);
-    if (skelanim_step_mtx_keyframe(arg0, arg0->f1A4, arg0->f218, (0x1000U / (u32)(arg2 + 1)) | (arg3 << 16)) == 0) {
+    actor_extract_anim_root_delta(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0);
+    if (skelanim_step_mtx_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, (0x1000U / (u32)(arg2 + 1)) | (arg3 << 16)) == 0) {
         actor_apply_surface_vel(arg0, 0, 0);
         return 0;
     }
@@ -225,13 +225,13 @@ s32 em_util_classify_range_4(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     return 3;
 }
 
-s32 em_util_find_active_by_type(Ent36ed8 *arg0, Ent36ed8 **arg1, s32 arg2, s32 arg3) {
-    Ent36ed8 **p;
+s32 em_util_find_active_by_type(EmActorEntry *arg0, EmActorEntry **arg1, s32 arg2, s32 arg3) {
+    EmActorEntry **p;
     s32 count = 0;
 
-    for (p = g_actor_ptr_list; p != g_game_state.f1828C; p++) {
-        Ent36ed8 *e = *p;
-        if ((e->f0 & 1) && e->f8 == arg2 && e != arg0) {
+    for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
+        EmActorEntry *e = *p;
+        if ((e->flags & 1) && e->actor_id == arg2 && e != arg0) {
             count++;
             if (arg1 != NULL && arg3 != 0) {
                 *arg1++ = e;
@@ -242,64 +242,64 @@ s32 em_util_find_active_by_type(Ent36ed8 *arg0, Ent36ed8 **arg1, s32 arg2, s32 a
     return count;
 }
 
-void em_util_turn_surface_to_pos(Obj36f64 *arg0, Arg136f64 *arg1, s16 arg2) {
+void em_util_turn_surface_to_pos(EmSurfaceTurnActor *arg0, EmTargetPosLo *arg1, s16 arg2) {
     extern s16 actor_atan2_xz(s32, s32, s32, s32);
-    extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR_u11 *, SVECTOR_u11 *);
-    extern SVECTOR_u11 k_em_util_forward_vec;
+    extern void camutil_rotate_vec_y_mtx(s32, s32, EmVec3sPadded *, EmVec3sPadded *);
+    extern EmVec3sPadded k_em_util_forward_vec;
 
-    SVECTOR_u11 sv;
+    EmVec3sPadded sv;
     s32 diff;
     s32 ang;
 
     sv = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &sv, &sv);
-    switch (sca_get_dominant_face(arg0->f70)) {
+    camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->surface_mtx, &sv, &sv);
+    switch (sca_get_dominant_face(arg0->surface_mtx)) {
     case 0:
-        diff = actor_atan2_xz(arg0->f2A, arg0->f32, arg1->f02, arg1->f0A);
+        diff = actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, arg1->pos_x_lo, arg1->pos_z_lo);
         diff -= actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
     case 1:
-        diff = -actor_atan2_xz(arg0->f2A, arg0->f32, arg1->f02, arg1->f0A);
+        diff = -actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, arg1->pos_x_lo, arg1->pos_z_lo);
         diff += actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
     case 2:
-        diff = actor_atan2_xz(arg0->f32, arg0->f2E, arg1->f0A, arg1->f06);
+        diff = actor_atan2_xz(arg0->pos_z_lo, arg0->pos_y_lo, arg1->pos_z_lo, arg1->pos_y_lo);
         diff -= actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
     case 3:
-        diff = -actor_atan2_xz(arg0->f32, arg0->f2E, arg1->f0A, arg1->f06);
+        diff = -actor_atan2_xz(arg0->pos_z_lo, arg0->pos_y_lo, arg1->pos_z_lo, arg1->pos_y_lo);
         diff += actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
     case 4:
-        diff = actor_atan2_xz(arg0->f2E, arg0->f2A, arg1->f06, arg1->f02);
+        diff = actor_atan2_xz(arg0->pos_y_lo, arg0->pos_x_lo, arg1->pos_y_lo, arg1->pos_x_lo);
         diff -= actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
     case 5:
-        diff = -actor_atan2_xz(arg0->f2E, arg0->f2A, arg1->f06, arg1->f02);
+        diff = -actor_atan2_xz(arg0->pos_y_lo, arg0->pos_x_lo, arg1->pos_y_lo, arg1->pos_x_lo);
         diff += actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
     }
     ang = (diff + arg2) & 0xFFF;
     if (ang >= arg2 * 2) {
         if (ang < 0x801) {
-            arg0->f66 += arg2;
+            arg0->rot_y += arg2;
         } else {
-            arg0->f66 -= arg2;
+            arg0->rot_y -= arg2;
         }
     }
 }
 
-void em_util_turn_surface_to_yaw(S_arg0 *arg0, s32 arg1, s16 arg2) {
+void em_util_turn_surface_to_yaw(EmSurfaceYawActor *arg0, s32 arg1, s16 arg2) {
     extern s16 actor_atan2_xz(s32, s32, s32, s32);
-    extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR_u12 *, SVECTOR_u12 *);
-    extern SVECTOR_u12 k_em_util_forward_vec;
+    extern void camutil_rotate_vec_y_mtx(s32, s32, EmYawVec3sPadded *, EmYawVec3sPadded *);
+    extern EmYawVec3sPadded k_em_util_forward_vec;
 
-    SVECTOR_u12 vec;
+    EmYawVec3sPadded vec;
     s32 diff;
 
     vec = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &vec, &vec);
-    switch (sca_get_dominant_face(arg0->f70)) {
+    camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->surface_mtx, &vec, &vec);
+    switch (sca_get_dominant_face(arg0->surface_mtx)) {
     case 0:
         arg1 -= actor_atan2_xz(0, 0, vec.vx, vec.vz);
         break;
@@ -322,9 +322,9 @@ void em_util_turn_surface_to_yaw(S_arg0 *arg0, s32 arg1, s16 arg2) {
     diff = (arg1 + arg2) & 0xFFF;
     if (diff >= arg2 * 2) {
         if (diff < 0x801) {
-            arg0->f66 += arg2;
+            arg0->rot_y += arg2;
         } else {
-            arg0->f66 -= arg2;
+            arg0->rot_y -= arg2;
         }
     }
 }

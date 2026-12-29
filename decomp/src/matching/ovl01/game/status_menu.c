@@ -35,10 +35,10 @@ typedef struct {
     s16 d;
 } StatMenuVramRect;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 id;
+    u8 qty;
+    u8 flag;
+    u8 pad;
 } ItemSlot;
 typedef struct {
     u8 pad0[0x19A5C];
@@ -51,10 +51,10 @@ typedef struct {
     u8 equipped_slot;
 } StatMenuEquipSlotView;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 id;
+    u8 qty;
+    u8 flag;
+    u8 pad;
 } InvSlot;
 typedef struct {
     u8 pad0[0x21818];
@@ -67,10 +67,10 @@ typedef struct {
     s16 ammo_burst_cnt;
 } StatMenuBurstAmmoView;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 id;
+    u8 qty;
+    u8 flag;
+    u8 pad;
 } StatMenuReloadInvItem;
 typedef struct {
     u8 pad[0x21818];
@@ -78,22 +78,22 @@ typedef struct {
 } StatMenuCanReloadGameView;
 typedef struct {
     u8 pad[8];
-    u8 f8;
-    u8 f9;
-    u8 fa;
+    u8 equipped_slot;
+    u8 equip_reserved;
+    u8 equipped_weapon_id;
 } StatMenuCanReloadWorkView;
 typedef struct {
-    s32 f0;
-    u8 *f4;
+    s32 attr_word;
+    u8 *ammo_item_id_ptr;
 } StatMenuItemAttrView;
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } StatMenuReloadSlot;
+typedef struct { u8 id; u8 qty; u8 flag; u8 pad; } StatMenuReloadSlot;
 typedef struct { u8 pad0[0x21818]; StatMenuReloadSlot inv_slots[16]; } StatMenuReloadGameView;
-typedef struct { u8 f0; u8 pad1[3]; u8 *f4; } StatMenuReloadAttrEntry;
+typedef struct { u8 clip_size; u8 pad1[3]; u8 *ammo_item_id_ptr; } StatMenuReloadAttrEntry;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 id;
+    u8 qty;
+    u8 flag;
+    u8 pad;
 } StatMenuCombineSlot;
 typedef struct {
     u8 pad0[0x21818];
@@ -101,8 +101,8 @@ typedef struct {
 } StatMenuCombineGameView;
 typedef struct {
     u8 pad0[0xC];
-    u8 fC;
-    u8 fD;
+    u8 cursor_slot;
+    u8 selected_slot;
     u8 padE[0xE];
     s8 combine_src_dx;
     s8 combine_src_dy;
@@ -181,25 +181,25 @@ typedef struct {
 } StatMenuItemGridGameView;
 typedef struct {
     u8 pad0;
-    s8 f1;
-    u8 f2;
-    u8 f3;
-    s8 f4;
+    s8 menu_mode;
+    u8 grid_state;
+    u8 action_step;
+    s8 use_step;
     u8 pad5[7];
-    u8 fC;
-    u8 fD;
+    u8 cursor_slot;
+    u8 selected_slot;
     u8 padE;
-    u8 fF;
+    u8 action_cursor;
     u8 pad10[6];
     u8 can_close;
     u8 pad17[0x31];
     u16 submenu_slide_x;
 } StatMenuItemGridWorkView;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 id;
+    u8 qty;
+    u8 flag;
+    u8 pad;
 } StatMenuUseInvSlot;
 typedef struct {
     u8 pad0[0x19C70];
@@ -221,19 +221,19 @@ typedef struct {
     u8 msg_status_flags;
 } StatMenuMsgWorkView;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 fB;
-    u8 fC;
+    u8 active_flag;
+    u8 menu_mode;
+    u8 grid_state;
+    u8 action_step;
+    u8 use_step;
+    u8 sub_step_a;
+    u8 sub_step_b;
+    u8 sub_step_c;
+    u8 equipped_slot;
+    u8 equip_reserved;
+    u8 equipped_weapon_id;
+    u8 equip_sub_flag;
+    u8 cursor_slot;
     u8 padD[9];
     u8 can_close;
     u8 pad17[0x4B];
@@ -385,11 +385,11 @@ s32 statmenu_has_weapon_ammo(s32 arg0) {
     if (arg0 == 18 && bitflag_test(&g_inf_ammo_weapon_flags, 18) != 0) {
         g_game_state.game_flags |= 0x800000;
     }
-    if (arg0 == 15 && g_game_state.items[g_stat_work.equipped_slot].f1 == 0xFF) {
+    if (arg0 == 15 && g_game_state.items[g_stat_work.equipped_slot].qty == 0xFF) {
         g_game_state.game_flags |= 0x800000;
         return 1;
     }
-    if (arg0 == 17 && g_game_state.items[g_stat_work.equipped_slot].f1 == 0xFF) {
+    if (arg0 == 17 && g_game_state.items[g_stat_work.equipped_slot].qty == 0xFF) {
         g_game_state.game_flags |= 0x800000;
         return 1;
     }
@@ -400,14 +400,14 @@ s32 statmenu_has_weapon_ammo(s32 arg0) {
     }
     if (arg0 == 14) {
         if (g_stat_work.equipped_slot != 0x80) {
-            if (g_game_state.items[g_stat_work.equipped_slot].f1 >= 5) {
+            if (g_game_state.items[g_stat_work.equipped_slot].qty >= 5) {
                 return 1;
             }
         }
         return 0;
     }
     if (g_stat_work.equipped_slot != 0x80) {
-        if (g_game_state.items[g_stat_work.equipped_slot].f1 != 0) {
+        if (g_game_state.items[g_stat_work.equipped_slot].qty != 0) {
             return 1;
         }
     }
@@ -421,7 +421,7 @@ s32 statmenu_consume_weapon_ammo(s32 arg0, s32 arg1) {
     extern StatMenuBurstAmmoView g_stat_work;
 
     u32 idx = g_stat_work.equipped_slot;
-    u32 cur = g_game_state.inv_slots[idx].f1;
+    u32 cur = g_game_state.inv_slots[idx].qty;
 
     if (bitflag_test(&g_inf_ammo_weapon_flags, arg0) != 0) {
         return 1;
@@ -473,8 +473,8 @@ u32 statmenu_can_reload_equipped(void) {
     extern StatMenuCanReloadWorkView g_stat_work;
     extern StatMenuItemAttrView g_stat_item_attr_tbl[];
 
-    s32 res = statcore_find_item_slot(*g_stat_item_attr_tbl[g_game_state.items[g_stat_work.f8].f0].f4);
-    if (g_stat_work.fa == 0x11) {
+    s32 res = statcore_find_item_slot(*g_stat_item_attr_tbl[g_game_state.items[g_stat_work.equipped_slot].id].ammo_item_id_ptr);
+    if (g_stat_work.equipped_weapon_id == 0x11) {
         return 0;
     }
     return ~(u32)res >> 31;
@@ -487,17 +487,17 @@ void statmenu_reload_equipped_weapon(void) {
 
     StatMenuReloadAttrEntry *tbl = g_stat_item_attr_tbl;
     StatMenuReloadGameView *g = &g_game_state;
-    StatMenuReloadAttrEntry *item = &tbl[g->inv_slots[g_stat_work_equipped_slot].f0];
-    u32 amt = item->f0;
-    s32 slot = statcore_find_item_slot(*item->f4);
-    if (amt < g->inv_slots[slot].f1) {
-        g->inv_slots[slot].f1 -= amt;
+    StatMenuReloadAttrEntry *item = &tbl[g->inv_slots[g_stat_work_equipped_slot].id];
+    u32 amt = item->clip_size;
+    s32 slot = statcore_find_item_slot(*item->ammo_item_id_ptr);
+    if (amt < g->inv_slots[slot].qty) {
+        g->inv_slots[slot].qty -= amt;
     } else {
-        amt = g->inv_slots[slot].f1;
-        g->inv_slots[slot].f0 = 0;
+        amt = g->inv_slots[slot].qty;
+        g->inv_slots[slot].id = 0;
         statcore_compact_inventory();
     }
-    statcore_set_inv_slot_qty(g_stat_work_equipped_slot, g_game_state.inv_slots[g_stat_work_equipped_slot].f1 + amt);
+    statcore_set_inv_slot_qty(g_stat_work_equipped_slot, g_game_state.inv_slots[g_stat_work_equipped_slot].qty + amt);
 }
 
 void statmenu_calc_combine_cursor_step(s32 arg0) {
@@ -509,12 +509,12 @@ void statmenu_calc_combine_cursor_step(s32 arg0) {
     u32 a, b;
 
     if (arg0 != 0) {
-        a = p->fD;
-        flag = g_game_state.items[a].f2;
-        if (p->fC & 1) {
+        a = p->selected_slot;
+        flag = g_game_state.items[a].flag;
+        if (p->cursor_slot & 1) {
             if (flag != 0) {
                 p->combine_src_dx = -2;
-            } else if (p->fD & 1) {
+            } else if (p->selected_slot & 1) {
                 p->combine_src_dx = 0;
             } else {
                 p->combine_src_dx = -4;
@@ -522,26 +522,26 @@ void statmenu_calc_combine_cursor_step(s32 arg0) {
         } else {
             if (flag != 0) {
                 p->combine_src_dx = 2;
-            } else if (p->fD & 1) {
+            } else if (p->selected_slot & 1) {
                 p->combine_src_dx = 4;
             } else {
                 p->combine_src_dx = 0;
             }
         }
-        b = p->fC;
-        do { a = p->fD; } while (0);
+        b = p->cursor_slot;
+        do { a = p->selected_slot; } while (0);
         p->combine_src_dy = ((a >> 1) - (b >> 1)) * 3;
     } else {
-        flag = g_game_state.items[p->fC].f2;
-        if (p->fC & 1) {
+        flag = g_game_state.items[p->cursor_slot].flag;
+        if (p->cursor_slot & 1) {
             if (flag != 0) {
-                if (p->fD & 1) {
+                if (p->selected_slot & 1) {
                     p->combine_dst_dx = -2;
                 } else {
                     p->combine_dst_dx = 2;
                 }
             } else {
-                if (p->fD & 1) {
+                if (p->selected_slot & 1) {
                     p->combine_dst_dx = 0;
                 } else {
                     p->combine_dst_dx = 4;
@@ -549,21 +549,21 @@ void statmenu_calc_combine_cursor_step(s32 arg0) {
             }
         } else {
             if (flag != 0) {
-                if (p->fD & 1) {
+                if (p->selected_slot & 1) {
                     p->combine_dst_dx = -2;
                 } else {
                     p->combine_dst_dx = 2;
                 }
             } else {
-                if (p->fD & 1) {
+                if (p->selected_slot & 1) {
                     p->combine_dst_dx = -4;
                 } else {
                     p->combine_dst_dx = 0;
                 }
             }
         }
-        a = p->fC;
-        b = p->fD;
+        a = p->cursor_slot;
+        b = p->selected_slot;
         p->combine_dst_dy = ((a >> 1) - (b >> 1)) * 3;
     }
 }
@@ -756,55 +756,55 @@ void statmenu_handle_item_grid(void) {
     StatMenuItemGridGameView *g = &g_game_state;
     s32 old_c;
 
-    switch (m->f2) {
+    switch (m->grid_state) {
         case 0:
-            old_c = m->fC;
+            old_c = m->cursor_slot;
             m->can_close = 1;
             if (g_game_state.sys_flags < 0) {
-                if ((g->pad_repeat & 0x2000) && (m->fC < g->inv_capacity - 1)) {
-                    if (g->inv[m->fC].flag == 1) {
-                        m->fC++;
+                if ((g->pad_repeat & 0x2000) && (m->cursor_slot < g->inv_capacity - 1)) {
+                    if (g->inv[m->cursor_slot].flag == 1) {
+                        m->cursor_slot++;
                     }
-                    m->fC++;
+                    m->cursor_slot++;
                 }
                 if (g->pad_repeat & 0x8000) {
-                    if ((m->fC != 0) && (m->fC != 0xA)) {
-                        if (g->inv[m->fC].flag == 2) {
-                            if (m->fC == 1) {
-                                m->fC++;
+                    if ((m->cursor_slot != 0) && (m->cursor_slot != 0xA)) {
+                        if (g->inv[m->cursor_slot].flag == 2) {
+                            if (m->cursor_slot == 1) {
+                                m->cursor_slot++;
                             } else {
-                                m->fC--;
+                                m->cursor_slot--;
                             }
                         }
-                        m->fC--;
+                        m->cursor_slot--;
                     }
                 }
                 if (g->pad_repeat & 0x4000) {
-                    if (m->fC < g->inv_capacity - 2) {
-                        m->fC += 2;
-                    } else if (m->fC == 0xA) {
-                        m->fC = 1;
+                    if (m->cursor_slot < g->inv_capacity - 2) {
+                        m->cursor_slot += 2;
+                    } else if (m->cursor_slot == 0xA) {
+                        m->cursor_slot = 1;
                     }
                 }
                 if (g->pad_repeat & 0x1000) {
-                    if (m->fC == 0xA) {
-                        m->f1 = 2;
+                    if (m->cursor_slot == 0xA) {
+                        m->menu_mode = 2;
                         sndmgr_queue_sfx_3d(0x04050000, 0);
                         goto case0_end;
-                    } else if (m->fC >= 2U) {
-                        m->fC -= 2;
+                    } else if (m->cursor_slot >= 2U) {
+                        m->cursor_slot -= 2;
                     } else {
-                        m->fC = 0xA;
+                        m->cursor_slot = 0xA;
                     }
                 }
-                if (old_c != m->fC) {
+                if (old_c != m->cursor_slot) {
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
-            if ((g->pad_trg & 0x1000) && g->inv[m->fC].id != 0) {
+            if ((g->pad_trg & 0x1000) && g->inv[m->cursor_slot].id != 0) {
                 u8 id;
                 g_statmenu_action_menu_open = 0;
-                id = g->inv[m->fC].id;
+                id = g->inv[m->cursor_slot].id;
                 if (id < 0x14U) {
                     if (id == 4) {
                         s32 has = bitflag_test(&g_common_flags, 0x7E) != 0;
@@ -817,52 +817,52 @@ void statmenu_handle_item_grid(void) {
                     statdraw_init_action_submenu(0, 0);
                 }
                 sndmgr_queue_sfx_3d(0x04060000, 0);
-                m->f2 = 3;
-                m->f3 = 0;
+                m->grid_state = 3;
+                m->action_step = 0;
                 m->submenu_slide_x += 0x41;
             } else if (g->pad_trg & 0x2000) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                m->f1 = 2;
+                m->menu_mode = 2;
             } else if (g_game_state.pad_trg & 0x4000) {
                 if (g_stat_work.can_close == 1) {
                     sndmgr_queue_sfx_3d(0x04050000, 0);
-                    g_stat_work.f1 = 0;
+                    g_stat_work.menu_mode = 0;
                 }
             }
 case0_end:
-            statcore_draw_item_name(0x10, 0xAF, 2, g->inv[m->fC].id);
+            statcore_draw_item_name(0x10, 0xAF, 2, g->inv[m->cursor_slot].id);
             break;
         case 1:
             m->can_close = 1;
             if (g_game_state.sys_flags < 0) {
                 if (g_statmenu_action_menu_open != 0) {
                     if (g->pad_repeat & 0x4000) {
-                        if (m->fF == 0) {
-                            m->fF = 3;
+                        if (m->action_cursor == 0) {
+                            m->action_cursor = 3;
                         } else {
-                            m->fF--;
+                            m->action_cursor--;
                         }
                     }
                     if (g->pad_repeat & 0x1000) {
-                        if (m->fF == 3) {
-                            m->fF = 0;
+                        if (m->action_cursor == 3) {
+                            m->action_cursor = 0;
                         } else {
-                            m->fF++;
+                            m->action_cursor++;
                         }
                     }
                 } else {
                     if (g->pad_repeat & 0x4000) {
-                        if (m->fF == 1) {
-                            m->fF = 3;
+                        if (m->action_cursor == 1) {
+                            m->action_cursor = 3;
                         } else {
-                            m->fF--;
+                            m->action_cursor--;
                         }
                     }
                     if (g->pad_repeat & 0x1000) {
-                        if (m->fF == 3) {
-                            m->fF = 1;
+                        if (m->action_cursor == 3) {
+                            m->action_cursor = 1;
                         } else {
-                            m->fF++;
+                            m->action_cursor++;
                         }
                     }
                 }
@@ -871,21 +871,21 @@ case0_end:
                 }
             }
             if (g->pad_trg & 0x1000) {
-                m->f2 = 2;
-                m->f4 = 0;
-                m->f3 = m->fF;
-                m->fD = m->fC;
+                m->grid_state = 2;
+                m->use_step = 0;
+                m->action_step = m->action_cursor;
+                m->selected_slot = m->cursor_slot;
                 sndmgr_queue_sfx_3d(0x04060000, 0);
             } else if (g->pad_trg & 0x2000) {
-                m->f2 = 4;
-                m->f3 = 0;
+                m->grid_state = 4;
+                m->action_step = 0;
                 sndmgr_queue_sfx_3d(0x04050000, 0);
             }
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
         case 2:
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
-            switch (m->f3) {
+            switch (m->action_step) {
                 case 0: {
                     s32 v;
                     if (bitflag_test(&g_common_flags, 0x7E) != 0) {
@@ -896,9 +896,9 @@ case0_end:
                         v = 2;
                     }
                     statdraw_init_action_submenu(v | 1, 1);
-                    m->fF = 0;
-                    m->f2 = 1;
-                    m->f3 = 0;
+                    m->action_cursor = 0;
+                    m->grid_state = 1;
+                    m->action_step = 0;
                     break;
                 }
                 case 1:
@@ -913,23 +913,23 @@ case0_end:
             }
             break;
         case 3:
-            if (m->f3++ >= 4U) {
-                m->f2 = 1;
-                m->f3 = 0;
+            if (m->action_step++ >= 4U) {
+                m->grid_state = 1;
+                m->action_step = 0;
             }
             m->submenu_slide_x -= 0xD;
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
         case 4:
-            if (m->f3++ >= 4U) {
-                m->f2 = 0;
-                m->f3 = 0;
+            if (m->action_step++ >= 4U) {
+                m->grid_state = 0;
+                m->action_step = 0;
             }
             m->submenu_slide_x += 0xD;
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
     }
-    statdraw_render_primary_cursor(g->inv[m->fC].flag);
+    statdraw_render_primary_cursor(g->inv[m->cursor_slot].flag);
 }
 
 void statmenu_handle_use_or_equip(void) {
@@ -942,27 +942,27 @@ void statmenu_handle_use_or_equip(void) {
     s16 heal;
 
     bf->can_close = 0;
-    if (g->slots[bf->fC].f0 < 20) {
-        bf->f2 = 4;
-        bf->f3 = 0;
-        if (bf->f8 == bf->fC) {
-            bf->f8 = 0x80;
-            bf->fA = 0;
+    if (g->slots[bf->cursor_slot].id < 20) {
+        bf->grid_state = 4;
+        bf->action_step = 0;
+        if (bf->equipped_slot == bf->cursor_slot) {
+            bf->equipped_slot = 0x80;
+            bf->equipped_weapon_id = 0;
         } else {
-            bf->f8 = bf->fC;
-            bf->fA = g->slots[bf->fC].f0;
+            bf->equipped_slot = bf->cursor_slot;
+            bf->equipped_weapon_id = g->slots[bf->cursor_slot].id;
         }
         return;
     }
 
-    switch (bf->f4) {
+    switch (bf->use_step) {
         case 0:
-            if (g->slots[bf->fC].f0 < 30) {
+            if (g->slots[bf->cursor_slot].id < 30) {
                 msg_open_dialogue(0x00AF0010, 0xE400, 5, 0);
-                bf->f4 = 1;
+                bf->use_step = 1;
                 break;
             }
-            switch (g->slots[bf->fC].f0) {
+            switch (g->slots[bf->cursor_slot].id) {
                 case 35:
                     g->spray_use_count++;
                     bf->pending_heal_hp = g->pl_max_hp;
@@ -1002,37 +1002,37 @@ void statmenu_handle_use_or_equip(void) {
                 default:
                     goto do_default;
             }
-            bf->f4 = 4;
+            bf->use_step = 4;
             break;
         do_default:
-            if (bitflag_test(&g_item_equip_flags, g->slots[bf->fC].f0) != 0) {
-                bf->f4 = 3;
+            if (bitflag_test(&g_item_equip_flags, g->slots[bf->cursor_slot].id) != 0) {
+                bf->use_step = 3;
             } else {
                 msg_open_dialogue(0x00AF0010, 0xE400, 7, 0);
-                bf->f4 = 1;
+                bf->use_step = 1;
             }
             break;
         case 1:
             if (!(g_msg_work.msg_status_flags & 0x80)) {
-                bf->f2 = 4;
-                bf->f3 = 0;
+                bf->grid_state = 4;
+                bf->action_step = 0;
             }
             break;
         case 2:
-            statcore_set_inv_slot(bf->fC, 0, 0, 0);
-            { u32 c = bf->fC; statmenu_clear_inv_icon_tile((c >> 1) + c); }
-            bf->f3 = 1;
-            bf->f4 = 2;
-            bf->f6 = 0;
-            bf->f5 = 0;
+            statcore_set_inv_slot(bf->cursor_slot, 0, 0, 0);
+            { u32 c = bf->cursor_slot; statmenu_clear_inv_icon_tile((c >> 1) + c); }
+            bf->action_step = 1;
+            bf->use_step = 2;
+            bf->sub_step_b = 0;
+            bf->sub_step_a = 0;
             break;
         case 3:
-            g->used_key_item_id = g->slots[bf->fC].f0;
-            bf->f1 = 0;
+            g->used_key_item_id = g->slots[bf->cursor_slot].id;
+            bf->menu_mode = 0;
             break;
         case 4:
             if (bf->heal_fx_type == 0) {
-                bf->f4 = 2;
+                bf->use_step = 2;
                 g->pl_status_flags &= ~0x1000;
                 g->pl_hp += bf->pending_heal_hp;
                 if (g->pl_hp >= g->pl_max_hp) {

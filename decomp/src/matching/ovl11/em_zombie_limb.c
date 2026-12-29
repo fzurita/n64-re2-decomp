@@ -14,54 +14,54 @@ typedef struct {
 } MATRIX;
 
 typedef struct {
-    u32 f00;
+    u32 flags;
     u8 pad04[0x4];
-    u8 f08[0x14];
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    s16 f28;
-    s16 f2A;
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    s16 f32;
+    u8 local_mtx[0x14];
+    s32 trans_x;
+    s32 trans_y;
+    s32 trans_z;
+    s16 fly_yaw;
+    s16 fly_pitch;
+    s16 fly_speed;
+    s16 fly_roll;
+    s16 spin_yaw;
+    s16 spin_rate;
     u8 pad34[0x4];
-    u8 f38[0x2C];
-    void *f64;
+    u8 world_mtx[0x2C];
+    void *parent_mtx;
     u8 pad68[0xA9];
-    u8 f111;
+    u8 detach_timer;
     u8 pad112[0xC];
-    s16 f11E;
+    s16 detach_vel;
     u8 pad120[0xC];
-    void *f12C;
-    u32 f130;
-    u32 f134;
+    void *parent_part;
+    u32 dissolve_rate;
+    u32 dissolve_color;
     u8 pad138[0x40];
-} Part;
+} ZombieLimbPart;
 
 typedef struct {
-    u32 f00;
+    u32 flags;
     u8 pad04[0x62];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[0x1CC];
-    Part *f234;
+    ZombieLimbPart *parts;
     u8 pad238[0x9F];
-    u8 f2D7;
-    u8 f2D8;
-    u8 f2D9;
+    u8 arm_timer;
+    u8 arm_state;
+    u8 arm_side;
     u8 pad2DA[0x2];
-    s16 f2DC;
-    s16 f2DE;
-    s16 f2E0;
-} Work;
+    s16 anchor_dx;
+    s16 anchor_dy;
+    s16 anchor_dz;
+} ZombieLimbActor;
 
 typedef struct {
     u8 pad0[0x19AE6];
-    u16 f19AE6;
+    u16 player_rot_y;
     u8 pad1[0x19CB4 - 0x19AE8];
-    u8 *f19CB4;
-} S_c76b0;
+    u8 *player_root_part;
+} ZombieLimbGameState;
 
 extern u32 actor_rand_u8(void);
 extern void esp_spawn_basic(u32, s32, void *, SVECTOR *);
@@ -69,71 +69,71 @@ extern s32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_mul_matrix_asm(void *, MATRIX *);
 extern void mirror_calc_rel_matrix(void *, void *, void *);
-extern void sndmgr_queue_actor_sfx(s32, Work *);
-extern S_c76b0 g_game_state;
+extern void sndmgr_queue_actor_sfx(s32, ZombieLimbActor *);
+extern ZombieLimbGameState g_game_state;
 
-void zombie_update_severed_arm(Work *arg0) {
+void zombie_update_severed_arm(ZombieLimbActor *arg0) {
     SVECTOR sv;
     MATRIX mtx;
-    Part *p = &arg0->f234[(arg0->f2D9 >> 1) * 3 + 9];
+    ZombieLimbPart *p = &arg0->parts[(arg0->arm_side >> 1) * 3 + 9];
 
-    switch (arg0->f2D8) {
+    switch (arg0->arm_state) {
     case 0:
         break;
     case 1:
-        p->f130 = 0x30;
-        p->f134 = 0x00101020;
-        p[0].f00 |= 0x9280;
-        p[1].f00 |= 0x9200;
-        p[2].f00 |= 0x9200;
-        p[0].f00 |= 0x80;
-        p->f64 = g_game_state.f19CB4 + 0x38;
-        p->f12C = g_game_state.f19CB4;
-        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p->f38, p->f08);
-        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p[2].f38, &mtx);
-        arg0->f2DC = mtx.t[0] >> 1;
-        arg0->f2DE = mtx.t[1] + 0xC8;
-        arg0->f2E0 = mtx.t[2] >> 1;
-        arg0->f2D8 = 2;
-        arg0->f2D7 = 0x3C;
+        p->dissolve_rate = 0x30;
+        p->dissolve_color = 0x00101020;
+        p[0].flags |= 0x9280;
+        p[1].flags |= 0x9200;
+        p[2].flags |= 0x9200;
+        p[0].flags |= 0x80;
+        p->parent_mtx = g_game_state.player_root_part + 0x38;
+        p->parent_part = g_game_state.player_root_part;
+        mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p->world_mtx, p->local_mtx);
+        mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p[2].world_mtx, &mtx);
+        arg0->anchor_dx = mtx.t[0] >> 1;
+        arg0->anchor_dy = mtx.t[1] + 0xC8;
+        arg0->anchor_dz = mtx.t[2] >> 1;
+        arg0->arm_state = 2;
+        arg0->arm_timer = 0x3C;
         sndmgr_queue_actor_sfx(9, arg0);
-        if (gte_sqrt_u32(arg0->f2DC * arg0->f2DC + arg0->f2E0 * arg0->f2E0) > 0x320) {
-            arg0->f2D8 = 3;
+        if (gte_sqrt_u32(arg0->anchor_dx * arg0->anchor_dx + arg0->anchor_dz * arg0->anchor_dz) > 0x320) {
+            arg0->arm_state = 3;
             break;
         }
     case 2:
-        if (--arg0->f2D7 == 0xFF) {
-            arg0->f2D8 = 3;
+        if (--arg0->arm_timer == 0xFF) {
+            arg0->arm_state = 3;
         }
-        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p[2].f38, &mtx);
-        p->f1C += arg0->f2DC - mtx.t[0];
-        p->f20 += arg0->f2DE - mtx.t[1];
-        p->f24 += arg0->f2E0 - mtx.t[2];
+        mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p[2].world_mtx, &mtx);
+        p->trans_x += arg0->anchor_dx - mtx.t[0];
+        p->trans_y += arg0->anchor_dy - mtx.t[1];
+        p->trans_z += arg0->anchor_dz - mtx.t[2];
         sv.vx = 0;
         sv.vy = 0;
-        sv.vz = (actor_rand_u8() & 0xF) * (1 - ((arg0->f2D7 & 1) << 1)) - 8;
+        sv.vz = (actor_rand_u8() & 0xF) * (1 - ((arg0->arm_timer & 1) << 1)) - 8;
         gte_rot_matrix_yxz(&sv, &mtx);
-        gte_mul_matrix_asm(p->f08, &mtx);
-        if (!(arg0->f2D7 & 3)) {
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | ((actor_rand_u8() & 0xFF) + 0xC18), arg0->f66, p->f38, NULL);
+        gte_mul_matrix_asm(p->local_mtx, &mtx);
+        if (!(arg0->arm_timer & 3)) {
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | ((actor_rand_u8() & 0xFF) + 0xC18), arg0->rot_y, p->world_mtx, NULL);
             sv.vx = 0;
             sv.vy = -0x1F4;
-            sv.vz = (arg0->f2D9 >> 1) * 0x1F4 - 0xFA;
-            p = arg0->f234;
-            esp_spawn_basic((actor_rand_u8() & 1) | 0xC18, arg0->f66, p->f38, &sv);
+            sv.vz = (arg0->arm_side >> 1) * 0x1F4 - 0xFA;
+            p = arg0->parts;
+            esp_spawn_basic((actor_rand_u8() & 1) | 0xC18, arg0->rot_y, p->world_mtx, &sv);
         }
         break;
     case 3:
-        p->f00 |= 0x1062;
-        p->f28 = arg0->f66 + 0x800;
-        p->f2A = -0x14;
-        p->f11E = 0;
-        p->f2C = 0;
-        p->f111 = 0x1E;
-        p->f2E = 0;
-        p->f30 = g_game_state.f19AE6 + ((~arg0->f2D9 & 1) << 11);
-        p->f32 = -0x400;
-        arg0->f2D8 = 4;
+        p->flags |= 0x1062;
+        p->fly_yaw = arg0->rot_y + 0x800;
+        p->fly_pitch = -0x14;
+        p->detach_vel = 0;
+        p->fly_speed = 0;
+        p->detach_timer = 0x1E;
+        p->fly_roll = 0;
+        p->spin_yaw = g_game_state.player_rot_y + ((~arg0->arm_side & 1) << 11);
+        p->spin_rate = -0x400;
+        arg0->arm_state = 4;
         break;
     case 4:
         break;

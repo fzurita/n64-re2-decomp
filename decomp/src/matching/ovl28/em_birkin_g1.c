@@ -1312,10 +1312,10 @@ void birkin_g1_move_normal(void *arg0, s32 arg1, s32 arg2) {
     ((s32 (*)(void *, s32, s32)) (&k_birkin_g1_move_exec_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
 }
 
-static __inline__ void barrier_cse(BirkinG1AltMoveActor *arg0, s32 f1, s32 live) {
+static __inline__ void barrier_cse(BirkinG1AltMoveActor *arg0, s32 cond, s32 live) {
     s32 a = 0;
     s32 b = 0;
-    if (f1 != 0 && live != 0) a = 1;
+    if (cond != 0 && live != 0) a = 1;
     if (a != 0 && live != 0) b = 1;
     if (b != 0 && live != 0) arg0->sub_routine = 1;
 }

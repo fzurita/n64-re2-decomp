@@ -8,38 +8,38 @@ typedef float f32;
 
 typedef struct {
     u8 pad0[4];
-    s32 f04;
+    s32 state_word;
     u8 pad08[0x5E];
-    u16 f66;
+    u16 rot_y;
     u8 pad68[0x142];
-    u16 f1AA;
-    u16 f1AC;
+    u16 equip_flags;
+    u16 col_flags;
     u8 pad1AE[0x3B];
-    u8 f1E9;
+    u8 anim_frame;
     u8 pad1EA[3];
-    s8 f1ED;
+    s8 health_tier;
     u8 pad1EE[4];
-    s16 f1F2;
-} Obj5791c;
+    s16 hp;
+} PlayerTurnActor;
 
 typedef struct {
     u8 pad0[0x18210];
-    s8 f18210;
-    s8 f18211;
+    s8 stick_x;
+    s8 stick_y;
     u8 pad18212[0x184A];
-    s32 f19A5C;
+    s32 status_flags;
     u8 pad19A60[0x2D4];
-    u16 f19D34;
+    u16 poison_timer;
     u8 pad19D36[0x7758];
-    u8 f2148E;
-} Global5791c;
+    u8 control_mode;
+} PlayerInputGameState;
 
 extern f32 fmath_rsqrtf(f32);
 extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
-extern void analog_pl_steer_heading(Obj5791c *, u32);
-extern void sca_trigger_stairs(Obj5791c *, s32, s32);
-extern Global5791c g_game_state;
+extern void analog_pl_steer_heading(PlayerTurnActor *, u32);
+extern void sca_trigger_stairs(PlayerTurnActor *, s32, s32);
+extern PlayerInputGameState g_game_state;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -48,61 +48,61 @@ extern s8 k_analog_stick_run_thresh_y;
 extern s32 g_analog_stick_mag;
 extern s32 g_sca_last_hit_col_ptr;
 
-void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
+void pl_input_turn(PlayerTurnActor *arg0, s32 arg1, s32 arg2) {
     u8 turn_spd[3] = { 80, 48, 32 };
     s32 v1;
     s32 stick_x;
 
-    if (((u8 *)arg0)[6] == 0 || arg0->f1E9 == 0) {
-        s32 hp = arg0->f1F2;
-        s32 old = arg0->f1ED;
-        arg0->f1ED = 0;
+    if (((u8 *)arg0)[6] == 0 || arg0->anim_frame == 0) {
+        s32 hp = arg0->hp;
+        s32 old = arg0->health_tier;
+        arg0->health_tier = 0;
         if (hp < 0x65) {
-            arg0->f1ED = 1;
+            arg0->health_tier = 1;
         }
-        if (g_game_state.f19D34 != 0) {
-            arg0->f1ED = 1;
+        if (g_game_state.poison_timer != 0) {
+            arg0->health_tier = 1;
         }
         if (hp < 0x15) {
-            arg0->f1ED = 2;
+            arg0->health_tier = 2;
         }
-        if (old != arg0->f1ED) {
+        if (old != arg0->health_tier) {
             ((u8 *)arg0)[6] = 0;
         }
     }
-    stick_x = g_game_state.f18210;
+    stick_x = g_game_state.stick_x;
     if (!(arg1 & 0xA) && stick_x >= k_analog_stick_deadzone_neg_x && k_analog_stick_deadzone_pos_x >= stick_x) {
         analog_cam_update_yaw();
-        arg0->f04 = 0x01000000;
+        arg0->state_word = 0x01000000;
     }
-    if (g_game_state.f2148E < 2) {
-        v1 = g_game_state.f18211;
+    if (g_game_state.control_mode < 2) {
+        v1 = g_game_state.stick_y;
     } else {
         s32 tmp;
         f32 sq;
-        tmp = g_game_state.f18210 * g_game_state.f18210;
-        v1 = g_game_state.f18211;
+        tmp = g_game_state.stick_x * g_game_state.stick_x;
+        v1 = g_game_state.stick_y;
         sq = (f32)(tmp + v1 * v1);
         v1 = g_analog_stick_mag = (s32)(sq * fmath_rsqrtf(sq));
     }
     if ((arg1 & 4) && v1 < k_analog_stick_deadzone_neg_y) {
-        arg0->f04 = 0x01030000;
+        arg0->state_word = 0x01030000;
     }
     if ((arg1 & 1) || k_analog_stick_deadzone_pos_y < v1) {
-        arg0->f04 = 0x01010000;
-        if (((arg1 & 0x200) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.f19A5C & 0x2000)) {
-            arg0->f04 = 0x01020000;
+        arg0->state_word = 0x01010000;
+        if (((arg1 & 0x200) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.status_flags & 0x2000)) {
+            arg0->state_word = 0x01020000;
         }
     }
     if (arg1 & 2) {
-        arg0->f66 += turn_spd[arg0->f1ED];
+        arg0->rot_y += turn_spd[arg0->health_tier];
     } else if (arg1 & 8) {
-        arg0->f66 -= turn_spd[arg0->f1ED];
+        arg0->rot_y -= turn_spd[arg0->health_tier];
     } else {
-        analog_pl_steer_heading(arg0, turn_spd[arg0->f1ED]);
+        analog_pl_steer_heading(arg0, turn_spd[arg0->health_tier]);
     }
     if ((arg1 & 0x80) || (arg2 & 0x80)) {
-        if (arg0->f1AC & 0x10) {
+        if (arg0->col_flags & 0x10) {
             sca_trigger_stairs(arg0, 0x1C2, g_sca_last_hit_col_ptr);
             return;
         }
@@ -110,10 +110,10 @@ void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
             return;
         }
         if (arg2 & 0x80) {
-            g_game_state.f19A5C |= 0x200000;
+            g_game_state.status_flags |= 0x200000;
         }
     }
-    if ((arg1 & 0x100) && (arg0->f1AA & 0xFFF)) {
-        arg0->f04 = 0x01050000;
+    if ((arg1 & 0x100) && (arg0->equip_flags & 0xFFF)) {
+        arg0->state_word = 0x01050000;
     }
 }

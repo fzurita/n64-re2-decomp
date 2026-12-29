@@ -7,10 +7,10 @@ typedef struct {
 } Copy80;
 typedef struct {
     u8 pad0[8];
-    u16 f8;
-    u16 fA;
+    u16 width;
+    u16 height;
     u8 padC[0x112 - 0xC];
-} S_80134510;
+} FmvMovieDims;
 typedef struct {
     u32 cap;
     u32 *buf;
@@ -19,13 +19,13 @@ typedef struct {
 } RingBuf;
 typedef struct {
     u8 pad0[0x19A3C];
-    u32 f19A3C;
-} GState;
+    u32 system_flags;
+} GameState;
 typedef struct {
     u8 pad0[0xC];
-    s16 f0C[0x28];
-    u8 f5C[0x28];
-    u8 f84[0x28];
+    s16 clip_ids[0x28];
+    u8 clip_flags[0x28];
+    u8 clip_frame_rates[0x28];
     u8 padAC[0x66];
 } MovieEntry;
 
@@ -38,7 +38,7 @@ extern volatile s32 g_fmvplay_movie_idx;
 extern s32 g_pad_ring_mgr;
 extern volatile s32 g_z104_heap_base;
 extern s32 g_gfx_cur_fb_idx;
-extern GState g_game_state;
+extern GameState g_game_state;
 extern s32 g_mpeg_last_fb_addr;
 extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern s32 g_fmvplay_display_mode;
@@ -90,9 +90,9 @@ void mpeg_setup_vi_mode(s32 arg0, s32 arg1) {
 }
 
 void mpeg_apply_vi_mode(void) {
-    extern S_80134510 k_fmvplay_movie_table[];
+    extern FmvMovieDims k_fmvplay_movie_table[];
 
-    mpeg_setup_vi_mode(k_fmvplay_movie_table[g_fmvplay_movie_idx].f8, k_fmvplay_movie_table[g_fmvplay_movie_idx].fA);
+    mpeg_setup_vi_mode(k_fmvplay_movie_table[g_fmvplay_movie_idx].width, k_fmvplay_movie_table[g_fmvplay_movie_idx].height);
     g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
     osViSetSpecialFeatures(2);
@@ -173,35 +173,35 @@ void mpeg_play_movie(void) {
     g_mpeg_fb_idx = (g_gfx_cur_fb_idx != 0);
     mpeg_init_pad_handle();
     fmvplay_init_display_state();
-    g_game_state.f19A3C |= 0x8000;
+    g_game_state.system_flags |= 0x8000;
     do {
         flag = 0;
-        if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] == -1 ||
-            rom_archive_get_unpacked_size(k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx]) == 0) {
+        if (k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] == -1 ||
+            rom_archive_get_unpacked_size(k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx]) == 0) {
             flag = 1;
         }
         if (flag != 0) {
             s32 idx;
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] = 0x9AF;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] = 0x9AF;
             idx = g_mpeg_clip_segment_idx;
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].f84[idx] = 0x10;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_frame_rates[idx] = 0x10;
         }
-        mpeg_clip_open(k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx]);
+        mpeg_clip_open(k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx]);
         if (g_mpeg_clip_segment_idx == 0) {
             mode = 1;
         } else {
             s32 last = 0;
-            if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx + 1] == -1 ||
+            if (k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx + 1] == -1 ||
                 g_mpeg_clip_segment_idx + 1 == 0x28) {
                 last = 1;
             }
             mode = last ? 4 : 2;
         }
-        mpeg_decode_clip_loop(mode, k_fmvplay_movie_table[g_fmvplay_movie_idx].f84[g_mpeg_clip_segment_idx], k_fmvplay_movie_table[g_fmvplay_movie_idx].f5C[g_mpeg_clip_segment_idx]);
+        mpeg_decode_clip_loop(mode, k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_frame_rates[g_mpeg_clip_segment_idx], k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_flags[g_mpeg_clip_segment_idx]);
         g_mpeg_clip_segment_idx++;
         cont = 0;
         if (g_mpeg_skip_requested == 0) {
-            cont = (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] != -1);
+            cont = (k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] != -1);
         }
     } while (cont != 0);
     mpeg_audio_stop_all();

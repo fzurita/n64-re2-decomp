@@ -1,26 +1,26 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_019 (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
-typedef struct MemMgr28f04 {
+typedef struct JpegMemMgr {
     void *(*alloc_small)(void *, s32, u32);
-} MemMgr28f04;
-typedef struct Sub28f04 {
-    s32 f00;
-    s32 f04;
-    void *f08;
-    void *f0C;
-    void *f10;
-    void *f14;
-    void *f18;
-    s32 f1C;
-    void *f20;
-} Sub28f04;
-typedef struct CInfo28f04 {
+} JpegMemMgr;
+typedef struct JpegRomSourceMgr {
+    s32 next_input_byte;
+    s32 bytes_in_buffer;
+    void *init_source;
+    void *fill_input_buffer;
+    void *skip_input_data;
+    void *resync_to_restart;
+    void *term_source;
+    s32 rom_entry_id;
+    void *buffer;
+} JpegRomSourceMgr;
+typedef struct JpegDecompressInfo {
     u8 pad0[4];
-    MemMgr28f04 *mem;
+    JpegMemMgr *mem;
     u8 pad8[0xC];
-    Sub28f04 *f14;
-} CInfo28f04;
+    JpegRomSourceMgr *src;
+} JpegDecompressInfo;
 
 extern s32 k_str_jpeg_src_empty_tag;
 
@@ -79,20 +79,20 @@ void jdatasrc_term_source(void) {
 
 }
 
-void jpeg_rom_src(CInfo28f04 *arg0, s32 arg1) {
-    Sub28f04 *s0;
-    if (arg0->f14 == NULL) {
-        s0 = (Sub28f04 *)arg0->mem->alloc_small(arg0, 0, 0x28);
-        arg0->f14 = s0;
-        s0->f20 = arg0->mem->alloc_small(arg0, 0, 0xA000);
+void jpeg_rom_src(JpegDecompressInfo *arg0, s32 arg1) {
+    JpegRomSourceMgr *s0;
+    if (arg0->src == NULL) {
+        s0 = (JpegRomSourceMgr *)arg0->mem->alloc_small(arg0, 0, 0x28);
+        arg0->src = s0;
+        s0->buffer = arg0->mem->alloc_small(arg0, 0, 0xA000);
     }
-    s0 = arg0->f14;
-    s0->f08 = jdatasrc_init_source;
-    s0->f0C = jdatasrc_fill_input_buffer;
-    s0->f10 = jdatasrc_skip_input_data;
-    s0->f14 = jpeg_resync_to_restart;
-    s0->f18 = jdatasrc_term_source;
-    s0->f1C = arg1;
-    s0->f04 = 0;
-    s0->f00 = 0;
+    s0 = arg0->src;
+    s0->init_source = jdatasrc_init_source;
+    s0->fill_input_buffer = jdatasrc_fill_input_buffer;
+    s0->skip_input_data = jdatasrc_skip_input_data;
+    s0->resync_to_restart = jpeg_resync_to_restart;
+    s0->term_source = jdatasrc_term_source;
+    s0->rom_entry_id = arg1;
+    s0->bytes_in_buffer = 0;
+    s0->next_input_byte = 0;
 }

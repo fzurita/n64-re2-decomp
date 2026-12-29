@@ -3,24 +3,24 @@
 
 typedef struct {
     u8 pad0[0x19A3C];
-    u32 f_19a3c;
+    u32 sys_flags;
     u8 pad1[0x1C];
-    s32 f_19a5c;
-} S_800c76b0;
+    s32 scenario_flags;
+} FmvGameState;
 typedef struct {
-    u16 f0;
-    u16 f2;
+    u16 movie_id;
+    u16 flags;
     u8 pad4[0x10E];
-} S_112;
+} FmvMovieDesc;
 typedef struct {
     u8 pad_0[0x2];
-    u16 f_0x2;
+    u16 flags;
     u8 pad_end[0x10E];
-} Elem9f47c;
+} FmvFinishMovieDesc;
 typedef struct {
     u8 pad0[0x19A3C];
-    u32 f19A3C;
-} S_800c76b0_u1;
+    u32 sys_flags;
+} FmvFinishGameState;
 
 extern s32 g_pad_rumble_stop_req;
 extern s32 k_fmvplay_movie_count;
@@ -54,27 +54,27 @@ extern s32 mpeg_check_skip_button(void);
 extern void osSendMesg(void *, s32, s32);
 
 void fmvplay_start_movie(s32 arg0) {
-    extern S_800c76b0 g_game_state;
+    extern FmvGameState g_game_state;
     extern volatile s32 g_fmvplay_movie_idx;
-    extern S_112 k_fmvplay_movie_table[];
+    extern FmvMovieDesc k_fmvplay_movie_table[];
     extern s32 g_fmv_ovl_skip_flag;
 
     s32 mask;
     s32 flag;
     s32 da = arg0, db = mask;
 
-    mask = (g_game_state.f_19a5c < 0) ? 0x2000 : 0x1000;
+    mask = (g_game_state.scenario_flags < 0) ? 0x2000 : 0x1000;
     g_fmvplay_movie_idx = 0;
-    while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].f0 != arg0) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].f2 & mask)) {
+    while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].movie_id != arg0) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & mask)) {
         g_fmvplay_movie_idx++;
         if (g_fmvplay_movie_idx >= k_fmvplay_movie_count) {
             break;
         }
     }
-    flag = (g_fmv_ovl_skip_flag != 0 && (k_fmvplay_movie_table[g_fmvplay_movie_idx].f2 & 0x20));
+    flag = (g_fmv_ovl_skip_flag != 0 && (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x20));
     if (!flag) {
         g_fmv_ovl_skip_flag = 0;
-        g_game_state.f_19a3c = (g_game_state.f_19a3c | 0x200) & ~0x8000;
+        g_game_state.sys_flags = (g_game_state.sys_flags | 0x200) & ~0x8000;
         gfx_request_screen_reset();
         pad_rumble_reset_all();
         g_pad_rumble_stop_req = 1;
@@ -82,21 +82,21 @@ void fmvplay_start_movie(s32 arg0) {
 }
 
 void fmvplay_finish_movie(void) {
-    extern S_800c76b0_u1 g_game_state;
+    extern FmvFinishGameState g_game_state;
     extern s32 g_fmvplay_movie_idx;
-    extern Elem9f47c k_fmvplay_movie_table[];
+    extern FmvFinishMovieDesc k_fmvplay_movie_table[];
 
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f_0x2 & 1) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 1) {
         fade_set_bg_clear_mode(0, 0);
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f_0x2 & 0x40) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x40) {
         fade_set_bg_clear_mode(2, 0);
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f_0x2 & 0x80) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x80) {
         fade_set_bg_clear_mode(2, 0xFFFF);
     }
-    g_game_state.f19A3C &= ~0x8000;
-    g_game_state.f19A3C &= ~0x200;
+    g_game_state.sys_flags &= ~0x8000;
+    g_game_state.sys_flags &= ~0x200;
     if (bitflag_test(&g_common_flags, 0xC3) != 0) {
         bitflag_clear(&g_common_flags, 0xC3);
         fade_start_channel(0x200, -0x1800, 7, 1);

@@ -18,16 +18,16 @@
         "unnamed": 0
       }
     },
-    "symbol_addrs_named": 4207,
+    "symbol_addrs_named": 4206,
     "symbol_addrs_D_unnamed": 0,
     "symbol_addrs_func_unnamed": 0,
     "inline_g_ro_unnamed": 0,
-    "unk_typedefs_total": 640,
-    "unk_field_tokens_total": 10442,
+    "unk_typedefs_total": 0,
+    "unk_field_tokens_total": 0,
     "m2c_local_tokens_total": 51204,
     "anon_tu_filenames": 0,
-    "tus_complete": 206,
-    "tus_funcs_done": 107,
+    "tus_complete": 313,
+    "tus_funcs_done": 0,
     "tus_pending": 0,
     "source_files_scanned": 443,
     "source_undefined_type_tokens": 0,
@@ -36,10 +36,10 @@
     "source_pad_field_access": 0,
     "source_midfile_externs": 6255,
     "source_goto_block_n": 0,
-    "source_generic_typedef_aliases": 19,
-    "source_address_based_identifiers": 745,
-    "source_address_based_identifier_names": 205,
-    "source_address_based_identifier_files": 85,
+    "source_generic_typedef_aliases": 0,
+    "source_address_based_identifiers": 0,
+    "source_address_based_identifier_names": 0,
+    "source_address_based_identifier_files": 0,
     "source_raw_int_switch_cases": 3381,
     "source_named_switch_cases": 259,
     "source_char_switch_cases": 23,
@@ -59,11 +59,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "boot/app/rom_table",
@@ -107,11 +107,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 6,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "boot/zlib/infblock",
@@ -220,10 +220,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 42,
+      "unk_fields": 0,
       "m2c_locals": 74,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "boot/app/rom_archive",
@@ -235,11 +235,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 77,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "boot/libgcc/udivdi3",
@@ -2043,11 +2043,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 15,
-      "unk_fields": 244,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 120,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/main_loop",
@@ -2059,11 +2059,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 24,
-      "unk_fields": 168,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 124,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/boot_intro",
@@ -2075,11 +2075,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 6,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jcomapi",
@@ -2107,11 +2107,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 29,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 167,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jdatasrc",
@@ -2123,11 +2123,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 22,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 59,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jdcoefct",
@@ -2171,11 +2171,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 10,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 7,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jdhuff",
@@ -2203,11 +2203,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 64,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 71,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jdmarker",
@@ -2219,11 +2219,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 33,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 50,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jdmaster",
@@ -2267,11 +2267,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 9,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 70,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/libjpeg/jidctint",
@@ -2315,11 +2315,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
-      "unk_fields": 41,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 272,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/jpeg_decode",
@@ -2332,10 +2332,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 7,
+      "unk_fields": 0,
       "m2c_locals": 32,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/jpeg_dest",
@@ -2348,10 +2348,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 33,
+      "unk_fields": 0,
       "m2c_locals": 62,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/asset_tag_lut",
@@ -2379,11 +2379,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 11,
-      "unk_fields": 230,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 69,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/actor_kinematics",
@@ -2411,11 +2411,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 8,
-      "unk_fields": 67,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 245,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/esp_mgr",
@@ -2443,11 +2443,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 9,
-      "unk_fields": 269,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 79,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/esp_cmd_proj",
@@ -2475,11 +2475,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 91,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/esp_cmd_fx",
@@ -2507,11 +2507,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 180,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 17,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/gte_math",
@@ -2523,11 +2523,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 21,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 313,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/gfx_camera",
@@ -2539,11 +2539,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 66,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 13,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/gfx_prim2d",
@@ -2555,11 +2555,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 28,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 663,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/fast_math",
@@ -2588,10 +2588,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 6,
+      "unk_fields": 0,
       "m2c_locals": 257,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/mirror_reflect",
@@ -2603,11 +2603,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 6,
-      "unk_fields": 143,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 88,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/msg_system",
@@ -2619,11 +2619,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 162,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 165,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/font_render",
@@ -2635,11 +2635,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 11,
-      "unk_fields": 92,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 123,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/task_sched",
@@ -2651,11 +2651,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 13,
-      "unk_fields": 29,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 47,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/engine/pad_ring",
@@ -2683,11 +2683,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/omodel_col",
@@ -2715,11 +2715,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 10,
-      "unk_fields": 143,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 76,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/computer_terminal_ui",
@@ -2731,11 +2731,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 13,
-      "unk_fields": 192,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 116,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/computer_rpd_lock",
@@ -2747,11 +2747,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 49,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/computer_lab_rodem",
@@ -2763,11 +2763,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 68,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 9,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/analog_cam_yaw",
@@ -2779,11 +2779,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 10,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/analog_player_steer",
@@ -2795,11 +2795,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 12,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 13,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/pl_locomotion",
@@ -2827,11 +2827,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 41,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 38,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/pl_actions_damage",
@@ -2907,11 +2907,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 302,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 216,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/wpn_auto_fire",
@@ -2923,11 +2923,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 137,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 139,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/wpn_burst_fire",
@@ -2939,11 +2939,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 41,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 65,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/wpn_gatling_fire",
@@ -2955,11 +2955,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 48,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 56,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/bg_mask_zbuf",
@@ -2971,11 +2971,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 112,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 52,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/rdt_room_load",
@@ -2987,11 +2987,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 177,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/blk_pathfind",
@@ -3003,11 +3003,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 54,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 54,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/morph_vertex_anim",
@@ -3019,11 +3019,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 15,
-      "unk_fields": 47,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 66,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/sca_collision",
@@ -3051,11 +3051,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 14,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 193,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/scd_vm_core",
@@ -3115,11 +3115,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 3,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 3,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/se_bank_stack",
@@ -3131,11 +3131,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 70,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/bgm_room_ctrl",
@@ -3147,11 +3147,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 14,
-      "unk_fields": 64,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 18,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/sound_manager",
@@ -3179,11 +3179,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 76,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 90,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/npc_partner_ai",
@@ -3211,11 +3211,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 92,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 132,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/partner_sherry_ai",
@@ -3259,11 +3259,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 17,
-      "unk_fields": 132,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 298,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/esp_renderer",
@@ -3275,11 +3275,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 9,
-      "unk_fields": 132,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 118,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/t64_render_queue",
@@ -3291,11 +3291,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 25,
-      "unk_fields": 129,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 113,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/si_pak_thread",
@@ -3307,11 +3307,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 10,
-      "unk_fields": 56,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 127,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/rom_dma_heap",
@@ -3323,11 +3323,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 17,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 72,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/skel_anim_engine",
@@ -3419,11 +3419,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 10,
-      "unk_fields": 149,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/status_ui_draw",
@@ -3451,11 +3451,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 44,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 101,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/game_main_loop",
@@ -3467,11 +3467,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 8,
-      "unk_fields": 336,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/door_transition",
@@ -3483,11 +3483,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 16,
-      "unk_fields": 156,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 63,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/sram_save",
@@ -3499,11 +3499,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 21,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 54,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/prologue_seq",
@@ -3515,11 +3515,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 15,
-      "unk_fields": 144,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 72,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/fmv_rsp_video",
@@ -3531,11 +3531,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 125,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 77,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/game/fmv_player",
@@ -3547,11 +3547,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 7,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 3,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/musyx/seq",
@@ -3564,10 +3564,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 1,
+      "unk_fields": 0,
       "m2c_locals": 40,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/musyx/hw_init",
@@ -3724,10 +3724,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 5,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/musyx/snd_math",
@@ -3899,11 +3899,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl01/audio/audio_dma_queue",
@@ -3963,11 +3963,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 4,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 60,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_block",
@@ -3979,11 +3979,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_header",
@@ -3995,11 +3995,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 11,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 36,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_picture",
@@ -4011,11 +4011,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 27,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_vlc",
@@ -4075,11 +4075,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 16,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 111,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_player",
@@ -4091,11 +4091,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 14,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 2,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl02/mpeg_recon",
@@ -4107,11 +4107,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "m2c_locals": 143,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl03/title_main",
@@ -4123,11 +4123,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 14,
-      "unk_fields": 279,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl03/title_menus",
@@ -4155,11 +4155,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 191,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl04/saveui_menu",
@@ -4171,11 +4171,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
-      "unk_fields": 206,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 7,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl04/saveui_render",
@@ -4187,11 +4187,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 6,
-      "unk_fields": 221,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 79,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl04/saveui_fileio",
@@ -4204,10 +4204,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 29,
+      "unk_fields": 0,
       "m2c_locals": 43,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl04/saveui_pak",
@@ -4219,11 +4219,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 11,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 10,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl05/optui_main",
@@ -4235,11 +4235,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 22,
-      "unk_fields": 179,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 43,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl07/ending_results",
@@ -4251,11 +4251,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 152,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 62,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl07/ending_credits",
@@ -4267,11 +4267,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 173,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 80,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl10/gameover_main",
@@ -4315,11 +4315,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 8,
-      "unk_fields": 377,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 364,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl11/em_zombie_damage",
@@ -4331,11 +4331,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 13,
-      "unk_fields": 199,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 307,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl11/em_zombie_death",
@@ -4347,11 +4347,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 10,
-      "unk_fields": 291,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 420,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl11/em_zombie_event",
@@ -4363,11 +4363,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 221,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 273,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl11/em_zombie_gore",
@@ -4379,11 +4379,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 6,
-      "unk_fields": 246,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 291,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl11/em_zombie_limb",
@@ -4395,11 +4395,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 85,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 29,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl12/em_cerberus",
@@ -4443,11 +4443,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 21,
-      "unk_fields": 192,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 323,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl14/em_licker_actions",
@@ -4459,11 +4459,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 190,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 476,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl14/em_licker_main",
@@ -4475,11 +4475,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 187,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 321,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl14/em_licker_leap",
@@ -4491,11 +4491,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
-      "unk_fields": 105,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 110,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl14/em_licker_ceiling",
@@ -4508,10 +4508,10 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 110,
+      "unk_fields": 0,
       "m2c_locals": 191,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl14/em_licker_damage",
@@ -4555,11 +4555,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 22,
-      "unk_fields": 113,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 207,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl16/em_licker_lab_util",
@@ -4571,11 +4571,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 19,
-      "unk_fields": 178,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 354,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl16/em_licker_lab_actions",
@@ -4587,11 +4587,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 135,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 469,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl16/em_licker_lab_main",
@@ -4603,11 +4603,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 155,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 295,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl16/em_licker_lab_damage",
@@ -4635,11 +4635,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 31,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 100,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl17/em_spider_ai",
@@ -4667,11 +4667,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 8,
-      "unk_fields": 195,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 361,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl19/em_g_embryo_main",
@@ -4795,11 +4795,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 6,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 44,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl25/em_ivy_vine",
@@ -4811,11 +4811,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 17,
-      "unk_fields": 246,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 321,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl26/em_ivy",
@@ -4843,11 +4843,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 15,
-      "unk_fields": 249,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 770,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl28/em_birkin_g1",
@@ -4987,11 +4987,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 6,
-      "unk_fields": 70,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 161,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl35/em_moth",
@@ -5019,11 +5019,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 19,
-      "unk_fields": 134,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 325,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl37/em_cutscene_ent",
@@ -5035,11 +5035,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 17,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 63,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl38/em_event_ent",
@@ -5051,11 +5051,11 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 2,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "m2c_locals": 94,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     }
   ],
   "source_audits": {
@@ -5077,9 +5077,9 @@
         "cases_expression": 0
       },
       "naming": {
-        "generic_typedef_aliases": 19,
-        "address_based_identifiers": 745,
-        "address_based_identifier_files": 85
+        "generic_typedef_aliases": 0,
+        "address_based_identifiers": 0,
+        "address_based_identifier_files": 0
       },
       "top_files": {
         "undefined_types": [],

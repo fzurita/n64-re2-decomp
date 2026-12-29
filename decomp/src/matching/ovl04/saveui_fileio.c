@@ -2,23 +2,23 @@
 #include "types.h"
 
 typedef struct {
-    s32 f00;
-    void *f04;
+    s32 type;
+    void *param;
 } Req;
 typedef struct {
-    s32 f00;
-    volatile s32 *f04;
-    s32 f08;
-    s32 f0C;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s16 f1C;
-    u8 f1E[4];
-    u8 f22[0x10];
+    s32 port;
+    volatile s32 *result_ptr;
+    s32 offset;
+    s32 mode;
+    s32 file_no;
+    s32 nbytes;
+    s32 game_code;
+    s16 company_code;
+    u8 ext_name[4];
+    u8 game_name[0x10];
     u8 pad32[2];
-    void *f34;
-    void *f38;
+    void *data_buf;
+    void *reply_mq;
 } Param;
 typedef struct {
     u8 data[0x824];
@@ -69,24 +69,24 @@ extern s32 saveui_req_read_dir();
 extern s32 saveui_format_pak_stub();
 
 s32 saveui_read_save_file(void *arg0, u8 *arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    g_saveui_sipak_req.f00 = 7;
-    g_saveui_sipak_req.f04 = &g_saveui_fileio_param;
-    g_saveui_fileio_param.f00 = *g_saveui_work_ptr;
-    g_saveui_fileio_param.f1C = arg2;
-    g_saveui_fileio_param.f04 = &g_saveui_pak_io_result;
-    g_saveui_fileio_param.f14 = arg4;
-    g_saveui_fileio_param.f18 = arg3;
-    re2_strncpy(g_saveui_fileio_param.f22, arg1, 0x10);
-    re2_strncpy(g_saveui_fileio_param.f1E, arg1 + 0x10, 4);
-    g_saveui_fileio_param.f0C = 0;
-    g_saveui_fileio_param.f08 = arg5;
-    g_saveui_fileio_param.f34 = arg0;
-    g_saveui_fileio_param.f38 = &g_saveui_reply_mesg_queue;
+    g_saveui_sipak_req.type = 7;
+    g_saveui_sipak_req.param = &g_saveui_fileio_param;
+    g_saveui_fileio_param.port = *g_saveui_work_ptr;
+    g_saveui_fileio_param.company_code = arg2;
+    g_saveui_fileio_param.result_ptr = &g_saveui_pak_io_result;
+    g_saveui_fileio_param.nbytes = arg4;
+    g_saveui_fileio_param.game_code = arg3;
+    re2_strncpy(g_saveui_fileio_param.game_name, arg1, 0x10);
+    re2_strncpy(g_saveui_fileio_param.ext_name, arg1 + 0x10, 4);
+    g_saveui_fileio_param.mode = 0;
+    g_saveui_fileio_param.offset = arg5;
+    g_saveui_fileio_param.data_buf = arg0;
+    g_saveui_fileio_param.reply_mq = &g_saveui_reply_mesg_queue;
     if (*g_saveui_work_ptr == 0) {
         s32 idx = (arg1[0x12] - 0x1A) * 10 + (arg1[0x13] - 0x1A);
         u8 *base_p = g_saveui_sram_slot_bodies;
-        memcpy(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), g_saveui_fileio_param.f14);
-        osSendMesg(g_saveui_fileio_param.f38, 0, 0);
+        memcpy(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), g_saveui_fileio_param.nbytes);
+        osSendMesg(g_saveui_fileio_param.reply_mq, 0, 0);
         g_saveui_pak_io_result = 0;
         return g_saveui_pak_io_result;
     }

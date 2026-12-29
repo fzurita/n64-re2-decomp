@@ -1,44 +1,44 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_093 (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
-typedef struct S311d0A S311d0A;
+typedef struct JpegDecompState JpegDecompState;
 typedef struct {
     u8 pad0[0x1C];
-    u8 **(*f1c)(S311d0A *, s32, s32, s32);
-} S311d0Mem;
-struct S311d0A {
+    u8 **(*access_virt_sarray)(JpegDecompState *, s32, s32, s32);
+} JpegMemMgr;
+struct JpegDecompState {
     u8 pad0[4];
-    S311d0Mem *f04;
+    JpegMemMgr *mem;
     u8 pad1[0x5C - 8];
-    u32 f5c;
+    u32 output_width;
 };
 typedef struct {
     u8 pad0[0x10];
-    u8 **f10;
+    u8 **row_buffer;
     u8 pad1[0x1C - 0x14];
-    s32 f1c;
+    s32 whole_image;
     u8 pad2[0x28 - 0x20];
-    s32 f28;
-    s32 f2c;
-} S311d0B;
-typedef struct S31298A S31298A;
+    s32 pad_bytes;
+    s32 cur_output_row;
+} JpegDestMgr;
+typedef struct JpegFinishDecompState JpegFinishDecompState;
 typedef struct {
     u8 pad0[0x1C];
-    s32 *(*f1c)(S31298A *, s32, s32, s32);
-} S31298Mem;
-struct S31298A {
+    s32 *(*access_virt_sarray)(JpegFinishDecompState *, s32, s32, s32);
+} JpegFinishMemMgr;
+struct JpegFinishDecompState {
     u8 pad0[4];
-    S31298Mem *f04;
+    JpegFinishMemMgr *mem;
     u8 pad1[0x5C - 8];
-    s32 f5c;
-    s32 f60;
+    s32 output_width;
+    s32 output_height;
 };
 typedef struct {
     u8 pad0[0xC];
-    s32 f0c;
+    s32 dst_fb_addr;
     u8 pad1[0x1C - 0x10];
-    s32 f1c;
-} S31298B;
+    s32 whole_image;
+} JpegFinishDestMgr;
 
 extern s32 g_jpeg_dest_scale_blit_enable;
 extern s32 g_n64_sched_vi_width;
@@ -47,24 +47,24 @@ extern s32 g_n64_sched_vi_height;
 extern void fmvrsp_dispatch_scale_blit(s32, s32, s32, s32, s32, s32, s32);
 extern s32 jpeg_calc_output_dimensions();
 
-void jpeg_dest_put_pixel_rows(S311d0A *arg0, S311d0B *arg1) {
+void jpeg_dest_put_pixel_rows(JpegDecompState *arg0, JpegDestMgr *arg1) {
     u8 **buf;
     u8 *src;
     u8 *dst;
     u32 cnt;
     s32 pad;
 
-    buf = arg0->f04->f1c(arg0, arg1->f1c, arg1->f2c, 1);
-    arg1->f2c++;
-    src = *arg1->f10;
+    buf = arg0->mem->access_virt_sarray(arg0, arg1->whole_image, arg1->cur_output_row, 1);
+    arg1->cur_output_row++;
+    src = *arg1->row_buffer;
     dst = *buf;
-    for (cnt = arg0->f5c; cnt > 0; cnt--) {
+    for (cnt = arg0->output_width; cnt > 0; cnt--) {
         dst[2] = *src++;
         dst[1] = *src++;
         dst[0] = *src++;
         dst += 3;
     }
-    pad = arg1->f28;
+    pad = arg1->pad_bytes;
     while (--pad >= 0) {
         *dst++ = 0;
     }
@@ -74,14 +74,14 @@ void jpeg_dest_start_output(void) {
 
 }
 
-void jpeg_dest_finish_output(S31298A *arg0, S31298B *arg1) {
-    s32 f0c = arg1->f0c;
-    s32 f5c = arg0->f5c;
-    s32 f60 = arg0->f60;
-    s32 *p = arg0->f04->f1c(arg0, arg1->f1c, 0, 0);
+void jpeg_dest_finish_output(JpegFinishDecompState *arg0, JpegFinishDestMgr *arg1) {
+    s32 dst_fb_addr = arg1->dst_fb_addr;
+    s32 width = arg0->output_width;
+    s32 height = arg0->output_height;
+    s32 *p = arg0->mem->access_virt_sarray(arg0, arg1->whole_image, 0, 0);
 
     if (g_jpeg_dest_scale_blit_enable != 0) {
-        fmvrsp_dispatch_scale_blit(*p, f0c, f5c, f60, g_n64_sched_vi_width, g_n64_sched_vi_height, g_n64_sched_vi_width);
+        fmvrsp_dispatch_scale_blit(*p, dst_fb_addr, width, height, g_n64_sched_vi_width, g_n64_sched_vi_height, g_n64_sched_vi_width);
     }
 }
 

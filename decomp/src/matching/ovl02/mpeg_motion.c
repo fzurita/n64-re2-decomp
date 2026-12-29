@@ -8,20 +8,20 @@ typedef struct {
 } Pair8;
 typedef struct {
     u8 pad0[0xAC];
-    u16 fAC;
-    u16 fAE;
+    u16 speech_bank_id;
+    u16 speech_volume;
     u8 padB0[2];
-    s16 fB2[16];
-    s16 fD2[16];
-    s16 fF2[4];
-    s16 fFA[4];
-    s16 f102[4];
-    s16 f10A[4];
-} S_80134510;
+    s16 speech_clip_ids[16];
+    s16 speech_cue_frames[16];
+    s16 bgm_archive_ids[4];
+    s16 bgm_cue_frames[4];
+    s16 bgm_song_ids[4];
+    s16 bgm_group_ids[4];
+} FmvMovieAudioCues;
 typedef struct {
-    u16 f0;
+    u16 audio_mode;
     u8 pad[0x110];
-} S_80134510_u1;
+} FmvMovieHeader;
 
 extern s32 g_mpeg_picture_structure;
 extern s32 g_mpeg_top_field_first;
@@ -166,18 +166,18 @@ void mpeg_audio_stop_bgm(s32 arg0) {
 void mpeg_audio_sync_frame(void) {
     extern void speech_player_stop(s32);
     extern volatile s32 g_fmvplay_movie_idx;
-    extern S_80134510 k_fmvplay_movie_table[];
+    extern FmvMovieAudioCues k_fmvplay_movie_table[];
 
-    if ((g_fmvplay_audio_sync_frame & ~1) == k_fmvplay_movie_table[g_fmvplay_movie_idx].fD2[g_mpeg_speech_cue_idx]) {
+    if ((g_fmvplay_audio_sync_frame & ~1) == k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_cue_frames[g_mpeg_speech_cue_idx]) {
         s32 handle;
         if (g_mpeg_prev_speech_handle != -1) {
             speech_player_stop(g_mpeg_prev_speech_handle);
         }
         handle = speech_player_play(
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].fB2[g_mpeg_speech_cue_idx],
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].fAC,
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_clip_ids[g_mpeg_speech_cue_idx],
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_bank_id,
             0x7F,
-            ((u32)(k_fmvplay_movie_table[g_fmvplay_movie_idx].fAE * g_snd_bgm_master_vol) / 100U) & 0xFF,
+            ((u32)(k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_volume * g_snd_bgm_master_vol) / 100U) & 0xFF,
             0x3F,
             0x3F,
             0
@@ -186,14 +186,14 @@ void mpeg_audio_sync_frame(void) {
         g_mpeg_cur_speech_handle = handle;
         g_mpeg_speech_cue_idx++;
     }
-    if ((g_fmvplay_audio_sync_frame & ~1) == k_fmvplay_movie_table[g_fmvplay_movie_idx].fFA[g_mpeg_bgm_cue_idx]) {
+    if ((g_fmvplay_audio_sync_frame & ~1) == k_fmvplay_movie_table[g_fmvplay_movie_idx].bgm_cue_frames[g_mpeg_bgm_cue_idx]) {
         if (g_mpeg_cur_bgm_handle != -1) {
             mpeg_audio_stop_bgm(g_mpeg_cur_bgm_handle);
         }
         g_mpeg_cur_bgm_handle = mpeg_audio_start_bgm(
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].fF2[g_mpeg_bgm_cue_idx],
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].f10A[g_mpeg_bgm_cue_idx],
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].f102[g_mpeg_bgm_cue_idx]
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].bgm_archive_ids[g_mpeg_bgm_cue_idx],
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].bgm_group_ids[g_mpeg_bgm_cue_idx],
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].bgm_song_ids[g_mpeg_bgm_cue_idx]
         );
         g_mpeg_bgm_cue_idx++;
     }
@@ -202,7 +202,7 @@ void mpeg_audio_sync_frame(void) {
 void mpeg_audio_stop_all(void) {
     extern void speech_player_stop();
     extern s32 g_fmvplay_movie_idx;
-    extern S_80134510_u1 k_fmvplay_movie_table[];
+    extern FmvMovieHeader k_fmvplay_movie_table[];
 
     if (g_mpeg_cur_speech_handle != -1) {
         speech_player_stop(g_mpeg_cur_speech_handle);
@@ -216,7 +216,7 @@ void mpeg_audio_stop_all(void) {
         mpeg_audio_stop_bgm(g_mpeg_cur_bgm_handle);
         g_mpeg_cur_bgm_handle = -1;
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0 == 3) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].audio_mode == 3) {
         sndSilence();
     }
 }
