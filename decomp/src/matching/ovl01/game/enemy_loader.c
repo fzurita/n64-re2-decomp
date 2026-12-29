@@ -11,7 +11,8 @@ typedef struct {
     u8 pad3[0x19D38 - 0x19A77];
     s32 *f19d38[32];
 } S31ae0G;
-typedef struct { s32 count; u8 pad4[4]; u8 *items; u8 padC[4]; } Group;
+typedef struct { u8 pad0[0xC]; s16 vtx_offset; s16 vtx_count; } MeshPartItem;
+typedef struct { s32 count; u8 pad4[4]; MeshPartItem *items; u8 padC[4]; } Group;
 typedef struct { u8 pad0[4]; s32 count; Group *groups; } Header;
 typedef struct { u8 pad0[0x48]; s32 f48; Header *f4C; } Arg31b80;
 typedef struct {
@@ -319,7 +320,7 @@ s32 em_mgr_alloc_mesh_vtx_buf(Arg31b80 *arg0, s32 arg1) {
     s32 n = hdr->count;
     Group *g = hdr->groups;
     for (;;) {
-        u8 *it;
+        MeshPartItem *it;
         if (--n == -1) break;
         it = g->items;
         if (it != 0) {
@@ -327,9 +328,9 @@ s32 em_mgr_alloc_mesh_vtx_buf(Arg31b80 *arg0, s32 arg1) {
             m--;
             while (m != -1) {
                 s32 v;
-                *(s16 *)(it + 0xC) = off;
-                v = *(s16 *)(it + 0xE);
-                do { it += 0x10; } while (0);
+                it->vtx_offset = off;
+                v = it->vtx_count;
+                do { it++; } while (0);
                 m--;
                 total += v;
                 off += v;

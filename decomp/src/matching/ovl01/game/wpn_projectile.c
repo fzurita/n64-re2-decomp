@@ -188,8 +188,13 @@ typedef struct {
 } GlobalC76B0_u8;
 typedef struct {
     u8 pad0[6];
-    u8 f06;
-    u8 f07;
+    union {
+        s16 h;
+        struct {
+            u8 f06;
+            u8 f07;
+        } b;
+    } state_sub;
     u8 pad08[0x20];
     s16 f28;
     u8 pad2A[0x3C];
@@ -814,17 +819,17 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     s16 tbl[5] = { 0, 18, 12, 0, 15 };
     u16 idx = arg0->f1F0.raw >> 13;
 
-    if (arg0->f07 == 0) {
+    if (arg0->state_sub.b.f07 == 0) {
         if (((u32)arg0 << 1) & 1U) {
             idx = arg3;
         }
-        arg0->f07 = 1;
+        arg0->state_sub.b.f07 = 1;
         arg0->f1E8 = (tbl[idx] << 24) + 0x700;
         g_game_state.f19A7A |= 0x18;
     }
 
     if (!(arg3 & 0x100)) {
-        *(s16 *)&arg0->f06 = 0x300;
+        arg0->state_sub.h = 0x300;
         return;
     }
 
@@ -832,7 +837,7 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
         s32 sy = g_game_state.f18211;
         if ((arg3 & 0x10) || k_analog_stick_deadzone_pos_y < sy) {
             if (!(arg0->f1F0.raw & 0x8000)) {
-                arg0->f07 = 0;
+                arg0->state_sub.b.f07 = 0;
                 idx = (arg0->f1F0.raw & 0x1FFF) | 0x8000;
                 arg0->f1F0.raw = idx;
                 return;
@@ -840,13 +845,13 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
         }
         if ((arg3 & 0x20) || sy < k_analog_stick_deadzone_neg_y) {
             if (!(arg0->f1F0.raw & 0x2000)) {
-                arg0->f07 = 0;
+                arg0->state_sub.b.f07 = 0;
                 arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x2000;
                 return;
             }
         }
         if (!(arg3 & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(arg0->f1F0.raw & 0x4000)) {
-            arg0->f07 = 0;
+            arg0->state_sub.b.f07 = 0;
             arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x4000;
             return;
         }
@@ -854,18 +859,18 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
 
     if (!(g_game_state.f214A8 & 1)) {
         if (g_game_state.f1825E & 4) {
-            *(s16 *)&arg0->f06 = 0x500;
+            arg0->state_sub.h = 0x500;
         }
     }
 
     if (arg3 & 0x40) {
         if (statmenu_has_weapon_ammo(arg0->f1AA & 0xFFF) != 0) {
-            *(s16 *)&arg0->f06 = 0x200;
+            arg0->state_sub.h = 0x200;
             return;
         }
         if (g_game_state.f18268 & 0x40) {
             if (statmenu_can_reload_equipped()) {
-                *(s16 *)&arg0->f06 = 0x400;
+                arg0->state_sub.h = 0x400;
             } else {
                 sndmgr_queue_sfx_3d(0x01010001, &arg0->f28);
             }

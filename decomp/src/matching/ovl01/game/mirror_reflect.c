@@ -80,6 +80,12 @@ typedef struct {
     s16 f19A46;
 } S_800c76b0;
 typedef struct {
+    s32 c0;
+    s32 c1;
+    s32 c2;
+    s32 c3;
+} MirrorPlaneVec;
+typedef struct {
     u32 f00;
     u8 pad0[0x28 - 4];
     u8 f28;
@@ -141,8 +147,17 @@ typedef struct {
     s32 unk10[4];
 } S_Sp50;
 typedef struct {
-    s16 ob[3];
-    s16 flag;
+    union {
+        struct {
+            s16 ob[3];
+            s16 flag;
+        } s;
+        struct {
+            s16 x;
+            s16 y;
+            u32 z_flag;
+        } p;
+    } v;
     s16 tc[2];
     s8 n[3];
     u8 padF;
@@ -272,8 +287,8 @@ u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
     s32 arg2 = (s32)arg2_;
     S_800c76b0 *g = &g_game_state;
     s32 off = (arg1 * 8) & 0x3F8;
-    s32 a = *(s32 *)(arg2 - off + 8) - g->f19A42;
-    s32 b = *(s32 *)(arg0 - off + 0xC) - g->f19A42;
+    s32 a = ((MirrorPlaneVec *)(arg2 - off))->c2 - g->f19A42;
+    s32 b = ((MirrorPlaneVec *)(arg0 - off))->c3 - g->f19A42;
 
     if ((a ^ b) < 0) {
         return 0;
@@ -373,27 +388,27 @@ void mirror_displace_mesh_normals(ObjA4a5bc *arg0, ObjB4a5bc *arg1) {
             delta[1] = (src->n[1] * scale) >> 6;
             delta[2] = (src->n[2] * scale) >> 6;
 
-            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
-            dst->ob[0] = src->ob[0] + delta[0];
-            dst->ob[1] = src->ob[1] + delta[1];
-            dst->ob[2] = src->ob[2] + delta[2];
-            dst->flag = src->flag;
+            dst->v.p.z_flag = src->v.p.z_flag;
+            dst->v.s.ob[0] = src->v.s.ob[0] + delta[0];
+            dst->v.s.ob[1] = src->v.s.ob[1] + delta[1];
+            dst->v.s.ob[2] = src->v.s.ob[2] + delta[2];
+            dst->v.s.flag = src->v.s.flag;
             dst++;
             src++;
 
-            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
-            dst->ob[0] = src->ob[0] + delta[0];
-            dst->ob[1] = src->ob[1] + delta[1];
-            dst->ob[2] = src->ob[2] + delta[2];
-            dst->flag = src->flag;
+            dst->v.p.z_flag = src->v.p.z_flag;
+            dst->v.s.ob[0] = src->v.s.ob[0] + delta[0];
+            dst->v.s.ob[1] = src->v.s.ob[1] + delta[1];
+            dst->v.s.ob[2] = src->v.s.ob[2] + delta[2];
+            dst->v.s.flag = src->v.s.flag;
             dst++;
             src++;
 
-            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
-            dst->ob[0] = src->ob[0] + delta[0];
-            dst->ob[1] = src->ob[1] + delta[1];
-            dst->ob[2] = src->ob[2] + delta[2];
-            dst->flag = src->flag;
+            dst->v.p.z_flag = src->v.p.z_flag;
+            dst->v.s.ob[0] = src->v.s.ob[0] + delta[0];
+            dst->v.s.ob[1] = src->v.s.ob[1] + delta[1];
+            dst->v.s.ob[2] = src->v.s.ob[2] + delta[2];
+            dst->v.s.flag = src->v.s.flag;
             dst++;
             src++;
         }

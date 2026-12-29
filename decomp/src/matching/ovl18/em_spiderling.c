@@ -483,21 +483,29 @@ void spiderling_state_drop_fall(void *arg0, s32 arg1, s32 arg2) {
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
 }
 
+typedef struct {
+    u8 pad00[4];
+    s16 recover_timer;
+    u8 pad06[3];
+    s8 bite_hit_flag;
+    s8 airborne_flag;
+} SpiderlingJumpState;
+
 void spiderling_state_jump_attack(void *arg0) {
     extern s32 actor_rand_u8(void);
     extern S_c76b0 g_game_state;
 
     s32 var_v0;
-    s8 *temp_s2;
+    SpiderlingJumpState *jump_state;
 
-    temp_s2 = (s8 *)arg0 + 0x2B4;
+    jump_state = (SpiderlingJumpState *)((s8 *)arg0 + 0x2B4);
     if (*(u8 *)((s8 *)arg0 + 6) == 0) {
         *(u8 *)((s8 *)arg0 + 6) = 1;
         *(s16 *)((s8 *)arg0 + 0x1E0) = (actor_rand_u8() & 0x3F) + 0x5A;
         *(s16 *)((s8 *)arg0 + 0x1E2) = -0x12C;
         *(s32 *)arg0 |= 0x08000000;
-        *(s8 *)(temp_s2 + 9) = 0;
-        *(s8 *)(temp_s2 + 0xA) = 1;
+        jump_state->bite_hit_flag = 0;
+        jump_state->airborne_flag = 1;
     }
     actor_apply_local_vel_yz(arg0, 0, 0);
     *(u16 *)((s8 *)arg0 + 0x1E2) += 0x28;
@@ -507,7 +515,7 @@ void spiderling_state_jump_attack(void *arg0) {
     var_v0 = spiderling_check_floor_or_water(arg0);
     if (var_v0 != 0) {
         *(s32 *)arg0 &= 0xF7FFFFFF;
-        *(s8 *)(temp_s2 + 0xA) = 0;
+        jump_state->airborne_flag = 0;
         if (var_v0 < 0) {
             spiderling_spawn_fx(arg0, 0, 0x82);
             *(s16 *)((s8 *)arg0 + 0x1F2) = -1;
@@ -518,7 +526,7 @@ void spiderling_state_jump_attack(void *arg0) {
         }
         *(s8 *)((s8 *)arg0 + 5) = 1;
         *(s16 *)((s8 *)arg0 + 6) = 0;
-        *(s16 *)(temp_s2 + 4) = (actor_rand_u8() & 0x1F) + 0x1E;
+        jump_state->recover_timer = (actor_rand_u8() & 0x1F) + 0x1E;
         *(s32 *)arg0 &= ~0x400;
         *(s32 *)((s8 *)arg0 + 0x2C) = *(s16 *)((s8 *)arg0 + 0x25E);
     }

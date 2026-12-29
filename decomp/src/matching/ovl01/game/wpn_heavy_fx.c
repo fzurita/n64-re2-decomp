@@ -780,7 +780,7 @@ void wpn_action_switch_target(void *arg0) {
         if (temp_s0 != arg0) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x09030F00;
             (*(u8 *)((s8 *)(arg0) + (0x207))) = 0xCU;
-block_5:
+turn_toward_target:
             temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
             if (temp_s0 != arg0) {
                 actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_s0) + (0x28))), (*(s32 *)((s8 *)(temp_s0) + (0x30))), 0xD8);
@@ -791,15 +791,15 @@ block_5:
             temp_v0 = (*(u8 *)((s8 *)(arg0) + (0x207))) - 1;
             (*(u8 *)((s8 *)(arg0) + (0x207))) = temp_v0;
             if ((s8) temp_v0 == -1) {
-                goto block_10;
+                goto finish_switch;
             }
         } else {
-block_10:
+finish_switch:
             (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
         }
         return;
     case 1:
-        goto block_5;
+        goto turn_toward_target;
     }
 }
 

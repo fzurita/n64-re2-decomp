@@ -226,6 +226,53 @@ typedef struct {
     u8 f0F;
 } StructE9174;
 typedef struct {
+    s32 flags;
+    u8 pad04[0x174];
+} TyrantPartSlot;
+typedef struct {
+    u32 flags;
+    u8 pad04[2];
+    u8 sub_state;
+    u8 pad07[0x21];
+    union {
+        s32 l;
+        struct {
+            u16 hi, lo;
+        } u;
+    } pos_x;
+    s32 pos_y;
+    union {
+        s32 l;
+        struct {
+            u16 hi, lo;
+        } u;
+    } pos_z;
+    u8 pad34[0x32];
+    s16 rot_y;
+    u8 pad68[0x142];
+    u16 attr_flags;
+    u8 pad1AC[0x3C];
+    s32 anim_state;
+    u8 pad1EC[8];
+    s16 timer;
+    s16 fire_flag;
+    u8 pad1F8[0xE];
+    s8 rocket_timer;
+    u8 pad207[0x2D];
+    TyrantPartSlot *parts;
+    u8 pad238[0x37];
+    u8 invuln_flags;
+    u8 pad270[2];
+    s16 phase_step;
+    u8 pad274[0x44];
+    u16 ai_flags;
+    u8 pad2BA[0x12];
+    s16 saved_x;
+    s16 saved_z;
+    u8 pad2D0[2];
+    s8 cutscene_flag;
+} TyrantRocketWork;
+typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR_u19;
 typedef struct {
@@ -859,7 +906,7 @@ void super_tyrant_die(void) {
     ((s32 (*)()) k_super_tyrant_death_cb)();
 }
 
-void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
+void super_tyrant_die_rocket_cutscene(TyrantRocketWork *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern s32 esp_spawn_basic();
     extern s32 pad_rumble_add_small();
@@ -870,24 +917,24 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
 
     SVECTOR sp10;
     u8 *pl = g_game_state.s18000.f1CB4;
-    u8 *parts = *(u8 **)(arg0 + 0x234);
+    TyrantPartSlot *parts = arg0->parts;
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->sub_state) {
     case 0: {
-        u16 ox = *(u16 *)(arg0 + 0x2A);
-        u16 oz = *(u16 *)(arg0 + 0x32);
+        u16 ox = arg0->pos_x.u.lo;
+        u16 oz = arg0->pos_z.u.lo;
         u16 px, pz, pr;
-        *(s32 *)(arg0 + 0x28) = -0x38D3;
-        *(s32 *)(arg0 + 0x30) = -0x392C;
-        *(s16 *)(arg0 + 0x66) = 0x598;
-        *(s16 *)(arg0 + 0x1F6) = 0;
-        *(s8 *)(arg0 + 0x206) = 0;
-        *(u32 *)arg0 |= 0xA;
-        *(s32 *)(arg0 + 0x1E8) = 0x050A0000;
-        *(u16 *)(arg0 + 0x2CC) = ox;
-        *(u16 *)(arg0 + 0x2CE) = oz;
-        *(u8 *)(arg0 + 0x26F) |= 0x80;
-        *(u16 *)(arg0 + 0x2B8) |= 4;
+        arg0->pos_x.l = -0x38D3;
+        arg0->pos_z.l = -0x392C;
+        arg0->rot_y = 0x598;
+        arg0->fire_flag = 0;
+        arg0->rocket_timer = 0;
+        arg0->flags |= 0xA;
+        arg0->anim_state = 0x050A0000;
+        arg0->saved_x = ox;
+        arg0->saved_z = oz;
+        arg0->invuln_flags |= 0x80;
+        arg0->ai_flags |= 4;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
         g_pad_rumble_stop_req = 1;
         px = (u16)g_game_state.s18000.f1AA8;
@@ -907,28 +954,28 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         g_game_state.s18000.f1A5C |= 0x100;
         camutil_switch_camera_cut(0xB);
         g_screen_fade_ctrl.f0F = 1;
-        *(s16 *)(arg0 + 0x272) = 1;
-        *(s16 *)(arg0 + 0x1F4) = 0;
-        *(u8 *)(arg0 + 6) += 1;
+        arg0->phase_step = 1;
+        arg0->timer = 0;
+        arg0->sub_state += 1;
     }
     case 1:
-        if (*(s16 *)(arg0 + 0x1F6) != 0) {
+        if (arg0->fire_flag != 0) {
             g_game_state.s18000.f0264 |= 0x100;
         } else {
             g_game_state.s18000.f0264 |= 0x140;
-            *(s8 *)(arg0 + 0x206) = 1;
+            arg0->rocket_timer = 1;
         }
-        if (*(s8 *)(arg0 + 0x206) == 8) {
+        if (arg0->rocket_timer == 8) {
             esp_kill_by_bank_id(2, 0xD, 0);
         }
-        if (*(s8 *)(arg0 + 0x206) > 0) {
-            *(s8 *)(arg0 + 0x206) += 1;
+        if (arg0->rocket_timer > 0) {
+            arg0->rocket_timer += 1;
         }
-        if (*(s16 *)(arg0 + 0x272) == 2) {
-            *(s16 *)(arg0 + 0x1F6) = 1;
+        if (arg0->phase_step == 2) {
+            arg0->fire_flag = 1;
             g_game_state.s18000.f1A60 &= ~0x80000000U;
         }
-        if (*(s16 *)(arg0 + 0x272) != 3) {
+        if (arg0->phase_step != 3) {
             break;
         }
         g_game_state.s18000.f1A60 |= 0x80000000U;
@@ -936,22 +983,22 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         g_screen_fade_ctrl.f0F = 1;
         g_game_state.s18000.f1A80 |= 0x80400;
         super_tyrant_position_player_front(arg0, 0x2710);
-        *(s16 *)(arg0 + 0x1F4) = 0;
-        *(u8 *)(arg0 + 6) += 1;
+        arg0->timer = 0;
+        arg0->sub_state += 1;
     case 2:
         sp10.vx = 0x258;
         sp10.vz = 0x190;
         sp10.vy = 0;
-        if (*(s16 *)(arg0 + 0x1F4) == 1) {
+        if (arg0->timer == 1) {
             esp_spawn_ext(0x020D1000, 0x80, pl + 0x1060, &sp10);
             sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
-        if (*(s16 *)(arg0 + 0x1F4) == 0xF) {
+        if (arg0->timer == 0xF) {
             g_game_state.s18000.f1A60 |= 0x10000000;
         }
-        *(s16 *)(arg0 + 0x1F4) += 1;
-        if (*(s16 *)(arg0 + 0x1F4) == 0x28) {
-            *(u8 *)(arg0 + 6) += 1;
+        arg0->timer += 1;
+        if (arg0->timer == 0x28) {
+            arg0->sub_state += 1;
         }
         break;
     case 3:
@@ -961,22 +1008,22 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         camutil_switch_camera_cut(9);
         g_screen_fade_ctrl.f0F = 1;
         super_tyrant_position_player_front(arg0, 0x1388);
-        *(s16 *)(arg0 + 0x1F4) = 0;
-        *(u8 *)(arg0 + 6) += 1;
+        arg0->timer = 0;
+        arg0->sub_state += 1;
     case 4:
         sp10.vx = 0x258;
         sp10.vz = 0x190;
         sp10.vy = 0;
-        if (*(s16 *)(arg0 + 0x1F4) == 1) {
+        if (arg0->timer == 1) {
             esp_spawn_ext(0x020D1000, 0x81, pl + 0x1060, &sp10);
             sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
-        if (*(s16 *)(arg0 + 0x1F4) == 7) {
+        if (arg0->timer == 7) {
             g_game_state.s18000.f1A60 |= 0x10000000;
         }
-        *(s16 *)(arg0 + 0x1F4) += 1;
-        if (*(s16 *)(arg0 + 0x1F4) == 0x20) {
-            *(u8 *)(arg0 + 6) += 1;
+        arg0->timer += 1;
+        if (arg0->timer == 0x20) {
+            arg0->sub_state += 1;
         }
         break;
     case 5:
@@ -986,19 +1033,19 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         camutil_switch_camera_cut(0xA);
         g_screen_fade_ctrl.f0F = 1;
         super_tyrant_position_player_front(arg0, 0xBB8);
-        *(s16 *)(arg0 + 0x1F4) = 0;
-        *(u8 *)(arg0 + 6) += 1;
+        arg0->timer = 0;
+        arg0->sub_state += 1;
     case 6:
         sp10.vx = 0x258;
         sp10.vz = 0x190;
         sp10.vy = 0;
-        if (*(s16 *)(arg0 + 0x1F4) == 1) {
+        if (arg0->timer == 1) {
             esp_spawn_ext(0x270A1000, 0x82, pl + 0x1060, &sp10);
             sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
-        *(s16 *)(arg0 + 0x1F4) += 1;
-        if (*(s16 *)(arg0 + 0x1F4) == 0xA) {
-            *(u8 *)(arg0 + 6) += 1;
+        arg0->timer += 1;
+        if (arg0->timer == 0xA) {
+            arg0->sub_state += 1;
             esp_kill_by_tag(0x82);
             pad_rumble_add_small(6, 3);
             pad_rumble_add_ramp(0x3C, 0xFA, 0, 0);
@@ -1008,13 +1055,13 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         esp_kill_by_tag(0x82);
         g_screen_fade_ctrl.f0E = 5;
         g_game_state.s18000.f1A5C |= 4;
-        *(u32 *)arg0 |= 0x400;
-        sp10.vx = *(u16 *)(arg0 + 0x2A);
+        arg0->flags |= 0x400;
+        sp10.vx = arg0->pos_x.u.lo;
         sp10.vy = -0x708;
-        sp10.vz = *(u16 *)(arg0 + 0x32);
+        sp10.vz = arg0->pos_z.u.lo;
         esp_spawn_basic(0x031F5000, 0, &k_gte_identity_mtx, &sp10);
-        sndmgr_queue_sfx_3d(0x010A0001, arg0 + 0x28);
-        sndmgr_queue_sfx_3d(0x020F0001, arg0 + 0x28);
+        sndmgr_queue_sfx_3d(0x010A0001, &arg0->pos_x);
+        sndmgr_queue_sfx_3d(0x020F0001, &arg0->pos_x);
         esp_kill_by_tag(0x90);
         esp_kill_by_tag(0x91);
         esp_kill_by_tag(0x92);
@@ -1039,25 +1086,25 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         super_tyrant_char_part(arg0, 7);
         super_tyrant_char_part(arg0, 0xD);
         super_tyrant_char_part(arg0, 0x14);
-        *(s16 *)(arg0 + 0x1F4) = 0;
-        *(u16 *)(arg0 + 0x1AA) |= 0x4000;
-        *(u8 *)(arg0 + 6) += 1;
+        arg0->timer = 0;
+        arg0->attr_flags |= 0x4000;
+        arg0->sub_state += 1;
     case 8:
         super_tyrant_update_gibs(arg0);
-        if ((*(s16 *)(arg0 + 0x1F4))++ < 0xE) {
-            sp10.vx = *(u16 *)(arg0 + 0x2A) + ((s8)actor_rand_u8() * 0x14);
+        if (arg0->timer++ < 0xE) {
+            sp10.vx = arg0->pos_x.u.lo + ((s8)actor_rand_u8() * 0x14);
             sp10.vy = ((s8)actor_rand_u8() * 0x14) - 0x9C4;
-            sp10.vz = *(u16 *)(arg0 + 0x32) + ((s8)actor_rand_u8() * 0x14);
+            sp10.vz = arg0->pos_z.u.lo + ((s8)actor_rand_u8() * 0x14);
             esp_spawn_basic(0x031F5000, 0, &k_gte_identity_mtx, &sp10);
         }
-        if (*(s16 *)(arg0 + 0x1F4) == 0x10) {
+        if (arg0->timer == 0x10) {
             g_game_state.s18000.f1A5C &= ~4;
-            *(s32 *)(parts + 0) = 0;
-            *(s32 *)(parts + 0x468) = 0;
-            *(s32 *)(parts + 0x758) = 0;
-            *(s32 *)(parts + 0xA48) = 0;
-            *(s32 *)(parts + 0x1318) = 0;
-            *(s32 *)(parts + 0x1D60) = 0;
+            parts[0].flags = 0;
+            parts[3].flags = 0;
+            parts[5].flags = 0;
+            parts[7].flags = 0;
+            parts[13].flags = 0;
+            parts[20].flags = 0;
             super_tyrant_spawn_gib_blood(arg0);
         }
         if (!(g_game_state.s18000.f1A5C & 0x20)) {
@@ -1066,24 +1113,24 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
             g_game_state.s18000.f1AA8 = g_super_tyrant_rocket_saved_pl_x;
             g_game_state.s18000.f1AB0 = g_super_tyrant_rocket_saved_pl_z;
             g_game_state.s18000.f1AE6 = g_super_tyrant_rocket_saved_pl_rot;
-            *(s8 *)(arg0 + 0x2D2) = 0;
-            *(u8 *)(arg0 + 6) += 1;
+            arg0->cutscene_flag = 0;
+            arg0->sub_state += 1;
         }
         break;
     case 9:
-        if (*(s16 *)(arg0 + 0x272) == 4) {
+        if (arg0->phase_step == 4) {
             s32 r;
             g_screen_fade_ctrl.f0E = 2;
-            super_tyrant_place_gibs(arg0, *(s16 *)(arg0 + 0x2CC), *(s16 *)(arg0 + 0x2CE));
+            super_tyrant_place_gibs(arg0, arg0->saved_x, arg0->saved_z);
             r = g_super_tyrant_rocket_saved_cut_id;
-            *(s32 *)(arg0 + 0x28) = *(s16 *)(arg0 + 0x2CC);
-            *(s32 *)(arg0 + 0x30) = *(s16 *)(arg0 + 0x2CE);
+            arg0->pos_x.l = arg0->saved_x;
+            arg0->pos_z.l = arg0->saved_z;
             camutil_switch_camera_cut(r);
             g_screen_fade_ctrl.f0F = 1;
             g_game_state.s18000.f1A60 &= ~0x80000000U;
             g_game_state.s18000.f1A60 &= ~0x01000000U;
             g_game_state.s18000.f1A80 &= ~0x80400;
-            *(u8 *)(arg0 + 6) += 1;
+            arg0->sub_state += 1;
         }
         break;
     }

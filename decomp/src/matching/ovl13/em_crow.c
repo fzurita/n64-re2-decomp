@@ -562,12 +562,19 @@ typedef struct {
     s32 t[3];
 } MATRIX;
 typedef struct {
+    u8 pad0[0x8];
+    MATRIX local_mtx;
+    u8 pad28[0x10];
+    MATRIX world_mtx;
+    u8 pad58[0x120];
+} CrowPartMtx;
+typedef struct {
     u8 pad0[0x14];
     MATRIX f14;
     u8 pad34[0x30];
     s16 f64;
     u8 pad66[0x1CE];
-    u8 *f234;
+    CrowPartMtx *f234;
 } Obj_ovl13_80165bc4;
 typedef struct {
     u8 pad00[0xD];
@@ -2611,13 +2618,13 @@ void crow_dead_pool_only(void *arg0, s32 arg1, s32 arg2) {
 void crow_sync_perch_pos(Obj_ovl13_80165bc4 *arg0) {
     MATRIX mat;
     MATRIX *m = &arg0->f14;
-    u8 *base = arg0->f234;
+    CrowPartMtx *parts = arg0->f234;
 
     gte_rot_matrix_yxz(&arg0->f64, m);
-    gte_comp_matrix_asm(m, base + 8, &mat);
-    gte_comp_matrix_asm(&mat, base + 0x1030, &mat);
-    *(s32 *)((u8 *)arg0 + 0x28) -= mat.t[0] - *(s32 *)(base + 0x1074);
-    *(s32 *)((u8 *)arg0 + 0x30) -= mat.t[2] - *(s32 *)(base + 0x107C);
+    gte_comp_matrix_asm(m, &parts[0].local_mtx, &mat);
+    gte_comp_matrix_asm(&mat, &parts[11].local_mtx, &mat);
+    arg0->f14.t[0] -= mat.t[0] - parts[11].world_mtx.t[0];
+    arg0->f14.t[2] -= mat.t[2] - parts[11].world_mtx.t[2];
 }
 
 void crow_set_state(void *arg0, s8 arg1, s8 arg2) {

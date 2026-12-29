@@ -170,12 +170,107 @@ typedef struct {
     s16 pad;
 } SVECTOR_u8;
 typedef struct {
+    s16 val;
+    s16 pad_a;
+} BirkinG4WeightElem;
+typedef struct {
+    u32 flags;
+    u8 pad_a[4];
+    u8 local_mtx[0x14];
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } h;
+    } local_tx;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } h;
+    } local_ty;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } h;
+    } local_tz;
+    u8 pad_b[0x10];
+    u8 world_mtx[0x20];
+    u16 rot_x;
+    u16 rot_y;
+    u16 rot_z;
+    u8 pad_c[6];
+    void *parent_mtx;
+    u8 pad_d[0xB8];
+    BirkinG4WeightElem *aim_weights;
+    u8 pad_e[8];
+    void *parent_part;
+    s32 stain_rate;
+    s32 stain_color;
+    u8 pad_f[0x40];
+} BirkinG4ModelPart;
+typedef struct {
+    u32 flags;
+    union {
+        u32 word;
+        struct {
+            u8 main_state;
+            u8 sub_state;
+            u8 phase;
+            u8 step;
+        } bytes;
+    } state;
+    u8 pad_a[0x20];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_b[0x32];
+    union {
+        s16 s;
+        u16 u;
+    } yaw;
+    u8 pad_c[0x13C];
+    s32 alt_anim_table;
+    u8 pad_d[0x40];
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 blend;
+            u8 mode;
+        } bytes;
+    } anim;
+    u8 pad_e[0xA];
+    union {
+        s16 s;
+        u16 u;
+    } target_yaw;
+    u8 pad_f[8];
+    s16 target_x;
+    u8 pad_g[2];
+    s16 target_z;
+    u8 pad_h[0xE];
+    u32 *anim_event_flags;
+    s32 alt_anim_data;
+    u8 pad_i[0x18];
+    BirkinG4ModelPart *parts;
+    u8 pad_j[0x24];
+    u8 grapple_flag;
+    u8 pad_k[0x12];
+    u8 invuln_flags;
+} BirkinG4PlayerDeadActor;
+typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x1A5C];
         u32 f1A5C;
         u8 pad1A60[0x1D40 - 0x1A60];
-        u8 *f1D40;
+        BirkinG4PlayerDeadActor *f1D40;
     } s18000;
 } GameState_u8;
 typedef struct {
@@ -304,7 +399,7 @@ typedef struct {
     u8 pad68[0x142];
     u16 f1AA;
     u8 pad1AC[0x88];
-    u8 *f234;
+    BirkinG4ModelPart *f234;
     u8 pad238[0x18];
     void *f250;
 } Obj_ovl31_8016b8d4;
@@ -783,7 +878,7 @@ void birkin_g4_player_dead_dispatch(void *arg0) {
     (*(s32 (**)())((((s32)&k_birkin_g4_pl_dead_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
 }
 
-void birkin_g4_player_dead_slash(u8 *arg0, s32 arg1, s32 arg2) {
+void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg2) {
     extern void actor_apply_local_vel_xz(void *, s32);
     extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
@@ -792,52 +887,52 @@ void birkin_g4_player_dead_slash(u8 *arg0, s32 arg1, s32 arg2) {
     extern GameState_u8 g_game_state;
 
     SVECTOR_u8 sv;
-    u8 *p;
+    BirkinG4ModelPart *p;
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->state.bytes.phase) {
     case 0:
-        *(s32 *)(arg0 + 0x1E8) = 0x700;
-        *(u8 *)(arg0 + 6) = 1;
+        arg0->anim.word = 0x700;
+        arg0->state.bytes.phase = 1;
         g_game_state.s18000.f1A5C |= 0x40;
-        *(s8 *)(arg0 + 0x25C) = 1;
-        *(u8 *)(arg0 + 0x26F) |= 0x80;
-        if (*(u8 *)(arg0 + 5) == 0) {
-            u8 *p3;
-            p = *(u8 **)(arg0 + 0x234) + 0xBC0;
-            sv.vx = *(s16 *)(p + 0x1E);
-            sv.vy = *(s16 *)(p + 0x22);
-            sv.vz = *(s16 *)(p + 0x26);
-            p = *(u8 **)(arg0 + 0x234);
-            esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), p + 0x38, &sv);
-            esp_spawn_basic(0x21F40, *(s16 *)(arg0 + 0x66), p + 0x38, &sv);
-            esp_spawn_basic(0x21F40, (s16)(*(s16 *)(arg0 + 0x66) + 0x800), p + 0x38, &sv);
-            *(s32 *)(p + 0x130) = 0x40;
-            *(s32 *)(p + 0x134) = 0x30;
-            *(u32 *)(p) |= 0x80;
-            p3 = *(u8 **)(g_game_state.s18000.f1D40 + 0x234) + (0x12 - *(u8 *)(arg0 + 5) * 5) * 0x178;
-            p = *(u8 **)(arg0 + 0x234) + 0xBC0;
-            *(u32 *)(p) |= 0x4000;
-            *(void **)(p + 0x64) = p3 + 0x38;
-            *(void **)(p + 0x12C) = p3;
-            *(s32 *)(p + 0x1C) = 0;
-            *(s32 *)(p + 0x20) = 0x258;
-            *(s32 *)(p + 0x24) = 0x12C - *(u8 *)(arg0 + 5) * 0x258;
+        arg0->grapple_flag = 1;
+        arg0->invuln_flags |= 0x80;
+        if (arg0->state.bytes.sub_state == 0) {
+            BirkinG4ModelPart *p3;
+            p = &arg0->parts[8];
+            sv.vx = p->local_tx.h.lo;
+            sv.vy = p->local_ty.h.lo;
+            sv.vz = p->local_tz.h.lo;
+            p = arg0->parts;
+            esp_spawn_basic(0x1F40, arg0->yaw.s, p->world_mtx, &sv);
+            esp_spawn_basic(0x21F40, arg0->yaw.s, p->world_mtx, &sv);
+            esp_spawn_basic(0x21F40, (s16)(arg0->yaw.s + 0x800), p->world_mtx, &sv);
+            p->stain_rate = 0x40;
+            p->stain_color = 0x30;
+            p->flags |= 0x80;
+            p3 = &g_game_state.s18000.f1D40->parts[0x12 - arg0->state.bytes.sub_state * 5];
+            p = &arg0->parts[8];
+            p->flags |= 0x4000;
+            p->parent_mtx = p3->world_mtx;
+            p->parent_part = p3;
+            p->local_tx.w = 0;
+            p->local_ty.w = 0x258;
+            p->local_tz.w = 0x12C - arg0->state.bytes.sub_state * 0x258;
         } else {
-            u8 *base = *(u8 **)(arg0 + 0x234);
-            u8 *p0 = base + 0x1B0;
+            BirkinG4ModelPart *base = arg0->parts;
+            void *p0 = base[1].world_mtx;
             sv.vx = 0;
             sv.vy = -0x12C;
             sv.vz = 0;
-            p = base + 0x178;
-            esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), p0, &sv);
-            esp_spawn_basic(0x21F40, *(s16 *)(arg0 + 0x66), p0, NULL);
-            esp_spawn_basic(0x21F40, (s16)(*(s16 *)(arg0 + 0x66) + 0x800), p0, NULL);
-            *(u32 *)(base + 0x178) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x40;
-            *(s32 *)(p + 0x134) = 0x30;
-            esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), *(u8 **)(arg0 + 0x234) + 0xBF8, NULL);
-            esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), *(u8 **)(arg0 + 0x234) + 0xD70, NULL);
-            esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), *(u8 **)(arg0 + 0x234) + 0x11D8, NULL);
+            p = &base[1];
+            esp_spawn_basic(0x1F40, arg0->yaw.s, p0, &sv);
+            esp_spawn_basic(0x21F40, arg0->yaw.s, p0, NULL);
+            esp_spawn_basic(0x21F40, (s16)(arg0->yaw.s + 0x800), p0, NULL);
+            base[1].flags |= 0x80;
+            p->stain_rate = 0x40;
+            p->stain_color = 0x30;
+            esp_spawn_basic(0x1F40, arg0->yaw.s, arg0->parts[8].world_mtx, NULL);
+            esp_spawn_basic(0x1F40, arg0->yaw.s, arg0->parts[9].world_mtx, NULL);
+            esp_spawn_basic(0x1F40, arg0->yaw.s, arg0->parts[12].world_mtx, NULL);
         }
         pad_rumble_add_small(2, 0);
         pad_rumble_add_small(6, 0xA);
@@ -849,25 +944,25 @@ void birkin_g4_player_dead_slash(u8 *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_large(8, 0xFA, 0x48);
         /* fallthrough */
     case 1:
-        if (*(u8 *)(arg0 + 5) == 0) {
-            if (*(u8 *)(arg0 + 0x1E9) < 0x3C && (*(u8 *)(arg0 + 0x1E9) & 1)) {
-                u8 *base = *(u8 **)(arg0 + 0x234);
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 4) + 0x7D0), 0, base + 0xBF8, NULL);
+        if (arg0->state.bytes.sub_state == 0) {
+            if (arg0->anim.bytes.frame < 0x3C && (arg0->anim.bytes.frame & 1)) {
+                BirkinG4ModelPart *base = arg0->parts;
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 4) + 0x7D0), 0, base[8].world_mtx, NULL);
                 sv.vx = 0;
                 sv.vy = -0x258;
                 sv.vz = 0;
-                p = *(u8 **)(arg0 + 0x234);
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 8) + 0x7D0), *(s16 *)(arg0 + 0x66), p + 0x38, &sv);
+                p = arg0->parts;
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 8) + 0x7D0), arg0->yaw.s, p->world_mtx, &sv);
             }
         } else {
-            if (*(u8 *)(arg0 + 0x1E9) < 0x3C && (*(u8 *)(arg0 + 0x1E9) & 1)) {
-                u8 *base = *(u8 **)(arg0 + 0x234);
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 8) + 0xFA0), *(s16 *)(arg0 + 0x66), base + 0x1B0, NULL);
+            if (arg0->anim.bytes.frame < 0x3C && (arg0->anim.bytes.frame & 1)) {
+                BirkinG4ModelPart *base = arg0->parts;
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 8) + 0xFA0), arg0->yaw.s, base[1].world_mtx, NULL);
             }
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            *(u8 *)(arg0 + 6) = 2;
+            arg0->state.bytes.phase = 2;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
@@ -876,7 +971,7 @@ void birkin_g4_player_dead_slash(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void birkin_g4_player_dead_maul(u8 *arg0, s32 arg1, s32 arg2) {
+void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg2) {
     extern void actor_apply_local_vel_xz(void *, s32);
     extern void actor_turn_toward_yaw(void *, s32, s32);
     extern void actor_apply_grapple_offset(void *, s32, s32, s32);
@@ -889,28 +984,28 @@ void birkin_g4_player_dead_maul(u8 *arg0, s32 arg1, s32 arg2) {
     extern GameState_u9 g_game_state;
 
     SVECTOR_u9 sv;
-    u8 *p;
+    BirkinG4ModelPart *p;
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->state.bytes.phase) {
     case 0:
-        *(s32 *)(arg0 + 0x1E8) = 0x01000700;
-        *(u8 *)(arg0 + 6) = 1;
+        arg0->anim.word = 0x01000700;
+        arg0->state.bytes.phase = 1;
         g_game_state.s18000.f1A5C |= 0x40;
-        *(u8 *)(arg0 + 0x25C) = 1;
-        *(u8 *)(arg0 + 0x26F) |= 0x80;
-        sndmgr_queue_sfx_3d(0x04010001, arg0 + 0x28);
-        *(u32 *)(arg0) |= 2;
+        arg0->grapple_flag = 1;
+        arg0->invuln_flags |= 0x80;
+        sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
+        arg0->flags |= 2;
         pad_rumble_add_large(0x1E, 0x78, 5);
         /* fallthrough */
     case 1:
-        *(s32 *)(arg0 + 0x28) += (*(s16 *)(arg0 + 0x200) - *(s32 *)(arg0 + 0x28)) >> 1;
-        *(s32 *)(arg0 + 0x30) += (*(s16 *)(arg0 + 0x204) - *(s32 *)(arg0 + 0x30)) >> 1;
-        actor_turn_toward_yaw(arg0, *(s16 *)(arg0 + 0x1F6), 0x100);
+        arg0->pos_x += (arg0->target_x - arg0->pos_x) >> 1;
+        arg0->pos_z += (arg0->target_z - arg0->pos_z) >> 1;
+        actor_turn_toward_yaw(arg0, arg0->target_yaw.s, 0x100);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        if (*(u8 *)(arg0 + 0x1E9) == 8) {
-            *(u8 *)(arg0 + 6) = 2;
-            *(u16 *)(arg0 + 0x66) = *(u16 *)(arg0 + 0x1F6);
-            sndmgr_queue_sfx_3d(0x04010001, arg0 + 0x28);
+        if (arg0->anim.bytes.frame == 8) {
+            arg0->state.bytes.phase = 2;
+            arg0->yaw.u = arg0->target_yaw.u;
+            sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
         break;
     case 2:
@@ -918,58 +1013,58 @@ void birkin_g4_player_dead_maul(u8 *arg0, s32 arg1, s32 arg2) {
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         g_game_state.s18000.f1AE6 -= 0x800;
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            *(u8 *)(arg0 + 6) = 3;
+            arg0->state.bytes.phase = 3;
         }
-        if (*(u8 *)(arg0 + 0x1E9) == 0x1E) {
-            sndmgr_queue_sfx_3d(0x04000001, arg0 + 0x28);
-            p = *(u8 **)(arg0 + 0x234);
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            *(u32 *)(p) |= 0x80;
-            p = *(u8 **)(arg0 + 0x234) + 0x178;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            p = *(u8 **)(arg0 + 0x234) + 0x2F0;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            p = *(u8 **)(arg0 + 0x234) + 0x758;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            p = *(u8 **)(arg0 + 0x234) + 0xBC0;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            p = *(u8 **)(arg0 + 0x234) + 0xD38;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
-            p = *(u8 **)(arg0 + 0x234) + 0x11A0;
-            *(u32 *)(p) |= 0x80;
-            *(s32 *)(p + 0x130) = 0x30;
-            *(s32 *)(p + 0x134) = 0x202020;
+        if (arg0->anim.bytes.frame == 0x1E) {
+            sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
+            p = &arg0->parts[0];
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p->flags |= 0x80;
+            p = &arg0->parts[1];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p = &arg0->parts[2];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p = &arg0->parts[5];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p = &arg0->parts[8];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p = &arg0->parts[9];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
+            p = &arg0->parts[12];
+            p->flags |= 0x80;
+            p->stain_rate = 0x30;
+            p->stain_color = 0x202020;
         }
         break;
     case 3:
-        *(s32 *)(arg0 + 0x1E8) = 0x02000000;
-        *(u8 *)(arg0 + 6) = 4;
-        *(u16 *)(arg0 + 0x66) += 0x64;
-        *(u32 *)(arg0) &= ~8;
+        arg0->anim.word = 0x02000000;
+        arg0->state.bytes.phase = 4;
+        arg0->yaw.u += 0x64;
+        arg0->flags &= ~8;
         /* fallthrough */
     case 4:
-        if (*(u8 *)(arg0 + 0x1E9) < 0xA) {
+        if (arg0->anim.bytes.frame < 0xA) {
             sv.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
             sv.vy = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
             sv.vz = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
-            p = *(u8 **)(arg0 + 0x234);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 2) + 0x830), *(s16 *)(arg0 + 0x66), p + 0x38, &sv);
+            p = arg0->parts;
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & 0xFF) * 2) + 0x830), arg0->yaw.s, p->world_mtx, &sv);
         }
-        if (*(u8 *)(arg0 + 0x1E9) == 3) {
-            sndmgr_queue_sfx_3d(0x04020001, arg0 + 0x28);
+        if (arg0->anim.bytes.frame == 3) {
+            sndmgr_queue_sfx_3d(0x04020001, &arg0->pos_x);
         }
-        if (**(u32 **)(arg0 + 0x214) & 0x10000) {
+        if (*arg0->anim_event_flags & 0x10000) {
             sndmgr_play_footstep_sfx(2, 0, arg0);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(6, 0xFA, 0);
@@ -977,16 +1072,16 @@ void birkin_g4_player_dead_maul(u8 *arg0, s32 arg1, s32 arg2) {
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         actor_apply_local_vel_xz(arg0, 0x800);
-        if (*(u8 *)(arg0 + 0x1E9) == 0x23) {
-            *(u8 *)(arg0 + 6) = 5;
-            *(s32 *)(arg0 + 0x1E8) = 0x02550F00;
+        if (arg0->anim.bytes.frame == 0x23) {
+            arg0->state.bytes.phase = 5;
+            arg0->anim.word = 0x02550F00;
             pad_rumble_add_small(5, 0);
             pad_rumble_add_large(5, 0x78, 0);
             pad_rumble_add_ramp(0x3C, 0xFA, 0, 5);
         }
         break;
     case 5:
-        *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, *(s32 *)(arg0 + 0x1A4), *(s32 *)(arg0 + 0x218), 0x100);
+        arg0->state.bytes.phase += skelanim_step_euler_keyframe(arg0, arg0->alt_anim_table, arg0->alt_anim_data, 0x100);
         break;
     case 6:
         break;
@@ -1435,7 +1530,7 @@ void birkin_g4_update_head_aim(Obj_ovl31_8016b8d4 *arg0) {
     s32 v;
     s32 i;
     s32 sum;
-    u8 *base;
+    BirkinG4ModelPart *base;
 
     arg0->f250 = &g_player_actor;
     ik_calc_head_yaw_offset(arg0, arg0->f66, &ang);
@@ -1448,12 +1543,12 @@ void birkin_g4_update_head_aim(Obj_ovl31_8016b8d4 *arg0) {
     sum = 0;
     if (arg0->f1AA & 1) {
         s32 *p1 = k_birkin_g4_head_aim_weights;
-        u8 *p0 = *(u8 **)(arg0->f234 + 0xFD0);
+        BirkinG4WeightElem *p0 = arg0->f234[10].aim_weights;
         do {
-            sum += ((*p1 << 4) * *(s16 *)(p0 + 0xC)) >> 16;
+            sum += ((*p1 << 4) * p0[3].val) >> 16;
             p1++;
             i++;
-            p0 += 4;
+            p0++;
         } while (i < 4);
         if (sum < -0x2C8) {
             sum = -0x2C8;
@@ -1463,11 +1558,11 @@ void birkin_g4_update_head_aim(Obj_ovl31_8016b8d4 *arg0) {
         }
     }
     base = arg0->f234;
-    i = (s32)(base + 0x2630);
-    vec.x = *(u16 *)(i + 0x58);
-    vec.y = *(u16 *)(i + 0x5A) + ang;
-    vec.z = *(u16 *)(i + 0x5C) + sum;
-    gte_rot_matrix_yxz(&vec, base + 0x2638);
+    i = (s32)&base[26];
+    vec.x = ((BirkinG4ModelPart *)i)->rot_x;
+    vec.y = ((BirkinG4ModelPart *)i)->rot_y + ang;
+    vec.z = ((BirkinG4ModelPart *)i)->rot_z + sum;
+    gte_rot_matrix_yxz(&vec, base[26].local_mtx);
 }
 
 void birkin_g4_set_launch_vel(s32 arg0, s16 arg1, s32 arg2) {

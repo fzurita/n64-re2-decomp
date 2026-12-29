@@ -351,6 +351,19 @@ typedef struct {
 } BigBuf;
 typedef struct { u8 pad0[0x1827C]; void *f1827C; u8 pad1[0x215FC - 0x18280]; s16 f215FC; } S_c76b0;
 typedef struct { u8 pad[0x27C]; void *f27C; } S_off;
+typedef struct {
+    u8 header[4];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 pad_07[0x1B];
+    u16 intensity;
+    u8 pad_24[4];
+} GameOverFadeLight;
+typedef struct {
+    u8 pad_00[0x2C];
+    GameOverFadeLight *lights;
+} GameOverLightBank;
 typedef struct { u16 f0; u16 f2; s16 f4; } S_17e700;
 typedef struct {
     u8 pad[0x19A3C];
@@ -851,7 +864,7 @@ void gameover_setup_default_camera(void) {
     extern s32 k_gameover_kill_cam_cuts;
     extern S_ovl10 g_gameover_work;
 
-    u8 *temp_a1;
+    Matrix *mat;
     s32 *temp_a0;
     s32 rot;
 
@@ -862,14 +875,14 @@ void gameover_setup_default_camera(void) {
     g_gameover_work.f36 = 1;
     g_gameover_work.f2E = 0x10;
     rot = g_game_state.unk19AE6;
-    temp_a1 = g_game_state.unk19CB4 + 0x38;
+    mat = (Matrix *)(g_game_state.unk19CB4 + 0x38);
     g_gameover_work.f3C = &k_gameover_kill_cam_cuts;
     g_gameover_work.f2C = (u16)rot;
     temp_a0 = &g_gameover_work.f8;
-    temp_a0[2] = *(s32 *)(temp_a1 + 0x18) - 0x3E8;
-    temp_a0[4] = *(s32 *)(temp_a1 + 0x14);
-    temp_a0[6] = *(s32 *)(temp_a1 + 0x1C);
-    temp_a0[5] = *(s32 *)(temp_a1 + 0x18) - 0x12C;
+    temp_a0[2] = mat->f18 - 0x3E8;
+    temp_a0[4] = mat->f14;
+    temp_a0[6] = mat->f1C;
+    temp_a0[5] = mat->f18 - 0x12C;
     gameover_reset_camera_cuts();
     gameover_cull_distant_enemies();
     gameover_setup_death_lights();
@@ -1045,14 +1058,14 @@ void gameover_state_fade_out(void) {
     extern S_c76b0 g_game_state;
     extern S_17e700 g_gameover_work;
 
-    u8 *p;
-    u8 *q;
+    GameOverFadeLight *p;
+    GameOverLightBank *q;
     s32 idx;
     u32 var_a1;
     u32 off = 0x18000;
     idx = g_game_state.f215FC;
-    q = (u8 *)((S_off *)((u8 *)&g_game_state + off))->f27C;
-    p = (idx * 0x28) + *(u8 **)(q + 0x2C);
+    q = (GameOverLightBank *)((S_off *)((u8 *)&g_game_state + off))->f27C;
+    p = &q->lights[idx];
     gameover_render_blood_overlay();
     gameover_update_orbit_camera();
     if (++g_gameover_work.f4 == 0x6E) {
@@ -1061,18 +1074,18 @@ void gameover_state_fade_out(void) {
     if (g_gameover_work.f4 >= 0xA3) {
         g_gameover_work.f2 += 1;
     }
-    var_a1 = *(u16 *)(p + 0x22);
-    p[4] -= (p[4] != 0);
-    p[5] -= (p[5] != 0);
-    p[6] -= (p[6] != 0);
+    var_a1 = p->intensity;
+    p->r -= (p->r != 0);
+    p->g -= (p->g != 0);
+    p->b -= (p->b != 0);
     if (var_a1 >= 0x65U) {
         var_a1 -= 0x64;
     }
-    *(u16 *)(p + 0x22) = var_a1;
+    p->intensity = var_a1;
     if (((u32)p << 1) & 1U) {
-        u32 d0 = p[0], d1 = p[1], d2 = p[2];
-        off = p[3];
-        p[0] = d0 + d1 + d2 + off;
+        u32 d0 = p->header[0], d1 = p->header[1], d2 = p->header[2];
+        off = p->header[3];
+        p->header[0] = d0 + d1 + d2 + off;
     }
 }
 

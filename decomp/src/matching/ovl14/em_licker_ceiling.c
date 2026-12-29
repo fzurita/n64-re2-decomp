@@ -76,6 +76,49 @@ typedef struct {
     u8 pad2CA[4];
     s8 f2CE;
 } EnemyWork;
+typedef struct LickerCombatActor LickerCombatActor;
+struct LickerCombatActor {
+    u8 pad_a[4];
+    union {
+        s32 word;
+        struct {
+            u8 main_state;
+            u8 sub_state;
+            u8 phase;
+            u8 step;
+        } bytes;
+    } state;
+    u8 pad_b[0x20];
+    union {
+        s32 word;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_x;
+    u8 pad_c[4];
+    union {
+        s32 word;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_z;
+    u8 pad_d[0x32];
+    u16 yaw;
+    u8 pad_e[0x142];
+    u16 actor_flags;
+    u8 pad_f[0x46];
+    s16 hp;
+    u8 pad_g[0x98];
+    u32 target_dist;
+    u8 pad_h[0x25];
+    u8 alert_level;
+    u8 pad_i[0xE];
+    LickerCombatActor *target;
+    u16 combat_flags;
+    u8 attack_cooldown;
+};
 
 extern GState g_game_state;
 extern SVECTOR k_licker_ceiling_drop_vec;
@@ -234,54 +277,54 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void licker_state_combat_select(u8 *arg0, s32 arg1, s32 arg2) {
+void licker_state_combat_select(LickerCombatActor *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_atan2_xz();
 
     s32 a_zone;
     u32 d_zone;
 
-    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) < 0 || *(u8 *)(arg0 + 4) == 7) {
-        *(s32 *)(arg0 + 4) = 0x010E0000;
-    } else if ((*(u16 *)(arg0 + 0x1AA) & 0x10) && *(s16 *)(arg0 + 0x1F2) < 0x32 && !(actor_rand_u8() & 3)) {
-        *(s32 *)(arg0 + 4) = 0x01010000;
+    if (arg0->target->hp < 0 || arg0->state.bytes.main_state == 7) {
+        arg0->state.word = 0x010E0000;
+    } else if ((arg0->actor_flags & 0x10) && arg0->hp < 0x32 && !(actor_rand_u8() & 3)) {
+        arg0->state.word = 0x01010000;
     } else {
-        u8 *tgt = *(u8 **)(arg0 + 0x2C4);
-        s16 ang = (actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), *(s16 *)(tgt + 0x2A), *(s16 *)(tgt + 0x32)) - *(u16 *)(arg0 + 0x66)) & 0xFFF;
+        LickerCombatActor *tgt = arg0->target;
+        s16 ang = (actor_atan2_xz(arg0->pos_x.half.lo, arg0->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - arg0->yaw) & 0xFFF;
 
         if (ang >= 0x801) {
             ang = 0x1000 - ang;
         }
         a_zone = em_util_classify_range_4(ang, 0x100, 0x200, 0x600);
-        d_zone = em_util_classify_range_4(*(s32 *)(arg0 + 0x28C), 0x9C4, 0x1194, 0x1964);
+        d_zone = em_util_classify_range_4(arg0->target_dist, 0x9C4, 0x1194, 0x1964);
         switch (d_zone) {
         case 0:
             switch ((s16)a_zone) {
             case 0:
-                if (*(u8 *)(arg0 + 0x2CA) != 0) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                if (arg0->attack_cooldown != 0) {
+                    arg0->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                    arg0->state.word = 0x01060000;
                 } else {
-                    *(s32 *)(arg0 + 4) = 0x01090000;
+                    arg0->state.word = 0x01090000;
                 }
                 break;
             case 1:
-                if (*(u8 *)(arg0 + 0x2CA) != 0) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                if (arg0->attack_cooldown != 0) {
+                    arg0->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                    arg0->state.word = 0x01060000;
                 } else {
-                    *(s32 *)(arg0 + 4) = 0x01090000;
+                    arg0->state.word = 0x01090000;
                 }
                 break;
             case 2:
             case 3:
-                if (*(u8 *)(arg0 + 0x2CA) != 0) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                if (arg0->attack_cooldown != 0) {
+                    arg0->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    *(s32 *)(arg0 + 4) = 0x01020000;
+                    arg0->state.word = 0x01020000;
                 } else {
-                    *(s32 *)(arg0 + 4) = 0x01090000;
+                    arg0->state.word = 0x01090000;
                 }
                 break;
             }
@@ -289,111 +332,111 @@ void licker_state_combat_select(u8 *arg0, s32 arg1, s32 arg2) {
         case 1:
             switch ((s16)a_zone) {
             case 0:
-                if (*(u8 *)(arg0 + 0x2CA) != 0) {
-                    *(s32 *)(arg0 + 4) = 0x01130000;
+                if (arg0->attack_cooldown != 0) {
+                    arg0->state.word = 0x01130000;
                 } else {
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) >= 0x64) {
+                    if (arg0->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 3U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else if (actor_rand_u8() & 2) {
-                            *(s32 *)(arg0 + 4) = 0x01130000;
+                            arg0->state.word = 0x01130000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01080000;
+                            arg0->state.word = 0x01080000;
                         }
                     }
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) < 0x64) {
+                    if (arg0->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01080000;
+                            arg0->state.word = 0x01080000;
                         }
                     }
                 }
                 break;
             case 1:
-                if (*(u8 *)(arg0 + 0x2CA) == 0) {
-                    *(s32 *)(arg0 + 4) = 0x01080000;
+                if (arg0->attack_cooldown == 0) {
+                    arg0->state.word = 0x01080000;
                 } else if (actor_rand_u8() & 1) {
-                    *(s32 *)(arg0 + 4) = 0x01060000;
+                    arg0->state.word = 0x01060000;
                 } else {
-                    *(s32 *)(arg0 + 4) = 0x01130000;
+                    arg0->state.word = 0x01130000;
                 }
                 break;
             case 2:
             case 3:
-                *(s32 *)(arg0 + 4) = 0x01020000;
+                arg0->state.word = 0x01020000;
                 break;
             }
             break;
         case 2:
             switch ((s16)a_zone) {
             case 0:
-                if (*(u16 *)(arg0 + 0x2C8) & 1) {
-                    *(s32 *)(arg0 + 4) = 0x01130000;
+                if (arg0->combat_flags & 1) {
+                    arg0->state.word = 0x01130000;
                 } else {
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) >= 0x64) {
+                    if (arg0->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01130000;
+                            arg0->state.word = 0x01130000;
                         }
                     }
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) < 0x64) {
+                    if (arg0->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01130000;
+                            arg0->state.word = 0x01130000;
                         }
                     }
                 }
                 break;
             case 1:
                 if (actor_rand_u8() & 3) {
-                    *(s32 *)(arg0 + 4) = 0x01130000;
+                    arg0->state.word = 0x01130000;
                 } else {
-                    *(s32 *)(arg0 + 4) = 0x01020000;
+                    arg0->state.word = 0x01020000;
                 }
                 break;
             case 2:
             case 3:
-                *(s32 *)(arg0 + 4) = 0x01140000;
+                arg0->state.word = 0x01140000;
                 break;
             }
             break;
         case 3:
-            if (*(u32 *)(arg0 + 0x28C) < 0x2710U || *(u8 *)(arg0 + 0x2B5) != 2) {
-                *(u8 *)(arg0 + 0x2B5) = 2;
+            if (arg0->target_dist < 0x2710U || arg0->alert_level != 2) {
+                arg0->alert_level = 2;
                 switch ((s16)a_zone) {
                 case 0:
                 case 1:
                 case 2:
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) >= 0x64) {
+                    if (arg0->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01140000;
+                            arg0->state.word = 0x01140000;
                         }
                     }
-                    if (*(s16 *)(*(u8 **)(arg0 + 0x2C4) + 0x1F2) < 0x64) {
+                    if (arg0->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            *(s32 *)(arg0 + 4) = 0x010A0000;
+                            arg0->state.word = 0x010A0000;
                         } else {
-                            *(s32 *)(arg0 + 4) = 0x01140000;
+                            arg0->state.word = 0x01140000;
                         }
                     }
                     break;
                 case 3:
-                    *(s32 *)(arg0 + 4) = 0x010C0000;
+                    arg0->state.word = 0x010C0000;
                     break;
                 }
             } else {
-                *(s32 *)(arg0 + 4) = 0x010C0000;
+                arg0->state.word = 0x010C0000;
             }
             break;
         }
     }
-    if (*(u8 *)(arg0 + 5) != 0xF) {
-        k_licker_ai_state_tbl[*(u8 *)(arg0 + 5)](arg0, arg1, arg2);
+    if (arg0->state.bytes.sub_state != 0xF) {
+        k_licker_ai_state_tbl[arg0->state.bytes.sub_state](arg0, arg1, arg2);
     }
-    *(u16 *)(arg0 + 0x2C8) &= 0xFFFE;
+    arg0->combat_flags &= 0xFFFE;
 }

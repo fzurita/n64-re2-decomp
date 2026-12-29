@@ -19,28 +19,58 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
-typedef struct {
+typedef struct Enemy16 Enemy16;
+struct Enemy16 {
     u8 pad0[4];
-    u32 f04;
+    union {
+        u32 word;
+        struct {
+            u8 state_b0;
+            u8 state_b1;
+            u16 sub_word;
+        } hi_lo;
+        struct {
+            u8 state_b0;
+            u8 state_b1;
+            u8 sub_state;
+            u8 sub_timer;
+        } parts;
+    } state;
     u8 pad08[4];
     u8 f0C;
-    u8 pad0D[0x1DB];
-    s32 f1E8;
+    u8 pad0D[0x1B];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x1B4];
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 flags;
+            u8 step;
+        } parts;
+    } anim;
     u8 pad1EC[8];
     s16 f1F4;
     u8 pad1F6[0x3E];
     u8 *f234;
-    u8 pad238[0x54];
+    u8 pad238[0x18];
+    Enemy16 *attacker;
+    u8 pad254[0x1B];
+    u8 invuln_flag;
+    u8 pad270[0x1C];
     u32 f28C;
     u8 pad290[0x26];
     u8 f2B6;
     u8 pad2B7[0xD];
-    u8 *f2C4;
+    Enemy16 *f2C4;
     u16 f2C8;
     s8 f2CA;
     u8 pad2CB[3];
     s8 f2CE;
-} Enemy16;
+};
 typedef struct {
     u8 pad00[0x4E];
     u16 f4E;
@@ -299,13 +329,13 @@ void licker_lab_state_rush_chase(void *arg0, s32 arg1, s32 arg2) {
             (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
             (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
-            goto block_15;
+            goto chase_target;
         }
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
-block_11:
+listen_for_target:
         (*(s32 **)((s8 *)(arg0) + (0x2C4))) = licker_lab_sense_target_floor(arg0);
         (*(u8 *)((s8 *)(arg0) + (7))) = (u8) ((*(u8 *)((s8 *)(arg0) + (7))) + 1);
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
@@ -318,7 +348,7 @@ block_11:
         } else {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000F00;
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
-block_15:
+chase_target:
             temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
             if (actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(temp_v0) + (0x28))), (*(s32 *)((s8 *)(temp_v0) + (0x30))), 0x200) == 0) {
                 temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
@@ -350,9 +380,9 @@ block_15:
         }
         break;
     case 1:
-        goto block_11;
+        goto listen_for_target;
     case 2:
-        goto block_15;
+        goto chase_target;
     }
 }
 
@@ -406,70 +436,72 @@ void licker_lab_state_tongue_attack(Enemy16 *arg0, s32 arg1, s32 arg2) {
     extern s32 pad_rumble_add_ramp();
     extern s32 pl_apply_damage();
     extern s32 skelanim_step_mtx_keyframe();
-    extern s32 g_player_actor;
+    extern Enemy16 g_player_actor;
 
     SVECTOR sp10 = k_licker_lab_tongue_offset_vec;
     u8 *p;
-    u8 *target;
+    Enemy16 *target;
     u8 t;
 
     p = arg0->f234 + 0xD38;
-    switch (*(u8 *)((u8 *)arg0 + 6)) {
+    switch (arg0->state.parts.sub_state) {
     case 0:
-        *(u8 *)((u8 *)arg0 + 7) = 0;
+        arg0->state.parts.sub_timer = 0;
         if (arg0->f2C8 & 2) {
-            actor_turn_toward_xz(arg0, *(s32 *)(arg0->f2C4 + 0x28), *(s32 *)(arg0->f2C4 + 0x30), 0x10);
-            *(u8 *)((u8 *)arg0 + 6) += em_util_step_anim_secondary(arg0, 6, 0xF, 1);
+            actor_turn_toward_xz(arg0, arg0->f2C4->pos_x, arg0->f2C4->pos_z, 0x10);
+            arg0->state.parts.sub_state += em_util_step_anim_secondary(arg0, 6, 0xF, 1);
             break;
         }
-        *(u8 *)((u8 *)arg0 + 6) += 1;
+        arg0->state.parts.sub_state += 1;
     case 1:
         if (g_licker_lab_active_tongue_id == 0) {
+            s32 *anim_word = &arg0->anim.word;
+            u16 *sub_word = &arg0->state.hi_lo.sub_word;
             g_licker_lab_active_tongue_id = arg0->f0C;
             arg0->f1F4 = 0;
             arg0->f2B6 = 1;
             arg0->f2CE = 3;
-            *(s32 *)((u8 *)arg0 + 0x1E8) = 0x07000300;
+            *anim_word = 0x07000300;
             arg0->f2C8 &= 0xFFFD;
-            *(u16 *)((u8 *)arg0 + 6) = 0x200;
+            *sub_word = 0x200;
         } else {
-            arg0->f04 = 0x010F0000;
+            arg0->state.word = 0x010F0000;
             break;
         }
     case 2:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        actor_turn_toward_xz(arg0, *(s32 *)(arg0->f2C4 + 0x28), *(s32 *)(arg0->f2C4 + 0x30), 8);
+        actor_turn_toward_xz(arg0, arg0->f2C4->pos_x, arg0->f2C4->pos_z, 8);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            *(u8 *)((u8 *)arg0 + 6) += 1;
+            arg0->state.parts.sub_state += 1;
         }
         actor_apply_local_vel_xz(arg0, 0);
-        if (*(u8 *)((u8 *)arg0 + 0x1E9) == 0x11) {
+        if (arg0->anim.parts.frame == 0x11) {
             esp_spawn_basic(0x141800, 0, p + 0x38, &sp10);
             sndmgr_queue_actor_sfx(5, arg0);
         }
         break;
     case 3:
         if (arg0->f2B6 == 0) {
-            arg0->f04 = 0x010F0000;
+            arg0->state.word = 0x010F0000;
         }
         break;
     }
-    t = *(u8 *)((u8 *)arg0 + 7);
-    *(u8 *)((u8 *)arg0 + 7) = t + 1;
+    t = arg0->state.parts.sub_timer;
+    arg0->state.parts.sub_timer = t + 1;
     if ((u8)(t - 0x11) < 8) {
         if (arg0->f1F4 == 0) {
             target = arg0->f2C4;
-            if (*(u8 *)(target + 0x26F) == 0) {
-                if ((s16)actor_calc_turn_step_xz(arg0, *(s32 *)(target + 0x28), *(s32 *)(target + 0x30), 0x100) == 0) {
-                    if (arg0->f28C < k_licker_lab_tongue_range_tbl[*(u8 *)((u8 *)arg0 + 7) - 0x11]) {
-                        *(Enemy16 **)(arg0->f2C4 + 0x250) = arg0;
-                        *(s32 *)(arg0->f2C4 + 4) = 0x02000000;
-                        *(u8 *)(arg0->f2C4 + 5) += actor_same_facing_hemi(arg0, &g_player_actor);
+            if (target->invuln_flag == 0) {
+                if ((s16)actor_calc_turn_step_xz(arg0, target->pos_x, target->pos_z, 0x100) == 0) {
+                    if (arg0->f28C < k_licker_lab_tongue_range_tbl[arg0->state.parts.sub_timer - 0x11]) {
+                        arg0->f2C4->attacker = arg0;
+                        arg0->f2C4->state.word = 0x02000000;
+                        arg0->f2C4->state.parts.state_b1 += actor_same_facing_hemi(arg0, &g_player_actor);
                         pad_rumble_add_small(3, 0);
                         pad_rumble_add_ramp(4, 0xFF, 0x32, 2);
                         pad_rumble_add_ramp(0xA, 0x8C, 0x32, 2);
                         if (pl_apply_damage(0x19, 0) & 2) {
-                            *(s32 *)((u8 *)&g_player_actor + 4) = 0x03000000;
+                            g_player_actor.state.word = 0x03000000;
                         }
                         arg0->f2CA = 0x28;
                         arg0->f1F4 = 1;

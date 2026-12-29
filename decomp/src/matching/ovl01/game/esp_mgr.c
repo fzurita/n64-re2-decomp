@@ -427,8 +427,13 @@ typedef struct {
     s32 t[3];
 } MATRIX;
 typedef struct {
-    s16 vx;
-    s16 vy;
+    union {
+        s32 xy;
+        struct {
+            s16 vx;
+            s16 vy;
+        } s;
+    } u;
     s16 vz;
 } SVEC3;
 typedef struct {
@@ -450,9 +455,8 @@ typedef struct {
     SVECTOR f24;
     SVECTOR f2C;
     SVEC3 f34;
-    u8 pad3A[2];
     SVEC3 f3C;
-    u8 pad42[0xA];
+    u8 pad44[0x8];
     MATRIX f4C;
     MATRIX *f6C;
 } S_800ebb94_u16;
@@ -1535,7 +1539,7 @@ void esp_update_world_pos(void) {
         g_esp_cur_slot->f4C = *g_esp_cur_slot->f6C;
     }
     mtx = k_gte_identity_mtx;
-    *(s32 *)&g_esp_cur_slot->f3C = *(s32 *)&g_esp_cur_slot->f34;
+    g_esp_cur_slot->f3C.u.xy = g_esp_cur_slot->f34.u.xy;
     g_esp_cur_slot->f3C.vz = g_esp_cur_slot->f34.vz;
     if (g_esp_cur_slot->f18 & 0x400) {
         gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->f24, &v);
@@ -1543,18 +1547,18 @@ void esp_update_world_pos(void) {
         sv.vy = v.vy + g_esp_cur_slot->f2C.vy;
         sv.vz = v.vz + g_esp_cur_slot->f2C.vz;
         gte_apply_matrix_asm(&g_esp_cur_slot->f4C, &sv, &v);
-        g_esp_cur_slot->f34.vx = g_esp_cur_slot->f4C.t[0] + v.vx;
-        g_esp_cur_slot->f34.vy = g_esp_cur_slot->f4C.t[1] + v.vy;
+        g_esp_cur_slot->f34.u.s.vx = g_esp_cur_slot->f4C.t[0] + v.vx;
+        g_esp_cur_slot->f34.u.s.vy = g_esp_cur_slot->f4C.t[1] + v.vy;
         g_esp_cur_slot->f34.vz = g_esp_cur_slot->f4C.t[2] + v.vz;
     } else {
         gte_rot_matrix_y(g_esp_cur_slot->f22, &mtx);
         gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->f24, &v);
-        g_esp_cur_slot->f34.vx = v.vx;
-        g_esp_cur_slot->f34.vy = v.vy;
+        g_esp_cur_slot->f34.u.s.vx = v.vx;
+        g_esp_cur_slot->f34.u.s.vy = v.vy;
         g_esp_cur_slot->f34.vz = v.vz;
         gte_apply_matrix_asm(&g_esp_cur_slot->f4C, &g_esp_cur_slot->f2C, &v);
-        g_esp_cur_slot->f34.vx += g_esp_cur_slot->f4C.t[0] + v.vx;
-        g_esp_cur_slot->f34.vy += g_esp_cur_slot->f4C.t[1] + v.vy;
+        g_esp_cur_slot->f34.u.s.vx += g_esp_cur_slot->f4C.t[0] + v.vx;
+        g_esp_cur_slot->f34.u.s.vy += g_esp_cur_slot->f4C.t[1] + v.vy;
         g_esp_cur_slot->f34.vz += g_esp_cur_slot->f4C.t[2] + v.vz;
     }
 }

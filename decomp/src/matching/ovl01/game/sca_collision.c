@@ -509,7 +509,7 @@ s16 sca_check_actor_collision(Pos667D4 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     px = arg0->x;
     pz = arg0->z;
     p = sys->room->coll;
-    end = p + *(s32 *)&p->w;
+    end = p + ((ColHdr *)p)->count;
     actor = sys->actor;
     lo_mask = arg3 & 0xFFFF;
     arg3 >>= 16;

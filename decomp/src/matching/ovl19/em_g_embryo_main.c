@@ -136,10 +136,15 @@ typedef struct {
 } GameState;
 typedef struct {
     u8 pad00[4];
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 flag;
+        } state;
+    } routine;
     u8 pad08[0xC];
     u8 f14[0x14];
     s32 f28;
@@ -443,7 +448,7 @@ void g_embryo_slither_update(Work_u1 *arg0, s32 arg1, s32 arg2) {
     s16 dir;
 
     if (arg0->f28C < 0x190U && (g_game_state.s18000.f1A7A & 6)) {
-        *(s32 *)&arg0->f04 = 0x03010100;
+        arg0->routine.word = 0x03010100;
         arg0->f26E = 0;
         arg0->f1E0 = 0;
         esp_spawn_basic(0x81FA0, (actor_rand_u8() & 0xFF) * 0x10, arg0->f14, 0);
@@ -456,10 +461,10 @@ void g_embryo_slither_update(Work_u1 *arg0, s32 arg1, s32 arg2) {
         return;
     }
 
-    switch (arg0->f06) {
+    switch (arg0->routine.state.step) {
     case 0:
         arg0->f1E8 = 0xF00;
-        arg0->f06 = 1;
+        arg0->routine.state.step = 1;
         arg0->f1E2 = 0;
         arg0->f1E4 = 0;
         arg0->f1F6 = 0;
@@ -524,9 +529,9 @@ void g_embryo_slither_update(Work_u1 *arg0, s32 arg1, s32 arg2) {
         arg0->f30 += sv2.vz;
         if (arg0->f1F4 == 0 || --arg0->f1F4 == 0) {
             if (actor_rand_u8() & 1) {
-                *(s32 *)&arg0->f04 = 0x01050000;
+                arg0->routine.word = 0x01050000;
                 if (actor_rand_u8() & 1) {
-                    *(s32 *)&arg0->f04 = 0x01070000;
+                    arg0->routine.word = 0x01070000;
                 }
             }
             arg0->f1F4 = (actor_rand_u8() & 0x1F) + 0x14;

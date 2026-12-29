@@ -43,6 +43,14 @@ typedef struct {
 typedef struct {
     s32 a, b, c, d;
 } Vec4;
+typedef union {
+    MATRIX m;
+    s32 w[8];
+    struct {
+        u8 pad[0x14];
+        Vec4 trans;
+    } t4;
+} SkelBoneMtx;
 typedef struct Obj88B5C {
     s32 f_0x0;
     u8 pad_04[4];
@@ -211,7 +219,13 @@ typedef struct {
     s16 f2A;
     s16 f2C;
     u8 pad2E[0xA];
-    MATRIX mat;
+    union {
+        MATRIX m;
+        struct {
+            u8 pad[0x14];
+            s16 tx_hi;
+        } raw;
+    } mat;
     s32 f58;
     s16 f5C;
     s16 pad5E;
@@ -407,12 +421,22 @@ typedef struct {
 } AnimArg0;
 typedef struct {
     u8 pad0[0x50];
-    s16 rx;
-    s16 ry;
+    union {
+        u32 xy_packed;
+        struct {
+            s16 rx;
+            s16 ry;
+        } pair;
+    } rot_xy;
     u16 rz;
     u8 pad56[0xB6];
-    s16 tx;
-    s16 ty;
+    union {
+        u32 xy_packed;
+        struct {
+            s16 tx;
+            s16 ty;
+        } pair;
+    } target_xy;
     s16 tz;
     u8 pad112[0x5E];
 } BoneSub;
@@ -479,7 +503,7 @@ extern s32 sca_check_actor_collision(s32 *, s32, s32, s32);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern void gte_mtx_orthonormalize_y_alt();
 extern void gte_mtx_normalize_xz(void *, void *);
-void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3);
+void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, SkelBoneMtx *arg3);
 void skelanim_update_culled_bone(s32 arg0, Arg88e34 *arg1, s32 arg2, s32 arg3);
 void skelanim_step_detached_limb(Obj897d4 *arg0, MATRIX *arg1);
 void skelanim_step_flying_part(Arg_89a98 *arg0);
@@ -547,7 +571,7 @@ void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) 
     }
 }
 
-void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3) {
+void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, SkelBoneMtx *arg3) {
     extern void gte_mtx_scale(MATRIX *, VECTOR_u1 *);
     extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
     extern void gte_mul_matrix2_asm(MATRIX *, MATRIX *);
@@ -556,8 +580,16 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
     extern SysC76B0 g_game_state;
     extern MATRIX k_gte_identity_rot3x3;
 
-    MatUnion mat;
-    VECTOR_u1 vec;
+    union {
+        struct {
+            MatUnion mat;
+            VECTOR_u1 vec;
+        } s;
+        struct {
+            u8 pad[0x14];
+            Vec4 trans;
+        } t4;
+    } loc;
     s32 f64;
     MATRIX *am;
 
@@ -572,47 +604,47 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
         }
     }
     if (!(arg2 & 0x40)) {
-        gte_comp_matrix_asm(f64, am, arg3);
+        gte_comp_matrix_asm(f64, am, &arg3->m);
     }
     if (arg2 & 0x800) {
         s32 w4, t0;
-        mat.w[0] = arg1->mat.w[0];
-        mat.w[1] = arg1->mat.w[1];
+        loc.s.mat.w[0] = arg1->mat.w[0];
+        loc.s.mat.w[1] = arg1->mat.w[1];
         {
             s32 sx = arg1->parent->sx;
             s32 w2 = arg1->mat.w[2];
             s32 tx = arg1->mat.m.t[0];
-            mat.w[2] = w2;
+            loc.s.mat.w[2] = w2;
             t0 = (tx * sx) >> 12;
         }
-        mat.w[3] = arg1->mat.w[3];
+        loc.s.mat.w[3] = arg1->mat.w[3];
         w4 = arg1->mat.w[4];
-        mat.m.t[0] = t0;
-        mat.m.t[1] = (arg1->mat.m.t[1] * arg1->parent->sy) >> 12;
-        mat.m.t[2] = (arg1->mat.m.t[2] * arg1->parent->sz) >> 12;
-        mat.w[4] = w4;
-        gte_comp_matrix_asm(f64, &mat.m, arg3);
+        loc.s.mat.m.t[0] = t0;
+        loc.s.mat.m.t[1] = (arg1->mat.m.t[1] * arg1->parent->sy) >> 12;
+        loc.s.mat.m.t[2] = (arg1->mat.m.t[2] * arg1->parent->sz) >> 12;
+        loc.s.mat.w[4] = w4;
+        gte_comp_matrix_asm(f64, &loc.s.mat.m, &arg3->m);
     }
     if (arg2 & 0x20) {
-        skelanim_step_detached_limb(arg1, arg3);
+        skelanim_step_detached_limb(arg1, &arg3->m);
     }
-    gte_mul_matrix2_asm(arg3, &mat.m);
+    gte_mul_matrix2_asm(&arg3->m, &loc.s.mat.m);
     if (arg2 & 0x400) {
-        vec.vx = arg1->sx;
-        vec.vy = arg1->sy;
-        vec.vz = arg1->sz;
-        gte_mtx_scale(&mat.m, &vec);
+        loc.s.vec.vx = arg1->sx;
+        loc.s.vec.vy = arg1->sy;
+        loc.s.vec.vz = arg1->sz;
+        gte_mtx_scale(&loc.s.mat.m, &loc.s.vec);
     }
     if (arg2 & 0x2000) {
         s16 *drow;
         s32 i, j;
         s16 *srow;
-        drow = mat.m.m[0];
-        vec.vx = arg1->sx;
+        drow = loc.s.mat.m.m[0];
+        loc.s.vec.vx = arg1->sx;
         i = 2;
         srow = k_gte_identity_rot3x3.m[0];
-        vec.vy = arg1->sy;
-        vec.vz = arg1->sz;
+        loc.s.vec.vy = arg1->sy;
+        loc.s.vec.vz = arg1->sz;
         do {
             s16 *dp = drow;
             j = 2;
@@ -625,23 +657,23 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
             drow += 3;
             srow += 3;
         } while (--i != -1);
-        gte_mtx_scale(&mat.m, &vec);
-        gte_mul_matrix0_asm(&mat.m, arg3, &mat.m);
-        *(Vec4 *)&mat.m.t[0] = *(Vec4 *)&arg3->t[0];
+        gte_mtx_scale(&loc.s.mat.m, &loc.s.vec);
+        gte_mul_matrix0_asm(&loc.s.mat.m, &arg3->m, &loc.s.mat.m);
+        loc.t4.trans = arg3->t4.trans;
     }
     if (geom2d_point_in_quad(arg1->f_0x4C, g_game_state.f_0x18290) == 0) {
         arg2 |= 0x4000;
     }
     if (!(arg2 & 0x4000)) {
         if (!(arg2 & 0x18)) {
-            gte_mtx_to_n64_mtx(&mat.m, arg1->f_0xD0);
+            gte_mtx_to_n64_mtx(&loc.s.mat.m, arg1->f_0xD0);
             t64rq_enqueue_skinned_part(arg1, arg0 + 0x78, arg0);
             return;
         }
         if (arg2 & 8) {
             mirror_displace_mesh_normals(arg0 + 0x78, arg1);
         }
-        gte_mtx_to_n64_mtx(&mat.m, arg1->f_0xD0);
+        gte_mtx_to_n64_mtx(&loc.s.mat.m, arg1->f_0xD0);
         t64rq_enqueue_skinned_part(arg1, arg0 + 0x78, arg0);
     }
     if (arg2 & 8) {
@@ -884,7 +916,7 @@ void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
     while (--n_parts != -1) {
         u16 *dst_row;
         u16 *src_row;
-        part->mat = k_gte_identity_mtx;
+        part->mat.m = k_gte_identity_mtx;
         dst_row = &part->m[0][0];
         i = 2;
         src_row = &k_gte_identity_rot3x3[0][0];
@@ -910,7 +942,7 @@ void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
         part->f138 = 0;
         part->f13A = 0;
         part->f00 = 1;
-        *(s16 *)&part->mat.t[0] = 0;
+        part->mat.raw.tx_hi = 0;
         part->f110 = part_id;
         part->f28 = part->f1C = pos[idx ^ 1];
         part->f2A = part->f20 = pos[(idx + 1) ^ 1];
@@ -923,7 +955,7 @@ void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
             for (k--; k != -1; k--) {
                 u8 *p = (u8 *)((u32)ch ^ 3);
                 ch++;
-                base_part[*p].f64 = &part->mat;
+                base_part[*p].f64 = &part->mat.m;
                 base_part[*p].f12C = part;
             }
             tree++;
@@ -1490,9 +1522,9 @@ s32 skelanim_unpack_masked_bones(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
     if (blend_flag == 0) {
         do {
             if (mask & 1) {
-                *(u32 *)&bones->sub.rx = *(u32 *)&bones->sub.tx;
+                bones->sub.rot_xy.xy_packed = bones->sub.target_xy.xy_packed;
                 bones->sub.rz = bones->sub.tz;
-                gte_rot_matrix_yxz(&bones->sub.tx, &bones->sub);
+                gte_rot_matrix_yxz(&bones->sub.target_xy.pair.tx, &bones->sub);
             }
             mask >>= 1;
             bones++;
@@ -1505,26 +1537,26 @@ s32 skelanim_unpack_masked_bones(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
                 s32 tx;
                 u16 rz;
                 u32 dx, dy, dz;
-                *(u32 *)&bones->sub.rx &= 0x0FFF0FFF;
+                bones->sub.rot_xy.xy_packed &= 0x0FFF0FFF;
                 rz = bones->sub.rz & 0xFFF;
                 bones->sub.rz = rz;
-                tx = bones->sub.tx;
-                dx = (tx - bones->sub.rx) + 0x800;
-                dy = (bones->sub.ty - bones->sub.ry) + 0x800;
+                tx = bones->sub.target_xy.pair.tx;
+                dx = (tx - bones->sub.rot_xy.pair.rx) + 0x800;
+                dy = (bones->sub.target_xy.pair.ty - bones->sub.rot_xy.pair.ry) + 0x800;
                 dz = (bones->sub.tz - rz) + 0x800;
                 if (dx >= 0x1001U) {
                     if (dx & 0x8000) {
-                        bones->sub.tx = tx + 0x1000;
+                        bones->sub.target_xy.pair.tx = tx + 0x1000;
                     } else {
-                        bones->sub.tx = tx - 0x1000;
+                        bones->sub.target_xy.pair.tx = tx - 0x1000;
                     }
                 }
                 if (dy >= 0x1001U) {
-                    s32 ty = bones->sub.ty;
+                    s32 ty = bones->sub.target_xy.pair.ty;
                     if (dy & 0x8000) {
-                        bones->sub.ty = ty + 0x1000;
+                        bones->sub.target_xy.pair.ty = ty + 0x1000;
                     } else {
-                        bones->sub.ty = ty - 0x1000;
+                        bones->sub.target_xy.pair.ty = ty - 0x1000;
                     }
                 }
                 if (dz >= 0x1001U) {
@@ -1535,10 +1567,10 @@ s32 skelanim_unpack_masked_bones(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
                         bones->sub.tz = tz - 0x1000;
                     }
                 }
-                bones->sub.rx = (bones->sub.rx * w1 + bones->sub.tx * w2) >> 12;
-                bones->sub.ry = (bones->sub.ry * w1 + bones->sub.ty * w2) >> 12;
+                bones->sub.rot_xy.pair.rx = (bones->sub.rot_xy.pair.rx * w1 + bones->sub.target_xy.pair.tx * w2) >> 12;
+                bones->sub.rot_xy.pair.ry = (bones->sub.rot_xy.pair.ry * w1 + bones->sub.target_xy.pair.ty * w2) >> 12;
                 bones->sub.rz = ((s16)bones->sub.rz * w1 + bones->sub.tz * w2) >> 12;
-                gte_rot_matrix_yxz(&bones->sub.rx, &bones->sub);
+                gte_rot_matrix_yxz(&bones->sub.rot_xy.pair.rx, &bones->sub);
             }
             mask >>= 1;
             bones++;

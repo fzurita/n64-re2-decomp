@@ -1016,6 +1016,84 @@ void scd_execute_all_threads(void);
 s32 scd_eval_cond_expr(Arg6e1bc *arg0, u8 *arg1, u8 arg2);
 void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2);
 void scd_set_active_cut(s32 arg0);
+typedef struct {
+    u16 be_flag_hi;
+    u16 be_flag_lo;
+    u8 routine_0;
+    u8 routine_1;
+    u8 routine_2;
+    u8 routine_3;
+    u8 id;
+    u8 reserved_a;
+    u8 type;
+    u8 obj_no;
+    u8 reserved_b[4];
+    s32 status_flag;
+    u8 reserved_c[0x14];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 reserved_d[0x24];
+    s32 old_pos_x;
+    s32 old_pos_y;
+    s32 old_pos_z;
+    s16 cdir_x;
+    s16 cdir_y;
+    s16 cdir_z;
+    u8 reserved_e[6];
+    s32 *super_mtx;
+    u8 reserved_f[0xBC];
+    s16 col_ofs_x;
+    s16 col_ofs_z;
+    s16 col_ofs_y;
+    u16 col_size_x;
+    u16 col_size_z;
+    u16 col_size_y;
+    u8 reserved_g[0x66];
+    u8 floor_no;
+    u8 reserved_h[7];
+    u16 model_type;
+    u8 reserved_i[8];
+    s16 dest_x;
+    s16 dest_z;
+    u8 reserved_j[0x28];
+    union {
+        u8 byte_val;
+        s16 half_val;
+    } speed_x;
+    s16 speed_y;
+    s16 speed_z;
+    u8 reserved_k[4];
+    u8 move_no;
+    u8 reserved_l[5];
+    u16 life;
+    u8 reserved_m[0x6C];
+    s16 neck_pos_y;
+    s16 target_x;
+    s16 target_z;
+    u8 reserved_n[4];
+    u16 neck_angle;
+    u8 reserved_o[5];
+    u8 damage_cnt;
+    s16 free_0;
+    s16 free_1;
+    s16 free_2;
+    s16 free_3;
+    u8 reserved_p[2];
+    s16 water_level;
+    u8 reserved_q[0x38];
+    u16 extra_0;
+    u16 extra_1;
+} ScdActorWork;
+
+typedef struct {
+    u8 op;
+    u8 reserved_a;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+} ScdSuperResetCmd;
+
 void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2);
 s32 scd_read_actor_member(u8 *arg0, s32 arg1);
 void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1);
@@ -2575,23 +2653,23 @@ s32 scd_op_super_on(S_arg0 *arg0) {
 s32 scd_op_super_reset(void *arg0) {
     extern s32 k_gte_identity_mtx;
 
-    u8 *temp_a1;
-    u8 *temp_v0;
+    ScdSuperResetCmd *cmd;
+    ScdActorWork *actor;
     s32 a, b, c;
 
-    temp_v0 = (*(u8 **)((s8 *)(arg0) + (0x154)));
-    temp_a1 = (*(u8 **)((s8 *)(arg0) + (0x1C)));
-    (*(s32 **)(temp_v0 + 0x70)) = &k_gte_identity_mtx;
-    (*(s32 *)(temp_v0 + 0x28)) = (*(s32 *)(temp_v0 + 0x58));
-    (*(s32 *)(temp_v0 + 0x2C)) = (*(s32 *)(temp_v0 + 0x5C));
-    (*(s32 *)(temp_v0 + 0x30)) = (*(s32 *)(temp_v0 + 0x60));
-    a = (*(s16 *)(temp_a1 + 2));
-    b = (*(s16 *)(temp_a1 + 4));
-    c = (*(s16 *)(temp_a1 + 6));
-    (*(s16 *)(temp_v0 + 0x64)) = a;
-    (*(s16 *)(temp_v0 + 0x66)) = b;
-    (*(s16 *)(temp_v0 + 0x68)) = c;
-    (*(u8 **)((s8 *)(arg0) + (0x1C))) = temp_a1 + 8;
+    actor = (*(ScdActorWork **)((s8 *)(arg0) + (0x154)));
+    cmd = (*(ScdSuperResetCmd **)((s8 *)(arg0) + (0x1C)));
+    actor->super_mtx = &k_gte_identity_mtx;
+    actor->pos_x = actor->old_pos_x;
+    actor->pos_y = actor->old_pos_y;
+    actor->pos_z = actor->old_pos_z;
+    a = cmd->rot_x;
+    b = cmd->rot_y;
+    c = cmd->rot_z;
+    actor->cdir_x = a;
+    actor->cdir_y = b;
+    actor->cdir_z = c;
+    (*(ScdSuperResetCmd **)((s8 *)(arg0) + (0x1C))) = cmd + 1;
     return 1;
 }
 
@@ -2763,138 +2841,140 @@ s32 scd_op_member_set2(void *arg0) {
 }
 
 void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2) {
+    ScdActorWork *actor = (ScdActorWork *)arg0;
+
     switch (arg1) {
     case 1:
-        *(u16 *)(arg0 + 0x000) = arg2;
+        actor->be_flag_hi = arg2;
         break;
     case 0:
-        *(u16 *)(arg0 + 0x002) = arg2;
+        actor->be_flag_lo = arg2;
         break;
     case 2:
-        *(u8 *)(arg0 + 0x004) = arg2;
+        actor->routine_0 = arg2;
         break;
     case 3:
-        *(u8 *)(arg0 + 0x005) = arg2;
+        actor->routine_1 = arg2;
         break;
     case 4:
-        *(u8 *)(arg0 + 0x006) = arg2;
+        actor->routine_2 = arg2;
         break;
     case 5:
-        *(u8 *)(arg0 + 0x007) = arg2;
+        actor->routine_3 = arg2;
         break;
     case 6:
-        *(u8 *)(arg0 + 0x008) = arg2;
+        actor->id = arg2;
         break;
     case 7:
-        *(u16 *)(arg0 + 0x1AA) = arg2;
+        actor->model_type = arg2;
         break;
     case 8:
-        *(u8 *)(arg0 + 0x00A) = arg2;
+        actor->type = arg2;
         break;
     case 9:
-        *(u8 *)(arg0 + 0x00B) = arg2;
+        actor->obj_no = arg2;
         break;
     case 10:
-        *(s32 *)(arg0 + 0x010) = arg2;
+        actor->status_flag = arg2;
         break;
     case 11:
-        *(s32 *)(arg0 + 0x028) = arg2;
+        actor->pos_x = arg2;
         break;
     case 12:
-        *(s32 *)(arg0 + 0x02C) = arg2;
+        actor->pos_y = arg2;
         break;
     case 13:
-        *(s32 *)(arg0 + 0x030) = arg2;
+        actor->pos_z = arg2;
         break;
     case 14:
-        *(s16 *)(arg0 + 0x064) = arg2;
+        actor->cdir_x = arg2;
         break;
     case 15:
-        *(s16 *)(arg0 + 0x066) = arg2;
+        actor->cdir_y = arg2;
         break;
     case 16:
-        *(s16 *)(arg0 + 0x068) = arg2;
+        actor->cdir_z = arg2;
         break;
     case 17:
-        *(u8 *)(arg0 + 0x1A2) = arg2;
+        actor->floor_no = arg2;
         break;
     case 18:
-        *(u16 *)(arg0 + 0x1F0) = arg2;
+        actor->life = arg2;
         break;
     case 19:
-        *(s16 *)(arg0 + 0x25E) = arg2;
+        actor->neck_pos_y = arg2;
         break;
     case 20:
-        *(s16 *)(arg0 + 0x260) = arg2;
+        actor->target_x = arg2;
         break;
     case 21:
-        *(s16 *)(arg0 + 0x262) = arg2;
+        actor->target_z = arg2;
         break;
     case 22:
-        *(u16 *)(arg0 + 0x268) = arg2;
+        actor->neck_angle = arg2;
         break;
     case 23:
-        *(s16 *)(arg0 + 0x270) = arg2;
+        actor->free_0 = arg2;
         break;
     case 24:
-        *(s16 *)(arg0 + 0x272) = arg2;
+        actor->free_1 = arg2;
         break;
     case 25:
-        *(s16 *)(arg0 + 0x274) = arg2;
+        actor->free_2 = arg2;
         break;
     case 26:
-        *(s16 *)(arg0 + 0x276) = arg2;
+        actor->free_3 = arg2;
         break;
     case 27:
-        *(u8 *)(arg0 + 0x1E0) = arg2;
+        actor->speed_x.byte_val = arg2;
         break;
     case 28:
-        *(s16 *)(arg0 + 0x1E0) = arg2;
+        actor->speed_x.half_val = arg2;
         break;
     case 29:
-        *(s16 *)(arg0 + 0x1E2) = arg2;
+        actor->speed_y = arg2;
         break;
     case 30:
-        *(s16 *)(arg0 + 0x1E4) = arg2;
+        actor->speed_z = arg2;
         break;
     case 31:
-        *(u8 *)(arg0 + 0x1EA) = arg2;
+        actor->move_no = arg2;
         break;
     case 32:
-        *(s16 *)(arg0 + 0x130) = arg2;
+        actor->col_ofs_x = arg2;
         break;
     case 33:
-        *(s16 *)(arg0 + 0x134) = arg2;
+        actor->col_ofs_y = arg2;
         break;
     case 34:
-        *(s16 *)(arg0 + 0x132) = arg2;
+        actor->col_ofs_z = arg2;
         break;
     case 35:
-        *(u16 *)(arg0 + 0x136) = arg2;
+        actor->col_size_x = arg2;
         break;
     case 36:
-        *(u16 *)(arg0 + 0x13A) = arg2;
+        actor->col_size_y = arg2;
         break;
     case 37:
-        *(u16 *)(arg0 + 0x138) = arg2;
+        actor->col_size_z = arg2;
         break;
     case 38:
-        *(s16 *)(arg0 + 0x27A) = arg2;
+        actor->water_level = arg2;
         break;
     case 39:
-        *(s16 *)(arg0 + 0x1B4) = arg2;
+        actor->dest_x = arg2;
         break;
     case 40:
-        *(s16 *)(arg0 + 0x1B6) = arg2;
+        actor->dest_z = arg2;
         break;
     case 41:
-        *(u16 *)(arg0 + 0x2B4) = arg2;
+        actor->extra_0 = arg2;
         break;
     case 42:
-        *(u16 *)(arg0 + 0x2B6) = arg2;
+        actor->extra_1 = arg2;
         break;
     case 43:
-        *(u8 *)(arg0 + 0x26F) = arg2;
+        actor->damage_cnt = arg2;
         break;
     }
 }
@@ -2941,95 +3021,97 @@ s32 scd_op_member_cmp(S70120Obj *arg0) {
 }
 
 s32 scd_read_actor_member(u8 *arg0, s32 arg1) {
+    ScdActorWork *actor = (ScdActorWork *)arg0;
+
     switch (arg1) {
     case 1:
-        return *(u16 *)(arg0 + 0x000);
+        return actor->be_flag_hi;
     case 0:
-        return *(u16 *)(arg0 + 0x002);
+        return actor->be_flag_lo;
     case 2:
-        return *(u8 *)(arg0 + 0x004);
+        return actor->routine_0;
     case 3:
-        return *(u8 *)(arg0 + 0x005);
+        return actor->routine_1;
     case 4:
-        return *(u8 *)(arg0 + 0x006);
+        return actor->routine_2;
     case 5:
-        return *(u8 *)(arg0 + 0x007);
+        return actor->routine_3;
     case 6:
-        return *(u8 *)(arg0 + 0x008);
+        return actor->id;
     case 7:
-        return *(u16 *)(arg0 + 0x1AA);
+        return actor->model_type;
     case 8:
-        return *(u8 *)(arg0 + 0x00A);
+        return actor->type;
     case 9:
-        return *(u8 *)(arg0 + 0x00B);
+        return actor->obj_no;
     case 10:
-        return *(s32 *)(arg0 + 0x010);
+        return actor->status_flag;
     case 11:
-        return *(s32 *)(arg0 + 0x028);
+        return actor->pos_x;
     case 12:
-        return *(s32 *)(arg0 + 0x02C);
+        return actor->pos_y;
     case 13:
-        return *(s32 *)(arg0 + 0x030);
+        return actor->pos_z;
     case 14:
-        return *(s16 *)(arg0 + 0x064);
+        return actor->cdir_x;
     case 15:
-        return *(s16 *)(arg0 + 0x066);
+        return actor->cdir_y;
     case 16:
-        return *(s16 *)(arg0 + 0x068);
+        return actor->cdir_z;
     case 17:
-        return *(u8 *)(arg0 + 0x1A2);
+        return actor->floor_no;
     case 18:
-        return *(u16 *)(arg0 + 0x1F0);
+        return actor->life;
     case 19:
-        return *(s16 *)(arg0 + 0x25E);
+        return actor->neck_pos_y;
     case 20:
-        return *(s16 *)(arg0 + 0x260);
+        return actor->target_x;
     case 21:
-        return *(s16 *)(arg0 + 0x262);
+        return actor->target_z;
     case 22:
-        return *(u16 *)(arg0 + 0x268);
+        return actor->neck_angle;
     case 23:
-        return *(s16 *)(arg0 + 0x270);
+        return actor->free_0;
     case 24:
-        return *(s16 *)(arg0 + 0x272);
+        return actor->free_1;
     case 25:
-        return *(s16 *)(arg0 + 0x274);
+        return actor->free_2;
     case 26:
-        return *(s16 *)(arg0 + 0x276);
+        return actor->free_3;
     case 27:
-        return *(u8 *)(arg0 + 0x1E0);
+        return actor->speed_x.byte_val;
     case 28:
-        return *(s16 *)(arg0 + 0x1E0);
+        return actor->speed_x.half_val;
     case 29:
-        return *(s16 *)(arg0 + 0x1E2);
+        return actor->speed_y;
     case 30:
-        return *(s16 *)(arg0 + 0x1E4);
+        return actor->speed_z;
     case 31:
-        return *(u8 *)(arg0 + 0x1EA);
+        return actor->move_no;
     case 32:
-        return *(s16 *)(arg0 + 0x130);
+        return actor->col_ofs_x;
     case 33:
-        return *(s16 *)(arg0 + 0x134);
+        return actor->col_ofs_y;
     case 34:
-        return *(s16 *)(arg0 + 0x132);
+        return actor->col_ofs_z;
     case 35:
-        return *(u16 *)(arg0 + 0x136);
+        return actor->col_size_x;
     case 36:
-        return *(u16 *)(arg0 + 0x13A);
+        return actor->col_size_y;
     case 37:
-        return *(u16 *)(arg0 + 0x138);
+        return actor->col_size_z;
     case 38:
-        return *(s16 *)(arg0 + 0x27A);
+        return actor->water_level;
     case 39:
-        return *(s16 *)(arg0 + 0x1B4);
+        return actor->dest_x;
     case 40:
-        return *(s16 *)(arg0 + 0x1B6);
+        return actor->dest_z;
     case 41:
-        return *(u16 *)(arg0 + 0x2B4);
+        return actor->extra_0;
     case 42:
-        return *(u16 *)(arg0 + 0x2B6);
+        return actor->extra_1;
     case 43:
-        return *(u8 *)(arg0 + 0x26F);
+        return actor->damage_cnt;
     }
 }
 

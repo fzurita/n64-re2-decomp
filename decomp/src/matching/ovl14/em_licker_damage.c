@@ -322,6 +322,20 @@ typedef struct {
     u8 pad2[6];
     s16 unk32;
 } Global1130;
+typedef struct {
+    u8 pad_head[0x38];
+    u8 world_mtx[0x16];
+    s16 world_x;
+    u8 pad_x[2];
+    s16 world_y;
+    u8 pad_y[2];
+    s16 world_z;
+    u8 pad_tail[0x120];
+} LickerModelPart;
+typedef struct {
+    u8 pad_head[0x234];
+    LickerModelPart *parts;
+} LickerEspActor;
 
 extern S_c76b0 g_game_state;
 extern SVECTOR k_licker_ceiling_drop_vec;
@@ -1430,15 +1444,15 @@ void licker_die_from_ceiling(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void licker_spawn_esp_world(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void licker_spawn_esp_world(LickerEspActor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     SVECTOR sv;
-    u8 *temp_s0;
+    LickerModelPart *part;
 
-    temp_s0 = *(u8 **)((s8 *)(arg0) + (0x234)) + (arg5 * 0x178);
-    gte_apply_matrix_sv_asm(temp_s0 + 0x38, arg6, &sv);
-    sv.vx += (*(s16 *)(temp_s0 + 0x4E));
-    sv.vy += (*(s16 *)(temp_s0 + 0x52));
-    sv.vz += (*(s16 *)(temp_s0 + 0x56));
+    part = &arg0->parts[arg5];
+    gte_apply_matrix_sv_asm(part->world_mtx, arg6, &sv);
+    sv.vx += part->world_x;
+    sv.vy += part->world_y;
+    sv.vz += part->world_z;
     esp_spawn_basic((arg1 << 0x18) | (arg2 << 0x10) | arg3, (s16) arg4, &k_gte_identity_mtx, &sv);
 }
 

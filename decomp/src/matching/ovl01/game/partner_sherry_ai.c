@@ -374,9 +374,15 @@ typedef struct {
 } S801d0Obj;
 typedef struct {
     u32 f0;
-    s16 f4;
-    u8 f6;
-    u8 pad7[0x1D9];
+    union {
+        s32 word;
+        struct {
+            s16 state_hi;
+            u8 sub_state;
+            u8 sub_timer;
+        } parts;
+    } state;
+    u8 pad8[0x1D8];
     s32 f1E0;
     s16 f1E4;
     u8 pad1E6[2];
@@ -1548,10 +1554,10 @@ void partner_ai_damage_stagger(Obj_802ac *arg0, s32 arg1, s32 arg2) {
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern u8 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
-    switch (arg0->f6) {
+    switch (arg0->state.parts.sub_state) {
     case 0:
         arg0->f1E8 = 0x05000300;
-        arg0->f6 = 1;
+        arg0->state.parts.sub_state = 1;
         arg0->f1E0 = 0;
         arg0->f1E4 = 0;
         arg0->f26F |= 0x80;
@@ -1559,10 +1565,10 @@ void partner_ai_damage_stagger(Obj_802ac *arg0, s32 arg1, s32 arg2) {
         sndmgr_queue_actor_sfx(0, arg0);
         arg0->f0 &= ~4;
     case 1:
-        arg0->f6 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         break;
     case 2:
-        *(s32 *)&arg0->f4 = 0x01000000;
+        arg0->state.word = 0x01000000;
         arg0->f26F = 0;
         arg0->f25C &= ~0x12;
         break;

@@ -199,7 +199,45 @@ extern s16 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, Work11 *);
 void zombie_spawn_water_splash(Work_u5 *arg0);
 
-void zombie_pl_bite_leg(u8 *arg0, s32 arg1, s32 arg2) {
+typedef struct ZombieLegBiteActor ZombieLegBiteActor;
+struct ZombieLegBiteActor {
+    u32 flags;
+    union {
+        s32 word;
+        struct {
+            u8 main_state;
+            u8 mode;
+            u8 sub_state;
+            u8 sub_timer;
+        } parts;
+    } state;
+    u8 pad08[0x20];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x32];
+    u16 yaw;
+    u8 pad68[0x180];
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 flags;
+            u8 step;
+        } parts;
+    } anim;
+    u8 pad1EC[8];
+    u16 yaw_offset;
+    u8 pad1F6[0x3E];
+    u8 *part_base;
+    u8 pad238[0x18];
+    ZombieLegBiteActor *target;
+    u8 pad254[8];
+    u8 status_flags;
+};
+
+void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_apply_grapple_offset();
     extern s32 esp_spawn_basic();
     extern s32 sndmgr_queue_sfx_3d();
@@ -209,83 +247,83 @@ void zombie_pl_bite_leg(u8 *arg0, s32 arg1, s32 arg2) {
     SVECTOR sp10;
     u8 sp18[2] = { 6, 10 };
     Sp20 sp20 = k_zombie_leg_bite_offsets;
-    u8 *target;
+    ZombieLegBiteActor *target;
 
-    *(u32 *)arg0 |= 4;
-    target = *(u8 **)(arg0 + 0x250);
+    arg0->flags |= 4;
+    target = arg0->target;
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->state.parts.sub_state) {
     case 0:
-        *(s32 *)(arg0 + 0x1E8) = (sp18[*(u8 *)(arg0 + 5) - 2] << 24) + 0xF00;
-        *(u8 *)(arg0 + 6) = 1;
-        *(s16 *)(arg0 + 0x1F4) = 0x800;
-        actor_turn_toward_xz(arg0, *(s32 *)(target + 0x28), *(s32 *)(target + 0x30), 0x800);
-        if (*(u8 *)(arg0 + 5) & 1) {
-            *(s16 *)(arg0 + 0x1F4) = 0;
-            *(u16 *)(arg0 + 0x66) += 0x800;
+        arg0->anim.word = (sp18[arg0->state.parts.mode - 2] << 24) + 0xF00;
+        arg0->state.parts.sub_state = 1;
+        arg0->yaw_offset = 0x800;
+        actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0x800);
+        if (arg0->state.parts.mode & 1) {
+            arg0->yaw_offset = 0;
+            arg0->yaw += 0x800;
         }
-        sndmgr_queue_sfx_3d(0x04000001, arg0 + 0x28);
-        *(u8 *)(arg0 + 0x25C) |= 0x12;
+        sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
+        arg0->status_flags |= 0x12;
     case 1:
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
-        *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        arg0->yaw -= arg0->yaw_offset;
+        arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 2:
-        *(s32 *)(arg0 + 0x1E8) = (sp18[*(u8 *)(arg0 + 5) - 2] + 1) << 24;
-        *(u8 *)(arg0 + 6) = 3;
+        arg0->anim.word = (sp18[arg0->state.parts.mode - 2] + 1) << 24;
+        arg0->state.parts.sub_state = 3;
     case 3:
-        if (*(u8 *)(arg0 + 0x1E9) == 0) {
-            u8 *p = *(u8 **)(arg0 + 0x234);
+        if (arg0->anim.parts.frame == 0) {
+            u8 *p = arg0->part_base;
             s32 ang, off;
-            sp10.vx = sp20.v[*(u8 *)(arg0 + 5) & 1][0];
-            sp10.vy = sp20.v[*(u8 *)(arg0 + 5) & 1][1];
-            sp10.vz = sp20.v[*(u8 *)(arg0 + 5) & 1][2];
-            ang = *(u16 *)(arg0 + 0x66) + ((actor_rand_u8() & 0xFF) * 2);
-            off = ((*(u8 *)(arg0 + 5) & 1) * 0x800) - 0x100;
+            sp10.vx = sp20.v[arg0->state.parts.mode & 1][0];
+            sp10.vy = sp20.v[arg0->state.parts.mode & 1][1];
+            sp10.vz = sp20.v[arg0->state.parts.mode & 1][2];
+            ang = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
+            off = ((arg0->state.parts.mode & 1) * 0x800) - 0x100;
             esp_spawn_basic(0xFD0, (s16)(ang + off), p + 0x4A0, &sp10);
         }
-        if (*(u8 *)(arg0 + 0x1E9) == 3) {
-            u8 *p = *(u8 **)(arg0 + 0x234);
+        if (arg0->anim.parts.frame == 3) {
+            u8 *p = arg0->part_base;
             s32 ang, off;
-            sp10.vx = sp20.v[*(u8 *)(arg0 + 5) & 1][0];
-            sp10.vy = sp20.v[*(u8 *)(arg0 + 5) & 1][1];
-            sp10.vz = sp20.v[*(u8 *)(arg0 + 5) & 1][2];
-            ang = *(u16 *)(arg0 + 0x66) + ((actor_rand_u8() & 0xFF) * 2);
-            off = ((*(u8 *)(arg0 + 5) & 1) * 0x800) - 0x100;
+            sp10.vx = sp20.v[arg0->state.parts.mode & 1][0];
+            sp10.vy = sp20.v[arg0->state.parts.mode & 1][1];
+            sp10.vz = sp20.v[arg0->state.parts.mode & 1][2];
+            ang = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
+            off = ((arg0->state.parts.mode & 1) * 0x800) - 0x100;
             esp_spawn_basic(0x17D0, (s16)(ang + off), p + 0x4A0, &sp10);
         }
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw -= arg0->yaw_offset;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 4:
-        *(s32 *)(arg0 + 0x1E8) = ((sp18[*(u8 *)(arg0 + 5) - 2] + 2) << 24) + 0x700;
-        *(u8 *)(arg0 + 6) = 5;
+        arg0->anim.word = ((sp18[arg0->state.parts.mode - 2] + 2) << 24) + 0x700;
+        arg0->state.parts.sub_state = 5;
         goto L_step;
     case 6:
-        *(s32 *)(arg0 + 0x1E8) = 0x09000000;
-        *(u8 *)(arg0 + 6) = 7;
-        if (*(u8 *)(arg0 + 5) & 1) {
-            *(s16 *)(arg0 + 0x1F4) = 0x800;
-            *(u16 *)(arg0 + 0x66) += 0x800;
+        arg0->anim.word = 0x09000000;
+        arg0->state.parts.sub_state = 7;
+        if (arg0->state.parts.mode & 1) {
+            arg0->yaw_offset = 0x800;
+            arg0->yaw += 0x800;
         }
     case 5:
     case 7:
     L_step:
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
-        *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        arg0->yaw -= arg0->yaw_offset;
+        arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case 8:
-        *(s32 *)(arg0 + 4) = 0x01000000;
+        arg0->state.word = 0x01000000;
         g_game_state.s18000.f1CEF &= ~0x80;
-        *(u8 *)(arg0 + 0x25C) &= ~0x12;
-        *(u32 *)arg0 &= ~0x1004;
-        *(u32 *)target &= ~0x1004;
+        arg0->status_flags &= ~0x12;
+        arg0->flags &= ~0x1004;
+        target->flags &= ~0x1004;
         break;
     }
 }

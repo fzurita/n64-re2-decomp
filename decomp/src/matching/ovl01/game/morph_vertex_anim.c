@@ -448,28 +448,44 @@ void morph_anim_eval_bones_only(Obj66554 *arg0, Arg1_66554 *arg1) {
     } while (--cnt != 0);
 }
 
-void morph_anim_eval_verts_only(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+typedef struct {
+    u8 pad_actor[0x258];
+    s32 morph_data_base;
+} MorphVertActor;
+typedef struct {
+    s32 base_offset;
+    u32 frame_stride;
+    union {
+        struct {
+            s16 reserved;
+            u16 blend_count;
+        } hdr;
+        BlendEntry entries[1];
+    } track;
+} MorphBlendTrack;
+
+void morph_anim_eval_verts_only(MorphVertActor *arg0, s32 arg1, s32 arg2, MorphBlendTrack *arg3) {
     s32 pad[2];
     s32 i = 1;
     s32 base;
-    s32 a = *(s32 *)arg3;
-    s32 b = *(s32 *)(arg0 + 0x258);
+    s32 a = arg3->base_offset;
+    s32 b = arg0->morph_data_base;
     s32 t = a + b;
     s32 cnt;
     u32 step, off;
     s32 k;
     base = (s32)((u32)t | (((u32)t << 1) & 1U));
-    morph_anim_apply_base_verts(arg1, t);
+    morph_anim_apply_base_verts((S_arg0 *)arg1, (s16 *)t);
     k = 0x1000;
-    cnt = *(u16 *)(arg3 + 0xA);
-    step = *(u32 *)(arg3 + 4) >> i;
+    cnt = arg3->track.hdr.blend_count;
+    step = arg3->frame_stride >> i;
     off = step;
 loop:
     {
-        s16 v = *(s16 *)(arg3 + i * 4 + 8);
+        s16 v = ((BlendEntry *)(i * 4 + (u8 *)arg3 + 8))->w;
         s32 d = k - v;
         if (v != 0) {
-            morph_anim_blend_target_verts(arg1, base + off * 2, d, v);
+            morph_anim_blend_target_verts((Obj66048 *)arg1, (s16 *)(base + off * 2), d, v);
         }
     }
     off += step;

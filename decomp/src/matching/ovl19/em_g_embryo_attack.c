@@ -170,10 +170,15 @@ typedef struct {
 typedef struct Work19 Work19;
 struct Work19 {
     u32 f00;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        u32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 phase;
+            u8 step;
+        } bytes;
+    } state;
     u8 pad08[0xC];
     u8 f14[0x14];
     s32 f28;
@@ -222,10 +227,15 @@ typedef struct {
 } GState_u7;
 typedef struct {
     u8 pad00[4];
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 phase;
+            u8 step;
+        } bytes;
+    } state;
     u8 pad08[0xC];
     u8 f14[0x1CC];
     s16 f1E0;
@@ -869,10 +879,10 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
     Part19 *base;
     s32 i;
 
-    switch (arg0->f06) {
+    switch (arg0->state.bytes.phase) {
     case 0:
         arg0->f1E8 = 0x0C000000;
-        arg0->f06 = 1;
+        arg0->state.bytes.phase = 1;
         arg0->f1F4 = 30;
         arg0->f206 = 90;
         p = arg0->f234;
@@ -898,12 +908,12 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         arg0->f1F4 += 5;
         if (--arg0->f206 == -1) {
-            arg0->f06 = 2;
+            arg0->state.bytes.phase = 2;
         }
         break;
     case 2:
         arg0->f1F4 = 0;
-        arg0->f06 = 3;
+        arg0->state.bytes.phase = 3;
         arg0->f234[4].f00 &= ~0x4000;
         arg0->f234[5].f00 &= ~0x4000;
         arg0->f234[6].f00 &= ~0x4000;
@@ -916,7 +926,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
         arg0->f2C += arg0->f1F4;
         arg0->f1F4 += 30;
         if (arg0->f25E < arg0->f2C) {
-            arg0->f06 = 4;
+            arg0->state.bytes.phase = 4;
             arg0->f1A2 = 3;
             arg0->f2C = arg0->f25E;
             arg0->f26F &= 0x7F;
@@ -925,7 +935,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
     case 4:
         arg0->f1E8 = 0x0B000300;
         arg0->f1F4 = (actor_rand_u8() & 0x1F) + 120;
-        arg0->f06 = 5;
+        arg0->state.bytes.phase = 5;
         arg0->f1F6 = 1;
         arg0->f00 |= 0x04000000;
         sndmgr_queue_actor_sfx(5, arg0);
@@ -956,12 +966,12 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         if (--arg0->f1F4 == -1) {
-            *(u32 *)&arg0->f04 = 0x01010000;
+            arg0->state.word = 0x01010000;
             arg0->f1E0 = 80;
             arg0->f00 &= ~0x800;
         }
         if (arg0->f28C < 400U && (g_game_state.f19A7A & 6)) {
-            *(u32 *)&arg0->f04 = 0x03010100;
+            arg0->state.word = 0x03010100;
             arg0->f26E = 0;
             arg0->f1E0 = 0;
             esp_spawn_basic(0x00081FA0, (actor_rand_u8() & 0xFF) << 4, &arg0->f14, NULL);
@@ -989,7 +999,7 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
     extern GState_u7 g_game_state;
 
     if (arg0->f28C < 0x190U && (g_game_state.f19A7A & 6)) {
-        *(s32 *)&arg0->f04 = 0x03010100;
+        arg0->state.word = 0x03010100;
         arg0->f26E = 0;
         arg0->f1E0 = 0;
         esp_spawn_basic(0x81FA0, (actor_rand_u8() & 0xFF) * 0x10, arg0->f14, 0);
@@ -1001,10 +1011,10 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_large(5, 0x50, 0);
         return;
     }
-    switch (arg0->f06) {
+    switch (arg0->state.bytes.phase) {
     case 0:
         arg0->f1E8 = 0xF00;
-        arg0->f06 = 1;
+        arg0->state.bytes.phase = 1;
         arg0->f1F4 = 0;
     case 1:
         actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x40);
@@ -1013,28 +1023,28 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
         arg0->f1E0 -= arg0->f1F4 * 5;
         arg0->f1F4++;
         if (arg0->f1E0 < 0) {
-            arg0->f06 = 2;
+            arg0->state.bytes.phase = 2;
             arg0->f1F4 = (actor_rand_u8() & 0x1F) + 0x3C;
             arg0->f206 = 0;
         }
         break;
     case 2:
         if (arg0->f28C < 0x9C4U) {
-            arg0->f06 = 3;
+            arg0->state.bytes.phase = 3;
             arg0->f1E8 = 0x0D000700;
             actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100);
             break;
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (--arg0->f1F4 == -1) {
-            *(s32 *)&arg0->f04 = 0x01010000;
+            arg0->state.word = 0x01010000;
             arg0->f1E0 = 0x50;
         }
         break;
     case 3:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            *(s32 *)&arg0->f04 = 0x01010000;
+            arg0->state.word = 0x01010000;
             arg0->f1E0 = 0x64;
             arg0->f1E4 = 0;
         } else {

@@ -10,9 +10,15 @@ typedef struct {
     s8 val;
     s8 len;
 } VLCtab;
+typedef struct {
+    u8 reserved_a[0x420];
+    s32 scalable_mode;
+    u8 reserved_b[8];
+    s32 spatial_scalable_ext;
+} MpegLayerState;
 
 extern s32 g_mpeg_picture_coding_type;
-extern s8 *g_mpeg_cur_layer;
+extern MpegLayerState *g_mpeg_cur_layer;
 extern s32 g_mpeg_fault_flag;
 extern s32 k_mpeg_vlc_pmb_tab0;
 extern s32 k_mpeg_vlc_pmb_tab1;
@@ -52,26 +58,26 @@ s32 mpeg_get_snr_mb_type(void);
 s32 mpeg_get_macroblock_type(void) {
     s32 ret;
 
-    if (*(s32 *)(g_mpeg_cur_layer + 0x420) == 3) {
+    if (g_mpeg_cur_layer->scalable_mode == 3) {
         ret = mpeg_get_snr_mb_type();
     } else {
         switch (g_mpeg_picture_coding_type) {
         case 1:
-            if (*(s32 *)(g_mpeg_cur_layer + 0x42C) != 0) {
+            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_i_spatial_mb_type();
             } else {
                 ret = mpeg_get_i_macroblock_type();
             }
             break;
         case 2:
-            if (*(s32 *)(g_mpeg_cur_layer + 0x42C) != 0) {
+            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_p_spatial_mb_type();
             } else {
                 ret = mpeg_get_p_macroblock_type();
             }
             break;
         case 3:
-            if (*(s32 *)(g_mpeg_cur_layer + 0x42C) != 0) {
+            if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_b_spatial_mb_type();
             } else {
                 ret = mpeg_get_b_macroblock_type();
@@ -108,11 +114,11 @@ s32 mpeg_get_p_macroblock_type(void) {
     if (var_s0 >= 8) {
         var_s0 = var_s0 >> 3;
         var_v0 = ((s32)&k_mpeg_vlc_pmb_tab0);
-        goto block_4;
+        goto decode_pmb_vlc;
     }
     if (var_s0 != 0) {
         var_v0 = ((s32)&k_mpeg_vlc_pmb_tab1);
-block_4:
+decode_pmb_vlc:
         temp_s0 = (var_s0 * 2) + var_v0;
         mpeg_flush_buffer((*(s8 *)((s8 *)(temp_s0) + (1))));
         return (*(s8 *)(temp_s0));
@@ -133,11 +139,11 @@ s32 mpeg_get_b_macroblock_type(void) {
     if (var_s0 >= 8) {
         var_s0 = var_s0 >> 2;
         var_v0 = ((s32)&k_mpeg_vlc_bmb_tab0);
-        goto block_4;
+        goto decode_bmb_vlc;
     }
     if (var_s0 != 0) {
         var_v0 = ((s32)&k_mpeg_vlc_bmb_tab1);
-block_4:
+decode_bmb_vlc:
         temp_s0 = (var_s0 * 2) + var_v0;
         mpeg_flush_buffer((*(s8 *)((s8 *)(temp_s0) + (1))));
         return (*(s8 *)(temp_s0));

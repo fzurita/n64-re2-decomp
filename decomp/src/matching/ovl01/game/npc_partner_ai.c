@@ -356,8 +356,13 @@ typedef struct {
 } Sub208;
 typedef struct {
     u8 pad0[0x1A8];
-    u16 f1A8;
-    u16 f1AA;
+    union {
+        s32 status_word;
+        struct {
+            u16 floor_y;
+            u16 status_flags;
+        } fields;
+    } status;
     u8 pad1AC[0x5C];
     Sub208 *f208;
     u8 pad20C[0x28];
@@ -1507,7 +1512,7 @@ void npcai_init_fade_npc(Arg7a3e0 *arg0) {
 
     g_npcai_fade_prim_alpha = 0xFF;
     arg0->f208->f0E = 0;
-    if (arg0->f1AA & 0x800) {
+    if (arg0->status.fields.status_flags & 0x800) {
         Part7a3e0 *base = arg0->f234;
         Part7a3e0 *src = &base[15];
         p = &base[11];
@@ -1523,9 +1528,9 @@ void npcai_init_fade_npc(Arg7a3e0 *arg0) {
         p->f00 = 1;
     }
     i = 7;
-    if ((*(s32 *)&arg0->f1A8) & 0x300) {
+    if (arg0->status.status_word & 0x300) {
         g_npcai_fade_prim_alpha = 0;
-        arg0->f1AA &= 0xFCFF;
+        arg0->status.fields.status_flags &= 0xFCFF;
         return;
     }
     do {
@@ -2374,15 +2379,15 @@ void adaai_try_aim_primary_or_second(void *arg0) {
                     (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
                     (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x2000);
                 }
-                goto block_8;
+                goto check_second_enemy;
             }
-            goto block_12;
+            goto engage_enemy;
         }
-block_8:
+check_second_enemy:
         var_a1 = g_partner_ai_second_enemy_ptr;
         t = g_partner_ai_second_enemy_dist;
         if ((var_a1 != 0) && ((*(s16 *)((s8 *)(var_a1) + (0x1F2))) >= 0) && !((*(u16 *)((s8 *)(var_a1) + (0x1AA))) & 0x2000) && (t < 0xBB8U)) {
-block_12:
+engage_enemy:
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
             (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
             (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x4000);
@@ -2751,20 +2756,20 @@ void adaai_decide_walk_follow(M2cAutoStruct_func_8007cf98_arg0 *arg0) {
             }
         }
         if (!(arg0->f_0x1AC & 1)) {
-            goto block_5;
+            goto reset_stuck_timer;
         }
-        goto block_7;
+        goto check_evade_mode;
     }
-block_5:
+reset_stuck_timer:
     if (!(arg0->f_0x2B8 & 0x1000)) {
         arg0->f_0x2C0 = 0U;
-block_7:
+check_evade_mode:
         if (arg0->f_0x2B8 & 0x1000) {
-            goto block_8;
+            goto step_evade_turn;
         }
-        goto block_11;
+        goto follow_player;
     }
-block_8:
+step_evade_turn:
     if ((s16) arg0->f_0x2C0 != 0) {
         actor_turn_toward_yaw(arg0, arg0->f_0x2BC, 0x28);
         temp_v0_2 = arg0->f_0x2C0 - 1;
@@ -2773,7 +2778,7 @@ block_8:
             arg0->f_0x2B8 = (u16) (arg0->f_0x2B8 & 0xEFFF);
         }
     } else {
-block_11:
+follow_player:
         temp_v1 = arg0->f_0x2BA;
         if (temp_v1 < 0x12CU) {
             arg0->f_0x4 = 0x010B0000;
@@ -2911,20 +2916,20 @@ void adaai_decide_run_follow(M2cAutoStruct_func_8007d4b0_arg0 *arg0) {
             }
         }
         if (!(arg0->f_0x1AC & 1)) {
-            goto block_5;
+            goto reset_stuck_timer;
         }
-        goto block_7;
+        goto check_evade_mode;
     }
-block_5:
+reset_stuck_timer:
     if (!(arg0->f_0x2B8 & 0x1000)) {
         arg0->f_0x2C0 = 0U;
-block_7:
+check_evade_mode:
         if (arg0->f_0x2B8 & 0x1000) {
-            goto block_8;
+            goto step_evade_turn;
         }
-        goto block_11;
+        goto follow_player;
     }
-block_8:
+step_evade_turn:
     if ((s16) arg0->f_0x2C0 != 0) {
         actor_turn_toward_yaw(arg0, arg0->f_0x2BC, 0x50);
         temp_v0_2 = arg0->f_0x2C0 - 1;
@@ -2933,7 +2938,7 @@ block_8:
             arg0->f_0x2B8 = (u16) (arg0->f_0x2B8 & 0xEFFF);
         }
     } else {
-block_11:
+follow_player:
         if ((u16) arg0->f_0x2BA < 0xBB8U) {
             arg0->f_0x4 = 0x01010000;
             return;

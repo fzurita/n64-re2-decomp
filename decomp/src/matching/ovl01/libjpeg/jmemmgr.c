@@ -621,13 +621,13 @@ s32 jmemmgr_access_virt_sarray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
         }
         if (arg3 == 0) {
             do_sarray_io((j_common_ptr) arg0, (jvirt_sarray_ptr) arg1, 0);
-            goto block_16;
+            goto check_writable;
         }
-        goto block_17;
+        goto mark_dirty;
     }
-block_16:
+check_writable:
     if (arg3 != 0) {
-block_17:
+mark_dirty:
         (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
     }
     return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);
@@ -663,13 +663,13 @@ s32 jmemmgr_access_virt_barray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
         }
         if (arg3 == 0) {
             do_barray_io((j_common_ptr) arg0, (jvirt_barray_ptr) arg1, 0);
-            goto block_16;
+            goto check_writable;
         }
-        goto block_17;
+        goto mark_dirty;
     }
-block_16:
+check_writable:
     if (arg3 != 0) {
-block_17:
+mark_dirty:
         (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
     }
     return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);

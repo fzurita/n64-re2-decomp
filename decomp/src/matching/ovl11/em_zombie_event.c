@@ -168,11 +168,65 @@ typedef struct {
     s16 vz;
     s16 pad;
 } SVECTOR_u5;
+typedef struct ZombieBiteActor ZombieBiteActor;
+struct ZombieBiteActor {
+    u32 flags;
+    union {
+        u32 word;
+        struct {
+            u8 main_state;
+            u8 sub_state;
+            u8 phase;
+            u8 step;
+        } bytes;
+    } state;
+    u8 actor_type;
+    u8 pad_a[5];
+    u16 hit_mask;
+    u8 pad_b[0x18];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_c[0x32];
+    u16 yaw;
+    u8 pad_d[0x142];
+    u16 status_flags;
+    u8 pad_e[0x3C];
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 blend;
+            u8 mode;
+        } bytes;
+    } anim;
+    u8 pad_f[6];
+    s16 hp;
+    u16 yaw_offset;
+    union {
+        s16 s;
+        u16 u;
+    } hit_visited;
+    u8 pad_g[0xE];
+    s8 blood_pending;
+    s8 knock_dir;
+    u8 pad_h[0x2C];
+    u8 *parts;
+    u8 pad_i[0x18];
+    ZombieBiteActor *attacker;
+    u8 pad_j[8];
+    u8 grapple_flags;
+    u8 pad_k[0x12];
+    u8 invuln_flag;
+    u8 pad_l[0x46];
+    u16 ai_flags;
+};
 typedef struct {
     u8 pad0[0x19CEF];
     u8 f19CEF;
     u8 pad19CF0[0x19D38 - 0x19CF0];
-    u8 *f19D38[32];
+    ZombieBiteActor *f19D38[32];
 } GameState_u5;
 
 extern Chunk8 k_zombie_feast_anim_tbl;
@@ -497,7 +551,7 @@ void zombie_pl_bite_dispatch(void *arg0) {
     }
 }
 
-void zombie_pl_bite_neck(u8 *arg0, s32 arg1, s32 arg2) {
+void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
     extern void actor_turn_toward_xz(void *, s32, s32, s32);
     extern void actor_apply_grapple_offset(void *, s32, s32, s32);
     extern void esp_spawn_basic(s32, s16, void *, void *);
@@ -507,105 +561,105 @@ void zombie_pl_bite_neck(u8 *arg0, s32 arg1, s32 arg2) {
     SVECTOR_u5 sv;
     u8 anim[2] = { 0, 3 };
     s16 tbl[2][3] = { { 0, 200, 100 }, { -100, 100, -200 } };
-    u8 *p250;
+    ZombieBiteActor *p250;
 
-    p250 = *(u8 **)(arg0 + 0x250);
+    p250 = arg0->attacker;
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->state.bytes.phase) {
     case 0:
-        *(s32 *)(arg0 + 0x1E8) = (anim[*(u8 *)(arg0 + 5)] << 24) + 0xF00;
-        *(u8 *)(arg0 + 6) = 1;
-        *(u16 *)(arg0 + 0x1F4) = 0x800;
-        *(s8 *)(arg0 + 0x206) = 0;
-        actor_turn_toward_xz(arg0, *(s32 *)(p250 + 0x28), *(s32 *)(p250 + 0x30), 0x800);
-        if (*(u8 *)(arg0 + 5) & 1) {
-            *(u16 *)(arg0 + 0x1F4) = 0;
-            *(u16 *)(arg0 + 0x66) += 0x800;
+        arg0->anim.word = (anim[arg0->state.bytes.sub_state] << 24) + 0xF00;
+        arg0->state.bytes.phase = 1;
+        arg0->yaw_offset = 0x800;
+        arg0->blood_pending = 0;
+        actor_turn_toward_xz(arg0, p250->pos_x, p250->pos_z, 0x800);
+        if (arg0->state.bytes.sub_state & 1) {
+            arg0->yaw_offset = 0;
+            arg0->yaw += 0x800;
         }
         g_zombie_bite_neck_slots[0] = 0xFF;
         g_zombie_bite_neck_slots[1] = 0xFF;
         g_zombie_bite_neck_slots[2] = 0xFF;
         g_zombie_bite_neck_slots[3] = 0xFF;
         g_zombie_bite_neck_timer = 0;
-        sndmgr_queue_sfx_3d(((actor_rand_u8() & 1) << 17) | 0x04000001, arg0 + 0x28);
-        *(s16 *)(arg0 + 0x1F6) = 0;
-        *(u8 *)(arg0 + 0x25C) |= 0x12;
+        sndmgr_queue_sfx_3d(((actor_rand_u8() & 1) << 17) | 0x04000001, &arg0->pos_x);
+        arg0->hit_visited.s = 0;
+        arg0->grapple_flags |= 0x12;
         /* fallthrough */
     case 1:
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
-        *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        arg0->yaw -= arg0->yaw_offset;
+        arg0->state.bytes.phase += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 2:
-        *(s32 *)(arg0 + 0x1E8) = (anim[*(u8 *)(arg0 + 5)] + 1) << 24;
-        *(u8 *)(arg0 + 6) = 3;
+        arg0->anim.word = (anim[arg0->state.bytes.sub_state] + 1) << 24;
+        arg0->state.bytes.phase = 3;
         /* fallthrough */
     case 3:
-        if (*(u8 *)(arg0 + 0x1E9) == 0xF) {
-            u8 *p = *(u8 **)(arg0 + 0x234);
-            sv.vx = tbl[*(u8 *)(arg0 + 5) & 1][0];
-            sv.vy = tbl[*(u8 *)(arg0 + 5) & 1][1];
-            sv.vz = tbl[*(u8 *)(arg0 + 5) & 1][2];
+        if (arg0->anim.bytes.frame == 0xF) {
+            u8 *p = arg0->parts;
+            sv.vx = tbl[arg0->state.bytes.sub_state & 1][0];
+            sv.vy = tbl[arg0->state.bytes.sub_state & 1][1];
+            sv.vz = tbl[arg0->state.bytes.sub_state & 1][2];
             {
-                s32 a = *(u16 *)(arg0 + 0x66) + ((actor_rand_u8() & 0xFF) * 2);
-                s32 b = ((*(u8 *)(arg0 + 5) & 1) << 11) - 0x100;
+                s32 a = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
+                s32 b = ((arg0->state.bytes.sub_state & 1) << 11) - 0x100;
                 esp_spawn_basic(0x17D0, a + b, p + 0xBF8, &sv);
             }
-            *(s8 *)(arg0 + 0x206) = 0;
+            arg0->blood_pending = 0;
         }
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw -= arg0->yaw_offset;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 4:
-        *(s32 *)(arg0 + 0x1E8) = ((anim[*(u8 *)(arg0 + 5)] + 2) << 24) + 0x700;
-        *(u8 *)(arg0 + 6) = 5;
-        if (*(s8 *)(arg0 + 0x206) != 0) {
-            u8 *p = *(u8 **)(arg0 + 0x234);
-            sv.vx = tbl[*(u8 *)(arg0 + 5) & 1][0];
-            sv.vy = tbl[*(u8 *)(arg0 + 5) & 1][1];
-            sv.vz = tbl[*(u8 *)(arg0 + 5) & 1][2];
+        arg0->anim.word = ((anim[arg0->state.bytes.sub_state] + 2) << 24) + 0x700;
+        arg0->state.bytes.phase = 5;
+        if (arg0->blood_pending != 0) {
+            u8 *p = arg0->parts;
+            sv.vx = tbl[arg0->state.bytes.sub_state & 1][0];
+            sv.vy = tbl[arg0->state.bytes.sub_state & 1][1];
+            sv.vz = tbl[arg0->state.bytes.sub_state & 1][2];
             {
-                s32 a = *(u16 *)(arg0 + 0x66) + ((actor_rand_u8() & 0xFF) * 2);
-                s32 b = ((*(u8 *)(arg0 + 5) & 1) << 11) - 0x100;
+                s32 a = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
+                s32 b = ((arg0->state.bytes.sub_state & 1) << 11) - 0x100;
                 esp_spawn_basic(0x17D0, a + b, p + 0xBF8, &sv);
             }
         }
         /* fallthrough */
     case 5:
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x1F4);
+        arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        *(u16 *)(arg0 + 0x66) -= *(u16 *)(arg0 + 0x1F4);
-        *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        if (*(u8 *)(arg0 + 0x1E9) >= 9 && *(u8 *)(arg0 + 0x1E9) < 0xE) {
+        arg0->yaw -= arg0->yaw_offset;
+        arg0->state.bytes.phase += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        if (arg0->anim.bytes.frame >= 9 && arg0->anim.bytes.frame < 0xE) {
             s32 i = 2;
-            s16 bits = *(u16 *)(arg0 + 0xE);
+            s16 bits = arg0->hit_mask;
             bits <<= 2;
             while (bits != 0) {
-                if ((bits & 0x8000) && !((*(s16 *)(arg0 + 0x1F6) >> i) & 1)) {
-                    u8 *e = g_game_state.f19D38[i];
-                    if ((*(u8 *)(e + 8) & 0x10) && *(s16 *)(e + 0x1F2) >= 0) {
-                        u16 f = *(u16 *)(e + 0x1AA);
-                        if (!(f & 1) && *(u8 *)(e + 0x26F) == 0 && !(*(u16 *)(e + 0x2B6) & 8) && !(f & 0x2000)) {
-                            *(u32 *)(e + 4) = 0x01090000;
-                            *(s8 *)(e + 0x207) = ~actor_is_target_in_front(arg0, e) & 1;
+                if ((bits & 0x8000) && !((arg0->hit_visited.s >> i) & 1)) {
+                    ZombieBiteActor *e = g_game_state.f19D38[i];
+                    if ((e->actor_type & 0x10) && e->hp >= 0) {
+                        u16 f = e->status_flags;
+                        if (!(f & 1) && e->invuln_flag == 0 && !(e->ai_flags & 8) && !(f & 0x2000)) {
+                            e->state.word = 0x01090000;
+                            e->knock_dir = ~actor_is_target_in_front(arg0, e) & 1;
                         }
                     }
                 }
                 i++;
                 bits <<= 1;
             }
-            *(u16 *)(arg0 + 0x1F6) |= *(u16 *)(arg0 + 0xE);
+            arg0->hit_visited.u |= arg0->hit_mask;
         }
         break;
     case 6:
-        *(u32 *)(arg0 + 4) = 0x01000000;
+        arg0->state.word = 0x01000000;
         g_game_state.f19CEF &= 0x7F;
-        *(u8 *)(arg0 + 0x25C) &= 0xED;
-        *(u32 *)(arg0) &= ~0x1004;
-        *(u32 *)(p250) &= ~0x1004;
+        arg0->grapple_flags &= 0xED;
+        arg0->flags &= ~0x1004;
+        p250->flags &= ~0x1004;
         break;
     }
 }

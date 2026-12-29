@@ -11,10 +11,15 @@ typedef struct {
 typedef struct Work14 Work14;
 struct Work14 {
     u8 pad0[4];
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        u32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 flag;
+        } state;
+    } routine;
     u8 pad08[0x20];
     s32 f28;
     s32 f2C;
@@ -94,7 +99,7 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
     u32 off18;
     u32 mask;
 
-    switch (arg0->f06) {
+    switch (arg0->routine.state.step) {
     case 0:
         arg0->f1E0 = 0;
         arg0->f1E4 = 0;
@@ -105,13 +110,13 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
         arg0->f2E0 = *((u16 *)arg0 + 0x17);
         if (arg0->f2C8 & 2) {
             arg0->f1E8 = 0x06000300;
-            arg0->f06++;
+            arg0->routine.state.step++;
         } else {
-            arg0->f06 = 2;
+            arg0->routine.state.step = 2;
             goto case_2;
         }
     case 1:
-        arg0->f06 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
+        arg0->routine.state.step += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
         break;
     case 2:
     case_2:
@@ -120,9 +125,9 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
         arg0->f2DE = 0;
         arg0->f2C8 &= ~2;
         sndmgr_queue_actor_sfx(8, arg0);
-        arg0->f06++;
+        arg0->routine.state.step++;
     case 3:
-        arg0->f06 += em_util_step_anim_secondary(arg0, 0x1F, 0, 0);
+        arg0->routine.state.step += em_util_step_anim_secondary(arg0, 0x1F, 0, 0);
         actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 6);
         break;
     case 4:
@@ -132,9 +137,9 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
         arg0->f2DE = 35;
         arg0->f2C -= 0x72F;
         arg0->f2C8 |= 0x200;
-        arg0->f06++;
+        arg0->routine.state.step++;
     case 5:
-        arg0->f06 += em_util_step_anim_secondary(arg0, 0x20, 0, 0);
+        arg0->routine.state.step += em_util_step_anim_secondary(arg0, 0x20, 0, 0);
         actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x20);
         if (arg0->f2C4->f26F == 0 && (u32)(*((u8 *)arg0 + 0x1E9) - 0xB) < 4U) {
             if ((u32)(licker_calc_signed_angle_to_player(arg0) + 0xC7) < 0x38FU && arg0->f28C < 0x898U && arg0->f1F4 == 0) {
@@ -163,8 +168,8 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
                     if (p->f1F2 < 40) {
                         p->f1F2 = 40;
                     }
-                    *(u32 *)&arg0->f2C4->f04 = 0x02020000;
-                    arg0->f2C4->f05 += actor_same_facing_hemi(arg0, &g_player_actor);
+                    arg0->f2C4->routine.word = 0x02020000;
+                    arg0->f2C4->routine.state.sub += actor_same_facing_hemi(arg0, &g_player_actor);
                 }
             }
         }
@@ -177,14 +182,14 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
             arg0->f2DE = 0;
             arg0->f2C = arg0->f2E0;
             arg0->f2C8 &= ~0x200;
-            arg0->f06++;
+            arg0->routine.state.step++;
             goto case_7;
         }
         break;
     case 7:
     case_7:
         if (em_util_step_anim_secondary(arg0, 0x21, 0, 0) != 0) {
-            *(u32 *)&arg0->f04 = 0x010F0000;
+            arg0->routine.word = 0x010F0000;
         }
         break;
     }

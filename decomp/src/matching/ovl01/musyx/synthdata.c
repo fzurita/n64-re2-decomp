@@ -375,7 +375,7 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
     if ((msx_st_dataGetSample_result = (u32)(SDIR_DATA *)sndBSearch(&msx_st_dataGetSample_key, F5_PTR(SDIR_DATA, dataSmpSDirs[i].data), dataSmpSDirs[i].numSmp,
                                           sizeof(SDIR_DATA), smpcmp)) != 0) {
       newsmp->info = ((SDIR_DATA *)msx_st_dataGetSample_result)->header.info;
-      *(F5Ptr32B *)&newsmp->addr = (*(F5Ptr32B *)&((SDIR_DATA *)msx_st_dataGetSample_result)->addr);
+      newsmp->addr = ((SDIR_DATA *)msx_st_dataGetSample_result)->addr;
       newsmp->offset = 0;
       msx_st_dataGetSample_sheader = (F5Ptr32)(u32)&((SDIR_DATA *)msx_st_dataGetSample_result)->header;
       newsmp->loop = ((SAMPLE_HEADER *)msx_st_dataGetSample_sheader)->loopOffset;

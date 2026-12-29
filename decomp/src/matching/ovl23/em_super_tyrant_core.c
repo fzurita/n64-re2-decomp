@@ -668,23 +668,44 @@ void super_tyrant_unused_stub(void) {
 
 }
 
-void super_tyrant_anchor_foot_pos(void *arg0, s32 arg1) {
+typedef struct {
+    u8 pad00[0x08];
+    u8 local_mtx[0x44];
+    s32 world_x;
+    s32 world_y;
+    s32 world_z;
+    u8 pad58[0x120];
+} SuperTyrantFootPart;
+
+typedef struct {
+    u8 pad00[0x14];
+    u8 root_mtx[0x14];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x30];
+    s16 rot[3];
+    u8 pad6A[0x1CA];
+    SuperTyrantFootPart *parts;
+} SuperTyrantFootActor;
+
+void super_tyrant_anchor_foot_pos(SuperTyrantFootActor *arg0, s32 arg1) {
     extern void gte_rot_matrix_yxz();
 
     MATRIX mtx;
-    u8 *p;
-    u8 *m;
+    SuperTyrantFootPart *p;
+    void *m;
 
-    m = (u8 *)arg0 + 0x14;
-    p = *(u8 **)((u8 *)arg0 + 0x234);
-    gte_rot_matrix_yxz((u8 *)arg0 + 0x64, m);
-    gte_comp_matrix_asm(m, p + 8, &mtx);
-    p += arg1 * 0x18F8 + 0x468;
-    gte_comp_matrix_asm(&mtx, p - 0x2E8, &mtx);
-    gte_comp_matrix_asm(&mtx, p - 0x170, &mtx);
-    gte_comp_matrix_asm(&mtx, p + 8, &mtx);
-    *(s32 *)((u8 *)arg0 + 0x28) -= mtx.t[0] - *(s32 *)(p + 0x4C);
-    *(s32 *)((u8 *)arg0 + 0x30) -= mtx.t[2] - *(s32 *)(p + 0x54);
+    m = arg0->root_mtx;
+    p = arg0->parts;
+    gte_rot_matrix_yxz(arg0->rot, m);
+    gte_comp_matrix_asm(m, p->local_mtx, &mtx);
+    p = &p[arg1 * 17 + 3];
+    gte_comp_matrix_asm(&mtx, p[-2].local_mtx, &mtx);
+    gte_comp_matrix_asm(&mtx, p[-1].local_mtx, &mtx);
+    gte_comp_matrix_asm(&mtx, p[0].local_mtx, &mtx);
+    arg0->pos_x -= mtx.t[0] - p->world_x;
+    arg0->pos_z -= mtx.t[2] - p->world_z;
 }
 
 void super_tyrant_damage_player(void *arg0) {
@@ -845,23 +866,65 @@ void super_tyrant_stagger_player(s32 arg0) {
     ((u8 *)p)[5] += actor_same_facing_hemi(arg0, p);
 }
 
-void super_tyrant_knockback_player(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+typedef struct {
+    u8 pad00[4];
+    union {
+        s32 state_word;
+        struct {
+            u8 main_state;
+            u8 sub_state;
+            u8 step;
+            u8 substep;
+        } bytes;
+    } state;
+    u8 pad08[0x20];
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_x;
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_y;
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_z;
+    u8 pad34[0x32];
+    s16 rot_y;
+    u8 pad68[0x1BC];
+    s32 hit_param_a;
+    s32 hit_param_b;
+    u8 pad22C[0x24];
+    void *attacker;
+} SuperTyrantPlayerRef;
+
+void super_tyrant_knockback_player(SuperTyrantPlayerRef *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 actor_same_facing_hemi();
-    extern u8 g_player_actor[];
+    extern SuperTyrantPlayerRef g_player_actor;
 
-    u8 *pl;
+    SuperTyrantPlayerRef *pl;
 
-    pl = g_player_actor;
-    (*(s32 *)(pl + 4)) = 0x05010000;
+    pl = &g_player_actor;
+    pl->state.state_word = 0x05010000;
     if (actor_same_facing_hemi(arg0, pl) & 0xFF) {
-        actor_turn_toward_yaw(pl, (*(s16 *)((s8 *)(arg0) + (0x66))), 0x200);
-        (*(u8 *)(pl + 5))++;
+        actor_turn_toward_yaw(pl, arg0->rot_y, 0x200);
+        pl->state.bytes.sub_state++;
     } else {
-        actor_turn_toward_yaw(pl, (s16) ((u16) (*(s16 *)((s8 *)(arg0) + (0x66))) - 0x800), 0x200);
+        actor_turn_toward_yaw(pl, (s16) ((u16) arg0->rot_y - 0x800), 0x200);
     }
-    (*(void **)(pl + 0x250)) = arg0;
-    (*(s32 *)(pl + 0x224)) = (*(s32 *)((s8 *)(arg0) + (0x224)));
-    (*(s32 *)(pl + 0x228)) = (*(s32 *)((s8 *)(arg0) + (0x228)));
+    pl->attacker = arg0;
+    pl->hit_param_a = arg0->hit_param_a;
+    pl->hit_param_b = arg0->hit_param_b;
 }
 
 void super_tyrant_tick_spark_fx(void *arg0) {
@@ -944,28 +1007,28 @@ void super_tyrant_set_part_tint(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     (*(s32 *)((s8 *)(temp_v1) + (0x60))) = (s32) (((*(s32 *)((s8 *)(temp_v1) + (0x60))) & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2));
 }
 
-void super_tyrant_position_player_front(void *arg0, s32 arg1) {
+void super_tyrant_position_player_front(SuperTyrantPlayerRef *arg0, s32 arg1) {
     extern s32 actor_atan2_xz();
     extern void camutil_rotate_vec_y();
-    extern u8 g_player_actor[];
+    extern SuperTyrantPlayerRef g_player_actor;
 
     SVECTOR_u1 sv;
-    u8 *pl;
+    SuperTyrantPlayerRef *pl;
     s16 z;
     s16 az;
 
-    pl = g_player_actor;
+    pl = &g_player_actor;
     sv.vx = arg1;
     sv.vy = 0;
     sv.vz = 0;
-    camutil_rotate_vec_y((*(s16 *)((s8 *)(arg0) + (0x66))), &sv, &sv);
-    sv.vx += (*(s16 *)((s8 *)(arg0) + (0x2A)));
-    az = (*(s16 *)((s8 *)(arg0) + (0x32)));
-    (*(s32 *)(pl + 0x28)) = sv.vx;
+    camutil_rotate_vec_y(arg0->rot_y, &sv, &sv);
+    sv.vx += arg0->pos_x.half.lo;
+    az = arg0->pos_z.half.lo;
+    pl->pos_x.full = sv.vx;
     z = sv.vz + az;
-    (*(s32 *)(pl + 0x30)) = z;
+    pl->pos_z.full = z;
     sv.vz = z;
-    (*(s16 *)(pl + 0x66)) = actor_atan2_xz((*(s16 *)(pl + 0x2A)), (*(s16 *)(pl + 0x32)), (*(s16 *)((s8 *)(arg0) + (0x2A))), (*(s16 *)((s8 *)(arg0) + (0x32)))) - 0x32;
+    pl->rot_y = actor_atan2_xz(pl->pos_x.half.lo, pl->pos_z.half.lo, arg0->pos_x.half.lo, arg0->pos_z.half.lo) - 0x32;
 }
 
 void super_tyrant_apply_knockback_vel(Obj_ovl23_80163154 *arg0, s16 arg1) {
@@ -984,27 +1047,47 @@ void super_tyrant_apply_knockback_vel(Obj_ovl23_80163154 *arg0, s16 arg1) {
     arg0->f30 += vec.z;
 }
 
-void super_tyrant_update_aura_light(void *arg0) {
+typedef struct {
+    u8 pad00[3];
+    u8 flags;
+    u8 pad04[6];
+    u8 color_r;
+    u8 color_g;
+    u8 color_b;
+    u8 pad0D[0x0F];
+    u16 pos_x;
+    s16 pos_y;
+    u16 pos_z;
+    u8 pad22[4];
+    s16 range;
+} SuperTyrantAuraLight;
+
+typedef struct {
+    u8 pad00[0x2C];
+    SuperTyrantAuraLight *lights;
+} SuperTyrantRoomLights;
+
+void super_tyrant_update_aura_light(SuperTyrantPlayerRef *arg0) {
     extern S_800c76b0_u12 g_game_state;
 
-    u8 *p;
+    SuperTyrantAuraLight *light;
 
-    p = (*(u8 **)(g_game_state.f1827C + 0x2C)) + g_game_state.f215FC * 0x28;
+    light = ((SuperTyrantRoomLights *)g_game_state.f1827C)->lights + g_game_state.f215FC;
     if (g_game_state.f18538 != 0) {
-        p[0xA] = 0xC8;
-        p[0xB] = 0x5F;
-        p[0xC] = 0;
-        (*(s16 *)(p + 0x26)) = 0x2710;
+        light->color_r = 0xC8;
+        light->color_g = 0x5F;
+        light->color_b = 0;
+        light->range = 0x2710;
     } else {
-        p[0xA] = 0xAA;
-        p[0xB] = 0x46;
-        p[0xC] = 0;
-        (*(s16 *)(p + 0x26)) = 0x1B58;
+        light->color_r = 0xAA;
+        light->color_g = 0x46;
+        light->color_b = 0;
+        light->range = 0x1B58;
     }
-    p[3] = 0;
-    (*(u16 *)(p + 0x1C)) = (*(u16 *)((s8 *)(arg0) + (0x2A)));
-    (*(s16 *)(p + 0x1E)) = (*(u16 *)((s8 *)(arg0) + (0x2E))) - 0x1194;
-    (*(u16 *)(p + 0x20)) = (*(u16 *)((s8 *)(arg0) + (0x32)));
+    light->flags = 0;
+    light->pos_x = (u16)arg0->pos_x.half.lo;
+    light->pos_y = (u16)arg0->pos_y.half.lo - 0x1194;
+    light->pos_z = (u16)arg0->pos_z.half.lo;
 }
 
 void super_tyrant_update(Work_u13 *arg0) {

@@ -2,6 +2,11 @@
 #include "types.h"
 
 typedef struct {
+    u8 pad_head[0x1028];
+    u8 muzzle_flash_anchor[0x4B8];
+    s32 aim_elevation_src;
+} WeaponPartsBuf;
+typedef struct {
     u32 f00;
     u8 pad04[2];
     s16 f06;
@@ -18,7 +23,7 @@ typedef struct {
     u8 pad1EC[4];
     u16 f1F0;
     u8 pad1F2[0x42];
-    u8 *f234;
+    WeaponPartsBuf *f234;
     u8 pad238[0x26];
     s16 f25E;
 } Obj62184;
@@ -73,7 +78,7 @@ void wpn_action_fire_burst(Obj62184 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->f1E0 = 0;
         arg0->f1E4 = 0;
     }
-    wpn_update_aim_elevation(arg0, *(s32 *)(arg0->f234 + 0x14E0), arg0->f1AA & 0xFFF);
+    wpn_update_aim_elevation(arg0, arg0->f234->aim_elevation_src, arg0->f1AA & 0xFFF);
     temp_s2 = arg0->f00 >> 29;
     if (bitflag_test(&g_common_flags, 0x7E) != 0) {
         if (((u8 *)arg0)[0x1E9] == 3) {
@@ -93,7 +98,7 @@ void wpn_action_fire_burst(Obj62184 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 do_fire:
             wpn_reset_hit_seq(arg0, &k_wpn_hit_cone_params[arg0->f1AA & 0xFFF][k_wpn_aim_pitch_to_cone_idx[temp_s2]]);
             statmenu_consume_weapon_ammo(arg0->f1AA & 0xFFF, 0);
-            pl_check_muzzle_screen_flash(arg0, arg0->f234 + 0x1028);
+            pl_check_muzzle_screen_flash(arg0, arg0->f234->muzzle_flash_anchor);
             wpn_trigger_fire_rumble(arg0);
         }
     }

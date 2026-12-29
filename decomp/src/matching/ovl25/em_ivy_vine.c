@@ -535,6 +535,11 @@ void ivy_vine_grab_think(void) {
 
 }
 
+typedef struct {
+    u8 pad00[0x1AA8];
+    s32 player_pos_x;
+} GameStatePage18000;
+
 s32 ivy_vine_grab_exec(Work_u14 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u14 *);
@@ -557,9 +562,9 @@ s32 ivy_vine_grab_exec(Work_u14 *arg0, s32 arg1, s32 arg2) {
         g_game_state.f19CA8 = arg0->f228;
         pad_rumble_add_small(4, 0);
         {
-            u32 tmp = ((u32)&g_game_state + 0x18000) + (((u32)arg0 << 2) & 1U);
+            GameStatePage18000 *tmp = (GameStatePage18000 *)(((u32)&g_game_state + 0x18000) + (((u32)arg0 << 2) & 1U));
             if (((u32)arg0 << 1) & 1U) {
-                *(s32 *)(tmp + 0x1AA8) = 0;
+                tmp->player_pos_x = 0;
             }
         }
         pad_rumble_add_large(4, 0xFA, 0);

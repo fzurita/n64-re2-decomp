@@ -714,19 +714,34 @@ void licker_lab_sync_foot_anchor(EWork *arg0, s32 arg1) {
     arg0->z -= sp10.t[2] - p->f54;
 }
 
+typedef struct {
+    u8 pad00[0x38];
+    u8 world_mtx[0x28];
+    union {
+        s32 rgb_word;
+        struct {
+            u8 flags;
+            u8 b;
+            u8 g;
+            u8 r;
+        } ch;
+    } tint;
+    u8 pad64[0x114];
+} LickerBodyPart;
+
 s32 licker_lab_spawn_damage_fx(void *arg0, Arg1 *arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
     extern s32 esp_spawn_basic();
 
     s32 var_s0;
     s32 var_s2;
-    s8 *temp_s4;
+    LickerBodyPart *parts;
     s32 temp_s5;
     TblEntry *temp_a3;
     u32 n3;
 
     var_s0 = arg1->f0;
-    temp_s4 = *(s8 **)((s8 *)arg0 + 0x234);
+    parts = *(LickerBodyPart **)((s8 *)arg0 + 0x234);
     n3 = arg1->f3;
     if (arg2 != 0) {
         var_s2 = arg1->f2;
@@ -740,7 +755,7 @@ s32 licker_lab_spawn_damage_fx(void *arg0, Arg1 *arg1, s32 arg2) {
             var_s0 -= 1;
             idx = actor_rand_u8() & temp_s5;
             temp_a3 = &k_licker_lab_damage_fx_tbl[var_s2 + idx];
-            esp_spawn_basic((arg1->f4 << 0x18) | (arg1->f5 << 0x10) | arg1->f6, 0, temp_s4 + (temp_a3->part * 0x178) + 0x38, temp_a3);
+            esp_spawn_basic((arg1->f4 << 0x18) | (arg1->f5 << 0x10) | arg1->f6, 0, parts[temp_a3->part].world_mtx, temp_a3);
         } while (var_s0 != 0);
     }
     *(s8 *)((s8 *)arg0 + 0x2CF) = 0;
@@ -748,7 +763,7 @@ s32 licker_lab_spawn_damage_fx(void *arg0, Arg1 *arg1, s32 arg2) {
     case 1:
         break;
     case 11:
-        if (*(u8 *)(temp_s4 + 0x63) != 0x48) {
+        if (parts->tint.ch.r != 0x48) {
             licker_lab_tint_body_parts(arg0, 0x16, 0x58, 0x58, 0x58);
         }
         break;
@@ -826,11 +841,11 @@ void licker_lab_set_height_aim_flags(s32 *arg0, u32 arg1) {
 
 void licker_lab_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u32 i;
-    u8 *base = *(u8 **)((s8 *)(arg0) + (0x234));
+    LickerBodyPart *base = *(LickerBodyPart **)((s8 *)(arg0) + (0x234));
 
     for (i = 0; i < arg1; i++) {
-        u8 *p = base + i * 0x178;
-        *(s32 *)(p + 0x60) = (*(s32 *)(p + 0x60) & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
+        LickerBodyPart *part = &base[i];
+        part->tint.rgb_word = (part->tint.rgb_word & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
     }
 }
 

@@ -481,6 +481,15 @@ typedef struct {
 typedef struct { u8 pad[0x18204]; s32 f18204; } S_c76b0_u20;
 typedef struct { u8 pad[0x204]; s32 f204; } S_df6b0_u20;
 typedef struct { u8 pad0[0x1C]; s8 r; s8 g; s8 b; u8 pad1F[7]; s16 f26; } PolyItem;
+typedef struct {
+    u8 pad_00[0x1C];
+    s8 r;
+    s8 g;
+    s8 b;
+    u8 pad_1F[7];
+    s16 depth;
+    s32 *tex_info;
+} TitleBannerSlot;
 typedef struct { u8 pad0[0x6E0]; PolyItem items[5]; s32 *f7A8; } S_160c1c;
 typedef struct {
     u8 pad0[0x1C];
@@ -1949,12 +1958,12 @@ void title_draw_extra_banner(s32 arg0, s32 arg1, s32 arg2) {
     s0 = &g_title_work.items[0].r;
     off = 0x6E0;
     do {
-        s8 *v0 = (s8 *)((u32)off + (u32)base);
-        *(s32 **)(v0 + 0x28) = p1480;
-        *(s16 *)(v0 + 0x26) = 0;
-        *(s8 *)(v0 + 0x1E) = arg0;
-        *(s8 *)(v0 + 0x1D) = arg0;
-        *(s8 *)(v0 + 0x1C) = arg0;
+        TitleBannerSlot *slot = (TitleBannerSlot *)((u32)off + (u32)base);
+        slot->tex_info = p1480;
+        slot->depth = 0;
+        slot->b = arg0;
+        slot->g = arg0;
+        slot->r = arg0;
         if (arg2 != 0) {
             prim_set_semi_trans_ft4(s0, 0);
         } else {

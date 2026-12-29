@@ -18,8 +18,12 @@ typedef struct {
     u8 unk538;
 } S_800df6b0;
 typedef struct {
+    u8 pad0[0x2C];
+    s32 cam_ptr;
+} OptuiCamState;
+typedef struct {
     u8 pad0[0x1827C];
-    u8 *f_1827C;
+    OptuiCamState *f_1827C;
     u8 pad1[0x18538 - 0x18280];
     u8 f_18538;
     u8 pad2[0x215FD - 0x18539];
@@ -504,7 +508,7 @@ void optui_init(void) {
     g_screen_fade_ctrl.f_E = 0;
     g_optui_saved_room_light_idx = g_game_state.f_215FD;
     if (g_game_state.f_1827C != NULL) {
-        g_optui_saved_cam_ptr = *(s32 *)(g_game_state.f_1827C + 0x2C);
+        g_optui_saved_cam_ptr = g_game_state.f_1827C->cam_ptr;
     }
     g_optui_main_state = 0;
     g_optui_highlight_phase = 0;

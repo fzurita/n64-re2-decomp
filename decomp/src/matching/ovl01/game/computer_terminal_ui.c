@@ -49,8 +49,13 @@ typedef struct {
 } GlobalC76B0;
 typedef struct {
     u8 pad0[2];
-    s8 cx;
-    s8 cy;
+    union {
+        u16 xy;
+        struct {
+            s8 cx;
+            s8 cy;
+        } pos;
+    } cursor;
     u8 pad4[0x2D1];
     s8 f2D5;
     u8 pad2D6[3];
@@ -175,6 +180,13 @@ typedef struct {
     u8 f0E;
     u8 f0F;
 } Entry16;
+typedef struct {
+    u8 pad_head[0x300];
+    Entry16 entries[2];
+    Entry16 cursor_entry;
+    u8 pad_mid[0x1690];
+    u8 sprt_pools[2][0x1C70];
+} TermRenderWork;
 
 extern S52f40 g_game_state_hi;
 extern u8 g_screen_overlay_mode;
@@ -352,34 +364,34 @@ s32 pc_term_update_kbd_cursor(void) {
 
     if (g_game_state.f19A3C < 0) {
         if (g_game_state.f1825C & 0x1000) {
-            w->cy--;
+            w->cursor.pos.cy--;
             moved = 1;
-            if (*(u16 *)&w->cx == 0x901) {
-                w->cy = 0;
+            if (w->cursor.xy == 0x901) {
+                w->cursor.pos.cy = 0;
             }
-            if (w->cy < 0) {
-                w->cy = 2;
+            if (w->cursor.pos.cy < 0) {
+                w->cursor.pos.cy = 2;
             }
         }
         if (g_game_state.f1825C & 0x4000) {
             moved = 1;
-            w->cy++;
-            if (w->cy >= 3) {
-                w->cy = 0;
+            w->cursor.pos.cy++;
+            if (w->cursor.pos.cy >= 3) {
+                w->cursor.pos.cy = 0;
             }
         }
         if (g_game_state.f1825C & 0x8000) {
-            w->cx--;
+            w->cursor.pos.cx--;
             moved = 1;
-            if (w->cx < 0) {
-                w->cx = 9;
+            if (w->cursor.pos.cx < 0) {
+                w->cursor.pos.cx = 9;
             }
         }
         if (g_game_state.f1825C & 0x2000) {
             moved = 1;
-            w->cx++;
-            if (w->cx >= 10) {
-                w->cx = 0;
+            w->cursor.pos.cx++;
+            if (w->cursor.pos.cx >= 10) {
+                w->cursor.pos.cx = 0;
             }
         }
         if (moved != 0) {
@@ -394,12 +406,12 @@ s32 pc_term_update_kbd_cursor(void) {
 
     w->f31E = w->f2DA;
     w->f314 = 0x18;
-    w->f310 = w->cx * 0x18 + 0x34;
-    w->f312 = w->cy * 0x18 + 0x9A;
-    w->f318 = w->cx * 0x18 + 4;
-    w->f319 = w->cy * 0x18 + 0x2A - w->f2DE;
+    w->f310 = w->cursor.pos.cx * 0x18 + 0x34;
+    w->f312 = w->cursor.pos.cy * 0x18 + 0x9A;
+    w->f318 = w->cursor.pos.cx * 0x18 + 4;
+    w->f319 = w->cursor.pos.cy * 0x18 + 0x2A - w->f2DE;
     w->f316 = 0x17 - w->f2DE;
-    if (w->cx == 9 && w->cy > 0) {
+    if (w->cursor.pos.cx == 9 && w->cursor.pos.cy > 0) {
         w->f312 = 0xB2;
         w->f319 = 0x42 - w->f2DE;
         w->f316 = 0x2F - w->f2DE;
@@ -408,7 +420,7 @@ s32 pc_term_update_kbd_cursor(void) {
 
     if (g_game_state.f18268 & 0x1000) {
         sndmgr_queue_sfx_3d(0x02090000, 0);
-        w->f2D9 = w->cx + w->cy * 10;
+        w->f2D9 = w->cursor.pos.cx + w->cursor.pos.cy * 10;
         if (w->f2D9 == 9) {
             w->f2D9 = 0x1E;
         }
@@ -717,10 +729,10 @@ void pc_term_build_glyph_entries(s32 arg0) {
 
 void pc_term_render_sprites(s32 arg0) {
     extern GlobalC76B0_u7 g_game_state;
-    extern u8 *g_pc_term_work_ptr;
+    extern TermRenderWork *g_pc_term_work_ptr;
 
     Sprt20 saved;
-    u8 *base;
+    TermRenderWork *base;
     Sprt20 *dst;
     Entry16 *src;
     Entry16 *end;
@@ -728,10 +740,10 @@ void pc_term_render_sprites(s32 arg0) {
 
     prim_reset_rdp_cache();
     base = g_pc_term_work_ptr;
-    dst = (Sprt20 *)(base + (g_game_state.f18538 * 0x1C70 + 0x19C0));
-    src = (Entry16 *)(base + 0x300);
+    dst = (Sprt20 *)base->sprt_pools[g_game_state.f18538];
+    src = base->entries;
     end = src + arg0;
-    mid = (Entry16 *)(base + 0x320);
+    mid = &base->cursor_entry;
     do {
         if (src->f0F != 0) {
             u32 d = src->f0D << 24;
@@ -756,7 +768,7 @@ void pc_term_render_sprites(s32 arg0) {
         }
         src++;
     } while (src < end);
-    if (*(u8 *)(base + 0x32F) != 0) {
+    if (base->cursor_entry.f0F != 0) {
         g_game_state.f18200 = prim_draw_sprt(g_game_state.f18200, &saved, 0, 0);
     }
     pc_term_render_delay_spin();

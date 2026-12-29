@@ -138,9 +138,14 @@ typedef struct {
     u8 f1E8;
     u8 f1E9;
     u8 pad1EA[0xBE];
-    s16 f2A8;
-    s16 f2AA;
-    s16 f2AC;
+    union {
+        s32 xy_word;
+        struct {
+            s16 x;
+            s16 y;
+        } xy;
+    } root_prev;
+    s16 root_prev_z;
 } Obj334c8;
 typedef struct {
     u32 off : 16;
@@ -1175,28 +1180,28 @@ void actor_extract_anim_root_delta(Obj334c8 *arg0, u8 *arg1, u8 *arg2, s32 arg3)
     vx = x;
     vz = z;
     if (arg0->f1E9 == 0) {
-        *(s32 *)&arg0->f2A8 = 0;
-        arg0->f2AC = 0;
+        arg0->root_prev.xy_word = 0;
+        arg0->root_prev_z = 0;
         if (arg3 != 0) {
             u32 off2;
-            arg0->f2A8 = x;
-            arg0->f2AA = y;
-            arg0->f2AC = z;
+            arg0->root_prev.xy.x = x;
+            arg0->root_prev.xy.y = y;
+            arg0->root_prev_z = z;
             off2 = arg0->f1E8 * 4;
             mul = stride * (*(u32 *)(arg2 + ((Hdr334c8 *)(arg2 + off2))->off) & 0xFFF);
             frame = (Frame334c8 *)(arg1 + *(u16 *)arg1);
             frame = (Frame334c8 *)((u8 *)frame + mul * 4);
-            arg0->f2A8 += frame->f4;
-            arg0->f2AA += frame->fA;
-            arg0->f2AC += frame->f8;
+            arg0->root_prev.xy.x += frame->f4;
+            arg0->root_prev.xy.y += frame->fA;
+            arg0->root_prev_z += frame->f8;
         }
     }
-    old0 = arg0->f2A8;
-    old1 = arg0->f2AA;
-    old2 = arg0->f2AC;
-    arg0->f2A8 = vx;
-    arg0->f2AA = y;
-    arg0->f2AC = vz;
+    old0 = arg0->root_prev.xy.x;
+    old1 = arg0->root_prev.xy.y;
+    old2 = arg0->root_prev_z;
+    arg0->root_prev.xy.x = vx;
+    arg0->root_prev.xy.y = y;
+    arg0->root_prev_z = vz;
     arg0->f1E0 = vx - old0;
     arg0->f1E2 = y - old1;
     arg0->f1E4 = vz - old2;

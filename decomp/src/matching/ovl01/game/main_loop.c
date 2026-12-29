@@ -878,12 +878,19 @@ void main_submit_frame_and_swap(void) {
     g->f18538 ^= 1;
 }
 
-void fade_set_bg_clear_mode(s8 arg0, s16 arg1) {
-    extern u8 g_screen_fade_ctrl[0x100];
+typedef struct {
+    u8 pad00[0xC8];
+    s8 bg_clear_mode;
+    u8 padC9[0x0D];
+    s16 bg_clear_param;
+} ScreenFadeBgCtrl;
 
-    u8 *p = g_screen_fade_ctrl;
-    *(s16 *)(p + 0xD6) = arg1;
-    *(s8 *)(p + 0xC8) = arg0;
+void fade_set_bg_clear_mode(s8 arg0, s16 arg1) {
+    extern ScreenFadeBgCtrl g_screen_fade_ctrl;
+
+    ScreenFadeBgCtrl *ctrl = &g_screen_fade_ctrl;
+    ctrl->bg_clear_param = arg1;
+    ctrl->bg_clear_mode = arg0;
 }
 
 void fade_start_channel(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

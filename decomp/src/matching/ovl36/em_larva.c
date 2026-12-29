@@ -22,10 +22,104 @@ typedef struct {
     u8 pad0[4];
     u8 f4;
 } Sub2B4;
+typedef union {
+    s32 words[12];
+    struct {
+        u8 pad0[2];
+        s8 active_count;
+        s8 recount_timer;
+        s8 spit_cooldown;
+        u8 pad5[5];
+        u8 spawn_limit;
+        u8 padB;
+        s8 wall_mode;
+    } fields;
+} LarvaInitSub;
+typedef struct {
+    u32 flags;
+    s32 routine_state;
+    u8 pad08[8];
+    s32 mtx_words[6];
+    s32 pos_x;
+    s32 pos_y;
+    u8 pad30[4];
+    u16 rot_save_x;
+    u8 pad36[2];
+    u16 rot_save_z;
+    u8 pad3A[0x2A];
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    u8 pad6A[0xC2];
+    s16 col_w;
+    s16 col_d;
+    s16 col_off_x;
+    s16 col_off_z;
+    s16 col_y_min;
+    s16 col_rad_a;
+    s16 col_rad_b;
+    s16 col_y_max;
+    u8 pad13C[0x66];
+    s8 floor_id;
+    u8 pad1A3[7];
+    u16 spawn_type;
+    u8 pad1AC[0x34];
+    u16 vel_x;
+    s16 vel_y;
+    u16 vel_z;
+    u8 pad1E6[2];
+    s32 anim_state;
+    u8 pad1EC[1];
+    s8 hit_zone_a;
+    s8 hit_zone_b;
+    s8 hit_zone_c;
+    u8 pad1F0[2];
+    s16 hp;
+    u8 pad1F4[0x14];
+    u8 shadow_slot[0x48];
+    s32 *target_actor;
+    u8 pad254[8];
+    s8 col_flag_a;
+    s8 col_flag_b;
+    u8 pad25E[6];
+    s16 dmg_timer_a;
+    u8 pad266[2];
+    s16 dmg_timer_b;
+    u8 pad26A[2];
+    s16 dmg_flags;
+    u8 pad26E[0x16];
+    s32 col_layer;
+    u8 pad288[2];
+    s16 col_radius;
+    u8 pad28C[0x28];
+    LarvaInitSub sub;
+} LarvaInitActor;
+typedef struct {
+    u8 pad0[0x4E];
+    s16 world_x;
+    u8 pad50[2];
+    s16 world_y;
+    u8 pad54[2];
+    s16 world_z;
+    u8 pad58[0x120];
+} LarvaSplatterPart;
+typedef struct {
+    u8 pad0[0x2A];
+    s16 pos_x;
+    u8 pad2C[6];
+    s16 pos_z;
+    u8 pad34[0x200];
+    LarvaSplatterPart *parts;
+} LarvaSplatterActor;
 typedef struct {
     u8 pad0[6];
-    u8 f6;
-    u8 f7;
+    union {
+        u16 pair;
+        struct {
+            u8 sub;
+            u8 step;
+        } bytes;
+    } sub_state;
     u8 pad8[0x20];
     s32 f28;
     u8 pad2C[4];
@@ -263,103 +357,103 @@ void larva_main(void *arg0) {
     }
 }
 
-void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
+void larva_init(LarvaInitActor *actor, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe();
     extern s32 g_player_actor;
 
     u32 i;
-    u8 *p;
+    LarvaInitSub *p;
 
-    p = arg0 + 0x2B4;
-    *(s32 *)(arg0 + 4) = (k_larva_init_substate_tbl[*(u16 *)(arg0 + 0x1AA) & 0xF] << 16) + 0x01000000;
-    *(s16 *)(arg0 + 0x26C) = 0;
-    *(s16 *)(arg0 + 0x268) = 0;
-    *(s16 *)(arg0 + 0x264) = 0;
+    p = &actor->sub;
+    actor->routine_state = (k_larva_init_substate_tbl[actor->spawn_type & 0xF] << 16) + 0x01000000;
+    actor->dmg_flags = 0;
+    actor->dmg_timer_b = 0;
+    actor->dmg_timer_a = 0;
     for (i = 0; i < 12; i++) {
-        *(s32 *)(arg0 + 0x2B4 + i * 4) = 0;
+        actor->sub.words[i] = 0;
     }
-    *(s16 *)(arg0 + 0x1F2) = 1;
-    *(s8 *)(arg0 + 0x1ED) = 0xD;
-    *(s8 *)(arg0 + 0x1EE) = 0xD;
-    *(s8 *)(arg0 + 0x1EF) = 0xD;
-    *(u32 *)arg0 |= 0x04400002;
-    shadow_alloc_slot(arg0 + 0x208, 0, 0xC801F4, 0, arg0 + 0x28);
-    *(s32 **)(arg0 + 0x250) = &g_player_actor;
-    *(s32 *)(arg0 + 0x284) = 1;
-    *(s16 *)(arg0 + 0x134) = -0xC8;
-    *(s16 *)(arg0 + 0x136) = 0x64;
-    *(s16 *)(arg0 + 0x138) = 0x64;
-    *(s16 *)(arg0 + 0x13A) = 0xC8;
-    *(s16 *)(arg0 + 0x12C) = 0xC8;
-    *(s16 *)(arg0 + 0x12E) = 0xC8;
-    *(s16 *)(arg0 + 0x28A) = 0xC8;
-    *(s8 *)(arg0 + 0x25C) = 1;
-    *(s8 *)(arg0 + 0x25D) = 0;
-    *(s16 *)(arg0 + 0x130) = 0;
-    *(s16 *)(arg0 + 0x132) = 0;
-    *(s8 *)(arg0 + 0x1A2) = 0;
-    *(s8 *)(p + 2) = 0;
-    *(s8 *)(p + 3) = 0xF;
-    *(s8 *)(p + 4) = 0;
-    *(s32 *)(arg0 + 0x1E8) = (actor_rand_u8() & 0xF) << 16;
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+    actor->hp = 1;
+    actor->hit_zone_a = 0xD;
+    actor->hit_zone_b = 0xD;
+    actor->hit_zone_c = 0xD;
+    actor->flags |= 0x04400002;
+    shadow_alloc_slot(actor->shadow_slot, 0, 0xC801F4, 0, &actor->pos_x);
+    actor->target_actor = &g_player_actor;
+    actor->col_layer = 1;
+    actor->col_y_min = -0xC8;
+    actor->col_rad_a = 0x64;
+    actor->col_rad_b = 0x64;
+    actor->col_y_max = 0xC8;
+    actor->col_w = 0xC8;
+    actor->col_d = 0xC8;
+    actor->col_radius = 0xC8;
+    actor->col_flag_a = 1;
+    actor->col_flag_b = 0;
+    actor->col_off_x = 0;
+    actor->col_off_z = 0;
+    actor->floor_id = 0;
+    p->fields.active_count = 0;
+    p->fields.recount_timer = 0xF;
+    p->fields.spit_cooldown = 0;
+    actor->anim_state = (actor_rand_u8() & 0xF) << 16;
+    skelanim_step_euler_keyframe(actor, arg1, arg2, 0x80);
     {
-        u32 flags = *(u32 *)arg0 | 0x400000;
+        u32 flags = actor->flags | 0x400000;
         s32 sw_id;
-        if (((u32)arg0 << 1) & 1U) {
-            s32 t0 = *(s32 *)(arg0 + 0x10);
-            s32 t1 = *(s32 *)(arg0 + 0x14);
-            s32 t2 = *(s32 *)(arg0 + 0x18);
-            s32 t3 = *(s32 *)(arg0 + 0x1C);
-            s32 t4 = *(s32 *)(arg0 + 0x20);
-            s32 t5 = *(s32 *)(arg0 + 0x24);
-            s32 t6 = *(s32 *)(arg0 + 0x28);
+        if (((u32)actor << 1) & 1U) {
+            s32 t0 = actor->mtx_words[0];
+            s32 t1 = actor->mtx_words[1];
+            s32 t2 = actor->mtx_words[2];
+            s32 t3 = actor->mtx_words[3];
+            s32 t4 = actor->mtx_words[4];
+            s32 t5 = actor->mtx_words[5];
+            s32 t6 = actor->pos_x;
             flags = t6;
-            *(s32 *)(arg0 + 0x2C) = t0 + t1 + t2 + t3 + t4 + t5;
+            actor->pos_y = t0 + t1 + t2 + t3 + t4 + t5;
         }
-        sw_id = *(u16 *)(arg0 + 0x1AA);
-        *(u32 *)arg0 = flags;
+        sw_id = actor->spawn_type;
+        actor->flags = flags;
         switch (sw_id) {
     case 0x6001:
         {
-            u16 a = *(u16 *)(arg0 + 0x1E0);
-            u16 b = *(u16 *)(arg0 + 0x1E4);
-            *(u32 *)arg0 = flags | 0x400;
-            *(s16 *)(arg0 + 0x68) = 0;
-            *(s16 *)(arg0 + 0x64) = 0;
-            *(u16 *)(arg0 + 0x34) = a;
-            *(u16 *)(arg0 + 0x38) = b;
-            if (((u32)arg0 << 2) & 1U) *(u16 *)(arg0 + 0x38) = b;
+            u16 a = actor->vel_x;
+            u16 b = actor->vel_z;
+            actor->flags = flags | 0x400;
+            actor->rot_z = 0;
+            actor->rot_x = 0;
+            actor->rot_save_x = a;
+            actor->rot_save_z = b;
+            if (((u32)actor << 2) & 1U) actor->rot_save_z = b;
         }
         goto set_y;
     case 0x6002:
-        *(u32 *)arg0 = flags | 0x80400;
-        *(u8 *)(p + 0xA) = k_larva_spawn_limit_tbl[em_util_find_active_by_type(arg0, 0, 0x3A, 0)];
+        actor->flags = flags | 0x80400;
+        p->fields.spawn_limit = k_larva_spawn_limit_tbl[em_util_find_active_by_type(actor, 0, 0x3A, 0)];
         break;
     case 0x2003:
-        larva_init_wall_pose(arg0, (actor_rand_u8() & 0xFF) * 0x10, 0, 0x400);
+        larva_init_wall_pose(actor, (actor_rand_u8() & 0xFF) * 0x10, 0, 0x400);
         break;
     case 0x2004:
-        larva_init_wall_pose(arg0, 0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
+        larva_init_wall_pose(actor, 0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
         break;
     case 0x2005:
-        larva_init_wall_pose(arg0, (actor_rand_u8() & 0xFF) * 0x10, 0, -0x400);
+        larva_init_wall_pose(actor, (actor_rand_u8() & 0xFF) * 0x10, 0, -0x400);
         break;
     case 0x2006:
-        larva_init_wall_pose(arg0, -0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
+        larva_init_wall_pose(actor, -0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
         break;
     case 0x2008:
-        *(s8 *)(arg0 + 0x2C0) = 1;
+        actor->sub.fields.wall_mode = 1;
     default:
     set_y:
-        *(s16 *)(arg0 + 0x66) = (actor_rand_u8() & 0xFF) * 0x10;
+        actor->rot_y = (actor_rand_u8() & 0xFF) * 0x10;
         break;
     }
     }
-    *(u16 *)(arg0 + 0x1E0) = 0;
-    *(s16 *)(arg0 + 0x1E2) = 0;
-    *(u16 *)(arg0 + 0x1E4) = 0;
+    actor->vel_x = 0;
+    actor->vel_y = 0;
+    actor->vel_z = 0;
 }
 
 void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -417,9 +511,9 @@ void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
 
     pos.vx = g_player_actor.f28;
     pos.vz = g_player_actor.f30;
-    switch (arg0->f7) {
+    switch (arg0->sub_state.bytes.step) {
     case 0:
-        arg0->f7 = 1;
+        arg0->sub_state.bytes.step = 1;
         arg0->f1E0 = 2;
         arg0->f206 = (actor_rand_u8() + 1) & 7;
     case 1:
@@ -435,7 +529,7 @@ void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
         blk_path_update_enemy_route(arg0, &pos, 0, 0);
         turn = actor_calc_turn_step_xz(arg0, arg0->f260, arg0->f262, 2);
         if (--arg0->f1F4 == 0) {
-            arg0->f7 = 1;
+            arg0->sub_state.bytes.step = 1;
         }
         break;
     }
@@ -448,7 +542,7 @@ void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
                 if ((0x27E4 >> (actor_rand_u8() & 0xF)) & 1) {
                     g_game_state.f19A78 |= 0x10;
                     s2->f4 = 90;
-                    *(u16 *)&arg0->f6 = 0x100;
+                    arg0->sub_state.pair = 0x100;
                 }
             }
         }
@@ -779,19 +873,20 @@ void larva_corpse_fade(Work_u21 *arg0) {
 void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
     extern PosWork g_player_actor;
 
+    LarvaSplatterActor *actor = (LarvaSplatterActor *)arg0;
     SVECTOR sv;
     Ovl36Tbl *tbl;
     s16 ang;
-    u8 *p;
+    LarvaSplatterPart *p;
     u32 id;
 
     tbl = &k_larva_splatter_esp_tbl[arg2];
-    ang = actor_atan2_xz(*(s16 *)((u8 *)arg0 + 0x2A), *(s16 *)((u8 *)arg0 + 0x32), g_player_actor.x, g_player_actor.z);
-    p = *(u8 **)((u8 *)arg0 + 0x234) + arg1 * 0x178;
+    ang = actor_atan2_xz(actor->pos_x, actor->pos_z, g_player_actor.x, g_player_actor.z);
+    p = &actor->parts[arg1];
     id = (tbl->b0 & 0x7F) << 24;
-    sv.vx = *(s16 *)(p + 0x4E);
-    sv.vy = *(s16 *)(p + 0x52);
-    sv.vz = *(s16 *)(p + 0x56);
+    sv.vx = p->world_x;
+    sv.vy = p->world_y;
+    sv.vz = p->world_z;
     id |= (tbl->b1 + tbl->h2) << 16;
     id |= tbl->h4;
     esp_spawn_basic(id, ang, &k_gte_identity_mtx, &sv);

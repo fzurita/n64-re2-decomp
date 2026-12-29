@@ -373,9 +373,15 @@ typedef struct {
     u8 f_19CEF;
 } GlobalC76B0_u3;
 typedef struct {
+    u8 pad0[0x4C];
+    s32 world_x;
+    s32 world_y;
+    s32 world_z;
+} AlligatorPartPos;
+typedef struct {
     s32 f_0;
     u8 pad0[0x230];
-    u8 *f_234;
+    AlligatorPartPos *f_234;
     u8 pad1[0x7C];
     u16 f_2B4;
     u8 pad2[0x12];
@@ -1325,14 +1331,14 @@ void alligator_check_swallow_range(Work_u3 *arg0) {
     extern GlobalC76B0_u3 g_game_state;
     extern s32 g_player_state_word;
 
-    u8 *p;
+    AlligatorPartPos *p;
     s32 dx;
     s32 dz;
 
     p = arg0->f_234;
     if (g_game_state.f_19CEF == 0) {
-        dx = g_game_state.f_19AA8 - *(s32 *)(p + 0x4C);
-        dz = g_game_state.f_19AB0 - *(s32 *)(p + 0x54);
+        dx = g_game_state.f_19AA8 - p->world_x;
+        dz = g_game_state.f_19AB0 - p->world_z;
         if (gte_sqrt_u32(dx * dx + dz * dz) < 0x1450) {
             arg0->f_2C8 = 8;
             arg0->f_2B4 |= 2;

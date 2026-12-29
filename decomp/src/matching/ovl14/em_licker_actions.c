@@ -249,7 +249,7 @@ void licker_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
     extern void actor_extract_anim_root_delta();
     extern s32 skelanim_step_mtx_keyframe();
 
-    u8 *p;
+    SubWork *target;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
     case 0:
@@ -258,8 +258,8 @@ void licker_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
         *(u8 *)((u8 *)arg0 + 6) = 1;
         *(u16 *)((u8 *)arg0 + 0x2C8) &= ~2;
     case 1:
-        p = *(u8 **)((u8 *)arg0 + 0x2C4);
-        actor_turn_toward_xz(arg0, *(s32 *)(p + 0x28), *(s32 *)(p + 0x30), 0x60);
+        target = *(SubWork **)((u8 *)arg0 + 0x2C4);
+        actor_turn_toward_xz(arg0, target->f28, target->f30, 0x60);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         *(s16 *)((u8 *)arg0 + 0x1E0) /= 4;
         *(s16 *)((u8 *)arg0 + 0x1E4) /= 4;
@@ -354,13 +354,13 @@ void licker_state_rush_chase(void *arg0, s32 arg1, s32 arg2) {
             (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
             (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
-            goto block_15;
+            goto chase_active;
         }
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
-block_11:
+search_target:
         (*(s32 **)((s8 *)(arg0) + (0x2C4))) = licker_sense_target_floor(arg0);
         (*(u8 *)((s8 *)(arg0) + (7))) = (u8) ((*(u8 *)((s8 *)(arg0) + (7))) + 1);
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
@@ -373,7 +373,7 @@ block_11:
         } else {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000F00;
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
-block_15:
+chase_active:
             temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
             if (actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(temp_v0) + (0x28))), (*(s32 *)((s8 *)(temp_v0) + (0x30))), 0x200) == 0) {
                 temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
@@ -406,9 +406,9 @@ block_15:
         }
         break;
     case 1:
-        goto block_11;
+        goto search_target;
     case 2:
-        goto block_15;
+        goto chase_active;
     }
 }
 
@@ -756,7 +756,7 @@ void licker_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_mtx_keyframe();
     extern void licker_avoid_wall_obstacle();
 
-    u8 *p;
+    SubWork *target;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
     case 0:
@@ -785,8 +785,8 @@ void licker_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
             }
         } else {
             if (actor_rand_u8() & 2) {
-                p = *(u8 **)((u8 *)arg0 + 0x2C4);
-                actor_turn_toward_xz(arg0, *(s32 *)(p + 0x28), *(s32 *)(p + 0x30), 0x32);
+                target = *(SubWork **)((u8 *)arg0 + 0x2C4);
+                actor_turn_toward_xz(arg0, target->f28, target->f30, 0x32);
             } else {
                 actor_turn_toward_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), 0x32);
             }

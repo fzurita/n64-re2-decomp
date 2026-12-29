@@ -24,9 +24,15 @@ typedef struct {
     } s18000;
 } GameState;
 typedef struct {
-    u8 name[16];
-    u8 ext[4];
-    u8 pad[2];
+    u8 b[21];
+} Name21;
+typedef union {
+    struct {
+        u8 name[16];
+        u8 ext[4];
+        u8 pad[2];
+    } info;
+    Name21 full_name;
 } PfsEntry;
 typedef struct {
     PfsEntry entries[15];
@@ -35,9 +41,6 @@ typedef struct {
     s32 total_size;
     s32 sizes[16];
 } PfsList;
-typedef struct {
-    u8 b[21];
-} Name21;
 typedef struct {
     u32 w[0x6EC / 4];
 } SaveData;
@@ -726,14 +729,14 @@ void saveui_run_menu(void) {
             cur = saved_cur;
             if (is_load == 0) {
                 u8 idx;
-                re2_strcpy(name_bak, pfs.entries[cur + p->f15].name);
+                re2_strcpy(name_bak, pfs.entries[cur + p->f15].info.name);
                 for (idx = 0; idx < 0x16; idx++) {
-                    pfs.entries[cur + p->f15].name[idx] = 0;
+                    pfs.entries[cur + p->f15].info.name[idx] = 0;
                 }
-                *(Name21 *)&pfs.entries[cur + p->f15] = default_name;
-                pfs.entries[cur + p->f15].ext[2] += (cur + p->f15) / 10;
-                pfs.entries[cur + p->f15].ext[3] += (cur + p->f15) % 10;
-                pfs.entries[cur + p->f15].pad[0] = 0;
+                (&pfs.entries[cur + p->f15])->full_name = default_name;
+                pfs.entries[cur + p->f15].info.ext[2] += (cur + p->f15) / 10;
+                pfs.entries[cur + p->f15].info.ext[3] += (cur + p->f15) % 10;
+                pfs.entries[cur + p->f15].info.pad[0] = 0;
                 if (p->f04[cur + p->f15] < 15U) {
                     state = 15;
                     p->f1F = cur;

@@ -104,8 +104,13 @@ typedef struct {
     u8 pad2148F[0x11];
     u16 f214A0;
     u8 pad214A2[0x156];
-    s16 f215F8;
-    s16 f215FA;
+    union {
+        s32 word;
+        struct {
+            s16 stage_id;
+            s16 room_id;
+        } parts;
+    } stage_room;
     s16 f215FC;
     u8 pad215FE[0x10];
     u16 f2160E;
@@ -401,7 +406,7 @@ demo_end:
             msg_printf_small(0xC8, 0x14, 0, 0, "%s", buf);
         }
         if (g_debug_hud_enable != 0) {
-            sprintf(buf, "%1x%02x%1x", g_game_state.f215F8 + 1, g_game_state.f215FA, g_game_state.f215FC);
+            sprintf(buf, "%1x%02x%1x", g_game_state.stage_room.parts.stage_id + 1, g_game_state.stage_room.parts.room_id, g_game_state.f215FC);
             msg_printf_small(0xBE, 0x23, 0, 0, buf);
             sprintf(buf, "%s", g_boot_build_version_str);
             msg_printf_small(0xBE, 0x32, 0, 0, buf);
@@ -520,7 +525,7 @@ demo_end:
                 if (gameloop_is_fade_flag_set() == 0) {
                     fade_start_channel(0x200, -0x1800, 7, 1);
                 }
-                if ((g_game_state.f19A3C & 8) && *(s32 *)&g->f215F8 == 0x1C) {
+                if ((g_game_state.f19A3C & 8) && g->stage_room.word == 0x1C) {
                     if (timer_frm == 0) {
                         timer_frm = 0x1D;
                         g->f2160E--;
@@ -575,7 +580,7 @@ demo_end:
                         if ((s16)g->f2160E == 0x176F && timer_frm == 0x1B) {
                             timer_sub = 8;
                         } else if (g_gameloop_ctrl.f00 == 0 && fade_is_channel_done(0) != 0) {
-                            if (*(s32 *)&g->f215F8 != 0x1C) {
+                            if (g->stage_room.word != 0x1C) {
                                 timer_frm++;
                                 timer_sub = timer_frm;
                             }

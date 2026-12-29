@@ -3,6 +3,47 @@
 #include "common.h"
 
 typedef struct {
+    u8 zone;
+    u8 air_flag;
+    union {
+        u16 u;
+        s16 s;
+    } stuck_timer;
+    u8 turn_flag;
+    u8 bypass_timer;
+    u8 pad_06[2];
+    u8 ground_flag;
+    u8 pad_09[2];
+    u8 status_bits;
+    s16 turn_rate;
+    u8 pad_0E[7];
+    u8 no_howl_flag;
+    u8 pad_16[2];
+    u8 stall_count;
+} CerberusChaseSub;
+
+typedef struct {
+    u8 pad_00[0x28];
+    u8 pos_block[0x1CA];
+    s16 hp;
+} CerberusTargetActor;
+
+typedef struct {
+    s32 flags;
+    u8 pad_04[0x5C];
+    s32 tint_color;
+    u8 pad_64[0xCC];
+    u16 gib_rot;
+    s16 vel_y;
+    s16 vel_z;
+    s16 gravity;
+    s16 pitch_vel;
+    s16 pad_13A;
+    s16 bounce_vel;
+    u8 pad_13E[0x3A];
+} CerberusBodyPart;
+
+typedef struct {
     u8 pad0[0x19A60];
     s32 f19A60;
 } GState;
@@ -1094,23 +1135,23 @@ void cerberus_run_chase(void *arg0) {
 
     s32 res;
     s32 var_s1;
-    u8 *var_s3;
-    u8 *p = (u8 *)arg0 + 0x2B4;
+    CerberusTargetActor *var_s3;
+    CerberusChaseSub *p = (CerberusChaseSub *)((u8 *)arg0 + 0x2B4);
 
     cerberus_accel_speed(arg0, 0x28, 0xF0);
     var_s1 = 0;
-    if (p[5] == 0) {
-        var_s3 = cerberus_select_target(arg0);
-        blk_path_update_enemy_route(arg0, var_s3 + 0x28, 0, 0);
-        var_s1 = actor_calc_turn_step_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), *(s16 *)(p + 0xC));
-        if (p[0x18] >= 0x10 && var_s1 == 0) {
-            var_s1 = *(s16 *)(p + 0xC);
+    if (p->bypass_timer == 0) {
+        var_s3 = (CerberusTargetActor *)cerberus_select_target(arg0);
+        blk_path_update_enemy_route(arg0, var_s3->pos_block, 0, 0);
+        var_s1 = actor_calc_turn_step_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), p->turn_rate);
+        if (p->stall_count >= 0x10 && var_s1 == 0) {
+            var_s1 = p->turn_rate;
         }
         *(u16 *)((u8 *)arg0 + 0x66) += var_s1;
     } else {
-        if (--p[5] == 0 || (*(s32 *)((u8 *)arg0 + 0x1AC) & 1)) {
-            p[5] = 0;
-            p[8] = 0;
+        if (--p->bypass_timer == 0 || (*(s32 *)((u8 *)arg0 + 0x1AC) & 1)) {
+            p->bypass_timer = 0;
+            p->ground_flag = 0;
         }
     }
     actor_apply_local_vel_xz(arg0, 0);
@@ -1118,14 +1159,14 @@ void cerberus_run_chase(void *arg0) {
     res = cerberus_check_lunge_range(arg0);
     if (res != 0) {
         if (res < 0) {
-            *(u16 *)(p + 2) += 0xA;
+            p->stuck_timer.u += 0xA;
             if (res == -2) {
                 *(s8 *)((u8 *)arg0 + 5) = 8;
                 *(s16 *)((u8 *)arg0 + 6) = 0;
                 return;
             }
             if (res == -4) {
-                p[4] = 1;
+                p->turn_flag = 1;
             }
         } else {
             *(s8 *)((u8 *)arg0 + 5) = 3;
@@ -1133,14 +1174,14 @@ void cerberus_run_chase(void *arg0) {
             return;
         }
     }
-    if (*(s16 *)(p + 2) >= 0x1C3) {
-        if (*(s16 *)(var_s3 + 0x1F2) >= 0x15) {
-            *(u16 *)(p + 2) = 0;
+    if (p->stuck_timer.s >= 0x1C3) {
+        if (var_s3->hp >= 0x15) {
+            p->stuck_timer.u = 0;
         }
-        p[4] = 1;
+        p->turn_flag = 1;
     }
-    if (p[4] != 0) {
-        p[4] = 0;
+    if (p->turn_flag != 0) {
+        p->turn_flag = 0;
         *(s16 *)((u8 *)arg0 + 6) = 0x200;
     }
 }
@@ -2236,22 +2277,22 @@ void cerberus_damage_air_fall(void *arg0, s32 arg1, s32 arg2) {
 
     s32 temp_a2;
     s16 var_v0;
-    s8 *temp_s1;
+    CerberusChaseSub *sub;
 
-    temp_s1 = (s8 *)arg0 + 0x2B4;
+    sub = (CerberusChaseSub *)((s8 *)arg0 + 0x2B4);
     actor_apply_local_vel_yz(arg0, *(s16 *)((s8 *)arg0 + 0x1F4), 0);
     *(u16 *)((s8 *)arg0 + 0x1E2) += 0x28;
     temp_a2 = *(s16 *)((s8 *)arg0 + 0x25E);
     if (*(s32 *)((s8 *)arg0 + 0x2C) >= temp_a2) {
         *(s16 *)((s8 *)arg0 + 0x1F6) = 0x200;
         *(s32 *)((s8 *)arg0 + 0x2C) = temp_a2;
-        *(s8 *)(temp_s1 + 1) = 0;
-        *(s8 *)(temp_s1 + 8) = 1;
+        sub->air_flag = 0;
+        sub->ground_flag = 1;
         cerberus_set_hurtbox_size(arg0, 0);
         if (((0x404 >> (actor_rand_u8() & 0xF)) & 1)
-            && !(*(u8 *)(temp_s1 + 0xB) & 0x80)
+            && !(sub->status_bits & 0x80)
             && (*(s16 *)((s8 *)arg0 + 0x1F2) >= 0)
-            && (*(u8 *)(temp_s1 + 0x15) == 0)) {
+            && (sub->no_howl_flag == 0)) {
             sndmgr_queue_actor_sfx(0xA, arg0);
             var_v0 = 0x300;
         } else {
@@ -2645,26 +2686,26 @@ void cerberus_die_midair_init(Obj_ovl12_80165cd8 *arg0, s32 arg1, s32 arg2) {
 
 void cerberus_spawn_body_gibs(void *arg0) {
     u32 i;
-    u8 *p;
+    CerberusBodyPart *p;
     s32 flags;
     u16 rot;
 
     (*(u8 *)((s8 *)(arg0) + (0x25C))) |= 1;
     for (i = 0; i < 7U; i++) {
-        p = (*(u8 **)((s8 *)(arg0) + (0x234))) + k_cerberus_gib_part_ids[i] * 0x178;
-        flags = (*(s32 *)(p));
+        p = &(*(CerberusBodyPart **)((s8 *)(arg0) + (0x234)))[k_cerberus_gib_part_ids[i]];
+        flags = p->flags;
         if (g_game_state_save_hi.f1962 & 8) {
             flags |= 0x4A;
         }
-        (*(s32 *)(p)) = flags;
+        p->flags = flags;
         rot = (*(u16 *)((s8 *)(arg0) + (0x66)));
-        (*(s16 *)(p + 0x138)) = 0;
-        (*(s16 *)(p + 0x134)) = 0x320;
-        (*(s16 *)(p + 0x132)) = -0x96;
-        (*(s16 *)(p + 0x136)) = 0xA;
-        (*(s16 *)(p + 0x13C)) = -0x64;
-        (*(s32 *)(p + 0x60)) = 0x101040;
-        (*(u16 *)(p + 0x130)) = rot;
+        p->pitch_vel = 0;
+        p->vel_z = 0x320;
+        p->vel_y = -0x96;
+        p->gravity = 0xA;
+        p->bounce_vel = -0x64;
+        p->tint_color = 0x101040;
+        p->gib_rot = rot;
     }
 }
 
@@ -2776,8 +2817,8 @@ void cerberus_die_acid_init(void *arg0, s32 arg1, s32 arg2) {
     cerberus_die_init(arg0, arg1, arg2);
     if ((u8) (*(u8 *)((s8 *)(arg0) + (0x26E))) < 3U) {
         for (i = 0; i < 0x11U; i++) {
-            u8 *p = (*(u8 **)((s8 *)(arg0) + (0x234))) + i * 0x178;
-            (*(s32 *)(p + 0x60)) = 0x3F2F;
+            CerberusBodyPart *p = &(*(CerberusBodyPart **)((s8 *)(arg0) + (0x234)))[i];
+            p->tint_color = 0x3F2F;
         }
         (*(s8 *)((s8 *)(arg0) + (0x2BB))) = 2;
         cerberus_spawn_fx(arg0, actor_rand_u8() & 7, 9);

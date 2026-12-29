@@ -74,20 +74,136 @@ typedef struct {
     s32 f04;
 } PlayerWork;
 typedef struct {
+    s32 xy;
+    s16 vz;
+    s16 pad;
+} RotDeltaPair;
+typedef struct {
+    s32 flags;
+    u8 pad04[4];
+    u8 local_mtx[0x14];
+    s32 ofs_x;
+    s32 ofs_y;
+    s32 ofs_z;
+    u8 pad28[0x10];
+    u8 world_mtx[0x14];
+    s32 world_x;
+    s32 world_y;
+    s32 world_z;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    u8 pad5E[6];
+    void *parent_mtx;
+    u8 pad68[0xC4];
+    void *parent_part;
+    s16 col_ofs_x;
+    s16 col_ofs_y;
+    s16 col_rad_x;
+    s16 col_rad_z;
+    s16 col_height;
+    s16 col_extra;
+    u8 pad13C[0x3C];
+} LickerPartSlot;
+typedef struct {
+    u32 flags;
+    union {
+        s32 w;
+        struct {
+            u8 main, ai, sub, step;
+        } b;
+    } state;
+    u8 pad08[5];
+    u8 col_slot;
+    u8 pad0E[0x1A];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x32];
+    s16 rot_y;
+    u8 pad68[8];
+    void *rot_mtx_ptr;
+    u8 pad74[0xAE];
+    u16 col_x_lo;
+    u8 pad124[6];
+    u16 col_z_lo;
+    u8 pad12C[0x78];
+    s32 anim_ptr_a;
+    u8 pad1A8[2];
+    u16 attr_flags;
+    u8 pad1AC[8];
+    u16 prev_col_x;
+    u16 prev_col_z;
+    Chunk32 local_mtx;
+    u16 surf_rot_x;
+    u16 surf_rot_y;
+    u16 surf_rot_z;
+    u8 pad1DE[0xA];
+    s32 anim_state;
+    u8 pad1EC[6];
+    u16 hp;
+    s16 timer_a;
+    s16 timer_b;
+    u8 pad1F8[0xF];
+    s8 wall_face;
+    s16 *shadow_slot;
+    u8 pad20C[0xC];
+    s32 anim_ptr_b;
+    u8 pad21C[0x18];
+    LickerPartSlot *parts;
+    u8 pad238[0x24];
+    s8 shadow_flag;
+    s8 shadow_mode;
+    u8 pad25E[6];
+    s16 hit_x;
+    u8 pad266[2];
+    s16 hit_z;
+    u8 pad26A[2];
+    s16 hit_flags;
+    u8 pad26E;
+    u8 invuln_timer;
+    s16 evt_a;
+    s16 evt_b;
+    s16 evt_c;
+    s16 evt_d;
+    u8 pad278[0x28];
+    void (*post_cb)(void *);
+    u8 pad2A4[0x11];
+    s8 state_sub_a;
+    s8 state_sub_b;
+    s8 state_sub_c;
+    u16 shadow_w;
+    u16 shadow_h;
+    s32 route_timer;
+    u8 pad2C0[4];
+    void *target_actor;
+    u16 ai_flags;
+    u8 sfx_cooldown;
+    u8 pad2CB[3];
+    u8 height_mode;
+    s8 blood_step;
+    u8 pad2D0[6];
+    s16 head_col_ofs;
+    void (*extra_cb)(void *);
+} LickerLabWork;
+typedef struct {
+    u8 pad00[0x1A3C];
+    u32 f1A3C;
+    u8 pad1A40[0x234];
+    s16 f1C74;
+} GameStateSec18000;
+typedef struct {
     u8 pad00[0x18000];
-    struct {
-        u8 pad00[0x1A3C];
-        u32 f1A3C;
-        u8 pad1A40[0x234];
-        s16 f1C74;
-    } s18000;
+    GameStateSec18000 s18000;
 } GameState_u4;
 typedef struct {
     u8 pad00[4];
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        s32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } state;
     u8 pad08[0x20];
     s32 f28;
     s32 f2C;
@@ -101,12 +217,19 @@ typedef struct {
 } TargetWork;
 typedef struct {
     u8 pad00[4];
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
+    union {
+        s32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } state;
     u8 pad08[0x24];
-    s32 f2C;
+    union {
+        s32 l;
+        struct {
+            u16 hi, lo;
+        } u;
+    } f2C;
     u8 pad30[0x1B0];
     u16 f1E0;
     s16 f1E2;
@@ -263,7 +386,7 @@ void licker_lab_state_ceiling_ambush(Work *arg0, s32 arg1, s32 arg2) {
     arg0->f1F4++;
 }
 
-void licker_lab_update(u8 *arg0) {
+void licker_lab_update(LickerLabWork *arg0) {
     extern s32 gte_rot_matrix_yxz();
     extern void camutil_rotate_vec_y();
     extern GlobalC76B0 g_game_state;
@@ -273,176 +396,176 @@ void licker_lab_update(u8 *arg0) {
     VECTOR sp20;
     SVECTOR sp30;
     SVECTOR sp38;
-    u8 *parts;
+    LickerPartSlot *parts;
     u8 ***pp;
 
-    parts = *(u8 **)(arg0 + 0x234);
+    parts = arg0->parts;
     blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
     if (g_game_state.f19A60 & 0x20000000) {
         return;
     }
-    *(s32 *)&g_licker_lab_surface_rot_delta.vx = 0;
+    ((RotDeltaPair *)&g_licker_lab_surface_rot_delta)->xy = 0;
     g_licker_lab_surface_rot_delta.vz = 0;
-    if (*(u8 *)(arg0 + 0x26F) & 0x7F) {
-        *(u8 *)(arg0 + 0x26F) -= 1;
+    if (arg0->invuln_timer & 0x7F) {
+        arg0->invuln_timer -= 1;
     }
-    if (*(u8 *)(arg0 + 0x2CA) != 0) {
-        *(u8 *)(arg0 + 0x2CA) -= 1;
+    if (arg0->sfx_cooldown != 0) {
+        arg0->sfx_cooldown -= 1;
     }
-    k_licker_lab_main_state_tbl[*(u8 *)(arg0 + 4)](arg0, *(s32 *)(arg0 + 0x1A4), *(s32 *)(arg0 + 0x218));
-    licker_lab_set_height_aim_flags(arg0, *(u8 *)(arg0 + 0x2CE));
+    k_licker_lab_main_state_tbl[arg0->state.b.main](arg0, arg0->anim_ptr_a, arg0->anim_ptr_b);
+    licker_lab_set_height_aim_flags(arg0, arg0->height_mode);
     if (g_licker_lab_surface_rot_delta.vx != 0 || g_licker_lab_surface_rot_delta.vy != 0 || g_licker_lab_surface_rot_delta.vz != 0) {
-        camutil_extract_euler_angles(arg0 + 0x28, arg0 + 0x1D8, arg0 + 0x1B8, &g_licker_lab_surface_rot_delta);
-        *(u16 *)(arg0 + 0x1D8) = (*(u16 *)(arg0 + 0x1D8) + 0x40) & ~0x7F;
-        *(u16 *)(arg0 + 0x1DA) = (*(u16 *)(arg0 + 0x1DA) + 0x40) & ~0x7F;
-        *(u16 *)(arg0 + 0x1DC) = (*(u16 *)(arg0 + 0x1DC) + 0x40) & ~0x7F;
-        gte_rot_matrix_yxz(arg0 + 0x1D8, *(void **)(arg0 + 0x70));
+        camutil_extract_euler_angles(&arg0->pos_x, &arg0->surf_rot_x, &arg0->local_mtx, &g_licker_lab_surface_rot_delta);
+        arg0->surf_rot_x = (arg0->surf_rot_x + 0x40) & ~0x7F;
+        arg0->surf_rot_y = (arg0->surf_rot_y + 0x40) & ~0x7F;
+        arg0->surf_rot_z = (arg0->surf_rot_z + 0x40) & ~0x7F;
+        gte_rot_matrix_yxz(&arg0->surf_rot_x, arg0->rot_mtx_ptr);
     }
     licker_lab_update_tongue_parts(arg0);
-    if (!(*(u16 *)(arg0 + 0x2C8) & 4)) {
+    if (!(arg0->ai_flags & 4)) {
         actor_trigger_anim_sfx(arg0);
     }
-    if (*(void (**)(u8 *))(arg0 + 0x2D8) != NULL) {
-        (*(void (**)(u8 *))(arg0 + 0x2D8))(arg0);
+    if (arg0->extra_cb != NULL) {
+        arg0->extra_cb(arg0);
     }
-    sp10.vx = *(s32 *)(parts + 0x4C);
-    sp10.vy = *(s32 *)(parts + 0x50);
-    sp10.vz = *(s32 *)(parts + 0x54);
+    sp10.vx = parts[0].world_x;
+    sp10.vy = parts[0].world_y;
+    sp10.vz = parts[0].world_z;
     col_update_actor_cylinders(arg0, &sp10);
-    *(u8 *)(arg0 + 0xD) = 0xFF;
+    arg0->col_slot = 0xFF;
     for (pp = (u8 ***)g_actor_ptr_list; pp != g_game_state.f1828C; pp++) {
         u8 *other = (u8 *)*pp;
-        if (arg0 != other && (*(u32 *)other & 1)) {
+        if ((u8 *)arg0 != other && (*(u32 *)other & 1)) {
             col_actor_vs_actor(other, arg0);
         }
     }
     re2_memset(&sp38, 0, 8);
-    sp38.vx = *(s16 *)(arg0 + 0x2D6);
+    sp38.vx = arg0->head_col_ofs;
     sp30 = sp38;
-    camutil_rotate_vec_y(*(s16 *)(arg0 + 0x66), &sp30, &sp30);
-    sp20.vx = *(s32 *)(parts + 0x1C4) + sp30.vx;
-    sp20.vy = *(s32 *)(parts + 0x1C8) + sp30.vy;
-    sp20.vz = *(s32 *)(parts + 0x1CC) + sp30.vz;
+    camutil_rotate_vec_y(arg0->rot_y, &sp30, &sp30);
+    sp20.vx = parts[1].world_x + sp30.vx;
+    sp20.vy = parts[1].world_y + sp30.vy;
+    sp20.vz = parts[1].world_z + sp30.vz;
     col_update_actor_cylinders(arg0, &sp20);
-    if (*(u16 *)(arg0 + 0x2C8) & 0x100) {
-        *(u16 *)(arg0 + 0x2C8) &= 0xFEFF;
-        *(u16 *)(arg0 + 0x1B4) = *(u16 *)(arg0 + 0x122);
-        *(u16 *)(arg0 + 0x1B6) = *(u16 *)(arg0 + 0x12A);
+    if (arg0->ai_flags & 0x100) {
+        arg0->ai_flags &= 0xFEFF;
+        arg0->prev_col_x = arg0->col_x_lo;
+        arg0->prev_col_z = arg0->col_z_lo;
     } else {
         col_check_actor_bg(arg0, 0x400);
     }
     col_update_actor_cylinders(arg0, &sp10);
 }
 
-void licker_lab_init(u8 *arg0, s32 arg1, s32 arg2) {
+void licker_lab_init(LickerLabWork *arg0, s32 arg1, s32 arg2) {
     extern void gte_rot_matrix_yxz(void *, void *);
     extern GameState g_game_state;
     extern s32 g_player_actor;
     extern SVECTOR_u2 g_licker_lab_surface_rot_delta;
 
-    u8 *p;
-    u8 *q;
+    LickerPartSlot *p;
+    LickerPartSlot *q;
 
-    *(s32 *)(arg0 + 0x1E8) = 0x01000000;
+    arg0->anim_state = 0x01000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
     g_game_state.s18000.f2E8 = licker_lab_pl_attack_dispatch;
-    *(s16 *)(arg0 + 0x26C) = 0;
-    *(s8 *)(arg0 + 0x26F) = 0;
-    *(s16 *)(arg0 + 0x268) = 0;
-    *(s16 *)(arg0 + 0x264) = 0;
-    *(u32 *)arg0 |= 0x1C000000;
+    arg0->hit_flags = 0;
+    arg0->invuln_timer = 0;
+    arg0->hit_z = 0;
+    arg0->hit_x = 0;
+    arg0->flags |= 0x1C000000;
     if (g_game_state.s18000.f1A3C & 0x20) {
-        *(u16 *)(arg0 + 0x1F2) = k_licker_lab_hp_easy_tbl[actor_rand_u8() & 0xF];
+        arg0->hp = k_licker_lab_hp_easy_tbl[actor_rand_u8() & 0xF];
         if (bitflag_test(&g_common_flags, 0xA4U) != 0) {
-            *(u16 *)(arg0 + 0x1F2) -= 0x28;
+            arg0->hp -= 0x28;
         }
     } else {
-        *(u16 *)(arg0 + 0x1F2) = k_licker_lab_hp_normal_tbl[actor_rand_u8() & 0xF];
+        arg0->hp = k_licker_lab_hp_normal_tbl[actor_rand_u8() & 0xF];
         if (bitflag_test(&g_common_flags, 0xA4U) != 0) {
-            *(u16 *)(arg0 + 0x1F2) -= 0x1E;
+            arg0->hp -= 0x1E;
         }
     }
-    *(s8 *)(arg0 + 0x25D) = 8;
-    *(s8 *)(arg0 + 0x25C) = 0;
-    p = *(u8 **)(arg0 + 0x234) + 0xBC0;
-    *(u32 *)arg0 |= 0x02000000;
-    *(s16 *)(p + 0x134) = 0x60;
-    *(s16 *)(p + 0x136) = 0x60;
-    *(s16 *)(p + 0x138) = 0x200;
-    *(s16 *)(p + 0x130) = 0;
-    *(s16 *)(p + 0x132) = 0;
-    *(s16 *)(p + 0x13A) = 0x138;
-    q = *(u8 **)(arg0 + 0x234);
-    p = q + 0x2050;
-    *(s32 *)(q + 0x2050) = 0;
-    *(s32 *)(p + 0x64) = (s32)(*(u8 **)(arg0 + 0x234) + 0xBF8);
+    arg0->shadow_mode = 8;
+    arg0->shadow_flag = 0;
+    p = &arg0->parts[8];
+    arg0->flags |= 0x02000000;
+    p->col_rad_x = 0x60;
+    p->col_rad_z = 0x60;
+    p->col_height = 0x200;
+    p->col_ofs_x = 0;
+    p->col_ofs_y = 0;
+    p->col_extra = 0x138;
+    q = arg0->parts;
+    p = &q[22];
+    q[22].flags = 0;
+    p->parent_mtx = &arg0->parts[8].world_mtx;
     {
-        u8 *tmp = *(u8 **)(arg0 + 0x234);
-        *(s32 *)(p + 0x1C) = 0;
-        *(s32 *)(p + 0x20) = 0;
-        *(s32 *)(p + 0x24) = 0;
-        *(s16 *)(p + 0x58) = 0x400;
-        *(s16 *)(p + 0x5A) = 0;
-        *(s16 *)(p + 0x5C) = 0x400;
-        *(s32 *)(p + 0x12C) = (s32)(tmp + 0xBC0);
+        LickerPartSlot *tmp = arg0->parts;
+        p->ofs_x = 0;
+        p->ofs_y = 0;
+        p->ofs_z = 0;
+        p->rot_x = 0x400;
+        p->rot_y = 0;
+        p->rot_z = 0x400;
+        p->parent_part = &tmp[8];
     }
-    gte_rot_matrix_yxz(q + 0x20A8, q + 0x2058);
+    gte_rot_matrix_yxz(&q[22].rot_x, &q[22].local_mtx);
     g_licker_lab_active_tongue_id = 0;
-    *(s16 *)(arg0 + 0x1DC) = 0;
-    *(s16 *)(arg0 + 0x1DA) = 0;
-    *(s16 *)(arg0 + 0x1D8) = 0;
-    *(Chunk32 *)(arg0 + 0x1B8) = k_gte_identity_mtx;
-    *(void **)(arg0 + 0x2C4) = &g_player_actor;
-    *(u16 *)(arg0 + 0x2B8) = 0x44C;
-    *(u16 *)(arg0 + 0x2BA) = 0x352;
-    *(s16 *)(arg0 + 0x2D6) = -0x1F4;
-    *(s32 *)(arg0 + 4) = 0x01000000;
-    *(s16 *)(arg0 + 0x270) = 0;
-    *(s16 *)(arg0 + 0x272) = 0;
-    *(s16 *)(arg0 + 0x274) = 0;
-    *(s16 *)(arg0 + 0x276) = 0;
-    *(s16 *)(arg0 + 0x1F6) = 0;
-    *(s16 *)(arg0 + 0x1F4) = 0;
-    *(s32 *)(arg0 + 0x2BC) = 0;
-    *(s8 *)(arg0 + 0x2B5) = 0;
-    *(s16 *)(arg0 + 0x2C8) = 0;
-    *(s8 *)(arg0 + 0x2CA) = 0;
-    *(s8 *)(arg0 + 0x2B6) = 0;
-    *(s8 *)(arg0 + 0x2B7) = 0;
-    *(s8 *)(arg0 + 0x2CF) = 0;
-    *(s32 *)(arg0 + 0x2D8) = 0;
-    *(u32 *)arg0 &= ~0xA;
-    *(u8 *)(arg0 + 5) = k_licker_lab_init_state_tbl[*(u16 *)(arg0 + 0x1AA) & 0xF];
+    arg0->surf_rot_z = 0;
+    arg0->surf_rot_y = 0;
+    arg0->surf_rot_x = 0;
+    arg0->local_mtx = k_gte_identity_mtx;
+    arg0->target_actor = &g_player_actor;
+    arg0->shadow_w = 0x44C;
+    arg0->shadow_h = 0x352;
+    arg0->head_col_ofs = -0x1F4;
+    arg0->state.w = 0x01000000;
+    arg0->evt_a = 0;
+    arg0->evt_b = 0;
+    arg0->evt_c = 0;
+    arg0->evt_d = 0;
+    arg0->timer_b = 0;
+    arg0->timer_a = 0;
+    arg0->route_timer = 0;
+    arg0->state_sub_a = 0;
+    arg0->ai_flags = 0;
+    arg0->sfx_cooldown = 0;
+    arg0->state_sub_b = 0;
+    arg0->state_sub_c = 0;
+    arg0->blood_step = 0;
+    arg0->extra_cb = NULL;
+    arg0->flags &= ~0xA;
+    arg0->state.b.ai = k_licker_lab_init_state_tbl[arg0->attr_flags & 0xF];
     g_licker_lab_surface_rot_delta.vz = 0;
     g_licker_lab_surface_rot_delta.vy = 0;
     g_licker_lab_surface_rot_delta.vx = 0;
-    switch ((*(u16 *)(arg0 + 0x1AA) >> 8) & 0xF) {
+    switch ((arg0->attr_flags >> 8) & 0xF) {
     case 0:
         licker_lab_set_floor_hitboxes(arg0);
         break;
     case 1:
         g_licker_lab_surface_rot_delta.vz = 0x400;
-        *(s8 *)(arg0 + 0x207) = 0;
-        *(u32 *)arg0 |= 8;
+        arg0->wall_face = 0;
+        arg0->flags |= 8;
         licker_lab_set_wall_hitboxes(arg0);
         break;
     case 2:
         g_licker_lab_surface_rot_delta.vz = -0x400;
-        *(s8 *)(arg0 + 0x207) = 2;
+        arg0->wall_face = 2;
         licker_lab_set_wall_hitboxes(arg0);
-        *(u32 *)arg0 |= 8;
+        arg0->flags |= 8;
         break;
     case 3:
         g_licker_lab_surface_rot_delta.vx = -0x400;
-        *(s8 *)(arg0 + 0x207) = 3;
+        arg0->wall_face = 3;
         licker_lab_set_wall_hitboxes(arg0);
-        *(u32 *)arg0 |= 8;
+        arg0->flags |= 8;
         break;
     case 4:
         g_licker_lab_surface_rot_delta.vx = 0x400;
-        *(s8 *)(arg0 + 0x207) = 1;
+        arg0->wall_face = 1;
         licker_lab_set_wall_hitboxes(arg0);
-        *(u32 *)arg0 |= 8;
+        arg0->flags |= 8;
         break;
     case 5:
         g_licker_lab_surface_rot_delta.vx = 0x800;
@@ -450,18 +573,18 @@ void licker_lab_init(u8 *arg0, s32 arg1, s32 arg2) {
         licker_lab_set_floor_hitboxes(arg0);
         break;
     }
-    *(u32 *)arg0 = (*(u32 *)arg0 & 0xE3FFFFFF) | 0x0C000000;
-    shadow_alloc_slot(arg0 + 0x208, 0U, *(u16 *)(arg0 + 0x2B8) | (*(u16 *)(arg0 + 0x2BA) << 16), 0, *(u8 **)(arg0 + 0x234) + 0x33C);
-    **(s16 **)(arg0 + 0x208) = 0xFA;
-    p = *(u8 **)(arg0 + 0x234);
-    *(s32 *)(p + 0x4C) = *(s32 *)(arg0 + 0x28);
-    *(s32 *)(p + 0x50) = *(s32 *)(arg0 + 0x2C);
-    *(s32 *)(p + 0x54) = *(s32 *)(arg0 + 0x30);
-    p = *(u8 **)(arg0 + 0x234) + 0x178;
-    *(s32 *)(p + 0x4C) = *(s32 *)(arg0 + 0x28);
-    *(s32 *)(p + 0x50) = *(s32 *)(arg0 + 0x2C);
-    *(s32 *)(p + 0x54) = *(s32 *)(arg0 + 0x30);
-    *(void (**)(void *))(arg0 + 0x2A0) = licker_lab_update_shadow_and_blood;
+    arg0->flags = (arg0->flags & 0xE3FFFFFF) | 0x0C000000;
+    shadow_alloc_slot(&arg0->shadow_slot, 0U, arg0->shadow_w | (arg0->shadow_h << 16), 0, &arg0->parts[2].world_x);
+    *arg0->shadow_slot = 0xFA;
+    p = arg0->parts;
+    p->world_x = arg0->pos_x;
+    p->world_y = arg0->pos_y;
+    p->world_z = arg0->pos_z;
+    p = &arg0->parts[1];
+    p->world_x = arg0->pos_x;
+    p->world_y = arg0->pos_y;
+    p->world_z = arg0->pos_z;
+    arg0->post_cb = licker_lab_update_shadow_and_blood;
 }
 
 void licker_lab_ai_dispatch(void *arg0) {
@@ -477,7 +600,7 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
     SVECTOR sv = init;
     TargetWork *t;
 
-    switch (arg0->f06) {
+    switch (arg0->state.b.b2) {
     case 0:
         arg0->f1E0 = 0;
         arg0->f1E4 = 0;
@@ -485,16 +608,16 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
         arg0->f2DD = 0;
         arg0->f2DE = 0;
         arg0->f1F4 = 0;
-        arg0->f2E0 = *(u16 *)((u8 *)arg0 + 0x2E);
+        arg0->f2E0 = arg0->f2C.u.lo;
         if (arg0->f2C8 & 2) {
             arg0->f1E8.w = 0x06000300;
-            arg0->f06++;
+            arg0->state.b.b2++;
         } else {
-            arg0->f06 = 2;
+            arg0->state.b.b2 = 2;
             goto case_2;
         }
     case 1:
-        arg0->f06 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
+        arg0->state.b.b2 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
         break;
     case 2:
     case_2:
@@ -503,9 +626,9 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
         arg0->f2DE = 0;
         arg0->f2C8 &= ~2;
         sndmgr_queue_actor_sfx(8, arg0);
-        arg0->f06++;
+        arg0->state.b.b2++;
     case 3:
-        arg0->f06 += em_util_step_anim_secondary(arg0, 0x17, 0, 0);
+        arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x17, 0, 0);
         actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 6);
         break;
     case 4:
@@ -513,11 +636,11 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
         arg0->f1E2 = -0xF5;
         arg0->f2DD = -8;
         arg0->f2DE = 0x23;
-        arg0->f2C -= 0x72F;
+        arg0->f2C.l -= 0x72F;
         arg0->f2C8 |= 0x200;
-        arg0->f06++;
+        arg0->state.b.b2++;
     case 5:
-        arg0->f06 += em_util_step_anim_secondary(arg0, 0x18, 0, 0);
+        arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x18, 0, 0);
         actor_turn_toward_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x20);
         if (arg0->f2C4->f26F == 0 && (u32)(arg0->f1E8.b.b1 - 0xB) < 4U) {
             if ((u32)(licker_lab_calc_signed_angle_to_player(arg0) + 0xC7) < 0x38FU && arg0->f28C < 0x898U && arg0->f1F4 == 0) {
@@ -535,48 +658,48 @@ void licker_lab_state_leap_slash(Work_u4 *arg0, s32 arg1, s32 arg2) {
                     s32 off1 = 0x18000;
                     s32 mask1 = 0x04000100;
                     u8 *base_g;
-                    u8 *gs;
+                    GameStateSec18000 *gs;
                     u32 v;
                     s32 *p1134;
                     if (((u32)arg0 << 1) & 1U) { s32 u0 = *((s32 *)g_player_actor + 2); s32 u1 = *((s32 *)g_player_actor + 3); s32 u2 = *((s32 *)g_player_actor + 4); s32 u3 = *((s32 *)g_player_actor + 5); t = (TargetWork *)(off1 + mask1 + (u0 + u1 + u2 + u3) + (u0 ^ u3)); }
                     t->f1F2 = -1;
                     p1134 = &g_player_state_word;
                     base_g = (u8 *)((u32)&g_game_state | (((u32)arg0 << 2) & 1U));
-                    gs = base_g + off1;
-                    v = *(u32 *)(gs + 0x1A3C);
+                    gs = (GameStateSec18000 *)(base_g + off1);
+                    v = gs->f1A3C;
                     *p1134 = 0x03000000;
-                    *(u32 *)(gs + 0x1A3C) = v | mask1;
-                    *(s16 *)(gs + 0x1C74) = actor_same_facing_hemi(arg0, g_player_actor) & 0xFF;
+                    gs->f1A3C = v | mask1;
+                    gs->f1C74 = actor_same_facing_hemi(arg0, g_player_actor) & 0xFF;
                 } else {
                     if (t->f1F2 < 0x28) {
                         t->f1F2 = 0x28;
                     }
-                    *(s32 *)&arg0->f2C4->f04 = 0x02020000;
-                    arg0->f2C4->f05 += actor_same_facing_hemi(arg0, g_player_actor);
+                    arg0->f2C4->state.w = 0x02020000;
+                    arg0->f2C4->state.b.b1 += actor_same_facing_hemi(arg0, g_player_actor);
                 }
             }
         }
         break;
     case 6:
         arg0->f1E8.w = 0x181C0000;
-        if (arg0->f2E0 - 0x60F < arg0->f2C) {
+        if (arg0->f2E0 - 0x60F < arg0->f2C.l) {
             arg0->f2DD = -0x3C;
             arg0->f1E2 = 0;
             arg0->f2DE = 0;
-            arg0->f2C = arg0->f2E0;
+            arg0->f2C.l = arg0->f2E0;
             arg0->f2C8 &= ~0x200;
-            arg0->f06++;
+            arg0->state.b.b2++;
         } else {
             break;
         }
     case 7:
         if (em_util_step_anim_secondary(arg0, 0x19, 0, 0) != 0) {
-            *(s32 *)&arg0->f04 = 0x010F0000;
+            arg0->state.w = 0x010F0000;
         }
         break;
     }
 
-    arg0->f2C += arg0->f1E2;
+    arg0->f2C.l += arg0->f1E2;
     actor_apply_local_vel_xz(arg0, 0);
     arg0->f1E0 += (s8)arg0->f2DD;
     arg0->f1E2 += arg0->f2DE;

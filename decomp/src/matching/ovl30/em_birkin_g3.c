@@ -195,10 +195,155 @@ typedef struct {
     u8 f19;
 } Sub2B4_u5;
 typedef struct {
+    s32 flags;
+    u8 pad_04[0x34];
+    u8 mtx[0x14];
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } pos_x;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } pos_y;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } pos_z;
+    u8 pad_58[8];
+    u32 tint_color;
+    u8 pad_64[0xC0];
+    s16 scale_x;
+    s16 scale_y;
+    s16 scale_z;
+    u8 pad_12A[6];
+    s32 gib_param;
+    s32 gib_tint;
+    u8 pad_138[0x40];
+} BirkinG3BodyPart;
+
+typedef struct {
+    u8 pad_00[0x28];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x1BE];
+    s16 hp;
+} BirkinG3PlayerTarget;
+
+typedef struct {
+    u8 pad_00[0x1E9];
+    u8 anim_frame;
+} BirkinG3GrappleOwner;
+
+typedef struct {
+    u32 flags;
+    union {
+        s32 word;
+        struct {
+            u8 routine;
+            u8 sub_u;
+            s16 step_half;
+        } h;
+        struct {
+            u8 routine;
+            s8 sub_s;
+            u8 step;
+            u8 sub_step;
+        } b;
+    } state;
+    s32 header_08;
+    s32 header_0C;
+    s32 header_10;
+    u8 pad_14[0x14];
+    s16 pos_x_hi;
+    s16 pos_x_lo;
+    s32 pos_y;
+    s16 pos_z_hi;
+    s16 pos_z_lo;
+    u8 pad_34[0x32];
+    u16 yaw;
+    u8 pad_68[0x144];
+    u32 col_flags;
+    u8 pad_1B0[0x30];
+    s16 vel_z;
+    s16 vel_y;
+    u8 pad_1E4[4];
+    union {
+        s32 word;
+        struct {
+            u8 id;
+            u8 frame;
+            s8 blend;
+            u8 flag;
+        } b;
+    } anim;
+    u8 pad_1EC[8];
+    s16 timer;
+    u8 pad_1F6[0x10];
+    s8 side_flag;
+    union {
+        u8 u;
+        s8 s;
+    } loop_cnt;
+    u8 pad_208[0xC];
+    u32 *anim_flags_ptr;
+    u8 pad_218[0xC];
+    u32 motion_ptr_a;
+    u32 motion_ptr_b;
+    u8 pad_22C[8];
+    BirkinG3BodyPart *parts;
+    u8 pad_238[0x24];
+    u8 render_flags;
+    u8 pad_25D[0x11];
+    u8 hit_zone;
+    u8 status_flags;
+    u8 pad_270[0x44];
+    s8 combo_flag;
+    u8 pad_2B5;
+    union {
+        u16 u;
+        s16 s;
+    } turn_val;
+    s8 attack_cooldown;
+    u8 pad_2B9[4];
+    u8 fall_phase;
+    u8 pad_2BE[6];
+    s8 grapple_flag_a;
+    s8 grapple_flag_b;
+} BirkinG3Actor;
+
+typedef struct {
     u8 pad0[5];
     s8 f5;
-    u8 f6;
-    u8 f7;
+    union {
+        u16 half;
+        struct {
+            u8 step;
+            u8 sub_step;
+        } b;
+    } step_state;
     u8 pad8[0x20];
     s32 f28;
     u8 pad2C[4];
@@ -325,8 +470,13 @@ typedef struct {
 typedef struct {
     u8 pad0[5];
     u8 f5;
-    u8 f6;
-    u8 f7;
+    union {
+        u16 half;
+        struct {
+            u8 step;
+            u8 sub_step;
+        } b;
+    } step_state;
     u8 pad8[0x1E0];
     s32 f1E8;
     u8 pad1EC[8];
@@ -915,7 +1065,7 @@ void birkin_g3_mutate_setup(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
 
     u32 i;
-    u8 *temp_v0;
+    BirkinG3BodyPart *part;
 
     if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
@@ -931,11 +1081,11 @@ void birkin_g3_mutate_setup(void *arg0, s32 arg1, s32 arg2) {
             birkin_g3_set_part_morph(arg0, k_birkin_g3_mutate_morph_parts[i], 0, 0xFFF);
         }
         for (i = 0x14; i < 0x17U; i++) {
-            temp_v0 = (*(u8 **)((s8 *)(arg0) + (0x234))) + i * 0x178;
-            (*(s16 *)(temp_v0 + 0x124)) = 0x1000;
-            (*(s16 *)(temp_v0 + 0x126)) = 0;
-            (*(s16 *)(temp_v0 + 0x128)) = 0x1000;
-            (*(s32 *)(temp_v0)) |= 0x400;
+            part = &(*(BirkinG3BodyPart **)((s8 *)(arg0) + (0x234)))[i];
+            part->scale_x = 0x1000;
+            part->scale_y = 0;
+            part->scale_z = 0x1000;
+            part->flags |= 0x400;
         }
         birkin_g3_set_part_morph(arg0, 0xBU, 0, 0xFFF);
         (*(u8 *)((s8 *)(arg0) + (0x26F))) |= 0x80;
@@ -1342,8 +1492,8 @@ void birkin_g3_turn_in_place(Work_u5 *arg0, s32 arg1, s32 arg2) {
     s16 dir;
     s16 r;
 
-    if (arg0->f6 == 0) {
-        arg0->f6 = 1;
+    if (arg0->step_state.b.step == 0) {
+        arg0->step_state.b.step = 1;
         arg0->f1E8 = ((arg0->f2B4.f0 + 1) << 24) + 0xF00;
         s0->f2 = actor_calc_turn_step_xz(arg0, p->f28, p->f30, 0x40);
         dir = (s0->f2 > 0) ? 1 : -1;
@@ -1362,7 +1512,7 @@ void birkin_g3_turn_in_place(Work_u5 *arg0, s32 arg1, s32 arg2) {
     r = actor_calc_turn_step_xz(arg0, p->f28, p->f30, 0x40);
     if (--arg0->f1F4 == 0 || r == 0 || arg0->f2B4.f2 == 0) {
         arg0->f5 = 2;
-        *(u16 *)&arg0->f6 = 0;
+        arg0->step_state.half = 0;
         birkin_g3_check_attack_range(arg0);
         birkin_g3_try_leap_attack(arg0);
     }
@@ -1508,13 +1658,13 @@ u8 arg1;
 
 {
     u16 temp_v1_2;
-    u8 *temp_v1;
+    BirkinG3BodyPart *part;
 
     if (*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x01000000) {
         if (birkin_g3_check_part_wall(arg0, (u8) arg1, 0x64) != 0) {
-            temp_v1 = *(u8 **)((s8 *)(arg0) + (0x234)) + (((u8) arg1) * 0x178);
-            temp_v1_2 = (*(u16 *)(temp_v1 + 0x56));
-            if ((u32) (((*(u16 *)(temp_v1 + 0x4E)) + 0xE73) & 0xFFFF) < 0x4A9BU) {
+            part = &(*(BirkinG3BodyPart **)((s8 *)(arg0) + (0x234)))[(u8) arg1];
+            temp_v1_2 = part->pos_z.u.lo;
+            if ((u32) ((part->pos_x.u.lo + 0xE73) & 0xFFFF) < 0x4A9BU) {
                 if ((s16) temp_v1_2 >= -0x55EF) {
                     if ((s16) temp_v1_2 < -0x2AF8) {
                         sndmgr_queue_actor_sfx(5, arg0);
@@ -1686,9 +1836,9 @@ void birkin_g3_combo_recover(Work_u16 *arg0, s32 arg1, s32 arg2) {
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
-    switch (arg0->f7) {
+    switch (arg0->step_state.b.sub_step) {
     case 0:
-        arg0->f7 = 1;
+        arg0->step_state.b.sub_step = 1;
         arg0->f1E8 = 0x06000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1697,7 +1847,7 @@ void birkin_g3_combo_recover(Work_u16 *arg0, s32 arg1, s32 arg2) {
     case 1:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            arg0->f7 = 2;
+            arg0->step_state.b.sub_step = 2;
             arg0->f1F4 = 31;
             arg0->f1E8 = 0x3F00;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
@@ -1708,7 +1858,7 @@ void birkin_g3_combo_recover(Work_u16 *arg0, s32 arg1, s32 arg2) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         if (--arg0->f1F4 == 0) {
             arg0->f5 = 2;
-            *(u16 *)&arg0->f6 = 0;
+            arg0->step_state.half = 0;
             arg0->f2B4 = 0;
             arg0->f2B8 = 60;
             birkin_g3_check_player_dead(arg0);
@@ -1721,7 +1871,7 @@ void birkin_g3_grab_attack_dispatch(void *arg0) {
     ((s32 (*)()) (&k_birkin_g3_grab_attack_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
-void birkin_g3_grab_attempt(u8 *arg0, s32 arg1, s32 arg2) {
+void birkin_g3_grab_attempt(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
     extern void actor_apply_local_vel_xz(void *, s32);
     extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
     extern s32 actor_same_facing_hemi(void *, void *);
@@ -1731,44 +1881,44 @@ void birkin_g3_grab_attempt(u8 *arg0, s32 arg1, s32 arg2) {
     extern void birkin_g3_spawn_part_fx(void *, s32, u8);
     extern s32 g_player_actor;
 
-    u8 *pl = (u8 *)&g_player_actor;
+    BirkinG3PlayerTarget *pl = (BirkinG3PlayerTarget *)&g_player_actor;
 
-    switch (*(u8 *)(arg0 + 7)) {
+    switch (arg0->state.b.sub_step) {
     case 0:
-        *(u8 *)(arg0 + 7) = 1;
-        *(s32 *)(arg0 + 0x1E8) = 0x06000F00;
+        arg0->state.b.sub_step = 1;
+        arg0->anim.word = 0x06000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
-        *(u8 *)(arg0 + 0x25C) |= 1;
+        arg0->render_flags |= 1;
         break;
     case 1:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
-        if (*(*(u32 **)(arg0 + 0x214)) & 0x10000) {
-            *(u8 *)(arg0 + 7) = 2;
-            *(u16 *)(arg0 + 0x2B6) = 0;
-            if (actor_calc_turn_step_xz(arg0, *(s32 *)(pl + 0x28), *(s32 *)(pl + 0x30), 0x40) != 0) {
-                *(u16 *)(arg0 + 0x2B6) = actor_calc_turn_step_xz(arg0, *(s32 *)(pl + 0x28), *(s32 *)(pl + 0x30), 0x10);
+        if (*arg0->anim_flags_ptr & 0x10000) {
+            arg0->state.b.sub_step = 2;
+            arg0->turn_val.u = 0;
+            if (actor_calc_turn_step_xz(arg0, pl->pos_x, pl->pos_z, 0x40) != 0) {
+                arg0->turn_val.u = actor_calc_turn_step_xz(arg0, pl->pos_x, pl->pos_z, 0x10);
             }
         }
         break;
     case 2:
-        *(u8 *)(arg0 + 7) = 3;
-        *(s32 *)(arg0 + 0x1E8) = 0x0B000F00;
+        arg0->state.b.sub_step = 3;
+        arg0->anim.word = 0x0B000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 3:
-        *(u16 *)(arg0 + 0x66) += *(u16 *)(arg0 + 0x2B6);
+        arg0->yaw += arg0->turn_val.u;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
-        if ((*(*(u32 **)(arg0 + 0x214)) & 0x10000) && (birkin_g3_check_claw_hit(arg0, 4) != 0)) {
-            if (*(s16 *)(pl + 0x1F2) < 0x14) {
+        if ((*arg0->anim_flags_ptr & 0x10000) && (birkin_g3_check_claw_hit(arg0, 4) != 0)) {
+            if (pl->hp < 0x14) {
                 if (!(actor_same_facing_hemi(arg0, pl) & 0xFF)) {
-                    *(s16 *)(arg0 + 6) = 0x100;
+                    arg0->state.h.step_half = 0x100;
                     sndmgr_queue_actor_sfx(4, arg0);
                     return;
                 }
@@ -1781,23 +1931,23 @@ void birkin_g3_grab_attempt(u8 *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(0xD, arg0);
             birkin_g3_spawn_part_fx(arg0, 6, 1);
         }
-        if (*(*(u32 **)(arg0 + 0x214)) & 0x20000) {
-            *(u8 *)(arg0 + 7) = 4;
+        if (*arg0->anim_flags_ptr & 0x20000) {
+            arg0->state.b.sub_step = 4;
         }
         break;
     case 4:
-        *(u8 *)(arg0 + 7) = 5;
-        *(s32 *)(arg0 + 0x1E8) = 0x0C000F00;
+        arg0->state.b.sub_step = 5;
+        arg0->anim.word = 0x0C000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
     case 5:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            *(s8 *)(arg0 + 5) = 2;
-            *(s16 *)(arg0 + 6) = 0;
-            *(s8 *)(arg0 + 0x2B4) = 0;
-            *(s8 *)(arg0 + 0x2B8) = 0x3C;
+            arg0->state.b.sub_s = 2;
+            arg0->state.h.step_half = 0;
+            arg0->combo_flag = 0;
+            arg0->attack_cooldown = 0x3C;
             sndmgr_queue_actor_sfx(0xA, arg0);
             birkin_g3_check_player_dead(arg0);
         }
@@ -1816,39 +1966,40 @@ void birkin_g3_grab_execute(u8 *arg0, s32 arg1, s32 arg2) {
     extern GlobalC76B0 g_game_state;
     extern PlayerE1130 g_player_actor;
 
+    BirkinG3Actor *actor = (BirkinG3Actor *)arg0;
     u32 flags;
     u32 i;
 
-    if (*(u8 *)(arg0 + 7) == 0) {
-        *(u32 *)arg0 |= 2;
-        *(u8 *)(arg0 + 0x26F) |= 0x80;
-        *(u8 *)(arg0 + 7) = 1;
-        g_player_actor.f250 = arg0;
-        g_player_actor.f224 = *(u32 *)(arg0 + 0x224);
+    if (actor->state.b.sub_step == 0) {
+        actor->flags |= 2;
+        actor->status_flags |= 0x80;
+        actor->state.b.sub_step = 1;
+        g_player_actor.f250 = actor;
+        g_player_actor.f224 = actor->motion_ptr_a;
         g_player_actor.f04 = 0x06000000;
-        g_player_actor.f228 = *(u32 *)(arg0 + 0x228);
+        g_player_actor.f228 = actor->motion_ptr_b;
         g_player_actor.f26F |= 0x80;
         actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
-        g_player_actor.f66 = *(u16 *)(arg0 + 0x66) + 0x800;
+        g_player_actor.f66 = actor->yaw + 0x800;
         g_player_actor.f00 |= 0x4A;
-        *(s8 *)(arg0 + 0x2C4) = 1;
-        *(s8 *)(arg0 + 0x2C5) = 1;
-        *(u32 *)(*(u8 **)(arg0 + 0x234) + 0x930) = 0xF0F3F;
+        actor->grapple_flag_a = 1;
+        actor->grapple_flag_b = 1;
+        actor->parts[6].tint_color = 0xF0F3F;
         g_game_state.f19A3C |= 0x04000100;
     }
-    actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-        *(s16 *)(arg0 + 6) = 0x200;
+    actor_extract_anim_root_delta(actor, arg1, arg2, 0);
+    if (skelanim_step_euler_keyframe(actor, arg1, arg2, 0x100) != 0) {
+        actor->state.h.step_half = 0x200;
     }
-    actor_apply_local_vel_xz(arg0, 0);
-    actor_trigger_anim_sfx(arg0);
-    flags = *(*(u32 **)(arg0 + 0x214));
+    actor_apply_local_vel_xz(actor, 0);
+    actor_trigger_anim_sfx(actor);
+    flags = *actor->anim_flags_ptr;
     if (flags & 0x100000) {
         if ((0x5FFA >> (actor_rand_u8() & 0xF)) & 1) {
-            birkin_g3_spawn_part_fx(arg0, 6, actor_rand_u8() & 1);
+            birkin_g3_spawn_part_fx(actor, 6, actor_rand_u8() & 1);
         }
         if ((0x17E4 >> (actor_rand_u8() & 0xF)) & 1) {
-            birkin_g3_spawn_part_fx(arg0, 6, 9);
+            birkin_g3_spawn_part_fx(actor, 6, 9);
         }
     }
     if (flags & 0x400000) {
@@ -2358,10 +2509,10 @@ void birkin_g3_hit_fx_heavy(void *arg0) {
     if (temp_a1 == 0x10) {
         if ((*(u8 *)((s8 *)(arg0) + (0x2BF))) == 0) {
             (*(u8 *)((s8 *)(arg0) + (0x2BF))) = 0x1EU;
-            goto block_3;
+            goto spawn_heavy_fx;
         }
     } else {
-block_3:
+spawn_heavy_fx:
         temp_s3 = ((((*(u8 *)((s8 *)(arg0) + (0x26E))) % 3) & 0xFF) != 0) * 4;
         if ((temp_a1 == 0xA) || (var_s1 = 3, (temp_a1 == 0x10))) {
             var_s1 = 6;
@@ -2549,7 +2700,7 @@ s32 birkin_g3_turn_toward_yaw(void *arg0, s32 arg1) {
 }
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-void birkin_g3_death_sequence(u8 *arg0, s32 arg1, s32 arg2) {
+void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_extract_anim_root_delta();
     extern s32 blk_path_find_zone_at_pos();
 
@@ -2559,36 +2710,36 @@ void birkin_g3_death_sequence(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_trigger_anim_sfx(void *);
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern void (*k_birkin_g3_hit_fx_weapon_tbl[])(u8 *, s32, s32);
+    extern void (*k_birkin_g3_hit_fx_weapon_tbl[])(BirkinG3Actor *, s32, s32);
 
-    switch (*(u8 *)(arg0 + 6)) {
+    switch (arg0->state.b.step) {
     case 0: {
         s32 idx;
         u16 val;
-        *(u8 *)(arg0 + 6) = 1;
-        *(s32 *)(arg0 + 0x1E8) = 0x04000F00;
+        arg0->state.b.step = 1;
+        arg0->anim.word = 0x04000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        idx = blk_path_find_zone_at_pos(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32));
+        idx = blk_path_find_zone_at_pos(arg0->pos_x_lo, arg0->pos_z_lo);
         val = k_birkin_g3_zone_turn_yaw_tbl[idx & 0xFF];
-        *(s16 *)(arg0 + 0x1F4) = 0x2D;
-        *(u8 *)(arg0 + 0x207) = 2;
-        *(u16 *)(arg0 + 0x2B6) = val;
-        *(s8 *)(arg0 + 0x206) = (val & 0x3FF) != 0;
-        k_birkin_g3_hit_fx_weapon_tbl[(s32)*(u8 *)(arg0 + 5) - 1](arg0, arg1, arg2);
-        *(u8 *)(arg0 + 0x2BD) = 0;
+        arg0->timer = 0x2D;
+        arg0->loop_cnt.u = 2;
+        arg0->turn_val.u = val;
+        arg0->side_flag = (val & 0x3FF) != 0;
+        k_birkin_g3_hit_fx_weapon_tbl[(s32)arg0->state.h.sub_u - 1](arg0, arg1, arg2);
+        arg0->fall_phase = 0;
         sndmgr_queue_actor_sfx(0xA, arg0);
-        *(u8 *)(arg0 + 0x25C) |= 1;
+        arg0->render_flags |= 1;
         break;
     }
     case 1:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            *(u8 *)(arg0 + 6) = 2;
-            *(s32 *)(arg0 + 0x1E8) = 0x02000F00;
+            arg0->state.b.step = 2;
+            arg0->anim.word = 0x02000F00;
             actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-            *(u32 *)arg0 |= 4;
+            arg0->flags |= 4;
         } else {
             actor_apply_local_vel_xz(arg0, 0);
         }
@@ -2598,10 +2749,10 @@ void birkin_g3_death_sequence(u8 *arg0, s32 arg1, s32 arg2) {
         birkin_g3_turn_toward_yaw(arg0, 0x10);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        diff = *(s16 *)(arg0 + 0x2B6) - (*(u16 *)(arg0 + 0x66) & 0xFFF);
-        if ((*(u32 *)(arg0 + 0x1AC) & 1) && (({ if (diff < 0) { if (((u32)diff << 1) & 1U) { s32 t0 = *(s32 *)(arg0 + 4); s32 t1 = *(s32 *)(arg0 + 8); s32 t2 = *(s32 *)(arg0 + 12); s32 t3 = *(s32 *)(arg0 + 16); *(s32 *)(arg0 + 0x1E8) = diff + (t0 ^ t1) + (t2 ^ t3); } ad = -diff; } else { ad = diff; } ad; }) < 0x400)) {
-            *(u8 *)(arg0 + 6) = 3;
-            *(s32 *)(arg0 + 0x1E8) = 0x11000F00;
+        diff = arg0->turn_val.s - (arg0->yaw & 0xFFF);
+        if ((arg0->col_flags & 1) && (({ if (diff < 0) { if (((u32)diff << 1) & 1U) { s32 t0 = arg0->state.word; s32 t1 = arg0->header_08; s32 t2 = arg0->header_0C; s32 t3 = arg0->header_10; arg0->anim.word = diff + (t0 ^ t1) + (t2 ^ t3); } ad = -diff; } else { ad = diff; } ad; }) < 0x400)) {
+            arg0->state.b.step = 3;
+            arg0->anim.word = 0x11000F00;
             actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
             sndmgr_queue_actor_sfx(0xC, arg0);
@@ -2616,58 +2767,58 @@ void birkin_g3_death_sequence(u8 *arg0, s32 arg1, s32 arg2) {
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
-        if (**(u32 **)(arg0 + 0x214) & 0x10000) {
-            *(u8 *)(arg0 + 6) = 4;
-            *(s32 *)(arg0 + 0x1E8) = 0x12000F00;
+        if (*arg0->anim_flags_ptr & 0x10000) {
+            arg0->state.b.step = 4;
+            arg0->anim.word = 0x12000F00;
         }
         break;
     case 4:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            *(s8 *)(arg0 + 0x1EA) = 0xF;
+            arg0->anim.b.blend = 0xF;
         }
-        if (**(u32 **)(arg0 + 0x214) & 0x10000) {
-            if (--*(s8 *)(arg0 + 0x207) == 0) {
-                *(u8 *)(arg0 + 6) = 5;
-                *(s32 *)(arg0 + 0x1E8) = 0x13000F00;
-                *(u32 *)arg0 |= 0x4A;
+        if (*arg0->anim_flags_ptr & 0x10000) {
+            if (--arg0->loop_cnt.s == 0) {
+                arg0->state.b.step = 5;
+                arg0->anim.word = 0x13000F00;
+                arg0->flags |= 0x4A;
             }
         }
         break;
     case 5:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        if (**(u32 **)(arg0 + 0x214) & 0x10000) {
-            *(u8 *)(arg0 + 6) = 6;
-            *(s16 *)(arg0 + 0x1E0) = 0xDC;
-            *(s16 *)(arg0 + 0x1E2) = -0x3E8;
-            *(u8 *)(arg0 + 0x207) = 0;
-            *(u8 *)(arg0 + 0x2BD) = 1;
-            *(u32 *)arg0 |= 0x400;
+        if (*arg0->anim_flags_ptr & 0x10000) {
+            arg0->state.b.step = 6;
+            arg0->vel_z = 0xDC;
+            arg0->vel_y = -0x3E8;
+            arg0->loop_cnt.u = 0;
+            arg0->fall_phase = 1;
+            arg0->flags |= 0x400;
         }
         break;
     case 6: {
         s32 lim;
-        if (*(s8 *)(arg0 + 0x207) == 0) {
+        if (arg0->loop_cnt.s == 0) {
             if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-                *(u8 *)(arg0 + 0x207) = 1;
+                arg0->loop_cnt.u = 1;
             }
         }
         actor_apply_local_vel_yz(arg0, 0, 0);
-        *(s16 *)(arg0 + 0x1E2) += 0xA0;
-        lim = (*(s8 *)(arg0 + 0x206) != 0) ? -0x5DC : -0x640;
-        if (*(s16 *)(arg0 + 0x1E2) > 0 && lim < *(s32 *)(arg0 + 0x2C)) {
-            *(u8 *)(arg0 + 6) = 7;
-            *(s32 *)(arg0 + 0x2C) = lim;
-            *(s32 *)(arg0 + 0x1E8) = 0x0F000100;
-            sndmgr_queue_actor_sfx((*(s8 *)(arg0 + 0x206) != 0) ? 9 : 8, arg0);
+        arg0->vel_y += 0xA0;
+        lim = (arg0->side_flag != 0) ? -0x5DC : -0x640;
+        if (arg0->vel_y > 0 && lim < arg0->pos_y) {
+            arg0->state.b.step = 7;
+            arg0->pos_y = lim;
+            arg0->anim.word = 0x0F000100;
+            sndmgr_queue_actor_sfx((arg0->side_flag != 0) ? 9 : 8, arg0);
         }
         break;
     }
     case 7:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x800) != 0) {
-            *(u8 *)(arg0 + 6) = 8;
-            *(s16 *)(arg0 + 0x1E2) = -0x384;
-            *(s32 *)(arg0 + 0x1E8) = 0x14000300;
+            arg0->state.b.step = 8;
+            arg0->vel_y = -0x384;
+            arg0->anim.word = 0x14000300;
             sndmgr_queue_actor_sfx(6, arg0);
             actor_set_defeated_flag(arg0);
         }
@@ -2675,33 +2826,33 @@ void birkin_g3_death_sequence(u8 *arg0, s32 arg1, s32 arg2) {
     case 8:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         actor_apply_local_vel_yz(arg0, 0, 0);
-        *(s16 *)(arg0 + 0x1E2) += 0xA0;
-        if (*(s16 *)(arg0 + 0x1E2) >= 0) {
-            *(u8 *)(arg0 + 6) = 9;
+        arg0->vel_y += 0xA0;
+        if (arg0->vel_y >= 0) {
+            arg0->state.b.step = 9;
             sndmgr_queue_actor_sfx(0xE, arg0);
         }
         break;
     case 9:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            *(u8 *)(arg0 + 6) = 0xA;
+            arg0->state.b.step = 0xA;
         }
         break;
     case 10:
-        *(s32 *)(arg0 + 0x2C) -= 0xB4;
-        if (*(s32 *)(arg0 + 0x2C) < -0x32C8) {
-            *(u8 *)(arg0 + 6) = 0xB;
+        arg0->pos_y -= 0xB4;
+        if (arg0->pos_y < -0x32C8) {
+            arg0->state.b.step = 0xB;
         }
         break;
     case 11:
-        *(u8 *)(arg0 + 6) = 0xC;
+        arg0->state.b.step = 0xC;
         break;
     }
-    if (*(u8 *)(arg0 + 6) < 0xCU) {
-        if (*(u8 *)(arg0 + 0x2BD) == 0) {
+    if (arg0->state.b.step < 0xCU) {
+        if (arg0->fall_phase == 0) {
             if ((0x8000 >> (actor_rand_u8() & 0xF)) & 1) {
-                birkin_g3_spawn_part_fx(arg0, k_birkin_g3_hit_zone_part_tbl[*(u8 *)(arg0 + 0x26E) % 3U], 0);
+                birkin_g3_spawn_part_fx(arg0, k_birkin_g3_hit_zone_part_tbl[arg0->hit_zone % 3U], 0);
             }
-        } else if (*(s32 *)(arg0 + 0x2C) >= -0x270F && ((0x17E4 >> (actor_rand_u8() & 0xF)) & 1)) {
+        } else if (arg0->pos_y >= -0x270F && ((0x17E4 >> (actor_rand_u8() & 0xF)) & 1)) {
             birkin_g3_spawn_part_fx(arg0, 1, 9);
             if ((0x17E4 >> (actor_rand_u8() & 0xF)) & 1) {
                 birkin_g3_spawn_part_fx(arg0, 2, 9);
@@ -2948,9 +3099,9 @@ void birkin_g3_player_hit_pinned(void *arg0) {
     temp_a0 = (*(void **)((s8 *)(arg0) + (0x250)));
     temp_v1 = ((u32) *(*(u32 **)((s8 *)(temp_a0) + (0x214))) >> 0x14) & 0xF;
     if (temp_v1 != 0) {
-        temp_v1_2 = (*(u8 **)((s8 *)(temp_a0) + (0x234))) + (k_birkin_g3_pinned_part_tbl[temp_v1 - 1] * 0x178);
-        (*(s32 *)((s8 *)(arg0) + (0x28))) = (*(s32 *)(temp_v1_2 + 0x4C));
-        (*(s32 *)((s8 *)(arg0) + (0x30))) = (*(s32 *)(temp_v1_2 + 0x54));
+        BirkinG3BodyPart *part = &(*(BirkinG3BodyPart **)((s8 *)(temp_a0) + (0x234)))[k_birkin_g3_pinned_part_tbl[temp_v1 - 1]];
+        (*(s32 *)((s8 *)(arg0) + (0x28))) = part->pos_x.w;
+        (*(s32 *)((s8 *)(arg0) + (0x30))) = part->pos_z.w;
     }
 }
 
@@ -2960,14 +3111,17 @@ void birkin_g3_player_dead_exec(void *arg0, s32 arg1, s32 arg2) {
 
     extern s32 skelanim_step_euler_keyframe();
 
-    s8 *p250; u32 i; s32 off; s8 *p; s8 *q;
-    p250 = *(s8 **)((s8 *)arg0 + 0x250);
+    BirkinG3GrappleOwner *p250;
+    u32 i;
+    BirkinG3BodyPart *parts;
+    BirkinG3BodyPart *part;
+    p250 = *(BirkinG3GrappleOwner **)((s8 *)arg0 + 0x250);
     switch (*(u8 *)((s8 *)arg0 + 5)) {
     case 0:
         *(u8 *)((s8 *)arg0 + 5) = 1;
         *(s16 *)((s8 *)arg0 + 0x1F2) = -1;
         *(u8 *)((s8 *)arg0 + 0x25C) |= 1;
-        *(s32 *)((s8 *)arg0 + 0x1E8) = ((*(u8 *)(p250 + 0x1E9) - 1) << 0x10) + 0x06000F00;
+        *(s32 *)((s8 *)arg0 + 0x1E8) = ((p250->anim_frame - 1) << 0x10) + 0x06000F00;
         pad_rumble_add_small(8, 0);
         pad_rumble_add_large(0x14, 0xFA, 4);
         pad_rumble_add_ramp(0x23, 0xFA, 0x3C, 0x18);
@@ -2993,29 +3147,32 @@ void birkin_g3_player_dead_exec(void *arg0, s32 arg1, s32 arg2) {
     }
     if (**(s32 **)((s8 *)arg0 + 0x214) & 0x10000) {
         birkin_g3_spawn_part_fx(arg0, 8, 0);
-        
-        *(s32 *)(*(s8 **)((s8 *)arg0 + 0x234) + 0xBC0) &= ~1;
+        parts = *(BirkinG3BodyPart **)((s8 *)arg0 + 0x234);
+        parts[8].flags &= ~1;
         if (*(u8 *)((s8 *)arg0 + 8) & 1) {
             for (i = 15; i < 19U; i++) {
-                q = *(s8 **)((s8 *)arg0 + 0x234) + i * 0x178;
-                *(s32 *)q &= ~1;
+                part = &(*(BirkinG3BodyPart **)((s8 *)arg0 + 0x234))[i];
+                part->flags &= ~1;
             }
         }
-        q = *(s8 **)((s8 *)arg0 + 0x234);
-        *(s32 *)(q + 0x130) = 0x40;
-        *(s32 *)(q + 0x134) = 0x101020;
-        *(s32 *)q |= 0x80;
-        { s8 *p1 = *(s8 **)((s8 *)arg0 + 0x234);
-        q = p1 + 0xD38;
-        *(s32 *)(p1 + 0xD38) |= 0x80;
-        *(s32 *)(q + 0x130) = 0x40;
-        *(s32 *)(q + 0x134) = 0x101020; }
-        { s8 *p2 = *(s8 **)((s8 *)arg0 + 0x234);
-        q = p2 + 0x1318;
-        *(s32 *)(p2 + 0x1318) |= 0x80;
-        *(s32 *)(q + 0x130) = 0x40;
-        *(s32 *)(q + 0x134) = 0x101020; }
-
+        part = *(BirkinG3BodyPart **)((s8 *)arg0 + 0x234);
+        part->gib_param = 0x40;
+        part->gib_tint = 0x101020;
+        part->flags |= 0x80;
+        {
+            BirkinG3BodyPart *p1 = *(BirkinG3BodyPart **)((s8 *)arg0 + 0x234);
+            part = &p1[9];
+            p1[9].flags |= 0x80;
+            part->gib_param = 0x40;
+            part->gib_tint = 0x101020;
+        }
+        {
+            BirkinG3BodyPart *p2 = *(BirkinG3BodyPart **)((s8 *)arg0 + 0x234);
+            part = &p2[13];
+            p2[13].flags |= 0x80;
+            part->gib_param = 0x40;
+            part->gib_tint = 0x101020;
+        }
     }
 }
 
@@ -3204,24 +3361,24 @@ void birkin_g3_spawn_part_fx(void *arg0, s32 arg1, u8 arg2) {
     s32 temp_a1;
     u32 temp_v1;
     u32 hi;
-    u8 *temp_a0;
+    BirkinG3BodyPart *part;
     Entry30_u4 *temp_s2;
 
     temp_s2 = &k_birkin_g3_esp_def_tbl[arg2];
     temp_a1 = (s16) actor_atan2_xz((*(s16 *)((s8 *)(arg0) + (0x2A))), (*(s16 *)((s8 *)(arg0) + (0x32))), g_player_actor.unk2A, g_player_actor.unk32);
-    temp_a0 = *(u8 **)((s8 *)(arg0) + (0x234)) + ((arg1 & 0xFF) * 0x178);
+    part = &(*(BirkinG3BodyPart **)((s8 *)(arg0) + (0x234)))[arg1 & 0xFF];
     temp_v1 = temp_s2->b0;
     hi = temp_v1 & 0x7F;
     if (!(temp_v1 & 0x80)) {
-        sv.vx = (*(s16 *)(temp_a0 + 0x4E));
-        sv.vy = (*(s16 *)(temp_a0 + 0x52));
-        sv.vz = (*(s16 *)(temp_a0 + 0x56));
+        sv.vx = part->pos_x.s.lo;
+        sv.vy = part->pos_y.s.lo;
+        sv.vz = part->pos_z.s.lo;
         esp_spawn_basic((hi << 0x18) | ((temp_s2->b1 + temp_s2->h2) << 0x10) | temp_s2->h4, temp_a1, &k_gte_identity_mtx, &sv);
     } else {
         sv.vz = 0;
         sv.vy = 0;
         sv.vx = 0x12C;
-        esp_spawn_basic((hi << 0x18) | ((temp_s2->b1 + temp_s2->h2) << 0x10) | temp_s2->h4, temp_a1, temp_a0 + 0x38, &sv);
+        esp_spawn_basic((hi << 0x18) | ((temp_s2->b1 + temp_s2->h2) << 0x10) | temp_s2->h4, temp_a1, part->mtx, &sv);
     }
 }
 

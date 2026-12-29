@@ -622,13 +622,24 @@ void alligator_update_spark_fx(void *arg0) {
     (*(u8 *)((s8 *)(arg0) + (0x2CD))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2CD))) + 1);
 }
 
+typedef struct {
+    u8 pad_00[0x60];
+    u32 tint_color;
+    u8 pad_64[0x114];
+} AlligatorTintPart;
+
+typedef struct {
+    u8 pad_00[0x234];
+    AlligatorTintPart *parts;
+} AlligatorTintActor;
+
 void alligator_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *base = *(u8 **)((s8 *)arg0 + 0x234);
+    AlligatorTintPart *base = ((AlligatorTintActor *)arg0)->parts;
     u32 i;
 
     for (i = 0; i < arg1; i++) {
-        u8 *p = base + i * 0x178;
-        *(u32 *)(p + 0x60) = (*(u32 *)(p + 0x60) & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
+        AlligatorTintPart *p = &base[i];
+        p->tint_color = (p->tint_color & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
     }
 }
 

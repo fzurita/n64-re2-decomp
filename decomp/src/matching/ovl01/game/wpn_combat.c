@@ -160,6 +160,41 @@ typedef struct {
     s32 m[8];
 } Mat32;
 typedef struct {
+    s32 status;
+    u8 reserved_a[4];
+    union {
+        Mat32 raw;
+        struct {
+            s32 rot_words[5];
+            s32 trans_x;
+            s32 trans_y;
+            s32 trans_z;
+        } mtx;
+    } local;
+    u8 reserved_b[0x30];
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    u8 reserved_c[6];
+    void *mesh_ptr;
+    u8 reserved_d[0xA9];
+    s8 spin_phase;
+    s8 spin_active;
+    u8 reserved_e[9];
+    s16 spin_angle;
+    s16 spin_speed;
+    u8 reserved_f[0xC];
+    void *parent_ptr;
+} WpnPartState;
+typedef struct {
+    u8 reserved_a[0x1028];
+    u8 base_part[0x38];
+    u8 mesh_data[0x720];
+    WpnPartState left_part;
+    u8 reserved_b[0x4B0];
+    WpnPartState right_part;
+} WpnModelBank;
+typedef struct {
     s32 f0;
     u8 pad4[4];
     Mat32 mat;
@@ -284,6 +319,13 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
+typedef union {
+    SVECTOR vec;
+    struct {
+        s32 xy;
+        s32 zp;
+    } pair;
+} SvecUnion;
 typedef struct {
     u8 pad_0[0x18];
     s32 x;
@@ -767,59 +809,59 @@ void wpn_init_bowgun_bolts(Arg5a868 *arg0) {
 }
 
 void wpn_init_smg_or_flamethrower(void *arg0) {
-    u8 *temp_v1;
-    u8 *var_a1;
+    WpnModelBank *bank;
+    WpnPartState *part;
     u8 *p1028;
 
-    temp_v1 = *(u8 **)((s8 *)(arg0) + (0x234));
-    var_a1 = temp_v1 + 0x1780;
-    p1028 = temp_v1 + 0x1028;
+    bank = *(WpnModelBank **)((s8 *)(arg0) + (0x234));
+    part = &bank->left_part;
+    p1028 = bank->base_part;
     if ((*(u8 *)((s8 *)(arg0) + (8))) & 1) {
-        var_a1 = temp_v1 + 0x1D60;
+        part = &bank->right_part;
     }
-    (*(u8 **)(var_a1 + 0x64)) = temp_v1 + 0x1060;
-    (*(s32 *)(var_a1)) = 0;
-    (*(u8 **)(var_a1 + 0x12C)) = p1028;
-    (*(s32 *)(var_a1 + 0x1C)) = 0;
-    (*(s32 *)(var_a1 + 0x20)) = 0x96;
-    (*(s32 *)(var_a1 + 0x24)) = 0;
+    part->mesh_ptr = bank->mesh_data;
+    part->status = 0;
+    part->parent_ptr = p1028;
+    part->local.mtx.trans_x = 0;
+    part->local.mtx.trans_y = 0x96;
+    part->local.mtx.trans_z = 0;
     if (((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF) == 0x10) {
-        (*(s32 *)(var_a1 + 0x20)) = 0x190;
-        (*(s32 *)(var_a1 + 0x1C)) = -0xC8;
+        part->local.mtx.trans_y = 0x190;
+        part->local.mtx.trans_x = -0xC8;
     }
 }
 
 void wpn_init_gatling_barrel(void *arg0) {
     extern Mat32 k_gte_identity_mtx;
 
-    u8 *temp_a1;
-    u8 *temp_a0;
-    u8 *var_v1;
+    WpnModelBank *bank;
+    u8 *base_part;
+    WpnPartState *part;
 
-    temp_a1 = *(u8 **)((s8 *)arg0 + 0x234);
-    var_v1 = temp_a1 + 0x1780;
-    *(Mat32 *)(temp_a1 + 0x1788) = k_gte_identity_mtx;
-    temp_a0 = temp_a1 + 0x1028;
+    bank = *(WpnModelBank **)((s8 *)arg0 + 0x234);
+    part = &bank->left_part;
+    bank->left_part.local.raw = k_gte_identity_mtx;
+    base_part = bank->base_part;
     if ((*(u8 *)((s8 *)arg0 + 8)) & 1) {
-        var_v1 = temp_a1 + 0x1D60;
-        *(s32 *)(var_v1 + 0x1C) = -0xD6;
-        *(s32 *)(var_v1 + 0x20) = 0x188;
-        *(s32 *)(var_v1 + 0x24) = 0;
+        part = &bank->right_part;
+        part->local.mtx.trans_x = -0xD6;
+        part->local.mtx.trans_y = 0x188;
+        part->local.mtx.trans_z = 0;
     } else {
-        *(s32 *)(var_v1 + 0x1C) = -0xC5;
-        *(s32 *)(var_v1 + 0x20) = 0x18B;
-        *(s32 *)(var_v1 + 0x24) = -1;
+        part->local.mtx.trans_x = -0xC5;
+        part->local.mtx.trans_y = 0x18B;
+        part->local.mtx.trans_z = -1;
     }
-    *(s32 *)(var_v1) = 1;
-    *(s16 *)(var_v1 + 0x11C) = 0;
-    *(s8 *)(var_v1 + 0x111) = 0;
-    *(s8 *)(var_v1 + 0x112) = 0;
-    *(s16 *)(var_v1 + 0x11E) = 0;
-    *(void **)(var_v1 + 0x64) = temp_a0 + 0x38;
-    *(void **)(var_v1 + 0x12C) = temp_a0;
-    *(s16 *)(var_v1 + 0x58) = 0;
-    *(s16 *)(var_v1 + 0x5A) = 0;
-    *(s16 *)(var_v1 + 0x5C) = 0;
+    part->status = 1;
+    part->spin_angle = 0;
+    part->spin_phase = 0;
+    part->spin_active = 0;
+    part->spin_speed = 0;
+    part->mesh_ptr = base_part + 0x38;
+    part->parent_ptr = base_part;
+    part->rot_x = 0;
+    part->rot_y = 0;
+    part->rot_z = 0;
 }
 
 void wpn_unload_parts(void *arg0) {
@@ -1190,7 +1232,8 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     extern void gte_apply_matrix_sv_asm(s32, SVECTOR *, SVECTOR *);
     extern MATRIX k_gte_identity_mtx;
 
-    SVECTOR sv0, sv1, sv2;
+    SvecUnion sv0;
+    SVECTOR sv1, sv2;
     SVECTOR p0, p1, p2;
     MATRIX m0, m1;
     s32 base = arg0 + 4;
@@ -1206,15 +1249,15 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     p0.vx = m1.t[0] >> 2;
     p0.vz = m1.t[2] >> 2;
 
-    sv0.vx = arg2->f_0x4;
-    *(s32 *)&sv0.vz = 0;
-    sv0.vy = 0;
-    gte_apply_matrix_sv_asm(base, &sv0, &sv1);
+    sv0.vec.vx = arg2->f_0x4;
+    sv0.pair.zp = 0;
+    sv0.vec.vy = 0;
+    gte_apply_matrix_sv_asm(base, &sv0.vec, &sv1);
 
-    sv0.vz = (u16)arg2->f_0x6 * 2;
-    *(s32 *)&sv0.vx = 0;
-    sv0.pad = 0;
-    gte_apply_matrix_sv_asm(base, &sv0, &sv2);
+    sv0.vec.vz = (u16)arg2->f_0x6 * 2;
+    sv0.pair.xy = 0;
+    sv0.vec.pad = 0;
+    gte_apply_matrix_sv_asm(base, &sv0.vec, &sv2);
 
     p1.vy = 0;
     p2.vy = 0;
@@ -1624,7 +1667,7 @@ void wpn_update_gatling_spin(void *arg0) {
             (*(u16 *)((s8 *)(var_s0) + (0x11E))) = temp_v0;
             if ((s16)temp_v0 < 0) {
                 (*(u16 *)((s8 *)(var_s0) + (0x11E))) = 0U;
-                goto block_10;
+                goto apply_spin;
             }
             var_a0 = (unsigned char *)(var_s0) + 0x58;
         } else {
@@ -1633,7 +1676,7 @@ void wpn_update_gatling_spin(void *arg0) {
             var_a0 = (unsigned char *)(var_s0) + 0x58;
             if ((s16) temp_v0_2 >= 0x201) {
                 (*(u16 *)((s8 *)(var_s0) + (0x11E))) = 0x200U;
-block_10:
+apply_spin:
                 var_a0 = (unsigned char *)(var_s0) + 0x58;
             }
         }

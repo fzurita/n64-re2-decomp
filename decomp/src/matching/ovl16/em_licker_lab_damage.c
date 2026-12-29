@@ -934,15 +934,13 @@ void licker_lab_damage_knockdown_back(void *arg0, s32 arg1, s32 arg2) {
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x05000F00;
         (*(u8 *)((s8 *)(arg0) + (7))) = 3U;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) | 2);
-block_16:
+    case 3:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10100) != 0) {
             (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
             (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) & 0x7F);
             licker_lab_damage_recover_select(arg0);
         }
         return;
-    case 3:
-        goto block_16;
     }
 }
 
