@@ -2,6 +2,144 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum BirkinG3SpawnForm {
+    BIRKIN_G3_SPAWN_COMBAT      = 1,
+    BIRKIN_G3_SPAWN_EVENT_PERCH = 0x6002
+} BirkinG3SpawnForm;
+
+typedef enum BirkinG3MutateStep {
+    BIRKIN_G3_MUT_WAIT_CUE     = 0,
+    BIRKIN_G3_MUT_START        = 1,
+    BIRKIN_G3_MUT_PULSE_ARMS   = 2,
+    BIRKIN_G3_MUT_SWELL_ARMS   = 3,
+    BIRKIN_G3_MUT_MORPH_ARM_R  = 4,
+    BIRKIN_G3_MUT_MORPH_ARM_L  = 5,
+    BIRKIN_G3_MUT_MORPH_TORSO  = 6,
+    BIRKIN_G3_MUT_EXPAND_HEAD  = 7,
+    BIRKIN_G3_MUT_HOLD_GROWTH  = 8,
+    BIRKIN_G3_MUT_SCALE_SURGE  = 9,
+    BIRKIN_G3_MUT_SCALE_SETTLE = 10,
+    BIRKIN_G3_MUT_GROW_CLAWS   = 11,
+    BIRKIN_G3_MUT_FINISH_WAIT  = 12
+} BirkinG3MutateStep;
+
+typedef enum BirkinG3WalkStep {
+    BIRKIN_G3_WALK_INIT         = 0,
+    BIRKIN_G3_WALK_PURSUE       = 1,
+    BIRKIN_G3_WALK_UNSTUCK_INIT = 2,
+    BIRKIN_G3_WALK_UNSTUCK_TURN = 3
+} BirkinG3WalkStep;
+
+typedef enum BirkinG3LungeStep {
+    BIRKIN_G3_LUNGE_INIT         = 0,
+    BIRKIN_G3_LUNGE_CHARGE       = 1,
+    BIRKIN_G3_LUNGE_MISS_RECOVER = 2
+} BirkinG3LungeStep;
+
+typedef enum BirkinG3ComboRecStep {
+    BIRKIN_G3_COMBO_REC_INIT  = 0,
+    BIRKIN_G3_COMBO_REC_ROAR  = 1,
+    BIRKIN_G3_COMBO_REC_PAUSE = 2
+} BirkinG3ComboRecStep;
+
+typedef enum BirkinG3GrabTryStep {
+    BIRKIN_G3_GRAB_TRY_INIT       = 0,
+    BIRKIN_G3_GRAB_TRY_WINDUP     = 1,
+    BIRKIN_G3_GRAB_TRY_REACH_INIT = 2,
+    BIRKIN_G3_GRAB_TRY_REACH      = 3,
+    BIRKIN_G3_GRAB_TRY_MISS_INIT  = 4,
+    BIRKIN_G3_GRAB_TRY_MISS       = 5
+} BirkinG3GrabTryStep;
+
+typedef enum BirkinG3GrabRecStep {
+    BIRKIN_G3_GRAB_REC_INIT = 0,
+    BIRKIN_G3_GRAB_REC_ROAR = 1,
+    BIRKIN_G3_GRAB_REC_IDLE = 2
+} BirkinG3GrabRecStep;
+
+typedef enum BirkinG3LeapAscStep {
+    BIRKIN_G3_LEAP_ASC_INIT     = 0,
+    BIRKIN_G3_LEAP_ASC_CROUCH   = 1,
+    BIRKIN_G3_LEAP_ASC_AIRBORNE = 2
+} BirkinG3LeapAscStep;
+
+typedef enum BirkinG3DropSlamStep {
+    BIRKIN_G3_DROP_SLAM_INIT    = 0,
+    BIRKIN_G3_DROP_SLAM_LAUNCH  = 1,
+    BIRKIN_G3_DROP_SLAM_FALLING = 2,
+    BIRKIN_G3_DROP_SLAM_IMPACT  = 3
+} BirkinG3DropSlamStep;
+
+typedef enum BirkinG3StaggerStep {
+    BIRKIN_G3_STAGGER_INIT    = 0,
+    BIRKIN_G3_STAGGER_RECOIL  = 1,
+    BIRKIN_G3_STAGGER_RECOVER = 2
+} BirkinG3StaggerStep;
+
+typedef enum BirkinG3BloodSprayStep {
+    BIRKIN_G3_BLOOD_IDLE  = 0,
+    BIRKIN_G3_BLOOD_START = 1,
+    BIRKIN_G3_BLOOD_SPRAY = 2
+} BirkinG3BloodSprayStep;
+
+typedef enum BirkinG3DeathStep {
+    BIRKIN_G3_DEATH_INIT         = 0,
+    BIRKIN_G3_DEATH_STAGGER      = 1,
+    BIRKIN_G3_DEATH_WALK_EDGE    = 2,
+    BIRKIN_G3_DEATH_ALIGN_EDGE   = 3,
+    BIRKIN_G3_DEATH_THRASH       = 4,
+    BIRKIN_G3_DEATH_LEAP_START   = 5,
+    BIRKIN_G3_DEATH_FALL_LEDGE   = 6,
+    BIRKIN_G3_DEATH_LAND_LEDGE   = 7,
+    BIRKIN_G3_DEATH_JUMP_OFF     = 8,
+    BIRKIN_G3_DEATH_DESCENT_ANIM = 9,
+    BIRKIN_G3_DEATH_DROP_ABYSS   = 10,
+    BIRKIN_G3_DEATH_DONE         = 11
+} BirkinG3DeathStep;
+
+typedef enum BirkinG3EvtDropStep {
+    BIRKIN_G3_EVT_DROP_INIT = 0,
+    BIRKIN_G3_EVT_DROP_FALL = 1,
+    BIRKIN_G3_EVT_DROP_LAND = 2,
+    BIRKIN_G3_EVT_DROP_WAIT = 3
+} BirkinG3EvtDropStep;
+
+typedef enum BirkinG3EvtLeapStep {
+    BIRKIN_G3_EVT_LEAP_INIT    = 0,
+    BIRKIN_G3_EVT_LEAP_WAIT    = 1,
+    BIRKIN_G3_EVT_LEAP_TAKEOFF = 2,
+    BIRKIN_G3_EVT_LEAP_ASCEND  = 3
+} BirkinG3EvtLeapStep;
+
+typedef enum BirkinG3PlHitStep {
+    BIRKIN_G3_PLHIT_INIT  = 0,
+    BIRKIN_G3_PLHIT_SLIDE = 1
+} BirkinG3PlHitStep;
+
+typedef enum BirkinG3PlDeadStep {
+    BIRKIN_G3_PLDEAD_INIT = 0,
+    BIRKIN_G3_PLDEAD_PLAY = 1
+} BirkinG3PlDeadStep;
+
+typedef enum BirkinG3EyeTrackStep {
+    BIRKIN_G3_EYE_TRACK_INIT  = 0,
+    BIRKIN_G3_EYE_TRACK_RIGHT = 1,
+    BIRKIN_G3_EYE_TRACK_LEFT  = 2,
+    BIRKIN_G3_EYE_TRACK_HOLD  = 3
+} BirkinG3EyeTrackStep;
+
+typedef enum BirkinG3EyeBlinkStep {
+    BIRKIN_G3_EYE_BLINK_INIT  = 0,
+    BIRKIN_G3_EYE_BLINK_CLOSE = 1,
+    BIRKIN_G3_EYE_BLINK_OPEN  = 2
+} BirkinG3EyeBlinkStep;
+
+typedef enum BirkinG3ChestMorphStep {
+    BIRKIN_G3_CHEST_INIT    = 0,
+    BIRKIN_G3_CHEST_INFLATE = 1,
+    BIRKIN_G3_CHEST_DEFLATE = 2
+} BirkinG3ChestMorphStep;
+
 typedef struct {
     u8 pad0[0x19A60];
     s32 sys_flags_b;
@@ -1022,10 +1160,10 @@ void birkin_g3_init(BirkinG3InitWork *arg0, s32 arg1, s32 arg2) {
     g_game_state.pl_hit_cb = birkin_g3_player_hit_dispatch;
     g_game_state.pl_dead_cb = birkin_g3_player_dead_exec;
     switch (arg0->form_flags) {
-    case 1:
+    case BIRKIN_G3_SPAWN_COMBAT:
         arg0->state.b.b1 = 1;
         break;
-    case 0x6002:
+    case BIRKIN_G3_SPAWN_EVENT_PERCH:
         arg0->state.w = 0x04000000;
         break;
     }
@@ -1138,19 +1276,19 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
     s32 val;
 
     switch (arg0->phase.b.b1) {
-    case 0:
+    case BIRKIN_G3_MUT_WAIT_CUE:
         if (arg0->cutscene_step == 3) {
             arg0->phase.b.b1 = 1;
         }
         break;
-    case 1:
+    case BIRKIN_G3_MUT_START:
         arg0->phase.b.b1 = 2;
         arg0->blood_spray_state = 1;
         arg0->blood_spray_timer = 1;
         arg0->anim_state.w = 0x05000F00;
         arg0->timer_a = 0x1F;
         arg0->phase_a = 0;
-    case 2:
+    case BIRKIN_G3_MUT_PULSE_ARMS:
         if (++arg0->phase_a & 1) {
             birkin_g3_set_part_morph(arg0, 0xA, 0, 0xFFF);
             birkin_g3_set_part_morph(arg0, 0x11, 0, 0xFFF);
@@ -1164,7 +1302,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->phase.b.b1 = 3;
         }
         break;
-    case 3:
+    case BIRKIN_G3_MUT_SWELL_ARMS:
         if (++arg0->phase_a & 1) {
             birkin_g3_set_part_morph(arg0, 0xA, 0, 0xFFF);
             birkin_g3_set_part_morph(arg0, 0x11, 0, 0xFFF);
@@ -1178,7 +1316,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->timer_a = 0xFFF;
         }
         break;
-    case 4:
+    case BIRKIN_G3_MUT_MORPH_ARM_R:
         val = birkin_g3_mutate_morph_step(arg0, arg1, arg2, 0x180);
         birkin_g3_set_part_morph(arg0, 0x11, 0, arg0->timer_a);
         if (++arg0->phase_a & 1) {
@@ -1191,7 +1329,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->timer_a = 0xFFF;
         }
         break;
-    case 5:
+    case BIRKIN_G3_MUT_MORPH_ARM_L:
         val = birkin_g3_mutate_morph_step(arg0, arg1, arg2, 0x100);
         birkin_g3_set_part_morph(arg0, 0xA, 0, arg0->timer_a);
         if (val == 3) {
@@ -1200,7 +1338,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->timer_b = 0xFFF;
         }
         break;
-    case 6:
+    case BIRKIN_G3_MUT_MORPH_TORSO:
         if (++arg0->phase_a & 1) {
             birkin_g3_set_part_morph(arg0, 9, 0, 0xFFF);
             birkin_g3_set_part_morph(arg0, 6, 0, 0xFFF);
@@ -1227,7 +1365,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             birkin_g3_set_part_morph(arg0, 0xB, 0, arg0->timer_b);
         }
         break;
-    case 7:
+    case BIRKIN_G3_MUT_EXPAND_HEAD:
         arg0->scale_factor += (++arg0->phase_a & 1) ? 0x1E : -0x1E;
         arg0->timer_b -= 0x400;
         if (arg0->timer_b < 0) {
@@ -1243,7 +1381,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->phase.b.b1 = 8;
         }
         break;
-    case 8:
+    case BIRKIN_G3_MUT_HOLD_GROWTH:
         arg0->scale_factor += (++arg0->phase_a & 1) ? 0x1E : -0x1E;
         birkin_g3_mutate_morph_arms(arg0, arg1, arg2);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1251,7 +1389,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->phase.b.b1 = 9;
         }
         break;
-    case 9:
+    case BIRKIN_G3_MUT_SCALE_SURGE:
         arg0->scale_factor += 0x1F4;
         if (arg0->scale_factor >= 0x1180) {
             arg0->scale_factor = 0x11FF;
@@ -1260,7 +1398,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
         birkin_g3_mutate_morph_arms(arg0, arg1, arg2);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 10:
+    case BIRKIN_G3_MUT_SCALE_SETTLE:
         arg0->scale_factor -= 5;
         if (arg0->scale_factor < 0xFFF) {
             arg0->scale_factor = 0xFFF;
@@ -1273,7 +1411,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(0xB, arg0);
         }
         break;
-    case 11:
+    case BIRKIN_G3_MUT_GROW_CLAWS:
         for (i = 0x14; i < 0x17; i++) {
             BirkinG3MutatePart *p = &arg0->parts[i];
             if ((p->scale_y += 0x100) >= 0x1000) {
@@ -1285,7 +1423,7 @@ void birkin_g3_mutate_transform(BirkinG3MutateWork *arg0, s32 arg1, s32 arg2) {
             arg0->timer_a = 0x1E;
         }
         break;
-    case 12:
+    case BIRKIN_G3_MUT_FINISH_WAIT:
         if (--arg0->timer_a == 0) {
             arg0->cutscene_timer = 1;
             arg0->phase.h = 0x300;
@@ -1362,7 +1500,7 @@ void birkin_g3_walk_chase(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case BIRKIN_G3_WALK_INIT:
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x1E2))) = 0;
         (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
@@ -1371,7 +1509,7 @@ void birkin_g3_walk_chase(void *arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (0x2C1))) = 0U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((((*(u8 *)((s8 *)(arg0) + (0x2B4))) + 1) << 0x18) + 0xF00);
         (*(u8 *)((s8 *)(arg0) + (0x25C))) &= 0xFE;
-    case 1:
+    case BIRKIN_G3_WALK_PURSUE:
         blk_path_update_enemy_route(arg0, &p->pos_x, 0, 0);
         var_a3 = 0x18;
         if ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) >= 0x1389U) {
@@ -1385,7 +1523,7 @@ void birkin_g3_walk_chase(void *arg0, s32 arg1, s32 arg2) {
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
         }
         break;
-    case 2:
+    case BIRKIN_G3_WALK_UNSTUCK_INIT:
         (*(u8 *)((s8 *)(arg0) + (6))) = 3U;
         {
             u8 idx = blk_path_find_zone_at_pos((*(s16 *)((s8 *)(arg0) + (0x2A))), (*(s16 *)((s8 *)(arg0) + (0x32))));
@@ -1393,7 +1531,7 @@ void birkin_g3_walk_chase(void *arg0, s32 arg1, s32 arg2) {
         }
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x2DU;
         (*(u16 *)((s8 *)(arg0) + (0x2B6))) = temp_v1_2;
-    case 3:
+    case BIRKIN_G3_WALK_UNSTUCK_TURN:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         var_s1 = 0;
         if ((birkin_g3_turn_toward_yaw(arg0, 0x10) != 0) || (temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1, (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0, ((temp_v0 << 0x10) == 0))) {
@@ -1730,7 +1868,7 @@ void birkin_g3_combo_lunge(BirkinG3LungeWork *arg0, s32 arg1, s32 arg2) {
     extern BirkinG3LungeGameState g_game_state;
 
     switch (arg0->phase.b.b1) {
-    case 0:
+    case BIRKIN_G3_LUNGE_INIT:
         arg0->phase.b.b1 = 1;
         arg0->anim_state = 0x09000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
@@ -1739,7 +1877,7 @@ void birkin_g3_combo_lunge(BirkinG3LungeWork *arg0, s32 arg1, s32 arg2) {
         arg0->grapple_flag_b = 0;
         arg0->shadow_flags |= 1;
         break;
-    case 1:
+    case BIRKIN_G3_LUNGE_CHARGE:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1754,7 +1892,7 @@ void birkin_g3_combo_lunge(BirkinG3LungeWork *arg0, s32 arg1, s32 arg2) {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         }
         break;
-    case 2:
+    case BIRKIN_G3_LUNGE_MISS_RECOVER:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->sub_state = 2;
@@ -1828,14 +1966,14 @@ void birkin_g3_combo_recover(BirkinG3RecoverWork *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->step_state.b.sub_step) {
-    case 0:
+    case BIRKIN_G3_COMBO_REC_INIT:
         arg0->step_state.b.sub_step = 1;
         arg0->anim_state = 0x06000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         sndmgr_queue_actor_sfx(11, arg0);
         break;
-    case 1:
+    case BIRKIN_G3_COMBO_REC_ROAR:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->step_state.b.sub_step = 2;
@@ -1845,7 +1983,7 @@ void birkin_g3_combo_recover(BirkinG3RecoverWork *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
-    case 2:
+    case BIRKIN_G3_COMBO_REC_PAUSE:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         if (--arg0->timer_a == 0) {
             arg0->sub_state = 2;
@@ -1875,7 +2013,7 @@ void birkin_g3_grab_attempt(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
     BirkinG3PlayerTarget *pl = (BirkinG3PlayerTarget *)&g_player_actor;
 
     switch (arg0->state.b.sub_step) {
-    case 0:
+    case BIRKIN_G3_GRAB_TRY_INIT:
         arg0->state.b.sub_step = 1;
         arg0->anim.word = 0x06000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
@@ -1883,7 +2021,7 @@ void birkin_g3_grab_attempt(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
         actor_apply_local_vel_xz(arg0, 0);
         arg0->render_flags |= 1;
         break;
-    case 1:
+    case BIRKIN_G3_GRAB_TRY_WINDUP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1895,13 +2033,13 @@ void birkin_g3_grab_attempt(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case BIRKIN_G3_GRAB_TRY_REACH_INIT:
         arg0->state.b.sub_step = 3;
         arg0->anim.word = 0x0B000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 3:
+    case BIRKIN_G3_GRAB_TRY_REACH:
         arg0->yaw += arg0->turn_val.u;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1926,13 +2064,13 @@ void birkin_g3_grab_attempt(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             arg0->state.b.sub_step = 4;
         }
         break;
-    case 4:
+    case BIRKIN_G3_GRAB_TRY_MISS_INIT:
         arg0->state.b.sub_step = 5;
         arg0->anim.word = 0x0C000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 5:
+    case BIRKIN_G3_GRAB_TRY_MISS:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->state.b.sub_s = 2;
@@ -2025,14 +2163,14 @@ void birkin_g3_grab_recover(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {                              
-    case 0:
+    case BIRKIN_G3_GRAB_REC_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x06000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         sndmgr_queue_actor_sfx(0xA, arg0);
         return;
-    case 1:
+    case BIRKIN_G3_GRAB_REC_ROAR:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
@@ -2040,7 +2178,7 @@ void birkin_g3_grab_recover(void *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         return;
-    case 2:
+    case BIRKIN_G3_GRAB_REC_IDLE:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0xF);
         return;
     }
@@ -2058,7 +2196,7 @@ void birkin_g3_leap_ascend(BirkinG3LeapAscendWork *arg0, s32 arg1, s32 arg2) {
     s32 dx, dz;
 
     switch (arg0->state.b.b3) {
-    case 0:
+    case BIRKIN_G3_LEAP_ASC_INIT:
         dx = 0x1388 - arg0->pos_x;
         dz = -0x40D8 - arg0->pos_z;
         {
@@ -2072,7 +2210,7 @@ void birkin_g3_leap_ascend(BirkinG3LeapAscendWork *arg0, s32 arg1, s32 arg2) {
         arg0->turn_val = actor_atan2_xz((s16)arg0->pos_x, (s16)arg0->pos_z, 0x1388, -0x40D8);
         arg0->grapple_flag_b = 0;
         arg0->shadow_flags |= 1;
-    case 1:
+    case BIRKIN_G3_LEAP_ASC_CROUCH:
         birkin_g3_turn_toward_yaw(arg0, 0x80);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*arg0->anim_flags_ptr & 0x10000) {
@@ -2085,7 +2223,7 @@ void birkin_g3_leap_ascend(BirkinG3LeapAscendWork *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_large(8, 0x64, 0);
         }
         break;
-    case 2:
+    case BIRKIN_G3_LEAP_ASC_AIRBORNE:
         actor_apply_local_vel_yz(arg0, 0, 0);
         if (arg0->phase_b == 0 && skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->phase_b = 1;
@@ -2159,7 +2297,7 @@ void birkin_g3_leap_drop_slam(BirkinG3DropSlamWork *arg0, s32 arg1, s32 arg2) {
     s8 *tbl;
 
     switch (arg0->step) {
-    case 0:
+    case BIRKIN_G3_DROP_SLAM_INIT:
         arg0->step = 1;
         arg0->anim_state = 0x0D000F00;
         tbl = k_birkin_g3_leap_zone_target_tbl;
@@ -2177,7 +2315,7 @@ void birkin_g3_leap_drop_slam(BirkinG3DropSlamWork *arg0, s32 arg1, s32 arg2) {
         arg0->yaw = arg0->turn_val = actor_atan2_xz(*(s16 *)((u8 *)arg0 + 0x2A), *(s16 *)((u8 *)arg0 + 0x32), arg0->target_x, arg0->target_z);
         arg0->flags |= 4;
         /* fallthrough */
-    case 1:
+    case BIRKIN_G3_DROP_SLAM_LAUNCH:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*arg0->anim_flags_ptr & 0x10000) {
             arg0->step = 2;
@@ -2185,7 +2323,7 @@ void birkin_g3_leap_drop_slam(BirkinG3DropSlamWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(6, arg0);
         }
         break;
-    case 2:
+    case BIRKIN_G3_DROP_SLAM_FALLING:
         actor_apply_local_vel_yz(arg0, arg0->turn_val - arg0->yaw, 0);
         if (arg0->phase_b == 0) {
             if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
@@ -2219,7 +2357,7 @@ void birkin_g3_leap_drop_slam(BirkinG3DropSlamWork *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_large(8, 0x8C, 0);
         }
         break;
-    case 3:
+    case BIRKIN_G3_DROP_SLAM_IMPACT:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             arg0->fall_phase = 0;
             arg0->sub_state = 2;
@@ -2296,14 +2434,14 @@ void birkin_g3_stagger_flinch(void *arg0, s32 arg1, s32 arg2) {
 
     u8 *temp_s3 = (u8 *)arg0 + 0x2B4;
     switch (*(u8 *)((u8 *)arg0 + 6)) {
-    case 0:
+    case BIRKIN_G3_STAGGER_INIT:
         (*(u8 *)((u8 *)arg0 + 6)) = 1;
         (*(s32 *)((u8 *)arg0 + 0x1E8)) = 0x04000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         sndmgr_queue_actor_sfx(0xA, arg0);
         return;
-    case 1:
+    case BIRKIN_G3_STAGGER_RECOIL:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*(*(s32 **)((u8 *)arg0 + 0x214)) & 0x10000) {
@@ -2317,7 +2455,7 @@ void birkin_g3_stagger_flinch(void *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
-    case 2:
+    case BIRKIN_G3_STAGGER_RECOVER:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             (*(s32 *)((u8 *)arg0 + 4)) = 0x01020000;
@@ -2564,13 +2702,13 @@ void birkin_g3_update_blood_spray(BirkinG3BloodWork *arg0) {
     s16 ang;
 
     switch (arg0->blood_part_a) {
-    case 0:
+    case BIRKIN_G3_BLOOD_IDLE:
         break;
-    case 1:
+    case BIRKIN_G3_BLOOD_START:
         arg0->blood_part_a = 2;
         arg0->blood_part_b = 0;
         arg0->blood_timer = actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, g_game_state.player_pos_x.h.lo, g_game_state.player_pos_z.h.lo);
-    case 2:
+    case BIRKIN_G3_BLOOD_SPRAY:
         sv0.vx = 0;
         ang = arg0->blood_timer;
         sv0.vz = 0;
@@ -2704,7 +2842,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
     extern void (*k_birkin_g3_hit_fx_weapon_tbl[])(BirkinG3Actor *, s32, s32);
 
     switch (arg0->state.b.step) {
-    case 0: {
+    case BIRKIN_G3_DEATH_INIT: {
         s32 idx;
         u16 val;
         arg0->state.b.step = 1;
@@ -2723,7 +2861,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
         arg0->render_flags |= 1;
         break;
     }
-    case 1:
+    case BIRKIN_G3_DEATH_STAGGER:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->state.b.step = 2;
@@ -2735,7 +2873,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             actor_apply_local_vel_xz(arg0, 0);
         }
         break;
-    case 2: {
+    case BIRKIN_G3_DEATH_WALK_EDGE: {
         s32 diff, ad;
         birkin_g3_turn_toward_yaw(arg0, 0x10);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
@@ -2753,7 +2891,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    case 3:
+    case BIRKIN_G3_DEATH_ALIGN_EDGE:
         birkin_g3_turn_toward_yaw(arg0, 0x18);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -2763,7 +2901,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             arg0->anim.word = 0x12000F00;
         }
         break;
-    case 4:
+    case BIRKIN_G3_DEATH_THRASH:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->anim.b.blend = 0xF;
         }
@@ -2775,7 +2913,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 5:
+    case BIRKIN_G3_DEATH_LEAP_START:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*arg0->anim_flags_ptr & 0x10000) {
@@ -2787,7 +2925,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             arg0->flags |= 0x400;
         }
         break;
-    case 6: {
+    case BIRKIN_G3_DEATH_FALL_LEDGE: {
         s32 lim;
         if (arg0->loop_cnt.s == 0) {
             if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
@@ -2805,7 +2943,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    case 7:
+    case BIRKIN_G3_DEATH_LAND_LEDGE:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x800) != 0) {
             arg0->state.b.step = 8;
             arg0->vel_y = -0x384;
@@ -2814,7 +2952,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             actor_set_defeated_flag(arg0);
         }
         break;
-    case 8:
+    case BIRKIN_G3_DEATH_JUMP_OFF:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         actor_apply_local_vel_yz(arg0, 0, 0);
         arg0->vel_y += 0xA0;
@@ -2823,18 +2961,18 @@ void birkin_g3_death_sequence(BirkinG3Actor *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(0xE, arg0);
         }
         break;
-    case 9:
+    case BIRKIN_G3_DEATH_DESCENT_ANIM:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             arg0->state.b.step = 0xA;
         }
         break;
-    case 10:
+    case BIRKIN_G3_DEATH_DROP_ABYSS:
         arg0->pos_y -= 0xB4;
         if (arg0->pos_y < -0x32C8) {
             arg0->state.b.step = 0xB;
         }
         break;
-    case 11:
+    case BIRKIN_G3_DEATH_DONE:
         arg0->state.b.step = 0xC;
         break;
     }
@@ -2881,14 +3019,14 @@ void birkin_g3_event_drop_in(void *arg0, s32 arg1, s32 arg2) {
     s16 temp_v1_2;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
-    case 0:
+    case BIRKIN_G3_EVT_DROP_INIT:
         *(s16 *)((u8 *)arg0 + 0x1E2) = 0x2EE;
         *(u8 *)((u8 *)arg0 + 6) = 1;
         *(s16 *)((u8 *)arg0 + 0x1E4) = 0;
         *(s16 *)((u8 *)arg0 + 0x1E0) = 0;
         *(s8 *)((u8 *)arg0 + 0x207) = 0;
         *(s32 *)arg0 &= ~0x400;
-    case 1:
+    case BIRKIN_G3_EVT_DROP_FALL:
         actor_apply_local_vel_yz(arg0, 0, 0);
         if ((*(s32 *)((u8 *)arg0 + 0x2C) + 0x3B6) >= *(s16 *)((u8 *)arg0 + 0x25E) && *(s8 *)((u8 *)arg0 + 0x207) == 0) {
             sndmgr_queue_actor_sfx(8, arg0);
@@ -2904,13 +3042,13 @@ void birkin_g3_event_drop_in(void *arg0, s32 arg1, s32 arg2) {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         }
         break;
-    case 2:
+    case BIRKIN_G3_EVT_DROP_LAND:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             *(u8 *)((u8 *)arg0 + 6) = 3;
             *(s32 *)((u8 *)arg0 + 0x1E8) = 0xF00;
         }
         break;
-    case 3:
+    case BIRKIN_G3_EVT_DROP_WAIT:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*(s16 *)((u8 *)arg0 + 0x270) == 2) {
             *(s8 *)((u8 *)arg0 + 5) = 2;
@@ -2971,19 +3109,19 @@ void birkin_g3_event_leap_away(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case BIRKIN_G3_EVT_LEAP_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0xF00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x1E2))) = -0x2EE;
         
-    case 1:
+    case BIRKIN_G3_EVT_LEAP_WAIT:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if ((*(s16 *)((s8 *)(arg0) + (0x270))) == 3) {
             (*(u8 *)((s8 *)(arg0) + (6))) = 2U;
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x0D000F00;
         }
         break;
-    case 2:
+    case BIRKIN_G3_EVT_LEAP_TAKEOFF:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x10000) {
             (*(u8 *)((s8 *)(arg0) + (6))) = 3U;
@@ -2992,7 +3130,7 @@ void birkin_g3_event_leap_away(void *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(6, arg0);
         }
         break;
-    case 3:
+    case BIRKIN_G3_EVT_LEAP_ASCEND:
         actor_apply_local_vel_yz(arg0, 0, 0);
         if (((*(s8 *)((s8 *)(arg0) + (0x207))) == 0) && (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0)) {
             (*(s8 *)((s8 *)(arg0) + (0x207))) = 1;
@@ -3032,7 +3170,7 @@ void birkin_g3_player_hit_knockback(BirkinG3KnockbackWork *arg0) {
     s32 a0;
 
     switch (((u8 *)arg0)[6]) {
-    case 0:
+    case BIRKIN_G3_PLHIT_INIT:
         ((u8 *)arg0)[6] = 1;
         arg0->vel_x = 600;
         a0 = ((u8 *)arg0)[5];
@@ -3046,7 +3184,7 @@ void birkin_g3_player_hit_knockback(BirkinG3KnockbackWork *arg0) {
             arg0->timer_a = 0;
         }
         sndmgr_queue_sfx_3d((((a0 & 1) + 1) << 16) | 0x04000001, &arg0->pos_x);
-    case 1:
+    case BIRKIN_G3_PLHIT_SLIDE:
         if (skelanim_step_euler_keyframe(arg0, s2, s1, 0x100) != 0) {
             arg0->state = 0x01000000;
             arg0->shadow_flags &= ~1;
@@ -3108,7 +3246,7 @@ void birkin_g3_player_dead_exec(void *arg0, s32 arg1, s32 arg2) {
     BirkinG3BodyPart *part;
     p250 = *(BirkinG3GrappleOwner **)((s8 *)arg0 + 0x250);
     switch (*(u8 *)((s8 *)arg0 + 5)) {
-    case 0:
+    case BIRKIN_G3_PLDEAD_INIT:
         *(u8 *)((s8 *)arg0 + 5) = 1;
         *(s16 *)((s8 *)arg0 + 0x1F2) = -1;
         *(u8 *)((s8 *)arg0 + 0x25C) |= 1;
@@ -3129,7 +3267,7 @@ void birkin_g3_player_dead_exec(void *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_small(2, 0x6A);
         pad_rumble_add_large(8, 0xFA, 0x6E);
         pad_rumble_add_ramp(0x3C, 0xFA, 0, 0x76);
-    case 1:
+    case BIRKIN_G3_PLDEAD_PLAY:
         *(u16 *)((s8 *)arg0 + 0x66) += 0x800;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         *(u16 *)((s8 *)arg0 + 0x66) -= 0x800;
@@ -3182,21 +3320,21 @@ void birkin_g3_eye_track_player(s32 arg0, void *arg1) {
     extern BirkinG3EyeTrackGameState g_game_state;
 
     switch (*(u8 *)((u8 *)arg1 + 0x11)) {
-    case 0:
+    case BIRKIN_G3_EYE_TRACK_INIT:
         *(u8 *)((u8 *)arg1 + 0x11) = 1;
         g_birkin_g3_eye_uv_target_x = -7;
-    case 1:
+    case BIRKIN_G3_EYE_TRACK_RIGHT:
         if (birkin_g3_eye_add_x(actor_rand_u8() & 3) > 0) {
             *(u8 *)((u8 *)arg1 + 0x11) = 2;
         }
         break;
-    case 2:
+    case BIRKIN_G3_EYE_TRACK_LEFT:
         if (birkin_g3_eye_add_x((s16)(-(actor_rand_u8() & 3))) < 0) {
             *(u8 *)((u8 *)arg1 + 0x11) = 3;
             *(u8 *)((u8 *)arg1 + 0x12) = (actor_rand_u8() & 3) * 0x1E + 1;
         }
         break;
-    case 3:
+    case BIRKIN_G3_EYE_TRACK_HOLD:
         if (--(*(u8 *)((u8 *)arg1 + 0x12)) == 0) {
             *(u8 *)((u8 *)arg1 + 0x11) = 1;
         }
@@ -3244,11 +3382,11 @@ s32 birkin_g3_eye_blink_lid(s32 arg0, s32 arg1) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg1) + (0x11)));
     switch (temp_v1) {                              
-    case 0:
+    case BIRKIN_G3_EYE_BLINK_INIT:
         (*(u8 *)((s8 *)(arg1) + (0x11))) = 1U;
         (*(u8 *)((s8 *)(arg1) + (0x12))) = 0U;
         
-    case 1:
+    case BIRKIN_G3_EYE_BLINK_CLOSE:
         temp_v0 = (*(u8 *)((s8 *)(arg1) + (0x12))) + 1;
         (*(u8 *)((s8 *)(arg1) + (0x12))) = temp_v0;
         if ((u32) temp_v0 >= 9U) {
@@ -3256,7 +3394,7 @@ s32 birkin_g3_eye_blink_lid(s32 arg0, s32 arg1) {
             (*(u8 *)((s8 *)(arg1) + (0x12))) = 8U;
         }
         break;
-    case 2:
+    case BIRKIN_G3_EYE_BLINK_OPEN:
         temp_v0_2 = (*(u8 *)((s8 *)(arg1) + (0x12))) - 1;
         (*(u8 *)((s8 *)(arg1) + (0x12))) = temp_v0_2;
         if (!temp_v0_2) {
@@ -3309,11 +3447,11 @@ void birkin_g3_update_chest_morph(void *arg0, void *arg1) {
     if ((*(u8 *)((s8 *)(arg1) + (0x15))) == 0) {
         temp_v1 = (*(u8 *)((s8 *)(arg1) + (0x14)));
         switch (temp_v1) {                          
-        case 0:
+        case BIRKIN_G3_CHEST_INIT:
             (*(u8 *)((s8 *)(arg1) + (0x14))) = 1U;
             (*(u16 *)((s8 *)(arg1) + (0x16))) = 0U;
             break;
-        case 1:
+        case BIRKIN_G3_CHEST_INFLATE:
             temp_v0 = (*(u16 *)((s8 *)(arg1) + (0x16))) + 0x200;
             (*(u16 *)((s8 *)(arg1) + (0x16))) = temp_v0;
             if ((s16) temp_v0 >= 0x2801) {
@@ -3321,7 +3459,7 @@ void birkin_g3_update_chest_morph(void *arg0, void *arg1) {
                 (*(u8 *)((s8 *)(arg1) + (0x14))) = 2U;
             }
             break;
-        case 2:
+        case BIRKIN_G3_CHEST_DEFLATE:
             temp_v0_2 = (*(u16 *)((s8 *)(arg1) + (0x16))) - 0x800;
             (*(u16 *)((s8 *)(arg1) + (0x16))) = temp_v0_2;
             if ((s16) temp_v0_2 < 0) {

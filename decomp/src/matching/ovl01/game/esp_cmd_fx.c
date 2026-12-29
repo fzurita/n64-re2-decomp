@@ -1,6 +1,31 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_107 (33 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum EspAcidExplodeStep {
+    ESP_ACID_EXPLODE_IMPACT  = 0,
+    ESP_ACID_EXPLODE_BURST_1 = 1,
+    ESP_ACID_EXPLODE_BURST_2 = 2,
+    ESP_ACID_EXPLODE_BURST_3 = 3,
+    ESP_ACID_EXPLODE_FINISH  = 4
+} EspAcidExplodeStep;
+
+typedef enum EspSmokePuffPhase {
+    ESP_SMOKE_PUFF_KILL   = 0,
+    ESP_SMOKE_PUFF_SHRINK = 1,
+    ESP_SMOKE_PUFF_GROW   = 2
+} EspSmokePuffPhase;
+
+typedef enum EspBloodSprayStep {
+    ESP_BLOOD_SPRAY_INIT = 0,
+    ESP_BLOOD_SPRAY_EMIT = 1
+} EspBloodSprayStep;
+
+typedef enum EspMothDustSide {
+    ESP_MOTH_DUST_CENTER = 0,
+    ESP_MOTH_DUST_LEFT   = 1,
+    ESP_MOTH_DUST_RIGHT  = 2
+} EspMothDustSide;
+
 typedef struct {
     u8 raw[2][8];
 } EspExplosionHitboxPair;
@@ -595,7 +620,7 @@ void esp_cmd_acid_round_explosion(void) {
     pos.z = g_esp_cur_slot->pos_z;
 
     switch (g_esp_cur_slot->phase_step) {
-    case 0:
+    case ESP_ACID_EXPLODE_IMPACT:
         g_esp_cur_slot->phase_step = 1;
         g_esp_cur_slot->be_flg = 0x8403;
         g_esp_cur_slot->cmd_wait = 0;
@@ -629,7 +654,7 @@ void esp_cmd_acid_round_explosion(void) {
         esp_spawn_deferred(0x040C2000, g_esp_cur_slot->dir_y, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
         esp_spawn_deferred(0x041D1800, g_esp_cur_slot->dir_y, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
         break;
-    case 1:
+    case ESP_ACID_EXPLODE_BURST_1:
         g_esp_cur_slot->phase_step = 2;
         if (g_esp_cur_slot->mode_flag == 0xFF) {
             g_esp_cur_slot->pos_y -= 0x258;
@@ -639,21 +664,21 @@ void esp_cmd_acid_round_explosion(void) {
             g_esp_cur_slot->pos_y -= 0x1D6;
         }
         break;
-    case 2:
+    case ESP_ACID_EXPLODE_BURST_2:
         g_esp_cur_slot->phase_step = 3;
         if (g_esp_cur_slot->mode_flag == 0xFF) {
             g_esp_cur_slot->pos_y -= 0x258;
         }
         esp_spawn_deferred(0x03142000, g_esp_cur_slot->dir_y, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
         break;
-    case 3:
+    case ESP_ACID_EXPLODE_BURST_3:
         g_esp_cur_slot->phase_step = 4;
         if (g_esp_cur_slot->mode_flag == 0xFF) {
             g_esp_cur_slot->pos_y -= 0x258;
         }
         esp_spawn_deferred(0x040D2800, g_esp_cur_slot->dir_y, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
         break;
-    case 4:
+    case ESP_ACID_EXPLODE_FINISH:
         if (g_esp_cur_slot->mode_flag == 0xFF) {
             g_esp_cur_slot->pos_y -= 0x258;
         }
@@ -905,10 +930,10 @@ void esp_cmd_smoke_puff_lifecycle(void) {
     extern EspSmokePuffSlot *g_esp_cur_slot;
 
     switch (g_esp_cur_slot->sub_phase) {
-    case 0:
+    case ESP_SMOKE_PUFF_KILL:
         g_esp_cur_slot->be_flg = g_esp_cur_slot->cmd_wait = 0;
         break;
-    case 1:
+    case ESP_SMOKE_PUFF_SHRINK:
         if (g_esp_cur_slot->phase_timer != 0) {
             g_esp_cur_slot->phase_timer--;
             g_esp_cur_slot->scale_x = (g_esp_cur_slot->scale_x * 880) / 1000;
@@ -917,7 +942,7 @@ void esp_cmd_smoke_puff_lifecycle(void) {
             g_esp_cur_slot->sub_phase = 0;
         }
         break;
-    case 2:
+    case ESP_SMOKE_PUFF_GROW:
         if (g_esp_cur_slot->phase_timer != 0) {
             g_esp_cur_slot->phase_timer--;
             g_esp_cur_slot->scale_x = (g_esp_cur_slot->scale_x * 1010) / 1000;
@@ -1189,11 +1214,11 @@ void esp_cmd_continuous_blood_spray(void) {
     u32 id;
 
     switch (g_esp_cur_slot->sub_cmd_hit) {
-    case 0:
+    case ESP_BLOOD_SPRAY_INIT:
         g_esp_cur_slot->be_flg = 0x8002;
         g_esp_cur_slot->sub_cmd_hit = 1;
         g_esp_cur_slot->sub_cmd_miss = 0x5A;
-    case 1:
+    case ESP_BLOOD_SPRAY_EMIT:
         p = g_esp_cur_slot;
         if (p->sub_cmd_miss != 0) {
             esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, g_esp_cur_slot->base_scale | 0x26000000), (s16)(g_esp_cur_slot->dir_y + ((u8)(actor_rand_u8() % 30U)) * 0x190), g_esp_cur_slot->parent_mtx, &g_esp_cur_slot->local_x);
@@ -1628,7 +1653,7 @@ void esp_cmd_moth_dust_settle(void) {
     g_esp_cur_slot->vel_y = g_esp_cur_slot->acc_y = 0;
     g_esp_cur_slot->cmd_id = 0;
     switch (g_esp_cur_slot->sub_phase & 0x7F) {
-    case 0:
+    case ESP_MOTH_DUST_CENTER:
         g_esp_cur_slot->sub_phase = 3;
         g_esp_cur_slot->rot_z = 0;
         if (!(g_esp_cur_slot->sub_phase & 0x80)) {
@@ -1642,13 +1667,13 @@ void esp_cmd_moth_dust_settle(void) {
             esp_spawn_deferred(0x04091800, g_esp_cur_slot->dir_y, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
         }
         break;
-    case 1:
+    case ESP_MOTH_DUST_LEFT:
         g_esp_cur_slot->sub_phase = 3;
         g_esp_cur_slot->rot_x = 0x400;
         g_esp_cur_slot->rot_y = 0x800;
         g_esp_cur_slot->rot_z = 0;
         break;
-    case 2:
+    case ESP_MOTH_DUST_RIGHT:
         g_esp_cur_slot->sub_phase = 3;
         g_esp_cur_slot->rot_x = 0xC00;
         g_esp_cur_slot->rot_y = 0x800;

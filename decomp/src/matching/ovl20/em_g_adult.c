@@ -1188,6 +1188,83 @@ void g_adult_idle_think(void *arg0) {
     (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
 }
 
+enum GAdultAnimStep {
+    G_ADULT_ANIM_INIT = 0,
+    G_ADULT_ANIM_STEP = 1
+};
+
+enum GAdultSwipeStep {
+    G_ADULT_SWIPE_INIT     = 0,
+    G_ADULT_SWIPE_SWING    = 1,
+    G_ADULT_SWIPE_COOLDOWN = 2
+};
+
+enum GAdultSpitStep {
+    G_ADULT_SPIT_INIT = 0,
+    G_ADULT_SPIT_LOOP = 1,
+    G_ADULT_SPIT_END  = 2
+};
+
+enum GAdultEmergeStep {
+    G_ADULT_EMERGE_SETUP      = 0,
+    G_ADULT_EMERGE_PAUSE      = 1,
+    G_ADULT_EMERGE_TWITCH     = 2,
+    G_ADULT_EMERGE_SWELL      = 3,
+    G_ADULT_EMERGE_BURST_ANIM = 4,
+    G_ADULT_EMERGE_FINISH     = 5
+};
+
+enum GAdultBloodSprayStep {
+    G_ADULT_BLOOD_IDLE = 0,
+    G_ADULT_BLOOD_INIT = 1,
+    G_ADULT_BLOOD_EMIT = 2
+};
+
+enum GAdultArmSeverStep {
+    G_ADULT_SEVER_INIT        = 0,
+    G_ADULT_SEVER_RECOIL      = 1,
+    G_ADULT_SEVER_THRASH      = 2,
+    G_ADULT_SEVER_REGROW_INIT = 3,
+    G_ADULT_SEVER_REGROW_ANIM = 4,
+    G_ADULT_SEVER_RECOVER     = 5
+};
+
+enum GAdultSeveredArmStep {
+    G_ADULT_ARM_GIB_INIT        = 0,
+    G_ADULT_ARM_GIB_FALL_BOUNCE = 1,
+    G_ADULT_ARM_GIB_MELT_INIT   = 2,
+    G_ADULT_ARM_GIB_MELT_SHRINK = 3,
+    G_ADULT_ARM_GIB_FADE_INIT   = 4,
+    G_ADULT_ARM_GIB_FADE_OUT    = 5,
+    G_ADULT_ARM_REGROW_SETUP    = 6,
+    G_ADULT_ARM_REGROW_WAIT     = 7,
+    G_ADULT_ARM_REGROW_GROW     = 8,
+    G_ADULT_ARM_REGROW_DONE     = 9
+};
+
+enum GAdultHeavyFlinchStep {
+    G_ADULT_HEAVY_FLINCH_INIT    = 0,
+    G_ADULT_HEAVY_FLINCH_STAGGER = 1,
+    G_ADULT_HEAVY_FLINCH_ROAR    = 2
+};
+
+enum GAdultDieMeltStep {
+    G_ADULT_DIE_INIT          = 0,
+    G_ADULT_DIE_COLLAPSE      = 1,
+    G_ADULT_DIE_MELT_BODY     = 2,
+    G_ADULT_DIE_SPAWN_EMBRYOS = 3,
+    G_ADULT_DIE_CORPSE_PULSE  = 4,
+    G_ADULT_DIE_DONE          = 5
+};
+
+enum GAdultPlayerSlamStep {
+    G_ADULT_PL_SLAM_INIT       = 0,
+    G_ADULT_PL_SLAM_SLIDE_FAST = 1,
+    G_ADULT_PL_SLAM_LAND_INIT  = 2,
+    G_ADULT_PL_SLAM_SLIDE_SLOW = 3,
+    G_ADULT_PL_SLAM_RECOVER    = 4
+};
+
 void g_adult_idle_exec(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8();
     extern s32 skelanim_step_euler_keyframe();
@@ -1195,13 +1272,13 @@ void g_adult_idle_exec(void *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
-    case 0:
+    switch (temp_v1) {
+    case G_ADULT_ANIM_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((actor_rand_u8() & 0x1F) << 0x10) + 0x3F00);
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
-        
-    case 1:
+
+    case G_ADULT_ANIM_STEP:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         return;
     }
@@ -1254,11 +1331,11 @@ void g_adult_walk_exec(void *arg0, s32 arg1, s32 arg2) {
     extern GAdultWalkGameState g_game_state;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
-    case 0:
+    case G_ADULT_ANIM_INIT:
         *(s32 *)((u8 *)arg0 + 0x1E8) = 0x01003F00;
         *(u8 *)((u8 *)arg0 + 6) = 1;
         *(u8 *)((u8 *)arg0 + 0x25C) &= 0xFD;
-    case 1:
+    case G_ADULT_ANIM_STEP:
         if (*(s16 *)((u8 *)arg0 + 0x1E0) >= 0x10) {
             actor_turn_toward_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), 8);
         }
@@ -1297,14 +1374,14 @@ void g_adult_turn_around_exec(void *arg0, s32 arg1, s32 arg2) {
     }
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case G_ADULT_ANIM_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x08001F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x2B6))) = 0;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 2);
         (*(u16 *)((s8 *)(arg0) + (0x2BA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2BA))) | 0x2000);
 
-    case 1:
+    case G_ADULT_ANIM_STEP:
         actor_turn_toward_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, -0x20);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
@@ -1347,13 +1424,13 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
     arg0->swipe_cooldown = 0xF;
 
     switch (arg0->routine_word.b.b2) {
-    case 0:
+    case G_ADULT_SWIPE_INIT:
         arg0->anim_state.w = 0x04003F00;
         arg0->routine_word.b.b2 = 1;
         arg0->ai_timer = 0;
         arg0->aux_counter = 0;
         arg0->ik_flg |= 2;
-    case 1:
+    case G_ADULT_SWIPE_SWING:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             arg0->routine_word.w = 0x01010000;
@@ -1416,7 +1493,7 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case G_ADULT_SWIPE_COOLDOWN:
         arg0->swipe_cooldown = 0x1E;
         break;
     }
@@ -1434,13 +1511,13 @@ void g_adult_step_start_exec(void *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
-    case 0:
+    switch (temp_v1) {
+    case G_ADULT_ANIM_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02003F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 2);
-        
-    case 1:
+
+    case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
@@ -1462,13 +1539,13 @@ void g_adult_step_end_exec(void *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
-    case 0:
+    switch (temp_v1) {
+    case G_ADULT_ANIM_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x03003F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
-        
-    case 1:
+
+    case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
@@ -1502,7 +1579,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
     }
 
     switch (arg0->st.b.routine_2) {
-    case 0:
+    case G_ADULT_SPIT_INIT:
         arg0->anim_state.w = 0x05003F00;
         arg0->st.b.routine_2 = 1;
         if (!(arg0->arm_flags & 0x400)) {
@@ -1519,7 +1596,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
         sp->type_flags = 2;
         arg0->ai_timer = 0x78;
         arg0->ik_flg |= 2;
-    case 1:
+    case G_ADULT_SPIT_LOOP:
         if (arg0->ai_timer == 0x64 && g_game_state.enemy_count < 5) {
             sp = em_mgr_spawn_enemy(0x27);
             p = &arg0->parts[4];
@@ -1564,7 +1641,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case G_ADULT_SPIT_END:
         break;
     }
 }
@@ -1582,14 +1659,14 @@ void g_adult_roar_exec(void *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
-    case 0:
+    switch (temp_v1) {
+    case G_ADULT_ANIM_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x0A003F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s8 *)((s8 *)(arg0) + (0x2B8))) = (s8) (((u32) (actor_rand_u8() & 0xFF) >> 1) + 0x78);
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
-        
-    case 1:
+
+    case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
@@ -1621,7 +1698,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     GAdultPart *p;
 
     switch (arg0->state.bytes.step) {
-    case 0: {
+    case G_ADULT_EMERGE_SETUP: {
         GAdultPart *base;
         arg0->anim_cmd.word = 0x0C000700;
         arg0->timer_a.u = 0;
@@ -1654,7 +1731,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
         p[1].tint_rgb.s = 0x608060;
         break;
     }
-    case 1:
+    case G_ADULT_EMERGE_PAUSE:
         arg0->step_cnt_b.s -= 1;
         if (arg0->step_cnt_b.s == -1) {
             arg0->state.bytes.step = 2;
@@ -1663,7 +1740,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
             g_g_adult_eye_uv_target_y = 0xF - (u32)(actor_rand_u8() & 0xFF) % 30U;
         }
         break;
-    case 2:
+    case G_ADULT_EMERGE_TWITCH:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             arg0->state.bytes.step = 1;
             arg0->step_cnt_b.u = (actor_rand_u8() & 7) + 7;
@@ -1678,7 +1755,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 3:
+    case G_ADULT_EMERGE_SWELL:
         arg0->anim_cmd.bytes.flags = 0x30;
         arg0->timer_a.u += 1;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
@@ -1688,7 +1765,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
             arg0->anim_cmd.word = 0x0D003F00;
         }
         break;
-    case 4:
+    case G_ADULT_EMERGE_BURST_ANIM:
         arg0->timer_a.u += 1;
         arg0->state.bytes.step += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         if (arg0->timer_a.u & 0x10) {
@@ -1696,7 +1773,7 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
             g_g_adult_eye_uv_target_y = 0xF - (u32)(actor_rand_u8() & 0xFF) % 30U;
         }
         break;
-    case 5: {
+    case G_ADULT_EMERGE_FINISH: {
         GAdultPart *base;
         s16 *pulse_ptr = &arg0->parts[1].morph->pulse_weight.s;
         *pulse_ptr = 0;
@@ -1998,14 +2075,14 @@ void g_adult_backstep_exec(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = *(u8 *)((s8 *)arg0 + 6);
     switch (temp_v1) {
-    case 0:
+    case G_ADULT_ANIM_INIT:
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x01003F00;
         *(u8 *)((s8 *)arg0 + 6) = 1U;
         *(u8 *)((s8 *)arg0 + 0x25C) &= 0xFD;
         *(u16 *)((s8 *)arg0 + 0x1F4) = (actor_rand_u8() & 0x1F) + 0x82;
         *(s16 *)((s8 *)arg0 + 0x1E0) = 0xA;
         *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
-    case 1:
+    case G_ADULT_ANIM_STEP:
         if (*(s16 *)((s8 *)arg0 + 0x1E0) >= 0x10) {
             actor_turn_toward_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 4);
         }
@@ -2206,13 +2283,13 @@ void g_adult_update_blood_spray(GAdultDeathActor *arg0) {
     s16 ang;
 
     switch (arg0->acid_timer) {
-    case 0:
+    case G_ADULT_BLOOD_IDLE:
         break;
-    case 1:
+    case G_ADULT_BLOOD_INIT:
         arg0->acid_timer = 2;
         arg0->death_phase = 0;
         arg0->death_timer = actor_atan2_xz((s16)arg0->pos_x, (s16)arg0->pos_z, (s16)g_game_state.pl_pos_x, (s16)g_game_state.pl_pos_z);
-    case 2:
+    case G_ADULT_BLOOD_EMIT:
         v1.vx = 0;
         ang = arg0->death_timer;
         v1.vy = ang;
@@ -2390,7 +2467,7 @@ void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
 
     arg0->flinch_timer.u |= 0x52;
     switch (arg0->state.bytes.step) {
-    case 0: {
+    case G_ADULT_SEVER_INIT: {
         GAdultPart *p = arg0->parts;
         arg0->anim_cmd.word = 0x02001F00;
         arg0->state.bytes.step = 1;
@@ -2399,7 +2476,7 @@ void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
         arg0->col_flags &= 0xFD;
         arg0->ai_flags |= 0x200;
     }
-    case 1:
+    case G_ADULT_SEVER_RECOIL:
         if (arg0->anim_cmd.bytes.frame == 0x23) {
             pad_rumble_add_large(8, 0x96, 0);
         }
@@ -2420,7 +2497,7 @@ void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
             gte_mul_matrix0_asm(p[1].world_mtx, p[9].local.raw, p[9].world_mtx);
         }
         break;
-    case 2:
+    case G_ADULT_SEVER_THRASH:
         if ((s8)(--arg0->step_cnt_b.s) == -1) {
             arg0->step_cnt_b.u = (actor_rand_u8() & 1) + 1;
             arg0->timer_b.s = 0x20 - (actor_rand_u8() & 0x3F);
@@ -2448,16 +2525,16 @@ void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x91000, (s16)(arg0->rot_y.u - 0x400), p[1].world_mtx, &sp10);
         }
         break;
-    case 3:
+    case G_ADULT_SEVER_REGROW_INIT:
         arg0->anim_cmd.word = 0x0B001F00;
         arg0->state.bytes.step = 4;
-    case 4:
+    case G_ADULT_SEVER_REGROW_ANIM:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             arg0->state.bytes.step = 5;
             arg0->anim_cmd.word = 0x03001F00;
         }
         break;
-    case 5:
+    case G_ADULT_SEVER_RECOVER:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             arg0->state.word = 0x01010000;
             arg0->arm_hp = 6;
@@ -2491,7 +2568,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
         s32 *pos = arg1->world_mat.t;
         p = &arg0->parts[1];
         switch (arg1->stain_a0) {
-        case 0:
+        case G_ADULT_ARM_GIB_INIT:
             arg1->stain_a0 = 1;
             arg1->gib_vel_y = 0x64;
             arg1->gib_bounce_cnt = 4;
@@ -2500,7 +2577,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
             sv.vy = arg1->ofs_y_lo - ((actor_rand_u8() & 0x7F) - 0x40);
             sv.vz = arg1->ofs_z_lo - ((actor_rand_u8() & 0x7F) - 0x40);
             esp_spawn_basic(0x91F40, arg0->cdir_y - 0x400, &p->world_mat, &sv);
-        case 1:
+        case G_ADULT_ARM_GIB_FALL_BOUNCE:
             if (++arg1->gib_state < 0x5A && !(arg1->gib_state & 3)) {
                 sv.vx = arg1->ofs_x_lo - ((actor_rand_u8() & 0x7F) - 0x40);
                 sv.vy = arg1->ofs_y_lo - ((actor_rand_u8() & 0x7F) - 0x40);
@@ -2526,7 +2603,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 }
             }
             break;
-        case 2:
+        case G_ADULT_ARM_GIB_MELT_INIT:
             arg1->stain_a0 = 3;
             for (i = 4; i != 0; i--) {
                 p = &arg1[i] - 1;
@@ -2536,7 +2613,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 p->scale_z = 0x1000;
             }
             arg1->gib_vel_y = 0;
-        case 3:
+        case G_ADULT_ARM_GIB_MELT_SHRINK:
             arg1->gib_vel_y++;
             pos[1] += 2;
             for (i = 4; i != 0; i--) {
@@ -2557,7 +2634,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 arg1->stain_a0 = 4;
             }
             break;
-        case 4:
+        case G_ADULT_ARM_GIB_FADE_INIT:
             for (i = 4; i != 0; i--) {
                 p = &arg1[i] - 1;
                 mirror_post_pass_noop(&p->part_id, 1);
@@ -2565,7 +2642,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 p->tint_color.w -= 0x2000;
             }
             arg1->stain_a0 = 5;
-        case 5:
+        case G_ADULT_ARM_GIB_FADE_OUT:
             if (arg1->tint_color.b.b3 != 0) {
                 for (i = 4; i != 0; i--) {
                     p = &arg1[i] - 1;
@@ -2581,7 +2658,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 arg1->stain_a0 = 6;
             }
             break;
-        case 6:
+        case G_ADULT_ARM_REGROW_SETUP:
             for (i = 4; i != 0; i--) {
                 p = &arg1[i] - 1;
                 p->part_id &= ~2;
@@ -2599,7 +2676,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
             }
             arg1->stain_a0 = 7;
             arg1->gib_vel_y = 0;
-        case 7:
+        case G_ADULT_ARM_REGROW_WAIT:
             if (arg1->gib_vel_y == 0xFF) {
                 arg1->stain_a0 = 8;
                 arg1->gib_bounce_cnt = 4;
@@ -2608,7 +2685,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 arg1->gib_timer = 0;
             }
             break;
-        case 8:
+        case G_ADULT_ARM_REGROW_GROW:
             if (!(++arg1->gib_vel_y & 3)) {
                 sv.vx = 0x80 - (actor_rand_u8() & 0xFF);
                 sv.vy = 0x80 - (actor_rand_u8() & 0xFF);
@@ -2640,7 +2717,7 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 }
             }
             break;
-        case 9:
+        case G_ADULT_ARM_REGROW_DONE:
             break;
         }
     }
@@ -2658,7 +2735,7 @@ void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
 
     arg0->damage_stage |= 0x82;
     switch (arg0->routine_word.b.b2) {
-    case 0:
+    case G_ADULT_ANIM_INIT:
         p = arg0->parts;
         arg0->anim_state = 0x06000700;
         arg0->routine_word.b.b2 = 1;
@@ -2667,7 +2744,7 @@ void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
         arg0->cdir_y += p->rot_y;
         p->rot_y = 0;
         arg0->arm_flags |= 0x1000;
-    case 1:
+    case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             arg0->routine_word.w = 0x01010000;
@@ -2698,7 +2775,7 @@ void g_adult_damage_flinch_heavy(GAdultWork *arg0, s32 arg1, s32 arg2) {
 
     arg0->flinch_timer.u |= 0x82;
     switch (arg0->state.bytes.step) {
-    case 0: {
+    case G_ADULT_HEAVY_FLINCH_INIT: {
         GAdultPart *p = arg0->parts;
         arg0->state.bytes.step = 1;
         arg0->anim_cmd.word = 0x06000700;
@@ -2710,7 +2787,7 @@ void g_adult_damage_flinch_heavy(GAdultWork *arg0, s32 arg1, s32 arg2) {
         }
         arg0->ai_flags |= 0x1000;
     }
-    case 1:
+    case G_ADULT_HEAVY_FLINCH_STAGGER:
         if (arg0->state.bytes.sub.u == 0xE) {
             if (!(arg0->anim_cmd.bytes.frame & 3)) {
                 g_adult_spawn_spark_fx(arg0, 0);
@@ -2736,7 +2813,7 @@ void g_adult_damage_flinch_heavy(GAdultWork *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
-    case 2:
+    case G_ADULT_HEAVY_FLINCH_ROAR:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             arg0->state.word = 0x01010000;
@@ -2779,7 +2856,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
     s32 cnt;
 
     switch (arg0->state.bytes.step) {
-    case 0:
+    case G_ADULT_DIE_INIT:
         actor_set_defeated_flag(arg0);
         arg0->anim_cmd.word = 0x07003F00;
         if (arg0->ai_flags & 0x200) {
@@ -2815,7 +2892,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
             g_adult_spawn_fire_fx(arg0);
         }
         arg0->ai_flags |= 0x4000;
-    case 1:
+    case G_ADULT_DIE_COLLAPSE:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x40) != 0) {
             s32 i;
@@ -2849,7 +2926,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_large(8, 0x96, 5);
         }
         break;
-    case 2:
+    case G_ADULT_DIE_MELT_BODY:
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x40);
         if (arg0->col_cyl[0].width_x.u >= 0x12DU) {
             arg0->col_cyl[0].width_x.u -= 6;
@@ -2944,7 +3021,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
             g_g_adult_eye_uv_target_y = 0xF - ((actor_rand_u8() & 0xFF) % 30U);
         }
         break;
-    case 3: {
+    case G_ADULT_DIE_SPAWN_EMBRYOS: {
         s32 n;
         s16 cnt16;
         u16 tmp;
@@ -2980,7 +3057,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
         g_g_adult_eye_uv_target_y = 0xA;
         arg0->timer_b.u = tmp;
     }
-    case 4: {
+    case G_ADULT_DIE_CORPSE_PULSE: {
         u8 idx;
         p = &arg0->parts[1];
         if (arg0->step_cnt_a.s == 0) {
@@ -3004,7 +3081,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    case 5:
+    case G_ADULT_DIE_DONE:
         break;
     }
 }
@@ -3036,7 +3113,7 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case G_ADULT_ANIM_INIT:
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (5))) << 0x18) + 0x300);
         g_game_state.status_flg |= 0x40;
@@ -3048,7 +3125,7 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_sfx_3d(0x04010001, (unsigned char *)(arg0) + 0x28);
         }
 
-    case 1:
+    case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
@@ -3067,7 +3144,7 @@ void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
     extern GAdultEndGameState g_game_state;
 
     switch (*((u8 *)arg0 + 6)) {
-    case 0:
+    case G_ADULT_PL_SLAM_INIT:
         arg0->anim_state = 0x01060300;
         *((u8 *)arg0 + 6) = 1;
         arg0->move_spd = 800;
@@ -3075,24 +3152,24 @@ void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
         g_game_state.status_flg |= 0x40;
         arg0->ik_flg = 1;
         arg0->invuln_timer |= 0x80;
-    case 1:
+    case G_ADULT_PL_SLAM_SLIDE_FAST:
         *((u8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_spd -= 150;
         if (arg0->move_spd < 300) {
             arg0->move_spd = 300;
         }
         break;
-    case 2:
+    case G_ADULT_PL_SLAM_LAND_INIT:
         arg0->anim_state = 0x02000300;
         *((u8 *)arg0 + 6) = 3;
-    case 3:
+    case G_ADULT_PL_SLAM_SLIDE_SLOW:
         *((u8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_spd -= 20;
         if (arg0->move_spd < 0) {
             arg0->move_spd = 0;
         }
         break;
-    case 4:
+    case G_ADULT_PL_SLAM_RECOVER:
         arg0->routine_word = 0x01000000;
         arg0->ik_flg = 1;
         arg0->invuln_timer &= 0x7F;

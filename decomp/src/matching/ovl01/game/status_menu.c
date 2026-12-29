@@ -686,6 +686,13 @@ void statmenu_free_file_textures(void) {
     g_stat_work_substate = 2;
 }
 
+enum StatMenuTopBarTab {
+    STATMENU_TOPBAR_MODE5 = 0,
+    STATMENU_TOPBAR_MODE4 = 1,
+    STATMENU_TOPBAR_MODE3 = 2,
+    STATMENU_TOPBAR_EXIT  = 3
+};
+
 void statmenu_handle_top_bar(void) {
     extern StatMenuTopBarGameView g_game_state;
     extern StatMenuTopBarWorkView g_stat_work;
@@ -713,9 +720,9 @@ void statmenu_handle_top_bar(void) {
     }
     if (g->pad_trg & 0x1000) {
         switch (p->top_bar_idx) {
-        case 0:
-        case 1:
-        case 2:
+        case STATMENU_TOPBAR_MODE5:
+        case STATMENU_TOPBAR_MODE4:
+        case STATMENU_TOPBAR_MODE3:
             p->menu_mode = 5 - p->top_bar_idx;
             p->grid_state = 0;
             p->action_step = 0;
@@ -726,7 +733,7 @@ void statmenu_handle_top_bar(void) {
             p->cursor_slot = 0;
             sndmgr_queue_sfx_3d(0x04060000, 0);
             break;
-        case 3:
+        case STATMENU_TOPBAR_EXIT:
             p->menu_mode = 0;
             sndmgr_queue_sfx_3d(0x04050000, 0);
             break;
@@ -744,6 +751,21 @@ void statmenu_handle_top_bar(void) {
     }
 }
 
+enum StatMenuGridState {
+    STATMENU_GRID_SELECT_SLOT         = 0,
+    STATMENU_GRID_SUBMENU_SELECT      = 1,
+    STATMENU_GRID_SUBMENU_EXEC        = 2,
+    STATMENU_GRID_SUBMENU_OPEN_SLIDE  = 3,
+    STATMENU_GRID_SUBMENU_CLOSE_SLIDE = 4
+};
+
+enum StatMenuActionStep {
+    STATMENU_ACTION_TOGGLE_AUTO  = 0,
+    STATMENU_ACTION_COMBINE      = 1,
+    STATMENU_ACTION_CHECK        = 2,
+    STATMENU_ACTION_USE_OR_EQUIP = 3
+};
+
 void statmenu_handle_item_grid(void) {
     extern s32 bitflag_test(void *, s32);
     extern void statcore_draw_item_name(s32, s32, s32, u8);
@@ -757,7 +779,7 @@ void statmenu_handle_item_grid(void) {
     s32 old_c;
 
     switch (m->grid_state) {
-        case 0:
+        case STATMENU_GRID_SELECT_SLOT:
             old_c = m->cursor_slot;
             m->can_close = 1;
             if (g_game_state.sys_flags < 0) {
@@ -832,7 +854,7 @@ void statmenu_handle_item_grid(void) {
 case0_end:
             statcore_draw_item_name(0x10, 0xAF, 2, g->inv[m->cursor_slot].id);
             break;
-        case 1:
+        case STATMENU_GRID_SUBMENU_SELECT:
             m->can_close = 1;
             if (g_game_state.sys_flags < 0) {
                 if (g_statmenu_action_menu_open != 0) {
@@ -883,10 +905,10 @@ case0_end:
             }
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
-        case 2:
+        case STATMENU_GRID_SUBMENU_EXEC:
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             switch (m->action_step) {
-                case 0: {
+                case STATMENU_ACTION_TOGGLE_AUTO: {
                     s32 v;
                     if (bitflag_test(&g_common_flags, 0x7E) != 0) {
                         bitflag_clear(&g_common_flags, 0x7E);
@@ -901,18 +923,18 @@ case0_end:
                     m->action_step = 0;
                     break;
                 }
-                case 1:
+                case STATMENU_ACTION_COMBINE:
                     statsub_handle_combine_item();
                     break;
-                case 2:
+                case STATMENU_ACTION_CHECK:
                     statsub_handle_check_item();
                     break;
-                case 3:
+                case STATMENU_ACTION_USE_OR_EQUIP:
                     statmenu_handle_use_or_equip();
                     break;
             }
             break;
-        case 3:
+        case STATMENU_GRID_SUBMENU_OPEN_SLIDE:
             if (m->action_step++ >= 4U) {
                 m->grid_state = 1;
                 m->action_step = 0;
@@ -920,7 +942,7 @@ case0_end:
             m->submenu_slide_x -= 0xD;
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
-        case 4:
+        case STATMENU_GRID_SUBMENU_CLOSE_SLIDE:
             if (m->action_step++ >= 4U) {
                 m->grid_state = 0;
                 m->action_step = 0;
@@ -931,6 +953,26 @@ case0_end:
     }
     statdraw_render_primary_cursor(g->inv[m->cursor_slot].flag);
 }
+
+enum StatMenuUseStep {
+    STATMENU_USE_EVALUATE_ITEM    = 0,
+    STATMENU_USE_WAIT_MSG         = 1,
+    STATMENU_USE_CONSUME_SLOT     = 2,
+    STATMENU_USE_TRIGGER_KEY_ITEM = 3,
+    STATMENU_USE_WAIT_HEAL_FX     = 4
+};
+
+enum StatMenuRecoveryItemId {
+    STATMENU_ITEM_FIRST_AID_SPRAY = 35,
+    STATMENU_ITEM_GREEN_HERB      = 38,
+    STATMENU_ITEM_BLUE_HERB       = 40,
+    STATMENU_ITEM_MIX_GG          = 41,
+    STATMENU_ITEM_MIX_GR          = 42,
+    STATMENU_ITEM_MIX_GB          = 43,
+    STATMENU_ITEM_MIX_GGG         = 44,
+    STATMENU_ITEM_MIX_GGB         = 45,
+    STATMENU_ITEM_MIX_GRB         = 46
+};
 
 void statmenu_handle_use_or_equip(void) {
     extern s32 bitflag_test(void *, u32);
@@ -956,43 +998,43 @@ void statmenu_handle_use_or_equip(void) {
     }
 
     switch (bf->use_step) {
-        case 0:
+        case STATMENU_USE_EVALUATE_ITEM:
             if (g->slots[bf->cursor_slot].id < 30) {
                 msg_open_dialogue(0x00AF0010, 0xE400, 5, 0);
                 bf->use_step = 1;
                 break;
             }
             switch (g->slots[bf->cursor_slot].id) {
-                case 35:
+                case STATMENU_ITEM_FIRST_AID_SPRAY:
                     g->spray_use_count++;
                     bf->pending_heal_hp = g->pl_max_hp;
                 m1_f62:
                     bf->heal_fx_type = 1;
                     break;
-                case 38:
+                case STATMENU_ITEM_GREEN_HERB:
                     bf->pending_heal_hp = g->pl_max_hp >> 2;
                     goto m1_f62;
-                case 40:
+                case STATMENU_ITEM_BLUE_HERB:
                     bf->pending_heal_hp = 0;
                     g->pl_poison_timer = 0;
                     bf->heal_fx_type = 2;
                     break;
-                case 41:
+                case STATMENU_ITEM_MIX_GG:
                     bf->pending_heal_hp = g->pl_max_hp >> 1;
                     goto m1_f62;
-                case 42:
+                case STATMENU_ITEM_MIX_GR:
                     bf->pending_heal_hp = g->pl_max_hp;
                     goto m1_f62;
-                case 43:
+                case STATMENU_ITEM_MIX_GB:
                     heal = g->pl_max_hp >> 2;
                     goto m3;
-                case 44:
+                case STATMENU_ITEM_MIX_GGG:
                     bf->pending_heal_hp = g->pl_max_hp;
                     goto m1_f62;
-                case 45:
+                case STATMENU_ITEM_MIX_GGB:
                     heal = g->pl_max_hp >> 1;
                     goto m3;
-                case 46:
+                case STATMENU_ITEM_MIX_GRB:
                     heal = g->pl_max_hp;
                 m3:
                     do { bf->pending_heal_hp = heal; } while (0);
@@ -1012,13 +1054,13 @@ void statmenu_handle_use_or_equip(void) {
                 bf->use_step = 1;
             }
             break;
-        case 1:
+        case STATMENU_USE_WAIT_MSG:
             if (!(g_msg_work.msg_status_flags & 0x80)) {
                 bf->grid_state = 4;
                 bf->action_step = 0;
             }
             break;
-        case 2:
+        case STATMENU_USE_CONSUME_SLOT:
             statcore_set_inv_slot(bf->cursor_slot, 0, 0, 0);
             { u32 c = bf->cursor_slot; statmenu_clear_inv_icon_tile((c >> 1) + c); }
             bf->action_step = 1;
@@ -1026,11 +1068,11 @@ void statmenu_handle_use_or_equip(void) {
             bf->sub_step_b = 0;
             bf->sub_step_a = 0;
             break;
-        case 3:
+        case STATMENU_USE_TRIGGER_KEY_ITEM:
             g->used_key_item_id = g->slots[bf->cursor_slot].id;
             bf->menu_mode = 0;
             break;
-        case 4:
+        case STATMENU_USE_WAIT_HEAL_FX:
             if (bf->heal_fx_type == 0) {
                 bf->use_step = 2;
                 g->pl_status_flags &= ~0x1000;

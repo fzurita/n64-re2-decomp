@@ -91,6 +91,18 @@ void jdapi_set_marker_processor(JpegMarkerCtx *arg0, s32 arg1, s32 arg2) {
     arg0->err->error_exit();
 }
 
+typedef enum JpegComponentCount {
+    JPEG_COMPONENTS_GRAYSCALE = 1,
+    JPEG_COMPONENTS_TRICOLOR  = 3,
+    JPEG_COMPONENTS_QUAD      = 4
+} JpegComponentCount;
+
+typedef enum JpegAdobeTransform {
+    JPEG_ADOBE_XFORM_NONE  = 0,
+    JPEG_ADOBE_XFORM_YCBCR = 1,
+    JPEG_ADOBE_XFORM_YCCK  = 2
+} JpegAdobeTransform;
+
 #define JPEG_INTERNALS
 GLOBAL void
 default_decompress_parms (j_decompress_ptr cinfo)
@@ -99,20 +111,20 @@ default_decompress_parms (j_decompress_ptr cinfo)
   /* (Wish JPEG committee had provided a real way to specify this...) */
   /* Note application may override our guesses. */
   switch (cinfo->num_components) {
-  case 1:
+  case JPEG_COMPONENTS_GRAYSCALE:
     cinfo->jpeg_color_space = JCS_GRAYSCALE;
     cinfo->out_color_space = JCS_GRAYSCALE;
     break;
     
-  case 3:
+  case JPEG_COMPONENTS_TRICOLOR:
     if (cinfo->saw_JFIF_marker) {
       cinfo->jpeg_color_space = JCS_YCbCr; /* JFIF implies YCbCr */
     } else if (cinfo->saw_Adobe_marker) {
       switch (cinfo->Adobe_transform) {
-      case 0:
+      case JPEG_ADOBE_XFORM_NONE:
 	cinfo->jpeg_color_space = JCS_RGB;
 	break;
-      case 1:
+      case JPEG_ADOBE_XFORM_YCBCR:
 	cinfo->jpeg_color_space = JCS_YCbCr;
 	break;
       default:
@@ -139,13 +151,13 @@ default_decompress_parms (j_decompress_ptr cinfo)
     cinfo->out_color_space = JCS_RGB;
     break;
     
-  case 4:
+  case JPEG_COMPONENTS_QUAD:
     if (cinfo->saw_Adobe_marker) {
       switch (cinfo->Adobe_transform) {
-      case 0:
+      case JPEG_ADOBE_XFORM_NONE:
 	cinfo->jpeg_color_space = JCS_CMYK;
 	break;
-      case 2:
+      case JPEG_ADOBE_XFORM_YCCK:
 	cinfo->jpeg_color_space = JCS_YCCK;
 	break;
       default:
@@ -200,11 +212,11 @@ s32 jdapi_read_header(void *arg0, s32 arg1) {
     }
     temp_v0 = (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (4)))(arg0);
     switch (temp_v0) {
-    case 0:
+    case JPEG_HEADER_OK:
         default_decompress_parms(arg0);
         (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xCA;
         break;
-    case 1:
+    case JPEG_HEADER_TABLES_ONLY:
         if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x54))) != 0) {
             (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x33;
             (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
@@ -215,7 +227,7 @@ s32 jdapi_read_header(void *arg0, s32 arg1) {
         }
         (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xC8;
         break;
-    case 2:
+    case JPEG_SUSPENDED:
         break;
     }
     return temp_v0;
@@ -338,13 +350,13 @@ s32 jdapi_finish_decompress(void *arg0) {
     }
     if (*(s32 *)((s8 *)(*(s32 **)((s8 *)arg0 + 0x164)) + 0xC) == 0) {
         switch ((*(s32 (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x174)) + 4))(arg0)) {
-        case 0:
+        case JPEG_HEADER_OK:
             *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0x1D;
             (*(void (**)(void *))(*(s32 **)arg0))(arg0);
             break;
-        case 1:
+        case JPEG_HEADER_TABLES_ONLY:
             break;
-        case 2:
+        case JPEG_SUSPENDED:
             return 0;
         }
     }

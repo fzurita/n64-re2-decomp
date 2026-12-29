@@ -2,6 +2,30 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum SaveUiScreenMode {
+    SAVEUI_SCREEN_IDLE = 0,
+    SAVEUI_SCREEN_MODE_SELECT = 1,
+    SAVEUI_SCREEN_DEVICE_SELECT = 2,
+    SAVEUI_SCREEN_STATUS_MSG = 3,
+    SAVEUI_SCREEN_TRANSITION_A = 4,
+    SAVEUI_SCREEN_TRANSITION_B = 5,
+    SAVEUI_SCREEN_SLOT_LIST_INIT = 6,
+    SAVEUI_SCREEN_SLOT_LIST_IDLE = 7,
+    SAVEUI_SCREEN_SLOT_LIST_MOVE = 8,
+    SAVEUI_SCREEN_SLOT_TYPEWRITER = 9,
+    SAVEUI_SCREEN_SLOT_LIST_ACTION = 10,
+    SAVEUI_SCREEN_WAIT_IO = 11,
+    SAVEUI_SCREEN_FORMAT_CONFIRM = 12,
+    SAVEUI_SCREEN_FORMAT_EXEC = 13,
+    SAVEUI_SCREEN_SLOT_CONFIRM_HOLD = 14,
+    SAVEUI_SCREEN_SLOT_CONFIRM_PROMPT = 15,
+    SAVEUI_SCREEN_SLOT_SCROLL_DOWN = 16,
+    SAVEUI_SCREEN_SLOT_SCROLL_UP = 17,
+    SAVEUI_SCREEN_EXIT_PREP = 18,
+    SAVEUI_SCREEN_EXIT_DONE = 19,
+    SAVEUI_SCREEN_CANCEL_CONFIRM = 20
+} SaveUiScreenMode;
+
 typedef struct {
     u8 pad0[0xA];
     u8 player_id;
@@ -248,7 +272,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 fade_flag = 0;
 
     switch (arg0) {
-    case 2:
+    case SAVEUI_SCREEN_DEVICE_SELECT:
         if (arg1 == 0) {
             font_draw_encoded_str(saveui_get_text_center_x(5), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[5]], 0x4002);
             font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[0]], 0x4002);
@@ -260,20 +284,20 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         font_draw_encoded_str(saveui_get_text_center_x(3), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(3) - 0x10, arg2 * 0x18 + 0x60);
         break;
-    case 15:
+    case SAVEUI_SCREEN_SLOT_CONFIRM_PROMPT:
         font_draw_encoded_str(saveui_get_text_center_x(8), 0xB2, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[8]], 0x4012);
         font_draw_encoded_str(0x8B, 0xC4, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
         font_draw_encoded_str(0x8B, 0xD6, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
         saveui_draw_cursor(0x7B, arg2 * 0x12 + 0xC4);
         msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->selected_row * 0x14 + 0x38, 3, 0, &k_saveui_cursor_glyph_str, 0);
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 14:
-    case 16:
-    case 17:
+    case SAVEUI_SCREEN_SLOT_LIST_INIT:
+    case SAVEUI_SCREEN_SLOT_LIST_IDLE:
+    case SAVEUI_SCREEN_SLOT_LIST_MOVE:
+    case SAVEUI_SCREEN_SLOT_TYPEWRITER:
+    case SAVEUI_SCREEN_SLOT_LIST_ACTION:
+    case SAVEUI_SCREEN_SLOT_CONFIRM_HOLD:
+    case SAVEUI_SCREEN_SLOT_SCROLL_DOWN:
+    case SAVEUI_SCREEN_SLOT_SCROLL_UP:
         {
             u32 i;
             {
@@ -443,7 +467,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             }
         }
         break;
-    case 12:
+    case SAVEUI_SCREEN_FORMAT_CONFIRM:
         if (p->device_mode == 0) {
             font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
         } else {
@@ -454,12 +478,12 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         font_draw_encoded_str(saveui_get_text_center_x(13), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[13]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(13) - 0x10, arg2 * 0x18 + 0x60);
         break;
-    case 1:
+    case SAVEUI_SCREEN_MODE_SELECT:
         font_draw_encoded_str(saveui_get_text_center_x(15), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[14]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(15), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[15]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(15) - 0x10, arg2 * 0x18 + 0x60);
         break;
-    case 3:
+    case SAVEUI_SCREEN_STATUS_MSG:
         if (arg3 != 4) {
             if (g_saveui_work_ptr->device_mode == 0) {
                 font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
@@ -469,20 +493,20 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         font_draw_encoded_str(saveui_get_text_center_x(arg3 + 20), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[arg3 + 20]], 0x4012);
         break;
-    case 20:
+    case SAVEUI_SCREEN_CANCEL_CONFIRM:
         font_draw_encoded_str(saveui_get_text_center_x(18), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[18]], 0x4012);
         font_draw_encoded_str(saveui_get_text_center_x(18), 0x54, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[19]], 0x4012);
         font_draw_encoded_str(saveui_get_text_center_x(10), 0x74, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(10), 0x8C, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(10) - 0x10, arg2 * 0x18 + 0x74);
         break;
-    case 0:
-    case 4:
-    case 5:
-    case 11:
-    case 13:
-    case 18:
-    case 19:
+    case SAVEUI_SCREEN_IDLE:
+    case SAVEUI_SCREEN_TRANSITION_A:
+    case SAVEUI_SCREEN_TRANSITION_B:
+    case SAVEUI_SCREEN_WAIT_IO:
+    case SAVEUI_SCREEN_FORMAT_EXEC:
+    case SAVEUI_SCREEN_EXIT_PREP:
+    case SAVEUI_SCREEN_EXIT_DONE:
         break;
     }
 

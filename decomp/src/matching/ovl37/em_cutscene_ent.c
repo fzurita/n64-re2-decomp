@@ -54,27 +54,34 @@ s32 cutscene_ent_init(s32 arg0) {
     return temp_v0;
 }
 
+enum CutsceneAnimStep {
+    CUTSCENE_ANIM_START_BANK0_THEN_1 = 10,
+    CUTSCENE_ANIM_START_BANK1_THEN_0 = 11,
+    CUTSCENE_ANIM_PLAY_FIRST         = 12,
+    CUTSCENE_ANIM_PLAY_FINAL         = 13
+};
+
 void cutscene_ent_play_anim(CutsceneEntWork *arg0, s32 arg1, s32 arg2) {
     switch (arg0->routine_1) {
-    case 10:
+    case CUTSCENE_ANIM_START_BANK0_THEN_1:
         arg0->next_anim_bank = 1;
         arg0->anim_seq_cmd = 0x700;
         arg0->anim_slot_idx = 0;
         arg0->routine_1 = 12;
         goto c12;
-    case 11:
+    case CUTSCENE_ANIM_START_BANK1_THEN_0:
         arg0->anim_slot_idx = 1;
         arg0->anim_seq_cmd = 0x01000700;
         arg0->next_anim_bank = 0;
         arg0->routine_1 = 12;
-    case 12:
+    case CUTSCENE_ANIM_PLAY_FIRST:
     c12:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) == 0) {
             break;
         }
         arg0->routine_1 = 13;
         arg0->anim_seq_cmd = (arg0->next_anim_bank << 24) + 0x700;
-    case 13:
+    case CUTSCENE_ANIM_PLAY_FINAL:
     c13:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) != 0) {
             arg0->routine_0 = 2;

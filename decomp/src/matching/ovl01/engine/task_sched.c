@@ -115,6 +115,12 @@ void task_sched_init(void) {
     g_task_sched_ctx.slot1_flag = 0;
 }
 
+typedef enum TaskSlotState {
+    TASK_STATE_SLEEPING = 1,
+    TASK_STATE_SPAWNING = 2,
+    TASK_STATE_READY    = 4
+} TaskSlotState;
+
 void task_sched_tick(void) {
     extern TaskSchedTickCtx g_task_sched_ctx;
 
@@ -127,7 +133,7 @@ void task_sched_tick(void) {
         }
         g_task_sched_ctx.cur = &g_task_sched_ctx.thr[i];
         switch (g_task_sched_ctx.cur->state) {
-        case 2: {
+        case TASK_STATE_SPAWNING: {
             s32 mask = os_disable_interrupts();
             TaskSlot *t0 = g_task_sched_ctx.cur;
             TaskSlot *t1 = g_task_sched_ctx.cur;
@@ -139,12 +145,12 @@ void task_sched_tick(void) {
             osCreateThread(g_task_sched_ctx.cur->thread, id, entry, NULL, stack, pri);
             os_enable_interrupts(mask);
         }
-        case 4:
+        case TASK_STATE_READY:
             g_task_sched_ctx.cur->state = 0x7F;
             osStartThread(g_task_sched_ctx.cur->thread);
             osRecvMesg(&g_tasksched_yield_mq, &msg, 1);
             break;
-        case 1:
+        case TASK_STATE_SLEEPING:
             if (--g_task_sched_ctx.cur->sleep_ticks <= 0) {
                 g_task_sched_ctx.cur->state = 0x7F;
                 osStartThread(g_task_sched_ctx.cur->thread);

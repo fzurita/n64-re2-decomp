@@ -1,6 +1,28 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_227 (13 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum SiPfsErrCode {
+    SIPAK_PFS_ERR_NOPACK = 1,
+    SIPAK_PFS_ERR_NEW_PACK = 2,
+    SIPAK_PFS_ERR_INCONSISTENT = 3,
+    SIPAK_PFS_ERR_CONTRFAIL = 4,
+    SIPAK_PFS_ERR_INVALID = 5,
+    SIPAK_PFS_ERR_DATA_FULL = 7,
+    SIPAK_PFS_ERR_DIR_FULL = 8,
+    SIPAK_PFS_ERR_EXIST = 9
+} SiPfsErrCode;
+
+typedef enum SiPakMsgType {
+    SIPAK_MSG_READ_CONTROLLERS = 1,
+    SIPAK_MSG_MOTOR_INIT = 2,
+    SIPAK_MSG_RUMBLE_START = 3,
+    SIPAK_MSG_MOTOR_STOP = 4,
+    SIPAK_MSG_PFS_INIT = 5,
+    SIPAK_MSG_PFS_LIST_FILES = 6,
+    SIPAK_MSG_PFS_RW_FILE = 7,
+    SIPAK_MSG_RUMBLE_STEP = 8
+} SiPakMsgType;
+
 typedef struct {
     s32 port;
     s32 init_delay;
@@ -254,27 +276,27 @@ void sipak_handle_pfs_rw_file(SiPfsRwParam *arg0) {
 
     *arg0->result_ptr = osPfsFindFile(&g_sipak_pfs_handles[arg0->port], arg0->company_code, arg0->game_code, arg0->game_name, arg0->ext_name, &arg0->file_no);
     switch (*arg0->result_ptr) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case SIPAK_PFS_ERR_NOPACK:
+    case SIPAK_PFS_ERR_NEW_PACK:
+    case SIPAK_PFS_ERR_INCONSISTENT:
+    case SIPAK_PFS_ERR_CONTRFAIL:
         osSendMesg(arg0->reply_mq, 0, 0);
         return;
-    case 5:
+    case SIPAK_PFS_ERR_INVALID:
         if (arg0->mode == 0) {
             osSendMesg(arg0->reply_mq, 0, 0);
             return;
         }
         *arg0->result_ptr = osPfsAllocateFile(&g_sipak_pfs_handles[arg0->port], arg0->company_code, arg0->game_code, arg0->game_name, arg0->ext_name, arg0->nbytes, &arg0->file_no);
         switch (*arg0->result_ptr) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 7:
-        case 8:
-        case 9:
+        case SIPAK_PFS_ERR_NOPACK:
+        case SIPAK_PFS_ERR_NEW_PACK:
+        case SIPAK_PFS_ERR_INCONSISTENT:
+        case SIPAK_PFS_ERR_CONTRFAIL:
+        case SIPAK_PFS_ERR_INVALID:
+        case SIPAK_PFS_ERR_DATA_FULL:
+        case SIPAK_PFS_ERR_DIR_FULL:
+        case SIPAK_PFS_ERR_EXIST:
             osSendMesg(arg0->reply_mq, 0, 0);
             return;
         }
@@ -300,28 +322,28 @@ void sipak_thread_main(void) {
         osRecvMesg(&g_sipak_req_mq, &msg, 1);
         g_sipak_last_msg_type = msg->type;
         switch (msg->type) {
-        case 1:
+        case SIPAK_MSG_READ_CONTROLLERS:
             sipak_handle_read_controllers(msg->arg);
             break;
-        case 2:
+        case SIPAK_MSG_MOTOR_INIT:
             sipak_handle_motor_init(msg->arg);
             break;
-        case 4:
+        case SIPAK_MSG_MOTOR_STOP:
             sipak_handle_motor_stop(msg->arg);
             break;
-        case 3:
+        case SIPAK_MSG_RUMBLE_START:
             sipak_handle_rumble_start(msg);
             break;
-        case 8:
+        case SIPAK_MSG_RUMBLE_STEP:
             sipak_handle_rumble_step(msg);
             break;
-        case 5:
+        case SIPAK_MSG_PFS_INIT:
             sipak_handle_pfs_init(msg->arg);
             break;
-        case 6:
+        case SIPAK_MSG_PFS_LIST_FILES:
             sipak_handle_pfs_list_files(msg->arg);
             break;
-        case 7:
+        case SIPAK_MSG_PFS_RW_FILE:
             sipak_handle_pfs_rw_file(msg->arg);
             break;
         }

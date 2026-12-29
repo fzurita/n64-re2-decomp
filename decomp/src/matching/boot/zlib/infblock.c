@@ -11,6 +11,13 @@
 
 struct inflate_codes_state {int dummy;}; /* for buggy compilers */
 
+typedef enum InflateBlockType {
+  INFLATE_BTYPE_STORED  = 0,
+  INFLATE_BTYPE_FIXED   = 1,
+  INFLATE_BTYPE_DYNAMIC = 2,
+  INFLATE_BTYPE_INVALID = 3
+} InflateBlockType;
+
 /* Table for deflate from PKZIP's appnote.txt. */
 extern uInt border[];
 
@@ -137,7 +144,7 @@ int r;
       s->last = t & 1;
       switch (t >> 1)
       {
-        case 0:                         /* stored */
+        case INFLATE_BTYPE_STORED:      /* stored */
           Trace((stderr, "inflate:     stored block%s\n",
                  s->last ? " (last)" : ""));
           DUMPBITS(3)
@@ -145,7 +152,7 @@ int r;
           DUMPBITS(t)
           s->mode = LENS;               /* get length of stored block */
           break;
-        case 1:                         /* fixed */
+        case INFLATE_BTYPE_FIXED:       /* fixed */
           Trace((stderr, "inflate:     fixed codes block%s\n",
                  s->last ? " (last)" : ""));
           {
@@ -165,13 +172,13 @@ int r;
           DUMPBITS(3)
           s->mode = CODES;
           break;
-        case 2:                         /* dynamic */
+        case INFLATE_BTYPE_DYNAMIC:     /* dynamic */
           Trace((stderr, "inflate:     dynamic codes block%s\n",
                  s->last ? " (last)" : ""));
           DUMPBITS(3)
           s->mode = TABLE;
           break;
-        case 3:                         /* illegal */
+        case INFLATE_BTYPE_INVALID:     /* illegal */
           DUMPBITS(3)
           s->mode = BAD;
           z->msg = (char*)"invalid block type";

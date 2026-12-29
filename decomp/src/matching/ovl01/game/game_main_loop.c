@@ -387,16 +387,23 @@ demo_end:
             msg_printf_small(0xA, 0x32, 0, 0, "ROOM AREA overflow by %d bytes", 0);
         }
         if (g_debug_perf_meter_enable != 0) {
+            enum GameLoopViDelta {
+                GAMELOOP_VI_DELTA_0 = 0,
+                GAMELOOP_VI_DELTA_1 = 1,
+                GAMELOOP_VI_DELTA_2 = 2,
+                GAMELOOP_VI_DELTA_3 = 3,
+                GAMELOOP_VI_DELTA_4 = 4
+            };
             switch (g_main_frame_vi_delta) {
-            case 0:
-            case 1:
-            case 2:
+            case GAMELOOP_VI_DELTA_0:
+            case GAMELOOP_VI_DELTA_1:
+            case GAMELOOP_VI_DELTA_2:
                 sprintf(buf, "%2d:     ", g_gfx_video_mode_idx);
                 break;
-            case 3:
+            case GAMELOOP_VI_DELTA_3:
                 sprintf(buf, "%2d:  XXX", g_gfx_video_mode_idx);
                 break;
-            case 4:
+            case GAMELOOP_VI_DELTA_4:
                 sprintf(buf, "%2d: XXXX", g_gfx_video_mode_idx);
                 break;
             default:
@@ -444,8 +451,18 @@ demo_end:
                 g_gameloop_ctrl.loop_mode = 2;
             }
 
+            {
+            enum GameLoopMode {
+                GAMELOOP_MODE_FADE_OUT_PREP   = 1,
+                GAMELOOP_MODE_OVERLAY_OR_WAIT = 2,
+                GAMELOOP_MODE_ROOM_RESUME     = 3,
+                GAMELOOP_MODE_LOCK_STATUS     = 4,
+                GAMELOOP_MODE_FADE_IN_WAIT    = 5,
+                GAMELOOP_MODE_SUSPEND_WAIT    = 6,
+                GAMELOOP_MODE_PC_TERMINAL     = 7
+            };
             switch (g_gameloop_ctrl.loop_mode) {
-            case 1:
+            case GAMELOOP_MODE_FADE_OUT_PREP:
                 if (g_msg_work.dialog_flags & 0x80) {
                     break;
                 }
@@ -466,7 +483,7 @@ demo_end:
                 g_gameloop_ctrl.loop_mode = 2;
                 /* fallthrough */
 
-            case 2:
+            case GAMELOOP_MODE_OVERLAY_OR_WAIT:
                 if (fade_is_channel_done(0) == 0) {
                     break;
                 }
@@ -513,7 +530,7 @@ demo_end:
                 g_gameloop_ctrl.loop_mode = 3;
                 /* fallthrough */
 
-            case 3:
+            case GAMELOOP_MODE_ROOM_RESUME:
             case3_enter:
                 g->cur_actor = &g->player;
                 g->player.state_word = 0;
@@ -537,12 +554,12 @@ demo_end:
                 g_gameloop_ctrl.loop_mode = 5;
                 break;
 
-            case 4:
+            case GAMELOOP_MODE_LOCK_STATUS:
                 g_game_state.status_flags |= 0xFF000000;
                 g_gameloop_ctrl.loop_mode = 5;
                 break;
 
-            case 5:
+            case GAMELOOP_MODE_FADE_IN_WAIT:
                 if (fade_is_channel_done(0) != 0) {
                     break;
                 }
@@ -550,16 +567,17 @@ demo_end:
                 g_gameloop_ctrl.loop_mode = 0;
                 break;
 
-            case 6:
+            case GAMELOOP_MODE_SUSPEND_WAIT:
                 while (g_gameloop_ctrl.loop_mode == 6) {
                     task_sleep(1);
                 }
                 break;
 
-            case 7:
+            case GAMELOOP_MODE_PC_TERMINAL:
                 task_spawn(1, (void *)pc_term_main_loop);
                 g_gameloop_ctrl.loop_mode = 0;
                 goto end_frame;
+            }
             }
 
             if (!(g_game_state.system_flags & 0x01000000)) {
@@ -865,6 +883,11 @@ void gameloop_exec_room_transition(void) {
     }
 }
 
+enum MuzzleFlashFrame {
+    MUZZLE_FLASH_FRAME_FULL = 0,
+    MUZZLE_FLASH_FRAME_HALF = 1
+};
+
 void gameloop_apply_muzzle_light(void) {
     extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
     extern GameStateMuzzleLightView g_game_state;
@@ -892,13 +915,13 @@ void gameloop_apply_muzzle_light(void) {
         p->light_z = g_game_state.pl_pos_z + sv.vz;
     }
     switch (p->flash_frame) {
-    case 0:
+    case MUZZLE_FLASH_FRAME_FULL:
         if (lt->color_r < p->color_r) lt->color_r = p->color_r;
         if (lt->color_g < p->color_g) lt->color_g = p->color_g;
         if (lt->color_b < p->color_b) lt->color_b = p->color_b;
         p->flash_frame++;
         break;
-    case 1:
+    case MUZZLE_FLASH_FRAME_HALF:
         if (lt->color_r < (p->color_r >> 1)) lt->color_r = p->color_r >> 1;
         if (lt->color_g < (p->color_g >> 1)) lt->color_g = p->color_g >> 1;
         if (lt->color_b < (p->color_b >> 1)) lt->color_b = p->color_b >> 1;

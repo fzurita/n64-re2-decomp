@@ -1,6 +1,22 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_144 (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum FontCtrlCode {
+    FONT_CTRL_SPACE      = 0x00,
+    FONT_CTRL_PAGE_EXT1  = 0xEE,
+    FONT_CTRL_PAGE_EXT2  = 0xEF,
+    FONT_CTRL_PAGE_EXT3  = 0xF0,
+    FONT_CTRL_NOP        = 0xF5,
+    FONT_CTRL_HALF_SPACE = 0xF6,
+    FONT_CTRL_ITEM_END   = 0xF7,
+    FONT_CTRL_ITEM_NAME  = 0xF8,
+    FONT_CTRL_COLOR      = 0xF9,
+    FONT_CTRL_PAGE_WAIT  = 0xFA,
+    FONT_CTRL_NEWLINE    = 0xFC,
+    FONT_CTRL_RESET_WAIT = 0xFD,
+    FONT_CTRL_END        = 0xFE
+} FontCtrlCode;
+
 typedef struct {
     u32 tag;
     s32 xy;
@@ -151,43 +167,43 @@ void font_draw_msg_body(FontMsgState *arg0) {
             goto case_0;
         }
         switch (ch) {
-        case 0xFD:
+        case FONT_CTRL_RESET_WAIT:
             arg0->cursor_y = arg0->origin_y;
-        case 0xFA:
+        case FONT_CTRL_PAGE_WAIT:
             p++;
-        case 0xFE:
+        case FONT_CTRL_END:
             p++;
             arg0->cursor_y = arg0->origin_y;
             break;
-        case 0xF9:
+        case FONT_CTRL_COLOR:
             p++;
             clut = (*p & 0xF) << 7;
             p++;
             break;
-        case 0xFC:
+        case FONT_CTRL_NEWLINE:
             p++;
             arg0->cursor_y += 16;
             s2 = arg0->origin_x | (arg0->cursor_y << 16);
             break;
-        case 0xEE:
+        case FONT_CTRL_PAGE_EXT1:
             p++;
             s4->v = (*p / 18) * 14 - 46;
             goto draw_char;
-        case 0xEF:
+        case FONT_CTRL_PAGE_EXT2:
             p++;
             s4->v = (*p / 18) * 14;
             goto draw_char;
-        case 0xF0:
+        case FONT_CTRL_PAGE_EXT3:
             p++;
             s4->v = (*p / 18) * 14 - 60;
             goto draw_char;
-        case 0xF8:
+        case FONT_CTRL_ITEM_NAME:
             saved_p = p;
             p++;
             c = (*p != 0) ? *p : arg0->item_id;
             p = msg_get_item_name_ptr((u8)c);
             break;
-        case 0xF7:
+        case FONT_CTRL_ITEM_END:
             p = saved_p + 2;
             break;
         default:
@@ -215,7 +231,7 @@ draw_char:
                 goto done;
             }
             goto advance;
-        case 0xF5:
+        case FONT_CTRL_NOP:
             goto advance;
         }
         continue;
@@ -259,7 +275,7 @@ void font_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     while (*str != 0xF7) {
         s32 adv = 0xE;
         switch (*str) {
-        case 0x0:
+        case FONT_CTRL_SPACE:
             if (arg2) {
                 arg0 -= k_font_glyph_kern_width_table[0];
                 adv = k_font_glyph_kern_width_table[1] + k_font_glyph_kern_width_table[0];
@@ -267,15 +283,15 @@ void font_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
             str++;
             arg0 += adv;
             continue;
-        case 0xEE:
+        case FONT_CTRL_PAGE_EXT1:
             str++;
             do { p->v = (*str / 18) * 14 - 46; } while (0);
             break;
-        case 0xEF:
+        case FONT_CTRL_PAGE_EXT2:
             str++;
             do { p->v = (*str / 18) * 14; } while (0);
             break;
-        case 0xF0:
+        case FONT_CTRL_PAGE_EXT3:
             str++;
             do { p->v = (*str / 18) * 14 - 60; } while (0);
             break;
@@ -337,25 +353,25 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
             s32 adv = 14;
             if (c != 0) {
                 switch (*arg2) {
-                case 0xF6:
+                case FONT_CTRL_HALF_SPACE:
                     arg0 += 7;
                     goto next;
-                case 0xEE:
+                case FONT_CTRL_PAGE_EXT1:
                     arg2++;
                     p->v = (u8)(*arg2 / 18U) * 14 - 0x2E;
                     break;
-                case 0xEF:
+                case FONT_CTRL_PAGE_EXT2:
                     arg2++;
                     p->v = (u8)(*arg2 / 18U) * 14;
                     break;
-                case 0xF0:
+                case FONT_CTRL_PAGE_EXT3:
                     arg2++;
                     p->v = (u8)(*arg2 / 18U) * 14 - 0x3C;
                     break;
-                case 0xF5:
+                case FONT_CTRL_NOP:
                     goto next;
-                case 0xF7:
-                case 0xFE:
+                case FONT_CTRL_ITEM_END:
+                case FONT_CTRL_END:
                     return;
                 default:
                     do { do { p->v = (u8)(*arg2 / 18U) * 14 + 0x1C; } while (0); } while (0);

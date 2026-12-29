@@ -2215,25 +2215,33 @@ void omodel_tex_anim_update(void) {
     }
 }
 
+enum OmodelTexAnimMode {
+    OMODEL_TEX_ANIM_STATIC       = 0,
+    OMODEL_TEX_ANIM_ONCE         = 1,
+    OMODEL_TEX_ANIM_LOOP         = 2,
+    OMODEL_TEX_ANIM_PINGPONG_FWD = 3,
+    OMODEL_TEX_ANIM_PINGPONG_REV = 4
+};
+
 void omodel_tex_anim_step(OmodelTexAnimCtrl *arg0, s16 *arg1, s32 arg2) {
     switch (arg2) {
-    case 0:
+    case OMODEL_TEX_ANIM_STATIC:
         *arg1 = arg0->num_frames << 4;
         break;
-    case 1:
+    case OMODEL_TEX_ANIM_ONCE:
         *arg1 = (arg0->frame / arg0->speed) << 4;
         if (arg0->frame != arg0->num_frames * arg0->speed - 1) {
             arg0->frame++;
         }
         break;
-    case 2:
+    case OMODEL_TEX_ANIM_LOOP:
         *arg1 = (arg0->frame / arg0->speed) << 4;
         arg0->frame++;
         if (arg0->frame == arg0->num_frames * arg0->speed) {
             arg0->frame = 0;
         }
         break;
-    case 3:
+    case OMODEL_TEX_ANIM_PINGPONG_FWD:
         *arg1 = (arg0->frame / arg0->speed) << 4;
         arg0->frame++;
         if (arg0->frame == arg0->num_frames * arg0->speed) {
@@ -2241,7 +2249,7 @@ void omodel_tex_anim_step(OmodelTexAnimCtrl *arg0, s16 *arg1, s32 arg2) {
             arg0->mode = 0x84;
         }
         break;
-    case 4:
+    case OMODEL_TEX_ANIM_PINGPONG_REV:
         arg0->frame--;
         *arg1 = (arg0->frame / arg0->speed) << 4;
         if (arg0->frame == 0) {
@@ -2553,15 +2561,23 @@ void omodel_render_all(void) {
     }
 }
 
+enum OmodelTipState {
+    OMODEL_TIP_IDLE          = 0,
+    OMODEL_TIP_INIT          = 1,
+    OMODEL_TIP_FALLING       = 2,
+    OMODEL_TIP_BOUNCE_UP     = 3,
+    OMODEL_TIP_BOUNCE_SETTLE = 4
+};
+
 void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
     extern s32 sca_query_floor_ceil_y(void *, s32, s32, s32);
 
     Vec3i pos;
 
     switch (arg0->tip_state) {
-    case 0:
+    case OMODEL_TIP_IDLE:
         return;
-    case 1:
+    case OMODEL_TIP_INIT:
         g_omodel_tip_angle_total = 0;
         g_omodel_tip_horiz_accel = 0xD;
         g_omodel_tip_horiz_speed = 0xD;
@@ -2575,7 +2591,7 @@ void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
         arg0->tip_state = 2;
         arg0->sub_state = 0;
 
-    case 2:
+    case OMODEL_TIP_FALLING:
         arg0->pos_x.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_x;
         arg0->pos_z.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_z;
         if (g_omodel_tip_angle_total < 0x400) {
@@ -2635,7 +2651,7 @@ void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
         }
         break;
 
-    case 3:
+    case OMODEL_TIP_BOUNCE_UP:
         arg0->pos_y -= 0x1E;
         arg0->pos_x.w += g_omodel_tip_dir_x * 0x14;
         arg0->pos_z.w += g_omodel_tip_dir_z * 0x14;
@@ -2644,7 +2660,7 @@ void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
         arg0->tip_state++;
         break;
 
-    case 4:
+    case OMODEL_TIP_BOUNCE_SETTLE:
         arg0->pos_y += 0x1E;
         arg0->pos_x.w += g_omodel_tip_dir_x * 0x14;
         arg0->pos_z.w += g_omodel_tip_dir_z * 0x14;

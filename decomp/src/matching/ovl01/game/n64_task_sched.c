@@ -1,6 +1,33 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_084 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum N64SchedProfOp {
+    N64_PROF_OP_RESET = 0,
+    N64_PROF_OP_START = 1,
+    N64_PROF_OP_END   = 2
+} N64SchedProfOp;
+
+typedef enum N64SchedEventMsg {
+    N64_SCHED_MSG_POLL_SI        = 0,
+    N64_SCHED_MSG_SP_DONE        = 1,
+    N64_SCHED_MSG_DP_DONE        = 2,
+    N64_SCHED_MSG_RETRACE        = 3,
+    N64_SCHED_MSG_SI_DONE        = 4,
+    N64_SCHED_MSG_GFX_DEADLINE   = 5,
+    N64_SCHED_MSG_AUDIO_DEADLINE = 6,
+    N64_SCHED_MSG_PRENMI         = 8,
+    N64_SCHED_MSG_WATCHDOG       = 15
+} N64SchedEventMsg;
+
+typedef enum N64SchedTaskId {
+    N64_SCHED_TASK_GFX_0  = 0,
+    N64_SCHED_TASK_GFX_1  = 1,
+    N64_SCHED_TASK_GFX_2  = 2,
+    N64_SCHED_TASK_GFX_3  = 3,
+    N64_SCHED_TASK_AUDIO  = 4,
+    N64_SCHED_TASK_CUSTOM = 11
+} N64SchedTaskId;
+
 typedef struct {
     u8 pad[0x38];
 } SchedProfSlot;
@@ -229,16 +256,16 @@ void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2) {
     }
 
     switch (arg2) {
-        case 0:
+        case N64_PROF_OP_RESET:
             g_n64_sched_prof_slots[arg0][arg1].state = 1;
             break;
-        case 1:
+        case N64_PROF_OP_START:
             if (g_n64_sched_prof_slots[arg0][arg1].state == 1) {
                 g_n64_sched_prof_slots[arg0][arg1].state = 2;
             }
             g_n64_sched_prof_slots[arg0][arg1].t_start = (osGetTime() * 64ULL) / 3000ULL;
             break;
-        case 2:
+        case N64_PROF_OP_END:
             g_n64_sched_prof_slots[arg0][arg1].t_end = (osGetTime() * 64ULL) / 3000ULL;
             dt = (s64)n64_sched_u32_diff_wrap((u32)g_n64_sched_prof_slots[arg0][arg1].t_start, (u32)g_n64_sched_prof_slots[arg0][arg1].t_end);
             if (g_n64_sched_prof_slots[arg0][arg1].state == 2) {
@@ -685,32 +712,32 @@ void n64_sched_main_thread_entry(void) {
     while (1) {
         osRecvMesg(&g_n64sched_event_mq, &msg, 1);
         switch (msg) {
-        case 0:
+        case N64_SCHED_MSG_POLL_SI:
             saved = os_disable_interrupts();
             sipak_send_request_msg(&g_n64_sched_sipak_poll_req);
             os_enable_interrupts(saved);
             break;
-        case 15:
+        case N64_SCHED_MSG_WATCHDOG:
             g_n64_sched_si_poll_pending = 1;
             saved = os_disable_interrupts();
             g_n64sched_status_flags |= 0x80;
             os_enable_interrupts(saved);
             break;
-        case 5:
+        case N64_SCHED_MSG_GFX_DEADLINE:
             saved = os_disable_interrupts();
             g_n64sched_status_flags |= 1;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
-        case 6:
+        case N64_SCHED_MSG_AUDIO_DEADLINE:
             saved = os_disable_interrupts();
             g_n64sched_status_flags |= 8;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
-        case 1:
+        case N64_SCHED_MSG_SP_DONE:
             saved = os_disable_interrupts();
             if (g_n64_sched_active_sp_task_id == 5) {
                 if (osSpTaskYielded(g_n64_sched_rsp_tasks[g_n64_sched_yielded_sp_task_id]) == 0) {
@@ -722,24 +749,24 @@ void n64_sched_main_thread_entry(void) {
             }
             n64_sched_prof_mark(g_n64_sched_active_sp_task_id, 1, 2);
             switch (g_n64_sched_active_sp_task_id) {
-            case 0:
+            case N64_SCHED_TASK_GFX_0:
                 g_n64_sched_task_states[0] = 7;
                 break;
-            case 1:
+            case N64_SCHED_TASK_GFX_1:
                 g_n64_sched_task_states[1] = 7;
                 break;
-            case 2:
+            case N64_SCHED_TASK_GFX_2:
                 g_n64_sched_task_states[2] = 7;
                 break;
-            case 3:
+            case N64_SCHED_TASK_GFX_3:
                 g_n64_sched_task_states[3] = 7;
                 g_n64sched_status_flags |= 4;
                 break;
-            case 11:
+            case N64_SCHED_TASK_CUSTOM:
                 g_n64_sched_custom_task_state = 8;
                 fmvplay_rsp_done_callback();
                 break;
-            case 4:
+            case N64_SCHED_TASK_AUDIO:
                 if (g_n64_sched_custom_task_state == 5) {
                     g_n64_sched_custom_task_state = 4;
                 }
@@ -758,11 +785,11 @@ void n64_sched_main_thread_entry(void) {
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
-        case 2:
+        case N64_SCHED_MSG_DP_DONE:
             saved = os_disable_interrupts();
             n64_sched_prof_mark(g_n64_sched_active_dp_task_id, 2, 2);
             switch (g_n64_sched_active_dp_task_id) {
-            case 0:
+            case N64_SCHED_TASK_GFX_0:
                 if (g_n64_sched_yielded_sp_task_id == 0) {
                     g_n64_sched_yielded_sp_task_id = 0xA;
                 }
@@ -772,7 +799,7 @@ void n64_sched_main_thread_entry(void) {
                 osSendMesg(&g_n64sched_gfx_task0_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 main_present_active_fb();
                 break;
-            case 1:
+            case N64_SCHED_TASK_GFX_1:
                 if (g_n64_sched_yielded_sp_task_id == 1) {
                     g_n64_sched_yielded_sp_task_id = 0xA;
                 }
@@ -782,7 +809,7 @@ void n64_sched_main_thread_entry(void) {
                 osSendMesg(&g_n64sched_gfx_task1_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 main_present_active_fb();
                 break;
-            case 2:
+            case N64_SCHED_TASK_GFX_2:
                 osDpGetCounters(&g_n64_sched_dp_counters);
                 if (g_n64_sched_yielded_sp_task_id == 2) {
                     g_n64_sched_yielded_sp_task_id = 0xA;
@@ -792,7 +819,7 @@ void n64_sched_main_thread_entry(void) {
                 }
                 osSendMesg(&g_n64sched_gfx_task2_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 break;
-            case 3:
+            case N64_SCHED_TASK_GFX_3:
                 if (g_n64_sched_yielded_sp_task_id == 3) {
                     g_n64_sched_yielded_sp_task_id = 0xA;
                 }
@@ -807,7 +834,7 @@ void n64_sched_main_thread_entry(void) {
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
-        case 3: {
+        case N64_SCHED_MSG_RETRACE: {
             u32 val;
             saved = os_disable_interrupts();
             g_n64_sched_retrace_count++;
@@ -865,10 +892,10 @@ void n64_sched_main_thread_entry(void) {
             }
             break;
         }
-        case 4:
+        case N64_SCHED_MSG_SI_DONE:
             osContGetReadData(&g_n64_sched_cont_pad_data);
             break;
-        case 8:
+        case N64_SCHED_MSG_PRENMI:
             saved = os_disable_interrupts();
             osViSetYScale(1.0f);
             osViSetXScale(1.0f);

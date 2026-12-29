@@ -1142,6 +1142,16 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
     return 0xFF;
 }
 
+enum WpnVerticalHitBand {
+    WPN_VBAND_LOW_SUB2  = 0,
+    WPN_VBAND_LOW_SUB1  = 1,
+    WPN_VBAND_LOW       = 2,
+    WPN_VBAND_MID       = 3,
+    WPN_VBAND_HIGH      = 4,
+    WPN_VBAND_HIGH_ADD1 = 5,
+    WPN_VBAND_HIGH_ADD2 = 6
+};
+
 s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 *arg3) {
     s32 i = 0;
     s32 ret;
@@ -1151,37 +1161,37 @@ s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 
         i++;
     }
     switch (i) {
-    case 0:
+    case WPN_VBAND_LOW_SUB2:
         ret = (arg0->low_top - arg0->low_bot) / 3;
         *arg2 = arg0->low_top - ret * 2;
         *arg3 = arg0->low_bot - ret * 2;
         break;
-    case 1:
+    case WPN_VBAND_LOW_SUB1:
         ret = (arg0->low_top - arg0->low_bot) / 3;
         *arg2 = arg0->low_top - ret;
         *arg3 = arg0->low_bot - ret;
         break;
-    case 2:
+    case WPN_VBAND_LOW:
         ret = (arg0->low_top - arg0->low_bot) / 3;
         *arg2 = arg0->low_top;
         *arg3 = arg0->low_bot;
         break;
-    case 3:
+    case WPN_VBAND_MID:
         ret = (arg0->mid_top - arg0->mid_bot) / 3;
         *arg2 = arg0->mid_top;
         *arg3 = arg0->mid_bot;
         break;
-    case 4:
+    case WPN_VBAND_HIGH:
         ret = (arg0->high_top - arg0->high_bot) / 3;
         *arg2 = arg0->high_top;
         *arg3 = arg0->high_bot;
         break;
-    case 5:
+    case WPN_VBAND_HIGH_ADD1:
         ret = (arg0->high_top - arg0->high_bot) / 3;
         *arg2 = arg0->high_top + ret;
         *arg3 = arg0->high_bot + ret;
         break;
-    case 6:
+    case WPN_VBAND_HIGH_ADD2:
         ret = (arg0->high_top - arg0->high_bot) / 3;
         *arg2 = arg0->high_top + ret * 2;
         *arg3 = arg0->high_bot + ret * 2;

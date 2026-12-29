@@ -764,6 +764,11 @@ void wpn_action_reload(WpnReloadActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
+typedef enum WpnSwitchTargetStep {
+    WPN_SWITCH_TARGET_SELECT = 0,
+    WPN_SWITCH_TARGET_TURN   = 1
+} WpnSwitchTargetStep;
+
 void wpn_action_switch_target(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
 
@@ -773,7 +778,7 @@ void wpn_action_switch_target(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {                              
-    case 0:
+    case WPN_SWITCH_TARGET_SELECT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         wpn_select_next_target(arg0);
         temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
@@ -798,7 +803,7 @@ finish_switch:
             (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
         }
         return;
-    case 1:
+    case WPN_SWITCH_TARGET_TURN:
         goto turn_toward_target;
     }
 }

@@ -138,6 +138,12 @@ void jddctmgr_start_output_pass(JpegDecompView *arg0) {
     }
 }
 
+enum JddctScaledSize {
+    JDDCT_SCALED_1X1 = 1,
+    JDDCT_SCALED_2X2 = 2,
+    JDDCT_SCALED_4X4 = 4
+};
+
 GLOBAL void
 jddctmgr_init_inverse_dct (j_decompress_ptr cinfo)
 {
@@ -157,15 +163,15 @@ jddctmgr_init_inverse_dct (j_decompress_ptr cinfo)
     compptr->dct_table = NULL;
     switch (compptr->DCT_scaled_size) {
 #ifdef IDCT_SCALING_SUPPORTED
-    case 1:
+    case JDDCT_SCALED_1X1:
       idct->pub.inverse_DCT[ci] = jpeg_idct_1x1;
       idct->cur_method[ci] = JDCT_ISLOW;
       break;
-    case 2:
+    case JDDCT_SCALED_2X2:
       idct->pub.inverse_DCT[ci] = jpeg_idct_2x2;
       idct->cur_method[ci] = JDCT_ISLOW;
       break;
-    case 4:
+    case JDDCT_SCALED_4X4:
       idct->pub.inverse_DCT[ci] = jpeg_idct_4x4;
       idct->cur_method[ci] = JDCT_ISLOW;
       break;

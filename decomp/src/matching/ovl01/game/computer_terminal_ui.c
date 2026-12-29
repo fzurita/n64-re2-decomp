@@ -215,16 +215,48 @@ s32 pc_term_put_char_at_cursor(s32 arg0);
 void pc_term_scroll_text_up(void);
 s32 pc_term_render_delay_spin(void);
 
+enum PcTermMode {
+    PC_TERM_MODE_RPD_LOCK       = 0,
+    PC_TERM_MODE_RODEM_REGISTRY = 1
+};
+
+enum PcTermPromptMode {
+    PC_TERM_PROMPT_YES_NO  = 0,
+    PC_TERM_PROMPT_ABCD    = 1,
+    PC_TERM_PROMPT_ANY_KEY = 2
+};
+
+enum PcTermSpecialKey {
+    PC_TERM_KEY_ENTER     = 28,
+    PC_TERM_KEY_BACKSPACE = 29
+};
+
+enum PcTermWinAnimState {
+    PC_TERM_WIN_KBD_OPEN_START   = 1,
+    PC_TERM_WIN_KBD_CLOSE_START  = 2,
+    PC_TERM_WIN_TEXT_OPEN_START  = 3,
+    PC_TERM_WIN_TEXT_CLOSE_START = 4,
+    PC_TERM_WIN_KBD_OPEN_STEP    = 5,
+    PC_TERM_WIN_KBD_CLOSE_STEP   = 6,
+    PC_TERM_WIN_TEXT_OPEN_STEP   = 7,
+    PC_TERM_WIN_TEXT_CLOSE_STEP  = 8
+};
+
+enum PcTermBorderAnimDir {
+    PC_TERM_BORDER_EXPAND   = 0,
+    PC_TERM_BORDER_CONTRACT = 1
+};
+
 void pc_term_main_loop(void) {
     task_suspend(0);
     fade_stop_channel(0);
     g_pad_menu_mode_stack = (g_pad_menu_mode_stack << 1) | 1;
     while (1) {
         switch (g_game_state_hi.term_mode & 3) {
-        case 0:
+        case PC_TERM_MODE_RPD_LOCK:
             pc_rpd_door_lock_task();
             break;
-        case 1:
+        case PC_TERM_MODE_RODEM_REGISTRY:
             pc_rodem_registry_task();
             break;
         default:
@@ -253,7 +285,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
         }
         if (arg0 == 0) {
             switch (arg1) {
-                case 0:
+                case PC_TERM_PROMPT_YES_NO:
                     kbd->buf[kbd->input_len] = kbd->last_key_code;
                     if (kbd->last_key_code == 26) {
                         kbd->input_len = 1;
@@ -265,7 +297,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
                         goto submit;
                     }
                     return 0;
-                case 1:
+                case PC_TERM_PROMPT_ABCD:
                     kbd->buf[kbd->input_len] = kbd->last_key_code;
                     if (kbd->last_key_code == 2) {
                         kbd->input_len = 1;
@@ -285,7 +317,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
                         goto submit;
                     }
                     return 0;
-                case 2:
+                case PC_TERM_PROMPT_ANY_KEY:
                     kbd->input_len = 1;
                     goto submit;
                 default:
@@ -293,7 +325,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
             }
         } else {
             switch (kbd->last_key_code) {
-                case 28:
+                case PC_TERM_KEY_ENTER:
                 submit:
                     pc_term_print_stream(0, &k_pc_term_newline_str, &sp10);
                     {
@@ -305,7 +337,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
                         kbd->input_len = 0;
                     }
                     return 1;
-                case 29:
+                case PC_TERM_KEY_BACKSPACE:
                     if (kbd->input_len != 0) {
                         kbd->cursor_col--;
                         kbd->input_len--;
@@ -449,9 +481,9 @@ s32 pc_term_update_window_anim(void) {
     extern GameStateWinAnimView g_game_state;
 
     switch (g_game_state.win_anim_state) {
-    case 1:
+    case PC_TERM_WIN_KBD_OPEN_START:
         sndmgr_queue_sfx_3d(0x02060000, 0);
-    case 5:
+    case PC_TERM_WIN_KBD_OPEN_STEP:
         g_game_state.border_anim_dir = 0;
         g_game_state.win_anim_state = 5;
         if (pc_term_step_border_anim(0x30, 0x8E, 0xF7, 0x57) != 0) {
@@ -459,9 +491,9 @@ s32 pc_term_update_window_anim(void) {
         }
         pc_term_set_keyboard_box(1, 0xF7, 0x57, 0x80);
         break;
-    case 2:
+    case PC_TERM_WIN_KBD_CLOSE_START:
         sndmgr_queue_sfx_3d(0x02070000, 0);
-    case 6:
+    case PC_TERM_WIN_KBD_CLOSE_STEP:
         pc_term_set_keyboard_box(0, 0, 0, 0x80);
         g_game_state.border_anim_dir = 1;
         g_game_state.win_anim_state = 6;
@@ -469,18 +501,18 @@ s32 pc_term_update_window_anim(void) {
             return 1;
         }
         break;
-    case 3:
+    case PC_TERM_WIN_TEXT_OPEN_START:
         sndmgr_queue_sfx_3d(0x02060000, 0);
-    case 7:
+    case PC_TERM_WIN_TEXT_OPEN_STEP:
         g_game_state.border_anim_dir = 0;
         g_game_state.win_anim_state = 7;
         if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
             return 1;
         }
         break;
-    case 4:
+    case PC_TERM_WIN_TEXT_CLOSE_START:
         sndmgr_queue_sfx_3d(0x02070000, 0);
-    case 8:
+    case PC_TERM_WIN_TEXT_CLOSE_STEP:
         g_game_state.border_anim_dir = 1;
         g_game_state.win_anim_state = 8;
         if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
@@ -530,7 +562,7 @@ s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
     PcTermBorderStepWork *s = g_pc_term_work_ptr;
 
     switch (g_game_state.border_anim_dir) {
-    case 0:
+    case PC_TERM_BORDER_EXPAND:
         if (s->border_step < 13U) {
             pc_term_set_border_lines(arg0, arg1, arg0 + s->border_step * (arg2 / 12U), arg1 + s->border_step * (arg3 / 12U));
             s->border_step++;
@@ -539,7 +571,7 @@ s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
         s->border_step = 0;
         g_game_state.border_anim_dir = 0;
         return 0;
-    case 1:
+    case PC_TERM_BORDER_CONTRACT:
         if (s->border_step >= 13U) {
             s->border_step = 0;
             g_game_state.border_anim_dir = 0;

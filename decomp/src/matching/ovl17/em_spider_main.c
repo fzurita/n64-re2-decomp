@@ -1,6 +1,25 @@
 /* Merged Pure-C TU: ovl17/ovl17_mod_01 (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum SpiderSpawnPlacement {
+    SPIDER_SPAWN_FLOOR = 0,
+    SPIDER_SPAWN_CEILING_A = 2,
+    SPIDER_SPAWN_CEILING_B = 3,
+    SPIDER_SPAWN_WALL_EAST_A = 4,
+    SPIDER_SPAWN_WALL_EAST_B = 5,
+    SPIDER_SPAWN_WALL_SOUTH_A = 6,
+    SPIDER_SPAWN_WALL_SOUTH_B = 7,
+    SPIDER_SPAWN_WALL_WEST_A = 8,
+    SPIDER_SPAWN_WALL_WEST_B = 9,
+    SPIDER_SPAWN_WALL_NORTH_A = 10,
+    SPIDER_SPAWN_WALL_NORTH_B = 11
+} SpiderSpawnPlacement;
+
+typedef enum SpiderIdleStep {
+    SPIDER_IDLE_INIT = 0,
+    SPIDER_IDLE_WAIT = 1
+} SpiderIdleStep;
+
 typedef struct {
     u8 pad00[0x19A60];
     s32 status_flags;
@@ -176,13 +195,13 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
         s2->buddy_actor = 0;
     }
     switch (*(u16 *)((s8 *)arg0 + 0x1AA) & 0xF) {
-    case 0:
+    case SPIDER_SPAWN_FLOOR:
         s2->surface_mode = 0;
         s2->target_rot_z = 0;
         *(s32 *)arg0 |= 0x0C000000;
         break;
-    case 2:
-    case 3:
+    case SPIDER_SPAWN_CEILING_A:
+    case SPIDER_SPAWN_CEILING_B:
         s2->surface_mode = 1;
         s2->target_rot_z = 0x800;
         *(s16 *)((s8 *)arg0 + 0x68) = 0x800;
@@ -190,14 +209,14 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
         *(s32 *)arg0 |= 0x10000000;
         s2->target_y = ((SpiderBaseWork *)arg0)->pos_y + 0x4E2;
         break;
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
+    case SPIDER_SPAWN_WALL_EAST_A:
+    case SPIDER_SPAWN_WALL_EAST_B:
+    case SPIDER_SPAWN_WALL_SOUTH_A:
+    case SPIDER_SPAWN_WALL_SOUTH_B:
+    case SPIDER_SPAWN_WALL_WEST_A:
+    case SPIDER_SPAWN_WALL_WEST_B:
+    case SPIDER_SPAWN_WALL_NORTH_A:
+    case SPIDER_SPAWN_WALL_NORTH_B:
         s2->surface_mode = 3;
         s2->target_rot_z = 0x800;
         s2->wall_dir = (s8)((*(u8 *)((s8 *)arg0 + 0x1AB) - 4) >> 1);
@@ -248,12 +267,12 @@ void spider_idle_anim_step(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case SPIDER_IDLE_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x300;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) (((actor_rand_u8() & 0xFF) + 0xA) & 0x1F);
         
-    case 1:
+    case SPIDER_IDLE_WAIT:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;

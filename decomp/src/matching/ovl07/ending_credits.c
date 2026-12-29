@@ -99,6 +99,12 @@ typedef struct {
         } s;
     } u;
 } EndingTemplateGameState;
+typedef enum CreditsLineType {
+    CREDITS_LINE_1BPP  = 0,
+    CREDITS_LINE_RGB   = 1,
+    CREDITS_LINE_BLANK = 2
+} CreditsLineType;
+
 typedef struct {
     s32 rom_entry_id;
     u32 line_count;
@@ -563,13 +569,13 @@ void ending_run_credits_scroll(void) {
         }
         line_ptr = dst + (g_n64_sched_vi_width * g_n64_sched_vi_height - g_n64_sched_vi_width);
         switch (ending_credits_get_line_type(i)) {
-        case 0:
+        case CREDITS_LINE_1BPP:
             ending_credits_unpack_1bpp_line(&line_ptr, g_ending_credits_chunk_buf);
             break;
-        case 1:
+        case CREDITS_LINE_RGB:
             ending_credits_unpack_rgb_line(&line_ptr, g_ending_credits_chunk_buf);
             break;
-        case 2:
+        case CREDITS_LINE_BLANK:
             ending_credits_clear_line(&line_ptr);
             break;
         }

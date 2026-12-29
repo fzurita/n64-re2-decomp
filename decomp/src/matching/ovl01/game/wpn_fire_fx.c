@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_172 (34 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum WpnRaiseAimStep {
+    WPN_RAISE_AIM_INIT = 0,
+    WPN_RAISE_AIM_STEP = 1,
+    WPN_RAISE_AIM_DONE = 2
+} WpnRaiseAimStep;
+
 typedef struct {
     s16 x;
     s16 y;
@@ -504,7 +510,7 @@ void wpn_action_raise_aim(WpnAimPlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 wep;
 
     switch (((u8 *)arg0)[7]) {
-    case 0:
+    case WPN_RAISE_AIM_INIT:
         arg0->anim_state = 0x09000700;
         ((u8 *)arg0)[7] = 1;
         arg0->aim_flg = (arg0->aim_flg & 0x1FFF) | 0x4000;
@@ -521,7 +527,7 @@ void wpn_action_raise_aim(WpnAimPlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->aim_timer = 0;
         arg0->ik_flg |= 0x12;
 
-    case 1:
+    case WPN_RAISE_AIM_STEP:
         if (arg0->water_y != 0) {
             if (arg0->water_y < arg0->ground_y) {
                 u8 st = ((u8 *)arg0)[0x1E9];
@@ -584,7 +590,7 @@ void wpn_action_raise_aim(WpnAimPlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         break;
 
-    case 2:
+    case WPN_RAISE_AIM_DONE:
         arg0->routine_23 = 0x100;
         break;
     }

@@ -2,6 +2,45 @@
 #include "common.h"
 #include "types.h"
 
+enum TitleSubmenuStep {
+    TITLE_SUBMENU_INIT     = 0,
+    TITLE_SUBMENU_FADE_IN  = 1,
+    TITLE_SUBMENU_INPUT    = 2,
+    TITLE_SUBMENU_FADE_OUT = 3
+};
+
+enum TitleExtraFadeStep {
+    TITLE_EXTRA_FADE_BG      = 0,
+    TITLE_EXTRA_FADE_BANNER  = 1,
+    TITLE_EXTRA_FADE_CURTAIN = 2
+};
+
+enum TitleExtraSelectState {
+    TITLE_EXTRA_SEL_WAIT_FADE_IN   = 0,
+    TITLE_EXTRA_SEL_INPUT          = 1,
+    TITLE_EXTRA_SEL_SLIDE_RIGHT    = 2,
+    TITLE_EXTRA_SEL_SLIDE_LEFT     = 3,
+    TITLE_EXTRA_SEL_START_FADE_OUT = 4,
+    TITLE_EXTRA_SEL_WAIT_FADE_OUT  = 5,
+    TITLE_EXTRA_SEL_WAIT_RETURN    = 6
+};
+
+enum TitleExtraExitMode {
+    TITLE_EXTRA_EXIT_CANCEL       = 0,
+    TITLE_EXTRA_EXIT_START_MODE_A = 1,
+    TITLE_EXTRA_EXIT_START_MODE_B = 2
+};
+
+enum TitleCharMenuChoice {
+    TITLE_CHAR_SEL_LEON   = 0,
+    TITLE_CHAR_SEL_CLAIRE = 1
+};
+
+enum TitleRandMenuChoice {
+    TITLE_RAND_SEL_OFF = 0,
+    TITLE_RAND_SEL_ON  = 1
+};
+
 typedef struct {
     u8 pad0[0x18258];
     u32 pad_held;
@@ -593,7 +632,7 @@ void title_menu_randomizer(void) {
     extern Ovl03State g_title_work;
 
     switch (g_title_work.menu_step) {
-    case 0:
+    case TITLE_SUBMENU_INIT:
         g_title_char_menu_cursor = 0;
         g_title_work.fade_out_rgb = 0x80;
         g_title_work.pulse_dir = 2;
@@ -602,7 +641,7 @@ void title_menu_randomizer(void) {
         g_title_work.pulse_val = 0;
         g_title_rand_menu_closing = 0;
         g_title_work.menu_step = 1;
-    case 1:
+    case TITLE_SUBMENU_FADE_IN:
         g_title_work.fade_out_rgb -= 0x10;
         g_title_work.fade_step++;
         g_title_work.fade_in_rgb += 0x10;
@@ -612,7 +651,7 @@ void title_menu_randomizer(void) {
             g_title_work.menu_step++;
         }
         break;
-    case 2:
+    case TITLE_SUBMENU_INPUT:
         if (g_game_state.pad_repeat & 0x4000) {
             if (g_title_work.cursor_idx == 0) {
                 g_title_work.cursor_idx++;
@@ -684,7 +723,7 @@ void title_menu_randomizer(void) {
             }
         }
         break;
-    case 3:
+    case TITLE_SUBMENU_FADE_OUT:
         g_title_rand_menu_closing = 1;
         g_title_work.pulse_val = 0;
         g_title_work.fade_out_rgb += 0x10;
@@ -709,7 +748,7 @@ void title_menu_violence(void) {
     extern TitleViolenceWorkView g_title_work;
 
     switch (g_title_work.menu_step) {
-    case 0:
+    case TITLE_SUBMENU_INIT:
         g_title_work.fade_out_rgb = 0x80;
         g_title_work.pulse_dir = 2;
         g_title_work.fade_step = 0;
@@ -718,7 +757,7 @@ void title_menu_violence(void) {
         g_title_violence_menu_closing = 0;
         g_title_work.menu_step = 1;
         g_game_state.s20000.opt_flags &= ~0xC;
-    case 1:
+    case TITLE_SUBMENU_FADE_IN:
         g_title_work.fade_out_rgb -= 0x10;
         g_title_work.fade_step++;
         g_title_work.fade_in_rgb += 0x10;
@@ -728,7 +767,7 @@ void title_menu_violence(void) {
             g_title_work.menu_step++;
         }
         break;
-    case 2:
+    case TITLE_SUBMENU_INPUT:
         if (g_game_state.s18000.pad_repeat & 0x4000) {
             if (g_title_work.cursor_idx == 0) {
                 g_title_work.cursor_idx++;
@@ -771,7 +810,7 @@ void title_menu_violence(void) {
             }
         }
         break;
-    case 3:
+    case TITLE_SUBMENU_FADE_OUT:
         g_title_violence_menu_closing = 1;
         g_title_work.pulse_val = 0;
         g_title_work.fade_out_rgb += 0x10;
@@ -796,7 +835,7 @@ void title_menu_blood_color(void) {
     extern TitleBloodWorkView g_title_work;
 
     switch (g_title_work.menu_step) {
-    case 0:
+    case TITLE_SUBMENU_INIT:
         g_title_work.fade_out_rgb = 0x80;
         g_title_work.pulse_dir = 2;
         g_title_work.fade_step = 0;
@@ -806,7 +845,7 @@ void title_menu_blood_color(void) {
         g_title_work.menu_step = 1;
         g_game_state.s20000.opt_flags &= 0xFC;
         /* fallthrough */
-    case 1:
+    case TITLE_SUBMENU_FADE_IN:
         g_title_work.fade_out_rgb -= 0x10;
         g_title_work.fade_step++;
         g_title_work.fade_in_rgb += 0x10;
@@ -816,7 +855,7 @@ void title_menu_blood_color(void) {
             g_title_work.menu_step++;
         }
         break;
-    case 2:
+    case TITLE_SUBMENU_INPUT:
         if (g_game_state.s18000.pad_repeat & 0x4000) {
             if (g_title_work.cursor_idx == 0) {
                 g_title_work.cursor_idx++;
@@ -870,7 +909,7 @@ void title_menu_blood_color(void) {
             }
         }
         break;
-    case 3:
+    case TITLE_SUBMENU_FADE_OUT:
         g_title_blood_menu_closing = 1;
         g_title_work.pulse_val = 0;
         g_title_work.fade_out_rgb += 0x10;
@@ -895,7 +934,7 @@ void title_menu_option_toggle(void) {
     extern MenuState g_title_work;
 
     switch (g_title_work.menu_step) {
-        case 0:
+        case TITLE_SUBMENU_INIT:
             g_title_work.fade_out_rgb = 0x80;
             g_title_work.pulse_dir = 2;
             g_title_work.fade_step = 0;
@@ -903,7 +942,7 @@ void title_menu_option_toggle(void) {
             g_title_work.pulse_val = 0;
             g_title_opt_toggle_closing = 0;
             g_title_work.menu_step = 1;
-        case 1:
+        case TITLE_SUBMENU_FADE_IN:
             g_title_work.fade_out_rgb -= 0x10;
             g_title_work.fade_step++;
             g_title_work.fade_in_rgb += 0x10;
@@ -913,7 +952,7 @@ void title_menu_option_toggle(void) {
                 g_title_work.menu_step++;
             }
             break;
-        case 2:
+        case TITLE_SUBMENU_INPUT:
             if (g_game_state.pad_repeat & 0x4000) {
                 if (g_title_work.cursor_idx == 0) {
                     g_title_work.cursor_idx++;
@@ -959,7 +998,7 @@ void title_menu_option_toggle(void) {
                 g_title_work.menu_step = 3;
             }
             break;
-        case 3:
+        case TITLE_SUBMENU_FADE_OUT:
             g_title_work.pulse_val = 0;
             g_title_opt_toggle_closing = 1;
             g_title_work.fade_out_rgb += 0x10;
@@ -1082,7 +1121,7 @@ void title_extra_fade_in(void) {
 
     fade_set_channel_rect(3, 0x7C00, 0, 0);
     switch (g_title_work.menu_mode) {
-    case 0:
+    case TITLE_EXTRA_FADE_BG:
         g_title_work.fade_out_rgb += 2;
         title_draw_extra_banner(0, g_title_work.fade_out_rgb, 0);
         if ((s8)g_title_work.fade_out_rgb < 0) {
@@ -1090,7 +1129,7 @@ void title_extra_fade_in(void) {
             g_title_work.menu_mode++;
         }
         break;
-    case 1:
+    case TITLE_EXTRA_FADE_BANNER:
         g_title_work.fade_in_rgb++;
         title_draw_extra_banner(g_title_work.fade_in_rgb, 0x80, 0);
         if ((s8)g_title_work.fade_in_rgb < 0) {
@@ -1100,7 +1139,7 @@ void title_extra_fade_in(void) {
             g_title_work.menu_mode++;
         }
         break;
-    case 2:
+    case TITLE_EXTRA_FADE_CURTAIN:
         title_draw_extra_banner(0x80, 0x80, 0);
         g_title_work.curtain_alpha += g_title_work.curtain_step;
         fade_set_channel_rect(3, g_title_work.curtain_alpha, 0, 0);
@@ -1229,12 +1268,12 @@ void title_extra_mode_select(void) {
 
     for (;;) {
             switch (state) {
-            case 0:
+            case TITLE_EXTRA_SEL_WAIT_FADE_IN:
                 if (fade_is_channel_done(0)) {
                     state = 1;
                 }
                 break;
-            case 1:
+            case TITLE_EXTRA_SEL_INPUT:
                 t = 8;
                 if (sel == 0 && (g_game_state_hi.pad_repeat & 0x2000)) {
                     sndmgr_queue_sfx_3d(0x04040000, 0);
@@ -1260,41 +1299,41 @@ void title_extra_mode_select(void) {
                     state = 4;
                 }
                 break;
-            case 2:
+            case TITLE_EXTRA_SEL_SLIDE_RIGHT:
                 sel = 1;
                 pos = 0x94 - ((0x94 * t) * t * t * t) / 0x1000;
                 if (--t < 0) {
                     state = 0;
                 }
                 break;
-            case 3:
+            case TITLE_EXTRA_SEL_SLIDE_LEFT:
                 sel = 0;
                 pos = ((0x94 * t) * t * t * t) / 0x1000;
                 if (--t < 0) {
                     state = 0;
                 }
                 break;
-            case 4:
+            case TITLE_EXTRA_SEL_START_FADE_OUT:
                 fade_start_channel(0x200, 0x555, 7, 0);
                 fade_set_channel_rect(0, 0, 0, 0);
                 state = 5;
-            case 5:
+            case TITLE_EXTRA_SEL_WAIT_FADE_OUT:
                 if (fade_is_channel_done(0)) {
                     fade_set_bg_clear_mode(2, 1);
                     switch (mode) {
-                    case 1:
+                    case TITLE_EXTRA_EXIT_START_MODE_A:
                         state = 6;
                         break;
-                    case 2:
+                    case TITLE_EXTRA_EXIT_START_MODE_B:
                         g_game_state_hi.sys_flags |= 8;
-                    case 0:
+                    case TITLE_EXTRA_EXIT_CANCEL:
                         task_resume(0);
                         task_exit();
                         break;
                     }
                 }
                 break;
-            case 6:
+            case TITLE_EXTRA_SEL_WAIT_RETURN:
                 while (g_game_state_hi.sys_flags & 0x200) {
                     task_sleep(1);
                 }
@@ -1530,7 +1569,7 @@ void title_draw_character_menu(s32 arg0) {
     for (j = 0; j < 1; j++) {
         if (arg0 == 0) {
             switch (g_title_char_menu_cursor) {
-            case 0:
+            case TITLE_CHAR_SEL_LEON:
                 g_title_work.items[14 + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
                     g_title_work.items[8][g_game_state_hi.buf_idx].clut = 0;
@@ -1539,7 +1578,7 @@ void title_draw_character_menu(s32 arg0) {
                 }
                 sel = 0;
                 break;
-            case 1:
+            case TITLE_CHAR_SEL_CLAIRE:
                 g_title_work.items[8 + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
                     g_title_work.items[14][g_game_state_hi.buf_idx].clut = 0;
@@ -1609,7 +1648,7 @@ void title_draw_randomizer_menu(s32 arg0) {
     for (j = 0; j < 1; j++) {
         if (arg0 == 0) {
             switch (g_title_char_menu_cursor) {
-            case 0:
+            case TITLE_RAND_SEL_OFF:
                 g_title_work.spr[24 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
                 if (j == 0) {
                     g_title_work.spr[22].pkt[g_game_state_hi.buf_idx].x0 = 0;
@@ -1618,7 +1657,7 @@ void title_draw_randomizer_menu(s32 arg0) {
                 }
                 sel = 0;
                 break;
-            case 1:
+            case TITLE_RAND_SEL_ON:
                 g_title_work.spr[22 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
                 if (j == 0) {
                     g_title_work.spr[24].pkt[g_game_state_hi.buf_idx].x0 = 0;

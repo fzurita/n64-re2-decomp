@@ -2,6 +2,78 @@
 #include "types.h"
 #include "common.h"
 
+enum CerberusSpawnType {
+    CERB_SPAWN_IDLE_A     = 0,
+    CERB_SPAWN_IDLE_B     = 1,
+    CERB_SPAWN_RUN_A      = 2,
+    CERB_SPAWN_IDLE_C     = 4,
+    CERB_SPAWN_RUN_B      = 6,
+    CERB_SPAWN_FEAST      = 7,
+    CERB_SPAWN_REST       = 8,
+    CERB_SPAWN_PATROL     = 9,
+    CERB_SPAWN_LYING_WAIT = 0x2003
+};
+
+enum CerberusWanderSubState {
+    CERB_WANDER_INIT      = 0,
+    CERB_WANDER_WALK      = 1,
+    CERB_WANDER_PAUSE     = 2,
+    CERB_WANDER_TURN_ZONE = 3
+};
+
+enum CerberusBounceSubState {
+    CERB_BOUNCE_INIT = 0,
+    CERB_BOUNCE_AIR  = 1,
+    CERB_BOUNCE_LAND = 2
+};
+
+enum CerberusCorpseSubState {
+    CERB_CORPSE_INIT = 0,
+    CERB_CORPSE_WALK = 1,
+    CERB_CORPSE_WAIT = 2
+};
+
+enum CerberusFeastSubState {
+    CERB_FEAST_INIT        = 0,
+    CERB_FEAST_EAT         = 1,
+    CERB_FEAST_ALERT_DELAY = 2
+};
+
+enum CerberusSnarlSubState {
+    CERB_SNARL_INIT = 0,
+    CERB_SNARL_PLAY = 1
+};
+
+enum CerberusCircleSubState {
+    CERB_CIRCLE_INIT      = 0,
+    CERB_CIRCLE_RUN       = 1,
+    CERB_CIRCLE_ALIGN     = 2,
+    CERB_CIRCLE_WAIT_WALL = 3
+};
+
+enum CerberusWinJumpSubState {
+    CERB_WINJUMP_WAIT = 0,
+    CERB_WINJUMP_INIT = 1,
+    CERB_WINJUMP_PREP = 2
+};
+
+enum CerberusSlideSubState {
+    CERB_SLIDE_DOWN    = 0,
+    CERB_SLIDE_STANDUP = 1,
+    CERB_SLIDE_RECOVER = 2
+};
+
+enum CerberusBloodPoolState {
+    CERB_BLOOD_INIT   = 0,
+    CERB_BLOOD_EXPAND = 1,
+    CERB_BLOOD_DONE   = 2
+};
+
+enum CerberusPlDeathState {
+    CERB_PLDEATH_INIT = 0,
+    CERB_PLDEATH_PLAY = 1
+};
+
 typedef struct {
     u8 zone;
     u8 air_flag;
@@ -891,33 +963,33 @@ void cerberus_init(CerberusInitActor *arg0, s32 arg1, s32 arg2) {
     arg0->st.b.routine_1 = k_cerberus_init_ai_state_tbl[arg0->type_flags & 0x7F];
 
     switch (arg0->type_flags) {
-    case 0:
-    case 1:
-    case 4:
+    case CERB_SPAWN_IDLE_A:
+    case CERB_SPAWN_IDLE_B:
+    case CERB_SPAWN_IDLE_C:
         arg0->anim_state = ((actor_rand_u8() & 0x3F) << 16) + 0x01000F00;
         arg0->be_flg |= 0x0C000000;
         break;
-    case 2:
-    case 6:
+    case CERB_SPAWN_RUN_A:
+    case CERB_SPAWN_RUN_B:
         arg0->anim_state = ((actor_rand_u8() & 0xF) << 16) + 0x02000F00;
         arg0->be_flg |= 0x0C000000;
         break;
-    case 0x2003:
+    case CERB_SPAWN_LYING_WAIT:
         arg0->anim_state = 0x06000F00;
         arg0->be_flg |= 0x04000000;
         break;
-    case 7:
+    case CERB_SPAWN_FEAST:
         arg0->anim_state = ((actor_rand_u8() & 0x1F) << 16) + 0x0B000F00;
         arg0->se_flg = (actor_rand_u8() & 3) + 1;
         arg0->ik_flg &= ~2;
         s2[0x15] = 1;
         arg0->st.b.routine_3 = 1;
-    case 8:
+    case CERB_SPAWN_REST:
         arg0->anim_state = 0xF00;
         s2[0x15] = 1;
         arg0->be_flg |= 0x08000000;
         break;
-    case 9:
+    case CERB_SPAWN_PATROL:
         arg0->anim_state = ((actor_rand_u8() & 0x3F) << 16) + 0x01000F00;
         s2[0x16] = 1;
         arg0->be_flg |= 0x0C000000;
@@ -958,7 +1030,7 @@ s32 cerberus_wander_step(void *arg0, s32 arg1, s32 arg2) {
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     temp_s2 = (unsigned char *)(arg0) + 0x2B4;
     switch (temp_v1) {
-    case 0:
+    case CERB_WANDER_INIT:
         (*(s16 *)((s8 *)(arg0) + (0x1E0))) = 0x1E;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
@@ -968,7 +1040,7 @@ s32 cerberus_wander_step(void *arg0, s32 arg1, s32 arg2) {
         (*(s8 *)((s8 *)(temp_s2) + (0x15))) = 0;
         (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) & 0x7F);
         break;
-    case 1:
+    case CERB_WANDER_WALK:
         actor_apply_local_vel_xz(arg0, 0);
         if ((*(s32 *)((s8 *)(arg0) + (0x1AC))) & 1) {
             { s32 r = actor_rand_u8(); u8 v = 3; if (!(r & 0x1F)) v = 2; (*(u8 *)((s8 *)(arg0) + (6))) = v; }
@@ -979,7 +1051,7 @@ s32 cerberus_wander_step(void *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case CERB_WANDER_PAUSE:
         temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F6))) - 1;
         (*(u16 *)((s8 *)(arg0) + (0x1F6))) = temp_v0;
         if ((temp_v0 << 0x10) == 0) {
@@ -987,7 +1059,7 @@ s32 cerberus_wander_step(void *arg0, s32 arg1, s32 arg2) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01000F00;
         }
         break;
-    case 3:
+    case CERB_WANDER_TURN_ZONE:
         var_s3 = blk_path_update_enemy_route(arg0, 0, (*(u8 *)((s8 *)(arg0) + (0x2B4))), 1) & 0xFF;
         actor_turn_toward_xz(arg0, (*(s16 *)((s8 *)(arg0) + (0x260))), (*(s16 *)((s8 *)(arg0) + (0x262))), 0x10);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1428,14 +1500,14 @@ void cerberus_lunge_bounce(CerberusLungeActor *arg0, s32 arg1, s32 arg2) {
     CerberusLungeSub *sub = &arg0->sub_data;
 
     switch (arg0->routine_2.b.routine_3) {
-    case 0:
+    case CERB_BOUNCE_INIT:
         arg0->routine_2.b.routine_3 = 1;
         arg0->anim_state.w = 0x16000F00;
         arg0->ai_timer = 0;
         arg0->move_spd >>= 2;
         sub->sub_flag_6 = 0;
         sub->sub_flag_7 = 4;
-    case 1:
+    case CERB_BOUNCE_AIR:
         actor_apply_local_vel_yz(arg0, 0x800, 0);
         arg0->vel_y += 0x28;
         if (arg0->pos_y >= arg0->ground_y) {
@@ -1451,7 +1523,7 @@ void cerberus_lunge_bounce(CerberusLungeActor *arg0, s32 arg1, s32 arg2) {
             arg0->move_spd = 0;
         }
         break;
-    case 2:
+    case CERB_BOUNCE_LAND:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->routine_1 = 2;
             arg0->routine_2.h = 0;
@@ -1838,7 +1910,7 @@ void cerberus_state_approach_corpse(void *arg0, s32 arg1, s32 arg2) {
         s0 = &g_player_actor;
     }
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 0:
+    case CERB_CORPSE_INIT:
         *(u8 *)((s8 *)arg0 + 6) = 1;
         *(s16 *)((s8 *)arg0 + 0x1E0) = 0x1E;
         *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
@@ -1846,7 +1918,7 @@ void cerberus_state_approach_corpse(void *arg0, s32 arg1, s32 arg2) {
         *(s8 *)((s8 *)arg0 + 0x2C9) = 0;
         *(u8 *)((s8 *)arg0 + 0x25C) &= 0xFD;
         *(s32 *)((s8 *)arg0 + 0x1E8) = ((actor_rand_u8() & 0x3F) << 0x10) + 0x01000F00;
-    case 1:
+    case CERB_CORPSE_WALK:
         blk_path_update_enemy_route(arg0, (s8 *)s0 + 0x28, 0, 0);
         actor_turn_toward_xz(arg0, *(s16 *)((s8 *)arg0 + 0x260), *(s16 *)((s8 *)arg0 + 0x262), 0x10);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1855,7 +1927,7 @@ void cerberus_state_approach_corpse(void *arg0, s32 arg1, s32 arg2) {
             *(s32 *)((s8 *)arg0 + 0x1E8) = 0xF00;
         }
         break;
-    case 2:
+    case CERB_CORPSE_WAIT:
         break;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1884,7 +1956,7 @@ void cerberus_feast_eat(CerberusHowlActor *arg0, s32 arg1, s32 arg2) {
     u32 dist;
 
     switch (arg0->routine_2.b.b1) {
-    case 0:
+    case CERB_FEAST_INIT:
         arg0->routine_2.b.b1 = 1;
         arg0->air_flag = 0;
         arg0->howl_flag = 0;
@@ -1892,7 +1964,7 @@ void cerberus_feast_eat(CerberusHowlActor *arg0, s32 arg1, s32 arg2) {
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         break;
-    case 1:
+    case CERB_FEAST_EAT:
         if (g_game_state.pl_hp >= 0) {
             dist = 0xDAC;
             if ((pl->routine_word & 0xFFFF0000) == 0x01020000) {
@@ -1913,7 +1985,7 @@ void cerberus_feast_eat(CerberusHowlActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case CERB_FEAST_ALERT_DELAY:
         if (--arg0->ai_timer == 0) {
             arg0->routine_2.s = 0x100;
         }
@@ -1956,7 +2028,7 @@ void cerberus_taunt_snarl(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {                              
-    case 0:
+    case CERB_SNARL_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 0x18) + 0xF00);
@@ -1964,7 +2036,7 @@ void cerberus_taunt_snarl(void *arg0, s32 arg1, s32 arg2) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         (*(u8 *)((s8 *)(arg0) + (0x206))) = (u8) ((actor_rand_u8() & 3) + 1);
         
-    case 1:
+    case CERB_SNARL_PLAY:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             temp_v0 = (*(u8 *)((s8 *)(arg0) + (0x206))) - 1;
@@ -1994,7 +2066,7 @@ void cerberus_taunt_circle(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {
-    case 0:
+    case CERB_CIRCLE_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x1E0))) = 0xF0;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = k_cerberus_rest_delay_tbl[actor_rand_u8() & 7];
@@ -2011,7 +2083,7 @@ void cerberus_taunt_circle(void *arg0, s32 arg1, s32 arg2) {
         }
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000F00;
 
-    case 1:
+    case CERB_CIRCLE_RUN:
         (*(u16 *)((s8 *)(arg0) + (0x66))) += (*(u16 *)((s8 *)(arg0) + (0x1F6)));
         temp_v1_2 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v1_2;
@@ -2019,7 +2091,7 @@ void cerberus_taunt_circle(void *arg0, s32 arg1, s32 arg2) {
             (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
         }
         break;
-    case 2:
+    case CERB_CIRCLE_ALIGN:
         temp_v0 = ((*(u16 *)((s8 *)(arg0) + (0x66))) + (*(u16 *)((s8 *)(arg0) + (0x1F6)))) & 0xFFF;
         (*(u16 *)((s8 *)(arg0) + (0x66))) = temp_v0;
         if ((u32) (temp_v0 - 0x780) < 0x101U) {
@@ -2032,7 +2104,7 @@ void cerberus_taunt_circle(void *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 3:
+    case CERB_CIRCLE_WAIT_WALL:
         if ((*(s32 *)((s8 *)(arg0) + (0x1AC))) & 1) {
             (*(s16 *)((s8 *)(arg0) + (6))) = 0;
         }
@@ -2058,17 +2130,17 @@ void cerberus_window_jump_launch(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {                              
-    case 0:
+    case CERB_WINJUMP_WAIT:
         (*(s8 *)((s8 *)(arg0) + (0x2B5))) = 0;
         (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 2);
         return;
-    case 1:
+    case CERB_WINJUMP_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
         cerberus_init_jump_arc(arg0, 0x41, -0x140);
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
         
-    case 2:
+    case CERB_WINJUMP_PREP:
         actor_apply_local_vel_xz(arg0, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
@@ -2327,17 +2399,17 @@ void cerberus_damage_ground_slide(CerberusKnockdownActor *arg0, s32 arg1, s32 ar
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, arg0->aux_counter) != 0) {
         switch (arg0->routine_word.b.b3) {
-        case 0:
+        case CERB_SLIDE_DOWN:
             arg0->routine_word.b.b3 = 1;
             arg0->knockdown_timer = (arg0->knockdown_timer & 0xC0) | 2;
             arg0->anim_state.w = (arg0->anim_state.b.b2 << 8) + 0x12000000;
             break;
-        case 1:
+        case CERB_SLIDE_STANDUP:
             arg0->routine_word.b.b3 = 2;
             arg0->anim_state.w = 0x07000F00;
             arg0->aux_counter = 0x100;
             break;
-        case 2:
+        case CERB_SLIDE_RECOVER:
             cerberus_set_hurtbox_size(arg0, 1);
             arg0->type_flags &= 0xDFFF;
             arg0->knockdown_timer = 0;
@@ -2884,18 +2956,18 @@ void cerberus_expand_blood_pool(CerberusShadowActor *arg0) {
     CerberusShadowSlot *s0 = arg0->shadow_slot;
 
     switch (sub->sub_flag_9) {
-    case 0:
+    case CERB_BLOOD_INIT:
         sub->sub_flag_9 = 1;
         shadow_set_slot_color(s0, g_game_state);
         arg0->shadow_state = 0x5A;
-    case 1:
+    case CERB_BLOOD_EXPAND:
         s0->radius_x += 8;
         s0->radius_z += 8;
         if (--arg0->shadow_state == 0) {
             sub->sub_flag_9 = 2;
         }
         break;
-    case 2:
+    case CERB_BLOOD_DONE:
         break;
     }
 }
@@ -2908,12 +2980,12 @@ void cerberus_pl_death_mauled(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
     switch (temp_v1) {                              
-    case 0:
+    case CERB_PLDEATH_INIT:
         (*(u8 *)((s8 *)(arg0) + (5))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x1F00;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 1);
         return;
-    case 1:
+    case CERB_PLDEATH_PLAY:
         (*(u16 *)((s8 *)(arg0) + (0x66))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x66))) + 0x800);
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         (*(u16 *)((s8 *)(arg0) + (0x66))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x66))) - 0x800);

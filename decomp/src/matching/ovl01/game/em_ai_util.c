@@ -1,6 +1,15 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_101 (14 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+enum ScaDominantFace {
+    SCA_FACE_FLOOR_POS_Y = 0,
+    SCA_FACE_CEIL_NEG_Y  = 1,
+    SCA_FACE_WALL_POS_X  = 2,
+    SCA_FACE_WALL_NEG_X  = 3,
+    SCA_FACE_WALL_POS_Z  = 4,
+    SCA_FACE_WALL_NEG_Z  = 5
+};
+
 typedef struct {
     s16 vx;
     s16 vy;
@@ -254,27 +263,27 @@ void em_util_turn_surface_to_pos(EmSurfaceTurnActor *arg0, EmTargetPosLo *arg1, 
     sv = k_em_util_forward_vec;
     camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->surface_mtx, &sv, &sv);
     switch (sca_get_dominant_face(arg0->surface_mtx)) {
-    case 0:
+    case SCA_FACE_FLOOR_POS_Y:
         diff = actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, arg1->pos_x_lo, arg1->pos_z_lo);
         diff -= actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
-    case 1:
+    case SCA_FACE_CEIL_NEG_Y:
         diff = -actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, arg1->pos_x_lo, arg1->pos_z_lo);
         diff += actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
-    case 2:
+    case SCA_FACE_WALL_POS_X:
         diff = actor_atan2_xz(arg0->pos_z_lo, arg0->pos_y_lo, arg1->pos_z_lo, arg1->pos_y_lo);
         diff -= actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
-    case 3:
+    case SCA_FACE_WALL_NEG_X:
         diff = -actor_atan2_xz(arg0->pos_z_lo, arg0->pos_y_lo, arg1->pos_z_lo, arg1->pos_y_lo);
         diff += actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
-    case 4:
+    case SCA_FACE_WALL_POS_Z:
         diff = actor_atan2_xz(arg0->pos_y_lo, arg0->pos_x_lo, arg1->pos_y_lo, arg1->pos_x_lo);
         diff -= actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
-    case 5:
+    case SCA_FACE_WALL_NEG_Z:
         diff = -actor_atan2_xz(arg0->pos_y_lo, arg0->pos_x_lo, arg1->pos_y_lo, arg1->pos_x_lo);
         diff += actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
@@ -300,22 +309,22 @@ void em_util_turn_surface_to_yaw(EmSurfaceYawActor *arg0, s32 arg1, s16 arg2) {
     vec = k_em_util_forward_vec;
     camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->surface_mtx, &vec, &vec);
     switch (sca_get_dominant_face(arg0->surface_mtx)) {
-    case 0:
+    case SCA_FACE_FLOOR_POS_Y:
         arg1 -= actor_atan2_xz(0, 0, vec.vx, vec.vz);
         break;
-    case 1:
+    case SCA_FACE_CEIL_NEG_Y:
         arg1 = actor_atan2_xz(0, 0, vec.vx, vec.vz) - arg1;
         break;
-    case 2:
+    case SCA_FACE_WALL_POS_X:
         arg1 -= actor_atan2_xz(0, 0, vec.vz, vec.vy);
         break;
-    case 3:
+    case SCA_FACE_WALL_NEG_X:
         arg1 = actor_atan2_xz(0, 0, vec.vz, vec.vy) - arg1;
         break;
-    case 4:
+    case SCA_FACE_WALL_POS_Z:
         arg1 -= actor_atan2_xz(0, 0, vec.vy, vec.vx);
         break;
-    case 5:
+    case SCA_FACE_WALL_NEG_Z:
         arg1 = actor_atan2_xz(0, 0, vec.vy, vec.vx) - arg1;
         break;
     }

@@ -1,6 +1,16 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_104 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum StatStageId {
+    STAT_STAGE_1 = 0,
+    STAT_STAGE_2 = 1,
+    STAT_STAGE_3 = 2,
+    STAT_STAGE_4 = 3,
+    STAT_STAGE_5 = 4,
+    STAT_STAGE_6 = 5,
+    STAT_STAGE_7 = 6
+};
+
 typedef struct {
     u8 pad0[0x19A5C];
     s32 status_flg;
@@ -973,24 +983,24 @@ void statcore_mark_room_visited(void) {
 
     var_a2 = 0;
     switch (g_game_state.stage_id) {
-    case 0:
+    case STAT_STAGE_1:
         break;
-    case 1:
+    case STAT_STAGE_2:
         var_a2 = 0x1E;
         break;
-    case 2:
+    case STAT_STAGE_3:
         var_a2 = 0x3A;
         break;
-    case 3:
+    case STAT_STAGE_4:
         var_a2 = 0x48;
         break;
-    case 4:
+    case STAT_STAGE_5:
         var_a2 = 0x59;
         break;
-    case 5:
+    case STAT_STAGE_6:
         var_a2 = 0x63;
         break;
-    case 6:
+    case STAT_STAGE_7:
         var_a2 = 0x7B;
         break;
     }

@@ -1,6 +1,47 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_244 (40 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum StatItemPickupStep {
+    STAT_ITEM_PICKUP_WAIT_CLOSE     = 0,
+    STAT_ITEM_PICKUP_WAIT_CHOICE    = 1,
+    STAT_ITEM_PICKUP_FLY_ICON       = 2,
+    STAT_ITEM_PICKUP_COMMIT         = 3,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_0 = 4,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_1 = 5,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_2 = 6,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_3 = 7,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_4 = 8,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_5 = 9,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_6 = 10,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_7 = 11,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_8 = 12,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_9 = 13,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_10 = 14,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_11 = 15,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_12 = 16,
+    STAT_ITEM_PICKUP_CANCEL_DELAY_13 = 17,
+    STAT_ITEM_PICKUP_CANCEL_DONE    = 18,
+    STAT_ITEM_PICKUP_SPECIAL_WAIT   = 19,
+    STAT_ITEM_PICKUP_SPECIAL_FLY    = 20
+} StatItemPickupStep;
+
+typedef enum StatFilePickupStep {
+    STAT_FILE_PICKUP_READ           = 0,
+    STAT_FILE_PICKUP_END_PROMPT     = 1,
+    STAT_FILE_PICKUP_SLIDE_NEXT_OUT = 2,
+    STAT_FILE_PICKUP_SLIDE_NEXT_IN  = 3,
+    STAT_FILE_PICKUP_SLIDE_PREV_OUT = 4,
+    STAT_FILE_PICKUP_SLIDE_PREV_IN  = 5,
+    STAT_FILE_PICKUP_COMMIT         = 6
+} StatFilePickupStep;
+
+typedef enum StatEcgMonitorMode {
+    STAT_ECG_MODE_WAVEFORM     = 0,
+    STAT_ECG_MODE_HEAL_SCAN    = 1,
+    STAT_ECG_MODE_POISON_SCAN  = 2,
+    STAT_ECG_MODE_CAUTION_SCAN = 3
+} StatEcgMonitorMode;
+
 typedef struct {
     u8 id;
     u8 num;
@@ -1337,13 +1378,13 @@ void statdraw_handle_item_pickup(void) {
 
     StatItemHandleWork *m = &g_stat_work;
     switch (m->routine_2) {
-        case 0:
+        case STAT_ITEM_PICKUP_WAIT_CLOSE:
             if (!(g_msg_work.msg_status & 0x80)) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
                 m->routine_1 = 0;
             }
             break;
-        case 1:
+        case STAT_ITEM_PICKUP_WAIT_CHOICE:
             if (!(g_msg_work.msg_status & 0x80)) {
                 if (!(g_msg_work.msg_status & 1)) {
                     s32 idx;
@@ -1377,7 +1418,7 @@ void statdraw_handle_item_pickup(void) {
                 }
             }
             break;
-        case 2:
+        case STAT_ITEM_PICKUP_FLY_ICON:
             if (m->fly_timer != 0) {
                 g_statdraw_examine_photo_x += m->fly_timer + 8;
                 g_statdraw_examine_photo_y += g_statdraw_pickup_fly_vel_y;
@@ -1396,7 +1437,7 @@ void statdraw_handle_item_pickup(void) {
                 m->routine_2++;
             }
             break;
-        case 3: {
+        case STAT_ITEM_PICKUP_COMMIT: {
             StatItemEvtAot *p = g_game_state.cur_pickup_aot;
             StatItemEvtPayload *s;
             u8 idx;
@@ -1447,32 +1488,32 @@ void statdraw_handle_item_pickup(void) {
             m->routine_2 = 0;
             break;
         }
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 16:
-        case 17:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_0:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_1:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_2:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_3:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_4:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_5:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_6:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_7:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_8:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_9:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_10:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_11:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_12:
+        case STAT_ITEM_PICKUP_CANCEL_DELAY_13:
             m->routine_2++;
             break;
-        case 18:
+        case STAT_ITEM_PICKUP_CANCEL_DONE:
             sndmgr_queue_sfx_3d(0x04050000, 0);
             m->routine_1 = 0;
             break;
-        case 19:
+        case STAT_ITEM_PICKUP_SPECIAL_WAIT:
             if (g_stat_work.stack_flag++ >= 0x33U) {
                 m->routine_2++;
             }
             break;
-        case 20:
+        case STAT_ITEM_PICKUP_SPECIAL_FLY:
             m->routine_2 = 2;
             m->stack_flag = 0;
             g_statdraw_examine_photo_x = k_statdraw_pickup_fly_targets[10].start_x;
@@ -1579,7 +1620,7 @@ void statdraw_handle_file_pickup(void) {
     StatFileHandleWork *m = &g_stat_work;
 
     switch (m->routine_2) {
-        case 0: {
+        case STAT_FILE_PICKUP_READ: {
             u32 max_page;
             if (g_stat_file_is_ex_mode == 0) {
                 max_page = g_stat_file_meta_tbl[g_game_state.file_log[m->file_row * 8 + m->file_col]].max_page;
@@ -1628,7 +1669,7 @@ sfx_408:
             statdraw_render_file_page();
             break;
         }
-        case 1:
+        case STAT_FILE_PICKUP_END_PROMPT:
             if (g_game_state.system_flg < 0) {
                 if (g->pad_held & 0x8000) {
                     m->routine_2 = 0;
@@ -1643,8 +1684,8 @@ sfx_408:
             }
             statdraw_render_file_page();
             break;
-        case 2:
-        case 3:
+        case STAT_FILE_PICKUP_SLIDE_NEXT_OUT:
+        case STAT_FILE_PICKUP_SLIDE_NEXT_IN:
             if (m->slide_step++ >= 0xBU) {
                 if (m->routine_2 == 2) {
                     statdraw_load_file_page_text();
@@ -1665,8 +1706,8 @@ sfx_408:
             }
             statdraw_render_file_page();
             break;
-        case 4:
-        case 5:
+        case STAT_FILE_PICKUP_SLIDE_PREV_OUT:
+        case STAT_FILE_PICKUP_SLIDE_PREV_IN:
             if (m->slide_step++ >= 0xBU) {
                 if (m->routine_2 == 4) {
                     statdraw_load_file_page_text();
@@ -1687,7 +1728,7 @@ sfx_408:
             }
             statdraw_render_file_page();
             break;
-        case 6:
+        case STAT_FILE_PICKUP_COMMIT:
             if (!(g_msg_work.msg_status & 0x80)) {
                 StatFileEvtAot *p = g_game_state.cur_pickup_aot;
                 StatFileEvtPayload *s;
@@ -2899,7 +2940,7 @@ void statdraw_render_ecg_monitor(s32 arg0) {
     m->ecg_phase = (m->ecg_phase + 1) & 0x7F;
 
     switch (m->ecg_mode) {
-        case 0: {
+        case STAT_ECG_MODE_WAVEFORM: {
             StatEcgHealthColor *base = k_statdraw_ecg_health_colors;
             StatEcgHealthColor *col = base + arg0;
             do {
@@ -2922,7 +2963,7 @@ void statdraw_render_ecg_monitor(s32 arg0) {
             } while (i != 0);
             break;
         }
-        case 1:
+        case STAT_ECG_MODE_HEAL_SCAN:
             if (m->ecg_scan_done == 0) {
                 m->ecg_scan_x += 3;
                 do {
@@ -2953,7 +2994,7 @@ void statdraw_render_ecg_monitor(s32 arg0) {
                 m->ecg_phase = 0;
             }
             break;
-        case 2:
+        case STAT_ECG_MODE_POISON_SCAN:
             if (m->ecg_scan_done != 0) {
                 m->ecg_scan_y = 0x46;
                 m->ecg_mode = 0;
@@ -2983,7 +3024,7 @@ void statdraw_render_ecg_monitor(s32 arg0) {
                 }
             }
             break;
-        case 3:
+        case STAT_ECG_MODE_CAUTION_SCAN:
             if (m->ecg_scan_done != 0) {
                 m->ecg_scan_x = 0xA;
                 m->ecg_mode = 0;

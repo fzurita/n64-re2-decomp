@@ -1,6 +1,18 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_096 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum EvtActWaypointStep {
+    EVTACT_WP_INIT = 0,
+    EVTACT_WP_TURN = 1,
+    EVTACT_WP_MOVE = 2
+} EvtActWaypointStep;
+
+typedef enum EvtActAnimStep {
+    EVTACT_ANIM_INIT   = 0,
+    EVTACT_ANIM_ACTIVE = 1,
+    EVTACT_ANIM_DONE   = 2
+} EvtActAnimStep;
+
 typedef struct {
     u8 pad_0[0x5];
     u8 routine_1;
@@ -386,7 +398,7 @@ void evtact_walk_to_waypoint(EvtActWalkWork *arg0) {
     s32 idx;
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_WP_INIT:
         if (arg0->actor_id < 16) {
             arg0->spd_x = k_evtact_walk_speed_table[arg0->actor_id + 16].spd_fwd;
         } else {
@@ -398,12 +410,12 @@ void evtact_walk_to_waypoint(EvtActWalkWork *arg0) {
             arg0->routine_2 = 1;
             arg0->anim_ctrl = (v << 24) + 0x700;
         }
-    case 1:
+    case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             arg0->routine_2 = 2;
         }
         break;
-    case 2:
+    case EVTACT_WP_MOVE:
         col_em_check_climb_drop(arg0);
         if (evtact_move_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             bitflag_set(&g_room_flags, arg0->done_flag_bit);
@@ -429,7 +441,7 @@ void evtact_run_to_waypoint(EvtActRunWork *arg0) {
     s32 state = arg0->routine_2;
 
     switch (state) {
-    case 0:
+    case EVTACT_WP_INIT:
         if (arg0->actor_id < 0x10) {
             arg0->spd_x = k_evtact_run_speed_table[arg0->actor_id + 0x10].a;
         } else {
@@ -438,13 +450,13 @@ void evtact_run_to_waypoint(EvtActRunWork *arg0) {
         arg0->spd_z = 0;
         arg0->anim_ctrl = (sp10.a[0] << 24) + 0x700;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             arg0->anim_ctrl = (sp18.a[0] << 24) + 0x700;
             arg0->routine_2 = 2;
         }
         break;
-    case 2:
+    case EVTACT_WP_MOVE:
         col_em_check_climb_drop(arg0);
         if (evtact_move_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             bitflag_set(&g_room_flags, arg0->done_flag_bit);
@@ -465,10 +477,10 @@ void evtact_loop_idle_anim(EvtActIdleWork *arg0) {
     EvtIdleAnimIds sp10 = k_evtact_idle_anim_ids;
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         arg0->anim_ctrl = (sp10.v[0] << 24) + 0x700;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         skelanim_step_euler_keyframe(arg0, arg0->anim_tbl, arg0->anim_data, 0x200);
         break;
     }
@@ -479,7 +491,7 @@ void evtact_walk_back_to_waypoint(EvtActWalkBackWork *arg0, s32 arg1, s32 arg2) 
     extern s32 g_room_flags;
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         if (arg0->actor_id < 0x10U) {
             arg0->spd_x = -k_evtact_walk_back_speed_table[arg0->actor_id + 0x10].spd_val;
         } else {
@@ -488,7 +500,7 @@ void evtact_walk_back_to_waypoint(EvtActWalkBackWork *arg0, s32 arg1, s32 arg2) 
         arg0->anim_ctrl = 0x700;
         arg0->spd_z = 0;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         if (evtact_move_toward_point(arg0, arg1, arg2)) {
             bitflag_set(&g_room_flags, arg0->done_flag_bit);
             arg0->routine_1 = 6;
@@ -507,7 +519,7 @@ void evtact_limp_back_to_waypoint(EvtActLimpBackWork *arg0, s32 arg1, s32 arg2) 
     extern s32 g_room_flags;
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         if (arg0->actor_id < 0x10U) {
             arg0->spd_x = -k_evtact_limp_back_speed_table[arg0->actor_id + 0x10].spd_val;
             arg0->spd_y = (-k_evtact_limp_back_speed_table[arg0->actor_id + 0x10].spd_val) >> 16;
@@ -518,7 +530,7 @@ void evtact_limp_back_to_waypoint(EvtActLimpBackWork *arg0, s32 arg1, s32 arg2) 
         arg0->anim_ctrl = 0x01000700;
         arg0->spd_z = 0;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         if (evtact_move_toward_point(arg0, arg1, arg2)) {
             bitflag_set(&g_room_flags, arg0->done_flag_bit);
             arg0->routine_1 = 6;
@@ -539,10 +551,10 @@ void evtact_turn_to_waypoint(EvtActTurnWork *arg0) {
 
     EvtTurnAnimIds s = k_evtact_walk_anim_ids;
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_WP_INIT:
         arg0->anim_ctrl = (s.a[0] << 24) + 0x700;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             bitflag_set(g_room_flags, arg0->done_flag_bit);
             arg0->routine_1 = 6;
@@ -598,7 +610,7 @@ void evtact_walk_avoid_obstacle(EvtActAvoidWalkWork *arg0) {
     s32 st = arg0->routine_2;
 
     switch (st) {
-    case 0:
+    case EVTACT_WP_INIT:
         if (arg0->actor_id < 0x10U) {
             arg0->spd_x = k_evtact_walk_speed_table[arg0->actor_id + 0x10].spd_val;
         } else {
@@ -607,12 +619,12 @@ void evtact_walk_avoid_obstacle(EvtActAvoidWalkWork *arg0) {
         arg0->spd_z = 0;
         arg0->anim_ctrl = (s.a[0] << 24) + 0x700;
         arg0->routine_2 = 1;
-    case 1:
+    case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             arg0->routine_2 = 2;
         }
         break;
-    case 2:
+    case EVTACT_WP_MOVE:
         if ((!(arg0->sca_flg & 0x10) || sca_trigger_stairs(arg0, 0x1C2, g_sca_last_hit_col_ptr) == 0) &&
             evtact_move_toward_point(arg0, arg0->anim_tbl, arg0->anim_data)) {
             bitflag_set(g_room_flags, arg0->done_flag_bit);
@@ -643,12 +655,12 @@ void evtact_turn_to_angle(EvtActAngleWork *arg0) {
     EvtAngleAnimIds tbl = k_evtact_walk_anim_ids;
 
     switch (arg0->routine_2) {
-    case 0: {
+    case EVTACT_WP_INIT: {
         s32 v = tbl.a[0];
         arg0->routine_2 = 1;
         arg0->anim_ctrl = (v << 24) + 0x700;
     }
-    case 1:
+    case EVTACT_WP_TURN:
         if (evtact_rotate_toward_yaw(arg0, arg0->anim_tbl, arg0->anim_data) != 0) {
             bitflag_set(&g_room_flags, arg0->done_flag_bit);
             arg0->routine_1 = 6;
@@ -682,14 +694,14 @@ void evtact_burn_explode_seq(EvtActBurnWork *arg0) {
     u8 v;
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         arg0->anim_ctrl.w = 0x0D000F00;
         arg0->yaw_offset = 0x800;
         arg0->routine_2 = 1;
         arg0->rise_cnt = 6;
         arg0->fall_cnt = 6;
         arg0->fx_flg |= 1;
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         if (arg0->rise_cnt != 0) {
             arg0->rise_cnt--;
             arg0->pos_y += 50;
@@ -736,7 +748,7 @@ void evtact_burn_explode_seq(EvtActBurnWork *arg0) {
             q->be_flg |= 0x80;
         }
         break;
-    case 2:
+    case EVTACT_ANIM_DONE:
         break;
     }
 }
@@ -745,13 +757,13 @@ void evtact_step_anim(EvtActStepAnimWork *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         arg0->routine_2 = 1;
         arg0->blend_flg = 7;
         if (arg0->ctrl_flg & 0x40) {
             arg0->blend_flg = 0;
         }
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, ((((u8 *)arg0)[0x269] >> 7) << 16) | 0x200) != 0) {
             arg0->routine_2 = 2;
             if (arg0->ctrl_flg & 4) {
@@ -774,7 +786,7 @@ void evtact_step_anim(EvtActStepAnimWork *arg0, s32 arg1, s32 arg2) {
             arg0->rot_y += arg0->turn_step;
         }
         break;
-    case 2:
+    case EVTACT_ANIM_DONE:
         break;
     }
 }
@@ -851,7 +863,7 @@ void evtact_step_rootmot_anim(EvtActRootmotWork *arg0, s32 arg1, s32 arg2) {
     u32 flags;
     u32 f;
     switch (arg0->routine_2) {
-    case 0:
+    case EVTACT_ANIM_INIT:
         arg0->routine_2 = 1;
         arg0->blend_flg = 7;
         if (arg0->ctrl_flg.h & 0x40) {
@@ -862,7 +874,7 @@ void evtact_step_rootmot_anim(EvtActRootmotWork *arg0, s32 arg1, s32 arg2) {
             u32 x = f & 0x80;
             actor_extract_anim_root_delta(arg0, arg1, arg2, x != 0);
         }
-    case 1:
+    case EVTACT_ANIM_ACTIVE:
         flags = *arg0->keyframe_flg_ptr;
         if (flags & 0x4000) {
             sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, arg0);
@@ -894,7 +906,7 @@ void evtact_step_rootmot_anim(EvtActRootmotWork *arg0, s32 arg1, s32 arg2) {
         }
         arg0->rot_y += arg0->turn_step;
         break;
-    case 2:
+    case EVTACT_ANIM_DONE:
         break;
     }
 }

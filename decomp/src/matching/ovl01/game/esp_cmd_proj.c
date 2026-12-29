@@ -1,6 +1,13 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_105 (32 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum EspFlameLifePhase {
+    ESP_FLAME_PHASE_KILL   = 0,
+    ESP_FLAME_PHASE_SHRINK = 1,
+    ESP_FLAME_PHASE_GROW   = 2,
+    ESP_FLAME_PHASE_BURN   = 3
+} EspFlameLifePhase;
+
 typedef struct {
     u8 b[8];
 } EspHitbox8;
@@ -512,14 +519,14 @@ void esp_cmd_fire_flame_lifecycle(void) {
         g_esp_cur_slot->burn_tick++;
     }
     switch (g_esp_cur_slot->phase) {
-    case 0:
+    case ESP_FLAME_PHASE_KILL:
         {
             EspFlameLifeSlot *p = g_esp_cur_slot;
             p->cmd_id = 0;
             p->be_flg = 0;
         }
         return;
-    case 1:
+    case ESP_FLAME_PHASE_SHRINK:
         if (g_esp_cur_slot->phase_timer != 0) {
             g_esp_cur_slot->phase_timer--;
             g_esp_cur_slot->scale_x = (g_esp_cur_slot->scale_x * 990) / 1000;
@@ -528,7 +535,7 @@ void esp_cmd_fire_flame_lifecycle(void) {
         }
         g_esp_cur_slot->phase = 0;
         return;
-    case 2:
+    case ESP_FLAME_PHASE_GROW:
         if (g_esp_cur_slot->phase_timer != 0) {
             g_esp_cur_slot->phase_timer--;
             g_esp_cur_slot->scale_x = (g_esp_cur_slot->scale_x * 1009) / 1000;
@@ -538,7 +545,7 @@ void esp_cmd_fire_flame_lifecycle(void) {
         g_esp_cur_slot->phase = 1;
         g_esp_cur_slot->phase_timer = (u8)((u8)actor_rand_u8() % 11U) + 90;
         return;
-    case 3:
+    case ESP_FLAME_PHASE_BURN:
         if (g_esp_cur_slot->phase_timer != 0) {
             g_esp_cur_slot->phase_timer--;
             return;

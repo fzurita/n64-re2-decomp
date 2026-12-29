@@ -620,6 +620,12 @@ void main_request_bg_layout_reset(void) {
     g_main_bg_layout_reset_req = 1;
 }
 
+typedef enum MainSpecialBgRomId {
+    MAIN_BG_ROM_BOTTOM_STRIP_CLEAR = 0x0FDB,
+    MAIN_BG_ROM_DUAL_LAYER_A       = 0x1112,
+    MAIN_BG_ROM_DUAL_LAYER_B       = 0x14AA
+} MainSpecialBgRomId;
+
 void main_process_bg_and_mode_queue(void) {
     extern u32 g_gfx_bg_redraw_flag;
     extern MainBgQueueFadeCtrl g_screen_fade_ctrl;
@@ -682,7 +688,7 @@ void main_process_bg_and_mode_queue(void) {
 
     if (g_main_queued_bg_id != 0 && g_main_bg_decode_enable != 0) {
         switch (g_main_queued_bg_id) {
-        case 0xFDB:
+        case MAIN_BG_ROM_BOTTOM_STRIP_CLEAR:
             jpeg_decode_rom_bg(g_gfx_bg_color_buf_0, 0xFDB);
             g_main_cached_bg0_id = g_main_queued_bg_id;
             g_main_cached_bg0_mode = g_main_active_video_mode;
@@ -696,7 +702,7 @@ void main_process_bg_and_mode_queue(void) {
             }
             break;
 
-        case 0x1112:
+        case MAIN_BG_ROM_DUAL_LAYER_A:
             jpeg_decode_rom_bg(g_gfx_bg_color_buf_0 - g_n64_sched_vi_width * g_n64_sched_vi_height * 2, 0x1113);
             jpeg_decode_rom_bg(g_gfx_bg_color_buf_0, g_main_queued_bg_id);
             g_main_bg_zbuf_clear_req = 0;
@@ -710,7 +716,7 @@ void main_process_bg_and_mode_queue(void) {
             }
             break;
 
-        case 0x14AA:
+        case MAIN_BG_ROM_DUAL_LAYER_B:
             jpeg_decode_rom_bg(g_gfx_bg_color_buf_0 - g_n64_sched_vi_width * g_n64_sched_vi_height * 2, 0x14AB);
             jpeg_decode_rom_bg(g_gfx_bg_color_buf_0, g_main_queued_bg_id);
             g_main_bg_zbuf_clear_req = 0;

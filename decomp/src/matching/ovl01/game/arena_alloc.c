@@ -26,6 +26,12 @@ void arena_reset_cursor(void) {
     g_arena_top_cursor = g_rdram_arena_top_addr;
 }
 
+enum ArenaAlignMode {
+    ARENA_ALIGN_4BYTE      = 1,
+    ARENA_ALIGN_8BYTE      = 2,
+    ARENA_ALIGN_CACHE_MASK = 3
+};
+
 s32 arena_alloc_top_down(s32 arg0) {
     extern u32 g_arena_align_mode;
     extern u32 g_arena_top_cursor;
@@ -36,13 +42,13 @@ s32 arena_alloc_top_down(s32 arg0) {
     mask = os_disable_interrupts();
     g_arena_top_cursor -= arg0;
     switch (g_arena_align_mode) {
-    case 1:
+    case ARENA_ALIGN_4BYTE:
         g_arena_top_cursor &= ~3U;
         break;
-    case 2:
+    case ARENA_ALIGN_8BYTE:
         g_arena_top_cursor &= ~7U;
         break;
-    case 3:
+    case ARENA_ALIGN_CACHE_MASK:
         g_arena_top_cursor &= ~14U;
         break;
     }

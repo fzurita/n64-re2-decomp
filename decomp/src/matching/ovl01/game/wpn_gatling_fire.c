@@ -84,12 +84,21 @@ extern u8 k_wpn_aim_pitch_to_cone_idx[];
 extern void (*k_wpn_fire_fx_handler_table[])(PlayerGatlingWork *);
 extern void (*k_wpn_fire_end_handler_table[])(PlayerGatlingWork *);
 
+enum GatlingFireStep {
+    GATLING_FIRE_START          = 0,
+    GATLING_FIRE_SPINUP         = 1,
+    GATLING_FIRE_LOOP           = 2,
+    GATLING_FIRE_WIND_DOWN_INIT = 3,
+    GATLING_FIRE_WIND_DOWN      = 4,
+    GATLING_FIRE_DONE           = 5
+};
+
 void wpn_action_fire_gatling(PlayerGatlingWork *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 mode = 2;
     s32 stick_x;
 
     switch (arg0->state.b.b7) {
-    case 0:
+    case GATLING_FIRE_START:
         arg0->anim_seq.w = 0x0A000700;
         arg0->action_flags |= 0x4000;
         k_wpn_fire_fx_handler_table[(arg0->equipped_weapon & 0xFFF) - 1](arg0);
@@ -97,14 +106,14 @@ void wpn_action_fire_gatling(PlayerGatlingWork *arg0, s32 arg1, s32 arg2, s32 ar
         arg0->state.b.b7 = 1;
         sndmgr_queue_sfx_3d(0x010B0001, &arg0->pos_x);
         pad_rumble_add_ramp(0xF, 0, k_wpn_fire_rumble_params[(arg0->equipped_weapon & 0xFFF) - 2].strength, 0);
-    case 1:
+    case GATLING_FIRE_SPINUP:
         wpn_trigger_gatling_spin(arg0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             arg0->anim_seq.w = 0x0B000700;
             arg0->state.b.b7 = 2;
         }
         break;
-    case 2:
+    case GATLING_FIRE_LOOP:
         wpn_trigger_gatling_spin(arg0);
         g_game_state.weapon_fire_flags |= 1;
         {
@@ -126,12 +135,12 @@ void wpn_action_fire_gatling(PlayerGatlingWork *arg0, s32 arg1, s32 arg2, s32 ar
             wpn_spawn_water_splash_ring(arg0);
         }
         break;
-    case 3:
+    case GATLING_FIRE_WIND_DOWN_INIT:
         arg0->anim_seq.w = 0x0D000700;
         arg0->state.b.b7 = 4;
         arg0->fire_timer = 0;
         sndmgr_queue_sfx_3d(0x010C0001, &arg0->pos_x);
-    case 4:
+    case GATLING_FIRE_WIND_DOWN:
         arg0->state.b.b7 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (arg3 & 0x40) {
             if (statmenu_has_weapon_ammo(arg0->equipped_weapon & 0xFFF) != 0) {
@@ -147,7 +156,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *arg0, s32 arg1, s32 arg2, s32 ar
             }
         }
         break;
-    case 5:
+    case GATLING_FIRE_DONE:
         arg0->state.h = 0x100;
         break;
     }

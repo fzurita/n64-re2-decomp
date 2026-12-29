@@ -2,6 +2,83 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum BirkinG4DeathCollapseStep {
+    BIRKIN_G4_DEATH_INIT = 0,
+    BIRKIN_G4_DEATH_COLLAPSE_ANIM = 1,
+    BIRKIN_G4_DEATH_MUTATE_MELT = 2,
+    BIRKIN_G4_DEATH_DONE = 3
+} BirkinG4DeathCollapseStep;
+
+typedef enum BirkinG4PlHitMaulStep {
+    BIRKIN_G4_MAUL_HIT_INIT = 0,
+    BIRKIN_G4_MAUL_HIT_GRAB_ALIGN = 1,
+    BIRKIN_G4_MAUL_HIT_CHOMP = 2,
+    BIRKIN_G4_MAUL_HIT_THROW_START = 3,
+    BIRKIN_G4_MAUL_HIT_THROW_SLIDE = 4,
+    BIRKIN_G4_MAUL_HIT_RECOVER_START = 5,
+    BIRKIN_G4_MAUL_HIT_RECOVER_ANIM = 6
+} BirkinG4PlHitMaulStep;
+
+typedef enum BirkinG4PlDeadSlashStep {
+    BIRKIN_G4_DEAD_SLASH_INIT = 0,
+    BIRKIN_G4_DEAD_SLASH_ANIM = 1,
+    BIRKIN_G4_DEAD_SLASH_DONE = 2
+} BirkinG4PlDeadSlashStep;
+
+typedef enum BirkinG4PlDeadMaulStep {
+    BIRKIN_G4_DEAD_MAUL_INIT = 0,
+    BIRKIN_G4_DEAD_MAUL_GRAB_ALIGN = 1,
+    BIRKIN_G4_DEAD_MAUL_CHOMP = 2,
+    BIRKIN_G4_DEAD_MAUL_THROW_START = 3,
+    BIRKIN_G4_DEAD_MAUL_THROW_SLIDE = 4,
+    BIRKIN_G4_DEAD_MAUL_SETTLE = 5,
+    BIRKIN_G4_DEAD_MAUL_DONE = 6
+} BirkinG4PlDeadMaulStep;
+
+typedef enum BirkinG4JawIdleStep {
+    BIRKIN_G4_JAW_IDLE_INIT = 0,
+    BIRKIN_G4_JAW_IDLE_PULSE_C = 1,
+    BIRKIN_G4_JAW_IDLE_PULSE_A = 2,
+    BIRKIN_G4_JAW_IDLE_PULSE_B = 3
+} BirkinG4JawIdleStep;
+
+typedef enum BirkinG4JawRoarStep {
+    BIRKIN_G4_JAW_ROAR_INIT = 0,
+    BIRKIN_G4_JAW_ROAR_WIDEN = 1,
+    BIRKIN_G4_JAW_ROAR_OPEN_FULL = 2,
+    BIRKIN_G4_JAW_ROAR_CHOMP_CLOSE = 3,
+    BIRKIN_G4_JAW_ROAR_CHOMP_OPEN = 4,
+    BIRKIN_G4_JAW_ROAR_RELAX = 5
+} BirkinG4JawRoarStep;
+
+typedef enum BirkinG4JawSlowOpenStep {
+    BIRKIN_G4_JAW_SLOW_OPEN_INIT = 0,
+    BIRKIN_G4_JAW_SLOW_OPEN_MOVE = 1
+} BirkinG4JawSlowOpenStep;
+
+typedef enum BirkinG4JawSnapShutStep {
+    BIRKIN_G4_JAW_SNAP_INIT = 0,
+    BIRKIN_G4_JAW_SNAP_CLAMP = 1,
+    BIRKIN_G4_JAW_SNAP_REBOUND = 2,
+    BIRKIN_G4_JAW_SNAP_DONE = 3
+} BirkinG4JawSnapShutStep;
+
+typedef enum BirkinG4JawFastOpenStep {
+    BIRKIN_G4_JAW_FAST_OPEN_INIT = 0,
+    BIRKIN_G4_JAW_FAST_OPEN_MOVE = 1
+} BirkinG4JawFastOpenStep;
+
+typedef enum BirkinG4JawCloseStep {
+    BIRKIN_G4_JAW_CLOSE_INIT = 0,
+    BIRKIN_G4_JAW_CLOSE_MOVE = 1
+} BirkinG4JawCloseStep;
+
+typedef enum BirkinG4JawGnashStep {
+    BIRKIN_G4_JAW_GNASH_INIT = 0,
+    BIRKIN_G4_JAW_GNASH_SWING_POS = 1,
+    BIRKIN_G4_JAW_GNASH_SWING_NEG = 2
+} BirkinG4JawGnashStep;
+
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
@@ -549,7 +626,7 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
 
     arg0->g4_flags |= 0x40;
     switch (arg0->routine.b.b2) {
-    case 0:
+    case BIRKIN_G4_DEATH_INIT:
         {
             s32 ang;
             p = &arg0->parts[10];
@@ -631,7 +708,7 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
             p = &arg0->parts[2]; p->be_flag |= 0x400; p->scale_x = 0x1000; p->scale_y = 0x1000; p->scale_z = 0x1000;
             p = &arg0->parts[3]; p->be_flag |= 0x400; p->scale_x = 0x1000; p->scale_y = 0x1000; p->scale_z = 0x1000;
         }
-    case 1:
+    case BIRKIN_G4_DEATH_COLLAPSE_ANIM:
         if ((u32)(arg0->anim.b.b1 - 0xB) < 0x4FU) {
             Part *p = arg0->parts;
             sv1.vx = 0x39D - ((actor_rand_u8() & 0xFF) * 2);
@@ -700,7 +777,7 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
             morph_anim_eval_bones_only(arg0, p);
         }
         break;
-    case 2:
+    case BIRKIN_G4_DEATH_MUTATE_MELT:
         {
             g_birkin_g4_death_shadow_color += 0x00010100;
             g_birkin_g4_death_shadow_color -= 0x01000000;
@@ -767,7 +844,7 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
             morph_anim_eval_bones_only(arg0, p);
         }
         break;
-    case 3:
+    case BIRKIN_G4_DEATH_DONE:
         arg0->anim.b.b1 = 1;
         break;
     }
@@ -804,13 +881,13 @@ void birkin_g4_player_hit_maul(BirkinG4MaulActor *arg0, s32 arg1, s32 arg2) {
     BirkinG4MaulVec3s vec;
 
     switch (arg0->st.b.r_no_2) {
-    case 0:
+    case BIRKIN_G4_MAUL_HIT_INIT:
         arg0->anim.w = 0x01000700;
         arg0->st.b.r_no_2 = 1;
         g_game_state.game_flags |= 0x40;
         arg0->grapple_flag = 1;
         arg0->invuln_flags |= 0x80;
-    case 1:
+    case BIRKIN_G4_MAUL_HIT_GRAB_ALIGN:
         arg0->pos_x += (arg0->target_x - arg0->pos_x) >> 1;
         arg0->pos_z += (arg0->target_z - arg0->pos_z) >> 1;
         actor_turn_toward_yaw(arg0, arg0->target_yaw, 0x100);
@@ -821,7 +898,7 @@ void birkin_g4_player_hit_maul(BirkinG4MaulActor *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
         break;
-    case 2:
+    case BIRKIN_G4_MAUL_HIT_CHOMP:
         g_game_state.pl_rot_y += 0x800;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         g_game_state.pl_rot_y -= 0x800;
@@ -829,12 +906,12 @@ void birkin_g4_player_hit_maul(BirkinG4MaulActor *arg0, s32 arg1, s32 arg2) {
             arg0->st.b.r_no_2 = 3;
         }
         break;
-    case 3:
+    case BIRKIN_G4_MAUL_HIT_THROW_START:
         arg0->anim.w = 0x02000000;
         arg0->st.b.r_no_2 = 4;
         arg0->rot_y += 0x12C;
         arg0->be_flag &= ~8;
-    case 4:
+    case BIRKIN_G4_MAUL_HIT_THROW_SLIDE:
         if (arg0->anim.b.b1 < 10) {
             u8 *p;
             vec.vx = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
@@ -856,10 +933,10 @@ void birkin_g4_player_hit_maul(BirkinG4MaulActor *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_large(6, 0xFA, 0);
         }
         break;
-    case 5:
+    case BIRKIN_G4_MAUL_HIT_RECOVER_START:
         arg0->st.b.r_no_2 = 6;
         arg0->anim.w = 0x06000700;
-    case 6:
+    case BIRKIN_G4_MAUL_HIT_RECOVER_ANIM:
         if (skelanim_step_euler_keyframe(arg0, arg0->alt_anim_table, arg0->alt_anim_data, 0x10200)) {
             arg0->st.w = 0x01000000;
             arg0->grapple_flag = 0;
@@ -890,7 +967,7 @@ void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 ar
     BirkinG4ModelPart *p;
 
     switch (arg0->state.bytes.phase) {
-    case 0:
+    case BIRKIN_G4_DEAD_SLASH_INIT:
         arg0->anim.word = 0x700;
         arg0->state.bytes.phase = 1;
         g_game_state.s18000.game_flags |= 0x40;
@@ -943,7 +1020,7 @@ void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 ar
         pad_rumble_add_small(3, 0x48);
         pad_rumble_add_large(8, 0xFA, 0x48);
         /* fallthrough */
-    case 1:
+    case BIRKIN_G4_DEAD_SLASH_ANIM:
         if (arg0->state.bytes.sub_state == 0) {
             if (arg0->anim.bytes.frame < 0x3C && (arg0->anim.bytes.frame & 1)) {
                 BirkinG4ModelPart *base = arg0->parts;
@@ -966,7 +1043,7 @@ void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 ar
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
-    case 2:
+    case BIRKIN_G4_DEAD_SLASH_DONE:
         break;
     }
 }
@@ -987,7 +1064,7 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
     BirkinG4ModelPart *p;
 
     switch (arg0->state.bytes.phase) {
-    case 0:
+    case BIRKIN_G4_DEAD_MAUL_INIT:
         arg0->anim.word = 0x01000700;
         arg0->state.bytes.phase = 1;
         g_game_state.s18000.game_flags |= 0x40;
@@ -997,7 +1074,7 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
         arg0->flags |= 2;
         pad_rumble_add_large(0x1E, 0x78, 5);
         /* fallthrough */
-    case 1:
+    case BIRKIN_G4_DEAD_MAUL_GRAB_ALIGN:
         arg0->pos_x += (arg0->target_x - arg0->pos_x) >> 1;
         arg0->pos_z += (arg0->target_z - arg0->pos_z) >> 1;
         actor_turn_toward_yaw(arg0, arg0->target_yaw.s, 0x100);
@@ -1008,7 +1085,7 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
             sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
         break;
-    case 2:
+    case BIRKIN_G4_DEAD_MAUL_CHOMP:
         g_game_state.s18000.pl_rot_y += 0x800;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         g_game_state.s18000.pl_rot_y -= 0x800;
@@ -1047,13 +1124,13 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
             p->stain_color = 0x202020;
         }
         break;
-    case 3:
+    case BIRKIN_G4_DEAD_MAUL_THROW_START:
         arg0->anim.word = 0x02000000;
         arg0->state.bytes.phase = 4;
         arg0->yaw.u += 0x64;
         arg0->flags &= ~8;
         /* fallthrough */
-    case 4:
+    case BIRKIN_G4_DEAD_MAUL_THROW_SLIDE:
         if (arg0->anim.bytes.frame < 0xA) {
             sv.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
             sv.vy = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
@@ -1080,10 +1157,10 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
             pad_rumble_add_ramp(0x3C, 0xFA, 0, 5);
         }
         break;
-    case 5:
+    case BIRKIN_G4_DEAD_MAUL_SETTLE:
         arg0->state.bytes.phase += skelanim_step_euler_keyframe(arg0, arg0->alt_anim_table, arg0->alt_anim_data, 0x100);
         break;
-    case 6:
+    case BIRKIN_G4_DEAD_MAUL_DONE:
         break;
     }
 }
@@ -1199,12 +1276,12 @@ void birkin_g4_jaw_idle_breathe(void *arg0, void *arg1) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C5)));
     switch (temp_v1) {                              
-    case 0:
+    case BIRKIN_G4_JAW_IDLE_INIT:
         (*(u8 *)((s8 *)(arg0) + (0x2C3))) = 0U;
         (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x2C6))) = 0x78;
         
-    case 1:
+    case BIRKIN_G4_JAW_IDLE_PULSE_C:
         if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
             (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 2U;
         }
@@ -1214,13 +1291,13 @@ void birkin_g4_jaw_idle_breathe(void *arg0, void *arg1) {
         (*(u16 *)((s8 *)(temp_v1_3) + (0x14))) = (u16) ((s32) ((*(u16 *)((s8 *)(temp_v1_3) + (0x14))) << 0x10) >> 0x11);
         (*(s16 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x120)))) + (0x18))) = (s16) ((*(s8 *)((((s32)&k_birkin_g4_jaw_pulse_curve) + (*(u8 *)((s8 *)(arg0) + (0x2C3)))))) * 0x10);
         break;
-    case 2:
+    case BIRKIN_G4_JAW_IDLE_PULSE_A:
         if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
             (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 3U;
         }
         (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x120)))) + (0x10))) = (u16) ((*(s8 *)((((s32)&k_birkin_g4_jaw_pulse_curve) + (s32) (void *) (*(u8 *)((s8 *)(arg0) + (0x2C3)))))) * 0x10);
         break;
-    case 3:
+    case BIRKIN_G4_JAW_IDLE_PULSE_B:
         if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
             (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 1U;
         }
@@ -1236,10 +1313,10 @@ void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
     s32 pad[2];
 
     switch (arg0->jaw_substate) {
-    case 0:
+    case BIRKIN_G4_JAW_ROAR_INIT:
         arg0->jaw_substate = 1;
         arg0->jaw_speed = 0;
-    case 1:
+    case BIRKIN_G4_JAW_ROAR_WIDEN:
         arg1->morph_weights->jaw_weight_a += arg0->jaw_speed;
         arg1->morph_weights->jaw_weight_b += arg0->jaw_speed / 4;
         arg0->jaw_speed += 4;
@@ -1252,7 +1329,7 @@ void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
             arg0->jaw_substate = 2;
         }
         break;
-    case 2:
+    case BIRKIN_G4_JAW_ROAR_OPEN_FULL:
         arg1->morph_weights->jaw_weight_a -= arg0->jaw_speed;
         arg1->morph_weights->jaw_weight_b += arg0->jaw_speed;
         arg0->jaw_speed += 8;
@@ -1272,7 +1349,7 @@ void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
             }
         }
         break;
-    case 3:
+    case BIRKIN_G4_JAW_ROAR_CHOMP_CLOSE:
         arg1->morph_weights->jaw_weight_a >>= 1;
         arg1->morph_weights->jaw_weight_b -= arg0->jaw_speed;
         arg1->morph_weights->jaw_weight_c += arg0->jaw_speed;
@@ -1291,7 +1368,7 @@ void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
             }
         }
         break;
-    case 4:
+    case BIRKIN_G4_JAW_ROAR_CHOMP_OPEN:
         arg1->morph_weights->jaw_weight_b += arg0->jaw_speed;
         arg1->morph_weights->jaw_weight_c -= arg0->jaw_speed;
         arg0->jaw_speed += 8;
@@ -1306,7 +1383,7 @@ void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
             arg0->jaw_target += (actor_rand_u8() & 0xFF) + 0x2C8;
         }
         break;
-    case 5:
+    case BIRKIN_G4_JAW_ROAR_RELAX:
         arg1->morph_weights->jaw_weight_b -= 0x20;
         arg1->morph_weights->jaw_weight_c -= 0x20;
         if (arg1->morph_weights->jaw_weight_c < 0) {
@@ -1331,7 +1408,7 @@ void birkin_g4_jaw_open_slow(BirkinG4JawSlowOpenActor *arg0, Work2 *arg1) {
     u8 idx;
 
     switch (arg0->jaw_substate) {
-    case 0:
+    case BIRKIN_G4_JAW_SLOW_OPEN_INIT:
         arg0->jaw_substate = 1;
         arg0->jaw_speed = 0;
         r = actor_rand_u8();
@@ -1339,7 +1416,7 @@ void birkin_g4_jaw_open_slow(BirkinG4JawSlowOpenActor *arg0, Work2 *arg1) {
         arg0->jaw_bone_a = idx;
         arg0->jaw_bone_b = 11 - idx;
         arg0->jaw_target = k_birkin_g4_jaw_open_amp_tbl[actor_rand_u8() & 0x1F] + 0x800;
-    case 1:
+    case BIRKIN_G4_JAW_SLOW_OPEN_MOVE:
         arg1->morph_weights[arg0->jaw_bone_a].weight += arg0->jaw_speed;
         arg0->jaw_speed++;
         arg1->morph_weights[arg0->jaw_bone_b].weight += arg0->jaw_speed / 3;
@@ -1360,10 +1437,10 @@ void birkin_g4_jaw_snap_shut(void *arg0, void *arg1) {
     s32 pad[2];
 
     switch (*(u8 *)((u8 *)arg0 + 0x2C5)) {
-    case 0:
+    case BIRKIN_G4_JAW_SNAP_INIT:
         *(u8 *)((u8 *)arg0 + 0x2C5) = 1;
         *(s16 *)((u8 *)arg0 + 0x2C6) = 8;
-    case 1:
+    case BIRKIN_G4_JAW_SNAP_CLAMP:
         (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
         (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
         if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight < 0) {
@@ -1380,7 +1457,7 @@ void birkin_g4_jaw_snap_shut(void *arg0, void *arg1) {
             *(s16 *)((u8 *)arg0 + 0x2C6) = 0;
         }
         break;
-    case 2:
+    case BIRKIN_G4_JAW_SNAP_REBOUND:
         (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight += *(s16 *)((u8 *)arg0 + 0x2C6);
         *(s16 *)((u8 *)arg0 + 0x2C6) += 1;
         if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight > 0) {
@@ -1388,7 +1465,7 @@ void birkin_g4_jaw_snap_shut(void *arg0, void *arg1) {
             *(u8 *)((u8 *)arg0 + 0x2C5) = 3;
         }
         break;
-    case 3:
+    case BIRKIN_G4_JAW_SNAP_DONE:
         *(s8 *)((u8 *)arg0 + 0x2C4) = 0;
         *(u8 *)((u8 *)arg0 + 0x2C5) = 0;
         break;
@@ -1403,7 +1480,7 @@ void birkin_g4_jaw_open_fast(BirkinG4JawFastOpenActor *arg0, BirkinG4JawSubPart 
     u8 idx;
 
     switch (arg0->jaw_substate) {
-    case 0:
+    case BIRKIN_G4_JAW_FAST_OPEN_INIT:
         arg0->jaw_substate = 1;
         arg0->jaw_speed = 0;
         r = actor_rand_u8();
@@ -1411,7 +1488,7 @@ void birkin_g4_jaw_open_fast(BirkinG4JawFastOpenActor *arg0, BirkinG4JawSubPart 
         arg0->jaw_bone_a = idx;
         arg0->jaw_bone_b = 11 - idx;
         arg0->jaw_target = k_birkin_g4_jaw_open_amp_tbl[actor_rand_u8() & 0x1F] + 0x800;
-    case 1:
+    case BIRKIN_G4_JAW_FAST_OPEN_MOVE:
         arg1->morph_weights[arg0->jaw_bone_a].x += arg0->jaw_speed;
         arg0->jaw_speed += 8;
         arg1->morph_weights[arg0->jaw_bone_b].x += arg0->jaw_speed / 3;
@@ -1432,10 +1509,10 @@ void birkin_g4_jaw_close(BirkinG4JawCloseActor *arg0, BirkinG4JawSubPart *arg1) 
     s32 pad[2];
 
     switch (arg0->jaw_substate) {
-    case 0:
+    case BIRKIN_G4_JAW_CLOSE_INIT:
         arg0->jaw_substate = 1;
         arg0->jaw_speed = 0;
-    case 1:
+    case BIRKIN_G4_JAW_CLOSE_MOVE:
         arg1->morph_weights[arg0->jaw_bone_a].x -= arg0->jaw_speed;
         arg1->morph_weights[arg0->jaw_bone_b].x -= arg0->jaw_speed;
         if (arg1->morph_weights[arg0->jaw_bone_b].x < 0) {
@@ -1458,14 +1535,14 @@ void birkin_g4_jaw_gnash_loop(BirkinG4JawGnashActor *arg0, BirkinG4GnashJawPart 
     extern u32 actor_rand_u8(void);
 
     switch (arg0->jaw_substate) {
-    case 0:
+    case BIRKIN_G4_JAW_GNASH_INIT:
         arg0->jaw_cycle_cnt = 0;
         arg0->jaw_substate = 1;
         arg0->jaw_speed = 0;
         arg0->jaw_repeat_cnt = 0x78;
         arg0->jaw_target = ((actor_rand_u8() & 0xFF) >> 1) + 0x80;
         arg0->jaw_decel_flag = 0;
-    case 1:
+    case BIRKIN_G4_JAW_GNASH_SWING_POS:
         arg1->morph_weights[4].val >>= 1;
         arg1->morph_weights[arg0->jaw_bone_a].val -= arg0->jaw_speed;
         arg1->morph_weights[arg0->jaw_bone_b].val += arg0->jaw_speed;
@@ -1492,7 +1569,7 @@ void birkin_g4_jaw_gnash_loop(BirkinG4JawGnashActor *arg0, BirkinG4GnashJawPart 
             arg0->jaw_decel_flag = 1;
         }
         break;
-    case 2:
+    case BIRKIN_G4_JAW_GNASH_SWING_NEG:
         arg1->morph_weights[arg0->jaw_bone_a].val += arg0->jaw_speed;
         arg1->morph_weights[arg0->jaw_bone_b].val -= arg0->jaw_speed;
         if (arg0->jaw_decel_flag != 0) {

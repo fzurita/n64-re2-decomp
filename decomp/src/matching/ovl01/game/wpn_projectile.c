@@ -1,6 +1,16 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_174 (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum BowgunBoltState {
+    BOWGUN_BOLT_SPAWN             = 0,
+    BOWGUN_BOLT_FLY               = 1,
+    BOWGUN_BOLT_HIT_WALL_INIT     = 2,
+    BOWGUN_BOLT_HIT_WALL_WOBBLE   = 3,
+    BOWGUN_BOLT_DESPAWN           = 4,
+    BOWGUN_BOLT_STUCK_ENEMY_INIT  = 5,
+    BOWGUN_BOLT_STUCK_ENEMY_BLEED = 6
+} BowgunBoltState;
+
 typedef struct {
     u8 pad0[0x215F8];
     s32 stage_room_packed;
@@ -276,7 +286,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
     do {
         if (p->state != 0xFF) {
             switch (p->state) {
-            case 0:
+            case BOWGUN_BOLT_SPAWN:
                 p->flags |= 0x8040;
                 p->state = 1;
                 p[1].flags |= 0x8000;
@@ -311,7 +321,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                 }
                 flag = 0;
                 /* fallthrough */
-            case 1:
+            case BOWGUN_BOLT_FLY:
                 {
                     BowgunActor *tgt;
                     s16 water;
@@ -403,7 +413,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                     }
                 }
                 break;
-            case 2:
+            case BOWGUN_BOLT_HIT_WALL_INIT:
                 p->flags &= ~0x400;
                 p[1].flags &= ~0x400;
                 if (p->wobble_dir == 0) {
@@ -422,7 +432,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                 v1.y = p->mat.ty += v2.y;
                 v1.z = p->mat.tz += v2.z;
                 /* fallthrough */
-            case 3:
+            case BOWGUN_BOLT_HIT_WALL_WOBBLE:
                 v1.x = 0;
                 v1.y = p->timer * (p->wobble_dir << 3);
                 v1.z = p->timer * (p->wobble_dir << 3);
@@ -436,7 +446,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                     p->mat.ty -= 0xB4;
                 }
                 break;
-            case 4:
+            case BOWGUN_BOLT_DESPAWN:
                 p->flags = 0;
                 p[1].flags = 0;
                 p->state = 0xFF;
@@ -448,7 +458,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                 p->rel_ty = 0x390;
                 p->rel_tz = 0;
                 break;
-            case 5:
+            case BOWGUN_BOLT_STUCK_ENEMY_INIT:
                 {
                     u32 dist;
                     u32 dist2;
@@ -493,7 +503,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                     }
                 }
                 /* fallthrough */
-            case 6:
+            case BOWGUN_BOLT_STUCK_ENEMY_BLEED:
                 if (--p->timer == -1) {
                     p->state = 4;
                 }

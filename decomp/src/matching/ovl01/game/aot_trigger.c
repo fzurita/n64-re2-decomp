@@ -1,6 +1,26 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_198 (23 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum AotTypewriterStep {
+    AOT_TYPEWRITER_CHECK_RIBBON = 0,
+    AOT_TYPEWRITER_WAIT_PROMPT = 1
+} AotTypewriterStep;
+
+typedef enum AotItemBoxStep {
+    AOT_ITEMBOX_START_OPEN = 0,
+    AOT_ITEMBOX_LID_ACCEL = 1,
+    AOT_ITEMBOX_LID_DECEL = 2,
+    AOT_ITEMBOX_WAIT_FINISH = 3
+} AotItemBoxStep;
+
+typedef enum AotLockpickStep {
+    AOT_LOCKPICK_IDLE = 0,
+    AOT_LOCKPICK_PROMPT_UNLOCK = 1,
+    AOT_LOCKPICK_WAIT_UNLOCK_MSG = 2,
+    AOT_LOCKPICK_WAIT_STATUS_CLOSE = 4,
+    AOT_LOCKPICK_OPEN_REWARD = 5
+} AotLockpickStep;
+
 typedef struct {
     s16 x;
     s16 y;
@@ -825,7 +845,7 @@ void aot_typewriter_save_task(void) {
     AotTypewriterTaskGameState *g = &g_game_state;
 
     switch (g->sub_task_step) {
-    case 0:
+    case AOT_TYPEWRITER_CHECK_RIBBON:
         if (statcore_find_item_slot(0x1E) >= 0) {
             msg_open_dialogue(0, 0x100, 1, -0x01000000);
             g->sub_task_step = 1;
@@ -836,7 +856,7 @@ void aot_typewriter_save_task(void) {
             g->sub_task_step = 0;
         }
         break;
-    case 1:
+    case AOT_TYPEWRITER_WAIT_PROMPT:
         if (!(g_msg_work.msg_status & 0x80)) {
             if (!(g_msg_work.msg_status & 1)) {
                 g_gameloop_ctrl = 1;
@@ -872,7 +892,7 @@ void aot_item_box_open_task(void) {
     AotItemBoxTaskGameState *g = &g_game_state;
 
     switch (g->sub_task_step) {
-    case 0:
+    case AOT_ITEMBOX_START_OPEN:
         g_aot_itembox_lid_vel = 1;
         g_aot_itembox_lid_accel = 3;
         g_gameloop_saved_status_flags = g->stop_flg;
@@ -880,7 +900,7 @@ void aot_item_box_open_task(void) {
         sndmgr_queue_sfx_3d(0x02150000, 0);
         g->sub_task_step = 1;
         g_aot_itembox_omodel_ptr = &g->omodel_array[g->itembox_omodel_idx];
-    case 1:
+    case AOT_ITEMBOX_LID_ACCEL:
         g_aot_itembox_omodel_ptr->lid_rot_z -= g_aot_itembox_lid_vel;
         g_aot_itembox_lid_vel += g_aot_itembox_lid_accel;
         if (g_aot_itembox_omodel_ptr->lid_rot_z < -399) {
@@ -888,7 +908,7 @@ void aot_item_box_open_task(void) {
             g_aot_itembox_lid_accel *= -1;
         }
         break;
-    case 2:
+    case AOT_ITEMBOX_LID_DECEL:
         g_aot_itembox_omodel_ptr->lid_rot_z -= g_aot_itembox_lid_vel;
         g_aot_itembox_lid_vel += g_aot_itembox_lid_accel;
         if (g_aot_itembox_lid_vel <= 0) {
@@ -900,7 +920,7 @@ void aot_item_box_open_task(void) {
         } else {
             break;
         }
-    case 3:
+    case AOT_ITEMBOX_WAIT_FINISH:
         g_aot_itembox_lid_vel++;
         if (g_aot_itembox_lid_vel >= 7) {
             g_aot_itembox_omodel_ptr->lid_rot_z = 0;
@@ -1025,9 +1045,9 @@ void aot_lockpick_cabinet_task(void) {
     u8 *cmd = g->cur_lockpick_aot + 12;
 
     switch (g->door_task_state) {
-        case 0:
+        case AOT_LOCKPICK_IDLE:
             break;
-        case 1:
+        case AOT_LOCKPICK_PROMPT_UNLOCK:
             if (g->special_item_id == 48) {
                 g_msg_work.msg_item_id = 48;
             } else {
@@ -1037,7 +1057,7 @@ void aot_lockpick_cabinet_task(void) {
             msg_open_dialogue(0, 0x100, 3, 0xFF000000);
             g->door_task_state = 2;
             break;
-        case 2:
+        case AOT_LOCKPICK_WAIT_UNLOCK_MSG:
             if (g_msg_work.msg_status & 0x80) {
                 break;
             }
@@ -1060,7 +1080,7 @@ void aot_lockpick_cabinet_task(void) {
             g->aot_sub_task = 0;
             g->door_task_state = 0;
             break;
-        case 4:
+        case AOT_LOCKPICK_WAIT_STATUS_CLOSE:
             if (g_game_state.status_flg & 0x8000) {
                 break;
             }
@@ -1070,7 +1090,7 @@ void aot_lockpick_cabinet_task(void) {
             g->aot_sub_task = 0;
             g->door_task_state = 0;
             break;
-        case 5:
+        case AOT_LOCKPICK_OPEN_REWARD:
             g_aot_lockpick_saved_scd_ptr = g->cur_lockpick_aot;
             g_aot_lockpick_reward_cmd = (AotRewardCmd *)(g->aot_ptrs[((u16 *)cmd)[1]] + 12);
             g->cur_lockpick_aot = g->aot_ptrs[((u16 *)cmd)[1]];

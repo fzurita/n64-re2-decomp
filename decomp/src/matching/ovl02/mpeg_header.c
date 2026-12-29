@@ -2,6 +2,24 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum MpegStartCode {
+    MPEG_SC_PICTURE_START   = 0x100,
+    MPEG_SC_SEQUENCE_HEADER = 0x1B3,
+    MPEG_SC_SEQUENCE_END    = 0x1B7,
+    MPEG_SC_GROUP_START     = 0x1B8
+} MpegStartCode;
+
+typedef enum MpegExtensionId {
+    MPEG_EXT_SEQUENCE                  = 1,
+    MPEG_EXT_SEQUENCE_DISPLAY          = 2,
+    MPEG_EXT_QUANT_MATRIX              = 3,
+    MPEG_EXT_SEQUENCE_SCALABLE         = 5,
+    MPEG_EXT_PICTURE_DISPLAY           = 7,
+    MPEG_EXT_PICTURE_CODING            = 8,
+    MPEG_EXT_PICTURE_SPATIAL_SCALABLE  = 9,
+    MPEG_EXT_PICTURE_TEMPORAL_SCALABLE = 10
+} MpegExtensionId;
+
 typedef struct {
     u8 pad0[0x1C];
     s32 intra_quantizer_matrix[64];
@@ -108,16 +126,16 @@ s32 mpeg_get_hdr(void) {
         mpeg_next_start_code();
         code = mpeg_get_bits32();
         switch (code) {
-        case 0x1B3:
+        case MPEG_SC_SEQUENCE_HEADER:
             mpeg_sequence_header();
             break;
-        case 0x1B8:
+        case MPEG_SC_GROUP_START:
             mpeg_gop_header();
             break;
-        case 0x100:
+        case MPEG_SC_PICTURE_START:
             mpeg_picture_header();
             return 1;
-        case 0x1B7:
+        case MPEG_SC_SEQUENCE_END:
             return 0;
         default:
             break;
@@ -273,28 +291,28 @@ void mpeg_extension_and_user_data(void) {
             mpeg_flush_buffer32();
             ext_ID = mpeg_get_bits(4);
             switch (ext_ID) {
-            case 1:
+            case MPEG_EXT_SEQUENCE:
                 mpeg_sequence_extension();
                 break;
-            case 2:
+            case MPEG_EXT_SEQUENCE_DISPLAY:
                 mpeg_sequence_display_extension();
                 break;
-            case 3:
+            case MPEG_EXT_QUANT_MATRIX:
                 mpeg_quant_matrix_extension();
                 break;
-            case 5:
+            case MPEG_EXT_SEQUENCE_SCALABLE:
                 mpeg_sequence_scalable_extension();
                 break;
-            case 7:
+            case MPEG_EXT_PICTURE_DISPLAY:
                 mpeg_picture_display_extension();
                 break;
-            case 8:
+            case MPEG_EXT_PICTURE_CODING:
                 mpeg_picture_coding_extension();
                 break;
-            case 9:
+            case MPEG_EXT_PICTURE_SPATIAL_SCALABLE:
                 mpeg_picture_spatial_scalable_extension();
                 break;
-            case 10:
+            case MPEG_EXT_PICTURE_TEMPORAL_SCALABLE:
                 mpeg_picture_temporal_scalable_extension();
                 break;
             default:

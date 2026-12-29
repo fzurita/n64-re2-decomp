@@ -2,6 +2,75 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum EmbryoLatchStep {
+    EMBRYO_LATCH_INIT         = 0,
+    EMBRYO_LATCH_CLIMB_TORSO  = 1,
+    EMBRYO_LATCH_CLING_INIT   = 2,
+    EMBRYO_LATCH_CLING        = 3,
+    EMBRYO_LATCH_GRAPPLE_INIT = 4,
+    EMBRYO_LATCH_GRAPPLE_LOCK = 5,
+    EMBRYO_LATCH_CLIMB_HEAD   = 6,
+    EMBRYO_LATCH_BITE_INIT    = 7,
+    EMBRYO_LATCH_BITE         = 8,
+    EMBRYO_LATCH_DETACH       = 9,
+    EMBRYO_LATCH_FALL         = 10,
+    EMBRYO_LATCH_KILL_INIT    = 11,
+    EMBRYO_LATCH_KILL_BURROW  = 12,
+    EMBRYO_LATCH_KILL_TRIGGER = 13,
+    EMBRYO_LATCH_KILL_DONE    = 14
+} EmbryoLatchStep;
+
+typedef enum EmbryoWritheStep {
+    EMBRYO_WRITHE_INIT         = 0,
+    EMBRYO_WRITHE_DECEL        = 1,
+    EMBRYO_WRITHE_WAIT         = 2,
+    EMBRYO_WRITHE_SLITHER_INIT = 3,
+    EMBRYO_WRITHE_ACCEL        = 4
+} EmbryoWritheStep;
+
+typedef enum EmbryoEmergeStep {
+    EMBRYO_EMERGE_INIT      = 0,
+    EMBRYO_EMERGE_PUSH      = 1,
+    EMBRYO_EMERGE_DROP_INIT = 2,
+    EMBRYO_EMERGE_FALL      = 3,
+    EMBRYO_EMERGE_GROW_INIT = 4,
+    EMBRYO_EMERGE_GROW      = 5
+} EmbryoEmergeStep;
+
+typedef enum EmbryoStalkStep {
+    EMBRYO_STALK_INIT  = 0,
+    EMBRYO_STALK_DECEL = 1,
+    EMBRYO_STALK_WAIT  = 2,
+    EMBRYO_STALK_LUNGE = 3
+} EmbryoStalkStep;
+
+typedef enum EmbryoSplatStep {
+    EMBRYO_SPLAT_INIT    = 0,
+    EMBRYO_SPLAT_SLIDE   = 1,
+    EMBRYO_SPLAT_FLATTEN = 2,
+    EMBRYO_SPLAT_DONE    = 3
+} EmbryoSplatStep;
+
+typedef enum EmbryoDissolveStep {
+    EMBRYO_DISSOLVE_INIT = 0,
+    EMBRYO_DISSOLVE_FADE = 1,
+    EMBRYO_DISSOLVE_FREE = 2
+} EmbryoDissolveStep;
+
+typedef enum EmbryoPlLatchedStep {
+    EMBRYO_PL_LATCH_STRUGGLE_INIT = 0,
+    EMBRYO_PL_LATCH_STRUGGLE      = 1,
+    EMBRYO_PL_LATCH_SHAKEOFF_INIT = 2,
+    EMBRYO_PL_LATCH_SHAKEOFF      = 3,
+    EMBRYO_PL_LATCH_AGONY_INIT    = 4,
+    EMBRYO_PL_LATCH_AGONY         = 5,
+    EMBRYO_PL_LATCH_HEAD_INIT     = 6,
+    EMBRYO_PL_LATCH_HEAD          = 7,
+    EMBRYO_PL_LATCH_BURST_INIT    = 8,
+    EMBRYO_PL_LATCH_BURST         = 9,
+    EMBRYO_PL_LATCH_DEAD          = 10
+} EmbryoPlLatchedStep;
+
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
@@ -437,7 +506,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
     }
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case EMBRYO_LATCH_INIT:
         arg0->anim_state.w = 0x07000300;
         arg0->state.b.b2 = 1;
         arg0->orbit_angle = actor_atan2_xz(g_game_state.s18000.player_pos_x.h.lo, g_game_state.s18000.player_pos_z.h.lo, arg0->pos_x.h.lo, arg0->pos_z.h.lo);
@@ -447,7 +516,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
         arg0->latch_flags &= 0xFFFE;
         arg0->damage_cnt |= 0x80;
         pad_rumble_add_large(8, 0x50, 0);
-    case 1:
+    case EMBRYO_LATCH_CLIMB_TORSO:
         {
             s32 diff;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
@@ -468,13 +537,13 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 2:
+    case EMBRYO_LATCH_CLING_INIT:
         arg0->state.b.b2 = 3;
         arg0->timer_a = (actor_rand_u8() & 0x1F) + 0x3C;
         arg0->timer_b = 4;
         arg0->phase_a = 7;
         arg0->phase_b = 8;
-    case 3:
+    case EMBRYO_LATCH_CLING:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         g_embryo_set_orbit_pos(arg0, 0x12C, arg0->orbit_angle + g_game_state.s18000.player_yaw);
         actor_turn_toward_xz(arg0, g_game_state.s18000.player_pos_x.w, g_game_state.s18000.player_pos_z.w, 0x400);
@@ -494,7 +563,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             arg0->yaw += 0x800;
         }
         break;
-    case 4:
+    case EMBRYO_LATCH_GRAPPLE_INIT:
         arg0->timer_a = (actor_rand_u8() & 0xF) + 0xF;
         arg0->state.b.b2 = 5;
         if (actor_rand_u8() & 1) {
@@ -502,7 +571,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
         }
         arg0->phase_b = 0;
         pad_rumble_add_large(8, 0x64, 0);
-    case 5:
+    case EMBRYO_LATCH_GRAPPLE_LOCK:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (--arg0->timer_a == -1) {
             if (g_game_state.s18000.player_state.b.b0 != 5) {
@@ -529,7 +598,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             arg0->yaw += 0x800;
         }
         break;
-    case 6:
+    case EMBRYO_LATCH_CLIMB_HEAD:
         {
             u32 ang;
             s32 diff;
@@ -560,7 +629,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 7:
+    case EMBRYO_LATCH_BITE_INIT:
         arg0->anim_state.w = 0x08000700;
         arg0->state.b.b2 = 8;
         arg0->timer_a = (actor_rand_u8() & 0xF) + 0x2D;
@@ -573,7 +642,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             g_game_state.s18000.player_grab_flags |= 0x80;
             break;
         }
-    case 8:
+    case EMBRYO_LATCH_BITE:
         {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
             ox = g_game_state.s18000.player_pos_x.w;
@@ -602,7 +671,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 9:
+    case EMBRYO_LATCH_DETACH:
         arg0->vel_y = 0x64;
         arg0->vel_x = 0x78;
         arg0->state.b.b2 = 0xA;
@@ -635,7 +704,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
         }
         g_game_state.s18000.player_status |= 1;
         arg0->damage_cnt &= 0x7F;
-    case 10:
+    case EMBRYO_LATCH_FALL:
         if (arg0->anim_state.b.b1 == 1) {
             g_game_state.s18000.player_status &= 0xFFFE;
         }
@@ -652,7 +721,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 11:
+    case EMBRYO_LATCH_KILL_INIT:
         arg0->anim_state.w = 0x0F000F00;
         arg0->state.b.b2 = 0xC;
         arg0->timer_a = 0x78;
@@ -691,7 +760,7 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_small(3, 0x5A);
         pad_rumble_add_large(0xA, 0xFA, 0x5F);
         pad_rumble_add_ramp(0x5A, 0xC8, 0, 0x87);
-    case 12:
+    case EMBRYO_LATCH_KILL_BURROW:
         {
             arg0->scale_factor -= 0xF;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -747,11 +816,11 @@ void g_embryo_latch_update(EmbryoLatchWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 13:
+    case EMBRYO_LATCH_KILL_TRIGGER:
         arg0->state.b.b2 = 0xE;
         g_player_state_word = 0x05000800;
         break;
-    case 14:
+    case EMBRYO_LATCH_KILL_DONE:
         break;
     }
 }
@@ -792,11 +861,11 @@ void g_embryo_writhe_update(EmbryoWritheWork *arg0, s32 arg1, s32 arg2) {
     }
 
     switch (arg0->state.b.phase) {
-    case 0:
+    case EMBRYO_WRITHE_INIT:
         arg0->anim_state = 0x01000F00;
         arg0->state.b.phase = 1;
         arg0->timer_a = 0;
-    case 1:
+    case EMBRYO_WRITHE_DECEL:
         actor_turn_toward_xz(arg0, g_game_state.player_pos_x, g_game_state.player_pos_z, 0x100);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
@@ -808,7 +877,7 @@ void g_embryo_writhe_update(EmbryoWritheWork *arg0, s32 arg1, s32 arg2) {
             arg0->phase_a = 0;
         }
         break;
-    case 2:
+    case EMBRYO_WRITHE_WAIT:
         arg0->phase_a = 0;
         if (actor_calc_turn_step_xz(arg0, g_game_state.player_pos_x, g_game_state.player_pos_z, 0x200) != 0) {
             arg0->phase_a = 1;
@@ -828,11 +897,11 @@ void g_embryo_writhe_update(EmbryoWritheWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 3:
+    case EMBRYO_WRITHE_SLITHER_INIT:
         arg0->anim_state = 0xF00;
         arg0->state.b.phase = 4;
         arg0->timer_b = (actor_rand_u8() & 0xFF) + 0x1E;
-    case 4:
+    case EMBRYO_WRITHE_ACCEL:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         actor_turn_toward_xz(arg0, g_game_state.player_pos_x, g_game_state.player_pos_z, -8);
@@ -862,7 +931,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     switch (arg0->state.bytes.phase) {
-    case 0:
+    case EMBRYO_EMERGE_INIT:
         arg0->anim_state = 0x0C000000;
         arg0->state.bytes.phase = 1;
         arg0->timer_a = 30;
@@ -874,7 +943,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *arg0, s32 arg1, s32 arg2) {
             p++;
         } while (--i);
         sndmgr_queue_actor_sfx(7, arg0);
-    case 1:
+    case EMBRYO_EMERGE_PUSH:
         if (arg0->phase_a == 60) {
             arg0->parts[1].flags &= ~0x4000;
         }
@@ -893,7 +962,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *arg0, s32 arg1, s32 arg2) {
             arg0->state.bytes.phase = 2;
         }
         break;
-    case 2:
+    case EMBRYO_EMERGE_DROP_INIT:
         arg0->timer_a = 0;
         arg0->state.bytes.phase = 3;
         arg0->parts[4].flags &= ~0x4000;
@@ -903,7 +972,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *arg0, s32 arg1, s32 arg2) {
         arg0->parts[8].flags &= ~0x4000;
         arg0->parts[9].flags &= ~0x4000;
         sndmgr_queue_actor_sfx(7, arg0);
-    case 3:
+    case EMBRYO_EMERGE_FALL:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         arg0->pos_y += arg0->timer_a;
         arg0->timer_a += 30;
@@ -914,14 +983,14 @@ void g_embryo_emerge_update(EmbryoEmergeWork *arg0, s32 arg1, s32 arg2) {
             arg0->damage_cnt &= 0x7F;
         }
         break;
-    case 4:
+    case EMBRYO_EMERGE_GROW_INIT:
         arg0->anim_state = 0x0B000300;
         arg0->timer_a = (actor_rand_u8() & 0x1F) + 120;
         arg0->state.bytes.phase = 5;
         arg0->timer_b = 1;
         arg0->flags |= 0x04000000;
         sndmgr_queue_actor_sfx(5, arg0);
-    case 5:
+    case EMBRYO_EMERGE_GROW:
         arg0->scale_factor += 18 + arg0->timer_b * 30;
         arg0->timer_b *= -1;
         if (arg0->scale_factor > 0x1000) {
@@ -994,11 +1063,11 @@ void g_embryo_stalk_update(EmbryoStalkWork *arg0, s32 arg1, s32 arg2) {
         return;
     }
     switch (arg0->state.bytes.phase) {
-    case 0:
+    case EMBRYO_STALK_INIT:
         arg0->anim_state = 0xF00;
         arg0->state.bytes.phase = 1;
         arg0->timer_a = 0;
-    case 1:
+    case EMBRYO_STALK_DECEL:
         actor_turn_toward_xz(arg0, g_game_state.player_pos_x, g_game_state.player_pos_z, 0x40);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1010,7 +1079,7 @@ void g_embryo_stalk_update(EmbryoStalkWork *arg0, s32 arg1, s32 arg2) {
             arg0->phase_a = 0;
         }
         break;
-    case 2:
+    case EMBRYO_STALK_WAIT:
         if (arg0->dist_to_player < 0x9C4U) {
             arg0->state.bytes.phase = 3;
             arg0->anim_state = 0x0D000700;
@@ -1023,7 +1092,7 @@ void g_embryo_stalk_update(EmbryoStalkWork *arg0, s32 arg1, s32 arg2) {
             arg0->vel_x = 0x50;
         }
         break;
-    case 3:
+    case EMBRYO_STALK_LUNGE:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             arg0->state.word = 0x01010000;
@@ -1075,7 +1144,7 @@ void g_embryo_die_splat(EmbryoSplatWork *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case EMBRYO_SPLAT_INIT:
         arg0->anim_state.w = ((actor_rand_u8() & 7) << 16) + 0x09000F00;
         arg0->state.b.b2 = 1;
         arg0->timer_a = 0;
@@ -1096,7 +1165,7 @@ void g_embryo_die_splat(EmbryoSplatWork *arg0, s32 arg1, s32 arg2) {
             arg0->vel_z = 0;
         }
         sndmgr_queue_actor_sfx(3, arg0);
-    case 1:
+    case EMBRYO_SPLAT_SLIDE:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         arg0->vel_x -= arg0->timer_a * 20;
@@ -1115,7 +1184,7 @@ void g_embryo_die_splat(EmbryoSplatWork *arg0, s32 arg1, s32 arg2) {
             } while (--i);
         }
         break;
-    case 2:
+    case EMBRYO_SPLAT_FLATTEN:
         if (arg0->timer_a == 30 || arg0->timer_a == 60) {
             arg0->anim_state.b.b2 = 7;
             arg0->anim_state.b.b0++;
@@ -1156,7 +1225,7 @@ void g_embryo_die_splat(EmbryoSplatWork *arg0, s32 arg1, s32 arg2) {
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 3:
+    case EMBRYO_SPLAT_DONE:
         arg0->state.w = 0x07000000;
         break;
     }
@@ -1182,13 +1251,13 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     switch (arg0->sub_state) {
-    case 0:
+    case EMBRYO_DISSOLVE_INIT:
         arg0->life = -1;
         arg0->sub_state = 1;
         arg0->anim_state = 0x09000000;
         arg0->timer_a = 0;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-    case 1:
+    case EMBRYO_DISSOLVE_FADE:
         if (++arg0->timer_a == 0x1F) {
             i = 10;
             p = arg0->parts;
@@ -1232,7 +1301,7 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *arg0, s32 arg1, s32 arg2) {
         }
         ((u8 *)&sub->color)[3] = 1;
         break;
-    case 2:
+    case EMBRYO_DISSOLVE_FREE:
         em_mgr_free_enemy(arg0);
         sub->active = 0;
         break;
@@ -1253,23 +1322,23 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *arg0, s32 arg1, s32 arg
     EmbryoPlayerLatchedPart *p;
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case EMBRYO_PL_LATCH_STRUGGLE_INIT:
         arg0->anim_state.w = 0x700;
         arg0->state.b.b2 = 1;
         sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
-    case 1:
+    case EMBRYO_PL_LATCH_STRUGGLE:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 2:
+    case EMBRYO_PL_LATCH_SHAKEOFF_INIT:
         arg0->anim_state.w = 0x04000700;
         arg0->state.b.b2 = 3;
         arg0->damage_cnt &= 0x7F;
-    case 3:
+    case EMBRYO_PL_LATCH_SHAKEOFF:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->state.w = 0x01000000;
         }
         break;
-    case 4:
+    case EMBRYO_PL_LATCH_AGONY_INIT:
         p = arg0->parts;
         arg0->anim_state.w = 0x01000F00;
         arg0->state.b.b2 = 5;
@@ -1278,25 +1347,25 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *arg0, s32 arg1, s32 arg
         p->gib_tint = 0x101010;
         p->flags |= 0x80;
         goto lbl_150;
-    case 6:
+    case EMBRYO_PL_LATCH_HEAD_INIT:
         p = &arg0->parts[8];
         arg0->anim_state.w = 0x02000F00;
         arg0->state.b.b2 = 7;
         p->flags |= 0x80;
         p->gib_param = 0x40;
         p->gib_tint = 0x101010;
-    case 5:
-    case 7:
+    case EMBRYO_PL_LATCH_AGONY:
+    case EMBRYO_PL_LATCH_HEAD:
     lbl_150:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 8:
+    case EMBRYO_PL_LATCH_BURST_INIT:
         arg0->anim_state.w = 0x03000F00;
         arg0->state.b.b2 = 9;
         p = &arg0->parts[8];
         esp_spawn_basic(0x213E8, arg0->yaw, p->world_mtx, 0);
         esp_spawn_basic(0x21000, (s16)(arg0->yaw + 0x800), p->world_mtx, 0);
-    case 9:
+    case EMBRYO_PL_LATCH_BURST:
         {
             EmbryoPlayerLatchedPart *base = arg0->parts;
             p = &base[8];
@@ -1311,7 +1380,7 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *arg0, s32 arg1, s32 arg
         arg0->state.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         break;
-    case 10:
+    case EMBRYO_PL_LATCH_DEAD:
         arg0->state.w = 0x07000000;
         break;
     }

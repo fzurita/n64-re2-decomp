@@ -1,6 +1,65 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_245 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+enum PrologueScenarioMode {
+    PROLOGUE_SCEN_LEON_A   = 0,
+    PROLOGUE_SCEN_CLAIRE_A = 1,
+    PROLOGUE_SCEN_LEON_B   = 2,
+    PROLOGUE_SCEN_CLAIRE_B = 3
+};
+
+enum PrologueStageOffset {
+    PROLOGUE_STAGE_SCENARIO_A = 0,
+    PROLOGUE_STAGE_SCENARIO_B = 1
+};
+
+enum PrologueScenarioAStep {
+    PROLOGUE_A_STEP_INIT              = 0,
+    PROLOGUE_A_STEP_SLIDE0_VOICE1     = 1,
+    PROLOGUE_A_STEP_SLIDE1_SCROLL     = 2,
+    PROLOGUE_A_STEP_SLIDE2_VOICE3     = 3,
+    PROLOGUE_A_STEP_SLIDE3_VOICE4     = 4,
+    PROLOGUE_A_STEP_SLIDE4_FADE_OUT   = 5,
+    PROLOGUE_A_STEP_START_FMV_OPENING = 6,
+    PROLOGUE_A_STEP_WAIT_FMV_OPENING  = 7,
+    PROLOGUE_A_STEP_START_FMV_INTRO   = 8,
+    PROLOGUE_A_STEP_WAIT_FMV_INTRO    = 9,
+    PROLOGUE_A_STEP_FINISH            = 10
+};
+
+enum PrologueLeonBStep {
+    PROLOGUE_LB_STEP_INIT              = 0,
+    PROLOGUE_LB_STEP_VOICE6            = 1,
+    PROLOGUE_LB_STEP_VOICE7_8          = 2,
+    PROLOGUE_LB_STEP_SLIDE0_VOICE9     = 3,
+    PROLOGUE_LB_STEP_VOICE10           = 4,
+    PROLOGUE_LB_STEP_VOICE11           = 5,
+    PROLOGUE_LB_STEP_SLIDE1_FADE_OUT   = 6,
+    PROLOGUE_LB_STEP_START_FMV_OPENING = 7,
+    PROLOGUE_LB_STEP_WAIT_FMV_OPENING  = 8,
+    PROLOGUE_LB_STEP_START_FMV_INTRO   = 9,
+    PROLOGUE_LB_STEP_WAIT_FMV_INTRO    = 10,
+    PROLOGUE_LB_STEP_FINISH            = 11
+};
+
+enum PrologueClaireBStep {
+    PROLOGUE_CB_STEP_INIT              = 0,
+    PROLOGUE_CB_STEP_VOICE6            = 1,
+    PROLOGUE_CB_STEP_VOICE7            = 2,
+    PROLOGUE_CB_STEP_VOICE8            = 3,
+    PROLOGUE_CB_STEP_VOICE9            = 4,
+    PROLOGUE_CB_STEP_SLIDE0_VOICE14    = 5,
+    PROLOGUE_CB_STEP_VOICE10           = 6,
+    PROLOGUE_CB_STEP_VOICE11           = 7,
+    PROLOGUE_CB_STEP_VOICE12_SLIDE1    = 8,
+    PROLOGUE_CB_STEP_VOICE13_FADE_OUT  = 9,
+    PROLOGUE_CB_STEP_START_FMV_OPENING = 10,
+    PROLOGUE_CB_STEP_WAIT_FMV_OPENING  = 11,
+    PROLOGUE_CB_STEP_START_FMV_INTRO   = 12,
+    PROLOGUE_CB_STEP_WAIT_FMV_INTRO    = 13,
+    PROLOGUE_CB_STEP_FINISH            = 14
+};
+
 typedef struct {
     u8 pad0[0x215F8];
     s16 cur_stage_id;
@@ -235,14 +294,14 @@ void prologue_main_entry(void) {
                 g_prologue_step_timer = 0;
                 g_prologue_saved_scenario_mode = g_prologue_scenario_mode;
                 switch (g_prologue_scenario_mode) {
-                case 0:
-                case 1:
+                case PROLOGUE_SCEN_LEON_A:
+                case PROLOGUE_SCEN_CLAIRE_A:
                     g_prologue_step_idx = 6;
                     break;
-                case 2:
+                case PROLOGUE_SCEN_LEON_B:
                     g_prologue_step_idx = 7;
                     break;
-                case 3:
+                case PROLOGUE_SCEN_CLAIRE_B:
                     g_prologue_step_idx = 10;
                     break;
                 }
@@ -389,14 +448,14 @@ void prologue_init_sequence(void) {
     } else {
         sp30 = g_game_state.stage_id - 0xF;
         switch ((u16)sp30) {
-        case 0:
+        case PROLOGUE_STAGE_SCENARIO_A:
             if (g_game_state.status_flags < 0) {
                 g_prologue_scenario_mode = 1;
             } else {
                 g_prologue_scenario_mode = 0;
             }
             break;
-        case 1:
+        case PROLOGUE_STAGE_SCENARIO_B:
             if (g_game_state.status_flags < 0) {
                 g_prologue_scenario_mode = 3;
             } else {
@@ -412,8 +471,8 @@ void prologue_init_sequence(void) {
     g_game_state.bg_slide_dirty = 0;
     sp30 = 0;
     switch (g_prologue_scenario_mode) {
-    case 0:
-    case 1: {
+    case PROLOGUE_SCEN_LEON_A:
+    case PROLOGUE_SCEN_CLAIRE_A: {
         u16 *t14;
         saved = g_game_state.heap_cursor;
         sp30 = 0x2BFF;
@@ -433,7 +492,7 @@ void prologue_init_sequence(void) {
         prim_load_rom_tex(g_arena_room_scratch_buf + 0x43A08, &g_prologue_slide4_tex, k_prologue_bg_tex_ids[4], 0);
         break;
     }
-    case 2: {
+    case PROLOGUE_SCEN_LEON_B: {
         saved = g_game_state.heap_cursor;
         sp30 = 0x2CFF;
         g_bgm_room_track_pair_ptr = &sp30;
@@ -449,7 +508,7 @@ void prologue_init_sequence(void) {
         prim_load_rom_tex(g_arena_room_scratch_buf + 0xF230, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
         break;
     }
-    case 3: {
+    case PROLOGUE_SCEN_CLAIRE_B: {
         g_game_state.bg_slide_dirty = -1;
         g_game_state.bg_slide_idx = sp28.b[4];
         task_sleep(1);
@@ -605,7 +664,7 @@ void prologue_run_scenario_a(void) {
     extern PrologueSlideTex g_prologue_active_text_tex;
 
     switch (g_prologue_step_idx) {
-    case 0:
+    case PROLOGUE_A_STEP_INIT:
         prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
         sndmgr_exec_bgm_cmd(0x01006B00);
         g_rom_voice_volume = 0x6B;
@@ -613,7 +672,7 @@ void prologue_run_scenario_a(void) {
         g_prologue_step_idx = 1;
         g_prologue_fade_channel = 3;
         break;
-    case 1:
+    case PROLOGUE_A_STEP_SLIDE0_VOICE1:
         if (g_prologue_step_timer == 0xF0) {
             gfx_config_bg_fade_slot(1, 2, &g_prologue_slide0_tex);
             gfx_config_bg_fade_slot(0, 2, &g_prologue_blank_bg_tex);
@@ -643,7 +702,7 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 2:
+    case PROLOGUE_A_STEP_SLIDE1_SCROLL:
         if ((g_prologue_step_timer & 0xF) == 0) {
             g_prologue_slide1_tex.pixel_data_addr += 0x140;
             gfx_config_bg_fade_slot(0, 2, &g_prologue_slide1_tex);
@@ -677,7 +736,7 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 3:
+    case PROLOGUE_A_STEP_SLIDE2_VOICE3:
         if (g_prologue_step_timer == 0x5E) {
             gfx_config_bg_fade_slot(1, 2, &g_prologue_slide2_tex);
             g_prologue_fade_channel = 3;
@@ -711,7 +770,7 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 4:
+    case PROLOGUE_A_STEP_SLIDE3_VOICE4:
         if (g_prologue_step_timer == 0x5E) {
             g_prologue_sprite_vis_mask = 0;
             prologue_set_sprite_mask_state(0, 1);
@@ -736,7 +795,7 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 5:
+    case PROLOGUE_A_STEP_SLIDE4_FADE_OUT:
         if (g_prologue_step_timer == 0x60) {
             gfx_config_bg_fade_slot(1, 2, &g_prologue_slide4_tex);
             g_prologue_fade_channel = 3;
@@ -783,7 +842,7 @@ void prologue_run_scenario_a(void) {
             }
         }
         break;
-    case 6:
+    case PROLOGUE_A_STEP_START_FMV_OPENING:
         if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
             g_pad_rumble_stop_req = 1;
             g_game_state.status_flags &= ~0x10;
@@ -793,14 +852,14 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 7:
+    case PROLOGUE_A_STEP_WAIT_FMV_OPENING:
         if (!(g_game_state.system_flags & 0x200)) {
             n64_sched_set_audio_pause(1);
             g_prologue_step_idx = 8;
             g_prologue_step_timer = 0;
         }
         break;
-    case 8:
+    case PROLOGUE_A_STEP_START_FMV_INTRO:
         if (g_prologue_step_timer == 1) {
             n64_sched_set_audio_pause(0);
             fmvplay_start_movie(0xF);
@@ -808,14 +867,14 @@ void prologue_run_scenario_a(void) {
             g_prologue_step_timer = 0;
         }
         break;
-    case 9:
+    case PROLOGUE_A_STEP_WAIT_FMV_INTRO:
         if (!(g_game_state.system_flags & 0x200)) {
             n64_sched_set_audio_pause(1);
             g_prologue_step_idx = 0xA;
             g_prologue_step_timer = 0;
         }
         break;
-    case 10:
+    case PROLOGUE_A_STEP_FINISH:
         if (g_prologue_step_timer == 0xA) {
             g_prologue_fade_state = 3;
             g_prologue_scenario_mode = 4;
@@ -833,7 +892,7 @@ void prologue_run_leon_b(void) {
     extern s32 g_prologue_slide1_tex;
 
     switch (g_prologue_step_idx) {
-        case 0:
+        case PROLOGUE_LB_STEP_INIT:
             prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
             sndmgr_exec_bgm_cmd(0x01006B00);
             g_rom_voice_volume = 0x6B;
@@ -841,7 +900,7 @@ void prologue_run_leon_b(void) {
             g_prologue_step_idx = 1;
             g_prologue_fade_channel = 3;
             break;
-        case 1:
+        case PROLOGUE_LB_STEP_VOICE6:
             if (g_prologue_step_timer == 0xF0) {
                 rom_voice_play(1, 6);
             }
@@ -856,7 +915,7 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_idx = 2;
             }
             break;
-        case 2:
+        case PROLOGUE_LB_STEP_VOICE7_8:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 7);
             }
@@ -877,7 +936,7 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_idx = 3;
             }
             break;
-        case 3:
+        case PROLOGUE_LB_STEP_SLIDE0_VOICE9:
             if (g_prologue_step_timer == 0x80) {
                 rom_voice_play(1, 9);
             }
@@ -896,7 +955,7 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_idx = 4;
             }
             break;
-        case 4:
+        case PROLOGUE_LB_STEP_VOICE10:
             if (g_prologue_step_timer == 0x3C) {
                 rom_voice_play(1, 0xA);
             }
@@ -911,7 +970,7 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_idx = 5;
             }
             break;
-        case 5:
+        case PROLOGUE_LB_STEP_VOICE11:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 0xB);
             }
@@ -928,7 +987,7 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_idx = 6;
             }
             break;
-        case 6:
+        case PROLOGUE_LB_STEP_SLIDE1_FADE_OUT:
             if (g_prologue_step_timer == 0x80) {
                 rom_voice_play(1, 0xC);
             }
@@ -957,7 +1016,7 @@ void prologue_run_leon_b(void) {
                 }
             }
             break;
-        case 7:
+        case PROLOGUE_LB_STEP_START_FMV_OPENING:
             if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
                 g_pad_rumble_stop_req = 1;
                 g_game_state.status_flags &= ~0x10;
@@ -967,14 +1026,14 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_timer = 0;
             }
             break;
-        case 8:
+        case PROLOGUE_LB_STEP_WAIT_FMV_OPENING:
             if (!(g_game_state.system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 9;
                 g_prologue_step_timer = 0;
             }
             break;
-        case 9:
+        case PROLOGUE_LB_STEP_START_FMV_INTRO:
             if (g_prologue_step_timer == 1) {
                 n64_sched_set_audio_pause(0);
                 fmvplay_start_movie(0x10);
@@ -982,14 +1041,14 @@ void prologue_run_leon_b(void) {
                 g_prologue_step_timer = 0;
             }
             break;
-        case 10:
+        case PROLOGUE_LB_STEP_WAIT_FMV_INTRO:
             if (!(g_game_state.system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xB;
                 g_prologue_step_timer = 0;
             }
             break;
-        case 11:
+        case PROLOGUE_LB_STEP_FINISH:
             if (g_prologue_step_timer == 0xA) {
                 g_prologue_fade_state = 3;
                 g_prologue_scenario_mode = 4;
@@ -1007,7 +1066,7 @@ void prologue_run_claire_b(void) {
     extern s32 g_prologue_slide1_tex;
 
     switch (g_prologue_step_idx) {
-        case 0:
+        case PROLOGUE_CB_STEP_INIT:
             prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
             sndmgr_exec_bgm_cmd(0x01006B00);
             g_rom_voice_volume = 0x6B;
@@ -1015,7 +1074,7 @@ void prologue_run_claire_b(void) {
             g_prologue_step_idx = 1;
             g_prologue_fade_channel = 3;
             break;
-        case 1:
+        case PROLOGUE_CB_STEP_VOICE6:
             if (g_prologue_step_timer == 0xF0) {
                 rom_voice_play(1, 6);
             }
@@ -1030,7 +1089,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 2;
             }
             break;
-        case 2:
+        case PROLOGUE_CB_STEP_VOICE7:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 7);
             }
@@ -1045,7 +1104,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 3;
             }
             break;
-        case 3:
+        case PROLOGUE_CB_STEP_VOICE8:
             if (g_prologue_step_timer == 0xA) {
                 rom_voice_play(1, 8);
             }
@@ -1060,7 +1119,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 4;
             }
             break;
-        case 4:
+        case PROLOGUE_CB_STEP_VOICE9:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 9);
             }
@@ -1078,7 +1137,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 5;
             }
             break;
-        case 5:
+        case PROLOGUE_CB_STEP_SLIDE0_VOICE14:
             if (g_prologue_step_timer == 0x80) {
                 rom_voice_play(1, 0xE);
             }
@@ -1089,7 +1148,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 6;
             }
             break;
-        case 6:
+        case PROLOGUE_CB_STEP_VOICE10:
             if (g_prologue_step_timer == 0x5A) {
                 rom_voice_play(1, 0xA);
             }
@@ -1104,7 +1163,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 7;
             }
             break;
-        case 7:
+        case PROLOGUE_CB_STEP_VOICE11:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 0xB);
             }
@@ -1119,7 +1178,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 8;
             }
             break;
-        case 8:
+        case PROLOGUE_CB_STEP_VOICE12_SLIDE1:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 0xC);
             }
@@ -1146,7 +1205,7 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_idx = 9;
             }
             break;
-        case 9:
+        case PROLOGUE_CB_STEP_VOICE13_FADE_OUT:
             if (g_prologue_step_timer == 1) {
                 rom_voice_play(1, 0xD);
             }
@@ -1175,7 +1234,7 @@ void prologue_run_claire_b(void) {
                 }
             }
             break;
-        case 10:
+        case PROLOGUE_CB_STEP_START_FMV_OPENING:
             if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
                 g_pad_rumble_stop_req = 1;
                 g_game_state.status_flags &= ~0x10;
@@ -1185,14 +1244,14 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_timer = 0;
             }
             break;
-        case 11:
+        case PROLOGUE_CB_STEP_WAIT_FMV_OPENING:
             if (!(g_game_state.system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xC;
                 g_prologue_step_timer = 0;
             }
             break;
-        case 12:
+        case PROLOGUE_CB_STEP_START_FMV_INTRO:
             if (g_prologue_step_timer == 1) {
                 n64_sched_set_audio_pause(0);
                 fmvplay_start_movie(0x10);
@@ -1200,14 +1259,14 @@ void prologue_run_claire_b(void) {
                 g_prologue_step_timer = 0;
             }
             break;
-        case 13:
+        case PROLOGUE_CB_STEP_WAIT_FMV_INTRO:
             if (!(g_game_state.system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xE;
                 g_prologue_step_timer = 0;
             }
             break;
-        case 14:
+        case PROLOGUE_CB_STEP_FINISH:
             if (g_prologue_step_timer == 0xA) {
                 g_prologue_fade_state = 3;
                 g_prologue_scenario_mode = 4;

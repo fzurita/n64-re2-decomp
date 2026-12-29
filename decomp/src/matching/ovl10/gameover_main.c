@@ -2,6 +2,43 @@
 #include "types.h"
 #include "common.h"
 
+enum GameOverCamTarget {
+    GAMEOVER_CAM_TARGET_PLAYER = 0,
+    GAMEOVER_CAM_TARGET_KILLER = 1
+};
+
+enum GameOverDropSpeed {
+    GAMEOVER_DROP_SPEED_SLOW = 2,
+    GAMEOVER_DROP_SPEED_MED  = 3,
+    GAMEOVER_DROP_SPEED_FAST = 4
+};
+
+enum GameOverSplatterWave {
+    GAMEOVER_SPLATTER_WAVE_0 = 0,
+    GAMEOVER_SPLATTER_WAVE_1 = 1,
+    GAMEOVER_SPLATTER_WAVE_2 = 2
+};
+
+enum GameOverDripColBand {
+    GAMEOVER_DRIP_COL_EDGE_L  = 0,
+    GAMEOVER_DRIP_COL_INNER_L = 1,
+    GAMEOVER_DRIP_COL_INNER_R = 2,
+    GAMEOVER_DRIP_COL_EDGE_R  = 3
+};
+
+enum GameOverPlayerCharId {
+    GAMEOVER_CHAR_LEON        = 0,
+    GAMEOVER_CHAR_CLAIRE      = 1,
+    GAMEOVER_CHAR_CLAIRE_ALT1 = 3,
+    GAMEOVER_CHAR_CLAIRE_ALT2 = 5,
+    GAMEOVER_CHAR_CLAIRE_ALT3 = 7,
+    GAMEOVER_CHAR_CLAIRE_ALT4 = 9,
+    GAMEOVER_CHAR_HUNK        = 12,
+    GAMEOVER_CHAR_TOFU        = 13,
+    GAMEOVER_CHAR_ADA         = 14,
+    GAMEOVER_CHAR_SHERRY      = 15
+};
+
 typedef struct {
     u8 pad0[0x4];
     u8 routine_0;
@@ -833,14 +870,14 @@ void gameover_setup_kill_camera(void) {
         g_gameover_work.orbit_ang_step = cd->back_ang_step;
     }
     switch (cd->target_type) {
-    case 0:
+    case GAMEOVER_CAM_TARGET_PLAYER:
         if (!(g_gameover_work.partner_flag & 1)) {
             m = &g_game_state.pl_parts[cd->target_part_idx].mat;
         } else {
             m = &g_game_state.partner_actor->parts[cd->target_part_idx].mat;
         }
         break;
-    case 1:
+    case GAMEOVER_CAM_TARGET_KILLER:
         m = &g_game_state.killer_actor->parts[cd->target_part_idx].mat;
         break;
     }
@@ -1121,14 +1158,14 @@ void gameover_update_orbit_camera(void) {
 
     w->orbit_radius -= w->orbit_rad_step;
     switch (cd->target_type) {
-    case 0:
+    case GAMEOVER_CAM_TARGET_PLAYER:
         if (!(w->partner_flag & 1)) {
             m = &g_game_state.pl_parts[cd->target_part_idx].mat;
         } else {
             m = &g_game_state.partner_actor->parts[cd->target_part_idx].mat;
         }
         break;
-    case 1:
+    case GAMEOVER_CAM_TARGET_KILLER:
         m = &g_game_state.killer_actor->parts[cd->target_part_idx].mat;
         break;
     }
@@ -1315,13 +1352,13 @@ void gameover_blood_phase_appear(void) {
         }
         if (--g_gameover_blood_mesh_ptr->drop_tick == 0) {
             switch (g_gameover_blood_mesh_ptr->drop_speed) {
-            case 4:
+            case GAMEOVER_DROP_SPEED_FAST:
                 g_gameover_blood_mesh_ptr->drop_tick = 3;
                 break;
-            case 3:
+            case GAMEOVER_DROP_SPEED_MED:
                 g_gameover_blood_mesh_ptr->drop_tick = 5;
                 break;
-            case 2:
+            case GAMEOVER_DROP_SPEED_SLOW:
                 g_gameover_blood_mesh_ptr->drop_tick = 8;
                 break;
             default:
@@ -1527,7 +1564,7 @@ void gameover_draw_blood_splatters(void) {
                     v3 = (*(g_gameover_blood_mesh_ptr->sv + j + 2))[i + 1];
 
                     switch (k) {
-                    case 0:
+                    case GAMEOVER_SPLATTER_WAVE_0:
                         if (g_gameover_blood_mesh_ptr->splatter_frame < 5) {
                             p->alpha = g_gameover_blood_mesh_ptr->splatter_frame * 40;
                             y = g_gameover_blood_mesh_ptr->splatter_frame * g_gameover_blood_mesh_ptr->splatter_frame * 14 + 360;
@@ -1540,7 +1577,7 @@ void gameover_draw_blood_splatters(void) {
                         v2.vx += 90;
                         v3.vx += 90;
                         break;
-                    case 1:
+                    case GAMEOVER_SPLATTER_WAVE_1:
                         {
                             s16 t = g_gameover_blood_mesh_ptr->splatter_frame - 4;
                             if (t >= 0) {
@@ -1562,7 +1599,7 @@ void gameover_draw_blood_splatters(void) {
                             }
                         }
                         break;
-                    case 2:
+                    case GAMEOVER_SPLATTER_WAVE_2:
                         {
                             s16 t = g_gameover_blood_mesh_ptr->splatter_frame - 9;
                             if (t >= 0) {
@@ -1600,8 +1637,8 @@ void gameover_draw_blood_splatters(void) {
                             s /= 320;
                             s *= (g_gameover_blood_mesh_ptr->splatter_frame - 20);
                             switch ((j >> 1) & 3) {
-                            case 0:
-                            case 3:
+                            case GAMEOVER_DRIP_COL_EDGE_L:
+                            case GAMEOVER_DRIP_COL_EDGE_R:
                                 {
                                     s32 a = ((s * (i + 1)) / 40) >> 4;
                                     s32 b = ((s * (i + 2)) / 40) >> 4;
@@ -1611,7 +1648,7 @@ void gameover_draw_blood_splatters(void) {
                                     v3.vz += b;
                                 }
                                 break;
-                            case 1:
+                            case GAMEOVER_DRIP_COL_INNER_L:
                                 {
                                     s32 a = (s * (i + 1)) / 40;
                                     s32 b = (s * (i + 2)) / 40;
@@ -1621,7 +1658,7 @@ void gameover_draw_blood_splatters(void) {
                                     v3.vz += b >> 3;
                                 }
                                 break;
-                            case 2:
+                            case GAMEOVER_DRIP_COL_INNER_R:
                                 {
                                     s32 a = (s * (i + 1)) / 40;
                                     s32 b = (s * (i + 2)) / 40;
@@ -1683,36 +1720,36 @@ void gameover_load_death_sfx(s32 arg0) {
     s32 id;
 
     switch (g_game_state.player_char_id) {
-    case 1:
-    case 3:
-    case 5:
-    case 7:
-    case 9:
+    case GAMEOVER_CHAR_CLAIRE:
+    case GAMEOVER_CHAR_CLAIRE_ALT1:
+    case GAMEOVER_CHAR_CLAIRE_ALT2:
+    case GAMEOVER_CHAR_CLAIRE_ALT3:
+    case GAMEOVER_CHAR_CLAIRE_ALT4:
         se_bank_push_group(0x19D, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_claire;
         id = 0x658;
         break;
-    case 14:
+    case GAMEOVER_CHAR_ADA:
         se_bank_push_group(0x19E, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_ada;
         id = 0x65B;
         break;
-    case 15:
+    case GAMEOVER_CHAR_SHERRY:
         se_bank_push_group(0x19F, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_sherry;
         id = 0x65C;
         break;
-    case 12:
+    case GAMEOVER_CHAR_HUNK:
         se_bank_push_group(0x1A0, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_hunk;
         id = 0x659;
         break;
-    case 13:
+    case GAMEOVER_CHAR_TOFU:
         se_bank_push_group(0x1A1, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_tofu;
         id = 0x65A;
         break;
-    case 0:
+    case GAMEOVER_CHAR_LEON:
     default:
         se_bank_push_group(0x19C, 8, 1);
         g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_leon;

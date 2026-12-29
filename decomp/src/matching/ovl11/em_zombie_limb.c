@@ -1,5 +1,13 @@
 #include "common.h"
 
+typedef enum ZombieSeveredArmState {
+    ZOMBIE_ARM_IDLE       = 0,
+    ZOMBIE_ARM_ATTACH     = 1,
+    ZOMBIE_ARM_WRIGGLE    = 2,
+    ZOMBIE_ARM_DETACH_FLY = 3,
+    ZOMBIE_ARM_DONE       = 4
+} ZombieSeveredArmState;
+
 typedef struct {
     s16 vx;
     s16 vy;
@@ -78,9 +86,9 @@ void zombie_update_severed_arm(ZombieLimbActor *arg0) {
     ZombieLimbPart *p = &arg0->parts[(arg0->arm_side >> 1) * 3 + 9];
 
     switch (arg0->arm_state) {
-    case 0:
+    case ZOMBIE_ARM_IDLE:
         break;
-    case 1:
+    case ZOMBIE_ARM_ATTACH:
         p->dissolve_rate = 0x30;
         p->dissolve_color = 0x00101020;
         p[0].flags |= 0x9280;
@@ -101,7 +109,7 @@ void zombie_update_severed_arm(ZombieLimbActor *arg0) {
             arg0->arm_state = 3;
             break;
         }
-    case 2:
+    case ZOMBIE_ARM_WRIGGLE:
         if (--arg0->arm_timer == 0xFF) {
             arg0->arm_state = 3;
         }
@@ -123,7 +131,7 @@ void zombie_update_severed_arm(ZombieLimbActor *arg0) {
             esp_spawn_basic((actor_rand_u8() & 1) | 0xC18, arg0->rot_y, p->world_mtx, &sv);
         }
         break;
-    case 3:
+    case ZOMBIE_ARM_DETACH_FLY:
         p->flags |= 0x1062;
         p->fly_yaw = arg0->rot_y + 0x800;
         p->fly_pitch = -0x14;
@@ -135,7 +143,7 @@ void zombie_update_severed_arm(ZombieLimbActor *arg0) {
         p->spin_rate = -0x400;
         arg0->arm_state = 4;
         break;
-    case 4:
+    case ZOMBIE_ARM_DONE:
         break;
     }
 }

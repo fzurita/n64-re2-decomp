@@ -2,6 +2,35 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum LickerLabAmbushStep {
+    LICKER_LAB_AMBUSH_INIT   = 0,
+    LICKER_LAB_AMBUSH_WAIT   = 1,
+    LICKER_LAB_AMBUSH_DETACH = 2,
+    LICKER_LAB_AMBUSH_FLIP   = 3,
+    LICKER_LAB_AMBUSH_FALL   = 4,
+    LICKER_LAB_AMBUSH_LAND   = 5
+} LickerLabAmbushStep;
+
+typedef enum LickerLabSurfaceType {
+    LICKER_LAB_SURF_FLOOR      = 0,
+    LICKER_LAB_SURF_WALL_EAST  = 1,
+    LICKER_LAB_SURF_WALL_WEST  = 2,
+    LICKER_LAB_SURF_WALL_NORTH = 3,
+    LICKER_LAB_SURF_WALL_SOUTH = 4,
+    LICKER_LAB_SURF_CEILING    = 5
+} LickerLabSurfaceType;
+
+typedef enum LickerLabLeapStep {
+    LICKER_LAB_LEAP_INIT         = 0,
+    LICKER_LAB_LEAP_STAND_UP     = 1,
+    LICKER_LAB_LEAP_WINDUP_SETUP = 2,
+    LICKER_LAB_LEAP_WINDUP       = 3,
+    LICKER_LAB_LEAP_LAUNCH       = 4,
+    LICKER_LAB_LEAP_AIRBORNE     = 5,
+    LICKER_LAB_LEAP_FALL         = 6,
+    LICKER_LAB_LEAP_LAND         = 7
+} LickerLabLeapStep;
+
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
@@ -331,7 +360,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s3
     SVECTOR sv;
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case LICKER_LAB_AMBUSH_INIT:
         arg0->route_timer = 0;
         arg0->trigger_active = 0;
         arg0->anim_state = 0x03000000;
@@ -341,7 +370,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s3
         arg0->ai_flags |= 2;
         arg0->attr_flags |= 0x4000;
         arg0->state.b.b2++;
-    case 1:
+    case LICKER_LAB_AMBUSH_WAIT:
         if (arg0->trigger_active != 0) {
             arg0->height_mode = 5;
             arg0->anim_state = 0x0C000000;
@@ -350,7 +379,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s3
             arg0->state.b.b2++;
         }
         break;
-    case 2:
+    case LICKER_LAB_AMBUSH_DETACH:
         arg0->vel_y += 0x48;
         arg0->pos_y += arg0->vel_y;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
@@ -358,14 +387,14 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s3
             arg0->state.b.b2++;
         }
         break;
-    case 3:
+    case LICKER_LAB_AMBUSH_FLIP:
         sv = k_licker_lab_ceiling_drop_vec;
         arg0->pos_y += 0xA8C;
         camutil_rotate_vec_y_mtx(arg0->rot_y, arg0->rot_mtx_ptr, &sv, &sv);
         g_game_state.player_actor->rot_y = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
         em_util_reset_local_rot_mtx(arg0);
         arg0->state.b.b2++;
-    case 4:
+    case LICKER_LAB_AMBUSH_FALL:
         arg0->anim_state = 0x0D000000;
         arg0->vel_y += 0x48;
         arg0->pos_y += arg0->vel_y;
@@ -375,7 +404,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *arg0, s32 arg1, s3
             arg0->state.b.b2++;
         }
         break;
-    case 5:
+    case LICKER_LAB_AMBUSH_LAND:
         arg0->height_mode = 4;
         arg0->pos_y = 0;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
@@ -540,34 +569,34 @@ void licker_lab_init(LickerLabWork *arg0, s32 arg1, s32 arg2) {
     g_licker_lab_surface_rot_delta.vy = 0;
     g_licker_lab_surface_rot_delta.vx = 0;
     switch ((arg0->attr_flags >> 8) & 0xF) {
-    case 0:
+    case LICKER_LAB_SURF_FLOOR:
         licker_lab_set_floor_hitboxes(arg0);
         break;
-    case 1:
+    case LICKER_LAB_SURF_WALL_EAST:
         g_licker_lab_surface_rot_delta.vz = 0x400;
         arg0->wall_face = 0;
         arg0->flags |= 8;
         licker_lab_set_wall_hitboxes(arg0);
         break;
-    case 2:
+    case LICKER_LAB_SURF_WALL_WEST:
         g_licker_lab_surface_rot_delta.vz = -0x400;
         arg0->wall_face = 2;
         licker_lab_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 3:
+    case LICKER_LAB_SURF_WALL_NORTH:
         g_licker_lab_surface_rot_delta.vx = -0x400;
         arg0->wall_face = 3;
         licker_lab_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 4:
+    case LICKER_LAB_SURF_WALL_SOUTH:
         g_licker_lab_surface_rot_delta.vx = 0x400;
         arg0->wall_face = 1;
         licker_lab_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 5:
+    case LICKER_LAB_SURF_CEILING:
         g_licker_lab_surface_rot_delta.vx = 0x800;
         g_licker_lab_surface_rot_delta.vy = 0x800;
         licker_lab_set_floor_hitboxes(arg0);
@@ -601,7 +630,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
     TargetWork *t;
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case LICKER_LAB_LEAP_INIT:
         arg0->vel_fwd = 0;
         arg0->vel_side = 0;
         arg0->vel_y = 0;
@@ -616,10 +645,10 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
             arg0->state.b.b2 = 2;
             goto case_2;
         }
-    case 1:
+    case LICKER_LAB_LEAP_STAND_UP:
         arg0->state.b.b2 += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
         break;
-    case 2:
+    case LICKER_LAB_LEAP_WINDUP_SETUP:
     case_2:
         arg0->height_mode = 3;
         arg0->accel_fwd = -10;
@@ -627,11 +656,11 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
         arg0->ai_flags &= ~2;
         sndmgr_queue_actor_sfx(8, arg0);
         arg0->state.b.b2++;
-    case 3:
+    case LICKER_LAB_LEAP_WINDUP:
         arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x17, 0, 0);
         actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 6);
         break;
-    case 4:
+    case LICKER_LAB_LEAP_LAUNCH:
         arg0->vel_fwd = 0x226;
         arg0->vel_y = -0xF5;
         arg0->accel_fwd = -8;
@@ -639,7 +668,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
         arg0->pos_y.l -= 0x72F;
         arg0->ai_flags |= 0x200;
         arg0->state.b.b2++;
-    case 5:
+    case LICKER_LAB_LEAP_AIRBORNE:
         arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 0x18, 0, 0);
         actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x20);
         if (arg0->target_actor->invuln_timer == 0 && (u32)(arg0->anim_state.b.b1 - 0xB) < 4U) {
@@ -680,7 +709,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
             }
         }
         break;
-    case 6:
+    case LICKER_LAB_LEAP_FALL:
         arg0->anim_state.w = 0x181C0000;
         if (arg0->ground_y - 0x60F < arg0->pos_y.l) {
             arg0->accel_fwd = -0x3C;
@@ -692,7 +721,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) 
         } else {
             break;
         }
-    case 7:
+    case LICKER_LAB_LEAP_LAND:
         if (em_util_step_anim_secondary(arg0, 0x19, 0, 0) != 0) {
             arg0->state.w = 0x010F0000;
         }

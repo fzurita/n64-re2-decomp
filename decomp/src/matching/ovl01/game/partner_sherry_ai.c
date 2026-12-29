@@ -1,6 +1,65 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_095 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum PartnerCrouchCycleStep {
+    PARTNER_CROUCH_INIT       = 0,
+    PARTNER_CROUCH_DOWN_ANIM  = 1,
+    PARTNER_CROUCH_HOLD       = 2,
+    PARTNER_CROUCH_STAND_INIT = 4,
+    PARTNER_CROUCH_STAND_ANIM = 5,
+    PARTNER_CROUCH_DONE       = 6
+} PartnerCrouchCycleStep;
+
+typedef enum PartnerStairPhase {
+    PARTNER_STAIR_INIT       = 0,
+    PARTNER_STAIR_ALIGN_YAW  = 1,
+    PARTNER_STAIR_ENTER_INIT = 2,
+    PARTNER_STAIR_ENTER_ANIM = 3,
+    PARTNER_STAIR_CLIMB_LOOP = 4,
+    PARTNER_STAIR_EXIT_ANIM  = 5
+} PartnerStairPhase;
+
+typedef enum PartnerClimbLedgeStep {
+    PARTNER_CLIMB_INIT       = 0,
+    PARTNER_CLIMB_ALIGN_YAW  = 1,
+    PARTNER_CLIMB_START_ANIM = 2,
+    PARTNER_CLIMB_STEP_ANIM  = 3,
+    PARTNER_CLIMB_DONE       = 4
+} PartnerClimbLedgeStep;
+
+typedef enum PartnerDropLedgeStep {
+    PARTNER_DROP_INIT      = 0,
+    PARTNER_DROP_EDGE_ANIM = 1,
+    PARTNER_DROP_LAUNCH    = 2,
+    PARTNER_DROP_FALLING   = 3,
+    PARTNER_DROP_LAND_INIT = 4,
+    PARTNER_DROP_LAND_ANIM = 5,
+    PARTNER_DROP_DONE      = 6
+} PartnerDropLedgeStep;
+
+typedef enum SherryIdleCrouchPhase {
+    SHERRY_IDLE_INIT         = 0,
+    SHERRY_IDLE_STAND_LOOP   = 1,
+    SHERRY_IDLE_TURN_INIT    = 2,
+    SHERRY_IDLE_TURN_ANIM    = 3,
+    SHERRY_IDLE_CROUCH_DOWN  = 4,
+    SHERRY_IDLE_CROUCH_HOLD  = 5,
+    SHERRY_IDLE_CROUCH_STAND = 6,
+    SHERRY_IDLE_CROUCH_DONE  = 7
+} SherryIdleCrouchPhase;
+
+typedef enum PartnerDamageStep {
+    PARTNER_DMG_INIT = 0,
+    PARTNER_DMG_ANIM = 1,
+    PARTNER_DMG_DONE = 2
+} PartnerDamageStep;
+
+typedef enum PartnerDeathStep {
+    PARTNER_DEATH_INIT = 0,
+    PARTNER_DEATH_FALL = 1,
+    PARTNER_DEATH_DONE = 2
+} PartnerDeathStep;
+
 typedef struct {
     s32 flags;
     u8 pad04[1];
@@ -542,23 +601,23 @@ void partner_ai_anim_crouch_cycle(void *arg0, s32 arg1, s32 arg2) {
     extern u8 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 0:
+    case PARTNER_CROUCH_INIT:
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x06000700;
         *(u8 *)((s8 *)arg0 + 6) = 1;
         *(s32 *)((s8 *)arg0 + 0x1E0) = 0;
-    case 1:
+    case PARTNER_CROUCH_DOWN_ANIM:
         *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 2:
+    case PARTNER_CROUCH_HOLD:
         *(u8 *)((s8 *)arg0 + 6) = 4;
         break;
-    case 4:
+    case PARTNER_CROUCH_STAND_INIT:
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x06000700;
         *(u8 *)((s8 *)arg0 + 6) = 5;
-    case 5:
+    case PARTNER_CROUCH_STAND_ANIM:
         *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10200);
         break;
-    case 6:
+    case PARTNER_CROUCH_DONE:
         *(s32 *)((s8 *)arg0 + 4) = 0x01000000;
         break;
     }
@@ -582,11 +641,11 @@ void partner_ai_climb_stairs(PartnerStairActor *arg0) {
     s32 t;
 
     switch (arg0->phase) {
-    case 0:
+    case PARTNER_STAIR_INIT:
         arg0->anim_state = 0x700;
         arg0->phase = 1;
         arg0->damage_cnt |= 0x80;
-    case 1:
+    case PARTNER_STAIR_ALIGN_YAW:
         actor_turn_toward_yaw(arg0, arg0->timer, 0x50);
         if (actor_calc_turn_step_yaw(arg0, arg0->timer, 0x28) == 0) {
             arg0->phase = 2;
@@ -594,7 +653,7 @@ void partner_ai_climb_stairs(PartnerStairActor *arg0) {
         }
         skelanim_step_euler_keyframe(arg0, arg0->main_anim_chunk, arg0->main_anim_delta, 0x200);
         break;
-    case 2:
+    case PARTNER_STAIR_ENTER_INIT:
         {
             s32 tmp;
             t = tbl[arg0->stair_dir];
@@ -612,7 +671,7 @@ void partner_ai_climb_stairs(PartnerStairActor *arg0) {
                 if (((u32)arg0 << 1) & 1U) { tmp = arg0->flags; arg0->anim_state = tmp; }
             }
         }
-    case 3:
+    case PARTNER_STAIR_ENTER_ANIM:
         actor_extract_anim_root_delta(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0);
         if (skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x400) != 0) {
             arg0->phase = 4;
@@ -624,7 +683,7 @@ void partner_ai_climb_stairs(PartnerStairActor *arg0) {
         }
         actor_apply_local_vel_yz(arg0, 0, 0);
         break;
-    case 4:
+    case PARTNER_STAIR_CLIMB_LOOP:
         actor_extract_anim_root_delta(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0);
         if (skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x200) != 0) {
             if (--arg0->u1F6.step_cnt == 0) {
@@ -634,7 +693,7 @@ void partner_ai_climb_stairs(PartnerStairActor *arg0) {
         }
         actor_apply_local_vel_yz(arg0, 0, 0);
         break;
-    case 5:
+    case PARTNER_STAIR_EXIT_ANIM:
         actor_extract_anim_root_delta(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0);
         if (skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x200) != 0) {
             arg0->flags &= ~8;
@@ -666,7 +725,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *arg0) {
     u32 tmp;
 
     switch (arg0->step) {
-        case 0:
+        case PARTNER_CLIMB_INIT:
             arg0->step = 1;
             arg0->anim_state.b.b0 = 6;
             if (arg0->phase & 2) {
@@ -678,7 +737,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *arg0) {
             arg0->vel_x = 50;
             arg0->yaw = arg0->climb_yaw;
             arg0->flags |= 4;
-        case 1:
+        case PARTNER_CLIMB_ALIGN_YAW:
             skelanim_step_euler_keyframe(arg0, arg0->main_anim_chunk, arg0->main_anim_delta, 0x200);
             if (arg0->yaw & 0x200) {
                 arg0->yaw += (arg0->yaw >> 2) & 0xFF;
@@ -694,11 +753,11 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *arg0) {
                 }
             }
             return;
-        case 2:
+        case PARTNER_CLIMB_START_ANIM:
             arg0->step = 3;
             arg0->anim_state.b.b0 = 6;
             arg0->anim_state.b.b2 = 3;
-        case 3:
+        case PARTNER_CLIMB_STEP_ANIM:
             if (arg0->anim_state.b.b1 == 0x11) {
                 arg0->damage_cnt |= 0x80;
             }
@@ -744,7 +803,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *arg0) {
             }
             arg0->step += skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x400);
             break;
-        case 4:
+        case PARTNER_CLIMB_DONE:
             if (!(g_game_state.sys_flags_a & 0x10000000) || (arg0 != g_game_state.partner_actor)) {
                 if (arg0->sub_state == 0x16) {
                     arg0->sub_state = 4;
@@ -780,13 +839,13 @@ void partner_ai_drop_down_ledge(PartnerDropActor *arg0) {
 
     s32 y;
     switch (arg0->step) {
-    case 0:
+    case PARTNER_DROP_INIT:
         arg0->step = 1;
         arg0->anim_id = 7;
         arg0->anim_flags = 7;
         arg0->anim_frame = 0;
         arg0->flags |= 4;
-    case 1:
+    case PARTNER_DROP_EDGE_ANIM:
         skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x200);
         if (arg0->char_id == 0x45 || arg0->char_id == 0x4F) {
             if (arg0->anim_frame == 0x1D) {
@@ -798,7 +857,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *arg0) {
             }
         }
         break;
-    case 2:
+    case PARTNER_DROP_LAUNCH:
         arg0->step = 3;
         arg0->anim_id = 8;
         arg0->anim_frame = 0;
@@ -827,7 +886,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *arg0) {
             arg0->prev_z = z_lo;
             arg0->prev_y = y_lo;
         }
-    case 3:
+    case PARTNER_DROP_FALLING:
         arg0->pos.w.y += arg0->timer++ * 0x1E;
         arg0->floor_y = sca_query_floor_ceil_y(&arg0->pos, 0x190, 0x8000, 1);
         {
@@ -847,7 +906,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *arg0) {
             arg0->step = 4;
         }
         break;
-    case 4:
+    case PARTNER_DROP_LAND_INIT:
         arg0->step = 5;
         arg0->anim_id = 9;
         if ((arg0->phase & 0xC) >= 5) {
@@ -866,11 +925,11 @@ void partner_ai_drop_down_ledge(PartnerDropActor *arg0) {
             sndmgr_play_footstep_sfx(1, 4, arg0, y);
         }
         g_game_state.player_action_flags |= 4;
-    case 5:
+    case PARTNER_DROP_LAND_ANIM:
         arg0->floor_no = arg0->pos.w.y / -1800;
         arg0->step += skelanim_step_euler_keyframe(arg0, arg0->sub_anim_chunk, arg0->sub_anim_delta, 0x200);
         break;
-    case 6:
+    case PARTNER_DROP_DONE:
         if (!(g_game_state.sys_flags_a & 0x10000000) || (arg0 != g_game_state.partner_actor)) {
             if (arg0->sub_state == 0x17) {
                 arg0->sub_state = 4;
@@ -1226,7 +1285,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *arg0, s32 arg1, s32 arg2) {
 
     tbl = k_partner_idle_anim_ids;
     switch (((SherryCrouchPhaseView *)arg0)->phase) {
-    case 0:
+    case SHERRY_IDLE_INIT:
         arg0->anim_state = ((u32)tbl.a[arg0->injury_level] << 24) + 0x700;
         ((SherryCrouchPhaseView *)arg0)->phase = 1;
         arg0->shadow_flags &= 0xED;
@@ -1241,10 +1300,10 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-    case 1:
+    case SHERRY_IDLE_STAND_LOOP:
         skelanim_step_euler_keyframe(arg0, arg0->main_anim_chunk, arg0->main_anim_delta, 0x200);
         break;
-    case 2:
+    case SHERRY_IDLE_TURN_INIT:
         {
             s16 r = actor_calc_turn_step_xz(arg0, g_game_state.player_pos_x, g_game_state.player_pos_z, 1);
             arg0->anim_state = 0x09000700;
@@ -1254,7 +1313,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *arg0, s32 arg1, s32 arg2) {
         }
         ((SherryCrouchPhaseView *)arg0)->phase = 3;
         arg0->idle_loop_done = 0;
-    case 3:
+    case SHERRY_IDLE_TURN_ANIM:
         if (skelanim_step_euler_keyframe(arg0, arg0->main_anim_chunk, arg0->main_anim_delta, 0x200) != 0) {
             if (arg0->idle_loop_done == 0) {
                 arg0->idle_loop_done = 1;
@@ -1262,20 +1321,20 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 4:
+    case SHERRY_IDLE_CROUCH_DOWN:
         ((SherryCrouchPhaseView *)arg0)->phase += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 5:
+    case SHERRY_IDLE_CROUCH_HOLD:
         arg0->shadow_flags &= 0xED;
         if (arg0->dist_to_player > 6000) {
             arg0->shadow_flags |= 0x12;
         }
         arg0->anim_state = 0x06000700;
         break;
-    case 6:
+    case SHERRY_IDLE_CROUCH_STAND:
         ((SherryCrouchPhaseView *)arg0)->phase += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10200);
         break;
-    case 7:
+    case SHERRY_IDLE_CROUCH_DONE:
         ((SherryCrouchPhaseView *)arg0)->phase = 0;
         arg0->ai_flags &= ~0x2000;
         break;
@@ -1473,23 +1532,23 @@ void sherryai_anim_crouch_alt(SherryAltCrouchActor *arg0) {
     s32 dummy2;
 
     switch (arg0->state.b[2]) {
-    case 0:
+    case PARTNER_CROUCH_INIT:
         arg0->anim_state = 0x06000700;
         arg0->state.b[2] = 1;
         arg0->vel_x = 0;
-    case 1:
+    case PARTNER_CROUCH_DOWN_ANIM:
         arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, dummy1, dummy2, 0x200);
         break;
-    case 2:
+    case PARTNER_CROUCH_HOLD:
         arg0->state.b[2] = 4;
         break;
-    case 4:
+    case PARTNER_CROUCH_STAND_INIT:
         arg0->anim_state = 0x06000700;
         arg0->state.b[2] = 5;
-    case 5:
+    case PARTNER_CROUCH_STAND_ANIM:
         arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, dummy1, dummy2, 0x10200);
         break;
-    case 6:
+    case PARTNER_CROUCH_DONE:
         arg0->state.w = 0x01000000;
         break;
     }
@@ -1547,7 +1606,7 @@ void partner_ai_damage_stagger(PartnerStaggerActor *arg0, s32 arg1, s32 arg2) {
     extern u8 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case PARTNER_DMG_INIT:
         arg0->anim_state = 0x05000300;
         arg0->state.parts.sub_state = 1;
         arg0->vel_x = 0;
@@ -1556,10 +1615,10 @@ void partner_ai_damage_stagger(PartnerStaggerActor *arg0, s32 arg1, s32 arg2) {
         arg0->shadow_flags |= 0x12;
         sndmgr_queue_actor_sfx(0, arg0);
         arg0->flags &= ~4;
-    case 1:
+    case PARTNER_DMG_ANIM:
         arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         break;
-    case 2:
+    case PARTNER_DMG_DONE:
         arg0->state.word = 0x01000000;
         arg0->damage_cnt = 0;
         arg0->shadow_flags &= ~0x12;
@@ -1573,7 +1632,7 @@ void partner_ai_damage_knockback(PartnerKnockbackActor *arg0, s32 arg1, s32 arg2
     extern s32 skelanim_step_euler_keyframe(PartnerKnockbackActor *, s32, s32, s32);
 
     switch (arg0->state.b[2]) {
-    case 0:
+    case PARTNER_DMG_INIT:
         arg0->state.b[2] = 1;
         arg0->vel_y = 0;
         arg0->vel_z = 0;
@@ -1583,13 +1642,13 @@ void partner_ai_damage_knockback(PartnerKnockbackActor *arg0, s32 arg1, s32 arg2
         arg0->shadow_flags |= 0x12;
         sndmgr_queue_actor_sfx(arg0->state.b[2] - 1, arg0);
         arg0->flags &= ~4;
-    case 1:
+    case PARTNER_DMG_ANIM:
         if (arg0->anim_state.b[2] != 0) {
             actor_apply_local_vel_xz(arg0, 0);
         }
         arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         break;
-    case 2:
+    case PARTNER_DMG_DONE:
         arg0->state.w = 0x01000000;
         arg0->damage_cnt = 0;
         arg0->shadow_flags &= ~0x12;
@@ -1603,7 +1662,7 @@ void partner_ai_death_sequence(void *arg0, s32 arg1, s32 arg2) {
     extern PartnerDeathGameState g_game_state;
 
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 0:
+    case PARTNER_DEATH_INIT:
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x02000700;
         *(u8 *)((s8 *)arg0 + 6) = 1;
         *(s32 *)((s8 *)arg0 + 0x1E0) = 0;
@@ -1612,10 +1671,10 @@ void partner_ai_death_sequence(void *arg0, s32 arg1, s32 arg2) {
         *(u8 *)((s8 *)arg0 + 0x26F) |= 0x80;
         sndmgr_queue_actor_sfx(3, arg0);
         g_game_state.player_flags |= 0x04000000;
-    case 1:
+    case PARTNER_DEATH_FALL:
         *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 2:
+    case PARTNER_DEATH_DONE:
         *(s32 *)((s8 *)arg0 + 4) = 0x07000000;
         break;
     }

@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_126 (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum PlAnimSubStep {
+    PL_ANIM_STEP_ENTER = 0,
+    PL_ANIM_STEP_LOOP  = 1
+} PlAnimSubStep;
+
 typedef struct {
     u8 pad0[8];
     u8 actor_id;
@@ -961,14 +966,14 @@ void pl_anim_idle(PlAnimIdleWork *arg0) {
     u32 v;
 
     switch (arg0->routine_2) {
-    case 0:
+    case PL_ANIM_STEP_ENTER:
         v = k_pl_idle_anim_ids[arg0->health_tier];
         arg0->routine_2 = 1;
         arg0->anim_state = (v << 24) + 0x700;
         *((s8 *)arg0 + 0x1EA) = 7;
         g_game_state.status_flg &= ~0x80;
         g_game_state.status_flg &= ~0x40;
-    case 1:
+    case PL_ANIM_STEP_LOOP:
         skelanim_step_euler_keyframe(arg0, arg0->wpn_anim_a, arg0->wpn_anim_b, 0x200);
         break;
     }
@@ -1071,14 +1076,14 @@ void pl_anim_walk(PlWalkAnimWork *arg0) {
     PlWalkPart *p;
 
     switch (arg0->routine_2) {
-    case 0:
+    case PL_ANIM_STEP_ENTER:
         arg0->anim_state.w = (k_pl_walk_anim_ids[arg0->health_tier] << 24) + 0x700;
         arg0->routine_2 = 1;
         arg0->anim_state.b.b2 = 7;
         g_game_state.status_flg &= ~0x80;
         g_game_state.status_flg &= ~0x40;
         g_game_state.hud_flg |= 2;
-    case 1:
+    case PL_ANIM_STEP_LOOP:
         actor_extract_anim_root_delta(arg0, arg0->wpn_anim_a, arg0->wpn_anim_b, 0);
         skelanim_step_euler_keyframe(arg0, arg0->wpn_anim_a, arg0->wpn_anim_b, 0x200);
         flags = *arg0->anim_snd_flags;
@@ -1202,7 +1207,7 @@ void pl_anim_run(PlRunAnimWork *arg0) {
     PlRunParts *sub2;
 
     switch (arg0->routine_2) {
-        case 0:
+        case PL_ANIM_STEP_ENTER:
             {
                 u8 b = k_pl_run_anim_ids[arg0->health_tier];
                 arg0->routine_2 = 1;
@@ -1212,7 +1217,7 @@ void pl_anim_run(PlRunAnimWork *arg0) {
             g_game_state.status_flg &= ~0x80;
             g_game_state.status_flg &= ~0x40;
             g_game_state.hud_flg |= 4;
-        case 1:
+        case PL_ANIM_STEP_LOOP:
             actor_extract_anim_root_delta(arg0, arg0->wpn_anim_a, arg0->wpn_anim_b, 0);
             skelanim_step_euler_keyframe(arg0, arg0->wpn_anim_a, arg0->wpn_anim_b, 0x200);
             tmp = *arg0->anim_snd_flags;
@@ -1340,7 +1345,7 @@ void pl_anim_walk_back(PlWalkBackAnimWork *arg0, s32 arg1, s32 arg2) {
     s32 v1;
 
     switch (arg0->routine_2) {
-    case 0:
+    case PL_ANIM_STEP_ENTER:
         arg0->u1E8.word = (k_pl_walk_back_anim_ids[arg0->health_tier] << 24) + 0x700;
         arg0->routine_2 = 1;
         g_game_state.status_flg &= ~0x80;
@@ -1348,7 +1353,7 @@ void pl_anim_walk_back(PlWalkBackAnimWork *arg0, s32 arg1, s32 arg2) {
         arg0->enemy_near_flg = 0;
         arg0->scan_cooldown = 0;
         g_game_state.hud_flg |= 2;
-    case 1:
+    case PL_ANIM_STEP_LOOP:
         if (arg0->scan_cooldown == 0) {
             if (arg0->health_tier == 0) {
                 if (pl_find_nearest_enemy_in_cone(arg0, 0x1388, 0x320) != 0) {

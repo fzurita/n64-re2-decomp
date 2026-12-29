@@ -2,6 +2,114 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum BirkinG5IdleStep {
+    G5_IDLE_INIT = 0,
+    G5_IDLE_LOOP = 1
+} BirkinG5IdleStep;
+
+typedef enum BirkinG5CrawlStep {
+    G5_CRAWL_PULL_INIT    = 0,
+    G5_CRAWL_PULL         = 1,
+    G5_CRAWL_RECOVER_INIT = 2,
+    G5_CRAWL_RECOVER      = 3
+} BirkinG5CrawlStep;
+
+typedef enum BirkinG5IntroStep {
+    G5_INTRO_WAIT            = 0,
+    G5_INTRO_SPAWN_TENTACLES = 1,
+    G5_INTRO_EMERGE_A        = 2,
+    G5_INTRO_ROAR_A_INIT     = 3,
+    G5_INTRO_ROAR_A          = 4,
+    G5_INTRO_SLAM_TENTACLES  = 5,
+    G5_INTRO_EMERGE_B        = 6,
+    G5_INTRO_RETRACT_INIT    = 7,
+    G5_INTRO_RETRACT         = 8,
+    G5_INTRO_SWAY_INIT       = 9,
+    G5_INTRO_SWAY            = 10,
+    G5_INTRO_FLICK_INIT      = 11,
+    G5_INTRO_FLICK           = 12,
+    G5_INTRO_READY_INIT      = 13,
+    G5_INTRO_READY           = 14
+} BirkinG5IntroStep;
+
+typedef enum BirkinG5RetreatStep {
+    G5_RETREAT_INIT    = 0,
+    G5_RETREAT_SLITHER = 1
+} BirkinG5RetreatStep;
+
+typedef enum BirkinG5DevourStep {
+    G5_DEVOUR_GRAB_INIT = 0,
+    G5_DEVOUR_GRAB      = 1,
+    G5_DEVOUR_CHEW_INIT = 2,
+    G5_DEVOUR_CHEW      = 3
+} BirkinG5DevourStep;
+
+typedef enum BirkinG5FlinchStep {
+    G5_FLINCH_INIT = 0,
+    G5_FLINCH_PLAY = 1
+} BirkinG5FlinchStep;
+
+typedef enum BirkinG5DeathStep {
+    G5_DEATH_INIT           = 0,
+    G5_DEATH_AGONY_A        = 1,
+    G5_DEATH_AGONY_B        = 2,
+    G5_DEATH_SLUMP_ANIM     = 3,
+    G5_DEATH_COLLAPSE_MORPH = 4,
+    G5_DEATH_DONE           = 5
+} BirkinG5DeathStep;
+
+typedef enum BirkinG5PlDevourStep {
+    G5_PL_DEVOUR_INIT   = 0,
+    G5_PL_DEVOUR_PULL   = 1,
+    G5_PL_DEVOUR_FINISH = 2
+} BirkinG5PlDevourStep;
+
+typedef enum BirkinG5JawIdleStep {
+    G5_JAW_IDLE_INIT  = 0,
+    G5_JAW_IDLE_OPEN  = 1,
+    G5_JAW_IDLE_CLOSE = 2
+} BirkinG5JawIdleStep;
+
+typedef enum BirkinG5JawBiteStep {
+    G5_JAW_BITE_INIT    = 0,
+    G5_JAW_BITE_WINDUP  = 1,
+    G5_JAW_BITE_LUNGE   = 2,
+    G5_JAW_BITE_HOLD    = 3,
+    G5_JAW_BITE_RETRACT = 4
+} BirkinG5JawBiteStep;
+
+typedef enum BirkinG5JawRecoilStep {
+    G5_JAW_RECOIL_INIT      = 0,
+    G5_JAW_RECOIL_OSCILLATE = 1
+} BirkinG5JawRecoilStep;
+
+typedef enum BirkinG5JawRoarStep {
+    G5_JAW_ROAR_INIT       = 0,
+    G5_JAW_ROAR_OPEN       = 1,
+    G5_JAW_ROAR_CLOSE      = 2,
+    G5_JAW_ROAR_SNAP_INIT  = 3,
+    G5_JAW_ROAR_SNAP_DOWN  = 4,
+    G5_JAW_ROAR_SNAP_UP    = 5,
+    G5_JAW_ROAR_CURVE_INIT = 6,
+    G5_JAW_ROAR_CURVE_PLAY = 7
+} BirkinG5JawRoarStep;
+
+typedef enum BirkinG5JawChewStep {
+    G5_JAW_CHEW_INIT   = 0,
+    G5_JAW_CHEW_OPEN   = 1,
+    G5_JAW_CHEW_CHOMP  = 2,
+    G5_JAW_CHEW_REOPEN = 3
+} BirkinG5JawChewStep;
+
+typedef enum BirkinG5JawDeathStep {
+    G5_JAW_DEATH_INIT      = 0,
+    G5_JAW_DEATH_WIDE_OPEN = 1,
+    G5_JAW_DEATH_THRASH    = 2,
+    G5_JAW_DEATH_LOCK_OPEN = 3,
+    G5_JAW_DEATH_SLACK     = 4,
+    G5_JAW_DEATH_DONE      = 5
+} BirkinG5JawDeathStep;
+
 typedef struct {
     u8 pad00[0x8];
     u8 actor_id[0x50];
@@ -1006,7 +1114,7 @@ void birkin_g5_idle_command(BirkinG5IdleWork *arg0, s32 arg1, s32 arg2) {
     u8 cnt;
 
     switch (arg0->routine_2) {
-    case 0:
+    case G5_IDLE_INIT:
         arg0->anim_ctrl = 0x1F00;
         arg0->routine_2 = 1;
         arg0->step_timer = (actor_rand_u8() & 0x1F) + 0x78;
@@ -1029,7 +1137,7 @@ void birkin_g5_idle_command(BirkinG5IdleWork *arg0, s32 arg1, s32 arg2) {
         if (arg0->phase_flags < 0x1B58U) {
             arg0->crawl_step_a = 0;
         }
-    case 1:
+    case G5_IDLE_LOOP:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0 && (actor_rand_u8() & 3)) {
             sndmgr_queue_actor_sfx(9, arg0);
         }
@@ -1249,7 +1357,7 @@ void birkin_g5_advance_crawl(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
 
     arg0->boss_flags |= 2;
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case G5_CRAWL_PULL_INIT:
         arg0->anim.word = 0x05001F00;
         arg0->state.parts.sub_state = 1;
         birkin_g5_command_all_tentacles(0xB01);
@@ -1258,7 +1366,7 @@ void birkin_g5_advance_crawl(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
             u32 r = actor_rand_u8();
             arg0->step_idx.s = ((s32)(r & 0xFF) >> (actor_rand_u8() & 3)) & 3;
         }
-    case 1:
+    case G5_CRAWL_PULL:
         if (arg0->anim.parts.frame == 0) {
             birkin_g5_command_tentacle(sp10.b[arg0->step_idx.s][0], 0xB01);
         }
@@ -1290,11 +1398,11 @@ void birkin_g5_advance_crawl(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
             actor_apply_local_vel_xz(arg0, 0);
         }
         break;
-    case 2:
+    case G5_CRAWL_RECOVER_INIT:
         arg0->anim.word = 0x02001F00;
         arg0->state.parts.sub_state = 3;
         sndmgr_queue_actor_sfx(0xA, arg0);
-    case 3:
+    case G5_CRAWL_RECOVER:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         if (arg0->anim.parts.frame == 0x55) {
             arg0->state.word = 0x01000000;
@@ -1330,7 +1438,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
     s32 d;
 
     switch (arg0->routine_0.b.b2) {
-    case 0:
+    case G5_INTRO_WAIT:
         arg0->anim_ctrl = 0x01001F00;
         p = &arg0->parts_ptr[2];
         arg0->boss_flg_a &= ~2;
@@ -1351,7 +1459,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(10, arg0);
         }
         break;
-    case 1:
+    case G5_INTRO_SPAWN_TENTACLES:
         arg0->step_timer++;
         if (arg0->step_timer == 10) {
             w = pG->tentacle_0;
@@ -1382,7 +1490,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(10, arg0);
         }
         break;
-    case 2:
+    case G5_INTRO_EMERGE_A:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         arg0->routine_0.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1391,12 +1499,12 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
         d = (u32)(d * 0x113F) >> 11;
         p[2].morph_ctrl->morph_rate = d;
         break;
-    case 3:
+    case G5_INTRO_ROAR_A_INIT:
         arg0->step_timer = 0;
         arg0->routine_0.b.b2 = 4;
         arg0->anim_ctrl = 0x03001F00;
         sndmgr_queue_actor_sfx(9, arg0);
-    case 4:
+    case G5_INTRO_ROAR_A:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         if (arg0->step_timer == 30) {
             w = pG->tentacle_0; w->routine_0.b.b2 = 8;
@@ -1411,7 +1519,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(10, arg0);
         }
         break;
-    case 5:
+    case G5_INTRO_SLAM_TENTACLES:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         if (arg0->step_timer == 20) {
             w = pG->tentacle_0; w->routine_0.w = 0x01090000;
@@ -1440,7 +1548,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(11, arg0);
         }
         break;
-    case 6:
+    case G5_INTRO_EMERGE_B:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         arg0->routine_0.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         actor_apply_local_vel_xz(arg0, 0);
@@ -1451,7 +1559,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
         }
         p[2].morph_ctrl->morph_rate = d;
         break;
-    case 7:
+    case G5_INTRO_RETRACT_INIT:
         arg0->parts_ptr[2].morph_ctrl->morph_rate = 0;
         arg0->anim_ctrl = 0x02001F00;
         arg0->routine_0.b.b2 = 8;
@@ -1460,15 +1568,15 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
         w = pG->tentacle_2; w->routine_0.b.b2 = 9;
         w = pG->tentacle_3; w->routine_0.b.b2 = 9;
         sndmgr_queue_actor_sfx(10, arg0);
-    case 8:
+    case G5_INTRO_RETRACT:
         arg0->routine_0.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         break;
-    case 9:
+    case G5_INTRO_SWAY_INIT:
         arg0->anim_ctrl = 0x1F00;
         arg0->routine_0.b.b2 = 10;
         arg0->step_timer = 0;
         sndmgr_queue_actor_sfx(9, arg0);
-    case 10:
+    case G5_INTRO_SWAY:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         if (arg0->step_timer == 20) {
             w = pG->tentacle_0; w->routine_0.w = 0x010A0000;
@@ -1490,16 +1598,16 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
             arg0->routine_0.b.b2 = 11;
         }
         break;
-    case 11:
+    case G5_INTRO_FLICK_INIT:
         arg0->anim_ctrl = 0x02001F00;
         arg0->routine_0.b.b2 = 12;
         w = pG->tentacle_0; w->routine_0.w = 0x010A0400;
         w = pG->tentacle_2; w->routine_0.w = 0x010A0400;
         sndmgr_queue_actor_sfx(10, arg0);
-    case 12:
+    case G5_INTRO_FLICK:
         arg0->routine_0.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         break;
-    case 13:
+    case G5_INTRO_READY_INIT:
         arg0->anim_ctrl = 0x1F00;
         arg0->routine_0.b.b2 = 14;
         arg0->jaw_work = 0;
@@ -1507,7 +1615,7 @@ void birkin_g5_intro_emerge(BirkinG5IntroWork *arg0, s32 arg1, s32 arg2) {
         arg0->step_timer = 60;
         sndmgr_queue_actor_sfx(9, arg0);
         birkin_g5_command_all_tentacles(0x601);
-    case 14:
+    case G5_INTRO_READY:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         if (--arg0->step_timer == -1) {
             arg0->routine_0.w = 0x01010000;
@@ -1534,7 +1642,7 @@ void birkin_g5_retreat_slither(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
 
     arg0->boss_flags |= 2;
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case G5_RETREAT_INIT:
         arg0->anim.word = 0x02001F00;
         arg0->state.parts.sub_state = 1;
         arg0->timer_a.u = 0;
@@ -1542,7 +1650,7 @@ void birkin_g5_retreat_slither(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
         sndmgr_queue_actor_sfx(0xB, arg0);
         arg0->timer_b = 0;
         arg0->step_idx.s = ((actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 7;
-    case 1:
+    case G5_RETREAT_SLITHER:
         if (arg0->slither_phase == 0) {
             arg0->timer_a.s += 1;
             if (arg0->timer_a.s == 0x32) {
@@ -1608,7 +1716,7 @@ void birkin_g5_devour_player(BirkinG5DevourWork *arg0, s32 arg1, s32 arg2) {
     SVECTOR sp10;
 
     switch (arg0->routine_2) {
-    case 0:
+    case G5_DEVOUR_GRAB_INIT:
         arg0->anim_ctrl.w = 0x09000700;
         arg0->routine_2 = 1;
         g_game_state.pl_target_ptr = arg0;
@@ -1622,7 +1730,7 @@ void birkin_g5_devour_player(BirkinG5DevourWork *arg0, s32 arg1, s32 arg2) {
         g_game_state.shadow_render_flg |= 0x1002;
         g_game_state.pl_max_hp = arg0->rot_y + 0x800;
         sndmgr_queue_actor_sfx(6, arg0);
-    case 1:
+    case G5_DEVOUR_GRAB:
         if (arg0->anim_ctrl.b.b1 == 0xA) {
             sndmgr_queue_actor_sfx(7, arg0);
         }
@@ -1640,12 +1748,12 @@ void birkin_g5_devour_player(BirkinG5DevourWork *arg0, s32 arg1, s32 arg2) {
             arg0->routine_2 = 2;
         }
         break;
-    case 2:
+    case G5_DEVOUR_CHEW_INIT:
         arg0->anim_ctrl.w = 0x02000700;
         arg0->routine_2 = 3;
         sndmgr_queue_actor_sfx(0xA, arg0);
         arg0->action_timer = 0x96;
-    case 3:
+    case G5_DEVOUR_CHEW:
         {
             BirkinG5DevourPart *p;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
@@ -1938,12 +2046,12 @@ void birkin_g5_damage_flinch(void *arg0, s32 arg1, s32 arg2) {
 
     (*(u16 *)((s8 *)(arg0) + (0x2C2))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C2))) | 2);
     switch ((*(u8 *)((s8 *)(arg0) + (6)))) {
-    case 0:
+    case G5_FLINCH_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x08001F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         sndmgr_queue_actor_sfx(0xC, arg0);
 
-    case 1:
+    case G5_FLINCH_PLAY:
         if ((*(u8 *)((s8 *)(arg0) + (0x1E9))) == 0xF) {
             sndmgr_queue_actor_sfx(9, arg0);
         }
@@ -1984,7 +2092,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     switch (arg0->state.parts.sub_state) {
-    case 0: {
+    case G5_DEATH_INIT: {
         s32 flag;
         sp18.vx = 0;
         sp18.vz = 0;
@@ -2093,7 +2201,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_ramp(0xA, 0xB4, 0xDC, 0xE6);
         pad_rumble_add_ramp(0xA, 0xDC, 0xB4, 0xF0);
     }
-    case 1: {
+    case G5_DEATH_AGONY_A: {
         s32 idx;
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             arg0->state.parts.sub_state = 2;
@@ -2146,7 +2254,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    case 2:
+    case G5_DEATH_AGONY_B:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             arg0->anim.word = 0x06001F00;
             if (!(actor_rand_u8() & 3)) {
@@ -2201,11 +2309,11 @@ void birkin_g5_death_collapse(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 3:
+    case G5_DEATH_SLUMP_ANIM:
         if (!(arg0->timer_a.u & 1)) {
             arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
         }
-    case 4: {
+    case G5_DEATH_COLLAPSE_MORPH: {
         s16 val;
         s32 y;
         arg0->timer_a.s += 1;
@@ -2252,7 +2360,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *arg0, s32 arg1, s32 arg2) {
         arg0->pos_y = 0x1194 - y;
         break;
     }
-    case 5:
+    case G5_DEATH_DONE:
         break;
     }
 }
@@ -2294,14 +2402,14 @@ void birkin_g5_player_dead_devour(BirkinG5DeathWork *arg0, s32 arg1, s32 arg2) {
     s32 pad[2];
 
     switch (arg0->routine_2) {
-    case 0:
+    case G5_PL_DEVOUR_INIT:
         arg0->anim_ctrl = 0x700;
         arg0->routine_2 = 1;
         g_game_state.game_status_flg |= 0x40;
         arg0->boss_flg_a = 1;
         arg0->dmg_type_flg |= 0x80;
         sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
-    case 1:
+    case G5_PL_DEVOUR_PULL:
         arg0->pos_x += (arg0->grapple_ofs_x - arg0->pos_x) >> 1;
         arg0->pos_z += (arg0->grapple_ofs_z - arg0->pos_z) >> 1;
         actor_turn_toward_yaw(arg0, arg0->action_timer, 0x100);
@@ -2312,7 +2420,7 @@ void birkin_g5_player_dead_devour(BirkinG5DeathWork *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
         break;
-    case 2:
+    case G5_PL_DEVOUR_FINISH:
         g_game_state.pl_rot_y += 0x800;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         g_game_state.pl_rot_y -= 0x800;
@@ -2361,12 +2469,12 @@ void birkin_g5_jaw_idle_chomp(BirkinG5JawWork *arg0, BirkinG5JawPart *arg1) {
     extern BirkinG5GameStatePlHit g_game_state;
 
     switch (arg0->jaw_sub_state) {
-    case 0:
+    case G5_JAW_IDLE_INIT:
         arg0->jaw_sub_state = 1;
         arg0->jaw_timer = (actor_rand_u8() & 0x1F) + 0xB4;
         arg0->jaw_target_frame = 6;
         arg0->jaw_phase = 0;
-    case 1:
+    case G5_JAW_IDLE_OPEN:
         if (arg1->morph_ctrl->morph_weight != 0) {
             arg1->morph_ctrl->morph_weight >>= 1;
         }
@@ -2387,7 +2495,7 @@ void birkin_g5_jaw_idle_chomp(BirkinG5JawWork *arg0, BirkinG5JawPart *arg1) {
             }
         }
         break;
-    case 2:
+    case G5_JAW_IDLE_CLOSE:
         arg1->morph_ctrl->morph_frame -= arg0->jaw_target_frame;
         if (arg0->jaw_target_frame < 0xC0 && arg0->jaw_phase == 0) {
             arg0->jaw_target_frame += 8;
@@ -2438,12 +2546,12 @@ void birkin_g5_jaw_bite_lunge(BirkinG5Actor *arg0, BirkinG5Part *arg1) {
     BirkinG5DeathPathSvec sp10;
 
     switch (arg0->jaw_sub_state) {
-    case 0:
+    case G5_JAW_BITE_INIT:
         arg0->jaw_sub_state = 1;
         arg0->jaw_speed.u = 0;
         arg0->jaw_hold_timer.u = 0;
         arg0->bite_blood_timer.s = 0;
-    case 1:
+    case G5_JAW_BITE_WINDUP:
         if (arg1->morph->jaw_lunge_w.s != 0) {
             arg1->morph->jaw_lunge_w.s >>= 1;
         }
@@ -2454,7 +2562,7 @@ void birkin_g5_jaw_bite_lunge(BirkinG5Actor *arg0, BirkinG5Part *arg1) {
         arg1->morph->jaw_lunge_w.s += arg0->jaw_speed.s >> 1;
         arg0->jaw_speed.u += 0x20;
         break;
-    case 2:
+    case G5_JAW_BITE_LUNGE:
         arg1->morph->jaw_open_w += arg0->jaw_speed.s;
         if (arg1->morph->jaw_open_w > 0) {
             arg1->morph->jaw_open_w = 0;
@@ -2496,13 +2604,13 @@ void birkin_g5_jaw_bite_lunge(BirkinG5Actor *arg0, BirkinG5Part *arg1) {
         arg0->jaw_x.w -= 0x384;
         arg0->jaw_speed.u += 0x100;
         break;
-    case 3:
+    case G5_JAW_BITE_HOLD:
         if (--arg0->jaw_hold_timer.s == -1) {
             arg0->jaw_sub_state = 4;
         }
         arg1->morph->jaw_lunge_w.s = (arg1->morph->jaw_lunge_w.u + 0x40) - ((arg0->jaw_hold_timer.u & 1) << 8);
         break;
-    case 4:
+    case G5_JAW_BITE_RETRACT:
         arg1->morph->jaw_lunge_w.s -= 0x40;
         arg0->jaw_x.w += 0x384;
         if (actor_within_xz_dist(&arg0->jaw_x.w, &g_player_pos, 0xBB8) != 0) {
@@ -2547,13 +2655,13 @@ void birkin_g5_jaw_recoil(void *arg0, void *arg1) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2B5)));
     switch (temp_v1) {
-    case 0:
+    case G5_JAW_RECOIL_INIT:
         (*(u8 *)((s8 *)(arg0) + (0x2B5))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x2B8))) = 0x24U;
         (*(u8 *)((s8 *)(arg0) + (0x2B7))) = 0xAU;
         (*(u8 *)((s8 *)(arg0) + (0x2BC))) = 0xAU;
         (*(s16 *)((s8 *)(arg0) + (0x2BA))) = 1;
-    case 1:
+    case G5_JAW_RECOIL_OSCILLATE:
         temp_a0 = (*(s32 **)((s8 *)(arg1) + (0x120)));
         (*(u16 *)((s8 *)(temp_a0) + (0x10))) += (*(u16 *)((s8 *)(arg0) + (0x2B8)));
         (*(u16 *)((s8 *)(arg0) + (0x2B8))) -= (*(s16 *)((s8 *)(arg0) + (0x2BA))) * 4;
@@ -2574,12 +2682,12 @@ void birkin_g5_jaw_intro_roar(BirkinG5JawWorkB *arg0, BirkinG5JawPartB *arg1) {
     extern u32 actor_rand_u8(void);
 
     switch (arg0->jaw_work.jaw_sub_state) {
-    case 0:
+    case G5_JAW_ROAR_INIT:
         arg0->jaw_work.jaw_sub_state = 1;
         arg0->jaw_work.jaw_timer = (actor_rand_u8() & 0x1F) + 0x1E;
         arg0->jaw_work.routine_2 = 6;
         arg0->jaw_work.jaw_phase = 0;
-    case 1:
+    case G5_JAW_ROAR_OPEN:
         if (arg1->morph_ctrl->morph_weight != 0) {
             arg1->morph_ctrl->morph_weight >>= 1;
         }
@@ -2600,7 +2708,7 @@ void birkin_g5_jaw_intro_roar(BirkinG5JawWorkB *arg0, BirkinG5JawPartB *arg1) {
             }
         }
         break;
-    case 2:
+    case G5_JAW_ROAR_CLOSE:
         arg1->morph_ctrl->morph_frame -= arg0->jaw_work.routine_2;
         if (arg0->jaw_work.routine_2 < 0xC0 && arg0->jaw_work.jaw_phase == 0) {
             arg0->jaw_work.routine_2 += 8;
@@ -2624,18 +2732,18 @@ void birkin_g5_jaw_intro_roar(BirkinG5JawWorkB *arg0, BirkinG5JawPartB *arg1) {
             arg0->jaw_work.jaw_timer--;
         }
         break;
-    case 3:
+    case G5_JAW_ROAR_SNAP_INIT:
         arg0->jaw_work.jaw_phase = (actor_rand_u8() & 3) + 7;
         arg0->jaw_work.jaw_sub_state = 4;
         arg0->jaw_work.routine_2 = 0;
-    case 4:
+    case G5_JAW_ROAR_SNAP_DOWN:
         arg1->morph_ctrl->morph_frame -= 0x858;
         if (--arg0->jaw_work.routine_2 == -1) {
             arg0->jaw_work.routine_2 = 2;
             arg0->jaw_work.jaw_sub_state = 5;
         }
         break;
-    case 5:
+    case G5_JAW_ROAR_SNAP_UP:
         {
             BirkinG5JawState *p = &arg0->jaw_work;
             arg1->morph_ctrl->morph_frame += 0x2C8;
@@ -2648,10 +2756,10 @@ void birkin_g5_jaw_intro_roar(BirkinG5JawWorkB *arg0, BirkinG5JawPartB *arg1) {
             }
         }
         break;
-    case 6:
+    case G5_JAW_ROAR_CURVE_INIT:
         arg0->jaw_work.jaw_flags = 0;
         arg0->jaw_work.jaw_sub_state = 7;
-    case 7:
+    case G5_JAW_ROAR_CURVE_PLAY:
         arg1->morph_ctrl->morph_frame = 0x1F40 - k_birkin_g5_jaw_roar_curve[arg0->jaw_work.jaw_flags] * 0x18;
         if (++arg0->jaw_work.jaw_flags == 0x6E) {
             arg0->jaw_work.jaw_sub_state = 6;
@@ -2672,14 +2780,14 @@ void birkin_g5_jaw_devour_chew(BirkinG5JawWorkC *arg0, BirkinG5JawPartC *arg1) {
     u8 *p234;
 
     switch (arg0->jaw_sub_state) {
-    case 0:
+    case G5_JAW_CHEW_INIT:
         arg0->jaw_sub_state = 1;
         arg0->jaw_timer = 0;
         arg0->jaw_target_frame = 0;
         arg0->jaw_phase = 0;
         pad_rumble_add_small(0x1E, 0);
         pad_rumble_add_large(0x23, 0xFA, 0xF);
-    case 1:
+    case G5_JAW_CHEW_OPEN:
         if (arg1->morph_ctrl->morph_weight != 0) {
             arg1->morph_ctrl->morph_weight >>= 1;
             arg0->jaw_timer = 0x400;
@@ -2690,7 +2798,7 @@ void birkin_g5_jaw_devour_chew(BirkinG5JawWorkC *arg0, BirkinG5JawPartC *arg1) {
         }
         arg0->jaw_timer += 0x20;
         break;
-    case 2:
+    case G5_JAW_CHEW_CHOMP:
         arg1->morph_ctrl->morph_frame += arg0->jaw_timer;
         if (arg1->morph_ctrl->morph_frame >= 0x2711) {
             arg0->jaw_sub_state = 3;
@@ -2712,7 +2820,7 @@ void birkin_g5_jaw_devour_chew(BirkinG5JawWorkC *arg0, BirkinG5JawPartC *arg1) {
             pad_rumble_add_large((actor_rand_u8() & 3) + 3, 0xFA, actor_rand_u8() & 3);
         }
         break;
-    case 3:
+    case G5_JAW_CHEW_REOPEN:
         arg1->morph_ctrl->morph_frame -= arg0->jaw_timer;
         if (arg1->morph_ctrl->morph_frame < arg0->jaw_target_frame) {
             arg0->jaw_sub_state = 2;
@@ -2735,12 +2843,12 @@ void birkin_g5_jaw_death_thrash(BirkinG5JawWorkD *arg0, BirkinG5JawPartD *arg1) 
     u8 *p;
 
     switch (arg0->jaw_sub_state) {
-    case 0:
+    case G5_JAW_DEATH_INIT:
         arg0->jaw_sub_state = 1;
         arg0->jaw_timer = 0;
         arg0->jaw_target_frame = 0;
         arg0->jaw_phase = 0;
-    case 1:
+    case G5_JAW_DEATH_WIDE_OPEN:
         if (arg1->morph_ctrl->morph_weight != 0) {
             arg1->morph_ctrl->morph_weight >>= 1;
         }
@@ -2750,7 +2858,7 @@ void birkin_g5_jaw_death_thrash(BirkinG5JawWorkD *arg0, BirkinG5JawPartD *arg1) 
         }
         arg0->jaw_timer += 0x20;
         break;
-    case 2:
+    case G5_JAW_DEATH_THRASH:
         arg1->morph_ctrl->morph_frame += 0x20 + ((s32)((actor_rand_u8() & 0xFF) << 2) * (1 - ((arg0->jaw_target_frame & 1) << 1)));
         if (arg1->morph_ctrl->morph_frame > 0x1F40) {
             arg1->morph_ctrl->morph_frame = 0x1F40;
@@ -2778,19 +2886,19 @@ void birkin_g5_jaw_death_thrash(BirkinG5JawWorkD *arg0, BirkinG5JawPartD *arg1) 
             esp_spawn_basic((((r1 & 1) + (r2 & 0x10)) << 16) | (s4 + ((actor_rand_u8() & 0xFF) << 2)), arg0->rot_y, p + 0x618, &sv);
         }
         break;
-    case 3:
+    case G5_JAW_DEATH_LOCK_OPEN:
         arg1->morph_ctrl->morph_frame += 0x40;
         if (arg1->morph_ctrl->morph_frame > 12000) {
             arg0->jaw_sub_state = 4;
         }
         break;
-    case 4:
+    case G5_JAW_DEATH_SLACK:
         arg1->morph_ctrl->morph_frame -= 0x80;
         if (arg1->morph_ctrl->morph_frame < 0) {
             arg0->jaw_sub_state = 5;
         }
         break;
-    case 5:
+    case G5_JAW_DEATH_DONE:
         break;
     }
 }

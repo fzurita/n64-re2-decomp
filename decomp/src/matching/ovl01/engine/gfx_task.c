@@ -1,6 +1,15 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_001 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum GfxBgClearMode {
+    GFX_BG_MODE_SPRITE_ZBUF       = 0,
+    GFX_BG_MODE_SKIP_ZBUF         = 1,
+    GFX_BG_MODE_SOLID_FILL        = 2,
+    GFX_BG_MODE_CLEAR_ZBUF_SPRITE = 3,
+    GFX_BG_MODE_CLEAR_ZBUF_FILL   = 4,
+    GFX_BG_MODE_CROSSFADE         = 5
+} GfxBgClearMode;
+
 typedef struct {
     u32 w0;
     u32 w1;
@@ -408,7 +417,7 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
     extern s32 g_gfx_bg_zbuf_sprite;
 
     switch (g_bg_clear_mode) {
-        case 0:
+        case GFX_BG_MODE_SPRITE_ZBUF:
             {
                 Gfx *_g = gdl++;
                 _g->w0 = 0xE3001001;
@@ -430,8 +439,8 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
                 _g->w1 = (u32)&g_gfx_bg_zbuf_sprite;
             }
             break;
-        case 3:
-        case 4:
+        case GFX_BG_MODE_CLEAR_ZBUF_SPRITE:
+        case GFX_BG_MODE_CLEAR_ZBUF_FILL:
             {
                 Gfx *_g = gdl++;
                 _g->w0 = 0xE7000000;
@@ -475,9 +484,9 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
                 _g->w1 = 0;
             }
             break;
-        case 1:
-        case 2:
-        case 5:
+        case GFX_BG_MODE_SKIP_ZBUF:
+        case GFX_BG_MODE_SOLID_FILL:
+        case GFX_BG_MODE_CROSSFADE:
             break;
     }
     return gdl;
@@ -493,8 +502,8 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
 
     g_gfx_bg_color_img_ptr = g_gfx_active_bg_img_addr - (g_game_state.bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     switch (g_bg_clear_mode) {
-    case 2:
-    case 4:
+    case GFX_BG_MODE_SOLID_FILL:
+    case GFX_BG_MODE_CLEAR_ZBUF_FILL:
         GBI(gdl++, 0xE7000000, 0);
         GBI(gdl++, 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF), arg1);
         GBI(gdl++, 0xED000000, (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF));
@@ -504,13 +513,13 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
         GBI(gdl++, 0xF7000000, (g_bg_clear_color_rgba5551.v << 16) | g_bg_clear_color_rgba5551.v);
         GBI(gdl++, 0xF6000000 | (((g_n64_sched_vi_width - 1) & 0x3FF) << 14) | (((g_n64_sched_vi_height - 1) & 0x3FF) << 2), 0);
         break;
-    case 0:
-    case 3:
+    case GFX_BG_MODE_SPRITE_ZBUF:
+    case GFX_BG_MODE_CLEAR_ZBUF_SPRITE:
         GBI(gdl++, 0xE200001C, 0);
         GBI(gdl++, 0xE3000A01, 0x200000);
         GBI(gdl++, 0x0A000000, (u32)&g_gfx_bg_color_sprite);
         break;
-    case 5:
+    case GFX_BG_MODE_CROSSFADE:
         GBI(gdl++, 0xED000000, 0x5003C0);
         GBI(gdl++, 0xFF10013F, arg1);
         GBI(gdl++, 0xE3000A01, 0x300000);

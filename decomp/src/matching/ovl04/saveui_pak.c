@@ -1,6 +1,24 @@
 /* Merged Pure-C TU: ovl04/ovl04_mod_05 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum SaveUiPakIoResult {
+    SAVEUI_PAK_RES_OK           = 0,
+    SAVEUI_PAK_RES_NOPACK       = 1,
+    SAVEUI_PAK_RES_NEW_PACK     = 2,
+    SAVEUI_PAK_RES_INCONSISTENT = 3,
+    SAVEUI_PAK_RES_CONTRFAIL    = 4,
+    SAVEUI_PAK_RES_ID_FATAL     = 10,
+    SAVEUI_PAK_RES_DEVICE_ERR   = 11
+} SaveUiPakIoResult;
+
+typedef enum SaveUiSramDirStatus {
+    SAVEUI_SRAM_ERR_FORMAT = -3,
+    SAVEUI_SRAM_ERR_VERIFY = -2,
+    SAVEUI_SRAM_ERR_IO     = -1,
+    SAVEUI_SRAM_READY      = 0,
+    SAVEUI_SRAM_DIRTY      = 1
+} SaveUiSramDirStatus;
+
 typedef struct {
     s32 cmd;
     volatile s32 *param;
@@ -52,17 +70,17 @@ s32 saveui_wait_pak_result(void) {
 
     osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
     switch (g_saveui_pak_io_result) {
-    case 0:
+    case SAVEUI_PAK_RES_OK:
         ret = 0;
         break;
-    case 2:
+    case SAVEUI_PAK_RES_NEW_PACK:
         ret = 2;
         break;
-    case 1:
-    case 3:
-    case 4:
-    case 10:
-    case 11:
+    case SAVEUI_PAK_RES_NOPACK:
+    case SAVEUI_PAK_RES_INCONSISTENT:
+    case SAVEUI_PAK_RES_CONTRFAIL:
+    case SAVEUI_PAK_RES_ID_FATAL:
+    case SAVEUI_PAK_RES_DEVICE_ERR:
         ret = 3;
         break;
     }
@@ -123,14 +141,14 @@ s32 saveui_req_read_dir(s32 arg0) {
             res = (g_save_pak_dir_dirty != 0);
         }
         switch (res) {
-        case -3:
-        case -2:
-        case -1:
+        case SAVEUI_SRAM_ERR_FORMAT:
+        case SAVEUI_SRAM_ERR_VERIFY:
+        case SAVEUI_SRAM_ERR_IO:
             g_saveui_pak_io_result = 10;
             break;
-        case 1:
+        case SAVEUI_SRAM_DIRTY:
             g_save_pak_dir_dirty = 0;
-        case 0:
+        case SAVEUI_SRAM_READY:
             i = 0;
             while (1) {
                 Header *h;

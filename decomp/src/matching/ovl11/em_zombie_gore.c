@@ -237,6 +237,40 @@ struct ZombieLegBiteActor {
     u8 status_flags;
 };
 
+enum ZombieLegBiteStep {
+    ZOMBIE_LEGBITE_START      = 0,
+    ZOMBIE_LEGBITE_PULL_DOWN  = 1,
+    ZOMBIE_LEGBITE_CHOMP_INIT = 2,
+    ZOMBIE_LEGBITE_CHOMP_LOOP = 3,
+    ZOMBIE_LEGBITE_SHAKE_INIT = 4,
+    ZOMBIE_LEGBITE_SHAKE_STEP = 5,
+    ZOMBIE_LEGBITE_KICK_INIT  = 6,
+    ZOMBIE_LEGBITE_KICK_STEP  = 7,
+    ZOMBIE_LEGBITE_FINISH     = 8
+};
+
+enum ZombieEatenStep {
+    ZOMBIE_EATEN_INIT       = 0,
+    ZOMBIE_EATEN_PLAY       = 1,
+    ZOMBIE_EATEN_LOOP_INIT  = 2,
+    ZOMBIE_EATEN_LOOP_STEP  = 3,
+    ZOMBIE_EATEN_PAUSE_INIT = 4,
+    ZOMBIE_EATEN_PAUSE_WAIT = 5,
+    ZOMBIE_EATEN_DONE       = 6
+};
+
+enum ZombieCrawlBloodStep {
+    ZOMBIE_CRAWL_INIT          = 0,
+    ZOMBIE_CRAWL_STAGGER       = 1,
+    ZOMBIE_CRAWL_COLLAPSE_INIT = 2,
+    ZOMBIE_CRAWL_COLLAPSE_STEP = 3,
+    ZOMBIE_CRAWL_TWITCH_INIT   = 4,
+    ZOMBIE_CRAWL_TWITCH_STEP   = 5,
+    ZOMBIE_CRAWL_REST_INIT     = 6,
+    ZOMBIE_CRAWL_REST_WAIT     = 7,
+    ZOMBIE_CRAWL_STILL         = 8
+};
+
 void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_apply_grapple_offset();
     extern s32 esp_spawn_basic();
@@ -253,7 +287,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
     target = arg0->target;
 
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case ZOMBIE_LEGBITE_START:
         arg0->anim.word = (sp18[arg0->state.parts.mode - 2] << 24) + 0xF00;
         arg0->state.parts.sub_state = 1;
         arg0->yaw_offset = 0x800;
@@ -264,16 +298,16 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
         }
         sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
         arg0->status_flags |= 0x12;
-    case 1:
+    case ZOMBIE_LEGBITE_PULL_DOWN:
         arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         arg0->yaw -= arg0->yaw_offset;
         arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 2:
+    case ZOMBIE_LEGBITE_CHOMP_INIT:
         arg0->anim.word = (sp18[arg0->state.parts.mode - 2] + 1) << 24;
         arg0->state.parts.sub_state = 3;
-    case 3:
+    case ZOMBIE_LEGBITE_CHOMP_LOOP:
         if (arg0->anim.parts.frame == 0) {
             u8 *p = arg0->part_base;
             s32 ang, off;
@@ -299,26 +333,26 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
         arg0->yaw -= arg0->yaw_offset;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 4:
+    case ZOMBIE_LEGBITE_SHAKE_INIT:
         arg0->anim.word = ((sp18[arg0->state.parts.mode - 2] + 2) << 24) + 0x700;
         arg0->state.parts.sub_state = 5;
         goto L_step;
-    case 6:
+    case ZOMBIE_LEGBITE_KICK_INIT:
         arg0->anim.word = 0x09000000;
         arg0->state.parts.sub_state = 7;
         if (arg0->state.parts.mode & 1) {
             arg0->yaw_offset = 0x800;
             arg0->yaw += 0x800;
         }
-    case 5:
-    case 7:
+    case ZOMBIE_LEGBITE_SHAKE_STEP:
+    case ZOMBIE_LEGBITE_KICK_STEP:
     L_step:
         arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         arg0->yaw -= arg0->yaw_offset;
         arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 8:
+    case ZOMBIE_LEGBITE_FINISH:
         arg0->state.word = 0x01000000;
         g_game_state.s18000.player_status_flags &= ~0x80;
         arg0->status_flags &= ~0x12;
@@ -351,7 +385,7 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
     u8 tbl[2] = { 0xD, 0xF };
 
     switch (arg0->rno.b.b2) {
-    case 0:
+    case ZOMBIE_EATEN_INIT:
         {
             u8 t = tbl[arg0->rno.b.b1];
             arg0->rno.b.b2 = 1;
@@ -371,7 +405,7 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_large(6, 0xFA, 0x56);
         pad_rumble_add_large(6, 0xFA, 0x73);
         pad_rumble_add_ramp(0x5A, 0xFA, 0, 0x79);
-    case 1:
+    case ZOMBIE_EATEN_PLAY:
         arg0->yaw += arg0->yaw_offset;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         arg0->yaw -= arg0->yaw_offset;
@@ -407,25 +441,25 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
             mp->flags |= 0x80;
         }
         break;
-    case 2:
+    case ZOMBIE_EATEN_LOOP_INIT:
         arg0->rno.b.b2 = 3;
         arg0->anim.b.b1 = 0;
         arg0->anim_speed = -0x8000;
         arg0->anim.b.b0++;
-    case 3:
+    case ZOMBIE_EATEN_LOOP_STEP:
         arg0->anim.b.b2 = 10;
         arg0->rno.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 4:
+    case ZOMBIE_EATEN_PAUSE_INIT:
         arg0->rno.b.b2 = 5;
         arg0->pause_timer = (actor_rand_u8() & 0x1F) + 3;
-    case 5:
+    case ZOMBIE_EATEN_PAUSE_WAIT:
         arg0->pause_timer--;
         if (arg0->pause_timer == -1) {
             arg0->rno.b.b2 = 3;
         }
         break;
-    case 6:
+    case ZOMBIE_EATEN_DONE:
         arg0->rno.w = 0x07000000;
         break;
     }
@@ -448,7 +482,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
     }
 
     switch (arg0->crawl_state) {
-    case 0:
+    case ZOMBIE_CRAWL_INIT:
         {
             ZombieCrawlPart *p;
             arg0->crawl_anim_frame = 0;
@@ -462,7 +496,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
             arg0->crawl_timer = (actor_rand_u8() & 0x1F) + 0xA;
             shadow_alloc_slot(&arg0->shadow_slot, 0, 0x02BC01F4, 0, &arg0->blood_pos_x);
         }
-    case 1:
+    case ZOMBIE_CRAWL_STAGGER:
         sub.anim_id = arg0->crawl_anim_id;
         sub.frame = arg0->crawl_anim_frame;
         sub.flags = arg0->crawl_anim_flags;
@@ -483,12 +517,12 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
             arg0->crawl_state = 2;
         }
         break;
-    case 2:
+    case ZOMBIE_CRAWL_COLLAPSE_INIT:
         arg0->crawl_anim_id = 1;
         arg0->crawl_anim_flags = 7;
         arg0->crawl_anim_frame = 0;
         arg0->crawl_state = 3;
-    case 3:
+    case ZOMBIE_CRAWL_COLLAPSE_STEP:
         sub.anim_id = arg0->crawl_anim_id;
         sub.frame = arg0->crawl_anim_frame;
         sub.flags = arg0->crawl_anim_flags;
@@ -506,7 +540,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
         arg0->blood_pos_x += sv1.vx;
         arg0->blood_pos_z += sv1.vz;
         break;
-    case 4:
+    case ZOMBIE_CRAWL_TWITCH_INIT:
         arg0->parts[1].flags |= 0x40;
         arg0->crawl_state = 5;
         arg0->crawl_anim_id = 0x16;
@@ -518,7 +552,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
             arg0->crawl_state = 8;
             return;
         }
-    case 5:
+    case ZOMBIE_CRAWL_TWITCH_STEP:
         sub.anim_id = arg0->crawl_anim_id;
         sub.frame = arg0->crawl_anim_frame;
         sub.flags = arg0->crawl_anim_flags;
@@ -527,14 +561,14 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
         arg0->crawl_anim_frame = sub.frame;
         arg0->crawl_anim_flags = sub.flags;
         break;
-    case 6:
+    case ZOMBIE_CRAWL_REST_INIT:
         arg0->crawl_timer = (actor_rand_u8() & 0x1F) + 0x3C;
         arg0->crawl_state = 7;
         if (!(actor_rand_u8() & 0xF)) {
             arg0->crawl_state = 8;
             return;
         }
-    case 7:
+    case ZOMBIE_CRAWL_REST_WAIT:
         sub.anim_id = arg0->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;
@@ -543,7 +577,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
             arg0->crawl_state = 5;
         }
         break;
-    case 8:
+    case ZOMBIE_CRAWL_STILL:
         sub.anim_id = arg0->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;

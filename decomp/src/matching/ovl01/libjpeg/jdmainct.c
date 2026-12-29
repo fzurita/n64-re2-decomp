@@ -292,7 +292,7 @@ void jdmainct_process_data_context(JpegDecompCtxView *arg0, s32 arg1, u32 *arg2,
         s0->imcu_row_ctr += 1;
     }
     switch (s0->context_state) {
-    case 2:
+    case CTX_POSTPONED_ROW:
         arg0->post_ctrl->process_fn(arg0, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, arg1, arg2, arg3);
         if (s0->rowgroup_ctr < s0->rowgroups_avail) {
             return;
@@ -301,14 +301,14 @@ void jdmainct_process_data_context(JpegDecompCtxView *arg0, s32 arg1, u32 *arg2,
         if (*arg2 >= arg3) {
             return;
         }
-    case 0:
+    case CTX_PREPARE_FOR_IMCU:
         s0->rowgroup_ctr = 0;
         s0->rowgroups_avail = arg0->min_dct_scaled_size - 1;
         if (s0->imcu_row_ctr == arg0->total_imcu_rows) {
             set_bottom_pointers(arg0);
         }
         s0->context_state = 1;
-    case 1:
+    case CTX_PROCESS_IMCU:
         arg0->post_ctrl->process_fn(arg0, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, arg1, arg2, arg3);
         if (s0->rowgroup_ctr < s0->rowgroups_avail) {
             return;

@@ -1,6 +1,13 @@
 /* Merged Pure-C TU: ovl02/ovl02_mod_05 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum MpegPictureCodingType {
+    MPEG_PIC_TYPE_I = 1,
+    MPEG_PIC_TYPE_P = 2,
+    MPEG_PIC_TYPE_B = 3,
+    MPEG_PIC_TYPE_D = 4
+} MpegPictureCodingType;
+
 typedef struct { s8 a; s8 b; } Pair;
 typedef struct {
     s8 a;
@@ -62,28 +69,28 @@ s32 mpeg_get_macroblock_type(void) {
         ret = mpeg_get_snr_mb_type();
     } else {
         switch (g_mpeg_picture_coding_type) {
-        case 1:
+        case MPEG_PIC_TYPE_I:
             if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_i_spatial_mb_type();
             } else {
                 ret = mpeg_get_i_macroblock_type();
             }
             break;
-        case 2:
+        case MPEG_PIC_TYPE_P:
             if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_p_spatial_mb_type();
             } else {
                 ret = mpeg_get_p_macroblock_type();
             }
             break;
-        case 3:
+        case MPEG_PIC_TYPE_B:
             if (g_mpeg_cur_layer->spatial_scalable_ext != 0) {
                 ret = mpeg_get_b_spatial_mb_type();
             } else {
                 ret = mpeg_get_b_macroblock_type();
             }
             break;
-        case 4:
+        case MPEG_PIC_TYPE_D:
             ret = mpeg_get_d_macroblock_type();
             break;
         }

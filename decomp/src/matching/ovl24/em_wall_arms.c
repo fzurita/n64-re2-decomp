@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: ovl24/ovl24_mod_01 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_enums.h"
+
+typedef enum WallArmsMoveState {
+    WALL_ARMS_MOVE_WAIT = 0,
+    WALL_ARMS_MOVE_PLAY = 1,
+    WALL_ARMS_MOVE_DONE = 2
+} WallArmsMoveState;
 
 typedef struct {
     u8 pad0[5];
@@ -28,10 +35,10 @@ void wall_arms_update(s32 arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (4)));
     switch (temp_v1) {                              
-    case 0:
+    case RE2_ROUTINE_INIT:
         wall_arms_init(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
         break;
-    case 1:
+    case RE2_ROUTINE_MOVE:
         wall_arms_move(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
         break;
     }
@@ -52,16 +59,16 @@ void wall_arms_move(WallArmsMoveWork *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->sub_state) {
-    case 0:
+    case WALL_ARMS_MOVE_WAIT:
         if (arg0->trigger_active == 0) {
             break;
         }
         arg0->sub_state = 1;
         arg0->anim_frame = 0;
-    case 1:
+    case WALL_ARMS_MOVE_PLAY:
         arg0->sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
         break;
-    case 2:
+    case WALL_ARMS_MOVE_DONE:
         break;
     }
 }

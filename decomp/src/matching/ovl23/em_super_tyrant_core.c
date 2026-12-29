@@ -714,35 +714,56 @@ void super_tyrant_damage_player(void *arg0) {
     }
 }
 
+enum SuperTyrantHeartPhase {
+    STYR_HEART_INIT       = 0,
+    STYR_HEART_EXPAND_IN  = 1,
+    STYR_HEART_EXPAND_OUT = 2,
+    STYR_HEART_SHRINK_IN  = 3,
+    STYR_HEART_SHRINK_OUT = 4
+};
+
+enum SuperTyrantBleedTick {
+    STYR_BLEED_TICK_START  = 0,
+    STYR_BLEED_TICK_BURST1 = 4,
+    STYR_BLEED_TICK_BURST2 = 7,
+    STYR_BLEED_TICK_FINAL  = 10
+};
+
+enum SuperTyrantClawSwipeStep {
+    STYR_SWIPE_INIT   = 0,
+    STYR_SWIPE_ACTIVE = 1,
+    STYR_SWIPE_FINISH = 2
+};
+
 void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *arg0) {
     SuperTyrantHeartPart *part = &arg0->parts[5];
 
     switch (arg0->heart_phase) {
-    case 0:
+    case STYR_HEART_INIT:
         g_super_tyrant_heart_pulse_step = 0;
         arg0->heart_phase++;
-    case 1:
+    case STYR_HEART_EXPAND_IN:
         part->morph_data->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
         morph_anim_eval_part_and_bones(arg0, part);
         if (++g_super_tyrant_heart_pulse_step == 10) {
             arg0->heart_phase++;
         }
         break;
-    case 2:
+    case STYR_HEART_EXPAND_OUT:
         if (--g_super_tyrant_heart_pulse_step == 0) {
             arg0->heart_phase++;
         }
         part->morph_data->morph_weight = 0x1000 - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
         morph_anim_eval_part_and_bones(arg0, part);
         break;
-    case 3:
+    case STYR_HEART_SHRINK_IN:
         part->morph_data->morph_weight = 0x1000 - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
         morph_anim_eval_part_and_bones(arg0, part);
         if (++g_super_tyrant_heart_pulse_step == 10) {
             arg0->heart_phase++;
         }
         break;
-    case 4:
+    case STYR_HEART_SHRINK_OUT:
         if (--g_super_tyrant_heart_pulse_step == 0) {
             arg0->heart_phase = 1;
         }
@@ -832,15 +853,15 @@ void super_tyrant_tick_bleed_fx(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C4)));
     switch (temp_v1) {
-    case 0:
+    case STYR_BLEED_TICK_START:
         g_super_tyrant_bleed_hit_zone_word = (s32) (*(u8 *)((s8 *)(arg0) + (0x26E)));
         super_tyrant_spawn_hit_blood(arg0, 1, 0, 6, 0x2000, 3);
         (*(void (**)(void *))((s8 *)(arg0) + (0x2BC))) = super_tyrant_tick_bleed_fx;
         (*(u8 *)((s8 *)(arg0) + (0x2C4)))++;
         return;
-    case 4:
-    case 7:
-    case 10:
+    case STYR_BLEED_TICK_BURST1:
+    case STYR_BLEED_TICK_BURST2:
+    case STYR_BLEED_TICK_FINAL:
         g_super_tyrant_bleed_saved_zone = (s32) (*(u8 *)((s8 *)(arg0) + (0x26E)));
         (*(u8 *)((s8 *)(arg0) + (0x26E))) = g_super_tyrant_bleed_hit_zone;
         if (g_game_state.status_flags & 0x40) {
@@ -1307,11 +1328,11 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *arg0) {
 
     ang = super_tyrant_angle_to_player(arg0);
     switch (arg0->state.b.b2) {
-    case 0:
+    case STYR_SWIPE_INIT:
         arg0->hit_confirmed = 0;
         arg0->anim_frame = 0;
         arg0->state.b.b2++;
-    case 1:
+    case STYR_SWIPE_ACTIVE:
         if (super_tyrant_check_claw_hit(arg0, 0xA, 0xE, 0x13, 0xC8, g_game_state.pl_hit_radius) != 0) {
             pad_rumble_add_small(8, 0);
             pad_rumble_add_ramp(0xD, 0xC8, 0x28, 2);
@@ -1344,7 +1365,7 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *arg0) {
             }
         }
         break;
-    case 2:
+    case STYR_SWIPE_FINISH:
         arg0->state.w = 0x01010000;
         break;
     }

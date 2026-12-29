@@ -1,6 +1,17 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_104 (17 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum EspSparkBeamPhase {
+    ESP_SPARK_PHASE_FIRE_ARCS = 0,
+    ESP_SPARK_PHASE_FLASH_DIM_1 = 1,
+    ESP_SPARK_PHASE_FLASH_DIM_2 = 2,
+    ESP_SPARK_PHASE_FLASH_OFF_1 = 3,
+    ESP_SPARK_PHASE_AFTERGLOW_ON = 4,
+    ESP_SPARK_PHASE_AFTERGLOW_DIM = 5,
+    ESP_SPARK_PHASE_FINISH = 6,
+    ESP_SPARK_PHASE_IDLE = 7
+} EspSparkBeamPhase;
+
 typedef struct {
     u8 pad[0x34];
     s16 pos_x;
@@ -526,7 +537,7 @@ void esp_cmd_spark_shot_beam(void) {
     s32 ang;
 
     switch (g_esp_cur_slot->phase) {
-        case 0: {
+        case ESP_SPARK_PHASE_FIRE_ARCS: {
             s32 ty, dy2;
             s16 tmp_ang;
             g_esp_cur_slot->status_flags = g_esp_cur_slot->next_flags;
@@ -594,23 +605,23 @@ void esp_cmd_spark_shot_beam(void) {
             fade_set_channel_rect(0, 0x2000, 0x8421, 0);
             break;
         }
-        case 1:
+        case ESP_SPARK_PHASE_FLASH_DIM_1:
             fade_set_channel_rect(0, 0x1800, 0x8421, 0);
             break;
-        case 2:
+        case ESP_SPARK_PHASE_FLASH_DIM_2:
             fade_set_channel_rect(0, 0x1600, 0x8421, 0);
             break;
-        case 3:
+        case ESP_SPARK_PHASE_FLASH_OFF_1:
             fade_stop_channel(0);
             break;
-        case 4:
+        case ESP_SPARK_PHASE_AFTERGLOW_ON:
             fade_start_channel(0x100, 0, 7, 1);
             fade_set_channel_rect(0, 0x1400, 0x8421, 0);
             break;
-        case 5:
+        case ESP_SPARK_PHASE_AFTERGLOW_DIM:
             fade_set_channel_rect(0, 0x1200, 0x8421, 0);
             break;
-        case 6: {
+        case ESP_SPARK_PHASE_FINISH: {
             EspSparkBeamSlot *w;
             fade_stop_channel(0);
             w = g_esp_cur_slot;
@@ -619,7 +630,7 @@ void esp_cmd_spark_shot_beam(void) {
             w->status_flags = 0;
             break;
         }
-        case 7:
+        case ESP_SPARK_PHASE_IDLE:
             break;
     }
     g_esp_cur_slot->phase++;

@@ -1,6 +1,14 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_053 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum Prim2dBlendMode {
+    PRIM2D_BLEND_OPAQUE      = 0,
+    PRIM2D_BLEND_SEMI_DARK   = 1,
+    PRIM2D_BLEND_SEMI_ALPHA  = 2,
+    PRIM2D_BLEND_SOLID_CLAMP = 3,
+    PRIM2D_BLEND_PRIM_ALPHA  = 4
+} Prim2dBlendMode;
+
 typedef struct {
     s16 vx;
     s16 vy;
@@ -655,7 +663,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
 
         if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
             switch (spr->tag.c.mode) {
-                case 3:
+                case PRIM2D_BLEND_SOLID_CLAMP:
                     EMIT(gdl, 0xE200001C, 0x0F0A4000);
                     EMIT(gdl, 0xFA000000,
                          (((spr->tag.c.r * 2 - 1) & 0xFF) << 24) |
@@ -663,7 +671,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
                          (((spr->tag.c.b * 2 - 1) & 0xFF) << 8));
                     EMIT(gdl, 0xFC11FE23, 0xFFFFF3F9);
                     break;
-                case 0:
+                case PRIM2D_BLEND_OPAQUE:
                     EMIT(gdl, 0xE200001C, 0x005041C8);
                     EMIT(gdl, 0xFA000000,
                          (((spr->tag.c.r * 2 - 1) & 0xFF) << 24) |
@@ -671,12 +679,12 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
                          (((spr->tag.c.b * 2 - 1) & 0xFF) << 8));
                     EMIT(gdl, 0xFC11FE23, 0xFFFFF3F9);
                     break;
-                case 1:
+                case PRIM2D_BLEND_SEMI_DARK:
                     EMIT(gdl, 0xE200001C, 0x00504240);
                     EMIT(gdl, 0xFA000000, 0x3E3E3E5C);
                     EMIT(gdl, 0xFCF197E3, 0x112FFFFF);
                     break;
-                case 2:
+                case PRIM2D_BLEND_SEMI_ALPHA:
                 default: {
                     u32 alpha;
                     EMIT(gdl, 0xE200001C, 0x00504240);
@@ -877,7 +885,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
         }
         mode = arg1->u.c.a;
         switch (mode & 0xF) {
-        case 0:
+        case PRIM2D_BLEND_OPAQUE:
             if (!((tex->f_0.w != 0 && !(mode & 0x10)) || (mode & 0x20))) {
                 GBI(dl, 0xE200001C, 0x005049D8);
                 GBI(dl, 0xFCFFFFFF, 0xFFFCF279);
@@ -897,7 +905,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
                 GBI(dl, 0xFC119623, 0xFF2FFFFF);
             }
             break;
-        case 1:
+        case PRIM2D_BLEND_SEMI_DARK:
             if (!((tex->f_0.w != 0 && !(mode & 0x10)) || (mode & 0x20))) {
                 GBI(dl, 0xE200001C, 0x005049D8);
                 GBI(dl, 0xFA000000, 0x3E3E3E5C);
@@ -912,7 +920,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
                 GBI(dl, 0xFC119623, 0xFF2FFFFF);
             }
             break;
-        case 2:
+        case PRIM2D_BLEND_SEMI_ALPHA:
         default:
             GBI(dl, 0xE200001C, 0x005048D0);
             if (!((tex->f_0.w != 0 && !(arg1->u.c.a & 0x10)) || (arg1->u.c.a & 0x20))) {
@@ -1137,7 +1145,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
     if ((u32)g_prim2d_cached_rgba_tag != arg1->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0) {
         GBI(dl, 0xE7000000, 0);
         switch (arg1->u.c.a) {
-        case 0:
+        case PRIM2D_BLEND_OPAQUE:
             if (arg1->f_1A != 0) {
                 if (arg2 != 0) {
                     GBI(dl, 0xE200001C, 0x00504A70);
@@ -1153,7 +1161,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
                 (((arg1->u.c.b * 2 - 1) & 0xFF) << 8));
             GBI(dl, 0xFC11FE23, 0xFFFFF3F9);
             break;
-        case 1:
+        case PRIM2D_BLEND_SEMI_DARK:
             if (arg1->f_1A != 0) {
                 GBI(dl, 0xE200001C, 0x00504A50);
             } else {
@@ -1162,7 +1170,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
             GBI(dl, 0xFA000000, 0xFFFFFF5C);
             GBI(dl, 0xFC6196C3, 0x112FFFFF);
             break;
-        case 4:
+        case PRIM2D_BLEND_PRIM_ALPHA:
             if (arg1->f_1A != 0) {
                 GBI(dl, 0xE200001C, 0x00504A50);
             } else {
@@ -1171,7 +1179,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
             GBI(dl, 0xFA000000, arg1->u.c.b);
             GBI(dl, 0xFCFF97FF, 0xFF2CFE7F);
             break;
-        case 2:
+        case PRIM2D_BLEND_SEMI_ALPHA:
         default:
             if (arg2 != 0) {
                 GBI(dl, 0xE200001C, 0x00504A70);
@@ -1442,7 +1450,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     if (poly->tag.word != g_prim2d_cached_rgba_tag) {
         PIPE_SYNC(gdl);
         switch (poly->tag.c.mode) {
-            case 0:
+            case PRIM2D_BLEND_OPAQUE:
                 EMIT(gdl, 0xE200001C, 0x00504240);
                 EMIT(gdl, 0xFA000000,
                      (((poly->tag.c.r * 2 - 1) & 0xFF) << 24) |
@@ -1450,12 +1458,12 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
                      (((poly->tag.c.b * 2 - 1) & 0xFF) << 8));
                 EMIT(gdl, 0xFCFFFFFF, 0xFFFCF279);
                 break;
-            case 1:
+            case PRIM2D_BLEND_SEMI_DARK:
                 EMIT(gdl, 0xE200001C, 0x00504240);
                 EMIT(gdl, 0xFA000000, 0x3E3E3E5C);
                 EMIT(gdl, 0xFCF197E3, 0x112FFFFF);
                 break;
-            case 2:
+            case PRIM2D_BLEND_SEMI_ALPHA:
             default:
                 EMIT(gdl, 0xE200001C, 0x00504240);
                 EMIT(gdl, 0xFA000000, poly->tag.c.r | 0xBCBCBC00);
@@ -1669,13 +1677,13 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
 
     if (arg1->u.rgba != (u32)g_prim2d_cached_rgba_tag) {
         switch (arg1->u.c.a) {
-        case 0:
+        case PRIM2D_BLEND_OPAQUE:
             GBI(dl, 0xE200001C, 0x00504240);
             GBI(dl, 0xFA000000,
                 (arg1->u.c.r << 24) | (arg1->u.c.g << 16) | (arg1->u.c.b << 8) | 0xFF);
             GBI(dl, 0xFCFFFFFF, 0xFFFDF6FB);
             break;
-        case 4: {
+        case PRIM2D_BLEND_PRIM_ALPHA: {
             s32 sum;
             s16 alpha;
             s32 a2;

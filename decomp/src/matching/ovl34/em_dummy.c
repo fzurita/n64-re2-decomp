@@ -156,6 +156,24 @@ void dummy_em_turn_init(void *arg0) {
     *(s8 *)((u8 *)arg0 + 5) = 1;
 }
 
+enum DummyEmIdleStep {
+    DUMMY_IDLE_INIT = 0,
+    DUMMY_IDLE_STEP = 1
+};
+
+enum DummyEmStaggerStep {
+    DUMMY_STAGGER_INIT = 0,
+    DUMMY_STAGGER_PLAY = 1
+};
+
+enum DummyEmKnockbackStep {
+    DUMMY_KNOCKBACK_LAUNCH_INIT   = 0,
+    DUMMY_KNOCKBACK_LAUNCH_SLIDE  = 1,
+    DUMMY_KNOCKBACK_RECOVER_INIT  = 2,
+    DUMMY_KNOCKBACK_RECOVER_SLIDE = 3,
+    DUMMY_KNOCKBACK_DONE          = 4
+};
+
 s32 dummy_em_idle_anim(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
 
@@ -163,12 +181,12 @@ s32 dummy_em_idle_anim(s32 arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case DUMMY_IDLE_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x700;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
         
-    case 1:
+    case DUMMY_IDLE_STEP:
         return skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
     default:
         return 1;
@@ -298,7 +316,7 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe(DummyEmStaggerWork *, s32, s32, s32);
 
     switch (((u8 *)arg0)[6]) {
-    case 0:
+    case DUMMY_STAGGER_INIT:
         ((u8 *)arg0)[6] = 1;
         arg0->anim_cmd = (((u8 *)arg0)[5] << 24) + 0x300;
         g_game_state.event_flags |= 0x40;
@@ -309,7 +327,7 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *arg0, s32 arg1, s32 arg2) {
         } else {
             sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
-    case 1:
+    case DUMMY_STAGGER_PLAY:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             arg0->routine_word = 0x01000000;
@@ -329,7 +347,7 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *arg0, s32 arg1, s32 arg
     extern s32 skelanim_step_euler_keyframe(DummyEmKnockbackWork *, s32, s32, s32);
 
     switch (arg0->routine.b.b2) {
-    case 0:
+    case DUMMY_KNOCKBACK_LAUNCH_INIT:
         arg0->anim_cmd = 0x01060300;
         arg0->routine.b.b2 = 1;
         arg0->move_speed_x = 0x320;
@@ -337,24 +355,24 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *arg0, s32 arg1, s32 arg
         g_game_state.event_flags |= 0x40;
         arg0->damage_state = 1;
         arg0->invuln_flags |= 0x80;
-    case 1:
+    case DUMMY_KNOCKBACK_LAUNCH_SLIDE:
         arg0->routine.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_speed_x -= 0x96;
         if (arg0->move_speed_x < 0x12C) {
             arg0->move_speed_x = 0x12C;
         }
         break;
-    case 2:
+    case DUMMY_KNOCKBACK_RECOVER_INIT:
         arg0->anim_cmd = 0x02000300;
         arg0->routine.b.b2 = 3;
-    case 3:
+    case DUMMY_KNOCKBACK_RECOVER_SLIDE:
         arg0->routine.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_speed_x -= 0x14;
         if (arg0->move_speed_x < 0) {
             arg0->move_speed_x = 0;
         }
         break;
-    case 4:
+    case DUMMY_KNOCKBACK_DONE:
         arg0->routine.w = 0x01000000;
         arg0->damage_state = 1;
         arg0->invuln_flags &= ~0x80;

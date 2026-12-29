@@ -1,6 +1,58 @@
 /* Merged Pure-C TU: ovl27/ovl27_mod_01 (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum IvyCurlBackStep {
+    IVY_CURL_INIT        = 0,
+    IVY_CURL_RETRACT     = 1,
+    IVY_CURL_WAIT_PARENT = 2,
+    IVY_CURL_UNFURL      = 3,
+    IVY_CURL_DONE        = 4
+} IvyCurlBackStep;
+
+typedef enum IvyCollapseStep {
+    IVY_COLLAPSE_INIT        = 0,
+    IVY_COLLAPSE_SWING_OUT   = 1,
+    IVY_COLLAPSE_DROP_TIP    = 2,
+    IVY_COLLAPSE_SETTLE_ANIM = 3,
+    IVY_COLLAPSE_END_CHECK   = 4,
+    IVY_COLLAPSE_IDLE        = 5
+} IvyCollapseStep;
+
+typedef enum IvyDropStep {
+    IVY_DROP_INIT = 0,
+    IVY_DROP_FALL = 1
+} IvyDropStep;
+
+typedef enum IvyCorpseWaitStep {
+    IVY_CORPSE_WAIT_INIT      = 0,
+    IVY_CORPSE_WAIT_COUNTDOWN = 1,
+    IVY_CORPSE_WAIT_TWITCH    = 2
+} IvyCorpseWaitStep;
+
+typedef enum IvyCorpseLashStep {
+    IVY_CORPSE_LASH_INIT    = 0,
+    IVY_CORPSE_LASH_SWING   = 1,
+    IVY_CORPSE_LASH_RETURN  = 2,
+    IVY_CORPSE_LASH_RECOVER = 3
+} IvyCorpseLashStep;
+
+typedef enum IvyRiseStep {
+    IVY_RISE_INIT    = 0,
+    IVY_RISE_UNPITCH = 1
+} IvyRiseStep;
+
+typedef enum IvyBurnStep {
+    IVY_BURN_INIT   = 0,
+    IVY_BURN_SHRINK = 1,
+    IVY_BURN_DONE   = 2
+} IvyBurnStep;
+
+typedef enum IvyHitResult {
+    IVY_HIT_RES_NORMAL = 0,
+    IVY_HIT_RES_DANGER = 1,
+    IVY_HIT_RES_FATAL  = 2
+} IvyHitResult;
+
 typedef struct {
     u8 pad00[0x19A60];
     s32 event_flags;
@@ -552,9 +604,9 @@ void ivy_tendril_curl_back(void *arg0, s32 arg1, s32 arg2) {
     s2 = *(void **)((s8 *)arg0 + 0x250);
     s3 = (u8 *)s2 + 0x2B4;
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 4:
+    case IVY_CURL_DONE:
         break;
-    case 0:
+    case IVY_CURL_INIT:
         *(u8 *)((s8 *)arg0 + 6) = 1;
         s0 = actor_rand_u8();
         *(s32 *)((s8 *)arg0 + 0x1E8) = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
@@ -568,20 +620,20 @@ void ivy_tendril_curl_back(void *arg0, s32 arg1, s32 arg2) {
             *(s16 *)((s8 *)arg0 + 0x32),
             *(s16 *)((s8 *)v0 + 0x2A),
             *(s16 *)((s8 *)v0 + 0x32));
-    case 1:
+    case IVY_CURL_RETRACT:
         *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
         *(s16 *)((s8 *)arg0 + 0x2C2) -= (actor_rand_u8() & 0x1F) | 0x100;
         if (*(s16 *)((s8 *)arg0 + 0x2C2) < -0x3FF) {
             *(u8 *)((s8 *)arg0 + 6) = 2;
         }
         break;
-    case 2:
+    case IVY_CURL_WAIT_PARENT:
         if (s3[0xF] != 0) {
             *(u8 *)((s8 *)arg0 + 6) = 3;
             *(s32 *)((s8 *)arg0 + 0x1E8) = (*(u8 *)((s8 *)arg0 + 0x2B4) << 0x13) + 0x01000700;
         }
         break;
-    case 3:
+    case IVY_CURL_UNFURL:
         *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
         *(s16 *)((s8 *)arg0 + 0x2C2) += (actor_rand_u8() & 0x1F) | 0x100;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
@@ -729,12 +781,12 @@ void ivy_tendril_collapse(IvyCollapseWork *arg0, s32 arg1, s32 arg2) {
     s32 v;
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case IVY_COLLAPSE_INIT:
         arg0->state.b.b2 = 1;
         arg0->pitch_step = (actor_rand_u8() & 1) ? 0x18 : -0x18;
         arg0->yaw_offset = arg0->base_yaw_offset;
         arg0->anim_cmd = (arg0->tendril_idx << 19) + 0x01000F00;
-    case 1:
+    case IVY_COLLAPSE_SWING_OUT:
         arg0->pitch_offset += arg0->pitch_step;
         v = arg0->pitch_offset;
         arg0->yaw_offset += 0x18;
@@ -747,7 +799,7 @@ void ivy_tendril_collapse(IvyCollapseWork *arg0, s32 arg1, s32 arg2) {
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 2:
+    case IVY_COLLAPSE_DROP_TIP:
         arg0->yaw_offset -= 8;
         arg0->pitch_offset -= arg0->pitch_step;
         if (arg0->parts_work->tip_world_y >= arg0->parent_actor->floor_y) {
@@ -756,13 +808,13 @@ void ivy_tendril_collapse(IvyCollapseWork *arg0, s32 arg1, s32 arg2) {
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 3:
+    case IVY_COLLAPSE_SETTLE_ANIM:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->state.b.b2 = 4;
             arg0->anim_cmd = (arg0->tendril_idx << 16) + 0x03000F00;
         }
         break;
-    case 4:
+    case IVY_COLLAPSE_END_CHECK:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             if (arg0->ambush_flag == 1 && arg0->fade_active == 0) {
                 arg0->state.b.b1 = 2;
@@ -774,7 +826,7 @@ void ivy_tendril_collapse(IvyCollapseWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         break;
-    case 5:
+    case IVY_COLLAPSE_IDLE:
         break;
     }
     ivy_tendril_attach_to_parent(arg0, 0);
@@ -785,14 +837,14 @@ void ivy_tendril_drop_to_floor(IvyDropWork *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->sub_state) {
-    case 0:
+    case IVY_DROP_INIT:
         arg0->sub_state = 1;
         arg0->yaw_offset = arg0->base_yaw_offset + 0x400;
         arg0->pitch_offset = (actor_rand_u8() & 1) ? 0x400 : -0x400;
         arg0->vel_y = 40;
         arg0->anim_cmd = ((actor_rand_u8() & 7) << 16) + 0x05000700;
         ivy_tendril_spawn_esp(arg0, 0, 1);
-    case 1:
+    case IVY_DROP_FALL:
         arg0->pos_y += arg0->vel_y;
         arg0->vel_y += 40;
         if (arg0->pos_y >= arg0->floor_y) {
@@ -838,11 +890,11 @@ void ivy_tendril_corpse_wait(void *arg0, s32 arg1, s32 arg2) {
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x250))) + 0x2B4;
     switch (temp_v1) {                              
-    case 0:
+    case IVY_CORPSE_WAIT_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) ((actor_rand_u8() & 0x1F) + 0x1E);
         
-    case 1:
+    case IVY_CORPSE_WAIT_COUNTDOWN:
         temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
         if ((temp_v0 << 0x10) == 0) {
@@ -850,7 +902,7 @@ void ivy_tendril_corpse_wait(void *arg0, s32 arg1, s32 arg2) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x033C0700;
         }
         break;
-    case 2:
+    case IVY_CORPSE_WAIT_TWITCH:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             (*(u8 *)((s8 *)(arg0) + (7))) = 0U;
         }
@@ -923,7 +975,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
     s32 tmp;
 
     switch (arg0->state_lo.bytes.step) {
-    case 0:
+    case IVY_CORPSE_LASH_INIT:
         arg0->state_lo.bytes.step = 1;
         arg0->anim_cmd.word = 0x04000700;
         arg0->swing_steps = 0;
@@ -932,7 +984,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
         arg0->saved_yaw = arg0->yaw_offset;
         arg0->saved_pitch = arg0->pitch_offset.s;
         arg0->pitch_offset.s &= 0xFFF;
-    case 1: {
+    case IVY_CORPSE_LASH_SWING: {
         s16 diff;
         s32 abs_diff;
         u16 cur = arg0->pitch_offset.u;
@@ -960,7 +1012,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
             arg0->state_lo.bytes.step = 2;
         }
         break;
-    case 2:
+    case IVY_CORPSE_LASH_RETURN:
         if ((arg0->anim_done_flag == 0) && (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0)) {
             arg0->anim_done_flag = 1;
         }
@@ -973,7 +1025,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
             arg0->pitch_offset.s = arg0->saved_pitch;
         }
         break;
-    case 3:
+    case IVY_CORPSE_LASH_RECOVER:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (arg0->anim_cmd.bytes.flags == 0) {
             u8 val = (arg0->hit_landed != 0) ? 0 : (arg0->lash_charges - 1);
@@ -999,11 +1051,11 @@ void ivy_tendril_rise_up(void *arg0, s32 arg1, s32 arg2) {
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     temp_a0 = (unsigned char *)(arg0) + 0x2B4;
     switch (temp_v1) {
-    case 0:
+    case IVY_RISE_INIT:
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(temp_a0) + (0xE))) = 0x400U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) << 0x13) + 0xF00);
-    case 1:
+    case IVY_RISE_UNPITCH:
         temp_v0 = (*(s16 *)((s8 *)(temp_a0) + (0xE))) - 0x20;
         (*(s16 *)((s8 *)(temp_a0) + (0xE))) = temp_v0;
         if (temp_v0 < 0) {
@@ -1024,7 +1076,7 @@ void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
     IvyTendrilPart *p;
 
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 0:
+    case IVY_BURN_INIT:
         *(u8 *)((s8 *)arg0 + 6) = 1;
         *(s16 *)((s8 *)arg0 + 0x212) = 0x1000;
         *(s32 *)arg0 |= 0x800;
@@ -1036,7 +1088,7 @@ void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
         if (*(u8 *)((s8 *)arg0 + 0x2C7) == 0) {
             *(s32 *)((s8 *)arg0 + 0x1E8) = ((actor_rand_u8() & 7) << 0x10) + 0x05000700;
         }
-    case 1:
+    case IVY_BURN_SHRINK:
         *(s16 *)((s8 *)arg0 + 0x212) -= 0x20;
         if (*(s16 *)((s8 *)arg0 + 0x212) < 0xA00) {
             *(u8 *)((s8 *)arg0 + 6) = 2;
@@ -1055,7 +1107,7 @@ void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         }
         break;
-    case 2:
+    case IVY_BURN_DONE:
         break;
     }
     ivy_tendril_attach_to_parent(arg0, 0);
@@ -1213,12 +1265,12 @@ s32 ivy_tendril_hit_target(void *arg0, s32 arg1, s16 arg2) {
                 v1 = partner_ai_apply_damage(arg0, arg2, 1);
             }
             switch (v1) {
-            case 1:
+            case IVY_HIT_RES_DANGER:
                 g_game_state.room_event_flags |= 0x20;
-            case 0:
+            case IVY_HIT_RES_NORMAL:
                 ivy_tendril_apply_hit_stagger(s0, actor_same_facing_hemi(arg0, s0) & 0xFF);
                 break;
-            case 2:
+            case IVY_HIT_RES_FATAL:
                 ivy_tendril_apply_kill(s0);
                 break;
             }

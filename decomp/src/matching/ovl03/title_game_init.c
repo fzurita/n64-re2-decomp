@@ -137,6 +137,14 @@ extern StatWork g_stat_work;
 extern SaveBuf g_gameloop_ctrl;
 extern u8 g_title_keep_files_flag;
 
+enum TitleScenarioId {
+    SCENARIO_LEON_A         = 0,
+    SCENARIO_LEON_B         = 1,
+    SCENARIO_CLAIRE_A       = 2,
+    SCENARIO_CLAIRE_B       = 3,
+    SCENARIO_EXTRA_SURVIVOR = 4
+};
+
 void title_init_game_session(void) {
     GameState *pG = &g_game_state;
 
@@ -270,15 +278,15 @@ void title_init_game_session(void) {
 
     statcore_init_session_flags();
     switch (g_game_state.scenario_idx) {
-    case 0:
-    case 1:
+    case SCENARIO_LEON_A:
+    case SCENARIO_LEON_B:
         bgm_ctrl_load_player_se_bank(0, 0);
         break;
-    case 2:
-    case 3:
+    case SCENARIO_CLAIRE_A:
+    case SCENARIO_CLAIRE_B:
         bgm_ctrl_load_player_se_bank(1, 0);
         break;
-    case 4:
+    case SCENARIO_EXTRA_SURVIVOR:
         if (g_game_state.system_flags & 1) {
             bgm_ctrl_load_player_se_bank(13, 0);
         } else {

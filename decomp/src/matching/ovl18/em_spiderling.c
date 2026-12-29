@@ -2,6 +2,20 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum SpiderlingSpawnMode {
+    SPIDERLING_SPAWN_HIDDEN = 0,
+    SPIDERLING_SPAWN_FLOOR  = 1,
+    SPIDERLING_SPAWN_GROUND = 2,
+    SPIDERLING_SPAWN_WALL   = 3,
+    SPIDERLING_SPAWN_DROP_A = 4,
+    SPIDERLING_SPAWN_DROP_B = 5
+} SpiderlingSpawnMode;
+
+typedef enum SpiderlingSubStep {
+    SPIDERLING_STEP_INIT = 0,
+    SPIDERLING_STEP_RUN  = 1
+} SpiderlingSubStep;
+
 typedef struct {
     u32 flags;
     u8 main_state;
@@ -296,17 +310,17 @@ void spiderling_init(SpiderlingInitActor *arg0) {
     arg0->action_timer = 0;
     arg0->state_word = (k_spiderling_init_state_tbl[((u8 *)arg0)[0x1AB]] << 16) + 0x01000000;
     switch (((u8 *)arg0)[0x1AB]) {
-    case 0:
+    case SPIDERLING_SPAWN_HIDDEN:
         arg0->hp = -1;
         arg0->flags |= 0x8044A;
         arg0->spawn_flags |= 0x4000;
         break;
-    case 1:
-    case 2:
-    case 3:
+    case SPIDERLING_SPAWN_FLOOR:
+    case SPIDERLING_SPAWN_GROUND:
+    case SPIDERLING_SPAWN_WALL:
         break;
-    case 4:
-    case 5:
+    case SPIDERLING_SPAWN_DROP_A:
+    case SPIDERLING_SPAWN_DROP_B:
         arg0->vel_x = 200;
         arg0->flags = (arg0->flags & 0xE3FFFFFF) | 2;
         break;
@@ -381,7 +395,7 @@ void spiderling_scurry_pause(void *arg0) {
     extern s32 g_player_actor;
 
     switch (*(u8 *)((s8 *)arg0 + 7)) {
-    case 0:
+    case SPIDERLING_STEP_INIT:
         *(u8 *)((s8 *)arg0 + 7) = 1;
         *(u16 *)((s8 *)arg0 + 0x1F4) = ((actor_rand_u8() & 0xFF) + 0x1E) & (*(u8 *)((s8 *)arg0 + 0x2BD) * 0x1E + 0x3F);
         *(u8 *)((s8 *)arg0 + 0x2BD) = 0;
@@ -393,7 +407,7 @@ void spiderling_scurry_pause(void *arg0) {
                 *(void **)((s8 *)arg0 + 0x2B4) = g_game_state.partner_actor;
             }
         }
-    case 1:
+    case SPIDERLING_STEP_RUN:
         if (--(*(s16 *)((s8 *)arg0 + 0x1F4)) == -1) {
             *(s16 *)((s8 *)arg0 + 6) = 0x100;
         }
@@ -416,12 +430,12 @@ void spiderling_scurry_chase(void *arg0) {
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x2B4)));
     switch (temp_v1) {
-    case 0:
+    case SPIDERLING_STEP_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s16 *)((s8 *)(arg0) + (0x1E0))) = (s16) ((actor_rand_u8() & 0x3F) + 0x5A);
         (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) (actor_rand_u8() & 0x4E);
-    case 1:
+    case SPIDERLING_STEP_RUN:
         actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x28))), (*(s32 *)((s8 *)(temp_s1) + (0x30))), (*(s8 *)((s8 *)(arg0) + (0x2BF))));
         (*(u16 *)((s8 *)(arg0) + (0x66))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x66))) + (*(s8 *)((s8 *)(arg0) + (0x2BA))));
         (*(s8 *)((s8 *)(arg0) + (0x2BA))) *= -1;

@@ -2,6 +2,76 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum MothGrabFallStep {
+    MOTH_GRAB_FALL_INIT    = 0,
+    MOTH_GRAB_FALL_DESCEND = 1,
+    MOTH_GRAB_FALL_RECOVER = 2
+} MothGrabFallStep;
+
+typedef enum MothTurnStep {
+    MOTH_TURN_INIT        = 0,
+    MOTH_TURN_STEP_START  = 1,
+    MOTH_TURN_STEP_ROTATE = 2,
+    MOTH_TURN_PAUSE_START = 3,
+    MOTH_TURN_PAUSE_WAIT  = 4
+} MothTurnStep;
+
+typedef enum MothApproachStage {
+    MOTH_APPROACH_FAR = 0,
+    MOTH_APPROACH_MID = 1
+} MothApproachStage;
+
+typedef enum MothHoverStep {
+    MOTH_HOVER_INIT  = 0,
+    MOTH_HOVER_SPRAY = 1,
+    MOTH_HOVER_LAND  = 2
+} MothHoverStep;
+
+typedef enum MothPursueStep {
+    MOTH_PURSUE_INIT  = 0,
+    MOTH_PURSUE_CRAWL = 1,
+    MOTH_PURSUE_PAUSE = 2
+} MothPursueStep;
+
+typedef enum MothArcGlideStep {
+    MOTH_ARC_APEX      = 0,
+    MOTH_ARC_MID_DROP  = 1,
+    MOTH_ARC_DECEL     = 2,
+    MOTH_ARC_TOUCHDOWN = 3
+} MothArcGlideStep;
+
+typedef enum MothArcRecoverStep {
+    MOTH_ARC_REC_INIT = 0,
+    MOTH_ARC_REC_STEP = 1,
+    MOTH_ARC_REC_WAIT = 2
+} MothArcRecoverStep;
+
+typedef enum MothBurnWingsStep {
+    MOTH_BURN_WINGS_INIT   = 0,
+    MOTH_BURN_WINGS_SHRINK = 1,
+    MOTH_BURN_WINGS_SWAP   = 2
+} MothBurnWingsStep;
+
+typedef enum MothBloodPoolStep {
+    MOTH_BLOOD_INIT   = 0,
+    MOTH_BLOOD_EXPAND = 1,
+    MOTH_BLOOD_DONE   = 2
+} MothBloodPoolStep;
+
+typedef enum MothPlayerGrabStep {
+    MOTH_PLGRAB_START         = 0,
+    MOTH_PLGRAB_LOCKIN        = 1,
+    MOTH_PLGRAB_DRAIN         = 2,
+    MOTH_PLGRAB_RELEASE_START = 3,
+    MOTH_PLGRAB_RELEASE_END   = 4
+} MothPlayerGrabStep;
+
+typedef enum MothWingFlapStep {
+    MOTH_FLAP_INIT       = 0,
+    MOTH_FLAP_UPSTROKE   = 1,
+    MOTH_FLAP_DOWNSTROKE = 2
+} MothWingFlapStep;
+
 typedef struct {
     u8 pad0[0x8];
     u8 airborne_flag;
@@ -1310,7 +1380,7 @@ void moth_grab_release_fall(MothGrabFallWork *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_euler_keyframe(MothGrabFallWork *, s32, s32, s32);
 
     switch (arg0->routine.b.b3) {
-    case 0:
+    case MOTH_GRAB_FALL_INIT:
         arg0->vel_x = -0x64;
         arg0->vel_y = 0x28;
         arg0->routine.b.b3 = 1;
@@ -1318,7 +1388,7 @@ void moth_grab_release_fall(MothGrabFallWork *arg0, s32 arg1, s32 arg2) {
         arg0->fall_timer = arg0->rot_y;
         arg0->spin_dir = (actor_rand_u8() & 1) ? 0x80 : -0x80;
         arg0->anim_state = 0x04000F00;
-    case 1:
+    case MOTH_GRAB_FALL_DESCEND:
         if (arg0->vel_y < 0x1F4) {
             arg0->vel_y += 0x28;
         }
@@ -1345,7 +1415,7 @@ void moth_grab_release_fall(MothGrabFallWork *arg0, s32 arg1, s32 arg2) {
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         break;
-    case 2:
+    case MOTH_GRAB_FALL_RECOVER:
         if (--arg0->fall_timer == 0) {
             arg0->routine.b.b1 = 1;
             arg0->routine.h.h1 = 0;
@@ -1377,28 +1447,28 @@ void moth_turn_in_place(MothTurnWork *arg0, s32 arg1, s32 arg2) {
         turn = -turn;
     }
     switch (arg0->routine_sub.b.b0) {
-    case 0:
+    case MOTH_TURN_INIT:
         arg0->routine_sub.b.b0 = 1;
         arg0->turn_mode = turn;
         arg0->turn_step = 0x3C;
         arg0->rot_x = 0;
-    case 1:
+    case MOTH_TURN_STEP_START:
         arg0->routine_sub.b.b0 = 2;
         arg0->turn_timer = (actor_rand_u8() & 0xF) + 0xF;
         arg0->anim_state = 0x03000F00;
-    case 2:
+    case MOTH_TURN_STEP_ROTATE:
         arg0->rot_y += arg0->turn_mode;
         arg0->rot_x = k_moth_crawl_wobble_pitch_tbl[arg0->turn_timer & 7];
         if (--arg0->turn_timer == 0) {
             arg0->routine_sub.b.b0 = 3;
         }
         break;
-    case 3:
+    case MOTH_TURN_PAUSE_START:
         arg0->routine_sub.b.b0 = 4;
         arg0->anim_state = 0xF00;
         arg0->turn_timer = (actor_rand_u8() & 0xF) + 0xF;
         arg0->rot_x = 0;
-    case 4:
+    case MOTH_TURN_PAUSE_WAIT:
         if (--arg0->turn_timer == 0) {
             arg0->routine_sub.b.b0 = 1;
         }
@@ -1478,12 +1548,12 @@ void moth_crawl_approach(MothCrawlApproachWork *arg0, s32 arg1, s32 arg2) {
     if (--arg0->crawl_timer == 0 || uninit == 0) {
         arg0->routine_1 = 0xB;
         switch (sub->approach_step) {
-        case 0:
+        case MOTH_APPROACH_FAR:
             if (dist > 10000) {
                 arg0->routine_1 = 1;
             }
             break;
-        case 1:
+        case MOTH_APPROACH_MID:
             if (dist > 6000) {
                 arg0->routine_1 = 1;
             } else {
@@ -1673,7 +1743,7 @@ void moth_hover_poison_dust(void *arg0, s32 arg1, s32 arg2) {
     s32 pad[8];
 
     switch (*(u8 *)((s8 *)arg0 + 6)) {
-    case 0:
+    case MOTH_HOVER_INIT:
         *(s16 *)((s8 *)arg0 + 0x1F6) = 6;
         *(s8 *)((s8 *)arg0 + 0x206) = 0xF;
         *(u8 *)((s8 *)arg0 + 6) = 1;
@@ -1683,7 +1753,7 @@ void moth_hover_poison_dust(void *arg0, s32 arg1, s32 arg2) {
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x04000F00;
         *(s16 *)((s8 *)arg0 + 0x64) = 0;
         moth_spawn_wing_dust_burst(arg0);
-    case 1:
+    case MOTH_HOVER_SPRAY:
         if (*(u8 *)((s8 *)arg0 + 7) == 0) {
             *(s32 *)((s8 *)arg0 + 0x2C) -= 0x6F;
             if (*(s32 *)((s8 *)arg0 + 0x2C) <= *(s16 *)((s8 *)arg0 + 0x25E) - 0x30F) {
@@ -1720,7 +1790,7 @@ void moth_hover_poison_dust(void *arg0, s32 arg1, s32 arg2) {
             moth_spawn_rotated_fx(arg0, 5, &sv1, &sv2);
         }
         break;
-    case 2:
+    case MOTH_HOVER_LAND:
         if (*(s32 *)((s8 *)arg0 + 0x2C) < *(s16 *)((s8 *)arg0 + 0x25E)) {
             *(s32 *)((s8 *)arg0 + 0x2C) += 0x6F;
         }
@@ -1759,7 +1829,7 @@ void moth_crawl_pursue(MothCrawlPursueWork *arg0, s32 arg1, s32 arg2) {
     }
     turn = actor_calc_turn_step_xz(arg0, arg0->prev_pos_x, arg0->prev_pos_z, sub->crawl_mode);
     switch (arg0->state.b.routine_2) {
-        case 0:
+        case MOTH_PURSUE_INIT:
             arg0->anim_state = 0x03000F00;
             arg0->state.b.routine_2 = 1;
             arg0->vel_x = 75;
@@ -1769,7 +1839,7 @@ void moth_crawl_pursue(MothCrawlPursueWork *arg0, s32 arg1, s32 arg2) {
             arg0->vel_z = 0;
             arg0->vel_y = 0;
             arg0->rot_x = 0;
-        case 1:
+        case MOTH_PURSUE_CRAWL:
             blk_path_update_enemy_route(arg0, pl->pos, 0, 0);
             arg0->rot_y += turn;
             arg0->rot_x = k_moth_crawl_wobble_pitch_tbl[(arg0->crawl_timer >> 1) & 7];
@@ -1789,7 +1859,7 @@ void moth_crawl_pursue(MothCrawlPursueWork *arg0, s32 arg1, s32 arg2) {
                 arg0->state.half = 0;
             }
             break;
-        case 2:
+        case MOTH_PURSUE_PAUSE:
             if (--arg0->wobble_idx == 0 || dist < 3000) {
                 arg0->state.half = 0x100;
                 arg0->wobble_idx = (actor_rand_u8() & 0x1F) + 15;
@@ -1877,19 +1947,19 @@ void moth_arc_fly_glide(MothArcFlyWork *arg0) {
     arg0->vel_y += arg0->gravity_step;
     actor_apply_local_vel_yz(arg0, 0, 0);
     switch (arg0->routine_sub.b.b1) {
-    case 0:
+    case MOTH_ARC_APEX:
         if (arg0->vel_y >= 0) {
             arg0->routine_sub.b.b1 = 1;
             arg0->arc_timer = (arg0->pos_y - arg0->floor_y) >> 1;
         }
         break;
-    case 1:
+    case MOTH_ARC_MID_DROP:
         if (arg0->pos_y >= arg0->arc_timer) {
             arg0->routine_sub.b.b1 = 2;
             arg0->gravity_step = -arg0->gravity_step;
         }
         break;
-    case 2:
+    case MOTH_ARC_DECEL:
         if (arg0->pos_y + 0xC3 >= arg0->floor_y) {
             arg0->routine_sub.s = 0x200;
             return;
@@ -1906,7 +1976,7 @@ void moth_arc_fly_glide(MothArcFlyWork *arg0) {
             arg0->gravity_step = 0;
         }
         break;
-    case 3:
+    case MOTH_ARC_TOUCHDOWN:
         if (arg0->pos_y + 0xC3 >= arg0->floor_y) {
             arg0->routine_sub.s = 0x200;
             return;
@@ -1942,7 +2012,7 @@ void moth_arc_fly_recover(void *arg0) {
     s32 dz;
 
     switch (*(u8 *)((u8 *)arg0 + 7)) {
-    case 0:
+    case MOTH_ARC_REC_INIT:
         *(u8 *)((u8 *)arg0 + 7) = 1;
         *(u16 *)((u8 *)arg0 + 0x1F4) = 0xF;
         *(s32 *)((u8 *)arg0 + 0x1E8) = 0x03000700;
@@ -1969,7 +2039,7 @@ void moth_arc_fly_recover(void *arg0) {
                 return;
             }
         }
-    case 1:
+    case MOTH_ARC_REC_STEP:
         *(s16 *)((u8 *)arg0 + 0x1E0) = 0x4B;
         if (!(**(s32 **)((u8 *)arg0 + 0x214) & 0x10000)) {
             *(s16 *)((u8 *)arg0 + 0x1E0) = 0x25;
@@ -1982,7 +2052,7 @@ void moth_arc_fly_recover(void *arg0) {
         }
         actor_trigger_anim_sfx(arg0);
         break;
-    case 2:
+    case MOTH_ARC_REC_WAIT:
         if (--(*(s16 *)((u8 *)arg0 + 0x1F4)) == 0) {
             *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
             if (g_game_state.player_hp < 0) {
@@ -2254,7 +2324,7 @@ void moth_damage_burn_wings_off(MothBurnWingsWork *arg0) {
     MothBurnPart *p;
 
     switch (*((u8 *)arg0 + 7)) {
-    case 0:
+    case MOTH_BURN_WINGS_INIT:
         *((u8 *)arg0 + 7) = 1;
         arg0->anim_state = 0;
         arg0->pos_y = arg0->floor_y;
@@ -2271,7 +2341,7 @@ void moth_damage_burn_wings_off(MothBurnWingsWork *arg0) {
             }
             t0->burn_timer = 0x20;
         }
-    case 1:
+    case MOTH_BURN_WINGS_SHRINK:
         for (i = 3; i < 7; i++) {
             p = &arg0->parts[i];
             p->scale_x -= 0x80;
@@ -2282,7 +2352,7 @@ void moth_damage_burn_wings_off(MothBurnWingsWork *arg0) {
             *((u8 *)arg0 + 7) = 2;
         }
         break;
-    case 2:
+    case MOTH_BURN_WINGS_SWAP:
         if (arg0->ai_sub.scorch_hp == 0) {
             MothBurnPart *src = &arg0->parts[13];
             MothBurnPart *dst = &arg0->parts[3];
@@ -2617,11 +2687,11 @@ void moth_corpse_idle(MothCorpseWork *arg0) {
 void moth_corpse_blood_pool(void *arg0) {
     void *temp_s0 = *(void **)((u8 *)arg0 + 0x208);
     switch (*(u8 *)((u8 *)arg0 + 0x2CD)) {
-    case 0:
+    case MOTH_BLOOD_INIT:
         (*(u8 *)((u8 *)arg0 + 0x2CD)) = 1;
         shadow_set_slot_color(temp_s0, 0xAF4FAF00);
         (*(u8 *)((u8 *)arg0 + 0x207)) = 0x5A;
-    case 1:
+    case MOTH_BLOOD_EXPAND:
         (*(u16 *)((u8 *)temp_s0 + 4)) += 0xA;
         (*(u16 *)((u8 *)temp_s0 + 6)) += 0xE;
         (*(s8 *)((u8 *)arg0 + 0x207)) -= 1;
@@ -2629,7 +2699,7 @@ void moth_corpse_blood_pool(void *arg0) {
             (*(u8 *)((u8 *)arg0 + 0x2CD)) = 2;
         }
         break;
-    case 2:
+    case MOTH_BLOOD_DONE:
         break;
     }
 }
@@ -2642,19 +2712,19 @@ void moth_player_grabbed_cb(MothPlayerGrabWork *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     switch (arg0->routine.b.b1) {
-    case 0:
+    case MOTH_PLGRAB_START:
         arg0->routine.b.b1 = 1;
         arg0->anim_state = 0x01000F00;
         arg0->move_flags |= 1;
         pad_rumble_add_small(10, 0);
         pad_rumble_add_large(30, 150, 0);
-    case 1:
+    case MOTH_PLGRAB_LOCKIN:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->routine.b.b1 = 2;
             arg0->anim_state = 0x02000F00;
         }
         break;
-    case 2:
+    case MOTH_PLGRAB_DRAIN:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if ((actor_rand_u8() & 7) == 0) {
             moth_spawn_part_fx(arg0, k_moth_pl_grab_fx_part_tbl[actor_rand_u8() & 3], 2);
@@ -2664,12 +2734,12 @@ void moth_player_grabbed_cb(MothPlayerGrabWork *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_large((actor_rand_u8() & 3) + 2, 250, (actor_rand_u8() & 3) + 3);
         }
         break;
-    case 3:
+    case MOTH_PLGRAB_RELEASE_START:
         arg0->routine.b.b1 = 4;
         arg0->anim_state = 0x03000F00;
         pad_rumble_add_large(3, 120, 0);
         pad_rumble_add_large(10, 120, 0);
-    case 4:
+    case MOTH_PLGRAB_RELEASE_END:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->routine.w = 0x01000000;
             arg0->move_flags &= 0xFE;
@@ -2761,19 +2831,19 @@ void moth_wing_flap_step(s32 arg0, void *arg1) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg1) + (7)));
     switch (temp_v1) {
-    case 0:
+    case MOTH_FLAP_INIT:
         (*(u8 *)((s8 *)(arg1) + (7))) = 1U;
         (*(s16 *)((s8 *)(arg1) + (2))) = -0x100;
         (*(s16 *)((s8 *)(arg1) + (4))) = -0x100;
 
-    case 1:
+    case MOTH_FLAP_UPSTROKE:
         (*(s16 *)((s8 *)(arg1) + (2))) += 0x200;
         if ((*(s16 *)((s8 *)(arg1) + (2))) >= 0x300) {
             (*(u8 *)((s8 *)(arg1) + (7))) = 2U;
             (*(s16 *)((s8 *)(arg1) + (2))) = 0x300;
         }
         break;
-    case 2:
+    case MOTH_FLAP_DOWNSTROKE:
         (*(s16 *)((s8 *)(arg1) + (2))) -= 0x200;
         if ((*(s16 *)((s8 *)(arg1) + (2))) < -0xFF) {
             (*(u8 *)((s8 *)(arg1) + (7))) = 1U;

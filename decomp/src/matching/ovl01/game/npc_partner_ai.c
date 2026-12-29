@@ -1852,6 +1852,14 @@ extern __inline__ void call_66288(NpcIronsBurstActor *arg0, Part178 *p) {
     call_66288(arg0, p);
 }
 
+enum NpcChestburstStep {
+    NPC_CHESTBURST_INIT      = 0,
+    NPC_CHESTBURST_PLAY_ANIM = 1,
+    NPC_CHESTBURST_HOLD_INIT = 2,
+    NPC_CHESTBURST_HOLD_WAIT = 3,
+    NPC_CHESTBURST_DONE      = 4
+};
+
 void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
     extern void esp_spawn_basic(s32, s16, void *, Vec3s *);
     extern void t64rq_bind_secondary_tex_variant(NpcIronsBurstActor *, Part178 *, s32);
@@ -1864,7 +1872,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
     Part178 *p;
 
     switch (arg0->r_no_2) {
-        case 0:
+        case NPC_CHESTBURST_INIT:
             arg0->anim_state.w = 0xF00;
             arg0->r_no_2 = 1;
             if (g_game_state.opt_flags & 8) {
@@ -1895,7 +1903,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
             arg0->parts[9].be_flag |= 0x8000;
             arg0->parts[10].be_flag |= 0x8000;
             arg0->parts[11].be_flag |= 0x8000;
-        case 1:
+        case NPC_CHESTBURST_PLAY_ANIM:
             if (arg0->anim_state.b[1] < 0x2AU) {
                 if (!(arg0->anim_state.b[1] & 3)) {
                     void *pos;
@@ -1970,10 +1978,10 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
             }
             arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
             break;
-        case 2:
+        case NPC_CHESTBURST_HOLD_INIT:
             arg0->target_yaw = 0x96;
             arg0->r_no_2 = 3;
-        case 3:
+        case NPC_CHESTBURST_HOLD_WAIT:
             if (arg0->target_yaw == 0x82) {
                 g_game_state.event_actor->r_no_2++;
             }
@@ -2020,7 +2028,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
                 g_game_state.event_actor->r_no_2++;
             }
             break;
-        case 4:
+        case NPC_CHESTBURST_DONE:
             break;
     }
 }
@@ -2038,7 +2046,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *arg0) {
     NpcBenBurstPart *p;
 
     switch (arg0->r_no_2) {
-    case 0: {
+    case NPC_CHESTBURST_INIT: {
         void *p38;
         arg0->u1E8.w = 0xF00;
         arg0->r_no_2 = 1;
@@ -2065,7 +2073,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *arg0) {
         arg0->step_cnt = 5;
         arg0->step_timer = 0;
     }
-    case 1:
+    case NPC_CHESTBURST_PLAY_ANIM:
         if (arg0->u1E8.b.anim_frame < 0x2A) {
             if (!(arg0->u1E8.b.anim_frame & 3)) {
                 void *p38;
@@ -2141,14 +2149,20 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *arg0) {
         }
         arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
         break;
-    case 2:
+    case NPC_CHESTBURST_HOLD_INIT:
         arg0->target_yaw = 0x96;
         arg0->r_no_2 = 3;
-    case 3:
-    case 4:
+    case NPC_CHESTBURST_HOLD_WAIT:
+    case NPC_CHESTBURST_DONE:
         break;
     }
 }
+
+enum NpcFollowGoalMode {
+    NPC_FOLLOW_GOAL_NEAR_OFFSET = 0,
+    NPC_FOLLOW_GOAL_KEEP_SAVED  = 1,
+    NPC_FOLLOW_GOAL_ALT_OFFSET  = 2
+};
 
 void npcai_update_follow_goal(NpcFollowActor *arg0) {
     extern NpcFollowGameView g_game_state;
@@ -2170,18 +2184,18 @@ void npcai_update_follow_goal(NpcFollowActor *arg0) {
         return;
     }
     switch (arg0->partner_flags & 3) {
-    case 0:
+    case NPC_FOLLOW_GOAL_NEAR_OFFSET:
         partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].a0, k_npcai_follow_goal_offsets[idx].a1, k_npcai_follow_goal_offsets[idx].a2, &sp20);
         arg0->follow_goal_x = sp10.x = sp20.x;
         sp10.y = sp20.y;
         arg0->follow_goal_z = sp10.z = sp20.z;
         break;
-    case 1:
+    case NPC_FOLLOW_GOAL_KEEP_SAVED:
         sp10.x = arg0->follow_goal_x;
         sp10.y = 0;
         sp10.z = arg0->follow_goal_z;
         break;
-    case 2:
+    case NPC_FOLLOW_GOAL_ALT_OFFSET:
         partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].b0, k_npcai_follow_goal_offsets[idx].b1, k_npcai_follow_goal_offsets[idx].b2, &sp20);
         arg0->follow_goal_x = sp10.x = sp20.x;
         sp10.y = sp20.y;
@@ -2593,6 +2607,11 @@ void adaai_decide_idle_alert(AdaIdleAlertActor *arg0) {
     }
 }
 
+enum PartnerAnimStep {
+    PARTNER_ANIM_INIT = 0,
+    PARTNER_ANIM_STEP = 1
+};
+
 void adaai_anim_idle_stance(AdaIdleAnimActor *arg0) {
     extern void skelanim_step_euler_keyframe(AdaIdleAnimActor *, s32, s32, s32);
 
@@ -2600,11 +2619,11 @@ void adaai_anim_idle_stance(AdaIdleAnimActor *arg0) {
     u32 v;
 
     switch (arg0->r_no_2) {
-    case 0:
+    case PARTNER_ANIM_INIT:
         v = sp10.a[arg0->anim_slot];
         arg0->r_no_2 = 1;
         arg0->anim_state = (v << 24) + 0x700;
-    case 1:
+    case PARTNER_ANIM_STEP:
         skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
         break;
     }
@@ -2811,12 +2830,12 @@ void adaai_anim_walk_step(AdaWalkStepActor *arg0) {
 
     tbl = k_partner_walk_anim_ids;
     switch (((AdaWalkStepSubView *)arg0)->r_no_2) {
-    case 0:
+    case PARTNER_ANIM_INIT:
         arg0->anim_state = (tbl.a[arg0->anim_slot] << 24) + 0x700;
         ((AdaWalkStepSubView *)arg0)->r_no_2 = 1;
         arg0->target_yaw = 60;
         arg0->turn_step = 60;
-    case 1:
+    case PARTNER_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg0->goal_x, arg0->goal_z, 0);
         skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
         flags = *arg0->anim_event_ptr;
@@ -2958,12 +2977,12 @@ void adaai_anim_run_step(AdaRunStepActor *arg0) {
     u32 flags;
 
     switch (arg0->r_no_2) {
-    case 0: {
+    case PARTNER_ANIM_INIT: {
         u8 b = tab.a[arg0->anim_slot];
         arg0->r_no_2 = 1;
         arg0->u1E8.anim_state = (b << 24) + 0x700;
     }
-    case 1:
+    case PARTNER_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg0->goal_x, arg0->goal_z, 0);
         skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
         flags = *arg0->anim_event_ptr;
@@ -3017,7 +3036,7 @@ void adaai_anim_sidestep_step(AdaSidestepActor *arg0, s32 arg1, s32 arg2) {
 
     tbl = k_partner_sidestep_anim_ids;
     switch (arg0->r_no_2) {
-    case 0:
+    case PARTNER_ANIM_INIT:
         arg0->anim_state = ((u32)tbl.a[arg0->anim_slot] << 24) + 0x700;
         arg0->r_no_2 = 1;
         arg0->step_cnt = 0;
@@ -3027,7 +3046,7 @@ void adaai_anim_sidestep_step(AdaSidestepActor *arg0, s32 arg1, s32 arg2) {
             arg0->turn_step = 0x80;
         }
         arg0->target_yaw = 0x3C;
-    case 1:
+    case PARTNER_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         flags = *arg0->anim_event_ptr;
@@ -3065,13 +3084,13 @@ void adaai_anim_turn_in_place(AdaTurnActor *arg0) {
     s32 v;
 
     switch (arg0->r_no_2) {
-    case 0:
+    case PARTNER_ANIM_INIT:
         v = tbl.a[arg0->anim_slot];
         arg0->r_no_2 = 1;
         arg0->move_speed = 0;
         arg0->turn_speed = 0;
         arg0->anim_state = (v << 24) + 0x700;
-    case 1:
+    case PARTNER_ANIM_STEP:
         skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
         flags = *arg0->anim_event_ptr;
         if (flags & 0x4000) {

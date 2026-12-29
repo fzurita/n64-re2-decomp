@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_194 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum FmvRspPixelFormat {
+    FMVRSP_FMT_RGBA16 = 0,
+    FMVRSP_FMT_RGBA32 = 1
+};
+
 typedef struct {
     u32 w[16];
 } RspTaskBlock;
@@ -96,7 +101,7 @@ void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
     extern RspTaskBlock g_fmvrsp_yuv2rgb_task;
 
     switch (arg4) {
-        case 0:
+        case FMVRSP_FMT_RGBA16:
             g_fmvrsp_yuv2rgb_params.rows_per_slice = 4;
             g_fmvrsp_yuv2rgb_params.slice_count = arg1 / g_fmvrsp_yuv2rgb_params.rows_per_slice;
             g_fmvrsp_yuv2rgb_params.src_width = arg0;
@@ -115,7 +120,7 @@ void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
             g_fmvrsp_fb_center_offset = (((arg3 - arg1) >> 1) * arg2 + ((arg2 - arg0) >> 1)) * 2;
             g_fmvrsp_yuv2rgb_task = k_fmvrsp_yuv2rgb_16_task_tpl;
             break;
-        case 1:
+        case FMVRSP_FMT_RGBA32:
             g_fmvrsp_yuv2rgb_params.rows_per_slice = 2;
             g_fmvrsp_yuv2rgb_params.slice_count = arg1 / g_fmvrsp_yuv2rgb_params.rows_per_slice;
             g_fmvrsp_yuv2rgb_params.src_width = arg0;
@@ -162,7 +167,7 @@ s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
     u32 rem;
 
     switch (arg4) {
-    case 0: {
+    case FMVRSP_FMT_RGBA16: {
         u32 stride;
         u32 line_bytes;
         stride = arg0 * 2;
@@ -183,7 +188,7 @@ s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
         g_fmvrsp_fb_blend_task = k_fmvrsp_fb_blend_16_task_tpl;
         return rem;
     }
-    case 1: {
+    case FMVRSP_FMT_RGBA32: {
         u32 stride;
         u32 line_bytes;
         stride = arg0 * 4;

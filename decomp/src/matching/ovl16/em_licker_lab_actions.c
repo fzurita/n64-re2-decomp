@@ -1,6 +1,83 @@
 /* Merged Pure-C TU: ovl16/ovl16_mod_02 (12 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum LickerLabAlertMode {
+    LICKER_ALERT_LISTEN = 1,
+    LICKER_ALERT_COMBAT = 2
+} LickerLabAlertMode;
+
+typedef enum LickerLabPatrolStep {
+    LICKER_PATROL_INIT        = 0,
+    LICKER_PATROL_IDLE_ANIM   = 1,
+    LICKER_PATROL_TRANSITION  = 2,
+    LICKER_PATROL_REPEAT_IDLE = 3,
+    LICKER_PATROL_CRAWL       = 4
+} LickerLabPatrolStep;
+
+typedef enum LickerLabTurnStep {
+    LICKER_TURN_INIT       = 0,
+    LICKER_TURN_STEP       = 1,
+    LICKER_TURN_PAUSE_INIT = 2,
+    LICKER_TURN_PAUSE_WAIT = 3
+} LickerLabTurnStep;
+
+typedef enum LickerLabCrouchStep {
+    LICKER_CROUCH_INIT = 0,
+    LICKER_CROUCH_ANIM = 1
+} LickerLabCrouchStep;
+
+typedef enum LickerLabRelaxStep {
+    LICKER_RELAX_INIT = 0,
+    LICKER_RELAX_ANIM = 1
+} LickerLabRelaxStep;
+
+typedef enum LickerLabRushStep {
+    LICKER_RUSH_INIT   = 0,
+    LICKER_RUSH_LISTEN = 1,
+    LICKER_RUSH_CHASE  = 2
+} LickerLabRushStep;
+
+typedef enum LickerLabStalkStep {
+    LICKER_STALK_INIT = 0,
+    LICKER_STALK_STEP = 1
+} LickerLabStalkStep;
+
+typedef enum LickerLabTongueStep {
+    LICKER_TONGUE_UNCROUCH     = 0,
+    LICKER_TONGUE_ACQUIRE_LOCK = 1,
+    LICKER_TONGUE_LASH         = 2,
+    LICKER_TONGUE_WAIT_RETRACT = 3
+} LickerLabTongueStep;
+
+typedef enum LickerLabClawStep {
+    LICKER_CLAW_CROUCH_PREP = 0,
+    LICKER_CLAW_INIT        = 1,
+    LICKER_CLAW_SWING       = 2
+} LickerLabClawStep;
+
+typedef enum LickerLabStrafeStep {
+    LICKER_STRAFE_INIT       = 0,
+    LICKER_STRAFE_READY_ANIM = 1,
+    LICKER_STRAFE_MOVE       = 2,
+    LICKER_STRAFE_PAUSE      = 3
+} LickerLabStrafeStep;
+
+typedef enum LickerLabListenStep {
+    LICKER_LISTEN_INIT    = 0,
+    LICKER_LISTEN_HEAD_UP = 1,
+    LICKER_LISTEN_SCAN    = 2
+} LickerLabListenStep;
+
+typedef enum LickerLabReposStep {
+    LICKER_REPOS_INIT  = 0,
+    LICKER_REPOS_CRAWL = 1
+} LickerLabReposStep;
+
+typedef enum LickerLabEvadeStep {
+    LICKER_EVADE_INIT = 0,
+    LICKER_EVADE_MOVE = 1
+} LickerLabEvadeStep;
+
 typedef struct {
     u8 pad0[4];
     s32 state_word;
@@ -169,17 +246,17 @@ void licker_lab_state_patrol_crawl(LickerPatrolActor *arg0, s32 arg1, s32 arg2) 
     arg0->target_actor = licker_lab_sense_target_floor(arg0);
     if (arg0->target_actor != 0) {
         switch (arg0->alert_mode) {
-        case 1:
+        case LICKER_ALERT_LISTEN:
             arg0->state_word = 0x010E0000;
             break;
-        case 2:
+        case LICKER_ALERT_COMBAT:
             arg0->state_word = 0x010F0000;
             break;
         }
     } else {
         switch (*((u8 *)arg0 + 6)) {
-        case 0:
-        case 3:
+        case LICKER_PATROL_INIT:
+        case LICKER_PATROL_REPEAT_IDLE:
             arg0->anim_word = 0x03002F00;
             arg0->wall_turn_dir = 0;
             arg0->licker_flags |= 2;
@@ -188,19 +265,19 @@ void licker_lab_state_patrol_crawl(LickerPatrolActor *arg0, s32 arg1, s32 arg2) 
                 goto L_init4;
             }
             *((u8 *)arg0 + 6) = 1;
-        case 1:
+        case LICKER_PATROL_IDLE_ANIM:
             actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
             if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x55) != 0) {
                 *((u8 *)arg0 + 6) = 3;
             }
             actor_apply_local_vel_xz(arg0, 0);
             break;
-        case 2:
+        case LICKER_PATROL_TRANSITION:
             *((u8 *)arg0 + 6) += skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x10400);
             break;
         L_init4:
             arg0->anim_word = 0x01001F00;
-        case 4:
+        case LICKER_PATROL_CRAWL:
             licker_lab_avoid_wall_obstacle(arg0, 12, 0);
             actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
             if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x80) != 0) {
@@ -225,13 +302,13 @@ void licker_lab_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case LICKER_TURN_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
 
-    case 1:
+    case LICKER_TURN_STEP:
         temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
         actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_v0) + (0x28))), (*(s32 *)((s8 *)(temp_v0) + (0x30))), 0x60);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
@@ -240,11 +317,11 @@ void licker_lab_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100));
         actor_apply_surface_vel(arg0, 0, 0);
         return;
-    case 2:
+    case LICKER_TURN_PAUSE_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000F00;
         (*(s16 *)((s8 *)(arg0) + (6))) = 0x300;
 
-    case 3:
+    case LICKER_TURN_PAUSE_WAIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = (u8) ((*(u8 *)((s8 *)(arg0) + (7))) + 1);
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
         if ((u8) (*(u8 *)((s8 *)(arg0) + (7))) >= 5U) {
@@ -263,13 +340,13 @@ void licker_lab_state_crouch_ready(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case LICKER_CROUCH_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x06000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 4;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) | 2);
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
         
-    case 1:
+    case LICKER_CROUCH_ANIM:
         temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
         if (temp_v0 != NULL) {
             actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_v0) + (0x28))), (*(s32 *)((s8 *)(temp_v0) + (0x30))), 0x20);
@@ -290,13 +367,13 @@ void licker_lab_state_relax_to_patrol(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case LICKER_RELAX_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x05000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 4;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) | 2);
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
         
-    case 1:
+    case LICKER_RELAX_ANIM:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
         }
@@ -323,7 +400,7 @@ void licker_lab_state_rush_chase(void *arg0, s32 arg1, s32 arg2) {
     ; 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
-    case 0:
+    case LICKER_RUSH_INIT:
         if ((*(s32 **)((s8 *)(arg0) + (0x2C4))) != NULL) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000F00;
             (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 3;
@@ -379,9 +456,9 @@ chase_target:
             return;
         }
         break;
-    case 1:
+    case LICKER_RUSH_LISTEN:
         goto listen_for_target;
-    case 2:
+    case LICKER_RUSH_CHASE:
         goto chase_target;
     }
 }
@@ -397,12 +474,12 @@ void licker_lab_state_stalk_approach(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case LICKER_STALK_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01000F00;
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 4;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) | 2);
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
-    case 1:
+    case LICKER_STALK_STEP:
         if ((*(u8 *)((s8 *)(arg0) + (0x2CA))) == 0) {
             if ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) < 0x7D0U) {
                 temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
@@ -445,7 +522,7 @@ void licker_lab_state_tongue_attack(LickerTongueActor *arg0, s32 arg1, s32 arg2)
 
     p = arg0->parts_base + 0xD38;
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case LICKER_TONGUE_UNCROUCH:
         arg0->state.parts.sub_timer = 0;
         if (arg0->licker_flags & 2) {
             actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x10);
@@ -453,7 +530,7 @@ void licker_lab_state_tongue_attack(LickerTongueActor *arg0, s32 arg1, s32 arg2)
             break;
         }
         arg0->state.parts.sub_state += 1;
-    case 1:
+    case LICKER_TONGUE_ACQUIRE_LOCK:
         if (g_licker_lab_active_tongue_id == 0) {
             s32 *anim_word = &arg0->anim.word;
             u16 *sub_word = &arg0->state.hi_lo.sub_word;
@@ -468,7 +545,7 @@ void licker_lab_state_tongue_attack(LickerTongueActor *arg0, s32 arg1, s32 arg2)
             arg0->state.word = 0x010F0000;
             break;
         }
-    case 2:
+    case LICKER_TONGUE_LASH:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 8);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
@@ -480,7 +557,7 @@ void licker_lab_state_tongue_attack(LickerTongueActor *arg0, s32 arg1, s32 arg2)
             sndmgr_queue_actor_sfx(5, arg0);
         }
         break;
-    case 3:
+    case LICKER_TONGUE_WAIT_RETRACT:
         if (arg0->tongue_stage == 0) {
             arg0->state.word = 0x010F0000;
         }
@@ -530,20 +607,20 @@ void licker_lab_state_claw_slash(LickerClawActor *arg0, s32 arg1, s32 arg2) {
     LickerClawPart *part = &arg0->parts[13];
 
     switch (arg0->state.b.b2) {
-    case 0:
+    case LICKER_CLAW_CROUCH_PREP:
         arg0->state.b.b3 = 0;
         if (!(arg0->licker_flags & 2)) {
             arg0->state.b.b2 += em_util_step_anim_secondary(arg0, 6, 0xF, 0);
             break;
         }
         arg0->state.b.b2++;
-    case 1:
+    case LICKER_CLAW_INIT:
         arg0->anim_word = 0x0F000300;
         arg0->height_aim_mode = 4;
         arg0->attack_hit_flag = 0;
         arg0->licker_flags |= 2;
         arg0->state.b.b2++;
-    case 2:
+    case LICKER_CLAW_SWING:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 8);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
@@ -588,12 +665,12 @@ void licker_lab_state_circle_strafe(LickerStrafeActor *arg0, s32 arg1, s32 arg2)
     LickerStrafeActor *tgt;
 
     switch (*((u8 *)arg0 + 6)) {
-    case 0:
+    case LICKER_STRAFE_INIT:
         arg0->anim_word = 0x06050300;
         arg0->height_aim_mode = 4;
         *(u16 *)((u8 *)arg0 + 6) = 0x100;
         arg0->licker_flags |= 2;
-    case 1:
+    case LICKER_STRAFE_READY_ANIM:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             arg0->anim_word = 0;
             *(u16 *)((u8 *)arg0 + 6) = 0x200;
@@ -601,7 +678,7 @@ void licker_lab_state_circle_strafe(LickerStrafeActor *arg0, s32 arg1, s32 arg2)
         tgt = arg0->target_actor;
         actor_turn_toward_xz(arg0, tgt->pos_x, tgt->pos_z, 0x40);
         break;
-    case 2:
+    case LICKER_STRAFE_MOVE:
         if (arg0->dist_to_player < 2500) {
             arg0->state_word = 0x010F0000;
         }
@@ -627,7 +704,7 @@ void licker_lab_state_circle_strafe(LickerStrafeActor *arg0, s32 arg1, s32 arg2)
         }
         actor_apply_surface_vel(arg0, 0, 0);
         break;
-    case 3:
+    case LICKER_STRAFE_PAUSE:
         if (++(*((u8 *)arg0 + 7)) >= 6) {
             arg0->anim_word = 0;
             *(u16 *)((u8 *)arg0 + 6) = 0x200;
@@ -640,19 +717,19 @@ void licker_lab_state_listen_alert(LickerListenActor *arg0, s32 arg1, s32 arg2) 
     extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 
     switch (*((u8 *)arg0 + 6)) {
-    case 0:
+    case LICKER_LISTEN_INIT:
         arg0->anim_word = 0x04000F00;
         arg0->height_aim_mode = 3;
         *(u16 *)((u8 *)arg0 + 6) = 0x100;
         arg0->attack_hit_flag = 0;
         arg0->licker_flags &= 0xFFFD;
-    case 1:
+    case LICKER_LISTEN_HEAD_UP:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             arg0->anim_word = 0x04000300;
             (*((u8 *)arg0 + 6))++;
         }
         break;
-    case 2:
+    case LICKER_LISTEN_SCAN:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
             arg0->state_word = 0x01040000;
         }
@@ -679,12 +756,12 @@ void licker_lab_state_reposition_crawl(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case LICKER_REPOS_INIT:
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 4;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01000F00;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) | 2);
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
-    case 1:
+    case LICKER_REPOS_CRAWL:
         temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x2C4)));
         actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_v0) + (0x28))), (*(s32 *)((s8 *)(temp_v0) + (0x30))), 0x10);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
@@ -715,7 +792,7 @@ void licker_lab_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {
-    case 0:
+    case LICKER_EVADE_INIT:
         (*(s8 *)((s8 *)(arg0) + (0x2CE))) = 4;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x16000F00;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0U;
@@ -724,7 +801,7 @@ void licker_lab_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) |= 2;
         (*(u8 *)((s8 *)(arg0) + (6))) += 1;
 
-    case 1:
+    case LICKER_EVADE_MOVE:
         if ((*(s32 *)((s8 *)(arg0) + (0x1AC))) & 1) {
             (*(u16 *)((s8 *)(arg0) + (0x1F6))) += 1;
         } else {

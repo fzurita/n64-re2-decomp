@@ -245,6 +245,12 @@ s32 mpeg_get_long(void) {
     return (temp_s0 << 0x10) | mpeg_get_word();
 }
 
+enum MpegStartCode {
+    MPEG_START_CODE_PROGRAM_END    = 0x1B9,
+    MPEG_START_CODE_PACK           = 0x1BA,
+    MPEG_START_CODE_VIDEO_STREAM_0 = 0x1E0
+};
+
 void mpeg_next_packet(void) {
     extern MpegPacketLayer *g_mpeg_cur_layer;
 
@@ -254,10 +260,10 @@ void mpeg_next_packet(void) {
     for (;;) {
         code = mpeg_get_long();
         switch (code) {
-        case 0x1BA:
+        case MPEG_START_CODE_PACK:
             g_mpeg_cur_layer->Rdptr += 8;
             break;
-        case 0x1E0:
+        case MPEG_START_CODE_VIDEO_STREAM_0:
             l = mpeg_get_word();
             g_mpeg_cur_layer->Rdmax = g_mpeg_cur_layer->Rdptr + l;
             while ((code = mpeg_get_byte()) == 0xFF) {
@@ -272,7 +278,7 @@ void mpeg_next_packet(void) {
                 g_mpeg_cur_layer->Rdptr += 4;
             }
             return;
-        case 0x1B9:
+        case MPEG_START_CODE_PROGRAM_END:
             for (l = 0; l < 2048; l++) {
                 g_mpeg_cur_layer->Rdbfr[l++] = 0;
                 g_mpeg_cur_layer->Rdbfr[l++] = 0;

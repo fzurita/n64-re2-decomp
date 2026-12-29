@@ -2,6 +2,14 @@
 #include "types.h"
 #include "re2_debug.h"
 
+enum RomArchiveCodecMode {
+    ROM_CODEC_RAW   = 0,
+    ROM_CODEC_RLE8  = 1,
+    ROM_CODEC_RLE16 = 3,
+    ROM_CODEC_RLE32 = 7,
+    ROM_CODEC_ZLIB  = 15
+};
+
 typedef struct { u8 pad[0x19a5c]; u32 flags; } GameState4954;
 typedef struct {
     u8 pad[0x19a5c];
@@ -201,23 +209,23 @@ s32 rom_archive_load_entry(s32 arg0, void *arg1, s32 arg2, s32 arg3) {
     }
     romdma_read_sync_swapped_args(base + size, hdr, 8);
     switch ((s16)(hdr[0] - 1)) {
-        case 0:
+        case ROM_CODEC_RAW:
             romdma_read_sync_swapped_args(base, arg1, size);
             size = g_rom_archive_entries[arg0].size;
             break;
-        case 1:
+        case ROM_CODEC_RLE8:
             romdma_read_sync_swapped_args(base, g_gfx_bg_zbuf_scratch_addr, size);
             size = rom_decompress_rle8(arg1, g_gfx_bg_zbuf_scratch_addr);
             break;
-        case 3:
+        case ROM_CODEC_RLE16:
             romdma_read_sync_swapped_args(base, g_gfx_bg_zbuf_scratch_addr, size);
             size = rom_decompress_rle16(arg1, g_gfx_bg_zbuf_scratch_addr);
             break;
-        case 7:
+        case ROM_CODEC_RLE32:
             romdma_read_sync_swapped_args(base, g_gfx_bg_zbuf_scratch_addr, size);
             size = rom_decompress_rle32(arg1, g_gfx_bg_zbuf_scratch_addr);
             break;
-        case 15:
+        case ROM_CODEC_ZLIB:
             size = z104_inflate_buffer(ctx, base, arg1, g_rom_archive_entries[arg0].size);
             break;
     }

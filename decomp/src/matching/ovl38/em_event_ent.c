@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: ovl38/ovl38_mod_01 (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum EventEntSubStep {
+    EVENT_ENT_STEP_INIT = 0,
+    EVENT_ENT_STEP_RUN  = 1
+} EventEntSubStep;
+
 typedef struct {
     u8 pad[0x19A60];
     u32 status_flags;
@@ -44,11 +49,11 @@ void event_ent_animate_parts(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
     switch (temp_v1) {                              
-    case 0:
+    case EVENT_ENT_STEP_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0;
         (*(u8 *)((s8 *)(arg0) + (5))) = (u8) ((*(u8 *)((s8 *)(arg0) + (5))) + 1);
         
-    case 1:
+    case EVENT_ENT_STEP_RUN:
         temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
         if ((u8) (*(u8 *)((s8 *)(arg0) + (0x1E9))) < 0xAU) {
             (*(s32 *)((s8 *)(temp_a0) + (0x198))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x198))) + 0xB);
@@ -94,7 +99,7 @@ void event_ent_reset_pose(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
     switch (temp_v1) {                              
-    case 0:
+    case EVENT_ENT_STEP_INIT:
         temp_v1_2 = (*(s32 **)((s8 *)(arg0) + (0x234)));
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3B0000;
         (*(s32 *)((s8 *)(temp_v1_2) + (0x198))) = 0x5E;
@@ -105,7 +110,7 @@ void event_ent_reset_pose(void *arg0) {
         (*(s32 *)((s8 *)(temp_v1_2) + (0xED0))) = 0x70;
         (*(u8 *)((s8 *)(arg0) + (5))) = (u8) ((*(u8 *)((s8 *)(arg0) + (5))) + 1);
         
-    case 1:
+    case EVENT_ENT_STEP_RUN:
         if (skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x02000000;
         }

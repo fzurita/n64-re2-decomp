@@ -1,6 +1,22 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_243 (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+enum ItemBoxSubState {
+    ITEMBOX_SUB_INV_SELECT  = 0,
+    ITEMBOX_SUB_BOX_SELECT  = 1,
+    ITEMBOX_SUB_SCROLL_UP   = 2,
+    ITEMBOX_SUB_SCROLL_DOWN = 3,
+    ITEMBOX_SUB_TRANSFER    = 4,
+    ITEMBOX_SUB_WAIT_MSG    = 5
+};
+
+enum ItemBoxSwapMode {
+    ITEMBOX_SWAP_1X1 = 0,
+    ITEMBOX_SWAP_1X2 = 1,
+    ITEMBOX_SWAP_2X1 = 2,
+    ITEMBOX_SWAP_2X2 = 3
+};
+
 typedef struct {
     u8 id;
     u8 qty;
@@ -307,7 +323,7 @@ void itembox_handle_grid_and_list(void) {
     u8 id;
 
     switch (work->sub_state) {
-    case 0:
+    case ITEMBOX_SUB_INV_SELECT:
         prev = work->inv_cursor;
         if (g_game_state.system_flags < 0) {
             if ((g->pad_repeat & 0x2000) && (prev < g->inv_slot_count - 1)) {
@@ -362,7 +378,7 @@ void itembox_handle_grid_and_list(void) {
         }
         break;
 
-    case 1:
+    case ITEMBOX_SUB_BOX_SELECT:
         if (g_game_state.system_flags < 0) {
             if (g->pad_repeat & 0x1000) {
                 sndmgr_queue_sfx_3d(0x02140000, 0);
@@ -396,7 +412,7 @@ void itembox_handle_grid_and_list(void) {
         }
         break;
 
-    case 2:
+    case ITEMBOX_SUB_SCROLL_UP:
         work->can_exit = 0;
         if (work->scroll_timer++ >= 6) {
             if (!(g->pad_repeat & 0x1000)) {
@@ -424,7 +440,7 @@ void itembox_handle_grid_and_list(void) {
         }
         break;
 
-    case 3:
+    case ITEMBOX_SUB_SCROLL_DOWN:
         work->can_exit = 0;
         if (work->scroll_timer++ >= 6) {
             if (!(g->pad_repeat & 0x4000)) {
@@ -451,13 +467,13 @@ void itembox_handle_grid_and_list(void) {
         }
         break;
 
-    case 4:
+    case ITEMBOX_SUB_TRANSFER:
         work->can_exit = 0;
         work->sub_state = 0;
         itembox_transfer_or_stack_item();
         break;
 
-    case 5:
+    case ITEMBOX_SUB_WAIT_MSG:
         work->can_exit = 0;
         if (!(g_msg_work.msg_status_flags & 0x80)) {
             work->sub_state = 1;
@@ -541,7 +557,7 @@ stack_add:
     }
 
     switch (mode) {
-        case 0:
+        case ITEMBOX_SWAP_1X1:
             if (m->equip_slot_idx == slot) {
                 m->equip_slot_idx = 0x80;
                 m->equip_weapon_id = 0;
@@ -560,7 +576,7 @@ stack_add:
             statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv[slot].id));
             statcore_compact_inventory();
             break;
-        case 1:
+        case ITEMBOX_SWAP_1X2:
             ret = statcore_find_or_count_empty(1);
             if (ret == 1 && g->inv[slot].id == 0) {
 case1_full:
@@ -589,7 +605,7 @@ case1_full:
             statmenu_upload_inv_icon(0, ICON_ADDR(g->inv[0].id));
             statmenu_upload_inv_icon(1, ICON_ADDR(g->inv[0].id + 0x56));
             break;
-        case 2:
+        case ITEMBOX_SWAP_2X1:
             if (g->inv[slot].flag == 2) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot - 1)) {
                     m->equip_slot_idx = 0x80;
@@ -619,7 +635,7 @@ case1_full:
             statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
             statmenu_upload_inv_icon((ret / 2) + ret, ICON_ADDR(g->inv[ret].id));
             break;
-        case 3:
+        case ITEMBOX_SWAP_2X2:
             if (g->inv[slot].flag == 1) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot + 1)) {
                     m->equip_slot_idx = 0x80;

@@ -1,6 +1,21 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_091 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum SndBgmFadeState {
+    SND_BGM_FADE_IDLE   = 0,
+    SND_BGM_FADE_ACTIVE = 1,
+    SND_BGM_FADE_FINISH = 2
+} SndBgmFadeState;
+
+typedef enum SndBgmCmd {
+    SND_BGM_CMD_NONE     = 0,
+    SND_BGM_CMD_PLAY     = 1,
+    SND_BGM_CMD_STOP     = 2,
+    SND_BGM_CMD_RESUME   = 3,
+    SND_BGM_CMD_PAUSE    = 4,
+    SND_BGM_CMD_FADE_OUT = 5
+} SndBgmCmd;
+
 typedef struct {
     u8 pad0[0x19A3C];
     s32 sys_flags;
@@ -511,7 +526,7 @@ void sndmgr_update_bgm_fade(void) {
         return;
     }
     switch (g_snd_bgm_fade_state) {
-    case 0:
+    case SND_BGM_FADE_IDLE:
         if (g_snd_bgm_slot_states[0].play_state >= 6) {
             if (--g_snd_bgm_slot_states[0].play_state == 5) {
                 g_snd_bgm_slot_states[0].play_state = 0;
@@ -537,7 +552,7 @@ void sndmgr_update_bgm_fade(void) {
             }
         }
         break;
-    case 1:
+    case SND_BGM_FADE_ACTIVE:
         g_snd_bgm_fade_timer--;
         if (g_snd_bgm_fade_mode == 0x18) {
             g_snd_master_vol_lr.h.hi = (g_snd_master_vol_lr.h.hi * 98) / 100;
@@ -562,7 +577,7 @@ void sndmgr_update_bgm_fade(void) {
             g_snd_bgm_fade_state = 2;
         }
         break;
-    case 2:
+    case SND_BGM_FADE_FINISH:
         if (!(g_game_state.sys_flags & 0x02000000)) {
             bgmseq_stop_all_musyx(0);
         }
@@ -597,16 +612,16 @@ void sndmgr_exec_bgm_cmd(u32 arg0) {
         return;
     }
     switch ((u8)cmd) {
-    case 0:
+    case SND_BGM_CMD_NONE:
         break;
-    case 1:
+    case SND_BGM_CMD_PLAY:
         bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].seq_slot, g_snd_bgm_slot_states[idx].volume, g_snd_bgm_slot_states[idx].volume);
         if (k_bgm_playback_enabled != 0) {
             bgmseq_start_or_toggle(g_snd_bgm_slot_states[idx].seq_slot, 1, 1, 0);
         }
         g_snd_bgm_slot_states[idx].play_state = 1;
         break;
-    case 2:
+    case SND_BGM_CMD_STOP:
         if (g_snd_bgm_slot_states[idx].play_state != 0) {
             if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[idx].seq_slot, 0) != 0) {
                 bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].seq_slot, 0, 0);
@@ -615,19 +630,19 @@ void sndmgr_exec_bgm_cmd(u32 arg0) {
             g_snd_bgm_slot_states[idx].play_state = 2;
         }
         break;
-    case 3:
+    case SND_BGM_CMD_RESUME:
         bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].seq_slot, g_snd_bgm_slot_states[idx].volume, g_snd_bgm_slot_states[idx].volume);
         if (k_bgm_playback_enabled != 0) {
             bgmseq_resume_slot(g_snd_bgm_slot_states[idx].seq_slot);
         }
         g_snd_bgm_slot_states[idx].play_state = 1;
         break;
-    case 4:
+    case SND_BGM_CMD_PAUSE:
         bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].seq_slot, 0, 0);
         bgmseq_pause_slot(g_snd_bgm_slot_states[idx].seq_slot);
         g_snd_bgm_slot_states[idx].play_state = 4;
         break;
-    case 5:
+    case SND_BGM_CMD_FADE_OUT:
         bgmseq_fade_slot(g_snd_bgm_slot_states[idx].seq_slot, 0x7F, 0x5A);
         g_snd_bgm_slot_states[idx].play_state = 0x32;
         break;

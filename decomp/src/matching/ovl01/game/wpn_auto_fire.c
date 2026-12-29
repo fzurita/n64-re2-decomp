@@ -1,6 +1,21 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_175 (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum WpnAutoFireStep {
+    WPN_AUTO_FIRE_START      = 0,
+    WPN_AUTO_FIRE_RESET_CONE = 1,
+    WPN_AUTO_FIRE_LOOP       = 2,
+    WPN_AUTO_FIRE_STOP_INIT  = 3,
+    WPN_AUTO_FIRE_STOP_ANIM  = 4,
+    WPN_AUTO_FIRE_DONE       = 5
+} WpnAutoFireStep;
+
+typedef enum WpnSparkFireStep {
+    WPN_SPARK_FIRE_START     = 0,
+    WPN_SPARK_FIRE_CHARGE    = 1,
+    WPN_SPARK_FIRE_DISCHARGE = 2
+} WpnSparkFireStep;
+
 typedef struct {
     s16 a[5];
 } Arr5S16;
@@ -149,11 +164,11 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2, s32 arg3)
     wpn_update_aim_elevation(arg0, arg0->parts_ptr->aim_part_mtx, arg0->equip_wpn_id & 0xFFF);
     s3 = arg0->status_flags >> 29;
     switch (arg0->u6.b.routine_3) {
-    case 0:
+    case WPN_AUTO_FIRE_START:
         arg0->u1E8.w = (sp10.a[arg0->aim_pitch_flags >> 13] << 24) + 0x700;
         k_wpn_fire_fx_handler_table[(arg0->equip_wpn_id & 0xFFF) - 1](arg0);
         pad_rumble_add_ramp(0xA, 0, k_wpn_fire_rumble_params[(arg0->equip_wpn_id & 0xFFF) - 2].c, 0);
-    case 1: {
+    case WPN_AUTO_FIRE_RESET_CONE: {
         u8 v = (u8)sp10.a[arg0->aim_pitch_flags >> 13];
         arg0->u1E8.b.anim_flags = 7;
         arg0->u1E8.b.anim_id = v;
@@ -161,7 +176,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2, s32 arg3)
         arg0->u6.b.routine_3 = 2;
         arg0->muzzle_timer = 9;
     }
-    case 2: {
+    case WPN_AUTO_FIRE_LOOP: {
         s32 id = arg0->equip_wpn_id & 0xFFF;
         if (id == 0xF) {
             if ((u8)(arg0->u1E8.b.anim_frame % 3) == 0 && statmenu_consume_weapon_ammo(0xF, 0) == 0) {
@@ -229,10 +244,10 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2, s32 arg3)
             break;
         }
     }
-    case 3:
+    case WPN_AUTO_FIRE_STOP_INIT:
         arg0->u1E8.w = (sp20.a[arg0->aim_pitch_flags >> 13] << 24) + 0x700;
         arg0->u6.b.routine_3 = 4;
-    case 4:
+    case WPN_AUTO_FIRE_STOP_ANIM:
         arg0->u6.b.routine_3 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (arg3 & 0x40) {
             if (statmenu_has_weapon_ammo(arg0->equip_wpn_id & 0xFFF) != 0) {
@@ -248,7 +263,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2, s32 arg3)
             }
         }
         break;
-    case 5:
+    case WPN_AUTO_FIRE_DONE:
         arg0->u6.routine_pair = 0x100;
         break;
     }
@@ -311,7 +326,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 arg1, s32 arg2, s32 ar
     s32 stick;
 
     switch (st) {
-    case 0:
+    case WPN_SPARK_FIRE_START:
         {
             u8 i;
             ((u8 *)p)[7] = 1;
@@ -333,7 +348,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 arg1, s32 arg2, s32 ar
             statmenu_consume_weapon_ammo(p->equip_wpn_id & 0xFFF, 0);
         }
         /* fallthrough */
-    case 1:
+    case WPN_SPARK_FIRE_CHARGE:
         if (skelanim_step_euler_keyframe(p, arg1, arg2, 0x200) != 0) {
             p->routine_pair = 0x100;
         }
@@ -363,7 +378,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 arg1, s32 arg2, s32 ar
             }
         }
         break;
-    case 2:
+    case WPN_SPARK_FIRE_DISCHARGE:
         actor_extract_anim_root_delta(p, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(p, arg1, arg2, 0x200) != 0) {
             p->routine_pair = 0x100;

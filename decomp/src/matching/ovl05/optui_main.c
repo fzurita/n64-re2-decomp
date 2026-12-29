@@ -2,6 +2,21 @@
 #include "types.h"
 #include "common.h"
 
+enum OptuiPageId {
+    OPTUI_PAGE_MAIN         = 0,
+    OPTUI_PAGE_KEY_CONFIG   = 1,
+    OPTUI_PAGE_SOUND        = 2,
+    OPTUI_PAGE_DISPLAY      = 3,
+    OPTUI_PAGE_QUIT_CONFIRM = 4
+};
+
+enum OptuiSoundCursorItem {
+    OPTUI_SND_CURSOR_STEREO  = 0,
+    OPTUI_SND_CURSOR_BGM_VOL = 1,
+    OPTUI_SND_CURSOR_SE_VOL  = 2,
+    OPTUI_SND_CURSOR_MONO    = 4
+};
+
 typedef struct {
     u8 pad0[0xA];
     s16 top_v;
@@ -603,12 +618,12 @@ void optui_page_main(void) {
             g_optui_highlight_rgba = 0x2C808080;
             g_optui_next_page = g_optui_page_cursors[g_optui_cur_page] + 1;
             switch (g_optui_next_page) {
-            case 0:
+            case OPTUI_PAGE_MAIN:
                 break;
-            case 1:
+            case OPTUI_PAGE_KEY_CONFIG:
                 g_optui_keycfg_preset = g_optui_keycfg_saved_preset = g_game_state.s20000.ctrl_scheme;
                 break;
-            case 2:
+            case OPTUI_PAGE_SOUND:
                 g_optui_vol_step_size = 1;
                 g_optui_vol_repeat_timer = 0;
                 optui_format_volume_digits(0, g_snd_bgm_master_vol, g_optui_next_page);
@@ -619,8 +634,8 @@ void optui_page_main(void) {
                     g_optui_page_cursors[g_optui_next_page] = 0;
                 }
                 break;
-            case 3:
-            case 4:
+            case OPTUI_PAGE_DISPLAY:
+            case OPTUI_PAGE_QUIT_CONFIRM:
                 g_optui_page_cursors[g_optui_next_page] = 0;
                 break;
             }
@@ -830,14 +845,14 @@ void optui_page_sound(void) {
             g_optui_highlight_phase = 0;
             g_optui_highlight_rgba = 0x2C808080;
             switch (g_optui_page_cursors[g_optui_cur_page]) {
-            case 0:
+            case OPTUI_SND_CURSOR_STEREO:
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0]].flags = 5;
                 g_optui_page_cursors[g_optui_cur_page] = 4;
                 g_game_state.s18000.sound_mode = 1;
                 bgm_ctrl_set_stereo_mode(1);
                 sndmgr_queue_sfx_3d(0x04040000, 0);
                 break;
-            case 1:
+            case OPTUI_SND_CURSOR_BGM_VOL:
                 g_optui_vol_repeat_timer++;
                 g_snd_bgm_master_vol -= g_optui_vol_step_size;
                 if (g_snd_bgm_master_vol >= 101) {
@@ -852,7 +867,7 @@ void optui_page_sound(void) {
                 bgmseq_set_slot_volume(g_snd_bgm_slot_states[2].slot_id, g_snd_bgm_slot_states[2].vol_l, g_snd_bgm_slot_states[2].vol_r);
                 se_bank_apply_master_volume(1);
                 break;
-            case 2:
+            case OPTUI_SND_CURSOR_SE_VOL:
                 g_optui_vol_repeat_timer++;
                 g_snd_se_master_vol -= g_optui_vol_step_size;
                 if (g_snd_se_master_vol >= 101) {
@@ -864,7 +879,7 @@ void optui_page_sound(void) {
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0] + 11].flags = 1;
                 se_bank_apply_master_volume(1);
                 break;
-            case 4:
+            case OPTUI_SND_CURSOR_MONO:
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0] + 4].flags = 5;
                 g_optui_page_cursors[g_optui_cur_page] = 0;
                 g_game_state.s18000.sound_mode = 0;
@@ -877,14 +892,14 @@ void optui_page_sound(void) {
             g_optui_highlight_phase = 0;
             g_optui_highlight_rgba = 0x2C808080;
             switch (g_optui_page_cursors[g_optui_cur_page]) {
-            case 0:
+            case OPTUI_SND_CURSOR_STEREO:
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0]].flags = 5;
                 g_optui_page_cursors[g_optui_cur_page] = 4;
                 g_game_state.s18000.sound_mode = 1;
                 bgm_ctrl_set_stereo_mode(1);
                 sndmgr_queue_sfx_3d(0x04040000, 0);
                 break;
-            case 1:
+            case OPTUI_SND_CURSOR_BGM_VOL:
                 g_optui_vol_repeat_timer++;
                 g_snd_bgm_master_vol += g_optui_vol_step_size;
                 if (g_snd_bgm_master_vol >= 101) {
@@ -899,7 +914,7 @@ void optui_page_sound(void) {
                 bgmseq_set_slot_volume(g_snd_bgm_slot_states[2].slot_id, g_snd_bgm_slot_states[2].vol_l, g_snd_bgm_slot_states[2].vol_r);
                 se_bank_apply_master_volume(1);
                 break;
-            case 2:
+            case OPTUI_SND_CURSOR_SE_VOL:
                 g_optui_vol_repeat_timer++;
                 g_snd_se_master_vol += g_optui_vol_step_size;
                 if (g_snd_se_master_vol >= 101) {
@@ -911,7 +926,7 @@ void optui_page_sound(void) {
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0] + 13].flags = 1;
                 se_bank_apply_master_volume(1);
                 break;
-            case 4:
+            case OPTUI_SND_CURSOR_MONO:
                 g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page][0] + 4].flags = 5;
                 g_optui_page_cursors[g_optui_cur_page] = 0;
                 g_game_state.s18000.sound_mode = 0;
@@ -1071,7 +1086,7 @@ void optui_refresh_page_labels(void) {
     OptuiCursorSet *p;
 
     switch (g_optui_cur_page) {
-    case 0:
+    case OPTUI_PAGE_MAIN:
         g_optui_label_entries[5].flags = 0x40;
         g_optui_label_entries[6].flags = 0x40;
         g_optui_label_entries[7].flags = 0x40;
@@ -1081,7 +1096,7 @@ void optui_refresh_page_labels(void) {
         g_optui_label_entries[10].flags = 0x40;
         g_optui_label_entries[g_game_state.sound_mode + 9].flags = 0x41;
         break;
-    case 1:
+    case OPTUI_PAGE_KEY_CONFIG:
         i = 18;
         base = k_optui_keycfg_item_base + 8;
         do {
@@ -1091,7 +1106,7 @@ void optui_refresh_page_labels(void) {
             g_optui_label_entries[idx].flags = (k_optui_keycfg_label_masks[g_optui_keycfg_preset] >> i) & 1;
         } while (i != 0);
         break;
-    case 2:
+    case OPTUI_PAGE_SOUND:
         p = &g_optui_page_cursors;
         if (p->sound_cursor == 0) {
             if (g_game_state.sound_mode != 0) {

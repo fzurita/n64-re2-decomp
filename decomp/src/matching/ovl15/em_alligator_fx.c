@@ -1,6 +1,32 @@
 /* Merged Pure-C TU: ovl15/ovl15_mod_02 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_enums.h"
+
+typedef enum AlligatorJawDetachState {
+    ALLIGATOR_JAW_DETACH_IDLE = 0,
+    ALLIGATOR_JAW_DETACH_LAUNCH = 1,
+    ALLIGATOR_JAW_DETACH_FALL = 2
+} AlligatorJawDetachState;
+
+typedef enum AlligatorBiteBloodStep {
+    ALLIGATOR_BITE_BLOOD_INIT = 0,
+    ALLIGATOR_BITE_BLOOD_BURST_1 = 1,
+    ALLIGATOR_BITE_BLOOD_BURST_2 = 2,
+    ALLIGATOR_BITE_BLOOD_BURST_3 = 3
+} AlligatorBiteBloodStep;
+
+typedef enum AlligatorHeadBlastStep {
+    ALLIGATOR_HEAD_BLAST_INIT = 0,
+    ALLIGATOR_HEAD_BLAST_FLASH = 1,
+    ALLIGATOR_HEAD_BLAST_SPRAY_1 = 2,
+    ALLIGATOR_HEAD_BLAST_SPRAY_2 = 3,
+    ALLIGATOR_HEAD_BLAST_SPRAY_3 = 4,
+    ALLIGATOR_HEAD_BLAST_SPRAY_4 = 5,
+    ALLIGATOR_HEAD_BLAST_SPRAY_5 = 6,
+    ALLIGATOR_HEAD_BLAST_SPRAY_6 = 7,
+    ALLIGATOR_HEAD_BLAST_SPRAY_7 = 8
+} AlligatorHeadBlastStep;
 
 typedef struct {
     s16 x, y, z, pad;
@@ -255,9 +281,9 @@ void alligator_update_detached_jaw(AlligatorJawWork *arg0) {
 
     p = (AlligatorJawPart *)(arg0->parts_ptr + 0xA48);
     switch (arg0->jaw_detach_state) {
-    case 0:
+    case ALLIGATOR_JAW_DETACH_IDLE:
         break;
-    case 1:
+    case ALLIGATOR_JAW_DETACH_LAUNCH:
         p->parent_mtx = &k_gte_identity_mtx;
         p->local_pos.v.x = p->world_pos.x;
         p->local_pos.v.y = p->world_pos.y;
@@ -272,7 +298,7 @@ void alligator_update_detached_jaw(AlligatorJawWork *arg0) {
         g_alligator_jaw_spin_vel = -0xD2;
         g_alligator_jaw_spin_accel = 0xA;
         arg0->jaw_detach_state++;
-    case 2:
+    case ALLIGATOR_JAW_DETACH_FALL:
         {
             s16 ang = actor_atan2_xz(p->local_pos.h.x_lo, p->local_pos.h.z_lo, g_game_state.cam_target_x, g_game_state.cam_target_z);
             vec.z = 0;
@@ -351,49 +377,49 @@ u32 alligator_roll_bit_timer(s32 arg0, u32 *arg1, u32 *arg2) {
 void alligator_spawn_weapon_hit_fx(AlligatorHitFxWork *arg0) {
     arg0->fx_step = 0;
     switch (arg0->hit_weapon_id) {
-    case 1:
+    case WPN_KNIFE:
         break;
-    case 2:
-    case 3:
+    case WPN_HANDGUN_LEON:
+    case WPN_HANDGUN_CLAIRE:
         alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
         break;
-    case 4:
+    case WPN_HANDGUN_CUSTOM:
         alligator_spawn_shotgun_blood(arg0);
         break;
-    case 5:
-    case 6:
+    case WPN_MAGNUM:
+    case WPN_MAGNUM_CUSTOM:
         alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
         break;
-    case 7:
+    case WPN_SHOTGUN:
         alligator_update_heavy_bleed(arg0, 4);
         break;
-    case 8:
+    case WPN_SHOTGUN_CUSTOM:
         alligator_update_heavy_bleed(arg0, 6);
         break;
-    case 11:
+    case WPN_GRENADE_ACID:
         alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
         alligator_spawn_elemental_fx(arg0, 4, 9);
         break;
-    case 12:
+    case WPN_BOWGUN:
         break;
-    case 13:
+    case WPN_COLT_SAA:
         alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
         break;
-    case 14:
+    case WPN_SPARK_SHOT:
         alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
         alligator_update_spark_fx(arg0);
         break;
-    case 15:
+    case WPN_SMG:
         alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
         break;
-    case 18:
+    case WPN_GATLING_GUN:
         alligator_spawn_blood_spray(arg0, 4, 0, 6, 0x2800, 0);
         break;
-    case 9:
-    case 10:
-    case 16:
-    case 17:
-    case 19:
+    case WPN_GRENADE_EXPL:
+    case WPN_GRENADE_FLAME:
+    case WPN_FLAMETHROWER:
+    case WPN_ROCKET_LAUNCHER:
+    case WPN_BERETTA:
         alligator_spawn_elemental_fx(arg0, 5, 4);
         alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
         break;
@@ -456,13 +482,13 @@ void alligator_update_player_bite_blood(AlligatorBiteBloodWork *arg0) {
 
     pl = &g_player_actor;
     switch (arg0->fx_step) {
-    case 0:
+    case ALLIGATOR_BITE_BLOOD_INIT:
         arg0->fx_update_cb = alligator_update_player_bite_blood;
         arg0->fx_step++;
         break;
-    case 1:
-    case 2:
-    case 3:
+    case ALLIGATOR_BITE_BLOOD_BURST_1:
+    case ALLIGATOR_BITE_BLOOD_BURST_2:
+    case ALLIGATOR_BITE_BLOOD_BURST_3:
         ang = actor_atan2_xz(pl->pos_x_lo, pl->pos_z_lo, arg0->pos_x_lo, arg0->pos_z_lo);
         vec.x = g_game_state.cam_target_x + actor_rand_u8();
         {
@@ -487,22 +513,22 @@ void alligator_update_head_blast_gore(AlligatorGoreWork *arg0) {
     AlligatorGorePart *parts = arg0->parts_ptr;
 
     switch (arg0->fx_step) {
-    case 0:
+    case ALLIGATOR_HEAD_BLAST_INIT:
         arg0->fx_update_cb = alligator_update_head_blast_gore;
         arg0->fx_step++;
         return;
-    case 1:
+    case ALLIGATOR_HEAD_BLAST_FLASH:
         sp10.vx = ((s8)actor_rand_u8()) * 2 + 0x12C;
         sp10.vy = ((s8)actor_rand_u8()) * 2;
         sp10.vz = ((s8)actor_rand_u8()) * 4 + 0xC8;
         esp_spawn_basic(0x26032000, 0, &parts[6].world_mtx, &sp10);
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_1:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_2:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_3:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_4:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_5:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_6:
+    case ALLIGATOR_HEAD_BLAST_SPRAY_7:
         sp10.vx = ((s8)actor_rand_u8()) * 4 + 0x12C;
         sp10.vy = ((s8)actor_rand_u8()) * 2;
         sp10.vz = ((s8)actor_rand_u8()) * 2 + 0xC8;

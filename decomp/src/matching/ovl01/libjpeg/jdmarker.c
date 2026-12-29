@@ -844,6 +844,12 @@ advance_restart:
     return var_v0;
 }
 
+typedef enum JpegResyncAction {
+    JPEG_RESYNC_DISCARD_AND_RESUME = 1,
+    JPEG_RESYNC_SCAN_NEXT_MARKER = 2,
+    JPEG_RESYNC_RETURN_KEEP_MARKER = 3
+} JpegResyncAction;
+
 GLOBAL boolean
 jpeg_resync_to_restart (j_decompress_ptr cinfo)
 {
@@ -872,17 +878,17 @@ jpeg_resync_to_restart (j_decompress_ptr cinfo)
     }
     TRACEMS2(cinfo, 4, JTRC_RECOVERY_ACTION, marker, action);
     switch (action) {
-    case 1:
+    case JPEG_RESYNC_DISCARD_AND_RESUME:
       /* Discard marker and let entropy decoder resume processing. */
       cinfo->unread_marker = 0;
       return TRUE;
-    case 2:
+    case JPEG_RESYNC_SCAN_NEXT_MARKER:
       /* Scan to the next marker, and repeat the decision loop. */
       if (! next_marker(cinfo))
 	return FALSE;
       marker = cinfo->unread_marker;
       break;
-    case 3:
+    case JPEG_RESYNC_RETURN_KEEP_MARKER:
       /* Return without advancing past this marker. */
       /* Entropy decoder will be forced to process an empty segment. */
       return TRUE;

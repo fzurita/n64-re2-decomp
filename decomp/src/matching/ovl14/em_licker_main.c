@@ -1,6 +1,44 @@
 /* Merged Pure-C TU: ovl14/ovl14_mod_03 (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_enums.h"
+
+enum LickerAmbushStep {
+    LICKER_AMBUSH_INIT   = 0,
+    LICKER_AMBUSH_WAIT   = 1,
+    LICKER_AMBUSH_DETACH = 2,
+    LICKER_AMBUSH_ORIENT = 3,
+    LICKER_AMBUSH_FALL   = 4,
+    LICKER_AMBUSH_LAND   = 5
+};
+
+enum LickerSpawnSurface {
+    LICKER_SURFACE_FLOOR      = 0,
+    LICKER_SURFACE_WALL_EAST  = 1,
+    LICKER_SURFACE_WALL_WEST  = 2,
+    LICKER_SURFACE_WALL_NORTH = 3,
+    LICKER_SURFACE_WALL_SOUTH = 4,
+    LICKER_SURFACE_CEILING    = 5
+};
+
+enum LickerClimbStep {
+    LICKER_CLIMB_INIT          = 0,
+    LICKER_CLIMB_TURN_UP       = 1,
+    LICKER_CLIMB_FIND_WALL     = 2,
+    LICKER_CLIMB_APPROACH_WALL = 3,
+    LICKER_CLIMB_MOUNT_WALL    = 4,
+    LICKER_CLIMB_ASCEND_WALL   = 5,
+    LICKER_CLIMB_MOUNT_CEILING = 6
+};
+
+enum LickerWallCrawlStep {
+    LICKER_WALL_CRAWL_INIT            = 0,
+    LICKER_WALL_CRAWL_MOVE            = 1,
+    LICKER_WALL_CRAWL_OUTER_CORNER_GO = 3,
+    LICKER_WALL_CRAWL_OUTER_CORNER    = 4,
+    LICKER_WALL_CRAWL_INNER_CORNER_GO = 5,
+    LICKER_WALL_CRAWL_INNER_CORNER    = 6
+};
 
 typedef struct {
     s16 vx, vy, vz, pad;
@@ -236,7 +274,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
     extern SVECTOR k_licker_ceiling_drop_vec;
 
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case LICKER_AMBUSH_INIT:
         arg0->wall_box = 0;
         arg0->trigger_flag = 0;
         arg0->anim_ctrl = 0x03000000;
@@ -246,7 +284,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
         arg0->ai_flags |= 2;
         arg0->spawn_flags |= 0x4000;
         arg0->state.parts.sub_state++;
-    case 1:
+    case LICKER_AMBUSH_WAIT:
         if (arg0->trigger_flag != 0) {
             arg0->stance_mode = 5;
             arg0->anim_ctrl = 0x12000000;
@@ -255,7 +293,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
             arg0->state.parts.sub_state++;
         }
         break;
-    case 2:
+    case LICKER_AMBUSH_DETACH:
         arg0->vel_y += 0x48;
         arg0->pos_y += arg0->vel_y;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
@@ -263,7 +301,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
             arg0->state.parts.sub_state++;
         }
         break;
-    case 3:
+    case LICKER_AMBUSH_ORIENT:
         {
             SVECTOR sv = k_licker_ceiling_drop_vec;
             arg0->pos_y += 0xA8C;
@@ -272,7 +310,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
             em_util_reset_local_rot_mtx(arg0);
             arg0->state.parts.sub_state++;
         }
-    case 4:
+    case LICKER_AMBUSH_FALL:
         arg0->anim_ctrl = 0x13000000;
         arg0->vel_y += 0x48;
         arg0->pos_y += arg0->vel_y;
@@ -282,7 +320,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
             arg0->state.parts.sub_state++;
         }
         break;
-    case 5:
+    case LICKER_AMBUSH_LAND:
         arg0->stance_mode = 4;
         arg0->pos_y = 0;
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
@@ -553,34 +591,34 @@ void licker_init(LickerActor *arg0, s32 arg1, void *arg2) {
     g_licker_surface_rot_delta.vx = 0;
 
     switch ((arg0->spawn_flags >> 8) & 0xF) {
-    case 0:
+    case LICKER_SURFACE_FLOOR:
         licker_set_floor_hitboxes(arg0);
         break;
-    case 1:
+    case LICKER_SURFACE_WALL_EAST:
         g_licker_surface_rot_delta.vz = 0x400;
         arg0->wall_dir = 0;
         arg0->flags |= 8;
         licker_set_wall_hitboxes(arg0);
         break;
-    case 2:
+    case LICKER_SURFACE_WALL_WEST:
         g_licker_surface_rot_delta.vz = -0x400;
         arg0->wall_dir = 2;
         licker_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 3:
+    case LICKER_SURFACE_WALL_NORTH:
         g_licker_surface_rot_delta.vx = -0x400;
         arg0->wall_dir = 3;
         licker_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 4:
+    case LICKER_SURFACE_WALL_SOUTH:
         g_licker_surface_rot_delta.vx = 0x400;
         arg0->wall_dir = 1;
         licker_set_wall_hitboxes(arg0);
         arg0->flags |= 8;
         break;
-    case 5:
+    case LICKER_SURFACE_CEILING:
         g_licker_surface_rot_delta.vx = 0x800;
         g_licker_surface_rot_delta.vy = 0x800;
         licker_set_floor_hitboxes(arg0);
@@ -624,16 +662,16 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
     best = 0x7FFFFFFF;
     zp = (Zone **)&g_game_state;
     switch (arg0->state.b.sub_state) {
-    case 0:
+    case LICKER_CLIMB_INIT:
         arg0->anim_id = 1;
         arg0->state.b.sub_state++;
-    case 1:
+    case LICKER_CLIMB_TURN_UP:
         if (!(arg0->ai_flags & 2)) {
             arg0->state.b.sub_state += em_util_step_anim_secondary(arg0, 6, 0xF, 0);
             break;
         }
         arg0->state.b.sub_state++;
-    case 2:
+    case LICKER_CLIMB_FIND_WALL:
         arg0->stance_mode = 4;
         arg0->ai_flags |= 2;
         sca_collect_entries(0xF, 0x200, -1);
@@ -641,22 +679,22 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
         do {
             s32 d;
             switch ((u16)sca_get_box_edge_dir(&arg0->pos_x, *zp)) {
-            case 0:
+            case DIR_EAST:
                 d = arg0->pos_x - ((*zp)->x + (*zp)->w);
                 if (d < 0) d = -d;
                 dist = d;
                 break;
-            case 1:
+            case DIR_SOUTH:
                 d = (*zp)->z - arg0->pos_z;
                 if (d < 0) d = -d;
                 dist = d;
                 break;
-            case 2:
+            case DIR_WEST:
                 d = (*zp)->x - arg0->pos_x;
                 if (d < 0) d = -d;
                 dist = d;
                 break;
-            case 3:
+            case DIR_NORTH:
                 d = arg0->pos_z - ((*zp)->z + (*zp)->h);
                 if (d < 0) d = -d;
                 dist = d;
@@ -673,7 +711,7 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
         arg0->anim_frame = 1;
         arg0->timer_a = 0;
         arg0->state.b.sub_state++;
-    case 3:
+    case LICKER_CLIMB_APPROACH_WALL:
         sp18.x = arg0->climb_target_x;
         sp18.y = arg0->pos_y;
         sp18.z = arg0->climb_target_z;
@@ -692,7 +730,7 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
         }
         em_util_step_anim_move_surface(arg0, 0, 0xF, 0);
         break;
-    case 4:
+    case LICKER_CLIMB_MOUNT_WALL:
         if (em_util_step_anim_secondary(arg0, 0x11, 0xF, 0) != 0) {
             licker_snap_to_climb_surface(arg0);
             arg0->ai_flags &= 0xFFBF;
@@ -701,7 +739,7 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
             licker_step_toward_climb_anchor(arg0);
         }
         break;
-    case 5:
+    case LICKER_CLIMB_ASCEND_WALL:
         if (licker_probe_surface_ahead(arg0, &sp10) != 0) {
             arg0->stance_mode = 1;
             arg0->flags &= ~4;
@@ -711,7 +749,7 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
         }
         em_util_step_anim_move_surface(arg0, 0, 0xF, 0);
         break;
-    case 6:
+    case LICKER_CLIMB_MOUNT_CEILING:
         if (em_util_step_anim_secondary(arg0, 0x11, 0xF, 0) != 0) {
             licker_snap_to_climb_surface(arg0);
             arg0->state.word = 0x01150000;
@@ -732,12 +770,12 @@ void licker_state_wall_crawl(LickerActor *arg0, s32 arg1, s32 arg2) {
     s32 res;
 
     switch (arg0->state.parts.sub_state) {
-    case 0:
+    case LICKER_WALL_CRAWL_INIT:
         arg0->anim_ctrl = 0x01000F00;
         arg0->stance_mode = 4;
         arg0->state.parts.sub_state = 1;
         arg0->ai_flags |= 2;
-    case 1:
+    case LICKER_WALL_CRAWL_MOVE:
         res = licker_check_wall_edge(arg0, &k_licker_wall_edge_probe);
         if (licker_sense_target_floor(arg0) != NULL || (res & 0x20000000)) {
             arg0->state.word = 0x010D0000;
@@ -757,11 +795,11 @@ void licker_state_wall_crawl(LickerActor *arg0, s32 arg1, s32 arg2) {
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_surface_vel(arg0, 0, 0);
         break;
-    case 3:
+    case LICKER_WALL_CRAWL_OUTER_CORNER_GO:
     case3:
         arg0->anim_ctrl = 0x11000F00;
         arg0->state.parts.sub_state = 4;
-    case 4:
+    case LICKER_WALL_CRAWL_OUTER_CORNER:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             g_licker_surface_rot_delta.vy = (arg0->prev_wall_dir - arg0->wall_dir) * 0x400;
             g_licker_surface_rot_delta.vy += (arg0->prev_wall_dir - arg0->next_wall_dir) * 0x400;
@@ -781,11 +819,11 @@ void licker_state_wall_crawl(LickerActor *arg0, s32 arg1, s32 arg2) {
             arg0->flags &= ~4;
         }
         break;
-    case 5:
+    case LICKER_WALL_CRAWL_INNER_CORNER_GO:
     case5:
         arg0->anim_ctrl = 0x10000F00;
         arg0->state.parts.sub_state = 6;
-    case 6:
+    case LICKER_WALL_CRAWL_INNER_CORNER:
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
             g_licker_surface_rot_delta.vy = (arg0->prev_wall_dir - arg0->wall_dir) * 0x400;
             sp10.vx = 0x670;

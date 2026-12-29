@@ -1,5 +1,102 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_085 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_enums.h"
+
+enum ScdExecResult {
+    SCD_EXEC_CONTINUE = 1,
+    SCD_EXEC_YIELD    = 2
+};
+
+enum ScdFlagOp {
+    SCD_FLAG_CLEAR  = 0,
+    SCD_FLAG_SET    = 1,
+    SCD_FLAG_TOGGLE = 7
+};
+
+enum ScdParentKind {
+    SCD_PARENT_WORLD  = 0x00,
+    SCD_PARENT_PLAYER = 0x40,
+    SCD_PARENT_ENEMY  = 0x80,
+    SCD_PARENT_OMODEL = 0xC0
+};
+
+enum ScdWorkTargetKind {
+    SCD_WORK_PLAYER    = 1,
+    SCD_WORK_PARTNER   = 2,
+    SCD_WORK_ENEMY     = 3,
+    SCD_WORK_OMODEL    = 4,
+    SCD_WORK_DOORTRANS = 5
+};
+
+enum ScdPartFieldKind {
+    SCD_PART_FIELD_COLOR_RG   = 0,
+    SCD_PART_FIELD_COLOR_B    = 1,
+    SCD_PART_FIELD_BE_FLAG_LO = 2,
+    SCD_PART_FIELD_BE_FLAG_HI = 3,
+    SCD_PART_FIELD_ROT_X      = 4,
+    SCD_PART_FIELD_ROT_Y      = 5,
+    SCD_PART_FIELD_ROT_Z      = 6
+};
+
+enum ScdActorMember {
+    SCD_MEM_BE_FLAG_LO = 0,
+    SCD_MEM_BE_FLAG_HI = 1,
+    SCD_MEM_ROUTINE_0  = 2,
+    SCD_MEM_ROUTINE_1  = 3,
+    SCD_MEM_ROUTINE_2  = 4,
+    SCD_MEM_ROUTINE_3  = 5,
+    SCD_MEM_ID         = 6,
+    SCD_MEM_MODEL_TYPE = 7,
+    SCD_MEM_TYPE       = 8,
+    SCD_MEM_OBJ_NO     = 9,
+    SCD_MEM_STATUS_FLG = 10,
+    SCD_MEM_POS_X      = 11,
+    SCD_MEM_POS_Y      = 12,
+    SCD_MEM_POS_Z      = 13,
+    SCD_MEM_CDIR_X     = 14,
+    SCD_MEM_CDIR_Y     = 15,
+    SCD_MEM_CDIR_Z     = 16,
+    SCD_MEM_FLOOR_NO   = 17,
+    SCD_MEM_LIFE       = 18,
+    SCD_MEM_NECK_POS_Y = 19,
+    SCD_MEM_TARGET_X   = 20,
+    SCD_MEM_TARGET_Z   = 21,
+    SCD_MEM_NECK_ANGLE = 22,
+    SCD_MEM_FREE_0     = 23,
+    SCD_MEM_FREE_1     = 24,
+    SCD_MEM_FREE_2     = 25,
+    SCD_MEM_FREE_3     = 26,
+    SCD_MEM_SPEED_X_B  = 27,
+    SCD_MEM_SPEED_X_H  = 28,
+    SCD_MEM_SPEED_Y    = 29,
+    SCD_MEM_SPEED_Z    = 30,
+    SCD_MEM_MOVE_NO    = 31,
+    SCD_MEM_COL_OFS_X  = 32,
+    SCD_MEM_COL_OFS_Y  = 33,
+    SCD_MEM_COL_OFS_Z  = 34,
+    SCD_MEM_COL_SIZE_X = 35,
+    SCD_MEM_COL_SIZE_Y = 36,
+    SCD_MEM_COL_SIZE_Z = 37,
+    SCD_MEM_WATER_LVL  = 38,
+    SCD_MEM_DEST_X     = 39,
+    SCD_MEM_DEST_Z     = 40,
+    SCD_MEM_EXTRA_0    = 41,
+    SCD_MEM_EXTRA_1    = 42,
+    SCD_MEM_DAMAGE_CNT = 43
+};
+
+enum ScdRandItemId {
+    SCD_ITEM_HANDGUN_AMMO    = 20,
+    SCD_ITEM_SHOTGUN_SHELLS  = 21,
+    SCD_ITEM_MAGNUM_AMMO     = 22,
+    SCD_ITEM_GRENADE_ROUNDS  = 24,
+    SCD_ITEM_FLAME_ROUNDS    = 25,
+    SCD_ITEM_BOWGUN_BOLTS    = 29,
+    SCD_ITEM_FIRST_AID_SPRAY = 35,
+    SCD_ITEM_GREEN_HERB      = 38,
+    SCD_ITEM_RED_HERB        = 39,
+    SCD_ITEM_BLUE_HERB       = 40
+};
 
 typedef struct {
     u8 flags;
@@ -1468,9 +1565,9 @@ void scd_execute_all_threads(void) {
     loop:
         scd_debug_trace_op_noop(*p->pc);
         switch (k_scd_opcode_handler_table[*p->pc](p)) {
-        case 1:
+        case SCD_EXEC_CONTINUE:
             goto loop;
-        case 2:
+        case SCD_EXEC_YIELD:
             continue;
         }
         if (p->if_sp[p->gosub_depth] < 0) {
@@ -1947,13 +2044,13 @@ s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
     dst = &k_scd_flag_bank_ptrs[a][b >> 5];
     bit = b & 0x1F;
     switch (c) {
-    case 0:
+    case SCD_FLAG_CLEAR:
         *dst &= ~(mask >> bit);
         return 1;
-    case 1:
+    case SCD_FLAG_SET:
         *dst |= mask >> bit;
         return 1;
-    case 7:
+    case SCD_FLAG_TOGGLE:
         *dst ^= mask >> bit;
         return 1;
     }
@@ -1973,13 +2070,13 @@ s32 scd_op_cmp(ScdWork *arg0) {
     val = g_scd_work_vars[idx];
 
     switch (t & 0xFF) {
-    case 0: return val == imm;
-    case 1: return val > imm;
-    case 2: return val >= imm;
-    case 3: return val < imm;
-    case 4: return val <= imm;
-    case 5: return val != imm;
-    case 6: return (val & imm) != 0;
+    case SCD_CMP_EQ: return val == imm;
+    case SCD_CMP_GT: return val > imm;
+    case SCD_CMP_GE: return val >= imm;
+    case SCD_CMP_LT: return val < imm;
+    case SCD_CMP_LE: return val <= imm;
+    case SCD_CMP_NE: return val != imm;
+    case SCD_CMP_AND: return (val & imm) != 0;
     }
 }
 
@@ -2041,80 +2138,80 @@ void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2) {
 
     if (g_scd_member_is_u8_flag == 0) {
         switch (arg0) {
-        case 0:
+        case SCD_CALC_ADD:
             *arg1 += arg2;
             break;
-        case 1:
+        case SCD_CALC_SUB:
             *arg1 -= arg2;
             break;
-        case 2:
+        case SCD_CALC_MUL:
             *arg1 = (s16)*arg1 * arg2;
             break;
-        case 3:
+        case SCD_CALC_DIV:
             *arg1 = (s16)*arg1 / arg2;
             break;
-        case 4:
+        case SCD_CALC_MOD:
             *arg1 = (s16)*arg1 % arg2;
             break;
-        case 5:
+        case SCD_CALC_OR:
             *arg1 |= arg2;
             break;
-        case 6:
+        case SCD_CALC_AND:
             *arg1 &= arg2;
             break;
-        case 7:
+        case SCD_CALC_XOR:
             *arg1 ^= arg2;
             break;
-        case 8:
+        case SCD_CALC_NOT:
             *arg1 = ~*arg1;
             break;
-        case 9:
+        case SCD_CALC_LSL:
             *arg1 <<= arg2;
             break;
-        case 10:
+        case SCD_CALC_LSR:
             *arg1 = (s32)*arg1 >> arg2;
             break;
-        case 11:
+        case SCD_CALC_ASR:
             *arg1 = (s16)*arg1 >> arg2;
             break;
         }
     } else {
         val = camutil_bswap16((s16)*arg1);
         switch (arg0) {
-        case 0:
+        case SCD_CALC_ADD:
             val += arg2;
             break;
-        case 1:
+        case SCD_CALC_SUB:
             val -= arg2;
             break;
-        case 2:
+        case SCD_CALC_MUL:
             val = (s16)val * arg2;
             break;
-        case 3:
+        case SCD_CALC_DIV:
             val = (s16)val / arg2;
             break;
-        case 4:
+        case SCD_CALC_MOD:
             val = (s16)val % arg2;
             break;
-        case 5:
+        case SCD_CALC_OR:
             val |= arg2;
             break;
-        case 6:
+        case SCD_CALC_AND:
             val &= arg2;
             break;
-        case 7:
+        case SCD_CALC_XOR:
             val ^= arg2;
             break;
-        case 8:
+        case SCD_CALC_NOT:
             val = ~*arg1;
             break;
-        case 9:
+        case SCD_CALC_LSL:
             val <<= arg2;
             break;
-        case 10:
+        case SCD_CALC_LSR:
             val = (s32)val >> arg2;
             break;
-        case 11:
+        case SCD_CALC_ASR:
             val = (s16)val >> arg2;
             break;
         }
@@ -2479,16 +2576,16 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
     om->col_size_y = t1;
     om->col_size_z = t2;
     switch ((u32)(parent_flag & 0xC0)) {
-    case 0x00:
+    case SCD_PARENT_WORLD:
         om->parent_mtx = &k_gte_identity_mtx;
         break;
-    case 0x40:
+    case SCD_PARENT_PLAYER:
         om->parent_mtx = g->player_local_mtx;
         break;
-    case 0x80:
+    case SCD_PARENT_ENEMY:
         om->parent_mtx = g->enemy_ptrs[parent_flag & 0x3F] + 0x14;
         break;
-    case 0xC0:
+    case SCD_PARENT_OMODEL:
         om->parent_mtx = g->omodels[parent_flag & 0x3F].world_mtx;
         break;
     }
@@ -2533,10 +2630,10 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
     s32 x, y;
 
     switch (a1 & 0xC0) {
-    case 0x00:
+    case SCD_PARENT_WORLD:
         a3->parent_mtx = &k_gte_identity_mtx;
         break;
-    case 0x40:
+    case SCD_PARENT_PLAYER:
         if (a2 & 0x80) {
             act = &g->player_actor;
             a3->parent_mtx = act->parts[a2 & 0x7F].world_mtx;
@@ -2544,7 +2641,7 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
             a3->parent_mtx = g->player_actor.local_mtx;
         }
         break;
-    case 0x80:
+    case SCD_PARENT_ENEMY:
         if (a2 & 0x80) {
             act = g->enemy_ptrs[a1 - 0x80];
             a3->parent_mtx = act->parts[a2 & 0x7F].world_mtx;
@@ -2552,7 +2649,7 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
             a3->parent_mtx = g->enemy_ptrs[a1 - 0x80]->local_mtx;
         }
         break;
-    case 0xC0:
+    case SCD_PARENT_OMODEL:
         a3->parent_mtx = g->omodels[a1 - 0xC0].world_mtx;
         break;
     }
@@ -2593,10 +2690,10 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
     a1 = cmd->parent_spec;
     a2 = cmd->part_spec;
     switch (a1 & 0xC0) {
-    case 0x00:
+    case SCD_PARENT_WORLD:
         mp = &k_gte_identity_mtx;
         break;
-    case 0x40:
+    case SCD_PARENT_PLAYER:
         if (a2 & 0x80) {
             ent = &g_player_actor;
             mp = &ent->parts[a2 & 0x7F].world_mtx;
@@ -2604,7 +2701,7 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
             mp = &g_player_actor.local_mtx;
         }
         break;
-    case 0x80:
+    case SCD_PARENT_ENEMY:
         if (a2 & 0x80) {
             ent = g_game_state.arr[a1 - 0x80];
             mp = &ent->parts[a2 & 0x7F].world_mtx;
@@ -2612,7 +2709,7 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
             mp = &g_game_state.arr[a1 - 0x80]->local_mtx;
         }
         break;
-    case 0xC0:
+    case SCD_PARENT_OMODEL:
         mp = &g_omodel_array[a1 - 0xC0].world_mtx;
         break;
     }
@@ -2694,19 +2791,19 @@ s32 scd_op_work_set(ScdWorkSetThread *arg0) {
     arg0->pc = p + 3;
 
     switch (cmd) {
-    case 1:
+    case SCD_WORK_PLAYER:
         arg0->target_actor = g_game_state.enemy_ptrs[0];
         break;
-    case 2:
+    case SCD_WORK_PARTNER:
         arg0->target_actor = g_game_state.enemy_ptrs[1];
         break;
-    case 3:
+    case SCD_WORK_ENEMY:
         arg0->target_actor = g_game_state.enemy_ptrs[id + 2];
         break;
-    case 4:
+    case SCD_WORK_OMODEL:
         arg0->target_actor = &g_omodel_array[id];
         break;
-    case 5:
+    case SCD_WORK_DOORTRANS:
         arg0->target_actor = g_doortrans_obj_ptrs[id];
         break;
     }
@@ -2726,27 +2823,27 @@ s32 scd_op_parts_set(s32 arg0) {
     temp_a0_2 = (*(u16 *)((s8 *)(temp_a0) + (4)));
     temp_s0 = (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x234))) + ((*(s8 *)((s8 *)(temp_a0) + (2))) * 0x178);
     switch (temp_a1) {
-    case 2:
+    case SCD_PART_FIELD_BE_FLAG_LO:
         (*(u16 *)((s8 *)(temp_s0) + (2))) = temp_a0_2;
         break;
-    case 3:
+    case SCD_PART_FIELD_BE_FLAG_HI:
         (*(u16 *)(temp_s0)) = temp_a0_2;
         break;
-    case 0:
+    case SCD_PART_FIELD_COLOR_RG:
         (*(u16 *)((s8 *)(temp_s0) + (0x60))) = temp_a0_2;
         (*(s16 *)((s8 *)(temp_s0) + (0xCC))) = camutil_bswap16((s16) temp_a0_2);
         break;
-    case 1:
+    case SCD_PART_FIELD_COLOR_B:
         (*(s8 *)((s8 *)(temp_s0) + (0x62))) = (s8) temp_a0_2;
         (*(s8 *)((s8 *)(temp_s0) + (0xCE))) = (s8) temp_a0_2;
         break;
-    case 4:
+    case SCD_PART_FIELD_ROT_X:
         (*(u16 *)((s8 *)(temp_s0) + (0x58))) = temp_a0_2;
         break;
-    case 5:
+    case SCD_PART_FIELD_ROT_Y:
         (*(u16 *)((s8 *)(temp_s0) + (0x5A))) = temp_a0_2;
         break;
-    case 6:
+    case SCD_PART_FIELD_ROT_Z:
         (*(u16 *)((s8 *)(temp_s0) + (0x5C))) = temp_a0_2;
         break;
     }
@@ -2843,136 +2940,136 @@ void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2) {
     ScdActorWork *actor = (ScdActorWork *)arg0;
 
     switch (arg1) {
-    case 1:
+    case SCD_MEM_BE_FLAG_HI:
         actor->be_flag_hi = arg2;
         break;
-    case 0:
+    case SCD_MEM_BE_FLAG_LO:
         actor->be_flag_lo = arg2;
         break;
-    case 2:
+    case SCD_MEM_ROUTINE_0:
         actor->routine_0 = arg2;
         break;
-    case 3:
+    case SCD_MEM_ROUTINE_1:
         actor->routine_1 = arg2;
         break;
-    case 4:
+    case SCD_MEM_ROUTINE_2:
         actor->routine_2 = arg2;
         break;
-    case 5:
+    case SCD_MEM_ROUTINE_3:
         actor->routine_3 = arg2;
         break;
-    case 6:
+    case SCD_MEM_ID:
         actor->id = arg2;
         break;
-    case 7:
+    case SCD_MEM_MODEL_TYPE:
         actor->model_type = arg2;
         break;
-    case 8:
+    case SCD_MEM_TYPE:
         actor->type = arg2;
         break;
-    case 9:
+    case SCD_MEM_OBJ_NO:
         actor->obj_no = arg2;
         break;
-    case 10:
+    case SCD_MEM_STATUS_FLG:
         actor->status_flag = arg2;
         break;
-    case 11:
+    case SCD_MEM_POS_X:
         actor->pos_x = arg2;
         break;
-    case 12:
+    case SCD_MEM_POS_Y:
         actor->pos_y = arg2;
         break;
-    case 13:
+    case SCD_MEM_POS_Z:
         actor->pos_z = arg2;
         break;
-    case 14:
+    case SCD_MEM_CDIR_X:
         actor->cdir_x = arg2;
         break;
-    case 15:
+    case SCD_MEM_CDIR_Y:
         actor->cdir_y = arg2;
         break;
-    case 16:
+    case SCD_MEM_CDIR_Z:
         actor->cdir_z = arg2;
         break;
-    case 17:
+    case SCD_MEM_FLOOR_NO:
         actor->floor_no = arg2;
         break;
-    case 18:
+    case SCD_MEM_LIFE:
         actor->life = arg2;
         break;
-    case 19:
+    case SCD_MEM_NECK_POS_Y:
         actor->neck_pos_y = arg2;
         break;
-    case 20:
+    case SCD_MEM_TARGET_X:
         actor->target_x = arg2;
         break;
-    case 21:
+    case SCD_MEM_TARGET_Z:
         actor->target_z = arg2;
         break;
-    case 22:
+    case SCD_MEM_NECK_ANGLE:
         actor->neck_angle = arg2;
         break;
-    case 23:
+    case SCD_MEM_FREE_0:
         actor->free_0 = arg2;
         break;
-    case 24:
+    case SCD_MEM_FREE_1:
         actor->free_1 = arg2;
         break;
-    case 25:
+    case SCD_MEM_FREE_2:
         actor->free_2 = arg2;
         break;
-    case 26:
+    case SCD_MEM_FREE_3:
         actor->free_3 = arg2;
         break;
-    case 27:
+    case SCD_MEM_SPEED_X_B:
         actor->speed_x.byte_val = arg2;
         break;
-    case 28:
+    case SCD_MEM_SPEED_X_H:
         actor->speed_x.half_val = arg2;
         break;
-    case 29:
+    case SCD_MEM_SPEED_Y:
         actor->speed_y = arg2;
         break;
-    case 30:
+    case SCD_MEM_SPEED_Z:
         actor->speed_z = arg2;
         break;
-    case 31:
+    case SCD_MEM_MOVE_NO:
         actor->move_no = arg2;
         break;
-    case 32:
+    case SCD_MEM_COL_OFS_X:
         actor->col_ofs_x = arg2;
         break;
-    case 33:
+    case SCD_MEM_COL_OFS_Y:
         actor->col_ofs_y = arg2;
         break;
-    case 34:
+    case SCD_MEM_COL_OFS_Z:
         actor->col_ofs_z = arg2;
         break;
-    case 35:
+    case SCD_MEM_COL_SIZE_X:
         actor->col_size_x = arg2;
         break;
-    case 36:
+    case SCD_MEM_COL_SIZE_Y:
         actor->col_size_y = arg2;
         break;
-    case 37:
+    case SCD_MEM_COL_SIZE_Z:
         actor->col_size_z = arg2;
         break;
-    case 38:
+    case SCD_MEM_WATER_LVL:
         actor->water_level = arg2;
         break;
-    case 39:
+    case SCD_MEM_DEST_X:
         actor->dest_x = arg2;
         break;
-    case 40:
+    case SCD_MEM_DEST_Z:
         actor->dest_z = arg2;
         break;
-    case 41:
+    case SCD_MEM_EXTRA_0:
         actor->extra_0 = arg2;
         break;
-    case 42:
+    case SCD_MEM_EXTRA_1:
         actor->extra_1 = arg2;
         break;
-    case 43:
+    case SCD_MEM_DAMAGE_CNT:
         actor->damage_cnt = arg2;
         break;
     }
@@ -3002,19 +3099,19 @@ s32 scd_op_member_cmp(ScdMemberCmpThread *arg0) {
     arg0->pc = cmd + 1;
     lhs = scd_read_actor_member(arg0->target_actor, op >> 8);
     switch (op & 0xFF) {
-    case 0:
+    case SCD_CMP_EQ:
         return lhs == val;
-    case 1:
+    case SCD_CMP_GT:
         return lhs > val;
-    case 2:
+    case SCD_CMP_GE:
         return lhs >= val;
-    case 3:
+    case SCD_CMP_LT:
         return lhs < val;
-    case 4:
+    case SCD_CMP_LE:
         return lhs <= val;
-    case 5:
+    case SCD_CMP_NE:
         return lhs != val;
-    case 6:
+    case SCD_CMP_AND:
         return (lhs & val) != 0;
     }
 }
@@ -3023,93 +3120,93 @@ s32 scd_read_actor_member(u8 *arg0, s32 arg1) {
     ScdActorWork *actor = (ScdActorWork *)arg0;
 
     switch (arg1) {
-    case 1:
+    case SCD_MEM_BE_FLAG_HI:
         return actor->be_flag_hi;
-    case 0:
+    case SCD_MEM_BE_FLAG_LO:
         return actor->be_flag_lo;
-    case 2:
+    case SCD_MEM_ROUTINE_0:
         return actor->routine_0;
-    case 3:
+    case SCD_MEM_ROUTINE_1:
         return actor->routine_1;
-    case 4:
+    case SCD_MEM_ROUTINE_2:
         return actor->routine_2;
-    case 5:
+    case SCD_MEM_ROUTINE_3:
         return actor->routine_3;
-    case 6:
+    case SCD_MEM_ID:
         return actor->id;
-    case 7:
+    case SCD_MEM_MODEL_TYPE:
         return actor->model_type;
-    case 8:
+    case SCD_MEM_TYPE:
         return actor->type;
-    case 9:
+    case SCD_MEM_OBJ_NO:
         return actor->obj_no;
-    case 10:
+    case SCD_MEM_STATUS_FLG:
         return actor->status_flag;
-    case 11:
+    case SCD_MEM_POS_X:
         return actor->pos_x;
-    case 12:
+    case SCD_MEM_POS_Y:
         return actor->pos_y;
-    case 13:
+    case SCD_MEM_POS_Z:
         return actor->pos_z;
-    case 14:
+    case SCD_MEM_CDIR_X:
         return actor->cdir_x;
-    case 15:
+    case SCD_MEM_CDIR_Y:
         return actor->cdir_y;
-    case 16:
+    case SCD_MEM_CDIR_Z:
         return actor->cdir_z;
-    case 17:
+    case SCD_MEM_FLOOR_NO:
         return actor->floor_no;
-    case 18:
+    case SCD_MEM_LIFE:
         return actor->life;
-    case 19:
+    case SCD_MEM_NECK_POS_Y:
         return actor->neck_pos_y;
-    case 20:
+    case SCD_MEM_TARGET_X:
         return actor->target_x;
-    case 21:
+    case SCD_MEM_TARGET_Z:
         return actor->target_z;
-    case 22:
+    case SCD_MEM_NECK_ANGLE:
         return actor->neck_angle;
-    case 23:
+    case SCD_MEM_FREE_0:
         return actor->free_0;
-    case 24:
+    case SCD_MEM_FREE_1:
         return actor->free_1;
-    case 25:
+    case SCD_MEM_FREE_2:
         return actor->free_2;
-    case 26:
+    case SCD_MEM_FREE_3:
         return actor->free_3;
-    case 27:
+    case SCD_MEM_SPEED_X_B:
         return actor->speed_x.byte_val;
-    case 28:
+    case SCD_MEM_SPEED_X_H:
         return actor->speed_x.half_val;
-    case 29:
+    case SCD_MEM_SPEED_Y:
         return actor->speed_y;
-    case 30:
+    case SCD_MEM_SPEED_Z:
         return actor->speed_z;
-    case 31:
+    case SCD_MEM_MOVE_NO:
         return actor->move_no;
-    case 32:
+    case SCD_MEM_COL_OFS_X:
         return actor->col_ofs_x;
-    case 33:
+    case SCD_MEM_COL_OFS_Y:
         return actor->col_ofs_y;
-    case 34:
+    case SCD_MEM_COL_OFS_Z:
         return actor->col_ofs_z;
-    case 35:
+    case SCD_MEM_COL_SIZE_X:
         return actor->col_size_x;
-    case 36:
+    case SCD_MEM_COL_SIZE_Y:
         return actor->col_size_y;
-    case 37:
+    case SCD_MEM_COL_SIZE_Z:
         return actor->col_size_z;
-    case 38:
+    case SCD_MEM_WATER_LVL:
         return actor->water_level;
-    case 39:
+    case SCD_MEM_DEST_X:
         return actor->dest_x;
-    case 40:
+    case SCD_MEM_DEST_Z:
         return actor->dest_z;
-    case 41:
+    case SCD_MEM_EXTRA_0:
         return actor->extra_0;
-    case 42:
+    case SCD_MEM_EXTRA_1:
         return actor->extra_1;
-    case 43:
+    case SCD_MEM_DAMAGE_CNT:
         return actor->damage_cnt;
     }
 }
@@ -3135,102 +3232,102 @@ s32 scd_op_member_calc2(ScdMemberCalc2Thread *arg0) {
 
 void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1) {
     switch (arg1) {
-    case 1:
+    case SCD_MEM_BE_FLAG_HI:
         return arg0 + 0x000;
-    case 0:
+    case SCD_MEM_BE_FLAG_LO:
         return arg0 + 0x002;
-    case 2:
+    case SCD_MEM_ROUTINE_0:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x004;
-    case 3:
+    case SCD_MEM_ROUTINE_1:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x005;
-    case 4:
+    case SCD_MEM_ROUTINE_2:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x006;
-    case 5:
+    case SCD_MEM_ROUTINE_3:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x007;
-    case 6:
+    case SCD_MEM_ID:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x008;
-    case 7:
+    case SCD_MEM_MODEL_TYPE:
         return arg0 + 0x1AA;
-    case 8:
+    case SCD_MEM_TYPE:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x00A;
-    case 9:
+    case SCD_MEM_OBJ_NO:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x00B;
-    case 10:
+    case SCD_MEM_STATUS_FLG:
         return arg0 + 0x010;
-    case 11:
+    case SCD_MEM_POS_X:
         return arg0 + 0x028;
-    case 12:
+    case SCD_MEM_POS_Y:
         return arg0 + 0x02C;
-    case 13:
+    case SCD_MEM_POS_Z:
         return arg0 + 0x030;
-    case 14:
+    case SCD_MEM_CDIR_X:
         return arg0 + 0x064;
-    case 15:
+    case SCD_MEM_CDIR_Y:
         return arg0 + 0x066;
-    case 16:
+    case SCD_MEM_CDIR_Z:
         return arg0 + 0x068;
-    case 17:
+    case SCD_MEM_FLOOR_NO:
         return arg0 + 0x1A2;
-    case 18:
+    case SCD_MEM_LIFE:
         return arg0 + 0x1F0;
-    case 19:
+    case SCD_MEM_NECK_POS_Y:
         return arg0 + 0x25E;
-    case 20:
+    case SCD_MEM_TARGET_X:
         return arg0 + 0x260;
-    case 21:
+    case SCD_MEM_TARGET_Z:
         return arg0 + 0x262;
-    case 22:
+    case SCD_MEM_NECK_ANGLE:
         return arg0 + 0x268;
-    case 23:
+    case SCD_MEM_FREE_0:
         return arg0 + 0x270;
-    case 24:
+    case SCD_MEM_FREE_1:
         return arg0 + 0x272;
-    case 25:
+    case SCD_MEM_FREE_2:
         return arg0 + 0x274;
-    case 26:
+    case SCD_MEM_FREE_3:
         return arg0 + 0x276;
-    case 27:
+    case SCD_MEM_SPEED_X_B:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x1E0;
-    case 28:
+    case SCD_MEM_SPEED_X_H:
         return arg0 + 0x1E0;
-    case 29:
+    case SCD_MEM_SPEED_Y:
         return arg0 + 0x1E2;
-    case 30:
+    case SCD_MEM_SPEED_Z:
         return arg0 + 0x1E4;
-    case 31:
+    case SCD_MEM_MOVE_NO:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x1EA;
-    case 32:
+    case SCD_MEM_COL_OFS_X:
         return arg0 + 0x130;
-    case 33:
+    case SCD_MEM_COL_OFS_Y:
         return arg0 + 0x134;
-    case 34:
+    case SCD_MEM_COL_OFS_Z:
         return arg0 + 0x132;
-    case 35:
+    case SCD_MEM_COL_SIZE_X:
         return arg0 + 0x136;
-    case 36:
+    case SCD_MEM_COL_SIZE_Y:
         return arg0 + 0x13A;
-    case 37:
+    case SCD_MEM_COL_SIZE_Z:
         return arg0 + 0x138;
-    case 38:
+    case SCD_MEM_WATER_LVL:
         return arg0 + 0x27A;
-    case 39:
+    case SCD_MEM_DEST_X:
         return arg0 + 0x1B4;
-    case 40:
+    case SCD_MEM_DEST_Z:
         return arg0 + 0x1B6;
-    case 41:
+    case SCD_MEM_EXTRA_0:
         return arg0 + 0x2B4;
-    case 42:
+    case SCD_MEM_EXTRA_1:
         return arg0 + 0x2B6;
-    case 43:
+    case SCD_MEM_DAMAGE_CNT:
         g_scd_member_is_u8_flag++;
         return arg0 + 0x26F;
     }
@@ -3314,22 +3411,22 @@ void scd_randomize_room_items(void) {
         g_lcg_rng_seed = k_scd_rand_seed_table[g_game_state.rand_seed_flags >> 4] * item->item_flag_bit * 0x41C64E6D + 0x3039;
 
         switch (item->item_id) {
-        case 29:
+        case SCD_ITEM_BOWGUN_BOLTS:
             RAND_ROUND(item->item_qty, 36.0, 36.0);
             goto pick_ammo;
-        case 21:
+        case SCD_ITEM_SHOTGUN_SHELLS:
             RAND_ROUND(item->item_qty, 7.0, 7.0);
             goto pick_ammo;
-        case 20:
+        case SCD_ITEM_HANDGUN_AMMO:
             RAND_ROUND(item->item_qty, 15.0, 15.0);
             goto pick_ammo;
-        case 22:
+        case SCD_ITEM_MAGNUM_AMMO:
             RAND_ROUND(item->item_qty, 8.0, 8.0);
             goto pick_ammo;
-        case 25:
+        case SCD_ITEM_FLAME_ROUNDS:
             RAND_ROUND(item->item_qty, 6.0, 6.0);
             goto pick_ammo;
-        case 24:
+        case SCD_ITEM_GRENADE_ROUNDS:
             RAND_ROUND(item->item_qty, 6.0, 6.0);
         pick_ammo:
             { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->ammo_tbl + r_idx * 2; }
@@ -3340,10 +3437,10 @@ void scd_randomize_room_items(void) {
                 item->item_qty = 1;
             }
             break;
-        case 35:
-        case 38:
-        case 39:
-        case 40:
+        case SCD_ITEM_FIRST_AID_SPRAY:
+        case SCD_ITEM_GREEN_HERB:
+        case SCD_ITEM_RED_HERB:
+        case SCD_ITEM_BLUE_HERB:
             { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->herb_tbl + r_idx * 2; }
             if (entry == NULL) {
                 continue;

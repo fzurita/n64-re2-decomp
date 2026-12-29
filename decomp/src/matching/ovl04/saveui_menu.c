@@ -2,6 +2,43 @@
 #include "types.h"
 #include "common.h"
 
+enum SaveUiMenuState {
+    SAVEUI_STATE_PROBE_DEVICES    = 0,
+    SAVEUI_STATE_RETRY_PROMPT     = 1,
+    SAVEUI_STATE_SELECT_DEVICE    = 2,
+    SAVEUI_STATE_SHOW_ERROR       = 3,
+    SAVEUI_STATE_SHOW_CHECKING    = 4,
+    SAVEUI_STATE_READ_DIRECTORY   = 5,
+    SAVEUI_STATE_SELECT_SLOT      = 6,
+    SAVEUI_STATE_PREPARE_SLOT_IO  = 7,
+    SAVEUI_STATE_WRITE_SAVE       = 8,
+    SAVEUI_STATE_CONFIRM_BLINK    = 9,
+    SAVEUI_STATE_SHOW_LOADING     = 10,
+    SAVEUI_STATE_READ_SAVE        = 11,
+    SAVEUI_STATE_FORMAT_PROMPT    = 12,
+    SAVEUI_STATE_FORMAT_DEVICE    = 13,
+    SAVEUI_STATE_SLOT_ERROR       = 14,
+    SAVEUI_STATE_OVERWRITE_PROMPT = 15,
+    SAVEUI_STATE_SCROLL_UP        = 16,
+    SAVEUI_STATE_SCROLL_DOWN      = 17,
+    SAVEUI_STATE_SCROLL_WRAP      = 18,
+    SAVEUI_STATE_CANCEL_OR_SWITCH = 19,
+    SAVEUI_STATE_QUIT_SAVE_PROMPT = 20
+};
+
+enum SaveUiDeviceReadyErr {
+    SAVEUI_DEV_ERR_NOT_FOUND   = 1,
+    SAVEUI_DEV_ERR_UNFORMATTED = 2,
+    SAVEUI_DEV_ERR_IO_FAIL     = 3
+};
+
+enum SaveUiDirStatus {
+    SAVEUI_DIR_OK              = 0,
+    SAVEUI_DIR_ERR_REMOVED     = 1,
+    SAVEUI_DIR_ERR_UNFORMATTED = 2,
+    SAVEUI_DIR_ERR_CORRUPT     = 3
+};
+
 typedef struct {
     u8 stick_x;
     u8 stick_y;
@@ -576,7 +613,7 @@ void saveui_run_menu(void) {
         prev_cur = cur;
 
         switch (state) {
-        case 0:
+        case SAVEUI_STATE_PROBE_DEVICES:
             {
                 s32 r = saveui_probe_devices();
                 if (r == 1 || r == 2) {
@@ -593,7 +630,7 @@ void saveui_run_menu(void) {
                 }
             }
             break;
-        case 1:
+        case SAVEUI_STATE_RETRY_PROMPT:
             max_cur = 1;
             if ((g_game_state.pad_mapped_trig & 0x1000) || (g_game_state.pad_raw_trig & 0x800)) {
                 if (cur == 1) {
@@ -607,7 +644,7 @@ void saveui_run_menu(void) {
                 goto cancel_exit;
             }
             break;
-        case 2:
+        case SAVEUI_STATE_SELECT_DEVICE:
             max_cur = 2;
             if ((g_game_state.pad_mapped_trig & 0x1000) || (g_game_state.pad_raw_trig & 0x800)) {
                 if (cur == 2) {
@@ -621,7 +658,7 @@ void saveui_run_menu(void) {
                 goto cancel_exit;
             }
             break;
-        case 3:
+        case SAVEUI_STATE_SHOW_ERROR:
             max_cur = 0;
             cur = 0;
             if ((g_game_state.pad_mapped_trig & 0x3000) || (g_game_state.pad_raw_trig & 0x800)) {
@@ -632,12 +669,12 @@ void saveui_run_menu(void) {
                 p->scroll_top = 0;
             }
             break;
-        case 4:
+        case SAVEUI_STATE_SHOW_CHECKING:
             font_draw_encoded_str((s16)saveui_get_text_center_x(7), 0xC0, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[7]], 0x4002);
             state = 5;
             task_sleep(1);
             break;
-        case 5:
+        case SAVEUI_STATE_READ_DIRECTORY:
             g_saveui_io_progress_step = 0;
             p->input_locked = 0;
             g_saveui_io_progress_step = 1;
@@ -646,12 +683,12 @@ void saveui_run_menu(void) {
             g_saveui_io_progress_step = 2;
             if (err != 0) {
                 switch (err) {
-                case 1:
-                case 2:
+                case SAVEUI_DEV_ERR_NOT_FOUND:
+                case SAVEUI_DEV_ERR_UNFORMATTED:
                     state = 3;
                     err = 4;
                     break;
-                case 3:
+                case SAVEUI_DEV_ERR_IO_FAIL:
                     state = 3;
                     err = 1;
                     break;
@@ -669,7 +706,7 @@ void saveui_run_menu(void) {
             }
             g_saveui_io_progress_step = 6;
             switch (err) {
-            case 0:
+            case SAVEUI_DIR_OK:
                 if (is_load == 1 && p->pfs.count == 0) {
                     err = 3;
                     state = 3;
@@ -682,11 +719,11 @@ void saveui_run_menu(void) {
                     p->scroll_top = g_game_state.last_save_cursor >> 4;
                 }
                 break;
-            case 1:
+            case SAVEUI_DIR_ERR_REMOVED:
                 state = 3;
                 err = 4;
                 break;
-            case 2:
+            case SAVEUI_DIR_ERR_UNFORMATTED:
                 if (is_load == 1) {
                     state = 3;
                     err = 9;
@@ -695,13 +732,13 @@ void saveui_run_menu(void) {
                     state = 12;
                 }
                 break;
-            case 3:
+            case SAVEUI_DIR_ERR_CORRUPT:
                 state = 3;
                 err = 1;
                 break;
             }
             break;
-        case 6:
+        case SAVEUI_STATE_SELECT_SLOT:
             max_cur = 4;
             g_game_state.last_save_cursor = (p->scroll_top << 4) | cur;
             if ((g_game_state.pad_mapped_trig & 0x1000) || (g_game_state.pad_raw_trig & 0x800)) {
@@ -725,7 +762,7 @@ void saveui_run_menu(void) {
                 goto check_card_removed;
             }
             break;
-        case 7:
+        case SAVEUI_STATE_PREPARE_SLOT_IO:
             cur = saved_cur;
             if (is_load == 0) {
                 u8 idx;
@@ -761,7 +798,7 @@ void saveui_run_menu(void) {
                 }
             }
             break;
-        case 8:
+        case SAVEUI_STATE_WRITE_SAVE:
             camutil_byte_copy(item_bak, g_player_inventory_slots, 0x2C);
             f1499_bak = g_game_state.ink_ribbon_state;
             {
@@ -796,7 +833,7 @@ void saveui_run_menu(void) {
             p->confirm_blink_idx = 0;
             state = 9;
             p->confirm_timer = k_saveui_confirm_blink_delays[0] >> 1;
-        case 9:
+        case SAVEUI_STATE_CONFIRM_BLINK:
             p->confirm_timer--;
             if (p->confirm_timer == 0) {
                 p->confirm_step++;
@@ -807,10 +844,10 @@ void saveui_run_menu(void) {
                 p->confirm_timer = k_saveui_confirm_blink_delays[p->confirm_blink_idx] >> 1;
             }
             break;
-        case 10:
+        case SAVEUI_STATE_SHOW_LOADING:
             state = 11;
             break;
-        case 11:
+        case SAVEUI_STATE_READ_SAVE:
             cur = saved_cur;
             if (saveui_read_save_file(&p->save_data, &p->pfs.entries[p->slot_map[cur + p->scroll_top]], 0xFEED, 0xDEADBEEF, 0x800, 0) != 0) {
                 err = 6;
@@ -830,7 +867,7 @@ void saveui_run_menu(void) {
             }
             saveui_unpack_game_state();
             goto finish_exit;
-        case 12:
+        case SAVEUI_STATE_FORMAT_PROMPT:
             max_cur = 1;
             if ((g_game_state.pad_mapped_trig & 0x1000) || (g_game_state.pad_raw_trig & 0x800)) {
                 if (cur != 0) {
@@ -849,7 +886,7 @@ void saveui_run_menu(void) {
                 cur = 0;
             }
             goto check_card_removed;
-        case 13:
+        case SAVEUI_STATE_FORMAT_DEVICE:
             {
                 u8 r = saveui_check_device_ready(p->device_idx);
                 if (r == 0) {
@@ -869,7 +906,7 @@ void saveui_run_menu(void) {
                 }
             }
             break;
-        case 14:
+        case SAVEUI_STATE_SLOT_ERROR:
             max_cur = 0;
             cur = 0;
             if ((g_game_state.pad_mapped_trig & 0x3000) || (g_game_state.pad_raw_trig & 0x800)) {
@@ -894,7 +931,7 @@ void saveui_run_menu(void) {
                 font_draw_encoded_str(x, 0xC4, base + *ptr, 0x4012);
             }
             goto check_card_removed;
-        case 15:
+        case SAVEUI_STATE_OVERWRITE_PROMPT:
             max_cur = 1;
             if ((g_game_state.pad_mapped_trig & 0x1000) || (g_game_state.pad_raw_trig & 0x800)) {
                 if (cur == 0) {
@@ -922,24 +959,24 @@ void saveui_run_menu(void) {
                 err = 4;
             }
             break;
-        case 16:
+        case SAVEUI_STATE_SCROLL_UP:
             p->scroll_y_off += 20;
             if (p->scroll_y_off == 0) {
                 state = 6;
             }
             break;
-        case 17:
+        case SAVEUI_STATE_SCROLL_DOWN:
             p->scroll_y_off -= 20;
             if (p->scroll_y_off == -20) {
                 p->scroll_y_off = 0;
                 state = 6;
             }
             break;
-        case 18:
+        case SAVEUI_STATE_SCROLL_WRAP:
             state = 6;
             p->input_locked = 0;
             break;
-        case 19:
+        case SAVEUI_STATE_CANCEL_OR_SWITCH:
             if (saveui_check_device_ready(p->device_idx ^ 1) != 0) {
                 p->silent_cancel = 1;
                 goto cancel_exit;
@@ -947,7 +984,7 @@ void saveui_run_menu(void) {
             cur = 0;
             state = 0;
             break;
-        case 20:
+        case SAVEUI_STATE_QUIT_SAVE_PROMPT:
             max_cur = 1;
             if (g_game_state.pad_mapped_trig & 0x1000) {
                 if (cur == 0) {

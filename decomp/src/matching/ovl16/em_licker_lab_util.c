@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl16/ovl16_mod_01 (19 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_enums.h"
 #include "common.h"
 
 typedef struct {
@@ -353,8 +354,13 @@ void licker_lab_calc_climb_target(LickerClimbActor *arg0) {
     } else {
         arg0->climb_anchor_x = arg0->pos.vx;
         arg0->climb_anchor_z = arg0->pos.vz;
+        {
+        enum LickerDominantAxis {
+            LICKER_DOM_AXIS_Y = 1,
+            LICKER_DOM_AXIS_Z = 2
+        };
         switch (sca_get_dominant_axis(arg0->surface_mtx)) {
-        case 1:
+        case LICKER_DOM_AXIS_Y:
             if (arg0->pos.vy < arg0->climb_anchor_y) {
                 dir = 1;
                 arg0->climb_anchor_y -= 0x898;
@@ -363,7 +369,7 @@ void licker_lab_calc_climb_target(LickerClimbActor *arg0) {
                 arg0->climb_anchor_y += 0x898;
             }
             break;
-        case 2:
+        case LICKER_DOM_AXIS_Z:
             if (arg0->pos.vy < arg0->climb_anchor_y) {
                 dir = 2;
                 arg0->climb_anchor_y -= 0x898;
@@ -372,6 +378,7 @@ void licker_lab_calc_climb_target(LickerClimbActor *arg0) {
                 arg0->climb_anchor_y += 0x898;
             }
             break;
+        }
         }
         arg0->licker_flags = (arg0->licker_flags & ~0x20) | 0x10;
     }
@@ -461,21 +468,31 @@ u32 licker_lab_check_wall_edge(LickerWallEdgeActor *arg0, s32 arg1) {
     return ret;
 }
 
+enum LickerTongueStage {
+    LICKER_TONGUE_IDLE          = 0,
+    LICKER_TONGUE_DELAY_INIT    = 1,
+    LICKER_TONGUE_DELAY_WAIT    = 2,
+    LICKER_TONGUE_MORPH_BASE    = 3,
+    LICKER_TONGUE_MORPH_MID     = 4,
+    LICKER_TONGUE_MORPH_EXTEND  = 5,
+    LICKER_TONGUE_MORPH_RETRACT = 6
+};
+
 s32 licker_lab_update_tongue_parts(LickerTongueActor *arg0) {
     LickerTonguePart *p = &arg0->parts[22];
 
     switch (arg0->tongue_stage) {
-    case 0:
+    case LICKER_TONGUE_IDLE:
         break;
-    case 1:
+    case LICKER_TONGUE_DELAY_INIT:
         arg0->tongue_step = 0;
         arg0->tongue_stage++;
-    case 2:
+    case LICKER_TONGUE_DELAY_WAIT:
         if (++arg0->tongue_step == 0x11) {
             arg0->tongue_stage++;
         }
         break;
-    case 3:
+    case LICKER_TONGUE_MORPH_BASE:
         p->flags = 1;
         p->morph->arr[2].weight += 0x800;
         morph_anim_eval_part_and_bones(arg0, p);
@@ -483,7 +500,7 @@ s32 licker_lab_update_tongue_parts(LickerTongueActor *arg0) {
             arg0->tongue_stage++;
         }
         break;
-    case 4:
+    case LICKER_TONGUE_MORPH_MID:
         p->morph->arr[3].weight += 0x400;
         morph_anim_eval_part_and_bones(arg0, p);
         if (p->morph->arr[3].weight >= 0x1000) {
@@ -491,7 +508,7 @@ s32 licker_lab_update_tongue_parts(LickerTongueActor *arg0) {
             arg0->tongue_stage++;
         }
         break;
-    case 5:
+    case LICKER_TONGUE_MORPH_EXTEND:
         ((LickerTongueMorph *)((u32)(arg0->tongue_step * 4) + (u32)(p->morph)))->arr[0].weight += 0x1000;
         morph_anim_eval_part_and_bones(arg0, p);
         if (((LickerTongueMorph *)((u32)(arg0->tongue_step * 4) + (u32)(p->morph)))->arr[0].weight >= 0x1000) {
@@ -508,7 +525,7 @@ s32 licker_lab_update_tongue_parts(LickerTongueActor *arg0) {
             }
         }
         break;
-    case 6:
+    case LICKER_TONGUE_MORPH_RETRACT:
         p->morph->arr[10].weight -= 0x1000;
         morph_anim_eval_part_and_bones(arg0, p);
         if (p->morph->arr[10].weight <= 0) {
@@ -520,6 +537,19 @@ s32 licker_lab_update_tongue_parts(LickerTongueActor *arg0) {
     }
     return 0;
 }
+
+enum LickerBloodPoolState {
+    LICKER_BLOOD_SHADOW_SCALE = 0,
+    LICKER_BLOOD_POOL_INIT    = 1,
+    LICKER_BLOOD_POOL_GROW    = 2
+};
+
+enum LickerSenseRangeBand {
+    LICKER_RANGE_NEAR     = 0,
+    LICKER_RANGE_MID      = 1,
+    LICKER_RANGE_FAR      = 2,
+    LICKER_RANGE_VERY_FAR = 3
+};
 
 void licker_lab_update_shadow_and_blood(LickerShadowActor *arg0) {
     extern u32 actor_rand_u8(void);
@@ -533,7 +563,7 @@ void licker_lab_update_shadow_and_blood(LickerShadowActor *arg0) {
 
     re2_memset(&sv, 0, sizeof(LickerBloodVec3s));
     switch (arg0->blood_pool_state) {
-    case 0:
+    case LICKER_BLOOD_SHADOW_SCALE:
         d = 9000 - (arg0->floor_y - s2->world_y);
         if (d < 0) {
             d = 0;
@@ -541,12 +571,12 @@ void licker_lab_update_shadow_and_blood(LickerShadowActor *arg0) {
         s0->scale_x = (arg0->shadow_base_x * d) / 9000;
         s0->scale_z = (arg0->shadow_base_z * d) / 9000;
         break;
-    case 1:
+    case LICKER_BLOOD_POOL_INIT:
         s0->anchor_mtx = (u8 *)s2 + 0x33C;
         arg0->blood_grow_timer = 0;
         arg0->flags |= 0xA;
         arg0->blood_pool_state++;
-    case 2:
+    case LICKER_BLOOD_POOL_GROW:
         if (arg0->blood_grow_timer < 0x70) {
             arg0->blood_grow_timer++;
             if (arg0->blood_grow_timer < 0x10) {
@@ -582,20 +612,20 @@ s32 *licker_lab_sense_target_floor(void *arg0) {
         return g_game_state.target_actor_ptrs[*(u8 *)((u8 *)arg0 + 0xD)];
     }
     switch (em_util_classify_range_4(*(s32 *)((u8 *)arg0 + 0x28C), 0xBB8, 0x2328, 0x238C)) {
-    case 0:
+    case LICKER_RANGE_NEAR:
         if (g_game_state.player_sound_flags & 0x17) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
         }
         break;
-    case 1:
+    case LICKER_RANGE_MID:
         if (((LickerNoiseFlagsState *)&g_game_state)->player_noise_flags & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
         }
         break;
-    case 2:
-    case 3:
+    case LICKER_RANGE_FAR:
+    case LICKER_RANGE_VERY_FAR:
         if (((LickerNoiseFlagsState *)&g_game_state)->player_noise_flags & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
@@ -624,20 +654,20 @@ s32 *licker_lab_sense_target_alert(void *arg0) {
         return g_game_state.target_actor_ptrs[*(u8 *)((u8 *)arg0 + 0xD)];
     }
     switch (em_util_classify_range_4(*(s32 *)((u8 *)arg0 + 0x28C), 0xBB8, 0x1388, 0x1B58)) {
-    case 0:
+    case LICKER_RANGE_NEAR:
         if (g_game_state.player_state_b1 != 0) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
             return &g_player_actor;
         }
         break;
-    case 1:
+    case LICKER_RANGE_MID:
         if (g_game_state.player_sound_flags & 0x17) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
             return &g_player_actor;
         }
         break;
-    case 2:
-    case 3:
+    case LICKER_RANGE_FAR:
+    case LICKER_RANGE_VERY_FAR:
         if (((LickerNoiseFlagsState *)&g_game_state)->player_noise_flags & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
             return &g_player_actor;
@@ -760,19 +790,19 @@ s32 licker_lab_spawn_damage_fx(void *arg0, LickerDamageFxDesc *arg1, s32 arg2) {
     }
     *(s8 *)((s8 *)arg0 + 0x2CF) = 0;
     switch (*(u8 *)((s8 *)arg0 + 0x2CB)) {
-    case 1:
+    case WPN_KNIFE:
         break;
-    case 11:
+    case WPN_GRENADE_ACID:
         if (parts->tint.ch.r != 0x48) {
             licker_lab_tint_body_parts(arg0, 0x16, 0x58, 0x58, 0x58);
         }
         break;
-    case 14:
+    case WPN_SPARK_SHOT:
         licker_lab_update_spark_fx(arg0);
-    case 10:
-    case 16:
-    case 17:
-    case 19:
+    case WPN_GRENADE_FLAME:
+    case WPN_FLAMETHROWER:
+    case WPN_ROCKET_LAUNCHER:
+    case WPN_BERETTA:
         licker_lab_tint_body_parts(arg0, 0x16, 0x48, 0x48, 0x48);
         break;
     }
@@ -810,30 +840,39 @@ void licker_lab_update_spark_fx(void *arg0) {
     (*(u8 *)((s8 *)(arg0) + (0x2CF))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2CF))) + 1);
 }
 
+enum LickerAimHeightZone {
+    LICKER_AIM_ZONE_HIGH_ONLY      = 0,
+    LICKER_AIM_ZONE_HIGH_MID       = 1,
+    LICKER_AIM_ZONE_MID_ONLY       = 2,
+    LICKER_AIM_ZONE_MID_LOW        = 3,
+    LICKER_AIM_ZONE_LOW_OR_SHOTGUN = 4,
+    LICKER_AIM_ZONE_NONE           = 5
+};
+
 void licker_lab_set_height_aim_flags(s32 *arg0, u32 arg1) {
     extern LickerWeaponGameState g_game_state;
 
     switch (arg1) {
-    case 0:
+    case LICKER_AIM_ZONE_HIGH_ONLY:
         *arg0 = (*arg0 & 0xE3FFFFFF) | 0x10000000;
         break;
-    case 1:
+    case LICKER_AIM_ZONE_HIGH_MID:
         *arg0 = (*arg0 & 0xE3FFFFFF) | 0x18000000;
         break;
-    case 2:
+    case LICKER_AIM_ZONE_MID_ONLY:
         *arg0 = (*arg0 & 0xE3FFFFFF) | 0x08000000;
         break;
-    case 3:
+    case LICKER_AIM_ZONE_MID_LOW:
         *arg0 = (*arg0 & 0xE3FFFFFF) | 0x0C000000;
         break;
-    case 4:
+    case LICKER_AIM_ZONE_LOW_OR_SHOTGUN:
         if ((u16)(g_game_state.player_weapon_id - 7) < 2U) {
             *arg0 = (*arg0 & 0xE3FFFFFF) | 0x0C000000;
         } else {
             *arg0 = (*arg0 & 0xE3FFFFFF) | 0x04000000;
         }
         break;
-    case 5:
+    case LICKER_AIM_ZONE_NONE:
         *arg0 &= 0xE3FFFFFF;
         break;
     }

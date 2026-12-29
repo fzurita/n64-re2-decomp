@@ -1,6 +1,20 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_248 (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum FmvVblankState {
+    FMV_VBLANK_IDLE = 0,
+    FMV_VBLANK_DISPATCH_BLEND = 1,
+    FMV_VBLANK_SWAP_BUFFER = 2,
+    FMV_VBLANK_HOLD_FIELDS = 3,
+    FMV_VBLANK_WAIT_FRAME = 4
+} FmvVblankState;
+
+typedef enum FmvRspJobKind {
+    FMV_RSP_JOB_YUV2RGB_SYNC = 1,
+    FMV_RSP_JOB_FB_BLEND = 2,
+    FMV_RSP_JOB_ASYNC_COMPLETE = 4
+} FmvRspJobKind;
+
 typedef struct {
     u8 pad0[0x19A3C];
     u32 sys_flags;
@@ -122,11 +136,11 @@ void fmvplay_step_vblank_pipeline(void) {
     g_fmvplay_vblank_state = g_fmvplay_vblank_next_state;
     state = g_fmvplay_vblank_state;
     switch (state) {
-    case 0:
+    case FMV_VBLANK_IDLE:
         g_fmvplay_audio_sync_frame = 0;
         g_fmvplay_hold_fields_rem = 0;
         break;
-    case 1:
+    case FMV_VBLANK_DISPATCH_BLEND:
         while (g_fmvplay_rsp_job_kind != 0) {
         }
         fmvrsp_dispatch_fb_blend(g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index ^ 1], g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]);
@@ -134,13 +148,13 @@ void fmvplay_step_vblank_pipeline(void) {
         g_fmvplay_vblank_next_state = 2;
         g_fmvplay_audio_sync_frame++;
         break;
-    case 2:
+    case FMV_VBLANK_SWAP_BUFFER:
         g_fmvplay_vblank_subcount++;
         g_fmv_ovl_fb_index ^= 1;
         osViSwapBuffer(g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]);
         g_fmvplay_vblank_next_state = 3;
         break;
-    case 3:
+    case FMV_VBLANK_HOLD_FIELDS:
         g_fmvplay_vblank_subcount = 0;
         if (g_fmvplay_hold_fields_rem != 0) {
             if (mpeg_check_skip_button() != 0) {
@@ -156,7 +170,7 @@ void fmvplay_step_vblank_pipeline(void) {
             g_fmvplay_vblank_next_state = 4;
         }
         break;
-    case 4:
+    case FMV_VBLANK_WAIT_FRAME:
         g_fmvplay_vblank_subcount++;
         if (g_fmvplay_frame_ready_flag != 0) {
             g_fmvplay_frame_ready_flag = 0;
@@ -174,14 +188,14 @@ void fmvplay_rsp_done_callback(void) {
     extern volatile u32 g_fmvplay_rsp_job_kind;
 
     switch (g_fmvplay_rsp_job_kind) {
-    case 1:
+    case FMV_RSP_JOB_YUV2RGB_SYNC:
         osSendMesg(&g_fmvplay_rsp_done_mq, 0, 0);
         g_fmvplay_rsp_job_kind = 0;
         break;
-    case 2:
+    case FMV_RSP_JOB_FB_BLEND:
         g_fmvplay_rsp_job_kind = 0;
         break;
-    case 4:
+    case FMV_RSP_JOB_ASYNC_COMPLETE:
         g_fmvplay_rsp_job_kind = 0;
         break;
     }

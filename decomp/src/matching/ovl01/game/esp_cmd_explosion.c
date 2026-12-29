@@ -69,6 +69,19 @@ extern EspPoolSlot g_esp_slot_pool[];
 
 extern u32 actor_rand_u8(void);
 
+enum EspGrenadeExplosionStep {
+    ESP_GRENADE_EXPL_INIT   = 0,
+    ESP_GRENADE_EXPL_WAIT_1 = 1,
+    ESP_GRENADE_EXPL_WAIT_2 = 2,
+    ESP_GRENADE_EXPL_WAIT_3 = 3,
+    ESP_GRENADE_EXPL_FINISH = 4
+};
+
+enum EspFlameExplosionStep {
+    ESP_FLAME_EXPL_DETONATE = 0,
+    ESP_FLAME_EXPL_CLEANUP  = 1
+};
+
 void esp_cmd_grenade_explosion(void) {
     extern void esp_spawn_deferred(u32, s32, void *, s16 *);
     extern void wpn_check_box_hit_enemies(VECTOR *, s16, SVECTOR *, u32);
@@ -83,7 +96,7 @@ void esp_cmd_grenade_explosion(void) {
     u16 off;
 
     switch (g_esp_cur_slot->step) {
-        case 0:
+        case ESP_GRENADE_EXPL_INIT:
             {
                 s32 idx;
                 idx = g_esp_cur_slot->sub_id - 12;
@@ -111,16 +124,16 @@ void esp_cmd_grenade_explosion(void) {
             esp_spawn_deferred((off + 0x1700) | 0x041D0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
             g_esp_cur_slot->step = 1;
             break;
-        case 1:
+        case ESP_GRENADE_EXPL_WAIT_1:
             g_esp_cur_slot->step = 2;
             break;
-        case 2:
+        case ESP_GRENADE_EXPL_WAIT_2:
             g_esp_cur_slot->step = 3;
             break;
-        case 3:
+        case ESP_GRENADE_EXPL_WAIT_3:
             g_esp_cur_slot->step = 4;
             break;
-        case 4:
+        case ESP_GRENADE_EXPL_FINISH:
             if (g_esp_cur_slot->owner_flag == 0xFF) {
                 g_esp_cur_slot->pos_y -= 600;
             }
@@ -149,7 +162,7 @@ void esp_cmd_flame_round_explosion(void) {
     blk = k_esp_explosion_hitboxes;
     obj = g_esp_cur_slot;
     switch (obj->step) {
-    case 0:
+    case ESP_FLAME_EXPL_DETONATE:
         saved.x = obj->world_pos.x;
         saved.y = obj->world_pos.y;
         saved.z = obj->world_pos.z;
@@ -207,7 +220,7 @@ void esp_cmd_flame_round_explosion(void) {
         g_esp_cur_slot->world_pos.y = saved.y;
         g_esp_cur_slot->world_pos.z = saved.z;
         break;
-    case 1:
+    case ESP_FLAME_EXPL_CLEANUP:
         obj->cmd_id = 0;
         obj->active = 0;
         obj->flags = 0;

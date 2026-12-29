@@ -2,6 +2,28 @@
 #include "types.h"
 #include "common.h"
 
+typedef enum EndingSeqPhase {
+    ENDING_SEQ_START_BGM         = 0,
+    ENDING_SEQ_START_CREDITS     = 1,
+    ENDING_SEQ_CREDITS_IDLE      = 2,
+    ENDING_SEQ_WAIT_CREDITS      = 3,
+    ENDING_SEQ_SHOW_RESULTS      = 4,
+    ENDING_SEQ_RESULTS_HOLD      = 5,
+    ENDING_SEQ_WEAPON_UNLOCK     = 6,
+    ENDING_SEQ_SAVE_CLEAR_DATA   = 7,
+    ENDING_SEQ_CHECK_HUNK_UNLOCK = 8,
+    ENDING_SEQ_HUNK_UNLOCK_HOLD  = 9,
+    ENDING_SEQ_HUNK_UNLOCK_SAVE  = 10,
+    ENDING_SEQ_CHECK_TOFU_UNLOCK = 11,
+    ENDING_SEQ_TOFU_UNLOCK_HOLD  = 12,
+    ENDING_SEQ_TOFU_UNLOCK_SAVE  = 13,
+    ENDING_SEQ_CHECK_EX_UNLOCK   = 14,
+    ENDING_SEQ_EX_UNLOCK_HOLD    = 15,
+    ENDING_SEQ_EX_UNLOCK_EXIT    = 16,
+    ENDING_SEQ_EXTRA_START       = 17,
+    ENDING_SEQ_EXTRA_HOLD        = 18
+} EndingSeqPhase;
+
 typedef struct {
     u8 pad0[0x1827C];
     void *room_data;
@@ -431,7 +453,7 @@ void ending_state_sequence(void) {
     u16 sp18;
 
     switch (g_ending_seq_phase) {
-    case 0:
+    case ENDING_SEQ_START_BGM:
         if (g_snd_bgm_fade_state == 0) {
             if (g_game_state.s18000.scenario_flags & 0x40000000) {
                 fmvplay_start_movie(0xE);
@@ -447,16 +469,16 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 1:
+    case ENDING_SEQ_START_CREDITS:
         if (g_ending_phase_timer == 300) {
             ending_run_credits_scroll();
             g_ending_seq_phase = 3;
             g_ending_phase_timer = 0;
         }
         break;
-    case 2:
+    case ENDING_SEQ_CREDITS_IDLE:
         break;
-    case 3:
+    case ENDING_SEQ_WAIT_CREDITS:
         if (!(g_game_state.s18000.game_flags & 0x200)) {
             if (!(g_game_state.s18000.scenario_flags & 0x40000000)) {
                 g_ending_unlock_flags |= 0x800;
@@ -466,7 +488,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 4:
+    case ENDING_SEQ_SHOW_RESULTS:
         if (g_snd_bgm_fade_state == 0) {
             if (!(g_game_state.s18000.scenario_flags & 0x40000000)) {
                 sp18 = 0xFFFF;
@@ -496,7 +518,7 @@ void ending_state_sequence(void) {
             g_ending_seq_substep = 0;
         }
         break;
-    case 5:
+    case ENDING_SEQ_RESULTS_HOLD:
         if (g_game_state.s18000.pad_repeat & 0x800) {
             if (g_ending_phase_timer < 300U) {
                 if (g_ending_seq_substep == 0) {
@@ -545,7 +567,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 6:
+    case ENDING_SEQ_WEAPON_UNLOCK:
         if (g_ending_phase_timer >= 301U && (g_game_state.s18000.pad_repeat & 0x800)) {
             g_ending_phase_timer = 901;
         }
@@ -557,7 +579,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 7:
+    case ENDING_SEQ_SAVE_CLEAR_DATA:
         if (g_snd_bgm_fade_state == 0) {
             if (g_game_state.s18000.scenario_flags & 0x40000000) {
                 s32 id = g_gfx_bg_zbuf_scratch_addr;
@@ -608,7 +630,7 @@ void ending_state_sequence(void) {
             }
         }
         break;
-    case 8:
+    case ENDING_SEQ_CHECK_HUNK_UNLOCK:
         if (g_ending_unlock_flags & 0x100) {
             ending_load_backdrop(2);
             ending_set_fade_level(0, 0, 1, 0);
@@ -622,7 +644,7 @@ void ending_state_sequence(void) {
         g_ending_phase_timer = 0;
         g_ending_seq_substep = 1;
         break;
-    case 9:
+    case ENDING_SEQ_HUNK_UNLOCK_HOLD:
         if ((g_game_state.s18000.pad_repeat & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = 341;
         }
@@ -638,7 +660,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 10:
+    case ENDING_SEQ_HUNK_UNLOCK_SAVE:
         if (g_ending_phase_timer == 60) {
             g_save_slot_summary_buf = g_ending_clear_data_snapshot;
             g_game_state.s18000.game_flags |= 8;
@@ -651,7 +673,7 @@ void ending_state_sequence(void) {
             g_game_state.s18000.game_flags &= ~8;
         }
         break;
-    case 11:
+    case ENDING_SEQ_CHECK_TOFU_UNLOCK:
         if (g_ending_unlock_flags & 0x200) {
             ending_load_backdrop(4);
             ending_set_fade_level(0, 0, 1, 0);
@@ -665,7 +687,7 @@ void ending_state_sequence(void) {
         g_ending_phase_timer = 0;
         g_ending_seq_substep = 1;
         break;
-    case 12:
+    case ENDING_SEQ_TOFU_UNLOCK_HOLD:
         if ((g_game_state.s18000.pad_repeat & 0x800) && g_ending_phase_timer >= 181U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = 341;
         }
@@ -682,7 +704,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 13:
+    case ENDING_SEQ_TOFU_UNLOCK_SAVE:
         if (g_ending_phase_timer == 60) {
             g_save_slot_summary_buf = g_ending_clear_data_snapshot;
             g_game_state.s18000.game_flags |= 9;
@@ -696,7 +718,7 @@ void ending_state_sequence(void) {
             g_game_state.s18000.game_flags &= ~1;
         }
         break;
-    case 14:
+    case ENDING_SEQ_CHECK_EX_UNLOCK:
         if (g_ending_unlock_flags & 0x400) {
             ending_load_backdrop(3);
             ending_set_fade_level(0, 0, 1, 0);
@@ -710,7 +732,7 @@ void ending_state_sequence(void) {
             ending_exit_to_title();
         }
         break;
-    case 15:
+    case ENDING_SEQ_EX_UNLOCK_HOLD:
         if (g_ending_phase_timer == 40 && g_ending_seq_substep == 0) {
             ending_set_label_flags(0x08000000, 5, 0);
         }
@@ -732,13 +754,13 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 16:
+    case ENDING_SEQ_EX_UNLOCK_EXIT:
         if (g_ending_phase_timer == 30) {
             ending_set_label_flags(0x50000000, 0, 0);
             ending_exit_to_title();
         }
         break;
-    case 17:
+    case ENDING_SEQ_EXTRA_START:
         if (g_snd_bgm_fade_state == 0) {
             sp18 = 0x30FF;
             g_bgm_room_track_pair_ptr = &sp18;
@@ -753,7 +775,7 @@ void ending_state_sequence(void) {
             g_ending_phase_timer = 0;
         }
         break;
-    case 18:
+    case ENDING_SEQ_EXTRA_HOLD:
         if (g_ending_phase_timer == 180) {
             ending_set_label_flags(1, 5, 0);
         }

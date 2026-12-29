@@ -414,8 +414,18 @@ void larva_init(LarvaInitActor *actor, s32 arg1, s32 arg2) {
         }
         sw_id = actor->spawn_type;
         actor->flags = flags;
+        {
+        enum LarvaSpawnType {
+            LARVA_SPAWN_WALL_POS_Z      = 0x2003,
+            LARVA_SPAWN_WALL_POS_X      = 0x2004,
+            LARVA_SPAWN_WALL_NEG_Z      = 0x2005,
+            LARVA_SPAWN_WALL_NEG_X      = 0x2006,
+            LARVA_SPAWN_WALL_FLAGGED    = 0x2008,
+            LARVA_SPAWN_CEILING_DROP    = 0x6001,
+            LARVA_SPAWN_CEILING_SPAWNER = 0x6002
+        };
         switch (sw_id) {
-    case 0x6001:
+    case LARVA_SPAWN_CEILING_DROP:
         {
             u16 a = actor->vel_x;
             u16 b = actor->vel_z;
@@ -427,29 +437,30 @@ void larva_init(LarvaInitActor *actor, s32 arg1, s32 arg2) {
             if (((u32)actor << 2) & 1U) actor->rot_save_z = b;
         }
         goto set_y;
-    case 0x6002:
+    case LARVA_SPAWN_CEILING_SPAWNER:
         actor->flags = flags | 0x80400;
         p->fields.spawn_limit = k_larva_spawn_limit_tbl[em_util_find_active_by_type(actor, 0, 0x3A, 0)];
         break;
-    case 0x2003:
+    case LARVA_SPAWN_WALL_POS_Z:
         larva_init_wall_pose(actor, (actor_rand_u8() & 0xFF) * 0x10, 0, 0x400);
         break;
-    case 0x2004:
+    case LARVA_SPAWN_WALL_POS_X:
         larva_init_wall_pose(actor, 0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
         break;
-    case 0x2005:
+    case LARVA_SPAWN_WALL_NEG_Z:
         larva_init_wall_pose(actor, (actor_rand_u8() & 0xFF) * 0x10, 0, -0x400);
         break;
-    case 0x2006:
+    case LARVA_SPAWN_WALL_NEG_X:
         larva_init_wall_pose(actor, -0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
         break;
-    case 0x2008:
+    case LARVA_SPAWN_WALL_FLAGGED:
         actor->sub.fields.wall_mode = 1;
     default:
     set_y:
         actor->rot_y = (actor_rand_u8() & 0xFF) * 0x10;
         break;
     }
+        }
     }
     actor->vel_x = 0;
     actor->vel_y = 0;
@@ -499,6 +510,12 @@ void larva_crawl_or_spit(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
+enum LarvaCrawlStep {
+    LARVA_CRAWL_INIT        = 0,
+    LARVA_CRAWL_DIRECT_TURN = 1,
+    LARVA_CRAWL_PATH_FOLLOW = 2
+};
+
 void larva_crawl_chase(LarvaCrawlActor *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
@@ -512,11 +529,11 @@ void larva_crawl_chase(LarvaCrawlActor *arg0, s32 arg1, s32 arg2) {
     pos.vx = g_player_actor.pos_x;
     pos.vz = g_player_actor.pos_z;
     switch (arg0->sub_state.bytes.step) {
-    case 0:
+    case LARVA_CRAWL_INIT:
         arg0->sub_state.bytes.step = 1;
         arg0->vel_x = 2;
         arg0->turn_timer = (actor_rand_u8() + 1) & 7;
-    case 1:
+    case LARVA_CRAWL_DIRECT_TURN:
         if (arg0->turn_timer == 0) {
             turn = actor_calc_turn_step_xz(arg0, pos.vx, pos.vz, 2);
             arg0->turn_timer = 4;
@@ -524,7 +541,7 @@ void larva_crawl_chase(LarvaCrawlActor *arg0, s32 arg1, s32 arg2) {
             turn = 0;
         }
         break;
-    case 2:
+    case LARVA_CRAWL_PATH_FOLLOW:
         pos.vy = 0;
         blk_path_update_enemy_route(arg0, &pos, 0, 0);
         turn = actor_calc_turn_step_xz(arg0, arg0->dest_x, arg0->dest_z, 2);
@@ -550,6 +567,13 @@ void larva_crawl_chase(LarvaCrawlActor *arg0, s32 arg1, s32 arg2) {
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
 }
 
+enum LarvaSpitStep {
+    LARVA_SPIT_WINDUP_INIT     = 0,
+    LARVA_SPIT_WINDUP_WAIT     = 1,
+    LARVA_SPIT_EMIT_PROJECTILE = 2,
+    LARVA_SPIT_RECOVER         = 3
+};
+
 void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
 
@@ -561,12 +585,12 @@ void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {
-    case 0:
+    case LARVA_SPIT_WINDUP_INIT:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01003F00;
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x1EU;
 
-    case 1:
+    case LARVA_SPIT_WINDUP_WAIT:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
@@ -575,7 +599,7 @@ void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
             return;
         }
         return;
-    case 2:
+    case LARVA_SPIT_EMIT_PROJECTILE:
         p = (*(s32 *)((s8 *)(arg0) + (0x234)));
         (*(u8 *)((s8 *)(arg0) + (7))) = 3U;
         sv1.vx = 0;
@@ -588,7 +612,7 @@ void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3F00;
         sndmgr_queue_actor_sfx(0, arg0);
 
-    case 3:
+    case LARVA_SPIT_RECOVER:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         if ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0) {
             (*(s16 *)((s8 *)(arg0) + (6))) = 0;
@@ -819,6 +843,12 @@ void larva_attack_noop(void) {
 
 }
 
+enum LarvaCorpseFadeStep {
+    LARVA_FADE_INIT        = 0,
+    LARVA_FADE_WAIT_DELAY  = 1,
+    LARVA_FADE_SHRINK_FREE = 2
+};
+
 void larva_corpse_fade(LarvaFadeActor *arg0) {
     extern LarvaFadeGameState g_game_state;
 
@@ -826,10 +856,10 @@ void larva_corpse_fade(LarvaFadeActor *arg0) {
     u32 i;
 
     switch (arg0->sub_state) {
-    case 0:
+    case LARVA_FADE_INIT:
         arg0->sub_state = 1;
         arg0->fade_timer = k_larva_corpse_fade_delay_tbl[arg0->sub_mode - 1];
-    case 1:
+    case LARVA_FADE_WAIT_DELAY:
         if (g_game_state.system_flags >= 0) {
             if (--arg0->fade_timer == 0) {
                 arg0->sub_state = 2;
@@ -837,7 +867,7 @@ void larva_corpse_fade(LarvaFadeActor *arg0) {
             }
         }
         break;
-    case 2:
+    case LARVA_FADE_SHRINK_FREE:
         if (g_game_state.system_flags >= 0) {
             for (i = 0; i < 3; i++) {
                 LarvaFadePart *p = (LarvaFadePart *)(arg0->part_base + i * 0x178);

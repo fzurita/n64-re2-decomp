@@ -1,5 +1,56 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_197 (67 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_enums.h"
+
+enum ScdOwnerKind {
+    SCD_OWNER_WORLD   = 0,
+    SCD_OWNER_PLAYER  = 1,
+    SCD_OWNER_PARTNER = 2,
+    SCD_OWNER_ENEMY   = 3,
+    SCD_OWNER_OMODEL  = 4
+};
+
+enum ScdPartOwnerKind {
+    SCD_PART_OWNER_PLAYER  = 0,
+    SCD_PART_OWNER_PARTNER = 1,
+    SCD_PART_OWNER_ENEMY   = 2
+};
+
+enum ScdPlcDestAction {
+    SCD_PLC_ACT_WALK      = 4,
+    SCD_PLC_ACT_RUN       = 5,
+    SCD_PLC_ACT_WALK_BACK = 7,
+    SCD_PLC_ACT_LIMP_BACK = 8,
+    SCD_PLC_ACT_LIMP      = 9,
+    SCD_PLC_ACT_WALK_ALT  = 18
+};
+
+enum ScdPlcNeckMode {
+    SCD_NECK_TRACK_POS   = 0,
+    SCD_NECK_TRACK_ANGLE = 1,
+    SCD_NECK_LOOK_DIR    = 2,
+    SCD_NECK_LOOK_POS    = 3,
+    SCD_NECK_LOCK_ANGLE  = 4,
+    SCD_NECK_TRACK_ACTOR = 5,
+    SCD_NECK_RESET       = 6
+};
+
+enum ScdPlcFlgOp {
+    SCD_PLC_FLG_OR  = 0,
+    SCD_PLC_FLG_SET = 1,
+    SCD_PLC_FLG_XOR = 2
+};
+
+enum ScdPlcRotAxis {
+    SCD_PLC_ROT_SPEED_X = 0,
+    SCD_PLC_ROT_SPEED_Y = 1
+};
+
+enum ScdLightAxis {
+    SCD_LIGHT_AXIS_X = 11,
+    SCD_LIGHT_AXIS_Y = 12,
+    SCD_LIGHT_AXIS_Z = 13
+};
 
 typedef struct {
     u8 opcode;
@@ -940,19 +991,19 @@ s32 scd_op_se_on(ScdSeOnCtx *arg0) {
     a3 = cmd->bank_id;
     a2 = cmd->sfx_vol;
     switch ((u32)a1 >> 8) {
-    case 0:
+    case SCD_OWNER_WORLD:
         z = y = x = 0;
         goto set_pos;
-    case 1:
+    case SCD_OWNER_PLAYER:
         ent = g_game_state.ptrs[0];
         break;
-    case 2:
+    case SCD_OWNER_PARTNER:
         ent = g_game_state.ptrs[1];
         break;
-    case 3:
+    case SCD_OWNER_ENEMY:
         ent = g_game_state.ptrs[(a1 & 0xFF) + 2];
         break;
-    case 4:
+    case SCD_OWNER_OMODEL:
         ent = &g_omodel_array[a1 & 0xFF];
         break;
     }
@@ -1107,26 +1158,26 @@ void *scd_resolve_parent_matrix(s8 arg0, s8 arg1) {
 
     if ((arg0 & 0x80) == 0) {
         switch (arg0) {
-        case 0:
+        case SCD_OWNER_WORLD:
             return k_gte_identity_mtx;
-        case 1:
+        case SCD_OWNER_PLAYER:
             return g_game_state.actor_ptrs[0]->rot_mat;
-        case 2:
+        case SCD_OWNER_PARTNER:
             return g_game_state.actor_ptrs[1]->rot_mat;
-        case 3:
+        case SCD_OWNER_ENEMY:
             return g_game_state.actor_ptrs[arg1 + 2]->rot_mat;
-        case 4:
+        case SCD_OWNER_OMODEL:
             return &g_omodel_matrix_slots[arg1];
         }
     } else {
         switch ((arg0 & 0x60) >> 5) {
-        case 0:
+        case SCD_PART_OWNER_PLAYER:
             w = g_game_state.actor_ptrs[0];
             break;
-        case 1:
+        case SCD_PART_OWNER_PARTNER:
             w = g_game_state.actor_ptrs[1];
             break;
-        case 2:
+        case SCD_PART_OWNER_ENEMY:
             w = g_game_state.actor_ptrs[arg1 + 2];
             break;
         }
@@ -1163,39 +1214,39 @@ s32 scd_op_plc_dest(ScdPlcDestCtx *arg0) {
     }
     if (a3 < 16) {
         switch (a1) {
-        case 4:
-        case 18:
+        case SCD_PLC_ACT_WALK:
+        case SCD_PLC_ACT_WALK_ALT:
             a2->move_spd_x = k_scd_plc_walk_speed_table[a3 + 16].b;
             break;
-        case 5:
+        case SCD_PLC_ACT_RUN:
             a2->move_spd_x = k_scd_plc_run_speed_table[a3 + 16].b;
             break;
-        case 7:
+        case SCD_PLC_ACT_WALK_BACK:
             a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 + 16].b;
             break;
-        case 8:
+        case SCD_PLC_ACT_LIMP_BACK:
             a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 + 16].b;
             break;
-        case 9:
+        case SCD_PLC_ACT_LIMP:
             a2->move_spd_x = k_scd_plc_limp_speed_table[a3 + 16].b;
             break;
         }
     } else {
         switch (a1) {
-        case 4:
-        case 18:
+        case SCD_PLC_ACT_WALK:
+        case SCD_PLC_ACT_WALK_ALT:
             a2->move_spd_x = k_scd_plc_walk_speed_table[a3 - 64].b;
             break;
-        case 5:
+        case SCD_PLC_ACT_RUN:
             a2->move_spd_x = k_scd_plc_run_speed_table[a3 - 64].b;
             break;
-        case 7:
+        case SCD_PLC_ACT_WALK_BACK:
             a2->move_spd_x = k_scd_plc_walk_back_speed_table[a3 - 64].b;
             break;
-        case 8:
+        case SCD_PLC_ACT_LIMP_BACK:
             a2->move_spd_x = k_scd_plc_limp_back_speed_table[a3 - 64].b;
             break;
-        case 9:
+        case SCD_PLC_ACT_LIMP:
             a2->move_spd_x = k_scd_plc_limp_speed_table[a3 - 64].b;
             break;
         }
@@ -1247,23 +1298,23 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *arg0) {
     tgt_z = cmd->tgt_z;
     spd_pair = cmd->spd_pair;
     switch (mode) {
-    case 0:
+    case SCD_NECK_TRACK_POS:
         obj->ik_flg |= 0x12;
         break;
-    case 2:
+    case SCD_NECK_LOOK_DIR:
         obj->ik_flg |= 8;
         break;
-    case 3:
+    case SCD_NECK_LOOK_POS:
         obj->ik_flg |= 0x2A;
         break;
-    case 4:
+    case SCD_NECK_LOCK_ANGLE:
         obj->ik_flg |= 0x58;
         break;
-    case 1:
-    case 5:
+    case SCD_NECK_TRACK_ANGLE:
+    case SCD_NECK_TRACK_ACTOR:
         obj->ik_flg |= 4;
         break;
-    case 6:
+    case SCD_NECK_RESET:
         obj->ik_flg = 0;
         break;
     }
@@ -1272,10 +1323,10 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *arg0) {
     obj->neck_z = tgt_z;
     if (mode == 5) {
         switch (obj->neck_x) {
-        case 1:
+        case SCD_OWNER_PLAYER:
             obj->neck_x = 0;
             break;
-        case 2:
+        case SCD_OWNER_PARTNER:
             obj->neck_x = 1;
             break;
         default:
@@ -1332,13 +1383,13 @@ s32 scd_op_plc_flg(ScdPlcFlgCtx *arg0) {
     u16 val = *(u16 *)(p + 2);
 
     switch (op) {
-    case 0:
+    case SCD_PLC_FLG_OR:
         arg0->target->plc_flags |= val;
         break;
-    case 1:
+    case SCD_PLC_FLG_SET:
         arg0->target->plc_flags = val;
         break;
-    case 2:
+    case SCD_PLC_FLG_XOR:
         arg0->target->plc_flags ^= val;
         break;
     }
@@ -1353,10 +1404,10 @@ s32 scd_op_plc_rot(void *arg0) {
     temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
     temp_v1 = (*(u8 *)((s8 *)(temp_a1) + (1)));
     switch (temp_v1) {                              
-    case 0:
+    case SCD_PLC_ROT_SPEED_X:
         (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x270))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (2)));
         break;
-    case 1:
+    case SCD_PLC_ROT_SPEED_Y:
         (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x272))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (2)));
         break;
     }
@@ -1700,19 +1751,19 @@ s32 scd_op_item_num_ck(ScdItemNumCkCtx *arg0) {
     op = p[1];
     imm = p[2];
     switch (op) {
-    case 0:
+    case SCD_CMP_EQ:
         return val == imm;
-    case 1:
+    case SCD_CMP_GT:
         return val > imm;
-    case 2:
+    case SCD_CMP_GE:
         return val >= imm;
-    case 3:
+    case SCD_CMP_LT:
         return val < imm;
-    case 4:
+    case SCD_CMP_LE:
         return val <= imm;
-    case 5:
+    case SCD_CMP_NE:
         return val != imm;
-    case 6:
+    case SCD_CMP_AND:
         return (val & imm) != 0;
     }
     return 1;
@@ -1801,13 +1852,13 @@ s32 scd_op_kage_set(ScdKageSetCtx *arg0) {
     u32 a1, a3, a2;
 
     switch (arg0->pc->actor_kind) {
-    case 1:
+    case SCD_OWNER_PLAYER:
         s0 = g_game_state.actor_ptrs[0]->shadow_slot;
         break;
-    case 2:
+    case SCD_OWNER_PARTNER:
         s0 = g_game_state.actor_ptrs[1]->shadow_slot;
         break;
-    case 3:
+    case SCD_OWNER_ENEMY:
         s0 = g_game_state.actor_ptrs[arg0->pc->actor_idx + 2]->shadow_slot;
         break;
     }
@@ -1834,13 +1885,13 @@ s32 scd_op_light_pos_set(ScdLightPosCtx *arg0) {
     ScdLightCutEntry *r = (ScdLightCutEntry *)g_game_state.rdt_hdr->light_cuts;
     ScdLightPosVec *dst = &r[g_game_state.cur_cut_no].e[cmd->light_idx];
     switch (cmd->axis) {
-    case 11:
+    case SCD_LIGHT_AXIS_X:
         dst->x = cmd->coord;
         break;
-    case 12:
+    case SCD_LIGHT_AXIS_Y:
         dst->y = cmd->coord;
         break;
-    case 13:
+    case SCD_LIGHT_AXIS_Z:
         dst->z = cmd->coord;
         break;
     }
@@ -1877,13 +1928,13 @@ s32 scd_op_light_pos_set2(ScdLightPos2Ctx *arg0) {
     ScdLightPos2Vec *tri = &g_game_state.rdt_hdr->light_cuts[cmd->cut_idx].tris[cmd->light_idx];
 
     switch (cmd->axis) {
-    case 11:
+    case SCD_LIGHT_AXIS_X:
         tri->x = cmd->coord;
         break;
-    case 12:
+    case SCD_LIGHT_AXIS_Y:
         tri->y = cmd->coord;
         break;
-    case 13:
+    case SCD_LIGHT_AXIS_Z:
         tri->z = cmd->coord;
         break;
     }

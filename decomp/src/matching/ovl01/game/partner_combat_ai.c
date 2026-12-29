@@ -1,6 +1,17 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_212 (15 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef enum PartnerGunDrawStep {
+    PARTNER_DRAW_INIT = 0,
+    PARTNER_DRAW_ANIMATE = 1,
+    PARTNER_DRAW_DONE = 2
+} PartnerGunDrawStep;
+
+typedef enum PartnerGunTrackStep {
+    PARTNER_TRACK_INIT = 0,
+    PARTNER_TRACK_TURN = 1
+} PartnerGunTrackStep;
+
 typedef struct PartnerDrawWork PartnerDrawWork;
 struct PartnerDrawWork {
     u8 pad0[6];
@@ -158,7 +169,7 @@ void partner_gun_draw_weapon(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
     extern u8 skelanim_step_euler_keyframe(PartnerDrawWork *, s32, s32, s32);
 
     switch (arg0->u06.b.sub_step) {
-    case 0:
+    case PARTNER_DRAW_INIT:
         arg0->u1e8.anim_state = 0x09000700;
         arg0->combat_flags |= 0x12;
         arg0->u06.b.sub_step = 1;
@@ -167,13 +178,13 @@ void partner_gun_draw_weapon(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
         if (arg0->water_depth != 0 && arg0->water_depth < arg0->foot_height) {
             wpn_spawn_water_splash_ring(arg0);
         }
-    case 1:
+    case PARTNER_DRAW_ANIMATE:
         if (arg0->target_actor != arg0) {
             actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0xD8);
         }
         arg0->u06.b.sub_step += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
-    case 2:
+    case PARTNER_DRAW_DONE:
         arg0->u06.sub_state_word = 0x100;
         arg0->u1e8.b.anim_speed = 7;
         break;
@@ -330,11 +341,11 @@ void partner_gun_track_target_yaw(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
     switch (temp_v1) {                              
-    case 0:
+    case PARTNER_TRACK_INIT:
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x09030F00;
         
-    case 1:
+    case PARTNER_TRACK_TURN:
         temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
         actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_s0) + (0x28))), (*(s32 *)((s8 *)(temp_s0) + (0x30))), 0xD8);
         if (actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(temp_s0) + (0x28))), (*(s32 *)((s8 *)(temp_s0) + (0x30))), 0x10) == 0) {
