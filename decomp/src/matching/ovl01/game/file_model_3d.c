@@ -1,4 +1,4 @@
-/* @rodata_f32 0x3f800000=D_800ba244 0x42f00000=D_800ba248 */
+/* @rodata_f32 0x3f800000=k_filemdl_one_f32 0x42f00000=k_filemdl_scale_120_f32 */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -74,14 +74,14 @@ extern void gte_apply_matrix_asm(void *, void *, void *);
 extern void camutil_noop_d(void *);
 extern void t64rq_enqueue_static_model(void *);
 
-extern Vec3s D_800ba23c;
-extern Mat32 D_800e9028;
-extern s16 D_800e905c[3][3];
-extern s16 D_800e907c[3][3];
-extern Menu99 D_8012bf98;
+extern Vec3s k_filemdl_default_rot;
+extern Mat32 k_gte_identity_mtx;
+extern s16 g_gte_light_dir_mtx[3][3];
+extern s16 g_gte_light_col_mtx[3][3];
+extern Menu99 g_stat_work;
 
 void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
-    Mat32 sp10 = D_800e9028;
+    Mat32 sp10 = k_gte_identity_mtx;
     Mat32 sp30;
     Vec3s sp50;
     Vec3s sp58;
@@ -116,7 +116,7 @@ void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
         sp58.z = 0;
         gte_rot_matrix_yxz(&sp58, &sp10);
         gte_apply_matrix_asm(&sp10, &sp50, sp60);
-        sp70 = D_800ba23c;
+        sp70 = k_filemdl_default_rot;
         idx = arg2;
         if ((u32)arg2 >= 8U) {
             idx = arg2 - 8;
@@ -134,7 +134,7 @@ void filemdl_transform_and_submit(Obj990D4 *arg0, s32 arg1, s32 arg2) {
         }
         arg0->f20 = sp50.z + sp70.z;
     } else {
-        Menu99 *m = &D_8012bf98;
+        Menu99 *m = &g_stat_work;
         s32 ang;
         sp58.x = 0;
         sp58.y = 0;
@@ -191,13 +191,13 @@ do_neg:
             break;
         }
         for (j = 0; j < 3; j++) {
-            lights->l[i].dir[j] = (u16)D_800e905c[j][i] >> 8;
-            lights->l[i].col[j] = (u16)D_800e907c[j][i] >> 4;
-            lights->l[i].colc[j] = (u16)D_800e907c[j][i] >> 4;
+            lights->l[i].dir[j] = (u16)g_gte_light_dir_mtx[j][i] >> 8;
+            lights->l[i].col[j] = (u16)g_gte_light_col_mtx[j][i] >> 4;
+            lights->l[i].colc[j] = (u16)g_gte_light_col_mtx[j][i] >> 4;
         }
-        fx = (f32)D_800e905c[0][i];
-        fy = (f32)D_800e905c[1][i];
-        fz = (f32)D_800e905c[2][i];
+        fx = (f32)g_gte_light_dir_mtx[0][i];
+        fy = (f32)g_gte_light_dir_mtx[1][i];
+        fz = (f32)g_gte_light_dir_mtx[2][i];
         scale = sqrtf(fx * fx + fy * fy + fz * fz);
         if (scale > 1.0f) {
             scale = 120.0f / scale;

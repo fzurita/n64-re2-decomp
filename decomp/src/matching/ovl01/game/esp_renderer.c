@@ -161,11 +161,11 @@ typedef struct {
     u8 raw[0x1C];
 } Entry124128;
 
-extern Mat8457C D_800e9134;
-extern Mat8457C D_800e9154;
-extern Slot8457C D_800ebda8[96];
-extern Slot8457C D_800eec28[];
-extern u8 D_80120524[];
+extern Mat8457C g_cam_view_mtx;
+extern Mat8457C g_cam_mirror_view_mtx;
+extern Slot8457C g_esp_slot_pool[96];
+extern Slot8457C g_esprnd_work_slots_base[];
+extern u8 g_esprnd_quad_pool_half_end[];
 
 extern void gte_rot_matrix_yxz(s32 *, Mat8457C *);
 extern void gte_comp_matrix_asm(Mat8457C *, Mat8457C *, Mat8457C *);
@@ -185,24 +185,24 @@ u16 esprnd_emit_billboard_quads(Poly84A84 *arg0, Obj84A84 *arg1, u32 arg2, s32 a
 void esprnd_emit_oriented_quads(Arg84E04 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 
 void esprnd_render_if_enabled(void) {
-    extern S84510 D_800c76b0;
+    extern S84510 g_game_state;
 
     s32 pad[2];
     (void)pad;
-    if (!(D_800c76b0.f19a80 & 0x80000) || (D_800c76b0.f19a3c & 0x04000100) != 0x04000000) {
+    if (!(g_game_state.f19a80 & 0x80000) || (g_game_state.f19a3c & 0x04000100) != 0x04000000) {
         esprnd_build_all_effects();
     }
 }
 
 void esprnd_reset_quad_cursor(void) {
-    extern Unk8456c D_8011c924;
+    extern Unk8456c g_esprnd_quad_pool_buf;
 
-    D_8011c924.ptr = &D_8011c924;
+    g_esprnd_quad_pool_buf.ptr = &g_esprnd_quad_pool_buf;
 }
 
 s32 esprnd_build_all_effects(void) {
-    extern Sys8457C D_800c76b0;
-    extern Buf8457C D_8011c924;
+    extern Sys8457C g_game_state;
+    extern Buf8457C g_esprnd_quad_pool_buf;
 
     Mat8457C m1;
     Mat8457C m2;
@@ -221,17 +221,17 @@ s32 esprnd_build_all_effects(void) {
     s32 mode, a2, a6;
 
     prim_reset_rdp_cache();
-    g = &D_800c76b0;
-    dst = (u8 *)&D_8011c924;
+    g = &g_game_state;
+    dst = (u8 *)&g_esprnd_quad_pool_buf;
     {
         u8 *cam = (u8 *)g->f1827C;
-        sp98 = ((CamData8457C *)(cam + (D_800c76b0.f215FC << 5)))->f6A >> 7;
+        sp98 = ((CamData8457C *)(cam + (g_game_state.f215FC << 5)))->f6A >> 7;
     }
-    p = D_800eec28;
+    p = g_esprnd_work_slots_base;
     sp90 = g->f18290;
-    mat0 = &D_800e9134;
-    mat1 = &D_800e9154;
-    end_buf = D_80120524;
+    mat0 = &g_cam_view_mtx;
+    mat1 = &g_cam_mirror_view_mtx;
+    end_buf = g_esprnd_quad_pool_half_end;
     gte_set_rot_matrix(mat0);
     gte_set_trans_matrix(mat0);
 loop:
@@ -266,13 +266,13 @@ loop:
                         gte_comp_matrix_asm(mat0, &m3, &m1);
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
-                        if (D_800c76b0.f19A5C & 0x10000) {
+                        if (g_game_state.f19A5C & 0x10000) {
                             if ((u32)(cnt * 0x50) + (u32)dst < (u32)end_buf) {
                                 esprnd_emit_oriented_quads(p, a2, cnt, sp98, sp94, mode, a6);
                                 pos2.x = p->f34;
                                 pos2.y = p->f36;
                                 pos2.z = p->f38;
-                                if (mirror_is_point_visible(g->f1827C->f24 + (D_800c76b0.f215FC << 5), g->f19A41, &pos2) != 0) {
+                                if (mirror_is_point_visible(g->f1827C->f24 + (g_game_state.f215FC << 5), g->f19A41, &pos2) != 0) {
                                     gte_comp_matrix_asm(mat1, &m3, &m1);
                                     gte_set_rot_matrix(&m1);
                                     gte_set_trans_matrix(&m1);
@@ -295,7 +295,7 @@ loop:
                             gte_set_trans_matrix(mat0);
                             sp9C = 0;
                         }
-                        if (D_800c76b0.f19A5C & 0x10000) {
+                        if (g_game_state.f19A5C & 0x10000) {
                             s32 sz = cnt * 0x28;
                             u8 *next = dst + sz;
                             if (next + sz < end_buf) {
@@ -305,7 +305,7 @@ loop:
                                 pos2.x = p->f34;
                                 pos2.y = p->f36;
                                 pos2.z = p->f38;
-                                if (mirror_is_point_visible(g->f1827C->f24 + (D_800c76b0.f215FC << 5), g->f19A41, &pos2) != 0) {
+                                if (mirror_is_point_visible(g->f1827C->f24 + (g_game_state.f215FC << 5), g->f19A41, &pos2) != 0) {
                                     gte_set_rot_matrix(mat1);
                                     gte_set_trans_matrix(mat1);
                                     if (esprnd_emit_billboard_quads(dst, p, a2, cnt, sp98, sp94, mode, a6) != 0) {
@@ -329,19 +329,19 @@ loop:
             }
         }
     }
-    if (p != D_800ebda8) {
+    if (p != g_esp_slot_pool) {
         goto loop;
     }
-    D_8011c924.f7800 = dst;
-    D_800c76b0.f18204 = prim_draw_ft4_batch_sorted(D_800c76b0.f18204, &D_8011c924, dst);
-    return D_800c76b0.f18204;
+    g_esprnd_quad_pool_buf.f7800 = dst;
+    g_game_state.f18204 = prim_draw_ft4_batch_sorted(g_game_state.f18204, &g_esprnd_quad_pool_buf, dst);
+    return g_game_state.f18204;
 }
 
 u16 esprnd_emit_billboard_quads(Poly84A84 *arg0, Obj84A84 *arg1, u32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     extern void gte_rot_trans_pers(void *);
     extern void gte_read_sxy_packed(s32 *);
-    extern TblC860 D_8011c860[];
-    extern Tex4128 D_80124128[];
+    extern TblC860 k_esprnd_tex_clut_table[];
+    extern Tex4128 g_esprnd_tex_descriptors[];
 
     struct { s32 a; s32 b; } sp;
     u32 w_scaled;
@@ -421,7 +421,7 @@ u16 esprnd_emit_billboard_quads(Poly84A84 *arg0, Obj84A84 *arg1, u32 arg2, s32 a
     } else if (id == 0x1A && sub == 9) {
         code = 0x10;
     } else {
-        code = D_8011c860[id].f_0x2;
+        code = k_esprnd_tex_clut_table[id].f_0x2;
     }
 
 loop:
@@ -459,7 +459,7 @@ loop:
         sp.b = u0;
         v0 = p[1];
         p += 4;
-        arg0->f_0x24 = &D_80124128[id];
+        arg0->f_0x24 = &g_esprnd_tex_descriptors[id];
         { u32 s8 = sp1C << 8; v0 <<= 16; do { tmp2 = v0 + s8; } while (0); }
         {
             u32 c8 = u0 | v0 | flags;
@@ -490,12 +490,12 @@ loop:
 }
 
 void esprnd_emit_oriented_quads(Arg84E04 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern G800c76b0 D_800c76b0;
+    extern G800c76b0 g_game_state;
 
     extern void gte_rot_trans_pers(SVECTOR *);
     extern void gte_read_sxy_packed(void *);
-    extern Entry11c860 D_8011c860[];
-    extern Entry124128 D_80124128[];
+    extern Entry11c860 k_esprnd_tex_clut_table[];
+    extern Entry124128 g_esprnd_tex_descriptors[];
 
     QuadPkt pkt;
     SVECTOR v[4];
@@ -519,7 +519,7 @@ void esprnd_emit_oriented_quads(Arg84E04 *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         tpage -= 0x20;
         tpage &= 0x60;
         ty = ((s32)c * arg0->f06) >> 12;
-        clut.s = D_8011c860[arg0->f1C].f2;
+        clut.s = k_esprnd_tex_clut_table[arg0->f1C].f2;
         sx = tx;
         dx = (u32)(arg1 * tx) >> 12;
         v[0].vz = 0;
@@ -571,10 +571,10 @@ loop:
         pp->tag = arg5 | ~0xFF;
         ((s16 *)&pp->uv2)[1] = z;
         gte_read_sxy3_packed(&pp->xy1, &pp->xy2, &pp->xy3);
-        pp->tex = &D_80124128[arg0->f1C];
+        pp->tex = &g_esprnd_tex_descriptors[arg0->f1C];
         ((s16 *)&pp->uv3)[1] = 1;
         ((u8 *)&pp->tag)[3] = clut.b[1];
-        D_800c76b0.f18204 = prim_draw_poly_ft4_quad(D_800c76b0.f18204, pp, 0);
+        g_game_state.f18204 = prim_draw_poly_ft4_quad(g_game_state.f18204, pp, 0);
         p++;
         if (--arg2 != 0) {
             goto loop;
@@ -583,12 +583,12 @@ loop:
 }
 
 void esprnd_init_quad_pool(void) {
-    extern s32 D_8011c924;
+    extern s32 g_esprnd_quad_pool_buf;
 
     s32 *var_v0;
     s32 var_v1;
 
-    var_v0 = &D_8011c924;
+    var_v0 = &g_esprnd_quad_pool_buf;
     var_v1 = 0x300;
     do {
         (*(s16 *)((s8 *)(var_v0) + (0x22))) = 0;

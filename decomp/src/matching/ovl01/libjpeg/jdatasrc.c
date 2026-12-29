@@ -22,7 +22,7 @@ typedef struct CInfo28f04 {
     Sub28f04 *f14;
 } CInfo28f04;
 
-extern s32 D_800b6b30;
+extern s32 k_str_jpeg_src_empty_tag;
 
 extern s32 rom_archive_load_entry();
 extern void jpeg_resync_to_restart(void);
@@ -36,7 +36,7 @@ s32 jdatasrc_fill_input_buffer(void *arg0) {
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x14)));
-    var_a0 = rom_archive_load_entry((*(s32 *)((s8 *)(temp_s0) + (0x1C))), (*(s32 **)((s8 *)(temp_s0) + (0x20))), 0, &D_800b6b30);
+    var_a0 = rom_archive_load_entry((*(s32 *)((s8 *)(temp_s0) + (0x1C))), (*(s32 **)((s8 *)(temp_s0) + (0x20))), 0, &k_str_jpeg_src_empty_tag);
     if (var_a0 == 0) {
         if ((*(s32 *)((s8 *)(temp_s0) + (0x24))) != 0) {
             (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x24;

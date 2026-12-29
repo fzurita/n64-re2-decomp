@@ -31,11 +31,11 @@ typedef struct S9c1e0 {
     u8 f14[0x60];
 } S9c1e0;
 
-extern Unk9be80 D_800c76b0;
-extern s32 D_80132140;
-extern s32 D_80132158;
-extern s32 D_8013215c;
-extern S9c1e0 *D_8001290c;
+extern Unk9be80 g_game_state;
+extern s32 g_sram_dma_mesg_queue;
+extern s32 g_sram_dma_mesg_buf;
+extern s32 g_sram_pi_handle;
+extern S9c1e0 *g_os_pi_handle_list;
 
 extern void bzero(void *, s32);
 extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
@@ -48,8 +48,8 @@ s32 sram_write_and_verify(s32 *arg0);
 void sram_init_pi_handle(S9c1e0 *arg0);
 
 void sram_clear_state_flags(void) {
-    D_800c76b0.f199B4 = 0;
-    D_800c76b0.f18498 = 0;
+    g_game_state.f199B4 = 0;
+    g_game_state.f18498 = 0;
 }
 
 s32 sram_read_header_word(void *arg0) {
@@ -66,7 +66,7 @@ void sram_write_header_word(s32 arg0, s32 arg1) {
 s32 sram_read_or_format(s32 *arg0) {
     OSIoMesg io;
 
-    sram_init_pi_handle(&D_8013215c);
+    sram_init_pi_handle(&g_sram_pi_handle);
 
     {
         s32 saved = osSetIntMask(1);
@@ -75,12 +75,12 @@ s32 sram_read_or_format(s32 *arg0) {
     }
 
     io.pri = 0;
-    io.retQueue = &D_80132140;
+    io.retQueue = &g_sram_dma_mesg_queue;
     io.dramAddr = arg0;
     io.devAddr = 0x08000000;
     io.size = 0x8000;
-    osEPiStartDma(&D_8013215c, &io, 0);
-    osRecvMesg(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&g_sram_pi_handle, &io, 0);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
 
     if (*arg0 != 0x42494F32) {
         bzero(arg0, 0x8000);
@@ -93,12 +93,12 @@ s32 sram_read_or_format(s32 *arg0) {
         }
 
         io.pri = 0;
-        io.retQueue = &D_80132140;
+        io.retQueue = &g_sram_dma_mesg_queue;
         io.dramAddr = arg0;
         io.devAddr = 0x08000000;
         io.size = 0x8000;
-        osEPiStartDma(&D_8013215c, &io, 1);
-        osRecvMesg(&D_80132140, &D_80132158, 1);
+        osEPiStartDma(&g_sram_pi_handle, &io, 1);
+        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
 
         bzero(arg0, 0x8000);
 
@@ -109,12 +109,12 @@ s32 sram_read_or_format(s32 *arg0) {
         }
 
         io.pri = 0;
-        io.retQueue = &D_80132140;
+        io.retQueue = &g_sram_dma_mesg_queue;
         io.dramAddr = arg0;
         io.devAddr = 0x08000000;
         io.size = 0x8000;
-        osEPiStartDma(&D_8013215c, &io, 0);
-        osRecvMesg(&D_80132140, &D_80132158, 1);
+        osEPiStartDma(&g_sram_pi_handle, &io, 0);
+        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
 
         if (*arg0 != 0x42494F32) {
             return -2;
@@ -129,26 +129,26 @@ s32 sram_write_and_verify(s32 *arg0) {
     s32 mask;
 
     *arg0 = 0x42494F32;
-    sram_init_pi_handle(&D_8013215c);
+    sram_init_pi_handle(&g_sram_pi_handle);
     mask = osSetIntMask(1);
     osInvalDCache(arg0, 0x8000);
     osSetIntMask(mask);
 
     iom.pri = 0;
-    iom.retQueue = &D_80132140;
+    iom.retQueue = &g_sram_dma_mesg_queue;
     iom.dramAddr = arg0;
     iom.devAddr = 0x08000000;
     iom.size = 0x8000;
-    osEPiStartDma(&D_8013215c, &iom, 1);
-    osRecvMesg(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&g_sram_pi_handle, &iom, 1);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
 
     iom.pri = 0;
-    iom.retQueue = &D_80132140;
+    iom.retQueue = &g_sram_dma_mesg_queue;
     iom.dramAddr = arg0;
     iom.devAddr = 0x08000000;
     iom.size = 0x8000;
-    osEPiStartDma(&D_8013215c, &iom, 0);
-    osRecvMesg(&D_80132140, &D_80132158, 1);
+    osEPiStartDma(&g_sram_pi_handle, &iom, 0);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
 
     if (*arg0 != 0x42494F32) {
         return -2;
@@ -160,7 +160,7 @@ void sram_init_pi_handle(S9c1e0 *arg0) {
     s32 mask;
 
     if (arg0->f0c != (s32)0xA8000000) {
-        osCreateMesgQueue(&D_80132140, &D_80132158, 1);
+        osCreateMesgQueue(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
         arg0->f04 = 3;
         arg0->f05 = 5;
         arg0->f08 = 0xC;
@@ -170,8 +170,8 @@ void sram_init_pi_handle(S9c1e0 *arg0) {
         arg0->f09 = 1;
         bzero(arg0->f14, 0x60);
         mask = osSetIntMask(1);
-        arg0->next = D_8001290c;
-        D_8001290c = arg0;
+        arg0->next = g_os_pi_handle_list;
+        g_os_pi_handle_list = arg0;
         osSetIntMask(mask);
     }
 }

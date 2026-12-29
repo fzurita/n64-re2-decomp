@@ -39,14 +39,14 @@ extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
 extern void analog_pl_steer_heading(Obj5791c *, u32);
 extern void sca_trigger_stairs(Obj5791c *, s32, s32);
-extern Global5791c D_800c76b0;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern s8 D_8010dc07;
-extern s8 D_8010dc08;
-extern s8 D_8010dc09;
-extern s32 D_8010dd70;
-extern s32 D_80112718;
+extern Global5791c g_game_state;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern s8 k_analog_stick_deadzone_pos_y;
+extern s8 k_analog_stick_deadzone_neg_y;
+extern s8 k_analog_stick_run_thresh_y;
+extern s32 g_analog_stick_mag;
+extern s32 g_sca_last_hit_col_ptr;
 
 void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
     u8 turn_spd[3] = { 80, 48, 32 };
@@ -60,7 +60,7 @@ void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
         if (hp < 0x65) {
             arg0->f1ED = 1;
         }
-        if (D_800c76b0.f19D34 != 0) {
+        if (g_game_state.f19D34 != 0) {
             arg0->f1ED = 1;
         }
         if (hp < 0x15) {
@@ -70,27 +70,27 @@ void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
             ((u8 *)arg0)[6] = 0;
         }
     }
-    stick_x = D_800c76b0.f18210;
-    if (!(arg1 & 0xA) && stick_x >= D_8010dc06 && D_8010dc05 >= stick_x) {
+    stick_x = g_game_state.f18210;
+    if (!(arg1 & 0xA) && stick_x >= k_analog_stick_deadzone_neg_x && k_analog_stick_deadzone_pos_x >= stick_x) {
         analog_cam_update_yaw();
         arg0->f04 = 0x01000000;
     }
-    if (D_800c76b0.f2148E < 2) {
-        v1 = D_800c76b0.f18211;
+    if (g_game_state.f2148E < 2) {
+        v1 = g_game_state.f18211;
     } else {
         s32 tmp;
         f32 sq;
-        tmp = D_800c76b0.f18210 * D_800c76b0.f18210;
-        v1 = D_800c76b0.f18211;
+        tmp = g_game_state.f18210 * g_game_state.f18210;
+        v1 = g_game_state.f18211;
         sq = (f32)(tmp + v1 * v1);
-        v1 = D_8010dd70 = (s32)(sq * fmath_rsqrtf(sq));
+        v1 = g_analog_stick_mag = (s32)(sq * fmath_rsqrtf(sq));
     }
-    if ((arg1 & 4) && v1 < D_8010dc08) {
+    if ((arg1 & 4) && v1 < k_analog_stick_deadzone_neg_y) {
         arg0->f04 = 0x01030000;
     }
-    if ((arg1 & 1) || D_8010dc07 < v1) {
+    if ((arg1 & 1) || k_analog_stick_deadzone_pos_y < v1) {
         arg0->f04 = 0x01010000;
-        if (((arg1 & 0x200) || D_8010dc09 < v1) && !(D_800c76b0.f19A5C & 0x2000)) {
+        if (((arg1 & 0x200) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.f19A5C & 0x2000)) {
             arg0->f04 = 0x01020000;
         }
     }
@@ -103,14 +103,14 @@ void pl_input_turn(Obj5791c *arg0, s32 arg1, s32 arg2) {
     }
     if ((arg1 & 0x80) || (arg2 & 0x80)) {
         if (arg0->f1AC & 0x10) {
-            sca_trigger_stairs(arg0, 0x1C2, D_80112718);
+            sca_trigger_stairs(arg0, 0x1C2, g_sca_last_hit_col_ptr);
             return;
         }
         if (col_pl_check_climb_drop(((u8 *)arg0)[8] + 4) != 0) {
             return;
         }
         if (arg2 & 0x80) {
-            D_800c76b0.f19A5C |= 0x200000;
+            g_game_state.f19A5C |= 0x200000;
         }
     }
     if ((arg1 & 0x100) && (arg0->f1AA & 0xFFF)) {

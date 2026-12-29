@@ -12,13 +12,13 @@ typedef struct {
     s32 f8;
 } DmaEntry;
 
-extern u16 D_80143fcc;
-extern s32 D_80143fd0;
-extern s32 D_80143fdc;
-extern DmaReq *D_80143fec;
-extern u8 D_8015b000;
-extern s32 D_8015b010;
-extern s32 D_8015b028;
+extern u16 g_auddma_hw_req_count;
+extern s32 g_auddma_hw_req_bytes;
+extern s32 g_auddma_hw_buf_ptr;
+extern DmaReq *g_auddma_hw_req_list;
+extern u8 g_auddma_sync_pending;
+extern s32 g_auddma_sync_mesg_queue;
+extern s32 g_auddma_sync_mesg_buf;
 
 extern void osSendMesg(void *, s32, s32);
 extern s32 auddma_callback_fn(s32, s32);
@@ -29,49 +29,49 @@ extern void hwDisableIrq(void);
 extern void hwEnableIrq(void);
 
 void auddma_service_queue_cb(void) {
-    extern volatile u8 D_8015afc0;
-    extern DmaReq D_8015afd0[4];
+    extern volatile u8 g_auddma_pending_count;
+    extern DmaReq g_auddma_pending_queue[4];
 
     u8 i;
 
-    if (D_8015b000 != 0) {
-        osSendMesg(&D_8015b010, 0, 0);
+    if (g_auddma_sync_pending != 0) {
+        osSendMesg(&g_auddma_sync_mesg_queue, 0, 0);
     }
-    if (D_8015afc0 != 0) {
-        for (i = 0; i < D_8015afc0; i++) {
-            D_80143fd0 += 0xC;
-            D_80143fdc = auddma_callback_fn(D_80143fdc, D_80143fd0);
-            D_80143fec[D_80143fcc].f4 = D_8015afd0[i].f4;
-            D_80143fec[D_80143fcc].f0 = D_8015afd0[i].f8;
-            D_80143fec[D_80143fcc++].f8 = D_8015afd0[i].f0;
+    if (g_auddma_pending_count != 0) {
+        for (i = 0; i < g_auddma_pending_count; i++) {
+            g_auddma_hw_req_bytes += 0xC;
+            g_auddma_hw_buf_ptr = auddma_callback_fn(g_auddma_hw_buf_ptr, g_auddma_hw_req_bytes);
+            g_auddma_hw_req_list[g_auddma_hw_req_count].f4 = g_auddma_pending_queue[i].f4;
+            g_auddma_hw_req_list[g_auddma_hw_req_count].f0 = g_auddma_pending_queue[i].f8;
+            g_auddma_hw_req_list[g_auddma_hw_req_count++].f8 = g_auddma_pending_queue[i].f0;
         }
-        D_8015afc0 = 0;
-        D_8015b000 = 1;
+        g_auddma_pending_count = 0;
+        g_auddma_sync_pending = 1;
     } else {
-        D_8015b000 = 0;
+        g_auddma_sync_pending = 0;
     }
 }
 
 void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
     extern void osCreateMesgQueue(void *, void *, s32);
-    extern void (*D_80143fd4)(void);
-    extern volatile u8 D_8015afc0;
-    extern volatile DmaReq D_8015afd0[4];
+    extern void (*g_auddma_service_cb_ptr)(void);
+    extern volatile u8 g_auddma_pending_count;
+    extern volatile DmaReq g_auddma_pending_queue[4];
 
     hwDisableIrq();
-    if (D_80143fd4 == NULL) {
-        osCreateMesgQueue(&D_8015b010, &D_8015b028, 1);
-        D_8015afc0 = 0;
-        D_80143fd4 = auddma_service_queue_cb;
+    if (g_auddma_service_cb_ptr == NULL) {
+        osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
+        g_auddma_pending_count = 0;
+        g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
-    if (D_8015afc0 < 4U) {
-        D_8015afd0[D_8015afc0].f0 = arg0;
-        D_8015afd0[D_8015afc0].f4 = arg1;
-        D_8015afd0[D_8015afc0].f8 = (arg2 + 0xF) & ~0xF;
-        D_8015afc0++;
+    if (g_auddma_pending_count < 4U) {
+        g_auddma_pending_queue[g_auddma_pending_count].f0 = arg0;
+        g_auddma_pending_queue[g_auddma_pending_count].f4 = arg1;
+        g_auddma_pending_queue[g_auddma_pending_count].f8 = (arg2 + 0xF) & ~0xF;
+        g_auddma_pending_count++;
         osInvalDCache(arg0, arg2);
         hwEnableIrq();
-        osRecvMesg(&D_8015b010, 0, 1);
+        osRecvMesg(&g_auddma_sync_mesg_queue, 0, 1);
         osYieldThread();
         return;
     }
@@ -79,40 +79,40 @@ void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void auddma_install_callback(void) {
-    extern s32 D_80143fd4;
-    extern u8 D_8015afc0;
+    extern s32 g_auddma_service_cb_ptr;
+    extern u8 g_auddma_pending_count;
     extern s32 osCreateMesgQueue();
 
-    if (D_80143fd4 == 0) {
-        osCreateMesgQueue(&D_8015b010, &D_8015b028, 1);
-        D_8015afc0 = 0;
-        D_80143fd4 = (s32) &auddma_service_queue_cb;
+    if (g_auddma_service_cb_ptr == 0) {
+        osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
+        g_auddma_pending_count = 0;
+        g_auddma_service_cb_ptr = (s32) &auddma_service_queue_cb;
     }
 }
 
 void auddma_uninstall_callback(void) {
-    extern s32 D_80143fd4;
+    extern s32 g_auddma_service_cb_ptr;
 
-    D_80143fd4 = 0;
+    g_auddma_service_cb_ptr = 0;
 }
 
 void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
     extern void osCreateMesgQueue(void *, void *, s32);
-    extern void (*D_80143fd4)(void);
-    extern volatile u8 D_8015afc0;
-    extern volatile DmaEntry D_8015afd0[4];
+    extern void (*g_auddma_service_cb_ptr)(void);
+    extern volatile u8 g_auddma_pending_count;
+    extern volatile DmaEntry g_auddma_pending_queue[4];
 
     hwDisableIrq();
-    if (D_80143fd4 == NULL) {
-        osCreateMesgQueue(&D_8015b010, &D_8015b028, 1);
-        D_8015afc0 = 0;
-        D_80143fd4 = auddma_service_queue_cb;
+    if (g_auddma_service_cb_ptr == NULL) {
+        osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
+        g_auddma_pending_count = 0;
+        g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
-    if (D_8015afc0 < 4) {
-        D_8015afd0[D_8015afc0].f0 = arg0;
-        D_8015afd0[D_8015afc0].f4 = arg1;
-        D_8015afd0[D_8015afc0].f8 = (arg2 + 15) & ~15;
-        D_8015afc0++;
+    if (g_auddma_pending_count < 4) {
+        g_auddma_pending_queue[g_auddma_pending_count].f0 = arg0;
+        g_auddma_pending_queue[g_auddma_pending_count].f4 = arg1;
+        g_auddma_pending_queue[g_auddma_pending_count].f8 = (arg2 + 15) & ~15;
+        g_auddma_pending_count++;
         osInvalDCache(arg0, arg2);
     }
     hwEnableIrq();

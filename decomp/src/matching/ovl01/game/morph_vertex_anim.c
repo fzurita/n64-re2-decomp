@@ -101,7 +101,7 @@ typedef struct { s16 w; s16 frame; } BlendEnt;
 typedef struct { u8 pad0[8]; s16 pad8; u16 count; BlendEnt ent[1]; } BlendHdr;
 typedef struct { u8 pad0[0x110]; u8 f110; u8 pad111[0xF]; BlendHdr *f120; } Arg1_66554;
 
-extern s32 D_80112560;
+extern s32 g_morph_anim_init_flag;
 
 void morph_anim_apply_base_verts(S_arg0 *arg0, s16 *arg1) {
     S_vtx *buf[10];
@@ -291,8 +291,8 @@ void morph_anim_eval_part_and_bones(Arg0_66288 *arg0, Arg1_66288 *arg1) {
     (void)&pad;
 
     if (arg1->fC8->f0C == 0) {
-        if (D_80112560 == 0) {
-            D_80112560 = 1;
+        if (g_morph_anim_init_flag == 0) {
+            g_morph_anim_init_flag = 1;
         }
         return;
     }

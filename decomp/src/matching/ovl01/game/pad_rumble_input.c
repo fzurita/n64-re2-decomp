@@ -125,19 +125,19 @@ typedef struct {
     u16 f08;
 } S52e58;
 
-extern s32 D_800fe284;
-extern s32 D_8010b6d0;
-extern s32 D_8010bfa8;
-extern s32 D_8010bfcc;
-extern s32 D_8010c274;
-extern s32 D_8010c278;
-extern GlobalFE288 D_800fe288;
-extern u16 D_8010bfac[];
-extern u32 D_8010bfd0;
-extern u8 D_8010bfd4;
-extern u8 D_80112974[2];
-extern Struct131780 D_80131780;
-extern s32 D_800e90f4;
+extern s32 g_msg_choice_input_active;
+extern s32 g_pad_ring_mgr;
+extern s32 g_pad_menu_mode_stack;
+extern s32 k_pad_dpad_emulate_enabled;
+extern s32 g_pad_stick_dir_pressed;
+extern s32 g_pad_stick_dir_held;
+extern GlobalFE288 g_msg_work;
+extern u16 k_pad_btn_remap_table[];
+extern u32 g_pad_input_lock_mask_prev;
+extern u8 g_pad_key_repeat_timer;
+extern u8 g_n64_sched_rumble_duty[2];
+extern Struct131780 g_gameloop_ctrl;
+extern s32 g_pad_rumble_active_flag;
 
 extern void pad_ring_poll_all(s32);
 extern PadHandle *pad_ring_get_port(s32, u32);
@@ -225,20 +225,20 @@ static __inline__ s8 get_stick_y(PadHandle *p) {
 }
 
 void pad_ctrl_poll_ring_samples(void) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     u16 bits = 0;
     PadHandle *pad;
     s32 stick_bits;
 
-    pad_ring_poll_all(D_8010b6d0);
-    pad = pad_ring_get_port(D_8010b6d0, 0);
+    pad_ring_poll_all(g_pad_ring_mgr);
+    pad = pad_ring_get_port(g_pad_ring_mgr, 0);
     if (pad == NULL) {
         return;
     }
 
-    if ((D_8010bfa8 & 1) || (D_800fe284 != 0)) {
-        if (D_8010bfcc != 0) {
+    if ((g_pad_menu_mode_stack & 1) || (g_msg_choice_input_active != 0)) {
+        if (k_pad_dpad_emulate_enabled != 0) {
             if (btn_held(pad, 0x200) != 0) {
                 bits |= 0x8000;
             }
@@ -264,22 +264,22 @@ void pad_ctrl_poll_ring_samples(void) {
         if (get_stick_x(pad) < -40) {
             bits |= 0x8000;
         }
-        D_800fe284 = 0;
+        g_msg_choice_input_active = 0;
     } else {
-        D_800c76b0.f_18210 = get_stick_x(pad);
-        D_800c76b0.f_18211 = get_stick_y(pad);
-        if (D_8010bfcc != 0) {
+        g_game_state.f_18210 = get_stick_x(pad);
+        g_game_state.f_18211 = get_stick_y(pad);
+        if (k_pad_dpad_emulate_enabled != 0) {
             if (btn_held(pad, 0x200) != 0) {
-                D_800c76b0.f_18210 = (D_800c76b0.f_2148E < 2U) ? -80 : -40;
+                g_game_state.f_18210 = (g_game_state.f_2148E < 2U) ? -80 : -40;
             }
             if (btn_held(pad, 0x100) != 0) {
-                D_800c76b0.f_18210 = (D_800c76b0.f_2148E < 2U) ? 80 : 40;
+                g_game_state.f_18210 = (g_game_state.f_2148E < 2U) ? 80 : 40;
             }
             if (btn_held(pad, 0x800) != 0) {
-                D_800c76b0.f_18211 = 40;
+                g_game_state.f_18211 = 40;
             }
             if (btn_held(pad, 0x400) != 0) {
-                D_800c76b0.f_18211 = -40;
+                g_game_state.f_18211 = -40;
             }
         }
     }
@@ -297,8 +297,8 @@ void pad_ctrl_poll_ring_samples(void) {
     if (get_stick_x(pad) < -40) {
         stick_bits |= 0x8000;
     }
-    D_8010c274 = (D_8010c278 ^ stick_bits) & stick_bits;
-    D_8010c278 = stick_bits;
+    g_pad_stick_dir_pressed = (g_pad_stick_dir_held ^ stick_bits) & stick_bits;
+    g_pad_stick_dir_held = stick_bits;
 
     if (btn_held(pad, 0x20) != 0) {
         n64_sched_reset_all_prof();
@@ -331,10 +331,10 @@ void pad_ctrl_poll_ring_samples(void) {
         bits |= 0x40;
     }
 
-    D_800c76b0.f_1820F = ~bits;
-    D_800c76b0.f_1820E = ~(bits >> 8);
+    g_game_state.f_1820F = ~bits;
+    g_game_state.f_1820E = ~(bits >> 8);
 
-    pad = pad_ring_get_port(D_8010b6d0, 1);
+    pad = pad_ring_get_port(g_pad_ring_mgr, 1);
     if (pad != NULL) {
         bits = 0;
         if (get_stick_y(pad) > 60) {
@@ -370,174 +370,174 @@ void pad_ctrl_poll_ring_samples(void) {
         if (btn_held(pad, 0x10) != 0) {
             bits |= 8;
         }
-        D_800c76b0.f_18233 = ~bits;
-        D_800c76b0.f_18232 = ~(bits >> 8);
-        D_800c76b0.f_18234 = get_stick_x(pad);
-        D_800c76b0.f_18235 = get_stick_y(pad);
+        g_game_state.f_18233 = ~bits;
+        g_game_state.f_18232 = ~(bits >> 8);
+        g_game_state.f_18234 = get_stick_x(pad);
+        g_game_state.f_18235 = get_stick_y(pad);
     }
 }
 
 void pad_ctrl_update_state(void) {
-    extern GlobalC76B0 D_800c76b0;
-    extern StructE9174 D_800e9174;
-    extern s32 D_8010bfd8;
-    extern s32 D_8010c124;
+    extern GlobalC76B0 g_game_state;
+    extern StructE9174 g_screen_fade_ctrl;
+    extern s32 g_pad_rumble_small_queue;
+    extern s32 g_pad_rumble_large_queue;
 
     u8 i;
     u32 raw;
     u32 trg;
 
-    if (!(D_800c76b0.f19A3C & 0x2000) && !(D_800c76b0.f19A5C & 0x8000)) {
-        D_80112974[0] = pad_rumble_step_queue(&D_8010bfd8);
-        D_80112974[1] = pad_rumble_step_queue(&D_8010c124);
+    if (!(g_game_state.f19A3C & 0x2000) && !(g_game_state.f19A5C & 0x8000)) {
+        g_n64_sched_rumble_duty[0] = pad_rumble_step_queue(&g_pad_rumble_small_queue);
+        g_n64_sched_rumble_duty[1] = pad_rumble_step_queue(&g_pad_rumble_large_queue);
     } else {
-        D_80112974[1] = 0;
-        D_80112974[0] = 0;
+        g_n64_sched_rumble_duty[1] = 0;
+        g_n64_sched_rumble_duty[0] = 0;
     }
 
-    D_800c76b0.f18258.l = D_800c76b0.f18254.l;
+    g_game_state.f18258.l = g_game_state.f18254.l;
     pad_ctrl_poll_ring_samples();
 
-    if (!(D_800c76b0.f19A3C & 0x2000)) {
-        D_800c76b0.f18254.l = ~((D_800c76b0.f18232 << 24) + (D_800c76b0.f18233 << 16) + (D_800c76b0.f1820E << 8) | D_800c76b0.f1820F);
+    if (!(g_game_state.f19A3C & 0x2000)) {
+        g_game_state.f18254.l = ~((g_game_state.f18232 << 24) + (g_game_state.f18233 << 16) + (g_game_state.f1820E << 8) | g_game_state.f1820F);
     } else {
-        raw = ~((D_800c76b0.f18232 << 24) + (D_800c76b0.f18233 << 16) + (D_800c76b0.f1820E << 8) | D_800c76b0.f1820F);
-        D_800c76b0.f18254.l = raw;
-        if ((((D_800c76b0.f18258.l ^ raw) & raw) & 0x20) || D_800c76b0.f20F56 >= D_80131780.f7C) {
-            if (D_800c76b0.f19A3C & 0x40000000) {
-                if (D_800c76b0.f20F56 < D_80131780.f7C) {
-                    D_800e9174.fCF = 1;
+        raw = ~((g_game_state.f18232 << 24) + (g_game_state.f18233 << 16) + (g_game_state.f1820E << 8) | g_game_state.f1820F);
+        g_game_state.f18254.l = raw;
+        if ((((g_game_state.f18258.l ^ raw) & raw) & 0x20) || g_game_state.f20F56 >= g_gameloop_ctrl.f7C) {
+            if (g_game_state.f19A3C & 0x40000000) {
+                if (g_game_state.f20F56 < g_gameloop_ctrl.f7C) {
+                    g_screen_fade_ctrl.fCF = 1;
                 }
-                D_800c76b0.f18254.l = 0;
-                D_800c76b0.f20F56 = D_80131780.f7C + 1;
+                g_game_state.f18254.l = 0;
+                g_game_state.f20F56 = g_gameloop_ctrl.f7C + 1;
             } else {
-                D_800c76b0.f19A3C |= 0x1000;
+                g_game_state.f19A3C |= 0x1000;
             }
-            D_800fe288.fD00C = 0;
-            D_800fe288.fD00D = 0;
-            D_800fe288.fD00E = 0;
-            D_800fe288.fD00F = 0;
-        } else if (D_800c76b0.f19A3C & 0x40000000) {
-            D_800c76b0.f18210 = 0;
-            D_800c76b0.f18211 = 0;
-            D_800c76b0.f18254.l = D_80131780.f86[D_800c76b0.f20F56++];
+            g_msg_work.fD00C = 0;
+            g_msg_work.fD00D = 0;
+            g_msg_work.fD00E = 0;
+            g_msg_work.fD00F = 0;
+        } else if (g_game_state.f19A3C & 0x40000000) {
+            g_game_state.f18210 = 0;
+            g_game_state.f18211 = 0;
+            g_game_state.f18254.l = g_gameloop_ctrl.f86[g_game_state.f20F56++];
         }
     }
 
-    D_800c76b0.f1826C = D_800c76b0.f18264;
-    D_800c76b0.f18264 = 0;
+    g_game_state.f1826C = g_game_state.f18264;
+    g_game_state.f18264 = 0;
     i = 16;
     do {
         i--;
-        if (D_800c76b0.f18254.l & D_8010bfac[i]) {
-            D_800c76b0.f18264 |= (1 << i);
+        if (g_game_state.f18254.l & k_pad_btn_remap_table[i]) {
+            g_game_state.f18264 |= (1 << i);
         }
     } while (i != 0);
 
-    if (D_800c76b0.f19A60 & 0x01000000) {
-        D_8010bfd0 = D_800c76b0.f19A60;
-        D_800c76b0.f18210 = 0;
-        D_800c76b0.f18211 = 0;
-        D_800c76b0.f18264 &= 0x3C00;
-    } else if (D_8010bfd0 & 0x01000000) {
-        D_8010bfd0 = 0;
-        D_800c76b0.f18210 = 0;
-        D_800c76b0.f18211 = 0;
-        D_800c76b0.f1826C = D_800c76b0.f18264;
+    if (g_game_state.f19A60 & 0x01000000) {
+        g_pad_input_lock_mask_prev = g_game_state.f19A60;
+        g_game_state.f18210 = 0;
+        g_game_state.f18211 = 0;
+        g_game_state.f18264 &= 0x3C00;
+    } else if (g_pad_input_lock_mask_prev & 0x01000000) {
+        g_pad_input_lock_mask_prev = 0;
+        g_game_state.f18210 = 0;
+        g_game_state.f18211 = 0;
+        g_game_state.f1826C = g_game_state.f18264;
     }
 
-    D_800c76b0.f18258.l = (D_800c76b0.f18258.l ^ D_800c76b0.f18254.l) & D_800c76b0.f18254.l;
-    D_800c76b0.f18268 = (D_800c76b0.f1826C ^ D_800c76b0.f18264) & D_800c76b0.f18264;
-    D_800c76b0.f1825C = D_800c76b0.f18254.w.l;
-    D_800c76b0.f18260 = D_800c76b0.f18254.l >> 16;
-    D_800c76b0.f18262 = D_800c76b0.f18258.l >> 16;
-    D_800c76b0.f1825E = D_800c76b0.f18258.w.l;
+    g_game_state.f18258.l = (g_game_state.f18258.l ^ g_game_state.f18254.l) & g_game_state.f18254.l;
+    g_game_state.f18268 = (g_game_state.f1826C ^ g_game_state.f18264) & g_game_state.f18264;
+    g_game_state.f1825C = g_game_state.f18254.w.l;
+    g_game_state.f18260 = g_game_state.f18254.l >> 16;
+    g_game_state.f18262 = g_game_state.f18258.l >> 16;
+    g_game_state.f1825E = g_game_state.f18258.w.l;
 
-    if (D_800c76b0.f18258.l & D_800e9174.f8) {
-        D_8010bfd4 = D_800e9174.fC;
+    if (g_game_state.f18258.l & g_screen_fade_ctrl.f8) {
+        g_pad_key_repeat_timer = g_screen_fade_ctrl.fC;
     } else {
-        if (D_8010bfd4 != 0) {
-            if (D_800c76b0.f18254.l & D_800e9174.f8) {
-                D_8010bfd4--;
+        if (g_pad_key_repeat_timer != 0) {
+            if (g_game_state.f18254.l & g_screen_fade_ctrl.f8) {
+                g_pad_key_repeat_timer--;
             }
-            D_800c76b0.f19A3C &= 0x7FFFFFFF;
+            g_game_state.f19A3C &= 0x7FFFFFFF;
             return;
         }
-        D_8010bfd4 = D_800e9174.fD;
+        g_pad_key_repeat_timer = g_screen_fade_ctrl.fD;
     }
-    D_800c76b0.f19A3C |= 0x80000000;
+    g_game_state.f19A3C |= 0x80000000;
 }
 
 void pad_ctrl_set_repeat_config(s32 arg0, s16 arg1) {
-    extern Struct_800e9174 D_800e9174;
+    extern Struct_800e9174 g_screen_fade_ctrl;
 
-    Struct_800e9174 *p = &D_800e9174;
+    Struct_800e9174 *p = &g_screen_fade_ctrl;
     p->unk8 = arg0;
     p->unkC = arg1;
 }
 
 void pad_rumble_add_small(s32 arg0, s32 arg1) {
-    extern S_8010bfa0 *D_8010bfa0;
-    extern s32 D_8010bfd8;
+    extern S_8010bfa0 *g_pad_rumble_small_cur_slot;
+    extern s32 g_pad_rumble_small_queue;
 
     S_8010bfa0 *p;
-    D_800e90f4 = 1;
-    if ((pad_rumble_count_active(&D_8010bfd8) < 0x20U) && (arg0 != 0)) {
-        D_8010bfa0 = pad_rumble_alloc_slot(&D_8010bfd8);
-        D_8010bfa0->unk0 = 1;
-        p = D_8010bfa0;
+    g_pad_rumble_active_flag = 1;
+    if ((pad_rumble_count_active(&g_pad_rumble_small_queue) < 0x20U) && (arg0 != 0)) {
+        g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_small_queue);
+        g_pad_rumble_small_cur_slot->unk0 = 1;
+        p = g_pad_rumble_small_cur_slot;
         p->unk1 = (arg0 != 0);
         p->unk4 = arg0;
-        D_8010bfa0->unk2 = arg1;
-        D_8010bfa0->unk6 = 0;
+        g_pad_rumble_small_cur_slot->unk2 = arg1;
+        g_pad_rumble_small_cur_slot->unk6 = 0;
     }
 }
 
 void pad_rumble_add_large(s32 arg0, s32 arg1, s32 arg2) {
-    extern GlobalStruct_D_8010bfa4 *D_8010bfa4;
-    extern s32 D_8010c124;
+    extern GlobalStruct_D_8010bfa4 *g_pad_rumble_large_cur_slot;
+    extern s32 g_pad_rumble_large_queue;
 
     GlobalStruct_D_8010bfa4 *p;
-    D_800e90f4 = 1;
-    if ((pad_rumble_count_active(&D_8010c124) < 0x20U) && (arg0 != 0)) {
-        D_8010bfa4 = pad_rumble_alloc_slot(&D_8010c124);
-        D_8010bfa4->f_0x0 = 1;
-        p = D_8010bfa4;
+    g_pad_rumble_active_flag = 1;
+    if ((pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U) && (arg0 != 0)) {
+        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
+        g_pad_rumble_large_cur_slot->f_0x0 = 1;
+        p = g_pad_rumble_large_cur_slot;
         p->f_0x1 = arg1;
         p->f_0x4 = arg0;
-        D_8010bfa4->f_0x2 = arg2;
-        D_8010bfa4->f_0x6 = 0;
+        g_pad_rumble_large_cur_slot->f_0x2 = arg2;
+        g_pad_rumble_large_cur_slot->f_0x6 = 0;
     }
 }
 
 void pad_rumble_add_ramp(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_bfa4 *D_8010bfa4;
-    extern s32 D_8010c124;
+    extern S_bfa4 *g_pad_rumble_large_cur_slot;
+    extern s32 g_pad_rumble_large_queue;
 
-    D_800e90f4 = 1;
-    if (pad_rumble_count_active(&D_8010c124) < 0x20U && arg0 != 0) {
-        D_8010bfa4 = pad_rumble_alloc_slot(&D_8010c124);
-        D_8010bfa4->f0 = 1;
-        D_8010bfa4->f4 = arg0;
-        D_8010bfa4->f2 = arg3;
-        D_8010bfa4->f8 = arg1 << 7;
-        D_8010bfa4->f6 = ((arg2 - arg1) << 7) / arg0;
+    g_pad_rumble_active_flag = 1;
+    if (pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U && arg0 != 0) {
+        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
+        g_pad_rumble_large_cur_slot->f0 = 1;
+        g_pad_rumble_large_cur_slot->f4 = arg0;
+        g_pad_rumble_large_cur_slot->f2 = arg3;
+        g_pad_rumble_large_cur_slot->f8 = arg1 << 7;
+        g_pad_rumble_large_cur_slot->f6 = ((arg2 - arg1) << 7) / arg0;
     }
 }
 
 void pad_rumble_reset_all(void) {
-    extern S_10 *D_8010bfa0;
-    extern S_10 *D_8010bfa4;
-    extern S_10 D_8010bfd8[];
-    extern S_10 D_8010c124[];
+    extern S_10 *g_pad_rumble_small_cur_slot;
+    extern S_10 *g_pad_rumble_large_cur_slot;
+    extern S_10 g_pad_rumble_small_queue[];
+    extern S_10 g_pad_rumble_large_queue[];
 
     S_10 *var_a0;
     S_10 *var_v1;
     u32 var_a1;
 
     var_a1 = 0;
-    var_a0 = D_8010c124;
-    var_v1 = D_8010bfd8;
+    var_a0 = g_pad_rumble_large_queue;
+    var_v1 = g_pad_rumble_small_queue;
     do {
         var_v1->unk0 = 0;
         var_a0->unk0 = 0;
@@ -545,10 +545,10 @@ void pad_rumble_reset_all(void) {
         var_a1 += 1;
         var_v1 += 1;
     } while (var_a1 < 0x21U);
-    D_8010bfa0 = D_8010bfd8;
-    D_8010bfa4 = D_8010c124;
-    D_80112974[1] = 0;
-    D_80112974[0] = 0;
+    g_pad_rumble_small_cur_slot = g_pad_rumble_small_queue;
+    g_pad_rumble_large_cur_slot = g_pad_rumble_large_queue;
+    g_n64_sched_rumble_duty[1] = 0;
+    g_n64_sched_rumble_duty[0] = 0;
 }
 
 u8 pad_rumble_step_queue(S52e58 *arg0) {

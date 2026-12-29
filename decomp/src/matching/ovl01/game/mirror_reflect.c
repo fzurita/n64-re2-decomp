@@ -169,8 +169,8 @@ typedef struct {
     u16 f138;
 } ObjB4a5bc;
 
-extern u32 D_80124830;
-extern s16 D_800f9e40[2][30];
+extern u32 g_t64rq_cur_draw_flags;
+extern s16 g_mirror_normal_disp_table[2][30];
 
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, VECTOR *);
@@ -266,11 +266,11 @@ void mirror_reflect_cam_matrix(Mat32 *arg0, Mat32 *arg1, u8 arg2, s16 arg3) {
 }
 
 u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     s32 arg0 = (s32)arg0_;
     s32 arg2 = (s32)arg2_;
-    S_800c76b0 *g = &D_800c76b0;
+    S_800c76b0 *g = &g_game_state;
     s32 off = (arg1 * 8) & 0x3F8;
     s32 a = *(s32 *)(arg2 - off + 8) - g->f19A42;
     s32 b = *(s32 *)(arg0 - off + 0xC) - g->f19A42;
@@ -286,26 +286,26 @@ u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
 }
 
 void mirror_render_actor(S4a3e0Arg *arg0) {
-    extern S4a3e0Glob D_800c76b0;
+    extern S4a3e0Glob g_game_state;
 
     s32 pad[24];
     (void)pad;
 
-    if (D_800c76b0.f19a41 == 2 || mirror_is_point_visible(D_800c76b0.f1827c->f24 + (D_800c76b0.f215fc << 5), D_800c76b0.f19a41, &arg0->f28)) {
+    if (g_game_state.f19a41 == 2 || mirror_is_point_visible(g_game_state.f1827c->f24 + (g_game_state.f215fc << 5), g_game_state.f19a41, &arg0->f28)) {
         mirror_cull_actor_parts(arg0);
-        D_80124830 |= 1;
+        g_t64rq_cur_draw_flags |= 1;
         skelanim_render_actor(arg0, arg0->f234, arg0->f00, &arg0->f28);
-        D_80124830 &= ~1;
+        g_t64rq_cur_draw_flags &= ~1;
     }
 }
 
 void mirror_cull_actor_parts(S4a490Obj *arg0) {
-    extern S4a490Glob D_800c76b0;
+    extern S4a490Glob g_game_state;
 
     S4a490Item *p = arg0->f234;
     s32 count = arg0->f1a3;
-    u8 f41 = D_800c76b0.f19a41;
-    u8 *base = D_800c76b0.f1827c->f24 + (D_800c76b0.f215fc << 5);
+    u8 f41 = g_game_state.f19a41;
+    u8 *base = g_game_state.f1827c->f24 + (g_game_state.f215fc << 5);
 
     do {
         if (p->f00 & 0x8000) {
@@ -320,12 +320,12 @@ void mirror_cull_actor_parts(S4a490Obj *arg0) {
 }
 
 void mirror_setup_reflected_cam(void) {
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     u8 pad[64];
     S_Sp50 sp50;
 
-    mirror_reflect_cam_matrix(D_800c76b0.unk1827C->unk24 + (D_800c76b0.unk215FC << 5), &sp50, D_800c76b0.unk19A41, D_800c76b0.unk19A42);
+    mirror_reflect_cam_matrix(g_game_state.unk1827C->unk24 + (g_game_state.unk215FC << 5), &sp50, g_game_state.unk19A41, g_game_state.unk19A42);
     camutil_set_mirror_matrix(sp50.unk4, sp50.unk10);
 }
 
@@ -351,7 +351,7 @@ void mirror_displace_mesh_normals(ObjA4a5bc *arg0, ObjB4a5bc *arg1) {
         u16 idx = arg1->f138;
         s32 col = idx & 0x7FFF;
         s32 row = idx >> 15;
-        scale = D_800f9e40[row][col];
+        scale = g_mirror_normal_disp_table[row][col];
     }
     cnt = hdr->cnt;
     for (;;) {

@@ -25,7 +25,7 @@ struct DjpegDest {
     u32 buffer_height;
 };
 
-extern s32 D_800b85a8;
+extern s32 k_jpeg_addon_message_table;
 
 extern s32 rom_archive_get_unpacked_size(s32);
 extern void jdapi_create_decompress(JpegDecomp *);
@@ -80,7 +80,7 @@ s32 jpeg_decode_rom_bg(s32 arg0, s32 arg1) {
     }
     cinfo.err = jerror_std_error(&jerr);
     jdapi_create_decompress(&cinfo);
-    jerr.f78 = &D_800b85a8;
+    jerr.f78 = &k_jpeg_addon_message_table;
     jerr.f7C = 1000;
     jerr.f80 = 1043;
     jdapi_set_marker_processor(&cinfo, 0xFE, jpeg_skip_com_marker);

@@ -70,7 +70,7 @@ extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_mul_matrix_asm(void *, MATRIX *);
 extern void mirror_calc_rel_matrix(void *, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, Work *);
-extern S_c76b0 D_800c76b0;
+extern S_c76b0 g_game_state;
 
 void zombie_update_severed_arm(Work *arg0) {
     SVECTOR sv;
@@ -87,10 +87,10 @@ void zombie_update_severed_arm(Work *arg0) {
         p[1].f00 |= 0x9200;
         p[2].f00 |= 0x9200;
         p[0].f00 |= 0x80;
-        p->f64 = D_800c76b0.f19CB4 + 0x38;
-        p->f12C = D_800c76b0.f19CB4;
-        mirror_calc_rel_matrix(D_800c76b0.f19CB4 + 0x38, p->f38, p->f08);
-        mirror_calc_rel_matrix(D_800c76b0.f19CB4 + 0x38, p[2].f38, &mtx);
+        p->f64 = g_game_state.f19CB4 + 0x38;
+        p->f12C = g_game_state.f19CB4;
+        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p->f38, p->f08);
+        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p[2].f38, &mtx);
         arg0->f2DC = mtx.t[0] >> 1;
         arg0->f2DE = mtx.t[1] + 0xC8;
         arg0->f2E0 = mtx.t[2] >> 1;
@@ -105,7 +105,7 @@ void zombie_update_severed_arm(Work *arg0) {
         if (--arg0->f2D7 == 0xFF) {
             arg0->f2D8 = 3;
         }
-        mirror_calc_rel_matrix(D_800c76b0.f19CB4 + 0x38, p[2].f38, &mtx);
+        mirror_calc_rel_matrix(g_game_state.f19CB4 + 0x38, p[2].f38, &mtx);
         p->f1C += arg0->f2DC - mtx.t[0];
         p->f20 += arg0->f2DE - mtx.t[1];
         p->f24 += arg0->f2E0 - mtx.t[2];
@@ -131,7 +131,7 @@ void zombie_update_severed_arm(Work *arg0) {
         p->f2C = 0;
         p->f111 = 0x1E;
         p->f2E = 0;
-        p->f30 = D_800c76b0.f19AE6 + ((~arg0->f2D9 & 1) << 11);
+        p->f30 = g_game_state.f19AE6 + ((~arg0->f2D9 & 1) << 11);
         p->f32 = -0x400;
         arg0->f2D8 = 4;
         break;

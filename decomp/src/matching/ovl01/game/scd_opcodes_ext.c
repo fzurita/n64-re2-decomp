@@ -863,29 +863,29 @@ typedef struct {
     s8 f19D36;
 } S_800c76b0_u63;
 
-extern Ent71180 D_800e18f8[];
-extern S716b0Ent D_800ebda8[96];
-extern Entry368 D_800e193c[];
-extern u8 D_800e9028[];
-extern Pair2 D_80115130[];
-extern Pair2 D_80115170[];
-extern Pair2 D_801151b0[];
-extern Pair2 D_801151f0[];
-extern Pair2 D_80115230[];
-extern SpawnCmd *D_80115284;
-extern u8 D_800e8d08[];
-extern u8 D_800e8d28[];
-extern FadeSlot D_800e9184[];
-extern u8 D_80012888;
-extern u8 D_80119e73;
-extern Light72670 D_800c4f80[];
-extern s32 D_800e9250;
-extern s32 D_800b99cc;
-extern u16 D_8012bec0[];
-extern Table_bc34 D_8010bc34;
-extern s32 D_80115280;
-extern S_80131780 D_80131780;
-extern s32 D_800e1134;
+extern Ent71180 g_omodel_array[];
+extern S716b0Ent g_esp_slot_pool[96];
+extern Entry368 g_omodel_matrix_slots[];
+extern u8 k_gte_identity_mtx[];
+extern Pair2 k_scd_plc_walk_speed_table[];
+extern Pair2 k_scd_plc_walk_back_speed_table[];
+extern Pair2 k_scd_plc_limp_speed_table[];
+extern Pair2 k_scd_plc_limp_back_speed_table[];
+extern Pair2 k_scd_plc_run_speed_table[];
+extern SpawnCmd *g_scd_em_set_cmd_ptr;
+extern u8 g_enemy_defeated_flags_a[];
+extern u8 g_enemy_defeated_flags_b[];
+extern FadeSlot g_fade_channels[];
+extern u8 g_rom_voice_volume;
+extern u8 g_snd_se_master_vol;
+extern Light72670 g_gfx_video_mode_table[];
+extern s32 g_main_active_video_mode;
+extern s32 k_tag_scd_itp;
+extern u16 k_stat_item_icon_rom_ids[];
+extern Table_bc34 g_omodel_tex_anim_table;
+extern s32 g_scd_col_chg_anim_timer;
+extern S_80131780 g_gameloop_ctrl;
+extern s32 g_player_state_word;
 
 extern void sndmgr_queue_sfx_3d(u32, s32 *);
 extern void esp_spawn_basic(u32, s32, s32, u16 *);
@@ -925,7 +925,7 @@ extern void pad_rumble_add_ramp();
 void *scd_resolve_parent_matrix(s8 arg0, s8 arg1);
 
 s32 scd_op_se_on(Scr71180 *arg0) {
-    extern Global71180 D_800c76b0;
+    extern Global71180 g_game_state;
 
     s32 pos[3];
     Cmd71180 *cmd;
@@ -944,16 +944,16 @@ s32 scd_op_se_on(Scr71180 *arg0) {
         z = y = x = 0;
         goto set_pos;
     case 1:
-        ent = D_800c76b0.ptrs[0];
+        ent = g_game_state.ptrs[0];
         break;
     case 2:
-        ent = D_800c76b0.ptrs[1];
+        ent = g_game_state.ptrs[1];
         break;
     case 3:
-        ent = D_800c76b0.ptrs[(a1 & 0xFF) + 2];
+        ent = g_game_state.ptrs[(a1 & 0xFF) + 2];
         break;
     case 4:
-        ent = &D_800e18f8[a1 & 0xFF];
+        ent = &g_omodel_array[a1 & 0xFF];
         break;
     }
     x = ent->x;
@@ -969,11 +969,11 @@ set_pos:
 }
 
 s32 scd_op_sca_id_set(Arg712e8 *arg0) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     Cmd712e8 *cmd = arg0->f1C;
     u32 idx = cmd->f1 + 1;
-    Elem712e8 *elem = &D_800c76b0.f1827C->f20[idx];
+    Elem712e8 *elem = &g_game_state.f1827C->f20[idx];
     elem->f8 = (elem->f8 & 0x7F) | (cmd->f2 & 0xFF80);
     arg0->f1C = cmd + 1;
     return 1;
@@ -1078,10 +1078,10 @@ s32 scd_op_espr_kill_all(S716b0Arg *arg0) {
         s32 id = scd_resolve_parent_matrix((s8)type, (s8)cmd[2]);
         u32 i;
         for (i = 0; i < 96; i++) {
-            if (D_800ebda8[i].f6c == id) {
-                D_800ebda8[i].f01 = 0;
-                D_800ebda8[i].f00 = 0;
-                D_800ebda8[i].f18 = 0;
+            if (g_esp_slot_pool[i].f6c == id) {
+                g_esp_slot_pool[i].f01 = 0;
+                g_esp_slot_pool[i].f00 = 0;
+                g_esp_slot_pool[i].f18 = 0;
             }
         }
     } else {
@@ -1101,33 +1101,33 @@ s32 scd_op_espr_ctl(void *arg0) {
 }
 
 void *scd_resolve_parent_matrix(s8 arg0, s8 arg1) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     Work *w;
 
     if ((arg0 & 0x80) == 0) {
         switch (arg0) {
         case 0:
-            return D_800e9028;
+            return k_gte_identity_mtx;
         case 1:
-            return D_800c76b0.f19D38[0]->f14;
+            return g_game_state.f19D38[0]->f14;
         case 2:
-            return D_800c76b0.f19D38[1]->f14;
+            return g_game_state.f19D38[1]->f14;
         case 3:
-            return D_800c76b0.f19D38[arg1 + 2]->f14;
+            return g_game_state.f19D38[arg1 + 2]->f14;
         case 4:
-            return &D_800e193c[arg1];
+            return &g_omodel_matrix_slots[arg1];
         }
     } else {
         switch ((arg0 & 0x60) >> 5) {
         case 0:
-            w = D_800c76b0.f19D38[0];
+            w = g_game_state.f19D38[0];
             break;
         case 1:
-            w = D_800c76b0.f19D38[1];
+            w = g_game_state.f19D38[1];
             break;
         case 2:
-            w = D_800c76b0.f19D38[arg1 + 2];
+            w = g_game_state.f19D38[arg1 + 2];
             break;
         }
         return w->f234[arg0 & 0x1F].f38;
@@ -1165,38 +1165,38 @@ s32 scd_op_plc_dest(Arg_7199c *arg0) {
         switch (a1) {
         case 4:
         case 18:
-            a2->f270 = D_80115130[a3 + 16].b;
+            a2->f270 = k_scd_plc_walk_speed_table[a3 + 16].b;
             break;
         case 5:
-            a2->f270 = D_80115230[a3 + 16].b;
+            a2->f270 = k_scd_plc_run_speed_table[a3 + 16].b;
             break;
         case 7:
-            a2->f270 = D_80115170[a3 + 16].b;
+            a2->f270 = k_scd_plc_walk_back_speed_table[a3 + 16].b;
             break;
         case 8:
-            a2->f270 = D_801151f0[a3 + 16].b;
+            a2->f270 = k_scd_plc_limp_back_speed_table[a3 + 16].b;
             break;
         case 9:
-            a2->f270 = D_801151b0[a3 + 16].b;
+            a2->f270 = k_scd_plc_limp_speed_table[a3 + 16].b;
             break;
         }
     } else {
         switch (a1) {
         case 4:
         case 18:
-            a2->f270 = D_80115130[a3 - 64].b;
+            a2->f270 = k_scd_plc_walk_speed_table[a3 - 64].b;
             break;
         case 5:
-            a2->f270 = D_80115230[a3 - 64].b;
+            a2->f270 = k_scd_plc_run_speed_table[a3 - 64].b;
             break;
         case 7:
-            a2->f270 = D_80115170[a3 - 64].b;
+            a2->f270 = k_scd_plc_walk_back_speed_table[a3 - 64].b;
             break;
         case 8:
-            a2->f270 = D_801151f0[a3 - 64].b;
+            a2->f270 = k_scd_plc_limp_back_speed_table[a3 - 64].b;
             break;
         case 9:
-            a2->f270 = D_801151b0[a3 - 64].b;
+            a2->f270 = k_scd_plc_limp_speed_table[a3 - 64].b;
             break;
         }
     }
@@ -1371,26 +1371,26 @@ s32 scd_op_plc_cnt(void *arg0) {
 }
 
 s32 scd_op_em_set(ScriptCtx_u21 *arg0) {
-    extern GlobalC76B0 D_800c76b0;
-    extern Global113AD0 D_80113ad0;
+    extern GlobalC76B0 g_game_state;
+    extern Global113AD0 g_scd_vm_work;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     u8 *tbl;
     s32 idx;
     Obj *obj;
     u32 mem;
 
-    D_80115284 = (SpawnCmd *)arg0->f1C;
+    g_scd_em_set_cmd_ptr = (SpawnCmd *)arg0->f1C;
     if (g->f215F8 >= 3 || (g->f19A5C & 0x02000000)) {
-        tbl = D_800e8d28;
+        tbl = g_enemy_defeated_flags_b;
     } else {
-        tbl = D_800e8d08;
+        tbl = g_enemy_defeated_flags_a;
     }
 
-    if (D_80115284->f09 == 0xFF || bitflag_test(tbl, D_80115284->f09) == 0) {
+    if (g_scd_em_set_cmd_ptr->f09 == 0xFF || bitflag_test(tbl, g_scd_em_set_cmd_ptr->f09) == 0) {
 
-    em_mgr_load_enemy_overlay(D_80115284->f03);
-    idx = D_80115284->f02 + 2;
+    em_mgr_load_enemy_overlay(g_scd_em_set_cmd_ptr->f03);
+    idx = g_scd_em_set_cmd_ptr->f02 + 2;
     if (idx != 1) {
         g->f19A76++;
     }
@@ -1404,29 +1404,29 @@ s32 scd_op_em_set(ScriptCtx_u21 *arg0) {
     mem = g->f18284;
 
     obj->f00 = 1;
-    obj->f296 = D_80115284->f07;
-    if (D_80113ad0.f146C != D_80115284->f07) {
-        if (D_80113ad0.f146C != 0) {
-            D_80113ad0.f146D = D_80115284->f07;
+    obj->f296 = g_scd_em_set_cmd_ptr->f07;
+    if (g_scd_vm_work.f146C != g_scd_em_set_cmd_ptr->f07) {
+        if (g_scd_vm_work.f146C != 0) {
+            g_scd_vm_work.f146D = g_scd_em_set_cmd_ptr->f07;
         } else {
-            D_80113ad0.f146C = D_80115284->f07;
+            g_scd_vm_work.f146C = g_scd_em_set_cmd_ptr->f07;
         }
     }
 
-    obj->f28 = obj->f34 = D_80115284->f0A;
-    obj->f2C = obj->f36 = D_80115284->f0C;
-    obj->f30 = obj->f38 = D_80115284->f0E;
-    obj->f1B4 = D_80115284->f0A;
-    obj->f1B6 = D_80115284->f0E;
+    obj->f28 = obj->f34 = g_scd_em_set_cmd_ptr->f0A;
+    obj->f2C = obj->f36 = g_scd_em_set_cmd_ptr->f0C;
+    obj->f30 = obj->f38 = g_scd_em_set_cmd_ptr->f0E;
+    obj->f1B4 = g_scd_em_set_cmd_ptr->f0A;
+    obj->f1B6 = g_scd_em_set_cmd_ptr->f0E;
     obj->f64 = 0;
-    obj->f66 = D_80115284->f10;
+    obj->f66 = g_scd_em_set_cmd_ptr->f10;
     obj->f68 = 0;
-    obj->f08 = D_80115284->f03;
-    obj->f1AA = D_80115284->f04;
-    obj->f26A = D_80115284->f09;
-    obj->f26B = D_80115284->f08;
-    obj->f1A2 = D_80115284->f06;
-    obj->f25E = D_80115284->f06 * -1800;
+    obj->f08 = g_scd_em_set_cmd_ptr->f03;
+    obj->f1AA = g_scd_em_set_cmd_ptr->f04;
+    obj->f26A = g_scd_em_set_cmd_ptr->f09;
+    obj->f26B = g_scd_em_set_cmd_ptr->f08;
+    obj->f1A2 = g_scd_em_set_cmd_ptr->f06;
+    obj->f25E = g_scd_em_set_cmd_ptr->f06 * -1800;
 
     obj->f04 = 0;
     obj->f26C = 0;
@@ -1463,22 +1463,22 @@ s32 scd_op_em_set(ScriptCtx_u21 *arg0) {
     obj->f130 = 0;
     obj->f132 = 0;
 
-    if (obj->f08 != D_80113ad0.f1466) {
+    if (obj->f08 != g_scd_vm_work.f1466) {
         Obj *prev;
         u32 v;
 
-        D_80113ad0.f1466 = obj->f08;
-        D_80113ad0.f1467 = obj->f26B;
-        prev = D_80113ad0.f1460;
-        D_80113ad0.f1460 = obj;
+        g_scd_vm_work.f1466 = obj->f08;
+        g_scd_vm_work.f1467 = obj->f26B;
+        prev = g_scd_vm_work.f1460;
+        g_scd_vm_work.f1460 = obj;
         v = scd_get_enemy_motion_group(obj->f08);
-        if (v != D_80113ad0.f1468) {
+        if (v != g_scd_vm_work.f1468) {
             obj->f26B &= 0x7F;
         }
-        D_80113ad0.f1468 = v;
-        mem = em_mgr_load_enemy_assets(D_80113ad0.f1466, obj, mem);
-        D_80113ad0.f1464 = 0;
-        D_80113ad0.f145C = D_800c76b0.f1827C->f4C;
+        g_scd_vm_work.f1468 = v;
+        mem = em_mgr_load_enemy_assets(g_scd_vm_work.f1466, obj, mem);
+        g_scd_vm_work.f1464 = 0;
+        g_scd_vm_work.f145C = g_game_state.f1827C->f4C;
         if (obj->f26B & 0x80) {
             obj->f21C = prev->f21C;
             obj->f220 = prev->f220;
@@ -1486,24 +1486,24 @@ s32 scd_op_em_set(ScriptCtx_u21 *arg0) {
             obj->f228 = prev->f228;
         }
     } else {
-        obj->f1A4 = D_80113ad0.f1460->f1A4;
-        obj->f218 = D_80113ad0.f1460->f218;
-        obj->f21C = D_80113ad0.f1460->f21C;
-        obj->f220 = D_80113ad0.f1460->f220;
-        obj->f224 = D_80113ad0.f1460->f224;
-        obj->f228 = D_80113ad0.f1460->f228;
-        obj->f258 = D_80113ad0.f1460->f258;
-        mem = mdlutil_clone_model_instance(D_80113ad0.f1460, obj, mem);
-        obj->f1A0 = D_80113ad0.f1460->f1A0;
-        obj->f1A1 = D_80113ad0.f1460->f1A1;
+        obj->f1A4 = g_scd_vm_work.f1460->f1A4;
+        obj->f218 = g_scd_vm_work.f1460->f218;
+        obj->f21C = g_scd_vm_work.f1460->f21C;
+        obj->f220 = g_scd_vm_work.f1460->f220;
+        obj->f224 = g_scd_vm_work.f1460->f224;
+        obj->f228 = g_scd_vm_work.f1460->f228;
+        obj->f258 = g_scd_vm_work.f1460->f258;
+        mem = mdlutil_clone_model_instance(g_scd_vm_work.f1460, obj, mem);
+        obj->f1A0 = g_scd_vm_work.f1460->f1A0;
+        obj->f1A1 = g_scd_vm_work.f1460->f1A1;
     }
 
     mem = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, mem), obj->f1A4, 0);
     morph_anim_init_actor_data(obj, obj->f258);
     g->f18284 = mem;
     obj->f1E8 = 0;
-    obj->f1F4 = D_80115284->f12;
-    obj->f1F6 = D_80115284->f14;
+    obj->f1F4 = g_scd_em_set_cmd_ptr->f12;
+    obj->f1F6 = g_scd_em_set_cmd_ptr->f14;
     if (obj->f1AA & 0x4000) {
         obj->f25C = 0x92;
     }
@@ -1514,27 +1514,27 @@ s32 scd_op_em_set(ScriptCtx_u21 *arg0) {
 }
 
 s32 scd_op_sce_key_ck(S722ccArg *arg0) {
-    extern S722cc D_800c76b0;
+    extern S722cc g_game_state;
 
     S722ccCmd *cmd = arg0->f1c;
     s32 a2 = cmd->f1;
     s32 mask = cmd->f2;
 
     arg0->f1c = cmd + 1;
-    if (D_800c76b0.f18264 & mask) {
+    if (g_game_state.f18264 & mask) {
         return a2;
     }
     return a2 ^ 1;
 }
 
 s32 scd_op_sce_trg_ck(Arg72314 *arg0) {
-    extern S_800c76b0_u23 D_800c76b0;
+    extern S_800c76b0_u23 g_game_state;
 
     Cmd72314 *cmd = arg0->f1C;
     u32 a2 = cmd->f1;
     u32 mask = cmd->f2;
     arg0->f1C = cmd + 1;
-    if (D_800c76b0.f18268 & mask) {
+    if (g_game_state.f18268 & mask) {
         return a2;
     }
     return a2 ^ 1;
@@ -1576,7 +1576,7 @@ s32 scd_op_fade_set(ScriptCtx_u26 *arg0) {
     rect.h = 0xF0;
     fade_start_channel(a0, sval, a2, 7);
     fade_set_channel_rect(id, 0, 0, &rect);
-    slot = &D_800e9184[id];
+    slot = &g_fade_channels[id];
     if (sval != 0) {
         if (sval <= 0) {
             slot->f0 = val + 0x8000;
@@ -1600,13 +1600,13 @@ s32 scd_op_fade_adjust(void *arg0) {
 }
 
 s32 scd_op_xa_on(void *arg0) {
-    extern S_800c76b0_u28 D_800c76b0;
+    extern S_800c76b0_u28 g_game_state;
 
     void *temp_v0;
 
     temp_v0 = (*(void **)((s8 *)(arg0) + (0x1C)));
     rom_voice_play((*(u8 *)((s8 *)(temp_v0) + (1))), (*(u16 *)((s8 *)(temp_v0) + (2))));
-    D_800c76b0.unk19A5C |= 0x20;
+    g_game_state.unk19A5C |= 0x20;
     (*(void **)((s8 *)(arg0) + (0x1C))) = (void *)((u8 *)(*(void **)((s8 *)(arg0) + (0x1C))) + 4);
     return 1;
 }
@@ -1616,21 +1616,21 @@ s32 scd_op_xa_vol(void *arg0) {
 
     temp_v1 = (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)));
     if (temp_v1 < 0x80U) {
-        D_80012888 = temp_v1;
+        g_rom_voice_volume = temp_v1;
     }
     (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
     return 1;
 }
 
 s32 scd_op_se_vol(Arg725dc *arg0) {
-    extern S_80113ad0 D_80113ad0;
+    extern S_80113ad0 g_scd_vm_work;
 
-    if (D_80113ad0.f146E == 0xFF) {
-        D_80113ad0.f146E = D_80119e73;
-        D_80119e73 = (D_80119e73 * arg0->f1C[1]) / 100;
+    if (g_scd_vm_work.f146E == 0xFF) {
+        g_scd_vm_work.f146E = g_snd_se_master_vol;
+        g_snd_se_master_vol = (g_snd_se_master_vol * arg0->f1C[1]) / 100;
     } else {
-        D_80119e73 = D_80113ad0.f146E;
-        D_80113ad0.f146E = 0xFF;
+        g_snd_se_master_vol = g_scd_vm_work.f146E;
+        g_scd_vm_work.f146E = 0xFF;
     }
     se_bank_apply_master_volume(0);
     arg0->f1C += 2;
@@ -1638,8 +1638,8 @@ s32 scd_op_se_vol(Arg725dc *arg0) {
 }
 
 s32 scd_op_sce_shake_on(Arg72670 *arg0) {
-    Light72670 *base = D_800c4f80;
-    Light72670 *l = &base[D_800e9250];
+    Light72670 *base = g_gfx_video_mode_table;
+    Light72670 *l = &base[g_main_active_video_mode];
     s8 *p = arg0->f1C;
     s32 dx = p[1];
     s32 dy = p[2];
@@ -1683,18 +1683,18 @@ u32 scd_op_keep_item_ck(void *arg0) {
 }
 
 s32 scd_op_item_num_ck(ScdWork *arg0) {
-    extern GState_u37 D_800c76b0;
-    extern UnkBF98 D_8012bf98;
+    extern GState_u37 g_game_state;
+    extern UnkBF98 g_stat_work;
 
     u8 *p = arg0->f1C;
     u32 val;
     u8 op;
     u32 imm;
 
-    if (D_8012bf98.f08 & 0x80) {
+    if (g_stat_work.f08 & 0x80) {
         val = 0;
     } else {
-        val = D_800c76b0.f21818[D_8012bf98.f08].f01;
+        val = g_game_state.f21818[g_stat_work.f08].f01;
     }
     arg0->f1C += 3;
     op = p[1];
@@ -1720,15 +1720,15 @@ s32 scd_op_item_num_ck(ScdWork *arg0) {
 
 s32 scd_op_sce_item_lost(void *arg0) {
     extern s32 statcore_find_item_slot(u32);
-    extern S_800c76b0_u38 D_800c76b0;
+    extern S_800c76b0_u38 g_game_state;
 
     s32 temp_v0;
 
     temp_v0 = statcore_find_item_slot(*(u8 *)((s8 *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + (1)));
     if (temp_v0 >= 0) {
-        D_800c76b0.unk21818[temp_v0].a = 0;
-        D_800c76b0.unk21818[temp_v0].b = 0;
-        D_800c76b0.unk21818[temp_v0].c = 0;
+        g_game_state.unk21818[temp_v0].a = 0;
+        g_game_state.unk21818[temp_v0].b = 0;
+        g_game_state.unk21818[temp_v0].c = 0;
     }
     statcore_compact_inventory();
     (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *)((unsigned char *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + 2);
@@ -1737,7 +1737,7 @@ s32 scd_op_sce_item_lost(void *arg0) {
 
 s32 scd_op_item_dec(Arg728ec *arg0) {
     extern s32 statcore_find_item_slot(s32);
-    extern G800c76b0 D_800c76b0;
+    extern G800c76b0 g_game_state;
 
     u8 *p = arg0->f1c;
     s32 idx;
@@ -1747,11 +1747,11 @@ s32 scd_op_item_dec(Arg728ec *arg0) {
     if (idx < 0) {
         return 1;
     }
-    D_800c76b0.items[idx].f1 -= p[2];
-    if (D_800c76b0.items[idx].f1 == 0) {
-        D_800c76b0.items[idx].f0 = 0;
-        D_800c76b0.items[idx].f1 = 0;
-        D_800c76b0.items[idx].f2 = 0;
+    g_game_state.items[idx].f1 -= p[2];
+    if (g_game_state.items[idx].f1 == 0) {
+        g_game_state.items[idx].f0 = 0;
+        g_game_state.items[idx].f1 = 0;
+        g_game_state.items[idx].f2 = 0;
     }
     statcore_compact_inventory();
     return 1;
@@ -1759,20 +1759,20 @@ s32 scd_op_item_dec(Arg728ec *arg0) {
 
 s32 scd_op_weapon_chg(S72978Arg *arg0) {
     extern s32 statcore_find_item_slot(s32);
-    extern S72978E1130 D_800e1130;
-    extern S72978BF98 D_8012bf98;
+    extern S72978E1130 g_player_actor;
+    extern S72978BF98 g_stat_work;
 
     s32 val;
-    S72978E1130 *p = &D_800e1130;
+    S72978E1130 *p = &g_player_actor;
 
     val = arg0->f1c[1];
     p->f1aa = (p->f1aa & 0xF000) | val;
     if (val != 0) {
-        D_8012bf98.f8 = statcore_find_item_slot(val);
-        D_8012bf98.fa = val;
+        g_stat_work.f8 = statcore_find_item_slot(val);
+        g_stat_work.fa = val;
     } else {
-        D_8012bf98.f8 = 0x80;
-        D_8012bf98.fa = 0;
+        g_stat_work.f8 = 0x80;
+        g_stat_work.fa = 0;
     }
     wpn_unload_parts(p);
     wpn_load_model_and_anim(p);
@@ -1782,40 +1782,40 @@ s32 scd_op_weapon_chg(S72978Arg *arg0) {
 }
 
 s32 scd_op_sce_item_get(Arg72a24 *arg0) {
-    extern S_800c76b0_u41 D_800c76b0;
+    extern S_800c76b0_u41 g_game_state;
 
-    u32 a1 = (D_800c76b0.f18284 + 7) & ~7;
+    u32 a1 = (g_game_state.f18284 + 7) & ~7;
     u32 idx = arg0->f1C[1];
 
-    D_800c76b0.f18284 = a1;
-    rom_archive_load_entry(D_8012bec0[idx], a1, 0, &D_800b99cc);
-    statmenu_insert_item_and_icon(idx, arg0->f1C[2], D_800c76b0.f18284);
+    g_game_state.f18284 = a1;
+    rom_archive_load_entry(k_stat_item_icon_rom_ids[idx], a1, 0, &k_tag_scd_itp);
+    statmenu_insert_item_and_icon(idx, arg0->f1C[2], g_game_state.f18284);
     arg0->f1C += 3;
     return 1;
 }
 
 s32 scd_op_kage_set(Arg_72acc *arg0) {
-    extern S_800c76b0_u42 D_800c76b0;
+    extern S_800c76b0_u42 g_game_state;
 
     Sub_208 *s0;
     u32 a1, a3, a2;
 
     switch (arg0->f1C->f1) {
     case 1:
-        s0 = D_800c76b0.f19D38[0]->f208;
+        s0 = g_game_state.f19D38[0]->f208;
         break;
     case 2:
-        s0 = D_800c76b0.f19D38[1]->f208;
+        s0 = g_game_state.f19D38[1]->f208;
         break;
     case 3:
-        s0 = D_800c76b0.f19D38[arg0->f1C->f2 + 2]->f208;
+        s0 = g_game_state.f19D38[arg0->f1C->f2 + 2]->f208;
         break;
     }
     a3 = arg0->f1C->f4;
     a1 = arg0->f1C->f3;
     a2 = arg0->f1C->f5;
     if ((a1 | (a3 << 8) | (a2 << 16)) == 0xBFBF10) {
-        shadow_set_slot_color(s0, D_800c76b0.f0);
+        shadow_set_slot_color(s0, g_game_state.f0);
     } else {
         shadow_set_slot_color(s0, (a1 << 24) | (a3 << 16) | (a2 << 8));
     }
@@ -1828,11 +1828,11 @@ s32 scd_op_kage_set(Arg_72acc *arg0) {
 }
 
 s32 scd_op_light_pos_set(Obj_72c3c *arg0) {
-    extern S_800c76b0_u43 D_800c76b0;
+    extern S_800c76b0_u43 g_game_state;
 
     Cmd_72c3c *cmd = (Cmd_72c3c *)arg0->f1C;
-    Room28 *r = (Room28 *)D_800c76b0.f1827C->f2C;
-    Entry6 *dst = &r[D_800c76b0.f215FC].e[cmd->f2];
+    Room28 *r = (Room28 *)g_game_state.f1827C->f2C;
+    Entry6 *dst = &r[g_game_state.f215FC].e[cmd->f2];
     switch (cmd->f3) {
     case 11:
         dst->f0 = cmd->f4;
@@ -1849,19 +1849,19 @@ s32 scd_op_light_pos_set(Obj_72c3c *arg0) {
 }
 
 s32 scd_op_light_kido_set(Arg72d04 *arg0) {
-    extern S_800c76b0_u44 D_800c76b0;
+    extern S_800c76b0_u44 g_game_state;
 
     u8 *p = arg0->f1C;
-    D_800c76b0.f1827C->f2C[D_800c76b0.f215FC].f22[p[1]] = *(u16 *)(p + 2);
+    g_game_state.f1827C->f2C[g_game_state.f215FC].f22[p[1]] = *(u16 *)(p + 2);
     arg0->f1C = p + 4;
     return 1;
 }
 
 s32 scd_op_light_color_set(S72d64Arg *arg0) {
-    extern S72d64G D_800c76b0;
+    extern S72d64G g_game_state;
 
     u8 *p = arg0->f1c;
-    u8 *dst = D_800c76b0.f1827c->f2c + D_800c76b0.f215fc * 0x28 + (p[1] * 3 + 4);
+    u8 *dst = g_game_state.f1827c->f2c + g_game_state.f215fc * 0x28 + (p[1] * 3 + 4);
 
     dst[0] = p[2];
     dst[1] = p[3];
@@ -1871,10 +1871,10 @@ s32 scd_op_light_color_set(S72d64Arg *arg0) {
 }
 
 s32 scd_op_light_pos_set2(S72ddcObj *arg0) {
-    extern S72ddcGlob D_800c76b0;
+    extern S72ddcGlob g_game_state;
 
     S72ddcCmd *cmd = arg0->f1c;
-    S72ddcTri *tri = &D_800c76b0.f1827c->f2c[cmd->f01].tris[cmd->f02];
+    S72ddcTri *tri = &g_game_state.f1827c->f2c[cmd->f01].tris[cmd->f02];
 
     switch (cmd->f03) {
     case 11:
@@ -1892,19 +1892,19 @@ s32 scd_op_light_pos_set2(S72ddcObj *arg0) {
 }
 
 s32 scd_op_light_kido_set2(Arg72e9c *arg0) {
-    extern G800c76b0_u47 D_800c76b0;
+    extern G800c76b0_u47 g_game_state;
 
     u8 *p = arg0->f1c;
-    D_800c76b0.f1827c->f2c[p[2]].f22[p[3]] = *(u16 *)(p + 4);
+    g_game_state.f1827c->f2c[p[2]].f22[p[3]] = *(u16 *)(p + 4);
     arg0->f1c = p + 6;
     return 1;
 }
 
 s32 scd_op_light_color_set2(S72ef4Arg *arg0) {
-    extern S72ef4Glob D_800c76b0;
+    extern S72ef4Glob g_game_state;
 
     u8 *cmd = arg0->f1c;
-    u8 *dst = D_800c76b0.f1827c->f2c + cmd[1] * 0x28 + (cmd[2] * 3 + 4);
+    u8 *dst = g_game_state.f1827c->f2c + cmd[1] * 0x28 + (cmd[2] * 3 + 4);
 
     dst[0] = cmd[3];
     dst[1] = cmd[4];
@@ -1914,18 +1914,18 @@ s32 scd_op_light_color_set2(S72ef4Arg *arg0) {
 }
 
 s32 scd_op_sce_scr_move(void *arg0) {
-    extern S_800c76b0_u49 D_800c76b0;
+    extern S_800c76b0_u49 g_game_state;
 
-    D_800c76b0.unk21270 = *(u16 *)((s8 *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + (2));
+    g_game_state.unk21270 = *(u16 *)((s8 *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + (2));
     (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *)((unsigned char *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + 4);
     return 1;
 }
 
 s32 scd_op_flr_set(Arg72f94 *arg0) {
-    extern G800c76b0_u50 D_800c76b0;
+    extern G800c76b0_u50 g_game_state;
 
     u8 *p = arg0->f1c;
-    Elem72f94 *arr = D_800c76b0.f1827c->f34;
+    Elem72f94 *arr = g_game_state.f1827c->f34;
     u32 idx = p[1];
 
     if (idx < arr[0].f00) {
@@ -1947,16 +1947,16 @@ s32 scd_op_movie_on(void *arg0) {
 }
 
 s32 scd_op_splc_ret(Arg73058 *arg0) {
-    extern S_800c76b0_u52 D_800c76b0;
-    extern s32 D_800e1130;
+    extern S_800c76b0_u52 g_game_state;
+    extern s32 g_player_actor;
 
     Sub73058 *p = arg0->f154;
     p->f4 = 0x01000000;
-    p->f254 = &D_800e1130;
+    p->f254 = &g_player_actor;
     p->f25C = 0;
     p->f1AA = (p->f1AA & 0xAFFF) | 0x400;
-    D_800c76b0.f19A5C |= 0x10000000;
-    p->f1F2 = D_800c76b0.f21960;
+    g_game_state.f19A5C |= 0x10000000;
+    p->f1F2 = g_game_state.f21960;
     p->f1FE = 0xC8;
     if (p->f8 == 0x45 || p->f8 == 0x4F) {
         p->f2B8 &= 0xDFFF;
@@ -1966,7 +1966,7 @@ s32 scd_op_splc_ret(Arg73058 *arg0) {
 }
 
 s32 scd_op_splc_sce(S73100Arg *arg0) {
-    extern S73100Glob D_800c76b0;
+    extern S73100Glob g_game_state;
 
     S73100Sub *sub = arg0->f154;
 
@@ -1974,7 +1974,7 @@ s32 scd_op_splc_sce(S73100Arg *arg0) {
     sub->f25c = 0x92;
     sub->f254 = sub;
     sub->f1aa = (sub->f1aa | 0x5000) & 0xFBFF;
-    D_800c76b0.f19a5c &= 0xEFFFFFFF;
+    g_game_state.f19a5c &= 0xEFFFFFFF;
     sub->f1f2 = -1;
     sub->f1fe = -1;
     arg0->f1c++;
@@ -1982,37 +1982,37 @@ s32 scd_op_splc_sce(S73100Arg *arg0) {
 }
 
 s32 scd_op_splc_hp_reset(void *arg0) {
-    extern S_800c76b0_u54 D_800c76b0;
+    extern S_800c76b0_u54 g_game_state;
 
-    D_800c76b0.unk2195F = 0;
-    D_800c76b0.unk21960 = 0xC8;
-    D_800c76b0.unk19D3C->unk1F2 = 0xC8;
-    D_800c76b0.unk19D3C->unk1FE = 0xC8;
+    g_game_state.unk2195F = 0;
+    g_game_state.unk21960 = 0xC8;
+    g_game_state.unk19D3C->unk1F2 = 0xC8;
+    g_game_state.unk19D3C->unk1FE = 0xC8;
     (*(s32 *)((s8 *)(arg0) + (0x1C))) = (*(s32 *)((s8 *)(arg0) + (0x1C))) + 1;
     return 1;
 }
 
 s32 scd_op_mirror_set(Arg0 *arg0) {
-    extern S_800c76b0_u55 D_800c76b0;
+    extern S_800c76b0_u55 g_game_state;
 
-    D_800c76b0.f19A5C |= 0x10000;
-    D_800c76b0.f19A41 = arg0->f1C[1];
-    D_800c76b0.f19A42 = *(u16 *)(arg0->f1C + 2);
-    D_800c76b0.f19A46 = *(u16 *)(arg0->f1C + 4);
-    D_800c76b0.f19A44 = *(u16 *)(arg0->f1C + 6);
+    g_game_state.f19A5C |= 0x10000;
+    g_game_state.f19A41 = arg0->f1C[1];
+    g_game_state.f19A42 = *(u16 *)(arg0->f1C + 2);
+    g_game_state.f19A46 = *(u16 *)(arg0->f1C + 4);
+    g_game_state.f19A44 = *(u16 *)(arg0->f1C + 6);
     arg0->f1C += 8;
     return 1;
 }
 
 s32 scd_op_sce_parts_bomb(Arg73224 *arg0) {
-    extern S_800c76b0_u56 D_800c76b0;
+    extern S_800c76b0_u56 g_game_state;
 
     Cmd73224 *p = arg0->f1C;
     Elem73224 *e = &arg0->f154->f234[p->f2];
     u32 flags = e->f0;
     u32 col;
 
-    if (D_800c76b0.f21962 & 8) {
+    if (g_game_state.f21962 & 8) {
         flags |= 0x4A;
     }
     e->f0 = flags;
@@ -2029,7 +2029,7 @@ s32 scd_op_sce_parts_bomb(Arg73224 *arg0) {
 }
 
 s32 scd_op_sce_parts_down(void *arg0) {
-    extern G800c76b0_u57 D_800c76b0;
+    extern G800c76b0_u57 g_game_state;
 
     s32 var_v1;
     void *temp_a0;
@@ -2038,7 +2038,7 @@ s32 scd_op_sce_parts_down(void *arg0) {
     temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
     temp_a0 = (u8 *)(*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x234))) + ((*(u8 *)((s8 *)(temp_a1) + (1))) * 0x178);
     var_v1 = (*(s32 *)(temp_a0));
-    if (D_800c76b0.f21962 & 8) {
+    if (g_game_state.f21962 & 8) {
         var_v1 |= 0x1062;
     }
     (*(s32 *)(temp_a0)) = var_v1;
@@ -2056,10 +2056,10 @@ s32 scd_op_sce_parts_down(void *arg0) {
 
 s32 scd_op_col_chg_set(Obj_7337c *arg0) {
     u32 i;
-    u32 cnt = D_8010bc34.count;
+    u32 cnt = g_omodel_tex_anim_table.count;
     Entry_bc34 *p;
     for (i = 0; i < cnt; i++) {
-        p = &D_8010bc34.entries[i];
+        p = &g_omodel_tex_anim_table.entries[i];
         if (p->f18 == arg0->f154) {
             goto found;
         }
@@ -2074,36 +2074,36 @@ found:
         p->f3 = src[4];
     }
 done:
-    D_80115280 = 1;
+    g_scd_col_chg_anim_timer = 1;
     arg0->f1C += 5;
     return 1;
 }
 
 s32 scd_op_poison_clr(void *arg0) {
-    extern S_800c76b0_u59 D_800c76b0;
+    extern S_800c76b0_u59 g_game_state;
 
     (*(s32 *)((s8 *)(arg0) + (0x1C))) += 1;
-    D_800c76b0.unk19D34 = 0;
-    D_800c76b0.unk19D36 = 0;
-    D_800c76b0.unk19C72 = D_800c76b0.unk19C7E;
+    g_game_state.unk19D34 = 0;
+    g_game_state.unk19D36 = 0;
+    g_game_state.unk19C72 = g_game_state.unk19C7E;
     return 1;
 }
 
 s32 scd_op_file_open(Arg73448 *arg0) {
-    extern S_800c76b0_u60 D_800c76b0;
-    extern S_8012bf98 D_8012bf98;
+    extern S_800c76b0_u60 g_game_state;
+    extern S_8012bf98 g_stat_work;
 
-    D_8012bf98.f10 = 4;
-    D_80131780.f0 = 1;
-    D_80131780.f44 = D_800c76b0.f19A60;
-    D_800c76b0.f19A5C |= 0x8000;
-    D_8012bf98.f358A = arg0->f1C[1];
+    g_stat_work.f10 = 4;
+    g_gameloop_ctrl.f0 = 1;
+    g_gameloop_ctrl.f44 = g_game_state.f19A60;
+    g_game_state.f19A5C |= 0x8000;
+    g_stat_work.f358A = arg0->f1C[1];
     arg0->f1C += 2;
     return 1;
 }
 
 s32 scd_op_los_ck(Arg734b0 *arg0) {
-    extern G800c76b0_u61 D_800c76b0;
+    extern G800c76b0_u61 g_game_state;
 
     s32 sp10[3];
     s32 sp20[3];
@@ -2111,30 +2111,30 @@ s32 scd_op_los_ck(Arg734b0 *arg0) {
     s32 i1 = cmd->f1;
     s32 i2 = cmd->f2;
 
-    sp10[0] = D_800c76b0.ents[i1]->x;
-    sp10[1] = D_800c76b0.ents[i1]->y;
-    sp10[2] = D_800c76b0.ents[i1]->z;
-    sp20[0] = D_800c76b0.ents[i2]->x;
-    sp20[1] = D_800c76b0.ents[i2]->y;
-    sp20[2] = D_800c76b0.ents[i2]->z;
+    sp10[0] = g_game_state.ents[i1]->x;
+    sp10[1] = g_game_state.ents[i1]->y;
+    sp10[2] = g_game_state.ents[i1]->z;
+    sp20[0] = g_game_state.ents[i2]->x;
+    sp20[1] = g_game_state.ents[i2]->y;
+    sp20[2] = g_game_state.ents[i2]->z;
     arg0->f1c = (Cmd734b0 *)((u8 *)arg0->f1c + 6);
     return sca_raycast_los(sp10, sp20, cmd->f4, cmd->f3) == 0;
 }
 
 s32 scd_op_poison_ck(void *arg0) {
-    extern S_800c76b0_u62 D_800c76b0;
+    extern S_800c76b0_u62 g_game_state;
 
     (*(s32 *)((s8 *)(arg0) + (0x1C))) += 1;
-    return D_800c76b0.unk19D34 != 0;
+    return g_game_state.unk19D34 != 0;
 }
 
 s32 scd_op_pl_reset_poison(Arg0 *arg0) {
-    extern S_800c76b0_u63 D_800c76b0;
+    extern S_800c76b0_u63 g_game_state;
 
-    D_800e1134 = 0x01000000;
+    g_player_state_word = 0x01000000;
     arg0->f1C += 1;
-    D_800c76b0.f19D34 = 0;
-    D_800c76b0.f19D36 = 0;
+    g_game_state.f19D34 = 0;
+    g_game_state.f19D36 = 0;
     return 1;
 }
 

@@ -479,41 +479,41 @@ typedef struct {
     s32 unk18268;
 } S_800c76b0_u3;
 
-extern s32 D_800b9f60;
-extern u16 D_800e1124;
-extern s32 D_800e8d78;
-extern u16 D_8012f5e0[];
-extern s32 D_8012fa38;
-extern Matrix32 D_800e9028;
-extern ModelSlot D_8012c000[];
-extern ModelSlot D_8012c110[];
-extern TagObj *D_8012f930;
-extern TagObj *D_8012f934;
-extern u32 D_8012f938[4];
-extern u8 D_8012f948[];
-extern s32 D_8012fa70;
-extern s32 D_8012fa7c;
-extern u8 D_8012fe04;
-extern PageEntry D_801302d0[];
-extern PageEntry D_80130334[];
-extern u8 *D_8013a384;
-extern s32 D_80112784;
-extern s32 D_8012f5a0;
-extern u16 D_8012f8ec[];
-extern u8 D_8012f970[];
-extern u8 D_8012f988[];
-extern s32 D_8013a388;
-extern Entry8 D_8012f9a0[14];
-extern s32 D_8012fa54;
-extern u8 D_8012bfb2;
-extern s32 D_8012f584;
-extern UVWH D_8012fa10[2];
-extern s32 D_800e8ce0;
-extern u8 D_8012f528;
-extern void (*D_8012fa18[])(void);
-extern u8 D_8012fa24[];
-extern u8 D_8012bf99;
-extern void (*D_8012fa2c[])(void);
+extern s32 k_tag_mix_itp;
+extern u16 g_vram_tex_page_id;
+extern s32 g_item_examined_flags;
+extern u16 k_stat_item_examine_tex_ids[];
+extern s32 g_stat_examine_photo_tex;
+extern Matrix32 k_gte_identity_mtx;
+extern ModelSlot g_stat_file_binder_slots[];
+extern ModelSlot g_stat_file_item_slots[];
+extern TagObj *g_stat_file_tag_selected_mdl;
+extern TagObj *g_stat_file_tag_unselected_mdl;
+extern u32 k_stat_file_binder_tex_ids[4];
+extern u8 k_stat_file_page_slide_steps[];
+extern s32 g_stat_file_saved_cam_eye;
+extern s32 g_stat_file_saved_cam_target;
+extern u8 g_stat_file_is_ex_mode;
+extern PageEntry g_stat_file_meta_tbl[];
+extern PageEntry k_stat_ex_file_meta_tbl[];
+extern u8 *g_stat_file_heap_cursor;
+extern s32 g_n64_sched_audio_paused;
+extern s32 g_mapui_floor_bg_tex;
+extern u16 k_mapui_floor_bg_tex_ids[];
+extern u8 k_mapui_floor_up_lut[];
+extern u8 k_mapui_floor_down_lut[];
+extern s32 g_mapui_saved_audio_pause;
+extern Entry8 k_mapui_item_marker_defs[14];
+extern s32 g_mapui_marker_icons_tex;
+extern u8 g_stat_work_map_floor_idx;
+extern s32 g_stat_ui_cursor_tex;
+extern UVWH k_mapui_floor_sprite_uvs[2];
+extern s32 g_common_flags;
+extern u8 g_stat_saved_cam_cut;
+extern void (*k_mapui_quick_map_handlers[])(void);
+extern u8 k_mapui_highlight_room_lut[];
+extern u8 g_stat_work_substate;
+extern void (*k_mapui_objective_map_handlers[])(void);
 
 extern void msg_open_dialogue(s32, s32, s32, s32);
 extern void statcore_draw_item_name(s32, s32, s32, s32);
@@ -558,14 +558,14 @@ s32 mapui_room_to_floor_slot(u32 arg0, u32 arg1);
 void statsub_handle_combine_item(void) {
     extern void rom_archive_load_entry(s32, s32, s32, void *);
     extern void sndmgr_queue_sfx_3d(s32, s32);
-    extern s32 D_800c52dc;
-    extern Sys8E278 D_800c76b0;
-    extern Fe8E278 D_800fe288;
-    extern Menu8E278 D_8012bf98;
-    extern ItemInfo8E278 D_8012ffa8[];
+    extern s32 g_arena_asset_work_buf;
+    extern Sys8E278 g_game_state;
+    extern Fe8E278 g_msg_work;
+    extern Menu8E278 g_stat_work;
+    extern ItemInfo8E278 g_stat_item_attr_tbl[];
 
-    Menu8E278 *m = &D_8012bf98;
-    Sys8E278 *sys = &D_800c76b0;
+    Menu8E278 *m = &g_stat_work;
+    Sys8E278 *sys = &g_game_state;
     u32 id_c = sys->items[m->f0C].id;
     u32 id_d = sys->items[m->f0D].id;
     u32 sum = sys->items[m->f0C].num + sys->items[m->f0D].num;
@@ -576,7 +576,7 @@ void statsub_handle_combine_item(void) {
     switch (m->f04) {
     case 0:
         prev = m->f0D;
-        if (D_800c76b0.f19A3C < 0) {
+        if (g_game_state.f19A3C < 0) {
             if ((sys->f1825C & 0x2000) && (m->f0D < sys->f21488 - 1)) {
                 if (sys->items[m->f0D].size == 1) {
                     m->f0D++;
@@ -695,7 +695,7 @@ void statsub_handle_combine_item(void) {
             msg_open_dialogue(0xAF0010, 0xE400, 2, 0);
             break;
         }
-        if (!(D_800fe288.fD00C & 0x80)) {
+        if (!(g_msg_work.fD00C & 0x80)) {
             m->f05 = 0;
             m->f04 = 0;
             m->f03 = 0;
@@ -703,10 +703,10 @@ void statsub_handle_combine_item(void) {
         }
         break;
     case 4:
-        rom_archive_load_entry(0x14D6, D_800c52dc + 0x44800, 0, &D_800b9f60);
-        statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+        rom_archive_load_entry(0x14D6, g_arena_asset_work_buf + 0x44800, 0, &k_tag_mix_itp);
+        statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         sys->items[m->f0C].id = m->f26;
-        sys->items[m->f0C].num = D_8012ffa8[m->f26].max;
+        sys->items[m->f0C].num = g_stat_item_attr_tbl[m->f26].max;
         if (m->f0C == m->f08) {
             m->f0A = m->f26;
         }
@@ -722,7 +722,7 @@ void statsub_handle_combine_item(void) {
         statmenu_calc_combine_cursor_step(0);
         break;
     case 5:
-        if (sys->items[m->f0C].num == D_8012ffa8[id_c].max && sys->items[m->f0C].id < 0x14) {
+        if (sys->items[m->f0C].num == g_stat_item_attr_tbl[id_c].max && sys->items[m->f0C].id < 0x14) {
             m->f04 = 3;
             m->f05 = 0;
             break;
@@ -732,13 +732,13 @@ void statsub_handle_combine_item(void) {
             m->f05 = 0;
             break;
         }
-        if (D_8012ffa8[id_c].max >= sum) {
+        if (g_stat_item_attr_tbl[id_c].max >= sum) {
             statcore_set_inv_slot_qty(m->f0C, sum);
             statcore_set_inv_slot(m->f0D, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0D / 2) + m->f0D);
         } else {
-            statcore_set_inv_slot_qty(m->f0C, D_8012ffa8[id_c].max);
-            sys->items[m->f0D].num = sum - D_8012ffa8[id_c].max;
+            statcore_set_inv_slot_qty(m->f0C, g_stat_item_attr_tbl[id_c].max);
+            sys->items[m->f0D].num = sum - g_stat_item_attr_tbl[id_c].max;
         }
         m->f04 = 1;
         m->f06 = 0;
@@ -746,7 +746,7 @@ void statsub_handle_combine_item(void) {
         statmenu_calc_combine_cursor_step(0);
         break;
     case 6:
-        if (sys->items[m->f0D].num == D_8012ffa8[id_d].max && sys->items[m->f0D].id < 0x14) {
+        if (sys->items[m->f0D].num == g_stat_item_attr_tbl[id_d].max && sys->items[m->f0D].id < 0x14) {
             m->f04 = 3;
             m->f05 = 0;
             break;
@@ -756,13 +756,13 @@ void statsub_handle_combine_item(void) {
             m->f05 = 0;
             break;
         }
-        if (D_8012ffa8[id_d].max >= sum) {
+        if (g_stat_item_attr_tbl[id_d].max >= sum) {
             statcore_set_inv_slot_qty(m->f0D, sum);
             statcore_set_inv_slot(m->f0C, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0C / 2) + m->f0C);
         } else {
-            statcore_set_inv_slot_qty(m->f0D, D_8012ffa8[id_d].max);
-            sys->items[m->f0C].num = sum - D_8012ffa8[id_d].max;
+            statcore_set_inv_slot_qty(m->f0D, g_stat_item_attr_tbl[id_d].max);
+            sys->items[m->f0C].num = sum - g_stat_item_attr_tbl[id_d].max;
         }
         m->f04 = 1;
         m->f05 = 0;
@@ -770,7 +770,7 @@ void statsub_handle_combine_item(void) {
         statmenu_calc_combine_cursor_step(1);
         break;
     case 7:
-        rom_archive_load_entry(0x14D6, D_800c52dc + 0x44800, 0, &D_800b9f60);
+        rom_archive_load_entry(0x14D6, g_arena_asset_work_buf + 0x44800, 0, &k_tag_mix_itp);
         tmp = sys->items[m->f0C].id;
         sys->items[m->f0C].id = sys->items[m->f0D].id - 0xF;
         if (m->f08 == m->f0C) {
@@ -781,7 +781,7 @@ void statsub_handle_combine_item(void) {
         sys->items[m->f0C].num = sys->items[m->f0D].num;
         sys->items[m->f0D].num = tmp;
         if (sys->items[m->f0D].num != 0) {
-            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         } else {
             statcore_set_inv_slot(m->f0D, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0D / 2) + m->f0D);
@@ -792,8 +792,8 @@ void statsub_handle_combine_item(void) {
         statmenu_calc_combine_cursor_step(0);
         break;
     case 8:
-        rom_archive_load_entry(0x14D6, D_800c52dc + 0x44800, 0, &D_800b9f60);
-        statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+        rom_archive_load_entry(0x14D6, g_arena_asset_work_buf + 0x44800, 0, &k_tag_mix_itp);
+        statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         tmp = sys->items[m->f0D].id;
         sys->items[m->f0D].id = sys->items[m->f0C].id - 0xF;
         if (m->f08 == m->f0D) {
@@ -804,7 +804,7 @@ void statsub_handle_combine_item(void) {
         sys->items[m->f0C].num = sys->items[m->f0D].num;
         sys->items[m->f0D].num = tmp;
         if (sys->items[m->f0C].num != 0) {
-            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         } else {
             statcore_set_inv_slot(m->f0C, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0C / 2) + m->f0C);
@@ -815,7 +815,7 @@ void statsub_handle_combine_item(void) {
         statmenu_calc_combine_cursor_step(1);
         break;
     case 9:
-        rom_archive_load_entry(0x14D6, D_800c52dc + 0x44800, 0, &D_800b9f60);
+        rom_archive_load_entry(0x14D6, g_arena_asset_work_buf + 0x44800, 0, &k_tag_mix_itp);
         if (sys->items[m->f0D].id == 0x24) {
             tmp = 0x19;
         }
@@ -824,14 +824,14 @@ void statsub_handle_combine_item(void) {
         }
         if (sys->items[m->f0C].num < 7) {
             sys->items[m->f0C].id = tmp;
-            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
             statcore_set_inv_slot(m->f0D, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0D / 2) + m->f0D);
         } else {
             sys->items[m->f0C].num -= 6;
             sys->items[m->f0D].id = tmp;
             sys->items[m->f0D].num = 6;
-            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         }
         statmenu_calc_combine_cursor_step(0);
         m->f04 = 1;
@@ -839,7 +839,7 @@ void statsub_handle_combine_item(void) {
         m->f05 = 0;
         break;
     case 10:
-        rom_archive_load_entry(0x14D6, D_800c52dc + 0x44800, 0, &D_800b9f60);
+        rom_archive_load_entry(0x14D6, g_arena_asset_work_buf + 0x44800, 0, &k_tag_mix_itp);
         if (sys->items[m->f0C].id == 0x24) {
             tmp = 0x19;
         }
@@ -848,14 +848,14 @@ void statsub_handle_combine_item(void) {
         }
         if (sys->items[m->f0D].num < 7) {
             sys->items[m->f0D].id = tmp;
-            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0D / 2) + m->f0D, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
             statcore_set_inv_slot(m->f0C, 0, 0, 0);
             statmenu_clear_inv_icon_tile((m->f0C / 2) + m->f0C);
         } else {
             sys->items[m->f0D].num -= 6;
             sys->items[m->f0C].id = tmp;
             sys->items[m->f0C].num = 6;
-            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, D_800c52dc + 0x44800 + (m->f27 * 0x4B0));
+            statmenu_upload_inv_icon((m->f0C / 2) + m->f0C, g_arena_asset_work_buf + 0x44800 + (m->f27 * 0x4B0));
         }
         statmenu_calc_combine_cursor_step(0);
         m->f04 = 1;
@@ -866,8 +866,8 @@ void statsub_handle_combine_item(void) {
         if (m->f05 == 0) {
             msg_open_dialogue(0xAF0010, 0xE400, 0xB, 0);
             m->f05++;
-        } else if (!(D_800fe288.fD00C & 0x80)) {
-            if (!(D_800fe288.fD00C & 1)) {
+        } else if (!(g_msg_work.fD00C & 0x80)) {
+            if (!(g_msg_work.fD00C & 1)) {
                 m->f04 = 4;
             } else {
                 m->f06 = 0;
@@ -884,24 +884,24 @@ void statsub_handle_check_item(void) {
     extern void prim_load_rom_tex(s32, void *, s32, s32);
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern void camutil_vram_sync_noop(s32);
-    extern s32 D_800c52dc;
-    extern Sys8F0A8 D_800c76b0;
-    extern Fe8F0A8 D_800fe288;
-    extern Menu8F0A8 D_8012bf98;
-    extern Entry8F0A8 D_8012ffa8[];
+    extern s32 g_arena_asset_work_buf;
+    extern Sys8F0A8 g_game_state;
+    extern Fe8F0A8 g_msg_work;
+    extern Menu8F0A8 g_stat_work;
+    extern Entry8F0A8 g_stat_item_attr_tbl[];
 
-    Menu8F0A8 *m = &D_8012bf98;
+    Menu8F0A8 *m = &g_stat_work;
     s32 item;
     s32 item16;
 
-    item = D_800c76b0.f21818[m->f0C].f0;
+    item = g_game_state.f21818[m->f0C].f0;
     m->f16 = 0;
     item16 = item + 0x10;
     switch (m->f04) {
     case 0:
-        prim_load_rom_tex(D_800c52dc + 0x44800, &D_8012fa38, D_8012f5e0[item], 1);
-        D_800e1124 = 0x817;
-        camutil_vram_sync_noop(D_800c52dc + 0x44800);
+        prim_load_rom_tex(g_arena_asset_work_buf + 0x44800, &g_stat_examine_photo_tex, k_stat_item_examine_tex_ids[item], 1);
+        g_vram_tex_page_id = 0x817;
+        camutil_vram_sync_noop(g_arena_asset_work_buf + 0x44800);
         statdraw_init_preview_frame(0);
         statdraw_init_examine_photo(0);
         m->f4E = 0x102;
@@ -951,9 +951,9 @@ void statsub_handle_check_item(void) {
         break;
 
     case 7:
-        if (!(D_800fe288.fD00C & 0x80)) {
+        if (!(g_msg_work.fD00C & 0x80)) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            bitflag_set(&D_800e8d78, D_8012ffa8[item].f1);
+            bitflag_set(&g_item_examined_flags, g_stat_item_attr_tbl[item].f1);
             m->f04 = 8;
             m->f05 = 0;
         }
@@ -1005,17 +1005,17 @@ void statsub_handle_check_item(void) {
 }
 
 static inline u8 get_f21944(s8 row, s8 col) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     s32 r = row * 8;
     return g->f21944[r + col];
 }
 
 static inline u8 get_f21944_0(s8 row) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     s32 r = row * 8;
     u8 ret = g->f21944[r];
     if (ret == 0xFF) { if (((u32)row << 1) & 1U) return 0; }
@@ -1023,11 +1023,11 @@ static inline u8 get_f21944_0(s8 row) {
 }
 
 static inline u8 has_ex_file(FileMenuWork *work) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     u8 ret = 0;
-    if (D_800c76b0.f2196B != 0xFF) {
-        if (work->f12 < D_800c76b0.f2196B) {
+    if (g_game_state.f2196B != 0xFF) {
+        if (work->f12 < g_game_state.f2196B) {
             if (((u32)work << 1) & 1U) ret = 2;
             ret = 1;
         }
@@ -1036,15 +1036,15 @@ static inline u8 has_ex_file(FileMenuWork *work) {
 }
 
 void statsub_handle_file_browser(void) {
-    extern u8 *D_800c52dc;
-    extern GlobalC76B0 D_800c76b0;
-    extern FileMenuWork D_8012bf98;
+    extern u8 *g_arena_asset_work_buf;
+    extern GlobalC76B0 g_game_state;
+    extern FileMenuWork g_stat_work;
     extern s32 rom_archive_load_entry(s32, u8 *, s32, char *);
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern void camutil_vram_sync_noop(u8 *);
 
-    FileMenuWork *work = &D_8012bf98;
-    GlobalC76B0 *pad = &D_800c76b0;
+    FileMenuWork *work = &g_stat_work;
+    GlobalC76B0 *pad = &g_game_state;
 
     work->f16 = 0;
     switch (work->f02) {
@@ -1056,13 +1056,13 @@ void statsub_handle_file_browser(void) {
             u8 v;
 
             n64_sched_set_audio_pause(0);
-            t64rq_unregister_tex_range(D_800c52dc + 0x44800, D_800c52dc + 0x53E18, 0);
-            { u8 *p = D_800c52dc + 0x44800; D_8013a384 = (u8 *)(((u32)p + 7) & ~7); buf = D_8013a384; }
-            D_8013a384 = (u8 *)(((u32)D_8013a384 + rom_archive_load_entry(0x1F5E, buf, 0, "FILEM") + 7) & ~7);
+            t64rq_unregister_tex_range(g_arena_asset_work_buf + 0x44800, g_arena_asset_work_buf + 0x53E18, 0);
+            { u8 *p = g_arena_asset_work_buf + 0x44800; g_stat_file_heap_cursor = (u8 *)(((u32)p + 7) & ~7); buf = g_stat_file_heap_cursor; }
+            g_stat_file_heap_cursor = (u8 *)(((u32)g_stat_file_heap_cursor + rom_archive_load_entry(0x1F5E, buf, 0, "FILEM") + 7) & ~7);
             mdlutil_fixup_model_ptrs(buf);
 
             {
-                u32 base = (u32)D_8012c000; u32 base4 = base + 4;
+                u32 base = (u32)g_stat_file_binder_slots; u32 base4 = base + 4;
                 i = 4;
                 do {
                     ModelSlot *p;
@@ -1072,7 +1072,7 @@ void statsub_handle_file_browser(void) {
                     p->fB4 = buf;
                     p->f5C = 0x808080;
                     p->f56 = 0xC00;
-                    p->f60 = &D_800e9028;
+                    p->f60 = &k_gte_identity_mtx;
                     p->mat.m[5] = 0;
                     p->f24 = 0;
                     p->mat.m[6] = 0;
@@ -1081,12 +1081,12 @@ void statsub_handle_file_browser(void) {
                     p->f28 = 0;
                     p->f54 = 0;
                     p->f58 = 0;
-                    p->mat = D_800e9028;
-                    D_8013a384 = t64rq_load_texture_set(D_8013a384, &p->fA8, &p->fAC, D_8012f938[i], p->f68);
+                    p->mat = k_gte_identity_mtx;
+                    g_stat_file_heap_cursor = t64rq_load_texture_set(g_stat_file_heap_cursor, &p->fA8, &p->fAC, k_stat_file_binder_tex_ids[i], p->f68);
                     j = (i == 3) ? 16 : 8;
                     do {
                         j--;
-                        p = &D_8012c110[i * 10 + j];
+                        p = &g_stat_file_item_slots[i * 10 + j];
                         p->fCC = -1;
                         p->f5C = 0x808080;
                         p->mat.m[5] = 0;
@@ -1099,30 +1099,30 @@ void statsub_handle_file_browser(void) {
                         p->f28 = 0;
                         p->f58 = 0;
                         p->f60 = (Matrix32 *)(base4 + i * 2720);
-                        p->mat = D_800e9028;
+                        p->mat = k_gte_identity_mtx;
                     } while (j != 0);
-                    if (((u32)p << 1) & 1U) { *(u32 *)0x104 = base; *(u32 **)288 = &D_8012f938[i]; *(u32 **)292 = &D_8012f938[i]; *(u32 **)296 = &D_8012f938[i]; *(u32 **)300 = &D_8012f938[i]; *(s32 *)304 = i * 10; *(s32 *)308 = i * 2720; *(u8 **)312 = (u8 *)(base4 + i * 2720); *(u8 **)316 = (u8 *)(base4 + i * 2720); *(u8 **)320 = (u8 *)(base4 + i * 2720); *(s32 *)324 = i; *(s32 *)328 = i; *(u8 **)332 = buf; *(u8 **)336 = buf; }
+                    if (((u32)p << 1) & 1U) { *(u32 *)0x104 = base; *(u32 **)288 = &k_stat_file_binder_tex_ids[i]; *(u32 **)292 = &k_stat_file_binder_tex_ids[i]; *(u32 **)296 = &k_stat_file_binder_tex_ids[i]; *(u32 **)300 = &k_stat_file_binder_tex_ids[i]; *(s32 *)304 = i * 10; *(s32 *)308 = i * 2720; *(u8 **)312 = (u8 *)(base4 + i * 2720); *(u8 **)316 = (u8 *)(base4 + i * 2720); *(u8 **)320 = (u8 *)(base4 + i * 2720); *(s32 *)324 = i; *(s32 *)328 = i; *(u8 **)332 = buf; *(u8 **)336 = buf; }
                 } while (i != 0);
             }
 
-            D_8012f930 = (TagObj *)D_8013a384;
-            D_8013a384 = (u8 *)(((u32)D_8013a384 + rom_archive_load_entry(0x1F5A, D_8013a384, 0, "TAG") + 7) & ~7);
-            mdlutil_fixup_model_ptrs(D_8012f930);
-            D_8012f930->f08->f04->rgba[0] = 0xB0;
-            D_8012f930->f08->f04->rgba[1] = 0xC8;
-            D_8012f930->f08->f04->rgba[2] = 0x78;
-            D_8012f930->f08->f04->rgba[3] = 0;
+            g_stat_file_tag_selected_mdl = (TagObj *)g_stat_file_heap_cursor;
+            g_stat_file_heap_cursor = (u8 *)(((u32)g_stat_file_heap_cursor + rom_archive_load_entry(0x1F5A, g_stat_file_heap_cursor, 0, "TAG") + 7) & ~7);
+            mdlutil_fixup_model_ptrs(g_stat_file_tag_selected_mdl);
+            g_stat_file_tag_selected_mdl->f08->f04->rgba[0] = 0xB0;
+            g_stat_file_tag_selected_mdl->f08->f04->rgba[1] = 0xC8;
+            g_stat_file_tag_selected_mdl->f08->f04->rgba[2] = 0x78;
+            g_stat_file_tag_selected_mdl->f08->f04->rgba[3] = 0;
 
-            D_8012f934 = (TagObj *)D_8013a384;
-            D_8013a384 = (u8 *)(((u32)D_8013a384 + rom_archive_load_entry(0x1F5A, D_8013a384, 0, "TAG") + 7) & ~7);
-            mdlutil_fixup_model_ptrs(D_8012f934);
-            D_8012f934->f08->f04->rgba[0] = 0;
-            D_8012f934->f08->f04->rgba[1] = 0;
-            D_8012f934->f08->f04->rgba[2] = 0;
-            D_8012f934->f08->f04->rgba[3] = 0;
+            g_stat_file_tag_unselected_mdl = (TagObj *)g_stat_file_heap_cursor;
+            g_stat_file_heap_cursor = (u8 *)(((u32)g_stat_file_heap_cursor + rom_archive_load_entry(0x1F5A, g_stat_file_heap_cursor, 0, "TAG") + 7) & ~7);
+            mdlutil_fixup_model_ptrs(g_stat_file_tag_unselected_mdl);
+            g_stat_file_tag_unselected_mdl->f08->f04->rgba[0] = 0;
+            g_stat_file_tag_unselected_mdl->f08->f04->rgba[1] = 0;
+            g_stat_file_tag_unselected_mdl->f08->f04->rgba[2] = 0;
+            g_stat_file_tag_unselected_mdl->f08->f04->rgba[3] = 0;
 
             statdraw_init_preview_frame(1);
-            statdraw_init_file_arrows(D_8013a384);
+            statdraw_init_file_arrows(g_stat_file_heap_cursor);
             work->f11 = 0;
             work->f4E = 0x11E;
             work->f30 = 0x400;
@@ -1131,14 +1131,14 @@ void statsub_handle_file_browser(void) {
             if (work->f11 != 3) {
                 v = get_f21944_0(work->f11);
             } else {
-                v = D_800c76b0.f2196B;
+                v = g_game_state.f2196B;
             }
             if (v != 0xFF) {
                 work->f12 = 0;
             } else {
                 statsub_step_file_cursor(0);
             }
-            camutil_get_eye_and_target(&D_8012fa70, &D_8012fa7c);
+            camutil_get_eye_and_target(&g_stat_file_saved_cam_eye, &g_stat_file_saved_cam_target);
             work->f02 = 1;
             work->f03 = 0;
         }
@@ -1168,13 +1168,13 @@ void statsub_handle_file_browser(void) {
         statdraw_render_file_carousel_3d();
         if (work->f03 >= 13) {
             work->f03 = 0;
-            camutil_set_lookat_matrix(&D_8012fa70, &D_8012fa7c);
+            camutil_set_lookat_matrix(&g_stat_file_saved_cam_eye, &g_stat_file_saved_cam_target);
         }
         break;
 
     case 3:
         n64_sched_set_audio_pause(1);
-        if (D_800c76b0.f19A3C < 0) {
+        if (g_game_state.f19A3C < 0) {
             if (pad->f1825C & 0x8000) {
                 work->f02 = 4;
                 sndmgr_queue_sfx_3d(0x040A0000, 0);
@@ -1188,7 +1188,7 @@ void statsub_handle_file_browser(void) {
             work->f13 = 0;
             work->f02 = 6;
             sndmgr_queue_sfx_3d(0x04060000, 0);
-        } else if ((pad->f18268 & 0x1000) && work->f11 == 3 && D_800c76b0.f2196B != 0xFF) {
+        } else if ((pad->f18268 & 0x1000) && work->f11 == 3 && g_game_state.f2196B != 0xFF) {
             work->f13 = 0;
             work->f02 = 6;
             sndmgr_queue_sfx_3d(0x04060000, 0);
@@ -1218,7 +1218,7 @@ void statsub_handle_file_browser(void) {
             if (work->f11 != 3) {
                 v = get_f21944_0(work->f11);
             } else {
-                v = D_800c76b0.f2196B;
+                v = g_game_state.f2196B;
             }
             if (v != 0xFF) {
                 work->f12 = 0;
@@ -1282,7 +1282,7 @@ void statsub_handle_file_browser(void) {
         {
             s32 prev = work->f12;
 
-            if (D_800c76b0.f19A3C < 0) {
+            if (g_game_state.f19A3C < 0) {
                 if (pad->f1825C & 0x1000) {
                     statsub_step_file_cursor(1);
                 }
@@ -1296,16 +1296,16 @@ void statsub_handle_file_browser(void) {
             if ((pad->f18268 & 0x1000) && work->f11 != 3 && get_f21944(work->f11, work->f12) != 0xFF) {
                 work->f02 = 0xB;
                 work->f13 = 0;
-                D_8012fe04 = 0;
+                g_stat_file_is_ex_mode = 0;
                 statdraw_load_file_page_text();
-                statdraw_init_file_page_bg(D_8013a384);
+                statdraw_init_file_page_bg(g_stat_file_heap_cursor);
                 sndmgr_queue_sfx_3d(0x04060000, 0);
             } else if ((pad->f18268 & 0x1000) && work->f11 == 3 && has_ex_file(work)) {
                 work->f02 = 0xB;
                 work->f13 = 0;
-                D_8012fe04 = 1;
+                g_stat_file_is_ex_mode = 1;
                 statdraw_load_file_page_text();
-                statdraw_init_file_page_bg(D_8013a384);
+                statdraw_init_file_page_bg(g_stat_file_heap_cursor);
                 sndmgr_queue_sfx_3d(0x04060000, 0);
             } else if (pad->f18268 & 0x2000) {
                 work->f02 = 9;
@@ -1318,9 +1318,9 @@ void statsub_handle_file_browser(void) {
                 u8 half = idx / 2;
                 u8 rem = idx % 2;
                 if (rem == 0) {
-                    statcore_draw_item_name(0x10, 0xCB, 2, (D_800c76b0.f21963[half] >> 4) + 0x81);
+                    statcore_draw_item_name(0x10, 0xCB, 2, (g_game_state.f21963[half] >> 4) + 0x81);
                 } else {
-                    statcore_draw_item_name(0x10, 0xCB, 2, (D_800c76b0.f21963[half] & 0xF) + 0x81);
+                    statcore_draw_item_name(0x10, 0xCB, 2, (g_game_state.f21963[half] & 0xF) + 0x81);
                 }
             }
             statdraw_render_file_carousel_3d();
@@ -1355,7 +1355,7 @@ void statsub_handle_file_browser(void) {
             work->f46 += 0x13;
             work->f34 -= 0x15;
             work->f3A -= 0x15;
-            statdraw_init_file_arrows(D_8013a384);
+            statdraw_init_file_arrows(g_stat_file_heap_cursor);
         } else {
             work->f4E -= 0x16;
             work->f3C += 0x16;
@@ -1369,16 +1369,16 @@ void statsub_handle_file_browser(void) {
     case 13:
         {
             u16 max_page;
-            if (D_8012bf98.f11 != 3) {
-                max_page = D_801302d0[get_f21944(D_8012bf98.f11, D_8012bf98.f12)].f00;
+            if (g_stat_work.f11 != 3) {
+                max_page = g_stat_file_meta_tbl[get_f21944(g_stat_work.f11, g_stat_work.f12)].f00;
             } else {
-                s8 idx = D_8012bf98.f12;
+                s8 idx = g_stat_work.f12;
                 u8 half = idx / 2;
                 u8 rem = idx % 2;
                 if (rem == 0) {
-                    max_page = D_80130334[D_800c76b0.f21963[half] >> 4].f00;
+                    max_page = k_stat_ex_file_meta_tbl[g_game_state.f21963[half] >> 4].f00;
                 } else {
-                    max_page = D_80130334[D_800c76b0.f21963[half] & 0xF].f00;
+                    max_page = k_stat_ex_file_meta_tbl[g_game_state.f21963[half] & 0xF].f00;
                 }
             }
             if (work->f29 != 0) {
@@ -1397,7 +1397,7 @@ void statsub_handle_file_browser(void) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
                 goto do_case12;
             }
-            if ((D_800c76b0.f19A3C < 0) && (pad->f1825C & 0xA000)) {
+            if ((g_game_state.f19A3C < 0) && (pad->f1825C & 0xA000)) {
                 if (pad->f1825C & 0x2000) {
                     if (work->f13 < max_page) {
                         work->f13++;
@@ -1420,13 +1420,13 @@ void statsub_handle_file_browser(void) {
 
     case 14:
         if (pad->f18268 & 0x3000) {
-            D_800e1124 = 0x917;
-            camutil_vram_sync_noop(D_800c52dc + 0x44800);
+            g_vram_tex_page_id = 0x917;
+            camutil_vram_sync_noop(g_arena_asset_work_buf + 0x44800);
             work->f02 = 12;
             sndmgr_queue_sfx_3d(0x04060000, 0);
             goto do_case12;
         }
-        if ((D_800c76b0.f19A3C < 0) && (pad->f1825C & 0x8000)) {
+        if ((g_game_state.f19A3C < 0) && (pad->f1825C & 0x8000)) {
             work->f02 = 13;
             work->f29 = 0;
             work->f28 = 4;
@@ -1449,9 +1449,9 @@ void statsub_handle_file_browser(void) {
             work->f28 = 4;
         } else {
             if (work->f02 == 15) {
-                work->f5C -= D_8012f948[work->f03];
+                work->f5C -= k_stat_file_page_slide_steps[work->f03];
             } else {
-                work->f5C -= D_8012f948[11 - work->f03];
+                work->f5C -= k_stat_file_page_slide_steps[11 - work->f03];
             }
         }
         statdraw_render_file_page();
@@ -1472,9 +1472,9 @@ void statsub_handle_file_browser(void) {
             work->f28 = 4;
         } else {
             if (work->f02 == 17) {
-                work->f5C += D_8012f948[work->f03];
+                work->f5C += k_stat_file_page_slide_steps[work->f03];
             } else {
-                work->f5C += D_8012f948[11 - work->f03];
+                work->f5C += k_stat_file_page_slide_steps[11 - work->f03];
             }
         }
         statdraw_render_file_page();
@@ -1485,9 +1485,9 @@ void statsub_handle_file_browser(void) {
 }
 
 void statsub_file_exit_task(void) {
-    extern S_8012bf98 D_8012bf98;
+    extern S_8012bf98 g_stat_work;
 
-    S_8012bf98 *p = &D_8012bf98;
+    S_8012bf98 *p = &g_stat_work;
     if (p->f11 == 3) {
         s8 r = (s8)p->f12 % 2;
         if (((u32)p << 1) & 1U) {
@@ -1498,10 +1498,10 @@ void statsub_file_exit_task(void) {
 }
 
 void statsub_step_file_cursor(s32 arg0) {
-    extern S_c76b0 D_800c76b0;
-    extern S_bf98 D_8012bf98;
+    extern S_c76b0 g_game_state;
+    extern S_bf98 g_stat_work;
 
-    S_bf98 *bf = &D_8012bf98;
+    S_bf98 *bf = &g_stat_work;
     s32 i = 8;
     s32 cnt = 0;
     s32 row8 = bf->f11 * 8;
@@ -1509,7 +1509,7 @@ void statsub_step_file_cursor(s32 arg0) {
     if (bf->f11 != 3) {
         do {
             i--;
-            if (D_800c76b0.f21944[row8 + i] != 0xFF) {
+            if (g_game_state.f21944[row8 + i] != 0xFF) {
                 cnt++;
             }
         } while (i != 0);
@@ -1520,7 +1520,7 @@ loop_dec:
                 if (bf->f12 < 0) {
                     bf->f12 = 7;
                 }
-                if (D_800c76b0.f21944[row8 + bf->f12] == 0xFF) {
+                if (g_game_state.f21944[row8 + bf->f12] == 0xFF) {
                     goto loop_dec;
                 }
             } else {
@@ -1529,21 +1529,21 @@ loop_inc:
                 if (bf->f12 >= 8) {
                     bf->f12 = 0;
                 }
-                if (D_800c76b0.f21944[row8 + bf->f12] == 0xFF) {
+                if (g_game_state.f21944[row8 + bf->f12] == 0xFF) {
                     goto loop_inc;
                 }
             }
         }
     } else {
-        if (D_800c76b0.f2196b != 0xFF) {
+        if (g_game_state.f2196b != 0xFF) {
             if (arg0 != 0) {
                 bf->f12--;
                 if (bf->f12 < 0) {
-                    bf->f12 = D_800c76b0.f2196b - 1;
+                    bf->f12 = g_game_state.f2196b - 1;
                 }
             } else {
                 bf->f12++;
-                if (bf->f12 > D_800c76b0.f2196b - 1) {
+                if (bf->f12 > g_game_state.f2196b - 1) {
                     bf->f12 = 0;
                 }
             }
@@ -1556,24 +1556,24 @@ s32 mapui_handle_status_map(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern s32 bitflag_test(void *, s32);
     extern s32 statdraw_render_bg_tile_grid(void);
-    extern s32 D_800c52dc;
-    extern Sys90704 D_800c76b0;
-    extern s32 D_800e8d94;
-    extern Menu90704 D_8012bf98;
-    extern Map90704 D_80130cb4[];
+    extern s32 g_arena_asset_work_buf;
+    extern Sys90704 g_game_state;
+    extern s32 g_map_visited_area_flags;
+    extern Menu90704 g_stat_work;
+    extern Map90704 g_mapui_floor_desc_tbl[];
 
-    Menu90704 *m = &D_8012bf98;
-    Sys90704 *sys = &D_800c76b0;
+    Menu90704 *m = &g_stat_work;
+    Sys90704 *sys = &g_game_state;
     Rect90704 rect;
     s32 prev;
 
     m->f16 = 0;
     switch (m->f02) {
     case 0:
-        D_8013a388 = D_80112784;
+        g_mapui_saved_audio_pause = g_n64_sched_audio_paused;
         n64_sched_set_audio_pause(0);
-        m->f1A = mapui_room_to_area_index(D_800c76b0.f215F8, D_800c76b0.f215FA);
-        { s32 a2 = D_8012f8ec[D_80130cb4[m->f1A].f6]; prim_load_rom_tex((D_800c52dc + 0x44807) & ~7, &D_8012f5a0, a2, 1); }
+        m->f1A = mapui_room_to_area_index(g_game_state.f215F8, g_game_state.f215FA);
+        { s32 a2 = k_mapui_floor_bg_tex_ids[g_mapui_floor_desc_tbl[m->f1A].f6]; prim_load_rom_tex((g_arena_asset_work_buf + 0x44807) & ~7, &g_mapui_floor_bg_tex, a2, 1); }
         rect.x = 0x1C0;
         rect.y = 0x100;
         rect.w = 0x40;
@@ -1622,15 +1622,15 @@ s32 mapui_handle_status_map(void) {
             }
             m->f28 += 4;
         }
-        if ((D_800c76b0.f19A3C < 0) && (m->f1A >= 2)) {
+        if ((g_game_state.f19A3C < 0) && (m->f1A >= 2)) {
             if (sys->f1825C & 0x1000) {
-                if ((D_8012f970[m->f1A] >= 2) && (bitflag_test(&D_800e8d94, D_8012f970[m->f1A]) != 0)) {
-                    m->f1A = D_8012f970[m->f1A];
+                if ((k_mapui_floor_up_lut[m->f1A] >= 2) && (bitflag_test(&g_map_visited_area_flags, k_mapui_floor_up_lut[m->f1A]) != 0)) {
+                    m->f1A = k_mapui_floor_up_lut[m->f1A];
                 }
             }
             if (sys->f1825C & 0x4000) {
-                if ((D_8012f988[m->f1A] >= 2) && (bitflag_test(&D_800e8d94, D_8012f988[m->f1A]) != 0)) {
-                    m->f1A = D_8012f988[m->f1A];
+                if ((k_mapui_floor_down_lut[m->f1A] >= 2) && (bitflag_test(&g_map_visited_area_flags, k_mapui_floor_down_lut[m->f1A]) != 0)) {
+                    m->f1A = k_mapui_floor_down_lut[m->f1A];
                 }
             }
             if (prev != m->f1A) {
@@ -1641,7 +1641,7 @@ s32 mapui_handle_status_map(void) {
         if (sys->f18268 & 0x2000) {
             m->f02 = 2;
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            n64_sched_set_audio_pause(D_8013a388);
+            n64_sched_set_audio_pause(g_mapui_saved_audio_pause);
         }
         if (m->f02 == 3) {
             mapui_draw_current_floor();
@@ -1649,7 +1649,7 @@ s32 mapui_handle_status_map(void) {
         break;
 
     case 4:
-        { s32 a2 = D_8012f8ec[D_80130cb4[m->f1A].f6]; prim_load_rom_tex((D_800c52dc + 0x44807) & ~7, &D_8012f5a0, a2, 1); }
+        { s32 a2 = k_mapui_floor_bg_tex_ids[g_mapui_floor_desc_tbl[m->f1A].f6]; prim_load_rom_tex((g_arena_asset_work_buf + 0x44807) & ~7, &g_mapui_floor_bg_tex, a2, 1); }
         rect.x = 0x1C0;
         rect.y = 0x100;
         rect.w = 0x40;
@@ -1670,16 +1670,16 @@ void mapui_init_marker_sprites(void) {
     extern void prim_set_sprt_wh(void *, s32, s32);
     extern void prim_load_rom_tex(void *, void *, s32, s32);
     extern void prim_set_semi_trans_ft4(void *, s32);
-    extern u8 *D_800c52dc;
+    extern u8 *g_arena_asset_work_buf;
 
     u8 *b;
     u8 *a;
     Sprt20 *p;
     s32 i, j;
 
-    prim_load_rom_tex((void *)(((u32)D_800c52dc + 0x4D007) & ~7), &D_8012fa54, 0x15C3, 1);
-    b = D_800c52dc + 0x3C004;
-    a = D_800c52dc + 0x3BB64;
+    prim_load_rom_tex((void *)(((u32)g_arena_asset_work_buf + 0x4D007) & ~7), &g_mapui_marker_icons_tex, 0x15C3, 1);
+    b = g_arena_asset_work_buf + 0x3C004;
+    a = g_arena_asset_work_buf + 0x3BB64;
     if (a < b) {
         a = b;
     }
@@ -1691,15 +1691,15 @@ void mapui_init_marker_sprites(void) {
         do {
             prim_set_semi_trans_ft4(p, 0);
             prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
-            if (D_8012f9a0[i].f3 != 0) {
-                prim_set_uv0(p, (D_8012f9a0[i].f2 & 3) * 8, 0);
+            if (k_mapui_item_marker_defs[i].f3 != 0) {
+                prim_set_uv0(p, (k_mapui_item_marker_defs[i].f2 & 3) * 8, 0);
             } else {
-                prim_set_uv0(p, ((D_8012f9a0[i].f2 & 3) * 8) | 0x20, 0);
+                prim_set_uv0(p, ((k_mapui_item_marker_defs[i].f2 & 3) * 8) | 0x20, 0);
             }
             j--;
-            prim_set_xy0(p, D_8012f9a0[i].f4, D_8012f9a0[i].f6);
+            prim_set_xy0(p, k_mapui_item_marker_defs[i].f4, k_mapui_item_marker_defs[i].f6);
             prim_set_sprt_wh(p, 8, 8);
-            p->fC = &D_8012fa54;
+            p->fC = &g_mapui_marker_icons_tex;
             p->fA = 0;
             p->f3 = 0;
             p++;
@@ -1711,10 +1711,10 @@ void mapui_draw_item_markers(void) {
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
     extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
     extern s32 bitflag_test(void *, s32);
-    extern u8 *D_800c52dc;
-    extern S_800df6b0 D_800df6b0;
-    extern S_800e8db0 D_800e8db0;
-    extern S_8012bf98_u7 D_8012bf98;
+    extern u8 *g_arena_asset_work_buf;
+    extern S_800df6b0 g_game_state_hi;
+    extern S_800e8db0 g_map_owned_flags;
+    extern S_8012bf98_u7 g_stat_work;
 
     u8 *b;
     u8 *a;
@@ -1722,8 +1722,8 @@ void mapui_draw_item_markers(void) {
     s32 i;
 
     prim_reset_rdp_cache();
-    b = D_800c52dc + 0x3C004;
-    a = D_800c52dc + 0x3BB64;
+    b = g_arena_asset_work_buf + 0x3C004;
+    a = g_arena_asset_work_buf + 0x3BB64;
     if (a < b) {
         a = b;
     }
@@ -1731,19 +1731,19 @@ void mapui_draw_item_markers(void) {
     i = 14;
     do {
         i--;
-        if (D_8012bf98.f29 != 0) {
+        if (g_stat_work.f29 != 0) {
             prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
         } else {
             prim_set_rgb0_ft4(p, 0x50, 0x50, 0x50);
         }
-        if (bitflag_test(&D_800e8db0, D_8012bf98.f1A) != 0 && D_8012f9a0[i].f1 == D_8012bf98.f1A && bitflag_test(D_800e8db0.f110, D_8012f9a0[i].f0) == 0) {
-            if (!(D_800df6b0.f1A5C & 0x40000000)) {
-                if (!(D_8012f9a0[i].f2 & 0x40)) {
-                    D_800df6b0.f208 = prim_draw_sprt(D_800df6b0.f208, p, 0, 0);
+        if (bitflag_test(&g_map_owned_flags, g_stat_work.f1A) != 0 && k_mapui_item_marker_defs[i].f1 == g_stat_work.f1A && bitflag_test(g_map_owned_flags.f110, k_mapui_item_marker_defs[i].f0) == 0) {
+            if (!(g_game_state_hi.f1A5C & 0x40000000)) {
+                if (!(k_mapui_item_marker_defs[i].f2 & 0x40)) {
+                    g_game_state_hi.f208 = prim_draw_sprt(g_game_state_hi.f208, p, 0, 0);
                 }
             } else {
-                if ((D_800df6b0.f1A5C >= 0 || !(D_8012f9a0[i].f2 & 0x40)) && !(D_8012f9a0[i].f2 & 0x80)) {
-                    D_800df6b0.f208 = prim_draw_sprt(D_800df6b0.f208, p, 0, 0);
+                if ((g_game_state_hi.f1A5C >= 0 || !(k_mapui_item_marker_defs[i].f2 & 0x40)) && !(k_mapui_item_marker_defs[i].f2 & 0x80)) {
+                    g_game_state_hi.f208 = prim_draw_sprt(g_game_state_hi.f208, p, 0, 0);
                 }
             }
         }
@@ -1756,11 +1756,11 @@ void mapui_init_floor_sprites(void) {
     extern void prim_set_uv0(Spr *, u16, u16);
     extern void prim_set_sprt_wh(Spr *, u16, u16);
     extern void prim_set_semi_trans_ft4(Spr *, s32);
-    extern u8 *D_800c52dc;
-    extern Table8 D_80130cb4[];
+    extern u8 *g_arena_asset_work_buf;
+    extern Table8 g_mapui_floor_desc_tbl[];
 
-    s32 idx = D_8012bfb2;
-    Spr *p = (Spr *)(D_800c52dc + 0x40800);
+    s32 idx = g_stat_work_map_floor_idx;
+    Spr *p = (Spr *)(g_arena_asset_work_buf + 0x40800);
     s32 i, j;
 
     for (j = 2; j != 0; j--) {
@@ -1768,7 +1768,7 @@ void mapui_init_floor_sprites(void) {
         prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
         prim_set_uv0(p, 0, 0);
         prim_set_sprt_wh(p, 12, 12);
-        p->f0C = &D_8012f584;
+        p->f0C = &g_stat_ui_cursor_tex;
         p->f0A = 32;
         p++;
     }
@@ -1779,7 +1779,7 @@ void mapui_init_floor_sprites(void) {
             prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
             prim_set_uv0(p, i * 14, 12);
             prim_set_sprt_wh(p, 14, 12);
-            p->f0C = &D_8012f584;
+            p->f0C = &g_stat_ui_cursor_tex;
             p->f0A = 64;
             p++;
         }
@@ -1789,16 +1789,16 @@ void mapui_init_floor_sprites(void) {
         for (j = 2; j != 0; j--) {
             prim_set_semi_trans_ft4(p, 1);
             prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
-            prim_set_uv0(p, D_8012fa10[i].u, D_8012fa10[i].v);
-            prim_set_sprt_wh(p, D_8012fa10[i].w, D_8012fa10[i].h);
-            p->f0C = &D_8012f5a0;
+            prim_set_uv0(p, k_mapui_floor_sprite_uvs[i].u, k_mapui_floor_sprite_uvs[i].v);
+            prim_set_sprt_wh(p, k_mapui_floor_sprite_uvs[i].w, k_mapui_floor_sprite_uvs[i].h);
+            p->f0C = &g_mapui_floor_bg_tex;
             p->f0A = 0;
             p++;
         }
     }
     {
-        Entry16 *tbl = D_80130cb4[idx].ptr;
-        s32 cnt = D_80130cb4[idx].cnt;
+        Entry16 *tbl = g_mapui_floor_desc_tbl[idx].ptr;
+        s32 cnt = g_mapui_floor_desc_tbl[idx].cnt;
         do {
             cnt--;
             for (j = 2; j != 0; j--) {
@@ -1806,7 +1806,7 @@ void mapui_init_floor_sprites(void) {
                 prim_set_rgb0_ft4(p, 0x80, 0x80, 0x80);
                 prim_set_uv0(p, tbl[cnt].u, tbl[cnt].v);
                 prim_set_sprt_wh(p, tbl[cnt].w, tbl[cnt].h);
-                p->f0C = &D_8012f5a0;
+                p->f0C = &g_mapui_floor_bg_tex;
                 p->f0A = 32;
                 p++;
             }
@@ -1816,21 +1816,21 @@ void mapui_init_floor_sprites(void) {
 }
 
 void mapui_draw_current_floor(void) {
-    extern u8 D_800e8d98[];
-    extern u8 D_800e8dac[];
+    extern u8 g_map_visited_room_flags[];
+    extern u8 g_map_special_icon_flags[];
 
     extern s32 prim_draw_sprt(s32, Spr91 *, s32, s32);
     extern void prim_set_rgb0_ft4(Spr91 *, s32, s32, s32);
     extern void prim_set_uv0(Spr91 *, s32, s32);
     extern void prim_set_xy0(Spr91 *, s32, s32);
     extern s32 bitflag_test(void *, s32);
-    extern u8 *D_800c52dc;
-    extern S_800c76b0 D_800c76b0;
-    extern S_800df6b0_u9 D_800df6b0;
-    extern u8 D_800e8d94[];
-    extern u8 D_800e8db0[];
-    extern S_8012bf98_u9 D_8012bf98;
-    extern MapDesc D_80130cb4[];
+    extern u8 *g_arena_asset_work_buf;
+    extern S_800c76b0 g_game_state;
+    extern S_800df6b0_u9 g_game_state_hi;
+    extern u8 g_map_visited_area_flags[];
+    extern u8 g_map_owned_flags[];
+    extern S_8012bf98_u9 g_stat_work;
+    extern MapDesc g_mapui_floor_desc_tbl[];
 
     S_8012bf98_u9 *p;
     s32 sp10;
@@ -1841,19 +1841,19 @@ void mapui_draw_current_floor(void) {
     RoomEnt *base;
 
     prim_reset_rdp_cache();
-    spr = (Spr91 *)(D_800c52dc + 0x40800);
+    spr = (Spr91 *)(g_arena_asset_work_buf + 0x40800);
     cnt = 2;
     col = 0x40;
-    p = &D_8012bf98;
-    sp14 = mapui_room_to_area_index(D_800c76b0.f_215F8, D_800c76b0.f_215FA);
+    p = &g_stat_work;
+    sp14 = mapui_room_to_area_index(g_game_state.f_215F8, g_game_state.f_215FA);
     spr++;
-    sp10 = mapui_room_to_floor_slot(p->f_1A, D_800c76b0.f_215FA);
-    base = D_80130cb4[p->f_1A].ptr;
+    sp10 = mapui_room_to_floor_slot(p->f_1A, g_game_state.f_215FA);
+    base = g_mapui_floor_desc_tbl[p->f_1A].ptr;
 
     if (p->f_1A >= 2U) {
         do {
             u8 *q;
-            if (((u32)spr << 1) & 1U) { D_800e8d94[0] = 0; D_800df6b0.f_208 = 0; }
+            if (((u32)spr << 1) & 1U) { g_map_visited_area_flags[0] = 0; g_game_state_hi.f_208 = 0; }
             cnt--;
             prim_set_xy0(spr, 0x98, (u16)(cnt * 0xC2 + 0x14));
             if (p->f_29 != 0) {
@@ -1862,13 +1862,13 @@ void mapui_draw_current_floor(void) {
                 prim_set_rgb0_ft4(spr, 0x80, 0x80, 0x80);
             }
             if (cnt != 0) {
-                q = &D_8012f988[p->f_1A];
+                q = &k_mapui_floor_down_lut[p->f_1A];
             } else {
-                q = &D_8012f970[p->f_1A];
+                q = &k_mapui_floor_up_lut[p->f_1A];
             }
             if (*q >= 2U) {
-                if (bitflag_test(D_800e8d94, *q) != 0) {
-                    D_800df6b0.f_208 = prim_draw_sprt(D_800df6b0.f_208, spr, 0, 0);
+                if (bitflag_test(g_map_visited_area_flags, *q) != 0) {
+                    g_game_state_hi.f_208 = prim_draw_sprt(g_game_state_hi.f_208, spr, 0, 0);
                 }
             }
             spr++;
@@ -1881,19 +1881,19 @@ void mapui_draw_current_floor(void) {
     do {
         cnt--;
         prim_set_xy0(spr, (u16)(cnt * 0xF0 + 0x0A), (u16)(cnt * 5 + 0x10));
-        D_800df6b0.f_208 = prim_draw_sprt(D_800df6b0.f_208, spr, 0, 0);
+        g_game_state_hi.f_208 = prim_draw_sprt(g_game_state_hi.f_208, spr, 0, 0);
         spr++;
     } while (cnt != 0);
 
     {
-        cnt = D_80130cb4[p->f_1A].count;
+        cnt = g_mapui_floor_desc_tbl[p->f_1A].count;
         do {
             cnt--;
             prim_set_xy0(spr, (u16)(base[cnt].f_4 + p->f_58), (u16)(base[cnt].f_6 + p->f_5A));
             if (p->f_1A == 2 && cnt == 0xE) {
-                if (D_800c76b0.f_215FA == 0xE) {
-                    if (bitflag_test(D_800e8dac, 8) != 0) {
-                        if (bitflag_test(D_800e8dac, 0xC) != 0) {
+                if (g_game_state.f_215FA == 0xE) {
+                    if (bitflag_test(g_map_special_icon_flags, 8) != 0) {
+                        if (bitflag_test(g_map_special_icon_flags, 0xC) != 0) {
                             prim_set_uv0(spr, base[0xE].f_0, 0x50);
                             col = 0x120;
                         } else {
@@ -1901,8 +1901,8 @@ void mapui_draw_current_floor(void) {
                             col = 0xA0;
                         }
                     }
-                    if (bitflag_test(D_800e8dac, 9) != 0) {
-                        if (bitflag_test(D_800e8dac, 0xB) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, 9) != 0) {
+                        if (bitflag_test(g_map_special_icon_flags, 0xB) != 0) {
                             prim_set_uv0(spr, base[cnt].f_0, 0x98);
                             col = 0x120;
                         } else {
@@ -1912,79 +1912,79 @@ void mapui_draw_current_floor(void) {
                     }
                     goto draw_spr;
                 } else {
-                    if (bitflag_test(D_800e8d98, 0x2C) != 0 ||
-                        bitflag_test(D_800e8d98 + 0x18, D_80130cb4[p->f_1A].f_5) != 0) {
-                        if (bitflag_test(D_800e8dac, 0xB) != 0) {
+                    if (bitflag_test(g_map_visited_room_flags, 0x2C) != 0 ||
+                        bitflag_test(g_map_visited_room_flags + 0x18, g_mapui_floor_desc_tbl[p->f_1A].f_5) != 0) {
+                        if (bitflag_test(g_map_special_icon_flags, 0xB) != 0) {
                             prim_set_uv0(spr, base[0xE].f_0, 0x98);
                             col = 0x80;
-                            bitflag_test(D_800e8dac, 0xC);
+                            bitflag_test(g_map_special_icon_flags, 0xC);
                         } else {
                             prim_set_uv0(spr, base[0xE].f_0, 0x50);
-                            col = (bitflag_test(D_800e8dac, 0xC) != 0) ? 0x80 : 0x20;
+                            col = (bitflag_test(g_map_special_icon_flags, 0xC) != 0) ? 0x80 : 0x20;
                         }
                         goto draw_spr;
                     }
                     goto skip_spr;
                 }
             } else {
-                col = (bitflag_test(D_800e8dac, base[cnt].f_D) != 0) ? 0x120 : 0x80;
+                col = (bitflag_test(g_map_special_icon_flags, base[cnt].f_D) != 0) ? 0x120 : 0x80;
                 if (p->f_1A == sp14 && cnt == sp10) {
                     col += 0x20;
                 }
-                if (((u32)spr << 3) & 4U) { D_800df6b0.f_208 = D_800df6b0.f_1A5C; }
-                if (bitflag_test(D_800e8db0, D_80130cb4[p->f_1A].f_5) != 0) {
-                    if (bitflag_test(D_800e8db0 - 0x18, base[cnt].f_C) == 0) {
-                        u8 mask = (D_800df6b0.f_1A88 & 1) ? base[cnt].f_F : base[cnt].f_E;
-                        if ((mask & 1) && !(D_800df6b0.f_1A5C & 0x40000000)) {
+                if (((u32)spr << 3) & 4U) { g_game_state_hi.f_208 = g_game_state_hi.f_1A5C; }
+                if (bitflag_test(g_map_owned_flags, g_mapui_floor_desc_tbl[p->f_1A].f_5) != 0) {
+                    if (bitflag_test(g_map_owned_flags - 0x18, base[cnt].f_C) == 0) {
+                        u8 mask = (g_game_state_hi.f_1A88 & 1) ? base[cnt].f_F : base[cnt].f_E;
+                        if ((mask & 1) && !(g_game_state_hi.f_1A5C & 0x40000000)) {
                             goto skip_spr;
                         }
-                        if ((mask & 2) && (D_800df6b0.f_1A5C & 0x40000000)) {
+                        if ((mask & 2) && (g_game_state_hi.f_1A5C & 0x40000000)) {
                             goto skip_spr;
                         }
-                        col = (bitflag_test(D_800e8dac, base[cnt].f_D) != 0) ? 0xC0 : 0x20;
+                        col = (bitflag_test(g_map_special_icon_flags, base[cnt].f_D) != 0) ? 0xC0 : 0x20;
                     }
                 } else {
-                    if (bitflag_test(D_800e8db0 - 0x18, base[cnt].f_C) == 0) {
+                    if (bitflag_test(g_map_owned_flags - 0x18, base[cnt].f_C) == 0) {
                         goto skip_spr;
                     }
                 }
             }
         draw_spr:
             spr->f_A = col;
-            D_800df6b0.f_208 = prim_draw_sprt(D_800df6b0.f_208, spr, 0, 0);
+            g_game_state_hi.f_208 = prim_draw_sprt(g_game_state_hi.f_208, spr, 0, 0);
         skip_spr:
-            if (((u32)spr << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (D_800df6b0.f_208 + D_800df6b0.f_1A5C + D_800df6b0.f_1A88 + D_800df6b0.f_208 + D_800df6b0.f_1A5C + D_800df6b0.f_1A88); D_800df6b0.f_208 = (s32)_t; spr->f_A = (u16)_t; *(u16 *)((u8 *)spr + 10) = 2; *(u16 *)((u8 *)spr + 10) = 3; }
+            if (((u32)spr << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (g_game_state_hi.f_208 + g_game_state_hi.f_1A5C + g_game_state_hi.f_1A88 + g_game_state_hi.f_208 + g_game_state_hi.f_1A5C + g_game_state_hi.f_1A88); g_game_state_hi.f_208 = (s32)_t; spr->f_A = (u16)_t; *(u16 *)((u8 *)spr + 10) = 2; *(u16 *)((u8 *)spr + 10) = 3; }
             spr++;
         } while (cnt != 0);
     }
 
-    spr = (Spr91 *)(D_800c52dc + 0x40800);
-    sp10 = mapui_room_to_floor_slot(p->f_1A, D_800c76b0.f_215FA);
-    base = D_80130cb4[p->f_1A].ptr;
+    spr = (Spr91 *)(g_arena_asset_work_buf + 0x40800);
+    sp10 = mapui_room_to_floor_slot(p->f_1A, g_game_state.f_215FA);
+    base = g_mapui_floor_desc_tbl[p->f_1A].ptr;
     if (p->f_1A == sp14) {
-        cnt = ((D_800c76b0.f_19AE6 + 0x100) >> 9) & 7;
-        p->f_54 = (D_800c76b0.f_19AA8 + 0x6D60) / 450;
-        p->f_56 = -((D_800c76b0.f_19AB0 + 0x6D60) / 450);
+        cnt = ((g_game_state.f_19AE6 + 0x100) >> 9) & 7;
+        p->f_54 = (g_game_state.f_19AA8 + 0x6D60) / 450;
+        p->f_56 = -((g_game_state.f_19AB0 + 0x6D60) / 450);
         p->f_54 += p->f_58;
         p->f_56 += p->f_5A;
         prim_set_uv0(spr, cnt * 12, 0);
         cnt = p->f_28 + 0x28;
         prim_set_rgb0_ft4(spr, (u8)cnt, (u8)cnt, (u8)cnt);
-        prim_set_xy0(spr, (u16)(D_8012bf98.f_54 + base[sp10].f_8),
-                      (u16)(D_8012bf98.f_56 + base[sp10].f_A));
-        D_800c76b0.f_18208 = prim_draw_sprt(D_800c76b0.f_18208, spr, 0, 0);
+        prim_set_xy0(spr, (u16)(g_stat_work.f_54 + base[sp10].f_8),
+                      (u16)(g_stat_work.f_56 + base[sp10].f_A));
+        g_game_state.f_18208 = prim_draw_sprt(g_game_state.f_18208, spr, 0, 0);
     }
 
-    if (!(D_800c76b0.f_19A5C & 0x02000000)) {
+    if (!(g_game_state.f_19A5C & 0x02000000)) {
         mapui_draw_item_markers();
     }
 }
 
 s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
     extern s32 bitflag_test(void *, s32);
-    extern SysC76B0 D_800c76b0;
+    extern SysC76B0 g_game_state;
 
-    u32 stage = D_800c76b0.f_0x19C22;
+    u32 stage = g_game_state.f_0x19C22;
 
     switch (arg0) {
     case 0:
@@ -2038,23 +2038,23 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
         if (arg1 < 3 || arg1 == 8) {
             return 9;
         }
-        if ((D_800c76b0.f_0x19A5C & 0x40000000) && arg1 == 3) {
-            if (bitflag_test(&D_800e8ce0, 0x62) != 0) {
+        if ((g_game_state.f_0x19A5C & 0x40000000) && arg1 == 3) {
+            if (bitflag_test(&g_common_flags, 0x62) != 0) {
                 return 0xA;
             }
             return 0xB;
         }
         if (arg1 == 5) {
-            if (D_800c76b0.f_0x19A5C & 0x40000000) {
-                if (bitflag_test(&D_800e8ce0, 0xBE) != 0) {
+            if (g_game_state.f_0x19A5C & 0x40000000) {
+                if (bitflag_test(&g_common_flags, 0xBE) != 0) {
                     return 0xD;
                 }
             } else {
-                if (bitflag_test(&D_800e8ce0, 0xBE) != 0) {
+                if (bitflag_test(&g_common_flags, 0xBE) != 0) {
                     return 0x10;
                 }
             }
-            if (bitflag_test(&D_800e8ce0, 0x63) != 0) {
+            if (bitflag_test(&g_common_flags, 0x63) != 0) {
                 return 0xC;
             }
         }
@@ -2067,7 +2067,7 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
         return 0xB;
     case 5:
         if (arg1 == 1) {
-            if (D_800c76b0.f_0x215FE == 0x602) {
+            if (g_game_state.f_0x215FE == 0x602) {
                 return 0xD;
             }
             return 0x10;
@@ -2075,7 +2075,7 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
         if (arg1 == 3 && stage < 3) {
             return 0xE;
         }
-        if (arg1 == 0xE && D_8012f528 == 1) {
+        if (arg1 == 0xE && g_stat_saved_cam_cut == 1) {
             return 0x11;
         }
         if (arg1 < 5) {
@@ -2089,7 +2089,7 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
         }
         return 0x11;
     case 6:
-        if (bitflag_test(&D_800e8ce0, 0x89) != 0) {
+        if (bitflag_test(&g_common_flags, 0x89) != 0) {
             return 0x13;
         }
         return 0x12;
@@ -2212,14 +2212,14 @@ void mapui_handle_quick_map_input(void) {
     extern void prim_load_rom_tex(void *, void *, u32, s32);
     extern void sndmgr_queue_sfx_3d(u32, s32);
     extern s32 bitflag_test(void *, u32);
-    extern u32 D_800c52dc;
-    extern S_c76b0_u12 D_800c76b0;
-    extern s32 D_800e8d94;
-    extern S_bf98_u12 D_8012bf98;
-    extern Entry91c34 D_80130cb4[];
+    extern u32 g_arena_asset_work_buf;
+    extern S_c76b0_u12 g_game_state;
+    extern s32 g_map_visited_area_flags;
+    extern S_bf98_u12 g_stat_work;
+    extern Entry91c34 g_mapui_floor_desc_tbl[];
 
-    S_bf98_u12 *bf = &D_8012bf98;
-    S_c76b0_u12 *g = &D_800c76b0;
+    S_bf98_u12 *bf = &g_stat_work;
+    S_c76b0_u12 *g = &g_game_state;
 
     switch (bf->f2) {
         case 0: {
@@ -2235,17 +2235,17 @@ void mapui_handle_quick_map_input(void) {
                 }
                 bf->f28 += 4;
             }
-            if (D_800c76b0.f19A3C < 0 && bf->f1A >= 2) {
+            if (g_game_state.f19A3C < 0 && bf->f1A >= 2) {
                 if (g->f1825C & 0x1000) {
-                    if (D_8012f970[bf->f1A] >= 2 &&
-                        bitflag_test(&D_800e8d94, D_8012f970[bf->f1A]) != 0) {
-                        bf->f1A = D_8012f970[bf->f1A];
+                    if (k_mapui_floor_up_lut[bf->f1A] >= 2 &&
+                        bitflag_test(&g_map_visited_area_flags, k_mapui_floor_up_lut[bf->f1A]) != 0) {
+                        bf->f1A = k_mapui_floor_up_lut[bf->f1A];
                     }
                 }
                 if (g->f1825C & 0x4000) {
-                    if (D_8012f988[bf->f1A] >= 2 &&
-                        bitflag_test(&D_800e8d94, D_8012f988[bf->f1A]) != 0) {
-                        bf->f1A = D_8012f988[bf->f1A];
+                    if (k_mapui_floor_down_lut[bf->f1A] >= 2 &&
+                        bitflag_test(&g_map_visited_area_flags, k_mapui_floor_down_lut[bf->f1A]) != 0) {
+                        bf->f1A = k_mapui_floor_down_lut[bf->f1A];
                     }
                 }
                 if (prev != bf->f1A) {
@@ -2254,7 +2254,7 @@ void mapui_handle_quick_map_input(void) {
                     break;
                 }
             }
-            if (D_800c76b0.f18268 & 0x4000) {
+            if (g_game_state.f18268 & 0x4000) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
                 bf->f1 = 0;
             } else if (g->f18268 & 0x6000) {
@@ -2266,9 +2266,9 @@ void mapui_handle_quick_map_input(void) {
         case 1: {
             RECT r;
             prim_load_rom_tex(
-                (void *)((D_800c52dc + 0x44807) & ~7),
-                &D_8012f5a0,
-                D_8012f8ec[D_80130cb4[bf->f1A].f6],
+                (void *)((g_arena_asset_work_buf + 0x44807) & ~7),
+                &g_mapui_floor_bg_tex,
+                k_mapui_floor_bg_tex_ids[g_mapui_floor_desc_tbl[bf->f1A].f6],
                 1
             );
             r.x = 448;
@@ -2288,20 +2288,20 @@ void mapui_open_quick_map(void) {
     extern void prim_load_rom_tex(u32, void *, u32, s32);
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern void statdraw_render_bg_tile_grid(void);
-    extern u32 D_800c52dc;
-    extern S_800c76b0_u13 D_800c76b0;
-    extern S_8012bf98_u13 D_8012bf98;
-    extern S_80130cb4 D_80130cb4[];
+    extern u32 g_arena_asset_work_buf;
+    extern S_800c76b0_u13 g_game_state;
+    extern S_8012bf98_u13 g_stat_work;
+    extern S_80130cb4 g_mapui_floor_desc_tbl[];
 
-    S_8012bf98_u13 *p = &D_8012bf98;
+    S_8012bf98_u13 *p = &g_stat_work;
     RECT r;
     u32 idx;
 
     p->f0 = 1;
     p->f1 = 2;
-    p->f1A = mapui_room_to_area_index(D_800c76b0.f215F8, D_800c76b0.f215FA);
-    idx = D_8012f8ec[D_80130cb4[p->f1A].f6];
-    prim_load_rom_tex((D_800c52dc + 0x44807) & ~7, &D_8012f5a0, idx, 1);
+    p->f1A = mapui_room_to_area_index(g_game_state.f215F8, g_game_state.f215FA);
+    idx = k_mapui_floor_bg_tex_ids[g_mapui_floor_desc_tbl[p->f1A].f6];
+    prim_load_rom_tex((g_arena_asset_work_buf + 0x44807) & ~7, &g_mapui_floor_bg_tex, idx, 1);
     r.x = 0x1C0;
     r.y = 0x100;
     r.w = 0x40;
@@ -2321,32 +2321,32 @@ void mapui_open_quick_map(void) {
 void mapui_update_quick_map(void) {
     extern void statdraw_render_bg_tile_grid(void);
 
-    extern S_8012bf98_u1_2 D_8012bf98;
+    extern S_8012bf98_u1_2 g_stat_work;
 
-    D_8012fa18[D_8012bf98.f1]();
+    k_mapui_quick_map_handlers[g_stat_work.f1]();
     statdraw_render_bg_tile_grid();
-    if (D_8012bf98.f2 == 0) {
+    if (g_stat_work.f2 == 0) {
         mapui_draw_current_floor();
     }
 }
 
 void mapui_draw_highlight_floor(void) {
-    extern S_800df6b0_u1 D_800df6b0;
-    extern u32 D_800e8d98[];
-    extern u32 D_800e8dac[];
+    extern S_800df6b0_u1 g_game_state_hi;
+    extern u32 g_map_visited_room_flags[];
+    extern u32 g_map_special_icon_flags[];
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
     extern void prim_set_uv0(void *, u8, s32);
     extern void prim_set_xy0(void *, u16, u16);
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern s32 bitflag_test(void *, u32);
 
-    extern u8 *D_800c52dc;
-    extern S_800c76b0_u1 D_800c76b0;
-    extern S_8012bf98_u1 D_8012bf98;
-    extern MapTab D_80130cb4[];
+    extern u8 *g_arena_asset_work_buf;
+    extern S_800c76b0_u1 g_game_state;
+    extern S_8012bf98_u1 g_stat_work;
+    extern MapTab g_mapui_floor_desc_tbl[];
 
-    Spr92 *spr = (Spr92 *)(D_800c52dc + 0x40800);
-    S_8012bf98_u1 *m = &D_8012bf98;
+    Spr92 *spr = (Spr92 *)(g_arena_asset_work_buf + 0x40800);
+    S_8012bf98_u1 *m = &g_stat_work;
     s16 col = 0x40;
     s32 sp10;
     MapEnt *tbl;
@@ -2370,27 +2370,27 @@ void mapui_draw_highlight_floor(void) {
     i = 2;
     y = 0x1A;
     x = 0x1EA;
-    sp10 = mapui_room_to_floor_slot(m->f_0x1A, D_8012fa24[m->f_0x358A]);
-    tbl = D_80130cb4[m->f_0x1A].entries;
+    sp10 = mapui_room_to_floor_slot(m->f_0x1A, k_mapui_highlight_room_lut[m->f_0x358A]);
+    tbl = g_mapui_floor_desc_tbl[m->f_0x1A].entries;
     do {
         y -= 5;
         x -= 0xF0;
         i--;
         prim_set_xy0(spr, x, y);
-        D_800df6b0.f_0x204 = prim_draw_sprt(D_800df6b0.f_0x204, spr, 0, 0);
+        g_game_state_hi.f_0x204 = prim_draw_sprt(g_game_state_hi.f_0x204, spr, 0, 0);
         spr++;
     } while (i != 0);
 
-    i = D_80130cb4[m->f_0x1A].count;
-    p98 = D_800e8d98;
+    i = g_mapui_floor_desc_tbl[m->f_0x1A].count;
+    p98 = g_map_visited_room_flags;
     do {
         i--;
         prim_set_xy0(spr, tbl[i].f_0x4 + m->f_0x58, tbl[i].f_0x6 + m->f_0x5A);
-        if (((u32)spr << 2) & 2U) { D_800df6b0.f_0x204 = 0; }
+        if (((u32)spr << 2) & 2U) { g_game_state_hi.f_0x204 = 0; }
         if (m->f_0x1A == 2 && i == 0xE) {
-            if (D_800c76b0.f_0x215FA == i) {
-                if (bitflag_test(D_800e8dac, 8) != 0) {
-                    if (bitflag_test(D_800e8dac, 0xC) != 0) {
+            if (g_game_state.f_0x215FA == i) {
+                if (bitflag_test(g_map_special_icon_flags, 8) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, 0xC) != 0) {
                         prim_set_uv0(spr, tbl[0xE].f_0x0, 0x50);
                         col = 0x120;
                     } else {
@@ -2398,8 +2398,8 @@ void mapui_draw_highlight_floor(void) {
                         col = 0x1A0;
                     }
                 }
-                if (bitflag_test(D_800e8dac, 9) != 0) {
-                    if (bitflag_test(D_800e8dac, 0xB) != 0) {
+                if (bitflag_test(g_map_special_icon_flags, 9) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, 0xB) != 0) {
                         prim_set_uv0(spr, tbl[i].f_0x0, 0x98);
                         col = 0x120;
                     } else {
@@ -2410,30 +2410,30 @@ void mapui_draw_highlight_floor(void) {
                 goto draw;
             }
             if (bitflag_test(p98, 0x2C) != 0) {
-                if (bitflag_test(D_800e8dac, 0xB) != 0) {
+                if (bitflag_test(g_map_special_icon_flags, 0xB) != 0) {
                     prim_set_uv0(spr, tbl[0xE].f_0x0, 0x98);
                     col = 0x180;
-                    if (bitflag_test(D_800e8dac, 0xC) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, 0xC) != 0) {
                         col = 0x80;
                     }
                 } else {
                     prim_set_uv0(spr, tbl[0xE].f_0x0, 0x50);
                     col = 0x20;
-                    if (bitflag_test(D_800e8dac, 0xC) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, 0xC) != 0) {
                         col = 0x180;
                     }
                 }
                 goto draw;
             }
         } else {
-            if (bitflag_test(D_800e8dac, tbl[i].f_0xD) != 0) {
+            if (bitflag_test(g_map_special_icon_flags, tbl[i].f_0xD) != 0) {
                 col = 0x120;
             } else {
                 col = 0x80;
             }
             if (i == sp10) {
                 if (m->f_0x29 != 0) {
-                    if (bitflag_test(D_800e8dac, tbl[i].f_0xD) != 0) {
+                    if (bitflag_test(g_map_special_icon_flags, tbl[i].f_0xD) != 0) {
                         col = 0xC0;
                     } else {
                         col = 0x20;
@@ -2443,17 +2443,17 @@ void mapui_draw_highlight_floor(void) {
                 col += 0x20;
                 goto draw;
             }
-            if (bitflag_test(&D_800e8dac[1], D_80130cb4[m->f_0x1A].flag) != 0) {
-                if (bitflag_test(&D_800e8dac[-5], tbl[i].f_0xC) == 0) {
+            if (bitflag_test(&g_map_special_icon_flags[1], g_mapui_floor_desc_tbl[m->f_0x1A].flag) != 0) {
+                if (bitflag_test(&g_map_special_icon_flags[-5], tbl[i].f_0xC) == 0) {
                     u8 mask;
-                    if (D_800df6b0.f_0x1A88 & 1) {
+                    if (g_game_state_hi.f_0x1A88 & 1) {
                         mask = tbl[i].f_0xF;
                     } else {
                         mask = tbl[i].f_0xE;
                     }
-                    if (((mask & 1) == 0 || (D_800df6b0.f_0x1A5C & 0x40000000)) &&
-                        ((mask & 2) == 0 || !(D_800df6b0.f_0x1A5C & 0x40000000))) {
-                        if (bitflag_test(D_800e8dac, tbl[i].f_0xD) != 0) {
+                    if (((mask & 1) == 0 || (g_game_state_hi.f_0x1A5C & 0x40000000)) &&
+                        ((mask & 2) == 0 || !(g_game_state_hi.f_0x1A5C & 0x40000000))) {
+                        if (bitflag_test(g_map_special_icon_flags, tbl[i].f_0xD) != 0) {
                             col = 0xC0;
                         } else {
                             col = 0x20;
@@ -2463,17 +2463,17 @@ void mapui_draw_highlight_floor(void) {
                 } else {
                     goto draw;
                 }
-            } else if (bitflag_test(&D_800e8dac[-5], tbl[i].f_0xC) != 0) {
+            } else if (bitflag_test(&g_map_special_icon_flags[-5], tbl[i].f_0xC) != 0) {
             draw:
                 spr->f_0xA = col;
-                D_800df6b0.f_0x204 = prim_draw_sprt(D_800df6b0.f_0x204, spr, 0, 0);
+                g_game_state_hi.f_0x204 = prim_draw_sprt(g_game_state_hi.f_0x204, spr, 0, 0);
             }
         }
         if (((u32)spr << 1) & 1U) { spr->f_0xA = (s16)(((u32)i ^ 1)); *(s16 *)((u8 *)spr + 10) = 2; *(s16 *)((u8 *)spr + 10) = 3; }
         spr++;
     } while (i != 0);
 
-    if (!(D_800c76b0.f_0x19A5C & 0x02000000)) {
+    if (!(g_game_state.f_0x19A5C & 0x02000000)) {
         mapui_draw_item_markers();
     }
 }
@@ -2483,11 +2483,11 @@ void mapui_open_objective_map(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
     extern void prim_load_rom_tex(s32, void *, u32, s32);
 
-    extern s32 D_800c52dc;
-    extern S924bcBf98 D_8012bf98;
-    extern S924bcEntry D_80130cb4[];
+    extern s32 g_arena_asset_work_buf;
+    extern S924bcBf98 g_stat_work;
+    extern S924bcEntry g_mapui_floor_desc_tbl[];
 
-    S924bcBf98 *p = &D_8012bf98;
+    S924bcBf98 *p = &g_stat_work;
     S924bcRect rect;
     u32 idx;
 
@@ -2512,8 +2512,8 @@ void mapui_open_objective_map(void) {
         p->f1a = 3;
         break;
     }
-    idx = D_8012f8ec[D_80130cb4[p->f1a].f06];
-    prim_load_rom_tex((D_800c52dc + 0x44807) & ~7, &D_8012f5a0, idx, 1);
+    idx = k_mapui_floor_bg_tex_ids[g_mapui_floor_desc_tbl[p->f1a].f06];
+    prim_load_rom_tex((g_arena_asset_work_buf + 0x44807) & ~7, &g_mapui_floor_bg_tex, idx, 1);
     rect.x = 0x1C0;
     rect.y = 0x100;
     rect.w = 0x40;
@@ -2532,18 +2532,18 @@ void mapui_open_objective_map(void) {
 void mapui_handle_objective_input(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
 
-    extern S_800c76b0_u3 D_800c76b0;
+    extern S_800c76b0_u3 g_game_state;
 
-    if ((D_800c76b0.unk18268 & 0x6000) != 0) {
+    if ((g_game_state.unk18268 & 0x6000) != 0) {
         sndmgr_queue_sfx_3d(0x04050000, 0);
-        D_8012bf99 = 0;
+        g_stat_work_substate = 0;
     }
 }
 
 void mapui_update_objective_map(void) {
     extern void statdraw_render_bg_tile_grid(void);
 
-    D_8012fa2c[D_8012bf99]();
+    k_mapui_objective_map_handlers[g_stat_work_substate]();
     statdraw_render_bg_tile_grid();
     mapui_draw_highlight_floor();
 }

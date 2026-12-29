@@ -67,82 +67,82 @@ typedef struct {
     OSViFieldRegs fldRegs[2];
 } OSViMode;
 
-extern u8 D_8011277c;
-extern u8 D_8011277d;
-extern u8 D_8011277e;
-extern s32 D_801127c8;
-extern s32 D_801127cc;
-extern s32 D_80112da0;
-extern s32 D_80112f50;
-extern s32 D_80113100;
-extern s32 D_80139e60;
-extern volatile s32 D_801137d4;
-extern s32 D_80139fd0;
-extern s32 D_801127b8;
-extern u8 D_80112781;
-extern s32 D_80112a24;
-extern volatile s32 D_801127dc;
-extern s32 D_80139f50;
-extern s32 D_80139f30;
-extern volatile s32 D_801127e4;
-extern s32 D_80139f70;
-extern volatile s32 D_801127e8;
-extern s32 D_80139f90;
-extern s32 D_801127ec;
-extern s32 D_80139fb0;
-extern volatile s32 D_801127f0;
-extern s32 D_8013a100;
-extern u8 D_801127f4;
-extern S6bebc80 D_80112978;
-extern s32 D_80112784;
-extern s32 D_80112788;
+extern u8 g_n64_sched_custom_task_state;
+extern u8 g_n64_sched_active_dp_task_id;
+extern u8 g_n64_sched_active_sp_task_id;
+extern s32 k_n64_sched_audio_thread_enabled;
+extern s32 k_n64_sched_audio_high_prio_flag;
+extern s32 g_n64_sched_audio_thread;
+extern s32 g_n64_sched_worker_thread_0;
+extern s32 g_n64_sched_worker_thread_1;
+extern s32 g_n64sched_status_flags;
+extern volatile s32 g_n64_sched_audio_task_submitted;
+extern s32 g_n64sched_audio_done_mq;
+extern s32 g_n64_sched_vi_swap_enabled;
+extern u8 g_n64_sched_audio_step_state;
+extern s32 g_n64_sched_audio_tick_mq;
+extern volatile s32 g_n64_sched_last_retrace_wait;
+extern s32 g_n64sched_retrace_mq;
+extern s32 g_n64sched_fb_swap_mq;
+extern volatile s32 g_n64_sched_gfx_task0_done_cnt;
+extern s32 g_n64sched_gfx_task0_done_mq;
+extern volatile s32 g_n64_sched_gfx_task1_done_cnt;
+extern s32 g_n64sched_gfx_task1_done_mq;
+extern s32 g_n64_sched_gfx_task2_done_cnt;
+extern s32 g_n64sched_gfx_task2_done_mq;
+extern volatile s32 g_n64_sched_gfx_task3_done_cnt;
+extern s32 g_n64sched_gfx_task3_done_mq;
+extern u8 g_n64_sched_vi_feature_flags;
+extern S6bebc80 g_n64_sched_vi_mode_active;
+extern s32 g_n64_sched_audio_paused;
+extern s32 g_n64_sched_audio_deferred_ticks;
 extern s32 osTvType;
-extern s32 D_80012b90;
-extern s32 D_80013450;
-extern s32 D_800bfca0;
-extern s32 D_800c04a0;
-extern s32 D_800c24a0;
-extern s32 D_800c34a0;
-extern s32 D_800c3ea0;
-extern u8 D_8011277f;
-extern u8 D_801127a8;
-extern s32 D_801127ac;
-extern s32 D_801127b0;
-extern s32 D_801127b4;
-extern s32 D_801127d0;
-extern s32 D_801127d4;
-extern s32 D_80112858;
-extern u8 D_80112974[];
-extern volatile s32 D_80112a18;
-extern s32 D_80112a40;
-extern s32 D_801132b0;
-extern s32 D_80113460;
-extern Pair8 D_80113478;
-extern Pair8 D_80113480;
-extern s32 D_801344c0;
-extern s32 D_80139e70;
-extern s32 D_80139e90;
-extern s32 D_80139ef0;
-extern s32 D_80139f10;
-extern s32 D_8013a040;
-extern s32 D_8013a044;
-extern s32 D_8013a048;
-extern s32 D_8013a04c;
-extern s32 D_8013a050;
-extern s32 D_8013a060;
-extern s32 D_8013a0b0;
-extern s32 D_8013a118;
-extern s32 D_800bdca0;
-extern s32 D_80139ff0;
-extern s32 D_80000300;
-extern OSViMode D_80012af0[];
-extern u8 D_80112800[];
-extern s32 D_801137d8;
-extern s32 D_801137dc;
-extern s32 D_801137e0;
-extern s32 D_801137e4;
-extern s32 D_801137e8;
-extern s32 D_801137ec;
+extern s32 k_vi_mode_ntsc_lan1;
+extern s32 k_vi_mode_mpal_lan1;
+extern s32 g_boot_intro_thread_stack;
+extern s32 g_sched_audio_thread_stack;
+extern s32 g_sched_worker0_thread_stack;
+extern s32 g_sched_worker1_thread_stack;
+extern s32 g_sipak_thread_stack;
+extern u8 g_n64_sched_yielded_sp_task_id;
+extern u8 g_n64_sched_rumble_chan_toggle;
+extern s32 k_n64_sched_timer5_cycles;
+extern s32 k_n64_sched_timer6_cycles;
+extern s32 k_n64_sched_timer15_cycles;
+extern s32 k_n64_sched_timer6_enabled;
+extern s32 k_n64_sched_timer5_enabled;
+extern s32 g_n64_sched_dp_counters;
+extern u8 g_n64_sched_rumble_duty[];
+extern volatile s32 g_n64_sched_si_poll_pending;
+extern s32 g_n64_sched_main_thread;
+extern s32 g_n64_sched_sipak_thread;
+extern s32 g_n64_sched_cont_pad_data;
+extern Pair8 g_n64_sched_sipak_poll_req;
+extern Pair8 g_n64_sched_sipak_poll_reply;
+extern s32 g_fmvplay_display_mode;
+extern s32 g_n64sched_gfx_deadline_timer;
+extern s32 g_n64sched_audio_deadline_timer;
+extern s32 g_n64sched_retrace_watchdog_timer;
+extern s32 g_n64sched_event_mq;
+extern s32 g_n64sched_fb_swap_msg_buf;
+extern s32 g_n64sched_retrace_msg_buf;
+extern s32 g_n64sched_gfx_task0_msg_buf;
+extern s32 g_n64sched_gfx_task1_msg_buf;
+extern s32 g_n64sched_gfx_task2_msg_buf;
+extern s32 g_n64sched_audio_kick_msg_buf;
+extern s32 g_n64sched_audio_done_msg_buf;
+extern s32 g_n64sched_gfx_task3_msg_buf;
+extern s32 g_sched_main_thread_stack;
+extern s32 g_n64sched_event_msg_buf;
+extern s32 g_os_tv_type;
+extern OSViMode k_vi_mode_table[];
+extern u8 k_n64_sched_vi_mode_ids[];
+extern s32 g_n64_sched_vi_width;
+extern s32 g_n64_sched_vi_height;
+extern s32 g_n64_sched_vi_crop_left;
+extern s32 g_n64_sched_vi_crop_top;
+extern s32 g_n64_sched_vi_crop_right;
+extern s32 g_n64_sched_vi_crop_bottom;
 
 extern u64 osGetTime(void);
 extern void osDpSetStatus(s32);
@@ -182,9 +182,9 @@ extern s32 osCreateViManager();
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2);
 
 void *n64_sched_get_prof_slot(s32 arg0, s32 arg1) {
-    extern Elem38 D_80113488[][3];
+    extern Elem38 g_n64_sched_prof_slots[][3];
 
-    return &D_80113488[arg0][arg1];
+    return &g_n64_sched_prof_slots[arg0][arg1];
 }
 
 s32 n64_sched_u32_diff_wrap(u32 arg0, u32 arg1) {
@@ -195,9 +195,9 @@ s32 n64_sched_u32_diff_wrap(u32 arg0, u32 arg1) {
 }
 
 void n64_sched_set_prof_limit(s32 arg0) {
-    extern s32 D_801137d0;
+    extern s32 g_n64_sched_prof_sample_limit;
 
-    D_801137d0 = arg0;
+    g_n64_sched_prof_sample_limit = arg0;
 }
 
 void n64_sched_reset_all_prof(void) {
@@ -218,8 +218,8 @@ void n64_sched_reset_all_prof(void) {
 }
 
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2) {
-    extern TimerSlot D_80113488[16][3];
-    extern u32 D_801137d0;
+    extern TimerSlot g_n64_sched_prof_slots[16][3];
+    extern u32 g_n64_sched_prof_sample_limit;
 
     u64 dt;
 
@@ -230,100 +230,100 @@ void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2) {
 
     switch (arg2) {
         case 0:
-            D_80113488[arg0][arg1].state = 1;
+            g_n64_sched_prof_slots[arg0][arg1].state = 1;
             break;
         case 1:
-            if (D_80113488[arg0][arg1].state == 1) {
-                D_80113488[arg0][arg1].state = 2;
+            if (g_n64_sched_prof_slots[arg0][arg1].state == 1) {
+                g_n64_sched_prof_slots[arg0][arg1].state = 2;
             }
-            D_80113488[arg0][arg1].t_start = (osGetTime() * 64ULL) / 3000ULL;
+            g_n64_sched_prof_slots[arg0][arg1].t_start = (osGetTime() * 64ULL) / 3000ULL;
             break;
         case 2:
-            D_80113488[arg0][arg1].t_end = (osGetTime() * 64ULL) / 3000ULL;
-            dt = (s64)n64_sched_u32_diff_wrap((u32)D_80113488[arg0][arg1].t_start, (u32)D_80113488[arg0][arg1].t_end);
-            if (D_80113488[arg0][arg1].state == 2) {
-                D_80113488[arg0][arg1].t_sum = dt;
-                D_80113488[arg0][arg1].count = 1;
-                D_80113488[arg0][arg1].t_min = dt;
-                D_80113488[arg0][arg1].t_max = dt;
-                D_80113488[arg0][arg1].state = 0;
-            } else if (D_80113488[arg0][arg1].count < D_801137d0) {
-                D_80113488[arg0][arg1].t_sum += dt;
-                if (D_80113488[arg0][arg1].t_max < dt) {
-                    D_80113488[arg0][arg1].t_max = dt;
+            g_n64_sched_prof_slots[arg0][arg1].t_end = (osGetTime() * 64ULL) / 3000ULL;
+            dt = (s64)n64_sched_u32_diff_wrap((u32)g_n64_sched_prof_slots[arg0][arg1].t_start, (u32)g_n64_sched_prof_slots[arg0][arg1].t_end);
+            if (g_n64_sched_prof_slots[arg0][arg1].state == 2) {
+                g_n64_sched_prof_slots[arg0][arg1].t_sum = dt;
+                g_n64_sched_prof_slots[arg0][arg1].count = 1;
+                g_n64_sched_prof_slots[arg0][arg1].t_min = dt;
+                g_n64_sched_prof_slots[arg0][arg1].t_max = dt;
+                g_n64_sched_prof_slots[arg0][arg1].state = 0;
+            } else if (g_n64_sched_prof_slots[arg0][arg1].count < g_n64_sched_prof_sample_limit) {
+                g_n64_sched_prof_slots[arg0][arg1].t_sum += dt;
+                if (g_n64_sched_prof_slots[arg0][arg1].t_max < dt) {
+                    g_n64_sched_prof_slots[arg0][arg1].t_max = dt;
                 }
-                if (dt < D_80113488[arg0][arg1].t_min) {
-                    D_80113488[arg0][arg1].t_min = dt;
+                if (dt < g_n64_sched_prof_slots[arg0][arg1].t_min) {
+                    g_n64_sched_prof_slots[arg0][arg1].t_min = dt;
                 }
-                D_80113488[arg0][arg1].count++;
+                g_n64_sched_prof_slots[arg0][arg1].count++;
             }
             break;
     }
 }
 
 void n64_sched_dispatch_rsp_task(void) {
-    extern void *D_80112778;
-    extern Task64 D_80112868[];
+    extern void *g_n64_sched_custom_sp_task;
+    extern Task64 g_n64_sched_rsp_tasks[];
 
-    extern u8 D_80112968[5];
-    extern void *D_80112a20;
+    extern u8 g_n64_sched_task_states[5];
+    extern void *g_n64_sched_audio_sp_task;
 
     s32 mask = os_disable_interrupts();
 
-    if (D_8011277e == 5) {
+    if (g_n64_sched_active_sp_task_id == 5) {
         os_enable_interrupts(mask);
         return;
     }
     {
         u8 s3;
         u8 a0 = 10;
-        if (D_80112968[4] == 4) {
+        if (g_n64_sched_task_states[4] == 4) {
             a0 = 4;
         }
-        if (D_8011277c == 4) {
+        if (g_n64_sched_custom_task_state == 4) {
             s3 = 11;
-        } else if (D_80112968[3] == 4) {
+        } else if (g_n64_sched_task_states[3] == 4) {
             s3 = 3;
-        } else if (D_80112968[0] == 4) {
+        } else if (g_n64_sched_task_states[0] == 4) {
             s3 = 0;
-        } else if (D_80112968[1] == 4) {
+        } else if (g_n64_sched_task_states[1] == 4) {
             s3 = 1;
-        } else if (D_80112968[2] == 4) {
+        } else if (g_n64_sched_task_states[2] == 4) {
             s3 = 2;
         } else {
             s3 = 10;
         }
-        if (D_80112968[D_8011277d] == 4) {
-            s3 = D_8011277d;
+        if (g_n64_sched_task_states[g_n64_sched_active_dp_task_id] == 4) {
+            s3 = g_n64_sched_active_dp_task_id;
         }
-        if (D_8011277e != 10) {
+        if (g_n64_sched_active_sp_task_id != 10) {
             os_enable_interrupts(mask);
             return;
         }
         {
             s32 id = s3;
             if (id == 11) {
-                osSpTaskLoad(D_80112778);
-                osSpTaskStartGo(D_80112778);
-                D_8011277c = 6;
-                D_8011277e = id;
+                osSpTaskLoad(g_n64_sched_custom_sp_task);
+                osSpTaskStartGo(g_n64_sched_custom_sp_task);
+                g_n64_sched_custom_task_state = 6;
+                g_n64_sched_active_sp_task_id = id;
             } else if (a0 != 10) {
-                D_80112968[4] = 6;
-                D_8011277e = 4;
+                g_n64_sched_task_states[4] = 6;
+                g_n64_sched_active_sp_task_id = 4;
                 osWritebackDCacheAll();
-                osSpTaskLoad(D_80112a20);
-                osSpTaskStartGo(D_80112a20);
+                osSpTaskLoad(g_n64_sched_audio_sp_task);
+                osSpTaskStartGo(g_n64_sched_audio_sp_task);
                 n64_sched_prof_mark(a0, 1, 1);
-            } else if (s3 != 10 && (D_8011277d == 10 || s3 == D_8011277d)) {
+            } else if (s3 != 10 && (g_n64_sched_active_dp_task_id == 10 || s3 == g_n64_sched_active_dp_task_id)) {
                 Task64 *t;
-                D_80112968[id] = 6;
-                D_8011277e = id;
+                g_n64_sched_task_states[id] = 6;
+                g_n64_sched_active_sp_task_id = id;
                 osWritebackDCacheAll();
-                t = &D_80112868[id];
+                t = &g_n64_sched_rsp_tasks[id];
                 osSpTaskLoad(t);
                 osSpTaskStartGo(t);
                 n64_sched_prof_mark(id, 3, 1);
-                D_8011277d = s3;
+                g_n64_sched_active_dp_task_id = s3;
                 osDpSetStatus(960);
             }
         }
@@ -332,49 +332,49 @@ void n64_sched_dispatch_rsp_task(void) {
 }
 
 void n64_sched_update_thread_prios(void) {
-    extern s32 D_80112bf0;
+    extern s32 g_n64_sched_game_thread;
     extern void osStartThread(void *);
 
-    if (D_801127c8 == 0) {
-        osStopThread(&D_80112da0);
+    if (k_n64_sched_audio_thread_enabled == 0) {
+        osStopThread(&g_n64_sched_audio_thread);
     } else {
-        osStartThread(&D_80112da0);
+        osStartThread(&g_n64_sched_audio_thread);
     }
-    if (D_801127cc != 0) {
-        osSetThreadPri(&D_80112da0, 0x1E);
-        osSetThreadPri(&D_80112bf0, 0x14);
-        osSetThreadPri(&D_80112f50, 0x15);
-        osSetThreadPri(&D_80113100, 0x15);
-    } else if (D_80139e60 & 8) {
-        osSetThreadPri(&D_80112da0, 0x1E);
-        osSetThreadPri(&D_80112bf0, 0x14);
-        osSetThreadPri(&D_80112f50, 0x15);
-        osSetThreadPri(&D_80113100, 0x15);
+    if (k_n64_sched_audio_high_prio_flag != 0) {
+        osSetThreadPri(&g_n64_sched_audio_thread, 0x1E);
+        osSetThreadPri(&g_n64_sched_game_thread, 0x14);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x15);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x15);
+    } else if (g_n64sched_status_flags & 8) {
+        osSetThreadPri(&g_n64_sched_audio_thread, 0x1E);
+        osSetThreadPri(&g_n64_sched_game_thread, 0x14);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x15);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x15);
     } else {
-        osSetThreadPri(&D_80112bf0, 0x1E);
-        osSetThreadPri(&D_80112f50, 0x1F);
-        osSetThreadPri(&D_80113100, 0x1F);
-        osSetThreadPri(&D_80112da0, 0x14);
+        osSetThreadPri(&g_n64_sched_game_thread, 0x1E);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x1F);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x1F);
+        osSetThreadPri(&g_n64_sched_audio_thread, 0x14);
     }
 }
 
 void n64_sched_set_audio_cb(s32 arg0) {
-    extern s32 D_801127d8;
+    extern s32 g_n64_sched_audio_step_cb;
 
-    D_801127d8 = arg0;
+    g_n64_sched_audio_step_cb = arg0;
 }
 
 void n64_sched_clear_audio_cb(void) {
-    extern s32 D_801127d8;
+    extern s32 g_n64_sched_audio_step_cb;
 
-    D_801127d8 = 0;
+    g_n64_sched_audio_step_cb = 0;
 }
 
 void n64_sched_submit_audio_task(s32 arg0) {
-    extern s32 D_80112a20;
+    extern s32 g_n64_sched_audio_sp_task;
 
-    D_80112a20 = arg0;
-    D_801137d4 = 1;
+    g_n64_sched_audio_sp_task = arg0;
+    g_n64_sched_audio_task_submitted = 1;
 }
 
 void n64_sched_wait_audio_done(void) {
@@ -382,32 +382,32 @@ void n64_sched_wait_audio_done(void) {
 
     s32 sp10;
 
-    osRecvMesg(&D_80139fd0, &sp10, 1);
+    osRecvMesg(&g_n64sched_audio_done_mq, &sp10, 1);
 }
 
 void n64_sched_set_vi_swap_enable(s32 arg0) {
-    D_801127b8 = arg0;
+    g_n64_sched_vi_swap_enabled = arg0;
 }
 
 void n64_sched_run_audio_step(void) {
     extern void osRecvMesg(void *, s32, s32);
-    extern void (*D_801127d8)(void);
-    extern S80112968 D_80112968;
+    extern void (*g_n64_sched_audio_step_cb)(void);
+    extern S80112968 g_n64_sched_task_states;
 
-    osRecvMesg(&D_80112a24, 0, 1);
-    if (D_80112968.f04 == 0) {
-        D_801137d4 = 0;
+    osRecvMesg(&g_n64_sched_audio_tick_mq, 0, 1);
+    if (g_n64_sched_task_states.f04 == 0) {
+        g_n64_sched_audio_task_submitted = 0;
         n64_sched_prof_mark(4, 0, 1);
-        D_80112781 = 4;
-        D_80112968.f04 = 1;
-        if (D_801127d8 != NULL) {
-            D_801127d8();
+        g_n64_sched_audio_step_state = 4;
+        g_n64_sched_task_states.f04 = 1;
+        if (g_n64_sched_audio_step_cb != NULL) {
+            g_n64_sched_audio_step_cb();
         }
-        D_80112968.f04 = 4;
-        if (D_801137d4 == 0) {
-            D_80112968.f04 = 8;
+        g_n64_sched_task_states.f04 = 4;
+        if (g_n64_sched_audio_task_submitted == 0) {
+            g_n64_sched_task_states.f04 = 8;
         }
-        D_80112781 = 0xA;
+        g_n64_sched_audio_step_state = 0xA;
         n64_sched_dispatch_rsp_task();
         n64_sched_update_thread_prios();
         n64_sched_prof_mark(4, 0, 2);
@@ -421,7 +421,7 @@ void n64_sched_audio_thread_entry(void) {
 }
 
 s32 n64_sched_wait_retrace(s32 arg0) {
-    extern volatile s32 D_80112a1c;
+    extern volatile s32 g_n64_sched_retrace_count;
 
     extern s32 osRecvMesg(void *, s32 *, s32);
 
@@ -432,49 +432,49 @@ s32 n64_sched_wait_retrace(s32 arg0) {
         return 0;
     }
     if (arg0 < 0) {
-        return D_80112a1c;
+        return g_n64_sched_retrace_count;
     }
     var_s0 = arg0;
     if (var_s0 == 0) {
         var_s0 = 1;
-        D_801127dc = D_80112a1c;
+        g_n64_sched_last_retrace_wait = g_n64_sched_retrace_count;
     }
     do {
-        osRecvMesg(&D_80139f50, &sp10, 1);
-    } while (sp10 < (var_s0 + D_801127dc));
-    D_801127dc = D_80112a1c;
+        osRecvMesg(&g_n64sched_retrace_mq, &sp10, 1);
+    } while (sp10 < (var_s0 + g_n64_sched_last_retrace_wait));
+    g_n64_sched_last_retrace_wait = g_n64_sched_retrace_count;
 }
 
 void n64_sched_wait_fb_swap(void) {
     extern s32 osRecvMesg();
 
-    osRecvMesg(&D_80139f30, 0, 1);
+    osRecvMesg(&g_n64sched_fb_swap_mq, 0, 1);
 }
 
 void n64_sched_wait_gfx_task0(void) {
-    extern volatile s32 D_801127e0;
+    extern volatile s32 g_n64_sched_frame_submit_cnt;
 
     extern s32 osRecvMesg();
 
     while (1) {
-        if (D_801127e4 == D_801127e0) {
+        if (g_n64_sched_gfx_task0_done_cnt == g_n64_sched_frame_submit_cnt) {
             break;
         }
-        osRecvMesg(&D_80139f70, &D_801127e4, 1);
+        osRecvMesg(&g_n64sched_gfx_task0_done_mq, &g_n64_sched_gfx_task0_done_cnt, 1);
     }
 }
 
 s32 n64_sched_wait_gfx_task1(s32 arg0) {
-    extern volatile s32 D_801127e0;
+    extern volatile s32 g_n64_sched_frame_submit_cnt;
 
     extern s32 osRecvMesg();
 
     if (arg0 != 0) {
         return 0;
     }
-    if (D_801127e8 != D_801127e0) {
-        while (D_801127e8 != D_801127e0) {
-            osRecvMesg(&D_80139f90, &D_801127e8, 1);
+    if (g_n64_sched_gfx_task1_done_cnt != g_n64_sched_frame_submit_cnt) {
+        while (g_n64_sched_gfx_task1_done_cnt != g_n64_sched_frame_submit_cnt) {
+            osRecvMesg(&g_n64sched_gfx_task1_done_mq, &g_n64_sched_gfx_task1_done_cnt, 1);
         }
     }
     return 1;
@@ -482,45 +482,45 @@ s32 n64_sched_wait_gfx_task1(s32 arg0) {
 
 void n64_sched_wait_gfx_task2(s32 arg0) {
     extern s32 osRecvMesg(void *, s32 *, s32);
-    extern s32 D_801127e0;
+    extern s32 g_n64_sched_frame_submit_cnt;
 
     while (1) {
-        if (D_801127ec == D_801127e0 + arg0) {
+        if (g_n64_sched_gfx_task2_done_cnt == g_n64_sched_frame_submit_cnt + arg0) {
             return;
         }
-        osRecvMesg(&D_80139fb0, &D_801127ec, 1);
+        osRecvMesg(&g_n64sched_gfx_task2_done_mq, &g_n64_sched_gfx_task2_done_cnt, 1);
     }
 }
 
 void n64_sched_wait_gfx_task3(s32 arg0) {
-    extern volatile s32 D_801127e0;
+    extern volatile s32 g_n64_sched_frame_submit_cnt;
     extern void osRecvMesg(void *, volatile void *, s32);
 
     while (1) {
-        if (D_801127f0 == D_801127e0 + arg0) {
+        if (g_n64_sched_gfx_task3_done_cnt == g_n64_sched_frame_submit_cnt + arg0) {
             return;
         }
-        osRecvMesg(&D_8013a100, &D_801127f0, 1);
+        osRecvMesg(&g_n64sched_gfx_task3_done_mq, &g_n64_sched_gfx_task3_done_cnt, 1);
     }
 }
 
 void n64_sched_reset_state(void) {
-    extern u8 D_80112968[8];
-    extern s32 D_80112a1c;
+    extern u8 g_n64_sched_task_states[8];
+    extern s32 g_n64_sched_retrace_count;
 
-    D_80112968[0] = 8;
-    D_80112968[1] = 8;
-    D_80112968[2] = 8;
-    D_80112968[3] = 8;
-    D_80112968[6] = 8;
-    D_80112968[4] = 0;
-    D_80112968[5] = 0;
-    D_80112a1c = 0;
-    D_80139e60 |= 1;
-    D_80139e60 &= ~2;
-    D_80139e60 &= ~0x10;
-    D_80139e60 &= ~0x20;
-    D_801127f4 &= 0xF7;
+    g_n64_sched_task_states[0] = 8;
+    g_n64_sched_task_states[1] = 8;
+    g_n64_sched_task_states[2] = 8;
+    g_n64_sched_task_states[3] = 8;
+    g_n64_sched_task_states[6] = 8;
+    g_n64_sched_task_states[4] = 0;
+    g_n64_sched_task_states[5] = 0;
+    g_n64_sched_retrace_count = 0;
+    g_n64sched_status_flags |= 1;
+    g_n64sched_status_flags &= ~2;
+    g_n64sched_status_flags &= ~0x10;
+    g_n64sched_status_flags &= ~0x20;
+    g_n64_sched_vi_feature_flags &= 0xF7;
 }
 
 void n64_sched_apply_vi_features(void) {
@@ -530,29 +530,29 @@ void n64_sched_apply_vi_features(void) {
     s32 var_a0_4;
 
     var_a0 = 2;
-    if (D_801127f4 & 1) {
+    if (g_n64_sched_vi_feature_flags & 1) {
         var_a0 = 1;
     }
     osViSetSpecialFeatures(var_a0);
     var_a0_2 = 8;
-    if (D_801127f4 & 2) {
+    if (g_n64_sched_vi_feature_flags & 2) {
         var_a0_2 = 4;
     }
     osViSetSpecialFeatures(var_a0_2);
     var_a0_3 = 0x20;
-    if (D_801127f4 & 4) {
+    if (g_n64_sched_vi_feature_flags & 4) {
         var_a0_3 = 0x10;
     }
     osViSetSpecialFeatures(var_a0_3);
     var_a0_4 = 0x80;
-    if (D_801127f4 & 8) {
+    if (g_n64_sched_vi_feature_flags & 8) {
         var_a0_4 = 0x40;
     }
     osViSetSpecialFeatures(var_a0_4);
 }
 
 s32 n64_sched_is_busy(void) {
-    return (D_80139e60 & 0x60) != 0;
+    return (g_n64sched_status_flags & 0x60) != 0;
 }
 
 void n64_sched_idle_spin_loop(void) {
@@ -561,27 +561,27 @@ void n64_sched_idle_spin_loop(void) {
 }
 
 void n64_sched_commit_vi_and_swap(s32 arg0) {
-    extern S6bebc80 D_801129c8;
+    extern S6bebc80 g_n64_sched_vi_mode_pending;
 
-    D_80112978 = D_801129c8;
-    osViSetMode(&D_80112978);
+    g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
+    osViSetMode(&g_n64_sched_vi_mode_active);
     n64_sched_apply_vi_features();
-    if (D_801127b8 != 0) {
+    if (g_n64_sched_vi_swap_enabled != 0) {
         osViSwapBuffer(arg0);
     }
 }
 
 void n64_sched_request_fb_swap(s32 arg0) {
-    extern u8 D_80112968[8];
+    extern u8 g_n64_sched_task_states[8];
 
     s32 temp_s0;
 
     temp_s0 = os_disable_interrupts();
-    if (D_80112968[1] == 2) {
-        if (~D_80139e60 & 0x80) {
-            D_80112968[1] = 3;
+    if (g_n64_sched_task_states[1] == 2) {
+        if (~g_n64sched_status_flags & 0x80) {
+            g_n64_sched_task_states[1] = 3;
         } else {
-            D_80139e60 |= 0x100;
+            g_n64sched_status_flags |= 0x100;
         }
         n64_sched_commit_vi_and_swap(arg0);
     }
@@ -589,34 +589,34 @@ void n64_sched_request_fb_swap(s32 arg0) {
 }
 
 void n64_sched_signal_fb_swap(void) {
-    extern u8 D_80112968[8];
+    extern u8 g_n64_sched_task_states[8];
 
     extern s32 osSendMesg(void *, s32, s32);
 
     s32 temp_a0;
 
     temp_a0 = os_disable_interrupts();
-    if (D_80112968[1] != 3) {
-        if (D_80139e60 & 0x100) {
-            D_80112968[1] = 3;
-            D_80139e60 &= ~0x100;
+    if (g_n64_sched_task_states[1] != 3) {
+        if (g_n64sched_status_flags & 0x100) {
+            g_n64_sched_task_states[1] = 3;
+            g_n64sched_status_flags &= ~0x100;
         }
         os_enable_interrupts(temp_a0);
         return;
     }
     os_enable_interrupts(temp_a0);
-    osSendMesg(&D_80139f30, 0, 0);
+    osSendMesg(&g_n64sched_fb_swap_mq, 0, 0);
 }
 
 void n64_sched_submit_custom_task(s32 arg0, s32 arg1) {
-    extern s32 D_80112778;
+    extern s32 g_n64_sched_custom_sp_task;
 
-    D_80112778 = arg0;
+    g_n64_sched_custom_sp_task = arg0;
     if (arg1 != 0) {
-        D_8011277c = 5;
+        g_n64_sched_custom_task_state = 5;
         return;
     }
-    D_8011277c = 4;
+    g_n64_sched_custom_task_state = 4;
 }
 
 void n64_sched_set_audio_pause(s32 arg0) {
@@ -624,22 +624,22 @@ void n64_sched_set_audio_pause(s32 arg0) {
 
     s32 temp_v0;
 
-    D_80112784 = arg0;
-    if ((arg0 == 0) && (D_80112788 != 0)) {
+    g_n64_sched_audio_paused = arg0;
+    if ((arg0 == 0) && (g_n64_sched_audio_deferred_ticks != 0)) {
         do {
-            osSendMesg(&D_80112a24, 0, 0);
-            temp_v0 = D_80112788 - 1;
-            D_80112788 = temp_v0;
+            osSendMesg(&g_n64_sched_audio_tick_mq, 0, 0);
+            temp_v0 = g_n64_sched_audio_deferred_ticks - 1;
+            g_n64_sched_audio_deferred_ticks = temp_v0;
         } while (temp_v0 != 0);
     }
 }
 
 void n64_sched_main_thread_entry(void) {
-    extern s32 D_801127e0;
-    extern u8 D_80112868[][0x40];
-    extern u8 D_80112968[];
-    extern s32 D_80112a1c;
-    extern OSThread D_80112bf0;
+    extern s32 g_n64_sched_frame_submit_cnt;
+    extern u8 g_n64_sched_rsp_tasks[][0x40];
+    extern u8 g_n64_sched_task_states[];
+    extern s32 g_n64_sched_retrace_count;
+    extern OSThread g_n64_sched_game_thread;
     extern s32 osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, s32, s32);
 
@@ -652,157 +652,157 @@ void n64_sched_main_thread_entry(void) {
 
     n64_sched_reset_state();
     romheap_init_audio_pool();
-    gfx_task_system_init(D_80112868[0], D_80112868[1], D_80112868[2], D_80112868[3]);
-    osViSetEvent(&D_80139f10, 3, 1);
-    osRecvMesg(&D_80139f10, &msg, 1);
-    osSendMesg(&D_80139f10, 0, 0);
-    osCreateMesgQueue(&D_80139f30, &D_8013a040, 1);
-    osCreateMesgQueue(&D_80139f50, &D_8013a044, 1);
-    osCreateMesgQueue(&D_80139f70, &D_8013a048, 1);
-    osCreateMesgQueue(&D_80139f90, &D_8013a04c, 1);
-    osCreateMesgQueue(&D_8013a100, &D_8013a118, 1);
-    osCreateMesgQueue(&D_80139fb0, &D_8013a050, 1);
-    D_80112bf0.f_12C |= 0x400;
-    osCreateThread(&D_80112bf0, 2, boot_intro_main_entry, 0, &D_800bfca0, 0x1E);
-    osStartThread(&D_80112bf0);
-    osSetTimer(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
-    D_80139e60 &= ~0x80;
-    osCreateMesgQueue(&D_80112a24, &D_8013a060, 0x14);
-    osCreateMesgQueue(&D_80139fd0, &D_8013a0b0, 0x14);
-    osCreateThread(&D_80112da0, 3, n64_sched_audio_thread_entry, 0, &D_800c04a0, 0x14);
-    if (D_801127c8 != 0) {
-        osStartThread(&D_80112da0);
+    gfx_task_system_init(g_n64_sched_rsp_tasks[0], g_n64_sched_rsp_tasks[1], g_n64_sched_rsp_tasks[2], g_n64_sched_rsp_tasks[3]);
+    osViSetEvent(&g_n64sched_event_mq, 3, 1);
+    osRecvMesg(&g_n64sched_event_mq, &msg, 1);
+    osSendMesg(&g_n64sched_event_mq, 0, 0);
+    osCreateMesgQueue(&g_n64sched_fb_swap_mq, &g_n64sched_fb_swap_msg_buf, 1);
+    osCreateMesgQueue(&g_n64sched_retrace_mq, &g_n64sched_retrace_msg_buf, 1);
+    osCreateMesgQueue(&g_n64sched_gfx_task0_done_mq, &g_n64sched_gfx_task0_msg_buf, 1);
+    osCreateMesgQueue(&g_n64sched_gfx_task1_done_mq, &g_n64sched_gfx_task1_msg_buf, 1);
+    osCreateMesgQueue(&g_n64sched_gfx_task3_done_mq, &g_n64sched_gfx_task3_msg_buf, 1);
+    osCreateMesgQueue(&g_n64sched_gfx_task2_done_mq, &g_n64sched_gfx_task2_msg_buf, 1);
+    g_n64_sched_game_thread.f_12C |= 0x400;
+    osCreateThread(&g_n64_sched_game_thread, 2, boot_intro_main_entry, 0, &g_boot_intro_thread_stack, 0x1E);
+    osStartThread(&g_n64_sched_game_thread);
+    osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, 0xF);
+    g_n64sched_status_flags &= ~0x80;
+    osCreateMesgQueue(&g_n64_sched_audio_tick_mq, &g_n64sched_audio_kick_msg_buf, 0x14);
+    osCreateMesgQueue(&g_n64sched_audio_done_mq, &g_n64sched_audio_done_msg_buf, 0x14);
+    osCreateThread(&g_n64_sched_audio_thread, 3, n64_sched_audio_thread_entry, 0, &g_sched_audio_thread_stack, 0x14);
+    if (k_n64_sched_audio_thread_enabled != 0) {
+        osStartThread(&g_n64_sched_audio_thread);
     }
-    osCreateThread(&D_80112f50, 4, n64_sched_idle_spin_loop, 0, &D_800c24a0, 0x1F);
-    osCreateThread(&D_80113100, 5, n64_sched_idle_spin_loop, 0, &D_800c34a0, 0x1F);
-    osCreateThread(&D_801132b0, 8, sipak_thread_main, 0, &D_800c3ea0, 0x32);
-    osStartThread(&D_801132b0);
-    D_80113478.f_0 = 1;
-    D_80113478.f_4 = &D_80113480;
-    D_80113480.f_0 = 4;
-    D_80113480.f_4 = &D_80139f10;
+    osCreateThread(&g_n64_sched_worker_thread_0, 4, n64_sched_idle_spin_loop, 0, &g_sched_worker0_thread_stack, 0x1F);
+    osCreateThread(&g_n64_sched_worker_thread_1, 5, n64_sched_idle_spin_loop, 0, &g_sched_worker1_thread_stack, 0x1F);
+    osCreateThread(&g_n64_sched_sipak_thread, 8, sipak_thread_main, 0, &g_sipak_thread_stack, 0x32);
+    osStartThread(&g_n64_sched_sipak_thread);
+    g_n64_sched_sipak_poll_req.f_0 = 1;
+    g_n64_sched_sipak_poll_req.f_4 = &g_n64_sched_sipak_poll_reply;
+    g_n64_sched_sipak_poll_reply.f_0 = 4;
+    g_n64_sched_sipak_poll_reply.f_4 = &g_n64sched_event_mq;
 
     while (1) {
-        osRecvMesg(&D_80139f10, &msg, 1);
+        osRecvMesg(&g_n64sched_event_mq, &msg, 1);
         switch (msg) {
         case 0:
             saved = os_disable_interrupts();
-            sipak_send_request_msg(&D_80113478);
+            sipak_send_request_msg(&g_n64_sched_sipak_poll_req);
             os_enable_interrupts(saved);
             break;
         case 15:
-            D_80112a18 = 1;
+            g_n64_sched_si_poll_pending = 1;
             saved = os_disable_interrupts();
-            D_80139e60 |= 0x80;
+            g_n64sched_status_flags |= 0x80;
             os_enable_interrupts(saved);
             break;
         case 5:
             saved = os_disable_interrupts();
-            D_80139e60 |= 1;
+            g_n64sched_status_flags |= 1;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
         case 6:
             saved = os_disable_interrupts();
-            D_80139e60 |= 8;
+            g_n64sched_status_flags |= 8;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
         case 1:
             saved = os_disable_interrupts();
-            if (D_8011277e == 5) {
-                if (osSpTaskYielded(D_80112868[D_8011277f]) == 0) {
-                    u8 v = D_8011277f;
-                    D_8011277e = v;
-                    D_80112968[v] = 6;
+            if (g_n64_sched_active_sp_task_id == 5) {
+                if (osSpTaskYielded(g_n64_sched_rsp_tasks[g_n64_sched_yielded_sp_task_id]) == 0) {
+                    u8 v = g_n64_sched_yielded_sp_task_id;
+                    g_n64_sched_active_sp_task_id = v;
+                    g_n64_sched_task_states[v] = 6;
                 }
-                D_8011277f = 0xA;
+                g_n64_sched_yielded_sp_task_id = 0xA;
             }
-            n64_sched_prof_mark(D_8011277e, 1, 2);
-            switch (D_8011277e) {
+            n64_sched_prof_mark(g_n64_sched_active_sp_task_id, 1, 2);
+            switch (g_n64_sched_active_sp_task_id) {
             case 0:
-                D_80112968[0] = 7;
+                g_n64_sched_task_states[0] = 7;
                 break;
             case 1:
-                D_80112968[1] = 7;
+                g_n64_sched_task_states[1] = 7;
                 break;
             case 2:
-                D_80112968[2] = 7;
+                g_n64_sched_task_states[2] = 7;
                 break;
             case 3:
-                D_80112968[3] = 7;
-                D_80139e60 |= 4;
+                g_n64_sched_task_states[3] = 7;
+                g_n64sched_status_flags |= 4;
                 break;
             case 11:
-                D_8011277c = 8;
+                g_n64_sched_custom_task_state = 8;
                 fmvplay_rsp_done_callback();
                 break;
             case 4:
-                if (D_8011277c == 5) {
-                    D_8011277c = 4;
+                if (g_n64_sched_custom_task_state == 5) {
+                    g_n64_sched_custom_task_state = 4;
                 }
-                osSendMesg(&D_80139fd0, 1, 0);
-                D_80139e60 &= ~4;
-                if (~D_80139e60 & 2) {
-                    D_80112968[4] = 8;
+                osSendMesg(&g_n64sched_audio_done_mq, 1, 0);
+                g_n64sched_status_flags &= ~4;
+                if (~g_n64sched_status_flags & 2) {
+                    g_n64_sched_task_states[4] = 8;
                 } else {
-                    D_80112968[4] = 0;
-                    D_80139e60 &= ~2;
+                    g_n64_sched_task_states[4] = 0;
+                    g_n64sched_status_flags &= ~2;
                 }
                 break;
             }
-            D_8011277e = 0xA;
+            g_n64_sched_active_sp_task_id = 0xA;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
             break;
         case 2:
             saved = os_disable_interrupts();
-            n64_sched_prof_mark(D_8011277d, 2, 2);
-            switch (D_8011277d) {
+            n64_sched_prof_mark(g_n64_sched_active_dp_task_id, 2, 2);
+            switch (g_n64_sched_active_dp_task_id) {
             case 0:
-                if (D_8011277f == 0) {
-                    D_8011277f = 0xA;
+                if (g_n64_sched_yielded_sp_task_id == 0) {
+                    g_n64_sched_yielded_sp_task_id = 0xA;
                 }
-                D_80112968[0] = 8;
-                while (osRecvMesg(&D_80139f70, 0, 0) != -1) {
+                g_n64_sched_task_states[0] = 8;
+                while (osRecvMesg(&g_n64sched_gfx_task0_done_mq, 0, 0) != -1) {
                 }
-                osSendMesg(&D_80139f70, D_801127e0, 0);
+                osSendMesg(&g_n64sched_gfx_task0_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 main_present_active_fb();
                 break;
             case 1:
-                if (D_8011277f == 1) {
-                    D_8011277f = 0xA;
+                if (g_n64_sched_yielded_sp_task_id == 1) {
+                    g_n64_sched_yielded_sp_task_id = 0xA;
                 }
-                D_80112968[1] = 2;
-                while (osRecvMesg(&D_80139f90, 0, 0) != -1) {
+                g_n64_sched_task_states[1] = 2;
+                while (osRecvMesg(&g_n64sched_gfx_task1_done_mq, 0, 0) != -1) {
                 }
-                osSendMesg(&D_80139f90, D_801127e0, 0);
+                osSendMesg(&g_n64sched_gfx_task1_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 main_present_active_fb();
                 break;
             case 2:
-                osDpGetCounters(&D_80112858);
-                if (D_8011277f == 2) {
-                    D_8011277f = 0xA;
+                osDpGetCounters(&g_n64_sched_dp_counters);
+                if (g_n64_sched_yielded_sp_task_id == 2) {
+                    g_n64_sched_yielded_sp_task_id = 0xA;
                 }
-                D_80112968[2] = 8;
-                while (osRecvMesg(&D_80139fb0, 0, 0) != -1) {
+                g_n64_sched_task_states[2] = 8;
+                while (osRecvMesg(&g_n64sched_gfx_task2_done_mq, 0, 0) != -1) {
                 }
-                osSendMesg(&D_80139fb0, D_801127e0, 0);
+                osSendMesg(&g_n64sched_gfx_task2_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 break;
             case 3:
-                if (D_8011277f == 3) {
-                    D_8011277f = 0xA;
+                if (g_n64_sched_yielded_sp_task_id == 3) {
+                    g_n64_sched_yielded_sp_task_id = 0xA;
                 }
-                D_80112968[3] = 8;
-                while (osRecvMesg(&D_8013a100, 0, 0) != -1) {
+                g_n64_sched_task_states[3] = 8;
+                while (osRecvMesg(&g_n64sched_gfx_task3_done_mq, 0, 0) != -1) {
                 }
-                osSendMesg(&D_8013a100, D_801127e0, 0);
+                osSendMesg(&g_n64sched_gfx_task3_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 break;
             }
-            D_8011277d = 0xA;
+            g_n64_sched_active_dp_task_id = 0xA;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
@@ -810,45 +810,45 @@ void n64_sched_main_thread_entry(void) {
         case 3: {
             u32 val;
             saved = os_disable_interrupts();
-            D_80112a1c++;
-            val = (s32)(D_80112974[D_801127a8] * 0xBEBC2) / 127;
+            g_n64_sched_retrace_count++;
+            val = (s32)(g_n64_sched_rumble_duty[g_n64_sched_rumble_chan_toggle] * 0xBEBC2) / 127;
             if (val > 0xBEBC2U) {
                 val = 0xBEBC2;
             }
             sipak_request_rumble_pattern(0, 0, val, 0xBEBC2 - val, 2);
-            D_801127a8 ^= 1;
-            osStopTimer(&D_80139ef0);
-            osSetTimer(&D_80139ef0, (s64)D_801127b4, 0, &D_80139f10, 0xF);
-            D_80139e60 &= ~0x80;
-            if (D_80112a1c & 1) {
-                if (D_801127d0 != 0) {
-                    osStopTimer(&D_80139e90);
-                    osSetTimer(&D_80139e90, (s64)D_801127b0, 0, &D_80139f10, 6);
-                    D_80139e60 &= ~8;
+            g_n64_sched_rumble_chan_toggle ^= 1;
+            osStopTimer(&g_n64sched_retrace_watchdog_timer);
+            osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, 0xF);
+            g_n64sched_status_flags &= ~0x80;
+            if (g_n64_sched_retrace_count & 1) {
+                if (k_n64_sched_timer6_enabled != 0) {
+                    osStopTimer(&g_n64sched_audio_deadline_timer);
+                    osSetTimer(&g_n64sched_audio_deadline_timer, (s64)k_n64_sched_timer6_cycles, 0, &g_n64sched_event_mq, 6);
+                    g_n64sched_status_flags &= ~8;
                 } else {
-                    D_80139e60 |= 8;
+                    g_n64sched_status_flags |= 8;
                 }
-                if (D_801127d4 != 0) {
-                    osStopTimer(&D_80139e70);
-                    osSetTimer(&D_80139e70, (s64)D_801127ac, 0, &D_80139f10, 5);
-                    D_80139e60 &= ~1;
+                if (k_n64_sched_timer5_enabled != 0) {
+                    osStopTimer(&g_n64sched_gfx_deadline_timer);
+                    osSetTimer(&g_n64sched_gfx_deadline_timer, (s64)k_n64_sched_timer5_cycles, 0, &g_n64sched_event_mq, 5);
+                    g_n64sched_status_flags &= ~1;
                 } else {
-                    D_80139e60 |= 1;
+                    g_n64sched_status_flags |= 1;
                 }
-                if (D_80112968[4] == 8) {
-                    D_80112968[4] = 0;
+                if (g_n64_sched_task_states[4] == 8) {
+                    g_n64_sched_task_states[4] = 0;
                 } else {
-                    D_80139e60 |= 2;
+                    g_n64sched_status_flags |= 2;
                 }
-                if (D_80112784 == 0) {
-                    osSendMesg(&D_80112a24, 0, 0);
+                if (g_n64_sched_audio_paused == 0) {
+                    osSendMesg(&g_n64_sched_audio_tick_mq, 0, 0);
                 } else {
-                    D_80112788++;
+                    g_n64_sched_audio_deferred_ticks++;
                 }
             }
-            osSendMesg(&D_80139f10, 0, 0);
-            if ((u32)D_801344c0 >= 2U) {
-                if (D_801344c0 == 3) {
+            osSendMesg(&g_n64sched_event_mq, 0, 0);
+            if ((u32)g_fmvplay_display_mode >= 2U) {
+                if (g_fmvplay_display_mode == 3) {
                     fmvplay_step_vblank_pipeline();
                     n64_sched_dispatch_rsp_task();
                     n64_sched_update_thread_prios();
@@ -856,9 +856,9 @@ void n64_sched_main_thread_entry(void) {
             } else {
                 n64_sched_dispatch_rsp_task();
                 n64_sched_update_thread_prios();
-                while (osRecvMesg(&D_80139f50, 0, 0) != -1) {
+                while (osRecvMesg(&g_n64sched_retrace_mq, 0, 0) != -1) {
                 }
-                osSendMesg(&D_80139f50, D_80112a1c, 0);
+                osSendMesg(&g_n64sched_retrace_mq, g_n64_sched_retrace_count, 0);
                 os_enable_interrupts(saved);
                 n64_sched_signal_fb_swap();
                 main_present_fb_if_ready();
@@ -866,22 +866,22 @@ void n64_sched_main_thread_entry(void) {
             break;
         }
         case 4:
-            osContGetReadData(&D_80113460);
+            osContGetReadData(&g_n64_sched_cont_pad_data);
             break;
         case 8:
             saved = os_disable_interrupts();
             osViSetYScale(1.0f);
             osViSetXScale(1.0f);
-            osViSetMode((osTvType == 2) ? &D_80013450 : &D_80012b90);
+            osViSetMode((osTvType == 2) ? &k_vi_mode_mpal_lan1 : &k_vi_mode_ntsc_lan1);
             osViBlack(1);
-            osStopThread(&D_80112bf0);
-            osStopThread(&D_80112f50);
-            osStopThread(&D_80113100);
-            osStopThread(&D_80112da0);
+            osStopThread(&g_n64_sched_game_thread);
+            osStopThread(&g_n64_sched_worker_thread_0);
+            osStopThread(&g_n64_sched_worker_thread_1);
+            osStopThread(&g_n64_sched_audio_thread);
             sndSetActive();
             os_enable_interrupts(saved);
             sipak_request_motor_stop(0);
-            osStopThread(&D_80112a40);
+            osStopThread(&g_n64_sched_main_thread);
             break;
         }
     }
@@ -893,13 +893,13 @@ void n64_sched_init_and_start(void) {
     extern s32 osStartThread();
 
     osCreateViManager(0xFE);
-    osCreateMesgQueue(&D_80139f10, &D_80139ff0, 0x14);
-    osSetEventMesg(4, &D_80139f10, 1);
-    osSetEventMesg(9, &D_80139f10, 2);
-    osSetEventMesg(6, &D_80139f10, 0xA);
-    osSetEventMesg(0xE, &D_80139f10, 8);
-    osCreateThread(&D_80112a40, 1, &n64_sched_main_thread_entry, 0, &D_800bdca0, 0x28);
-    osStartThread(&D_80112a40);
+    osCreateMesgQueue(&g_n64sched_event_mq, &g_n64sched_event_msg_buf, 0x14);
+    osSetEventMesg(4, &g_n64sched_event_mq, 1);
+    osSetEventMesg(9, &g_n64sched_event_mq, 2);
+    osSetEventMesg(6, &g_n64sched_event_mq, 0xA);
+    osSetEventMesg(0xE, &g_n64sched_event_mq, 8);
+    osCreateThread(&g_n64_sched_main_thread, 1, &n64_sched_main_thread_entry, 0, &g_sched_main_thread_stack, 0x28);
+    osStartThread(&g_n64_sched_main_thread);
 }
 
 void n64_sched_noop_stub(void) {
@@ -931,7 +931,7 @@ void n64_sched_vi_shift_screen(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void n64_sched_vi_configure_mode(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11) {
-    extern OSViMode D_801129c8;
+    extern OSViMode g_n64_sched_vi_mode_pending;
 
     OSViMode mode;
     s32 off;
@@ -939,36 +939,36 @@ void n64_sched_vi_configure_mode(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
     u32 h0, h1, v0, v1;
     s32 yScale;
 
-    D_801137e0 = arg2;
-    D_801137e8 = arg3;
-    D_801137d8 = (arg0 - arg2) - arg3;
-    D_801137e4 = arg4;
-    D_801137ec = arg5;
-    D_801137dc = (arg1 - arg4) - arg5;
+    g_n64_sched_vi_crop_left = arg2;
+    g_n64_sched_vi_crop_right = arg3;
+    g_n64_sched_vi_width = (arg0 - arg2) - arg3;
+    g_n64_sched_vi_crop_top = arg4;
+    g_n64_sched_vi_crop_bottom = arg5;
+    g_n64_sched_vi_height = (arg1 - arg4) - arg5;
 
-    tbl = D_80112800;
+    tbl = k_n64_sched_vi_mode_ids;
     off = arg11 * 4 + arg10 * 8;
     if (arg1 > 240) {
         off += 16;
     }
     {
-        s32 off2 = (D_80000300 != 2) ? (off + 32) : off;
+        s32 off2 = (g_os_tv_type != 2) ? (off + 32) : off;
         s32 idx = *(s32 *)(tbl + off2);
-        mode = D_80012af0[idx];
+        mode = k_vi_mode_table[idx];
     }
 
-    mode.comRegs.width = D_801137d8;
-    mode.fldRegs[0].origin = D_801137d8 * 2 - 8;
+    mode.comRegs.width = g_n64_sched_vi_width;
+    mode.fldRegs[0].origin = g_n64_sched_vi_width * 2 - 8;
     if (arg1 > 240) {
-        mode.fldRegs[1].origin = D_801137d8 * 4 - 8;
+        mode.fldRegs[1].origin = g_n64_sched_vi_width * 4 - 8;
     } else {
-        mode.fldRegs[1].origin = D_801137d8 * 2 - 8;
+        mode.fldRegs[1].origin = g_n64_sched_vi_width * 2 - 8;
     }
 
-    h0 = (u32)(D_801137e0 * 640) / (u32)arg0;
-    h1 = (u32)(D_801137e8 * 640) / (u32)arg0;
-    v0 = (u32)(D_801137e4 * 480) / (u32)arg1;
-    v1 = (u32)(D_801137ec * 480) / (u32)arg1;
+    h0 = (u32)(g_n64_sched_vi_crop_left * 640) / (u32)arg0;
+    h1 = (u32)(g_n64_sched_vi_crop_right * 640) / (u32)arg0;
+    v0 = (u32)(g_n64_sched_vi_crop_top * 480) / (u32)arg1;
+    v1 = (u32)(g_n64_sched_vi_crop_bottom * 480) / (u32)arg1;
 
     mode.comRegs.xScale = (arg0 << 10) / 640;
     yScale = (arg1 << 10) / 240;
@@ -980,5 +980,5 @@ void n64_sched_vi_configure_mode(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
     v1 -= 2;
     mode.fldRegs[1].vStart = ((arg8 + v0) << 16) | (arg9 - v1);
 
-    D_801129c8 = mode;
+    g_n64_sched_vi_mode_pending = mode;
 }

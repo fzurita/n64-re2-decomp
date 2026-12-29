@@ -325,11 +325,11 @@ typedef struct {
     u8 f19A76;
 } GlobalC76B0_u16;
 
-extern Eff7C D_800ebda8[];
-extern u8 D_80131781;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern Ent5fb54 *D_800e13f0[];
+extern Eff7C g_esp_slot_pool[];
+extern u8 g_gameloop_muzzle_flash_flag;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern Ent5fb54 *g_enemy_ptr_list[];
 
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
@@ -349,7 +349,7 @@ void wpn_fx_grenade_explosive(Obj5e530 *arg0) {
     extern void wpn_reset_grenade_break_anim(Obj5e530 *);
     extern void sndmgr_queue_sfx_3d(u32, void *);
     extern s32 statmenu_has_weapon_ammo(s32);
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     SVECTOR sv;
     s16 tbl[2][3] = { { 0, -120, -240 }, { 250, 200, 150 } };
@@ -362,7 +362,7 @@ void wpn_fx_grenade_explosive(Obj5e530 *arg0) {
     if (arg0->f1E9 == 1) {
         part = arg0->f234 + 0x1060;
         sv.vx = 0x78;
-        mode = D_800c76b0.f19C70 >> 15;
+        mode = g_game_state.f19C70 >> 15;
         sv.vy = 0x4B0;
         sv.vz = 0;
         esp_spawn_basic(0x01002000, 0, part, &sv);
@@ -370,47 +370,47 @@ void wpn_fx_grenade_explosive(Obj5e530 *arg0) {
         idx = esp_spawn_basic(0x020C0A00, arg0->f66, part, &sv);
         if (idx < 0xFF) {
             s16 v;
-            D_800ebda8[idx].f08 = -10;
+            g_esp_slot_pool[idx].f08 = -10;
             v = tbl[mode][0];
-            D_800ebda8[idx].f0E = 600;
-            D_800ebda8[idx].f10 = 0;
-            D_800ebda8[idx].f0C = v;
+            g_esp_slot_pool[idx].f0E = 600;
+            g_esp_slot_pool[idx].f10 = 0;
+            g_esp_slot_pool[idx].f0C = v;
         }
         idx = esp_spawn_basic(0x020C0A00, arg0->f66, part, &sv);
         if (idx < 0xFF) {
             s16 v;
-            D_800ebda8[idx].f08 = -20;
+            g_esp_slot_pool[idx].f08 = -20;
             v = tbl[mode][1];
-            D_800ebda8[idx].f0E = 400;
-            D_800ebda8[idx].f10 = 100;
-            D_800ebda8[idx].f0C = v;
+            g_esp_slot_pool[idx].f0E = 400;
+            g_esp_slot_pool[idx].f10 = 100;
+            g_esp_slot_pool[idx].f0C = v;
         }
         idx = esp_spawn_basic(0x020C0A00, arg0->f66, part, &sv);
         if (idx < 0xFF) {
             s16 v;
-            D_800ebda8[idx].f08 = -20;
+            g_esp_slot_pool[idx].f08 = -20;
             v = tbl[mode][1];
-            D_800ebda8[idx].f0E = 400;
-            D_800ebda8[idx].f10 = -100;
-            D_800ebda8[idx].f0C = v;
+            g_esp_slot_pool[idx].f0E = 400;
+            g_esp_slot_pool[idx].f10 = -100;
+            g_esp_slot_pool[idx].f0C = v;
         }
         idx = esp_spawn_basic(0x020C0A00, arg0->f66, part, &sv);
         if (idx < 0xFF) {
             s16 v;
-            D_800ebda8[idx].f08 = -40;
+            g_esp_slot_pool[idx].f08 = -40;
             v = tbl[mode][2];
-            D_800ebda8[idx].f0E = 250;
-            D_800ebda8[idx].f10 = 50;
-            D_800ebda8[idx].f0C = v;
+            g_esp_slot_pool[idx].f0E = 250;
+            g_esp_slot_pool[idx].f10 = 50;
+            g_esp_slot_pool[idx].f0C = v;
         }
         idx = esp_spawn_basic(0x020C0A00, arg0->f66, part, &sv);
         if (idx < 0xFF) {
             s16 v;
-            D_800ebda8[idx].f08 = -40;
+            g_esp_slot_pool[idx].f08 = -40;
             v = tbl[mode][2];
-            D_800ebda8[idx].f0E = 250;
-            D_800ebda8[idx].f10 = -50;
-            D_800ebda8[idx].f0C = v;
+            g_esp_slot_pool[idx].f0E = 250;
+            g_esp_slot_pool[idx].f10 = -50;
+            g_esp_slot_pool[idx].f0C = v;
         }
     }
 
@@ -564,7 +564,7 @@ void wpn_fx_sparkshot_noop(void) {
 void wpn_fx_smg(S_arg0 *arg0) {
     extern void esp_spawn_basic(s32, s16, void *, SVECTOR_u6 *);
     extern void wpn_trigger_fire_rumble(S_arg0 *);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     SVECTOR_u6 sv;
     S_sub *p;
@@ -573,7 +573,7 @@ void wpn_fx_smg(S_arg0 *arg0) {
         p = &arg0->f234->sub;
         sv.vx = 70;
         sv.vy = 1000;
-        if (D_800c76b0.f19A88 >= 4) {
+        if (g_game_state.f19A88 >= 4) {
             sv.vz = -100;
         } else {
             sv.vz = -60;
@@ -587,7 +587,7 @@ void wpn_fx_smg(S_arg0 *arg0) {
         sv.vx = 170;
         sv.vy = 280;
         sv.vz = 80;
-        esp_spawn_basic(0x02010900, (s16)(D_800c76b0.f19AE6 + 0x4B0), &q->sub.f38, &sv);
+        esp_spawn_basic(0x02010900, (s16)(g_game_state.f19AE6 + 0x4B0), &q->sub.f38, &sv);
     }
 }
 
@@ -595,19 +595,19 @@ void wpn_fx_flamethrower(S_arg0_u7 *arg0) {
     extern void esp_spawn_basic(s32, s32, void *, void *);
     extern void wpn_trigger_fire_rumble(S_arg0_u7 *);
     extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern S_800c76b0_u7 D_800c76b0;
+    extern S_800c76b0_u7 g_game_state;
 
     SVec3 sp10;
     s32 a1;
 
     if ((u8)(arg0->f1E9 % 3U) == 1) {
         u8 *a2 = arg0->f234 + 0x1060;
-        a1 = D_800c76b0.f19AE6;
+        a1 = g_game_state.f19AE6;
         sp10.x = 0x96;
         sp10.y = 0x4B0;
         sp10.z = 0;
         esp_spawn_basic(0x031D1200, a1, a2, &sp10);
-        D_80131781 = 1;
+        g_gameloop_muzzle_flash_flag = 1;
     }
     if (arg0->f1E9 == 1) {
         a1 = (s32)arg0->f234;
@@ -642,7 +642,7 @@ void wpn_fx_gatling(Obj *arg0) {
     extern void esp_spawn_basic(s32, s32, void *, SVEC *);
     extern void esp_spawn_with_rot(s32, s32, void *, SVEC *, SVEC *);
     extern void wpn_trigger_fire_rumble(Obj *);
-    extern GlobalC76B0_u9 D_800c76b0;
+    extern GlobalC76B0_u9 g_game_state;
 
     SVEC sp18;
     SVEC sp20;
@@ -679,7 +679,7 @@ void wpn_fx_gatling(Obj *arg0) {
             sp18.z = 20;
             {
                 u32 rnd = (u8)actor_rand_u8();
-                u16 v = D_800c76b0.f19AE6;
+                u16 v = g_game_state.f19AE6;
                 u32 off = (u8)(rnd % 10) * 20 + 0xA00;
                 esp_spawn_basic(0x02010A00, (s16)(v + off), p3 + 0x1060, &sp18);
             }
@@ -690,7 +690,7 @@ void wpn_fx_gatling(Obj *arg0) {
 void wpn_action_lower_aim(Obj5f1d0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void esp_spawn_basic(s32, s32, void *, SVEC3 *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0_u10 D_800c76b0;
+    extern GlobalC76B0_u10 g_game_state;
 
     SVEC3 sp10;
 
@@ -712,18 +712,18 @@ void wpn_action_lower_aim(Obj5f1d0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     {
-        s32 x = D_800c76b0.f18210;
-        if ((arg3 & 8) || x < D_8010dc06) {
+        s32 x = g_game_state.f18210;
+        if ((arg3 & 8) || x < k_analog_stick_deadzone_neg_x) {
             arg0->f66 -= 0x40;
         }
-        if ((arg3 & 2) || x > D_8010dc05) {
+        if ((arg3 & 2) || x > k_analog_stick_deadzone_pos_x) {
             arg0->f66 += 0x40;
         }
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10100) != 0) {
         arg0->f04 = 0x01000000;
         arg0->f25C &= ~0x12;
-        D_800c76b0.f19A5C &= ~0x80;
+        g_game_state.f19A5C &= ~0x80;
     }
 }
 
@@ -805,7 +805,7 @@ block_10:
 
 void wpn_select_next_target(Obj_u13 *arg0) {
     extern s32 actor_calc_turn_step_xz(Obj_u13 *, s32, s32, s32);
-    extern GlobalC76B0_u13 D_800c76b0;
+    extern GlobalC76B0_u13 g_game_state;
 
     s32 sp10[3];
     s32 idx;
@@ -821,13 +821,13 @@ void wpn_select_next_target(Obj_u13 *arg0) {
     seen = 0;
     best = 0;
     prev = 0;
-    total = D_800c76b0.f19A76;
+    total = g_game_state.f19A76;
     cnt = total;
     if (cnt == 0) {
         arg0->f250 = arg0;
         return;
     }
-    while (!((e = D_800c76b0.f19D38[idx])->f00 & 1) || (++seen, arg0->f250 != e)) {
+    while (!((e = g_game_state.f19D38[idx])->f00 & 1) || (++seen, arg0->f250 != e)) {
         idx++;
         if (--cnt == 0) {
             break;
@@ -840,7 +840,7 @@ void wpn_select_next_target(Obj_u13 *arg0) {
     }
     cnt = total;
     do {
-        e = D_800c76b0.f19D38[idx];
+        e = g_game_state.f19D38[idx];
         if (e->f00 & 1) {
             s32 ok;
             sp10[0] = e->f120;
@@ -855,7 +855,7 @@ void wpn_select_next_target(Obj_u13 *arg0) {
                 best = idx;
             }
         }
-        if (&D_800c76b0.f19D38[idx] == D_800c76b0.f1828C) {
+        if (&g_game_state.f19D38[idx] == g_game_state.f1828C) {
             idx = 2;
         } else {
             idx++;
@@ -870,11 +870,11 @@ void wpn_select_next_target(Obj_u13 *arg0) {
     if (start == best && prev != 0) {
         best = prev;
     }
-    arg0->f250 = D_800c76b0.f19D38[best];
+    arg0->f250 = g_game_state.f19D38[best];
 }
 
 s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
-    extern u16 D_800e9048[3][3];
+    extern u16 k_gte_identity_rot3x3[3][3];
 
     Slot2F0 *p;
     Sub1028 *sub;
@@ -897,7 +897,7 @@ s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
             {
                 u16 *dm = &p->m[0][0];
                 s32 i = 2;
-                u16 *sm = &D_800e9048[0][0];
+                u16 *sm = &k_gte_identity_rot3x3[0][0];
                 do {
                     u16 *d = dm; s32 j = 2; u16 *s = sm;
                     do { *d++ = *s++; j--; } while (j != -1);
@@ -926,7 +926,7 @@ s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
     if (sub->f11C >= 3) { sub->f11C = 0; }
     {
         s32 i = 2;
-        u16 *sm = &D_800e9048[0][0];
+        u16 *sm = &k_gte_identity_rot3x3[0][0];
         s32 neg1 = -1;
         s32 one;
         u8 *tmp;
@@ -969,7 +969,7 @@ s32 wpn_bowgun_spawn_bolt(Arg5F808 *arg0, s32 arg1) {
 }
 
 s32 wpn_bowgun_reset_bolts(Arg_5fa54 *arg0) {
-    extern s16 D_800e9048[3][3];
+    extern s16 k_gte_identity_rot3x3[3][3];
 
     Elem_2F0 *p = arg0->f234->arr;
     s32 k = 6;
@@ -985,7 +985,7 @@ s32 wpn_bowgun_reset_bolts(Arg_5fa54 *arg0) {
         p->f178 = 0;
         drow = &p->m[0][0];
         i = 2;
-        srow = &D_800e9048[0][0];
+        srow = &k_gte_identity_rot3x3[0][0];
         do {
             s16 *d = drow;
             s32 j = 2;
@@ -1013,18 +1013,18 @@ s32 wpn_bowgun_reset_bolts(Arg_5fa54 *arg0) {
 }
 
 Ent5fb54 *wpn_find_homing_enemy(Vec32 *arg0, s16 arg1, u32 arg2, s16 arg3) {
-    extern GlobalC76B0_u16 D_800c76b0;
+    extern GlobalC76B0_u16 g_game_state;
 
     s32 dx;
     Ent5fb54 **ep;
     Ent5fb54 *best = NULL;
     u32 best_dist;
 
-    if (D_800c76b0.f19A76 == 0) {
-        return D_800c76b0.f18288;
+    if (g_game_state.f19A76 == 0) {
+        return g_game_state.f18288;
     }
     best_dist = arg2;
-    ep = D_800e13f0;
+    ep = g_enemy_ptr_list;
     do {
         Ent5fb54 *e = *ep;
         if (!(e->f00 & 1)) {
@@ -1047,9 +1047,9 @@ Ent5fb54 *wpn_find_homing_enemy(Vec32 *arg0, s16 arg1, u32 arg2, s16 arg3) {
             }
         }
         ep++;
-    } while (ep != D_800c76b0.f1828C);
+    } while (ep != g_game_state.f1828C);
     if (best == NULL) {
-        return D_800c76b0.f18288;
+        return g_game_state.f18288;
     }
     return best;
 }

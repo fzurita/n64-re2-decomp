@@ -199,75 +199,75 @@ typedef struct {
     u8 pad;
 } S_patch;
 
-extern s32 D_800b867c;
-extern s32 D_800b8680;
-extern s32 D_800e8eb8;
-extern u8 D_800eb1d8[];
-extern u16 D_800eb1e8[];
-extern s32 D_800eb290;
-extern u16 D_80126c80[];
-extern u16 D_801287b0[];
-extern u16 D_80128a10[];
-extern u16 D_80128c70[];
-extern u16 D_80128ed0[];
-extern u16 D_800e9048[3][3];
-extern s32 D_80161cf0;
-extern s32 D_80161cf0_16;
-extern s32 D_80161cf0_17;
-extern s32 D_80164694;
-extern s32 D_80161cf0_19;
-extern s32 D_80164608;
-extern s32 D_80161cf0_21;
-extern s32 D_80161cf0_22;
-extern s32 D_80161cf0_23;
-extern s32 D_80161cf0_24;
-extern s32 D_80161cf0_25;
-extern s32 D_80162c1c;
-extern s32 D_80163264;
-extern s32 D_80161cf0_28;
-extern s32 D_80161cf0_29;
-extern s32 D_80161cf0_30;
-extern s32 D_80161cf0_31;
-extern s32 D_80161cf0_32;
-extern s32 D_80161cf0_33;
-extern s32 D_80161cf0_35;
-extern s32 D_80161cf0_36;
-extern s32 D_80161cf0_38;
-extern s32 D_80161cf0_39;
-extern s32 D_80161cf0_40;
-extern s32 D_80161cf0_42;
-extern s32 D_80161cf0_43;
-extern s32 D_80161cf0_46;
-extern s32 D_80161cf0_47;
-extern s32 D_8016e880;
-extern s32 D_8016e880_16;
-extern s32 D_8016e880_17;
-extern s32 D_80171224;
-extern s32 D_8016e880_19;
-extern s32 D_80171198;
-extern s32 D_8016e880_21;
-extern s32 D_8016e880_22;
-extern s32 D_8016e880_23;
-extern s32 D_8016e880_24;
-extern s32 D_8016e880_25;
-extern s32 D_8016f7ac;
-extern s32 D_8016fdf4;
-extern s32 D_8016e880_28;
-extern s32 D_8016e880_29;
-extern s32 D_8016e880_30;
-extern s32 D_8016e880_31;
-extern s32 D_8016e880_32;
-extern s32 D_8016e880_33;
-extern s32 D_8016e880_35;
-extern s32 D_8016e880_36;
-extern s32 D_8016e880_38;
-extern s32 D_8016e880_39;
-extern s32 D_8016e880_40;
-extern s32 D_8016e880_42;
-extern s32 D_8016e880_43;
-extern s32 D_8016e880_46;
-extern s32 D_8016e880_47;
-extern u8 *D_800eb264[2];
+extern s32 k_tag_emd;
+extern s32 k_tag_sabun;
+extern s32 g_ex_costume_event_flags;
+extern u8 k_em_sabun_enemy_ids[];
+extern u16 k_em_sabun_rom_ids[];
+extern s32 g_em_eyeball_tex_slot;
+extern u16 k_em_load_asset_rom_id_table[];
+extern u16 k_em_load_tbl_scen_a[];
+extern u16 k_em_load_tbl_scen_b[];
+extern u16 k_em_load_tbl_scen_a_ada[];
+extern u16 k_em_load_tbl_scen_b_extra[];
+extern u16 k_gte_identity_rot3x3[3][3];
+extern s32 g_em_slot0_zombie_entry;
+extern s32 g_em_slot0_cerberus_entry;
+extern s32 g_em_slot0_crow_entry;
+extern s32 g_em_slot0_licker_entry;
+extern s32 g_em_slot0_alligator_entry;
+extern s32 g_em_slot0_licker_lab_entry;
+extern s32 g_em_slot0_spider_entry;
+extern s32 g_em_slot0_spiderling_entry;
+extern s32 g_em_slot0_g_embryo_entry;
+extern s32 g_em_slot0_g_adult_entry;
+extern s32 g_em_slot0_roach_entry;
+extern s32 g_em_slot0_tyrant_entry;
+extern s32 g_em_slot0_super_tyrant_entry;
+extern s32 g_em_slot0_wall_arms_entry;
+extern s32 g_em_slot0_ivy_vine_entry;
+extern s32 g_em_slot0_ivy_entry;
+extern s32 g_em_slot0_ivy_tendril_entry;
+extern s32 g_em_slot0_birkin_g1_entry;
+extern s32 g_em_slot0_birkin_g2_entry;
+extern s32 g_em_slot0_birkin_g3_entry;
+extern s32 g_em_slot0_birkin_g4_entry;
+extern s32 g_em_slot0_birkin_g5_entry;
+extern s32 g_em_slot0_g5_tentacle_entry;
+extern s32 g_em_slot0_dummy_entry;
+extern s32 g_em_slot0_moth_entry;
+extern s32 g_em_slot0_larva_entry;
+extern s32 g_em_slot0_cutscene_ent_entry;
+extern s32 g_em_slot0_event_ent_entry;
+extern s32 g_em_slot1_zombie_entry;
+extern s32 g_em_slot1_cerberus_entry;
+extern s32 g_em_slot1_crow_entry;
+extern s32 g_em_slot1_licker_entry;
+extern s32 g_em_slot1_alligator_entry;
+extern s32 g_em_slot1_licker_lab_entry;
+extern s32 g_em_slot1_spider_entry;
+extern s32 g_em_slot1_spiderling_entry;
+extern s32 g_em_slot1_g_embryo_entry;
+extern s32 g_em_slot1_g_adult_entry;
+extern s32 g_em_slot1_roach_entry;
+extern s32 g_em_slot1_tyrant_entry;
+extern s32 g_em_slot1_super_tyrant_entry;
+extern s32 g_em_slot1_wall_arms_entry;
+extern s32 g_em_slot1_ivy_vine_entry;
+extern s32 g_em_slot1_ivy_entry;
+extern s32 g_em_slot1_ivy_tendril_entry;
+extern s32 g_em_slot1_birkin_g1_entry;
+extern s32 g_em_slot1_birkin_g2_entry;
+extern s32 g_em_slot1_birkin_g3_entry;
+extern s32 g_em_slot1_birkin_g4_entry;
+extern s32 g_em_slot1_birkin_g5_entry;
+extern s32 g_em_slot1_g5_tentacle_entry;
+extern s32 g_em_slot1_dummy_entry;
+extern s32 g_em_slot1_moth_entry;
+extern s32 g_em_slot1_larva_entry;
+extern s32 g_em_slot1_cutscene_ent_entry;
+extern s32 g_em_slot1_event_ent_entry;
+extern u8 *k_em_overlay_slot_tables[2];
 
 extern s32 rom_archive_load_entry(u16, s32, s32, void *);
 extern s32 rom_archive_load_entry_sync(u16, s32, s32, void *);
@@ -289,9 +289,9 @@ extern void z104_inflate_buffer(Buf327ec *, s32, s32, s32);
 extern S_res *rom_get_segment_entry(s32);
 
 void em_mgr_alloc_work_pool(void) {
-    extern S31ae0G D_800c76b0;
+    extern S31ae0G g_game_state;
 
-    S31ae0G *g = &D_800c76b0;
+    S31ae0G *g = &g_game_state;
     s32 cnt = g->f19a76;
     s32 cur = g->f18284;
     s32 idx = -1;
@@ -348,7 +348,7 @@ s32 em_mgr_alloc_mesh_vtx_buf(Arg31b80 *arg0, s32 arg1) {
 }
 
 s32 em_mgr_load_enemy_assets(s32 arg0, Obj31C14 *arg1, s32 arg2) {
-    extern Sys31C14 D_800c76b0;
+    extern Sys31C14 g_game_state;
 
     u8 id;
     u16 *tbl;
@@ -361,41 +361,41 @@ s32 em_mgr_load_enemy_assets(s32 arg0, Obj31C14 *arg1, s32 arg2) {
     id = arg1->f08;
     if ((u32)(id - 0x50) < 0xBU) {
         if (id & 1) {
-            if (bitflag_test(&D_800e8eb8, 6) != 0) {
+            if (bitflag_test(&g_ex_costume_event_flags, 6) != 0) {
                 id = 0x59;
             }
         } else {
-            if (bitflag_test(&D_800e8eb8, 5) != 0) {
+            if (bitflag_test(&g_ex_costume_event_flags, 5) != 0) {
                 id = 0x58;
             }
-            if (bitflag_test(&D_800e8eb8, 0xF) != 0) {
+            if (bitflag_test(&g_ex_costume_event_flags, 0xF) != 0) {
                 id = 0x5A;
             }
         }
     }
     idx = ((id - 0x10) * 4) + 2;
-    if (D_800c76b0.f19A5C >= 0) {
-        if (D_800c76b0.f19A88 == 0xE) {
-            tbl = D_80128c70;
+    if (g_game_state.f19A5C >= 0) {
+        if (g_game_state.f19A88 == 0xE) {
+            tbl = k_em_load_tbl_scen_a_ada;
         } else {
-            tbl = D_801287b0;
+            tbl = k_em_load_tbl_scen_a;
         }
-    } else if ((u32)(D_800c76b0.f19A88 - 0xC) < 2U) {
-        tbl = D_80128ed0;
+    } else if ((u32)(g_game_state.f19A88 - 0xC) < 2U) {
+        tbl = k_em_load_tbl_scen_b_extra;
     } else {
-        tbl = D_80128a10;
+        tbl = k_em_load_tbl_scen_b;
     }
     ptr = (arg2 + 7) & ~7;
     entry = (u16 *)((u32)(idx * 2) + (u32)tbl);
     s1 = entry[0];
     s4 = entry[1];
     arg1->fC4 = ptr;
-    ptr += rom_archive_load_entry(D_80126c80[s4 + 7], ptr, 0, &D_800b867c);
+    ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], ptr, 0, &k_tag_emd);
     mdlutil_fixup_model_ptrs(arg1->fC4);
     ptr = em_mgr_alloc_mesh_vtx_buf(arg1->f78, ptr);
     t64rq_validate_mesh_tex_ids(arg1->f78, s1);
     if ((arg0 == 0x1C) || (arg0 == 0x1F) || (arg0 == 0x1E) || (arg0 == 0x21) || (arg0 == 0x22) || (arg0 == 0x24)) {
-        D_800eb290 = -2;
+        g_em_eyeball_tex_slot = -2;
     }
     if (s1 >= 0) {
         if (arg0 == 0x4A) {
@@ -412,26 +412,26 @@ s32 em_mgr_load_enemy_assets(s32 arg0, Obj31C14 *arg1, s32 arg2) {
     ptr = (ptr + 7) & ~7;
     arg1->fDC = -1;
     arg1->f218 = ptr;
-    ptr = (rom_load_delta_stream(D_80126c80[s4 + 1], ptr) + 7) & ~7;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 1], ptr) + 7) & ~7;
     arg1->f1A4 = ptr;
-    ptr = (rom_load_chunk_table(D_80126c80[s4 + 2], ptr) + 7) & ~7;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 2], ptr) + 7) & ~7;
     arg1->f220 = ptr;
-    ptr = (rom_load_delta_stream(D_80126c80[s4 + 3], ptr) + 7) & ~7;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 3], ptr) + 7) & ~7;
     arg1->f21C = ptr;
-    ptr = (rom_load_chunk_table(D_80126c80[s4 + 4], ptr) + 7) & ~7;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 4], ptr) + 7) & ~7;
     arg1->f228 = ptr;
-    ptr = (rom_load_delta_stream(D_80126c80[s4 + 5], ptr) + 7) & ~7;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 5], ptr) + 7) & ~7;
     arg1->f224 = ptr;
-    ptr = (rom_load_chunk_table(D_80126c80[s4 + 6], ptr) + 7) & ~7;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], ptr) + 7) & ~7;
 
-    for (i = 0; D_800eb1d8[i] != 0xFF; i++) {
-        if (arg1->f08 == D_800eb1d8[i]) {
+    for (i = 0; k_em_sabun_enemy_ids[i] != 0xFF; i++) {
+        if (arg1->f08 == k_em_sabun_enemy_ids[i]) {
             break;
         }
     }
-    if (D_800eb1d8[i] != 0xFF) {
+    if (k_em_sabun_enemy_ids[i] != 0xFF) {
         arg1->f258 = ptr;
-        ptr += rom_archive_load_entry_sync(D_800eb1e8[i], ptr, 0, &D_800b8680);
+        ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], ptr, 0, &k_tag_sabun);
         ptr = (ptr + 7) & ~7;
     } else {
         arg1->f258 = 0;
@@ -440,9 +440,9 @@ s32 em_mgr_load_enemy_assets(s32 arg0, Obj31C14 *arg1, s32 arg2) {
 }
 
 Obj31 *em_mgr_spawn_enemy(u8 arg0) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    S_800c76b0 *g = &D_800c76b0;
+    S_800c76b0 *g = &g_game_state;
     Obj31 *found = NULL;
     Obj31 **p = g->tbl;
     Obj31 *obj;
@@ -551,7 +551,7 @@ alloc_new:
     obj->f_0x66 = 0;
     obj->f_0x68 = 0;
     drow = obj->mat;
-    for (i = 2, srow = D_800e9048; i != -1; i--) {
+    for (i = 2, srow = k_gte_identity_rot3x3; i != -1; i--) {
         u16 *dp = *drow;
         u16 *sp;
         for (j = 2, sp = *srow; j != -1; j--) {
@@ -587,115 +587,115 @@ alloc_new:
 }
 
 void em_mgr_free_enemy(s32 *arg0) {
-    extern S_800c76b0_u5 D_800c76b0;
+    extern S_800c76b0_u5 g_game_state;
 
     arg0[0] = 0;
     arg0[1] = 0;
-    D_800c76b0.unk19A76 -= 1;
+    g_game_state.unk19A76 -= 1;
 }
 
 void em_mgr_init_overlay_tables(void) {
-    extern SysC76B0 D_800c76b0;
+    extern SysC76B0 g_game_state;
 
-    D_800c76b0.f_1A240 = 0xFF;
-    D_800c76b0.f_1A244 = 0xFF;
+    g_game_state.f_1A240 = 0xFF;
+    g_game_state.f_1A244 = 0xFF;
 
-    D_800c76b0.tbl1[0] = &D_80161cf0;
-    D_800c76b0.tbl1[1] = &D_80161cf0;
-    D_800c76b0.tbl1[2] = &D_80161cf0;
-    D_800c76b0.tbl1[3] = &D_80161cf0;
-    D_800c76b0.tbl1[4] = &D_80161cf0;
-    D_800c76b0.tbl1[5] = &D_80161cf0;
-    D_800c76b0.tbl1[6] = &D_80161cf0;
-    D_800c76b0.tbl1[7] = &D_80161cf0;
-    D_800c76b0.tbl1[8] = &D_80161cf0;
-    D_800c76b0.tbl1[9] = &D_80161cf0;
-    D_800c76b0.tbl1[10] = &D_80161cf0;
-    D_800c76b0.tbl1[11] = &D_80161cf0;
-    D_800c76b0.tbl1[12] = &D_80161cf0;
-    D_800c76b0.tbl1[13] = &D_80161cf0;
-    D_800c76b0.tbl1[14] = &D_80161cf0;
-    D_800c76b0.tbl1[15] = &D_80161cf0;
+    g_game_state.tbl1[0] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[1] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[2] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[3] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[4] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[5] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[6] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[7] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[8] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[9] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[10] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[11] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[12] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[13] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[14] = &g_em_slot0_zombie_entry;
+    g_game_state.tbl1[15] = &g_em_slot0_zombie_entry;
 
-    D_800c76b0.tbl1[16] = &D_80161cf0_16;
-    D_800c76b0.tbl1[17] = &D_80161cf0_17;
-    D_800c76b0.tbl1[18] = &D_80164694;
-    D_800c76b0.tbl1[19] = &D_80161cf0_19;
-    D_800c76b0.tbl1[20] = &D_80164608;
-    D_800c76b0.tbl1[21] = &D_80161cf0_21;
-    D_800c76b0.tbl1[22] = &D_80161cf0_22;
-    D_800c76b0.tbl1[23] = &D_80161cf0_23;
-    D_800c76b0.tbl1[24] = &D_80161cf0_24;
-    D_800c76b0.tbl1[25] = &D_80161cf0_25;
-    D_800c76b0.tbl1[26] = &D_80162c1c;
-    D_800c76b0.tbl1[27] = &D_80163264;
-    D_800c76b0.tbl1[28] = &D_80161cf0_28;
-    D_800c76b0.tbl1[29] = &D_80161cf0_29;
-    D_800c76b0.tbl1[30] = &D_80161cf0_30;
-    D_800c76b0.tbl1[31] = &D_80161cf0_31;
-    D_800c76b0.tbl1[32] = &D_80161cf0_32;
-    D_800c76b0.tbl1[33] = &D_80161cf0_33;
-    D_800c76b0.tbl1[35] = &D_80161cf0_35;
-    D_800c76b0.tbl1[36] = &D_80161cf0_36;
-    D_800c76b0.tbl1[38] = &D_80161cf0_38;
-    D_800c76b0.tbl1[39] = &D_80161cf0_39;
-    D_800c76b0.tbl1[40] = &D_80161cf0_40;
-    D_800c76b0.tbl1[42] = &D_80161cf0_42;
-    D_800c76b0.tbl1[43] = &D_80161cf0_43;
-    D_800c76b0.tbl1[46] = &D_80161cf0_46;
-    D_800c76b0.tbl1[47] = &D_80161cf0_47;
+    g_game_state.tbl1[16] = &g_em_slot0_cerberus_entry;
+    g_game_state.tbl1[17] = &g_em_slot0_crow_entry;
+    g_game_state.tbl1[18] = &g_em_slot0_licker_entry;
+    g_game_state.tbl1[19] = &g_em_slot0_alligator_entry;
+    g_game_state.tbl1[20] = &g_em_slot0_licker_lab_entry;
+    g_game_state.tbl1[21] = &g_em_slot0_spider_entry;
+    g_game_state.tbl1[22] = &g_em_slot0_spiderling_entry;
+    g_game_state.tbl1[23] = &g_em_slot0_g_embryo_entry;
+    g_game_state.tbl1[24] = &g_em_slot0_g_adult_entry;
+    g_game_state.tbl1[25] = &g_em_slot0_roach_entry;
+    g_game_state.tbl1[26] = &g_em_slot0_tyrant_entry;
+    g_game_state.tbl1[27] = &g_em_slot0_super_tyrant_entry;
+    g_game_state.tbl1[28] = &g_em_slot0_wall_arms_entry;
+    g_game_state.tbl1[29] = &g_em_slot0_ivy_vine_entry;
+    g_game_state.tbl1[30] = &g_em_slot0_ivy_entry;
+    g_game_state.tbl1[31] = &g_em_slot0_ivy_tendril_entry;
+    g_game_state.tbl1[32] = &g_em_slot0_birkin_g1_entry;
+    g_game_state.tbl1[33] = &g_em_slot0_birkin_g2_entry;
+    g_game_state.tbl1[35] = &g_em_slot0_birkin_g3_entry;
+    g_game_state.tbl1[36] = &g_em_slot0_birkin_g4_entry;
+    g_game_state.tbl1[38] = &g_em_slot0_birkin_g5_entry;
+    g_game_state.tbl1[39] = &g_em_slot0_g5_tentacle_entry;
+    g_game_state.tbl1[40] = &g_em_slot0_dummy_entry;
+    g_game_state.tbl1[42] = &g_em_slot0_moth_entry;
+    g_game_state.tbl1[43] = &g_em_slot0_larva_entry;
+    g_game_state.tbl1[46] = &g_em_slot0_cutscene_ent_entry;
+    g_game_state.tbl1[47] = &g_em_slot0_event_ent_entry;
 
-    D_800c76b0.tbl2[0] = &D_8016e880;
-    D_800c76b0.tbl2[1] = &D_8016e880;
-    D_800c76b0.tbl2[2] = &D_8016e880;
-    D_800c76b0.tbl2[3] = &D_8016e880;
-    D_800c76b0.tbl2[4] = &D_8016e880;
-    D_800c76b0.tbl2[5] = &D_8016e880;
-    D_800c76b0.tbl2[6] = &D_8016e880;
-    D_800c76b0.tbl2[7] = &D_8016e880;
-    D_800c76b0.tbl2[8] = &D_8016e880;
-    D_800c76b0.tbl2[9] = &D_8016e880;
-    D_800c76b0.tbl2[10] = &D_8016e880;
-    D_800c76b0.tbl2[11] = &D_8016e880;
-    D_800c76b0.tbl2[12] = &D_8016e880;
-    D_800c76b0.tbl2[13] = &D_8016e880;
-    D_800c76b0.tbl2[14] = &D_8016e880;
-    D_800c76b0.tbl2[15] = &D_8016e880;
+    g_game_state.tbl2[0] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[1] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[2] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[3] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[4] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[5] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[6] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[7] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[8] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[9] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[10] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[11] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[12] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[13] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[14] = &g_em_slot1_zombie_entry;
+    g_game_state.tbl2[15] = &g_em_slot1_zombie_entry;
 
-    D_800c76b0.tbl2[16] = &D_8016e880_16;
-    D_800c76b0.tbl2[17] = &D_8016e880_17;
-    D_800c76b0.tbl2[18] = &D_80171224;
-    D_800c76b0.tbl2[19] = &D_8016e880_19;
-    D_800c76b0.tbl2[20] = &D_80171198;
-    D_800c76b0.tbl1[41] = &D_80161cf0_30;
-    D_800c76b0.tbl2[21] = &D_8016e880_21;
-    D_800c76b0.tbl2[22] = &D_8016e880_22;
-    D_800c76b0.tbl2[23] = &D_8016e880_23;
-    D_800c76b0.tbl2[24] = &D_8016e880_24;
-    D_800c76b0.tbl2[25] = &D_8016e880_25;
-    D_800c76b0.tbl2[26] = &D_8016f7ac;
-    D_800c76b0.tbl2[27] = &D_8016fdf4;
-    D_800c76b0.tbl2[28] = &D_8016e880_28;
-    D_800c76b0.tbl2[29] = &D_8016e880_29;
-    D_800c76b0.tbl2[30] = &D_8016e880_30;
-    D_800c76b0.tbl2[31] = &D_8016e880_31;
-    D_800c76b0.tbl2[32] = &D_8016e880_32;
-    D_800c76b0.tbl2[33] = &D_8016e880_33;
-    D_800c76b0.tbl2[35] = &D_8016e880_35;
-    D_800c76b0.tbl2[36] = &D_8016e880_36;
-    D_800c76b0.tbl2[38] = &D_8016e880_38;
-    D_800c76b0.tbl2[39] = &D_8016e880_39;
-    D_800c76b0.tbl2[40] = &D_8016e880_40;
-    D_800c76b0.tbl2[42] = &D_8016e880_42;
-    D_800c76b0.tbl2[43] = &D_8016e880_43;
-    D_800c76b0.tbl2[46] = &D_8016e880_46;
-    D_800c76b0.tbl2[41] = &D_8016e880_30;
-    D_800c76b0.tbl2[47] = &D_8016e880_47;
+    g_game_state.tbl2[16] = &g_em_slot1_cerberus_entry;
+    g_game_state.tbl2[17] = &g_em_slot1_crow_entry;
+    g_game_state.tbl2[18] = &g_em_slot1_licker_entry;
+    g_game_state.tbl2[19] = &g_em_slot1_alligator_entry;
+    g_game_state.tbl2[20] = &g_em_slot1_licker_lab_entry;
+    g_game_state.tbl1[41] = &g_em_slot0_ivy_entry;
+    g_game_state.tbl2[21] = &g_em_slot1_spider_entry;
+    g_game_state.tbl2[22] = &g_em_slot1_spiderling_entry;
+    g_game_state.tbl2[23] = &g_em_slot1_g_embryo_entry;
+    g_game_state.tbl2[24] = &g_em_slot1_g_adult_entry;
+    g_game_state.tbl2[25] = &g_em_slot1_roach_entry;
+    g_game_state.tbl2[26] = &g_em_slot1_tyrant_entry;
+    g_game_state.tbl2[27] = &g_em_slot1_super_tyrant_entry;
+    g_game_state.tbl2[28] = &g_em_slot1_wall_arms_entry;
+    g_game_state.tbl2[29] = &g_em_slot1_ivy_vine_entry;
+    g_game_state.tbl2[30] = &g_em_slot1_ivy_entry;
+    g_game_state.tbl2[31] = &g_em_slot1_ivy_tendril_entry;
+    g_game_state.tbl2[32] = &g_em_slot1_birkin_g1_entry;
+    g_game_state.tbl2[33] = &g_em_slot1_birkin_g2_entry;
+    g_game_state.tbl2[35] = &g_em_slot1_birkin_g3_entry;
+    g_game_state.tbl2[36] = &g_em_slot1_birkin_g4_entry;
+    g_game_state.tbl2[38] = &g_em_slot1_birkin_g5_entry;
+    g_game_state.tbl2[39] = &g_em_slot1_g5_tentacle_entry;
+    g_game_state.tbl2[40] = &g_em_slot1_dummy_entry;
+    g_game_state.tbl2[42] = &g_em_slot1_moth_entry;
+    g_game_state.tbl2[43] = &g_em_slot1_larva_entry;
+    g_game_state.tbl2[46] = &g_em_slot1_cutscene_ent_entry;
+    g_game_state.tbl2[41] = &g_em_slot1_ivy_entry;
+    g_game_state.tbl2[47] = &g_em_slot1_event_ent_entry;
 }
 
 s32 em_mgr_load_overlay_bin(Arg327ecA *arg0, Arg327ecB *arg1) {
     extern void romdma_read_sync_swapped_args(s32, s32, s32);
-    extern s32 D_8010b6f8;
+    extern s32 g_gfx_bg_zbuf_scratch_addr;
 
     Buf327ec buf;
     s32 f4 = arg0->f4;
@@ -703,7 +703,7 @@ s32 em_mgr_load_overlay_bin(Arg327ecA *arg0, Arg327ecB *arg1) {
     if (f4 != 0) {
         if (f4 != arg0->fC - arg0->f8) {
             s32 ret;
-            z104_stream_open_at(&buf, D_8010b6f8, f4);
+            z104_stream_open_at(&buf, g_gfx_bg_zbuf_scratch_addr, f4);
             z104_inflate_buffer(&buf, arg0->f0, arg1->f8, arg0->f4);
             ret = buf.f14;
             z104_stream_close(&buf, 2);
@@ -716,10 +716,10 @@ s32 em_mgr_load_overlay_bin(Arg327ecA *arg0, Arg327ecB *arg1) {
 
 void em_mgr_load_enemy_overlay(s32 arg0) {
     extern void romdma_read_sync_swapped_args(s32, S_patch *, u32);
-    extern S_800c76b0_u8 D_800c76b0;
-    extern S_patch *D_8010b6f8;
+    extern S_800c76b0_u8 g_game_state;
+    extern S_patch *g_gfx_bg_zbuf_scratch_addr;
 
-    S_800c76b0_u8 *g = &D_800c76b0;
+    S_800c76b0_u8 *g = &g_game_state;
     s32 slot;
     s32 id;
     S_res *r0;
@@ -764,20 +764,20 @@ void em_mgr_load_enemy_overlay(s32 arg0) {
     if (id == 0x39) {
         id = 0x2E;
     }
-    r0 = rom_get_segment_entry(D_800eb264[0][id - 0x10]);
+    r0 = rom_get_segment_entry(k_em_overlay_slot_tables[0][id - 0x10]);
     if (slot == 0) {
         em_mgr_load_overlay_bin(r0, r0);
         return;
     }
-    r1 = rom_get_segment_entry(D_800eb264[slot][id - 0x10]);
+    r1 = rom_get_segment_entry(k_em_overlay_slot_tables[slot][id - 0x10]);
     if (r1->fC != r1->f8) {
         s32 i, cnt, pos;
         S_patch *pp;
         em_mgr_load_overlay_bin(r0, r1);
-        romdma_read_sync_swapped_args(r1->f0, D_8010b6f8, r1->f4);
+        romdma_read_sync_swapped_args(r1->f0, g_gfx_bg_zbuf_scratch_addr, r1->f4);
         pos = 0;
         cnt = r1->f4 >> 2;
-        pp = D_8010b6f8;
+        pp = g_gfx_bg_zbuf_scratch_addr;
         for (i = 0; i < cnt; i++) {
             pos += pp[i].off;
             r1->f8[pos] = pp[i].val;

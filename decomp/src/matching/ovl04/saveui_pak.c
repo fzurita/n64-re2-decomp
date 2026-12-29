@@ -31,14 +31,14 @@ typedef struct {
     u8 body[0x7F8];
 } SaveSlot;
 
-extern s32 ovl04_D_80181f94;
-extern s32 D_80131f10;
-extern S_ae4 ovl04_D_80180ae4;
-extern s32 D_800c52d0;
-extern s32 D_800c52d4;
-extern ListParam ovl04_D_80180af0;
-extern Header ovl04_D_80180b38[15];
-extern SaveSlot ovl04_D_80181fc0[15];
+extern s32 g_saveui_reply_mesg_queue;
+extern s32 g_saveui_cpak_enable_flag;
+extern S_ae4 g_saveui_probe_req_param;
+extern s32 g_save_sram_mode_flag;
+extern s32 g_save_pak_dir_dirty;
+extern ListParam g_saveui_pfs_dir_state;
+extern Header g_saveui_sram_dir_headers[15];
+extern SaveSlot g_saveui_sram_slots[15];
 
 extern void osRecvMesg(void *, s32, s32);
 extern void bzero(void *, s32);
@@ -46,12 +46,12 @@ extern s32 sram_read_or_format(void *);
 extern u32 sram_calc_checksum(void *, s32);
 
 s32 saveui_wait_pak_result(void) {
-    extern s32 ovl04_D_80180ad8;
+    extern s32 g_saveui_pak_io_result;
 
     s32 ret;
 
-    osRecvMesg(&ovl04_D_80181f94, 0, 1);
-    switch (ovl04_D_80180ad8) {
+    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    switch (g_saveui_pak_io_result) {
     case 0:
         ret = 0;
         break;
@@ -74,62 +74,62 @@ s32 saveui_format_pak_stub(char *arg0) {
 }
 
 s32 saveui_req_probe_device(s32 arg0) {
-    extern volatile s32 ovl04_D_80180ad8;
+    extern volatile s32 g_saveui_pak_io_result;
 
     extern s32 osSendMesg();
     extern void sipak_send_request_msg();
-    extern S_adc ovl04_D_80180adc;
+    extern S_adc g_saveui_sipak_req;
 
     s32 temp_a0;
 
-    ovl04_D_80180adc.f0 = 5;
+    g_saveui_sipak_req.f0 = 5;
     temp_a0 = arg0 >> 4;
-    ovl04_D_80180adc.f4 = &ovl04_D_80180ae4;
-    ovl04_D_80180ae4.f0 = temp_a0;
-    ovl04_D_80180ae4.f4 = &ovl04_D_80180ad8;
-    ovl04_D_80180ae4.f8 = &ovl04_D_80181f94;
+    g_saveui_sipak_req.f4 = &g_saveui_probe_req_param;
+    g_saveui_probe_req_param.f0 = temp_a0;
+    g_saveui_probe_req_param.f4 = &g_saveui_pak_io_result;
+    g_saveui_probe_req_param.f8 = &g_saveui_reply_mesg_queue;
     if (temp_a0 == 0) {
-        ovl04_D_80180ad8 = 0;
-        osSendMesg(&ovl04_D_80181f94, 0, 0);
-    } else if (D_80131f10 != 0) {
-        sipak_send_request_msg(&ovl04_D_80180adc);
+        g_saveui_pak_io_result = 0;
+        osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
+    } else if (g_saveui_cpak_enable_flag != 0) {
+        sipak_send_request_msg(&g_saveui_sipak_req);
         return 1;
     } else {
-        ovl04_D_80180ad8 = 0xA;
-        osSendMesg(&ovl04_D_80181f94, 0, 0);
+        g_saveui_pak_io_result = 0xA;
+        osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
     }
     return 1;
 }
 
 s32 saveui_req_read_dir(s32 arg0) {
-    extern volatile s32 ovl04_D_80180ad8;
+    extern volatile s32 g_saveui_pak_io_result;
 
     extern void osSendMesg(void *, s32, s32);
     extern void sipak_send_request_msg(Req *);
-    extern Req ovl04_D_80180adc;
+    extern Req g_saveui_sipak_req;
 
     s32 res;
     s32 i;
 
-    ovl04_D_80180adc.f00 = 6;
-    ovl04_D_80180adc.f04 = &ovl04_D_80180af0;
-    ovl04_D_80180af0.f00 = arg0 >> 4;
-    ovl04_D_80180af0.f04 = &ovl04_D_80180ad8;
-    ovl04_D_80180af0.f248 = &ovl04_D_80181f94;
+    g_saveui_sipak_req.f00 = 6;
+    g_saveui_sipak_req.f04 = &g_saveui_pfs_dir_state;
+    g_saveui_pfs_dir_state.f00 = arg0 >> 4;
+    g_saveui_pfs_dir_state.f04 = &g_saveui_pak_io_result;
+    g_saveui_pfs_dir_state.f248 = &g_saveui_reply_mesg_queue;
     if ((arg0 >> 4) == 0) {
-        if (D_800c52d0 != 0) {
-            res = sram_read_or_format(ovl04_D_80181fc0);
+        if (g_save_sram_mode_flag != 0) {
+            res = sram_read_or_format(g_saveui_sram_slots);
         } else {
-            res = (D_800c52d4 != 0);
+            res = (g_save_pak_dir_dirty != 0);
         }
         switch (res) {
         case -3:
         case -2:
         case -1:
-            ovl04_D_80180ad8 = 10;
+            g_saveui_pak_io_result = 10;
             break;
         case 1:
-            D_800c52d4 = 0;
+            g_save_pak_dir_dirty = 0;
         case 0:
             i = 0;
             while (1) {
@@ -137,19 +137,19 @@ s32 saveui_req_read_dir(s32 arg0) {
                 if (i >= 15) {
                     break;
                 }
-                h = &ovl04_D_80181fc0[i].hdr;
-                if (sram_calc_checksum(h, 0x820) != ovl04_D_80181fc0[i].crc) {
-                    bzero(&ovl04_D_80181fc0[i].crc, 0x824);
+                h = &g_saveui_sram_slots[i].hdr;
+                if (sram_calc_checksum(h, 0x820) != g_saveui_sram_slots[i].crc) {
+                    bzero(&g_saveui_sram_slots[i].crc, 0x824);
                 }
-                ovl04_D_80180b38[i] = *h;
+                g_saveui_sram_dir_headers[i] = *h;
                 i++;
             }
-            ovl04_D_80180ad8 = 0;
+            g_saveui_pak_io_result = 0;
             break;
         }
-        osSendMesg(ovl04_D_80180af0.f248, 0, 0);
+        osSendMesg(g_saveui_pfs_dir_state.f248, 0, 0);
         return 1;
     }
-    sipak_send_request_msg(&ovl04_D_80180adc);
+    sipak_send_request_msg(&g_saveui_sipak_req);
     return 1;
 }

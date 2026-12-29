@@ -1,60 +1,60 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_103 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 D_8010b6f0;
-extern s32 D_8010b6f4;
+extern s32 g_rdram_arena_top_addr;
+extern s32 g_rdram_arena_bot_addr;
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern s32 osSetIntMask();
 
 void arena_set_align_mode(s32 arg0) {
-    extern s32 D_8012bd80;
+    extern s32 g_arena_align_mode;
 
-    D_8012bd80 = arg0;
+    g_arena_align_mode = arg0;
 }
 
 s32 arena_get_align_mode(void) {
-    extern s32 D_8012bd80;
+    extern s32 g_arena_align_mode;
 
-    return D_8012bd80;
+    return g_arena_align_mode;
 }
 
 void arena_reset_cursor(void) {
-    extern s32 D_8012bd84;
+    extern s32 g_arena_top_cursor;
 
-    D_8012bd84 = D_8010b6f0;
+    g_arena_top_cursor = g_rdram_arena_top_addr;
 }
 
 s32 arena_alloc_top_down(s32 arg0) {
-    extern u32 D_8012bd80;
-    extern u32 D_8012bd84;
+    extern u32 g_arena_align_mode;
+    extern u32 g_arena_top_cursor;
 
     s32 mask;
     s32 ret;
 
     mask = os_disable_interrupts();
-    D_8012bd84 -= arg0;
-    switch (D_8012bd80) {
+    g_arena_top_cursor -= arg0;
+    switch (g_arena_align_mode) {
     case 1:
-        D_8012bd84 &= ~3U;
+        g_arena_top_cursor &= ~3U;
         break;
     case 2:
-        D_8012bd84 &= ~7U;
+        g_arena_top_cursor &= ~7U;
         break;
     case 3:
-        D_8012bd84 &= ~14U;
+        g_arena_top_cursor &= ~14U;
         break;
     }
-    ret = D_8012bd84;
+    ret = g_arena_top_cursor;
     os_enable_interrupts(mask);
     return ret;
 }
 
 s32 arena_get_free_bytes(void) {
-    extern s32 D_8012bd84;
+    extern s32 g_arena_top_cursor;
 
-    return D_8012bd84 - D_8010b6f4;
+    return g_arena_top_cursor - g_rdram_arena_bot_addr;
 }
 
 void arena_free_noop(s32 arg0) {

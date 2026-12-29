@@ -127,21 +127,21 @@ typedef struct {
     u8 v;
 } ByteWrap;
 
-extern GameState D_800c76b0;
-extern Chunk44 D_800e8ec8;
-extern Struct800E9174 D_800e9174;
-extern u8 D_800e923e;
-extern u8 D_800e923f;
-extern ByteWrap D_800e9243;
-extern Struct8012BF98 D_8012bf98;
-extern SaveBuf D_80131780;
-extern u8 ovl03_D_80160c18;
+extern GameState g_game_state;
+extern Chunk44 g_player_inventory_slots;
+extern Struct800E9174 g_screen_fade_ctrl;
+extern u8 g_pad_control_scheme;
+extern u8 g_pause_disable_flag;
+extern ByteWrap g_title_return_mode;
+extern Struct8012BF98 g_stat_work;
+extern SaveBuf g_gameloop_ctrl;
+extern u8 g_title_keep_files_flag;
 
 void title_init_game_session(void) {
-    GameState *pG = &D_800c76b0;
+    GameState *pG = &g_game_state;
 
-    D_80131780.f00 = 3;
-    D_800e923f = 0;
+    g_gameloop_ctrl.f00 = 3;
+    g_pause_disable_flag = 0;
     fade_set_bg_clear_mode(2, 1);
 
     if (pG->f19A5C < 0) {
@@ -149,25 +149,25 @@ void title_init_game_session(void) {
     } else {
         pG->f19A4A = 0;
     }
-    if (D_800c76b0.f19A5C & 0x40000000) {
-        D_800c76b0.f19A4A++;
+    if (g_game_state.f19A5C & 0x40000000) {
+        g_game_state.f19A4A++;
     }
-    if (D_800c76b0.f19A3C & 8) {
-        D_800c76b0.f19A5C |= 0x02000000;
-        D_800c76b0.f19A4A = 4;
+    if (g_game_state.f19A3C & 8) {
+        g_game_state.f19A5C |= 0x02000000;
+        g_game_state.f19A4A = 4;
     }
-    if (!(D_800c76b0.f19A3C & 0x2008)) {
+    if (!(g_game_state.f19A3C & 0x2008)) {
         mode_ovl_load_and_spawn(1, 5);
         task_sleep(1);
     }
 
-    D_800c76b0.f19A5C |= 0x40;
-    if (D_800c76b0.f19A3C & 0x20000) {
-        if (D_800c76b0.f19A3C & 0x20) {
-            D_800c76b0.f19A5C |= 0x04000000;
+    g_game_state.f19A5C |= 0x40;
+    if (g_game_state.f19A3C & 0x20000) {
+        if (g_game_state.f19A3C & 0x20) {
+            g_game_state.f19A5C |= 0x04000000;
         }
         title_load_default_save();
-        if (D_800c76b0.f19A3C & 8) {
+        if (g_game_state.f19A3C & 8) {
             pG->f215F8 = 2;
             pG->f215FA = 4;
             pG->f19C34 = -0x1CFF;
@@ -181,7 +181,7 @@ void title_init_game_session(void) {
             pG->f19AAC = 0;
             pG->f19C22 = 0;
             pG->f215FC = 3;
-            if (D_800c76b0.f19A3C & 1) {
+            if (g_game_state.f19A3C & 1) {
                 pG->f19A88 = 13;
                 pG->f19C72 = 400;
             } else {
@@ -189,7 +189,7 @@ void title_init_game_session(void) {
                 pG->f19C72 = 200;
             }
         } else {
-            if (!(D_800c76b0.f19A5C & 0x40000000)) {
+            if (!(g_game_state.f19A5C & 0x40000000)) {
                 pG->f215F8 = 0;
                 pG->f215FA = 0;
                 pG->f19C34 = 0x4972;
@@ -223,39 +223,39 @@ void title_init_game_session(void) {
                 pG->f2195F = 0;
             }
             pG->f19A88 = 0;
-            if (D_800c76b0.f19A5C < 0) {
+            if (g_game_state.f19A5C < 0) {
                 pG->f19A88 = 1;
             }
-            D_800c76b0.f2149A = 200;
+            g_game_state.f2149A = 200;
             pG->f19C72 = 200;
         }
         pG->f19D34 = 0;
         pG->f19D36 = 0;
-        ovl03_D_80160c18 = 0;
-        D_800c76b0.f2148E = D_800e923e;
+        g_title_keep_files_flag = 0;
+        g_game_state.f2148E = g_pad_control_scheme;
         statcore_init_player_inventory();
     } else {
-        if (D_800c76b0.f19A3C & 0x2000) {
-            D_800c76b0.f19A3C &= ~0x20;
-            D_800c76b0.f19A5C &= ~0x04000000;
-            pG->f215F8 = D_80131780.f48;
-            pG->f215FA = D_80131780.f49;
-            pG->f215FC = D_80131780.f4A;
-            D_8012bf98.f0A = pG->f21498 = D_80131780.f4B;
-            D_8012bf98.f08 = pG->f21499 = D_80131780.f4C;
-            pG->f19A88 = D_80131780.f4E;
-            pG->f19AA8 = D_80131780.f7E;
-            pG->f19AAC = D_80131780.f80;
-            pG->f19AB0 = D_80131780.f82;
-            pG->f19AE6 = D_80131780.f84;
-            pG->f19C22 = D_80131780.f80 / -1800;
+        if (g_game_state.f19A3C & 0x2000) {
+            g_game_state.f19A3C &= ~0x20;
+            g_game_state.f19A5C &= ~0x04000000;
+            pG->f215F8 = g_gameloop_ctrl.f48;
+            pG->f215FA = g_gameloop_ctrl.f49;
+            pG->f215FC = g_gameloop_ctrl.f4A;
+            g_stat_work.f0A = pG->f21498 = g_gameloop_ctrl.f4B;
+            g_stat_work.f08 = pG->f21499 = g_gameloop_ctrl.f4C;
+            pG->f19A88 = g_gameloop_ctrl.f4E;
+            pG->f19AA8 = g_gameloop_ctrl.f7E;
+            pG->f19AAC = g_gameloop_ctrl.f80;
+            pG->f19AB0 = g_gameloop_ctrl.f82;
+            pG->f19AE6 = g_gameloop_ctrl.f84;
+            pG->f19C22 = g_gameloop_ctrl.f80 / -1800;
             pG->f21488 = 8;
-            D_800e8ec8 = D_80131780.f50;
-            D_80131780.f78E = D_800c76b0.f2148E;
-            D_800c76b0.f2149A = 200;
-            D_800c76b0.f2148E = D_80131780.f4D;
+            g_player_inventory_slots = g_gameloop_ctrl.f50;
+            g_gameloop_ctrl.f78E = g_game_state.f2148E;
+            g_game_state.f2149A = 200;
+            g_game_state.f2148E = g_gameloop_ctrl.f4D;
             pG->f19C72 = 200;
-            D_800e9243.v = 0;
+            g_title_return_mode.v = 0;
         } else {
             pG->f19A88 = pG->f2148A;
             pG->f19AA8 = pG->f214A2;
@@ -265,11 +265,11 @@ void title_init_game_session(void) {
             pG->f19C22 = pG->f214A4 / -1800;
             pG->f19C72 = pG->f2149A;
         }
-        D_800c76b0.f215FE = 0xFF;
+        g_game_state.f215FE = 0xFF;
     }
 
     statcore_init_session_flags();
-    switch (D_800c76b0.f19A4A) {
+    switch (g_game_state.f19A4A) {
     case 0:
     case 1:
         bgm_ctrl_load_player_se_bank(0, 0);
@@ -279,7 +279,7 @@ void title_init_game_session(void) {
         bgm_ctrl_load_player_se_bank(1, 0);
         break;
     case 4:
-        if (D_800c76b0.f19A3C & 1) {
+        if (g_game_state.f19A3C & 1) {
             bgm_ctrl_load_player_se_bank(13, 0);
         } else {
             bgm_ctrl_load_player_se_bank(12, 0);
@@ -298,11 +298,11 @@ void title_init_game_session(void) {
     shadow_system_init();
     scd_init_all_threads();
     rdt_room_load_all();
-    D_800c76b0.f19A3C |= 0x40000000;
+    g_game_state.f19A3C |= 0x40000000;
     pG->f18534 = n64_sched_wait_retrace(-1);
-    D_800e9174.f0E = 2;
+    g_screen_fade_ctrl.f0E = 2;
     fade_set_bg_clear_mode(0, 0);
-    D_800e9174.f0F = 1;
+    g_screen_fade_ctrl.f0F = 1;
     camutil_switch_camera_cut(pG->f215FC);
     camutil_check_camera_zones(1);
 }

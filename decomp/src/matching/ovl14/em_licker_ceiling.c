@@ -77,10 +77,10 @@ typedef struct {
     s8 f2CE;
 } EnemyWork;
 
-extern GState D_800c76b0;
-extern SVECTOR ovl14_D_8016877c;
-extern SVec ovl14_D_80168858;
-extern void (*ovl14_D_80168cb4[])(void *, s32, s32);
+extern GState g_game_state;
+extern SVECTOR k_licker_ceiling_drop_vec;
+extern SVec k_licker_wall_descend_vec;
+extern void (*k_licker_ai_state_tbl[])(void *, s32, s32);
 
 extern void camutil_rotate_vec_y_mtx(s16, s32, SVECTOR *, SVECTOR *);
 extern s32 licker_sense_target_floor(Work *);
@@ -124,10 +124,10 @@ void licker_state_ceiling_drop(Work *arg0, s32 arg1, s32 arg2) {
         break;
     case 3:
         {
-            SVECTOR sv = ovl14_D_8016877c;
+            SVECTOR sv = k_licker_ceiling_drop_vec;
             arg0->f2C += 0xA8C;
             camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &sv, &sv);
-            D_800c76b0.f18288->f66 = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
+            g_game_state.f18288->f66 = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
             em_util_reset_local_rot_mtx(arg0);
             arg0->f04.b.b2++;
         }
@@ -196,7 +196,7 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
             arg0->f2C += arg0->f1E2;
         }
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            SVec sp10 = ovl14_D_80168858;
+            SVec sp10 = k_licker_wall_descend_vec;
             camutil_rotate_vec_y(arg0->f207 << 10, &sp10, &sp10);
             arg0->f28 += sp10.x;
             arg0->f30 += sp10.z;
@@ -393,7 +393,7 @@ void licker_state_combat_select(u8 *arg0, s32 arg1, s32 arg2) {
         }
     }
     if (*(u8 *)(arg0 + 5) != 0xF) {
-        ovl14_D_80168cb4[*(u8 *)(arg0 + 5)](arg0, arg1, arg2);
+        k_licker_ai_state_tbl[*(u8 *)(arg0 + 5)](arg0, arg1, arg2);
     }
     *(u16 *)(arg0 + 0x2C8) &= 0xFFFE;
 }

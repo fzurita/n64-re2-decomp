@@ -28,11 +28,11 @@ typedef struct {
     void *buf;
 } ZCtx472c;
 
-extern s32 D_80012820;
-extern s32 D_8010b6f8;
-extern u8 D_80011860;
-extern s32 D_80132110;
-extern u32 D_80112a18;
+extern s32 g_z104_heap_base;
+extern s32 g_gfx_bg_zbuf_scratch_addr;
+extern u8 k_z104_zlib_version_str;
+extern s32 g_doortrans_active_flag;
+extern u32 g_n64_sched_si_poll_pending;
 
 extern s32 z104_alloc_init();
 extern s32 z104_free_block();
@@ -52,10 +52,10 @@ void *z104_stream_open_default(M2cAutoStruct_func_800044f0_arg0 *arg0) {
     arg0->f_0x20 = 0;
     arg0->f_0x24 = 0;
     arg0->f_0x28 = 0;
-    if (D_80012820 == 0) {
-        D_80012820 = D_8010b6f8;
+    if (g_z104_heap_base == 0) {
+        g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
     }
-    z104_alloc_init(D_80012820);
+    z104_alloc_init(g_z104_heap_base);
     arg0->f_0x4C = z104_alloc_block(0x8000);
     return arg0;
 }
@@ -89,12 +89,12 @@ s32 z104_inflate_buffer(ZStreamCtx *arg0, s32 arg1, u8 * arg2, s32 arg3) {
     arg0->unk_3c = arg3;
     arg0->unk_48 = arg3;
     arg0->unk_0c = arg0->unk_50;
-    inflateInit_(arg0, &D_80011860, 0x38);
+    inflateInit_(arg0, &k_z104_zlib_version_str, 0x38);
     while (1) {
-        s32 cond = (D_80132110 != 0 && D_80112a18 != 0);
+        s32 cond = (g_doortrans_active_flag != 0 && g_n64_sched_si_poll_pending != 0);
         if (cond) {
             task_sleep(1);
-            D_80112a18 = 0;
+            g_n64_sched_si_poll_pending = 0;
         }
         if (arg0->unk_38 != 0) {
             break;

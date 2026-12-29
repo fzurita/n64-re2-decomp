@@ -49,13 +49,13 @@ typedef struct {
     s32 sizes[16];
 } PfsList;
 
-extern u8 *ovl04_D_80180770;
-extern volatile s32 ovl04_D_80180ad8;
-extern Req ovl04_D_80180adc;
-extern Param ovl04_D_80180d3c;
-extern s32 ovl04_D_80181f94;
-extern Slot ovl04_D_80181fec[];
-extern PfsMgr ovl04_D_80180af0;
+extern u8 *g_saveui_work_ptr;
+extern volatile s32 g_saveui_pak_io_result;
+extern Req g_saveui_sipak_req;
+extern Param g_saveui_fileio_param;
+extern s32 g_saveui_reply_mesg_queue;
+extern Slot g_saveui_sram_slot_bodies[];
+extern PfsMgr g_saveui_pfs_dir_state;
 
 extern void osRecvMesg(void *, s32, s32);
 extern void osSendMesg(void *, s32, s32);
@@ -69,30 +69,30 @@ extern s32 saveui_req_read_dir();
 extern s32 saveui_format_pak_stub();
 
 s32 saveui_read_save_file(void *arg0, u8 *arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    ovl04_D_80180adc.f00 = 7;
-    ovl04_D_80180adc.f04 = &ovl04_D_80180d3c;
-    ovl04_D_80180d3c.f00 = *ovl04_D_80180770;
-    ovl04_D_80180d3c.f1C = arg2;
-    ovl04_D_80180d3c.f04 = &ovl04_D_80180ad8;
-    ovl04_D_80180d3c.f14 = arg4;
-    ovl04_D_80180d3c.f18 = arg3;
-    re2_strncpy(ovl04_D_80180d3c.f22, arg1, 0x10);
-    re2_strncpy(ovl04_D_80180d3c.f1E, arg1 + 0x10, 4);
-    ovl04_D_80180d3c.f0C = 0;
-    ovl04_D_80180d3c.f08 = arg5;
-    ovl04_D_80180d3c.f34 = arg0;
-    ovl04_D_80180d3c.f38 = &ovl04_D_80181f94;
-    if (*ovl04_D_80180770 == 0) {
+    g_saveui_sipak_req.f00 = 7;
+    g_saveui_sipak_req.f04 = &g_saveui_fileio_param;
+    g_saveui_fileio_param.f00 = *g_saveui_work_ptr;
+    g_saveui_fileio_param.f1C = arg2;
+    g_saveui_fileio_param.f04 = &g_saveui_pak_io_result;
+    g_saveui_fileio_param.f14 = arg4;
+    g_saveui_fileio_param.f18 = arg3;
+    re2_strncpy(g_saveui_fileio_param.f22, arg1, 0x10);
+    re2_strncpy(g_saveui_fileio_param.f1E, arg1 + 0x10, 4);
+    g_saveui_fileio_param.f0C = 0;
+    g_saveui_fileio_param.f08 = arg5;
+    g_saveui_fileio_param.f34 = arg0;
+    g_saveui_fileio_param.f38 = &g_saveui_reply_mesg_queue;
+    if (*g_saveui_work_ptr == 0) {
         s32 idx = (arg1[0x12] - 0x1A) * 10 + (arg1[0x13] - 0x1A);
-        u8 *base_p = ovl04_D_80181fec;
-        memcpy(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), ovl04_D_80180d3c.f14);
-        osSendMesg(ovl04_D_80180d3c.f38, 0, 0);
-        ovl04_D_80180ad8 = 0;
-        return ovl04_D_80180ad8;
+        u8 *base_p = g_saveui_sram_slot_bodies;
+        memcpy(arg0, (void *)((idx * 0x824 + arg5) + (s32)base_p), g_saveui_fileio_param.f14);
+        osSendMesg(g_saveui_fileio_param.f38, 0, 0);
+        g_saveui_pak_io_result = 0;
+        return g_saveui_pak_io_result;
     }
-    sipak_send_request_msg(&ovl04_D_80180adc);
-    osRecvMesg(&ovl04_D_80181f94, 0, 1);
-    return ovl04_D_80180ad8;
+    sipak_send_request_msg(&g_saveui_sipak_req);
+    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    return g_saveui_pak_io_result;
 }
 
 void saveui_filter_dir_entries(s32 arg0, PfsList *arg1, u16 arg2, u32 arg3) {
@@ -101,15 +101,15 @@ void saveui_filter_dir_entries(s32 arg0, PfsList *arg1, u16 arg2, u32 arg3) {
     arg1->count = 0;
     arg1->total_size = 0;
     for (i = 0; i < 16; i++) {
-        if (ovl04_D_80180af0.err[i] == 0 &&
-            ovl04_D_80180af0.states[i].game_code == arg2 &&
-            ovl04_D_80180af0.states[i].company_code == arg3) {
-            re2_strncpy(arg1->entries[arg1->count].name, ovl04_D_80180af0.states[i].game_name, 16);
-            re2_strncpy(arg1->entries[arg1->count].ext, ovl04_D_80180af0.states[i].ext_name, 4);
+        if (g_saveui_pfs_dir_state.err[i] == 0 &&
+            g_saveui_pfs_dir_state.states[i].game_code == arg2 &&
+            g_saveui_pfs_dir_state.states[i].company_code == arg3) {
+            re2_strncpy(arg1->entries[arg1->count].name, g_saveui_pfs_dir_state.states[i].game_name, 16);
+            re2_strncpy(arg1->entries[arg1->count].ext, g_saveui_pfs_dir_state.states[i].ext_name, 4);
             arg1->entries[arg1->count].pad[0] = 0;
             arg1->entries[arg1->count].pad[1] = 0;
-            arg1->sizes[arg1->count] = ovl04_D_80180af0.states[i].file_size;
-            arg1->total_size += ovl04_D_80180af0.states[i].file_size;
+            arg1->sizes[arg1->count] = g_saveui_pfs_dir_state.states[i].file_size;
+            arg1->total_size += g_saveui_pfs_dir_state.states[i].file_size;
             arg1->count++;
         }
     }

@@ -563,19 +563,19 @@ typedef struct {
     u8 pad6[2];
 } WpnOff;
 
-extern s16 D_8010dcb0[];
-extern u8 D_8012bfa8;
-extern S_80131780 D_80131780;
-extern Vec3i D_8010dcb8;
-extern Obj368 D_800e18f8[];
-extern s8 D_8010dc07;
-extern s32 D_8010dd70;
-extern s16 D_8010dca0[];
-extern void (*D_8010dce8[])(void *, s32, s32);
-extern void (*D_8010dd00[])(void *, s32, s32);
-extern MATRIX D_800e9028;
-extern u8 D_8010dd04[];
-extern WpnOff D_8010dd18[];
+extern s16 k_pl_turn_anim_ids[];
+extern u8 g_stat_work_screen_mode;
+extern S_80131780 g_gameloop_ctrl;
+extern Vec3i g_pl_stairs_target_pos;
+extern Obj368 g_omodel_array[];
+extern s8 k_analog_stick_deadzone_pos_y;
+extern s32 g_analog_stick_mag;
+extern s16 k_pl_walk_anim_ids[];
+extern void (*k_pl_damage_state_table[])(void *, s32, s32);
+extern void (*k_pl_death_state_table[])(void *, s32, s32);
+extern MATRIX k_gte_identity_mtx;
+extern u8 k_pl_muzzle_flash_wpn_types[];
+extern WpnOff k_pl_muzzle_flash_offsets[];
 
 extern void actor_apply_local_vel_yz(Obj57 *, s32, s32);
 extern void actor_turn_toward_yaw(Obj57 *, s32, s32);
@@ -598,7 +598,7 @@ void pl_anim_turn(Obj57c54 *arg0) {
     extern u8 actor_rand_u8(void);
     extern void sndmgr_play_footstep_sfx(s32, s32, Obj57c54 *);
     extern void skelanim_step_euler_keyframe(Obj57c54 *, s32, s32, s32);
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     SVECTOR sv;
     Sub57c54 *p;
@@ -607,20 +607,20 @@ void pl_anim_turn(Obj57c54 *arg0) {
     switch (arg0->f6) {
     case 0:
         {
-            s32 v = D_8010dcb0[arg0->f1ED];
+            s32 v = k_pl_turn_anim_ids[arg0->f1ED];
             arg0->f6 = 1;
             arg0->f1E0 = 0;
             arg0->f1E4 = 0;
             arg0->f1E8 = (v << 24) + 0x700;
-            D_800c76b0.f19A5C &= ~0x80;
-            D_800c76b0.f19A5C &= ~0x40;
+            g_game_state.f19A5C &= ~0x80;
+            g_game_state.f19A5C &= ~0x40;
         }
     case 1:
         skelanim_step_euler_keyframe(arg0, arg0->f21C, arg0->f220, 0x200);
         bits = *arg0->f214;
         if (bits & 0x4000) {
             sndmgr_play_footstep_sfx(0, (((bits & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 2;
+            g_game_state.f19A7A |= 2;
         }
         if (arg0->f1A8 != 0 && (((Obj57c54_b *)arg0)->f1E9 & 1)) {
             p = arg0->f234;
@@ -647,22 +647,22 @@ void pl_anim_item_pickup(WorkObj *arg0, s32 arg1, s32 arg2) {
     extern void analog_cam_update_yaw(void);
 
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     switch (arg0->f4.b[2]) {
     case 0:
         arg0->f1E8 = 0x06000700;
         arg0->f4.b[2] = 1;
         arg0->f1E0 = 0;
-        D_800c76b0.f19A5C |= 0xC0;
+        g_game_state.f19A5C |= 0xC0;
     case 1:
         arg0->f4.b[2] += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case 2:
-        D_8012bfa8 = 2;
-        D_800c76b0.f19A5C |= 0x8000;
-        D_80131780.f0 = 1;
-        D_80131780.f44 = D_800c76b0.f19A60;
+        g_stat_work_screen_mode = 2;
+        g_game_state.f19A5C |= 0x8000;
+        g_gameloop_ctrl.f0 = 1;
+        g_gameloop_ctrl.f44 = g_game_state.f19A60;
         arg0->f4.b[2] = 3;
         break;
     case 4:
@@ -674,8 +674,8 @@ void pl_anim_item_pickup(WorkObj *arg0, s32 arg1, s32 arg2) {
     case 6:
         analog_cam_update_yaw();
         arg0->f4.w = 0x01000000;
-        D_800c76b0.f19A5C &= ~0x80;
-        D_800c76b0.f19A5C &= ~0x40;
+        g_game_state.f19A5C &= ~0x80;
+        g_game_state.f19A5C &= ~0x40;
         break;
     }
 }
@@ -691,7 +691,7 @@ void pl_anim_stairs(Obj57 *arg0) {
     extern void actor_apply_local_vel_xz(Obj57 *, s32);
     extern void sndmgr_play_footstep_sfx(s32, s32, Obj57 *);
     extern s32 skelanim_step_euler_keyframe(Obj57 *, s32, s32, s32);
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     u8 tbl[2] = { 0, 3 };
     SVec4 sp18;
@@ -706,7 +706,7 @@ void pl_anim_stairs(Obj57 *arg0) {
         case 0:
             arg0->f1E8.w = 0x700;
             arg0->f4.s.f6 = 1;
-            D_800c76b0.f19A5C |= 0x40;
+            g_game_state.f19A5C |= 0x40;
             arg0->f26F |= 0x80;
             arg0->f0 |= 4;
         case 1:
@@ -724,7 +724,7 @@ void pl_anim_stairs(Obj57 *arg0) {
             if (arg0->f206 != 0) {
                 arg0->f1A2 = arg0->f1A2 - (arg0->f1F6.b.lo << 1);
             }
-            arg0->f208->f14 = &D_8010dcb8;
+            arg0->f208->f14 = &g_pl_stairs_target_pos;
             arg0->f1F4 = 0;
         case 3:
             actor_extract_anim_root_delta(arg0, arg0->f22C, arg0->f230, 0);
@@ -777,9 +777,9 @@ case45_tail:
 do_xform:
             gte_apply_matrix_sv_asm(arg0->mat14, &sp18, &sp18);
             p = arg0->f234;
-            D_8010dcb8.x = sp18.x + p->x;
-            D_8010dcb8.y = sp18.y + p->y;
-            D_8010dcb8.z = sp18.z + p->z;
+            g_pl_stairs_target_pos.x = sp18.x + p->x;
+            g_pl_stairs_target_pos.y = sp18.y + p->y;
+            g_pl_stairs_target_pos.z = sp18.z + p->z;
             break;
         case 6:
             arg0->f1E8.w = 0x700;
@@ -807,9 +807,9 @@ do_xform:
             sp18.x = arg0->f1F4;
             gte_apply_matrix_sv_asm(arg0->mat14, &sp18, &sp18);
             p = arg0->f234;
-            D_8010dcb8.x = sp18.x + p->x;
-            D_8010dcb8.y = sp18.y + p->y;
-            D_8010dcb8.z = sp18.z + p->z;
+            g_pl_stairs_target_pos.x = sp18.x + p->x;
+            g_pl_stairs_target_pos.y = sp18.y + p->y;
+            g_pl_stairs_target_pos.z = sp18.z + p->z;
             actor_extract_anim_root_delta(arg0, arg0->f21C, arg0->f220, 0);
             skelanim_step_euler_keyframe(arg0, arg0->f21C, arg0->f220, 0x200);
             actor_apply_local_vel_xz(arg0, 0);
@@ -817,7 +817,7 @@ do_xform:
                 arg0->f0 &= ~8;
                 analog_cam_update_yaw();
                 arg0->f4.w = 0x01000000;
-                D_800c76b0.f19A5C &= ~0x40;
+                g_game_state.f19A5C &= ~0x40;
                 arg0->f26F &= ~0x80;
                 arg0->f0 &= ~4;
                 arg0->f208->f14 = &arg0->f234->x;
@@ -828,7 +828,7 @@ do_xform:
     flags = *arg0->f214;
     if (flags & 0x4000) {
         sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
-        D_800c76b0.f19A7A |= 4;
+        g_game_state.f19A7A |= 4;
     }
 }
 
@@ -837,7 +837,7 @@ void pl_input_climb_up_noop(void) {
 }
 
 void pl_anim_climb_up(Obj584DC *arg0) {
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     extern void actor_apply_local_vel_xz(Obj584DC *, s32);
     extern u32 actor_rand_u8(void);
@@ -845,7 +845,7 @@ void pl_anim_climb_up(Obj584DC *arg0) {
     extern void wpn_spawn_water_splash_ring(Obj584DC *);
     extern void sndmgr_play_footstep_sfx(s32, s32, Obj584DC *);
     extern s32 skelanim_step_euler_keyframe(Obj584DC *, s32, s32, s32);
-    extern SysC76B0 D_800c76b0;
+    extern SysC76B0 g_game_state;
 
     switch (arg0->f_0x7) {
     case 0:
@@ -858,7 +858,7 @@ void pl_anim_climb_up(Obj584DC *arg0) {
         arg0->anim.b.f_1E9 = 0;
         arg0->anim.w = 0x700;
         arg0->f_0x1E0 = 0x32;
-        D_800c76b0.f_0x19A5C |= 0x40;
+        g_game_state.f_0x19A5C |= 0x40;
         arg0->f_0x0 |= 4;
     case 1:
         skelanim_step_euler_keyframe(arg0, arg0->f_0x21C, arg0->f_0x220, 0x200);
@@ -882,7 +882,7 @@ void pl_anim_climb_up(Obj584DC *arg0) {
         arg0->anim.b.f_1EA = 3;
     case 3:
         if (arg0->f_0x280 != 0) {
-            col_pull_inside_omodel(&D_800e1130, arg0->f_0x280, arg0->f_0x9 << 8, 4);
+            col_pull_inside_omodel(&g_player_actor, arg0->f_0x280, arg0->f_0x9 << 8, 4);
         }
         if (arg0->anim.b.f_1E9 == 0x11) {
             arg0->f_0x26F |= 0x80;
@@ -928,17 +928,17 @@ void pl_anim_climb_up(Obj584DC *arg0) {
         break;
     case 4:
         if (arg0->f_0x280 != 0) {
-            col_pull_inside_omodel(&D_800e1130, arg0->f_0x280, arg0->f_0x9 << 8, 0x3E8);
+            col_pull_inside_omodel(&g_player_actor, arg0->f_0x280, arg0->f_0x9 << 8, 0x3E8);
         }
         arg0->f_0x5 = 0;
         arg0->f_0x6 = 0;
         arg0->f_0x7 = 0;
-        D_800c76b0.f_0x19A5C &= ~0x40;
+        g_game_state.f_0x19A5C &= ~0x40;
         return;
     }
     if (*arg0->f_0x214 & 0x4000) {
         sndmgr_play_footstep_sfx(1, (((u32)(*arg0->f_0x214 & 0x2000) >> 13) * 3) + 4, arg0);
-        D_800c76b0.f_0x19A7A |= 4;
+        g_game_state.f_0x19A7A |= 4;
     }
 }
 
@@ -947,7 +947,7 @@ void pl_input_climb_down_noop(void) {
 }
 
 void pl_anim_climb_down(Obj368 *arg0) {
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
     extern void pad_rumble_add_small(s32, s32);
     extern void pad_rumble_add_large(s32, s32, s32);
 
@@ -956,7 +956,7 @@ void pl_anim_climb_down(Obj368 *arg0) {
     extern void wpn_spawn_water_splash_ring(Obj368 *);
     extern void sndmgr_play_footstep_sfx(s32, s32, Obj368 *);
     extern s32 skelanim_step_euler_keyframe(Obj368 *, s32, s32, s32);
-    extern GlobalC76B0_u8 D_800c76b0;
+    extern GlobalC76B0_u8 g_game_state;
 
     Obj368 *p;
 
@@ -1000,7 +1000,7 @@ void pl_anim_climb_down(Obj368 *arg0) {
         arg0->f2C += arg0->f1F4++ * 30;
         arg0->f25E = sca_query_floor_ceil_y(&arg0->f28, arg0->f136, 0x8000, 0);
         arg0->f1A2 = arg0->f2C / -1800;
-        for (p = D_800e18f8; p < D_800c76b0.f20F48; p++) {
+        for (p = g_omodel_array; p < g_game_state.f20F48; p++) {
             if (p->f00 & 1) {
                 if (!(p->f00 & 2)) {
                     omodel_update_bounds(p);
@@ -1014,7 +1014,7 @@ void pl_anim_climb_down(Obj368 *arg0) {
             }
         }
         if (arg0->f280 != NULL) {
-            col_pull_inside_omodel(&D_800e1130, arg0->f280, arg0->f09 << 8, 0x30);
+            col_pull_inside_omodel(&g_player_actor, arg0->f280, arg0->f09 << 8, 0x30);
         }
         skelanim_step_euler_keyframe(arg0, arg0->f22C, arg0->f230, 0x200);
         if (arg0->f1A8 < arg0->f25E) {
@@ -1044,21 +1044,21 @@ void pl_anim_climb_down(Obj368 *arg0) {
         arg0->f1E8.b.b2 = 7;
         arg0->f00 &= ~4;
         sndmgr_play_footstep_sfx(1, 4, arg0);
-        D_800c76b0.f19A7A |= 4;
+        g_game_state.f19A7A |= 4;
     case 5:
         if (arg0->f1E8.b.b1 == 6) {
             sndmgr_play_footstep_sfx(1, 7, arg0);
         }
         arg0->f1A2 = arg0->f2C / -1800;
         if (arg0->f280 != NULL) {
-            col_pull_inside_omodel(&D_800e1130, arg0->f280, arg0->f09 << 8, 0x30);
+            col_pull_inside_omodel(&g_player_actor, arg0->f280, arg0->f09 << 8, 0x30);
         }
         arg0->f07 += skelanim_step_euler_keyframe(arg0, arg0->f22C, arg0->f230, 0x200);
         break;
     case 6:
-        D_800c76b0.f19A5C &= ~0x40;
+        g_game_state.f19A5C &= ~0x40;
         if (arg0->f280 != NULL) {
-            col_pull_inside_omodel(&D_800e1130, arg0->f280, arg0->f09 << 8, 0x3E8);
+            col_pull_inside_omodel(&g_player_actor, arg0->f280, arg0->f09 << 8, 0x3E8);
         }
         arg0->f05 = 0;
         arg0->f06 = 0;
@@ -1069,22 +1069,22 @@ void pl_anim_climb_down(Obj368 *arg0) {
 
 void pl_input_push_object(WorkObj_u1 *arg0, s32 arg1) {
     extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     s32 val;
 
-    if (D_800c76b0.f2148E < 2) {
-        val = D_800c76b0.f18211;
+    if (g_game_state.f2148E < 2) {
+        val = g_game_state.f18211;
     } else {
-        s32 x = D_800c76b0.f18210;
+        s32 x = g_game_state.f18210;
         s32 xx = x * x;
         f32 f;
-        val = D_800c76b0.f18211;
+        val = g_game_state.f18211;
         f = (f32)(xx + val * val);
-        D_8010dd70 = (s32)(f * fmath_rsqrtf(f));
-        val = D_8010dd70;
+        g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
+        val = g_analog_stick_mag;
     }
-    if ((!(arg1 & 0x10) && D_8010dc07 >= val) || !(D_800c76b0.f19A5C & 0x2000)) {
+    if ((!(arg1 & 0x10) && k_analog_stick_deadzone_pos_y >= val) || !(g_game_state.f19A5C & 0x2000)) {
         if (arg0->f6 == 5) {
             arg0->f6 = 6;
             arg0->f1E8 = 7;
@@ -1106,19 +1106,19 @@ void pl_anim_push_object(Obj58e18 *arg0, s32 arg1, s32 arg2) {
     extern void sndmgr_queue_sfx_3d(u32, void *);
     extern void sndmgr_play_footstep_sfx(s32, s32, void *);
     extern u32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0_u2_2 D_800c76b0;
+    extern GlobalC76B0_u2_2 g_game_state;
 
     u32 flags;
 
     switch (((Obj58e18_b *)arg0)->f06) {
     case 0:
         ((Obj58e18_b *)arg0)->f06 = 1;
-        arg0->f1E8 = (D_8010dca0[arg0->f1ED] << 24) + 0x700;
+        arg0->f1E8 = (k_pl_walk_anim_ids[arg0->f1ED] << 24) + 0x700;
     case 1:
         flags = *arg0->f214;
         if (flags & 0x4000) {
             sndmgr_play_footstep_sfx(1, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 4;
+            g_game_state.f19A7A |= 4;
         }
         skelanim_step_euler_keyframe(arg0, arg0->f21C, arg0->f220, 0x200);
         if (arg0->f66 & 0x200) {
@@ -1182,7 +1182,7 @@ void pl_anim_auto_walk(Obj5909c *arg0) {
     extern void analog_cam_update_yaw(void);
     extern void sndmgr_play_footstep_sfx(s32, s32, Obj5909c *);
     extern void skelanim_step_euler_keyframe(Obj5909c *, s32, s32, s32);
-    extern GlobalC76B0_u2 D_800c76b0;
+    extern GlobalC76B0_u2 g_game_state;
 
     u8 sp10[2] = { 0, 3 };
     u8 sp18[8];
@@ -1194,7 +1194,7 @@ void pl_anim_auto_walk(Obj5909c *arg0) {
     case 0:
         arg0->f1E8 = 0x700;
         *((u8 *)arg0 + 6) = 1;
-        D_800c76b0.f19A5C |= 0x40;
+        g_game_state.f19A5C |= 0x40;
         arg0->f26F |= 0x80;
     case 1:
         if (arg0->f66 & 0x200) {
@@ -1223,15 +1223,15 @@ void pl_anim_auto_walk(Obj5909c *arg0) {
     flg = *arg0->f214;
     if (flg & 0x4000) {
         sndmgr_play_footstep_sfx(0, (((flg & 0x2000) >> 13) * 3) + 4, arg0);
-        D_800c76b0.f19A7A |= 2;
+        g_game_state.f19A7A |= 2;
     }
 }
 
 void pl_state_damage_dispatch(Arg0 *arg0) {
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
-    D_800c76b0.f19A5C |= 0x40;
-    D_8010dce8[arg0->f5](arg0, arg0->f1A4, arg0->f218);
+    g_game_state.f19A5C |= 0x40;
+    k_pl_damage_state_table[arg0->f5](arg0, arg0->f1A4, arg0->f218);
 }
 
 void pl_dmg_flinch_light(void *arg0, s32 arg1, s32 arg2) {
@@ -1418,7 +1418,7 @@ void pl_dmg_knockdown_front(Obj59868 *arg0) {
     extern void analog_cam_update_yaw(void);
     extern void sndmgr_queue_sfx_3d(u32, void *);
     extern u32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0_u7 D_800c76b0;
+    extern GlobalC76B0_u7 g_game_state;
 
     switch (((Obj59868_b *)arg0)->f06) {
     case 0:
@@ -1432,7 +1432,7 @@ void pl_dmg_knockdown_front(Obj59868 *arg0) {
         sndmgr_queue_sfx_3d(0x04020001, arg0->f28);
         arg0->f00 &= ~4;
     case 1:
-        if (((Obj59868_b *)arg0)->f1E9 == 5 && D_800c76b0.f19C6A == 3) {
+        if (((Obj59868_b *)arg0)->f1E9 == 5 && g_game_state.f19C6A == 3) {
             sndmgr_queue_sfx_3d(0x04020001, arg0->f28);
         }
         actor_apply_local_vel_xz(arg0, 0);
@@ -1494,10 +1494,10 @@ void pl_dmg_knockdown_front(Obj59868 *arg0) {
 }
 
 void pl_state_death_dispatch(void *arg0) {
-    extern S59b04 D_800c76b0;
+    extern S59b04 g_game_state;
 
-    D_800c76b0.f19a5c |= 0x40;
-    D_8010dd00[*(u8 *)((s8 *)arg0 + 5)](arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218));
+    g_game_state.f19a5c |= 0x40;
+    k_pl_death_state_table[*(u8 *)((s8 *)arg0 + 5)](arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218));
 }
 
 void pl_death_collapse(void *arg0, s32 arg1, s32 arg2) {
@@ -1537,23 +1537,23 @@ void pl_death_collapse(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void pl_state_grabbed_dispatch(S59c7cObj *arg0) {
-    extern S59c7cGlob D_800c76b0;
+    extern S59c7cGlob g_game_state;
 
-    D_800c76b0.f19a5c |= 0x40;
+    g_game_state.f19a5c |= 0x40;
     arg0->f00 &= ~4;
-    D_800c76b0.f18298[arg0->f250->f08 - 0x10](arg0, arg0->f224, arg0->f228);
+    g_game_state.f18298[arg0->f250->f08 - 0x10](arg0, arg0->f224, arg0->f228);
 }
 
 void pl_state_special_death_dispatch(S59cecArg *arg0) {
-    extern S59cec D_800c76b0;
+    extern S59cec g_game_state;
 
-    D_800c76b0.f19a5c |= 0x40;
+    g_game_state.f19a5c |= 0x40;
     arg0->f0 &= ~4;
-    D_800c76b0.f18398[arg0->f250[8] - 0x10](arg0, arg0->f224, arg0->f228);
+    g_game_state.f18398[arg0->f250[8] - 0x10](arg0, arg0->f224, arg0->f228);
 }
 
 void pl_state_blood_pool(void *arg0) {
-    extern s32 D_800c76b0;
+    extern s32 g_game_state;
 
     u16 temp_v0;
     u8 temp_v1;
@@ -1564,7 +1564,7 @@ void pl_state_blood_pool(void *arg0) {
     switch (temp_v1) {                              
     case 0:
         (*(u8 *)((s8 *)(arg0) + (5))) = 1U;
-        shadow_set_slot_color(temp_s0, D_800c76b0);
+        shadow_set_slot_color(temp_s0, g_game_state);
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x3CU;
         
     case 1:
@@ -1580,10 +1580,10 @@ void pl_state_blood_pool(void *arg0) {
 }
 
 s32 pl_apply_damage(s32 arg0, s32 arg1) {
-    extern S59e00C76b0 D_800c76b0;
-    extern S59e00E1130 D_800e1130;
+    extern S59e00C76b0 g_game_state;
+    extern S59e00E1130 g_player_actor;
 
-    S59e00E1130 *p = &D_800e1130;
+    S59e00E1130 *p = &g_player_actor;
 
     if (arg0 < 41) {
         arg0 += arg0 >> 1;
@@ -1604,7 +1604,7 @@ s32 pl_apply_damage(s32 arg0, s32 arg1) {
                 return 1;
             }
             p->f26f |= 0x80;
-            D_800c76b0.f19a3c |= 0x04000000;
+            g_game_state.f19a3c |= 0x04000000;
             return 2;
         }
         return 0;
@@ -1612,12 +1612,12 @@ s32 pl_apply_damage(s32 arg0, s32 arg1) {
 }
 
 void pl_heal_hp(s32 arg0) {
-    extern Unk59ed8 D_800e1130;
+    extern Unk59ed8 g_player_actor;
 
-    D_800e1130.f1f2 += arg0;
-    D_800e1130.f1f0 &= 0xEFFF;
-    if ((s16)D_800e1130.f1f2 > D_800e1130.f1fe) {
-        D_800e1130.f1f2 = D_800e1130.f1fe;
+    g_player_actor.f1f2 += arg0;
+    g_player_actor.f1f0 &= 0xEFFF;
+    if ((s16)g_player_actor.f1f2 > g_player_actor.f1fe) {
+        g_player_actor.f1f2 = g_player_actor.f1fe;
     }
 }
 
@@ -1625,7 +1625,7 @@ void pl_check_muzzle_screen_flash(Player59F1C *arg0, WeaponMat *arg1) {
     extern u8 actor_rand_u8(void);
     extern void esp_spawn_basic(s32, s32, MATRIX *, SVECTOR_u2 *);
 
-    extern GlobalC76B0_u15 D_800c76b0;
+    extern GlobalC76B0_u15 g_game_state;
 
     SVECTOR_u2 base;
     MATRIX unused_m;
@@ -1639,21 +1639,21 @@ void pl_check_muzzle_screen_flash(Player59F1C *arg0, WeaponMat *arg1) {
     CamEntry *cam;
     WpnOff *off;
 
-    if (D_800c76b0.f19A76 >= 3) {
+    if (g_game_state.f19A76 >= 3) {
         return;
     }
 
-    type = D_8010dd04[arg0->f1AA & 0xFFF];
+    type = k_pl_muzzle_flash_wpn_types[arg0->f1AA & 0xFFF];
     if (type == 0) {
         return;
     }
 
-    cam = &D_800c76b0.f1827C->f24[D_800c76b0.f215FC];
+    cam = &g_game_state.f1827C->f24[g_game_state.f215FC];
     v50.vx = cam->f04.l - arg1->f38.t[0];
     v50.vy = cam->f08.l - arg1->f38.t[1];
     v50.vz = cam->f0C.l - arg1->f38.t[2];
     idx = type - 1;
-    off = &D_8010dd18[idx];
+    off = &k_pl_muzzle_flash_offsets[idx];
     gte_vec_normalize(&v50, &v50);
 
     sv.vx = off->f02;
@@ -1675,7 +1675,7 @@ void pl_check_muzzle_screen_flash(Player59F1C *arg0, WeaponMat *arg1) {
         sv.vx = cam->f04.w.l + (v40.vx >> 3) - (actor_rand_u8() - 0x80);
         sv.vy = cam->f08.w.l + (v40.vy >> 3) - (actor_rand_u8() - 0x80);
         sv.vz = cam->f0C.w.l + (v40.vz >> 3) - (actor_rand_u8() - 0x80);
-        esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+        esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
 
         if (idx != 0) {
             base.vx = cam->f04.w.l + (v40.vx >> 3);
@@ -1685,27 +1685,27 @@ void pl_check_muzzle_screen_flash(Player59F1C *arg0, WeaponMat *arg1) {
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vx = base.vx - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vy = base.vy - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vz = base.vz - r; }
-            esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+            esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
 
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vx = base.vx - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vy = base.vy - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vz = base.vz - r; }
-            esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+            esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
 
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vx = base.vx - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vy = base.vy - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vz = base.vz - r; }
-            esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+            esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
 
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vx = base.vx - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vy = base.vy - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vz = base.vz - r; }
-            esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+            esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
 
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vx = base.vx - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vy = base.vy - r; }
             { s32 r = (actor_rand_u8() << 1) - 0x100; sv.vz = base.vz - r; }
-            esp_spawn_basic(0x070002C8, 0, &D_800e9028, &sv);
+            esp_spawn_basic(0x070002C8, 0, &k_gte_identity_mtx, &sv);
         }
     }
 }

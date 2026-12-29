@@ -1,10 +1,10 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_080 (10 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
-extern u8 D_800c56f4;
-extern s32 D_800ea270;
-extern s32 D_8010b6e4;
-extern s32 D_8010b6f8;
+extern u8 g_gfx_cur_fb_idx;
+extern s32 g_jpeg_mem_arena_offset;
+extern s32 g_gfx_fb_addr_1;
+extern s32 g_gfx_bg_zbuf_scratch_addr;
 
 void jmemnobs_memset(s32 arg0, s8 arg1, s32 arg2) {
     s32 var_v1;
@@ -23,12 +23,12 @@ void jmemnobs_memset(s32 arg0, s8 arg1, s32 arg2) {
 s32 jmemnobs_arena_alloc(s32 arg0) {
     s32 var_a0;
 
-    if (D_800c56f4 != 0) {
-        var_a0 = D_800ea270 + D_8010b6f8;
+    if (g_gfx_cur_fb_idx != 0) {
+        var_a0 = g_jpeg_mem_arena_offset + g_gfx_bg_zbuf_scratch_addr;
     } else {
-        var_a0 = D_800ea270 + D_8010b6e4;
+        var_a0 = g_jpeg_mem_arena_offset + g_gfx_fb_addr_1;
     }
-    D_800ea270 += arg0;
+    g_jpeg_mem_arena_offset += arg0;
     return var_a0;
 }
 
@@ -57,7 +57,7 @@ void jmemnobs_open_backing_store(void) {
 }
 
 s32 jmemnobs_mem_init(void) {
-    D_800ea270 = 0;
+    g_jpeg_mem_arena_offset = 0;
     return 0xF4240;
 }
 

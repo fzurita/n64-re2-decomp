@@ -222,18 +222,18 @@ typedef struct {
     Part_u29 *parts;
 } Work_u29;
 
-extern s32 D_800e1158;
-extern void (*ovl25_D_80163030[])(Obj_ovl25_80161cf0 *, s32, s32);
-extern u8 ovl25_D_80163130;
-extern s32 ovl25_D_80163050;
-extern void (*ovl25_D_80163058[])(void *);
-extern void (*ovl25_D_80163078[])(void *, s32, s32);
-extern s32 ovl25_D_80163098;
-extern s32 ovl25_D_801630b8;
-extern s32 D_800e1134;
-extern s32 ovl25_D_801630d8;
-extern s32 ovl25_D_801630fc;
-extern s32 ovl25_D_80163120;
+extern s32 g_player_pos;
+extern void (*k_ivy_vine_main_state_tbl[])(Obj_ovl25_80161cf0 *, s32, s32);
+extern u8 g_ivy_vine_hide_sfx_cooldown;
+extern s32 k_ivy_vine_move_type_tbl;
+extern void (*k_ivy_vine_type_a_think_tbl[])(void *);
+extern void (*k_ivy_vine_type_a_exec_tbl[])(void *, s32, s32);
+extern s32 k_ivy_vine_type_b_think_tbl;
+extern s32 k_ivy_vine_type_b_exec_tbl;
+extern s32 g_player_state_word;
+extern s32 k_ivy_vine_damage_react_tbl;
+extern s32 k_ivy_vine_death_react_tbl;
+extern s32 k_ivy_vine_event_grab_tbl;
 
 extern void col_resolve_actor_all(void *);
 extern void blk_path_update_enemy_route(void *, void *, s32, s32);
@@ -250,19 +250,19 @@ void ivy_vine_set_segments_visible(Work_u29 *arg0, u8 arg1, u8 arg2);
 void ivy_vine_player_grab_update(void *arg0);
 
 void ivy_vine_update(Obj_ovl25_80161cf0 *arg0) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     s32 pad[2];
 
-    blk_path_update_enemy_route(arg0, &D_800e1158, 0, 0);
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
-        if (D_800c76b0.f19A78 != 0 && (arg0->f1AA & 0x10)) {
-            D_800c76b0.f19A78--;
+    blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
+    if (!(g_game_state.f19A60 & 0x20000000)) {
+        if (g_game_state.f19A78 != 0 && (arg0->f1AA & 0x10)) {
+            g_game_state.f19A78--;
         }
-        if (ovl25_D_80163130 != 0 && (arg0->f1AA & 0x10)) {
-            ovl25_D_80163130--;
+        if (g_ivy_vine_hide_sfx_cooldown != 0 && (arg0->f1AA & 0x10)) {
+            g_ivy_vine_hide_sfx_cooldown--;
         }
-        ovl25_D_80163030[arg0->f4](arg0, arg0->f1A4, arg0->f218);
+        k_ivy_vine_main_state_tbl[arg0->f4](arg0, arg0->f1A4, arg0->f218);
         col_resolve_actor_all(arg0);
     }
 }
@@ -270,8 +270,8 @@ void ivy_vine_update(Obj_ovl25_80161cf0 *arg0) {
 void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GState D_800c76b0;
-    extern u8 ovl25_D_80163020[];
+    extern GState g_game_state;
+    extern u8 k_ivy_vine_segment_part_ids[];
 
     s32 pad[2];
     Part *part;
@@ -285,7 +285,7 @@ void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
     arg0->f1E0 = 0;
     arg0->f1E4 = 0;
     arg0->f1E2 = 0;
-    D_800c76b0.f1830C = &ivy_vine_player_grab_update;
+    g_game_state.f1830C = &ivy_vine_player_grab_update;
     arg0->f1F4 = actor_rand_u8() & 0xF;
     arg0->f1F2 = 0xFA;
     arg0->f2C0 = 0;
@@ -297,9 +297,9 @@ void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
     arg0->f2BC = arg0->f30;
     if (arg0->f1AA & 1) {
         i = 7;
-        part = &arg0->f234[ovl25_D_80163020[7]];
+        part = &arg0->f234[k_ivy_vine_segment_part_ids[7]];
         arg0->f25C = 0;
-        arg0->f25D = ovl25_D_80163020[7];
+        arg0->f25D = k_ivy_vine_segment_part_ids[7];
         part->f134 = 0x60;
         part->f136 = 0x60;
         part->f138 = 0x200;
@@ -307,14 +307,14 @@ void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
         part->f132 = 0;
         part->f13A = 0x138;
         do {
-            part = &arg0->f234[ovl25_D_80163020[i - 1]]; part->f00 = 0;
+            part = &arg0->f234[k_ivy_vine_segment_part_ids[i - 1]]; part->f00 = 0;
         } while (--i);
         ivy_vine_set_segments_visible(arg0, 1, 0);
     } else {
         i = 7;
-        part = &arg0->f234[ovl25_D_80163020[0]];
+        part = &arg0->f234[k_ivy_vine_segment_part_ids[0]];
         arg0->f25C = 0;
-        arg0->f25D = ovl25_D_80163020[0];
+        arg0->f25D = k_ivy_vine_segment_part_ids[0];
         part->f134 = 0x60;
         part->f136 = 0x60;
         part->f138 = 0x200;
@@ -322,12 +322,12 @@ void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
         part->f132 = 0;
         part->f13A = 0x138;
         do {
-            part = &arg0->f234[ovl25_D_80163020[i + 6]]; part->f00 = 0;
+            part = &arg0->f234[k_ivy_vine_segment_part_ids[i + 6]]; part->f00 = 0;
         } while (--i);
         ivy_vine_set_segments_visible(arg0, 0, 0);
     }
-    D_800c76b0.f19A78 = 0;
-    ovl25_D_80163130 = 0;
+    g_game_state.f19A78 = 0;
+    g_ivy_vine_hide_sfx_cooldown = 0;
     arg0->f284 = 1;
     arg0->f136 = 0x320;
     arg0->f138 = 0x320;
@@ -347,31 +347,31 @@ void ivy_vine_init(EnemyWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void ivy_vine_move(void *arg0) {
-    ((s32 (*)()) (&ovl25_D_80163050)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 1])();
+    ((s32 (*)()) (&k_ivy_vine_move_type_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 1])();
 }
 
 void ivy_vine_move_type_a(void *arg0, s32 arg1, s32 arg2) {
-    ovl25_D_80163058[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl25_D_80163078[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_ivy_vine_type_a_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_ivy_vine_type_a_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void ivy_vine_move_type_b(Work *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)(Work *)) (&ovl25_D_80163098)[arg0->unk5])(arg0);
-    ((s32 (*)(Work *, s32, s32)) (&ovl25_D_801630b8)[arg0->unk5])(arg0, arg1, arg2);
+    ((s32 (*)(Work *)) (&k_ivy_vine_type_b_think_tbl)[arg0->unk5])(arg0);
+    ((s32 (*)(Work *, s32, s32)) (&k_ivy_vine_type_b_exec_tbl)[arg0->unk5])(arg0, arg1, arg2);
 }
 
 void ivy_vine_hide_think(Work_u5 *arg0) {
     extern s16 actor_calc_turn_step_xz(Work_u5 *, s32, s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work_u5 *);
-    extern GState_u5 D_800c76b0;
+    extern GState_u5 g_game_state;
 
     u32 dist;
     s16 r1;
     s16 r2;
 
     dist = arg0->f28C;
-    r1 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    r2 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x2F8);
+    r1 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    r2 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x2F8);
     if (dist < 0x9C4U && r1 == 0 && arg0->f04.b.b2 >= 2) {
         arg0->f04.w = 0x01010000;
         ivy_vine_set_segments_visible(arg0, arg0->f1AB & 1, 1);
@@ -379,9 +379,9 @@ void ivy_vine_hide_think(Work_u5 *arg0) {
         arg0->f30 = arg0->f2BC;
         arg0->f26F = 0;
         if (arg0->f2C0 == 1) {
-            if (ovl25_D_80163130 == 0) {
+            if (g_ivy_vine_hide_sfx_cooldown == 0) {
                 sndmgr_queue_actor_sfx(4, arg0);
-                ovl25_D_80163130 = 0x3C;
+                g_ivy_vine_hide_sfx_cooldown = 0x3C;
             }
         } else {
             arg0->f2C0 = 1;
@@ -391,9 +391,9 @@ void ivy_vine_hide_think(Work_u5 *arg0) {
         ivy_vine_set_segments_visible(arg0, arg0->f1AB & 1, 1);
         arg0->f26F = 0;
         if (arg0->f2C0 == 1) {
-            if (ovl25_D_80163130 == 0) {
+            if (g_ivy_vine_hide_sfx_cooldown == 0) {
                 sndmgr_queue_actor_sfx(4, arg0);
-                ovl25_D_80163130 = 0x3C;
+                g_ivy_vine_hide_sfx_cooldown = 0x3C;
             }
         } else {
             arg0->f2C0 = 1;
@@ -442,10 +442,10 @@ void ivy_vine_hide_exec(void *arg0, s32 arg1, s32 arg2) {
 
 void ivy_vine_sway_think(M2cAutoStruct_ovl25_80162438_arg0 *arg0) {
     extern s32 actor_within_xz_dist();
-    extern u8 ovl25_D_80163020;
+    extern u8 k_ivy_vine_segment_part_ids;
 
     u8 pad[4];
-    if ((actor_within_xz_dist(&D_800e1158, arg0->f_0x234 + (((M2cAutoElem_ovl25_80162438_ovl25_D_80163020 *)&ovl25_D_80163020)[arg0->f_0x1AA & 1].f_0x2 * 0x178) + 0x4C, 0x384) << 0x10) != 0) {
+    if ((actor_within_xz_dist(&g_player_pos, arg0->f_0x234 + (((M2cAutoElem_ovl25_80162438_ovl25_D_80163020 *)&k_ivy_vine_segment_part_ids)[arg0->f_0x1AA & 1].f_0x2 * 0x178) + 0x4C, 0x384) << 0x10) != 0) {
         arg0->f_0x4 = 0x01030000;
     }
 }
@@ -455,7 +455,7 @@ void ivy_vine_sway_exec(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8();
     extern void sndmgr_queue_actor_sfx();
     extern void skelanim_step_euler_keyframe();
-    extern GlobalC76B0_u8 D_800c76b0;
+    extern GlobalC76B0_u8 g_game_state;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
     case 0:
@@ -470,7 +470,7 @@ void ivy_vine_sway_exec(void *arg0, s32 arg1, s32 arg2) {
             }
         }
     case 1:
-        *(s16 *)((u8 *)arg0 + 0x66) += actor_calc_turn_step_xz(arg0, D_800c76b0.f_19AA8, D_800c76b0.f_19AB0, 0x20);
+        *(s16 *)((u8 *)arg0 + 0x66) += actor_calc_turn_step_xz(arg0, g_game_state.f_19AA8, g_game_state.f_19AB0, 0x20);
         if (*(s16 *)((u8 *)arg0 + 0x66) > *(s16 *)((u8 *)arg0 + 0x2B4) + 0x180) {
             *(s16 *)((u8 *)arg0 + 0x66) = *(s16 *)((u8 *)arg0 + 0x2B4) + 0x180;
         }
@@ -495,15 +495,15 @@ void ivy_vine_unused_exec(void) {
 
 void ivy_vine_lunge_think(M2cAutoStruct_ovl25_80162630_arg0 *arg0) {
     extern s16 actor_within_xz_dist();
-    extern S_800c76b0 D_800c76b0;
-    extern M2cAutoElem_ovl25_80162630_ovl25_D_80163020 ovl25_D_80163020[];
+    extern S_800c76b0 g_game_state;
+    extern M2cAutoElem_ovl25_80162630_ovl25_D_80163020 k_ivy_vine_segment_part_ids[];
 
     s32 pad[2];
 
-    if ((actor_within_xz_dist(&D_800e1158, arg0->f_0x234 + (ovl25_D_80163020[arg0->f_0x1AA & 1].f_0x2 * 0x178) + 0x4C, 0x258) != 0) && ((u8) arg0->f_0x1E9 >= 5U) && (D_800c76b0.unk19A78 == 0)) {
-        if (!(D_800c76b0.unk19CEF & 0x80)) {
+    if ((actor_within_xz_dist(&g_player_pos, arg0->f_0x234 + (k_ivy_vine_segment_part_ids[arg0->f_0x1AA & 1].f_0x2 * 0x178) + 0x4C, 0x258) != 0) && ((u8) arg0->f_0x1E9 >= 5U) && (g_game_state.unk19A78 == 0)) {
+        if (!(g_game_state.unk19CEF & 0x80)) {
             arg0->f_0x4 = 0x01040000;
-            D_800c76b0.unk19CEF |= 0x80;
+            g_game_state.unk19CEF |= 0x80;
             return;
         }
         arg0->f_0x4 = 0x01060000;
@@ -512,7 +512,7 @@ void ivy_vine_lunge_think(M2cAutoStruct_ovl25_80162630_arg0 *arg0) {
 
 void ivy_vine_lunge_exec(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
-    extern S_800c76b0_u12 D_800c76b0;
+    extern S_800c76b0_u12 g_game_state;
 
     u8 temp_v1;
 
@@ -522,7 +522,7 @@ void ivy_vine_lunge_exec(void *arg0, s32 arg1, s32 arg2) {
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x03000F00;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
     case 1:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x30);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x30);
         (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100));
         return;
     case 2:
@@ -539,8 +539,8 @@ s32 ivy_vine_grab_exec(Work_u14 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u14 *);
     extern void skelanim_step_euler_keyframe(Work_u14 *, s32, s32, s32);
-    extern GState_u14 D_800c76b0;
-    extern Entry7 ovl25_D_80163020[];
+    extern GState_u14 g_game_state;
+    extern Entry7 k_ivy_vine_segment_part_ids[];
 
     Part178 *p;
 
@@ -548,16 +548,16 @@ s32 ivy_vine_grab_exec(Work_u14 *arg0, s32 arg1, s32 arg2) {
     case 0:
         arg0->f04.b.b2 = 1;
         arg0->f1E8.w = 0x05000F00;
-        p = &arg0->f234[ovl25_D_80163020[arg0->f1AA & 1].f02];
-        D_800c76b0.f19AA8 = p->f4C;
-        D_800c76b0.f19AB0 = p->f54;
-        D_800c76b0.f19CD0 = arg0;
-        D_800c76b0.f19CA4 = arg0->f224;
-        D_800e1134 = 0x05000000;
-        D_800c76b0.f19CA8 = arg0->f228;
+        p = &arg0->f234[k_ivy_vine_segment_part_ids[arg0->f1AA & 1].f02];
+        g_game_state.f19AA8 = p->f4C;
+        g_game_state.f19AB0 = p->f54;
+        g_game_state.f19CD0 = arg0;
+        g_game_state.f19CA4 = arg0->f224;
+        g_player_state_word = 0x05000000;
+        g_game_state.f19CA8 = arg0->f228;
         pad_rumble_add_small(4, 0);
         {
-            u32 tmp = ((u32)&D_800c76b0 + 0x18000) + (((u32)arg0 << 2) & 1U);
+            u32 tmp = ((u32)&g_game_state + 0x18000) + (((u32)arg0 << 2) & 1U);
             if (((u32)arg0 << 1) & 1U) {
                 *(s32 *)(tmp + 0x1AA8) = 0;
             }
@@ -575,11 +575,11 @@ s32 ivy_vine_grab_exec(Work_u14 *arg0, s32 arg1, s32 arg2) {
         { s32 d = actor_check_struggle_input() * 2 + 1; arg0->f1F6 -= d; }
         if (arg0->f1F6 < 0) {
             arg0->f04.b.b2 = 2;
-            D_800c76b0.f19A86 = 2;
+            g_game_state.f19A86 = 2;
         }
         break;
     case 2:
-        D_800c76b0.f19A78 = 0x78;
+        g_game_state.f19A78 = 0x78;
         arg0->f04.w = 0x01050000;
         break;
     }
@@ -627,7 +627,7 @@ void ivy_vine_hold_think(void) {
 
 void ivy_vine_hold_exec(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
     case 0:
@@ -636,7 +636,7 @@ void ivy_vine_hold_exec(void *arg0, s32 arg1, s32 arg2) {
         break;
     case 1:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        if (!(D_800c76b0.f19CEF & 0x80)) {
+        if (!(g_game_state.f19CEF & 0x80)) {
             (*(u8 *)((u8 *)arg0 + 6)) = 2;
         }
         break;
@@ -656,7 +656,7 @@ void ivy_vine_dormant_exec(void) {
 
 void ivy_vine_damage(void *arg0) {
     u8 pad[4];
-    ((s32 (*)()) (&ovl25_D_801630d8)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])();
+    ((s32 (*)()) (&k_ivy_vine_damage_react_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])();
 }
 
 void ivy_vine_damage_retract(void *arg0) {
@@ -675,16 +675,16 @@ void ivy_vine_damage_retract(void *arg0) {
 }
 
 void ivy_vine_die(void *arg0) {
-    ((s32 (*)()) (&ovl25_D_801630fc)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])();
+    ((s32 (*)()) (&k_ivy_vine_death_react_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])();
 }
 
 void ivy_vine_die_retract(Obj_ovl25_80162c5c *arg0) {
     extern s32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, void *);
-    extern u8 ovl25_D_80163020[][7];
+    extern u8 k_ivy_vine_segment_part_ids[][7];
 
     SVECTOR vec;
-    void *ptr = &arg0->f234[ovl25_D_80163020[arg0->f1AA & 1][0]].f38;
+    void *ptr = &arg0->f234[k_ivy_vine_segment_part_ids[arg0->f1AA & 1][0]].f38;
 
     vec.x = 0;
     vec.y = 0;
@@ -701,7 +701,7 @@ void ivy_vine_die_retract(Obj_ovl25_80162c5c *arg0) {
 }
 
 void ivy_vine_event(void *arg0) {
-    ((s32 (*)()) (&ovl25_D_80163120)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_ivy_vine_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void ivy_vine_stub_a(void) {
@@ -713,11 +713,11 @@ void ivy_vine_dead_noop(void) {
 }
 
 void ivy_vine_grab_dispatch_alt(void *arg0) {
-    ((s32 (*)()) (&ovl25_D_80163120)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_ivy_vine_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void ivy_vine_set_segments_visible(Work_u29 *arg0, u8 arg1, u8 arg2) {
-    extern u8 ovl25_D_80163020[];
+    extern u8 k_ivy_vine_segment_part_ids[];
 
     u8 i;
     Part_u29 *p;
@@ -725,7 +725,7 @@ void ivy_vine_set_segments_visible(Work_u29 *arg0, u8 arg1, u8 arg2) {
     s32 base;
 
     i = 7;
-    tbl = ovl25_D_80163020;
+    tbl = k_ivy_vine_segment_part_ids;
     base = arg1 * 7 - 1;
     do {
         p = &arg0->parts[*(u8 *)((u32)(i + base) + (u32)tbl)];
@@ -743,13 +743,13 @@ void ivy_vine_set_segments_visible(Work_u29 *arg0, u8 arg1, u8 arg2) {
 }
 
 void ivy_vine_player_grab_update(void *arg0) {
-    ((s32 (*)()) (&ovl25_D_80163120)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_ivy_vine_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void ivy_vine_player_grab_exec(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8();
     extern s32 skelanim_step_euler_keyframe();
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     s32 temp_s0_2;
     u8 temp_v1;
@@ -778,7 +778,7 @@ void ivy_vine_player_grab_exec(void *arg0, s32 arg1, s32 arg2) {
         break;
     case 4:
         (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-        D_800c76b0.f19CEF &= 0x7F;
+        g_game_state.f19CEF &= 0x7F;
         break;
     }
 }

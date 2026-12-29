@@ -19,23 +19,23 @@ typedef struct {
     u16 f2;
 } Pair4;
 
-extern u8 D_80119e73;
-extern u8 D_80119e74;
-extern u16 D_80119e7c;
-extern u8 D_8011a28f;
-extern s32 D_800b99f0;
-extern Slot75140 D_8011a37c[15];
-extern s32 D_8011a700;
-extern s32 D_8011a704;
-extern s32 D_8011a708;
-extern s32 D_8011a70c;
-extern Pair4 D_8013a140[];
-extern u16 D_8013a168;
-extern f32 D_80119d88;
-extern f32 D_80119d94;
-extern f32 D_80119da0;
-extern s32 D_80119dac;
-extern s32 D_8013a170;
+extern u8 g_snd_se_master_vol;
+extern u8 g_snd_bgm_master_vol;
+extern u16 g_snd_master_vol_lr;
+extern u8 g_snd_se_master_vol_shadow;
+extern s32 k_tag_song;
+extern Slot75140 g_bgmseq_slots[15];
+extern s32 g_snd_musyx_proj_ptr;
+extern s32 g_snd_musyx_samp_rom_addr;
+extern s32 g_snd_musyx_sdir_ptr;
+extern s32 g_snd_musyx_pool_ptr;
+extern Pair4 g_sebank_group_stack[];
+extern u16 g_sebank_group_stack_top;
+extern f32 g_snd_listener_pos;
+extern f32 g_snd_listener_dir;
+extern f32 g_snd_listener_heading;
+extern s32 k_snd_listener_up_vec;
+extern s32 g_sebank_3d_listener;
 
 extern void sndMasterVolume(s32, s32, s32, s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
@@ -48,10 +48,10 @@ extern f32 sndUpdateListener(void *, void *, void *, void *, void *, s32);
 
 void se_bank_apply_master_volume(u16 arg0) {
     if (arg0 != 0) {
-        D_8011a28f = D_80119e73;
+        g_snd_se_master_vol_shadow = g_snd_se_master_vol;
     }
-    sndMasterVolume(((s32)(D_80119e73 * D_80119e7c) >> 7) & 0xFF, 0, 0, 1);
-    sndMasterVolume(((s32)(D_80119e74 * D_80119e7c) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32)(g_snd_se_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 0, 1);
+    sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 1, 0);
 }
 
 s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
@@ -59,7 +59,7 @@ s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
     s32 i = 0;
     u32 cur = arg1;
 
-    while (D_8011a37c[i].used != 0) {
+    while (g_bgmseq_slots[i].used != 0) {
         if (i >= 15) {
             break;
         }
@@ -69,18 +69,18 @@ s32 se_bank_load_sample_slot(Arg75140 arg0, u32 arg1) {
         while (1) {
         }
     }
-    D_8011a37c[i].used = 1;
-    D_8011a37c[i].info = arg0;
+    g_bgmseq_slots[i].used = 1;
+    g_bgmseq_slots[i].info = arg0;
     for (; j < 4; j++) {
         if (arg1 & 0xF) {
             arg1 = (arg1 + 15) & ~0xF;
         }
         if (arg0.a[j] != 0xFFFF) {
-            cur += rom_archive_load_entry(arg0.b[j], arg1, 0, &D_800b99f0);
-            D_8011a37c[i].ptrs[j] = arg1;
+            cur += rom_archive_load_entry(arg0.b[j], arg1, 0, &k_tag_song);
+            g_bgmseq_slots[i].ptrs[j] = arg1;
             arg1 = cur;
         } else {
-            D_8011a37c[i].ptrs[j] = 0;
+            g_bgmseq_slots[i].ptrs[j] = 0;
         }
     }
     return i;
@@ -94,14 +94,14 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
 
     if (arg1 < 4) {
         u16 count = 0;
-        while (D_8013a168 != 0) {
+        while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (D_8013a140[D_8013a168 - 1].f2 < 4) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 < 4) {
                 break;
             }
-            D_8013a168--;
-            stack[count].f0 = D_8013a140[D_8013a168].f0;
-            id = D_8013a140[D_8013a168].f2;
+            g_sebank_group_stack_top--;
+            stack[count].f0 = g_sebank_group_stack[g_sebank_group_stack_top].f0;
+            id = g_sebank_group_stack[g_sebank_group_stack_top].f2;
             stack[count].f2 = id;
             if (id < 4 && saved == 0) {
                 if (arg2 != 0) {
@@ -112,10 +112,10 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
             count++;
             sndPopGroup();
         }
-        D_8013a140[D_8013a168].f0 = arg0;
-        D_8013a140[D_8013a168].f2 = arg1;
-        D_8013a168++;
-        sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
+        g_sebank_group_stack[g_sebank_group_stack_top].f0 = arg0;
+        g_sebank_group_stack[g_sebank_group_stack_top].f2 = arg1;
+        g_sebank_group_stack_top++;
+        sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         while (count != 0) {
             Pair4 *src;
             Pair4 *dst;
@@ -125,12 +125,12 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                 u16 tmp;
                 src = &stack[count];
                 tmp = src->f0;
-                dst = &D_8013a140[D_8013a168];
+                dst = &g_sebank_group_stack[g_sebank_group_stack_top];
                 dst->f0 = tmp;
                 arg0 = tmp;
             }
             id = src->f2;
-            D_8013a168++;
+            g_sebank_group_stack_top++;
             dst->f2 = id;
             if (id >= 4) {
                 if (saved != 0) {
@@ -141,7 +141,7 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                     }
                 }
             }
-            sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
+            sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
@@ -149,12 +149,12 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                 task_sleep(1);
             }
         }
-    } else if (D_8013a168 < 10) {
-        D_8013a140[D_8013a168].f0 = arg0;
-        D_8013a140[D_8013a168].f2 = arg1;
-        D_8013a168++;
-        sndPushGroup(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
-        return D_8013a168;
+    } else if (g_sebank_group_stack_top < 10) {
+        g_sebank_group_stack[g_sebank_group_stack_top].f0 = arg0;
+        g_sebank_group_stack[g_sebank_group_stack_top].f2 = arg1;
+        g_sebank_group_stack_top++;
+        sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
+        return g_sebank_group_stack_top;
     } else {
         return 0;
     }
@@ -163,11 +163,11 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
 void se_bank_pop_all_groups(void) {
     extern s32 sndPopGroup();
 
-    if (D_8013a168 != 0) {
+    if (g_sebank_group_stack_top != 0) {
         do {
-            D_8013a168 -= 1;
+            g_sebank_group_stack_top -= 1;
             sndPopGroup();
-        } while (D_8013a168 != 0);
+        } while (g_sebank_group_stack_top != 0);
     }
 }
 
@@ -178,15 +178,15 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
     s32 saved = 0;
     u16 count = 0;
 
-    if (D_8013a168 != 0) {
-        while (D_8013a168 != 0) {
+    if (g_sebank_group_stack_top != 0) {
+        while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (D_8013a140[D_8013a168 - 1].f2 == arg0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 == arg0) {
                 break;
             }
-            D_8013a168--;
-            stack[count].f0 = D_8013a140[D_8013a168].f0;
-            id = D_8013a140[D_8013a168].f2;
+            g_sebank_group_stack_top--;
+            stack[count].f0 = g_sebank_group_stack[g_sebank_group_stack_top].f0;
+            id = g_sebank_group_stack[g_sebank_group_stack_top].f2;
             stack[count].f2 = id;
             if (id < 4 && saved == 0) {
                 if (arg1 != 0) {
@@ -197,14 +197,14 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             count++;
             sndPopGroup();
         }
-        if (D_8013a168 != 0) {
-            if (D_8013a140[D_8013a168 - 1].f2 == arg0) {
+        if (g_sebank_group_stack_top != 0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].f2 == arg0) {
                 sndPopGroup();
-                D_8013a168--;
+                g_sebank_group_stack_top--;
             }
         }
-        if (D_8013a168 == 0xFFFF) {
-            D_8013a168 = 0;
+        if (g_sebank_group_stack_top == 0xFFFF) {
+            g_sebank_group_stack_top = 0;
         }
         while (count != 0) {
             Pair4 *src;
@@ -212,11 +212,11 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             u16 val;
             u16 id;
             count--;
-            dst = &D_8013a140[D_8013a168];
+            dst = &g_sebank_group_stack[g_sebank_group_stack_top];
             src = &stack[count];
             val = dst->f0 = src->f0;
             id = src->f2;
-            D_8013a168++;
+            g_sebank_group_stack_top++;
             dst->f2 = id;
             if (id >= 4) {
                 if (saved != 0) {
@@ -227,7 +227,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
                     }
                 }
             }
-            sndPushGroup(D_8011a700, val, D_8011a704, D_8011a708, D_8011a70c);
+            sndPushGroup(g_snd_musyx_proj_ptr, val, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
@@ -235,7 +235,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
                 task_sleep(1);
             }
         }
-        return D_8013a168;
+        return g_sebank_group_stack_top;
     }
     return 0;
 }
@@ -246,18 +246,18 @@ f32 se_bank_update_3d_listener(s32 *arg0, s32 *arg1) {
     s32 temp_s1;
     s32 temp_s2;
 
-    (*(f32 *)(&D_80119d88)) = (f32) arg0[0];
-    (*(f32 *)((s8 *)(&D_80119d88) + 4)) = (f32) arg0[1];
-    (*(f32 *)((s8 *)(&D_80119d88) + 8)) = (f32) arg0[2];
-    (*(f32 *)(&D_80119d94)) = (f32) arg1[0];
-    (*(f32 *)((s8 *)(&D_80119d94) + 4)) = (f32) arg1[1];
-    (*(f32 *)((s8 *)(&D_80119d94) + 8)) = (f32) arg1[2];
+    (*(f32 *)(&g_snd_listener_pos)) = (f32) arg0[0];
+    (*(f32 *)((s8 *)(&g_snd_listener_pos) + 4)) = (f32) arg0[1];
+    (*(f32 *)((s8 *)(&g_snd_listener_pos) + 8)) = (f32) arg0[2];
+    (*(f32 *)(&g_snd_listener_dir)) = (f32) arg1[0];
+    (*(f32 *)((s8 *)(&g_snd_listener_dir) + 4)) = (f32) arg1[1];
+    (*(f32 *)((s8 *)(&g_snd_listener_dir) + 8)) = (f32) arg1[2];
     temp_s0 = arg1[0] - arg0[0];
     temp_s1 = arg1[1] - arg0[1];
     temp_s2 = arg1[2] - arg0[2];
     temp_f2 = (f32)(1.0 / (f64)(f32)gte_sqrt_u32((temp_s0 * temp_s0) + (temp_s1 * temp_s1) + (temp_s2 * temp_s2)));
-    (*(f32 *)(&D_80119da0)) = temp_f2 * (f32)temp_s0;
-    (*(f32 *)((s8 *)(&D_80119da0) + 4)) = temp_f2 * (f32)temp_s1;
-    (*(f32 *)((s8 *)(&D_80119da0) + 8)) = temp_f2 * (f32)temp_s2;
-    return sndUpdateListener(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 0x7F);
+    (*(f32 *)(&g_snd_listener_heading)) = temp_f2 * (f32)temp_s0;
+    (*(f32 *)((s8 *)(&g_snd_listener_heading) + 4)) = temp_f2 * (f32)temp_s1;
+    (*(f32 *)((s8 *)(&g_snd_listener_heading) + 8)) = temp_f2 * (f32)temp_s2;
+    return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, 0x7F);
 }

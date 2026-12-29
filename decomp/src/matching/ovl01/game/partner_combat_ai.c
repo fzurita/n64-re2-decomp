@@ -130,13 +130,13 @@ typedef struct {
     s32 w1;
 } S_801103b8;
 
-extern s32 D_8011b28c;
-extern u8 D_8011b220[];
-extern Fn7dd40 D_8011b2a4[];
-extern Arr7ddc0 D_800b9c28;
-extern S_eff D_800ebda8[];
-extern S_801103b8 D_801103b8[];
-extern u8 D_80111024[];
+extern s32 k_partner_gun_state_table;
+extern u8 k_adaai_enemy_class_table[];
+extern Fn7dd40 k_partner_gun_fire_angle_table[];
+extern Arr7ddc0 k_partner_aim_anim_ids;
+extern S_eff g_esp_slot_pool[];
+extern S_801103b8 k_partner_gun_hit_cone_params[];
+extern u8 k_wpn_aim_pitch_to_cone_idx[];
 
 extern u8 esp_spawn_basic(s32, s32, void *, SVECTOR *);
 extern void wpn_reset_hit_seq(S_arg0 *, S_801103b8 *);
@@ -145,7 +145,7 @@ extern void wpn_update_aim_elevation(S_arg0 *, s32, s32);
 extern s32 actor_calc_turn_step_xz();
 
 void partner_gun_dispatch_state(void *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)()) (&D_8011b28c)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_partner_gun_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void partner_gun_noop_a(void) {
@@ -216,14 +216,14 @@ void partner_gun_check_fire_angle(Arg7dd40 *arg0) {
         return;
     }
     if (!(arg0->f1F0 & 0xA000) || (arg0->f1EA == 0)) {
-        D_8011b2a4[D_8011b220[arg0->f250->f8 - 0x10]](arg0, arg0->f1AA);
+        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[arg0->f250->f8 - 0x10]](arg0, arg0->f1AA);
     }
 }
 
 void partner_gun_hold_aim_wait(Arg7ddc0 *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_euler_keyframe(Arg7ddc0 *, s32, s32, s32);
 
-    Arr7ddc0 tbl = D_800b9c28;
+    Arr7ddc0 tbl = k_partner_aim_anim_ids;
     s32 idx = arg0->f1F0 >> 13;
 
     if (*((u8 *)arg0 + 7) == 0) {
@@ -262,7 +262,7 @@ void partner_gun_fire_shot(S_arg0 *arg0, s32 arg1, s32 arg2) {
         arg0->f8 = 1;
         wpn_update_aim_elevation(arg0, arg0->f234->f14E0, 3);
         arg0->f8 = saved;
-        wpn_reset_hit_seq(arg0, &D_801103b8[D_80111024[arg0->f0 >> 29]]);
+        wpn_reset_hit_seq(arg0, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[arg0->f0 >> 29]]);
         arg0->f2B8 &= 0xBFFF;
         if (arg0->f1A8 != 0 && arg0->f1A8 < arg0->f25E) {
             wpn_spawn_water_splash_ring(arg0);
@@ -272,10 +272,10 @@ void partner_gun_fire_shot(S_arg0 *arg0, s32 arg1, s32 arg2) {
         sv.vy = 0x267;
         sv.vz = 8;
         esp_spawn_basic(0x030A0E00, 0, p, &sv);
-        D_800ebda8[esp_spawn_basic(0x01000E00, 0, p, &sv)].f1B = 1;
+        g_esp_slot_pool[esp_spawn_basic(0x01000E00, 0, p, &sv)].f1B = 1;
     }
     idx = arg0->f0 >> 29;
-    res = wpn_check_hit_enemies(arg0, idx | 0x20000, &D_801103b8[D_80111024[idx]]);
+    res = wpn_check_hit_enemies(arg0, idx | 0x20000, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]]);
     if (res != 0 && res != 0xFF) {
         arg0->f2B8 |= 0x4000;
     }

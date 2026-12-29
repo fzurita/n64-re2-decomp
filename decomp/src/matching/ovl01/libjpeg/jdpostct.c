@@ -43,7 +43,7 @@ typedef struct {
 } my_post_controller;
 typedef my_post_controller * my_post_ptr;
 
-extern s32 D_800b7e58;
+extern s32 k_jpeg_std_message_table;
 
 METHODDEF void post_process_1pass
 	JPP((j_decompress_ptr cinfo,
@@ -236,7 +236,7 @@ s32 jerror_std_error(s32 arg0) {
     (*(s32 (**)(s32))((s8 *)(arg0) + (8))) = jerror_output_message;
     (*(void (**)())((s8 *)(arg0) + (0xC))) = jerror_format_message;
     (*(s32 (**)(s32))((s8 *)(arg0) + (0x10))) = jerror_reset_error_mgr;
-    (*(s32 **)((s8 *)(arg0) + (0x70))) = &D_800b7e58;
+    (*(s32 **)((s8 *)(arg0) + (0x70))) = &k_jpeg_std_message_table;
     (*(s32 *)((s8 *)(arg0) + (0x68))) = 0;
     (*(s32 *)((s8 *)(arg0) + (0x6C))) = 0;
     (*(s32 *)((s8 *)(arg0) + (0x14))) = 0;

@@ -16,15 +16,15 @@ typedef struct {
     s32 f2B8;
 } Work37;
 
-extern S_800c76b0 D_800c76b0;
-extern void (*ovl37_D_80161f80[])(void *, s32, s32);
+extern S_800c76b0 g_game_state;
+extern void (*k_cutscene_ent_main_state_tbl[])(void *, s32, s32);
 
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
 void cutscene_ent_main(void *arg0) {
-    if (!(D_800c76b0.unk19A60 & 0x20000000)) {
-        ovl37_D_80161f80[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
+    if (!(g_game_state.unk19A60 & 0x20000000)) {
+        k_cutscene_ent_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
     }
 }
 

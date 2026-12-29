@@ -1,22 +1,22 @@
 /* Merged Pure-C TU: ovl01/game/ovl01_mod_054 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern f32 D_800f14bc[];
-extern u8 D_800f0000[];
-extern u8 D_800f0100[];
-extern u8 D_800f0200[];
-extern s32 D_800f0300;
-extern f32 D_800f1328[];
+extern f32 k_fmath_asin_lut[];
+extern u8 k_fmath_sqrt_even_exp_lut[];
+extern u8 k_fmath_sqrt_odd_exp_lut[];
+extern u8 k_fmath_rsqrt_mantissa_lut[];
+extern s32 k_fmath_log_lut;
+extern f32 k_fmath_exp_lut[];
 
 f32 fmath_rsqrtf(f32 arg0);
 
 static __inline__ f32 lookup_asin(f32 x) {
     s32 idx = (s32)(x * 4096.0f);
-    f32 *p = D_800f14bc;
+    f32 *p = k_fmath_asin_lut;
     if (idx >= 0) {
-        return D_800f14bc[idx];
+        return k_fmath_asin_lut[idx];
     }
-    return -D_800f14bc[-idx];
+    return -k_fmath_asin_lut[-idx];
 }
 
 f32 fmath_atan2f(f32 arg0, f32 arg1) {
@@ -55,9 +55,9 @@ f32 fmath_sqrtf(f32 arg0) {
     tmp = bits;
     exp = ((bits + 0x3F800000) >> 1) & 0x7F800000;
     if (bits & 0x800000) {
-        tmp = exp | (D_800f0000[(bits >> 15) & 0xFF] << 15);
+        tmp = exp | (k_fmath_sqrt_even_exp_lut[(bits >> 15) & 0xFF] << 15);
     } else {
-        tmp = exp | (D_800f0100[(bits >> 15) & 0xFF] << 15);
+        tmp = exp | (k_fmath_sqrt_odd_exp_lut[(bits >> 15) & 0xFF] << 15);
     }
     return *(f32 *)&tmp;
 }
@@ -68,7 +68,7 @@ f32 fmath_rsqrtf(f32 arg0) {
     f32 temp_f12;
 
     temp_f12 = arg0 * 0.5f;
-    sp0 = (((u32) (0x17C - (((*(u32 *) &(arg0)) >> 0x17) & 0xFF)) >> 1) << 0x17) | (D_800f0200[((*(u32 *) &(arg0)) >> 0x10) & 0xFF] << 0xF);
+    sp0 = (((u32) (0x17C - (((*(u32 *) &(arg0)) >> 0x17) & 0xFF)) >> 1) << 0x17) | (k_fmath_rsqrt_mantissa_lut[((*(u32 *) &(arg0)) >> 0x10) & 0xFF] << 0xF);
     if (temp_f12 == 0.0f) {
         sp0 = 0;
     }
@@ -91,7 +91,7 @@ f32 fmath_logf(f32 arg0) {
         arg0 *= 10.0f;
         acc -= ln10;
     }
-    return acc + (*(f32 *)&((&D_800f0300)[(s32)(arg0 * 102.4f)]));
+    return acc + (*(f32 *)&((&k_fmath_log_lut)[(s32)(arg0 * 102.4f)]));
 }
 
 f32 fmath_expf(f32 arg0) {
@@ -115,7 +115,7 @@ f32 fmath_expf(f32 arg0) {
     }
     idx = (s32) (x * 10.0f);
     frac = (x - ((f32) idx / 10.0f)) + 1.0f;
-    res *= D_800f1328[idx] * frac;
+    res *= k_fmath_exp_lut[idx] * frac;
     if (arg0 < 0.0f) {
         return (f32) (1.0 / (f64) res);
     }
@@ -130,7 +130,7 @@ f32 fmath_atanf_asymptotic(f32 arg0) {
 }
 
 f32 fmath_atanf(f32 arg0) {
-    extern f32 D_800f57ec[];
+    extern f32 k_fmath_atan_lut[];
 
     f32 x;
     f32 scaled;
@@ -147,8 +147,8 @@ f32 fmath_atanf(f32 arg0) {
     if (idx >= 400) {
         return fmath_atanf_asymptotic(arg0);
     }
-    t = D_800f57ec[idx];
-    t2 = D_800f57ec[idx + 1];
+    t = k_fmath_atan_lut[idx];
+    t2 = k_fmath_atan_lut[idx + 1];
     frac = scaled - (f32)idx;
     v = t + (t2 - t) * frac;
     sgn = 1.0f;
@@ -159,7 +159,7 @@ f32 fmath_atanf(f32 arg0) {
 }
 
 f32 fmath_atanf_coarse(f32 arg0) {
-    extern s32 D_800f57ec;
+    extern s32 k_fmath_atan_lut;
 
     f32 var_f0;
     f32 var_f2;
@@ -178,7 +178,7 @@ f32 fmath_atanf_coarse(f32 arg0) {
     if (arg0 < 0.0f) {
         var_f2 = -1.0f;
     }
-    return var_f2 * (*(f32 *) &((&D_800f57ec)[temp_f6]));
+    return var_f2 * (*(f32 *) &((&k_fmath_atan_lut)[temp_f6]));
 }
 
 f32 fmath_atan2f_div(f32 arg0, f32 arg1) {

@@ -69,8 +69,8 @@ typedef struct {
     u8 pad29[0x13];
 } S_3C;
 
-extern u8 D_80119e73;
-extern u8 D_80119e74;
+extern u8 g_snd_se_master_vol;
+extern u8 g_snd_bgm_master_vol;
 
 extern s32 sndSilence();
 extern void sndSeqStop(s32);
@@ -86,50 +86,50 @@ void bgmseq_stop_all_musyx(void) {
 
 void bgmseq_release_slot(s16 arg0) {
     extern u8 sndSeqGetValid(s32);
-    extern Entry3C D_8011a37c[];
+    extern Entry3C g_bgmseq_slots[];
 
     s32 i;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         for (i = 0; i < 4; i++) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (sndSeqGetValid(D_8011a37c[arg0].f4[i])) {
-                sndSeqStop(D_8011a37c[arg0].f4[i]);
+            if (sndSeqGetValid(g_bgmseq_slots[arg0].f4[i])) {
+                sndSeqStop(g_bgmseq_slots[arg0].f4[i]);
             }
-            D_8011a37c[arg0].f4[i] = -1;
+            g_bgmseq_slots[arg0].f4[i] = -1;
         }
-        D_8011a37c[arg0].f28 = 0;
+        g_bgmseq_slots[arg0].f28 = 0;
     }
 }
 
 void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
     extern u8 sndSeqGetValid(s32);
-    extern S_78c48 D_8011a37c[];
+    extern S_78c48 g_bgmseq_slots[];
 
     s32 i;
 
-    if (D_8011a37c[arg0].state == 0) {
+    if (g_bgmseq_slots[arg0].state == 0) {
         return;
     }
 
-    if (D_8011a37c[arg0].state > 0) {
+    if (g_bgmseq_slots[arg0].state > 0) {
         for (i = 0; i < 4; i++) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (D_8011a37c[arg0].f04[i] != -1) {
-                if (sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
-                    sndSeqStop(D_8011a37c[arg0].f04[i]);
+            if (g_bgmseq_slots[arg0].f04[i] != -1) {
+                if (sndSeqGetValid(g_bgmseq_slots[arg0].f04[i])) {
+                    sndSeqStop(g_bgmseq_slots[arg0].f04[i]);
                 }
             }
-            D_8011a37c[arg0].f04[i] = sndSeqPlay(D_8011a37c[arg0].f2A, D_8011a37c[arg0].f2C[i], D_8011a37c[arg0].f14[i], 0);
-            D_8011a37c[arg0].state = -2;
+            g_bgmseq_slots[arg0].f04[i] = sndSeqPlay(g_bgmseq_slots[arg0].f2A, g_bgmseq_slots[arg0].f2C[i], g_bgmseq_slots[arg0].f14[i], 0);
+            g_bgmseq_slots[arg0].state = -2;
             if (arg3 != 0) {
-                D_8011a37c[arg0].f24[i] = 0;
+                g_bgmseq_slots[arg0].f24[i] = 0;
             } else {
-                D_8011a37c[arg0].f24[i] = 0x7F;
+                g_bgmseq_slots[arg0].f24[i] = 0x7F;
             }
         }
         bgmseq_apply_track_volumes(arg0);
@@ -138,44 +138,44 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
     i = 0;
     if (arg1 == 0) {
         for (; i < 4; i++) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (D_8011a37c[arg0].state == -2 && sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
-                sndSeqPause(D_8011a37c[arg0].f04[i]);
+            if (g_bgmseq_slots[arg0].state == -2 && sndSeqGetValid(g_bgmseq_slots[arg0].f04[i])) {
+                sndSeqPause(g_bgmseq_slots[arg0].f04[i]);
             }
         }
-        D_8011a37c[arg0].state = -1;
+        g_bgmseq_slots[arg0].state = -1;
     } else if (arg1 == 1) {
         for (; i < 4; i++) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (D_8011a37c[arg0].state == -1 && sndSeqGetValid(D_8011a37c[arg0].f04[i])) {
-                sndSeqContinue(D_8011a37c[arg0].f04[i]);
+            if (g_bgmseq_slots[arg0].state == -1 && sndSeqGetValid(g_bgmseq_slots[arg0].f04[i])) {
+                sndSeqContinue(g_bgmseq_slots[arg0].f04[i]);
             }
         }
-        D_8011a37c[arg0].state = -2;
+        g_bgmseq_slots[arg0].state = -2;
     }
 }
 
 void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
     extern u8 sndSeqGetValid(s32);
     extern void sndSeqVolume(s32, u16, s32, s32);
-    extern S_8011a37c D_8011a37c[];
+    extern S_8011a37c g_bgmseq_slots[];
 
     s32 i;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         i = 0;
         arg2 <<= 4;
         while (i < 4) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (sndSeqGetValid(D_8011a37c[arg0].f4[i]) != 0) {
-                sndSeqVolume(0, (u16)arg2, D_8011a37c[arg0].f4[i], 1);
-                D_8011a37c[arg0].f28 = 1;
+            if (sndSeqGetValid(g_bgmseq_slots[arg0].f4[i]) != 0) {
+                sndSeqVolume(0, (u16)arg2, g_bgmseq_slots[arg0].f4[i], 1);
+                g_bgmseq_slots[arg0].f28 = 1;
             }
             i++;
         }
@@ -184,63 +184,63 @@ void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
 
 void bgmseq_resume_slot(s16 arg0) {
     extern u8 sndSeqGetValid(s32);
-    extern Slot78fc0 D_8011a37c[];
+    extern Slot78fc0 g_bgmseq_slots[];
 
     s32 i;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         i = 0;
-        if (D_8011a37c[arg0].f28 == -1) {
+        if (g_bgmseq_slots[arg0].f28 == -1) {
             for (; i < 4; i++) {
-                if (D_8011a37c[arg0].f14[i] == 0) {
+                if (g_bgmseq_slots[arg0].f14[i] == 0) {
                     break;
                 }
-                if (sndSeqGetValid(D_8011a37c[arg0].f4[i]) != 0) {
-                    sndSeqContinue(D_8011a37c[arg0].f4[i]);
+                if (sndSeqGetValid(g_bgmseq_slots[arg0].f4[i]) != 0) {
+                    sndSeqContinue(g_bgmseq_slots[arg0].f4[i]);
                 }
             }
         }
-        D_8011a37c[arg0].f28 = -2;
+        g_bgmseq_slots[arg0].f28 = -2;
     }
 }
 
 void bgmseq_stop_slot(s16 arg0) {
     extern u8 sndSeqGetValid(s32);
-    extern Entry3C D_8011a37c[];
+    extern Entry3C g_bgmseq_slots[];
 
     s32 i;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         for (i = 0; i < 4; i++) {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            if (sndSeqGetValid(D_8011a37c[arg0].f4[i])) {
-                sndSeqStop(D_8011a37c[arg0].f4[i]);
+            if (sndSeqGetValid(g_bgmseq_slots[arg0].f4[i])) {
+                sndSeqStop(g_bgmseq_slots[arg0].f4[i]);
             }
-            D_8011a37c[arg0].f4[i] = -1;
+            g_bgmseq_slots[arg0].f4[i] = -1;
         }
-        D_8011a37c[arg0].f28 = 1;
+        g_bgmseq_slots[arg0].f28 = 1;
     }
 }
 
 void bgmseq_pause_slot(s16 arg0) {
     extern u8 sndSeqGetValid(s32);
-    extern S79194 D_8011a37c[];
+    extern S79194 g_bgmseq_slots[];
 
     s32 i = 0;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         do {
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 return;
             }
-            if (D_8011a37c[arg0].f28 == -2) {
-                if (sndSeqGetValid(D_8011a37c[arg0].f04[i]) != 0) {
-                    sndSeqPause(D_8011a37c[arg0].f04[i]);
+            if (g_bgmseq_slots[arg0].f28 == -2) {
+                if (sndSeqGetValid(g_bgmseq_slots[arg0].f04[i]) != 0) {
+                    sndSeqPause(g_bgmseq_slots[arg0].f04[i]);
                 }
             }
-            D_8011a37c[arg0].f28 = -1;
+            g_bgmseq_slots[arg0].f28 = -1;
             i++;
         } while (i < 4);
     }
@@ -249,19 +249,19 @@ void bgmseq_pause_slot(s16 arg0) {
 void bgmseq_apply_track_volumes(s16 arg0) {
     extern u8 sndSeqGetValid(s32);
     extern void sndSeqVolume(u8, s32, s32, s32);
-    extern S79260 D_8011a37c[];
+    extern S79260 g_bgmseq_slots[];
 
     s32 i = 0;
 
-    if (D_8011a37c[arg0].f28 != 0) {
+    if (g_bgmseq_slots[arg0].f28 != 0) {
         do {
             u32 vol;
-            if (D_8011a37c[arg0].f14[i] == 0) {
+            if (g_bgmseq_slots[arg0].f14[i] == 0) {
                 break;
             }
-            vol = (u32)(D_8011a37c[arg0].f02 * D_8011a37c[arg0].f24[i]) >> 7;
-            if (sndSeqGetValid(D_8011a37c[arg0].f04[i]) != 0) {
-                sndSeqVolume(vol, 0, D_8011a37c[arg0].f04[i], 0);
+            vol = (u32)(g_bgmseq_slots[arg0].f02 * g_bgmseq_slots[arg0].f24[i]) >> 7;
+            if (sndSeqGetValid(g_bgmseq_slots[arg0].f04[i]) != 0) {
+                sndSeqVolume(vol, 0, g_bgmseq_slots[arg0].f04[i], 0);
             }
             i++;
         } while (i < 4);
@@ -269,9 +269,9 @@ void bgmseq_apply_track_volumes(s16 arg0) {
 }
 
 void bgmseq_set_slot_volume(s16 arg0, s16 arg1, s16 arg2) {
-    extern S79344 D_8011a37c[];
+    extern S79344 g_bgmseq_slots[];
 
-    S79344 *base = D_8011a37c;
+    S79344 *base = g_bgmseq_slots;
     S79344 *p = &base[arg0];
 
     if (p->f28 != 0) {
@@ -283,16 +283,16 @@ void bgmseq_set_slot_volume(s16 arg0, s16 arg1, s16 arg2) {
 }
 
 void bgmseq_set_master_volume(s16 arg0) {
-    sndMasterVolume(((s32) (D_80119e73 * arg0) >> 7) & 0xFF, 0, 0, 1);
-    sndMasterVolume(((s32) (D_80119e74 * arg0) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32) (g_snd_se_master_vol * arg0) >> 7) & 0xFF, 0, 0, 1);
+    sndMasterVolume(((s32) (g_snd_bgm_master_vol * arg0) >> 7) & 0xFF, 0, 1, 0);
 }
 
 u8 bgmseq_is_slot_playing(s16 arg0) {
     extern s32 sndSeqGetValid(s32);
-    extern S_3C D_8011a37c[];
+    extern S_3C g_bgmseq_slots[];
 
-    if (D_8011a37c[arg0].unk28 == 0) {
+    if (g_bgmseq_slots[arg0].unk28 == 0) {
         return 0;
     }
-    return sndSeqGetValid(D_8011a37c[arg0].unk4);
+    return sndSeqGetValid(g_bgmseq_slots[arg0].unk4);
 }

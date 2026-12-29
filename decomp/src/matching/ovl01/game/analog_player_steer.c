@@ -1,5 +1,5 @@
-/* @rodata_f32 0x3fc90ff9=D_800b8f4c 0x45800000=D_800b8f58 0x40c90f28=D_800b8f5c */
-/* @rodata_f64 0x3ff92209aaa3ad19=D_800b8f50 */
+/* @rodata_f32 0x3fc90ff9=k_steer_half_pi_f32 0x45800000=k_steer_angle_unit_f32 0x40c90f28=k_steer_two_pi_f32 */
+/* @rodata_f64 0x3ff92209aaa3ad19=k_steer_half_pi_f64 */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -29,66 +29,66 @@ typedef struct {
 
 extern f32 fmath_atan2f(f32, f32);
 extern f32 fmath_rsqrtf(f32);
-extern S_800c76b0 D_800c76b0;
-extern s8 D_8010dc02;
-extern s8 D_8010dc03;
-extern s8 D_8010dc04;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern s8 D_8010dc07;
-extern s8 D_8010dc08;
-extern s8 D_8010dc09;
-extern f32 D_8010dc0c;
-extern s32 D_8010dd68;
-extern u16 D_8010dd6a;
-extern f32 D_8010dd6c;
-extern s32 D_8010dd70;
+extern S_800c76b0 g_game_state;
+extern s8 k_analog_steer_turn_divisor;
+extern s8 k_analog_steer_full_pos_x;
+extern s8 k_analog_steer_full_neg_x;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern s8 k_analog_stick_deadzone_pos_y;
+extern s8 k_analog_stick_deadzone_neg_y;
+extern s8 k_analog_stick_run_thresh_y;
+extern f32 g_analog_steer_last_angle;
+extern s32 g_analog_steer_turn_vel;
+extern u16 g_analog_steer_turn_vel_lo;
+extern f32 g_analog_cam_yaw;
+extern s32 g_analog_stick_mag;
 
 void analog_pl_steer_heading(S_en *arg0, u8 arg1)
 {
-    if (D_800c76b0.f2148E < 2) {
-        s32 x = D_800c76b0.f18210;
-        if ((D_800c76b0.f18211 > D_8010dc09 || D_800c76b0.f18211 < D_8010dc08) && (x > D_8010dc07 || x < D_8010dc08)) {
+    if (g_game_state.f2148E < 2) {
+        s32 x = g_game_state.f18210;
+        if ((g_game_state.f18211 > k_analog_stick_run_thresh_y || g_game_state.f18211 < k_analog_stick_deadzone_neg_y) && (x > k_analog_stick_deadzone_pos_y || x < k_analog_stick_deadzone_neg_y)) {
             x *= 3;
         }
-        if (x > D_8010dc03) {
-            D_8010dd68 = (arg1 >> 3) ? (D_8010dd68 + (arg1 >> 3)) : (D_8010dd68 + 1);
-            if (D_8010dd68 > arg1) {
-                D_8010dd68 = arg1;
+        if (x > k_analog_steer_full_pos_x) {
+            g_analog_steer_turn_vel = (arg1 >> 3) ? (g_analog_steer_turn_vel + (arg1 >> 3)) : (g_analog_steer_turn_vel + 1);
+            if (g_analog_steer_turn_vel > arg1) {
+                g_analog_steer_turn_vel = arg1;
             }
-        } else if (x < D_8010dc04) {
-            D_8010dd68 = (arg1 >> 3) ? (D_8010dd68 - (arg1 >> 3)) : (D_8010dd68 - 1);
-            if (-D_8010dd68 > arg1) {
-                D_8010dd68 = -arg1;
+        } else if (x < k_analog_steer_full_neg_x) {
+            g_analog_steer_turn_vel = (arg1 >> 3) ? (g_analog_steer_turn_vel - (arg1 >> 3)) : (g_analog_steer_turn_vel - 1);
+            if (-g_analog_steer_turn_vel > arg1) {
+                g_analog_steer_turn_vel = -arg1;
             }
-        } else if (x > D_8010dc05 || x < D_8010dc06) {
+        } else if (x > k_analog_stick_deadzone_pos_x || x < k_analog_stick_deadzone_neg_x) {
             s32 d;
-            if (x < D_8010dc06) {
-                x -= D_8010dc06;
+            if (x < k_analog_stick_deadzone_neg_x) {
+                x -= k_analog_stick_deadzone_neg_x;
                 x <<= 8;
-                d = (D_8010dc06 + 0x80) / 16;
+                d = (k_analog_stick_deadzone_neg_x + 0x80) / 16;
             } else {
-                x -= D_8010dc05;
+                x -= k_analog_stick_deadzone_pos_x;
                 x <<= 8;
-                d = (0x80 - D_8010dc05) / 16;
+                d = (0x80 - k_analog_stick_deadzone_pos_x) / 16;
             }
             x /= d;
             x *= arg1;
-            x /= D_8010dc02;
+            x /= k_analog_steer_turn_divisor;
             x >>= 8;
-            D_8010dd68 = x;
+            g_analog_steer_turn_vel = x;
         } else {
-            D_8010dd68 = 0;
+            g_analog_steer_turn_vel = 0;
         }
-        arg0->f66 += D_8010dd6a;
+        arg0->f66 += g_analog_steer_turn_vel_lo;
     } else {
-        s32 y = -D_800c76b0.f18211;
-        s32 x = D_800c76b0.f18210;
+        s32 y = -g_game_state.f18211;
+        s32 x = g_game_state.f18210;
         f32 ang = fmath_atan2f((f32)y, (f32)x) - 1.5708f;
         f32 d2 = (f32)(x * x + y * y);
         f32 len = d2 * fmath_rsqrtf(d2);
-        D_8010dc0c = ang;
-        D_8010dd70 = (s32)len;
-        arg0->f66 = (s32)(((f32)((f64)(D_8010dd6c + ang) + 1.57081) * 4096.0f) / 6.2831f);
+        g_analog_steer_last_angle = ang;
+        g_analog_stick_mag = (s32)len;
+        arg0->f66 = (s32)(((f32)((f64)(g_analog_cam_yaw + ang) + 1.57081) * 4096.0f) / 6.2831f);
     }
 }

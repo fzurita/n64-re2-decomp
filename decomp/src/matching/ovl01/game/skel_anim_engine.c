@@ -466,7 +466,7 @@ typedef struct {
     void *f214;
 } S8aeec;
 
-extern s32 D_8012bd70[3];
+extern s32 g_skelanim_blend_rot_tmp[3];
 
 extern void camutil_calc_actor_lights(void *, void *);
 extern void gte_mtx_to_n64_mtx(MATRIX *, void *);
@@ -494,7 +494,7 @@ void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) 
     extern void gte_mul_matrix0_asm(void *, MATRIX *, MATRIX *);
     extern void gte_comp_matrix_asm(void *, MATRIX *, MATRIX *);
     extern s32 geom2d_point_in_quad(s32, s32);
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     VECTOR vec;
     MATRIX mat;
@@ -521,7 +521,7 @@ void skelanim_render_actor(Obj88990 *arg0, Part88990 *arg1, u32 arg2, s32 arg3) 
     }
     camutil_calc_actor_lights(arg0->f78, arg1->f4C);
     cnt = arg0->f1A3;
-    if (geom2d_point_in_quad(arg3, D_800c76b0.f18290) != 0 && !(arg2 & 0x80000)) {
+    if (geom2d_point_in_quad(arg3, g_game_state.f18290) != 0 && !(arg2 & 0x80000)) {
         do {
             if (arg1->f0 & 1) {
                 skelanim_update_draw_bone(arg0, arg1, arg1->f0, arg1->f38);
@@ -553,8 +553,8 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
     extern void gte_mul_matrix2_asm(MATRIX *, MATRIX *);
     extern void gte_comp_matrix_asm(s32, MATRIX *, MATRIX *);
     extern s32 geom2d_point_in_quad(void *, s32);
-    extern SysC76B0 D_800c76b0;
-    extern MATRIX D_800e9048;
+    extern SysC76B0 g_game_state;
+    extern MATRIX k_gte_identity_rot3x3;
 
     MatUnion mat;
     VECTOR_u1 vec;
@@ -610,7 +610,7 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
         drow = mat.m.m[0];
         vec.vx = arg1->sx;
         i = 2;
-        srow = D_800e9048.m[0];
+        srow = k_gte_identity_rot3x3.m[0];
         vec.vy = arg1->sy;
         vec.vz = arg1->sz;
         do {
@@ -629,7 +629,7 @@ void skelanim_update_draw_bone(s32 arg0, Obj88B5C *arg1, s32 arg2, MATRIX *arg3)
         gte_mul_matrix0_asm(&mat.m, arg3, &mat.m);
         *(Vec4 *)&mat.m.t[0] = *(Vec4 *)&arg3->t[0];
     }
-    if (geom2d_point_in_quad(arg1->f_0x4C, D_800c76b0.f_0x18290) == 0) {
+    if (geom2d_point_in_quad(arg1->f_0x4C, g_game_state.f_0x18290) == 0) {
         arg2 |= 0x4000;
     }
     if (!(arg2 & 0x4000)) {
@@ -687,8 +687,8 @@ s32 skelanim_assign_part_buffer(Obj *arg0, s32 arg1) {
 }
 
 s32 skelanim_init_skeleton_full(Obj88F1C *arg0, s32 arg1, Hdr88F1C *arg2) {
-    extern MATRIX D_800e9028;
-    extern s16 D_800e9048[3][3];
+    extern MATRIX k_gte_identity_mtx;
+    extern s16 k_gte_identity_rot3x3[3][3];
 
     u8 unused[0x110];
     Part88F1C *p;
@@ -715,7 +715,7 @@ s32 skelanim_init_skeleton_full(Obj88F1C *arg0, s32 arg1, Hdr88F1C *arg2) {
     p->f_0x12C = arg0;
     arg0->f_0x1D8 = 0;
     arg0->f_0x1DC = 0;
-    arg0->f_0x1B8 = D_800e9028;
+    arg0->f_0x1B8 = k_gte_identity_mtx;
     arg0->f_0x70 = &arg0->f_0x1B8;
 
     for (count--; count != -1; count--) {
@@ -723,10 +723,10 @@ s32 skelanim_init_skeleton_full(Obj88F1C *arg0, s32 arg1, Hdr88F1C *arg2) {
         s16 *src_row;
         s32 v;
 
-        p->m38.m = D_800e9028;
+        p->m38.m = k_gte_identity_mtx;
         dst_row = &p->mat3[0][0];
         i = 2;
-        src_row = &D_800e9048[0][0];
+        src_row = &k_gte_identity_rot3x3[0][0];
         do {
             s16 *dst = dst_row;
             s16 *src;
@@ -781,7 +781,7 @@ s32 skelanim_init_skeleton_full(Obj88F1C *arg0, s32 arg1, Hdr88F1C *arg2) {
             hier_tbl++;
             hier_cnt--;
         } else {
-            p->f_0x64 = &D_800e9028;
+            p->f_0x64 = &k_gte_identity_mtx;
             p->f_0x12C = NULL;
         }
         p++;
@@ -791,8 +791,8 @@ s32 skelanim_init_skeleton_full(Obj88F1C *arg0, s32 arg1, Hdr88F1C *arg2) {
 }
 
 void skelanim_reset_bone_poses(Obj_u5 *arg0) {
-    extern Mat32 D_800e9028;
-    extern Mat3x3 D_800e9048;
+    extern Mat32 k_gte_identity_mtx;
+    extern Mat3x3 k_gte_identity_rot3x3;
 
     u8 stack_pad[272];
     s32 cnt;
@@ -810,16 +810,16 @@ void skelanim_reset_bone_poses(Obj_u5 *arg0) {
     p->f12C = (s32)arg0;
     arg0->f1D8 = 0;
     arg0->f1DC = 0;
-    arg0->f1B8 = D_800e9028;
+    arg0->f1B8 = k_gte_identity_mtx;
     arg0->f70 = &arg0->f1B8;
 
     while (--cnt != -1) {
         s16 *dst;
         s16 *src;
-        p->f38 = D_800e9028;
+        p->f38 = k_gte_identity_mtx;
         dst = &p->m[0][0];
         i = 2;
-        src = &D_800e9048.m[0][0];
+        src = &k_gte_identity_rot3x3.m[0][0];
         do {
             s16 *d = dst;
             s16 *s;
@@ -852,8 +852,8 @@ void skelanim_reset_bone_poses(Obj_u5 *arg0) {
 }
 
 void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
-    extern MATRIX D_800e9028;
-    extern u16 D_800e9048[3][3];
+    extern MATRIX k_gte_identity_mtx;
+    extern u16 k_gte_identity_rot3x3[3][3];
 
     u8 pad_stack[0x110];
     s32 i, j, k;
@@ -878,16 +878,16 @@ void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
     part->f12C = arg0;
     arg0->f1D8 = 0;
     arg0->f1DC = 0;
-    arg0->mat = D_800e9028;
+    arg0->mat = k_gte_identity_mtx;
     arg0->f70 = &arg0->mat;
     tree_base = tree;
     while (--n_parts != -1) {
         u16 *dst_row;
         u16 *src_row;
-        part->mat = D_800e9028;
+        part->mat = k_gte_identity_mtx;
         dst_row = &part->m[0][0];
         i = 2;
-        src_row = &D_800e9048[0][0];
+        src_row = &k_gte_identity_rot3x3[0][0];
         do {
             u16 *dst_p = dst_row;
             u16 *src_p;
@@ -929,7 +929,7 @@ void skelanim_rebuild_hierarchy(Obj8940c *arg0, Arg1_8940c *arg1) {
             tree++;
             n_tree--;
         } else {
-            part->f64 = &D_800e9028;
+            part->f64 = &k_gte_identity_mtx;
             part->f12C = 0;
         }
         part++;
@@ -983,14 +983,14 @@ void skelanim_update_bones_nodraw(M2cAutoStruct_func_80089730_arg0 *arg0) {
 
 void skelanim_step_detached_limb(Obj897d4 *arg0, MATRIX *arg1) {
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     MATRIX m1;
     SVECTOR sv;
     MATRIX m2;
     MATRIX m3;
     MATRIX m4;
-    u32 *gptr = D_800c76b0.f18288;
+    u32 *gptr = g_game_state.f18288;
     s32 floor_y;
 
     if (arg0->state == 0) {
@@ -1082,7 +1082,7 @@ void skelanim_step_flying_part(Arg_89a98 *arg0) {
 }
 
 void skelanim_countdown_detach_part(Arg89b7c *arg0) {
-    extern G800c76b0 D_800c76b0;
+    extern G800c76b0 g_game_state;
 
     if (arg0->f136 & 0x7FFF) {
         arg0->f136--;
@@ -1090,7 +1090,7 @@ void skelanim_countdown_detach_part(Arg89b7c *arg0) {
         arg0->f132 += arg0->f135;
         if (arg0->f136 == 0x8000) {
             s32 flags = arg0->f00;
-            if (D_800c76b0.f21962 & 8) {
+            if (g_game_state.f21962 & 8) {
                 flags |= 0x1062;
             }
             arg0->f00 = flags;
@@ -1100,7 +1100,7 @@ void skelanim_countdown_detach_part(Arg89b7c *arg0) {
             arg0->f2a = 0;
             arg0->f111 = 0x1E;
             arg0->f2e = 0;
-            arg0->f30 = D_800c76b0.f18288->f66;
+            arg0->f30 = g_game_state.f18288->f66;
             arg0->f32 = 0x400;
         }
     }
@@ -1146,7 +1146,7 @@ void skelanim_step_euler_keyframe(S89d54 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
 s32 skelanim_unpack_blend_euler(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
     extern void gte_rot_matrix_yxz(void *, void *);
 
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     u8 pad_stack[0x40];
     Actor89 *actor;
@@ -1161,7 +1161,7 @@ s32 skelanim_unpack_blend_euler(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
     u32 max_frame;
     u32 cur_frame;
 
-    actor = D_800c76b0.unk18288;
+    actor = g_game_state.unk18288;
     {
         u32 off = (arg0->unk4 >> 18) * (*arg2 & 0xFFF);
         p = (u32 *)((u8 *)arg0 + arg0->unk0);
@@ -1182,13 +1182,13 @@ s32 skelanim_unpack_blend_euler(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
         s32 x0;
         weight = (arg3 & 0xFFFF) * lerp_cnt;
         x0 = part->unk28;
-        D_8012bd70[0] = x0;
-        D_8012bd70[1] = part->unk2A;
-        D_8012bd70[2] = part->unk2C;
+        g_skelanim_blend_rot_tmp[0] = x0;
+        g_skelanim_blend_rot_tmp[1] = part->unk2A;
+        g_skelanim_blend_rot_tmp[2] = part->unk2C;
         inv_w = 0x1000 - weight;
         part->unk1C = (part->unk1C * inv_w + x0 * weight) >> 12;
-        part->unk20 = (part->unk20 * inv_w + D_8012bd70[1] * weight) >> 12;
-        part->unk24 = (part->unk24 * inv_w + D_8012bd70[2] * weight) >> 12;
+        part->unk20 = (part->unk20 * inv_w + g_skelanim_blend_rot_tmp[1] * weight) >> 12;
+        part->unk24 = (part->unk24 * inv_w + g_skelanim_blend_rot_tmp[2] * weight) >> 12;
     }
     p += 3;
     part->unk28 = (s16)part->unk1C;
@@ -1312,7 +1312,7 @@ L_rot:
 s32 skelanim_unpack_masked_bones(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
     extern void gte_rot_matrix_yxz(void *, void *);
 
-    extern GlobalC76B0_u1 D_800c76b0;
+    extern GlobalC76B0_u1 g_game_state;
 
     u32 hdr;
     s32 blend_flag;
@@ -1345,7 +1345,7 @@ s32 skelanim_unpack_masked_bones(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
         tbl = arg2 + hdr;
     }
     entry = (u32 *)(tbl + frame_idx * 4);
-    obj = D_800c76b0.f18288;
+    obj = g_game_state.f18288;
     blend_flag = arg0->f2;
     root_idx = arg0->f3;
     mask = arg0->f4;
@@ -1580,7 +1580,7 @@ void skelanim_step_mtx_keyframe(S8a994 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
 }
 
 s32 skelanim_unpack_blend_mtx(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
     extern void gte_rot_matrix_yxz(void *, void *);
 
     s32 mat1[8];
@@ -1599,7 +1599,7 @@ s32 skelanim_unpack_blend_mtx(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
     u32 cur_frame;
     u32 b;
 
-    actor = D_800c76b0.unk18288;
+    actor = g_game_state.unk18288;
     {
         u32 off = (arg0->unk4 >> 18) * (*arg2 & 0xFFF);
         p = (u32 *)((u8 *)arg0 + arg0->unk0);
@@ -1618,13 +1618,13 @@ s32 skelanim_unpack_blend_mtx(AnimHdr *arg0, u8 *arg1, u32 *arg2, u32 arg3) {
         s32 x0;
         weight = (arg3 & 0xFFFF) * lerp_cnt;
         x0 = part0->unk28;
-        D_8012bd70[0] = x0;
-        D_8012bd70[1] = part0->unk2A;
-        D_8012bd70[2] = part0->unk2C;
+        g_skelanim_blend_rot_tmp[0] = x0;
+        g_skelanim_blend_rot_tmp[1] = part0->unk2A;
+        g_skelanim_blend_rot_tmp[2] = part0->unk2C;
         inv_w = 0x1000 - weight;
         part0->unk1C = (part0->unk1C * inv_w + x0 * weight) >> 12;
-        part0->unk20 = (part0->unk20 * inv_w + D_8012bd70[1] * weight) >> 12;
-        part0->unk24 = (part0->unk24 * inv_w + D_8012bd70[2] * weight) >> 12;
+        part0->unk20 = (part0->unk20 * inv_w + g_skelanim_blend_rot_tmp[1] * weight) >> 12;
+        part0->unk24 = (part0->unk24 * inv_w + g_skelanim_blend_rot_tmp[2] * weight) >> 12;
     }
     p += 3;
     part0->unk28 = (s16)part0->unk1C;

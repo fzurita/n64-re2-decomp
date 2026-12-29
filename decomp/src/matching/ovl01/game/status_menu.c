@@ -242,21 +242,21 @@ typedef struct {
     s16 f3588;
 } S_bf98;
 
-extern s32 D_8012f530;
-extern s32 D_8012f54c;
-extern s32 D_800e8b58;
-extern s32 D_8012bebc;
-extern u8 D_8012bfa0;
-extern s32 D_800b9ecc;
-extern u16 D_8012bec0[];
-extern s32 D_800e8d98[];
-extern S_1302d0 D_801302d0;
-extern u8 D_8012bf99;
-extern s32 (*D_8012f914[])(void);
-extern s32 D_800c52dc;
-extern u8 D_8013a380;
-extern s32 D_800e1114;
-extern S_fe288 D_800fe288;
+extern s32 g_stat_ui_main_tex;
+extern s32 g_itembox_icon_atlas_tex;
+extern s32 g_inf_ammo_weapon_flags;
+extern s32 g_stat_cheat_inf_ammo_flag;
+extern u8 g_stat_work_equipped_slot;
+extern s32 k_tag_itps;
+extern u16 k_stat_item_icon_rom_ids[];
+extern s32 g_map_visited_room_flags[];
+extern S_1302d0 g_stat_file_meta_tbl;
+extern u8 g_stat_work_substate;
+extern s32 (*k_statmenu_state_handlers[])(void);
+extern s32 g_arena_asset_work_buf;
+extern u8 g_statmenu_action_menu_open;
+extern s32 g_item_equip_flags;
+extern S_fe288 g_msg_work;
 
 extern u32 statcore_find_or_count_empty(s32);
 extern void statcore_shift_inv_two_slots(s32);
@@ -299,61 +299,61 @@ void statmenu_insert_item_and_icon(s32 arg0, s32 arg1, s32 arg2) {
 
 void statmenu_upload_inv_icon(u32 arg0, s32 arg1) {
     extern void prim_load_image_rect(void *, Rect4s *, s32, u32);
-    extern S8c970Glob D_800c76b0;
+    extern S8c970Glob g_game_state;
 
     Rect4s rect;
 
-    if (D_800c76b0.f19a5c & 0x8000) {
+    if (g_game_state.f19a5c & 0x8000) {
         rect.w = 40;
         rect.h = 30;
         rect.x = (arg0 % 3) * 40;
         rect.y = (arg0 / 3) * 30;
-        prim_load_image_rect(&D_8012f530, &rect, arg1, arg0);
+        prim_load_image_rect(&g_stat_ui_main_tex, &rect, arg1, arg0);
     }
 }
 
 void statmenu_upload_box_icon(u32 arg0, u32 arg1, u8 *arg2) {
     extern void prim_load_image_rect(void *, RECT *, void *);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     RECT r;
 
-    if (D_800c76b0.f19A5C & 0x8000) {
+    if (g_game_state.f19A5C & 0x8000) {
         r.w = 40;
         r.h = 30;
         r.x = (arg0 % 3) * 40;
         r.y = (arg0 / 3) * 30;
-        prim_load_image_rect(&D_8012f54c, &r, arg2);
+        prim_load_image_rect(&g_itembox_icon_atlas_tex, &r, arg2);
         if (arg1 - 14 < 6) {
             r.x = ((arg0 + 1) % 3) * 40;
             r.y = ((arg0 + 1) / 3) * 30;
-            prim_load_image_rect(&D_8012f54c, &r, arg2);
-            prim_load_image_rect(&D_8012f54c, &r, arg2 + 0x19320);
+            prim_load_image_rect(&g_itembox_icon_atlas_tex, &r, arg2);
+            prim_load_image_rect(&g_itembox_icon_atlas_tex, &r, arg2 + 0x19320);
         }
     }
 }
 
 void statmenu_copy_inv_icon_tile(u32 arg0, u32 arg1) {
     extern void prim_move_image_rect(void *, RECT *, u32, u32);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     RECT r;
 
-    if (D_800c76b0.f19A5C & 0x8000) {
+    if (g_game_state.f19A5C & 0x8000) {
         r.w = 40;
         r.h = 30;
         r.x = (arg0 % 3U) * 40;
         r.y = (arg0 / 3U) * 30;
-        prim_move_image_rect(&D_8012f530, &r, ((arg1 % 3U) * 40) & 0xFFF8, ((arg1 / 3U) * 30) & 0xFFFE);
+        prim_move_image_rect(&g_stat_ui_main_tex, &r, ((arg1 % 3U) * 40) & 0xFFF8, ((arg1 / 3U) * 30) & 0xFFFE);
     }
 }
 
 void statmenu_clear_inv_icon_tile(u32 arg0) {
     extern void prim_move_image_rect(void *, Rect8cc1c *, u32, u32);
-    extern G800c76b0 D_800c76b0;
+    extern G800c76b0 g_game_state;
 
     Rect8cc1c r;
-    if (D_800c76b0.f19a5c & 0x8000) {
+    if (g_game_state.f19a5c & 0x8000) {
         r.x = 0x50;
         r.y = 0;
         r.w = 0x28;
@@ -361,7 +361,7 @@ void statmenu_clear_inv_icon_tile(u32 arg0) {
         {
             u32 x = ((arg0 % 3) * 0x28) & 0xFFF8;
             u32 y = ((arg0 / 3) * 0x1E) & 0xFFFE;
-            prim_move_image_rect(&D_8012f530, &r, x, y);
+            prim_move_image_rect(&g_stat_ui_main_tex, &r, x, y);
         }
     }
 }
@@ -376,38 +376,38 @@ void statmenu_vram_clear_stub(s32 arg0) {
 
 s32 statmenu_has_weapon_ammo(s32 arg0) {
     extern s32 bitflag_test(void *, s32);
-    extern GlobalC76B0 D_800c76b0;
-    extern Global12BF98 D_8012bf98;
+    extern GlobalC76B0 g_game_state;
+    extern Global12BF98 g_stat_work;
 
-    if (D_8012bebc != 0) {
+    if (g_stat_cheat_inf_ammo_flag != 0) {
         return 1;
     }
-    if (arg0 == 18 && bitflag_test(&D_800e8b58, 18) != 0) {
-        D_800c76b0.f19A5C |= 0x800000;
+    if (arg0 == 18 && bitflag_test(&g_inf_ammo_weapon_flags, 18) != 0) {
+        g_game_state.f19A5C |= 0x800000;
     }
-    if (arg0 == 15 && D_800c76b0.items[D_8012bf98.f08].f1 == 0xFF) {
-        D_800c76b0.f19A5C |= 0x800000;
+    if (arg0 == 15 && g_game_state.items[g_stat_work.f08].f1 == 0xFF) {
+        g_game_state.f19A5C |= 0x800000;
         return 1;
     }
-    if (arg0 == 17 && D_800c76b0.items[D_8012bf98.f08].f1 == 0xFF) {
-        D_800c76b0.f19A5C |= 0x800000;
+    if (arg0 == 17 && g_game_state.items[g_stat_work.f08].f1 == 0xFF) {
+        g_game_state.f19A5C |= 0x800000;
         return 1;
     }
-    if (D_8012bf98.f08 != 0x80) {
-        if (bitflag_test(&D_800e8b58, arg0) != 0) {
+    if (g_stat_work.f08 != 0x80) {
+        if (bitflag_test(&g_inf_ammo_weapon_flags, arg0) != 0) {
             return 1;
         }
     }
     if (arg0 == 14) {
-        if (D_8012bf98.f08 != 0x80) {
-            if (D_800c76b0.items[D_8012bf98.f08].f1 >= 5) {
+        if (g_stat_work.f08 != 0x80) {
+            if (g_game_state.items[g_stat_work.f08].f1 >= 5) {
                 return 1;
             }
         }
         return 0;
     }
-    if (D_8012bf98.f08 != 0x80) {
-        if (D_800c76b0.items[D_8012bf98.f08].f1 != 0) {
+    if (g_stat_work.f08 != 0x80) {
+        if (g_game_state.items[g_stat_work.f08].f1 != 0) {
             return 1;
         }
     }
@@ -417,22 +417,22 @@ s32 statmenu_has_weapon_ammo(s32 arg0) {
 s32 statmenu_consume_weapon_ammo(s32 arg0, s32 arg1) {
     extern s32 bitflag_test(void *, s32);
     extern void statcore_set_inv_slot_qty(u32, u32);
-    extern GlobalC76B0_u7 D_800c76b0;
-    extern GlobalBF98 D_8012bf98;
+    extern GlobalC76B0_u7 g_game_state;
+    extern GlobalBF98 g_stat_work;
 
-    u32 idx = D_8012bf98.f08;
-    u32 cur = D_800c76b0.f21818[idx].f1;
+    u32 idx = g_stat_work.f08;
+    u32 cur = g_game_state.f21818[idx].f1;
 
-    if (bitflag_test(&D_800e8b58, arg0) != 0) {
+    if (bitflag_test(&g_inf_ammo_weapon_flags, arg0) != 0) {
         return 1;
     }
     if (cur != 0xFF) {
         if (arg0 == 15 || arg0 == 19 || arg0 == 18) {
-            D_8012bf98.f2C++;
-            if (D_8012bf98.f2C < 8) {
+            g_stat_work.f2C++;
+            if (g_stat_work.f2C < 8) {
                 return 1;
             }
-            D_8012bf98.f2C = 0;
+            g_stat_work.f2C = 0;
             if (cur == 0) {
                 return 0;
             }
@@ -440,11 +440,11 @@ s32 statmenu_consume_weapon_ammo(s32 arg0, s32 arg1) {
             statcore_set_inv_slot_qty(idx, cur);
         }
         if (arg0 == 16) {
-            D_8012bf98.f2C++;
-            if (D_8012bf98.f2C < 8) {
+            g_stat_work.f2C++;
+            if (g_stat_work.f2C < 8) {
                 return 1;
             }
-            D_8012bf98.f2C = 0;
+            g_stat_work.f2C = 0;
             if (cur == 0) {
                 return 0;
             }
@@ -469,12 +469,12 @@ s32 statmenu_consume_weapon_ammo(s32 arg0, s32 arg1) {
 }
 
 u32 statmenu_can_reload_equipped(void) {
-    extern G800c76b0_u8 D_800c76b0;
-    extern S8012bf98 D_8012bf98;
-    extern S8012ffa8 D_8012ffa8[];
+    extern G800c76b0_u8 g_game_state;
+    extern S8012bf98 g_stat_work;
+    extern S8012ffa8 g_stat_item_attr_tbl[];
 
-    s32 res = statcore_find_item_slot(*D_8012ffa8[D_800c76b0.items[D_8012bf98.f8].f0].f4);
-    if (D_8012bf98.fa == 0x11) {
+    s32 res = statcore_find_item_slot(*g_stat_item_attr_tbl[g_game_state.items[g_stat_work.f8].f0].f4);
+    if (g_stat_work.fa == 0x11) {
         return 0;
     }
     return ~(u32)res >> 31;
@@ -482,12 +482,12 @@ u32 statmenu_can_reload_equipped(void) {
 
 void statmenu_reload_equipped_weapon(void) {
     extern void statcore_set_inv_slot_qty(s32, s32);
-    extern S_800c76b0_u9 D_800c76b0;
-    extern Item8d090 D_8012ffa8[];
+    extern S_800c76b0_u9 g_game_state;
+    extern Item8d090 g_stat_item_attr_tbl[];
 
-    Item8d090 *tbl = D_8012ffa8;
-    S_800c76b0_u9 *g = &D_800c76b0;
-    Item8d090 *item = &tbl[g->f21818[D_8012bfa0].f0];
+    Item8d090 *tbl = g_stat_item_attr_tbl;
+    S_800c76b0_u9 *g = &g_game_state;
+    Item8d090 *item = &tbl[g->f21818[g_stat_work_equipped_slot].f0];
     u32 amt = item->f0;
     s32 slot = statcore_find_item_slot(*item->f4);
     if (amt < g->f21818[slot].f1) {
@@ -497,20 +497,20 @@ void statmenu_reload_equipped_weapon(void) {
         g->f21818[slot].f0 = 0;
         statcore_compact_inventory();
     }
-    statcore_set_inv_slot_qty(D_8012bfa0, D_800c76b0.f21818[D_8012bfa0].f1 + amt);
+    statcore_set_inv_slot_qty(g_stat_work_equipped_slot, g_game_state.f21818[g_stat_work_equipped_slot].f1 + amt);
 }
 
 void statmenu_calc_combine_cursor_step(s32 arg0) {
-    extern S_800c76b0_u10 D_800c76b0;
-    extern S_8012bf98 D_8012bf98;
+    extern S_800c76b0_u10 g_game_state;
+    extern S_8012bf98 g_stat_work;
 
-    S_8012bf98 *p = &D_8012bf98;
+    S_8012bf98 *p = &g_stat_work;
     u8 flag;
     u32 a, b;
 
     if (arg0 != 0) {
         a = p->fD;
-        flag = D_800c76b0.items[a].f2;
+        flag = g_game_state.items[a].f2;
         if (p->fC & 1) {
             if (flag != 0) {
                 p->f1C = -2;
@@ -532,7 +532,7 @@ void statmenu_calc_combine_cursor_step(s32 arg0) {
         do { a = p->fD; } while (0);
         p->f1D = ((a >> 1) - (b >> 1)) * 3;
     } else {
-        flag = D_800c76b0.items[p->fC].f2;
+        flag = g_game_state.items[p->fC].f2;
         if (p->fC & 1) {
             if (flag != 0) {
                 if (p->fD & 1) {
@@ -574,7 +574,7 @@ s32 statmenu_load_all_item_icons(s32 arg0) {
 
     for (i = 0; i < 0x6A; i++) {
         cur = (cur + 7) & ~7;
-        cur += rom_archive_load_entry(D_8012bec0[i], cur, 0, &D_800b9ecc);
+        cur += rom_archive_load_entry(k_stat_item_icon_rom_ids[i], cur, 0, &k_tag_itps);
     }
     return cur;
 }
@@ -589,60 +589,60 @@ void statmenu_open_fade_in(void) {
     extern void statdraw_render_inv_grid_frame(void);
     extern void statdraw_render_equip_box(void);
     extern void statdraw_render_ecg_monitor(s32);
-    extern GlobalC76B0_u12 D_800c76b0;
-    extern s32 D_800e8ce0[];
-    extern S_12bf98 D_8012bf98;
+    extern GlobalC76B0_u12 g_game_state;
+    extern s32 g_common_flags[];
+    extern S_12bf98 g_stat_work;
 
-    S_12bf98 *m = &D_8012bf98;
+    S_12bf98 *m = &g_stat_work;
 
     m->f00 = 1;
     m->f01 = 3;
     m->f26 = 0;
     m->f27 = 0;
-    if (D_800c76b0.f19A5C >= 0) {
-        if (D_800c76b0.f19A5C & 0x04000000) {
-            D_801302d0.f5C = 2;
-            if (bitflag_test(D_800e8ce0, 0xF) != 0) {
-                D_801302d0.f5C = 3;
+    if (g_game_state.f19A5C >= 0) {
+        if (g_game_state.f19A5C & 0x04000000) {
+            g_stat_file_meta_tbl.f5C = 2;
+            if (bitflag_test(g_common_flags, 0xF) != 0) {
+                g_stat_file_meta_tbl.f5C = 3;
             }
-            if (bitflag_test(D_800e8d98, 0x40) != 0) {
-                D_801302d0.f5C = 5;
+            if (bitflag_test(g_map_visited_room_flags, 0x40) != 0) {
+                g_stat_file_meta_tbl.f5C = 5;
             }
-            if (bitflag_test(D_800e8d98, 0x3C) != 0) {
-                D_801302d0.f5C = 6;
+            if (bitflag_test(g_map_visited_room_flags, 0x3C) != 0) {
+                g_stat_file_meta_tbl.f5C = 6;
             }
-            if (bitflag_test(D_800e8d98, 0x4F) != 0) {
-                D_801302d0.f5C = 8;
+            if (bitflag_test(g_map_visited_room_flags, 0x4F) != 0) {
+                g_stat_file_meta_tbl.f5C = 8;
             }
-            if (bitflag_test(D_800e8d98, 0x5A) != 0) {
-                D_801302d0.f5C = 9;
+            if (bitflag_test(g_map_visited_room_flags, 0x5A) != 0) {
+                g_stat_file_meta_tbl.f5C = 9;
             }
-            if (bitflag_test(D_800e8d98, 0x69) != 0) {
-                D_801302d0.f5C = 11;
+            if (bitflag_test(g_map_visited_room_flags, 0x69) != 0) {
+                g_stat_file_meta_tbl.f5C = 11;
             }
-            if (bitflag_test(D_800e8d98 - 0xC, 0x2B) != 0) {
-                D_801302d0.f5C = 12;
+            if (bitflag_test(g_map_visited_room_flags - 0xC, 0x2B) != 0) {
+                g_stat_file_meta_tbl.f5C = 12;
             }
-            if (bitflag_test(D_800e8d98 - 0x36, 0x24) != 0) {
-                D_801302d0.f5C = 14;
+            if (bitflag_test(g_map_visited_room_flags - 0x36, 0x24) != 0) {
+                g_stat_file_meta_tbl.f5C = 14;
             }
         }
-    } else if (D_800c76b0.f19A5C & 0x04000000) {
-        D_801302d0.f60 = 2;
-        if (bitflag_test(D_800e8ce0, 0) != 0) {
-            D_801302d0.f60 = 4;
+    } else if (g_game_state.f19A5C & 0x04000000) {
+        g_stat_file_meta_tbl.f60 = 2;
+        if (bitflag_test(g_common_flags, 0) != 0) {
+            g_stat_file_meta_tbl.f60 = 4;
         }
-        if (bitflag_test(D_800e8ce0 + 0x2E, 0x40) != 0) {
-            D_801302d0.f60 = 6;
+        if (bitflag_test(g_common_flags + 0x2E, 0x40) != 0) {
+            g_stat_file_meta_tbl.f60 = 6;
         }
-        if (bitflag_test(D_800e8ce0 + 0x2E, 0x4F) != 0) {
-            D_801302d0.f60 = 9;
+        if (bitflag_test(g_common_flags + 0x2E, 0x4F) != 0) {
+            g_stat_file_meta_tbl.f60 = 9;
         }
-        if (bitflag_test(D_800e8ce0 + 0x22, 0x2B) != 0) {
-            D_801302d0.f60 = 10;
+        if (bitflag_test(g_common_flags + 0x22, 0x2B) != 0) {
+            g_stat_file_meta_tbl.f60 = 10;
         }
-        if (bitflag_test(D_800e8ce0 - 8, 0x43) != 0) {
-            D_801302d0.f60 = 14;
+        if (bitflag_test(g_common_flags - 8, 0x43) != 0) {
+            g_stat_file_meta_tbl.f60 = 14;
         }
     }
     fade_start_channel(0x200, -0x1800, 7, 1);
@@ -655,9 +655,9 @@ void statmenu_open_fade_in(void) {
         statdraw_render_ecg_monitor(statcore_get_health_grade());
         statdraw_render_portraits();
         statdraw_render_top_bar();
-        statcore_draw_item_name(0x10, 0xAF, 2, D_800c76b0.f21818[m->f0C].a);
+        statcore_draw_item_name(0x10, 0xAF, 2, g_game_state.f21818[m->f0C].a);
         statdraw_render_all_qty_counts();
-        statdraw_render_primary_cursor(D_800c76b0.f21818[m->f0C].c);
+        statdraw_render_primary_cursor(g_game_state.f21818[m->f0C].c);
     } while (fade_is_channel_done(0) == 0);
     n64_sched_set_audio_pause(1);
 }
@@ -678,20 +678,20 @@ s32 statmenu_update_and_draw(void) {
     statdraw_render_portraits();
     statdraw_render_top_bar();
     statdraw_render_all_qty_counts();
-    return D_8012f914[D_8012bf99]();
+    return k_statmenu_state_handlers[g_stat_work_substate]();
 }
 
 void statmenu_free_file_textures(void) {
-    t64rq_unregister_tex_range(D_800c52dc + 0x44800, D_800c52dc + 0x53E18, 0);
-    D_8012bf99 = 2;
+    t64rq_unregister_tex_range(g_arena_asset_work_buf + 0x44800, g_arena_asset_work_buf + 0x53E18, 0);
+    g_stat_work_substate = 2;
 }
 
 void statmenu_handle_top_bar(void) {
-    extern GlobalC76B0_u15 D_800c76b0;
-    extern Global12BF98_u15 D_8012bf98;
+    extern GlobalC76B0_u15 g_game_state;
+    extern Global12BF98_u15 g_stat_work;
 
-    Global12BF98_u15 *p = &D_8012bf98;
-    GlobalC76B0_u15 *g = &D_800c76b0;
+    Global12BF98_u15 *p = &g_stat_work;
+    GlobalC76B0_u15 *g = &g_game_state;
     s32 prev;
 
     prev = p->f0E;
@@ -736,10 +736,10 @@ void statmenu_handle_top_bar(void) {
         sndmgr_queue_sfx_3d(0x04050000, 0);
         p->f01 = 0;
     }
-    if (D_800c76b0.f18268 & 0x4000) {
-        if (D_8012bf98.f16 == 1) {
+    if (g_game_state.f18268 & 0x4000) {
+        if (g_stat_work.f16 == 1) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            D_8012bf98.f01 = 0;
+            g_stat_work.f01 = 0;
         }
     }
 }
@@ -748,19 +748,19 @@ void statmenu_handle_item_grid(void) {
     extern s32 bitflag_test(void *, s32);
     extern void statcore_draw_item_name(s32, s32, s32, u8);
     extern void statdraw_render_primary_cursor(u8);
-    extern GlobalC76B0_u16 D_800c76b0;
-    extern s32 D_800e8ce0;
-    extern Menu8D D_8012bf98;
+    extern GlobalC76B0_u16 g_game_state;
+    extern s32 g_common_flags;
+    extern Menu8D g_stat_work;
 
-    Menu8D *m = &D_8012bf98;
-    GlobalC76B0_u16 *g = &D_800c76b0;
+    Menu8D *m = &g_stat_work;
+    GlobalC76B0_u16 *g = &g_game_state;
     s32 old_c;
 
     switch (m->f2) {
         case 0:
             old_c = m->fC;
             m->f16 = 1;
-            if (D_800c76b0.f19A3C < 0) {
+            if (g_game_state.f19A3C < 0) {
                 if ((g->f1825C & 0x2000) && (m->fC < g->f21488 - 1)) {
                     if (g->inv[m->fC].flag == 1) {
                         m->fC++;
@@ -803,13 +803,13 @@ void statmenu_handle_item_grid(void) {
             }
             if ((g->f18268 & 0x1000) && g->inv[m->fC].id != 0) {
                 u8 id;
-                D_8013a380 = 0;
+                g_statmenu_action_menu_open = 0;
                 id = g->inv[m->fC].id;
                 if (id < 0x14U) {
                     if (id == 4) {
-                        s32 has = bitflag_test(&D_800e8ce0, 0x7E) != 0;
+                        s32 has = bitflag_test(&g_common_flags, 0x7E) != 0;
                         statdraw_init_action_submenu((has << 1) | 1, 1);
-                        D_8013a380 = 1;
+                        g_statmenu_action_menu_open = 1;
                     } else {
                         statdraw_init_action_submenu(1, 0);
                     }
@@ -823,10 +823,10 @@ void statmenu_handle_item_grid(void) {
             } else if (g->f18268 & 0x2000) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
                 m->f1 = 2;
-            } else if (D_800c76b0.f18268 & 0x4000) {
-                if (D_8012bf98.f16 == 1) {
+            } else if (g_game_state.f18268 & 0x4000) {
+                if (g_stat_work.f16 == 1) {
                     sndmgr_queue_sfx_3d(0x04050000, 0);
-                    D_8012bf98.f1 = 0;
+                    g_stat_work.f1 = 0;
                 }
             }
 case0_end:
@@ -834,8 +834,8 @@ case0_end:
             break;
         case 1:
             m->f16 = 1;
-            if (D_800c76b0.f19A3C < 0) {
-                if (D_8013a380 != 0) {
+            if (g_game_state.f19A3C < 0) {
+                if (g_statmenu_action_menu_open != 0) {
                     if (g->f1825C & 0x4000) {
                         if (m->fF == 0) {
                             m->fF = 3;
@@ -881,18 +881,18 @@ case0_end:
                 m->f3 = 0;
                 sndmgr_queue_sfx_3d(0x04050000, 0);
             }
-            statdraw_render_action_submenu(D_8013a380);
+            statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
         case 2:
-            statdraw_render_action_submenu(D_8013a380);
+            statdraw_render_action_submenu(g_statmenu_action_menu_open);
             switch (m->f3) {
                 case 0: {
                     s32 v;
-                    if (bitflag_test(&D_800e8ce0, 0x7E) != 0) {
-                        bitflag_clear(&D_800e8ce0, 0x7E);
+                    if (bitflag_test(&g_common_flags, 0x7E) != 0) {
+                        bitflag_clear(&g_common_flags, 0x7E);
                         v = 0;
                     } else {
-                        bitflag_set(&D_800e8ce0, 0x7E);
+                        bitflag_set(&g_common_flags, 0x7E);
                         v = 2;
                     }
                     statdraw_init_action_submenu(v | 1, 1);
@@ -918,7 +918,7 @@ case0_end:
                 m->f3 = 0;
             }
             m->f48 -= 0xD;
-            statdraw_render_action_submenu(D_8013a380);
+            statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
         case 4:
             if (m->f3++ >= 4U) {
@@ -926,7 +926,7 @@ case0_end:
                 m->f3 = 0;
             }
             m->f48 += 0xD;
-            statdraw_render_action_submenu(D_8013a380);
+            statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;
     }
     statdraw_render_primary_cursor(g->inv[m->fC].flag);
@@ -934,11 +934,11 @@ case0_end:
 
 void statmenu_handle_use_or_equip(void) {
     extern s32 bitflag_test(void *, u32);
-    extern S_c76b0 D_800c76b0;
-    extern S_bf98 D_8012bf98;
+    extern S_c76b0 g_game_state;
+    extern S_bf98 g_stat_work;
 
-    S_bf98 *bf = &D_8012bf98;
-    S_c76b0 *g = &D_800c76b0;
+    S_bf98 *bf = &g_stat_work;
+    S_c76b0 *g = &g_game_state;
     s16 heal;
 
     bf->f16 = 0;
@@ -1005,7 +1005,7 @@ void statmenu_handle_use_or_equip(void) {
             bf->f4 = 4;
             break;
         do_default:
-            if (bitflag_test(&D_800e1114, g->slots[bf->fC].f0) != 0) {
+            if (bitflag_test(&g_item_equip_flags, g->slots[bf->fC].f0) != 0) {
                 bf->f4 = 3;
             } else {
                 msg_open_dialogue(0x00AF0010, 0xE400, 7, 0);
@@ -1013,7 +1013,7 @@ void statmenu_handle_use_or_equip(void) {
             }
             break;
         case 1:
-            if (!(D_800fe288.fD00C & 0x80)) {
+            if (!(g_msg_work.fD00C & 0x80)) {
                 bf->f2 = 4;
                 bf->f3 = 0;
             }

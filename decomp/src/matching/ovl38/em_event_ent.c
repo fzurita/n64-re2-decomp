@@ -6,15 +6,15 @@ typedef struct {
     u32 f19A60;
 } S_800c76b0;
 
-extern S_800c76b0 D_800c76b0;
-extern void (*ovl38_D_80162050[])();
+extern S_800c76b0 g_game_state;
+extern void (*k_event_ent_main_state_tbl[])();
 
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
 void event_ent_main(void *arg0) {
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
-        ovl38_D_80162050[(*(u8 *)((s8 *)(arg0) + (4)))](arg0);
+    if (!(g_game_state.f19A60 & 0x20000000)) {
+        k_event_ent_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0);
         if ((*(s16 *)((s8 *)(arg0) + (0x270))) == 1) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x03000000;
             (*(s16 *)((s8 *)(arg0) + (0x270))) = 0;

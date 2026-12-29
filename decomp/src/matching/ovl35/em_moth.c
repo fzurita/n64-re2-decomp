@@ -704,32 +704,32 @@ typedef struct {
     u16 h4;
 } Entry35;
 
-extern void (*ovl35_D_80166650[])(Work *, s32, s32);
-extern void (*ovl35_D_80166670[])(void *, s32, s32);
-extern u8 ovl35_D_801666a4[];
-extern u8 ovl35_D_801666ac[];
-extern s32 ovl35_D_801666b4;
-extern s16 ovl35_D_801666c4[];
-extern s32 ovl35_D_801666f4;
-extern u8 ovl35_D_80166700[];
-extern u16 ovl35_D_801666e4[];
-extern s32 ovl35_D_80166704;
-extern u8 ovl35_D_80166710[];
-extern s32 ovl35_D_80166718;
-extern void (*ovl35_D_80166724[])(void *, s32, s32);
-extern s32 ovl35_D_80166734[];
-extern u8 ovl35_D_80166780[];
-extern u8 ovl35_D_80166794[];
-extern s32 ovl35_D_801667a8;
-extern void (*ovl35_D_801667b8[])(void *, s32, s32);
-extern s32 ovl35_D_801667c8[];
-extern s32 ovl35_D_801667d4;
-extern s32 ovl35_D_801667e4[];
-extern s32 ovl35_D_8016683c;
-extern u8 ovl35_D_80166848[];
-extern s32 ovl35_D_8016684c;
-extern s32 D_800e9028;
-extern s16 ovl35_D_801668ac[];
+extern void (*k_moth_main_state_tbl[])(Work *, s32, s32);
+extern void (*k_moth_ai_state_tbl[])(void *, s32, s32);
+extern u8 k_moth_far_action_tbl[];
+extern u8 k_moth_close_action_tbl[];
+extern s32 k_moth_swoop_state_tbl;
+extern s16 k_moth_takeoff_param_tbl[];
+extern s32 k_moth_grab_state_tbl;
+extern u8 k_moth_grab_drain_part_tbl[];
+extern u16 k_moth_crawl_wobble_pitch_tbl[];
+extern s32 k_moth_wall_perch_state_tbl;
+extern u8 k_moth_wall_perch_jitter_tbl[];
+extern s32 k_moth_wall_ambush_state_tbl;
+extern void (*k_moth_arc_fly_state_tbl[])(void *, s32, s32);
+extern s32 k_moth_damage_weapon_tbl[];
+extern u8 k_moth_weapon_fx_id_tbl[];
+extern u8 k_moth_weapon_wing_fx_tbl[];
+extern s32 k_moth_knockdown_state_tbl;
+extern void (*k_moth_flame_dmg_state_tbl[])(void *, s32, s32);
+extern s32 k_moth_scorch_tint_tbl[];
+extern s32 k_moth_flamethrower_state_tbl;
+extern s32 k_moth_death_weapon_tbl[];
+extern s32 k_moth_death_flame_state_tbl;
+extern u8 k_moth_pl_grab_fx_part_tbl[];
+extern s32 k_moth_wing_state_tbl;
+extern s32 k_gte_identity_mtx;
+extern s16 k_moth_wing_fx_ofs_tbl[];
 
 extern void col_resolve_actor_all(Work *);
 extern void col_check_actor_bg(Work *, s32);
@@ -763,11 +763,11 @@ void moth_set_hitbox_mode(void *arg0, s32 arg1);
 
 void moth_main(Work *arg0) {
     extern s32 actor_rand_u8(void);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     SubWork *sub = &arg0->sub;
 
-    if (D_800c76b0.f19A60 & 0x20000000) {
+    if (g_game_state.f19A60 & 0x20000000) {
         return;
     }
     if (arg0->f26F & 0x7F) {
@@ -778,7 +778,7 @@ void moth_main(Work *arg0) {
     if (sub->f1A != 0) {
         sub->f1A--;
     }
-    ovl35_D_80166650[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+    k_moth_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
     moth_update_wings(arg0);
     if (sub->f1B != 0) {
         u8 r = actor_rand_u8() & 3;
@@ -798,8 +798,8 @@ void moth_main(Work *arg0) {
 
 void moth_init(Work_u1 *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_euler_keyframe(Work_u1 *, s32, s32, s32);
-    extern GState_u1 D_800c76b0;
-    extern s32 D_800e1130;
+    extern GState_u1 g_game_state;
+    extern s32 g_player_actor;
 
     u32 i;
     s16 hp;
@@ -818,7 +818,7 @@ void moth_init(Work_u1 *arg0, s32 arg1, s32 arg2) {
     arg0->f1E2 = 0;
     arg0->f1E4 = 0;
     hp = 0xFA;
-    if (D_800c76b0.f19A3C & 0x20) {
+    if (g_game_state.f19A3C & 0x20) {
         hp = 0xC8;
     }
     third = hp / 3;
@@ -828,7 +828,7 @@ void moth_init(Work_u1 *arg0, s32 arg1, s32 arg2) {
     arg0->f1EE = third;
     arg0->f1ED = third;
     shadow_alloc_slot(arg0->f208, 0, 0x057807D0, 0, &arg0->f28);
-    arg0->f250 = &D_800e1130;
+    arg0->f250 = &g_player_actor;
     arg0->f25C = 1;
     p = arg0->f234;
     arg0->f25D = 0;
@@ -868,25 +868,25 @@ void moth_init(Work_u1 *arg0, s32 arg1, s32 arg2) {
         arg0->f1E8 = 0;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     }
-    D_800c76b0.f18340 = moth_player_grabbed_cb;
+    g_game_state.f18340 = moth_player_grabbed_cb;
 }
 
 void moth_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     u8 *temp_s0 = (u8 *)arg0 + 0x2B4;
     moth_select_target(arg0);
     if (temp_s0[0x14] != 0) {
         temp_s0[0x14]--;
     }
-    ovl35_D_80166670[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
+    k_moth_ai_state_tbl[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
     temp_s0[0xC] = *(u8 *)((u8 *)arg0 + 5);
     temp_s0[0xD] = *(u8 *)((u8 *)arg0 + 6);
     temp_s0[0xE] = *(u8 *)((u8 *)arg0 + 7);
     *(u16 *)(temp_s0 + 0x1C) = *(u16 *)((u8 *)arg0 + 0x1E0);
     *(u16 *)(temp_s0 + 0x1E) = *(u16 *)((u8 *)arg0 + 0x1E2);
     *(u16 *)(temp_s0 + 0x20) = *(u16 *)((u8 *)arg0 + 0x1E4);
-    if (D_800c76b0.f19A78 & 0x20) {
+    if (g_game_state.f19A78 & 0x20) {
         temp_s0[0x14] = 0x3C;
     }
 }
@@ -933,7 +933,7 @@ void moth_choose_action(void *arg0, s32 arg1, s32 arg2) {
     }
     if (var_v1 >= 0x2711) {
         (*(s8 *)((s8 *)(temp_s0) + (0xA))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (5))) = ovl35_D_801666a4[actor_rand_u8() & 7];
+        (*(u8 *)((s8 *)(arg0) + (5))) = k_moth_far_action_tbl[actor_rand_u8() & 7];
         if (!((*(u8 *)((s8 *)(temp_s0) + (9))) & 1)) {
             (*(u8 *)((s8 *)(arg0) + (5))) = 9U;
         }
@@ -941,7 +941,7 @@ void moth_choose_action(void *arg0, s32 arg1, s32 arg2) {
         (*(s8 *)((s8 *)(temp_s0) + (0x12))) = 0;
     } else if ((var_v1 >= 0x1771) || ((*(u8 *)((s8 *)(temp_s0) + (0x14))) != 0)) {
         (*(s8 *)((s8 *)(temp_s0) + (0xA))) = 1;
-        (*(u8 *)((s8 *)(arg0) + (5))) = ovl35_D_801666a4[actor_rand_u8() & 7];
+        (*(u8 *)((s8 *)(arg0) + (5))) = k_moth_far_action_tbl[actor_rand_u8() & 7];
         if (!((*(u8 *)((s8 *)(temp_s0) + (9))) & 1)) {
             (*(u8 *)((s8 *)(arg0) + (5))) = 9U;
         }
@@ -951,7 +951,7 @@ void moth_choose_action(void *arg0, s32 arg1, s32 arg2) {
         (*(s8 *)((s8 *)(arg0) + (0x2BE))) = 2;
         (*(u8 *)((s8 *)(arg0) + (5))) = 4U;
         if ((*(u8 *)((s8 *)(temp_s0) + (9))) & 1) {
-            (*(u8 *)((s8 *)(arg0) + (5))) = ovl35_D_801666ac[actor_rand_u8() & 7];
+            (*(u8 *)((s8 *)(arg0) + (5))) = k_moth_close_action_tbl[actor_rand_u8() & 7];
         }
         (*(s8 *)((s8 *)(temp_s0) + (0x13))) = 0;
         (*(s8 *)((s8 *)(temp_s0) + (0x12))) = 1;
@@ -972,7 +972,7 @@ void moth_swoop_dispatch(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_trigger_anim_sfx();
     extern s32 skelanim_step_euler_keyframe();
 
-    ((s32 (*)(void *, s32, s32)) (&ovl35_D_801666b4)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_moth_swoop_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     actor_trigger_anim_sfx(arg0);
 }
@@ -988,7 +988,7 @@ void moth_takeoff_ascend(void *arg0) {
         *(s16 *)((s8 *)arg0 + 0x1E2) = -0x14;
         *(s16 *)((s8 *)arg0 + 0x1E0) = 0;
         *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
-        *(s16 *)((s8 *)arg0 + 0x1F4) = ovl35_D_801666c4[s1 + 2];
+        *(s16 *)((s8 *)arg0 + 0x1F4) = k_moth_takeoff_param_tbl[s1 + 2];
         *(u16 *)((s8 *)arg0 + 0x2DA) = *(u16 *)((s8 *)arg0 + 0x2A);
         *(u16 *)((s8 *)arg0 + 0x2DC) = *(u16 *)((s8 *)arg0 + 0x32);
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x01000700;
@@ -999,8 +999,8 @@ void moth_takeoff_ascend(void *arg0) {
     }
     *(s16 *)((s8 *)arg0 + 0x1E2) -= 0x14;
     *(s32 *)((s8 *)arg0 + 0x2C) += (*(s16 *)((s8 *)arg0 + 0x1E2) >> 4) - 0x36;
-    if (*(s16 *)((s8 *)arg0 + 0x1E2) < ovl35_D_801666c4[s1 + 1]) {
-        s16 spd = ovl35_D_801666c4[s2 * 4];
+    if (*(s16 *)((s8 *)arg0 + 0x1E2) < k_moth_takeoff_param_tbl[s1 + 1]) {
+        s16 spd = k_moth_takeoff_param_tbl[s2 * 4];
         *(s16 *)((s8 *)arg0 + 6) = 0x100;
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x04000700;
         *(s16 *)((s8 *)arg0 + 0x1E0) = spd;
@@ -1021,16 +1021,16 @@ void moth_swoop_glide(Work_u9 *arg0) {
     extern void actor_apply_local_vel_yz(void *, s32, s32);
     extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
-    extern S_800c76b0 D_800c76b0;
-    extern Work_u9 D_800e1130;
+    extern S_800c76b0 g_game_state;
+    extern Work_u9 g_player_actor;
 
     Work_u9 *pl;
     s32 v;
 
     if (arg0->f2B4 != 0) {
-        pl = D_800c76b0.f19D3C;
+        pl = g_game_state.f19D3C;
     } else {
-        pl = &D_800e1130;
+        pl = &g_player_actor;
     }
     if (arg0->f207 == 0 && arg0->f2C7 != 0) {
         arg0->f66 += actor_calc_turn_step_xz(arg0, pl->f28, pl->f30, 4);
@@ -1100,7 +1100,7 @@ void moth_land_touchdown(void *arg0) {
 
 void moth_land_recover(void *arg0) {
     extern s32 actor_rand_u8();
-    extern S_800c76b0_u11 D_800c76b0;
+    extern S_800c76b0_u11 g_game_state;
 
     if (*(u8 *)((u8 *)arg0 + 7) == 0) {
         *(u8 *)((u8 *)arg0 + 7) = 1;
@@ -1108,7 +1108,7 @@ void moth_land_recover(void *arg0) {
     }
     if (--(*(s16 *)((u8 *)arg0 + 0x1F4)) == 0) {
         *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
-        if (D_800c76b0.f19C72 < 0) {
+        if (g_game_state.f19C72 < 0) {
             *(s32 *)((u8 *)arg0 + 4) = 0x01090000;
         }
     }
@@ -1116,13 +1116,13 @@ void moth_land_recover(void *arg0) {
 }
 
 void moth_grab_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl35_D_801666f4)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_grab_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void moth_grab_start(Work_u13 *arg0) {
     extern u8 actor_same_facing_hemi(Work_u13 *, Work_u13 *);
 
-    extern Work_u13 D_800e1130;
+    extern Work_u13 g_player_actor;
 
     s32 dist;
     s32 sub;
@@ -1130,18 +1130,18 @@ void moth_grab_start(Work_u13 *arg0) {
     *(s16 *)((u8 *)arg0 + 6) = 0x100;
     arg0->flags |= 2;
     arg0->f26F |= 0x80;
-    D_800e1130.f250 = arg0;
-    D_800e1130.f224 = arg0->f224;
-    D_800e1130.f04 = 0x05000000;
-    D_800e1130.f228 = arg0->f228;
-    D_800e1130.f26F |= 0x80;
+    g_player_actor.f250 = arg0;
+    g_player_actor.f224 = arg0->f224;
+    g_player_actor.f04 = 0x05000000;
+    g_player_actor.f228 = arg0->f228;
+    g_player_actor.f26F |= 0x80;
     arg0->f1E8 = 0x09000F00;
     if (arg0->f2B4 != 0) {
         dist = arg0->f290 & 0x3FFFFFFF;
     } else {
         dist = arg0->f28C;
     }
-    if (actor_same_facing_hemi(arg0, &D_800e1130)) {
+    if (actor_same_facing_hemi(arg0, &g_player_actor)) {
         sub = 500;
     } else {
         sub = 1000;
@@ -1159,7 +1159,7 @@ void moth_grab_latch_drain(Work_u14 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void actor_trigger_anim_sfx(Work_u14 *);
     extern s32 skelanim_step_euler_keyframe(Work_u14 *, s32, s32, s32);
-    extern GState_u14 D_800c76b0;
+    extern GState_u14 g_game_state;
 
     if (arg0->f04.b.b3 == 0) {
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
@@ -1169,10 +1169,10 @@ void moth_grab_latch_drain(Work_u14 *arg0, s32 arg1, s32 arg2) {
             arg0->f206 = 0;
             arg0->f1E8 = 0x0A000000;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-            D_800c76b0.f19A86 = 1;
+            g_game_state.f19A86 = 1;
         }
         actor_apply_local_vel_xz(arg0, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x18);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x18);
         if (!(arg0->f2BD & 1)) {
             arg0->f2C -= 0x37;
         }
@@ -1181,11 +1181,11 @@ void moth_grab_latch_drain(Work_u14 *arg0, s32 arg1, s32 arg2) {
     arg0->f1F4 -= actor_check_struggle_input();
     if (arg0->f1F4 <= 0 || arg0->f207 <= 0) {
         arg0->f04.h.h2 = 0x200;
-        D_800c76b0.f19A85 = 3;
+        g_game_state.f19A85 = 3;
         return;
     }
     if (!(actor_rand_u8() & 7)) {
-        moth_spawn_part_fx(arg0, ovl35_D_80166700[actor_rand_u8() & 3], 2);
+        moth_spawn_part_fx(arg0, k_moth_grab_drain_part_tbl[actor_rand_u8() & 3], 2);
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     actor_trigger_anim_sfx(arg0);
@@ -1200,7 +1200,7 @@ void moth_grab_latch_drain(Work_u14 *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_grab_release_fall(Work_u15 *arg0, s32 arg1, s32 arg2) {
-    extern GState_u15 D_800c76b0;
+    extern GState_u15 g_game_state;
     extern void actor_apply_local_vel_yz(Work_u15 *, s32, s32);
     extern s32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u15 *);
@@ -1227,7 +1227,7 @@ void moth_grab_release_fall(Work_u15 *arg0, s32 arg1, s32 arg2) {
                 arg0->f2BC = 0;
                 arg0->f00 &= ~2;
                 sndmgr_queue_actor_sfx(7, arg0);
-                D_800c76b0.f19A78 &= ~0x20;
+                g_game_state.f19A78 &= ~0x20;
                 if (arg0->f2BD & 1) {
                     arg0->f04.b.f1 = 1;
                     arg0->f2C8 = 0x78;
@@ -1258,16 +1258,16 @@ void moth_turn_in_place(Work_u16 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void actor_trigger_anim_sfx(Work_u16 *);
     extern void skelanim_step_euler_keyframe(Work_u16 *, s32, s32, s32);
-    extern GState_u16 D_800c76b0;
-    extern Work_u16 D_800e1130;
+    extern GState_u16 g_game_state;
+    extern Work_u16 g_player_actor;
 
     Work_u16 *target;
     s16 turn;
 
     if (arg0->f2B4 != 0) {
-        target = D_800c76b0.f19D3C;
+        target = g_game_state.f19D3C;
     } else {
-        target = &D_800e1130;
+        target = &g_player_actor;
     }
     turn = actor_calc_turn_step_xz(arg0, target->f28, target->f30, 0x30);
     if (target->f1F2 < 0) {
@@ -1285,7 +1285,7 @@ void moth_turn_in_place(Work_u16 *arg0, s32 arg1, s32 arg2) {
         arg0->f1E8 = 0x03000F00;
     case 2:
         arg0->f66 += arg0->f2BF;
-        arg0->f64 = ovl35_D_801666e4[arg0->f1F4 & 7];
+        arg0->f64 = k_moth_crawl_wobble_pitch_tbl[arg0->f1F4 & 7];
         if (--arg0->f1F4 == 0) {
             arg0->f06.b.b0 = 3;
         }
@@ -1302,7 +1302,7 @@ void moth_turn_in_place(Work_u16 *arg0, s32 arg1, s32 arg2) {
         break;
     }
     if (--arg0->f1F6 == 0 || turn == 0) {
-        if ((arg0->f2BD & 1) && D_800c76b0.f19C72 >= 0) {
+        if ((arg0->f2BD & 1) && g_game_state.f19C72 >= 0) {
             arg0->f05 = 0xB;
         } else {
             arg0->f05 = 9;
@@ -1325,9 +1325,9 @@ void moth_crawl_step(Obj_ovl35_8016304c *arg0, s32 arg1, s32 arg2) {
 
     extern void actor_apply_local_vel_xz(void *, s32);
     extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-    extern StructE1130 D_800e1130;
+    extern StructE1130 g_player_actor;
 
-    StructE1130 *e1130 = &D_800e1130;
+    StructE1130 *e1130 = &g_player_actor;
     Sub2B4 *sub = &arg0->sub;
     s32 v;
     s32 cur;
@@ -1339,7 +1339,7 @@ void moth_crawl_step(Obj_ovl35_8016304c *arg0, s32 arg1, s32 arg2) {
     { s32 res;
     if (e1130->f1F2 >= 0) res = cur + (s16)v; else res = cur - (s16)v;
     arg0->f66 = res; }
-    arg0->f64 = ovl35_D_801666e4[(arg0->f1F4 & 0xE) >> 1];
+    arg0->f64 = k_moth_crawl_wobble_pitch_tbl[(arg0->f1F4 & 0xE) >> 1];
     spd = (sub->f9 & 1) ? 0x32 : 0x4B;
     arg0->f1E0 = spd;
     if (!(*arg0->f214 & 0x10000)) {
@@ -1399,8 +1399,8 @@ void moth_crawl_approach(Work_u1_2 *arg0, s32 arg1, s32 arg2) {
 
 void moth_turn_toward_wall(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
-    extern GlobalC76B0 D_800c76b0;
-    extern s32 D_800e1130;
+    extern GlobalC76B0 g_game_state;
+    extern s32 g_player_actor;
 
     void *a3;
     s32 v0;
@@ -1409,9 +1409,9 @@ void moth_turn_toward_wall(void *arg0, s32 arg1, s32 arg2) {
     u8 idx;
 
     if (*(u8 *)((s8 *)arg0 + 0x2B4) != 0) {
-        a3 = D_800c76b0.unk_19D3C;
+        a3 = g_game_state.unk_19D3C;
     } else {
-        a3 = &D_800e1130;
+        a3 = &g_player_actor;
     }
     if (*(u8 *)((s8 *)arg0 + 6) == 0) {
         *(u8 *)((s8 *)arg0 + 6) = 1;
@@ -1441,7 +1441,7 @@ void moth_turn_toward_wall(void *arg0, s32 arg1, s32 arg2) {
     }
     *(u16 *)((s8 *)arg0 + 0x66) += *(s8 *)((s8 *)arg0 + 0x206);
     idx = (*(u8 *)((s8 *)arg0 + 0x207))++;
-    *(u16 *)((s8 *)arg0 + 0x64) = ovl35_D_801666e4[idx & 7];
+    *(u16 *)((s8 *)arg0 + 0x64) = k_moth_crawl_wobble_pitch_tbl[idx & 7];
     if ((*(s16 *)((s8 *)arg0 + 0x1F6) -= 0x30) <= 0) {
         *(s8 *)((s8 *)arg0 + 0x2C4) = 1;
         *(s8 *)((s8 *)arg0 + 5) = 0xB;
@@ -1453,7 +1453,7 @@ void moth_turn_toward_wall(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_wall_perch_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl35_D_80166704)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_wall_perch_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 s32 moth_wall_perch_cling(s32 arg0, s32 arg1, s32 arg2) {
@@ -1494,7 +1494,7 @@ void moth_wall_perch_wait(void *arg0, s32 arg1, s32 arg2) {
     if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         r = actor_rand_u8();
-        t = ovl35_D_80166710[r & 7];
+        t = k_moth_wall_perch_jitter_tbl[r & 7];
         (*(u8 *)((s8 *)(arg0) + (0x2C3))) = 0U;
         (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) ((s8) t + 0x96);
     }
@@ -1639,8 +1639,8 @@ void moth_crawl_pursue(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void actor_trigger_anim_sfx(EnemyWork *);
     extern void skelanim_step_euler_keyframe(EnemyWork *, s32, s32, s32);
-    extern GState_u1_2 D_800c76b0;
-    extern PlayerWork D_800e1130;
+    extern GState_u1_2 g_game_state;
+    extern PlayerWork g_player_actor;
 
     SubWork_u1 *sub;
     PlayerWork *pl;
@@ -1648,7 +1648,7 @@ void moth_crawl_pursue(EnemyWork *arg0, s32 arg1, s32 arg2) {
     s32 turn;
 
     sub = &arg0->sub;
-    pl = &D_800e1130;
+    pl = &g_player_actor;
     if (sub->f00 != 0) {
         dist = arg0->f290 & 0x3FFFFFFF;
     } else {
@@ -1669,7 +1669,7 @@ void moth_crawl_pursue(EnemyWork *arg0, s32 arg1, s32 arg2) {
         case 1:
             blk_path_update_enemy_route(arg0, pl->f28, 0, 0);
             arg0->f66 += turn;
-            arg0->f64 = ovl35_D_801666e4[(arg0->f1F4 >> 1) & 7];
+            arg0->f64 = k_moth_crawl_wobble_pitch_tbl[(arg0->f1F4 >> 1) & 7];
             arg0->f1E0 = 75;
             if (!(*arg0->f214 & 0x10000)) {
                 arg0->f1E0 = 37;
@@ -1694,13 +1694,13 @@ void moth_crawl_pursue(EnemyWork *arg0, s32 arg1, s32 arg2) {
             }
             break;
     }
-    if (sub->f14 == 0 && !(D_800c76b0.f19A78 & 0x20)) {
+    if (sub->f14 == 0 && !(g_game_state.f19A78 & 0x20)) {
         if (moth_check_target_in_cone(arg0, 0, 0x73A, 0x180) != 0) {
             arg0->f26F |= 0x80;
             pl->f26F |= 0x80;
             arg0->f05 = 3;
             arg0->state.half = 0;
-            D_800c76b0.f19A78 |= 0x20;
+            g_game_state.f19A78 |= 0x20;
         }
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1708,7 +1708,7 @@ void moth_crawl_pursue(EnemyWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_wall_ambush_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl35_D_80166718)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_wall_ambush_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 s32 moth_wall_ambush_setup(s32 arg0, s32 arg1, s32 arg2) {
@@ -1744,7 +1744,7 @@ void moth_arc_fly_dispatch(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_trigger_anim_sfx();
     extern s32 skelanim_step_euler_keyframe();
 
-    ovl35_D_80166724[*(u8 *)((s8 *)(arg0) + 6)](arg0, arg1, arg2);
+    k_moth_arc_fly_state_tbl[*(u8 *)((s8 *)(arg0) + 6)](arg0, arg1, arg2);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
     actor_trigger_anim_sfx(arg0);
 }
@@ -1753,16 +1753,16 @@ void moth_arc_fly_glide(Work_u12 *arg0) {
     extern void actor_apply_local_vel_yz(Work_u12 *, s32, s32);
     extern s16 actor_calc_turn_step_xz(Work_u12 *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
-    extern GState_u12 D_800c76b0;
-    extern Work_u12 D_800e1130;
+    extern GState_u12 g_game_state;
+    extern Work_u12 g_player_actor;
 
     Work_u12 *target;
     s32 vy;
 
     if (arg0->f2B4 != 0) {
-        target = D_800c76b0.f19D3C;
+        target = g_game_state.f19D3C;
     } else {
-        target = &D_800e1130;
+        target = &g_player_actor;
     }
     if (arg0->f207 == 0 && arg0->f2C7 != 0) {
         arg0->f66 += actor_calc_turn_step_xz(arg0, target->f28, target->f30, 4);
@@ -1832,7 +1832,7 @@ void moth_arc_fly_recover(void *arg0) {
     extern s32 actor_apply_local_vel_xz();
     extern s32 actor_rand_u8();
     extern s32 actor_trigger_anim_sfx();
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     s32 var_a2;
     s32 dx;
@@ -1882,7 +1882,7 @@ void moth_arc_fly_recover(void *arg0) {
     case 2:
         if (--(*(s16 *)((u8 *)arg0 + 0x1F4)) == 0) {
             *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
-            if (D_800c76b0.f19C72 < 0) {
+            if (g_game_state.f19C72 < 0) {
                 *(s32 *)((u8 *)arg0 + 4) = 0x01090000;
             }
         }
@@ -1930,7 +1930,7 @@ void moth_crawl_chase_long(void *arg0, s32 arg1, s32 arg2) {
 
 void moth_damage_dispatch(void *arg0) {
     (*(s16 *)((s8 *)(arg0) + (0x64))) = 0;
-    ((s32 (*)()) (ovl35_D_80166734)[(*(u8 *)((s8 *)(arg0) + (5))) - 1])();
+    ((s32 (*)()) (k_moth_damage_weapon_tbl)[(*(u8 *)((s8 *)(arg0) + (5))) - 1])();
 }
 
 void moth_damage_light(void *arg0, s32 arg1, s32 arg2) {
@@ -1939,11 +1939,11 @@ void moth_damage_light(void *arg0, s32 arg1, s32 arg2) {
     u8 val;
     u8 *p = (u8 *)arg0 + 0x2B4;
 
-    val = ovl35_D_80166794[*(u8 *)((u8 *)arg0 + 5) - 1];
+    val = k_moth_weapon_wing_fx_tbl[*(u8 *)((u8 *)arg0 + 5) - 1];
     if (val != 0 && p[0x11] == 0) {
-        moth_spawn_wing_fx(arg0, ovl35_D_80166780[*(u8 *)((u8 *)arg0 + 5) - 1], val);
+        moth_spawn_wing_fx(arg0, k_moth_weapon_fx_id_tbl[*(u8 *)((u8 *)arg0 + 5) - 1], val);
     } else {
-        moth_spawn_part_fx(arg0, 0, ovl35_D_80166780[*(u8 *)((u8 *)arg0 + 5) - 1]);
+        moth_spawn_part_fx(arg0, 0, k_moth_weapon_fx_id_tbl[*(u8 *)((u8 *)arg0 + 5) - 1]);
     }
     if (p[0x23] == 0) {
         sndmgr_queue_actor_sfx(3, arg0);
@@ -1955,7 +1955,7 @@ void moth_damage_light(void *arg0, s32 arg1, s32 arg2) {
     *(u16 *)((u8 *)arg0 + 0x1E0) = *(u16 *)(p + 0x1C);
     *(u16 *)((u8 *)arg0 + 0x1E2) = *(u16 *)(p + 0x1E);
     *(u16 *)((u8 *)arg0 + 0x1E4) = *(u16 *)(p + 0x20);
-    ovl35_D_80166670[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
+    k_moth_ai_state_tbl[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
     p[0xC] = *(u8 *)((u8 *)arg0 + 5);
     p[0xD] = *(u8 *)((u8 *)arg0 + 6);
     p[0xE] = *(u8 *)((u8 *)arg0 + 7);
@@ -1965,7 +1965,7 @@ void moth_damage_light(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_check_flee_threshold(void *arg0) {
-    extern S_800c76b0_u17 D_800c76b0;
+    extern S_800c76b0_u17 g_game_state;
 
     u32 var_v1;
     u8 *p;
@@ -1975,7 +1975,7 @@ void moth_check_flee_threshold(void *arg0) {
         p[0xF] = 1U;
     }
     var_v1 = 0xFA;
-    if (D_800c76b0.f19A3C & 0x20) {
+    if (g_game_state.f19A3C & 0x20) {
         var_v1 = 0xC8;
     }
     if ((p[0x15] != 0) && (p[0xF] == 0) && (p[9] & 1) && ((u32)(*(s16 *)((s8 *)(arg0) + (0x1F2))) < ((p[0x15] * var_v1) / 3U))) {
@@ -1990,7 +1990,7 @@ void moth_damage_knockdown_dispatch(void *arg0, s32 arg1, s32 arg2) {
     void *temp_s1;
 
     temp_s1 = (unsigned char *)(arg0) + 0x2B4;
-    ((s32 (*)()) (&ovl35_D_801667a8)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_knockdown_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
     if ((*(u8 *)((s8 *)(arg0) + (6))) != 0) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     }
@@ -2031,7 +2031,7 @@ void moth_damage_knockdown_start(void *arg0, s32 arg1, s32 arg2) {
         sndmgr_queue_actor_sfx(3, arg0);
     }
     (*(u8 *)((s8 *)(arg0) + (0x2D7))) = 0U;
-    moth_spawn_part_fx(arg0, 0, ovl35_D_80166780[(*(u8 *)((s8 *)(arg0) + (5))) - 1]);
+    moth_spawn_part_fx(arg0, 0, k_moth_weapon_fx_id_tbl[(*(u8 *)((s8 *)(arg0) + (5))) - 1]);
     moth_damage_fall_setup(arg0, arg1, arg2);
 }
 
@@ -2039,16 +2039,16 @@ void moth_damage_fall_setup(Work_u20 *arg0, s32 arg1, s32 arg2) {
     extern void actor_turn_toward_xz(Work_u20 *, s32, s32, s32);
 
     extern void skelanim_step_euler_keyframe(Work_u20 *, s32, s32, s32);
-    extern GState_u20 D_800c76b0;
-    extern Work_u20 D_800e1130;
+    extern GState_u20 g_game_state;
+    extern Work_u20 g_player_actor;
 
     Work_u20 *target;
     Sub *s;
 
     if (arg0->sub.f00 != 0) {
-        target = D_800c76b0.f19D3C;
+        target = g_game_state.f19D3C;
     } else {
-        target = &D_800e1130;
+        target = &g_player_actor;
     }
     s = &arg0->sub;
     arg0->f1E0 = 0;
@@ -2086,14 +2086,14 @@ void moth_damage_heavy_hit(void *arg0, s32 arg1, s32 arg2) {
         moth_damage_knockdown_start(arg0, arg1, arg2);
         return;
     }
-    ((s32 (*)(void *, s32, s32)) (&ovl35_D_801667a8)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_moth_knockdown_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
 }
 
 void moth_damage_flame_dispatch(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
 
-    ovl35_D_801667b8[(*(u8 *)((s8 *)(arg0) + (6)))](arg0, arg1, arg2);
+    k_moth_flame_dmg_state_tbl[(*(u8 *)((s8 *)(arg0) + (6)))](arg0, arg1, arg2);
     if ((*(u8 *)((s8 *)(arg0) + (6))) != 3) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     }
@@ -2123,7 +2123,7 @@ void moth_damage_flame_scorch(M2cAutoStruct_ovl35_80164a38_arg0 *arg0, s32 arg1,
     if (arg0->f_0x2CB == 0) {
         for (var_a2 = 3; var_a2 < 7U; var_a2++) {
             u8 *p = arg0->f_0x234 + 0x60;
-            (*(s32 *)(p + (var_a2 * 0x178))) = ovl35_D_801667c8[(s8)(arg0->f_0x2CB / 10)];
+            (*(s32 *)(p + (var_a2 * 0x178))) = k_moth_scorch_tint_tbl[(s8)(arg0->f_0x2CB / 10)];
         }
     }
     if (arg0->f_0x2BC == 0) {
@@ -2224,7 +2224,7 @@ void moth_damage_acid_hit(void *arg0, s32 arg1, s32 arg2) {
         moth_damage_knockdown_start(arg0, arg1, arg2);
         return;
     }
-    ((s32 (*)(void *, s32, s32)) (&ovl35_D_801667a8)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_moth_knockdown_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
 }
 
@@ -2236,14 +2236,14 @@ void moth_damage_spark_hit(void *arg0, s32 arg1, s32 arg2) {
         (*(s8 *)((s8 *)(arg0) + (0x2CF))) = 0x14;
         return;
     }
-    ((s32 (*)(void *, s32, s32)) (&ovl35_D_801667a8)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_moth_knockdown_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
 }
 
 void moth_damage_flamethrower_dispatch(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
 
-    ((s32 (*)(void *, s32, s32)) (&ovl35_D_801667d4)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_moth_flamethrower_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
     if ((*(u8 *)((s8 *)(arg0) + (6))) != 3) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     }
@@ -2280,7 +2280,7 @@ void moth_damage_flamethrower_burn(Work_u2 *arg0, s32 arg1, s32 arg2) {
     if (arg0->f2CB == 0) {
         for (i = 3; i < 7; i++) {
             p = (Part_u2 *)((u32)arg0->parts + (u32)(i * sizeof(Part_u2)));
-            p->f60 = ovl35_D_801667c8[(s8)(arg0->f2CB / 10)];
+            p->f60 = k_moth_scorch_tint_tbl[(s8)(arg0->f2CB / 10)];
         }
     }
     if (arg0->f2D7 == 0) {
@@ -2301,20 +2301,20 @@ void moth_damage_flamethrower_burn(Work_u2 *arg0, s32 arg1, s32 arg2) {
 
 void moth_death_dispatch(void *arg0) {
     (*(s16 *)((s8 *)(arg0) + (0x64))) = 0;
-    ((s32 (*)()) (ovl35_D_801667e4)[(*(u8 *)((s8 *)(arg0) + (5))) - 1])();
+    ((s32 (*)()) (k_moth_death_weapon_tbl)[(*(u8 *)((s8 *)(arg0) + (5))) - 1])();
     actor_set_defeated_flag(arg0);
 }
 
 void moth_death_standard_dispatch(void *arg0) {
-    extern s32 ovl35_D_80166830;
+    extern s32 k_moth_death_std_state_tbl;
 
-    ((s32 (*)()) (&ovl35_D_80166830)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_death_std_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void moth_death_start(void *arg0, s32 arg1, s32 arg2) {
     extern f32 sndmgr_queue_actor_sfx();
 
-    moth_spawn_part_fx(arg0, 0, (s32) ovl35_D_80166780[(*(u8 *)((s8 *)(arg0) + (5))) - 1]);
+    moth_spawn_part_fx(arg0, 0, (s32) k_moth_weapon_fx_id_tbl[(*(u8 *)((s8 *)(arg0) + (5))) - 1]);
     sndmgr_queue_actor_sfx(6, arg0);
     if ((*(u8 *)((s8 *)(arg0) + (0x2BC))) == 0) {
         (*(s16 *)((s8 *)(arg0) + (6))) = 0x200;
@@ -2350,8 +2350,8 @@ void moth_death_ground_collapse(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_death_explosive(Work_u3 *arg0, s32 arg1, s32 arg2) {
-    extern GState_u3 D_800c76b0;
-    extern void (*ovl35_D_80166830[])(Work_u3 *, s32, s32);
+    extern GState_u3 g_game_state;
+    extern void (*k_moth_death_std_state_tbl[])(Work_u3 *, s32, s32);
 
     u32 i;
     u32 id = arg0->f05;
@@ -2373,7 +2373,7 @@ void moth_death_explosive(Work_u3 *arg0, s32 arg1, s32 arg2) {
             }
             base = arg0->f234;
             p = &base[2];
-            if (D_800c76b0.f21962 & 8) {
+            if (g_game_state.f21962 & 8) {
                 u16 rot_y;
                 base[2].f00 |= 0x44A;
                 rot_y = arg0->f66;
@@ -2396,11 +2396,11 @@ void moth_death_explosive(Work_u3 *arg0, s32 arg1, s32 arg2) {
         moth_death_start(arg0, arg1, arg2);
         return;
     }
-    ovl35_D_80166830[arg0->f06](arg0, arg1, arg2);
+    k_moth_death_std_state_tbl[arg0->f06](arg0, arg1, arg2);
 }
 
 void moth_death_flame_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl35_D_8016683c)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_moth_death_flame_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void moth_death_flame_char(void *arg0, s32 arg1, s32 arg2) {
@@ -2436,7 +2436,7 @@ void moth_death_flame_char(void *arg0, s32 arg1, s32 arg2) {
 
 void moth_death_acid_melt(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
-    extern void (*ovl35_D_80166830[])(void *, s32, s32);
+    extern void (*k_moth_death_std_state_tbl[])(void *, s32, s32);
 
     u32 i;
     u8 *p;
@@ -2463,7 +2463,7 @@ void moth_death_acid_melt(void *arg0, s32 arg1, s32 arg2) {
         (*(s8 *)(p + 0x135)) = 0x1E;
         moth_death_start(arg0, arg1, arg2);
     } else {
-        ovl35_D_80166830[(*(u8 *)((s8 *)(arg0) + (6)))](arg0, arg1, arg2);
+        k_moth_death_std_state_tbl[(*(u8 *)((s8 *)(arg0) + (6)))](arg0, arg1, arg2);
     }
     if ((*(u8 *)((s8 *)(arg0) + (0x2BD))) != 0) {
         for (i = 3; i < 7; i++) {
@@ -2478,7 +2478,7 @@ void moth_death_acid_melt(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void moth_death_spark_char(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 ovl35_D_80166830;
+    extern s32 k_moth_death_std_state_tbl;
 
     u32 var_a0;
     u8 *p;
@@ -2493,7 +2493,7 @@ void moth_death_spark_char(s32 arg0, s32 arg1, s32 arg2) {
         moth_death_start((void *)arg0, arg1, arg2);
         return;
     }
-    ((void (*)(s32, s32, s32)) (&ovl35_D_80166830)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
+    ((void (*)(s32, s32, s32)) (&k_moth_death_std_state_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])(arg0, arg1, arg2);
 }
 
 void moth_attack_noop(void) {
@@ -2501,12 +2501,12 @@ void moth_attack_noop(void) {
 }
 
 void moth_corpse_idle(M2cAutoStruct_ovl35_80165898_arg0 *arg0) {
-    extern S_800c76b0_u3 D_800c76b0;
+    extern S_800c76b0_u3 g_game_state;
 
     if (arg0->f_0x5 == 0) {
         arg0->f_0x5 = 1U;
         arg0->f_0x0 |= 0x42;
-        D_800c76b0.unk19A78 &= 0xFFDF;
+        g_game_state.unk19A78 &= 0xFFDF;
     }
     moth_corpse_blood_pool(arg0);
 }
@@ -2554,7 +2554,7 @@ void moth_player_grabbed_cb(Work_u9_u3 *arg0, s32 arg1, s32 arg2) {
     case 2:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if ((actor_rand_u8() & 7) == 0) {
-            moth_spawn_part_fx(arg0, ovl35_D_80166848[actor_rand_u8() & 3], 2);
+            moth_spawn_part_fx(arg0, k_moth_pl_grab_fx_part_tbl[actor_rand_u8() & 3], 2);
             pad_rumble_add_small((actor_rand_u8() & 3) + 3, actor_rand_u8() & 3);
             pad_rumble_add_large((actor_rand_u8() & 3) + 2, 250, actor_rand_u8() & 3);
             pad_rumble_add_small((actor_rand_u8() & 3) + 3, (actor_rand_u8() & 3) + 3);
@@ -2611,7 +2611,7 @@ void moth_update_wings(s32 arg0) {
         }
     }
     if (temp_s0[9] & 0x80) {
-        ((s32 (*)(s32, void *)) (&ovl35_D_8016684c)[temp_s0[6]])(arg0, temp_s0);
+        ((s32 (*)(s32, void *)) (&k_moth_wing_state_tbl)[temp_s0[6]])(arg0, temp_s0);
     }
 }
 
@@ -2682,18 +2682,18 @@ void moth_wing_flap_step(s32 arg0, void *arg1) {
 }
 
 s32 *moth_select_target(void *arg0) {
-    extern S_800c76b0_u4_2 D_800c76b0;
-    extern s32 D_800e1130;
+    extern S_800c76b0_u4_2 g_game_state;
+    extern s32 g_player_actor;
 
     s32 *var_a2;
     s32 temp_a1;
 
-    var_a2 = &D_800e1130;
+    var_a2 = &g_player_actor;
     (*(s8 *)((s8 *)(arg0) + (0x2B4))) = 0;
-    if (D_800c76b0.unk19A5C & 0x10000000) {
+    if (g_game_state.unk19A5C & 0x10000000) {
         temp_a1 = (*(s32 *)((s8 *)(arg0) + (0x290)));
         if (((temp_a1 & 0xC0000000) == 0x40000000) && ((u32) (temp_a1 & 0x3FFFFFFF) < (u32) (*(u32 *)((s8 *)(arg0) + (0x28C))))) {
-            var_a2 = D_800c76b0.unk19D3C;
+            var_a2 = g_game_state.unk19D3C;
             (*(s8 *)((s8 *)(arg0) + (0x2B4))) = 1;
         }
     }
@@ -2703,18 +2703,18 @@ s32 *moth_select_target(void *arg0) {
 s32 moth_check_target_in_cone(void *arg0, s32 arg1, s32 arg2, s16 arg3) {
     extern s32 actor_calc_turn_step_xz();
 
-    extern S_800c76b0_u2 D_800c76b0;
-    extern u8 D_800e1130[];
+    extern S_800c76b0_u2 g_game_state;
+    extern u8 g_player_actor[];
 
     u8 *target;
     s32 dist;
     s32 res;
 
     if (arg1 != 0) {
-        target = D_800c76b0.f19D3C;
+        target = g_game_state.f19D3C;
         dist = (*(s32 *)((s8 *)(arg0) + (0x290))) & 0x3FFFFFFF;
     } else {
-        target = D_800e1130;
+        target = g_player_actor;
         dist = (*(s32 *)((s8 *)(arg0) + (0x28C)));
     }
     res = actor_calc_turn_step_xz(arg0, (*(s32 *)(target + 0x28)), (*(s32 *)(target + 0x30)), arg3);
@@ -2735,25 +2735,25 @@ s32 moth_apply_swoop_hit(s32 arg0) {
     extern s32 pl_apply_damage();
     extern f32 sndmgr_queue_actor_sfx();
 
-    extern S_c76b0_u4 D_800c76b0;
-    extern s32 D_800e1130;
+    extern S_c76b0_u4 g_game_state;
+    extern s32 g_player_actor;
 
     if (moth_check_target_in_cone(arg0, 0, 0x73A, 0x180) != 0) {
         sndmgr_queue_actor_sfx(4, arg0);
         if (pl_apply_damage(0x14, 0) != 2) {
-            moth_set_target_damage(0, actor_same_facing_hemi(arg0, (s32)&D_800e1130) & 0xFF);
+            moth_set_target_damage(0, actor_same_facing_hemi(arg0, (s32)&g_player_actor) & 0xFF);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(8, 0xFA, 0);
             return 1;
         }
         moth_set_target_dead(0);
-        D_800c76b0.f19A80 |= 2;
+        g_game_state.f19A80 |= 2;
         return 2;
     }
-    if ((D_800c76b0.f19A5C & 0x10000000) && (moth_check_target_in_cone(arg0, 1, 0x73A, 0x180) != 0)) {
+    if ((g_game_state.f19A5C & 0x10000000) && (moth_check_target_in_cone(arg0, 1, 0x73A, 0x180) != 0)) {
         sndmgr_queue_actor_sfx(4, arg0);
         if (partner_ai_apply_damage(0x14, 0, 0) != 2) {
-            moth_set_target_damage(1, actor_same_facing_hemi(arg0, D_800c76b0.f19D3C) & 0xFF);
+            moth_set_target_damage(1, actor_same_facing_hemi(arg0, g_game_state.f19D3C) & 0xFF);
             return 1;
         }
         moth_set_target_dead(1);
@@ -2763,15 +2763,15 @@ s32 moth_apply_swoop_hit(s32 arg0) {
 }
 
 void moth_set_target_damage(s32 arg0, s32 arg1) {
-    extern S_800c76b0_u4 D_800c76b0;
-    extern s32 D_800e1130;
+    extern S_800c76b0_u4 g_game_state;
+    extern s32 g_player_actor;
 
     s32 *var_a0;
 
     if (arg0 != 0) {
-        var_a0 = D_800c76b0.unk19D3C;
+        var_a0 = g_game_state.unk19D3C;
     } else {
-        var_a0 = &D_800e1130;
+        var_a0 = &g_player_actor;
     }
     (*(s8 *)((s8 *)(var_a0) + (4))) = 2;
     (*(s8 *)((s8 *)(var_a0) + (5))) = arg1 + 2;
@@ -2781,14 +2781,14 @@ void moth_set_target_damage(s32 arg0, s32 arg1) {
 }
 
 void moth_set_target_dead(s32 arg0) {
-    extern S_c76b0_u5 D_800c76b0;
-    extern u8 D_800e1130[];
+    extern S_c76b0_u5 g_game_state;
+    extern u8 g_player_actor[];
 
     u8 *var_v1;
     if (arg0 != 0) {
-        var_v1 = D_800c76b0.f19D3C;
+        var_v1 = g_game_state.f19D3C;
     } else {
-        var_v1 = D_800e1130;
+        var_v1 = g_player_actor;
     }
     var_v1[4] = 3;
     var_v1[5] = 0;
@@ -2798,9 +2798,9 @@ void moth_set_target_dead(s32 arg0) {
 
 void moth_spawn_part_fx(void *arg0, s32 arg1, u8 arg2) {
     extern s32 esp_spawn_basic();
-    extern GlobalC76B0 D_800c76b0;
-    extern s32 D_800e1130;
-    extern Entry6 ovl35_D_80166858[];
+    extern GlobalC76B0 g_game_state;
+    extern s32 g_player_actor;
+    extern Entry6 k_moth_esp_def_tbl[];
 
     SVECTOR sp10;
     s32 a1;
@@ -2811,12 +2811,12 @@ void moth_spawn_part_fx(void *arg0, s32 arg1, u8 arg2) {
     u32 id;
 
     void *p;
-    s0 = &ovl35_D_80166858[arg2];
+    s0 = &k_moth_esp_def_tbl[arg2];
     p = (void *)((u32)arg0 | (((u32)arg0 << 1) & 1U));
     if (*(u8 *)((s8 *)p + 0x2B4) != 0) {
-        v0 = D_800c76b0.unk_19D3C;
+        v0 = g_game_state.unk_19D3C;
     } else {
-        v0 = &D_800e1130;
+        v0 = &g_player_actor;
     }
     a1 = (s16)actor_atan2_xz(
         *(s16 *)((s8 *)arg0 + 0x2A),
@@ -2830,7 +2830,7 @@ void moth_spawn_part_fx(void *arg0, s32 arg1, u8 arg2) {
         sp10.vx = *(s16 *)(a0 + 0x4E);
         sp10.vy = *(s16 *)(a0 + 0x52);
         sp10.vz = *(s16 *)(a0 + 0x56);
-        esp_spawn_basic((id << 0x18) | ((s0->unk_1 + s0->unk_2) << 0x10) | s0->unk_4, a1, &D_800e9028, &sp10);
+        esp_spawn_basic((id << 0x18) | ((s0->unk_1 + s0->unk_2) << 0x10) | s0->unk_4, a1, &k_gte_identity_mtx, &sp10);
     } else {
         sp10.vz = 0;
         sp10.vy = 0;
@@ -2841,7 +2841,7 @@ void moth_spawn_part_fx(void *arg0, s32 arg1, u8 arg2) {
 
 void moth_spawn_wing_fx(void *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic();
-    extern Ovl35Tbl1 ovl35_D_80166858[];
+    extern Ovl35Tbl1 k_moth_esp_def_tbl[];
 
     SVECTOR sv1;
     SVECTOR sv2;
@@ -2851,10 +2851,10 @@ void moth_spawn_wing_fx(void *arg0, s32 arg1, s32 arg2) {
     s32 id;
     u8 *p;
 
-    q = &ovl35_D_801668ac[arg2 * 4];
+    q = &k_moth_wing_fx_ofs_tbl[arg2 * 4];
     idx = *q++;
     id = arg1 & 0x7F;
-    t1 = &ovl35_D_80166858[id];
+    t1 = &k_moth_esp_def_tbl[id];
     p = *(u8 **)((u8 *)arg0 + 0x234) + idx * 0x178;
     if (!(arg1 & 0x80)) {
         sv1.vx = *q++;
@@ -2874,19 +2874,19 @@ void moth_spawn_wing_fx(void *arg0, s32 arg1, s32 arg2) {
 
 void moth_spawn_rotated_fx(void *arg0, s32 arg1, SVECTOR *arg2, s32 arg3) {
     extern s32 esp_spawn_basic();
-    extern Entry35 ovl35_D_80166858[];
+    extern Entry35 k_moth_esp_def_tbl[];
 
     SVECTOR sv;
     MATRIX mat;
     Entry35 *temp_s0;
 
-    temp_s0 = &ovl35_D_80166858[arg1 & 0x7F];
+    temp_s0 = &k_moth_esp_def_tbl[arg1 & 0x7F];
     gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, &mat);
     gte_apply_matrix_sv_asm(&mat, arg3, &sv);
     sv.vx += arg2->vx;
     sv.vy += arg2->vy;
     sv.vz += arg2->vz;
-    esp_spawn_basic(((temp_s0->b0 & 0x7F) << 0x18) | ((temp_s0->b1 + temp_s0->h2) << 0x10) | temp_s0->h4, (*(s16 *)((s8 *)(arg0) + (0x66))), &D_800e9028, &sv);
+    esp_spawn_basic(((temp_s0->b0 & 0x7F) << 0x18) | ((temp_s0->b1 + temp_s0->h2) << 0x10) | temp_s0->h4, (*(s16 *)((s8 *)(arg0) + (0x66))), &k_gte_identity_mtx, &sv);
 }
 
 void moth_set_hitbox_mode(void *arg0, s32 arg1) {

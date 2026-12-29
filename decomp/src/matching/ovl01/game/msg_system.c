@@ -108,32 +108,32 @@ typedef struct {
 typedef struct { u8 pad0[0x19A3C]; u32 f19A3C; } S_800c76b0_u5;
 typedef struct { u8 f0; u8 f1; u8 pad[6]; } Entry_ffa8;
 
-extern u8 D_800fe254[];
-extern u8 D_8010b250[];
-extern u8 D_800f9fc8[];
-extern u16 D_800fa364[];
-extern u8 D_800fa394[];
-extern u16 D_800fa66c[];
-extern u8 D_800fb530[];
-extern u16 D_800fc818[];
-extern u8 D_800fc900[];
-extern u16 D_800fdfa0[];
-extern u32 D_800fe278;
-extern u32 D_800fe27c;
-extern u32 D_800fe280;
-extern u8 D_800e9182;
-extern ChoiceInfo D_800f9f70[];
-extern ChoiceInfo D_800f9f9c[];
-extern u8 D_800b8a64[];
-extern u8 D_800fe124[];
-extern u16 D_800fe200[];
-extern s32 D_800fe284;
-extern u8 D_800e8d78[];
-extern u8 D_800fa69c[];
-extern u16 D_800fab98[];
-extern u8 D_800facb0[];
-extern u16 D_800fb3f8[];
-extern Entry_ffa8 D_8012ffa8[];
+extern u8 k_msg_hex_digits[];
+extern u8 g_msg_printf_queue_end[];
+extern u8 k_msg_sys_text_en[];
+extern u16 k_msg_sys_offsets_en[];
+extern u8 k_msg_sys_text_jp[];
+extern u16 k_msg_sys_offsets_jp[];
+extern u8 k_msg_common_text_jp[];
+extern u16 k_msg_common_offsets_jp[];
+extern u8 k_msg_common_text_en[];
+extern u16 k_msg_common_offsets_en[];
+extern u32 g_msg_printf_buf_high_water;
+extern u32 g_msg_spr_pool_a_high_water;
+extern u32 g_msg_spr_pool_b_high_water;
+extern u8 g_screen_overlay_mode;
+extern ChoiceInfo k_msg_choice_info_jp[];
+extern ChoiceInfo k_msg_choice_info_en[];
+extern u8 k_msg_choice_cursor_str[];
+extern u8 k_msg_choice_labels_text[];
+extern u16 k_msg_choice_labels_offsets[];
+extern s32 g_msg_choice_input_active;
+extern u8 g_item_examined_flags[];
+extern u8 k_msg_item_names_jp[];
+extern u16 k_msg_item_name_offsets_jp[];
+extern u8 k_msg_item_names_en[];
+extern u16 k_msg_item_name_offsets_en[];
+extern Entry_ffa8 g_stat_item_attr_tbl[];
 
 extern s16 camutil_bswap16(s16);
 extern void font_flush_printf_queue(Work4afbc *);
@@ -158,7 +158,7 @@ s32 msg_printf_large(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, ...) {
 }
 
 s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
-    extern S_800fe288 D_800fe288;
+    extern S_800fe288 g_msg_work;
 
     s32 a2v;
     u8 *fmt;
@@ -177,15 +177,15 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
     if (*fmt == 0) {
         return 0;
     }
-    out = D_800fe288.f_D008;
-    if (out >= D_8010b250) {
+    out = g_msg_work.f_D008;
+    if (out >= g_msg_printf_queue_end) {
         return 0;
     }
     ((s16 *)out)[0] = camutil_bswap16(arg0);
     ((s16 *)out)[1] = camutil_bswap16(arg1);
     ((s16 *)out)[2] = camutil_bswap16(arg2);
     out += 6;
-    tbl = D_800fe254;
+    tbl = k_msg_hex_digits;
     do {
         if (*fmt == '%') {
             a2v = (s32)fmt;
@@ -314,17 +314,17 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
             *out = (u8)(width ^ t_w ^ t_ch ^ c ^ a2v);
         }
     *out++ = 0;
-    start = D_800fe288.f_D008;
-    D_800fe288.f_D008 = (u8 *)(((u32)(out + 1) >> 1) << 1);
+    start = g_msg_work.f_D008;
+    g_msg_work.f_D008 = (u8 *)(((u32)(out + 1) >> 1) << 1);
     return (s32)(out - start) - 7;
 }
 
 s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
-    extern GlobalC76B0 D_800c76b0;
-    extern GlobalFE288 D_800fe288;
+    extern GlobalC76B0 g_game_state;
+    extern GlobalFE288 g_msg_work;
 
-    GlobalFE288 *fe = &D_800fe288;
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalFE288 *fe = &g_msg_work;
+    GlobalC76B0 *g = &g_game_state;
 
     if (fe->fD00C & 0x80) {
         return -1;
@@ -345,9 +345,9 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->fD028 = 0x2003;
         if (g->f19A3C & 0x40) {
             fe->fD028 = 0x6003;
-            fe->fD014 = D_800f9fc8 + D_800fa364[arg2];
+            fe->fD014 = k_msg_sys_text_en + k_msg_sys_offsets_en[arg2];
         } else {
-            fe->fD014 = D_800fa394 + D_800fa66c[arg2];
+            fe->fD014 = k_msg_sys_text_jp + k_msg_sys_offsets_jp[arg2];
         }
         break;
     case 0x200:
@@ -357,9 +357,9 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->fD028 = 0x403;
         if (g->f19A3C & 0x40) {
             fe->fD028 = 0x4403;
-            fe->fD014 = D_800fc900 + D_800fdfa0[arg2];
+            fe->fD014 = k_msg_common_text_en + k_msg_common_offsets_en[arg2];
         } else {
-            fe->fD014 = D_800fb530 + D_800fc818[arg2];
+            fe->fD014 = k_msg_common_text_jp + k_msg_common_offsets_jp[arg2];
         }
         break;
     case 0x300:
@@ -384,23 +384,23 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->fD028 = arg1;
         switch (arg1 & 0xC00) {
         case 0:
-            if (D_800c76b0.f19A3C & 0x40) {
+            if (g_game_state.f19A3C & 0x40) {
                 fe->fD028 = arg1 | 0x4000;
-                fe->fD014 = D_800f9fc8 + D_800fa364[arg2];
+                fe->fD014 = k_msg_sys_text_en + k_msg_sys_offsets_en[arg2];
             } else {
-                fe->fD014 = D_800fa394 + D_800fa66c[arg2];
+                fe->fD014 = k_msg_sys_text_jp + k_msg_sys_offsets_jp[arg2];
             }
             break;
         case 0x400:
-            if (D_800c76b0.f19A3C & 0x40) {
+            if (g_game_state.f19A3C & 0x40) {
                 fe->fD028 = arg1 | 0x4000;
-                fe->fD014 = D_800fc900 + D_800fdfa0[arg2];
+                fe->fD014 = k_msg_common_text_en + k_msg_common_offsets_en[arg2];
             } else {
-                fe->fD014 = D_800fb530 + D_800fc818[arg2];
+                fe->fD014 = k_msg_common_text_jp + k_msg_common_offsets_jp[arg2];
             }
             break;
         case 0x800:
-            if (D_800c76b0.f19A3C & 0x40) {
+            if (g_game_state.f19A3C & 0x40) {
                 fe->fD028 = arg1 | 0x4000;
             }
             do {
@@ -424,9 +424,9 @@ do_sub:
 }
 
 void msg_update_all(void) {
-    extern Work4afbc D_800fe288;
+    extern Work4afbc g_msg_work;
 
-    Work4afbc *w = &D_800fe288;
+    Work4afbc *w = &g_msg_work;
     u32 cnt;
     u8 *p;
     u8 *end;
@@ -440,29 +440,29 @@ void msg_update_all(void) {
     p = w->a;
     end = w->p0;
     cnt = (u32)(end - p) / sz;
-    if (D_800fe27c < cnt) {
-        D_800fe27c = cnt;
+    if (g_msg_spr_pool_a_high_water < cnt) {
+        g_msg_spr_pool_a_high_water = cnt;
     }
     p = w->b;
     end = w->p1;
     cnt = (u32)(end - p) / sz;
-    if (D_800fe280 < cnt) {
-        D_800fe280 = cnt;
+    if (g_msg_spr_pool_b_high_water < cnt) {
+        g_msg_spr_pool_b_high_water = cnt;
     }
     p = w->buf;
     end = w->p2;
     cnt = (u32)(end - p);
-    if (D_800fe278 < cnt) {
-        D_800fe278 = cnt;
+    if (g_msg_printf_buf_high_water < cnt) {
+        g_msg_printf_buf_high_water = cnt;
     }
     font_clear_printf_queue();
 }
 
 void msg_tick_script(MsgWork *arg0) {
-    extern GlobalC76B0_u3 D_800c76b0;
+    extern GlobalC76B0_u3 g_game_state;
 
     u8 *s0 = arg0->fD018;
-    s32 s3 = (D_800e9182 == 0);
+    s32 s3 = (g_screen_overlay_mode == 0);
     s32 s2;
 
     switch (arg0->fD00D) {
@@ -472,13 +472,13 @@ void msg_tick_script(MsgWork *arg0) {
         arg0->fD012 = 0;
         arg0->fD013 = 0;
         s0 = arg0->fD014;
-        D_800c76b0.f19A5C &= ~0x40;
-        D_800c76b0.f19A60 |= arg0->fD030;
+        g_game_state.f19A5C &= ~0x40;
+        g_game_state.f19A60 |= arg0->fD030;
 
     case 1:
         s2 = 1;
         arg0->fD011--;
-        if (arg0->fD00E != 0 && (D_800c76b0.f18264 & 0x3000)) {
+        if (arg0->fD00E != 0 && (g_game_state.f18264 & 0x3000)) {
             arg0->fD011 -= 3;
             if (arg0->fD011 > 0) {
                 break;
@@ -605,8 +605,8 @@ void msg_tick_script(MsgWork *arg0) {
         break;
 
     case 2:
-        if (D_800c76b0.f18268 & 0x1000) {
-            D_800c76b0.f18264 = 0xFFFF;
+        if (g_game_state.f18268 & 0x1000) {
+            g_game_state.f18264 = 0xFFFF;
             arg0->fD00D = 1;
             arg0->fD014 = s0;
             arg0->fD011 = 1 << s3;
@@ -635,19 +635,19 @@ void msg_tick_script(MsgWork *arg0) {
     case 4:
         {
             u32 b = s0[1];
-            if (D_800c76b0.f19A3C & 0x40) {
-                msg_update_choice_menu(arg0, &D_800f9f9c[b & 0xF], b, 1);
+            if (g_game_state.f19A3C & 0x40) {
+                msg_update_choice_menu(arg0, &k_msg_choice_info_en[b & 0xF], b, 1);
             } else {
-                msg_update_choice_menu(arg0, &D_800f9f70[b & 0xF], b, 0);
+                msg_update_choice_menu(arg0, &k_msg_choice_info_jp[b & 0xF], b, 0);
             }
         }
         break;
 
     case 5:
-        if (D_800c76b0.f18268 & 0x3000) {
-            D_800c76b0.f18264 = 0xFFFF;
+        if (g_game_state.f18268 & 0x3000) {
+            g_game_state.f18264 = 0xFFFF;
             arg0->fD00C &= 0x7F;
-            D_800c76b0.f19A60 = arg0->fD02C;
+            g_game_state.f19A60 = arg0->fD02C;
             return;
         }
         break;
@@ -655,8 +655,8 @@ void msg_tick_script(MsgWork *arg0) {
     case 6:
         if (--arg0->fD011 == 0) {
             arg0->fD00C &= 0x7F;
-            if (D_800c76b0.f19A60 != 0) {
-                D_800c76b0.f19A60 = arg0->fD02C;
+            if (g_game_state.f19A60 != 0) {
+                g_game_state.f19A60 = arg0->fD02C;
             }
             return;
         }
@@ -669,7 +669,7 @@ done:
 }
 
 void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     u32 x0;
     u32 x1;
@@ -678,7 +678,7 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
     u32 step;
     s32 sel;
 
-    D_800fe284 = 1;
+    g_msg_choice_input_active = 1;
     count = arg1->count;
     step = arg1->step;
     x0 = arg1->x;
@@ -688,11 +688,11 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
     if (arg0->f_D02A != 0) {
         arg0->f_D02A--;
     }
-    if (D_800c76b0.f_18268 & 0x1000) {
+    if (g_game_state.f_18268 & 0x1000) {
         if (arg0->f_D02A == 0) {
-            D_800c76b0.f_18264 = 0xFFFF;
+            g_game_state.f_18264 = 0xFFFF;
             arg0->f_D00C &= 0x7F;
-            D_800c76b0.f_19A60 = arg0->f_D02C;
+            g_game_state.f_19A60 = arg0->f_D02C;
             if ((arg0->f_D028 & 0x2000) || (arg2 & 0x60)) {
                 switch (arg0->f_D00C & 0xF) {
                 case 0:
@@ -712,7 +712,7 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
             return;
         }
     } else {
-        if (D_800c76b0.f_18268 & 0x800) {
+        if (g_game_state.f_18268 & 0x800) {
             sndmgr_queue_sfx_3d(0x04040000, 0);
             if ((s32)count - 1 == sel) {
                 sel = 0;
@@ -721,7 +721,7 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
             }
             arg0->f_D011 = 0;
         }
-        if (D_800c76b0.f_18268 & 0x400) {
+        if (g_game_state.f_18268 & 0x400) {
             sndmgr_queue_sfx_3d(0x04040000, 0);
             if (sel == 0) {
                 sel = count - 1;
@@ -734,7 +734,7 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
     {
         s32 blink = (s8)(--arg0->f_D011);
         s32 show;
-        if (D_800e9182 == 0) {
+        if (g_screen_overlay_mode == 0) {
             show = ((blink & 0x30) != 0);
         } else {
             show = ((blink & 0x18) != 0);
@@ -742,10 +742,10 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
         if (show) {
             if (arg2 & 0x80) {
                 s32 a = (s32)step * sel - 0xE;
-                msg_printf_large(x1 + a, y1, 0, 0, D_800b8a64, 0);
+                msg_printf_large(x1 + a, y1, 0, 0, k_msg_choice_cursor_str, 0);
             } else {
                 s32 a = (s32)step * sel - 0xE;
-                msg_printf_large(x0 + a, arg0->f_D026 + 0x10, 0, 0, D_800b8a64, 0);
+                msg_printf_large(x0 + a, arg0->f_D026 + 0x10, 0, 0, k_msg_choice_cursor_str, 0);
             }
         }
     }
@@ -754,11 +754,11 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
         u32 i;
         if (arg2 & 0x80) {
             for (i = 0; i < count; i++) {
-                font_draw_encoded_str(x1 + i * step, y1, D_800fe124 + D_800fe200[base + i * 2 + arg3], (arg3 << 14) | 3);
+                font_draw_encoded_str(x1 + i * step, y1, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + arg3], (arg3 << 14) | 3);
             }
         } else {
             for (i = 0; i < count; i++) {
-                font_draw_encoded_str(x0 + i * step, arg0->f_D026 + 0x10, D_800fe124 + D_800fe200[base + i * 2 + arg3], (arg3 << 14) | 3);
+                font_draw_encoded_str(x0 + i * step, arg0->f_D026 + 0x10, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + arg3], (arg3 << 14) | 3);
             }
         }
     }
@@ -766,20 +766,20 @@ void msg_update_choice_menu(MenuCtx *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
 }
 
 void *msg_get_item_name_ptr(u8 arg0) {
-    extern S_800c76b0_u5 D_800c76b0;
+    extern S_800c76b0_u5 g_game_state;
 
     s32 flag = 0;
     if (arg0 < 100) {
-        flag = D_8012ffa8[arg0].f1;
+        flag = g_stat_item_attr_tbl[arg0].f1;
     }
-    if (D_800c76b0.f19A3C & 0x40) {
-        if (flag != 0 && bitflag_test(D_800e8d78, flag) != 0) {
-            return &D_800facb0[D_800fb3f8[flag + 0x91]];
+    if (g_game_state.f19A3C & 0x40) {
+        if (flag != 0 && bitflag_test(g_item_examined_flags, flag) != 0) {
+            return &k_msg_item_names_en[k_msg_item_name_offsets_en[flag + 0x91]];
         }
-        return &D_800facb0[D_800fb3f8[arg0]];
+        return &k_msg_item_names_en[k_msg_item_name_offsets_en[arg0]];
     }
-    if (flag != 0 && bitflag_test(D_800e8d78, flag) != 0) {
-        return &D_800fa69c[D_800fab98[flag + 0x91]];
+    if (flag != 0 && bitflag_test(g_item_examined_flags, flag) != 0) {
+        return &k_msg_item_names_jp[k_msg_item_name_offsets_jp[flag + 0x91]];
     }
-    return &D_800fa69c[D_800fab98[arg0]];
+    return &k_msg_item_names_jp[k_msg_item_name_offsets_jp[arg0]];
 }

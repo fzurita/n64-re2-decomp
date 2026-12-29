@@ -238,37 +238,37 @@ typedef struct {
     S_184a8 *f_184a8;
 } S_800c76b0_u1;
 
-extern u16 D_80119794[][7];
-extern s32 D_80119d84;
-extern s32 D_80119e78;
-extern u8 *D_80119ea0;
-extern u16 D_80119a50[][5];
-extern u8 D_80119d04[];
-extern u8 D_80119eaf;
-extern u8 D_80119eec;
-extern u8 D_80119ef4;
-extern u8 D_80119e70;
-extern u8 D_80119e71;
-extern u8 D_80119e72;
-extern U_vol D_80119e7c;
-extern S_ch D_8011a37c[];
-extern s16 D_800e8b5c[];
-extern u8 D_80117118[];
-extern u8 D_8011a28e;
-extern s8 D_80119eab;
-extern SndEntry *D_80119ed8;
-extern SndEntry_u8 *D_80119ed4;
-extern SndEntry_u8 *D_80119edc;
-extern u8 D_80119e4c[4];
-extern u8 D_80119e73;
-extern s32 D_8011a2b0[];
-extern s32 D_800b9a68;
-extern u16 D_80116000[];
-extern s32 D_80116070[];
-extern u16 D_8011614c[];
-extern u16 D_8011a378;
-extern u8 D_80119e50[];
-extern u8 D_80119e5c[];
+extern u16 k_snd_main_bgm_track_table[][7];
+extern s32 k_bgm_playback_enabled;
+extern s32 g_bgm_main_active_flag;
+extern u8 *g_bgm_room_track_pair_ptr;
+extern u16 k_snd_sub_bgm_track_table[][5];
+extern u8 k_snd_sub_bgm_pair_map[];
+extern u8 g_snd_se_group_handle_sub_bgm2;
+extern u8 g_snd_bgm_slot1_active_flag;
+extern u8 g_snd_bgm_slot2_active_flag;
+extern u8 g_snd_bgm_fade_state;
+extern u8 g_snd_bgm_fade_timer;
+extern u8 g_snd_bgm_fade_mode;
+extern U_vol g_snd_master_vol_lr;
+extern S_ch g_bgmseq_slots[];
+extern s16 g_room_bgm_table[];
+extern u8 k_bgm_stage_room_base_offsets[];
+extern u8 g_snd_room_reverb_amount;
+extern s8 g_snd_se_group_handle_enemy;
+extern SndEntry *g_snd_edh_bank_enemy_ptr;
+extern SndEntry_u8 *g_snd_edh_bank_room_ptr;
+extern SndEntry_u8 *g_snd_edh_bank_player_ptr;
+extern u8 k_snd_reverb_depth_presets[4];
+extern u8 g_snd_se_master_vol;
+extern s32 g_snd_sfx_voice_handles[];
+extern s32 k_tag_door_edh;
+extern u16 k_snd_door_edh_rom_ids[];
+extern s32 k_snd_door_sfx_id_table[];
+extern u16 k_snd_door_se_group_ids[];
+extern u16 g_snd_door_edh_loaded_flag;
+extern u8 k_snd_main_bgm_muted_init_ids[];
+extern u8 k_snd_sub_bgm_muted_init_ids[];
 
 extern void se_bank_remove_group(s32, s32);
 extern void task_sleep(s32);
@@ -301,65 +301,65 @@ s32 sndmgr_load_main_bgm(void) {
     extern void bgmseq_stop_slot(s8);
     extern void bgmseq_set_slot_volume(s8, s16, s16);
     extern s16 bgmseq_is_slot_playing(s8, s32);
-    extern u32 D_800c52dc;
-    extern Global76c84 D_800c76b0;
-    extern s8 D_80119ea8[];
-    extern Ch76c84 D_80119ee4[];
+    extern u32 g_arena_asset_work_buf;
+    extern Global76c84 g_game_state;
+    extern s8 g_snd_se_group_handles[];
+    extern Ch76c84 g_snd_bgm_slot_states[];
 
     Arg75140 arg;
     u32 idx;
     u16 *src;
     s8 ch;
 
-    if (!(D_800c76b0.f19A3C & 0x2000)) {
-        D_80119e78 = 0;
-        if (D_80119ee4[0].f2 >= 0) {
-            if (D_80119ee4[0].f0 != 0) {
-                if (bgmseq_is_slot_playing(D_80119ee4[0].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[0].f2);
+    if (!(g_game_state.f19A3C & 0x2000)) {
+        g_bgm_main_active_flag = 0;
+        if (g_snd_bgm_slot_states[0].f2 >= 0) {
+            if (g_snd_bgm_slot_states[0].f0 != 0) {
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[0].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[0].f2);
                 }
-                D_80119ee4[0].f0 = 0;
+                g_snd_bgm_slot_states[0].f0 = 0;
             }
-            bgmseq_release_slot(D_80119ee4[0].f2);
-            D_80119ee4[0].f2 = -1;
+            bgmseq_release_slot(g_snd_bgm_slot_states[0].f2);
+            g_snd_bgm_slot_states[0].f2 = -1;
         }
-        if (D_80119ea8[5] >= 0) {
+        if (g_snd_se_group_handles[5] >= 0) {
             se_bank_remove_group(1, 1);
-            D_80119ea8[5] = -1;
+            g_snd_se_group_handles[5] = -1;
         }
-        if (*D_80119ea0 == 0xFF) {
+        if (*g_bgm_room_track_pair_ptr == 0xFF) {
             return -1;
         }
-        if (D_80119ee4[1].f2 >= 0) {
-            if (D_80119ee4[1].f0 != 0) {
-                if (bgmseq_is_slot_playing(D_80119ee4[1].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[1].f2);
+        if (g_snd_bgm_slot_states[1].f2 >= 0) {
+            if (g_snd_bgm_slot_states[1].f0 != 0) {
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[1].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[1].f2);
                 }
-                D_80119ee4[1].f0 = 0;
+                g_snd_bgm_slot_states[1].f0 = 0;
             }
-            bgmseq_release_slot(D_80119ee4[1].f2);
-            D_80119ee4[1].f2 = -1;
+            bgmseq_release_slot(g_snd_bgm_slot_states[1].f2);
+            g_snd_bgm_slot_states[1].f2 = -1;
         }
-        if (D_80119ee4[2].f2 >= 0) {
-            if (D_80119ee4[2].f0 != 0) {
-                if (bgmseq_is_slot_playing(D_80119ee4[2].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[2].f2);
+        if (g_snd_bgm_slot_states[2].f2 >= 0) {
+            if (g_snd_bgm_slot_states[2].f0 != 0) {
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[2].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[2].f2);
                 }
-                D_80119ee4[2].f0 = 0;
+                g_snd_bgm_slot_states[2].f0 = 0;
             }
-            bgmseq_release_slot(D_80119ee4[2].f2);
-            D_80119ee4[2].f2 = -1;
+            bgmseq_release_slot(g_snd_bgm_slot_states[2].f2);
+            g_snd_bgm_slot_states[2].f2 = -1;
         }
-        if (D_80119ea8[6] >= 0) {
+        if (g_snd_se_group_handles[6] >= 0) {
             se_bank_remove_group(2, 1);
-            D_80119ea8[6] = -1;
+            g_snd_se_group_handles[6] = -1;
         }
-        if (D_80119ea8[7] >= 0) {
+        if (g_snd_se_group_handles[7] >= 0) {
             se_bank_remove_group(3, 1);
-            D_80119ea8[7] = -1;
+            g_snd_se_group_handles[7] = -1;
         }
-        idx = *D_80119ea0 & 0x3F;
-        src = D_80119794[idx];
+        idx = *g_bgm_room_track_pair_ptr & 0x3F;
+        src = k_snd_main_bgm_track_table[idx];
         arg.f0 = *src++;
         arg.a[0] = *src++;
         arg.a[1] = *src++;
@@ -369,16 +369,16 @@ s32 sndmgr_load_main_bgm(void) {
         arg.b[1] = *src++;
         arg.b[2] = *src++;
         arg.b[3] = 0xFFFF;
-        D_80119ea8[5] = se_bank_push_group(arg.f0, 1, 1);
-        ch = se_bank_load_sample_slot(arg, D_800c52dc + 0x3400);
-        D_80119ee4[0].f2 = ch;
+        g_snd_se_group_handles[5] = se_bank_push_group(arg.f0, 1, 1);
+        ch = se_bank_load_sample_slot(arg, g_arena_asset_work_buf + 0x3400);
+        g_snd_bgm_slot_states[0].f2 = ch;
         if (ch >= 0) {
-            if (D_80119d84 != 0) {
-                bgmseq_start_or_toggle(D_80119ee4[0].f2, 0, 1, sndmgr_is_main_bgm_muted_init(idx));
+            if (k_bgm_playback_enabled != 0) {
+                bgmseq_start_or_toggle(g_snd_bgm_slot_states[0].f2, 0, 1, sndmgr_is_main_bgm_muted_init(idx));
             }
-            bgmseq_set_slot_volume(D_80119ee4[0].f2, D_80119ee4[0].f4, D_80119ee4[0].f4);
+            bgmseq_set_slot_volume(g_snd_bgm_slot_states[0].f2, g_snd_bgm_slot_states[0].f4, g_snd_bgm_slot_states[0].f4);
         }
-        D_80119ee4[0].f0 = 0;
+        g_snd_bgm_slot_states[0].f0 = 0;
         return 0;
     }
     return 0;
@@ -392,67 +392,67 @@ s32 sndmgr_load_sub_bgm(void) {
     extern void bgmseq_stop_slot(s32);
     extern void bgmseq_set_slot_volume(s32, s32, s32);
     extern s16 bgmseq_is_slot_playing(s32, s32);
-    extern S_800c76b0 D_800c76b0;
-    extern u8 *D_800c52dc;
-    extern S_80119ea8 D_80119ea8;
-    extern S_80119ee4 D_80119ee4;
+    extern S_800c76b0 g_game_state;
+    extern u8 *g_arena_asset_work_buf;
+    extern S_80119ea8 g_snd_se_group_handles;
+    extern S_80119ee4 g_snd_bgm_slot_states;
 
     Arg75140 arg;
     u32 idx;
     u8 id1, id2;
     u16 *p;
 
-    if (D_800c76b0.f_19A3C & 0x2000) {
+    if (g_game_state.f_19A3C & 0x2000) {
         return 0;
     }
 
-    if (D_80119ee4.f_A >= 0) {
-        if (D_80119ee4.f_8 != 0) {
-            if (bgmseq_is_slot_playing(D_80119ee4.f_A, 0) != 0) {
-                bgmseq_stop_slot(D_80119ee4.f_A);
-                while (bgmseq_is_slot_playing(D_80119ee4.f_A, 0) != 0) {
+    if (g_snd_bgm_slot_states.f_A >= 0) {
+        if (g_snd_bgm_slot_states.f_8 != 0) {
+            if (bgmseq_is_slot_playing(g_snd_bgm_slot_states.f_A, 0) != 0) {
+                bgmseq_stop_slot(g_snd_bgm_slot_states.f_A);
+                while (bgmseq_is_slot_playing(g_snd_bgm_slot_states.f_A, 0) != 0) {
                     task_sleep(1);
                 }
             }
-            D_80119eec = 0;
+            g_snd_bgm_slot1_active_flag = 0;
         }
-        bgmseq_release_slot(D_80119ee4.f_A);
-        D_80119ee4.f_A = -1;
+        bgmseq_release_slot(g_snd_bgm_slot_states.f_A);
+        g_snd_bgm_slot_states.f_A = -1;
     }
 
-    if (D_80119ee4.f_12 >= 0) {
-        if (D_80119ee4.f_10 != 0) {
-            if (bgmseq_is_slot_playing(D_80119ee4.f_12, 0) != 0) {
-                bgmseq_stop_slot(D_80119ee4.f_12);
-                while (bgmseq_is_slot_playing(D_80119ee4.f_12, 0) != 0) {
+    if (g_snd_bgm_slot_states.f_12 >= 0) {
+        if (g_snd_bgm_slot_states.f_10 != 0) {
+            if (bgmseq_is_slot_playing(g_snd_bgm_slot_states.f_12, 0) != 0) {
+                bgmseq_stop_slot(g_snd_bgm_slot_states.f_12);
+                while (bgmseq_is_slot_playing(g_snd_bgm_slot_states.f_12, 0) != 0) {
                     task_sleep(1);
                 }
             }
-            D_80119ef4 = 0;
+            g_snd_bgm_slot2_active_flag = 0;
         }
-        bgmseq_release_slot(D_80119ee4.f_12);
-        D_80119ee4.f_12 = -1;
+        bgmseq_release_slot(g_snd_bgm_slot_states.f_12);
+        g_snd_bgm_slot_states.f_12 = -1;
     }
 
-    if (D_80119ea8.f_6 >= 0) {
+    if (g_snd_se_group_handles.f_6 >= 0) {
         se_bank_remove_group(2, 1);
-        D_80119ea8.f_6 = -1;
+        g_snd_se_group_handles.f_6 = -1;
     }
-    if (D_80119ea8.f_7 >= 0) {
+    if (g_snd_se_group_handles.f_7 >= 0) {
         se_bank_remove_group(3, 1);
-        D_80119ea8.f_7 = -1;
+        g_snd_se_group_handles.f_7 = -1;
     }
 
-    idx = D_80119ea0[1];
+    idx = g_bgm_room_track_pair_ptr[1];
     if (idx == 0xFF) {
         return -1;
     }
 
-    id1 = D_80119d04[(idx & 0x3F) * 2];
-    id2 = D_80119d04[(idx & 0x3F) * 2 + 1];
+    id1 = k_snd_sub_bgm_pair_map[(idx & 0x3F) * 2];
+    id2 = k_snd_sub_bgm_pair_map[(idx & 0x3F) * 2 + 1];
 
     if (id1 != 0xFF) {
-        p = D_80119a50[id1];
+        p = k_snd_sub_bgm_track_table[id1];
         arg.f0 = *p++;
         arg.a[0] = *p++;
         arg.a[1] = *p++;
@@ -462,36 +462,36 @@ s32 sndmgr_load_sub_bgm(void) {
         arg.b[1] = p[1];
         arg.b[3] = 0xFFFF;
         arg.b[2] = 0xFFFF;
-        D_80119ea8.f_6 = se_bank_push_group(arg.f0, 2, 1);
-        D_80119ee4.f_A = se_bank_load_sample_slot(arg, D_800c52dc + 0x9400);
-        if (D_80119ee4.f_A >= 0) {
-            if (D_80119d84 != 0) {
+        g_snd_se_group_handles.f_6 = se_bank_push_group(arg.f0, 2, 1);
+        g_snd_bgm_slot_states.f_A = se_bank_load_sample_slot(arg, g_arena_asset_work_buf + 0x9400);
+        if (g_snd_bgm_slot_states.f_A >= 0) {
+            if (k_bgm_playback_enabled != 0) {
                 s16 v = sndmgr_is_sub_bgm_muted_init(id1);
-                bgmseq_start_or_toggle(D_80119ee4.f_A, 0, 1, v);
+                bgmseq_start_or_toggle(g_snd_bgm_slot_states.f_A, 0, 1, v);
             }
-            bgmseq_set_slot_volume(D_80119ee4.f_A, D_80119ee4.f_C, D_80119ee4.f_C);
+            bgmseq_set_slot_volume(g_snd_bgm_slot_states.f_A, g_snd_bgm_slot_states.f_C, g_snd_bgm_slot_states.f_C);
         }
-        D_80119eec = 0;
+        g_snd_bgm_slot1_active_flag = 0;
     }
 
     id1 = (u8)id2;
     if (id1 != 0xFF) {
-        p = D_80119a50[id1];
+        p = k_snd_sub_bgm_track_table[id1];
         arg.f0 = *p++;
         arg.a[0] = *p++;
         arg.a[1] = *p++;
         arg.b[0] = *p;
         arg.b[1] = p[1];
-        D_80119eaf = se_bank_push_group(arg.f0, 3, 1);
-        D_80119ee4.f_12 = se_bank_load_sample_slot(arg, D_800c52dc + 0xC400);
-        if (D_80119ee4.f_12 >= 0) {
-            if (D_80119d84 != 0) {
+        g_snd_se_group_handle_sub_bgm2 = se_bank_push_group(arg.f0, 3, 1);
+        g_snd_bgm_slot_states.f_12 = se_bank_load_sample_slot(arg, g_arena_asset_work_buf + 0xC400);
+        if (g_snd_bgm_slot_states.f_12 >= 0) {
+            if (k_bgm_playback_enabled != 0) {
                 s16 v = sndmgr_is_sub_bgm_muted_init(id1);
-                bgmseq_start_or_toggle(D_80119ee4.f_12, 0, 1, v);
+                bgmseq_start_or_toggle(g_snd_bgm_slot_states.f_12, 0, 1, v);
             }
-            bgmseq_set_slot_volume(D_80119ee4.f_12, D_80119ee4.f_14, D_80119ee4.f_14);
+            bgmseq_set_slot_volume(g_snd_bgm_slot_states.f_12, g_snd_bgm_slot_states.f_14, g_snd_bgm_slot_states.f_14);
         }
-        D_80119ef4 = 0;
+        g_snd_bgm_slot2_active_flag = 0;
     }
 
     return 0;
@@ -499,21 +499,21 @@ s32 sndmgr_load_sub_bgm(void) {
 
 void sndmgr_fade_out_bgm(s32 arg0, s32 arg1) {
     extern void bgmseq_fade_slot(s32, s32, s32);
-    extern S77430G D_800c76b0;
-    extern S77430Elem D_80119ee4[3];
+    extern S77430G g_game_state;
+    extern S77430Elem g_snd_bgm_slot_states[3];
 
-    if (!(D_800c76b0.f19a3c & 0x2000)) {
-        D_80119e72 = arg1;
-        D_80119e70 = 1;
-        D_80119e71 = arg0;
-        if (D_80119ee4[0].f0 == 1) {
-            bgmseq_fade_slot(D_80119ee4[0].f2, 0x7F, D_80119e71);
+    if (!(g_game_state.f19a3c & 0x2000)) {
+        g_snd_bgm_fade_mode = arg1;
+        g_snd_bgm_fade_state = 1;
+        g_snd_bgm_fade_timer = arg0;
+        if (g_snd_bgm_slot_states[0].f0 == 1) {
+            bgmseq_fade_slot(g_snd_bgm_slot_states[0].f2, 0x7F, g_snd_bgm_fade_timer);
         }
-        if (D_80119ee4[1].f0 == 1) {
-            bgmseq_fade_slot(D_80119ee4[1].f2, 0x7F, D_80119e71);
+        if (g_snd_bgm_slot_states[1].f0 == 1) {
+            bgmseq_fade_slot(g_snd_bgm_slot_states[1].f2, 0x7F, g_snd_bgm_fade_timer);
         }
-        if (D_80119ee4[2].f0 == 1) {
-            bgmseq_fade_slot(D_80119ee4[2].f2, 0x7F, D_80119e71);
+        if (g_snd_bgm_slot_states[2].f0 == 1) {
+            bgmseq_fade_slot(g_snd_bgm_slot_states[2].f2, 0x7F, g_snd_bgm_fade_timer);
         }
     }
 }
@@ -521,72 +521,72 @@ void sndmgr_fade_out_bgm(s32 arg0, s32 arg1) {
 void sndmgr_update_bgm_fade(void) {
     extern void bgmseq_stop_slot(s8);
     extern s16 bgmseq_is_slot_playing(s8, s32);
-    extern S_800c76b0_u3 D_800c76b0;
-    extern S_snd D_80119ee4[3];
+    extern S_800c76b0_u3 g_game_state;
+    extern S_snd g_snd_bgm_slot_states[3];
 
     s32 i;
 
-    if (D_800c76b0.f19A3C & 0x2000) {
+    if (g_game_state.f19A3C & 0x2000) {
         return;
     }
-    switch (D_80119e70) {
+    switch (g_snd_bgm_fade_state) {
     case 0:
-        if (D_80119ee4[0].f0 >= 6) {
-            if (--D_80119ee4[0].f0 == 5) {
-                D_80119ee4[0].f0 = 0;
-                if (bgmseq_is_slot_playing(D_80119ee4[0].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[0].f2);
+        if (g_snd_bgm_slot_states[0].f0 >= 6) {
+            if (--g_snd_bgm_slot_states[0].f0 == 5) {
+                g_snd_bgm_slot_states[0].f0 = 0;
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[0].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[0].f2);
                 }
             }
         }
-        if (D_80119ee4[1].f0 >= 6) {
-            if (--D_80119ee4[1].f0 == 5) {
-                D_80119ee4[1].f0 = 0;
-                if (bgmseq_is_slot_playing(D_80119ee4[1].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[1].f2);
+        if (g_snd_bgm_slot_states[1].f0 >= 6) {
+            if (--g_snd_bgm_slot_states[1].f0 == 5) {
+                g_snd_bgm_slot_states[1].f0 = 0;
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[1].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[1].f2);
                 }
             }
         }
-        if (D_80119ee4[2].f0 >= 6) {
-            if (--D_80119ee4[2].f0 == 5) {
-                D_80119ee4[2].f0 = 0;
-                if (bgmseq_is_slot_playing(D_80119ee4[2].f2, 0) != 0) {
-                    bgmseq_stop_slot(D_80119ee4[2].f2);
+        if (g_snd_bgm_slot_states[2].f0 >= 6) {
+            if (--g_snd_bgm_slot_states[2].f0 == 5) {
+                g_snd_bgm_slot_states[2].f0 = 0;
+                if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[2].f2, 0) != 0) {
+                    bgmseq_stop_slot(g_snd_bgm_slot_states[2].f2);
                 }
             }
         }
         break;
     case 1:
-        D_80119e71--;
-        if (D_80119e72 == 0x18) {
-            D_80119e7c.h.hi = (D_80119e7c.h.hi * 98) / 100;
-            D_80119e7c.h.lo = (D_80119e7c.h.lo * 98) / 100;
-            bgmseq_set_master_volume(D_80119e7c.h.hi, D_80119e7c.h.lo);
+        g_snd_bgm_fade_timer--;
+        if (g_snd_bgm_fade_mode == 0x18) {
+            g_snd_master_vol_lr.h.hi = (g_snd_master_vol_lr.h.hi * 98) / 100;
+            g_snd_master_vol_lr.h.lo = (g_snd_master_vol_lr.h.lo * 98) / 100;
+            bgmseq_set_master_volume(g_snd_master_vol_lr.h.hi, g_snd_master_vol_lr.h.lo);
         }
-        if (D_80119e71 == 1) {
+        if (g_snd_bgm_fade_timer == 1) {
             i = 3;
             do {
                 i--;
-                if (D_80119ee4[i].f0 != 0) {
-                    D_80119ee4[i].f0 = 0;
-                    if (bgmseq_is_slot_playing(D_80119ee4[i].f2, 0) != 0) {
-                        bgmseq_stop_slot(D_80119ee4[i].f2);
+                if (g_snd_bgm_slot_states[i].f0 != 0) {
+                    g_snd_bgm_slot_states[i].f0 = 0;
+                    if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[i].f2, 0) != 0) {
+                        bgmseq_stop_slot(g_snd_bgm_slot_states[i].f2);
                     }
                 }
             } while (i != 0);
-            if (D_80119e72 == 0x18) {
-                D_80119e7c.w = 0x007F007F;
-                bgmseq_set_master_volume(D_80119e7c.h.hi, D_80119e7c.h.lo);
+            if (g_snd_bgm_fade_mode == 0x18) {
+                g_snd_master_vol_lr.w = 0x007F007F;
+                bgmseq_set_master_volume(g_snd_master_vol_lr.h.hi, g_snd_master_vol_lr.h.lo);
             }
-            D_80119e70 = 2;
+            g_snd_bgm_fade_state = 2;
         }
         break;
     case 2:
-        if (!(D_800c76b0.f19A3C & 0x02000000)) {
+        if (!(g_game_state.f19A3C & 0x02000000)) {
             bgmseq_stop_all_musyx(0);
         }
-        D_80119e71 = 0;
-        D_80119e70 = 0;
+        g_snd_bgm_fade_timer = 0;
+        g_snd_bgm_fade_state = 0;
         break;
     }
 }
@@ -597,90 +597,90 @@ void sndmgr_exec_bgm_cmd(u32 arg0) {
     extern void bgmseq_stop_slot(s8);
     extern void bgmseq_set_slot_volume(s8, s16, s16);
     extern s16 bgmseq_is_slot_playing(s8, s32);
-    extern S_800c76b0_u4 D_800c76b0;
-    extern S_snd D_80119ee4[];
+    extern S_800c76b0_u4 g_game_state;
+    extern S_snd g_snd_bgm_slot_states[];
 
     u32 idx;
     u32 cmd;
     u32 sub;
     u32 val;
 
-    if (D_800c76b0.f19A3C & 0x2000) {
+    if (g_game_state.f19A3C & 0x2000) {
         return;
     }
     idx = arg0 >> 28;
     cmd = (arg0 >> 24) & 0xF;
     sub = arg0 >> 16;
     val = arg0 >> 8;
-    if (D_80119ee4[idx].f1 == 0xFF || D_80119ee4[idx].f2 == -1) {
+    if (g_snd_bgm_slot_states[idx].f1 == 0xFF || g_snd_bgm_slot_states[idx].f2 == -1) {
         return;
     }
     switch ((u8)cmd) {
     case 0:
         break;
     case 1:
-        bgmseq_set_slot_volume(D_80119ee4[idx].f2, D_80119ee4[idx].f4, D_80119ee4[idx].f4);
-        if (D_80119d84 != 0) {
-            bgmseq_start_or_toggle(D_80119ee4[idx].f2, 1, 1, 0);
+        bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].f2, g_snd_bgm_slot_states[idx].f4, g_snd_bgm_slot_states[idx].f4);
+        if (k_bgm_playback_enabled != 0) {
+            bgmseq_start_or_toggle(g_snd_bgm_slot_states[idx].f2, 1, 1, 0);
         }
-        D_80119ee4[idx].f0 = 1;
+        g_snd_bgm_slot_states[idx].f0 = 1;
         break;
     case 2:
-        if (D_80119ee4[idx].f0 != 0) {
-            if (bgmseq_is_slot_playing(D_80119ee4[idx].f2, 0) != 0) {
-                bgmseq_set_slot_volume(D_80119ee4[idx].f2, 0, 0);
-                bgmseq_stop_slot(D_80119ee4[idx].f2);
+        if (g_snd_bgm_slot_states[idx].f0 != 0) {
+            if (bgmseq_is_slot_playing(g_snd_bgm_slot_states[idx].f2, 0) != 0) {
+                bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].f2, 0, 0);
+                bgmseq_stop_slot(g_snd_bgm_slot_states[idx].f2);
             }
-            D_80119ee4[idx].f0 = 2;
+            g_snd_bgm_slot_states[idx].f0 = 2;
         }
         break;
     case 3:
-        bgmseq_set_slot_volume(D_80119ee4[idx].f2, D_80119ee4[idx].f4, D_80119ee4[idx].f4);
-        if (D_80119d84 != 0) {
-            bgmseq_resume_slot(D_80119ee4[idx].f2);
+        bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].f2, g_snd_bgm_slot_states[idx].f4, g_snd_bgm_slot_states[idx].f4);
+        if (k_bgm_playback_enabled != 0) {
+            bgmseq_resume_slot(g_snd_bgm_slot_states[idx].f2);
         }
-        D_80119ee4[idx].f0 = 1;
+        g_snd_bgm_slot_states[idx].f0 = 1;
         break;
     case 4:
-        bgmseq_set_slot_volume(D_80119ee4[idx].f2, 0, 0);
-        bgmseq_pause_slot(D_80119ee4[idx].f2);
-        D_80119ee4[idx].f0 = 4;
+        bgmseq_set_slot_volume(g_snd_bgm_slot_states[idx].f2, 0, 0);
+        bgmseq_pause_slot(g_snd_bgm_slot_states[idx].f2);
+        g_snd_bgm_slot_states[idx].f0 = 4;
         break;
     case 5:
-        bgmseq_fade_slot(D_80119ee4[idx].f2, 0x7F, 0x5A);
-        D_80119ee4[idx].f0 = 0x32;
+        bgmseq_fade_slot(g_snd_bgm_slot_states[idx].f2, 0x7F, 0x5A);
+        g_snd_bgm_slot_states[idx].f0 = 0x32;
         break;
     }
     if ((u8)val != 0) {
         s8 v = (u8)val - 1;
         if ((u8)sub != 0) {
-            if (D_8011a37c[(u8)idx].f14[(u8)sub - 1] != 0) {
-                D_8011a37c[(u8)idx].f24[(u8)sub - 1] = v;
-                bgmseq_apply_track_volumes(D_80119ee4[(u8)idx].f2);
+            if (g_bgmseq_slots[(u8)idx].f14[(u8)sub - 1] != 0) {
+                g_bgmseq_slots[(u8)idx].f24[(u8)sub - 1] = v;
+                bgmseq_apply_track_volumes(g_snd_bgm_slot_states[(u8)idx].f2);
             }
         } else {
-            D_8011a37c[(u8)idx].f24[2] = v;
-            D_8011a37c[(u8)idx].f24[1] = v;
-            D_8011a37c[(u8)idx].f24[0] = v;
-            bgmseq_apply_track_volumes(D_80119ee4[(u8)idx].f2);
+            g_bgmseq_slots[(u8)idx].f24[2] = v;
+            g_bgmseq_slots[(u8)idx].f24[1] = v;
+            g_bgmseq_slots[(u8)idx].f24[0] = v;
+            bgmseq_apply_track_volumes(g_snd_bgm_slot_states[(u8)idx].f2);
         }
     }
 }
 
 void sndmgr_set_bank_param_be(u32 arg0) {
     s16 *p;
-    u32 idx = D_80117118[(arg0 >> 24) - 1];
-    p = &D_800e8b5c[idx];
+    u32 idx = k_bgm_stage_room_base_offsets[(arg0 >> 24) - 1];
+    p = &g_room_bgm_table[idx];
     p += (arg0 >> 16) & 0xFF;
     *p = camutil_bswap16((s16)arg0);
 }
 
 void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
-    extern SndEntry *D_80119ecc[];
+    extern SndEntry *g_snd_edh_bank_ptrs[];
 
-    extern s8 D_80119ea8[];
-    extern SndSlot2 D_80119efc[];
-    extern SndChan D_80119f2c[];
+    extern s8 g_snd_se_group_handles[];
+    extern SndSlot2 g_snd_sfx_chan_prios[];
+    extern SndChan g_snd_sfx_chan_queue[];
 
     u32 bank;
     u32 idx;
@@ -693,9 +693,9 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
     u32 extra;
     u32 b0 = arg0 >> 24;
 
-    if (D_80119ea8[b0] != -1) {
+    if (g_snd_se_group_handles[b0] != -1) {
         bank = b0;
-        ent = D_80119ecc[bank];
+        ent = g_snd_edh_bank_ptrs[bank];
         idx = (arg0 >> 16) & 0xFF;
         ent += idx;
         vol = arg0 & 0xFF;
@@ -710,9 +710,9 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
             pri = ent->b[2] & 0xF;
             if (!sndmgr_check_ch_priority(ch, pri)) {
                 SndChan *sc;
-                D_80119efc[ch].f_0x0 = pri & 7;
-                D_80119efc[ch].f_0x1 = ch;
-                sc = (SndChan *)((u32)(ch * sizeof(SndChan)) + (u32)D_80119f2c);
+                g_snd_sfx_chan_prios[ch].f_0x0 = pri & 7;
+                g_snd_sfx_chan_prios[ch].f_0x1 = ch;
+                sc = (SndChan *)((u32)(ch * sizeof(SndChan)) + (u32)g_snd_sfx_chan_queue);
                 sc->f_0x1 = idx;
                 sc->f_0x0 = 1;
                 sc->f_0x4 = bank;
@@ -724,7 +724,7 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
                     sc->f_0x1C = (f32)arg1[2];
                 }
                 sc->f_0x12 = vol;
-                if (D_8011a28e != 0) {
+                if (g_snd_room_reverb_amount != 0) {
                     sc->f_0x20 = 1;
                 } else {
                     sc->f_0x20 = 0;
@@ -732,25 +732,25 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
                 while (cnt != 0) {
                     cnt--;
                     ch++;
-                    D_80119efc[ch].f_0x0 = pri & 7;
-                    D_80119efc[ch].f_0x1 = ch;
-                    D_80119f2c[ch].f_0x1 = idx;
-                    D_80119f2c[ch].f_0x0 = 1;
+                    g_snd_sfx_chan_prios[ch].f_0x0 = pri & 7;
+                    g_snd_sfx_chan_prios[ch].f_0x1 = ch;
+                    g_snd_sfx_chan_queue[ch].f_0x1 = idx;
+                    g_snd_sfx_chan_queue[ch].f_0x0 = 1;
                     extra++;
-                    D_80119f2c[ch].f_0x4 = bank;
-                    D_80119f2c[ch].f_0x6 = flag;
-                    D_80119f2c[ch].f_0x8 = extra;
-                    if (D_8011a28e != 0) {
-                        D_80119f2c[ch].f_0x20 = 1;
+                    g_snd_sfx_chan_queue[ch].f_0x4 = bank;
+                    g_snd_sfx_chan_queue[ch].f_0x6 = flag;
+                    g_snd_sfx_chan_queue[ch].f_0x8 = extra;
+                    if (g_snd_room_reverb_amount != 0) {
+                        g_snd_sfx_chan_queue[ch].f_0x20 = 1;
                     } else {
-                        D_80119f2c[ch].f_0x20 = 0;
+                        g_snd_sfx_chan_queue[ch].f_0x20 = 0;
                     }
                     if (arg1 != 0) {
-                        D_80119f2c[ch].f_0x14 = (f32)arg1[0];
-                        D_80119f2c[ch].f_0x18 = (f32)arg1[1];
-                        D_80119f2c[ch].f_0x1C = (f32)arg1[2];
+                        g_snd_sfx_chan_queue[ch].f_0x14 = (f32)arg1[0];
+                        g_snd_sfx_chan_queue[ch].f_0x18 = (f32)arg1[1];
+                        g_snd_sfx_chan_queue[ch].f_0x1C = (f32)arg1[2];
                     }
-                    D_80119f2c[ch].f_0x12 = vol;
+                    g_snd_sfx_chan_queue[ch].f_0x12 = vol;
                 }
             }
         }
@@ -758,8 +758,8 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
 }
 
 void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
-    extern SndSlot D_80119efc[];
-    extern SndCh D_80119f2c[];
+    extern SndSlot g_snd_sfx_chan_prios[];
+    extern SndCh g_snd_sfx_chan_queue[];
 
     SndEntry *p;
     s32 ch;
@@ -773,14 +773,14 @@ void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
         arg0 += 0x10;
     }
     vol = 3;
-    if (D_80119ed8 == 0) {
+    if (g_snd_edh_bank_enemy_ptr == 0) {
         return;
     }
-    p = &D_80119ed8[arg0];
+    p = &g_snd_edh_bank_enemy_ptr[arg0];
     if (p->w == -1) {
         return;
     }
-    if (D_80119eab == -1) {
+    if (g_snd_se_group_handle_enemy == -1) {
         return;
     }
     if (p->b[0] & 0x80) {
@@ -794,10 +794,10 @@ void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
     attr = p->b[1];
     pan = p->b[2];
     cnt = p->b[3];
-    D_80119efc[ch].f00 = pri & 7;
-    D_80119efc[ch].f01 = ch;
+    g_snd_sfx_chan_prios[ch].f00 = pri & 7;
+    g_snd_sfx_chan_prios[ch].f01 = ch;
     {
-        SndCh *c = (SndCh *)((u32)(ch * 0x24) + (u32)D_80119f2c);
+        SndCh *c = (SndCh *)((u32)(ch * 0x24) + (u32)g_snd_sfx_chan_queue);
         c->f00 = 1;
         c->f01 = arg0;
         c->f04 = vol;
@@ -810,7 +810,7 @@ void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
         c->f18 = (f32)arg1->f2C;
         c->f1C = (f32)arg1->f30;
         c->f12 = 1;
-        if (D_8011a28e != 0) {
+        if (g_snd_room_reverb_amount != 0) {
             c->f20 = 1;
         } else {
             c->f20 = 0;
@@ -819,23 +819,23 @@ void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
     while (cnt != 0) {
         cnt--;
         ch++;
-        D_80119efc[ch].f00 = pri & 7;
-        D_80119efc[ch].f01 = ch;
+        g_snd_sfx_chan_prios[ch].f00 = pri & 7;
+        g_snd_sfx_chan_prios[ch].f01 = ch;
         pan++;
-        if (D_8011a28e != 0) {
-            D_80119f2c[ch].f20 = 1;
+        if (g_snd_room_reverb_amount != 0) {
+            g_snd_sfx_chan_queue[ch].f20 = 1;
         } else {
-            D_80119f2c[ch].f20 = 0;
+            g_snd_sfx_chan_queue[ch].f20 = 0;
         }
-        D_80119f2c[ch].f01 = arg0;
-        D_80119f2c[ch].f00 = 1;
-        D_80119f2c[ch].f04 = vol;
-        D_80119f2c[ch].f06 = attr;
-        D_80119f2c[ch].f08 = pan;
-        D_80119f2c[ch].f14 = (f32)arg1->f28;
-        D_80119f2c[ch].f18 = (f32)arg1->f2C;
-        D_80119f2c[ch].f1C = (f32)arg1->f30;
-        D_80119f2c[ch].f12 = 1;
+        g_snd_sfx_chan_queue[ch].f01 = arg0;
+        g_snd_sfx_chan_queue[ch].f00 = 1;
+        g_snd_sfx_chan_queue[ch].f04 = vol;
+        g_snd_sfx_chan_queue[ch].f06 = attr;
+        g_snd_sfx_chan_queue[ch].f08 = pan;
+        g_snd_sfx_chan_queue[ch].f14 = (f32)arg1->f28;
+        g_snd_sfx_chan_queue[ch].f18 = (f32)arg1->f2C;
+        g_snd_sfx_chan_queue[ch].f1C = (f32)arg1->f30;
+        g_snd_sfx_chan_queue[ch].f12 = 1;
     }
     if (((u32)arg1 << 1) & 1U) {
         ((void (*)(u32, u32, u32))sndmgr_check_ch_priority)(pan, cnt, attr);
@@ -845,10 +845,10 @@ void sndmgr_queue_actor_sfx(u8 arg0, Obj *arg1) {
 }
 
 void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
-    extern GlobalC76B0 D_800c76b0;
-    extern s8 D_80119ea8[];
-    extern SndMap D_80119efc[];
-    extern SndSlot_u8 D_80119f2c[];
+    extern GlobalC76B0 g_game_state;
+    extern s8 g_snd_se_group_handles[];
+    extern SndMap g_snd_sfx_chan_prios[];
+    extern SndSlot_u8 g_snd_sfx_chan_queue[];
 
     SVECTOR sp10;
     s16 sp1E;
@@ -860,14 +860,14 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
     SndSlot_u8 *slot;
 
     if (arg2->f08 == 0xD) {
-        tbl = D_80119edc;
+        tbl = g_snd_edh_bank_player_ptr;
         fp = 4;
         ch = (arg1 != 4);
         sp1E = 0xB;
     } else {
         fp = 2;
         sp1E = flr_get_footstep_type_at(arg2->f28, arg2->f30, arg2->f1A2);
-        tbl = D_80119ed4;
+        tbl = g_snd_edh_bank_room_ptr;
         if (arg2->f08 >= 0x10) {
             ch = (arg1 == 4) ? 2 : 3;
         } else {
@@ -876,7 +876,7 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
     }
 
     if (arg2->f1A8 != 0) {
-        tbl = D_80119ed4;
+        tbl = g_snd_edh_bank_room_ptr;
         p = arg2->f234;
         p++;
         sp10.vy = arg2->f1A8 - p->f52;
@@ -902,17 +902,17 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
             sp10.vy += 0x64;
             if (arg0 == 0) {
                 sp10.vx = 0x64;
-                esp_spawn_basic(0x1A000E00, D_800c76b0.f19AE6, p->f38, &sp10);
+                esp_spawn_basic(0x1A000E00, g_game_state.f19AE6, p->f38, &sp10);
                 sp10.vx = 0;
-                esp_spawn_basic(0x1A000C00, D_800c76b0.f19AE6 + 0x400, p->f38, &sp10);
-                esp_spawn_basic(0x1A000C00, D_800c76b0.f19AE6 + 0xC00, p->f38, &sp10);
+                esp_spawn_basic(0x1A000C00, g_game_state.f19AE6 + 0x400, p->f38, &sp10);
+                esp_spawn_basic(0x1A000C00, g_game_state.f19AE6 + 0xC00, p->f38, &sp10);
             }
             if (arg0 == 1) {
                 sp10.vx = 0x12C;
-                esp_spawn_basic(0x1A001200, D_800c76b0.f19AE6, p->f38, &sp10);
+                esp_spawn_basic(0x1A001200, g_game_state.f19AE6, p->f38, &sp10);
                 sp10.vx = 0;
-                esp_spawn_basic(0x1A000E00, D_800c76b0.f19AE6 + 0x400, p->f38, &sp10);
-                esp_spawn_basic(0x1A000E00, D_800c76b0.f19AE6 + 0xC00, p->f38, &sp10);
+                esp_spawn_basic(0x1A000E00, g_game_state.f19AE6 + 0x400, p->f38, &sp10);
+                esp_spawn_basic(0x1A000E00, g_game_state.f19AE6 + 0xC00, p->f38, &sp10);
             }
         } else {
             if (sp10.vy < 1200 && arg2->f08 < 0x10) {
@@ -927,17 +927,17 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
             }
             if (arg0 == 0) {
                 sp10.vx = 0xC8;
-                esp_spawn_basic(0x1A000E00, D_800c76b0.f19AE6, p->f38, &sp10);
+                esp_spawn_basic(0x1A000E00, g_game_state.f19AE6, p->f38, &sp10);
                 sp10.vx = 0;
-                esp_spawn_basic(0x1A000C00, D_800c76b0.f19AE6 + 0x400, p->f38, &sp10);
-                esp_spawn_basic(0x1A000C00, D_800c76b0.f19AE6 + 0xC00, p->f38, &sp10);
+                esp_spawn_basic(0x1A000C00, g_game_state.f19AE6 + 0x400, p->f38, &sp10);
+                esp_spawn_basic(0x1A000C00, g_game_state.f19AE6 + 0xC00, p->f38, &sp10);
             }
             if (arg0 == 1) {
                 sp10.vx = 0x258;
-                esp_spawn_basic(0x1A001600, D_800c76b0.f19AE6, p->f38, &sp10);
+                esp_spawn_basic(0x1A001600, g_game_state.f19AE6, p->f38, &sp10);
                 sp10.vx = 0;
-                esp_spawn_basic(0x1A001100, D_800c76b0.f19AE6 + 0x400, p->f38, &sp10);
-                esp_spawn_basic(0x1A001100, D_800c76b0.f19AE6 + 0xC00, p->f38, &sp10);
+                esp_spawn_basic(0x1A001100, g_game_state.f19AE6 + 0x400, p->f38, &sp10);
+                esp_spawn_basic(0x1A001100, g_game_state.f19AE6 + 0xC00, p->f38, &sp10);
             }
         }
     }
@@ -955,7 +955,7 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
     if (tbl->w == -1) {
         return;
     }
-    if (D_80119ea8[fp] == -1) {
+    if (g_snd_se_group_handles[fp] == -1) {
         return;
     }
 
@@ -968,11 +968,11 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, Obj_u8 *arg2) {
     {
         u32 v6 = tbl->b.b1 & 0x7F;
         u32 v8 = tbl->b.b2 >> 4;
-        D_80119efc[ch].f00 = prio & 7;
-        D_80119efc[ch].f01 = ch;
+        g_snd_sfx_chan_prios[ch].f00 = prio & 7;
+        g_snd_sfx_chan_prios[ch].f01 = ch;
 
-        slot = &D_80119f2c[ch];
-        if (D_8011a28e != 0) {
+        slot = &g_snd_sfx_chan_queue[ch];
+        if (g_snd_room_reverb_amount != 0) {
             slot->f20 = 1;
         } else {
             slot->f20 = 0;
@@ -994,57 +994,57 @@ static inline Slot24 *slot_end(Slot24 *base) { return base + 24; }
 static inline Pair2 *pair_end(Pair2 *base) { return base + 24; }
 
 void sndmgr_flush_sfx_queue(void) {
-    extern u16 *D_8011a294[];
+    extern u16 *g_snd_sfx_id_table_ptrs[];
 
-    extern Pair2 D_80119efc[24];
-    extern Slot24 D_80119f2c[24];
+    extern Pair2 g_snd_sfx_chan_prios[24];
+    extern Slot24 g_snd_sfx_chan_queue[24];
 
-    Slot24 *q = slot_end(D_80119f2c);
+    Slot24 *q = slot_end(g_snd_sfx_chan_queue);
     s32 i = 24;
 
     do {
         u8 ch;
         q--;
         i--;
-        ch = D_80119efc[i].f01;
+        ch = g_snd_sfx_chan_prios[i].f01;
         if (q->f00 != 0) {
-            if (D_80119e73 != 0) {
+            if (g_snd_se_master_vol != 0) {
                 s16 bank = q->f04;
-                u16 *tbl = D_8011a294[bank];
+                u16 *tbl = g_snd_sfx_id_table_ptrs[bank];
                 if (tbl != 0) {
                     u8 idx = q->f01;
                     u16 snd = tbl[idx];
                     if (ch < 16) {
                         if (q->f12 != 0) {
-                            D_8011a2b0[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
+                            g_snd_sfx_voice_handles[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (g_snd_se_master_vol * 0x1F) / 100);
                         } else {
-                            D_8011a2b0[ch] = sndFXStart(snd, 0xFF, 0x3F);
+                            g_snd_sfx_voice_handles[ch] = sndFXStart(snd, 0xFF, 0x3F);
                         }
                         if (q->f04 != 0 && q->f04 != 4) {
-                            if (D_8011a2b0[ch] != -1 && q->f20 != 0) {
-                                sndFXReverb(D_8011a2b0[ch], D_80119e4c[3]);
+                            if (g_snd_sfx_voice_handles[ch] != -1 && q->f20 != 0) {
+                                sndFXReverb(g_snd_sfx_voice_handles[ch], k_snd_reverb_depth_presets[3]);
                             }
                         }
                         q->f00 = 0;
                     } else if (bank == 2 && idx == 0) {
-                        sndFXVolume(D_8011a2b0[ch], ((u32)((16 - q->f00) * 0x2FA)) / 100U);
+                        sndFXVolume(g_snd_sfx_voice_handles[ch], ((u32)((16 - q->f00) * 0x2FA)) / 100U);
                         q->f00++;
                         if (q->f00 == 16) {
                             q->f00 = 0;
                         }
-                        D_80119efc[i].f00 = 0;
+                        g_snd_sfx_chan_prios[i].f00 = 0;
                     } else {
-                        if (sndFXCheck(D_8011a2b0[ch]) != -1) {
-                            sndFXKeyOff(D_8011a2b0[ch]);
+                        if (sndFXCheck(g_snd_sfx_voice_handles[ch]) != -1) {
+                            sndFXKeyOff(g_snd_sfx_voice_handles[ch]);
                         }
                         if (q->f12 != 0) {
-                            D_8011a2b0[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (D_80119e73 * 0x1F) / 100);
+                            g_snd_sfx_voice_handles[ch] = sndAddEmitter(0, q->f14, q->f14, 40000.0f, 0, 0, snd, 0x7F, (g_snd_se_master_vol * 0x1F) / 100);
                         } else {
-                            D_8011a2b0[ch] = sndFXStart(snd, 0xFF, 0x3F);
+                            g_snd_sfx_voice_handles[ch] = sndFXStart(snd, 0xFF, 0x3F);
                         }
                         if (q->f04 != 0 && q->f04 != 4) {
-                            if (D_8011a2b0[ch] != -1 && q->f20 != 0) {
-                                sndFXReverb(D_8011a2b0[ch], D_80119e4c[3]);
+                            if (g_snd_sfx_voice_handles[ch] != -1 && q->f20 != 0) {
+                                sndFXReverb(g_snd_sfx_voice_handles[ch], k_snd_reverb_depth_presets[3]);
                             }
                         }
                         q->f00 = 0;
@@ -1054,17 +1054,17 @@ void sndmgr_flush_sfx_queue(void) {
                 q->f00 = 0;
             }
         }
-        if (&D_80119efc[i] < ((Pair2 *)((u32)D_80119efc | (((u32)D_80119efc << 1) & 1U)) + 22) || sndFXCheck(D_8011a2b0[ch]) == -1) {
-            D_80119efc[i].f00 = 0;
+        if (&g_snd_sfx_chan_prios[i] < ((Pair2 *)((u32)g_snd_sfx_chan_prios | (((u32)g_snd_sfx_chan_prios << 1) & 1U)) + 22) || sndFXCheck(g_snd_sfx_voice_handles[ch]) == -1) {
+            g_snd_sfx_chan_prios[i].f00 = 0;
         }
     } while (i != 0);
     sndmgr_update_bgm_fade();
 }
 
 u8 sndmgr_check_ch_priority(u8 arg0, s32 arg1) {
-    extern Entry D_80119efc[];
+    extern Entry g_snd_sfx_chan_prios[];
 
-    u8 val = D_80119efc[arg0].unk0;
+    u8 val = g_snd_sfx_chan_prios[arg0].unk0;
     u32 bits = arg1 & 7;
     if (bits < val) {
         return 1;
@@ -1094,7 +1094,7 @@ s32 sndmgr_atan2_angle(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void sndmgr_set_bgm_paused(s32 arg0) {
-    extern Entry8 D_80119ee4[3];
+    extern Entry8 g_snd_bgm_slot_states[3];
     extern void bgmseq_set_slot_volume(s8, s16, s16);
     extern s16 bgmseq_is_slot_playing(s8, s32);
 
@@ -1103,53 +1103,53 @@ void sndmgr_set_bgm_paused(s32 arg0) {
     do {
         i--;
         if (arg0 != 0) {
-            if (D_80119ee4[i].f0 == 5) {
-                bgmseq_set_slot_volume(D_80119ee4[i].f2, D_80119ee4[i].f4, D_80119ee4[i].f4);
-                if (D_80119d84 != 0) {
-                    bgmseq_resume_slot(D_80119ee4[i].f2);
+            if (g_snd_bgm_slot_states[i].f0 == 5) {
+                bgmseq_set_slot_volume(g_snd_bgm_slot_states[i].f2, g_snd_bgm_slot_states[i].f4, g_snd_bgm_slot_states[i].f4);
+                if (k_bgm_playback_enabled != 0) {
+                    bgmseq_resume_slot(g_snd_bgm_slot_states[i].f2);
                 }
-                D_80119ee4[i].f0 = 1;
+                g_snd_bgm_slot_states[i].f0 = 1;
             }
         } else {
-            if (D_80119ee4[i].f0 == 1 && bgmseq_is_slot_playing(D_80119ee4[i].f2, 0) != 0) {
-                bgmseq_set_slot_volume(D_80119ee4[i].f2, 0, 0);
-                bgmseq_pause_slot(D_80119ee4[i].f2);
-                D_80119ee4[i].f0 = 5;
+            if (g_snd_bgm_slot_states[i].f0 == 1 && bgmseq_is_slot_playing(g_snd_bgm_slot_states[i].f2, 0) != 0) {
+                bgmseq_set_slot_volume(g_snd_bgm_slot_states[i].f2, 0, 0);
+                bgmseq_pause_slot(g_snd_bgm_slot_states[i].f2);
+                g_snd_bgm_slot_states[i].f0 = 5;
             }
         }
     } while (i != 0);
 }
 
 void sndmgr_load_door_edh_bank(void) {
-    extern s32 D_800c52dc;
-    extern S_800c76b0_u1 D_800c76b0;
-    extern s8 D_80119ea8;
-    extern s32 D_80119ecc;
-    extern s32 *D_8011a294;
+    extern s32 g_arena_asset_work_buf;
+    extern S_800c76b0_u1 g_game_state;
+    extern s8 g_snd_se_group_handles;
+    extern s32 g_snd_edh_bank_ptrs;
+    extern s32 *g_snd_sfx_id_table_ptrs;
     extern s8 se_bank_push_group(s32, s32, s32);
 
     s32 buf;
     s32 idx;
 
-    buf = (D_800c52dc + 0x300F) & ~0xF;
-    idx = D_800c76b0.f_184a8->fC;
-    if (D_80119ea8 >= 0) {
+    buf = (g_arena_asset_work_buf + 0x300F) & ~0xF;
+    idx = g_game_state.f_184a8->fC;
+    if (g_snd_se_group_handles >= 0) {
         se_bank_remove_group(0, 1);
-        D_80119ea8 = -1;
-        D_80119ecc = buf;
+        g_snd_se_group_handles = -1;
+        g_snd_edh_bank_ptrs = buf;
     }
     do {
-        rom_archive_load_entry(D_80116000[idx], buf, 1, &D_800b9a68);
-        D_80119ea8 = se_bank_push_group(D_8011614c[idx], 0, 1);
-        D_8011a294 = &D_80116070[idx];
-    } while (D_80119ea8 == -1);
-    D_8011a378 = 1;
+        rom_archive_load_entry(k_snd_door_edh_rom_ids[idx], buf, 1, &k_tag_door_edh);
+        g_snd_se_group_handles = se_bank_push_group(k_snd_door_se_group_ids[idx], 0, 1);
+        g_snd_sfx_id_table_ptrs = &k_snd_door_sfx_id_table[idx];
+    } while (g_snd_se_group_handles == -1);
+    g_snd_door_edh_loaded_flag = 1;
 }
 
 s32 sndmgr_is_main_bgm_muted_init(s32 arg0) {
     s32 i;
-    for (i = 0; D_80119e50[i] != 0xFF; i++) {
-        if (D_80119e50[i] == arg0) {
+    for (i = 0; k_snd_main_bgm_muted_init_ids[i] != 0xFF; i++) {
+        if (k_snd_main_bgm_muted_init_ids[i] == arg0) {
             return 1;
         }
     }
@@ -1159,8 +1159,8 @@ s32 sndmgr_is_main_bgm_muted_init(s32 arg0) {
 s32 sndmgr_is_sub_bgm_muted_init(s32 arg0) {
     s32 i;
 
-    for (i = 0; D_80119e5c[i] != 0xFF; i++) {
-        if (D_80119e5c[i] == arg0) {
+    for (i = 0; k_snd_sub_bgm_muted_init_ids[i] != 0xFF; i++) {
+        if (k_snd_sub_bgm_muted_init_ids[i] == arg0) {
             return 1;
         }
     }

@@ -8,24 +8,24 @@ typedef struct {
     s32 used;
 } AllocEntry_u2;
 
-extern s32 D_800138a0;
-extern s32 D_800138a8;
-extern u32 D_80013eb0;
+extern s32 g_boot_bss_start;
+extern s32 g_z104_alloc_start;
+extern u32 g_z104_alloc_high_water;
 
 void z104_alloc_init(s32 arg0) {
-    extern s32 D_800138a4;
-    extern s32 D_80013eb4;
+    extern s32 g_z104_alloc_cursor;
+    extern s32 g_z104_alloc_count;
 
-    D_800138a0 = arg0;
-    D_800138a8 = arg0;
-    D_80013eb4 = 0;
-    D_800138a4 = arg0;
+    g_boot_bss_start = arg0;
+    g_z104_alloc_start = arg0;
+    g_z104_alloc_count = 0;
+    g_z104_alloc_cursor = arg0;
 }
 
 u32 z104_alloc_block(u32 size) {
-    extern u32 D_800138a4;
-    extern AllocEntry D_800138b0[];
-    extern u32 D_80013eb4;
+    extern u32 g_z104_alloc_cursor;
+    extern AllocEntry g_z104_alloc_entries[];
+    extern u32 g_z104_alloc_count;
 
     u32 i;
     AllocEntry *e;
@@ -33,36 +33,36 @@ u32 z104_alloc_block(u32 size) {
     if (size & 3) {
         size = (size + 7) & ~7;
     }
-    for (i = 0; i < D_80013eb4; i++) {
-        if (D_800138b0[i].used == 0 && D_800138b0[i].size >= size) {
-            D_800138b0[i].used = 1;
-            if (i == D_80013eb4 - 1) {
-                D_800138b0[i].size = size;
+    for (i = 0; i < g_z104_alloc_count; i++) {
+        if (g_z104_alloc_entries[i].used == 0 && g_z104_alloc_entries[i].size >= size) {
+            g_z104_alloc_entries[i].used = 1;
+            if (i == g_z104_alloc_count - 1) {
+                g_z104_alloc_entries[i].size = size;
             }
-            return D_800138b0[i].ptr;
+            return g_z104_alloc_entries[i].ptr;
         }
     }
-    base = D_800138b0;
-    e = &base[D_80013eb4];
-    e->ptr = D_800138a4;
+    base = g_z104_alloc_entries;
+    e = &base[g_z104_alloc_count];
+    e->ptr = g_z104_alloc_cursor;
     e->size = size;
     e->used = 1;
-    D_80013eb4++;
-    D_800138a4 += size;
-    D_80013eb0 = D_800138a4;
+    g_z104_alloc_count++;
+    g_z104_alloc_cursor += size;
+    g_z104_alloc_high_water = g_z104_alloc_cursor;
     return e->ptr;
 }
 
 void z104_free_block(s32 arg0) {
-    extern AllocEntry_u2 D_800138b0[];
-    extern u32 D_80013eb4;
+    extern AllocEntry_u2 g_z104_alloc_entries[];
+    extern u32 g_z104_alloc_count;
 
     u32 i;
-    for (i = 0; i < D_80013eb4; i++) {
-        if (arg0 == D_800138b0[i].ptr) {
-            D_800138b0[i].used = 0;
-            if (i == D_80013eb4) {
-                D_80013eb4 = i - 1;
+    for (i = 0; i < g_z104_alloc_count; i++) {
+        if (arg0 == g_z104_alloc_entries[i].ptr) {
+            g_z104_alloc_entries[i].used = 0;
+            if (i == g_z104_alloc_count) {
+                g_z104_alloc_count = i - 1;
             }
             return;
         }

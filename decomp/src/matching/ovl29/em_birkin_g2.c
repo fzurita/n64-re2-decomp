@@ -691,29 +691,29 @@ typedef struct {
     u16 f2BE;
 } Work_u2;
 
-extern s32 D_800e1130;
-extern void (*ovl29_D_80169780[])(void *, s32, s32);
-extern s8 ovl29_D_801697ea;
-extern s8 ovl29_D_801697eb;
-extern Chunk15 ovl29_D_80169680;
-extern s8 ovl29_D_801697e0;
-extern s8 ovl29_D_801697e1;
-extern s16 ovl29_D_801697e2;
-extern s16 ovl29_D_801697e4;
-extern s32 ovl29_D_801697ec;
-extern void (*ovl29_D_801697fc[])(void *);
-extern void (*ovl29_D_80169824[])(void *, s32, s32);
-extern void (*ovl29_D_8016984c[])(void *);
-extern void (*ovl29_D_80169868[])(void *, s32, s32);
-extern s32 ovl29_D_80169884;
-extern s32 ovl29_D_8016988c;
-extern s32 D_8011270c;
-extern s32 D_800e9028;
-extern u8 ovl29_D_801698b4[];
-extern s32 ovl29_D_801698c8;
-extern s32 ovl29_D_801698d0;
-extern s32 D_800eb290;
-extern void (*ovl29_D_801698d4[])(void *);
+extern s32 g_player_actor;
+extern void (*k_birkin_g2_main_state_tbl[])(void *, s32, s32);
+extern s8 g_birkin_g2_eye_uv_target_x;
+extern s8 g_birkin_g2_eye_uv_target_y;
+extern Chunk15 k_birkin_g2_eye_poly_ids;
+extern s8 g_birkin_g2_eye_uv_x;
+extern s8 g_birkin_g2_eye_uv_y;
+extern s16 g_birkin_g2_eye_uv_vel_x;
+extern s16 g_birkin_g2_eye_uv_vel_y;
+extern s32 k_birkin_g2_move_mode_tbl;
+extern void (*k_birkin_g2_phase1_think_tbl[])(void *);
+extern void (*k_birkin_g2_phase1_exec_tbl[])(void *, s32, s32);
+extern void (*k_birkin_g2_phase2_think_tbl[])(void *);
+extern void (*k_birkin_g2_phase2_exec_tbl[])(void *, s32, s32);
+extern s32 k_birkin_g2_roof_think_tbl;
+extern s32 k_birkin_g2_roof_exec_tbl;
+extern s32 g_sca_query_hit_flags;
+extern s32 k_gte_identity_mtx;
+extern u8 k_birkin_g2_flinch_weight_tbl[];
+extern s32 k_birkin_g2_event_grab_tbl;
+extern s32 k_birkin_g2_pl_death_tbl;
+extern s32 g_em_eyeball_tex_slot;
+extern void (*k_birkin_g2_eyelid_morph_tbl[])(void *);
 
 extern void actor_trigger_anim_sfx(void *);
 extern void ik_calc_head_yaw_offset(void *, s32, s16 *);
@@ -749,18 +749,18 @@ void birkin_g2_update(Work29 *arg0) {
 
     extern u32 actor_rand_u8(void);
     extern void morph_anim_eval_part_and_bones(void *, Part29 *);
-    extern GameState D_800c76b0;
-    extern Vec16 D_800e1158;
-    extern s8 ovl29_D_801697a0[];
+    extern GameState g_game_state;
+    extern Vec16 g_player_pos;
+    extern s8 k_birkin_g2_body_pulse_curve[];
 
     s32 pad[2];
     Vec16 vec;
     s16 lim[2] = { 500, 0 };
     s16 sp30;
     Part29 *p;
-    vec = D_800e1158;
+    vec = g_player_pos;
     blk_path_update_enemy_route(arg0, &vec, 0, 0);
-    if (!(D_800c76b0.s18000.f1A60 & 0x20000000)) {
+    if (!(g_game_state.s18000.f1A60 & 0x20000000)) {
         if (arg0->f26F & 0x7F) {
             arg0->f26F--;
         }
@@ -781,7 +781,7 @@ void birkin_g2_update(Work29 *arg0) {
                 arg0->f2C0--;
             }
         }
-        if (!(D_800c76b0.s18000.f1A3C & 0x20)) {
+        if (!(g_game_state.s18000.f1A3C & 0x20)) {
             arg0->f2B7--;
             if (arg0->f2B7 == 0xFF && arg0->f2C0 != 0) {
                 arg0->f2B7 = 7;
@@ -798,7 +798,7 @@ void birkin_g2_update(Work29 *arg0) {
         }
         if (arg0->f2B8 & 0x20) {
             p = &arg0->f234[1];
-            p->f120->f0C = 0x1000 - (ovl29_D_801697a0[arg0->f2BA] * 16);
+            p->f120->f0C = 0x1000 - (k_birkin_g2_body_pulse_curve[arg0->f2BA] * 16);
             morph_anim_eval_part_and_bones(arg0, p);
             p = &arg0->f234[2];
             p->f120->f0C -= (1 - ((arg0->f2BA & 1) * 2)) << 7;
@@ -806,13 +806,13 @@ void birkin_g2_update(Work29 *arg0) {
             morph_anim_eval_part_and_bones(arg0, p);
             arg0->f2BA = (arg0->f2BA + 1) & 0x3F;
             if ((arg0->f2BA) & 0x10) {
-                ovl29_D_801697ea = 7 - ((actor_rand_u8() & 0xFF) % 15);
-                ovl29_D_801697eb = 7 - ((actor_rand_u8() & 0xFF) % 15);
+                g_birkin_g2_eye_uv_target_x = 7 - ((actor_rand_u8() & 0xFF) % 15);
+                g_birkin_g2_eye_uv_target_y = 7 - ((actor_rand_u8() & 0xFF) % 15);
             }
         }
-        ovl29_D_80169780[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+        k_birkin_g2_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
         birkin_g2_update_blood_spray(arg0);
-        arg0->f250 = &D_800e1130;
+        arg0->f250 = &g_player_actor;
         ik_calc_head_yaw_offset(arg0, arg0->f66, &sp30);
         sp30 &= 0xFFF;
         if (sp30 >= 0x801) {
@@ -835,16 +835,16 @@ void birkin_g2_unused_stub(void) {
 }
 
 void birkin_g2_init(u8 *arg0, s32 arg1, s32 arg2) {
-    extern u16 ovl29_D_801697e6;
-    extern u16 ovl29_D_801697e8;
+    extern u16 g_birkin_g2_eye_uv_acc_x;
+    extern u16 g_birkin_g2_eye_uv_acc_y;
 
     extern u32 actor_rand_u8(void);
     extern void morph_anim_eval_part_and_bones(void *, void *);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GameState_u2 D_800c76b0;
+    extern GameState_u2 g_game_state;
 
     s32 pad[2];
-    Chunk15 sp20 = ovl29_D_80169680;
+    Chunk15 sp20 = k_birkin_g2_eye_poly_ids;
     Part178 *p;
     s32 i;
 
@@ -854,7 +854,7 @@ void birkin_g2_init(u8 *arg0, s32 arg1, s32 arg2) {
     *(s16 *)(arg0 + 0x268) = 0;
     *(s16 *)(arg0 + 0x264) = 0;
     *(s8 *)(arg0 + 0x26F) = 0;
-    if (D_800c76b0.s18000.f1A3C & 0x20) {
+    if (g_game_state.s18000.f1A3C & 0x20) {
         *(s16 *)(arg0 + 0x1F2) = 0x258;
     }
     *(s8 *)(arg0 + 0x25D) = 3;
@@ -882,14 +882,14 @@ void birkin_g2_init(u8 *arg0, s32 arg1, s32 arg2) {
     *(s8 *)(arg0 + 0x2C2) = 0;
     *(u8 *)(arg0 + 0x2C3) = 0;
     *(s8 *)(arg0 + 0x2C4) = 0;
-    ovl29_D_801697e0 = 0;
-    ovl29_D_801697e1 = 0;
-    ovl29_D_801697e2 = 0;
-    ovl29_D_801697e4 = 0;
-    ovl29_D_801697e6 = 0;
-    ovl29_D_801697e8 = 0;
-    ovl29_D_801697ea = 0;
-    ovl29_D_801697eb = 0;
+    g_birkin_g2_eye_uv_x = 0;
+    g_birkin_g2_eye_uv_y = 0;
+    g_birkin_g2_eye_uv_vel_x = 0;
+    g_birkin_g2_eye_uv_vel_y = 0;
+    g_birkin_g2_eye_uv_acc_x = 0;
+    g_birkin_g2_eye_uv_acc_y = 0;
+    g_birkin_g2_eye_uv_target_x = 0;
+    g_birkin_g2_eye_uv_target_y = 0;
     *(s32 *)(arg0 + 0x284) = 1;
     *(s16 *)(arg0 + 0x2B8) = 0;
     *(s16 *)(arg0 + 0x130) = 0;
@@ -906,8 +906,8 @@ void birkin_g2_init(u8 *arg0, s32 arg1, s32 arg2) {
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     shadow_alloc_slot(arg0 + 0x208, 0, 0x03200384, 0, (u8 *)(*(Part178 **)(arg0 + 0x234)) + 0x4C);
     i = 18;
-    D_800c76b0.s18000.f298[*(u8 *)(arg0 + 8) - 0x10] = birkin_g2_player_grab_update;
-    D_800c76b0.s18000.f398[*(u8 *)(arg0 + 8) - 0x10] = birkin_g2_player_death_update;
+    g_game_state.s18000.f298[*(u8 *)(arg0 + 8) - 0x10] = birkin_g2_player_grab_update;
+    g_game_state.s18000.f398[*(u8 *)(arg0 + 8) - 0x10] = birkin_g2_player_death_update;
     p = *(Part178 **)(arg0 + 0x234);
     *(u32 *)(arg0) |= 4;
     do {
@@ -1001,30 +1001,30 @@ void birkin_g2_init(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 void birkin_g2_move(void *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)()) (&ovl29_D_801697ec)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
+    ((s32 (*)()) (&k_birkin_g2_move_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
 }
 
 void birkin_g2_move_phase1(void *arg0, s32 arg1, s32 arg2) {
-    ovl29_D_801697fc[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl29_D_80169824[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_birkin_g2_phase1_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_birkin_g2_phase1_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void birkin_g2_move_phase2(void *arg0, s32 arg1, s32 arg2) {
-    ovl29_D_8016984c[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl29_D_80169868[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_birkin_g2_phase2_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_birkin_g2_phase2_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void birkin_g2_move_roof_ambush(Work *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)(Work *)) (&ovl29_D_80169884)[arg0->unk5])(arg0);
-    ((s32 (*)(Work *, s32, s32)) (&ovl29_D_8016988c)[arg0->unk5])(arg0, arg1, arg2);
+    ((s32 (*)(Work *)) (&k_birkin_g2_roof_think_tbl)[arg0->unk5])(arg0);
+    ((s32 (*)(Work *, s32, s32)) (&k_birkin_g2_roof_exec_tbl)[arg0->unk5])(arg0, arg1, arg2);
 }
 
 void birkin_g2_idle_think(s32 arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x400);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x320);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x400);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x320);
     (*(s8 *)((s8 *)(arg0) + (5))) = 1;
 }
 
@@ -1052,16 +1052,16 @@ s32 birkin_g2_idle_exec(s32 arg0, s32 arg1, s32 arg2) {
 void birkin_g2_walk_phase1_think(Work_u9 *arg0) {
     extern s32 actor_calc_turn_step_xz(Work_u9 *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     s32 pad[14];
     s32 flag = 0;
     u32 dist = arg0->f28C;
     s16 r1, r2, r3;
 
-    r1 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x4C8);
-    r2 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x270);
-    r3 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
+    r1 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x4C8);
+    r2 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x270);
+    r3 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
 
     if (arg0->f2C0 == 0 || arg0->f1F2 < 100) {
         arg0->f1AA = 1;
@@ -1073,21 +1073,21 @@ void birkin_g2_walk_phase1_think(Work_u9 *arg0) {
         arg0->f1F4 = 40;
         return;
     }
-    if (arg0->f2B6 == 0 && D_800c76b0.f19CEF == 0 && r3 == 0 && dist < 3400 && dist > 2500) {
+    if (arg0->f2B6 == 0 && g_game_state.f19CEF == 0 && r3 == 0 && dist < 3400 && dist > 2500) {
         arg0->f04 = 0x01020000;
         flag = 1;
     }
-    if (dist < 2500 && r1 == 0 && D_800c76b0.f19CEF == 0 && arg0->f2B6 < 10) {
+    if (dist < 2500 && r1 == 0 && g_game_state.f19CEF == 0 && arg0->f2B6 < 10) {
         arg0->f04 = 0x01040000;
         flag = 1;
     }
-    if (arg0->f2B6 != 0 && D_800c76b0.f19CEF == 0 && r2 == 0 && dist < 3400) {
-        if ((D_800c76b0.f19A7A & 4) && !(actor_rand_u8() & 3)) {
+    if (arg0->f2B6 != 0 && g_game_state.f19CEF == 0 && r2 == 0 && dist < 3400) {
+        if ((g_game_state.f19A7A & 4) && !(actor_rand_u8() & 3)) {
             arg0->f04 = 0x01080000;
             flag = 1;
         }
     }
-    if (D_800c76b0.f19C72 != 0 && D_800c76b0.f19C72 < 60 && flag == 1) {
+    if (g_game_state.f19C72 != 0 && g_game_state.f19C72 < 60 && flag == 1) {
         if (++arg0->f2C4 < 3) {
             arg0->f04 = 0x01030000;
         } else {
@@ -1098,20 +1098,20 @@ void birkin_g2_walk_phase1_think(Work_u9 *arg0) {
 
 void birkin_g2_walk_phase2_think(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern S_800c76b0_u10 D_800c76b0;
+    extern S_800c76b0_u10 g_game_state;
 
     u8 pad[56];
     s16 temp_s0;
     u32 temp_s2;
 
     temp_s2 = (*(u32 *)((s8 *)(arg0) + (0x28C)));
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x5F4);
-    temp_s0 = actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x270);
-    if (((s16) actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x400) == 0) && (temp_s2 < 0x5DCU)) {
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x5F4);
+    temp_s0 = actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x270);
+    if (((s16) actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x400) == 0) && (temp_s2 < 0x5DCU)) {
         (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
     }
     if ((*(u8 *)((s8 *)(arg0) + (0x2B6))) == 0) {
-        if (D_800c76b0.unk19CEF == 0) {
+        if (g_game_state.unk19CEF == 0) {
             if ((temp_s0 == 0) && (temp_s2 < 0xBB8U)) {
                 (*(s32 *)((s8 *)(arg0) + (4))) = 0x01020000;
             }
@@ -1127,7 +1127,7 @@ void birkin_g2_walk_exec(Work_u11 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     switch (*((u8 *)arg0 + 6)) {
     case 0:
@@ -1153,7 +1153,7 @@ void birkin_g2_walk_exec(Work_u11 *arg0, s32 arg1, s32 arg2) {
         if (*((u8 *)arg0 + 0x1EA) >= 0x10) {
             arg0->f1E0 >>= 1;
         }
-        if (geom2d_point_in_quad(&arg0->f28, D_800c76b0.f18290) == 0) {
+        if (geom2d_point_in_quad(&arg0->f28, g_game_state.f18290) == 0) {
             arg0->f1E0 += 0x14;
         }
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
@@ -1193,9 +1193,9 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 sca_query_floor_ceil_y();
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState_u13 D_800c76b0;
-    extern s32 D_800e1134;
-    extern s32 D_800e1158;
+    extern GameState_u13 g_game_state;
+    extern s32 g_player_state_word;
+    extern s32 g_player_pos;
 
     SVECTOR sp10;
     SVECTOR sp18;
@@ -1210,7 +1210,7 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
         *(s8 *)(arg0 + 0x207) = 0;
         *(s8 *)(arg0 + 0x206) = 0;
         *(s16 *)(arg0 + 0x1F6) = 0;
-        if (D_800c76b0.s18000.f1C72 >= 0x3D) {
+        if (g_game_state.s18000.f1C72 >= 0x3D) {
             *(u8 *)(arg0 + 0x1E9) = 0xF;
             actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         }
@@ -1227,8 +1227,8 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         if ((u32)(*(u8 *)(arg0 + 0x1E9) - 6) < 0xDU && *(s8 *)(arg0 + 0x207) == 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 8);
-            if (*(u32 *)(arg0 + 0x28C) >= 0xED9U || actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x590) != 0) {
+            actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 8);
+            if (*(u32 *)(arg0 + 0x28C) >= 0xED9U || actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x590) != 0) {
                 *(s32 *)(arg0 + 4) = 0x01010000;
                 *(s8 *)(arg0 + 0x2B6) = 0xA;
             }
@@ -1236,16 +1236,16 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
         if (*(u8 *)(arg0 + 0x1E9) == 0x28 && *(u32 *)(arg0 + 0x28C) < 0xBB8U && *(s8 *)(arg0 + 0x207) == 0) {
             *(s32 *)(arg0 + 0x1E8) = 0x07000F00;
             *(s8 *)(arg0 + 0x207) = 1;
-            if ((D_800c76b0.s18000.f1CEF & 0x80) && D_800c76b0.s18000.f1C72 > 0) {
-                D_800c76b0.s18000.f1CEF = 0;
+            if ((g_game_state.s18000.f1CEF & 0x80) && g_game_state.s18000.f1C72 > 0) {
+                g_game_state.s18000.f1CEF = 0;
             }
         }
         if (**(u32 **)(arg0 + 0x214) & 0x30000) {
             s32 hit;
             *(u16 *)(arg0 + 0x2B8) |= 0x80;
-            actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x20);
             if (*(s8 *)(arg0 + 0x207) != 0) {
-                if (actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x400) != 0) {
+                if (actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x400) != 0) {
                     *(u16 *)(arg0 + 0x66) += 0x80;
                 }
             }
@@ -1257,16 +1257,16 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
             sp18.vz = 0;
             birkin_g2_get_right_claw_matrix(arg0, &sp20);
             hit = 0;
-            if (actor_offset_within_xz_dist(&sp20, &D_800e1158, 0x4B0, &sp10) != 0 || actor_offset_within_xz_dist(&sp20, &D_800e1158, 0x4B0, &sp18) != 0) {
+            if (actor_offset_within_xz_dist(&sp20, &g_player_pos, 0x4B0, &sp10) != 0 || actor_offset_within_xz_dist(&sp20, &g_player_pos, 0x4B0, &sp18) != 0) {
                 hit = 1;
             }
-            if (hit != 0 && D_800c76b0.s18000.f1CEF == 0) {
+            if (hit != 0 && g_game_state.s18000.f1CEF == 0) {
                 s32 ang;
                 s32 cond;
                 s32 side;
                 do {
                     do {
-                        ang = ((D_800c76b0.s18000.f1AE6 - (s16)(actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), (s16)D_800c76b0.s18000.f1AA8, (s16)D_800c76b0.s18000.f1AB0) - 0x400)) + 0x400) & 0xFFF;
+                        ang = ((g_game_state.s18000.f1AE6 - (s16)(actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), (s16)g_game_state.s18000.f1AA8, (s16)g_game_state.s18000.f1AB0) - 0x400)) + 0x400) & 0xFFF;
                     } while (0);
                 } while (0);
                 cond = (ang < 0x800);
@@ -1278,11 +1278,11 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
                     side = cond ^ 1;
                 }
                 pl_apply_damage(0x14, 1);
-                D_800c76b0.s18000.f1CD0 = arg0;
-                D_800c76b0.s18000.f1CEF |= 0x80;
-                D_800c76b0.s18000.f1CA4 = *(s32 *)(arg0 + 0x224);
-                D_800c76b0.s18000.f1CA8 = *(s32 *)(arg0 + 0x228);
-                D_800e1134 = ((side | 2) << 16) + 0x02000000;
+                g_game_state.s18000.f1CD0 = arg0;
+                g_game_state.s18000.f1CEF |= 0x80;
+                g_game_state.s18000.f1CA4 = *(s32 *)(arg0 + 0x224);
+                g_game_state.s18000.f1CA8 = *(s32 *)(arg0 + 0x228);
+                g_player_state_word = ((side | 2) << 16) + 0x02000000;
                 *(s8 *)(arg0 + 0x206) = 6;
                 *(u16 *)(arg0 + 0x2B8) &= ~1;
                 sndmgr_queue_actor_sfx(3, arg0);
@@ -1298,7 +1298,7 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
             sp20.t[1] += sp10.vy;
             sp20.t[2] += sp10.vz;
             sca_query_floor_ceil_y(sp20.t, 0x258, 0x8000, 1);
-            if (D_8011270c != 0) {
+            if (g_sca_query_hit_flags != 0) {
                 u8 *p0 = *(u8 **)(arg0 + 0x234);
                 u8 *p0b;
                 sp10.vx = 0;
@@ -1319,10 +1319,10 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
                 }
             }
         }
-        D_800c76b0.s18000.f1A5C &= ~8;
+        g_game_state.s18000.f1A5C &= ~8;
         if (*(s16 *)(arg0 + 0x1F6) != 0) {
             *(s16 *)(arg0 + 0x1F6) -= 1;
-            D_800c76b0.s18000.f1A5C |= 8;
+            g_game_state.s18000.f1A5C |= 8;
         }
         if (*(s8 *)(arg0 + 0x206) != 0) {
             u8 *p1;
@@ -1337,7 +1337,7 @@ void birkin_g2_claw_combo_exec(u8 *arg0, s32 arg1, s32 arg2) {
             *(MATRIX *)(p1 + 0x908) = sp20;
             p1b = p1 + 0x908;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, *(s16 *)(arg0 + 0x66), p1b, &sp10);
-            p2 = D_800c76b0.s18000.f1CB4;
+            p2 = g_game_state.s18000.f1CB4;
             sp10.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
             sp10.vy = 0;
             sp10.vz = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
@@ -1351,7 +1351,7 @@ void birkin_g2_stalk_think(Work_u14 *arg0) {
     extern u8 actor_same_facing_hemi();
 
     extern s32 actor_calc_turn_step_xz();
-    extern S_800c76b0_u14 D_800c76b0;
+    extern S_800c76b0_u14 g_game_state;
 
     u32 dist;
     s16 ang;
@@ -1362,18 +1362,18 @@ void birkin_g2_stalk_think(Work_u14 *arg0) {
         return;
     }
     dist = arg0->f28C;
-    ang = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    if (D_800c76b0.f19CEF == 0 && arg0->f1E9 >= 11) {
+    ang = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    if (g_game_state.f19CEF == 0 && arg0->f1E9 >= 11) {
         if (ang == 0) {
             if (dist < 1500) {
-                if (D_800c76b0.f19C60 > 0) {
-                    if (!actor_same_facing_hemi(arg0, &D_800e1130)) {
+                if (g_game_state.f19C60 > 0) {
+                    if (!actor_same_facing_hemi(arg0, &g_player_actor)) {
                         arg0->f4 = 0x01040000;
                         arg0->f2C4 = 0;
                     }
                 }
-                if (D_800c76b0.f19C60 < 0) {
-                    if (actor_same_facing_hemi(arg0, &D_800e1130)) {
+                if (g_game_state.f19C60 < 0) {
+                    if (actor_same_facing_hemi(arg0, &g_player_actor)) {
                         arg0->f4 = 0x01040000;
                         arg0->f2C4 = 0;
                     }
@@ -1395,7 +1395,7 @@ void birkin_g2_stalk_exec(Work_u15 *arg0, s32 arg1, s32 arg2) {
     extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0_u15 D_800c76b0;
+    extern GlobalC76B0_u15 g_game_state;
 
     s32 pad[4];
 
@@ -1406,7 +1406,7 @@ void birkin_g2_stalk_exec(Work_u15 *arg0, s32 arg1, s32 arg2) {
         arg0->f1F4 = 60;
     case 1:
         if (*((u8 *)arg0 + 0x1EA) != 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
@@ -1456,9 +1456,9 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
     extern void sca_query_floor_ceil_y(s32 *, s32, s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work29_u17 *);
     extern s32 skelanim_step_euler_keyframe(Work29_u17 *, s32, s32, s32);
-    extern GameState_u17 D_800c76b0;
-    extern U32Wrap D_800e1134;
-    extern s32 D_800e1158;
+    extern GameState_u17 g_game_state;
+    extern U32Wrap g_player_state_word;
+    extern s32 g_player_pos;
 
     SVECTOR sv1;
     SVECTOR sv2;
@@ -1470,15 +1470,15 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
         arg0->f1E8.w = 0x05000F00;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         arg0->f04.b.b2 = 1;
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         arg0->f207 = 0;
         arg0->f206 = 0;
     case 1:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            D_800c76b0.f19CEF &= 0x7F;
+            g_game_state.f19CEF &= 0x7F;
             arg0->f04.b.b2 = 2;
-            if (D_800c76b0.f19C72 >= 21) {
+            if (g_game_state.f19C72 >= 21) {
                 arg0->f04.b.b2 = 5;
                 arg0->f206 = 0;
                 if (!(((s32)(actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 3)) {
@@ -1494,17 +1494,17 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
         birkin_g2_get_left_hand_matrix(arg0, &mtx);
         arg0->f234[9].mtx = mtx;
         if ((*arg0->f214 & 0x30000) && arg0->f207 == 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x80);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x80);
             sv1.vx = 0;
             sv1.vy = 0;
             sv1.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &D_800e1158, 800, &sv1) != 0 && D_800c76b0.f19CEF == 0) {
-                D_800c76b0.f19CEF |= 0x80;
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CDC |= 0x12;
-                D_800c76b0.f19CA4 = arg0->f224;
-                D_800c76b0.f19CA8 = arg0->f228;
-                D_800e1134.w = 0x05000000;
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv1) != 0 && g_game_state.f19CEF == 0) {
+                g_game_state.f19CEF |= 0x80;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CDC |= 0x12;
+                g_game_state.f19CA4 = arg0->f224;
+                g_game_state.f19CA8 = arg0->f228;
+                g_player_state_word.w = 0x05000000;
                 arg0->f207 = 1;
                 arg0->f2B8 &= ~1;
                 sndmgr_queue_actor_sfx(8, arg0);
@@ -1513,40 +1513,40 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
             }
         }
         if (arg0->f207 != 0 && (*arg0->f214 & 0x30000)) {
-            D_800c76b0.f19AA8 = mtx.t[0];
-            D_800c76b0.f19AB0 = mtx.t[2];
+            g_game_state.f19AA8 = mtx.t[0];
+            g_game_state.f19AB0 = mtx.t[2];
             if (!(arg0->f1E8.b.b1 & 3)) {
-                esp_spawn_basic(0x030B17D0, arg0->f66, &D_800c76b0.f19CB4[4].mtx, NULL);
-                esp_spawn_basic(0x030B17D0, arg0->f66, &D_800c76b0.f19CB4[7].mtx, NULL);
+                esp_spawn_basic(0x030B17D0, arg0->f66, &g_game_state.f19CB4[4].mtx, NULL);
+                esp_spawn_basic(0x030B17D0, arg0->f66, &g_game_state.f19CB4[7].mtx, NULL);
             }
         }
         if (!(*arg0->f214 & 0x30000)) {
             if (arg0->f207 != 0 && arg0->f206 == 0) {
-                D_800c76b0.f19CEF &= 0x7F;
+                g_game_state.f19CEF &= 0x7F;
                 arg0->f00 &= ~0x1000;
-                D_800e1134.w = 0x01000000;
-                D_800c76b0.f19A80 &= ~0x1000;
+                g_player_state_word.w = 0x01000000;
+                g_game_state.f19A80 &= ~0x1000;
             }
             if (!(*arg0->f214 & 0x30000) && arg0->f207 != 0) {
-                actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x40);
+                actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x40);
             }
         }
         break;
     case 2:
         arg0->f1E8.w = 0x09000700;
         arg0->f04.b.b2 = 3;
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x800);
-        D_800c76b0.f19CD0 = arg0;
-        actor_sync_grapple_origin(&D_800e1130, arg1, arg2, 0);
-        D_800c76b0.f19CA4 = arg0->f224;
-        D_800e1134.w = 0x06000000;
-        D_800c76b0.f19CA8 = arg0->f228;
-        D_800c76b0.f19CEF |= 0x80;
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x800);
+        g_game_state.f19CD0 = arg0;
+        actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
+        g_game_state.f19CA4 = arg0->f224;
+        g_player_state_word.w = 0x06000000;
+        g_game_state.f19CA8 = arg0->f228;
+        g_game_state.f19CEF |= 0x80;
         arg0->f26F |= 0x80;
         arg0->f00 |= 0x1000;
-        D_800c76b0.f19A80 |= 0x1000;
-        D_800c76b0.f19AE6 = arg0->f66 + 0x800;
-        D_800c76b0.f19A3C |= 0x100;
+        g_game_state.f19A80 |= 0x1000;
+        g_game_state.f19AE6 = arg0->f66 + 0x800;
+        g_game_state.f19A3C |= 0x100;
         pl_apply_damage(500, 0);
     case 3:
         {
@@ -1581,7 +1581,7 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.b2 = 6;
         arg0->f207 = 0;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         arg0->f206 = 0;
         arg0->f1F6 = 0;
     case 6:
@@ -1599,7 +1599,7 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
         birkin_g2_get_right_claw_matrix(arg0, &mtx);
         if (*arg0->f214 & 0x30000) {
             s32 hit;
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
             hit = 0;
             sv1.vx = 0;
             sv1.vy = 0;
@@ -1607,18 +1607,18 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
             sv2.vx = 0;
             sv2.vy = 500;
             sv2.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &D_800e1158, 800, &sv1) != 0 ||
-                actor_offset_within_xz_dist(&mtx, &D_800e1158, 800, &sv2) != 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv1) != 0 ||
+                actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv2) != 0) {
                 hit = 1;
             }
-            if (hit != 0 && D_800c76b0.f19CEF == 0) {
+            if (hit != 0 && g_game_state.f19CEF == 0) {
                 pl_apply_damage(15, 1);
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CDC |= 0x12;
-                D_800c76b0.f19CEF |= 0x80;
-                D_800c76b0.f19CA4 = arg0->f224;
-                D_800c76b0.f19CA8 = arg0->f228;
-                D_800e1134.w = 0x02020000;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CDC |= 0x12;
+                g_game_state.f19CEF |= 0x80;
+                g_game_state.f19CA4 = arg0->f224;
+                g_game_state.f19CA8 = arg0->f228;
+                g_player_state_word.w = 0x02020000;
                 arg0->f206 = 5;
                 arg0->f2B8 &= ~1;
                 sndmgr_queue_actor_sfx(4, arg0);
@@ -1635,7 +1635,7 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
             mtx.t[1] += sv1.vy;
             mtx.t[2] += sv1.vz;
             sca_query_floor_ceil_y(mtx.t, 600, 0x8000, 1);
-            if (D_8011270c != 0) {
+            if (g_sca_query_hit_flags != 0) {
                 Part29_u17 *p = &arg0->f234[6];
                 sv1.vx = 0;
                 sv1.vy = 1000;
@@ -1654,10 +1654,10 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
                 }
             }
         }
-        D_800c76b0.f19A5C &= ~8;
+        g_game_state.f19A5C &= ~8;
         if (arg0->f1F6 != 0) {
             arg0->f1F6--;
-            D_800c76b0.f19A5C |= 8;
+            g_game_state.f19A5C |= 8;
         }
         if (arg0->f206 != 0) {
             Part29_u17 *p;
@@ -1669,7 +1669,7 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
             p = &arg0->f234[6];
             p->mtx = mtx;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, arg0->f66, &p->mtx, &sv1);
-            p = D_800c76b0.f19CB4;
+            p = g_game_state.f19CB4;
             sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
             sv1.vy = 0;
             sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
@@ -1685,16 +1685,16 @@ void birkin_g2_grab_impale_exec(Work29_u17 *arg0, s32 arg1, s32 arg2) {
 
 void birkin_g2_backstep_phase1_think(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern GlobalC76B0_u18 D_800c76b0;
+    extern GlobalC76B0_u18 g_game_state;
 
     s32 pad[14];
     u32 s2;
     s16 v1;
 
     s2 = *(u32 *)((s8 *)arg0 + 0x28C);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk_19AA8, D_800c76b0.unk_19AB0, 0x5F4);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk_19AA8, D_800c76b0.unk_19AB0, 0x338);
-    v1 = actor_calc_turn_step_xz(arg0, D_800c76b0.unk_19AA8, D_800c76b0.unk_19AB0, 0x400);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk_19AA8, g_game_state.unk_19AB0, 0x5F4);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk_19AA8, g_game_state.unk_19AB0, 0x338);
+    v1 = actor_calc_turn_step_xz(arg0, g_game_state.unk_19AA8, g_game_state.unk_19AB0, 0x400);
     if (*(u16 *)((s8 *)arg0 + 0x2C0) == 0) {
         *(s16 *)((s8 *)arg0 + 0x1AA) = 1;
         *(s32 *)((s8 *)arg0 + 4) = 0x01060000;
@@ -1705,8 +1705,8 @@ void birkin_g2_backstep_phase1_think(void *arg0) {
         if (v1 == 0 && s2 >= 0x9C5U) {
             *(s32 *)((s8 *)arg0 + 4) = 0x01010000;
         }
-        if (D_800c76b0.unk_19CEF == 0 && *(s16 *)((s8 *)arg0 + 0x1F4) < 0xA && v1 == 0 && s2 < 0x9C4U) {
-            if (D_800c76b0.unk_19A7A & 4) {
+        if (g_game_state.unk_19CEF == 0 && *(s16 *)((s8 *)arg0 + 0x1F4) < 0xA && v1 == 0 && s2 < 0x9C4U) {
+            if (g_game_state.unk_19A7A & 4) {
                 *(s32 *)((s8 *)arg0 + 4) = 0x01040000;
             }
         }
@@ -1715,13 +1715,13 @@ void birkin_g2_backstep_phase1_think(void *arg0) {
 
 void birkin_g2_backstep_phase2_think(void *arg0) {
     extern s16 actor_calc_turn_step_xz();
-    extern S_800c76b0_u19 D_800c76b0;
+    extern S_800c76b0_u19 g_game_state;
 
     s32 pad[14];
     u32 temp_s0;
 
     temp_s0 = (*(u32 *)((s8 *)(arg0) + (0x28C)));
-    if ((actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x400) == 0) && (temp_s0 >= 0x9C5U)) {
+    if ((actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x400) == 0) && (temp_s0 >= 0x9C5U)) {
         (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
     }
 }
@@ -1733,7 +1733,7 @@ void birkin_g2_backstep_exec(Work_u20 *arg0, s32 arg1, s32 arg2) {
     extern void actor_extract_anim_root_delta(Work_u20 *, s32, s32, s32);
     extern s32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(Work_u20 *, s32, s32, s32);
-    extern GState_u20 D_800c76b0;
+    extern GState_u20 g_game_state;
 
     switch (arg0->f04.b.b2) {
     case 0:
@@ -1744,7 +1744,7 @@ void birkin_g2_backstep_exec(Work_u20 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.b2 = 1;
         arg0->f1F4 = 0x28;
     case 1:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 1);
         if (arg0->f1E8.b.b2 >= 0x15) {
             arg0->f1E0 >>= 1;
@@ -1753,9 +1753,9 @@ void birkin_g2_backstep_exec(Work_u20 *arg0, s32 arg1, s32 arg2) {
         actor_apply_local_vel_xz(arg0, 0);
         if (--arg0->f1F4 == -1) {
             arg0->f04.w = 0x01010000;
-            if (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400) == 0 && arg0->f28C < 0xBB8U) {
+            if (actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400) == 0 && arg0->f28C < 0xBB8U) {
                 arg0->f04.w = 0x01020000;
-                if ((actor_rand_u8() & 1) || D_800c76b0.f19C72 <= 0) {
+                if ((actor_rand_u8() & 1) || g_game_state.f19C72 <= 0) {
                     arg0->f04.w = 0x01040000;
                 }
             }
@@ -1780,9 +1780,9 @@ void birkin_g2_fast_claw_exec(Work_u22 *arg0, s32 arg1, s32 arg2) {
     extern s32 pl_apply_damage(s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work_u22 *);
     extern s32 skelanim_step_euler_keyframe(Work_u22 *, s32, s32, s32);
-    extern S_c76b0 D_800c76b0;
-    extern u32 D_800e1134;
-    extern s32 D_800e1158;
+    extern S_c76b0 g_game_state;
+    extern u32 g_player_state_word;
+    extern s32 g_player_pos;
 
     SVECTOR v1;
     SVECTOR v2;
@@ -1794,7 +1794,7 @@ void birkin_g2_fast_claw_exec(Work_u22 *arg0, s32 arg1, s32 arg2) {
         arg0->st.b.f06 = 1;
         arg0->f206 = 0;
     case 1:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 8);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 8);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100)) {
             arg0->st.w = 0x01010000;
@@ -1806,7 +1806,7 @@ void birkin_g2_fast_claw_exec(Work_u22 *arg0, s32 arg1, s32 arg2) {
             s32 hit;
             MATRIX_u22 *pm;
             arg0->f2B8 |= 0x80;
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x10);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x10);
             hit = 0;
             v1.vx = 0;
             v1.vy = 0;
@@ -1815,22 +1815,22 @@ void birkin_g2_fast_claw_exec(Work_u22 *arg0, s32 arg1, s32 arg2) {
             v2.vy = 0x1F4;
             v2.vz = 0;
             pm = &arg0->f234[6].mtx;
-            if (actor_offset_within_xz_dist(pm, &D_800e1158, 0x320, &v1)) {
+            if (actor_offset_within_xz_dist(pm, &g_player_pos, 0x320, &v1)) {
                 hit = 1;
-            } else if (actor_offset_within_xz_dist(pm, &D_800e1158, 0x320, &v2)) {
+            } else if (actor_offset_within_xz_dist(pm, &g_player_pos, 0x320, &v2)) {
                 hit = 1;
             }
-            if (hit != 0 && D_800c76b0.f19CEF == 0) {
+            if (hit != 0 && g_game_state.f19CEF == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(5, 0) == 2) {
-                    D_800e1134 = 0x03000000;
+                    g_player_state_word = 0x03000000;
                 } else {
-                    D_800e1134 = 0x02000000;
+                    g_player_state_word = 0x02000000;
                 }
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CEF |= 0x80;
-                D_800c76b0.f19CA4 = arg0->f224;
-                D_800c76b0.f19CA8 = arg0->f228;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CEF |= 0x80;
+                g_game_state.f19CA4 = arg0->f224;
+                g_game_state.f19CA8 = arg0->f228;
                 arg0->f206 = 2;
                 sndmgr_queue_actor_sfx(6, arg0);
                 birkin_g2_stain_claws_blood(arg0);
@@ -1849,7 +1849,7 @@ void birkin_g2_fast_claw_exec(Work_u22 *arg0, s32 arg1, s32 arg2) {
             pm = &arg0->f234[6].mtx;
             *pm = mtx;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) + 0xC18, arg0->f66, pm, &v1);
-            p = D_800c76b0.f19CB4;
+            p = g_game_state.f19CB4;
             v1.vx = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
             v1.vy = 0;
             v1.vz = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
@@ -1871,7 +1871,7 @@ void birkin_g2_evolve_rage_exec(u8 *arg0, s32 arg1, s32 arg2) {
     extern void morph_anim_eval_part_and_bones(void *, void *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GameState_u24 D_800c76b0;
+    extern GameState_u24 g_game_state;
 
     SVECTOR sv;
     u8 *p;
@@ -1893,7 +1893,7 @@ void birkin_g2_evolve_rage_exec(u8 *arg0, s32 arg1, s32 arg2) {
         *(u8 *)(arg0 + 0x25C) |= 2;
         *(u16 *)(arg0 + 0x1F6) = *(u16 *)(arg0 + 0x1F2);
         sndmgr_queue_actor_sfx(0xC, arg0);
-        D_800c76b0.s18000.f1A5C &= ~8;
+        g_game_state.s18000.f1A5C &= ~8;
         /* fallthrough */
     case 1:
         if (*(u8 *)(arg0 + 0x1E9) == 0x1E || *(u8 *)(arg0 + 0x1E9) == 0x23 || *(u8 *)(arg0 + 0x1E9) == 0x32) {
@@ -1977,10 +1977,10 @@ void birkin_g2_evolve_rage_exec(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 void birkin_g2_roof_wait_think(void *arg0) {
-    extern Pos16 ovl29_D_80169894[];
+    extern Pos16 k_birkin_g2_roof_ambush_pts[];
 
     if ((*(u16 *)((s8 *)(arg0) + (0x270))) & 0x10) {
-        Pos16 *tbl = ovl29_D_80169894;
+        Pos16 *tbl = k_birkin_g2_roof_ambush_pts;
         Pos16 *p;
         (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
         p = &tbl[(*(u16 *)((s8 *)(arg0) + (0x270))) & 0xF];
@@ -1992,7 +1992,7 @@ void birkin_g2_roof_wait_think(void *arg0) {
 void birkin_g2_roof_wait_exec(Work_u26 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern Pair2 ovl29_D_80169894[];
+    extern Pair2 k_birkin_g2_roof_ambush_pts[];
 
     s32 idx;
 
@@ -2008,8 +2008,8 @@ void birkin_g2_roof_wait_exec(Work_u26 *arg0, s32 arg1, s32 arg2) {
     case 1:
         if (--arg0->f1F6 == -1) {
             idx = ((u8)actor_rand_u8() % 3) & 0xFF;
-            arg0->f28 = ovl29_D_80169894[idx].x;
-            arg0->f30 = ovl29_D_80169894[idx].z;
+            arg0->f28 = k_birkin_g2_roof_ambush_pts[idx].x;
+            arg0->f30 = k_birkin_g2_roof_ambush_pts[idx].z;
             arg0->f1F6 = (actor_rand_u8() & 0xF) + 0xF;
             arg0->f66 = (actor_rand_u8() & 0xFF) << 4;
         }
@@ -2038,9 +2038,9 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
     extern s32 pl_apply_damage(s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work29_u28 *);
     extern s32 skelanim_step_euler_keyframe(Work29_u28 *, s32, s32, s32);
-    extern GameState_u28 D_800c76b0;
-    extern u32 D_800e1134;
-    extern s32 D_800e1158;
+    extern GameState_u28 g_game_state;
+    extern u32 g_player_state_word;
+    extern s32 g_player_pos;
 
     SVECTOR sv;
     MATRIX mtx;
@@ -2060,7 +2060,7 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
         arg0->f234[5].f60 = 0x606060;
     case 1:
         arg0->f66 -= 0x800;
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x80);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x80);
         arg0->f66 += 0x800;
         arg0->f04.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (arg0->f1E8.b.b1 == 4) {
@@ -2081,15 +2081,15 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &D_800e1158, 800, &sv) != 0 && D_800c76b0.f19CEF == 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv) != 0 && g_game_state.f19CEF == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(5, 0) == 2) {
-                    D_800e1134 = 0x03000000;
+                    g_player_state_word = 0x03000000;
                 } else {
-                    D_800e1134 = 0x02020000;
+                    g_player_state_word = 0x02020000;
                 }
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CEF |= 0x80;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CEF |= 0x80;
                 arg0->f206 = 5;
                 birkin_g2_stain_claws_blood(arg0);
                 sndmgr_queue_actor_sfx(2, arg0);
@@ -2107,7 +2107,7 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
             p = &arg0->f234[6];
             p->mtx = mtx;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) + 0xC18, arg0->f66, &p->mtx, &sv);
-            p = D_800c76b0.f19CB4;
+            p = g_game_state.f19CB4;
             sv.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
             sv.vy = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
             sv.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
@@ -2122,7 +2122,7 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
     case 3:
         if (arg0->f1E8.b.b1 >= 0x15 && arg0->f1E8.b.b1 < 0x22) {
             arg0->f66 -= 0x800;
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 8);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 8);
             arg0->f66 += 0x800;
         }
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
@@ -2136,15 +2136,15 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &D_800e1158, 500, &sv) != 0 && D_800c76b0.f19CEF == 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 500, &sv) != 0 && g_game_state.f19CEF == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(2, 0) == 2) {
-                    D_800e1134 = 0x03000000;
+                    g_player_state_word = 0x03000000;
                 } else {
-                    D_800e1134 = 0x02020000;
+                    g_player_state_word = 0x02020000;
                 }
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CEF |= 0x80;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CEF |= 0x80;
                 arg0->f206 = 5;
                 birkin_g2_stain_claws_blood(arg0);
                 sndmgr_queue_actor_sfx(2, arg0);
@@ -2162,7 +2162,7 @@ void birkin_g2_roof_slash_exec(Work29_u28 *arg0, s32 arg1, s32 arg2) {
             p = &arg0->f234[6];
             p->mtx = mtx;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) + 0xC18, arg0->f66, &p->mtx, &sv);
-            p = D_800c76b0.f19CB4;
+            p = g_game_state.f19CB4;
             sv.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
             sv.vy = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
             sv.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
@@ -2223,7 +2223,7 @@ void birkin_g2_mutate_drop_exec(u8 *arg0, s32 arg1, s32 arg2) {
     extern void morph_anim_eval_part_and_bones(void *, void *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern u8 ovl29_D_801697a0[];
+    extern u8 k_birkin_g2_body_pulse_curve[];
 
     SVECTOR sv;
     u8 *p;
@@ -2363,16 +2363,16 @@ void birkin_g2_mutate_drop_exec(u8 *arg0, s32 arg1, s32 arg2) {
             *(u8 *)(arg0 + 0x207) = 0;
             *(u8 *)(arg0 + 6) = 6;
             *(u8 *)(arg0 + 0x25C) |= 2;
-            ovl29_D_801697ea = 0;
-            ovl29_D_801697eb = 0;
+            g_birkin_g2_eye_uv_target_x = 0;
+            g_birkin_g2_eye_uv_target_y = 0;
         }
         if (*(s16 *)(arg0 + 0x1F4) == 0x14) {
-            ovl29_D_801697ea = -7;
-            ovl29_D_801697eb = 0;
+            g_birkin_g2_eye_uv_target_x = -7;
+            g_birkin_g2_eye_uv_target_y = 0;
         }
         if (*(s16 *)(arg0 + 0x1F4) == 0x1E) {
-            ovl29_D_801697ea = -7;
-            ovl29_D_801697eb = 7;
+            g_birkin_g2_eye_uv_target_x = -7;
+            g_birkin_g2_eye_uv_target_y = 7;
         }
         part = *(u8 **)(arg0 + 0x234) + 0x5E0;
         if (*(s16 *)(arg0 + 0x1F4) > 0 && !(*(u8 *)(arg0 + 0x207) & 1)) {
@@ -2500,17 +2500,17 @@ void birkin_g2_mutate_drop_exec(u8 *arg0, s32 arg1, s32 arg2) {
     }
 
     part = *(u8 **)(arg0 + 0x234) + 0x2F0;
-    *(s16 *)(part + 0x124) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x126) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x128) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x124) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x126) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x128) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
     part = *(u8 **)(arg0 + 0x234) + 0x178;
-    *(s16 *)(part + 0x124) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x126) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x128) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x124) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x126) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x128) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
     part = *(u8 **)(arg0 + 0x234);
-    *(s16 *)(part + 0x124) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x126) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
-    *(s16 *)(part + 0x128) = 0x1000 - (s8)ovl29_D_801697a0[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x124) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x126) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
+    *(s16 *)(part + 0x128) = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[*(s8 *)(arg0 + 0x206)];
     *(u8 *)(arg0 + 0x206) = (*(u8 *)(arg0 + 0x206) + 1) & 0x3F;
 }
 
@@ -2532,9 +2532,9 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
     extern void sca_query_floor_ceil_y(s32 *, s32, s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work29_u32 *);
     extern s32 skelanim_step_euler_keyframe(Work29_u32 *, s32, s32, s32);
-    extern GameState_u32 D_800c76b0;
-    extern u32 D_800e1134;
-    extern s32 D_800e1158;
+    extern GameState_u32 g_game_state;
+    extern u32 g_player_state_word;
+    extern s32 g_player_pos;
 
     SVECTOR sv1;
     SVECTOR sv2;
@@ -2546,7 +2546,7 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.b2 = 1;
         arg0->f207 = 0;
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         arg0->f206 = 0;
         arg0->f1F6 = 0;
     case 1:
@@ -2558,13 +2558,13 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
         }
         actor_apply_local_vel_xz(arg0, 0);
         if (arg0->f207 == 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         }
         birkin_g2_get_right_claw_matrix(arg0, &mtx);
         if (*arg0->f214 & 0x30000) {
             s32 hit;
             arg0->f2B8 |= 0x80;
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
             hit = 0;
             sv1.vx = 0;
             sv1.vy = 0;
@@ -2572,18 +2572,18 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
             sv2.vx = 0;
             sv2.vy = 500;
             sv2.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &D_800e1158, 0x320, &sv1) != 0 ||
-                actor_offset_within_xz_dist(&mtx, &D_800e1158, 0x320, &sv2) != 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 0x320, &sv1) != 0 ||
+                actor_offset_within_xz_dist(&mtx, &g_player_pos, 0x320, &sv2) != 0) {
                 hit = 1;
             }
-            if (hit != 0 && D_800c76b0.f19CEF == 0) {
+            if (hit != 0 && g_game_state.f19CEF == 0) {
                 pl_apply_damage(30, 1);
-                D_800c76b0.f19CD0 = arg0;
-                D_800c76b0.f19CDC |= 0x12;
-                D_800c76b0.f19CEF |= 0x80;
-                D_800c76b0.f19CA4 = arg0->f224;
-                D_800e1134 = 0x02020000;
-                D_800c76b0.f19CA8 = arg0->f228;
+                g_game_state.f19CD0 = arg0;
+                g_game_state.f19CDC |= 0x12;
+                g_game_state.f19CEF |= 0x80;
+                g_game_state.f19CA4 = arg0->f224;
+                g_player_state_word = 0x02020000;
+                g_game_state.f19CA8 = arg0->f228;
                 arg0->f206 = 5;
                 arg0->f2B8 &= ~1;
                 sndmgr_queue_actor_sfx(4, arg0);
@@ -2598,7 +2598,7 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
             mtx.t[1] += sv1.vy;
             mtx.t[2] += sv1.vz;
             sca_query_floor_ceil_y(mtx.t, 600, 0x8000, 1);
-            if (D_8011270c != 0) {
+            if (g_sca_query_hit_flags != 0) {
                 Part29_u32 *p = &arg0->f234[6];
                 sv1.vx = 0;
                 sv1.vy = 1000;
@@ -2617,10 +2617,10 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
                 }
             }
         }
-        D_800c76b0.f19A5C &= ~8;
+        g_game_state.f19A5C &= ~8;
         if (arg0->f1F6 != 0) {
             arg0->f1F6--;
-            D_800c76b0.f19A5C |= 8;
+            g_game_state.f19A5C |= 8;
         }
         if (arg0->f206 != 0) {
             Part29_u32 *p;
@@ -2632,7 +2632,7 @@ void birkin_g2_claw_lunge_exec(Work29_u32 *arg0, s32 arg1, s32 arg2) {
             p = &arg0->f234[6];
             p->mtx = mtx;
             esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, arg0->f66, &p->mtx, &sv1);
-            p = D_800c76b0.f19CB4;
+            p = g_game_state.f19CB4;
             sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
             sv1.vy = 0;
             sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
@@ -2783,7 +2783,7 @@ s32 birkin_g2_stain_claws_blood(void *arg0) {
 }
 
 void birkin_g2_damage(u8 *arg0, s32 arg1, s32 arg2) {
-    extern GameState_u1 D_800c76b0;
+    extern GameState_u1 g_game_state;
     extern s32 actor_atan2_xz(s16, s16, s16, s16);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
@@ -2800,7 +2800,7 @@ void birkin_g2_damage(u8 *arg0, s32 arg1, s32 arg2) {
 
     if (*(u8 *)(arg0 + 6) == 0) {
         p = *(u8 **)(arg0 + 0x234) + 0x178;
-        ang = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), D_800c76b0.s18000.f1AAA, D_800c76b0.s18000.f1AB2);
+        ang = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), g_game_state.s18000.f1AAA, g_game_state.s18000.f1AB2);
         if (*(u16 *)(arg0 + 0x1AA) != 2) {
             sv1.vx = 0;
             sv1.vy = ang;
@@ -2829,12 +2829,12 @@ void birkin_g2_damage(u8 *arg0, s32 arg1, s32 arg2) {
             sv2.vz += *(s16 *)(p + 0x56);
 
             if (*(u8 *)(arg0 + 5) != 0x10 && *(u8 *)(arg0 + 5) != 0xC) {
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, (s16)ang, &D_800e9028, &sv1);
+                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
                 sv1.vy -= (u8)(actor_rand_u8() & 0x3F) - 0x40;
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &D_800e9028, &sv1);
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &D_800e9028, &sv2);
+                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv1);
+                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
                 sv1.vy -= (u8)(actor_rand_u8() & 0x3F) - 0x40;
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &D_800e9028, &sv2);
+                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
                 if (*(u8 *)(arg0 + 5) != 1) {
                     sndmgr_queue_actor_sfx(2, arg0);
                 }
@@ -2888,7 +2888,7 @@ void birkin_g2_damage(u8 *arg0, s32 arg1, s32 arg2) {
             return;
         }
         if (!(*(u16 *)(arg0 + 0x2B8) & 1)) {
-            *(u8 *)(arg0 + 0x2B5) += ovl29_D_801698b4[*(u8 *)(arg0 + 5) - 1];
+            *(u8 *)(arg0 + 0x2B5) += k_birkin_g2_flinch_weight_tbl[*(u8 *)(arg0 + 5) - 1];
             if (!(*(u16 *)(arg0 + 0x2B8) & 2)) {
                 *(u16 *)(arg0 + 0x2B8) |= 2;
                 *(s8 *)(arg0 + 0x2B4) = 0xF;
@@ -3105,7 +3105,7 @@ void birkin_g2_spawn_spark_fx(Work29_u1 *arg0) {
 }
 
 void birkin_g2_update_blood_spray(Enemy *arg0) {
-    extern GameState_u1 D_800c76b0;
+    extern GameState_u1 g_game_state;
     extern s32 actor_atan2_xz(s16, s16, s16, s16);
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
@@ -3125,7 +3125,7 @@ void birkin_g2_update_blood_spray(Enemy *arg0) {
     case 1:
         arg0->f2C5 = 2;
         arg0->f2C6 = 0;
-        arg0->f2C8 = actor_atan2_xz(arg0->f2A, arg0->f32, D_800c76b0.s18000.f1AAA, D_800c76b0.s18000.f1AB2);
+        arg0->f2C8 = actor_atan2_xz(arg0->f2A, arg0->f32, g_game_state.s18000.f1AAA, g_game_state.s18000.f1AB2);
         /* fallthrough */
     case 2:
         sv1.vx = 0;
@@ -3152,47 +3152,47 @@ void birkin_g2_update_blood_spray(Enemy *arg0) {
             sv1.vy = *(s16 *)(p + 0x342) + sv2.vy;
             sv1.vz = arg0->f32 + sv2.vz;
         }
-        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = (arg0->f2A + sv2.vx + sv3.vx) - ((actor_rand_u8() & 0xFF) - 0x80);
         sv1.vz = (arg0->f32 + sv2.vz + sv3.vz) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         if (arg0->f2C6 == 1) {
-            esp_spawn_basic(0x217D0, (s16)(ang + 0x800), &D_800e9028, &sv1);
-            esp_spawn_basic(0x20C18, (s16)(ang + 0x800), &D_800e9028, &sv1);
+            esp_spawn_basic(0x217D0, (s16)(ang + 0x800), &k_gte_identity_mtx, &sv1);
+            esp_spawn_basic(0x20C18, (s16)(ang + 0x800), &k_gte_identity_mtx, &sv1);
         }
 
         arg0->f2C6++;
         sv1.vx = arg0->f2A + sv2.vx + ((u16)sv3.vx << 1);
         sv1.vz = arg0->f32 + sv2.vz + ((u16)sv3.vz << 1);
-        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = (arg0->f2A + sv2.vx + sv3.vx * 3) - ((actor_rand_u8() & 0xFF) - 0x80);
         sv1.vz = (arg0->f32 + sv2.vz + sv3.vz * 3) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = arg0->f2A + sv2.vx + ((u16)sv3.vx << 2);
         sv1.vz = arg0->f32 + sv2.vz + ((u16)sv3.vz << 2);
-        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = (arg0->f2A + sv2.vx + sv3.vx * 5) - ((actor_rand_u8() & 0xFF) - 0x80);
         sv1.vz = (arg0->f32 + sv2.vz + sv3.vz * 5) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = arg0->f2A + sv2.vx + sv3.vx * 6;
         sv1.vz = arg0->f32 + sv2.vz + sv3.vz * 6;
-        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((0x65C - (arg0->f2C6 * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         arg0->f2C6++;
         sv1.vx = (arg0->f2A + sv2.vx + sv3.vx * 7) - ((actor_rand_u8() & 0xFF) - 0x80);
         sv1.vz = (arg0->f32 + sv2.vz + sv3.vz * 7) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x1E)) - (actor_rand_u8() & 0xFF)), (s16)ang, &D_800e9028, &sv1);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (arg0->f2C6 * 0x1E)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         if (arg0->f2C6++ >= 17) {
             arg0->f2C5 = 0;
@@ -3214,7 +3214,7 @@ void birkin_g2_damage_flinch(void *arg0, s32 arg1, s32 arg2) {
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
     switch (temp_v1) {                              
     case 0:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((4 - (actor_same_facing_hemi(arg0, &D_800e1130) & 0xFF)) << 0x18) + 0x300);
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((4 - (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF)) << 0x18) + 0x300);
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         sndmgr_queue_actor_sfx(9, arg0);
         (*(u8 *)((s8 *)(arg0) + (0x2C4))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2C4))) + 1);
@@ -3260,7 +3260,7 @@ void birkin_g2_die_collapse(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern s32 esp_spawn_basic();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState_u2_2 D_800c76b0;
+    extern GameState_u2_2 g_game_state;
 
     s32 pad[4];
     MATRIX sp20;
@@ -3270,7 +3270,7 @@ void birkin_g2_die_collapse(u8 *arg0, s32 arg1, s32 arg2) {
     switch (*(u8 *)(arg0 + 6)) {
     case 0: {
         u8 *p = *(u8 **)(arg0 + 0x234) + 0x178;
-        s16 ang = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), D_800c76b0.s18000.f1AAA, D_800c76b0.s18000.f1AB2) & 0xFF;
+        s16 ang = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), g_game_state.s18000.f1AAA, g_game_state.s18000.f1AB2) & 0xFF;
         sp40.vx = 0;
         sp40.vy = ang;
         sp40.vz = 0;
@@ -3292,10 +3292,10 @@ void birkin_g2_die_collapse(u8 *arg0, s32 arg1, s32 arg2) {
         sp40.vz += *(u16 *)(p + 0x56);
         if (*(u8 *)(arg0 + 5) != 0x10) {
             u8 r;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, ang, &D_800e9028, &sp40);
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, ang, &k_gte_identity_mtx, &sp40);
             r = actor_rand_u8() & 0x3F;
             sp40.vy -= (s32)r - 0x40;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, ang, &D_800e9028, &sp40);
+            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, ang, &k_gte_identity_mtx, &sp40);
         }
         if ((u32)(*(u8 *)(arg0 + 5) - 5) < 2U) {
             *(s8 *)(arg0 + 0x2C5) = 1;
@@ -3392,7 +3392,7 @@ void birkin_g2_die_collapse(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 void birkin_g2_event(void *arg0) {
-    ((s32 (*)()) (&ovl29_D_801698c8)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_birkin_g2_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void birkin_g2_stub_b(void) {
@@ -3404,7 +3404,7 @@ void birkin_g2_stub_c(void) {
 }
 
 void birkin_g2_player_grab_update(void *arg0) {
-    ((s32 (*)()) (&ovl29_D_801698c8)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_birkin_g2_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void birkin_g2_player_held(void *arg0, s32 arg1, s32 arg2) {
@@ -3412,7 +3412,7 @@ void birkin_g2_player_held(void *arg0, s32 arg1, s32 arg2) {
 
     extern f32 sndmgr_queue_sfx_3d();
     extern s32 skelanim_step_euler_keyframe();
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
     u8 temp_v1;
 
@@ -3421,19 +3421,19 @@ void birkin_g2_player_held(void *arg0, s32 arg1, s32 arg2) {
     case 0:
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x300;
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        D_800c76b0.f19A5C |= 0x40;
+        g_game_state.f19A5C |= 0x40;
         (*(s8 *)((s8 *)(arg0) + (0x25C))) = 1;
         sndmgr_queue_sfx_3d(0x04000001, (unsigned char *)(arg0) + 0x28);
     case 1:
         (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
-        actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(D_800c76b0.f19D40) + (0x28))), (*(s32 *)((s8 *)(D_800c76b0.f19D40) + (0x30))), 0x100);
+        actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(g_game_state.f19D40) + (0x28))), (*(s32 *)((s8 *)(g_game_state.f19D40) + (0x30))), 0x100);
         return;
     }
 }
 
 void birkin_g2_player_death_update(void *arg0) {
-    ((s32 (*)()) (&ovl29_D_801698d0)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_birkin_g2_pl_death_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void birkin_g2_player_impale_death(Work29_u2 *arg0, s32 arg1, s32 arg2) {
@@ -3445,7 +3445,7 @@ void birkin_g2_player_impale_death(Work29_u2 *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern void sndmgr_queue_sfx_3d(s32, void *);
     extern u32 skelanim_step_euler_keyframe(Work29_u2 *, s32, s32, s32);
-    extern GameState_u7 D_800c76b0;
+    extern GameState_u7 g_game_state;
 
     SVECTOR vec;
     Part29_u2 *p;
@@ -3453,7 +3453,7 @@ void birkin_g2_player_impale_death(Work29_u2 *arg0, s32 arg1, s32 arg2) {
     switch (arg0->f06) {
     case 0:
         arg0->f1E8.w = 0x700;
-        D_800c76b0.s18000.f1A5C |= 0x40;
+        g_game_state.s18000.f1A5C |= 0x40;
         arg0->f25C = 1;
         arg0->f06 = 1;
         arg0->f26F |= 0x80;
@@ -3482,9 +3482,9 @@ void birkin_g2_player_impale_death(Work29_u2 *arg0, s32 arg1, s32 arg2) {
             pad_rumble_add_small(3, 55);
             pad_rumble_add_small(3, 70);
         }
-        D_800c76b0.s18000.f1AE6 += 0x800;
+        g_game_state.s18000.f1AE6 += 0x800;
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        D_800c76b0.s18000.f1AE6 -= 0x800;
+        g_game_state.s18000.f1AE6 -= 0x800;
         arg0->f06 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (arg0->f1E8.b.b1 >= 7 && !(arg0->f1E8.b.b1 & 3)) {
             p = arg0->f234;
@@ -3529,80 +3529,80 @@ void birkin_g2_player_impale_death(Work29_u2 *arg0, s32 arg1, s32 arg2) {
 }
 
 void birkin_g2_update_eyeball_uv(s32 arg0, s32 arg1) {
-    extern s16 ovl29_D_801697e6;
-    extern s16 ovl29_D_801697e8;
+    extern s16 g_birkin_g2_eye_uv_acc_x;
+    extern s16 g_birkin_g2_eye_uv_acc_y;
 
     s8 arr1[3] = { 2, 46, 54 };
     s8 arr2[15] = { 14, 23, 26, 28, 29, 30, 31, 32, 41, 42, 43, 44, 45, 46, 48 };
     s16 old_x, old_y;
     s32 v;
 
-    old_x = ovl29_D_801697e6;
-    old_y = ovl29_D_801697e8;
+    old_x = g_birkin_g2_eye_uv_acc_x;
+    old_y = g_birkin_g2_eye_uv_acc_y;
 
-    if (ovl29_D_801697e0 > ovl29_D_801697ea) {
-        ovl29_D_801697e6 = -1;
+    if (g_birkin_g2_eye_uv_x > g_birkin_g2_eye_uv_target_x) {
+        g_birkin_g2_eye_uv_acc_x = -1;
     }
-    if (ovl29_D_801697e0 < ovl29_D_801697ea) {
-        ovl29_D_801697e6 = 1;
+    if (g_birkin_g2_eye_uv_x < g_birkin_g2_eye_uv_target_x) {
+        g_birkin_g2_eye_uv_acc_x = 1;
     }
-    if (ovl29_D_801697e1 > ovl29_D_801697eb) {
-        ovl29_D_801697e8 = -1;
+    if (g_birkin_g2_eye_uv_y > g_birkin_g2_eye_uv_target_y) {
+        g_birkin_g2_eye_uv_acc_y = -1;
     }
-    if (ovl29_D_801697e1 < ovl29_D_801697eb) {
-        ovl29_D_801697e8 = 1;
+    if (g_birkin_g2_eye_uv_y < g_birkin_g2_eye_uv_target_y) {
+        g_birkin_g2_eye_uv_acc_y = 1;
     }
-    if (-ovl29_D_801697e6 == old_x) {
-        ovl29_D_801697e2 = (ovl29_D_801697e2 * 2) / 3;
+    if (-g_birkin_g2_eye_uv_acc_x == old_x) {
+        g_birkin_g2_eye_uv_vel_x = (g_birkin_g2_eye_uv_vel_x * 2) / 3;
     }
-    if (-ovl29_D_801697e8 == old_y) {
-        ovl29_D_801697e4 = (ovl29_D_801697e4 * 2) / 3;
+    if (-g_birkin_g2_eye_uv_acc_y == old_y) {
+        g_birkin_g2_eye_uv_vel_y = (g_birkin_g2_eye_uv_vel_y * 2) / 3;
     }
-    if (ovl29_D_801697e0 == ovl29_D_801697ea) {
-        v = ovl29_D_801697e2;
+    if (g_birkin_g2_eye_uv_x == g_birkin_g2_eye_uv_target_x) {
+        v = g_birkin_g2_eye_uv_vel_x;
         if (v < 0) {
             v = -v;
         }
         if (v < 3) {
-            ovl29_D_801697e0 = ovl29_D_801697ea;
-            ovl29_D_801697e6 = 0;
-            ovl29_D_801697e2 = 0;
+            g_birkin_g2_eye_uv_x = g_birkin_g2_eye_uv_target_x;
+            g_birkin_g2_eye_uv_acc_x = 0;
+            g_birkin_g2_eye_uv_vel_x = 0;
         }
     }
-    if (ovl29_D_801697e1 == ovl29_D_801697eb) {
-        v = ovl29_D_801697e4;
+    if (g_birkin_g2_eye_uv_y == g_birkin_g2_eye_uv_target_y) {
+        v = g_birkin_g2_eye_uv_vel_y;
         if (v < 0) {
             v = -v;
         }
         if (v < 3) {
-            ovl29_D_801697e1 = ovl29_D_801697eb;
-            ovl29_D_801697e8 = 0;
-            ovl29_D_801697e4 = 0;
+            g_birkin_g2_eye_uv_y = g_birkin_g2_eye_uv_target_y;
+            g_birkin_g2_eye_uv_acc_y = 0;
+            g_birkin_g2_eye_uv_vel_y = 0;
         }
     }
-    old_x = ovl29_D_801697e0;
-    old_y = ovl29_D_801697e1;
-    ovl29_D_801697e2 += ovl29_D_801697e6;
-    ovl29_D_801697e4 += ovl29_D_801697e8;
-    ovl29_D_801697e0 += *((s8 *)&ovl29_D_801697e2 + 1);
-    ovl29_D_801697e1 += *((s8 *)&ovl29_D_801697e4 + 1);
-    if (ovl29_D_801697e0 > 8) {
-        ovl29_D_801697e0 = 8;
+    old_x = g_birkin_g2_eye_uv_x;
+    old_y = g_birkin_g2_eye_uv_y;
+    g_birkin_g2_eye_uv_vel_x += g_birkin_g2_eye_uv_acc_x;
+    g_birkin_g2_eye_uv_vel_y += g_birkin_g2_eye_uv_acc_y;
+    g_birkin_g2_eye_uv_x += *((s8 *)&g_birkin_g2_eye_uv_vel_x + 1);
+    g_birkin_g2_eye_uv_y += *((s8 *)&g_birkin_g2_eye_uv_vel_y + 1);
+    if (g_birkin_g2_eye_uv_x > 8) {
+        g_birkin_g2_eye_uv_x = 8;
     }
-    if (ovl29_D_801697e0 < -8) {
-        ovl29_D_801697e0 = -8;
+    if (g_birkin_g2_eye_uv_x < -8) {
+        g_birkin_g2_eye_uv_x = -8;
     }
-    if (ovl29_D_801697e1 > 8) {
-        ovl29_D_801697e1 = 8;
+    if (g_birkin_g2_eye_uv_y > 8) {
+        g_birkin_g2_eye_uv_y = 8;
     }
-    if (ovl29_D_801697e1 < -8) {
-        ovl29_D_801697e1 = -8;
+    if (g_birkin_g2_eye_uv_y < -8) {
+        g_birkin_g2_eye_uv_y = -8;
     }
-    { s16 dx = ovl29_D_801697e0 - old_x; s16 dy = ovl29_D_801697e1 - old_y; actor_scroll_part_tex_uv(arg1, dy, dx, D_800eb290); }
+    { s16 dx = g_birkin_g2_eye_uv_x - old_x; s16 dy = g_birkin_g2_eye_uv_y - old_y; actor_scroll_part_tex_uv(arg1, dy, dx, g_em_eyeball_tex_slot); }
 }
 
 void birkin_g2_update_eyelid_morph(void *arg0, void *arg1) {
-    ovl29_D_801698d4[*(u8 *)((s8 *)(arg0) + 0x2BC)](arg0);
+    k_birkin_g2_eyelid_morph_tbl[*(u8 *)((s8 *)(arg0) + 0x2BC)](arg0);
 }
 
 void birkin_g2_eyelid_idle(void) {
@@ -3620,8 +3620,8 @@ void birkin_g2_eyelid_blink(Work0 *arg0, Work1 *arg1) {
             arg1->f120->fC = 0x1000;
             arg0->f2BD = 1;
             arg0->f2BE = 0;
-            ovl29_D_801697eb = 7 - (actor_rand_u8() & 0xFF) % 14U;
-            ovl29_D_801697ea = 7 - (actor_rand_u8() & 0xFF) % 14U;
+            g_birkin_g2_eye_uv_target_y = 7 - (actor_rand_u8() & 0xFF) % 14U;
+            g_birkin_g2_eye_uv_target_x = 7 - (actor_rand_u8() & 0xFF) % 14U;
         }
         break;
     case 1:
@@ -3631,8 +3631,8 @@ void birkin_g2_eyelid_blink(Work0 *arg0, Work1 *arg1) {
             arg1->f120->fC = 0;
             arg0->f2BC = 0;
             arg0->f2BD = 0;
-            ovl29_D_801697eb = 0;
-            ovl29_D_801697ea = 0;
+            g_birkin_g2_eye_uv_target_y = 0;
+            g_birkin_g2_eye_uv_target_x = 0;
         }
         break;
     }
@@ -3670,8 +3670,8 @@ void birkin_g2_eyelid_twitch(Work_u2 *arg0, Sub *arg1) {
         }
         break;
     }
-    ovl29_D_801697eb = 7 - (actor_rand_u8() % 15U);
-    ovl29_D_801697ea = 7 - (actor_rand_u8() % 15U);
+    g_birkin_g2_eye_uv_target_y = 7 - (actor_rand_u8() % 15U);
+    g_birkin_g2_eye_uv_target_x = 7 - (actor_rand_u8() % 15U);
     morph_anim_eval_part_and_bones(arg0, arg1);
 }
 

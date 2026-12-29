@@ -63,9 +63,9 @@ typedef struct {
     u8 pad_4C[0x30];
 } Ent3C;
 
-extern s32 D_800e9028;
-extern Blk16U D_800b8774;
-extern Ent3C D_800ebda8[];
+extern s32 k_gte_identity_mtx;
+extern Blk16U k_esp_explosion_hitboxes;
+extern Ent3C g_esp_slot_pool[];
 
 extern u32 actor_rand_u8(void);
 
@@ -73,7 +73,7 @@ void esp_cmd_grenade_explosion(void) {
     extern void esp_spawn_deferred(u32, s32, void *, s16 *);
     extern void wpn_check_box_hit_enemies(VECTOR *, s16, SVECTOR *, u32);
     extern void sndmgr_queue_sfx_3d(u32, VECTOR *);
-    extern Ent3c61c *D_800ebb94;
+    extern Ent3c61c *g_esp_cur_slot;
 
     VECTOR pos;
     SVECTOR tbl[2] = {
@@ -82,51 +82,51 @@ void esp_cmd_grenade_explosion(void) {
     };
     u16 off;
 
-    switch (D_800ebb94->f12) {
+    switch (g_esp_cur_slot->f12) {
         case 0:
             {
                 s32 idx;
-                idx = D_800ebb94->f1E - 12;
-                pos.vx = D_800ebb94->f34;
-                pos.vy = D_800ebb94->f36;
-                pos.vz = D_800ebb94->f38;
-                D_800ebb94->f18 = 0x8400;
-                D_800ebb94->f0 = 0;
-                D_800ebb94->f1 = 47;
+                idx = g_esp_cur_slot->f1E - 12;
+                pos.vx = g_esp_cur_slot->f34;
+                pos.vy = g_esp_cur_slot->f36;
+                pos.vz = g_esp_cur_slot->f38;
+                g_esp_cur_slot->f18 = 0x8400;
+                g_esp_cur_slot->f0 = 0;
+                g_esp_cur_slot->f1 = 47;
                 off = idx * 0xA00;
             }
-            if (D_800ebb94->f1E == 12) {
+            if (g_esp_cur_slot->f1E == 12) {
                 sndmgr_queue_sfx_3d(0x01110001, &pos);
-                wpn_check_box_hit_enemies(&pos, D_800ebb94->f22, &tbl[D_800ebb94->f1E - 12], 0x10020009);
+                wpn_check_box_hit_enemies(&pos, g_esp_cur_slot->f22, &tbl[g_esp_cur_slot->f1E - 12], 0x10020009);
                 pos.vy += 900;
-                wpn_check_box_hit_enemies(&pos, D_800ebb94->f22, &tbl[D_800ebb94->f1E - 12], 0x10020009);
+                wpn_check_box_hit_enemies(&pos, g_esp_cur_slot->f22, &tbl[g_esp_cur_slot->f1E - 12], 0x10020009);
             } else {
                 sndmgr_queue_sfx_3d(0x01140001, &pos);
             }
-            if (D_800ebb94->fB == 0xFF) {
-                D_800ebb94->f36 -= 470;
+            if (g_esp_cur_slot->fB == 0xFF) {
+                g_esp_cur_slot->f36 -= 470;
             }
-            esp_spawn_deferred((off + 0x1700) | 0x031F0000, 0, &D_800e9028, &D_800ebb94->f34);
-            esp_spawn_deferred((off + 0x1F00) | 0x040C0000, 0, &D_800e9028, &D_800ebb94->f34);
-            esp_spawn_deferred((off + 0x1700) | 0x041D0000, 0, &D_800e9028, &D_800ebb94->f34);
-            D_800ebb94->f12 = 1;
+            esp_spawn_deferred((off + 0x1700) | 0x031F0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->f34);
+            esp_spawn_deferred((off + 0x1F00) | 0x040C0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->f34);
+            esp_spawn_deferred((off + 0x1700) | 0x041D0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->f34);
+            g_esp_cur_slot->f12 = 1;
             break;
         case 1:
-            D_800ebb94->f12 = 2;
+            g_esp_cur_slot->f12 = 2;
             break;
         case 2:
-            D_800ebb94->f12 = 3;
+            g_esp_cur_slot->f12 = 3;
             break;
         case 3:
-            D_800ebb94->f12 = 4;
+            g_esp_cur_slot->f12 = 4;
             break;
         case 4:
-            if (D_800ebb94->fB == 0xFF) {
-                D_800ebb94->f36 -= 600;
+            if (g_esp_cur_slot->fB == 0xFF) {
+                g_esp_cur_slot->f36 -= 600;
             }
-            esp_spawn_deferred(0x04152700, 0, &D_800e9028, &D_800ebb94->f34);
+            esp_spawn_deferred(0x04152700, 0, &k_gte_identity_mtx, &g_esp_cur_slot->f34);
             {
-                Ent3c61c *p = D_800ebb94;
+                Ent3c61c *p = g_esp_cur_slot;
                 p->f1 = 0;
                 p->f0 = 0;
                 p->f18 = 0;
@@ -139,15 +139,15 @@ void esp_cmd_flame_round_explosion(void) {
     extern u32 esp_spawn_deferred(s32, s16, void *, s32);
     extern void wpn_check_box_hit_enemies(Vec32 *, s16, void *, s32);
     extern void sndmgr_queue_sfx_3d(s32, Vec32 *);
-    extern Obj3C *D_800ebb94;
+    extern Obj3C *g_esp_cur_slot;
 
     Vec32 saved;
     Blk16U blk;
     Obj3C *obj;
     u32 idx;
 
-    blk = D_800b8774;
-    obj = D_800ebb94;
+    blk = k_esp_explosion_hitboxes;
+    obj = g_esp_cur_slot;
     switch (obj->f_0x12) {
     case 0:
         saved.x = obj->f_0x60.x;
@@ -159,53 +159,53 @@ void esp_cmd_flame_round_explosion(void) {
         obj->f_0x60.y = obj->f_0x36;
         obj->f_0x60.z = obj->f_0x38;
         obj->f_0x0 = 0;
-        D_800ebb94->f_0x1 = 0x30;
-        sndmgr_queue_sfx_3d(0x01120001, &D_800ebb94->f_0x60);
-        if (!(D_800ebb94->f_0x18 & 0x80)) {
-            wpn_check_box_hit_enemies(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[0], 0x2000A);
+        g_esp_cur_slot->f_0x1 = 0x30;
+        sndmgr_queue_sfx_3d(0x01120001, &g_esp_cur_slot->f_0x60);
+        if (!(g_esp_cur_slot->f_0x18 & 0x80)) {
+            wpn_check_box_hit_enemies(&g_esp_cur_slot->f_0x60, g_esp_cur_slot->f_0x22, &blk.b[0], 0x2000A);
             saved.y += 0x708;
-            wpn_check_box_hit_enemies(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[0], 0x2000A);
+            wpn_check_box_hit_enemies(&g_esp_cur_slot->f_0x60, g_esp_cur_slot->f_0x22, &blk.b[0], 0x2000A);
             saved.y += 0x708;
-            esp_spawn_deferred(0x040C2800, 0, D_800ebb94->f_0x4C, 0);
-            esp_spawn_deferred(0x041D2700, 0, D_800ebb94->f_0x4C, 0);
+            esp_spawn_deferred(0x040C2800, 0, g_esp_cur_slot->f_0x4C, 0);
+            esp_spawn_deferred(0x041D2700, 0, g_esp_cur_slot->f_0x4C, 0);
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)actor_rand_u8() % 40)),
-                                    D_800ebb94->f_0x4C, 0);
+                                    (s16)(g_esp_cur_slot->f_0x22 + (u8)((u8)actor_rand_u8() % 40)),
+                                    g_esp_cur_slot->f_0x4C, 0);
             if (idx < 0xFFU) {
-                D_800ebda8[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
-                D_800ebda8[idx].f_0x9 += actor_rand_u8() & 7;
-                D_800ebda8[idx].f_0x4A = 1;
+                g_esp_slot_pool[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
+                g_esp_slot_pool[idx].f_0x9 += actor_rand_u8() & 7;
+                g_esp_slot_pool[idx].f_0x4A = 1;
             }
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)actor_rand_u8() % 80) + 0x190),
-                                    D_800ebb94->f_0x4C, 0);
+                                    (s16)(g_esp_cur_slot->f_0x22 + (u8)((u8)actor_rand_u8() % 80) + 0x190),
+                                    g_esp_cur_slot->f_0x4C, 0);
             if (idx < 0xFFU) {
-                D_800ebda8[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
-                D_800ebda8[idx].f_0x9 += actor_rand_u8() & 7;
-                D_800ebda8[idx].f_0x4A = 1;
+                g_esp_slot_pool[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
+                g_esp_slot_pool[idx].f_0x9 += actor_rand_u8() & 7;
+                g_esp_slot_pool[idx].f_0x4A = 1;
             }
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)actor_rand_u8() % 80) - 0x190),
-                                    D_800ebb94->f_0x4C, 0);
+                                    (s16)(g_esp_cur_slot->f_0x22 + (u8)((u8)actor_rand_u8() % 80) - 0x190),
+                                    g_esp_cur_slot->f_0x4C, 0);
             if (idx < 0xFFU) {
-                D_800ebda8[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
-                D_800ebda8[idx].f_0x9 += actor_rand_u8() & 7;
-                D_800ebda8[idx].f_0x4A = 1;
+                g_esp_slot_pool[idx].f_0xC += (u8)((u8)actor_rand_u8() % 25);
+                g_esp_slot_pool[idx].f_0x9 += actor_rand_u8() & 7;
+                g_esp_slot_pool[idx].f_0x4A = 1;
             }
         } else {
-            wpn_check_box_hit_enemies(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[8], 0x2000A);
+            wpn_check_box_hit_enemies(&g_esp_cur_slot->f_0x60, g_esp_cur_slot->f_0x22, &blk.b[8], 0x2000A);
             saved.y -= 0x708;
-            wpn_check_box_hit_enemies(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[8], 0x2000A);
+            wpn_check_box_hit_enemies(&g_esp_cur_slot->f_0x60, g_esp_cur_slot->f_0x22, &blk.b[8], 0x2000A);
             saved.y += 0x708;
-            esp_spawn_deferred(0x040C2800, 0, D_800ebb94->f_0x4C, 0);
-            esp_spawn_deferred(0x041D2700, 0, D_800ebb94->f_0x4C, 0);
+            esp_spawn_deferred(0x040C2800, 0, g_esp_cur_slot->f_0x4C, 0);
+            esp_spawn_deferred(0x041D2700, 0, g_esp_cur_slot->f_0x4C, 0);
         }
-        D_800ebb94->f_0x60.x = saved.x;
-        D_800ebb94->f_0x60.y = saved.y;
-        D_800ebb94->f_0x60.z = saved.z;
+        g_esp_cur_slot->f_0x60.x = saved.x;
+        g_esp_cur_slot->f_0x60.y = saved.y;
+        g_esp_cur_slot->f_0x60.z = saved.z;
         break;
     case 1:
         obj->f_0x1 = 0;

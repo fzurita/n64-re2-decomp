@@ -210,18 +210,18 @@ typedef struct {
     s32 *unk19D3C;
 } S_800c76b0_u23;
 
-extern void (*ovl36_D_80163020[])();
-extern u8 ovl36_D_80163040[];
-extern u8 ovl36_D_8016304c[];
-extern void (*ovl36_D_80163050[])();
-extern s32 D_800e8d00;
-extern s32 ovl36_D_80163068;
-extern u8 ovl36_D_80163074[];
-extern s32 ovl36_D_8016307c;
-extern u8 ovl36_D_80163088[];
-extern u8 ovl36_D_8016309c[];
-extern s32 D_800e9028;
-extern Ovl36Tbl ovl36_D_801630b0[];
+extern void (*k_larva_main_state_tbl[])();
+extern u8 k_larva_init_substate_tbl[];
+extern u8 k_larva_spawn_limit_tbl[];
+extern void (*k_larva_ai_state_tbl[])();
+extern s32 g_room_flags;
+extern s32 k_larva_spawner_ceil_tbl;
+extern u8 k_larva_emit_delay_tbl[];
+extern s32 k_larva_spawner_trig_tbl;
+extern u8 k_larva_squash_fx_id_tbl[];
+extern u8 k_larva_corpse_fade_delay_tbl[];
+extern s32 k_gte_identity_mtx;
+extern Ovl36Tbl k_larva_splatter_esp_tbl[];
 
 extern void col_resolve_actor_all();
 extern void col_check_actor_bg();
@@ -248,16 +248,16 @@ void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2);
 void *larva_spawn_child(void *arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void larva_main(void *arg0) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     u8 temp_v1;
 
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+    if (!(g_game_state.f19A60 & 0x20000000)) {
         temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x26F)));
         if (temp_v1 & 0x7F) {
             (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) (temp_v1 - 1);
         }
-        ovl36_D_80163020[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
+        k_larva_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
         col_resolve_actor_all(arg0);
         col_check_actor_bg(arg0, 0x400);
     }
@@ -266,13 +266,13 @@ void larva_main(void *arg0) {
 void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe();
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     u32 i;
     u8 *p;
 
     p = arg0 + 0x2B4;
-    *(s32 *)(arg0 + 4) = (ovl36_D_80163040[*(u16 *)(arg0 + 0x1AA) & 0xF] << 16) + 0x01000000;
+    *(s32 *)(arg0 + 4) = (k_larva_init_substate_tbl[*(u16 *)(arg0 + 0x1AA) & 0xF] << 16) + 0x01000000;
     *(s16 *)(arg0 + 0x26C) = 0;
     *(s16 *)(arg0 + 0x268) = 0;
     *(s16 *)(arg0 + 0x264) = 0;
@@ -285,7 +285,7 @@ void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
     *(s8 *)(arg0 + 0x1EF) = 0xD;
     *(u32 *)arg0 |= 0x04400002;
     shadow_alloc_slot(arg0 + 0x208, 0, 0xC801F4, 0, arg0 + 0x28);
-    *(s32 **)(arg0 + 0x250) = &D_800e1130;
+    *(s32 **)(arg0 + 0x250) = &g_player_actor;
     *(s32 *)(arg0 + 0x284) = 1;
     *(s16 *)(arg0 + 0x134) = -0xC8;
     *(s16 *)(arg0 + 0x136) = 0x64;
@@ -335,7 +335,7 @@ void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
         goto set_y;
     case 0x6002:
         *(u32 *)arg0 = flags | 0x80400;
-        *(u8 *)(p + 0xA) = ovl36_D_8016304c[em_util_find_active_by_type(arg0, 0, 0x3A, 0)];
+        *(u8 *)(p + 0xA) = k_larva_spawn_limit_tbl[em_util_find_active_by_type(arg0, 0, 0x3A, 0)];
         break;
     case 0x2003:
         larva_init_wall_pose(arg0, (actor_rand_u8() & 0xFF) * 0x10, 0, 0x400);
@@ -363,7 +363,7 @@ void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
     (*(s16 *)((s8 *)(arg0) + (0x28A))) = 0x190;
     (*(s32 *)(arg0)) |= 0x0800040C;
@@ -372,13 +372,13 @@ void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     (*(s16 *)((s8 *)(arg0) + (0x68))) = (s16) arg3;
     (*(s16 *)((s8 *)(arg0) + (0x134))) = 0;
     (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 1;
-    if ((D_800c76b0.f19AAC - 0xE10) < (*(s32 *)((s8 *)(arg0) + (0x2C)))) {
+    if ((g_game_state.f19AAC - 0xE10) < (*(s32 *)((s8 *)(arg0) + (0x2C)))) {
         (*(s32 *)(arg0)) |= 0x04000000;
     }
 }
 
 void larva_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern S_800c76b0_u3 D_800c76b0;
+    extern S_800c76b0_u3 g_game_state;
 
     u8 *p;
 
@@ -386,17 +386,17 @@ void larva_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
     if (p[4] != 0) {
         p[4]--;
         if (p[4] == 0) {
-            D_800c76b0.f19A78 &= 0xFFEF;
+            g_game_state.f19A78 &= 0xFFEF;
         }
     }
     if (p[1] != 0) {
         p[1]--;
     }
-    ovl36_D_80163050[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_larva_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void larva_crawl_or_spit(void *arg0, s32 arg1, s32 arg2) {
-    if (bitflag_test(&D_800e8d00, 0x1F) == 0) {
+    if (bitflag_test(&g_room_flags, 0x1F) == 0) {
         if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
             larva_crawl_chase(arg0, arg1, arg2);
             return;
@@ -408,15 +408,15 @@ void larva_crawl_or_spit(void *arg0, s32 arg1, s32 arg2) {
 void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0 D_800c76b0;
-    extern Work D_800e1130;
+    extern GlobalC76B0 g_game_state;
+    extern Work g_player_actor;
 
     VECTOR pos;
     Sub2B4 *s2 = &arg0->f2B4;
     s16 turn;
 
-    pos.vx = D_800e1130.f28;
-    pos.vz = D_800e1130.f30;
+    pos.vx = g_player_actor.f28;
+    pos.vz = g_player_actor.f30;
     switch (arg0->f7) {
     case 0:
         arg0->f7 = 1;
@@ -443,10 +443,10 @@ void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
     arg0->f66 += (s2->f4 == 0) ? turn : -turn;
     actor_apply_local_vel_xz(arg0, 0);
     if (arg0->f2B4.f4 == 0) {
-        if (!(D_800c76b0.f19A78 & 0x10)) {
-            if (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100) == 0 && arg0->f28C < 1800) {
+        if (!(g_game_state.f19A78 & 0x10)) {
+            if (actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100) == 0 && arg0->f28C < 1800) {
                 if ((0x27E4 >> (actor_rand_u8() & 0xF)) & 1) {
-                    D_800c76b0.f19A78 |= 0x10;
+                    g_game_state.f19A78 |= 0x10;
                     s2->f4 = 90;
                     *(u16 *)&arg0->f6 = 0x100;
                 }
@@ -508,7 +508,7 @@ void larva_drop_from_ceiling(void *arg0, s32 arg1, s32 arg2) {
 
     s16 temp_v1;
 
-    if (bitflag_test(&D_800e8d00, 0x1F) == 0) {
+    if (bitflag_test(&g_room_flags, 0x1F) == 0) {
         if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
             (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
             (*(s16 *)((s8 *)(arg0) + (0x1E2))) = 0x28;
@@ -536,15 +536,15 @@ void larva_drop_from_ceiling(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void larva_spawner_ceiling(void *arg0) {
-    ((s32 (*)()) (&ovl36_D_80163068)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_larva_spawner_ceil_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
     larva_count_active(arg0);
 }
 
 void larva_spawner_wait_player(Work_u9 *arg0) {
     extern u32 actor_rand_u8(void);
-    extern Work_u9 D_800e1130;
+    extern Work_u9 g_player_actor;
 
-    Work_u9 *pl = &D_800e1130;
+    Work_u9 *pl = &g_player_actor;
     SubWork *sub = &arg0->sub;
     u32 st;
 
@@ -586,7 +586,7 @@ void larva_spawner_emit(Obj_ovl36_801627c8 *arg0) {
             }
             o->f1E0 = sub->f6;
             o->f1E4 = sub->f8;
-            if ((arg0->f1F4 = ovl36_D_80163074[actor_rand_u8() & 7]) != 0) {
+            if ((arg0->f1F4 = k_larva_emit_delay_tbl[actor_rand_u8() & 7]) != 0) {
                 arg0->f7 = 1;
                 return;
             }
@@ -625,7 +625,7 @@ void larva_idle_wriggle(s32 arg0, s32 arg1, s32 arg2) {
 void larva_circle_patrol(Work_u14 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GlobalC76B0_u14 D_800c76b0;
+    extern GlobalC76B0_u14 g_game_state;
 
     Sub2B4_u14 *s1 = &arg0->f2B4;
 
@@ -645,7 +645,7 @@ void larva_circle_patrol(Work_u14 *arg0, s32 arg1, s32 arg2) {
         s1->f6 *= -1;
         arg0->f1F4 = 0x1000;
     }
-    if (D_800c76b0.f19C2A == 0x11) {
+    if (g_game_state.f19C2A == 0x11) {
         arg0->f134 = arg0->f2E;
         arg0->f13A = -arg0->f2E;
     } else {
@@ -655,7 +655,7 @@ void larva_circle_patrol(Work_u14 *arg0, s32 arg1, s32 arg2) {
 }
 
 void larva_spawner_trigger(void *arg0) {
-    ((s32 (*)()) (&ovl36_D_8016307c)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_larva_spawner_trig_tbl)[(*(u8 *)((s8 *)(arg0) + (6)))])();
     larva_count_active(arg0);
 }
 
@@ -691,7 +691,7 @@ void larva_death_squash(Work_u19 *arg0, s32 arg1, s32 arg2) {
         *((u8 *)arg0 + 6) = 1;
         arg0->f1E8 = 0;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
-        larva_spawn_splatter_fx(arg0, 0, ovl36_D_80163088[*((u8 *)arg0 + 5) - 1]);
+        larva_spawn_splatter_fx(arg0, 0, k_larva_squash_fx_id_tbl[*((u8 *)arg0 + 5) - 1]);
         shadow_set_slot_color(p208, 0xAF4FAF00);
         if (arg0->f2C0 != 0) {
             actor_set_defeated_flag(arg0);
@@ -726,7 +726,7 @@ void larva_attack_noop(void) {
 }
 
 void larva_corpse_fade(Work_u21 *arg0) {
-    extern S_800c76b0_u21 D_800c76b0;
+    extern S_800c76b0_u21 g_game_state;
 
     Sub208_u21 *p208 = arg0->f208;
     u32 i;
@@ -734,9 +734,9 @@ void larva_corpse_fade(Work_u21 *arg0) {
     switch (arg0->f6) {
     case 0:
         arg0->f6 = 1;
-        arg0->f1F4 = ovl36_D_8016309c[arg0->f5 - 1];
+        arg0->f1F4 = k_larva_corpse_fade_delay_tbl[arg0->f5 - 1];
     case 1:
-        if (D_800c76b0.f19A60 >= 0) {
+        if (g_game_state.f19A60 >= 0) {
             if (--arg0->f1F4 == 0) {
                 arg0->f6 = 2;
                 arg0->f1F4 = 0x1000;
@@ -744,7 +744,7 @@ void larva_corpse_fade(Work_u21 *arg0) {
         }
         break;
     case 2:
-        if (D_800c76b0.f19A60 >= 0) {
+        if (g_game_state.f19A60 >= 0) {
             for (i = 0; i < 3; i++) {
                 Part_u21 *p = (Part_u21 *)(arg0->f234 + i * 0x178);
                 s16 v = arg0->f1F4;
@@ -765,7 +765,7 @@ void larva_corpse_fade(Work_u21 *arg0) {
                 p208->f4 -= 12;
                 if (p208->f4 <= 0) {
                     if (arg0->f2B8 != 0) {
-                        D_800c76b0.f19A78 &= 0xFFEF;
+                        g_game_state.f19A78 &= 0xFFEF;
                     }
                     p208->fE = 0;
                     em_mgr_free_enemy(arg0);
@@ -777,7 +777,7 @@ void larva_corpse_fade(Work_u21 *arg0) {
 }
 
 void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
-    extern PosWork D_800e1130;
+    extern PosWork g_player_actor;
 
     SVECTOR sv;
     Ovl36Tbl *tbl;
@@ -785,8 +785,8 @@ void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
     u8 *p;
     u32 id;
 
-    tbl = &ovl36_D_801630b0[arg2];
-    ang = actor_atan2_xz(*(s16 *)((u8 *)arg0 + 0x2A), *(s16 *)((u8 *)arg0 + 0x32), D_800e1130.x, D_800e1130.z);
+    tbl = &k_larva_splatter_esp_tbl[arg2];
+    ang = actor_atan2_xz(*(s16 *)((u8 *)arg0 + 0x2A), *(s16 *)((u8 *)arg0 + 0x32), g_player_actor.x, g_player_actor.z);
     p = *(u8 **)((u8 *)arg0 + 0x234) + arg1 * 0x178;
     id = (tbl->b0 & 0x7F) << 24;
     sv.vx = *(s16 *)(p + 0x4E);
@@ -794,19 +794,19 @@ void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
     sv.vz = *(s16 *)(p + 0x56);
     id |= (tbl->b1 + tbl->h2) << 16;
     id |= tbl->h4;
-    esp_spawn_basic(id, ang, &D_800e9028, &sv);
+    esp_spawn_basic(id, ang, &k_gte_identity_mtx, &sv);
 }
 
 void larva_set_target_damage(s32 arg0, s32 arg1) {
-    extern S_800c76b0_u23 D_800c76b0;
-    extern s32 D_800e1130;
+    extern S_800c76b0_u23 g_game_state;
+    extern s32 g_player_actor;
 
     s32 *var_a0;
 
     if (arg0 != 0) {
-        var_a0 = D_800c76b0.unk19D3C;
+        var_a0 = g_game_state.unk19D3C;
     } else {
-        var_a0 = &D_800e1130;
+        var_a0 = &g_player_actor;
     }
     (*(s8 *)((s8 *)(var_a0) + (4))) = 2;
     (*(s8 *)((s8 *)(var_a0) + (5))) = (s8) arg1;

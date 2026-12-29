@@ -173,10 +173,10 @@ struct Work_u7 {
     s8 f2CE;
 };
 
-extern SVec ovl14_D_80168774;
-extern u16 ovl14_D_80168bd0[];
-extern s32 ovl14_D_80168d60[1];
-extern s32 D_800e9028;
+extern SVec k_licker_tongue_offset_vec;
+extern u16 k_licker_tongue_range_tbl[];
+extern s32 g_licker_active_tongue_id[1];
+extern s32 k_gte_identity_mtx;
 
 extern s32 actor_rand_u8(void);
 extern s32 gte_sqrt_u32();
@@ -471,9 +471,9 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVec *);
     extern u32 pl_apply_damage(s32, s32);
     extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
-    extern PlayerWork D_800e1130;
+    extern PlayerWork g_player_actor;
 
-    SVec sp10 = ovl14_D_80168774;
+    SVec sp10 = k_licker_tongue_offset_vec;
     u8 *p234 = arg0->f234 + 0xD38;
     u8 cnt;
     u32 c8;
@@ -489,10 +489,10 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
         }
         *((u8 *)arg0 + 6) += 1;
     case 1:
-        if (ovl14_D_80168d60[0] == 0) {
+        if (g_licker_active_tongue_id[0] == 0) {
             e8 = 0x07000300;
             arg0->f1F4 = 0;
-            ovl14_D_80168d60[0] = arg0->f0C;
+            g_licker_active_tongue_id[0] = arg0->f0C;
             c8 = arg0->f2C8;
             arg0->f2B6 = 1;
             arg0->f2CE = 3;
@@ -526,15 +526,15 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
     cnt = (*((u8 *)arg0 + 7))++;
     if ((u8)(cnt - 0x11) < 8 && arg0->f1F4 == 0 && arg0->f2C4->f26F == 0 &&
         actor_calc_turn_step_xz(arg0, arg0->f2C4->f28, arg0->f2C4->f30, 0x100) == 0 &&
-        arg0->f28C < ovl14_D_80168bd0[*((u8 *)arg0 + 7) - 0x11]) {
+        arg0->f28C < k_licker_tongue_range_tbl[*((u8 *)arg0 + 7) - 0x11]) {
         arg0->f2C4->f250 = arg0;
         arg0->f2C4->f04.word = 0x02000000;
-        *((u8 *)arg0->f2C4 + 5) += actor_same_facing_hemi(arg0, &D_800e1130);
+        *((u8 *)arg0->f2C4 + 5) += actor_same_facing_hemi(arg0, &g_player_actor);
         pad_rumble_add_small(3, 0);
         pad_rumble_add_ramp(4, 0xFF, 0x32, 2);
         pad_rumble_add_ramp(0xA, 0x8C, 0x32, 2);
         if (pl_apply_damage(0x19, 0) & 2) {
-            D_800e1130.f04.word = 0x03000000;
+            g_player_actor.f04.word = 0x03000000;
         }
         arg0->f2CA = 0x28;
         arg0->f1F4 = 1;
@@ -560,7 +560,7 @@ void licker_state_claw_slash(Work_u7 *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern s32 pl_apply_damage(s32, s32);
     extern s32 skelanim_step_mtx_keyframe(Work_u7 *, s32, s32, s32);
-    extern Work_u7 D_800e1130;
+    extern Work_u7 g_player_actor;
 
     SVECTOR sv;
     Part *part = (Part *)(arg0->f234 + 0x1318);
@@ -596,15 +596,15 @@ void licker_state_claw_slash(Work_u7 *arg0, s32 arg1, s32 arg2) {
             if (arg0->f2C4->f1F2 >= 0) {
                 arg0->f2C4->f250 = arg0;
                 arg0->f2C4->f04.w = 0x02000000;
-                arg0->f2C4->f04.b.b1 += actor_same_facing_hemi(arg0, &D_800e1130);
+                arg0->f2C4->f04.b.b1 += actor_same_facing_hemi(arg0, &g_player_actor);
                 sv.vx = part->f4E;
                 sv.vy = part->f52 + 0xC8;
                 sv.vz = part->f56;
-                esp_spawn_basic(0x2400, 0, &D_800e9028, &sv);
+                esp_spawn_basic(0x2400, 0, &k_gte_identity_mtx, &sv);
                 pad_rumble_add_small(5, 0);
                 pad_rumble_add_ramp(0xB, 0xC8, 0x28, 3);
                 if (pl_apply_damage(0xF, 0) & 2) {
-                    D_800e1130.f04.w = 0x03000000;
+                    g_player_actor.f04.w = 0x03000000;
                 }
                 arg0->f2CA = 0x28;
                 arg0->f1F4 = 1;

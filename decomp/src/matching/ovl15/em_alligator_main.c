@@ -639,22 +639,22 @@ typedef struct {
     u8 f26F;
 } Work_u22;
 
-extern s32 D_800e9028;
-extern void (*ovl15_D_801660b0[])(void *, s32, s32);
-extern u16 ovl15_D_80166080;
-extern u16 ovl15_D_80166082;
-extern s32 ovl15_D_801660d0;
-extern s32 ovl15_D_801660f0;
-extern s32 D_800e90f8;
-extern s32 D_800e8d00;
-extern u16 D_800e1136;
-extern s32 D_800e8eb8;
-extern s32 ovl15_D_80166110;
-extern u8 D_800e9182;
-extern s32 ovl15_D_80166350;
-extern s16 ovl15_D_80166352;
-extern s16 ovl15_D_80166354;
-extern s32 ovl15_D_80166124;
+extern s32 k_gte_identity_mtx;
+extern void (*k_alligator_main_state_tbl[])(void *, s32, s32);
+extern u16 k_alligator_hp_easy;
+extern u16 k_alligator_hp_normal;
+extern s32 k_alligator_ai_think_tbl;
+extern s32 k_alligator_ai_action_tbl;
+extern s32 g_pad_rumble_stop_req;
+extern s32 g_room_flags;
+extern u16 g_player_routine_sub;
+extern s32 g_ex_costume_event_flags;
+extern s32 k_alligator_damage_state_tbl;
+extern u8 g_screen_overlay_mode;
+extern s32 g_alligator_blast_target_yaw;
+extern s16 g_alligator_blast_yaw_lo;
+extern s16 g_alligator_blast_slide_speed;
+extern s32 k_alligator_die_state_tbl;
 
 extern void actor_trigger_anim_sfx(void *);
 extern void ik_update_head_look_at(void *, s16);
@@ -693,22 +693,22 @@ void alligator_pl_attack_dispatch(void *arg0);
 
 void alligator_update(Work15 *arg0) {
     extern void em_util_reset_anim_on_state(void *, u32);
-    extern GameState D_800c76b0;
-    extern PlayerArea D_800e1130;
+    extern GameState g_game_state;
+    extern PlayerArea g_player_actor;
 
     VECTOR pos;
     SVECTOR6 rot;
     Parts15 *parts = arg0->f234;
     OtherWork **p;
 
-    if (!(D_800c76b0.s18000.f1A60 & 0x20000000)) {
+    if (!(g_game_state.s18000.f1A60 & 0x20000000)) {
         arg0->f25D = 5;
         if (arg0->f26F & 0x7F) {
             arg0->f26F--;
         }
-        ovl15_D_801660b0[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+        k_alligator_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
         em_util_reset_anim_on_state(arg0, arg0->f2BC);
-        arg0->f250 = &D_800e1130;
+        arg0->f250 = &g_player_actor;
         arg0->f2BC = ((Work15Hdr *)arg0)->f04_32;
         pos.vx = parts->fA94.vx;
         pos.vy = parts->fA94.vy;
@@ -726,9 +726,9 @@ void alligator_update(Work15 *arg0) {
         arg0->f64.vy = rot.vy;
         arg0->f64.vz = rot.vz;
         arg0->f00 &= ~0x02000000;
-        arg0->f70 = &D_800e9028;
+        arg0->f70 = &k_gte_identity_mtx;
         arg0->f0D = 0xFF;
-        for (p = D_800e1130.enemies; p != (OtherWork **)D_800c76b0.s18000.f28C; p++) {
+        for (p = g_player_actor.enemies; p != (OtherWork **)g_game_state.s18000.f28C; p++) {
             if ((OtherWork *)arg0 != *p && ((*p)->f00 & 1)) {
                 col_actor_vs_actor(*p, arg0);
             }
@@ -784,25 +784,25 @@ void alligator_update(Work15 *arg0) {
 void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
     extern void skelanim_step_euler_keyframe(Work *, s32, s32, s32);
 
-    extern GState D_800c76b0;
-    extern s32 D_800e1130;
+    extern GState g_game_state;
+    extern s32 g_player_actor;
 
     Part *part = arg0->f234;
     Part *p5;
     u32 i;
 
-    D_800c76b0.f182E4 = alligator_pl_attack_dispatch;
+    g_game_state.f182E4 = alligator_pl_attack_dispatch;
     arg0->f04 = 0x01000000;
     arg0->f26C = 0;
     arg0->f268 = 0;
     arg0->f264 = 0;
-    if (D_800c76b0.f19A3C & 0x20) {
-        arg0->f1F2 = ovl15_D_80166080 + 25000;
+    if (g_game_state.f19A3C & 0x20) {
+        arg0->f1F2 = k_alligator_hp_easy + 25000;
     } else {
-        arg0->f1F2 = ovl15_D_80166082 + 25000;
+        arg0->f1F2 = k_alligator_hp_normal + 25000;
     }
     arg0->f25D = 5;
-    arg0->f254 = &D_800e1130;
+    arg0->f254 = &g_player_actor;
     arg0->f25C = 0;
     p5 = &arg0->f234[5];
     p5->f134 = 0x14;
@@ -814,8 +814,8 @@ void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < 0x16; i++) {
         part[i].f00 |= 0x9000;
     }
-    D_800c76b0.f19CA4 = arg0->f224;
-    D_800c76b0.f19CA8 = arg0->f228;
+    g_game_state.f19CA4 = arg0->f224;
+    g_game_state.f19CA8 = arg0->f228;
     arg0->f1E8 = 0x01000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     arg0->f284 = 3;
@@ -881,10 +881,10 @@ void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
 void alligator_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
     extern s32 em_util_reset_anim_on_state();
 
-    ((s32 (*)(void *, s32, s32)) (&ovl15_D_801660d0)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
     em_util_reset_anim_on_state(arg0, (*(s32 *)((s8 *)(arg0) + (0x2BC))));
     (*(s32 *)((s8 *)(arg0) + (0x2BC))) = (s32) (*(s32 *)((s8 *)(arg0) + (4)));
-    ((s32 (*)(void *, s32, s32)) (&ovl15_D_801660f0)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
 }
 
 void alligator_intro_check(void) {
@@ -893,7 +893,7 @@ void alligator_intro_check(void) {
 
 void alligator_intro_update(Work_u4 *arg0) {
     extern s32 em_util_step_anim_move_xz(Work_u4 *, s32, s32, s32);
-    extern GState_u4 D_800c76b0;
+    extern GState_u4 g_game_state;
 
     switch (arg0->f04.b.b2) {
     case 0:
@@ -902,9 +902,9 @@ void alligator_intro_update(Work_u4 *arg0) {
         }
         break;
     case 1:
-        D_800c76b0.f19A5C |= 0x10;
-        D_800e90f8 = 1;
-        D_800c76b0.f19A5C |= 0x100;
+        g_game_state.f19A5C |= 0x10;
+        g_pad_rumble_stop_req = 1;
+        g_game_state.f19A5C |= 0x100;
         arg0->f2B4 |= 2;
         if (arg0->f1E9 == 0x46) {
             camutil_switch_camera_cut(0);
@@ -917,9 +917,9 @@ void alligator_intro_update(Work_u4 *arg0) {
         break;
     case 2:
         if (em_util_step_anim_move_xz(arg0, 3, 0, 0) != 0) {
-            D_800c76b0.f19A5C &= ~0x10;
-            D_800e90f8 = 1;
-            D_800c76b0.f19A5C &= ~0x100;
+            g_game_state.f19A5C &= ~0x10;
+            g_pad_rumble_stop_req = 1;
+            g_game_state.f19A5C &= ~0x100;
             arg0->f2D4 = 0x6E;
             arg0->f04.w = 0x01010000;
             arg0->f2B4 &= ~2;
@@ -931,12 +931,12 @@ void alligator_intro_update(Work_u4 *arg0) {
 }
 
 void alligator_chase_check(Work_u5 *arg0) {
-    extern Work_u5 D_800e1c60;
+    extern Work_u5 g_omodel_slot1;
     extern s32 bitflag_test(void *, s32);
 
-    extern GState_u5 D_800c76b0;
+    extern GState_u5 g_game_state;
 
-    Work_u5 *other = &D_800e1c60;
+    Work_u5 *other = &g_omodel_slot1;
     u8 c2;
 
     alligator_check_bite_trigger(arg0);
@@ -958,17 +958,17 @@ void alligator_chase_check(Work_u5 *arg0) {
         if (arg0->f2C8 != 0) {
             return;
         }
-        if (bitflag_test(&D_800e8d00, 1) != 0 && arg0->f2C2 < 2) {
+        if (bitflag_test(&g_room_flags, 1) != 0 && arg0->f2C2 < 2) {
             arg0->f25C |= 4;
             arg0->f20C = arg0->f28;
             arg0->f20E = arg0->f2C - 0x320;
             arg0->f210 = other->f30;
         }
-        if ((D_800c76b0.f1A5E0 - arg0->f30) - 0x2328 < -0x78 && arg0->f2C2 == 0) {
+        if ((g_game_state.f1A5E0 - arg0->f30) - 0x2328 < -0x78 && arg0->f2C2 == 0) {
             arg0->f25C &= ~4;
         }
-        if (bitflag_test(&D_800e8d00, 0) != 0) {
-            s32 dz = D_800c76b0.f1A5E0 - arg0->f30;
+        if (bitflag_test(&g_room_flags, 0) != 0) {
+            s32 dz = g_game_state.f1A5E0 - arg0->f30;
             if (dz > 0x2198 && dz < 0x2328 && arg0->f2C2 == 0) {
                 arg0->f2C2 = 1;
                 if (arg0->f04.b.b1 == 2) {
@@ -1018,10 +1018,10 @@ void alligator_walk_update(void *arg0) {
 }
 
 void alligator_check_slow_down(void *arg0) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     alligator_check_bite_trigger(arg0);
-    if (*(u8 *)((u8 *)arg0 + 0x2B6) == 1 && (D_800c76b0.f1A5E0 - *(s32 *)((u8 *)arg0 + 0x30)) < 0x251C) {
+    if (*(u8 *)((u8 *)arg0 + 0x2B6) == 1 && (g_game_state.f1A5E0 - *(s32 *)((u8 *)arg0 + 0x30)) < 0x251C) {
         *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
     }
     if (*(u32 *)((u8 *)arg0 + 0x28C) < 0x5AU) {
@@ -1107,57 +1107,57 @@ void alligator_eat_player_check(void) {
 }
 
 void alligator_eat_player_update(Work_u12 *arg0, s32 arg1, s32 arg2) {
-    extern s8 D_800e9183;
+    extern s8 g_cam_cut_pending_flag;
     extern s32 bitflag_test(void *, s32);
     extern void actor_apply_grapple_offset(Work_u12 *, s32, s32, s32);
 
     extern s32 em_util_step_anim_move_xz(Work_u12 *, s32, s32, s32);
-    extern GState_u12 D_800c76b0;
-    extern Work_u12 D_800e1130;
+    extern GState_u12 g_game_state;
+    extern Work_u12 g_player_actor;
 
     switch (arg0->f04.b.b2) {
     case 0:
-        D_800c76b0.f19A5C |= 0x100;
-        if ((D_800c76b0.f19A5C & 0x40000000) && bitflag_test(&D_800e8eb8, 0x10) != 0) {
+        g_game_state.f19A5C |= 0x100;
+        if ((g_game_state.f19A5C & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
             camutil_switch_camera_cut(0xE);
         } else {
             camutil_switch_camera_cut(7);
         }
-        D_800e9183 = 1;
-        D_800c76b0.f1A5B0 = 0;
+        g_cam_cut_pending_flag = 1;
+        g_game_state.f1A5B0 = 0;
         arg0->f2B4 |= 2;
-        D_800e1136 = 0;
-        D_800c76b0.f19A84 = 5;
-        D_800c76b0.f19A85 = 0;
-        D_800c76b0.f19C72 = -1;
+        g_player_routine_sub = 0;
+        g_game_state.f19A84 = 5;
+        g_game_state.f19A85 = 0;
+        g_game_state.f19C72 = -1;
         arg0->f28 = -0x5A26;
         arg0->f2C6 = 0;
         arg0->f2C4 = 0;
         arg0->f2C0 = 0;
         arg0->f2B4 &= ~4;
-        D_800c76b0.f19CD0 = arg0;
-        D_800c76b0.f19AA8 = arg0->f28 + 0x2993;
-        D_800c76b0.f19AB0 = -0x393;
-        D_800c76b0.f19CA4 = arg0->f224;
-        D_800c76b0.f19CA8 = arg0->f228;
+        g_game_state.f19CD0 = arg0;
+        g_game_state.f19AA8 = arg0->f28 + 0x2993;
+        g_game_state.f19AB0 = -0x393;
+        g_game_state.f19CA4 = arg0->f224;
+        g_game_state.f19CA8 = arg0->f228;
         arg0->f00 |= 0x100A;
-        D_800c76b0.f19A80 |= 0x1008;
-        D_800c76b0.f19CEF |= 0x80;
+        g_game_state.f19A80 |= 0x1008;
+        g_game_state.f19CEF |= 0x80;
         arg0->f04.b.b2++;
     case 1:
         em_util_step_anim_move_xz(arg0, 4, 0, 0);
         if (arg0->f1E8.b.b1 == 0xD) {
-            D_800c76b0.f19A3C |= 0x04000100;
-            actor_sync_grapple_origin(&D_800e1130, arg1, arg2, 0);
+            g_game_state.f19A3C |= 0x04000100;
+            actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
             arg0->f04.b.b2++;
-            D_800c76b0.f19C74 = 1;
-            D_800c76b0.f19AE6 = arg0->f66;
+            g_game_state.f19C74 = 1;
+            g_game_state.f19AE6 = arg0->f66;
         }
         break;
     case 2:
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         if (em_util_step_anim_move_xz(arg0, 5, 0, 0) != 0) {
-            D_800c76b0.f19A80 |= 0x80000;
+            g_game_state.f19A80 |= 0x80000;
             arg0->f04.b.b2++;
         }
         break;
@@ -1190,7 +1190,7 @@ void alligator_canister_approach_check(void) {
 
 void alligator_canister_approach_update(void *arg0) {
     extern s32 em_util_step_anim_move_xz();
-    extern S_800c76b0_u18 D_800c76b0;
+    extern S_800c76b0_u18 g_game_state;
 
     s32 var_v0;
     u16 temp_a0;
@@ -1211,7 +1211,7 @@ void alligator_canister_approach_update(void *arg0) {
     case 1:
         temp_a0 = ((*(u16 *)((s8 *)(arg0) + (0x2B4))) | 2) & 0xFFEF;
         (*(u16 *)((s8 *)(arg0) + (0x2B4))) = temp_a0;
-        if (D_800c76b0.unk19C72 < 0) {
+        if (g_game_state.unk19C72 < 0) {
             var_v0 = 0x01060000;
         } else {
             (*(u16 *)((s8 *)(arg0) + (0x2B4))) = (u16) (temp_a0 | 4);
@@ -1223,11 +1223,11 @@ void alligator_canister_approach_update(void *arg0) {
 }
 
 void alligator_check_bite_trigger(void *arg0) {
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     u8 temp_v1;
 
-    if ((D_800c76b0.f19A8E != 0) && !(D_800c76b0.f19A5C & 0x10) && (D_800c76b0.f19CEF == 0) && ((*(s8 *)((s8 *)(arg0) + (0x2C0))) == 0) && !((*(u8 *)((s8 *)(arg0) + (0x25C))) & 4) && ((temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C2))), (temp_v1 == 0)) || (temp_v1 == 7))) {
+    if ((g_game_state.f19A8E != 0) && !(g_game_state.f19A5C & 0x10) && (g_game_state.f19CEF == 0) && ((*(s8 *)((s8 *)(arg0) + (0x2C0))) == 0) && !((*(u8 *)((s8 *)(arg0) + (0x25C))) & 4) && ((temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C2))), (temp_v1 == 0)) || (temp_v1 == 7))) {
         (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 1;
     }
 }
@@ -1283,35 +1283,35 @@ void alligator_update_jaw_bite(Work_u1 *arg0) {
 }
 
 s32 alligator_apply_bite_hit(void *arg0) {
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     extern s32 actor_turn_toward_yaw();
-    extern GlobalC76B0 D_800c76b0;
-    extern u32 D_800e1134;
+    extern GlobalC76B0 g_game_state;
+    extern u32 g_player_state_word;
 
-    if (D_800c76b0.unk_19A8E != 0 && D_800c76b0.unk_19CEF == 0) {
-        D_800c76b0.unk_19CD0 = arg0;
-        D_800e1134 = 0x05020000;
-        if (actor_same_facing_hemi(arg0, &D_800e1130) & 0xFF) {
-            D_800c76b0.unk_19A85 += 1;
+    if (g_game_state.unk_19A8E != 0 && g_game_state.unk_19CEF == 0) {
+        g_game_state.unk_19CD0 = arg0;
+        g_player_state_word = 0x05020000;
+        if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
+            g_game_state.unk_19A85 += 1;
         }
         if (*(s32 *)((s8 *)arg0 + 0x30) >= -0x2327) {
-            if (actor_same_facing_hemi(arg0, &D_800e1130) & 0xFF) {
-                actor_turn_toward_yaw(&D_800e1130, 0, 0x600);
+            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw(&g_player_actor, 0, 0x600);
             } else {
-                actor_turn_toward_yaw(&D_800e1130, 0x800, 0x600);
+                actor_turn_toward_yaw(&g_player_actor, 0x800, 0x600);
             }
         } else if (*(s32 *)((s8 *)arg0 + 0x28) >= -0x3CEF) {
-            if (actor_same_facing_hemi(arg0, &D_800e1130) & 0xFF) {
-                actor_turn_toward_yaw(&D_800e1130, 0x800, 0x600);
+            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw(&g_player_actor, 0x800, 0x600);
             } else {
-                actor_turn_toward_yaw(&D_800e1130, 0, 0x600);
+                actor_turn_toward_yaw(&g_player_actor, 0, 0x600);
             }
         } else {
-            if (actor_same_facing_hemi(arg0, &D_800e1130) & 0xFF) {
-                actor_turn_toward_yaw(&D_800e1130, 0xC00, 0x600);
+            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw(&g_player_actor, 0xC00, 0x600);
             } else {
-                actor_turn_toward_yaw(&D_800e1130, 0x400, 0x600);
+                actor_turn_toward_yaw(&g_player_actor, 0x400, 0x600);
             }
         }
         alligator_damage_player((*(u16 *)((s8 *)arg0 + 0x2B4) & 0x20) ? 0x1E : 0x3C);
@@ -1322,26 +1322,26 @@ s32 alligator_apply_bite_hit(void *arg0) {
 }
 
 void alligator_check_swallow_range(Work_u3 *arg0) {
-    extern GlobalC76B0_u3 D_800c76b0;
-    extern s32 D_800e1134;
+    extern GlobalC76B0_u3 g_game_state;
+    extern s32 g_player_state_word;
 
     u8 *p;
     s32 dx;
     s32 dz;
 
     p = arg0->f_234;
-    if (D_800c76b0.f_19CEF == 0) {
-        dx = D_800c76b0.f_19AA8 - *(s32 *)(p + 0x4C);
-        dz = D_800c76b0.f_19AB0 - *(s32 *)(p + 0x54);
+    if (g_game_state.f_19CEF == 0) {
+        dx = g_game_state.f_19AA8 - *(s32 *)(p + 0x4C);
+        dz = g_game_state.f_19AB0 - *(s32 *)(p + 0x54);
         if (gte_sqrt_u32(dx * dx + dz * dz) < 0x1450) {
             arg0->f_2C8 = 8;
             arg0->f_2B4 |= 2;
-            D_800c76b0.f_19CD0 = arg0;
-            D_800e1134 = 0x05010000;
+            g_game_state.f_19CD0 = arg0;
+            g_player_state_word = 0x05010000;
             arg0->f_0 |= 0x100A;
-            D_800c76b0.f_19C72 = -1;
-            D_800c76b0.f_19A80 |= 0x1008;
-            D_800c76b0.f_19CEF |= 0x80;
+            g_game_state.f_19C72 = -1;
+            g_game_state.f_19A80 |= 0x1008;
+            g_game_state.f_19CEF |= 0x80;
         }
     }
 }
@@ -1350,7 +1350,7 @@ s32 alligator_update_canister_bite(Work15_u1 *arg0) {
     extern void em_util_approach_s32(s32 *, s32, s32);
     extern void bitflag_set(void *, s32);
     extern void camutil_extract_euler_angles(s32 *, s32 *, MATRIX *, SVECTOR *);
-    extern Player15 D_800e1c60;
+    extern Player15 g_omodel_slot1;
 
     MATRIX mat;
     s32 pad[4];
@@ -1360,14 +1360,14 @@ s32 alligator_update_canister_bite(Work15_u1 *arg0) {
     s32 s0;
 
     s0 = arg0->f234;
-    p = &D_800e1c60;
+    p = &g_omodel_slot1;
     re2_memset(&sv, 0, sizeof(SVECTOR));
     switch (arg0->f2C2) {
     case 0:
         break;
     case 1:
         arg0->f1F6 = 0;
-        bitflag_set(&D_800e8d00, 0x1D);
+        bitflag_set(&g_room_flags, 0x1D);
         arg0->f2C2++;
     case 2:
         arg0->f2C6 += alligator_ease_in_delta(13, arg0->f1F6, 240);
@@ -1471,7 +1471,7 @@ s32 alligator_ease_out_delta(s32 arg0, s32 arg1, s32 arg2) {
 
 void alligator_update_blast_rumble(void *arg0) {
     extern s32 pad_rumble_add_ramp();
-    extern GlobalC76B0_u7 D_800c76b0;
+    extern GlobalC76B0_u7 g_game_state;
 
     switch (*(u8 *)((s8 *)arg0 + 0x2C3)) {
     case 0:
@@ -1487,19 +1487,19 @@ void alligator_update_blast_rumble(void *arg0) {
         break;
     case 3:
         *(u8 *)((s8 *)arg0 + 0x206) = 5;
-        D_800c76b0.unk_19A5C |= 4;
+        g_game_state.unk_19A5C |= 4;
         *(u8 *)((s8 *)arg0 + 0x2C3) += 1;
     case 4:
         if (--(*(s8 *)((s8 *)arg0 + 0x206)) == 0) {
             *(u8 *)((s8 *)arg0 + 0x206) = 0xA;
             pad_rumble_add_ramp(8, 0x55, 0x28, 0);
-            D_800c76b0.unk_19A5C = (D_800c76b0.unk_19A5C & ~4) | 8;
+            g_game_state.unk_19A5C = (g_game_state.unk_19A5C & ~4) | 8;
             *(u8 *)((s8 *)arg0 + 0x2C3) += 1;
         }
         break;
     case 5:
         if (--(*(s8 *)((s8 *)arg0 + 0x206)) == 0) {
-            D_800c76b0.unk_19A5C &= ~8;
+            g_game_state.unk_19A5C &= ~8;
             *(u8 *)((s8 *)arg0 + 0x2C3) = 0;
         }
         break;
@@ -1507,12 +1507,12 @@ void alligator_update_blast_rumble(void *arg0) {
 }
 
 void alligator_select_damage_reaction(void *arg0) {
-    extern S_800c76b0_u8 D_800c76b0;
+    extern S_800c76b0_u8 g_game_state;
 
     if ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8) {
         (*(u16 *)((s8 *)(arg0) + (0x2B4))) |= 0x20;
     }
-    if (D_800c76b0.unk19C72 >= 0) {
+    if (g_game_state.unk19C72 >= 0) {
         if ((*(u8 *)((s8 *)(arg0) + (0x2C2))) == 7) {
             if ((*(u8 *)((s8 *)(arg0) + (0x2CC))) != 1) {
                 (*(s8 *)((s8 *)(arg0) + (0x26E))) = 1;
@@ -1521,8 +1521,8 @@ void alligator_select_damage_reaction(void *arg0) {
             (*(s8 *)((s8 *)(arg0) + (0x26E))) = 0;
             return;
         }
-        if (((*(u16 *)((s8 *)(arg0) + (0x2B4))) & 0x10) && (D_800c76b0.unk215FC == 8) && ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8)) {
-            if (D_800c76b0.unk19A5C & 0x40000000) {
+        if (((*(u16 *)((s8 *)(arg0) + (0x2B4))) & 0x10) && (g_game_state.unk215FC == 8) && ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8)) {
+            if (g_game_state.unk19A5C & 0x40000000) {
                 (*(s16 *)((s8 *)(arg0) + (0x2C4))) = 0;
                 (*(s16 *)((s8 *)(arg0) + (0x2C6))) = 0;
                 (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 0;
@@ -1560,7 +1560,7 @@ s32 alligator_damage_dispatch(s32 arg0, s32 arg1, s32 arg2) {
             (*(u8 *)((s8 *)(arg0) + (0x1E9))) = (u8) (temp_v1 - 2);
         }
     }
-    return ((s32 (*)(void *, s32, s32)) (&ovl15_D_80166110)[(*(u8 *)((s8 *)((void *) arg0) + (0x26E)))])((void *) arg0, arg1, arg2);
+    return ((s32 (*)(void *, s32, s32)) (&k_alligator_damage_state_tbl)[(*(u8 *)((s8 *)((void *) arg0) + (0x26E)))])((void *) arg0, arg1, arg2);
 }
 
 void alligator_damage_hit_continue(void *arg0, s32 arg1, s32 arg2) {
@@ -1572,8 +1572,8 @@ void alligator_damage_hit_continue(void *arg0, s32 arg1, s32 arg2) {
     alligator_spawn_weapon_hit_fx(arg0);
     (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x298)));
     if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
-        ((s32 (*)(void *)) (&ovl15_D_801660d0)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0);
-        ((s32 (*)(void *, s32, s32)) (&ovl15_D_801660f0)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+        ((s32 (*)(void *)) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0);
+        ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
     }
 }
 
@@ -1589,12 +1589,12 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
     extern void bitflag_set(void *, u32);
     extern s32 bitflag_test(void *, u32);
     extern void camutil_extract_euler_angles(void *, void *, void *, void *);
-    extern GameState_u1 D_800c76b0;
-    extern CutWork D_800e1c60;
-    extern u8 D_800e9183;
+    extern GameState_u1 g_game_state;
+    extern CutWork g_omodel_slot1;
+    extern u8 g_cam_cut_pending_flag;
 
     SVECTOR_u11 sv;
-    CutWork *cut = &D_800e1c60;
+    CutWork *cut = &g_omodel_slot1;
     u8 *parts;
 
     parts = arg0->f234;
@@ -1603,16 +1603,16 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
     case 0:
         sndmgr_queue_actor_sfx(4, arg0);
         actor_set_defeated_flag(arg0);
-        D_800c76b0.s18000.f1A5C |= 0x100;
-        if ((D_800c76b0.s20000.f15FC == 6 || D_800c76b0.s20000.f15FC == 0xD) && arg0->f30 < -0x33F4) {
+        g_game_state.s18000.f1A5C |= 0x100;
+        if ((g_game_state.s20000.f15FC == 6 || g_game_state.s20000.f15FC == 0xD) && arg0->f30 < -0x33F4) {
             arg0->f2B4 |= 0x40;
-            D_800c76b0.s18000.f1A80 |= 0x80400;
+            g_game_state.s18000.f1A80 |= 0x80400;
             camutil_switch_camera_cut(5);
-            D_800e9183 = 1;
+            g_cam_cut_pending_flag = 1;
         } else {
             arg0->f2B4 &= ~0x40;
         }
-        D_800c76b0.s18000.f1A5C |= 4;
+        g_game_state.s18000.f1A5C |= 4;
         arg0->f2C2 = 0xD;
         arg0->f2C3 = 1;
         arg0->f2C6 = 0;
@@ -1622,7 +1622,7 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
         arg0->f00 |= 0x80A;
         arg0->f26F |= 0x80;
         arg0->f212 = 0xE5E;
-        cut->f70 = &D_800e9028;
+        cut->f70 = &k_gte_identity_mtx;
         cut->f28 = cut->f58;
         cut->f2C = cut->f5C;
         cut->f30 = cut->f60;
@@ -1631,13 +1631,13 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
         pad_rumble_add_ramp(0x32, 0xFF, 0, 0);
         omodel_start_shatter(cut);
         alligator_detach_head_part(arg0, parts + 0xA48);
-        D_800e9182 = 4;
+        g_screen_overlay_mode = 4;
         alligator_update_head_blast_gore(arg0);
         alligator_spawn_canister_explosion(arg0, 0);
         sndmgr_queue_sfx_3d(0x020F0001, &arg0->f28);
         arg0->f207 = 9;
         arg0->f2C9 = 1;
-        ovl15_D_80166350 = arg0->f66 + 0xA0;
+        g_alligator_blast_target_yaw = arg0->f66 + 0xA0;
         if (arg0->f66 == 0xC00) {
             if (arg0->f30 >= -0xBB7) {
                 arg0->f30 = -0xBB8;
@@ -1654,23 +1654,23 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
         }
         arg0->f1E0 = -0x1F4;
         arg0->f06++;
-        ovl15_D_80166354 = 0x28;
+        g_alligator_blast_slide_speed = 0x28;
     case 1:
         if (em_util_step_anim_move_xz(arg0, 9, 0, 0) != 0) {
             if (arg0->f2B4 & 0x40) {
                 arg0->f2B4 &= ~0x40;
-                if ((D_800c76b0.s18000.f1A5C & 0x40000000) && bitflag_test(&D_800e8eb8, 0x10U) != 0) {
+                if ((g_game_state.s18000.f1A5C & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10U) != 0) {
                     camutil_switch_camera_cut(0xD);
                 } else {
                     camutil_switch_camera_cut(6);
                 }
-                D_800e9183 = 1;
-                D_800c76b0.s18000.f1A80 &= ~0x80400;
+                g_cam_cut_pending_flag = 1;
+                g_game_state.s18000.f1A80 &= ~0x80400;
             }
             arg0->f06++;
         }
         if (arg0->f1E9 == 0x1F) {
-            D_800c76b0.s18000.f1A5C |= 4;
+            g_game_state.s18000.f1A5C |= 4;
             arg0->f2C3 = 1;
         }
         if (arg0->f207 > 0) {
@@ -1678,12 +1678,12 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
         } else {
             cut->f00 = 0;
         }
-        arg0->f1E0 += ovl15_D_80166354;
-        if (ovl15_D_80166354 != 0) {
-            ovl15_D_80166354 -= 2;
+        arg0->f1E0 += g_alligator_blast_slide_speed;
+        if (g_alligator_blast_slide_speed != 0) {
+            g_alligator_blast_slide_speed -= 2;
         }
         actor_apply_local_vel_xz(arg0, 0x800);
-        if (ovl15_D_80166350 == 0xCA0) {
+        if (g_alligator_blast_target_yaw == 0xCA0) {
             if (arg0->f28 != -0x64C8) {
                 em_util_approach_s32(&arg0->f28, -0x64C8, 0xC8);
             }
@@ -1692,7 +1692,7 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
                 em_util_approach_s32(&arg0->f30, 0x258, 0xC8);
             }
         }
-        actor_turn_toward_yaw(arg0, ovl15_D_80166352, 0x4B);
+        actor_turn_toward_yaw(arg0, g_alligator_blast_yaw_lo, 0x4B);
         if (arg0->f212 >= 0xD97) {
             arg0->f212 -= 0x14;
         } else {
@@ -1709,8 +1709,8 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
         arg0->f2C6 = 0;
         arg0->f2C4 = 0;
         arg0->f2C0 = 0;
-        D_800e9182 = 2;
-        D_800c76b0.s18000.f1A5C &= ~0x100;
+        g_screen_overlay_mode = 2;
+        g_game_state.s18000.f1A5C &= ~0x100;
         break;
     }
 }
@@ -1718,26 +1718,26 @@ void alligator_die_canister_blast(Work_u11 *arg0) {
 void alligator_retreat_cutscene(Work_u12_u1 *arg0) {
     extern s32 em_util_step_anim_move_xz(Work_u12_u1 *, s32, s32, s32);
     extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern GState_u1 D_800c76b0;
-    extern u8 D_800e9183[1];
+    extern GState_u1 g_game_state;
+    extern u8 g_cam_cut_pending_flag[1];
 
     switch (arg0->f06) {
     case 0:
-        D_800c76b0.f19A5C |= 0x10;
-        D_800e90f8 = 1;
-        D_800c76b0.f19A60 |= 0x01000000;
-        D_800c76b0.f19A5C |= 0x100;
+        g_game_state.f19A5C |= 0x10;
+        g_pad_rumble_stop_req = 1;
+        g_game_state.f19A60 |= 0x01000000;
+        g_game_state.f19A5C |= 0x100;
         arg0->f26F |= 0x80;
         arg0->f2B4 |= 2;
         arg0->f06++;
         break;
     case 1:
-        if (D_800c76b0.f19A5C & 0x80) {
+        if (g_game_state.f19A5C & 0x80) {
             break;
         }
-        D_800c76b0.f19A80 |= 0x80400;
+        g_game_state.f19A80 |= 0x80400;
         camutil_switch_camera_cut(9);
-        D_800e9183[0] = 1;
+        g_cam_cut_pending_flag[0] = 1;
         if (arg0->f2C1 != 0) {
             arg0->f28 = -0x4E9D;
             arg0->f30 = -0x388;
@@ -1761,13 +1761,13 @@ void alligator_retreat_cutscene(Work_u12_u1 *arg0) {
         if (arg0->f207 == 5) {
             arg0->f06++;
             camutil_switch_camera_cut(8);
-            D_800e9183[0] = 1;
-            D_800c76b0.f19A5C &= ~0x100;
-            D_800c76b0.f19A5C &= ~0x10;
-            D_800c76b0.f19A60 &= ~0x01000000;
+            g_cam_cut_pending_flag[0] = 1;
+            g_game_state.f19A5C &= ~0x100;
+            g_game_state.f19A5C &= ~0x10;
+            g_game_state.f19A60 &= ~0x01000000;
             arg0->f1AA |= 0x4000;
-            D_800e90f8 = 1;
-            D_800c76b0.f19A80 &= ~0x80400;
+            g_pad_rumble_stop_req = 1;
+            g_game_state.f19A80 &= ~0x80400;
             em_util_step_anim_move_xz(arg0, 8, 0, 0);
         }
         break;
@@ -1781,16 +1781,16 @@ void alligator_die_gunfire(Work_u13 *arg0) {
     extern u8 em_util_approach_s32(void *, s32, s32);
     extern s32 em_util_step_anim_move_xz(Work_u13 *, s32, s32, s32);
     extern s32 bitflag_test(void *, s32);
-    extern GState_u13 D_800c76b0;
-    extern u8 D_800e9183;
+    extern GState_u13 g_game_state;
+    extern u8 g_cam_cut_pending_flag;
 
     switch (arg0->state.b.b2) {
     case 0:
         actor_set_defeated_flag(arg0);
-        D_800e90f8 = 1;
-        D_800c76b0.f19A5C |= 0x10;
-        D_800c76b0.f19A60 |= 0x01000000;
-        D_800c76b0.f19A5C |= 0x100;
+        g_pad_rumble_stop_req = 1;
+        g_game_state.f19A5C |= 0x10;
+        g_game_state.f19A60 |= 0x01000000;
+        g_game_state.f19A5C |= 0x100;
         arg0->f20C = -0x2420;
         arg0->f20E = -0x708;
         arg0->f210 = 0x3CA;
@@ -1800,7 +1800,7 @@ void alligator_die_gunfire(Work_u13 *arg0) {
         arg0->f25C |= 4;
         arg0->state.b.b2++;
     case 1:
-        if (D_800c76b0.f19A5C & 0x80) {
+        if (g_game_state.f19A5C & 0x80) {
             return;
         }
         if (arg0->f2C1 != 0) {
@@ -1808,13 +1808,13 @@ void alligator_die_gunfire(Work_u13 *arg0) {
             arg0->f30 = -0x388;
             arg0->f66 = 0x1000;
         }
-        D_800c76b0.f19A80 |= 0x80400;
-        if ((D_800c76b0.f19A5C & 0x40000000) && bitflag_test(&D_800e8eb8, 0x10) != 0) {
+        g_game_state.f19A80 |= 0x80400;
+        if ((g_game_state.f19A5C & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
             camutil_switch_camera_cut(0xE);
         } else {
             camutil_switch_camera_cut(7);
         }
-        D_800e9183 = 1;
+        g_cam_cut_pending_flag = 1;
         arg0->state.b.b2++;
     case 2:
         if (arg0->state.b.b3 == 0) {
@@ -1823,12 +1823,12 @@ void alligator_die_gunfire(Work_u13 *arg0) {
         if (em_util_step_anim_move_xz(arg0, 8, 0, 0) != 0) {
             arg0->f1AA |= 0x4000;
             camutil_switch_camera_cut(8);
-            D_800e9183 = 1;
-            D_800e90f8 = 1;
-            D_800c76b0.f19A5C &= ~0x100;
-            D_800c76b0.f19A5C &= ~0x10;
-            D_800c76b0.f19A60 &= ~0x01000000;
-            D_800c76b0.f19A80 &= ~0x80400;
+            g_cam_cut_pending_flag = 1;
+            g_pad_rumble_stop_req = 1;
+            g_game_state.f19A5C &= ~0x100;
+            g_game_state.f19A5C &= ~0x10;
+            g_game_state.f19A60 &= ~0x01000000;
+            g_game_state.f19A80 &= ~0x80400;
             arg0->state.w = 0x01060000;
             arg0->f190 = -0x7D0;
             arg0->f192 = 0x1B58;
@@ -1885,7 +1885,7 @@ s32 alligator_die_dispatch(s32 arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (5))) = 0xFFU;
         alligator_reset_death_idx(arg0);
     }
-    return ((s32 (*)(s32, s32, s32)) (&ovl15_D_80166124)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
+    return ((s32 (*)(s32, s32, s32)) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
 }
 
 void alligator_unused_stub(void) {
@@ -1893,7 +1893,7 @@ void alligator_unused_stub(void) {
 }
 
 void alligator_pl_attack_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl15_D_80166124)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void alligator_pl_swallowed(Work_u19 *arg0, s32 arg1, s32 arg2) {
@@ -1902,7 +1902,7 @@ void alligator_pl_swallowed(Work_u19 *arg0, s32 arg1, s32 arg2) {
     extern void pad_rumble_add_ramp(s32, s32, s32, s32);
     extern void sndmgr_queue_sfx_3d(s32, void *);
     extern s32 skelanim_step_euler_keyframe(Work_u19 *, s32, s32, s32);
-    extern GState_u19 D_800c76b0;
+    extern GState_u19 g_game_state;
 
     switch (arg0->f06) {
     case 0:
@@ -1917,7 +1917,7 @@ void alligator_pl_swallowed(Work_u19 *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_ramp(0x14, 0xBE, 0x64, 0x80);
         pad_rumble_add_ramp(0x91, 0xA0, 0x1E, 0x94);
         arg0->f1F4 = 0;
-        D_800c76b0.f19A60 |= 0x01000000;
+        g_game_state.f19A60 |= 0x01000000;
         arg0->f06++;
     case 1:
         arg0->f1E8.b.b1 = 0;
@@ -1936,7 +1936,7 @@ void alligator_pl_swallowed(Work_u19 *arg0, s32 arg1, s32 arg2) {
         arg0->f06 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
         break;
     case 3:
-        D_800c76b0.f19CEF = 0x80;
+        g_game_state.f19CEF = 0x80;
         break;
     }
 }
@@ -1946,7 +1946,7 @@ void alligator_pl_chomped_death(void *arg0, s32 arg1, s32 arg2) {
     extern s32 pad_rumble_add_ramp();
     extern f32 sndmgr_queue_sfx_3d();
     extern s32 skelanim_step_euler_keyframe();
-    extern S_800c76b0_u20 D_800c76b0;
+    extern S_800c76b0_u20 g_game_state;
 
     u8 temp_v1;
     void *temp_s1;
@@ -1958,7 +1958,7 @@ void alligator_pl_chomped_death(void *arg0, s32 arg1, s32 arg2) {
         sndmgr_queue_sfx_3d(0x04030001, (u8 *)arg0 + 0x28);
         pad_rumble_add_ramp(0x35, 0xF0, 0x28, 0);
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x30000;
-        D_800c76b0.unk19A3C |= 0x04000000;
+        g_game_state.unk19A3C |= 0x04000000;
         (*(u8 *)((s8 *)(arg0) + (7))) = 0U;
         (*(u8 *)((s8 *)(arg0) + (6))) += 1;
 

@@ -172,36 +172,36 @@ typedef struct {
     EntFn fn_tbl[1];
 } S_c76b0_u3;
 
-extern u16 D_800e1124;
-extern u8 **D_80111668[];
-extern u16 **D_801122e4[];
-extern u16 *D_80112408[];
-extern u8 *D_801124b4[];
-extern s32 D_801124d0;
-extern u16 D_801124d4[];
-extern s32 D_80112538;
-extern u8 D_8011253c[];
-extern u8 D_80112555;
-extern OmdEntry *D_80113894;
-extern s32 D_80115280;
-extern u16 D_8011a378;
-extern E64Hdr D_80124128[];
-extern u16 *D_80129144[];
-extern u16 *D_80129264[];
-extern u16 *D_80129384[];
-extern u16 *D_801294a4[];
-extern u16 *D_801295c4[];
-extern u16 *D_801296e4[];
-extern u16 *D_80129804[];
-extern u16 *D_80129924[];
-extern u16 *D_80129a44[];
-extern u16 *D_80129b6c[];
-extern u8 ***D_8012ba84[];
-extern u8 D_8012ba8c[];
-extern u8 D_8012bfb3;
-extern u8 D_80131780[];
-extern u8 D_80131f0f;
-extern Ent65220 *D_800e13ec[];
+extern u16 g_vram_tex_page_id;
+extern u8 **k_rdt_esp_id_list_ptrs[];
+extern u16 **k_rdt_pr2_rom_id_ptrs[];
+extern u16 *k_rdt_edt_rom_id_ptrs[];
+extern u8 *k_rdt_reverb_preset_ptrs[];
+extern s32 g_rdt_last_free_mem_bytes;
+extern u16 k_rdt_e64_rom_id_table[];
+extern s32 g_rdt_min_free_mem_bytes;
+extern u8 g_rdt_load_step_counters[];
+extern u8 g_rdt_load_step_depth;
+extern OmdEntry *g_rdt_rand_item_omd_buf;
+extern s32 g_scd_col_chg_anim_timer;
+extern u16 g_snd_door_edh_loaded_flag;
+extern E64Hdr g_esprnd_tex_descriptors[];
+extern u16 *k_rdt_rid_rom_id_ptrs[];
+extern u16 *k_rdt_rvd_rom_id_ptrs[];
+extern u16 *k_rdt_blk_rom_id_ptrs[];
+extern u16 *k_rdt_flr_rom_id_ptrs[];
+extern u16 *k_rdt_lit_rom_id_ptrs[];
+extern u16 *k_rdt_sca_rom_id_ptrs[];
+extern u16 *k_rdt_scdx_rom_id_ptrs[];
+extern u16 *k_rdt_scd_scen_a_rom_id_ptrs[];
+extern u16 *k_rdt_scd_scen_b_rom_id_ptrs[];
+extern u16 *k_rdt_msg_rom_id_ptrs[];
+extern u8 ***k_rdt_omd_list_ptrs[];
+extern u8 k_rdt_rand_item_omd_list[];
+extern u8 g_stat_work_room_entered_flag;
+extern u8 g_gameloop_ctrl[];
+extern u8 g_rdt_room_load_pad_flag;
+extern Ent65220 *g_npc_enemy_ptr_list[];
 
 extern s32 rom_archive_load_entry(s32, void *, u32, const char *);
 extern void em_mgr_post_init_noop(void);
@@ -234,13 +234,13 @@ extern void bgm_ctrl_on_room_compact_noop(void);
 extern void camutil_byte_copy(void *, void *, u32);
 void rdt_room_init_enemies(void);
 
-#define STEP() (D_8011253c[D_80112555]++)
+#define STEP() (g_rdt_load_step_counters[g_rdt_load_step_depth]++)
 void rdt_room_load_all(void) {
     extern void task_sleep(s16);
-    extern u8 *D_800c52d8;
-    extern Sys635b0 D_800c76b0;
+    extern u8 *g_arena_room_scratch_buf;
+    extern Sys635b0 g_game_state;
 
-    Sys635b0 *g = &D_800c76b0;
+    Sys635b0 *g = &g_game_state;
     Player635b0 *pl;
     u32 i;
     s32 j;
@@ -249,32 +249,32 @@ void rdt_room_load_all(void) {
     void **p_arr;
 
     pl = &g->player;
-    D_80112555 = 0;
-    D_8011253c[0] = 0;
-    D_8011253c[1] = 0;
-    D_8011253c[2] = 0;
-    D_8011253c[3] = 0;
-    D_8011253c[4] = 0;
-    D_8011253c[5] = 0;
-    D_8011253c[0] = 1;
+    g_rdt_load_step_depth = 0;
+    g_rdt_load_step_counters[0] = 0;
+    g_rdt_load_step_counters[1] = 0;
+    g_rdt_load_step_counters[2] = 0;
+    g_rdt_load_step_counters[3] = 0;
+    g_rdt_load_step_counters[4] = 0;
+    g_rdt_load_step_counters[5] = 0;
+    g_rdt_load_step_counters[0] = 1;
     g->f19A38 = 0;
     pl->f280 = 0;
-    D_8011253c[0] = 2;
+    g_rdt_load_step_counters[0] = 2;
     g->f19A5C &= 0xFFF00000;
     pl->f1F0 &= 0xF9FF;
-    t64rq_unregister_tex_range(D_800c52d8, D_800c52d8 + 0xAF800, "room");
-    D_80115280 = 0;
+    t64rq_unregister_tex_range(g_arena_room_scratch_buf, g_arena_room_scratch_buf + 0xAF800, "room");
+    g_scd_col_chg_anim_timer = 0;
     g->rdt_end = g->rdt_base;
     g->rdt = (RdtHdr *)g->rdt_base;
     STEP();
-    D_80112555++;
+    g_rdt_load_step_depth++;
     if (g->f19A3C & 0x02000000) {
-        while (D_8011a378 == 0) {
+        while (g_snd_door_edh_loaded_flag == 0) {
             task_sleep(1);
         }
     }
     bgm_ctrl_room_prepare_bgm();
-    D_80112555--;
+    g_rdt_load_step_depth--;
     STEP();
     g->f1828C = &g->f19D3C[1];
     g->f19A76 = 0;
@@ -327,16 +327,16 @@ void rdt_room_load_all(void) {
             g->player.f2B6 = g->f2148F;
             g->player.f2B4 = g->f21490;
         }
-        D_8012bfb3 = 1;
+        g_stat_work_room_entered_flag = 1;
         bgm_ctrl_load_player_se_bank(g->pl_id, 1);
     }
     STEP();
-    D_80131f0f = 0;
+    g_rdt_room_load_pad_flag = 0;
     task_sleep(1);
     if ((i & 0x10000) || ((u32)pl & 0x10000)) {
-        D_800e1124 = 0xD05;
+        g_vram_tex_page_id = 0xD05;
     } else {
-        D_800e1124 = 0xD05;
+        g_vram_tex_page_id = 0xD05;
     }
     STEP();
     ptr = g->rdt_end;
@@ -346,8 +346,8 @@ void rdt_room_load_all(void) {
     }
     g->rdt->pRid[i].end_flag = 0;
     STEP();
-    sz = rom_archive_load_entry(D_80129144[g->stage][g->room], g->rdt->rid_buf, 1, "RID");
-    if (((u32)ptr << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; D_80115280 = sz; }
+    sz = rom_archive_load_entry(k_rdt_rid_rom_id_ptrs[g->stage][g->room], g->rdt->rid_buf, 1, "RID");
+    if (((u32)ptr << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
     if (sz <= 0) {
         RidEntry *rid = g->rdt->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
@@ -385,7 +385,7 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     STEP();
-    sz = rom_archive_load_entry(D_801294a4[g->stage][g->room], ptr, 1, "FLR");
+    sz = rom_archive_load_entry(k_rdt_flr_rom_id_ptrs[g->stage][g->room], ptr, 1, "FLR");
     g->rdt->pFlr = ptr;
     if (sz >= 0) {
         ptr += sz;
@@ -394,7 +394,7 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     STEP();
-    sz = rom_archive_load_entry(D_801296e4[g->stage][g->room], ptr, 1, "SCA");
+    sz = rom_archive_load_entry(k_rdt_sca_rom_id_ptrs[g->stage][g->room], ptr, 1, "SCA");
     g->rdt->pSca = ptr;
     if (sz > 0) {
         ptr += sz;
@@ -407,7 +407,7 @@ void rdt_room_load_all(void) {
     if ((u32)ptr & 7) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
-    sz = rom_archive_load_entry(D_80129264[g->stage][g->room], ptr, 1, "RVD");
+    sz = rom_archive_load_entry(k_rdt_rvd_rom_id_ptrs[g->stage][g->room], ptr, 1, "RVD");
     g->rdt->pRvd = ptr;
     if (sz <= 0) {
         u8 *p = g->rdt->pRvd;
@@ -442,7 +442,7 @@ void rdt_room_load_all(void) {
     ptr += sz;
     g->rdt->pLit = (LitEntry *)ptr;
     STEP();
-    sz = rom_archive_load_entry(D_801295c4[g->stage][g->room], ptr, 1, "LIT");
+    sz = rom_archive_load_entry(k_rdt_lit_rom_id_ptrs[g->stage][g->room], ptr, 1, "LIT");
     if (sz <= 0) {
         g->rdt->pLit = (LitEntry *)ptr;
         i = 0;
@@ -474,7 +474,7 @@ void rdt_room_load_all(void) {
     }
     g->rdt->pScdX = ptr;
     STEP();
-    sz = rom_archive_load_entry(D_80129804[g->stage][g->room], ptr, 1, "SCD (X)");
+    sz = rom_archive_load_entry(k_rdt_scdx_rom_id_ptrs[g->stage][g->room], ptr, 1, "SCD (X)");
     if (sz > 0) {
         ptr += sz;
     } else {
@@ -489,10 +489,10 @@ void rdt_room_load_all(void) {
     g->rdt->pScd = ptr;
     {
         s32 id;
-        if (D_800c76b0.f19A5C >= 0) {
-            id = D_80129924[g->stage][g->room];
+        if (g_game_state.f19A5C >= 0) {
+            id = k_rdt_scd_scen_a_rom_id_ptrs[g->stage][g->room];
         } else {
-            id = D_80129a44[g->stage][g->room];
+            id = k_rdt_scd_scen_b_rom_id_ptrs[g->stage][g->room];
         }
         sz = rom_archive_load_entry(id, ptr, 1, "SCD");
     }
@@ -512,8 +512,8 @@ void rdt_room_load_all(void) {
         if (i >= g->rdt->nCut) {
             break;
         }
-        if (D_801122e4[g->stage][g->room][i] != 0xFFFF) {
-            s32 len = rom_archive_load_entry(D_801122e4[g->stage][g->room][i], ptr, 0x80000000, "PR2");
+        if (k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i] != 0xFFFF) {
+            s32 len = rom_archive_load_entry(k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i], ptr, 0x80000000, "PR2");
             g->rdt->pRid[i].pPri = ptr;
             len = bg_mask_unpack_pr2(ptr, len) + 7;
             ptr = (u8 *)(((u32)ptr + len) & ~7);
@@ -523,7 +523,7 @@ void rdt_room_load_all(void) {
         i++;
     }
     STEP();
-    sz = rom_archive_load_entry(D_80129384[g->stage][g->room], ptr, 1, "BLK");
+    sz = rom_archive_load_entry(k_rdt_blk_rom_id_ptrs[g->stage][g->room], ptr, 1, "BLK");
     STEP();
     g->rdt->pBlk = ptr;
     if (sz > 0) {
@@ -532,8 +532,8 @@ void rdt_room_load_all(void) {
     if ((u32)ptr & 7) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
-    if (D_80111668[g->stage][g->room] != 0) {
-        g->rdt->p50 = D_80111668[g->stage][g->room];
+    if (k_rdt_esp_id_list_ptrs[g->stage][g->room] != 0) {
+        g->rdt->p50 = k_rdt_esp_id_list_ptrs[g->stage][g->room];
     } else {
         *(s32 *)ptr = -1;
         g->rdt->p50 = ptr;
@@ -548,30 +548,30 @@ void rdt_room_load_all(void) {
         if (i >= 8) {
             break;
         }
-        if (D_801124d4[i] != 0xFFFF) {
+        if (k_rdt_e64_rom_id_table[i] != 0xFFFF) {
             u8 *src;
             u8 *dst;
             u32 sz1;
             s32 sz2;
-            sz = rom_archive_load_entry(D_801124d4[i], ptr, 0x80000000, "E64");
-            D_80124128[i] = *(E64Hdr *)ptr;
+            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, 0x80000000, "E64");
+            g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
             dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
-            D_80124128[i].f14 = dst;
+            g_esprnd_tex_descriptors[i].f14 = dst;
             src = ptr + 0x14;
-            sz1 = (u32)(D_80124128[i].f04 * D_80124128[i].f08) >> 1;
-            sz2 = D_80124128[i].f0C * D_80124128[i].f10 * 2;
+            sz1 = (u32)(g_esprnd_tex_descriptors[i].f04 * g_esprnd_tex_descriptors[i].f08) >> 1;
+            sz2 = g_esprnd_tex_descriptors[i].f0C * g_esprnd_tex_descriptors[i].f10 * 2;
             if (src != dst) {
                 u32 k = sz1 + sz2;
                 while (--k != (u32)-1) {
                     dst[k] = src[k];
                 }
             }
-            src = D_80124128[i].f14;
+            src = g_esprnd_tex_descriptors[i].f14;
             src += sz1;
             dst = (u8 *)(((u32)src + 7) & ~7);
-            D_80124128[i].f18 = dst;
-            esp_copy_palette_with_blood_mode(dst, src, D_80124128[i].f0C * 2, sz2, i);
-            ptr = D_80124128[i].f18 + sz2;
+            g_esprnd_tex_descriptors[i].f18 = dst;
+            esp_copy_palette_with_blood_mode(dst, src, g_esprnd_tex_descriptors[i].f0C * 2, sz2, i);
+            ptr = g_esprnd_tex_descriptors[i].f18 + sz2;
         }
         if ((u32)ptr & 7) {
             ptr = (u8 *)(((u32)ptr + 7) & ~7);
@@ -579,40 +579,40 @@ void rdt_room_load_all(void) {
         i++;
     }
     STEP();
-    if (D_80111668[g->stage][g->room] != 0) {
+    if (k_rdt_esp_id_list_ptrs[g->stage][g->room] != 0) {
         s32 idx = 0;
         while (1) {
             if (idx >= 8) {
                 break;
             }
-            i = D_80111668[g->stage][g->room][idx];
+            i = k_rdt_esp_id_list_ptrs[g->stage][g->room][idx];
             if (i == 0xFF) {
                 break;
             }
-            sz = rom_archive_load_entry(D_801124d4[i], ptr, 0x80000000, "E64");
+            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, 0x80000000, "E64");
             if (sz >= 0) {
                 u8 *src;
                 u8 *dst;
                 u32 sz1;
             s32 sz2;
-                D_80124128[i] = *(E64Hdr *)ptr;
+                g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
                 dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
-                D_80124128[i].f14 = dst;
+                g_esprnd_tex_descriptors[i].f14 = dst;
                 src = ptr + 0x14;
-                sz1 = (u32)(D_80124128[i].f04 * D_80124128[i].f08) >> 1;
-                sz2 = D_80124128[i].f0C * D_80124128[i].f10 * 2;
+                sz1 = (u32)(g_esprnd_tex_descriptors[i].f04 * g_esprnd_tex_descriptors[i].f08) >> 1;
+                sz2 = g_esprnd_tex_descriptors[i].f0C * g_esprnd_tex_descriptors[i].f10 * 2;
                 if (src != dst) {
                     u32 k = sz1 + sz2;
                     while (--k != (u32)-1) {
                         dst[k] = src[k];
                     }
                 }
-                { u8 *s2 = D_80124128[i].f14;
+                { u8 *s2 = g_esprnd_tex_descriptors[i].f14;
                 s2 += sz1;
                 dst = (u8 *)(((u32)s2 + 7) & ~7);
-                D_80124128[i].f18 = dst;
-                esp_copy_palette_with_blood_mode(dst, s2, D_80124128[i].f0C * 2, sz2, i); }
-                ptr = D_80124128[i].f18 + sz2;
+                g_esprnd_tex_descriptors[i].f18 = dst;
+                esp_copy_palette_with_blood_mode(dst, s2, g_esprnd_tex_descriptors[i].f0C * 2, sz2, i); }
+                ptr = g_esprnd_tex_descriptors[i].f18 + sz2;
             }
             if ((u32)ptr & 7) {
                 ptr = (u8 *)(((u32)ptr + 7) & ~7);
@@ -621,8 +621,8 @@ void rdt_room_load_all(void) {
         }
     }
     STEP();
-    if (D_80129b6c[g->stage][g->room] != 0xFFFF) {
-        sz = rom_archive_load_entry(D_80129b6c[g->stage][g->room], ptr, 1, "MSG");
+    if (k_rdt_msg_rom_id_ptrs[g->stage][g->room] != 0xFFFF) {
+        sz = rom_archive_load_entry(k_rdt_msg_rom_id_ptrs[g->stage][g->room], ptr, 1, "MSG");
         g->rdt->pMsg = ptr;
     }
     STEP();
@@ -630,7 +630,7 @@ void rdt_room_load_all(void) {
         ptr += sz;
     }
     {
-        u16 *p_id = (u16 *)D_8012ba84[(D_800c76b0.f19A5C & 0x80000000) != 0][g->stage][g->room];
+        u16 *p_id = (u16 *)k_rdt_omd_list_ptrs[(g_game_state.f19A5C & 0x80000000) != 0][g->stage][g->room];
         g->rdt->nOmodel = ((u8 *)p_id)[1];
         STEP();
         p_id++;
@@ -700,7 +700,7 @@ void rdt_room_load_all(void) {
         u16 *p_id;
         u8 cnt;
         STEP();
-        p_id = (u16 *)D_8012ba8c;
+        p_id = (u16 *)k_rdt_rand_item_omd_list;
         cnt = ((u8 *)p_id)[1];
         p_id++;
         if (cnt != 0) {
@@ -710,7 +710,7 @@ void rdt_room_load_all(void) {
             u16 prev_id1;
             u32 k_ffff = 0xFFFF;
             s32 prev_54;
-            D_80113894 = (OmdEntry *)ptr;
+            g_rdt_rand_item_omd_buf = (OmdEntry *)ptr;
             omd = (OmdEntry *)ptr;
             ptr += cnt * sizeof(OmdEntry);
             prev_48 = 0;
@@ -766,9 +766,9 @@ void rdt_room_load_all(void) {
                 omd++;
                 i++;
             }
-            if (((u32)ptr << 1) & 1U) { D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; }
+            if (((u32)ptr << 1) & 1U) { g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; }
         } else {
-            D_80113894 = 0;
+            g_rdt_rand_item_omd_buf = 0;
         }
     }
     STEP();
@@ -776,18 +776,18 @@ void rdt_room_load_all(void) {
         ptr = (u8 *)(((u32)ptr + 7) & ~7);
     }
     g->rdt->pEdt = ptr;
-    ptr += rom_archive_load_entry(D_80112408[g->stage][g->room], ptr, 1, "EDT");
+    ptr += rom_archive_load_entry(k_rdt_edt_rom_id_ptrs[g->stage][g->room], ptr, 1, "EDT");
     g->rdt_end = ptr;
     STEP();
     actor_load_room_event_anim();
     STEP();
-    if (!(D_800c76b0.f19A3C & 0x02000000)) {
+    if (!(g_game_state.f19A3C & 0x02000000)) {
         camutil_switch_camera_cut(g->cut);
     }
     STEP();
     esp_room_init();
     STEP();
-    g->rdt->f06 = D_801124b4[g->stage][g->room];
+    g->rdt->f06 = k_rdt_reverb_preset_ptrs[g->stage][g->room];
     bgm_ctrl_load_room_se_bank();
     STEP();
     scd_reset_room_objects();
@@ -813,47 +813,47 @@ void rdt_room_load_all(void) {
     STEP();
     rdt_room_init_enemies();
     STEP();
-    while (D_80131780[0x78F] != 0) {
+    while (g_gameloop_ctrl[0x78F] != 0) {
         task_sleep(1);
     }
     STEP();
     statcore_mark_room_visited();
     STEP();
-    if (D_800c76b0.f21962 & 0xF0) {
+    if (g_game_state.f21962 & 0xF0) {
         scd_randomize_room_items();
     }
     STEP();
     {
-        s32 *p_d0 = &D_801124d0;
+        s32 *p_d0 = &g_rdt_last_free_mem_bytes;
         u8 *end_adj = g->rdt_end - 0xAF800;
-        s32 free_mem = D_800c52d8 - end_adj;
+        s32 free_mem = g_arena_room_scratch_buf - end_adj;
         *p_d0 = free_mem;
         if (free_mem > 0) {
-            if (free_mem < D_80112538) {
-                D_80112538 = free_mem;
+            if (free_mem < g_rdt_min_free_mem_bytes) {
+                g_rdt_min_free_mem_bytes = free_mem;
             }
         } else {
-            D_80112538 = free_mem;
+            g_rdt_min_free_mem_bytes = free_mem;
         }
     }
 }
 
 void rdt_room_reset_heap(void) {
     extern void task_sleep(s32);
-    extern s32 D_800c52d8;
-    extern S_800c76b0 D_800c76b0;
+    extern s32 g_arena_room_scratch_buf;
+    extern S_800c76b0 g_game_state;
 
     sram_clear_state_flags();
-    D_800c76b0.unk18280 = D_800c52d8;
+    g_game_state.unk18280 = g_arena_room_scratch_buf;
     task_sleep(1);
 }
 
 #define HDR (g->f1827C->f60)
 #define ENT(h, idx) ((Pair65034 *)((u8 *)((Pair65034 *)(h) + (idx)) + (h)->f0))
 void rdt_room_compact_models(void) {
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
-    S_c76b0 *g = &D_800c76b0;
+    S_c76b0 *g = &g_game_state;
     Hdr65034 *h = HDR;
     u32 i;
     u32 dst_idx;
@@ -905,41 +905,41 @@ void rdt_room_compact_models(void) {
 }
 
 void rdt_room_init_enemies(void) {
-    extern S_c76b0_u3 D_800c76b0;
+    extern S_c76b0_u3 g_game_state;
 
     Ent65220 **pp;
     s32 flag;
 
-    if (D_800c76b0.f19A60 & 0x20000000) {
-        D_800c76b0.f19A60 &= ~0x20000000;
+    if (g_game_state.f19A60 & 0x20000000) {
+        g_game_state.f19A60 &= ~0x20000000;
         flag = 1;
     } else {
         flag = 0;
     }
-    pp = D_800e13ec;
-    if (pp != D_800c76b0.end) {
+    pp = g_npc_enemy_ptr_list;
+    if (pp != g_game_state.end) {
         do {
             Ent65220 *ent = *pp;
-            D_800c76b0.cur = ent;
+            g_game_state.cur = ent;
             if (ent->f0 & 1) {
                 u16 tmp = ent->f1AA;
                 s32 f1f4 = ent->f1F4;
                 u32 saved;
                 ent->f1AA = tmp & 0x7FFF;
                 saved = (u16)(tmp & 0x8000);
-                D_800c76b0.fn_tbl[ent->f8 - 0x10](ent);
+                g_game_state.fn_tbl[ent->f8 - 0x10](ent);
                 if (f1f4 != 0) {
                     ent->f4 = (((f1f4 & 0xFF00) - 0x100) << 8) | 0x04000000;
                     ent->f1E8 = f1f4;
                     ent->f268 = ent->f1F6;
-                    D_800c76b0.fn_tbl[ent->f8 - 0x10](ent);
+                    g_game_state.fn_tbl[ent->f8 - 0x10](ent);
                 }
                 ent->f1AA |= saved;
             }
             pp++;
-        } while (pp != D_800c76b0.end);
+        } while (pp != g_game_state.end);
     }
     if (flag) {
-        D_800c76b0.f19A60 |= 0x20000000;
+        g_game_state.f19A60 |= 0x20000000;
     }
 }

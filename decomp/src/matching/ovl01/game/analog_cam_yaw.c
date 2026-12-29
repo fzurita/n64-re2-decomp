@@ -19,10 +19,10 @@ typedef struct {
     s32 f94;
 } Unk551e0;
 extern f32 fmath_atan2f(f32, f32);
-extern f32 D_8010dd6c;
-extern Unk551e0 D_80131550;
+extern f32 g_analog_cam_yaw;
+extern Unk551e0 g_gfx_camera_state;
 void analog_cam_update_yaw(void) {
-    s32 dy = D_80131550.f94 - D_80131550.f88;
-    s32 dx = D_80131550.f8c - D_80131550.f80;
-    D_8010dd6c = fmath_atan2f((f32)dx, (f32)dy);
+    s32 dy = g_gfx_camera_state.f94 - g_gfx_camera_state.f88;
+    s32 dx = g_gfx_camera_state.f8c - g_gfx_camera_state.f80;
+    g_analog_cam_yaw = fmath_atan2f((f32)dx, (f32)dy);
 }

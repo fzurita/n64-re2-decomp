@@ -41,9 +41,9 @@ typedef struct {
     Item_29648 *items;
 } Obj_29648;
 
-extern const INT16 D_800b6b40[DCTSIZE2];
-extern const double D_800b6bc0[DCTSIZE];
-extern const int D_800b6c00[DCTSIZE2];
+extern const INT16 k_jpeg_ifast_aan_scale_factors[DCTSIZE2];
+extern const double k_jpeg_float_aan_scale_factors[DCTSIZE];
+extern const int k_jpeg_zigzag_index_lut[DCTSIZE2];
 
 #define JPEG_INTERNALS
 METHODDEF void
@@ -75,7 +75,7 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
 	compptr->dct_table = dtbl;
 	ismtbl = (ISLOW_MULT_TYPE *) dtbl;
 	for (i = 0; i < DCTSIZE2; i++) {
-	  ismtbl[i] = (ISLOW_MULT_TYPE) qtbl->quantval[D_800b6c00[i]];
+	  ismtbl[i] = (ISLOW_MULT_TYPE) qtbl->quantval[k_jpeg_zigzag_index_lut[i]];
 	}
       }
       break;
@@ -90,8 +90,8 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
 	ifmtbl = (IFAST_MULT_TYPE *) dtbl;
 	for (i = 0; i < DCTSIZE2; i++) {
 	  ifmtbl[i] = (IFAST_MULT_TYPE)
-	    DESCALE(MULTIPLY16V16((INT32) qtbl->quantval[D_800b6c00[i]],
-				  (INT32) D_800b6b40[i]),
+	    DESCALE(MULTIPLY16V16((INT32) qtbl->quantval[k_jpeg_zigzag_index_lut[i]],
+				  (INT32) k_jpeg_ifast_aan_scale_factors[i]),
 		    CONST_BITS-IFAST_SCALE_BITS);
 	}
       }
@@ -110,8 +110,8 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
 	for (row = 0; row < DCTSIZE; row++) {
 	  for (col = 0; col < DCTSIZE; col++) {
 	    fmtbl[i] = (FLOAT_MULT_TYPE)
-	      ((double) qtbl->quantval[D_800b6c00[i]] *
-	       D_800b6bc0[row] * D_800b6bc0[col]);
+	      ((double) qtbl->quantval[k_jpeg_zigzag_index_lut[i]] *
+	       k_jpeg_float_aan_scale_factors[row] * k_jpeg_float_aan_scale_factors[col]);
 	    i++;
 	  }
 	}

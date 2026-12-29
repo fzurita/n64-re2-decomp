@@ -2,8 +2,8 @@
 #include "common.h"
 #include "types.h"
 
-extern s16 ovl02_D_801870a0[];
-extern s16 *ovl02_D_801874a0;
+extern s16 g_mpeg_idct_clip_buf[];
+extern s16 *g_mpeg_idct_clip_ptr;
 
 #define W1 2841 /* 2048*sqrt(2)*cos(1*pi/16) */
 #define W2 2676 /* 2048*sqrt(2)*cos(2*pi/16) */
@@ -123,8 +123,8 @@ void mpeg_fast_idct(s32 arg0) {
 void mpeg_init_fast_idct(void) {
     s32 i;
 
-    ovl02_D_801874a0 = ovl02_D_801870a0;
+    g_mpeg_idct_clip_ptr = g_mpeg_idct_clip_buf;
     for (i = -0x200; i < 0x200; i++) {
-        ovl02_D_801870a0[i] = (i < -0x100) ? -0x100 : (i >= 0x100) ? 0xFF : i;
+        g_mpeg_idct_clip_buf[i] = (i < -0x100) ? -0x100 : (i >= 0x100) ? 0xFF : i;
     }
 }

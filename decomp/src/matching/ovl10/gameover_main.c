@@ -547,32 +547,32 @@ typedef struct {
     u8 f1A88;
 } GState_u3;
 
-extern u8 ovl10_D_8017e758;
-extern void (*ovl10_D_8017e6e4[])(void);
-extern s32 D_80115440;
-extern void *D_8011a718;
-extern u16 ovl10_D_8017e510[];
-extern u8 ovl10_D_8017e6d4[];
-extern s32 D_800e9028;
-extern s32 D_800e1130;
-extern PlayerArea D_800e1158;
-extern Ovl10Dat ovl10_D_8017e708;
-extern Table19 ovl10_D_8017e740;
-extern s32 ovl10_D_8017e900;
-extern s16 D_800e9134;
-extern u16 D_800e1124;
-extern Gfx *D_8010b6f8;
-extern s32 ovl10_D_8017e8b4[];
-extern void (*ovl10_D_8017e8d0[])();
-extern u8 ovl10_D_8017e734;
-extern void *D_8011a298;
-extern u8 D_80115dd8;
-extern u8 D_80115ddc;
-extern u8 D_80115de0;
-extern u8 D_80115de4;
-extern u8 D_80115de8;
-extern u8 D_80115dec;
-extern u8 ovl10_D_8017e370;
+extern u8 g_gameover_killer_id;
+extern void (*k_gameover_state_tbl[])(void);
+extern s32 k_gameover_voice_id_table;
+extern void *g_bgm_stage_voice_table_ptr;
+extern u16 k_gameover_kill_delay_tbl[];
+extern u8 k_gameover_killer_em_ids[];
+extern s32 k_gte_identity_mtx;
+extern s32 g_player_actor;
+extern PlayerArea g_player_pos;
+extern Ovl10Dat g_gameover_cam_origin;
+extern Table19 k_gameover_default_cam_cut;
+extern s32 g_gameover_saved_video_mode;
+extern s16 g_cam_view_mtx;
+extern u16 g_vram_tex_page_id;
+extern Gfx *g_gfx_bg_zbuf_scratch_addr;
+extern s32 k_gameover_blood_lookat_vecs[];
+extern void (*k_gameover_blood_phase_tbl[])();
+extern u8 g_gameover_banner_tex_loaded;
+extern void *g_snd_sfx_id_table_wpn_ptr;
+extern u8 k_gameover_death_sfx_leon;
+extern u8 k_gameover_death_sfx_claire;
+extern u8 k_gameover_death_sfx_hunk;
+extern u8 k_gameover_death_sfx_tofu;
+extern u8 k_gameover_death_sfx_ada;
+extern u8 k_gameover_death_sfx_sherry;
+extern u8 g_gameover_sfx_load_ctx;
 
 extern void task_sleep(s32);
 extern void rom_voice_play(s32, s32);
@@ -618,25 +618,25 @@ void gameover_load_banner_texture(void);
 void gameover_load_death_sfx(s32 arg0);
 
 void gameover_main(void) {
-    extern GState D_800c76b0;
-    extern Ovl10Work ovl10_D_8017e700;
+    extern GState g_game_state;
+    extern Ovl10Work g_gameover_work;
 
-    ovl10_D_8017e700.f02 = 0;
-    ovl10_D_8017e700.f04 = 0;
-    ovl10_D_8017e758 = D_800c76b0.f19CD0->f08;
-    if (D_800c76b0.f19A5C & 0x10000000) {
-        if (D_800c76b0.f19D3C->f04 == 3) {
-            if (D_800c76b0.f19D3C->f08 & 4) {
-                ovl10_D_8017e758 = 0xF;
+    g_gameover_work.f02 = 0;
+    g_gameover_work.f04 = 0;
+    g_gameover_killer_id = g_game_state.f19CD0->f08;
+    if (g_game_state.f19A5C & 0x10000000) {
+        if (g_game_state.f19D3C->f04 == 3) {
+            if (g_game_state.f19D3C->f08 & 4) {
+                g_gameover_killer_id = 0xF;
             } else {
-                ovl10_D_8017e758 = 0xE;
+                g_gameover_killer_id = 0xE;
             }
         }
     } else {
-        ovl10_D_8017e758 = D_800c76b0.f19A88;
+        g_gameover_killer_id = g_game_state.f19A88;
     }
-    if ((((D_800c76b0.f21962 & 0xC) >> 3) == 0) || (ovl10_D_8017e758 == 0xF)) {
-        D_800c76b0.f19A3C &= ~0x100;
+    if ((((g_game_state.f21962 & 0xC) >> 3) == 0) || (g_gameover_killer_id == 0xF)) {
+        g_game_state.f19A3C &= ~0x100;
     }
     while (1) {
         gameover_dispatch_state();
@@ -645,26 +645,26 @@ void gameover_main(void) {
 }
 
 void gameover_dispatch_state(void) {
-    extern u16 ovl10_D_8017e702;
+    extern u16 g_gameover_state_idx;
 
-    ovl10_D_8017e6e4[ovl10_D_8017e702]();
+    k_gameover_state_tbl[g_gameover_state_idx]();
 }
 
 void gameover_state_init(void) {
-    extern GState_u2 D_800c76b0;
-    extern Ovl10Work_u2 ovl10_D_8017e700;
+    extern GState_u2 g_game_state;
+    extern Ovl10Work_u2 g_gameover_work;
 
     s8 idx = 0xE;
 
-    ovl10_D_8017e700.f06 = 0x400;
-    ovl10_D_8017e700.f00 = 0;
-    ovl10_D_8017e700.f04 = 0;
-    ovl10_D_8017e700.f34 = 0;
-    ovl10_D_8017e700.f36 = 0;
-    ovl10_D_8017e700.f35 = 0;
-    if (D_800c76b0.f19A3C & 0x100) {
-        u8 c = D_800c76b0.f19CD0->f08;
-        if (c == 0x34 && !(D_800c76b0.f19CD0->f1AA & 1)) {
+    g_gameover_work.f06 = 0x400;
+    g_gameover_work.f00 = 0;
+    g_gameover_work.f04 = 0;
+    g_gameover_work.f34 = 0;
+    g_gameover_work.f36 = 0;
+    g_gameover_work.f35 = 0;
+    if (g_game_state.f19A3C & 0x100) {
+        u8 c = g_game_state.f19CD0->f08;
+        if (c == 0x34 && !(g_game_state.f19CD0->f1AA & 1)) {
             idx = 0xF;
         } else if (c < 0x20) {
             idx = 1;
@@ -672,170 +672,170 @@ void gameover_state_init(void) {
             if (c == 0x39) {
                 c = 0x2E;
             }
-            while (ovl10_D_8017e6d4[idx] != c && idx > 0) {
+            while (k_gameover_killer_em_ids[idx] != c && idx > 0) {
                 idx--;
             }
         }
-        ovl10_D_8017e700.f38 = ovl10_D_8017e510[idx];
+        g_gameover_work.f38 = k_gameover_kill_delay_tbl[idx];
     }
-    D_800c76b0.f19A60 |= 0x02000000;
-    D_800c76b0.f19A5C |= 0x140;
-    if (D_800c76b0.f19A3C & 4) {
-        D_8011a718 = &D_80115440;
+    g_game_state.f19A60 |= 0x02000000;
+    g_game_state.f19A5C |= 0x140;
+    if (g_game_state.f19A3C & 4) {
+        g_bgm_stage_voice_table_ptr = &k_gameover_voice_id_table;
         rom_voice_play(1, 0);
-        D_800c76b0.f19A5C |= 0x20;
+        g_game_state.f19A5C |= 0x20;
         pad_rumble_add_small(5, 5);
         pad_rumble_add_small(5, 0xF);
         pad_rumble_add_small(0xA, 0x19);
         pad_rumble_add_ramp(0x28, 0xC8, 0xFA, 5);
     } else {
-        D_800c76b0.f19A5C &= ~0x08000000;
+        g_game_state.f19A5C &= ~0x08000000;
     }
-    ovl10_D_8017e700.f02 += 2;
+    g_gameover_work.f02 += 2;
 }
 
 void gameover_state_delay(void) {
-    extern Ovl10Struct ovl10_D_8017e700;
+    extern Ovl10Struct g_gameover_work;
 
-    if (--ovl10_D_8017e700.unk38 < 0) {
-        ovl10_D_8017e700.unk2++;
+    if (--g_gameover_work.unk38 < 0) {
+        g_gameover_work.unk2++;
     }
 }
 
 void gameover_state_fade_and_setup(void) {
     extern void fade_start_channel(s32, s32, s32, s32);
 
-    extern GState_u4 D_800c76b0;
-    extern Ovl10State ovl10_D_8017e700;
+    extern GState_u4 g_game_state;
+    extern Ovl10State g_gameover_work;
 
     u32 i;
 
-    if (ovl10_D_8017e700.f06 < 0x7FFFU) {
-        ovl10_D_8017e700.f04 += ovl10_D_8017e700.f00;
-        if (D_800c76b0.f19A3C & 0x100) {
-            ovl10_D_8017e700.f00 += 0x18;
+    if (g_gameover_work.f06 < 0x7FFFU) {
+        g_gameover_work.f04 += g_gameover_work.f00;
+        if (g_game_state.f19A3C & 0x100) {
+            g_gameover_work.f00 += 0x18;
         } else {
-            ovl10_D_8017e700.f00 += 2;
+            g_gameover_work.f00 += 2;
         }
-        if (++ovl10_D_8017e700.f34 < 3U) {
-            D_800c76b0.f19A60 |= 0xFF000000U;
+        if (++g_gameover_work.f34 < 3U) {
+            g_game_state.f19A60 |= 0xFF000000U;
         } else {
-            ovl10_D_8017e700.f34 = 0;
-            D_800c76b0.f19A60 ^= 0xFC000000U;
+            g_gameover_work.f34 = 0;
+            g_game_state.f19A60 ^= 0xFC000000U;
             sndmgr_exec_bgm_cmd(0x02000000U);
             sndmgr_exec_bgm_cmd(0x12000000U);
             sndmgr_exec_bgm_cmd(0x22000000U);
         }
-        ovl10_D_8017e700.f06 += ovl10_D_8017e700.f04;
-        if (ovl10_D_8017e700.f06 >= 0x7FFFU) {
-            ovl10_D_8017e700.f06 = 0x7FFF;
-            if (D_800c76b0.f19A3C & 4) {
-                if (D_800c76b0.f19A5C & 0x20) {
+        g_gameover_work.f06 += g_gameover_work.f04;
+        if (g_gameover_work.f06 >= 0x7FFFU) {
+            g_gameover_work.f06 = 0x7FFF;
+            if (g_game_state.f19A3C & 4) {
+                if (g_game_state.f19A5C & 0x20) {
                     pad_rumble_add_large(1, 0xFA, 0);
-                    ovl10_D_8017e700.f04 = 1;
-                    ovl10_D_8017e700.f00 = 0;
-                    ovl10_D_8017e700.f06 = 0x7FFE;
+                    g_gameover_work.f04 = 1;
+                    g_gameover_work.f00 = 0;
+                    g_gameover_work.f06 = 0x7FFE;
                 } else {
                     pad_rumble_add_ramp(0x3C, 0xFA, 0x78, 0);
                 }
             }
         }
         fade_start_channel(0x100, 0, 7, 3);
-        fade_set_channel_rect(0, ovl10_D_8017e700.f06, 0xFFFF, 0);
+        fade_set_channel_rect(0, g_gameover_work.f06, 0xFFFF, 0);
         return;
     }
 
-    ovl10_D_8017e700.f34 = 0;
+    g_gameover_work.f34 = 0;
     gameover_load_banner_texture();
-    D_800c76b0.f19A3C |= 0x100000;
+    g_game_state.f19A3C |= 0x100000;
     fade_set_bg_clear_mode(4, 0);
     main_request_bg_layout_reset();
     task_sleep(1);
-    if ((D_800c76b0.f19A3C & 4) || (((D_800c76b0.f21962 & 0xC) >> 3) == 0)) {
+    if ((g_game_state.f19A3C & 4) || (((g_game_state.f21962 & 0xC) >> 3) == 0)) {
         esp_kill_all();
     } else {
         esp_kill_non_persistent();
     }
-    D_800c76b0.f19A80 |= 8;
+    g_game_state.f19A80 |= 8;
     {
-        u8 cnt = D_800c76b0.f1827C->f02;
+        u8 cnt = g_game_state.f1827C->f02;
         for (i = 0; i < cnt; i++) {
-            D_800c76b0.f1A248[i].f00 |= 0x80000;
+            g_game_state.f1A248[i].f00 |= 0x80000;
         }
     }
-    if (D_800c76b0.f19CD0[8] == 0x23) {
-        if (D_800c76b0.f1A248[1].f70 != &D_800e9028) {
-            D_800c76b0.f1A248[1].f00 &= ~0x80000;
+    if (g_game_state.f19CD0[8] == 0x23) {
+        if (g_game_state.f1A248[1].f70 != &k_gte_identity_mtx) {
+            g_game_state.f1A248[1].f00 &= ~0x80000;
         }
     }
-    if (D_800c76b0.f19A3C & 0x100) {
+    if (g_game_state.f19A3C & 0x100) {
         gameover_setup_kill_camera();
     } else {
         gameover_setup_default_camera();
     }
     task_sleep(1);
-    ovl10_D_8017e700.f04 = 0;
-    ovl10_D_8017e700.f02 += (D_800c76b0.f19A3C & 0x100) ? 1 : 2;
-    D_800c76b0.f19A60 &= 0x03FFFFFF;
-    if (!(ovl10_D_8017e700.f34 & 1)) {
-        D_800c76b0.f19A60 |= 0x40000000U;
+    g_gameover_work.f04 = 0;
+    g_gameover_work.f02 += (g_game_state.f19A3C & 0x100) ? 1 : 2;
+    g_game_state.f19A60 &= 0x03FFFFFF;
+    if (!(g_gameover_work.f34 & 1)) {
+        g_game_state.f19A60 |= 0x40000000U;
     } else {
-        D_800c76b0.f19A60 |= 0x80000000U;
+        g_game_state.f19A60 |= 0x80000000U;
     }
     fade_start_channel(0x100, -0xBBC, 7, 3);
 }
 
 void gameover_setup_kill_camera(void) {
-    extern GState_u5 D_800c76b0;
-    extern CutData ovl10_D_8017e530[];
-    extern Ovl10Work_u5 ovl10_D_8017e700;
+    extern GState_u5 g_game_state;
+    extern CutData k_gameover_kill_cam_cuts[];
+    extern Ovl10Work_u5 g_gameover_work;
 
     s8 idx = 0xE;
     u8 c;
     CutData *cd;
     Matrix *m;
 
-    ovl10_D_8017e700.f04 = 0;
-    ovl10_D_8017e700.f2E = 0;
-    c = D_800c76b0.f19CD0->f08;
-    if (c == 0x34 && !(D_800c76b0.f19CD0->f1AA & 1)) {
+    g_gameover_work.f04 = 0;
+    g_gameover_work.f2E = 0;
+    c = g_game_state.f19CD0->f08;
+    if (c == 0x34 && !(g_game_state.f19CD0->f1AA & 1)) {
         c = 0x33;
     }
     if (c == 0x39) {
         c = 0x2E;
     }
-    while (ovl10_D_8017e6d4[idx] != c && idx > 0) {
+    while (k_gameover_killer_em_ids[idx] != c && idx > 0) {
         idx--;
     }
-    cd = &ovl10_D_8017e530[idx];
-    ovl10_D_8017e700.f3C = cd;
-    ovl10_D_8017e700.f28 = cd->f00;
-    ovl10_D_8017e700.f30 = cd->f04;
-    ovl10_D_8017e700.f2C = D_800c76b0.f19AE6 & 0xFFF;
-    if (actor_same_facing_hemi(&D_800e1130, D_800c76b0.f19CD0)) {
-        ovl10_D_8017e700.f2C += cd->f0C;
-        ovl10_D_8017e700.f2E = cd->f0A;
+    cd = &k_gameover_kill_cam_cuts[idx];
+    g_gameover_work.f3C = cd;
+    g_gameover_work.f28 = cd->f00;
+    g_gameover_work.f30 = cd->f04;
+    g_gameover_work.f2C = g_game_state.f19AE6 & 0xFFF;
+    if (actor_same_facing_hemi(&g_player_actor, g_game_state.f19CD0)) {
+        g_gameover_work.f2C += cd->f0C;
+        g_gameover_work.f2E = cd->f0A;
     } else {
-        ovl10_D_8017e700.f2C += cd->f10;
-        ovl10_D_8017e700.f2E = cd->f0E;
+        g_gameover_work.f2C += cd->f10;
+        g_gameover_work.f2E = cd->f0E;
     }
     switch (cd->f16) {
     case 0:
-        if (!(ovl10_D_8017e700.f34 & 1)) {
-            m = &D_800c76b0.f19CB4[cd->f18].mat;
+        if (!(g_gameover_work.f34 & 1)) {
+            m = &g_game_state.f19CB4[cd->f18].mat;
         } else {
-            m = &D_800c76b0.f19D3C->f234[cd->f18].mat;
+            m = &g_game_state.f19D3C->f234[cd->f18].mat;
         }
         break;
     case 1:
-        m = &D_800c76b0.f19CD0->f234[cd->f18].mat;
+        m = &g_game_state.f19CD0->f234[cd->f18].mat;
         break;
     }
     {
-        CamWork *cam = &ovl10_D_8017e700.cam;
+        CamWork *cam = &g_gameover_work.cam;
         cam->f08 = m->f18 + cd->f12;
-        ovl10_D_8017e700.f00 = cd->f08;
-        ovl10_D_8017e700.f36 = 0;
+        g_gameover_work.f00 = cd->f08;
+        g_gameover_work.f36 = 0;
         cam->f10 = m->f14;
         cam->f18 = m->f1C;
         cam->f14 = m->f18 - 0x12C;
@@ -847,25 +847,25 @@ void gameover_setup_kill_camera(void) {
 }
 
 void gameover_setup_default_camera(void) {
-    extern S_800c76b0 D_800c76b0;
-    extern s32 ovl10_D_8017e530;
-    extern S_ovl10 ovl10_D_8017e700;
+    extern S_800c76b0 g_game_state;
+    extern s32 k_gameover_kill_cam_cuts;
+    extern S_ovl10 g_gameover_work;
 
     u8 *temp_a1;
     s32 *temp_a0;
     s32 rot;
 
-    ovl10_D_8017e700.f28 = 0xBB8;
-    ovl10_D_8017e700.f4 = 0;
-    ovl10_D_8017e700.f30 = 0;
-    ovl10_D_8017e700.f0 = 8;
-    ovl10_D_8017e700.f36 = 1;
-    ovl10_D_8017e700.f2E = 0x10;
-    rot = D_800c76b0.unk19AE6;
-    temp_a1 = D_800c76b0.unk19CB4 + 0x38;
-    ovl10_D_8017e700.f3C = &ovl10_D_8017e530;
-    ovl10_D_8017e700.f2C = (u16)rot;
-    temp_a0 = &ovl10_D_8017e700.f8;
+    g_gameover_work.f28 = 0xBB8;
+    g_gameover_work.f4 = 0;
+    g_gameover_work.f30 = 0;
+    g_gameover_work.f0 = 8;
+    g_gameover_work.f36 = 1;
+    g_gameover_work.f2E = 0x10;
+    rot = g_game_state.unk19AE6;
+    temp_a1 = g_game_state.unk19CB4 + 0x38;
+    g_gameover_work.f3C = &k_gameover_kill_cam_cuts;
+    g_gameover_work.f2C = (u16)rot;
+    temp_a0 = &g_gameover_work.f8;
     temp_a0[2] = *(s32 *)(temp_a1 + 0x18) - 0x3E8;
     temp_a0[4] = *(s32 *)(temp_a1 + 0x14);
     temp_a0[6] = *(s32 *)(temp_a1 + 0x1C);
@@ -877,29 +877,29 @@ void gameover_setup_default_camera(void) {
 }
 
 void gameover_cull_distant_enemies(void) {
-    extern GameState D_800c76b0;
-    extern Ovl10Data ovl10_D_8017e700;
+    extern GameState g_game_state;
+    extern Ovl10Data g_gameover_work;
 
     Work10 **p;
     Work10 *w;
 
-    if ((D_800c76b0.s18000.f1A3C & 4) || (((u32)(D_800c76b0.s20000.f1962 & 0xC) >> 3) == 0) || ovl10_D_8017e758 == 0xF) {
-        for (p = D_800e1158.enemies; p != D_800c76b0.s18000.f28C; p++) {
+    if ((g_game_state.s18000.f1A3C & 4) || (((u32)(g_game_state.s20000.f1962 & 0xC) >> 3) == 0) || g_gameover_killer_id == 0xF) {
+        for (p = g_player_pos.enemies; p != g_game_state.s18000.f28C; p++) {
             w = *p;
             if (w->f00 & 1) {
                 w->f00 |= 0x80000;
             }
         }
-        D_800c76b0.s18000.f1A80 |= 0x80000;
+        g_game_state.s18000.f1A80 |= 0x80000;
     } else {
-        for (p = D_800e1158.enemies; p != D_800c76b0.s18000.f28C; p++) {
+        for (p = g_player_pos.enemies; p != g_game_state.s18000.f28C; p++) {
             w = *p;
             if (w->f00 & 1) {
                 if (w->f1AA & 0xC400) {
                     w->f00 |= 0x80000;
-                } else if (!(ovl10_D_8017e700.f34 & 1)) {
-                    s32 dx = D_800e1158.f00 - w->f28;
-                    s32 dz = D_800e1158.f08 - w->f30;
+                } else if (!(g_gameover_work.f34 & 1)) {
+                    s32 dx = g_player_pos.f00 - w->f28;
+                    s32 dz = g_player_pos.f08 - w->f30;
                     if (gte_sqrt_u32(dx * dx + dz * dz) >= 0x1C21) {
                         if (w->f08 != 0x29) {
                             w->f00 |= 0x80000;
@@ -908,8 +908,8 @@ void gameover_cull_distant_enemies(void) {
                         w->f00 |= 8;
                     }
                 } else {
-                    s32 dx = D_800c76b0.s18000.f1D3C->f28 - w->f28;
-                    s32 dz = D_800c76b0.s18000.f1D3C->f30 - w->f30;
+                    s32 dx = g_game_state.s18000.f1D3C->f28 - w->f28;
+                    s32 dz = g_game_state.s18000.f1D3C->f30 - w->f30;
                     if (gte_sqrt_u32(dx * dx + dz * dz) >= 0x1C21) {
                         if (w->f08 != 0x29) {
                             w->f00 |= 0x80000;
@@ -920,27 +920,27 @@ void gameover_cull_distant_enemies(void) {
                 }
             }
         }
-        if (!(ovl10_D_8017e700.f34 & 1)) {
-            *D_800c76b0.s18000.f1CD0 &= ~0x80000;
-            *D_800c76b0.s18000.f1CD0 |= 8;
+        if (!(g_gameover_work.f34 & 1)) {
+            *g_game_state.s18000.f1CD0 &= ~0x80000;
+            *g_game_state.s18000.f1CD0 |= 8;
         } else {
-            *D_800c76b0.s18000.f1D3C->f250 &= ~0x80000;
-            *D_800c76b0.s18000.f1D3C->f250 |= 8;
-            D_800c76b0.s18000.f1A80 |= 0x80000;
-            D_800c76b0.s18000.f1D3C->f00 &= ~0x80000;
+            *g_game_state.s18000.f1D3C->f250 &= ~0x80000;
+            *g_game_state.s18000.f1D3C->f250 |= 8;
+            g_game_state.s18000.f1A80 |= 0x80000;
+            g_game_state.s18000.f1D3C->f00 &= ~0x80000;
         }
     }
 }
 
 void gameover_setup_death_lights(void) {
-    extern GState_u8 D_800c76b0;
+    extern GState_u8 g_game_state;
 
-    Ovl10Dat *d = &ovl10_D_8017e708;
+    Ovl10Dat *d = &g_gameover_cam_origin;
     Light *p;
     Mat *m;
 
-    p = &D_800c76b0.f1827C->lights[D_800c76b0.f215FC];
-    m = &D_800c76b0.f19CB4->mat;
+    p = &g_game_state.f1827C->lights[g_game_state.f215FC];
+    m = &g_game_state.f19CB4->mat;
     p->f1C = d->f12 + 500;
     p->f1E = d->f16 + 3000;
     p->f20 = d->f1A + 500;
@@ -962,47 +962,47 @@ void gameover_setup_death_lights(void) {
 }
 
 void gameover_reset_camera_cuts(void) {
-    extern Global19 D_800c76b0;
+    extern Global19 g_game_state;
 
     Table19 *p;
     s16 i;
 
-    p = &ovl10_D_8017e740;
+    p = &k_gameover_default_cam_cut;
     for (i = 0; i < 4; i++) {
         p->arr[i].a = 0;
         p->arr[i].b = 0;
     }
-    D_800c76b0.ptr = p;
+    g_game_state.ptr = p;
 }
 
 void gameover_state_camera_pan(void) {
-    extern StructE700 ovl10_D_8017e700;
+    extern StructE700 g_gameover_work;
 
-    if (ovl10_D_8017e700.f35 == 0) {
+    if (g_gameover_work.f35 == 0) {
         gameover_load_death_sfx(0xC68);
-        ovl10_D_8017e700.f35 = 1;
+        g_gameover_work.f35 = 1;
     }
     gameover_update_orbit_camera();
-    ovl10_D_8017e700.f4++;
-    if (ovl10_D_8017e700.f4 > ovl10_D_8017e700.f3C->f14) {
-        ovl10_D_8017e700.f30 = 0;
-        ovl10_D_8017e700.f2E = 0;
-        ovl10_D_8017e700.f0 = 0;
-        ovl10_D_8017e700.f4 = 0;
-        ovl10_D_8017e700.f2++;
+    g_gameover_work.f4++;
+    if (g_gameover_work.f4 > g_gameover_work.f3C->f14) {
+        g_gameover_work.f30 = 0;
+        g_gameover_work.f2E = 0;
+        g_gameover_work.f0 = 0;
+        g_gameover_work.f4 = 0;
+        g_gameover_work.f2++;
     }
 }
 
 void gameover_state_blood_banner(void) {
     extern void main_queue_video_mode(s32);
-    extern GlobalC76B0 D_800c76b0;
-    extern State10 ovl10_D_8017e700;
-    extern BigBuf *ovl10_D_8017e8e0;
+    extern GlobalC76B0 g_game_state;
+    extern State10 g_gameover_work;
+    extern BigBuf *g_gameover_blood_mesh_ptr;
 
-    Light_u1 *s0 = &D_800c76b0.f1827C->f2C[D_800c76b0.f215FC];
+    Light_u1 *s0 = &g_game_state.f1827C->f2C[g_game_state.f215FC];
 
-    if (D_800c76b0.f19A3C & 0x100) {
-        u16 t = ovl10_D_8017e700.f4;
+    if (g_game_state.f19A3C & 0x100) {
+        u16 t = g_gameover_work.f4;
         if ((u32)(t - 6) < 4U) {
             s0->fA = 255;
             s0->fB = 0;
@@ -1015,25 +1015,25 @@ void gameover_state_blood_banner(void) {
             s0->f26 -= 1200;
         }
     }
-    if (ovl10_D_8017e700.f4 == 0) {
-        if ((D_800c76b0.f19A3C & 0x100) && ovl10_D_8017e700.f35 == 0) {
+    if (g_gameover_work.f4 == 0) {
+        if ((g_game_state.f19A3C & 0x100) && g_gameover_work.f35 == 0) {
             gameover_load_death_sfx(3176);
-            ovl10_D_8017e700.f35 = 1;
+            g_gameover_work.f35 = 1;
         }
         gameover_init_blood_mesh();
     }
-    ovl10_D_8017e900 = gfx_get_video_mode_idx();
+    g_gameover_saved_video_mode = gfx_get_video_mode_idx();
     main_queue_video_mode(0);
     gameover_render_blood_overlay();
     gameover_update_orbit_camera();
-    if (++ovl10_D_8017e700.f4 == 170) {
-        ovl10_D_8017e700.f0 = 10;
-        ovl10_D_8017e700.f36 = 2;
-        ovl10_D_8017e700.f2E = 16;
-        ovl10_D_8017e700.f4 = 0;
-        ovl10_D_8017e700.f2++;
+    if (++g_gameover_work.f4 == 170) {
+        g_gameover_work.f0 = 10;
+        g_gameover_work.f36 = 2;
+        g_gameover_work.f2E = 16;
+        g_gameover_work.f4 = 0;
+        g_gameover_work.f2++;
     }
-    ovl10_D_8017e8e0->f10F56 = 1;
+    g_gameover_blood_mesh_ptr->f10F56 = 1;
     s0->f4 = 60;
     s0->f5 = 60;
     s0->f6 = 60;
@@ -1042,24 +1042,24 @@ void gameover_state_blood_banner(void) {
 void gameover_state_fade_out(void) {
     extern s32 fade_start_channel();
 
-    extern S_c76b0 D_800c76b0;
-    extern S_17e700 ovl10_D_8017e700;
+    extern S_c76b0 g_game_state;
+    extern S_17e700 g_gameover_work;
 
     u8 *p;
     u8 *q;
     s32 idx;
     u32 var_a1;
     u32 off = 0x18000;
-    idx = D_800c76b0.f215FC;
-    q = (u8 *)((S_off *)((u8 *)&D_800c76b0 + off))->f27C;
+    idx = g_game_state.f215FC;
+    q = (u8 *)((S_off *)((u8 *)&g_game_state + off))->f27C;
     p = (idx * 0x28) + *(u8 **)(q + 0x2C);
     gameover_render_blood_overlay();
     gameover_update_orbit_camera();
-    if (++ovl10_D_8017e700.f4 == 0x6E) {
+    if (++g_gameover_work.f4 == 0x6E) {
         fade_start_channel(0x200, 0x200, 7, 3);
     }
-    if (ovl10_D_8017e700.f4 >= 0xA3) {
-        ovl10_D_8017e700.f2 += 1;
+    if (g_gameover_work.f4 >= 0xA3) {
+        g_gameover_work.f2 += 1;
     }
     var_a1 = *(u16 *)(p + 0x22);
     p[4] -= (p[4] != 0);
@@ -1077,16 +1077,16 @@ void gameover_state_fade_out(void) {
 }
 
 void gameover_state_exit(void) {
-    extern s16 ovl10_D_8017e702;
+    extern s16 g_gameover_state_idx;
 
     extern s32 main_queue_video_mode();
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
-    ovl10_D_8017e702 = 0;
-    D_800c76b0.unk19A3C &= ~0x100;
-    D_800c76b0.unk19A3C &= ~0x00100000;
-    D_800c76b0.unk19A3C &= ~0x40000000;
-    main_queue_video_mode(ovl10_D_8017e900);
+    g_gameover_state_idx = 0;
+    g_game_state.unk19A3C &= ~0x100;
+    g_game_state.unk19A3C &= ~0x00100000;
+    g_game_state.unk19A3C &= ~0x40000000;
+    main_queue_video_mode(g_gameover_saved_video_mode);
     bgm_ctrl_stop_all_and_unload();
     task_exit();
 }
@@ -1097,10 +1097,10 @@ void gameover_update_orbit_camera(void) {
     extern void gte_set_trans_matrix(void *);
     extern void camutil_set_lookat_matrix(s32 *, s32 *);
 
-    extern GState_u1 D_800c76b0;
-    extern Ovl10Work_u1 ovl10_D_8017e700;
+    extern GState_u1 g_game_state;
+    extern Ovl10Work_u1 g_gameover_work;
 
-    Ovl10Work_u1 *w = &ovl10_D_8017e700;
+    Ovl10Work_u1 *w = &g_gameover_work;
     CutData_u1 *cd = w->f3C;
     CamWork *cam = &w->cam;
     Matrix *m;
@@ -1110,13 +1110,13 @@ void gameover_update_orbit_camera(void) {
     switch (cd->f16) {
     case 0:
         if (!(w->f34 & 1)) {
-            m = &D_800c76b0.f19CB4[cd->f18].mat;
+            m = &g_game_state.f19CB4[cd->f18].mat;
         } else {
-            m = &D_800c76b0.f19D3C->f234[cd->f18].mat;
+            m = &g_game_state.f19D3C->f234[cd->f18].mat;
         }
         break;
     case 1:
-        m = &D_800c76b0.f19CD0->f234[cd->f18].mat;
+        m = &g_game_state.f19CD0->f234[cd->f18].mat;
         break;
     }
     cam->f08 -= w->f00;
@@ -1130,19 +1130,19 @@ void gameover_update_orbit_camera(void) {
     cam->f14 += (m->f18 - y) / 5;
     camutil_set_lookat_matrix(&cam->f04, &cam->f10);
     gfx_cam_set_projection(0xD0);
-    gte_set_rot_matrix(&D_800e9134);
-    gte_set_trans_matrix(&D_800e9134);
+    gte_set_rot_matrix(&g_cam_view_mtx);
+    gte_set_trans_matrix(&g_cam_view_mtx);
 }
 
 void gameover_init_blood_mesh(void) {
-    extern u8 *D_800c52dc;
+    extern u8 *g_arena_asset_work_buf;
 
-    extern S_e8e0 *ovl10_D_8017e8e0;
+    extern S_e8e0 *g_gameover_blood_mesh_ptr;
 
-    D_800e1124 = 0x1F15;
-    ovl10_D_8017e8e0 = (S_e8e0 *)(D_800c52dc + 0x47A60);
-    ovl10_D_8017e8e0->f0 = 0;
-    ovl10_D_8017e8e0->f6 = 0;
+    g_vram_tex_page_id = 0x1F15;
+    g_gameover_blood_mesh_ptr = (S_e8e0 *)(g_arena_asset_work_buf + 0x47A60);
+    g_gameover_blood_mesh_ptr->f0 = 0;
+    g_gameover_blood_mesh_ptr->f6 = 0;
     gameover_build_banner_grid();
     gameover_build_splatter_grids();
 }
@@ -1153,33 +1153,33 @@ void gameover_render_blood_overlay(void) {
     extern void gte_set_trans_matrix();
     extern void camutil_set_lookat_matrix();
 
-    extern S_800c76b0_u2 D_800c76b0;
-    extern Gfx *ovl10_D_8017e754;
-    extern u16 *ovl10_D_8017e8e0;
+    extern S_800c76b0_u2 g_game_state;
+    extern Gfx *g_gameover_gfx_cursor;
+    extern u16 *g_gameover_blood_mesh_ptr;
 
     Gfx *g;
 
-    ovl10_D_8017e754 = D_8010b6f8;
-    camutil_set_lookat_matrix(&ovl10_D_8017e8b4[0], &ovl10_D_8017e8b4[3]);
+    g_gameover_gfx_cursor = g_gfx_bg_zbuf_scratch_addr;
+    camutil_set_lookat_matrix(&k_gameover_blood_lookat_vecs[0], &k_gameover_blood_lookat_vecs[3]);
     gfx_cam_set_projection(0xD0);
-    gte_set_rot_matrix(&D_800e9134);
-    gte_set_trans_matrix(&D_800e9134);
-    if (D_800c76b0.f19A3C & 0x100) {
+    gte_set_rot_matrix(&g_cam_view_mtx);
+    gte_set_trans_matrix(&g_cam_view_mtx);
+    if (g_game_state.f19A3C & 0x100) {
         gameover_draw_blood_splatters();
     }
-    ovl10_D_8017e8d0[*ovl10_D_8017e8e0]();
-    g = ovl10_D_8017e754++;
+    k_gameover_blood_phase_tbl[*g_gameover_blood_mesh_ptr]();
+    g = g_gameover_gfx_cursor++;
     g->hi = 0xDF000000;
     g->lo = 0;
-    g = D_800c76b0.f18208++;
+    g = g_game_state.f18208++;
     g->hi = 0xDE000000;
-    g->lo = (u32)D_8010b6f8;
+    g->lo = (u32)g_gfx_bg_zbuf_scratch_addr;
 }
 
 void gameover_build_banner_grid(void) {
-    extern GState_u2_2 D_800c76b0;
-    extern Ovl10Buf *ovl10_D_8017e8e0;
-    extern s32 ovl10_D_8017e8e4;
+    extern GState_u2_2 g_game_state;
+    extern Ovl10Buf *g_gameover_blood_mesh_ptr;
+    extern s32 g_gameover_banner_tex_info;
 
     s16 j, i, k;
     u16 u, v;
@@ -1189,26 +1189,26 @@ void gameover_build_banner_grid(void) {
 
     for (i = 0; i < 2; i++) {
         v = 0;
-        p = ovl10_D_8017e8e0->elems[i];
+        p = g_gameover_blood_mesh_ptr->elems[i];
         for (j = 0; j < 17; j++) {
             u = 0;
             k = 0;
             while (k < 17) {
                 if (i != 0) {
                     s16 z;
-                    ovl10_D_8017e8e0->sv[k][j].x = k * 30;
-                    ovl10_D_8017e8e0->sv[k][j].z = j * 11;
-                    ovl10_D_8017e8e0->sv[k][j].z += gte_rcos(k << 12) >> 9;
-                    z = ovl10_D_8017e8e0->sv[k][j].z;
+                    g_gameover_blood_mesh_ptr->sv[k][j].x = k * 30;
+                    g_gameover_blood_mesh_ptr->sv[k][j].z = j * 11;
+                    g_gameover_blood_mesh_ptr->sv[k][j].z += gte_rcos(k << 12) >> 9;
+                    z = g_gameover_blood_mesh_ptr->sv[k][j].z;
                     dx = 240 - k * 30;
                     dy = 88 - z;
-                    ovl10_D_8017e8e0->sv[k][j].y = 530;
-                    ovl10_D_8017e8e0->dist[k][j] = gte_sqrt_u32(dx * dx + dy * dy);
+                    g_gameover_blood_mesh_ptr->sv[k][j].y = 530;
+                    g_gameover_blood_mesh_ptr->dist[k][j] = gte_sqrt_u32(dx * dx + dy * dy);
                 }
                 if (j != 16 && k != 16) {
                     p->f16 = 0xB5;
                     p->f0A = 0;
-                    p->f30 = &ovl10_D_8017e8e4;
+                    p->f30 = &g_gameover_banner_tex_info;
                     p->f00 = 0x20202002;
                     if (k == 15) {
                         w = 15;
@@ -1229,16 +1229,16 @@ void gameover_build_banner_grid(void) {
             v += 4;
         }
     }
-    ovl10_D_8017e8e0->f02 = 0;
-    ovl10_D_8017e8e0->f10F56 = 0;
-    ovl10_D_8017e8e0->f04 = 0xF;
-    ovl10_D_8017e8e0->f05 = 1;
-    ovl10_D_8017e8e0->f10F54 = (D_800c76b0.f19A3C & 0x100) ? 0x34 : 0x16;
+    g_gameover_blood_mesh_ptr->f02 = 0;
+    g_gameover_blood_mesh_ptr->f10F56 = 0;
+    g_gameover_blood_mesh_ptr->f04 = 0xF;
+    g_gameover_blood_mesh_ptr->f05 = 1;
+    g_gameover_blood_mesh_ptr->f10F54 = (g_game_state.f19A3C & 0x100) ? 0x34 : 0x16;
 }
 
 void gameover_build_splatter_grids(void) {
-    extern Ovl10Buf_u2 *ovl10_D_8017e8e0;
-    extern s32 ovl10_D_8017e8e4;
+    extern Ovl10Buf_u2 *g_gameover_blood_mesh_ptr;
+    extern s32 g_gameover_banner_tex_info;
 
     s16 i, j, k, l;
     u16 u, v;
@@ -1248,12 +1248,12 @@ void gameover_build_splatter_grids(void) {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 2; j++) {
             v = 0x40;
-            p = ovl10_D_8017e8e0->elems[i][j];
+            p = g_gameover_blood_mesh_ptr->elems[i][j];
             for (k = 0; k < 16; k++) {
                 u = 0;
                 for (l = 0; l < 8; l++) {
                     p->f16 = 0x95;
-                    p->f30 = &ovl10_D_8017e8e4;
+                    p->f30 = &g_gameover_banner_tex_info;
                     p->f0A = 0;
                     p->f00 = 2;
                     if (l == 7) {
@@ -1280,8 +1280,8 @@ void gameover_blood_phase_appear(void) {
     extern void gte_rot_trans_pers(SVec_u3 *);
     extern void gte_rot_trans_pers3(SVec_u3 *, SVec_u3 *, SVec_u3 *);
     extern void *prim_draw_poly_gt4_quad(void *, Elem34_u3 *);
-    extern void *ovl10_D_8017e754;
-    extern Ovl10Buf_u3 *ovl10_D_8017e8e0;
+    extern void *g_gameover_gfx_cursor;
+    extern Ovl10Buf_u3 *g_gameover_blood_mesh_ptr;
 
     SVec_u3 v0, v1, v2, v3;
     s16 i, j;
@@ -1289,43 +1289,43 @@ void gameover_blood_phase_appear(void) {
     s16 t, c;
 
     prim_reset_rdp_cache();
-    ovl10_D_8017e8e0->f02++;
-    if (ovl10_D_8017e8e0->f02 >= ovl10_D_8017e8e0->f10F54) {
+    g_gameover_blood_mesh_ptr->f02++;
+    if (g_gameover_blood_mesh_ptr->f02 >= g_gameover_blood_mesh_ptr->f10F54) {
         for (i = 0; i < 17; i++) {
             j = 0;
             while (j < 17) {
-                if (ovl10_D_8017e8e0->f04 != 0) {
-                    ovl10_D_8017e8e0->sv[j][i].vy += ovl10_D_8017e8e0->f04;
+                if (g_gameover_blood_mesh_ptr->f04 != 0) {
+                    g_gameover_blood_mesh_ptr->sv[j][i].vy += g_gameover_blood_mesh_ptr->f04;
                 }
                 j++;
             }
         }
-        if (--ovl10_D_8017e8e0->f05 == 0) {
-            switch (ovl10_D_8017e8e0->f04) {
+        if (--g_gameover_blood_mesh_ptr->f05 == 0) {
+            switch (g_gameover_blood_mesh_ptr->f04) {
             case 4:
-                ovl10_D_8017e8e0->f05 = 3;
+                g_gameover_blood_mesh_ptr->f05 = 3;
                 break;
             case 3:
-                ovl10_D_8017e8e0->f05 = 5;
+                g_gameover_blood_mesh_ptr->f05 = 5;
                 break;
             case 2:
-                ovl10_D_8017e8e0->f05 = 8;
+                g_gameover_blood_mesh_ptr->f05 = 8;
                 break;
             default:
-                ovl10_D_8017e8e0->f05 = 1;
+                g_gameover_blood_mesh_ptr->f05 = 1;
                 break;
             }
-            ovl10_D_8017e8e0->f04 -= (ovl10_D_8017e8e0->f04 != 0);
+            g_gameover_blood_mesh_ptr->f04 -= (g_gameover_blood_mesh_ptr->f04 != 0);
         }
-        p = ovl10_D_8017e8e0->elems[0];
+        p = g_gameover_blood_mesh_ptr->elems[0];
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 16; j++) {
-                v0 = (*(ovl10_D_8017e8e0->sv + j))[i];
-                v1 = *(SVec_u3 *)((u8 *)&(*(ovl10_D_8017e8e0->sv + j))[i] + 136);
-                v2 = (*(ovl10_D_8017e8e0->sv + j))[i + 1];
-                v3 = (*(ovl10_D_8017e8e0->sv + j + 1))[i + 1];
+                v0 = (*(g_gameover_blood_mesh_ptr->sv + j))[i];
+                v1 = *(SVec_u3 *)((u8 *)&(*(g_gameover_blood_mesh_ptr->sv + j))[i] + 136);
+                v2 = (*(g_gameover_blood_mesh_ptr->sv + j))[i + 1];
+                v3 = (*(g_gameover_blood_mesh_ptr->sv + j + 1))[i + 1];
                 gte_rot_trans_pers3(&v0, &v1, &v2);
-                t = ovl10_D_8017e8e0->f02 - ovl10_D_8017e8e0->f10F54;
+                t = g_gameover_blood_mesh_ptr->f02 - g_gameover_blood_mesh_ptr->f10F54;
                 gte_read_sxy3_packed(p->f04, p->f10, p->f1C);
                 gte_rot_trans_pers(&v3);
                 gte_read_sxy_packed(p->f28);
@@ -1333,19 +1333,19 @@ void gameover_blood_phase_appear(void) {
                 v1.vz += (t * i) >> 1;
                 v2.vz += (t * (i + 1)) >> 1;
                 v3.vz += (t * (i + 1)) >> 1;
-                c = (255 - ovl10_D_8017e8e0->dist[j][i]) / 28;
+                c = (255 - g_gameover_blood_mesh_ptr->dist[j][i]) / 28;
                 c += p->f00;
                 if (c >= 251) {
                     c = 250;
                 }
                 p->f00 = c;
-                ovl10_D_8017e754 = prim_draw_poly_gt4_quad(ovl10_D_8017e754, p);
+                g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
                 p++;
             }
         }
-        if (ovl10_D_8017e8e0->f02 > ovl10_D_8017e8e0->f10F54 + 0x30) {
-            ovl10_D_8017e8e0->f02 = 0;
-            ovl10_D_8017e8e0->f00++;
+        if (g_gameover_blood_mesh_ptr->f02 > g_gameover_blood_mesh_ptr->f10F54 + 0x30) {
+            g_gameover_blood_mesh_ptr->f02 = 0;
+            g_gameover_blood_mesh_ptr->f00++;
         }
     }
 }
@@ -1354,26 +1354,26 @@ void gameover_blood_phase_drip(void) {
     extern void gte_rot_trans_pers(SVECTOR *);
     extern void gte_rot_trans_pers3(SVECTOR *, SVECTOR *, SVECTOR *);
     extern s32 prim_draw_poly_gt4_quad(s32, Poly52 *);
-    extern s32 ovl10_D_8017e754;
-    extern WaterWork *ovl10_D_8017e8e0;
+    extern s32 g_gameover_gfx_cursor;
+    extern WaterWork *g_gameover_blood_mesh_ptr;
 
     SVECTOR v0, v1, v2, v3;
     Poly52 *poly;
     s16 i, j, k;
 
     prim_reset_rdp_cache();
-    poly = ovl10_D_8017e8e0->polys;
+    poly = g_gameover_blood_mesh_ptr->polys;
 
     for (i = 0; i < 17; i++) {
         j = 0;
         while (j < 17) {
             if (i == 15 && (j & 1)) {
-                ovl10_D_8017e8e0->grid[j][i].vz += actor_rand_u8() & 1;
+                g_gameover_blood_mesh_ptr->grid[j][i].vz += actor_rand_u8() & 1;
             }
             if (i == 12 && !(j & 1)) {
-                if (ovl10_D_8017e8e0->f02 & 1) {
+                if (g_gameover_blood_mesh_ptr->f02 & 1) {
                     for (k = i; k < 17; k++) {
-                        ovl10_D_8017e8e0->grid[j][k].vz += actor_rand_u8() & 1;
+                        g_gameover_blood_mesh_ptr->grid[j][k].vz += actor_rand_u8() & 1;
                     }
                 }
             }
@@ -1383,21 +1383,21 @@ void gameover_blood_phase_drip(void) {
 
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
-            v0 = (&ovl10_D_8017e8e0->grid[j][i])[0];
-            v1 = (&ovl10_D_8017e8e0->grid[j][i])[17];
-            v2 = (&ovl10_D_8017e8e0->grid[j][1])[i];
-            v3 = (&ovl10_D_8017e8e0->grid[j][18])[i];
+            v0 = (&g_gameover_blood_mesh_ptr->grid[j][i])[0];
+            v1 = (&g_gameover_blood_mesh_ptr->grid[j][i])[17];
+            v2 = (&g_gameover_blood_mesh_ptr->grid[j][1])[i];
+            v3 = (&g_gameover_blood_mesh_ptr->grid[j][18])[i];
             gte_rot_trans_pers3(&v0, &v1, &v2);
             gte_read_sxy3_packed(poly->xy0, poly->xy1, poly->xy2);
             gte_rot_trans_pers(&v3);
             gte_read_sxy_packed(poly->xy3);
-            ovl10_D_8017e754 = prim_draw_poly_gt4_quad(ovl10_D_8017e754, poly++);
+            g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, poly++);
         }
     }
 
-    if (++ovl10_D_8017e8e0->f02 > 60) {
-        ovl10_D_8017e8e0->f02 = 0;
-        ovl10_D_8017e8e0->f00++;
+    if (++g_gameover_blood_mesh_ptr->f02 > 60) {
+        g_gameover_blood_mesh_ptr->f02 = 0;
+        g_gameover_blood_mesh_ptr->f00++;
     }
 }
 
@@ -1405,8 +1405,8 @@ void gameover_blood_phase_ripple(void) {
     extern void gte_rot_trans_pers(SVECTOR_u5 *);
     extern void gte_rot_trans_pers3(SVECTOR_u5 *, SVECTOR_u5 *, SVECTOR_u5 *);
     extern void *prim_draw_poly_gt4_quad(void *, void *);
-    extern void *ovl10_D_8017e754;
-    extern WaterGrid *ovl10_D_8017e8e0;
+    extern void *g_gameover_gfx_cursor;
+    extern WaterGrid *g_gameover_blood_mesh_ptr;
 
     SVECTOR_u5 sp10;
     SVECTOR_u5 sp18;
@@ -1423,32 +1423,32 @@ void gameover_blood_phase_ripple(void) {
             s16 h;
             s32 s;
             s32 den;
-            ovl10_D_8017e8e0->verts[y][x].vy = 0;
-            h = ovl10_D_8017e8e0->heights[y][x];
-            s = gte_rsin((h << 6) - (ovl10_D_8017e8e0->f02 << 7)) >> 6;
+            g_gameover_blood_mesh_ptr->verts[y][x].vy = 0;
+            h = g_gameover_blood_mesh_ptr->heights[y][x];
+            s = gte_rsin((h << 6) - (g_gameover_blood_mesh_ptr->f02 << 7)) >> 6;
             den = (h * 20) / 255 + 80;
-            s = s * ovl10_D_8017e8e0->f02;
+            s = s * g_gameover_blood_mesh_ptr->f02;
             s = (s / den) + 0x29F;
-            ovl10_D_8017e8e0->verts[y][x].vy += s;
+            g_gameover_blood_mesh_ptr->verts[y][x].vy += s;
         }
     }
-    p = (u8 *)ovl10_D_8017e8e0 + 8;
+    p = (u8 *)g_gameover_blood_mesh_ptr + 8;
     for (x = 0; x < 16; x++) {
         for (y = 0; y < 16; y++) {
             s32 v;
-            sp10 = (&ovl10_D_8017e8e0->verts[y][x])[0];
-            sp18 = (&ovl10_D_8017e8e0->verts[y][x])[17];
-            sp20 = (&ovl10_D_8017e8e0->verts[y][1])[x];
-            sp28 = (&ovl10_D_8017e8e0->verts[y][18])[x];
+            sp10 = (&g_gameover_blood_mesh_ptr->verts[y][x])[0];
+            sp18 = (&g_gameover_blood_mesh_ptr->verts[y][x])[17];
+            sp20 = (&g_gameover_blood_mesh_ptr->verts[y][1])[x];
+            sp28 = (&g_gameover_blood_mesh_ptr->verts[y][18])[x];
             gte_rot_trans_pers3(&sp10, &sp18, &sp20);
             gte_read_sxy3_packed(p + 4, p + 0x10, p + 0x1C);
             gte_rot_trans_pers(&sp28);
             gte_read_sxy_packed(p + 0x28);
             c = *p;
-            v = c - ((255 - ovl10_D_8017e8e0->heights[y][x]) >> 5);
+            v = c - ((255 - g_gameover_blood_mesh_ptr->heights[y][x]) >> 5);
             if (v < 40) { out_c = 40; } else { out_c = v; }
             *p = out_c;
-            ovl10_D_8017e754 = prim_draw_poly_gt4_quad(ovl10_D_8017e754, p);
+            g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
             p += 0x34;
         }
     }
@@ -1463,20 +1463,20 @@ void gameover_blood_phase_ripple(void) {
             p[5] = (u8)c;
         }
     }
-    ovl10_D_8017e8e0->f02++;
-    if (ovl10_D_8017e8e0->f02 > 200) {
-        ovl10_D_8017e8e0->f02 = 0;
-        ovl10_D_8017e8e0->f00++;
+    g_gameover_blood_mesh_ptr->f02++;
+    if (g_gameover_blood_mesh_ptr->f02 > 200) {
+        g_gameover_blood_mesh_ptr->f02 = 0;
+        g_gameover_blood_mesh_ptr->f00++;
     }
 }
 
 void gameover_blood_phase_hold(void) {
-    extern s32 ovl10_D_8017e8e0;
+    extern s32 g_gameover_blood_mesh_ptr;
 
     u16 temp_v0;
     void *temp_v1;
 
-    temp_v1 = *(void **)((s32)&ovl10_D_8017e8e0);
+    temp_v1 = *(void **)((s32)&g_gameover_blood_mesh_ptr);
     temp_v0 = (*(u16 *)((s8 *)(temp_v1) + (2))) + 1;
     (*(u16 *)((s8 *)(temp_v1) + (2))) = temp_v0;
     if ((s16) temp_v0 >= 0xB5) {
@@ -1489,8 +1489,8 @@ void gameover_draw_blood_splatters(void) {
     extern void gte_rot_trans_pers(SVec_u7 *);
     extern void gte_rot_trans_pers3(SVec_u7 *, SVec_u7 *, SVec_u7 *);
     extern void *prim_draw_poly_gt4_quad(void *, Elem34_u7 *);
-    extern void *ovl10_D_8017e754;
-    extern Ovl10Buf_u7 *ovl10_D_8017e8e0;
+    extern void *g_gameover_gfx_cursor;
+    extern Ovl10Buf_u7 *g_gameover_blood_mesh_ptr;
 
     SVec_u7 v0, v1, v2, v3;
     s16 rem;
@@ -1499,25 +1499,25 @@ void gameover_draw_blood_splatters(void) {
     Elem34_u7 *p;
 
     prim_reset_rdp_cache();
-    rem = 100 - ovl10_D_8017e8e0->f06;
+    rem = 100 - g_gameover_blood_mesh_ptr->f06;
     if (rem == 100) {
         sndmgr_queue_sfx_3d(0x01000000, 0);
     }
     if (rem >= 0) {
         for (k = 0; k < 3; k++) {
-            p = ovl10_D_8017e8e0->elems2[k];
+            p = g_gameover_blood_mesh_ptr->elems2[k];
             for (i = 0; i < 16; i++) {
                 for (j = 0; j < 16; j += 2) {
-                    v0 = (*(ovl10_D_8017e8e0->sv + j))[i];
-                    v1 = *(SVec_u7 *)((u8 *)&(*(ovl10_D_8017e8e0->sv + j))[i] + 272);
-                    v2 = (*(ovl10_D_8017e8e0->sv + j))[i + 1];
-                    v3 = (*(ovl10_D_8017e8e0->sv + j + 2))[i + 1];
+                    v0 = (*(g_gameover_blood_mesh_ptr->sv + j))[i];
+                    v1 = *(SVec_u7 *)((u8 *)&(*(g_gameover_blood_mesh_ptr->sv + j))[i] + 272);
+                    v2 = (*(g_gameover_blood_mesh_ptr->sv + j))[i + 1];
+                    v3 = (*(g_gameover_blood_mesh_ptr->sv + j + 2))[i + 1];
 
                     switch (k) {
                     case 0:
-                        if (ovl10_D_8017e8e0->f06 < 5) {
-                            p->f00 = ovl10_D_8017e8e0->f06 * 40;
-                            y = ovl10_D_8017e8e0->f06 * ovl10_D_8017e8e0->f06 * 14 + 360;
+                        if (g_gameover_blood_mesh_ptr->f06 < 5) {
+                            p->f00 = g_gameover_blood_mesh_ptr->f06 * 40;
+                            y = g_gameover_blood_mesh_ptr->f06 * g_gameover_blood_mesh_ptr->f06 * 14 + 360;
                         } else {
                             p->f00 = 200;
                             y = 600;
@@ -1529,7 +1529,7 @@ void gameover_draw_blood_splatters(void) {
                         break;
                     case 1:
                         {
-                            s16 t = ovl10_D_8017e8e0->f06 - 4;
+                            s16 t = g_gameover_blood_mesh_ptr->f06 - 4;
                             if (t >= 0) {
                                 if (t < 5) {
                                     p->f00 = t * 40;
@@ -1551,7 +1551,7 @@ void gameover_draw_blood_splatters(void) {
                         break;
                     case 2:
                         {
-                            s16 t = ovl10_D_8017e8e0->f06 - 9;
+                            s16 t = g_gameover_blood_mesh_ptr->f06 - 9;
                             if (t >= 0) {
                                 if (t < 3) {
                                     p->f00 = t * 40;
@@ -1582,10 +1582,10 @@ void gameover_draw_blood_splatters(void) {
                         v1.vz *= 2;
                         v2.vz *= 2;
                         v3.vz *= 2;
-                        if (ovl10_D_8017e8e0->f06 >= 21) {
+                        if (g_gameover_blood_mesh_ptr->f06 >= 21) {
                             s32 s = 0x1000 + gte_rcos((k << 16) + (j << 6)) + gte_rcos((k * 7 + j) << 8);
                             s /= 320;
-                            s *= (ovl10_D_8017e8e0->f06 - 20);
+                            s *= (g_gameover_blood_mesh_ptr->f06 - 20);
                             switch ((j >> 1) & 3) {
                             case 0:
                             case 3:
@@ -1630,81 +1630,81 @@ void gameover_draw_blood_splatters(void) {
                         if (rem < 41) {
                             p->f00 = rem * 6;
                             if (rem < 20) {
-                                ovl10_D_8017e8e0->f10F56 = 1;
+                                g_gameover_blood_mesh_ptr->f10F56 = 1;
                                 p->f16 = 0xB5;
                                 p->f00 = rem * 3;
                             }
                         }
                         gte_read_sxy_packed(p->f28);
-                        ovl10_D_8017e754 = prim_draw_poly_gt4_quad(ovl10_D_8017e754, p);
+                        g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
                     }
                     p++;
                 }
             }
         }
-        ovl10_D_8017e8e0->f06++;
+        g_gameover_blood_mesh_ptr->f06++;
     }
 }
 
 void gameover_load_banner_texture(void) {
-    extern s32 D_800c52dc;
+    extern s32 g_arena_asset_work_buf;
 
-    extern S_800c76b0_u8 D_800c76b0;
-    extern s32 ovl10_D_8017e8e4[];
+    extern S_800c76b0_u8 g_game_state;
+    extern s32 g_gameover_banner_tex_info[];
 
     s32 temp_a0;
 
-    if (!(D_800c76b0.unk19A3C & 0x100) && (D_800c76b0.unk19A5C & 0x10000000) && (D_800c76b0.unk19D3C[4] == 3)) {
-        ovl10_D_8017e734 = 1;
+    if (!(g_game_state.unk19A3C & 0x100) && (g_game_state.unk19A5C & 0x10000000) && (g_game_state.unk19D3C[4] == 3)) {
+        g_gameover_banner_tex_loaded = 1;
     }
-    prim_load_rom_tex(D_800c52dc + 0x3B800, ovl10_D_8017e8e4, 0x14CF, 0);
-    temp_a0 = ovl10_D_8017e8e4[6] + 0x200;
+    prim_load_rom_tex(g_arena_asset_work_buf + 0x3B800, g_gameover_banner_tex_info, 0x14CF, 0);
+    temp_a0 = g_gameover_banner_tex_info[6] + 0x200;
     esp_swizzle_blood_clut(temp_a0, temp_a0, 0x100);
     gameover_load_death_sfx(0xC68);
 }
 
 void gameover_load_death_sfx(s32 arg0) {
-    extern GState_u3 D_800c76b0;
-    extern s32 D_800c52dc;
+    extern GState_u3 g_game_state;
+    extern s32 g_arena_asset_work_buf;
 
     s32 id;
 
-    switch (D_800c76b0.f1A88) {
+    switch (g_game_state.f1A88) {
     case 1:
     case 3:
     case 5:
     case 7:
     case 9:
         se_bank_push_group(0x19D, 8, 1);
-        D_8011a298 = &D_80115ddc;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_claire;
         id = 0x658;
         break;
     case 14:
         se_bank_push_group(0x19E, 8, 1);
-        D_8011a298 = &D_80115de8;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_ada;
         id = 0x65B;
         break;
     case 15:
         se_bank_push_group(0x19F, 8, 1);
-        D_8011a298 = &D_80115dec;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_sherry;
         id = 0x65C;
         break;
     case 12:
         se_bank_push_group(0x1A0, 8, 1);
-        D_8011a298 = &D_80115de0;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_hunk;
         id = 0x659;
         break;
     case 13:
         se_bank_push_group(0x1A1, 8, 1);
-        D_8011a298 = &D_80115de4;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_tofu;
         id = 0x65A;
         break;
     case 0:
     default:
         se_bank_push_group(0x19C, 8, 1);
-        D_8011a298 = &D_80115dd8;
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_leon;
         id = 0x657;
         break;
     }
-    rom_archive_load_entry(id, D_800c52dc + 0x3100, 1, &ovl10_D_8017e370);
+    rom_archive_load_entry(id, g_arena_asset_work_buf + 0x3100, 1, &g_gameover_sfx_load_ctx);
 }

@@ -251,9 +251,9 @@ typedef struct {
     u8 f1EA;
 } Work11Alt;
 
-extern s32 D_800e1130;
-extern Tbl9 ovl11_D_8016de5c;
-extern s32 ovl11_D_8016e838;
+extern s32 g_player_actor;
+extern Tbl9 k_zombie_down_die_anim_tbl;
+extern s32 k_zombie_event_state_tbl;
 
 extern s32 actor_same_facing_hemi(Work11_u4 *, void *);
 void zombie_die_back_fall(Work11_u4 *arg0, s32 arg1, s32 arg2);
@@ -269,7 +269,7 @@ void zombie_die_fall(Work11 *arg0, s32 arg1, s32 arg2) {
     extern void zombie_apply_acid_fx(Work11 *);
     extern void zombie_apply_char_fx(Work11 *);
     extern void zombie_spawn_spark_fx(Work11 *);
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
     u8 tbl[2] = { 1, 2 };
     SVECTOR vec;
@@ -362,7 +362,7 @@ void zombie_die_fall(Work11 *arg0, s32 arg1, s32 arg2) {
     case 2:
         *(u32 *)&arg0->f04 = 0x07000000;
         if (!(actor_rand_u8() & 3) && !(arg0->f2B6 & 4) && arg0->f1A8 == 0 && arg0->f207 == 0 &&
-            !(D_800c76b0.f19A5C & 0x10000000)) {
+            !(g_game_state.f19A5C & 0x10000000)) {
             arg0->f136 = 200;
             arg0->f138 = 200;
             arg0->f12C = 200;
@@ -447,7 +447,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
     extern void zombie_apply_char_fx(void *);
-    extern GameState_u2 D_800c76b0;
+    extern GameState_u2 g_game_state;
 
     s16 sp10[2] = { -450, 250 };
     SVECTOR sp18;
@@ -461,7 +461,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
     switch (*(u8 *)(arg0 + 6)) {
     case 0: {
         u8 *p;
-        if ((actor_rand_u8() & 3) != 0 && D_800c76b0.s18000.f1A80 >= 0 && *(u8 *)(arg0 + 5) != 9 && *(u8 *)(arg0 + 5) != 0x11) {
+        if ((actor_rand_u8() & 3) != 0 && g_game_state.s18000.f1A80 >= 0 && *(u8 *)(arg0 + 5) != 9 && *(u8 *)(arg0 + 5) != 0x11) {
             *(u8 *)(arg0 + 0x2CD) = 1;
             zombie_die_back_fall(arg0, arg1, arg2);
             return;
@@ -490,7 +490,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
             u8 *base = *(u8 **)(arg0 + 0x234);
             *(u8 *)(arg0 + 0x26F) |= 0x80;
             p = base + 0xBC0;
-            *(u32 *)(base + 0xBC0) |= (D_800c76b0.s20000.f1962 & 8) ? 0x4A : 0;
+            *(u32 *)(base + 0xBC0) |= (g_game_state.s20000.f1962 & 8) ? 0x4A : 0;
             *(u16 *)(p + 0x130) = *(u16 *)(arg0 + 0x66) + 0x800;
             *(s16 *)(p + 0x134) = 400;
             *(s16 *)(p + 0x132) = -100;
@@ -507,7 +507,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
             p = base + 0xD38;
             if (!(*(u16 *)(arg0 + 0x2B6) & 0x20)) {
                 u8 *b2;
-                *(u32 *)(base + 0xD38) |= (D_800c76b0.s20000.f1962 & 8) ? 0x1062 : 0;
+                *(u32 *)(base + 0xD38) |= (g_game_state.s20000.f1962 & 8) ? 0x1062 : 0;
                 *(u16 *)(p + 0x28) = *(u16 *)(arg0 + 0x66) + 0x800;
                 *(s16 *)(p + 0x2C) = 100;
                 *(s16 *)(p + 0x11E) = 0;
@@ -534,7 +534,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
             u8 *base = *(u8 **)(arg0 + 0x234);
             p = base + 0x11A0;
             if (!(*(u16 *)(arg0 + 0x2B6) & 0x40) && !(actor_rand_u8() & 1)) {
-                *(u32 *)(base + 0x11A0) |= (D_800c76b0.s20000.f1962 & 8) ? 0x1062 : 0;
+                *(u32 *)(base + 0x11A0) |= (g_game_state.s20000.f1962 & 8) ? 0x1062 : 0;
                 *(u16 *)(p + 0x28) = *(u16 *)(arg0 + 0x66) + 0x800;
                 *(s16 *)(p + 0x2C) = 100;
                 *(s16 *)(p + 0x11E) = 0;
@@ -561,7 +561,7 @@ void zombie_die_head_blowoff(u8 *arg0, s32 arg1, s32 arg2) {
         *(s32 *)(p + 0x130) = 0x20;
         *(s32 *)(p + 0x134) = 0x20;
         *(u32 *)p |= 0x80;
-        if (D_800c76b0.s20000.f1962 & 8) {
+        if (g_game_state.s20000.f1962 & 8) {
             u8 *b2 = *(u8 **)(arg0 + 0x234);
             p = b2 + 0x1780;
             *(s32 *)(b2 + 0xA8) = *(s32 *)(p + 0xA8);
@@ -644,7 +644,7 @@ void zombie_die_blast(u8 *arg0, s32 arg1, s32 arg2) {
     extern void esp_kill_by_bank_id();
     extern void sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     u8 sp10[2] = { 1, 2 };
     u8 *p;
@@ -673,7 +673,7 @@ void zombie_die_blast(u8 *arg0, s32 arg1, s32 arg2) {
         p += 0x38;
         sp18p = &sp18;
         esp_spawn_basic(0x1F40, *(s16 *)(arg0 + 0x66), p, sp18p);
-        dir = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), D_800c76b0.f19AA8.h.lo, D_800c76b0.f19AB0.h.lo);
+        dir = actor_atan2_xz(*(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32), g_game_state.f19AA8.h.lo, g_game_state.f19AB0.h.lo);
         sp18.vy -= 0x190;
         esp_spawn_basic(0x08001B58, dir, p, sp18p);
         esp_spawn_basic(0x00021F40, *(s16 *)(arg0 + 0x66), p, sp18p);
@@ -682,7 +682,7 @@ void zombie_die_blast(u8 *arg0, s32 arg1, s32 arg2) {
             u8 *base = *(u8 **)(arg0 + 0x234);
             u32 flags = *(u32 *)(base + 0xBC0);
             p = base + 0xBC0;
-            if (D_800c76b0.f21962 & 8) {
+            if (g_game_state.f21962 & 8) {
                 flags |= 0x4A;
             }
             *(u32 *)(base + 0xBC0) = flags;
@@ -744,7 +744,7 @@ void zombie_die_back_fall(Work11_u4 *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern void sndmgr_queue_actor_sfx(s32, Work11_u4 *);
     extern u32 skelanim_step_euler_keyframe(Work11_u4 *, s32, s32, s32);
-    extern GameState_u4 D_800c76b0;
+    extern GameState_u4 g_game_state;
 
     u8 tbl[2] = { 1, 2 };
     SVECTOR vec;
@@ -755,7 +755,7 @@ void zombie_die_back_fall(Work11_u4 *arg0, s32 arg1, s32 arg2) {
     case 0:
         arg0->f25C |= 1;
         arg0->f26F |= 0x80;
-        arg0->f1F4 = actor_atan2_xz(arg0->f2A, arg0->f32, D_800c76b0.s18000.f1AAA, D_800c76b0.s18000.f1AB2);
+        arg0->f1F4 = actor_atan2_xz(arg0->f2A, arg0->f32, g_game_state.s18000.f1AAA, g_game_state.s18000.f1AB2);
         i = (actor_rand_u8() & 3) + 1;
         if (arg0->f04.b.b1 != 0xC) {
             p = arg0->f234;
@@ -781,7 +781,7 @@ void zombie_die_back_fall(Work11_u4 *arg0, s32 arg1, s32 arg2) {
             p = &arg0->f234[arg0->f206];
             esp_spawn_basic(0x17D0, arg0->f1F4, &p->f38, NULL);
         }
-        arg0->f206 = ~actor_same_facing_hemi(arg0, &D_800e1130) & 1;
+        arg0->f206 = ~actor_same_facing_hemi(arg0, &g_player_actor) & 1;
         arg0->f2B6 &= ~4;
         if (arg0->f206 != 0) {
             arg0->f2B6 |= 4;
@@ -838,7 +838,7 @@ void zombie_down_die(Work11_u5 *arg0, s32 arg1, s32 arg2) {
     SVECTOR sv;
     Part11_u5 *p;
 
-    tbl = ovl11_D_8016de5c;
+    tbl = k_zombie_down_die_anim_tbl;
     switch (arg0->f06) {
     case 0:
         arg0->f2B6 |= 4;
@@ -910,7 +910,7 @@ void zombie_down_die(Work11_u5 *arg0, s32 arg1, s32 arg2) {
 }
 
 void zombie_event_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&ovl11_D_8016e838) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+    (*(s32 (**)())((((s32)&k_zombie_event_state_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
 }
 
 void zombie_event_idle(void *arg0, s32 arg1, s32 arg2) {

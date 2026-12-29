@@ -79,8 +79,8 @@ typedef struct {
     s32 f70;
 } S_arg0;
 
-extern S_800c76b0 D_800c76b0;
-extern Ent36ed8 *D_800e13e8[];
+extern S_800c76b0 g_game_state;
+extern Ent36ed8 *g_actor_ptr_list[];
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
 extern void actor_apply_surface_vel(void *, s32, s32);
@@ -229,7 +229,7 @@ s32 em_util_find_active_by_type(Ent36ed8 *arg0, Ent36ed8 **arg1, s32 arg2, s32 a
     Ent36ed8 **p;
     s32 count = 0;
 
-    for (p = D_800e13e8; p != D_800c76b0.f1828C; p++) {
+    for (p = g_actor_ptr_list; p != g_game_state.f1828C; p++) {
         Ent36ed8 *e = *p;
         if ((e->f0 & 1) && e->f8 == arg2 && e != arg0) {
             count++;
@@ -245,13 +245,13 @@ s32 em_util_find_active_by_type(Ent36ed8 *arg0, Ent36ed8 **arg1, s32 arg2, s32 a
 void em_util_turn_surface_to_pos(Obj36f64 *arg0, Arg136f64 *arg1, s16 arg2) {
     extern s16 actor_atan2_xz(s32, s32, s32, s32);
     extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR_u11 *, SVECTOR_u11 *);
-    extern SVECTOR_u11 D_800b86c0;
+    extern SVECTOR_u11 k_em_util_forward_vec;
 
     SVECTOR_u11 sv;
     s32 diff;
     s32 ang;
 
-    sv = D_800b86c0;
+    sv = k_em_util_forward_vec;
     camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &sv, &sv);
     switch (sca_get_dominant_face(arg0->f70)) {
     case 0:
@@ -292,12 +292,12 @@ void em_util_turn_surface_to_pos(Obj36f64 *arg0, Arg136f64 *arg1, s16 arg2) {
 void em_util_turn_surface_to_yaw(S_arg0 *arg0, s32 arg1, s16 arg2) {
     extern s16 actor_atan2_xz(s32, s32, s32, s32);
     extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR_u12 *, SVECTOR_u12 *);
-    extern SVECTOR_u12 D_800b86c0;
+    extern SVECTOR_u12 k_em_util_forward_vec;
 
     SVECTOR_u12 vec;
     s32 diff;
 
-    vec = D_800b86c0;
+    vec = k_em_util_forward_vec;
     camutil_rotate_vec_y_mtx(arg0->f66, arg0->f70, &vec, &vec);
     switch (sca_get_dominant_face(arg0->f70)) {
     case 0:

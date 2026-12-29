@@ -55,16 +55,16 @@ typedef struct {
     s32 f1E0;
 } S80131550;
 
-extern f32 D_800efc44;
-extern f32 D_800efc48;
-extern f32 D_800efc4c;
-extern u16 D_800efc50;
-extern u16 D_800efc52;
-extern f32 D_800efc54;
-extern f32 D_800efc58;
-extern u16 D_801137da;
-extern u16 D_801137de;
-extern G800c76b0 D_800c76b0;
+extern f32 k_gfx_cam_persp_scale;
+extern f32 k_gfx_cam_aspect_num;
+extern f32 k_gfx_cam_fov_half_height;
+extern u16 g_gfx_cam_proj_h_x;
+extern u16 g_gfx_cam_proj_h_y;
+extern f32 g_gfx_cam_z_proj_a;
+extern f32 g_gfx_cam_z_proj_b;
+extern u16 g_gfx_cam_vi_width_lo;
+extern u16 g_gfx_cam_vi_height_lo;
+extern G800c76b0 g_game_state;
 
 extern f32 fmath_atan2f(f32, f32);
 extern f32 guMtxIdent();
@@ -74,23 +74,23 @@ void gfx_cam_update_viewport(void);
 
 void gfx_cam_set_projection(s32 arg0) {
     extern void guPerspective(void *, void *, f32, f32, f32, f32, f32);
-    extern S_80131550 D_80131550;
+    extern S_80131550 g_gfx_camera_state;
 
-    S_80131550 *s = &D_80131550;
+    S_80131550 *s = &g_gfx_camera_state;
     s32 v = arg0 << 7;
     f64 d = (f64)v;
     f32 fov;
     s->f98 = v;
-    D_800efc50 = arg0;
-    D_800efc54 = (f32)((d + 512.0) / (512.0 - d));
-    D_800efc52 = (arg0 * 240) / 224;
-    D_800efc58 = (f32)((d * 1024.0) / (512.0 - d));
-    fov = fmath_atan2f(D_800efc4c / (f32)arg0, 1.0f);
+    g_gfx_cam_proj_h_x = arg0;
+    g_gfx_cam_z_proj_a = (f32)((d + 512.0) / (512.0 - d));
+    g_gfx_cam_proj_h_y = (arg0 * 240) / 224;
+    g_gfx_cam_z_proj_b = (f32)((d * 1024.0) / (512.0 - d));
+    fov = fmath_atan2f(k_gfx_cam_fov_half_height / (f32)arg0, 1.0f);
     s->f1B8 = (f32)s->f98 * 0.25f;
-    s->f1BC = D_800efc48 / 384.0f;
+    s->f1BC = k_gfx_cam_aspect_num / 384.0f;
     s->f1B4 = 128.0f;
     s->f1B0 = fov * 114.59155f;
-    guPerspective(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+    guPerspective(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, k_gfx_cam_persp_scale);
 }
 
 static __inline__ s32 *get_f0f0(S42a24 *p) {
@@ -98,9 +98,9 @@ static __inline__ s32 *get_f0f0(S42a24 *p) {
 }
 
 void gfx_cam_init(void) {
-    extern S42a24 D_80131550;
+    extern S42a24 g_gfx_camera_state;
 
-    S42a24 *p = &D_80131550;
+    S42a24 *p = &g_gfx_camera_state;
     gfx_cam_update_viewport();
     guMtxIdent(get_f0f0(p));
     p->f1c4 = 0;
@@ -116,9 +116,9 @@ void gfx_cam_init(void) {
 }
 
 void gfx_cam_update_viewport(void) {
-    extern S_80131550_u1 D_80131550;
+    extern S_80131550_u1 g_gfx_camera_state;
 
-    S_80131550_u1 *p = &D_80131550;
+    S_80131550_u1 *p = &g_gfx_camera_state;
     s16 temp_v1;
     s16 temp_a0;
 
@@ -126,8 +126,8 @@ void gfx_cam_update_viewport(void) {
     p->ac = 0x1FF;
     p->a6 = 0;
     p->ae = 0;
-    temp_v1 = D_801137da * 2;
-    temp_a0 = D_801137de * 2;
+    temp_v1 = g_gfx_cam_vi_width_lo * 2;
+    temp_a0 = g_gfx_cam_vi_height_lo * 2;
     p->a0 = temp_v1;
     p->a2 = temp_a0;
     p->a8 = temp_v1;
@@ -141,13 +141,13 @@ void gfx_cam_flush_state(void) {
 Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     extern void guPerspective(void *, u16 *, s32, s32, f32, f32, f32);
 
-    extern S80131550 D_80131550;
+    extern S80131550 g_gfx_camera_state;
 
     Gfx *saved = NULL;
-    S80131550 *s = &D_80131550;
+    S80131550 *s = &g_gfx_camera_state;
 
     if (gdl == NULL) {
-        gdl = D_800c76b0.f18200;
+        gdl = g_game_state.f18200;
         saved = gdl;
     }
     {
@@ -160,7 +160,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
         _g->w0 = 0xDC080008;
         _g->w1 = (u32)&s->fA0;
     }
-    guPerspective(&s->fB0, &s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+    guPerspective(&s->fB0, &s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, k_gfx_cam_persp_scale);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDA380007;
@@ -235,7 +235,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
         _g->w1 = 0;
     }
     if (saved != NULL) {
-        D_800c76b0.f18200 = gdl;
+        g_game_state.f18200 = gdl;
         t64rq_begin_frame_queues();
     }
     return gdl;

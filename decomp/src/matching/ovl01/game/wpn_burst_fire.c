@@ -37,16 +37,16 @@ typedef struct {
     u8 c;
 } Entry3;
 
-extern Global62184 D_800c76b0;
-extern s32 D_800e8ce0;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern Entry8 D_80110370[][3];
-extern Entry3 D_80110e24[];
-extern u8 D_80111024[];
-extern void (*D_8011102c[])(Obj62184 *, s16 *);
-extern void (*D_80111078[])(Obj62184 *);
-extern s32 D_80111148;
+extern Global62184 g_game_state;
+extern s32 g_common_flags;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern Entry8 k_wpn_hit_cone_params[][3];
+extern Entry3 g_wpn_aim_frame_params[];
+extern u8 k_wpn_aim_pitch_to_cone_idx[];
+extern void (*k_wpn_fire_fx_handler_table[])(Obj62184 *, s16 *);
+extern void (*k_wpn_fire_end_handler_table[])(Obj62184 *);
+extern s32 k_wpn_gatling_state_table;
 
 extern void pl_check_muzzle_screen_flash(Obj62184 *, void *);
 extern void wpn_reset_hit_seq(Obj62184 *, Entry8 *);
@@ -68,14 +68,14 @@ void wpn_action_fire_burst(Obj62184 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (((u8 *)arg0)[7] == 0) {
         ((u8 *)arg0)[7] = 1;
         arg0->f1E8 = (sp10[arg0->f1F0 >> 13] << 24) + 0x700;
-        D_800c76b0.f19A7A |= 1;
-        D_8011102c[(arg0->f1AA & 0xFFF) - 1](arg0, sp10);
+        g_game_state.f19A7A |= 1;
+        k_wpn_fire_fx_handler_table[(arg0->f1AA & 0xFFF) - 1](arg0, sp10);
         arg0->f1E0 = 0;
         arg0->f1E4 = 0;
     }
     wpn_update_aim_elevation(arg0, *(s32 *)(arg0->f234 + 0x14E0), arg0->f1AA & 0xFFF);
     temp_s2 = arg0->f00 >> 29;
-    if (bitflag_test(&D_800e8ce0, 0x7E) != 0) {
+    if (bitflag_test(&g_common_flags, 0x7E) != 0) {
         if (((u8 *)arg0)[0x1E9] == 3) {
             ((u8 *)arg0)[0x1E9] = 10;
             ((u8 *)arg0)[0x1EA] = 3;
@@ -91,7 +91,7 @@ void wpn_action_fire_burst(Obj62184 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             ((u8 *)arg0)[0x1EA] = 3;
         } else {
 do_fire:
-            wpn_reset_hit_seq(arg0, &D_80110370[arg0->f1AA & 0xFFF][D_80111024[temp_s2]]);
+            wpn_reset_hit_seq(arg0, &k_wpn_hit_cone_params[arg0->f1AA & 0xFFF][k_wpn_aim_pitch_to_cone_idx[temp_s2]]);
             statmenu_consume_weapon_ammo(arg0->f1AA & 0xFFF, 0);
             pl_check_muzzle_screen_flash(arg0, arg0->f234 + 0x1028);
             wpn_trigger_fire_rumble(arg0);
@@ -99,17 +99,17 @@ do_fire:
     }
     {
         s32 w = arg0->f1AA & 0xFFF;
-        wpn_check_hit_enemies(arg0, ((w - 1) << 16) | (temp_s2 & 0xFF), &D_80110370[w][D_80111024[temp_s2 & 0xFF]]);
+        wpn_check_hit_enemies(arg0, ((w - 1) << 16) | (temp_s2 & 0xFF), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[temp_s2 & 0xFF]]);
     }
-    stick_x = D_800c76b0.f18210;
-    if ((arg3 & 8) || stick_x < D_8010dc06) {
+    stick_x = g_game_state.f18210;
+    if ((arg3 & 8) || stick_x < k_analog_stick_deadzone_neg_x) {
         arg0->f66 -= 8;
     }
-    if ((arg3 & 2) || D_8010dc05 < stick_x) {
+    if ((arg3 & 2) || k_analog_stick_deadzone_pos_x < stick_x) {
         arg0->f66 += 8;
     }
     if (!(arg3 & 0x100)) {
-        if ((u32)(D_80110e24[(arg0->f1AA & 0xFFF) - 1].c & 0x7F) < ((u8 *)arg0)[0x1E9]) {
+        if ((u32)(g_wpn_aim_frame_params[(arg0->f1AA & 0xFFF) - 1].c & 0x7F) < ((u8 *)arg0)[0x1E9]) {
             arg0->f06 = 0x100;
             arg0->f1E0 = 0;
             arg0->f1E4 = 0;
@@ -127,9 +127,9 @@ do_fire:
             wpn_spawn_water_splash_ring(arg0);
         }
     }
-    D_80111078[(arg0->f1AA & 0xFFF) - 1](arg0);
+    k_wpn_fire_end_handler_table[(arg0->f1AA & 0xFFF) - 1](arg0);
 }
 
 void wpn_dispatch_gatling_state(void *arg0) {
-    ((s32 (*)()) (&D_80111148)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_wpn_gatling_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }

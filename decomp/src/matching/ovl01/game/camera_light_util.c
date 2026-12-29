@@ -261,22 +261,22 @@ typedef struct {
     s16 f215FC;
 } S_800c76b0_u6;
 
-extern u32 D_801137f0;
-extern u32 D_801137f4;
-extern s32 *D_8010b6e8;
-extern s32 *D_8010b6ec;
-extern MATRIX D_800e9028;
-extern MATRIX D_800e9134;
-extern s32 D_8011c854;
-extern MATRIX D_800e9154;
-extern s32 D_80131738;
-extern GlobalDF6B0 D_800df6b0;
-extern s8 **D_8011c69c[];
-extern WeightPair D_8011c6b8[];
-extern u8 D_8011c838[];
-extern u8 D_8012bfa2;
-extern u8 D_800e9183;
-extern u16 **D_8011c3b0[];
+extern u32 g_gfx_fb_width;
+extern u32 g_gfx_fb_height;
+extern s32 *g_gfx_bg_color_buf_0;
+extern s32 *g_gfx_bg_color_buf_1;
+extern MATRIX k_gte_identity_mtx;
+extern MATRIX g_cam_view_mtx;
+extern s32 g_camutil_lookat_dist;
+extern MATRIX g_cam_mirror_view_mtx;
+extern s32 g_gfx_mirror_view_mtx;
+extern GlobalDF6B0 g_game_state_hi;
+extern s8 **k_camutil_room_lod_bias_ptrs[];
+extern WeightPair k_camutil_em_lod_weight_table[];
+extern u8 k_camutil_wpn_lod_penalty_table[];
+extern u8 g_stat_work_equipped_wpn_id;
+extern u8 g_cam_cut_pending_flag;
+extern u16 **k_camutil_room_bg_rom_id_ptrs[];
 
 extern void memcpy(void *, void *, s32);
 extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
@@ -307,14 +307,14 @@ void camutil_clear_framebuffers(void) {
     s32 *p;
     u32 n;
 
-    p = D_8010b6e8;
-    n = (D_801137f0 * D_801137f4) >> 1;
+    p = g_gfx_bg_color_buf_0;
+    n = (g_gfx_fb_width * g_gfx_fb_height) >> 1;
     while (n--) {
         *p++ = 0;
     }
-    if (D_8010b6ec != 0) {
-        p = D_8010b6ec;
-        n = (D_801137f0 * D_801137f4) >> 1;
+    if (g_gfx_bg_color_buf_1 != 0) {
+        p = g_gfx_bg_color_buf_1;
+        n = (g_gfx_fb_width * g_gfx_fb_height) >> 1;
         while (n--) {
             *p++ = 0;
         }
@@ -491,7 +491,7 @@ void camutil_noop_c(void) {
 
 void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     extern void gte_apply_matrix_lv_asm(MATRIX *, VEC *, s32 *);
-    extern Global131550 D_80131550;
+    extern Global131550 g_gfx_camera_state;
 
     f32 mf[12];
     MATRIX mat;
@@ -503,14 +503,14 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     s32 dx2, dy2, dz2;
     s32 sin_x, cos_x;
 
-    D_80131550.f80.x = arg0->x;
-    D_80131550.f80.y = arg0->y;
-    D_80131550.f80.z = arg0->z;
-    D_80131550.f8C.x = arg1->x;
-    D_80131550.f8C.y = arg1->y;
-    D_80131550.f8C.z = arg1->z;
+    g_gfx_camera_state.f80.x = arg0->x;
+    g_gfx_camera_state.f80.y = arg0->y;
+    g_gfx_camera_state.f80.z = arg0->z;
+    g_gfx_camera_state.f8C.x = arg1->x;
+    g_gfx_camera_state.f8C.y = arg1->y;
+    g_gfx_camera_state.f8C.z = arg1->z;
 
-    D_800e9134 = D_800e9028;
+    g_cam_view_mtx = k_gte_identity_mtx;
 
     dx = arg1->x - arg0->x;
     dy = arg1->y - arg0->y;
@@ -521,64 +521,64 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
 
     dist = gte_sqrt_u32(dx2 + dy2 + dz2);
     sin_x = (dy << 12) / dist;
-    D_8011c854 = dist;
+    g_camutil_lookat_dist = dist;
     dist_xz = gte_sqrt_u32(dx2 + dz2);
     cos_x = (dist_xz << 12) / dist;
 
-    mat = D_800e9028;
+    mat = k_gte_identity_mtx;
     mat.m[1][1] = cos_x;
     mat.m[2][2] = cos_x;
     mat.m[1][2] = -sin_x;
     mat.m[2][1] = sin_x;
-    gte_mul_matrix_asm(&D_800e9134, &mat);
+    gte_mul_matrix_asm(&g_cam_view_mtx, &mat);
 
     if (dist_xz != 0) {
         s32 cos_y = (dz << 12) / dist_xz;
         s32 sin_y = (dx << 12) / dist_xz;
-        mat = D_800e9028;
+        mat = k_gte_identity_mtx;
         mat.m[0][0] = cos_y;
         mat.m[2][2] = cos_y;
         mat.m[0][2] = -sin_y;
         mat.m[2][0] = sin_y;
-        gte_mul_matrix_asm(&D_800e9134, &mat);
+        gte_mul_matrix_asm(&g_cam_view_mtx, &mat);
     }
 
     neg.x = -arg0->x;
     neg.y = -arg0->y;
     neg.z = -arg0->z;
-    gte_apply_matrix_lv_asm(&D_800e9134, &neg, D_800e9134.t);
+    gte_apply_matrix_lv_asm(&g_cam_view_mtx, &neg, g_cam_view_mtx.t);
 
-    mf[0] = D_800e9134.m[0][0] * (1.0 / 4096.0);
-    mf[1] = -D_800e9134.m[1][0] * (1.0 / 4096.0);
-    mf[2] = -D_800e9134.m[2][0] * (1.0 / 4096.0);
-    mf[3] = D_800e9134.m[0][1] * (1.0 / 4096.0);
-    mf[4] = -D_800e9134.m[1][1] * (1.0 / 4096.0);
-    mf[5] = -D_800e9134.m[2][1] * (1.0 / 4096.0);
-    mf[6] = D_800e9134.m[0][2] * (1.0 / 4096.0);
-    mf[7] = -D_800e9134.m[1][2] * (1.0 / 4096.0);
-    mf[8] = -D_800e9134.m[2][2] * (1.0 / 4096.0);
-    mf[9] = D_800e9134.t[0];
-    mf[10] = -D_800e9134.t[1];
-    mf[11] = -D_800e9134.t[2];
+    mf[0] = g_cam_view_mtx.m[0][0] * (1.0 / 4096.0);
+    mf[1] = -g_cam_view_mtx.m[1][0] * (1.0 / 4096.0);
+    mf[2] = -g_cam_view_mtx.m[2][0] * (1.0 / 4096.0);
+    mf[3] = g_cam_view_mtx.m[0][1] * (1.0 / 4096.0);
+    mf[4] = -g_cam_view_mtx.m[1][1] * (1.0 / 4096.0);
+    mf[5] = -g_cam_view_mtx.m[2][1] * (1.0 / 4096.0);
+    mf[6] = g_cam_view_mtx.m[0][2] * (1.0 / 4096.0);
+    mf[7] = -g_cam_view_mtx.m[1][2] * (1.0 / 4096.0);
+    mf[8] = -g_cam_view_mtx.m[2][2] * (1.0 / 4096.0);
+    mf[9] = g_cam_view_mtx.t[0];
+    mf[10] = -g_cam_view_mtx.t[1];
+    mf[11] = -g_cam_view_mtx.t[2];
 
-    mtx43_to_n64_scaled(mf_ptr, D_80131550.f40, 1);
+    mtx43_to_n64_scaled(mf_ptr, g_gfx_camera_state.f40, 1);
 }
 
 void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
-    extern S_82d10 D_80131550;
+    extern S_82d10 g_gfx_camera_state;
 
-    arg0[0] = D_80131550.a[0];
-    arg0[1] = D_80131550.a[1];
-    arg0[2] = D_80131550.a[2];
-    arg1[0] = D_80131550.b[0];
-    arg1[1] = D_80131550.b[1];
-    arg1[2] = D_80131550.b[2];
+    arg0[0] = g_gfx_camera_state.a[0];
+    arg0[1] = g_gfx_camera_state.a[1];
+    arg0[2] = g_gfx_camera_state.a[2];
+    arg1[0] = g_gfx_camera_state.b[0];
+    arg1[1] = g_gfx_camera_state.b[1];
+    arg1[2] = g_gfx_camera_state.b[2];
 }
 
 void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, s32 *);
 
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     f32 mtxf[12];
     MATRIX m;
@@ -589,7 +589,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     s32 dist, dist_xz;
     s32 sin_x, cos_x;
 
-    D_800e9154 = D_800e9028;
+    g_cam_mirror_view_mtx = k_gte_identity_mtx;
     dx = arg1->x - arg0->x;
     dx2 = dx * dx;
     dy = arg1->y - arg0->y;
@@ -597,62 +597,62 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     dz2 = dz * dz;
     dist = gte_sqrt_u32(dx2 + dy * dy + dz2);
     sin_x = (dy << 12) / dist;
-    D_8011c854 = dist;
+    g_camutil_lookat_dist = dist;
     dist_xz = gte_sqrt_u32(dx2 + dz2);
     cos_x = (dist_xz << 12) / dist;
 
-    m = D_800e9028;
+    m = k_gte_identity_mtx;
     m.m[1][1] = cos_x;
     m.m[2][2] = cos_x;
     m.m[1][2] = -sin_x;
     m.m[2][1] = sin_x;
-    gte_mul_matrix_asm(&D_800e9154, &m);
+    gte_mul_matrix_asm(&g_cam_mirror_view_mtx, &m);
 
     if (dist_xz != 0) {
         s32 cos_y = (dz << 12) / dist_xz;
         s32 sin_y = (dx << 12) / dist_xz;
-        m = D_800e9028;
+        m = k_gte_identity_mtx;
         m.m[0][0] = cos_y;
         m.m[2][2] = cos_y;
         m.m[0][2] = -sin_y;
         m.m[2][0] = sin_y;
-        gte_mul_matrix_asm(&D_800e9154, &m);
+        gte_mul_matrix_asm(&g_cam_mirror_view_mtx, &m);
     }
 
     v.x = -arg0->x;
     v.y = -arg0->y;
     v.z = -arg0->z;
-    gte_apply_matrix_lv_asm(&D_800e9154, &v, D_800e9154.t);
+    gte_apply_matrix_lv_asm(&g_cam_mirror_view_mtx, &v, g_cam_mirror_view_mtx.t);
 
-    if (D_800c76b0.f_19A41 != 2) {
-        D_800e9154.m[0][0] *= -1;
-        D_800e9154.m[0][1] *= -1;
-        D_800e9154.m[0][2] *= -1;
-        D_800e9154.t[0] = -D_800e9154.t[0];
+    if (g_game_state.f_19A41 != 2) {
+        g_cam_mirror_view_mtx.m[0][0] *= -1;
+        g_cam_mirror_view_mtx.m[0][1] *= -1;
+        g_cam_mirror_view_mtx.m[0][2] *= -1;
+        g_cam_mirror_view_mtx.t[0] = -g_cam_mirror_view_mtx.t[0];
     } else {
-        D_800e9154.m[1][0] *= -1;
-        D_800e9154.m[1][1] *= -1;
-        D_800e9154.m[1][2] *= -1;
-        D_800e9154.t[1] = -D_800e9154.t[1];
+        g_cam_mirror_view_mtx.m[1][0] *= -1;
+        g_cam_mirror_view_mtx.m[1][1] *= -1;
+        g_cam_mirror_view_mtx.m[1][2] *= -1;
+        g_cam_mirror_view_mtx.t[1] = -g_cam_mirror_view_mtx.t[1];
     }
 
-    mtxf[0] = (f32)(D_800e9154.m[0][0] / 4096.0);
-    mtxf[1] = (f32)(-D_800e9154.m[1][0] / 4096.0);
-    mtxf[2] = (f32)(-D_800e9154.m[2][0] / 4096.0);
-    mtxf[3] = (f32)(D_800e9154.m[0][1] / 4096.0);
-    mtxf[4] = (f32)(-D_800e9154.m[1][1] / 4096.0);
-    mtxf[5] = (f32)(-D_800e9154.m[2][1] / 4096.0);
-    mtxf[6] = (f32)(D_800e9154.m[0][2] / 4096.0);
-    mtxf[7] = (f32)(-D_800e9154.m[1][2] / 4096.0);
-    mtxf[8] = (f32)(-D_800e9154.m[2][2] / 4096.0);
-    mtxf[9] = (f32)D_800e9154.t[0];
-    mtxf[10] = (f32)(-D_800e9154.t[1]);
-    mtxf[11] = (f32)(-D_800e9154.t[2]);
-    mtx43_to_n64_scaled(mtxf, &D_80131738, 1);
+    mtxf[0] = (f32)(g_cam_mirror_view_mtx.m[0][0] / 4096.0);
+    mtxf[1] = (f32)(-g_cam_mirror_view_mtx.m[1][0] / 4096.0);
+    mtxf[2] = (f32)(-g_cam_mirror_view_mtx.m[2][0] / 4096.0);
+    mtxf[3] = (f32)(g_cam_mirror_view_mtx.m[0][1] / 4096.0);
+    mtxf[4] = (f32)(-g_cam_mirror_view_mtx.m[1][1] / 4096.0);
+    mtxf[5] = (f32)(-g_cam_mirror_view_mtx.m[2][1] / 4096.0);
+    mtxf[6] = (f32)(g_cam_mirror_view_mtx.m[0][2] / 4096.0);
+    mtxf[7] = (f32)(-g_cam_mirror_view_mtx.m[1][2] / 4096.0);
+    mtxf[8] = (f32)(-g_cam_mirror_view_mtx.m[2][2] / 4096.0);
+    mtxf[9] = (f32)g_cam_mirror_view_mtx.t[0];
+    mtxf[10] = (f32)(-g_cam_mirror_view_mtx.t[1]);
+    mtxf[11] = (f32)(-g_cam_mirror_view_mtx.t[2]);
+    mtx43_to_n64_scaled(mtxf, &g_gfx_mirror_view_mtx, 1);
 }
 
 void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     s32 d[3];
     u8 tmpc[4];
@@ -660,7 +660,7 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &D_800c76b0.f_1827C->lights[D_800c76b0.f_215FC];
+    lr = &g_game_state.f_1827C->lights[g_game_state.f_215FC];
     cnt = 0;
 
     i = 0;
@@ -876,9 +876,9 @@ void camutil_prof_noop_g(void) {
 }
 
 s32 camutil_check_camera_zones(s32 arg0) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     CamEntry *p = g->f18294 + 1;
 
     while (p->f2 == g->f215FC) {
@@ -900,9 +900,9 @@ s32 camutil_check_camera_zones(s32 arg0) {
 }
 
 void camutil_switch_camera_cut(s32 arg0) {
-    extern S_800c76b0_u4 D_800c76b0;
+    extern S_800c76b0_u4 g_game_state;
 
-    S_800c76b0_u4 *g = &D_800c76b0;
+    S_800c76b0_u4 *g = &g_game_state;
 
     main_set_room_camera_cut(arg0);
     g->f18294 = camutil_find_zone_list_for_cam(arg0);
@@ -916,11 +916,11 @@ void camutil_switch_camera_cut(s32 arg0) {
 }
 
 void *camutil_find_zone_list_for_cam(s32 arg0) {
-    extern S83cec D_800c76b0;
+    extern S83cec g_game_state;
 
     u8 *var_v1;
 
-    var_v1 = (u8 *)D_800c76b0.f1827c->f28;
+    var_v1 = (u8 *)g_game_state.f1827c->f28;
     while (var_v1[2] != arg0) {
         var_v1 += 0x14;
     }
@@ -994,10 +994,10 @@ f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) 
 }
 
 s32 camutil_calc_lod_budget(void) {
-    extern GlobalC76B0_u5 D_800c76b0;
-    extern Global131550_u5 D_80131550;
+    extern GlobalC76B0_u5 g_game_state;
+    extern Global131550_u5 g_gfx_camera_state;
 
-    GlobalC76B0_u5 *g = &D_800c76b0;
+    GlobalC76B0_u5 *g = &g_game_state;
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
@@ -1016,11 +1016,11 @@ s32 camutil_calc_lod_budget(void) {
             break;
         }
         next = (i == 3) ? 0 : i + 1;
-        q = D_800df6b0.f290;
+        q = g_game_state_hi.f290;
         d = geom2d_point_to_seg_dist_sq(
             (f32)q->pts[i].x, (f32)q->pts[i].z,
             (f32)q->pts[next].x, (f32)q->pts[next].z,
-            (f32)D_80131550.f80, (f32)D_80131550.f88);
+            (f32)g_gfx_camera_state.f80, (f32)g_gfx_camera_state.f88);
         if (min_d == -1.0f || d < min_d) {
             min_d = d;
         }
@@ -1048,9 +1048,9 @@ s32 camutil_calc_lod_budget(void) {
                 idx = 0;
             }
             if (e->f00 & 2) {
-                sum += D_8011c6b8[idx].f0;
+                sum += k_camutil_em_lod_weight_table[idx].f0;
             } else {
-                sum += D_8011c6b8[idx].f4;
+                sum += k_camutil_em_lod_weight_table[idx].f4;
             }
         }
         ep++;
@@ -1058,11 +1058,11 @@ s32 camutil_calc_lod_budget(void) {
 
     {
         u32 dy, dx, dz;
-        dy = D_80131550.f90 - D_80131550.f84;
+        dy = g_gfx_camera_state.f90 - g_gfx_camera_state.f84;
         dy *= dy;
-        dx = D_80131550.f8C - D_80131550.f80;
+        dx = g_gfx_camera_state.f8C - g_gfx_camera_state.f80;
         dx *= dx;
-        dz = D_80131550.f94 - D_80131550.f88;
+        dz = g_gfx_camera_state.f94 - g_gfx_camera_state.f88;
         dz *= dz;
         ratio = ((f32)dy / ((f32)dx + (f32)dz)) * 1000.0f;
     }
@@ -1077,7 +1077,7 @@ s32 camutil_calc_lod_budget(void) {
         factor = 0.45f;
     }
 
-    if (D_80131550.f90 < D_80131550.f84) {
+    if (g_gfx_camera_state.f90 < g_gfx_camera_state.f84) {
         factor *= 1.25f;
     }
 
@@ -1098,23 +1098,23 @@ s32 camutil_calc_lod_budget(void) {
     score = 20;
     {
         s32 sub = (s32)(factor * sum);
-        tbl = D_8011c69c[g->f215F8][g->f215FA];
+        tbl = k_camutil_room_lod_bias_ptrs[g->f215F8][g->f215FA];
         score -= sub;
     }
     if (tbl != NULL) {
         score -= tbl[g->f215FC];
     }
 
-    if (D_800c76b0.f19A5C & 0x00080000) {
+    if (g_game_state.f19A5C & 0x00080000) {
         score -= 5;
     }
-    if (D_800c76b0.f19A3C & 9) {
+    if (g_game_state.f19A3C & 9) {
         score -= 5;
     }
-    if (D_800c76b0.f19A5C & 0x10) {
+    if (g_game_state.f19A5C & 0x10) {
         score -= 6;
     } else {
-        score -= D_8011c838[D_8012bfa2];
+        score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];
     }
 
     if (score <= 0) {
@@ -1127,16 +1127,16 @@ s32 camutil_calc_lod_budget(void) {
 }
 
 void camutil_load_room_bg_image(void) {
-    extern S_800c76b0_u6 D_800c76b0;
+    extern S_800c76b0_u6 g_game_state;
 
-    S_800c76b0_u6 *g = &D_800c76b0;
+    S_800c76b0_u6 *g = &g_game_state;
 
-    if (D_800e9183 != 2) {
+    if (g_cam_cut_pending_flag != 2) {
         if (g->f19A3C & 0x20000000) {
             g->f19A3C &= ~0x20000000;
             return;
         }
-        main_queue_bg_image(D_8011c3b0[g->f215F8][g->f215FA][g->f215FC]);
+        main_queue_bg_image(k_camutil_room_bg_rom_id_ptrs[g->f215F8][g->f215FA][g->f215FC]);
         main_request_bg_zbuf_clear();
     }
 }

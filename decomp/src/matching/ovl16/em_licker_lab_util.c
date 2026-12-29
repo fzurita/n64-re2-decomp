@@ -261,21 +261,21 @@ typedef struct {
     u8 f2CC;
 } Work_u16;
 
-extern s32 D_80112708;
-extern s32 D_8011270c;
-extern s16 D_80112712;
-extern s32 D_80112714;
-extern SVECTOR_u1 ovl16_D_80166f50;
-extern SVECTOR_u3 ovl16_D_80166f58;
-extern Vec3s ovl16_D_801671c4[][4];
-extern Vec3s ovl16_D_80167538;
-extern ScaData *D_800e1068[];
-extern s32 ovl16_D_80167540;
-extern s32 D_800e1130;
-extern TblEntry ovl16_D_80167254[];
-extern s32 ovl16_D_80167314;
-extern s32 ovl16_D_80167530;
-extern SVec8 ovl16_D_80166fe8;
+extern s32 g_sca_query_floor_y;
+extern s32 g_sca_query_hit_flags;
+extern s16 g_sca_query_ceil_y_s16;
+extern s32 g_sca_query_slope_floor_y;
+extern SVECTOR_u1 k_licker_lab_climb_probe_vec;
+extern SVECTOR_u3 k_licker_lab_snap_surface_vec;
+extern Vec3s k_licker_lab_climb_rot_tbl[][4];
+extern Vec3s g_licker_lab_surface_rot_delta;
+extern ScaData *g_sca_hit_list[];
+extern s32 g_licker_lab_active_tongue_id;
+extern s32 g_player_actor;
+extern TblEntry k_licker_lab_damage_fx_tbl[];
+extern s32 k_licker_lab_spark_fx_tbl;
+extern s32 g_licker_lab_spark_fx_cursor;
+extern SVec8 k_licker_lab_wall_avoid_vec;
 
 extern s32 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
 extern s32 sca_get_dominant_axis(s32);
@@ -299,7 +299,7 @@ void licker_lab_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 ar
 s32 licker_lab_probe_surface_ahead(Work *arg0, s32 arg1) {
     extern void sca_check_actor_collision(VECTOR *, s32, s32, s32);
     extern void camutil_rotate_vec_y_mtx(s16, s32, s32, SVECTOR *);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     VECTOR sp10;
     SVECTOR sp20;
@@ -311,36 +311,36 @@ s32 licker_lab_probe_surface_ahead(Work *arg0, s32 arg1) {
     sp10.vz = arg0->pos.vz + sp20.vz;
     if (sca_get_dominant_axis(arg0->f70) == 0) {
         sca_check_actor_collision(&sp10, 0xA, 1 << arg0->f1A2, 0x200);
-        return D_800c76b0.f199B8 != 0;
+        return g_game_state.f199B8 != 0;
     }
-    D_800c76b0.f199B8 = 0;
+    g_game_state.f199B8 = 0;
     y = sca_query_floor_ceil_y(&sp10, 0, 0x600, 0);
-    if (D_8011270c != 0) {
-        y = D_80112712;
+    if (g_sca_query_hit_flags != 0) {
+        y = g_sca_query_ceil_y_s16;
     }
     if (y < sp10.vy) {
         arg0->f2D2 = y;
         return 1;
     }
-    if (D_80112714 > D_80112708) {
-        D_80112708 = D_80112714;
+    if (g_sca_query_slope_floor_y > g_sca_query_floor_y) {
+        g_sca_query_floor_y = g_sca_query_slope_floor_y;
     }
-    if (sp10.vy < D_80112708) {
-        arg0->f2D2 = D_80112708;
+    if (sp10.vy < g_sca_query_floor_y) {
+        arg0->f2D2 = g_sca_query_floor_y;
         return 1;
     }
     return 0;
 }
 
 void licker_lab_calc_climb_target(Work_u1 *arg0) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
-    SVECTOR_u1 sp10 = ovl16_D_80166f50;
+    SVECTOR_u1 sp10 = k_licker_lab_climb_probe_vec;
     VECTOR sp18;
     s8 dir;
 
-    if (D_800c76b0.f199B8 != 0) {
-        arg0->f2BC = D_800c76b0.f199B8;
+    if (g_game_state.f199B8 != 0) {
+        arg0->f2BC = g_game_state.f199B8;
         sp18.vx = arg0->pos.vx;
         sp18.vy = arg0->pos.vy;
         sp18.vz = arg0->pos.vz;
@@ -399,15 +399,15 @@ void licker_lab_snap_to_climb_surface(void *arg0) {
     SVECTOR_u3 sv;
     s32 row;
 
-    sv = ovl16_D_80166f58;
+    sv = k_licker_lab_snap_surface_vec;
     camutil_rotate_vec_y_mtx(*(s16 *)((s8 *)arg0 + 0x66), *(s32 *)((s8 *)arg0 + 0x70), &sv, &sv);
     *(s32 *)((s8 *)arg0 + 0x28) = *(s16 *)((s8 *)arg0 + 0x2D0) + sv.vx;
     *(s32 *)((s8 *)arg0 + 0x2C) += sv.vy;
     *(s32 *)((s8 *)arg0 + 0x30) = *(s16 *)((s8 *)arg0 + 0x2D4) + sv.vz;
     row = sca_get_dominant_face(*(s32 *)((s8 *)arg0 + 0x70));
-    ovl16_D_80167538.x = ovl16_D_801671c4[row][*(u8 *)((s8 *)arg0 + 0x2B4)].x;
-    ovl16_D_80167538.y = ovl16_D_801671c4[row][*(u8 *)((s8 *)arg0 + 0x2B4)].y;
-    ovl16_D_80167538.z = ovl16_D_801671c4[row][*(u8 *)((s8 *)arg0 + 0x2B4)].z;
+    g_licker_lab_surface_rot_delta.x = k_licker_lab_climb_rot_tbl[row][*(u8 *)((s8 *)arg0 + 0x2B4)].x;
+    g_licker_lab_surface_rot_delta.y = k_licker_lab_climb_rot_tbl[row][*(u8 *)((s8 *)arg0 + 0x2B4)].y;
+    g_licker_lab_surface_rot_delta.z = k_licker_lab_climb_rot_tbl[row][*(u8 *)((s8 *)arg0 + 0x2B4)].z;
     *(s32 *)arg0 &= ~8;
 }
 
@@ -431,7 +431,7 @@ u32 licker_lab_check_wall_edge(Work14 *arg0, s32 arg1) {
     ret = 0x80000000;
     floor = 1 << (arg0->y / -1800);
     sca_check_actor_collision(&v, 10, floor, 0x200);
-    p = D_800e1068;
+    p = g_sca_hit_list;
     if (*p == 0) {
         return 0x40000000;
     }
@@ -513,7 +513,7 @@ s32 licker_lab_update_tongue_parts(Work_u5 *arg0) {
         morph_anim_eval_part_and_bones(arg0, p);
         if (p->f120->arr[10].f00 <= 0) {
             arg0->f2B6 = 0;
-            ovl16_D_80167540 = 0;
+            g_licker_lab_active_tongue_id = 0;
             p->f00 = 0;
         }
         break;
@@ -524,7 +524,7 @@ s32 licker_lab_update_tongue_parts(Work_u5 *arg0) {
 void licker_lab_update_shadow_and_blood(Work_u6 *arg0) {
     extern u32 actor_rand_u8(void);
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR_u6 *);
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     SVECTOR_u6 sv;
     Sub208 *s0 = arg0->f208;
@@ -550,9 +550,9 @@ void licker_lab_update_shadow_and_blood(Work_u6 *arg0) {
         if (arg0->f1F6 < 0x70) {
             arg0->f1F6++;
             if (arg0->f1F6 < 0x10) {
-                s0->f18 = (u32)(D_800c76b0.r * (arg0->f1F6 + 1)) >> 4;
-                s0->f19 = (u32)(D_800c76b0.g * (arg0->f1F6 + 1)) >> 4;
-                s0->f1A = (u32)(D_800c76b0.b * (arg0->f1F6 + 1)) >> 4;
+                s0->f18 = (u32)(g_game_state.r * (arg0->f1F6 + 1)) >> 4;
+                s0->f19 = (u32)(g_game_state.g * (arg0->f1F6 + 1)) >> 4;
+                s0->f1A = (u32)(g_game_state.b * (arg0->f1F6 + 1)) >> 4;
             }
             s0->f4 += 4;
             s0->f6 += 4;
@@ -565,9 +565,9 @@ void licker_lab_update_shadow_and_blood(Work_u6 *arg0) {
 }
 
 s32 *licker_lab_sense_target_floor(void *arg0) {
-    extern GlobalC76B0_u7 D_800c76b0;
+    extern GlobalC76B0_u7 g_game_state;
 
-    if (D_800c76b0.f_19C72 < 0) {
+    if (g_game_state.f_19C72 < 0) {
         return NULL;
     }
     if (*(u8 *)((u8 *)arg0 + 4) == 7) {
@@ -575,30 +575,30 @@ s32 *licker_lab_sense_target_floor(void *arg0) {
         return NULL;
     }
     if (*(u16 *)((u8 *)arg0 + 0x2C8) & 1) {
-        return &D_800e1130;
+        return &g_player_actor;
     }
     if (*(u8 *)((u8 *)arg0 + 0xD) < 2) {
         *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-        return D_800c76b0.f_19D38[*(u8 *)((u8 *)arg0 + 0xD)];
+        return g_game_state.f_19D38[*(u8 *)((u8 *)arg0 + 0xD)];
     }
     switch (em_util_classify_range_4(*(s32 *)((u8 *)arg0 + 0x28C), 0xBB8, 0x2328, 0x238C)) {
     case 0:
-        if (D_800c76b0.f_19A78 & 0x17) {
+        if (g_game_state.f_19A78 & 0x17) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     case 1:
-        if (((GlobalC76B0_H *)&D_800c76b0)->f_19A7A & 5) {
+        if (((GlobalC76B0_H *)&g_game_state)->f_19A7A & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     case 2:
     case 3:
-        if (((GlobalC76B0_H *)&D_800c76b0)->f_19A7A & 5) {
+        if (((GlobalC76B0_H *)&g_game_state)->f_19A7A & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     }
@@ -606,9 +606,9 @@ s32 *licker_lab_sense_target_floor(void *arg0) {
 }
 
 s32 *licker_lab_sense_target_alert(void *arg0) {
-    extern GlobalC76B0_u8 D_800c76b0;
+    extern GlobalC76B0_u8 g_game_state;
 
-    if (D_800c76b0.f_19C72 < 0) {
+    if (g_game_state.f_19C72 < 0) {
         return NULL;
     }
     if (*(u8 *)((u8 *)arg0 + 4) == 7) {
@@ -617,30 +617,30 @@ s32 *licker_lab_sense_target_alert(void *arg0) {
     }
     if (*(u16 *)((u8 *)arg0 + 0x2C8) & 1) {
         *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-        return &D_800e1130;
+        return &g_player_actor;
     }
     if (*(u8 *)((u8 *)arg0 + 0xD) < 2) {
         *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
-        return D_800c76b0.f_19D38[*(u8 *)((u8 *)arg0 + 0xD)];
+        return g_game_state.f_19D38[*(u8 *)((u8 *)arg0 + 0xD)];
     }
     switch (em_util_classify_range_4(*(s32 *)((u8 *)arg0 + 0x28C), 0xBB8, 0x1388, 0x1B58)) {
     case 0:
-        if (D_800c76b0.f_19A85 != 0) {
+        if (g_game_state.f_19A85 != 0) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     case 1:
-        if (D_800c76b0.f_19A78 & 0x17) {
+        if (g_game_state.f_19A78 & 0x17) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     case 2:
     case 3:
-        if (((GlobalC76B0_H *)&D_800c76b0)->f_19A7A & 5) {
+        if (((GlobalC76B0_H *)&g_game_state)->f_19A7A & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 2;
-            return &D_800e1130;
+            return &g_player_actor;
         }
         break;
     }
@@ -739,7 +739,7 @@ s32 licker_lab_spawn_damage_fx(void *arg0, Arg1 *arg1, s32 arg2) {
             u8 idx;
             var_s0 -= 1;
             idx = actor_rand_u8() & temp_s5;
-            temp_a3 = &ovl16_D_80167254[var_s2 + idx];
+            temp_a3 = &k_licker_lab_damage_fx_tbl[var_s2 + idx];
             esp_spawn_basic((arg1->f4 << 0x18) | (arg1->f5 << 0x10) | arg1->f6, 0, temp_s4 + (temp_a3->part * 0x178) + 0x38, temp_a3);
         } while (var_s0 != 0);
     }
@@ -776,18 +776,18 @@ void licker_lab_update_spark_fx(void *arg0) {
 
     temp_s3 = (*(s32 *)((s8 *)(arg0) + (0x234)));
     if ((*(u8 *)((s8 *)(arg0) + (0x2CF))) == 0) {
-        ovl16_D_80167530 = (s32) &ovl16_D_80167314;
+        g_licker_lab_spark_fx_cursor = (s32) &k_licker_lab_spark_fx_tbl;
         (*(void (**)(void *))((s8 *)(arg0) + (0x2D8))) = licker_lab_update_spark_fx;
         (*(u8 *)((s8 *)(arg0) + (0x2CF))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2CF))) + 1);
         return;
     }
     do {
-        if (!((*(u16 *)((s8 *)(ovl16_D_80167530) + (0xA))) & 2)) {
-            temp_s0 = temp_s3 + ((*(u16 *)((s8 *)(ovl16_D_80167530) + (8))) * 0x178) + 0x38;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x1000) | 0x06000000, 0, temp_s0, ovl16_D_80167530);
+        if (!((*(u16 *)((s8 *)(g_licker_lab_spark_fx_cursor) + (0xA))) & 2)) {
+            temp_s0 = temp_s3 + ((*(u16 *)((s8 *)(g_licker_lab_spark_fx_cursor) + (8))) * 0x178) + 0x38;
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x1000) | 0x06000000, 0, temp_s0, g_licker_lab_spark_fx_cursor);
         }
-        flags = (*(u16 *)((s8 *)(ovl16_D_80167530) + (0xA)));
-        ovl16_D_80167530 += 0xC;
+        flags = (*(u16 *)((s8 *)(g_licker_lab_spark_fx_cursor) + (0xA)));
+        g_licker_lab_spark_fx_cursor += 0xC;
     } while (flags & 1);
     if ((*(u8 *)((s8 *)(arg0) + (0x2CF))) == 0x10) {
         (*(void (**)(void *))((s8 *)(arg0) + (0x2D8))) = NULL;
@@ -796,7 +796,7 @@ void licker_lab_update_spark_fx(void *arg0) {
 }
 
 void licker_lab_set_height_aim_flags(s32 *arg0, u32 arg1) {
-    extern GlobalC76B0_u14 D_800c76b0;
+    extern GlobalC76B0_u14 g_game_state;
 
     switch (arg1) {
     case 0:
@@ -812,7 +812,7 @@ void licker_lab_set_height_aim_flags(s32 *arg0, u32 arg1) {
         *arg0 = (*arg0 & 0xE3FFFFFF) | 0x0C000000;
         break;
     case 4:
-        if ((u16)(D_800c76b0.f_19C2A - 7) < 2U) {
+        if ((u16)(g_game_state.f_19C2A - 7) < 2U) {
             *arg0 = (*arg0 & 0xE3FFFFFF) | 0x0C000000;
         } else {
             *arg0 = (*arg0 & 0xE3FFFFFF) | 0x04000000;
@@ -838,9 +838,9 @@ s32 licker_lab_avoid_wall_obstacle(Work_u16 *arg0, s16 arg1, s32 arg2) {
     extern void sca_check_actor_collision(void *, s32, s32, s32);
     extern u16 sca_get_box_edge_dir(void *, void *);
     extern void camutil_rotate_vec_y_mtx(s32, s32, SVec8 *, SVec8 *);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    SVec8 vec = ovl16_D_80166fe8;
+    SVec8 vec = k_licker_lab_wall_avoid_vec;
     Vec3 pos;
     void *hit;
 
@@ -848,7 +848,7 @@ s32 licker_lab_avoid_wall_obstacle(Work_u16 *arg0, s16 arg1, s32 arg2) {
     pos.x = arg0->pos.x + vec.x;
     pos.z = arg0->pos.z + vec.z;
     sca_check_actor_collision(&pos, 400, 1 << arg0->f1A2, 0x400);
-    hit = D_800c76b0.f199B8;
+    hit = g_game_state.f199B8;
     if (hit != NULL) {
         if (arg0->f2CC == 0) {
             s32 ang = ((sca_get_box_edge_dir(&arg0->pos, hit) << 10) + 0x800) & 0xFFF;

@@ -35,8 +35,8 @@ typedef struct {
     s16 f10;
 } Obj;
 
-extern s32 D_800eec30[];
-extern f32 D_800f5e30[];
+extern s32 k_gte_rcos_q12_table[];
+extern f32 k_gte_sin_f32_table[];
 
 extern f32 fmath_atanf(f32);
 extern f32 fmath_atan2f(f32, f32);
@@ -49,26 +49,26 @@ s32 gte_sqrt_u32(s32 arg0);
 s32 gte_rcos(s32 arg0) {
     arg0 &= 0xFFF;
     if (arg0 < 0x400) {
-        return D_800eec30[arg0 & 0x3FF];
+        return k_gte_rcos_q12_table[arg0 & 0x3FF];
     } else if (arg0 < 0x800) {
-        return -D_800eec30[0x400 - (arg0 & 0x3FF)];
+        return -k_gte_rcos_q12_table[0x400 - (arg0 & 0x3FF)];
     } else if (arg0 < 0xC00) {
-        return -D_800eec30[arg0 & 0x3FF];
+        return -k_gte_rcos_q12_table[arg0 & 0x3FF];
     } else {
-        return D_800eec30[0x400 - (arg0 & 0x3FF)];
+        return k_gte_rcos_q12_table[0x400 - (arg0 & 0x3FF)];
     }
 }
 
 s32 gte_rsin(s32 arg0) {
     arg0 &= 0xFFF;
     if (arg0 < 0x400) {
-        return D_800eec30[0x400 - (arg0 & 0x3FF)];
+        return k_gte_rcos_q12_table[0x400 - (arg0 & 0x3FF)];
     } else if (arg0 < 0x800) {
-        return D_800eec30[arg0 & 0x3FF];
+        return k_gte_rcos_q12_table[arg0 & 0x3FF];
     } else if (arg0 < 0xC00) {
-        return -D_800eec30[0x400 - (arg0 & 0x3FF)];
+        return -k_gte_rcos_q12_table[0x400 - (arg0 & 0x3FF)];
     } else {
-        return -D_800eec30[arg0 & 0x3FF];
+        return -k_gte_rcos_q12_table[arg0 & 0x3FF];
     }
 }
 
@@ -151,11 +151,11 @@ s32 gte_mtx_get_trans_ptr(s32 arg0) {
 }
 
 f32 gte_sin_f32(s32 arg0) {
-    return D_800f5e30[arg0 & 0xFFF];
+    return k_gte_sin_f32_table[arg0 & 0xFFF];
 }
 
 f32 gte_cos_f32(u16 arg0) {
-    return D_800f5e30[(arg0 + 0x400) & 0xFFF];
+    return k_gte_sin_f32_table[(arg0 + 0x400) & 0xFFF];
 }
 
 void gte_rot_matrix_yxz(SVECTOR *arg0, MATRIX *arg1) {

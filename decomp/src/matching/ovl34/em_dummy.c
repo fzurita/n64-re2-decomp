@@ -59,15 +59,15 @@ typedef struct {
     u8 f26F;
 } Work_u6;
 
-extern s32 D_800e1158;
-extern void (*ovl34_D_801625f0[])(void *, s32, s32);
-extern s32 ovl34_D_80162610;
-extern s32 ovl34_D_80162618;
-extern s32 ovl34_D_80162620;
+extern s32 g_player_pos;
+extern void (*k_dummy_em_main_state_tbl[])(void *, s32, s32);
+extern s32 k_dummy_em_ai_mode_tbl;
+extern s32 k_dummy_em_mode_a_think_tbl;
+extern s32 k_dummy_em_mode_a_exec_tbl;
 extern s32 ovl34_D_80162628_b;
-extern void (*ovl34_D_801628b0[][9])(void *, s32, s32, u8);
-extern s32 ovl34_D_80162b14;
-extern s32 ovl34_D_80162b1c;
+extern void (*k_dummy_em_death_react_tbl[][9])(void *, s32, s32, u8);
+extern s32 k_dummy_em_attack_pl_hit_tbl;
+extern s32 k_dummy_em_pl_dead_tbl;
 
 extern void col_resolve_actor_all();
 extern void col_check_actor_bg();
@@ -80,18 +80,18 @@ void dummy_em_player_hit_dispatch(void *arg0);
 void dummy_em_player_dead_dispatch(void *arg0);
 
 void dummy_em_main(void *arg0) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     s32 pad[2];
     u8 temp_v1;
 
-    blk_path_update_enemy_route(arg0, &D_800e1158, 0, 0);
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+    blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
+    if (!(g_game_state.f19A60 & 0x20000000)) {
         temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x26F)));
         if (temp_v1 & 0x7F) {
             (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) (temp_v1 - 1);
         }
-        ovl34_D_801625f0[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
+        k_dummy_em_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
         col_resolve_actor_all(arg0);
         col_check_actor_bg(arg0, 0x400);
     }
@@ -102,7 +102,7 @@ void dummy_em_unused_noop(void) {
 }
 
 void dummy_em_init(void *arg0) {
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
     s32 pad[2];
 
@@ -127,32 +127,32 @@ void dummy_em_init(void *arg0) {
     (*(s16 *)((s8 *)(arg0) + (0x132))) = 0;
     (*(s32 *)(arg0)) |= 0x0C000000;
     shadow_alloc_slot((unsigned char *)(arg0) + 0x208, 0, 0x02BC0320, 0, (*(s32 *)((s8 *)(arg0) + (0x234))) + 0x4C);
-    D_800c76b0.f18298[(*(u8 *)((s8 *)(arg0) + (8))) - 0x10] = &dummy_em_player_hit_dispatch;
-    D_800c76b0.f18398[(*(u8 *)((s8 *)(arg0) + (8))) - 0x10] = &dummy_em_player_dead_dispatch;
+    g_game_state.f18298[(*(u8 *)((s8 *)(arg0) + (8))) - 0x10] = &dummy_em_player_hit_dispatch;
+    g_game_state.f18398[(*(u8 *)((s8 *)(arg0) + (8))) - 0x10] = &dummy_em_player_dead_dispatch;
     (*(s32 *)(arg0)) |= 4;
 }
 
 void dummy_em_ai_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl34_D_80162610)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
+    ((s32 (*)()) (&k_dummy_em_ai_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
 }
 
 void dummy_em_mode_a_dispatch(Work *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)(Work *)) (&ovl34_D_80162618)[arg0->unk5])(arg0);
-    ((s32 (*)(Work *, s32, s32)) (&ovl34_D_80162620)[arg0->unk5])(arg0, arg1, arg2);
+    ((s32 (*)(Work *)) (&k_dummy_em_mode_a_think_tbl)[arg0->unk5])(arg0);
+    ((s32 (*)(Work *, s32, s32)) (&k_dummy_em_mode_a_exec_tbl)[arg0->unk5])(arg0, arg1, arg2);
 }
 
 void dummy_em_mode_b_dispatch(Work *arg0, s32 arg1, s32 arg2) {
-    extern s32 ovl34_D_80162628;
+    extern s32 k_dummy_em_damage_react_tbl;
 
-    ((s32 (*)(Work *)) (&ovl34_D_80162628)[arg0->unk5])(arg0);
+    ((s32 (*)(Work *)) (&k_dummy_em_damage_react_tbl)[arg0->unk5])(arg0);
     ((s32 (*)(Work *, s32, s32)) (&ovl34_D_80162628_b)[arg0->unk5])(arg0, arg1, arg2);
 }
 
 void dummy_em_turn_init(void *arg0) {
-    extern S_800c76b0_u6 D_800c76b0;
+    extern S_800c76b0_u6 g_game_state;
 
-    actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x320);
+    actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x320);
     *(s8 *)((u8 *)arg0 + 5) = 1;
 }
 
@@ -176,12 +176,12 @@ s32 dummy_em_idle_anim(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void dummy_em_turn_track(s32 arg0) {
-    extern S_800c76b0_u8 D_800c76b0;
+    extern S_800c76b0_u8 g_game_state;
 
     s32 pad[14];
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x5F4);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x338);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0x400);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x5F4);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x338);
+    actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0x400);
 }
 
 void dummy_em_action_01_noop(void) {
@@ -253,9 +253,9 @@ void dummy_em_action_17_noop(void) {
 }
 
 void dummy_em_damage_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern void (*ovl34_D_80162628[][9])(void *, s32, s32);
+    extern void (*k_dummy_em_damage_react_tbl[][9])(void *, s32, s32);
 
-    ovl34_D_80162628[(*(u8 *)((u8 *)arg0 + 5)) - 1][*(u8 *)((u8 *)arg0 + 0x26E)](arg0, arg1, arg2);
+    k_dummy_em_damage_react_tbl[(*(u8 *)((u8 *)arg0 + 5)) - 1][*(u8 *)((u8 *)arg0 + 0x26E)](arg0, arg1, arg2);
 }
 
 void dummy_em_damage_alt_noop(void) {
@@ -268,7 +268,7 @@ void dummy_em_damage_noop(void) {
 
 void dummy_em_death_dispatch(void *arg0, s32 arg1, s32 arg2) {
     u8 temp_a3 = (*(u8 *)((s8 *)(arg0) + (0x26E)));
-    ovl34_D_801628b0[(s32)(*(u8 *)((s8 *)(arg0) + (5))) - 1][temp_a3](arg0, arg1, arg2, temp_a3);
+    k_dummy_em_death_react_tbl[(s32)(*(u8 *)((s8 *)(arg0) + (5))) - 1][temp_a3](arg0, arg1, arg2, temp_a3);
 }
 
 void dummy_em_death_noop(void) {
@@ -276,7 +276,7 @@ void dummy_em_death_noop(void) {
 }
 
 void dummy_em_attack_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl34_D_80162b14)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_dummy_em_attack_pl_hit_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void dummy_em_attack_noop(void) {
@@ -288,11 +288,11 @@ void dummy_em_corpse_noop(void) {
 }
 
 void dummy_em_player_hit_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl34_D_80162b14)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_dummy_em_attack_pl_hit_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void dummy_em_player_hit_stagger(Work_u4 *arg0, s32 arg1, s32 arg2) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     extern void actor_apply_local_vel_xz(Work_u4 *, s32);
     extern s32 skelanim_step_euler_keyframe(Work_u4 *, s32, s32, s32);
@@ -301,7 +301,7 @@ void dummy_em_player_hit_stagger(Work_u4 *arg0, s32 arg1, s32 arg2) {
     case 0:
         ((u8 *)arg0)[6] = 1;
         arg0->f1E8 = (((u8 *)arg0)[5] << 24) + 0x300;
-        D_800c76b0.f19A5C |= 0x40;
+        g_game_state.f19A5C |= 0x40;
         arg0->f25C = 1;
         arg0->f26F |= 0x80;
         if (((u8 *)arg0)[5] == 0) {
@@ -315,7 +315,7 @@ void dummy_em_player_hit_stagger(Work_u4 *arg0, s32 arg1, s32 arg2) {
             arg0->f04 = 0x01000000;
             arg0->f25C = 0;
             arg0->f26F &= ~0x80;
-            D_800c76b0.f19A5C &= ~0x40;
+            g_game_state.f19A5C &= ~0x40;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
@@ -323,7 +323,7 @@ void dummy_em_player_hit_stagger(Work_u4 *arg0, s32 arg1, s32 arg2) {
 }
 
 void dummy_em_player_hit_knockback(Work_u6 *arg0, s32 arg1, s32 arg2) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     extern void actor_apply_local_vel_xz(Work_u6 *, s32);
     extern s32 skelanim_step_euler_keyframe(Work_u6 *, s32, s32, s32);
@@ -334,7 +334,7 @@ void dummy_em_player_hit_knockback(Work_u6 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.b2 = 1;
         arg0->f1E0 = 0x320;
         arg0->f1E4 = 0;
-        D_800c76b0.f19A5C |= 0x40;
+        g_game_state.f19A5C |= 0x40;
         arg0->f25C = 1;
         arg0->f26F |= 0x80;
     case 1:
@@ -358,12 +358,12 @@ void dummy_em_player_hit_knockback(Work_u6 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.w = 0x01000000;
         arg0->f25C = 1;
         arg0->f26F &= ~0x80;
-        D_800c76b0.f19A5C &= ~0x40;
+        g_game_state.f19A5C &= ~0x40;
         break;
     }
     actor_apply_local_vel_xz(arg0, 0x800);
 }
 
 void dummy_em_player_dead_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl34_D_80162b1c)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_dummy_em_pl_dead_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }

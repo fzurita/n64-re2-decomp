@@ -229,25 +229,25 @@ typedef struct {
     s16 h;
 } Rect_47bf8;
 
-extern s32 D_80139a64;
-extern s16 D_80139a78;
-extern u16 D_800efc50;
-extern u16 D_800efc52;
-extern f32 D_800efc54;
-extern f32 D_800efc58;
-extern S_131550 D_80131550;
-extern s32 D_800efd94;
-extern s32 D_800efda4;
-extern u16 D_800efd90;
-extern s32 D_800efd98;
-extern f32 D_801127f8;
-extern f32 D_801127fc;
-extern Gfx D_800dd4c0[];
-extern Gfx D_800efec8[];
-extern Gfx D_800eff40[];
-extern u16 D_800effa0;
-extern s32 D_80139aa0;
-extern s32 D_800b8934;
+extern s32 g_gte_trans_vec;
+extern s16 g_gte_screen_z;
+extern u16 g_gfx_cam_proj_h_x;
+extern u16 g_gfx_cam_proj_h_y;
+extern f32 g_gfx_cam_z_proj_a;
+extern f32 g_gfx_cam_z_proj_b;
+extern S_131550 g_gfx_camera_state;
+extern s32 g_prim2d_cached_rgba_tag;
+extern s32 g_prim2d_cached_draw_mode;
+extern u16 g_prim2d_pipe_synced;
+extern s32 g_prim2d_cached_tex_fmt;
+extern f32 g_main_screen_scale_x;
+extern f32 g_main_screen_scale_y;
+extern Gfx g_gfx_prim2d_dl_limit[];
+extern Gfx k_prim2d_dl_setup_zbuf_full[];
+extern Gfx k_prim2d_dl_setup_zbuf_fast[];
+extern u16 g_prim2d_cur_z_depth;
+extern s32 g_prim2d_ident_mtx;
+extern s32 k_tag_tim;
 
 extern s32 gte_sqrt_u32(s32);
 extern void guMtxIdent(void *);
@@ -258,9 +258,9 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3);
 Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1);
 
 void gte_set_rot_matrix(u16 *arg0) {
-    extern u16 D_80139a50[];
+    extern u16 g_gte_rot_matrix[];
 
-    u16 *dst = D_80139a50;
+    u16 *dst = g_gte_rot_matrix;
     u16 *src = arg0;
     s32 i;
     for (i = 2; i != -1; i--) {
@@ -281,7 +281,7 @@ void gte_set_trans_matrix(s32 arg0) {
     s32 temp_v0;
     s32 var_v1;
 
-    var_a1 = &D_80139a64;
+    var_a1 = &g_gte_trans_vec;
     var_v1 = 2;
     var_a0 = arg0 + 0x14;
     do {
@@ -294,11 +294,11 @@ void gte_set_trans_matrix(s32 arg0) {
 }
 
 void gte_rot_trans_pers(void *arg0_) {
-    extern SVECTOR D_80139a70;
-    extern SVECTOR D_80139a80;
+    extern SVECTOR g_gte_input_vec;
+    extern SVECTOR g_gte_sxy0;
     extern s32 gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
-    extern MATRIX D_80139a50;
+    extern MATRIX g_gte_rot_matrix;
 
     SVECTOR *arg0 = arg0_;
 
@@ -308,138 +308,138 @@ void gte_rot_trans_pers(void *arg0_) {
     f32 fz;
     f32 z;
 
-    D_80139a70 = *arg0;
-    gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sv);
-    sv.vx += D_80139a50.t[0];
-    sv.vy += D_80139a50.t[1];
-    sv.vz += D_80139a50.t[2];
+    g_gte_input_vec = *arg0;
+    gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sv);
+    sv.vx += g_gte_rot_matrix.t[0];
+    sv.vy += g_gte_rot_matrix.t[1];
+    sv.vz += g_gte_rot_matrix.t[2];
     if (sv.vz == 0) {
         sv.vz++;
     }
-    sx = (sv.vx * D_800efc50) / sv.vz;
-    sy = (sv.vy * D_800efc52) / sv.vz;
-    D_80139a80.vz = sv.vz;
+    sx = (sv.vx * g_gfx_cam_proj_h_x) / sv.vz;
+    sy = (sv.vy * g_gfx_cam_proj_h_y) / sv.vz;
+    g_gte_sxy0.vz = sv.vz;
     fz = (f32)(-sv.vz);
-    z = (fz * D_800efc54 + D_800efc58) / -fz;
-    D_80139a80.vx = sx + 160;
-    D_80139a80.vy = sy + 120;
-    D_80139a78 = (fz < -250.0f) ? (s16)(z * 16352.0f + 16352.0f) : -1;
+    z = (fz * g_gfx_cam_z_proj_a + g_gfx_cam_z_proj_b) / -fz;
+    g_gte_sxy0.vx = sx + 160;
+    g_gte_sxy0.vy = sy + 120;
+    g_gte_screen_z = (fz < -250.0f) ? (s16)(z * 16352.0f + 16352.0f) : -1;
 }
 
 void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
-    extern Mat42 D_80139a50;
+    extern Mat42 g_gte_rot_matrix;
     extern s32 gte_apply_matrix_sv_asm(void *, void *, void *);
 
-    extern SVec4 D_80139a70;
-    extern SVec4 D_80139a80;
-    extern SVec4 D_80139a88;
-    extern SVec4 D_80139a90;
+    extern SVec4 g_gte_input_vec;
+    extern SVec4 g_gte_sxy0;
+    extern SVec4 g_gte_sxy1;
+    extern SVec4 g_gte_sxy2;
 
     SVec4 sp10;
 
     {
         s32 qx, qy;
-        D_80139a70 = *arg2;
-        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
-        sp10.x += D_80139a50.tx;
-        sp10.y += D_80139a50.ty;
-        sp10.z += D_80139a50.tz;
+        g_gte_input_vec = *arg2;
+        gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
+        sp10.x += g_gte_rot_matrix.tx;
+        sp10.y += g_gte_rot_matrix.ty;
+        sp10.z += g_gte_rot_matrix.tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
-        qx = (s32)(sp10.x * D_800efc50) / sp10.z;
-        qy = (s32)(sp10.y * D_800efc52) / sp10.z;
-        D_80139a90.z = sp10.z;
+        qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
+        qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
+        g_gte_sxy2.z = sp10.z;
         qx += 0xA0;
-        D_80139a90.x = qx;
+        g_gte_sxy2.x = qx;
         qy += 0x78;
-        D_80139a90.y = qy;
+        g_gte_sxy2.y = qy;
     }
 
     {
         s32 qx, qy;
-        D_80139a70 = *arg1;
-        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
-        sp10.x += D_80139a50.tx;
-        sp10.y += D_80139a50.ty;
-        sp10.z += D_80139a50.tz;
+        g_gte_input_vec = *arg1;
+        gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
+        sp10.x += g_gte_rot_matrix.tx;
+        sp10.y += g_gte_rot_matrix.ty;
+        sp10.z += g_gte_rot_matrix.tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
-        qx = (s32)(sp10.x * D_800efc50) / sp10.z;
-        qy = (s32)(sp10.y * D_800efc52) / sp10.z;
-        D_80139a88.z = sp10.z;
+        qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
+        qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
+        g_gte_sxy1.z = sp10.z;
         qx += 0xA0;
-        D_80139a88.x = qx;
+        g_gte_sxy1.x = qx;
         qy += 0x78;
-        D_80139a88.y = qy;
+        g_gte_sxy1.y = qy;
     }
 
     {
         s32 qx, qy;
-        D_80139a70 = *arg0;
-        gte_apply_matrix_sv_asm(&D_80139a50, &D_80139a70, &sp10);
-        sp10.x += D_80139a50.tx;
-        sp10.y += D_80139a50.ty;
-        sp10.z += D_80139a50.tz;
+        g_gte_input_vec = *arg0;
+        gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
+        sp10.x += g_gte_rot_matrix.tx;
+        sp10.y += g_gte_rot_matrix.ty;
+        sp10.z += g_gte_rot_matrix.tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
-        qx = (s32)(sp10.x * D_800efc50) / sp10.z;
-        qy = (s32)(sp10.y * D_800efc52) / sp10.z;
-        D_80139a80.z = sp10.z;
+        qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
+        qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
+        g_gte_sxy0.z = sp10.z;
         qx += 0xA0;
-        D_80139a80.x = qx;
+        g_gte_sxy0.x = qx;
         qy += 0x78;
-        D_80139a80.y = qy;
+        g_gte_sxy0.y = qy;
     }
 }
 
 void gte_read_sxy_svector(void *arg0) {
-    extern s16 D_80139a80;
+    extern s16 g_gte_sxy0;
 
-    (*(u16 *)(arg0)) = (u16) (*(s16 *)(&D_80139a80));
-    (*(u16 *)((s8 *)(arg0) + (2))) = (u16) (*(u16 *)((s8 *)(&D_80139a80) + (2)));
-    (*(u16 *)((s8 *)(arg0) + (4))) = (u16) (*(u16 *)((s8 *)(&D_80139a80) + (4)));
+    (*(u16 *)(arg0)) = (u16) (*(s16 *)(&g_gte_sxy0));
+    (*(u16 *)((s8 *)(arg0) + (2))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
+    (*(u16 *)((s8 *)(arg0) + (4))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (4)));
 }
 
 s32 gte_calc_cam_dist(s32 *arg0) {
-    extern S_139a70 D_80139a70;
+    extern S_139a70 g_gte_input_vec;
 
-    s32 dx = D_80139a70.x - D_80131550.x;
-    s32 dy = D_80139a70.y - D_80131550.y;
-    s32 dz = D_80139a70.z - D_80131550.z;
+    s32 dx = g_gte_input_vec.x - g_gfx_camera_state.x;
+    s32 dy = g_gte_input_vec.y - g_gfx_camera_state.y;
+    s32 dz = g_gte_input_vec.z - g_gfx_camera_state.z;
     s32 r = gte_sqrt_u32(dx * dx + dy * dy + dz * dz);
     *arg0 = r;
     return r;
 }
 
 void gte_read_sxy_packed(s32 *arg0) {
-    extern s16 D_80139a80;
+    extern s16 g_gte_sxy0;
 
-    *arg0 = ((*(s16 *)(&D_80139a80)) << 0x10) | (*(u16 *)((s8 *)(&D_80139a80) + (2)));
+    *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
 }
 
 void gte_read_sxy_vector(void *arg0) {
-    extern s16 D_80139a80;
+    extern s16 g_gte_sxy0;
 
-    (*(s32 *)(arg0)) = (s32) (*(s16 *)(&D_80139a80));
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s16 *)((s8 *)(&D_80139a80) + (2)));
-    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(s16 *)((s8 *)(&D_80139a80) + (4)));
+    (*(s32 *)(arg0)) = (s32) (*(s16 *)(&g_gte_sxy0));
+    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (2)));
+    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (4)));
 }
 
 void gte_read_sxy3_packed(s32 *arg0, s32 *arg1, s32 *arg2) {
-    extern s16 D_80139a80;
-    extern s16 D_80139a88;
-    extern s16 D_80139a90;
+    extern s16 g_gte_sxy0;
+    extern s16 g_gte_sxy1;
+    extern s16 g_gte_sxy2;
 
-    *arg0 = ((*(s16 *)(&D_80139a80)) << 0x10) | (*(u16 *)((s8 *)(&D_80139a80) + (2)));
-    *arg1 = ((*(s16 *)(&D_80139a88)) << 0x10) | (*(u16 *)((s8 *)(&D_80139a88) + (2)));
-    *arg2 = ((*(s16 *)(&D_80139a90)) << 0x10) | (*(u16 *)((s8 *)(&D_80139a90) + (2)));
+    *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
+    *arg1 = ((*(s16 *)(&g_gte_sxy1)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy1) + (2)));
+    *arg2 = ((*(s16 *)(&g_gte_sxy2)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy2) + (2)));
 }
 
 s16 gte_read_screen_z(void) {
-    return D_80139a78;
+    return g_gte_screen_z;
 }
 
 s16 gte_project_tri_packed(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5, s32 *arg6) {
@@ -449,8 +449,8 @@ s16 gte_project_tri_packed(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg
     gte_read_sxy_packed(arg4);
     gte_rot_trans_pers(arg2);
     gte_read_sxy_packed(arg5);
-    *arg6 = (s32) D_80139a78;
-    return D_80139a78;
+    *arg6 = (s32) g_gte_screen_z;
+    return g_gte_screen_z;
 }
 
 s16 gte_project_quad_packed(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8) {
@@ -462,32 +462,32 @@ s16 gte_project_quad_packed(void *arg0, void *arg1, void *arg2, void *arg3, s32 
     gte_read_sxy_packed(arg6);
     gte_rot_trans_pers(arg3);
     gte_read_sxy_packed(arg7);
-    *arg8 = (s32) D_80139a78;
-    return D_80139a78;
+    *arg8 = (s32) g_gte_screen_z;
+    return g_gte_screen_z;
 }
 
 void prim_reset_rdp_cache(void) {
-    extern s32 D_800efd9c;
-    extern s32 D_800efda0;
+    extern s32 g_prim2d_cached_tile_key;
+    extern s32 g_prim2d_cached_tlut_addr;
 
-    D_800efd94 = -1;
-    D_800efda0 = 0;
-    D_800efd9c = 0;
-    D_800efda4 = -1;
+    g_prim2d_cached_rgba_tag = -1;
+    g_prim2d_cached_tlut_addr = 0;
+    g_prim2d_cached_tile_key = 0;
+    g_prim2d_cached_draw_mode = -1;
 }
 
 s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
-    extern s32 D_800efd9c;
-    extern s32 D_800efda0;
+    extern s32 g_prim2d_cached_tile_key;
+    extern s32 g_prim2d_cached_tlut_addr;
 
     S_item *q;
     S_item *saved;
     S_tex *tex;
     s32 key;
 
-    D_800efd94 = -1;
-    D_800efda0 = 0;
-    D_800efd9c = 0;
+    g_prim2d_cached_rgba_tag = -1;
+    g_prim2d_cached_tlut_addr = 0;
+    g_prim2d_cached_tile_key = 0;
     saved = arg1;
     for (q = arg1; arg1 != arg2; arg1++, q = arg1) {
         tex = arg1->f24;
@@ -501,9 +501,9 @@ s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
             }
         }
     }
-    D_800efd94 = -1;
-    D_800efda0 = 0;
-    D_800efd9c = 0;
+    g_prim2d_cached_rgba_tag = -1;
+    g_prim2d_cached_tlut_addr = 0;
+    g_prim2d_cached_tile_key = 0;
     arg1 = saved;
     for (q = arg1; arg1 != arg2; arg1++, q = arg1) {
         tex = arg1->f24;
@@ -521,12 +521,12 @@ s32 prim_draw_ft4_batch_sorted(s32 arg0, S_item *arg1, S_item *arg2) {
 }
 
 s32 prim_draw_sprt_list(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 D_800efd9c;
-    extern s32 D_800efda0;
+    extern s32 g_prim2d_cached_tile_key;
+    extern s32 g_prim2d_cached_tlut_addr;
 
-    D_800efd94 = -1;
-    D_800efda0 = 0;
-    D_800efd9c = 0;
+    g_prim2d_cached_rgba_tag = -1;
+    g_prim2d_cached_tlut_addr = 0;
+    g_prim2d_cached_tile_key = 0;
     while (arg1 != arg2) {
         arg0 = prim_draw_sprt(arg0, arg1, 0, 0);
         arg1 += 0x14;
@@ -535,10 +535,10 @@ s32 prim_draw_sprt_list(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 prim_draw_sprt8_list(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 D_800efd9c;
+    extern s32 g_prim2d_cached_tile_key;
 
-    D_800efd94 = -1;
-    D_800efd9c = 0;
+    g_prim2d_cached_rgba_tag = -1;
+    g_prim2d_cached_tile_key = 0;
     while (arg1 != arg2) {
         arg0 = prim_draw_sprt8(arg0, arg1);
         arg1 += 0x10;
@@ -557,11 +557,11 @@ s32 prim_draw_sprt8(s32 arg0, S43930 *arg1) {
 
 #define EMIT(gdl, a, b) { Gfx *_g = (gdl)++; _g->w0 = (a); _g->w1 = (b); }
 Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
-    extern u32 D_800efd9c;
-    extern u32 D_800efda0;
+    extern u32 g_prim2d_cached_tile_key;
+    extern u32 g_prim2d_cached_tlut_addr;
 
-    extern Gfx D_800efdf0[];
-    extern Gfx D_800efe68[];
+    extern Gfx k_prim2d_dl_setup_full[];
+    extern Gfx k_prim2d_dl_setup_fast[];
 
     u16 cur_y = 0;
     u16 h;
@@ -579,7 +579,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
     f32 sy;
     Tex43988 *tex;
 
-    D_800efd90 = 0;
+    g_prim2d_pipe_synced = 0;
     v = spr->v;
     w = arg2;
     if (w == 0) {
@@ -637,23 +637,23 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
         }
 
         x1 = x + spr->w;
-        if (D_800efd94 == -1 || D_800efda4 != 1) {
-            if (D_800efd90 == 0) {
+        if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
+            if (g_prim2d_pipe_synced == 0) {
                 EMIT(gdl, 0xE7000000, 0);
-                D_800efd90 = 1;
+                g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, 0xDE000000, (u32)D_800efdf0);
+            EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
             EMIT(gdl, 0xD7000002, 0x80008000);
-            D_800efda4 = 1;
+            g_prim2d_cached_draw_mode = 1;
         } else {
-            if (D_800efd90 == 0) {
+            if (g_prim2d_pipe_synced == 0) {
                 EMIT(gdl, 0xE7000000, 0);
-                D_800efd90 = 1;
+                g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, 0xDE000000, (u32)D_800efe68);
+            EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
         }
 
-        if (D_800efd94 != spr->tag.word || D_800efd98 != tex->fmt) {
+        if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
             switch (spr->tag.c.mode) {
                 case 3:
                     EMIT(gdl, 0xE200001C, 0x0F0A4000);
@@ -686,8 +686,8 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
                     break;
                 }
             }
-            D_800efd94 = spr->tag.word;
-            D_800efd98 = tex->fmt;
+            g_prim2d_cached_rgba_tag = spr->tag.word;
+            g_prim2d_cached_tex_fmt = tex->fmt;
         }
 
         for (;;) {
@@ -708,7 +708,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
 
             if (tex->fmt == 1) {
                 u32 addr = tex->img + u + tex->pitch * v;
-                if (D_800efd9c != (addr | ((u32)tile_w << 16))) {
+                if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
                     EMIT(gdl, 0xFD480000 | ((tex->pitch - 1) & 0xFFF), addr);
                     EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
                     EMIT(gdl, 0xE6000000, 0);
@@ -717,18 +717,18 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
                     EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x00080200);
                     EMIT(gdl, 0xF2000000, ((((tile_w - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
                 }
-                if (D_800efda0 != tex->tlut + spr->tlut_off) {
+                if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
                     EMIT(gdl, 0xFD100000, tex->tlut + spr->tlut_off);
                     EMIT(gdl, 0xE8000000, 0);
                     EMIT(gdl, 0xF5000100, 0x07000000);
                     EMIT(gdl, 0xE6000000, 0);
                     EMIT(gdl, 0xF0000000, 0x073FC000);
                     EMIT(gdl, 0xE7000000, 0);
-                    D_800efda0 = tex->tlut + spr->tlut_off;
+                    g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
                 }
             } else if (tex->fmt == 0) {
                 u32 addr = tex->img + ((u32)u >> 1) + (tex->pitch >> 1) * v;
-                if (D_800efd9c != (addr | ((u32)tile_w << 16))) {
+                if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
                     EMIT(gdl, 0xFD480000 | (((tex->pitch >> 1) - 1) & 0xFFF), addr);
                     EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
                     EMIT(gdl, 0xE6000000, 0);
@@ -737,28 +737,28 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
                     EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5400000, 0x00F80200);
                     EMIT(gdl, 0xF2000000, ((((tile_w - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
                 }
-                if (D_800efda0 != tex->tlut + spr->tlut_off) {
+                if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
                     EMIT(gdl, 0xFD100000, tex->tlut + spr->tlut_off);
                     EMIT(gdl, 0xE8000000, 0);
                     EMIT(gdl, 0xF50001F0, 0x07000000);
                     EMIT(gdl, 0xE6000000, 0);
                     EMIT(gdl, 0xF0000000, 0x0703C000);
                     EMIT(gdl, 0xE7000000, 0);
-                    D_800efda0 = tex->tlut + spr->tlut_off;
+                    g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
                 }
             }
 
-            sx0 = (u32)((f32)x * D_801127f8);
-            sx1 = (u32)((f32)x1 * D_801127f8);
-            sy0 = (u32)((f32)y * D_801127fc);
-            sy1 = (u32)((f32)y1 * D_801127fc);
+            sx0 = (u32)((f32)x * g_main_screen_scale_x);
+            sx1 = (u32)((f32)x1 * g_main_screen_scale_x);
+            sy0 = (u32)((f32)y * g_main_screen_scale_y);
+            sy1 = (u32)((f32)y1 * g_main_screen_scale_y);
 
             if (spr->w != 0 && spr->h != 0 && sy0 != sy1) {
                 EMIT(gdl, 0xE4000000 | (((sx1 * 4) & 0xFFC) << 12) | ((sy1 * 4) & 0xFFF),
                           (((sx0 * 4) & 0xFFC) << 12) | ((sy0 * 4) & 0xFFF));
                 EMIT(gdl, 0xE1000000, (u32)u_rem << 21);
                 EMIT(gdl, 0xF1000000,
-                     ((u32)(((f64)sx * 1024.0) / (f64)D_801127f8) << 16) |
+                     ((u32)(((f64)sx * 1024.0) / (f64)g_main_screen_scale_x) << 16) |
                      ((u32)((f64)((f32)tile_h / (f32)(sy1 - sy0)) * 1024.0) & 0xFFFF));
             }
             v += tile_h;
@@ -770,11 +770,11 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
 
 #define GBI(dl, a, b) { Gfx *_g = (dl)++; _g->w0 = (a); _g->w1 = (b); }
 Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
-    extern u32 D_800efd9c;
-    extern u32 D_800efda0;
+    extern u32 g_prim2d_cached_tile_key;
+    extern u32 g_prim2d_cached_tlut_addr;
 
-    extern Gfx D_800efdf0[];
-    extern Gfx D_800efe68[];
+    extern Gfx k_prim2d_dl_setup_full[];
+    extern Gfx k_prim2d_dl_setup_fast[];
 
     Tex44 *tex;
     s16 sx0, sx1, sy0, sy1;
@@ -785,12 +785,12 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
     s32 u_rem;
     s32 load_w;
 
-    if (dl > D_800dd4c0) {
+    if (dl > g_gfx_prim2d_dl_limit) {
         return dl;
     }
 
     tex = arg1->tex;
-    D_800efd90 = 0;
+    g_prim2d_pipe_synced = 0;
     arg1->f_22 = 0;
     slices = 1;
 
@@ -814,10 +814,10 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
         return dl;
     }
 
-    sx0 = (s32)(sx0 * D_801127f8);
-    sx1 = (s32)(sx1 * D_801127f8);
-    sy0 = (s32)(sy0 * D_801127fc);
-    sy1 = (s32)(sy1 * D_801127fc);
+    sx0 = (s32)(sx0 * g_main_screen_scale_x);
+    sx1 = (s32)(sx1 * g_main_screen_scale_x);
+    sy0 = (s32)(sy0 * g_main_screen_scale_y);
+    sy1 = (s32)(sy1 * g_main_screen_scale_y);
     sw = sx1 - sx0;
     sh = sy1 - sy0;
     tu = arg1->u0;
@@ -853,27 +853,27 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
         slices = 2;
     }
 
-    if (D_800efd94 == -1 || D_800efda4 != 1) {
-        if (D_800efd90 == 0) {
+    if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
+        if (g_prim2d_pipe_synced == 0) {
             GBI(dl, 0xE7000000, 0);
-            D_800efd90 = 1;
+            g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, 0xDE000000, (u32)D_800efdf0);
+        GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
         GBI(dl, 0xD7000002, 0x80008000);
-        D_800efda4 = 1;
+        g_prim2d_cached_draw_mode = 1;
     } else {
-        if (D_800efd90 == 0) {
+        if (g_prim2d_pipe_synced == 0) {
             GBI(dl, 0xE7000000, 0);
-            D_800efd90 = 1;
+            g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, 0xDE000000, (u32)D_800efe68);
+        GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
     }
 
-    if ((u32)D_800efd94 != arg1->u.rgba || (u32)D_800efd98 != tex->f_0.w) {
+    if ((u32)g_prim2d_cached_rgba_tag != arg1->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {
         u8 mode;
-        if (D_800efd90 == 0) {
+        if (g_prim2d_pipe_synced == 0) {
             GBI(dl, 0xE7000000, 0);
-            D_800efd90 = 1;
+            g_prim2d_pipe_synced = 1;
         }
         mode = arg1->u.c.a;
         switch (mode & 0xF) {
@@ -931,14 +931,14 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
             }
             break;
         }
-        D_800efd94 = arg1->u.rgba;
-        D_800efd98 = tex->f_0.w;
+        g_prim2d_cached_rgba_tag = arg1->u.rgba;
+        g_prim2d_cached_tex_fmt = tex->f_0.w;
     }
 
     if (!((tex->f_0.w != 0 && !(arg1->u.c.a & 0x10)) || (arg1->u.c.a & 0x20))) {
         u32 pal = tex->f_18 + arg1->f_A;
-        if (D_800efda0 != pal) {
-            D_800efda0 = pal;
+        if (g_prim2d_cached_tlut_addr != pal) {
+            g_prim2d_cached_tlut_addr = pal;
             GBI(dl, 0xFD100000, pal);
             GBI(dl, 0xE8000000, 0);
             GBI(dl, 0xF5000100, 0x07000000);
@@ -947,7 +947,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
             GBI(dl, 0xE7000000, 0);
         }
     } else {
-        D_800efda0 = (u32)-1;
+        g_prim2d_cached_tlut_addr = (u32)-1;
         GBI(dl, 0xE3001001, 0);
     }
 
@@ -957,7 +957,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
             if (slices == 0) {
                 break;
             }
-            if (dl > D_800dd4c0) {
+            if (dl > g_gfx_prim2d_dl_limit) {
                 return dl;
             }
             img = tex->f_14 + (tu >> 1) + (tex->f_4 >> 1) * tv;
@@ -980,7 +980,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
                 GBI(dl, 0xF5800000 | (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9), 0x00080200);
                 GBI(dl, 0xF2000000, ((((load_w - 1) << 2) & 0xFFF) << 12) | (((th - 1) << 2) & 0xFFF));
             }
-            D_800efd9c = img;
+            g_prim2d_cached_tile_key = img;
             if (sw != 0 && sh != 0) {
                 f64 k1024 = 1024.0;
                 GBI(dl, 0xEE000000, (arg1->f_1A << 16) | 1);
@@ -1002,13 +1002,13 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
 }
 
 Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
-    extern u32 D_800efd9c;
-    extern u32 D_800efda0;
+    extern u32 g_prim2d_cached_tile_key;
+    extern u32 g_prim2d_cached_tlut_addr;
 
-    extern Gfx D_800efdf0[];
-    extern Gfx D_800efe68[];
+    extern Gfx k_prim2d_dl_setup_full[];
+    extern Gfx k_prim2d_dl_setup_fast[];
 
-    extern u8 D_800efda8[];
+    extern u8 k_prim2d_quad_vtx_template[];
 
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
     s16 u0, v0;
@@ -1024,11 +1024,11 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
     s16 cur_v;
     u16 v_off0, v_off1;
 
-    if (dl > D_800dd4c0) {
+    if (dl > g_gfx_prim2d_dl_limit) {
         return dl;
     }
 
-    D_800efd90 = 0;
+    g_prim2d_pipe_synced = 0;
     y0 = arg1->y0;
     x0 = arg1->x0;
     x1 = arg1->x1;
@@ -1078,7 +1078,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
         y0 = y3 + 1;
     }
 
-    scale_y = (D_801127fc * (f32)dy) / (f32)th;
+    scale_y = (g_main_screen_scale_y * (f32)dy) / (f32)th;
 
     if (tex->f_0 == 1) {
         u_rem = u0 & 7;
@@ -1100,41 +1100,41 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
         }
     }
 
-    sy0 = (u16)(y0 * D_801127fc);
-    sy1 = (u16)(y1 * D_801127fc);
-    sy2 = (u16)(y2 * D_801127fc);
-    sy3 = (u16)(y3 * D_801127fc);
-    sx0 = (u16)(x0 * D_801127f8);
-    sx1 = (u16)(x1 * D_801127f8);
-    sx2 = (u16)(x2 * D_801127f8);
-    sx3 = (u16)(x3 * D_801127f8);
+    sy0 = (u16)(y0 * g_main_screen_scale_y);
+    sy1 = (u16)(y1 * g_main_screen_scale_y);
+    sy2 = (u16)(y2 * g_main_screen_scale_y);
+    sy3 = (u16)(y3 * g_main_screen_scale_y);
+    sx0 = (u16)(x0 * g_main_screen_scale_x);
+    sx1 = (u16)(x1 * g_main_screen_scale_x);
+    sx2 = (u16)(x2 * g_main_screen_scale_x);
+    sx3 = (u16)(x3 * g_main_screen_scale_x);
 
     cur_v = 0;
     v_off0 = 0;
     v_off1 = strip_h;
 
-    if (D_800efd90 == 0) {
+    if (g_prim2d_pipe_synced == 0) {
         GBI(dl, 0xE7000000, 0);
-        D_800efd90 = 1;
+        g_prim2d_pipe_synced = 1;
     }
 
-    if (D_800efd94 == -1 || D_800efda4 != 1) {
+    if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         if (arg2 != 0) {
-            GBI(dl, 0xDE000000, (u32)D_800efec8);
+            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_zbuf_full);
         } else {
-            GBI(dl, 0xDE000000, (u32)D_800efdf0);
+            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
         }
         GBI(dl, 0xD7000002, 0x80008000);
-        D_800efda4 = 1;
+        g_prim2d_cached_draw_mode = 1;
     } else {
         if (arg2 != 0) {
-            GBI(dl, 0xDE000000, (u32)D_800eff40);
+            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_zbuf_fast);
         } else {
-            GBI(dl, 0xDE000000, (u32)D_800efe68);
+            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
         }
     }
 
-    if ((u32)D_800efd94 != arg1->u.rgba || (u32)D_800efd98 != tex->f_0) {
+    if ((u32)g_prim2d_cached_rgba_tag != arg1->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0) {
         GBI(dl, 0xE7000000, 0);
         switch (arg1->u.c.a) {
         case 0:
@@ -1196,8 +1196,8 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
             GBI(dl, 0xFC119623, 0xFF2FFFFF);
             break;
         }
-        D_800efd94 = arg1->u.rgba;
-        D_800efd98 = tex->f_0;
+        g_prim2d_cached_rgba_tag = arg1->u.rgba;
+        g_prim2d_cached_tex_fmt = tex->f_0;
     }
 
     {
@@ -1208,7 +1208,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
             if (cur_v >= th_i) {
                 break;
             }
-            if (dl > D_800dd4c0) {
+            if (dl > g_gfx_prim2d_dl_limit) {
                 return dl;
             }
             if (v_off0 != 0) {
@@ -1236,12 +1236,12 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
                 u32 addr = tex->f_14 + u0 + tex->f_4 * v0;
                 u_shift = (u_rem + addr) & 7;
                 addr &= ~7;
-                if (D_800efd9c != (addr | ((u32)load_w << 16))) {
+                if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
                     u32 line = ((((load_w) + 7) >> 3) & 0x1FF) << 9;
                     u32 lrs, lrt, lrt7;
                     GBI(dl, 0xFD480000 | ((tex->f_4 - 1) & 0xFFF), addr);
                     GBI(dl, 0xF5480000 | line, 0x07080200);
-                    D_800efd9c = addr | ((u32)load_w << 16);
+                    g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
                     GBI(dl, 0xE6000000, 0);
                     lrs = (((load_w - 1) << 2) & 0xFFF) << 12;
                     lrt = ((strip_h - 1) << 2) & 0xFFF;
@@ -1252,25 +1252,25 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
                     GBI(dl, 0xF2000000,
                         ((((load_w - 1) << 2) & 0xFFF) << 12) | lrt);
                 }
-                if (D_800efda0 != tex->f_18 + arg1->f_A) {
+                if (g_prim2d_cached_tlut_addr != tex->f_18 + arg1->f_A) {
                     GBI(dl, 0xFD100000, tex->f_18 + arg1->f_A);
                     GBI(dl, 0xE8000000, 0);
                     GBI(dl, 0xF5000100, 0x07000000);
                     GBI(dl, 0xE6000000, 0);
                     GBI(dl, 0xF0000000, 0x073FC000);
                     GBI(dl, 0xE7000000, 0);
-                    D_800efda0 = tex->f_18 + arg1->f_A;
+                    g_prim2d_cached_tlut_addr = tex->f_18 + arg1->f_A;
                 }
             } else if (tex->f_0 == 0) {
                 u32 addr = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
                 u_shift = u_rem + ((addr & 7) << 1);
                 addr &= ~7;
-                if (D_800efd9c != (addr | ((u32)load_w << 16))) {
+                if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
                     u32 line = (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9);
                     u32 lrs, lrt, lrt7;
                     GBI(dl, 0xFD480000 | (((tex->f_4 >> 1) - 1) & 0xFFF), addr);
                     GBI(dl, 0xF5480000 | line, 0x07080200);
-                    D_800efd9c = addr | ((u32)load_w << 16);
+                    g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
                     GBI(dl, 0xE6000000, 0);
                     lrs = (((load_w - 1) << 1) & 0xFFF) << 12;
                     lrt = ((strip_h - 1) << 2) & 0xFFF;
@@ -1281,26 +1281,26 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
                     GBI(dl, 0xF2000000,
                         ((((load_w - 1) << 2) & 0xFFF) << 12) | lrt);
                 }
-                if (D_800efda0 != tex->f_18 + arg1->f_A) {
+                if (g_prim2d_cached_tlut_addr != tex->f_18 + arg1->f_A) {
                     GBI(dl, 0xFD100000, tex->f_18 + arg1->f_A);
                     GBI(dl, 0xE8000000, 0);
                     GBI(dl, 0xF50001F0, 0x07000000);
                     GBI(dl, 0xE6000000, 0);
                     GBI(dl, 0xF0000000, 0x0703C000);
                     GBI(dl, 0xE7000000, 0);
-                    D_800efda0 = tex->f_18 + arg1->f_A;
+                    g_prim2d_cached_tlut_addr = tex->f_18 + arg1->f_A;
                 }
             } else if ((tex->f_0 & 0xFF) == 0xFF) {
                 u32 raw = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
                 u32 addr;
                 GBI(dl, 0xE3001001, 0);
-                D_800efda0 = (u32)-1;
+                g_prim2d_cached_tlut_addr = (u32)-1;
                 u_shift = u_rem + ((raw & 7) << 1);
                 addr = raw & ~7;
-                if (D_800efd9c != (addr | ((u32)load_w << 16))) {
+                if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
                     u32 line = (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9);
                     u32 lrs, lrt, lrt7;
-                    D_800efd9c = addr | ((u32)load_w << 16);
+                    g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
                     GBI(dl, 0xFD880000 | (((tex->f_4 >> 1) - 1) & 0xFFF), addr);
                     lrs = (((load_w - 1) << 1) & 0xFFF) << 12;
                     lrt = ((strip_h - 1) << 2) & 0xFFF;
@@ -1315,7 +1315,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
                 }
             }
 
-            GBI(dl, 0x01004008, (u32)D_800efda8);
+            GBI(dl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
             py0 <<= 2;
             py1 <<= 2;
             py2 <<= 2;
@@ -1345,14 +1345,14 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, Spr44_u2 *arg1, u8 arg2) {
     return dl;
 }
 
-#define PIPE_SYNC(gdl) { if (D_800efd90 == 0) { EMIT(gdl, 0xE7000000, 0); D_800efd90 = 1; } }
+#define PIPE_SYNC(gdl) { if (g_prim2d_pipe_synced == 0) { EMIT(gdl, 0xE7000000, 0); g_prim2d_pipe_synced = 1; } }
 Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
-    extern u32 D_800efd9c;
-    extern u32 D_800efda0;
+    extern u32 g_prim2d_cached_tile_key;
+    extern u32 g_prim2d_cached_tlut_addr;
 
-    extern Gfx D_800efdf0[];
+    extern Gfx k_prim2d_dl_setup_full[];
 
-    extern s32 D_800efda8;
+    extern s32 k_prim2d_quad_vtx_template;
 
     u16 w;
     u16 h;
@@ -1366,7 +1366,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     u16 sy0, sy1, sy2, sy3;
     Tex46208 *tex;
 
-    D_800efd90 = 0;
+    g_prim2d_pipe_synced = 0;
     cur_x = 0;
     w = poly->u3 - poly->u0;
     if (poly->v3 > poly->v0) {
@@ -1397,30 +1397,30 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     if (poly->x0 > 0) {
         sx0 = poly->x0;
     }
-    sx0 = (u32)((f32)sx0 * D_801127f8);
+    sx0 = (u32)((f32)sx0 * g_main_screen_scale_x);
     sx1 = 0;
     if (poly->x1 > 0) {
         sx1 = poly->x1;
     }
-    sx1 = (u32)((f32)sx1 * D_801127f8);
+    sx1 = (u32)((f32)sx1 * g_main_screen_scale_x);
     sx2 = 0;
     if (poly->x2 > 0) {
         sx2 = poly->x2;
     }
-    sx2 = (u32)((f32)sx2 * D_801127f8);
+    sx2 = (u32)((f32)sx2 * g_main_screen_scale_x);
     sx3 = 0;
     if (poly->x3 > 0) {
         sx3 = poly->x3;
     }
-    sx3 = (u32)((f32)sx3 * D_801127f8);
+    sx3 = (u32)((f32)sx3 * g_main_screen_scale_x);
     sy0 = poly->y0;
-    sy0 = (u32)((f32)sy0 * D_801127fc);
+    sy0 = (u32)((f32)sy0 * g_main_screen_scale_y);
     sy1 = poly->y1;
-    sy1 = (u32)((f32)sy1 * D_801127fc);
+    sy1 = (u32)((f32)sy1 * g_main_screen_scale_y);
     sy2 = poly->y2;
-    sy2 = (u32)((f32)sy2 * D_801127fc);
+    sy2 = (u32)((f32)sy2 * g_main_screen_scale_y);
     sy3 = poly->y3;
-    sy3 = (u32)((f32)sy3 * D_801127fc);
+    sy3 = (u32)((f32)sy3 * g_main_screen_scale_y);
 
     if (sx0 == sx1 || sx0 == sx3 || sx2 == sx1 || sx2 == sx3) {
         return gdl;
@@ -1431,15 +1431,15 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     }
     w_aligned = (u16)(tile_w + 3) & 0xFFFC;
 
-    if (D_800efd94 == -1 || D_800efda4 != 1) {
+    if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         PIPE_SYNC(gdl);
-        EMIT(gdl, 0xDE000000, (u32)D_800efdf0);
+        EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
         EMIT(gdl, 0xD7000002, 0x80008000);
-        D_800efda4 = 1;
+        g_prim2d_cached_draw_mode = 1;
         EMIT(gdl, 0xD9FFFFFE, 0);
     }
 
-    if (poly->tag.word != D_800efd94) {
+    if (poly->tag.word != g_prim2d_cached_rgba_tag) {
         PIPE_SYNC(gdl);
         switch (poly->tag.c.mode) {
             case 0:
@@ -1462,15 +1462,15 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
                 EMIT(gdl, 0xFCFF97FF, 0xFF2CFE7F);
                 break;
         }
-        D_800efd94 = poly->tag.word;
+        g_prim2d_cached_rgba_tag = poly->tag.word;
     }
 
     if (tex->fmt == 1) {
         u8 *addr = tex->img + (u & ~7) + tex->pitch * poly->v0;
         u32 tw = (w_aligned + (u & 7) + 3) & 0xFFFC;
-        if (D_800efd9c != ((u32)addr | (tw << 16))) {
+        if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
-            D_800efd9c = (u32)addr | (tw << 16);
+            g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
             EMIT(gdl, 0xFD480000 | ((tex->pitch - 1) & 0xFFF), (u32)addr);
             EMIT(gdl, ((((s32)(tw + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
             EMIT(gdl, 0xE6000000, 0);
@@ -1479,8 +1479,8 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, ((((s32)(tw + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x00080200);
             EMIT(gdl, 0xF2000000, ((((tw - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
         }
-        if ((((u32)addr) << 1) & 1U) { D_800efd90 = (u16)(u32)addr; D_800efd94 = (s32)addr; D_800efda4 = (s32)addr; }
-        if (D_800efda0 != tex->tlut + poly->tlut_off) {
+        if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
+        if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
             EMIT(gdl, 0xFD100000, tex->tlut + poly->tlut_off);
             EMIT(gdl, 0xE8000000, 0);
@@ -1488,14 +1488,14 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, 0xE6000000, 0);
             EMIT(gdl, 0xF0000000, 0x073FC000);
             EMIT(gdl, 0xE7000000, 0);
-            D_800efda0 = tex->tlut + poly->tlut_off;
+            g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
     } else if (tex->fmt == 0) {
         u8 *addr = tex->img + ((u32)(u & ~0xF) >> 1) + (tex->pitch >> 1) * poly->v0;
         u32 tw = (w_aligned + (u & 0xF) + 3) & 0xFFFC;
-        if (D_800efd9c != ((u32)addr | (tw << 16))) {
+        if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
-            D_800efd9c = (u32)addr | (tw << 16);
+            g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
             EMIT(gdl, 0xFD480000 | (((tex->pitch >> 1) - 1) & 0xFFF), (u32)addr);
             EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
             EMIT(gdl, 0xE6000000, 0);
@@ -1504,8 +1504,8 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5400000, 0x00F80200);
             EMIT(gdl, 0xF2000000, ((((tw - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
         }
-        if ((((u32)addr) << 1) & 1U) { D_800efd90 = (u16)(u32)addr; D_800efd94 = (s32)addr; D_800efda4 = (s32)addr; }
-        if (D_800efda0 != tex->tlut + poly->tlut_off) {
+        if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
+        if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
             EMIT(gdl, 0xFD100000, tex->tlut + poly->tlut_off);
             EMIT(gdl, 0xE8000000, 0);
@@ -1513,11 +1513,11 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, 0xE6000000, 0);
             EMIT(gdl, 0xF0000000, 0x0703C000);
             EMIT(gdl, 0xE7000000, 0);
-            D_800efda0 = tex->tlut + poly->tlut_off;
+            g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
     }
 
-    EMIT(gdl, 0x01004008, (u32)&D_800efda8);
+    EMIT(gdl, 0x01004008, (u32)&k_prim2d_quad_vtx_template);
     EMIT(gdl, 0x02180000, ((u32)sx0 << 18) | ((u32)sy0 << 2));
     EMIT(gdl, 0x02180002, ((u32)sx1 << 18) | ((u32)sy1 << 2));
     EMIT(gdl, 0x02180004, ((u32)sx2 << 18) | ((u32)sy2 << 2));
@@ -1532,14 +1532,14 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
 }
 
 Gfx *prim_begin_2d_dl(Gfx *gdl) {
-    extern s32 D_800efdf0;
-    extern s32 D_800efe68;
+    extern s32 k_prim2d_dl_setup_full;
+    extern s32 k_prim2d_dl_setup_fast;
 
-    guMtxIdent(&D_80139aa0);
+    guMtxIdent(&g_prim2d_ident_mtx);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&D_800efdf0;
+        _g->w1 = (u32)&k_prim2d_dl_setup_full;
     }
     {
         Gfx *_g = gdl++;
@@ -1559,9 +1559,9 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&D_800efe68;
+        _g->w1 = (u32)&k_prim2d_dl_setup_fast;
     }
-    D_800effa0 = 100;
+    g_prim2d_cur_z_depth = 100;
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xD9C0F9FA;
@@ -1571,9 +1571,9 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
 }
 
 Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
-    extern Gfx D_800efdf0[];
+    extern Gfx k_prim2d_dl_setup_full[];
 
-    extern Gfx D_800efe68[];
+    extern Gfx k_prim2d_dl_setup_fast[];
 
     s16 x0;
     u16 x1;
@@ -1597,23 +1597,23 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
         _g->w0 = 0xE7000000;
         _g->w1 = 0;
     }
-    if (D_800efd94 == -1 || D_800efda4 != 0) {
+    if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 0) {
         {
             Gfx *_g = gdl++;
             _g->w0 = 0xDE000000;
-            _g->w1 = (u32)D_800efdf0;
+            _g->w1 = (u32)k_prim2d_dl_setup_full;
         }
         {
             Gfx *_g = gdl++;
             _g->w0 = 0xD7000000;
             _g->w1 = 0x80008000;
         }
-        D_800efda4 = 0;
+        g_prim2d_cached_draw_mode = 0;
     } else {
         {
             Gfx *_g = gdl++;
             _g->w0 = 0xDE000000;
-            _g->w1 = (u32)D_800efe68;
+            _g->w1 = (u32)k_prim2d_dl_setup_fast;
         }
     }
     {
@@ -1631,10 +1631,10 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
         _g->w0 = 0xFCFFFFFF;
         _g->w1 = 0xFFFDF6FB;
     }
-    x0 = (u32)((f32)(u16)x0 * D_801127f8);
-    x1 = (u32)((f32)x1 * D_801127f8);
-    y0 = (u32)((f32)y0 * D_801127fc);
-    y1 = (u32)((f32)y1 * D_801127fc);
+    x0 = (u32)((f32)(u16)x0 * g_main_screen_scale_x);
+    x1 = (u32)((f32)x1 * g_main_screen_scale_x);
+    y0 = (u32)((f32)y0 * g_main_screen_scale_y);
+    y1 = (u32)((f32)y1 * g_main_screen_scale_y);
     if (arg1->w != 0 && arg1->h != 0) {
         Gfx *_g = gdl++;
         _g->w0 = 0xF6000000 | ((x1 & 0x3FF) << 14) | ((y1 & 0x3FF) << 2);
@@ -1644,30 +1644,30 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
 }
 
 Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
-    extern s32 D_800efda8;
+    extern s32 k_prim2d_quad_vtx_template;
 
-    extern s32 D_800efe68;
+    extern s32 k_prim2d_dl_setup_fast;
 
-    u16 x0 = (u32)(arg1->x0 * D_801127f8) + 1;
-    u16 y0 = (u32)(arg1->y0 * D_801127fc);
-    u16 x1 = (u32)(arg1->x1 * D_801127f8) + 1;
-    u16 y1 = (u32)(arg1->y1 * D_801127fc) + 1;
-    u16 x2 = (u32)(arg1->x0 * D_801127f8);
-    u16 y2 = (u32)(arg1->y0 * D_801127fc) + 1;
-    u16 x3 = (u32)(arg1->x1 * D_801127f8);
-    u16 y3 = (u32)(arg1->y1 * D_801127fc);
+    u16 x0 = (u32)(arg1->x0 * g_main_screen_scale_x) + 1;
+    u16 y0 = (u32)(arg1->y0 * g_main_screen_scale_y);
+    u16 x1 = (u32)(arg1->x1 * g_main_screen_scale_x) + 1;
+    u16 y1 = (u32)(arg1->y1 * g_main_screen_scale_y) + 1;
+    u16 x2 = (u32)(arg1->x0 * g_main_screen_scale_x);
+    u16 y2 = (u32)(arg1->y0 * g_main_screen_scale_y) + 1;
+    u16 x3 = (u32)(arg1->x1 * g_main_screen_scale_x);
+    u16 y3 = (u32)(arg1->y1 * g_main_screen_scale_y);
 
     GBI(dl, 0xE7000000, 0);
 
-    if (D_800efda4 != 0) {
+    if (g_prim2d_cached_draw_mode != 0) {
         GBI(dl, 0xD9C0F9FB, 0);
         GBI(dl, 0xD7000000, 0x80008000);
-        D_800efda4 = 0;
+        g_prim2d_cached_draw_mode = 0;
     }
 
-    GBI(dl, 0xDE000000, (u32)&D_800efe68);
+    GBI(dl, 0xDE000000, (u32)&k_prim2d_dl_setup_fast);
 
-    if (arg1->u.rgba != (u32)D_800efd94) {
+    if (arg1->u.rgba != (u32)g_prim2d_cached_rgba_tag) {
         switch (arg1->u.c.a) {
         case 0:
             GBI(dl, 0xE200001C, 0x00504240);
@@ -1703,10 +1703,10 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
             break;
         }
         }
-        D_800efd94 = arg1->u.rgba;
+        g_prim2d_cached_rgba_tag = arg1->u.rgba;
     }
 
-    GBI(dl, 0x01004008, (u32)&D_800efda8);
+    GBI(dl, 0x01004008, (u32)&k_prim2d_quad_vtx_template);
     GBI(dl, 0x02180000, (x0 << 18) | (y0 << 2));
     GBI(dl, 0x02180002, (x1 << 18) | (y1 << 2));
     GBI(dl, 0x02180004, (x2 << 18) | (y2 << 2));
@@ -1834,7 +1834,7 @@ u32 prim_load_rom_tex(Tex479c8 *arg0, Tex479c8 *arg1, u16 arg2) {
     u8 *dst;
     s32 n1, n2;
 
-    rom_archive_load_entry(arg2, arg0, 0, &D_800b8934);
+    rom_archive_load_entry(arg2, arg0, 0, &k_tag_tim);
     *arg1 = *arg0;
     pix_sz = arg1->f4 * arg1->f8;
     src = (u8 *)arg0 + 0x14;

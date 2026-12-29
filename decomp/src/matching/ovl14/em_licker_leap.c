@@ -67,10 +67,10 @@ typedef struct { SVECTOR_u1 v[4]; } Svec4;
 typedef struct { u8 pad0[0x19C74]; s16 unk_19C74; } GlobalC76B0;
 typedef struct { u8 pad0[0x2CF]; u8 unk_2CF; u8 pad1[8]; s32 unk_2D8; } Work14_u1;
 
-extern s32 D_800e1130;
-extern PlWork4 D_800e1134;
-extern SVECTOR ovl14_D_801687f4;
-extern Svec4 ovl14_D_80168820;
+extern s32 g_player_actor;
+extern PlWork4 g_player_state_word;
+extern SVECTOR k_licker_leap_slash_vec;
+extern Svec4 k_licker_leap_blood_vec;
 
 extern void actor_apply_local_vel_xz(Work14 *, s32);
 extern void actor_turn_toward_xz(Work14 *, s32, s32, s32);
@@ -87,9 +87,9 @@ extern s32 licker_spawn_esp_part();
 void licker_update_leap_slash_blood(Work14_u1 *arg0);
 
 void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
-    SVECTOR vec = ovl14_D_801687f4;
+    SVECTOR vec = k_licker_leap_slash_vec;
     Work14 *p;
     u32 off18;
     u32 mask;
@@ -154,17 +154,17 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
                     mask = 0x04000100;
                     {
                         GOff18 *g18;
-                        D_800e1134.f00 = 0x03000000;
-                        g18 = (GOff18 *)((u8 *)&D_800c76b0 + off18);
+                        g_player_state_word.f00 = 0x03000000;
+                        g18 = (GOff18 *)((u8 *)&g_game_state + off18);
                         g18->f1A3C |= mask;
-                        g18->f1C74 = (u8)actor_same_facing_hemi(arg0, &D_800e1130);
+                        g18->f1C74 = (u8)actor_same_facing_hemi(arg0, &g_player_actor);
                     }
                 } else {
                     if (p->f1F2 < 40) {
                         p->f1F2 = 40;
                     }
                     *(u32 *)&arg0->f2C4->f04 = 0x02020000;
-                    arg0->f2C4->f05 += actor_same_facing_hemi(arg0, &D_800e1130);
+                    arg0->f2C4->f05 += actor_same_facing_hemi(arg0, &g_player_actor);
                 }
             }
         }
@@ -217,16 +217,16 @@ void licker_state_leap_slash(Work14 *arg0, s32 arg1, s32 arg2) {
 static __inline__ void split_cse(s32 flag) { if (flag) { camutil_rotate_vec_y(); } }
 
 void licker_update_leap_slash_blood(Work14_u1 *arg0) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     Svec4 sp20;
-    sp20 = ovl14_D_80168820;
+    sp20 = k_licker_leap_blood_vec;
     if (!(arg0->unk_2CF & 1)) {
         s32 ang;
         if ((((u32)arg0 << 1) & 1U)) { arg0->unk_2CF = 0; }
-        ang = (s16)(D_800c76b0.unk_19C74 * 0x800);
+        ang = (s16)(g_game_state.unk_19C74 * 0x800);
         camutil_rotate_vec_y(ang, &sp20.v[arg0->unk_2CF >> 1], &sp20.v[arg0->unk_2CF >> 1]);
-        licker_spawn_esp_part(&D_800e1130, 0, 2, 0x2400, 0, 0, &sp20.v[arg0->unk_2CF >> 1]);
+        licker_spawn_esp_part(&g_player_actor, 0, 2, 0x2400, 0, 0, &sp20.v[arg0->unk_2CF >> 1]);
     }
     arg0->unk_2CF += 1;
     if (arg0->unk_2CF == 7) {

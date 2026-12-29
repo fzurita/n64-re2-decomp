@@ -68,7 +68,7 @@ typedef struct {
     s16 f_0x34; s16 f_0x36; s16 f_0x38; u8 pad3A[0x36]; Elem40794 *f_0x70;
 } S_800ebb94_u5;
 
-extern s32 D_800e9028;
+extern s32 k_gte_identity_mtx;
 
 extern u8 actor_rand_u8(void);
 extern s32 aot_get_water_height_at(s32, s32);
@@ -76,56 +76,56 @@ extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 
 void esp_cmd_water_geyser_sequence(void) {
     extern void esp_spawn_deferred(u32, s16, s32, s16 *);
-    extern Slot3FAA0 *D_800ebb94;
+    extern Slot3FAA0 *g_esp_cur_slot;
 
     u8 st;
     u8 flags;
 
-    st = D_800ebb94->f02;
-    flags = D_800ebb94->f1E & 0xF8;
+    st = g_esp_cur_slot->f02;
+    flags = g_esp_cur_slot->f1E & 0xF8;
     switch (st) {
     case 0:
         {
-            Slot3FAA0 *p = D_800ebb94;
+            Slot3FAA0 *p = g_esp_cur_slot;
             p->f02 = 1;
             p->f18 = 0x8002;
         }
-        D_800ebb94->f12 = D_800ebb94->f2E;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 180) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E -= (D_800ebb94->f3A * 300) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 150) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E -= (D_800ebb94->f3A * 290) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 120) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        g_esp_cur_slot->f12 = g_esp_cur_slot->f2E;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 180) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E -= (g_esp_cur_slot->f3A * 300) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 150) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E -= (g_esp_cur_slot->f3A * 290) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 120) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 1:
-        D_800ebb94->f02 = 2;
-        D_800ebb94->f2E -= (D_800ebb94->f3A * 260) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 115) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E -= (D_800ebb94->f3A * 230) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | D_800ebb94->f3A, D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        g_esp_cur_slot->f02 = 2;
+        g_esp_cur_slot->f2E -= (g_esp_cur_slot->f3A * 260) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 115) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E -= (g_esp_cur_slot->f3A * 230) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | g_esp_cur_slot->f3A, g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 2:
-        D_800ebb94->f02 = 3;
-        D_800ebb94->f2E -= (D_800ebb94->f3A * 190) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 90) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        g_esp_cur_slot->f02 = 3;
+        g_esp_cur_slot->f2E -= (g_esp_cur_slot->f3A * 190) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 90) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 3:
-        D_800ebb94->f02 = 4;
-        D_800ebb94->f2E += (D_800ebb94->f3A * 190) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 90) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E += (D_800ebb94->f3A * 230) / 4096;
-        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 105) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        g_esp_cur_slot->f02 = 4;
+        g_esp_cur_slot->f2E += (g_esp_cur_slot->f3A * 190) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 90) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E += (g_esp_cur_slot->f3A * 230) / 4096;
+        esp_spawn_deferred(((flags | 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 105) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 4:
-        D_800ebb94->f2E += (D_800ebb94->f3A * 260) / 4096;
-        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 110) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E += (D_800ebb94->f3A * 290) / 4096;
-        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 140) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        D_800ebb94->f2E += (D_800ebb94->f3A * 300) / 4096;
-        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((D_800ebb94->f3A * 170) / 100), D_800ebb94->f22 + (actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        esp_spawn_deferred(((flags + 4) << 16) | 0x1A000000 | D_800ebb94->f3A, D_800ebb94->f22, D_800ebb94->f6C, &D_800ebb94->f2C);
+        g_esp_cur_slot->f2E += (g_esp_cur_slot->f3A * 260) / 4096;
+        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 110) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E += (g_esp_cur_slot->f3A * 290) / 4096;
+        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 140) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        g_esp_cur_slot->f2E += (g_esp_cur_slot->f3A * 300) / 4096;
+        esp_spawn_deferred(((flags + 1) << 16) | 0x1A000000 | ((g_esp_cur_slot->f3A * 170) / 100), g_esp_cur_slot->f22 + (actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        esp_spawn_deferred(((flags + 4) << 16) | 0x1A000000 | g_esp_cur_slot->f3A, g_esp_cur_slot->f22, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         {
-            Slot3FAA0 *p = D_800ebb94;
+            Slot3FAA0 *p = g_esp_cur_slot;
             p->f01 = 0;
             p->f00 = 0;
             p->f18 = 0;
@@ -136,16 +136,16 @@ void esp_cmd_water_geyser_sequence(void) {
 
 void esp_cmd_water_hit_ring_kill(void) {
     extern void esp_spawn_deferred(u32, s32, void *, s16 *);
-    extern S_800ebb94 *D_800ebb94;
+    extern S_800ebb94 *g_esp_cur_slot;
 
     s32 temp_v0;
     S_800ebb94 *p;
 
-    temp_v0 = aot_get_water_height_at(D_800ebb94->unk34, D_800ebb94->unk38);
-    if ((temp_v0 != 0) && (temp_v0 < D_800ebb94->unk36)) {
-        esp_spawn_deferred(D_800ebb94->unk3A | 0x1A050000, D_800ebb94->unk22, &D_800e9028, &D_800ebb94->unk34);
+    temp_v0 = aot_get_water_height_at(g_esp_cur_slot->unk34, g_esp_cur_slot->unk38);
+    if ((temp_v0 != 0) && (temp_v0 < g_esp_cur_slot->unk36)) {
+        esp_spawn_deferred(g_esp_cur_slot->unk3A | 0x1A050000, g_esp_cur_slot->unk22, &k_gte_identity_mtx, &g_esp_cur_slot->unk34);
     }
-    p = D_800ebb94;
+    p = g_esp_cur_slot;
     p->unk1 = 0;
     p->unk0 = 0;
     p->unk18 = 0;
@@ -153,89 +153,89 @@ void esp_cmd_water_hit_ring_kill(void) {
 
 void esp_cmd_spawn_ripple_and_kill(void) {
     extern s32 esp_spawn_deferred();
-    extern S404d8 *D_800ebb94;
+    extern S404d8 *g_esp_cur_slot;
 
-    S404d8 *p = D_800ebb94;
+    S404d8 *p = g_esp_cur_slot;
     p->f01 = 0;
     p->f00 = 0;
     p->f18 = 0;
-    esp_spawn_deferred(D_800ebb94->f3a | 0x14000000, 0, &D_800e9028, &D_800ebb94->f34);
+    esp_spawn_deferred(g_esp_cur_slot->f3a | 0x14000000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->f34);
 }
 
 void esp_cmd_periodic_droplet_emit(void) {
     extern s32 esp_spawn_deferred();
-    extern s32 D_800ebb94;
+    extern s32 g_esp_cur_slot;
 
-    if (!((*(u16 *)((s8 *)(D_800ebb94) + (0x12))) & 3)) {
-        esp_spawn_deferred((*(u16 *)((s8 *)(D_800ebb94) + (0x3A))) | 0x1C020000, (*(s16 *)((s8 *)(D_800ebb94) + (0x22))), &D_800e9028, D_800ebb94 + 0x2C);
+    if (!((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x12))) & 3)) {
+        esp_spawn_deferred((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x3A))) | 0x1C020000, (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x22))), &k_gte_identity_mtx, g_esp_cur_slot + 0x2C);
     }
-    (*(u16 *)((s8 *)(D_800ebb94) + (0x12))) = (u16) ((*(u16 *)((s8 *)(D_800ebb94) + (0x12))) + 1);
+    (*(u16 *)((s8 *)(g_esp_cur_slot) + (0x12))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x12))) + 1);
 }
 
 void esp_cmd_spark_burst_sequence(void) {
     extern void esp_spawn_deferred(s32, s16, s32, void *);
-    extern S_800ebb94_u4 *D_800ebb94;
+    extern S_800ebb94_u4 *g_esp_cur_slot;
 
     S_800ebb94_u4 *p;
-    switch (D_800ebb94->f2) {
+    switch (g_esp_cur_slot->f2) {
     case 0:
-        esp_spawn_deferred(D_800ebb94->f3A | 0x02060000, D_800ebb94->f22 + (u8)(actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        esp_spawn_deferred(g_esp_cur_slot->f3A | 0x02060000, g_esp_cur_slot->f22 + (u8)(actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 1:
     case 3:
-        esp_spawn_deferred(D_800ebb94->f3A | 0x02060000, D_800ebb94->f22 + (u8)(actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        esp_spawn_deferred(D_800ebb94->f3A | 0x02060000, D_800ebb94->f22 + (u8)(actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
+        esp_spawn_deferred(g_esp_cur_slot->f3A | 0x02060000, g_esp_cur_slot->f22 + (u8)(actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        esp_spawn_deferred(g_esp_cur_slot->f3A | 0x02060000, g_esp_cur_slot->f22 + (u8)(actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
         break;
     case 2:
     case 4:
     case 5:
         break;
     case 6:
-        esp_spawn_deferred(D_800ebb94->f3A | 0x02060000, D_800ebb94->f22 + (u8)(actor_rand_u8() % 30) * 400, D_800ebb94->f6C, &D_800ebb94->f2C);
-        p = D_800ebb94;
+        esp_spawn_deferred(g_esp_cur_slot->f3A | 0x02060000, g_esp_cur_slot->f22 + (u8)(actor_rand_u8() % 30) * 400, g_esp_cur_slot->f6C, &g_esp_cur_slot->f2C);
+        p = g_esp_cur_slot;
         p->f1 = 0;
         p->f0 = 0;
         p->f18 = 0;
         break;
     }
-    D_800ebb94->f2++;
+    g_esp_cur_slot->f2++;
 }
 
 void esp_cmd_droplet_floor_splash(void) {
-    extern S_800ebb94_u5 *D_800ebb94;
+    extern S_800ebb94_u5 *g_esp_cur_slot;
 
     s32 sp10[3];
     s32 var_a1;
     u8 *tab;
-    var_a1 = aot_get_water_height_at(D_800ebb94->f_0x34, D_800ebb94->f_0x38);
-    if (var_a1 != 0 && var_a1 < D_800ebb94->f_0x36) {
+    var_a1 = aot_get_water_height_at(g_esp_cur_slot->f_0x34, g_esp_cur_slot->f_0x38);
+    if (var_a1 != 0 && var_a1 < g_esp_cur_slot->f_0x36) {
         S_800ebb94_u5 *p1, *p2;
         u32 off;
-        D_800ebb94->f_0x21 = 8;
-        off = D_800ebb94->f_0x21 * 8;
-        tab = (u8 *)D_800ebb94->f_0x70;
+        g_esp_cur_slot->f_0x21 = 8;
+        off = g_esp_cur_slot->f_0x21 * 8;
+        tab = (u8 *)g_esp_cur_slot->f_0x70;
         tab += off;
-        D_800ebb94->f_0x20 = tab[2];
-        p1 = D_800ebb94; p1->f_0x1 = 0; p1->f_0x0 = 0;
-        p2 = D_800ebb94; p2->f_0x9 = 0; p2->f_0xE = 0;
-        D_800ebb94->f_0x36 = var_a1;
+        g_esp_cur_slot->f_0x20 = tab[2];
+        p1 = g_esp_cur_slot; p1->f_0x1 = 0; p1->f_0x0 = 0;
+        p2 = g_esp_cur_slot; p2->f_0x9 = 0; p2->f_0xE = 0;
+        g_esp_cur_slot->f_0x36 = var_a1;
         return;
     }
-    sp10[0] = D_800ebb94->f_0x34;
-    sp10[1] = D_800ebb94->f_0x36;
-    sp10[2] = D_800ebb94->f_0x38;
+    sp10[0] = g_esp_cur_slot->f_0x34;
+    sp10[1] = g_esp_cur_slot->f_0x36;
+    sp10[2] = g_esp_cur_slot->f_0x38;
     var_a1 = sca_query_floor_ceil_y(sp10, 2, 0x2000, 1);
-    if (var_a1 < D_800ebb94->f_0x36) {
+    if (var_a1 < g_esp_cur_slot->f_0x36) {
         S_800ebb94_u5 *p1, *p2;
         u32 off;
-        D_800ebb94->f_0x21 = 8;
-        off = D_800ebb94->f_0x21 * 8;
-        tab = (u8 *)D_800ebb94->f_0x70;
+        g_esp_cur_slot->f_0x21 = 8;
+        off = g_esp_cur_slot->f_0x21 * 8;
+        tab = (u8 *)g_esp_cur_slot->f_0x70;
         tab += off;
-        D_800ebb94->f_0x20 = tab[2];
-        p1 = D_800ebb94; p1->f_0x1 = 0; p1->f_0x0 = 0;
-        p2 = D_800ebb94; p2->f_0x9 = 0; p2->f_0xE = 0;
-        D_800ebb94->f_0x36 = var_a1;
+        g_esp_cur_slot->f_0x20 = tab[2];
+        p1 = g_esp_cur_slot; p1->f_0x1 = 0; p1->f_0x0 = 0;
+        p2 = g_esp_cur_slot; p2->f_0x9 = 0; p2->f_0xE = 0;
+        g_esp_cur_slot->f_0x36 = var_a1;
     }
 }
 

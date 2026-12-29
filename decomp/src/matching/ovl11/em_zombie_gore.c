@@ -175,9 +175,9 @@ typedef struct {
     Part_u5 *f234;
 } Work_u5;
 
-extern Sp20 ovl11_D_8016def4;
-extern s32 ovl11_D_8016e85c;
-extern SVECTOR ovl11_D_8016df6c;
+extern Sp20 k_zombie_leg_bite_offsets;
+extern s32 k_zombie_pl_death_state_tbl;
+extern SVECTOR k_zombie_severed_head_vel;
 
 extern s32 actor_turn_toward_xz();
 extern u32 actor_rand_u8(void);
@@ -204,11 +204,11 @@ void zombie_pl_bite_leg(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 esp_spawn_basic();
     extern s32 sndmgr_queue_sfx_3d();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
     SVECTOR sp10;
     u8 sp18[2] = { 6, 10 };
-    Sp20 sp20 = ovl11_D_8016def4;
+    Sp20 sp20 = k_zombie_leg_bite_offsets;
     u8 *target;
 
     *(u32 *)arg0 |= 4;
@@ -282,7 +282,7 @@ void zombie_pl_bite_leg(u8 *arg0, s32 arg1, s32 arg2) {
         break;
     case 8:
         *(s32 *)(arg0 + 4) = 0x01000000;
-        D_800c76b0.s18000.f1CEF &= ~0x80;
+        g_game_state.s18000.f1CEF &= ~0x80;
         *(u8 *)(arg0 + 0x25C) &= ~0x12;
         *(u32 *)arg0 &= ~0x1004;
         *(u32 *)target &= ~0x1004;
@@ -295,7 +295,7 @@ void zombie_pl_death_dispatch(void *arg0) {
 
     s16 temp_v1;
 
-    (*(s32 (**)())((((s32)&ovl11_D_8016e85c) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+    (*(s32 (**)())((((s32)&k_zombie_pl_death_state_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
     temp_v1 = (*(s16 *)((s8 *)(arg0) + (0x1A8)));
     if ((temp_v1 != 0) && (((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + (0x50))) - 0x1F4) < temp_v1) && (((*(u8 *)((s8 *)(arg0) + (0x1E9))) & 0xF) == 1)) {
         zombie_spawn_water_splash(arg0);
@@ -396,7 +396,7 @@ void zombie_pl_death_eaten(Work11b *arg0, s32 arg1, s32 arg2) {
 void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
     extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u3 *, SVECTOR_u3 *);
-    extern s32 D_800c76b0;
+    extern s32 g_game_state;
 
     SubWork sub;
     SVECTOR_u3 sv0;
@@ -475,7 +475,7 @@ void zombie_update_crawl_blood(Work *arg0, s32 arg1, s32 arg2) {
         arg0->f2B9 = 0;
         arg0->f2BA = 7;
         arg0->f2BB = (actor_rand_u8() & 0x1F) + 0xA;
-        shadow_set_slot_color(arg0->f2C0, D_800c76b0);
+        shadow_set_slot_color(arg0->f2C0, g_game_state);
         if (actor_rand_u8() & 1) {
             arg0->f2B5 = 8;
             return;
@@ -534,10 +534,10 @@ void zombie_update_severed_head(Work11 *arg0) {
     extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
     extern void gte_comp_matrix_asm(void *, MATRIX_u4 *, void *);
     extern void gte_apply_matrix_sv_asm(MATRIX_u4 *, SVECTOR *, SVECTOR *);
-    extern MATRIX_u4 D_800e9028;
+    extern MATRIX_u4 k_gte_identity_mtx;
 
     MATRIX_u4 mat;
-    SVECTOR sv = ovl11_D_8016df6c;
+    SVECTOR sv = k_zombie_severed_head_vel;
     VECTOR old_pos;
     Part11 *base;
     Part11 *p;
@@ -550,12 +550,12 @@ void zombie_update_severed_head(Work11 *arg0) {
             arg0->f25C = 1;
             base[8].f00 |= 0x8040;
             arg0->f2B6 = (arg0->f2B6 & ~0x80) | 0x100;
-            mat = D_800e9028;
+            mat = k_gte_identity_mtx;
             gte_rot_matrix_y(arg0->f66 + 0x800, &mat);
             gte_apply_matrix_sv_asm(&mat, &sv, &base[8].f28);
             p->f111 = 2;
         }
-        mat = D_800e9028;
+        mat = k_gte_identity_mtx;
         gte_rot_matrix_z(0x80, &mat);
         gte_rot_matrix_x(0x40, &mat);
         gte_comp_matrix_asm(&base[8].f38, &mat, &base[8].f38);
@@ -607,7 +607,7 @@ void zombie_spawn_water_splash(Work_u5 *arg0) {
     extern void esp_spawn_basic(u32, s16, void *, SVECTOR_u5 *);
     extern void gte_comp_matrix_asm(void *, void *, void *);
     extern void gte_apply_matrix_sv_asm(void *, SVECTOR_u5 *, SVECTOR_u5 *);
-    extern s32 D_800e9028;
+    extern s32 k_gte_identity_mtx;
 
     SVECTOR_u5 sp10;
     SVECTOR_u5 sp18;
@@ -628,11 +628,11 @@ void zombie_spawn_water_splash(Work_u5 *arg0) {
     sp18.vy += sp10.vy;
     sp18.vz += sp10.vz;
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  arg0->f66 - ((actor_rand_u8() & 0xFF) * 4), &D_800e9028, &sp18);
+                  arg0->f66 - ((actor_rand_u8() & 0xFF) * 4), &k_gte_identity_mtx, &sp18);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0x400), &D_800e9028, &sp18);
+                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0x400), &k_gte_identity_mtx, &sp18);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0x800), &D_800e9028, &sp10);
+                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0x800), &k_gte_identity_mtx, &sp10);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0xC00), &D_800e9028, &sp10);
+                  arg0->f66 - (((actor_rand_u8() & 0xFF) * 4) - 0xC00), &k_gte_identity_mtx, &sp10);
 }

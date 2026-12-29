@@ -184,32 +184,32 @@ typedef struct {
     u8 body[0x7F8];
 } SaveSlot_u12;
 
-extern s32 ovl04_D_8018025c;
-extern u8 ovl04_D_801803f0[];
-extern u16 ovl04_D_801806dc[];
-extern u8 ovl04_D_80181fb0;
-extern s32 ovl04_D_80180ad4;
-extern u16 ovl04_D_801806ea;
-extern u8 ovl04_D_801802b4[];
-extern u8 ovl04_D_801802dc[];
-extern u8 ovl04_D_80180304[];
-extern u8 ovl04_D_8018032c[];
-extern u8 ovl04_D_80180354[];
-extern u8 ovl04_D_8018037c[];
-extern u8 ovl04_D_801803a4[];
-extern u8 ovl04_D_801803a8[];
-extern u8 ovl04_D_80180774[];
-extern u8 D_800e923e;
-extern u8 D_80119e73;
-extern u8 D_80119e74;
-extern s32 D_800c52d0;
-extern Str6 ovl04_D_801803ac;
-extern volatile s32 ovl04_D_80180ad8;
-extern MsgCmd ovl04_D_80180adc;
-extern SaveReq ovl04_D_80180d3c;
-extern void *ovl04_D_80180d74;
-extern s32 ovl04_D_80181f94;
-extern SaveSlot_u12 ovl04_D_80181fc0[];
+extern s32 k_saveui_cursor_glyph_str;
+extern u8 k_saveui_msg_text_pool[];
+extern u16 k_saveui_msg_text_offsets[];
+extern u8 g_saveui_prev_blink_state;
+extern s32 g_saveui_io_progress_step;
+extern u16 k_saveui_msg_probing_offset;
+extern u8 k_saveui_label_claire_b[];
+extern u8 k_saveui_label_leon_b[];
+extern u8 k_saveui_label_claire_a[];
+extern u8 k_saveui_label_leon_a[];
+extern u8 k_saveui_label_hunk[];
+extern u8 k_saveui_label_tofu[];
+extern u8 k_saveui_label_pad_space[];
+extern u8 k_saveui_label_arrange_tag[];
+extern u8 k_saveui_stage_names[];
+extern u8 g_pad_control_scheme;
+extern u8 g_snd_se_master_vol;
+extern u8 g_snd_bgm_master_vol;
+extern s32 g_save_sram_mode_flag;
+extern Str6 k_saveui_note_name_prefix;
+extern volatile s32 g_saveui_pak_io_result;
+extern MsgCmd g_saveui_sipak_req;
+extern SaveReq g_saveui_fileio_param;
+extern void *g_saveui_fileio_reply_mq_ptr;
+extern s32 g_saveui_reply_mesg_queue;
+extern SaveSlot_u12 g_saveui_sram_slots[];
 
 extern void fade_set_channel_rect(s32, s32, s32, void *);
 extern void *prim_draw_tile(void *, Rect46f98 *);
@@ -239,33 +239,33 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void font_draw_encoded_str(s32, s32, u8 *, s32);
     extern void camutil_byte_copy(void *, void *, s32);
     extern s16 saveui_get_text_center_x(s32);
-    extern GameState D_800c76b0;
-    extern Work04 *ovl04_D_80180770;
+    extern GameState g_game_state;
+    extern Work04 *g_saveui_work_ptr;
 
     u8 buf[0x48];
     Rect46f98 box;
-    Work04 *p = ovl04_D_80180770;
+    Work04 *p = g_saveui_work_ptr;
     s32 fade_flag = 0;
 
     switch (arg0) {
     case 2:
         if (arg1 == 0) {
-            font_draw_encoded_str(saveui_get_text_center_x(5), 0x40, &ovl04_D_801803f0[ovl04_D_801806dc[5]], 0x4002);
-            font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &ovl04_D_801803f0[ovl04_D_801806dc[0]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(5), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[5]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[0]], 0x4002);
         } else {
-            font_draw_encoded_str(saveui_get_text_center_x(6), 0x40, &ovl04_D_801803f0[ovl04_D_801806dc[6]], 0x4002);
-            font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &ovl04_D_801803f0[ovl04_D_801806dc[1]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(6), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[6]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[1]], 0x4002);
         }
-        font_draw_encoded_str(saveui_get_text_center_x(3), 0x60, &ovl04_D_801803f0[ovl04_D_801806dc[2]], 0x4002);
-        font_draw_encoded_str(saveui_get_text_center_x(3), 0x78, &ovl04_D_801803f0[ovl04_D_801806dc[3]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(3), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(3), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(3) - 0x10, arg2 * 0x18 + 0x60);
         break;
     case 15:
-        font_draw_encoded_str(saveui_get_text_center_x(8), 0xB2, &ovl04_D_801803f0[ovl04_D_801806dc[8]], 0x4012);
-        font_draw_encoded_str(0x8B, 0xC4, &ovl04_D_801803f0[ovl04_D_801806dc[9]], 0x4002);
-        font_draw_encoded_str(0x8B, 0xD6, &ovl04_D_801803f0[ovl04_D_801806dc[10]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(8), 0xB2, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[8]], 0x4012);
+        font_draw_encoded_str(0x8B, 0xC4, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
+        font_draw_encoded_str(0x8B, 0xD6, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
         saveui_draw_cursor(0x7B, arg2 * 0x12 + 0xC4);
-        msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->f1F * 0x14 + 0x38, 3, 0, &ovl04_D_8018025c, 0);
+        msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->f1F * 0x14 + 0x38, 3, 0, &k_saveui_cursor_glyph_str, 0);
     case 6:
     case 7:
     case 8:
@@ -287,7 +287,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             box.y = p->f26;
             box.w = p->f28;
             box.h = p->f2A;
-            D_800c76b0.f18204 = prim_draw_tile(D_800c76b0.f18204, &box);
+            g_game_state.f18204 = prim_draw_tile(g_game_state.f18204, &box);
             for (i = 0; i < (p->f1A != 0 ? 6U : 5U); i++) {
                 u32 slot;
                 s32 y;
@@ -319,18 +319,18 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                     u32 k;
                     if (s->f14 & 0x40000000) {
                         if (s->f0A & 1) {
-                            camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[33]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[33]], 14);
                             color = 2;
                         } else {
-                            camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[32]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[32]], 14);
                             color = 4;
                         }
                     } else {
                         if (s->f0A & 1) {
-                            camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[31]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[31]], 14);
                             color = 2;
                         } else {
-                            camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[30]], 14);
+                            camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[30]], 14);
                             color = 4;
                         }
                     }
@@ -338,20 +338,20 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                         color = 0;
                     }
                     if (s->f0A == 12) {
-                        camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[34]], 14);
+                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[34]], 14);
                         color = 3;
                     }
                     if (s->f0A == 13) {
-                        camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[35]], 14);
+                        camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[35]], 14);
                         color = 0;
                     }
                     for (q = buf, len = 0; *q != 0xFE; q++, len++) {
                     }
                     k = len;
-                    camutil_byte_copy(&buf[k], &ovl04_D_801803f0[ovl04_D_801806dc[36]], 4);
+                    camutil_byte_copy(&buf[k], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[36]], 4);
                     buf[k + 1] += s->f20 / 10;
                     buf[k + 2] += s->f20 % 10;
-                    camutil_byte_copy(&buf[k + 4], &ovl04_D_801803f0[ovl04_D_801806dc[s->f0B + 37]], 24);
+                    camutil_byte_copy(&buf[k + 4], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[s->f0B + 37]], 24);
                     if (arg0 == 9 && i == (u32)arg2) {
                         u8 done = 0;
                         if (p->f02 == 1) {
@@ -361,7 +361,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                             if ((u8)(buf[p->f03] + 0x12) < 3U) {
                                 p->f03++;
                             }
-                            if (ovl04_D_80181fb0 != p->f03) {
+                            if (g_saveui_prev_blink_state != p->f03) {
                                 if (buf[p->f03] != 0) {
                                     sndmgr_queue_sfx_3d(0x02220000, 0);
                                 } else {
@@ -403,7 +403,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                     if (p->f20 == 0x1E000) {
                         color = 3;
                     }
-                    camutil_byte_copy(buf, &ovl04_D_801803f0[ovl04_D_801806dc[17]], 15);
+                    camutil_byte_copy(buf, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[17]], 15);
                 }
                 {
                     s32 x2 = ((0x68 - saveui_get_text_width(0x21)) / 2) + 0x25;
@@ -412,15 +412,15 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                 }
             }
             if (p->f00 == 0) {
-                font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[2]], 0x4002);
+                font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
             } else {
-                font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[3]], 0x4002);
+                font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
             }
             if (arg0 != 14 && arg0 != 15 && arg0 != 9) {
                 saveui_draw_cursor(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, arg2 * 20 + 0x38);
             }
             if (arg0 == 14 && (arg3 == 2 || arg3 == 3 || arg3 == 7 || arg3 == 8)) {
-                msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->f1F * 20 + 0x38, 3, 0, &ovl04_D_8018025c, 0);
+                msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->f1F * 20 + 0x38, 3, 0, &k_saveui_cursor_glyph_str, 0);
             }
             fade_flag = 1;
             if (arg0 != 9) {
@@ -445,35 +445,35 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         break;
     case 12:
         if (p->f00 == 0) {
-            font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[2]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
         } else {
-            font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[3]], 0x4002);
+            font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
         }
-        font_draw_encoded_str(saveui_get_text_center_x(11), 0x40, &ovl04_D_801803f0[ovl04_D_801806dc[11]], 0x4012);
-        font_draw_encoded_str(saveui_get_text_center_x(13), 0x60, &ovl04_D_801803f0[ovl04_D_801806dc[12]], 0x4002);
-        font_draw_encoded_str(saveui_get_text_center_x(13), 0x78, &ovl04_D_801803f0[ovl04_D_801806dc[13]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(11), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[11]], 0x4012);
+        font_draw_encoded_str(saveui_get_text_center_x(13), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[12]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(13), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[13]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(13) - 0x10, arg2 * 0x18 + 0x60);
         break;
     case 1:
-        font_draw_encoded_str(saveui_get_text_center_x(15), 0x60, &ovl04_D_801803f0[ovl04_D_801806dc[14]], 0x4002);
-        font_draw_encoded_str(saveui_get_text_center_x(15), 0x78, &ovl04_D_801803f0[ovl04_D_801806dc[15]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(15), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[14]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(15), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[15]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(15) - 0x10, arg2 * 0x18 + 0x60);
         break;
     case 3:
         if (arg3 != 4) {
-            if (ovl04_D_80180770->f00 == 0) {
-                font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[2]], 0x4002);
+            if (g_saveui_work_ptr->f00 == 0) {
+                font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
             } else {
-                font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &ovl04_D_801803f0[ovl04_D_801806dc[3]], 0x4002);
+                font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
             }
         }
-        font_draw_encoded_str(saveui_get_text_center_x(arg3 + 20), 0x60, &ovl04_D_801803f0[ovl04_D_801806dc[arg3 + 20]], 0x4012);
+        font_draw_encoded_str(saveui_get_text_center_x(arg3 + 20), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[arg3 + 20]], 0x4012);
         break;
     case 20:
-        font_draw_encoded_str(saveui_get_text_center_x(18), 0x40, &ovl04_D_801803f0[ovl04_D_801806dc[18]], 0x4012);
-        font_draw_encoded_str(saveui_get_text_center_x(18), 0x54, &ovl04_D_801803f0[ovl04_D_801806dc[19]], 0x4012);
-        font_draw_encoded_str(saveui_get_text_center_x(10), 0x74, &ovl04_D_801803f0[ovl04_D_801806dc[9]], 0x4002);
-        font_draw_encoded_str(saveui_get_text_center_x(10), 0x8C, &ovl04_D_801803f0[ovl04_D_801806dc[10]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(18), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[18]], 0x4012);
+        font_draw_encoded_str(saveui_get_text_center_x(18), 0x54, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[19]], 0x4012);
+        font_draw_encoded_str(saveui_get_text_center_x(10), 0x74, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
+        font_draw_encoded_str(saveui_get_text_center_x(10), 0x8C, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
         saveui_draw_cursor(saveui_get_text_center_x(10) - 0x10, arg2 * 0x18 + 0x74);
         break;
     case 0:
@@ -494,21 +494,21 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
         p->f18.h = 0;
     }
-    ovl04_D_80181fb0 = p->f03;
+    g_saveui_prev_blink_state = p->f03;
     fade_set_channel_rect(3, p->f18.h << 7, 0, &p->f24);
 }
 
 void saveui_draw_cursor(s32 arg0, s32 arg1) {
     extern s32 msg_printf_large();
-    extern u8 *ovl04_D_80180770;
+    extern u8 *g_saveui_work_ptr;
 
-    if (ovl04_D_80180770[1] == 0) {
-        msg_printf_large(arg0, arg1, 0, 0, &ovl04_D_8018025c, 0);
+    if (g_saveui_work_ptr[1] == 0) {
+        msg_printf_large(arg0, arg1, 0, 0, &k_saveui_cursor_glyph_str, 0);
     }
 }
 
 void saveui_map_slot_indices(u8 *arg0) {
-    extern u8 *ovl04_D_80180770;
+    extern u8 *g_saveui_work_ptr;
 
     u32 i;
     u8 *base;
@@ -519,7 +519,7 @@ void saveui_map_slot_indices(u8 *arg0) {
     }
     for (i = 0; i < 0xFU; i++) {
         s32 y;
-        base = ovl04_D_80180770;
+        base = g_saveui_work_ptr;
         if (i >= base[0x176]) {
             break;
         }
@@ -532,27 +532,27 @@ void saveui_map_slot_indices(u8 *arg0) {
 
 s32 saveui_load_slot_headers(u8 *arg0) {
     extern s32 camutil_byte_copy();
-    extern u8 *ovl04_D_80180770;
+    extern u8 *g_saveui_work_ptr;
 
     u8 *s1;
     u32 i;
     s32 off;
     s32 res;
 
-    s1 = ovl04_D_80180770;
-    ovl04_D_80180ad4 = 6;
+    s1 = g_saveui_work_ptr;
+    g_saveui_io_progress_step = 6;
     saveui_filter_dir_entries(*s1, s1 + 0x2C, 0xFEED, 0xDEADBEEF);
-    ovl04_D_80180ad4 = 7;
+    g_saveui_io_progress_step = 7;
     saveui_map_slot_indices(arg0);
-    ovl04_D_80180ad4 = 8;
+    g_saveui_io_progress_step = 8;
     if (s1[0x176] != 0) {
-        ovl04_D_80180ad4 = 9;
+        g_saveui_io_progress_step = 9;
         i = 0;
         while (i < 0xFU) {
             if (arg0[i] != 0xF) {
-                ovl04_D_80180ad4 = 0xA;
+                g_saveui_io_progress_step = 0xA;
                 res = saveui_read_save_file(s1 + 0x3F4, s1 + (arg0[i] * 0x16 + 0x2C), 0xFEED, 0xDEADBEEF, 0x80, 0x200);
-                ovl04_D_80180ad4 = 0xB;
+                g_saveui_io_progress_step = 0xB;
                 if (res != 0) {
                     goto fail;
                 }
@@ -563,15 +563,15 @@ s32 saveui_load_slot_headers(u8 *arg0) {
         return 0;
     }
 fail:
-    ovl04_D_80180ad4 = 0xC;
+    g_saveui_io_progress_step = 0xC;
     res = saveui_check_device_ready(*s1);
-    ovl04_D_80180ad4 = 0xD;
+    g_saveui_io_progress_step = 0xD;
     if (res != 0) {
         if (res == 3) {
             return 3;
         }
         res = saveui_read_device_dir(*s1);
-        ovl04_D_80180ad4 = 0xE;
+        g_saveui_io_progress_step = 0xE;
         return res;
     }
     return 0;
@@ -587,7 +587,7 @@ s32 saveui_probe_devices(void) {
 
     s32 a;
 
-    font_draw_encoded_str((s16)saveui_get_text_center_x(7), 0xC0, &ovl04_D_801803f0[ovl04_D_801806ea], 0x4002);
+    font_draw_encoded_str((s16)saveui_get_text_center_x(7), 0xC0, &k_saveui_msg_text_pool[k_saveui_msg_probing_offset], 0x4002);
     task_sleep(2);
     do {
         a = saveui_check_device_ready(0) & 1;
@@ -597,9 +597,9 @@ s32 saveui_probe_devices(void) {
 
 void saveui_format_slot_label(u8 *arg0, s32 arg1, u8 arg2) {
     extern s32 camutil_byte_copy();
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     u8 s2;
     u8 a0;
 
@@ -608,43 +608,43 @@ void saveui_format_slot_label(u8 *arg0, s32 arg1, u8 arg2) {
     if (a0 != 0xC && a0 != 0xD) {
         if (g->unk_21494 & 0x40000000) {
             if (a0 & 1) {
-                camutil_byte_copy(arg0, ovl04_D_801802b4, 0x2E);
+                camutil_byte_copy(arg0, k_saveui_label_claire_b, 0x2E);
             } else {
-                camutil_byte_copy(arg0, ovl04_D_801802dc, 0x2E);
+                camutil_byte_copy(arg0, k_saveui_label_leon_b, 0x2E);
             }
         } else {
             if (a0 & 1) {
-                camutil_byte_copy(arg0, ovl04_D_80180304, 0x2E);
+                camutil_byte_copy(arg0, k_saveui_label_claire_a, 0x2E);
             } else {
-                camutil_byte_copy(arg0, ovl04_D_8018032c, 0x2E);
+                camutil_byte_copy(arg0, k_saveui_label_leon_a, 0x2E);
             }
         }
     } else {
         if (a0 == 0xC) {
-            camutil_byte_copy(arg0, ovl04_D_80180354, 0x2E);
+            camutil_byte_copy(arg0, k_saveui_label_hunk, 0x2E);
         } else {
-            camutil_byte_copy(arg0, ovl04_D_8018037c, 0x2E);
+            camutil_byte_copy(arg0, k_saveui_label_tofu, 0x2E);
         }
     }
     if (s2 >= 0xAU) {
         arg0[0x13] += (u32)s2 / 10U;
     } else {
-        camutil_byte_copy(arg0 + 0x12, ovl04_D_801803a4, 2);
+        camutil_byte_copy(arg0 + 0x12, k_saveui_label_pad_space, 2);
     }
     if (g->unk_21494 & 0x04000000) {
-        camutil_byte_copy(arg0 + 0x10, ovl04_D_801803a8, 2);
+        camutil_byte_copy(arg0 + 0x10, k_saveui_label_arrange_tag, 2);
     }
     arg0[0x15] += (u32)s2 % 10U;
     arg0[0x29] += (u32)g->unk_214A0 / 10U;
     arg0[0x2B] += (u32)g->unk_214A0 % 10U;
-    camutil_byte_copy(arg0 + 0x2E, &ovl04_D_80180774[g->unk_2148B * 0x1D], 0x1B);
+    camutil_byte_copy(arg0 + 0x2E, &k_saveui_stage_names[g->unk_2148B * 0x1D], 0x1B);
 }
 
 void saveui_pack_game_state(void) {
-    extern GlobalC76B0_u7 D_800c76b0;
-    extern Global12BF98 D_8012bf98;
+    extern GlobalC76B0_u7 g_game_state;
+    extern Global12BF98 g_stat_work;
 
-    GlobalC76B0_u7 *g = &D_800c76b0;
+    GlobalC76B0_u7 *g = &g_game_state;
 
     g->unk_2148A = g->unk_19A88;
     g->unk_214A2 = g->unk_19AAA;
@@ -657,40 +657,40 @@ void saveui_pack_game_state(void) {
         g->unk_21480 += n64_sched_wait_retrace(-1) - g->unk_18534;
         g->unk_18534 = n64_sched_wait_retrace(-1);
     }
-    g->unk_21498 = D_8012bf98.unk_A;
-    g->unk_21499 = D_8012bf98.unk_8;
-    if (D_800c76b0.unk_19A3C & 0x20) {
-        D_800c76b0.unk_19A5C |= 0x04000000;
+    g->unk_21498 = g_stat_work.unk_A;
+    g->unk_21499 = g_stat_work.unk_8;
+    if (g_game_state.unk_19A3C & 0x20) {
+        g_game_state.unk_19A5C |= 0x04000000;
     }
     g->unk_21494 = g->unk_19A5C;
     g->unk_2149A = g->unk_19C72;
     g->unk_2148F = g->unk_19D36;
     g->unk_21490 = g->unk_19D34;
-    g->unk_2148C = D_80119e73;
-    g->unk_2148D = D_80119e74;
+    g->unk_2148C = g_snd_se_master_vol;
+    g->unk_2148D = g_snd_bgm_master_vol;
     g->unk_21489 = g->unk_18539;
-    g->unk_2148E = D_800e923e;
+    g->unk_2148E = g_pad_control_scheme;
 }
 
 void saveui_unpack_game_state(void) {
-    extern S_800c76b0 D_800c76b0;
-    extern S_8012bf98 D_8012bf98;
+    extern S_800c76b0 g_game_state;
+    extern S_8012bf98 g_stat_work;
 
-    D_800c76b0.unk19A5C = D_800c76b0.unk21494;
-    if (D_800c76b0.unk21494 & 0x04000000) {
-        D_800c76b0.unk19A3C |= 0x20;
+    g_game_state.unk19A5C = g_game_state.unk21494;
+    if (g_game_state.unk21494 & 0x04000000) {
+        g_game_state.unk19A3C |= 0x20;
     }
-    bgm_ctrl_set_stereo_mode(D_800c76b0.unk21489);
-    D_8012bf98.unkA = D_800c76b0.unk21498;
-    D_8012bf98.unk8 = D_800c76b0.unk21499;
-    D_800c76b0.unk19C72 = D_800c76b0.unk2149A;
-    D_800c76b0.unk19D36 = D_800c76b0.unk2148F;
-    D_800c76b0.unk19D34 = D_800c76b0.unk21490;
-    D_80119e73 = D_800c76b0.unk2148C;
-    D_80119e74 = D_800c76b0.unk2148D;
+    bgm_ctrl_set_stereo_mode(g_game_state.unk21489);
+    g_stat_work.unkA = g_game_state.unk21498;
+    g_stat_work.unk8 = g_game_state.unk21499;
+    g_game_state.unk19C72 = g_game_state.unk2149A;
+    g_game_state.unk19D36 = g_game_state.unk2148F;
+    g_game_state.unk19D34 = g_game_state.unk21490;
+    g_snd_se_master_vol = g_game_state.unk2148C;
+    g_snd_bgm_master_vol = g_game_state.unk2148D;
     se_bank_apply_master_volume(1);
-    D_800c76b0.unk18539 = D_800c76b0.unk21489;
-    D_800e923e = D_800c76b0.unk2148E;
+    g_game_state.unk18539 = g_game_state.unk21489;
+    g_pad_control_scheme = g_game_state.unk2148E;
 }
 
 void saveui_clear_events_noop(void) {
@@ -706,57 +706,57 @@ void saveui_pak_stub_close(void) {
 }
 
 s32 saveui_write_save_file(u8 *arg0, u8 arg1, u8 *arg2, u16 arg3, s32 arg4, s32 arg5, u32 arg6) {
-    extern u8 *ovl04_D_80180770;
+    extern u8 *g_saveui_work_ptr;
 
     u8 pad[0x200];
     u8 buf[0x20];
     s32 idx;
 
-    *(Str6 *)buf = ovl04_D_801803ac;
+    *(Str6 *)buf = k_saveui_note_name_prefix;
     re2_memset(buf + 6, 0, 0x1A);
     arg0[3] = (arg6 / 0x2000) + ((arg6 % 0x2000) != 0);
     re2_strcpy(arg0 + 4, arg5);
-    ovl04_D_80180adc.f00 = 7;
-    ovl04_D_80180adc.f04 = &ovl04_D_80180d3c;
-    ovl04_D_80180d3c.f00 = arg1;
-    ovl04_D_80180d3c.f04 = (void *)&ovl04_D_80180ad8;
-    ovl04_D_80180d3c.u.s.f14 = arg6;
-    ovl04_D_80180d3c.u.s.f18 = arg4;
-    ovl04_D_80180d3c.u.s.f1C = arg3;
-    re2_strncpy(ovl04_D_80180d3c.u.s.f22, arg2, 0x10);
-    re2_strncpy(ovl04_D_80180d3c.u.s.f1E, arg2 + 0x10, 4);
-    ovl04_D_80180d3c.f0C = 1;
-    ovl04_D_80180d3c.f08 = 0;
-    ovl04_D_80180d3c.f34 = arg0;
-    ovl04_D_80180d3c.f38 = &ovl04_D_80181f94;
-    if (*ovl04_D_80180770 == 0) {
+    g_saveui_sipak_req.f00 = 7;
+    g_saveui_sipak_req.f04 = &g_saveui_fileio_param;
+    g_saveui_fileio_param.f00 = arg1;
+    g_saveui_fileio_param.f04 = (void *)&g_saveui_pak_io_result;
+    g_saveui_fileio_param.u.s.f14 = arg6;
+    g_saveui_fileio_param.u.s.f18 = arg4;
+    g_saveui_fileio_param.u.s.f1C = arg3;
+    re2_strncpy(g_saveui_fileio_param.u.s.f22, arg2, 0x10);
+    re2_strncpy(g_saveui_fileio_param.u.s.f1E, arg2 + 0x10, 4);
+    g_saveui_fileio_param.f0C = 1;
+    g_saveui_fileio_param.f08 = 0;
+    g_saveui_fileio_param.f34 = arg0;
+    g_saveui_fileio_param.f38 = &g_saveui_reply_mesg_queue;
+    if (*g_saveui_work_ptr == 0) {
         Chunk32 *hdr;
         s32 csum;
         SaveSlot_u12 *b;
         idx = (arg2[0x12] - 0x1A) * 10 + (arg2[0x13] - 0x1A);
         {
-            u8 *hbase = (u8 *)&ovl04_D_80181fc0[0].hdr;
+            u8 *hbase = (u8 *)&g_saveui_sram_slots[0].hdr;
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveSlot_u12));
         }
-        *hdr = ovl04_D_80180d3c.u.c;
-        memcpy(ovl04_D_80181fc0[idx].body, ovl04_D_80180d3c.f34, ovl04_D_80180d3c.u.s.f14);
+        *hdr = g_saveui_fileio_param.u.c;
+        memcpy(g_saveui_sram_slots[idx].body, g_saveui_fileio_param.f34, g_saveui_fileio_param.u.s.f14);
         csum = sram_calc_checksum(hdr, 0x820);
-        b = ovl04_D_80181fc0;
+        b = g_saveui_sram_slots;
         b[idx].checksum = csum;
-        if (D_800c52d0 != 0) {
+        if (g_save_sram_mode_flag != 0) {
             if (((u32)b << 1) & 1U) { sipak_send_request_msg(b); }
             if (sram_write_and_verify() != 0) {
-                do { ovl04_D_80180ad8 = 0xB; } while (0);
+                do { g_saveui_pak_io_result = 0xB; } while (0);
             } else {
-                ovl04_D_80180ad8 = 0;
+                g_saveui_pak_io_result = 0;
             }
         } else {
-            ovl04_D_80180ad8 = 0;
+            g_saveui_pak_io_result = 0;
         }
-        osSendMesg(ovl04_D_80180d74, 0, 0);
-        return ovl04_D_80180ad8;
+        osSendMesg(g_saveui_fileio_reply_mq_ptr, 0, 0);
+        return g_saveui_pak_io_result;
     }
-    sipak_send_request_msg(&ovl04_D_80180adc);
-    osRecvMesg(&ovl04_D_80181f94, 0, 1);
-    return ovl04_D_80180ad8;
+    sipak_send_request_msg(&g_saveui_sipak_req);
+    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    return g_saveui_pak_io_result;
 }

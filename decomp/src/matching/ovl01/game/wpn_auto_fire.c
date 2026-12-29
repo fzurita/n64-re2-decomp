@@ -104,19 +104,19 @@ typedef struct {
     s8 v[3];
 } Arr3;
 
-extern Arr5S16 D_800b9108;
-extern Arr5S16 D_800b9114;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern s8 D_8010dc07;
-extern s8 D_8010dc08;
-extern Ent6 D_80110f6c[];
-extern u8 D_80111024[];
-extern void (*D_80111078[])(Obj61 *);
-extern s32 D_80111118;
-extern Arr3 D_800b9138;
-extern Entry61CCC D_80110e24[];
-extern s32 D_80111130;
+extern Arr5S16 k_wpn_auto_fire_anim_ids;
+extern Arr5S16 k_wpn_auto_hold_anim_ids;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern s8 k_analog_stick_deadzone_pos_y;
+extern s8 k_analog_stick_deadzone_neg_y;
+extern Ent6 k_wpn_fire_rumble_params[];
+extern u8 k_wpn_aim_pitch_to_cone_idx[];
+extern void (*k_wpn_fire_end_handler_table[])(Obj61 *);
+extern s32 k_wpn_sparkshot_state_table;
+extern Arr3 k_wpn_sparkshot_stage_delays;
+extern Entry61CCC g_wpn_aim_frame_params[];
+extern s32 k_wpn_burst_state_table;
 
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
@@ -138,12 +138,12 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void sndmgr_queue_sfx_3d(s32, void *);
     extern u8 skelanim_step_euler_keyframe(Obj61 *, s32, s32, s32);
     extern s32 statmenu_consume_weapon_ammo(s32, s32);
-    extern S_800c76b0 D_800c76b0;
-    extern u8 D_80110370[];
-    extern void (*D_8011102c[])(Obj61 *);
+    extern S_800c76b0 g_game_state;
+    extern u8 k_wpn_hit_cone_params[];
+    extern void (*k_wpn_fire_fx_handler_table[])(Obj61 *);
 
-    Arr5S16 sp10 = D_800b9108;
-    Arr5S16 sp20 = D_800b9114;
+    Arr5S16 sp10 = k_wpn_auto_fire_anim_ids;
+    Arr5S16 sp20 = k_wpn_auto_hold_anim_ids;
     u32 s3;
 
     wpn_update_aim_elevation(arg0, arg0->f_0x234->f_0x14E0, arg0->f_0x1AA & 0xFFF);
@@ -151,13 +151,13 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     switch (arg0->u6.b.f_0x7) {
     case 0:
         arg0->u1E8.w = (sp10.a[arg0->f_0x1F0 >> 13] << 24) + 0x700;
-        D_8011102c[(arg0->f_0x1AA & 0xFFF) - 1](arg0);
-        pad_rumble_add_ramp(0xA, 0, D_80110f6c[(arg0->f_0x1AA & 0xFFF) - 2].c, 0);
+        k_wpn_fire_fx_handler_table[(arg0->f_0x1AA & 0xFFF) - 1](arg0);
+        pad_rumble_add_ramp(0xA, 0, k_wpn_fire_rumble_params[(arg0->f_0x1AA & 0xFFF) - 2].c, 0);
     case 1: {
         u8 v = (u8)sp10.a[arg0->f_0x1F0 >> 13];
         arg0->u1E8.b.f_0x1EA = 7;
         arg0->u1E8.b.f_0x1E8 = v;
-        wpn_reset_hit_seq(arg0, D_80110370 + (arg0->f_0x1AA & 0xFFF) * 0x18 + D_80111024[s3] * 8);
+        wpn_reset_hit_seq(arg0, k_wpn_hit_cone_params + (arg0->f_0x1AA & 0xFFF) * 0x18 + k_wpn_aim_pitch_to_cone_idx[s3] * 8);
         arg0->u6.b.f_0x7 = 2;
         arg0->f_0x207 = 9;
     }
@@ -177,17 +177,17 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         {
             s32 w;
             s32 sy;
-            D_800c76b0.f_0x19A7A |= 1;
+            g_game_state.f_0x19A7A |= 1;
             w = arg0->f_0x1AA & 0xFFF;
-            wpn_check_hit_enemies(arg0, ((w - 1) << 16) | (u8)s3, D_80110370 + w * 0x18 + D_80111024[(u8)s3] * 8);
+            wpn_check_hit_enemies(arg0, ((w - 1) << 16) | (u8)s3, k_wpn_hit_cone_params + w * 0x18 + k_wpn_aim_pitch_to_cone_idx[(u8)s3] * 8);
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-            D_80111078[(arg0->f_0x1AA & 0xFFF) - 1](arg0);
+            k_wpn_fire_end_handler_table[(arg0->f_0x1AA & 0xFFF) - 1](arg0);
             if (!(arg3 & 0x100)) {
                 arg0->u6.f_0x6 = 0x300;
                 return;
             }
-            sy = D_800c76b0.f_0x18211;
-            if ((arg3 & 0x10) || (D_8010dc07 < sy)) {
+            sy = g_game_state.f_0x18211;
+            if ((arg3 & 0x10) || (k_analog_stick_deadzone_pos_y < sy)) {
                 if (!(arg0->f_0x1F0 & 0x8000)) {
                     arg0->u6.b.f_0x7 = 1;
                     arg0->f_0x1F0 = (arg0->f_0x1F0 & 0x1FFF) | 0x8000;
@@ -199,7 +199,7 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     return;
                 }
             }
-            if ((arg3 & 0x20) || (sy < D_8010dc08)) {
+            if ((arg3 & 0x20) || (sy < k_analog_stick_deadzone_neg_y)) {
                 if (!(arg0->f_0x1F0 & 0x2000)) {
                     arg0->u6.b.f_0x7 = 1;
                     arg0->f_0x1F0 = (arg0->f_0x1F0 & 0x1FFF) | 0x2000;
@@ -211,7 +211,7 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
                     return;
                 }
             }
-            if (!(arg3 & 0x30) && D_8010dc07 >= sy && sy >= D_8010dc08 && !(arg0->f_0x1F0 & 0x4000)) {
+            if (!(arg3 & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(arg0->f_0x1F0 & 0x4000)) {
                 arg0->u6.b.f_0x7 = 1;
                 arg0->f_0x1F0 = (arg0->f_0x1F0 & 0x1FFF) | 0x4000;
                 if ((arg0->f_0x1AA & 0xFFF) == 0x10) {
@@ -239,7 +239,7 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 arg0->u6.f_0x6 = 0x201;
                 return;
             }
-            if (D_800c76b0.f_0x18268 & 0x40) {
+            if (g_game_state.f_0x18268 & 0x40) {
                 if (statmenu_can_reload_equipped() != 0) {
                     arg0->u6.f_0x6 = 0x400;
                 } else {
@@ -254,11 +254,11 @@ void wpn_action_fire_auto(Obj61 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 
     {
-        s32 sx = D_800c76b0.f_0x18210;
-        if ((arg3 & 8) || (sx < D_8010dc06)) {
+        s32 sx = g_game_state.f_0x18210;
+        if ((arg3 & 8) || (sx < k_analog_stick_deadzone_neg_x)) {
             arg0->f_0x66 -= 0x20;
         }
-        if ((arg3 & 2) || (D_8010dc05 < sx)) {
+        if ((arg3 & 2) || (k_analog_stick_deadzone_pos_x < sx)) {
             arg0->f_0x66 += 0x20;
         }
     }
@@ -292,7 +292,7 @@ void wpn_action_reload_auto(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void wpn_dispatch_sparkshot_state(void *arg0) {
-    ((s32 (*)()) (&D_80111118)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_wpn_sparkshot_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void wpn_action_fire_sparkshot(Player61CCC *p, s32 arg1, s32 arg2, s32 arg3) {
@@ -301,12 +301,12 @@ void wpn_action_fire_sparkshot(Player61CCC *p, s32 arg1, s32 arg2, s32 arg3) {
     extern void wpn_spawn_water_splash_ring(Player61CCC *);
     extern s32 skelanim_step_euler_keyframe(Player61CCC *, s32, s32, s32);
     extern void statmenu_consume_weapon_ammo(s32, s32);
-    extern Sys61CCC D_800c76b0;
-    extern Ent8 D_80110370[];
-    extern void (*D_8011102c[])(Player61CCC *);
+    extern Sys61CCC g_game_state;
+    extern Ent8 k_wpn_hit_cone_params[];
+    extern void (*k_wpn_fire_fx_handler_table[])(Player61CCC *);
 
     s16 sp10[3];
-    Arr3 sp18 = D_800b9138;
+    Arr3 sp18 = k_wpn_sparkshot_stage_delays;
     u8 st = ((u8 *)p)[7];
     s32 stick;
 
@@ -316,13 +316,13 @@ void wpn_action_fire_sparkshot(Player61CCC *p, s32 arg1, s32 arg2, s32 arg3) {
             u8 i;
             ((u8 *)p)[7] = 1;
             p->f1E8.w = 0x0A000700;
-            D_800c76b0.f19A7A |= 1;
-            D_8011102c[(p->f1AA & 0xFFF) - 1](p);
+            g_game_state.f19A7A |= 1;
+            k_wpn_fire_fx_handler_table[(p->f1AA & 0xFFF) - 1](p);
             i = 2;
             do {
                 u8 idx = sp18.v[i];
                 s32 off = (p->f1AA & 0xFFF) * 0x18;
-                u32 base = (u32)&D_80110370[D_80111024[idx]];
+                u32 base = (u32)&k_wpn_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]];
                 void *ptr = (void *)(off + base);
                 wpn_reset_hit_seq(p, ptr);
                 p->f274 = wpn_check_hit_enemies(p, (((p->f1AA & 0xFFF) - 1) << 16) | idx | 0x8000, ptr);
@@ -383,23 +383,23 @@ void wpn_action_fire_sparkshot(Player61CCC *p, s32 arg1, s32 arg2, s32 arg3) {
             sp10[2] = 0;
             esp_spawn_basic(0x06021000, p->f66, m + 0x1060, sp10);
         }
-        D_800c76b0.f19A5C &= ~0x80;
+        g_game_state.f19A5C &= ~0x80;
         break;
     }
-    stick = D_800c76b0.f18210;
-    if ((arg3 & 8) || (stick < D_8010dc06)) {
+    stick = g_game_state.f18210;
+    if ((arg3 & 8) || (stick < k_analog_stick_deadzone_neg_x)) {
         p->f66 -= 8;
     }
-    if ((arg3 & 2) || (D_8010dc05 < stick)) {
+    if ((arg3 & 2) || (k_analog_stick_deadzone_pos_x < stick)) {
         p->f66 += 8;
     }
     if (!(arg3 & 0x100)) {
-        if ((D_80110e24[(p->f1AA & 0xFFF) - 1].f02 & 0x7F) < p->f1E8.b.b1) {
+        if ((g_wpn_aim_frame_params[(p->f1AA & 0xFFF) - 1].f02 & 0x7F) < p->f1E8.b.b1) {
             p->f06 = 0x100;
         }
     }
 }
 
 void wpn_dispatch_burst_state(void *arg0) {
-    ((s32 (*)()) (&D_80111130)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_wpn_burst_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }

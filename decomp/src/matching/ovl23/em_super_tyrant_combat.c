@@ -306,31 +306,31 @@ typedef struct {
     u8 f26F;
 } Ovl23Arg;
 
-extern s32 ovl23_D_80166660;
-extern s32 ovl23_D_80166664;
-extern s32 ovl23_D_80166668;
-extern s32 ovl23_D_8016666c;
-extern s32 ovl23_D_80166670;
-extern s32 ovl23_D_80166674;
-extern SVec ovl23_D_8016600c;
-extern Vec32 ovl23_D_80166680;
-extern SVECTOR_u8 ovl23_D_80166014;
-extern s32 ovl23_D_80166690;
-extern s32 ovl23_D_80166694;
-extern s32 ovl23_D_80166698;
-extern s32 ovl23_D_8016669c;
-extern s32 ovl23_D_8016662c;
-extern s32 ovl23_D_80166608;
-extern s32 ovl23_D_80166638;
-extern s32 D_800e1158;
-extern s32 D_800e9028;
-extern s32 D_800e90f8;
-extern StructE9174 D_800e9174;
-extern s16 ovl23_D_801666a0;
-extern s16 ovl23_D_801666a2;
-extern u16 ovl23_D_801666a4;
-extern s16 ovl23_D_801666a6;
-extern s32 ovl23_D_8016663c;
+extern s32 g_super_tyrant_lclaw_prev_x;
+extern s32 g_super_tyrant_lclaw_prev_z;
+extern s32 g_super_tyrant_rclaw_prev_x;
+extern s32 g_super_tyrant_rclaw_prev_z;
+extern s32 g_super_tyrant_rclaw_next_x;
+extern s32 g_super_tyrant_rclaw_next_z;
+extern SVec k_super_tyrant_impale_target_ofs;
+extern Vec32 g_super_tyrant_impale_target_pos;
+extern SVECTOR_u8 k_super_tyrant_finisher_align_ofs;
+extern s32 g_super_tyrant_flinch_bag_a_rem;
+extern s32 g_super_tyrant_flinch_bag_a_bits;
+extern s32 g_super_tyrant_flinch_bag_b_rem;
+extern s32 g_super_tyrant_flinch_bag_b_bits;
+extern s32 k_super_tyrant_damage_react_tbl;
+extern s32 k_super_tyrant_move_exec_tbl;
+extern s32 k_super_tyrant_death_cb;
+extern s32 g_player_pos;
+extern s32 k_gte_identity_mtx;
+extern s32 g_pad_rumble_stop_req;
+extern StructE9174 g_screen_fade_ctrl;
+extern s16 g_super_tyrant_rocket_saved_pl_x;
+extern s16 g_super_tyrant_rocket_saved_pl_z;
+extern u16 g_super_tyrant_rocket_saved_pl_rot;
+extern s16 g_super_tyrant_rocket_saved_cut_id;
+extern s32 k_super_tyrant_pl_grab_tbl;
 
 extern void super_tyrant_damage_player(s32);
 extern s32 actor_calc_turn_step_xz(Work_u2 *, s32, s32, s32);
@@ -369,7 +369,7 @@ void super_tyrant_double_slash_exec(Work *arg0) {
     extern s32 super_tyrant_check_claw_hit(Work *, s32, s32, s32, s32, s32);
     extern void super_tyrant_stagger_player(Work *);
     extern void super_tyrant_knockback_player(void *, s32, s32, s32);
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     s32 hit;
 
@@ -379,14 +379,14 @@ void super_tyrant_double_slash_exec(Work *arg0) {
         arg0->f1E8.b.b1 = 0;
         arg0->st.b.f06++;
     case 1:
-        arg0->f2C8 = ovl23_D_80166668;
-        arg0->f2CA = ovl23_D_8016666c;
-        hit = super_tyrant_check_claw_hit(arg0, 0xA, 0xF, 0x13, 0xAA, D_800c76b0.f19BB6 * 3);
-        ovl23_D_80166670 = arg0->f2C8;
-        ovl23_D_80166674 = arg0->f2CA;
-        arg0->f2C8 = ovl23_D_80166660;
-        arg0->f2CA = ovl23_D_80166664;
-        hit |= super_tyrant_check_claw_hit(arg0, 0x10, 0xF, 0x13, 0xAA, D_800c76b0.f19BB6 * 3) << 1;
+        arg0->f2C8 = g_super_tyrant_rclaw_prev_x;
+        arg0->f2CA = g_super_tyrant_rclaw_prev_z;
+        hit = super_tyrant_check_claw_hit(arg0, 0xA, 0xF, 0x13, 0xAA, g_game_state.f19BB6 * 3);
+        g_super_tyrant_rclaw_next_x = arg0->f2C8;
+        g_super_tyrant_rclaw_next_z = arg0->f2CA;
+        arg0->f2C8 = g_super_tyrant_lclaw_prev_x;
+        arg0->f2CA = g_super_tyrant_lclaw_prev_z;
+        hit |= super_tyrant_check_claw_hit(arg0, 0x10, 0xF, 0x13, 0xAA, g_game_state.f19BB6 * 3) << 1;
 
         if (hit != 0) {
             pad_rumble_add_small(5, 0);
@@ -395,35 +395,35 @@ void super_tyrant_double_slash_exec(Work *arg0) {
             sndmgr_queue_actor_sfx(5, arg0);
             arg0->f2D0 = 0;
             arg0->f2C6 = 0x30;
-            if (D_800c76b0.f19C72 < 0) {
+            if (g_game_state.f19C72 < 0) {
                 arg0->f2B8 |= 8;
-                D_800c76b0.f19A3C |= 0x04000100;
+                g_game_state.f19A3C |= 0x04000100;
                 arg0->st.w = 0x01070000;
-                D_800c76b0.f19A60 |= 0x01000000;
+                g_game_state.f19A60 |= 0x01000000;
                 super_tyrant_stagger_player(arg0);
             } else if (hit & 1) {
-                super_tyrant_knockback_player(arg0, (s16)ovl23_D_80166668, (s16)ovl23_D_8016666c, 0xA);
+                super_tyrant_knockback_player(arg0, (s16)g_super_tyrant_rclaw_prev_x, (s16)g_super_tyrant_rclaw_prev_z, 0xA);
             } else {
-                super_tyrant_knockback_player(arg0, (s16)ovl23_D_80166660, (s16)ovl23_D_80166664, 0x10);
+                super_tyrant_knockback_player(arg0, (s16)g_super_tyrant_lclaw_prev_x, (s16)g_super_tyrant_lclaw_prev_z, 0x10);
             }
         }
 
-        ovl23_D_80166668 = ovl23_D_80166670;
-        ovl23_D_8016666c = ovl23_D_80166674;
-        ovl23_D_80166660 = arg0->f2C8;
-        ovl23_D_80166664 = arg0->f2CA;
+        g_super_tyrant_rclaw_prev_x = g_super_tyrant_rclaw_next_x;
+        g_super_tyrant_rclaw_prev_z = g_super_tyrant_rclaw_next_z;
+        g_super_tyrant_lclaw_prev_x = arg0->f2C8;
+        g_super_tyrant_lclaw_prev_z = arg0->f2CA;
 
-        if (D_800c76b0.f19C72 > 0x50 && (u32)(arg0->f1E8.b.b1 - 0xA) < 3U && arg0->f28C >= 0xB55U) {
+        if (g_game_state.f19C72 > 0x50 && (u32)(arg0->f1E8.b.b1 - 0xA) < 3U && arg0->f28C >= 0xB55U) {
             arg0->st.w = 0x01010000;
             break;
         }
         if (arg0->f1E8.b.b1 == 0x1E && arg0->f1F4 == 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
             arg0->st.w = 0x01010000;
             break;
         }
         arg0->st.b.f06 += em_util_step_anim_move_xz(arg0, 4, 0xF, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 8);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 8);
         break;
     case 2:
         arg0->st.w = 0x01010000;
@@ -444,7 +444,7 @@ void super_tyrant_charge_dash_exec(Work_u2 *arg0, s32 arg1, s32 arg2) {
     extern s32 super_tyrant_check_claw_hit(Work_u2 *, s32, s32, s32, s32, s32);
     extern void super_tyrant_spawn_world_esp(Work_u2 *, s32, s32, s32, s32, s32, SVECTOR *);
     extern void super_tyrant_knockback_player(void *, s32, s32, s32);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     SVECTOR sv;
 
@@ -455,7 +455,7 @@ void super_tyrant_charge_dash_exec(Work_u2 *arg0, s32 arg1, s32 arg2) {
         arg0->f2B8 |= 1;
         arg0->f04.b.b2++;
     case 1:
-        if (arg0->f1E9 < 0x1B && actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x2BC) != 0) {
+        if (arg0->f1E9 < 0x1B && actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x2BC) != 0) {
             arg0->f1E9 = 0x1B;
             arg0->f1EA = 0;
             arg0->f2B8 &= ~1;
@@ -473,7 +473,7 @@ void super_tyrant_charge_dash_exec(Work_u2 *arg0, s32 arg1, s32 arg2) {
             arg0->f04.w = 0x01010000;
             arg0->f2B8 &= ~1;
         }
-        if (super_tyrant_check_claw_hit(arg0, 0xA, 0x1B, 0x21, 0x190, D_800c76b0.f19BB6 * 2) != 0) {
+        if (super_tyrant_check_claw_hit(arg0, 0xA, 0x1B, 0x21, 0x190, g_game_state.f19BB6 * 2) != 0) {
             super_tyrant_knockback_player(arg0, arg0->f2C8, arg0->f2CA, 0xA);
             sndmgr_queue_actor_sfx(5, arg0);
             arg0->f2D0 = 0;
@@ -482,9 +482,9 @@ void super_tyrant_charge_dash_exec(Work_u2 *arg0, s32 arg1, s32 arg2) {
             super_tyrant_damage_player(0x1E);
         }
         if (arg0->f1E9 < 0x14) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x40);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x40);
         } else {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x10);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x10);
         }
         break;
     }
@@ -506,18 +506,18 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern void camutil_rotate_vec_y(s16, SVec *, SVec *);
     extern s32 super_tyrant_check_claw_hit(void *, s32, s32, s32, s32, s32);
     extern void super_tyrant_stagger_player(void *);
-    extern EnemyWork D_800e1130;
+    extern EnemyWork g_player_actor;
 
-    SVec sp18 = ovl23_D_8016600c;
-    EnemyWork *pl = &D_800e1130;
+    SVec sp18 = k_super_tyrant_impale_target_ofs;
+    EnemyWork *pl = &g_player_actor;
     s32 dx, dz;
 
     switch (*((u8 *)arg0 + 6)) {
     case 0:
         arg0->f1F4 = 0;
         camutil_rotate_vec_y(arg0->f66, &sp18, &sp18);
-        ovl23_D_80166680.x = arg0->f28 + sp18.x;
-        ovl23_D_80166680.z = arg0->f30 + sp18.z;
+        g_super_tyrant_impale_target_pos.x = arg0->f28 + sp18.x;
+        g_super_tyrant_impale_target_pos.z = arg0->f30 + sp18.z;
         *((u8 *)arg0 + 6) += 1;
     case 1:
         if (super_tyrant_check_claw_hit(arg0, 0xA, 6, 0xA, 0xC8, pl->f136) != 0) {
@@ -536,10 +536,10 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
         em_util_step_anim_move_xz(arg0, 9, 3, 0);
         actor_turn_toward_xz(arg0, pl->f28, pl->f30, 0x20);
         if (arg0->f2B8 & 8) {
-            em_util_move_toward_xz(&pl->f28, &ovl23_D_80166680, 0xC8);
+            em_util_move_toward_xz(&pl->f28, &g_super_tyrant_impale_target_pos, 0xC8);
         }
-        dx = arg0->f28 - ovl23_D_80166680.x;
-        dz = arg0->f30 - ovl23_D_80166680.z;
+        dx = arg0->f28 - g_super_tyrant_impale_target_pos.x;
+        dz = arg0->f30 - g_super_tyrant_impale_target_pos.z;
         gte_sqrt_u32(dx * dx + dz * dz);
         if (arg0->f1E9 == 0x29 && (arg0->f2B8 & 8)) {
             arg0->f1E9 = 0xA;
@@ -587,13 +587,13 @@ void super_tyrant_victory_walk_think(void) {
 
 void super_tyrant_victory_walk_exec(s32 arg0) {
     extern s32 em_util_step_anim_move_xz();
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     s32 var_v0;
 
-    var_v0 = actor_atan2_xz((s32) D_800c76b0.unk19AAA, (s32) D_800c76b0.unk19AB2, (s32) (*(s16 *)((s8 *)(arg0) + (0x2A))), (s32) (*(s16 *)((s8 *)(arg0) + (0x32))));
+    var_v0 = actor_atan2_xz((s32) g_game_state.unk19AAA, (s32) g_game_state.unk19AB2, (s32) (*(s16 *)((s8 *)(arg0) + (0x2A))), (s32) (*(s16 *)((s8 *)(arg0) + (0x32))));
     if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        if (D_800c76b0.unk18538 != 0) {
+        if (g_game_state.unk18538 != 0) {
             em_util_step_anim_move_xz(arg0, 1, 3, 0);
         }
         actor_turn_toward_yaw(arg0, (s16) var_v0, 8);
@@ -609,10 +609,10 @@ void super_tyrant_finisher_align_exec(Work_u8 *arg0) {
     extern s16 em_util_move_toward_xz(void *, VECTOR *, s32);
     extern void em_util_step_anim_primary(Work_u8 *, s32, s32, s32);
     extern void camutil_rotate_vec_y(s16, SVECTOR_u8 *, SVECTOR_u8 *);
-    extern GState_u8 D_800c76b0;
-    extern Work_u8 D_800e1130;
+    extern GState_u8 g_game_state;
+    extern Work_u8 g_player_actor;
 
-    SVECTOR_u8 sv = ovl23_D_80166014;
+    SVECTOR_u8 sv = k_super_tyrant_finisher_align_ofs;
     VECTOR pos;
 
     camutil_rotate_vec_y(arg0->f66, &sv, &sv);
@@ -623,7 +623,7 @@ void super_tyrant_finisher_align_exec(Work_u8 *arg0) {
         arg0->f1F4 = 0;
         arg0->f1F6 = 0;
         arg0->f00 |= 0xA;
-        D_800c76b0.f19A80 |= 0xA;
+        g_game_state.f19A80 |= 0xA;
         arg0->state.b.b2++;
     case 1:
         if (++arg0->f1F4 == 7) {
@@ -631,10 +631,10 @@ void super_tyrant_finisher_align_exec(Work_u8 *arg0) {
             arg0->state.b.b2++;
         }
         if (arg0->f1F6 == 0) {
-            arg0->f1F6 = em_util_move_toward_xz(&D_800e1130.f28, &pos, 0x190);
+            arg0->f1F6 = em_util_move_toward_xz(&g_player_actor.f28, &pos, 0x190);
         }
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100);
-        actor_turn_toward_xz(&D_800e1130, arg0->f28, arg0->f30, 0x100);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100);
+        actor_turn_toward_xz(&g_player_actor, arg0->f28, arg0->f30, 0x100);
         arg0->f1E9 = 0;
         em_util_step_anim_primary(arg0, 2, 0xF, 0);
         break;
@@ -768,7 +768,7 @@ void super_tyrant_select_damage_react(Work_u11 *arg0) {
     }
     switch (mode) {
     case 0:
-        if (super_tyrant_roll_flinch_bag(4, &ovl23_D_80166690, &ovl23_D_80166694) == 0) {
+        if (super_tyrant_roll_flinch_bag(4, &g_super_tyrant_flinch_bag_a_rem, &g_super_tyrant_flinch_bag_a_bits) == 0) {
             arg0->f26E = 0;
             return;
         }
@@ -782,7 +782,7 @@ void super_tyrant_select_damage_react(Work_u11 *arg0) {
         arg0->f26E = 0;
         break;
     case 2:
-        if (super_tyrant_roll_flinch_bag(3, &ovl23_D_80166698, &ovl23_D_8016669c) == 0) {
+        if (super_tyrant_roll_flinch_bag(3, &g_super_tyrant_flinch_bag_b_rem, &g_super_tyrant_flinch_bag_b_bits) == 0) {
             arg0->f26E = 0;
             return;
         }
@@ -807,13 +807,13 @@ s32 super_tyrant_damage(s32 arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (5))) = 0xFFU;
         super_tyrant_select_damage_react(arg0);
     }
-    return ((s32 (*)(s32, s32, s32)) (&ovl23_D_8016662c)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
+    return ((s32 (*)(s32, s32, s32)) (&k_super_tyrant_damage_react_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
 }
 
 void super_tyrant_damage_ignore(void *arg0) {
     (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x298)));
     if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
-        ((s32 (*)()) (&ovl23_D_80166608)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+        ((s32 (*)()) (&k_super_tyrant_move_exec_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
         return;
     }
     (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
@@ -823,7 +823,7 @@ void super_tyrant_damage_flinch_light(void *arg0) {
     extern s32 actor_turn_toward_xz();
     extern s32 actor_rand_u8();
     extern s32 em_util_step_anim_move_xz();
-    extern S_800c76b0_u14 D_800c76b0;
+    extern S_800c76b0_u14 g_game_state;
 
     switch (*(u8 *)((u8 *)arg0 + 7)) {
     case 0:
@@ -831,7 +831,7 @@ void super_tyrant_damage_flinch_light(void *arg0) {
         *(s16 *)((u8 *)arg0 + 0x1F4) = actor_rand_u8() & 1;
     case 1:
         *(u8 *)((u8 *)arg0 + 7) += em_util_step_anim_move_xz(arg0, *(s16 *)((u8 *)arg0 + 0x1F4) + 6, 3, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 8);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 8);
         break;
     case 2:
         *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
@@ -856,7 +856,7 @@ void super_tyrant_damage_flinch_heavy(void *arg0) {
 }
 
 void super_tyrant_die(void) {
-    ((s32 (*)()) ovl23_D_80166638)();
+    ((s32 (*)()) k_super_tyrant_death_cb)();
 }
 
 void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
@@ -866,10 +866,10 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 pad_rumble_add_ramp();
     extern s32 sndmgr_queue_sfx_3d();
     extern s32 skelanim_step_euler_keyframe();
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
     SVECTOR sp10;
-    u8 *pl = D_800c76b0.s18000.f1CB4;
+    u8 *pl = g_game_state.s18000.f1CB4;
     u8 *parts = *(u8 **)(arg0 + 0x234);
 
     switch (*(u8 *)(arg0 + 6)) {
@@ -889,33 +889,33 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         *(u8 *)(arg0 + 0x26F) |= 0x80;
         *(u16 *)(arg0 + 0x2B8) |= 4;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
-        D_800e90f8 = 1;
-        px = (u16)D_800c76b0.s18000.f1AA8;
-        pz = (u16)D_800c76b0.s18000.f1AB0;
-        D_800c76b0.s18000.f1AA8 = -0x4A51;
-        D_800c76b0.s18000.f1AAC = 0xC8;
-        D_800c76b0.s18000.f1AB0 = -0x517D;
-        pr = D_800c76b0.s18000.f1AE6;
-        D_800c76b0.s18000.f1AE6 = 0x1151;
-        D_800c76b0.s18000.f1A60 |= 0x80000000U;
-        D_800c76b0.s18000.f1A60 |= 0x01000000U;
-        D_800c76b0.s18000.f1A5C |= 0x10;
-        ovl23_D_801666a0 = px;
-        ovl23_D_801666a2 = pz;
-        ovl23_D_801666a4 = pr;
-        ovl23_D_801666a6 = D_800c76b0.s20000.f15FC;
-        D_800c76b0.s18000.f1A5C |= 0x100;
+        g_pad_rumble_stop_req = 1;
+        px = (u16)g_game_state.s18000.f1AA8;
+        pz = (u16)g_game_state.s18000.f1AB0;
+        g_game_state.s18000.f1AA8 = -0x4A51;
+        g_game_state.s18000.f1AAC = 0xC8;
+        g_game_state.s18000.f1AB0 = -0x517D;
+        pr = g_game_state.s18000.f1AE6;
+        g_game_state.s18000.f1AE6 = 0x1151;
+        g_game_state.s18000.f1A60 |= 0x80000000U;
+        g_game_state.s18000.f1A60 |= 0x01000000U;
+        g_game_state.s18000.f1A5C |= 0x10;
+        g_super_tyrant_rocket_saved_pl_x = px;
+        g_super_tyrant_rocket_saved_pl_z = pz;
+        g_super_tyrant_rocket_saved_pl_rot = pr;
+        g_super_tyrant_rocket_saved_cut_id = g_game_state.s20000.f15FC;
+        g_game_state.s18000.f1A5C |= 0x100;
         camutil_switch_camera_cut(0xB);
-        D_800e9174.f0F = 1;
+        g_screen_fade_ctrl.f0F = 1;
         *(s16 *)(arg0 + 0x272) = 1;
         *(s16 *)(arg0 + 0x1F4) = 0;
         *(u8 *)(arg0 + 6) += 1;
     }
     case 1:
         if (*(s16 *)(arg0 + 0x1F6) != 0) {
-            D_800c76b0.s18000.f0264 |= 0x100;
+            g_game_state.s18000.f0264 |= 0x100;
         } else {
-            D_800c76b0.s18000.f0264 |= 0x140;
+            g_game_state.s18000.f0264 |= 0x140;
             *(s8 *)(arg0 + 0x206) = 1;
         }
         if (*(s8 *)(arg0 + 0x206) == 8) {
@@ -926,15 +926,15 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         }
         if (*(s16 *)(arg0 + 0x272) == 2) {
             *(s16 *)(arg0 + 0x1F6) = 1;
-            D_800c76b0.s18000.f1A60 &= ~0x80000000U;
+            g_game_state.s18000.f1A60 &= ~0x80000000U;
         }
         if (*(s16 *)(arg0 + 0x272) != 3) {
             break;
         }
-        D_800c76b0.s18000.f1A60 |= 0x80000000U;
+        g_game_state.s18000.f1A60 |= 0x80000000U;
         camutil_switch_camera_cut(8);
-        D_800e9174.f0F = 1;
-        D_800c76b0.s18000.f1A80 |= 0x80400;
+        g_screen_fade_ctrl.f0F = 1;
+        g_game_state.s18000.f1A80 |= 0x80400;
         super_tyrant_position_player_front(arg0, 0x2710);
         *(s16 *)(arg0 + 0x1F4) = 0;
         *(u8 *)(arg0 + 6) += 1;
@@ -944,10 +944,10 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         sp10.vy = 0;
         if (*(s16 *)(arg0 + 0x1F4) == 1) {
             esp_spawn_ext(0x020D1000, 0x80, pl + 0x1060, &sp10);
-            sndmgr_queue_sfx_3d(0x01000001, &D_800e1158);
+            sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
         if (*(s16 *)(arg0 + 0x1F4) == 0xF) {
-            D_800c76b0.s18000.f1A60 |= 0x10000000;
+            g_game_state.s18000.f1A60 |= 0x10000000;
         }
         *(s16 *)(arg0 + 0x1F4) += 1;
         if (*(s16 *)(arg0 + 0x1F4) == 0x28) {
@@ -955,11 +955,11 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         }
         break;
     case 3:
-        D_800c76b0.s18000.f1A60 &= ~0x10000000;
+        g_game_state.s18000.f1A60 &= ~0x10000000;
         esp_kill_by_bank_id(3, 0xA, 0);
         esp_kill_by_tag(0x80);
         camutil_switch_camera_cut(9);
-        D_800e9174.f0F = 1;
+        g_screen_fade_ctrl.f0F = 1;
         super_tyrant_position_player_front(arg0, 0x1388);
         *(s16 *)(arg0 + 0x1F4) = 0;
         *(u8 *)(arg0 + 6) += 1;
@@ -969,10 +969,10 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         sp10.vy = 0;
         if (*(s16 *)(arg0 + 0x1F4) == 1) {
             esp_spawn_ext(0x020D1000, 0x81, pl + 0x1060, &sp10);
-            sndmgr_queue_sfx_3d(0x01000001, &D_800e1158);
+            sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
         if (*(s16 *)(arg0 + 0x1F4) == 7) {
-            D_800c76b0.s18000.f1A60 |= 0x10000000;
+            g_game_state.s18000.f1A60 |= 0x10000000;
         }
         *(s16 *)(arg0 + 0x1F4) += 1;
         if (*(s16 *)(arg0 + 0x1F4) == 0x20) {
@@ -980,11 +980,11 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         }
         break;
     case 5:
-        D_800c76b0.s18000.f1A60 &= ~0x10000000;
+        g_game_state.s18000.f1A60 &= ~0x10000000;
         esp_kill_by_bank_id(3, 0xA, 0);
         esp_kill_by_tag(0x81);
         camutil_switch_camera_cut(0xA);
-        D_800e9174.f0F = 1;
+        g_screen_fade_ctrl.f0F = 1;
         super_tyrant_position_player_front(arg0, 0xBB8);
         *(s16 *)(arg0 + 0x1F4) = 0;
         *(u8 *)(arg0 + 6) += 1;
@@ -994,7 +994,7 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         sp10.vy = 0;
         if (*(s16 *)(arg0 + 0x1F4) == 1) {
             esp_spawn_ext(0x270A1000, 0x82, pl + 0x1060, &sp10);
-            sndmgr_queue_sfx_3d(0x01000001, &D_800e1158);
+            sndmgr_queue_sfx_3d(0x01000001, &g_player_pos);
         }
         *(s16 *)(arg0 + 0x1F4) += 1;
         if (*(s16 *)(arg0 + 0x1F4) == 0xA) {
@@ -1006,13 +1006,13 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         break;
     case 7:
         esp_kill_by_tag(0x82);
-        D_800e9174.f0E = 5;
-        D_800c76b0.s18000.f1A5C |= 4;
+        g_screen_fade_ctrl.f0E = 5;
+        g_game_state.s18000.f1A5C |= 4;
         *(u32 *)arg0 |= 0x400;
         sp10.vx = *(u16 *)(arg0 + 0x2A);
         sp10.vy = -0x708;
         sp10.vz = *(u16 *)(arg0 + 0x32);
-        esp_spawn_basic(0x031F5000, 0, &D_800e9028, &sp10);
+        esp_spawn_basic(0x031F5000, 0, &k_gte_identity_mtx, &sp10);
         sndmgr_queue_sfx_3d(0x010A0001, arg0 + 0x28);
         sndmgr_queue_sfx_3d(0x020F0001, arg0 + 0x28);
         esp_kill_by_tag(0x90);
@@ -1031,7 +1031,7 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
         esp_kill_by_tag(0x9D);
         esp_kill_by_tag(0x9E);
         rom_voice_play(0, 3);
-        D_800c76b0.s18000.f1A5C |= 0x20;
+        g_game_state.s18000.f1A5C |= 0x20;
         super_tyrant_init_gibs(arg0);
         super_tyrant_char_part(arg0, 0);
         super_tyrant_char_part(arg0, 3);
@@ -1048,10 +1048,10 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
             sp10.vx = *(u16 *)(arg0 + 0x2A) + ((s8)actor_rand_u8() * 0x14);
             sp10.vy = ((s8)actor_rand_u8() * 0x14) - 0x9C4;
             sp10.vz = *(u16 *)(arg0 + 0x32) + ((s8)actor_rand_u8() * 0x14);
-            esp_spawn_basic(0x031F5000, 0, &D_800e9028, &sp10);
+            esp_spawn_basic(0x031F5000, 0, &k_gte_identity_mtx, &sp10);
         }
         if (*(s16 *)(arg0 + 0x1F4) == 0x10) {
-            D_800c76b0.s18000.f1A5C &= ~4;
+            g_game_state.s18000.f1A5C &= ~4;
             *(s32 *)(parts + 0) = 0;
             *(s32 *)(parts + 0x468) = 0;
             *(s32 *)(parts + 0x758) = 0;
@@ -1060,12 +1060,12 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
             *(s32 *)(parts + 0x1D60) = 0;
             super_tyrant_spawn_gib_blood(arg0);
         }
-        if (!(D_800c76b0.s18000.f1A5C & 0x20)) {
+        if (!(g_game_state.s18000.f1A5C & 0x20)) {
             actor_set_defeated_flag(arg0);
-            D_800c76b0.s18000.f1AAC = 0;
-            D_800c76b0.s18000.f1AA8 = ovl23_D_801666a0;
-            D_800c76b0.s18000.f1AB0 = ovl23_D_801666a2;
-            D_800c76b0.s18000.f1AE6 = ovl23_D_801666a4;
+            g_game_state.s18000.f1AAC = 0;
+            g_game_state.s18000.f1AA8 = g_super_tyrant_rocket_saved_pl_x;
+            g_game_state.s18000.f1AB0 = g_super_tyrant_rocket_saved_pl_z;
+            g_game_state.s18000.f1AE6 = g_super_tyrant_rocket_saved_pl_rot;
             *(s8 *)(arg0 + 0x2D2) = 0;
             *(u8 *)(arg0 + 6) += 1;
         }
@@ -1073,16 +1073,16 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
     case 9:
         if (*(s16 *)(arg0 + 0x272) == 4) {
             s32 r;
-            D_800e9174.f0E = 2;
+            g_screen_fade_ctrl.f0E = 2;
             super_tyrant_place_gibs(arg0, *(s16 *)(arg0 + 0x2CC), *(s16 *)(arg0 + 0x2CE));
-            r = ovl23_D_801666a6;
+            r = g_super_tyrant_rocket_saved_cut_id;
             *(s32 *)(arg0 + 0x28) = *(s16 *)(arg0 + 0x2CC);
             *(s32 *)(arg0 + 0x30) = *(s16 *)(arg0 + 0x2CE);
             camutil_switch_camera_cut(r);
-            D_800e9174.f0F = 1;
-            D_800c76b0.s18000.f1A60 &= ~0x80000000U;
-            D_800c76b0.s18000.f1A60 &= ~0x01000000U;
-            D_800c76b0.s18000.f1A80 &= ~0x80400;
+            g_screen_fade_ctrl.f0F = 1;
+            g_game_state.s18000.f1A60 &= ~0x80000000U;
+            g_game_state.s18000.f1A60 &= ~0x01000000U;
+            g_game_state.s18000.f1A80 &= ~0x80400;
             *(u8 *)(arg0 + 6) += 1;
         }
         break;
@@ -1090,7 +1090,7 @@ void super_tyrant_die_rocket_cutscene(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 void super_tyrant_player_grab_update(void *arg0) {
-    ((s32 (*)()) (&ovl23_D_8016663c)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_super_tyrant_pl_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void super_tyrant_player_impaled(Work_u19 *arg0, s32 arg1, s32 arg2) {

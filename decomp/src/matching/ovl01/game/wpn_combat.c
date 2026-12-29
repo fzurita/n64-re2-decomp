@@ -463,27 +463,27 @@ typedef struct {
     Sub5c3e8 *f234;
 } Obj5c3e8;
 
-extern s32 D_800b907c;
-extern s32 D_800b9084;
-extern u32 D_800c52dc;
-extern s16 D_800e9048[3][3];
-extern s32 *D_80110cd0[];
-extern s32 *D_80110d10[];
-extern u32 *D_80110d50[];
-extern u32 *D_80110d90[];
-extern void (*D_80110dd0[])(Obj5A3D0 *);
-extern u32 D_80110e20;
-extern s32 D_80111160;
-extern S5a770Glob D_80110e24;
-extern u8 D_80111163;
-extern DmgEntry *D_80110538[];
-extern u8 D_80110e60[];
-extern s16 D_80110e7c[][4];
-extern s8 D_80110f04[];
-extern u8 D_80110f14[];
-extern Tbl6 D_80110f2c[];
-extern u16 D_80110f44[];
-extern s32 D_801110c4;
+extern s32 k_tag_weapon;
+extern s32 k_tag_wep_tm3;
+extern u32 g_arena_asset_work_buf;
+extern s16 k_gte_identity_rot3x3[3][3];
+extern s32 *k_wpn_model_rom_id_ptrs[];
+extern s32 *k_wpn_tex_set_id_ptrs[];
+extern u32 *k_wpn_anim_delta_id_ptrs[];
+extern u32 *k_wpn_anim_chunk_id_ptrs[];
+extern void (*k_wpn_post_load_init_table[])(Obj5A3D0 *);
+extern u32 g_wpn_emd_area_overflow_bytes;
+extern s32 g_wpn_loaded_part_count;
+extern S5a770Glob g_wpn_aim_frame_params;
+extern u8 g_wpn_loaded_part_count_u8;
+extern DmgEntry *g_wpn_em_dmg_table_ptrs[];
+extern u8 k_wpn_hit_zone_priority_table[];
+extern s16 k_wpn_aim_elevation_limits[][4];
+extern s8 k_wpn_char_height_group_table[];
+extern u8 k_wpn_eject_part_type_table[];
+extern Tbl6 k_wpn_eject_part_motion_table[];
+extern u16 k_wpn_grenade_break_angles[];
+extern s32 k_wpn_knife_state_table;
 
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern u32 rom_load_delta_stream(u16, u32);
@@ -502,8 +502,8 @@ s32 wpn_get_vertical_hit_band(Struct5B4D8 *arg0, u8 arg1, s32 *arg2, s32 *arg3);
 s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2);
 
 void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
-    extern SysC76B0 D_800c76b0;
-    extern MATRIX D_800e9028;
+    extern SysC76B0 g_game_state;
+    extern MATRIX k_gte_identity_mtx;
 
     Work5A3D0 work;
     s32 spC0;
@@ -523,7 +523,7 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
     s32 i, j;
 
     u16 flg;
-    p = D_800c76b0.f_18274;
+    p = g_game_state.f_18274;
     flg = arg0->f_0x1AA;
     base = p;
     buf_start = buf = (u8 *)base + 0x1D60;
@@ -534,9 +534,9 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
         arg0->f_0x1AA = flg & 0xF000;
     }
     buf_alt = (u8 *)base + 0x3D60;
-    t64rq_unregister_tex_range(buf, buf_alt, &D_800b907c);
+    t64rq_unregister_tex_range(buf, buf_alt, &k_tag_weapon);
 
-    id2 = D_80110d10[kind][idx];
+    id2 = k_wpn_tex_set_id_ptrs[kind][idx];
     spC0 = 0;
     spC4 = 0;
     if (id2 >= 0) {
@@ -547,7 +547,7 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
     }
 
     hdr = (ModelHdr *)buf;
-    buf += rom_archive_load_entry(D_80110cd0[kind][idx], buf, 0, &D_800b9084);
+    buf += rom_archive_load_entry(k_wpn_model_rom_id_ptrs[kind][idx], buf, 0, &k_tag_wep_tm3);
     buf = (u8 *)(((u32)buf + 7) & ~7);
     mdlutil_fixup_model_ptrs(hdr);
     work.f_0x4C = hdr;
@@ -558,17 +558,17 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
     part_no = arg0->f_0x1A3;
     arg0->f_0x220 = (u32)buf;
     arg0->f_0x1A3 = part_no + n_parts;
-    D_80111160 = n_parts;
+    g_wpn_loaded_part_count = n_parts;
 
-    buf = (u8 *)((rom_load_delta_stream((u16)D_80110d50[kind][idx], (u32)buf) + 7) & ~7);
+    buf = (u8 *)((rom_load_delta_stream((u16)k_wpn_anim_delta_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
     arg0->f_0x21C = (u32)buf;
-    buf = (u8 *)((rom_load_chunk_table((u16)D_80110d90[kind][idx], (u32)buf) + 7) & ~7);
+    buf = (u8 *)((rom_load_chunk_table((u16)k_wpn_anim_chunk_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
 
     do {
         s16 *dst_row;
         s16 *src_row;
 
-        p->f_0x64 = &D_800e9028;
+        p->f_0x64 = &k_gte_identity_mtx;
         p->f_0x12C = 0;
         p->f_0x28 = 0;
         p->f_0x1C = 0;
@@ -576,10 +576,10 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
         p->f_0x20 = 0;
         p->f_0x2C = 0;
         p->f_0x24 = 0;
-        p->m38.m = D_800e9028;
+        p->m38.m = k_gte_identity_mtx;
         dst_row = &p->mat3[0][0];
         i = 2;
-        src_row = &D_800e9048[0][0];
+        src_row = &k_gte_identity_rot3x3[0][0];
         do {
             s16 *dst = dst_row;
             s16 *src;
@@ -618,10 +618,10 @@ void wpn_load_model_and_anim(Obj5A3D0 *arg0) {
     base->f_0xA8 = p->f_0xA8;
     base->f_0xAC = p->f_0xAC;
 
-    D_80110dd0[arg0->f_0x1AA & 0xFFF](arg0);
-    if (D_800c52dc + 0x3B800 < (u32)buf) {
+    k_wpn_post_load_init_table[arg0->f_0x1AA & 0xFFF](arg0);
+    if (g_arena_asset_work_buf + 0x3B800 < (u32)buf) {
         u32 c = 0x3B800;
-        D_80110e20 = ((u32)buf - c) - D_800c52dc;
+        g_wpn_emd_area_overflow_bytes = ((u32)buf - c) - g_arena_asset_work_buf;
     }
 }
 
@@ -648,7 +648,7 @@ void wpn_init_handgun_mag(S5a770Arg *arg0) {
     sub->f20 = 0x96;
     sub->f24 = 0;
     if ((arg0->f1aa & 0xFFF) == 2) {
-        S5a770Glob *g = &D_80110e24;
+        S5a770Glob *g = &g_wpn_aim_frame_params;
         u8 id2;
         g->f03 |= 0x80;
         id2 = arg0->f08;
@@ -790,7 +790,7 @@ void wpn_init_smg_or_flamethrower(void *arg0) {
 }
 
 void wpn_init_gatling_barrel(void *arg0) {
-    extern Mat32 D_800e9028;
+    extern Mat32 k_gte_identity_mtx;
 
     u8 *temp_a1;
     u8 *temp_a0;
@@ -798,7 +798,7 @@ void wpn_init_gatling_barrel(void *arg0) {
 
     temp_a1 = *(u8 **)((s8 *)arg0 + 0x234);
     var_v1 = temp_a1 + 0x1780;
-    *(Mat32 *)(temp_a1 + 0x1788) = D_800e9028;
+    *(Mat32 *)(temp_a1 + 0x1788) = k_gte_identity_mtx;
     temp_a0 = temp_a1 + 0x1028;
     if ((*(u8 *)((s8 *)arg0 + 8)) & 1) {
         var_v1 = temp_a1 + 0x1D60;
@@ -823,13 +823,13 @@ void wpn_init_gatling_barrel(void *arg0) {
 }
 
 void wpn_unload_parts(void *arg0) {
-    (*(u8 *)((s8 *)(arg0) + (0x1A3))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x1A3))) - D_80111163);
+    (*(u8 *)((s8 *)(arg0) + (0x1A3))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x1A3))) - g_wpn_loaded_part_count_u8);
 }
 
 void wpn_reset_hit_seq(void *arg0, void *arg1) {
-    extern S5ab10 D_800c76b0;
+    extern S5ab10 g_game_state;
 
-    if (D_800c76b0.f19a76 != 0) {
+    if (g_game_state.f19a76 != 0) {
         (*(s8 *)((s8 *)(arg0) + (0x289))) = 0;
         (*(u8 *)((s8 *)(arg0) + (0x288))) = (u8) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (4)))) + (1)));
     }
@@ -837,10 +837,10 @@ void wpn_reset_hit_seq(void *arg0, void *arg1) {
 
 s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
     extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
-    extern GlobalC76B0 D_800c76b0;
-    extern Obj5A *D_800e13f0[];
+    extern GlobalC76B0 g_game_state;
+    extern Obj5A *g_enemy_ptr_list[];
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     s32 sp10[3];
     s32 sp20[3];
     s32 min_y;
@@ -886,7 +886,7 @@ s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
             return 0;
         }
 
-        ptr = D_800e13f0;
+        ptr = g_enemy_ptr_list;
         {
             AtkEntry *atk = &arg2->f0[idx];
             src_pos = &arg0->f234[arg0->f25D].f4C;
@@ -933,7 +933,7 @@ s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
                     e->f30 = e->f128;
                     e->f26C &= 0xFF00;
 
-                    dmg = D_80110538[e->f8 - 0x10];
+                    dmg = g_wpn_em_dmg_table_ptrs[e->f8 - 0x10];
                     dmg += (arg1 >> 16);
                     dy = e->f2C - arg0->f2C;
                     mask = (e->f0 >> 26) & 7;
@@ -957,18 +957,18 @@ s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
                                     s32 k;
                                     u8 v;
                                     k = base + 2;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 1;
                                     }
                                     k = base + 1;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 1;
                                     }
-                                    v = D_80110e60[row + base];
+                                    v = k_wpn_hit_zone_priority_table[row + base];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 1;
@@ -995,18 +995,18 @@ s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
                                     u8 v;
                                     hit = 0;
                                     k = base + 2;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 2;
                                     }
                                     k = base + 1;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 2;
                                     }
-                                    v = D_80110e60[row + base];
+                                    v = k_wpn_hit_zone_priority_table[row + base];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 2;
@@ -1033,18 +1033,18 @@ s32 wpn_check_hit_enemies(Obj5A *arg0, u32 arg1, AtkArg2 *arg2) {
                                     u8 v;
                                     hit = 0;
                                     k = base + 2;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 4;
                                     }
                                     k = base + 1;
-                                    v = D_80110e60[row + k];
+                                    v = k_wpn_hit_zone_priority_table[row + k];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 4;
                                     }
-                                    v = D_80110e60[row + base];
+                                    v = k_wpn_hit_zone_priority_table[row + base];
                                     if (v & mask) {
                                         part = v >> 1;
                                         hit = part * 8 + 4;
@@ -1188,7 +1188,7 @@ s32 wpn_get_vertical_hit_band(Struct5B4D8 *arg0, u8 arg1, s32 *arg2, s32 *arg3) 
 s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     extern void gte_comp_matrix_asm(s32, MATRIX *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(s32, SVECTOR *, SVECTOR *);
-    extern MATRIX D_800e9028;
+    extern MATRIX k_gte_identity_mtx;
 
     SVECTOR sv0, sv1, sv2;
     SVECTOR p0, p1, p2;
@@ -1196,7 +1196,7 @@ s32 wpn_test_obb_hit_entity(s32 arg0, Obj5B69C_1 *arg1, Obj5B69C_2 *arg2) {
     s32 base = arg0 + 4;
     u32 d;
 
-    m0 = D_800e9028;
+    m0 = k_gte_identity_mtx;
     m0.t[0] = arg2->f_0x0;
     m0.t[1] = 0;
     m0.t[2] = -arg2->f_0x2 - arg2->f_0x6 * 4;
@@ -1268,7 +1268,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     extern void gte_rot_matrix_yxz(SVECTOR_u12 *, MATRIX *);
     extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u12 *, SVECTOR_u12 *);
-    extern MATRIX D_800e9028;
+    extern MATRIX k_gte_identity_mtx;
 
     SVECTOR_u12 tmp;
     SVECTOR_u12 u0;
@@ -1282,7 +1282,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
     SVECTOR_u12 rot;
     s32 d;
 
-    m1 = D_800e9028;
+    m1 = k_gte_identity_mtx;
     m1.t[0] = arg3->x;
     m1.t[1] = 0;
     m1.t[2] = -arg3->z - (arg3->d << 2);
@@ -1362,8 +1362,8 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, Box5B930 *arg3) {
 
 s32 wpn_find_autoaim_target(Obj5bc04 *arg0, u32 arg1) {
     extern s32 sca_raycast_los(void *, VECTOR_u13 *, s32, s32);
-    extern GlobalC76B0_u13 D_800c76b0;
-    extern Obj5bc04 *D_800e13f0[];
+    extern GlobalC76B0_u13 g_game_state;
+    extern Obj5bc04 *g_enemy_ptr_list[];
 
     VECTOR_u13 vec;
     Obj5bc04 **p;
@@ -1376,14 +1376,14 @@ s32 wpn_find_autoaim_target(Obj5bc04 *arg0, u32 arg1) {
     best1 = NULL;
     min2 = 0x7FFFFFFF;
     best2 = NULL;
-    if (D_800c76b0.f19A76 == 0) {
+    if (g_game_state.f19A76 == 0) {
         arg0->f250 = arg0;
         return 0;
     }
     if (arg1 != 0) {
         min1 = arg1;
     }
-    p = D_800e13f0;
+    p = g_enemy_ptr_list;
     do {
         Obj5bc04 *cur = *p;
         if ((cur->flags & 1) && !(cur->f1AA & 0xC000)) {
@@ -1410,7 +1410,7 @@ s32 wpn_find_autoaim_target(Obj5bc04 *arg0, u32 arg1) {
             }
         }
         do { p++; } while (0);
-    } while (p != D_800c76b0.end);
+    } while (p != g_game_state.end);
     if (best1 != NULL) {
         arg0->f250 = best1;
     } else if (best2 != NULL) {
@@ -1425,12 +1425,12 @@ s32 wpn_find_autoaim_target(Obj5bc04 *arg0, u32 arg1) {
 void wpn_update_aim_elevation(Obj5bdf4 *arg0, s32 arg1, s16 arg2) {
     s32 v;
     arg0->f00 &= 0x1FFFFFFF;
-    v = D_80110e7c[arg2 - 1][D_80110f04[arg0->f08] + 2] + arg0->f2C;
+    v = k_wpn_aim_elevation_limits[arg2 - 1][k_wpn_char_height_group_table[arg0->f08] + 2] + arg0->f2C;
     v *= arg0->f27A;
     v >>= 12;
-    if (arg1 < v + D_80110e7c[arg2 - 1][0]) {
+    if (arg1 < v + k_wpn_aim_elevation_limits[arg2 - 1][0]) {
         arg0->f00 |= 0x80000000;
-    } else if (arg1 > v + D_80110e7c[arg2 - 1][1]) {
+    } else if (arg1 > v + k_wpn_aim_elevation_limits[arg2 - 1][1]) {
         arg0->f00 |= 0x20000000;
     } else {
         arg0->f00 |= 0x40000000;
@@ -1454,10 +1454,10 @@ void wpn_eject_magazine_part(Arg5bea0 *arg0) {
 
     t = arg0->f1AA & 0xFFF;
     if (t != 0) {
-        t = D_80110f14[t - 1];
+        t = k_wpn_eject_part_type_table[t - 1];
         if (t != 0) {
             t--;
-            part = (Part178_u15 *)(arg0->f234 + D_80110f2c[t].f0 * 0x178);
+            part = (Part178_u15 *)(arg0->f234 + k_wpn_eject_part_motion_table[t].f0 * 0x178);
             f08 = arg0->f08;
             if (f08 & 1) {
                 part += 4;
@@ -1466,7 +1466,7 @@ void wpn_eject_magazine_part(Arg5bea0 *arg0) {
                 part += 1;
             }
             svptr = &part->f58;
-            tbl = &D_80110f2c[t];
+            tbl = &k_wpn_eject_part_motion_table[t];
             base = arg0->f234;
             part->f00 |= 0x41;
             part->f11C = (s8)tbl->f1;
@@ -1502,11 +1502,11 @@ void wpn_update_ejected_part(Arg5c03c *arg0) {
 
     t = arg0->f1AA & 0xFFF;
     if (t != 0) {
-        t = D_80110f14[t - 1];
+        t = k_wpn_eject_part_type_table[t - 1];
         if (t != 0) {
             t--;
             f08 = arg0->f08;
-            p = (Part178_u16 *)(arg0->f234 + D_80110f2c[t].f0 * 0x178);
+            p = (Part178_u16 *)(arg0->f234 + k_wpn_eject_part_motion_table[t].f0 * 0x178);
             if (f08 & 1) {
                 p += 4;
             }
@@ -1580,7 +1580,7 @@ void wpn_update_grenade_break_anim(void *arg0) {
     void *temp_a0;
 
     if (((u32) (((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF) - 9) < 3U) && (temp_a1 = (*(s32 *)((s8 *)(arg0) + (0x234))), temp_a0 = (void *)(temp_a1 + 0x1D60), ((*(s16 *)((s8 *)(temp_a0) + (0x11E))) != 0xFF))) {
-        temp_v0 = D_80110f44[(*(s8 *)((s8 *)(temp_a0) + (0x112)))];
+        temp_v0 = k_wpn_grenade_break_angles[(*(s8 *)((s8 *)(temp_a0) + (0x112)))];
         (*(u16 *)((s8 *)(temp_a0) + (0x5C))) = temp_v0;
         if (temp_v0 == 0x8000) {
             (*(u16 *)((s8 *)(temp_a0) + (0x5C))) = 0U;
@@ -1650,7 +1650,7 @@ static __inline__ s16 sub_ang(u16 a, s32 b) {
 void wpn_spawn_water_splash_ring(Obj5c3e8 *arg0) {
     extern u8 actor_rand_u8(void);
     extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern s32 D_800e9028;
+    extern s32 k_gte_identity_mtx;
 
     SVECTOR_u21 sv;
     Sub5c3e8 *p = arg0->f234;
@@ -1659,10 +1659,10 @@ void wpn_spawn_water_splash_ring(Obj5c3e8 *arg0) {
     sv.vx = p->f4E;
     sv.vy = arg0->f1A8;
     sv.vz = p->f56;
-    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4), &D_800e9028, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0x400), &D_800e9028, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0x800), &D_800e9028, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0xC00), &D_800e9028, &sv);
+    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0x400), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0x800), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->f66, actor_rand_u8() * 4 - 0xC00), &k_gte_identity_mtx, &sv);
 }
 
 void wpn_input_aim_noop(void) {
@@ -1670,5 +1670,5 @@ void wpn_input_aim_noop(void) {
 }
 
 void wpn_dispatch_knife_state(void *arg0) {
-    ((s32 (*)()) (&D_801110c4)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_wpn_knife_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }

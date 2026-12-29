@@ -290,14 +290,14 @@ typedef struct {
     u16 f272;
 } S_arg0_u4;
 
-extern void (*D_8011b6c0[])(S_arg0 *, s32, s32);
-extern U8_3 D_800b9cf8;
-extern PairU8 D_8011b670[];
-extern S6_81378 D_800b9cfc;
-extern S_11b5b0 D_8011b5b0[];
-extern S_11b630 D_8011b630[];
-extern s32 D_80112718;
-extern S_800c76b0 D_800c76b0;
+extern void (*k_evtact_action_handler_table[])(S_arg0 *, s32, s32);
+extern U8_3 k_evtact_run_anim_ids;
+extern PairU8 k_evtact_run_speed_table[];
+extern S6_81378 k_evtact_idle_anim_ids;
+extern S_11b5b0 k_evtact_walk_back_speed_table[];
+extern S_11b630 k_evtact_limp_back_speed_table[];
+extern s32 g_sca_last_hit_col_ptr;
+extern S_800c76b0 g_game_state;
 
 extern void actor_pin_foot_ik_anchor(S_arg0 *, s32, s32);
 extern void blk_path_update_enemy_route(S_arg0 *, s32 *, s32, s32);
@@ -348,7 +348,7 @@ void evtact_dispatch_action(S_arg0 *arg0, s32 arg1, s32 arg2) {
             goto skip_call;
         }
     }
-    D_8011b6c0[arg0->f_0x5](arg0, var_s1, var_s2);
+    k_evtact_action_handler_table[arg0->f_0x5](arg0, var_s1, var_s2);
 skip_call:
     arg0->f_0x268 ^= 0x20;
     if (arg0->f_0x268 & 1) {
@@ -378,19 +378,19 @@ void evtact_play_bank_secondary(s32 arg0) {
 void evtact_walk_to_waypoint(WorkObj *arg0) {
     extern void col_em_check_climb_drop(WorkObj *);
     extern void bitflag_set(void *, u8);
-    extern Arr6 D_800b9cf0;
-    extern s32 D_800e8d00;
-    extern Pair2 D_8011b570[];
+    extern Arr6 k_evtact_walk_anim_ids;
+    extern s32 g_room_flags;
+    extern Pair2 k_evtact_walk_speed_table[];
 
-    Arr6 s = D_800b9cf0;
+    Arr6 s = k_evtact_walk_anim_ids;
     s32 idx;
 
     switch (arg0->f6) {
     case 0:
         if (arg0->f8 < 16) {
-            arg0->f1E0 = D_8011b570[arg0->f8 + 16].f0;
+            arg0->f1E0 = k_evtact_walk_speed_table[arg0->f8 + 16].f0;
         } else {
-            arg0->f1E0 = D_8011b570[arg0->f8 - 64].f0;
+            arg0->f1E0 = k_evtact_walk_speed_table[arg0->f8 - 64].f0;
         }
         arg0->f1E4 = 0;
         {
@@ -406,7 +406,7 @@ void evtact_walk_to_waypoint(WorkObj *arg0) {
     case 2:
         col_em_check_climb_drop(arg0);
         if (evtact_move_toward_point(arg0, arg0->f21C, arg0->f220)) {
-            bitflag_set(&D_800e8d00, arg0->f267);
+            bitflag_set(&g_room_flags, arg0->f267);
             arg0->f5 = 6;
             arg0->f6 = 0;
             if (arg0->f268 & 4) {
@@ -421,19 +421,19 @@ void evtact_walk_to_waypoint(WorkObj *arg0) {
 void evtact_run_to_waypoint(Obj811f4 *arg0) {
     extern void col_em_check_climb_drop(Obj811f4 *);
     extern void bitflag_set(void *, u32);
-    extern S16_3 D_800b9cf0;
-    extern s32 D_800e8d00;
+    extern S16_3 k_evtact_walk_anim_ids;
+    extern s32 g_room_flags;
 
-    S16_3 sp10 = D_800b9cf0;
-    U8_3 sp18 = D_800b9cf8;
+    S16_3 sp10 = k_evtact_walk_anim_ids;
+    U8_3 sp18 = k_evtact_run_anim_ids;
     s32 state = arg0->f6;
 
     switch (state) {
     case 0:
         if (arg0->f8 < 0x10) {
-            arg0->f1E0 = D_8011b670[arg0->f8 + 0x10].a;
+            arg0->f1E0 = k_evtact_run_speed_table[arg0->f8 + 0x10].a;
         } else {
-            arg0->f1E0 = D_8011b670[arg0->f8 - 0x40].a;
+            arg0->f1E0 = k_evtact_run_speed_table[arg0->f8 - 0x40].a;
         }
         arg0->f1E4 = 0;
         arg0->f1E8 = (sp10.a[0] << 24) + 0x700;
@@ -447,7 +447,7 @@ void evtact_run_to_waypoint(Obj811f4 *arg0) {
     case 2:
         col_em_check_climb_drop(arg0);
         if (evtact_move_toward_point(arg0, arg0->f21C, arg0->f220)) {
-            bitflag_set(&D_800e8d00, arg0->f267);
+            bitflag_set(&g_room_flags, arg0->f267);
             arg0->f5 = 6;
             arg0->f6 = 0;
             if (arg0->f268 & 4) {
@@ -462,7 +462,7 @@ void evtact_run_to_waypoint(Obj811f4 *arg0) {
 void evtact_loop_idle_anim(Arg81378 *arg0) {
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
-    S6_81378 sp10 = D_800b9cfc;
+    S6_81378 sp10 = k_evtact_idle_anim_ids;
 
     switch (arg0->f6) {
     case 0:
@@ -476,21 +476,21 @@ void evtact_loop_idle_anim(Arg81378 *arg0) {
 
 void evtact_walk_back_to_waypoint(S_arg0_u8 *arg0, s32 arg1, s32 arg2) {
     extern void bitflag_set(void *, u32);
-    extern s32 D_800e8d00;
+    extern s32 g_room_flags;
 
     switch (arg0->unk6) {
     case 0:
         if (arg0->unk8 < 0x10U) {
-            arg0->unk1E0 = -D_8011b5b0[arg0->unk8 + 0x10].unk0;
+            arg0->unk1E0 = -k_evtact_walk_back_speed_table[arg0->unk8 + 0x10].unk0;
         } else {
-            arg0->unk1E0 = -D_8011b5b0[arg0->unk8 - 0x40].unk0;
+            arg0->unk1E0 = -k_evtact_walk_back_speed_table[arg0->unk8 - 0x40].unk0;
         }
         arg0->unk1E8 = 0x700;
         arg0->unk1E4 = 0;
         arg0->unk6 = 1;
     case 1:
         if (evtact_move_toward_point(arg0, arg1, arg2)) {
-            bitflag_set(&D_800e8d00, arg0->unk267);
+            bitflag_set(&g_room_flags, arg0->unk267);
             arg0->unk5 = 6;
             arg0->unk6 = 0;
             if (arg0->unk268 & 4) {
@@ -504,23 +504,23 @@ void evtact_walk_back_to_waypoint(S_arg0_u8 *arg0, s32 arg1, s32 arg2) {
 
 void evtact_limp_back_to_waypoint(S_arg0_u9 *arg0, s32 arg1, s32 arg2) {
     extern void bitflag_set(void *, u32);
-    extern s32 D_800e8d00;
+    extern s32 g_room_flags;
 
     switch (arg0->unk6) {
     case 0:
         if (arg0->unk8 < 0x10U) {
-            arg0->unk1E0 = -D_8011b630[arg0->unk8 + 0x10].unk0;
-            arg0->unk1E2 = (-D_8011b630[arg0->unk8 + 0x10].unk0) >> 16;
+            arg0->unk1E0 = -k_evtact_limp_back_speed_table[arg0->unk8 + 0x10].unk0;
+            arg0->unk1E2 = (-k_evtact_limp_back_speed_table[arg0->unk8 + 0x10].unk0) >> 16;
         } else {
-            arg0->unk1E0 = -D_8011b630[arg0->unk8 - 0x40].unk0;
-            arg0->unk1E2 = (-D_8011b630[arg0->unk8 - 0x40].unk0) >> 16;
+            arg0->unk1E0 = -k_evtact_limp_back_speed_table[arg0->unk8 - 0x40].unk0;
+            arg0->unk1E2 = (-k_evtact_limp_back_speed_table[arg0->unk8 - 0x40].unk0) >> 16;
         }
         arg0->unk1E8 = 0x01000700;
         arg0->unk1E4 = 0;
         arg0->unk6 = 1;
     case 1:
         if (evtact_move_toward_point(arg0, arg1, arg2)) {
-            bitflag_set(&D_800e8d00, arg0->unk267);
+            bitflag_set(&g_room_flags, arg0->unk267);
             arg0->unk5 = 6;
             arg0->unk6 = 0;
             if (arg0->unk268 & 4) {
@@ -534,17 +534,17 @@ void evtact_limp_back_to_waypoint(S_arg0_u9 *arg0, s32 arg1, s32 arg2) {
 
 void evtact_turn_to_waypoint(Obj_815e4 *arg0) {
     extern void bitflag_set(void *, u8);
-    extern const S6 D_800b9cf0;
-    extern u8 D_800e8d00[];
+    extern const S6 k_evtact_walk_anim_ids;
+    extern u8 g_room_flags[];
 
-    S6 s = D_800b9cf0;
+    S6 s = k_evtact_walk_anim_ids;
     switch (arg0->f6) {
     case 0:
         arg0->f1E8 = (s.a[0] << 24) + 0x700;
         arg0->f6 = 1;
     case 1:
         if (evtact_turn_toward_point(arg0, arg0->f21C, arg0->f220)) {
-            bitflag_set(D_800e8d00, arg0->f267);
+            bitflag_set(g_room_flags, arg0->f267);
             arg0->f5 = 6;
             arg0->f6 = 0;
             if (arg0->f268 & 4) {
@@ -590,19 +590,19 @@ void evtact_noop_slot_17(void) {
 
 void evtact_walk_avoid_obstacle(Obj81754 *arg0) {
     extern void bitflag_set(void *, u8);
-    extern const S6 D_800b9cf0;
-    extern u8 D_800e8d00[];
-    extern S_11b570 D_8011b570[];
+    extern const S6 k_evtact_walk_anim_ids;
+    extern u8 g_room_flags[];
+    extern S_11b570 k_evtact_walk_speed_table[];
 
-    S6 s = D_800b9cf0;
+    S6 s = k_evtact_walk_anim_ids;
     s32 st = arg0->f06;
 
     switch (st) {
     case 0:
         if (arg0->f08 < 0x10U) {
-            arg0->f1E0 = D_8011b570[arg0->f08 + 0x10].unk0;
+            arg0->f1E0 = k_evtact_walk_speed_table[arg0->f08 + 0x10].unk0;
         } else {
-            arg0->f1E0 = D_8011b570[arg0->f08 - 0x40].unk0;
+            arg0->f1E0 = k_evtact_walk_speed_table[arg0->f08 - 0x40].unk0;
         }
         arg0->f1E4 = 0;
         arg0->f1E8 = (s.a[0] << 24) + 0x700;
@@ -613,9 +613,9 @@ void evtact_walk_avoid_obstacle(Obj81754 *arg0) {
         }
         break;
     case 2:
-        if ((!(arg0->f1AC & 0x10) || sca_trigger_stairs(arg0, 0x1C2, D_80112718) == 0) &&
+        if ((!(arg0->f1AC & 0x10) || sca_trigger_stairs(arg0, 0x1C2, g_sca_last_hit_col_ptr) == 0) &&
             evtact_move_toward_point(arg0, arg0->f21C, arg0->f220)) {
-            bitflag_set(D_800e8d00, arg0->f267);
+            bitflag_set(g_room_flags, arg0->f267);
             arg0->f05 = 6;
             arg0->f06 = 0;
             if (arg0->f268 & 4) {
@@ -637,10 +637,10 @@ void evtact_noop_slot_20(void) {
 
 void evtact_turn_to_angle(Arg818d8 *arg0) {
     extern void bitflag_set(void *, u8);
-    extern Arr818d8 D_800b9cf0;
-    extern s32 D_800e8d00;
+    extern Arr818d8 k_evtact_walk_anim_ids;
+    extern s32 g_room_flags;
 
-    Arr818d8 tbl = D_800b9cf0;
+    Arr818d8 tbl = k_evtact_walk_anim_ids;
 
     switch (arg0->f6) {
     case 0: {
@@ -650,7 +650,7 @@ void evtact_turn_to_angle(Arg818d8 *arg0) {
     }
     case 1:
         if (evtact_rotate_toward_yaw(arg0, arg0->f21C, arg0->f220) != 0) {
-            bitflag_set(&D_800e8d00, arg0->f267);
+            bitflag_set(&g_room_flags, arg0->f267);
             arg0->f5 = 6;
             arg0->f6 = 0;
             if (arg0->f268 & 4) {
@@ -790,7 +790,7 @@ u8 evtact_turn_toward_point(Arg81d1c *arg0, s32 arg1, s32 arg2) {
         flags = *arg0->f214;
         if (flags & 0x4000) {
             sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 2;
+            g_game_state.f19A7A |= 2;
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         return 0;
@@ -813,10 +813,10 @@ u8 evtact_move_toward_point(Obj81de8 *arg0, s32 arg1, s32 arg2) {
     if (flags & 0x4000) {
         if (arg0->f5 == 5) {
             sndmgr_play_footstep_sfx(1, (((flags & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 4;
+            g_game_state.f19A7A |= 4;
         } else {
             sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 2;
+            g_game_state.f19A7A |= 2;
         }
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
@@ -838,7 +838,7 @@ u8 evtact_rotate_toward_yaw(S_arg0_u1 *arg0, s32 arg1, s32 arg2) {
     flags = *arg0->f214;
     if (flags & 0x4000) {
         sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 0xD) * 3) + 4, arg0);
-        D_800c76b0.f19A7A |= 2;
+        g_game_state.f19A7A |= 2;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
     return 0;
@@ -866,7 +866,7 @@ void evtact_step_rootmot_anim(S_arg0_u4 *arg0, s32 arg1, s32 arg2) {
         flags = *arg0->f214;
         if (flags & 0x4000) {
             sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, arg0);
-            D_800c76b0.f19A7A |= 2;
+            g_game_state.f19A7A |= 2;
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, arg0->f268.b.lo >> 7);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, ((arg0->f268.b.lo >> 7) << 16) | 0x200) != 0) {

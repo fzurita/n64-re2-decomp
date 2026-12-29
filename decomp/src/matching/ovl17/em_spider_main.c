@@ -35,12 +35,12 @@ typedef struct {
     s32 w[8];
 } Copy32;
 
-extern void (*ovl17_D_80167d90[])(Work *, s32, s32);
-extern u16 ovl17_D_80167ca4[];
-extern u16 ovl17_D_80167cc4[];
-extern Copy32 ovl17_D_80167d10[];
-extern void (*ovl17_D_80167db0[])(void *, s32, s32);
-extern s32 ovl17_D_80167dc0;
+extern void (*k_spider_main_state_tbl[])(Work *, s32, s32);
+extern u16 k_spider_hp_normal_tbl[];
+extern u16 k_spider_hp_easy_tbl[];
+extern Copy32 k_spider_surface_hitbox_tbl[];
+extern void (*k_spider_surface_mode_tbl[])(void *, s32, s32);
+extern s32 k_spider_floor_state_tbl;
 
 extern void col_resolve_actor_all(Work *);
 extern void col_check_actor_bg(Work *, s32);
@@ -57,16 +57,16 @@ extern s32 spider_select_target();
 extern s32 spider_set_height_aim_flags();
 
 void spider_update(Work *arg0) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+    if (!(g_game_state.f19A60 & 0x20000000)) {
         if (arg0->f26F & 0x7F) {
             arg0->f26F--;
         }
         if (arg0->f2D9 != 0) {
             arg0->f2D9--;
         }
-        ovl17_D_80167d90[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+        k_spider_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
         arg0->f1A2 = -arg0->f2C / 1800;
         col_resolve_actor_all(arg0);
         col_check_actor_bg(arg0, 0x600);
@@ -83,7 +83,7 @@ void spider_update(Work *arg0) {
 }
 
 void spider_init(void *arg0, s32 arg1, s32 arg2) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     s32 s0;
     u32 i;
@@ -97,10 +97,10 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
     {
         s32 hp;
         u8 *q;
-        if (D_800c76b0.unk_19A3C & 0x20) {
-            hp = ovl17_D_80167cc4[actor_rand_u8() & 0xF] + s0;
+        if (g_game_state.unk_19A3C & 0x20) {
+            hp = k_spider_hp_easy_tbl[actor_rand_u8() & 0xF] + s0;
         } else {
-            hp = ovl17_D_80167ca4[actor_rand_u8() & 0xF] + s0;
+            hp = k_spider_hp_normal_tbl[actor_rand_u8() & 0xF] + s0;
         }
         i = 0;
         q = (u8 *)arg0;
@@ -132,7 +132,7 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
     s2 = (u8 *)arg0 + 0x2B4;
     s2[9] = 8;
     *(s32 *)((s8 *)arg0 + 0x284) = 1;
-    *(Copy32 *)((s8 *)arg0 + 0x120) = ovl17_D_80167d10[0];
+    *(Copy32 *)((s8 *)arg0 + 0x120) = k_spider_surface_hitbox_tbl[0];
     *(s16 *)((s8 *)arg0 + 0x28A) = 0x320;
     if (em_util_find_active_by_type(arg0, (s8 *)arg0 + 0x2DC, 0x25, 1) == 0) {
         *(s32 *)(s2 + 0x28) = 0;
@@ -164,7 +164,7 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
         *(s16 *)(s2 + 2) = 0x800;
         s2[0x18] = (s8)((*(u8 *)((s8 *)arg0 + 0x1AB) - 4) >> 1);
         *(s16 *)((s8 *)arg0 + 0x66) = (s16)(s2[0x18] << 0xA);
-        *(Copy32 *)((s8 *)arg0 + 0x120) = ovl17_D_80167d10[2];
+        *(Copy32 *)((s8 *)arg0 + 0x120) = k_spider_surface_hitbox_tbl[2];
         sca_check_actor_collision((s8 *)arg0 + 0x28, 0x320, 1 << *(u8 *)((s8 *)arg0 + 0x1A2), 0x400);
         spider_find_adjacent_wall(arg0);
         flags = *(u16 *)((s8 *)arg0 + 0x1AA) & 0xF0;
@@ -182,7 +182,7 @@ void spider_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
     u8 *p = (u8 *)arg0 + 0x2B4;
 
     spider_select_target();
-    ovl17_D_80167db0[*(u8 *)((u8 *)arg0 + 0x2BE)](arg0, arg1, arg2);
+    k_spider_surface_mode_tbl[*(u8 *)((u8 *)arg0 + 0x2BE)](arg0, arg1, arg2);
     spider_set_height_aim_flags(arg0);
     if (*(s16 *)((u8 *)arg0 + 0x2B4) != 0) {
         *(s16 *)((u8 *)arg0 + 0x2B4) -= 1;
@@ -201,7 +201,7 @@ void spider_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void spider_floor_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl17_D_80167dc0)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_spider_floor_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void spider_idle_anim_step(void *arg0, s32 arg1, s32 arg2) {

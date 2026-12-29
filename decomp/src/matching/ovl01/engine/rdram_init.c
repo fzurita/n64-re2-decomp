@@ -9,19 +9,19 @@ typedef struct {
     } u;
 } S_4d320;
 
-extern u32 D_80000318;
-extern u32 D_8010b6e0;
-extern u32 D_8010b6e4;
-extern u32 D_8010b6e8;
-extern u32 D_8010b6ec;
-extern u32 D_8010b6f0;
-extern u32 D_8010b6f4;
-extern u32 D_8010b6f8;
-extern u32 D_8010b6fc;
-extern s32 D_801137f0;
-extern s32 D_801137f4;
-extern u8 D_801899f0[];
-extern s32 D_800c36a0;
+extern u32 g_os_mem_size;
+extern u32 g_gfx_fb_addr_0;
+extern u32 g_gfx_fb_addr_1;
+extern u32 g_gfx_bg_color_buf_0;
+extern u32 g_gfx_bg_color_buf_1;
+extern u32 g_rdram_arena_top_addr;
+extern u32 g_rdram_arena_bot_addr;
+extern u32 g_gfx_bg_zbuf_scratch_addr;
+extern u32 g_gfx_zbuf_addr;
+extern s32 g_gfx_fb_width;
+extern s32 g_gfx_fb_height;
+extern u8 g_rdram_post_ovl_base[];
+extern s32 g_rdram_init_thread_stack;
 
 extern void boot_init_fpu_asm(void);
 extern void n64_sched_init_and_start(void);
@@ -33,35 +33,35 @@ extern s32 osStartThread();
 void rdram_init_thread_entry(void) {
     u32 sz;
 
-    if (D_80000318 > 0x400000U) {
-        D_801137f0 = 640;
-        D_801137f4 = 480;
-        D_8010b6e0 = 0x8076A000;
-        D_8010b6f8 = 0x806D4000;
-        D_8010b6e4 = 0x8063E000;
-        D_8010b6f0 = 0x8063E000;
-        D_8010b6fc = (u32)D_801899f0;
-        if (D_8010b6fc & 0x3F) {
-            D_8010b6fc = (D_8010b6fc + 0x3F) & ~0x3F;
+    if (g_os_mem_size > 0x400000U) {
+        g_gfx_fb_width = 640;
+        g_gfx_fb_height = 480;
+        g_gfx_fb_addr_0 = 0x8076A000;
+        g_gfx_bg_zbuf_scratch_addr = 0x806D4000;
+        g_gfx_fb_addr_1 = 0x8063E000;
+        g_rdram_arena_top_addr = 0x8063E000;
+        g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
+        if (g_gfx_zbuf_addr & 0x3F) {
+            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + 0x3F) & ~0x3F;
         }
-        D_8010b6e8 = D_8010b6fc + 0x96000;
-        D_8010b6ec = D_8010b6e8 + 0x96000;
-        D_8010b6f4 = D_8010b6ec + 0x96000;
+        g_gfx_bg_color_buf_0 = g_gfx_zbuf_addr + 0x96000;
+        g_gfx_bg_color_buf_1 = g_gfx_bg_color_buf_0 + 0x96000;
+        g_rdram_arena_bot_addr = g_gfx_bg_color_buf_1 + 0x96000;
     } else {
         sz = 0x25800;
-        D_801137f0 = 320;
-        D_801137f4 = 240;
-        D_8010b6e0 = 0x803DA800;
-        D_8010b6f8 = 0x803B5000;
-        D_8010b6e4 = 0x8038F800;
-        D_8010b6f0 = 0x8038F800;
-        D_8010b6fc = (u32)D_801899f0;
-        if (D_8010b6fc & 0x3F) {
-            D_8010b6fc = (D_8010b6fc + 0x3F) & ~0x3F;
+        g_gfx_fb_width = 320;
+        g_gfx_fb_height = 240;
+        g_gfx_fb_addr_0 = 0x803DA800;
+        g_gfx_bg_zbuf_scratch_addr = 0x803B5000;
+        g_gfx_fb_addr_1 = 0x8038F800;
+        g_rdram_arena_top_addr = 0x8038F800;
+        g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
+        if (g_gfx_zbuf_addr & 0x3F) {
+            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + 0x3F) & ~0x3F;
         }
-        D_8010b6ec = 0;
-        D_8010b6e8 = D_8010b6fc + sz;
-        D_8010b6f4 = D_8010b6e8 + sz;
+        g_gfx_bg_color_buf_1 = 0;
+        g_gfx_bg_color_buf_0 = g_gfx_zbuf_addr + sz;
+        g_rdram_arena_bot_addr = g_gfx_bg_color_buf_0 + sz;
     }
     arena_reset_cursor();
     romdma_start_manager_thread();
@@ -70,16 +70,16 @@ void rdram_init_thread_entry(void) {
 }
 
 s32 rdram_consume_thread_token(void) {
-    extern S_4d320 D_8010b700;
+    extern S_4d320 g_rdram_init_thread;
 
-    s32 ret = D_8010b700.u.s.lo;
-    D_8010b700.u.all = 0;
+    s32 ret = g_rdram_init_thread.u.s.lo;
+    g_rdram_init_thread.u.all = 0;
     return ret;
 }
 
 void rdram_start_init_thread(void) {
-    extern s32 D_8010b700;
+    extern s32 g_rdram_init_thread;
 
-    osCreateThread(&D_8010b700, 7, &rdram_init_thread_entry, 0, &D_800c36a0, 0);
-    osStartThread(&D_8010b700);
+    osCreateThread(&g_rdram_init_thread, 7, &rdram_init_thread_entry, 0, &g_rdram_init_thread_stack, 0);
+    osStartThread(&g_rdram_init_thread);
 }

@@ -447,25 +447,25 @@ typedef struct {
     CollElem *f199B8[33];
 } S_800c76b0;
 
-extern s32 (*D_801126c0[])(Actor667D4 *, s32, Coll667D4 *);
-extern Coll667D4 *D_80112718[1];
-extern s16 D_80139e30[1];
-extern Coll667D4 **D_80139e34;
-extern s32 D_80139e38;
-extern s32 D_80139e3c;
-extern s16 D_80139e40[];
-extern Obj69 D_800e18f8[];
-extern GlobalE76B0 D_800e76b0;
-extern s32 D_80112708;
-extern s32 D_8011270c;
-extern s32 D_80112710;
-extern s32 D_80112714;
-extern s16 D_80139e42;
-extern S6a75c D_800b9328;
-extern S6a7ecVec D_800b9330;
-extern Unaligned8 D_800b9338;
-extern u8 D_801126f8[];
-extern u32 D_80139e44;
+extern s32 (*k_sca_pushout_handler_table[])(Actor667D4 *, s32, Coll667D4 *);
+extern Coll667D4 *g_sca_last_hit_col_ptr[1];
+extern s16 g_sca_actor_hit_bits[1];
+extern Coll667D4 **g_sca_hit_list_cursor;
+extern s32 g_sca_saved_actor_x;
+extern s32 g_sca_saved_actor_z;
+extern s16 g_sca_object_hit_bits[];
+extern Obj69 g_omodel_array[];
+extern GlobalE76B0 g_game_state_save_hi;
+extern s32 g_sca_query_floor_y;
+extern s32 g_sca_query_hit_flags;
+extern s32 g_sca_query_ceil_y;
+extern s32 g_sca_query_slope_floor_y;
+extern s16 g_sca_min_floor_ceil_y;
+extern S6a75c k_sca_axis_neg_unit_vec;
+extern S6a7ecVec k_sca_axis_pos_unit_vec;
+extern Unaligned8 k_sca_box_clamp_offset_vec;
+extern u8 k_sca_los_solid_shape_flags[];
+extern u32 g_sca_raycast_los_mask;
 
 extern s32 gte_rcos(s16);
 extern s32 gte_rsin(s16);
@@ -493,7 +493,7 @@ s32 sca_calc_quadrant_mask(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s16 sca_check_actor_collision(Pos667D4 *arg0, s32 arg1, s32 arg2, u32 arg3) {
-    extern Sys667D4 D_800c76b0;
+    extern Sys667D4 g_game_state;
 
     Coll667D4 *p;
     Coll667D4 *end;
@@ -503,9 +503,9 @@ s16 sca_check_actor_collision(Pos667D4 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     s32 area_mask;
     Sys667D4 *sys;
 
-    sys = &D_800c76b0;
-    D_80139e34 = sys->hit_list;
-    *D_80139e34 = NULL;
+    sys = &g_game_state;
+    g_sca_hit_list_cursor = sys->hit_list;
+    *g_sca_hit_list_cursor = NULL;
     px = arg0->x;
     pz = arg0->z;
     p = sys->room->coll;
@@ -516,8 +516,8 @@ s16 sca_check_actor_collision(Pos667D4 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     area_mask = sca_calc_quadrant_mask(px, pz, p->x, p->z);
     px += arg1;
     pz += arg1;
-    if (((u32)arg0 << 1) & 1U) { D_80139e30[0] = 1; }
-    D_80139e30[0] = 0;
+    if (((u32)arg0 << 1) & 1U) { g_sca_actor_hit_bits[0] = 1; }
+    g_sca_actor_hit_bits[0] = 0;
 
     goto loop_next;
 loop_body:
@@ -548,17 +548,17 @@ loop_body:
                 ((u32)(pz - p->z) < (u32)(p->h + arg1 * 2))) {
                 u16 t = p->type;
                 if ((t & lo_mask) && !(t & arg3) && (p->flags & arg2)) {
-                    *D_80139e34 = p;
-                    D_80139e34++;
-                    *D_80139e34 = NULL;
+                    *g_sca_hit_list_cursor = p;
+                    g_sca_hit_list_cursor++;
+                    *g_sca_hit_list_cursor = NULL;
                     if (arg3 != 0) {
-                        D_80139e38 = actor->f120;
-                        D_80139e3c = actor->f128;
-                        if (D_801126c0[p->type & 0xF](actor, arg1, p) != 0) {
+                        g_sca_saved_actor_x = actor->f120;
+                        g_sca_saved_actor_z = actor->f128;
+                        if (k_sca_pushout_handler_table[p->type & 0xF](actor, arg1, p) != 0) {
                             s32 x1, x2, d, v28;
                             u32 v200;
                             x1 = actor->f120;
-                            x2 = D_80139e38;
+                            x2 = g_sca_saved_actor_x;
                             d = x1 - x2;
                             px += d;
                             v28 = actor->f28;
@@ -568,10 +568,10 @@ loop_body:
                             v200 += d;
                             actor->f200 = v200;
                             x1 = actor->f128;
-                            x2 = D_80139e3c;
+                            x2 = g_sca_saved_actor_z;
                             d = x1 - x2;
                             pz += d;
-                            D_80139e30[0] |= 1;
+                            g_sca_actor_hit_bits[0] |= 1;
                             x2 = actor->f30;
                             x2 += d;
                             actor->f30 = x2;
@@ -589,17 +589,17 @@ loop_body:
                         case 0:
                         case 7:
                         case 8:
-                            D_80139e30[0] |= 1;
+                            g_sca_actor_hit_bits[0] |= 1;
                             break;
                         case 1:
                             ret = sca_test_diag_sw(&actor->f120, arg1, p);
                         or_ret:
                             {
-                                u32 v = (u16)D_80139e30[0];
+                                u32 v = (u16)g_sca_actor_hit_bits[0];
                                 if (((u32)actor << 1) & 1U) { actor->f28 = 0; }
                                 v |= ret;
                                 if (((u32)arg0 << 1) & 1U) { actor->f30 = 0; }
-                                D_80139e30[0] = v;
+                                g_sca_actor_hit_bits[0] = v;
                             }
                             break;
                         case 2:
@@ -618,17 +618,17 @@ loop_body:
                             ret = sca_test_circle(&actor->f120, arg1, p);
                             goto or_ret;
                         case 9:
-                            D_80139e30[0] |= 3;
+                            g_sca_actor_hit_bits[0] |= 3;
                             break;
                         case 10:
-                            D_80139e30[0] |= 4;
+                            g_sca_actor_hit_bits[0] |= 4;
                             break;
                         case 11:
-                            D_80139e30[0] |= 8;
+                            g_sca_actor_hit_bits[0] |= 8;
                             break;
                         case 12:
-                            D_80139e30[0] |= 0x10;
-                            D_80112718[0] = p;
+                            g_sca_actor_hit_bits[0] |= 0x10;
+                            g_sca_last_hit_col_ptr[0] = p;
                             break;
                         }
                     }
@@ -639,11 +639,11 @@ loop_body:
     if (++p != end) {
         goto loop_body;
     }
-    return D_80139e30[0];
+    return g_sca_actor_hit_bits[0];
 }
 
 s32 sca_check_object_collision(Obj66c40 *arg0, s32 arg1, u32 arg2) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     s32 px;
     s32 pz;
@@ -659,12 +659,12 @@ s32 sca_check_object_collision(Obj66c40 *arg0, s32 arg1, u32 arg2) {
     }
     px = arg0->x + arg0->ox;
     pz = arg0->z + arg0->oz;
-    p = D_800c76b0.room->boxes;
+    p = g_game_state.room->boxes;
     end = p + ((ColHdr *)p)->count;
     mask = sca_calc_quadrant_mask(px, pz, ((ColHdr *)p)->f00, ((ColHdr *)p)->f02);
     {
         u8 fl = arg0->floor;
-        D_80139e40[0] = 0;
+        g_sca_object_hit_bits[0] = 0;
         w2 = arg0->rx;
         h2 = arg0->rz;
         px += w2;
@@ -687,9 +687,9 @@ loop_body:
                     px = (arg0->x + arg0->ox) + (w2 >> 1);
                     pz = (arg0->z + arg0->oz) + hz;
                 }
-                D_80139e40[0] |= 1;
+                g_sca_object_hit_bits[0] |= 1;
             } else {
-                D_80139e40[0] |= 4;
+                g_sca_object_hit_bits[0] |= 4;
             }
         }
     }
@@ -701,7 +701,7 @@ loop_cond:
         mask = (u32)arg0->y;
         arg0->x = (s32)((u32)end + (u32)(end + 1) + (u32)(end + 2) + fbit + (fbit ^ 1) + mask);
     }
-    return D_80139e40[0];
+    return g_sca_object_hit_bits[0];
 }
 
 s32 sca_resolve_box_overlap(void *arg0, s32 arg1, void *arg2) {
@@ -1357,7 +1357,7 @@ s32 sca_test_circle(S691c0A *arg0, s32 arg1, S691c0B *arg2) {
 }
 
 void sca_pushout_capsule_x(Obj_69228 *arg0, s32 arg1, Rect_69228 *arg2) {
-    extern Rect_69228 D_80139e50;
+    extern Rect_69228 g_sca_capsule_circle_tmp;
 
     u32 code;
     u16 h = arg2->f6;
@@ -1365,27 +1365,27 @@ void sca_pushout_capsule_x(Obj_69228 *arg0, s32 arg1, Rect_69228 *arg2) {
     code |= (u32)(arg0->f120 - (s16)(arg2->f0 + (h >> 1))) >> 31;
     switch (code) {
     case 0:
-        D_80139e50.f4 = h;
-        D_80139e50.f0 = arg2->f4 + arg2->f0 - arg2->f6;
-        D_80139e50.f6 = arg2->f6;
-        D_80139e50.f2 = arg2->f2;
-        sca_pushout_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f4 = h;
+        g_sca_capsule_circle_tmp.f0 = arg2->f4 + arg2->f0 - arg2->f6;
+        g_sca_capsule_circle_tmp.f6 = arg2->f6;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     case 2:
         sca_pushout_box(arg0, arg1, arg2);
         break;
     case 3:
-        D_80139e50.f4 = h;
-        D_80139e50.f0 = arg2->f0;
-        D_80139e50.f6 = arg2->f6;
-        D_80139e50.f2 = arg2->f2;
-        sca_pushout_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f4 = h;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.f6 = arg2->f6;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     }
 }
 
 s32 sca_test_capsule_x(Obj_69338 *arg0, s32 arg1, Rect_69338 *arg2) {
-    extern Rect_69338 D_80139e50;
+    extern Rect_69338 g_sca_capsule_circle_tmp;
 
     u32 code;
     u16 h = arg2->f6;
@@ -1393,24 +1393,24 @@ s32 sca_test_capsule_x(Obj_69338 *arg0, s32 arg1, Rect_69338 *arg2) {
     code |= (u32)(arg0->f0 - (s16)(arg2->f0 + (h >> 1))) >> 31;
     switch (code) {
     case 0:
-        D_80139e50.f4 = h;
-        D_80139e50.f0 = arg2->f4 + arg2->f0 - arg2->f6;
-        D_80139e50.f6 = arg2->f6;
-        D_80139e50.f2 = arg2->f2;
-        return sca_test_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f4 = h;
+        g_sca_capsule_circle_tmp.f0 = arg2->f4 + arg2->f0 - arg2->f6;
+        g_sca_capsule_circle_tmp.f6 = arg2->f6;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     case 2:
         return 1;
     case 3:
-        D_80139e50.f4 = h;
-        D_80139e50.f0 = arg2->f0;
-        D_80139e50.f6 = arg2->f6;
-        D_80139e50.f2 = arg2->f2;
-        return sca_test_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f4 = h;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        g_sca_capsule_circle_tmp.f6 = arg2->f6;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     }
 }
 
 void sca_pushout_capsule_z(Obj_6944c *arg0, s32 arg1, Rect_6944c *arg2) {
-    extern Rect_6944c D_80139e50;
+    extern Rect_6944c g_sca_capsule_circle_tmp;
 
     u32 code;
     u16 w = arg2->f4;
@@ -1418,27 +1418,27 @@ void sca_pushout_capsule_z(Obj_6944c *arg0, s32 arg1, Rect_6944c *arg2) {
     code |= (u32)(arg0->f128 - (s16)(arg2->f2 + (w >> 1))) >> 31;
     switch (code) {
     case 0:
-        D_80139e50.f6 = w;
-        D_80139e50.f2 = arg2->f6 + arg2->f2 - arg2->f4;
-        D_80139e50.f4 = arg2->f4;
-        D_80139e50.f0 = arg2->f0;
-        sca_pushout_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f6 = w;
+        g_sca_capsule_circle_tmp.f2 = arg2->f6 + arg2->f2 - arg2->f4;
+        g_sca_capsule_circle_tmp.f4 = arg2->f4;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     case 2:
         sca_pushout_box(arg0, arg1, arg2);
         break;
     case 3:
-        D_80139e50.f6 = w;
-        D_80139e50.f2 = arg2->f2;
-        D_80139e50.f4 = arg2->f4;
-        D_80139e50.f0 = arg2->f0;
-        sca_pushout_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f6 = w;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.f4 = arg2->f4;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        sca_pushout_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
         break;
     }
 }
 
 s32 sca_test_capsule_z(ObjA0 *arg0, s32 arg1, Rect4 *arg2) {
-    extern Rect4 D_80139e50;
+    extern Rect4 g_sca_capsule_circle_tmp;
 
     u32 code;
 
@@ -1447,19 +1447,19 @@ s32 sca_test_capsule_z(ObjA0 *arg0, s32 arg1, Rect4 *arg2) {
 
     switch (code) {
     case 0:
-        D_80139e50.f6 = arg2->f4;
-        D_80139e50.f2 = (arg2->f6 + arg2->f2) - arg2->f4;
-        D_80139e50.f4 = arg2->f4;
-        D_80139e50.f0 = arg2->f0;
-        return sca_test_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f6 = arg2->f4;
+        g_sca_capsule_circle_tmp.f2 = (arg2->f6 + arg2->f2) - arg2->f4;
+        g_sca_capsule_circle_tmp.f4 = arg2->f4;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     case 2:
         return 1;
     case 3:
-        D_80139e50.f6 = arg2->f4;
-        D_80139e50.f2 = arg2->f2;
-        D_80139e50.f4 = arg2->f4;
-        D_80139e50.f0 = arg2->f0;
-        return sca_test_circle(arg0, arg1, &D_80139e50);
+        g_sca_capsule_circle_tmp.f6 = arg2->f4;
+        g_sca_capsule_circle_tmp.f2 = arg2->f2;
+        g_sca_capsule_circle_tmp.f4 = arg2->f4;
+        g_sca_capsule_circle_tmp.f0 = arg2->f0;
+        return sca_test_circle(arg0, arg1, &g_sca_capsule_circle_tmp);
     }
 }
 
@@ -1495,7 +1495,7 @@ s32 sca_pushout_slope(S_obj *arg0, s32 arg1, S_col *arg2) {
 }
 
 s32 sca_trigger_stairs(Obj69854 *arg0, s32 arg1, Box69854 *arg2) {
-    extern GlobalC76B0_u1 D_800c76b0;
+    extern GlobalC76B0_u1 g_game_state;
 
     u32 kind = arg2->f0A >> 4;
     s32 h;
@@ -1547,7 +1547,7 @@ s32 sca_trigger_stairs(Obj69854 *arg0, s32 arg1, Box69854 *arg2) {
         }
     }
     arg0->flags |= 8;
-    D_800c76b0.f19A5C |= 0x40;
+    g_game_state.f19A5C |= 0x40;
     return 1;
 }
 
@@ -1654,32 +1654,32 @@ s32 sca_get_curve_height(void *arg0, s32 arg1, s32 arg2, void *arg3) {
 }
 
 s16 sca_query_floor_ceil_y(Vec3i *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern GlobalC76B0_u24 D_800c76b0;
+    extern GlobalC76B0_u24 g_game_state;
 
     ScaEntry *end;
     s32 area;
     s32 px = arg0->x;
     s32 pz = arg0->z;
-    ScaHead *head = D_800c76b0.f1827C->f20;
+    ScaHead *head = g_game_state.f1827C->f20;
     ScaEntry *sca = (ScaEntry *)head;
 
     end = sca + head->count;
     area = sca_calc_quadrant_mask(px, pz, head->cx, head->cz);
     px += arg1;
     pz += arg1;
-    D_80112708 = head->base_y;
-    D_80112714 = head->base_y;
-    D_8011270c = 0;
-    D_80139e42 = 0;
-    D_80112710 = 0;
+    g_sca_query_floor_y = head->base_y;
+    g_sca_query_slope_floor_y = head->base_y;
+    g_sca_query_hit_flags = 0;
+    g_sca_min_floor_ceil_y = 0;
+    g_sca_query_ceil_y = 0;
 
     if (arg0->y > 0) {
-        D_8011270c = 1;
+        g_sca_query_hit_flags = 1;
     }
 
     if (arg3 == 0) {
         Obj69 *obj;
-        for (obj = D_800e18f8; obj != D_800c76b0.f20F48; obj++) {
+        for (obj = g_omodel_array; obj != g_game_state.f20F48; obj++) {
                 do { if ((obj->f0 & 1) && arg0 != &obj->pos) {
                     omodel_update_bounds(obj);
                     if (col_point_vs_omodel(arg0, obj, arg1, 0) != 0) {
@@ -1693,14 +1693,14 @@ check_bot:
                         if ((obj->f124 + obj->f13A) >= arg0->y) {
                             if (((u32)obj << 1) & 1U) { obj->f124 = 0; }
                             cy = obj->f124 - obj->f13A;
-                            do { D_8011270c |= 1;
-                            if (cy < D_80112710) {
-                                D_80112710 = cy;
+                            do { g_sca_query_hit_flags |= 1;
+                            if (cy < g_sca_query_ceil_y) {
+                                g_sca_query_ceil_y = cy;
                             } } while (0);
                             cy = arg0->y - 1;
 set_min:
-                            do { if (cy < D_80139e42) {
-                                D_80139e42 = cy;
+                            do { if (cy < g_sca_min_floor_ceil_y) {
+                                g_sca_min_floor_ceil_y = cy;
                             } } while (0);
                         }
                     }
@@ -1728,7 +1728,7 @@ set_min:
                 ceil_y = -(((sca->floor >> 6) & 0x1F) * 0x708);
                 switch (sca->attr & 0xF) {
                     case 0:
-                        if (((u32)arg0 << 1) & 1U) { D_80112708 = m; }
+                        if (((u32)arg0 << 1) & 1U) { g_sca_query_floor_y = m; }
                         goto def_y;
                     case 1:
                         if (!sca_test_diag_sw(arg0, arg1, sca)) goto next_sca;
@@ -1771,13 +1771,13 @@ def_y:
 apply_y:
                         if (flr >= arg0->y) {
                             if (ceil_y < arg0->y) {
-                                D_8011270c |= 1;
-                                if (ceil_y < D_80112710) {
-                                    D_80112710 = ceil_y;
+                                g_sca_query_hit_flags |= 1;
+                                if (ceil_y < g_sca_query_ceil_y) {
+                                    g_sca_query_ceil_y = ceil_y;
                                 }
                             } else {
-                                if (ceil_y < D_80139e42) {
-                                    D_80139e42 = ceil_y;
+                                if (ceil_y < g_sca_min_floor_ceil_y) {
+                                    g_sca_min_floor_ceil_y = ceil_y;
                                 }
                                 if (arg0->y < ceil_y) {
                                     goto next_sca;
@@ -1785,12 +1785,12 @@ apply_y:
                             }
                         }
                         if (arg0->y < flr) {
-                            D_8011270c |= 2;
-                            if (D_80112714 < flr) {
-                                D_80112714 = flr;
+                            g_sca_query_hit_flags |= 2;
+                            if (g_sca_query_slope_floor_y < flr) {
+                                g_sca_query_slope_floor_y = flr;
                             }
-                        } else if (D_80112708 < flr) {
-                            D_80112708 = flr;
+                        } else if (g_sca_query_floor_y < flr) {
+                            g_sca_query_floor_y = flr;
                         }
                         break;
                 }
@@ -1799,7 +1799,7 @@ apply_y:
 next_sca:
         sca++;
     } while (sca != end);
-    return D_80139e42;
+    return g_sca_min_floor_ceil_y;
 }
 
 s32 sca_get_box_edge_dir(S_arg0 *arg0, S_arg1 *arg1) {
@@ -1878,7 +1878,7 @@ u16 sca_get_rect_quadrant_side(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 u32 sca_get_dominant_axis(s32 arg0) {
     extern void camutil_rotate_vec_y_mtx(s32, s32, S6a75c *, S6a75c *);
 
-    S6a75c sp10 = D_800b9328;
+    S6a75c sp10 = k_sca_axis_neg_unit_vec;
     s32 res = 0;
     s32 v;
 
@@ -1903,7 +1903,7 @@ u32 sca_get_dominant_axis(s32 arg0) {
 u32 sca_get_dominant_face(s32 arg0) {
     extern void camutil_rotate_vec_y_mtx(s32, s32, S6a7ecVec *, S6a7ecVec *);
 
-    S6a7ecVec v = D_800b9330;
+    S6a7ecVec v = k_sca_axis_pos_unit_vec;
     s32 res;
 
     camutil_rotate_vec_y_mtx(0, arg0, &v, &v);
@@ -1940,7 +1940,7 @@ s32 sca_get_box_side_coord(s32 arg0, S6a880 *arg1) {
 }
 
 void sca_clamp_pos_to_box_surface(s32 *arg0, RectLike *arg1, s32 arg2, s32 *arg3) {
-    Unaligned8 local = D_800b9338;
+    Unaligned8 local = k_sca_box_clamp_offset_vec;
     s32 x = arg1->f0;
     s32 y = sca_get_entry_top_y(arg1);
     s32 z = arg1->f2;
@@ -2029,9 +2029,9 @@ s32 sca_clamp_2d_to_rect_edge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
     e = e & va; \
 }
 s32 sca_raycast_los(VECTOR *arg0, VECTOR *arg1, s32 arg2, s32 arg3) {
-    extern GlobalC76B0_u3 D_800c76b0;
+    extern GlobalC76B0_u3 g_game_state;
 
-    ColEntry *p = D_800c76b0.f1827C->f20;
+    ColEntry *p = g_game_state.f1827C->f20;
     ColEntry *end = p + ((ColHeader *)p)->count;
     s32 e;
 
@@ -2043,16 +2043,16 @@ loop:
     if ((p->flags & arg2) == 0) {
         goto loop;
     }
-    if (D_801126f8[p->flags & 0xF] != 0) {
+    if (k_sca_los_solid_shape_flags[p->flags & 0xF] != 0) {
         goto loop;
     }
 
-    D_80139e44 = 3;
+    g_sca_raycast_los_mask = 3;
 
     if ((u32)(arg0->vx - p->x) < p->w && (u32)(arg0->vz - p->z) < p->d) {
-        D_80139e44 = 2;
+        g_sca_raycast_los_mask = 2;
     } else if ((u32)(arg1->vx - p->x) < p->w && (u32)(arg1->vz - p->z) < p->d) {
-        D_80139e44 ^= 1;
+        g_sca_raycast_los_mask ^= 1;
     } else {
         s32 pz = p->z;
         s32 a0z = arg0->vz;
@@ -2103,7 +2103,7 @@ loop:
     yz_a1:
         if ((u32)(arg1->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(arg1->vz - p->z) < p->d) {
         yz_hit:
-            D_80139e44 ^= 2;
+            g_sca_raycast_los_mask ^= 2;
             goto check_xy;
         }
         {
@@ -2135,7 +2135,7 @@ loop:
     xy_a1:
         if ((u32)(arg1->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(arg1->vx - p->x) < p->w) {
         xy_hit:
-            if (D_80139e44 == 0) {
+            if (g_sca_raycast_los_mask == 0) {
                 goto loop;
             }
             return 1;
@@ -2193,9 +2193,9 @@ s32 sca_get_entry_bottom_y(void *arg0) {
 }
 
 void sca_collect_entries(s32 arg0, s32 arg1, s32 arg2) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    S_800c76b0 *g = &D_800c76b0;
+    S_800c76b0 *g = &g_game_state;
     CollElem **dst = g->f199B8;
     CollElem *p;
     CollElem *end;

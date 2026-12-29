@@ -41,14 +41,14 @@ typedef struct {
     u8 f_CD;
 } S_800e9174;
 
-extern s32 D_800b6aac;
-extern s32 D_800c52d8;
-extern S_800df6b0 D_800df6b0;
-extern S_800e9174 D_800e9174;
-extern u8 D_800e923f;
-extern u8 D_800e9241;
-extern s32 D_8010b6d0;
-extern s32 D_800c76b0;
+extern s32 k_str_no_controller;
+extern s32 g_arena_room_scratch_buf;
+extern S_800df6b0 g_game_state_hi;
+extern S_800e9174 g_screen_fade_ctrl;
+extern u8 g_pause_disable_flag;
+extern u8 g_demo_skip_flag;
+extern s32 g_pad_ring_mgr;
+extern s32 g_game_state;
 
 extern void main_queue_bg_image(s32);
 extern void fade_set_bg_clear_mode(s32, s32);
@@ -84,16 +84,16 @@ void boot_intro_logo_sequence(void) {
     s32 i;
 
     fade_set_bg_clear_mode(0, 0);
-    D_800e923f = 1;
-    if (pad_ring_get_port(D_8010b6d0, 0) == 0) {
+    g_pause_disable_flag = 1;
+    if (pad_ring_get_port(g_pad_ring_mgr, 0) == 0) {
         f32 blink = 0.0f;
         while (1) {
             blink += 0.01666f;
             fade_set_bg_clear_mode(2, 0);
             if (blink < 0.5f) {
-                msg_printf_large(0x69, 0x6E, 2, 0x4000, &D_800b6aac);
+                msg_printf_large(0x69, 0x6E, 2, 0x4000, &k_str_no_controller);
             } else if (blink < 1.0f) {
-                msg_printf_small(0x73, 0x6E, 2, 0x4000, &D_800b6aac);
+                msg_printf_small(0x73, 0x6E, 2, 0x4000, &k_str_no_controller);
             } else {
                 blink = 0.0f;
             }
@@ -103,7 +103,7 @@ void boot_intro_logo_sequence(void) {
     }
 
     fade_set_bg_clear_mode(0, 0);
-    D_800e923f = 1;
+    g_pause_disable_flag = 1;
     main_queue_bg_image(0xFDB);
     fade_start_channel(0x200, -0x400, 7, 0);
     while (fade_is_channel_done(0) == 0) {
@@ -118,9 +118,9 @@ void boot_intro_logo_sequence(void) {
     }
 
     fade_set_bg_clear_mode(2, 0);
-    D_800e923f = 0;
+    g_pause_disable_flag = 0;
     {
-        Sprite27 *tmp = prim_load_rom_tex(D_800c52d8 + 0x52C38, &tex, 0x15D8, 0);
+        Sprite27 *tmp = prim_load_rom_tex(g_arena_room_scratch_buf + 0x52C38, &tex, 0x15D8, 0);
         TexInfo *pt;
         prim_reset_rdp_cache();
         spr = tmp;
@@ -160,7 +160,7 @@ void boot_intro_logo_sequence(void) {
         task_sleep(1);
     }
 
-    D_800e9241 = 0;
+    g_demo_skip_flag = 0;
     re2_memset(angles, 0, sizeof(angles));
     state = 1;
     ang = 0.0f;
@@ -176,7 +176,7 @@ void boot_intro_logo_sequence(void) {
             if (t > 2.0f) {
                 state = 2;
             }
-            D_800df6b0.f_204 = prim_draw_poly_ft4_quad(D_800df6b0.f_204, spr, 0);
+            g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
         } else if (state == 2) {
             f32 dt = t - 2.0f;
             f32 ratio = 1.0f;
@@ -224,13 +224,13 @@ void boot_intro_logo_sequence(void) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
-                    D_800df6b0.f_204 = prim_draw_poly_ft4_quad(D_800df6b0.f_204, spr, 0);
+                    g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
                 }
                 if (old0 != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, old0);
                     old0 = 0.0f;
                     spr->b = 0;
-                    D_800df6b0.f_204 = prim_draw_poly_ft4_quad(D_800df6b0.f_204, spr, 0);
+                    g_game_state_hi.f_204 = prim_draw_poly_ft4_quad(g_game_state_hi.f_204, spr, 0);
                 }
             }
             if (t > 4.6167f) {
@@ -243,7 +243,7 @@ void boot_intro_logo_sequence(void) {
     }
 
     fade_set_bg_clear_mode(0, 0);
-    D_800e923f = 1;
+    g_pause_disable_flag = 1;
     main_queue_bg_image(0x14B9);
     fade_start_channel(0x200, -0x400, 7, 0);
     while (fade_is_channel_done(0) == 0) {
@@ -252,17 +252,17 @@ void boot_intro_logo_sequence(void) {
     for (cnt = 0; cnt < 0x50U; cnt++) {
         task_sleep(1);
     }
-    D_800e9174.f_CD = 1;
+    g_screen_fade_ctrl.f_CD = 1;
     do {
         task_sleep(1);
-    } while (D_800e9174.f_CD != 2);
+    } while (g_screen_fade_ctrl.f_CD != 2);
     fade_start_channel(0x200, 0x400, 7, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
     fade_set_bg_clear_mode(2, 0);
-    D_800e9174.f_CB = 0;
-    D_800e9174.f_CD = 0;
+    g_screen_fade_ctrl.f_CB = 0;
+    g_screen_fade_ctrl.f_CD = 0;
     task_exit();
 }
 
@@ -284,5 +284,5 @@ s32 boot_intro_spin_delay_ptr(s32 arg0) {
 }
 
 void boot_intro_touch_global(void) {
-    boot_intro_spin_delay_ptr(&D_800c76b0);
+    boot_intro_spin_delay_ptr(&g_game_state);
 }

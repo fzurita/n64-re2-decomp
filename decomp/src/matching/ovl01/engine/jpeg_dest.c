@@ -40,9 +40,9 @@ typedef struct {
     s32 f1c;
 } S31298B;
 
-extern s32 D_800ea280;
-extern s32 D_801137d8;
-extern s32 D_801137dc;
+extern s32 g_jpeg_dest_scale_blit_enable;
+extern s32 g_n64_sched_vi_width;
+extern s32 g_n64_sched_vi_height;
 
 extern void fmvrsp_dispatch_scale_blit(s32, s32, s32, s32, s32, s32, s32);
 extern s32 jpeg_calc_output_dimensions();
@@ -80,8 +80,8 @@ void jpeg_dest_finish_output(S31298A *arg0, S31298B *arg1) {
     s32 f60 = arg0->f60;
     s32 *p = arg0->f04->f1c(arg0, arg1->f1c, 0, 0);
 
-    if (D_800ea280 != 0) {
-        fmvrsp_dispatch_scale_blit(*p, f0c, f5c, f60, D_801137d8, D_801137dc, D_801137d8);
+    if (g_jpeg_dest_scale_blit_enable != 0) {
+        fmvrsp_dispatch_scale_blit(*p, f0c, f5c, f60, g_n64_sched_vi_width, g_n64_sched_vi_height, g_n64_sched_vi_width);
     }
 }
 

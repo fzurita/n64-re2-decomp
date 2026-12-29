@@ -176,12 +176,12 @@ typedef struct {
     u8 f0F;
 } Entry16;
 
-extern S52f40 D_800df6b0;
-extern u8 D_800e9182;
-extern s32 D_8010bfa8;
-extern s32 D_800b8c00;
-extern S_c280 D_8010c280;
-extern s32 D_8010d944;
+extern S52f40 g_game_state_hi;
+extern u8 g_screen_overlay_mode;
+extern s32 g_pad_menu_mode_stack;
+extern s32 k_pc_term_newline_str;
+extern S_c280 k_pc_term_sprite_defs;
+extern s32 g_pc_term_font_tex;
 
 extern void fade_stop_channel(s32);
 extern void task_sleep(s32);
@@ -206,9 +206,9 @@ s32 pc_term_render_delay_spin(void);
 void pc_term_main_loop(void) {
     task_suspend(0);
     fade_stop_channel(0);
-    D_8010bfa8 = (D_8010bfa8 << 1) | 1;
+    g_pad_menu_mode_stack = (g_pad_menu_mode_stack << 1) | 1;
     while (1) {
-        switch (D_800df6b0.f1a40 & 3) {
+        switch (g_game_state_hi.f1a40 & 3) {
         case 0:
             pc_rpd_door_lock_task();
             break;
@@ -221,17 +221,17 @@ void pc_term_main_loop(void) {
         task_sleep(1);
     }
 done:
-    D_8010bfa8 <<= 1;
+    g_pad_menu_mode_stack <<= 1;
     task_resume(0);
-    D_800e9182 = 2;
+    g_screen_overlay_mode = 2;
     task_exit();
 }
 
 s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
-    extern Kbd52ffc *D_8010d940;
+    extern Kbd52ffc *g_pc_term_work_ptr;
 
     s32 sp10 = 0;
-    Kbd52ffc *kbd = D_8010d940;
+    Kbd52ffc *kbd = g_pc_term_work_ptr;
 
     if (pc_term_update_kbd_cursor() != 0) {
         kbd->f2DE = 1;
@@ -283,7 +283,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
             switch (kbd->f2D9) {
                 case 28:
                 submit:
-                    pc_term_print_stream(0, &D_800b8c00, &sp10);
+                    pc_term_print_stream(0, &k_pc_term_newline_str, &sp10);
                     {
                         u32 i;
                         for (i = 0; i < kbd->f2D8; i++) {
@@ -319,16 +319,16 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
 }
 
 void pc_term_set_keyboard_box(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S53260 *D_8010d940;
+    extern S53260 *g_pc_term_work_ptr;
 
-    S53260 *p = D_8010d940;
+    S53260 *p = g_pc_term_work_ptr;
     Sub300 *q = &p->f300;
     u16 v2;
 
     q->fE = arg3;
     q->fF = arg0;
-    p->f300.f0 = D_8010c280.f0 + 0x30;
-    v2 = D_8010c280.f2;
+    p->f300.f0 = k_pc_term_sprite_defs.f0 + 0x30;
+    v2 = k_pc_term_sprite_defs.f2;
     do {
         q->f4 = arg1;
         q->f6 = arg2;
@@ -342,16 +342,16 @@ void pc_term_set_keyboard_box(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 pc_term_update_kbd_cursor(void) {
     extern void sndmgr_queue_sfx_3d(u32, s32);
-    extern GlobalC76B0 D_800c76b0;
-    extern WorkD940 *D_8010d940;
+    extern GlobalC76B0 g_game_state;
+    extern WorkD940 *g_pc_term_work_ptr;
 
-    WorkD940 *w = D_8010d940;
+    WorkD940 *w = g_pc_term_work_ptr;
     s32 moved = 0;
 
     pad_ctrl_set_repeat_config(0xF000, 0xA02);
 
-    if (D_800c76b0.f19A3C < 0) {
-        if (D_800c76b0.f1825C & 0x1000) {
+    if (g_game_state.f19A3C < 0) {
+        if (g_game_state.f1825C & 0x1000) {
             w->cy--;
             moved = 1;
             if (*(u16 *)&w->cx == 0x901) {
@@ -361,21 +361,21 @@ s32 pc_term_update_kbd_cursor(void) {
                 w->cy = 2;
             }
         }
-        if (D_800c76b0.f1825C & 0x4000) {
+        if (g_game_state.f1825C & 0x4000) {
             moved = 1;
             w->cy++;
             if (w->cy >= 3) {
                 w->cy = 0;
             }
         }
-        if (D_800c76b0.f1825C & 0x8000) {
+        if (g_game_state.f1825C & 0x8000) {
             w->cx--;
             moved = 1;
             if (w->cx < 0) {
                 w->cx = 9;
             }
         }
-        if (D_800c76b0.f1825C & 0x2000) {
+        if (g_game_state.f1825C & 0x2000) {
             moved = 1;
             w->cx++;
             if (w->cx >= 10) {
@@ -406,7 +406,7 @@ s32 pc_term_update_kbd_cursor(void) {
     }
     w->f2DE = 0;
 
-    if (D_800c76b0.f18268 & 0x1000) {
+    if (g_game_state.f18268 & 0x1000) {
         sndmgr_queue_sfx_3d(0x02090000, 0);
         w->f2D9 = w->cx + w->cy * 10;
         if (w->f2D9 == 9) {
@@ -426,7 +426,7 @@ s32 pc_term_update_kbd_cursor(void) {
         w->f2D9 = 0;
     }
 
-    if (D_800c76b0.f18268 & 0x2000) {
+    if (g_game_state.f18268 & 0x2000) {
         w->f2D9 = 1;
     }
     return w->f2D9;
@@ -434,14 +434,14 @@ s32 pc_term_update_kbd_cursor(void) {
 
 s32 pc_term_update_window_anim(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    switch (D_800c76b0.f20F5A) {
+    switch (g_game_state.f20F5A) {
     case 1:
         sndmgr_queue_sfx_3d(0x02060000, 0);
     case 5:
-        D_800c76b0.f20F5B = 0;
-        D_800c76b0.f20F5A = 5;
+        g_game_state.f20F5B = 0;
+        g_game_state.f20F5A = 5;
         if (pc_term_step_border_anim(0x30, 0x8E, 0xF7, 0x57) != 0) {
             return 1;
         }
@@ -451,8 +451,8 @@ s32 pc_term_update_window_anim(void) {
         sndmgr_queue_sfx_3d(0x02070000, 0);
     case 6:
         pc_term_set_keyboard_box(0, 0, 0, 0x80);
-        D_800c76b0.f20F5B = 1;
-        D_800c76b0.f20F5A = 6;
+        g_game_state.f20F5B = 1;
+        g_game_state.f20F5A = 6;
         if (pc_term_step_border_anim(0x30, 0x8E, 0xF7, 0x57) != 0) {
             return 1;
         }
@@ -460,8 +460,8 @@ s32 pc_term_update_window_anim(void) {
     case 3:
         sndmgr_queue_sfx_3d(0x02060000, 0);
     case 7:
-        D_800c76b0.f20F5B = 0;
-        D_800c76b0.f20F5A = 7;
+        g_game_state.f20F5B = 0;
+        g_game_state.f20F5A = 7;
         if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
             return 1;
         }
@@ -469,22 +469,22 @@ s32 pc_term_update_window_anim(void) {
     case 4:
         sndmgr_queue_sfx_3d(0x02070000, 0);
     case 8:
-        D_800c76b0.f20F5B = 1;
-        D_800c76b0.f20F5A = 8;
+        g_game_state.f20F5B = 1;
+        g_game_state.f20F5A = 8;
         if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
             return 1;
         }
         break;
     }
-    D_800c76b0.f20F5A = 0;
+    g_game_state.f20F5A = 0;
     return 0;
 }
 
 void pc_term_set_border_lines(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_800c76b0_u2 D_800c76b0;
-    extern Work537a4 *D_8010d940;
+    extern S_800c76b0_u2 g_game_state;
+    extern Work537a4 *g_pc_term_work_ptr;
 
-    Line537a4 *p = D_8010d940->lines[D_800c76b0.f18538];
+    Line537a4 *p = g_pc_term_work_ptr->lines[g_game_state.f18538];
     s32 val = -0x100;
     s32 i;
 
@@ -512,12 +512,12 @@ void pc_term_set_border_lines(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
-    extern GlobalC76B0_u2 D_800c76b0;
-    extern SubD940 *D_8010d940;
+    extern GlobalC76B0_u2 g_game_state;
+    extern SubD940 *g_pc_term_work_ptr;
 
-    SubD940 *s = D_8010d940;
+    SubD940 *s = g_pc_term_work_ptr;
 
-    switch (D_800c76b0.f20F5B) {
+    switch (g_game_state.f20F5B) {
     case 0:
         if (s->f2DC < 13U) {
             pc_term_set_border_lines(arg0, arg1, arg0 + s->f2DC * (arg2 / 12U), arg1 + s->f2DC * (arg3 / 12U));
@@ -525,12 +525,12 @@ s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
             return 1;
         }
         s->f2DC = 0;
-        D_800c76b0.f20F5B = 0;
+        g_game_state.f20F5B = 0;
         return 0;
     case 1:
         if (s->f2DC >= 13U) {
             s->f2DC = 0;
-            D_800c76b0.f20F5B = 0;
+            g_game_state.f20F5B = 0;
             return 0;
         }
         pc_term_set_border_lines(arg0, arg1, (arg0 + arg2) - ((u32)(s->f2DC * arg2) / 12U), (arg1 + arg3) - ((u32)(s->f2DC * arg3) / 12U));
@@ -546,9 +546,9 @@ s32 pc_term_key_code_to_ascii(u8 arg0) {
 s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
     extern void sndmgr_queue_sfx_3d(u32, s32);
 
-    extern WorkD940_u2 *D_8010d940;
+    extern WorkD940_u2 *g_pc_term_work_ptr;
 
-    WorkD940_u2 *w = D_8010d940;
+    WorkD940_u2 *w = g_pc_term_work_ptr;
     u8 printed;
 
     if (*arg2 != 0) {
@@ -626,20 +626,20 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
 }
 
 s32 pc_term_put_char_at_cursor(s32 arg0) {
-    extern s32 D_8010d940;
+    extern s32 g_pc_term_work_ptr;
 
     s32 temp_v0;
 
-    temp_v0 = (*(u8 *)((s8 *)(D_8010d940) + (1))) * 0x1E;
-    (*(s8 *)((s8 *)((D_8010d940 + ((*(u8 *)(D_8010d940)) + temp_v0))) + (4))) = (s8) arg0;
+    temp_v0 = (*(u8 *)((s8 *)(g_pc_term_work_ptr) + (1))) * 0x1E;
+    (*(s8 *)((s8 *)((g_pc_term_work_ptr + ((*(u8 *)(g_pc_term_work_ptr)) + temp_v0))) + (4))) = (s8) arg0;
     return temp_v0;
 }
 
 void pc_term_scroll_text_up(void) {
-    extern S53c78 *D_8010d940;
+    extern S53c78 *g_pc_term_work_ptr;
 
     u32 i;
-    S53c78 *p = D_8010d940;
+    S53c78 *p = g_pc_term_work_ptr;
 
     for (i = 0; i < 11U; i++) {
         camutil_byte_copy(p->f4[i], p->f4[i + 1], 30);
@@ -652,14 +652,14 @@ void pc_term_scroll_text_up(void) {
 }
 
 void pc_term_clear_screen_buf(void) {
-    extern S_8010d940 *D_8010d940;
+    extern S_8010d940 *g_pc_term_work_ptr;
 
     S_8010d940 *p;
     s8 *var_a0;
     s8 *var_v1;
     u32 var_a1;
 
-    p = D_8010d940;
+    p = g_pc_term_work_ptr;
     var_a0 = p->unk4;
     var_v1 = p->unk16C;
     for (var_a1 = 0; var_a1 < 0x168U; var_a1++) {
@@ -672,7 +672,7 @@ void pc_term_clear_screen_buf(void) {
 }
 
 void pc_term_build_glyph_entries(s32 arg0) {
-    extern Obj53d7c *D_8010d940;
+    extern Obj53d7c *g_pc_term_work_ptr;
 
     Obj53d7c *s;
     Item53d7c *cur;
@@ -683,7 +683,7 @@ void pc_term_build_glyph_entries(s32 arg0) {
     u32 x;
 
     prim_reset_rdp_cache();
-    s = D_8010d940;
+    s = g_pc_term_work_ptr;
     p1 = s->arr1;
     p2 = s->arr2;
     it = s->items;
@@ -716,8 +716,8 @@ void pc_term_build_glyph_entries(s32 arg0) {
 }
 
 void pc_term_render_sprites(s32 arg0) {
-    extern GlobalC76B0_u7 D_800c76b0;
-    extern u8 *D_8010d940;
+    extern GlobalC76B0_u7 g_game_state;
+    extern u8 *g_pc_term_work_ptr;
 
     Sprt20 saved;
     u8 *base;
@@ -727,8 +727,8 @@ void pc_term_render_sprites(s32 arg0) {
     Entry16 *mid;
 
     prim_reset_rdp_cache();
-    base = D_8010d940;
-    dst = (Sprt20 *)(base + (D_800c76b0.f18538 * 0x1C70 + 0x19C0));
+    base = g_pc_term_work_ptr;
+    dst = (Sprt20 *)(base + (g_game_state.f18538 * 0x1C70 + 0x19C0));
     src = (Entry16 *)(base + 0x300);
     end = src + arg0;
     mid = (Entry16 *)(base + 0x320);
@@ -746,18 +746,18 @@ void pc_term_render_sprites(s32 arg0) {
             } else {
                 *((u8 *)dst + 3) = 0;
             }
-            dst->f0C = &D_8010d944;
+            dst->f0C = &g_pc_term_font_tex;
             if (src == mid) {
                 saved = *dst;
             } else {
-                D_800c76b0.f18200 = prim_draw_sprt(D_800c76b0.f18200, dst, 0, 0);
+                g_game_state.f18200 = prim_draw_sprt(g_game_state.f18200, dst, 0, 0);
             }
             dst++;
         }
         src++;
     } while (src < end);
     if (*(u8 *)(base + 0x32F) != 0) {
-        D_800c76b0.f18200 = prim_draw_sprt(D_800c76b0.f18200, &saved, 0, 0);
+        g_game_state.f18200 = prim_draw_sprt(g_game_state.f18200, &saved, 0, 0);
     }
     pc_term_render_delay_spin();
 }

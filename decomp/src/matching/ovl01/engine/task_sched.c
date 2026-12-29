@@ -76,12 +76,12 @@ typedef struct {
     u8 pad[0x1C6];
 } S_1C8;
 
-extern s32 D_800c24a0;
-extern s32 D_800c34a0;
-extern s32 D_80139b20;
-extern s32 D_80139b30;
-extern s32 D_80112bf0;
-extern s32 D_8010b6fc;
+extern s32 g_sched_worker0_thread_stack;
+extern s32 g_sched_worker1_thread_stack;
+extern s32 g_tasksched_yield_msg_buf;
+extern s32 g_tasksched_yield_mq;
+extern s32 g_n64_sched_game_thread;
+extern s32 g_gfx_zbuf_addr;
 
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreateThread(void *, s32, void *, void *, void *, s32);
@@ -102,21 +102,21 @@ void task_halt_forever(void) {
 }
 
 void task_sched_init(void) {
-    extern S_8010b328 D_8010b328;
+    extern S_8010b328 g_task_sched_ctx;
 
-    osCreateMesgQueue(&D_80139b30, &D_80139b20, 1);
-    D_8010b328.f1BC = 4;
-    D_8010b328.f384 = 5;
-    D_8010b328.f1C0 = &D_800c24a0;
-    D_8010b328.f388 = &D_800c34a0;
-    D_8010b328.f0 = 0;
-    D_8010b328.f1C8 = 0;
-    D_8010b328.f1C4 = 0;
-    D_8010b328.f38C = 0;
+    osCreateMesgQueue(&g_tasksched_yield_mq, &g_tasksched_yield_msg_buf, 1);
+    g_task_sched_ctx.f1BC = 4;
+    g_task_sched_ctx.f384 = 5;
+    g_task_sched_ctx.f1C0 = &g_sched_worker0_thread_stack;
+    g_task_sched_ctx.f388 = &g_sched_worker1_thread_stack;
+    g_task_sched_ctx.f0 = 0;
+    g_task_sched_ctx.f1C8 = 0;
+    g_task_sched_ctx.f1C4 = 0;
+    g_task_sched_ctx.f38C = 0;
 }
 
 void task_sched_tick(void) {
-    extern S_8010b328_u2 D_8010b328;
+    extern S_8010b328_u2 g_task_sched_ctx;
 
     s32 msg;
     s32 i = 0;
@@ -125,30 +125,30 @@ void task_sched_tick(void) {
         if (i >= 2) {
             break;
         }
-        D_8010b328.cur = &D_8010b328.thr[i];
-        switch (D_8010b328.cur->f0) {
+        g_task_sched_ctx.cur = &g_task_sched_ctx.thr[i];
+        switch (g_task_sched_ctx.cur->f0) {
         case 2: {
             s32 mask = os_disable_interrupts();
-            S_thr *t0 = D_8010b328.cur;
-            S_thr *t1 = D_8010b328.cur;
-            S_thr *t2 = D_8010b328.cur;
-            s32 pri = osGetThreadPri(&D_80112bf0) + 1;
+            S_thr *t0 = g_task_sched_ctx.cur;
+            S_thr *t1 = g_task_sched_ctx.cur;
+            S_thr *t2 = g_task_sched_ctx.cur;
+            s32 pri = osGetThreadPri(&g_n64_sched_game_thread) + 1;
             s32 id = t0->id;
             void *entry = t1->entry;
             void *stack = t2->stack;
-            osCreateThread(D_8010b328.cur->thread, id, entry, NULL, stack, pri);
+            osCreateThread(g_task_sched_ctx.cur->thread, id, entry, NULL, stack, pri);
             os_enable_interrupts(mask);
         }
         case 4:
-            D_8010b328.cur->f0 = 0x7F;
-            osStartThread(D_8010b328.cur->thread);
-            osRecvMesg(&D_80139b30, &msg, 1);
+            g_task_sched_ctx.cur->f0 = 0x7F;
+            osStartThread(g_task_sched_ctx.cur->thread);
+            osRecvMesg(&g_tasksched_yield_mq, &msg, 1);
             break;
         case 1:
-            if (--D_8010b328.cur->f2 <= 0) {
-                D_8010b328.cur->f0 = 0x7F;
-                osStartThread(D_8010b328.cur->thread);
-                osRecvMesg(&D_80139b30, &msg, 1);
+            if (--g_task_sched_ctx.cur->f2 <= 0) {
+                g_task_sched_ctx.cur->f0 = 0x7F;
+                osStartThread(g_task_sched_ctx.cur->thread);
+                osRecvMesg(&g_tasksched_yield_mq, &msg, 1);
             }
             break;
         }
@@ -161,7 +161,7 @@ s32 mode_ovl_decompress(Arg4cbf4 *arg0) {
     s32 ret;
 
     if (arg0->f4 != 0) {
-        z104_stream_open_at(&sp10, D_8010b6fc);
+        z104_stream_open_at(&sp10, g_gfx_zbuf_addr);
         z104_inflate_buffer(&sp10, arg0->f0, arg0->f8, arg0->f4);
         ret = sp10.f14;
         z104_stream_close(&sp10, 2);
@@ -172,94 +172,94 @@ s32 mode_ovl_decompress(Arg4cbf4 *arg0) {
 
 void mode_ovl_load_and_call(s32 arg0) {
     extern s32 rom_get_segment_entry(u8);
-    extern S_8004cc5c D_8010b2e0[];
+    extern S_8004cc5c k_task_mode_ovl_table[];
 
-    mode_ovl_decompress(rom_get_segment_entry(D_8010b2e0[arg0].a));
-    D_8010b2e0[arg0].fn();
+    mode_ovl_decompress(rom_get_segment_entry(k_task_mode_ovl_table[arg0].a));
+    k_task_mode_ovl_table[arg0].fn();
 }
 
 s32 mode_ovl_load_and_spawn(s32 arg0, s32 arg1) {
     extern s32 rom_get_segment_entry(u8);
-    extern S_8010b2e0 D_8010b2e0[];
+    extern S_8010b2e0 k_task_mode_ovl_table[];
 
-    S_8010b2e0 *base = D_8010b2e0; S_8010b2e0 *p = &base[arg1]; s32 temp_s0 = mode_ovl_decompress(rom_get_segment_entry(p->unk0)); task_spawn(arg0, p->unk4); return temp_s0;
+    S_8010b2e0 *base = k_task_mode_ovl_table; S_8010b2e0 *p = &base[arg1]; s32 temp_s0 = mode_ovl_decompress(rom_get_segment_entry(p->unk0)); task_spawn(arg0, p->unk4); return temp_s0;
 }
 
 void mode_ovl_load_and_chain(s32 arg0) {
     extern s32 rom_get_segment_entry();
-    extern Unk4cd08 D_8010b2e0[];
+    extern Unk4cd08 k_task_mode_ovl_table[];
 
-    mode_ovl_decompress(rom_get_segment_entry(D_8010b2e0[arg0].f0));
-    task_chain(D_8010b2e0[arg0].f4);
+    mode_ovl_decompress(rom_get_segment_entry(k_task_mode_ovl_table[arg0].f0));
+    task_chain(k_task_mode_ovl_table[arg0].f4);
 }
 
 S_4cd54 *task_spawn(s32 arg0, s32 arg1) {
-    extern S_4cd54 D_8010b328[];
+    extern S_4cd54 g_task_sched_ctx[];
 
-    D_8010b328[arg0].f1b8 = arg1;
-    D_8010b328[arg0].f0 = 2;
-    return &D_8010b328[arg0];
+    g_task_sched_ctx[arg0].f1b8 = arg1;
+    g_task_sched_ctx[arg0].f0 = 2;
+    return &g_task_sched_ctx[arg0];
 }
 
 void task_sleep(s16 arg0) {
     extern void osJamMesg(void *, s32, s32);
     extern void osStopThread(s32);
-    extern S_8010b328_u8 D_8010b328;
+    extern S_8010b328_u8 g_task_sched_ctx;
 
-    D_8010b328.f390->f2 = arg0;
-    D_8010b328.f390->f0 = 1;
-    osJamMesg(&D_80139b30, 0, 0);
+    g_task_sched_ctx.f390->f2 = arg0;
+    g_task_sched_ctx.f390->f0 = 1;
+    osJamMesg(&g_tasksched_yield_mq, 0, 0);
     osStopThread(0);
 }
 
 void task_exit(void) {
-    extern S D_8010b328;
+    extern S g_task_sched_ctx;
     extern s32 osJamMesg();
     extern s32 osStopThread();
 
-    S *p = &D_8010b328;
+    S *p = &g_task_sched_ctx;
     *p->unk390 = 0;
-    osJamMesg(&D_80139b30, (((u32)p << 1) & 1U), 0);
+    osJamMesg(&g_tasksched_yield_mq, (((u32)p << 1) & 1U), 0);
     osStopThread(0);
 }
 
 void task_kill(s32 arg0) {
-    extern Unk4ce14 D_8010b328[];
+    extern Unk4ce14 g_task_sched_ctx[];
 
-    D_8010b328[arg0].f0 = 0;
+    g_task_sched_ctx[arg0].f0 = 0;
 }
 
 s32 task_chain(s32 arg0) {
     extern s32 osJamMesg();
     extern s32 osStopThread();
-    extern u16 D_8010b328;
+    extern u16 g_task_sched_ctx;
 
     u16 *var_v0;
 
-    var_v0 = &D_8010b328;
-    if ((*(s32 **)((s8 *)(&D_8010b328) + (0x390))) != NULL) {
-        (*(s32 *)((s8 *)((*(s32 **)((s8 *)(&D_8010b328) + (0x390)))) + (0x1B8))) = arg0;
-        (*(s16 *)((*(s32 **)((s8 *)(&D_8010b328) + (0x390))))) = 2;
-        osJamMesg((s32) &D_80139b30, 0, 0);
+    var_v0 = &g_task_sched_ctx;
+    if ((*(s32 **)((s8 *)(&g_task_sched_ctx) + (0x390))) != NULL) {
+        (*(s32 *)((s8 *)((*(s32 **)((s8 *)(&g_task_sched_ctx) + (0x390)))) + (0x1B8))) = arg0;
+        (*(s16 *)((*(s32 **)((s8 *)(&g_task_sched_ctx) + (0x390))))) = 2;
+        osJamMesg((s32) &g_tasksched_yield_mq, 0, 0);
         var_v0 = osStopThread(0);
     }
     return (s32) var_v0;
 }
 
 void task_suspend(s32 arg0) {
-    extern Unk4ce90 D_8010b328[];
+    extern Unk4ce90 g_task_sched_ctx[];
 
-    D_8010b328[arg0].f0 |= 0x40;
+    g_task_sched_ctx[arg0].f0 |= 0x40;
 }
 
 void task_resume(s32 arg0) {
-    extern S_1C8 D_8010b328[];
+    extern S_1C8 g_task_sched_ctx[];
 
-    D_8010b328[arg0].unk0 &= ~0x40;
+    g_task_sched_ctx[arg0].unk0 &= ~0x40;
 }
 
 u16 task_get_state(s32 arg0) {
-    extern u16 D_8010b328;
+    extern u16 g_task_sched_ctx;
 
-    return *((u16 *)((unsigned char *)&D_8010b328 + (arg0 * 0x1C8)));
+    return *((u16 *)((unsigned char *)&g_task_sched_ctx + (arg0 * 0x1C8)));
 }

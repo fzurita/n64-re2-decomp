@@ -13,20 +13,20 @@ typedef struct {
     u8 f3;
 } S_80115420;
 
-extern S_800c76b0 D_800c76b0;
-extern Light74fbc D_800c4f80[];
-extern s32 D_800e9250;
-extern u8 D_801153e0[];
-extern u8 D_80115400[];
-extern S_80115420 D_80115420;
+extern S_800c76b0 g_game_state;
+extern Light74fbc g_gfx_video_mode_table[];
+extern s32 g_main_active_video_mode;
+extern u8 k_quake_offset_small[];
+extern u8 k_quake_offset_large[];
+extern S_80115420 g_quake_state;
 
 extern void n64_sched_vi_configure_mode(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void screen_quake_apply_vi_offset(s32 arg0);
 
 void screen_quake_update(void) {
-    if (D_800c76b0.f19A5C & 8) {
+    if (g_game_state.f19A5C & 8) {
         screen_quake_apply_vi_offset(1);
-    } else if (D_800c76b0.f19A5C & 4) {
+    } else if (g_game_state.f19A5C & 4) {
         screen_quake_apply_vi_offset(2);
     }
 }
@@ -39,19 +39,19 @@ void screen_quake_apply_vi_offset(s32 arg0) {
     Light74fbc *base;
     Light74fbc *l;
 
-    idx = (D_80115420.f3 + 1) & 0xF;
-    D_80115420.f3 = idx;
+    idx = (g_quake_state.f3 + 1) & 0xF;
+    g_quake_state.f3 = idx;
     off = idx * 2;
     if (arg0 == 1) {
-        dx = D_801153e0[off];
-        dy = D_801153e0[off + 1];
+        dx = k_quake_offset_small[off];
+        dy = k_quake_offset_small[off + 1];
     } else {
         s32 o2 = off;
-        do { dx = D_80115400[o2]; } while (0);
-        dy = D_80115400[o2 + 1];
+        do { dx = k_quake_offset_large[o2]; } while (0);
+        dy = k_quake_offset_large[o2 + 1];
     }
-    base = D_800c4f80;
-    l = &base[D_800e9250];
+    base = g_gfx_video_mode_table;
+    l = &base[g_main_active_video_mode];
     n64_sched_vi_configure_mode(l->f[0], l->f[1], l->f[2], l->f[3], l->f[4], l->f[5],
                   l->f[6] - dx, l->f[7] - dx, l->f[8] - dy, l->f[9] - dy, 0, 0);
 }

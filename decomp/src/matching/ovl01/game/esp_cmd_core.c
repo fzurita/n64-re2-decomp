@@ -210,12 +210,12 @@ typedef struct {
     s16 v[4];
 } Pair8;
 
-extern S39b5c_b D_80131780;
-extern s32 D_800e9028;
-extern void (*D_800eb9b0[])(s32);
-extern s32 D_8011270c;
-extern Pair8 D_800b8710;
-extern Target3A *D_800e13a4;
+extern S39b5c_b g_gameloop_ctrl;
+extern s32 k_gte_identity_mtx;
+extern void (*k_esp_cmd_dispatch_table[])(s32);
+extern s32 g_sca_query_hit_flags;
+extern Pair8 k_esp_spark_shot_hitbox;
+extern Target3A *g_player_target_actor;
 
 extern s32 camutil_bswap16();
 extern u32 actor_rand_u8(void);
@@ -243,16 +243,16 @@ void esp_unpack_script_frame(void *arg0, void *arg1) {
 }
 
 void esp_emit_dynamic_light(u8 arg0, u8 arg1, u8 arg2) {
-    extern S39b5c_a *D_800ebb94;
+    extern S39b5c_a *g_esp_cur_slot;
 
-    D_80131780.f30 = D_800ebb94->f34;
-    D_80131780.f34 = D_800ebb94->f36;
-    D_80131780.f38 = D_800ebb94->f38;
-    D_80131780.f03 = arg0;
-    D_80131780.f04 = arg1;
-    D_80131780.f05 = arg2;
-    D_80131780.f02 = 0;
-    D_80131780.f01 = 0x11;
+    g_gameloop_ctrl.f30 = g_esp_cur_slot->f34;
+    g_gameloop_ctrl.f34 = g_esp_cur_slot->f36;
+    g_gameloop_ctrl.f38 = g_esp_cur_slot->f38;
+    g_gameloop_ctrl.f03 = arg0;
+    g_gameloop_ctrl.f04 = arg1;
+    g_gameloop_ctrl.f05 = arg2;
+    g_gameloop_ctrl.f02 = 0;
+    g_gameloop_ctrl.f01 = 0x11;
 }
 
 void esp_cmd_nop(void) {
@@ -260,58 +260,58 @@ void esp_cmd_nop(void) {
 }
 
 void esp_cmd_next_keyframe(void) {
-    extern S39ba8 *D_800ebb94;
+    extern S39ba8 *g_esp_cur_slot;
 
     u32 off;
     Sub8 *base;
 
-    D_800ebb94->f18 = D_800ebb94->f12;
-    D_800ebb94->f2A |= D_800ebb94->f14;
-    D_800ebb94->f21 = D_800ebb94->f2;
-    off = D_800ebb94->f21 * 8;
-    base = D_800ebb94->f70;
-    D_800ebb94->f20 = ((Sub8 *)((u8 *)base + off))->f2;
-    D_800ebb94->f1F += D_800ebb94->fB;
-    esp_unpack_script_frame(D_800ebb94, &D_800ebb94->f78[D_800ebb94->f1F]);
+    g_esp_cur_slot->f18 = g_esp_cur_slot->f12;
+    g_esp_cur_slot->f2A |= g_esp_cur_slot->f14;
+    g_esp_cur_slot->f21 = g_esp_cur_slot->f2;
+    off = g_esp_cur_slot->f21 * 8;
+    base = g_esp_cur_slot->f70;
+    g_esp_cur_slot->f20 = ((Sub8 *)((u8 *)base + off))->f2;
+    g_esp_cur_slot->f1F += g_esp_cur_slot->fB;
+    esp_unpack_script_frame(g_esp_cur_slot, &g_esp_cur_slot->f78[g_esp_cur_slot->f1F]);
 }
 
 void esp_cmd_next_keyframe_rand(void) {
-    extern S_ebb94 *D_800ebb94;
+    extern S_ebb94 *g_esp_cur_slot;
 
     u32 off;
     Sub8 *base;
-    D_800ebb94->f18 = D_800ebb94->f12;
-    D_800ebb94->f2A |= D_800ebb94->f14;
-    D_800ebb94->f21 = D_800ebb94->f2 + ((s32)(actor_rand_u8() & 0xFF) % (s32)(D_800ebb94->f16 + 1));
-    off = D_800ebb94->f21 * 8;
-    base = D_800ebb94->f70;
-    D_800ebb94->f20 = ((Sub8 *)((u8 *)base + off))->f2;
-    D_800ebb94->f1F += D_800ebb94->fB;
-    esp_unpack_script_frame(D_800ebb94, &D_800ebb94->f78[D_800ebb94->f1F]);
+    g_esp_cur_slot->f18 = g_esp_cur_slot->f12;
+    g_esp_cur_slot->f2A |= g_esp_cur_slot->f14;
+    g_esp_cur_slot->f21 = g_esp_cur_slot->f2 + ((s32)(actor_rand_u8() & 0xFF) % (s32)(g_esp_cur_slot->f16 + 1));
+    off = g_esp_cur_slot->f21 * 8;
+    base = g_esp_cur_slot->f70;
+    g_esp_cur_slot->f20 = ((Sub8 *)((u8 *)base + off))->f2;
+    g_esp_cur_slot->f1F += g_esp_cur_slot->fB;
+    esp_unpack_script_frame(g_esp_cur_slot, &g_esp_cur_slot->f78[g_esp_cur_slot->f1F]);
 }
 
 void esp_cmd_wait_then_advance(void) {
-    extern s32 D_800ebb94;
+    extern s32 g_esp_cur_slot;
 
     u8 temp_v0;
 
-    temp_v0 = (*(u8 *)((s8 *)(D_800ebb94) + (3)));
+    temp_v0 = (*(u8 *)((s8 *)(g_esp_cur_slot) + (3)));
     if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(D_800ebb94) + (3))) = (u8) (temp_v0 - 1);
+        (*(u8 *)((s8 *)(g_esp_cur_slot) + (3))) = (u8) (temp_v0 - 1);
         return;
     }
-    (*(u8 *)((s8 *)(D_800ebb94) + (0x1F))) = (u8) ((*(u8 *)((s8 *)(D_800ebb94) + (0x1F))) + (*(u8 *)((s8 *)(D_800ebb94) + (0xB))));
-    esp_unpack_script_frame(D_800ebb94, (*(s32 *)((s8 *)(D_800ebb94) + (0x78))) + ((*(u8 *)((s8 *)(D_800ebb94) + (0x1F))) * 0x18));
+    (*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) = (u8) ((*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) + (*(u8 *)((s8 *)(g_esp_cur_slot) + (0xB))));
+    esp_unpack_script_frame(g_esp_cur_slot, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x78))) + ((*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) * 0x18));
 }
 
 void esp_cmd_wait_then_keyframe(void) {
-    extern s32 D_800ebb94;
+    extern s32 g_esp_cur_slot;
 
     u8 temp_v0;
 
-    temp_v0 = (*(u8 *)((s8 *)(D_800ebb94) + (3)));
+    temp_v0 = (*(u8 *)((s8 *)(g_esp_cur_slot) + (3)));
     if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(D_800ebb94) + (3))) = (u8) (temp_v0 - 1);
+        (*(u8 *)((s8 *)(g_esp_cur_slot) + (3))) = (u8) (temp_v0 - 1);
         return;
     }
     esp_cmd_next_keyframe();
@@ -319,48 +319,48 @@ void esp_cmd_wait_then_keyframe(void) {
 
 void esp_cmd_check_floor_water_hit(void) {
     extern void esp_spawn_deferred(u32, s32, void *, s16 *);
-    extern S_800ebb94 *D_800ebb94;
+    extern S_800ebb94 *g_esp_cur_slot;
 
     s32 sp10[3];
     s32 temp_v0;
     s32 res;
     S_800ebb94 *p;
 
-    temp_v0 = aot_get_water_height_at(D_800ebb94->unk34, D_800ebb94->unk38);
-    if ((temp_v0 != 0) && (temp_v0 < D_800ebb94->unk36)) {
-        esp_spawn_deferred(D_800ebb94->unk3A | 0x1A010000, 0, &D_800e9028, &D_800ebb94->unk34);
-        p = D_800ebb94;
+    temp_v0 = aot_get_water_height_at(g_esp_cur_slot->unk34, g_esp_cur_slot->unk38);
+    if ((temp_v0 != 0) && (temp_v0 < g_esp_cur_slot->unk36)) {
+        esp_spawn_deferred(g_esp_cur_slot->unk3A | 0x1A010000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->unk34);
+        p = g_esp_cur_slot;
         p->unk1 = 0;
         p->unk0 = 0;
         p->unk18 = 0;
-        if (D_800ebb94->unk1C == 0x1D) {
-            D_800eb9b0[D_800ebb94->unk2]((s32)D_800ebb94);
+        if (g_esp_cur_slot->unk1C == 0x1D) {
+            k_esp_cmd_dispatch_table[g_esp_cur_slot->unk2]((s32)g_esp_cur_slot);
         }
     } else {
-        sp10[0] = D_800ebb94->unk34;
-        sp10[1] = D_800ebb94->unk36;
-        sp10[2] = D_800ebb94->unk38;
+        sp10[0] = g_esp_cur_slot->unk34;
+        sp10[1] = g_esp_cur_slot->unk36;
+        sp10[2] = g_esp_cur_slot->unk38;
         res = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
         if (res < sp10[1]) {
-            D_800eb9b0[D_800ebb94->unk2](res);
+            k_esp_cmd_dispatch_table[g_esp_cur_slot->unk2](res);
             return;
         }
-        if (D_8011270c != 0) {
-            if (res != D_800ebb94->unk14) {
-                D_800eb9b0[D_800ebb94->unk2](res);
+        if (g_sca_query_hit_flags != 0) {
+            if (res != g_esp_cur_slot->unk14) {
+                k_esp_cmd_dispatch_table[g_esp_cur_slot->unk2](res);
             } else {
-                D_800eb9b0[D_800ebb94->unk3](res);
+                k_esp_cmd_dispatch_table[g_esp_cur_slot->unk3](res);
             }
             return;
         }
-        D_800ebb94->unk14 = res;
+        g_esp_cur_slot->unk14 = res;
     }
 }
 
 void esp_cmd_countdown_kill(void) {
-    extern S_800ebb94_u8 *D_800ebb94;
+    extern S_800ebb94_u8 *g_esp_cur_slot;
 
-    S_800ebb94_u8 *p = D_800ebb94;
+    S_800ebb94_u8 *p = g_esp_cur_slot;
     if (p->unk2 != 0) {
         p->unk2 -= 1;
         return;
@@ -372,15 +372,15 @@ void esp_cmd_countdown_kill(void) {
 
 void esp_cmd_play_sfx_advance(void) {
     extern void sndmgr_queue_sfx_3d(u32, s32 *);
-    extern S_800ebb94_u9 *D_800ebb94;
-    extern u8 D_80131781;
+    extern S_800ebb94_u9 *g_esp_cur_slot;
+    extern u8 g_gameloop_muzzle_flash_flag;
 
     s32 sp10[3];
     u32 id;
     S_800ebb94_u9 *p;
 
-    D_800ebb94->unk1E += D_800ebb94->unk3;
-    p = D_800ebb94;
+    g_esp_cur_slot->unk1E += g_esp_cur_slot->unk3;
+    p = g_esp_cur_slot;
     id = p->unk16;
     sp10[0] = p->unk34;
     sp10[1] = p->unk36;
@@ -390,83 +390,83 @@ void esp_cmd_play_sfx_advance(void) {
         sndmgr_queue_sfx_3d(0x031F0001, sp10);
     } else {
         sndmgr_queue_sfx_3d(id, sp10);
-        D_80131781 = 1;
+        g_gameloop_muzzle_flash_flag = 1;
     }
     esp_cmd_next_keyframe();
 }
 
 void esp_cmd_jitter_scale_and_pos(void) {
-    extern Struct7C *D_800ebb94;
+    extern Struct7C *g_esp_cur_slot;
 
     esp_cmd_next_keyframe();
-    D_800ebb94->f04 += (u8)((u8)actor_rand_u8() % 5U) << 9;
-    D_800ebb94->f21 += actor_rand_u8() & 1;
+    g_esp_cur_slot->f04 += (u8)((u8)actor_rand_u8() % 5U) << 9;
+    g_esp_cur_slot->f21 += actor_rand_u8() & 1;
     {
-        u8 *q = (u8 *)D_800ebb94->f70;
-        q += D_800ebb94->f21 * 8;
-        D_800ebb94->f20 = q[2];
+        u8 *q = (u8 *)g_esp_cur_slot->f70;
+        q += g_esp_cur_slot->f21 * 8;
+        g_esp_cur_slot->f20 = q[2];
     }
-    D_800ebb94->f2C += (s8)D_800ebb94->f02;
-    D_800ebb94->f2E += (s8)D_800ebb94->f03;
-    D_800ebb94->f30 += (s8)D_800ebb94->f0B;
-    D_800ebb94->f44 = D_800ebb94->f12 + (u8)((u8)actor_rand_u8() % 5U) * 3;
-    D_800ebb94->f46 = D_800ebb94->f14 + (u8)((u8)actor_rand_u8() % 5U) * 3;
+    g_esp_cur_slot->f2C += (s8)g_esp_cur_slot->f02;
+    g_esp_cur_slot->f2E += (s8)g_esp_cur_slot->f03;
+    g_esp_cur_slot->f30 += (s8)g_esp_cur_slot->f0B;
+    g_esp_cur_slot->f44 = g_esp_cur_slot->f12 + (u8)((u8)actor_rand_u8() % 5U) * 3;
+    g_esp_cur_slot->f46 = g_esp_cur_slot->f14 + (u8)((u8)actor_rand_u8() % 5U) * 3;
 }
 
 void esp_cmd_grow_width_wall_kill(void) {
-    extern s32 D_800ebb94;
+    extern s32 g_esp_cur_slot;
 
-    (*(u16 *)((s8 *)(D_800ebb94) + (4))) = (u16) ((*(u16 *)((s8 *)(D_800ebb94) + (4))) + 0x100);
+    (*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) + 0x100);
     esp_cmd_kill_on_wall_hit();
 }
 
 void esp_cmd_set_anim_rand_vel(void) {
-    extern S3a154 *D_800ebb94;
+    extern S3a154 *g_esp_cur_slot;
 
-    S3a154 *p = D_800ebb94;
+    S3a154 *p = g_esp_cur_slot;
     u8 *q;
     p->f21 = p->f13;
     p->f18 = 0x8003;
-    q = D_800ebb94->f70;
-    q += D_800ebb94->f21 * 8;
-    D_800ebb94->f20 = q[2];
-    if (D_800ebb94->f1e != 6) {
-        D_800ebb94->f10 = (actor_rand_u8() & 3) * 5;
-        D_800ebb94->fe -= ((u8)(actor_rand_u8() & 0xFF) % 3U) * 10;
+    q = g_esp_cur_slot->f70;
+    q += g_esp_cur_slot->f21 * 8;
+    g_esp_cur_slot->f20 = q[2];
+    if (g_esp_cur_slot->f1e != 6) {
+        g_esp_cur_slot->f10 = (actor_rand_u8() & 3) * 5;
+        g_esp_cur_slot->fe -= ((u8)(actor_rand_u8() & 0xFF) % 3U) * 10;
     }
 }
 
 void esp_cmd_scale_vel_by_size(void) {
-    extern S3a21c *D_800ebb94;
+    extern S3a21c *g_esp_cur_slot;
 
     esp_cmd_next_keyframe();
-    D_800ebb94->f08 = (D_800ebb94->f08 * D_800ebb94->f3a) / 3000;
-    D_800ebb94->f09 = (D_800ebb94->f09 * D_800ebb94->f3a) / 3000;
-    D_800ebb94->f0a = (D_800ebb94->f0a * D_800ebb94->f3a) / 3000;
-    D_800ebb94->f0c = (D_800ebb94->f0c * D_800ebb94->f3a) / 3000;
-    D_800ebb94->f0e = (D_800ebb94->f0e * D_800ebb94->f3a) / 3000;
-    D_800ebb94->f10 = (D_800ebb94->f10 * D_800ebb94->f3a) / 3000;
+    g_esp_cur_slot->f08 = (g_esp_cur_slot->f08 * g_esp_cur_slot->f3a) / 3000;
+    g_esp_cur_slot->f09 = (g_esp_cur_slot->f09 * g_esp_cur_slot->f3a) / 3000;
+    g_esp_cur_slot->f0a = (g_esp_cur_slot->f0a * g_esp_cur_slot->f3a) / 3000;
+    g_esp_cur_slot->f0c = (g_esp_cur_slot->f0c * g_esp_cur_slot->f3a) / 3000;
+    g_esp_cur_slot->f0e = (g_esp_cur_slot->f0e * g_esp_cur_slot->f3a) / 3000;
+    g_esp_cur_slot->f10 = (g_esp_cur_slot->f10 * g_esp_cur_slot->f3a) / 3000;
 }
 
 void esp_cmd_trail_chain_spawn(void) {
     extern u8 esp_spawn_deferred(u32, s32, s32, s16 *);
-    extern S_800ebb94_u14 *D_800ebb94;
-    extern S_800ebb94_u14 D_800ebda8[];
+    extern S_800ebb94_u14 *g_esp_cur_slot;
+    extern S_800ebb94_u14 g_esp_slot_pool[];
 
-    if (D_800ebb94->fB != 0) {
-        if (D_800ebb94->f1B < 10 && D_800ebb94->f21 == D_800ebb94->f2) {
+    if (g_esp_cur_slot->fB != 0) {
+        if (g_esp_cur_slot->f1B < 10 && g_esp_cur_slot->f21 == g_esp_cur_slot->f2) {
             S_800ebb94_u14 *e;
-            D_800ebb94->f1B++;
-            e = D_800ebb94;
+            g_esp_cur_slot->f1B++;
+            e = g_esp_cur_slot;
             if (e->f1B >= 6) {
                 u8 id = esp_spawn_deferred((e->f1C << 24) | (e->f1E << 16) | ((e->f3A * 800) / 1000), e->f22, e->f6C, e->f2C);
                 if (id < 255) {
                     do {
                         u32 off = id * sizeof(S_800ebb94_u14);
-                        u8 *base = (u8 *)D_800ebda8;
+                        u8 *base = (u8 *)g_esp_slot_pool;
                         S_800ebb94_u14 *dst = (S_800ebb94_u14 *)(base + off);
-                        dst->f1D = D_800ebb94->f1D;
-                        dst->f1B = D_800ebb94->f1B;
+                        dst->f1D = g_esp_cur_slot->f1D;
+                        dst->f1B = g_esp_cur_slot->f1B;
                     } while (0);
                 }
             } else {
@@ -474,69 +474,69 @@ void esp_cmd_trail_chain_spawn(void) {
                 if (id < 255) {
                     do {
                         u32 off = id * sizeof(S_800ebb94_u14);
-                        u8 *base = (u8 *)D_800ebda8;
+                        u8 *base = (u8 *)g_esp_slot_pool;
                         S_800ebb94_u14 *dst = (S_800ebb94_u14 *)(base + off);
-                        dst->f1D = D_800ebb94->f1D;
-                        dst->f1B = D_800ebb94->f1B;
+                        dst->f1D = g_esp_cur_slot->f1D;
+                        dst->f1B = g_esp_cur_slot->f1B;
                     } while (0);
                 }
             }
         }
-        if (D_800ebb94->f21 >= 19) {
-            D_800ebb94->f3A = (D_800ebb94->f3A * 980) / 1000;
-            D_800ebb94->f9 = 0;
+        if (g_esp_cur_slot->f21 >= 19) {
+            g_esp_cur_slot->f3A = (g_esp_cur_slot->f3A * 980) / 1000;
+            g_esp_cur_slot->f9 = 0;
         }
-        if (D_800ebb94->f21 >= 21) {
-            D_800ebb94->fE = 0;
+        if (g_esp_cur_slot->f21 >= 21) {
+            g_esp_cur_slot->fE = 0;
         }
-    } else if (D_800ebb94->f21 == D_800ebb94->f2) {
-        u8 id = esp_spawn_deferred((D_800ebb94->f1C << 24) | (D_800ebb94->f1E << 16) | D_800ebb94->f3A, D_800ebb94->f22, D_800ebb94->f6C, D_800ebb94->f2C);
+    } else if (g_esp_cur_slot->f21 == g_esp_cur_slot->f2) {
+        u8 id = esp_spawn_deferred((g_esp_cur_slot->f1C << 24) | (g_esp_cur_slot->f1E << 16) | g_esp_cur_slot->f3A, g_esp_cur_slot->f22, g_esp_cur_slot->f6C, g_esp_cur_slot->f2C);
         if (id < 255) {
             do {
                 u32 off = id * sizeof(S_800ebb94_u14);
-                u8 *base = (u8 *)D_800ebda8;
+                u8 *base = (u8 *)g_esp_slot_pool;
                 S_800ebb94_u14 *dst = (S_800ebb94_u14 *)(base + off);
-                dst->f1D = D_800ebb94->f1D;
-                dst->f1B = D_800ebb94->f1B;
+                dst->f1D = g_esp_cur_slot->f1D;
+                dst->f1B = g_esp_cur_slot->f1B;
             } while (0);
         }
     }
 }
 
 void esp_cmd_activate_sprite_only(void) {
-    extern s32 D_800ebb94;
+    extern s32 g_esp_cur_slot;
 
-    (*(u16 *)((s8 *)(D_800ebb94) + (0x18))) = 0xA003;
-    (*(s8 *)(D_800ebb94)) = 0;
+    (*(u16 *)((s8 *)(g_esp_cur_slot) + (0x18))) = 0xA003;
+    (*(s8 *)(g_esp_cur_slot)) = 0;
 }
 
 void esp_cmd_spark_shot_beam(void) {
     extern u8 esp_spawn_deferred(u32, s16, void *, u16 *);
     extern void sndmgr_queue_sfx_3d(s32, s32 *);
-    extern Work3A *D_800ebb94;
-    extern Eff7C D_800ebda8[];
-    extern u8 D_80131781[];
+    extern Work3A *g_esp_cur_slot;
+    extern Eff7C g_esp_slot_pool[];
+    extern u8 g_gameloop_muzzle_flash_flag[];
 
     u16 sp10[3];
     s32 sp18[3];
-    Pair8 sp28 = D_800b8710;
+    Pair8 sp28 = k_esp_spark_shot_hitbox;
     Target3A *tgt;
     s32 dy, dx, dz, step_y;
     u32 dist, steps;
     s32 ang;
 
-    switch (D_800ebb94->f2) {
+    switch (g_esp_cur_slot->f2) {
         case 0: {
             s32 ty, dy2;
             s16 tmp_ang;
-            D_800ebb94->f18 = D_800ebb94->f12;
-            D_80131781[0] = 1;
-            sp18[0] = D_800ebb94->f34;
-            sp18[1] = D_800ebb94->f36;
-            sp18[2] = D_800ebb94->f38;
+            g_esp_cur_slot->f18 = g_esp_cur_slot->f12;
+            g_gameloop_muzzle_flash_flag[0] = 1;
+            sp18[0] = g_esp_cur_slot->f34;
+            sp18[1] = g_esp_cur_slot->f36;
+            sp18[2] = g_esp_cur_slot->f38;
             sndmgr_queue_sfx_3d(0x01100001, sp18);
-            tgt = D_800e13a4;
-            wpn_check_box_hit_enemies(&tgt->x, D_800ebb94->f22, &sp28, 0x3000E);
+            tgt = g_player_target_actor;
+            wpn_check_box_hit_enemies(&tgt->x, g_esp_cur_slot->f22, &sp28, 0x3000E);
             ty = tgt->y;
             dy = 0;
             if (sp18[1] < ty) {
@@ -544,35 +544,35 @@ void esp_cmd_spark_shot_beam(void) {
             } else if (ty < sp18[1]) {
                 dy = (sp18[1] - ty) / 5;
             }
-            dx = tgt->x - D_800ebb94->f34;
+            dx = tgt->x - g_esp_cur_slot->f34;
             if (dx < 0) dx = -dx;
             sp18[0] = dx;
-            dy2 = tgt->y - D_800ebb94->f36;
+            dy2 = tgt->y - g_esp_cur_slot->f36;
             if (dy2 < 0) dy2 = -dy2;
             sp18[1] = dy2;
-            dz = tgt->z - D_800ebb94->f38;
+            dz = tgt->z - g_esp_cur_slot->f38;
             if (dz < 0) dz = -dz;
             sp18[2] = dz;
             {
                 u32 d1 = gte_sqrt_u32(dx * dx + dz * dz);
                 dist = gte_sqrt_u32(sp18[1] * sp18[1] + d1 * gte_sqrt_u32(sp18[0] * sp18[0] + sp18[2] * sp18[2]));
             }
-            tmp_ang = sndmgr_atan2_angle(D_800ebb94->f34, D_800ebb94->f38, tgt->x, tgt->z);
+            tmp_ang = sndmgr_atan2_angle(g_esp_cur_slot->f34, g_esp_cur_slot->f38, tgt->x, tgt->z);
             steps = dist / 432U;
-            ang = tmp_ang - D_800ebb94->f22;
-            sp10[0] = D_800ebb94->f2C;
-            sp10[1] = D_800ebb94->f2E;
-            sp10[2] = D_800ebb94->f30;
+            ang = tmp_ang - g_esp_cur_slot->f22;
+            sp10[0] = g_esp_cur_slot->f2C;
+            sp10[1] = g_esp_cur_slot->f2E;
+            sp10[2] = g_esp_cur_slot->f30;
             if (steps == 0) {
                 steps = 1;
             }
-            step_y = (u32)(tgt->y - D_800ebb94->f36) / steps;
+            step_y = (u32)(tgt->y - g_esp_cur_slot->f36) / steps;
             do {
                 u32 idx;
                 steps--;
-                idx = esp_spawn_deferred(0x06012600, (s16)ang, D_800ebb94->f4C, sp10);
+                idx = esp_spawn_deferred(0x06012600, (s16)ang, g_esp_cur_slot->f4C, sp10);
                 if (idx < 0xFFU) {
-                    Eff7C *e = &D_800ebda8[idx];
+                    Eff7C *e = &g_esp_slot_pool[idx];
                     s32 r, v;
                     e->f44 = ((u8)((actor_rand_u8() & 0xFFU) % 30U)) * 0xA - 0x96;
                     e->f46 = ((u8)((actor_rand_u8() & 0xFFU) % 50U)) * 0x28 - 0x3E8;
@@ -613,7 +613,7 @@ void esp_cmd_spark_shot_beam(void) {
         case 6: {
             Work3A *w;
             fade_stop_channel(0);
-            w = D_800ebb94;
+            w = g_esp_cur_slot;
             w->f1 = 0;
             w->f0 = 0;
             w->f18 = 0;
@@ -622,5 +622,5 @@ void esp_cmd_spark_shot_beam(void) {
         case 7:
             break;
     }
-    D_800ebb94->f2++;
+    g_esp_cur_slot->f2++;
 }

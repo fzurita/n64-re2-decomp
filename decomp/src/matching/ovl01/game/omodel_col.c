@@ -817,40 +817,40 @@ typedef struct {
     S_sub1E8 f1E8;
 } S_arg0;
 
-extern s32 D_80139b90;
-extern s32 D_80139b94;
-extern s32 D_80139b98;
-extern s32 D_80139ba0;
-extern s32 D_80139bb0;
-extern s16 D_8010ba00[];
-extern s16 D_8010ba28[];
-extern s32 D_80112710;
-extern u16 D_8010ba78[];
-extern u16 D_8010bab8[];
-extern s16 D_8010bb00[];
-extern Table4FC44 D_8010bc34;
-extern S_800df6b0 D_800df6b0;
-extern s32 D_800e905c;
-extern s32 D_8010bc28;
-extern s32 D_8010bc2c;
-extern s32 D_80115280;
-extern s32 D_80124830;
-extern s16 D_8010bf80;
-extern s16 D_8010bf84;
-extern s16 D_80139bc0;
-extern s16 D_80139bc2;
-extern s16 D_80139bc4;
-extern s16 D_80139bc6;
-extern s16 D_80139bc8;
-extern s16 D_80139bca;
-extern s16 D_80139bcc;
-extern Vec3s D_80139bd0;
-extern u8 D_80139bd8;
-extern u16 D_8010bf88;
-extern u16 D_8010bf8c;
-extern s32 D_800f9e30;
-extern s32 D_8010bc30;
-extern s32 D_8010bf90;
+extern s32 g_omodel_actor_hit_flag;
+extern s32 g_omodel_actor0_part_rem;
+extern s32 g_omodel_actor1_part_rem;
+extern s32 g_omodel_point_part_rem;
+extern s32 g_omodel_y_overlap_flag;
+extern s16 k_omodel_pl_climb_dist_table[];
+extern s16 k_omodel_pl_drop_dist_table[];
+extern s32 g_sca_query_ceil_y;
+extern u16 k_omodel_em_climb_dist_table[];
+extern u16 k_omodel_em_drop_dist_table[];
+extern s16 k_omodel_slot_preset_table[];
+extern Table4FC44 g_omodel_tex_anim_table;
+extern S_800df6b0 g_game_state_hi;
+extern s32 g_gte_light_dir_mtx;
+extern s32 g_omodel_flicker_phase;
+extern s32 g_omodel_slot2_render_count;
+extern s32 g_scd_col_chg_anim_timer;
+extern s32 g_t64rq_cur_draw_flags;
+extern s16 g_omodel_tip_dir_x;
+extern s16 g_omodel_tip_dir_z;
+extern s16 g_omodel_tip_horiz_speed;
+extern s16 g_omodel_tip_horiz_accel;
+extern s16 g_omodel_tip_ang_vel;
+extern s16 g_omodel_tip_ang_accel;
+extern s16 g_omodel_tip_fall_vel_y;
+extern s16 g_omodel_tip_angle_total;
+extern s16 g_omodel_tip_floor_y;
+extern Vec3s g_omodel_tip_rot_delta;
+extern u8 g_omodel_tip_landed_flag;
+extern u16 g_omodel_tip_init_rot_x;
+extern u16 g_omodel_tip_init_rot_z;
+extern s32 g_lcg_rng_seed;
+extern s32 g_omodel_queue_count;
+extern s32 g_omodel_queue_entries;
 
 extern s32 gte_sqrt_u32(s32);
 extern void gte_mtx_mul_inplace(s32, MATRIX *);
@@ -902,17 +902,17 @@ s32 col_actor_vs_actor(Obj4D3A0 *a0, Obj4D3A0 *a1) {
         return 0;
     }
     c0 = a0->col;
-    D_80139b90 = 0;
-    D_80139b94 = a0->count;
+    g_omodel_actor_hit_flag = 0;
+    g_omodel_actor0_part_rem = a0->count;
 outer_loop:
-    if (--D_80139b94 < 0) {
+    if (--g_omodel_actor0_part_rem < 0) {
         goto exit_outer;
     }
     c1 = a1->col;
     r0 = c0->r;
-    D_80139b98 = a1->count;
+    g_omodel_actor1_part_rem = a1->count;
 inner_loop:
-    if (--D_80139b98 < 0) {
+    if (--g_omodel_actor1_part_rem < 0) {
         goto next_outer;
     }
     rsum = r0 + c1->r;
@@ -969,7 +969,7 @@ inner_loop:
                             }
                         }
                     }
-                    D_80139b90 = 1;
+                    g_omodel_actor_hit_flag = 1;
                     a1->x += push_x;
                     a1->z += push_z;
                     c1->x += push_x;
@@ -985,13 +985,13 @@ next_outer:
     c0++;
     goto outer_loop;
 exit_outer:
-    return D_80139b90;
+    return g_omodel_actor_hit_flag;
 }
 
 s32 col_point_vs_actors(Vec3s *arg0, s32 arg1, s32 arg2) {
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
-    S_c76b0 *g = &D_800c76b0;
+    S_c76b0 *g = &g_game_state;
     Ent4d79c **pp = g->list;
 
     while (pp != g->end) {
@@ -999,9 +999,9 @@ s32 col_point_vs_actors(Vec3s *arg0, s32 arg1, s32 arg2) {
         if (ent->flags & 1) {
             if (!(ent->flags & 2)) {
                 Box4d79c *box = ent->boxes;
-                D_80139ba0 = ent->count;
+                g_omodel_point_part_rem = ent->count;
 loop_box:
-                if (--D_80139ba0 >= 0) {
+                if (--g_omodel_point_part_rem >= 0) {
                     s32 r = arg1 + box->f16;
                     s32 dx = box->x - arg0->x;
                     if ((u32)(dx + r) <= (u32)(r * 2)) {
@@ -1093,14 +1093,14 @@ void col_update_actor_cylinders(Arg_4da40 *arg0, VECTOR *arg1) {
 }
 
 void col_resolve_actor_all(S4db5cObj *arg0) {
-    extern S4db5cGlob D_800c76b0;
-    extern S4db5cObj *D_800e13e8[];
+    extern S4db5cGlob g_game_state;
+    extern S4db5cObj *g_actor_ptr_list[];
 
     S4db5cObj **p;
 
     col_update_actor_cylinders(arg0, &arg0->f28);
     arg0->f0d = 0xFF;
-    for (p = D_800e13e8; p != D_800c76b0.f1828c; p++) {
+    for (p = g_actor_ptr_list; p != g_game_state.f1828c; p++) {
         S4db5cObj *o = *p;
         if (arg0 != o && (o->f00 & 1)) {
             col_actor_vs_actor(o, arg0);
@@ -1109,8 +1109,8 @@ void col_resolve_actor_all(S4db5cObj *arg0) {
 }
 
 void col_resolve_actor_mask(S4dbf8Obj *arg0) {
-    extern S4dbf8Glob D_800c76b0;
-    extern S4dbf8Obj *D_800e13e8[];
+    extern S4dbf8Glob g_game_state;
+    extern S4dbf8Obj *g_actor_ptr_list[];
 
     S4dbf8Obj **p;
     u32 bit;
@@ -1120,7 +1120,7 @@ void col_resolve_actor_mask(S4dbf8Obj *arg0) {
     bit = 0x8000;
     arg0->f0d = 0xFF;
     flags = 0;
-    for (p = D_800e13e8; p != D_800c76b0.f1828c; p++) {
+    for (p = g_actor_ptr_list; p != g_game_state.f1828c; p++) {
         S4dbf8Obj *o = *p;
         if (arg0 != o && (o->f00 & 1) && col_actor_vs_actor(o, arg0) != 0) {
             flags |= bit;
@@ -1132,13 +1132,13 @@ void col_resolve_actor_mask(S4dbf8Obj *arg0) {
 
 void col_check_actor_bg(Arg4dcb8 *arg0, s32 arg1) {
     extern s32 sca_check_actor_collision(void *, s32, s32, s32);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     arg0->f_0x1AC = 0;
     if (!(arg0->f_0x0 & 8) && (arg0->f_0x280 == 0)) {
         arg0->f_0x0 &= ~0x4000;
         arg0->f_0x1AC = sca_check_actor_collision(arg0->f_0x120, arg0->f_0x12C, 1 << arg0->f_0x1A2, arg1 | 0x01000000);
-        arg0->f_0x1B0 = D_800c76b0.f199B8;
+        arg0->f_0x1B0 = g_game_state.f199B8;
     }
     arg0->f_0x1B4 = arg0->f_0x122;
     arg0->f_0x1B6 = arg0->f_0x12A;
@@ -1161,7 +1161,7 @@ static inline void add_z(Actor4D *p, s32 dz) {
 }
 
 s32 col_actor_vs_omodel(Actor4D *arg0, Actor4D *arg1, s32 arg2) {
-    extern Actor4D D_800e18f8[];
+    extern Actor4D g_omodel_array[];
 
     s32 sx, sz, dx, dz, dy, sy;
     s32 in_y;
@@ -1190,12 +1190,12 @@ s32 col_actor_vs_omodel(Actor4D *arg0, Actor4D *arg1, s32 arg2) {
     if (arg2 == 2) {
         return 1;
     }
-    arg0->f0A = (s8)(arg1 - D_800e18f8);
+    arg0->f0A = (s8)(arg1 - g_omodel_array);
     arg1->f0D = arg0->f0C;
     {
         s32 pdy = arg1->f3C - arg0->f3C;
-        D_80139bb0 = (u32)(pdy + sy) < (u32)(sy * 2);
-        if ((D_80139bb0 ^ in_y) & in_y) {
+        g_omodel_y_overlap_flag = (u32)(pdy + sy) < (u32)(sy * 2);
+        if ((g_omodel_y_overlap_flag ^ in_y) & in_y) {
             if (arg2 != 0) {
                 s32 b = arg0->f124 - arg1->f134;
                 s32 y = (dy < 0) ? (b - sy) : (b + sy);
@@ -1391,14 +1391,14 @@ s32 col_check_push_contact(S_obj *arg0, S_obj *arg1) {
 }
 
 s32 col_pl_check_climb_drop(s32 arg0) {
-    extern Player800e1130 D_800e1130;
+    extern Player800e1130 g_player_actor;
 
     extern s32 sca_check_actor_collision(VECTOR_u10 *, s32, s32, s32);
     extern s32 sca_query_floor_ceil_y(VECTOR_u10 *, s32, s32, s32);
     extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
-    extern G800c76b0 D_800c76b0;
-    extern Omodel368 D_800e18f8[];
-    extern s32 D_8011270c;
+    extern G800c76b0 g_game_state;
+    extern Omodel368 g_omodel_array[];
+    extern s32 g_sca_query_hit_flags;
 
     SVECTOR sv;
     VECTOR_u10 pos;
@@ -1408,11 +1408,11 @@ s32 col_pl_check_climb_drop(s32 arg0) {
     Omodel368 *om2;
     s32 flg;
     s32 h;
-    Player800e1130 *pl = &D_800e1130;
+    Player800e1130 *pl = &g_player_actor;
 
     rot = (pl->f66 + 0x200) & ~0x3FF;
     if (pl->f1A2 < 0x1F) {
-        sv.vx = D_8010ba00[arg0];
+        sv.vx = k_omodel_pl_climb_dist_table[arg0];
         sv.vz = 0;
         camutil_rotate_vec_y(rot, &sv, &sv);
         pos.x = sv.vx + pl->f28;
@@ -1422,7 +1422,7 @@ s32 col_pl_check_climb_drop(s32 arg0) {
         om = col_find_climb_omodel(pl);
         if ((res & 2) || om != NULL) {
             if (pos.y >= (s16)sca_query_floor_ceil_y(&pos, pl->f136, 0x8000, 0)) {
-                if (!(D_8011270c & 1)) {
+                if (!(g_sca_query_hit_flags & 1)) {
                     if (col_pos_vs_all_actors(&pos, pl) == 0) {
                         if (om != NULL) {
                             pl->f280 = om;
@@ -1438,7 +1438,7 @@ s32 col_pl_check_climb_drop(s32 arg0) {
             }
         }
     }
-    sv.vx = D_8010ba28[arg0];
+    sv.vx = k_omodel_pl_drop_dist_table[arg0];
     sv.vz = 0;
     camutil_rotate_vec_y(rot, &sv, &sv);
     pos.x = sv.vx + pl->f28;
@@ -1446,13 +1446,13 @@ s32 col_pl_check_climb_drop(s32 arg0) {
     pos.y = pl->f2C;
     h = sca_query_floor_ceil_y(&pos, pl->f136, pl->f09 << 8, 0);
     pos.y = h;
-    if (D_80112710 < pos.y) {
-        pos.y = D_80112710;
+    if (g_sca_query_ceil_y < pos.y) {
+        pos.y = g_sca_query_ceil_y;
     }
     flg = sca_check_actor_collision(&pos, 0, 1 << pl->f1A2, pl->f09 << 8) & 4;
     if (pos.y > pl->f2C) {
         if (flg != 0 || pl->f280 != NULL) {
-            for (om2 = D_800e18f8; om2 < D_800c76b0.f20F48; om2++) {
+            for (om2 = g_omodel_array; om2 < g_game_state.f20F48; om2++) {
                 if (om2->f00 & 1) {
                     if (!(om2->f00 & 2) && om2 != pl->f280) {
                         if (col_point_vs_omodel(&pos, om2, pl->f136, 1) != 0) {
@@ -1487,9 +1487,9 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
     extern s32 sca_check_actor_collision(VEC *, s32, s32, s32);
     extern s32 sca_query_floor_ceil_y(VEC *, u16, s32, s32);
     extern void camutil_rotate_vec_y(s16, SVEC *, SVEC *);
-    extern GlobalC76B0 D_800c76b0;
-    extern Obj368 D_800e18f8[];
-    extern u32 D_8011270c;
+    extern GlobalC76B0 g_game_state;
+    extern Obj368 g_omodel_array[];
+    extern u32 g_sca_query_hit_flags;
 
     SVEC sv;
     VEC v;
@@ -1499,9 +1499,9 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
 
     rot = (arg0->f66 + 0x200) & 0xFC00;
     if (arg0->f08 < 0x10) {
-        sv.x = D_8010ba78[arg0->f08 + 0x10];
+        sv.x = k_omodel_em_climb_dist_table[arg0->f08 + 0x10];
     } else {
-        sv.x = D_8010ba78[arg0->f08 - 0x40];
+        sv.x = k_omodel_em_climb_dist_table[arg0->f08 - 0x40];
     }
     sv.z = 0;
     camutil_rotate_vec_y(rot, &sv, &sv);
@@ -1516,8 +1516,8 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
         hit = sca_check_actor_collision(&v, 0, 1 << arg0->f1A2, 0x1000);
     }
 
-    if ((hit & 2) && arg0->f1A2 < 0x1F && v.y.l >= (s16)sca_query_floor_ceil_y(&v, arg0->f136, arg0->f09 << 8, 0) && !(D_8011270c & 1) && col_pos_vs_all_actors(&v, arg0) == 0) {
-        if ((D_800c76b0.f19A5C & 0x10000000) && arg0 == D_800c76b0.f19D3C) {
+    if ((hit & 2) && arg0->f1A2 < 0x1F && v.y.l >= (s16)sca_query_floor_ceil_y(&v, arg0->f136, arg0->f09 << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, arg0) == 0) {
+        if ((g_game_state.f19A5C & 0x10000000) && arg0 == g_game_state.f19D3C) {
             arg0->f05 = 8;
         } else if (arg0->f05 == 4) {
             arg0->f05 = 0x16;
@@ -1529,9 +1529,9 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
     }
 
     if (arg0->f08 < 0x10) {
-        sv.x = D_8010bab8[arg0->f08 + 0x10];
+        sv.x = k_omodel_em_drop_dist_table[arg0->f08 + 0x10];
     } else {
-        sv.x = D_8010bab8[arg0->f08 - 0x40];
+        sv.x = k_omodel_em_drop_dist_table[arg0->f08 - 0x40];
     }
     sv.z = 0;
     camutil_rotate_vec_y(rot, &sv, &sv);
@@ -1548,7 +1548,7 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
     }
 
     if (v.y.l > arg0->f2C && (hit & 4)) {
-        for (p = D_800e18f8; p < D_800c76b0.f20F48; p++) {
+        for (p = g_omodel_array; p < g_game_state.f20F48; p++) {
             if (p->f00 & 1) {
                 if (!(p->f00 & 2) && p != arg0->f280) {
                     s16 old_y;
@@ -1565,7 +1565,7 @@ s32 col_em_check_climb_drop(Obj368 *arg0) {
             }
         }
         if (col_pos_vs_all_actors(&v, arg0) == 0) {
-            if ((D_800c76b0.f19A5C & 0x10000000) && arg0 == D_800c76b0.f19D3C) {
+            if ((g_game_state.f19A5C & 0x10000000) && arg0 == g_game_state.f19D3C) {
                 arg0->f05 = 8;
             } else if (arg0->f05 == 4) {
                 arg0->f05 = 0x17;
@@ -1629,12 +1629,12 @@ s32 col_check_climb_contact(WorkObj *arg0, WorkObj *arg1) {
 }
 
 Ent4eccc *col_find_climb_omodel(Ent4eccc *arg0) {
-    extern S_800c76b0_u13 D_800c76b0;
-    extern Ent4eccc D_800e18f8[];
+    extern S_800c76b0_u13 g_game_state;
+    extern Ent4eccc g_omodel_array[];
 
     Ent4eccc *p;
 
-    for (p = D_800e18f8; p < D_800c76b0.f20F48; p++) {
+    for (p = g_omodel_array; p < g_game_state.f20F48; p++) {
         if ((p->f0 & 0x101) == 0x101 && arg0->f1A2 == p->f1A2 && arg0->f280 != p && col_check_climb_contact(arg0, p) != 0) {
             return p;
         }
@@ -1643,11 +1643,11 @@ Ent4eccc *col_find_climb_omodel(Ent4eccc *arg0) {
 }
 
 void col_clamp_on_omodel(Actor4ED84 *arg0, Actor4ED84 *arg1) {
-    extern Arr4u16 D_800b8ba0;
-    extern Sys4ED84 D_800c76b0;
-    extern Actor4ED84 D_800e18f8[];
+    extern Arr4u16 k_omodel_clamp_default_vec;
+    extern Sys4ED84 g_game_state;
+    extern Actor4ED84 g_omodel_array[];
 
-    Arr4u16 arr = D_800b8ba0;
+    Arr4u16 arr = k_omodel_clamp_default_vec;
     s32 unused_vec[4];
     Box4ED84 *b0;
     Box4ED84 *b1;
@@ -1694,8 +1694,8 @@ void col_clamp_on_omodel(Actor4ED84 *arg0, Actor4ED84 *arg1) {
         }
     }
     if (out_flags & 1) {
-        p = D_800e18f8;
-        while (p < D_800c76b0.end) {
+        p = g_omodel_array;
+        while (p < g_game_state.end) {
             Box4ED84 *pb;
             if (p == arg1) {
                 goto next_p_1;
@@ -1775,8 +1775,8 @@ void col_clamp_on_omodel(Actor4ED84 *arg0, Actor4ED84 *arg1) {
         }
     }
     if (out_flags & 2) {
-        p = D_800e18f8;
-        while (p < D_800c76b0.end) {
+        p = g_omodel_array;
+        while (p < g_game_state.end) {
             Box4ED84 *pb;
             if (p == arg1) {
                 goto next_p_2;
@@ -1856,7 +1856,7 @@ void col_clamp_on_omodel(Actor4ED84 *arg0, Actor4ED84 *arg1) {
         }
     }
     if (((u32)dz << 1) & 1U) {
-        if (dz) { s32 t0, t1; f1 = D_800e18f8[0].flags; t0 = D_800e18f8[0].px; t1 = D_800e18f8[0].pz; D_800e18f8[0].px = (t0 ^ t1) + f1; } else { s32 t0, t1; f2 = D_800e18f8[0].flags; t0 = D_800e18f8[0].px; t1 = D_800e18f8[0].pz; D_800e18f8[0].px = (t0 ^ t1) + f2; }
+        if (dz) { s32 t0, t1; f1 = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + f1; } else { s32 t0, t1; f2 = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + f2; }
     }
     out_flags &= prev_flags ^ out_flags;
     if (out_flags & 1) {
@@ -1925,13 +1925,13 @@ void col_clamp_omodel_z(void *arg0, void *arg1, s32 arg2, s32 arg3) {
 }
 
 Obj_368 *col_find_standing_omodel(Arg0_4f54c *arg0, Arg1_4f54c *arg1) {
-    extern S_800c76b0_u17 D_800c76b0;
-    extern Obj_368 D_800e18f8[];
+    extern S_800c76b0_u17 g_game_state;
+    extern Obj_368 g_omodel_array[];
 
     Obj_368 *p;
     s32 r, rx, flags;
 
-    for (p = D_800e18f8; p < D_800c76b0.f20F48; p++) {
+    for (p = g_omodel_array; p < g_game_state.f20F48; p++) {
         if ((p->f0 & 0x101) != 0x101) {
             continue;
         }
@@ -2056,15 +2056,15 @@ s32 col_point_vs_omodel(Vec3i *arg0, BoxObj *arg1, s32 arg2, s32 arg3) {
 }
 
 s32 col_pos_vs_all_actors(s32 arg0, s32 *arg1) {
-    extern S_800c76b0_u20 D_800c76b0;
-    extern s32 *D_800e13e8[];
+    extern S_800c76b0_u20 g_game_state;
+    extern s32 *g_actor_ptr_list[];
 
     s32 **p;
 
     if (*arg1 & 2) {
         return 0;
     }
-    for (p = D_800e13e8; p != D_800c76b0.f1828C; p++) {
+    for (p = g_actor_ptr_list; p != g_game_state.f1828C; p++) {
         s32 *e = *p;
         if (arg1 != e && (*e & 1) && col_pos_vs_actor(arg0, arg1, e) != 0) {
             return 1;
@@ -2074,8 +2074,8 @@ s32 col_pos_vs_all_actors(s32 arg0, s32 *arg1) {
 }
 
 Obj368_u21 *col_pos_find_omodel(Vec3 *arg0, Obj368_u21 *arg1) {
-    extern S_800c76b0_u21 D_800c76b0;
-    extern Obj368_u21 D_800e18f8[];
+    extern S_800c76b0_u21 g_game_state;
+    extern Obj368_u21 g_omodel_array[];
 
     Obj368_u21 *p;
     Sub120 *s1;
@@ -2086,7 +2086,7 @@ Obj368_u21 *col_pos_find_omodel(Vec3 *arg0, Obj368_u21 *arg1) {
     }
     s1 = &arg1->sub;
     r0 = s1->fC;
-    for (p = D_800e18f8; p < D_800c76b0.f20F48; p++) {
+    for (p = g_omodel_array; p < g_game_state.f20F48; p++) {
         s32 px, dy, ry, dx, dz, rx, rz;
         if (p->flags & 2) {
             continue;
@@ -2109,17 +2109,17 @@ Obj368_u21 *col_pos_find_omodel(Vec3 *arg0, Obj368_u21 *arg1) {
 }
 
 void omodel_debug_check_noop(void *arg0) {
-    extern S8 D_800b8ba0;
+    extern S8 k_omodel_clamp_default_vec;
 
     Frame f;
-    f.s = D_800b8ba0;
+    f.s = k_omodel_clamp_default_vec;
 }
 
 void omodel_init_slot(s32 arg0, Arg4f9f0 *arg1) {
-    extern GlobalC76B0_u23 D_800c76b0;
-    extern Ent368 D_800e18f8[];
+    extern GlobalC76B0_u23 g_game_state;
+    extern Ent368 g_omodel_array[];
 
-    Ent368 *e = &D_800e18f8[arg0];
+    Ent368 *e = &g_omodel_array[arg0];
     s16 *p;
     s16 key;
     s32 f44;
@@ -2144,7 +2144,7 @@ void omodel_init_slot(s32 arg0, Arg4f9f0 *arg1) {
 
     if (e->fC4 != NULL) {
         e->f2B0 = e->fC4->f08;
-        D_800c76b0.f18284 = em_mgr_alloc_mesh_vtx_buf(e->f78, D_800c76b0.f18284);
+        g_game_state.f18284 = em_mgr_alloc_mesh_vtx_buf(e->f78, g_game_state.f18284);
     } else {
         e->f2B0 = NULL;
     }
@@ -2155,8 +2155,8 @@ void omodel_init_slot(s32 arg0, Arg4f9f0 *arg1) {
     e->f6C = 0x808080;
     e->fDC = -1;
     e->f294 = f44;
-    p = D_8010bb00;
-    key = ((D_800c76b0.f215F8 + 1) << 12) + (D_800c76b0.f215FA * 16);
+    p = k_omodel_slot_preset_table;
+    key = ((g_game_state.f215F8 + 1) << 12) + (g_game_state.f215FA * 16);
     e->f364 = NULL;
     while (p[0] != -1) {
         if (p[0] == key && arg0 == p[1]) {
@@ -2198,17 +2198,17 @@ void omodel_post_anim_noop(void) {
 }
 
 void omodel_tex_anim_update(void) {
-    extern SysC76B0 D_800c76b0;
+    extern SysC76B0 g_game_state;
 
     u32 i;
     Entry4FC44 *p;
     u32 count;
     s32 off;
 
-    count = D_8010bc34.count;
+    count = g_omodel_tex_anim_table.count;
     if (count != 0) {
-        off = D_800c76b0.val_18538 * 8 + 8;
-        p = D_8010bc34.entries;
+        off = g_game_state.val_18538 * 8 + 8;
+        p = g_omodel_tex_anim_table.entries;
         i = 0;
         do {
             void *a1 = (u8 *)p + off;
@@ -2265,11 +2265,11 @@ void omodel_tex_anim_alt_noop(void *arg0, void *arg1, s32 arg2) {
 }
 
 void omodel_update_all(void) {
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
-    S_800c76b0_u1 *g = &D_800c76b0;
+    S_800c76b0_u1 *g = &g_game_state;
     s32 hit_cnt;
     Obj4F *hit_obj;
     Obj4F *p;
@@ -2282,7 +2282,7 @@ void omodel_update_all(void) {
     hit_obj = NULL;
     g->f_0x19A5C &= ~0x2000;
     omodel_tex_anim_update();
-    omodel_debug_check_noop(&D_800e1130);
+    omodel_debug_check_noop(&g_player_actor);
 
     for (p = g->f_0x1A248; p != g->f_0x20F48; p++) {
         if (p->f_0x0 & 1) {
@@ -2302,10 +2302,10 @@ void omodel_update_all(void) {
             if (p->f_0x0 & 0x200) {
                 col_actor_vs_omodel(g->f_0x19A80, p, 1);
             } else if (p != g->f_0x19D00) {
-                if (col_actor_vs_omodel(&D_800e1130, p, 2) != 0) {
+                if (col_actor_vs_omodel(&g_player_actor, p, 2) != 0) {
                     hit_cnt++;
                     if (g->f_0x19C22 == p->f_0x1A2) {
-                        if (col_check_push_contact(&D_800e1130, p) != 0) {
+                        if (col_check_push_contact(&g_player_actor, p) != 0) {
                             hit_obj = p;
                         }
                     }
@@ -2350,7 +2350,7 @@ void omodel_update_all(void) {
                         p->f_0x1E0 = 0;
                         goto restore;
                     }
-                    D_800c76b0.f_0x19A5C |= 0x2000;
+                    g_game_state.f_0x19A5C |= 0x2000;
                     if (p->f_0x1E0 == 6) {
                         goto restore;
                     }
@@ -2380,19 +2380,19 @@ void omodel_update_all(void) {
 }
 
 void omodel_render_all(void) {
-    extern Obj50364 D_800e18f8[];
+    extern Obj50364 g_omodel_array[];
     extern void gte_rot_matrix_yxz(void *, void *);
 
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
     s32 sp10[8];
     u32 count;
     s32 stage_room;
     u32 i;
-    count = D_800c76b0.f_1827C->count;
-    stage_room = ((D_800c76b0.f_215F8 + 1) << 12) | (D_800c76b0.f_215FA << 4) | D_800c76b0.f_215FC;
+    count = g_game_state.f_1827C->count;
+    stage_room = ((g_game_state.f_215F8 + 1) << 12) | (g_game_state.f_215FA << 4) | g_game_state.f_215FC;
     if (stage_room == 0x5076) {
-        D_8010bc28 = ((u32)D_8010bc28 < 5U) ? (D_8010bc28 + 1) : 0;
+        g_omodel_flicker_phase = ((u32)g_omodel_flicker_phase < 5U) ? (g_omodel_flicker_phase + 1) : 0;
     }
 
     i = 0;
@@ -2402,7 +2402,7 @@ void omodel_render_all(void) {
         if (i >= count) {
             break;
         }
-        obj = &D_800e18f8[i];
+        obj = &g_omodel_array[i];
         i++;
         if (!(obj->flags & 1)) {
             continue;
@@ -2410,7 +2410,7 @@ void omodel_render_all(void) {
         if (obj->flags & 0x80000) {
             continue;
         }
-        if (stage_room == 0x615C && D_80115280 != 0 && i == 7) {
+        if (stage_room == 0x615C && g_scd_col_chg_anim_timer != 0 && i == 7) {
             u16 *p0 = *obj->f_B8;
             u16 *p1;
             u16 *p2;
@@ -2421,15 +2421,15 @@ void omodel_render_all(void) {
             p1 = p0 + 8;
             p2 = p0 + 0xF8;
 
-            if (D_80115280 == 1) {
+            if (g_scd_col_chg_anim_timer == 1) {
                 for (k = 7; k != -1; k--) {
                     *p2++ = *p0++;
                 }
                 p0 -= 8;
                 p2 -= 8;
             }
-            t = D_80115280 << 5;
-            D_80115280++;
+            t = g_scd_col_chg_anim_timer << 5;
+            g_scd_col_chg_anim_timer++;
             if (t >= 0x1001U) {
                 t = 0x1000;
             }
@@ -2457,12 +2457,12 @@ void omodel_render_all(void) {
             obj->f_5C -= 0x384;
         }
         camutil_calc_actor_lights(obj->f_78, &obj->f_58);
-        gte_mul_matrix0_asm(&D_800e905c, obj->f_44, sp10);
+        gte_mul_matrix0_asm(&g_gte_light_dir_mtx, obj->f_44, sp10);
         if (i == 2) {
-            D_8010bc2c++;
+            g_omodel_slot2_render_count++;
         }
         if (obj->f_8 == 1) {
-            D_80124830 |= 2;
+            g_t64rq_cur_draw_flags |= 2;
             if (obj->f_C4 != 0) {
                 S_364 *s364 = obj->f_364;
                 s32 f2 = s364->f_2;
@@ -2512,7 +2512,7 @@ void omodel_render_all(void) {
                 if ((u32)(stage_room - 0x40A0) >= 3U) {
                     if ((stage_room & 0xFFF0) == 0x4080 || stage_room == 0x4052 || stage_room == 0x4000 ||
                         stage_room == 0x400A || stage_room == 0x4091 || stage_room == 0x40AC ||
-                        geom2d_point_in_quad(&obj->f_58, D_800df6b0.f_290) != 0 || (obj->flags & 0x10)) {
+                        geom2d_point_in_quad(&obj->f_58, g_game_state_hi.f_290) != 0 || (obj->flags & 0x10)) {
                         draw = 1;
                     }
                 }
@@ -2524,21 +2524,21 @@ void omodel_render_all(void) {
                     obj->f_1E8.f_0 &= ~8;
                 }
             }
-            D_80124830 &= ~2;
+            g_t64rq_cur_draw_flags &= ~2;
         } else {
             if (obj->f_C4 != 0 &&
-                (geom2d_point_in_quad(&obj->f_58, D_800df6b0.f_290) != 0 || (obj->flags & 0x10))) {
+                (geom2d_point_in_quad(&obj->f_58, g_game_state_hi.f_290) != 0 || (obj->flags & 0x10))) {
                 sub = &obj->f_1E8;
                 if (stage_room == 0x5076 && i >= 4U && i < 7U) {
                     u32 arg2 = 3;
-                    D_80124830 |= 8;
-                    if (!(D_8010bc28 & 1)) {
-                        arg2 = (u32)D_8010bc28 >> 1;
+                    g_t64rq_cur_draw_flags |= 8;
+                    if (!(g_omodel_flicker_phase & 1)) {
+                        arg2 = (u32)g_omodel_flicker_phase >> 1;
                     }
                     t64rq_bind_primary_tex_variant(obj->f_78, sub, arg2);
                 }
                 if (obj->f_10 & 0x10) {
-                    D_80124830 |= 4;
+                    g_t64rq_cur_draw_flags |= 4;
                 }
                 if (sub->f_0 & 8) {
                     mirror_displace_mesh_normals(obj->f_78, sub);
@@ -2549,7 +2549,7 @@ void omodel_render_all(void) {
                 }
                 gte_mtx_to_n64_mtx(obj->f_44, &sub->f_D0);
                 t64rq_enqueue_skinned_part(sub, obj->f_78, 0);
-                D_80124830 &= ~0xC;
+                g_t64rq_cur_draw_flags &= ~0xC;
             }
         }
         obj->f_34 = obj->f_2A;
@@ -2570,50 +2570,50 @@ void omodel_tip_fall_update(Actor50964 *arg0) {
     case 0:
         return;
     case 1:
-        D_80139bca = 0;
-        D_80139bc2 = 0xD;
-        D_80139bc0 = 0xD;
-        D_80139bc4 = 0;
-        D_80139bc6 = 8;
-        D_80139bd0.x = 0;
-        D_80139bd0.y = 0;
-        D_80139bd0.z = 0;
-        D_80139bc8 = 0;
-        D_80139bd8 = 0;
+        g_omodel_tip_angle_total = 0;
+        g_omodel_tip_horiz_accel = 0xD;
+        g_omodel_tip_horiz_speed = 0xD;
+        g_omodel_tip_ang_vel = 0;
+        g_omodel_tip_ang_accel = 8;
+        g_omodel_tip_rot_delta.x = 0;
+        g_omodel_tip_rot_delta.y = 0;
+        g_omodel_tip_rot_delta.z = 0;
+        g_omodel_tip_fall_vel_y = 0;
+        g_omodel_tip_landed_flag = 0;
         arg0->f04 = 2;
         arg0->f05 = 0;
 
     case 2:
-        arg0->f28.w += D_80139bc0 * D_8010bf80;
-        arg0->f30.w += D_80139bc0 * D_8010bf84;
-        if (D_80139bca < 0x400) {
-            D_80139bca += D_80139bc4;
-            if (D_80139bca > 0x400) {
-                D_80139bc4 -= D_80139bca - 0x400;
+        arg0->f28.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_x;
+        arg0->f30.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_z;
+        if (g_omodel_tip_angle_total < 0x400) {
+            g_omodel_tip_angle_total += g_omodel_tip_ang_vel;
+            if (g_omodel_tip_angle_total > 0x400) {
+                g_omodel_tip_ang_vel -= g_omodel_tip_angle_total - 0x400;
             }
-            D_80139bd0.x = D_80139bc4 * -D_8010bf84;
-            D_80139bd0.z = (u16)D_80139bc4 * (u16)D_8010bf80;
+            g_omodel_tip_rot_delta.x = g_omodel_tip_ang_vel * -g_omodel_tip_dir_z;
+            g_omodel_tip_rot_delta.z = (u16)g_omodel_tip_ang_vel * (u16)g_omodel_tip_dir_x;
         } else {
-            D_80139bd0.z = 0;
-            D_80139bd0.x = 0;
+            g_omodel_tip_rot_delta.z = 0;
+            g_omodel_tip_rot_delta.x = 0;
         }
-        D_80139bc4 += D_80139bc6;
-        D_80139bc0 += D_80139bc2;
+        g_omodel_tip_ang_vel += g_omodel_tip_ang_accel;
+        g_omodel_tip_horiz_speed += g_omodel_tip_horiz_accel;
         if (++arg0->f05 >= 0xD) {
-            D_80139bc2 = 0;
-            arg0->f2C += D_80139bc8;
-            D_80139bc8 += 0xA0;
+            g_omodel_tip_horiz_accel = 0;
+            arg0->f2C += g_omodel_tip_fall_vel_y;
+            g_omodel_tip_fall_vel_y += 0xA0;
             if (arg0->f05 == 0xD) {
                 s32 floor_y = sca_query_floor_ceil_y(arg0->f120, 0x1C2, 0x4000, 0);
-                D_80139bcc = floor_y;
+                g_omodel_tip_floor_y = floor_y;
                 arg0->f34 = arg0->f28.h.lo;
                 arg0->f38 = arg0->f30.h.lo;
                 arg0->f1A2 = (s16)floor_y / -1800;
             }
-            if (D_80139bd8 == 0) {
+            if (g_omodel_tip_landed_flag == 0) {
                 if (arg0->f1A8 != 0) {
                     if (arg0->f1A8 < arg0->f2C) {
-                        D_80139bd8 = 1;
+                        g_omodel_tip_landed_flag = 1;
                         pos.y = arg0->f2C;
                         pos.x = arg0->f28.w + 900;
                         pos.z = arg0->f30.w + 900;
@@ -2634,55 +2634,55 @@ void omodel_tip_fall_update(Actor50964 *arg0) {
                     }
                 }
             }
-            if (D_80139bcc < arg0->f2C) {
-                arg0->f2C = D_80139bcc;
+            if (g_omodel_tip_floor_y < arg0->f2C) {
+                arg0->f2C = g_omodel_tip_floor_y;
                 arg0->f04 = 3;
             }
         } else {
-            arg0->f2C += (s16)(D_80139bc0 / 3);
+            arg0->f2C += (s16)(g_omodel_tip_horiz_speed / 3);
         }
         break;
 
     case 3:
         arg0->f2C -= 0x1E;
-        arg0->f28.w += D_8010bf80 * 0x14;
-        arg0->f30.w += D_8010bf84 * 0x14;
-        D_80139bd0.x = -(D_8010bf84 * 0x1E);
-        D_80139bd0.z = D_8010bf80 * 0x1E;
+        arg0->f28.w += g_omodel_tip_dir_x * 0x14;
+        arg0->f30.w += g_omodel_tip_dir_z * 0x14;
+        g_omodel_tip_rot_delta.x = -(g_omodel_tip_dir_z * 0x1E);
+        g_omodel_tip_rot_delta.z = g_omodel_tip_dir_x * 0x1E;
         arg0->f04++;
         break;
 
     case 4:
         arg0->f2C += 0x1E;
-        arg0->f28.w += D_8010bf80 * 0x14;
-        arg0->f30.w += D_8010bf84 * 0x14;
-        D_80139bd0.x = D_8010bf84 * 0x1E;
-        D_80139bd0.z = -(D_8010bf80 * 0x1E);
+        arg0->f28.w += g_omodel_tip_dir_x * 0x14;
+        arg0->f30.w += g_omodel_tip_dir_z * 0x14;
+        g_omodel_tip_rot_delta.x = g_omodel_tip_dir_z * 0x1E;
+        g_omodel_tip_rot_delta.z = -(g_omodel_tip_dir_x * 0x1E);
         arg0->f04 = 0;
         break;
     }
-    camutil_extract_euler_angles(&arg0->f28.w, arg0->f64, arg0->f14, &D_80139bd0);
+    camutil_extract_euler_angles(&arg0->f28.w, arg0->f64, arg0->f14, &g_omodel_tip_rot_delta);
 }
 
 void omodel_init_tip_dir(Arg50e1c *arg0) {
-    extern S_800c76b0_u4 D_800c76b0;
+    extern S_800c76b0_u4 g_game_state;
 
-    s16 dx = arg0->f2A - D_800c76b0.f19AAA;
-    s16 dy = arg0->f32 - D_800c76b0.f19AB2;
+    s16 dx = arg0->f2A - g_game_state.f19AAA;
+    s16 dy = arg0->f32 - g_game_state.f19AB2;
     s32 abs_dx = dx;
 
     if (abs_dx < 0) {
         abs_dx = -abs_dx;
     }
     if (abs_dx < 900) {
-        D_8010bf80 = 0;
-        D_8010bf84 = (dy >> 15) | 1;
+        g_omodel_tip_dir_x = 0;
+        g_omodel_tip_dir_z = (dy >> 15) | 1;
     } else {
-        D_8010bf84 = 0;
-        D_8010bf80 = (dx >> 15) | 1;
+        g_omodel_tip_dir_z = 0;
+        g_omodel_tip_dir_x = (dx >> 15) | 1;
     }
-    D_8010bf88 = arg0->f64;
-    D_8010bf8c = arg0->f68;
+    g_omodel_tip_init_rot_x = arg0->f64;
+    g_omodel_tip_init_rot_z = arg0->f68;
 }
 
 void omodel_update_bounds(S50eb8 *arg0) {
@@ -2742,22 +2742,22 @@ void omodel_start_shatter(S_arg0 *arg0) {
                 if (j == 0) {
                     goto next_mesh;
                 }
-                r = D_800f9e30 * 0x41C64E6D + 0x3039;
-                D_800f9e30 = r;
+                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                g_lcg_rng_seed = r;
                 val = vtx->fC + ((r >> 16) & 0xF) - 8;
                 if (val >= 0x80) val = 0x80;
                 else if (val < -0x80) val = -0x80;
                 vtx->fC = val;
 
-                r = D_800f9e30 * 0x41C64E6D + 0x3039;
-                D_800f9e30 = r;
+                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                g_lcg_rng_seed = r;
                 val = vtx->fD + ((r >> 16) & 0xF) - 8;
                 if (val >= 0x80) val = 0x80;
                 else if (val < -0x80) val = -0x80;
                 vtx->fD = val;
 
-                r = D_800f9e30 * 0x41C64E6D + 0x3039;
-                D_800f9e30 = r;
+                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                g_lcg_rng_seed = r;
                 val = vtx->fE + ((r >> 16) & 0xF) - 8;
                 if (val >= 0x80) val = 0x80;
                 else if (val < -0x80) val = -0x80;
@@ -2774,20 +2774,20 @@ void omodel_start_shatter(S_arg0 *arg0) {
 }
 
 void omodel_queue_reset(void) {
-    D_8010bc30 = 0;
+    g_omodel_queue_count = 0;
 }
 
 void omodel_queue_push(s32 arg0) {
-    if (D_8010bc30 < 5) {
-        (&D_8010bf90)[D_8010bc30] = arg0;
-        D_8010bc30 += 1;
+    if (g_omodel_queue_count < 5) {
+        (&g_omodel_queue_entries)[g_omodel_queue_count] = arg0;
+        g_omodel_queue_count += 1;
     }
 }
 
 void omodel_queue_flush_noop(void) {
     s32 var_v1;
 
-    for (var_v1 = 0; var_v1 < D_8010bc30; var_v1++) {
+    for (var_v1 = 0; var_v1 < g_omodel_queue_count; var_v1++) {
     }
 }
 

@@ -382,41 +382,41 @@ typedef struct {
     s8 fA;
 } S_8012bf98_u12;
 
-extern s32 D_8010b6e8;
-extern s32 D_8012f530;
-extern s32 D_8012f548;
-extern Struct28 D_8012f54c;
-extern Struct28 D_8012f568;
-extern s32 D_8012f584;
-extern s32 D_800e8b58;
-extern s32 D_800e8ce0;
-extern Slot4 D_800e8ef4[64];
-extern Entry3 D_8012bd90[];
-extern u8 D_80160c18;
-extern s32 D_800e8dac;
-extern EntCB4 D_80130cb4[];
-extern u8 *D_80130d3c;
-extern s32 D_800e8cc0;
-extern s32 D_800e8d48;
-extern u8 D_800e9182;
-extern u32 D_8010bfa8;
-extern Fn8b794 D_8012be14[][3];
-extern s32 D_8012be50;
-extern u8 D_8012f528;
-extern s32 D_80130724;
-extern s32 D_801307d4;
-extern void *D_80130ce4;
-extern s32 D_8013a370;
-extern s32 D_800e1130;
-extern s32 D_800e911c;
-extern s32 D_800e9120;
-extern u8 D_800e9183;
-extern s32 D_800e924c;
-extern u8 D_8012bf99;
-extern Slot3 D_8012be78[];
-extern s32 D_800e8d94;
-extern s32 D_800e8d98;
-extern s32 D_800e8d78;
+extern s32 g_gfx_bg_color_buf_0;
+extern s32 g_stat_ui_main_tex;
+extern s32 k_stat_itembox_tex_pal_tag;
+extern Struct28 g_itembox_icon_atlas_tex;
+extern Struct28 g_itembox_slot_atlas_tex;
+extern s32 g_stat_ui_cursor_tex;
+extern s32 g_inf_ammo_weapon_flags;
+extern s32 g_common_flags;
+extern Slot4 g_item_box_slots[64];
+extern Entry3 k_stat_init_inventory_table[];
+extern u8 g_status_keep_files_flag;
+extern s32 g_map_special_icon_flags;
+extern EntCB4 g_mapui_floor_desc_tbl[];
+extern u8 *g_mapui_scenario_room_ptr;
+extern s32 g_scenario_flags;
+extern s32 g_item_picked_flags_a;
+extern u8 g_screen_overlay_mode;
+extern u32 g_pad_menu_mode_stack;
+extern Fn8b794 k_stat_screen_mode_handlers[][3];
+extern s32 k_stat_dummy_room_header;
+extern u8 g_stat_saved_cam_cut;
+extern s32 k_mapui_floor_rooms_leon;
+extern s32 k_mapui_floor_rooms_claire;
+extern void *g_mapui_floor6_rooms_ptr;
+extern s32 g_stat_saved_video_mode;
+extern s32 g_player_actor;
+extern s32 g_main_cached_bg0_id;
+extern s32 g_main_cached_bg1_id;
+extern u8 g_cam_cut_pending_flag;
+extern s32 g_main_active_bg_id;
+extern u8 g_stat_work_substate;
+extern Slot3 k_stat_partner_inventory_table[];
+extern s32 g_map_visited_area_flags;
+extern s32 g_map_visited_room_flags;
+extern s32 g_item_examined_flags;
 
 extern s32 prim_load_rom_tex(s32, void *, s32, s32);
 extern void statmenu_load_all_item_icons(void *);
@@ -461,29 +461,29 @@ void statcore_compact_inventory(void);
 
 void statcore_load_ui_textures(void) {
     extern void statmenu_upload_inv_icon(s32, void *);
-    extern u8 *D_800c52dc;
-    extern GlobalC76B0 D_800c76b0;
-    extern Slot4 D_800e8ec8[10];
+    extern u8 *g_arena_asset_work_buf;
+    extern GlobalC76B0 g_game_state;
+    extern Slot4 g_player_inventory_slots[10];
 
     s32 tmp;
     s32 base;
     u32 i;
     Slot4 *p;
 
-    base = D_8010b6e8;
-    if (D_800c76b0.f19A5C >= 0) {
-        tmp = prim_load_rom_tex(base, &D_8012f530, 0x14D0, 1);
+    base = g_gfx_bg_color_buf_0;
+    if (g_game_state.f19A5C >= 0) {
+        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, 0x14D0, 1);
     } else {
-        tmp = prim_load_rom_tex(base, &D_8012f530, 0x14D1, 1);
+        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, 0x14D1, 1);
     }
-    tmp = prim_load_rom_tex(tmp, &D_8012f54c, 0x14D5, 1);
-    D_8012f568 = D_8012f54c;
-    D_8012f568.f18 = D_8012f548;
-    D_8012f568.f14 += D_8012f568.f04 * 60;
-    prim_load_rom_tex(tmp, &D_8012f584, 0x14D2, 0);
+    tmp = prim_load_rom_tex(tmp, &g_itembox_icon_atlas_tex, 0x14D5, 1);
+    g_itembox_slot_atlas_tex = g_itembox_icon_atlas_tex;
+    g_itembox_slot_atlas_tex.f18 = k_stat_itembox_tex_pal_tag;
+    g_itembox_slot_atlas_tex.f14 += g_itembox_slot_atlas_tex.f04 * 60;
+    prim_load_rom_tex(tmp, &g_stat_ui_cursor_tex, 0x14D2, 0);
     {
-        u8 *buf = D_800c52dc + 0x3B800;
-        Slot4 *q = D_800e8ec8;
+        u8 *buf = g_arena_asset_work_buf + 0x3B800;
+        Slot4 *q = g_player_inventory_slots;
         p = q + 10;
         statmenu_load_all_item_icons(buf);
     }
@@ -492,49 +492,49 @@ void statcore_load_ui_textures(void) {
         p--;
         i--;
         if (p->f2 == 2) {
-            statmenu_upload_inv_icon((i >> 1) + i, D_800c52dc + ((p->f0 + 86) * 0x4B0 + 0x3B800));
+            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + ((p->f0 + 86) * 0x4B0 + 0x3B800));
         } else {
-            statmenu_upload_inv_icon((i >> 1) + i, D_800c52dc + (p->f0 * 0x4B0 + 0x3B800));
+            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + (p->f0 * 0x4B0 + 0x3B800));
         }
     } while (i != 0);
 }
 
 void statcore_init_player_inventory(void) {
     extern void bitflag_set(void *, s32);
-    extern GlobalC76B0_u1 D_800c76b0;
-    extern Slot4 D_800e8ec8[11];
-    extern Global12BF98 D_8012bf98;
+    extern GlobalC76B0_u1 g_game_state;
+    extern Slot4 g_player_inventory_slots[11];
+    extern Global12BF98 g_stat_work;
 
     Slot4 *slot;
     s32 i;
     s32 base;
     Global12BF98 *bf;
 
-    slot = D_800e8ec8;
+    slot = g_player_inventory_slots;
     i = 11;
     base = 0;
-    bf = &D_8012bf98;
-    if (D_800c76b0.f19A5C < 0) {
+    bf = &g_stat_work;
+    if (g_game_state.f19A5C < 0) {
         base = 11;
     }
-    if (D_800c76b0.f19A88 == 12) {
+    if (g_game_state.f19A88 == 12) {
         base = 22;
     }
-    if (D_800c76b0.f19A88 == 13) {
+    if (g_game_state.f19A88 == 13) {
         base = 33;
     }
     do {
         Entry3 *e;
         i--;
-        e = &D_8012bd90[i + base];
+        e = &k_stat_init_inventory_table[i + base];
         slot[i].f0 = e->f0;
         slot[i].f1 = e->f1;
         slot[i].f2 = e->f2;
     } while (i != 0);
     i = 64;
-    slot = D_800e8ef4;
+    slot = g_item_box_slots;
     {
-        u8 v = D_8012bd90[base].f0;
+        u8 v = k_stat_init_inventory_table[base].f0;
         bf->f08 = 0;
         bf->f0A = v;
     }
@@ -544,34 +544,34 @@ void statcore_init_player_inventory(void) {
         slot[i].f1 = 0;
         slot[i].f2 = 0;
     } while (i != 0);
-    D_800c76b0.f21488 = 8;
-    D_800c76b0.f214A8 = 0;
-    bitflag_set(&D_800e8b58, 18);
-    bitflag_clear(&D_800e8ce0, 126);
+    g_game_state.f21488 = 8;
+    g_game_state.f214A8 = 0;
+    bitflag_set(&g_inf_ammo_weapon_flags, 18);
+    bitflag_clear(&g_common_flags, 126);
     i = 24;
     do {
         i--;
-        D_800c76b0.f21944[i] = 0xFF;
+        g_game_state.f21944[i] = 0xFF;
     } while (i != 0);
-    if (D_80160c18 == 0) {
+    if (g_status_keep_files_flag == 0) {
         i = 8;
         do {
             i--;
-            D_800c76b0.f21963[i] = 0;
+            g_game_state.f21963[i] = 0;
         } while (i != 0);
-        D_800c76b0.f2196B = 0xFF;
+        g_game_state.f2196B = 0xFF;
     }
-    if (D_800c76b0.f19A5C & 0x04000000) {
-        if (!(D_800c76b0.f19A3C & 0x200000) && !(D_800c76b0.f19A5C & 0x40000000)) {
-            if (D_800c76b0.f19A5C >= 0) {
-                D_800c76b0.f21944[0] = 23;
+    if (g_game_state.f19A5C & 0x04000000) {
+        if (!(g_game_state.f19A3C & 0x200000) && !(g_game_state.f19A5C & 0x40000000)) {
+            if (g_game_state.f19A5C >= 0) {
+                g_game_state.f21944[0] = 23;
             } else {
-                D_800c76b0.f21944[0] = 24;
+                g_game_state.f21944[0] = 24;
             }
         }
-        D_800c76b0.f21824 = 20;
-        D_800c76b0.f21825 = 120;
-        D_800c76b0.f21826 = 0;
+        g_game_state.f21824 = 20;
+        g_game_state.f21825 = 120;
+        g_game_state.f21826 = 0;
         slot[1].f0 = 35;
         slot[1].f1 = 1;
         slot[1].f2 = 0;
@@ -586,83 +586,83 @@ void statcore_init_player_inventory(void) {
 
 void statcore_init_session_flags(void) {
     extern void bitflag_set(void *, s32);
-    extern GlobalC76B0_u2 D_800c76b0;
-    extern S_12bf98 D_8012bf98;
+    extern GlobalC76B0_u2 g_game_state;
+    extern S_12bf98 g_stat_work;
 
     statcore_load_ui_textures();
-    D_8012bf98.f10 = 0;
-    D_8012bf98.f2C = 0;
-    D_8012bf98.f1B = 0;
-    D_8012bf98.f358A = 0;
-    D_8012bf98.f358B = 0;
-    D_8012bf98.f00[0] = 0;
-    D_8012bf98.f00[1] = 0;
-    D_8012bf98.f00[2] = 0;
-    D_8012bf98.f00[3] = 0;
-    D_8012bf98.f00[4] = 0;
-    D_8012bf98.f00[5] = 0;
-    D_8012bf98.f00[6] = 0;
-    D_8012bf98.f00[7] = 0;
-    if (D_800c76b0.f21818[D_8012bf98.f08].b != 0) {
-        D_800c76b0.f19C70 |= 1;
+    g_stat_work.f10 = 0;
+    g_stat_work.f2C = 0;
+    g_stat_work.f1B = 0;
+    g_stat_work.f358A = 0;
+    g_stat_work.f358B = 0;
+    g_stat_work.f00[0] = 0;
+    g_stat_work.f00[1] = 0;
+    g_stat_work.f00[2] = 0;
+    g_stat_work.f00[3] = 0;
+    g_stat_work.f00[4] = 0;
+    g_stat_work.f00[5] = 0;
+    g_stat_work.f00[6] = 0;
+    g_stat_work.f00[7] = 0;
+    if (g_game_state.f21818[g_stat_work.f08].b != 0) {
+        g_game_state.f19C70 |= 1;
     }
-    if (D_800c76b0.f2148E & 1) {
-        bitflag_clear(D_800c76b0.f214A8, 0x1F);
+    if (g_game_state.f2148E & 1) {
+        bitflag_clear(g_game_state.f214A8, 0x1F);
     } else {
-        bitflag_set(D_800c76b0.f214A8, 0x1F);
+        bitflag_set(g_game_state.f214A8, 0x1F);
     }
-    if (D_800c76b0.f19A5C & 0x40000000) {
-        D_80130d3c[0x42] = 0x2C;
+    if (g_game_state.f19A5C & 0x40000000) {
+        g_mapui_scenario_room_ptr[0x42] = 0x2C;
     } else {
-        D_80130d3c[0x42] = 0x5F;
+        g_mapui_scenario_room_ptr[0x42] = 0x5F;
     }
-    if (D_800c76b0.f19A5C >= 0) {
-        if (D_800c76b0.f19A5C & 0x02000000) {
-            SubCB4 *p = D_80130cb4[6].arr[0];
-            if ((D_800c76b0.f19A3C & 0x200000) == 0) {
-                bitflag_set(&D_800e8dac, 4);
+    if (g_game_state.f19A5C >= 0) {
+        if (g_game_state.f19A5C & 0x02000000) {
+            SubCB4 *p = g_mapui_floor_desc_tbl[6].arr[0];
+            if ((g_game_state.f19A3C & 0x200000) == 0) {
+                bitflag_set(&g_map_special_icon_flags, 4);
             }
             p->f0F = 0;
             p->f1F = 0;
             p->f2F = 0;
             p->f9F = 0;
-            p = D_80130cb4[5].arr[0];
+            p = g_mapui_floor_desc_tbl[5].arr[0];
             p->f1F = 0;
             p->f9F = 0;
             p->fAF = 0;
         } else {
-            SubCB4 *p = D_80130cb4[6].arr[0];
+            SubCB4 *p = g_mapui_floor_desc_tbl[6].arr[0];
             p->f0F = 1;
             p->f1F = 1;
             p->f2F = 1;
             p->f9F = 1;
-            p = D_80130cb4[5].arr[0];
+            p = g_mapui_floor_desc_tbl[5].arr[0];
             p->f1F = 1;
             p->f9F = 1;
             p->fAF = 1;
         }
     } else {
-        if (D_800c76b0.f19A5C & 0x42000000) {
-            SubCB4 *p = D_80130cb4[6].arr[0];
+        if (g_game_state.f19A5C & 0x42000000) {
+            SubCB4 *p = g_mapui_floor_desc_tbl[6].arr[0];
             p->f80 = 0x30;
             p->f81 = 0x48;
             p->f82 = 0x28;
             p->f83 = 0x21;
             p->f84 = 0x67;
             p->f86 = 0x67;
-            if ((D_800c76b0.f19A3C & 0x200000) == 0) {
-                bitflag_set(&D_800e8dac, 4);
+            if ((g_game_state.f19A3C & 0x200000) == 0) {
+                bitflag_set(&g_map_special_icon_flags, 4);
             }
             p->f0F = 0;
             p->f1F = 0;
             p->f2F = 0;
             p->f9F = 0;
-            p = D_80130cb4[5].arr[0];
+            p = g_mapui_floor_desc_tbl[5].arr[0];
             p->f1F = 0;
             p->f9F = 0;
             p->fAF = 0;
         } else {
-            SubCB4 *p = D_80130cb4[6].arr[0];
+            SubCB4 *p = g_mapui_floor_desc_tbl[6].arr[0];
             p->f80 = 0x28;
             p->f81 = 0x78;
             p->f82 = 0x14;
@@ -673,7 +673,7 @@ void statcore_init_session_flags(void) {
             p->f1F = 1;
             p->f2F = 1;
             p->f9F = 1;
-            p = D_80130cb4[5].arr[0];
+            p = g_mapui_floor_desc_tbl[5].arr[0];
             p->f1F = 1;
             p->f9F = 1;
             p->fAF = 1;
@@ -682,63 +682,63 @@ void statcore_init_session_flags(void) {
 }
 
 void statcore_main_entry(void) {
-    extern Flag8b794 D_8012ffa8[];
+    extern Flag8b794 g_stat_item_attr_tbl[];
 
     extern s32 bitflag_test(void *, u32);
     extern void statmenu_upload_inv_icon(u32, void *);
-    extern u32 D_800c52dc;
-    extern S_c76b0 D_800c76b0;
-    extern S_bf98 D_8012bf98;
-    extern void *D_8012f52c;
+    extern u32 g_arena_asset_work_buf;
+    extern S_c76b0 g_game_state;
+    extern S_bf98 g_stat_work;
+    extern void *g_stat_saved_room_light_ptr;
 
-    S_bf98 *bf = &D_8012bf98;
-    S_c76b0 *g = &D_800c76b0;
+    S_bf98 *bf = &g_stat_work;
+    S_c76b0 *g = &g_game_state;
     u32 i;
 
     task_suspend(0);
-    D_8010bfa8 = (D_8010bfa8 << 1) | 1;
-    D_8013a370 = gfx_get_video_mode_idx();
+    g_pad_menu_mode_stack = (g_pad_menu_mode_stack << 1) | 1;
+    g_stat_saved_video_mode = gfx_get_video_mode_idx();
     main_queue_video_mode(0);
     fade_set_bg_clear_mode(4, 13);
     pad_ctrl_set_repeat_config(0xF01C, 2566);
     gfx_cam_set_projection(208);
-    D_800e9182 = 0;
+    g_screen_overlay_mode = 0;
     statcore_load_ui_textures();
     if (g->f19A5C >= 0) {
-        D_80130ce4 = &D_80130724;
+        g_mapui_floor6_rooms_ptr = &k_mapui_floor_rooms_leon;
     } else {
-        D_80130ce4 = &D_801307d4;
+        g_mapui_floor6_rooms_ptr = &k_mapui_floor_rooms_claire;
     }
     if (bf->f1B != 0) {
-        statmenu_load_all_item_icons((void *)(D_800c52dc + 0x3B800));
+        statmenu_load_all_item_icons((void *)(g_arena_asset_work_buf + 0x3B800));
         i = 10;
         do {
             i--;
             if (g->slots[i].f2 == 2) {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(D_800c52dc + 0x3B800 + (g->slots[i].f0 + 86) * 1200));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + 0x3B800 + (g->slots[i].f0 + 86) * 1200));
             } else {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(D_800c52dc + 0x3B800 + g->slots[i].f0 * 1200));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + 0x3B800 + g->slots[i].f0 * 1200));
             }
         } while (i != 0);
         bf->f1B = 0;
     }
-    if (bitflag_test(&D_800e8d48, 63) != 0) {
-        D_800c76b0.f21488 = 10;
+    if (bitflag_test(&g_item_picked_flags_a, 63) != 0) {
+        g_game_state.f21488 = 10;
     }
-    if (D_800c76b0.f19A5C >= 0 && bitflag_test(&D_800e8cc0, 162) != 0) {
-        D_800c76b0.f21840 = 47;
+    if (g_game_state.f19A5C >= 0 && bitflag_test(&g_scenario_flags, 162) != 0) {
+        g_game_state.f21840 = 47;
     }
     for (i = 1; i < 20U; i++) {
-        if (bitflag_test(&D_800e8b58, i) != 0) {
-            D_8012ffa8[i].f2 |= 0x10;
+        if (bitflag_test(&g_inf_ammo_weapon_flags, i) != 0) {
+            g_stat_item_attr_tbl[i].f2 |= 0x10;
         } else {
-            D_8012ffa8[i].f2 &= ~0x10;
+            g_stat_item_attr_tbl[i].f2 &= ~0x10;
         }
     }
-    D_8012f528 = D_800c76b0.u215FC.b.f215FD;
-    D_8012f52c = D_800c76b0.f1827C->f2C;
-    D_800c76b0.u215FC.f215FC = 0;
-    D_800c76b0.f1827C->f2C = &D_8012be50;
+    g_stat_saved_cam_cut = g_game_state.u215FC.b.f215FD;
+    g_stat_saved_room_light_ptr = g_game_state.f1827C->f2C;
+    g_game_state.u215FC.f215FC = 0;
+    g_game_state.f1827C->f2C = &k_stat_dummy_room_header;
     statdraw_init_inv_grid_frame();
     statdraw_init_qty_digit_sprites();
     statdraw_init_equip_box_sprites();
@@ -776,99 +776,99 @@ void statcore_main_entry(void) {
     statcore_compact_inventory();
     while (1) {
         prim_reset_rdp_cache();
-        D_8012be14[bf->f10][bf->f0]();
+        k_stat_screen_mode_handlers[bf->f10][bf->f0]();
         task_sleep(1);
     }
 }
 
 void statcore_exit_cleanup(void) {
-    extern S_800c76b0 D_800c76b0;
-    extern S_8012bf98 D_8012bf98;
-    extern s32 D_8012f52c;
+    extern S_800c76b0 g_game_state;
+    extern S_8012bf98 g_stat_work;
+    extern s32 g_stat_saved_room_light_ptr;
 
     S_8012bf98 *m;
 
     n64_sched_set_audio_pause(0);
-    m = &D_8012bf98;
+    m = &g_stat_work;
     statmenu_vram_clear_stub(1);
-    if (D_800c76b0.f215CC == 0x32 || D_800c76b0.f215CC == 0x4B || D_800c76b0.f215CC == 0x43) {
+    if (g_game_state.f215CC == 0x32 || g_game_state.f215CC == 0x4B || g_game_state.f215CC == 0x43) {
         u8 t0 = m->f8;
         u8 t1 = m->fA;
-        D_8012bf98.f8 = 0x80;
-        D_8012bf98.fA = 0;
+        g_stat_work.f8 = 0x80;
+        g_stat_work.fA = 0;
         m->f358B = 1;
         m->f358C = t0;
         m->f358D = t1;
     }
     if (m->f10 == 1) {
-        statcore_item_use_exit_noop(&D_800e1130);
-        wpn_unload_parts(&D_800e1130);
-        wpn_load_model_and_anim(&D_800e1130);
+        statcore_item_use_exit_noop(&g_player_actor);
+        wpn_unload_parts(&g_player_actor);
+        wpn_load_model_and_anim(&g_player_actor);
     }
     if (m->fB != m->fA) {
-        D_800c76b0.f19C2A.h &= 0xF000;
+        g_game_state.f19C2A.h &= 0xF000;
         if (m->fA != 0) {
-            D_800c76b0.f19C2A.h |= D_800c76b0.f21818[m->f8].f0;
+            g_game_state.f19C2A.h |= g_game_state.f21818[m->f8].f0;
         } else {
-            D_800c76b0.f19C2A.h &= 0xF000;
+            g_game_state.f19C2A.h &= 0xF000;
         }
-        wpn_unload_parts(&D_800e1130);
-        wpn_load_model_and_anim(&D_800e1130);
-        if (D_800c76b0.f19A5C & 0x10000) {
-            mirror_pre_pass_noop(&D_800e1130);
+        wpn_unload_parts(&g_player_actor);
+        wpn_load_model_and_anim(&g_player_actor);
+        if (g_game_state.f19A5C & 0x10000) {
+            mirror_pre_pass_noop(&g_player_actor);
         }
-        bgm_ctrl_load_weapon_se_bank(D_800c76b0.f19C2A.b.lo);
+        bgm_ctrl_load_weapon_se_bank(g_game_state.f19C2A.b.lo);
     }
     if (m->f10 == 2) {
-        D_800e9183 = 1;
+        g_cam_cut_pending_flag = 1;
     } else {
-        D_800e9183 = 2;
+        g_cam_cut_pending_flag = 2;
     }
     m->f10 = 0;
-    if (D_800c76b0.f21818[m->f8].f1 != 0) {
-        D_800c76b0.f19C70 |= 1;
+    if (g_game_state.f21818[m->f8].f1 != 0) {
+        g_game_state.f19C70 |= 1;
     }
-    D_800e9182 = 2;
-    main_queue_video_mode(D_8013a370);
+    g_screen_overlay_mode = 2;
+    main_queue_video_mode(g_stat_saved_video_mode);
     fade_set_bg_clear_mode(0, 0);
     {
-        s32 cam = D_8012f528;
-        D_800c76b0.f215FC = cam;
-        gfx_cam_set_projection(D_800c76b0.f1827C->f24[cam].f2 >> 7);
+        s32 cam = g_stat_saved_cam_cut;
+        g_game_state.f215FC = cam;
+        gfx_cam_set_projection(g_game_state.f1827C->f24[cam].f2 >> 7);
     }
-    D_800c76b0.f1827C->f2C = D_8012f52c;
+    g_game_state.f1827C->f2C = g_stat_saved_room_light_ptr;
     task_resume(0);
-    D_800e9120 = -1;
-    D_800e911c = -1;
-    D_8010bfa8 >>= 1;
-    main_queue_bg_image(D_800e924c);
+    g_main_cached_bg1_id = -1;
+    g_main_cached_bg0_id = -1;
+    g_pad_menu_mode_stack >>= 1;
+    main_queue_bg_image(g_main_active_bg_id);
     main_request_bg_zbuf_clear();
     task_exit();
 }
 
 void statcore_begin_fade_out(void) {
     fade_start_channel(0x200, 0x1800, 7, 1);
-    D_8012bf99 = 1;
+    g_stat_work_substate = 1;
 }
 
 void statcore_wait_fade_out(void) {
-    extern u8 D_8012bf98;
+    extern u8 g_stat_work;
 
     if (fade_is_channel_done(0) != 0) {
         fade_start_channel(0x200, 0, 7, 1);
         fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
-        D_8012bf98 = 2;
+        g_stat_work = 2;
     }
 }
 
 void statcore_swap_partner_inventory(s32 arg0) {
     extern void bitflag_set(void *, s32, u32);
     extern s32 bitflag_test(void *, s32);
-    extern GlobalC76B0_u7 D_800c76b0;
-    extern S_12bf98_u7 D_8012bf98;
+    extern GlobalC76B0_u7 g_game_state;
+    extern S_12bf98_u7 g_stat_work;
 
-    GlobalC76B0_u7 *g = &D_800c76b0;
-    S_12bf98_u7 *m = &D_8012bf98;
+    GlobalC76B0_u7 *g = &g_game_state;
+    S_12bf98_u7 *m = &g_stat_work;
     u32 i = 0;
 
     if ((u32)(arg0 - 14) < 2U) {
@@ -877,7 +877,7 @@ void statcore_swap_partner_inventory(s32 arg0) {
         cur = m->f08;
         g->f1853A = cur;
         g->f1853B = g->f21488;
-        bitflag_set(&D_800e8ce0, 0x7F, cur);
+        bitflag_set(&g_common_flags, 0x7F, cur);
         if (arg0 == 14) {
             base = 0;
             m->f0A = 3;
@@ -892,13 +892,13 @@ void statcore_swap_partner_inventory(s32 arg0) {
             g->f1853C[i].a = g->f21818[i].a;
             g->f1853C[i].b = g->f21818[i].b;
             g->f1853C[i].c = g->f21818[i].c;
-            g->f21818[i].a = D_8012be78[base + i].a;
-            g->f21818[i].b = D_8012be78[base + i].b;
-            g->f21818[i].c = D_8012be78[base + i].c;
+            g->f21818[i].a = k_stat_partner_inventory_table[base + i].a;
+            g->f21818[i].b = k_stat_partner_inventory_table[base + i].b;
+            g->f21818[i].c = k_stat_partner_inventory_table[base + i].c;
             i++;
         }
     } else {
-        if (bitflag_test(&D_800e8ce0, 0x7F) != 0) {
+        if (bitflag_test(&g_common_flags, 0x7F) != 0) {
             for (i = 0; i < 10; i++) {
                 g->f21818[i].a = g->f1853C[i].a;
                 g->f21818[i].b = g->f1853C[i].b;
@@ -920,7 +920,7 @@ void statcore_swap_partner_inventory(s32 arg0) {
                 g->f21818[10].c = 0;
             }
         }
-        bitflag_clear(&D_800e8ce0, 0x7F);
+        bitflag_clear(&g_common_flags, 0x7F);
     }
 }
 
@@ -929,36 +929,36 @@ void statcore_item_use_exit_noop(void *arg0) {
 }
 
 s32 statcore_add_collected_file(s32 arg0) {
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     u32 i = 0;
 
     if ((u32)(arg0 - 25) < 16U) {
         u8 idx;
         u8 mod;
-        if (D_800c76b0.f2196B == 0xFF) {
-            D_800c76b0.f2196B = 1;
+        if (g_game_state.f2196B == 0xFF) {
+            g_game_state.f2196B = 1;
         } else {
-            D_800c76b0.f2196B++;
-            if (D_800c76b0.f2196B >= 17) {
+            g_game_state.f2196B++;
+            if (g_game_state.f2196B >= 17) {
                 task_exit();
                 return 0;
             }
         }
-        idx = (D_800c76b0.f2196B - 1) / 2;
-        mod = (D_800c76b0.f2196B - 1) % 2;
+        idx = (g_game_state.f2196B - 1) / 2;
+        mod = (g_game_state.f2196B - 1) % 2;
         if (mod == 0) {
-            D_800c76b0.f21963[idx] = (D_800c76b0.f21963[idx] & 0x0F) | ((arg0 - 25) << 4);
-            return D_800c76b0.f2196B - 1;
+            g_game_state.f21963[idx] = (g_game_state.f21963[idx] & 0x0F) | ((arg0 - 25) << 4);
+            return g_game_state.f2196B - 1;
         } else {
-            D_800c76b0.f21963[idx] = (D_800c76b0.f21963[idx] & 0xF0) | (arg0 - 25);
-            return D_800c76b0.f2196B - 1;
+            g_game_state.f21963[idx] = (g_game_state.f21963[idx] & 0xF0) | (arg0 - 25);
+            return g_game_state.f2196B - 1;
         }
     }
 
     for (; i < 24U; i++) {
-        if (D_800c76b0.f21944[i] == 0xFF) {
-            D_800c76b0.f21944[i] = arg0;
+        if (g_game_state.f21944[i] == 0xFF) {
+            g_game_state.f21944[i] = arg0;
             return i;
         }
     }
@@ -967,12 +967,12 @@ s32 statcore_add_collected_file(s32 arg0) {
 void statcore_mark_room_visited(void) {
     extern void bitflag_set(void *, s32);
 
-    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800c76b0_u2 g_game_state;
 
     s32 var_a2;
 
     var_a2 = 0;
-    switch (D_800c76b0.unk215F8) {
+    switch (g_game_state.unk215F8) {
     case 0:
         break;
     case 1:
@@ -994,23 +994,23 @@ void statcore_mark_room_visited(void) {
         var_a2 = 0x7B;
         break;
     }
-    var_a2 += D_800c76b0.unk215FA;
-    bitflag_set(&D_800e8d98, var_a2);
-    bitflag_set(&D_800e8d94, mapui_room_to_area_index(D_800c76b0.unk215F8, D_800c76b0.unk215FA));
+    var_a2 += g_game_state.unk215FA;
+    bitflag_set(&g_map_visited_room_flags, var_a2);
+    bitflag_set(&g_map_visited_area_flags, mapui_room_to_area_index(g_game_state.unk215F8, g_game_state.unk215FA));
 }
 
 void statcore_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u32 arg3) {
     extern s32 bitflag_test(void *, s32);
 
-    extern S8c25cElem D_8012ffa8[];
+    extern S8c25cElem g_stat_item_attr_tbl[];
 
     s32 v = 0;
 
     if (arg3 < 100U) {
-        v = D_8012ffa8[arg3].f1 & 0xF;
+        v = g_stat_item_attr_tbl[arg3].f1 & 0xF;
     }
     arg2 |= 0x4000;
-    if (v != 0 && bitflag_test(&D_800e8d78, v) != 0) {
+    if (v != 0 && bitflag_test(&g_item_examined_flags, v) != 0) {
         font_draw_item_name(arg0, arg1, arg2, v + 0x91);
     } else {
         font_draw_item_name(arg0, arg1, arg2, arg3);
@@ -1018,31 +1018,31 @@ void statcore_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u32 arg3) {
 }
 
 void statcore_set_inv_slot(s32 arg0, s8 arg1, s8 arg2, s8 arg3) {
-    extern S_8008c314 D_800c76b0;
+    extern S_8008c314 g_game_state;
 
-    D_800c76b0.arr[arg0].a = arg1;
-    D_800c76b0.arr[arg0].b = arg2;
-    D_800c76b0.arr[arg0].c = arg3;
+    g_game_state.arr[arg0].a = arg1;
+    g_game_state.arr[arg0].b = arg2;
+    g_game_state.arr[arg0].c = arg3;
 }
 
 void statcore_set_inv_slot_qty(s32 arg0, s8 arg1) {
-    extern S8c33c D_800c76b0;
+    extern S8c33c g_game_state;
 
-    if (D_800c76b0.arr[arg0].f2 == 1) {
-        D_800c76b0.arr[arg0 + 1].f1 = arg1;
+    if (g_game_state.arr[arg0].f2 == 1) {
+        g_game_state.arr[arg0 + 1].f1 = arg1;
     }
-    if (D_800c76b0.arr[arg0].f2 == 2) {
-        D_800c76b0.arr[arg0 - 1].f1 = arg1;
+    if (g_game_state.arr[arg0].f2 == 2) {
+        g_game_state.arr[arg0 - 1].f1 = arg1;
     }
-    D_800c76b0.arr[arg0].f1 = arg1;
+    g_game_state.arr[arg0].f1 = arg1;
 }
 
 s32 statcore_get_health_grade(void) {
-    extern S_800c76b0_u6 D_800c76b0;
+    extern S_800c76b0_u6 g_game_state;
 
-    u32 hp = D_800c76b0.f19C72;
-    u32 max_hp = D_800c76b0.f19C7E;
-    if (D_800c76b0.f19D34 != 0) {
+    u32 hp = g_game_state.f19C72;
+    u32 max_hp = g_game_state.f19C7E;
+    if (g_game_state.f19D34 != 0) {
         return 4;
     }
     if ((max_hp >> 1) < hp) {
@@ -1062,22 +1062,22 @@ s32 statcore_is_two_slot_item(s32 arg0) {
 }
 
 u8 statcore_find_combine_recipe(void) {
-    extern S8c414C76b0 D_800c76b0;
-    extern S8c414Menu D_8012bf98;
-    extern S8c414Item D_8012ffa8[];
+    extern S8c414C76b0 g_game_state;
+    extern S8c414Menu g_stat_work;
+    extern S8c414Item g_stat_item_attr_tbl[];
 
-    S8c414Menu *m = &D_8012bf98;
+    S8c414Menu *m = &g_stat_work;
     u32 c = m->f0c;
     u32 d = m->f0d;
-    u32 vc = D_800c76b0.f21818[c].f0;
-    u32 vd = D_800c76b0.f21818[d].f0;
+    u32 vc = g_game_state.f21818[c].f0;
+    u32 vd = g_game_state.f21818[d].f0;
     u32 i = 0;
     S8c414Pair *p;
 
     if (d != c && vd != 0) {
-        u32 cnt = D_8012ffa8[vc].cnt;
+        u32 cnt = g_stat_item_attr_tbl[vc].cnt;
         if (cnt != 0) {
-            p = D_8012ffa8[vc].pairs;
+            p = g_stat_item_attr_tbl[vc].pairs;
             do {
                 i++;
                 if (p->f0 == vd) {
@@ -1095,45 +1095,45 @@ found:
 }
 
 s32 statcore_find_or_count_empty(s32 arg0) {
-    extern S8c4b8A D_800c76b0;
-    extern S8c4b8B D_800e76b0;
+    extern S8c4b8A g_game_state;
+    extern S8c4b8B g_game_state_save_hi;
 
     u32 i = 0;
     u32 cnt = 0;
 
     do {
-        if (D_800c76b0.arr[i].f0 == 0) {
+        if (g_game_state.arr[i].f0 == 0) {
             cnt++;
             if (arg0 == 0) {
                 return i;
             }
         }
         i++;
-    } while (i < D_800e76b0.f1488);
+    } while (i < g_game_state_save_hi.f1488);
     return arg0 ? (s32)cnt : -1;
 }
 
 u32 statcore_find_item_slot(s32 arg0) {
-    extern S_800c76b0_u10 D_800c76b0;
-    extern S_800e76b0 D_800e76b0;
+    extern S_800c76b0_u10 g_game_state;
+    extern S_800e76b0 g_game_state_save_hi;
 
     u32 i = 0;
 
     do {
-        if (D_800c76b0.arr[i].f0 == arg0) {
+        if (g_game_state.arr[i].f0 == arg0) {
             return i;
         }
         i++;
-    } while (i < D_800e76b0.f1488);
+    } while (i < g_game_state_save_hi.f1488);
     return -1U;
 }
 
 void statcore_compact_inventory(void) {
-    extern S_800c76b0_u11 D_800c76b0;
-    extern S_8012bf98_u1 D_8012bf98;
+    extern S_800c76b0_u11 g_game_state;
+    extern S_8012bf98_u1 g_stat_work;
 
-    S_800c76b0_u11 *g = &D_800c76b0;
-    S_8012bf98_u1 *m = &D_8012bf98;
+    S_800c76b0_u11 *g = &g_game_state;
+    S_8012bf98_u1 *m = &g_stat_work;
     s32 slot = statcore_find_or_count_empty(0);
     u32 i = slot + 1;
 
@@ -1166,11 +1166,11 @@ void statcore_compact_inventory(void) {
 }
 
 void statcore_shift_inv_two_slots(s32 arg0) {
-    extern S_800c76b0_u12 D_800c76b0;
-    extern S_8012bf98_u12 D_8012bf98;
+    extern S_800c76b0_u12 g_game_state;
+    extern S_8012bf98_u12 g_stat_work;
 
-    S_800c76b0_u12 *g = &D_800c76b0;
-    S_8012bf98_u12 *m = &D_8012bf98;
+    S_800c76b0_u12 *g = &g_game_state;
+    S_8012bf98_u12 *m = &g_stat_work;
     u32 i;
 
     if (arg0 == 1) {

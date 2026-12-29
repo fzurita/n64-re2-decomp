@@ -12,7 +12,7 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-extern s32 D_80012150;
+extern s32 k_rom_overlay_table;
 void *rom_get_segment_entry(s32 arg0) {
-    return (s32 *)((unsigned char *)&D_80012150 + (arg0 * 0x10));
+    return (s32 *)((unsigned char *)&k_rom_overlay_table + (arg0 * 0x10));
 }

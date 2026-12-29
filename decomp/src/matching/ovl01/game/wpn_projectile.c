@@ -208,19 +208,19 @@ typedef struct {
     } f1F0;
 } Obj612a8;
 
-extern Arr4s D_800b90d8;
-extern Mat5FCE0 D_800e9028;
-extern s32 D_801105f8;
-extern s32 D_801110f8;
-extern s32 D_80112708;
-extern s32 D_8011270c;
-extern Obj *D_800e13f0[];
-extern DmgEntry *D_80110538[];
-extern s32 D_80111100;
-extern s8 D_8010dc05;
-extern s8 D_8010dc06;
-extern s8 D_8010dc07;
-extern s8 D_8010dc08;
+extern Arr4s k_wpn_bowgun_bolt_hitbox;
+extern Mat5FCE0 k_gte_identity_mtx;
+extern s32 k_wpn_bowgun_bone_mask;
+extern s32 k_wpn_bowgun_room409_bounds;
+extern s32 g_sca_query_floor_y;
+extern s32 g_sca_query_hit_flags;
+extern Obj *g_enemy_ptr_list[];
+extern DmgEntry *g_wpn_em_dmg_table_ptrs[];
+extern s32 k_wpn_auto_state_table;
+extern s8 k_analog_stick_deadzone_pos_x;
+extern s8 k_analog_stick_deadzone_neg_x;
+extern s8 k_analog_stick_deadzone_pos_y;
+extern s8 k_analog_stick_deadzone_neg_y;
 
 extern s32 actor_point_in_xz_rect(s32 *, void *);
 extern u32 actor_rand_u8(void);
@@ -249,7 +249,7 @@ s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2);
 void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
     extern u32 gte_sqrt_u32(s32);
     extern void sndmgr_queue_sfx_3d(s32, s32 *);
-    extern Sys5FCE0 D_800c76b0;
+    extern Sys5FCE0 g_game_state;
 
     Vec3s v1;
     Vec3s v2;
@@ -258,7 +258,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
     Vec3s pad_v3;
     Vec3s v4;
     Vec3us v5;
-    Arr4s sp60 = D_800b90d8;
+    Arr4s sp60 = k_wpn_bowgun_bolt_hitbox;
     u16 sp68;
     s32 i = 6;
     u8 flag = 1;
@@ -300,7 +300,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                 gte_rot_matrix_yxz(&v1, &mat);
                 gte_mul_matrix_asm(&p->mat, &mat);
                 sca_query_floor_ceil_y(&p->mat.tx, 0xC8, 0x2000, 0);
-                if (D_8011270c != 0) {
+                if (g_sca_query_hit_flags != 0) {
                     p->state = 2;
                     return;
                 }
@@ -329,7 +329,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                     } else {
                         tgt = wpn_find_homing_enemy(&p->mat.tx, (s16)v5.y, 0xBB8, 0x320);
                     }
-                    part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, &D_801105f8);
+                    part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, &k_wpn_bowgun_bone_mask);
                     tp2 = &tgt->f234[part_idx];
                     v3.x = (tp2->mat.tx - p->mat.tx) >> 3;
                     v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
@@ -345,10 +345,10 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                         p->f11C--;
                     }
                     sca_query_floor_ceil_y(&p->mat.tx, 0x64, 0x2000, 0);
-                    if (D_8011270c != 0) {
+                    if (g_sca_query_hit_flags != 0) {
                         p->state = 2;
                     }
-                    if (p->mat.ty < D_80112708) {
+                    if (p->mat.ty < g_sca_query_floor_y) {
                         p->state = 2;
                     }
                     if ((u32)(p->mat.tx + 0x7530) > 0xEA60U) {
@@ -365,7 +365,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                     }
                     p->f134 = wpn_check_box_hit_enemies(&p->mat.tx, p->f116, &sp60, 0xC);
                     if (p->f134 != NULL) {
-                        part_idx = (u16)wpn_find_nearest_enemy_bone(p->f134, &p->mat, &D_801105f8);
+                        part_idx = (u16)wpn_find_nearest_enemy_bone(p->f134, &p->mat, &k_wpn_bowgun_bone_mask);
                     }
                     water = aot_get_water_height_at(p->mat.tx, p->mat.tz);
                     if (water != 0) {
@@ -383,7 +383,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                             v1.x = p->mat.tx;
                             v1.y = water;
                             v1.z = p->mat.tz;
-                            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x418) | 0x1A050000, 0, &D_800e9028, &v1);
+                            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x418) | 0x1A050000, 0, &k_gte_identity_mtx, &v1);
                         }
                     }
                     if (p->f134 != NULL) {
@@ -427,7 +427,7 @@ void wpn_bowgun_update_bolts(Actor5FCE0 *arg0) {
                 if (--p->f11C == -1) {
                     p->state = 4;
                 }
-                if (D_800c76b0.f215F8 == 0x40009 && actor_point_in_xz_rect(&p->mat.tx, &D_801110f8) == 0) {
+                if (g_game_state.f215F8 == 0x40009 && actor_point_in_xz_rect(&p->mat.tx, &k_wpn_bowgun_room409_bounds) == 0) {
                     p->mat.ty -= 0xB4;
                 }
                 break;
@@ -563,9 +563,9 @@ s32 wpn_atan2_12bit(s32 arg0, s32 arg1) {
 }
 
 Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    GlobalC76B0 *g = &D_800c76b0;
+    GlobalC76B0 *g = &g_game_state;
     Obj *ret = 0;
     Obj **pp;
     u32 sh;
@@ -579,7 +579,7 @@ Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3
         return 0;
     }
 
-    pp = D_800e13f0;
+    pp = g_enemy_ptr_list;
     sh = arg3 >> 28;
     do {
         Obj *o = *pp;
@@ -596,7 +596,7 @@ Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3
                     ret->f26C = flg;
                     if (arg3 & 0x10000) {
                         DmgEntry *dmg;
-                        dmg = D_80110538[ret->f08 - 0x10];
+                        dmg = g_wpn_em_dmg_table_ptrs[ret->f08 - 0x10];
                         dmg += (arg3 & 0xFFFF) - 1;
                         ret->f1F2 -= (dmg->f00 >> (sh * 10)) & 0x3FF;
                         if (ret->f04.l != 0x020C0000) {
@@ -655,7 +655,7 @@ Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3
     }
     if (ret != 0) {
         DmgEntry *dmg;
-        dmg = D_80110538[ret->f08 - 0x10];
+        dmg = g_wpn_em_dmg_table_ptrs[ret->f08 - 0x10];
         dmg += (arg3 & 0xFFFF) - 1;
         ret->f1F2 -= (dmg->f00 >> (sh * 10)) & 0x3FF;
         if (ret->f04.l != 0x020C0000 && ret->f04.l != 0x30C00000) {
@@ -678,7 +678,7 @@ Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3
             }
         }
         if (arg3 & 0x40000) {
-            if (ret->f1A2 == D_800c76b0.f18288->f1A2) {
+            if (ret->f1A2 == g_game_state.f18288->f1A2) {
                 ret->f26E = 0;
             }
         }
@@ -706,7 +706,7 @@ Obj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3
 
 S_pl *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
     extern u32 gte_sqrt_u32(s32);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     S_pl *pl;
     S_pl **pp;
@@ -718,10 +718,10 @@ S_pl *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
     ret = NULL;
     i = 0;
     cnt = 1;
-    if (D_800c76b0.f19A5C & 0x10000000) {
+    if (g_game_state.f19A5C & 0x10000000) {
         cnt = 2;
     }
-    pp = D_800c76b0.arr;
+    pp = g_game_state.arr;
     do {
         pl = *pp;
         if (!(pl->f0 & 1) || pl->f26F != 0 || pl->f1F2 < 0 || (pl->f1AA & 0xC000)) {
@@ -737,7 +737,7 @@ S_pl *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
                     ret->f4 = 0x02000000;
                     if (i != 0) {
                         ret->f1F2 -= arg2;
-                        D_800c76b0.f21960 -= arg2;
+                        g_game_state.f21960 -= arg2;
                         if (ret->f1F2 < 0) {
                             ret->f4 = 0x03000000;
                         }
@@ -804,12 +804,12 @@ s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2) {
 }
 
 void wpn_dispatch_auto_weapon_state(void *arg0) {
-    ((s32 (*)()) (&D_80111100)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((s32 (*)()) (&k_wpn_auto_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }
 
 void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     extern void sndmgr_queue_sfx_3d(u32, void *);
-    extern GlobalC76B0_u8 D_800c76b0;
+    extern GlobalC76B0_u8 g_game_state;
 
     s16 tbl[5] = { 0, 18, 12, 0, 15 };
     u16 idx = arg0->f1F0.raw >> 13;
@@ -820,7 +820,7 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
         }
         arg0->f07 = 1;
         arg0->f1E8 = (tbl[idx] << 24) + 0x700;
-        D_800c76b0.f19A7A |= 0x18;
+        g_game_state.f19A7A |= 0x18;
     }
 
     if (!(arg3 & 0x100)) {
@@ -829,8 +829,8 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     }
 
     if ((arg0->f1AA & 0xFFF) != 0xE && (arg0->f1AA & 0xFFF) != 0x12) {
-        s32 sy = D_800c76b0.f18211;
-        if ((arg3 & 0x10) || D_8010dc07 < sy) {
+        s32 sy = g_game_state.f18211;
+        if ((arg3 & 0x10) || k_analog_stick_deadzone_pos_y < sy) {
             if (!(arg0->f1F0.raw & 0x8000)) {
                 arg0->f07 = 0;
                 idx = (arg0->f1F0.raw & 0x1FFF) | 0x8000;
@@ -838,22 +838,22 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
                 return;
             }
         }
-        if ((arg3 & 0x20) || sy < D_8010dc08) {
+        if ((arg3 & 0x20) || sy < k_analog_stick_deadzone_neg_y) {
             if (!(arg0->f1F0.raw & 0x2000)) {
                 arg0->f07 = 0;
                 arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x2000;
                 return;
             }
         }
-        if (!(arg3 & 0x30) && D_8010dc07 >= sy && sy >= D_8010dc08 && !(arg0->f1F0.raw & 0x4000)) {
+        if (!(arg3 & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(arg0->f1F0.raw & 0x4000)) {
             arg0->f07 = 0;
             arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x4000;
             return;
         }
     }
 
-    if (!(D_800c76b0.f214A8 & 1)) {
-        if (D_800c76b0.f1825E & 4) {
+    if (!(g_game_state.f214A8 & 1)) {
+        if (g_game_state.f1825E & 4) {
             *(s16 *)&arg0->f06 = 0x500;
         }
     }
@@ -863,7 +863,7 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
             *(s16 *)&arg0->f06 = 0x200;
             return;
         }
-        if (D_800c76b0.f18268 & 0x40) {
+        if (g_game_state.f18268 & 0x40) {
             if (statmenu_can_reload_equipped()) {
                 *(s16 *)&arg0->f06 = 0x400;
             } else {
@@ -873,11 +873,11 @@ void wpn_action_hold_aim_heavy(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
     }
 
     {
-        s32 sx = D_800c76b0.f18210;
-        if ((arg3 & 8) || sx < D_8010dc06) {
+        s32 sx = g_game_state.f18210;
+        if ((arg3 & 8) || sx < k_analog_stick_deadzone_neg_x) {
             arg0->f66 -= 0x40;
         }
-        if ((arg3 & 2) || D_8010dc05 < sx) {
+        if ((arg3 & 2) || k_analog_stick_deadzone_pos_x < sx) {
             arg0->f66 += 0x40;
         }
     }

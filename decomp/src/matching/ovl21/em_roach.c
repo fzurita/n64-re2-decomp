@@ -348,18 +348,18 @@ typedef struct {
     u8 unk21962;
 } S_800c76b0_u26;
 
-extern s32 ovl21_D_80163860[];
-extern void (*ovl21_D_801638ec[])(void *, s32, s32);
-extern s32 ovl21_D_80163b08;
-extern u32 ovl21_D_80163b10;
-extern void (*ovl21_D_8016390c[])(void *);
-extern void (*ovl21_D_80163920[])(void *, s32, s32);
-extern s32 D_800e1134;
-extern u16 D_800e1136;
-extern s32 D_8010c274;
-extern const SVECTOR_u12 ovl21_D_801637c0;
-extern s32 ovl21_D_80163934;
-extern void (*ovl21_D_801638e4[])(void *, s32, s32, s32);
+extern s32 g_roach_rumble_power_tbl[];
+extern void (*k_roach_main_state_tbl[])(void *, s32, s32);
+extern s32 g_roach_swarm_kill_flag;
+extern u32 g_roach_rumble_decay_timer;
+extern void (*k_roach_move_think_tbl[])(void *);
+extern void (*k_roach_move_exec_tbl[])(void *, s32, s32);
+extern s32 g_player_state_word;
+extern u16 g_player_routine_sub;
+extern s32 g_pad_stick_dir_pressed;
+extern const SVECTOR_u12 k_roach_detach_fall_vel;
+extern s32 k_roach_death_tbl;
+extern void (*k_roach_pl_grab_tbl[])(void *, s32, s32, s32);
 
 extern void actor_trigger_anim_sfx(void *);
 extern void col_update_actor_cylinders(void *, void *);
@@ -379,24 +379,24 @@ void roach_spawn_hit_effect(Obj_ovl21_80163638 *arg0, s32 arg1);
 void roach_spawn_esp(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void roach_update(Work21 *arg0) {
-    extern GameState D_800c76b0;
-    extern Entry21 ovl21_D_8016393c[];
-    extern u32 ovl21_D_80163b04;
-    extern s32 ovl21_D_80163b0c;
+    extern GameState g_game_state;
+    extern Entry21 k_roach_latch_point_tbl[];
+    extern u32 g_roach_latched_count;
+    extern s32 g_roach_swarm_drain_timer;
 
-    Entry21 *ent = &ovl21_D_8016393c[arg0->f2C2];
+    Entry21 *ent = &k_roach_latch_point_tbl[arg0->f2C2];
 
-    if (arg0 == D_800c76b0.s18000.f1D40) {
-        if (ovl21_D_80163b04 != 0) {
-            if (D_800c76b0.s18000.f1C72 > 0 && !(D_800c76b0.s18000.f1A3C & 0x04000000)) {
-                pad_rumble_add_large(1, ovl21_D_80163860[ovl21_D_80163b04], 0);
-                ovl21_D_80163860[32] = 0xBE;
+    if (arg0 == g_game_state.s18000.f1D40) {
+        if (g_roach_latched_count != 0) {
+            if (g_game_state.s18000.f1C72 > 0 && !(g_game_state.s18000.f1A3C & 0x04000000)) {
+                pad_rumble_add_large(1, g_roach_rumble_power_tbl[g_roach_latched_count], 0);
+                g_roach_rumble_power_tbl[32] = 0xBE;
             } else {
-                pad_rumble_add_large(1, ovl21_D_80163860[32], 0);
-                if (D_800c76b0.s18000.f538 != 0 && ovl21_D_80163860[31] != 0) {
-                    ovl21_D_80163860[32]--;
+                pad_rumble_add_large(1, g_roach_rumble_power_tbl[32], 0);
+                if (g_game_state.s18000.f538 != 0 && g_roach_rumble_power_tbl[31] != 0) {
+                    g_roach_rumble_power_tbl[32]--;
                 }
-                ovl21_D_80163b10++;
+                g_roach_rumble_decay_timer++;
             }
         }
     }
@@ -405,11 +405,11 @@ void roach_update(Work21 *arg0) {
         arg0->f2C = ent->f04;
         arg0->f30 = ent->f06;
     }
-    if (!(D_800c76b0.s18000.f1A60 & 0x20000000)) {
+    if (!(g_game_state.s18000.f1A60 & 0x20000000)) {
         if (arg0->f26F & 0x7F) {
             arg0->f26F--;
         }
-        ovl21_D_801638ec[((Work21Bytes *)arg0)->f04_b0](arg0, arg0->f1A4, arg0->f218);
+        k_roach_main_state_tbl[((Work21Bytes *)arg0)->f04_b0](arg0, arg0->f1A4, arg0->f218);
         actor_trigger_anim_sfx(arg0);
         if (arg0->f2BA & 8) {
             if (arg0->f28 >= -0x1C83) {
@@ -418,23 +418,23 @@ void roach_update(Work21 *arg0) {
             if (arg0->f28 < -0x6978) {
                 arg0->f28 = -0x6978;
             }
-            if (arg0->f28C < 0x226U && (D_800c76b0.s18000.f1AAC - 0x20) < arg0->f2C && arg0->f2C3 == 0) {
-                if ((u32)(D_800c76b0.s18000.f1A85 - 1) < 4U) {
+            if (arg0->f28C < 0x226U && (g_game_state.s18000.f1AAC - 0x20) < arg0->f2C && arg0->f2C3 == 0) {
+                if ((u32)(g_game_state.s18000.f1A85 - 1) < 4U) {
                     arg0->f2C3 = 1;
                     arg0->f1F2 = -1;
                     arg0->f2BA |= 4;
                     arg0->f00 |= 0xA;
-                    if (ovl21_D_80163b10 < 0xA0U) {
+                    if (g_roach_rumble_decay_timer < 0xA0U) {
                         pad_rumble_add_small(2, 0);
                     }
                     arg0->f04 = 0x03000000;
                 }
             }
         }
-        if (ovl21_D_80163b04 < 3U) {
-            ovl21_D_80163b0c = 0;
+        if (g_roach_latched_count < 3U) {
+            g_roach_swarm_drain_timer = 0;
         }
-        if (ovl21_D_80163b08 != 0 && !(arg0->f2BA & 1)) {
+        if (g_roach_swarm_kill_flag != 0 && !(arg0->f2BA & 1)) {
             arg0->f04 = 0x01020000;
         }
         if (arg0->f2C4 != 0) {
@@ -443,7 +443,7 @@ void roach_update(Work21 *arg0) {
             }
             arg0->f2C4--;
         }
-        col_update_actor_cylinders(arg0, D_800c76b0.s18000.f288 + 0x28);
+        col_update_actor_cylinders(arg0, g_game_state.s18000.f288 + 0x28);
     }
 }
 
@@ -451,23 +451,23 @@ void roach_init(Work *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void em_util_reset_local_rot_mtx(Work *);
     extern void skelanim_step_euler_keyframe(Work *, s32, s32, s32);
-    extern GState D_800c76b0;
-    extern Chunk32 D_800e9028;
-    extern s32 ovl21_D_80163b00;
-    extern s32 ovl21_D_80163b04;
-    extern s32 ovl21_D_80163b0c;
+    extern GState g_game_state;
+    extern Chunk32 k_gte_identity_mtx;
+    extern s32 g_roach_latch_slot_mask;
+    extern s32 g_roach_latched_count;
+    extern s32 g_roach_swarm_drain_timer;
 
     Parts *parts = arg0->f234;
     Sub2B4 *sub;
 
-    D_800c76b0.f182FC = roach_player_grab_update;
+    g_game_state.f182FC = roach_player_grab_update;
     *(s32 *)((u8 *)arg0 + 4) = 0x01000000;
     arg0->f1F2 = 0xA;
     arg0->f25D = 0;
-    ovl21_D_80163b00 = 0;
-    ovl21_D_80163b04 = 0;
-    ovl21_D_80163b0c = 0;
-    ovl21_D_80163b08 = 0;
+    g_roach_latch_slot_mask = 0;
+    g_roach_latched_count = 0;
+    g_roach_swarm_drain_timer = 0;
+    g_roach_swarm_kill_flag = 0;
     arg0->f26C = 0;
     arg0->f268 = 0;
     arg0->f264 = 0;
@@ -492,7 +492,7 @@ void roach_init(Work *arg0, s32 arg1, s32 arg2) {
     arg0->f1D8 = 0;
     arg0->f1DC = 0;
     arg0->f00 |= 0x02000000;
-    arg0->f1B8 = D_800e9028;
+    arg0->f1B8 = k_gte_identity_mtx;
     arg0->f284 = 1;
     arg0->f13A = 0x64;
     arg0->f130 = 0;
@@ -512,8 +512,8 @@ void roach_init(Work *arg0, s32 arg1, s32 arg2) {
 }
 
 void roach_move(void *arg0, s32 arg1, s32 arg2) {
-    ovl21_D_8016390c[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl21_D_80163920[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_roach_move_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_roach_move_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void roach_idle_think(void) {
@@ -620,11 +620,11 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
     extern void gte_rot_matrix_yxz(SVECTOR3 *, MATRIX *);
     extern void gte_comp_matrix_asm(void *, MATRIX *, MATRIX *);
     extern void sndmgr_queue_actor_sfx(s32, Work_u8 *);
-    extern GameState_u8 D_800c76b0;
-    extern TargetInfo ovl21_D_8016393c[];
-    extern u32 ovl21_D_80163b00;
-    extern s32 ovl21_D_80163b04;
-    extern u32 ovl21_D_80163b0c;
+    extern GameState_u8 g_game_state;
+    extern TargetInfo k_roach_latch_point_tbl[];
+    extern u32 g_roach_latch_slot_mask;
+    extern s32 g_roach_latched_count;
+    extern u32 g_roach_swarm_drain_timer;
 
     MATRIX mat2;
     MATRIX mat1;
@@ -650,7 +650,7 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
     case 1:
         if (em_util_step_anim_primary(arg0, 2, 0, 0) != 0) {
             em_util_reset_local_rot_mtx(arg0);
-            actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x800);
+            actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x800);
             arg0->f1F4 = 0;
             arg0->f00 |= 0x2000;
             arg0->f06++;
@@ -679,7 +679,7 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
                     *(s32 *)(parts + 0x2F0) = 0;
                     *(s32 *)(parts + 0x468) = 0;
                     arg0->f2BA &= ~1;
-                    ovl21_D_80163b00 &= ~(1 << arg0->f2C2);
+                    g_roach_latch_slot_mask &= ~(1 << arg0->f2C2);
                     arg0->f00 &= ~0x2000;
                     *(s32 *)&arg0->f04 = 0x01000000;
                     return;
@@ -691,8 +691,8 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
             if (arg0->f1F4 < 0x5A) {
                 arg0->f1F4++;
             }
-            ti = &ovl21_D_8016393c[arg0->f2C2];
-            p = D_800c76b0.s18000.f1CB4;
+            ti = &k_roach_latch_point_tbl[arg0->f2C2];
+            p = g_game_state.s18000.f1CB4;
             gte_rot_matrix_yxz(&ti->rot, &mat1);
             mat1.t[0] = ti->x;
             mat1.t[1] = ti->y;
@@ -715,25 +715,25 @@ void roach_fly_attack_exec(Work_u8 *arg0) {
             }
             if (hit != 0) {
                 arg0->f2BA = (arg0->f2BA | 2) & ~8;
-                ovl21_D_80163b04++;
-                if (D_800c76b0.s18000.f1CEF == 0) {
-                    D_800c76b0.s18000.f1A84 = 5;
-                    D_800c76b0.s18000.f1A85 = 0;
-                    D_800c76b0.s18000.f1CD0 = arg0;
-                    D_800c76b0.s18000.f1CA4 = arg0->f224;
-                    D_800e1136 = 0;
-                    D_800c76b0.s18000.f1CA8 = arg0->f228;
-                    if (ovl21_D_80163b0c >= 0xE2U) {
-                        D_800e1134 = 0x03000000;
-                        D_800c76b0.s18000.f1C72 = -1;
-                        D_800c76b0.s18000.f1CEF = 0x80;
-                        ovl21_D_80163b08 = 1;
-                        D_800c76b0.s18000.f1A3C |= 0x04000000;
+                g_roach_latched_count++;
+                if (g_game_state.s18000.f1CEF == 0) {
+                    g_game_state.s18000.f1A84 = 5;
+                    g_game_state.s18000.f1A85 = 0;
+                    g_game_state.s18000.f1CD0 = arg0;
+                    g_game_state.s18000.f1CA4 = arg0->f224;
+                    g_player_routine_sub = 0;
+                    g_game_state.s18000.f1CA8 = arg0->f228;
+                    if (g_roach_swarm_drain_timer >= 0xE2U) {
+                        g_player_state_word = 0x03000000;
+                        g_game_state.s18000.f1C72 = -1;
+                        g_game_state.s18000.f1CEF = 0x80;
+                        g_roach_swarm_kill_flag = 1;
+                        g_game_state.s18000.f1A3C |= 0x04000000;
                     }
                 }
                 *(s32 *)&arg0->f04 = 0x01030000;
                 arg0->f00 &= ~0x2000;
-                if (ovl21_D_80163b10 < 0xA0U) {
+                if (g_roach_rumble_decay_timer < 0xA0U) {
                     pad_rumble_add_small(4, 0);
                     pad_rumble_add_ramp(0xC, 0x8C, 0x32, 1);
                 }
@@ -770,13 +770,13 @@ void roach_latch_exec(Work_u10 *arg0) {
     extern u32 actor_rand_u8(void);
     extern void em_util_step_anim_primary(Work_u10 *, s32, s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work_u10 *);
-    extern GState_u10 D_800c76b0;
-    extern Entry14 ovl21_D_8016393c[];
-    extern u32 ovl21_D_80163b04[1];
-    extern s32 ovl21_D_80163b0c;
+    extern GState_u10 g_game_state;
+    extern Entry14 k_roach_latch_point_tbl[];
+    extern u32 g_roach_latched_count[1];
+    extern s32 g_roach_swarm_drain_timer;
 
-    Part178 *base = D_800c76b0.f19CB4;
-    Entry14 *p = &ovl21_D_8016393c[arg0->f2C2];
+    Part178 *base = g_game_state.f19CB4;
+    Entry14 *p = &k_roach_latch_point_tbl[arg0->f2C2];
 
     switch (arg0->f04.b.b2) {
     case 0:
@@ -793,23 +793,23 @@ void roach_latch_exec(Work_u10 *arg0) {
         arg0->f2C = p->f04;
         arg0->f30 = p->f06;
         em_util_step_anim_primary(arg0, 2, 0, 0);
-        if (D_800c76b0.f1825E != 0 || D_8010c274 != 0) {
+        if (g_game_state.f1825E != 0 || g_pad_stick_dir_pressed != 0) {
             arg0->f1F4 -= 8;
         } else {
             arg0->f1F4--;
         }
-        if (arg0->f1F4 < 0 && ovl21_D_80163b08 == 0) {
+        if (arg0->f1F4 < 0 && g_roach_swarm_kill_flag == 0) {
             arg0->f04.w = 0x01040000;
-            if (--ovl21_D_80163b04[0] == 0) {
-                D_800c76b0.f19A84 = 1;
-                D_800c76b0.f19A85 = 0;
-                D_800e1136 = 0;
+            if (--g_roach_latched_count[0] == 0) {
+                g_game_state.f19A84 = 1;
+                g_game_state.f19A85 = 0;
+                g_player_routine_sub = 0;
             }
         }
         break;
     }
-    if (ovl21_D_80163b04[0] >= 3U) {
-        ovl21_D_80163b0c++;
+    if (g_roach_latched_count[0] >= 3U) {
+        g_roach_swarm_drain_timer++;
     }
 }
 
@@ -826,10 +826,10 @@ void roach_detach_fall_exec(u8 *arg0) {
     extern s32 sca_query_floor_ceil_y();
     extern s32 sndmgr_queue_actor_sfx();
     extern void camutil_rotate_vec_y();
-    extern GlobalC76B0 D_800c76b0;
-    extern s32 D_80112710;
-    extern Ovl21Tbl ovl21_D_8016393c[];
-    extern u32 ovl21_D_80163b00;
+    extern GlobalC76B0 g_game_state;
+    extern s32 g_sca_query_ceil_y;
+    extern Ovl21Tbl k_roach_latch_point_tbl[];
+    extern u32 g_roach_latch_slot_mask;
 
     SVECTOR_u12 sv;
     MATRIX m0;
@@ -838,14 +838,14 @@ void roach_detach_fall_exec(u8 *arg0) {
     u8 *parts;
 
     parts = *(u8 **)(arg0 + 0x234);
-    sv = ovl21_D_801637c0;
+    sv = k_roach_detach_fall_vel;
     switch (*(u8 *)(arg0 + 6)) {
     case 0: {
-        Ovl21Tbl *tbl = &ovl21_D_8016393c[*(u8 *)(arg0 + 0x2C2)];
+        Ovl21Tbl *tbl = &k_roach_latch_point_tbl[*(u8 *)(arg0 + 0x2C2)];
         u8 *p;
         s16 ang;
         *(u32 *)arg0 &= 0xFEFFFFFF;
-        p = D_800c76b0.f19CB4;
+        p = g_game_state.f19CB4;
         gte_rot_matrix_yxz(tbl->f08, &m0);
         m0.t[0] = tbl->f02;
         m0.t[1] = tbl->f04;
@@ -854,7 +854,7 @@ void roach_detach_fall_exec(u8 *arg0) {
         *(s32 *)(arg0 + 0x28) = m1.t[0];
         *(s32 *)(arg0 + 0x2C) = m1.t[1];
         *(s32 *)(arg0 + 0x30) = m1.t[2];
-        ang = actor_atan2_xz(D_800c76b0.f19AAA, D_800c76b0.f19AB2, *(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32));
+        ang = actor_atan2_xz(g_game_state.f19AAA, g_game_state.f19AB2, *(s16 *)(arg0 + 0x2A), *(s16 *)(arg0 + 0x32));
         *(s16 *)(arg0 + 0x1E0) = 0x32;
         *(s16 *)(arg0 + 0x1E4) = 0;
         camutil_rotate_vec_y(ang, arg0 + 0x1E0, arg0 + 0x1E0);
@@ -887,8 +887,8 @@ void roach_detach_fall_exec(u8 *arg0) {
             gte_rot_matrix_yxz(arg0 + 0x1D8, *(void **)(arg0 + 0x70));
         }
         flr = sca_query_floor_ceil_y(arg0 + 0x28, 1, 0x400, 0);
-        if (D_80112710 < flr) {
-            flr = D_80112710;
+        if (g_sca_query_ceil_y < flr) {
+            flr = g_sca_query_ceil_y;
         }
         if (*(s32 *)(arg0 + 0x2C) >= flr) {
             sndmgr_queue_actor_sfx(1, arg0);
@@ -897,7 +897,7 @@ void roach_detach_fall_exec(u8 *arg0) {
             *(s32 *)(parts + 0x2F0) = 0;
             *(s32 *)(parts + 0x468) = 0;
             *(u16 *)(arg0 + 0x2BA) &= 0xFFFE;
-            ovl21_D_80163b00 &= ~(1 << *(u8 *)(arg0 + 0x2C2));
+            g_roach_latch_slot_mask &= ~(1 << *(u8 *)(arg0 + 0x2C2));
             *(s32 *)(arg0 + 4) = 0x01000000;
         }
         break;
@@ -919,7 +919,7 @@ s32 roach_die(s32 arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (5))) = 0xFFU;
         roach_select_death_type(arg0);
     }
-    return ((s32 (*)(s32, s32, s32)) (&ovl21_D_80163934)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
+    return ((s32 (*)(s32, s32, s32)) (&k_roach_death_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
 }
 
 void roach_event_noop(void) {
@@ -934,7 +934,7 @@ void roach_die_fall(Work_u17 *arg0) {
     extern s32 em_util_step_anim_primary(Work_u17 *, s32, s32, s32);
     extern void gte_rot_matrix_yxz(s16 *, void *);
     extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
-    extern U32_16 D_80112710;
+    extern U32_16 g_sca_query_ceil_y;
 
     Parts_u17 *parts = arg0->f234;
     s32 diff;
@@ -962,8 +962,8 @@ void roach_die_fall(Work_u17 *arg0) {
             gte_rot_matrix_yxz(&arg0->f1D8, arg0->f70);
         }
         y = sca_query_floor_ceil_y(&arg0->f28, 1, 0x400, 0);
-        if (D_80112710.w < y) {
-            y = D_80112710.w;
+        if (g_sca_query_ceil_y.w < y) {
+            y = g_sca_query_ceil_y.w;
         }
         if (y >= -0x1C1F && arg0->f2C >= y) {
             arg0->f2C = y;
@@ -991,7 +991,7 @@ void roach_die_stomp(void *arg0) {
     extern s32 em_util_step_anim_primary();
     extern s32 esp_spawn_basic();
     extern f32 sndmgr_queue_actor_sfx();
-    extern s32 D_800e9028;
+    extern s32 k_gte_identity_mtx;
 
     u16 sp10[3];
     u8 temp_v1;
@@ -1007,7 +1007,7 @@ void roach_die_stomp(void *arg0) {
         sp10[2] = (*(u16 *)((s8 *)(arg0) + (0x32)));
         (*(s32 *)((s8 *)(temp_s1) + (0x2F0))) = 1;
         (*(s32 *)((s8 *)(temp_s1) + (0x468))) = 1;
-        esp_spawn_basic(0x100C00, 0, &D_800e9028, sp10);
+        esp_spawn_basic(0x100C00, 0, &k_gte_identity_mtx, sp10);
         (*(u8 *)((s8 *)(arg0) + (6))) += 1;
     case 1:
         (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
@@ -1017,10 +1017,10 @@ void roach_die_stomp(void *arg0) {
 }
 
 void roach_player_grab_update(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
-    s32 idx = (D_800c76b0.f19A88 == 0xF);
-    ovl21_D_801638e4[idx](arg0, arg1, arg2, arg3);
+    s32 idx = (g_game_state.f19A88 == 0xF);
+    k_roach_pl_grab_tbl[idx](arg0, arg1, arg2, arg3);
 }
 
 void roach_player_shake_default(void *arg0, s32 arg1, s32 arg2) {
@@ -1090,7 +1090,7 @@ void roach_snap_to_pipe(void *arg0) {
 
 u32 roach_alloc_latch_slot(void) {
     extern s32 actor_rand_u8();
-    extern u32 ovl21_D_80163b00;
+    extern u32 g_roach_latch_slot_mask;
 
     u32 i;
     u32 r;
@@ -1099,15 +1099,15 @@ u32 roach_alloc_latch_slot(void) {
     for (i = 0; i < 0x20U; i++) {
         r = (u32)(actor_rand_u8() & 0xFF) >> 3;
         mask = 1U << r;
-        if (!(ovl21_D_80163b00 & mask)) {
-            ovl21_D_80163b00 |= mask;
+        if (!(g_roach_latch_slot_mask & mask)) {
+            g_roach_latch_slot_mask |= mask;
             return r;
         }
     }
     mask = 1;
     for (r = 0; r < 0x20U; r++) {
-        if (!(ovl21_D_80163b00 & mask)) {
-            ovl21_D_80163b00 |= r;
+        if (!(g_roach_latch_slot_mask & mask)) {
+            g_roach_latch_slot_mask |= r;
             return r;
         }
         mask <<= 1;
@@ -1165,11 +1165,11 @@ void roach_spawn_esp(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void roach_update_part_flags(void *arg0, void *arg1) {
-    extern S_800c76b0_u26 D_800c76b0;
+    extern S_800c76b0_u26 g_game_state;
 
     u16 rot;
 
-    if (D_800c76b0.unk21962 & 8) {
+    if (g_game_state.unk21962 & 8) {
         (*(s32 *)(arg1)) |= 0x4A;
     } else {
         (*(s32 *)(arg1)) = 0;

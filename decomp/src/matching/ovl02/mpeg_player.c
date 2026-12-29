@@ -29,30 +29,30 @@ typedef struct {
     u8 padAC[0x66];
 } MovieEntry;
 
-extern s32 D_80000300;
-extern Copy80 D_80012c30;
-extern Copy80 D_800134f0;
-extern Copy80 D_801129c8;
-extern Copy80 D_80112978;
-extern volatile s32 D_801344b0;
-extern s32 D_8010b6d0;
-extern volatile s32 D_80012820;
-extern s32 D_800c56f4;
-extern GState D_800c76b0;
-extern s32 D_800e9254;
-extern s32 D_8010b6f8;
-extern s32 D_801344c0;
-extern s32 ovl02_D_80184b30[];
-extern volatile u8 ovl02_D_80184b38;
-extern volatile s32 ovl02_D_80185470;
-extern volatile s32 ovl02_D_80185474;
-extern volatile s32 ovl02_D_80185478;
-extern volatile s32 ovl02_D_8018547c;
-extern volatile s32 ovl02_D_80185480;
-extern volatile s32 ovl02_D_80185484;
-extern volatile s32 ovl02_D_80185488;
-extern s32 ovl02_D_8018548c;
-extern volatile s32 ovl02_D_80185490[2];
+extern s32 g_os_tv_type;
+extern Copy80 k_vi_mode_ntsc_lpn2;
+extern Copy80 k_vi_mode_mpal_lpn2;
+extern Copy80 g_n64_sched_vi_mode_pending;
+extern Copy80 g_n64_sched_vi_mode_active;
+extern volatile s32 g_fmvplay_movie_idx;
+extern s32 g_pad_ring_mgr;
+extern volatile s32 g_z104_heap_base;
+extern s32 g_gfx_cur_fb_idx;
+extern GState g_game_state;
+extern s32 g_mpeg_last_fb_addr;
+extern s32 g_gfx_bg_zbuf_scratch_addr;
+extern s32 g_fmvplay_display_mode;
+extern s32 g_mpeg_fb_addrs[];
+extern volatile u8 g_mpeg_fb_idx;
+extern volatile s32 g_mpeg_clip_segment_idx;
+extern volatile s32 g_mpeg_speech_cue_idx;
+extern volatile s32 g_mpeg_bgm_cue_idx;
+extern volatile s32 g_mpeg_skip_requested;
+extern volatile s32 g_mpeg_cur_speech_handle;
+extern volatile s32 g_mpeg_prev_speech_handle;
+extern volatile s32 g_mpeg_cur_bgm_handle;
+extern s32 g_mpeg_saved_video_mode;
+extern volatile s32 g_mpeg_fb_pillarbox_cleared[2];
 
 extern void osViSetMode();
 extern s32 osViSetSpecialFeatures();
@@ -71,10 +71,10 @@ void mpeg_setup_vi_mode(s32 arg0, s32 arg1) {
     Copy80 mode;
     Copy80 *src;
 
-    if (D_80000300 == 2) {
-        src = &D_800134f0;
+    if (g_os_tv_type == 2) {
+        src = &k_vi_mode_mpal_lpn2;
     } else {
-        src = &D_80012c30;
+        src = &k_vi_mode_ntsc_lpn2;
     }
     mode = *src;
     mode.w[2] = 0x108;
@@ -86,15 +86,15 @@ void mpeg_setup_vi_mode(s32 arg0, s32 arg1) {
     mode.w[7] = 0x6802F0;
     mode.w[12] = 0x7301AD;
     mode.w[17] = 0x7501AF;
-    D_801129c8 = mode;
+    g_n64_sched_vi_mode_pending = mode;
 }
 
 void mpeg_apply_vi_mode(void) {
-    extern S_80134510 D_80134510[];
+    extern S_80134510 k_fmvplay_movie_table[];
 
-    mpeg_setup_vi_mode(D_80134510[D_801344b0].f8, D_80134510[D_801344b0].fA);
-    D_80112978 = D_801129c8;
-    osViSetMode(&D_80112978);
+    mpeg_setup_vi_mode(k_fmvplay_movie_table[g_fmvplay_movie_idx].f8, k_fmvplay_movie_table[g_fmvplay_movie_idx].fA);
+    g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
+    osViSetMode(&g_n64_sched_vi_mode_active);
     osViSetSpecialFeatures(2);
     osViSetSpecialFeatures(8);
     osViSetSpecialFeatures(0x20);
@@ -102,13 +102,13 @@ void mpeg_apply_vi_mode(void) {
 }
 
 void mpeg_init_pad_handle(void) {
-    extern s32 ovl02_D_80185498;
+    extern s32 g_mpeg_pad_ring_buf;
 
-    *(s32 *)((s32)&ovl02_D_80185498) = pad_ring_get_port(D_8010b6d0, 0);
+    *(s32 *)((s32)&g_mpeg_pad_ring_buf) = pad_ring_get_port(g_pad_ring_mgr, 0);
 }
 
 u32 mpeg_check_skip_button(void) {
-    extern RingBuf **ovl02_D_80185498;
+    extern RingBuf **g_mpeg_pad_ring_buf;
 
     RingBuf *rb;
     u32 t1, t0, a3, v0, a1, a0;
@@ -116,8 +116,8 @@ u32 mpeg_check_skip_button(void) {
     u16 *v1;
     u32 mask;
 
-    pad_ring_poll_all(D_8010b6d0);
-    rb = *ovl02_D_80185498;
+    pad_ring_poll_all(g_pad_ring_mgr);
+    rb = *g_mpeg_pad_ring_buf;
     t1 = rb->tail;
     t0 = rb->head;
     mask = 0x1000;
@@ -154,59 +154,59 @@ u32 mpeg_check_skip_button(void) {
 }
 
 void mpeg_play_movie(void) {
-    extern MovieEntry D_80134510[];
+    extern MovieEntry k_fmvplay_movie_table[];
 
     s32 flag;
     s32 mode;
     s32 cont;
 
-    ovl02_D_8018548c = gfx_get_video_mode_idx();
-    ovl02_D_80185490[1] = 0;
-    ovl02_D_80185490[0] = 0;
-    D_80012820 = D_8010b6f8;
-    ovl02_D_80185470 = 0;
-    ovl02_D_80185474 = 0;
-    ovl02_D_80185478 = 0;
-    ovl02_D_80185480 = -1;
-    ovl02_D_80185484 = -1;
-    ovl02_D_80185488 = -1;
-    ovl02_D_80184b38 = (D_800c56f4 != 0);
+    g_mpeg_saved_video_mode = gfx_get_video_mode_idx();
+    g_mpeg_fb_pillarbox_cleared[1] = 0;
+    g_mpeg_fb_pillarbox_cleared[0] = 0;
+    g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
+    g_mpeg_clip_segment_idx = 0;
+    g_mpeg_speech_cue_idx = 0;
+    g_mpeg_bgm_cue_idx = 0;
+    g_mpeg_cur_speech_handle = -1;
+    g_mpeg_prev_speech_handle = -1;
+    g_mpeg_cur_bgm_handle = -1;
+    g_mpeg_fb_idx = (g_gfx_cur_fb_idx != 0);
     mpeg_init_pad_handle();
     fmvplay_init_display_state();
-    D_800c76b0.f19A3C |= 0x8000;
+    g_game_state.f19A3C |= 0x8000;
     do {
         flag = 0;
-        if (D_80134510[D_801344b0].f0C[ovl02_D_80185470] == -1 ||
-            rom_archive_get_unpacked_size(D_80134510[D_801344b0].f0C[ovl02_D_80185470]) == 0) {
+        if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] == -1 ||
+            rom_archive_get_unpacked_size(k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx]) == 0) {
             flag = 1;
         }
         if (flag != 0) {
             s32 idx;
-            D_80134510[D_801344b0].f0C[ovl02_D_80185470] = 0x9AF;
-            idx = ovl02_D_80185470;
-            D_80134510[D_801344b0].f84[idx] = 0x10;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] = 0x9AF;
+            idx = g_mpeg_clip_segment_idx;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].f84[idx] = 0x10;
         }
-        mpeg_clip_open(D_80134510[D_801344b0].f0C[ovl02_D_80185470]);
-        if (ovl02_D_80185470 == 0) {
+        mpeg_clip_open(k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx]);
+        if (g_mpeg_clip_segment_idx == 0) {
             mode = 1;
         } else {
             s32 last = 0;
-            if (D_80134510[D_801344b0].f0C[ovl02_D_80185470 + 1] == -1 ||
-                ovl02_D_80185470 + 1 == 0x28) {
+            if (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx + 1] == -1 ||
+                g_mpeg_clip_segment_idx + 1 == 0x28) {
                 last = 1;
             }
             mode = last ? 4 : 2;
         }
-        mpeg_decode_clip_loop(mode, D_80134510[D_801344b0].f84[ovl02_D_80185470], D_80134510[D_801344b0].f5C[ovl02_D_80185470]);
-        ovl02_D_80185470++;
+        mpeg_decode_clip_loop(mode, k_fmvplay_movie_table[g_fmvplay_movie_idx].f84[g_mpeg_clip_segment_idx], k_fmvplay_movie_table[g_fmvplay_movie_idx].f5C[g_mpeg_clip_segment_idx]);
+        g_mpeg_clip_segment_idx++;
         cont = 0;
-        if (ovl02_D_8018547c == 0) {
-            cont = (D_80134510[D_801344b0].f0C[ovl02_D_80185470] != -1);
+        if (g_mpeg_skip_requested == 0) {
+            cont = (k_fmvplay_movie_table[g_fmvplay_movie_idx].f0C[g_mpeg_clip_segment_idx] != -1);
         }
     } while (cont != 0);
     mpeg_audio_stop_all();
-    D_800e9254 = ovl02_D_80184b30[ovl02_D_80184b38];
+    g_mpeg_last_fb_addr = g_mpeg_fb_addrs[g_mpeg_fb_idx];
     fmvplay_finish_movie();
-    gfx_apply_video_mode_entry(ovl02_D_8018548c);
-    D_801344c0 = 4;
+    gfx_apply_video_mode_entry(g_mpeg_saved_video_mode);
+    g_fmvplay_display_mode = 4;
 }

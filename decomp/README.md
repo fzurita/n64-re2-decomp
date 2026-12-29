@@ -35,5 +35,5 @@ python3 tools/progress_report.py   # Print matched C function & byte breakdown
 | `linker/` | Per-segment linker scripts (`seg_*.ld`) and `symbol_addrs.ld` (`PROVIDE(...)`) |
 | `config/` | Pure-metadata build manifests (`segments.json`, `functions.json`, `tu_map.json`, `hard_functions.json`, `rom_extract_manifest.json`) |
 | `tools/` | `extract_assets.py`, `pack_rom.py`, `z104_compress.c`, vendored `zlib104/`, `gen_build.py`, `sn64_cc_wrap.py`, `promote_tus.py`, `merge_tus.py`, `consolidate_tus.py`, `asm_hygiene_check.py`, `check_all_dw.py`, `progress_report.py`, `matching_kit/` |
-| `docs/` | `MATCHING_TRICKS.md` (GCC 2.8.1 / 2.95.1 / KMC Pure-C matching levers incl. RE2-1..RE2-5), `OVERLAY_MAP.md` (load slots & dual-slot enemy overlay architecture) |
+| `docs/` | `MATCHING_TRICKS.md` (GCC 2.8.1 / 2.95.1 / KMC Pure-C matching levers incl. RE2-1..RE2-5), `OVERLAY_MAP.md` (load slots & dual-slot enemy overlay architecture), `POST_MATCH_CLEANUP_PLAYBOOK.md` (Waves 0–4 post-100%-matching cleanup pipeline for N64 decomps) |
 | `extracted/`, `build/` | *(gitignored)* Populated at build time from the user's retail `.z64` |

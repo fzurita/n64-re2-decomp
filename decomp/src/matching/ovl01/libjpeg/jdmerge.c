@@ -50,11 +50,11 @@ typedef my_upsampler * my_upsample_ptr;
 #define ONE_HALF	((INT32) 1 << (SCALEBITS-1))
 #define FIX(x)		((INT32) ((x) * (1L<<SCALEBITS) + 0.5))
 
-extern s32 D_800e9260;
-extern s32 D_800e9264[256];
-extern s32 D_800e9664[256];
-extern s32 D_800e9a64[256];
-extern s32 D_800e9e64[256];
+extern s32 g_jpeg_ycc_tables_inited;
+extern s32 g_jpeg_cr_r_table[256];
+extern s32 g_jpeg_cb_b_table[256];
+extern s32 g_jpeg_cr_g_table[256];
+extern s32 g_jpeg_cb_g_table[256];
 
 
 /*
@@ -69,11 +69,11 @@ start_pass_merged_upsample (j_decompress_ptr cinfo)
 
   upsample->spare_full = FALSE;
   upsample->rows_to_go = cinfo->output_height;
-  upsample->Cr_r_tab = D_800e9264;
-  upsample->Cb_b_tab = D_800e9664;
-  upsample->Cr_g_tab = D_800e9a64;
-  upsample->Cb_g_tab = D_800e9e64;
-  if (D_800e9260 == 0) {
+  upsample->Cr_r_tab = g_jpeg_cr_r_table;
+  upsample->Cb_b_tab = g_jpeg_cb_b_table;
+  upsample->Cr_g_tab = g_jpeg_cr_g_table;
+  upsample->Cb_g_tab = g_jpeg_cb_g_table;
+  if (g_jpeg_ycc_tables_inited == 0) {
     for (i = 0; i <= MAXJSAMPLE; i++) {
       x2 = 2 * i - MAXJSAMPLE;
       upsample->Cr_r_tab[i] = (FIX(1.40200 / 2) * x2 + ONE_HALF) >> SCALEBITS;
@@ -81,7 +81,7 @@ start_pass_merged_upsample (j_decompress_ptr cinfo)
       upsample->Cr_g_tab[i] = (-FIX(0.71414 / 2)) * x2;
       upsample->Cb_g_tab[i] = (-FIX(0.34414 / 2)) * x2 + ONE_HALF;
     }
-    D_800e9260 = 1;
+    g_jpeg_ycc_tables_inited = 1;
   }
 }
 

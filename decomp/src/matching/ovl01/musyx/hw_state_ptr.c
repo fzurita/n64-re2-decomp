@@ -12,7 +12,7 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-extern s32 D_80135cd4;
+extern s32 g_msx_hw_state_block;
 s32 *msx_hw_get_state_ptr(void) {
-    return &D_80135cd4;
+    return &g_msx_hw_state_block;
 }

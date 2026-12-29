@@ -462,19 +462,19 @@ typedef struct {
     u8 f19CEF;
 } S_c76b0_u24;
 
-extern void (*ovl11_D_8016e150[])(Enemy *, s32, s32);
-extern Arr8 ovl11_D_8016dcfc;
-extern u16 ovl11_D_8016df90[];
-extern u16 ovl11_D_8016dfb0[];
-extern s32 ovl11_D_8016e174;
-extern void (*ovl11_D_8016e1ac[])(void *);
-extern void (*ovl11_D_8016e1ec[])(void *, s32, s32);
-extern void (*ovl11_D_8016e22c[])(void *);
-extern void (*ovl11_D_8016e238[])(void *, s32, s32);
-extern u16 ovl11_D_8016e244[];
-extern u32 D_800e1134;
-extern const Tbl8 ovl11_D_8016dd04;
-extern const Tbl8 ovl11_D_8016dd0c;
+extern void (*k_zombie_main_state_tbl[])(Enemy *, s32, s32);
+extern Arr8 k_zombie_init_gait_tbl;
+extern u16 k_zombie_hp_normal_tbl[];
+extern u16 k_zombie_hp_easy_tbl[];
+extern s32 k_zombie_ai_mode_tbl;
+extern void (*k_zombie_stand_think_tbl[])(void *);
+extern void (*k_zombie_stand_action_tbl[])(void *, s32, s32);
+extern void (*k_zombie_crawl_think_tbl[])(void *);
+extern void (*k_zombie_crawl_action_tbl[])(void *, s32, s32);
+extern u16 k_zombie_walk_sway_tbl[];
+extern u32 g_player_state_word;
+extern const Tbl8 k_zombie_grab_anim_tbl;
+extern const Tbl8 k_zombie_grab_bite_anim_tbl;
 
 extern void actor_trigger_anim_sfx(Enemy *);
 extern void ik_update_head_yaw_only(Enemy *, s32);
@@ -503,24 +503,24 @@ extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern s32 pl_apply_damage(u8, s32);
 
 void zombie_update(Enemy *arg0) {
-    extern S_c76b0 D_800c76b0;
-    extern s32 D_800e1130;
-    extern PosBox D_800e1158;
+    extern S_c76b0 g_game_state;
+    extern s32 g_player_actor;
+    extern PosBox g_player_pos;
 
     s32 pad[2];
-    PosBox *tgt = &D_800e1158;
+    PosBox *tgt = &g_player_pos;
 
-    if (D_800c76b0.f19A5C & 0x10000000) {
+    if (g_game_state.f19A5C & 0x10000000) {
         if ((arg0->f290 & 0xC0000000) == 0x40000000) {
-            tgt = (PosBox *)(D_800c76b0.f19D3C + 0x28);
+            tgt = (PosBox *)(g_game_state.f19D3C + 0x28);
         }
         if ((u8)blk_path_find_zone_at_pos(tgt->f02, tgt->f0A) == 0xFF) {
-            tgt = &D_800e1158;
+            tgt = &g_player_pos;
         }
     }
 
     blk_path_update_enemy_route(arg0, tgt, arg0->f2D1, 0);
-    if (D_800c76b0.f19A60 & 0x20000000) {
+    if (g_game_state.f19A60 & 0x20000000) {
         return;
     }
 
@@ -531,12 +531,12 @@ void zombie_update(Enemy *arg0) {
     if ((arg0->f00 & 0x0C000000) == 0x04000000) {
         u16 w;
         arg0->f00 |= 0x04000000;
-        w = D_800c76b0.f19C2A & 0xFFF;
+        w = g_game_state.f19C2A & 0xFFF;
         if (w != 0xE && w != 0x12) {
-            if ((D_800c76b0.f19C70 & 0x8000) && (D_800c76b0.f19AAC - 0x5DC < arg0->f2C)) {
+            if ((g_game_state.f19C70 & 0x8000) && (g_game_state.f19AAC - 0x5DC < arg0->f2C)) {
                 arg0->f00 &= ~0x04000000;
             }
-            if ((D_800c76b0.f19C70 & 0x4000) && (D_800c76b0.f19AAC - 0x3E8 < arg0->f2C)) {
+            if ((g_game_state.f19C70 & 0x4000) && (g_game_state.f19AAC - 0x3E8 < arg0->f2C)) {
                 arg0->f00 &= ~0x04000000;
             }
         }
@@ -553,13 +553,13 @@ void zombie_update(Enemy *arg0) {
     }
     if (arg0->f2CC != 0) {
         arg0->f2CC--;
-        D_800c76b0.f19A78 |= 0x100;
+        g_game_state.f19A78 |= 0x100;
     }
 
-    ovl11_D_8016e150[arg0->st.b.f04](arg0, arg0->f21C, arg0->f220);
+    k_zombie_main_state_tbl[arg0->st.b.f04](arg0, arg0->f21C, arg0->f220);
     zombie_update_severed_arm(arg0);
 
-    arg0->f250 = &D_800e1130;
+    arg0->f250 = &g_player_actor;
     arg0->f2D2++;
     arg0->f25C &= ~2;
     if ((arg0->f1AA & 0x4000) || (arg0->f2B6 & 0x200)) {
@@ -569,7 +569,7 @@ void zombie_update(Enemy *arg0) {
     ik_update_head_yaw_only(arg0, arg0->f66);
     zombie_update_crawl_blood(arg0, arg0->f21C, arg0->f220);
 
-    if (arg0->f1A8 != 0 && D_800c76b0.f19C72 >= 0) {
+    if (arg0->f1A8 != 0 && g_game_state.f19C72 >= 0) {
         if (arg0->f234->f50 - 0x1F4 < arg0->f1A8 && (arg0->f1E9 & 0xF) == 1 && arg0->f1E0 >= 0xB) {
             zombie_spawn_water_splash(arg0);
         }
@@ -591,10 +591,10 @@ void zombie_update(Enemy *arg0) {
 void zombie_init(Work11 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(Work11 *, s32, s32, s32);
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
     s32 pad_sp[2];
-    Arr8 tbl = ovl11_D_8016dcfc;
+    Arr8 tbl = k_zombie_init_gait_tbl;
     s32 var_s3;
     Part11 *p;
 
@@ -603,11 +603,11 @@ void zombie_init(Work11 *arg0, s32 arg1, s32 arg2) {
     arg0->f268 = 0;
     arg0->f264 = 0;
     arg0->f26F = 0;
-    arg0->f1F2 = ovl11_D_8016df90[((actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 0xF];
-    if (D_800c76b0.f19A3C & 0x20) {
-        arg0->f1F2 = ovl11_D_8016dfb0[((actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 0xF];
+    arg0->f1F2 = k_zombie_hp_normal_tbl[((actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 0xF];
+    if (g_game_state.f19A3C & 0x20) {
+        arg0->f1F2 = k_zombie_hp_easy_tbl[((actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 0xF];
     }
-    if (!(D_800c76b0.f19A3C & 0x20) && D_800c76b0.f19A76 < 4) {
+    if (!(g_game_state.f19A3C & 0x20) && g_game_state.f19A76 < 4) {
         arg0->f1F2 += 15;
     }
     p = &arg0->f234[8];
@@ -784,28 +784,28 @@ void zombie_init(Work11 *arg0, s32 arg1, s32 arg2) {
     }
     arg0->f234[15].f00 = 0;
     arg0->f234[16].f00 = 0;
-    D_800c76b0.f18298[arg0->f08 - 0x10] = (void *)zombie_pl_bite_dispatch;
-    D_800c76b0.f18398[arg0->f08 - 0x10] = (void *)zombie_pl_death_dispatch;
+    g_game_state.f18298[arg0->f08 - 0x10] = (void *)zombie_pl_bite_dispatch;
+    g_game_state.f18398[arg0->f08 - 0x10] = (void *)zombie_pl_death_dispatch;
 }
 
 void zombie_ai_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&ovl11_D_8016e174) + (((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F) * 4))))();
+    (*(s32 (**)())((((s32)&k_zombie_ai_mode_tbl) + (((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F) * 4))))();
 }
 
 void zombie_stand_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    ovl11_D_8016e1ac[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl11_D_8016e1ec[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_zombie_stand_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_zombie_stand_action_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void zombie_crawl_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    ovl11_D_8016e22c[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ovl11_D_8016e238[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_zombie_crawl_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_zombie_crawl_action_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void zombie_idle_check(Work_u5 *arg0) {
     extern s32 actor_calc_turn_step_xz(Work_u5 *, s32, s32, s32);
     extern s32 actor_rand_u8(void);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
     u32 dist;
     s32 r1;
@@ -813,16 +813,16 @@ void zombie_idle_check(Work_u5 *arg0) {
     s32 r2;
 
     dist = arg0->f28C;
-    r1 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    r2 = actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x320);
+    r1 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    r2 = actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x320);
     r1_b = r1;
     if (dist < 0x1388U && (s16)r1 == 0 && (arg0->f1F0 & 0x800)) {
         arg0->f04 = 0x01010000;
     }
-    if (dist < 0xBB8U && (s16)r2 != 0 && (D_800c76b0.f19A7A & 0x15) && (arg0->f1F0 & 0x800) && !(actor_rand_u8() & 1)) {
+    if (dist < 0xBB8U && (s16)r2 != 0 && (g_game_state.f19A7A & 0x15) && (arg0->f1F0 & 0x800) && !(actor_rand_u8() & 1)) {
         arg0->f04 = 0x010C0000;
     }
-    if (dist < 0x7D0U && r1_b != 0 && (arg0->f1F0 & 0x800) && (D_800c76b0.f19A7A & 0x17) && (actor_rand_u8() & 1)) {
+    if (dist < 0x7D0U && r1_b != 0 && (arg0->f1F0 & 0x800) && (g_game_state.f19A7A & 0x17) && (actor_rand_u8() & 1)) {
         arg0->f04 = 0x010C0000;
     }
 }
@@ -925,22 +925,22 @@ void zombie_walk_check(Work11_u8 *arg0) {
     extern s16 actor_calc_turn_step_xz(void *, s32, s32, s32);
     extern s32 actor_is_outside_yaw_cone(void *, void *, s16, s32);
     extern u32 actor_rand_u8(void);
-    extern GameState_u8 D_800c76b0;
-    extern s32 D_800e1158;
+    extern GameState_u8 g_game_state;
+    extern s32 g_player_pos;
 
     u32 dist = arg0->f28C;
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x400);
-    r2 = actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x200);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x514);
+    r1 = actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x400);
+    r2 = actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x200);
+    actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x514);
     if (arg0->f2DA == 0) {
         if ((arg0->f290 & 0xC0000000) && (arg0->f290 & 0x3FFFFFFF) < 0x7D0U && actor_calc_turn_step_yaw(arg0, arg0->f294, 0x100) == 0) {
             arg0->f04 = 0x010E0000;
             return;
         }
-        if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && arg0->f1A2 != D_800c76b0.s18000.f1C22 && D_800c76b0.s18000.f1CEF == 0) {
+        if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && arg0->f1A2 != g_game_state.s18000.f1C22 && g_game_state.s18000.f1CEF == 0) {
             arg0->f04 = 0x010E0000;
         }
     }
@@ -950,32 +950,32 @@ void zombie_walk_check(Work11_u8 *arg0) {
         }
     }
     if (dist < 0xDACU && r1 != 0) {
-        if ((D_800c76b0.s18000.f1A7A & 0x15) && !(actor_rand_u8() & 3)) {
+        if ((g_game_state.s18000.f1A7A & 0x15) && !(actor_rand_u8() & 3)) {
             arg0->f04 = 0x010C0000;
         }
     }
     if (dist < 0x9C4U && r1 != 0) {
-        if ((D_800c76b0.s18000.f1A7A & 0x17) && !(actor_rand_u8() & 1)) {
+        if ((g_game_state.s18000.f1A7A & 0x17) && !(actor_rand_u8() & 1)) {
             arg0->f04 = 0x010C0000;
         }
     }
-    if (D_800c76b0.s18000.f1A88 != 0xF) {
-        if (dist < 0x4B0U && !(D_800c76b0.s18000.f1CEF & 0x80)) {
-            if (arg0->f1A2 == D_800c76b0.s18000.f1C22) {
-                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, arg0->f66 + 0x100, 0x100) == 0) {
+    if (g_game_state.s18000.f1A88 != 0xF) {
+        if (dist < 0x4B0U && !(g_game_state.s18000.f1CEF & 0x80)) {
+            if (arg0->f1A2 == g_game_state.s18000.f1C22) {
+                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, arg0->f66 + 0x100, 0x100) == 0) {
                     arg0->f04 = 0x01030000;
-                    D_800c76b0.s18000.f1CEF |= 0x80;
+                    g_game_state.s18000.f1CEF |= 0x80;
                 }
-                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, arg0->f66 - 0x100, 0x100) == 0) {
+                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, arg0->f66 - 0x100, 0x100) == 0) {
                     arg0->f04 = 0x01030000;
-                    D_800c76b0.s18000.f1CEF |= 0x80;
+                    g_game_state.s18000.f1CEF |= 0x80;
                 }
             }
         }
-    } else if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && D_800c76b0.s18000.f1CEF == 0) {
+    } else if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && g_game_state.s18000.f1CEF == 0) {
         arg0->f04 = 0x010E0000;
     }
-    if (D_800c76b0.s18000.f1C72 == -0x8000 && r2 == 0 && dist < 0x3E8U) {
+    if (g_game_state.s18000.f1C72 == -0x8000 && r2 == 0 && dist < 0x3E8U) {
         arg0->f04 = 0x01080600;
         arg0->f1AA |= 0x4000;
     }
@@ -990,7 +990,7 @@ void zombie_walk_update(Work_u9 *arg0) {
     extern void sndmgr_queue_actor_sfx(s32, Work_u9 *);
     extern void skelanim_step_euler_keyframe(Work_u9 *, s32, s32, s32);
     extern void skelanim_advance_frame_only(Work_u9 *, s32);
-    extern GameState_u9 D_800c76b0;
+    extern GameState_u9 g_game_state;
 
     s16 rot;
 
@@ -999,7 +999,7 @@ void zombie_walk_update(Work_u9 *arg0) {
         arg0->f06 = 1;
         arg0->f1E8.w = (arg0->f2B4 << 0x18) + 0xF00;
         arg0->f207 = (actor_rand_u8() & 0xF) * 2;
-        arg0->f1F4 = (actor_rand_u8() & 0xFF) + (ovl11_D_8016e244[arg0->f207] & 0x7FFF);
+        arg0->f1F4 = (actor_rand_u8() & 0xFF) + (k_zombie_walk_sway_tbl[arg0->f207] & 0x7FFF);
         arg0->f206 = (actor_rand_u8() & 0x1F) + 0x1E;
         actor_extract_anim_root_delta(arg0, arg0->f1A4, arg0->f218, 0);
         arg0->f1E8.b.b1 = actor_rand_u8() & 0x1F;
@@ -1010,11 +1010,11 @@ void zombie_walk_update(Work_u9 *arg0) {
             if (++arg0->f207 >= 0x20) {
                 arg0->f207 = 0;
             }
-            arg0->f1F4 = (actor_rand_u8() & 0x1F) + (ovl11_D_8016e244[arg0->f207] & 0x7FFF);
+            arg0->f1F4 = (actor_rand_u8() & 0x1F) + (k_zombie_walk_sway_tbl[arg0->f207] & 0x7FFF);
             arg0->f66 = (s16)(arg0->f66 - 0x10) + ((s32)(actor_rand_u8() & 1) << 5);
         }
         if (arg0->f28C >= 0x1389U) {
-            rot = 8 - ((ovl11_D_8016e244[arg0->f207] >> 0xF) * 0x10);
+            rot = 8 - ((k_zombie_walk_sway_tbl[arg0->f207] >> 0xF) * 0x10);
         } else {
             rot = 8;
         }
@@ -1071,13 +1071,13 @@ void zombie_walk_update(Work_u9 *arg0) {
             }
         }
         if (arg0->f28C < 0x7D0U) {
-            if (actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x200) == 0 &&
-                !(D_800c76b0.s18000.f1CEF & 0x80)) {
+            if (actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x200) == 0 &&
+                !(g_game_state.s18000.f1CEF & 0x80)) {
                 *(s32 *)&arg0->f04 = 0x01020000;
             }
         }
-        if ((D_800c76b0.s18000.f1A7A & 4) && arg0->f28C < 0x9C4U) {
-            if (actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x52C) == 0) {
+        if ((g_game_state.s18000.f1A7A & 4) && arg0->f28C < 0x9C4U) {
+            if (actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x52C) == 0) {
                 *(s32 *)&arg0->f04 = 0x01020000;
             }
         }
@@ -1089,22 +1089,22 @@ void zombie_lunge_walk_check(Work11_u10 *arg0) {
     extern s16 actor_calc_turn_step_xz(void *, s32, s32, s32);
     extern s32 actor_is_outside_yaw_cone(void *, void *, s16, s32);
     extern u32 actor_rand_u8(void);
-    extern GameState_u10 D_800c76b0;
-    extern s32 D_800e1158;
+    extern GameState_u10 g_game_state;
+    extern s32 g_player_pos;
 
     u32 dist = arg0->f28C;
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x400);
-    r2 = actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x200);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x514);
+    r1 = actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x400);
+    r2 = actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x200);
+    actor_calc_turn_step_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x514);
     if (arg0->f2DA == 0) {
         if ((arg0->f290 & 0xC0000000) && (arg0->f290 & 0x3FFFFFFF) < 0x7D0U && actor_calc_turn_step_yaw(arg0, arg0->f294, 0x100) == 0) {
             arg0->f04 = 0x010E0000;
             return;
         }
-        if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && arg0->f1A2 != D_800c76b0.s18000.f1C22 && D_800c76b0.s18000.f1CEF == 0) {
+        if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && arg0->f1A2 != g_game_state.s18000.f1C22 && g_game_state.s18000.f1CEF == 0) {
             arg0->f04 = 0x010E0000;
         }
     }
@@ -1114,27 +1114,27 @@ void zombie_lunge_walk_check(Work11_u10 *arg0) {
         }
     }
     if (dist < 0xBB8U && r1 != 0) {
-        if ((D_800c76b0.s18000.f1A7A & 0x17) && !(actor_rand_u8() & 1)) {
+        if ((g_game_state.s18000.f1A7A & 0x17) && !(actor_rand_u8() & 1)) {
             arg0->f04 = 0x010C0000;
         }
     }
-    if (D_800c76b0.s18000.f1A88 != 0xF) {
-        if (dist < 0x4B0U && !(D_800c76b0.s18000.f1CEF & 0x80)) {
-            if (arg0->f1A2 == D_800c76b0.s18000.f1C22) {
-                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, arg0->f66 + 0x100, 0x100) == 0) {
+    if (g_game_state.s18000.f1A88 != 0xF) {
+        if (dist < 0x4B0U && !(g_game_state.s18000.f1CEF & 0x80)) {
+            if (arg0->f1A2 == g_game_state.s18000.f1C22) {
+                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, arg0->f66 + 0x100, 0x100) == 0) {
                     arg0->f04 = 0x01030000;
-                    D_800c76b0.s18000.f1CEF |= 0x80;
+                    g_game_state.s18000.f1CEF |= 0x80;
                 }
-                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, arg0->f66 - 0x100, 0x100) == 0) {
+                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, arg0->f66 - 0x100, 0x100) == 0) {
                     arg0->f04 = 0x01030000;
-                    D_800c76b0.s18000.f1CEF |= 0x80;
+                    g_game_state.s18000.f1CEF |= 0x80;
                 }
             }
         }
-    } else if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && D_800c76b0.s18000.f1CEF == 0) {
+    } else if (arg0->f2DA == 0 && r2 == 0 && dist < 0x7D0U && g_game_state.s18000.f1CEF == 0) {
         arg0->f04 = 0x010E0000;
     }
-    if (D_800c76b0.s18000.f1C72 == -0x8000 && r2 == 0 && dist < 0x3E8U) {
+    if (g_game_state.s18000.f1C72 == -0x8000 && r2 == 0 && dist < 0x3E8U) {
         arg0->f04 = 0x01080600;
         arg0->f1AA |= 0x4000;
     }
@@ -1149,7 +1149,7 @@ void zombie_lunge_walk_update(u8 *arg0) {
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
     extern s32 skelanim_advance_frame_only();
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     switch (*(u8 *)(arg0 + 6)) {
     case 0:
@@ -1203,10 +1203,10 @@ void zombie_lunge_walk_update(u8 *arg0) {
                 *(u16 *)(arg0 + 0x66) -= r;
             }
         }
-        if ((--*(s16 *)(arg0 + 0x1F4) == -1) || (D_800c76b0.f19CEF & 0x80)) {
+        if ((--*(s16 *)(arg0 + 0x1F4) == -1) || (g_game_state.f19CEF & 0x80)) {
             *(s32 *)(arg0 + 4) = 0x01010000;
         }
-        if ((*(u32 *)(arg0 + 0x28C) > 0x1388U) || (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400) != 0)) {
+        if ((*(u32 *)(arg0 + 0x28C) > 0x1388U) || (actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400) != 0)) {
             if (*(s16 *)(arg0 + 0x1F4) < 0x78) {
                 *(s32 *)(arg0 + 4) = 0x01010000;
             }
@@ -1229,13 +1229,13 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s32, void *, void *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GameState_u13 D_800c76b0;
-    extern StructE1130 D_800e1130;
+    extern GameState_u13 g_game_state;
+    extern StructE1130 g_player_actor;
 
-    Tbl8 tbl1 = ovl11_D_8016dd04;
+    Tbl8 tbl1 = k_zombie_grab_anim_tbl;
     SVECTOR sv;
     s32 pad[8];
-    Tbl8 tbl2 = ovl11_D_8016dd0c;
+    Tbl8 tbl2 = k_zombie_grab_bite_anim_tbl;
     s32 idx;
 
     idx = *(u16 *)(arg0 + 0x1AA) & 1;
@@ -1247,19 +1247,19 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
     case 0:
         *(s32 *)(arg0 + 0x1E8) = (tbl1.v[idx][0] << 24) + 0xF00;
         *(u8 *)(arg0 + 6) = 1;
-        actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x800);
-        D_800c76b0.s18000.f1CD0 = arg0;
-        actor_sync_grapple_origin(&D_800e1130, arg1, arg2, 0);
-        D_800e1134 = (actor_same_facing_hemi(arg0, &D_800e1130) << 16) | 0x05000000;
+        actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x800);
+        g_game_state.s18000.f1CD0 = arg0;
+        actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
+        g_player_state_word = (actor_same_facing_hemi(arg0, &g_player_actor) << 16) | 0x05000000;
         if (idx & 1) {
-            D_800c76b0.s18000.f1A85 += 2;
+            g_game_state.s18000.f1A85 += 2;
         }
-        D_800c76b0.s18000.f1CA4 = *(void **)(arg0 + 0x224);
-        D_800c76b0.s18000.f1CA8 = *(void **)(arg0 + 0x228);
-        D_800c76b0.s18000.f1CEF |= 0x80;
+        g_game_state.s18000.f1CA4 = *(void **)(arg0 + 0x224);
+        g_game_state.s18000.f1CA8 = *(void **)(arg0 + 0x228);
+        g_game_state.s18000.f1CEF |= 0x80;
         *(u8 *)(arg0 + 0x26F) = 0xF;
         *(u32 *)(arg0) |= 0x1000;
-        D_800c76b0.s18000.f1A80 |= 0x1000;
+        g_game_state.s18000.f1A80 |= 0x1000;
         if (*(u8 *)(arg0 + 0x2D5) == 0) {
             sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? 0xA : 0xB, arg0);
             *(u8 *)(arg0 + 0x2D5) = 0x96;
@@ -1284,7 +1284,7 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
         }
         if (*(s16 *)(arg0 + 0x1F4) < 0) {
             *(u8 *)(arg0 + 6) = 4;
-            D_800c76b0.s18000.f1A86 = 4;
+            g_game_state.s18000.f1A86 = 4;
         }
         if (*(u8 *)(arg0 + 0x1E9) == tbl2.v[idx][0]) {
             s32 res;
@@ -1296,13 +1296,13 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
             res = pl_apply_damage(tbl2.v[idx][1], idx & 1);
             if (res & 1) {
                 *(u8 *)(arg0 + 6) = 4;
-                D_800c76b0.s18000.f1A86 = 4;
-                D_800c76b0.s18000.f1C86 = 1;
+                g_game_state.s18000.f1A86 = 4;
+                g_game_state.s18000.f1C86 = 1;
             }
             if (res & 2) {
                 *(u32 *)(arg0 + 4) = 0x01060000;
-                D_800e1130.f04 = (actor_same_facing_hemi(arg0, &D_800e1130) << 16) | 0x06000000;
-                D_800c76b0.s18000.f1A3C |= 0x100;
+                g_player_actor.f04 = (actor_same_facing_hemi(arg0, &g_player_actor) << 16) | 0x06000000;
+                g_game_state.s18000.f1A3C |= 0x100;
             }
         }
         break;
@@ -1314,10 +1314,10 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_large(4, 0xFA, 0xA);
         /* fallthrough */
     case 5:
-        if ((D_800c76b0.s20000.f1962 & 8) && !(*(u16 *)(arg0 + 0x2B6) & 0x60) && *(u8 *)(arg0 + 0x1E9) == 3 && !(idx & 1)) {
+        if ((g_game_state.s20000.f1962 & 8) && !(*(u16 *)(arg0 + 0x2B6) & 0x60) && *(u8 *)(arg0 + 0x1E9) == 3 && !(idx & 1)) {
             if (!(((s32)(actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 0xF)) {
                 *(s8 *)(arg0 + 0x2D8) = 1;
-                *(u8 *)(arg0 + 0x2D9) = actor_same_facing_hemi(arg0, &D_800e1130);
+                *(u8 *)(arg0 + 0x2D9) = actor_same_facing_hemi(arg0, &g_player_actor);
                 *(u8 *)(arg0 + 0x2D9) |= actor_rand_u8() & 2;
                 *(u16 *)(arg0 + 0x2B6) |= 0x40;
                 if (*(u8 *)(arg0 + 0x2D9) & 2) {
@@ -1328,12 +1328,12 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         *(u8 *)(arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (idx & 1) {
-            if ((!(D_800c76b0.s18000.f1A88 & 1) && D_800c76b0.s18000.f1A88 < 0xC) || D_800c76b0.s18000.f1A88 == 0xC || D_800c76b0.s18000.f1A88 == 0xD) {
+            if ((!(g_game_state.s18000.f1A88 & 1) && g_game_state.s18000.f1A88 < 0xC) || g_game_state.s18000.f1A88 == 0xC || g_game_state.s18000.f1A88 == 0xD) {
                 if (*(u8 *)(arg0 + 0x1E9) == 0x16) {
                     u8 *p = *(u8 **)(arg0 + 0x234);
                     u32 flags = *(u32 *)(p + 0xBC0);
                     u8 *part = p + 0xBC0;
-                    if (D_800c76b0.s20000.f1962 & 8) {
+                    if (g_game_state.s20000.f1962 & 8) {
                         flags |= 0x4A;
                     }
                     *(u32 *)(p + 0xBC0) = flags;
@@ -1354,7 +1354,7 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
                 }
             } else {
                 if (*(u8 *)(arg0 + 0x1E9) == 0x1B) {
-                    if (D_800c76b0.s20000.f1962 & 8) {
+                    if (g_game_state.s20000.f1962 & 8) {
                         *(u16 *)(arg0 + 0x2B6) |= 0x80;
                     }
                     sndmgr_queue_actor_sfx(8, arg0);
@@ -1411,7 +1411,7 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
             break;
         }
         if (*(u8 *)(arg0 + 0x1E9) >= 7 && *(u8 *)(arg0 + 0x1E9) < 0x19 && *(u8 *)(arg0 + 0xD) != 0xFF) {
-            u8 *e = D_800c76b0.s18000.f1D38[*(u8 *)(arg0 + 0xD)];
+            u8 *e = g_game_state.s18000.f1D38[*(u8 *)(arg0 + 0xD)];
             if ((*(u8 *)(e + 8) & 0x10) && *(s16 *)(e + 0x1F2) >= 0) {
                 u16 f = *(u16 *)(e + 0x1AA);
                 if (!(f & 1) && *(u8 *)(e + 0x26F) == 0 && !(*(u16 *)(e + 0x2B6) & 8) && !(f & 0x2000)) {
@@ -1431,23 +1431,23 @@ void zombie_grab_update(u8 *arg0, s32 arg1, s32 arg2) {
 void zombie_crawl_check(Work_u14 *arg0) {
     extern void actor_calc_turn_step_xz(void *, s32, s32, s32);
     extern s32 actor_is_outside_yaw_cone(void *, void *, s32, s32);
-    extern GlobalC76B0_u14 D_800c76b0;
-    extern s32 D_800e1158;
+    extern GlobalC76B0_u14 g_game_state;
+    extern s32 g_player_pos;
 
     u32 dist = arg0->f28C;
 
-    actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100);
+    actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100);
     if (dist < 1300) {
-        if (!(D_800c76b0.f19CEF & 0x80)) {
-            if (arg0->f1A2 == D_800c76b0.f19C22) {
-                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, (s16)(arg0->f66 + 0x100), 0x100) == 0) {
+        if (!(g_game_state.f19CEF & 0x80)) {
+            if (arg0->f1A2 == g_game_state.f19C22) {
+                if (!(arg0->f2B6 & 0x20) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, (s16)(arg0->f66 + 0x100), 0x100) == 0) {
                     arg0->f4 = 0x01010000;
-                    D_800c76b0.f19CEF |= 0x80;
+                    g_game_state.f19CEF |= 0x80;
                 }
-                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &D_800e1158, (s16)(arg0->f66 - 0x100), 0x100) == 0) {
+                if (!(arg0->f2B6 & 0x40) && actor_is_outside_yaw_cone(&arg0->f28, &g_player_pos, (s16)(arg0->f66 - 0x100), 0x100) == 0) {
                     arg0->f4 = 0x01010000;
-                    D_800c76b0.f19CEF |= 0x80;
+                    g_game_state.f19CEF |= 0x80;
                 }
             }
         }
@@ -1710,13 +1710,13 @@ void zombie_bite_release_update(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
     extern s32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     switch (*(u8 *)((s8 *)arg0 + 6)) {
     case 0:
         *(s32 *)((s8 *)arg0 + 0x1E8) = 0x18000F00;
         *(u8 *)((s8 *)arg0 + 6) = 1;
-        actor_sync_grapple_origin(&D_800e1130, arg1, arg2, 0);
+        actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? 10 : 11, arg0);
         *(u8 *)((s8 *)arg0 + 0x26F) |= 0x80;
     case 1:
@@ -1732,19 +1732,19 @@ void zombie_bite_release_update(void *arg0, s32 arg1, s32 arg2) {
 
 void zombie_crawl_ambush_check(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern S_c76b0_u24 D_800c76b0;
+    extern S_c76b0_u24 g_game_state;
 
     u32 temp_s2;
 
     temp_s2 = *(u32 *)((s8 *)arg0 + 0x28C);
-    actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x400);
-    if (((s16)actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x200) == 0)
+    actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x400);
+    if (((s16)actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x200) == 0)
         && (temp_s2 < 0x514U)
-        && !(D_800c76b0.f19CEF & 0x80)
+        && !(g_game_state.f19CEF & 0x80)
         && (*(u16 *)((s8 *)arg0 + 0x1F0) & 0x800)
-        && (*(u8 *)((s8 *)arg0 + 0x1A2) == D_800c76b0.f19C22)) {
+        && (*(u8 *)((s8 *)arg0 + 0x1A2) == g_game_state.f19C22)) {
         *(s32 *)((s8 *)arg0 + 4) = 0x01010000;
-        D_800c76b0.f19CEF |= 0x80;
+        g_game_state.f19CEF |= 0x80;
     }
 }
 

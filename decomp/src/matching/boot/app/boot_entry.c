@@ -7,12 +7,12 @@ typedef struct {
     u32 dst;
 } Entry0598;
 
-extern s32 D_800138a0[];
-extern s32 D_80018a80[];
-extern s32 D_80112a18;
-extern s32 D_80132110;
-extern s32 D_80136d90[];
-extern s32 D_8015b030[];
+extern s32 g_boot_bss_start[];
+extern s32 k_rsp_boot_ucode_start[];
+extern s32 g_n64_sched_si_poll_pending;
+extern s32 g_doortrans_active_flag;
+extern s32 g_shadow_mtx_pool[];
+extern s32 g_title_ovl_base[];
 
 extern void boot_set_cp0_sr_asm(s32);
 extern void osInitialize(void);
@@ -26,8 +26,8 @@ extern void rdram_start_init_thread(void);
 void boot_load_main_overlay(void);
 
 void boot_main(void) {
-    s32 *p = D_800138a0;
-    s32 n = ((s32)D_80018a80 - (s32)D_800138a0) >> 2;
+    s32 *p = g_boot_bss_start;
+    s32 n = ((s32)k_rsp_boot_ucode_start - (s32)g_boot_bss_start) >> 2;
     while (--n != -1) {
         *p++ = 0;
     }
@@ -40,14 +40,14 @@ void boot_main(void) {
 void boot_load_main_overlay(void) {
     u8 zctx[0x58];
     Entry0598 *e = rom_get_segment_entry(1);
-    u32 buf = (u32)D_8015b030;
+    u32 buf = (u32)g_title_ovl_base;
     u32 dma_len;
     s32 *p;
     s32 n;
 
     buf = (buf + 7) & ~7;
-    D_80132110 = 0;
-    D_80112a18 = 0;
+    g_doortrans_active_flag = 0;
+    g_n64_sched_si_poll_pending = 0;
     dma_len = e->size + (e->size & 1);
     while (osPiGetStatus() & 7) {}
     osPiRawStartDma(0, e->rom & 0x0FFFFFFF, buf, dma_len);
@@ -56,8 +56,8 @@ void boot_load_main_overlay(void) {
     z104_inflate_buffer(zctx, buf, e->dst, e->size);
     z104_stream_close(zctx, 2);
 
-    p = D_80136d90;
-    n = ((s32)D_8015b030 - (s32)D_80136d90) >> 2;
+    p = g_shadow_mtx_pool;
+    n = ((s32)g_title_ovl_base - (s32)g_shadow_mtx_pool) >> 2;
     while (--n != -1) {
         *p++ = 0;
     }

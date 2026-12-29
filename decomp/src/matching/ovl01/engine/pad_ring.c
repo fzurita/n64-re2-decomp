@@ -30,8 +30,8 @@ typedef struct {
     Ring *ring;
 } RingWrap;
 
-extern Src6 D_80113460[4];
-extern u8 D_80129e90;
+extern Src6 g_n64_sched_cont_pad_data[4];
+extern u8 g_sipak_cont_pattern;
 
 extern s32 arena_alloc_intsafe();
 extern s32 arena_malloc_wrap();
@@ -61,13 +61,13 @@ s32 pad_ring_create(s32 arg0) {
 }
 
 s32 pad_ring_init_all(s32 arg0) {
-    extern s32 D_8010b6c0;
+    extern s32 g_pad_ring_ports;
 
     s32 *var_s0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &D_8010b6c0;
+    var_s0 = &g_pad_ring_ports;
     do {
         *var_s0 = pad_ring_create(arena_alloc_intsafe(4));
         var_s1 += 1;
@@ -77,7 +77,7 @@ s32 pad_ring_init_all(s32 arg0) {
 }
 
 void pad_ring_poll_all(void) {
-    extern RingWrap *D_8010b6c0[4];
+    extern RingWrap *g_pad_ring_ports[4];
 
     s32 i = 0;
 
@@ -88,11 +88,11 @@ void pad_ring_poll_all(void) {
         if (i >= 4) {
             break;
         }
-        w = D_8010b6c0[i];
+        w = g_pad_ring_ports[i];
         pad_btn_zero(&st.evt.f2);
-        st.evt.f0 = D_80113460[i].f2;
-        st.evt.f1 = D_80113460[i].f3;
-        st.tmp = D_80113460[i].f0;
+        st.evt.f0 = g_n64_sched_cont_pad_data[i].f2;
+        st.evt.f1 = g_n64_sched_cont_pad_data[i].f3;
+        st.tmp = g_n64_sched_cont_pad_data[i].f0;
         st.evt.f2 = st.tmp;
         r = w->ring;
         st.e = st.evt;
@@ -109,16 +109,16 @@ void pad_ring_poll_all(void) {
 }
 
 s32 pad_ring_get_port(s32 arg0, u32 arg1) {
-    extern s32 D_8010b6c0[];
+    extern s32 g_pad_ring_ports[];
 
     if (arg1 >= 5U) {
 ret0:
         return 0;
     }
-    if (!(((s32)D_80129e90 >> arg1) & 1)) {
+    if (!(((s32)g_sipak_cont_pattern >> arg1) & 1)) {
         goto ret0;
     }
-    return D_8010b6c0[arg1];
+    return g_pad_ring_ports[arg1];
 }
 
 void pad_ring_clear(void *arg0) {

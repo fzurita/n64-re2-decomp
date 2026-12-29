@@ -154,15 +154,15 @@ typedef union {
     } b;
 } U_8012fb70;
 
-extern U_8012fb70 D_8012fb70;
-extern u16 D_8012fb72;
-extern void (*D_8012fa90[])(void);
-extern MsgWork D_800fe288;
-extern s8 D_8012bfbd;
-extern ItemInfo8 D_8012ffa8[];
-extern s32 D_8012f54c;
-extern s32 D_8012f568;
-extern S_uvwh D_8012faa0[25];
+extern U_8012fb70 g_itembox_cursor_pulse_val;
+extern u16 g_itembox_cursor_pulse_dir;
+extern void (*k_itembox_state_handlers[])(void);
+extern MsgWork g_msg_work;
+extern s8 g_stat_work_itembox_cursor_y;
+extern ItemInfo8 g_stat_item_attr_tbl[];
+extern s32 g_itembox_icon_atlas_tex;
+extern s32 g_itembox_slot_atlas_tex;
+extern S_uvwh k_itembox_panel_sprite_uvs[25];
 
 extern void fade_start_channel(s32, s32, s32, s32);
 extern s32 fade_is_channel_done(s32);
@@ -196,16 +196,16 @@ extern void prim_set_semi_trans_line(void *, s32);
 void itembox_transfer_or_stack_item(void);
 void itembox_init_ui_primitives(void);
 
-#define MAX_BUF() (((D_800c52dc + 0x3BB64U) >= (D_800c52dc + 0x3C004U)) ? (D_800c52dc + 0x3BB64U) : (D_800c52dc + 0x3C004U))
+#define MAX_BUF() (((g_arena_asset_work_buf + 0x3BB64U) >= (g_arena_asset_work_buf + 0x3C004U)) ? (g_arena_asset_work_buf + 0x3BB64U) : (g_arena_asset_work_buf + 0x3C004U))
 void itembox_open_fade_in(void) {
     extern void statcore_draw_item_name(s32, s32, s32, u8);
     extern void statmenu_upload_box_icon(s32, s32, u32, u32);
-    extern u32 D_800c52dc;
-    extern S_800c76b0 D_800c76b0;
-    extern S_8012bf98 D_8012bf98;
+    extern u32 g_arena_asset_work_buf;
+    extern S_800c76b0 g_game_state;
+    extern S_8012bf98 g_stat_work;
 
-    S_8012bf98 *m = &D_8012bf98;
-    S_800c76b0 *g = &D_800c76b0;
+    S_8012bf98 *m = &g_stat_work;
+    S_800c76b0 *g = &g_game_state;
     u32 buf;
     s32 id1;
     s32 id2;
@@ -223,8 +223,8 @@ void itembox_open_fade_in(void) {
         u32 off = id1 * 0x4B0 + 0xA64;
         statmenu_upload_box_icon(7, id1, buf + off, buf);
     }
-    D_8012fb70.s = 1;
-    D_8012fb72 = 0;
+    g_itembox_cursor_pulse_val.s = 1;
+    g_itembox_cursor_pulse_dir = 0;
     i = 5;
     do {
         u32 off;
@@ -250,41 +250,41 @@ void itembox_open_fade_in(void) {
 }
 
 void itembox_update_and_draw(void) {
-    extern S928ecG D_800c76b0;
-    extern S928ecBF98 D_8012bf98;
+    extern S928ecG g_game_state;
+    extern S928ecBF98 g_stat_work;
 
-    S928ecG *g = &D_800c76b0;
-    D_8012bf98.f16 = 1;
+    S928ecG *g = &g_game_state;
+    g_stat_work.f16 = 1;
     prim_reset_rdp_cache();
     statdraw_render_msg_box_frame();
     statdraw_render_inv_grid_frame();
     statdraw_render_equip_box();
-    D_8012fa90[D_8012bf98.f1]();
+    k_itembox_state_handlers[g_stat_work.f1]();
     statdraw_render_itembox_panel();
     statdraw_render_all_qty_counts();
-    statdraw_render_primary_cursor(g->arr[D_8012bf98.fc].f2);
+    statdraw_render_primary_cursor(g->arr[g_stat_work.fc].f2);
 }
 
 void itembox_handle_header_input(void) {
-    extern G800c76b0 D_800c76b0;
-    extern S8012bf98 D_8012bf98;
+    extern G800c76b0 g_game_state;
+    extern S8012bf98 g_stat_work;
 
-    if (D_800c76b0.f1825c & 0x4000) {
-        D_8012bf98.f0c = 1;
-        D_8012bf98.f01++;
+    if (g_game_state.f1825c & 0x4000) {
+        g_stat_work.f0c = 1;
+        g_stat_work.f01++;
         sndmgr_queue_sfx_3d(0x04040000, 0);
         return;
     }
-    if (D_800c76b0.f18268 & 0x3000) {
+    if (g_game_state.f18268 & 0x3000) {
         sndmgr_queue_sfx_3d(0x04060000, 0);
-        D_8012bf98.f01 = 0;
+        g_stat_work.f01 = 0;
     }
 }
 
 #define LOAD_BOX(slot, idx_expr)                                                                  \
     {                                                                                             \
         u32 _id = g->f21844[(idx_expr) & 0x3F].id;                                                \
-        u8 *_base = D_800c52dc;                                                                   \
+        u8 *_base = g_arena_asset_work_buf;                                                                   \
         u32 _c1 = 0x3C004;                                                                        \
         u32 _c2 = 0x3BB64;                                                                        \
         u8 *_a = _base + _c2;                                                                     \
@@ -294,14 +294,14 @@ void itembox_handle_header_input(void) {
         statmenu_upload_box_icon((slot), _id, _a + ((_id * 0x4B0) + 0xA64));                                 \
     }
 void itembox_handle_grid_and_list(void) {
-    extern u8 *D_800c52dc;
-    extern GlobalC76B0 D_800c76b0;
-    extern BoxWork D_8012bf98;
+    extern u8 *g_arena_asset_work_buf;
+    extern GlobalC76B0 g_game_state;
+    extern BoxWork g_stat_work;
     extern void statcore_draw_item_name(s32, s32, s32, s32);
     extern void statmenu_upload_box_icon(s32, s32, u8 *);
 
-    BoxWork *work = &D_8012bf98;
-    GlobalC76B0 *g = &D_800c76b0;
+    BoxWork *work = &g_stat_work;
+    GlobalC76B0 *g = &g_game_state;
     s32 prev;
     s32 i;
     u8 id;
@@ -309,7 +309,7 @@ void itembox_handle_grid_and_list(void) {
     switch (work->f02) {
     case 0:
         prev = work->f0C;
-        if (D_800c76b0.f19A3C < 0) {
+        if (g_game_state.f19A3C < 0) {
             if ((g->f1825C & 0x2000) && (prev < g->f21488 - 1)) {
                 if (g->f21818[prev].flag == 1) {
                     work->f0C = prev + 1;
@@ -354,16 +354,16 @@ void itembox_handle_grid_and_list(void) {
         } else if (g->f18268 & 0x2000) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
             work->f01 = 0;
-        } else if (D_800c76b0.f18268 & 0x4000) {
-            if (D_8012bf98.f16 == 1) {
+        } else if (g_game_state.f18268 & 0x4000) {
+            if (g_stat_work.f16 == 1) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                D_8012bf98.f01 = 1;
+                g_stat_work.f01 = 1;
             }
         }
         break;
 
     case 1:
-        if (D_800c76b0.f19A3C < 0) {
+        if (g_game_state.f19A3C < 0) {
             if (g->f1825C & 0x1000) {
                 sndmgr_queue_sfx_3d(0x02140000, 0);
                 work->f02 = 2;
@@ -416,10 +416,10 @@ void itembox_handle_grid_and_list(void) {
             work->f25 += 3;
         }
         if (g->f21844[(work->f24 - 1) & 0x3F].id != 0) {
-            s32 y = D_8012bfbd + 9;
+            s32 y = g_stat_work_itembox_cursor_y + 9;
             statcore_draw_item_name(work->f50 + 7, work->f52 + y, 6, g->f21844[(work->f24 - 1) & 0x3F].id);
         } else {
-            s32 y = D_8012bfbd + 9;
+            s32 y = g_stat_work_itembox_cursor_y + 9;
             statcore_draw_item_name(work->f50 + 7, work->f52 + y, 6, 0x64);
         }
         break;
@@ -443,10 +443,10 @@ void itembox_handle_grid_and_list(void) {
             work->f25 -= 3;
         }
         if (g->f21844[(work->f24 + 5) & 0x3F].id != 0) {
-            s32 y = D_8012bfbd + 0x81;
+            s32 y = g_stat_work_itembox_cursor_y + 0x81;
             statcore_draw_item_name(work->f50 + 7, work->f52 + y, 6, g->f21844[(work->f24 + 5) & 0x3F].id);
         } else {
-            s32 y = D_8012bfbd + 0x81;
+            s32 y = g_stat_work_itembox_cursor_y + 0x81;
             statcore_draw_item_name(work->f50 + 7, work->f52 + y, 6, 0x64);
         }
         break;
@@ -459,7 +459,7 @@ void itembox_handle_grid_and_list(void) {
 
     case 5:
         work->f16 = 0;
-        if (!(D_800fe288.fD00C & 0x80)) {
+        if (!(g_msg_work.fD00C & 0x80)) {
             work->f02 = 1;
         }
         return;
@@ -470,8 +470,8 @@ void itembox_handle_grid_and_list(void) {
 
 #define ICON_BASE()                                                           \
     ({                                                                        \
-        u8 *_b = D_800c52dc + 0x3C004;                                        \
-        u8 *_a = D_800c52dc + 0x3BB64;                                        \
+        u8 *_b = g_arena_asset_work_buf + 0x3C004;                                        \
+        u8 *_a = g_arena_asset_work_buf + 0x3BB64;                                        \
         if (_a < _b) {                                                        \
             _a = _b;                                                          \
         }                                                                     \
@@ -480,12 +480,12 @@ void itembox_handle_grid_and_list(void) {
 #define ICON_ADDR(id) (ICON_BASE() + ((id) * 0x4B0 + 0xA64))
 void itembox_transfer_or_stack_item(void) {
     extern void statmenu_upload_box_icon(s32, u32, u8 *);
-    extern u8 *D_800c52dc;
-    extern GlobalC76B0_u4 D_800c76b0;
-    extern Menu93 D_8012bf98;
+    extern u8 *g_arena_asset_work_buf;
+    extern GlobalC76B0_u4 g_game_state;
+    extern Menu93 g_stat_work;
 
-    Menu93 *m = &D_8012bf98;
-    GlobalC76B0_u4 *g = &D_800c76b0;
+    Menu93 *m = &g_stat_work;
+    GlobalC76B0_u4 *g = &g_game_state;
     Item4 saved;
     u32 slot = m->fC;
     u32 bidx;
@@ -508,16 +508,16 @@ void itembox_transfer_or_stack_item(void) {
     bqty = g->box[bidx].qty;
     if ((u32)(bid - 0x14) < 0xCU) {
         if (bid == g->inv[slot].id) {
-            if (g->inv[slot].qty == D_8012ffa8[bid].max_qty) {
+            if (g->inv[slot].qty == g_stat_item_attr_tbl[bid].max_qty) {
                 i = g->inv[slot].qty;
                 g->inv[slot].qty = bqty;
                 g->box[bidx].qty = i;
                 return;
             }
             i = g->inv[slot].qty + bqty;
-            if (D_8012ffa8[bid].max_qty < i) {
-                g->inv[slot].qty = D_8012ffa8[bid].max_qty;
-                g->box[bidx].qty = i - D_8012ffa8[bid].max_qty;
+            if (g_stat_item_attr_tbl[bid].max_qty < i) {
+                g->inv[slot].qty = g_stat_item_attr_tbl[bid].max_qty;
+                g->box[bidx].qty = i - g_stat_item_attr_tbl[bid].max_qty;
                 return;
             }
             goto stack_add;
@@ -525,7 +525,7 @@ void itembox_transfer_or_stack_item(void) {
         if (g->inv[slot].id == 0) {
             i = 0;
             do {
-                if (bid == g->inv[i].id && (u32)(D_8012ffa8[bid].max_qty - bqty) >= g->inv[i].qty) {
+                if (bid == g->inv[i].id && (u32)(g_stat_item_attr_tbl[bid].max_qty - bqty) >= g->inv[i].qty) {
                     slot = i;
 stack_add:
                     g->inv[slot].qty += bqty;
@@ -656,8 +656,8 @@ case1_full:
 }
 
 void itembox_init_ui_primitives(void) {
-    extern u8 *D_800c52dc;
-    extern S_8012bf98_u5 D_8012bf98;
+    extern u8 *g_arena_asset_work_buf;
+    extern S_8012bf98_u5 g_stat_work;
 
     S_14 *p0;
     S_28 *p4;
@@ -667,19 +667,19 @@ void itembox_init_ui_primitives(void) {
     s16 z;
     void *ref;
 
-    p6 = (S_10 *)(D_800c52dc + 0x3B8F0);
-    p5 = (S_10 *)(D_800c52dc + 0x3B910);
-    p4 = (S_28 *)(D_800c52dc + 0x3B800);
-    p0 = (S_14 *)(D_800c52dc + 0x3B970);
+    p6 = (S_10 *)(g_arena_asset_work_buf + 0x3B8F0);
+    p5 = (S_10 *)(g_arena_asset_work_buf + 0x3B910);
+    p4 = (S_28 *)(g_arena_asset_work_buf + 0x3B800);
+    p0 = (S_14 *)(g_arena_asset_work_buf + 0x3B970);
     z = (s16)(((u32)p4 << 1) & 1U);
     i = 25;
-    ref = &D_8012f54c;
+    ref = &g_itembox_icon_atlas_tex;
     do {
         i--;
         prim_set_semi_trans_ft4(p0, 0);
         prim_set_rgb0_ft4(p0, 0x80, 0x80, 0x80);
-        prim_set_uv0(p0, D_8012faa0[i].u, D_8012faa0[i].v);
-        prim_set_sprt_wh(p0, D_8012faa0[i].w, D_8012faa0[i].h);
+        prim_set_uv0(p0, k_itembox_panel_sprite_uvs[i].u, k_itembox_panel_sprite_uvs[i].v);
+        prim_set_sprt_wh(p0, k_itembox_panel_sprite_uvs[i].w, k_itembox_panel_sprite_uvs[i].h);
         p0->fA = z;
         p0->fC = ref;
         p0++;
@@ -691,7 +691,7 @@ void itembox_init_ui_primitives(void) {
     do {
         i--;
         prim_set_ft4_uv_wh(p4, 0x28, (i + 1) * 30, 0x28, 0x1E);
-        p4->f24 = &D_8012f568;
+        p4->f24 = &g_itembox_slot_atlas_tex;
         p4->fA = 0x200;
         prim_set_semi_trans_sprt(p4, 0);
         prim_set_rgb0_gt4(p4, 0x80, 0x80, 0x80);
@@ -712,6 +712,6 @@ void itembox_init_ui_primitives(void) {
         p5->f3 = 0;
         p5++;
     } while (i != 0);
-    D_8012bf98.f50 = 7;
-    D_8012bf98.f52 = 14;
+    g_stat_work.f50 = 7;
+    g_stat_work.f52 = 14;
 }

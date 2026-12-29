@@ -641,17 +641,17 @@ typedef struct {
     s16 unk19C72;
 } S_800c76b0_u22;
 
-extern s32 D_800e1158;
-extern Fn1 ovl13_D_80166590[];
-extern Fn3 ovl13_D_801665cc[];
-extern Fn1 ovl13_D_80166608[];
-extern Fn3 ovl13_D_80166644[];
-extern s32 D_800e9028;
-extern s32 ovl13_D_80166680;
-extern s32 ovl13_D_801666cc;
-extern s32 ovl13_D_801666d8;
-extern s32 D_800e13f0[];
-extern s32 ovl13_D_801666e8;
+extern s32 g_player_pos;
+extern Fn1 k_crow_flock_think_tbl[];
+extern Fn3 k_crow_flock_action_tbl[];
+extern Fn1 k_crow_solo_think_tbl[];
+extern Fn3 k_crow_solo_action_tbl[];
+extern s32 k_gte_identity_mtx;
+extern s32 k_crow_damage_state_tbl;
+extern s32 k_crow_event_state_tbl;
+extern s32 k_crow_dead_state_tbl;
+extern s32 g_enemy_ptr_list[];
+extern s32 k_crow_pl_pecked_state_tbl;
 
 extern void col_resolve_actor_all(Work *);
 extern void col_check_actor_bg(Work *, s32);
@@ -685,13 +685,13 @@ void crow_set_collision_radius(void *arg0, s16 arg1);
 void crow_pl_pecked_dispatch(void *arg0);
 
 void crow_update(Work *arg0) {
-    extern GState D_800c76b0;
-    extern void (*ovl13_D_80166570[])(Work *, s32, s32);
+    extern GState g_game_state;
+    extern void (*k_crow_main_state_tbl[])(Work *, s32, s32);
 
     VECTOR sp10;
     VECTOR sp20;
 
-    if (D_800c76b0.f19A60 & 0x20000000) {
+    if (g_game_state.f19A60 & 0x20000000) {
         return;
     }
     if (arg0->f26F & 0x7F) {
@@ -700,9 +700,9 @@ void crow_update(Work *arg0) {
     sp10.vx = arg0->pos.vx;
     sp10.vy = arg0->pos.vy;
     sp10.vz = arg0->pos.vz;
-    sp20.vx = D_800c76b0.pos.vx;
-    sp20.vy = D_800c76b0.pos.vy;
-    sp20.vz = D_800c76b0.pos.vz;
+    sp20.vx = g_game_state.pos.vx;
+    sp20.vy = g_game_state.pos.vy;
+    sp20.vz = g_game_state.pos.vz;
     if (sca_raycast_los(&sp10, &sp20, 0x8400, 0) != 0) {
         arg0->f2C6 &= ~2;
     } else {
@@ -713,7 +713,7 @@ void crow_update(Work *arg0) {
     } else {
         arg0->f134 = 0;
     }
-    ovl13_D_80166570[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+    k_crow_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
     crow_update_shadow_scale(arg0);
     crow_release_attack_lock(arg0);
     col_resolve_actor_all(arg0);
@@ -737,8 +737,8 @@ void crow_update_shadow_scale(void *arg0) {
 
 void crow_init(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
-    extern S_c76b0 D_800c76b0;
-    extern void (*ovl13_D_80166570[])(s32, s32, s32);
+    extern S_c76b0 g_game_state;
+    extern void (*k_crow_main_state_tbl[])(s32, s32, s32);
 
     s32 temp_s0;
     void *temp_v0;
@@ -790,20 +790,20 @@ void crow_init(s32 arg0, s32 arg1, s32 arg2) {
         (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xBFFF);
         (*(s8 *)((s8 *)(arg0) + (5))) = (s8) ((*(u8 *)((s8 *)(arg0) + (0x1AB))) & 0xF);
         (*(u16 *)((s8 *)(arg0) + (0x2C6))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C6))) | 1);
-        ovl13_D_80166570[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, arg1, arg2);
+        k_crow_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, arg1, arg2);
     }
     if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x40) {
         (*(u8 *)((s8 *)(arg0) + (0x26F))) = 0x80;
         (*(s32 *)(arg0)) = (s32) ((*(s32 *)(arg0)) | 8);
     }
-    D_800c76b0.f182DC = crow_pl_pecked_dispatch;
+    g_game_state.f182DC = crow_pl_pecked_dispatch;
 }
 
 void crow_ai_dispatch(Work_u3 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void blk_path_update_enemy_route(void *, void *, u32, s32);
     extern u8 blk_path_pick_random_zone(void);
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     s32 flag = 0;
 
@@ -813,7 +813,7 @@ void crow_ai_dispatch(Work_u3 *arg0, s32 arg1, s32 arg2) {
             arg0->f2BB = blk_path_pick_random_zone();
         }
     }
-    if (D_800c76b0.f19C72 < 0) {
+    if (g_game_state.f19C72 < 0) {
         if (arg0->f2BD != 0) {
             if (arg0->f2BC != 0) {
                 flag = 1;
@@ -824,39 +824,39 @@ void crow_ai_dispatch(Work_u3 *arg0, s32 arg1, s32 arg2) {
         flag = 1;
     }
     if (flag != 0) {
-        blk_path_update_enemy_route(arg0, &D_800e1158, arg0->f2BB, 1);
+        blk_path_update_enemy_route(arg0, &g_player_pos, arg0->f2BB, 1);
         if (--arg0->f2BC == 0xFF) {
             arg0->f2BB = 0;
         }
     } else {
-        blk_path_update_enemy_route(arg0, &D_800e1158, 0, 0);
+        blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
     }
     if (arg0->f1AA & 0x80) {
-        ovl13_D_80166608[arg0->f5](arg0);
-        ovl13_D_80166644[arg0->f5](arg0, arg1, arg2);
+        k_crow_solo_think_tbl[arg0->f5](arg0);
+        k_crow_solo_action_tbl[arg0->f5](arg0, arg1, arg2);
     } else {
-        ovl13_D_80166590[arg0->f5](arg0);
-        ovl13_D_801665cc[arg0->f5](arg0, arg1, arg2);
+        k_crow_flock_think_tbl[arg0->f5](arg0);
+        k_crow_flock_action_tbl[arg0->f5](arg0, arg1, arg2);
     }
 }
 
 void crow_perch_check(void *arg0) {
-    extern S_c76b0_u4 D_800c76b0;
+    extern S_c76b0_u4 g_game_state;
 
     s32 var_a1;
     u16 temp_v0;
     u32 temp_a2;
 
     var_a1 = 0;
-    if ((D_800c76b0.f19C72 >= 0) || (*(s8 *)((s8 *)arg0 + 0x2BD) > 0) || (*(u32 *)((s8 *)arg0 + 0x28C) >= 0x708U)) {
+    if ((g_game_state.f19C72 >= 0) || (*(s8 *)((s8 *)arg0 + 0x2BD) > 0) || (*(u32 *)((s8 *)arg0 + 0x28C) >= 0x708U)) {
         temp_a2 = *(u32 *)((s8 *)arg0 + 0x28C);
         if (temp_a2 < 0x709U) {
             var_a1 = 1;
         }
-        if ((D_800c76b0.f19A7A & 4) && (temp_a2 < 0x1519U)) {
+        if ((g_game_state.f19A7A & 4) && (temp_a2 < 0x1519U)) {
             var_a1 = 1;
         }
-        if (D_800c76b0.f19A7A & 1) {
+        if (g_game_state.f19A7A & 1) {
             var_a1 = 1;
         }
         if (*(u16 *)((s8 *)arg0 + 0x2C6) & 1) {
@@ -1006,7 +1006,7 @@ void crow_takeoff_up_update(Work_u9 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u9 *);
     extern s32 skelanim_step_euler_keyframe(Work_u9 *, s32, s32, s32);
-    extern GState_u9 D_800c76b0;
+    extern GState_u9 g_game_state;
 
     s32 pad[2];
     s32 r;
@@ -1064,11 +1064,11 @@ void crow_takeoff_up_update(Work_u9 *arg0, s32 arg1, s32 arg2) {
         }
         if (actor_rand_u8() & 1) {
             s32 ax = arg0->f28;
-            s32 x = D_800c76b0.f19AA8 - ax;
+            s32 x = g_game_state.f19AA8 - ax;
             s32 az = arg0->f30;
-            actor_turn_toward_xz(arg0, x, D_800c76b0.f19AB0 - az, 0x20);
+            actor_turn_toward_xz(arg0, x, g_game_state.f19AB0 - az, 0x20);
         } else {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20);
         }
         actor_apply_local_vel_yz(arg0, 0, 0);
         if (arg0->f1E0 < 0x12C) {
@@ -1091,7 +1091,7 @@ void crow_takeoff_drop_update(Work_u11 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u11 *);
     extern s32 skelanim_step_euler_keyframe(Work_u11 *, s32, s32, s32);
-    extern GState_u11 D_800c76b0;
+    extern GState_u11 g_game_state;
 
     switch (arg0->f06) {
     case 0:
@@ -1119,7 +1119,7 @@ void crow_takeoff_drop_update(Work_u11 *arg0, s32 arg1, s32 arg2) {
         arg0->f06 = 2;
     case 2:
     case_2:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, arg0->f2B6);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, arg0->f2B6);
         actor_apply_local_vel_yz(arg0, 0, 0);
         if (arg0->f1E0 < 0x12C) {
             arg0->f1E0++;
@@ -1139,7 +1139,7 @@ void crow_takeoff_drop_update(Work_u11 *arg0, s32 arg1, s32 arg2) {
 
 void crow_fly_level_check(void *arg0) {
     extern s32 actor_rand_u8();
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
     if (*(u32 *)((u8 *)arg0 + 0x28C) >= 0x1C21U) {
         if (actor_rand_u8() & 1) {
@@ -1150,14 +1150,14 @@ void crow_fly_level_check(void *arg0) {
     }
     if (!(actor_rand_u8() & 0xF)) {
         *(s16 *)((u8 *)arg0 + 0x1F4) = actor_rand_u8() & 0x3F;
-        if (D_800c76b0.f_19CDE - 0xE10 < *(s32 *)((u8 *)arg0 + 0x2C)) {
+        if (g_game_state.f_19CDE - 0xE10 < *(s32 *)((u8 *)arg0 + 0x2C)) {
             crow_set_substate(arg0, 5);
         } else {
             crow_set_substate(arg0, 6);
         }
     }
     crow_check_wall_avoid(arg0);
-    if (D_800c76b0.f_19C72 < 0 && *(s8 *)((u8 *)arg0 + 0x2BD) <= 0) {
+    if (g_game_state.f_19C72 < 0 && *(s8 *)((u8 *)arg0 + 0x2BD) <= 0) {
         crow_check_player_dead_land(arg0);
     } else {
         crow_check_attack_trigger(arg0);
@@ -1203,16 +1203,16 @@ void crow_fly_level_update(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void crow_fly_climb_check(Work_u14 *arg0) {
-    extern GState_u14 D_800c76b0;
+    extern GState_u14 g_game_state;
 
-    if (arg0->f2C < D_800c76b0.f19CDE - 0x12C0) {
+    if (arg0->f2C < g_game_state.f19CDE - 0x12C0) {
         crow_set_substate(arg0, 4);
     }
     if (--arg0->f1F4 == -1) {
         crow_set_substate(arg0, 4);
     }
     crow_check_wall_avoid(arg0);
-    if (D_800c76b0.f19C72 < 0 && arg0->f2BD <= 0) {
+    if (g_game_state.f19C72 < 0 && arg0->f2BD <= 0) {
         crow_check_player_dead_land(arg0);
         return;
     }
@@ -1253,16 +1253,16 @@ void crow_fly_climb_update(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void crow_fly_descend_check(void *arg0) {
-    extern GlobalC76B0 D_800c76b0;
+    extern GlobalC76B0 g_game_state;
 
-    if (D_800c76b0.f_19CDE - 0x708 < *(s32 *)((u8 *)arg0 + 0x2C)) {
+    if (g_game_state.f_19CDE - 0x708 < *(s32 *)((u8 *)arg0 + 0x2C)) {
         crow_set_substate(arg0, 4);
     }
     if (--(*(s16 *)((u8 *)arg0 + 0x1F4)) == -1) {
         crow_set_substate(arg0, 4);
     }
     crow_check_wall_avoid(arg0);
-    if (D_800c76b0.f_19C72 < 0 && *(s8 *)((u8 *)arg0 + 0x2BD) <= 0) {
+    if (g_game_state.f_19C72 < 0 && *(s8 *)((u8 *)arg0 + 0x2BD) <= 0) {
         crow_check_player_dead_land(arg0);
     } else {
         crow_check_attack_trigger(arg0);
@@ -1312,7 +1312,7 @@ void crow_land_update(Work_u19 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u19 *);
     extern s32 skelanim_step_euler_keyframe(Work_u19 *, s32, s32, s32);
-    extern GState_u19 D_800c76b0;
+    extern GState_u19 g_game_state;
 
     SVECTOR sv;
 
@@ -1391,7 +1391,7 @@ void crow_land_update(Work_u19 *arg0, s32 arg1, s32 arg2) {
         actor_apply_local_vel_yz(arg0, 0, 0);
         arg0->f2C = arg0->f25E - 0xFA;
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            if (D_800c76b0.f19C72 < 0 && arg0->f2BD <= 0) {
+            if (g_game_state.f19C72 < 0 && arg0->f2BD <= 0) {
                 crow_set_substate(arg0, 0);
             } else {
                 arg0->f1F4 = (actor_rand_u8() & 0xFF) * 2;
@@ -1538,9 +1538,9 @@ void crow_wall_stun_update(void *arg0, s32 arg1, s32 arg2) {
 
 void crow_swoop_shove_check(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern S_c76b0_u26 D_800c76b0;
+    extern S_c76b0_u26 g_game_state;
 
-    if ((actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x60) != 0) || !((*(u16 *)((s8 *)(arg0) + (0x2C6))) & 2)) {
+    if ((actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x60) != 0) || !((*(u16 *)((s8 *)(arg0) + (0x2C6))) & 2)) {
         crow_set_substate(arg0, 4);
     }
     crow_check_scatter_flag(arg0);
@@ -1553,13 +1553,13 @@ void crow_swoop_shove_update(Work_u27 *arg0, s32 arg1, s32 arg2) {
     extern s32 blk_path_pick_random_zone(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u27 *);
     extern s32 skelanim_step_euler_keyframe(Work_u27 *, s32, s32, s32);
-    extern GState_u27 D_800c76b0;
+    extern GState_u27 g_game_state;
 
     switch (arg0->f06) {
     case 0:
         arg0->f1E8 = 0x04000700;
         {
-            s16 t = D_800c76b0.f19CDE - 0xA8C;
+            s16 t = g_game_state.f19CDE - 0xA8C;
             s32 d = t - arg0->f2C;
             do { arg0->f2C0 = t; } while (0);
             if (d < 0) {
@@ -1576,7 +1576,7 @@ void crow_swoop_shove_update(Work_u27 *arg0, s32 arg1, s32 arg2) {
             sndmgr_queue_actor_sfx(1, arg0);
             arg0->f2B6 = 0xE;
         }
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x60);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x60);
         if (arg0->f1E0 < 0x12C) {
             arg0->f1E0 += 5;
         }
@@ -1623,17 +1623,17 @@ void crow_swoop_impact_update(Work_u29 *arg0, s32 arg1, s32 arg2) {
     extern u32 actor_rand_u8(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u29 *);
     extern s32 skelanim_step_euler_keyframe(Work_u29 *, s32, s32, s32);
-    extern Work_u29 D_800e1130;
+    extern Work_u29 g_player_actor;
 
     SVECTOR_u29 sv;
     s32 y;
 
     switch (arg0->f06) {
     case 0:
-        if ((u8)actor_same_facing_hemi(arg0, &D_800e1130) != 0) {
-            crow_set_state(&D_800e1130, 2, 1);
+        if ((u8)actor_same_facing_hemi(arg0, &g_player_actor) != 0) {
+            crow_set_state(&g_player_actor, 2, 1);
         } else {
-            crow_set_state(&D_800e1130, 2, 0);
+            crow_set_state(&g_player_actor, 2, 0);
         }
         pad_rumble_add_small(4, 0);
         pad_rumble_add_large(0xA, 0x96, 0);
@@ -1685,9 +1685,9 @@ void crow_swoop_impact_update(Work_u29 *arg0, s32 arg1, s32 arg2) {
 
 void crow_swoop_peck_check(void *arg0) {
     extern s32 actor_calc_turn_step_xz();
-    extern S_800c76b0_u30 D_800c76b0;
+    extern S_800c76b0_u30 g_game_state;
 
-    if ((actor_calc_turn_step_xz(arg0, D_800c76b0.unk19AA8, D_800c76b0.unk19AB0, 0xC0) != 0) || !((*(u16 *)((s8 *)(arg0) + (0x2C6))) & 2)) {
+    if ((actor_calc_turn_step_xz(arg0, g_game_state.unk19AA8, g_game_state.unk19AB0, 0xC0) != 0) || !((*(u16 *)((s8 *)(arg0) + (0x2C6))) & 2)) {
         crow_set_collision_radius(arg0, 0x15E);
         crow_set_substate(arg0, 4);
     }
@@ -1699,14 +1699,14 @@ void crow_swoop_peck_update(Work_u31 *arg0, s32 arg1, s32 arg2) {
     extern void actor_turn_toward_xz(Work_u31 *, s32, s32, s32);
     extern void sndmgr_queue_actor_sfx(s32, Work_u31 *);
     extern void skelanim_step_euler_keyframe(Work_u31 *, s32, s32, s32);
-    extern GState_u31 D_800c76b0;
+    extern GState_u31 g_game_state;
 
     s32 d;
 
     switch (arg0->f06) {
     case 0:
         arg0->f1E8 = 0x04000700;
-        arg0->f2C0 = D_800c76b0.f19CDE - ((D_800c76b0.f19A5C >= 0) ? 0xB40 : 0xA8C);
+        arg0->f2C0 = g_game_state.f19CDE - ((g_game_state.f19A5C >= 0) ? 0xB40 : 0xA8C);
         if (arg0->f2C0 - arg0->f2C < 0) {
             arg0->f2B4 = 0;
         } else {
@@ -1725,12 +1725,12 @@ void crow_swoop_peck_update(Work_u31 *arg0, s32 arg1, s32 arg2) {
             arg0->f2B6 = 0xE;
         }
         if (arg0->f2C6 & 4) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x60);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x60);
             if (arg0->f1E0 < 0x12C) {
                 arg0->f1E0 += 4;
             }
         } else {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x180);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x180);
             if (arg0->f1E0 < 0x12C) {
                 arg0->f1E0 += 0xC;
             }
@@ -1772,13 +1772,13 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
     extern s32 blk_path_pick_random_zone(void);
     extern void sndmgr_queue_actor_sfx(s32, Work_u33 *);
     extern void skelanim_step_euler_keyframe(Work_u33 *, s32, s32, s32);
-    extern GameState D_800c76b0;
-    extern s32 D_800e1130;
+    extern GameState g_game_state;
+    extern s32 g_player_actor;
 
     SVECTOR_u33 pos;
     s32 r;
 
-    if (D_800c76b0.s18000.f1C72 <= 0) {
+    if (g_game_state.s18000.f1C72 <= 0) {
         arg0->f2B4[0] = 0;
     } else {
         arg0->f2B4[0] = 1;
@@ -1786,7 +1786,7 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
 
     switch (arg0->f06) {
     case 0:
-        if (D_800c76b0.s18000.f1C72 < 0) {
+        if (g_game_state.s18000.f1C72 < 0) {
             goto case_5;
         }
         arg0->f1E0 = 0;
@@ -1797,13 +1797,13 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
         if (arg0->f2C6 & 4) {
             crow_alert_flock(8);
             crow_alert_flock(0x40);
-            crow_set_state(&D_800e1130, 5, 0);
-            D_800c76b0.s18000.f1CD0 = arg0;
-            D_800c76b0.s18000.f1CA4 = arg0->f224;
-            D_800c76b0.s18000.f1CA8 = arg0->f228;
+            crow_set_state(&g_player_actor, 5, 0);
+            g_game_state.s18000.f1CD0 = arg0;
+            g_game_state.s18000.f1CA4 = arg0->f224;
+            g_game_state.s18000.f1CA8 = arg0->f228;
         }
         arg0->f2C = arg0->f2C0;
-        actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8, D_800c76b0.s18000.f1AB0, 0x800);
+        actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8, g_game_state.s18000.f1AB0, 0x800);
         arg0->f1E8 = 0x05000700;
         arg0->f2B4[1] = 0x64;
         arg0->f1E0 = 0x12C;
@@ -1816,7 +1816,7 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
             pos.vx = arg0->f2A;
             pos.vy = *(u16 *)((u8 *)arg0 + 0x2E) + 0x1F4;
             pos.vz = arg0->f32;
-            esp_spawn_basic(0x11000, arg0->f66, &D_800e9028, &pos);
+            esp_spawn_basic(0x11000, arg0->f66, &k_gte_identity_mtx, &pos);
             if (!(actor_rand_u8() & 3)) {
                 crow_spawn_feathers_fx(arg0, 1);
             }
@@ -1897,7 +1897,7 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
         if (arg0->f2C6 & 4) {
             crow_set_collision_radius(arg0, 0x15E);
             crow_alert_flock(0x10);
-            D_800c76b0.s18000.f1A86 = 3;
+            g_game_state.s18000.f1A86 = 3;
         }
         break;
     }
@@ -1906,8 +1906,8 @@ void crow_peck_attack_update(Work_u33 *arg0, s32 arg1, s32 arg2) {
 s32 crow_damage_dispatch(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 blk_path_update_enemy_route();
 
-    blk_path_update_enemy_route(arg0, (s32) &D_800e1158, 0, 0);
-    return ((s32 (*)(s32, s32, s32)) (&ovl13_D_80166680)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    blk_path_update_enemy_route(arg0, (s32) &g_player_pos, 0, 0);
+    return ((s32 (*)(s32, s32, s32)) (&k_crow_damage_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
 }
 
 void crow_damage_fall(EnemyWork *arg0, s32 arg1, s32 arg2) {
@@ -1918,7 +1918,7 @@ void crow_damage_fall(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern void actor_set_defeated_flag(void *);
     extern void sndmgr_queue_actor_sfx(s32, void *);
     extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GState_u35 D_800c76b0;
+    extern GState_u35 g_game_state;
 
     SVec sv;
     s32 tmp;
@@ -1931,9 +1931,9 @@ void crow_damage_fall(EnemyWork *arg0, s32 arg1, s32 arg2) {
         arg0->f1E0 = 0;
         arg0->sub.f05 = 0;
         arg0->sub.f0C = 0;
-        tmp = (s16)actor_atan2_xz(D_800c76b0.f19AA8, D_800c76b0.f19AB0, arg0->f28, arg0->f30);
+        tmp = (s16)actor_atan2_xz(g_game_state.f19AA8, g_game_state.f19AB0, arg0->f28, arg0->f30);
         arg0->sub.f0E = tmp - arg0->f66;
-        D_800c76b0.f18288->f1E0 = 0x64;
+        g_game_state.f18288->f1E0 = 0x64;
         if (actor_rand_u8() & 1) {
             arg0->sub.f10 = 0xC8;
         } else {
@@ -1965,7 +1965,7 @@ void crow_damage_fall(EnemyWork *arg0, s32 arg1, s32 arg2) {
         }
         arg0->sub.f0C += 0x14;
         arg0->f2C += arg0->sub.f0C;
-        actor_apply_local_vel_xz(D_800c76b0.f18288, arg0->sub.f0E);
+        actor_apply_local_vel_xz(g_game_state.f18288, arg0->sub.f0E);
         if (arg0->sub.f10 < 0) {
             if (arg0->f68 >= -0x7FF) {
                 arg0->f68 += arg0->sub.f10;
@@ -2024,14 +2024,14 @@ void crow_die_gib_burst(Work_u36 *arg0) {
     extern s16 actor_atan2_xz(s16, s16, s16, s16);
     extern u8 actor_rand_u8(void);
     extern void actor_set_defeated_flag(Work_u36 *);
-    extern GState_u36 D_800c76b0;
+    extern GState_u36 g_game_state;
 
     s32 pad[2];
     s32 ang;
     u32 r;
 
     arg0->f1E2 = 0;
-    ang = actor_atan2_xz(D_800c76b0.f19AAA, D_800c76b0.f19AB2, arg0->f2A, arg0->f32);
+    ang = actor_atan2_xz(g_game_state.f19AAA, g_game_state.f19AB2, arg0->f2A, arg0->f32);
     r = actor_rand_u8();
     crow_detach_part_gib(&arg0->f234[0], ang);
     if (r & 1) {
@@ -2080,9 +2080,9 @@ void crow_die_gib_burst(Work_u36 *arg0) {
 }
 
 void crow_detach_part_gib(void *arg0, s32 arg1) {
-    extern S_800c76b0_u37 D_800c76b0;
+    extern S_800c76b0_u37 g_game_state;
 
-    if (D_800c76b0.f21962 & 8) {
+    if (g_game_state.f21962 & 8) {
         (*(s32 *)(arg0)) |= 0x4A;
     } else {
         (*(s32 *)(arg0)) = 0;
@@ -2098,9 +2098,9 @@ void crow_detach_part_gib(void *arg0, s32 arg1) {
 
 void crow_scatter_part_gib(void *arg0, s32 arg1) {
     extern s32 actor_rand_u8();
-    extern S_800c76b0_u38 D_800c76b0;
+    extern S_800c76b0_u38 g_game_state;
 
-    if (D_800c76b0.unk21962 & 8) {
+    if (g_game_state.unk21962 & 8) {
         (*(s32 *)(arg0)) = (s32) ((*(s32 *)(arg0)) | 0x1062);
     } else {
         (*(s32 *)(arg0)) = 0;
@@ -2196,7 +2196,7 @@ void crow_die_blast_throw(Work_u40 *arg0, s32 arg1, s32 arg2) {
     extern void actor_set_defeated_flag(Work_u40 *);
     extern void sndmgr_queue_actor_sfx(s32, Work_u40 *);
     extern s32 skelanim_step_euler_keyframe(Work_u40 *, s32, s32, s32);
-    extern GState_u40 D_800c76b0;
+    extern GState_u40 g_game_state;
 
     s32 pad[2];
     s32 y;
@@ -2210,7 +2210,7 @@ void crow_die_blast_throw(Work_u40 *arg0, s32 arg1, s32 arg2) {
         crow_spawn_blood_fx(arg0);
         crow_spawn_feathers_fx(arg0, (actor_rand_u8() & 3) + 5);
         {
-            u16 ang = D_800c76b0.f19AE6;
+            u16 ang = g_game_state.f19AE6;
             arg0->f1E0 = 0x258;
             arg0->f1E8 = 0x09000700;
             arg0->f06 = 1;
@@ -2271,12 +2271,12 @@ void crow_unused_stub(void) {
 s32 crow_event_dispatch(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 blk_path_update_enemy_route();
 
-    blk_path_update_enemy_route(arg0, (s32) &D_800e1158, 0, 0);
-    return ((s32 (*)(s32, s32, s32)) (&ovl13_D_801666cc)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    blk_path_update_enemy_route(arg0, (s32) &g_player_pos, 0, 0);
+    return ((s32 (*)(s32, s32, s32)) (&k_crow_event_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
 }
 
 void crow_event_wait_trigger(void *arg0, s32 arg1, s32 arg2) {
-    extern S_800c76b0_u1 D_800c76b0;
+    extern S_800c76b0_u1 g_game_state;
 
     crow_perch_update(arg0, arg1, arg2);
     switch ((*(u8 *)((s8 *)(arg0) + (7)))) {
@@ -2293,7 +2293,7 @@ void crow_event_wait_trigger(void *arg0, s32 arg1, s32 arg2) {
         (*(u16 *)((s8 *)(arg0) + (0x2C6))) &= 0xFFDF;
         (*(u8 *)((s8 *)(arg0) + (7)))++;
     case 3:
-        if (((*(u16 *)((s8 *)(arg0) + (0x270))) & 1) || (D_800c76b0.f19A7A & 1)) {
+        if (((*(u16 *)((s8 *)(arg0) + (0x270))) & 1) || (g_game_state.f19A7A & 1)) {
             (*(u16 *)((s8 *)(arg0) + (0x270))) = 0U;
             crow_set_state(arg0, 1, 1);
         }
@@ -2399,14 +2399,14 @@ void crow_event_fly_in(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void crow_dead_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl13_D_801666d8)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_crow_dead_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void crow_dead_corpse_bleed(void *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_rand_u8();
     extern f32 sndmgr_queue_actor_sfx();
     extern s32 skelanim_step_euler_keyframe();
-    extern s32 D_800c76b0;
+    extern s32 g_game_state;
 
     s32 var_v1;
     u8 temp_v0_2;
@@ -2423,7 +2423,7 @@ void crow_dead_corpse_bleed(void *arg0, s32 arg1, s32 arg2) {
         (*(s32 *)(arg0)) |= 2;
         (*(u8 *)((s8 *)(arg0) + (0x2B5))) = (actor_rand_u8() & 0x1F) + 0x19;
         (*(s16 *)((s8 *)(arg0) + (0x1F4))) = (*(u8 *)((s8 *)(arg0) + (0x2B5)));
-        shadow_set_slot_color((*(s32 **)((s8 *)(arg0) + (0x208))), D_800c76b0);
+        shadow_set_slot_color((*(s32 **)((s8 *)(arg0) + (0x208))), g_game_state);
         (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x208)))) + (4))) = 0x190U;
         (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x208)))) + (6))) = 0x190U;
         (*(s16 *)((s8 *)(arg0) + (0x1F6))) = 0x3C;
@@ -2577,14 +2577,14 @@ void crow_dead_flutter(Work_u1 *arg0, s32 arg1, s32 arg2) {
 
 void crow_dead_pool_only(void *arg0, s32 arg1, s32 arg2) {
     extern s32 skelanim_step_euler_keyframe();
-    extern s32 D_800c76b0;
+    extern s32 g_game_state;
 
     switch ((*(u8 *)((s8 *)(arg0) + (6)))) {
     case 0:
         (*(u8 *)((s8 *)(arg0) + (0x26F))) = 0x80;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x0B000700;
         (*(s32 *)(arg0)) |= 2;
-        shadow_set_slot_color((*(s32 *)((s8 *)(arg0) + (0x208))), D_800c76b0);
+        shadow_set_slot_color((*(s32 *)((s8 *)(arg0) + (0x208))), g_game_state);
         (*(u16 *)((s8 *)((*(s32 *)((s8 *)(arg0) + (0x208)))) + (4))) = 0x190U;
         (*(u16 *)((s8 *)((*(s32 *)((s8 *)(arg0) + (0x208)))) + (6))) = 0x190U;
         (*(s16 *)((s8 *)(arg0) + (0x1F6))) = 0x3C;
@@ -2680,9 +2680,9 @@ void crow_check_attack_trigger(Work_u12 *arg0) {
 
     extern u32 actor_rand_u8(void);
     extern s8 blk_path_pick_random_zone(void);
-    extern GState_u1 D_800c76b0;
+    extern GState_u1 g_game_state;
 
-    if (D_800c76b0.f19C72 < 0) {
+    if (g_game_state.f19C72 < 0) {
         return;
     }
     if ((arg0->f2C4.w & 0xA) == 0xA) {
@@ -2696,9 +2696,9 @@ void crow_check_attack_trigger(Work_u12 *arg0) {
         return;
     }
     if (arg0->f28C > 0x384U && arg0->f28C < 0x1C20U &&
-        !(D_800c76b0.f19A78 & 1) && (arg0->f2C4.h.h2 & 2) &&
-        actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100) == 0) {
-        D_800c76b0.f19A78 |= 1;
+        !(g_game_state.f19A78 & 1) && (arg0->f2C4.h.h2 & 2) &&
+        actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100) == 0) {
+        g_game_state.f19A78 |= 1;
         arg0->f2C4.h.h2 |= 4;
         if (!(actor_rand_u8() & 0xF)) {
             crow_set_substate(arg0, 0xB);
@@ -2709,8 +2709,8 @@ void crow_check_attack_trigger(Work_u12 *arg0) {
     }
     if (arg0->f0D == 0) {
         if (arg0->f2BA == 0) {
-            if (arg0->f1E0 >= 0xE7 && !(D_800c76b0.f19A78 & 1) &&
-                actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100) == 0) {
+            if (arg0->f1E0 >= 0xE7 && !(g_game_state.f19A78 & 1) &&
+                actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100) == 0) {
                 crow_set_substate(arg0, 0xC);
             }
         }
@@ -2749,10 +2749,10 @@ void crow_check_player_dead_land(s32 arg0) {
 }
 
 void crow_release_attack_lock(void *arg0) {
-    extern S_800c76b0_u15 D_800c76b0;
+    extern S_800c76b0_u15 g_game_state;
 
     if ((*(u16 *)((u8 *)arg0 + 0x2C6) & 4) && (u32)(*(u8 *)((u8 *)arg0 + 5) - 0xB) >= 4U) {
-        D_800c76b0.f19A78 &= ~1;
+        g_game_state.f19A78 &= ~1;
         *(u16 *)((u8 *)arg0 + 0x2C6) &= ~4;
     }
     if (*(u16 *)((u8 *)arg0 + 0x2C6) & 0x80) {
@@ -2762,13 +2762,13 @@ void crow_release_attack_lock(void *arg0) {
 }
 
 void crow_alert_flock(s32 arg0) {
-    extern S_800c76b0_u16 D_800c76b0;
+    extern S_800c76b0_u16 g_game_state;
 
     s32 *var_a0;
     s32 temp_v1;
     u16 temp_a1;
 
-    for (var_a0 = D_800e13f0; var_a0 != D_800c76b0.unk1828C; var_a0++) {
+    for (var_a0 = g_enemy_ptr_list; var_a0 != g_game_state.unk1828C; var_a0++) {
         temp_v1 = *var_a0;
         if ((*(u8 *)((s8 *)(temp_v1) + (8))) == 0x21) {
             temp_a1 = (*(u16 *)((s8 *)(temp_v1) + (0x2C6)));
@@ -2790,7 +2790,7 @@ void crow_spawn_blood_fx(Obj_ovl13_80166100 *arg0) {
     vec.x = arg0->f2A + (s8)actor_rand_u8();
     vec.y = arg0->f2E + (s8)actor_rand_u8();
     vec.z = arg0->f32 + (s8)actor_rand_u8();
-    esp_spawn_basic(0x12800, (actor_rand_u8() & 0xFF) * 0x10, &D_800e9028, &vec);
+    esp_spawn_basic(0x12800, (actor_rand_u8() & 0xFF) * 0x10, &k_gte_identity_mtx, &vec);
 }
 
 void crow_spawn_dust_fx(void *arg0) {
@@ -2801,7 +2801,7 @@ void crow_spawn_dust_fx(void *arg0) {
     sp[0] = (*(u16 *)((s8 *)(arg0) + (0x2A)));
     sp[1] = (*(u16 *)((s8 *)(arg0) + (0x2E)));
     sp[2] = (*(u16 *)((s8 *)(arg0) + (0x32)));
-    esp_spawn_basic(0x50C00, (*(s16 *)((s8 *)(arg0) + (0x66))), &D_800e9028, sp);
+    esp_spawn_basic(0x50C00, (*(s16 *)((s8 *)(arg0) + (0x66))), &k_gte_identity_mtx, sp);
 }
 
 void crow_spawn_feathers_fx(Obj_ovl13_801661d8 *arg0, s32 arg1) {
@@ -2817,7 +2817,7 @@ void crow_spawn_feathers_fx(Obj_ovl13_801661d8 *arg0, s32 arg1) {
             vec.x = arg0->f2A + ((s8)actor_rand_u8() << 2);
             vec.y = arg0->f2E + ((s8)actor_rand_u8() << 2);
             vec.z = arg0->f32 + ((s8)actor_rand_u8() << 2);
-            esp_spawn_basic(0x0C000800, (actor_rand_u8() & 0xFF) * 0x10, &D_800e9028, &vec);
+            esp_spawn_basic(0x0C000800, (actor_rand_u8() & 0xFF) * 0x10, &k_gte_identity_mtx, &vec);
         } while (n != -1);
     }
 }
@@ -2830,14 +2830,14 @@ void crow_set_collision_radius(void *arg0, s16 arg1) {
 }
 
 void crow_pl_pecked_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl13_D_801666e8)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_crow_pl_pecked_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void crow_pl_pecked_update(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     extern s32 skelanim_step_euler_keyframe();
-    extern S_800c76b0_u22 D_800c76b0;
+    extern S_800c76b0_u22 g_game_state;
 
     u8 temp_v1;
 
@@ -2856,11 +2856,11 @@ void crow_pl_pecked_update(s32 arg0, s32 arg1, s32 arg2) {
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case 3:
-        if (D_800c76b0.unk19C72 < 0) {
-            D_800c76b0.unk19A84 = 3;
-            D_800c76b0.unk19A85 = 0;
-            D_800c76b0.unk19A86 = 0;
-            D_800c76b0.unk19A87 = 0;
+        if (g_game_state.unk19C72 < 0) {
+            g_game_state.unk19A84 = 3;
+            g_game_state.unk19A85 = 0;
+            g_game_state.unk19A86 = 0;
+            g_game_state.unk19A87 = 0;
             return;
         }
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000700;
@@ -2868,7 +2868,7 @@ void crow_pl_pecked_update(s32 arg0, s32 arg1, s32 arg2) {
     case 4:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01000700;
-            crow_set_state((s32) &D_800e1130, 1, 0);
+            crow_set_state((s32) &g_player_actor, 1, 0);
         }
         break;
     case 5:

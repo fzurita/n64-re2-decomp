@@ -32,39 +32,39 @@ typedef struct {
     s16 block[12][64];
 } LayerData_u4;
 
-extern u8 *ovl02_D_8018571c[3];
-extern u8 *ovl02_D_80185728[3];
-extern s32 ovl02_D_80185754;
-extern s32 ovl02_D_80185760;
-extern s32 ovl02_D_8018576c;
-extern s32 ovl02_D_801857a0;
-extern s32 ovl02_D_801857bc;
-extern s32 ovl02_D_80185820;
-extern u8 ovl02_D_80185560[];
-extern s32 ovl02_D_8018574c;
-extern s32 ovl02_D_80185750;
-extern s32 ovl02_D_8018575c;
-extern s32 ovl02_D_80185768;
-extern s32 ovl02_D_80185770;
-extern s32 ovl02_D_80185774;
-extern s32 ovl02_D_80185778;
-extern s32 ovl02_D_8018577c;
-extern s32 ovl02_D_80185780;
-extern s32 ovl02_D_8018578c;
-extern s32 ovl02_D_80185790;
-extern s32 ovl02_D_80185794;
-extern s32 ovl02_D_80185798;
-extern s32 ovl02_D_801857ac;
-extern s32 ovl02_D_80185810;
-extern LayerData ovl02_D_80185824;
-extern LayerData ovl02_D_8018625c;
-extern u8 ovl02_D_80184b50[3][4];
-extern u8 ovl02_D_80184b5c[9];
-extern s32 ovl02_D_801857a8;
-extern s32 ovl02_D_801857c0;
-extern s32 ovl02_D_80185c5c;
-extern s32 ovl02_D_80186694;
-extern u8 *ovl02_D_80185740;
+extern u8 *g_mpeg_forward_ref_frame[3];
+extern u8 *g_mpeg_aux_frame[3];
+extern s32 g_mpeg_coded_picture_width;
+extern s32 g_mpeg_chroma_width;
+extern s32 g_mpeg_picture_coding_type;
+extern s32 g_mpeg_picture_structure;
+extern s32 g_mpeg_second_field;
+extern s32 g_mpeg_spatial_ref_flag;
+extern u8 k_mpeg_nonlinear_qscale[];
+extern s32 g_mpeg_mb_width;
+extern s32 g_mpeg_mb_height;
+extern s32 g_mpeg_chroma_format;
+extern s32 g_mpeg_block_count;
+extern s32 g_mpeg_f_code_fwd;
+extern s32 g_mpeg_f_code_bwd;
+extern s32 g_mpeg_full_pel_fwd_vec;
+extern s32 g_mpeg_full_pel_bwd_vec;
+extern s32 g_mpeg_fault_flag;
+extern s32 g_mpeg_f_code_fwd_h;
+extern s32 g_mpeg_f_code_fwd_v;
+extern s32 g_mpeg_f_code_bwd_h;
+extern s32 g_mpeg_f_code_bwd_v;
+extern s32 g_mpeg_concealment_mvs;
+extern s32 g_mpeg_two_streams;
+extern LayerData g_mpeg_base_layer;
+extern LayerData g_mpeg_enhan_layer;
+extern u8 k_mpeg_stw_type_table[3][4];
+extern u8 k_mpeg_stw_class_table[9];
+extern s32 g_mpeg_frame_pred_frame_dct;
+extern s32 g_mpeg_stw_table_idx;
+extern s32 g_mpeg_base_layer_blocks;
+extern s32 g_mpeg_enhan_layer_blocks;
+extern u8 *g_mpeg_clip_table;
 
 extern s32 mpeg_show_bits(s32);
 extern void mpeg_flush_buffer(s32);
@@ -92,60 +92,60 @@ void mpeg_sum_block(s32 arg0);
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag);
 
 void mpeg_decode_picture(s32 arg0) {
-    extern PtrBox ovl02_D_80185734[3];
+    extern PtrBox g_mpeg_current_frame[3];
 
     extern void mpeg_submit_yuv_planes(u8 **);
-    extern u8 *ovl02_D_80185710[3];
+    extern u8 *g_mpeg_backward_ref_frame[3];
 
     s32 cc;
     u8 *tmp;
 
-    if (ovl02_D_801857a0 == 3 && ovl02_D_801857bc) {
-        ovl02_D_801857bc = 0;
+    if (g_mpeg_picture_structure == 3 && g_mpeg_second_field) {
+        g_mpeg_second_field = 0;
     }
 
     for (cc = 0; cc < 3; cc++) {
-        if (ovl02_D_8018576c == 3) {
-            ovl02_D_80185734[cc].p = ovl02_D_80185728[cc];
+        if (g_mpeg_picture_coding_type == 3) {
+            g_mpeg_current_frame[cc].p = g_mpeg_aux_frame[cc];
         } else {
-            if (!ovl02_D_801857bc) {
-                tmp = ovl02_D_8018571c[cc];
-                ovl02_D_8018571c[cc] = ovl02_D_80185710[cc];
-                ovl02_D_80185710[cc] = tmp;
+            if (!g_mpeg_second_field) {
+                tmp = g_mpeg_forward_ref_frame[cc];
+                g_mpeg_forward_ref_frame[cc] = g_mpeg_backward_ref_frame[cc];
+                g_mpeg_backward_ref_frame[cc] = tmp;
             }
-            ovl02_D_80185734[cc].p = ovl02_D_80185710[cc];
+            g_mpeg_current_frame[cc].p = g_mpeg_backward_ref_frame[cc];
         }
-        if (ovl02_D_801857a0 == 2) {
-            PtrBox *b = &ovl02_D_80185734[cc]; u8 *v = b->p; if (cc == 0) v += ovl02_D_80185754; else v += ovl02_D_80185760; b->p = v;
+        if (g_mpeg_picture_structure == 2) {
+            PtrBox *b = &g_mpeg_current_frame[cc]; u8 *v = b->p; if (cc == 0) v += g_mpeg_coded_picture_width; else v += g_mpeg_chroma_width; b->p = v;
         }
     }
 
     mpeg_decode_picture_data(arg0);
 
     if (arg0 != 0) {
-        if ((ovl02_D_801857a0 == 3 || ovl02_D_801857bc) && !ovl02_D_80185820) {
-            if (ovl02_D_8018576c == 3) {
-                mpeg_submit_yuv_planes(ovl02_D_80185728);
+        if ((g_mpeg_picture_structure == 3 || g_mpeg_second_field) && !g_mpeg_spatial_ref_flag) {
+            if (g_mpeg_picture_coding_type == 3) {
+                mpeg_submit_yuv_planes(g_mpeg_aux_frame);
             } else {
-                mpeg_submit_yuv_planes(ovl02_D_8018571c);
+                mpeg_submit_yuv_planes(g_mpeg_forward_ref_frame);
             }
         }
     }
 
-    if (ovl02_D_801857a0 != 3) {
-        ovl02_D_801857bc = !ovl02_D_801857bc;
+    if (g_mpeg_picture_structure != 3) {
+        g_mpeg_second_field = !g_mpeg_second_field;
     }
 }
 
 void mpeg_output_last_frame(void) {
     extern s32 mpeg_submit_yuv_planes();
-    extern s32 ovl02_D_80185710;
+    extern s32 g_mpeg_backward_ref_frame;
 
-    mpeg_submit_yuv_planes(((s32)&ovl02_D_80185710));
+    mpeg_submit_yuv_planes(((s32)&g_mpeg_backward_ref_frame));
 }
 
 void mpeg_decode_picture_data(s32 arg0) {
-    extern LayerData *ovl02_D_80186c94;
+    extern LayerData *g_mpeg_cur_layer;
 
     s32 MBA, MBAmax, MBAinc;
     s32 snr_MBA, snr_MBAinc;
@@ -164,33 +164,33 @@ void mpeg_decode_picture_data(s32 arg0) {
     s32 motion_vertical_field_select[2][2];
     s32 dmvector[2];
 
-    MBAmax = ovl02_D_8018574c * ovl02_D_80185750;
-    if (ovl02_D_801857a0 != 3) {
+    MBAmax = g_mpeg_mb_width * g_mpeg_mb_height;
+    if (g_mpeg_picture_structure != 3) {
         MBAmax >>= 1;
     }
 
     MBA = 0;
     MBAinc = 0;
 
-    if (ovl02_D_80185810 && ovl02_D_8018625c.scalable_mode == 3) {
+    if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3) {
         snr_MBA = 0;
         snr_MBAinc = 0;
     }
 
-    ovl02_D_80185780 = 0;
+    g_mpeg_fault_flag = 0;
 
     for (;;) {
-        ovl02_D_80186c94 = &ovl02_D_80185824;
+        g_mpeg_cur_layer = &g_mpeg_base_layer;
 
         if (MBAinc == 0) {
-            if (ovl02_D_80185824.scalable_mode == 1 && ovl02_D_80185824.priority_breakpoint == 1) {
-                ovl02_D_80186c94 = &ovl02_D_8018625c;
+            if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 1) {
+                g_mpeg_cur_layer = &g_mpeg_enhan_layer;
             }
 
-            if (!mpeg_show_bits(23) || ovl02_D_80185780) {
+            if (!mpeg_show_bits(23) || g_mpeg_fault_flag) {
 resync:
-                ovl02_D_80185780 = 0;
-                ovl02_D_80186c94 = &ovl02_D_80185824;
+                g_mpeg_fault_flag = 0;
+                g_mpeg_cur_layer = &g_mpeg_base_layer;
 
                 if (MBA >= MBAmax) {
                     return;
@@ -206,8 +206,8 @@ resync:
                 mpeg_flush_buffer32();
                 slice_vert_pos_ext = mpeg_slice_header();
 
-                if (ovl02_D_80185824.scalable_mode == 1) {
-                    ovl02_D_80186c94 = &ovl02_D_8018625c;
+                if (g_mpeg_base_layer.scalable_mode == 1) {
+                    g_mpeg_cur_layer = &g_mpeg_enhan_layer;
                     mpeg_next_start_code();
                     code = mpeg_show_bits(32);
                     if (code < 0x101 || code > 0x1AF) {
@@ -215,13 +215,13 @@ resync:
                     }
                     mpeg_flush_buffer32();
                     slice_vert_pos_ext = mpeg_slice_header();
-                    if (ovl02_D_80185824.priority_breakpoint != 1) {
-                        ovl02_D_80186c94 = &ovl02_D_80185824;
+                    if (g_mpeg_base_layer.priority_breakpoint != 1) {
+                        g_mpeg_cur_layer = &g_mpeg_base_layer;
                     }
                 }
 
                 MBAinc = mpeg_get_mb_addr_increment();
-                if (ovl02_D_80185780) {
+                if (g_mpeg_fault_flag) {
                     goto resync;
                 }
 
@@ -229,19 +229,19 @@ resync:
                 PMV[0][0][0] = PMV[0][0][1] = PMV[1][0][0] = PMV[1][0][1] = 0;
                 PMV[0][1][0] = PMV[0][1][1] = PMV[1][1][0] = PMV[1][1][1] = 0;
 
-                MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * ovl02_D_8018574c + MBAinc - 1;
+                MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * g_mpeg_mb_width + MBAinc - 1;
                 MBAinc = 1;
             } else {
                 if (MBA >= MBAmax) {
                     return;
                 }
 
-                if (ovl02_D_80185824.scalable_mode == 1 && ovl02_D_80185824.priority_breakpoint == 1) {
-                    ovl02_D_80186c94 = &ovl02_D_8018625c;
+                if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 1) {
+                    g_mpeg_cur_layer = &g_mpeg_enhan_layer;
                 }
 
                 MBAinc = mpeg_get_mb_addr_increment();
-                if (ovl02_D_80185780) {
+                if (g_mpeg_fault_flag) {
                     goto resync;
                 }
             }
@@ -252,11 +252,11 @@ resync:
         }
 
         if (MBAinc == 1) {
-            if (ovl02_D_80185824.scalable_mode == 1) {
-                if (ovl02_D_80185824.priority_breakpoint < 3) {
-                    ovl02_D_80186c94 = &ovl02_D_8018625c;
+            if (g_mpeg_base_layer.scalable_mode == 1) {
+                if (g_mpeg_base_layer.priority_breakpoint < 3) {
+                    g_mpeg_cur_layer = &g_mpeg_enhan_layer;
                 } else {
-                    ovl02_D_80186c94 = &ovl02_D_80185824;
+                    g_mpeg_cur_layer = &g_mpeg_base_layer;
                 }
             }
 
@@ -264,96 +264,96 @@ resync:
                            &motion_type, &mv_count, &mv_format, &dmv, &mvscale,
                            &dct_type);
 
-            if (ovl02_D_80185780) {
+            if (g_mpeg_fault_flag) {
                 goto resync;
             }
 
             if (macroblock_type & 0x10) {
                 quantizer_scale_code = mpeg_get_bits(5);
-                if (ovl02_D_80186c94->MPEG2_Flag) {
-                    ovl02_D_80186c94->quantizer_scale = ovl02_D_80186c94->q_scale_type ? ovl02_D_80185560[quantizer_scale_code] : (quantizer_scale_code << 1);
+                if (g_mpeg_cur_layer->MPEG2_Flag) {
+                    g_mpeg_cur_layer->quantizer_scale = g_mpeg_cur_layer->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
                 } else {
-                    ovl02_D_80186c94->quantizer_scale = quantizer_scale_code;
+                    g_mpeg_cur_layer->quantizer_scale = quantizer_scale_code;
                 }
 
-                if (ovl02_D_80185824.scalable_mode == 1) {
-                    ovl02_D_80185824.quantizer_scale = ovl02_D_80186c94->quantizer_scale;
+                if (g_mpeg_base_layer.scalable_mode == 1) {
+                    g_mpeg_base_layer.quantizer_scale = g_mpeg_cur_layer->quantizer_scale;
                 }
             }
 
-            if ((macroblock_type & 8) || ((macroblock_type & 1) && ovl02_D_801857ac)) {
-                if (ovl02_D_80186c94->MPEG2_Flag) {
+            if ((macroblock_type & 8) || ((macroblock_type & 1) && g_mpeg_concealment_mvs)) {
+                if (g_mpeg_cur_layer->MPEG2_Flag) {
                     mpeg_motion_vectors(PMV, dmvector, motion_vertical_field_select,
-                                   0, mv_count, mv_format, ovl02_D_8018578c, ovl02_D_80185790,
+                                   0, mv_count, mv_format, g_mpeg_f_code_fwd_h, g_mpeg_f_code_fwd_v,
                                    dmv, mvscale);
                 } else {
-                    mpeg_motion_vector(PMV[0][0], dmvector, ovl02_D_80185770, ovl02_D_80185770, 0, 0, ovl02_D_80185778);
+                    mpeg_motion_vector(PMV[0][0], dmvector, g_mpeg_f_code_fwd, g_mpeg_f_code_fwd, 0, 0, g_mpeg_full_pel_fwd_vec);
                 }
             }
 
-            if (ovl02_D_80185780) {
+            if (g_mpeg_fault_flag) {
                 goto resync;
             }
 
             if (macroblock_type & 4) {
-                if (ovl02_D_80186c94->MPEG2_Flag) {
+                if (g_mpeg_cur_layer->MPEG2_Flag) {
                     mpeg_motion_vectors(PMV, dmvector, motion_vertical_field_select,
-                                   1, mv_count, mv_format, ovl02_D_80185794, ovl02_D_80185798,
+                                   1, mv_count, mv_format, g_mpeg_f_code_bwd_h, g_mpeg_f_code_bwd_v,
                                    0, mvscale);
                 } else {
-                    mpeg_motion_vector(PMV[0][1], dmvector, ovl02_D_80185774, ovl02_D_80185774, 0, 0, ovl02_D_8018577c);
+                    mpeg_motion_vector(PMV[0][1], dmvector, g_mpeg_f_code_bwd, g_mpeg_f_code_bwd, 0, 0, g_mpeg_full_pel_bwd_vec);
                 }
             }
 
-            if (ovl02_D_80185780) {
+            if (g_mpeg_fault_flag) {
                 goto resync;
             }
 
-            if ((macroblock_type & 1) && ovl02_D_801857ac) {
+            if ((macroblock_type & 1) && g_mpeg_concealment_mvs) {
                 mpeg_flush_buffer(1);
             }
 
-            if (ovl02_D_80185824.scalable_mode == 1 && ovl02_D_80185824.priority_breakpoint == 3) {
-                ovl02_D_80186c94 = &ovl02_D_8018625c;
+            if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 3) {
+                g_mpeg_cur_layer = &g_mpeg_enhan_layer;
             }
 
             if (macroblock_type & 2) {
                 cbp = mpeg_get_coded_block_pattern();
-                if (ovl02_D_8018575c == 2) {
+                if (g_mpeg_chroma_format == 2) {
                     cbp = (cbp << 2) | mpeg_get_bits(2);
-                } else if (ovl02_D_8018575c == 3) {
+                } else if (g_mpeg_chroma_format == 3) {
                     cbp = (cbp << 6) | mpeg_get_bits(6);
                 }
             } else {
-                cbp = (macroblock_type & 1) ? (1 << ovl02_D_80185768) - 1 : 0;
+                cbp = (macroblock_type & 1) ? (1 << g_mpeg_block_count) - 1 : 0;
             }
 
-            if (ovl02_D_80185780) {
+            if (g_mpeg_fault_flag) {
                 goto resync;
             }
 
-            for (comp = 0; comp < ovl02_D_80185768; comp++) {
-                if (ovl02_D_80185824.scalable_mode == 1) {
-                    ovl02_D_80186c94 = &ovl02_D_80185824;
+            for (comp = 0; comp < g_mpeg_block_count; comp++) {
+                if (g_mpeg_base_layer.scalable_mode == 1) {
+                    g_mpeg_cur_layer = &g_mpeg_base_layer;
                 }
 
                 mpeg_clear_block(comp);
 
-                if (cbp & (1 << (ovl02_D_80185768 - 1 - comp))) {
+                if (cbp & (1 << (g_mpeg_block_count - 1 - comp))) {
                     if (macroblock_type & 1) {
-                        if (ovl02_D_80186c94->MPEG2_Flag) {
+                        if (g_mpeg_cur_layer->MPEG2_Flag) {
                             mpeg_decode_mpeg2_intra_block(comp, dc_dct_pred);
                         } else {
                             mpeg_decode_mpeg1_intra_block(comp, dc_dct_pred);
                         }
                     } else {
-                        if (ovl02_D_80186c94->MPEG2_Flag) {
+                        if (g_mpeg_cur_layer->MPEG2_Flag) {
                             mpeg_decode_mpeg2_non_intra_block(comp);
                         } else {
                             mpeg_decode_mpeg1_non_intra_block(comp);
                         }
                     }
-                    if (ovl02_D_80185780) {
+                    if (g_mpeg_fault_flag) {
                         goto resync;
                     }
                 }
@@ -363,18 +363,18 @@ resync:
                 dc_dct_pred[0] = dc_dct_pred[1] = dc_dct_pred[2] = 0;
             }
 
-            if ((macroblock_type & 1) && !ovl02_D_801857ac) {
+            if ((macroblock_type & 1) && !g_mpeg_concealment_mvs) {
                 PMV[0][0][0] = PMV[0][0][1] = PMV[1][0][0] = PMV[1][0][1] = 0;
                 PMV[0][1][0] = PMV[0][1][1] = PMV[1][1][0] = PMV[1][1][1] = 0;
             }
 
-            if ((ovl02_D_8018576c == 2) && !(macroblock_type & (8 | 1))) {
+            if ((g_mpeg_picture_coding_type == 2) && !(macroblock_type & (8 | 1))) {
                 PMV[0][0][0] = PMV[0][0][1] = PMV[1][0][0] = PMV[1][0][1] = 0;
-                if (ovl02_D_801857a0 == 3) {
+                if (g_mpeg_picture_structure == 3) {
                     motion_type = 2;
                 } else {
                     motion_type = 1;
-                    motion_vertical_field_select[0][0] = (ovl02_D_801857a0 == 2);
+                    motion_vertical_field_select[0][0] = (g_mpeg_picture_structure == 2);
                 }
             }
 
@@ -383,36 +383,36 @@ resync:
                 PMV[0][1][0] = PMV[0][1][1] = PMV[1][1][0] = PMV[1][1][1] = 0;
             }
         } else {
-            if (ovl02_D_80185824.scalable_mode == 1) {
-                ovl02_D_80186c94 = &ovl02_D_80185824;
+            if (g_mpeg_base_layer.scalable_mode == 1) {
+                g_mpeg_cur_layer = &g_mpeg_base_layer;
             }
 
-            for (comp = 0; comp < ovl02_D_80185768; comp++) {
+            for (comp = 0; comp < g_mpeg_block_count; comp++) {
                 mpeg_clear_block(comp);
             }
 
             dc_dct_pred[0] = dc_dct_pred[1] = dc_dct_pred[2] = 0;
 
-            if (ovl02_D_8018576c == 2) {
+            if (g_mpeg_picture_coding_type == 2) {
                 PMV[0][0][0] = PMV[0][0][1] = PMV[1][0][0] = PMV[1][0][1] = 0;
             }
 
-            if (ovl02_D_801857a0 == 3) {
+            if (g_mpeg_picture_structure == 3) {
                 motion_type = 2;
             } else {
                 motion_type = 1;
-                motion_vertical_field_select[0][0] = motion_vertical_field_select[0][1] = (ovl02_D_801857a0 == 2);
+                motion_vertical_field_select[0][0] = motion_vertical_field_select[0][1] = (g_mpeg_picture_structure == 2);
             }
 
             cbp = 0;
-            stwtype = (ovl02_D_8018576c == 1) ? 8 : 0;
+            stwtype = (g_mpeg_picture_coding_type == 1) ? 8 : 0;
             macroblock_type &= ~1;
         }
 
         snr_cbp = 0;
 
-        if (ovl02_D_80185810 && ovl02_D_8018625c.scalable_mode == 3) {
-            ovl02_D_80186c94 = &ovl02_D_8018625c;
+        if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3) {
+            g_mpeg_cur_layer = &g_mpeg_enhan_layer;
 
             if (snr_MBAinc == 0) {
                 if (!mpeg_show_bits(23)) {
@@ -424,7 +424,7 @@ resync:
                     mpeg_flush_buffer32();
                     slice_vert_pos_ext = mpeg_slice_header();
                     snr_MBAinc = mpeg_get_mb_addr_increment();
-                    snr_MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * ovl02_D_8018574c + snr_MBAinc - 1;
+                    snr_MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * g_mpeg_mb_width + snr_MBAinc - 1;
                     snr_MBAinc = 1;
                 } else {
                     if (snr_MBA >= MBAmax) {
@@ -449,54 +449,54 @@ resync:
 
                 if (snr_macroblock_type & 0x10) {
                     quantizer_scale_code = mpeg_get_bits(5);
-                    ovl02_D_80186c94->quantizer_scale = ovl02_D_80186c94->q_scale_type ? ovl02_D_80185560[quantizer_scale_code] : (quantizer_scale_code << 1);
+                    g_mpeg_cur_layer->quantizer_scale = g_mpeg_cur_layer->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
                 }
 
                 if (snr_macroblock_type & 2) {
                     snr_cbp = mpeg_get_coded_block_pattern();
-                    if (ovl02_D_8018575c == 2) {
+                    if (g_mpeg_chroma_format == 2) {
                         snr_cbp = (snr_cbp << 2) | mpeg_get_bits(2);
-                    } else if (ovl02_D_8018575c == 3) {
+                    } else if (g_mpeg_chroma_format == 3) {
                         snr_cbp = (snr_cbp << 6) | mpeg_get_bits(6);
                     }
                 } else {
                     snr_cbp = 0;
                 }
 
-                for (comp = 0; comp < ovl02_D_80185768; comp++) {
+                for (comp = 0; comp < g_mpeg_block_count; comp++) {
                     mpeg_clear_block(comp);
-                    if (snr_cbp & (1 << (ovl02_D_80185768 - 1 - comp))) {
+                    if (snr_cbp & (1 << (g_mpeg_block_count - 1 - comp))) {
                         mpeg_decode_mpeg2_non_intra_block(comp);
                     }
                 }
             } else {
-                for (comp = 0; comp < ovl02_D_80185768; comp++) {
+                for (comp = 0; comp < g_mpeg_block_count; comp++) {
                     mpeg_clear_block(comp);
                 }
             }
 
-            ovl02_D_80186c94 = &ovl02_D_80185824;
+            g_mpeg_cur_layer = &g_mpeg_base_layer;
         }
 
-        bx = 16 * (MBA % ovl02_D_8018574c);
-        by = 16 * (MBA / ovl02_D_8018574c);
+        bx = 16 * (MBA % g_mpeg_mb_width);
+        by = 16 * (MBA / g_mpeg_mb_width);
 
         if (!(macroblock_type & 1)) {
             mpeg_form_predictions(bx, by, macroblock_type, motion_type, PMV,
                            motion_vertical_field_select, dmvector, stwtype);
         }
 
-        if (ovl02_D_80185824.scalable_mode == 1) {
-            ovl02_D_80186c94 = &ovl02_D_80185824;
+        if (g_mpeg_base_layer.scalable_mode == 1) {
+            g_mpeg_cur_layer = &g_mpeg_base_layer;
         }
 
         comp = 0;
-        while (comp < ovl02_D_80185768) {
-            if (((cbp | snr_cbp) >> (ovl02_D_80185768 - 1 - comp)) & 1) {
-                if (ovl02_D_80185810 && ovl02_D_8018625c.scalable_mode == 3 && ((snr_cbp >> (ovl02_D_80185768 - 1 - comp)) & 1)) {
+        while (comp < g_mpeg_block_count) {
+            if (((cbp | snr_cbp) >> (g_mpeg_block_count - 1 - comp)) & 1) {
+                if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3 && ((snr_cbp >> (g_mpeg_block_count - 1 - comp)) & 1)) {
                     mpeg_sum_block(comp);
                 }
-                mpeg_fast_idct(ovl02_D_80186c94->block[comp]);
+                mpeg_fast_idct(g_mpeg_cur_layer->block[comp]);
                 mpeg_add_block(comp, bx, by, dct_type, (macroblock_type & 1) == 0);
             }
             comp++;
@@ -505,7 +505,7 @@ resync:
         MBA++;
         MBAinc--;
 
-        if (ovl02_D_80185810 && ovl02_D_8018625c.scalable_mode == 3) {
+        if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3) {
             snr_MBA++;
             snr_MBAinc--;
         }
@@ -522,13 +522,13 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
 
     macroblock_type = mpeg_get_macroblock_type();
 
-    if (ovl02_D_80185780)
+    if (g_mpeg_fault_flag)
         return;
 
     if (macroblock_type & 0x20) {
-        if (ovl02_D_801857c0 != 0) {
+        if (g_mpeg_stw_table_idx != 0) {
             stwcode = mpeg_get_bits(2);
-            stwtype = ovl02_D_80184b50[ovl02_D_801857c0 - 1][stwcode];
+            stwtype = k_mpeg_stw_type_table[g_mpeg_stw_table_idx - 1][stwcode];
         } else {
             stwtype = 4;
         }
@@ -536,19 +536,19 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
         stwtype = (macroblock_type & 0x40) ? 8 : 0;
     }
 
-    stwclass = ovl02_D_80184b5c[stwtype];
+    stwclass = k_mpeg_stw_class_table[stwtype];
 
     if (macroblock_type & (0x08 | 0x04)) {
-        if (ovl02_D_801857a0 == 3) {
-            motion_type = ovl02_D_801857a8 ? 2 : mpeg_get_bits(2);
+        if (g_mpeg_picture_structure == 3) {
+            motion_type = g_mpeg_frame_pred_frame_dct ? 2 : mpeg_get_bits(2);
         } else {
             motion_type = mpeg_get_bits(2);
         }
-    } else if ((macroblock_type & 0x01) && ovl02_D_801857ac) {
-        motion_type = (ovl02_D_801857a0 == 3) ? 2 : 1;
+    } else if ((macroblock_type & 0x01) && g_mpeg_concealment_mvs) {
+        motion_type = (g_mpeg_picture_structure == 3) ? 2 : 1;
     }
 
-    if (ovl02_D_801857a0 == 3) {
+    if (g_mpeg_picture_structure == 3) {
         motion_vector_count = (motion_type == 1 && stwclass < 2) ? 2 : 1;
         mv_format = (motion_type == 2) ? 1 : 0;
     } else {
@@ -557,9 +557,9 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
     }
 
     dmv = (motion_type == 3);
-    mvscale = ((mv_format == 0) && (ovl02_D_801857a0 == 3));
+    mvscale = ((mv_format == 0) && (g_mpeg_picture_structure == 3));
 
-    if ((ovl02_D_801857a0 == 3) && (!ovl02_D_801857a8) && (macroblock_type & (0x01 | 0x02))) {
+    if ((g_mpeg_picture_structure == 3) && (!g_mpeg_frame_pred_frame_dct) && (macroblock_type & (0x01 | 0x02))) {
         dct_type = mpeg_get_bits(1);
     } else {
         dct_type = 0;
@@ -577,9 +577,9 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
 }
 
 void mpeg_clear_block(s32 comp) {
-    extern LayerData_u2 *ovl02_D_80186c94;
+    extern LayerData_u2 *g_mpeg_cur_layer;
 
-    s64 *p = (s64 *)ovl02_D_80186c94->block[comp];
+    s64 *p = (s64 *)g_mpeg_cur_layer->block[comp];
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -606,8 +606,8 @@ void mpeg_sum_block(s32 arg0) {
     u16 temp_v0;
 
     temp_a0 = arg0 << 7;
-    var_a1 = temp_a0 + ((s32)&ovl02_D_80185c5c);
-    var_a0 = temp_a0 + ((s32)&ovl02_D_80186694);
+    var_a1 = temp_a0 + ((s32)&g_mpeg_base_layer_blocks);
+    var_a0 = temp_a0 + ((s32)&g_mpeg_enhan_layer_blocks);
     var_a2 = 0;
     do {
         temp_v0 = *var_a0;
@@ -619,54 +619,54 @@ void mpeg_sum_block(s32 arg0) {
 }
 
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
-    extern u8 *ovl02_D_80185734[3];
+    extern u8 *g_mpeg_current_frame[3];
 
-    extern LayerData_u4 *ovl02_D_80186c94;
+    extern LayerData_u4 *g_mpeg_cur_layer;
 
     s32 cc, i, iincr;
     u8 *rfp;
     s16 *bp;
     u8 *clp;
 
-    clp = ovl02_D_80185740 + (addflag ? 0 : 128);
+    clp = g_mpeg_clip_table + (addflag ? 0 : 128);
 
     cc = (comp < 4) ? 0 : (comp & 1) + 1;
 
     if (cc == 0) {
-        if (ovl02_D_801857a0 == 3) {
+        if (g_mpeg_picture_structure == 3) {
             if (dct_type) {
-                rfp = ovl02_D_80185734[0] + ovl02_D_80185754 * (by + ((comp & 2) >> 1)) + bx + ((comp & 1) << 3);
-                iincr = ovl02_D_80185754 << 1;
+                rfp = g_mpeg_current_frame[0] + g_mpeg_coded_picture_width * (by + ((comp & 2) >> 1)) + bx + ((comp & 1) << 3);
+                iincr = g_mpeg_coded_picture_width << 1;
             } else {
-                rfp = ovl02_D_80185734[0] + ovl02_D_80185754 * (by + ((comp & 2) << 2)) + bx + ((comp & 1) << 3);
-                iincr = ovl02_D_80185754;
+                rfp = g_mpeg_current_frame[0] + g_mpeg_coded_picture_width * (by + ((comp & 2) << 2)) + bx + ((comp & 1) << 3);
+                iincr = g_mpeg_coded_picture_width;
             }
         } else {
-            rfp = ovl02_D_80185734[0] + (ovl02_D_80185754 << 1) * (by + ((comp & 2) << 2)) + bx + ((comp & 1) << 3);
-            iincr = ovl02_D_80185754 << 1;
+            rfp = g_mpeg_current_frame[0] + (g_mpeg_coded_picture_width << 1) * (by + ((comp & 2) << 2)) + bx + ((comp & 1) << 3);
+            iincr = g_mpeg_coded_picture_width << 1;
         }
     } else {
-        if (ovl02_D_8018575c != 3) {
+        if (g_mpeg_chroma_format != 3) {
             bx >>= 1;
         }
-        if (ovl02_D_8018575c == 1) {
+        if (g_mpeg_chroma_format == 1) {
             by >>= 1;
         }
-        if (ovl02_D_801857a0 == 3) {
-            if (dct_type && (ovl02_D_8018575c != 1)) {
-                rfp = ovl02_D_80185734[cc] + ovl02_D_80185760 * (by + ((comp & 2) >> 1)) + bx + (comp & 8);
-                iincr = ovl02_D_80185760 << 1;
+        if (g_mpeg_picture_structure == 3) {
+            if (dct_type && (g_mpeg_chroma_format != 1)) {
+                rfp = g_mpeg_current_frame[cc] + g_mpeg_chroma_width * (by + ((comp & 2) >> 1)) + bx + (comp & 8);
+                iincr = g_mpeg_chroma_width << 1;
             } else {
-                rfp = ovl02_D_80185734[cc] + ovl02_D_80185760 * (by + ((comp & 2) << 2)) + bx + (comp & 8);
-                iincr = ovl02_D_80185760;
+                rfp = g_mpeg_current_frame[cc] + g_mpeg_chroma_width * (by + ((comp & 2) << 2)) + bx + (comp & 8);
+                iincr = g_mpeg_chroma_width;
             }
         } else {
-            rfp = ovl02_D_80185734[cc] + (ovl02_D_80185760 << 1) * (by + ((comp & 2) << 2)) + bx + (comp & 8);
-            iincr = ovl02_D_80185760 << 1;
+            rfp = g_mpeg_current_frame[cc] + (g_mpeg_chroma_width << 1) * (by + ((comp & 2) << 2)) + bx + (comp & 8);
+            iincr = g_mpeg_chroma_width << 1;
         }
     }
 
-    bp = ovl02_D_80186c94->block[comp];
+    bp = g_mpeg_cur_layer->block[comp];
 
     if (addflag) {
         for (i = 0; i < 8; i++) {

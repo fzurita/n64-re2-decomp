@@ -111,7 +111,7 @@ s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1);
 void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3);
 
 s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) {
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     u32 r1, r2;
     s32 tx, tz;
@@ -122,7 +122,7 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
     arg0->f1EC--;
     if (!(arg0->f1EC & 0x80)) {
         arg0->f1F0 &= ~0x800;
-        if (sca_raycast_los(arg0->f234[arg0->f25D].f4C, D_800c76b0.f19CB4[D_800c76b0.f19CDD].f4C, 0x2000, 1) == 0) {
+        if (sca_raycast_los(arg0->f234[arg0->f25D].f4C, g_game_state.f19CB4[g_game_state.f19CDD].f4C, 0x2000, 1) == 0) {
             arg0->f1F0 |= 0x800;
         }
     }
@@ -152,7 +152,7 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
         Area653d0 *a;
         s16 *p;
         r2 = arg2;
-        a = &D_800c76b0.f1827C->f38[r2];
+        a = &g_game_state.f1827C->f38[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
@@ -162,7 +162,7 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
         arg0->f262 = tz;
         return 1;
     }
-    if (D_800c76b0.f18288->f1EC != 0) {
+    if (g_game_state.f18288->f1EC != 0) {
         return 2;
     }
     blk_path_search_shortest(r1, r2, tx, tz);
@@ -170,9 +170,9 @@ s32 blk_path_update_enemy_route(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) 
 }
 
 u32 blk_path_pick_random_zone(void) {
-    extern G800c76b0 D_800c76b0;
+    extern G800c76b0 g_game_state;
 
-    u16 n = *D_800c76b0.f1827c->f38;
+    u16 n = *g_game_state.f1827c->f38;
     if (n == 0) {
         return 0xFF;
     }
@@ -180,9 +180,9 @@ u32 blk_path_pick_random_zone(void) {
 }
 
 s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
-    extern Glob D_800c76b0;
+    extern Glob g_game_state;
 
-    SRect *tbl = D_800c76b0.f1827c->f38;
+    SRect *tbl = g_game_state.f1827c->f38;
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
     do {
@@ -206,7 +206,7 @@ s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
 }
 
 void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
-    extern Sys65730 D_800c76b0;
+    extern Sys65730 g_game_state;
 
     u16 stack_adj[16];
     u16 stack_vis[16];
@@ -247,8 +247,8 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     Node65730 *a;
     Node65730 *b;
 
-    tbl = D_800c76b0.f1827C->nodes_tbl;
-    actor = D_800c76b0.f18288;
+    tbl = g_game_state.f1827C->nodes_tbl;
+    actor = g_game_state.f18288;
     target_mask = 1 << arg1;
     p_adj = stack_adj;
     p_vis = stack_vis;

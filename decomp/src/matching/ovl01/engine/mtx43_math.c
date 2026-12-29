@@ -28,7 +28,7 @@ typedef struct {
     u32 f[8];
 } Mtx32;
 
-extern s32 D_800efc40;
+extern s32 k_mtx43_n64_scale_shift;
 
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
@@ -598,7 +598,7 @@ void mtx43_to_n64_scaled(Mtx43 *mf, MtxL *ml, s32 flag) {
     f32 scale;
     s32 e1, e2;
 
-    scale = 1.0f / (f32)(1 << D_800efc40);
+    scale = 1.0f / (f32)(1 << k_mtx43_n64_scale_shift);
 
     e1 = FTOFIX32(mf->m[0][0] * scale);
     e2 = FTOFIX32(mf->m[0][1] * scale);

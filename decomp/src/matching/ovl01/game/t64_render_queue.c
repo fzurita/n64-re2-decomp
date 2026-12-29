@@ -264,86 +264,86 @@ typedef struct {
     S_4C *f4C;
 } S_arg0_u11;
 
-extern s32 D_80124830;
-extern s32 D_80124834;
-extern s32 D_8012483c;
-extern GlobalC76B0 D_800c76b0;
-extern GlobalDF6B0 D_800df6b0;
-extern u8 D_8012483b;
-extern u32 D_80124840[4];
-extern Glob131550 D_80131550;
-extern u8 D_80131738[];
-extern s32 D_800b9dcc;
-extern s32 D_800eb290;
-extern u16 D_801275c0[];
+extern s32 g_t64rq_cur_draw_flags;
+extern s32 g_t64rq_cached_tex_id;
+extern s32 g_t64rq_render_pass_count;
+extern GlobalC76B0 g_game_state;
+extern GlobalDF6B0 g_game_state_hi;
+extern u8 g_t64rq_dual_tex_prim_alpha;
+extern u32 k_t64rq_default_light_ambient[4];
+extern Glob131550 g_gfx_camera_state;
+extern u8 g_gfx_mirror_view_mtx[];
+extern s32 k_tag_t64;
+extern s32 g_em_eyeball_tex_slot;
+extern u16 k_t64rq_tex_set_rom_id_table[];
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 
 s32 t64rq_init_bucket_pool(void) {
-    extern S_80124858 D_80124858;
+    extern S_80124858 g_t64rq_bucket_mgr;
 
     s32 i;
 
     for (i = 0; i < 128; i++) {
-        D_80124858.f24[i].f0 = 0;
-        D_80124858.f24[i].f4 = i + 1;
-        D_80124858.f24[i].f8 = 0;
+        g_t64rq_bucket_mgr.f24[i].f0 = 0;
+        g_t64rq_bucket_mgr.f24[i].f4 = i + 1;
+        g_t64rq_bucket_mgr.f24[i].f8 = 0;
     }
-    D_80124858.f24[0].f4 = 0;
-    D_80124858.f14[0] = 1;
+    g_t64rq_bucket_mgr.f24[0].f4 = 0;
+    g_t64rq_bucket_mgr.f14[0] = 1;
     for (i = 1; i < 4; i++) {
-        D_80124858.f14[i] = 0;
+        g_t64rq_bucket_mgr.f14[i] = 0;
     }
-    D_80124858.f10 = 0;
-    D_80124858.f24[127].f4 = 0;
-    D_80124858.f0 = 0;
-    D_80124858.f4 = 1;
+    g_t64rq_bucket_mgr.f10 = 0;
+    g_t64rq_bucket_mgr.f24[127].f4 = 0;
+    g_t64rq_bucket_mgr.f0 = 0;
+    g_t64rq_bucket_mgr.f4 = 1;
     return 1;
 }
 
 s32 t64rq_register_tex_single(s32 arg0) {
-    extern S85164Glob D_80124858;
+    extern S85164Glob g_t64rq_bucket_mgr;
 
     s32 mask;
     s32 idx;
     s32 gen;
 
     mask = os_disable_interrupts();
-    idx = D_80124858.f04;
+    idx = g_t64rq_bucket_mgr.f04;
     if (idx >= 0) {
-        D_80124858.f04 = D_80124858.arr[idx].f04;
+        g_t64rq_bucket_mgr.f04 = g_t64rq_bucket_mgr.arr[idx].f04;
     }
     os_enable_interrupts(mask);
-    D_80124858.f14[idx >> 5] |= 1 << (idx & 0x1F);
-    D_80124858.arr[idx].f04 = arg0;
-    D_80124858.arr[idx].f0c = 0;
-    D_80124858.arr[idx].f08 = 0;
-    gen = D_80124858.f00;
-    D_80124858.arr[idx].f00 = idx | (gen << 8);
-    D_80124858.f00 = gen + 1;
-    D_80124858.f10++;
-    return D_80124858.arr[idx].f00;
+    g_t64rq_bucket_mgr.f14[idx >> 5] |= 1 << (idx & 0x1F);
+    g_t64rq_bucket_mgr.arr[idx].f04 = arg0;
+    g_t64rq_bucket_mgr.arr[idx].f0c = 0;
+    g_t64rq_bucket_mgr.arr[idx].f08 = 0;
+    gen = g_t64rq_bucket_mgr.f00;
+    g_t64rq_bucket_mgr.arr[idx].f00 = idx | (gen << 8);
+    g_t64rq_bucket_mgr.f00 = gen + 1;
+    g_t64rq_bucket_mgr.f10++;
+    return g_t64rq_bucket_mgr.arr[idx].f00;
 }
 
 s32 t64rq_register_tex_dual(s32 arg0, s32 arg1) {
-    extern S80124858 D_80124858;
+    extern S80124858 g_t64rq_bucket_mgr;
 
     s32 mask = os_disable_interrupts();
-    s32 idx = D_80124858.f04;
+    s32 idx = g_t64rq_bucket_mgr.f04;
 
     if (idx >= 0) {
-        D_80124858.f04 = D_80124858.ents[idx].f04;
+        g_t64rq_bucket_mgr.f04 = g_t64rq_bucket_mgr.ents[idx].f04;
     }
     os_enable_interrupts(mask);
-    D_80124858.bits[idx >> 5] |= 1 << (idx & 0x1F);
-    D_80124858.ents[idx].f04 = arg0;
-    D_80124858.ents[idx].f0c = arg1;
-    D_80124858.ents[idx].f08 = 0;
-    D_80124858.ents[idx].f00 = idx | (D_80124858.f00++ << 8);
-    D_80124858.f10++;
-    return D_80124858.ents[idx].f00;
+    g_t64rq_bucket_mgr.bits[idx >> 5] |= 1 << (idx & 0x1F);
+    g_t64rq_bucket_mgr.ents[idx].f04 = arg0;
+    g_t64rq_bucket_mgr.ents[idx].f0c = arg1;
+    g_t64rq_bucket_mgr.ents[idx].f08 = 0;
+    g_t64rq_bucket_mgr.ents[idx].f00 = idx | (g_t64rq_bucket_mgr.f00++ << 8);
+    g_t64rq_bucket_mgr.f10++;
+    return g_t64rq_bucket_mgr.ents[idx].f00;
 }
 
 static __inline__ S85300Item *get_item(S85300 *base, u32 idx) {
@@ -351,7 +351,7 @@ static __inline__ S85300Item *get_item(S85300 *base, u32 idx) {
 }
 
 void t64rq_unregister_tex_handle(s32 arg0) {
-    extern S85300 D_80124858;
+    extern S85300 g_t64rq_bucket_mgr;
 
     u32 idx;
     S85300 *base;
@@ -359,7 +359,7 @@ void t64rq_unregister_tex_handle(s32 arg0) {
     s32 sr;
 
     idx = arg0 & 0x7F;
-    base = &D_80124858;
+    base = &g_t64rq_bucket_mgr;
     item = get_item(base, idx);
     if (item->f0 == arg0) {
         base->f14[idx >> 5] &= ~(1 << (item->f0 & 0x1F));
@@ -372,9 +372,9 @@ void t64rq_unregister_tex_handle(s32 arg0) {
 }
 
 void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
-    extern S_80124858_u4 D_80124858;
+    extern S_80124858_u4 g_t64rq_bucket_mgr;
 
-    S_80124858_u4 *g = &D_80124858;
+    S_80124858_u4 *g = &g_t64rq_bucket_mgr;
     Node16 *p = g->nodes;
     Node16 *first = NULL;
     s32 head = -1;
@@ -391,7 +391,7 @@ void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
                 if (first == NULL) {
                     first = p;
                 }
-                D_80124858.count--;
+                g_t64rq_bucket_mgr.count--;
             }
         }
         i++;
@@ -406,10 +406,10 @@ void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
 }
 
 void t64rq_enqueue_skinned_part(Obj8548c *arg0, Arg1_8548c *arg1, s32 arg2) {
-    extern Global8548c D_80124858;
-    extern Node8548c D_8012507c[];
+    extern Global8548c g_t64rq_bucket_mgr;
+    extern Node8548c g_t64rq_render_node_pool[];
 
-    Global8548c *g = &D_80124858;
+    Global8548c *g = &g_t64rq_bucket_mgr;
     Sub8548cA *sub = arg0->unk_c8;
     s32 count = sub->count;
     Elem8548c *elem;
@@ -439,7 +439,7 @@ void t64rq_enqueue_skinned_part(Obj8548c *arg0, Arg1_8548c *arg1, s32 arg2) {
                 }
             }
         }
-        node = &D_8012507c[g->count++];
+        node = &g_t64rq_render_node_pool[g->count++];
         node->next = bucket->head;
         bucket->head = node;
         node->unk_00 = elem;
@@ -451,9 +451,9 @@ void t64rq_enqueue_skinned_part(Obj8548c *arg0, Arg1_8548c *arg1, s32 arg2) {
             node->unk_10 = 0;
         }
         if ((u32)(arg0->unk_cc - 1) < 0xFFFFFFFEU) {
-            node->unk_14 = D_80124830 | 0x10;
+            node->unk_14 = g_t64rq_cur_draw_flags | 0x10;
         } else {
-            node->unk_14 = D_80124830;
+            node->unk_14 = g_t64rq_cur_draw_flags;
         }
         node->unk_18 = arg2;
         elem++;
@@ -461,11 +461,11 @@ void t64rq_enqueue_skinned_part(Obj8548c *arg0, Arg1_8548c *arg1, s32 arg2) {
 }
 
 void t64rq_enqueue_static_model(S_arg0 *arg0) {
-    extern RenderMgr D_80124858;
-    extern RenderNode D_8012507c[];
+    extern RenderMgr g_t64rq_bucket_mgr;
+    extern RenderNode g_t64rq_render_node_pool[];
 
-    RenderMgr *mgr = &D_80124858;
-    s32 flag0 = D_80124830;
+    RenderMgr *mgr = &g_t64rq_bucket_mgr;
+    s32 flag0 = g_t64rq_cur_draw_flags;
     GroupHdr *hdr = arg0->f60;
     s32 flag1 = flag0 | 0x10;
     s32 n = hdr->count;
@@ -484,7 +484,7 @@ void t64rq_enqueue_static_model(S_arg0 *arg0) {
         if (idx >= 0 && arg0->f44 != NULL) {
             bkt = &mgr->buckets[arg0->f44[idx] & 0x7F];
         }
-        node = &D_8012507c[mgr->count++];
+        node = &g_t64rq_render_node_pool[mgr->count++];
         node->f4 = bkt->head;
         bkt->head = node;
         node->f0 = sub;
@@ -501,34 +501,34 @@ void t64rq_enqueue_static_model(S_arg0 *arg0) {
 }
 
 void t64rq_begin_frame_queues(void) {
-    extern S_80124858_u7 D_80124858;
+    extern S_80124858_u7 g_t64rq_bucket_mgr;
 
     S_Elem *var_a2;
     s32 var_a1;
 
-    D_8012483c = 2;
-    D_80124858.unk8 = 0;
-    var_a2 = D_80124858.arr;
+    g_t64rq_render_pass_count = 2;
+    g_t64rq_bucket_mgr.unk8 = 0;
+    var_a2 = g_t64rq_bucket_mgr.arr;
     var_a1 = 0x7F;
     do {
         var_a2->unk8 = 0;
         var_a1 -= 1;
         var_a2 += 1;
     } while (var_a1 != -1);
-    D_80124830 = 0;
-    D_80124834 = -1;
+    g_t64rq_cur_draw_flags = 0;
+    g_t64rq_cached_tex_id = -1;
 }
 
 #define EMIT(a, b) { Gfx *_g = g->gdl++; _g->w0 = (a); _g->w1 = (b); }
-#define EMIT_DF(a, b) { Gfx *_g = D_800df6b0.gdl++; _g->w0 = (a); _g->w1 = (b); }
+#define EMIT_DF(a, b) { Gfx *_g = g_game_state_hi.gdl++; _g->w0 = (a); _g->w1 = (b); }
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 void t64rq_flush_display_lists(void) {
-    extern RenderMgr_u8 D_80124858;
+    extern RenderMgr_u8 g_t64rq_bucket_mgr;
 
-    GlobalC76B0 *g = &D_800c76b0;
-    RenderMgr_u8 *mgr = &D_80124858;
-    Glob131550 *g13 = &D_80131550;
+    GlobalC76B0 *g = &g_game_state;
+    RenderMgr_u8 *mgr = &g_t64rq_bucket_mgr;
+    Glob131550 *g13 = &g_gfx_camera_state;
     s32 count;
     LightGroup *cur_lights = NULL;
     s32 cur_flip = 0;
@@ -539,8 +539,8 @@ void t64rq_flush_display_lists(void) {
 
     node = mgr->buckets[0].head;
     EMIT(0xDB020000, 0x18);
-    EMIT(0xDC08060A, (u32)&D_80124840[2]);
-    EMIT(0xDC08090A, (u32)&D_80124840[0]);
+    EMIT(0xDC08060A, (u32)&k_t64rq_default_light_ambient[2]);
+    EMIT(0xDC08090A, (u32)&k_t64rq_default_light_ambient[0]);
     EMIT(0xDB040004, 6);
     EMIT(0xDB04000C, 6);
     EMIT(0xDB040014, 0xFFFA);
@@ -859,11 +859,11 @@ void t64rq_flush_display_lists(void) {
                                     if (cur_flip != 0) {
                                         EMIT_DF(0xD9FFFBFF, 0);
                                         EMIT(0xD9FFFFFF, 0x200);
-                                        EMIT_DF(0xDA380005, (u32)D_80131738);
+                                        EMIT_DF(0xDA380005, (u32)g_gfx_mirror_view_mtx);
                                     } else {
                                         EMIT_DF(0xD9FFFDFF, 0);
                                         EMIT(0xD9FFFFFF, 0x400);
-                                        EMIT_DF(0xDA380005, (u32)D_80131738 - 0x1A8);
+                                        EMIT_DF(0xDA380005, (u32)g_gfx_mirror_view_mtx - 0x1A8);
                                     }
                                 }
                             if (rn->flags & 0x10) {
@@ -872,8 +872,8 @@ void t64rq_flush_display_lists(void) {
                                 }
                             } else if (tex_cnt == 2) {
                                 if (prim_mode != 2) {
-                                    EMIT(0xFA000000 | D_8012483b,
-                                         (D_8012483b << 24) | (D_8012483b << 16) | (D_8012483b << 8) | D_8012483b);
+                                    EMIT(0xFA000000 | g_t64rq_dual_tex_prim_alpha,
+                                         (g_t64rq_dual_tex_prim_alpha << 24) | (g_t64rq_dual_tex_prim_alpha << 16) | (g_t64rq_dual_tex_prim_alpha << 8) | g_t64rq_dual_tex_prim_alpha);
                                 }
                             } else {
                                 if (prim_mode != 1) {
@@ -967,7 +967,7 @@ u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4
         *arg2 = NULL;
         return cur;
     }
-    p = &D_801275c0[arg3];
+    p = &k_t64rq_tex_set_rom_id_table[arg3];
     cnt1 = *p++;
     cnt2 = *p++;
     if (arg4 != NULL) {
@@ -998,7 +998,7 @@ u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4
             }
             id = *p;
             if (id == 0x1835) {
-                D_800eb290 = i;
+                g_em_eyeball_tex_slot = i;
             }
             if (j > 0) {
                 k = 0;
@@ -1019,7 +1019,7 @@ u32 t64rq_load_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_874d4
             }
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &D_800b9dcc);
+            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
             *out2 = t64rq_register_tex_single(*out1);
         next:
             p++;
@@ -1048,7 +1048,7 @@ u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_
         *arg2 = NULL;
         return cur;
     }
-    p = &D_801275c0[arg3];
+    p = &k_t64rq_tex_set_rom_id_table[arg3];
     cnt = *p++;
     typ = *p++;
     if (typ != 2) {
@@ -1078,16 +1078,16 @@ u32 t64rq_load_dual_texture_set(u32 arg0, u32 *arg1, s32 **arg2, s32 arg3, Arg4_
         if (*p == *p2) {
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &D_800b9dcc);
+            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
             *out2 = t64rq_register_tex_single(*out1);
         } else {
             u32 second;
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &D_800b9dcc);
+            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
             cur = (cur + 7) & ~7;
             second = cur;
-            cur += rom_archive_load_entry(*p2, cur, 1, &D_800b9dcc);
+            cur += rom_archive_load_entry(*p2, cur, 1, &k_tag_t64);
             *out2 = t64rq_register_tex_dual(*out1, second);
         }
         p++;
@@ -1112,7 +1112,7 @@ s32 t64rq_validate_mesh_tex_ids(S_arg0_u11 *arg0, s32 arg1) {
     if (arg1 < 0) {
         thresh = -1;
     } else {
-        s32 off = arg1 << 1; thresh = *(u16 *)((u8 *)D_801275c0 + off);
+        s32 off = arg1 << 1; thresh = *(u16 *)((u8 *)k_t64rq_tex_set_rom_id_table + off);
     }
     while (1) {
         if (--n_grp == -1) {

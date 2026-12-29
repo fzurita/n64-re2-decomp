@@ -212,13 +212,13 @@ typedef struct {
     u16 d;
 } Entry6;
 
-extern void (*ovl18_D_80162d10[])(Work *, s32, s32);
-extern u8 ovl18_D_80162d30[];
-extern s32 ovl18_D_80162d38;
-extern void (*ovl18_D_80162d4c[])(Work_u4 *, s32, s32);
-extern u8 ovl18_D_80162d54[];
-extern s32 D_800e9028;
-extern Entry6 ovl18_D_80162d6c[];
+extern void (*k_spiderling_main_state_tbl[])(Work *, s32, s32);
+extern u8 k_spiderling_init_state_tbl[];
+extern s32 k_spiderling_ai_state_tbl;
+extern void (*k_spiderling_scurry_sub_tbl[])(Work_u4 *, s32, s32);
+extern u8 k_spiderling_splat_fx_ids[];
+extern s32 k_gte_identity_mtx;
+extern Entry6 k_spiderling_fx_desc_tbl[];
 
 extern void col_resolve_actor_all(Work *);
 extern void col_check_actor_bg(Work *, s32);
@@ -243,13 +243,13 @@ void spiderling_set_player_flinch(void *arg0, u8 arg1);
 s32 spiderling_check_floor_or_water(void *arg0);
 
 void spiderling_update(Work *arg0) {
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
-    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+    if (!(g_game_state.f19A60 & 0x20000000)) {
         if (arg0->f26F & 0x7F) {
             arg0->f26F--;
         }
-        ovl18_D_80162d10[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+        k_spiderling_main_state_tbl[arg0->f04](arg0, arg0->f1A4, arg0->f218);
         arg0->f1A2 = -arg0->f2C / 1800;
         if (arg0->f00 != 0) {
             col_resolve_actor_all(arg0);
@@ -261,7 +261,7 @@ void spiderling_update(Work *arg0) {
 void spiderling_init(Work_u1 *arg0) {
     extern s32 actor_rand_u8(void);
     extern s32 aot_get_water_height_at(s32, s32);
-    extern s32 D_800e1130;
+    extern s32 g_player_actor;
 
     u32 i;
 
@@ -276,7 +276,7 @@ void spiderling_init(Work_u1 *arg0) {
     ((u8 *)arg0)[0x2BA] = 120;
     arg0->flags |= 0x04C00000;
     *(s16 *)((u8 *)arg0 + 0x2B8) = actor_rand_u8() & 0x1F;
-    arg0->f2B4[0] = (s32)&D_800e1130;
+    arg0->f2B4[0] = (s32)&g_player_actor;
     arg0->f284 = 1;
     arg0->f134 = -10;
     arg0->f136 = 10;
@@ -294,7 +294,7 @@ void spiderling_init(Work_u1 *arg0) {
     arg0->f64 = 0;
     arg0->f68 = 0;
     arg0->f1F4 = 0;
-    arg0->f04 = (ovl18_D_80162d30[((u8 *)arg0)[0x1AB]] << 16) + 0x01000000;
+    arg0->f04 = (k_spiderling_init_state_tbl[((u8 *)arg0)[0x1AB]] << 16) + 0x01000000;
     switch (((u8 *)arg0)[0x1AB]) {
     case 0:
         arg0->f1F2 = -1;
@@ -318,7 +318,7 @@ void spiderling_init(Work_u1 *arg0) {
 }
 
 void spiderling_ai_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl18_D_80162d38)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_spiderling_ai_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void spiderling_state_idle(s32 arg0, s32 arg1, s32 arg2) {
@@ -328,8 +328,8 @@ void spiderling_state_idle(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void spiderling_state_scurry_dispatch(Work_u4 *arg0, s32 arg1, s32 arg2) {
-    extern GState_u4 D_800c76b0;
-    extern Work_u4 D_800e1130;
+    extern GState_u4 g_game_state;
+    extern Work_u4 g_player_actor;
     extern s32 actor_calc_turn_step_xz(Work_u4 *, s32, s32, s32);
     extern void skelanim_step_euler_keyframe(Work_u4 *, s32, s32, s32);
 
@@ -337,13 +337,13 @@ void spiderling_state_scurry_dispatch(Work_u4 *arg0, s32 arg1, s32 arg2) {
     s32 hit;
     s32 near;
 
-    ovl18_D_80162d4c[arg0->f04.b.f2](arg0, arg1, arg2);
+    k_spiderling_scurry_sub_tbl[arg0->f04.b.f2](arg0, arg1, arg2);
     target = arg0->f2B4;
     hit = actor_calc_turn_step_xz(arg0, target->f28, target->f30, 0x100);
     if (arg0->f2B8 != 0) {
         arg0->f2B8--;
     }
-    if (target == &D_800e1130) {
+    if (target == &g_player_actor) {
         near = arg0->f28C < 0x7D0;
     } else {
         near = arg0->f290 < 0x7D0;
@@ -352,9 +352,9 @@ void spiderling_state_scurry_dispatch(Work_u4 *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.f1 = 3;
         arg0->f04.h.h1 = 0;
     }
-    target = &D_800e1130;
+    target = &g_player_actor;
     if ((u32)arg0->f28C < 0x1F4U) {
-        if ((D_800c76b0.f19A7A & 6) && arg0->f1A2 == target->f1A2) {
+        if ((g_game_state.f19A7A & 6) && arg0->f1A2 == target->f1A2) {
             u32 st = target->f04.w & 0xFFFF0000U;
             if (st == 0x01010000U || st == 0x01020000U || st == 0x01030000U || st == 0x01040000U) {
                 arg0->f04.w = 0x03000000;
@@ -363,8 +363,8 @@ void spiderling_state_scurry_dispatch(Work_u4 *arg0, s32 arg1, s32 arg2) {
             }
         }
     }
-    if (D_800c76b0.f19A5C & 0x10000000) {
-        target = D_800c76b0.f19D3C;
+    if (g_game_state.f19A5C & 0x10000000) {
+        target = g_game_state.f19D3C;
         if (arg0->f1A2 == target->f1A2 && (u32)(arg0->f290 & 0x3FFFFFFF) < 0x1F4U) {
             u32 st = target->f04.w & 0xFFFF0000U;
             if (st == 0x01010000U || st == 0x01020000U || st == 0x01030000U || st == 0x01040000U) {
@@ -377,8 +377,8 @@ void spiderling_state_scurry_dispatch(Work_u4 *arg0, s32 arg1, s32 arg2) {
 
 void spiderling_scurry_pause(void *arg0) {
     extern s32 actor_rand_u8(void);
-    extern GlobalC76B0 D_800c76b0;
-    extern s32 D_800e1130;
+    extern GlobalC76B0 g_game_state;
+    extern s32 g_player_actor;
 
     switch (*(u8 *)((s8 *)arg0 + 7)) {
     case 0:
@@ -386,11 +386,11 @@ void spiderling_scurry_pause(void *arg0) {
         *(u16 *)((s8 *)arg0 + 0x1F4) = ((actor_rand_u8() & 0xFF) + 0x1E) & (*(u8 *)((s8 *)arg0 + 0x2BD) * 0x1E + 0x3F);
         *(u8 *)((s8 *)arg0 + 0x2BD) = 0;
         *(s8 *)((s8 *)arg0 + 0x2BF) = ((0x1111 >> (actor_rand_u8() & 0xF)) & 1) ? -0x40 : 0x40;
-        if (D_800c76b0.unk_19A5C & 0x10000000) {
+        if (g_game_state.unk_19A5C & 0x10000000) {
             if (*(u32 *)((s8 *)arg0 + 0x28C) < (*(u32 *)((s8 *)arg0 + 0x290) & 0x3FFFFFFF)) {
-                *(void **)((s8 *)arg0 + 0x2B4) = &D_800e1130;
+                *(void **)((s8 *)arg0 + 0x2B4) = &g_player_actor;
             } else {
-                *(void **)((s8 *)arg0 + 0x2B4) = D_800c76b0.unk_19D3C;
+                *(void **)((s8 *)arg0 + 0x2B4) = g_game_state.unk_19D3C;
             }
         }
     case 1:
@@ -485,7 +485,7 @@ void spiderling_state_drop_fall(void *arg0, s32 arg1, s32 arg2) {
 
 void spiderling_state_jump_attack(void *arg0) {
     extern s32 actor_rand_u8(void);
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
     s32 var_v0;
     s8 *temp_s2;
@@ -501,7 +501,7 @@ void spiderling_state_jump_attack(void *arg0) {
     }
     actor_apply_local_vel_yz(arg0, 0, 0);
     *(u16 *)((s8 *)arg0 + 0x1E2) += 0x28;
-    if ((spiderling_apply_bite_hit(arg0, 0) == 0) && (D_800c76b0.f19A5C & 0x10000000)) {
+    if ((spiderling_apply_bite_hit(arg0, 0) == 0) && (g_game_state.f19A5C & 0x10000000)) {
         spiderling_apply_bite_hit(arg0, 1);
     }
     var_v0 = spiderling_check_floor_or_water(arg0);
@@ -528,7 +528,7 @@ void spiderling_state_water_float(Work_u9 *arg0, s32 arg1, s32 arg2) {
     extern s32 actor_calc_turn_step_xz(Work_u9 *, s32, s32, s32);
     extern u32 actor_rand_u8(void);
     extern void skelanim_step_euler_keyframe(Work_u9 *, s32, s32, s32);
-    extern Work_u9 D_800e1130;
+    extern Work_u9 g_player_actor;
 
     Work_u9 *tgt = arg0->f2B4;
     s32 r;
@@ -550,7 +550,7 @@ void spiderling_state_water_float(Work_u9 *arg0, s32 arg1, s32 arg2) {
         arg0->f206 += actor_rand_u8() & 7;
     }
     {
-        s32 cond = (arg0->f2B4 == &D_800e1130) ? (arg0->f28C < 0x7D0) : (arg0->f290 < 0x7D0);
+        s32 cond = (arg0->f2B4 == &g_player_actor) ? (arg0->f28C < 0x7D0) : (arg0->f290 < 0x7D0);
         if (cond && r == 0 && !(tgt->f26F & 0x80)) {
             arg0->f04.b.b1 = 3;
             arg0->f04.b.lo.h = 0;
@@ -613,7 +613,7 @@ void spiderling_die_splat(void *arg0, s32 arg1, s32 arg2) {
             (*(s32 *)(arg0)) |= 0x400;
         }
         sndmgr_queue_actor_sfx(7, arg0);
-        spiderling_spawn_fx(arg0, 0, ovl18_D_80162d54[(*(u8 *)((s8 *)(arg0) + (5)))]);
+        spiderling_spawn_fx(arg0, 0, k_spiderling_splat_fx_ids[(*(u8 *)((s8 *)(arg0) + (5)))]);
         return;
     }
     em_mgr_free_enemy(arg0);
@@ -649,8 +649,8 @@ void spiderling_unused_d(void) {
 }
 
 s32 spiderling_apply_bite_hit(Work_u1_2 *arg0, s32 arg1) {
-    extern GState_u1 D_800c76b0;
-    extern Work_u1_2 D_800e1130;
+    extern GState_u1 g_game_state;
+    extern Work_u1_2 g_player_actor;
 
     Sub *s;
     Work_u1_2 *target;
@@ -658,10 +658,10 @@ s32 spiderling_apply_bite_hit(Work_u1_2 *arg0, s32 arg1) {
 
     s = &arg0->sub;
     if (arg1 == 0) {
-        target = &D_800e1130;
+        target = &g_player_actor;
         dist = arg0->f28C;
     } else {
-        target = D_800c76b0.f19D3C;
+        target = g_game_state.f19D3C;
         dist = arg0->f290 & 0x3FFFFFFF;
     }
     if (dist < (u32)(target->f136 + 10) && (u32)(target->f2C - arg0->f2C) < 3000U && s->f09 == 0 && !(target->f26F & 0x80)) {
@@ -689,7 +689,7 @@ void spiderling_spawn_fx(Work_u6 *arg0, u8 arg1, s32 arg2) {
 
     p = arg0->parts;
     p += arg1;
-    e = &ovl18_D_80162d6c[arg2 & 0x7F];
+    e = &k_spiderling_fx_desc_tbl[arg2 & 0x7F];
     ang = arg0->rot_y + e->c;
     sv.vx = p->f4E;
     sv.vy = p->f52;
@@ -697,7 +697,7 @@ void spiderling_spawn_fx(Work_u6 *arg0, u8 arg1, s32 arg2) {
         sv.vy = arg0->f1A8 + 10;
     }
     sv.vz = p->f56;
-    esp_spawn_basic((e->a << 24) | (e->b << 16) | e->d, (s16)ang, &D_800e9028, &sv);
+    esp_spawn_basic((e->a << 24) | (e->b << 16) | e->d, (s16)ang, &k_gte_identity_mtx, &sv);
 }
 
 void spiderling_set_player_flinch(void *arg0, u8 arg1) {

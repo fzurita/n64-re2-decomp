@@ -401,11 +401,11 @@ typedef struct {
     u8 f26F;
 } Work_u15;
 
-extern s32 D_800e1134;
-extern Table4 ovl19_D_801653c8;
-extern void (*ovl19_D_80165500[])(void *);
-extern s32 ovl19_D_80165548;
-extern s32 ovl19_D_8016554c;
+extern s32 g_player_state_word;
+extern Table4 k_g_embryo_latch_angle_tbl;
+extern void (*k_g_embryo_die_weapon_tbl[])(void *);
+extern s32 k_g_embryo_pl_latched_tbl;
+extern s32 k_g_embryo_pl_death_tbl;
 
 extern void actor_apply_local_vel_yz(Work *, s32, s32);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
@@ -427,19 +427,19 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
     extern void esp_spawn_basic(s32, s16, void *, SVECTOR *);
     extern void sndmgr_queue_actor_sfx(s32, Work *);
     extern void skelanim_step_euler_keyframe(Work *, s32, s32, s32);
-    extern GameState D_800c76b0;
+    extern GameState g_game_state;
 
     s32 ox, oz;
     SVECTOR sv;
     s32 pad[8];
     Table4 tbl;
 
-    tbl = ovl19_D_801653c8;
+    tbl = k_g_embryo_latch_angle_tbl;
     if (arg0->f04.b.b2 < 9) {
-        if (D_800c76b0.s18000.f1A78 & 1) {
+        if (g_game_state.s18000.f1A78 & 1) {
             arg0->f04.b.b2 = 9;
         }
-        if (arg0->f04.b.b2 < 9 && (D_800c76b0.s18000.f1CEF & 0x80)) {
+        if (arg0->f04.b.b2 < 9 && (g_game_state.s18000.f1CEF & 0x80)) {
             arg0->f04.b.b2 = 9;
         }
     }
@@ -448,8 +448,8 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
     case 0:
         arg0->f1E8.w = 0x07000300;
         arg0->f04.b.b2 = 1;
-        arg0->f2C4 = actor_atan2_xz(D_800c76b0.s18000.f1AA8.h.lo, D_800c76b0.s18000.f1AB0.h.lo, arg0->f28.h.lo, arg0->f30.h.lo);
-        arg0->f2C4 = (arg0->f2C4 - D_800c76b0.s18000.f1AE6) & 0xFFF;
+        arg0->f2C4 = actor_atan2_xz(g_game_state.s18000.f1AA8.h.lo, g_game_state.s18000.f1AB0.h.lo, arg0->f28.h.lo, arg0->f30.h.lo);
+        arg0->f2C4 = (arg0->f2C4 - g_game_state.s18000.f1AE6) & 0xFFF;
         arg0->f1F4 = 0x40 - ((actor_rand_u8() & 1) << 7);
         arg0->f2C6 = (actor_rand_u8() & 0x3F) + 0x186;
         arg0->f2C8 &= 0xFFFE;
@@ -459,14 +459,14 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         {
             s32 diff;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-            g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
+            g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + g_game_state.s18000.f1AE6);
             arg0->f2C4 += arg0->f1F4;
-            actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8.w, D_800c76b0.s18000.f1AB0.w, 0x400);
+            actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8.w, g_game_state.s18000.f1AB0.w, 0x400);
             {
                 s32 y = arg0->f2C;
                 arg0->f2C = y - 0x96;
                 y -= 0x1C2;
-                diff = D_800c76b0.s18000.f1CB4->f50 - y;
+                diff = g_game_state.s18000.f1CB4->f50 - y;
             }
             if (diff < 0) {
                 diff = -diff;
@@ -484,8 +484,8 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         arg0->f207 = 8;
     case 3:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
-        actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8.w, D_800c76b0.s18000.f1AB0.w, 0x400);
+        g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + g_game_state.s18000.f1AE6);
+        actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8.w, g_game_state.s18000.f1AB0.w, 0x400);
         if (--arg0->f1F4 == -1) {
             arg0->f04.b.b2 = 4;
         }
@@ -513,14 +513,14 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
     case 5:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         if (--arg0->f1F4 == -1) {
-            if (D_800c76b0.s18000.f1A84.b.b0 != 5) {
-                D_800c76b0.s18000.f1A84.b.b0 = 5;
-                D_800c76b0.s18000.f1A84.b.b1 = 0;
-                D_800c76b0.s18000.f1A84.b.b2 = 0;
+            if (g_game_state.s18000.f1A84.b.b0 != 5) {
+                g_game_state.s18000.f1A84.b.b0 = 5;
+                g_game_state.s18000.f1A84.b.b1 = 0;
+                g_game_state.s18000.f1A84.b.b2 = 0;
             }
-            D_800c76b0.s18000.f1CD0 = arg0;
-            D_800c76b0.s18000.f1CA4 = arg0->f224;
-            D_800c76b0.s18000.f1CA8 = arg0->f228;
+            g_game_state.s18000.f1CD0 = arg0;
+            g_game_state.s18000.f1CA4 = arg0->f224;
+            g_game_state.s18000.f1CA8 = arg0->f228;
             arg0->f207 = -0x7C;
         }
         if (arg0->f207 & 0x80) {
@@ -529,8 +529,8 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
                 arg0->f04.b.b2 = 6;
             }
         }
-        g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
-        actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8.w, D_800c76b0.s18000.f1AB0.w, 0x400);
+        g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + g_game_state.s18000.f1AE6);
+        actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8.w, g_game_state.s18000.f1AB0.w, 0x400);
         arg0->f2C6 -= g_embryo_read_struggle_input() * 0x10;
         if (arg0->f2C6 < 0) {
             arg0->f04.b.b2 = 9;
@@ -552,15 +552,15 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
                 arg0->f2C4 += arg0->f1F6 * 2;
             }
             arg0->f2C -= 0xC8;
-            diff = D_800c76b0.s18000.f1CB4->fC10 - arg0->f2C;
+            diff = g_game_state.s18000.f1CB4->fC10 - arg0->f2C;
             if (diff < 0) {
                 diff = -diff;
             }
             if ((u16)diff < 0xC8U) {
                 arg0->f04.b.b2 = 7;
             }
-            g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
-            actor_turn_toward_xz(arg0, D_800c76b0.s18000.f1AA8.w, D_800c76b0.s18000.f1AB0.w, 0x400);
+            g_embryo_set_orbit_pos(arg0, 0x12C, arg0->f2C4 + g_game_state.s18000.f1AE6);
+            actor_turn_toward_xz(arg0, g_game_state.s18000.f1AA8.w, g_game_state.s18000.f1AB0.w, 0x400);
             arg0->f2C6 -= g_embryo_read_struggle_input() * 0x10;
             if (arg0->f2C6 < 0) {
                 arg0->f04.b.b2 = 9;
@@ -577,20 +577,20 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         }
         if (pl_apply_damage(0xA, 0) == 2) {
             arg0->f04.b.b2 = 0xB;
-            D_800c76b0.s18000.f1A3C |= 0x100;
-            D_800c76b0.s18000.f1CEF |= 0x80;
+            g_game_state.s18000.f1A3C |= 0x100;
+            g_game_state.s18000.f1CEF |= 0x80;
             break;
         }
     case 8:
         {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-            ox = D_800c76b0.s18000.f1AA8.w;
-            D_800c76b0.s18000.f1AA8.w = D_800c76b0.s18000.f1CB4->fC0C;
-            oz = D_800c76b0.s18000.f1AB0.w;
-            D_800c76b0.s18000.f1AB0.w = D_800c76b0.s18000.f1CB4->fC14;
-            g_embryo_set_orbit_pos(arg0, 0x15E, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
-            D_800c76b0.s18000.f1AA8.w = ox;
-            D_800c76b0.s18000.f1AB0.w = oz;
+            ox = g_game_state.s18000.f1AA8.w;
+            g_game_state.s18000.f1AA8.w = g_game_state.s18000.f1CB4->fC0C;
+            oz = g_game_state.s18000.f1AB0.w;
+            g_game_state.s18000.f1AB0.w = g_game_state.s18000.f1CB4->fC14;
+            g_embryo_set_orbit_pos(arg0, 0x15E, arg0->f2C4 + g_game_state.s18000.f1AE6);
+            g_game_state.s18000.f1AA8.w = ox;
+            g_game_state.s18000.f1AB0.w = oz;
             actor_turn_toward_xz(arg0, ox, oz, 0x400);
             if (--arg0->f1F4 == -1) {
                 arg0->f04.b.b2 = 9;
@@ -620,32 +620,32 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         arg0->f66 = (arg0->f66 + 0x900) - ((actor_rand_u8() & 0xFF) * 2);
         if (arg0->f2C8 & 1) {
             u32 r = actor_rand_u8();
-            u16 vy = D_800c76b0.s18000.f1AE6;
+            u16 vy = g_game_state.s18000.f1AE6;
             arg0->f1E2 = 0x12C;
             arg0->f1E0 = 0xC8;
             arg0->f66 = vy - (((r & 0xFF) * 2) + 0x100);
         }
-        if (!(D_800c76b0.s18000.f1CEF & 0x80)) {
-            u8 st = D_800c76b0.s18000.f1A84.b.b0;
+        if (!(g_game_state.s18000.f1CEF & 0x80)) {
+            u8 st = g_game_state.s18000.f1A84.b.b0;
             if ((st | (((u32)arg0 << 1) & 1U)) == 5) {
-                D_800c76b0.s18000.f1A84.b.b2 = 2;
+                g_game_state.s18000.f1A84.b.b2 = 2;
                 if (st == 5) {
                     goto c9_done;
                 }
             }
-            D_800c76b0.s18000.f1A84.b.b0 = 5;
-            D_800c76b0.s18000.f1A84.b.b1 = 0;
-            D_800c76b0.s18000.f1A84.b.b2 = 2;
-            D_800c76b0.s18000.f1CD0 = arg0;
-            D_800c76b0.s18000.f1CA4 = arg0->f224;
-            D_800c76b0.s18000.f1CA8 = arg0->f228;
+            g_game_state.s18000.f1A84.b.b0 = 5;
+            g_game_state.s18000.f1A84.b.b1 = 0;
+            g_game_state.s18000.f1A84.b.b2 = 2;
+            g_game_state.s18000.f1CD0 = arg0;
+            g_game_state.s18000.f1CA4 = arg0->f224;
+            g_game_state.s18000.f1CA8 = arg0->f228;
         c9_done:;
         }
-        D_800c76b0.s18000.f1A78 |= 1;
+        g_game_state.s18000.f1A78 |= 1;
         arg0->f26F &= 0x7F;
     case 10:
         if (arg0->f1E8.b.b1 == 1) {
-            D_800c76b0.s18000.f1A78 &= 0xFFFE;
+            g_game_state.s18000.f1A78 &= 0xFFFE;
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         actor_apply_local_vel_yz(arg0, 0, 0);
@@ -665,9 +665,9 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.b2 = 0xC;
         arg0->f1F4 = 0x78;
         arg0->f1F6 = 0xFA;
-        D_800c76b0.s18000.f1C72 = -1;
-        D_800c76b0.s18000.f1A84.b.b2 = 4;
-        D_800c76b0.s18000.f1CEF |= 0x80;
+        g_game_state.s18000.f1C72 = -1;
+        g_game_state.s18000.f1A84.b.b2 = 4;
+        g_game_state.s18000.f1CEF |= 0x80;
         arg0->f2C -= 0x64;
         arg0->f234[2].f00 |= 0x4000;
         arg0->f234[3].f00 |= 0x4000;
@@ -703,13 +703,13 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         {
             arg0->f212 -= 0xF;
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-            ox = D_800c76b0.s18000.f1AA8.w;
-            D_800c76b0.s18000.f1AA8.w = D_800c76b0.s18000.f1CB4->fC0C;
-            oz = D_800c76b0.s18000.f1AB0.w;
-            D_800c76b0.s18000.f1AB0.w = D_800c76b0.s18000.f1CB4->fC14;
-            g_embryo_set_orbit_pos(arg0, arg0->f1F6, arg0->f2C4 + D_800c76b0.s18000.f1AE6);
-            D_800c76b0.s18000.f1AA8.w = ox;
-            D_800c76b0.s18000.f1AB0.w = oz;
+            ox = g_game_state.s18000.f1AA8.w;
+            g_game_state.s18000.f1AA8.w = g_game_state.s18000.f1CB4->fC0C;
+            oz = g_game_state.s18000.f1AB0.w;
+            g_game_state.s18000.f1AB0.w = g_game_state.s18000.f1CB4->fC14;
+            g_embryo_set_orbit_pos(arg0, arg0->f1F6, arg0->f2C4 + g_game_state.s18000.f1AE6);
+            g_game_state.s18000.f1AA8.w = ox;
+            g_game_state.s18000.f1AB0.w = oz;
             actor_turn_toward_xz(arg0, ox, oz, 0x400);
             if (--arg0->f1F4 == -1) {
                 arg0->f04.b.b2 = 0xD;
@@ -730,7 +730,7 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
                 sndmgr_queue_actor_sfx(tbl.raw[actor_rand_u8() & 3], arg0);
             }
             if (arg0->f1F4 == 0x3C) {
-                D_800c76b0.s18000.f1A84.b.b2 = 6;
+                g_game_state.s18000.f1A84.b.b2 = 6;
                 arg0->f234[1].f00 |= 0x4000;
                 sndmgr_queue_actor_sfx(4, arg0);
             }
@@ -757,7 +757,7 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
         break;
     case 13:
         arg0->f04.b.b2 = 0xE;
-        D_800e1134 = 0x05000800;
+        g_player_state_word = 0x05000800;
         break;
     case 14:
         break;
@@ -765,10 +765,10 @@ void g_embryo_latch_update(Work *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 g_embryo_read_struggle_input(void) {
-    extern S_c76b0 D_800c76b0;
+    extern S_c76b0 g_game_state;
 
-    s32 var_v1 = (D_800c76b0.f18268 & 0x34F) != 0;
-    if (D_800c76b0.f19A7A & 2) {
+    s32 var_v1 = (g_game_state.f18268 & 0x34F) != 0;
+    if (g_game_state.f19A7A & 2) {
         var_v1 += 3;
     }
     return var_v1;
@@ -783,9 +783,9 @@ void g_embryo_writhe_update(EnemyWork *arg0, s32 arg1, s32 arg2) {
     extern void actor_turn_toward_xz(void *, s32, s32, s32);
     extern void esp_spawn_basic(s32, s32, void *, s32);
     extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GState D_800c76b0;
+    extern GState g_game_state;
 
-    if (arg0->f28C < 0x190U && (D_800c76b0.f19A7A & 6)) {
+    if (arg0->f28C < 0x190U && (g_game_state.f19A7A & 6)) {
         arg0->f04.word = 0x03010100;
         arg0->f26E = 0;
         arg0->f1E0 = 0;
@@ -805,7 +805,7 @@ void g_embryo_writhe_update(EnemyWork *arg0, s32 arg1, s32 arg2) {
         arg0->f04.b.f06 = 1;
         arg0->f1F4 = 0;
     case 1:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         arg0->f1E0 -= arg0->f1F4 * 2;
@@ -818,14 +818,14 @@ void g_embryo_writhe_update(EnemyWork *arg0, s32 arg1, s32 arg2) {
         break;
     case 2:
         arg0->f206 = 0;
-        if (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x200) != 0) {
+        if (actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x200) != 0) {
             arg0->f206 = 1;
         }
-        if (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x20) == 0) {
+        if (actor_calc_turn_step_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x20) == 0) {
             arg0->f206 = 0;
         }
         if (arg0->f206 != 0) {
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x80);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x80);
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (--arg0->f1F4 == -1) {
@@ -843,7 +843,7 @@ void g_embryo_writhe_update(EnemyWork *arg0, s32 arg1, s32 arg2) {
     case 4:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, -8);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, -8);
         arg0->f1E0 += 0xA;
         if (arg0->f1E0 >= 0x65) {
             arg0->f1E0 = 0x64;
@@ -862,7 +862,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
     extern void gte_apply_matrix_sv_asm(void *, SVECTOR_u5 *, SVECTOR_u5 *);
     extern void sndmgr_queue_actor_sfx(s32, Work19 *);
     extern void skelanim_step_euler_keyframe(Work19 *, s32, s32, s32);
-    extern GameState_u5 D_800c76b0;
+    extern GameState_u5 g_game_state;
 
     SVECTOR_u5 vec;
     Part19 *p;
@@ -886,7 +886,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
         if (arg0->f206 == 60) {
             arg0->f234[1].f00 &= ~0x4000;
         }
-        base = D_800c76b0.f19D40->f234;
+        base = g_game_state.f19D40->f234;
         p = &base[4];
         vec.vx = arg0->f1F4;
         vec.vy = arg0->f1F4 / 5 + 60;
@@ -960,7 +960,7 @@ void g_embryo_emerge_update(Work19 *arg0, s32 arg1, s32 arg2) {
             arg0->f1E0 = 80;
             arg0->f00 &= ~0x800;
         }
-        if (arg0->f28C < 400U && (D_800c76b0.f19A7A & 6)) {
+        if (arg0->f28C < 400U && (g_game_state.f19A7A & 6)) {
             *(u32 *)&arg0->f04 = 0x03010100;
             arg0->f26E = 0;
             arg0->f1E0 = 0;
@@ -986,9 +986,9 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
     extern void actor_extract_anim_root_delta(Work_u7 *, s32, s32, s32);
     extern void esp_spawn_basic(s32, s32, void *, s32);
     extern s32 skelanim_step_euler_keyframe(Work_u7 *, s32, s32, s32);
-    extern GState_u7 D_800c76b0;
+    extern GState_u7 g_game_state;
 
-    if (arg0->f28C < 0x190U && (D_800c76b0.f19A7A & 6)) {
+    if (arg0->f28C < 0x190U && (g_game_state.f19A7A & 6)) {
         *(s32 *)&arg0->f04 = 0x03010100;
         arg0->f26E = 0;
         arg0->f1E0 = 0;
@@ -1007,7 +1007,7 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
         arg0->f06 = 1;
         arg0->f1F4 = 0;
     case 1:
-        actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x40);
+        actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x40);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         arg0->f1E0 -= arg0->f1F4 * 5;
@@ -1022,7 +1022,7 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
         if (arg0->f28C < 0x9C4U) {
             arg0->f06 = 3;
             arg0->f1E8 = 0x0D000700;
-            actor_turn_toward_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100);
+            actor_turn_toward_xz(arg0, g_game_state.f19AA8, g_game_state.f19AB0, 0x100);
             break;
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
@@ -1046,7 +1046,7 @@ void g_embryo_stalk_update(Work_u7 *arg0, s32 arg1, s32 arg2) {
 
 void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
     extern s32 gte_apply_matrix_sv_asm();
-    extern S_800c76b0 D_800c76b0;
+    extern S_800c76b0 g_game_state;
 
     SVECTOR_u8 sv;
     MATRIX mat;
@@ -1059,8 +1059,8 @@ void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
     sv.vy = 0;
     sv.vz = 0;
     gte_apply_matrix_sv_asm(&mat, &sv, &sv);
-    (*(s32 *)((s8 *)(arg0) + (0x28))) = sv.vx + D_800c76b0.unk19AA8;
-    (*(s32 *)((s8 *)(arg0) + (0x30))) = sv.vz + D_800c76b0.unk19AB0;
+    (*(s32 *)((s8 *)(arg0) + (0x28))) = sv.vx + g_game_state.unk19AA8;
+    (*(s32 *)((s8 *)(arg0) + (0x30))) = sv.vz + g_game_state.unk19AB0;
 }
 
 void g_embryo_damage_noop(void) {
@@ -1068,7 +1068,7 @@ void g_embryo_damage_noop(void) {
 }
 
 void g_embryo_die_dispatch(void *arg0) {
-    ovl19_D_80165500[(s32)(*(u8 *)((s8 *)(arg0) + (5))) - 1](arg0);
+    k_g_embryo_die_weapon_tbl[(s32)(*(u8 *)((s8 *)(arg0) + (5))) - 1](arg0);
 }
 
 void g_embryo_die_splat(Work19_u11 *arg0, s32 arg1, s32 arg2) {
@@ -1248,7 +1248,7 @@ void g_embryo_dead_dissolve(Work_u13 *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_embryo_pl_latched_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl19_D_80165548)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_g_embryo_pl_latched_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void g_embryo_pl_latched_update(Work_u15 *arg0, s32 arg1, s32 arg2) {
@@ -1326,5 +1326,5 @@ void g_embryo_pl_latched_update(Work_u15 *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_embryo_pl_death_dispatch(void *arg0) {
-    ((s32 (*)()) (&ovl19_D_8016554c)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((s32 (*)()) (&k_g_embryo_pl_death_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
