@@ -1671,20 +1671,19 @@ SECTIONS {
     .ovl01.rsp_asp 0x800b2700 : {
         build/res/ovl01/ovl01_rsp_asp_000.o(.ovl01.rsp_asp)
     }
-    .ovl01.text2 0x800b3700 : {
-        build/res/ovl01/ovl01_text2_000.o(.ovl01.text2)
+    .ovl01.text2 0x800b3704 : {
         build/matching/ovl01/audio/speech_player.o(.ovl01.text2)
-        build/res/ovl01/ovl01_text2_001.o(.ovl01.text2)
+        build/res/ovl01/ovl01_text2_000.o(.ovl01.text2)
         build/matching/ovl01/w9_p0/func_800b4540.o(.ovl01.text2)
         build/matching/ovl01/w7_p3/func_800b467c.o(.ovl01.text2)
         build/matching/ovl01/auto/func_800b47b8.o(.ovl01.text2)
         build/matching/ovl01/auto/func_800b480c.o(.ovl01.text2)
         build/matching/ovl01/w7_p0/func_800b4818.o(.ovl01.text2)
-        build/res/ovl01/ovl01_text2_002.o(.ovl01.text2)
+        build/res/ovl01/ovl01_text2_001.o(.ovl01.text2)
         build/matching/ovl01/audio/audio_stream_decode.o(.ovl01.text2)
-        build/res/ovl01/ovl01_text2_003.o(.ovl01.text2)
+        build/res/ovl01/ovl01_text2_002.o(.ovl01.text2)
         build/matching/ovl01/audio/gsm_audio_decode.o(.ovl01.text2)
-        build/res/ovl01/ovl01_text2_004.o(.ovl01.text2)
+        build/res/ovl01/ovl01_text2_003.o(.ovl01.text2)
     }
     .ovl01.data 0x800b68c0 : {
         build/res/ovl01/ovl01_data_000.o(.ovl01.data)

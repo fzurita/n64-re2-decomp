@@ -1864,21 +1864,11 @@
       "section": ".ovl01.rsp_asp",
       "vma": "0x800b2700",
       "blob_off": 629888,
-      "size": 4096,
+      "size": 4100,
       "symbols": []
     },
     {
       "id": "ovl01/ovl01_text2_000",
-      "blob": "ovl01",
-      "kind": "text",
-      "section": ".ovl01.text2",
-      "vma": "0x800b3700",
-      "blob_off": 633984,
-      "size": 4,
-      "symbols": []
-    },
-    {
-      "id": "ovl01/ovl01_text2_001",
       "blob": "ovl01",
       "kind": "text",
       "section": ".ovl01.text2",
@@ -1888,7 +1878,7 @@
       "symbols": []
     },
     {
-      "id": "ovl01/ovl01_text2_002",
+      "id": "ovl01/ovl01_text2_001",
       "blob": "ovl01",
       "kind": "text",
       "section": ".ovl01.text2",
@@ -1898,7 +1888,7 @@
       "symbols": []
     },
     {
-      "id": "ovl01/ovl01_text2_003",
+      "id": "ovl01/ovl01_text2_002",
       "blob": "ovl01",
       "kind": "text",
       "section": ".ovl01.text2",
@@ -1908,7 +1898,7 @@
       "symbols": []
     },
     {
-      "id": "ovl01/ovl01_text2_004",
+      "id": "ovl01/ovl01_text2_003",
       "blob": "ovl01",
       "kind": "text",
       "section": ".ovl01.text2",

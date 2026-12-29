@@ -241,17 +241,6 @@
       "wip": "",
       "note": "0 attempts: hand-written MIPS ASM (GSM DSP routine in .ovl01.text2 using direct $at arithmetic and bltzal $zero PC-relative lookup)."
     },
-    ".ovl01.text2:0x800b3700": {
-      "vma": "0x800b3700",
-      "name": "func_800b3700",
-      "seg": "ovl01_text2",
-      "section": ".ovl01.text2",
-      "size": 4,
-      "best_dw": null,
-      "profile": "ovl01_text2",
-      "wip": "",
-      "note": "0 attempts: 4-byte single nop (0x00000000) alignment padding stub in .ovl01.text2."
-    },
     ".ovl01.text2:0x800b62c0": {
       "vma": "0x800b62c0",
       "name": "func_800b62c0",

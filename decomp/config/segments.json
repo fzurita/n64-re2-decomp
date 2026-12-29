@@ -366,14 +366,14 @@
       "kind": "data",
       "section": ".ovl01.rsp_asp",
       "vma": "0x800b2700",
-      "size": 4096
+      "size": 4100
     },
     "ovl01_text2": {
       "blob": "ovl01",
       "kind": "text",
       "section": ".ovl01.text2",
-      "vma": "0x800b3700",
-      "size": 12736
+      "vma": "0x800b3704",
+      "size": 12732
     },
     "ovl01_data": {
       "blob": "ovl01",

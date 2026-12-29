@@ -27,6 +27,15 @@ polling local `volatile u32 pi_stat;` in `src/matching/libultra/io/leointerrupt.
 compiled length 2168->2160 B). Any other `volatile` local or `(volatile T *)&x` cast in any
 file (including game/Factor 5 code and other libultra locals) remains K4 FAIL.
 
+Exception K1-L (owner ruling 2026-12-29): upstream FSF GCC `libgcc2.c`/`longlong.h`
+`umul_ppmm` (`multu %2,%3`) in `src/matching/boot/libgcc/{udivdi3,divdi3,umoddi3}.c`,
+compiled with authentic pre-July-11-1997 GCC 2.8.x + binutils-2.8.1 GAS.
+
+Exception K1-B (owner ruling 2026-12-29): retail debug-assert `break` trap macros
+`RE2_BREAK0()` / `RE2_BREAK(c1, c2)` in `include/re2_debug.h` (for the 11 C functions
+containing bare MIPS `break 0` / `break 1, 7` debug-assert traps, since GCC 2.8.1 lacks
+`__builtin_trap()`). Raw inline `asm` in `src/matching/*.c` remains K1 FAIL.
+
 Usage:
   asm_hygiene_check.py [FILES...]          # default: src/matching + wip_nonmatching under rom_build
   asm_hygiene_check.py --strict FILES...   # ignore the legacy baseline (use this for every new promotion)
