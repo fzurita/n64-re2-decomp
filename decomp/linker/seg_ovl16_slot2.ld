@@ -8,7 +8,6 @@ SECTIONS {
         build/matching/ovl16/ovl16_mod_02.o(.ovl16.text)
         build/matching/ovl16/ovl16_mod_03.o(.ovl16.text)
         build/matching/ovl16/ovl16_mod_04.o(.ovl16.text)
-        build/matching/ovl16/ovl16_mod_05.o(.ovl16.text)
         build/res/ovl16_slot2/ovl16_text_000.o(.ovl16.text)
     }
     .ovl16.data 0x80173ae0 : {

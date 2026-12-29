@@ -114,33 +114,10 @@ per_scan_setup (j_decompress_ptr cinfo)
  * enough and used often enough to justify this.
  */
 
-GLOBAL void
+LOCAL void
 prepare_range_limit_table (j_decompress_ptr cinfo)
-/* Allocate and fill in the sample_range_limit table */
-{
-  JSAMPLE * table;
-  int i;
+/* Allocate and fill in the sample_range_limit table */;
 
-  table = (JSAMPLE *)
-    (*cinfo->mem->alloc_small) ((j_common_ptr) cinfo, JPOOL_IMAGE,
-		(5 * (MAXJSAMPLE+1) + CENTERJSAMPLE) * SIZEOF(JSAMPLE));
-  table += (MAXJSAMPLE+1);	/* allow negative subscripts of simple table */
-  cinfo->sample_range_limit = table;
-  /* First segment of "simple" table: limit[x] = 0 for x < 0 */
-  MEMZERO(table - (MAXJSAMPLE+1), (MAXJSAMPLE+1) * SIZEOF(JSAMPLE));
-  /* Main part of "simple" table: limit[x] = x */
-  for (i = 0; i <= MAXJSAMPLE; i++)
-    table[i] = (JSAMPLE) i;
-  table += CENTERJSAMPLE;	/* Point to where post-IDCT table starts */
-  /* End of simple table, rest of first half of post-IDCT table */
-  for (i = CENTERJSAMPLE; i < 2*(MAXJSAMPLE+1); i++)
-    table[i] = MAXJSAMPLE;
-  /* Second half of post-IDCT table */
-  MEMZERO(table + (2 * (MAXJSAMPLE+1)),
-	  (2 * (MAXJSAMPLE+1) - CENTERJSAMPLE) * SIZEOF(JSAMPLE));
-  MEMCOPY(table + (4 * (MAXJSAMPLE+1) - CENTERJSAMPLE),
-	  cinfo->sample_range_limit, CENTERJSAMPLE * SIZEOF(JSAMPLE));
-}
 
 
 /*
@@ -165,9 +142,77 @@ master_selection (j_decompress_ptr cinfo);
  * required.
  */
 
-METHODDEF void
-prepare_for_pass (j_decompress_ptr cinfo);
+GLOBAL void
+prepare_for_pass (j_decompress_ptr cinfo)
+{
+  my_master_ptr master = (my_master_ptr) cinfo->master;
 
+  switch (master->pass_type) {
+  case main_pass:
+    /* Set up to read and decompress single-scan file in one pass */
+    per_scan_setup(cinfo);
+    master->pub.is_last_pass = ! master->need_post_pass;
+    if (! cinfo->raw_data_out) {
+      if (! master->using_merged_upsample)
+	(*cinfo->cconvert->start_pass) (cinfo);
+      (*cinfo->upsample->start_pass) (cinfo);
+      if (cinfo->quantize_colors)
+	(*cinfo->cquantize->start_pass) (cinfo, master->need_post_pass);
+      (*cinfo->post->start_pass) (cinfo,
+	    (master->need_post_pass ? JBUF_SAVE_AND_PASS : JBUF_PASS_THRU));
+    }
+    (*cinfo->idct->start_input_pass) (cinfo);
+    (*cinfo->idct->start_output_pass) (cinfo);
+    (*cinfo->entropy->start_pass) (cinfo);
+    (*cinfo->coef->start_pass) (cinfo, JBUF_PASS_THRU);
+    (*cinfo->main->start_pass) (cinfo, JBUF_PASS_THRU);
+    break;
+#ifdef D_MULTISCAN_FILES_SUPPORTED
+  case preread_pass:
+    /* Read (another) scan of a multi-scan file */
+    per_scan_setup(cinfo);
+    master->pub.is_last_pass = FALSE;
+    (*cinfo->idct->start_input_pass) (cinfo);
+    (*cinfo->entropy->start_pass) (cinfo);
+    (*cinfo->coef->start_pass) (cinfo, JBUF_SAVE_SOURCE);
+    (*cinfo->main->start_pass) (cinfo, JBUF_CRANK_SOURCE);
+    break;
+  case output_pass:
+    /* All scans read, now do the IDCT and subsequent processing */
+    master->pub.is_last_pass = ! master->need_post_pass;
+    if (! cinfo->raw_data_out) {
+      if (! master->using_merged_upsample)
+	(*cinfo->cconvert->start_pass) (cinfo);
+      (*cinfo->upsample->start_pass) (cinfo);
+      if (cinfo->quantize_colors)
+	(*cinfo->cquantize->start_pass) (cinfo, master->need_post_pass);
+      (*cinfo->post->start_pass) (cinfo,
+	    (master->need_post_pass ? JBUF_SAVE_AND_PASS : JBUF_PASS_THRU));
+    }
+    (*cinfo->idct->start_output_pass) (cinfo);
+    (*cinfo->coef->start_pass) (cinfo, JBUF_CRANK_DEST);
+    (*cinfo->main->start_pass) (cinfo, JBUF_PASS_THRU);
+    break;
+#endif /* D_MULTISCAN_FILES_SUPPORTED */
+#ifdef QUANT_2PASS_SUPPORTED
+  case post_pass:
+    /* Final pass of 2-pass quantization */
+    master->pub.is_last_pass = TRUE;
+    (*cinfo->cquantize->start_pass) (cinfo, FALSE);
+    (*cinfo->post->start_pass) (cinfo, JBUF_CRANK_DEST);
+    (*cinfo->main->start_pass) (cinfo, JBUF_CRANK_DEST);
+    break;
+#endif /* QUANT_2PASS_SUPPORTED */
+  default:
+    ERREXIT(cinfo, JERR_NOT_COMPILED);
+  }
+
+  /* Set up progress monitor's pass info if present */
+  if (cinfo->progress != NULL) {
+    cinfo->progress->completed_passes = master->pass_number;
+    cinfo->progress->total_passes = master->total_passes;
+  }
+}
 
 
 /*

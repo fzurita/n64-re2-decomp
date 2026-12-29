@@ -216,22 +216,10 @@ get_dri (j_decompress_ptr cinfo)
 
 
 
-GLOBAL boolean
+METHODDEF boolean
 skip_variable (j_decompress_ptr cinfo)
-/* Skip over an unknown or uninteresting variable-length marker */
-{
-  INT32 length;
-  INPUT_VARS(cinfo);
+/* Skip over an unknown or uninteresting variable-length marker */;
 
-  INPUT_2BYTES(cinfo, length, return FALSE);
-  
-  TRACEMS2(cinfo, 1, JTRC_MISC_MARKER, cinfo->unread_marker, (int) length);
-
-  INPUT_SYNC(cinfo);		/* do before skip_input_data */
-  (*cinfo->src->skip_input_data) (cinfo, (long) length - 2L);
-
-  return TRUE;
-}
 
 
 /*
@@ -248,15 +236,28 @@ next_marker (j_decompress_ptr cinfo);
 
 
 
-LOCAL boolean
+GLOBAL boolean
 first_marker (j_decompress_ptr cinfo)
 /* Like next_marker, but used to obtain the initial SOI marker. */
 /* For this marker, we do not allow preceding garbage or fill; otherwise,
  * we might well scan an entire input file before realizing it ain't JPEG.
  * If an application wants to process non-JFIF files, it must seek to the
  * SOI before calling the JPEG library.
- */;
+ */
+{
+  int c, c2;
+  INPUT_VARS(cinfo);
 
+  INPUT_BYTE(cinfo, c, return FALSE);
+  INPUT_BYTE(cinfo, c2, return FALSE);
+  if (c != 0xFF || c2 != (int) M_SOI)
+    ERREXIT2(cinfo, JERR_NO_SOI, c, c2);
+
+  cinfo->unread_marker = c2;
+
+  INPUT_SYNC(cinfo);
+  return TRUE;
+}
 
 
 /*

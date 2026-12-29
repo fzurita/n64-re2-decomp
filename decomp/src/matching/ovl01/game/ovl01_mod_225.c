@@ -1,353 +1,527 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_225 (3 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_232 (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {
-    u8 pad_0[3];
-    u8 f_0x3;
-    u32 f_0x4;
-    u32 f_0x8;
-    u32 f_0xC;
-    u32 f_0x10;
-    u32 f_0x14;
-    u32 f_0x18;
-    u32 f_0x1C;
-    u32 f_0x20;
-    void *f_0x24;
-} Poly84A84;
+    u8 pad0[0x1E8];
+    u8 unk1E8;
+    u8 unk1E9;
+    u8 unk1EA;
+    u8 pad1EB[0x49];
+    void *unk234;
+    u8 pad238[0x42];
+    s16 unk27A;
+} Actor89;
 typedef struct {
-    u8 pad_0[4];
-    u16 f_0x4;
-    u16 f_0x6;
-    u8 pad_8[0x14];
-    u8 f_0x1C;
-    u8 pad_1D;
-    u8 f_0x1E;
-    u8 pad_1F[0x13];
-    u16 f_0x32;
-    u8 f_0x34[6];
-    u16 f_0x3A;
-    u8 pad_3C[0x38];
-    u8 *f_0x74;
-} Obj84A84;
+    u8 pad0[0x18288];
+    Actor89 *unk18288;
+} S_800c76b0;
 typedef struct {
-    u16 f_0x0;
-    u16 f_0x2;
-} TblC860;
+    u16 unk0;
+    u16 unk2;
+    u32 unk4;
+} AnimHdr;
 typedef struct {
-    u8 pad[0x1C];
-} Tex4128;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
-typedef struct {
-    u32 tag;
-    u32 xy0;
-    u32 uv0;
-    u32 xy1;
-    u32 uv1;
-    u32 xy2;
-    u32 uv2;
-    u32 xy3;
-    u32 uv3;
-    void *tex;
-} QuadPkt;
-typedef struct {
-    u8 pad0[4];
-    u16 f04;
-    u16 f06;
-    u8 pad08[0x14];
-    u8 f1C;
-    u8 pad1D[0x15];
-    u16 f32;
-    u8 pad34[6];
-    u16 f3A;
-    u8 pad3C[0x38];
-    u8 *f74;
-} Arg84E04;
-typedef struct {
-    u8 u;
-    u8 v;
-    s8 x;
-    s8 y;
-} Entry4;
-typedef struct {
-    u8 pad0[0x18204];
-    s32 f18204;
-} G800c76b0;
-typedef struct {
-    u16 f0;
-    u16 f2;
-} Entry11c860;
-typedef struct {
-    u8 raw[0x1C];
-} Entry124128;
-
-extern G800c76b0 D_800c76b0;
-extern s32 D_8011c924;
-
-extern void func_80043398(s32 *);
-extern s16 func_800434b8(void);
-extern void func_80042f9c(SVECTOR *, SVECTOR *, SVECTOR *);
-extern void func_80043460(void *, void *, void *);
-extern s32 func_80044fdc(s32, void *, s32);
-extern s32 func_8008456c();
-
-s32 func_80084a84(Poly84A84 *arg0, Obj84A84 *arg1, u32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    extern void func_80042de0(void *);
-    extern void func_8004341c(s32 *);
-    extern TblC860 D_8011c860[];
-    extern Tex4128 D_80124128[];
-
-    struct { s32 a; s32 b; } sp;
-    u32 w_scaled;
-    u32 h_scaled;
-    u32 sp1C;
-    u32 x0;
-    u32 y0;
-    u32 step_x;
-    u32 step_y;
-    s32 scale;
-    s32 t_scale;
-    u32 tmp2;
-    s32 dy_g;
-    u32 m_hi;
-    s32 flags;
-    u16 code;
-    s32 id;
-    u32 sub;
-    u8 *p;
-
-    id = arg1->f_0x1C;
-    func_80042de0(&arg1->f_0x34);
-    tmp2 = arg1->f_0x3A;
-    t_scale = (s32)(arg2 * tmp2) * arg4;
-    sp1C = arg2 << 8;
-    sp.b = arg3;
-    p = arg1->f_0x74 + (arg7 * 4);
-    flags = arg1->f_0x32 >> 1;
-    flags -= 0x20;
-    flags &= 0x60;
-
-    if (func_800434b8() < 0) {
-        return 0;
-    }
-    func_80043398(&sp.a);
-    if ((sp.a >> 9) == 0) {
-        return 0;
-    }
-    if ((u32)sp.a > 0x7FFFU) {
-        sp.a = 0x7FFF;
-    }
-    func_8004341c(&sp.b);
-    dy_g = sp.a << 4;
-    scale = t_scale / dy_g;
-    m_hi = arg1->f_0x4;
-    w_scaled = (u32)scale * m_hi;
-    step_x = w_scaled / arg2;
-    h_scaled = (u32)scale * arg1->f_0x6;
-    x0 = (u32)sp.b & 0xFFFF0000U;
-    y0 = (u32)sp.b << 16;
-    sp.b = scale;
-    step_y = h_scaled / arg2;
-
-    if (step_x > 0x1FFFFU) {
-        arg2--;
-    }
-    if (step_y > 0x1FFFFU) {
-        sp1C -= 0x100;
-    }
-
-    sub = arg1->f_0x1E;
-    if (id == 3 || id == 4) {
-        if (sub & 1) {
-            code = 2;
-            if (sub == 0x1D) {
-                code = 0x10;
-            }
-        } else {
-            code = 0x21;
-            if (sub != 0x12) {
-                code = 0x22;
-                flags = 0;
-            }
-        }
-    } else if (id == 2 && sub == 0xD) {
-        code = 2;
-    } else if (id == 0x1A && sub == 9) {
-        code = 0x10;
-    } else {
-        code = D_8011c860[id].f_0x2;
-    }
-
-loop:
-    {
-        u32 u0, v0, ya;
-        arg0->f_0x3 = code;
-        t_scale = (s8)p[2];
-        m_hi = t_scale * (s32)step_x;
-        tmp2 = (s8)p[3];
-        dy_g = (s32)tmp2 * (s32)step_y;
-        sub = x0 + m_hi;
-        sp.b = sub;
-        t_scale = sub + w_scaled;
-        m_hi = 0xFFFF0000U;
-        t_scale &= m_hi;
-        sub &= m_hi;
-        *(s32 *)((u32)&sp.b | (((u32)arg0 << 1) & 1U)) = sub;
-        ya = y0 + dy_g;
-        tmp2 = ya + h_scaled;
-        tmp2 >>= 16;
-        sp.a = ya;
-        ya >>= 16;
-        {
-            u32 c4 = sub | ya;
-            do { *(s32 *)((u32)&sp.a | (((u32)arg0 << 1) & 1U)) = ya; } while (0);
-            arg0->f_0xC = (u32)t_scale | ya;
-            sub |= tmp2;
-            arg0->f_0x1C = (u32)t_scale | tmp2;
-            arg0->f_0x4 = c4;
-            arg0->f_0x14 = sub;
-        }
-
-        u0 = (u32)p[0] << 24;
-        t_scale = u0 + (arg2 << 24);
-        sp.b = u0;
-        v0 = p[1];
-        p += 4;
-        arg0->f_0x24 = &D_80124128[id];
-        { u32 s8 = sp1C << 8; v0 <<= 16; do { tmp2 = v0 + s8; } while (0); }
-        {
-            u32 c8 = u0 | v0 | flags;
-            u32 c10 = u0 | tmp2;
-            u32 c18;
-            do { sp.a = v0; } while (0);
-            c18 = (u32)t_scale | v0;
-            arg0->f_0x8 = c8;
-            arg0->f_0x20 = (u32)t_scale | tmp2;
-            arg0->f_0x10 = c10;
-            arg0->f_0x18 = c18;
-        }
-        ((s16 *)arg0)[0x11] = 1;
-        ((s16 *)arg0)[0xD] = func_800434b8();
-        arg0++;
-        if (--arg3 != 0) {
-            goto loop;
-        }
-    }
-
-    if (((u32)arg0 << 1) & 1U) {
-        s32 dm = (s32)arg2 * (s32)arg0;
-        if (arg0->f_0x10) {
-            arg0->f_0xC = x0 + (u32)dm;
-        }
-    }
-    return 1;
-}
-
-void func_80084e04(Arg84E04 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern void func_80042de0(SVECTOR *);
-    extern void func_8004341c(void *);
-    extern Entry11c860 D_8011c860[];
-    extern Entry124128 D_80124128[];
-
-    QuadPkt pkt;
-    SVECTOR v[4];
-    s32 sx, sy;
-    u32 dx, dy;
+    u32 unk0;
+    s32 unk4;
+    s32 unk8[5];
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    u8 pad2E[0x2A];
     union {
-        u16 s;
-        u8 b[2];
-    } clut;
-    Entry4 *p;
-    s32 tpage;
-    QuadPkt *pp = &pkt;
-    u32 a, d, c, b;
+        u32 w;
+        struct { s16 x; s16 y; } s;
+    } unk58;
+    s16 unk5C;
+    u8 pad5E[0xB6];
+    union {
+        u32 w;
+        struct { s16 x; s16 y; } s;
+    } unk114;
+    s16 unk118;
+    u8 pad11A[0x5E];
+} Part89;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u32 f4;
+    u8 f8[0x18];
+    s32 f20;
+    u8 pad24[4];
+    u32 f28;
+    s16 f2C;
+} AnimArg0;
+typedef struct {
+    u8 pad0[0x50];
+    s16 rx;
+    s16 ry;
+    u16 rz;
+    u8 pad56[0xB6];
+    s16 tx;
+    s16 ty;
+    s16 tz;
+    u8 pad112[0x5E];
+} BoneSub;
+typedef struct {
+    u8 pad0[8];
+    BoneSub sub;
+} Bone178;
+typedef struct {
+    u8 pad0[0x234];
+    Bone178 *f234;
+    u8 pad238[0x42];
+    s16 f27A;
+} Obj8A348;
+typedef struct {
+    u8 pad0[0x18288];
+    Obj8A348 *f18288;
+} GlobalC76B0;
+typedef struct {
+    u8 pad0[0x1E8];
+    u8 f1e8;
+    u8 f1e9;
+    u8 pad1[0x214 - 0x1EA];
+    void *f214;
+} S8a994;
 
+extern s32 D_8012bd70[3];
+
+extern void func_80040e58(void *, void *);
+extern void func_8008aa08(s32, void *, void *, u32);
+
+s32 func_80089dc8(AnimHdr *arg0, u8 *arg1, u32 *arg2, u16 arg3) {
+    extern S_800c76b0 D_800c76b0;
+
+    u8 pad_stack[0x40];
+    Actor89 *actor;
+    Part89 *part;
+    Part89 *part0;
+    u32 *p;
+    u32 count;
+    u32 count2;
+    u32 lerp_cnt;
+    s32 weight;
+    s32 inv_w;
+    u32 max_frame;
+    u32 cur_frame;
+
+    actor = D_800c76b0.unk18288;
     {
-        s32 tx, ty;
-        c = arg0->f3A * (arg3 >> 4);
-        p = (Entry4 *)arg0->f74 + arg6;
-        tx = ((s32)c * arg0->f04) >> 12;
-        tpage = arg0->f32 >> 1;
-        tpage -= 0x20;
-        tpage &= 0x60;
-        ty = ((s32)c * arg0->f06) >> 12;
-        clut.s = D_8011c860[arg0->f1C].f2;
-        sx = tx;
-        dx = (u32)(arg1 * tx) >> 12;
-        v[0].vz = 0;
-        v[1].vz = 0;
-        v[2].vz = 0;
-        v[3].vz = 0;
-        sy = ty;
-        dy = (u32)(arg1 * ty) >> 12;
-        arg1--;
+        u32 off = (arg0->unk4 >> 18) * (*arg2 & 0xFFF);
+        p = (u32 *)((u8 *)arg0 + arg0->unk0);
+        max_frame = *(u16 *)(arg1 + actor->unk1E8 * 4 + 2);
+        part = (Part89 *)actor->unk234;
+        p += off;
     }
-loop:
-    a = (p->x * sx) >> 12;
-    c = (p->y * sy) >> 12;
-    b = a + dx;
-    d = c + dy;
-    v[0].vx = a;
-    v[2].vx = a;
-    v[1].vx = b;
-    v[3].vx = b;
-    v[0].vy = c;
-    v[1].vy = c;
-    v[2].vy = d;
-    v[3].vy = d;
-
-    a = p->u << 24;
-    c = p->v << 16;
-    b = a + (arg1 << 24);
-    d = c + (arg1 << 16);
-
-    func_80042de0(&v[0]);
-    if (((u32)p << 1) & 1U) { pp->uv2 = d; }
-    func_8004341c(&pp->xy0);
+    part->unk1C = ((s16 *)p)[1];
+    weight = ((s16 *)p)[0];
+    weight *= actor->unk27A;
+    part->unk20 = weight >> 12;
+    part0 = part;
+    part->unk24 = ((s16 *)p)[3];
+    count = *(u16 *)((u8 *)arg0 + 6);
+    lerp_cnt = actor->unk1EA;
+    count2 = count;
+    if (lerp_cnt != 0) {
+        s32 x0;
+        weight = arg3 * lerp_cnt;
+        x0 = part->unk28;
+        D_8012bd70[0] = x0;
+        D_8012bd70[1] = part->unk2A;
+        D_8012bd70[2] = part->unk2C;
+        inv_w = 0x1000 - weight;
+        part->unk1C = (part->unk1C * inv_w + x0 * weight) >> 12;
+        part->unk20 = (part->unk20 * inv_w + D_8012bd70[1] * weight) >> 12;
+        part->unk24 = (part->unk24 * inv_w + D_8012bd70[2] * weight) >> 12;
+    }
+    p += 3;
+    part->unk28 = (s16)part->unk1C;
+    part->unk2A = (s16)part->unk20;
+    part->unk2C = (s16)part->unk24;
+L_unpack:
+    part->unk114.w = ((*p & 0xFFF) << 16) | ((*p & 0x00FFF000) >> 12);
     {
-        s32 z = func_800434b8();
-        if (func_800434b8() < 0) {
-            return;
-        }
-        func_80042f9c(&v[1], &v[2], &v[3]);
-        if (((u32)z >> 9) == 0) {
-            return;
-        }
-        if ((u32)z > 0x7FFFU) {
-            return;
-        }
-        pp->uv0 = a | c | tpage;
-        pp->uv1 = b | c;
-        pp->uv2 = a | d;
-        pp->uv3 = b | d;
-        pp->tag = arg5 | ~0xFF;
-        ((s16 *)&pp->uv2)[1] = z;
-        func_80043460(&pp->xy1, &pp->xy2, &pp->xy3);
-        pp->tex = &D_80124128[arg0->f1C];
-        ((s16 *)&pp->uv3)[1] = 1;
-        ((u8 *)&pp->tag)[3] = clut.b[1];
-        D_800c76b0.f18204 = func_80044fdc(D_800c76b0.f18204, pp, 0);
+        u32 b = *p >> 24;
         p++;
-        if (--arg2 != 0) {
-            goto loop;
+        part->unk118 = (s16)(b | ((*p & 0xF) << 8));
+    }
+    part++;
+    if (--count == 0) goto L_unpack_done;
+
+    part->unk114.w = ((*p & 0xFFF0) << 12) | ((*p & 0x0FFF0000) >> 16);
+    {
+        u32 b = *p >> 28;
+        p++;
+        part->unk118 = (s16)(b | ((*p & 0xFF) << 4));
+    }
+    part++;
+    if (--count == 0) goto L_unpack_done;
+
+    part->unk114.w = ((*p & 0x000FFF00) << 8) | (*p >> 20);
+    p++;
+    part->unk118 = (s16)(*p & 0xFFF);
+    part++;
+    if (--count == 0) goto L_unpack_done;
+    {
+        u32 v = *p++;
+        part->unk114.w = ((v & 0x00FFF000) << 4) | ((v >> 24) | ((*p & 0xF) << 8));
+        part->unk118 = (s16)((*p & 0xFFF0) >> 4);
+        part++;
+        if (--count == 0) goto L_unpack_done;
+    }
+    {
+        u32 v = *p++;
+        part->unk114.w = (v & 0x0FFF0000) | ((v >> 28) | ((*p & 0xFF) << 4));
+        part->unk118 = (s16)((*p & 0x000FFF00) >> 8);
+        part++;
+        if (--count == 0) goto L_unpack_done;
+    }
+    {
+        u32 v = *p++;
+        part->unk114.w = ((v >> 4) & 0x0FFF0000) | (*p & 0xFFF);
+        part->unk118 = (s16)((*p & 0x00FFF000) >> 12);
+        part++;
+        if (--count == 0) goto L_unpack_done;
+    }
+    {
+        u32 v = *p++;
+        part->unk114.w = ((v >> 8) & 0x0FFF0000) | ((*p & 0xF) << 24) | ((*p & 0xFFF0) >> 4);
+        part->unk118 = (s16)((*p & 0x0FFF0000) >> 16);
+        part++;
+        if (--count == 0) goto L_unpack_done;
+    }
+    {
+        u32 v = *p++;
+        part->unk114.w = ((v >> 12) & 0x0FFF0000) | ((*p & 0xFF) << 20) | ((*p & 0x000FFF00) >> 8);
+        part->unk118 = (s16)(*p++ >> 20);
+        part++;
+        if (--count != 0) goto L_unpack;
+    }
+L_unpack_done:
+
+    count = count2;
+    part = part0;
+    if (lerp_cnt == 0) {
+    L_copy:
+        part0->unk58.w = part0->unk114.w;
+        part0->unk5C = part0->unk118;
+        part0++;
+        if (--count2 != 0) goto L_copy;
+    } else {
+        actor->unk1EA--;
+    L_lerp:
+        {
+            u32 dx, dy, dz;
+            s32 x1;
+            part0->unk58.w &= 0x0FFF0FFF;
+            part0->unk5C &= 0xFFF;
+            x1 = part0->unk114.s.x;
+            dx = (x1 - part0->unk58.s.x) + 0x800;
+            dy = (part0->unk114.s.y - part0->unk58.s.y) + 0x800;
+            dz = (part0->unk118 - part0->unk5C) + 0x800;
+            if (dx > 0x1000) {
+                part0->unk114.s.x = (dx & 0x8000) ? (x1 + 0x1000) : (x1 - 0x1000);
+            }
+            if (dy > 0x1000) {
+                s32 y1 = part0->unk114.s.y;
+                part0->unk114.s.y = (dy & 0x8000) ? (y1 + 0x1000) : (y1 - 0x1000);
+            }
+            if (dz > 0x1000) {
+                s32 z1 = part0->unk118;
+                part0->unk118 = (dz & 0x8000) ? (z1 + 0x1000) : (z1 - 0x1000);
+            }
+            part0->unk58.s.x = (part0->unk58.s.x * weight + part0->unk114.s.x * (0x1000 - weight)) >> 12;
+            part0->unk58.s.y = (part0->unk58.s.y * weight + part0->unk114.s.y * (0x1000 - weight)) >> 12;
+            part0->unk5C = (part0->unk5C * weight + part0->unk118 * (0x1000 - weight)) >> 12;
+            part0++;
+            if (--count2 != 0) goto L_lerp;
         }
     }
+
+L_rot:
+    if (!(part->unk0 & 0x200)) {
+        func_80040e58(&part->unk58, &part->unk8);
+    }
+    part++;
+    if (--count != 0) goto L_rot;
+
+    cur_frame = ++actor->unk1E9;
+    if (cur_frame >= max_frame) {
+        actor->unk1E9 = 0;
+        return 1;
+    }
+    return 0;
 }
 
-void func_800850a4(void) {
-    s32 *var_v0;
-    s32 var_v1;
+s32 func_8008a348(AnimArg0 *arg0, u8 *arg1, u8 *arg2, u32 arg3) {
+    extern GlobalC76B0 D_800c76b0;
 
-    var_v0 = &D_8011c924;
-    var_v1 = 0x300;
+    u32 hdr;
+    s32 blend_flag;
+    u32 cnt_frames;
+    s32 frame_idx;
+    u8 *tbl;
+    s32 root_idx;
+    u32 mask;
+    Obj8A348 *obj;
+    Bone178 *bones;
+    u8 *s1;
+    u8 *p;
+    s32 bone_cnt;
+    s32 i;
+    s32 w1, w2;
+    s32 ret;
+
+    u32 *entry;
+
+    entry = (u32 *)(arg2 + arg0->f0 * 4);
+    hdr = *entry;
+    cnt_frames = hdr & 0xFFFF;
+    if (arg3 & 0xFFFF0000) {
+        hdr >>= 16;
+        tbl = arg2 + hdr;
+        frame_idx = (cnt_frames - arg0->f1) - 1;
+    } else {
+        hdr >>= 16;
+        frame_idx = arg0->f1;
+        tbl = arg2 + hdr;
+    }
+    entry = (u32 *)(tbl + frame_idx * 4);
+    obj = D_800c76b0.f18288;
+    blend_flag = arg0->f2;
+    root_idx = arg0->f3;
+    mask = arg0->f4;
+    {
+        s32 off = ((*(u32 *)(arg1 + 4) >> 18) * (*entry & 0xFFF));
+        s16 scale;
+        p = arg1 + *(u16 *)arg1;
+        bones = obj->f234;
+        scale = obj->f27A;
+        s1 = (u8 *)bones + 0x118;
+        p += off * 4;
+        w1 = *(s16 *)p;
+        cnt_frames = *(u16 *)(arg2 + arg0->f0 * 4 + 2);
+        p += 12;
+        w1 = w1 * scale;
+        arg0->f20 = w1 >> 12;
+    }
+    bone_cnt = *(u16 *)(arg1 + 6);
+    w1 = arg3 & 0xFFFF;
+    i = bone_cnt;
+
     do {
-        (*(s16 *)((s8 *)(var_v0) + (0x22))) = 0;
-        var_v1 -= 1;
-        var_v0 += 0xA;
-    } while (var_v1 != 0);
-    func_8008456c();
+        if (mask & 1) {
+            u32 v = *(u32 *)p;
+            *(u32 *)(s1 - 4) = ((v & 0xFFF) << 16) | ((v & 0x00FFF000) >> 12);
+            *(s16 *)s1 = *(u8 *)p | ((*(u16 *)(p + 6) & 0xF) << 8);
+        }
+        if (root_idx == 0) {
+            u32 v = *(u32 *)p;
+            arg0->f28 = ((v & 0xFFF) << 16) | ((v & 0x00FFF000) >> 12);
+            arg0->f2C = *(u8 *)p | ((*(u16 *)(p + 6) & 0xF) << 8);
+            root_idx = -1;
+            func_80040e58(&arg0->f28, arg0->f8);
+        }
+        mask >>= 1;
+        s1 += 0x178;
+        p += 4;
+        if (--i == 0) {
+            break;
+        }
+
+        {
+            u32 b = mask & 1;
+            mask >>= 1;
+            if (b) {
+                u32 v = *(u32 *)p;
+                *(u32 *)(s1 - 4) = ((v & 0xFFF0) << 12) | ((v & 0x0FFF0000) >> 16);
+                *(s16 *)s1 = (*(u32 *)p >> 28) | (*(u8 *)(p + 7) << 4);
+            }
+        }
+        p += 4;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        {
+            u32 b = mask & 1;
+            mask >>= 1;
+            if (b) {
+                u32 v = *(u32 *)p;
+                *(u32 *)(s1 - 4) = ((v & 0x000FFF00) << 8) | (v >> 20);
+                *(s16 *)s1 = *(u16 *)(p + 6) & 0xFFF;
+            }
+        }
+        p += 4;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        {
+            u32 b = mask & 1;
+            mask >>= 1;
+            if (b) {
+                u32 v = *(u32 *)p;
+                *(u32 *)(s1 - 4) = ((v & 0x00FFF000) << 4) | ((v >> 24) | ((*(u32 *)(p + 4) & 0xF) << 8));
+                *(s16 *)s1 = (*(u32 *)(p + 4) & 0xFFF0) >> 4;
+            }
+        }
+        p += 4;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        {
+            u32 b = mask & 1;
+            mask >>= 1;
+            if (b) {
+                u32 v = *(u32 *)p;
+                *(u32 *)(s1 - 4) = (v & 0x0FFF0000) | ((v >> 28) | (*(u8 *)(p + 7) << 4));
+                *(s16 *)s1 = (*(u32 *)(p + 4) & 0x000FFF00) >> 8;
+            }
+        }
+        p += 4;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        {
+            u32 b = mask & 1;
+            mask >>= 1;
+            if (b) {
+                *(u32 *)(s1 - 4) = ((*(u32 *)p >> 4) & 0x0FFF0000) | (*(u32 *)(p + 4) & 0xFFF);
+                *(s16 *)s1 = (*(u32 *)(p + 4) & 0x00FFF000) >> 12;
+            }
+        }
+        p += 4;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        p += 4;
+        if (mask & 1) {
+            u32 v = *(u32 *)p;
+            *(u32 *)(s1 - 4) = ((*(u32 *)(p - 4) >> 8) & 0x0FFF0000) | ((v & 0xF) << 24) | ((v & 0xFFF0) >> 4);
+            *(s16 *)s1 = (*(u32 *)p & 0x0FFF0000) >> 16;
+        }
+        mask >>= 1;
+        s1 += 0x178;
+        if (--i == 0) {
+            break;
+        }
+
+        p += 4;
+        if (mask & 1) {
+            u32 v = *(u32 *)p;
+            *(u32 *)(s1 - 4) = ((*(u32 *)(p - 4) >> 12) & 0xF0000) | ((v & 0xFF) << 20) | ((v & 0x000FFF00) >> 8);
+            *(s16 *)s1 = *(u32 *)p >> 20;
+        }
+        mask >>= 1;
+        p += 4;
+        i -= 1;
+        s1 += 0x178;
+    } while (i != 0);
+
+    if (((u32)bone_cnt << 1) & 1U) { bones->sub.rz = bone_cnt; }
+    mask = arg0->f4;
+    if (blend_flag == 0) {
+        do {
+            if (mask & 1) {
+                *(u32 *)&bones->sub.rx = *(u32 *)&bones->sub.tx;
+                bones->sub.rz = bones->sub.tz;
+                func_80040e58(&bones->sub.tx, &bones->sub);
+            }
+            mask >>= 1;
+            bones++;
+            bone_cnt -= 1;
+        } while (bone_cnt != 0);
+    } else {
+        w2 = 0x1000 - w1;
+        do {
+            if (mask & 1) {
+                s32 tx;
+                u16 rz;
+                u32 dx, dy, dz;
+                *(u32 *)&bones->sub.rx &= 0x0FFF0FFF;
+                rz = bones->sub.rz & 0xFFF;
+                bones->sub.rz = rz;
+                tx = bones->sub.tx;
+                dx = (tx - bones->sub.rx) + 0x800;
+                dy = (bones->sub.ty - bones->sub.ry) + 0x800;
+                dz = (bones->sub.tz - rz) + 0x800;
+                if (dx >= 0x1001U) {
+                    if (dx & 0x8000) {
+                        bones->sub.tx = tx + 0x1000;
+                    } else {
+                        bones->sub.tx = tx - 0x1000;
+                    }
+                }
+                if (dy >= 0x1001U) {
+                    s32 ty = bones->sub.ty;
+                    if (dy & 0x8000) {
+                        bones->sub.ty = ty + 0x1000;
+                    } else {
+                        bones->sub.ty = ty - 0x1000;
+                    }
+                }
+                if (dz >= 0x1001U) {
+                    s32 tz = bones->sub.tz;
+                    if (dz & 0x8000) {
+                        bones->sub.tz = tz + 0x1000;
+                    } else {
+                        bones->sub.tz = tz - 0x1000;
+                    }
+                }
+                bones->sub.rx = (bones->sub.rx * w1 + bones->sub.tx * w2) >> 12;
+                bones->sub.ry = (bones->sub.ry * w1 + bones->sub.ty * w2) >> 12;
+                bones->sub.rz = ((s16)bones->sub.rz * w1 + bones->sub.tz * w2) >> 12;
+                func_80040e58(&bones->sub.rx, &bones->sub);
+            }
+            mask >>= 1;
+            bones++;
+            bone_cnt -= 1;
+            arg0->f2--;
+        } while (bone_cnt != 0);
+    }
+
+    arg0->f1++;
+    if (arg0->f1 >= cnt_frames) {
+        arg0->f1 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+void func_8008a994(S8a994 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
+    u32 val;
+    u32 cnt;
+    u8 *base;
+    s32 idx;
+    u8 *ptr;
+
+    ptr = arg2 + arg0->f1e8 * 4;
+    val = *(u32 *)ptr;
+    cnt = val & 0xFFFF;
+    if ((arg3 & 0xFFFF0000U) != 0) {
+        base = arg2 + (val >> 16);
+        idx = cnt - arg0->f1e9 - 1;
+    } else {
+        val >>= 16;
+        idx = arg0->f1e9;
+        base = arg2 + val;
+    }
+    idx <<= 2;
+    ptr = base + idx;
+    arg0->f214 = ptr;
+    func_8008aa08(arg1, arg2, ptr, arg3);
 }

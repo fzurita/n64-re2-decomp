@@ -28,9 +28,33 @@ Modular, zero-peeking, Pure-C-hygiene-verified algorithmic C matching suite for 
    - Focuses parallel compilation on mismatching C lines with adaptive STABS hotspot refresh, balanced-paren subexpr hoisting, contiguous slice moves, and strict `asm_hygiene_check.py --strict` gating.
    - Automatic `decomp-permuter` AST randomizer fallback on tight near-misses (`1 <= dw <= 12`, `size_diff <= 8`), running a STABS-hotspot `#pragma _permuter randomizer start/end` scoped pass (40% budget) followed by full-function fallback (60% budget), returning partial improvements for a final white-box Tier B polish (`Tier_C_perm+B`).
 7. **`solver.py`** — End-to-end CLI/library orchestrator (`Tier A -> Tier B -> Tier C -> Tier C+B -> Tier_C_perm -> Tier_C_perm+B`) with an exact-`dw` non-regression safeguard.
-8. **`benchmark.py`** — Zero-peeking stratified trial runner & post-hoc ground-truth comparator against `decomp/src/matching/`.
+8. **`first_pass_hillclimb.py`** — Automated zero-LLM batch first-pass hill-climbing runner (`Tier A0/A -> Tier B -> multi-restart clean-first STABS-hotspot hill-climbing -> post-HC Tier B`). Accepts `--group <ovl|all>`, `--wip-pack <glob>`, `--manifest <json>`, or single `--input`, and exports `matched/*.c`, `near_misses/*.c`, and `near_misses_queue.json` ready for `batch_permuter.py` or an LLM wave.
+9. **`batch_permuter.py`** — Automated zero-peeking batch `decomp-permuter` runner. Auto-detects profile, preserves `@rodata_*` directives, assembles `target.o` from `m2c_asm/*.s` (or raw retail `.word` fallback), runs a 2-phase STABS-scoped + full-function `--stack-diffs` schedule, verifies strict Pure-C hygiene, hands partial improvements to a final Tier B polish (`perm+Tier_B`), and optionally exports persistent workspaces via `--keep-workspaces`.
+10. **`benchmark.py`** — Zero-peeking stratified trial runner & post-hoc ground-truth comparator against `decomp/src/matching/`.
 
 ## Usage
+
+### Recommended Automated 2-Stage Pipeline (First-Pass Hill-Climb → Batch Permuter)
+```bash
+# Stage 1: Fast zero-LLM first pass over an overlay (or --wip-pack for LLM WIPs)
+python3 tools/algo_matcher/first_pass_hillclimb.py \
+  --group ovl22 --max-size 600 --hc-iters 45 --hc-time 12 --jobs 4 \
+  --out-dir /tmp/ovl22_pass1
+
+# Stage 2: Automatically permute all dw <= 12 near-misses from Stage 1 (+ Tier B polish)
+python3 tools/algo_matcher/batch_permuter.py \
+  --manifest /tmp/ovl22_pass1/near_misses_queue.json \
+  --max-dw 12 --timeout 30 --jobs 4 \
+  --out-dir /tmp/ovl22_perm --keep-workspaces /tmp/ovl22_perm_ws
+
+# Or run the same 2-stage flow on pre-Hard / post-LLM WIP packs:
+python3 tools/algo_matcher/first_pass_hillclimb.py \
+  --wip-pack "decomp/build/hard_h1_packs/*.json" --max-dw 20 --jobs 4 \
+  --out-dir /tmp/h1_pass1
+python3 tools/algo_matcher/batch_permuter.py \
+  --manifest /tmp/h1_pass1/near_misses_queue.json --max-dw 12 --timeout 45 --jobs 4 \
+  --out-dir /tmp/h1_perm
+```
 
 ### Single Function
 ```bash

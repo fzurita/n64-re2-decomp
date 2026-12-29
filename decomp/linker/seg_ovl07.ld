@@ -7,7 +7,6 @@ SECTIONS {
         build/matching/ovl07/ovl07_mod_01.o(.ovl07.text)
         build/matching/ovl07/ovl07_mod_02.o(.ovl07.text)
         build/matching/ovl07/ovl07_mod_03.o(.ovl07.text)
-        build/matching/ovl07/ovl07_mod_04.o(.ovl07.text)
     }
     .ovl07.data 0x80171770 : {
         build/res/ovl07/ovl07_data_000.o(.ovl07.data)

@@ -290,7 +290,7 @@ def classify_item(raw):
                 m_id = re.search(r"([A-Za-z_][A-Za-z0-9_]*)$", before)
                 if m_id:
                     return ("extern_func", {"name": m_id.group(1), "ret": before[: m_id.start()].strip(), "params": decl[pstart:]}, raw)
-        m_fpv = re.search(r"\(\s*\*\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*\)", decl)
+        m_fpv = re.search(r"\(\s*\*\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])*\s*\)", decl)
         if m_fpv:
             return ("extern_var", {"name": m_fpv.group(1)}, raw)
         d_no_arr = re.sub(r"(\[[^\]]*\])+$", "", decl).strip()
@@ -513,6 +513,18 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
             elif kind == "extern_func" and meta["name"]:
                 # Never let a static / static inline helper in another TU shadow an extern function!
                 nonstatic_funcs.add(meta["name"])
+            elif kind == "typedef":
+                if meta.get("name"):
+                    used_names.add(meta["name"])
+                if meta.get("tag"):
+                    used_names.add(meta["tag"])
+                used_names.update(meta.get("enums", []))
+            elif kind == "tag_decl":
+                if meta.get("tag"):
+                    used_names.add(meta["tag"])
+                used_names.update(meta.get("enums", []))
+            elif kind == "global_var" and meta.get("name"):
+                used_names.add(meta["name"])
 
     def alloc_unique(base, ti):
         cand = f"{base}_u{ti}"
@@ -627,8 +639,20 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
     # Also remember original caller-TU prototypes for internal functions (in case a TU declared K&R `extern void f();`!)
     internal_orig_protos = collections.defaultdict(list)  # name -> list of (ti, meta, raw)
 
+    # Also extract block-scope `extern ...;` lines inside func_defs so Pass 2 merges
+    # don't collide with Pass 1 block-scope externs (or obsolete externs for now-defined funcs)!
+    def _extract_block_externs(func_raw):
+        found = []
+        for m in re.finditer(r"(?m)^([ \t]*extern\b[^\n;]*;)[ \t]*\n?", func_raw):
+            stmt = m.group(1).strip()
+            k, mt_info, _ = classify_item(stmt)
+            if k in ("extern_var", "extern_var_multi", "extern_func"):
+                found.append((m.start(), m.end(), stmt, k, mt_info))
+        return found
+
+    func_block_exts = {}  # (ti, ii) -> list of (start, end, stmt, k, mt_info)
     for ti, p in enumerate(renamed_parsed):
-        for kind, meta, raw in p["items"]:
+        for ii, (kind, meta, raw) in enumerate(p["items"]):
             if kind == "extern_var" and meta["name"]:
                 ext_var_decls[meta["name"]].append((ti, norm_ws(raw), raw))
             elif kind == "extern_var_multi":
@@ -640,6 +664,20 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
                     internal_orig_protos[fn].append((ti, meta, raw))
                 else:
                     ext_func_decls[fn].append((ti, norm_ws(raw), meta, raw))
+            elif kind == "func_def":
+                bexts = _extract_block_externs(raw)
+                if bexts:
+                    func_block_exts[(ti, ii)] = bexts
+                    for _, _, stmt, bk, bm in bexts:
+                        if bk == "extern_var" and bm["name"]:
+                            ext_var_decls[bm["name"]].append((-1, norm_ws(stmt), stmt))
+                        elif bk == "extern_var_multi":
+                            for nm in bm["names"]:
+                                ext_var_decls[nm].append((-1, norm_ws(stmt), stmt))
+                        elif bk == "extern_func" and bm["name"]:
+                            fn = bm["name"]
+                            if fn not in defined_funcs:
+                                ext_func_decls[fn].append((-1, norm_ws(stmt), bm, stmt))
 
     file_scope_ext_vars = {}
     block_scope_ext_vars = {}
@@ -801,7 +839,7 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
             if k2 == "define" and m2.get("name"):
                 tu_macro_idents[m2["name"]] = referenced_idents(r2)
 
-        for kind, meta, raw in p["items"]:
+        for ii, (kind, meta, raw) in enumerate(p["items"]):
             if kind == "pragma":
                 out_lines.append(raw)
             elif kind == "pp_other":
@@ -844,7 +882,28 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
                 out_lines.append(raw)
                 out_lines.append("")
             elif kind == "func_def":
-                idents = referenced_idents(raw)
+                # Strip obsolete block-scope externs for functions now defined in this TU,
+                # or externs promoted cleanly to file scope.
+                raw_clean = raw
+                bexts = func_block_exts.get((ti, ii))
+                if bexts:
+                    pieces = []
+                    pos = 0
+                    for s0, e0, stmt, bk, bm in bexts:
+                        drop_it = False
+                        if bk == "extern_func" and bm["name"]:
+                            if bm["name"] in defined_funcs or bm["name"] in emitted_ext_funcs:
+                                drop_it = True
+                        elif bk == "extern_var" and bm["name"]:
+                            if bm["name"] in emitted_ext_vars:
+                                drop_it = True
+                        if drop_it:
+                            pieces.append(raw[pos:s0])
+                            pos = e0
+                    if pos > 0:
+                        pieces.append(raw[pos:])
+                        raw_clean = "".join(pieces)
+                idents = referenced_idents(raw_clean)
                 # Transitive macro expansion (2 hops) for identifier detection
                 for _ in range(3):
                     added = set()
@@ -856,20 +915,30 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
                     idents |= added
                 inject = []
                 seen_inj = set()
+                # Skip injecting symbols that already have a kept block-scope extern inside raw_clean
+                already_block = set()
+                if bexts:
+                    for _, _, stmt, bk, bm in bexts:
+                        if bk == "extern_func" and bm["name"] and bm["name"] not in defined_funcs and bm["name"] not in emitted_ext_funcs:
+                            already_block.add(bm["name"])
+                        elif bk == "extern_var" and bm["name"] and bm["name"] not in emitted_ext_vars:
+                            already_block.add(bm["name"])
+                        elif bk == "extern_var_multi":
+                            already_block.update(bm["names"])
                 for k2, m2, r2 in p["items"]:
-                    if k2 == "extern_var" and m2["name"] in tu_block_vars and m2["name"] in idents and m2["name"] not in seen_inj:
+                    if k2 == "extern_var" and m2["name"] in tu_block_vars and m2["name"] in idents and m2["name"] not in seen_inj and m2["name"] not in already_block:
                         seen_inj.add(m2["name"])
                         inject.append(tu_block_vars[m2["name"]])
                     elif k2 == "extern_var_multi":
-                        if any(nm in tu_block_vars and nm in idents for nm in m2["names"]):
+                        if any(nm in tu_block_vars and nm in idents and nm not in already_block for nm in m2["names"]):
                             key = norm_ws(r2)
                             if key not in seen_inj:
                                 seen_inj.add(key)
                                 inject.append(r2)
-                    elif k2 in ("extern_func", "proto_func") and m2["name"] in tu_block_funcs and m2["name"] in idents and m2["name"] not in seen_inj:
+                    elif k2 in ("extern_func", "proto_func") and m2["name"] in tu_block_funcs and m2["name"] in idents and m2["name"] not in seen_inj and m2["name"] not in already_block:
                         seen_inj.add(m2["name"])
                         inject.append(tu_block_funcs[m2["name"]])
-                fcode = inject_block_externs(raw, inject) if inject else raw
+                fcode = inject_block_externs(raw_clean, inject) if inject else raw_clean
                 out_lines.append(fcode)
                 out_lines.append("")
         if ti in inject_after:

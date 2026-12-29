@@ -3,7 +3,7 @@
 This directory contains the reproducible source patches to build the authentic
 **pre-July-11-1997 GCC 2.8.x** (`cc1`, `cpp`) and **GNU binutils 2.8.1** (`as`)
 cross-toolchain (`mips-elf` target) natively on Linux x86_64, installed to
-`/home/fzurita/opt/n64_match/gcc2.8.0-pre97/`.
+`$RE2_TOOLCHAIN_DIR/gcc2.8.0-pre97/` (default `.toolchain/gcc2.8.0-pre97/`).
 
 This toolchain reproduces **100% byte-exact (`dw = 0`, 0 differing bytes in
 both `.boot.text` and `.rodata`)** object code for all three `libgcc.a` 64-bit
@@ -55,7 +55,7 @@ This restores exact pre-Jul-11-1997 epilogue behavior:
 
 ```bash
 PATCH_DIR=/path/to/tools/compiler_patches/gcc280_pre97
-PREFIX=/home/fzurita/opt/n64_match/gcc2.8.0-pre97
+PREFIX="${RE2_TOOLCHAIN_DIR:-.toolchain}/gcc2.8.0-pre97"
 mkdir -p work build-gcc build-binutils "$PREFIX"
 
 tar -xzf gcc-2.8.1.tar.gz -C work

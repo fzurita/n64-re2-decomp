@@ -12,47 +12,30 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-typedef struct {
-    u8 pad0[0xC];
-    s32 fC;
-    u8 pad10[0x14];
-    s32 f24;
-    u8 pad28[0x28];
-} Comp2a7b4;
+extern s32 func_8002a570();
+extern s32 func_8002aac8();
+extern s32 func_8002ab80();
+void func_8002aa30(void *arg0, s32 arg1) {
+    void *temp_s0;
 
-typedef struct {
-    u8 pad0[0x3C];
-    s32 **f3C;
-    s32 **f40;
-} Sub168;
-
-typedef struct {
-    u8 pad0[0x20];
-    s32 f20;
-    u8 pad24[0x8C];
-    Comp2a7b4 *fB0;
-    u8 padB4[0x58];
-    s32 f10C;
-    u8 pad110[0x58];
-    Sub168 *f168;
-} Arg2a7b4;
-
-void func_8002a7b4(Arg2a7b4 *arg0) {
-    Sub168 *temp_s0 = arg0->f168;
-    s32 temp_v1 = arg0->f10C;
-    Comp2a7b4 *p = arg0->fB0;
-    s32 i;
-
-    for (i = 0; i < arg0->f20; i++, p++) {
-        s32 temp_lo = (p->fC * p->f24) / arg0->f10C;
-        s32 *t2 = temp_s0->f3C[i];
-        s32 *t0 = temp_s0->f40[i];
-        s32 j;
-        for (j = 0; j < temp_lo; j++) {
-            t2[j - temp_lo] = t2[temp_lo * (temp_v1 + 1) + j];
-            t0[j - temp_lo] = t0[temp_lo * (temp_v1 + 1) + j];
-            t2[temp_lo * (temp_v1 + 2) + j] = t2[j];
-            t0[temp_lo * (temp_v1 + 2) + j] = t0[j];
+    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x168)));
+    (*(s32 *)((s8 *)(temp_s0) + (8))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x60)));
+    if (arg1 == 0) {
+        if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
+            if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (8))) != 0) {
+                (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002ab80;
+                func_8002a570();
+                (*(s32 *)((s8 *)(temp_s0) + (0x44))) = 0;
+                (*(s32 *)((s8 *)(temp_s0) + (0x48))) = 0;
+                (*(s32 *)((s8 *)(temp_s0) + (0x50))) = 0;
+            } else {
+                (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002aac8;
+            }
+            (*(s32 *)((s8 *)(temp_s0) + (0x34))) = 0;
+            (*(s32 *)((s8 *)(temp_s0) + (0x38))) = 0;
         }
+    } else {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
+        (*(s32 (**)())((*(s32 **)(arg0))))();
     }
 }

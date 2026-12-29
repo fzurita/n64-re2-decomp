@@ -1,18 +1,14 @@
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_117 (3 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-extern f32 func_80041a28();
-void func_80041d50(void) {
-    func_80041a28();
+void func_80041fbc(void) {
+
+}
+
+f32 func_80041fc4(f32 *arg0) {
+    return *arg0;
+}
+
+s32 func_80041fd0(void) {
+    return 1;
 }

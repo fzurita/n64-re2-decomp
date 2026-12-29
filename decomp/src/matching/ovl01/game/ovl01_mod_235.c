@@ -1,20 +1,17 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_235 (2 TUs, profile=gcc281_o2_asn64) */
-#include "types.h"
+typedef unsigned char u8;
+typedef signed char s8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
 
-extern s32 func_8000cd40();
-extern void func_8008b040();
-extern s32 func_8008b048();
+extern s32 func_8009202c(void);
+extern void func_80097fd0(void);
+extern u8 D_8012bf99;
+extern void (*D_8012fa2c[])(void);
 
-void func_8008b0a4(s32 arg0) {
-    s32 temp_s0;
-
-    temp_s0 = func_8000cd40(1);
-    if (arg0 != 0) {
-        func_8008b040(arg0);
-    }
-    func_8000cd40(temp_s0);
-}
-
-void func_8008b0ec(void) {
-    func_8008b048();
+s32 func_80092650(void) {
+    D_8012fa2c[D_8012bf99]();
+    func_80097fd0();
+    return func_8009202c();
 }

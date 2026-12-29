@@ -10,7 +10,6 @@ SECTIONS {
         build/matching/ovl14/ovl14_mod_04.o(.ovl14.text)
         build/matching/ovl14/ovl14_mod_05.o(.ovl14.text)
         build/matching/ovl14/ovl14_mod_06.o(.ovl14.text)
-        build/matching/ovl14/ovl14_mod_07.o(.ovl14.text)
         build/res/ovl14_slot2/ovl14_text_000.o(.ovl14.text)
     }
     .ovl14.data 0x80175250 : {

@@ -1,424 +1,332 @@
-/*
- * jmemmgr.c
- *
- * Copyright (C) 1991-1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains the JPEG system-independent memory management
- * routines.  This code is usable across a wide variety of machines; most
- * of the system dependencies have been isolated in a separate file.
- * The major functions provided here are:
- *   * pool-based allocation and freeing of memory;
- *   * policy decisions about how to divide available memory among the
- *     virtual arrays;
- *   * control logic for swapping virtual arrays between main memory and
- *     backing storage.
- * The separate system-dependent file provides the actual backing-storage
- * access code, and it contains the policy decision about how much total
- * main memory to use.
- * This file is system-dependent in the sense that some of its functions
- * are unnecessary in some systems.  For example, if there is enough virtual
- * memory so that backing storage will never be used, much of the virtual
- * array control logic could be removed.  (Of course, if you have that much
- * memory then you shouldn't care about a little bit of unused code...)
- */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_090 (10 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-#define JPEG_INTERNALS
-#define AM_MEMORY_MANAGER	/* we define jvirt_Xarray_control structs */
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
-#include "ijg_v5/jmemsys.h"		/* import the system-dependent declarations */
-
-#ifndef NO_GETENV
-#ifndef HAVE_STDLIB_H		/* <stdlib.h> should declare getenv() */
-extern char * getenv JPP((const char * name));
-#endif
-#endif
-
-
-/*
- * Some important notes:
- *   The allocation routines provided here must never return NULL.
- *   They should exit to error_exit if unsuccessful.
- *
- *   It's not a good idea to try to merge the sarray and barray routines,
- *   even though they are textually almost the same, because samples are
- *   usually stored as bytes while coefficients are shorts or ints.  Thus,
- *   in machines where byte pointers have a different representation from
- *   word pointers, the resulting machine code could not be the same.
- */
-
-
-/*
- * Many machines require storage alignment: longs must start on 4-byte
- * boundaries, doubles on 8-byte boundaries, etc.  On such machines, malloc()
- * always returns pointers that are multiples of the worst-case alignment
- * requirement, and we had better do so too.
- * There isn't any really portable way to determine the worst-case alignment
- * requirement.  This module assumes that the alignment requirement is
- * multiples of sizeof(ALIGN_TYPE).
- * By default, we define ALIGN_TYPE as double.  This is necessary on some
- * workstations (where doubles really do need 8-byte alignment) and will work
- * fine on nearly everything.  If your machine has lesser alignment needs,
- * you can save a few bytes by making ALIGN_TYPE smaller.
- * The only place I know of where this will NOT work is certain Macintosh
- * 680x0 compilers that define double as a 10-byte IEEE extended float.
- * Doing 10-byte alignment is counterproductive because longwords won't be
- * aligned well.  Put "#define ALIGN_TYPE long" in jconfig.h if you have
- * such a compiler.
- */
-
-#ifndef ALIGN_TYPE		/* so can override from jconfig.h */
-#define ALIGN_TYPE  double
-#endif
-
-
-/*
- * We allocate objects from "pools", where each pool is gotten with a single
- * request to jpeg_get_small() or jpeg_get_large().  There is no per-object
- * overhead within a pool, except for alignment padding.  Each pool has a
- * header with a link to the next pool of the same class.
- * Small and large pool headers are identical except that the latter's
- * link pointer must be FAR on 80x86 machines.
- * Notice that the "real" header fields are union'ed with a dummy ALIGN_TYPE
- * field.  This forces the compiler to make SIZEOF(small_pool_hdr) a multiple
- * of the alignment requirement of ALIGN_TYPE.
- */
-
-typedef union small_pool_struct * small_pool_ptr;
-
-typedef union small_pool_struct {
-  struct {
-    small_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} small_pool_hdr;
-
-typedef union large_pool_struct FAR * large_pool_ptr;
-
-typedef union large_pool_struct {
-  struct {
-    large_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} large_pool_hdr;
-
-
-/*
- * Here is the full definition of a memory manager object.
- */
-
+typedef struct S30b8cErr {
+    void (*error_exit)(void);
+    u8 pad0[0x10];
+    s32 msg_code;
+    u32 msg_parm;
+} S30b8cErr;
+typedef struct S30b8cPool {
+    struct S30b8cPool *next;
+    s32 bytes_used;
+    s32 bytes_left;
+} S30b8cPool;
+typedef struct S30b8cVirt {
+    u8 pad0[0x20];
+    s32 open;
+    struct S30b8cVirt *next;
+    u8 info[8];
+    void (*close_backing_store)(void *, void *);
+} S30b8cVirt;
+typedef struct S30b8cMem {
+    u8 pad0[0x30];
+    S30b8cPool *small_list[2];
+    S30b8cPool *large_list[2];
+    S30b8cVirt *virt_sarray_list;
+    S30b8cVirt *virt_barray_list;
+    s32 total_space_allocated;
+} S30b8cMem;
 typedef struct {
-  struct jpeg_memory_mgr pub;	/* public fields */
+    S30b8cErr *err;
+    S30b8cMem *mem;
+} S30b8cCinfo;
+typedef struct {
+    void (*err)(void *);
+    u8 pad4[0x10];
+    s32 f14;
+    s32 f18;
+} Err_30d68;
+typedef struct {
+    Err_30d68 *err;
+    void *f4;
+} Ctx_30d68;
+typedef struct {
+    void *f0;
+    void *f4;
+    void *f8;
+    void *fC;
+    void *f10;
+    void *f14;
+    void *f18;
+    void *f1C;
+    void *f20;
+    void *f24;
+    void *f28;
+    s32 f2C;
+    s32 f30[2];
+    s32 f38[2];
+    s32 f40;
+    s32 f44;
+    s32 f48;
+} Mem_30d68;
 
-  /* Each pool identifier (lifetime class) names a linked list of pools. */
-  small_pool_ptr small_list[JPOOL_NUMPOOLS];
-  large_pool_ptr large_list[JPOOL_NUMPOOLS];
+extern s32 func_800306a8();
+extern s32 func_800307c8();
+extern void func_8002fcb8(S30b8cCinfo *, S30b8cPool *, s32);
+extern void *func_8002fc78(void *, s32);
+extern s32 func_8002fcd8(void);
+extern s32 func_8002fd38();
+extern s32 func_8002fef4();
+extern s32 func_8002ffec();
+extern s32 func_8003011c();
+extern s32 func_8003025c();
+extern s32 func_80030324();
+extern s32 func_800303ec();
 
-  /* Since we only have one lifetime class of virtual arrays, only one
-   * linked list is necessary (for each datatype).  Note that the virtual
-   * array control blocks being linked together are actually stored somewhere
-   * in the small-pool list.
-   */
-  jvirt_sarray_ptr virt_sarray_list;
-  jvirt_barray_ptr virt_barray_list;
+s32 func_800308ec(void **arg0, void *arg1, u32 arg2, s32 arg3) {
+    s32 var_v0;
+    u32 temp_a0;
 
-  /* This counts total space obtained from jpeg_get_small/large */
-  long total_space_allocated;
-
-  /* alloc_sarray and alloc_barray set this value for use by virtual
-   * array routines.
-   */
-  JDIMENSION last_rowsperchunk;	/* from most recent alloc_sarray/barray */
-} my_memory_mgr;
-
-typedef my_memory_mgr * my_mem_ptr;
-
-
-/*
- * The control blocks for virtual arrays.
- * Note that these blocks are allocated in the "small" pool area.
- * System-dependent info for the associated backing store (if any) is hidden
- * inside the backing_store_info struct.
- */
-
-struct jvirt_sarray_control {
-  JSAMPARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION samplesperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_sarray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_sarray_ptr next;	/* link to next virtual sarray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
-};
-
-struct jvirt_barray_control {
-  JBLOCKARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION blocksperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_barray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_barray_ptr next;	/* link to next virtual barray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
-};
-
-
-#ifdef MEM_STATS		/* optional extra stuff for statistics */
-
-LOCAL void
-print_mem_stats (j_common_ptr cinfo, int pool_id);
-
-
-#endif /* MEM_STATS */
-
-
-LOCAL void
-out_of_memory (j_common_ptr cinfo, int which)
-/* Report an out-of-memory error and stop execution */
-/* If we compiled MEM_STATS support, report alloc requests before dying */;
-
-
-
-/*
- * Allocation of "small" objects.
- *
- * For these, we use pooled storage.  When a new pool must be created,
- * we try to get enough space for the current request plus a "slop" factor,
- * where the slop will be the amount of leftover space in the new pool.
- * The speed vs. space tradeoff is largely determined by the slop values.
- * A different slop value is provided for each pool class (lifetime),
- * and we also distinguish the first pool of a class from later ones.
- * NOTE: the values given work fairly well on both 16- and 32-bit-int
- * machines, but may be too small if longs are 64 bits or more.
- */
-
-extern const size_t first_pool_slop[JPOOL_NUMPOOLS];
-
-extern const size_t extra_pool_slop[JPOOL_NUMPOOLS];
-
-#define MIN_SLOP  50		/* greater than 0 to avoid futile looping */
-
-
-METHODDEF void *
-alloc_small (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "small" object */;
-
-
-
-/*
- * Allocation of "large" objects.
- *
- * The external semantics of these are the same as "small" objects,
- * except that FAR pointers are used on 80x86.  However the pool
- * management heuristics are quite different.  We assume that each
- * request is large enough that it may as well be passed directly to
- * jpeg_get_large; the pool management just links everything together
- * so that we can free it all on demand.
- * Note: the major use of "large" objects is in JSAMPARRAY and JBLOCKARRAY
- * structures.  The routines that create these structures (see below)
- * deliberately bunch rows together to ensure a large request size.
- */
-
-METHODDEF void FAR *
-alloc_large (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "large" object */;
-
-
-
-/*
- * Creation of 2-D sample arrays.
- * The pointers are in near heap, the samples themselves in FAR heap.
- *
- * To minimize allocation overhead and to allow I/O of large contiguous
- * blocks, we allocate the sample rows in groups of as many rows as possible
- * without exceeding MAX_ALLOC_CHUNK total bytes per allocation request.
- * NB: the virtual array control routines, later in this file, know about
- * this chunking of rows.  The rowsperchunk value is left in the mem manager
- * object so that it can be saved away if this sarray is the workspace for
- * a virtual array.
- */
-
-METHODDEF JSAMPARRAY
-alloc_sarray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION samplesperrow, JDIMENSION numrows)
-/* Allocate a 2-D sample array */;
-
-
-
-/*
- * Creation of 2-D coefficient-block arrays.
- * This is essentially the same as the code for sample arrays, above.
- */
-
-METHODDEF JBLOCKARRAY
-alloc_barray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION blocksperrow, JDIMENSION numrows)
-/* Allocate a 2-D coefficient-block array */;
-
-
-
-/*
- * About virtual array management:
- *
- * To allow machines with limited memory to handle large images, all
- * processing in the JPEG system is done a few pixel or block rows at a time.
- * The above "normal" array routines are only used to allocate strip buffers
- * (as wide as the image, but just a few rows high).
- * In some cases multiple passes must be made over the data.  In these
- * cases the virtual array routines are used.  The array is still accessed
- * a strip at a time, but the memory manager must save the whole array
- * for repeated accesses.  The intended implementation is that there is
- * a strip buffer in memory (as high as is possible given the desired memory
- * limit), plus a backing file that holds the rest of the array.
- *
- * The request_virt_array routines are told the total size of the image and
- * the unit height, which is the number of rows that will be accessed at once;
- * the in-memory buffer should be made a multiple of this height for best
- * efficiency.
- *
- * The request routines create control blocks but not the in-memory buffers.
- * That is postponed until realize_virt_arrays is called.  At that time the
- * total amount of space needed is known (approximately, anyway), so free
- * memory can be divided up fairly.
- *
- * The access_virt_array routines are responsible for making a specific strip
- * area accessible (after reading or writing the backing file, if necessary).
- * Note that the access routines are told whether the caller intends to modify
- * the accessed strip; during a read-only pass this saves having to rewrite
- * data to disk.
- *
- * The typical access pattern is one top-to-bottom pass to write the data,
- * followed by one or more read-only top-to-bottom passes.  However, other
- * access patterns may occur while reading.  For example, translation of image
- * formats that use bottom-to-top scan order will require bottom-to-top read
- * passes.  The memory manager need not support multiple write passes nor
- * funny write orders (meaning that rearranging rows must be handled while
- * reading data out of the virtual array, not while putting it in).  THIS WILL
- * PROBABLY NEED TO CHANGE ... will need multiple write passes for progressive
- * JPEG decoding.
- *
- * In current usage, the access requests are always for nonoverlapping strips;
- * that is, successive access start_row numbers always differ by exactly the
- * unitheight.  This allows fairly simple buffer dump/reload logic if the
- * in-memory buffer is made a multiple of the unitheight.  The code below
- * would work with overlapping access requests, but not very efficiently.
- */
-
-
-METHODDEF jvirt_sarray_ptr
-request_virt_sarray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION samplesperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D sample array */;
-
-
-
-METHODDEF jvirt_barray_ptr
-request_virt_barray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION blocksperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D coefficient-block array */;
-
-
-
-METHODDEF void
-realize_virt_arrays (j_common_ptr cinfo)
-/* Allocate the in-memory buffers for any unrealized virtual arrays */;
-
-
-
-GLOBAL void
-do_sarray_io (j_common_ptr cinfo, jvirt_sarray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual sample array */
-{
-  long bytesperrow, file_offset, byte_count, rows, i;
-
-  bytesperrow = (long) ptr->samplesperrow * SIZEOF(JSAMPLE);
-  file_offset = ptr->cur_start_row * bytesperrow;
-  /* Loop to read or write each allocation chunk in mem_buffer */
-  for (i = 0; i < (long) ptr->rows_in_mem; i += ptr->rowsperchunk) {
-    /* One chunk, but check for short chunk at end of buffer */
-    rows = MIN((long) ptr->rowsperchunk, (long) ptr->rows_in_mem - i);
-    /* Transfer no more than fits in file */
-    rows = MIN(rows, (long) ptr->rows_in_array -
-		    ((long) ptr->cur_start_row + i));
-    if (rows <= 0)		/* this chunk might be past end of file! */
-      break;
-    byte_count = rows * bytesperrow;
-    if (writing)
-      (*ptr->b_s_info.write_backing_store) (cinfo, & ptr->b_s_info,
-					    (void FAR *) ptr->mem_buffer[i],
-					    file_offset, byte_count);
-    else
-      (*ptr->b_s_info.read_backing_store) (cinfo, & ptr->b_s_info,
-					   (void FAR *) ptr->mem_buffer[i],
-					   file_offset, byte_count);
-    file_offset += byte_count;
-  }
+    if ((arg2 >= (u32) (*(u32 *)((s8 *)(arg1) + (4)))) || ((*(s32 *)(arg1)) == 0)) {
+        (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0xF;
+        (*(s32 (**)(s32 **))(*arg0))(arg0);
+    }
+    temp_a0 = (*(u32 *)((s8 *)(arg1) + (0x18)));
+    if ((arg2 < temp_a0) || ((u32) (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) > (u32) (temp_a0 + (*(s32 *)((s8 *)(arg1) + (0x10)))))) {
+        if ((*(s32 *)((s8 *)(arg1) + (0x20))) == 0) {
+            (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0x3D;
+            (*(s32 (**)(s32 **))(*arg0))(arg0);
+        }
+        if ((*(s32 *)((s8 *)(arg1) + (0x1C))) != 0) {
+            func_800306a8(arg0, arg1, 1);
+            (*(s32 *)((s8 *)(arg1) + (0x1C))) = 0;
+        }
+        if ((u32) (*(u32 *)((s8 *)(arg1) + (0x18))) < arg2) {
+            (*(u32 *)((s8 *)(arg1) + (0x18))) = arg2;
+        } else {
+            var_v0 = (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) - (*(s32 *)((s8 *)(arg1) + (0x10)));
+            if (var_v0 < 0) {
+                var_v0 = 0;
+            }
+            (*(u32 *)((s8 *)(arg1) + (0x18))) = (u32) var_v0;
+        }
+        if (arg3 == 0) {
+            func_800306a8(arg0, arg1, 0);
+            goto block_16;
+        }
+        goto block_17;
+    }
+block_16:
+    if (arg3 != 0) {
+block_17:
+        (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
+    }
+    return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);
 }
 
+s32 func_80030a3c(void **arg0, void *arg1, u32 arg2, s32 arg3) {
+    s32 var_v0;
+    u32 temp_a0;
 
-LOCAL void
-do_barray_io (j_common_ptr cinfo, jvirt_barray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual coefficient-block array */;
+    if ((arg2 >= (u32) (*(u32 *)((s8 *)(arg1) + (4)))) || ((*(s32 *)(arg1)) == 0)) {
+        (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0xF;
+        (*(s32 (**)(void **))(*arg0))(arg0);
+    }
+    temp_a0 = (*(u32 *)((s8 *)(arg1) + (0x18)));
+    if ((arg2 < temp_a0) || ((u32) (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) > (u32) (temp_a0 + (*(s32 *)((s8 *)(arg1) + (0x10)))))) {
+        if ((*(s32 *)((s8 *)(arg1) + (0x20))) == 0) {
+            (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0x3D;
+            (*(s32 (**)(void **))(*arg0))(arg0);
+        }
+        if ((*(s32 *)((s8 *)(arg1) + (0x1C))) != 0) {
+            func_800307c8(arg0, arg1, 1);
+            (*(s32 *)((s8 *)(arg1) + (0x1C))) = 0;
+        }
+        if ((u32) (*(u32 *)((s8 *)(arg1) + (0x18))) < arg2) {
+            (*(u32 *)((s8 *)(arg1) + (0x18))) = arg2;
+        } else {
+            var_v0 = (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) - (*(s32 *)((s8 *)(arg1) + (0x10)));
+            if (var_v0 < 0) {
+                var_v0 = 0;
+            }
+            (*(u32 *)((s8 *)(arg1) + (0x18))) = (u32) var_v0;
+        }
+        if (arg3 == 0) {
+            func_800307c8(arg0, arg1, 0);
+            goto block_16;
+        }
+        goto block_17;
+    }
+block_16:
+    if (arg3 != 0) {
+block_17:
+        (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
+    }
+    return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);
+}
 
+void func_80030b8c(S30b8cCinfo *arg0, u32 arg1) {
+    extern void func_8002fc94(S30b8cCinfo *, S30b8cPool *, s32);
 
+    S30b8cMem *mem = arg0->mem;
+    S30b8cPool *hdr;
+    void *next;
+    s32 freed;
 
-METHODDEF JSAMPARRAY
-access_virt_sarray (j_common_ptr cinfo, jvirt_sarray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual sample array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+    if (arg1 >= 2U) {
+        arg0->err->msg_code = 11;
+        arg0->err->msg_parm = arg1;
+        arg0->err->error_exit();
+    }
+    if (arg1 == 1) {
+        for (next = mem->virt_sarray_list; next != NULL; next = ((S30b8cVirt *)next)->next) {
+            if (((S30b8cVirt *)next)->open) {
+                ((S30b8cVirt *)next)->open = 0;
+                ((S30b8cVirt *)next)->close_backing_store(arg0, ((S30b8cVirt *)next)->info);
+            }
+        }
+        mem->virt_sarray_list = NULL;
+        for (next = mem->virt_barray_list; next != NULL; next = ((S30b8cVirt *)next)->next) {
+            if (((S30b8cVirt *)next)->open) {
+                ((S30b8cVirt *)next)->open = 0;
+                ((S30b8cVirt *)next)->close_backing_store(arg0, ((S30b8cVirt *)next)->info);
+            }
+        }
+        mem->virt_barray_list = NULL;
+    }
+    hdr = mem->large_list[arg1];
+    mem->large_list[arg1] = NULL;
+loop1:
+    if (hdr != NULL) {
+        next = hdr->next;
+        freed = hdr->bytes_used + hdr->bytes_left + 0x10;
+        func_8002fcb8(arg0, hdr, freed);
+        mem->total_space_allocated -= freed;
+        hdr = (S30b8cPool *)next;
+        goto loop1;
+    }
+    hdr = mem->small_list[arg1];
+    mem->small_list[arg1] = NULL;
+loop2:
+    if (hdr != NULL) {
+        next = hdr->next;
+        freed = hdr->bytes_used + hdr->bytes_left + 0x10;
+        func_8002fc94(arg0, hdr, freed);
+        mem->total_space_allocated -= freed;
+        hdr = (S30b8cPool *)next;
+        goto loop2;
+    }
+}
 
+void func_80030d0c(void *arg0) {
+    extern void func_8002fc94();
+    extern void func_8002fcec();
 
+    s32 var_s0;
 
-METHODDEF JBLOCKARRAY
-access_virt_barray (j_common_ptr cinfo, jvirt_barray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual block array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+    var_s0 = 1;
+    do {
+        func_80030b8c(arg0, var_s0);
+        var_s0 -= 1;
+    } while (var_s0 >= 0);
+    func_8002fc94(arg0, (*(s32 *)((s8 *)(arg0) + (4))), 0x50);
+    (*(s32 *)((s8 *)(arg0) + (4))) = 0;
+    func_8002fcec(arg0);
+}
 
+void func_80030d68(Ctx_30d68 *arg0) {
+    extern void func_8002fcec(void *);
 
+    s32 max_mem;
+    Mem_30d68 *mem;
+    s32 i;
+    arg0->f4 = NULL;
+    max_mem = func_8002fcd8();
+    mem = (Mem_30d68 *)func_8002fc78(arg0, 0x50);
+    if (mem == NULL) {
+        func_8002fcec(arg0);
+        arg0->err->f14 = 0x2E;
+        arg0->err->f18 = 0;
+        arg0->err->err(arg0);
+    }
+    mem->f0 = (void *)func_8002fd38;
+    mem->f4 = (void *)func_8002fef4;
+    mem->f8 = (void *)func_8002ffec;
+    mem->fC = (void *)func_8003011c;
+    mem->f10 = (void *)func_8003025c;
+    mem->f14 = (void *)func_80030324;
+    mem->f18 = (void *)func_800303ec;
+    mem->f1C = (void *)func_800308ec;
+    mem->f20 = (void *)func_80030a3c;
+    mem->f24 = (void *)func_80030b8c;
+    mem->f28 = (void *)func_80030d0c;
+    mem->f2C = max_mem;
+    for (i = 1; i >= 0; i--) {
+        mem->f30[i] = 0;
+        mem->f38[i] = 0;
+    }
+    mem->f40 = 0;
+    mem->f44 = 0;
+    mem->f48 = 0x50;
+    arg0->f4 = mem;
+}
 
-/*
- * Release all objects belonging to a specified pool.
- */
+s32 func_80030ea0(s32 arg0, s32 arg1) {
+    return (s32) ((arg0 + arg1) - 1) / arg1;
+}
 
-METHODDEF void
-free_pool (j_common_ptr cinfo, int pool_id);
+s32 func_80030edc(s32 arg0, s32 arg1) {
+    arg0 = arg0 - 1;
+    arg0 += arg1;
+    return arg0 - (arg0 % arg1);
+}
 
+void func_80030f18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 var_t0;
+    s32 var_v1;
+    u8 **var_a0;
+    u8 **var_a2;
+    u8 *var_a1;
+    u8 *var_a3;
+    u8 temp_v0;
 
+    var_a0 = arg0 + (arg1 * 4);
+    var_t0 = arg4;
+    var_a2 = arg2 + (arg3 * 4);
+    if (var_t0 > 0) {
+        do {
+            var_a3 = *var_a0++;
+            var_a1 = *var_a2++;
+            for (var_v1 = arg5; var_v1 != 0; var_v1--) {
+                *var_a1++ = *var_a3++;
+            }
+            var_t0 -= 1;
+        } while (var_t0 > 0);
+    }
+}
 
-/*
- * Close up shop entirely.
- * Note that this cannot be called unless cinfo->mem is non-NULL.
- */
+void func_80030f78(u16 *arg0, u16 *arg1, s32 arg2) {
+    s32 var_a2;
+    u16 *var_a0;
+    u16 *var_a1;
+    u16 temp_v0;
 
-METHODDEF void
-self_destruct (j_common_ptr cinfo);
+    var_a0 = arg0;
+    var_a1 = arg1;
+    var_a2 = arg2 << 6;
+    if (var_a2 > 0) {
+        do {
+            temp_v0 = *var_a0;
+            var_a0 += 1;
+            var_a2 -= 1;
+            *var_a1 = temp_v0;
+            var_a1 += 1;
+        } while (var_a2 > 0);
+    }
+}
 
+void func_80030fa4(s8 *arg0, s32 arg1) {
+    s32 var_a1;
+    s8 *var_a0;
 
-
-/*
- * Memory manager initialization.
- * When this is called, only the error manager pointer is valid in cinfo!
- */
-
-GLOBAL void
-jinit_memory_mgr (j_common_ptr cinfo);
-
+    var_a0 = arg0;
+    var_a1 = arg1;
+    if (var_a1 != 0) {
+        do {
+            *var_a0 = 0;
+            var_a1 -= 1;
+            var_a0 += 1;
+        } while (var_a1 != 0);
+    }
+}

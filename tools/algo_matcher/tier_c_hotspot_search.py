@@ -32,8 +32,8 @@ import binary_oracle as bo
 import tier_a_frontend as ta
 import tier_b_whitebox as tb
 
-M2C_PYTHON = "/home/fzurita/opt/m2c/venv/bin/python3"
-PERM_PY = "/home/fzurita/opt/decomp-permuter/permuter.py"
+M2C_PYTHON = os.environ.get("M2C_PYTHON", sys.executable)
+PERM_PY = os.environ.get("PERM_PY", "permuter.py")
 
 _CTRL_RE = re.compile(r"^\s*(?:if|else|for|while|switch|case|default|return|goto|do|break|continue|\{|\})\b")
 _SIMPLE_ASSIGN_RE = re.compile(r"^([ \t]*)([A-Za-z_][\w.\->\[\]]*)\s*=\s*([^;=]+);\s*$")

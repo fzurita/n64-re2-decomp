@@ -1,527 +1,250 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_210 (5 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_217 (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {
-    u8 pad0[0x10];
-    s16 f10;
-} Sub120;
+    void *f0;
+    void *f4;
+    void *f8;
+    void *fC;
+} S_sub;
+typedef struct {
+    s32 count;
+    S_sub *p4;
+    S_sub *p8;
+    void *pC;
+} S_entry;
+typedef struct {
+    s16 ver;
+    s16 flag;
+    s32 count;
+    S_entry *entries;
+    void *pC;
+    void **p10;
+    s32 n14;
+} S_hdr;
+typedef struct {
+    void *f0;
+    u8 pad4[0xA];
+    s16 fE;
+} Sub82674;
+typedef struct {
+    s32 f0;
+    Sub82674 *f4;
+    u32 f8;
+    u32 fC;
+} Entry82674;
 typedef struct {
     u32 f0;
-    u8 pad4[0x34];
-    u8 f38[0xE8];
-    Sub120 *f120;
-    u8 pad124[0x54];
-} Part178;
+    s32 cnt;
+    Entry82674 *entries;
+    u32 fC;
+    u32 f10;
+    u32 f14;
+} Hdr82674;
 typedef struct {
-    u8 pad0[6];
-    u8 f6;
-    u8 pad7[0x5F];
-    s16 f66;
-    u8 pad68[0x180];
-    union {
-        s32 w;
-        u8 b[4];
-    } f1E8;
-    u8 pad1EC[8];
-    s16 f1F4;
-    u8 pad1F6[0x10];
-    s8 f206;
-    s8 f207;
-    u8 pad208[0x24];
-    s32 f22C;
-    s32 f230;
-    Part178 *f234;
-} Obj7A;
-typedef struct {
-    u8 pad0[6];
-    u8 f6;
-} Player7A;
-typedef struct {
-    u8 pad0[0x19D44];
-    Player7A *f19D44;
-    u8 pad19D48[0x7C1A];
-    u8 f21962;
-} GlobalC76B0;
-typedef struct {
-    s16 x, y, z;
-} Vec3s;
-typedef struct {
-    s16 x, y, z;
-} Vec16;
-typedef struct {
-    u8 pad_0[0xC];
-    s16 f_0xC;
-} Sub7B;
-typedef struct {
-    s32 f_0x0;
-    u8 pad_4[0x34];
-    u8 f_0x38[0xE8];
-    Sub7B *f_0x120;
-    u8 pad_124[0x54];
-} Part7B;
-typedef struct {
-    u8 pad_0[6];
-    u8 f_0x6;
-    u8 pad_7[0x5F];
-    s16 f_0x66;
-    u8 pad_68[0x180];
-    union {
-        s32 w;
-        struct {
-            u8 f_0x1E8;
-            u8 f_0x1E9;
-            u8 f_0x1EA;
-            u8 f_0x1EB;
-        } b;
-    } u1E8;
-    u8 pad_1EC[8];
-    s16 f_0x1F4;
-    u8 pad_1F6[0x10];
-    s8 f_0x206;
-    s8 f_0x207;
-    u8 pad_208[0x24];
-    s32 f_0x22C;
-    s32 f_0x230;
-    Part7B *f_0x234;
-} Obj7B;
-typedef struct {
-    u8 pad_0[0x19D44];
-    Obj7B *f_0x19D44;
-    u8 pad_19D48[0x21962 - 0x19D48];
-    u8 f_0x21962;
-} S_800c76b0;
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Vec32;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} SVec4;
-typedef struct {
-    s16 a0, a1, a2;
-    s16 b0, b1, b2;
-} EntryC;
-typedef struct {
-    u8 pad0[8];
-    u8 f08;
-    u8 pad09[0x28 - 9];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0x254 - 0x34];
-    void *f254;
-    u8 pad258[0x274 - 0x258];
-    s16 f274;
-    s16 f276;
-    u8 pad278[0x2B4 - 0x278];
-    s16 f2B4;
-    s16 f2B6;
-    u16 f2B8;
-    s16 f2BA;
-} Obj7ba00;
-typedef struct {
-    u8 pad0[0x19A5C];
-    u32 f19A5C;
-    u8 pad19A60[0x19AA8 - 0x19A60];
-    s32 f19AA8;
-    s32 f19AAC;
-    s32 f19AB0;
-    u8 pad19AB4[0x19D3C - 0x19AB4];
-    Obj7ba00 *f19D3C;
-} GlobalC76B0_u2;
+    u8 pad0[0x78];
+    u8 f78[0x40];
+    u32 fB8;
+    u32 fBC;
+    u32 padC0;
+    Hdr82674 *fC4;
+    u8 padC8[0xC];
+    u16 fD4;
+    u16 fD6;
+    u32 fD8;
+    u32 fDC;
+} Obj82674;
 
-extern s32 D_800e1130;
-extern EntryC D_8011af30[];
+extern u32 D_801137f0;
+extern u32 D_801137f4;
+extern s32 *D_8010b6e8;
+extern s32 *D_8010b6ec;
 
-extern s32 func_80040bb4(s32);
-extern void func_800653d0(Obj7ba00 *, Vec32 *, s32, s32);
-extern u8 func_8006568c(s32, s32);
-extern void func_800805fc(s32, s32, s32, SVec4 *);
-extern s32 func_8007bc9c();
-extern s32 func_8007efe8();
+extern void func_8000de9c(void *, void *, s32);
+extern void *func_80031b80(void *, void *);
 
-extern __inline__ void call_66288(Obj7A *arg0, Part178 *p) {
-    call_66288(arg0, p);
-}
+void func_800823e0(void) {
+    s32 *p;
+    u32 n;
 
-void func_8007adb4(Obj7A *arg0) {
-    extern void func_80037780(s32, s16, void *, Vec3s *);
-    extern void func_8008794c(Obj7A *, Part178 *, s32);
-    extern s32 func_80089d54(Obj7A *, s32, s32, s32);
-    extern GlobalC76B0 D_800c76b0;
-
-    Vec3s sp10;
-    s32 s3 = arg0->f22C;
-    s32 s4 = arg0->f230;
-    Part178 *p;
-
-    switch (arg0->f6) {
-        case 0:
-            arg0->f1E8.w = 0xF00;
-            arg0->f6 = 1;
-            if (D_800c76b0.f21962 & 8) {
-                arg0->f234[16].f0 |= 1;
-                p = &arg0->f234[0];
-                p->f120->f10 = 0x200;
-                call_66288(arg0, p);
-                p = &arg0->f234[16];
-                p->f120->f10 = 0x200;
-                call_66288(arg0, p);
-            }
-            {
-                void *pos;
-                p = arg0->f234;
-                sp10.x = 0xC8;
-                sp10.y = -0x190;
-                sp10.z = -0xC8;
-                pos = p->f38;
-                func_80037780(0x1770, arg0->f66, pos, &sp10);
-                sp10.x = 0x96;
-                sp10.y = -0x15E;
-                sp10.z = -0xC8;
-                func_80037780(0x1770, arg0->f66 + 0x800, pos, &sp10);
-            }
-            arg0->f1F4 = 0;
-            arg0->f206 = 5;
-            arg0->f207 = 0;
-            arg0->f234[9].f0 |= 0x8000;
-            arg0->f234[10].f0 |= 0x8000;
-            arg0->f234[11].f0 |= 0x8000;
-        case 1:
-            if (arg0->f1E8.b[1] < 0x2AU) {
-                if (!(arg0->f1E8.b[1] & 3)) {
-                    void *pos;
-                    p = arg0->f234;
-                    sp10.x = 0xC8;
-                    sp10.y = arg0->f1F4 * 0x1E - 0x190;
-                    sp10.z = arg0->f1F4 * 0xF - 0xC8;
-                    pos = p->f38;
-                    func_80037780(0x10BB8, arg0->f66, pos, &sp10);
-                    sp10.x = 0x64;
-                    sp10.y = arg0->f1F4 * 0x19 - 0x15E;
-                    sp10.z = arg0->f1F4 * 0xF - 0xC8;
-                    func_80037780(0x1388, arg0->f66 + 0x800, pos, &sp10);
-                    arg0->f1F4++;
-                }
-                if (arg0->f1E8.b[1] < 0x2AU) {
-                    if (D_800c76b0.f21962 & 8) {
-                        if (arg0->f206 >= 4) {
-                            p = &arg0->f234[0];
-                            p->f120->f10 += 0xC8;
-                            call_66288(arg0, p);
-                            p = &arg0->f234[16];
-                            p->f120->f10 += 0xC8;
-                            call_66288(arg0, p);
-                        } else {
-                            p = &arg0->f234[0];
-                            p->f120->f10 -= 0x50;
-                            call_66288(arg0, p);
-                            p = &arg0->f234[16];
-                            p->f120->f10 -= 0x50;
-                            call_66288(arg0, p);
-                        }
-                    }
-                    arg0->f206--;
-                    if (arg0->f206 == -1) {
-                        arg0->f206 = 5;
-                    }
-                }
-            }
-            if (arg0->f1E8.b[1] == 0x28) {
-                if (D_800c76b0.f21962 & 0xC) {
-                    func_8008794c(arg0, &arg0->f234[0], 1);
-                }
-            }
-            if (arg0->f1E8.b[1] == 0x32 && (D_800c76b0.f21962 & 0xC)) {
-                func_8008794c(arg0, &arg0->f234[8], 1);
-                func_8008794c(arg0, &arg0->f234[9], 1);
-                func_8008794c(arg0, &arg0->f234[10], 1);
-                func_8008794c(arg0, &arg0->f234[12], 1);
-                func_8008794c(arg0, &arg0->f234[13], 1);
-            }
-            if (arg0->f1E8.b[1] >= 0x33U && arg0->f207 == 0 && (D_800c76b0.f21962 & 8)) {
-                p = &arg0->f234[0];
-                p->f120->f10 += 0xC8;
-                if (p->f120->f10 >= 0x1001) {
-                    p->f120->f10 = 0x1000;
-                    arg0->f207 = 1;
-                }
-                call_66288(arg0, p);
-                p = &arg0->f234[16];
-                p->f120->f10 += 0xC8;
-                if (p->f120->f10 >= 0x1001) {
-                    p->f120->f10 = 0x1000;
-                }
-                call_66288(arg0, p);
-            }
-            if (arg0->f1E8.b[1] >= 0x24U && arg0->f1E8.b[1] < 0x37U && !(arg0->f1E8.b[1] & 3)) {
-                func_80037780(0x21770, arg0->f66, arg0->f234[0].f38, NULL);
-            }
-            if (arg0->f1E8.b[1] == 0x46) {
-                D_800c76b0.f19D44->f6 = 5;
-            }
-            arg0->f6 += func_80089d54(arg0, s3, s4, 0x100);
-            break;
-        case 2:
-            arg0->f1F4 = 0x96;
-            arg0->f6 = 3;
-        case 3:
-            if (arg0->f1F4 == 0x82) {
-                D_800c76b0.f19D44->f6++;
-            }
-            if (D_800c76b0.f21962 & 8) {
-                if (arg0->f1F4 >= 0x78 && arg0->f1F4 < 0x82) {
-                    p = &arg0->f234[0];
-                    p->f120->f10 += 0x64;
-                    call_66288(arg0, p);
-                    p = &arg0->f234[16];
-                    p->f120->f10 += 0x64;
-                    call_66288(arg0, p);
-                }
-                if (arg0->f1F4 >= 0x72 && arg0->f1F4 < 0x77) {
-                    p = &arg0->f234[0];
-                    p->f120->f10 -= 0xC8;
-                    call_66288(arg0, p);
-                    p = &arg0->f234[16];
-                    p->f120->f10 -= 0xC8;
-                    call_66288(arg0, p);
-                }
-                if (arg0->f1F4 >= 0x67 && arg0->f1F4 < 0x71) {
-                    p = &arg0->f234[0];
-                    p->f120->f10 += 0x50;
-                    call_66288(arg0, p);
-                    p = &arg0->f234[16];
-                    p->f120->f10 += 0x50;
-                    call_66288(arg0, p);
-                }
-                if (arg0->f1F4 >= 0x61 && arg0->f1F4 < 0x66) {
-                    p = &arg0->f234[0];
-                    p->f120->f10 -= 0xA0;
-                    call_66288(arg0, p);
-                    p = &arg0->f234[16];
-                    p->f120->f10 -= 0xA0;
-                    call_66288(arg0, p);
-                }
-            }
-            if ((u16)arg0->f1F4 >= 0x74U && (u16)arg0->f1F4 < 0x8CU && !(arg0->f1F4 & 7)) {
-                func_80037780(0x20FA0, arg0->f66, arg0->f234[0].f38, NULL);
-            }
-            arg0->f1F4--;
-            if (arg0->f1F4 == -1) {
-                arg0->f6 = 4;
-                D_800c76b0.f19D44->f6++;
-            }
-            break;
-        case 4:
-            break;
+    p = D_8010b6e8;
+    n = (D_801137f0 * D_801137f4) >> 1;
+    while (n--) {
+        *p++ = 0;
+    }
+    if (D_8010b6ec != 0) {
+        p = D_8010b6ec;
+        n = (D_801137f0 * D_801137f4) >> 1;
+        while (n--) {
+            *p++ = 0;
+        }
     }
 }
 
-void func_8007b514(Obj7B *arg0) {
-    extern void func_80037780(s32, s16, void *, Vec16 *);
-    extern void func_80066288(Obj7B *, Part7B *);
-    extern void func_8008794c(Obj7B *, Part7B *, s32);
-    extern u8 func_80089d54(Obj7B *, s32, s32, s32);
-    extern S_800c76b0 D_800c76b0;
+void func_80082474(u8 *arg0, u8 *arg1, s32 arg2) {
+    u32 temp_v1;
+    u8 *var_a0;
+    u8 *var_a1;
 
-    Vec16 v;
-    s32 s3 = arg0->f_0x22C;
-    s32 s4 = arg0->f_0x230;
-    Part7B *p;
+    var_a0 = arg0;
+    var_a1 = arg1;
+    temp_v1 = var_a0 + arg2;
+    do {
+        *var_a0 = *var_a1;
+        var_a0 += 1;
+        var_a1 += 1;
+    } while ((u32) var_a0 < temp_v1);
+}
 
-    switch (arg0->f_0x6) {
-    case 0: {
-        void *p38;
-        arg0->u1E8.w = 0xF00;
-        arg0->f_0x6 = 1;
-        if (D_800c76b0.f_0x21962 & 8) {
-            arg0->f_0x234[15].f_0x0 |= 1;
-            p = &arg0->f_0x234[0];
-            p->f_0x120->f_0xC = 0x200;
-            func_80066288(arg0, p);
-            p = &arg0->f_0x234[15];
-            p->f_0x120->f_0xC = 0x200;
-            func_80066288(arg0, p);
-        }
-        p = arg0->f_0x234;
-        p38 = p->f_0x38;
-        v.x = 0xC8;
-        v.y = -0x190;
-        v.z = -0xC8;
-        func_80037780(0x1770, arg0->f_0x66, p38, &v);
-        v.x = 0x96;
-        v.y = -0x15E;
-        v.z = -0xC8;
-        func_80037780(0x1770, arg0->f_0x66 + 0x800, p38, &v);
-        arg0->f_0x1F4 = 0;
-        arg0->f_0x206 = 5;
-        arg0->f_0x207 = 0;
-    }
-    case 1:
-        if (arg0->u1E8.b.f_0x1E9 < 0x2A) {
-            if (!(arg0->u1E8.b.f_0x1E9 & 3)) {
-                void *p38;
-                p = arg0->f_0x234;
-                p38 = p->f_0x38;
-                v.x = 0xC8;
-                v.y = arg0->f_0x1F4 * 0x1E - 0x190;
-                v.z = arg0->f_0x1F4 * 0xF - 0xC8;
-                func_80037780(0x10BB8, arg0->f_0x66, p38, &v);
-                v.x = 0x64;
-                v.y = arg0->f_0x1F4 * 0x19 - 0x15E;
-                v.z = arg0->f_0x1F4 * 0xF - 0xC8;
-                func_80037780(0x1388, arg0->f_0x66 + 0x800, p38, &v);
-                arg0->f_0x1F4++;
-            }
-            if (arg0->u1E8.b.f_0x1E9 < 0x2A) {
-                if (D_800c76b0.f_0x21962 & 8) {
-                    if (arg0->f_0x206 >= 4) {
-                        Sub7B *s;
-                        p = &arg0->f_0x234[0];
-                        p->f_0x120->f_0xC += 0xC8;
-                        func_80066288(arg0, p);
-                        p = &arg0->f_0x234[15];
-                        s = p->f_0x120;
-                        s->f_0xC += 0xC8;
-                        func_80066288(arg0, p);
-                    } else {
-                        Sub7B *s;
-                        p = &arg0->f_0x234[0];
-                        p->f_0x120->f_0xC -= 0x50;
-                        func_80066288(arg0, p);
-                        p = &arg0->f_0x234[15];
-                        s = p->f_0x120;
-                        s->f_0xC -= 0x50;
-                        func_80066288(arg0, p);
-                    }
-                }
-                if (--arg0->f_0x206 == -1) {
-                    arg0->f_0x206 = 5;
+void func_80082498(u32 *arg0, u32 arg1) {
+    do {
+        *arg0++ = 0;
+    } while (--arg1 != 0);
+}
+
+void func_800824b0(void) {
+
+}
+
+void func_800824b8(S_hdr *arg0) {
+    S_entry *ent;
+    S_sub *sub;
+    void **pp;
+    s32 i, j;
+
+    if (arg0->flag == 0) {
+        arg0->entries = (S_entry *)((u8 *)arg0 + (u32)arg0->entries);
+        if (arg0->ver >= 0x12D) {
+            arg0->pC = arg0->pC ? ((u8 *)arg0 + (u32)arg0->pC) : NULL;
+            arg0->p10 = arg0->p10 ? (void **)((u8 *)arg0 + (u32)arg0->p10) : NULL;
+            pp = arg0->p10;
+            i = arg0->n14;
+            if (pp != NULL) {
+                while (--i != -1) {
+                    *pp = (u8 *)arg0 + (u32)*pp;
+                    pp++;
                 }
             }
         }
-        if (arg0->u1E8.b.f_0x1E9 == 0x28) {
-            if (D_800c76b0.f_0x21962 & 0xC) {
-                func_8008794c(arg0, &arg0->f_0x234[9], 1);
-                func_8008794c(arg0, &arg0->f_0x234[0], 1);
+        ent = arg0->entries;
+        i = arg0->count;
+        for (;;) {
+            i--;
+            if (i == -1) {
+                goto done;
             }
-        }
-        if (arg0->u1E8.b.f_0x1E9 == 0x32 && (D_800c76b0.f_0x21962 & 0xC)) {
-            func_8008794c(arg0, &arg0->f_0x234[8], 1);
-            func_8008794c(arg0, &arg0->f_0x234[12], 1);
-        }
-        if (arg0->u1E8.b.f_0x1E9 >= 0x33 && arg0->f_0x207 == 0 && (D_800c76b0.f_0x21962 & 8)) {
-            p = &arg0->f_0x234[0];
-            p->f_0x120->f_0xC += 0xC8;
-            if (p->f_0x120->f_0xC > 0x1000) {
-                p->f_0x120->f_0xC = 0x1000;
-                arg0->f_0x207 = 1;
+            if (arg0->ver >= 0x140) {
+                ent->pC = ent->pC ? ((u8 *)arg0 + (u32)ent->pC) : NULL;
             }
-            func_80066288(arg0, p);
-            p = &arg0->f_0x234[15];
-            p->f_0x120->f_0xC += 0xC8;
-            if (p->f_0x120->f_0xC > 0x1000) {
-                p->f_0x120->f_0xC = 0x1000;
+            ent->p4 = (S_sub *)((u8 *)arg0 + (u32)ent->p4);
+            sub = ent->p4;
+            j = ent->count;
+            while (--j != -1) {
+                sub->f0 = sub->f0 ? ((u8 *)arg0 + (u32)sub->f0) : NULL;
+                sub->f4 = sub->f4 ? ((u8 *)arg0 + (u32)sub->f4) : NULL;
+                sub->f8 = sub->f8 ? ((u8 *)arg0 + (u32)sub->f8) : NULL;
+                sub++;
             }
-            func_80066288(arg0, p);
+            if (ent->p8 != NULL) {
+                ent->p8 = (S_sub *)((u8 *)arg0 + (u32)ent->p8);
+                sub = ent->p8;
+                j = ent->count;
+                while (--j != -1) {
+                    sub->f0 = sub->f0 ? ((u8 *)arg0 + (u32)sub->f0) : NULL;
+                    sub->f4 = sub->f4 ? ((u8 *)arg0 + (u32)sub->f4) : NULL;
+                    sub->f8 = sub->f8 ? ((u8 *)arg0 + (u32)sub->f8) : NULL;
+                    sub++;
+                }
+            }
+            ent++;
         }
-        if (arg0->u1E8.b.f_0x1E9 >= 0x24 && arg0->u1E8.b.f_0x1E9 <= 0x36 && !(arg0->u1E8.b.f_0x1E9 & 3)) {
-            func_80037780(0x21770, arg0->f_0x66, arg0->f_0x234[0].f_0x38, NULL);
-        }
-        if (arg0->u1E8.b.f_0x1E9 == 0x46) {
-            D_800c76b0.f_0x19D44->f_0x6 = 5;
-        }
-        arg0->f_0x6 += func_80089d54(arg0, s3, s4, 0x100);
-        break;
-    case 2:
-        arg0->f_0x1F4 = 0x96;
-        arg0->f_0x6 = 3;
-    case 3:
-    case 4:
-        break;
     }
+    return;
+done:
+    arg0->flag = 1;
 }
 
-void func_8007ba00(Obj7ba00 *arg0) {
-    extern GlobalC76B0_u2 D_800c76b0;
+void *func_80082674(Obj82674 *arg0, Obj82674 *arg1, u32 arg2) {
+    Hdr82674 *hdr;
+    Entry82674 *entry;
+    s32 cnt;
+    s32 found;
 
-    Vec32 sp10;
-    SVec4 sp20;
-    s32 idx;
-    s32 dx, dz;
+    arg1->fB8 = arg0->fB8;
+    arg1->fBC = arg0->fBC;
+    arg1->fD4 = arg0->fD4;
+    arg1->fD6 = arg0->fD6;
+    arg1->fDC = arg0->fDC;
+    arg1->fD8 = arg0->fD8;
 
-    idx = 0;
-    if (arg0->f08 == 0x45 || arg0->f08 == 0x4F) {
-        idx = 1;
-    }
-    if (!(D_800c76b0.f19A5C & 0x10000000) || arg0 != D_800c76b0.f19D3C) {
-        sp10.x = arg0->f274;
-        sp10.z = arg0->f276;
-        sp10.y = 0;
-        func_800653d0(arg0, &sp10, 0, 0);
-        return;
-    }
-    switch (arg0->f2B8 & 3) {
-    case 0:
-        func_800805fc(D_8011af30[idx].a0, D_8011af30[idx].a1, D_8011af30[idx].a2, &sp20);
-        arg0->f2B4 = sp10.x = sp20.x;
-        sp10.y = sp20.y;
-        arg0->f2B6 = sp10.z = sp20.z;
-        break;
-    case 1:
-        sp10.x = arg0->f2B4;
-        sp10.y = 0;
-        sp10.z = arg0->f2B6;
-        break;
-    case 2:
-        func_800805fc(D_8011af30[idx].b0, D_8011af30[idx].b1, D_8011af30[idx].b2, &sp20);
-        arg0->f2B4 = sp10.x = sp20.x;
-        sp10.y = sp20.y;
-        arg0->f2B6 = sp10.z = sp20.z;
-        break;
-    }
-    if (func_8006568c((s16)sp10.x, (s16)sp10.z) == 0xFF) {
-        arg0->f2B4 = D_800c76b0.f19AA8;
-        arg0->f2B6 = D_800c76b0.f19AB0;
-        sp10.x = D_800c76b0.f19AA8;
-        sp10.z = D_800c76b0.f19AB0;
-    }
-    func_800653d0(arg0, &sp10, 0, 0);
-    dx = arg0->x - arg0->f2B4;
-    dz = arg0->z - arg0->f2B6;
-    arg0->f254 = &D_800e1130;
-    arg0->f2BA = func_80040bb4(dx * dx + dz * dz);
-}
-
-s32 func_8007bc10(s32 arg0, s32 arg1, s32 arg2) {
-    u8 temp_v0;
-    u8 temp_v1;
-    u8 temp_v1_2;
-
-    if ((*(u16 *)((s8 *)(arg0) + (0xE))) & 0x8000) {
-        temp_v1 = ((*(u8 *)((s8 *)(arg0) + (0x2BF))) + 1) & 0x7F;
-        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = temp_v1;
-        if (temp_v1 >= 0x3DU) {
-            (*(u8 *)((s8 *)(arg0) + (0x2BF))) = (u8) (temp_v1 | 0x80);
+    hdr = arg0->fC4;
+    cnt = hdr->cnt;
+    entry = hdr->entries;
+    found = 0;
+    for (cnt--; cnt != -1; cnt--) {
+        if (entry->fC != 0) {
+            do { found++; } while (0);
         }
-    } else {
-        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = 0U;
+        entry++;
     }
-    temp_v0 = (*(u8 *)((s8 *)(arg0) + (0x2C6)));
-    if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(arg0) + (0x2C6))) = (u8) (temp_v0 - 1);
+    if (found == 0) {
+        arg1->fC4 = arg0->fC4;
+        return func_80031b80(arg1->f78, (void *)arg2);
+    } {
+        Hdr82674 *new_hdr;
+        Entry82674 *new_entries;
+        Entry82674 *src_entries;
+
+        if (((u32)arg2 << 1) & 1U) { s32 t = (s32)arg2; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return (void *)(t + (s32)entry); }
+        arg2 = (arg2 + 7) & ~7;
+        new_hdr = (Hdr82674 *)arg2;
+        src_entries = hdr->entries;
+        *new_hdr = *hdr;
+        arg2 = ((u32)(new_hdr + 1) + 7) & ~7;
+        new_entries = (Entry82674 *)arg2;
+        func_8000de9c(new_entries, src_entries, hdr->cnt * 16);
+        cnt = new_hdr->cnt;
+        arg2 += hdr->cnt * 16;
+        new_hdr->entries = new_entries;
+        while (1) {
+            cnt--;
+            if (cnt == -1) break;
+            if (new_entries->fC != 0) {
+                Sub82674 *sub;
+                s32 sub_cnt;
+                void *src_sub;
+
+                arg2 = (arg2 + 7) & ~7;
+                sub = (Sub82674 *)arg2;
+                sub_cnt = new_entries->f0;
+                src_sub = new_entries->f4;
+                new_entries->f4 = sub;
+                arg2 += sub_cnt * 16;
+                func_8000de9c(sub, src_sub, sub_cnt * 16);
+                for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
+                    arg2 = (arg2 + 7) & ~7;
+                    func_8000de9c((void *)arg2, sub->f0, sub->fE * 16);
+                    sub->f0 = (void *)arg2;
+                    arg2 += sub->fE * 16;
+                    sub++;
+                }
+            }
+            new_entries++;
+            if (((u32)arg2 << 1) & 1U) return (void *)(arg2 + (arg2 ^ 1));
+        }
+        arg1->fC4 = new_hdr;
     }
-    temp_v1_2 = (*(u8 *)((s8 *)(arg0) + (8)));
-    if ((temp_v1_2 == 0x45) || (temp_v1_2 == 0x4F)) {
-        return func_8007efe8(arg0, arg1, arg2);
-    }
-    return func_8007bc9c(arg0, arg1, arg2);
+    return func_80031b80(arg1->f78, (void *)arg2);
 }
 
-void func_8007bc94(void) {
+void func_80082894(void) {
+
+}
+
+void func_8008289c(void) {
+
+}
+
+void func_800828a4(void) {
 
 }

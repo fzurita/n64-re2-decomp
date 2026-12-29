@@ -1,44 +1,298 @@
-/* @rodata_f64 0x3ff0000000000000=D_800b99f8 */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_206 (11 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-extern s32 func_80040bb4(s32);
-extern f32 func_800aa6b8(void *, void *, void *, void *, void *, s32);
-extern f32 D_80119d88;
-extern f32 D_80119d94;
-extern f32 D_80119da0;
-extern s32 D_80119dac;
-extern s32 D_8013a170;
+typedef struct {
+    s32 f0;
+    s32 f4[4];
+    s32 f14[4];
+    s32 f24;
+    s8 f28;
+    u8 pad29[0x13];
+} Entry3C;
+typedef struct {
+    s32 f00;
+    s32 f04[4];
+    s32 f14[4];
+    s8 f24[4];
+    s8 state;
+    u8 pad29;
+    u16 f2A;
+    u16 f2C[4];
+    u8 pad34[8];
+} S_78c48;
+typedef struct {
+    s32 f0;
+    s32 f4[4];
+    s32 f14[4];
+    s32 f24;
+    s8 f28;
+    u8 pad29[0x13];
+} S_8011a37c;
+typedef struct {
+    s32 f0;
+    s32 f4[4];
+    s32 f14[4];
+    s32 f24;
+    s8 f28;
+    u8 pad29[0x13];
+} Slot78fc0;
+typedef struct {
+    u8 pad0[2];
+    u16 f02;
+    s32 f04[4];
+    s32 f14[4];
+    u8 f24[4];
+    s8 f28;
+    u8 pad1[0x3C - 0x29];
+} S79194;
+typedef struct {
+    u8 pad0[2];
+    u16 f02;
+    s32 f04[4];
+    s32 f14[4];
+    u8 f24[4];
+    s8 f28;
+    u8 pad1[0x3C - 0x29];
+} S79260;
+typedef struct {
+    s16 f00;
+    s16 f02;
+    u8 pad0[0x28 - 4];
+    s8 f28;
+    u8 pad1[0x3C - 0x29];
+} S79344;
+typedef struct {
+    u8 pad0[4];
+    s32 unk4;
+    u8 pad8[0x20];
+    s8 unk28;
+    u8 pad29[0x13];
+} S_3C;
 
-f32 func_80075878(s32 *arg0, s32 *arg1) {
-    f32 temp_f2;
-    s32 temp_s0;
-    s32 temp_s1;
-    s32 temp_s2;
+extern u8 D_80119e73;
+extern u8 D_80119e74;
 
-    (*(f32 *)(&D_80119d88)) = (f32) arg0[0];
-    (*(f32 *)((s8 *)(&D_80119d88) + 4)) = (f32) arg0[1];
-    (*(f32 *)((s8 *)(&D_80119d88) + 8)) = (f32) arg0[2];
-    (*(f32 *)(&D_80119d94)) = (f32) arg1[0];
-    (*(f32 *)((s8 *)(&D_80119d94) + 4)) = (f32) arg1[1];
-    (*(f32 *)((s8 *)(&D_80119d94) + 8)) = (f32) arg1[2];
-    temp_s0 = arg1[0] - arg0[0];
-    temp_s1 = arg1[1] - arg0[1];
-    temp_s2 = arg1[2] - arg0[2];
-    temp_f2 = (f32)(1.0 / (f64)(f32)func_80040bb4((temp_s0 * temp_s0) + (temp_s1 * temp_s1) + (temp_s2 * temp_s2)));
-    (*(f32 *)(&D_80119da0)) = temp_f2 * (f32)temp_s0;
-    (*(f32 *)((s8 *)(&D_80119da0) + 4)) = temp_f2 * (f32)temp_s1;
-    (*(f32 *)((s8 *)(&D_80119da0) + 8)) = temp_f2 * (f32)temp_s2;
-    return func_800aa6b8(&D_8013a170, &D_80119d88, &D_80119d94, &D_80119da0, &D_80119dac, 0x7F);
+extern s32 func_800b21a8();
+extern void func_800a1f40(s32);
+extern void func_800a1f84(s32);
+extern void func_800a1fc8(s32);
+extern s32 func_800a8bc8(u16, u16, s32, s32);
+extern s32 func_800b2098();
+void func_80079260(s16 arg0);
+
+void func_80078b40(void) {
+    func_800b21a8();
+}
+
+void func_80078b5c(s16 arg0) {
+    extern u8 func_800a21a8(s32);
+    extern Entry3C D_8011a37c[];
+
+    s32 i;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        for (i = 0; i < 4; i++) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (func_800a21a8(D_8011a37c[arg0].f4[i])) {
+                func_800a1f40(D_8011a37c[arg0].f4[i]);
+            }
+            D_8011a37c[arg0].f4[i] = -1;
+        }
+        D_8011a37c[arg0].f28 = 0;
+    }
+}
+
+void func_80078c48(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
+    extern u8 func_800a21a8(s32);
+    extern S_78c48 D_8011a37c[];
+
+    s32 i;
+
+    if (D_8011a37c[arg0].state == 0) {
+        return;
+    }
+
+    if (D_8011a37c[arg0].state > 0) {
+        for (i = 0; i < 4; i++) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (D_8011a37c[arg0].f04[i] != -1) {
+                if (func_800a21a8(D_8011a37c[arg0].f04[i])) {
+                    func_800a1f40(D_8011a37c[arg0].f04[i]);
+                }
+            }
+            D_8011a37c[arg0].f04[i] = func_800a8bc8(D_8011a37c[arg0].f2A, D_8011a37c[arg0].f2C[i], D_8011a37c[arg0].f14[i], 0);
+            D_8011a37c[arg0].state = -2;
+            if (arg3 != 0) {
+                D_8011a37c[arg0].f24[i] = 0;
+            } else {
+                D_8011a37c[arg0].f24[i] = 0x7F;
+            }
+        }
+        func_80079260(arg0);
+    }
+
+    i = 0;
+    if (arg1 == 0) {
+        for (; i < 4; i++) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (D_8011a37c[arg0].state == -2 && func_800a21a8(D_8011a37c[arg0].f04[i])) {
+                func_800a1f84(D_8011a37c[arg0].f04[i]);
+            }
+        }
+        D_8011a37c[arg0].state = -1;
+    } else if (arg1 == 1) {
+        for (; i < 4; i++) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (D_8011a37c[arg0].state == -1 && func_800a21a8(D_8011a37c[arg0].f04[i])) {
+                func_800a1fc8(D_8011a37c[arg0].f04[i]);
+            }
+        }
+        D_8011a37c[arg0].state = -2;
+    }
+}
+
+void func_80078ee4(s16 arg0, s32 arg1, s32 arg2) {
+    extern u8 func_800a21a8(s32);
+    extern void func_800a2218(s32, u16, s32, s32);
+    extern S_8011a37c D_8011a37c[];
+
+    s32 i;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        i = 0;
+        arg2 <<= 4;
+        while (i < 4) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (func_800a21a8(D_8011a37c[arg0].f4[i]) != 0) {
+                func_800a2218(0, (u16)arg2, D_8011a37c[arg0].f4[i], 1);
+                D_8011a37c[arg0].f28 = 1;
+            }
+            i++;
+        }
+    }
+}
+
+void func_80078fc0(s16 arg0) {
+    extern u8 func_800a21a8(s32);
+    extern Slot78fc0 D_8011a37c[];
+
+    s32 i;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        i = 0;
+        if (D_8011a37c[arg0].f28 == -1) {
+            for (; i < 4; i++) {
+                if (D_8011a37c[arg0].f14[i] == 0) {
+                    break;
+                }
+                if (func_800a21a8(D_8011a37c[arg0].f4[i]) != 0) {
+                    func_800a1fc8(D_8011a37c[arg0].f4[i]);
+                }
+            }
+        }
+        D_8011a37c[arg0].f28 = -2;
+    }
+}
+
+void func_800790a4(s16 arg0) {
+    extern u8 func_800a21a8(s32);
+    extern Entry3C D_8011a37c[];
+
+    s32 i;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        for (i = 0; i < 4; i++) {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            if (func_800a21a8(D_8011a37c[arg0].f4[i])) {
+                func_800a1f40(D_8011a37c[arg0].f4[i]);
+            }
+            D_8011a37c[arg0].f4[i] = -1;
+        }
+        D_8011a37c[arg0].f28 = 1;
+    }
+}
+
+void func_80079194(s16 arg0) {
+    extern u8 func_800a21a8(s32);
+    extern S79194 D_8011a37c[];
+
+    s32 i = 0;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        do {
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                return;
+            }
+            if (D_8011a37c[arg0].f28 == -2) {
+                if (func_800a21a8(D_8011a37c[arg0].f04[i]) != 0) {
+                    func_800a1f84(D_8011a37c[arg0].f04[i]);
+                }
+            }
+            D_8011a37c[arg0].f28 = -1;
+            i++;
+        } while (i < 4);
+    }
+}
+
+void func_80079260(s16 arg0) {
+    extern u8 func_800a21a8(s32);
+    extern void func_800a2218(u8, s32, s32, s32);
+    extern S79260 D_8011a37c[];
+
+    s32 i = 0;
+
+    if (D_8011a37c[arg0].f28 != 0) {
+        do {
+            u32 vol;
+            if (D_8011a37c[arg0].f14[i] == 0) {
+                break;
+            }
+            vol = (u32)(D_8011a37c[arg0].f02 * D_8011a37c[arg0].f24[i]) >> 7;
+            if (func_800a21a8(D_8011a37c[arg0].f04[i]) != 0) {
+                func_800a2218(vol, 0, D_8011a37c[arg0].f04[i], 0);
+            }
+            i++;
+        } while (i < 4);
+    }
+}
+
+void func_80079344(s16 arg0, s16 arg1, s16 arg2) {
+    extern S79344 D_8011a37c[];
+
+    S79344 *base = D_8011a37c;
+    S79344 *p = &base[arg0];
+
+    if (p->f28 != 0) {
+        s16 avg = (arg1 + arg2) >> 1;
+        p->f02 = avg;
+        p->f00 = avg;
+        func_80079260(arg0);
+    }
+}
+
+void func_800793a4(s16 arg0) {
+    func_800b2098(((s32) (D_80119e73 * arg0) >> 7) & 0xFF, 0, 0, 1);
+    func_800b2098(((s32) (D_80119e74 * arg0) >> 7) & 0xFF, 0, 1, 0);
+}
+
+u8 func_80079418(s16 arg0) {
+    extern s32 func_800a21a8(s32);
+    extern S_3C D_8011a37c[];
+
+    if (D_8011a37c[arg0].unk28 == 0) {
+        return 0;
+    }
+    return func_800a21a8(D_8011a37c[arg0].unk4);
 }

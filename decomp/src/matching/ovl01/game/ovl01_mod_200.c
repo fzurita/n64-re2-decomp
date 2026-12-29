@@ -1,234 +1,138 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_200 (5 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_205 (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef struct { u8 unk0; u8 unk1; } Entry;
 typedef struct {
-    u16 f0;
-    u16 a[4];
-    u16 b[4];
-} Arg75140;
+    u8 f0;
+    u8 f1;
+    s8 f2;
+    u8 f3;
+    s16 f4;
+    s16 f6;
+} Entry8;
 typedef struct {
-    u8 pad0[0x14];
-    u32 ptrs[4];
-    u8 pad24[4];
-    s8 used;
-    u8 pad29;
-    Arg75140 info;
-} Slot75140;
+    u8 pad0[0xC];
+    u8 fC;
+} S_184a8;
 typedef struct {
-    u16 f0;
-    u16 f2;
-} Pair4;
+    u8 pad0[0x184A8];
+    S_184a8 *f_184a8;
+} S_800c76b0;
 
-extern u8 D_80119e73;
-extern u8 D_80119e74;
-extern u16 D_80119e7c;
-extern u8 D_8011a28f;
-extern s32 D_800b99f0;
-extern Slot75140 D_8011a37c[15];
-extern s32 D_8011a700;
-extern s32 D_8011a704;
-extern s32 D_8011a708;
-extern s32 D_8011a70c;
-extern Pair4 D_8013a140[];
-extern u16 D_8013a168;
+extern Entry D_80119efc[];
+extern s32 D_80119d84;
+extern Entry8 D_80119ee4[3];
+extern s32 D_800b9a68;
+extern s32 D_800c52dc;
+extern S_800c76b0 D_800c76b0;
+extern u16 D_80116000[];
+extern s32 D_80116070[];
+extern u16 D_8011614c[];
+extern s8 D_80119ea8;
+extern s32 D_80119ecc;
+extern s32 *D_8011a294;
+extern u16 D_8011a378;
+extern u8 D_80119e50[];
+extern u8 D_80119e5c[];
 
-extern void func_800b2098(s32, s32, s32, s32);
-extern u32 func_80004cfc(u32, u32, s32, void *);
-extern s32 os_disable_interrupts(void);
-extern void os_enable_interrupts(s32);
-extern void func_8004cd88(s32);
-extern void func_800a86a0(s32, u16, s32, s32, s32);
+extern s32 func_80040a14(s32);
+extern void func_80078fc0(s8);
+extern void func_80079194(s8);
+extern void func_80079344(s8, s16, s16);
+extern s16 func_80079418(s8, s32);
+extern void func_80004cfc(s32, s32, s32, void *);
+extern s8 func_800752dc(s32, s32, s32);
+extern void func_80075608(s32, s32);
 
-void func_800750b0(u16 arg0) {
-    if (arg0 != 0) {
-        D_8011a28f = D_80119e73;
+s32 func_800787dc(u8 arg0, s32 arg1) {
+    u8 val = D_80119efc[arg0].unk0;
+    u32 bits = arg1 & 7;
+    if (bits < val) {
+        return 1;
     }
-    func_800b2098(((s32)(D_80119e73 * D_80119e7c) >> 7) & 0xFF, 0, 0, 1);
-    func_800b2098(((s32)(D_80119e74 * D_80119e7c) >> 7) & 0xFF, 0, 1, 0);
+    if (val == bits && (arg1 & 8)) {
+        return 1;
+    }
+    return 0;
 }
 
-s32 func_80075140(Arg75140 arg0, u32 arg1) {
-    s32 j = 0;
-    s32 i = 0;
-    u32 cur = arg1;
+s32 func_80078824(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 dx = arg2 - arg0;
+    s32 dy = arg3 - arg1;
+    s32 ang;
 
-    while (D_8011a37c[i].used != 0) {
-        if (i >= 15) {
-            break;
+    if (dx != 0) {
+        ang = func_80040a14((dy << 0xC) / dx);
+        if (dx < 0) {
+            return (0x800 - ang) & 0xFFF;
         }
-        i++;
+        return (0x1000 - ang) & 0xFFF;
     }
-    if (i == 15) {
-        while (1) {
-        }
+    if (dy <= 0) {
+        return 0x400;
     }
-    D_8011a37c[i].used = 1;
-    D_8011a37c[i].info = arg0;
-    for (; j < 4; j++) {
-        if (arg1 & 0xF) {
-            arg1 = (arg1 + 15) & ~0xF;
-        }
-        if (arg0.a[j] != 0xFFFF) {
-            cur += func_80004cfc(arg0.b[j], arg1, 0, &D_800b99f0);
-            D_8011a37c[i].ptrs[j] = arg1;
-            arg1 = cur;
+    return 0xC00;
+}
+
+void func_800788ac(s32 arg0) {
+    s32 i = 3;
+
+    do {
+        i--;
+        if (arg0 != 0) {
+            if (D_80119ee4[i].f0 == 5) {
+                func_80079344(D_80119ee4[i].f2, D_80119ee4[i].f4, D_80119ee4[i].f4);
+                if (D_80119d84 != 0) {
+                    func_80078fc0(D_80119ee4[i].f2);
+                }
+                D_80119ee4[i].f0 = 1;
+            }
         } else {
-            D_8011a37c[i].ptrs[j] = 0;
+            if (D_80119ee4[i].f0 == 1 && func_80079418(D_80119ee4[i].f2, 0) != 0) {
+                func_80079344(D_80119ee4[i].f2, 0, 0);
+                func_80079194(D_80119ee4[i].f2);
+                D_80119ee4[i].f0 = 5;
+            }
         }
-    }
-    return i;
+    } while (i != 0);
 }
 
-u16 func_800752dc(u16 arg0, u16 arg1, u16 arg2) {
-    extern void func_800a8a04(void);
+void func_8007898c(void) {
+    s32 buf;
+    s32 idx;
 
-    Pair4 stack[10];
-    s32 saved = 0;
-
-    if (arg1 < 4) {
-        u16 count = 0;
-        while (D_8013a168 != 0) {
-            u16 id;
-            if (D_8013a140[D_8013a168 - 1].f2 < 4) {
-                break;
-            }
-            D_8013a168--;
-            stack[count].f0 = D_8013a140[D_8013a168].f0;
-            id = D_8013a140[D_8013a168].f2;
-            stack[count].f2 = id;
-            if (id < 4 && saved == 0) {
-                if (arg2 != 0) {
-                    func_8004cd88(1);
-                }
-                saved = os_disable_interrupts();
-            }
-            count++;
-            func_800a8a04();
-        }
-        D_8013a140[D_8013a168].f0 = arg0;
-        D_8013a140[D_8013a168].f2 = arg1;
-        D_8013a168++;
-        func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
-        while (count != 0) {
-            Pair4 *src;
-            Pair4 *dst;
-            u16 id;
-            count--;
-            {
-                u16 tmp;
-                src = &stack[count];
-                tmp = src->f0;
-                dst = &D_8013a140[D_8013a168];
-                dst->f0 = tmp;
-                arg0 = tmp;
-            }
-            id = src->f2;
-            D_8013a168++;
-            dst->f2 = id;
-            if (id >= 4) {
-                if (saved != 0) {
-                    os_enable_interrupts(saved);
-                    saved = 0;
-                    if (arg2 != 0) {
-                        func_8004cd88(1);
-                    }
-                }
-            }
-            func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
-        }
-        if (saved != 0) {
-            os_enable_interrupts(saved);
-            if (arg2 != 0) {
-                func_8004cd88(1);
-            }
-        }
-    } else if (D_8013a168 < 10) {
-        D_8013a140[D_8013a168].f0 = arg0;
-        D_8013a140[D_8013a168].f2 = arg1;
-        D_8013a168++;
-        func_800a86a0(D_8011a700, arg0, D_8011a704, D_8011a708, D_8011a70c);
-        return D_8013a168;
-    } else {
-        return 0;
+    buf = (D_800c52dc + 0x300F) & ~0xF;
+    idx = D_800c76b0.f_184a8->fC;
+    if (D_80119ea8 >= 0) {
+        func_80075608(0, 1);
+        D_80119ea8 = -1;
+        D_80119ecc = buf;
     }
+    do {
+        func_80004cfc(D_80116000[idx], buf, 1, &D_800b9a68);
+        D_80119ea8 = func_800752dc(D_8011614c[idx], 0, 1);
+        D_8011a294 = &D_80116070[idx];
+    } while (D_80119ea8 == -1);
+    D_8011a378 = 1;
 }
 
-void func_800755c0(void) {
-    extern s32 func_800a8a04();
-
-    if (D_8013a168 != 0) {
-        do {
-            D_8013a168 -= 1;
-            func_800a8a04();
-        } while (D_8013a168 != 0);
+s32 func_80078ab8(s32 arg0) {
+    s32 i;
+    for (i = 0; D_80119e50[i] != 0xFF; i++) {
+        if (D_80119e50[i] == arg0) {
+            return 1;
+        }
     }
+    return 0;
 }
 
-u16 func_80075608(u16 arg0, u16 arg1) {
-    extern void func_800a8a04(void);
+s32 func_80078af8(s32 arg0) {
+    s32 i;
 
-    Pair4 stack[10];
-    s32 saved = 0;
-    u16 count = 0;
-
-    if (D_8013a168 != 0) {
-        while (D_8013a168 != 0) {
-            u16 id;
-            if (D_8013a140[D_8013a168 - 1].f2 == arg0) {
-                break;
-            }
-            D_8013a168--;
-            stack[count].f0 = D_8013a140[D_8013a168].f0;
-            id = D_8013a140[D_8013a168].f2;
-            stack[count].f2 = id;
-            if (id < 4 && saved == 0) {
-                if (arg1 != 0) {
-                    func_8004cd88(1);
-                }
-                saved = os_disable_interrupts();
-            }
-            count++;
-            func_800a8a04();
+    for (i = 0; D_80119e5c[i] != 0xFF; i++) {
+        if (D_80119e5c[i] == arg0) {
+            return 1;
         }
-        if (D_8013a168 != 0) {
-            if (D_8013a140[D_8013a168 - 1].f2 == arg0) {
-                func_800a8a04();
-                D_8013a168--;
-            }
-        }
-        if (D_8013a168 == 0xFFFF) {
-            D_8013a168 = 0;
-        }
-        while (count != 0) {
-            Pair4 *src;
-            Pair4 *dst;
-            u16 val;
-            u16 id;
-            count--;
-            dst = &D_8013a140[D_8013a168];
-            src = &stack[count];
-            val = dst->f0 = src->f0;
-            id = src->f2;
-            D_8013a168++;
-            dst->f2 = id;
-            if (id >= 4) {
-                if (saved != 0) {
-                    os_enable_interrupts(saved);
-                    saved = 0;
-                    if (arg1 != 0) {
-                        func_8004cd88(1);
-                    }
-                }
-            }
-            func_800a86a0(D_8011a700, val, D_8011a704, D_8011a708, D_8011a70c);
-        }
-        if (saved != 0) {
-            os_enable_interrupts(saved);
-            if (arg1 != 0) {
-                func_8004cd88(1);
-            }
-        }
-        return D_8013a168;
     }
     return 0;
 }

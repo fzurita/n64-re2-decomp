@@ -303,7 +303,7 @@ extern void func_80033648(Work *);
 extern void ovl33_801667a4(Work *);
 extern void ovl33_801668ec(Work *);
 extern void ovl33_80166e00(Work *);
-extern s32 ovl33_8016664c();
+extern s32 ovl33_8016664c(s32);
 extern void func_800339dc(void *, s32, s32, s32, void *);
 extern void func_80040e58(s16 *, MATRIX *);
 extern void ovl33_80165bc4(void);
@@ -392,7 +392,7 @@ void ovl33_80161cf0(Work *arg0) {
 
 void ovl33_80161fe8(void *arg0) {
     if (*(*(s32 **)((s8 *)(arg0) + (0x234))) & 1) {
-        ovl33_8016664c();
+        ovl33_8016664c((s32)arg0);
     }
 }
 

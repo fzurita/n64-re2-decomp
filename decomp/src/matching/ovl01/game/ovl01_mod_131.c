@@ -1,45 +1,56 @@
-/* @rodata_f32 0x3f800000=D_800b8980,D_800b8990 0x46ac14ee=D_800b8984 0x41200000=D_800b8988,D_800b898c */
-/* @rodata_f64 0x3ff0000000000000=D_800b8998 */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_133 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
 
-extern f32 D_800f1328[];
+f32 func_800482e0(f32 arg0) {
+    extern f32 func_80048294(f32);
+    extern f32 D_800f57ec[];
 
-f32 func_800481bc(f32 arg0) {
     f32 x;
-    f32 res;
-    f32 e10;
-    f32 frac;
-    f64 dx;
+    f32 scaled;
     s32 idx;
+    f32 t;
+    f32 t2;
+    f32 frac;
+    f32 v;
+    f32 sgn;
 
-    dx = (f64) arg0;
-    res = 1.0f;
-    e10 = 22026.465f;
-    if (dx < 0.0) {
-        dx = -dx;
+    x = (arg0 < 0.0f) ? -arg0 : arg0;
+    scaled = x * 20.0f;
+    idx = (s32)scaled;
+    if (idx >= 400) {
+        return func_80048294(arg0);
     }
-    x = (f32) dx;
-    while (x > 10.0f) {
-        res *= e10;
-        x -= 10.0f;
-    }
-    idx = (s32) (x * 10.0f);
-    frac = (x - ((f32) idx / 10.0f)) + 1.0f;
-    res *= D_800f1328[idx] * frac;
+    t = D_800f57ec[idx];
+    t2 = D_800f57ec[idx + 1];
+    frac = scaled - (f32)idx;
+    v = t + (t2 - t) * frac;
+    sgn = 1.0f;
     if (arg0 < 0.0f) {
-        return (f32) (1.0 / (f64) res);
+        sgn = -1.0f;
     }
-    return res;
+    return sgn * v;
+}
+
+f32 func_80048390(f32 arg0) {
+    extern f32 func_80048294();
+    extern s32 D_800f57ec;
+
+    f32 var_f0;
+    f32 var_f2;
+    s32 temp_f6;
+
+    temp_f6 = (s32) (arg0 * 20.0f);
+    var_f0 = (f32) temp_f6;
+    if (var_f0 < 0.0f) {
+        var_f0 = -var_f0;
+    }
+    temp_f6 = (s32) var_f0;
+    if (temp_f6 >= 0x191) {
+        return func_80048294();
+    }
+    var_f2 = 1.0f;
+    if (arg0 < 0.0f) {
+        var_f2 = -1.0f;
+    }
+    return var_f2 * (*(f32 *) &((&D_800f57ec)[temp_f6]));
 }

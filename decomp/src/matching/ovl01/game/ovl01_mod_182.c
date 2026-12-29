@@ -1,131 +1,480 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_182 (2 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_184 (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[10];
+} S_vtx;
+typedef struct {
+    S_vtx *vtx;
+    u8 pad4[12];
+} S_part;
+typedef struct {
+    s32 count;
+    S_part *parts;
+    s32 pad8;
+    u32 *table;
+} S_c8;
+typedef struct {
+    u8 pad0[0xC8];
+    S_c8 *fC8;
+} S_arg0;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad[0xA];
+} Vtx10;
+typedef struct {
+    Vtx10 *vtx;
+    u8 pad[0xC];
+} Item10;
+typedef struct {
+    s32 count;
+    Item10 *items;
+    s32 f08;
+    u32 *f0C;
+} SubC8;
+typedef struct {
+    u8 pad[0xC8];
+    SubC8 *fC8;
+} Obj66048;
+typedef struct {
+    u16 cnt;
+    u16 unk;
+} GrpHdr;
+typedef struct { u8 pad0[4]; s32 count; } Sub_C4;
+typedef struct {
+    u8 pad0[0xC4]; Sub_C4 *fC4; u8 padC8[0x16C];
+    u8 *f234; u8 pad238[0x20]; u32 *f258;
+} Obj_661e4;
+typedef struct { s32 f0; s32 f4; s32 count; } Chunk_661e4;
+typedef struct {
+    u8 pad0[0x1A4];
+    u8 *f1A4;
+    u8 pad1A8[0x8C];
+    u8 *f234;
+    u8 pad238[0x20];
+    u8 *f258;
+} Arg0_66288;
+typedef struct {
+    u8 pad0[0xC];
+    s32 f0C;
+} SubC8_u3;
+typedef struct {
+    s16 w;
+    s16 idx;
+} BlendEntry;
+typedef struct {
+    s32 f00;
+    u32 f04;
+    BlendEntry entries[1];
+} Sub120;
+typedef struct {
+    u8 pad0[0xC8];
+    SubC8_u3 *fC8;
+    u8 padCC[0x44];
+    u8 f110;
+    u8 pad111[0xF];
+    Sub120 *f120;
+} Arg1_66288;
+typedef struct {
+    u8 pad0[0x1C];
     s32 x;
     s32 y;
     s32 z;
-} VecS32;
+    u8 pad28[0x150];
+} Bone178;
 typedef struct {
-    u8 pad0[0x4C];
-    u8 f4C[0x12C];
-} Part653d0;
-typedef struct {
-    u8 pad0[0x2A];
-    s16 f2A;
-    u8 pad2C[6];
-    s16 f32;
-    u8 pad34[0x176];
-    u16 f1AA;
-    u8 pad1AC[0x40];
-    u8 f1EC;
-    u8 pad1ED[3];
-    u16 f1F0;
-    u8 pad1F2[0x42];
-    Part653d0 *f234;
-    u8 pad238[0x25];
-    u8 f25D;
-    u8 pad25E[2];
-    s16 f260;
-    s16 f262;
-} Ent653d0;
-typedef struct {
-    u32 f0;
-    s16 v[2][2];
-} Area653d0;
-typedef struct {
-    u8 pad0[0x38];
-    Area653d0 *f38;
-} Room653d0;
-typedef struct {
-    u8 pad0[0x1827C];
-    Room653d0 *f1827C;
-    u8 pad18280[8];
-    Ent653d0 *f18288;
-    u8 pad1828C[0x1A28];
-    Part653d0 *f19CB4;
-    u8 pad19CB8[0x25];
-    u8 f19CDD;
-} S_c76b0;
-typedef struct {
-    u8 pad[0x38];
-    u16 *f38;
-} Sub65628;
-typedef struct {
-    u8 pad[0x1827C];
-    Sub65628 *f1827c;
-} G800c76b0;
+    s16 x;
+    s16 y;
+    s16 z;
+} Vec3s;
+typedef struct { s16 x, y, z; } SVEC3;
+typedef struct { u8 pad0[6]; u16 f06; } Sub1A4;
+typedef struct { u8 pad0[4]; s32 f04; s32 f08; } Sub258;
+typedef struct { u8 pad0[0x1C]; s32 x, y, z; u8 pad28[0x178 - 0x28]; } Part178;
+typedef struct { u8 pad0[0x1A4]; Sub1A4 *f1A4; u8 pad1A8[0x234 - 0x1A8]; Part178 *f234; u8 pad238[0x258 - 0x238]; Sub258 *f258; } Obj66554;
+typedef struct { s16 w; s16 frame; } BlendEnt;
+typedef struct { u8 pad0[8]; s16 pad8; u16 count; BlendEnt ent[1]; } BlendHdr;
+typedef struct { u8 pad0[0x110]; u8 f110; u8 pad111[0xF]; BlendHdr *f120; } Arg1_66554;
 
-extern u8 func_8006568c(s16, s16);
-extern void func_80065730(u32, u32, s16, s16);
-extern s32 func_8006ab40(void *, void *, s32, s32);
-extern s32 func_80033604(void);
+extern s32 D_80112560;
 
-s32 func_800653d0(Ent653d0 *arg0, VecS32 *arg1, u8 arg2, u8 arg3) {
-    extern S_c76b0 D_800c76b0;
+void func_80065f50(S_arg0 *arg0, s16 *arg1) {
+    S_vtx *buf[10];
+    S_c8 *c8 = arg0->fC8;
+    u16 *q;
+    u32 *p;
+    s32 i;
+    S_vtx **dst;
+    S_part *parts;
 
-    u32 r1, r2;
-    s32 tx, tz;
-
-    if ((arg0->f1EC & 0x7F) == 0) {
-        arg0->f1EC |= 7;
+    if (c8->table == NULL) {
+        return;
     }
-    arg0->f1EC--;
-    if (!(arg0->f1EC & 0x80)) {
-        arg0->f1F0 &= ~0x800;
-        if (func_8006ab40(arg0->f234[arg0->f25D].f4C, D_800c76b0.f19CB4[D_800c76b0.f19CDD].f4C, 0x2000, 1) == 0) {
-            arg0->f1F0 |= 0x800;
+    q = (u16 *)c8->table;
+    p = (u32 *)q;
+    parts = c8->parts;
+    i = 0;
+    if (c8->count > 0) {
+        dst = buf;
+        do {
+            *dst++ = parts++->vtx;
+            i++;
+        } while (i < c8->count);
+    }
+    for (; i < 10; i++) {
+        buf[i] = NULL;
+    }
+    i = *p++;
+    q = (u16 *)((u8 *)q + (i * 4 + 4));
+    do {
+        s32 x = *arg1++;
+        s32 y = *arg1++;
+        s32 z = *arg1++;
+        u32 n = *(u16 *)p;
+        p++;
+        while (1) {
+            u32 tmp = n & 0xFFFF;
+            n--;
+            if (tmp == 0) {
+                break;
+            }
+            {
+                u16 i0 = *q++;
+                u16 i1 = *q++;
+                S_vtx *v = &buf[i0][i1];
+                v->x = x;
+                v->y = y;
+                v->z = z;
+            }
         }
-    }
-    if (arg0->f1AA & 0x1000) {
-        arg0->f260 = arg1->x;
-        arg0->f262 = arg1->z;
-        return 2;
-    }
-    if (arg0->f1AA & 0x4000) {
-        return 2;
-    }
-    if (arg0->f1EC & 0x80) {
-        return 2;
-    }
-    r1 = func_8006568c(arg0->f2A, arg0->f32);
-    if (arg1 != NULL) {
-        tx = arg1->x;
-        tz = arg1->z;
-    }
-    r2 = func_8006568c(tx, tz);
-    if (r1 == 0xFF || r2 == 0xFF) {
-        if (arg3 == 0) {
-            return 0;
-        }
-    }
-    if (arg3 != 0) {
-        Area653d0 *a;
-        s16 *p;
-        r2 = arg2;
-        a = &D_800c76b0.f1827C->f38[r2];
-        p = &a->v[0][0];
-        tx = (a->v[0][0] + p[2]) >> 1;
-        tz = (p[1] + p[3]) >> 1;
-    }
-    if (r1 == r2) {
-        arg0->f260 = tx;
-        arg0->f262 = tz;
-        return 1;
-    }
-    if (D_800c76b0.f18288->f1EC != 0) {
-        return 2;
-    }
-    func_80065730(r1, r2, tx, tz);
-    return 1;
+    } while (--i != 0);
 }
 
-u32 func_80065628(void) {
-    extern G800c76b0 D_800c76b0;
+void func_80066048(Obj66048 *arg0, s16 *arg1, s32 arg2, s32 arg3) {
+    Vtx10 *ptrs[10];
+    SubC8 *sub;
+    u32 *hdr;
+    u16 *p;
+    GrpHdr *gp;
+    Item10 *it;
+    s32 i;
+    Vtx10 *dst;
 
-    u16 n = *D_800c76b0.f1827c->f38;
-    if (n == 0) {
-        return 0xFF;
+    sub = arg0->fC8;
+    hdr = sub->f0C;
+    if (hdr == 0) {
+        return;
     }
-    return (u32)(func_80033604() & 0xFF) % n;
+
+    p = (u16 *)hdr;
+    gp = (GrpHdr *)hdr;
+    it = sub->items;
+    for (i = 0; i < sub->count; i++) {
+        ptrs[i] = it->vtx;
+        it++;
+    }
+    for (; i < 10; i++) {
+        ptrs[i] = 0;
+    }
+
+    i = *(u32 *)gp;
+    gp++;
+    {
+        s32 off = (i * 4) + 4;
+        p = (u16 *)((u8 *)p + off);
+    }
+    do {
+        s32 ax = (*arg1++) * arg3;
+        s32 ay = (*arg1++) * arg3;
+        s32 az = (*arg1++) * arg3;
+        u16 n = gp->cnt;
+        gp++;
+
+        if (n != 0) {
+            u16 a = *p++;
+            u16 b = *p++;
+            dst = &ptrs[a][b];
+            dst->x = (dst->x * arg2 + ax) >> 12;
+            dst->y = (dst->y * arg2 + ay) >> 12;
+            dst->z = (dst->z * arg2 + az) >> 12;
+            n--;
+        }
+        while (1) {
+            u16 a;
+            u16 b;
+            Vtx10 *d2;
+            if (n == 0) {
+                break;
+            }
+            a = *p++;
+            b = *p++;
+            d2 = &ptrs[a][b];
+            d2->x = dst->x;
+            d2->y = dst->y;
+            d2->z = dst->z;
+            n--;
+        }
+    } while (--i != 0);
+}
+
+void func_800661e4(Obj_661e4 *arg0, u32 *arg1) {
+    u32 *hdr = arg1;
+    arg0->f258 = arg1;
+    if (arg1 != NULL && *arg1 != 0) {
+        void **slot;
+        s32 n;
+        s32 bit = 0;
+        arg1 += 3;
+        slot = (void **)(arg0->f234 + 0x120);
+        n = arg0->fC4->count;
+        do {
+            u32 mask = 1U << bit;
+            *slot = NULL;
+            if (*hdr & mask) {
+                s32 cnt;
+                s32 j;
+                u16 *p0;
+                u16 *p1;
+                *slot = arg1;
+                cnt = ((Chunk_661e4 *)arg1)->count;
+                p0 = (u16 *)((u8 *)arg1 + 0xC);
+                p1 = (u16 *)((u8 *)arg1 + 0xE);
+                j = cnt;
+                while (1) {
+                    u16 tmp;
+                    j--;
+                    if (j == -1) break;
+                    tmp = *p0;
+                    *p0 = *p1;
+                    *p1 = tmp;
+                    p1 += 2;
+                    p0 += 2;
+                }
+                arg1 = (u32 *)((u8 *)arg1 + (cnt * 4 + 0xC));
+            }
+            slot += 0x5E;
+            n--;
+            bit++;
+        } while (n != 0);
+    }
+}
+
+void func_80066288(Arg0_66288 *arg0, Arg1_66288 *arg1) {
+    s32 count;
+    s32 frame_stride;
+    u16 *base;
+    u8 *list_ptr;
+    Sub120 *sub120;
+    s32 out_of_range;
+    u8 *p258;
+    u32 t;
+    u8 *p1a4;
+    u8 *tbl;
+    u8 *lp1;
+    u32 entry;
+    u32 idx;
+    u32 limit;
+    s32 rem;
+    Bone178 *bones;
+    Bone178 *bn;
+    u32 b;
+    u8 *frames;
+    u32 stride;
+    s32 i = 1;
+    u32 off;
+    s32 pad[2];
+    (void)&pad;
+
+    if (arg1->fC8->f0C == 0) {
+        if (D_80112560 == 0) {
+            D_80112560 = 1;
+        }
+        return;
+    }
+    sub120 = arg1->f120;
+    p258 = arg0->f258;
+    t = (u32)sub120->f00 + (u32)p258;
+    base = (u16 *)(t | ((t << 1) & 1U));
+    func_80065f50(arg1, (void *)t);
+
+    p1a4 = arg0->f1A4;
+    idx = arg1->f110;
+    tbl = p1a4 + (*(u16 *)(p1a4 + 2) & 0xFFFC);
+    entry = *(u32 *)((u32)tbl + (idx << 2));
+    rem = ((u16 *)sub120)[5];
+    stride = sub120->f04 >> 1;
+    lp1 = tbl + (entry >> 16);
+    list_ptr = (u8 *)((u32)lp1 | (((u32)lp1 << 1) & 1U));
+    frames = (u8 *)((u32)*(s32 *)(p258 + 4) + (u32)p258);
+    limit = *(u16 *)(p1a4 + 6);
+    bones = (Bone178 *)arg0->f234;
+
+    if (((u32)idx << 1) & 1U) { t = *(u32 *)(idx + 104); *(u32 *)(idx + 108) = t; *(u32 *)(idx + 0) = idx; *(u32 *)(idx + 4) = idx; *(u32 *)(idx + 8) = idx; *(u32 *)(idx + 12) = idx; *(u32 *)(idx + 16) = idx; *(u32 *)(idx + 20) = idx; *(u32 *)(idx + 24) = idx; *(u32 *)(idx + 28) = idx; *(u32 *)(idx + 32) = limit; *(u32 *)(idx + 36) = limit; *(u32 *)(idx + 40) = limit; *(u32 *)(idx + 44) = limit; *(u32 *)(idx + 48) = limit; *(u32 *)(idx + 52) = limit; *(u32 *)(idx + 56) = limit; *(u32 *)(idx + 60) = limit; }
+    if (idx < limit) {
+        s32 n;
+        n = entry & 0xFFFF;
+        count = n | ((n << 1) & 1);
+        while (--n != -1) {
+            Vec3s *v;
+            b = *(u8 *)((u32)lp1 ^ 3);
+            bn = &bones[b];
+            v = (Vec3s *)((u32)(b * 6) + (u32)frames);
+            bn->x = v->x;
+            bn->y = v->y;
+            bn->z = v->z;
+            lp1++;
+        }
+    }
+    frame_stride = *(s32 *)(p258 + 8);
+    out_of_range = (limit < idx + 1);
+    off = i * stride;
+outer_loop:
+    {
+        u8 *ep = (u8 *)((u32)(i * 4) + (u32)sub120);
+        BlendEntry *be;
+        s32 w;
+        s32 inv_w;
+        s32 m1 = -1;
+        do { be = (BlendEntry *)(ep + 8); } while (0);
+        w = *(s16 *)(ep + 8);
+        do { do { inv_w = 0x1000 - w; } while (0); } while (0);
+        if (w != 0) {
+            func_80066048(arg1, base + off, inv_w, w);
+            if (!out_of_range) {
+                u8 *lp = list_ptr;
+                u8 *fbase;
+                s32 n = count;
+                fbase = frames + frame_stride * be->idx;
+                loop2:
+                do { do { do { n--; } while (0); } while (0); } while (0);
+                if (n != m1) {
+                    do {
+                        s16 *vp;
+                        s16 t0, t1, t2;
+                        s32 x, y, z;
+                        b = *(u8 *)((u32)lp ^ 3);
+                        bn = &bones[b];
+                        vp = (s16 *)(fbase + b * 6);
+                        t0 = *vp++;
+                        x = bn->x * inv_w + t0 * w;
+                        t1 = *vp++;
+                        y = bn->y * inv_w + t1 * w;
+                        t2 = *vp;
+                        bn->x = x >> 12;
+                        z = bn->z * inv_w + t2 * w;
+                        bn->y = y >> 12;
+                        bn->z = z >> 12;
+                        lp++;
+                    } while (0);
+                    goto loop2;
+                }
+                if (((u32)w << 1) & 1U) { *(u32 *)(w + 0) = (u32)lp; *(u32 *)(w + 4) = (u32)lp; }
+            }
+        }
+        do { do { do { off += stride; } while (0); } while (0); } while (0);
+        do { i++; } while (0);
+        do { rem--; } while (0);
+        if (rem != 0) {
+            goto outer_loop;
+        }
+    }
+    if (((u32)off << 1) & 1U) { *(u32 *)off = (u32)frames; }
+}
+
+void func_80066554(Obj66554 *arg0, Arg1_66554 *arg1) {
+    Sub258 *s258 = arg0->f258;
+    Part178 *parts = arg0->f234;
+    u32 num = arg0->f1A4->f06;
+    u8 *anim = (u8 *)((u32)s258->f04 + (u32)s258);
+    BlendHdr *hdr = arg1->f120;
+    s32 i;
+    s32 cnt;
+    s32 bidx = 1;
+    s32 stride;
+    s32 pad[2];
+
+    if ((u32)(arg1->f110 + 1) < num) {
+        SVEC3 *src = (SVEC3 *)anim;
+        Part178 *dst = &parts[1];
+        s32 j = 1;
+        i = num - 1;
+        while (--i != -1) {
+            dst->x = src[j].x;
+            dst->y = src[j].y;
+            dst->z = src[j].z;
+            dst++;
+            j++;
+        }
+    }
+
+    cnt = hdr->count;
+    stride = s258->f08;
+    do {
+        BlendEnt *be = (BlendEnt *)((u8 *)hdr + (bidx << 2) + 8);
+        s32 w = be->w;
+        s32 invw = 0x1000 - w;
+        s16 *frame_data = (s16 *)(anim + stride * be->frame);
+        Part178 *dst = &parts[1];
+        s32 idx;
+        i = num - 1;
+        idx = 3;
+        while (1) {
+                        s16 *fp;
+            s32 px, py, pz, bx, by, bz;
+            s16 vx, vy, vz;
+            if (--i == -1) break;
+            fp = &frame_data[idx];
+            px = dst->x * invw;
+            vx = *fp++;
+            bx = vx * w;
+            py = dst->y * invw;
+            vy = *fp++;
+            by = vy * w;
+            pz = dst->z * invw;
+            vz = *fp;
+            idx += 3;
+            dst->x = (px + bx) >> 12;
+            bz = vz * w;
+            dst->y = (py + by) >> 12;
+            dst->z = (pz + bz) >> 12;
+            dst++;
+        }
+        bidx++;
+    } while (--cnt != 0);
+}
+
+void func_800666ec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 pad[2];
+    s32 i = 1;
+    s32 base;
+    s32 a = *(s32 *)arg3;
+    s32 b = *(s32 *)(arg0 + 0x258);
+    s32 t = a + b;
+    s32 cnt;
+    u32 step, off;
+    s32 k;
+    base = (s32)((u32)t | (((u32)t << 1) & 1U));
+    func_80065f50(arg1, t);
+    k = 0x1000;
+    cnt = *(u16 *)(arg3 + 0xA);
+    step = *(u32 *)(arg3 + 4) >> i;
+    off = step;
+loop:
+    {
+        s16 v = *(s16 *)(arg3 + i * 4 + 8);
+        s32 d = k - v;
+        if (v != 0) {
+            func_80066048(arg1, base + off * 2, d, v);
+        }
+    }
+    off += step;
+    cnt--;
+    i++;
+    if (cnt != 0) goto loop;
+    if ((off << 1) & 1U) { s32 q = *(s32 *)(off + 40); a = *(s32 *)(off + 44); *(s32 *)(off + 48) = q; *(s32 *)(off + 52) = a; t = *(s32 *)(off + 64); *(s32 *)(off + 68) = t;  *(s32 *)(off + 0) = i; *(s32 *)(off + 4) = i; *(s32 *)(off + 8) = i; *(s32 *)(off + 12) = i; *(s32 *)(off + 16) = arg1; *(s32 *)(off + 20) = arg1; *(s32 *)(off + 24) = (s32)step; }
 }

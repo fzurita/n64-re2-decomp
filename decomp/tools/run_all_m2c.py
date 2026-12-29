@@ -9,7 +9,7 @@ import time
 
 DECOMP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENV_PY = os.path.join(os.path.dirname(DECOMP_DIR), ".venv", "bin", "python3")
-M2C_PY = "/home/fzurita/opt/m2c/venv/bin/python3"
+M2C_PY = os.environ.get("M2C_PYTHON", sys.executable)
 BATCH = os.path.join(DECOMP_DIR, "tools", "re2_m2c_batch.py")
 
 

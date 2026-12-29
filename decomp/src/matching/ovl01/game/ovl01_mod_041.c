@@ -1,75 +1,98 @@
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+#define JPEG_INTERNALS
+#include "ijg_v5/jinclude.h"
+#include "ijg_v5/jpeglib.h"
 
-typedef struct {
-    void (*fn0)(void *);
-    void (*fn4)(void *, s32);
-    u8 pad8[0xC];
-    s32 f14;
-} Vtable;
+#define INPUT_VARS(cinfo)  \
+	struct jpeg_source_mgr * datasrc = (cinfo)->src;  \
+	const JOCTET * next_input_byte = datasrc->next_input_byte;  \
+	size_t bytes_in_buffer = datasrc->bytes_in_buffer
 
-typedef struct {
-    u8 pad0[0x50];
-    s32 f50;
-} Sub174;
+#define INPUT_SYNC(cinfo)  \
+	( datasrc->next_input_byte = next_input_byte,  \
+	  datasrc->bytes_in_buffer = bytes_in_buffer )
 
-typedef struct {
-    Vtable *vt;
-    u8 pad4[0x20];
-    s32 f24;
-    u8 pad28[0x8C];
-    u8 fB4[0x10];
-    u8 fC4[0x10];
-    u8 fD4[0x10];
-    u8 padE4[0x4];
-    s32 fE8;
-    s32 fEC;
-    u8 fF0;
-    u8 padF1;
-    s16 fF2;
-    s16 fF4;
-    u8 padF6[0x2];
-    s32 fF8;
-    u8 fFC;
-    u8 padFD[0x3];
-    s32 f100;
-    u8 pad104[0x70];
-    Sub174 *f174;
-} Obj2aee0;
+#define INPUT_RELOAD(cinfo)  \
+	( next_input_byte = datasrc->next_input_byte,  \
+	  bytes_in_buffer = datasrc->bytes_in_buffer )
 
-void func_8002aee0(Obj2aee0 *arg0) {
-    s32 i;
+#define MAKE_BYTE_AVAIL(cinfo,action)  \
+	if (bytes_in_buffer == 0) {  \
+	  if (! (*datasrc->fill_input_buffer) (cinfo))  \
+	    { action; }  \
+	  INPUT_RELOAD(cinfo);  \
+	}  \
+	bytes_in_buffer--
 
-    arg0->vt->f14 = 0x5E;
-    arg0->vt->fn4(arg0, 1);
-    if (arg0->f174->f50 != 0) {
-        arg0->vt->f14 = 0x35;
-        arg0->vt->fn0(arg0);
+#define INPUT_BYTE(cinfo,V,action)  \
+	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
+		  V = GETJOCTET(*next_input_byte++); )
+
+#define INPUT_2BYTES(cinfo,V,action)  \
+	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
+		  V = ((unsigned int) GETJOCTET(*next_input_byte++)) << 8; \
+		  MAKE_BYTE_AVAIL(cinfo,action); \
+		  V += GETJOCTET(*next_input_byte++); )
+
+GLOBAL boolean
+func_8002b490 (j_decompress_ptr cinfo)
+{
+  INT32 length;
+  int i, ci, n, c, cc;
+  jpeg_component_info * compptr;
+  INPUT_VARS(cinfo);
+
+  if (! cinfo->marker->saw_SOF)
+    ERREXIT(cinfo, JERR_SOS_NO_SOF);
+
+  INPUT_2BYTES(cinfo, length, return FALSE);
+
+  INPUT_BYTE(cinfo, n, return FALSE); /* Number of components */
+
+  if (length != (n * 2 + 6) || n < 1 || n > MAX_COMPS_IN_SCAN)
+    ERREXIT(cinfo, JERR_BAD_LENGTH);
+
+  TRACEMS1(cinfo, 1, JTRC_SOS, n);
+
+  cinfo->comps_in_scan = n;
+
+  /* Collect the component-spec parameters */
+
+  i = 0;
+  while (1) {
+    if (i >= n)
+      break;
+    INPUT_BYTE(cinfo, cc, return FALSE);
+    INPUT_BYTE(cinfo, c, return FALSE);
+
+    for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+	 ci++, compptr++) {
+      if (cc == compptr->component_id)
+	goto id_found;
     }
-    for (i = 0; i < 0x10; i++) {
-        arg0->fB4[i] = 0;
-        arg0->fC4[i] = 1;
-        arg0->fD4[i] = 5;
-    }
-    arg0->fF2 = 1;
-    arg0->fF4 = 1;
-    arg0->fE8 = 0;
-    arg0->f24 = 0;
-    arg0->f100 = 0;
-    arg0->fEC = 0;
-    arg0->fF0 = 0;
-    arg0->fF8 = 0;
-    arg0->fFC = 0;
-    arg0->f174->f50 = 1;
+
+    ERREXIT1(cinfo, JERR_BAD_COMPONENT_ID, cc);
+
+  id_found:
+
+    cinfo->cur_comp_info[i] = compptr;
+    compptr->dc_tbl_no = (c >> 4) & 15;
+    compptr->ac_tbl_no = (c     ) & 15;
+
+    TRACEMS3(cinfo, 1, JTRC_SOS_COMPONENT, cc,
+	     compptr->dc_tbl_no, compptr->ac_tbl_no);
+    i++;
+  }
+
+  /* Collect the additional scan parameters Ss, Se, Ah/Al. */
+  INPUT_BYTE(cinfo, c, return FALSE);
+  INPUT_BYTE(cinfo, cc, return FALSE);
+  INPUT_BYTE(cinfo, ci, return FALSE);
+  if (c != 0 || cc != DCTSIZE2-1 || ci != 0)
+    WARNMS(cinfo, JWRN_NOT_SEQUENTIAL);
+
+  /* Prepare to scan data & restart markers */
+  cinfo->marker->next_restart_num = 0;
+
+  INPUT_SYNC(cinfo);
+  return TRUE;
 }

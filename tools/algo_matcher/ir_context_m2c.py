@@ -29,8 +29,8 @@ import binary_oracle as bo
 import global_struct_db as gsd
 import re2_symdb as symdb
 
-M2C_PYTHON = "/home/fzurita/opt/m2c/venv/bin/python3"
-M2C_PY = "/home/fzurita/opt/m2c/m2c.py"
+M2C_PYTHON = os.environ.get("M2C_PYTHON", sys.executable)
+M2C_PY = os.environ.get("M2C_PY", "m2c.py")
 
 _OP_MEM_TYPE = {
     0x20: ("s8", 1),   # lb

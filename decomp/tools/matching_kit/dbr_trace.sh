@@ -7,7 +7,8 @@ H=$(cd "$(dirname "$0")/../.." && pwd)
 SRC=$(readlink -f "$1")
 TAIL="${2:-40}"
 shift 2 2>/dev/null || shift $#
-CC1="/home/fzurita/opt/n64_match/gcc2.8.1pm/cc1"
+TC="${RE2_TOOLCHAIN_DIR:-${IJIM_TOOLCHAIN_DIR:-$H/../.toolchain}}"
+CC1="$TC/gcc2.8.1pm/cc1"
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 cpp -P -nostdinc -I "$H/include" "$SRC" > "$D/in.i"

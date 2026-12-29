@@ -1,33 +1,50 @@
-typedef unsigned char u8;
-typedef signed char s8;
 typedef unsigned short u16;
-typedef short s16;
 typedef unsigned int u32;
 typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fc;
-    s16 f10;
-    s16 f12;
-} S43930;
+    u32 w0;
+    u32 w1;
+} Gfx;
 
-extern void func_80043988(s32, S43930 *, s32, s32);
+extern void func_80009170(void *);
+extern s32 D_800efdf0;
+extern s32 D_800efe68;
+extern u16 D_800effa0;
+extern s32 D_80139aa0;
 
-void func_80043930(s32 arg0, S43930 *arg1) {
-    S43930 sp10;
-
-    sp10 = *arg1;
-    sp10.f12 = 8;
-    sp10.f10 = 8;
-    func_80043988(arg0, &sp10, 0, 0);
+Gfx *func_80046ec4(Gfx *gdl) {
+    func_80009170(&D_80139aa0);
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDE000000;
+        _g->w1 = (u32)&D_800efdf0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xE200001C;
+        _g->w1 = 0x005049D8;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xFA000000;
+        _g->w1 = 0xFFFFFF00;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xFC11FE23;
+        _g->w1 = 0xFFFFF3F9;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDE000000;
+        _g->w1 = (u32)&D_800efe68;
+    }
+    D_800effa0 = 100;
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xD9C0F9FA;
+        _g->w1 = 0;
+    }
+    return gdl;
 }

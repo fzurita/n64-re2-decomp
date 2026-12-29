@@ -12,35 +12,71 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-typedef struct {
-    void (*err)(void *);
+typedef struct JpegErr {
+    void (*error_exit)(void *);
     u8 pad4[0x10];
-    s32 f14;
-    s32 f18;
-} Err_29648;
+    s32 msg_code;
+    s32 msg_parm;
+} JpegErr;
+
 typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    u8 pad14[0x1C];
-    s32 f30;
-    u8 pad34[0x18];
-    s32 f4C;
-} Item_29648;
+    u8 pad0[0x14];
+    s32 dc_tbl_no;
+    s32 ac_tbl_no;
+} CompInfo;
+
 typedef struct {
-    Err_29648 *err;
-    u8 pad4[0x1C];
-    s32 count;
-    u8 pad24[0x8C];
-    Item_29648 *items;
-} Obj_29648;
-void func_80029648(Obj_29648 *arg0) {
-    s32 i;
-    Item_29648 *p = arg0->items;
-    for (i = 0; i < arg0->count; i++, p++) {
-        if (p->f30 != 0 && p->f4C == 0) {
-            arg0->err->f14 = 0x2C;
-            arg0->err->f18 = p->f10;
-            arg0->err->err(arg0);
+    u8 pad0[0xC];
+    s32 bits_left;
+    s32 last_dc_val[4];
+    s32 restarts_to_go;
+    s32 next_restart_num;
+    void *dc_derived_tbls[4];
+    void *ac_derived_tbls[4];
+} HuffEntropy;
+
+typedef struct {
+    JpegErr *err;
+    u8 pad4[0x88];
+    void *dc_huff_tbl_ptrs[4];
+    void *ac_huff_tbl_ptrs[4];
+    u8 padAC[0x3C];
+    s32 restart_interval;
+    u8 padEC[0x2C];
+    s32 comps_in_scan;
+    CompInfo *cur_comp_info[4];
+    u8 pad12C[0x4C];
+    HuffEntropy *entropy;
+} JpegDecomp;
+
+extern void func_800299fc(JpegDecomp *, void *, void **);
+
+void func_800298a0(JpegDecomp *cinfo) {
+    HuffEntropy *entropy = cinfo->entropy;
+    s32 ci;
+    s32 dctbl;
+    s32 actbl;
+    CompInfo *compptr;
+
+    for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+        compptr = cinfo->cur_comp_info[ci];
+        dctbl = compptr->dc_tbl_no;
+        actbl = compptr->ac_tbl_no;
+        if (dctbl < 0 || dctbl >= 4 || cinfo->dc_huff_tbl_ptrs[dctbl] == NULL) {
+            cinfo->err->msg_code = 0x2A;
+            cinfo->err->msg_parm = dctbl;
+            cinfo->err->error_exit(cinfo);
         }
+        if (actbl < 0 || actbl >= 4 || cinfo->ac_huff_tbl_ptrs[actbl] == NULL) {
+            cinfo->err->msg_code = 0x2A;
+            cinfo->err->msg_parm = actbl;
+            cinfo->err->error_exit(cinfo);
+        }
+        func_800299fc(cinfo, cinfo->dc_huff_tbl_ptrs[dctbl], &entropy->dc_derived_tbls[dctbl]);
+        func_800299fc(cinfo, cinfo->ac_huff_tbl_ptrs[actbl], &entropy->ac_derived_tbls[actbl]);
+        entropy->last_dc_val[ci] = 0;
     }
+    entropy->bits_left = 0;
+    entropy->next_restart_num = 0;
+    entropy->restarts_to_go = cinfo->restart_interval;
 }

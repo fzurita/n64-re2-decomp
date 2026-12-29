@@ -1,216 +1,111 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_222 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_229 (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {
-    s16 x;
-    s16 z;
-} Pt2S;
+    u8 f0;
+    u8 pad1[0xB];
+    void *fC;
+} S_8012bcb0;
 typedef struct {
-    u8 pad0[4];
-    Pt2S pts[4];
-} QuadArea;
-typedef struct {
-    u8 pad0[0x290];
-    QuadArea *f290;
-} GlobalDF6B0;
-typedef struct {
-    u32 f00;
-    u8 pad04[4];
-    u8 f08;
-} EnemyPtr;
-typedef struct {
-    u8 pad0[0x1828C];
-    EnemyPtr **f1828C;
-    u8 pad18290[0x17AC];
-    u32 f19A3C;
-    u8 pad19A40[0x1C];
-    u32 f19A5C;
-    u8 pad19A60[0x2E0];
-    EnemyPtr *f19D40[1];
-    u8 pad19D44[0x78B4];
-    s16 f215F8;
-    s16 f215FA;
-    s16 f215FC;
-} GlobalC76B0;
-typedef struct {
-    u8 pad0[0x80];
-    s32 f80;
-    s32 f84;
-    s32 f88;
-    s32 f8C;
-    s32 f90;
-    s32 f94;
-} Global131550;
-typedef struct {
-    f32 f0;
-    f32 f4;
-} WeightPair;
+    u8 f0;
+    u8 pad1;
+    s16 f2;
+    s16 f4;
+    u16 pad6;
+    s32 f8;
+    s32 fc;
+} Unk88724;
 
-extern GlobalC76B0 D_800c76b0;
-extern GlobalDF6B0 D_800df6b0;
-extern s8 **D_8011c69c[];
-extern WeightPair D_8011c6b8[];
-extern u8 D_8011c838[];
-extern u8 D_8012bfa2;
-extern Global131550 D_80131550;
+extern s32 D_8012bcf8;
+extern s32 D_8012bd10;
+extern s32 D_8012bd30;
+extern s32 D_8012bd48;
+extern s32 D_8012baf0;
+extern s32 D_8012baf4;
+extern s32 D_8012baf8;
+extern s32 D_8012bafc;
 
-f32 func_80083e60(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    f32 temp_f0;
-    f32 temp_f12;
+extern void func_80006d30(void *, void *, s32);
+extern void func_8000cb60(void *, s32, s32);
+extern s32 os_disable_interrupts(void);
+extern void os_enable_interrupts(s32);
+extern void func_80007320(s32, s32);
+extern s32 func_8000bd80(void *, s32, s32, s32, s32, s32, void *);
+extern void func_8000efa0(s32, s32);
+extern void func_80011390(void);
 
-    temp_f12 = arg2 - arg0;
-    temp_f0 = arg3 - arg1;
-    return (temp_f12 * temp_f12) + (temp_f0 * temp_f0);
-}
+void func_80088668(void) {
+    extern void func_8000c9e0(void *, s32, s32);
+    extern u8 func_800885c0(void);
+    extern S_8012bcb0 D_8012bcb0;
 
-f32 func_80083e80(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) {
-    f32 dx = x2 - x1;
-    f32 dy = y2 - y1;
-    f32 t = (px - x1) * dx + (py - y1) * dy;
-
-    if (t == 0.0f) {
-        if (px == x1) {
-            return func_80083e60(px, py, x1, y1);
+    func_80006d30(&D_8012bcf8, &D_8012bd10, 8);
+    func_80006d30(&D_8012bd30, &D_8012bd48, 0xA);
+    D_8012bcb0.f0 = 0;
+    while (1) {
+        func_8000c9e0(&D_8012bd30, 0, 1);
+        if (D_8012bcb0.f0 != 0) {
+            if (!func_800885c0()) {
+                D_8012bcb0.f0 = 0;
+                func_8000cb60(D_8012bcb0.fC, 0, 1);
+            }
         } else {
-            return func_80083e60(px, py, x2, y2);
+            func_8000cb60(&D_8012bcf8, 0, 1);
         }
     }
-    t = t / (dx * dx + dy * dy);
-    if (t < 0.0f) {
-        return func_80083e60(px, py, x1, y1);
-    }
-    if (t > 1.0f) {
-        return func_80083e60(px, py, x2, y2);
-    }
-    return func_80083e60(x1, y1, x1 + t * dx, y1 + t * dy);
 }
 
-s32 func_80083f88(void) {
-    GlobalC76B0 *g = &D_800c76b0;
-    s32 i;
-    f32 sum = 0.0f;
-    f32 min_d = -1.0f;
-    EnemyPtr **ep;
-    f32 ratio;
-    f32 factor;
-    s32 score;
-    s8 *tbl;
+s32 func_80088724(s32 arg0, s32 arg1, s32 arg2) {
+    extern void func_800885c0(void);
+    extern Unk88724 D_8012bcb0;
 
-    i = 0;
-    while (1) {
-        s32 next;
-        QuadArea *q;
-        f32 d;
-        if (i >= 4) {
-            break;
-        }
-        next = (i == 3) ? 0 : i + 1;
-        q = D_800df6b0.f290;
-        d = func_80083e80(
-            (f32)q->pts[i].x, (f32)q->pts[i].z,
-            (f32)q->pts[next].x, (f32)q->pts[next].z,
-            (f32)D_80131550.f80, (f32)D_80131550.f88);
-        if (min_d == -1.0f || d < min_d) {
-            min_d = d;
-        }
-        i++;
+    if (arg1 != 0) {
+        D_8012bcb0.f8 = arg0;
+        D_8012bcb0.f2 = arg1;
+        D_8012bcb0.fc = arg2;
+        D_8012bcb0.f4 = 0;
+        D_8012bcb0.f0 = 1;
+        func_800885c0();
     }
+    return 1;
+}
 
-    min_d /= 1000000.0f;
+void func_80088764(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 func_8000c9e0(void *, s32, s32);
 
-    ep = g->f19D40;
-    while (1) {
-        EnemyPtr *e;
-        u8 id;
-        s32 idx;
-        if (ep == g->f1828C) {
-            break;
-        }
-        e = *ep;
-        id = e->f08;
-        if (id != 0) {
-            if (id < 0x11) {
-                idx = 0;
-            } else if (id < 0x40) {
-                idx = e->f08 - 0x10;
-            } else {
-                idx = 0;
+    s32 sp20[6];
+    s32 temp_a0;
+    s32 temp_a1;
+    s32 temp_v0;
+    s32 var_s1;
+    u32 var_s0;
+
+    temp_v0 = os_disable_interrupts();
+    temp_a1 = D_8012baf8 + 1;
+    D_8012baf8 = temp_a1;
+    if (D_8012bafc < temp_a1) {
+        D_8012bafc = temp_a1;
+    }
+    os_enable_interrupts(temp_v0);
+    func_8000efa0(arg0, arg2);
+    var_s1 = 0;
+    if (D_8012baf0 != 0) {
+        do {
+            var_s0 = arg2 - var_s1;
+            if ((u32) D_8012baf4 < var_s0) {
+                var_s0 = (u32) D_8012baf4;
             }
-            if (e->f00 & 2) {
-                sum += D_8011c6b8[idx].f0;
-            } else {
-                sum += D_8011c6b8[idx].f4;
-            }
-        }
-        ep++;
-    }
-
-    {
-        u32 dy, dx, dz;
-        dy = D_80131550.f90 - D_80131550.f84;
-        dy *= dy;
-        dx = D_80131550.f8C - D_80131550.f80;
-        dx *= dx;
-        dz = D_80131550.f94 - D_80131550.f88;
-        dz *= dz;
-        ratio = ((f32)dy / ((f32)dx + (f32)dz)) * 1000.0f;
-    }
-
-    if (ratio < 2.25f) {
-        factor = 0.9f;
-    } else if (ratio < 16.0f) {
-        factor = 0.75f;
-    } else if (ratio < 100.0f) {
-        factor = 0.55f;
+            func_8000bd80(sp20, 0, 0, arg1 + var_s1, arg0 + var_s1, (s32) var_s0, &D_8012bd30);
+            func_8000c9e0(&D_8012bcf8, 0, 1);
+            var_s1 += var_s0;
+        } while (var_s1 != arg2);
     } else {
-        factor = 0.45f;
+        func_8000bd80(sp20, 0, 0, arg1, arg0, arg2, &D_8012bd30);
+        func_8000c9e0(&D_8012bcf8, 0, 1);
     }
-
-    if (D_80131550.f90 < D_80131550.f84) {
-        factor *= 1.25f;
-    }
-
-    if (min_d < 1.25f) {
-        factor += 0.35f;
-    } else if (min_d < 2.5f) {
-        factor += 0.3f;
-    } else if (min_d < 4.0f) {
-        factor += 0.25f;
-    } else if (min_d < 9.0f) {
-        factor += 0.2f;
-    } else if (min_d < 64.0f) {
-        factor += 0.15f;
-    } else if (min_d < 144.0f) {
-        factor += 0.1f;
-    }
-
-    score = 20;
-    {
-        s32 sub = (s32)(factor * sum);
-        tbl = D_8011c69c[g->f215F8][g->f215FA];
-        score -= sub;
-    }
-    if (tbl != NULL) {
-        score -= tbl[g->f215FC];
-    }
-
-    if (D_800c76b0.f19A5C & 0x00080000) {
-        score -= 5;
-    }
-    if (D_800c76b0.f19A3C & 9) {
-        score -= 5;
-    }
-    if (D_800c76b0.f19A5C & 0x10) {
-        score -= 6;
-    } else {
-        score -= D_8011c838[D_8012bfa2];
-    }
-
-    if (score <= 0) {
-        score = 1;
-    } else if (score > 20) {
-        score = 20;
-    }
-
-    return score;
+    func_80007320(arg0, arg2);
+    func_80011390();
+    temp_a0 = os_disable_interrupts();
+    D_8012baf8 -= 1;
+    os_enable_interrupts(temp_a0);
 }

@@ -1,3 +1,5 @@
+/* @rodata_f32 0x3f800000=D_800b8980,D_800b8990 0x46ac14ee=D_800b8984 0x41200000=D_800b8988,D_800b898c */
+/* @rodata_f64 0x3ff0000000000000=D_800b8998 */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -11,22 +13,33 @@ typedef double f64;
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
-extern u8 D_800f0000[];
-extern u8 D_800f0100[];
-f32 func_80047fe4(f32 arg0) {
-    s32 tmp;
-    s32 bits;
-    s32 exp;
-    if (arg0 <= 0.0f) {
-        return 0.0f;
+
+extern f32 D_800f1328[];
+
+f32 func_800481bc(f32 arg0) {
+    f32 x;
+    f32 res;
+    f32 e10;
+    f32 frac;
+    f64 dx;
+    s32 idx;
+
+    dx = (f64) arg0;
+    res = 1.0f;
+    e10 = 22026.465f;
+    if (dx < 0.0) {
+        dx = -dx;
     }
-    bits = *(s32 *)&arg0;
-    tmp = bits;
-    exp = ((bits + 0x3F800000) >> 1) & 0x7F800000;
-    if (bits & 0x800000) {
-        tmp = exp | (D_800f0000[(bits >> 15) & 0xFF] << 15);
-    } else {
-        tmp = exp | (D_800f0100[(bits >> 15) & 0xFF] << 15);
+    x = (f32) dx;
+    while (x > 10.0f) {
+        res *= e10;
+        x -= 10.0f;
     }
-    return *(f32 *)&tmp;
+    idx = (s32) (x * 10.0f);
+    frac = (x - ((f32) idx / 10.0f)) + 1.0f;
+    res *= D_800f1328[idx] * frac;
+    if (arg0 < 0.0f) {
+        return (f32) (1.0 / (f64) res);
+    }
+    return res;
 }

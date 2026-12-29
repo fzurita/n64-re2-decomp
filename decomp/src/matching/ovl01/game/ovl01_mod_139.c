@@ -1,172 +1,219 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_139 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_141 (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
+    u32 f00;
+    u8 pad0[0x28 - 4];
+    u8 f28;
+    u8 pad1[0x234 - 0x29];
+    void *f234;
+} S4a3e0Arg;
 typedef struct {
-    f32 m[4][3];
-} Mtx43;
+    u8 pad0[0x24];
+    u8 *f24;
+} S4a3e0Sub;
 typedef struct {
-    u32 i[4][2];
-    u32 f[4][2];
-} MtxL;
+    u8 pad0[0x1827C];
+    S4a3e0Sub *f1827c;
+    u8 pad1[0x19A41 - 0x18280];
+    u8 f19a41;
+    u8 pad2[0x215FC - 0x19A42];
+    s16 f215fc;
+} S4a3e0Glob;
 typedef struct {
-    u32 i[8];
-    u32 f[8];
-} Mtx32;
+    u32 f00;
+    u8 pad0[0x48];
+    s32 f4c;
+    u8 pad1[0x178 - 0x50];
+} S4a490Item;
+typedef struct {
+    u8 pad0[0x1A3];
+    u8 f1a3;
+    u8 pad1[0x234 - 0x1A4];
+    S4a490Item *f234;
+} S4a490Obj;
+typedef struct {
+    u8 pad[0x24];
+    u8 *f24;
+} S4a490Room;
+typedef struct {
+    u8 pad0[0x1827C];
+    S4a490Room *f1827c;
+    u8 pad1[0x19A41 - 0x18280];
+    u8 f19a41;
+    u8 pad2[0x215FC - 0x19A42];
+    s16 f215fc;
+} S4a490Glob;
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+} S_Sub;
+typedef struct {
+    u8 pad0[0x1827C];
+    S_Sub *unk1827C;
+    u8 pad1[0x19A41 - 0x18280];
+    u8 unk19A41;
+    s16 unk19A42;
+    u8 pad2[0x215FC - 0x19A44];
+    s16 unk215FC;
+} S_800c76b0;
+typedef struct {
+    s32 unk0;
+    s32 unk4[3];
+    s32 unk10[4];
+} S_Sp50;
+typedef struct {
+    s16 ob[3];
+    s16 flag;
+    s16 tc[2];
+    s8 n[3];
+    u8 padF;
+} Vtx4a5bc;
+typedef struct {
+    Vtx4a5bc *src;
+    u8 pad4[8];
+    s16 vtx_idx;
+    s16 count;
+} Entry4a5bc;
+typedef struct {
+    s32 cnt;
+    u32 pad4;
+    Entry4a5bc *entries;
+} Hdr4a5bc;
+typedef struct {
+    u8 pad0[0x48];
+    Vtx4a5bc *f48;
+} ObjA4a5bc;
+typedef struct {
+    u8 pad0[0xC8];
+    Hdr4a5bc *fC8;
+    u8 padCC[0x6C];
+    u16 f138;
+} ObjB4a5bc;
 
-extern s32 D_800efc40;
+extern u32 D_80124830;
+extern s16 D_800f9e40[2][30];
 
-extern f32 func_80006be0(f32);
-extern f32 func_8000d050(f32);
+extern void func_80088990(S4a3e0Arg *, void *, u32, void *);
+extern void func_8004a23c(s32, S_Sp50 *, u32, s32);
+extern void func_80082d4c(s32 *, s32 *);
+void func_8004a490(S4a490Obj *arg0);
 
-void func_80049938(f32 *m, Vec3f *ang) {
-    f32 sx = func_8000d050(ang->x);
-    f32 cx = func_80006be0(ang->x);
-    f32 sy = func_8000d050(ang->y);
-    f32 cy = func_80006be0(ang->y);
-    f32 sz = func_8000d050(ang->z);
-    f32 cz = func_80006be0(ang->z);
-    f32 *r1 = m + 3;
-    f32 *r2;
+void func_8004a3e0(S4a3e0Arg *arg0) {
+    extern u8 func_8004a328(u8 *, u32, void *);
+    extern S4a3e0Glob D_800c76b0;
 
-    m[2] = -sy;
-    m[0] = cy * cz;
-    m[1] = cy * sz;
-    m[3] = sx * sy * cz - cx * sz;
-    r1[1] = sx * sy * sz + cx * cz;
-    r1[2] = sx * cy;
-    m[6] = cx * sy * cz + sx * sz;
-    r2 = m + 6;
-    r2[1] = cx * sy * sz - sx * cz;
-    r2[2] = cx * cy;
-}
+    s32 pad[24];
+    (void)pad;
 
-void func_80049a84(f32 *m, f32 *v) {
-    f32 x = v[0];
-    f32 y = v[1];
-    f32 z = v[2];
-    f32 rx, ry, rz;
-
-    rx = x * m[0];
-    ry = x * m[1];
-    rz = x * m[2];
-    rx += y * m[3];
-    ry += y * m[4];
-    rz += y * m[5];
-    rx += z * m[6];
-    ry += z * m[7];
-    rz += z * m[8];
-    rx += m[9];
-    ry += m[10];
-    rz += m[11];
-    v[0] = rx;
-    v[1] = ry;
-    v[2] = rz;
-}
-
-void func_80049b18(f32 *arg0, f32 *arg1) {
-    f32 x = arg1[0];
-    f32 y = arg1[1];
-    f32 z = arg1[2];
-    f32 rx = x * arg0[0];
-    f32 ry = x * arg0[1];
-    f32 rz = x * arg0[2];
-
-    rx += y * arg0[3];
-    ry += y * arg0[4];
-    rz += y * arg0[5];
-    rx += z * arg0[6];
-    ry += z * arg0[7];
-    rz += z * arg0[8];
-    arg1[0] = rx;
-    arg1[1] = ry;
-    arg1[2] = rz;
-}
-
-#define FTOFIX32(x) ((s32)((x) * 65536.0f))
-void func_80049b94(Mtx43 *mf, MtxL *ml, s32 flag) {
-    f32 scale;
-    s32 e1, e2;
-
-    scale = 1.0f / (f32)(1 << D_800efc40);
-
-    e1 = FTOFIX32(mf->m[0][0] * scale);
-    e2 = FTOFIX32(mf->m[0][1] * scale);
-    ml->i[0][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[0][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
-    e1 = FTOFIX32(mf->m[0][2] * scale);
-    ml->i[0][1] = (e1 & 0xFFFF0000);
-    ml->f[0][1] = ((e1 << 16) & 0xFFFF0000);
-
-    e1 = FTOFIX32(mf->m[1][0] * scale);
-    e2 = FTOFIX32(mf->m[1][1] * scale);
-    ml->i[1][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[1][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
-    e1 = FTOFIX32(mf->m[1][2] * scale);
-    ml->i[1][1] = (e1 & 0xFFFF0000);
-    ml->f[1][1] = ((e1 << 16) & 0xFFFF0000);
-
-    e1 = FTOFIX32(mf->m[2][0] * scale);
-    e2 = FTOFIX32(mf->m[2][1] * scale);
-    ml->i[2][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[2][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
-    e1 = FTOFIX32(mf->m[2][2] * scale);
-    ml->i[2][1] = (e1 & 0xFFFF0000);
-    ml->f[2][1] = ((e1 << 16) & 0xFFFF0000);
-
-    if (flag != 0) {
-        e1 = FTOFIX32(mf->m[3][0] * scale);
-        e2 = FTOFIX32(mf->m[3][1] * scale);
-        ml->i[3][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-        ml->f[3][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
-        e1 = FTOFIX32(mf->m[3][2] * scale);
-        ml->i[3][1] = (e1 & 0xFFFF0000) | 1;
-        ml->f[3][1] = ((e1 << 16) & 0xFFFF0000);
+    if (D_800c76b0.f19a41 == 2 || func_8004a328(D_800c76b0.f1827c->f24 + (D_800c76b0.f215fc << 5), D_800c76b0.f19a41, &arg0->f28)) {
+        func_8004a490(arg0);
+        D_80124830 |= 1;
+        func_80088990(arg0, arg0->f234, arg0->f00, &arg0->f28);
+        D_80124830 &= ~1;
     }
 }
 
-void func_80049dd0(f32 *arg0, Mtx32 *arg1, s32 arg2) {
-    s32 e1, e2;
+void func_8004a490(S4a490Obj *arg0) {
+    extern u8 func_8004a328(u8 *, u8, s32 *);
+    extern S4a490Glob D_800c76b0;
 
-    e1 = (s32)(arg0[0] * 65536.0f);
-    e2 = (s32)(arg0[1] * 65536.0f);
-    arg1->i[0] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    S4a490Item *p = arg0->f234;
+    s32 count = arg0->f1a3;
+    u8 f41 = D_800c76b0.f19a41;
+    u8 *base = D_800c76b0.f1827c->f24 + (D_800c76b0.f215fc << 5);
 
-    e1 = (s32)(arg0[2] * 65536.0f);
-    arg1->i[1] = (e1 & 0xFFFF0000);
-    arg1->f[1] = ((e1 << 16) & 0xFFFF0000);
+    do {
+        if (p->f00 & 0x8000) {
+            p->f00 &= ~0x4000;
+            if (func_8004a328(base, f41, &p->f4c) == 0) {
+                p->f00 |= 0x4000;
+            }
+        }
+        count--;
+        p++;
+    } while (count != 0);
+}
 
-    e1 = (s32)(arg0[3] * 65536.0f);
-    e2 = (s32)(arg0[4] * 65536.0f);
-    arg1->i[2] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[2] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+void func_8004a554(void) {
+    extern S_800c76b0 D_800c76b0;
 
-    e1 = (s32)(arg0[5] * 65536.0f);
-    arg1->i[3] = (e1 & 0xFFFF0000);
-    arg1->f[3] = ((e1 << 16) & 0xFFFF0000);
+    u8 pad[64];
+    S_Sp50 sp50;
 
-    e1 = (s32)(arg0[6] * 65536.0f);
-    e2 = (s32)(arg0[7] * 65536.0f);
-    arg1->i[4] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[4] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    func_8004a23c(D_800c76b0.unk1827C->unk24 + (D_800c76b0.unk215FC << 5), &sp50, D_800c76b0.unk19A41, D_800c76b0.unk19A42);
+    func_80082d4c(sp50.unk4, sp50.unk10);
+}
 
-    e1 = (s32)(arg0[8] * 65536.0f);
-    arg1->i[5] = (e1 & 0xFFFF0000);
-    arg1->f[5] = ((e1 << 16) & 0xFFFF0000);
+void func_8004a5b4(void) {
 
-    if (arg2 != 0) {
-        e1 = (s32)(arg0[9] * 65536.0f);
-        e2 = (s32)(arg0[10] * 65536.0f);
-        arg1->i[6] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-        arg1->f[6] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+}
 
-        e1 = (s32)(arg0[11] * 65536.0f);
-        arg1->i[7] = (e1 & 0xFFFF0000) | 1;
-        arg1->f[7] = ((e1 << 16) & 0xFFFF0000);
+void func_8004a5bc(ObjA4a5bc *arg0, ObjB4a5bc *arg1) {
+    Hdr4a5bc *hdr = arg1->fC8;
+    Vtx4a5bc *dst_base = arg0->f48;
+    Entry4a5bc *entry = hdr->entries;
+    s32 scale;
+    s32 cnt;
+    s32 delta[3];
+
+    if (dst_base == NULL || entry == NULL) {
+        if (entry != NULL) {
+            hdr->entries = NULL;
+        }
+        return;
+    }
+    {
+        u16 idx = arg1->f138;
+        s32 col = idx & 0x7FFF;
+        s32 row = idx >> 15;
+        scale = D_800f9e40[row][col];
+    }
+    cnt = hdr->cnt;
+    for (;;) {
+        Vtx4a5bc *src;
+        Vtx4a5bc *dst;
+        s32 n;
+        if (--cnt == -1) {
+            break;
+        }
+        src = entry->src;
+        n = entry->count;
+        dst = &dst_base[entry->vtx_idx];
+        for (;;) {
+            if (n == 0) {
+                goto inner_done;
+            }
+            n -= 3;
+            delta[0] = (src->n[0] * scale) >> 6;
+            delta[1] = (src->n[1] * scale) >> 6;
+            delta[2] = (src->n[2] * scale) >> 6;
+
+            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
+            dst->ob[0] = src->ob[0] + delta[0];
+            dst->ob[1] = src->ob[1] + delta[1];
+            dst->ob[2] = src->ob[2] + delta[2];
+            dst->flag = src->flag;
+            dst++;
+            src++;
+
+            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
+            dst->ob[0] = src->ob[0] + delta[0];
+            dst->ob[1] = src->ob[1] + delta[1];
+            dst->ob[2] = src->ob[2] + delta[2];
+            dst->flag = src->flag;
+            dst++;
+            src++;
+
+            *(u32 *)&dst->ob[2] = *(u32 *)&src->ob[2];
+            dst->ob[0] = src->ob[0] + delta[0];
+            dst->ob[1] = src->ob[1] + delta[1];
+            dst->ob[2] = src->ob[2] + delta[2];
+            dst->flag = src->flag;
+            dst++;
+            src++;
+        }
+        inner_done:
+        entry++;
     }
 }

@@ -26,16 +26,18 @@ _REPO_ROOT = os.path.normpath(os.path.join(_HERE, "..", ".."))
 
 def _resolve_toolchain_dir():
     for cand in (
+        os.environ.get("RE2_TOOLCHAIN_DIR", ""),
         os.environ.get("BFN_TOOLCHAIN_DIR", ""),
         os.environ.get("IJIM_TOOLCHAIN_DIR", ""),
         os.environ.get("TOOLCHAIN_DIR", ""),
+        "/opt/n64-re2-toolchain",
         "/opt/n64-bfn-toolchain",
         "/opt/n64-ijim-toolchain",
         os.path.join(_REPO_ROOT, ".toolchain"),
     ):
         if cand and os.path.isdir(cand):
             return cand
-    return "/opt/n64-bfn-toolchain"
+    return os.path.join(_REPO_ROOT, ".toolchain")
 
 
 TOOLCHAIN_DIR = _resolve_toolchain_dir()
@@ -67,9 +69,9 @@ SN64_CC1 = _first_existing(_tc("sn64", "cc1"))
 V3FZ_CC1 = _first_existing(_tc("sn64", "cc1_v3fz"))
 WBEST_CC1 = _first_existing(_tc("sn64", "cc1_wbest"))
 GCC281_CC1 = _first_existing(_tc("gcc2.8.1pm", "cc1"))
-GCC280_PRE97_CPP = _first_existing(_tc("gcc2.8.0-pre97", "cpp"), "/home/fzurita/opt/n64_match/gcc2.8.0-pre97/cpp")
-GCC280_PRE97_CC1 = _first_existing(_tc("gcc2.8.0-pre97", "cc1"), "/home/fzurita/opt/n64_match/gcc2.8.0-pre97/cc1")
-GCC280_PRE97_AS = _first_existing(_tc("gcc2.8.0-pre97", "as"), "/home/fzurita/opt/n64_match/gcc2.8.0-pre97/as")
+GCC280_PRE97_CPP = _first_existing(_tc("gcc2.8.0-pre97", "cpp"))
+GCC280_PRE97_CC1 = _first_existing(_tc("gcc2.8.0-pre97", "cc1"))
+GCC280_PRE97_AS = _first_existing(_tc("gcc2.8.0-pre97", "as"))
 KMC_CC1 = _first_existing(_tc("kmc", "cc1"))
 IDO53_CC = _first_existing(_tc("ido53", "cc"), _tc("ido-static-recomp", "5.3", "cc"))
 IDO71_CC = _first_existing(_tc("ido71", "cc"), _tc("ido-static-recomp", "7.1", "cc"))

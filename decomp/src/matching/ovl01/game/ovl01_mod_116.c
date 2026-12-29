@@ -1,54 +1,47 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_116 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
-#include "types.h"
+/* @rodata_f32 0x3f800000=D_800b8860 0x3e800000=D_800b8864 0x43c00000=D_800b8868 0x43000000=D_800b886c 0x42e52ee0=D_800b8870 */
+/* @rodata_f64 0x4080000000000000=D_800b8850 0x4090000000000000=D_800b8858 */
+typedef unsigned char u8;
+typedef signed char s8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
+typedef unsigned long long u64;
+typedef long long s64;
+typedef float f32;
+typedef double f64;
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
 
+extern void func_80009470(void *, void *, f32, f32, f32, f32, f32);
+extern f32 func_80047d70(f32, f32);
+extern f32 D_800efc44;
+extern f32 D_800efc48;
+extern f32 D_800efc4c;
+extern u16 D_800efc50;
+extern u16 D_800efc52;
+extern f32 D_800efc54;
+extern f32 D_800efc58;
 typedef struct {
-    s16 m[3][3];
-} Mat3;
-typedef struct {
-    s16 f00;
-    s16 f02;
-    s16 f04;
-    s16 f06;
-    s16 f08;
-    s16 f0A;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-} Obj;
-
-extern f32 sqrtf(f32);
-
-void func_80041d6c(Obj *arg0, Obj *arg1) {
-    f32 v[6];
-    f32 inv;
-
-    v[0] = (f32)arg0->f00 * (1.0f / 4096.0f);
-    v[1] = (f32)arg0->f02 * (1.0f / 4096.0f);
-    v[2] = (f32)arg0->f04 * (1.0f / 4096.0f);
-    v[3] = (f32)arg0->f0C * (1.0f / 4096.0f);
-    v[4] = (f32)arg0->f0E * (1.0f / 4096.0f);
-    v[5] = (f32)arg0->f10 * (1.0f / 4096.0f);
-
-    inv = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-    v[0] *= inv;
-    arg1->f00 = (s16)(v[0] * 4096.0f);
-    v[1] *= inv;
-    arg1->f02 = (s16)(v[1] * 4096.0f);
-    v[2] *= inv;
-    arg1->f04 = (s16)(v[2] * 4096.0f);
-
-    inv = 1.0f / sqrtf(v[3] * v[3] + v[4] * v[4] + v[5] * v[5]);
-    v[3] *= inv;
-    arg1->f0C = (s16)(v[3] * 4096.0f);
-    v[4] *= inv;
-    arg1->f0E = (s16)(v[4] * 4096.0f);
-    v[5] *= inv;
-    arg1->f10 = (s16)(v[5] * 4096.0f);
-}
-
-f32 func_80041f6c(f32 *arg0) {
-    f32 x = arg0[0];
-    f32 y = arg0[1];
-    f32 z = arg0[2];
-    return sqrtf((x * x) + (y * y) + (z * z));
+    u8 pad0[0x98]; s32 f98; u8 pad9C[0x14]; u8 fB0[0x100];
+    f32 f1B0; f32 f1B4; f32 f1B8; f32 f1BC; u8 f1C0[0x10];
+} S_80131550;
+extern S_80131550 D_80131550;
+void func_800428e0(s32 arg0) {
+    S_80131550 *s = &D_80131550;
+    s32 v = arg0 << 7;
+    f64 d = (f64)v;
+    f32 fov;
+    s->f98 = v;
+    D_800efc50 = arg0;
+    D_800efc54 = (f32)((d + 512.0) / (512.0 - d));
+    D_800efc52 = (arg0 * 240) / 224;
+    D_800efc58 = (f32)((d * 1024.0) / (512.0 - d));
+    fov = func_80047d70(D_800efc4c / (f32)arg0, 1.0f);
+    s->f1B8 = (f32)s->f98 * 0.25f;
+    s->f1BC = D_800efc48 / 384.0f;
+    s->f1B4 = 128.0f;
+    s->f1B0 = fov * 114.59155f;
+    func_80009470(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
 }

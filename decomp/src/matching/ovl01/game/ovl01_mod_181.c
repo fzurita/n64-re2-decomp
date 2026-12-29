@@ -1,945 +1,385 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_181 (4 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_183 (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef struct { u16 x0, y0, x1, y1, p0, p1; } Rect;
+typedef struct { u16 count, pad, x0, y0, x1, y1; } SRect;
+typedef struct { u8 pad[0x38]; SRect *f38; } Room;
+typedef struct { u8 pad[0x1827C]; Room *f1827c; } Glob;
 typedef struct {
-    u16 end_flag;
-    s16 f02;
-    s32 v1[3];
-    s32 v2[3];
-    u8 *pPri;
-} RidEntry;
+    s16 x0;
+    s16 z0;
+    s16 x1;
+    s16 z1;
+    u16 pad08;
+    u16 adj;
+} Node65730;
 typedef struct {
-    u8 f00;
-    u8 f01[3];
-    u8 rgb[3][3];
-    u8 f0D[3];
-    s16 pos[3][3];
-    u16 f22[3];
-} LitEntry;
+    u8 pad0[0x38];
+    u8 *nodes_tbl;
+} Cam65730;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0C;
-    s32 f10;
-    u8 *f14;
-    u8 *f18;
-} E64Hdr;
-typedef struct {
-    s32 f00;
-    s32 f04;
-    u8 f08[0x40];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
-    s32 f54;
-    u8 pad58[0x14];
-    s32 f6C;
-    u8 pad70[0x40];
-} OmdEntry;
-typedef struct {
-    u8 f00;
-    u8 nCut;
-    u8 nOmodel;
-    u8 pad03[3];
-    u8 f06;
-    u8 pad07;
-    u8 *pEdt;
-    u8 pad0C[4];
-    u8 *p10;
-    u8 pad14[0x0C];
-    u8 *pSca;
-    RidEntry *pRid;
-    u8 *pRvd;
-    LitEntry *pLit;
-    OmdEntry *pOmd;
-    u8 *pFlr;
-    u8 *pBlk;
-    u8 *pMsg;
-    u8 pad40[8];
-    u8 *pScdX;
-    u8 *pScd;
-    u8 *p50;
-    u8 pad54[0x14];
-    RidEntry rid_buf[1];
-} RdtHdr;
-typedef struct {
-    s32 f00;
-    s32 f04;
-    u8 pl_id;
-    u8 pad09[0x1E7];
-    u16 f1F0;
-    u16 f1F2;
-    u8 pad1F4[0x0A];
-    u16 f1FE;
-    u8 pad200[0x80];
-    s32 f280;
-    u8 pad284[0x30];
-    u16 f2B4;
-    u8 f2B6;
-    u8 pad2B7[5];
-} Player635b0;
-typedef struct {
-    s32 f00;
-    u8 pad04[0x364];
-} Work32;
+    u8 pad0[0x28];
+    s32 x;
+    u8 pad2C[4];
+    s32 z;
+    u8 pad34[0x22C];
+    u16 f260;
+    u16 f262;
+} Actor65730;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtHdr *rdt;
-    u8 *rdt_base;
-    u8 *rdt_end;
-    Player635b0 *pPlayer;
-    void **f1828C;
-    u8 pad18290[0x1724];
-    u16 (*f199B4)[16];
-    u8 pad199B8[0x80];
-    s32 f19A38;
-    u32 f19A3C;
-    u8 pad19A40[0x1C];
-    s32 f19A5C;
-    u8 pad19A60[0x16];
-    u8 f19A76;
-    u8 pad19A77[9];
-    Player635b0 player;
-    void *f19D3C[33];
-    u8 pad19DC0[0x482];
-    s16 f1A242;
-    s16 pad1A244;
-    s16 f1A246;
-    Work32 f1A248[32];
-    Work32 *f20F48;
-    u8 pad20F4C[0x24];
-    u8 f20F70[0x51F];
-    u8 f2148F;
-    u16 f21490;
-    u8 pad21492[8];
-    u16 f2149A;
-    u8 pad2149C[0x15C];
-    s16 stage;
-    s16 room;
-    s16 cut;
-    u8 pad215FE[0x0A];
-    s16 pl_id;
-    u8 pad2160A[0x1FE];
-    u32 flags[16];
-    u8 pad21848[0x11A];
-    u8 f21962;
-} Sys635b0;
+    Cam65730 *f1827C;
+    u8 pad18280[8];
+    Actor65730 *f18288;
+} Sys65730;
 typedef struct {
-    u8 pad[0x18280];
-    s32 unk18280;
-} S_800c76b0;
+    s16 x;
+    s16 z;
+} Pt16;
 typedef struct {
-    u32 off0;
-    u32 off1;
-} Pair65034;
+    s16 x0;
+    s16 z0;
+    s16 x1;
+    s16 z1;
+} Seg16;
 typedef struct {
-    u32 f0;
-    u32 f4;
-} Hdr65034;
-typedef struct {
-    u8 pad0[0x60];
-    Hdr65034 *f60;
-} Sub65034;
-typedef struct {
-    u8 pad0[0x1827C];
-    Sub65034 *f1827C;
-    u8 pad18280[0x17B8];
-    s32 f19A38;
-} S_c76b0;
-typedef struct {
-    u32 f0;
-    u32 f4;
-    u8 f8;
-    u8 pad9[0x1A1];
-    u16 f1AA;
-    u8 pad1AC[0x3C];
-    s8 f1E8;
-    u8 pad1E9[0xB];
-    s16 f1F4;
-    u16 f1F6;
-    u8 pad1F8[0x70];
-    u16 f268;
-} Ent65220;
-typedef void (*EntFn)(Ent65220 *);
-typedef struct {
-    u8 pad0[0x18288];
-    Ent65220 *cur;
-    Ent65220 **end;
-    u8 pad18290[0x17D0];
-    u32 f19A60;
-    u8 pad19A64[0x35C];
-    EntFn fn_tbl[1];
-} S_c76b0_u3;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} VECTOR;
 
-extern u16 D_800e1124;
-extern u8 **D_80111668[];
-extern u16 **D_801122e4[];
-extern u16 *D_80112408[];
-extern u8 *D_801124b4[];
-extern s32 D_801124d0;
-extern u16 D_801124d4[];
-extern s32 D_80112538;
-extern u8 D_8011253c[];
-extern u8 D_80112555;
-extern OmdEntry *D_80113894;
-extern s32 D_80115280;
-extern u16 D_8011a378;
-extern E64Hdr D_80124128[];
-extern u16 *D_80129144[];
-extern u16 *D_80129264[];
-extern u16 *D_80129384[];
-extern u16 *D_801294a4[];
-extern u16 *D_801295c4[];
-extern u16 *D_801296e4[];
-extern u16 *D_80129804[];
-extern u16 *D_80129924[];
-extern u16 *D_80129a44[];
-extern u16 *D_80129b6c[];
-extern u8 ***D_8012ba84[];
-extern u8 D_8012ba8c[];
-extern u8 D_8012bfb3;
-extern u8 D_80131780[];
-extern u8 D_80131f0f;
-extern Ent65220 *D_800e13ec[];
+extern s32 func_80040bb4(s32);
+extern void func_80040c6c(VECTOR *, VECTOR *, VECTOR *);
 
-extern s32 func_80004cfc(s32, void *, u32, const char *);
-extern void func_80031b78(void);
-extern void func_800359ac(void);
-extern void func_80035a7c(void);
-extern s32 func_80037428(void);
-extern void func_80039a18(void *, void *, u32, s32, s32);
-extern void func_80055574(void *);
-extern void func_800559b0(void *);
-extern s32 func_800632d8(void *, s32);
-extern void func_8006d2c8(void);
-extern void func_8006d8f0(void);
-extern void func_80070708(void);
-extern void func_8007608c(u8, s32);
-extern void func_80076314(void);
-extern void func_80076480(void);
-extern void func_800765e0(void);
-extern void func_80076b70(void);
-extern void func_80082498(void *, s32);
-extern void func_800824b8(void *);
-extern s32 func_800837ac(void *, u32);
-extern void func_80083c14(s32);
-extern void func_80085398(u8 *, u8 *, const char *);
-extern u8 *func_800874d4(void *, void *, void *, s32, void *);
-extern void func_80087868(void *, s32);
-extern void func_8008be28(s32);
-extern void func_8008c194(void);
-extern void func_8009be80(void);
-extern void func_8007659c(void);
-extern void func_80082474(void *, void *, u32);
-void func_80065220(void);
+s32 func_8006568c(s32 arg0, s32 arg1) {
+    extern Glob D_800c76b0;
 
-#define STEP() (D_8011253c[D_80112555]++)
-void func_800635b0(void) {
-    extern void func_8004cd88(s16);
-    extern u8 *D_800c52d8;
-    extern Sys635b0 D_800c76b0;
-
-    Sys635b0 *g = &D_800c76b0;
-    Player635b0 *pl;
-    u32 i;
-    s32 j;
-    u8 *ptr;
-    s32 sz;
-    void **p_arr;
-
-    pl = &g->player;
-    D_80112555 = 0;
-    D_8011253c[0] = 0;
-    D_8011253c[1] = 0;
-    D_8011253c[2] = 0;
-    D_8011253c[3] = 0;
-    D_8011253c[4] = 0;
-    D_8011253c[5] = 0;
-    D_8011253c[0] = 1;
-    g->f19A38 = 0;
-    pl->f280 = 0;
-    D_8011253c[0] = 2;
-    g->f19A5C &= 0xFFF00000;
-    pl->f1F0 &= 0xF9FF;
-    func_80085398(D_800c52d8, D_800c52d8 + 0xAF800, "room");
-    D_80115280 = 0;
-    g->rdt_end = g->rdt_base;
-    g->rdt = (RdtHdr *)g->rdt_base;
-    STEP();
-    D_80112555++;
-    if (g->f19A3C & 0x02000000) {
-        while (D_8011a378 == 0) {
-            func_8004cd88(1);
-        }
-    }
-    func_800765e0();
-    D_80112555--;
-    STEP();
-    g->f1828C = &g->f19D3C[1];
-    g->f19A76 = 0;
-    i = 33;
-    p_arr = &g->f19D3C[0];
+    SRect *tbl = D_800c76b0.f1827c->f38;
+    u16 i = tbl->count;
+    Rect *p = (Rect *)&tbl[i].x0;
     do {
-        *p_arr++ = &g->f20F70[0];
+        u16 w; u32 dx, ww;
+        p--;
         i--;
+        w = p->x1 - p->x0;
+        dx = (u16)(arg0 - p->x0);
+        do { do { do { ww = w; } while (0); } while (0); } while (0);
+        if (dx < ww) {
+            u16 h = p->y1 - p->y0;
+            u32 dy = (u16)(arg1 - p->y0);
+            u32 hh;
+            do { do { do { hh = h; } while (0); } while (0); } while (0);
+            if (dy < hh) {
+                return i;
+            }
+        }
     } while (i != 0);
-    g->f1A242 = 0;
-    g->f1A246 = 0;
-    g->f20F48 = &g->f1A248[0];
-    do {
-        g->f1A248[i].f00 = 0;
-        i++;
-    } while (i < 32);
-    STEP();
-    if (pl->pl_id != g->pl_id) {
-        u32 old_pl;
-        u32 next_pl;
-        if (g->pl_id < 12) {
-            if (g->pl_id & 1) {
-                if (func_800837ac(g->flags, 6) != 0) {
-                    g->pl_id = 9;
-                }
-            } else {
-                if (func_800837ac(g->flags, 5) != 0) {
-                    g->pl_id = 8;
-                }
-                if (func_800837ac(g->flags, 15) != 0) {
-                    g->pl_id = 10;
-                }
-            }
-        }
-        old_pl = pl->pl_id;
-        pl->pl_id = g->pl_id;
-        func_8008be28(g->pl_id);
-        func_80055574(pl);
-        next_pl = (u16)g->pl_id;
-        pl->f04 = 0;
-        if (next_pl == 14 || next_pl == 15) {
-            g->f2149A = g->player.f1F2;
-            g->f2148F = g->player.f2B6;
-            g->f21490 = g->player.f2B4;
-            g->player.f2B6 = 0;
-            g->player.f2B4 = 0;
-            g->player.f1F2 = g->player.f1FE;
-        } else if (old_pl >= 12) {
-            g->player.f1F2 = g->f2149A;
-            g->player.f2B6 = g->f2148F;
-            g->player.f2B4 = g->f21490;
-        }
-        D_8012bfb3 = 1;
-        func_8007608c(g->pl_id, 1);
-    }
-    STEP();
-    D_80131f0f = 0;
-    func_8004cd88(1);
-    if ((i & 0x10000) || ((u32)pl & 0x10000)) {
-        D_800e1124 = 0xD05;
-    } else {
-        D_800e1124 = 0xD05;
-    }
-    STEP();
-    ptr = g->rdt_end;
-    func_80082498(g->rdt, 0x19);
-    g->rdt->pRid = g->rdt->rid_buf;
-    for (i = 0; i < 30; i++) {
-    }
-    g->rdt->pRid[i].end_flag = 0;
-    STEP();
-    sz = func_80004cfc(D_80129144[g->stage][g->room], g->rdt->rid_buf, 1, "RID");
-    if (((u32)ptr << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; D_80115280 = sz; }
-    if (sz <= 0) {
-        RidEntry *rid = g->rdt->rid_buf;
-        RdtHdr *hdr = (RdtHdr *)ptr;
-        func_80082498(ptr, 0x19);
-        for (g->rdt->nCut = 0; g->rdt->nCut < 16; g->rdt->nCut++) {
-            if (g->f199B4[g->room][g->rdt->nCut] == 8) {
-                break;
-            }
-        }
-        hdr->nCut = g->rdt->nCut;
-        for (i = 0; i < g->rdt->nCut; i++) {
-            rid->end_flag = 0;
-            rid->f02 = 0x683C;
-            for (j = 0; j < 3; j++) {
-                rid->v1[j] = 1000;
-                rid->v2[j] = 100;
-            }
-            rid++;
-        }
-        rid[-1].end_flag = 1;
-        ptr += (hdr->nCut << 5) + 0x64;
-    } else {
-        ptr += sz + 0x60;
-        g->rdt->nCut = ((u8 *)g->rdt)[sz + 0x67];
-    }
-    {
-        RidEntry *rid = g->rdt->pRid;
-        for (i = 0; rid[i].end_flag != 1; i++) {
-        }
-        if ((s32)i != g->rdt->nCut - 1) {
-            return;
-        }
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    STEP();
-    sz = func_80004cfc(D_801294a4[g->stage][g->room], ptr, 1, "FLR");
-    g->rdt->pFlr = ptr;
-    if (sz >= 0) {
-        ptr += sz;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    STEP();
-    sz = func_80004cfc(D_801296e4[g->stage][g->room], ptr, 1, "SCA");
-    g->rdt->pSca = ptr;
-    if (sz > 0) {
-        ptr += sz;
-    } else {
-        ptr += 4;
-        *(s32 *)ptr = 1;
-        ptr += 12;
-    }
-    STEP();
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    sz = func_80004cfc(D_80129264[g->stage][g->room], ptr, 1, "RVD");
-    g->rdt->pRvd = ptr;
-    if (sz <= 0) {
-        u8 *p = g->rdt->pRvd;
-        sz = 0;
-        i = 0;
-        while (1) {
-            u32 k;
-            if (i >= g->rdt->nCut) {
-                break;
-            }
-            for (k = 0; k < 2; k++) {
-                p[0] = 1;
-                p[1] = 0xFF;
-                p[2] = i;
-                p[3] = k;
-                *(s16 *)(p + 4) = -25000;
-                *(s16 *)(p + 6) = -25000;
-                *(s16 *)(p + 8) = -25000;
-                *(s16 *)(p + 10) = -21000;
-                *(s16 *)(p + 12) = -21000;
-                *(s16 *)(p + 14) = -21000;
-                *(s16 *)(p + 16) = -21000;
-                *(s16 *)(p + 18) = -25000;
-                p += 0x14;
-                sz += 0x14;
-            }
-            i++;
-        }
-        *(s32 *)p = -1;
-        sz += 4;
-    }
-    ptr += sz;
-    g->rdt->pLit = (LitEntry *)ptr;
-    STEP();
-    sz = func_80004cfc(D_801295c4[g->stage][g->room], ptr, 1, "LIT");
-    if (sz <= 0) {
-        g->rdt->pLit = (LitEntry *)ptr;
-        i = 0;
-        while (1) {
-            u32 k;
-            if (i >= g->rdt->nCut) {
-                break;
-            }
-            g->rdt->pLit[i].f00 = 1;
-            for (k = 0; k < 3; k++) {
-                g->rdt->pLit[i].f01[k] = 1;
-                g->rdt->pLit[i].rgb[k][0] = 0x80;
-                g->rdt->pLit[i].rgb[k][1] = 0x80;
-                g->rdt->pLit[i].rgb[k][2] = 0x80;
-                g->rdt->pLit[i].pos[k][0] = 1500;
-                g->rdt->pLit[i].pos[k][1] = 1500;
-                g->rdt->pLit[i].pos[k][2] = 1500;
-                g->rdt->pLit[i].f0D[k] = 0x3F;
-                g->rdt->pLit[i].f22[k] = 2000;
-            }
-            ptr += 0x28;
-            i++;
-        }
-    } else {
-        ptr += sz;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    g->rdt->pScdX = ptr;
-    STEP();
-    sz = func_80004cfc(D_80129804[g->stage][g->room], ptr, 1, "SCD (X)");
-    if (sz > 0) {
-        ptr += sz;
-    } else {
-        *(s32 *)ptr = 0x60004;
-        *(s32 *)(ptr + 4) = 0x10001;
-        ptr += 8;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    STEP();
-    g->rdt->pScd = ptr;
-    {
-        s32 id;
-        if (D_800c76b0.f19A5C >= 0) {
-            id = D_80129924[g->stage][g->room];
-        } else {
-            id = D_80129a44[g->stage][g->room];
-        }
-        sz = func_80004cfc(id, ptr, 1, "SCD");
-    }
-    if (sz > 0) {
-        ptr += sz;
-    } else {
-        *(s32 *)ptr = 0x60004;
-        *(s32 *)(ptr + 4) = 0x10001;
-        ptr += 8;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    STEP();
-    i = 0;
+    return 0xFF;
+}
+
+void func_80065730(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
+    extern Sys65730 D_800c76b0;
+
+    u16 stack_adj[16];
+    u16 stack_vis[16];
+    u16 stack_dist[16];
+    Pt16 stack_pt[18];
+    u8 stack_node[16];
+    VECTOR v0;
+    VECTOR v1;
+    VECTOR v2;
+    u8 stack_axis[16];
+    Seg16 stack_seg[16];
+    u16 target_mask;
+    s32 best_dist;
+    u8 best_axis;
+    s32 best_x;
+    s32 best_z;
+    s32 best_x2;
+    s32 best_z2;
+    u16 *p_adj;
+    u16 *p_vis;
+    u16 *p_dist;
+    Pt16 *p_pt;
+    u8 *p_axis;
+    Seg16 *p_seg;
+    u8 cur;
+    s32 depth;
+    u8 *tbl;
+    Actor65730 *actor;
+    s16 mx;
+    s16 mz;
+    s32 off_x;
+    s32 off_z;
+    s32 pad = 0x320;
+    u16 init_adj;
+    s16 init_x;
+    s16 init_z;
+    s32 total;
+    Node65730 *a;
+    Node65730 *b;
+
+    tbl = D_800c76b0.f1827C->nodes_tbl;
+    actor = D_800c76b0.f18288;
+    target_mask = 1 << arg1;
+    p_adj = stack_adj;
+    p_vis = stack_vis;
+    p_dist = stack_dist;
+    p_pt = stack_pt;
+    p_seg = stack_seg;
+    p_axis = stack_axis;
+    cur = arg0;
+    best_dist = 0x7FFFFFFF;
+    depth = 0;
+    init_adj = *(u16 *)(tbl + (arg0 & 0xFF) * 0xC + 0xE);
+    init_x = actor->x;
+    init_z = actor->z;
+    stack_vis[0] = 1 << (arg0 & 0xFF);
+    stack_dist[0] = 0;
+    p_pt->x = init_x;
+    p_pt->z = init_z;
+    stack_node[0] = arg0;
+    stack_adj[0] = init_adj;
+
     while (1) {
-        if (i >= g->rdt->nCut) {
+        if (stack_adj[0] == 0 && p_adj == stack_adj) {
             break;
         }
-        if (D_801122e4[g->stage][g->room][i] != 0xFFFF) {
-            s32 len = func_80004cfc(D_801122e4[g->stage][g->room][i], ptr, 0x80000000, "PR2");
-            g->rdt->pRid[i].pPri = ptr;
-            len = func_800632d8(ptr, len) + 7;
-            ptr = (u8 *)(((u32)ptr + len) & ~7);
-        } else {
-            g->rdt->pRid[i].pPri = (u8 *)-1;
-        }
-        i++;
-    }
-    STEP();
-    sz = func_80004cfc(D_80129384[g->stage][g->room], ptr, 1, "BLK");
-    STEP();
-    g->rdt->pBlk = ptr;
-    if (sz > 0) {
-        ptr += sz;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    if (D_80111668[g->stage][g->room] != 0) {
-        g->rdt->p50 = D_80111668[g->stage][g->room];
-    } else {
-        *(s32 *)ptr = -1;
-        g->rdt->p50 = ptr;
-        ptr += 8;
-    }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    STEP();
-    i = 0;
-    while (1) {
-        if (i >= 8) {
-            break;
-        }
-        if (D_801124d4[i] != 0xFFFF) {
-            u8 *src;
-            u8 *dst;
-            u32 sz1;
-            s32 sz2;
-            sz = func_80004cfc(D_801124d4[i], ptr, 0x80000000, "E64");
-            D_80124128[i] = *(E64Hdr *)ptr;
-            dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
-            D_80124128[i].f14 = dst;
-            src = ptr + 0x14;
-            sz1 = (u32)(D_80124128[i].f04 * D_80124128[i].f08) >> 1;
-            sz2 = D_80124128[i].f0C * D_80124128[i].f10 * 2;
-            if (src != dst) {
-                u32 k = sz1 + sz2;
-                while (--k != (u32)-1) {
-                    dst[k] = src[k];
-                }
-            }
-            src = D_80124128[i].f14;
-            src += sz1;
-            dst = (u8 *)(((u32)src + 7) & ~7);
-            D_80124128[i].f18 = dst;
-            func_80039a18(dst, src, D_80124128[i].f0C * 2, sz2, i);
-            ptr = D_80124128[i].f18 + sz2;
-        }
-        if ((u32)ptr & 7) {
-            ptr = (u8 *)(((u32)ptr + 7) & ~7);
-        }
-        i++;
-    }
-    STEP();
-    if (D_80111668[g->stage][g->room] != 0) {
-        s32 idx = 0;
-        while (1) {
-            if (idx >= 8) {
-                break;
-            }
-            i = D_80111668[g->stage][g->room][idx];
-            if (i == 0xFF) {
-                break;
-            }
-            sz = func_80004cfc(D_801124d4[i], ptr, 0x80000000, "E64");
-            if (sz >= 0) {
-                u8 *src;
-                u8 *dst;
-                u32 sz1;
-            s32 sz2;
-                D_80124128[i] = *(E64Hdr *)ptr;
-                dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
-                D_80124128[i].f14 = dst;
-                src = ptr + 0x14;
-                sz1 = (u32)(D_80124128[i].f04 * D_80124128[i].f08) >> 1;
-                sz2 = D_80124128[i].f0C * D_80124128[i].f10 * 2;
-                if (src != dst) {
-                    u32 k = sz1 + sz2;
-                    while (--k != (u32)-1) {
-                        dst[k] = src[k];
-                    }
-                }
-                { u8 *s2 = D_80124128[i].f14;
-                s2 += sz1;
-                dst = (u8 *)(((u32)s2 + 7) & ~7);
-                D_80124128[i].f18 = dst;
-                func_80039a18(dst, s2, D_80124128[i].f0C * 2, sz2, i); }
-                ptr = D_80124128[i].f18 + sz2;
-            }
-            if ((u32)ptr & 7) {
-                ptr = (u8 *)(((u32)ptr + 7) & ~7);
-            }
-            idx++;
-        }
-    }
-    STEP();
-    if (D_80129b6c[g->stage][g->room] != 0xFFFF) {
-        sz = func_80004cfc(D_80129b6c[g->stage][g->room], ptr, 1, "MSG");
-        g->rdt->pMsg = ptr;
-    }
-    STEP();
-    if (sz >= 0) {
-        ptr += sz;
-    }
-    {
-        u16 *p_id = (u16 *)D_8012ba84[(D_800c76b0.f19A5C & 0x80000000) != 0][g->stage][g->room];
-        g->rdt->nOmodel = ((u8 *)p_id)[1];
-        STEP();
-        p_id++;
-        if (g->rdt->nOmodel != 0) {
-            OmdEntry *omd = (OmdEntry *)ptr;
-            s32 prev_48 = 0;
-            s32 prev_4C = 0;
-            u16 prev_id1 = 0xFFFF;
-            u32 k_ffff = 0xFFFF;
-            s32 prev_54 = 0;
-            g->rdt->pOmd = omd;
-            ptr += g->rdt->nOmodel * sizeof(OmdEntry);
-            i = 0;
-            while (1) {
-                u16 id1;
-                u16 id2;
-                if (i >= g->rdt->nOmodel) {
-                    break;
-                }
-                id1 = *p_id++;
-                id2 = *p_id++;
-                if (id1 < 0xFFF0) {
-                    if (id1 == prev_id1) {
-                        omd->f54 = prev_54;
-                    } else {
-                        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                        omd->f54 = (s32)ptr;
-                        sz = func_80004cfc(id1, ptr, 1, "OMD");
-                        if (sz > 0) {
-                            ptr += sz;
-                            func_800824b8((void *)omd->f54);
-                            prev_id1 = id1;
-                            prev_54 = omd->f54;
-                        } else {
-                            omd->f54 = 0;
-                        }
-                    }
-                } else {
-                    omd->f54 = 0;
-                }
-                if (id2 < 0xFFF0) {
-                    if (id2 == (u32)k_ffff) {
-                        omd->f48 = prev_48;
-                        omd->f4C = prev_4C;
-                    } else {
-                        if (omd->f54 != 0) {
-                            func_80087868(omd->f08, id2);
-                        }
-                        ptr = func_800874d4(ptr, &omd->f48, &omd->f4C, id2, omd->f08);
-                        prev_48 = omd->f48;
-                        prev_4C = omd->f4C;
-                    }
-                } else {
-                    omd->f48 = 0;
-                    omd->f4C = 0;
-                }
-                omd->f00 = 0;
-                omd->f6C = -1;
-                omd++;
-                i++;
-            }
-        } else {
-            g->rdt->pOmd = 0;
-        }
-    }
-    {
-        u16 *p_id;
-        u8 cnt;
-        STEP();
-        p_id = (u16 *)D_8012ba8c;
-        cnt = ((u8 *)p_id)[1];
-        p_id++;
-        if (cnt != 0) {
-            OmdEntry *omd;
-            s32 prev_48;
-            s32 prev_4C;
-            u16 prev_id1;
-            u32 k_ffff = 0xFFFF;
-            s32 prev_54;
-            D_80113894 = (OmdEntry *)ptr;
-            omd = (OmdEntry *)ptr;
-            ptr += cnt * sizeof(OmdEntry);
-            prev_48 = 0;
-            prev_4C = 0;
-            prev_id1 = 0xFFFF;
-            prev_54 = 0;
-            i = 0;
-            while (1) {
-                u16 id1;
-                u16 id2;
-                if (i >= cnt) {
-                    break;
-                }
-                id1 = *p_id++;
-                id2 = *p_id++;
-                omd->f6C = -1;
-                if (id1 < 0xFFF0) {
-                    if (id1 == prev_id1) {
-                        omd->f54 = prev_54;
-                    } else {
-                        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                        omd->f54 = (s32)ptr;
-                        sz = func_80004cfc(id1, ptr, 1, "OMD");
-                        if (sz > 0) {
-                            ptr += sz;
-                            func_800824b8((void *)omd->f54);
-                            prev_id1 = id1;
-                            prev_54 = omd->f54;
-                        } else {
-                            omd->f54 = 0;
-                        }
-                    }
-                } else {
-                    omd->f54 = 0;
-                }
-                if (id2 < 0xFFF0) {
-                    if (id2 == (u32)k_ffff) {
-                        omd->f48 = prev_48;
-                        omd->f4C = prev_4C;
-                    } else {
-                        if (omd->f54 != 0) {
-                            func_80087868(omd->f08, id2);
-                        }
-                        ptr = func_800874d4(ptr, &omd->f48, &omd->f4C, id2, omd->f08);
-                        prev_48 = omd->f48;
-                        prev_4C = omd->f4C;
-                    }
-                } else {
-                    omd->f48 = 0;
-                    omd->f4C = 0;
-                }
-                omd->f00 = 0;
-                omd++;
-                i++;
-            }
-            if (((u32)ptr << 1) & 1U) { D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; D_80115280 = (s32)omd; }
-        } else {
-            D_80113894 = 0;
-        }
-    }
-    STEP();
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-    }
-    g->rdt->pEdt = ptr;
-    ptr += func_80004cfc(D_80112408[g->stage][g->room], ptr, 1, "EDT");
-    g->rdt_end = ptr;
-    STEP();
-    func_800359ac();
-    STEP();
-    if (!(D_800c76b0.f19A3C & 0x02000000)) {
-        func_80083c14(g->cut);
-    }
-    STEP();
-    func_80037428();
-    STEP();
-    g->rdt->f06 = D_801124b4[g->stage][g->room];
-    func_80076314();
-    STEP();
-    func_8006d2c8();
-    STEP();
-    STEP();
-    func_80076b70();
-    STEP();
-    if (g->rdt->p10 != 0) {
-        g->rdt_end = g->rdt->p10;
-    }
-    STEP();
-    g->pPlayer = &g->player;
-    g->player.f04 = 0;
-    func_800559b0(&g->player);
-    STEP();
-    func_8006d8f0();
-    STEP();
-    func_80076480();
-    STEP();
-    func_80035a7c();
-    STEP();
-    func_80031b78();
-    STEP();
-    func_80065220();
-    STEP();
-    while (D_80131780[0x78F] != 0) {
-        func_8004cd88(1);
-    }
-    STEP();
-    func_8008c194();
-    STEP();
-    if (D_800c76b0.f21962 & 0xF0) {
-        func_80070708();
-    }
-    STEP();
-    {
-        s32 *p_d0 = &D_801124d0;
-        u8 *end_adj = g->rdt_end - 0xAF800;
-        s32 free_mem = D_800c52d8 - end_adj;
-        *p_d0 = free_mem;
-        if (free_mem > 0) {
-            if (free_mem < D_80112538) {
-                D_80112538 = free_mem;
-            }
-        } else {
-            D_80112538 = free_mem;
-        }
-    }
-}
+        if (*p_adj == 0) {
+            p_vis--;
+            p_adj--;
+            p_dist--;
+            p_pt--;
+            depth--;
+            p_seg--;
+            cur = stack_node[depth & 0xFF];
+            p_axis--;
+        } else if (target_mask & *p_adj) {
+            u8 *a_raw = tbl + (cur & 0xFF) * 0xC;
+            u8 *b_raw = tbl + arg1 * 0xC;
+            s32 az0, az1, bz0, bz1, dz;
+            s32 sx0, sz0, sx1, sz1;
+            u8 axis;
+            s32 dx1, dz1, dx2, dz2;
+            s32 d1;
 
-void func_80064ff0(void) {
-    extern void func_8004cd88(s32);
-    extern s32 D_800c52d8;
-    extern S_800c76b0 D_800c76b0;
-
-    func_8009be80();
-    D_800c76b0.unk18280 = D_800c52d8;
-    func_8004cd88(1);
-}
-
-#define HDR (g->f1827C->f60)
-#define ENT(h, idx) ((Pair65034 *)((u8 *)((Pair65034 *)(h) + (idx)) + (h)->f0))
-void func_80065034(void) {
-    extern S_c76b0 D_800c76b0;
-
-    S_c76b0 *g = &D_800c76b0;
-    Hdr65034 *h = HDR;
-    u32 i;
-    u32 dst_idx;
-    u32 cnt;
-    u32 dst_off;
-
-    if (h == NULL) {
-        return;
-    }
-    i = 0;
-    dst_idx = 0;
-    cnt = h->f4;
-    dst_off = ENT(h, 0)->off0;
-    for (; ; ) {
-        u32 src_off;
-        if (i >= cnt) {
-            break;
-        }
-        src_off = ENT(HDR, i)->off0;
-        if (g->f19A38 >= 0) {
-            if (dst_off != src_off) {
-                u32 len;
-                u32 diff;
-                if (i == cnt - 1) {
-                    len = HDR->f0 - src_off;
-                } else {
-                    len = ENT(HDR, i)[1].off1 - src_off;
+            a = (Node65730 *)(a_raw + 4);
+            b = (Node65730 *)(b_raw + 4);
+            *p_adj &= ~target_mask;
+            az1 = a->z1;
+            bz0 = b->z0;
+            az0 = a->z0;
+            bz1 = b->z1;
+            dz = az1 - bz0;
+            if (az0 == bz1 || dz == 0) {
+                mz = a->z0;
+                if (dz == 0) {
+                    do { mz = a->z1; } while (0);
                 }
-                func_80082474((u8 *)HDR + dst_off, (u8 *)HDR + src_off, len);
-                diff = src_off - dst_off;
-                ENT(HDR, dst_idx)->off0 = ENT(HDR, i)->off0 - diff;
-                ((Pair65034 *)(HDR->f0 + (u32)((Pair65034 *)HDR + dst_idx)))->off1 =
-                    ((Pair65034 *)(HDR->f0 + (u32)((Pair65034 *)HDR + i)))->off1 - diff;
-            }
-            if (i != cnt - 1) {
-                dst_off += ENT(HDR, i)[1].off0 - src_off;
+                sz0 = mz;
+                sz1 = mz;
+                sx0 = *(s16 *)(a_raw + 4);
+                if (sx0 < *(s16 *)(b_raw + 4)) {
+                    sx0 = *(s16 *)(b_raw + 4);
+                }
+                sx1 = a->x1;
+                if (b->x1 < sx1) {
+                    sx1 = b->x1;
+                }
+                mx = (u32)(sx0 + sx1) >> 1;
+                axis = 0;
             } else {
-                dst_off += HDR->f0 - src_off;
-            }
-            dst_idx++;
-        }
-        g->f19A38 <<= 1;
-        i++;
-    }
-    func_80082474((u8 *)HDR + dst_off, (u8 *)HDR + HDR->f0, dst_idx * 8);
-    HDR->f0 = dst_off;
-    HDR->f4 = dst_idx;
-    func_8007659c();
-}
-
-void func_80065220(void) {
-    extern S_c76b0_u3 D_800c76b0;
-
-    Ent65220 **pp;
-    s32 flag;
-
-    if (D_800c76b0.f19A60 & 0x20000000) {
-        D_800c76b0.f19A60 &= ~0x20000000;
-        flag = 1;
-    } else {
-        flag = 0;
-    }
-    pp = D_800e13ec;
-    if (pp != D_800c76b0.end) {
-        do {
-            Ent65220 *ent = *pp;
-            D_800c76b0.cur = ent;
-            if (ent->f0 & 1) {
-                u16 tmp = ent->f1AA;
-                s32 f1f4 = ent->f1F4;
-                u32 saved;
-                ent->f1AA = tmp & 0x7FFF;
-                saved = (u16)(tmp & 0x8000);
-                D_800c76b0.fn_tbl[ent->f8 - 0x10](ent);
-                if (f1f4 != 0) {
-                    ent->f4 = (((f1f4 & 0xFF00) - 0x100) << 8) | 0x04000000;
-                    ent->f1E8 = f1f4;
-                    ent->f268 = ent->f1F6;
-                    D_800c76b0.fn_tbl[ent->f8 - 0x10](ent);
+                mx = *(s16 *)(a_raw + 4);
+                if (a->x1 == *(s16 *)(b_raw + 4)) {
+                    mx = *(s16 *)(b_raw + 4);
                 }
-                ent->f1AA |= saved;
+                sx0 = mx;
+                sx1 = mx;
+                sz0 = az0;
+                if (sz0 < bz0) {
+                    sz0 = bz0;
+                }
+                sz1 = az1;
+                if (bz1 < sz1) {
+                    sz1 = bz1;
+                }
+                mz = (u32)(sz0 + sz1) >> 1;
+                axis = 1;
             }
-            pp++;
-        } while (pp != D_800c76b0.end);
+            p_seg[1].x0 = sx0;
+            p_seg[1].z0 = sz0;
+            p_seg[1].x1 = sx1;
+            p_seg[1].z1 = sz1;
+            p_axis[1] = axis;
+            p_pt[1].x = mx;
+            p_pt[1].z = mz;
+            p_pt[2].x = arg2;
+            p_pt[2].z = arg3;
+            dx1 = (p_pt[0].x - mx) >> 3;
+            dz1 = (p_pt[0].z - mz) >> 3;
+            d1 = func_80040bb4(dx1 * dx1 + dz1 * dz1);
+            dx2 = (arg2 - mx) >> 3;
+            dz2 = (arg3 - mz) >> 3;
+            total = *p_dist + d1 + func_80040bb4(dx2 * dx2 + dz2 * dz2);
+            stack_node[(depth & 0xFF) + 1] = arg1;
+            if (total < best_dist) {
+                cur = stack_node[1];
+                best_x = stack_pt[1].x;
+                best_z = stack_pt[1].z;
+                best_axis = stack_axis[1];
+                best_dist = total;
+                v1.x = stack_seg[1].x0;
+                v1.z = stack_seg[1].z0;
+                v2.x = stack_seg[1].x1;
+                v2.z = stack_seg[1].z1;
+                best_x2 = stack_pt[2].x;
+                best_z2 = stack_pt[2].z;
+            }
+        } else {
+            u8 *a_raw;
+            u8 *b_raw;
+            s32 az0, az1, bz0, bz1, dz;
+            s32 sx0, sz0, sx1, sz1;
+            u8 axis;
+            s32 dx, dz2;
+            u16 vis;
+
+            total = cur & 0xFF;
+            cur = 0;
+            while (!(((s32)*p_adj >> cur) & 1)) {
+                cur++;
+            }
+            p_dist++;
+            p_pt++;
+            p_seg++;
+            a_raw = tbl + total * 0xC;
+            a = (Node65730 *)(a_raw + 4);
+            b_raw = tbl + (cur & 0xFF) * 0xC;
+            b = (Node65730 *)(b_raw + 4);
+            p_axis++;
+            *p_adj &= ~(1 << (cur & 0xFF));
+            az1 = a->z1;
+            bz0 = b->z0;
+            az0 = a->z0;
+            bz1 = b->z1;
+            dz = az1 - bz0;
+            if (az0 == bz1 || dz == 0) {
+                mz = a->z0;
+                if (dz == 0) {
+                    do { mz = a->z1; } while (0);
+                }
+                sz0 = mz;
+                sz1 = mz;
+                sx0 = *(s16 *)(a_raw + 4);
+                if (sx0 < *(s16 *)(b_raw + 4)) {
+                    sx0 = *(s16 *)(b_raw + 4);
+                }
+                sx1 = a->x1;
+                if (b->x1 < sx1) {
+                    sx1 = b->x1;
+                }
+                mx = (u32)(sx0 + sx1) >> 1;
+                axis = 0;
+            } else {
+                mx = *(s16 *)(a_raw + 4);
+                if (a->x1 == *(s16 *)(b_raw + 4)) {
+                    mx = *(s16 *)(b_raw + 4);
+                }
+                sx0 = mx;
+                sx1 = mx;
+                sz0 = az0;
+                if (sz0 < bz0) {
+                    sz0 = bz0;
+                }
+                sz1 = az1;
+                if (bz1 < sz1) {
+                    sz1 = bz1;
+                }
+                mz = (u32)(sz0 + sz1) >> 1;
+                axis = 1;
+            }
+            p_seg->x0 = sx0;
+            p_seg->z0 = sz0;
+            p_seg->x1 = sx1;
+            p_seg->z1 = sz1;
+            *p_axis = axis;
+            dx = p_pt[-1].x - mx;
+            if (dx < 0) {
+                dx = -dx;
+            }
+            dz2 = p_pt[-1].z - mz;
+            if (dz2 < 0) {
+                dz2 = -dz2;
+            }
+            depth++;
+            p_adj++;
+            p_vis++;
+            *p_dist = p_dist[-1] + dx + dz2;
+            p_pt->x = mx;
+            p_pt->z = mz;
+            stack_node[depth & 0xFF] = cur;
+            vis = p_vis[-1] | (1 << (cur & 0xFF));
+            *p_vis = vis;
+            *p_adj = *(u16 *)(tbl + (cur & 0xFF) * 0xC + 0xE) & ~vis;
+        }
     }
-    if (flag) {
-        D_800c76b0.f19A60 |= 0x20000000;
+
+    if (best_axis == 0) {
+        s32 slope;
+        off_x = best_z;
+        off_x -= actor->z;
+        if (off_x != 0) {
+            slope = ((best_x - actor->x) << 12) / off_x;
+        } else {
+            slope = 0x7FFFFFFF;
+        }
+        if (slope < 0) {
+            slope = -slope;
+        }
+        if (slope >= 0x2711) {
+            best_z -= pad;
+            if (off_x < 0) {
+                best_z += pad * 2;
+            }
+        }
+        off_x = pad;
+        off_z = 0;
+    } else {
+        s32 slope;
+        off_x = best_x - actor->x;
+        if (off_x != 0) {
+            slope = ((best_z - actor->z) << 12) / off_x;
+        } else {
+            slope = 0x7FFFFFFF;
+        }
+        if (slope < 0) {
+            slope = -slope;
+        }
+        if (slope >= 0x2711) {
+            best_x -= pad;
+            if (off_x < 0) {
+                best_x += pad * 2;
+            }
+        }
+        off_x = 0;
+        off_z = pad;
     }
+    v0.x = best_x2 - actor->x;
+    v0.y = 0;
+    v0.z = best_z2 - actor->z;
+    v1.x -= actor->x - off_x;
+    v1.y = 0;
+    v1.z -= actor->z - off_z;
+    v2.x -= actor->x + off_x;
+    v2.y = 0;
+    v2.z -= actor->z + off_z;
+    func_80040c6c(&v1, &v0, &v1);
+    func_80040c6c(&v2, &v0, &v2);
+    if ((v1.y & 0x80000000) != (v2.y & 0x80000000)) {
+        best_x = best_x2;
+        best_z = best_z2;
+    }
+    actor->f260 = best_x;
+    actor->f262 = best_z;
 }

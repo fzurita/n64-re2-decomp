@@ -194,7 +194,8 @@ def scan(path: str):
         cast = re.match(r"\s*[\w\s]*?\*\s*\)\s*&", post)
         decl = re.match(r"\s*(?:const\s+|unsigned\s+|signed\s+|struct\s+|union\s+)*[A-Za-z_]\w*\s+(?:const\s+)?[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*[;=,]", post)
         line_start = text.rfind("\n", 0, m.start()) + 1
-        if text[line_start:m.start()].strip().startswith("typedef"):
+        line_pre = text[line_start:m.start()].strip()
+        if line_pre.startswith("typedef") or line_pre.startswith("extern"):
             continue
         if cast:
             findings.append(("K4", lineno(text, m.start()), "(volatile T *)&x cast (optimizer defeat)"))

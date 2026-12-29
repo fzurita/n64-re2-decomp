@@ -12,20 +12,54 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-void func_8002dd34(void *arg0) {
-    s32 temp_v1;
-    void *temp_s0;
+#define MAXJSAMPLE 255
+#define SCALEBITS 16
+#define ONE_HALF ((s32)1 << (SCALEBITS - 1))
+#define FIX(x) ((s32)((x) * (1L << SCALEBITS) + 0.5))
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x164)));
-    temp_v1 = (*(s32 *)((s8 *)(temp_s0) + (0x14)));
-    if ((temp_v1 == 0) || (temp_v1 == 2)) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-            (*(s32 (**)())((s8 *)((*(s32 **)((s8 *)(arg0) + (0x188)))) + (8)))();
+typedef struct {
+    u8 pad0[0x10];
+    s32 *Cr_r_tab;
+    s32 *Cb_b_tab;
+    s32 *Cr_g_tab;
+    s32 *Cb_g_tab;
+    s32 pad20;
+    s32 spare_full;
+    s32 out_row_width;
+    u32 rows_to_go;
+} my_upsampler;
+
+typedef struct {
+    u8 pad0[0x60];
+    u32 output_height;
+    u8 pad64[0x11C];
+    my_upsampler *upsample;
+} jpeg_decompress_struct;
+
+extern s32 D_800e9260;
+extern s32 D_800e9264[256];
+extern s32 D_800e9664[256];
+extern s32 D_800e9a64[256];
+extern s32 D_800e9e64[256];
+
+void func_8002de10(jpeg_decompress_struct *cinfo) {
+    my_upsampler *upsample = cinfo->upsample;
+    s32 i, x2;
+
+    upsample->spare_full = 0;
+    upsample->rows_to_go = cinfo->output_height;
+    upsample->Cr_r_tab = D_800e9264;
+    upsample->Cb_b_tab = D_800e9664;
+    upsample->Cr_g_tab = D_800e9a64;
+    upsample->Cb_g_tab = D_800e9e64;
+    if (D_800e9260 == 0) {
+        for (i = 0; i <= MAXJSAMPLE; i++) {
+            x2 = 2 * i - MAXJSAMPLE;
+            upsample->Cr_r_tab[i] = (FIX(1.40200 / 2) * x2 + ONE_HALF) >> SCALEBITS;
+            upsample->Cb_b_tab[i] = (FIX(1.77200 / 2) * x2 + ONE_HALF) >> SCALEBITS;
+            upsample->Cr_g_tab[i] = (-FIX(0.71414 / 2)) * x2;
+            upsample->Cb_g_tab[i] = (-FIX(0.34414 / 2)) * x2 + ONE_HALF;
         }
-        (*(s32 *)((s8 *)(temp_s0) + (0x14))) = 3;
-        (*(s32 *)((s8 *)(temp_s0) + (0x18))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (0x18))) + 1);
-        return;
+        D_800e9260 = 1;
     }
-    (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-    (*(s32 (**)())((*(s32 **)(arg0))))();
 }

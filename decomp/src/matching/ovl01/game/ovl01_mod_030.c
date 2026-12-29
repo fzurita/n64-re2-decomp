@@ -1,63 +1,23 @@
-/*
- * jdhuff.c
- *
- * Copyright (C) 1991-1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains Huffman entropy decoding routines.
- *
- * Much of the complexity here has to do with supporting input suspension.
- * If the data source module demands suspension, we want to be able to back
- * up to the start of the current MCU.  To do this, we copy state variables
- * into local working storage, and update them back to the permanent JPEG
- * objects only upon successful completion of an MCU.
- */
-
 #define JPEG_INTERNALS
 #include "ijg_v5/jinclude.h"
 #include "ijg_v5/jpeglib.h"
 
-
-/* Derived data constructed for each Huffman table */
-
-#define HUFF_LOOKAHEAD	8	/* # of bits of lookahead */
+#define HUFF_LOOKAHEAD	8
 
 typedef struct {
-  /* Basic tables: (element [0] of each array is unused) */
-  INT32 mincode[17];		/* smallest code of length k */
-  INT32 maxcode[18];		/* largest code of length k (-1 if none) */
-  /* (maxcode[17] is a sentinel to ensure huff_DECODE terminates) */
-  int valptr[17];		/* huffval[] index of 1st symbol of length k */
-
-  /* Back link to public Huffman table (needed only in slow_DECODE) */
+  INT32 mincode[17];
+  INT32 maxcode[18];
+  int valptr[17];
   JHUFF_TBL *pub;
-
-  /* Lookahead tables: indexed by the next HUFF_LOOKAHEAD bits of
-   * the input data stream.  If the next Huffman code is no more
-   * than HUFF_LOOKAHEAD bits long, we can obtain its length and
-   * the corresponding symbol directly from these tables.
-   */
-  int look_nbits[1<<HUFF_LOOKAHEAD]; /* # bits, or 0 if too long */
-  UINT8 look_sym[1<<HUFF_LOOKAHEAD]; /* symbol, or unused */
+  int look_nbits[1<<HUFF_LOOKAHEAD];
+  UINT8 look_sym[1<<HUFF_LOOKAHEAD];
 } D_DERIVED_TBL;
 
-/* Expanded entropy decoder object for Huffman decoding.
- *
- * The savable_state subrecord contains fields that change within an MCU,
- * but must not be updated permanently until we complete the MCU.
- */
-
 typedef struct {
-  INT32 get_buffer;		/* current bit-extraction buffer */
-  int bits_left;		/* # of unused bits in it */
-  int last_dc_val[MAX_COMPS_IN_SCAN]; /* last DC coef for each component */
+  INT32 get_buffer;
+  int bits_left;
+  int last_dc_val[MAX_COMPS_IN_SCAN];
 } savable_state;
-
-/* This macro is to work around compilers with missing or broken
- * structure assignment.  You'll need to fix this code if you have
- * such a compiler and you change MAX_COMPS_IN_SCAN.
- */
 
 #ifndef NO_STRUCT_ASSIGN
 #define ASSIGN_STATE(dest,src)  ((dest) = (src))
@@ -73,109 +33,39 @@ typedef struct {
 #endif
 #endif
 
-
 typedef struct {
-  struct jpeg_entropy_decoder pub; /* public fields */
-
-  savable_state saved;		/* Bit buffer & DC state at start of MCU */
-
-  /* These fields are NOT loaded into local working state. */
-  unsigned int restarts_to_go;	/* MCUs left in this restart interval */
-  boolean printed_eod;		/* flag to suppress extra end-of-data msgs */
-
-  /* Pointers to derived tables (these workspaces have image lifespan) */
+  struct jpeg_entropy_decoder pub;
+  savable_state saved;
+  unsigned int restarts_to_go;
+  boolean printed_eod;
   D_DERIVED_TBL * dc_derived_tbls[NUM_HUFF_TBLS];
   D_DERIVED_TBL * ac_derived_tbls[NUM_HUFF_TBLS];
 } huff_entropy_decoder;
 
 typedef huff_entropy_decoder * huff_entropy_ptr;
 
-/* Working state while scanning an MCU.
- * This struct contains all the fields that are needed by subroutines.
- */
-
 typedef struct {
-  int unread_marker;		/* nonzero if we have hit a marker */
-  const JOCTET * next_input_byte; /* => next byte to read from source */
-  size_t bytes_in_buffer;	/* # of bytes remaining in source buffer */
-  savable_state cur;		/* Current bit buffer & DC state */
-  j_decompress_ptr cinfo;	/* fill_bit_buffer needs access to this */
+  int unread_marker;
+  const JOCTET * next_input_byte;
+  size_t bytes_in_buffer;
+  savable_state cur;
+  j_decompress_ptr cinfo;
 } working_state;
 
+extern boolean func_80029c20(working_state * state, int nbits);
+extern int func_80029db4(working_state * state, D_DERIVED_TBL * htbl, int min_bits);
+extern boolean func_80029f08(j_decompress_ptr cinfo);
 
-/* Forward declarations */
-LOCAL void fix_huff_tbl JPP((j_decompress_ptr cinfo, JHUFF_TBL * htbl,
-			     D_DERIVED_TBL ** pdtbl));
+extern const int D_800b6d00[16];
+extern const int D_800b6d40[16];
+extern const int D_800b6d80[];
 
-
-/*
- * Initialize for a Huffman-compressed scan.
- */
-
-METHODDEF void
-start_pass_huff_decoder (j_decompress_ptr cinfo);
-
-
-
-LOCAL void
-fix_huff_tbl (j_decompress_ptr cinfo, JHUFF_TBL * htbl, D_DERIVED_TBL ** pdtbl)
-/* Compute the derived values for a Huffman table */;
-
-
-
-/*
- * Code for extracting the next N bits from the input stream.
- * (N never exceeds 15 for JPEG data.)
- * This needs to go as fast as possible!
- *
- * We read source bytes into get_buffer and dole out bits as needed.
- * If get_buffer already contains enough bits, they are fetched in-line
- * by the macros check_bit_buffer and get_bits.  When there aren't enough
- * bits, fill_bit_buffer is called; it will attempt to fill get_buffer to
- * the "high water mark" (not just to the number of bits needed; this reduces
- * the function-call overhead cost of entering fill_bit_buffer).
- * Note that fill_bit_buffer may return FALSE to indicate suspension.
- * On TRUE return, fill_bit_buffer guarantees that get_buffer contains
- * at least the requested number of bits --- dummy zeroes are inserted if
- * necessary.
- *
- * On most machines MIN_GET_BITS should be 25 to allow the full 32-bit width
- * of get_buffer to be used.  (On machines with wider words, an even larger
- * buffer could be used.)  However, on some machines 32-bit shifts are
- * quite slow and take time proportional to the number of places shifted.
- * (This is true with most PC compilers, for instance.)  In this case it may
- * be a win to set MIN_GET_BITS to the minimum value of 15.  This reduces the
- * average shift distance at the cost of more calls to fill_bit_buffer.
- */
-
-#ifdef SLOW_SHIFT_32
-#define MIN_GET_BITS  15	/* minimum allowable value */
-#else
-#define MIN_GET_BITS  25	/* max value for 32-bit get_buffer */
-#endif
-
-
-LOCAL boolean
-fill_bit_buffer (working_state * state, int nbits)
-/* Load up the bit buffer to a depth of at least nbits */;
-
-
-
-/*
- * These macros provide the in-line portion of bit fetching.
- * Use check_bit_buffer to ensure there are N bits in get_buffer
- * before using get_bits, peek_bits, or drop_bits.
- *	check_bit_buffer(state,n,action);
- *		Ensure there are N bits in get_buffer; if suspend, take action.
- *      val = get_bits(state,n);
- *		Fetch next N bits.
- *      val = peek_bits(state,n);
- *		Fetch next N bits without removing them from the buffer.
- *	drop_bits(state,n);
- *		Discard next N bits.
- * The value N should be a simple variable, not an expression, because it
- * is evaluated multiple times.
- */
+#define fill_bit_buffer func_80029c20
+#define slow_DECODE func_80029db4
+#define process_restart func_80029f08
+#define extend_test D_800b6d00
+#define extend_offset D_800b6d40
+#define jpeg_natural_order D_800b6d80
 
 #define check_bit_buffer(state,nbits,action) \
 	{ if ((state).cur.bits_left < (nbits))  \
@@ -190,23 +80,6 @@ fill_bit_buffer (working_state * state, int nbits)
 
 #define drop_bits(state,nbits) \
 	((state).cur.bits_left -= (nbits))
-
-
-/*
- * Code for extracting next Huffman-coded symbol from input bit stream.
- * We use a lookahead table to process codes of up to HUFF_LOOKAHEAD bits
- * without looping.  Usually, more than 95% of the Huffman codes will be 8
- * or fewer bits long.  The few overlength codes are handled with a loop.
- * The primary case is made a macro for speed reasons; the secondary
- * routine slow_DECODE is rarely entered and need not be inline code.
- *
- * Notes about the huff_DECODE macro:
- * 1. Near the end of the data segment, we may fail to get enough bits
- *    for a lookahead.  In that case, we do it the hard way.
- * 2. If the lookahead table contains no entry, the next code must be
- *    more than HUFF_LOOKAHEAD bits long.
- * 3. slow_DECODE returns -1 if forced to suspend.
- */
 
 #define huff_DECODE(result,state,htbl,donelabel) \
 { if (state.cur.bits_left < HUFF_LOOKAHEAD) {  \
@@ -229,103 +102,111 @@ fill_bit_buffer (working_state * state, int nbits)
 donelabel:;  \
 }
 
-  
-GLOBAL int
-slow_DECODE (working_state * state, D_DERIVED_TBL * htbl, int min_bits)
+#define HUFF_EXTEND(x,s)  ((x) < extend_test[s] ? (x) + extend_offset[s] : (x))
+
+GLOBAL boolean
+func_80029fa8 (j_decompress_ptr cinfo, JBLOCKROW *MCU_data)
 {
-  int l = min_bits;
-  INT32 code;
+  huff_entropy_ptr entropy = (huff_entropy_ptr) cinfo->entropy;
+  int s, k, r;
+  int blkn, ci;
+  JBLOCKROW block;
+  working_state state;
+  D_DERIVED_TBL * dctbl;
+  D_DERIVED_TBL * actbl;
+  jpeg_component_info * compptr;
 
-  /* huff_DECODE has determined that the code is at least min_bits */
-  /* bits long, so fetch that many bits in one swoop. */
-
-  check_bit_buffer(*state, l, return -1);
-  code = get_bits(*state, l);
-
-  /* Collect the rest of the Huffman code one bit at a time. */
-  /* This is per Figure F.16 in the JPEG spec. */
-
-  while (code > htbl->maxcode[l]) {
-    code <<= 1;
-    check_bit_buffer(*state, 1, return -1);
-    code |= get_bits(*state, 1);
-    l++;
+  if (cinfo->restart_interval) {
+    if (entropy->restarts_to_go == 0)
+      if (! process_restart(cinfo))
+	return FALSE;
   }
 
-  /* With garbage input we may reach the sentinel value l = 17. */
+  state.unread_marker = cinfo->unread_marker;
+  state.next_input_byte = cinfo->src->next_input_byte;
+  state.bytes_in_buffer = cinfo->src->bytes_in_buffer;
+  ASSIGN_STATE(state.cur, entropy->saved);
+  state.cinfo = cinfo;
 
-  if (l > 16) {
-    WARNMS(state->cinfo, JWRN_HUFF_BAD_CODE);
-    return 0;			/* fake a zero as the safest result */
+  blkn = 0;
+  while (1) {
+    if (blkn >= cinfo->blocks_in_MCU)
+      break;
+    block = MCU_data[blkn];
+    ci = cinfo->MCU_membership[blkn];
+    compptr = cinfo->cur_comp_info[ci];
+    dctbl = entropy->dc_derived_tbls[compptr->dc_tbl_no];
+    actbl = entropy->ac_derived_tbls[compptr->ac_tbl_no];
+
+    huff_DECODE(s, state, dctbl, label1);
+    if (s) {
+      check_bit_buffer(state, s, return FALSE);
+      r = get_bits(state, s);
+      s = HUFF_EXTEND(r, s);
+    }
+
+    if (compptr->component_needed) {
+      s += state.cur.last_dc_val[ci];
+      state.cur.last_dc_val[ci] = s;
+      (*block)[0] = (JCOEF) s;
+
+      if (compptr->DCT_scaled_size > 1) {
+        k = 1;
+        while (1) {
+          if (k >= DCTSIZE2)
+            break;
+          huff_DECODE(s, state, actbl, label2);
+
+          r = s >> 4;
+          s &= 15;
+
+          if (s) {
+            k += r;
+            check_bit_buffer(state, s, return FALSE);
+            r = get_bits(state, s);
+            s = HUFF_EXTEND(r, s);
+            (*block)[jpeg_natural_order[k]] = (JCOEF) s;
+          } else {
+            if (r != 15)
+              break;
+            k += 15;
+          }
+          k++;
+        }
+        goto next_blk;
+      }
+    }
+
+    k = 1;
+    while (1) {
+      if (k >= DCTSIZE2)
+        break;
+      huff_DECODE(s, state, actbl, label3);
+
+      r = s >> 4;
+      s &= 15;
+
+      if (s) {
+        k += r;
+        check_bit_buffer(state, s, return FALSE);
+        drop_bits(state, s);
+      } else {
+        if (r != 15)
+          break;
+        k += 15;
+      }
+      k++;
+    }
+next_blk:
+    blkn++;
   }
 
-  return htbl->pub->huffval[ htbl->valptr[l] +
-			    ((int) (code - htbl->mincode[l])) ];
+  cinfo->unread_marker = state.unread_marker;
+  cinfo->src->next_input_byte = state.next_input_byte;
+  cinfo->src->bytes_in_buffer = state.bytes_in_buffer;
+  ASSIGN_STATE(entropy->saved, state.cur);
+
+  entropy->restarts_to_go--;
+
+  return TRUE;
 }
-
-
-/* Figure F.12: extend sign bit.
- * On some machines, a shift and add will be faster than a table lookup.
- */
-
-#ifdef AVOID_TABLES
-
-#define huff_EXTEND(x,s)  ((x) < (1<<((s)-1)) ? (x) + (((-1)<<(s)) + 1) : (x))
-
-#else
-
-#define huff_EXTEND(x,s)  ((x) < extend_test[s] ? (x) + extend_offset[s] : (x))
-
-
-
-
-
-#endif /* AVOID_TABLES */
-
-
-/*
- * Check for a restart marker & resynchronize decoder.
- * Returns FALSE if must suspend.
- */
-
-LOCAL boolean
-process_restart (j_decompress_ptr cinfo);
-
-
-
-/* ZAG[i] is the natural-order position of the i'th element of zigzag order.
- * If the incoming data is corrupted, decode_mcu could attempt to
- * reference values beyond the end of the array.  To avoid a wild store,
- * we put some extra zeroes after the real entries.
- */
-
-
-
-
-/*
- * Decode and return one MCU's worth of Huffman-compressed coefficients.
- * The coefficients are reordered from zigzag order into natural array order,
- * but are not dequantized.
- *
- * The i'th block of the MCU is stored into the block pointed to by
- * MCU_data[i].  WE ASSUME THIS AREA HAS BEEN ZEROED BY THE CALLER.
- * (Wholesale zeroing is usually a little faster than retail...)
- *
- * Returns FALSE if data source requested suspension.  In that case no
- * changes have been made to permanent state.  (Exception: some output
- * coefficients may already have been assigned.  This is harmless for
- * this module, but would not work for decoding progressive JPEG.)
- */
-
-METHODDEF boolean
-decode_mcu (j_decompress_ptr cinfo, JBLOCKROW *MCU_data);
-
-
-
-/*
- * Module initialization routine for Huffman entropy decoding.
- */
-
-GLOBAL void
-jinit_huff_decoder (j_decompress_ptr cinfo);
-
