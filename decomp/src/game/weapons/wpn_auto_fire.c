@@ -1,5 +1,58 @@
 /* game/weapons/wpn_auto_fire.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define WPN_ID_MASK                     0xFFF
+#define WPN_ANIM_CMD_BASE               0x700
+#define WPN_ANIM_STEP_FLAG              0x200
+#define WPN_HIT_CONE_ROW_STRIDE         0x18
+#define WPN_RUMBLE_RAMP_DURATION        10
+#define WPN_RUMBLE_LARGE_POWER          0xFA
+#define WPN_MUZZLE_TIMER_INIT           9
+
+#define WPN_BTN_TURN_RIGHT              0x02
+#define WPN_BTN_TURN_LEFT               0x08
+#define WPN_BTN_AIM_UP                  0x10
+#define WPN_BTN_AIM_DOWN                0x20
+#define WPN_BTN_AIM_VERT                0x30
+#define WPN_BTN_FIRE                    0x40
+#define WPN_BTN_AIM                     0x100
+
+#define WPN_STATE_AIM_READY             0x100
+#define WPN_STATE_RESUME_FIRE           0x201
+#define WPN_STATE_AIM_RELEASE           0x300
+#define WPN_STATE_RELOAD                0x400
+
+#define WPN_PITCH_FLAG_UP               0x8000
+#define WPN_PITCH_FLAG_LEVEL            0x4000
+#define WPN_PITCH_FLAG_DOWN             0x2000
+#define WPN_PITCH_FLAGS_KEEP_MASK       0x1FFF
+#define WPN_PITCH_FLAG_MAG_CLEAR_MASK   0xFFFE
+
+#define WPN_SFX_DRY_FIRE                0x01010001
+#define WPN_SFX_FLAME_PITCH_CHANGE      0x010D0001
+#define WPN_SFX_RELOAD_BASE             0x01000001
+
+#define WPN_AUTO_TURN_SPEED             0x20
+#define WPN_SPARK_TURN_SPEED            8
+#define WPN_ANIM_CMD_AUTO_RELOAD        0x13000700
+#define WPN_ANIM_EVT_SFX_ID_MASK        0xF0000
+#define WPN_ANIM_EVT_SFX                0x100000
+#define WPN_ANIM_EVT_EJECT_MAG          0x200000
+#define WPN_ANIM_EVT_RELOAD_AMMO        0x400000
+
+#define WPN_ANIM_CMD_SPARK_CHARGE       0x0A000700
+#define WPN_ANIM_CMD_SPARK_DISCHARGE    0x0B000000
+#define WPN_HIT_FLAG_SPARK_PROBE        0x8000
+#define WPN_SPARK_MUZZLE_OFS_X          0x82
+#define WPN_SPARK_MUZZLE_OFS_Y_CHARGE   0x514
+#define WPN_SPARK_MUZZLE_OFS_Y_ARC      0x6B8
+#define WPN_SPARK_MUZZLE_PART_OFS       0x1060
+#define WPN_SPARK_ESP_MUZZLE            0x01281800
+#define WPN_SPARK_ESP_MISS_ARC          0x06031000
+#define WPN_SPARK_ESP_HIT_ARC           0x06021000
+#define WPN_EVENT_FLAG_SPARK_LOCK       0x80
 
 typedef enum WpnAutoFireStep {
     WPN_AUTO_FIRE_START      = 0,
@@ -164,31 +217,31 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
     Arr5S16 hold_anim_ids = k_wpn_auto_hold_anim_ids;
     u32 s3;
 
-    wpn_update_aim_elevation(pl, pl->parts_ptr->aim_part_mtx, pl->equip_wpn_id & 0xFFF);
+    wpn_update_aim_elevation(pl, pl->parts_ptr->aim_part_mtx, pl->equip_wpn_id & WPN_ID_MASK);
     s3 = pl->status_flags >> 29;
     switch (pl->u6.b.routine_3) {
     case WPN_AUTO_FIRE_START:
-        pl->u1E8.w = (fire_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + 0x700;
-        k_wpn_fire_fx_handler_table[(pl->equip_wpn_id & 0xFFF) - 1](pl);
-        pad_rumble_add_ramp(0xA, 0, k_wpn_fire_rumble_params[(pl->equip_wpn_id & 0xFFF) - 2].c, 0);
+        pl->u1E8.w = (fire_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE;
+        k_wpn_fire_fx_handler_table[(pl->equip_wpn_id & WPN_ID_MASK) - 1](pl);
+        pad_rumble_add_ramp(WPN_RUMBLE_RAMP_DURATION, 0, k_wpn_fire_rumble_params[(pl->equip_wpn_id & WPN_ID_MASK) - 2].c, 0);
     case WPN_AUTO_FIRE_RESET_CONE: {
         u8 v = (u8)fire_anim_ids.a[pl->aim_pitch_flags >> 13];
         pl->u1E8.b.anim_flags = 7;
         pl->u1E8.b.anim_id = v;
-        wpn_reset_hit_seq(pl, k_wpn_hit_cone_params + (pl->equip_wpn_id & 0xFFF) * 0x18 + k_wpn_aim_pitch_to_cone_idx[s3] * 8);
-        pl->u6.b.routine_3 = 2;
-        pl->muzzle_timer = 9;
+        wpn_reset_hit_seq(pl, k_wpn_hit_cone_params + (pl->equip_wpn_id & WPN_ID_MASK) * WPN_HIT_CONE_ROW_STRIDE + k_wpn_aim_pitch_to_cone_idx[s3] * 8);
+        pl->u6.b.routine_3 = WPN_AUTO_FIRE_LOOP;
+        pl->muzzle_timer = WPN_MUZZLE_TIMER_INIT;
     }
     case WPN_AUTO_FIRE_LOOP: {
-        s32 id = pl->equip_wpn_id & 0xFFF;
-        if (id == 0xF) {
-            if ((u8)(pl->u1E8.b.anim_frame % 3) == 0 && statmenu_consume_weapon_ammo(0xF, 0) == 0) {
-                pl->u6.b.routine_3 = 3;
+        s32 id = pl->equip_wpn_id & WPN_ID_MASK;
+        if (id == WPN_SMG) {
+            if ((u8)(pl->u1E8.b.anim_frame % 3) == 0 && statmenu_consume_weapon_ammo(WPN_SMG, 0) == 0) {
+                pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_INIT;
                 return;
             }
         } else {
             if (statmenu_consume_weapon_ammo(id, 0) == 0) {
-                pl->u6.b.routine_3 = 3;
+                pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_INIT;
                 return;
             }
         }
@@ -196,49 +249,49 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
             s32 w;
             s32 sy;
             ((WpnAutoGameState *)g_game_state)->combat_flags |= 1;
-            w = pl->equip_wpn_id & 0xFFF;
-            wpn_check_hit_enemies(pl, ((w - 1) << 16) | (u8)s3, k_wpn_hit_cone_params + w * 0x18 + k_wpn_aim_pitch_to_cone_idx[(u8)s3] * 8);
-            skelanim_step_euler_keyframe(pl, anim_data, skel_data, 0x200);
-            k_wpn_fire_end_handler_table[(pl->equip_wpn_id & 0xFFF) - 1](pl);
-            if (!(input_mask & 0x100)) {
-                pl->u6.routine_pair = 0x300;
+            w = pl->equip_wpn_id & WPN_ID_MASK;
+            wpn_check_hit_enemies(pl, ((w - 1) << 16) | (u8)s3, k_wpn_hit_cone_params + w * WPN_HIT_CONE_ROW_STRIDE + k_wpn_aim_pitch_to_cone_idx[(u8)s3] * 8);
+            skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG);
+            k_wpn_fire_end_handler_table[(pl->equip_wpn_id & WPN_ID_MASK) - 1](pl);
+            if (!(input_mask & WPN_BTN_AIM)) {
+                pl->u6.routine_pair = WPN_STATE_AIM_RELEASE;
                 return;
             }
             sy = ((WpnAutoGameState *)g_game_state)->stick_y;
-            if ((input_mask & 0x10) || (k_analog_stick_deadzone_pos_y < sy)) {
-                if (!(pl->aim_pitch_flags & 0x8000)) {
-                    pl->u6.b.routine_3 = 1;
-                    pl->aim_pitch_flags = (pl->aim_pitch_flags & 0x1FFF) | 0x8000;
-                    if ((pl->equip_wpn_id & 0xFFF) == 0x10) {
-                        sndmgr_queue_sfx_3d(0x010D0001, pl->pos_buf);
+            if ((input_mask & WPN_BTN_AIM_UP) || (k_analog_stick_deadzone_pos_y < sy)) {
+                if (!(pl->aim_pitch_flags & WPN_PITCH_FLAG_UP)) {
+                    pl->u6.b.routine_3 = WPN_AUTO_FIRE_RESET_CONE;
+                    pl->aim_pitch_flags = (pl->aim_pitch_flags & WPN_PITCH_FLAGS_KEEP_MASK) | WPN_PITCH_FLAG_UP;
+                    if ((pl->equip_wpn_id & WPN_ID_MASK) == WPN_FLAMETHROWER) {
+                        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_PITCH_CHANGE, pl->pos_buf);
                         pad_rumble_add_small(4, 0);
-                        pad_rumble_add_large(5, 0xFA, 0);
+                        pad_rumble_add_large(5, WPN_RUMBLE_LARGE_POWER, 0);
                     }
                     return;
                 }
             }
-            if ((input_mask & 0x20) || (sy < k_analog_stick_deadzone_neg_y)) {
-                if (!(pl->aim_pitch_flags & 0x2000)) {
-                    pl->u6.b.routine_3 = 1;
-                    pl->aim_pitch_flags = (pl->aim_pitch_flags & 0x1FFF) | 0x2000;
-                    if ((pl->equip_wpn_id & 0xFFF) == 0x10) {
-                        sndmgr_queue_sfx_3d(0x010D0001, pl->pos_buf);
+            if ((input_mask & WPN_BTN_AIM_DOWN) || (sy < k_analog_stick_deadzone_neg_y)) {
+                if (!(pl->aim_pitch_flags & WPN_PITCH_FLAG_DOWN)) {
+                    pl->u6.b.routine_3 = WPN_AUTO_FIRE_RESET_CONE;
+                    pl->aim_pitch_flags = (pl->aim_pitch_flags & WPN_PITCH_FLAGS_KEEP_MASK) | WPN_PITCH_FLAG_DOWN;
+                    if ((pl->equip_wpn_id & WPN_ID_MASK) == WPN_FLAMETHROWER) {
+                        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_PITCH_CHANGE, pl->pos_buf);
                         pad_rumble_add_small(4, 0);
-                        pad_rumble_add_large(5, 0xFA, 0);
+                        pad_rumble_add_large(5, WPN_RUMBLE_LARGE_POWER, 0);
                     }
                     return;
                 }
             }
-            if (!(input_mask & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(pl->aim_pitch_flags & 0x4000)) {
-                pl->u6.b.routine_3 = 1;
-                pl->aim_pitch_flags = (pl->aim_pitch_flags & 0x1FFF) | 0x4000;
-                if ((pl->equip_wpn_id & 0xFFF) == 0x10) {
-                    sndmgr_queue_sfx_3d(0x010D0001, pl->pos_buf);
+            if (!(input_mask & WPN_BTN_AIM_VERT) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(pl->aim_pitch_flags & WPN_PITCH_FLAG_LEVEL)) {
+                pl->u6.b.routine_3 = WPN_AUTO_FIRE_RESET_CONE;
+                pl->aim_pitch_flags = (pl->aim_pitch_flags & WPN_PITCH_FLAGS_KEEP_MASK) | WPN_PITCH_FLAG_LEVEL;
+                if ((pl->equip_wpn_id & WPN_ID_MASK) == WPN_FLAMETHROWER) {
+                    sndmgr_queue_sfx_3d(WPN_SFX_FLAME_PITCH_CHANGE, pl->pos_buf);
                 }
                 return;
             }
-            if (!(input_mask & 0x40)) {
-                pl->u6.b.routine_3 = 3;
+            if (!(input_mask & WPN_BTN_FIRE)) {
+                pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_INIT;
                 return;
             }
             if (pl->water_level_y != 0 && pl->water_level_y < pl->ground_y && !(pl->u1E8.b.anim_frame & 3)) {
@@ -248,36 +301,36 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
         }
     }
     case WPN_AUTO_FIRE_STOP_INIT:
-        pl->u1E8.w = (hold_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + 0x700;
-        pl->u6.b.routine_3 = 4;
+        pl->u1E8.w = (hold_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE;
+        pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_ANIM;
     case WPN_AUTO_FIRE_STOP_ANIM:
-        pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, anim_data, skel_data, 0x200);
-        if (input_mask & 0x40) {
-            if (statmenu_has_weapon_ammo(pl->equip_wpn_id & 0xFFF) != 0) {
-                pl->u6.routine_pair = 0x201;
+        pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG);
+        if (input_mask & WPN_BTN_FIRE) {
+            if (statmenu_has_weapon_ammo(pl->equip_wpn_id & WPN_ID_MASK) != 0) {
+                pl->u6.routine_pair = WPN_STATE_RESUME_FIRE;
                 return;
             }
-            if (((WpnAutoGameState *)g_game_state)->pad_trigger & 0x40) {
+            if (((WpnAutoGameState *)g_game_state)->pad_trigger & WPN_BTN_FIRE) {
                 if (statmenu_can_reload_equipped() != 0) {
-                    pl->u6.routine_pair = 0x400;
+                    pl->u6.routine_pair = WPN_STATE_RELOAD;
                 } else {
-                    sndmgr_queue_sfx_3d(0x01010001, pl->pos_buf);
+                    sndmgr_queue_sfx_3d(WPN_SFX_DRY_FIRE, pl->pos_buf);
                 }
             }
         }
         break;
     case WPN_AUTO_FIRE_DONE:
-        pl->u6.routine_pair = 0x100;
+        pl->u6.routine_pair = WPN_STATE_AIM_READY;
         break;
     }
 
     {
         s32 sx = ((WpnAutoGameState *)g_game_state)->stick_x;
-        if ((input_mask & 8) || (sx < k_analog_stick_deadzone_neg_x)) {
-            pl->rot_y -= 0x20;
+        if ((input_mask & WPN_BTN_TURN_LEFT) || (sx < k_analog_stick_deadzone_neg_x)) {
+            pl->rot_y -= WPN_AUTO_TURN_SPEED;
         }
-        if ((input_mask & 2) || (k_analog_stick_deadzone_pos_x < sx)) {
-            pl->rot_y += 0x20;
+        if ((input_mask & WPN_BTN_TURN_RIGHT) || (k_analog_stick_deadzone_pos_x < sx)) {
+            pl->rot_y += WPN_AUTO_TURN_SPEED;
         }
     }
 }
@@ -287,20 +340,20 @@ void wpn_action_reload_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data)
 
     if (pl->u6.b.routine_3 == 0) {
         pl->u6.b.routine_3 = 1U;
-        pl->u1E8.w = 0x13000700;
+        pl->u1E8.w = WPN_ANIM_CMD_AUTO_RELOAD;
     }
-    if (skelanim_step_euler_keyframe(pl, anim_data, skel_data, 0x200) != 0) {
-        pl->u6.routine_pair = 0x100;
+    if (skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+        pl->u6.routine_pair = WPN_STATE_AIM_READY;
     }
     anim_event = *pl->anim_event_ptr;
-    if (anim_event & 0x100000) {
-        sndmgr_queue_sfx_3d((anim_event & 0xF0000) | 0x01000001, pl->pos_buf);
+    if (anim_event & WPN_ANIM_EVT_SFX) {
+        sndmgr_queue_sfx_3d((anim_event & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_RELOAD_BASE, pl->pos_buf);
     }
-    if ((*pl->anim_event_ptr & 0x200000) && (pl->aim_pitch_flags & 1)) {
+    if ((*pl->anim_event_ptr & WPN_ANIM_EVT_EJECT_MAG) && (pl->aim_pitch_flags & 1)) {
         wpn_eject_magazine_part(pl);
-        pl->aim_pitch_flags = (u16)(pl->aim_pitch_flags & 0xFFFE);
+        pl->aim_pitch_flags = (u16)(pl->aim_pitch_flags & WPN_PITCH_FLAG_MAG_CLEAR_MASK);
     }
-    if (*pl->anim_event_ptr & 0x400000) {
+    if (*pl->anim_event_ptr & WPN_ANIM_EVT_RELOAD_AMMO) {
         statmenu_reload_equipped_weapon();
         pl->aim_pitch_flags = (u16)(pl->aim_pitch_flags | 1);
     }
@@ -320,47 +373,47 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
     case WPN_SPARK_FIRE_START:
         {
             u8 i;
-            ((u8 *)p)[7] = 1;
-            p->anim_ctrl.w = 0x0A000700;
+            ((u8 *)p)[7] = WPN_SPARK_FIRE_CHARGE;
+            p->anim_ctrl.w = WPN_ANIM_CMD_SPARK_CHARGE;
             ((WpnSparkGameState *)g_game_state)->combat_flags |= 1;
-            k_wpn_fire_fx_handler_table[(p->equip_wpn_id & 0xFFF) - 1](p);
+            k_wpn_fire_fx_handler_table[(p->equip_wpn_id & WPN_ID_MASK) - 1](p);
             i = 2;
             do {
                 u8 idx = stage_delays.v[i];
-                s32 off = (p->equip_wpn_id & 0xFFF) * 0x18;
+                s32 off = (p->equip_wpn_id & WPN_ID_MASK) * WPN_HIT_CONE_ROW_STRIDE;
                 u32 base = (u32)&((Ent8 *)k_wpn_hit_cone_params)[k_wpn_aim_pitch_to_cone_idx[idx]];
                 void *ptr = (void *)(off + base);
                 wpn_reset_hit_seq(p, ptr);
-                p->hit_result = wpn_check_hit_enemies(p, (((p->equip_wpn_id & 0xFFF) - 1) << 16) | idx | 0x8000, ptr);
+                p->hit_result = wpn_check_hit_enemies(p, (((p->equip_wpn_id & WPN_ID_MASK) - 1) << 16) | idx | WPN_HIT_FLAG_SPARK_PROBE, ptr);
                 if (p->hit_result != 0) {
                     break;
                 }
             } while (--i != 0);
-            statmenu_consume_weapon_ammo(p->equip_wpn_id & 0xFFF, 0);
+            statmenu_consume_weapon_ammo(p->equip_wpn_id & WPN_ID_MASK, 0);
         }
         /* fallthrough */
     case WPN_SPARK_FIRE_CHARGE:
-        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, 0x200) != 0) {
-            p->routine_pair = 0x100;
+        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+            p->routine_pair = WPN_STATE_AIM_READY;
         }
         if (p->anim_ctrl.b.b1 == 4 && p->hit_result != 0) {
-            ((u8 *)p)[7] = 2;
-            p->anim_ctrl.w = 0x0B000000;
-            statmenu_consume_weapon_ammo(p->equip_wpn_id & 0xFFF, 1);
+            ((u8 *)p)[7] = WPN_SPARK_FIRE_DISCHARGE;
+            p->anim_ctrl.w = WPN_ANIM_CMD_SPARK_DISCHARGE;
+            statmenu_consume_weapon_ammo(p->equip_wpn_id & WPN_ID_MASK, 1);
             wpn_trigger_fire_rumble(p);
         }
         if (p->anim_ctrl.b.b1 == 1) {
             s32 m = p->parts_ptr;
-            muzzle_ofs[0] = 0x82;
-            muzzle_ofs[1] = 0x514;
+            muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
+            muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_CHARGE;
             muzzle_ofs[2] = 0;
-            esp_spawn_basic(0x01281800, 0, m + 0x1060, muzzle_ofs);
+            esp_spawn_basic(WPN_SPARK_ESP_MUZZLE, 0, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
             if (p->anim_ctrl.b.b1 == 1 && p->hit_result == 0) {
                 m = p->parts_ptr;
-                muzzle_ofs[0] = 0x82;
-                muzzle_ofs[1] = 0x6B8;
+                muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
+                muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_ARC;
                 muzzle_ofs[2] = 0;
-                esp_spawn_basic(0x06031000, p->rot_y, m + 0x1060, muzzle_ofs);
+                esp_spawn_basic(WPN_SPARK_ESP_MISS_ARC, p->rot_y, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
             }
         }
         if (p->water_level_y != 0 && p->water_level_y < p->ground_y) {
@@ -371,8 +424,8 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
         break;
     case WPN_SPARK_FIRE_DISCHARGE:
         actor_extract_anim_root_delta(p, anim_data, skel_data, 0);
-        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, 0x200) != 0) {
-            p->routine_pair = 0x100;
+        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+            p->routine_pair = WPN_STATE_AIM_READY;
             p->move_speed_x = 0;
             p->move_speed_z = 0;
         }
@@ -384,24 +437,24 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
         }
         if (p->anim_ctrl.b.b1 == 1) {
             s32 m = p->parts_ptr;
-            muzzle_ofs[0] = 0x82;
-            muzzle_ofs[1] = 0x6B8;
+            muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
+            muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_ARC;
             muzzle_ofs[2] = 0;
-            esp_spawn_basic(0x06021000, p->rot_y, m + 0x1060, muzzle_ofs);
+            esp_spawn_basic(WPN_SPARK_ESP_HIT_ARC, p->rot_y, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
         }
-        ((WpnSparkGameState *)g_game_state)->event_flags &= ~0x80;
+        ((WpnSparkGameState *)g_game_state)->event_flags &= ~WPN_EVENT_FLAG_SPARK_LOCK;
         break;
     }
     stick = ((WpnSparkGameState *)g_game_state)->stick_x;
-    if ((input_mask & 8) || (stick < k_analog_stick_deadzone_neg_x)) {
-        p->rot_y -= 8;
+    if ((input_mask & WPN_BTN_TURN_LEFT) || (stick < k_analog_stick_deadzone_neg_x)) {
+        p->rot_y -= WPN_SPARK_TURN_SPEED;
     }
-    if ((input_mask & 2) || (k_analog_stick_deadzone_pos_x < stick)) {
-        p->rot_y += 8;
+    if ((input_mask & WPN_BTN_TURN_RIGHT) || (k_analog_stick_deadzone_pos_x < stick)) {
+        p->rot_y += WPN_SPARK_TURN_SPEED;
     }
-    if (!(input_mask & 0x100)) {
-        if ((g_wpn_aim_frame_params[(p->equip_wpn_id & 0xFFF) - 1].fire_end_frame & 0x7F) < p->anim_ctrl.b.b1) {
-            p->routine_pair = 0x100;
+    if (!(input_mask & WPN_BTN_AIM)) {
+        if ((g_wpn_aim_frame_params[(p->equip_wpn_id & WPN_ID_MASK) - 1].fire_end_frame & BIT_MASK_7) < p->anim_ctrl.b.b1) {
+            p->routine_pair = WPN_STATE_AIM_READY;
         }
     }
 }

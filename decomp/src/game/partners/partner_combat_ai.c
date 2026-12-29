@@ -1,5 +1,37 @@
 /* game/partners/partner_combat_ai.c (15 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define PARTNER_SUB_STATE_AIM_READY    0x0100
+#define PARTNER_SUB_STATE_FIRE_CHECK   0x0200
+#define PARTNER_SUB_STATE_HOLSTER      0x0300
+#define PARTNER_ANIM_DRAW_GUN          0x09000700
+#define PARTNER_ANIM_HOLSTER_GUN       0x09010F00
+#define PARTNER_ANIM_TRACK_TURN        0x09030F00
+#define PARTNER_ANIM_RECOIL_RECOVER    0x10000700
+#define PARTNER_ANIM_AIM_BASE_FLAGS    0x0700
+#define PARTNER_ANIM_STEP_NORMAL       0x0200
+#define PARTNER_ANIM_STEP_HOLSTER      0x10100
+#define PARTNER_COMBAT_FLAG_GUN_DRAWN  0x12
+#define PARTNER_COMBAT_FLAG_CLEAR_MASK 0xED
+#define PARTNER_AI_FLAG_CAN_FIRE       0x4000
+#define PARTNER_AI_FLAG_CLEAR_CAN_FIRE 0xBFFF
+#define PARTNER_ATTR_TARGET_DOWN       0x2000
+#define PARTNER_AIM_FLAG_LOW           0x2000
+#define PARTNER_AIM_FLAG_LOCKED_MASK   0xA000
+#define PARTNER_TURN_SPEED             0xD8
+#define PARTNER_TURN_TOLERANCE         0x10
+#define PARTNER_HOLD_AIM_FRAMES        30
+#define PARTNER_HOLSTER_COOLDOWN       30
+#define PARTNER_SHOT_COOLDOWN_INIT     6
+#define PARTNER_SHOT_COOLDOWN_RELOAD   13
+#define PARTNER_MUZZLE_OFS_X           0x8A
+#define PARTNER_MUZZLE_OFS_Y           0x267
+#define PARTNER_MUZZLE_OFS_Z           8
+#define PARTNER_ESP_MUZZLE_FLASH       0x030A0E00
+#define PARTNER_ESP_MUZZLE_SMOKE       0x01000E00
+#define PARTNER_WPN_HIT_FLAG           0x20000
 
 typedef enum PartnerGunDrawStep {
     PARTNER_DRAW_INIT = 0,
@@ -194,22 +226,22 @@ void partner_gun_noop_a(void) {
 void partner_gun_draw_weapon(PartnerDrawWork *partner, s32 anim_data, s32 skel_data) {
     switch (partner->u06.b.sub_step) {
     case PARTNER_DRAW_INIT:
-        partner->u1e8.anim_state = 0x09000700;
-        partner->combat_flags |= 0x12;
+        partner->u1e8.anim_state = PARTNER_ANIM_DRAW_GUN;
+        partner->combat_flags |= PARTNER_COMBAT_FLAG_GUN_DRAWN;
         partner->u06.b.sub_step = 1;
-        partner->shot_cooldown = 6;
-        partner->ai_flags |= 0x4000;
+        partner->shot_cooldown = PARTNER_SHOT_COOLDOWN_INIT;
+        partner->ai_flags |= PARTNER_AI_FLAG_CAN_FIRE;
         if (partner->water_depth != 0 && partner->water_depth < partner->foot_height) {
             wpn_spawn_water_splash_ring(partner);
         }
     case PARTNER_DRAW_ANIMATE:
         if (partner->target_actor != partner) {
-            actor_turn_toward_xz(partner, partner->target_actor->pos_x, partner->target_actor->pos_z, 0xD8);
+            actor_turn_toward_xz(partner, partner->target_actor->pos_x, partner->target_actor->pos_z, PARTNER_TURN_SPEED);
         }
-        partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200);
+        partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL);
         break;
     case PARTNER_DRAW_DONE:
-        partner->u06.sub_state_word = 0x100;
+        partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;
         partner->u1e8.b.anim_speed = 7;
         break;
     }
@@ -219,39 +251,39 @@ void partner_gun_check_target_alive(PartnerTargetCheckWork *partner) {
     PartnerTargetCheckWork *p = partner->target_actor;
 
     if (p->dead_flag == 0 && p->hp >= 0) {
-        if (!(p->attr_flags & 0x2000)) {
+        if (!(p->attr_flags & PARTNER_ATTR_TARGET_DOWN)) {
             if (--partner->shot_cooldown >= 0) {
-                partner->sub_state_word = 0x200;
+                partner->sub_state_word = PARTNER_SUB_STATE_FIRE_CHECK;
             } else {
-                partner->sub_state_word = 0x200;
-                partner->shot_cooldown = 13;
+                partner->sub_state_word = PARTNER_SUB_STATE_FIRE_CHECK;
+                partner->shot_cooldown = PARTNER_SHOT_COOLDOWN_RELOAD;
             }
             return;
         }
-        if ((partner->attr_flags & 1) && (partner->aim_flags & 0x2000)) {
+        if ((partner->attr_flags & 1) && (partner->aim_flags & PARTNER_AIM_FLAG_LOW)) {
             if (--partner->shot_cooldown >= 0) {
-                partner->sub_state_word = 0x200;
+                partner->sub_state_word = PARTNER_SUB_STATE_FIRE_CHECK;
             } else {
-                partner->sub_state_word = 0x200;
-                partner->shot_cooldown = 13;
+                partner->sub_state_word = PARTNER_SUB_STATE_FIRE_CHECK;
+                partner->shot_cooldown = PARTNER_SHOT_COOLDOWN_RELOAD;
             }
             return;
         }
-        if (p->hp < 0 || (p->attr_flags & 0x2000)) {
-            partner->sub_state_word = 0x300;
+        if (p->hp < 0 || (p->attr_flags & PARTNER_ATTR_TARGET_DOWN)) {
+            partner->sub_state_word = PARTNER_SUB_STATE_HOLSTER;
         }
     } else {
-        partner->sub_state_word = 0x300;
+        partner->sub_state_word = PARTNER_SUB_STATE_HOLSTER;
     }
 }
 
 void partner_gun_check_fire_angle(PartnerFireAngleWork *partner) {
-    if (!(partner->ai_flags & 0x4000)) {
-        partner->sub_state_word = 0x300;
+    if (!(partner->ai_flags & PARTNER_AI_FLAG_CAN_FIRE)) {
+        partner->sub_state_word = PARTNER_SUB_STATE_HOLSTER;
         return;
     }
-    if (!(partner->aim_flags & 0xA000) || (partner->anim_speed == 0)) {
-        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[partner->target_actor->actor_id - 0x10]](partner, partner->attr_flags);
+    if (!(partner->aim_flags & PARTNER_AIM_FLAG_LOCKED_MASK) || (partner->anim_speed == 0)) {
+        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[partner->target_actor->actor_id - EM_ID_ZOMBIE_COP]](partner, partner->attr_flags);
     }
 }
 
@@ -263,13 +295,13 @@ void partner_gun_hold_aim_wait(PartnerHoldAimWork *partner, s32 anim_data, s32 s
         s32 v;
         partner->u06.b.sub_step = 1;
         if (((u32)partner << 1) & 1U) { idx = anim_data; }
-        v = tbl.a[idx & 0xFFFF];
-        partner->hold_timer = 30;
-        partner->anim_state = (v << 24) + 0x700;
+        v = tbl.a[idx & HALFWORD_MASK];
+        partner->hold_timer = PARTNER_HOLD_AIM_FRAMES;
+        partner->anim_state = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
     }
-    skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200);
+    skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL);
     if (--partner->hold_timer == 0) {
-        partner->u06.sub_state_word = 0x300;
+        partner->u06.sub_state_word = PARTNER_SUB_STATE_HOLSTER;
     }
 }
 
@@ -288,29 +320,29 @@ void partner_gun_fire_shot(PartnerFireShotWork *partner, s32 anim_data, s32 skel
     if (partner->sub_state.b.b1 == 0) {
         saved = partner->actor_id;
         partner->sub_state.b.b1 = 1;
-        partner->anim_state = (arr[partner->aim_flags >> 13] << 24) + 0x700;
+        partner->anim_state = (arr[partner->aim_flags >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
         partner->actor_id = 1;
         wpn_update_aim_elevation(partner, partner->parts_ptr->aim_pivot_y, 3);
         partner->actor_id = saved;
         wpn_reset_hit_seq(partner, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[partner->actor_flags >> 29]]);
-        partner->ai_flags &= 0xBFFF;
+        partner->ai_flags &= PARTNER_AI_FLAG_CLEAR_CAN_FIRE;
         if (partner->water_depth != 0 && partner->water_depth < partner->foot_height) {
             wpn_spawn_water_splash_ring(partner);
         }
         p = &partner->parts_ptr->muzzle_part_mtx;
-        sv.vx = 0x8A;
-        sv.vy = 0x267;
-        sv.vz = 8;
-        esp_spawn_basic(0x030A0E00, 0, p, &sv);
-        g_esp_slot_pool[esp_spawn_basic(0x01000E00, 0, p, &sv)].render_layer = 1;
+        sv.vx = PARTNER_MUZZLE_OFS_X;
+        sv.vy = PARTNER_MUZZLE_OFS_Y;
+        sv.vz = PARTNER_MUZZLE_OFS_Z;
+        esp_spawn_basic(PARTNER_ESP_MUZZLE_FLASH, 0, p, &sv);
+        g_esp_slot_pool[esp_spawn_basic(PARTNER_ESP_MUZZLE_SMOKE, 0, p, &sv)].render_layer = 1;
     }
     idx = partner->actor_flags >> 29;
-    res = wpn_check_hit_enemies(partner, idx | 0x20000, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]]);
-    if (res != 0 && res != 0xFF) {
-        partner->ai_flags |= 0x4000;
+    res = wpn_check_hit_enemies(partner, idx | PARTNER_WPN_HIT_FLAG, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]]);
+    if (res != 0 && res != INVALID_IDX_U8) {
+        partner->ai_flags |= PARTNER_AI_FLAG_CAN_FIRE;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200) != 0) {
-        partner->sub_state.s = 0x100;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL) != 0) {
+        partner->sub_state.s = PARTNER_SUB_STATE_AIM_READY;
     }
 }
 
@@ -321,12 +353,12 @@ void partner_gun_noop_c(void) {
 void partner_gun_holster_weapon(PartnerHolsterWork *partner, s32 anim_data, s32 skel_data) {
     if (partner->state.b.sub_step == 0) {
         partner->state.b.sub_step = 1U;
-        partner->anim_state = 0x09010F00;
+        partner->anim_state = PARTNER_ANIM_HOLSTER_GUN;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x10100) != 0) {
-        partner->state.word = 0x01000000;
-        partner->holster_cooldown = 0x1E;
-        partner->combat_flags &= 0xED;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_HOLSTER) != 0) {
+        partner->state.word = RE2_RTN_MOVE_0;
+        partner->holster_cooldown = PARTNER_HOLSTER_COOLDOWN;
+        partner->combat_flags &= PARTNER_COMBAT_FLAG_CLEAR_MASK;
     }
 }
 
@@ -337,10 +369,10 @@ void partner_gun_noop_d(void) {
 void partner_gun_recoil_recover(PartnerHoldAimWork *partner, s32 anim_data, s32 skel_data) {
     if (partner->u06.b.sub_step == 0) {
         partner->u06.b.sub_step = 1U;
-        partner->anim_state = 0x10000700;
+        partner->anim_state = PARTNER_ANIM_RECOIL_RECOVER;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200) != 0) {
-        partner->u06.sub_state_word = 0x100;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL) != 0) {
+        partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;
     }
 }
 
@@ -356,13 +388,13 @@ void partner_gun_track_target_yaw(PartnerDrawWork *partner) {
     switch (sub_step) {
     case PARTNER_TRACK_INIT:
         partner->u06.b.sub_step = 1U;
-        partner->u1e8.anim_state = 0x09030F00;
+        partner->u1e8.anim_state = PARTNER_ANIM_TRACK_TURN;
 
     case PARTNER_TRACK_TURN:
         target = partner->target_actor;
-        actor_turn_toward_xz(partner, target->pos_x, target->pos_z, 0xD8);
-        if (actor_calc_turn_step_xz(partner, target->pos_x, target->pos_z, 0x10) == 0) {
-            partner->u06.sub_state_word = 0x100;
+        actor_turn_toward_xz(partner, target->pos_x, target->pos_z, PARTNER_TURN_SPEED);
+        if (actor_calc_turn_step_xz(partner, target->pos_x, target->pos_z, PARTNER_TURN_TOLERANCE) == 0) {
+            partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;
         }
         return;
     }

@@ -1,5 +1,65 @@
 /* game/world/event_actor_ctrl.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define EVTACT_PLAYER_ID_LIMIT_U   0x10U
+#define EVTACT_PLAYER_ID_LIMIT     0x10
+#define EVTACT_ZOMBIE_ID_RANGE_U   0x10U
+#define EVTACT_SPEED_TBL_PL_OFS    0x10
+#define EVTACT_SPEED_TBL_NPC_OFS   0x40
+
+#define EVTACT_ROUTE_LOCKED_FLAG   0x1000
+#define EVTACT_ROUTE_INIT_FLAG     0x4000
+#define EVTACT_ROUTE_INIT_MASK     0x5000
+
+#define EVTACT_CTRL_IK_LEFT        0x0001
+#define EVTACT_CTRL_IK_RIGHT       0x0002
+#define EVTACT_CTRL_LOOP           0x0004
+#define EVTACT_CTRL_DOUBLE_STEP    0x0008
+#define EVTACT_CTRL_HALF_RATE      0x0010
+#define EVTACT_CTRL_HALF_PHASE     0x0020
+#define EVTACT_CTRL_NO_BLEND       0x0040
+#define EVTACT_CTRL_MIRROR         0x0080
+#define EVTACT_CTRL_INIT_ROOTMOT   0x0100
+#define EVTACT_CTRL_FLG_LO_OFFS    0x269
+
+#define EVTACT_ANIM_BLEND_INIT     0x0700
+#define EVTACT_ANIM_LIMP_BACK_CTRL 0x01000700
+#define EVTACT_ANIM_BURN_CTRL      0x0D000F00
+#define EVTACT_SKEL_STEP_DEFAULT   0x0200
+#define EVTACT_SKEL_STEP_BURN      0x0100
+#define EVTACT_SCA_STAIRS_FLAG     0x0010
+#define EVTACT_STAIR_TRIGGER_DIST  0x01C2
+
+#define EVTACT_BURN_POS_Y_STEP     50
+#define EVTACT_BURN_SPARK_MIN_FRM  0x29
+#define EVTACT_BURN_SPARK_MAX_FRM  0x63
+#define EVTACT_BURN_BLAST_MIN_FRM  0x64
+#define EVTACT_BURN_BLAST_MAX_FRM  0x69
+#define EVTACT_BURN_ESP_SPARK_BASE 0x0400
+#define EVTACT_BURN_ESP_BLAST_A    0x1000
+#define EVTACT_BURN_ESP_BLAST_B    0x1400
+#define EVTACT_BURN_SHADE_LVL_BODY 0x40
+#define EVTACT_BURN_SHADE_LVL_ROOT 0x80
+#define EVTACT_BURN_SHADE_RGB_BODY 0x202030
+#define EVTACT_BURN_SHADE_RGB_ROOT 0x101030
+
+#define EVTACT_TURN_POINT_TOL      0x15E
+#define EVTACT_ARRIVE_DIST_TOL     100
+#define EVTACT_KF_FOOTSTEP_BIT     0x4000
+#define EVTACT_KF_RIGHT_FOOT_BIT   0x2000
+
+typedef enum EvtActRoutine1 {
+    EVTACT_RTN_WALK       = 4,
+    EVTACT_RTN_RUN        = 5,
+    EVTACT_RTN_IDLE       = 6,
+    EVTACT_RTN_WALK_BACK  = 7,
+    EVTACT_RTN_LIMP_BACK  = 8,
+    EVTACT_RTN_TURN_POINT = 9,
+    EVTACT_RTN_WALK_AVOID = 18,
+    EVTACT_RTN_TURN_ANGLE = 21
+} EvtActRoutine1;
 
 typedef enum EvtActWaypointStep {
     EVTACT_WP_INIT = 0,
@@ -356,11 +416,11 @@ void evtact_dispatch_action(EvtActDispatchWork *actor, s32 anim_tbl, s32 anim_da
     s32 cur_anim_tbl = anim_tbl;
     s32 cur_anim_data = anim_data;
 
-    if (actor->actor_id < 0x10U) {
-        if (!(actor->route_flg & 0x4000)) {
-            actor->route_flg |= 0x5000;
+    if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT_U) {
+        if (!(actor->route_flg & EVTACT_ROUTE_INIT_FLAG)) {
+            actor->route_flg |= EVTACT_ROUTE_INIT_MASK;
         }
-        if (!(actor->route_flg & 0x1000)) {
+        if (!(actor->route_flg & EVTACT_ROUTE_LOCKED_FLAG)) {
             s32 z;
             goal_pos[0] = actor->goal_x;
             z = actor->goal_z;
@@ -369,22 +429,22 @@ void evtact_dispatch_action(EvtActDispatchWork *actor, s32 anim_tbl, s32 anim_da
             blk_path_update_enemy_route(actor, goal_pos, 0, 0);
         }
     }
-    if ((u32)(actor->actor_id - 0x10) < 0x10U) {
+    if ((u32)(actor->actor_id - EM_ID_ZOMBIE_COP) < EVTACT_ZOMBIE_ID_RANGE_U) {
         cur_anim_tbl = actor->ext_anim_tbl;
         cur_anim_data = actor->ext_anim_data;
     }
-    if (actor->ctrl_flg & 0x10) {
-        if (actor->ctrl_flg & 0x20) {
+    if (actor->ctrl_flg & EVTACT_CTRL_HALF_RATE) {
+        if (actor->ctrl_flg & EVTACT_CTRL_HALF_PHASE) {
             goto skip_call;
         }
     }
     k_evtact_action_handler_table[actor->routine_1](actor, cur_anim_tbl, cur_anim_data);
 skip_call:
-    actor->ctrl_flg ^= 0x20;
-    if (actor->ctrl_flg & 1) {
+    actor->ctrl_flg ^= EVTACT_CTRL_HALF_PHASE;
+    if (actor->ctrl_flg & EVTACT_CTRL_IK_LEFT) {
         actor_pin_foot_ik_anchor(actor, 0, 0);
     }
-    if (actor->ctrl_flg & 2) {
+    if (actor->ctrl_flg & EVTACT_CTRL_IK_RIGHT) {
         actor_pin_foot_ik_anchor(actor, 0, 1);
     }
 }
@@ -411,31 +471,31 @@ void evtact_walk_to_waypoint(EvtActWalkWork *actor) {
 
     switch (actor->routine_2) {
     case EVTACT_WP_INIT:
-        if (actor->actor_id < 16) {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id + 16].spd_fwd;
+        if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT) {
+            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_fwd;
         } else {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id - 64].spd_fwd;
+            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
         }
         actor->spd_z = 0;
         {
             s32 v = s.a[0];
-            actor->routine_2 = 1;
-            actor->anim_ctrl = (v << 24) + 0x700;
+            actor->routine_2 = EVTACT_WP_TURN;
+            actor->anim_ctrl = (v << 24) + EVTACT_ANIM_BLEND_INIT;
         }
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
-            actor->routine_2 = 2;
+            actor->routine_2 = EVTACT_WP_MOVE;
         }
         break;
     case EVTACT_WP_MOVE:
         col_em_check_climb_drop(actor);
         if (evtact_move_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 4;
-                actor->routine_2 = 2;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_WP_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_WALK;
+                actor->routine_2 = EVTACT_WP_MOVE;
             }
         }
         break;
@@ -449,28 +509,28 @@ void evtact_run_to_waypoint(EvtActRunWork *actor) {
 
     switch (state) {
     case EVTACT_WP_INIT:
-        if (actor->actor_id < 0x10) {
-            actor->spd_x = k_evtact_run_speed_table[actor->actor_id + 0x10].a;
+        if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT) {
+            actor->spd_x = k_evtact_run_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].a;
         } else {
-            actor->spd_x = k_evtact_run_speed_table[actor->actor_id - 0x40].a;
+            actor->spd_x = k_evtact_run_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].a;
         }
         actor->spd_z = 0;
-        actor->anim_ctrl = (walk_ids.a[0] << 24) + 0x700;
-        actor->routine_2 = 1;
+        actor->anim_ctrl = (walk_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
-            actor->anim_ctrl = (run_ids.a[0] << 24) + 0x700;
-            actor->routine_2 = 2;
+            actor->anim_ctrl = (run_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+            actor->routine_2 = EVTACT_WP_MOVE;
         }
         break;
     case EVTACT_WP_MOVE:
         col_em_check_climb_drop(actor);
         if (evtact_move_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 5;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_WP_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_RUN;
                 actor->routine_2 = state;
             }
         }
@@ -483,10 +543,10 @@ void evtact_loop_idle_anim(EvtActIdleWork *actor) {
 
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        actor->anim_ctrl = (idle_ids.v[0] << 24) + 0x700;
-        actor->routine_2 = 1;
+        actor->anim_ctrl = (idle_ids.v[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
-        skelanim_step_euler_keyframe(actor, actor->anim_tbl, actor->anim_data, 0x200);
+        skelanim_step_euler_keyframe(actor, actor->anim_tbl, actor->anim_data, EVTACT_SKEL_STEP_DEFAULT);
         break;
     }
 }
@@ -494,22 +554,22 @@ void evtact_loop_idle_anim(EvtActIdleWork *actor) {
 void evtact_walk_back_to_waypoint(EvtActWalkBackWork *actor, s32 anim_tbl, s32 anim_data) {
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        if (actor->actor_id < 0x10U) {
-            actor->spd_x = -k_evtact_walk_back_speed_table[actor->actor_id + 0x10].spd_val;
+        if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT_U) {
+            actor->spd_x = -k_evtact_walk_back_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_val;
         } else {
-            actor->spd_x = -k_evtact_walk_back_speed_table[actor->actor_id - 0x40].spd_val;
+            actor->spd_x = -k_evtact_walk_back_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_val;
         }
-        actor->anim_ctrl = 0x700;
+        actor->anim_ctrl = EVTACT_ANIM_BLEND_INIT;
         actor->spd_z = 0;
-        actor->routine_2 = 1;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
         if (evtact_move_toward_point(actor, anim_tbl, anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 7;
-                actor->routine_2 = 2;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_ANIM_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_WALK_BACK;
+                actor->routine_2 = EVTACT_ANIM_DONE;
             }
         }
         return;
@@ -519,24 +579,24 @@ void evtact_walk_back_to_waypoint(EvtActWalkBackWork *actor, s32 anim_tbl, s32 a
 void evtact_limp_back_to_waypoint(EvtActLimpBackWork *actor, s32 anim_tbl, s32 anim_data) {
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        if (actor->actor_id < 0x10U) {
-            actor->spd_x = -k_evtact_limp_back_speed_table[actor->actor_id + 0x10].spd_val;
-            actor->spd_y = (-k_evtact_limp_back_speed_table[actor->actor_id + 0x10].spd_val) >> 16;
+        if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT_U) {
+            actor->spd_x = -k_evtact_limp_back_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_val;
+            actor->spd_y = (-k_evtact_limp_back_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_val) >> 16;
         } else {
-            actor->spd_x = -k_evtact_limp_back_speed_table[actor->actor_id - 0x40].spd_val;
-            actor->spd_y = (-k_evtact_limp_back_speed_table[actor->actor_id - 0x40].spd_val) >> 16;
+            actor->spd_x = -k_evtact_limp_back_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_val;
+            actor->spd_y = (-k_evtact_limp_back_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_val) >> 16;
         }
-        actor->anim_ctrl = 0x01000700;
+        actor->anim_ctrl = EVTACT_ANIM_LIMP_BACK_CTRL;
         actor->spd_z = 0;
-        actor->routine_2 = 1;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
         if (evtact_move_toward_point(actor, anim_tbl, anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 8;
-                actor->routine_2 = 2;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_ANIM_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_LIMP_BACK;
+                actor->routine_2 = EVTACT_ANIM_DONE;
             }
         }
         return;
@@ -547,16 +607,16 @@ void evtact_turn_to_waypoint(EvtActTurnWork *actor) {
     EvtWalkAnimIds s = k_evtact_walk_anim_ids;
     switch (actor->routine_2) {
     case EVTACT_WP_INIT:
-        actor->anim_ctrl = (s.a[0] << 24) + 0x700;
-        actor->routine_2 = 1;
+        actor->anim_ctrl = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 9;
-                actor->routine_2 = 2;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_WP_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_TURN_POINT;
+                actor->routine_2 = EVTACT_WP_MOVE;
             }
         }
         break;
@@ -601,27 +661,27 @@ void evtact_walk_avoid_obstacle(EvtActAvoidWalkWork *actor) {
 
     switch (st) {
     case EVTACT_WP_INIT:
-        if (actor->actor_id < 0x10U) {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id + 0x10].spd_fwd;
+        if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT_U) {
+            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_fwd;
         } else {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id - 0x40].spd_fwd;
+            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
         }
         actor->spd_z = 0;
-        actor->anim_ctrl = (s.a[0] << 24) + 0x700;
-        actor->routine_2 = 1;
+        actor->anim_ctrl = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
-            actor->routine_2 = 2;
+            actor->routine_2 = EVTACT_WP_MOVE;
         }
         break;
     case EVTACT_WP_MOVE:
-        if ((!(actor->sca_flg & 0x10) || sca_trigger_stairs(actor, 0x1C2, g_sca_last_hit_col_ptr) == 0) &&
+        if ((!(actor->sca_flg & EVTACT_SCA_STAIRS_FLAG) || sca_trigger_stairs(actor, EVTACT_STAIR_TRIGGER_DIST, g_sca_last_hit_col_ptr) == 0) &&
             evtact_move_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 0x12;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_WP_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_WALK_AVOID;
                 actor->routine_2 = st;
             }
         }
@@ -643,17 +703,17 @@ void evtact_turn_to_angle(EvtActAngleWork *actor) {
     switch (actor->routine_2) {
     case EVTACT_WP_INIT: {
         s32 v = tbl.a[0];
-        actor->routine_2 = 1;
-        actor->anim_ctrl = (v << 24) + 0x700;
+        actor->routine_2 = EVTACT_WP_TURN;
+        actor->anim_ctrl = (v << 24) + EVTACT_ANIM_BLEND_INIT;
     }
     case EVTACT_WP_TURN:
         if (evtact_rotate_toward_yaw(actor, actor->anim_tbl, actor->anim_data) != 0) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = 6;
-            actor->routine_2 = 0;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_1 = 0x15;
-                actor->routine_2 = 2;
+            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_2 = EVTACT_WP_INIT;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_1 = EVTACT_RTN_TURN_ANGLE;
+                actor->routine_2 = EVTACT_WP_MOVE;
             }
         }
         break;
@@ -679,57 +739,57 @@ void evtact_burn_explode_seq(EvtActBurnWork *actor) {
 
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        actor->anim_ctrl.w = 0x0D000F00;
-        actor->yaw_offset = 0x800;
-        actor->routine_2 = 1;
+        actor->anim_ctrl.w = EVTACT_ANIM_BURN_CTRL;
+        actor->yaw_offset = ANGLE_180;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
         actor->rise_cnt = 6;
         actor->fall_cnt = 6;
         actor->fx_flg |= 1;
     case EVTACT_ANIM_ACTIVE:
         if (actor->rise_cnt != 0) {
             actor->rise_cnt--;
-            actor->pos_y += 50;
+            actor->pos_y += EVTACT_BURN_POS_Y_STEP;
         }
         if (actor->rise_cnt == 0 && actor->fall_cnt != 0) {
             actor->fall_cnt--;
-            actor->pos_y -= 50;
+            actor->pos_y -= EVTACT_BURN_POS_Y_STEP;
         }
         actor->rot_y += actor->yaw_offset;
         actor_apply_grapple_offset(actor, actor->sec_anim_tbl, actor->sec_anim_data, 0);
         actor->rot_y -= actor->yaw_offset;
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, actor->sec_anim_tbl, actor->sec_anim_data, 0x100);
+        actor->routine_2 += skelanim_step_euler_keyframe(actor, actor->sec_anim_tbl, actor->sec_anim_data, EVTACT_SKEL_STEP_BURN);
         v = actor->anim_ctrl.b.b1;
-        if (v >= 0x29 && v < 0x63 && (v & 1) == 0) {
+        if (v >= EVTACT_BURN_SPARK_MIN_FRM && v < EVTACT_BURN_SPARK_MAX_FRM && (v & 1) == 0) {
             EvtBurnPartWork *p = actor->parts;
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
-            esp_spawn_basic((actor_rand_u8() << 3) + 0x400, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
+            esp_spawn_basic((actor_rand_u8() << 3) + EVTACT_BURN_ESP_SPARK_BASE, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
         }
-        if (actor->anim_ctrl.b.b1 >= 0x64 && actor->anim_ctrl.b.b1 < 0x69) {
+        if (actor->anim_ctrl.b.b1 >= EVTACT_BURN_BLAST_MIN_FRM && actor->anim_ctrl.b.b1 < EVTACT_BURN_BLAST_MAX_FRM) {
             EvtBurnPartWork *q;
             {
                 EvtBurnPartWork *p = actor->parts;
                 sv.vx = 0;
                 sv.vy = 0;
                 sv.vz = 0;
-                esp_spawn_basic(0x1000, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
+                esp_spawn_basic(EVTACT_BURN_ESP_BLAST_A, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
             }
             {
                 EvtBurnPartWork *p = actor->parts;
                 sv.vx = 0;
                 sv.vy = 0;
                 sv.vz = 0;
-                esp_spawn_basic(0x1400, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
+                esp_spawn_basic(EVTACT_BURN_ESP_BLAST_B, actor_rand_u8() << 4, &p[8].world_mat_ref, &sv);
             }
             q = &actor->parts[8];
-            actor->parts[8].be_flg |= 0x80;
-            q->shade_lvl = 0x40;
-            q->shade_rgb = 0x202030;
+            actor->parts[8].be_flg |= BE_FLAG_HIT_LOCK;
+            q->shade_lvl = EVTACT_BURN_SHADE_LVL_BODY;
+            q->shade_rgb = EVTACT_BURN_SHADE_RGB_BODY;
             q = &actor->parts[0];
-            q->shade_lvl = 0x80;
-            q->shade_rgb = 0x101030;
-            q->be_flg |= 0x80;
+            q->shade_lvl = EVTACT_BURN_SHADE_LVL_ROOT;
+            q->shade_rgb = EVTACT_BURN_SHADE_RGB_ROOT;
+            q->be_flg |= BE_FLAG_HIT_LOCK;
         }
         break;
     case EVTACT_ANIM_DONE:
@@ -740,27 +800,27 @@ void evtact_burn_explode_seq(EvtActBurnWork *actor) {
 void evtact_step_anim(EvtActStepAnimWork *actor, s32 anim_tbl, s32 anim_data) {
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        actor->routine_2 = 1;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
         actor->blend_flg = 7;
-        if (actor->ctrl_flg & 0x40) {
+        if (actor->ctrl_flg & EVTACT_CTRL_NO_BLEND) {
             actor->blend_flg = 0;
         }
     case EVTACT_ANIM_ACTIVE:
-        if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, ((((u8 *)actor)[0x269] >> 7) << 16) | 0x200) != 0) {
-            actor->routine_2 = 2;
-            if (actor->ctrl_flg & 4) {
-                actor->routine_2 = 1;
+        if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+            actor->routine_2 = EVTACT_ANIM_DONE;
+            if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                actor->routine_2 = EVTACT_ANIM_ACTIVE;
             }
             actor->rot_y += actor->end_yaw_delta;
         } else {
             u16 flg = actor->ctrl_flg;
-            if (flg & 8) {
-                u32 m = flg & 0x80;
+            if (flg & EVTACT_CTRL_DOUBLE_STEP) {
+                u32 m = flg & EVTACT_CTRL_MIRROR;
                 s32 b = (m != 0);
-                if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, (b << 16) | 0x200) != 0) {
-                    actor->routine_2 = 2;
-                    if (actor->ctrl_flg & 4) {
-                        actor->routine_2 = 1;
+                if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, (b << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+                    actor->routine_2 = EVTACT_ANIM_DONE;
+                    if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                        actor->routine_2 = EVTACT_ANIM_ACTIVE;
                     }
                     actor->rot_y += actor->end_yaw_delta;
                 }
@@ -774,15 +834,15 @@ void evtact_step_anim(EvtActStepAnimWork *actor, s32 anim_tbl, s32 anim_data) {
 }
 
 u8 evtact_turn_toward_point(EvtActTurnPointWork *actor, s32 anim_tbl, s32 anim_data) {
-    if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, 0x15E) != 0) {
+    if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, EVTACT_TURN_POINT_TOL) != 0) {
         s32 flags;
         actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, actor->turn_step);
         flags = *actor->keyframe_flg_ptr;
-        if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, actor);
+        if (flags & EVTACT_KF_FOOTSTEP_BIT) {
+            sndmgr_play_footstep_sfx(0, (((u32)(flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.footstep_snd_flg |= 2;
         }
-        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, 0x200);
+        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, EVTACT_SKEL_STEP_DEFAULT);
         return 0;
     }
     return 1;
@@ -796,34 +856,34 @@ u8 evtact_move_toward_point(EvtActMovePointWork *actor, s32 anim_tbl, s32 anim_d
     actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, (s16)((1 - ((actor->spd_x >> 15) * 2)) * actor->turn_step));
     actor_apply_local_vel_xz(actor, 0);
     flags = *actor->keyframe_flg_ptr;
-    if (flags & 0x4000) {
-        if (actor->routine_1 == 5) {
-            sndmgr_play_footstep_sfx(1, (((flags & 0x2000) >> 13) * 3) + 4, actor);
+    if (flags & EVTACT_KF_FOOTSTEP_BIT) {
+        if (actor->routine_1 == EVTACT_RTN_RUN) {
+            sndmgr_play_footstep_sfx(1, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.footstep_snd_flg |= 4;
         } else {
-            sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, actor);
+            sndmgr_play_footstep_sfx(0, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.footstep_snd_flg |= 2;
         }
     }
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, 0x200);
+    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, EVTACT_SKEL_STEP_DEFAULT);
     dx = actor->pos_x - actor->dest_x;
     dz = actor->pos_z - actor->dest_z;
-    return gte_sqrt_u32(dx * dx + dz * dz) < 100;
+    return gte_sqrt_u32(dx * dx + dz * dz) < EVTACT_ARRIVE_DIST_TOL;
 }
 
 u8 evtact_rotate_toward_yaw(EvtActRotateYawWork *actor, s32 anim_tbl, s32 anim_data) {
     s32 flags;
 
-    if (actor_calc_turn_step_yaw(actor, actor->dest_x, 0x80) == 0) {
+    if (actor_calc_turn_step_yaw(actor, actor->dest_x, ANGLE_11_25) == 0) {
         return 1;
     }
     actor_turn_toward_yaw(actor, actor->dest_x, actor->dest_z);
     flags = *actor->keyframe_flg_ptr;
-    if (flags & 0x4000) {
-        sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 0xD) * 3) + 4, actor);
+    if (flags & EVTACT_KF_FOOTSTEP_BIT) {
+        sndmgr_play_footstep_sfx(0, (((u32)(flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
         g_game_state.footstep_snd_flg |= 2;
     }
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, 0x200);
+    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, EVTACT_SKEL_STEP_DEFAULT);
     return 0;
 }
 
@@ -832,27 +892,27 @@ void evtact_step_rootmot_anim(EvtActRootmotWork *actor, s32 anim_tbl, s32 anim_d
     u32 f;
     switch (actor->routine_2) {
     case EVTACT_ANIM_INIT:
-        actor->routine_2 = 1;
+        actor->routine_2 = EVTACT_ANIM_ACTIVE;
         actor->blend_flg = 7;
-        if (actor->ctrl_flg.h & 0x40) {
+        if (actor->ctrl_flg.h & EVTACT_CTRL_NO_BLEND) {
             actor->blend_flg = 0;
         }
         f = actor->ctrl_flg.h;
-        if (f & 0x100) {
-            u32 x = f & 0x80;
+        if (f & EVTACT_CTRL_INIT_ROOTMOT) {
+            u32 x = f & EVTACT_CTRL_MIRROR;
             actor_extract_anim_root_delta(actor, anim_tbl, anim_data, x != 0);
         }
     case EVTACT_ANIM_ACTIVE:
         flags = *actor->keyframe_flg_ptr;
-        if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, actor);
+        if (flags & EVTACT_KF_FOOTSTEP_BIT) {
+            sndmgr_play_footstep_sfx(0, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.footstep_snd_flg |= 2;
         }
         actor_extract_anim_root_delta(actor, anim_tbl, anim_data, actor->ctrl_flg.b.lo >> 7);
-        if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, ((actor->ctrl_flg.b.lo >> 7) << 16) | 0x200) != 0) {
-            actor->routine_2 = 2;
-            if (actor->ctrl_flg.h & 4) {
-                actor->routine_2 = 1;
+        if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, ((actor->ctrl_flg.b.lo >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+            actor->routine_2 = EVTACT_ANIM_DONE;
+            if (actor->ctrl_flg.h & EVTACT_CTRL_LOOP) {
+                actor->routine_2 = EVTACT_ANIM_ACTIVE;
             }
             actor->rot_y += actor->end_yaw_delta;
             actor_apply_local_vel_yz(actor, 0, 0);
@@ -860,13 +920,13 @@ void evtact_step_rootmot_anim(EvtActRootmotWork *actor, s32 anim_tbl, s32 anim_d
         }
         actor_apply_local_vel_yz(actor, 0, 0);
         f = actor->ctrl_flg.h;
-        if (f & 8) {
-            u32 x = f & 0x80;
+        if (f & EVTACT_CTRL_DOUBLE_STEP) {
+            u32 x = f & EVTACT_CTRL_MIRROR;
             u32 b = (x != 0);
-            if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, (b << 16) | 0x200) != 0) {
-                actor->routine_2 = 2;
-                if (actor->ctrl_flg.h & 4) {
-                    actor->routine_2 = 1;
+            if (skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, (b << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+                actor->routine_2 = EVTACT_ANIM_DONE;
+                if (actor->ctrl_flg.h & EVTACT_CTRL_LOOP) {
+                    actor->routine_2 = EVTACT_ANIM_ACTIVE;
                 }
                 actor->rot_y += actor->end_yaw_delta;
             }

@@ -1,5 +1,11 @@
 /* game/sys/bgm_seq_ctrl.c (11 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define BGMSEQ_MAX_TRACKS     4
+#define BGMSEQ_TRACK_VOL_MAX  0x7F
+#define BGMSEQ_VOL_SHIFT      7
+#define BGMSEQ_FADE_SHIFT     4
 
 typedef struct {
     s16 vol_left;
@@ -71,7 +77,7 @@ void bgmseq_start_or_toggle(s16 slot_idx, u8 play_mode, s32 reserved, s16 start_
             if (start_muted != 0) {
                 g_bgmseq_slots[slot_idx].track_vols[i] = 0;
             } else {
-                g_bgmseq_slots[slot_idx].track_vols[i] = 0x7F;
+                g_bgmseq_slots[slot_idx].track_vols[i] = BGMSEQ_TRACK_VOL_MAX;
             }
         }
         bgmseq_apply_track_volumes(slot_idx);
@@ -206,8 +212,8 @@ void bgmseq_set_slot_volume(s16 slot_idx, s16 vol_left, s16 vol_right) {
 }
 
 void bgmseq_set_master_volume(s16 master_vol) {
-    sndMasterVolume(((s32) (g_snd_se_master_vol * master_vol) >> 7) & 0xFF, 0, 0, 1);
-    sndMasterVolume(((s32) (g_snd_bgm_master_vol * master_vol) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32) (g_snd_se_master_vol * master_vol) >> BGMSEQ_VOL_SHIFT) & BYTE_MASK, 0, 0, 1);
+    sndMasterVolume(((s32) (g_snd_bgm_master_vol * master_vol) >> BGMSEQ_VOL_SHIFT) & BYTE_MASK, 0, 1, 0);
 }
 
 u8 bgmseq_is_slot_playing(s16 slot_idx) {

@@ -11,6 +11,27 @@ typedef double f64;
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
+#include "re2_constants.h"
+
+#define GATLING_ANIM_SPINUP      0x0A000700
+#define GATLING_ANIM_FIRE_LOOP   0x0B000700
+#define GATLING_ANIM_WIND_DOWN   0x0D000700
+#define PL_ACTION_FIRING         0x4000
+#define WPN_ID_MASK              0xFFF
+#define SFX_GATLING_FIRE_START   0x010B0001
+#define SFX_GATLING_WIND_DOWN    0x010C0001
+#define SFX_WPN_DRY_FIRE         0x01010001
+#define GATLING_RUMBLE_DURATION  0xF
+#define GATLING_ANIM_STEP_SPEED  0x200
+#define PL_INPUT_AIM             0x100
+#define PL_INPUT_FIRE            0x40
+#define PL_INPUT_TURN_LEFT       8
+#define PL_INPUT_TURN_RIGHT      2
+#define PL_WPN_STATE_AIM_IDLE    0x100
+#define PL_WPN_STATE_REFIRE      0x201
+#define PL_WPN_STATE_LOWER       0x300
+#define PL_WPN_STATE_RELOAD      0x400
+#define GATLING_TURN_SPEED       8
 
 typedef struct {
     u8 pad00[6];
@@ -99,36 +120,36 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
 
     switch (player->state.b.b7) {
     case GATLING_FIRE_START:
-        player->anim_seq.w = 0x0A000700;
-        player->action_flags |= 0x4000;
-        k_wpn_fire_fx_handler_table[(player->equipped_weapon & 0xFFF) - 1](player);
-        wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->equipped_weapon & 0xFFF][k_wpn_aim_pitch_to_cone_idx[mode]]);
-        player->state.b.b7 = 1;
-        sndmgr_queue_sfx_3d(0x010B0001, &player->pos_x);
-        pad_rumble_add_ramp(0xF, 0, k_wpn_fire_rumble_params[(player->equipped_weapon & 0xFFF) - 2].strength, 0);
+        player->anim_seq.w = GATLING_ANIM_SPINUP;
+        player->action_flags |= PL_ACTION_FIRING;
+        k_wpn_fire_fx_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1](player);
+        wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->equipped_weapon & WPN_ID_MASK][k_wpn_aim_pitch_to_cone_idx[mode]]);
+        player->state.b.b7 = GATLING_FIRE_SPINUP;
+        sndmgr_queue_sfx_3d(SFX_GATLING_FIRE_START, &player->pos_x);
+        pad_rumble_add_ramp(GATLING_RUMBLE_DURATION, 0, k_wpn_fire_rumble_params[(player->equipped_weapon & WPN_ID_MASK) - 2].strength, 0);
     case GATLING_FIRE_SPINUP:
         wpn_trigger_gatling_spin(player);
-        if (skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200) != 0) {
-            player->anim_seq.w = 0x0B000700;
-            player->state.b.b7 = 2;
+        if (skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED) != 0) {
+            player->anim_seq.w = GATLING_ANIM_FIRE_LOOP;
+            player->state.b.b7 = GATLING_FIRE_LOOP;
         }
         break;
     case GATLING_FIRE_LOOP:
         wpn_trigger_gatling_spin(player);
         g_game_state.weapon_fire_flags |= 1;
         {
-            s32 w = player->equipped_weapon & 0xFFF;
-            wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & 0xFF), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & 0xFF]]);
+            s32 w = player->equipped_weapon & WPN_ID_MASK;
+            wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & BYTE_MASK]]);
         }
-        skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200);
-        k_wpn_fire_end_handler_table[(player->equipped_weapon & 0xFFF) - 1](player);
-        if (!(input_bits & 0x100)) {
-            player->state.h = 0x300;
-            sndmgr_queue_sfx_3d(0x010C0001, &player->pos_x);
+        skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED);
+        k_wpn_fire_end_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1](player);
+        if (!(input_bits & PL_INPUT_AIM)) {
+            player->state.h = PL_WPN_STATE_LOWER;
+            sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);
             return;
         }
-        if (!(input_bits & 0x40)) {
-            player->state.b.b7 = 3;
+        if (!(input_bits & PL_INPUT_FIRE)) {
+            player->state.b.b7 = GATLING_FIRE_WIND_DOWN_INIT;
             return;
         }
         if (player->water_surface_y != 0 && player->water_surface_y < player->pos_y && !(player->anim_seq.b.b1 & 3)) {
@@ -136,36 +157,36 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
         }
         break;
     case GATLING_FIRE_WIND_DOWN_INIT:
-        player->anim_seq.w = 0x0D000700;
-        player->state.b.b7 = 4;
+        player->anim_seq.w = GATLING_ANIM_WIND_DOWN;
+        player->state.b.b7 = GATLING_FIRE_WIND_DOWN;
         player->fire_timer = 0;
-        sndmgr_queue_sfx_3d(0x010C0001, &player->pos_x);
+        sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);
     case GATLING_FIRE_WIND_DOWN:
-        player->state.b.b7 += skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200);
-        if (input_bits & 0x40) {
-            if (statmenu_has_weapon_ammo(player->equipped_weapon & 0xFFF) != 0) {
-                player->state.h = 0x201;
+        player->state.b.b7 += skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED);
+        if (input_bits & PL_INPUT_FIRE) {
+            if (statmenu_has_weapon_ammo(player->equipped_weapon & WPN_ID_MASK) != 0) {
+                player->state.h = PL_WPN_STATE_REFIRE;
                 return;
             }
-            if (g_game_state.pad_trig & 0x40) {
+            if (g_game_state.pad_trig & PL_INPUT_FIRE) {
                 if (statmenu_can_reload_equipped() != 0) {
-                    player->state.h = 0x400;
+                    player->state.h = PL_WPN_STATE_RELOAD;
                 } else {
-                    sndmgr_queue_sfx_3d(0x01010001, &player->pos_x);
+                    sndmgr_queue_sfx_3d(SFX_WPN_DRY_FIRE, &player->pos_x);
                 }
             }
         }
         break;
     case GATLING_FIRE_DONE:
-        player->state.h = 0x100;
+        player->state.h = PL_WPN_STATE_AIM_IDLE;
         break;
     }
 
     stick_x = g_game_state.stick_x;
-    if ((input_bits & 8) || stick_x < k_analog_stick_deadzone_neg_x) {
-        player->yaw -= 8;
+    if ((input_bits & PL_INPUT_TURN_LEFT) || stick_x < k_analog_stick_deadzone_neg_x) {
+        player->yaw -= GATLING_TURN_SPEED;
     }
-    if ((input_bits & 2) || k_analog_stick_deadzone_pos_x < stick_x) {
-        player->yaw += 8;
+    if ((input_bits & PL_INPUT_TURN_RIGHT) || k_analog_stick_deadzone_pos_x < stick_x) {
+        player->yaw += GATLING_TURN_SPEED;
     }
 }

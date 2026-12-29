@@ -1,5 +1,87 @@
 /* game/sys/game_main_loop.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+/* Engine flags (g_game_state.engine_flags) */
+#define ENG_FLAG_DEMO_WAIT_EXIT    0x00000002
+#define ENG_FLAG_GAME_OVER         0x00000004
+#define ENG_FLAG_COUNT_UP_TIMER    0x00000008
+#define ENG_FLAG_NO_SAVE_BONUS     0x00000080
+#define ENG_FLAG_MAP_RETURN        0x00000400
+#define ENG_FLAG_DEMO_MODE         0x00002000
+#define ENG_FLAG_TRANSITION_BUSY   0x00004000
+#define ENG_FLAG_ROOM_TRANS_REQ    0x00010000
+#define ENG_FLAG_SCENARIO_CLEAR    0x00020000
+#define ENG_FLAG_NO_SAVE_MASK      0x00020080
+#define ENG_FLAG_SUBSCREEN_MAP     0x00040000
+#define ENG_FLAG_NO_BG_MASKS       0x00100000
+#define ENG_FLAG_ENDING_CHAIN      0x00200000
+#define ENG_FLAG_DOOR_WAIT         0x02000000
+#define ENG_FLAG_EVENT_GAMEOVER    0x04000000
+#define ENG_FLAG_MENU_BLOCK_MASK   0x04000200
+#define ENG_FLAG_PAUSE_MENU_REQ    0x08000000
+#define ENG_FLAG_MAIN_LOOP_RUN     0x40000000
+
+/* System flags (g_game_state.system_flags) */
+#define SYS_FLAG_MENU_LOCKED       0x00000010
+#define SYS_FLAG_MENU_PENDING      0x00000040
+#define SYS_FLAG_CAM_LOCKED        0x00000100
+#define SYS_FLAG_OPEN_MENU_REQ     0x00008000
+#define SYS_FLAG_MIRROR_ROOM       0x00010000
+#define SYS_FLAG_POST_TRANS_CLR    0x00400000
+#define SYS_FLAG_LOGIC_SKIP        0x01000000
+#define SYS_FLAG_TIMER_ACTIVE      0x08000000
+#define SYS_FLAG_EASY_OR_SPECIAL   0x40000000
+
+/* Status flags (g_game_state.status_flags) */
+#define STATUS_FLAG_LOCK_ALL       0xFF000000
+#define STATUS_FLAG_RESUME_MASK    0xEF000000
+#define STATUS_FLAG_CUTSCENE       0x01000000
+
+/* Debug HUD & timer layout coordinates */
+#define HUD_OVERFLOW_X             10
+#define HUD_OVERFLOW_Y             50
+#define HUD_PERF_X                 200
+#define HUD_PERF_Y                 20
+#define HUD_DEBUG_X                190
+#define HUD_DEBUG_ROW0_Y           35
+#define HUD_DEBUG_ROW1_Y           50
+#define HUD_DEBUG_ROW2_Y           65
+#define HUD_DEBUG_ROW3_Y           80
+#define HUD_DEBUG_ROW4_Y           95
+#define HUD_DEBUG_ROW5_Y           110
+#define HUD_TIMER_X                104
+#define HUD_TIMER_Y                32
+
+/* Misc main-loop & lighting constants */
+#define GAMELOOP_GAMEOVER_DELAY    16
+#define GAMELOOP_GAMEOVER_SENTINEL 30000
+#define GAMELOOP_FADE_CHAN_FLAG    0x200
+#define GAMELOOP_FADE_RATE_SLOW    0x200
+#define GAMELOOP_FADE_RATE_FAST    0x800
+#define GAMELOOP_FADE_RATE_MENU    0x1800
+#define GAMELOOP_TIMER_FREEZE_ROOM 0x1C
+#define GAMELOOP_TIMER_LAST_FRM    29
+#define GAMELOOP_TIMER_MAX_SECS    5999
+#define GAMELOOP_TIMER_MAX_FRM     27
+#define GAMELOOP_PAD_START_BIT     0x100
+#define GAMELOOP_PAD_ITEM_MENU     0x4000
+#define GAMELOOP_PAD_MAP_BTN       2
+#define GAMELOOP_SFX_MENU_OPEN     0x04060000
+#define GAMELOOP_PL_COL_MASK       0x8000
+#define GAMELOOP_PL_COL_RADIUS     450
+#define GAMELOOP_ACTOR_SHADOW_BIT  0x400
+#define GAMELOOP_FLOOR_HEIGHT_UNIT 1800
+#define GAMELOOP_ROOM_LIGHT_SIZE   0x28
+#define GAMELOOP_MUZZLE_CUSTOM_FLG 0x10
+#define GAMELOOP_MUZZLE_FWD_OFS    0x4B0
+#define GAMELOOP_MUZZLE_Y_OFS      0x960
+#define GAMELOOP_MUZZLE_RGB_R      0xFF
+#define GAMELOOP_MUZZLE_RGB_G      0xE6
+#define GAMELOOP_MUZZLE_RGB_B      0xA0
+#define GAMELOOP_MUZZLE_BRIGHTNESS 0x1770
+#define GAMELOOP_COMMON_FLAG_NO_FADE 0xC3
 
 typedef struct {
     s32 x;
@@ -363,7 +445,7 @@ void gameloop_main_entry(void) {
     g_main_cached_bg0_id = -1;
     g_main_cached_bg1_id = -1;
     gameloop_pre_init();
-    if (g->engine_flags & 0x2000) {
+    if (g->engine_flags & ENG_FLAG_DEMO_MODE) {
         g_pad_rumble_stop_req = 1;
     }
     task_sleep(1);
@@ -379,14 +461,14 @@ demo_end:
     goto exit_main;
 
     while (1) {
-        if (!(g_game_state.engine_flags & 0x40000000)) {
+        if (!(g_game_state.engine_flags & ENG_FLAG_MAIN_LOOP_RUN)) {
             break;
         }
         if (g_wpn_emd_area_overflow_bytes != 0) {
-            msg_printf_small(0xA, 0x32, 0, 0, "PL EMD AREA overflow by %d bytes", g_wpn_emd_area_overflow_bytes);
+            msg_printf_small(HUD_OVERFLOW_X, HUD_OVERFLOW_Y, 0, 0, "PL EMD AREA overflow by %d bytes", g_wpn_emd_area_overflow_bytes);
         }
         if (0) {
-            msg_printf_small(0xA, 0x32, 0, 0, "ROOM AREA overflow by %d bytes", 0);
+            msg_printf_small(HUD_OVERFLOW_X, HUD_OVERFLOW_Y, 0, 0, "ROOM AREA overflow by %d bytes", 0);
         }
         if (g_debug_perf_meter_enable != 0) {
             enum GameLoopViDelta {
@@ -412,43 +494,43 @@ demo_end:
                 sprintf(buf, "%2d:XXXXX", g_gfx_video_mode_idx);
                 break;
             }
-            msg_printf_small(0xC8, 0x14, 0, 0, "%s", buf);
+            msg_printf_small(HUD_PERF_X, HUD_PERF_Y, 0, 0, "%s", buf);
         }
         if (g_debug_hud_enable != 0) {
             sprintf(buf, "%1x%02x%1x", g_game_state.stage_room.parts.stage_id + 1, g_game_state.stage_room.parts.room_id, g_game_state.cur_camera_cut);
-            msg_printf_small(0xBE, 0x23, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW0_Y, 0, 0, buf);
             sprintf(buf, "%s", g_boot_build_version_str);
-            msg_printf_small(0xBE, 0x32, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW1_Y, 0, 0, buf);
             sprintf(buf, "0x%08x", arena_get_free_bytes());
-            msg_printf_small(0xBE, 0x41, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW2_Y, 0, 0, buf);
             sprintf(buf, "0x%08x", g_rdt_min_free_mem_bytes);
-            msg_printf_small(0xBE, 0x50, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW3_Y, 0, 0, buf);
             sprintf(buf, "0x%08x", g_rdt_min_free_mem_bytes);
-            msg_printf_small(0xBE, 0x50, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW3_Y, 0, 0, buf);
             sprintf(buf, "%04x %04x", g_main_dl_3d_peak_len, g_main_dl_ovl0_peak_len);
-            msg_printf_small(0xBE, 0x5F, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW4_Y, 0, 0, buf);
             sprintf(buf, "%04x", g_main_dl_ovl1_peak_len);
-            msg_printf_small(0xBE, 0x6E, 0, 0, buf);
+            msg_printf_small(HUD_DEBUG_X, HUD_DEBUG_ROW5_Y, 0, 0, buf);
         }
 
         g_gameloop_ctrl.logic_ticked = 0;
         if (g_screen_fade_ctrl.logic_paused == 0) {
-            if (g_game_state.engine_flags & 4) {
-                if (++timer_frm == 0x10) {
+            if (g_game_state.engine_flags & ENG_FLAG_GAME_OVER) {
+                if (++timer_frm == GAMELOOP_GAMEOVER_DELAY) {
                     mode_ovl_load_and_spawn(1, 3);
                     g_msg_work.dialog_flags = 0;
-                    timer_frm = -0x7530;
+                    timer_frm = -GAMELOOP_GAMEOVER_SENTINEL;
                 }
                 goto after_logic;
             }
 
-            if ((g_game_state.engine_flags & 0x2000) && g_gameloop_ctrl.loop_mode == 0 && g->demo_frame_counter > g_gameloop_ctrl.demo_max_frames) {
+            if ((g_game_state.engine_flags & ENG_FLAG_DEMO_MODE) && g_gameloop_ctrl.loop_mode == 0 && g->demo_frame_counter > g_gameloop_ctrl.demo_max_frames) {
                 g->demo_exit_code = g_gameloop_ctrl.demo_next_code;
-                g_game_state.status_flags |= 0xFF000000;
+                g_game_state.status_flags |= STATUS_FLAG_LOCK_ALL;
                 if (g_screen_fade_ctrl.demo_fast_fade != 0) {
-                    fade_start_channel(0x200, 0x800, 7, 1);
+                    fade_start_channel(GAMELOOP_FADE_CHAN_FLAG, GAMELOOP_FADE_RATE_FAST, 7, 1);
                 } else {
-                    fade_start_channel(0x200, 0x200, 7, 1);
+                    fade_start_channel(GAMELOOP_FADE_CHAN_FLAG, GAMELOOP_FADE_RATE_SLOW, 7, 1);
                 }
                 g_gameloop_ctrl.loop_mode = 2;
             }
@@ -465,34 +547,34 @@ demo_end:
             };
             switch (g_gameloop_ctrl.loop_mode) {
             case GAMELOOP_MODE_FADE_OUT_PREP:
-                if (g_msg_work.dialog_flags & 0x80) {
+                if (g_msg_work.dialog_flags & S8_SIGN_BIT) {
                     break;
                 }
                 if (fade_is_channel_done(0) == 0) {
                     break;
                 }
-                g_game_state.status_flags |= 0xFF000000;
-                if (!(g_game_state.system_flags & 0x8000) && !(g_game_state.engine_flags & 0x40000)) {
-                    g_game_state.engine_flags |= 0x10000;
+                g_game_state.status_flags |= STATUS_FLAG_LOCK_ALL;
+                if (!(g_game_state.system_flags & SYS_FLAG_OPEN_MENU_REQ) && !(g_game_state.engine_flags & ENG_FLAG_SUBSCREEN_MAP)) {
+                    g_game_state.engine_flags |= ENG_FLAG_ROOM_TRANS_REQ;
                     fade_set_bg_clear_mode(1, 0);
                     g->status_flags = 0;
                     g_gameloop_deferred_status_flags = 0;
-                    g_game_state.engine_flags |= 0x4000;
+                    g_game_state.engine_flags |= ENG_FLAG_TRANSITION_BUSY;
                     gameloop_exec_room_transition();
                     goto case3_post;
                 }
-                fade_start_channel(0x200, 0x1800, 7, 1);
-                g_gameloop_ctrl.loop_mode = 2;
+                fade_start_channel(GAMELOOP_FADE_CHAN_FLAG, GAMELOOP_FADE_RATE_MENU, 7, 1);
+                g_gameloop_ctrl.loop_mode = GAMELOOP_MODE_OVERLAY_OR_WAIT;
                 /* fallthrough */
 
             case GAMELOOP_MODE_OVERLAY_OR_WAIT:
                 if (fade_is_channel_done(0) == 0) {
                     break;
                 }
-                fade_start_channel(0x200, 0, 7, 1);
-                fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
+                fade_start_channel(GAMELOOP_FADE_CHAN_FLAG, 0, 7, 1);
+                fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, 0);
                 task_sleep(2);
-                if ((g_game_state.engine_flags & 0x2000) && g->demo_frame_counter > g_gameloop_ctrl.demo_max_frames) {
+                if ((g_game_state.engine_flags & ENG_FLAG_DEMO_MODE) && g->demo_frame_counter > g_gameloop_ctrl.demo_max_frames) {
                     goto demo_end;
                 }
                 {
@@ -500,10 +582,10 @@ demo_end:
                 g->status_flags = 0;
                 g_gameloop_deferred_status_flags = 0;
                 s18 = (GameStateMainSub18000 *)((u32)g_game_state.sec_18000 | (((u32)g_game_state.sec_18000 << 1) & 1U));
-                s18->engine_flags |= 0x4000;
-                if (s18->system_flags & 0x8000) {
-                    if (s18->engine_flags & 0x08000000) {
-                        s18->engine_flags &= ~0x08000000;
+                s18->engine_flags |= ENG_FLAG_TRANSITION_BUSY;
+                if (s18->system_flags & SYS_FLAG_OPEN_MENU_REQ) {
+                    if (s18->engine_flags & ENG_FLAG_PAUSE_MENU_REQ) {
+                        s18->engine_flags &= ~ENG_FLAG_PAUSE_MENU_REQ;
                         pad_rumble_reset_all();
                         g_pad_rumble_stop_req = 1;
                         mode_ovl_load_and_spawn(1, 4);
@@ -515,21 +597,21 @@ demo_end:
                     }
                     g_gameloop_deferred_status_flags = g_gameloop_ctrl.saved_status_flags;
                     g_gameloop_ctrl.saved_status_flags = 0;
-                    g_game_state.system_flags &= ~0x40;
-                    g_game_state.system_flags &= ~0x8000;
-                } else if (s18->engine_flags & 0x40000) {
-                    g_game_state.engine_flags = s18->engine_flags & ~0x40000;
+                    g_game_state.system_flags &= ~SYS_FLAG_MENU_PENDING;
+                    g_game_state.system_flags &= ~SYS_FLAG_OPEN_MENU_REQ;
+                } else if (s18->engine_flags & ENG_FLAG_SUBSCREEN_MAP) {
+                    g_game_state.engine_flags = s18->engine_flags & ~ENG_FLAG_SUBSCREEN_MAP;
                     mode_ovl_load_and_spawn(1, 2);
                     g_gameloop_deferred_status_flags = g_gameloop_ctrl.saved_status_flags;
                     g_gameloop_ctrl.saved_status_flags = 0;
                     task_sleep(1);
-                    g_gameloop_ctrl.loop_mode = 3;
-                    g_game_state.engine_flags &= ~0x400;
+                    g_gameloop_ctrl.loop_mode = GAMELOOP_MODE_ROOM_RESUME;
+                    g_game_state.engine_flags &= ~ENG_FLAG_MAP_RETURN;
                     goto case3_enter;
                 }
                 }
                 task_sleep(1);
-                g_gameloop_ctrl.loop_mode = 3;
+                g_gameloop_ctrl.loop_mode = GAMELOOP_MODE_ROOM_RESUME;
                 /* fallthrough */
 
             case GAMELOOP_MODE_ROOM_RESUME:
@@ -539,26 +621,26 @@ demo_end:
                 pl_main_update(&g->player);
             case3_post:
                 g_gameloop_deferred_status_flags |= g->status_flags;
-                g_game_state.engine_flags &= ~0x4000;
-                g_game_state.status_flags |= 0xEF000000;
+                g_game_state.engine_flags &= ~ENG_FLAG_TRANSITION_BUSY;
+                g_game_state.status_flags |= STATUS_FLAG_RESUME_MASK;
                 if (gameloop_is_fade_flag_set() == 0) {
-                    fade_start_channel(0x200, -0x1800, 7, 1);
+                    fade_start_channel(GAMELOOP_FADE_CHAN_FLAG, -GAMELOOP_FADE_RATE_MENU, 7, 1);
                 }
-                if ((g_game_state.engine_flags & 8) && g->stage_room.word == 0x1C) {
+                if ((g_game_state.engine_flags & ENG_FLAG_COUNT_UP_TIMER) && g->stage_room.word == GAMELOOP_TIMER_FREEZE_ROOM) {
                     if (timer_frm == 0) {
-                        timer_frm = 0x1D;
+                        timer_frm = GAMELOOP_TIMER_LAST_FRM;
                         g->countdown_secs--;
                     } else {
                         timer_frm--;
                     }
                     timer_sub = timer_frm;
                 }
-                g_gameloop_ctrl.loop_mode = 5;
+                g_gameloop_ctrl.loop_mode = GAMELOOP_MODE_FADE_IN_WAIT;
                 break;
 
             case GAMELOOP_MODE_LOCK_STATUS:
-                g_game_state.status_flags |= 0xFF000000;
-                g_gameloop_ctrl.loop_mode = 5;
+                g_game_state.status_flags |= STATUS_FLAG_LOCK_ALL;
+                g_gameloop_ctrl.loop_mode = GAMELOOP_MODE_FADE_IN_WAIT;
                 break;
 
             case GAMELOOP_MODE_FADE_IN_WAIT:
@@ -570,7 +652,7 @@ demo_end:
                 break;
 
             case GAMELOOP_MODE_SUSPEND_WAIT:
-                while (g_gameloop_ctrl.loop_mode == 6) {
+                while (g_gameloop_ctrl.loop_mode == GAMELOOP_MODE_SUSPEND_WAIT) {
                     task_sleep(1);
                 }
                 break;
@@ -582,31 +664,31 @@ demo_end:
             }
             }
 
-            if (!(g_game_state.system_flags & 0x01000000)) {
-                if (g_game_state.system_flags & 0x08000000) {
+            if (!(g_game_state.system_flags & SYS_FLAG_LOGIC_SKIP)) {
+                if (g_game_state.system_flags & SYS_FLAG_TIMER_ACTIVE) {
                     s32 color = 1;
-                    if (g_game_state.engine_flags & 8) {
-                        if (timer_frm >= 0x1E || !(g_gameloop_prev_scenario_flags & 0x08000000)) {
+                    if (g_game_state.engine_flags & ENG_FLAG_COUNT_UP_TIMER) {
+                        if (timer_frm >= RE2_FPS || !(g_gameloop_prev_scenario_flags & SYS_FLAG_TIMER_ACTIVE)) {
                             timer_frm = 0;
                             timer_sub = 0;
                             g->countdown_secs++;
                         }
-                        msg_printf_large(0x68, 0x20, 0, 2, "%2d^%d%d=%d%d",
+                        msg_printf_large(HUD_TIMER_X, HUD_TIMER_Y, 0, 2, "%2d^%d%d=%d%d",
                                       (s16)((s16)g->countdown_secs / 60),
                                       (s16)(((s16)g->countdown_secs % 60) / 10),
                                       (s16)(((s16)g->countdown_secs % 60) % 10),
                                       (s16)(timer_frm / 3),
                                       k_gameloop_timer_subsec_digits[(s16)(timer_sub % 9)]);
-                        if ((s16)g->countdown_secs == 0x176F && timer_frm == 0x1B) {
+                        if ((s16)g->countdown_secs == GAMELOOP_TIMER_MAX_SECS && timer_frm == GAMELOOP_TIMER_MAX_FRM) {
                             timer_sub = 8;
                         } else if (g_gameloop_ctrl.loop_mode == 0 && fade_is_channel_done(0) != 0) {
-                            if (g->stage_room.word != 0x1C) {
+                            if (g->stage_room.word != GAMELOOP_TIMER_FREEZE_ROOM) {
                                 timer_frm++;
                                 timer_sub = timer_frm;
                             }
                         }
                     } else {
-                        if (timer_frm >= 0x1E || !(g_gameloop_prev_scenario_flags & 0x08000000)) {
+                        if (timer_frm >= RE2_FPS || !(g_gameloop_prev_scenario_flags & SYS_FLAG_TIMER_ACTIVE)) {
                             timer_frm = 0;
                             timer_sub = 8;
                             g->countdown_secs--;
@@ -615,23 +697,23 @@ demo_end:
                             color = 2;
                         }
                         if ((s16)g->countdown_secs >= 0) {
-                            msg_printf_large(0x68, 0x20, color, 2, "%2d^%d%d=%d%d",
+                            msg_printf_large(HUD_TIMER_X, HUD_TIMER_Y, color, 2, "%2d^%d%d=%d%d",
                                           (s16)((s16)g->countdown_secs / 60),
                                           (s16)(((s16)g->countdown_secs % 60) / 10),
                                           (s16)(((s16)g->countdown_secs % 60) % 10),
                                           9 - (s16)(timer_frm / 3),
                                           timer_sub);
                         } else {
-                            msg_printf_large(0x68, 0x20, 2, 0, " 0^00=00");
+                            msg_printf_large(HUD_TIMER_X, HUD_TIMER_Y, 2, 0, " 0^00=00");
                         }
                         if ((s16)g->countdown_secs < 0) {
                             {
                             s32 ok = (g_gameloop_ctrl.loop_mode == 0 && fade_is_channel_done(0) != 0 && task_get_state(1) == 0);
                             if (ok) {
-                                g_game_state.system_flags &= ~0x08000000;
+                                g_game_state.system_flags &= ~SYS_FLAG_TIMER_ACTIVE;
                                 timer_frm = 0;
                                 timer_sub = 0;
-                                g_game_state.engine_flags |= 4;
+                                g_game_state.engine_flags |= ENG_FLAG_GAME_OVER;
                             }
                             }
                             goto after_logic;
@@ -650,32 +732,32 @@ demo_end:
                 if (g->pre_update_cb != NULL) {
                     g->pre_update_cb();
                 }
-                if (!(g_game_state.system_flags & 0x100)) {
+                if (!(g_game_state.system_flags & SYS_FLAG_CAM_LOCKED)) {
                     camutil_check_camera_zones(0);
                 }
                 scd_run_room_main_scripts();
 
                 if (task_get_state(1) == 0 && g_cam_cut_pending_flag == 0 && g_gameloop_ctrl.loop_mode == 0 &&
-                    !(g_game_state.system_flags & 0x40) && !(g_game_state.status_flags & 0x01000000) &&
-                    g->player.invuln_timer == 0 && !(g_game_state.engine_flags & 0x04000200)) {
-                    if ((g_game_state.pad_trig & 0x100) && !(g_game_state.system_flags & 0x8000)) {
-                        g_game_state.engine_flags |= 0x08000000;
-                        g_game_state.system_flags |= 0x8000;
+                    !(g_game_state.system_flags & SYS_FLAG_MENU_PENDING) && !(g_game_state.status_flags & STATUS_FLAG_CUTSCENE) &&
+                    g->player.invuln_timer == 0 && !(g_game_state.engine_flags & ENG_FLAG_MENU_BLOCK_MASK)) {
+                    if ((g_game_state.pad_trig & GAMELOOP_PAD_START_BIT) && !(g_game_state.system_flags & SYS_FLAG_OPEN_MENU_REQ)) {
+                        g_game_state.engine_flags |= ENG_FLAG_PAUSE_MENU_REQ;
+                        g_game_state.system_flags |= SYS_FLAG_OPEN_MENU_REQ;
                     }
-                    if ((g_game_state.pad_press & 0x4000) && !(g_game_state.system_flags & 0x10)) {
-                        g_game_state.system_flags |= 0x8000;
+                    if ((g_game_state.pad_press & GAMELOOP_PAD_ITEM_MENU) && !(g_game_state.system_flags & SYS_FLAG_MENU_LOCKED)) {
+                        g_game_state.system_flags |= SYS_FLAG_OPEN_MENU_REQ;
                     }
-                    if ((g_game_state.pad_trig & 2) && !(g_game_state.system_flags & 0x10)) {
-                        g_game_state.system_flags |= 0x8000;
+                    if ((g_game_state.pad_trig & GAMELOOP_PAD_MAP_BTN) && !(g_game_state.system_flags & SYS_FLAG_MENU_LOCKED)) {
+                        g_game_state.system_flags |= SYS_FLAG_OPEN_MENU_REQ;
                         g_stat_work_screen_mode = 3;
                     }
-                    if (g_game_state.system_flags & 0x8000) {
-                        g_game_state.system_flags |= 0x40;
+                    if (g_game_state.system_flags & SYS_FLAG_OPEN_MENU_REQ) {
+                        g_game_state.system_flags |= SYS_FLAG_MENU_PENDING;
                         g_gameloop_ctrl.saved_status_flags = g->status_flags;
                         g_gameloop_ctrl.loop_mode = 1;
-                        g_game_state.status_flags |= 0xFF000000;
+                        g_game_state.status_flags |= STATUS_FLAG_LOCK_ALL;
                         if (g_stat_work_screen_mode != 2) {
-                            sndmgr_queue_sfx_3d(0x04060000, 0);
+                            sndmgr_queue_sfx_3d(GAMELOOP_SFX_MENU_OPEN, 0);
                         }
                         goto after_logic;
                     }
@@ -691,11 +773,11 @@ demo_end:
                         Actor *a = *ap;
                         if (((u32)a << 1) & 1U) { a->rot_y = timer_frm; a->probe_x = timer_frm; }
                         g->cur_actor = a;
-                        if ((a->flags & 1) && !(a->attr_flags & 0x8000)) {
+                        if ((a->flags & BE_FLAG_ALIVE) && !(a->attr_flags & S16_SIGN_BIT)) {
                             s32 dx = a->x - pl1->x;
                             s32 dz = a->z - pl1->z;
                             a->dist_to_player = gte_sqrt_u32(dx * dx + dz * dz);
-                            g->enemy_funcs[a->id - 0x10](a);
+                            g->enemy_funcs[a->id - EM_ID_ZOMBIE_COP](a);
                         }
                     }
                 }
@@ -703,14 +785,14 @@ demo_end:
                     u32 sec_ofs = sizeof(g->low_region);
                     Actor *pl = &g->player;
                     ((GameStateMainSub18000 *)&g->low_region[sec_ofs])->cur_actor = pl;
-                    if (!(pl->attr_flags & 0x8000)) {
+                    if (!(pl->attr_flags & S16_SIGN_BIT)) {
                         pl_main_update(pl);
                         col_resolve_actor_mask(pl);
-                        col_check_actor_bg(pl, 0x8000);
+                        col_check_actor_bg(pl, GAMELOOP_PL_COL_MASK);
                         camutil_calc_actor_probe_pos(pl);
                         g_gameloop_pl_col_probe_pos.x = pl->probe_x;
                         g_gameloop_pl_col_probe_pos.z = pl->probe_z;
-                        pl->col_hit_flags |= sca_check_actor_collision(&g_gameloop_pl_col_probe_pos, 0x1C2, 1 << pl->floor_mask_idx, 0x8000) << 16;
+                        pl->col_hit_flags |= sca_check_actor_collision(&g_gameloop_pl_col_probe_pos, GAMELOOP_PL_COL_RADIUS, 1 << pl->floor_mask_idx, GAMELOOP_PL_COL_MASK) << 16;
                     }
                 }
                 omodel_update_all();
@@ -720,17 +802,17 @@ demo_end:
                 }
             }
 
-            if ((g_game_state.engine_flags & 0x04000000) && task_get_state(1) == 0 && g_cam_cut_pending_flag == 0) {
+            if ((g_game_state.engine_flags & ENG_FLAG_EVENT_GAMEOVER) && task_get_state(1) == 0 && g_cam_cut_pending_flag == 0) {
                 mode_ovl_load_and_spawn(1, 3);
-                g_game_state.engine_flags &= ~0x04000000;
+                g_game_state.engine_flags &= ~ENG_FLAG_EVENT_GAMEOVER;
             }
         }
 
     after_logic:
-        if (g_game_state.system_flags & 0x10000) {
+        if (g_game_state.system_flags & SYS_FLAG_MIRROR_ROOM) {
             mirror_setup_reflected_cam();
         }
-        if (!(g_game_state.engine_flags & 0x100000)) {
+        if (!(g_game_state.engine_flags & ENG_FLAG_NO_BG_MASKS)) {
             bg_mask_draw_alpha_overlays();
         }
         if (g_gameloop_ctrl.muzzle_light_active & 1) {
@@ -747,7 +829,7 @@ demo_end:
             }
             a = *ap;
             g->cur_actor = a;
-            if (a->slot_idx != g_gameloop_skip_actor_id && (a->flags & 1)) {
+            if (a->slot_idx != g_gameloop_skip_actor_id && (a->flags & BE_FLAG_ALIVE)) {
                 mi = a->shadow_info;
                 if (((u32)a << 1) & 1U) { a->dist_to_player = (s32)&g->player; a->col_x = (s32)&g->player; }
                 if (a == &g->player) {
@@ -765,10 +847,10 @@ demo_end:
                     a->pre_render_cb(a);
                 }
                 skelanim_render_actor(a, a->parts_ptr, a->flags, &a->x);
-                if (g_game_state.system_flags & 0x10000) {
+                if (g_game_state.system_flags & SYS_FLAG_MIRROR_ROOM) {
                     mirror_render_actor(a);
                 }
-                shadow_update_slot_pos(mi, a->ground_y + 2, a->rot_y, (a->flags & 0x400) >> 9);
+                shadow_update_slot_pos(mi, a->ground_y + 2, a->rot_y, (a->flags & GAMELOOP_ACTOR_SHADOW_BIT) >> 9);
                 if (a->post_render_cb != NULL) {
                     a->post_render_cb(a);
                 }
@@ -797,28 +879,28 @@ demo_end:
         screen_quake_update();
 
     end_frame:
-        if (g_game_state.engine_flags & 0x200000) {
+        if (g_game_state.engine_flags & ENG_FLAG_ENDING_CHAIN) {
             fade_set_bg_clear_mode(2, 1);
         }
         task_sleep(1);
-        if (g_game_state.engine_flags & 0x200000) {
+        if (g_game_state.engine_flags & ENG_FLAG_ENDING_CHAIN) {
             mode_ovl_load_and_chain(6);
         }
     }
-    if (!(g_game_state.engine_flags & 8) && !(g_game_state.system_flags & 0x40000000) &&
-        (g_game_state.engine_flags & 0x20080) == 0x20000 && bitflag_test(&g->scenario_flags, 6) == 0 &&
+    if (!(g_game_state.engine_flags & ENG_FLAG_COUNT_UP_TIMER) && !(g_game_state.system_flags & SYS_FLAG_EASY_OR_SPECIAL) &&
+        (g_game_state.engine_flags & ENG_FLAG_NO_SAVE_MASK) == ENG_FLAG_SCENARIO_CLEAR && bitflag_test(&g->scenario_flags, 6) == 0 &&
         g->save_count == 0) {
-        g_game_state.engine_flags |= 0x80;
+        g_game_state.engine_flags |= ENG_FLAG_NO_SAVE_BONUS;
     }
 
 exit_main:
     pad_rumble_reset_all();
     fade_set_bg_clear_mode(2, 1);
     g_pad_menu_mode_stack >>= 1;
-    if ((g_game_state.engine_flags & 0x2000) && g_screen_fade_ctrl.demo_fast_fade == 0) {
+    if ((g_game_state.engine_flags & ENG_FLAG_DEMO_MODE) && g_screen_fade_ctrl.demo_fast_fade == 0) {
         main_reset_global_game_state();
         g_screen_fade_ctrl.demo_wait_flag = 0;
-        g_game_state.engine_flags |= 2;
+        g_game_state.engine_flags |= ENG_FLAG_DEMO_WAIT_EXIT;
         task_spawn(1, (void *)gameloop_wait_demo_exit);
     } else {
         g_title_return_mode = 1;
@@ -841,7 +923,7 @@ void gameloop_exec_room_transition(void) {
     s32 prev_room;
 
     pad_rumble_reset_all();
-    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & 0x10000) {
+    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & ENG_FLAG_ROOM_TRANS_REQ) {
         task_sleep(1);
     }
     if (g_gameloop_enable_door_trans != 0) {
@@ -855,7 +937,7 @@ void gameloop_exec_room_transition(void) {
     ((GameStateRoomTransView *)&g_game_state)->pl_pos_z = ((GameStateRoomTransView *)&g_game_state)->pl_col_z = ((GameStateRoomTransView *)&g_game_state)->pl_prev_z = d->dest_z;
     ((GameStateRoomTransView *)&g_game_state)->pl_rot_y = d->dest_rot_y;
     ((GameStateRoomTransView *)&g_game_state)->pl_floor_level = d->dest_floor;
-    ((GameStateRoomTransView *)&g_game_state)->pl_ground_y = -(((GameStateRoomTransView *)&g_game_state)->pl_floor_level * 1800);
+    ((GameStateRoomTransView *)&g_game_state)->pl_ground_y = -(((GameStateRoomTransView *)&g_game_state)->pl_floor_level * GAMELOOP_FLOOR_HEIGHT_UNIT);
     main_set_room_camera_cut(d->dest_cut);
     prev_room = ((GameStateRoomTransView *)&g_game_state)->cur_stage;
     ((GameStateRoomTransView *)&g_game_state)->prev_stage_room = ((prev_room + 1) << 8) + ((GameStateRoomTransView *)&g_game_state)->cur_room;
@@ -867,7 +949,7 @@ void gameloop_exec_room_transition(void) {
     bgm_ctrl_room_fadeout_bgm();
     shadow_system_init();
     rdt_room_load_all();
-    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & 0x2000000) {
+    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & ENG_FLAG_DOOR_WAIT) {
         task_sleep(1);
     }
     camutil_switch_camera_cut(((GameStateRoomTransView *)&g_game_state)->cur_camera_cut);
@@ -876,8 +958,8 @@ void gameloop_exec_room_transition(void) {
     camutil_check_camera_zones(1);
     g_cam_cut_pending_flag = 1;
     task_sleep(1);
-    if (((GameStateRoomTransView *)&g_game_state)->system_flags & 0x400000) {
-        ((GameStateRoomTransView *)&g_game_state)->system_flags &= ~0x400000;
+    if (((GameStateRoomTransView *)&g_game_state)->system_flags & SYS_FLAG_POST_TRANS_CLR) {
+        ((GameStateRoomTransView *)&g_game_state)->system_flags &= ~SYS_FLAG_POST_TRANS_CLR;
     }
 }
 
@@ -892,19 +974,19 @@ void gameloop_apply_muzzle_light(void) {
     GameloopMuzzleLightCtrl *p;
 
     lt = &((GameStateMuzzleLightView *)&g_game_state)->cur_rdt_hdr->lights[((GameStateMuzzleLightView *)&g_game_state)->cur_camera_cut];
-    camutil_byte_copy(g_gameloop_saved_room_light, lt, 0x28);
+    camutil_byte_copy(g_gameloop_saved_room_light, lt, GAMELOOP_ROOM_LIGHT_SIZE);
     p = (GameloopMuzzleLightCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
     lt->brightness = 1;
-    if (!(p->muzzle_flags & 0x10)) {
-        sv.vx = 0x4B0;
+    if (!(p->muzzle_flags & GAMELOOP_MUZZLE_CUSTOM_FLG)) {
+        sv.vx = GAMELOOP_MUZZLE_FWD_OFS;
         sv.vy = 0;
         sv.vz = 0;
         camutil_rotate_vec_y(((GameStateMuzzleLightView *)&g_game_state)->pl_rot_y, &sv, &sv);
-        p->light_y = -0x960;
-        p->color_r = 0xFF;
-        p->color_g = 0xE6;
-        p->color_b = 0xA0;
+        p->light_y = -GAMELOOP_MUZZLE_Y_OFS;
+        p->color_r = GAMELOOP_MUZZLE_RGB_R;
+        p->color_g = GAMELOOP_MUZZLE_RGB_G;
+        p->color_b = GAMELOOP_MUZZLE_RGB_B;
         p->light_x = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_x + sv.vx;
         p->light_z = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_z + sv.vz;
     }
@@ -926,14 +1008,14 @@ void gameloop_apply_muzzle_light(void) {
     lt->pos_y = ((GameloopMuzzleLightCtrl *)&g_gameloop_ctrl)->light_y;
     {
         s16 t = ((GameloopMuzzleLightCtrl *)&g_gameloop_ctrl)->light_z;
-        lt->brightness = 0x1770;
+        lt->brightness = GAMELOOP_MUZZLE_BRIGHTNESS;
         lt->pos_z = t;
     }
 }
 
 void gameloop_restore_room_light(void) {
     u8 *p;
-    camutil_byte_copy(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr->lights_raw + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * 0x28, g_gameloop_saved_room_light, 0x28);
+    camutil_byte_copy(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr->lights_raw + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;
@@ -945,7 +1027,7 @@ void gameloop_sync_costume_nibble(void) {
     if (g_gameloop_saved_costume_nibble == -1) {
         g_gameloop_saved_costume_nibble = (s8)(((GameStateCostumeView *)&g_game_state)->costume_flags >> 4);
     } else {
-        ((GameStateCostumeView *)&g_game_state)->costume_flags = (((GameStateCostumeView *)&g_game_state)->costume_flags & 0xF) | (((u8)g_gameloop_saved_costume_nibble & 0xF) << 4);
+        ((GameStateCostumeView *)&g_game_state)->costume_flags = (((GameStateCostumeView *)&g_game_state)->costume_flags & BIT_MASK_4) | (((u8)g_gameloop_saved_costume_nibble & BIT_MASK_4) << 4);
     }
 }
 
@@ -954,5 +1036,5 @@ void gameloop_init_hook_noop(void) {
 }
 
 s32 gameloop_is_fade_flag_set(void) {
-    return bitflag_test(&g_common_flags, 0xC3) != 0;
+    return bitflag_test(&g_common_flags, GAMELOOP_COMMON_FLAG_NO_FADE) != 0;
 }

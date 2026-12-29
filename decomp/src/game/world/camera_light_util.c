@@ -1,5 +1,22 @@
 /* game/world/camera_light_util.c (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define MDL_VER_EXT_TEX           0x12D
+#define MDL_VER_OBJ_EXTRA         0x140
+#define LIGHT_DIR_SCALE_F         120.0f
+#define CAM_PROBE_RADIUS_SCALE    0xB3
+#define CAM_ZONE_ENTRY_SIZE       0x14
+#define CAM_LOD_EM_ID_MAX         0x40
+#define CAM_LOD_MAX_SCORE         20
+#define GAME_FLG_LOD_PENALTY_HI   0x00080000
+#define GAME_FLG_LOD_PENALTY_WPN  0x10
+#define SYS_FLG_LOD_PENALTY       9
+#define SYS_FLG_SKIP_BG_LOAD      0x20000000
+#define BSWAP_MID_BYTE_MASK       0xFF00
+#define BSWAP_SHIFT_16            16
+#define BSWAP_SHIFT_24            24
 
 typedef struct {
     void *vtx_ptr;
@@ -365,7 +382,7 @@ void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
 
     if (hdr->flag == 0) {
         hdr->entries = (MdlObjectEntry *)((u8 *)hdr + (u32)hdr->entries);
-        if (hdr->ver >= 0x12D) {
+        if (hdr->ver >= MDL_VER_EXT_TEX) {
             hdr->extra_ptr = hdr->extra_ptr ? ((u8 *)hdr + (u32)hdr->extra_ptr) : NULL;
             hdr->tex_list = hdr->tex_list ? (void **)((u8 *)hdr + (u32)hdr->tex_list) : NULL;
             pp = hdr->tex_list;
@@ -384,7 +401,7 @@ void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
             if (i == -1) {
                 goto done;
             }
-            if (hdr->ver >= 0x140) {
+            if (hdr->ver >= MDL_VER_OBJ_EXTRA) {
                 ent->extra_data = ent->extra_data ? ((u8 *)hdr + (u32)ent->extra_data) : NULL;
             }
             ent->prim_groups = (MdlPrimGroup *)((u8 *)hdr + (u32)ent->prim_groups);
@@ -696,7 +713,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
                 fz = (f32)(-d[2]);
                 len = sqrtf(fx * fx + fy * fy + fz * fz);
                 if (len > 1.0f) {
-                    len = 120.0f / len;
+                    len = LIGHT_DIR_SCALE_F / len;
                 } else {
                     len = 0.0f;
                 }
@@ -717,7 +734,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
             fz = (f32)(-lr->pos[i][2]);
             len = sqrtf(fx * fx + fy * fy + fz * fz);
             if (len > 1.0f) {
-                len = 120.0f / len;
+                len = LIGHT_DIR_SCALE_F / len;
             } else {
                 len = 0.0f;
             }
@@ -758,18 +775,18 @@ void bitflag_set(s32 bitset_addr, u32 bit_idx) {
     s32 *word_ptr;
 
     word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
-    *word_ptr |= 0x80000000U >> (bit_idx & 0x1F);
+    *word_ptr |= S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5);
 }
 
 void bitflag_clear(s32 bitset_addr, u32 bit_idx) {
     s32 *word_ptr;
 
     word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
-    *word_ptr &= ~(0x80000000U >> (bit_idx & 0x1F));
+    *word_ptr &= ~(S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
 }
 
 s32 bitflag_test(s32 bitset_addr, u32 bit_idx) {
-    return (*(s32 *)((((bit_idx >> 5) * 4) + bitset_addr))) & (0x80000000U >> (bit_idx & 0x1F));
+    return (*(s32 *)((((bit_idx >> 5) * 4) + bitset_addr))) & (S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
 }
 
 void camutil_rotate_vec_y(s16 yaw, s32 in_vec, s32 out_vec) {
@@ -813,9 +830,9 @@ void camutil_extract_euler_angles(Vec3i *origin, SVECTOR *out_euler, MATRIX *wor
     d = a * a;
     d += b * b;
     d += c * c;
-    d = (a << 12) / (d / 4096);
+    d = (a << FX_SHIFT) / (d / FX_ONE);
     out_euler->vx = gte_ratan2(-b, c);
-    out_euler->vy = gte_ratan2(d, gte_sqrt_q12(4096 - (d * d) / 4096));
+    out_euler->vy = gte_ratan2(d, gte_sqrt_q12(FX_ONE - (d * d) / FX_ONE));
     out_euler->vz = 0;
     m1.t[0] = 0;
     m1.t[1] = 0;
@@ -832,7 +849,7 @@ void camutil_extract_euler_angles(Vec3i *origin, SVECTOR *out_euler, MATRIX *wor
 void camutil_calc_actor_probe_pos(ActorProbeWork *actor) {
     Vec3s v;
 
-    v.x = (s32)(actor->probe_radius * 0xB3) >> 7;
+    v.x = (s32)(actor->probe_radius * CAM_PROBE_RADIUS_SCALE) >> 7;
     v.z = 0;
     camutil_rotate_vec_y(actor->yaw, &v, &v);
     actor->probe_x = actor->pos_x_lo + v.x;
@@ -873,7 +890,7 @@ s32 camutil_check_camera_zones(s32 force_switch) {
 
     while (p->from_cam_id == g->cam_id) {
         if (p->active_flag != 0) {
-            if (p->floor_id == 0xFF || p->floor_id == g->player_floor) {
+            if (p->floor_id == INVALID_IDX_U8 || p->floor_id == g->player_floor) {
                 if (geom2d_point_in_quad(&g->player_pos_x, p) != 0) {
                     camutil_switch_camera_cut(p->to_cam_id);
                     return 1;
@@ -908,7 +925,7 @@ void *camutil_find_zone_list_for_cam(s32 cam_id) {
 
     zone_ptr = (u8 *)((GameStateZoneLookup *)g_game_state)->rdt_hdr->cam_zones;
     while (zone_ptr[2] != cam_id) {
-        zone_ptr += 0x14;
+        zone_ptr += CAM_ZONE_ENTRY_SIZE;
     }
     return zone_ptr;
 }
@@ -1023,10 +1040,10 @@ s32 camutil_calc_lod_budget(void) {
         e = *ep;
         id = e->enemy_id;
         if (id != 0) {
-            if (id < 0x11) {
+            if (id < EM_ID_ZOMBIE_BRAD) {
                 idx = 0;
-            } else if (id < 0x40) {
-                idx = e->enemy_id - 0x10;
+            } else if (id < CAM_LOD_EM_ID_MAX) {
+                idx = e->enemy_id - EM_ID_ZOMBIE_COP;
             } else {
                 idx = 0;
             }
@@ -1078,7 +1095,7 @@ s32 camutil_calc_lod_budget(void) {
         factor += 0.1f;
     }
 
-    score = 20;
+    score = CAM_LOD_MAX_SCORE;
     {
         s32 sub = (s32)(factor * sum);
         tbl = k_camutil_room_lod_bias_ptrs[g->stage_id][g->room_id];
@@ -1088,13 +1105,13 @@ s32 camutil_calc_lod_budget(void) {
         score -= tbl[g->cam_id];
     }
 
-    if (((GameStateLodBudget *)g_game_state)->game_flags & 0x00080000) {
+    if (((GameStateLodBudget *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_HI) {
         score -= 5;
     }
-    if (((GameStateLodBudget *)g_game_state)->sys_flags & 9) {
+    if (((GameStateLodBudget *)g_game_state)->sys_flags & SYS_FLG_LOD_PENALTY) {
         score -= 5;
     }
-    if (((GameStateLodBudget *)g_game_state)->game_flags & 0x10) {
+    if (((GameStateLodBudget *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_WPN) {
         score -= 6;
     } else {
         score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];
@@ -1102,8 +1119,8 @@ s32 camutil_calc_lod_budget(void) {
 
     if (score <= 0) {
         score = 1;
-    } else if (score > 20) {
-        score = 20;
+    } else if (score > CAM_LOD_MAX_SCORE) {
+        score = CAM_LOD_MAX_SCORE;
     }
 
     return score;
@@ -1113,8 +1130,8 @@ void camutil_load_room_bg_image(void) {
     GameStateBgLoad *g = (GameStateBgLoad *)g_game_state;
 
     if (g_cam_cut_pending_flag != 2) {
-        if (g->sys_flags & 0x20000000) {
-            g->sys_flags &= ~0x20000000;
+        if (g->sys_flags & SYS_FLG_SKIP_BG_LOAD) {
+            g->sys_flags &= ~SYS_FLG_SKIP_BG_LOAD;
             return;
         }
         main_queue_bg_image(k_camutil_room_bg_rom_id_ptrs[g->stage_id][g->room_id][g->cam_id]);
@@ -1123,9 +1140,9 @@ void camutil_load_room_bg_image(void) {
 }
 
 s32 camutil_bswap16(s32 val) {
-    return ((val & 0xFF) << 8) | ((u32) (val << 0x10) >> 0x18);
+    return ((val & BYTE_MASK) << 8) | ((u32) (val << BSWAP_SHIFT_16) >> BSWAP_SHIFT_24);
 }
 
 s32 camutil_bswap32(u32 val) {
-    return (val << 0x18) | ((val & 0xFF00) << 8) | ((val >> 8) & 0xFF00) | (val >> 0x18);
+    return (val << BSWAP_SHIFT_24) | ((val & BSWAP_MID_BYTE_MASK) << 8) | ((val >> 8) & BSWAP_MID_BYTE_MASK) | (val >> BSWAP_SHIFT_24);
 }

@@ -1,5 +1,22 @@
 /* game/sys/fmv_player.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define FMV_MOVIE_FLAG_CLEAR_BG0     0x0001
+#define FMV_MOVIE_FLAG_SKIPPABLE     0x0020
+#define FMV_MOVIE_FLAG_CLEAR_BG2_0   0x0040
+#define FMV_MOVIE_FLAG_CLEAR_BG2_MAX 0x0080
+#define FMV_MOVIE_FLAG_SCENARIO_A    0x1000
+#define FMV_MOVIE_FLAG_SCENARIO_B    0x2000
+
+#define FMV_SYS_FLAG_PLAYING         0x0200
+#define FMV_SYS_FLAG_PAUSE_WORLD     0x8000
+
+#define FMV_COMMON_FLAG_FADE_IN      0xC3
+#define FMV_FADE_START_ALPHA         0x0200
+#define FMV_FADE_STEP_RATE           (-0x1800)
+#define FMV_FADE_CHANNEL_MASK        7
+#define FMV_DISPLAY_MODE_DEFAULT     3
 
 typedef enum FmvVblankState {
     FMV_VBLANK_IDLE = 0,
@@ -68,7 +85,7 @@ void fmvplay_start_movie(s32 movie_id) {
     s32 flag;
     s32 da = movie_id, db = mask;
 
-    mask = (g_game_state.scenario_flags < 0) ? 0x2000 : 0x1000;
+    mask = (g_game_state.scenario_flags < 0) ? FMV_MOVIE_FLAG_SCENARIO_B : FMV_MOVIE_FLAG_SCENARIO_A;
     g_fmvplay_movie_idx = 0;
     while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].movie_id != movie_id) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & mask)) {
         g_fmvplay_movie_idx++;
@@ -76,10 +93,10 @@ void fmvplay_start_movie(s32 movie_id) {
             break;
         }
     }
-    flag = (g_fmv_ovl_skip_flag != 0 && (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x20));
+    flag = (g_fmv_ovl_skip_flag != 0 && (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & FMV_MOVIE_FLAG_SKIPPABLE));
     if (!flag) {
         g_fmv_ovl_skip_flag = 0;
-        g_game_state.sys_flags = (g_game_state.sys_flags | 0x200) & ~0x8000;
+        g_game_state.sys_flags = (g_game_state.sys_flags | FMV_SYS_FLAG_PLAYING) & ~FMV_SYS_FLAG_PAUSE_WORLD;
         gfx_request_screen_reset();
         pad_rumble_reset_all();
         g_pad_rumble_stop_req = 1;
@@ -87,29 +104,29 @@ void fmvplay_start_movie(s32 movie_id) {
 }
 
 void fmvplay_finish_movie(void) {
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 1) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & FMV_MOVIE_FLAG_CLEAR_BG0) {
         fade_set_bg_clear_mode(0, 0);
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x40) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & FMV_MOVIE_FLAG_CLEAR_BG2_0) {
         fade_set_bg_clear_mode(2, 0);
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x80) {
-        fade_set_bg_clear_mode(2, 0xFFFF);
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & FMV_MOVIE_FLAG_CLEAR_BG2_MAX) {
+        fade_set_bg_clear_mode(2, HALFWORD_MASK);
     }
-    g_game_state.sys_flags &= ~0x8000;
-    g_game_state.sys_flags &= ~0x200;
-    if (bitflag_test(&g_common_flags, 0xC3) != 0) {
-        bitflag_clear(&g_common_flags, 0xC3);
-        fade_start_channel(0x200, -0x1800, 7, 1);
+    g_game_state.sys_flags &= ~FMV_SYS_FLAG_PAUSE_WORLD;
+    g_game_state.sys_flags &= ~FMV_SYS_FLAG_PLAYING;
+    if (bitflag_test(&g_common_flags, FMV_COMMON_FLAG_FADE_IN) != 0) {
+        bitflag_clear(&g_common_flags, FMV_COMMON_FLAG_FADE_IN);
+        fade_start_channel(FMV_FADE_START_ALPHA, FMV_FADE_STEP_RATE, FMV_FADE_CHANNEL_MASK, 1);
     }
 }
 
 void fmvplay_init_display_state(void) {
     osCreateMesgQueue(&g_fmvplay_rsp_done_mq, &g_fmvplay_rsp_done_msg_buf, 1);
-    g_fmvplay_vblank_state = g_fmvplay_vblank_next_state = 0;
+    g_fmvplay_vblank_state = g_fmvplay_vblank_next_state = FMV_VBLANK_IDLE;
     g_fmvplay_rsp_job_kind = 0;
     g_fmvplay_vblank_ticks = 0;
-    g_fmvplay_display_mode = 3;
+    g_fmvplay_display_mode = FMV_DISPLAY_MODE_DEFAULT;
 }
 
 void fmvplay_step_vblank_pipeline(void) {
@@ -127,14 +144,14 @@ void fmvplay_step_vblank_pipeline(void) {
         }
         fmvrsp_dispatch_fb_blend(g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index ^ 1], g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]);
         g_fmvplay_vblank_subcount = 0;
-        g_fmvplay_vblank_next_state = 2;
+        g_fmvplay_vblank_next_state = FMV_VBLANK_SWAP_BUFFER;
         g_fmvplay_audio_sync_frame++;
         break;
     case FMV_VBLANK_SWAP_BUFFER:
         g_fmvplay_vblank_subcount++;
         g_fmv_ovl_fb_index ^= 1;
         osViSwapBuffer(g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]);
-        g_fmvplay_vblank_next_state = 3;
+        g_fmvplay_vblank_next_state = FMV_VBLANK_HOLD_FIELDS;
         break;
     case FMV_VBLANK_HOLD_FIELDS:
         g_fmvplay_vblank_subcount = 0;
@@ -149,7 +166,7 @@ void fmvplay_step_vblank_pipeline(void) {
                 g_fmvplay_hold_fields_rem--;
             }
         } else {
-            g_fmvplay_vblank_next_state = 4;
+            g_fmvplay_vblank_next_state = FMV_VBLANK_WAIT_FRAME;
         }
         break;
     case FMV_VBLANK_WAIT_FRAME:
@@ -159,7 +176,7 @@ void fmvplay_step_vblank_pipeline(void) {
             g_fmvplay_back_fb_idx = g_fmv_ovl_fb_index ^ 1;
             fmvrsp_dispatch_yuv2rgb(&g_fmv_ovl_yuv_planes, g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index ^ 1]);
             g_fmvplay_audio_sync_frame++;
-            g_fmvplay_vblank_next_state = 1;
+            g_fmvplay_vblank_next_state = FMV_VBLANK_DISPATCH_BLEND;
         }
         break;
     }

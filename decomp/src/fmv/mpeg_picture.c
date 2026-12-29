@@ -1,5 +1,18 @@
 /* fmv/mpeg_picture.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define MPEG_SLICE_START_CODE_MIN   0x101
+#define MPEG_SLICE_START_CODE_MAX   0x1AF
+#define MPEG_MB_INTRA               0x01
+#define MPEG_MB_PATTERN             0x02
+#define MPEG_MB_MOTION_BACKWARD     0x04
+#define MPEG_MB_MOTION_FORWARD      0x08
+#define MPEG_MB_QUANT               0x10
+#define MPEG_MB_WEIGHT              0x20
+#define MPEG_MB_CLASS4              0x40
+#define MPEG_DCT_BLOCK_SIZE         0x40
+#define MPEG_CLIP_OFFSET_INTRA      128
 
 typedef struct { u8 *p; } PtrBox;
 typedef struct {
@@ -185,7 +198,7 @@ resync:
                 mpeg_next_start_code();
                 code = mpeg_show_bits(32);
 
-                if (code < 0x101 || code > 0x1AF) {
+                if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                     return;
                 }
 
@@ -196,7 +209,7 @@ resync:
                     g_mpeg_cur_layer = &g_mpeg_enhan_layer;
                     mpeg_next_start_code();
                     code = mpeg_show_bits(32);
-                    if (code < 0x101 || code > 0x1AF) {
+                    if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                         return;
                     }
                     mpeg_flush_buffer32();
@@ -215,7 +228,7 @@ resync:
                 PMV[0][0][0] = PMV[0][0][1] = PMV[1][0][0] = PMV[1][0][1] = 0;
                 PMV[0][1][0] = PMV[0][1][1] = PMV[1][1][0] = PMV[1][1][1] = 0;
 
-                MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * g_mpeg_mb_width + MBAinc - 1;
+                MBA = ((slice_vert_pos_ext << 7) + (code & BYTE_MASK) - 1) * g_mpeg_mb_width + MBAinc - 1;
                 MBAinc = 1;
             } else {
                 if (MBA >= MBAmax) {
@@ -254,7 +267,7 @@ resync:
                 goto resync;
             }
 
-            if (macroblock_type & 0x10) {
+            if (macroblock_type & MPEG_MB_QUANT) {
                 quantizer_scale_code = mpeg_get_bits(5);
                 if (g_mpeg_cur_layer->MPEG2_Flag) {
                     g_mpeg_cur_layer->quantizer_scale = g_mpeg_cur_layer->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
@@ -404,13 +417,13 @@ resync:
                 if (!mpeg_show_bits(23)) {
                     mpeg_next_start_code();
                     code = mpeg_show_bits(32);
-                    if (code < 0x101 || code > 0x1AF) {
+                    if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
                         return;
                     }
                     mpeg_flush_buffer32();
                     slice_vert_pos_ext = mpeg_slice_header();
                     snr_MBAinc = mpeg_get_mb_addr_increment();
-                    snr_MBA = ((slice_vert_pos_ext << 7) + (code & 255) - 1) * g_mpeg_mb_width + snr_MBAinc - 1;
+                    snr_MBA = ((slice_vert_pos_ext << 7) + (code & BYTE_MASK) - 1) * g_mpeg_mb_width + snr_MBAinc - 1;
                     snr_MBAinc = 1;
                 } else {
                     if (snr_MBA >= MBAmax) {
@@ -433,7 +446,7 @@ resync:
                     dct_type = snr_dct_type;
                 }
 
-                if (snr_macroblock_type & 0x10) {
+                if (snr_macroblock_type & MPEG_MB_QUANT) {
                     quantizer_scale_code = mpeg_get_bits(5);
                     g_mpeg_cur_layer->quantizer_scale = g_mpeg_cur_layer->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
                 }
@@ -511,7 +524,7 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
     if (g_mpeg_fault_flag)
         return;
 
-    if (macroblock_type & 0x20) {
+    if (macroblock_type & MPEG_MB_WEIGHT) {
         if (g_mpeg_stw_table_idx != 0) {
             stwcode = mpeg_get_bits(2);
             stwtype = k_mpeg_stw_type_table[g_mpeg_stw_table_idx - 1][stwcode];
@@ -519,18 +532,18 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
             stwtype = 4;
         }
     } else {
-        stwtype = (macroblock_type & 0x40) ? 8 : 0;
+        stwtype = (macroblock_type & MPEG_MB_CLASS4) ? 8 : 0;
     }
 
     stwclass = k_mpeg_stw_class_table[stwtype];
 
-    if (macroblock_type & (0x08 | 0x04)) {
+    if (macroblock_type & (MPEG_MB_MOTION_FORWARD | MPEG_MB_MOTION_BACKWARD)) {
         if (g_mpeg_picture_structure == 3) {
             motion_type = g_mpeg_frame_pred_frame_dct ? 2 : mpeg_get_bits(2);
         } else {
             motion_type = mpeg_get_bits(2);
         }
-    } else if ((macroblock_type & 0x01) && g_mpeg_concealment_mvs) {
+    } else if ((macroblock_type & MPEG_MB_INTRA) && g_mpeg_concealment_mvs) {
         motion_type = (g_mpeg_picture_structure == 3) ? 2 : 1;
     }
 
@@ -545,7 +558,7 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
     dmv = (motion_type == 3);
     mvscale = ((mv_format == 0) && (g_mpeg_picture_structure == 3));
 
-    if ((g_mpeg_picture_structure == 3) && (!g_mpeg_frame_pred_frame_dct) && (macroblock_type & (0x01 | 0x02))) {
+    if ((g_mpeg_picture_structure == 3) && (!g_mpeg_frame_pred_frame_dct) && (macroblock_type & (MPEG_MB_INTRA | MPEG_MB_PATTERN))) {
         dct_type = mpeg_get_bits(1);
     } else {
         dct_type = 0;
@@ -599,7 +612,7 @@ void mpeg_sum_block(s32 comp) {
         i += 1;
         *base_ptr += enhan_val;
         base_ptr += 1;
-    } while (i < 0x40);
+    } while (i < MPEG_DCT_BLOCK_SIZE);
 }
 
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
@@ -608,7 +621,7 @@ void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
     s16 *bp;
     u8 *clp;
 
-    clp = g_mpeg_clip_table + (addflag ? 0 : 128);
+    clp = g_mpeg_clip_table + (addflag ? 0 : MPEG_CLIP_OFFSET_INTRA);
 
     cc = (comp < 4) ? 0 : (comp & 1) + 1;
 

@@ -1,5 +1,15 @@
 /* boot/app/boot_entry.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "n64_hw.h"
+
+#define N64_OS_TV_TYPE_ADDR     (KSEG0 + 0x300)
+#define BOOT_ZLIB_CTX_SIZE      0x58
+#define BOOT_MAIN_OVL_SEG_IDX   1
+#define BOOT_DMA_ALIGN_MASK     7
+#define BOOT_PI_BUSY_MASK       7
+#define BOOT_CART_ROM_ADDR_MASK 0x0FFFFFFF
+#define BOOT_ZLIB_CLOSE_MODE    2
 
 typedef struct {
     u32 rom;
@@ -33,28 +43,28 @@ void boot_main(void) {
     }
     boot_set_cp0_sr_asm(0);
     osInitialize();
-    while (*(s32 *)0x80000300 == 0) {}
+    while (*(s32 *)N64_OS_TV_TYPE_ADDR == 0) {}
     boot_load_main_overlay();
 }
 
 void boot_load_main_overlay(void) {
-    u8 zctx[0x58];
-    RomSegmentEntry *e = rom_get_segment_entry(1);
+    u8 zctx[BOOT_ZLIB_CTX_SIZE];
+    RomSegmentEntry *e = rom_get_segment_entry(BOOT_MAIN_OVL_SEG_IDX);
     u32 buf = (u32)g_title_ovl_base;
     u32 dma_len;
     s32 *p;
     s32 n;
 
-    buf = (buf + 7) & ~7;
+    buf = (buf + BOOT_DMA_ALIGN_MASK) & ~BOOT_DMA_ALIGN_MASK;
     g_doortrans_active_flag = 0;
     g_n64_sched_si_poll_pending = 0;
     dma_len = e->size + (e->size & 1);
-    while (osPiGetStatus() & 7) {}
-    osPiRawStartDma(0, e->rom & 0x0FFFFFFF, buf, dma_len);
-    while (osPiGetStatus() & 7) {}
-    zlib_stream_open_at(zctx, (buf + dma_len + 7) & ~7);
+    while (osPiGetStatus() & BOOT_PI_BUSY_MASK) {}
+    osPiRawStartDma(0, e->rom & BOOT_CART_ROM_ADDR_MASK, buf, dma_len);
+    while (osPiGetStatus() & BOOT_PI_BUSY_MASK) {}
+    zlib_stream_open_at(zctx, (buf + dma_len + BOOT_DMA_ALIGN_MASK) & ~BOOT_DMA_ALIGN_MASK);
     zlib_inflate_buffer(zctx, buf, e->dst, e->size);
-    zlib_stream_close(zctx, 2);
+    zlib_stream_close(zctx, BOOT_ZLIB_CLOSE_MODE);
 
     p = g_shadow_mtx_pool;
     n = ((s32)g_title_ovl_base - (s32)g_shadow_mtx_pool) >> 2;

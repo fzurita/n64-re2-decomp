@@ -227,8 +227,8 @@ typedef struct {
     s32 z;
 } KinDistTarget;
 typedef struct {
-    s32 field_a;
-    s16 field_c;
+    s32 xy_packed;
+    s16 z;
 } KinDistOffset;
 typedef struct {
     u8 pad[0x18268];
@@ -409,7 +409,7 @@ typedef struct {
     s32 shadow_render_flg;
 } ShadowGameState;
 typedef struct {
-    u32 field_a;
+    u32 tex_type;
     u32 w;
     s32 h;
     u32 param_c;
@@ -436,7 +436,7 @@ typedef struct {
     u32 col;
 } ShadowQuadVtx;
 typedef struct {
-    s32 field_a;
+    s32 ofs_xz;
     u16 w;
     u16 h;
     s16 x;
@@ -637,10 +637,10 @@ typedef struct {
     IkHairChainPart *parts;
 } IkHairChainActor;
 typedef struct {
-    u16 field_a;
-    u16 field_b;
-    s16 field_c;
-    s16 field_d;
+    u16 seg_len_x;
+    u16 seg_len_y;
+    s16 rest_ang;
+    s16 max_ang;
     s16 local_mtx;
     s16 param_a;
     s16 param_c;
@@ -658,7 +658,7 @@ typedef struct {
     u8 pad4[0x46];
 } IkHairAllPart;
 typedef struct {
-    s32 field_a;
+    s32 flags;
     u8 pad0[0x10];
     s32 world_mtx[8];
     u8 pad1[0x30];
@@ -814,9 +814,9 @@ typedef struct {
     s16 x, y, z, pad;
 } SkinVec16;
 typedef struct {
-    s16 field_a;
-    s16 field_b;
-    s16 field_c;
+    s16 x;
+    s16 y;
+    s16 z;
     u8 pad06[6];
     s8 param_c;
     s8 nrm_y;
@@ -825,7 +825,7 @@ typedef struct {
 } SkinSrcVtx;
 typedef struct {
     SkinSrcVtx *verts;
-    s32 field_c;
+    s32 vert_cnt;
     s32 local_mtx;
     s32 param_c;
 } SkinSrcPart;
@@ -840,9 +840,9 @@ typedef struct {
     SkinSrcModel *model;
 } SkinAllocActor;
 typedef struct {
-    u16 field_a;
+    u16 bone_idx;
     u16 count;
-    SkinVec16 *field_c;
+    SkinVec16 *pos_buf_a;
     SkinVec16 *local_mtx;
     SkinVec16 *param_c;
     SkinVec16 *slot_param;
@@ -855,8 +855,8 @@ typedef struct {
     u16 *blend_idx_tbl;
 } SkinJointBlendBuf;
 typedef struct {
-    s16 field_a;
-    s16 field_b;
+    s16 part_idx;
+    s16 vtx_idx;
 } SkinGroupPair;
 typedef struct {
     u8 hdr_a;
@@ -909,7 +909,7 @@ typedef struct {
     s8 nx, ny, nz, padF;
 } VtxOut;
 typedef struct {
-    u32 field_a;
+    u32 flags;
     u8 pad0[0x28 - 4];
     u8 pos_x;
     u8 pad1[0x78 - 0x29];
@@ -1203,13 +1203,13 @@ s32 actor_offset_within_xz_dist(KinDistOrigin *origin, KinDistTarget *target, u3
     s32 dz;
 
     if (ofs == NULL) {
-        off.field_a = 0;
-        off.field_c = 0;
+        off.xy_packed = 0;
+        off.z = 0;
     } else {
-        s32 t0 = ofs->field_a;
-        u16 t1 = ofs->field_c;
-        off.field_a = t0;
-        off.field_c = t1;
+        s32 t0 = ofs->xy_packed;
+        u16 t1 = ofs->z;
+        off.xy_packed = t0;
+        off.z = t1;
     }
     gte_apply_matrix_asm(origin, &off, &pos);
     pos.x += origin->x;
@@ -2094,8 +2094,8 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
 
     m_cur = &cur->mat;
     m_prev = &prev->mat;
-    sv1.vx = tbl->field_a * 16;
-    sv1.vy = tbl->field_b * 16;
+    sv1.vx = tbl->seg_len_x * 16;
+    sv1.vy = tbl->seg_len_y * 16;
     sv1.vz = 0;
     gte_apply_matrix_asm(m_cur, &sv1, &v1);
     t_cur = cur->mat.t;
@@ -2120,13 +2120,13 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
 
     {
         s32 tmp = (s32)(fmath_atan2f((f32)v2.vy, (f32)v2.vx) * RAD_TO_ANGLE_SCALE_F);
-        ang = ((tbl->field_c + (s16)base_rot) - tmp) & ANGLE_MASK;
+        ang = ((tbl->rest_ang + (s16)base_rot) - tmp) & ANGLE_MASK;
     }
     if (ang > ANGLE_180) {
         ang -= ANGLE_360;
     }
-    if (ang > tbl->field_d) {
-        ang = tbl->field_d;
+    if (ang > tbl->max_ang) {
+        ang = tbl->max_ang;
     }
     if (ang < tbl->local_mtx) {
         ang = tbl->local_mtx;
@@ -2146,7 +2146,7 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
 
     p1 = actor->parts_ptr;
     p2 = (IkHairAllPart *)((u8 *)p1 + (IK_HAIR_PART_OFS | (((u32)p1 << 1) & 1U)));
-    if (!(actor->field_a & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
+    if (!(actor->flags & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
         gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
     }
     gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
@@ -2468,7 +2468,7 @@ SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_ac
     u16 *idxp;
 
     cnt = blend_buf->count;
-    blend_buf->field_c = out_cursor;
+    blend_buf->pos_buf_a = out_cursor;
     out_cursor += cnt;
     blend_buf->local_mtx = out_cursor;
     out_cursor += cnt;
@@ -2497,12 +2497,12 @@ SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_ac
         i = cnt;
         out_cursor += i;
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
-            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
-            dst->x = v->field_a + off->x;
-            dst->y = v->field_b + off->y;
-            dst->z = v->field_c + off->z;
+            dst->x = v->x + off->x;
+            dst->y = v->y + off->y;
+            dst->z = v->z + off->z;
             dst++;
         } while (--i != 0);
 
@@ -2513,12 +2513,12 @@ SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_ac
         out_cursor += i;
         idxp = blend_buf->blend_idx_tbl;
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
-            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
-            dst->x = v->field_a + off->x;
-            dst->y = v->field_b + off->y;
-            dst->z = v->field_c + off->z;
+            dst->x = v->x + off->x;
+            dst->y = v->y + off->y;
+            dst->z = v->z + off->z;
             dst++;
         } while (--i != 0);
 
@@ -2528,8 +2528,8 @@ SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_ac
         out_cursor += i;
         idxp = blend_buf->blend_idx_tbl;
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
-            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
             dst->x = off->x + (v->param_c * SKIN_NORMAL_SHIFT_SCALE);
             dst->y = off->y + (v->nrm_y * SKIN_NORMAL_SHIFT_SCALE);
@@ -2669,7 +2669,7 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
     camutil_noop_d(sub + SKIN_SUB_LIGHT_OFS);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, tmp_mtx);
     if (geom2d_point_in_quad(&actor->pos_x, ((SkinRootDlGameState *)g_game_state)->room_light_ptr) != 0) {
-        if (!(actor->field_a & SKIN_ACTOR_HIDE_FLAG)) {
+        if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
             gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + SKIN_SUB_MTX_OFS);
             t64rq_enqueue_skinned_part(sub, &actor->actor_work_buf, 0);
         }

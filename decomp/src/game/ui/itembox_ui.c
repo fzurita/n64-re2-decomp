@@ -1,5 +1,55 @@
 /* game/ui/itembox_ui.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define ITEMBOX_WORK_BUF_OFS_A     0x3BB64U
+#define ITEMBOX_WORK_BUF_OFS_B     0x3C004U
+#define ITEMBOX_WORK_BUF_OFS_A_S32 0x3BB64
+#define ITEMBOX_WORK_BUF_OFS_B_S32 0x3C004
+#define ITEMBOX_ICON_TABLE_HDR_OFS 0xA64
+#define ITEMBOX_ICON_TEX_STRIDE    0x4B0
+#define ITEMBOX_FADE_SPEED         0x200
+#define ITEMBOX_FADE_START_VAL     0x1800
+#define ITEMBOX_NAME_X             0x10
+#define ITEMBOX_NAME_Y             0xAF
+#define ITEMBOX_PAD_UP             0x1000
+#define ITEMBOX_PAD_RIGHT          0x2000
+#define ITEMBOX_PAD_DOWN           0x4000
+#define ITEMBOX_PAD_LEFT           0x8000
+#define ITEMBOX_PAD_PAGE_UP        4
+#define ITEMBOX_PAD_PAGE_DOWN      8
+#define ITEMBOX_TRG_CONFIRM        0x1000
+#define ITEMBOX_TRG_CANCEL         0x2000
+#define ITEMBOX_TRG_EXIT           0x4000
+#define ITEMBOX_TRG_CLOSE          0x3000
+#define ITEMBOX_SFX_CURSOR_MOVE    0x04040000
+#define ITEMBOX_SFX_CANCEL         0x04050000
+#define ITEMBOX_SFX_CONFIRM        0x04060000
+#define ITEMBOX_SFX_SCROLL         0x02140000
+#define ITEMBOX_INV_CURSOR_SPECIAL 10
+#define ITEMBOX_SCROLL_DOWN_Y_OFS  0x81
+#define ITEMBOX_EMPTY_NAME_ID      0x64
+#define ITEMBOX_MSG_ACTIVE_FLAG    0x80
+#define ITEMBOX_EQUIP_SLOT_NONE    0x80
+#define ITEMBOX_STACKABLE_ID_MIN   0x14
+#define ITEMBOX_STACKABLE_ID_SPAN  0xCU
+#define ITEMBOX_CENTER_ICON_SLOT   0x10
+#define ITEMBOX_MSG_POS_PACKED     0xAF0010
+#define ITEMBOX_MSG_FULL_ID        0xE400
+#define ITEMBOX_TWO_SLOT_ICON_OFS  0x56
+#define ITEMBOX_TILE_BG_OFS        0x3B8F0
+#define ITEMBOX_TILE_LINE_OFS      0x3B910
+#define ITEMBOX_FT4_SLOT_OFS       0x3B800
+#define ITEMBOX_SPRT_PANEL_OFS     0x3B970
+#define ITEMBOX_PRIM_RGB_NEUTRAL   0x80
+#define ITEMBOX_SLOT_UV_U          0x28
+#define ITEMBOX_SLOT_UV_W          0x28
+#define ITEMBOX_SLOT_UV_H          0x1E
+#define ITEMBOX_SLOT_OT_Z          0x200
+#define ITEMBOX_BG_TILE_RG         0x20
+#define ITEMBOX_BG_TILE_B          0x40
+#define ITEMBOX_LINE_R             0x80
+#define ITEMBOX_LINE_GB            0x20
 
 enum ItemBoxSubState {
     ITEMBOX_SUB_INV_SELECT  = 0,
@@ -143,7 +193,7 @@ extern void prim_set_semi_trans_line(void *, s32);
 void itembox_transfer_or_stack_item(void);
 void itembox_init_ui_primitives(void);
 
-#define MAX_BUF() ((((u32)g_arena_asset_work_buf + 0x3BB64U) >= ((u32)g_arena_asset_work_buf + 0x3C004U)) ? ((u32)g_arena_asset_work_buf + 0x3BB64U) : ((u32)g_arena_asset_work_buf + 0x3C004U))
+#define MAX_BUF() ((((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A) >= ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B)) ? ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A) : ((u32)g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B))
 void itembox_open_fade_in(void) {
     BoxWork *m = &g_stat_work;
     GameStateItemBox *g = &g_game_state;
@@ -152,7 +202,7 @@ void itembox_open_fade_in(void) {
     s32 id2;
     s32 i;
 
-    statmenu_load_all_item_icons(MAX_BUF() + 0xA64);
+    statmenu_load_all_item_icons(MAX_BUF() + ITEMBOX_ICON_TABLE_HDR_OFS);
     m->mode = 1;
     m->state = 3;
     m->box_scroll_y = 0;
@@ -161,7 +211,7 @@ void itembox_open_fade_in(void) {
     id1 = g->box_slots[m->box_top_idx].id;
     buf = MAX_BUF();
     {
-        u32 off = id1 * 0x4B0 + 0xA64;
+        u32 off = id1 * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS;
         statmenu_upload_box_icon(7, id1, buf + off, buf);
     }
     g_itembox_cursor_pulse_val.s = 1;
@@ -170,19 +220,19 @@ void itembox_open_fade_in(void) {
     do {
         u32 off;
         i--;
-        id2 = g->box_slots[(m->box_top_idx + i) & 0x3F].id;
+        id2 = g->box_slots[(m->box_top_idx + i) & BIT_MASK_6].id;
         buf = MAX_BUF();
-        off = id2 * 0x4B0 + 0xA64;
+        off = id2 * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS;
         statmenu_upload_box_icon(i * 3 + 10, id2, buf + off, buf);
     } while (i != 0);
-    fade_start_channel(0x200, -0x1800, 7, 1);
+    fade_start_channel(ITEMBOX_FADE_SPEED, -ITEMBOX_FADE_START_VAL, 7, 1);
     do {
         task_sleep(1);
         prim_reset_rdp_cache();
         statdraw_render_msg_box_frame();
         statdraw_render_inv_grid_frame();
         statdraw_render_equip_box();
-        statcore_draw_item_name(0x10, 0xAF, 2, g->inv_slots[m->inv_cursor].id);
+        statcore_draw_item_name(ITEMBOX_NAME_X, ITEMBOX_NAME_Y, 2, g->inv_slots[m->inv_cursor].id);
         statdraw_render_itembox_panel();
         statdraw_render_all_qty_counts();
         statdraw_render_primary_cursor(g->inv_slots[m->inv_cursor].flag);
@@ -204,29 +254,29 @@ void itembox_update_and_draw(void) {
 }
 
 void itembox_handle_header_input(void) {
-    if (g_game_state.pad_repeat & 0x4000) {
+    if (g_game_state.pad_repeat & ITEMBOX_PAD_DOWN) {
         g_stat_work.inv_cursor = 1;
         g_stat_work.state++;
-        sndmgr_queue_sfx_3d(0x04040000, 0);
+        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, 0);
         return;
     }
-    if (g_game_state.pad_trigger & 0x3000) {
-        sndmgr_queue_sfx_3d(0x04060000, 0);
+    if (g_game_state.pad_trigger & ITEMBOX_TRG_CLOSE) {
+        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
         g_stat_work.state = 0;
     }
 }
 
 #define LOAD_BOX(slot, idx_expr)                                                                  \
     {                                                                                             \
-        u32 _id = g->box_slots[(idx_expr) & 0x3F].id;                                             \
-        u8 *_base = g_arena_asset_work_buf;                                                                   \
-        u32 _c1 = 0x3C004;                                                                        \
-        u32 _c2 = 0x3BB64;                                                                        \
+        u32 _id = g->box_slots[(idx_expr) & BIT_MASK_6].id;                                       \
+        u8 *_base = g_arena_asset_work_buf;                                                       \
+        u32 _c1 = ITEMBOX_WORK_BUF_OFS_B_S32;                                                     \
+        u32 _c2 = ITEMBOX_WORK_BUF_OFS_A_S32;                                                     \
         u8 *_a = _base + _c2;                                                                     \
         if (_a < _base + _c1) {                                                                   \
             _a = _base + _c1;                                                                     \
         }                                                                                         \
-        statmenu_upload_box_icon((slot), _id, _a + ((_id * 0x4B0) + 0xA64));                                 \
+        statmenu_upload_box_icon((slot), _id, _a + ((_id * ITEMBOX_ICON_TEX_STRIDE) + ITEMBOX_ICON_TABLE_HDR_OFS)); \
     }
 void itembox_handle_grid_and_list(void) {
     BoxWork *work = &g_stat_work;
@@ -239,14 +289,14 @@ void itembox_handle_grid_and_list(void) {
     case ITEMBOX_SUB_INV_SELECT:
         prev = work->inv_cursor;
         if (g_game_state.system_flags < 0) {
-            if ((g->pad_repeat & 0x2000) && (prev < g->inv_slot_count - 1)) {
+            if ((g->pad_repeat & ITEMBOX_PAD_RIGHT) && (prev < g->inv_slot_count - 1)) {
                 if (g->inv_slots[prev].flag == 1) {
                     work->inv_cursor = prev + 1;
                 }
                 work->inv_cursor++;
             }
-            if (g->pad_repeat & 0x8000) {
-                if (work->inv_cursor != 0 && work->inv_cursor != 0xA) {
+            if (g->pad_repeat & ITEMBOX_PAD_LEFT) {
+                if (work->inv_cursor != 0 && work->inv_cursor != ITEMBOX_INV_CURSOR_SPECIAL) {
                     if (g->inv_slots[work->inv_cursor].flag == 2) {
                         if (work->inv_cursor == 1) {
                             work->inv_cursor++;
@@ -257,35 +307,35 @@ void itembox_handle_grid_and_list(void) {
                     work->inv_cursor--;
                 }
             }
-            if (g->pad_repeat & 0x4000) {
+            if (g->pad_repeat & ITEMBOX_PAD_DOWN) {
                 if (work->inv_cursor < g->inv_slot_count - 2) {
                     work->inv_cursor += 2;
-                } else if (work->inv_cursor == 0xA) {
+                } else if (work->inv_cursor == ITEMBOX_INV_CURSOR_SPECIAL) {
                     work->inv_cursor = 1;
                 }
             }
-            if (g->pad_repeat & 0x1000) {
+            if (g->pad_repeat & ITEMBOX_PAD_UP) {
                 u8 c = work->inv_cursor;
-                if (c >= 2 && c != 0xA) {
+                if (c >= 2 && c != ITEMBOX_INV_CURSOR_SPECIAL) {
                     work->inv_cursor -= 2;
                 } else {
-                    prev = 0xA;
+                    prev = ITEMBOX_INV_CURSOR_SPECIAL;
                     work->state--;
                 }
             }
             if (prev != work->inv_cursor) {
-                sndmgr_queue_sfx_3d(0x04040000, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, 0);
             }
         }
-        if (g->pad_trigger & 0x1000) {
-            sndmgr_queue_sfx_3d(0x04060000, 0);
-            work->sub_state = 1;
-        } else if (g->pad_trigger & 0x2000) {
-            sndmgr_queue_sfx_3d(0x04050000, 0);
+        if (g->pad_trigger & ITEMBOX_TRG_CONFIRM) {
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+            work->sub_state = ITEMBOX_SUB_BOX_SELECT;
+        } else if (g->pad_trigger & ITEMBOX_TRG_CANCEL) {
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
             work->state = 0;
-        } else if (g_game_state.pad_trigger & 0x4000) {
+        } else if (g_game_state.pad_trigger & ITEMBOX_TRG_EXIT) {
             if (g_stat_work.can_exit == 1) {
-                sndmgr_queue_sfx_3d(0x04050000, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
                 g_stat_work.state = 1;
             }
         }
@@ -293,49 +343,49 @@ void itembox_handle_grid_and_list(void) {
 
     case ITEMBOX_SUB_BOX_SELECT:
         if (g_game_state.system_flags < 0) {
-            if (g->pad_repeat & 0x1000) {
-                sndmgr_queue_sfx_3d(0x02140000, 0);
-                work->sub_state = 2;
+            if (g->pad_repeat & ITEMBOX_PAD_UP) {
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                work->sub_state = ITEMBOX_SUB_SCROLL_UP;
                 LOAD_BOX(7, work->box_top_idx - 1);
                 break;
             }
-            if (g->pad_repeat & 0x4000) {
-                sndmgr_queue_sfx_3d(0x02140000, 0);
-                work->sub_state = 3;
+            if (g->pad_repeat & ITEMBOX_PAD_DOWN) {
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                work->sub_state = ITEMBOX_SUB_SCROLL_DOWN;
                 LOAD_BOX(7, work->box_top_idx + 5);
                 break;
             }
-            if (g->pad_repeat & 4) {
-                sndmgr_queue_sfx_3d(0x04060000, 0);
-                work->box_top_idx = (work->box_top_idx - 5) & 0x3F;
+            if (g->pad_repeat & ITEMBOX_PAD_PAGE_UP) {
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+                work->box_top_idx = (work->box_top_idx - 5) & BIT_MASK_6;
                 goto reload_up;
             }
-            if (g->pad_repeat & 8) {
-                sndmgr_queue_sfx_3d(0x04060000, 0);
-                work->box_top_idx = (work->box_top_idx + 5) & 0x3F;
+            if (g->pad_repeat & ITEMBOX_PAD_PAGE_DOWN) {
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+                work->box_top_idx = (work->box_top_idx + 5) & BIT_MASK_6;
                 goto reload_up;
             }
         }
-        if (g->pad_trigger & 0x2000) {
-            sndmgr_queue_sfx_3d(0x04050000, 0);
-            work->sub_state = 0;
-        } else if (g->pad_trigger & 0x1000) {
-            sndmgr_queue_sfx_3d(0x04060000, 0);
-            work->sub_state = 4;
+        if (g->pad_trigger & ITEMBOX_TRG_CANCEL) {
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
+            work->sub_state = ITEMBOX_SUB_INV_SELECT;
+        } else if (g->pad_trigger & ITEMBOX_TRG_CONFIRM) {
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+            work->sub_state = ITEMBOX_SUB_TRANSFER;
         }
         break;
 
     case ITEMBOX_SUB_SCROLL_UP:
         work->can_exit = 0;
         if (work->scroll_timer++ >= 6) {
-            if (!(g->pad_repeat & 0x1000)) {
-                work->sub_state = 1;
+            if (!(g->pad_repeat & ITEMBOX_PAD_UP)) {
+                work->sub_state = ITEMBOX_SUB_BOX_SELECT;
             } else {
-                sndmgr_queue_sfx_3d(0x02140000, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
             }
             work->box_scroll_y = 0;
             work->scroll_timer = 0;
-            work->box_top_idx = (work->box_top_idx - 1) & 0x3F;
+            work->box_top_idx = (work->box_top_idx - 1) & BIT_MASK_6;
         reload_up:
             LOAD_BOX(7, work->box_top_idx - 1);
             for (i = 0; i < 5; i++) {
@@ -344,26 +394,26 @@ void itembox_handle_grid_and_list(void) {
         } else {
             work->box_scroll_y += 3;
         }
-        if (g->box_slots[(work->box_top_idx - 1) & 0x3F].id != 0) {
+        if (g->box_slots[(work->box_top_idx - 1) & BIT_MASK_6].id != 0) {
             s32 y = g_stat_work_itembox_cursor_y + 9;
-            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, g->box_slots[(work->box_top_idx - 1) & 0x3F].id);
+            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, g->box_slots[(work->box_top_idx - 1) & BIT_MASK_6].id);
         } else {
             s32 y = g_stat_work_itembox_cursor_y + 9;
-            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, 0x64);
+            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, ITEMBOX_EMPTY_NAME_ID);
         }
         break;
 
     case ITEMBOX_SUB_SCROLL_DOWN:
         work->can_exit = 0;
         if (work->scroll_timer++ >= 6) {
-            if (!(g->pad_repeat & 0x4000)) {
-                work->sub_state = 1;
+            if (!(g->pad_repeat & ITEMBOX_PAD_DOWN)) {
+                work->sub_state = ITEMBOX_SUB_BOX_SELECT;
             } else {
-                sndmgr_queue_sfx_3d(0x02140000, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
             }
             work->box_scroll_y = 0;
             work->scroll_timer = 0;
-            work->box_top_idx = (work->box_top_idx + 1) & 0x3F;
+            work->box_top_idx = (work->box_top_idx + 1) & BIT_MASK_6;
             LOAD_BOX(7, work->box_top_idx + 5);
             for (i = 0; i < 5; i++) {
                 LOAD_BOX(i * 3 + 10, work->box_top_idx + i);
@@ -371,42 +421,42 @@ void itembox_handle_grid_and_list(void) {
         } else {
             work->box_scroll_y -= 3;
         }
-        if (g->box_slots[(work->box_top_idx + 5) & 0x3F].id != 0) {
-            s32 y = g_stat_work_itembox_cursor_y + 0x81;
-            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, g->box_slots[(work->box_top_idx + 5) & 0x3F].id);
+        if (g->box_slots[(work->box_top_idx + 5) & BIT_MASK_6].id != 0) {
+            s32 y = g_stat_work_itembox_cursor_y + ITEMBOX_SCROLL_DOWN_Y_OFS;
+            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, g->box_slots[(work->box_top_idx + 5) & BIT_MASK_6].id);
         } else {
-            s32 y = g_stat_work_itembox_cursor_y + 0x81;
-            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, 0x64);
+            s32 y = g_stat_work_itembox_cursor_y + ITEMBOX_SCROLL_DOWN_Y_OFS;
+            statcore_draw_item_name(work->panel_x + 7, work->panel_y + y, 6, ITEMBOX_EMPTY_NAME_ID);
         }
         break;
 
     case ITEMBOX_SUB_TRANSFER:
         work->can_exit = 0;
-        work->sub_state = 0;
+        work->sub_state = ITEMBOX_SUB_INV_SELECT;
         itembox_transfer_or_stack_item();
         break;
 
     case ITEMBOX_SUB_WAIT_MSG:
         work->can_exit = 0;
-        if (!(g_msg_work.msg_status_flags & 0x80)) {
-            work->sub_state = 1;
+        if (!(g_msg_work.msg_status_flags & ITEMBOX_MSG_ACTIVE_FLAG)) {
+            work->sub_state = ITEMBOX_SUB_BOX_SELECT;
         }
         return;
     }
 
-    statcore_draw_item_name(0x10, 0xAF, 6, g->inv_slots[work->inv_cursor].id);
+    statcore_draw_item_name(ITEMBOX_NAME_X, ITEMBOX_NAME_Y, 6, g->inv_slots[work->inv_cursor].id);
 }
 
 #define ICON_BASE()                                                           \
     ({                                                                        \
-        u8 *_b = g_arena_asset_work_buf + 0x3C004;                                        \
-        u8 *_a = g_arena_asset_work_buf + 0x3BB64;                                        \
+        u8 *_b = g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_B_S32;         \
+        u8 *_a = g_arena_asset_work_buf + ITEMBOX_WORK_BUF_OFS_A_S32;         \
         if (_a < _b) {                                                        \
             _a = _b;                                                          \
         }                                                                     \
         _a;                                                                   \
     })
-#define ICON_ADDR(id) (ICON_BASE() + ((id) * 0x4B0 + 0xA64))
+#define ICON_ADDR(id) (ICON_BASE() + ((id) * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS))
 void itembox_transfer_or_stack_item(void) {
     BoxWork *m = &g_stat_work;
     GameStateItemBox *g = &g_game_state;
@@ -420,7 +470,7 @@ void itembox_transfer_or_stack_item(void) {
 
     saved.id = g->inv_slots[slot].id;
     saved.qty = g->inv_slots[slot].qty;
-    bidx = (m->box_top_idx + 2) & 0x3F;
+    bidx = (m->box_top_idx + 2) & BIT_MASK_6;
     saved.flag = g->inv_slots[slot].flag;
 
     mode = (g->inv_slots[slot].flag != 0) * 2;
@@ -430,7 +480,7 @@ void itembox_transfer_or_stack_item(void) {
 
     bid = g->box_slots[bidx].id;
     bqty = g->box_slots[bidx].qty;
-    if ((u32)(bid - 0x14) < 0xCU) {
+    if ((u32)(bid - ITEMBOX_STACKABLE_ID_MIN) < ITEMBOX_STACKABLE_ID_SPAN) {
         if (bid == g->inv_slots[slot].id) {
             if (g->inv_slots[slot].qty == g_stat_item_attr_tbl[bid].max_qty) {
                 i = g->inv_slots[slot].qty;
@@ -456,7 +506,7 @@ stack_add:
                     g->box_slots[bidx].id = 0;
                     g->box_slots[bidx].qty = 0;
                     g->box_slots[bidx].flag = 0;
-                    statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+                    statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
                     return;
                 }
                 i++;
@@ -467,7 +517,7 @@ stack_add:
     switch (mode) {
         case ITEMBOX_SWAP_1X1:
             if (m->equip_slot_idx == slot) {
-                m->equip_slot_idx = 0x80;
+                m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                 m->equip_weapon_id = 0;
             }
             ret = statcore_find_or_count_empty(0);
@@ -480,7 +530,7 @@ stack_add:
             g->box_slots[bidx].id = saved.id;
             g->box_slots[bidx].qty = saved.qty;
             g->box_slots[bidx].flag = saved.flag;
-            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
             statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id));
             statcore_compact_inventory();
             break;
@@ -488,15 +538,15 @@ stack_add:
             ret = statcore_find_or_count_empty(1);
             if (ret == 1 && g->inv_slots[slot].id == 0) {
 case1_full:
-                msg_open_dialogue(0xAF0010, 0xE400, 8, 0);
-                m->sub_state = 5;
+                msg_open_dialogue(ITEMBOX_MSG_POS_PACKED, ITEMBOX_MSG_FULL_ID, 8, 0);
+                m->sub_state = ITEMBOX_SUB_WAIT_MSG;
                 break;
             }
             if (ret == 0) {
                 goto case1_full;
             }
             if (m->equip_slot_idx == slot) {
-                m->equip_slot_idx = 0x80;
+                m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                 m->equip_weapon_id = 0;
             }
             g->inv_slots[slot].id = 0;
@@ -509,14 +559,14 @@ case1_full:
             g->box_slots[bidx].id = saved.id;
             g->box_slots[bidx].qty = saved.qty;
             g->box_slots[bidx].flag = saved.flag;
-            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
             statmenu_upload_inv_icon(0, ICON_ADDR(g->inv_slots[0].id));
-            statmenu_upload_inv_icon(1, ICON_ADDR(g->inv_slots[0].id + 0x56));
+            statmenu_upload_inv_icon(1, ICON_ADDR(g->inv_slots[0].id + ITEMBOX_TWO_SLOT_ICON_OFS));
             break;
         case ITEMBOX_SWAP_2X1:
             if (g->inv_slots[slot].flag == 2) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot - 1)) {
-                    m->equip_slot_idx = 0x80;
+                    m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                     m->equip_weapon_id = 0;
                 }
                 g->inv_slots[slot].id = 0;
@@ -525,7 +575,7 @@ case1_full:
                 statcore_compact_inventory();
             } else if (g->inv_slots[slot].flag == 1) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot + 1)) {
-                    m->equip_slot_idx = 0x80;
+                    m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                     m->equip_weapon_id = 0;
                 }
                 g->inv_slots[slot].id = 0;
@@ -540,13 +590,13 @@ case1_full:
             g->box_slots[bidx].id = saved.id;
             g->box_slots[bidx].qty = saved.qty;
             g->box_slots[bidx].flag = 3;
-            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
             statmenu_upload_inv_icon((ret / 2) + ret, ICON_ADDR(g->inv_slots[ret].id));
             break;
         case ITEMBOX_SWAP_2X2:
             if (g->inv_slots[slot].flag == 1) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot + 1)) {
-                    m->equip_slot_idx = 0x80;
+                    m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                     m->equip_weapon_id = 0;
                 }
                 g->inv_slots[slot].id = g->inv_slots[slot + 1].id = g->box_slots[bidx].id;
@@ -556,12 +606,12 @@ case1_full:
                 g->box_slots[bidx].id = saved.id;
                 g->box_slots[bidx].qty = saved.qty;
                 g->box_slots[bidx].flag = 3;
-                statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+                statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
                 statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id));
-                statmenu_upload_inv_icon(((slot + 1) >> 1) + slot + 1, ICON_ADDR(g->inv_slots[slot].id + 0x56));
+                statmenu_upload_inv_icon(((slot + 1) >> 1) + slot + 1, ICON_ADDR(g->inv_slots[slot].id + ITEMBOX_TWO_SLOT_ICON_OFS));
             } else {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot - 1)) {
-                    m->equip_slot_idx = 0x80;
+                    m->equip_slot_idx = ITEMBOX_EQUIP_SLOT_NONE;
                     m->equip_weapon_id = 0;
                 }
                 g->inv_slots[slot].id = g->inv_slots[slot - 1].id = g->box_slots[bidx].id;
@@ -571,8 +621,8 @@ case1_full:
                 g->box_slots[bidx].id = saved.id;
                 g->box_slots[bidx].qty = saved.qty;
                 g->box_slots[bidx].flag = 3;
-                statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
-                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id + 0x56));
+                statmenu_upload_box_icon(ITEMBOX_CENTER_ICON_SLOT, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id + ITEMBOX_TWO_SLOT_ICON_OFS));
                 statmenu_upload_inv_icon(((slot - 1) >> 1) + slot - 1, ICON_ADDR(g->inv_slots[slot].id));
             }
             break;
@@ -588,17 +638,17 @@ void itembox_init_ui_primitives(void) {
     s16 z;
     void *ref;
 
-    p6 = (UiTilePrim *)(g_arena_asset_work_buf + 0x3B8F0);
-    p5 = (UiTilePrim *)(g_arena_asset_work_buf + 0x3B910);
-    p4 = (UiFt4Prim *)(g_arena_asset_work_buf + 0x3B800);
-    p0 = (UiSpritePrim *)(g_arena_asset_work_buf + 0x3B970);
+    p6 = (UiTilePrim *)(g_arena_asset_work_buf + ITEMBOX_TILE_BG_OFS);
+    p5 = (UiTilePrim *)(g_arena_asset_work_buf + ITEMBOX_TILE_LINE_OFS);
+    p4 = (UiFt4Prim *)(g_arena_asset_work_buf + ITEMBOX_FT4_SLOT_OFS);
+    p0 = (UiSpritePrim *)(g_arena_asset_work_buf + ITEMBOX_SPRT_PANEL_OFS);
     z = (s16)(((u32)p4 << 1) & 1U);
     i = 25;
     ref = &g_itembox_icon_atlas_tex;
     do {
         i--;
         prim_set_semi_trans_ft4(p0, 0);
-        prim_set_rgb0_ft4(p0, 0x80, 0x80, 0x80);
+        prim_set_rgb0_ft4(p0, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL);
         prim_set_uv0(p0, k_itembox_panel_sprite_uvs[i].u, k_itembox_panel_sprite_uvs[i].v);
         prim_set_sprt_wh(p0, k_itembox_panel_sprite_uvs[i].w, k_itembox_panel_sprite_uvs[i].h);
         p0->ot_z = z;
@@ -611,24 +661,24 @@ void itembox_init_ui_primitives(void) {
     i = 6;
     do {
         i--;
-        prim_set_ft4_uv_wh(p4, 0x28, (i + 1) * 30, 0x28, 0x1E);
+        prim_set_ft4_uv_wh(p4, ITEMBOX_SLOT_UV_U, (i + 1) * ITEMBOX_SLOT_UV_H, ITEMBOX_SLOT_UV_W, ITEMBOX_SLOT_UV_H);
         p4->tex_ptr = &g_itembox_slot_atlas_tex;
-        p4->ot_z = 0x200;
+        p4->ot_z = ITEMBOX_SLOT_OT_Z;
         prim_set_semi_trans_sprt(p4, 0);
-        prim_set_rgb0_gt4(p4, 0x80, 0x80, 0x80);
+        prim_set_rgb0_gt4(p4, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL);
         p4++;
     } while (i != 0);
     i = 2;
     do {
         i--;
         prim_set_semi_trans_tile(p6, 0);
-        prim_set_rgb0_tile(p6, 0x20, 0x20, 0x40);
+        prim_set_rgb0_tile(p6, ITEMBOX_BG_TILE_RG, ITEMBOX_BG_TILE_RG, ITEMBOX_BG_TILE_B);
         p6++;
     } while (i != 0);
     i = 6;
     do {
         i--;
-        prim_set_rgb0_sprt(p5, 0x80, 0x20, 0x20);
+        prim_set_rgb0_sprt(p5, ITEMBOX_LINE_R, ITEMBOX_LINE_GB, ITEMBOX_LINE_GB);
         prim_set_semi_trans_line(p5, 0);
         p5->code = 0;
         p5++;

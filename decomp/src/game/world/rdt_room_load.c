@@ -1,5 +1,33 @@
 /* game/world/rdt_room_load.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define RDT_STATUS_FLAGS_KEEP_MASK    0xFFF00000
+#define RDT_PL_ACTION_FLAGS_KEEP_MASK 0xF9FF
+#define RDT_ROOM_SCRATCH_SIZE         0xAF800
+#define RDT_SYS_FLAG_DOOR_TRANSITION  0x02000000
+#define RDT_HIGH_BIT_CHECK            0x10000
+#define RDT_VRAM_TEX_PAGE_INIT        0xD05
+#define RDT_HDR_ZERO_WORDS            0x19
+#define RDT_DEFAULT_CAM_FOV           0x683C
+#define RDT_HDR_SIZE_FALLBACK         0x64
+#define RDT_HDR_RID_OFFSET            0x60
+#define RDT_HDR_NCUT_OFFSET           0x67
+#define RDT_DEFAULT_LIGHT_RGB         0x80
+#define RDT_DEFAULT_LIGHT_BRIGHT      0x3F
+#define RDT_LIT_ENTRY_SIZE            0x28
+#define RDT_SCD_STUB_OFFSETS          0x60004
+#define RDT_SCD_STUB_RET_OPS          0x10001
+#define RDT_E64_HDR_ALIGN_OFF         0x1B
+#define RDT_E64_HDR_SIZE              0x14
+#define RDT_OMD_INVALID_MIN           0xFFF0
+#define RDT_GAMELOOP_ASYNC_BUSY_OFF   0x78F
+#define RDT_CONFIG_RANDOMIZE_MASK     0xF0
+#define RDT_SYS_FLAG_ENEMY_FREEZE     0x20000000
+#define RDT_ENEMY_INIT_SUB_MASK       0xFF00
+#define RDT_ENEMY_INIT_SUB_BIAS       0x100
+#define RDT_ENEMY_INIT_RTN_BASE       0x04000000
 
 typedef struct {
     u8 be_flg;
@@ -277,15 +305,15 @@ void rdt_room_load_all(void) {
     g->model_compact_mask = 0;
     pl->room_ptr = 0;
     g_rdt_load_step_counters[0] = 2;
-    g->status_flags &= 0xFFF00000;
-    pl->action_flags &= 0xF9FF;
-    t64rq_unregister_tex_range(g_arena_room_scratch_buf, g_arena_room_scratch_buf + 0xAF800, "room");
+    g->status_flags &= RDT_STATUS_FLAGS_KEEP_MASK;
+    pl->action_flags &= RDT_PL_ACTION_FLAGS_KEEP_MASK;
+    t64rq_unregister_tex_range(g_arena_room_scratch_buf, g_arena_room_scratch_buf + RDT_ROOM_SCRATCH_SIZE, "room");
     g_scd_col_chg_anim_timer = 0;
     g->rdt_end = g->rdt_base;
     g->rdt = (RdtHdr *)g->rdt_base;
     STEP();
     g_rdt_load_step_depth++;
-    if (g->sys_flags & 0x02000000) {
+    if (g->sys_flags & RDT_SYS_FLAG_DOOR_TRANSITION) {
         while (g_snd_door_edh_loaded_flag == 0) {
             task_sleep(1);
         }
@@ -350,14 +378,14 @@ void rdt_room_load_all(void) {
     STEP();
     g_rdt_room_load_pad_flag = 0;
     task_sleep(1);
-    if ((i & 0x10000) || ((u32)pl & 0x10000)) {
-        g_vram_tex_page_id = 0xD05;
+    if ((i & RDT_HIGH_BIT_CHECK) || ((u32)pl & RDT_HIGH_BIT_CHECK)) {
+        g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     } else {
-        g_vram_tex_page_id = 0xD05;
+        g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     }
     STEP();
     ptr = g->rdt_end;
-    camutil_zero_words(g->rdt, 0x19);
+    camutil_zero_words(g->rdt, RDT_HDR_ZERO_WORDS);
     g->rdt->pRid = g->rdt->rid_buf;
     for (i = 0; i < 30; i++) {
     }
@@ -368,7 +396,7 @@ void rdt_room_load_all(void) {
     if (sz <= 0) {
         RidEntry *rid = g->rdt->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
-        camutil_zero_words(ptr, 0x19);
+        camutil_zero_words(ptr, RDT_HDR_ZERO_WORDS);
         for (g->rdt->nCut = 0; g->rdt->nCut < 16; g->rdt->nCut++) {
             if (g->cam_cut_flags[g->room][g->rdt->nCut] == 8) {
                 break;
@@ -377,7 +405,7 @@ void rdt_room_load_all(void) {
         hdr->nCut = g->rdt->nCut;
         for (i = 0; i < g->rdt->nCut; i++) {
             rid->end_flag = 0;
-            rid->fov = 0x683C;
+            rid->fov = RDT_DEFAULT_CAM_FOV;
             for (j = 0; j < 3; j++) {
                 rid->v1[j] = 1000;
                 rid->v2[j] = 100;
@@ -385,10 +413,10 @@ void rdt_room_load_all(void) {
             rid++;
         }
         rid[-1].end_flag = 1;
-        ptr += (hdr->nCut << 5) + 0x64;
+        ptr += (hdr->nCut << 5) + RDT_HDR_SIZE_FALLBACK;
     } else {
-        ptr += sz + 0x60;
-        g->rdt->nCut = ((u8 *)g->rdt)[sz + 0x67];
+        ptr += sz + RDT_HDR_RID_OFFSET;
+        g->rdt->nCut = ((u8 *)g->rdt)[sz + RDT_HDR_NCUT_OFFSET];
     }
     {
         RidEntry *rid = g->rdt->pRid;
@@ -437,7 +465,7 @@ void rdt_room_load_all(void) {
             }
             for (k = 0; k < 2; k++) {
                 p->be_flg = 1;
-                p->floor_id = 0xFF;
+                p->floor_id = INVALID_IDX_U8;
                 p->from_cut = i;
                 p->to_cut = k;
                 p->x1 = -25000;
@@ -471,16 +499,16 @@ void rdt_room_load_all(void) {
             g->rdt->pLit[i].ambient_mode = 1;
             for (k = 0; k < 3; k++) {
                 g->rdt->pLit[i].light_types[k] = 1;
-                g->rdt->pLit[i].rgb[k][0] = 0x80;
-                g->rdt->pLit[i].rgb[k][1] = 0x80;
-                g->rdt->pLit[i].rgb[k][2] = 0x80;
+                g->rdt->pLit[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
+                g->rdt->pLit[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
+                g->rdt->pLit[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
                 g->rdt->pLit[i].pos[k][0] = 1500;
                 g->rdt->pLit[i].pos[k][1] = 1500;
                 g->rdt->pLit[i].pos[k][2] = 1500;
-                g->rdt->pLit[i].light_bright[k] = 0x3F;
+                g->rdt->pLit[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
                 g->rdt->pLit[i].light_radius[k] = 2000;
             }
-            ptr += 0x28;
+            ptr += RDT_LIT_ENTRY_SIZE;
             i++;
         }
     } else {
@@ -496,8 +524,8 @@ void rdt_room_load_all(void) {
         ptr += sz;
     } else {
         ScdEmptyStub *stub = (ScdEmptyStub *)ptr;
-        stub->offsets_word = 0x60004;
-        stub->ret_ops_word = 0x10001;
+        stub->offsets_word = RDT_SCD_STUB_OFFSETS;
+        stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
     if ((u32)ptr & 7) {
@@ -518,8 +546,8 @@ void rdt_room_load_all(void) {
         ptr += sz;
     } else {
         ScdEmptyStub *stub = (ScdEmptyStub *)ptr;
-        stub->offsets_word = 0x60004;
-        stub->ret_ops_word = 0x10001;
+        stub->offsets_word = RDT_SCD_STUB_OFFSETS;
+        stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
     if ((u32)ptr & 7) {
@@ -531,8 +559,8 @@ void rdt_room_load_all(void) {
         if (i >= g->rdt->nCut) {
             break;
         }
-        if (k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i] != 0xFFFF) {
-            s32 len = rom_archive_load_entry(k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i], ptr, 0x80000000, "PR2");
+        if (k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i] != INVALID_IDX_U16) {
+            s32 len = rom_archive_load_entry(k_rdt_pr2_rom_id_ptrs[g->stage][g->room][i], ptr, S32_SIGN_BIT, "PR2");
             g->rdt->pRid[i].pPri = ptr;
             len = bg_mask_unpack_pr2(ptr, len) + 7;
             ptr = (u8 *)(((u32)ptr + len) & ~7);
@@ -567,16 +595,16 @@ void rdt_room_load_all(void) {
         if (i >= 8) {
             break;
         }
-        if (k_rdt_e64_rom_id_table[i] != 0xFFFF) {
+        if (k_rdt_e64_rom_id_table[i] != INVALID_IDX_U16) {
             u8 *src;
             u8 *dst;
             u32 sz1;
             s32 sz2;
-            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, 0x80000000, "E64");
+            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, S32_SIGN_BIT, "E64");
             g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-            dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
+            dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
             g_esprnd_tex_descriptors[i].pixel_ptr = dst;
-            src = ptr + 0x14;
+            src = ptr + RDT_E64_HDR_SIZE;
             sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
             sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
             if (src != dst) {
@@ -605,19 +633,19 @@ void rdt_room_load_all(void) {
                 break;
             }
             i = k_rdt_esp_id_list_ptrs[g->stage][g->room][idx];
-            if (i == 0xFF) {
+            if (i == INVALID_IDX_U8) {
                 break;
             }
-            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, 0x80000000, "E64");
+            sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, S32_SIGN_BIT, "E64");
             if (sz >= 0) {
                 u8 *src;
                 u8 *dst;
                 u32 sz1;
             s32 sz2;
                 g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-                dst = (u8 *)(((u32)ptr + 0x1B) & ~7);
+                dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
                 g_esprnd_tex_descriptors[i].pixel_ptr = dst;
-                src = ptr + 0x14;
+                src = ptr + RDT_E64_HDR_SIZE;
                 sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
                 sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
                 if (src != dst) {
@@ -640,7 +668,7 @@ void rdt_room_load_all(void) {
         }
     }
     STEP();
-    if (k_rdt_msg_rom_id_ptrs[g->stage][g->room] != 0xFFFF) {
+    if (k_rdt_msg_rom_id_ptrs[g->stage][g->room] != INVALID_IDX_U16) {
         sz = rom_archive_load_entry(k_rdt_msg_rom_id_ptrs[g->stage][g->room], ptr, 1, "MSG");
         g->rdt->pMsg = ptr;
     }
@@ -649,7 +677,7 @@ void rdt_room_load_all(void) {
         ptr += sz;
     }
     {
-        u16 *p_id = (u16 *)k_rdt_omd_list_ptrs[(g_game_state.status_flags & 0x80000000) != 0][g->stage][g->room];
+        u16 *p_id = (u16 *)k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0][g->stage][g->room];
         g->rdt->nOmodel = ((u8 *)p_id)[1];
         STEP();
         p_id++;
@@ -657,8 +685,8 @@ void rdt_room_load_all(void) {
             OmdEntry *omd = (OmdEntry *)ptr;
             s32 prev_48 = 0;
             s32 prev_4C = 0;
-            u16 prev_id1 = 0xFFFF;
-            u32 k_ffff = 0xFFFF;
+            u16 prev_id1 = INVALID_IDX_U16;
+            u32 k_ffff = INVALID_IDX_U16;
             s32 prev_54 = 0;
             g->rdt->pOmd = omd;
             ptr += g->rdt->nOmodel * sizeof(OmdEntry);
@@ -671,7 +699,7 @@ void rdt_room_load_all(void) {
                 }
                 id1 = *p_id++;
                 id2 = *p_id++;
-                if (id1 < 0xFFF0) {
+                if (id1 < RDT_OMD_INVALID_MIN) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
@@ -690,7 +718,7 @@ void rdt_room_load_all(void) {
                 } else {
                     omd->model_ptr = 0;
                 }
-                if (id2 < 0xFFF0) {
+                if (id2 < RDT_OMD_INVALID_MIN) {
                     if (id2 == (u32)k_ffff) {
                         omd->tex_handle_a = prev_48;
                         omd->tex_handle_b = prev_4C;
@@ -727,14 +755,14 @@ void rdt_room_load_all(void) {
             s32 prev_48;
             s32 prev_4C;
             u16 prev_id1;
-            u32 k_ffff = 0xFFFF;
+            u32 k_ffff = INVALID_IDX_U16;
             s32 prev_54;
             g_rdt_rand_item_omd_buf = (OmdEntry *)ptr;
             omd = (OmdEntry *)ptr;
             ptr += cnt * sizeof(OmdEntry);
             prev_48 = 0;
             prev_4C = 0;
-            prev_id1 = 0xFFFF;
+            prev_id1 = INVALID_IDX_U16;
             prev_54 = 0;
             i = 0;
             while (1) {
@@ -746,7 +774,7 @@ void rdt_room_load_all(void) {
                 id1 = *p_id++;
                 id2 = *p_id++;
                 omd->slot_id = -1;
-                if (id1 < 0xFFF0) {
+                if (id1 < RDT_OMD_INVALID_MIN) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
@@ -765,7 +793,7 @@ void rdt_room_load_all(void) {
                 } else {
                     omd->model_ptr = 0;
                 }
-                if (id2 < 0xFFF0) {
+                if (id2 < RDT_OMD_INVALID_MIN) {
                     if (id2 == (u32)k_ffff) {
                         omd->tex_handle_a = prev_48;
                         omd->tex_handle_b = prev_4C;
@@ -800,7 +828,7 @@ void rdt_room_load_all(void) {
     STEP();
     actor_load_room_event_anim();
     STEP();
-    if (!(g_game_state.sys_flags & 0x02000000)) {
+    if (!(g_game_state.sys_flags & RDT_SYS_FLAG_DOOR_TRANSITION)) {
         camutil_switch_camera_cut(g->cut);
     }
     STEP();
@@ -832,19 +860,19 @@ void rdt_room_load_all(void) {
     STEP();
     rdt_room_init_enemies();
     STEP();
-    while (g_gameloop_ctrl[0x78F] != 0) {
+    while (g_gameloop_ctrl[RDT_GAMELOOP_ASYNC_BUSY_OFF] != 0) {
         task_sleep(1);
     }
     STEP();
     statcore_mark_room_visited();
     STEP();
-    if (g_game_state.game_config_flags & 0xF0) {
+    if (g_game_state.game_config_flags & RDT_CONFIG_RANDOMIZE_MASK) {
         scd_randomize_room_items();
     }
     STEP();
     {
         s32 *p_d0 = &g_rdt_last_free_mem_bytes;
-        u8 *end_adj = g->rdt_end - 0xAF800;
+        u8 *end_adj = g->rdt_end - RDT_ROOM_SCRATCH_SIZE;
         s32 free_mem = g_arena_room_scratch_buf - end_adj;
         *p_d0 = free_mem;
         if (free_mem > 0) {
@@ -921,8 +949,8 @@ void rdt_room_init_enemies(void) {
     RdtEnemyInitActor **pp;
     s32 flag;
 
-    if (((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b & 0x20000000) {
-        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b &= ~0x20000000;
+    if (((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b & RDT_SYS_FLAG_ENEMY_FREEZE) {
+        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b &= ~RDT_SYS_FLAG_ENEMY_FREEZE;
         flag = 1;
     } else {
         flag = 0;
@@ -932,18 +960,18 @@ void rdt_room_init_enemies(void) {
         do {
             RdtEnemyInitActor *ent = *pp;
             ((RdtEnemyInitGameState *)&g_game_state)->cur = ent;
-            if (ent->flags & 1) {
+            if (ent->flags & BE_FLAG_ALIVE) {
                 u16 tmp = ent->spawn_flags;
                 s32 init_anim = ent->init_anim_state;
                 u32 saved;
-                ent->spawn_flags = tmp & 0x7FFF;
-                saved = (u16)(tmp & 0x8000);
-                ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - 0x10](ent);
+                ent->spawn_flags = tmp & S16_MAX_VAL;
+                saved = (u16)(tmp & S16_SIGN_BIT);
+                ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP](ent);
                 if (init_anim != 0) {
-                    ent->state_word = (((init_anim & 0xFF00) - 0x100) << 8) | 0x04000000;
+                    ent->state_word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
                     ent->anim_id = init_anim;
                     ent->pose_param = ent->init_pose_param;
-                    ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - 0x10](ent);
+                    ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP](ent);
                 }
                 ent->spawn_flags |= saved;
             }
@@ -951,6 +979,6 @@ void rdt_room_init_enemies(void) {
         } while (pp != ((RdtEnemyInitGameState *)&g_game_state)->end);
     }
     if (flag) {
-        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b |= 0x20000000;
+        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b |= RDT_SYS_FLAG_ENEMY_FREEZE;
     }
 }

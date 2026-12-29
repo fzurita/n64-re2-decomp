@@ -1,5 +1,25 @@
 /* game/sys/enemy_loader.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define EM_WORK_STRUCT_STRIDE       0x300
+#define EM_VTX_ENTRY_SIZE           0x10
+#define EM_EX_COSTUME_BASE_ID       0x50
+#define EM_EX_COSTUME_RANGE_U       0xBU
+#define EM_ID_EX_COSTUME_EVEN       0x58
+#define EM_ID_EX_COSTUME_ODD        0x59
+#define EM_ID_EX_COSTUME_ALT        0x5A
+#define EM_EX_COSTUME_FLAG_EVEN     5
+#define EM_EX_COSTUME_FLAG_ODD      6
+#define EM_EX_COSTUME_FLAG_ALT      15
+#define EM_PL_ID_HUNK               12
+#define EM_PL_ID_ADA_SCEN_A         14
+#define EM_ID_DUAL_TEX_ACTOR        0x4A
+#define EM_MAX_ACTIVE_SLOTS         32
+#define EM_DEFAULT_TINT_RGB         0x808080
+#define EM_EMD_BODY_OFFSET          0x1C
+#define EM_ZOMBIE_VARIANT_COUNT_U   0x10U
 
 typedef struct {
     u8 pad0[0x18284];
@@ -299,7 +319,7 @@ void em_mgr_alloc_work_pool(void) {
     s32 cnt = g->em_active_cnt;
     s32 cur = g->heap_cursor;
     s32 idx = -1;
-    s32 stride = 0x300;
+    s32 stride = EM_WORK_STRUCT_STRIDE;
 
     g->heap_cursor = cur + cnt * stride;
     do {
@@ -344,7 +364,7 @@ s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, s32 heap_cursor) {
     if (total > 0) {
         heap_cursor = (heap_cursor + 7) & ~7;
         target->vtx_buf_addr = heap_cursor;
-        heap_cursor += total * 0x10;
+        heap_cursor += total * EM_VTX_ENTRY_SIZE;
     } else {
         target->vtx_buf_addr = 0;
     }
@@ -361,28 +381,28 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     u16 i;
 
     id = work->em_id;
-    if ((u32)(id - 0x50) < 0xBU) {
+    if ((u32)(id - EM_EX_COSTUME_BASE_ID) < EM_EX_COSTUME_RANGE_U) {
         if (id & 1) {
-            if (bitflag_test(&g_ex_costume_event_flags, 6) != 0) {
-                id = 0x59;
+            if (bitflag_test(&g_ex_costume_event_flags, EM_EX_COSTUME_FLAG_ODD) != 0) {
+                id = EM_ID_EX_COSTUME_ODD;
             }
         } else {
-            if (bitflag_test(&g_ex_costume_event_flags, 5) != 0) {
-                id = 0x58;
+            if (bitflag_test(&g_ex_costume_event_flags, EM_EX_COSTUME_FLAG_EVEN) != 0) {
+                id = EM_ID_EX_COSTUME_EVEN;
             }
-            if (bitflag_test(&g_ex_costume_event_flags, 0xF) != 0) {
-                id = 0x5A;
+            if (bitflag_test(&g_ex_costume_event_flags, EM_EX_COSTUME_FLAG_ALT) != 0) {
+                id = EM_ID_EX_COSTUME_ALT;
             }
         }
     }
-    idx = ((id - 0x10) * 4) + 2;
+    idx = ((id - EM_ID_ZOMBIE_COP) * 4) + 2;
     if (((EmLoadGameState *)g_game_state)->scenario_flags >= 0) {
-        if (((EmLoadGameState *)g_game_state)->player_id == 0xE) {
+        if (((EmLoadGameState *)g_game_state)->player_id == EM_PL_ID_ADA_SCEN_A) {
             tbl = k_em_load_tbl_scen_a_ada;
         } else {
             tbl = k_em_load_tbl_scen_a;
         }
-    } else if ((u32)(((EmLoadGameState *)g_game_state)->player_id - 0xC) < 2U) {
+    } else if ((u32)(((EmLoadGameState *)g_game_state)->player_id - EM_PL_ID_HUNK) < 2U) {
         tbl = k_em_load_tbl_scen_b_extra;
     } else {
         tbl = k_em_load_tbl_scen_b;
@@ -396,11 +416,11 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     mdlutil_fixup_model_ptrs(work->emd_model_ptr);
     ptr = em_mgr_alloc_mesh_vtx_buf(work->mesh_desc, ptr);
     t64rq_validate_mesh_tex_ids(work->mesh_desc, s1);
-    if ((enemy_id == 0x1C) || (enemy_id == 0x1F) || (enemy_id == 0x1E) || (enemy_id == 0x21) || (enemy_id == 0x22) || (enemy_id == 0x24)) {
+    if ((enemy_id == EM_ID_ZOMBIE_1C) || (enemy_id == EM_ID_ZOMBIE_1F) || (enemy_id == EM_ID_ZOMBIE_ARMS) || (enemy_id == EM_ID_CROW) || (enemy_id == EM_ID_LICKER_RED) || (enemy_id == EM_ID_LICKER_GREY)) {
         g_em_eyeball_tex_slot = -2;
     }
     if (s1 >= 0) {
-        if (enemy_id == 0x4A) {
+        if (enemy_id == EM_ID_DUAL_TEX_ACTOR) {
             ptr = t64rq_load_dual_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
         } else {
             ptr = t64rq_load_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
@@ -426,12 +446,12 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     work->anim_seq_ptr_2 = ptr;
     ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], ptr) + 7) & ~7;
 
-    for (i = 0; k_em_sabun_enemy_ids[i] != 0xFF; i++) {
+    for (i = 0; k_em_sabun_enemy_ids[i] != INVALID_IDX_U8; i++) {
         if (work->em_id == k_em_sabun_enemy_ids[i]) {
             break;
         }
     }
-    if (k_em_sabun_enemy_ids[i] != 0xFF) {
+    if (k_em_sabun_enemy_ids[i] != INVALID_IDX_U8) {
         work->sabun_morph_ptr = ptr;
         ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], ptr, 0, &k_tag_sabun);
         ptr = (ptr + 7) & ~7;
@@ -471,7 +491,7 @@ EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
 
     p = &g->tbl[2];
     cand = *p;
-    cnt = 0x20;
+    cnt = EM_MAX_ACTIVE_SLOTS;
     flags = cand->active_flags & 1;
     obj = NULL;
     goto chk_slot;
@@ -519,11 +539,11 @@ alloc_new:
     obj->anim_delta_ptr_3 = found->anim_delta_ptr_3;
     obj->anim_seq_ptr_3 = found->anim_seq_ptr_3;
     obj->emd_model_ptr = found->emd_model_ptr;
-    obj->tint_rgb = 0x808080;
+    obj->tint_rgb = EM_DEFAULT_TINT_RGB;
     obj->part_sound_id = found->part_sound_id;
     obj->room_flag_b = found->room_flag_b;
     obj->room_flag_a = found->room_flag_a;
-    obj->emd_body_ptr = obj->emd_model_ptr + 0x1C;
+    obj->emd_body_ptr = obj->emd_model_ptr + EM_EMD_BODY_OFFSET;
     obj->em_id = found->em_id;
     obj->spawn_params = found->spawn_params;
     obj->floor_idx = found->floor_idx;
@@ -569,7 +589,7 @@ alloc_new:
     obj->anim_blend_state = 0;
     obj->hit_knock_x = 0;
     obj->target_dist = 0;
-    obj->anim_speed_scale = 0x1000;
+    obj->anim_speed_scale = FX_ONE;
     obj->dmg_accum_0 = 0;
     obj->dmg_accum_1 = 0;
     obj->dmg_accum_2 = 0;
@@ -593,8 +613,8 @@ void em_mgr_free_enemy(s32 *enemy_work) {
 }
 
 void em_mgr_init_overlay_tables(void) {
-    ((EmOvlInitGameState *)g_game_state)->ovl_slot0_id = 0xFF;
-    ((EmOvlInitGameState *)g_game_state)->ovl_slot1_id = 0xFF;
+    ((EmOvlInitGameState *)g_game_state)->ovl_slot0_id = INVALID_IDX_U8;
+    ((EmOvlInitGameState *)g_game_state)->ovl_slot1_id = INVALID_IDX_U8;
 
     ((EmOvlInitGameState *)g_game_state)->tbl1[0] = &g_em_slot0_zombie_entry;
     ((EmOvlInitGameState *)g_game_state)->tbl1[1] = &g_em_slot0_zombie_entry;
@@ -714,18 +734,18 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
     EmOvlSegEntry *r0;
     EmOvlSegEntry *r1;
 
-    if (g->em_slot_entry_tbl[0][enemy_id - 0x10] == 0) {
+    if (g->em_slot_entry_tbl[0][enemy_id - EM_ID_ZOMBIE_COP] == 0) {
         return;
     }
     id = enemy_id;
-    if ((u32)(enemy_id - 0x10) < 0x10U) {
-        id = 0x10;
+    if ((u32)(enemy_id - EM_ID_ZOMBIE_COP) < EM_ZOMBIE_VARIANT_COUNT_U) {
+        id = EM_ID_ZOMBIE_COP;
     }
-    if (id == 0x10) {
+    if (id == EM_ID_ZOMBIE_COP) {
         for (slot = 1; slot >= 0; slot--) {
             if (g->ovl_slots[slot].loaded_em_id == id) {
                 g->ovl_slots[slot].in_use_flag = 1;
-                g->em_dispatch_tbl[enemy_id - 0x10] = g->em_slot_entry_tbl[slot][enemy_id - 0x10];
+                g->em_dispatch_tbl[enemy_id - EM_ID_ZOMBIE_COP] = g->em_slot_entry_tbl[slot][enemy_id - EM_ID_ZOMBIE_COP];
                 return;
             }
         }
@@ -749,16 +769,16 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
     }
     g->ovl_slots[slot].in_use_flag = 1;
     g->ovl_slots[slot].loaded_em_id = id;
-    g->em_dispatch_tbl[enemy_id - 0x10] = g->em_slot_entry_tbl[slot][enemy_id - 0x10];
-    if (id == 0x39) {
-        id = 0x2E;
+    g->em_dispatch_tbl[enemy_id - EM_ID_ZOMBIE_COP] = g->em_slot_entry_tbl[slot][enemy_id - EM_ID_ZOMBIE_COP];
+    if (id == EM_ID_IVY_PURPLE) {
+        id = EM_ID_IVY;
     }
-    r0 = rom_get_segment_entry(k_em_overlay_slot_tables[0][id - 0x10]);
+    r0 = rom_get_segment_entry(k_em_overlay_slot_tables[0][id - EM_ID_ZOMBIE_COP]);
     if (slot == 0) {
         em_mgr_load_overlay_bin(r0, r0);
         return;
     }
-    r1 = rom_get_segment_entry(k_em_overlay_slot_tables[slot][id - 0x10]);
+    r1 = rom_get_segment_entry(k_em_overlay_slot_tables[slot][id - EM_ID_ZOMBIE_COP]);
     if (r1->vram_end != r1->vram_start) {
         s32 i, cnt, pos;
         EmOvlRelocPatch *pp;

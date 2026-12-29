@@ -1,9 +1,31 @@
+#include "re2_constants.h"
+
 typedef signed char s8;
 typedef unsigned char u8;
 typedef signed short s16;
 typedef unsigned short u16;
 typedef signed int s32;
 typedef unsigned int u32;
+
+#define PC_RPD_PAD_CONFIRM            0x1000
+#define PC_RPD_PAD_TRIG_HI            0xF0
+#define PC_RPD_PAD_TRIG_LO            0x0F
+#define PC_TERM_WORK_SIZE             0x5320
+#define ITEM_ID_RPD_KEYCARD           0x35
+#define COMMON_FLAG_RPD_LOCKS_OPEN    0x46
+#define PC_RPD_KEYCARD_MSG_ID         0x100
+#define PC_RPD_KEYCARD_MSG_MODE       7
+#define MSG_PROMPT_FLAGS_DEFAULT      0xFF000000
+#define MSG_DIALOG_FLAG_ACTIVE        0x80
+#define MSG_DIALOG_FLAG_CANCEL        0x01
+#define SYS_FLAG_SCENARIO_B           0x40000000
+#define ZAPPING_FLAG_RPD_SHUTTER      0x11
+#define PC_RPD_CAM_CUT_SHUTTER_1      9
+#define PC_RPD_CAM_CUT_SHUTTER_2      2
+#define PC_RPD_CAM_CUT_SCENARIO_B     12
+#define PC_RPD_CUTSCENE_WAIT_FRAMES   60
+#define SFX_RPD_LOCK_RELEASE          0x02120000
+#define PC_TERM_SPRITE_OT_Z           0x16C
 
 enum PcRpdInputMode {
     PC_RPD_INPUT_CONFIRM = 0,
@@ -111,16 +133,16 @@ void pc_rpd_door_lock_task(void) {
     if (pc_term_update_window_anim() == 0) {
         switch (g_pc_rpd_task_state) {
         case PC_RPD_INPUT_CONFIRM:
-            if (g_pc_rpd_stream_done_flag != 0 && (g_game_state.pad_press & 0x1000)) {
+            if (g_pc_rpd_stream_done_flag != 0 && (g_game_state.pad_press & PC_RPD_PAD_CONFIRM)) {
                 g_pc_rpd_stream_advance_flag = 1;
             }
             break;
         case PC_RPD_INPUT_ANY_KEY:
             if (g_pc_rpd_stream_done_flag != 0) {
-                if (g_game_state.pad_trig & 0xF0) {
+                if (g_game_state.pad_trig & PC_RPD_PAD_TRIG_HI) {
                     g_pc_rpd_stream_advance_flag = 1;
                 }
-                if (g_game_state.pad_trig & 0xF) {
+                if (g_game_state.pad_trig & PC_RPD_PAD_TRIG_LO) {
                     g_pc_rpd_stream_advance_flag = 1;
                 }
             }
@@ -134,39 +156,39 @@ void pc_rpd_door_lock_task(void) {
         switch (state) {
         case PC_RPD_STATE_INIT:
             g_pc_term_work_ptr = (PcTermWorkRpdView *)g_game_state.work_heap_ptr;
-            g_game_state.work_heap_ptr += 0x5320;
+            g_game_state.work_heap_ptr += PC_TERM_WORK_SIZE;
             work = g_pc_term_work_ptr;
             pc_term_open_session(g_game_state.char_slot_flags >> 4, 1);
-            g_pc_rpd_keycard_slot = statcore_find_item_slot(0x35);
+            g_pc_rpd_keycard_slot = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
             if ((s8)g_pc_rpd_keycard_slot < 0) {
-                g_pc_rpd_keycard_slot = statcore_find_item_slot(0x35);
+                g_pc_rpd_keycard_slot = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
             }
             g_pc_rpd_stream_done_flag = 0;
             g_pc_rpd_stream_advance_flag = 0;
-            g_game_state.pc_sub_state = 1;
+            g_game_state.pc_sub_state = PC_RPD_STATE_PRINT_HEADER;
 
         case PC_RPD_STATE_PRINT_HEADER:
             g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[0]];
             pc_term_print_stream(1, k_str_rpd_door_lock_hdr, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
-                g_game_state.pc_sub_state = 2;
+                g_game_state.pc_sub_state = PC_RPD_STATE_CHECK_STATUS;
             }
             break;
 
         case PC_RPD_STATE_CHECK_STATUS:
-            if (bitflag_test(&g_common_flags, 0x46) != 0) {
+            if (bitflag_test(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN) != 0) {
                 g_pc_rpd_prompt_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[1]];
                 g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[2]];
                 pc_term_print_stream(1, k_str_rpd_doors_released, &g_pc_rpd_stream_done_flag);
                 if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
-                    g_game_state.pc_sub_state = 0xB;
+                    g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
                 }
             } else {
                 g_pc_rpd_prompt_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[3]];
                 g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[4]];
                 pc_term_print_stream(1, k_str_rpd_doors_locked, &g_pc_rpd_stream_done_flag);
                 if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
-                    g_game_state.pc_sub_state = 3;
+                    g_game_state.pc_sub_state = PC_RPD_STATE_CARD_KEY_HINT;
                 }
             }
             break;
@@ -176,43 +198,43 @@ void pc_rpd_door_lock_task(void) {
             g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[6]];
             pc_term_print_stream(1, k_str_rpd_card_key_hint, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
-                if (bitflag_test(&g_common_flags, 0x46) != 0) {
-                    g_game_state.pc_sub_state = 0xB;
+                if (bitflag_test(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN) != 0) {
+                    g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
                 } else {
-                    g_game_state.pc_sub_state = 4;
+                    g_game_state.pc_sub_state = PC_RPD_STATE_PROMPT_KEYCARD;
                 }
             }
             break;
 
         case PC_RPD_STATE_PROMPT_KEYCARD:
-            if (statcore_find_item_slot(0x35) >= 0) {
-                g_msg_work.item_prompt_id = 0x35;
-                msg_open_dialogue(0, 0x100, 7, 0xFF000000);
+            if (statcore_find_item_slot(ITEM_ID_RPD_KEYCARD) >= 0) {
+                g_msg_work.item_prompt_id = ITEM_ID_RPD_KEYCARD;
+                msg_open_dialogue(0, PC_RPD_KEYCARD_MSG_ID, PC_RPD_KEYCARD_MSG_MODE, MSG_PROMPT_FLAGS_DEFAULT);
             } else {
-                g_game_state.pc_sub_state = 0xB;
+                g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
             }
-            g_game_state.pc_sub_state = 5;
+            g_game_state.pc_sub_state = PC_RPD_STATE_WAIT_KEYCARD;
             break;
 
         case PC_RPD_STATE_WAIT_KEYCARD:
-            if (!(g_msg_work.dialog_flags & 0x80)) {
-                if (statcore_find_item_slot(0x35) >= 0) {
-                    if (!(g_msg_work.dialog_flags & 1)) {
+            if (!(g_msg_work.dialog_flags & MSG_DIALOG_FLAG_ACTIVE)) {
+                if (statcore_find_item_slot(ITEM_ID_RPD_KEYCARD) >= 0) {
+                    if (!(g_msg_work.dialog_flags & MSG_DIALOG_FLAG_CANCEL)) {
                         s32 idx;
-                        bitflag_set(&g_common_flags, 0x46);
-                        idx = statcore_find_item_slot(0x35);
+                        bitflag_set(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN);
+                        idx = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
                         g_game_state.inventory_slots[idx].id = 0;
                         g_game_state.inventory_slots[idx].qty = 0;
                         g_game_state.inventory_slots[idx].flag = 0;
                         statcore_compact_inventory();
-                        g_game_state.pc_sub_state = 6;
+                        g_game_state.pc_sub_state = PC_RPD_STATE_CHECK_ID_CARD;
                     } else {
                         pc_term_print_stream(0, k_str_rpd_newline, &g_pc_rpd_stream_done_flag);
                         pc_term_clear_screen_buf();
-                        g_game_state.pc_sub_state = 0xB;
+                        g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
                     }
                 } else {
-                    g_game_state.pc_sub_state = 0xB;
+                    g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
                     pc_term_print_stream(0, k_str_rpd_newline, &g_pc_rpd_stream_done_flag);
                 }
             }
@@ -222,43 +244,43 @@ void pc_rpd_door_lock_task(void) {
             g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[7]];
             pc_term_print_stream(1, k_str_rpd_checking_id_card, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag != 0) {
-                g_game_state.pc_sub_state = 7;
+                g_game_state.pc_sub_state = PC_RPD_STATE_UNLOCK_CUTSCENE;
             }
             break;
 
         case PC_RPD_STATE_UNLOCK_CUTSCENE:
             {
                 s32 saved = g_game_state.cur_camera_cut;
-                if (!(g_game_state.system_flags & 0x40000000) || bitflag_test(&g_zapping_event_flags, 0x11) == 0) {
-                    main_set_room_camera_cut(9);
-                    for (i = 0; i < 60; i++) {
+                if (!(g_game_state.system_flags & SYS_FLAG_SCENARIO_B) || bitflag_test(&g_zapping_event_flags, ZAPPING_FLAG_RPD_SHUTTER) == 0) {
+                    main_set_room_camera_cut(PC_RPD_CAM_CUT_SHUTTER_1);
+                    for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
                     }
-                    sndmgr_queue_sfx_3d(0x02120000, 0);
-                    for (i = 0; i < 60; i++) {
+                    sndmgr_queue_sfx_3d(SFX_RPD_LOCK_RELEASE, 0);
+                    for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
                     }
                 }
-                main_set_room_camera_cut(2);
-                for (i = 0; i < 60; i++) {
+                main_set_room_camera_cut(PC_RPD_CAM_CUT_SHUTTER_2);
+                for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                     task_sleep(1);
                 }
-                sndmgr_queue_sfx_3d(0x02120000, 0);
-                for (i = 0; i < 60; i++) {
+                sndmgr_queue_sfx_3d(SFX_RPD_LOCK_RELEASE, 0);
+                for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                     task_sleep(1);
                 }
-                if (g_game_state.system_flags & 0x40000000) {
-                    main_set_room_camera_cut(0xC);
-                    for (i = 0; i < 60; i++) {
+                if (g_game_state.system_flags & SYS_FLAG_SCENARIO_B) {
+                    main_set_room_camera_cut(PC_RPD_CAM_CUT_SCENARIO_B);
+                    for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
                     }
-                    sndmgr_queue_sfx_3d(0x02120000, 0);
-                    for (i = 0; i < 60; i++) {
+                    sndmgr_queue_sfx_3d(SFX_RPD_LOCK_RELEASE, 0);
+                    for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
                     }
                 }
                 main_set_room_camera_cut(saved);
-                g_game_state.pc_sub_state = 8;
+                g_game_state.pc_sub_state = PC_RPD_STATE_PRINT_RELEASED;
             }
             break;
 
@@ -266,18 +288,18 @@ void pc_rpd_door_lock_task(void) {
             g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[8]];
             pc_term_print_stream(1, k_str_rpd_lock_released_ok, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
-                g_game_state.pc_sub_state = 0xB;
+                g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
             }
             break;
 
         case PC_RPD_STATE_PRESS_ANY_KEY:
             g_pc_rpd_status_str_ptr = &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[9]];
             pc_term_print_stream(1, k_str_rpd_press_any_key, &g_pc_rpd_stream_done_flag);
-            g_pc_rpd_task_state = 1;
+            g_pc_rpd_task_state = PC_RPD_INPUT_ANY_KEY;
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                 pc_term_clear_screen_buf();
-                g_game_state.pc_sub_state = 0xB;
-                g_pc_rpd_task_state = 0;
+                g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
+                g_pc_rpd_task_state = PC_RPD_INPUT_CONFIRM;
             }
             break;
 
@@ -285,7 +307,7 @@ void pc_rpd_door_lock_task(void) {
             if (pc_term_read_input_line(0, 2) != 0) {
                 pc_term_clear_screen_buf();
                 g_game_state.pc_exit_mode = 2;
-                g_game_state.pc_sub_state = 0xB;
+                g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
             }
             break;
 
@@ -296,7 +318,7 @@ void pc_rpd_door_lock_task(void) {
 
         if (work->cancel_requested == 1) {
             work->cancel_requested = 0;
-            g_game_state.pc_sub_state = 0xB;
+            g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
         }
     }
 
@@ -307,5 +329,5 @@ void pc_rpd_door_lock_task(void) {
         g_pc_rpd_prompt_str_ptr = 0;
     }
     pc_term_build_glyph_entries(1);
-    pc_term_render_sprites(0x16C);
+    pc_term_render_sprites(PC_TERM_SPRITE_OT_Z);
 }

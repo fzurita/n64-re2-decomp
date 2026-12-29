@@ -1,4 +1,24 @@
 /* @rodata_f32 0x3f800000=k_filemdl_one_f32 0x42f00000=k_filemdl_scale_120_f32 */
+#include "re2_constants.h"
+
+#define FILEMDL_BASE_X_OFS       0x17
+#define FILEMDL_SLOT_Y_STEP      0x3E
+#define FILEMDL_BASE_Y_OFS       0xDE
+#define FILEMDL_BASE_Z_OFS       0xE9
+#define FILEMDL_COL2_START_IDX   8U
+#define FILEMDL_COL2_OFS_X       (-10)
+#define FILEMDL_COL2_OFS_Y       12
+#define FILEMDL_COL2_OFS_Z       0xFF
+#define FILEMDL_CAROUSEL_RADIUS  0x1AE
+#define FILEMDL_ROT_Y_STEP       0x26
+#define FILEMDL_POS_Y_STEP       0x26
+#define FILEMDL_MODE_ROT_CW      8
+#define FILEMDL_MODE_ROT_CCW     9
+#define FILEMDL_MODE_MOVE_DOWN   11
+#define FILEMDL_MODE_MOVE_UP     12
+#define FILEMDL_LIGHT_DIR_SCALE  120.0f
+#define FILEMDL_AMBIENT_GRAY     0x7D
+
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -101,11 +121,11 @@ void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s3
         gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
         gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
         {
-            s32 x = base_pos.x - 0x17;
+            s32 x = base_pos.x - FILEMDL_BASE_X_OFS;
             model_work->pos_x = x - slot_idx;
         }
-        model_work->pos_y = (base_pos.y + slot_idx * 0x3E) - 0xDE;
-        model_work->pos_z = base_pos.z + 0xE9;
+        model_work->pos_y = (base_pos.y + slot_idx * FILEMDL_SLOT_Y_STEP) - FILEMDL_BASE_Y_OFS;
+        model_work->pos_z = base_pos.z + FILEMDL_BASE_Z_OFS;
     } else if (layout_mode == 2) {
         s32 idx;
         base_pos.x = 0;
@@ -118,18 +138,18 @@ void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s3
         gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
         offset_vec = k_filemdl_default_rot;
         idx = slot_idx;
-        if ((u32)slot_idx >= 8U) {
+        if ((u32)slot_idx >= FILEMDL_COL2_START_IDX) {
             idx = slot_idx - 8;
-            offset_vec.x = -0xA;
-            offset_vec.y = 0xC;
-            offset_vec.z = 0xFF;
+            offset_vec.x = FILEMDL_COL2_OFS_X;
+            offset_vec.y = FILEMDL_COL2_OFS_Y;
+            offset_vec.z = FILEMDL_COL2_OFS_Z;
         }
         {
-            s32 x = base_pos.x - 0x17;
+            s32 x = base_pos.x - FILEMDL_BASE_X_OFS;
             s32 y, y2;
             model_work->pos_x = (x - (s16)idx) + offset_vec.x;
-            y = base_pos.y + ((s16)idx * 0x3E);
-            y2 = offset_vec.y - 0xDE;
+            y = base_pos.y + ((s16)idx * FILEMDL_SLOT_Y_STEP);
+            y2 = offset_vec.y - FILEMDL_BASE_Y_OFS;
             model_work->pos_y = y + y2;
         }
         model_work->pos_z = base_pos.z + offset_vec.z;
@@ -142,24 +162,24 @@ void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s3
         ang = m->carousel_angle + ((m->selected_idx - slot_idx) << 10);
         rot_vec.y = -ang;
         gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
-        base_pos.x = 0x1AE;
+        base_pos.x = FILEMDL_CAROUSEL_RADIUS;
         base_pos.y = 0;
         base_pos.z = 0;
         gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
         model_work->pos_x = trans_pos[0];
         model_work->pos_y = trans_pos[1];
         model_work->pos_z = trans_pos[2];
-        if (m->menu_mode == 8) {
-            model_work->rot_y += 0x26;
+        if (m->menu_mode == FILEMDL_MODE_ROT_CW) {
+            model_work->rot_y += FILEMDL_ROT_Y_STEP;
         }
-        if (m->menu_mode == 9) {
-            model_work->rot_y -= 0x26;
+        if (m->menu_mode == FILEMDL_MODE_ROT_CCW) {
+            model_work->rot_y -= FILEMDL_ROT_Y_STEP;
         }
-        if (m->menu_mode == 0xB) {
-            model_work->pos_y += 0x26;
+        if (m->menu_mode == FILEMDL_MODE_MOVE_DOWN) {
+            model_work->pos_y += FILEMDL_POS_Y_STEP;
         }
-        if (m->menu_mode == 0xC) {
-            model_work->pos_y -= 0x26;
+        if (m->menu_mode == FILEMDL_MODE_MOVE_UP) {
+            model_work->pos_y -= FILEMDL_POS_Y_STEP;
         }
         if (m->menu_mode < 9U) {
             if (model_work->pos_x >= 0) {
@@ -200,15 +220,15 @@ do_neg:
         fz = (f32)g_gte_light_dir_mtx[2][i];
         scale = sqrtf(fx * fx + fy * fy + fz * fz);
         if (scale > 1.0f) {
-            scale = 120.0f / scale;
+            scale = FILEMDL_LIGHT_DIR_SCALE / scale;
         } else {
             scale = 0.0f;
         }
         lights->l[i].dir[0] = (s8)(s32)(scale * fx);
         lights->l[i].dir[1] = (s8)(s32)(scale * fy);
         lights->l[i].dir[2] = (s8)(s32)(scale * fz);
-        lights->amb_c[i] = 0x7D;
-        lights->amb_c2[i] = 0x7D;
+        lights->amb_c[i] = FILEMDL_AMBIENT_GRAY;
+        lights->amb_c2[i] = FILEMDL_AMBIENT_GRAY;
         i++;
     }
     lights->num = 3;

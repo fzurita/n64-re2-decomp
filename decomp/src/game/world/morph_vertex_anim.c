@@ -1,5 +1,11 @@
 /* game/world/morph_vertex_anim.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define MORPH_MAX_MODEL_PARTS       10
+#define MORPH_PART_WORK_SLOT_OFF    0x120
+#define MORPH_PART_WORK_SLOT_STRIDE 0x5E
+#define MORPH_BONE_TBL_ALIGN_MASK   0xFFFC
 
 typedef struct {
     s16 x;
@@ -129,7 +135,7 @@ typedef struct { u8 pad0[0x110]; u8 part_idx; u8 pad111[0xF]; BlendHdr *blend_hd
 extern s32 g_morph_anim_init_flag;
 
 void morph_anim_apply_base_verts(MorphTargetObj *target, s16 *src_verts) {
-    MorphVtx *buf[10];
+    MorphVtx *buf[MORPH_MAX_MODEL_PARTS];
     MorphModelView *c8 = target->model;
     u16 *q;
     u32 *p;
@@ -151,7 +157,7 @@ void morph_anim_apply_base_verts(MorphTargetObj *target, s16 *src_verts) {
             i++;
         } while (i < c8->count);
     }
-    for (; i < 10; i++) {
+    for (; i < MORPH_MAX_MODEL_PARTS; i++) {
         buf[i] = NULL;
     }
     i = *p++;
@@ -163,7 +169,7 @@ void morph_anim_apply_base_verts(MorphTargetObj *target, s16 *src_verts) {
         u32 n = *(u16 *)p;
         p++;
         while (1) {
-            u32 tmp = n & 0xFFFF;
+            u32 tmp = n & HALFWORD_MASK;
             n--;
             if (tmp == 0) {
                 break;
@@ -181,7 +187,7 @@ void morph_anim_apply_base_verts(MorphTargetObj *target, s16 *src_verts) {
 }
 
 void morph_anim_blend_target_verts(MorphBlendTarget *target, s16 *src_verts, s32 base_weight, s32 morph_weight) {
-    MorphBlendVtx *ptrs[10];
+    MorphBlendVtx *ptrs[MORPH_MAX_MODEL_PARTS];
     MorphBlendModel *sub;
     u32 *hdr;
     u16 *p;
@@ -203,7 +209,7 @@ void morph_anim_blend_target_verts(MorphBlendTarget *target, s16 *src_verts, s32
         ptrs[i] = it->vtx;
         it++;
     }
-    for (; i < 10; i++) {
+    for (; i < MORPH_MAX_MODEL_PARTS; i++) {
         ptrs[i] = 0;
     }
 
@@ -224,9 +230,9 @@ void morph_anim_blend_target_verts(MorphBlendTarget *target, s16 *src_verts, s32
             u16 a = *p++;
             u16 b = *p++;
             dst = &ptrs[a][b];
-            dst->x = (dst->x * base_weight + ax) >> 12;
-            dst->y = (dst->y * base_weight + ay) >> 12;
-            dst->z = (dst->z * base_weight + az) >> 12;
+            dst->x = (dst->x * base_weight + ax) >> FX_SHIFT;
+            dst->y = (dst->y * base_weight + ay) >> FX_SHIFT;
+            dst->z = (dst->z * base_weight + az) >> FX_SHIFT;
             n--;
         }
         while (1) {
@@ -255,7 +261,7 @@ void morph_anim_init_actor_data(MorphActorInit *actor, u32 *morph_buf) {
         s32 n;
         s32 bit = 0;
         morph_buf += 3;
-        slot = (void **)(actor->part_work + 0x120);
+        slot = (void **)(actor->part_work + MORPH_PART_WORK_SLOT_OFF);
         n = actor->part_hdr->count;
         do {
             u32 mask = 1U << bit;
@@ -283,7 +289,7 @@ void morph_anim_init_actor_data(MorphActorInit *actor, u32 *morph_buf) {
                 }
                 morph_buf += cnt + 3;
             }
-            slot += 0x5E;
+            slot += MORPH_PART_WORK_SLOT_STRIDE;
             n--;
             bit++;
         } while (n != 0);
@@ -330,7 +336,7 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
 
     p1a4 = actor->bone_table;
     idx = target->part_idx;
-    tbl = (u8 *)p1a4 + (p1a4->tbl_offset & 0xFFFC);
+    tbl = (u8 *)p1a4 + (p1a4->tbl_offset & MORPH_BONE_TBL_ALIGN_MASK);
     entry = *(u32 *)((u32)tbl + (idx << 2));
     rem = ((u16 *)sub120)[5];
     stride = sub120->frame_stride >> 1;
@@ -343,7 +349,7 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
     if (((u32)idx << 1) & 1U) { t = ((u32 *)idx)[26]; ((u32 *)idx)[27] = t; ((u32 *)idx)[0] = idx; ((u32 *)idx)[1] = idx; ((u32 *)idx)[2] = idx; ((u32 *)idx)[3] = idx; ((u32 *)idx)[4] = idx; ((u32 *)idx)[5] = idx; ((u32 *)idx)[6] = idx; ((u32 *)idx)[7] = idx; ((u32 *)idx)[8] = limit; ((u32 *)idx)[9] = limit; ((u32 *)idx)[10] = limit; ((u32 *)idx)[11] = limit; ((u32 *)idx)[12] = limit; ((u32 *)idx)[13] = limit; ((u32 *)idx)[14] = limit; ((u32 *)idx)[15] = limit; }
     if (idx < limit) {
         s32 n;
-        n = entry & 0xFFFF;
+        n = entry & HALFWORD_MASK;
         count = n | ((n << 1) & 1);
         while (--n != -1) {
             Vec3s *v;
@@ -368,7 +374,7 @@ outer_loop:
         s32 m1 = -1;
         do { be = ep->entries; } while (0);
         w = ep->entries[0].w;
-        do { do { inv_w = 0x1000 - w; } while (0); } while (0);
+        do { do { inv_w = FX_ONE - w; } while (0); } while (0);
         if (w != 0) {
             morph_anim_blend_target_verts(target, base + off, inv_w, w);
             if (!out_of_range) {
@@ -391,10 +397,10 @@ outer_loop:
                         t1 = *vp++;
                         y = bn->y * inv_w + t1 * w;
                         t2 = *vp;
-                        bn->x = x >> 12;
+                        bn->x = x >> FX_SHIFT;
                         z = bn->z * inv_w + t2 * w;
-                        bn->y = y >> 12;
-                        bn->z = z >> 12;
+                        bn->y = y >> FX_SHIFT;
+                        bn->z = z >> FX_SHIFT;
                         lp++;
                     } while (0);
                     goto loop2;
@@ -443,7 +449,7 @@ void morph_anim_eval_bones_only(MorphBoneActor *actor, MorphBoneTarget *target) 
     do {
         BlendHdr *be_hdr = (BlendHdr *)((u32 *)hdr + bidx);
         s32 w = be_hdr->u.ent[0].w;
-        s32 invw = 0x1000 - w;
+        s32 invw = FX_ONE - w;
         s16 *frame_data = (s16 *)(anim + stride * be_hdr->u.ent[0].frame);
         Part178 *dst = &parts[1];
         s32 idx;
@@ -464,10 +470,10 @@ void morph_anim_eval_bones_only(MorphBoneActor *actor, MorphBoneTarget *target) 
             pz = dst->z * invw;
             vz = *fp;
             idx += 3;
-            dst->x = (px + bx) >> 12;
+            dst->x = (px + bx) >> FX_SHIFT;
             bz = vz * w;
-            dst->y = (py + by) >> 12;
-            dst->z = (pz + bz) >> 12;
+            dst->y = (py + by) >> FX_SHIFT;
+            dst->z = (pz + bz) >> FX_SHIFT;
             dst++;
         }
         bidx++;
@@ -502,7 +508,7 @@ void morph_anim_eval_verts_only(MorphVertActor *actor, s32 target_ptr, s32 unuse
     s32 k;
     base = (s32)((u32)t | (((u32)t << 1) & 1U));
     morph_anim_apply_base_verts((MorphTargetObj *)target_ptr, (s16 *)t);
-    k = 0x1000;
+    k = FX_ONE;
     cnt = blend_track->track.hdr.blend_count;
     step = blend_track->frame_stride >> i;
     off = step;

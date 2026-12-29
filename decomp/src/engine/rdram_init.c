@@ -1,5 +1,20 @@
 /* engine/rdram_init.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define RDRAM_BASE_SIZE_4MB_U      0x400000U
+#define RDRAM_ALIGN_64_MASK        BIT_MASK_6
+#define FB_HIRES_WIDTH             640
+#define FB_HIRES_HEIGHT            480
+#define FB_HIRES_BYTES             0x96000
+#define FB_HIRES_ADDR_0            0x8076A000
+#define FB_HIRES_BG_ZBUF_SCRATCH   0x806D4000
+#define FB_HIRES_ADDR_1            0x8063E000
+#define FB_LORES_BYTES             0x25800
+#define FB_LORES_ADDR_0            0x803DA800
+#define FB_LORES_BG_ZBUF_SCRATCH   0x803B5000
+#define FB_LORES_ADDR_1            0x8038F800
+#define RDRAM_INIT_THREAD_ID       7
 
 typedef struct {
     u8 pad[0x38];
@@ -34,31 +49,31 @@ extern s32 osStartThread();
 void rdram_init_thread_entry(void) {
     u32 sz;
 
-    if (g_os_mem_size > 0x400000U) {
-        g_gfx_fb_width = 640;
-        g_gfx_fb_height = 480;
-        g_gfx_fb_addr_0 = 0x8076A000;
-        g_gfx_bg_zbuf_scratch_addr = 0x806D4000;
-        g_gfx_fb_addr_1 = 0x8063E000;
-        g_rdram_arena_top_addr = 0x8063E000;
+    if (g_os_mem_size > RDRAM_BASE_SIZE_4MB_U) {
+        g_gfx_fb_width = FB_HIRES_WIDTH;
+        g_gfx_fb_height = FB_HIRES_HEIGHT;
+        g_gfx_fb_addr_0 = FB_HIRES_ADDR_0;
+        g_gfx_bg_zbuf_scratch_addr = FB_HIRES_BG_ZBUF_SCRATCH;
+        g_gfx_fb_addr_1 = FB_HIRES_ADDR_1;
+        g_rdram_arena_top_addr = FB_HIRES_ADDR_1;
         g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
-        if (g_gfx_zbuf_addr & 0x3F) {
-            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + 0x3F) & ~0x3F;
+        if (g_gfx_zbuf_addr & RDRAM_ALIGN_64_MASK) {
+            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + RDRAM_ALIGN_64_MASK) & ~RDRAM_ALIGN_64_MASK;
         }
-        g_gfx_bg_color_buf_0 = g_gfx_zbuf_addr + 0x96000;
-        g_gfx_bg_color_buf_1 = g_gfx_bg_color_buf_0 + 0x96000;
-        g_rdram_arena_bot_addr = g_gfx_bg_color_buf_1 + 0x96000;
+        g_gfx_bg_color_buf_0 = g_gfx_zbuf_addr + FB_HIRES_BYTES;
+        g_gfx_bg_color_buf_1 = g_gfx_bg_color_buf_0 + FB_HIRES_BYTES;
+        g_rdram_arena_bot_addr = g_gfx_bg_color_buf_1 + FB_HIRES_BYTES;
     } else {
-        sz = 0x25800;
-        g_gfx_fb_width = 320;
-        g_gfx_fb_height = 240;
-        g_gfx_fb_addr_0 = 0x803DA800;
-        g_gfx_bg_zbuf_scratch_addr = 0x803B5000;
-        g_gfx_fb_addr_1 = 0x8038F800;
-        g_rdram_arena_top_addr = 0x8038F800;
+        sz = FB_LORES_BYTES;
+        g_gfx_fb_width = RE2_SCREEN_WIDTH;
+        g_gfx_fb_height = RE2_SCREEN_HEIGHT;
+        g_gfx_fb_addr_0 = FB_LORES_ADDR_0;
+        g_gfx_bg_zbuf_scratch_addr = FB_LORES_BG_ZBUF_SCRATCH;
+        g_gfx_fb_addr_1 = FB_LORES_ADDR_1;
+        g_rdram_arena_top_addr = FB_LORES_ADDR_1;
         g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
-        if (g_gfx_zbuf_addr & 0x3F) {
-            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + 0x3F) & ~0x3F;
+        if (g_gfx_zbuf_addr & RDRAM_ALIGN_64_MASK) {
+            g_gfx_zbuf_addr = (g_gfx_zbuf_addr + RDRAM_ALIGN_64_MASK) & ~RDRAM_ALIGN_64_MASK;
         }
         g_gfx_bg_color_buf_1 = 0;
         g_gfx_bg_color_buf_0 = g_gfx_zbuf_addr + sz;
@@ -77,6 +92,6 @@ s32 rdram_consume_thread_token(void) {
 }
 
 void rdram_start_init_thread(void) {
-    osCreateThread(&g_rdram_init_thread, 7, &rdram_init_thread_entry, 0, &g_rdram_init_thread_stack, 0);
+    osCreateThread(&g_rdram_init_thread, RDRAM_INIT_THREAD_ID, &rdram_init_thread_entry, 0, &g_rdram_init_thread_stack, 0);
     osStartThread(&g_rdram_init_thread);
 }

@@ -1,5 +1,41 @@
 /* game/sys/pad_rumble_input.c (10 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "n64_pad.h"
+
+/* PS1-compatible virtual controller bitmask written into g_game_state */
+#define PS1_BTN_L2              0x0001
+#define PS1_BTN_R2              0x0002
+#define PS1_BTN_L1              0x0004
+#define PS1_BTN_R1              0x0008
+#define PS1_BTN_TRIANGLE        0x0010
+#define PS1_BTN_CIRCLE          0x0020
+#define PS1_BTN_CROSS           0x0040
+#define PS1_BTN_SQUARE          0x0080
+#define PS1_BTN_TRI_SQR         (PS1_BTN_TRIANGLE | PS1_BTN_SQUARE)
+#define PS1_BTN_SELECT          0x0100
+#define PS1_BTN_START           0x0800
+#define PS1_BTN_UP              0x1000
+#define PS1_BTN_RIGHT           0x2000
+#define PS1_BTN_DOWN            0x4000
+#define PS1_BTN_LEFT            0x8000
+
+#define PAD_P1_STICK_THRESH     40
+#define PAD_P1_DPAD_EMU_FAST    80
+#define PAD_P1_DPAD_EMU_SLOW    40
+#define PAD_P2_STICK_THRESH     60
+#define PAD_REMAP_BIT_COUNT     16
+#define PAD_SYS_DEMO_MODE       0x2000
+#define PAD_SYS_DEMO_PLAYBACK   0x40000000
+#define PAD_SYS_DEMO_DONE       0x1000
+#define PAD_GAME_NO_RUMBLE      0x8000
+#define PAD_STATUS_INPUT_LOCK   0x01000000
+#define PAD_LOCKED_ALLOW_MASK   0x3C00
+#define RUMBLE_QUEUE_CAP        32
+#define RUMBLE_QUEUE_CAP_U      0x20U
+#define RUMBLE_QUEUE_RESET_CNT  0x21U
+#define RUMBLE_SLOT_STRIDE      0x0A
+#define RUMBLE_RAMP_SHIFT       7
 
 typedef struct {
     u8 stick_x;
@@ -243,96 +279,96 @@ void pad_ctrl_poll_ring_samples(void) {
 
     if ((g_pad_menu_mode_stack & 1) || (g_msg_choice_input_active != 0)) {
         if (k_pad_dpad_emulate_enabled != 0) {
-            if (btn_held(pad, 0x200) != 0) {
-                bits |= 0x8000;
+            if (btn_held(pad, L_JPAD) != 0) {
+                bits |= PS1_BTN_LEFT;
             }
-            if (btn_held(pad, 0x100) != 0) {
-                bits |= 0x2000;
+            if (btn_held(pad, R_JPAD) != 0) {
+                bits |= PS1_BTN_RIGHT;
             }
-            if (btn_held(pad, 0x800) != 0) {
-                bits |= 0x1000;
+            if (btn_held(pad, U_JPAD) != 0) {
+                bits |= PS1_BTN_UP;
             }
-            if (btn_held(pad, 0x400) != 0) {
-                bits |= 0x4000;
+            if (btn_held(pad, D_JPAD) != 0) {
+                bits |= PS1_BTN_DOWN;
             }
         }
-        if (get_stick_y(pad) > 40) {
-            bits |= 0x1000;
+        if (get_stick_y(pad) > PAD_P1_STICK_THRESH) {
+            bits |= PS1_BTN_UP;
         }
-        if (get_stick_y(pad) < -40) {
-            bits |= 0x4000;
+        if (get_stick_y(pad) < -PAD_P1_STICK_THRESH) {
+            bits |= PS1_BTN_DOWN;
         }
-        if (get_stick_x(pad) > 40) {
-            bits |= 0x2000;
+        if (get_stick_x(pad) > PAD_P1_STICK_THRESH) {
+            bits |= PS1_BTN_RIGHT;
         }
-        if (get_stick_x(pad) < -40) {
-            bits |= 0x8000;
+        if (get_stick_x(pad) < -PAD_P1_STICK_THRESH) {
+            bits |= PS1_BTN_LEFT;
         }
         g_msg_choice_input_active = 0;
     } else {
         ((GameStatePadPoll *)g_game_state)->p1_stick_x = get_stick_x(pad);
         ((GameStatePadPoll *)g_game_state)->p1_stick_y = get_stick_y(pad);
         if (k_pad_dpad_emulate_enabled != 0) {
-            if (btn_held(pad, 0x200) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? -80 : -40;
+            if (btn_held(pad, L_JPAD) != 0) {
+                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? -PAD_P1_DPAD_EMU_FAST : -PAD_P1_DPAD_EMU_SLOW;
             }
-            if (btn_held(pad, 0x100) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? 80 : 40;
+            if (btn_held(pad, R_JPAD) != 0) {
+                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? PAD_P1_DPAD_EMU_FAST : PAD_P1_DPAD_EMU_SLOW;
             }
-            if (btn_held(pad, 0x800) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_y = 40;
+            if (btn_held(pad, U_JPAD) != 0) {
+                ((GameStatePadPoll *)g_game_state)->p1_stick_y = PAD_P1_DPAD_EMU_SLOW;
             }
-            if (btn_held(pad, 0x400) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_y = -40;
+            if (btn_held(pad, D_JPAD) != 0) {
+                ((GameStatePadPoll *)g_game_state)->p1_stick_y = -PAD_P1_DPAD_EMU_SLOW;
             }
         }
     }
 
     stick_bits = 0;
-    if (get_stick_y(pad) > 40) {
-        stick_bits |= 0x1000;
+    if (get_stick_y(pad) > PAD_P1_STICK_THRESH) {
+        stick_bits |= PS1_BTN_UP;
     }
-    if (get_stick_y(pad) < -40) {
-        stick_bits |= 0x4000;
+    if (get_stick_y(pad) < -PAD_P1_STICK_THRESH) {
+        stick_bits |= PS1_BTN_DOWN;
     }
-    if (get_stick_x(pad) > 40) {
-        stick_bits |= 0x2000;
+    if (get_stick_x(pad) > PAD_P1_STICK_THRESH) {
+        stick_bits |= PS1_BTN_RIGHT;
     }
-    if (get_stick_x(pad) < -40) {
-        stick_bits |= 0x8000;
+    if (get_stick_x(pad) < -PAD_P1_STICK_THRESH) {
+        stick_bits |= PS1_BTN_LEFT;
     }
     g_pad_stick_dir_pressed = (g_pad_stick_dir_held ^ stick_bits) & stick_bits;
     g_pad_stick_dir_held = stick_bits;
 
-    if (btn_held(pad, 0x20) != 0) {
+    if (btn_held(pad, L_TRIG) != 0) {
         n64_sched_reset_all_prof();
     }
-    if (btn_held(pad, 0x1000) != 0) {
-        bits |= 0x20;
+    if (btn_held(pad, START_BUTTON) != 0) {
+        bits |= PS1_BTN_CIRCLE;
     }
-    if (btn_held(pad, 0x8000) != 0) {
-        bits |= 0x40;
+    if (btn_held(pad, A_BUTTON) != 0) {
+        bits |= PS1_BTN_CROSS;
     }
-    if (btn_held(pad, 0x4000) != 0) {
-        bits |= 0x90;
+    if (btn_held(pad, B_BUTTON) != 0) {
+        bits |= PS1_BTN_TRI_SQR;
     }
-    if (btn_held(pad, 8) != 0) {
-        bits |= 0x100;
+    if (btn_held(pad, U_CBUTTONS) != 0) {
+        bits |= PS1_BTN_SELECT;
     }
-    if (btn_held(pad, 4) != 0) {
-        bits |= 4;
+    if (btn_held(pad, D_CBUTTONS) != 0) {
+        bits |= PS1_BTN_L1;
     }
-    if (btn_held(pad, 2) != 0) {
-        bits |= 2;
+    if (btn_held(pad, L_CBUTTONS) != 0) {
+        bits |= PS1_BTN_R2;
     }
-    if (btn_held(pad, 0x10) != 0) {
-        bits |= 8;
+    if (btn_held(pad, R_TRIG) != 0) {
+        bits |= PS1_BTN_R1;
     }
-    if (btn_held(pad, 0x20) != 0) {
-        bits |= 1;
+    if (btn_held(pad, L_TRIG) != 0) {
+        bits |= PS1_BTN_L2;
     }
-    if (btn_held(pad, 0x2000) != 0) {
-        bits |= 0x40;
+    if (btn_held(pad, Z_TRIG) != 0) {
+        bits |= PS1_BTN_CROSS;
     }
 
     ((GameStatePadPoll *)g_game_state)->p1_btn_lo = ~bits;
@@ -341,38 +377,38 @@ void pad_ctrl_poll_ring_samples(void) {
     pad = pad_ring_get_port(g_pad_ring_mgr, 1);
     if (pad != NULL) {
         bits = 0;
-        if (get_stick_y(pad) > 60) {
-            bits |= 0x1000;
+        if (get_stick_y(pad) > PAD_P2_STICK_THRESH) {
+            bits |= PS1_BTN_UP;
         }
-        if (get_stick_y(pad) < -60) {
-            bits |= 0x4000;
+        if (get_stick_y(pad) < -PAD_P2_STICK_THRESH) {
+            bits |= PS1_BTN_DOWN;
         }
-        if (get_stick_x(pad) > 60) {
-            bits |= 0x2000;
+        if (get_stick_x(pad) > PAD_P2_STICK_THRESH) {
+            bits |= PS1_BTN_RIGHT;
         }
-        if (get_stick_x(pad) < -60) {
-            bits |= 0x8000;
+        if (get_stick_x(pad) < -PAD_P2_STICK_THRESH) {
+            bits |= PS1_BTN_LEFT;
         }
-        if (btn_held(pad, 2) != 0) {
-            bits |= 0x80;
+        if (btn_held(pad, L_CBUTTONS) != 0) {
+            bits |= PS1_BTN_SQUARE;
         }
-        if (btn_held_u32(pad, 1) != 0) {
-            bits |= 0x20;
+        if (btn_held_u32(pad, R_CBUTTONS) != 0) {
+            bits |= PS1_BTN_CIRCLE;
         }
-        if (btn_held(pad, 8) != 0) {
-            bits |= 0x10;
+        if (btn_held(pad, U_CBUTTONS) != 0) {
+            bits |= PS1_BTN_TRIANGLE;
         }
-        if (btn_held(pad, 4) != 0) {
-            bits |= 0x40;
+        if (btn_held(pad, D_CBUTTONS) != 0) {
+            bits |= PS1_BTN_CROSS;
         }
-        if (btn_held(pad, 0x1000) != 0) {
-            bits |= 0x800;
+        if (btn_held(pad, START_BUTTON) != 0) {
+            bits |= PS1_BTN_START;
         }
-        if (btn_held(pad, 0x4000) != 0) {
-            bits |= 0x100;
+        if (btn_held(pad, B_BUTTON) != 0) {
+            bits |= PS1_BTN_SELECT;
         }
-        if (btn_held(pad, 0x10) != 0) {
-            bits |= 8;
+        if (btn_held(pad, R_TRIG) != 0) {
+            bits |= PS1_BTN_R1;
         }
         ((GameStatePadPoll *)g_game_state)->p2_btn_lo = ~bits;
         ((GameStatePadPoll *)g_game_state)->p2_btn_hi = ~(bits >> 8);
@@ -386,7 +422,7 @@ void pad_ctrl_update_state(void) {
     u32 raw;
     u32 trg;
 
-    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & 0x2000) && !(((GameStatePadUpdate *)g_game_state)->game_flags & 0x8000)) {
+    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_MODE) && !(((GameStatePadUpdate *)g_game_state)->game_flags & PAD_GAME_NO_RUMBLE)) {
         g_n64_sched_rumble_duty[0] = pad_rumble_step_queue((RumbleStepSlot *)g_pad_rumble_small_queue);
         g_n64_sched_rumble_duty[1] = pad_rumble_step_queue((RumbleStepSlot *)g_pad_rumble_large_queue);
     } else {
@@ -397,26 +433,26 @@ void pad_ctrl_update_state(void) {
     ((GameStatePadUpdate *)g_game_state)->raw_trig.l = ((GameStatePadUpdate *)g_game_state)->raw_held.l;
     pad_ctrl_poll_ring_samples();
 
-    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & 0x2000)) {
+    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_MODE)) {
         ((GameStatePadUpdate *)g_game_state)->raw_held.l = ~((((GameStatePadUpdate *)g_game_state)->p2_btn_hi << 24) + (((GameStatePadUpdate *)g_game_state)->p2_btn_lo << 16) + (((GameStatePadUpdate *)g_game_state)->p1_btn_hi << 8) | ((GameStatePadUpdate *)g_game_state)->p1_btn_lo);
     } else {
         raw = ~((((GameStatePadUpdate *)g_game_state)->p2_btn_hi << 24) + (((GameStatePadUpdate *)g_game_state)->p2_btn_lo << 16) + (((GameStatePadUpdate *)g_game_state)->p1_btn_hi << 8) | ((GameStatePadUpdate *)g_game_state)->p1_btn_lo);
         ((GameStatePadUpdate *)g_game_state)->raw_held.l = raw;
-        if ((((((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ raw) & raw) & 0x20) || ((GameStatePadUpdate *)g_game_state)->demo_frame_idx >= g_gameloop_ctrl.demo_len) {
-            if (((GameStatePadUpdate *)g_game_state)->sys_flags & 0x40000000) {
+        if ((((((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ raw) & raw) & PS1_BTN_CIRCLE) || ((GameStatePadUpdate *)g_game_state)->demo_frame_idx >= g_gameloop_ctrl.demo_len) {
+            if (((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_PLAYBACK) {
                 if (((GameStatePadUpdate *)g_game_state)->demo_frame_idx < g_gameloop_ctrl.demo_len) {
                     ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->demo_skip_flag = 1;
                 }
                 ((GameStatePadUpdate *)g_game_state)->raw_held.l = 0;
                 ((GameStatePadUpdate *)g_game_state)->demo_frame_idx = g_gameloop_ctrl.demo_len + 1;
             } else {
-                ((GameStatePadUpdate *)g_game_state)->sys_flags |= 0x1000;
+                ((GameStatePadUpdate *)g_game_state)->sys_flags |= PAD_SYS_DEMO_DONE;
             }
             g_msg_work.demo_flag0 = 0;
             g_msg_work.demo_flag1 = 0;
             g_msg_work.demo_flag2 = 0;
             g_msg_work.demo_flag3 = 0;
-        } else if (((GameStatePadUpdate *)g_game_state)->sys_flags & 0x40000000) {
+        } else if (((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_PLAYBACK) {
             ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
             ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
             ((GameStatePadUpdate *)g_game_state)->raw_held.l = g_gameloop_ctrl.demo_inputs[((GameStatePadUpdate *)g_game_state)->demo_frame_idx++];
@@ -425,7 +461,7 @@ void pad_ctrl_update_state(void) {
 
     ((GameStatePadUpdate *)g_game_state)->mapped_prev = ((GameStatePadUpdate *)g_game_state)->mapped_held;
     ((GameStatePadUpdate *)g_game_state)->mapped_held = 0;
-    i = 16;
+    i = PAD_REMAP_BIT_COUNT;
     do {
         i--;
         if (((GameStatePadUpdate *)g_game_state)->raw_held.l & k_pad_btn_remap_table[i]) {
@@ -433,12 +469,12 @@ void pad_ctrl_update_state(void) {
         }
     } while (i != 0);
 
-    if (((GameStatePadUpdate *)g_game_state)->status_flags & 0x01000000) {
+    if (((GameStatePadUpdate *)g_game_state)->status_flags & PAD_STATUS_INPUT_LOCK) {
         g_pad_input_lock_mask_prev = ((GameStatePadUpdate *)g_game_state)->status_flags;
         ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
         ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
-        ((GameStatePadUpdate *)g_game_state)->mapped_held &= 0x3C00;
-    } else if (g_pad_input_lock_mask_prev & 0x01000000) {
+        ((GameStatePadUpdate *)g_game_state)->mapped_held &= PAD_LOCKED_ALLOW_MASK;
+    } else if (g_pad_input_lock_mask_prev & PAD_STATUS_INPUT_LOCK) {
         g_pad_input_lock_mask_prev = 0;
         ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
         ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
@@ -459,12 +495,12 @@ void pad_ctrl_update_state(void) {
             if (((GameStatePadUpdate *)g_game_state)->raw_held.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
                 g_pad_key_repeat_timer--;
             }
-            ((GameStatePadUpdate *)g_game_state)->sys_flags &= 0x7FFFFFFF;
+            ((GameStatePadUpdate *)g_game_state)->sys_flags &= S32_MAX_VAL;
             return;
         }
         g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_rate;
     }
-    ((GameStatePadUpdate *)g_game_state)->sys_flags |= 0x80000000;
+    ((GameStatePadUpdate *)g_game_state)->sys_flags |= S32_SIGN_BIT;
 }
 
 void pad_ctrl_set_repeat_config(s32 repeat_mask, s16 repeat_cfg) {
@@ -476,7 +512,7 @@ void pad_ctrl_set_repeat_config(s32 repeat_mask, s16 repeat_cfg) {
 void pad_rumble_add_small(s32 duration, s32 delay) {
     RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < 0x20U) && (duration != 0)) {
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
         g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue);
         ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->active = 1;
         p = (RumbleSmallSlot *)g_pad_rumble_small_cur_slot;
@@ -490,7 +526,7 @@ void pad_rumble_add_small(s32 duration, s32 delay) {
 void pad_rumble_add_large(s32 duration, s32 duty, s32 delay) {
     RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U) && (duration != 0)) {
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
         ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->active = 1;
         p = (RumbleLargeSlot *)g_pad_rumble_large_cur_slot;
@@ -503,13 +539,13 @@ void pad_rumble_add_large(s32 duration, s32 duty, s32 delay) {
 
 void pad_rumble_add_ramp(s32 duration, s32 start_duty, s32 end_duty, s32 delay) {
     g_pad_rumble_active_flag = 1;
-    if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U && duration != 0) {
+    if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U && duration != 0) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
         ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->active = 1;
         ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->duration = duration;
         ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->delay = delay;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = start_duty << 7;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((end_duty - start_duty) << 7) / duration;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = start_duty << RUMBLE_RAMP_SHIFT;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((end_duty - start_duty) << RUMBLE_RAMP_SHIFT) / duration;
     }
 }
 
@@ -527,7 +563,7 @@ void pad_rumble_reset_all(void) {
         large_slot += 1;
         idx += 1;
         small_slot += 1;
-    } while (idx < 0x21U);
+    } while (idx < RUMBLE_QUEUE_RESET_CNT);
     g_pad_rumble_small_cur_slot = g_pad_rumble_small_queue;
     g_pad_rumble_large_cur_slot = g_pad_rumble_large_queue;
     g_n64_sched_rumble_duty[1] = 0;
@@ -538,7 +574,7 @@ u8 pad_rumble_step_queue(RumbleStepSlot *slot) {
     u8 max_val = 0;
     u32 i;
 
-    for (i = 0; i < 32; i++, slot++) {
+    for (i = 0; i < RUMBLE_QUEUE_CAP; i++, slot++) {
         if (slot->active != 0) {
             if (slot->delay != 0) {
                 slot->delay--;
@@ -549,7 +585,7 @@ u8 pad_rumble_step_queue(RumbleStepSlot *slot) {
                 }
                 if (slot->ramp_step != 0) {
                     slot->ramp_accum += slot->ramp_step;
-                    slot->duty = slot->ramp_accum >> 7;
+                    slot->duty = slot->ramp_accum >> RUMBLE_RAMP_SHIFT;
                 }
                 if (max_val < slot->duty) {
                     max_val = slot->duty;
@@ -563,11 +599,11 @@ u8 pad_rumble_step_queue(RumbleStepSlot *slot) {
 u8 *pad_rumble_alloc_slot(u8 *queue) {
     u32 i;
 
-    for (i = 0; i < 0x20U; i++) {
+    for (i = 0; i < RUMBLE_QUEUE_CAP_U; i++) {
         if (*queue == 0) {
             break;
         }
-        queue += 0xA;
+        queue += RUMBLE_SLOT_STRIDE;
     }
     return queue;
 }
@@ -585,7 +621,7 @@ u32 pad_rumble_count_active(u8 *queue) {
             active_count += 1;
         }
         idx += 1;
-        slot += 0xA;
-    } while (idx < 0x20U);
+        slot += RUMBLE_SLOT_STRIDE;
+    } while (idx < RUMBLE_QUEUE_CAP_U);
     return active_count;
 }

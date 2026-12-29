@@ -1,5 +1,14 @@
 /* game/sys/se_bank_stack.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define SEBANK_VOL_SHIFT         7
+#define SEBANK_MAX_SLOTS         15
+#define SEBANK_MAX_ENTRIES       4
+#define SEBANK_ALIGN_MASK        0xF
+#define SEBANK_GROUP_STACK_MAX   10
+#define SEBANK_HIGH_PRI_LIMIT    4
+#define SEBANK_LISTENER_MAX_VOL  0x7F
 
 typedef struct {
     u16 bank_id;
@@ -56,8 +65,8 @@ void se_bank_apply_master_volume(u16 save_shadow) {
     if (save_shadow != 0) {
         g_snd_se_master_vol_shadow = g_snd_se_master_vol;
     }
-    sndMasterVolume(((s32)(g_snd_se_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 0, 1);
-    sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 1, 0);
+    sndMasterVolume(((s32)(g_snd_se_master_vol * g_snd_master_vol_lr) >> SEBANK_VOL_SHIFT) & BYTE_MASK, 0, 0, 1);
+    sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> SEBANK_VOL_SHIFT) & BYTE_MASK, 0, 1, 0);
 }
 
 s32 se_bank_load_sample_slot(SeBankSampleDesc desc, u32 dst_addr) {
@@ -66,22 +75,22 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc desc, u32 dst_addr) {
     u32 cur = dst_addr;
 
     while (g_bgmseq_slots[i].used != 0) {
-        if (i >= 15) {
+        if (i >= SEBANK_MAX_SLOTS) {
             break;
         }
         i++;
     }
-    if (i == 15) {
+    if (i == SEBANK_MAX_SLOTS) {
         while (1) {
         }
     }
     g_bgmseq_slots[i].used = 1;
     g_bgmseq_slots[i].info = desc;
-    for (; j < 4; j++) {
-        if (dst_addr & 0xF) {
-            dst_addr = (dst_addr + 15) & ~0xF;
+    for (; j < SEBANK_MAX_ENTRIES; j++) {
+        if (dst_addr & SEBANK_ALIGN_MASK) {
+            dst_addr = (dst_addr + SEBANK_ALIGN_MASK) & ~SEBANK_ALIGN_MASK;
         }
-        if (desc.entry_ids[j] != 0xFFFF) {
+        if (desc.entry_ids[j] != INVALID_IDX_U16) {
             cur += rom_archive_load_entry(desc.rom_ids[j], dst_addr, 0, &k_tag_song);
             g_bgmseq_slots[i].ptrs[j] = dst_addr;
             dst_addr = cur;
@@ -96,18 +105,18 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
     SeBankGroupEntry stack[10];
     s32 saved = 0;
 
-    if (priority_id < 4) {
+    if (priority_id < SEBANK_HIGH_PRI_LIMIT) {
         u16 count = 0;
         while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id < 4) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id < SEBANK_HIGH_PRI_LIMIT) {
                 break;
             }
             g_sebank_group_stack_top--;
             stack[count].group_id = g_sebank_group_stack[g_sebank_group_stack_top].group_id;
             id = g_sebank_group_stack[g_sebank_group_stack_top].priority_id;
             stack[count].priority_id = id;
-            if (id < 4 && saved == 0) {
+            if (id < SEBANK_HIGH_PRI_LIMIT && saved == 0) {
                 if (yield_flag != 0) {
                     task_sleep(1);
                 }
@@ -136,7 +145,7 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
             id = src->priority_id;
             g_sebank_group_stack_top++;
             dst->priority_id = id;
-            if (id >= 4) {
+            if (id >= SEBANK_HIGH_PRI_LIMIT) {
                 if (saved != 0) {
                     os_enable_interrupts(saved);
                     saved = 0;
@@ -153,7 +162,7 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
                 task_sleep(1);
             }
         }
-    } else if (g_sebank_group_stack_top < 10) {
+    } else if (g_sebank_group_stack_top < SEBANK_GROUP_STACK_MAX) {
         g_sebank_group_stack[g_sebank_group_stack_top].group_id = group_id;
         g_sebank_group_stack[g_sebank_group_stack_top].priority_id = priority_id;
         g_sebank_group_stack_top++;
@@ -203,7 +212,7 @@ u16 se_bank_remove_group(u16 priority_id, u16 yield_flag) {
                 g_sebank_group_stack_top--;
             }
         }
-        if (g_sebank_group_stack_top == 0xFFFF) {
+        if (g_sebank_group_stack_top == INVALID_IDX_U16) {
             g_sebank_group_stack_top = 0;
         }
         while (count != 0) {
@@ -259,5 +268,5 @@ f32 se_bank_update_3d_listener(s32 *pos_vec, s32 *dir_vec) {
     g_snd_listener_heading.x = inv_len * (f32)dx;
     g_snd_listener_heading.y = inv_len * (f32)dy;
     g_snd_listener_heading.z = inv_len * (f32)dz;
-    return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, 0x7F);
+    return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, SEBANK_LISTENER_MAX_VOL);
 }

@@ -1,6 +1,53 @@
 /* enemies/licker/em_licker_ceiling.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define LICKER_ANIM_CEIL_IDLE       0x03000000
+#define LICKER_ANIM_CEIL_DETACH     0x12000000
+#define LICKER_ANIM_CEIL_FALL       0x13000000
+#define LICKER_ANIM_WALL_DROP_L     0x1A000000
+#define LICKER_ANIM_WALL_DROP_R     0x0C000000
+#define LICKER_ANIM_WALL_CLIMB_STEP 0x1B000F00
+#define LICKER_ANIM_BLEND_15        0x0F00
+#define LICKER_ANIM_STEP_FAST       0x0100
+#define LICKER_CEIL_GRAVITY         0x48
+#define LICKER_CEIL_DETACH_DROP_Y   0xA8C
+#define LICKER_WALL_DROP_MAX_H      0x903
+#define LICKER_WALL_DROP_SNAP_LO    0x631
+#define LICKER_WALL_DROP_SNAP_HI    0x66D
+#define LICKER_WALL_DROP_NOMINAL_H  0x64F
+#define LICKER_WALL_DROP_FRAMES     22
+#define LICKER_WALL_DELTA_TOL_OFF   0x14
+#define LICKER_WALL_DELTA_TOL_SPAN  0x29U
+#define LICKER_WALL_MOVE_FLAGS      (BE_FLAG_COLLIDE | BE_FLAG_DAMAGEABLE)
+#define LICKER_WALL_COL_LOCK_BIT    S8_SIGN_BIT
+#define LICKER_WALL_COL_UNLOCK_MASK BIT_MASK_7
+#define LICKER_COMBAT_FLAG_LOCK     0x0001
+#define LICKER_COMBAT_FLAG_AIR      0x0002
+#define LICKER_COMBAT_CLEAR_LOCK    0xFFFE
+#define LICKER_ACTOR_FLAG_FLEEABLE  0x0010
+#define LICKER_HP_FLEE_THRESH       0x32
+#define LICKER_TARGET_HP_HIGH       0x64
+#define LICKER_ANG_WRAP_HALF_PLUS1  0x801
+#define LICKER_DIST_THRESH_CLOSE    0x9C4
+#define LICKER_DIST_THRESH_MID      0x1194
+#define LICKER_DIST_THRESH_FAR      0x1964
+#define LICKER_DIST_MAX_CHASE       0x2710U
+#define LICKER_SUB_COMBAT_SELECT    0x0F
+
+#define LICKER_RTN_FLOOR_IDLE       RE2_RTN_MOVE_0
+#define LICKER_RTN_RETREAT          RE2_RTN_MOVE_1
+#define LICKER_RTN_TURN             RE2_RTN_MOVE_2
+#define LICKER_RTN_CLAW_SLASH       0x01060000
+#define LICKER_RTN_TONGUE_STAB      0x01080000
+#define LICKER_RTN_BACKSTEP         0x01090000
+#define LICKER_RTN_LEAP_ATTACK      0x010A0000
+#define LICKER_RTN_STALK            0x010C0000
+#define LICKER_RTN_SEARCH           0x010E0000
+#define LICKER_RTN_STRAFE           0x01130000
+#define LICKER_RTN_RUN_PURSUIT      0x01140000
 
 typedef enum LickerCeilingDropStep {
     LICKER_CEIL_INIT        = 0,
@@ -187,53 +234,53 @@ extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
     switch (actor->state.b.b2) {
     case LICKER_CEIL_INIT:
-        actor->anim_seq = 0x03000000;
+        actor->anim_seq = LICKER_ANIM_CEIL_IDLE;
         actor->surface_mode = 0;
         actor->posture_mode = 0;
         actor->vel_y = 0;
-        actor->combat_flags |= 2;
+        actor->combat_flags |= LICKER_COMBAT_FLAG_AIR;
         actor->state.b.b2++;
     case LICKER_CEIL_WAIT_ALERT:
-        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000);
+        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE);
         if (actor->alert_level == 2 || (actor->target_actor = licker_sense_target_floor(actor)) != 0) {
             actor->posture_mode = 5;
-            actor->anim_seq = 0x12000000;
+            actor->anim_seq = LICKER_ANIM_CEIL_DETACH;
             actor->frame_timer = -1;
             actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_DETACH:
-        actor->vel_y += 0x48;
+        actor->vel_y += LICKER_CEIL_GRAVITY;
         actor->pos_y += actor->vel_y;
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000) != 0) {
-            actor->anim_seq = 0x13000000;
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE) != 0) {
+            actor->anim_seq = LICKER_ANIM_CEIL_FALL;
             actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_ORIENT_FALL:
         {
             SVECTOR sv = k_licker_ceiling_drop_vec;
-            actor->pos_y += 0xA8C;
+            actor->pos_y += LICKER_CEIL_DETACH_DROP_Y;
             camutil_rotate_vec_y_mtx(actor->yaw, actor->local_rot_mtx, &sv, &sv);
-            g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
+            g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.b.b2++;
         }
     case LICKER_CEIL_FALLING:
-        actor->anim_seq = 0x13000000;
-        actor->vel_y += 0x48;
+        actor->anim_seq = LICKER_ANIM_CEIL_FALL;
+        actor->vel_y += LICKER_CEIL_GRAVITY;
         actor->pos_y += actor->vel_y;
-        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000);
-        if (actor->pos_y + actor->vel_y + 0x48 >= 0) {
-            actor->anim_seq = 0x13000000;
+        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE);
+        if (actor->pos_y + actor->vel_y + LICKER_CEIL_GRAVITY >= 0) {
+            actor->anim_seq = LICKER_ANIM_CEIL_FALL;
             actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_LANDING:
         actor->posture_mode = 4;
         actor->pos_y = 0;
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000) != 0) {
-            actor->state.w = 0x01000000;
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE) != 0) {
+            actor->state.w = LICKER_RTN_FLOOR_IDLE;
         }
         break;
     }
@@ -248,39 +295,39 @@ void licker_state_wall_descend(EnemyWork *actor, s32 anim_hdr, s32 anim_data) {
     case LICKER_WALL_DESC_INIT:
         actor->timer = 0;
         actor->height_delta = 0;
-        actor->flags |= 0xC;
-        actor->col_flags |= 0x80;
+        actor->flags |= LICKER_WALL_MOVE_FLAGS;
+        actor->col_flags |= LICKER_WALL_COL_LOCK_BIT;
         diff = actor->wall_src_dir - actor->wall_dst_dir;
         abs_diff = diff < 0 ? -diff : diff;
         if (abs_diff >= 2) {
             diff /= -3;
         }
-        if (actor->pos_y >= actor->floor_y - 0x903) {
-            if (actor->pos_y > actor->floor_y - 0x631 || actor->pos_y < actor->floor_y - 0x66D) {
-                s32 tmp = (u16)actor->pos_y + 0x64F;
+        if (actor->pos_y >= actor->floor_y - LICKER_WALL_DROP_MAX_H) {
+            if (actor->pos_y > actor->floor_y - LICKER_WALL_DROP_SNAP_LO || actor->pos_y < actor->floor_y - LICKER_WALL_DROP_SNAP_HI) {
+                s32 tmp = (u16)actor->pos_y + LICKER_WALL_DROP_NOMINAL_H;
                 actor->height_delta = actor->floor_y - tmp;
-                actor->step_vel_y = actor->height_delta / 22;
+                actor->step_vel_y = actor->height_delta / LICKER_WALL_DROP_FRAMES;
             } else {
                 actor->step_vel_y = 0;
-                actor->pos_y = actor->floor_y - 0x64F;
+                actor->pos_y = actor->floor_y - LICKER_WALL_DROP_NOMINAL_H;
             }
-            actor->anim_seq.word = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
+            actor->anim_seq.word = (diff < 0 ? LICKER_ANIM_WALL_DROP_L : LICKER_ANIM_WALL_DROP_R) | LICKER_ANIM_BLEND_15;
             actor->state.bytes.step += 1;
         } else {
-            actor->anim_seq.word = 0x1B000F00;
+            actor->anim_seq.word = LICKER_ANIM_WALL_CLIMB_STEP;
             if (diff < 0) {
                 actor->height_delta = 1;
             }
-            actor->state.bytes.step = 3;
+            actor->state.bytes.step = LICKER_WALL_DESC_CLIMB_STEP;
             licker_set_floor_hitboxes(actor);
             goto case_3;
         }
     case LICKER_WALL_DESC_DROP:
-        if ((u16)(actor->height_delta + 0x14) >= 0x29U) {
+        if ((u16)(actor->height_delta + LICKER_WALL_DELTA_TOL_OFF) >= LICKER_WALL_DELTA_TOL_SPAN) {
             actor->height_delta -= actor->step_vel_y;
             actor->pos_y += actor->step_vel_y;
         }
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x100) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, LICKER_ANIM_STEP_FAST) != 0) {
             SVec drop_ofs = k_licker_wall_descend_vec;
             camutil_rotate_vec_y(actor->wall_src_dir << 10, &drop_ofs, &drop_ofs);
             actor->pos_x += drop_ofs.x;
@@ -296,22 +343,22 @@ void licker_state_wall_descend(EnemyWork *actor, s32 anim_hdr, s32 anim_data) {
         actor->anim_seq.bytes.anim_frame = 0;
         em_util_step_anim_sec_move_xz(actor, 3, 3, 0);
         actor->posture_mode = 4;
-        actor->combat_flags |= 2;
+        actor->combat_flags |= LICKER_COMBAT_FLAG_AIR;
         actor->timer++;
-        actor->flags &= ~0xC;
-        actor->col_flags &= 0x7F;
+        actor->flags &= ~LICKER_WALL_MOVE_FLAGS;
+        actor->col_flags &= LICKER_WALL_COL_UNLOCK_MASK;
         if (actor->timer >= 4) {
-            actor->state.word = 0x010E0000;
+            actor->state.word = LICKER_RTN_SEARCH;
         }
         break;
     case LICKER_WALL_DESC_CLIMB_STEP:
     case_3:
         actor_extract_anim_root_delta(actor, anim_hdr, anim_data, 0);
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, (actor->height_delta << 16) | 0x100) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, (actor->height_delta << 16) | LICKER_ANIM_STEP_FAST) != 0) {
             actor->state.bytes.step = 0;
         }
         if (actor->height_delta != 0) {
-            actor_apply_surface_vel(actor, 0x800, 0);
+            actor_apply_surface_vel(actor, ANGLE_180, 0);
         } else {
             actor_apply_surface_vel(actor, 0, 0);
         }
@@ -323,48 +370,48 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
     s32 a_zone;
     u32 d_zone;
 
-    if (actor->target->hp < 0 || actor->state.bytes.main_state == 7) {
-        actor->state.word = 0x010E0000;
-    } else if ((actor->actor_flags & 0x10) && actor->hp < 0x32 && !(actor_rand_u8() & 3)) {
-        actor->state.word = 0x01010000;
+    if (actor->target->hp < 0 || actor->state.bytes.main_state == RE2_ROUTINE_SPECIAL) {
+        actor->state.word = LICKER_RTN_SEARCH;
+    } else if ((actor->actor_flags & LICKER_ACTOR_FLAG_FLEEABLE) && actor->hp < LICKER_HP_FLEE_THRESH && !(actor_rand_u8() & 3)) {
+        actor->state.word = LICKER_RTN_RETREAT;
     } else {
         LickerCombatActor *tgt = actor->target;
-        s16 ang = (actor_atan2_xz(actor->pos_x.half.lo, actor->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - actor->yaw) & 0xFFF;
+        s16 ang = (actor_atan2_xz(actor->pos_x.half.lo, actor->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - actor->yaw) & ANGLE_MASK;
 
-        if (ang >= 0x801) {
-            ang = 0x1000 - ang;
+        if (ang >= LICKER_ANG_WRAP_HALF_PLUS1) {
+            ang = ANGLE_360 - ang;
         }
-        a_zone = em_util_classify_range_4(ang, 0x100, 0x200, 0x600);
-        d_zone = em_util_classify_range_4(actor->target_dist, 0x9C4, 0x1194, 0x1964);
+        a_zone = em_util_classify_range_4(ang, ANGLE_22_5, ANGLE_45, ANGLE_135);
+        d_zone = em_util_classify_range_4(actor->target_dist, LICKER_DIST_THRESH_CLOSE, LICKER_DIST_THRESH_MID, LICKER_DIST_THRESH_FAR);
         switch (d_zone) {
         case LICKER_DIST_POINT_BLANK:
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
                 if (actor->attack_cooldown != 0) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else if (actor_rand_u8() & 3) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else {
-                    actor->state.word = 0x01090000;
+                    actor->state.word = LICKER_RTN_BACKSTEP;
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
                 if (actor->attack_cooldown != 0) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else if (actor_rand_u8() & 3) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else {
-                    actor->state.word = 0x01090000;
+                    actor->state.word = LICKER_RTN_BACKSTEP;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
                 if (actor->attack_cooldown != 0) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else if (actor_rand_u8() & 3) {
-                    actor->state.word = 0x01020000;
+                    actor->state.word = LICKER_RTN_TURN;
                 } else {
-                    actor->state.word = 0x01090000;
+                    actor->state.word = LICKER_RTN_BACKSTEP;
                 }
                 break;
             }
@@ -373,110 +420,110 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
                 if (actor->attack_cooldown != 0) {
-                    actor->state.word = 0x01130000;
+                    actor->state.word = LICKER_RTN_STRAFE;
                 } else {
-                    if (actor->target->hp >= 0x64) {
+                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 3U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else if (actor_rand_u8() & 2) {
-                            actor->state.word = 0x01130000;
+                            actor->state.word = LICKER_RTN_STRAFE;
                         } else {
-                            actor->state.word = 0x01080000;
+                            actor->state.word = LICKER_RTN_TONGUE_STAB;
                         }
                     }
-                    if (actor->target->hp < 0x64) {
+                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
-                            actor->state.word = 0x01080000;
+                            actor->state.word = LICKER_RTN_TONGUE_STAB;
                         }
                     }
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
                 if (actor->attack_cooldown == 0) {
-                    actor->state.word = 0x01080000;
+                    actor->state.word = LICKER_RTN_TONGUE_STAB;
                 } else if (actor_rand_u8() & 1) {
-                    actor->state.word = 0x01060000;
+                    actor->state.word = LICKER_RTN_CLAW_SLASH;
                 } else {
-                    actor->state.word = 0x01130000;
+                    actor->state.word = LICKER_RTN_STRAFE;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
-                actor->state.word = 0x01020000;
+                actor->state.word = LICKER_RTN_TURN;
                 break;
             }
             break;
         case LICKER_DIST_MID:
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
-                if (actor->combat_flags & 1) {
-                    actor->state.word = 0x01130000;
+                if (actor->combat_flags & LICKER_COMBAT_FLAG_LOCK) {
+                    actor->state.word = LICKER_RTN_STRAFE;
                 } else {
-                    if (actor->target->hp >= 0x64) {
+                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
-                            actor->state.word = 0x01130000;
+                            actor->state.word = LICKER_RTN_STRAFE;
                         }
                     }
-                    if (actor->target->hp < 0x64) {
+                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
-                            actor->state.word = 0x01130000;
+                            actor->state.word = LICKER_RTN_STRAFE;
                         }
                     }
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
                 if (actor_rand_u8() & 3) {
-                    actor->state.word = 0x01130000;
+                    actor->state.word = LICKER_RTN_STRAFE;
                 } else {
-                    actor->state.word = 0x01020000;
+                    actor->state.word = LICKER_RTN_TURN;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
-                actor->state.word = 0x01140000;
+                actor->state.word = LICKER_RTN_RUN_PURSUIT;
                 break;
             }
             break;
         case LICKER_DIST_FAR:
-            if (actor->target_dist < 0x2710U || actor->alert_level != 2) {
+            if (actor->target_dist < LICKER_DIST_MAX_CHASE || actor->alert_level != 2) {
                 actor->alert_level = 2;
                 switch ((s16)a_zone) {
                 case LICKER_ANG_FRONT:
                 case LICKER_ANG_FRONT_SIDE:
                 case LICKER_ANG_SIDE:
-                    if (actor->target->hp >= 0x64) {
+                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
-                            actor->state.word = 0x01140000;
+                            actor->state.word = LICKER_RTN_RUN_PURSUIT;
                         }
                     }
-                    if (actor->target->hp < 0x64) {
+                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            actor->state.word = 0x010A0000;
+                            actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
-                            actor->state.word = 0x01140000;
+                            actor->state.word = LICKER_RTN_RUN_PURSUIT;
                         }
                     }
                     break;
                 case LICKER_ANG_REAR:
-                    actor->state.word = 0x010C0000;
+                    actor->state.word = LICKER_RTN_STALK;
                     break;
                 }
             } else {
-                actor->state.word = 0x010C0000;
+                actor->state.word = LICKER_RTN_STALK;
             }
             break;
         }
     }
-    if (actor->state.bytes.sub_state != 0xF) {
+    if (actor->state.bytes.sub_state != LICKER_SUB_COMBAT_SELECT) {
         k_licker_ai_state_tbl[actor->state.bytes.sub_state](actor, anim_hdr, anim_data);
     }
-    actor->combat_flags &= 0xFFFE;
+    actor->combat_flags &= LICKER_COMBAT_CLEAR_LOCK;
 }

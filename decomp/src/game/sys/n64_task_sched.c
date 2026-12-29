@@ -1,5 +1,40 @@
 /* game/sys/n64_task_sched.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define N64_SCHED_U32_MAX           0xFFFFFFFFU
+#define N64_SCHED_TIME_NUM          64ULL
+#define N64_SCHED_TIME_DENOM        3000ULL
+#define N64_DPC_CLR_COUNTERS        960
+#define N64_SCHED_TASK_YIELDING     5
+#define N64_SCHED_TASK_NONE         0xA
+#define N64_SCHED_PRIO_LOW          0x14
+#define N64_SCHED_PRIO_WORKER_LOW   0x15
+#define N64_SCHED_PRIO_HIGH         0x1E
+#define N64_SCHED_PRIO_WORKER_HIGH  0x1F
+#define N64_SCHED_PRIO_MAIN         0x28
+#define N64_SCHED_PRIO_SIPAK        0x32
+#define N64_SCHED_PRIO_VIMGR        0xFE
+#define N64_SCHED_MQ_DEPTH          0x14
+#define N64_SCHED_STAT_FLAG_10      0x10
+#define N64_SCHED_STAT_BUSY_A       0x20
+#define N64_SCHED_STAT_BUSY_MASK    0x60
+#define N64_SCHED_STAT_WATCHDOG     0x80
+#define N64_SCHED_STAT_DEFER_SWAP   0x100
+#define N64_VI_FEAT_MASK_NO_DITHER  0xF7
+#define N64_VI_DIVOT_ON             0x10
+#define N64_VI_DIVOT_OFF            0x20
+#define N64_VI_DITHER_FILTER_ON     0x40
+#define N64_VI_DITHER_FILTER_OFF    0x80
+#define N64_THREAD_FLAG_FPU         0x400
+#define N64_RUMBLE_PERIOD_CYCLES    0xBEBC2
+#define N64_RUMBLE_PERIOD_CYCLES_U  0xBEBC2U
+#define N64_RUMBLE_DUTY_MAX         127
+#define N64_SCHED_MSG_SI_UNUSED     0xA
+#define N64_OS_EVENT_PRENMI         0xE
+#define N64_VI_REG_MOD              65535
+#define N64_VI_BASE_WIDTH           640
+#define N64_VI_BASE_HEIGHT          480
 
 typedef enum N64SchedProfOp {
     N64_PROF_OP_RESET = 0,
@@ -234,7 +269,7 @@ s32 n64_sched_u32_diff_wrap(u32 start_time, u32 end_time) {
     if (start_time < end_time) {
         return end_time - start_time;
     }
-    return (0xFFFFFFFFU - start_time) + end_time + 1;
+    return (N64_SCHED_U32_MAX - start_time) + end_time + 1;
 }
 
 void n64_sched_set_prof_limit(s32 sample_limit) {
@@ -274,10 +309,10 @@ void n64_sched_prof_mark(s32 task_id, s32 stage_id, s32 op) {
             if (g_n64_sched_prof_slots[task_id][stage_id].state == 1) {
                 g_n64_sched_prof_slots[task_id][stage_id].state = 2;
             }
-            g_n64_sched_prof_slots[task_id][stage_id].t_start = (osGetTime() * 64ULL) / 3000ULL;
+            g_n64_sched_prof_slots[task_id][stage_id].t_start = (osGetTime() * N64_SCHED_TIME_NUM) / N64_SCHED_TIME_DENOM;
             break;
         case N64_PROF_OP_END:
-            g_n64_sched_prof_slots[task_id][stage_id].t_end = (osGetTime() * 64ULL) / 3000ULL;
+            g_n64_sched_prof_slots[task_id][stage_id].t_end = (osGetTime() * N64_SCHED_TIME_NUM) / N64_SCHED_TIME_DENOM;
             dt = (s64)n64_sched_u32_diff_wrap((u32)g_n64_sched_prof_slots[task_id][stage_id].t_start, (u32)g_n64_sched_prof_slots[task_id][stage_id].t_end);
             if (g_n64_sched_prof_slots[task_id][stage_id].state == 2) {
                 g_n64_sched_prof_slots[task_id][stage_id].t_sum = dt;
@@ -356,7 +391,7 @@ void n64_sched_dispatch_rsp_task(void) {
                 osSpTaskStartGo(t);
                 n64_sched_prof_mark(id, 3, 1);
                 g_n64_sched_active_dp_task_id = s3;
-                osDpSetStatus(960);
+                osDpSetStatus(N64_DPC_CLR_COUNTERS);
             }
         }
     }
@@ -370,20 +405,20 @@ void n64_sched_update_thread_prios(void) {
         osStartThread(&g_n64_sched_audio_thread);
     }
     if (k_n64_sched_audio_high_prio_flag != 0) {
-        osSetThreadPri(&g_n64_sched_audio_thread, 0x1E);
-        osSetThreadPri(&g_n64_sched_game_thread, 0x14);
-        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x15);
-        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x15);
+        osSetThreadPri(&g_n64_sched_audio_thread, N64_SCHED_PRIO_HIGH);
+        osSetThreadPri(&g_n64_sched_game_thread, N64_SCHED_PRIO_LOW);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, N64_SCHED_PRIO_WORKER_LOW);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, N64_SCHED_PRIO_WORKER_LOW);
     } else if (g_n64sched_status_flags & 8) {
-        osSetThreadPri(&g_n64_sched_audio_thread, 0x1E);
-        osSetThreadPri(&g_n64_sched_game_thread, 0x14);
-        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x15);
-        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x15);
+        osSetThreadPri(&g_n64_sched_audio_thread, N64_SCHED_PRIO_HIGH);
+        osSetThreadPri(&g_n64_sched_game_thread, N64_SCHED_PRIO_LOW);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, N64_SCHED_PRIO_WORKER_LOW);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, N64_SCHED_PRIO_WORKER_LOW);
     } else {
-        osSetThreadPri(&g_n64_sched_game_thread, 0x1E);
-        osSetThreadPri(&g_n64_sched_worker_thread_0, 0x1F);
-        osSetThreadPri(&g_n64_sched_worker_thread_1, 0x1F);
-        osSetThreadPri(&g_n64_sched_audio_thread, 0x14);
+        osSetThreadPri(&g_n64_sched_game_thread, N64_SCHED_PRIO_HIGH);
+        osSetThreadPri(&g_n64_sched_worker_thread_0, N64_SCHED_PRIO_WORKER_HIGH);
+        osSetThreadPri(&g_n64_sched_worker_thread_1, N64_SCHED_PRIO_WORKER_HIGH);
+        osSetThreadPri(&g_n64_sched_audio_thread, N64_SCHED_PRIO_LOW);
     }
 }
 
@@ -424,7 +459,7 @@ void n64_sched_run_audio_step(void) {
         if (g_n64_sched_audio_task_submitted == 0) {
             g_n64_sched_task_states[4] = 8;
         }
-        g_n64_sched_audio_step_state = 0xA;
+        g_n64_sched_audio_step_state = N64_SCHED_TASK_NONE;
         n64_sched_dispatch_rsp_task();
         n64_sched_update_thread_prios();
         n64_sched_prof_mark(4, 0, 2);
@@ -512,9 +547,9 @@ void n64_sched_reset_state(void) {
     g_n64_sched_retrace_count = 0;
     g_n64sched_status_flags |= 1;
     g_n64sched_status_flags &= ~2;
-    g_n64sched_status_flags &= ~0x10;
-    g_n64sched_status_flags &= ~0x20;
-    g_n64_sched_vi_feature_flags &= 0xF7;
+    g_n64sched_status_flags &= ~N64_SCHED_STAT_FLAG_10;
+    g_n64sched_status_flags &= ~N64_SCHED_STAT_BUSY_A;
+    g_n64_sched_vi_feature_flags &= N64_VI_FEAT_MASK_NO_DITHER;
 }
 
 void n64_sched_apply_vi_features(void) {
@@ -533,20 +568,20 @@ void n64_sched_apply_vi_features(void) {
         gamma_dither_feat = 4;
     }
     osViSetSpecialFeatures(gamma_dither_feat);
-    divot_feat = 0x20;
+    divot_feat = N64_VI_DIVOT_OFF;
     if (g_n64_sched_vi_feature_flags & 4) {
-        divot_feat = 0x10;
+        divot_feat = N64_VI_DIVOT_ON;
     }
     osViSetSpecialFeatures(divot_feat);
-    dither_filter_feat = 0x80;
+    dither_filter_feat = N64_VI_DITHER_FILTER_OFF;
     if (g_n64_sched_vi_feature_flags & 8) {
-        dither_filter_feat = 0x40;
+        dither_filter_feat = N64_VI_DITHER_FILTER_ON;
     }
     osViSetSpecialFeatures(dither_filter_feat);
 }
 
 s32 n64_sched_is_busy(void) {
-    return (g_n64sched_status_flags & 0x60) != 0;
+    return (g_n64sched_status_flags & N64_SCHED_STAT_BUSY_MASK) != 0;
 }
 
 void n64_sched_idle_spin_loop(void) {
@@ -568,10 +603,10 @@ void n64_sched_request_fb_swap(s32 fb_addr) {
 
     saved_mask = os_disable_interrupts();
     if (g_n64_sched_task_states[1] == 2) {
-        if (~g_n64sched_status_flags & 0x80) {
+        if (~g_n64sched_status_flags & N64_SCHED_STAT_WATCHDOG) {
             g_n64_sched_task_states[1] = 3;
         } else {
-            g_n64sched_status_flags |= 0x100;
+            g_n64sched_status_flags |= N64_SCHED_STAT_DEFER_SWAP;
         }
         n64_sched_commit_vi_and_swap(fb_addr);
     }
@@ -583,9 +618,9 @@ void n64_sched_signal_fb_swap(void) {
 
     saved_mask = os_disable_interrupts();
     if (g_n64_sched_task_states[1] != 3) {
-        if (g_n64sched_status_flags & 0x100) {
+        if (g_n64sched_status_flags & N64_SCHED_STAT_DEFER_SWAP) {
             g_n64_sched_task_states[1] = 3;
-            g_n64sched_status_flags &= ~0x100;
+            g_n64sched_status_flags &= ~N64_SCHED_STAT_DEFER_SWAP;
         }
         os_enable_interrupts(saved_mask);
         return;
@@ -632,20 +667,20 @@ void n64_sched_main_thread_entry(void) {
     osCreateMesgQueue(&g_n64sched_gfx_task1_done_mq, &g_n64sched_gfx_task1_msg_buf, 1);
     osCreateMesgQueue(&g_n64sched_gfx_task3_done_mq, &g_n64sched_gfx_task3_msg_buf, 1);
     osCreateMesgQueue(&g_n64sched_gfx_task2_done_mq, &g_n64sched_gfx_task2_msg_buf, 1);
-    g_n64_sched_game_thread.f_12C |= 0x400;
-    osCreateThread(&g_n64_sched_game_thread, 2, boot_intro_main_entry, 0, &g_boot_intro_thread_stack, 0x1E);
+    g_n64_sched_game_thread.f_12C |= N64_THREAD_FLAG_FPU;
+    osCreateThread(&g_n64_sched_game_thread, 2, boot_intro_main_entry, 0, &g_boot_intro_thread_stack, N64_SCHED_PRIO_HIGH);
     osStartThread(&g_n64_sched_game_thread);
-    osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, 0xF);
-    g_n64sched_status_flags &= ~0x80;
-    osCreateMesgQueue(&g_n64_sched_audio_tick_mq, &g_n64sched_audio_kick_msg_buf, 0x14);
-    osCreateMesgQueue(&g_n64sched_audio_done_mq, &g_n64sched_audio_done_msg_buf, 0x14);
-    osCreateThread(&g_n64_sched_audio_thread, 3, n64_sched_audio_thread_entry, 0, &g_sched_audio_thread_stack, 0x14);
+    osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, N64_SCHED_MSG_WATCHDOG);
+    g_n64sched_status_flags &= ~N64_SCHED_STAT_WATCHDOG;
+    osCreateMesgQueue(&g_n64_sched_audio_tick_mq, &g_n64sched_audio_kick_msg_buf, N64_SCHED_MQ_DEPTH);
+    osCreateMesgQueue(&g_n64sched_audio_done_mq, &g_n64sched_audio_done_msg_buf, N64_SCHED_MQ_DEPTH);
+    osCreateThread(&g_n64_sched_audio_thread, 3, n64_sched_audio_thread_entry, 0, &g_sched_audio_thread_stack, N64_SCHED_PRIO_LOW);
     if (k_n64_sched_audio_thread_enabled != 0) {
         osStartThread(&g_n64_sched_audio_thread);
     }
-    osCreateThread(&g_n64_sched_worker_thread_0, 4, n64_sched_idle_spin_loop, 0, &g_sched_worker0_thread_stack, 0x1F);
-    osCreateThread(&g_n64_sched_worker_thread_1, 5, n64_sched_idle_spin_loop, 0, &g_sched_worker1_thread_stack, 0x1F);
-    osCreateThread(&g_n64_sched_sipak_thread, 8, sipak_thread_main, 0, &g_sipak_thread_stack, 0x32);
+    osCreateThread(&g_n64_sched_worker_thread_0, 4, n64_sched_idle_spin_loop, 0, &g_sched_worker0_thread_stack, N64_SCHED_PRIO_WORKER_HIGH);
+    osCreateThread(&g_n64_sched_worker_thread_1, 5, n64_sched_idle_spin_loop, 0, &g_sched_worker1_thread_stack, N64_SCHED_PRIO_WORKER_HIGH);
+    osCreateThread(&g_n64_sched_sipak_thread, 8, sipak_thread_main, 0, &g_sipak_thread_stack, N64_SCHED_PRIO_SIPAK);
     osStartThread(&g_n64_sched_sipak_thread);
     g_n64_sched_sipak_poll_req.f_0 = 1;
     g_n64_sched_sipak_poll_req.f_4 = &g_n64_sched_sipak_poll_reply;
@@ -663,7 +698,7 @@ void n64_sched_main_thread_entry(void) {
         case N64_SCHED_MSG_WATCHDOG:
             g_n64_sched_si_poll_pending = 1;
             saved = os_disable_interrupts();
-            g_n64sched_status_flags |= 0x80;
+            g_n64sched_status_flags |= N64_SCHED_STAT_WATCHDOG;
             os_enable_interrupts(saved);
             break;
         case N64_SCHED_MSG_GFX_DEADLINE:
@@ -682,13 +717,13 @@ void n64_sched_main_thread_entry(void) {
             break;
         case N64_SCHED_MSG_SP_DONE:
             saved = os_disable_interrupts();
-            if (g_n64_sched_active_sp_task_id == 5) {
+            if (g_n64_sched_active_sp_task_id == N64_SCHED_TASK_YIELDING) {
                 if (osSpTaskYielded(&g_n64_sched_rsp_tasks[g_n64_sched_yielded_sp_task_id]) == 0) {
                     u8 v = g_n64_sched_yielded_sp_task_id;
                     g_n64_sched_active_sp_task_id = v;
                     g_n64_sched_task_states[v] = 6;
                 }
-                g_n64_sched_yielded_sp_task_id = 0xA;
+                g_n64_sched_yielded_sp_task_id = N64_SCHED_TASK_NONE;
             }
             n64_sched_prof_mark(g_n64_sched_active_sp_task_id, 1, 2);
             switch (g_n64_sched_active_sp_task_id) {
@@ -723,7 +758,7 @@ void n64_sched_main_thread_entry(void) {
                 }
                 break;
             }
-            g_n64_sched_active_sp_task_id = 0xA;
+            g_n64_sched_active_sp_task_id = N64_SCHED_TASK_NONE;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
@@ -734,7 +769,7 @@ void n64_sched_main_thread_entry(void) {
             switch (g_n64_sched_active_dp_task_id) {
             case N64_SCHED_TASK_GFX_0:
                 if (g_n64_sched_yielded_sp_task_id == 0) {
-                    g_n64_sched_yielded_sp_task_id = 0xA;
+                    g_n64_sched_yielded_sp_task_id = N64_SCHED_TASK_NONE;
                 }
                 g_n64_sched_task_states[0] = 8;
                 while (osRecvMesg(&g_n64sched_gfx_task0_done_mq, 0, 0) != -1) {
@@ -744,7 +779,7 @@ void n64_sched_main_thread_entry(void) {
                 break;
             case N64_SCHED_TASK_GFX_1:
                 if (g_n64_sched_yielded_sp_task_id == 1) {
-                    g_n64_sched_yielded_sp_task_id = 0xA;
+                    g_n64_sched_yielded_sp_task_id = N64_SCHED_TASK_NONE;
                 }
                 g_n64_sched_task_states[1] = 2;
                 while (osRecvMesg(&g_n64sched_gfx_task1_done_mq, 0, 0) != -1) {
@@ -755,7 +790,7 @@ void n64_sched_main_thread_entry(void) {
             case N64_SCHED_TASK_GFX_2:
                 osDpGetCounters(&g_n64_sched_dp_counters);
                 if (g_n64_sched_yielded_sp_task_id == 2) {
-                    g_n64_sched_yielded_sp_task_id = 0xA;
+                    g_n64_sched_yielded_sp_task_id = N64_SCHED_TASK_NONE;
                 }
                 g_n64_sched_task_states[2] = 8;
                 while (osRecvMesg(&g_n64sched_gfx_task2_done_mq, 0, 0) != -1) {
@@ -764,7 +799,7 @@ void n64_sched_main_thread_entry(void) {
                 break;
             case N64_SCHED_TASK_GFX_3:
                 if (g_n64_sched_yielded_sp_task_id == 3) {
-                    g_n64_sched_yielded_sp_task_id = 0xA;
+                    g_n64_sched_yielded_sp_task_id = N64_SCHED_TASK_NONE;
                 }
                 g_n64_sched_task_states[3] = 8;
                 while (osRecvMesg(&g_n64sched_gfx_task3_done_mq, 0, 0) != -1) {
@@ -772,7 +807,7 @@ void n64_sched_main_thread_entry(void) {
                 osSendMesg(&g_n64sched_gfx_task3_done_mq, g_n64_sched_frame_submit_cnt, 0);
                 break;
             }
-            g_n64_sched_active_dp_task_id = 0xA;
+            g_n64_sched_active_dp_task_id = N64_SCHED_TASK_NONE;
             n64_sched_dispatch_rsp_task();
             n64_sched_update_thread_prios();
             os_enable_interrupts(saved);
@@ -781,15 +816,15 @@ void n64_sched_main_thread_entry(void) {
             u32 val;
             saved = os_disable_interrupts();
             g_n64_sched_retrace_count++;
-            val = (s32)(g_n64_sched_rumble_duty[g_n64_sched_rumble_chan_toggle] * 0xBEBC2) / 127;
-            if (val > 0xBEBC2U) {
-                val = 0xBEBC2;
+            val = (s32)(g_n64_sched_rumble_duty[g_n64_sched_rumble_chan_toggle] * N64_RUMBLE_PERIOD_CYCLES) / N64_RUMBLE_DUTY_MAX;
+            if (val > N64_RUMBLE_PERIOD_CYCLES_U) {
+                val = N64_RUMBLE_PERIOD_CYCLES;
             }
-            sipak_request_rumble_pattern(0, 0, val, 0xBEBC2 - val, 2);
+            sipak_request_rumble_pattern(0, 0, val, N64_RUMBLE_PERIOD_CYCLES - val, 2);
             g_n64_sched_rumble_chan_toggle ^= 1;
             osStopTimer(&g_n64sched_retrace_watchdog_timer);
-            osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, 0xF);
-            g_n64sched_status_flags &= ~0x80;
+            osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, N64_SCHED_MSG_WATCHDOG);
+            g_n64sched_status_flags &= ~N64_SCHED_STAT_WATCHDOG;
             if (g_n64_sched_retrace_count & 1) {
                 if (k_n64_sched_timer6_enabled != 0) {
                     osStopTimer(&g_n64sched_audio_deadline_timer);
@@ -858,13 +893,13 @@ void n64_sched_main_thread_entry(void) {
 }
 
 void n64_sched_init_and_start(void) {
-    osCreateViManager(0xFE);
-    osCreateMesgQueue(&g_n64sched_event_mq, &g_n64sched_event_msg_buf, 0x14);
-    osSetEventMesg(4, &g_n64sched_event_mq, 1);
-    osSetEventMesg(9, &g_n64sched_event_mq, 2);
-    osSetEventMesg(6, &g_n64sched_event_mq, 0xA);
-    osSetEventMesg(0xE, &g_n64sched_event_mq, 8);
-    osCreateThread(&g_n64_sched_main_thread, 1, &n64_sched_main_thread_entry, 0, &g_sched_main_thread_stack, 0x28);
+    osCreateViManager(N64_SCHED_PRIO_VIMGR);
+    osCreateMesgQueue(&g_n64sched_event_mq, &g_n64sched_event_msg_buf, N64_SCHED_MQ_DEPTH);
+    osSetEventMesg(4, &g_n64sched_event_mq, N64_SCHED_MSG_SP_DONE);
+    osSetEventMesg(9, &g_n64sched_event_mq, N64_SCHED_MSG_DP_DONE);
+    osSetEventMesg(6, &g_n64sched_event_mq, N64_SCHED_MSG_SI_UNUSED);
+    osSetEventMesg(N64_OS_EVENT_PRENMI, &g_n64sched_event_mq, N64_SCHED_MSG_PRENMI);
+    osCreateThread(&g_n64_sched_main_thread, 1, &n64_sched_main_thread_entry, 0, &g_sched_main_thread_stack, N64_SCHED_PRIO_MAIN);
     osStartThread(&g_n64_sched_main_thread);
 }
 
@@ -875,16 +910,16 @@ void n64_sched_noop_stub(void) {
 void n64_sched_vi_adjust_hstart(ViModeHStart *vi_mode, s32 delta_x) {
     u32 v = vi_mode->h_start;
 
-    vi_mode->h_start = ((((s32)(v >> 16) + delta_x) % 65535) << 16) | (((s32)(v & 0xFFFF) + delta_x) % 65535);
+    vi_mode->h_start = ((((s32)(v >> 16) + delta_x) % N64_VI_REG_MOD) << 16) | (((s32)(v & HALFWORD_MASK) + delta_x) % N64_VI_REG_MOD);
 }
 
 void n64_sched_vi_adjust_vstart(ViModeVStart *vi_mode, s32 delta_y) {
     u32 tmp;
 
     tmp = vi_mode->fld0_v_start;
-    vi_mode->fld0_v_start = ((((s32)(tmp >> 16) + delta_y) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + delta_y) % 65535);
+    vi_mode->fld0_v_start = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
     tmp = vi_mode->fld1_v_start;
-    vi_mode->fld1_v_start = ((((s32)(tmp >> 16) + delta_y) % 65535) << 16) | (((s32)(tmp & 0xFFFF) + delta_y) % 65535);
+    vi_mode->fld1_v_start = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
 }
 
 void n64_sched_vi_shift_screen(s32 vi_mode, s32 delta_x, s32 delta_y) {
@@ -912,7 +947,7 @@ void n64_sched_vi_configure_mode(s32 width, s32 height, s32 crop_left, s32 crop_
 
     tbl = k_n64_sched_vi_mode_ids;
     off = aa_mode * 4 + color_mode * 8;
-    if (height > 240) {
+    if (height > RE2_SCREEN_HEIGHT) {
         off += 16;
     }
     {
@@ -923,19 +958,19 @@ void n64_sched_vi_configure_mode(s32 width, s32 height, s32 crop_left, s32 crop_
 
     mode.comRegs.width = g_n64_sched_vi_width;
     mode.fldRegs[0].origin = g_n64_sched_vi_width * 2 - 8;
-    if (height > 240) {
+    if (height > RE2_SCREEN_HEIGHT) {
         mode.fldRegs[1].origin = g_n64_sched_vi_width * 4 - 8;
     } else {
         mode.fldRegs[1].origin = g_n64_sched_vi_width * 2 - 8;
     }
 
-    h0 = (u32)(g_n64_sched_vi_crop_left * 640) / (u32)width;
-    h1 = (u32)(g_n64_sched_vi_crop_right * 640) / (u32)width;
-    v0 = (u32)(g_n64_sched_vi_crop_top * 480) / (u32)height;
-    v1 = (u32)(g_n64_sched_vi_crop_bottom * 480) / (u32)height;
+    h0 = (u32)(g_n64_sched_vi_crop_left * N64_VI_BASE_WIDTH) / (u32)width;
+    h1 = (u32)(g_n64_sched_vi_crop_right * N64_VI_BASE_WIDTH) / (u32)width;
+    v0 = (u32)(g_n64_sched_vi_crop_top * N64_VI_BASE_HEIGHT) / (u32)height;
+    v1 = (u32)(g_n64_sched_vi_crop_bottom * N64_VI_BASE_HEIGHT) / (u32)height;
 
-    mode.comRegs.xScale = (width << 10) / 640;
-    yScale = (height << 10) / 240;
+    mode.comRegs.xScale = (width << 10) / N64_VI_BASE_WIDTH;
+    yScale = (height << 10) / RE2_SCREEN_HEIGHT;
     mode.fldRegs[0].yScale = yScale;
     mode.fldRegs[1].yScale = yScale;
     mode.comRegs.hStart = ((h_start_min + h0) << 16) | (h_start_max - h1);

@@ -1,6 +1,24 @@
 /* fmv/mpeg_recon.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+
+#define MPEG_CLIP_TABLE_SIZE        1024
+#define MPEG_CLIP_TABLE_OFFSET      384
+#define MPEG_CLIP_MIN_IDX           (-384)
+#define MPEG_CLIP_MAX_IDX           640
+#define MPEG_PIXEL_MAX              255
+#define MPEG_MB_SIZE                16
+#define MPEG_FIELD_MB_HEIGHT        32
+#define MPEG_CHROMA_420             1
+#define MPEG_CHROMA_444             3
+#define MPEG_PIC_STRUCT_FRAME       3
+#define MPEG_MATRIX_COEFF_DEFAULT   5
+#define MPEG_SCALABLE_SPATIAL       2
+
+#define FMV_MOVIE_FLAG_UNSKIPPABLE  0x8000
+#define FMV_VBLANK_STATE_DONE       3
+#define FMV_VBLANK_STATE_PLAYING    4
 
 typedef struct {
     u8 pad0[0x41C];
@@ -102,31 +120,31 @@ void mpeg_init_sequence_buffers(void) {
     s32 size;
 
     do {
-        g_mpeg_clip_table = (u8 *)mpeg_arena_alloc(1024) + 384;
+        g_mpeg_clip_table = (u8 *)mpeg_arena_alloc(MPEG_CLIP_TABLE_SIZE) + MPEG_CLIP_TABLE_OFFSET;
     } while (0);
-    for (i = -384; i < 640; i++) {
-        g_mpeg_clip_table[i] = (i < 0) ? 0 : ((i > 255) ? 255 : i);
+    for (i = MPEG_CLIP_MIN_IDX; i < MPEG_CLIP_MAX_IDX; i++) {
+        g_mpeg_clip_table[i] = (i < 0) ? 0 : ((i > MPEG_PIXEL_MAX) ? MPEG_PIXEL_MAX : i);
     }
 
     if (!g_mpeg_base_layer.MPEG2_Flag) {
         g_mpeg_progressive_sequence = 1;
         g_mpeg_progressive_frame = 1;
-        g_mpeg_picture_structure = 3;
+        g_mpeg_picture_structure = MPEG_PIC_STRUCT_FRAME;
         g_mpeg_frame_pred_frame_dct = 1;
-        g_mpeg_chroma_format = 1;
-        g_mpeg_matrix_coefficients = 5;
+        g_mpeg_chroma_format = MPEG_CHROMA_420;
+        g_mpeg_matrix_coefficients = MPEG_MATRIX_COEFF_DEFAULT;
     }
 
-    g_mpeg_mb_width = (g_mpeg_horizontal_size + 15) / 16;
+    g_mpeg_mb_width = (g_mpeg_horizontal_size + (MPEG_MB_SIZE - 1)) / MPEG_MB_SIZE;
     g_mpeg_mb_height = (g_mpeg_base_layer.MPEG2_Flag && !g_mpeg_progressive_sequence)
-        ? 2 * ((g_mpeg_vertical_size + 31) / 32)
-        : (g_mpeg_vertical_size + 15) / 16;
+        ? 2 * ((g_mpeg_vertical_size + (MPEG_FIELD_MB_HEIGHT - 1)) / MPEG_FIELD_MB_HEIGHT)
+        : (g_mpeg_vertical_size + (MPEG_MB_SIZE - 1)) / MPEG_MB_SIZE;
 
-    g_mpeg_coded_picture_width = 16 * g_mpeg_mb_width;
-    g_mpeg_coded_picture_height = 16 * g_mpeg_mb_height;
+    g_mpeg_coded_picture_width = MPEG_MB_SIZE * g_mpeg_mb_width;
+    g_mpeg_coded_picture_height = MPEG_MB_SIZE * g_mpeg_mb_height;
 
-    g_mpeg_chroma_width = (g_mpeg_chroma_format == 3) ? g_mpeg_coded_picture_width : g_mpeg_coded_picture_width >> 1;
-    g_mpeg_chroma_height = (g_mpeg_chroma_format != 1) ? g_mpeg_coded_picture_height : g_mpeg_coded_picture_height >> 1;
+    g_mpeg_chroma_width = (g_mpeg_chroma_format == MPEG_CHROMA_444) ? g_mpeg_coded_picture_width : g_mpeg_coded_picture_width >> 1;
+    g_mpeg_chroma_height = (g_mpeg_chroma_format != MPEG_CHROMA_420) ? g_mpeg_coded_picture_height : g_mpeg_coded_picture_height >> 1;
 
     g_mpeg_block_count = k_mpeg_blocks_per_mb_tab[g_mpeg_chroma_format - 1];
 
@@ -141,7 +159,7 @@ void mpeg_init_sequence_buffers(void) {
         g_mpeg_forward_ref_frame[cc] = (u8 *)mpeg_arena_alloc(size);
         g_mpeg_aux_frame[cc] = (u8 *)mpeg_arena_alloc(size);
 
-        if (g_mpeg_base_layer.scalable_mode == 2) {
+        if (g_mpeg_base_layer.scalable_mode == MPEG_SCALABLE_SPATIAL) {
             g_mpeg_lower_layer_frame0[cc] = (u8 *)mpeg_arena_alloc(
                 (g_mpeg_lower_layer_pred_width * g_mpeg_lower_layer_pred_height) / (cc ? 4 : 1));
             g_mpeg_lower_layer_frame1[cc] = (u8 *)mpeg_arena_alloc(
@@ -149,7 +167,7 @@ void mpeg_init_sequence_buffers(void) {
         }
     }
 
-    if (g_mpeg_base_layer.scalable_mode == 2) {
+    if (g_mpeg_base_layer.scalable_mode == MPEG_SCALABLE_SPATIAL) {
         g_mpeg_lower_layer_tmp_buf = (s16 *)mpeg_arena_alloc(
             g_mpeg_lower_layer_pred_width * ((g_mpeg_lower_layer_pred_height * g_mpeg_vert_subsampling_n) / g_mpeg_vert_subsampling_m) * 2);
     }
@@ -212,13 +230,13 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
             mpeg_audio_sync_frame();
             g_fmvplay_frame_ready_flag = 1;
             if (g_fmvplay_vblank_state == 0) {
-                g_fmvplay_vblank_next_state = 4;
+                g_fmvplay_vblank_next_state = FMV_VBLANK_STATE_PLAYING;
             }
             {
-                s32 stop = (!(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 0x8000) && mpeg_check_skip_button());
+                s32 stop = (!(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & FMV_MOVIE_FLAG_UNSKIPPABLE) && mpeg_check_skip_button());
                 if (stop) {
                     g_mpeg_skip_requested = 1;
-                    while (g_fmvplay_vblank_state != 3) {
+                    while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
                     }
                     goto exit_movie;
                 }
@@ -228,7 +246,7 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
                 mpeg_clear_pillarbox_borders(g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]);
                 g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] = 1;
             }
-            if (max_fields != 0xFF) {
+            if (max_fields != INVALID_IDX_U8) {
                 max_fields -= 2;
                 if (max_fields == 0) {
                     goto after_loop;
@@ -239,15 +257,15 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
         mpeg_submit_yuv_planes(g_mpeg_backward_ref_frame);
         osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
         if (clip_mode == 4 && hold_frames == 0) {
-            while (g_fmvplay_vblank_state != 3) {
+            while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
             }
         }
 after_loop:
         if (hold_frames != 0) {
             g_fmvplay_hold_fields_rem = hold_frames * 2;
-            while (g_fmvplay_vblank_state != 3) {
+            while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
             }
-            while (g_fmvplay_vblank_state == 3) {
+            while (g_fmvplay_vblank_state == FMV_VBLANK_STATE_DONE) {
                 mpeg_audio_sync_frame();
             }
         }

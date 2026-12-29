@@ -12,7 +12,11 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
+#include "re2_constants.h"
+
+#define ROM_OVERLAY_ENTRY_SIZE 0x10
+
 extern s32 k_rom_overlay_table;
 void *rom_get_segment_entry(s32 segment_idx) {
-    return (s32 *)((unsigned char *)&k_rom_overlay_table + (segment_idx * 0x10));
+    return (s32 *)((unsigned char *)&k_rom_overlay_table + (segment_idx * ROM_OVERLAY_ENTRY_SIZE));
 }

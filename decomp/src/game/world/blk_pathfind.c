@@ -1,5 +1,18 @@
 /* game/world/blk_pathfind.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define BLK_LOS_TIMER_MASK      BIT_MASK_7
+#define BLK_LOS_TIMER_RELOAD    7
+#define BLK_LOS_LOCK_BIT        S8_SIGN_BIT
+#define BLK_STATE_HAS_LOS       0x800
+#define BLK_LOS_RAY_DIST        0x2000
+#define BLK_PATH_DIRECT_CHASE   0x1000
+#define BLK_PATH_NO_PATHFIND    0x4000
+#define BLK_STACK_MAX_DEPTH     16
+#define BLK_STACK_PT_MAX        18
+#define BLK_PORTAL_MARGIN       0x320
+#define BLK_STEEP_SLOPE_THRESH  0x2711
 
 typedef struct {
     s32 x;
@@ -119,25 +132,25 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
     u32 r1, r2;
     s32 tx, tz;
 
-    if ((actor->los_timer & 0x7F) == 0) {
-        actor->los_timer |= 7;
+    if ((actor->los_timer & BLK_LOS_TIMER_MASK) == 0) {
+        actor->los_timer |= BLK_LOS_TIMER_RELOAD;
     }
     actor->los_timer--;
-    if (!(actor->los_timer & 0x80)) {
-        actor->state_flags &= ~0x800;
-        if (sca_raycast_los(actor->parts[actor->los_part_idx].world_mtx, ((BlkGameState *)g_game_state)->player_parts[((BlkGameState *)g_game_state)->player_los_part_idx].world_mtx, 0x2000, 1) == 0) {
-            actor->state_flags |= 0x800;
+    if (!(actor->los_timer & BLK_LOS_LOCK_BIT)) {
+        actor->state_flags &= ~BLK_STATE_HAS_LOS;
+        if (sca_raycast_los(actor->parts[actor->los_part_idx].world_mtx, ((BlkGameState *)g_game_state)->player_parts[((BlkGameState *)g_game_state)->player_los_part_idx].world_mtx, BLK_LOS_RAY_DIST, 1) == 0) {
+            actor->state_flags |= BLK_STATE_HAS_LOS;
         }
     }
-    if (actor->path_flags & 0x1000) {
+    if (actor->path_flags & BLK_PATH_DIRECT_CHASE) {
         actor->dest_x = target_pos->x;
         actor->dest_z = target_pos->z;
         return 2;
     }
-    if (actor->path_flags & 0x4000) {
+    if (actor->path_flags & BLK_PATH_NO_PATHFIND) {
         return 2;
     }
-    if (actor->los_timer & 0x80) {
+    if (actor->los_timer & BLK_LOS_LOCK_BIT) {
         return 2;
     }
     r1 = (u8)blk_path_find_zone_at_pos(actor->pos_x, actor->pos_z);
@@ -146,7 +159,7 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
         tz = target_pos->z;
     }
     r2 = (u8)blk_path_find_zone_at_pos(tx, tz);
-    if (r1 == 0xFF || r2 == 0xFF) {
+    if (r1 == INVALID_IDX_U8 || r2 == INVALID_IDX_U8) {
         if (use_forced_zone == 0) {
             return 0;
         }
@@ -175,9 +188,9 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
 u32 blk_path_pick_random_zone(void) {
     u16 n = *((BlkRandGameState *)g_game_state)->room_data->zone_count_ptr;
     if (n == 0) {
-        return 0xFF;
+        return INVALID_IDX_U8;
     }
-    return (u32)(actor_rand_u8() & 0xFF) % n;
+    return (u32)(actor_rand_u8() & BYTE_MASK) % n;
 }
 
 s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
@@ -201,20 +214,20 @@ s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
             }
         }
     } while (i != 0);
-    return 0xFF;
+    return INVALID_IDX_U8;
 }
 
 void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal_z) {
-    u16 stack_adj[16];
-    u16 stack_vis[16];
-    u16 stack_dist[16];
-    Pt16 stack_pt[18];
-    u8 stack_node[16];
+    u16 stack_adj[BLK_STACK_MAX_DEPTH];
+    u16 stack_vis[BLK_STACK_MAX_DEPTH];
+    u16 stack_dist[BLK_STACK_MAX_DEPTH];
+    Pt16 stack_pt[BLK_STACK_PT_MAX];
+    u8 stack_node[BLK_STACK_MAX_DEPTH];
     VECTOR v0;
     VECTOR v1;
     VECTOR v2;
-    u8 stack_axis[16];
-    Seg16 stack_seg[16];
+    u8 stack_axis[BLK_STACK_MAX_DEPTH];
+    Seg16 stack_seg[BLK_STACK_MAX_DEPTH];
     u16 target_mask;
     s32 best_dist;
     u8 best_axis;
@@ -236,7 +249,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     s16 mz;
     s32 off_x;
     s32 off_z;
-    s32 pad = 0x320;
+    s32 pad = BLK_PORTAL_MARGIN;
     u16 init_adj;
     s16 init_x;
     s16 init_z;
@@ -254,12 +267,12 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     p_seg = stack_seg;
     p_axis = stack_axis;
     cur = start_zone;
-    best_dist = 0x7FFFFFFF;
+    best_dist = S32_MAX_VAL;
     depth = 0;
-    init_adj = (&tbl[start_zone & 0xFF])[1].prev_adj;
+    init_adj = (&tbl[start_zone & BYTE_MASK])[1].prev_adj;
     init_x = actor->x;
     init_z = actor->z;
-    stack_vis[0] = 1 << (start_zone & 0xFF);
+    stack_vis[0] = 1 << (start_zone & BYTE_MASK);
     stack_dist[0] = 0;
     p_pt->x = init_x;
     p_pt->z = init_z;
@@ -277,10 +290,10 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
             p_pt--;
             depth--;
             p_seg--;
-            cur = stack_node[depth & 0xFF];
+            cur = stack_node[depth & BYTE_MASK];
             p_axis--;
         } else if (target_mask & *p_adj) {
-            BlkZoneRawEntry *a_raw = &tbl[cur & 0xFF];
+            BlkZoneRawEntry *a_raw = &tbl[cur & BYTE_MASK];
             BlkZoneRawEntry *b_raw = &tbl[goal_zone];
             s32 az0, az1, bz0, bz1, dz;
             s32 sx0, sz0, sx1, sz1;
@@ -346,7 +359,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
             dx2 = (goal_x - mx) >> 3;
             dz2 = (goal_z - mz) >> 3;
             total = *p_dist + d1 + gte_sqrt_u32(dx2 * dx2 + dz2 * dz2);
-            stack_node[(depth & 0xFF) + 1] = goal_zone;
+            stack_node[(depth & BYTE_MASK) + 1] = goal_zone;
             if (total < best_dist) {
                 cur = stack_node[1];
                 best_x = stack_pt[1].x;
@@ -369,7 +382,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
             s32 dx, dz2;
             u16 vis;
 
-            total = cur & 0xFF;
+            total = cur & BYTE_MASK;
             cur = 0;
             while (!(((s32)*p_adj >> cur) & 1)) {
                 cur++;
@@ -379,10 +392,10 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
             p_seg++;
             a_raw = &tbl[total];
             a = &a_raw->rect;
-            b_raw = &tbl[cur & 0xFF];
+            b_raw = &tbl[cur & BYTE_MASK];
             b = &b_raw->rect;
             p_axis++;
-            *p_adj &= ~(1 << (cur & 0xFF));
+            *p_adj &= ~(1 << (cur & BYTE_MASK));
             az1 = a->z1;
             bz0 = b->z0;
             az0 = a->z0;
@@ -442,10 +455,10 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
             *p_dist = p_dist[-1] + dx + dz2;
             p_pt->x = mx;
             p_pt->z = mz;
-            stack_node[depth & 0xFF] = cur;
-            vis = p_vis[-1] | (1 << (cur & 0xFF));
+            stack_node[depth & BYTE_MASK] = cur;
+            vis = p_vis[-1] | (1 << (cur & BYTE_MASK));
             *p_vis = vis;
-            *p_adj = (&tbl[cur & 0xFF])[1].prev_adj & ~vis;
+            *p_adj = (&tbl[cur & BYTE_MASK])[1].prev_adj & ~vis;
         }
     }
 
@@ -454,14 +467,14 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
         off_x = best_z;
         off_x -= actor->z;
         if (off_x != 0) {
-            slope = ((best_x - actor->x) << 12) / off_x;
+            slope = ((best_x - actor->x) << FX_SHIFT) / off_x;
         } else {
-            slope = 0x7FFFFFFF;
+            slope = S32_MAX_VAL;
         }
         if (slope < 0) {
             slope = -slope;
         }
-        if (slope >= 0x2711) {
+        if (slope >= BLK_STEEP_SLOPE_THRESH) {
             best_z -= pad;
             if (off_x < 0) {
                 best_z += pad * 2;
@@ -473,14 +486,14 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
         s32 slope;
         off_x = best_x - actor->x;
         if (off_x != 0) {
-            slope = ((best_z - actor->z) << 12) / off_x;
+            slope = ((best_z - actor->z) << FX_SHIFT) / off_x;
         } else {
-            slope = 0x7FFFFFFF;
+            slope = S32_MAX_VAL;
         }
         if (slope < 0) {
             slope = -slope;
         }
-        if (slope >= 0x2711) {
+        if (slope >= BLK_STEEP_SLOPE_THRESH) {
             best_x -= pad;
             if (off_x < 0) {
                 best_x += pad * 2;
@@ -500,7 +513,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     v2.z -= actor->z + off_z;
     gte_vec_cross(&v1, &v0, &v1);
     gte_vec_cross(&v2, &v0, &v2);
-    if ((v1.y & 0x80000000) != (v2.y & 0x80000000)) {
+    if ((v1.y & S32_SIGN_BIT) != (v2.y & S32_SIGN_BIT)) {
         best_x = best_x2;
         best_z = best_z2;
     }

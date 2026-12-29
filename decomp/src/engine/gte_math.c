@@ -1,5 +1,16 @@
 /* engine/gte_math.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define ANGLE_QUADRANT_MASK     0x3FF
+#define GTE_RAD_TO_ANGLE_F      651.8986f
+#define GTE_U32_WRAP_F64        4294967296.0
+#define GTE_FX_ONE_F            4096.0f
+#define GTE_N64_Q12_TO_Q16_MUL  0x10
+#define HIGH_HALFWORD_MASK      0xFFFF0000
+#define HALFWORD_SHIFT          16
+#define GTE_N64_INT_RSHIFT      28
+#define GTE_N64_FRAC_LSHIFT     20
 
 typedef struct {
     s32 vx;
@@ -69,37 +80,37 @@ extern f32 sqrtf(f32);
 s32 gte_sqrt_u32(s32 val);
 
 s32 gte_rcos(s32 angle) {
-    angle &= 0xFFF;
-    if (angle < 0x400) {
-        return k_gte_rcos_q12_table[angle & 0x3FF];
-    } else if (angle < 0x800) {
-        return -k_gte_rcos_q12_table[0x400 - (angle & 0x3FF)];
-    } else if (angle < 0xC00) {
-        return -k_gte_rcos_q12_table[angle & 0x3FF];
+    angle &= ANGLE_MASK;
+    if (angle < ANGLE_90) {
+        return k_gte_rcos_q12_table[angle & ANGLE_QUADRANT_MASK];
+    } else if (angle < ANGLE_180) {
+        return -k_gte_rcos_q12_table[ANGLE_90 - (angle & ANGLE_QUADRANT_MASK)];
+    } else if (angle < ANGLE_270) {
+        return -k_gte_rcos_q12_table[angle & ANGLE_QUADRANT_MASK];
     } else {
-        return k_gte_rcos_q12_table[0x400 - (angle & 0x3FF)];
+        return k_gte_rcos_q12_table[ANGLE_90 - (angle & ANGLE_QUADRANT_MASK)];
     }
 }
 
 s32 gte_rsin(s32 angle) {
-    angle &= 0xFFF;
-    if (angle < 0x400) {
-        return k_gte_rcos_q12_table[0x400 - (angle & 0x3FF)];
-    } else if (angle < 0x800) {
-        return k_gte_rcos_q12_table[angle & 0x3FF];
-    } else if (angle < 0xC00) {
-        return -k_gte_rcos_q12_table[0x400 - (angle & 0x3FF)];
+    angle &= ANGLE_MASK;
+    if (angle < ANGLE_90) {
+        return k_gte_rcos_q12_table[ANGLE_90 - (angle & ANGLE_QUADRANT_MASK)];
+    } else if (angle < ANGLE_180) {
+        return k_gte_rcos_q12_table[angle & ANGLE_QUADRANT_MASK];
+    } else if (angle < ANGLE_270) {
+        return -k_gte_rcos_q12_table[ANGLE_90 - (angle & ANGLE_QUADRANT_MASK)];
     } else {
-        return -k_gte_rcos_q12_table[angle & 0x3FF];
+        return -k_gte_rcos_q12_table[angle & ANGLE_QUADRANT_MASK];
     }
 }
 
 s32 gte_ratan(s32 slope) {
-    return (s32) (fmath_atanf((f32) slope * 0.00024414062f) * 651.8986f);
+    return (s32) (fmath_atanf((f32) slope * FX_INV_4096) * GTE_RAD_TO_ANGLE_F);
 }
 
 s32 gte_ratan2(s32 dy, s32 dx) {
-    return (s32) (fmath_atan2f((f32) dy * 0.00024414062f, (f32) dx * 0.00024414062f) * 651.8986f);
+    return (s32) (fmath_atan2f((f32) dy * FX_INV_4096, (f32) dx * FX_INV_4096) * GTE_RAD_TO_ANGLE_F);
 }
 
 s32 gte_vec_normalize(VECTOR *in_vec, VECTOR *out_vec) {
@@ -112,9 +123,9 @@ s32 gte_vec_normalize(VECTOR *in_vec, VECTOR *out_vec) {
     vy = in_vec->vy;
     vz = in_vec->vz;
     len = gte_sqrt_u32((vx * vx) + (vy * vy) + (vz * vz));
-    out_vec->vx = (s32) ((s32) (in_vec->vx << 0xC) / len);
-    out_vec->vy = (s32) ((s32) (in_vec->vy << 0xC) / len);
-    out_vec->vz = (s32) ((s32) (in_vec->vz << 0xC) / len);
+    out_vec->vx = (s32) ((s32) (in_vec->vx << FX_SHIFT) / len);
+    out_vec->vy = (s32) ((s32) (in_vec->vy << FX_SHIFT) / len);
+    out_vec->vz = (s32) ((s32) (in_vec->vz << FX_SHIFT) / len);
     return len;
 }
 
@@ -124,7 +135,7 @@ s32 gte_sqrt_u32(s32 val) {
 
     val_f64 = (f64) val;
     if (val < 0) {
-        val_f64 += 4294967296.0;
+        val_f64 += GTE_U32_WRAP_F64;
     }
     val_f32 = (f32) val_f64;
     return (s32) (val_f32 * fmath_rsqrtf(val_f32));
@@ -136,10 +147,10 @@ s32 gte_sqrt_q12(s32 val) {
 
     val_f64 = (f64) val;
     if (val < 0) {
-        val_f64 += 4294967296.0;
+        val_f64 += GTE_U32_WRAP_F64;
     }
-    scaled_f32 = (f32) val_f64 * 0.00024414062f;
-    return (s32) (scaled_f32 * fmath_rsqrtf(scaled_f32) * 4096.0f);
+    scaled_f32 = (f32) val_f64 * FX_INV_4096;
+    return (s32) (scaled_f32 * fmath_rsqrtf(scaled_f32) * GTE_FX_ONE_F);
 }
 
 void gte_vec_cross(VECTOR *a, VECTOR *b, VECTOR *out) {
@@ -157,15 +168,15 @@ s32 gte_mtx_mul_inplace(s32 lhs_mtx, s32 dst_mtx) {
 }
 
 void gte_mtx_scale(MATRIX *mtx, VECTOR *scale) {
-    mtx->m[0][0] = (s16) ((s32) (mtx->m[0][0] * scale->vx) >> 0xC);
-    mtx->m[1][0] = (s16) ((s32) (mtx->m[1][0] * scale->vx) >> 0xC);
-    mtx->m[2][0] = (s16) ((s32) (mtx->m[2][0] * scale->vx) >> 0xC);
-    mtx->m[0][1] = (s16) ((s32) (mtx->m[0][1] * scale->vy) >> 0xC);
-    mtx->m[1][1] = (s16) ((s32) (mtx->m[1][1] * scale->vy) >> 0xC);
-    mtx->m[2][1] = (s16) ((s32) (mtx->m[2][1] * scale->vy) >> 0xC);
-    mtx->m[0][2] = (s16) ((s32) (mtx->m[0][2] * scale->vz) >> 0xC);
-    mtx->m[1][2] = (s16) ((s32) (mtx->m[1][2] * scale->vz) >> 0xC);
-    mtx->m[2][2] = (s16) ((s32) (mtx->m[2][2] * scale->vz) >> 0xC);
+    mtx->m[0][0] = (s16) ((s32) (mtx->m[0][0] * scale->vx) >> FX_SHIFT);
+    mtx->m[1][0] = (s16) ((s32) (mtx->m[1][0] * scale->vx) >> FX_SHIFT);
+    mtx->m[2][0] = (s16) ((s32) (mtx->m[2][0] * scale->vx) >> FX_SHIFT);
+    mtx->m[0][1] = (s16) ((s32) (mtx->m[0][1] * scale->vy) >> FX_SHIFT);
+    mtx->m[1][1] = (s16) ((s32) (mtx->m[1][1] * scale->vy) >> FX_SHIFT);
+    mtx->m[2][1] = (s16) ((s32) (mtx->m[2][1] * scale->vy) >> FX_SHIFT);
+    mtx->m[0][2] = (s16) ((s32) (mtx->m[0][2] * scale->vz) >> FX_SHIFT);
+    mtx->m[1][2] = (s16) ((s32) (mtx->m[1][2] * scale->vz) >> FX_SHIFT);
+    mtx->m[2][2] = (s16) ((s32) (mtx->m[2][2] * scale->vz) >> FX_SHIFT);
 }
 
 s32 *gte_mtx_get_trans_ptr(MATRIX *mtx) {
@@ -173,11 +184,11 @@ s32 *gte_mtx_get_trans_ptr(MATRIX *mtx) {
 }
 
 f32 gte_sin_f32(s32 angle) {
-    return k_gte_sin_f32_table[angle & 0xFFF];
+    return k_gte_sin_f32_table[angle & ANGLE_MASK];
 }
 
 f32 gte_cos_f32(u16 angle) {
-    return k_gte_sin_f32_table[(angle + 0x400) & 0xFFF];
+    return k_gte_sin_f32_table[(angle + ANGLE_90) & ANGLE_MASK];
 }
 
 void gte_rot_matrix_yxz(SVECTOR *rot, MATRIX *out_mtx) {
@@ -234,23 +245,23 @@ void gte_rot_matrix_zyx(RotAngleVec *r, MATRIX3 *m) {
 
 void gte_mtx_to_n64_mtx(GteMatrixN64Src *src, N64FixedMtx *dst) {
     s32 t;
-    dst->int_part[0] = (s32) (((src->r0[0] * 0x10) & 0xFFFF0000) | (((s32) (src->r1[0] << 0x10) >> 0x1C) & 0xFFFF));
-    dst->frac_part[0] = (s32) (((src->r0[0] << 0x14) & 0xFFFF0000) | (((s16) src->r1[0] * 0x10) & 0xFFFF));
-    dst->int_part[1] = (s32) ((src->r2[0] * 0x10) & 0xFFFF0000);
-    dst->frac_part[1] = (s32) ((src->r2[0] << 0x14) & 0xFFFF0000);
-    dst->int_part[2] = (s32) (((src->r0[1] * 0x10) & 0xFFFF0000) | (((s32) (src->r1[1] << 0x10) >> 0x1C) & 0xFFFF));
-    dst->frac_part[2] = (s32) (((src->r0[1] << 0x14) & 0xFFFF0000) | (((s16) src->r1[1] * 0x10) & 0xFFFF));
-    dst->int_part[3] = (s32) ((src->r2[1] * 0x10) & 0xFFFF0000);
-    dst->frac_part[3] = (s32) ((src->r2[1] << 0x14) & 0xFFFF0000);
-    dst->int_part[4] = (s32) (((src->r0[2] * 0x10) & 0xFFFF0000) | (((s32) (src->r1[2] << 0x10) >> 0x1C) & 0xFFFF));
-    dst->frac_part[4] = (s32) (((src->r0[2] << 0x14) & 0xFFFF0000) | (((s16) src->r1[2] * 0x10) & 0xFFFF));
-    dst->int_part[5] = (s32) ((src->r2[2] * 0x10) & 0xFFFF0000);
-    dst->frac_part[5] = (s32) ((src->r2[2] << 0x14) & 0xFFFF0000);
-    dst->int_part[6] = (s32) (((src->tx << 0x10) & 0xFFFF0000) | src->ty_lo);
+    dst->int_part[0] = (s32) (((src->r0[0] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK) | (((s32) (src->r1[0] << HALFWORD_SHIFT) >> GTE_N64_INT_RSHIFT) & HALFWORD_MASK));
+    dst->frac_part[0] = (s32) (((src->r0[0] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK) | (((s16) src->r1[0] * GTE_N64_Q12_TO_Q16_MUL) & HALFWORD_MASK));
+    dst->int_part[1] = (s32) ((src->r2[0] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK);
+    dst->frac_part[1] = (s32) ((src->r2[0] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK);
+    dst->int_part[2] = (s32) (((src->r0[1] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK) | (((s32) (src->r1[1] << HALFWORD_SHIFT) >> GTE_N64_INT_RSHIFT) & HALFWORD_MASK));
+    dst->frac_part[2] = (s32) (((src->r0[1] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK) | (((s16) src->r1[1] * GTE_N64_Q12_TO_Q16_MUL) & HALFWORD_MASK));
+    dst->int_part[3] = (s32) ((src->r2[1] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK);
+    dst->frac_part[3] = (s32) ((src->r2[1] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK);
+    dst->int_part[4] = (s32) (((src->r0[2] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK) | (((s32) (src->r1[2] << HALFWORD_SHIFT) >> GTE_N64_INT_RSHIFT) & HALFWORD_MASK));
+    dst->frac_part[4] = (s32) (((src->r0[2] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK) | (((s16) src->r1[2] * GTE_N64_Q12_TO_Q16_MUL) & HALFWORD_MASK));
+    dst->int_part[5] = (s32) ((src->r2[2] * GTE_N64_Q12_TO_Q16_MUL) & HIGH_HALFWORD_MASK);
+    dst->frac_part[5] = (s32) ((src->r2[2] << GTE_N64_FRAC_LSHIFT) & HIGH_HALFWORD_MASK);
+    dst->int_part[6] = (s32) (((src->tx << HALFWORD_SHIFT) & HIGH_HALFWORD_MASK) | src->ty_lo);
     dst->frac_part[6] = 0;
     t = src->tz;
     dst->frac_part[7] = 0;
-    dst->int_part[7] = (s32) (((t << 0x10) & 0xFFFF0000) + 1);
+    dst->int_part[7] = (s32) (((t << HALFWORD_SHIFT) & HIGH_HALFWORD_MASK) + 1);
 }
 
 void gte_rot_matrix_x(s32 angle, s16 *m) {
@@ -320,20 +331,20 @@ void gte_mtx_orthonormalize_x(s16 *src, s16 *dst) {
     f32 m[9];
     f32 inv;
 
-    m[0] = (f32)src[0] * (1.0f / 4096.0f);
-    m[1] = (f32)src[1] * (1.0f / 4096.0f);
-    m[2] = (f32)src[2] * (1.0f / 4096.0f);
-    m[3] = (f32)src[3] * (1.0f / 4096.0f);
-    m[4] = (f32)src[4] * (1.0f / 4096.0f);
-    m[5] = (f32)src[5] * (1.0f / 4096.0f);
+    m[0] = (f32)src[0] * (1.0f / GTE_FX_ONE_F);
+    m[1] = (f32)src[1] * (1.0f / GTE_FX_ONE_F);
+    m[2] = (f32)src[2] * (1.0f / GTE_FX_ONE_F);
+    m[3] = (f32)src[3] * (1.0f / GTE_FX_ONE_F);
+    m[4] = (f32)src[4] * (1.0f / GTE_FX_ONE_F);
+    m[5] = (f32)src[5] * (1.0f / GTE_FX_ONE_F);
 
     inv = 1.0f / sqrtf(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
     m[0] *= inv;
-    dst[0] = (s16)(m[0] * 4096.0f);
+    dst[0] = (s16)(m[0] * GTE_FX_ONE_F);
     m[1] *= inv;
-    dst[1] = (s16)(m[1] * 4096.0f);
+    dst[1] = (s16)(m[1] * GTE_FX_ONE_F);
     m[2] *= inv;
-    dst[2] = (s16)(m[2] * 4096.0f);
+    dst[2] = (s16)(m[2] * GTE_FX_ONE_F);
 
     inv = 1.0f / sqrtf(m[3] * m[3] + m[4] * m[4] + m[5] * m[5]);
     m[3] *= inv;
@@ -346,27 +357,27 @@ void gte_mtx_orthonormalize_x(s16 *src, s16 *dst) {
 
     inv = 1.0f / sqrtf(m[6] * m[6] + m[7] * m[7] + m[8] * m[8]);
     m[6] *= inv;
-    dst[6] = (s16)(m[6] * 4096.0f);
+    dst[6] = (s16)(m[6] * GTE_FX_ONE_F);
     m[7] *= inv;
-    dst[7] = (s16)(m[7] * 4096.0f);
+    dst[7] = (s16)(m[7] * GTE_FX_ONE_F);
     m[8] *= inv;
-    dst[8] = (s16)(m[8] * 4096.0f);
+    dst[8] = (s16)(m[8] * GTE_FX_ONE_F);
 
-    dst[3] = (s16)((m[2] * m[7] - m[1] * m[8]) * 4096.0f);
-    dst[4] = (s16)((m[0] * m[8] - m[2] * m[6]) * 4096.0f);
-    dst[5] = (s16)((m[1] * m[6] - m[0] * m[7]) * 4096.0f);
+    dst[3] = (s16)((m[2] * m[7] - m[1] * m[8]) * GTE_FX_ONE_F);
+    dst[4] = (s16)((m[0] * m[8] - m[2] * m[6]) * GTE_FX_ONE_F);
+    dst[5] = (s16)((m[1] * m[6] - m[0] * m[7]) * GTE_FX_ONE_F);
 }
 
 void gte_mtx_orthonormalize_y(s16 *src, s16 *dst) {
     f32 m[3][3];
     f32 inv;
 
-    m[0][0] = (f32)src[0] * (1.0f / 4096.0f);
-    m[0][1] = (f32)src[1] * (1.0f / 4096.0f);
-    m[0][2] = (f32)src[2] * (1.0f / 4096.0f);
-    m[1][0] = (f32)src[3] * (1.0f / 4096.0f);
-    m[1][1] = (f32)src[4] * (1.0f / 4096.0f);
-    m[1][2] = (f32)src[5] * (1.0f / 4096.0f);
+    m[0][0] = (f32)src[0] * (1.0f / GTE_FX_ONE_F);
+    m[0][1] = (f32)src[1] * (1.0f / GTE_FX_ONE_F);
+    m[0][2] = (f32)src[2] * (1.0f / GTE_FX_ONE_F);
+    m[1][0] = (f32)src[3] * (1.0f / GTE_FX_ONE_F);
+    m[1][1] = (f32)src[4] * (1.0f / GTE_FX_ONE_F);
+    m[1][2] = (f32)src[5] * (1.0f / GTE_FX_ONE_F);
 
     inv = 1.0f / sqrtf(m[0][0] * m[0][0] + m[0][1] * m[0][1] + m[0][2] * m[0][2]);
     m[0][0] *= inv;
@@ -375,11 +386,11 @@ void gte_mtx_orthonormalize_y(s16 *src, s16 *dst) {
 
     inv = 1.0f / sqrtf(m[1][0] * m[1][0] + m[1][1] * m[1][1] + m[1][2] * m[1][2]);
     m[1][0] *= inv;
-    dst[3] = (s16)(m[1][0] * 4096.0f);
+    dst[3] = (s16)(m[1][0] * GTE_FX_ONE_F);
     m[1][1] *= inv;
-    dst[4] = (s16)(m[1][1] * 4096.0f);
+    dst[4] = (s16)(m[1][1] * GTE_FX_ONE_F);
     m[1][2] *= inv;
-    dst[5] = (s16)(m[1][2] * 4096.0f);
+    dst[5] = (s16)(m[1][2] * GTE_FX_ONE_F);
 
     m[2][0] = m[0][1] * m[1][2] - m[0][2] * m[1][1];
     m[2][1] = m[0][2] * m[1][0] - m[0][0] * m[1][2];
@@ -387,15 +398,15 @@ void gte_mtx_orthonormalize_y(s16 *src, s16 *dst) {
 
     inv = 1.0f / sqrtf(m[2][0] * m[2][0] + m[2][1] * m[2][1] + m[2][2] * m[2][2]);
     m[2][0] *= inv;
-    dst[6] = (s16)(m[2][0] * 4096.0f);
+    dst[6] = (s16)(m[2][0] * GTE_FX_ONE_F);
     m[2][1] *= inv;
-    dst[7] = (s16)(m[2][1] * 4096.0f);
+    dst[7] = (s16)(m[2][1] * GTE_FX_ONE_F);
     m[2][2] *= inv;
-    dst[8] = (s16)(m[2][2] * 4096.0f);
+    dst[8] = (s16)(m[2][2] * GTE_FX_ONE_F);
 
-    dst[0] = (s16)((m[1][1] * m[2][2] - m[1][2] * m[2][1]) * 4096.0f);
-    dst[1] = (s16)((m[1][2] * m[2][0] - m[1][0] * m[2][2]) * 4096.0f);
-    dst[2] = (s16)((m[1][0] * m[2][1] - m[1][1] * m[2][0]) * 4096.0f);
+    dst[0] = (s16)((m[1][1] * m[2][2] - m[1][2] * m[2][1]) * GTE_FX_ONE_F);
+    dst[1] = (s16)((m[1][2] * m[2][0] - m[1][0] * m[2][2]) * GTE_FX_ONE_F);
+    dst[2] = (s16)((m[1][0] * m[2][1] - m[1][1] * m[2][0]) * GTE_FX_ONE_F);
 }
 
 void gte_mtx_orthonormalize_y_alt(s16 *src, s16 *dst) {
@@ -406,28 +417,28 @@ void gte_mtx_normalize_xz(GteRotMatrix3x3 *src, GteRotMatrix3x3 *dst) {
     f32 v[6];
     f32 inv;
 
-    v[0] = (f32)src->m00 * (1.0f / 4096.0f);
-    v[1] = (f32)src->m01 * (1.0f / 4096.0f);
-    v[2] = (f32)src->m02 * (1.0f / 4096.0f);
-    v[3] = (f32)src->m20 * (1.0f / 4096.0f);
-    v[4] = (f32)src->m21 * (1.0f / 4096.0f);
-    v[5] = (f32)src->m22 * (1.0f / 4096.0f);
+    v[0] = (f32)src->m00 * (1.0f / GTE_FX_ONE_F);
+    v[1] = (f32)src->m01 * (1.0f / GTE_FX_ONE_F);
+    v[2] = (f32)src->m02 * (1.0f / GTE_FX_ONE_F);
+    v[3] = (f32)src->m20 * (1.0f / GTE_FX_ONE_F);
+    v[4] = (f32)src->m21 * (1.0f / GTE_FX_ONE_F);
+    v[5] = (f32)src->m22 * (1.0f / GTE_FX_ONE_F);
 
     inv = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     v[0] *= inv;
-    dst->m00 = (s16)(v[0] * 4096.0f);
+    dst->m00 = (s16)(v[0] * GTE_FX_ONE_F);
     v[1] *= inv;
-    dst->m01 = (s16)(v[1] * 4096.0f);
+    dst->m01 = (s16)(v[1] * GTE_FX_ONE_F);
     v[2] *= inv;
-    dst->m02 = (s16)(v[2] * 4096.0f);
+    dst->m02 = (s16)(v[2] * GTE_FX_ONE_F);
 
     inv = 1.0f / sqrtf(v[3] * v[3] + v[4] * v[4] + v[5] * v[5]);
     v[3] *= inv;
-    dst->m20 = (s16)(v[3] * 4096.0f);
+    dst->m20 = (s16)(v[3] * GTE_FX_ONE_F);
     v[4] *= inv;
-    dst->m21 = (s16)(v[4] * 4096.0f);
+    dst->m21 = (s16)(v[4] * GTE_FX_ONE_F);
     v[5] *= inv;
-    dst->m22 = (s16)(v[5] * 4096.0f);
+    dst->m22 = (s16)(v[5] * GTE_FX_ONE_F);
 }
 
 f32 gte_vec3f_length(f32 *vec) {

@@ -1,5 +1,12 @@
 /* menus/save/saveui_pak.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define SIPAK_CMD_PROBE             5
+#define SIPAK_CMD_READ_DIR          6
+#define SAVEUI_SRAM_SLOT_COUNT      15
+#define SAVEUI_SRAM_CRC_DATA_SIZE   0x820
+#define SAVEUI_SRAM_SLOT_CLEAR_SIZE 0x824
 
 typedef enum SaveUiPakIoResult {
     SAVEUI_PAK_RES_OK           = 0,
@@ -98,20 +105,20 @@ s32 saveui_format_pak_stub(char *device_name) {
 s32 saveui_req_probe_device(s32 device_slot) {
     s32 channel;
 
-    g_saveui_sipak_req.cmd = 5;
+    g_saveui_sipak_req.cmd = SIPAK_CMD_PROBE;
     channel = device_slot >> 4;
     g_saveui_sipak_req.param = &g_saveui_probe_req_param;
     g_saveui_probe_req_param.channel = channel;
     g_saveui_probe_req_param.result_ptr = &g_saveui_pak_io_result;
     g_saveui_probe_req_param.reply_mq = &g_saveui_reply_mesg_queue;
     if (channel == 0) {
-        g_saveui_pak_io_result = 0;
+        g_saveui_pak_io_result = SAVEUI_PAK_RES_OK;
         osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
     } else if (g_saveui_cpak_enable_flag != 0) {
         sipak_send_request_msg(&g_saveui_sipak_req);
         return 1;
     } else {
-        g_saveui_pak_io_result = 0xA;
+        g_saveui_pak_io_result = SAVEUI_PAK_RES_ID_FATAL;
         osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
     }
     return 1;
@@ -121,7 +128,7 @@ s32 saveui_req_read_dir(s32 device_slot) {
     s32 res;
     s32 i;
 
-    g_saveui_sipak_req.cmd = 6;
+    g_saveui_sipak_req.cmd = SIPAK_CMD_READ_DIR;
     g_saveui_sipak_req.param = &g_saveui_pfs_dir_state;
     g_saveui_pfs_dir_state.channel = device_slot >> 4;
     g_saveui_pfs_dir_state.result_ptr = &g_saveui_pak_io_result;
@@ -136,7 +143,7 @@ s32 saveui_req_read_dir(s32 device_slot) {
         case SAVEUI_SRAM_ERR_FORMAT:
         case SAVEUI_SRAM_ERR_VERIFY:
         case SAVEUI_SRAM_ERR_IO:
-            g_saveui_pak_io_result = 10;
+            g_saveui_pak_io_result = SAVEUI_PAK_RES_ID_FATAL;
             break;
         case SAVEUI_SRAM_DIRTY:
             g_save_pak_dir_dirty = 0;
@@ -144,17 +151,17 @@ s32 saveui_req_read_dir(s32 device_slot) {
             i = 0;
             while (1) {
                 Header *h;
-                if (i >= 15) {
+                if (i >= SAVEUI_SRAM_SLOT_COUNT) {
                     break;
                 }
                 h = &g_saveui_sram_slots[i].hdr;
-                if (sram_calc_checksum(h, 0x820) != g_saveui_sram_slots[i].crc) {
-                    bzero(&g_saveui_sram_slots[i].crc, 0x824);
+                if (sram_calc_checksum(h, SAVEUI_SRAM_CRC_DATA_SIZE) != g_saveui_sram_slots[i].crc) {
+                    bzero(&g_saveui_sram_slots[i].crc, SAVEUI_SRAM_SLOT_CLEAR_SIZE);
                 }
                 g_saveui_sram_dir_headers[i] = *h;
                 i++;
             }
-            g_saveui_pak_io_result = 0;
+            g_saveui_pak_io_result = SAVEUI_PAK_RES_OK;
             break;
         }
         osSendMesg(g_saveui_pfs_dir_state.reply_mq, 0, 0);

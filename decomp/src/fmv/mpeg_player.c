@@ -1,6 +1,26 @@
 /* fmv/mpeg_player.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+#include "n64_pad.h"
+
+#define OS_TV_TYPE_MPAL             2
+#define FMV_VI_WIDTH_PX             0x108
+#define FMV_VI_ORIGIN_EVEN          0x838
+#define FMV_VI_ORIGIN_ODD           0x418
+#define FMV_VI_X_SCALE              0x1A6
+#define FMV_VI_Y_SCALE              0x300
+#define FMV_VI_H_START              0x6802F0
+#define FMV_VI_V_START_EVEN         0x7301AD
+#define FMV_VI_V_START_ODD          0x7501AF
+#define FMV_VI_FEAT_GAMMA_OFF       0x02
+#define FMV_VI_FEAT_GAMMA_DITHER_OFF 0x08
+#define FMV_VI_FEAT_DIVOT_OFF       0x20
+#define FMV_VI_FEAT_DITHER_FILTER_ON 0x40
+#define SYS_FLG_FMV_ACTIVE          0x8000
+#define FMV_FALLBACK_CLIP_ID        0x9AF
+#define FMV_FALLBACK_FRAME_RATE     0x10
+#define FMV_MAX_CLIP_SEGMENTS       0x28
 
 typedef struct {
     s32 w[20];
@@ -75,21 +95,21 @@ void mpeg_setup_vi_mode(s32 width, s32 height) {
     Copy80 mode;
     Copy80 *src;
 
-    if (g_os_tv_type == 2) {
+    if (g_os_tv_type == OS_TV_TYPE_MPAL) {
         src = &k_vi_mode_mpal_lpn2;
     } else {
         src = &k_vi_mode_ntsc_lpn2;
     }
     mode = *src;
-    mode.w[2] = 0x108;
-    mode.w[10] = 0x838;
-    mode.w[15] = 0x418;
-    mode.w[8] = 0x1A6;
-    mode.w[11] = 0x300;
-    mode.w[16] = 0x300;
-    mode.w[7] = 0x6802F0;
-    mode.w[12] = 0x7301AD;
-    mode.w[17] = 0x7501AF;
+    mode.w[2] = FMV_VI_WIDTH_PX;
+    mode.w[10] = FMV_VI_ORIGIN_EVEN;
+    mode.w[15] = FMV_VI_ORIGIN_ODD;
+    mode.w[8] = FMV_VI_X_SCALE;
+    mode.w[11] = FMV_VI_Y_SCALE;
+    mode.w[16] = FMV_VI_Y_SCALE;
+    mode.w[7] = FMV_VI_H_START;
+    mode.w[12] = FMV_VI_V_START_EVEN;
+    mode.w[17] = FMV_VI_V_START_ODD;
     g_n64_sched_vi_mode_pending = mode;
 }
 
@@ -97,10 +117,10 @@ void mpeg_apply_vi_mode(void) {
     mpeg_setup_vi_mode(k_fmvplay_movie_table[g_fmvplay_movie_idx].width, k_fmvplay_movie_table[g_fmvplay_movie_idx].height);
     g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
-    osViSetSpecialFeatures(2);
-    osViSetSpecialFeatures(8);
-    osViSetSpecialFeatures(0x20);
-    osViSetSpecialFeatures(0x40);
+    osViSetSpecialFeatures(FMV_VI_FEAT_GAMMA_OFF);
+    osViSetSpecialFeatures(FMV_VI_FEAT_GAMMA_DITHER_OFF);
+    osViSetSpecialFeatures(FMV_VI_FEAT_DIVOT_OFF);
+    osViSetSpecialFeatures(FMV_VI_FEAT_DITHER_FILTER_ON);
 }
 
 void mpeg_init_pad_handle(void) {
@@ -118,7 +138,7 @@ u32 mpeg_check_skip_button(void) {
     rb = *g_mpeg_pad_ring_buf;
     t1 = rb->tail;
     t0 = rb->head;
-    mask = 0x1000;
+    mask = START_BUTTON;
     for (a3 = 0; ; a3++) {
         s32 flag;
         if (t1 == t0) {
@@ -169,7 +189,7 @@ void mpeg_play_movie(void) {
     g_mpeg_fb_idx = (g_gfx_cur_fb_idx != 0);
     mpeg_init_pad_handle();
     fmvplay_init_display_state();
-    g_game_state.system_flags |= 0x8000;
+    g_game_state.system_flags |= SYS_FLG_FMV_ACTIVE;
     do {
         flag = 0;
         if (k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] == -1 ||
@@ -178,9 +198,9 @@ void mpeg_play_movie(void) {
         }
         if (flag != 0) {
             s32 idx;
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] = 0x9AF;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx] = FMV_FALLBACK_CLIP_ID;
             idx = g_mpeg_clip_segment_idx;
-            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_frame_rates[idx] = 0x10;
+            k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_frame_rates[idx] = FMV_FALLBACK_FRAME_RATE;
         }
         mpeg_clip_open(k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx]);
         if (g_mpeg_clip_segment_idx == 0) {
@@ -188,7 +208,7 @@ void mpeg_play_movie(void) {
         } else {
             s32 last = 0;
             if (k_fmvplay_movie_table[g_fmvplay_movie_idx].clip_ids[g_mpeg_clip_segment_idx + 1] == -1 ||
-                g_mpeg_clip_segment_idx + 1 == 0x28) {
+                g_mpeg_clip_segment_idx + 1 == FMV_MAX_CLIP_SEGMENTS) {
                 last = 1;
             }
             mode = last ? 4 : 2;

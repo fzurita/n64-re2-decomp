@@ -1,6 +1,44 @@
 /* enemies/licker/em_licker_leap.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+
+#define LICKER_FLAG_CROUCHED       0x0002
+#define LICKER_FLAG_AIRBORNE       0x0200
+#define LICKER_ANIM_UNCROUCH       0x06000300
+#define LICKER_UNCROUCH_ANIM_SPEED 0x10400
+#define LICKER_ATTACK_LEAP_SLASH   3
+#define LICKER_WINDUP_ACCEL_X      (-10)
+#define LICKER_SFX_LEAP_WINDUP     8
+#define LICKER_SFX_LEAP_HIT        10
+#define LICKER_ANIM_LEAP_WINDUP    0x1F
+#define LICKER_WINDUP_TURN_RATE    6
+#define LICKER_LAUNCH_VEL_X        550
+#define LICKER_LAUNCH_VEL_Y        (-245)
+#define LICKER_LAUNCH_ACCEL_X      (-8)
+#define LICKER_LAUNCH_ACCEL_Y      35
+#define LICKER_LAUNCH_Y_OFFSET     0x72F
+#define LICKER_ANIM_LEAP_SLASH     0x20
+#define LICKER_AIR_TURN_RATE       0x20
+#define LICKER_HIT_FRAME_START     0xB
+#define LICKER_HIT_FRAME_WINDOW    4U
+#define LICKER_HIT_ANGLE_OFFSET    0xC7
+#define LICKER_HIT_ANGLE_RANGE     0x38FU
+#define LICKER_HIT_DIST_MAX        0x898U
+#define LICKER_DMG_HP_THRESH       111
+#define LICKER_DMG_HIGH            100
+#define LICKER_DMG_LOW             80
+#define LICKER_SURVIVE_HP_MIN      40
+#define GAMESTATE_HIGH_OFFSET      0x18000
+#define SYS_FLAG_PLAYER_LEAP_KILL  0x04000100
+#define PL_RTN_DAMAGE_SLASH        0x02020000
+#define LICKER_ANIM_FALL_POSE      0x201C0000
+#define LICKER_LAND_Y_THRESH       0x60F
+#define LICKER_LAND_DECEL_X        (-60)
+#define LICKER_ANIM_LEAP_RECOVER   0x21
+#define LICKER_RTN_POST_LEAP       0x010F0000
+#define LICKER_BLOOD_ESP_PARAM     0x2400
+#define LICKER_BLOOD_STEPS_MAX     7
 
 typedef enum LickerLeapSlashStep {
     LICKER_LEAP_INIT        = 0,
@@ -131,41 +169,41 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->accel_y = 0;
         work->hit_applied = 0;
         work->base_y = work->pos_y.h.lo;
-        if (work->status_flags & 2) {
-            work->anim.word = 0x06000300;
+        if (work->status_flags & LICKER_FLAG_CROUCHED) {
+            work->anim.word = LICKER_ANIM_UNCROUCH;
             work->routine.state.step++;
         } else {
-            work->routine.state.step = 2;
+            work->routine.state.step = LICKER_LEAP_WINDUP_INIT;
             goto case_2;
         }
     case LICKER_LEAP_UNCROUCH:
-        work->routine.state.step += skelanim_step_mtx_keyframe(work, anim_ptr, model_ptr, 0x10400);
+        work->routine.state.step += skelanim_step_mtx_keyframe(work, anim_ptr, model_ptr, LICKER_UNCROUCH_ANIM_SPEED);
         break;
     case LICKER_LEAP_WINDUP_INIT:
     case_2:
-        work->attack_kind = 3;
-        work->accel_x = -10;
+        work->attack_kind = LICKER_ATTACK_LEAP_SLASH;
+        work->accel_x = LICKER_WINDUP_ACCEL_X;
         work->accel_y = 0;
-        work->status_flags &= ~2;
-        sndmgr_queue_actor_sfx(8, work);
+        work->status_flags &= ~LICKER_FLAG_CROUCHED;
+        sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_WINDUP, work);
         work->routine.state.step++;
     case LICKER_LEAP_WINDUP_ANIM:
-        work->routine.state.step += em_util_step_anim_secondary(work, 0x1F, 0, 0);
-        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, 6);
+        work->routine.state.step += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_WINDUP, 0, 0);
+        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, LICKER_WINDUP_TURN_RATE);
         break;
     case LICKER_LEAP_LAUNCH:
-        work->vel_x = 550;
-        work->vel_y = -245;
-        work->accel_x = -8;
-        work->accel_y = 35;
-        work->pos_y.w -= 0x72F;
-        work->status_flags |= 0x200;
+        work->vel_x = LICKER_LAUNCH_VEL_X;
+        work->vel_y = LICKER_LAUNCH_VEL_Y;
+        work->accel_x = LICKER_LAUNCH_ACCEL_X;
+        work->accel_y = LICKER_LAUNCH_ACCEL_Y;
+        work->pos_y.w -= LICKER_LAUNCH_Y_OFFSET;
+        work->status_flags |= LICKER_FLAG_AIRBORNE;
         work->routine.state.step++;
     case LICKER_LEAP_AIR_SLASH:
-        work->routine.state.step += em_util_step_anim_secondary(work, 0x20, 0, 0);
-        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, 0x20);
-        if (work->target->invuln_flag == 0 && (u32)(work->anim.parts.frame - 0xB) < 4U) {
-            if ((u32)(licker_calc_signed_angle_to_player(work) + 0xC7) < 0x38FU && work->dist_to_target < 0x898U && work->hit_applied == 0) {
+        work->routine.state.step += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_SLASH, 0, 0);
+        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, LICKER_AIR_TURN_RATE);
+        if (work->target->invuln_flag == 0 && (u32)(work->anim.parts.frame - LICKER_HIT_FRAME_START) < LICKER_HIT_FRAME_WINDOW) {
+            if ((u32)(licker_calc_signed_angle_to_player(work) + LICKER_HIT_ANGLE_OFFSET) < LICKER_HIT_ANGLE_RANGE && work->dist_to_target < LICKER_HIT_DIST_MAX && work->hit_applied == 0) {
                 work->blood_cb = licker_update_leap_slash_blood;
                 work->blood_step = 0;
                 work->hit_applied = 1;
@@ -173,46 +211,46 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
                 pad_rumble_add_small(10, 0);
                 pad_rumble_add_ramp(22, 255, 50, 3);
                 pad_rumble_add_ramp(12, 55, 40, 22);
-                pl_apply_damage((work->target->hp >= 111) ? 100 : 80, 0);
-                sndmgr_queue_actor_sfx(10, work);
+                pl_apply_damage((work->target->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
+                sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_HIT, work);
                 p = work->target;
                 if (p->hp < 0) {
                     p->hp = -1;
-                    off18 = 0x18000;
-                    mask = 0x04000100;
+                    off18 = GAMESTATE_HIGH_OFFSET;
+                    mask = SYS_FLAG_PLAYER_LEAP_KILL;
                     {
                         GameStateHigh *g18;
-                        g_player_state_word.routine_word = 0x03000000;
+                        g_player_state_word.routine_word = RE2_RTN_DEAD_0;
                         g18 = (GameStateHigh *)((u8 *)&g_game_state + off18);
                         g18->sys_flags |= mask;
                         g18->damage_dir = (u8)actor_same_facing_hemi(work, &g_player_actor);
                     }
                 } else {
-                    if (p->hp < 40) {
-                        p->hp = 40;
+                    if (p->hp < LICKER_SURVIVE_HP_MIN) {
+                        p->hp = LICKER_SURVIVE_HP_MIN;
                     }
-                    work->target->routine.word = 0x02020000;
+                    work->target->routine.word = PL_RTN_DAMAGE_SLASH;
                     work->target->routine.state.sub += actor_same_facing_hemi(work, &g_player_actor);
                 }
             }
         }
         break;
     case LICKER_LEAP_FALL_LAND:
-        work->anim.word = 0x201C0000;
-        if (work->base_y - 0x60F < work->pos_y.w) {
-            work->accel_x = -60;
+        work->anim.word = LICKER_ANIM_FALL_POSE;
+        if (work->base_y - LICKER_LAND_Y_THRESH < work->pos_y.w) {
+            work->accel_x = LICKER_LAND_DECEL_X;
             work->vel_y = 0;
             work->accel_y = 0;
             work->pos_y.w = work->base_y;
-            work->status_flags &= ~0x200;
+            work->status_flags &= ~LICKER_FLAG_AIRBORNE;
             work->routine.state.step++;
             goto case_7;
         }
         break;
     case LICKER_LEAP_RECOVER:
     case_7:
-        if (em_util_step_anim_secondary(work, 0x21, 0, 0) != 0) {
-            work->routine.word = 0x010F0000;
+        if (em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_RECOVER, 0, 0) != 0) {
+            work->routine.word = LICKER_RTN_POST_LEAP;
         }
         break;
     }
@@ -250,12 +288,12 @@ void licker_update_leap_slash_blood(LickerBloodWork *work) {
     if (!(work->blood_step & 1)) {
         s32 ang;
         if ((((u32)work << 1) & 1U)) { work->blood_step = 0; }
-        ang = (s16)(g_game_state.damage_dir * 0x800);
+        ang = (s16)(g_game_state.damage_dir * ANGLE_180);
         camutil_rotate_vec_y(ang, &blood_vecs.v[work->blood_step >> 1], &blood_vecs.v[work->blood_step >> 1]);
-        licker_spawn_esp_part(&g_player_actor, 0, 2, 0x2400, 0, 0, &blood_vecs.v[work->blood_step >> 1]);
+        licker_spawn_esp_part(&g_player_actor, 0, 2, LICKER_BLOOD_ESP_PARAM, 0, 0, &blood_vecs.v[work->blood_step >> 1]);
     }
     work->blood_step += 1;
-    if (work->blood_step == 7) {
+    if (work->blood_step == LICKER_BLOOD_STEPS_MAX) {
         work->blood_cb = 0;
     }
 }

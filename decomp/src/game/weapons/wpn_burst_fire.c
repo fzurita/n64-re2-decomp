@@ -1,5 +1,21 @@
 /* game/weapons/wpn_burst_fire.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define WPN_ID_MASK                 0xFFF
+#define WPN_BURST_ANIM_CMD_BASE     0x700
+#define WPN_BURST_ANIM_STEP_FLAG    0x200
+#define WPN_BURST_STATE_AIM_READY   0x100
+#define WPN_BURST_COMMON_FLAG_LIMIT 0x7E
+#define WPN_BURST_BTN_FIRE          0x40
+#define WPN_BURST_BTN_AIM           0x100
+#define WPN_BURST_BTN_TURN_LEFT     0x08
+#define WPN_BURST_BTN_TURN_RIGHT    0x02
+#define WPN_BURST_TURN_SPEED        8
+#define WPN_BURST_FRAME_SHOT2       3
+#define WPN_BURST_FRAME_SHOT3       6
+#define WPN_BURST_FRAME_END         10
+#define WPN_BURST_END_BLEND_FRAMES  3
 
 typedef struct {
     u8 pad_head[0x1028];
@@ -87,67 +103,67 @@ void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 
 
     if (player->state.sub.routine_3 == 0) {
         player->state.sub.routine_3 = 1;
-        player->anim_seq_state.word = (aim_anim_ids[player->aim_pose_flags >> 13] << 24) + 0x700;
+        player->anim_seq_state.word = (aim_anim_ids[player->aim_pose_flags >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
         g_game_state.weapon_status_flags |= 1;
-        k_wpn_fire_fx_handler_table[(player->weapon_id_flags & 0xFFF) - 1](player, aim_anim_ids);
+        k_wpn_fire_fx_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1](player, aim_anim_ids);
         player->fire_timer = 0;
         player->fire_sub_timer = 0;
     }
-    wpn_update_aim_elevation(player, player->parts_work->aim_elevation_src, player->weapon_id_flags & 0xFFF);
+    wpn_update_aim_elevation(player, player->parts_work->aim_elevation_src, player->weapon_id_flags & WPN_ID_MASK);
     aim_pitch = player->flags >> 29;
-    if (bitflag_test(&g_common_flags, 0x7E) != 0) {
-        if (player->anim_seq_state.b.anim_frame == 3) {
-            player->anim_seq_state.b.anim_frame = 10;
-            player->anim_seq_state.b.blend_frames = 3;
+    if (bitflag_test(&g_common_flags, WPN_BURST_COMMON_FLAG_LIMIT) != 0) {
+        if (player->anim_seq_state.b.anim_frame == WPN_BURST_FRAME_SHOT2) {
+            player->anim_seq_state.b.anim_frame = WPN_BURST_FRAME_END;
+            player->anim_seq_state.b.blend_frames = WPN_BURST_END_BLEND_FRAMES;
         }
     }
     st = player->anim_seq_state.b.anim_frame;
     if (st == 0) {
         goto do_fire;
     }
-    if (st == 3 || st == 6) {
-        if (!(btn_held & 0x40) || statmenu_has_weapon_ammo(player->weapon_id_flags & 0xFFF) == 0) {
-            player->anim_seq_state.b.anim_frame = 10;
-            player->anim_seq_state.b.blend_frames = 3;
+    if (st == WPN_BURST_FRAME_SHOT2 || st == WPN_BURST_FRAME_SHOT3) {
+        if (!(btn_held & WPN_BURST_BTN_FIRE) || statmenu_has_weapon_ammo(player->weapon_id_flags & WPN_ID_MASK) == 0) {
+            player->anim_seq_state.b.anim_frame = WPN_BURST_FRAME_END;
+            player->anim_seq_state.b.blend_frames = WPN_BURST_END_BLEND_FRAMES;
         } else {
 do_fire:
-            wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->weapon_id_flags & 0xFFF][k_wpn_aim_pitch_to_cone_idx[aim_pitch]]);
-            statmenu_consume_weapon_ammo(player->weapon_id_flags & 0xFFF, 0);
+            wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->weapon_id_flags & WPN_ID_MASK][k_wpn_aim_pitch_to_cone_idx[aim_pitch]]);
+            statmenu_consume_weapon_ammo(player->weapon_id_flags & WPN_ID_MASK, 0);
             pl_check_muzzle_screen_flash(player, player->parts_work->muzzle_flash_anchor);
             wpn_trigger_fire_rumble(player);
         }
     }
     {
-        s32 w = player->weapon_id_flags & 0xFFF;
-        wpn_check_hit_enemies(player, ((w - 1) << 16) | (aim_pitch & 0xFF), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[aim_pitch & 0xFF]]);
+        s32 w = player->weapon_id_flags & WPN_ID_MASK;
+        wpn_check_hit_enemies(player, ((w - 1) << 16) | (aim_pitch & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[aim_pitch & BYTE_MASK]]);
     }
     stick_x = g_game_state.analog_stick_x;
-    if ((btn_held & 8) || stick_x < k_analog_stick_deadzone_neg_x) {
-        player->rot_y -= 8;
+    if ((btn_held & WPN_BURST_BTN_TURN_LEFT) || stick_x < k_analog_stick_deadzone_neg_x) {
+        player->rot_y -= WPN_BURST_TURN_SPEED;
     }
-    if ((btn_held & 2) || k_analog_stick_deadzone_pos_x < stick_x) {
-        player->rot_y += 8;
+    if ((btn_held & WPN_BURST_BTN_TURN_RIGHT) || k_analog_stick_deadzone_pos_x < stick_x) {
+        player->rot_y += WPN_BURST_TURN_SPEED;
     }
-    if (!(btn_held & 0x100)) {
-        if ((u32)(g_wpn_aim_frame_params[(player->weapon_id_flags & 0xFFF) - 1].c & 0x7F) < player->anim_seq_state.b.anim_frame) {
-            player->state.routine_state = 0x100;
+    if (!(btn_held & WPN_BURST_BTN_AIM)) {
+        if ((u32)(g_wpn_aim_frame_params[(player->weapon_id_flags & WPN_ID_MASK) - 1].c & BIT_MASK_7) < player->anim_seq_state.b.anim_frame) {
+            player->state.routine_state = WPN_BURST_STATE_AIM_READY;
             player->fire_timer = 0;
             player->fire_sub_timer = 0;
             return;
         }
     }
-    if (skelanim_step_euler_keyframe(player, anim_hdr, skel_data, 0x200) != 0) {
-        player->state.routine_state = 0x100;
+    if (skelanim_step_euler_keyframe(player, anim_hdr, skel_data, WPN_BURST_ANIM_STEP_FLAG) != 0) {
+        player->state.routine_state = WPN_BURST_STATE_AIM_READY;
         player->fire_timer = 0;
         player->fire_sub_timer = 0;
     }
     if (player->water_level_y != 0 && player->water_level_y < player->foot_y) {
         u8 v = player->anim_seq_state.b.anim_frame;
-        if (v < 6 && (v & 1)) {
+        if (v < WPN_BURST_FRAME_SHOT3 && (v & 1)) {
             wpn_spawn_water_splash_ring(player);
         }
     }
-    k_wpn_fire_end_handler_table[(player->weapon_id_flags & 0xFFF) - 1](player);
+    k_wpn_fire_end_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1](player);
 }
 
 void wpn_dispatch_gatling_state(PlayerWork *player) {

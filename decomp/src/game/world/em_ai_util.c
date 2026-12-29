@@ -1,5 +1,9 @@
 /* game/world/em_ai_util.c (14 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define EM_ANIM_BLEND_ONE_U 0x1000U
+#define EM_ANIM_FLAGS_SHIFT 16
 
 enum ScaDominantFace {
     SCA_FACE_FLOOR_POS_Y = 0,
@@ -139,11 +143,11 @@ s32 em_util_move_toward_xz(VECTOR *pos, VECTOR *target, s16 step) {
     sv.vx = step;
     sv.vz = 0;
     sv.vy = 0;
-    mask = ((pos->x - target->x) & 0x80000000U) | (((u32)((pos->z - target->z) & 0x80000000U)) >> 1);
+    mask = ((pos->x - target->x) & S32_SIGN_BIT_U) | (((u32)((pos->z - target->z) & S32_SIGN_BIT_U)) >> 1);
     camutil_rotate_vec_y(actor_atan2_xz((s16)pos->x, (s16)pos->z, (s16)target->x, (s16)target->z), &sv, &sv);
     pos->x += sv.vx;
     pos->z += sv.vz;
-    if ((mask ^ ((pos->x - target->x) & 0x80000000U)) != (((u32)((pos->z - target->z) & 0x80000000U)) >> 1)) {
+    if ((mask ^ ((pos->x - target->x) & S32_SIGN_BIT_U)) != (((u32)((pos->z - target->z) & S32_SIGN_BIT_U)) >> 1)) {
         pos->x = target->x;
         pos->z = target->z;
         return 1;
@@ -154,13 +158,13 @@ s32 em_util_move_toward_xz(VECTOR *pos, VECTOR *target, s16 step) {
 s32 em_util_approach_s32(s32 *val, s32 target, s16 step) {
     s32 orig_sign;
 
-    orig_sign = (*val - target) & 0x80000000;
+    orig_sign = (*val - target) & S32_SIGN_BIT;
     if (orig_sign != 0) {
         *val += step;
     } else {
         *val -= step;
     }
-    if (orig_sign != ((*val - target) & 0x80000000)) {
+    if (orig_sign != ((*val - target) & S32_SIGN_BIT)) {
         *val = target;
         return 1;
     }
@@ -173,7 +177,7 @@ s32 em_util_step_anim_primary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_fr
         actor->anim_frame = 0;
         actor->anim_blend = (s8) blend_frames;
     }
-    return skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (0x1000U / (u32) (blend_frames + 1)) | (flags << 0x10)) != 0;
+    return skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 s32 em_util_step_anim_secondary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_frames, s32 flags) {
@@ -182,12 +186,12 @@ s32 em_util_step_anim_secondary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_
         actor->anim_frame = 0;
         actor->anim_blend = (s8) blend_frames;
     }
-    return skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (0x1000U / (u32) (blend_frames + 1)) | (flags << 0x10)) != 0;
+    return skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 void em_util_reset_anim_on_state(EmAnimStateActor *actor, s32 target_state) {
-    if ((actor->routine_state & ~0xFF) != (target_state & ~0xFF)) {
-        actor->anim_id = 0xFF;
+    if ((actor->routine_state & ~BYTE_MASK) != (target_state & ~BYTE_MASK)) {
+        actor->anim_id = INVALID_IDX_U8;
     }
 }
 
@@ -198,7 +202,7 @@ s32 em_util_step_anim_move_xz(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_fr
         actor->anim_blend = blend_frames;
     }
     actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (0x1000U / (u32)(blend_frames + 1)) | (flags << 16)) == 0) {
+    if (skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_local_vel_xz(actor, 0);
         return 0;
     }
@@ -212,7 +216,7 @@ s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *actor, s32 anim_idx, s32 
         actor->anim_blend = blend_frames;
     }
     actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (0x1000U / (u32)(blend_frames + 1)) | (flags << 16)) == 0) {
+    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_surface_vel(actor, 0, 0);
         return 0;
     }
@@ -226,7 +230,7 @@ s32 em_util_step_anim_sec_move_xz(EmAnimMoveActor *actor, s32 anim_idx, s32 blen
         actor->anim_blend = blend_frames;
     }
     actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (0x1000U / (u32)(blend_frames + 1)) | (flags << 0x10)) != 0) {
+    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0) {
         return 1;
     }
     actor_apply_local_vel_xz(actor, 0);
@@ -259,7 +263,7 @@ s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_
 
     for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
         EmActorEntry *e = *p;
-        if ((e->flags & 1) && e->actor_id == target_id && e != exclude_actor) {
+        if ((e->flags & BE_FLAG_ALIVE) && e->actor_id == target_id && e != exclude_actor) {
             count++;
             if (out_list != NULL && max_count != 0) {
                 *out_list++ = e;
@@ -303,9 +307,9 @@ void em_util_turn_surface_to_pos(EmSurfaceTurnActor *actor, EmTargetPosLo *targe
         diff += actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
     }
-    ang = (diff + turn_step) & 0xFFF;
+    ang = (diff + turn_step) & ANGLE_MASK;
     if (ang >= turn_step * 2) {
-        if (ang < 0x801) {
+        if (ang < (ANGLE_180 + 1)) {
             actor->rot_y += turn_step;
         } else {
             actor->rot_y -= turn_step;
@@ -339,9 +343,9 @@ void em_util_turn_surface_to_yaw(EmSurfaceYawActor *actor, s32 target_yaw, s16 t
         target_yaw = actor_atan2_xz(0, 0, vec.vy, vec.vx) - target_yaw;
         break;
     }
-    diff = (target_yaw + turn_step) & 0xFFF;
+    diff = (target_yaw + turn_step) & ANGLE_MASK;
     if (diff >= turn_step * 2) {
-        if (diff < 0x801) {
+        if (diff < (ANGLE_180 + 1)) {
             actor->rot_y += turn_step;
         } else {
             actor->rot_y -= turn_step;

@@ -1,5 +1,33 @@
 /* enemies/spider/em_spider_main.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define SPIDER_GAME_FLAG_EVENT_PAUSE 0x20000000
+#define SPIDER_CFG_EASY_MODE         0x20
+#define SPIDER_FLOOR_HEIGHT          1800
+#define SPIDER_BG_COL_RADIUS         0x600
+#define SPIDER_WATER_SURFACE_OFFSET  70
+#define SPIDER_FLAG_INIT_COLLISION   0x00C00000
+#define SPIDER_FLAG_ON_FLOOR         0x0C000000
+#define SPIDER_FLAG_ON_CEILING       0x10000000
+#define SPIDER_AI_CLEAR_WORDS_U      12U
+#define SPIDER_ANIM_IDLE_CTRL        0x01000000
+#define SPIDER_ANIM_IDLE_LOOP        0x0300
+#define SPIDER_ANIM_STEP_INIT        0x0100
+#define SPIDER_ANIM_STEP_IDLE        0x0400
+#define SPIDER_LEG_COL_SIZE_XY       0x60
+#define SPIDER_LEG_COL_SIZE_Z        0x200
+#define SPIDER_LEG_COL_HEIGHT        0x138
+#define SPIDER_SHADOW_RADIUS_XY      0x03200320
+#define SPIDER_DETECT_RADIUS         800
+#define SPIDER_WALL_COL_HEIGHT       0x400
+#define SPIDER_CEILING_DROP_OFFSET   1250
+#define SPIDER_WALL_ROT_SHIFT        10
+#define SPIDER_SPAWN_FLOOR_MASK      0xF0
+#define SPIDER_DEFAULT_WALL_TARGET_Y (-3960)
+#define SPIDER_IDLE_TIMER_BIAS       10
+#define SPIDER_RTN_MOVE_ALT          0x01040000
 
 typedef enum SpiderSpawnPlacement {
     SPIDER_SPAWN_FLOOR = 0,
@@ -189,21 +217,21 @@ extern s32 spider_select_target();
 extern s32 spider_set_height_aim_flags();
 
 void spider_update(SpiderWork *actor) {
-    if (!(((SpiderGameStatus *)g_game_state)->status_flags & 0x20000000)) {
-        if (actor->damage_timer & 0x7F) {
+    if (!(((SpiderGameStatus *)g_game_state)->status_flags & SPIDER_GAME_FLAG_EVENT_PAUSE)) {
+        if (actor->damage_timer & BIT_MASK_7) {
             actor->damage_timer--;
         }
         if (actor->attack_cooldown != 0) {
             actor->attack_cooldown--;
         }
         k_spider_main_state_tbl[actor->routine_0](actor, actor->anim_data_ptr, actor->parts_ptr);
-        actor->floor_idx = -actor->pos_y / 1800;
+        actor->floor_idx = -actor->pos_y / SPIDER_FLOOR_HEIGHT;
         col_resolve_actor_all(actor);
-        col_check_actor_bg(actor, 0x600);
+        col_check_actor_bg(actor, SPIDER_BG_COL_RADIUS);
         spider_update_blood_pool(actor);
         spider_update_spark_fx(actor);
     } else if (actor->in_water_flag != 0) {
-        s32 y = aot_get_water_height_at(actor->pos_x, actor->pos_z) + 0x46;
+        s32 y = aot_get_water_height_at(actor->pos_x, actor->pos_z) + SPIDER_WATER_SURFACE_OFFSET;
         if (y < actor->ground_y) {
             actor->pos_y = y;
         } else {
@@ -219,15 +247,15 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     SpiderAiState *s2;
     u32 flags;
 
-    actor->routine.word = 0x01000000;
-    actor->flags |= 0xC00000;
+    actor->routine.word = RE2_RTN_MOVE_0;
+    actor->flags |= SPIDER_FLAG_INIT_COLLISION;
     s0 = actor_rand_u8() & 3;
     {
         s32 hp;
-        if (((SpiderGameConfig *)g_game_state)->difficulty_flags & 0x20) {
-            hp = k_spider_hp_easy_tbl[actor_rand_u8() & 0xF] + s0;
+        if (((SpiderGameConfig *)g_game_state)->difficulty_flags & SPIDER_CFG_EASY_MODE) {
+            hp = k_spider_hp_easy_tbl[actor_rand_u8() & BIT_MASK_4] + s0;
         } else {
-            hp = k_spider_hp_normal_tbl[actor_rand_u8() & 0xF] + s0;
+            hp = k_spider_hp_normal_tbl[actor_rand_u8() & BIT_MASK_4] + s0;
         }
         i = 0;
         actor->hp = hp;
@@ -240,42 +268,42 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
         do {
             actor->ai.clear_words[i] = 0;
             i++;
-        } while (i < 0xCU);
+        } while (i < SPIDER_AI_CLEAR_WORDS_U);
     }
-    actor->anim_ctrl = 0x01000000;
-    skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, 0x100);
+    actor->anim_ctrl = SPIDER_ANIM_IDLE_CTRL;
+    skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, SPIDER_ANIM_STEP_INIT);
     actor->aim_flag_a = 0;
     actor->aim_flag_b = 8;
     p = &actor->leg_parts->leg_part;
-    p->col_size_x = 0x60;
-    p->col_size_y = 0x60;
-    p->col_size_z = 0x200;
+    p->col_size_x = SPIDER_LEG_COL_SIZE_XY;
+    p->col_size_y = SPIDER_LEG_COL_SIZE_XY;
+    p->col_size_z = SPIDER_LEG_COL_SIZE_Z;
     p->col_offset_x = 0;
     p->col_offset_y = 0;
-    p->col_height = 0x138;
-    shadow_alloc_slot(actor->shadow_slot, 0, 0x03200320, 0, &actor->pos_x);
+    p->col_height = SPIDER_LEG_COL_HEIGHT;
+    shadow_alloc_slot(actor->shadow_slot, 0, SPIDER_SHADOW_RADIUS_XY, 0, &actor->pos_x);
     s2 = &actor->ai.state;
     s2->leg_count = 8;
     actor->active_state = 1;
     actor->hitbox.raw = k_spider_surface_hitbox_tbl[0];
-    actor->detect_radius = 0x320;
-    if (em_util_find_active_by_type(actor, &s2->buddy_actor, 0x25, 1) == 0) {
+    actor->detect_radius = SPIDER_DETECT_RADIUS;
+    if (em_util_find_active_by_type(actor, &s2->buddy_actor, EM_ID_SPIDER, 1) == 0) {
         s2->buddy_actor = 0;
     }
-    switch (actor->spawn_type.word & 0xF) {
+    switch (actor->spawn_type.word & BIT_MASK_4) {
     case SPIDER_SPAWN_FLOOR:
         s2->surface_mode = 0;
         s2->target_rot_z = 0;
-        actor->flags |= 0x0C000000;
+        actor->flags |= SPIDER_FLAG_ON_FLOOR;
         break;
     case SPIDER_SPAWN_CEILING_A:
     case SPIDER_SPAWN_CEILING_B:
         s2->surface_mode = 1;
-        s2->target_rot_z = 0x800;
-        actor->rot_z = 0x800;
+        s2->target_rot_z = ANGLE_180;
+        actor->rot_z = ANGLE_180;
         actor->hitbox.fields.col_offset_y = 0;
-        actor->flags |= 0x10000000;
-        s2->target_y = actor->pos_y + 0x4E2;
+        actor->flags |= SPIDER_FLAG_ON_CEILING;
+        s2->target_y = actor->pos_y + SPIDER_CEILING_DROP_OFFSET;
         break;
     case SPIDER_SPAWN_WALL_EAST_A:
     case SPIDER_SPAWN_WALL_EAST_B:
@@ -286,17 +314,17 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     case SPIDER_SPAWN_WALL_NORTH_A:
     case SPIDER_SPAWN_WALL_NORTH_B:
         s2->surface_mode = 3;
-        s2->target_rot_z = 0x800;
+        s2->target_rot_z = ANGLE_180;
         s2->wall_dir = (s8)((actor->spawn_type.b.lo - 4) >> 1);
-        actor->rot_y = (s16)(s2->wall_dir << 0xA);
+        actor->rot_y = (s16)(s2->wall_dir << SPIDER_WALL_ROT_SHIFT);
         actor->hitbox.raw = k_spider_surface_hitbox_tbl[2];
-        sca_check_actor_collision(&actor->pos_x, 0x320, 1 << actor->floor_idx, 0x400);
+        sca_check_actor_collision(&actor->pos_x, SPIDER_DETECT_RADIUS, 1 << actor->floor_idx, SPIDER_WALL_COL_HEIGHT);
         spider_find_adjacent_wall(actor);
-        flags = actor->spawn_type.word & 0xF0;
+        flags = actor->spawn_type.word & SPIDER_SPAWN_FLOOR_MASK;
         if (flags == 0) {
-            s2->target_y = -0xF78;
+            s2->target_y = SPIDER_DEFAULT_WALL_TARGET_Y;
         } else {
-            s2->target_y = -((flags >> 4) * 0x708) + 0x4E2;
+            s2->target_y = -((flags >> 4) * SPIDER_FLOOR_HEIGHT) + SPIDER_CEILING_DROP_OFFSET;
         }
         s2->wall_flag = 1;
         break;
@@ -336,18 +364,18 @@ void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_
     sub_step = actor->routine.b.r2;
     switch (sub_step) {                              
     case SPIDER_IDLE_INIT:
-        actor->anim_ctrl = 0x300;
+        actor->anim_ctrl = SPIDER_ANIM_IDLE_LOOP;
         actor->routine.b.r2 = 1U;
-        actor->idle_timer = (u16)(((actor_rand_u8() & 0xFF) + 0xA) & 0x1F);
+        actor->idle_timer = (u16)(((actor_rand_u8() & BYTE_MASK) + SPIDER_IDLE_TIMER_BIAS) & BIT_MASK_5);
         
     case SPIDER_IDLE_WAIT:
-        skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, 0x400);
+        skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, SPIDER_ANIM_STEP_IDLE);
         next_timer = actor->idle_timer - 1;
         actor->idle_timer = next_timer;
         if ((s16) next_timer == -1) {
-            actor->routine.word = 0x01010000;
+            actor->routine.word = RE2_RTN_MOVE_1;
             if (actor_rand_u8() & 1) {
-                actor->routine.word = 0x01040000;
+                actor->routine.word = SPIDER_RTN_MOVE_ALT;
             }
         }
         return;

@@ -1,5 +1,34 @@
 /* game/esp/esp_renderer.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define ESP_GAME_FLAG_B_SUPPRESS    0x80000
+#define ESP_GAME_FLAG_A_MASK        0x04000100
+#define ESP_GAME_FLAG_A_HIDE        0x04000000
+#define ESP_SLOT_FLAG_DRAW_READY    0xA000
+#define ESP_SLOT_FLAG_SEMITRANS     0x1000
+#define ESP_SLOT_FLAG_ORIENTED      0x200
+#define ESP_EVENT_FLAG_MIRROR       0x10000
+#define ESP_PRIM_MODE_OPAQUE        0x2C
+#define ESP_PRIM_MODE_SEMITRANS     0x2E
+#define ESP_QUAD_POLY_SIZE          0x28
+#define ESP_QUAD_MIRROR_STRIDE      0x50
+#define ESP_BLEND_TPAGE_OFFSET      0x20
+#define ESP_BLEND_TPAGE_MASK        0x60
+#define ESP_SCREEN_Z_MAX_U          0x7FFFU
+#define ESP_FIXED_HI16_MASK_U       0xFFFF0000U
+#define ESP_UV_STEP_ADJUST_THRESH   0x1FFFFU
+#define ESP_TILE_V_UNIT             0x100
+#define ESP_TEX_ID_SPECIAL          0x1A
+#define ESP_SUB_ID_TEX2_CLUT2       0xD
+#define ESP_SUB_ID_CLUT21           0x12
+#define ESP_SUB_ID_CLUT10           0x1D
+#define ESP_CLUT_CODE_SPECIAL       0x10
+#define ESP_CLUT_CODE_ALT_A         0x21
+#define ESP_CLUT_CODE_ALT_B         0x22
+#define ESP_POLY_S16_DEPTH_IDX      13
+#define ESP_POLY_S16_FLAG_IDX       17
+#define ESP_QUAD_POOL_SLOT_COUNT    0x300
 
 typedef struct {
     u8 pad0[0x19A3C];
@@ -198,7 +227,7 @@ void esprnd_emit_oriented_quads(EspOrientedWork *work, s32 tile_size, s32 quad_c
 void esprnd_render_if_enabled(void) {
     s32 pad[2];
     (void)pad;
-    if (!(((EspEnableGameState *)g_game_state)->game_flags_b & 0x80000) || (((EspEnableGameState *)g_game_state)->game_flags_a & 0x04000100) != 0x04000000) {
+    if (!(((EspEnableGameState *)g_game_state)->game_flags_b & ESP_GAME_FLAG_B_SUPPRESS) || (((EspEnableGameState *)g_game_state)->game_flags_a & ESP_GAME_FLAG_A_MASK) != ESP_GAME_FLAG_A_HIDE) {
         esprnd_build_all_effects();
     }
 }
@@ -253,15 +282,15 @@ loop:
         if (flags != 0) {
             EspSpriteFrameInfo *info = &p->frame_info_tbl[p->cur_frame_idx];
             s32 cnt = info->quad_count;
-            if ((flags & 0xA000) == 0xA000 && geom2d_point_in_quad(&m2.t, cull_quad_ptr) != 0) {
+            if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, cull_quad_ptr) != 0) {
                 if (cnt != 0) {
-                    mode = 0x2C;
-                    if (flags & 0x1000) {
-                        mode = 0x2E;
+                    mode = ESP_PRIM_MODE_OPAQUE;
+                    if (flags & ESP_SLOT_FLAG_SEMITRANS) {
+                        mode = ESP_PRIM_MODE_SEMITRANS;
                     }
                     a2 = info->tile_size;
                     a6 = info->uv_start_idx;
-                    if (flags & 0x200) {
+                    if (flags & ESP_SLOT_FLAG_ORIENTED) {
                         m2.t.x = p->base_x + p->ofs_x;
                         m2.t.y = p->base_y + p->ofs_y;
                         m2.t.z = p->base_z + p->ofs_z;
@@ -270,8 +299,8 @@ loop:
                         gte_comp_matrix_asm(mat0, &m3, &m1);
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
-                        if (((EspBuildGameState *)g_game_state)->event_flags & 0x10000) {
-                            if ((u32)(cnt * 0x50) + (u32)dst < (u32)end_buf) {
+                        if (((EspBuildGameState *)g_game_state)->event_flags & ESP_EVENT_FLAG_MIRROR) {
+                            if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + (u32)dst < (u32)end_buf) {
                                 esprnd_emit_oriented_quads(p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
                                 pos2.x = p->world_x;
                                 pos2.y = p->world_y;
@@ -286,7 +315,7 @@ loop:
                             } else {
                                 p->slot_flags = 0;
                             }
-                        } else if (dst + cnt * 0x28 < end_buf) {
+                        } else if (dst + cnt * ESP_QUAD_POLY_SIZE < end_buf) {
                         call_e04:
                             esprnd_emit_oriented_quads(p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
                             mtx_dirty = 1;
@@ -299,8 +328,8 @@ loop:
                             gte_set_trans_matrix(mat0);
                             mtx_dirty = 0;
                         }
-                        if (((EspBuildGameState *)g_game_state)->event_flags & 0x10000) {
-                            s32 sz = cnt * 0x28;
+                        if (((EspBuildGameState *)g_game_state)->event_flags & ESP_EVENT_FLAG_MIRROR) {
+                            s32 sz = cnt * ESP_QUAD_POLY_SIZE;
                             u8 *next = dst + sz;
                             if (next + sz < end_buf) {
                                 if (esprnd_emit_billboard_quads(dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
@@ -321,7 +350,7 @@ loop:
                                 p->slot_flags = 0;
                             }
                         } else {
-                            u8 *next = dst + cnt * 0x28;
+                            u8 *next = dst + cnt * ESP_QUAD_POLY_SIZE;
                             if (next >= end_buf) {
                                 p->slot_flags = 0;
                             } else if (esprnd_emit_billboard_quads(dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
@@ -369,8 +398,8 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 t
     sp.b = quad_count;
     p = work->uv_table + (uv_start_idx * 4);
     flags = work->blend_mode >> 1;
-    flags -= 0x20;
-    flags &= 0x60;
+    flags -= ESP_BLEND_TPAGE_OFFSET;
+    flags &= ESP_BLEND_TPAGE_MASK;
 
     if (gte_read_screen_z() < 0) {
         return 0;
@@ -379,8 +408,8 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 t
     if ((sp.a >> 9) == 0) {
         return 0;
     }
-    if ((u32)sp.a > 0x7FFFU) {
-        sp.a = 0x7FFF;
+    if ((u32)sp.a > ESP_SCREEN_Z_MAX_U) {
+        sp.a = S16_MAX_VAL;
     }
     gte_read_sxy_packed(&sp.b);
     dy_g = sp.a << 4;
@@ -389,36 +418,36 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 t
     w_scaled = (u32)scale * m_hi;
     step_x = w_scaled / tile_size;
     h_scaled = (u32)scale * work->scale_y;
-    x0 = (u32)sp.b & 0xFFFF0000U;
+    x0 = (u32)sp.b & ESP_FIXED_HI16_MASK_U;
     y0 = (u32)sp.b << 16;
     sp.b = scale;
     step_y = h_scaled / tile_size;
 
-    if (step_x > 0x1FFFFU) {
+    if (step_x > ESP_UV_STEP_ADJUST_THRESH) {
         tile_size--;
     }
-    if (step_y > 0x1FFFFU) {
-        tile_v_step -= 0x100;
+    if (step_y > ESP_UV_STEP_ADJUST_THRESH) {
+        tile_v_step -= ESP_TILE_V_UNIT;
     }
 
     sub = work->sub_id;
     if (id == 3 || id == 4) {
         if (sub & 1) {
             code = 2;
-            if (sub == 0x1D) {
-                code = 0x10;
+            if (sub == ESP_SUB_ID_CLUT10) {
+                code = ESP_CLUT_CODE_SPECIAL;
             }
         } else {
-            code = 0x21;
-            if (sub != 0x12) {
-                code = 0x22;
+            code = ESP_CLUT_CODE_ALT_A;
+            if (sub != ESP_SUB_ID_CLUT21) {
+                code = ESP_CLUT_CODE_ALT_B;
                 flags = 0;
             }
         }
-    } else if (id == 2 && sub == 0xD) {
+    } else if (id == 2 && sub == ESP_SUB_ID_TEX2_CLUT2) {
         code = 2;
-    } else if (id == 0x1A && sub == 9) {
-        code = 0x10;
+    } else if (id == ESP_TEX_ID_SPECIAL && sub == 9) {
+        code = ESP_CLUT_CODE_SPECIAL;
     } else {
         code = k_esprnd_tex_clut_table[id].clut_id;
     }
@@ -434,7 +463,7 @@ loop:
         sub = x0 + m_hi;
         sp.b = sub;
         t_scale = sub + w_scaled;
-        m_hi = 0xFFFF0000U;
+        m_hi = ESP_FIXED_HI16_MASK_U;
         t_scale &= m_hi;
         sub &= m_hi;
         *(s32 *)((u32)&sp.b | (((u32)poly << 1) & 1U)) = sub;
@@ -471,8 +500,8 @@ loop:
             poly->uv1 = c10;
             poly->uv2 = c18;
         }
-        ((s16 *)poly)[0x11] = 1;
-        ((s16 *)poly)[0xD] = gte_read_screen_z();
+        ((s16 *)poly)[ESP_POLY_S16_FLAG_IDX] = 1;
+        ((s16 *)poly)[ESP_POLY_S16_DEPTH_IDX] = gte_read_screen_z();
         poly++;
         if (--quad_count != 0) {
             goto loop;
@@ -508,8 +537,8 @@ void esprnd_emit_oriented_quads(EspOrientedWork *work, s32 tile_size, s32 quad_c
         p = (EspSpriteUvEntry *)work->uv_table + uv_start_idx;
         tx = ((s32)c * work->scale_x) >> 12;
         tpage = work->blend_mode >> 1;
-        tpage -= 0x20;
-        tpage &= 0x60;
+        tpage -= ESP_BLEND_TPAGE_OFFSET;
+        tpage &= ESP_BLEND_TPAGE_MASK;
         ty = ((s32)c * work->scale_y) >> 12;
         clut.s = k_esprnd_tex_clut_table[work->tex_id].clut_id;
         sx = tx;
@@ -553,14 +582,14 @@ loop:
         if (((u32)z >> 9) == 0) {
             return;
         }
-        if ((u32)z > 0x7FFFU) {
+        if ((u32)z > ESP_SCREEN_Z_MAX_U) {
             return;
         }
         pp->uv0 = a | c | tpage;
         pp->uv1 = b | c;
         pp->uv2 = a | d;
         pp->uv3 = b | d;
-        pp->tag = prim_mode | ~0xFF;
+        pp->tag = prim_mode | ~BYTE_MASK;
         ((s16 *)&pp->uv2)[1] = z;
         gte_read_sxy3_packed(&pp->xy1, &pp->xy2, &pp->xy3);
         pp->tex = &g_esprnd_tex_descriptors[work->tex_id];
@@ -579,7 +608,7 @@ void esprnd_init_quad_pool(void) {
     s32 count;
 
     slot = (EspQuadPoolSlot *)g_esprnd_quad_pool_buf;
-    count = 0x300;
+    count = ESP_QUAD_POOL_SLOT_COUNT;
     do {
         slot->active_flag = 0;
         count -= 1;

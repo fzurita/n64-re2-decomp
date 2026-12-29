@@ -1,5 +1,84 @@
 /* game/ui/status_core.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define STAT_TEX_MAIN_LEON            0x14D0
+#define STAT_TEX_MAIN_CLAIRE          0x14D1
+#define STAT_TEX_CURSOR               0x14D2
+#define STAT_TEX_ITEMBOX_ATLAS        0x14D5
+#define STAT_ITEMBOX_SLOT_ROW_OFS     60
+#define STAT_ICON_WORK_BUF_OFS        0x3B800
+#define STAT_ICON_TILE_BYTES          1200
+#define STAT_TWO_SLOT_ICON_OFFSET     86
+#define STAT_INIT_INV_STRIDE          11
+#define STAT_PLAYER_ID_HUNK           12
+#define STAT_PLAYER_ID_TOFU           13
+#define STAT_ITEM_BOX_CAPACITY        64
+#define STAT_COMMON_FLAG_INIT_CLR     126
+#define STAT_FILE_LOG_MAX             24
+#define STAT_FILE_LOG_MAX_U           24U
+#define STAT_STATUS_FLAG_MIRROR_ROOM  0x00010000
+#define STAT_STATUS_FLAG_EXTRA_MAP    0x02000000
+#define STAT_STATUS_FLAG_ARRANGE_MODE 0x04000000
+#define STAT_STATUS_FLAG_SCENARIO_B   0x40000000
+#define STAT_SYS_FLAG_ALT_FILES       0x00200000
+#define STAT_FILE_ID_LEON_MEMO        23
+#define STAT_FILE_ID_CLAIRE_MEMO      24
+#define STAT_BONUS_ITEM_SMG_ID        20
+#define STAT_BONUS_ITEM_SMG_QTY       120
+#define STAT_BONUS_ITEM_SPRAY_ID      35
+#define STAT_MAP_FLAG_INIT_BIT        0x1F
+#define STAT_MAP_SCENARIO_ROOM_IDX    0x42
+#define STAT_MAP_ROOM_SCENARIO_B      0x2C
+#define STAT_MAP_ROOM_SCENARIO_A      0x5F
+#define STAT_MAP_ROOM8_CLAIRE_B_X     0x30
+#define STAT_MAP_ROOM8_CLAIRE_B_Y     0x48
+#define STAT_MAP_ROOM8_CLAIRE_B_W     0x28
+#define STAT_MAP_ROOM8_CLAIRE_B_H     0x21
+#define STAT_MAP_ROOM8_CLAIRE_B_U     0x67
+#define STAT_MAP_ROOM8_CLAIRE_B_V     0x67
+#define STAT_MAP_ROOM8_CLAIRE_A_X     0x28
+#define STAT_MAP_ROOM8_CLAIRE_A_Y     0x78
+#define STAT_MAP_ROOM8_CLAIRE_A_W     0x14
+#define STAT_MAP_ROOM8_CLAIRE_A_H     0x12
+#define STAT_MAP_ROOM8_CLAIRE_A_U     0x7B
+#define STAT_MAP_ROOM8_CLAIRE_A_V     0x66
+#define STAT_PAD_REPEAT_MASK          0xF01C
+#define STAT_PAD_REPEAT_TIMING        2566
+#define STAT_CAM_PROJECTION_DIST      208
+#define STAT_PICKED_FLAG_SIDE_PACK    63
+#define STAT_SCENARIO_FLAG_LIGHTER    162
+#define STAT_ITEM_ID_LIGHTER          0x2F
+#define STAT_ITEM_ID_LOCKPICK         0x30
+#define STAT_WEAPON_TABLE_COUNT_U     20U
+#define STAT_ITEM_ATTR_INF_AMMO       0x10
+#define STAT_EQUIP_SLOT_NONE          0x80
+#define STAT_NO_EQUIP_ROOM_A          0x32
+#define STAT_NO_EQUIP_ROOM_B          0x4B
+#define STAT_NO_EQUIP_ROOM_C          0x43
+#define STAT_EQUIP_WPN_FLAGS_MASK     0xF000
+#define STAT_FADE_START_ALPHA         0x0200
+#define STAT_FADE_OUT_SPEED           0x1800
+#define STAT_PARTNER_ID_ADA           14
+#define STAT_COMMON_FLAG_PARTNER_SWAP 0x7F
+#define STAT_EX_FILE_BASE_ID          25
+#define STAT_EX_FILE_COUNT_U          16U
+#define STAT_EX_FILE_MAX_COUNT        17
+#define STAT_HI_NIBBLE_MASK           0xF0
+#define STAT_STAGE2_ROOM_BIT_BASE     0x1E
+#define STAT_STAGE3_ROOM_BIT_BASE     0x3A
+#define STAT_STAGE4_ROOM_BIT_BASE     0x48
+#define STAT_STAGE5_ROOM_BIT_BASE     0x59
+#define STAT_STAGE6_ROOM_BIT_BASE     0x63
+#define STAT_STAGE7_ROOM_BIT_BASE     0x7B
+#define STAT_ITEM_ATTR_COUNT_U        100U
+#define STAT_FONT_FLAG_ENGLISH        0x4000
+#define STAT_ITEM_EXAMINED_NAME_BASE  0x91
+#define STAT_HP_CAUTION_MIN_U         41U
+#define STAT_HP_ORANGE_MIN_U          21U
+#define STAT_ICON_TILE_TAIL_A         11
+#define STAT_ICON_TILE_TAIL_B         12
 
 enum StatStageId {
     STAT_STAGE_1 = 0,
@@ -488,17 +567,17 @@ void statcore_load_ui_textures(void) {
 
     base = g_gfx_bg_color_buf_0;
     if (((StatTexLoadGameState *)g_game_state)->status_flg >= 0) {
-        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, 0x14D0, 1);
+        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, STAT_TEX_MAIN_LEON, 1);
     } else {
-        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, 0x14D1, 1);
+        tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, STAT_TEX_MAIN_CLAIRE, 1);
     }
-    tmp = prim_load_rom_tex(tmp, &g_itembox_icon_atlas_tex, 0x14D5, 1);
+    tmp = prim_load_rom_tex(tmp, &g_itembox_icon_atlas_tex, STAT_TEX_ITEMBOX_ATLAS, 1);
     g_itembox_slot_atlas_tex = g_itembox_icon_atlas_tex;
     g_itembox_slot_atlas_tex.pal_tag = k_stat_itembox_tex_pal_tag;
-    g_itembox_slot_atlas_tex.data_ptr += g_itembox_slot_atlas_tex.stride * 60;
-    prim_load_rom_tex(tmp, &g_stat_ui_cursor_tex, 0x14D2, 0);
+    g_itembox_slot_atlas_tex.data_ptr += g_itembox_slot_atlas_tex.stride * STAT_ITEMBOX_SLOT_ROW_OFS;
+    prim_load_rom_tex(tmp, &g_stat_ui_cursor_tex, STAT_TEX_CURSOR, 0);
     {
-        u8 *buf = g_arena_asset_work_buf + 0x3B800;
+        u8 *buf = g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS;
         StatInvSlot *q = g_player_inventory_slots;
         p = q + 10;
         statmenu_load_all_item_icons(buf);
@@ -508,9 +587,9 @@ void statcore_load_ui_textures(void) {
         p--;
         i--;
         if (p->size_flag == 2) {
-            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + ((p->item_id + 86) * 0x4B0 + 0x3B800));
+            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + ((p->item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
         } else {
-            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + (p->item_id * 0x4B0 + 0x3B800));
+            statmenu_upload_inv_icon((i >> 1) + i, g_arena_asset_work_buf + (p->item_id * STAT_ICON_TILE_BYTES + STAT_ICON_WORK_BUF_OFS));
         }
     } while (i != 0);
 }
@@ -523,17 +602,17 @@ void statcore_init_player_inventory(void) {
     StatInitWork *bf;
 
     slot = g_player_inventory_slots;
-    i = 11;
+    i = STAT_INIT_INV_STRIDE;
     base = 0;
     bf = (StatInitWork *)g_stat_work;
     if (((StatInitInvGameState *)g_game_state)->status_flg < 0) {
-        base = 11;
+        base = STAT_INIT_INV_STRIDE;
     }
-    if (((StatInitInvGameState *)g_game_state)->player_id == 12) {
-        base = 22;
+    if (((StatInitInvGameState *)g_game_state)->player_id == STAT_PLAYER_ID_HUNK) {
+        base = STAT_INIT_INV_STRIDE * 2;
     }
-    if (((StatInitInvGameState *)g_game_state)->player_id == 13) {
-        base = 33;
+    if (((StatInitInvGameState *)g_game_state)->player_id == STAT_PLAYER_ID_TOFU) {
+        base = STAT_INIT_INV_STRIDE * 3;
     }
     do {
         StatInitInvEntry *e;
@@ -543,7 +622,7 @@ void statcore_init_player_inventory(void) {
         slot[i].quantity = e->quantity;
         slot[i].size_flag = e->size_flag;
     } while (i != 0);
-    i = 64;
+    i = STAT_ITEM_BOX_CAPACITY;
     slot = g_item_box_slots;
     {
         u8 v = k_stat_init_inventory_table[base].item_id;
@@ -558,12 +637,12 @@ void statcore_init_player_inventory(void) {
     } while (i != 0);
     ((StatInitInvGameState *)g_game_state)->max_inv_slots = 8;
     ((StatInitInvGameState *)g_game_state)->map_flags = 0;
-    bitflag_set(&g_inf_ammo_weapon_flags, 18);
-    bitflag_clear(&g_common_flags, 126);
-    i = 24;
+    bitflag_set(&g_inf_ammo_weapon_flags, WPN_GATLING_GUN);
+    bitflag_clear(&g_common_flags, STAT_COMMON_FLAG_INIT_CLR);
+    i = STAT_FILE_LOG_MAX;
     do {
         i--;
-        ((StatInitInvGameState *)g_game_state)->file_log[i] = 0xFF;
+        ((StatInitInvGameState *)g_game_state)->file_log[i] = INVALID_IDX_U8;
     } while (i != 0);
     if (g_status_keep_files_flag == 0) {
         i = 8;
@@ -571,26 +650,26 @@ void statcore_init_player_inventory(void) {
             i--;
             ((StatInitInvGameState *)g_game_state)->ex_file_nibbles[i] = 0;
         } while (i != 0);
-        ((StatInitInvGameState *)g_game_state)->ex_file_count = 0xFF;
+        ((StatInitInvGameState *)g_game_state)->ex_file_count = INVALID_IDX_U8;
     }
-    if (((StatInitInvGameState *)g_game_state)->status_flg & 0x04000000) {
-        if (!(((StatInitInvGameState *)g_game_state)->system_flg & 0x200000) && !(((StatInitInvGameState *)g_game_state)->status_flg & 0x40000000)) {
+    if (((StatInitInvGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_ARRANGE_MODE) {
+        if (!(((StatInitInvGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) && !(((StatInitInvGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B)) {
             if (((StatInitInvGameState *)g_game_state)->status_flg >= 0) {
-                ((StatInitInvGameState *)g_game_state)->file_log[0] = 23;
+                ((StatInitInvGameState *)g_game_state)->file_log[0] = STAT_FILE_ID_LEON_MEMO;
             } else {
-                ((StatInitInvGameState *)g_game_state)->file_log[0] = 24;
+                ((StatInitInvGameState *)g_game_state)->file_log[0] = STAT_FILE_ID_CLAIRE_MEMO;
             }
         }
-        ((StatInitInvGameState *)g_game_state)->bonus_slot_item = 20;
-        ((StatInitInvGameState *)g_game_state)->bonus_slot_qty = 120;
+        ((StatInitInvGameState *)g_game_state)->bonus_slot_item = STAT_BONUS_ITEM_SMG_ID;
+        ((StatInitInvGameState *)g_game_state)->bonus_slot_qty = STAT_BONUS_ITEM_SMG_QTY;
         ((StatInitInvGameState *)g_game_state)->bonus_slot_size = 0;
-        slot[1].item_id = 35;
+        slot[1].item_id = STAT_BONUS_ITEM_SPRAY_ID;
         slot[1].quantity = 1;
         slot[1].size_flag = 0;
-        slot[2].item_id = 35;
+        slot[2].item_id = STAT_BONUS_ITEM_SPRAY_ID;
         slot[2].quantity = 1;
         slot[2].size_flag = 0;
-        slot[3].item_id = 35;
+        slot[3].item_id = STAT_BONUS_ITEM_SPRAY_ID;
         slot[3].quantity = 1;
         slot[3].size_flag = 0;
     }
@@ -616,19 +695,19 @@ void statcore_init_session_flags(void) {
         ((StatSessionGameState *)g_game_state)->weapon_ready_flg |= 1;
     }
     if (((StatSessionGameState *)g_game_state)->map_init_flg & 1) {
-        bitflag_clear(((StatSessionGameState *)g_game_state)->map_flags, 0x1F);
+        bitflag_clear(((StatSessionGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
     } else {
-        bitflag_set(((StatSessionGameState *)g_game_state)->map_flags, 0x1F);
+        bitflag_set(((StatSessionGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
     }
-    if (((StatSessionGameState *)g_game_state)->status_flg & 0x40000000) {
-        g_mapui_scenario_room_ptr[0x42] = 0x2C;
+    if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B) {
+        g_mapui_scenario_room_ptr[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_B;
     } else {
-        g_mapui_scenario_room_ptr[0x42] = 0x5F;
+        g_mapui_scenario_room_ptr[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_A;
     }
     if (((StatSessionGameState *)g_game_state)->status_flg >= 0) {
-        if (((StatSessionGameState *)g_game_state)->status_flg & 0x02000000) {
+        if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_EXTRA_MAP) {
             MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
-            if ((((StatSessionGameState *)g_game_state)->system_flg & 0x200000) == 0) {
+            if ((((StatSessionGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
                 bitflag_set(&g_map_special_icon_flags, 4);
             }
             p->room0_hidden = 0;
@@ -651,15 +730,15 @@ void statcore_init_session_flags(void) {
             p->room10_hidden = 1;
         }
     } else {
-        if (((StatSessionGameState *)g_game_state)->status_flg & 0x42000000) {
+        if (((StatSessionGameState *)g_game_state)->status_flg & (STAT_STATUS_FLAG_SCENARIO_B | STAT_STATUS_FLAG_EXTRA_MAP)) {
             MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
-            p->room8_x = 0x30;
-            p->room8_y = 0x48;
-            p->room8_w = 0x28;
-            p->room8_h = 0x21;
-            p->room8_u = 0x67;
-            p->room8_v = 0x67;
-            if ((((StatSessionGameState *)g_game_state)->system_flg & 0x200000) == 0) {
+            p->room8_x = STAT_MAP_ROOM8_CLAIRE_B_X;
+            p->room8_y = STAT_MAP_ROOM8_CLAIRE_B_Y;
+            p->room8_w = STAT_MAP_ROOM8_CLAIRE_B_W;
+            p->room8_h = STAT_MAP_ROOM8_CLAIRE_B_H;
+            p->room8_u = STAT_MAP_ROOM8_CLAIRE_B_U;
+            p->room8_v = STAT_MAP_ROOM8_CLAIRE_B_V;
+            if ((((StatSessionGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
                 bitflag_set(&g_map_special_icon_flags, 4);
             }
             p->room0_hidden = 0;
@@ -672,12 +751,12 @@ void statcore_init_session_flags(void) {
             p->room10_hidden = 0;
         } else {
             MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
-            p->room8_x = 0x28;
-            p->room8_y = 0x78;
-            p->room8_w = 0x14;
-            p->room8_h = 0x12;
-            p->room8_u = 0x7B;
-            p->room8_v = 0x66;
+            p->room8_x = STAT_MAP_ROOM8_CLAIRE_A_X;
+            p->room8_y = STAT_MAP_ROOM8_CLAIRE_A_Y;
+            p->room8_w = STAT_MAP_ROOM8_CLAIRE_A_W;
+            p->room8_h = STAT_MAP_ROOM8_CLAIRE_A_H;
+            p->room8_u = STAT_MAP_ROOM8_CLAIRE_A_U;
+            p->room8_v = STAT_MAP_ROOM8_CLAIRE_A_V;
             p->room0_hidden = 1;
             p->room1_hidden = 1;
             p->room2_hidden = 1;
@@ -702,8 +781,8 @@ void statcore_main_entry(void) {
     g_stat_saved_video_mode = gfx_get_video_mode_idx();
     main_queue_video_mode(0);
     fade_set_bg_clear_mode(4, 13);
-    pad_ctrl_set_repeat_config(0xF01C, 2566);
-    gfx_cam_set_projection(208);
+    pad_ctrl_set_repeat_config(STAT_PAD_REPEAT_MASK, STAT_PAD_REPEAT_TIMING);
+    gfx_cam_set_projection(STAT_CAM_PROJECTION_DIST);
     g_screen_overlay_mode = 0;
     statcore_load_ui_textures();
     if (g->status_flg >= 0) {
@@ -712,29 +791,29 @@ void statcore_main_entry(void) {
         g_mapui_floor6_rooms_ptr = &k_mapui_floor_rooms_claire;
     }
     if (bf->icon_reload_req != 0) {
-        statmenu_load_all_item_icons((void *)(g_arena_asset_work_buf + 0x3B800));
+        statmenu_load_all_item_icons((void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS));
         i = 10;
         do {
             i--;
             if (g->slots[i].size_flag == 2) {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + 0x3B800 + (g->slots[i].item_id + 86) * 1200));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS + (g->slots[i].item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES));
             } else {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + 0x3B800 + g->slots[i].item_id * 1200));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(g_arena_asset_work_buf + STAT_ICON_WORK_BUF_OFS + g->slots[i].item_id * STAT_ICON_TILE_BYTES));
             }
         } while (i != 0);
         bf->icon_reload_req = 0;
     }
-    if (bitflag_test(&g_item_picked_flags_a, 63) != 0) {
+    if (bitflag_test(&g_item_picked_flags_a, STAT_PICKED_FLAG_SIDE_PACK) != 0) {
         ((StatMainGameState *)g_game_state)->max_inv_slots = 10;
     }
-    if (((StatMainGameState *)g_game_state)->status_flg >= 0 && bitflag_test(&g_scenario_flags, 162) != 0) {
-        ((StatMainGameState *)g_game_state)->special_item_id = 47;
+    if (((StatMainGameState *)g_game_state)->status_flg >= 0 && bitflag_test(&g_scenario_flags, STAT_SCENARIO_FLAG_LIGHTER) != 0) {
+        ((StatMainGameState *)g_game_state)->special_item_id = STAT_ITEM_ID_LIGHTER;
     }
-    for (i = 1; i < 20U; i++) {
+    for (i = 1; i < STAT_WEAPON_TABLE_COUNT_U; i++) {
         if (bitflag_test(&g_inf_ammo_weapon_flags, i) != 0) {
-            ((StatItemAttrEntry *)g_stat_item_attr_tbl)[i].attr_flags |= 0x10;
+            ((StatItemAttrEntry *)g_stat_item_attr_tbl)[i].attr_flags |= STAT_ITEM_ATTR_INF_AMMO;
         } else {
-            ((StatItemAttrEntry *)g_stat_item_attr_tbl)[i].attr_flags &= ~0x10;
+            ((StatItemAttrEntry *)g_stat_item_attr_tbl)[i].attr_flags &= ~STAT_ITEM_ATTR_INF_AMMO;
         }
     }
     g_stat_saved_cam_cut = ((StatMainGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
@@ -762,7 +841,7 @@ void statcore_main_entry(void) {
     bf->cursor_slot = 0;
     bf->combine_slot = 0;
     if (bf->saved_equip_flag != 0) {
-        bf->prev_equip_slot = 0x80;
+        bf->prev_equip_slot = STAT_EQUIP_SLOT_NONE;
         bf->prev_equip_item = 0;
         bf->saved_equip_flag = 0;
         bf->equip_slot_idx = bf->saved_equip_slot;
@@ -790,10 +869,10 @@ void statcore_exit_cleanup(void) {
     n64_sched_set_audio_pause(0);
     m = (StatExitWork *)g_stat_work;
     statmenu_vram_clear_stub(1);
-    if (((StatExitGameState *)g_game_state)->cur_room_id == 0x32 || ((StatExitGameState *)g_game_state)->cur_room_id == 0x4B || ((StatExitGameState *)g_game_state)->cur_room_id == 0x43) {
+    if (((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_A || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_B || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_C) {
         u8 t0 = m->equip_slot_idx;
         u8 t1 = m->equip_item_id;
-        ((StatExitWork *)g_stat_work)->equip_slot_idx = 0x80;
+        ((StatExitWork *)g_stat_work)->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
         ((StatExitWork *)g_stat_work)->equip_item_id = 0;
         m->saved_equip_flag = 1;
         m->saved_equip_slot = t0;
@@ -805,15 +884,15 @@ void statcore_exit_cleanup(void) {
         wpn_load_model_and_anim(&g_player_actor);
     }
     if (m->prev_equip_item != m->equip_item_id) {
-        ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= 0xF000;
+        ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
         if (m->equip_item_id != 0) {
             ((StatExitGameState *)g_game_state)->equip_wpn_word.h |= ((StatExitGameState *)g_game_state)->inv_slots[m->equip_slot_idx].item_id;
         } else {
-            ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= 0xF000;
+            ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
         }
         wpn_unload_parts(&g_player_actor);
         wpn_load_model_and_anim(&g_player_actor);
-        if (((StatExitGameState *)g_game_state)->status_flg & 0x10000) {
+        if (((StatExitGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_MIRROR_ROOM) {
             mirror_pre_pass_noop(&g_player_actor);
         }
         bgm_ctrl_load_weapon_se_bank(((StatExitGameState *)g_game_state)->equip_wpn_word.b.lo);
@@ -846,15 +925,15 @@ void statcore_exit_cleanup(void) {
 }
 
 void statcore_begin_fade_out(void) {
-    fade_start_channel(0x200, 0x1800, 7, 1);
+    fade_start_channel(STAT_FADE_START_ALPHA, STAT_FADE_OUT_SPEED, 7, 1);
     g_stat_work_substate = 1;
 }
 
 void statcore_wait_fade_out(void) {
 
     if (fade_is_channel_done(0) != 0) {
-        fade_start_channel(0x200, 0, 7, 1);
-        fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
+        fade_start_channel(STAT_FADE_START_ALPHA, 0, 7, 1);
+        fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, 0);
         g_stat_work[0] = 2;
     }
 }
@@ -865,24 +944,24 @@ void statcore_swap_partner_inventory(s32 partner_id) {
     StatPartnerWork *m = (StatPartnerWork *)g_stat_work;
     u32 i = 0;
 
-    if ((u32)(partner_id - 14) < 2U) {
+    if ((u32)(partner_id - STAT_PARTNER_ID_ADA) < 2U) {
         u32 base;
         u32 cur;
         cur = m->equip_slot_idx;
         g->saved_equip_slot = cur;
         g->saved_max_slots = g->max_inv_slots;
-        bitflag_set(&g_common_flags, 0x7F, cur);
-        if (partner_id == 14) {
+        bitflag_set(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP, cur);
+        if (partner_id == STAT_PARTNER_ID_ADA) {
             base = 0;
-            m->equip_item_id = 3;
+            m->equip_item_id = WPN_HANDGUN_CLAIRE;
             m->equip_slot_idx = 0;
         } else {
-            base = 11;
+            base = STAT_INIT_INV_STRIDE;
             m->equip_item_id = 0;
-            m->equip_slot_idx = 0x80;
+            m->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
         }
         g->max_inv_slots = 8;
-        while (i < 11) {
+        while (i < STAT_INIT_INV_STRIDE) {
             g->saved_inv_slots[i].a = g->inv_slots[i].a;
             g->saved_inv_slots[i].b = g->inv_slots[i].b;
             g->saved_inv_slots[i].c = g->inv_slots[i].c;
@@ -892,29 +971,29 @@ void statcore_swap_partner_inventory(s32 partner_id) {
             i++;
         }
     } else {
-        if (bitflag_test(&g_common_flags, 0x7F) != 0) {
+        if (bitflag_test(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP) != 0) {
             for (i = 0; i < 10; i++) {
                 g->inv_slots[i].a = g->saved_inv_slots[i].a;
                 g->inv_slots[i].b = g->saved_inv_slots[i].b;
                 g->inv_slots[i].c = g->saved_inv_slots[i].c;
             }
             g->max_inv_slots = g->saved_max_slots;
-            if ((m->equip_slot_idx = g->saved_equip_slot) != 0x80) {
+            if ((m->equip_slot_idx = g->saved_equip_slot) != STAT_EQUIP_SLOT_NONE) {
                 m->equip_item_id = g->inv_slots[g->saved_equip_slot].a;
             } else {
                 m->equip_item_id = 0;
             }
             if (partner_id & 1) {
-                g->inv_slots[10].a = 0x30;
+                g->inv_slots[10].a = STAT_ITEM_ID_LOCKPICK;
                 g->inv_slots[10].b = 1;
                 g->inv_slots[10].c = 0;
             } else {
-                g->inv_slots[10].a = 0x2F;
+                g->inv_slots[10].a = STAT_ITEM_ID_LIGHTER;
                 g->inv_slots[10].b = 1;
                 g->inv_slots[10].c = 0;
             }
         }
-        bitflag_clear(&g_common_flags, 0x7F);
+        bitflag_clear(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP);
     }
 }
 
@@ -926,14 +1005,14 @@ s32 statcore_add_collected_file(s32 file_id) {
 
     u32 i = 0;
 
-    if ((u32)(file_id - 25) < 16U) {
+    if ((u32)(file_id - STAT_EX_FILE_BASE_ID) < STAT_EX_FILE_COUNT_U) {
         u8 idx;
         u8 mod;
-        if (((StatFileLogGameState *)g_game_state)->ex_file_count == 0xFF) {
+        if (((StatFileLogGameState *)g_game_state)->ex_file_count == INVALID_IDX_U8) {
             ((StatFileLogGameState *)g_game_state)->ex_file_count = 1;
         } else {
             ((StatFileLogGameState *)g_game_state)->ex_file_count++;
-            if (((StatFileLogGameState *)g_game_state)->ex_file_count >= 17) {
+            if (((StatFileLogGameState *)g_game_state)->ex_file_count >= STAT_EX_FILE_MAX_COUNT) {
                 task_exit();
                 return 0;
             }
@@ -941,16 +1020,16 @@ s32 statcore_add_collected_file(s32 file_id) {
         idx = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) / 2;
         mod = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) % 2;
         if (mod == 0) {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0x0F) | ((file_id - 25) << 4);
+            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & BIT_MASK_4) | ((file_id - STAT_EX_FILE_BASE_ID) << 4);
             return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
         } else {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0xF0) | (file_id - 25);
+            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & STAT_HI_NIBBLE_MASK) | (file_id - STAT_EX_FILE_BASE_ID);
             return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
         }
     }
 
-    for (; i < 24U; i++) {
-        if (((StatFileLogGameState *)g_game_state)->file_log[i] == 0xFF) {
+    for (; i < STAT_FILE_LOG_MAX_U; i++) {
+        if (((StatFileLogGameState *)g_game_state)->file_log[i] == INVALID_IDX_U8) {
             ((StatFileLogGameState *)g_game_state)->file_log[i] = file_id;
             return i;
         }
@@ -967,22 +1046,22 @@ void statcore_mark_room_visited(void) {
     case STAT_STAGE_1:
         break;
     case STAT_STAGE_2:
-        room_bit_idx = 0x1E;
+        room_bit_idx = STAT_STAGE2_ROOM_BIT_BASE;
         break;
     case STAT_STAGE_3:
-        room_bit_idx = 0x3A;
+        room_bit_idx = STAT_STAGE3_ROOM_BIT_BASE;
         break;
     case STAT_STAGE_4:
-        room_bit_idx = 0x48;
+        room_bit_idx = STAT_STAGE4_ROOM_BIT_BASE;
         break;
     case STAT_STAGE_5:
-        room_bit_idx = 0x59;
+        room_bit_idx = STAT_STAGE5_ROOM_BIT_BASE;
         break;
     case STAT_STAGE_6:
-        room_bit_idx = 0x63;
+        room_bit_idx = STAT_STAGE6_ROOM_BIT_BASE;
         break;
     case STAT_STAGE_7:
-        room_bit_idx = 0x7B;
+        room_bit_idx = STAT_STAGE7_ROOM_BIT_BASE;
         break;
     }
     room_bit_idx += ((StatVisitedRoomGameState *)g_game_state)->room_id;
@@ -995,12 +1074,12 @@ void statcore_draw_item_name(s32 pos_x, s32 pos_y, s32 color_flags, u32 item_id)
 
     s32 v = 0;
 
-    if (item_id < 100U) {
-        v = ((StatItemNameAttr *)g_stat_item_attr_tbl)[item_id].examine_flag_idx & 0xF;
+    if (item_id < STAT_ITEM_ATTR_COUNT_U) {
+        v = ((StatItemNameAttr *)g_stat_item_attr_tbl)[item_id].examine_flag_idx & BIT_MASK_4;
     }
-    color_flags |= 0x4000;
+    color_flags |= STAT_FONT_FLAG_ENGLISH;
     if (v != 0 && bitflag_test(&g_item_examined_flags, v) != 0) {
-        font_draw_item_name(pos_x, pos_y, color_flags, v + 0x91);
+        font_draw_item_name(pos_x, pos_y, color_flags, v + STAT_ITEM_EXAMINED_NAME_BASE);
     } else {
         font_draw_item_name(pos_x, pos_y, color_flags, item_id);
     }
@@ -1034,17 +1113,17 @@ s32 statcore_get_health_grade(void) {
     if ((max_hp >> 1) < hp) {
         return 0;
     }
-    if (hp >= 41U) {
+    if (hp >= STAT_HP_CAUTION_MIN_U) {
         return 1;
     }
-    if (hp >= 21U) {
+    if (hp >= STAT_HP_ORANGE_MIN_U) {
         return 2;
     }
     return 3;
 }
 
 s32 statcore_is_two_slot_item(s32 item_id) {
-    return (u32) (item_id - 0xE) < 6U;
+    return (u32) (item_id - WPN_SPARK_SHOT) < 6U;
 }
 
 u8 statcore_find_combine_recipe(void) {
@@ -1157,11 +1236,11 @@ void statcore_shift_inv_two_slots(s32 shift_down) {
             g->inv_slots[i + 2].size_flag = g->inv_slots[i].size_flag;
             statmenu_copy_inv_icon_tile((i >> 1) + i, (i >> 1) + i + 3);
         } while (i != 0);
-        if (m->equip_slot_idx < g->max_inv_slots - 2 && m->equip_slot_idx != 0x80) {
+        if (m->equip_slot_idx < g->max_inv_slots - 2 && m->equip_slot_idx != STAT_EQUIP_SLOT_NONE) {
             m->equip_slot_idx += 2;
             return;
         }
-        m->equip_slot_idx = 0x80;
+        m->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
         m->equip_item_id = 0;
         return;
     }
@@ -1174,11 +1253,11 @@ void statcore_shift_inv_two_slots(s32 shift_down) {
         i++;
     } while (i < (u32)(g->max_inv_slots - 2));
     statcore_set_inv_slot(g->max_inv_slots - 1, 0, 0, 0);
-    statmenu_clear_inv_icon_tile(0xB);
+    statmenu_clear_inv_icon_tile(STAT_ICON_TILE_TAIL_A);
     statcore_set_inv_slot(g->max_inv_slots - 2, 0, 0, 0);
-    statmenu_clear_inv_icon_tile(0xC);
-    if (m->equip_slot_idx < 2 || m->equip_slot_idx == 0x80) {
-        m->equip_slot_idx = 0x80;
+    statmenu_clear_inv_icon_tile(STAT_ICON_TILE_TAIL_B);
+    if (m->equip_slot_idx < 2 || m->equip_slot_idx == STAT_EQUIP_SLOT_NONE) {
+        m->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
         m->equip_item_id = 0;
     } else {
         m->equip_slot_idx -= 2;

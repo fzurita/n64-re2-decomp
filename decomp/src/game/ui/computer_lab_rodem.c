@@ -1,5 +1,24 @@
 /* game/ui/computer_lab_rodem.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define RODEM_PAD_CONFIRM_MASK      0x1000
+#define RODEM_PAD_DPAD_MASK         0xF0
+#define RODEM_PAD_BTN_MASK          BIT_MASK_4
+#define RODEM_SYS_FLAG_FINGERPRINT  0x200
+#define RODEM_COMMON_FLAG_REG_DONE  0x5B
+#define RODEM_SPRITE_COUNT          0x16C
+#define RODEM_FONT_WORK_OFFSET      0x3B800
+#define RODEM_FONT_ROM_ID           0x14D4
+#define RODEM_TEXT_SCALE_X          0x40
+#define RODEM_TEXT_SCALE_Y          4
+#define RODEM_SFX_SESSION_OPEN      0x02060000
+#define RODEM_SFX_SESSION_CLOSE     0x02070000
+#define RODEM_BORDER_X              12
+#define RODEM_BORDER_Y              10
+#define RODEM_BORDER_W              252
+#define RODEM_BORDER_H              139
+#define RODEM_WORK_HEAP_SIZE        0x5320
 
 typedef enum RodemInputMode {
     RODEM_INPUT_CONFIRM = 0,
@@ -143,16 +162,16 @@ void pc_rodem_registry_task(void) {
     if (pc_term_update_window_anim() == 0) {
         switch (g_pc_rodem_task_state) {
         case RODEM_INPUT_CONFIRM:
-            if (g_pc_rodem_stream_done_flag != 0 && (((GameStateRodemView *)g_game_state)->pad_press & 0x1000)) {
+            if (g_pc_rodem_stream_done_flag != 0 && (((GameStateRodemView *)g_game_state)->pad_press & RODEM_PAD_CONFIRM_MASK)) {
                 g_pc_rodem_stream_advance_flag = 1;
             }
             break;
         case RODEM_INPUT_ANY_KEY:
             if (g_pc_rodem_stream_done_flag != 0) {
-                if (((GameStateRodemView *)g_game_state)->pad_trig & 0xF0) {
+                if (((GameStateRodemView *)g_game_state)->pad_trig & RODEM_PAD_DPAD_MASK) {
                     g_pc_rodem_stream_advance_flag = 1;
                 }
-                if (((GameStateRodemView *)g_game_state)->pad_trig & 0xF) {
+                if (((GameStateRodemView *)g_game_state)->pad_trig & RODEM_PAD_BTN_MASK) {
                     g_pc_rodem_stream_advance_flag = 1;
                 }
             }
@@ -168,7 +187,7 @@ void pc_rodem_registry_task(void) {
             g_pc_term_work_ptr = ((GameStateRodemView *)g_game_state)->work_heap_ptr;
             w = (PcTermWorkRodemView *)g_pc_term_work_ptr;
             ((GameStateRodemView *)g_game_state)->work_heap_ptr = w + 1;
-            if (((GameStateRodemView *)g_game_state)->system_flags & 0x200) {
+            if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
                 pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 0);
                 pc_term_print_stream(0, &k_str_rodem_reg_fingerprint_nl, &g_pc_rodem_stream_done_flag);
             } else {
@@ -176,37 +195,37 @@ void pc_rodem_registry_task(void) {
             }
             g_pc_rodem_stream_done_flag = 0;
             g_pc_rodem_stream_advance_flag = 0;
-            if (((GameStateRodemView *)g_game_state)->system_flags & 0x200) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 8;
+            if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_PLEASE_WAIT;
                 break;
             }
-            ((GameStateRodemView *)g_game_state)->pc_sub_state = 1;
+            ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_SYSTEM_HDR;
             /* fallthrough */
         case RODEM_STEP_SYSTEM_HDR:
             pc_term_print_stream(1, &k_str_rodem_system_hdr, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 2;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_STAFF_REGISTRY;
             }
             break;
         case RODEM_STEP_STAFF_REGISTRY:
-            g_pc_rodem_state = 0xC;
+            g_pc_rodem_state = RODEM_STEP_CLOSE_IMMEDIATE;
             pc_term_print_stream(1, &k_str_rodem_staff_registry, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 3;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ACCESSING;
             }
             break;
         case RODEM_STEP_ACCESSING:
-            g_pc_rodem_state = 2;
+            g_pc_rodem_state = RODEM_STEP_STAFF_REGISTRY;
             pc_term_print_stream(1, &k_str_rodem_accessing, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 4;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
             }
             break;
         case RODEM_STEP_ENTER_USERNAME:
-            g_pc_rodem_state = 3;
+            g_pc_rodem_state = RODEM_STEP_ACCESSING;
             pc_term_print_stream(1, &k_str_rodem_enter_username, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 5;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_READ_INPUT;
                 ((GameStateRodemView *)g_game_state)->pc_input_mode = 1;
             }
             break;
@@ -214,49 +233,49 @@ void pc_rodem_registry_task(void) {
             if (pc_term_read_input_line(8, 0) != 0) {
                 ((GameStateRodemView *)g_game_state)->pc_input_mode = 2;
                 if (re2_strcmp(&w->input_line_buf, &k_str_rodem_guest_name_nemesis) == 0) {
-                    ((GameStateRodemView *)g_game_state)->pc_sub_state = 7;
+                    ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_REG_FINGERPRINT;
                     pc_term_clear_screen_buf();
                 } else {
-                    ((GameStateRodemView *)g_game_state)->pc_sub_state = 6;
+                    ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_NAME_NOT_FOUND;
                 }
             }
             break;
         case RODEM_STEP_NAME_NOT_FOUND:
-            g_pc_rodem_state = 4;
+            g_pc_rodem_state = RODEM_STEP_ENTER_USERNAME;
             pc_term_print_stream(1, &k_str_rodem_name_not_found, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 4;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
             }
             break;
         case RODEM_STEP_REG_FINGERPRINT:
-            g_pc_rodem_state = 6;
+            g_pc_rodem_state = RODEM_STEP_NAME_NOT_FOUND;
             pc_term_print_stream(1, &k_str_rodem_reg_fingerprint, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->system_flags |= 0x200;
-                bitflag_set(&g_common_flags, 0x5B);
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 0xC;
+                ((GameStateRodemView *)g_game_state)->system_flags |= RODEM_SYS_FLAG_FINGERPRINT;
+                bitflag_set(&g_common_flags, RODEM_COMMON_FLAG_REG_DONE);
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_IMMEDIATE;
             }
             break;
         case RODEM_STEP_PLEASE_WAIT:
-            g_pc_rodem_state = 8;
+            g_pc_rodem_state = RODEM_STEP_PLEASE_WAIT;
             pc_term_print_stream(1, &k_str_rodem_please_wait, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 9;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_REG_COMPLETE;
             }
             break;
         case RODEM_STEP_REG_COMPLETE:
-            g_pc_rodem_state = 9;
+            g_pc_rodem_state = RODEM_STEP_REG_COMPLETE;
             pc_term_print_stream(1, &k_str_rodem_reg_complete, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = 0xA;
+                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_GUEST_24H;
             }
             break;
         case RODEM_STEP_GUEST_24H:
-            g_pc_rodem_prev_state = 0xA;
-            g_pc_rodem_state = 0xB;
+            g_pc_rodem_prev_state = RODEM_STEP_GUEST_24H;
+            g_pc_rodem_state = RODEM_STEP_CLOSE_ANIM;
             pc_term_print_stream(1, &k_str_rodem_guest_24h_notice, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->system_flags &= ~0x200;
+                ((GameStateRodemView *)g_game_state)->system_flags &= ~RODEM_SYS_FLAG_FINGERPRINT;
                 pc_term_close_session(1);
                 return;
             }
@@ -270,7 +289,7 @@ void pc_rodem_registry_task(void) {
         }
         if (w->cancel_requested == 1) {
             w->cancel_requested = 0;
-            ((GameStateRodemView *)g_game_state)->pc_sub_state = 0xB;
+            ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_ANIM;
         }
     }
     if ((g_pc_rodem_stream_advance_flag & g_pc_rodem_stream_done_flag) || (state != ((GameStateRodemView *)g_game_state)->pc_sub_state)) {
@@ -280,7 +299,7 @@ void pc_rodem_registry_task(void) {
         g_pc_rodem_prev_state = 0;
     }
     pc_term_build_glyph_entries(1);
-    pc_term_render_sprites(0x16C);
+    pc_term_render_sprites(RODEM_SPRITE_COUNT);
 }
 
 void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
@@ -289,14 +308,14 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
 
     g_screen_fade_ctrl.fade_mode = 0;
     p = (PcTermWorkOpenView *)g_pc_term_work_ptr;
-    prim_load_rom_tex(g_arena_asset_work_buf + 0x3B800, &g_pc_term_font_tex, 0x14D4, 1);
+    prim_load_rom_tex(g_arena_asset_work_buf + RODEM_FONT_WORK_OFFSET, &g_pc_term_font_tex, RODEM_FONT_ROM_ID, 1);
     g_screen_fade_ctrl.fade_mode = 0;
     pc_term_clear_screen_buf();
-    for (i = 0; i < 0x16C; i++) {
+    for (i = 0; i < RODEM_SPRITE_COUNT; i++) {
         pc_term_unpack_sprite_entry(p->sprite_slots[i], &k_pc_term_sprite_defs[i]);
     }
-    p->text_scale_x = 0x40;
-    p->text_scale_y = 4;
+    p->text_scale_x = RODEM_TEXT_SCALE_X;
+    p->text_scale_y = RODEM_TEXT_SCALE_Y;
     p->cursor_row = 0;
     p->cursor_col = 0;
     p->stream_char_idx = 0;
@@ -306,10 +325,10 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
     main_set_room_camera_cut(camera_cut);
     task_sleep(1);
     if (play_open_anim != 0) {
-        sndmgr_queue_sfx_3d(0x02060000, 0);
+        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_OPEN, 0);
         ((GameStateTermOpenView *)g_game_state)->border_anim_dir = 0;
-        while (pc_term_step_border_anim(0xC, 0xA, 0xFC, 0x8B) != 0) {
-            pc_term_render_sprites(0x16C);
+        while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
+            pc_term_render_sprites(RODEM_SPRITE_COUNT);
             task_sleep(1);
         }
     }
@@ -319,15 +338,15 @@ void pc_term_close_session(s32 play_close_anim) {
     PcTermWorkCloseView *p = (PcTermWorkCloseView *)g_pc_term_work_ptr;
 
     if (play_close_anim != 0) {
-        sndmgr_queue_sfx_3d(0x02070000, 0);
+        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_CLOSE, 0);
         ((GameStateTermCloseView *)g_game_state)->border_anim_dir = 1;
-        while (pc_term_step_border_anim(0xC, 0xA, 0xFC, 0x8B) != 0) {
+        while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
             task_sleep(1);
         }
     }
     ((GameStateTermCloseView *)g_game_state)->pc_active_flag = 0;
     ((GameStateTermCloseView *)g_game_state)->pc_sub_state = 0;
-    ((GameStateTermCloseView *)g_game_state)->work_heap_addr -= 0x5320;
+    ((GameStateTermCloseView *)g_game_state)->work_heap_addr -= RODEM_WORK_HEAP_SIZE;
     main_set_room_camera_cut(p->saved_camera_cut);
     g_screen_fade_ctrl.fade_mode = 2;
     g_pad_menu_mode_stack <<= 1;

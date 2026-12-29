@@ -1,5 +1,48 @@
 /* menus/ending/ending_credits.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define ENDING_LCG_MULT             0x41C64E6D
+#define ENDING_LCG_ADD              0x3039
+#define ENDING_LCG_MOD              32767
+#define ENDING_LCG_MOD_D            32767.0
+#define ENDING_RAND_SPAN_D          14.0
+#define ENDING_COSTUME_LEON_A       15
+#define ENDING_COSTUME_CLAIRE_A     16
+#define ENDING_COSTUME_EXTRA        17
+#define ENDING_SYS_FLAG_TOFU        1
+#define ENDING_SYS_FLAG_EXTRA       8
+#define ENDING_SCEN_FLAG_B_SIDE     0x40000000
+#define ENDING_SCEN_FLAG_CARRY_MASK 0xC4000000
+#define ENDING_SCEN_BIT_EXTRA       6
+#define ENDING_RAND_SEED_HI_MASK    0xF0
+#define ENDING_EXTRA_START_X        (-0x1CFF)
+#define ENDING_EXTRA_START_Z        (-0x5FAC)
+#define ENDING_SCEN_B_START_X       (-0x4600)
+#define ENDING_SCEN_B_START_Z       (-0x54DA)
+#define ENDING_SCEN_B_START_ROT     0x190
+#define ENDING_SCEN_A_START_X       0x4972
+#define ENDING_SCEN_A_START_Z       (-0xC5C)
+#define ENDING_CHAR_HUNK            0x0C
+#define ENDING_CHAR_TOFU            0x0D
+#define ENDING_HP_NORMAL            0xC8
+#define ENDING_HP_TOFU              0x190
+#define ENDING_ZAP_BIT_13           0x13
+#define ENDING_ZAP_BIT_14           0x14
+#define ENDING_UNLOCK_SMG           0x10
+#define ENDING_UNLOCK_ROCKET        0x20
+#define ENDING_UNLOCK_GATLING       0x40
+#define ENDING_UNLOCK_BIT_GATLING   0x12
+#define ENDING_TPL_ARCHIVE_ID       0x1F94
+#define ENDING_DMA_ALIGN_MASK       (~7)
+#define CREDITS_1BPP_ROW_BYTES      40
+#define CREDITS_LINE_PIXELS_U       0x140U
+#define CREDITS_RGB5551_WHITE       0xFFFF
+#define CREDITS_RGB5551_R_SHIFT     11
+#define CREDITS_CHUNK_COUNT         9
+#define CREDITS_RGB_ZBUF_OFFSET     0x17700
+#define CREDITS_PAUSE_COUNT         3U
 
 typedef struct {
     u8 id;
@@ -175,9 +218,9 @@ static inline s32 rand_1_15(void) {
     s32 r;
     f32 f, a, frac;
 
-    g_lcg_rng_seed = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
-    r = (g_lcg_rng_seed >> 16) & 0x7FFF;
-    f = (f32)((((f64)(r % 32767) / 32767.0) * 14.0) + 1.0);
+    g_lcg_rng_seed = g_lcg_rng_seed * ENDING_LCG_MULT + ENDING_LCG_ADD;
+    r = (g_lcg_rng_seed >> 16) & S16_MAX_VAL;
+    f = (f32)((((f64)(r % ENDING_LCG_MOD) / ENDING_LCG_MOD_D) * ENDING_RAND_SPAN_D) + 1.0);
     a = f < 0.0f ? -f : f;
     frac = a;
     frac = frac - (f32)(s32)frac;
@@ -198,13 +241,17 @@ static inline s32 rand_1_15(void) {
 }
 
 void ending_prep_next_scenario_save(void) {
-    u8 tab[5] = { 15, 16, 15, 16, 17 };
+    u8 tab[5] = {
+        ENDING_COSTUME_LEON_A, ENDING_COSTUME_CLAIRE_A,
+        ENDING_COSTUME_LEON_A, ENDING_COSTUME_CLAIRE_A,
+        ENDING_COSTUME_EXTRA
+    };
     GameState *g = (GameState *)g_game_state;
     s32 idx;
 
-    if (g->sys_flags & 8) {
+    if (g->sys_flags & ENDING_SYS_FLAG_EXTRA) {
         g->scenario_slot = 4;
-    } else if (g->scenario_flags & 0x40000000) {
+    } else if (g->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
         g->scenario_slot = 1;
         if (g->scenario_flags < 0) {
             g->scenario_slot = 3;
@@ -216,7 +263,7 @@ void ending_prep_next_scenario_save(void) {
         }
     }
 
-    if (g->randomizer_seed & 0xF0) {
+    if (g->randomizer_seed & ENDING_RAND_SEED_HI_MASK) {
         u8 prev;
         s32 val;
 
@@ -229,62 +276,62 @@ void ending_prep_next_scenario_save(void) {
             }
             val = rand_1_15();
         }
-        g->randomizer_seed = (g->randomizer_seed & 0xF) | (val << 4);
+        g->randomizer_seed = (g->randomizer_seed & BIT_MASK_4) | (val << 4);
     }
 
     ending_load_scenario_template();
 
-    if (((GameState *)g_game_state)->sys_flags & 8) {
+    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
         g->stage_id = 2;
         g->room_id = 4;
         g->cut_id = 3;
-        g->player_pos_x = -0x1CFF;
-        g->player_pos_z = -0x5FAC;
+        g->player_pos_x = ENDING_EXTRA_START_X;
+        g->player_pos_z = ENDING_EXTRA_START_Z;
         g->player_pos_y = 0;
-        g->player_rot_y = 0x800;
-        if (((GameState *)g_game_state)->sys_flags & 1) {
-            g->player_char_id = 0xD;
-            g->saved_char_id = 0xD;
-            g->player_max_hp = 0x190;
-            g->saved_max_hp = 0x190;
-            g->player_hp = 0x190;
-            g->saved_hp = 0x190;
+        g->player_rot_y = ANGLE_180;
+        if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
+            g->player_char_id = ENDING_CHAR_TOFU;
+            g->saved_char_id = ENDING_CHAR_TOFU;
+            g->player_max_hp = ENDING_HP_TOFU;
+            g->saved_max_hp = ENDING_HP_TOFU;
+            g->player_hp = ENDING_HP_TOFU;
+            g->saved_hp = ENDING_HP_TOFU;
         } else {
-            g->player_char_id = 0xC;
-            g->saved_char_id = 0xC;
-            g->player_max_hp = 0xC8;
-            g->saved_max_hp = 0xC8;
-            g->player_hp = 0xC8;
-            g->saved_hp = 0xC8;
+            g->player_char_id = ENDING_CHAR_HUNK;
+            g->saved_char_id = ENDING_CHAR_HUNK;
+            g->player_max_hp = ENDING_HP_NORMAL;
+            g->saved_max_hp = ENDING_HP_NORMAL;
+            g->player_hp = ENDING_HP_NORMAL;
+            g->saved_hp = ENDING_HP_NORMAL;
         }
     } else {
-        if (((GameState *)g_game_state)->scenario_flags & 0x40000000) {
+        if (((GameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
             g->room_id = 4;
             g->stage_id = 0;
             g->cut_id = 0;
-            g->player_pos_x = -0x4600;
-            g->player_pos_z = -0x54DA;
+            g->player_pos_x = ENDING_SCEN_B_START_X;
+            g->player_pos_z = ENDING_SCEN_B_START_Z;
             g->player_pos_y = 0;
-            g->player_rot_y = 0x190;
+            g->player_rot_y = ENDING_SCEN_B_START_ROT;
         } else {
             g->stage_id = 0;
             g->room_id = 0;
             g->cut_id = 0;
-            g->player_pos_x = 0x4972;
-            g->player_pos_z = -0xC5C;
+            g->player_pos_x = ENDING_SCEN_A_START_X;
+            g->player_pos_z = ENDING_SCEN_A_START_Z;
             g->player_pos_y = 0;
-            g->player_rot_y = 0x800;
+            g->player_rot_y = ANGLE_180;
         }
-        g->player_char_id = 0;
-        g->saved_char_id = 0;
+        g->player_char_id = PL_CHAR_LEON;
+        g->saved_char_id = PL_CHAR_LEON;
         if (((GameState *)g_game_state)->scenario_flags < 0) {
-            g->player_char_id = 1;
-            g->saved_char_id = 1;
+            g->player_char_id = PL_CHAR_CLAIRE;
+            g->saved_char_id = PL_CHAR_CLAIRE;
         }
-        g->player_max_hp = 0xC8;
-        g->saved_max_hp = 0xC8;
-        g->player_hp = 0xC8;
-        g->saved_hp = 0xC8;
+        g->player_max_hp = ENDING_HP_NORMAL;
+        g->saved_max_hp = ENDING_HP_NORMAL;
+        g->player_hp = ENDING_HP_NORMAL;
+        g->saved_hp = ENDING_HP_NORMAL;
         g->clear_sub_flag = 0;
     }
 
@@ -306,26 +353,26 @@ void ending_prep_next_scenario_save(void) {
     g->active_em_count = 0;
     g->saved_clear_count = g_ending_clear_data_snapshot.clear_count;
     {
-        s32 mask = g->scenario_flags & 0xC4000000;
+        s32 mask = g->scenario_flags & ENDING_SCEN_FLAG_CARRY_MASK;
         g->saved_scenario_flags = mask;
         g->scenario_flags = mask;
     }
 
-    if (((GameState *)g_game_state)->sys_flags & 8) {
-        bitflag_set(&g->scenario_flags, 6);
-        bitflag_set(&g->saved_scenario_flags, 6);
+    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
+        bitflag_set(&g->scenario_flags, ENDING_SCEN_BIT_EXTRA);
+        bitflag_set(&g->saved_scenario_flags, ENDING_SCEN_BIT_EXTRA);
     }
-    if (((GameState *)g_game_state)->sys_flags & 1) {
-        bitflag_set(&g->scenario_flags, 6);
-        bitflag_set(&g->saved_scenario_flags, 6);
+    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
+        bitflag_set(&g->scenario_flags, ENDING_SCEN_BIT_EXTRA);
+        bitflag_set(&g->saved_scenario_flags, ENDING_SCEN_BIT_EXTRA);
     }
 
     g->saved_equip_slot = 0;
-    g->saved_partner_id = 0xFFFF;
+    g->saved_partner_id = INVALID_IDX_U16;
 
-    if (!(((GameState *)g_game_state)->sys_flags & 8)) {
+    if (!(((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA)) {
         g->saved_rank_flags = g_ending_clear_data_snapshot.rank_flags;
-        if (((GameState *)g_game_state)->scenario_flags & 0x40000000) {
+        if (((GameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
             g->save_count = 0;
             g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num;
             g->zapping_flags = g_ending_clear_data_snapshot.zapping_flags;
@@ -333,30 +380,30 @@ void ending_prep_next_scenario_save(void) {
         } else {
             g->save_count = 0;
             g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num + 1;
-            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, 0x14) != 0) {
-                bitflag_set(&g->zapping_flags, 0x14);
+            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, ENDING_ZAP_BIT_14) != 0) {
+                bitflag_set(&g->zapping_flags, ENDING_ZAP_BIT_14);
             }
-            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, 0x13) != 0) {
-                bitflag_set(&g->zapping_flags, 0x13);
+            if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, ENDING_ZAP_BIT_13) != 0) {
+                bitflag_set(&g->zapping_flags, ENDING_ZAP_BIT_13);
             }
         }
         idx = 2;
         g->saved_unlock_flags = g_ending_snapshot_clear_flags & 1;
-        if (g_ending_unlock_flags & 0x10) {
-            g->inv[idx].id = 0xF;
-            g->inv[idx].qty = 0xFF;
+        if (g_ending_unlock_flags & ENDING_UNLOCK_SMG) {
+            g->inv[idx].id = WPN_SMG;
+            g->inv[idx].qty = INVALID_IDX_U8;
             g->inv[idx].part_id = 1;
             idx++;
         }
-        if (g_ending_unlock_flags & 0x20) {
-            g->inv[idx].id = 0x11;
-            g->inv[idx].qty = 0xFF;
+        if (g_ending_unlock_flags & ENDING_UNLOCK_ROCKET) {
+            g->inv[idx].id = WPN_ROCKET_LAUNCHER;
+            g->inv[idx].qty = INVALID_IDX_U8;
             g->inv[idx].part_id = 1;
             idx++;
         }
-        if (g_ending_unlock_flags & 0x40) {
-            bitflag_set(&g->saved_unlock_flags, 0x12);
-            g->inv[idx].id = 0x12;
+        if (g_ending_unlock_flags & ENDING_UNLOCK_GATLING) {
+            bitflag_set(&g->saved_unlock_flags, ENDING_UNLOCK_BIT_GATLING);
+            g->inv[idx].id = WPN_GATLING_GUN;
             g->inv[idx].qty = 1;
             g->inv[idx].part_id = 1;
         }
@@ -370,9 +417,9 @@ void ending_load_scenario_template(void) {
     Copy6EC *buf;
     EndingTemplateGameState *g = (EndingTemplateGameState *)g_game_state;
 
-    buf = (Copy6EC *)((g_arena_room_scratch_buf + 7) & ~7);
+    buf = (Copy6EC *)((g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
     g->scratch_buf_ptr = g_arena_room_scratch_buf;
-    rom_archive_load_entry(0x1F94, buf, 0, &g_ending_scenario_tpl_load_ctx);
+    rom_archive_load_entry(ENDING_TPL_ARCHIVE_ID, buf, 0, &g_ending_scenario_tpl_load_ctx);
 
     buf = &buf[g->scenario_slot];
     saved_62 = g->u.s.randomizer_seed;
@@ -384,13 +431,13 @@ void ending_load_scenario_template(void) {
     g->u.block = *buf;
 
     ((EndingTemplateGameState *)g_game_state)->u.s.randomizer_seed = saved_62;
-    if (((EndingTemplateGameState *)g_game_state)->scenario_flags & 0x40000000) {
+    if (((EndingTemplateGameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
         for (i = 0; i < 8; i++) {
             ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry[i] = saved_arr[i];
         }
         ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end = saved_arr[8];
     } else {
-        ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end = 0xFF;
+        ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end = INVALID_IDX_U8;
     }
 }
 
@@ -416,12 +463,12 @@ void ending_credits_unpack_1bpp_line(u16 **dst_ptr, u8 **src_ptr) {
     u32 i;
     u32 j;
 
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < CREDITS_1BPP_ROW_BYTES; i++) {
         for (j = 0; j < 8; j++) {
-            *dst++ = ((src[i] >> j) & 1) ? 0xFFFF : 1;
+            *dst++ = ((src[i] >> j) & 1) ? CREDITS_RGB5551_WHITE : 1;
         }
     }
-    src += 40;
+    src += CREDITS_1BPP_ROW_BYTES;
     *src_ptr = src;
     *dst_ptr = dst;
 }
@@ -446,9 +493,9 @@ void ending_credits_unpack_rgb_line(s16 **dst_ptr, u8 **src_ptr) {
         src_gb += 3;
         src += 3;
         col += 1;
-        *dst = ((b << 1) + (g << 6) + (r << 0xB)) | 1;
+        *dst = ((b << 1) + (g << 6) + (r << CREDITS_RGB5551_R_SHIFT)) | 1;
         dst += 1;
-    } while (col < 0x140U);
+    } while (col < CREDITS_LINE_PIXELS_U);
     *dst_ptr = dst;
     *src_ptr = src;
 }
@@ -463,7 +510,7 @@ void ending_credits_clear_line(s16 **dst_ptr) {
         *dst = 0;
         col += 1;
         dst += 1;
-    } while (col < 0x140U);
+    } while (col < CREDITS_LINE_PIXELS_U);
     *dst_ptr = dst;
 }
 
@@ -472,17 +519,17 @@ u32 ending_credits_get_line_type(u32 line_idx) {
     u32 acc;
 
     acc = 0;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CREDITS_CHUNK_COUNT; i++) {
         if (line_idx >= acc && line_idx < acc + k_ending_credits_chunks[i].line_count) {
             if (g_ending_credits_loaded_chunk != i) {
                 s32 type = k_ending_credits_chunks[i].line_type;
                 s32 c2;
-                do { c2 = 2; } while (0);
+                do { c2 = CREDITS_LINE_BLANK; } while (0);
                 if (type != c2) {
                     s32 dst = g_gfx_zbuf_addr;
                     s32 *p;
-                    if (type != 0) {
-                        dst += 0x17700;
+                    if (type != CREDITS_LINE_1BPP) {
+                        dst += CREDITS_RGB_ZBUF_OFFSET;
                     }
                     do { p = &g_ending_credits_chunk_buf; } while (0);
                     *p = dst;
@@ -521,7 +568,7 @@ void ending_credits_check_pause(s32 line_idx) {
             ending_credits_hold_frames(entry->hold_frames);
         }
         entry += 1;
-    } while (idx < 3U);
+    } while (idx < CREDITS_PAUSE_COUNT);
 }
 
 void ending_run_credits_scroll(void) {
@@ -537,7 +584,7 @@ void ending_run_credits_scroll(void) {
     g_ending_credits_loaded_chunk = -1;
     total = 0;
     fade_set_bg_clear_mode(1, 0);
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < CREDITS_CHUNK_COUNT; i++) {
         total += k_ending_credits_chunks[i].line_count;
     }
     i = 0;

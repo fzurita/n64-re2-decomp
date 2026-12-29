@@ -1,4 +1,17 @@
 #include "types.h"
+#include "re2_constants.h"
+#include "n64_hw.h"
+
+#define SPEECH_SLOT_COUNT           2
+#define SPEECH_FLAG_PREALLOC        1
+#define SPEECH_RATE_8KHZ            8000
+#define SPEECH_RATE_16KHZ           16000
+#define SPEECH_FRAME_SAMPLES        160
+#define SPEECH_FRAME_SAMPLES_F      160.0f
+#define SPEECH_PREALLOC_SAMPLES     4320
+#define SPEECH_STOP_COUNTDOWN_TICKS 4
+#define SPEECH_BANK_OFFSET_MASK     0x00FFFFFFU
+#define MIPS_SEG_HI_NIBBLE_MASK     0xF0000000U
 
 enum SpeechSlotState {
     SPEECH_STATE_IDLE     = 0,
@@ -114,9 +127,9 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                 osCreateMesgQueue(s->dmaQueue, s->dmaMesgBuf, 2);
                 if (rate == 0) {
                     if ((F5_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
-                        rate = 8000;
+                        rate = SPEECH_RATE_8KHZ;
                     } else {
-                        rate = 16000;
+                        rate = SPEECH_RATE_16KHZ;
                     }
                 }
                 s->prio = prio;
@@ -125,8 +138,8 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                 s->pan = pan;
                 s->span = span;
                 s->auxVol = auxVol;
-                s->bufferSamples = (((rate * 8) / 30 + 159) / 160) * 160;
-                if (g_speechFlags & 1) {
+                s->bufferSamples = (((rate * 8) / RE2_FPS + (SPEECH_FRAME_SAMPLES - 1)) / SPEECH_FRAME_SAMPLES) * SPEECH_FRAME_SAMPLES;
+                if (g_speechFlags & SPEECH_FLAG_PREALLOC) {
                     F5_PTR_SET(s->buffer, s16, F5_PTR_GET(g_speechBuffers[i], s16));
                 } else {
                     u32 len = sndStreamAllocLength(s->bufferSamples);
@@ -138,7 +151,7 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                     osRecvMesg(&g_speechSem, NULL, 1);
                     audio_stream_slot_init(
                         s,
-                        (F5_PTR_GET(g_speechBankEntries, u32)[index] & 0x00FFFFFFU) + g_speechBankRomBase,
+                        (F5_PTR_GET(g_speechBankEntries, u32)[index] & SPEECH_BANK_OFFSET_MASK) + g_speechBankRomBase,
                         F5_PTR_GET(s->buffer, s16),
                         s->bufferSamples,
                         (void *)speech_player_dma_callback
@@ -205,7 +218,7 @@ void speech_player_timer_tick(void) {
             switch (g_speechSlots[i].state) {
             case SPEECH_STATE_STARTING:
                 if (g_speechSlots[i].decState == 2) {
-                    g_speechSlots[i].durationSec = ((f32)g_speechSlots[i].framesLeft * 160.0f) / (f32)g_speechSlots[i].rate;
+                    g_speechSlots[i].durationSec = ((f32)g_speechSlots[i].framesLeft * SPEECH_FRAME_SAMPLES_F) / (f32)g_speechSlots[i].rate;
                     g_speechSlots[i].samplesPlayed = 0;
                     g_speechSlots[i].state = SPEECH_STATE_PLAYING;
                     audio_stream_slot_activate_decode(&g_speechSlots[i]);
@@ -278,7 +291,7 @@ u8 speech_player_set_bank(void *bank, void *romHandle) {
         if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
             g_speechSalHooks.free(F5_PTR_GET(g_speechBankEntries, u32));
         }
-        if ((F5_PTR_ADDR(bank) & 0xF0000000U) != 0x80000000U) {
+        if ((F5_PTR_ADDR(bank) & MIPS_SEG_HI_NIBBLE_MASK) != KSEG0_U) {
             u32 *countBuf;
             g_speechBankRomBase = g_speechBankRawBase = g_speechSalHooks.mapRom(bank);
             countBuf = (u32 *)g_speechSalHooks.alloc(4, 0);
@@ -320,8 +333,8 @@ void speech_player_init(u32 flags) {
     }
     osCreateMesgQueue(&g_speechSem, g_speechSemBuf, 1);
     osSendMesg(&g_speechSem, NULL, 0);
-    if (g_speechFlags & 1) {
-        u32 len = sndStreamAllocLength(4320);
+    if (g_speechFlags & SPEECH_FLAG_PREALLOC) {
+        u32 len = sndStreamAllocLength(SPEECH_PREALLOC_SAMPLES);
         for (i = 0; i < 2; i++) {
             s16 *buf = (s16 *)g_speechSalHooks.alloc(len, 0);
             F5_PTR_SET(g_speechBuffers[i], s16, buf);

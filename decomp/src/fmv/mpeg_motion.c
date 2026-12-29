@@ -1,6 +1,18 @@
 /* fmv/mpeg_motion.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+
+#define MPEG_MV_RANGE_BASE          0x10
+#define MPEG_PIC_STRUCT_TOP_FIELD   1
+#define MPEG_PIC_STRUCT_FRAME       3
+#define MPEG_BGM_WORK_OFFSET        0x3B807
+#define MPEG_BGM_WORK_ALIGN_MASK    (~7)
+#define MPEG_BGM_BANK_SLOT          8
+#define MPEG_VOL_MAX                0x7F
+#define MPEG_VOL_PCT_DENOM          100U
+#define MPEG_SPEECH_PAN_CENTER      0x3F
+#define MPEG_AUDIO_MODE_SILENCE     3
 
 typedef struct {
     s32 a;
@@ -98,7 +110,7 @@ void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motio
     s32 lim;
 
     vec = *pred;
-    lim = 0x10 << r_size;
+    lim = MPEG_MV_RANGE_BASE << r_size;
     if (full_pel_vector != 0) {
         vec >>= 1;
     }
@@ -122,7 +134,7 @@ void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motio
 }
 
 void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
-    if (g_mpeg_picture_structure == 3) {
+    if (g_mpeg_picture_structure == MPEG_PIC_STRUCT_FRAME) {
         if (g_mpeg_top_field_first) {
             DMV[0][0] = (mvx > 0 ? (mvx + 1) >> 1 : mvx >> 1) + dmvector[0];
             DMV[0][1] = (mvy > 0 ? (mvy + 1) >> 1 : mvy >> 1) + dmvector[1] - 1;
@@ -139,7 +151,7 @@ void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
         DMV[0][0] = (mvx > 0 ? (mvx + 1) >> 1 : mvx >> 1) + dmvector[0];
         y = (mvy > 0 ? (mvy + 1) >> 1 : mvy >> 1) + dmvector[1];
         DMV[0][1] = y;
-        if (g_mpeg_picture_structure == 1) {
+        if (g_mpeg_picture_structure == MPEG_PIC_STRUCT_TOP_FIELD) {
             DMV[0][1] = y - 1;
         } else {
             DMV[0][1] = y + 1;
@@ -150,17 +162,17 @@ void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
 s32 mpeg_audio_start_bgm(s32 archive_id, s32 group_id, s32 song_id) {
     s32 seq_handle;
 
-    rom_archive_load_entry(archive_id, (g_arena_asset_work_buf + 0x3B807) & ~7, 0, 0);
+    rom_archive_load_entry(archive_id, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK, 0, 0);
     group_id = (u16)group_id;
-    se_bank_push_group(group_id, 8, 1);
-    seq_handle = sndSeqPlay(group_id, (u16)song_id, (g_arena_asset_work_buf + 0x3B807) & ~7, 0);
-    sndSeqVolume(((u32)(g_snd_bgm_master_vol * 0x7F) / 100U) & 0xFF, 0, seq_handle, 0);
+    se_bank_push_group(group_id, MPEG_BGM_BANK_SLOT, 1);
+    seq_handle = sndSeqPlay(group_id, (u16)song_id, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK, 0);
+    sndSeqVolume(((u32)(g_snd_bgm_master_vol * MPEG_VOL_MAX) / MPEG_VOL_PCT_DENOM) & BYTE_MASK, 0, seq_handle, 0);
     return seq_handle;
 }
 
 void mpeg_audio_stop_bgm(s32 seq_handle) {
     sndSeqStop();
-    se_bank_remove_group(8, 1);
+    se_bank_remove_group(MPEG_BGM_BANK_SLOT, 1);
 }
 
 void mpeg_audio_sync_frame(void) {
@@ -172,10 +184,10 @@ void mpeg_audio_sync_frame(void) {
         handle = speech_player_play(
             k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_clip_ids[g_mpeg_speech_cue_idx],
             k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_bank_id,
-            0x7F,
-            ((u32)(k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_volume * g_snd_bgm_master_vol) / 100U) & 0xFF,
-            0x3F,
-            0x3F,
+            MPEG_VOL_MAX,
+            ((u32)(k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_volume * g_snd_bgm_master_vol) / MPEG_VOL_PCT_DENOM) & BYTE_MASK,
+            MPEG_SPEECH_PAN_CENTER,
+            MPEG_SPEECH_PAN_CENTER,
             0
         );
         g_mpeg_prev_speech_handle = g_mpeg_cur_speech_handle;
@@ -208,7 +220,7 @@ void mpeg_audio_stop_all(void) {
         mpeg_audio_stop_bgm(g_mpeg_cur_bgm_handle);
         g_mpeg_cur_bgm_handle = -1;
     }
-    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].audio_mode == 3) {
+    if (k_fmvplay_movie_table[g_fmvplay_movie_idx].audio_mode == MPEG_AUDIO_MODE_SILENCE) {
         sndSilence();
     }
 }

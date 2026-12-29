@@ -1,5 +1,33 @@
 /* game/sys/boot_intro.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define BOOT_NO_CTRL_LARGE_X        0x69
+#define BOOT_NO_CTRL_SMALL_X        0x73
+#define BOOT_NO_CTRL_TEXT_Y         0x6E
+#define BOOT_NO_CTRL_TEXT_FLAGS     0x4000
+#define BOOT_NO_CTRL_BLINK_STEP_F   0.01666f
+#define BOOT_BG_CAPCOM_ID           0xFDB
+#define BOOT_BG_VIOLENCE_ID         0x14B9
+#define BOOT_FADE_MASK_ALL          7
+#define BOOT_FADE_TARGET_DEFAULT    0x200
+#define BOOT_FADE_RATE_IN           (-0x400)
+#define BOOT_FADE_RATE_OUT          0x400
+#define BOOT_LOGO_HOLD_FRAMES       0x50U
+#define BOOT_LOGO_TEX_SCRATCH_OFF   0x52C38
+#define BOOT_LOGO_TEX_ARCHIVE_ID    0x15D8
+#define BOOT_LOGO_TRAIL_SLOTS       10
+#define BOOT_LOGO_TRAIL_SLOTS_F     10.0f
+#define BOOT_LOGO_HOLD_SEC_F        2.0f
+#define BOOT_LOGO_SPIN_RAMP_SEC_F   0.6f
+#define BOOT_LOGO_SPIN_RATE_RAD_F   0.5235988f
+#define BOOT_LOGO_FADE_END_SEC_F    4.65f
+#define BOOT_LOGO_FADE_DUR_SEC_F    2.65f
+#define BOOT_LOGO_TRAIL_SPAN_MAX_F  6.5f
+#define BOOT_LOGO_DONE_SEC_F        4.6167f
+#define BOOT_LOGO_ALPHA_MAX_F       255.0f
+#define BOOT_LOGO_FRAME_DT_F        0.016666f
+#define BOOT_SPIN_DELAY_ITERS       0x1F
 
 typedef struct {
     u16 w0, w1, w2;
@@ -74,7 +102,7 @@ void boot_intro_logo_sequence(void) {
     TexInfo tex;
     Quad16 q0;
     Quad16 q1;
-    f32 angles[10];
+    f32 angles[BOOT_LOGO_TRAIL_SLOTS];
     f32 alpha;
     Sprite27 *spr;
     u16 w, h;
@@ -88,12 +116,12 @@ void boot_intro_logo_sequence(void) {
     if (pad_ring_get_port(g_pad_ring_mgr, 0) == 0) {
         f32 blink = 0.0f;
         while (1) {
-            blink += 0.01666f;
+            blink += BOOT_NO_CTRL_BLINK_STEP_F;
             fade_set_bg_clear_mode(2, 0);
             if (blink < 0.5f) {
-                msg_printf_large(0x69, 0x6E, 2, 0x4000, &k_str_no_controller);
+                msg_printf_large(BOOT_NO_CTRL_LARGE_X, BOOT_NO_CTRL_TEXT_Y, 2, BOOT_NO_CTRL_TEXT_FLAGS, &k_str_no_controller);
             } else if (blink < 1.0f) {
-                msg_printf_small(0x73, 0x6E, 2, 0x4000, &k_str_no_controller);
+                msg_printf_small(BOOT_NO_CTRL_SMALL_X, BOOT_NO_CTRL_TEXT_Y, 2, BOOT_NO_CTRL_TEXT_FLAGS, &k_str_no_controller);
             } else {
                 blink = 0.0f;
             }
@@ -104,15 +132,15 @@ void boot_intro_logo_sequence(void) {
 
     fade_set_bg_clear_mode(0, 0);
     g_pause_disable_flag = 1;
-    main_queue_bg_image(0xFDB);
-    fade_start_channel(0x200, -0x400, 7, 0);
+    main_queue_bg_image(BOOT_BG_CAPCOM_ID);
+    fade_start_channel(BOOT_FADE_TARGET_DEFAULT, BOOT_FADE_RATE_IN, BOOT_FADE_MASK_ALL, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
-    for (cnt = 0; cnt < 0x50U; cnt++) {
+    for (cnt = 0; cnt < BOOT_LOGO_HOLD_FRAMES; cnt++) {
         task_sleep(1);
     }
-    fade_start_channel(0x200, 0x400, 7, 0);
+    fade_start_channel(BOOT_FADE_TARGET_DEFAULT, BOOT_FADE_RATE_OUT, BOOT_FADE_MASK_ALL, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
@@ -120,13 +148,13 @@ void boot_intro_logo_sequence(void) {
     fade_set_bg_clear_mode(2, 0);
     g_pause_disable_flag = 0;
     {
-        Sprite27 *tmp = prim_load_rom_tex(g_arena_room_scratch_buf + 0x52C38, &tex, 0x15D8, 0);
+        Sprite27 *tmp = prim_load_rom_tex(g_arena_room_scratch_buf + BOOT_LOGO_TEX_SCRATCH_OFF, &tex, BOOT_LOGO_TEX_ARCHIVE_ID, 0);
         TexInfo *pt;
         prim_reset_rdp_cache();
         spr = tmp;
-        spr->b = 0xFF;
-        spr->g = 0xFF;
-        spr->r = 0xFF;
+        spr->b = BYTE_MASK;
+        spr->g = BYTE_MASK;
+        spr->r = BYTE_MASK;
         spr->a = 4;
         spr->z1 = 0;
         spr->z0 = 0;
@@ -136,8 +164,8 @@ void boot_intro_logo_sequence(void) {
         spr->tex = pt;
         w = pt->w;
         h = pt->h;
-        tex.cx = (u32)((f32)(320 - w) * 0.5f);
-        tex.cy = (u32)((f32)(240 - h) * 0.5f);
+        tex.cx = (u32)((f32)(RE2_SCREEN_WIDTH - w) * 0.5f);
+        tex.cy = (u32)((f32)(RE2_SCREEN_HEIGHT - h) * 0.5f);
 
         prim_set_uv4_ft4(spr, 0, 0, (u16)(spr->tex->w - 1), 0, 0, (u16)(spr->tex->h - 1),
                       (u16)(spr->tex->w - 1), (u16)(spr->tex->h - 1));
@@ -155,7 +183,7 @@ void boot_intro_logo_sequence(void) {
         q0 = q1;
     }
 
-    fade_start_channel(0x200, -0x400, 7, 0);
+    fade_start_channel(BOOT_FADE_TARGET_DEFAULT, BOOT_FADE_RATE_IN, BOOT_FADE_MASK_ALL, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
@@ -164,7 +192,7 @@ void boot_intro_logo_sequence(void) {
     re2_memset(angles, 0, sizeof(angles));
     state = 1;
     ang = 0.0f;
-    alpha = 255.0f;
+    alpha = BOOT_LOGO_ALPHA_MAX_F;
     t = 0.0f;
     old0 = 0.0f;
 
@@ -173,38 +201,38 @@ void boot_intro_logo_sequence(void) {
             break;
         }
         if (state == 1) {
-            if (t > 2.0f) {
+            if (t > BOOT_LOGO_HOLD_SEC_F) {
                 state = 2;
             }
             g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
         } else if (state == 2) {
-            f32 dt = t - 2.0f;
+            f32 dt = t - BOOT_LOGO_HOLD_SEC_F;
             f32 ratio = 1.0f;
             f32 count_f;
             f32 k;
             prev_ang = ang;
-            if (dt > 0.6f) {
+            if (dt > BOOT_LOGO_SPIN_RAMP_SEC_F) {
                 ratio = 1.0f;
             } else {
-                ratio = dt / 0.6f;
+                ratio = dt / BOOT_LOGO_SPIN_RAMP_SEC_F;
             }
-            ang += ratio * 0.5235988f + 0.0f;
+            ang += ratio * BOOT_LOGO_SPIN_RATE_RAD_F + 0.0f;
             fade_set_bg_clear_mode(2, 0);
             count_f = 0.0f;
-            if (t > 2.0f) {
-                alpha = ((4.65f - t) * 255.0f) / 2.65f;
+            if (t > BOOT_LOGO_HOLD_SEC_F) {
+                alpha = ((BOOT_LOGO_FADE_END_SEC_F - t) * BOOT_LOGO_ALPHA_MAX_F) / BOOT_LOGO_FADE_DUR_SEC_F;
             }
-            span = (t / 4.65f) * 6.5f;
-            for (i = 0; i < 10; i++) {
+            span = (t / BOOT_LOGO_FADE_END_SEC_F) * BOOT_LOGO_TRAIL_SPAN_MAX_F;
+            for (i = 0; i < BOOT_LOGO_TRAIL_SLOTS; i++) {
                 count_f += 1.0f;
                 if (angles[i] == 0.0f) {
                     angles[i] = ang;
                     break;
                 }
             }
-            if (count_f == 10.0f) {
+            if (count_f == BOOT_LOGO_TRAIL_SLOTS_F) {
                 old0 = angles[0];
-                angles[9] = ang;
+                angles[BOOT_LOGO_TRAIL_SLOTS - 1] = ang;
             }
             k = count_f - 1.0f;
             i = 0;
@@ -220,7 +248,7 @@ void boot_intro_logo_sequence(void) {
                 angles[i] = ang - ((ang - prev_ang) * frac * span);
                 i++;
             }
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < BOOT_LOGO_TRAIL_SLOTS; i++) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
@@ -233,30 +261,30 @@ void boot_intro_logo_sequence(void) {
                     g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
                 }
             }
-            if (t > 4.6167f) {
+            if (t > BOOT_LOGO_DONE_SEC_F) {
                 state = 0;
             }
         }
         { u32 da = (u32)spr ^ 1U, db = da ^ (u32)state; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
-        t += 0.016666f;
+        t += BOOT_LOGO_FRAME_DT_F;
         task_sleep(1);
     }
 
     fade_set_bg_clear_mode(0, 0);
     g_pause_disable_flag = 1;
-    main_queue_bg_image(0x14B9);
-    fade_start_channel(0x200, -0x400, 7, 0);
+    main_queue_bg_image(BOOT_BG_VIOLENCE_ID);
+    fade_start_channel(BOOT_FADE_TARGET_DEFAULT, BOOT_FADE_RATE_IN, BOOT_FADE_MASK_ALL, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
-    for (cnt = 0; cnt < 0x50U; cnt++) {
+    for (cnt = 0; cnt < BOOT_LOGO_HOLD_FRAMES; cnt++) {
         task_sleep(1);
     }
     g_screen_fade_ctrl.intro_sync_state = 1;
     do {
         task_sleep(1);
     } while (g_screen_fade_ctrl.intro_sync_state != 2);
-    fade_start_channel(0x200, 0x400, 7, 0);
+    fade_start_channel(BOOT_FADE_TARGET_DEFAULT, BOOT_FADE_RATE_OUT, BOOT_FADE_MASK_ALL, 0);
     while (fade_is_channel_done(0) == 0) {
         task_sleep(1);
     }
@@ -276,7 +304,7 @@ void boot_intro_main_entry(void) {
 s32 boot_intro_spin_delay_ptr(s32 ptr) {
     s32 delay_cnt;
 
-    delay_cnt = 0x1F;
+    delay_cnt = BOOT_SPIN_DELAY_ITERS;
     do {
         delay_cnt -= 1;
     } while (delay_cnt != -1);

@@ -1,4 +1,34 @@
 #include "common.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+#define TITLE_SYS_FLAG_TOFU_MODE      0x00000001
+#define TITLE_SYS_FLAG_EXTRA_MODE     0x00000008
+#define TITLE_SYS_FLAG_EASY_MODE      0x00000020
+#define TITLE_SYS_FLAG_DEMO_PLAYBACK  0x00002000
+#define TITLE_SYS_FLAG_SKIP_INTRO_OVL (TITLE_SYS_FLAG_DEMO_PLAYBACK | TITLE_SYS_FLAG_EXTRA_MODE)
+#define TITLE_SYS_FLAG_NEW_GAME       0x00020000
+#define TITLE_SYS_FLAG_GAMEPLAY_READY 0x40000000
+
+#define TITLE_STATUS_FLAG_ACTIVE      0x00000040
+#define TITLE_STATUS_FLAG_EXTRA       0x02000000
+#define TITLE_STATUS_FLAG_ROOKIE      0x04000000
+#define TITLE_STATUS_FLAG_SCENARIO_B  0x40000000
+
+#define TITLE_EXTRA_SPAWN_X           (-0x1CFF)
+#define TITLE_EXTRA_SPAWN_Z           (-0x5FAC)
+#define TITLE_SCEN_A_SPAWN_X          0x4972
+#define TITLE_SCEN_A_SPAWN_Z          (-0xC5C)
+#define TITLE_SCEN_B_SPAWN_X          (-0x4600)
+#define TITLE_SCEN_B_SPAWN_Z          (-0x54DA)
+#define TITLE_SCEN_B_SPAWN_ROT_Y      0x190
+
+#define TITLE_PL_ID_HUNK              12
+#define TITLE_PL_ID_TOFU              13
+#define TITLE_HP_DEFAULT              200
+#define TITLE_HP_TOFU                 400
+#define TITLE_FLOOR_HEIGHT_DIV        (-1800)
+#define TITLE_INV_DEFAULT_SLOTS       8
 
 typedef struct {
     s32 w[11];
@@ -153,89 +183,89 @@ void title_init_game_session(void) {
     fade_set_bg_clear_mode(2, 1);
 
     if (pG->status_flags < 0) {
-        pG->scenario_idx = 2;
+        pG->scenario_idx = SCENARIO_CLAIRE_A;
     } else {
-        pG->scenario_idx = 0;
+        pG->scenario_idx = SCENARIO_LEON_A;
     }
-    if (g_game_state.status_flags & 0x40000000) {
+    if (g_game_state.status_flags & TITLE_STATUS_FLAG_SCENARIO_B) {
         g_game_state.scenario_idx++;
     }
-    if (g_game_state.system_flags & 8) {
-        g_game_state.status_flags |= 0x02000000;
-        g_game_state.scenario_idx = 4;
+    if (g_game_state.system_flags & TITLE_SYS_FLAG_EXTRA_MODE) {
+        g_game_state.status_flags |= TITLE_STATUS_FLAG_EXTRA;
+        g_game_state.scenario_idx = SCENARIO_EXTRA_SURVIVOR;
     }
-    if (!(g_game_state.system_flags & 0x2008)) {
+    if (!(g_game_state.system_flags & TITLE_SYS_FLAG_SKIP_INTRO_OVL)) {
         mode_ovl_load_and_spawn(1, 5);
         task_sleep(1);
     }
 
-    g_game_state.status_flags |= 0x40;
-    if (g_game_state.system_flags & 0x20000) {
-        if (g_game_state.system_flags & 0x20) {
-            g_game_state.status_flags |= 0x04000000;
+    g_game_state.status_flags |= TITLE_STATUS_FLAG_ACTIVE;
+    if (g_game_state.system_flags & TITLE_SYS_FLAG_NEW_GAME) {
+        if (g_game_state.system_flags & TITLE_SYS_FLAG_EASY_MODE) {
+            g_game_state.status_flags |= TITLE_STATUS_FLAG_ROOKIE;
         }
         title_load_default_save();
-        if (g_game_state.system_flags & 8) {
+        if (g_game_state.system_flags & TITLE_SYS_FLAG_EXTRA_MODE) {
             pG->stage_no = 2;
             pG->room_no = 4;
-            pG->pl_ground_x = -0x1CFF;
-            pG->pl_old_pos_x = -0x1CFF;
-            pG->pl_pos_x = -0x1CFF;
-            pG->pl_ground_z = -0x5FAC;
-            pG->pl_old_pos_z = -0x5FAC;
-            pG->pl_pos_z = -0x5FAC;
-            pG->pl_rot_y = 0x800;
+            pG->pl_ground_x = TITLE_EXTRA_SPAWN_X;
+            pG->pl_old_pos_x = TITLE_EXTRA_SPAWN_X;
+            pG->pl_pos_x = TITLE_EXTRA_SPAWN_X;
+            pG->pl_ground_z = TITLE_EXTRA_SPAWN_Z;
+            pG->pl_old_pos_z = TITLE_EXTRA_SPAWN_Z;
+            pG->pl_pos_z = TITLE_EXTRA_SPAWN_Z;
+            pG->pl_rot_y = ANGLE_180;
             pG->pl_foot_y = 0;
             pG->pl_pos_y = 0;
             pG->pl_floor_no = 0;
             pG->cut_no = 3;
-            if (g_game_state.system_flags & 1) {
-                pG->pl_id = 13;
-                pG->pl_hp = 400;
+            if (g_game_state.system_flags & TITLE_SYS_FLAG_TOFU_MODE) {
+                pG->pl_id = TITLE_PL_ID_TOFU;
+                pG->pl_hp = TITLE_HP_TOFU;
             } else {
-                pG->pl_id = 12;
-                pG->pl_hp = 200;
+                pG->pl_id = TITLE_PL_ID_HUNK;
+                pG->pl_hp = TITLE_HP_DEFAULT;
             }
         } else {
-            if (!(g_game_state.status_flags & 0x40000000)) {
+            if (!(g_game_state.status_flags & TITLE_STATUS_FLAG_SCENARIO_B)) {
                 pG->stage_no = 0;
                 pG->room_no = 0;
-                pG->pl_ground_x = 0x4972;
-                pG->pl_old_pos_x = 0x4972;
-                pG->pl_pos_x = 0x4972;
-                pG->pl_ground_z = -0xC5C;
-                pG->pl_old_pos_z = -0xC5C;
-                pG->pl_pos_z = -0xC5C;
+                pG->pl_ground_x = TITLE_SCEN_A_SPAWN_X;
+                pG->pl_old_pos_x = TITLE_SCEN_A_SPAWN_X;
+                pG->pl_pos_x = TITLE_SCEN_A_SPAWN_X;
+                pG->pl_ground_z = TITLE_SCEN_A_SPAWN_Z;
+                pG->pl_old_pos_z = TITLE_SCEN_A_SPAWN_Z;
+                pG->pl_pos_z = TITLE_SCEN_A_SPAWN_Z;
                 pG->pl_foot_y = 0;
                 pG->pl_pos_y = 0;
-                pG->pl_rot_y = 0x800;
+                pG->pl_rot_y = ANGLE_180;
                 pG->pl_floor_no = 0;
                 pG->cut_no = 0;
-                pG->partner_hp = 200;
+                pG->partner_hp = TITLE_HP_DEFAULT;
                 pG->partner_status = 0;
             } else {
                 pG->room_no = 4;
                 pG->stage_no = 0;
-                pG->pl_ground_x = -0x4600;
-                pG->pl_old_pos_x = -0x4600;
-                pG->pl_pos_x = -0x4600;
-                pG->pl_ground_x = -0x54DA;
-                pG->pl_old_pos_z = -0x54DA;
-                pG->pl_pos_z = -0x54DA;
+                pG->pl_ground_x = TITLE_SCEN_B_SPAWN_X;
+                pG->pl_old_pos_x = TITLE_SCEN_B_SPAWN_X;
+                pG->pl_pos_x = TITLE_SCEN_B_SPAWN_X;
+                pG->pl_ground_x = TITLE_SCEN_B_SPAWN_Z;
+                pG->pl_old_pos_z = TITLE_SCEN_B_SPAWN_Z;
+                pG->pl_pos_z = TITLE_SCEN_B_SPAWN_Z;
                 pG->pl_foot_y = 0;
                 pG->pl_pos_y = 0;
-                pG->pl_rot_y = 0x190;
+                pG->pl_rot_y = TITLE_SCEN_B_SPAWN_ROT_Y;
                 pG->pl_floor_no = 0;
                 pG->cut_no = 0;
-                pG->partner_hp = 200;
+                pG->partner_hp = TITLE_HP_DEFAULT;
                 pG->partner_status = 0;
             }
-            pG->pl_id = 0;
+            pG->pl_id = PL_CHAR_LEON;
             if (g_game_state.status_flags < 0) {
-                pG->pl_id = 1;
+                pG->pl_id = PL_CHAR_CLAIRE;
             }
-            g_game_state.saved_pl_hp = 200;
-            pG->pl_hp = 200;
+            g_game_state.saved_pl_hp = TITLE_HP_DEFAULT;
+            pG->pl_hp = TITLE_HP_DEFAULT;
         }
         pG->pl_weapon_equip_flags = 0;
         pG->pl_sub_state = 0;
@@ -243,9 +273,9 @@ void title_init_game_session(void) {
         g_game_state.pad_config_mode = g_pad_control_scheme;
         statcore_init_player_inventory();
     } else {
-        if (g_game_state.system_flags & 0x2000) {
-            g_game_state.system_flags &= ~0x20;
-            g_game_state.status_flags &= ~0x04000000;
+        if (g_game_state.system_flags & TITLE_SYS_FLAG_DEMO_PLAYBACK) {
+            g_game_state.system_flags &= ~TITLE_SYS_FLAG_EASY_MODE;
+            g_game_state.status_flags &= ~TITLE_STATUS_FLAG_ROOKIE;
             pG->stage_no = g_gameloop_ctrl.stage_no;
             pG->room_no = g_gameloop_ctrl.room_no;
             pG->cut_no = g_gameloop_ctrl.cut_no;
@@ -256,13 +286,13 @@ void title_init_game_session(void) {
             pG->pl_pos_y = g_gameloop_ctrl.pos_y;
             pG->pl_pos_z = g_gameloop_ctrl.pos_z;
             pG->pl_rot_y = g_gameloop_ctrl.rot_y;
-            pG->pl_floor_no = g_gameloop_ctrl.pos_y / -1800;
-            pG->inv_slot_count = 8;
+            pG->pl_floor_no = g_gameloop_ctrl.pos_y / TITLE_FLOOR_HEIGHT_DIV;
+            pG->inv_slot_count = TITLE_INV_DEFAULT_SLOTS;
             g_player_inventory_slots = g_gameloop_ctrl.inv_slots;
             g_gameloop_ctrl.prev_pad_config = g_game_state.pad_config_mode;
-            g_game_state.saved_pl_hp = 200;
+            g_game_state.saved_pl_hp = TITLE_HP_DEFAULT;
             g_game_state.pad_config_mode = g_gameloop_ctrl.pad_config_mode;
-            pG->pl_hp = 200;
+            pG->pl_hp = TITLE_HP_DEFAULT;
             g_title_return_mode.v = 0;
         } else {
             pG->pl_id = pG->saved_pl_id;
@@ -270,27 +300,27 @@ void title_init_game_session(void) {
             pG->pl_pos_y = pG->saved_pos_y;
             pG->pl_pos_z = pG->saved_pos_z;
             pG->pl_rot_y = pG->saved_rot_y;
-            pG->pl_floor_no = pG->saved_pos_y / -1800;
+            pG->pl_floor_no = pG->saved_pos_y / TITLE_FLOOR_HEIGHT_DIV;
             pG->pl_hp = pG->saved_pl_hp;
         }
-        g_game_state.prev_cut_no = 0xFF;
+        g_game_state.prev_cut_no = INVALID_IDX_U8;
     }
 
     statcore_init_session_flags();
     switch (g_game_state.scenario_idx) {
     case SCENARIO_LEON_A:
     case SCENARIO_LEON_B:
-        bgm_ctrl_load_player_se_bank(0, 0);
+        bgm_ctrl_load_player_se_bank(PL_CHAR_LEON, 0);
         break;
     case SCENARIO_CLAIRE_A:
     case SCENARIO_CLAIRE_B:
-        bgm_ctrl_load_player_se_bank(1, 0);
+        bgm_ctrl_load_player_se_bank(PL_CHAR_CLAIRE, 0);
         break;
     case SCENARIO_EXTRA_SURVIVOR:
-        if (g_game_state.system_flags & 1) {
-            bgm_ctrl_load_player_se_bank(13, 0);
+        if (g_game_state.system_flags & TITLE_SYS_FLAG_TOFU_MODE) {
+            bgm_ctrl_load_player_se_bank(TITLE_PL_ID_TOFU, 0);
         } else {
-            bgm_ctrl_load_player_se_bank(12, 0);
+            bgm_ctrl_load_player_se_bank(TITLE_PL_ID_HUNK, 0);
         }
         break;
     }
@@ -299,14 +329,14 @@ void title_init_game_session(void) {
     em_mgr_init_overlay_tables();
     rdt_room_reset_heap();
     pG->player_actor_ptr = &pG->pl_be_flg;
-    pG->pl_be_flg = 1;
+    pG->pl_be_flg = BE_FLAG_ALIVE;
     pG->session_start_frame = pG->frame_count;
     pl_init_model_and_state(&pG->pl_be_flg);
     npcai_register_all_handlers();
     shadow_system_init();
     scd_init_all_threads();
     rdt_room_load_all();
-    g_game_state.system_flags |= 0x40000000;
+    g_game_state.system_flags |= TITLE_SYS_FLAG_GAMEPLAY_READY;
     pG->retrace_count = n64_sched_wait_retrace(-1);
     g_screen_fade_ctrl.fade_mode = 2;
     fade_set_bg_clear_mode(0, 0);

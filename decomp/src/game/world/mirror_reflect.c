@@ -1,5 +1,19 @@
 /* game/world/mirror_reflect.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+typedef enum MirrorAxis {
+    MIRROR_AXIS_Z = 0,
+    MIRROR_AXIS_X = 1,
+    MIRROR_AXIS_Y = 2
+} MirrorAxis;
+
+#define MIRROR_AXIS_VEC_MASK      0x3F8
+#define MIRROR_DRAW_FLAG_ACTIVE   1
+#define MIRROR_PART_FLAG_CULLABLE 0x8000
+#define MIRROR_PART_FLAG_CULLED   0x4000
+#define MIRROR_DISP_ROW_SHIFT     15
+#define MIRROR_DISP_NORM_SHIFT    6
 
 typedef struct {
     u32 vert_off;
@@ -269,10 +283,10 @@ void mirror_clone_actor_parts(MirrorActorWork *actor) {
 
 void mirror_reflect_cam_matrix(MirrorCamCut *src, MirrorCamCut *dst, u8 axis, s16 plane_coord) {
     *dst = *src;
-    if (axis == 1) {
+    if (axis == MIRROR_AXIS_X) {
         dst->cam_pos_x = src->cam_pos_x + (plane_coord - src->cam_pos_x) * 2;
         dst->target_x = src->target_x + (plane_coord - src->target_x) * 2;
-    } else if (axis == 0) {
+    } else if (axis == MIRROR_AXIS_Z) {
         dst->cam_pos_z = src->cam_pos_z + (plane_coord - src->cam_pos_z) * 2;
         dst->target_z = src->target_z + (plane_coord - src->target_z) * 2;
     } else {
@@ -285,7 +299,7 @@ u8 mirror_is_point_visible(void *cam_cut_ptr, u32 axis, void *pos_ptr) {
     s32 cam_addr = (s32)cam_cut_ptr;
     s32 pos_addr = (s32)pos_ptr;
     MirrorPlaneGameState *g = (MirrorPlaneGameState *)g_game_state;
-    s32 off = (axis * 8) & 0x3F8;
+    s32 off = (axis * 8) & MIRROR_AXIS_VEC_MASK;
     s32 a = ((MirrorPlaneVec *)(pos_addr - off))->c2 - g->mirror_plane_coord;
     s32 b = ((MirrorPlaneVec *)(cam_addr - off))->c3 - g->mirror_plane_coord;
 
@@ -303,11 +317,11 @@ void mirror_render_actor(MirrorRenderActor *actor) {
     s32 pad[24];
     (void)pad;
 
-    if (((MirrorRenderGameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(((MirrorRenderGameState *)g_game_state)->room_data->cam_cuts + (((MirrorRenderGameState *)g_game_state)->cur_cam_cut << 5), ((MirrorRenderGameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
+    if (((MirrorRenderGameState *)g_game_state)->mirror_axis == MIRROR_AXIS_Y || mirror_is_point_visible(((MirrorRenderGameState *)g_game_state)->room_data->cam_cuts + (((MirrorRenderGameState *)g_game_state)->cur_cam_cut << 5), ((MirrorRenderGameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
         mirror_cull_actor_parts(actor);
-        g_t64rq_cur_draw_flags |= 1;
+        g_t64rq_cur_draw_flags |= MIRROR_DRAW_FLAG_ACTIVE;
         skelanim_render_actor(actor, actor->parts_ptr, actor->actor_flags, &actor->pos_x);
-        g_t64rq_cur_draw_flags &= ~1;
+        g_t64rq_cur_draw_flags &= ~MIRROR_DRAW_FLAG_ACTIVE;
     }
 }
 
@@ -318,10 +332,10 @@ void mirror_cull_actor_parts(MirrorCullActor *actor) {
     u8 *base = ((MirrorCullGameState *)g_game_state)->room_data->cam_cuts + (((MirrorCullGameState *)g_game_state)->cur_cam_cut << 5);
 
     do {
-        if (p->part_flags & 0x8000) {
-            p->part_flags &= ~0x4000;
+        if (p->part_flags & MIRROR_PART_FLAG_CULLABLE) {
+            p->part_flags &= ~MIRROR_PART_FLAG_CULLED;
             if (mirror_is_point_visible(base, axis, &p->world_pos_x) == 0) {
-                p->part_flags |= 0x4000;
+                p->part_flags |= MIRROR_PART_FLAG_CULLED;
             }
         }
         count--;
@@ -357,8 +371,8 @@ void mirror_displace_mesh_normals(MirrorDispDstMesh *dst_mesh, MirrorDispSrcActo
     }
     {
         u16 idx = src_actor->disp_table_idx;
-        s32 col = idx & 0x7FFF;
-        s32 row = idx >> 15;
+        s32 col = idx & S16_MAX_VAL;
+        s32 row = idx >> MIRROR_DISP_ROW_SHIFT;
         scale = g_mirror_normal_disp_table[row][col];
     }
     cnt = hdr->cnt;
@@ -377,9 +391,9 @@ void mirror_displace_mesh_normals(MirrorDispDstMesh *dst_mesh, MirrorDispSrcActo
                 goto inner_done;
             }
             n -= 3;
-            delta[0] = (src->n[0] * scale) >> 6;
-            delta[1] = (src->n[1] * scale) >> 6;
-            delta[2] = (src->n[2] * scale) >> 6;
+            delta[0] = (src->n[0] * scale) >> MIRROR_DISP_NORM_SHIFT;
+            delta[1] = (src->n[1] * scale) >> MIRROR_DISP_NORM_SHIFT;
+            delta[2] = (src->n[2] * scale) >> MIRROR_DISP_NORM_SHIFT;
 
             dst->v.p.z_flag = src->v.p.z_flag;
             dst->v.s.ob[0] = src->v.s.ob[0] + delta[0];

@@ -1,13 +1,23 @@
 /* fmv/mpeg_header.c (17 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
 
 typedef enum MpegStartCode {
     MPEG_SC_PICTURE_START   = 0x100,
+    MPEG_SC_USER_DATA       = 0x1B2,
     MPEG_SC_SEQUENCE_HEADER = 0x1B3,
+    MPEG_SC_EXTENSION_START = 0x1B5,
     MPEG_SC_SEQUENCE_END    = 0x1B7,
     MPEG_SC_GROUP_START     = 0x1B8
 } MpegStartCode;
+
+#define MPEG_VERT_SIZE_SLICE_EXT_MIN 0xAF1
+#define MPEG_SIZE_12BIT_MASK         0xFFF
+#define MPEG_SPATIAL_OFF_SIGN_BIT    0x4000
+#define MPEG_SPATIAL_OFF_SIGN_WRAP   0x8000
+#define MPEG_QMAT_SIZE               64
+#define MPEG_DEFAULT_NON_INTRA_QVAL  16
 
 typedef enum MpegExtensionId {
     MPEG_EXT_SEQUENCE                  = 1,
@@ -146,7 +156,7 @@ s32 mpeg_next_start_code(void) {
     flush_bits &= 7;
     do {
         mpeg_flush_buffer(flush_bits);
-        start_code = mpeg_show_bits(0x18);
+        start_code = mpeg_show_bits(24);
         flush_bits = 8;
     } while (start_code != 1);
     return start_code;
@@ -164,24 +174,24 @@ void mpeg_sequence_header(void) {
     mpeg_get_bits(10);
     mpeg_get_bits(1);
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     } else {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->intra_quantizer_matrix[i] = k_mpeg_default_intra_qmat[i];
         }
     }
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     } else {
-        for (i = 0; i < 64; i++) {
-            g_mpeg_cur_layer->non_intra_quantizer_matrix[i] = 16;
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
+            g_mpeg_cur_layer->non_intra_quantizer_matrix[i] = MPEG_DEFAULT_NON_INTRA_QVAL;
         }
     }
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < MPEG_QMAT_SIZE; i++) {
         g_mpeg_cur_layer->chroma_intra_quantizer_matrix[i] = g_mpeg_cur_layer->intra_quantizer_matrix[i];
         g_mpeg_cur_layer->chroma_non_intra_quantizer_matrix[i] = g_mpeg_cur_layer->non_intra_quantizer_matrix[i];
     }
@@ -202,9 +212,9 @@ void mpeg_gop_header(void) {
 
 void mpeg_picture_header(void) {
     g_mpeg_cur_layer->pict_scal = 0;
-    mpeg_get_bits(0xA);
+    mpeg_get_bits(10);
     g_mpeg_picture_coding_type = mpeg_get_bits(3);
-    mpeg_get_bits(0x10);
+    mpeg_get_bits(16);
     if ((u32)(g_mpeg_picture_coding_type - 2) < 2U) {
         g_mpeg_full_pel_fwd_vec = mpeg_get_bits(1);
         g_mpeg_f_code_fwd = mpeg_get_bits(3) - 1;
@@ -223,7 +233,7 @@ void *mpeg_slice_header(void) {
 
     if (g_mpeg_cur_layer->mpeg2_flag != 0) {
         slice_vert_pos_ext = NULL;
-        if (g_mpeg_vertical_size >= 0xAF1) {
+        if (g_mpeg_vertical_size >= MPEG_VERT_SIZE_SLICE_EXT_MIN) {
             slice_vert_pos_ext = (void *)mpeg_get_bits(3);
         }
     } else {
@@ -260,8 +270,8 @@ void mpeg_extension_and_user_data(void) {
     s32 ext_ID;
 
     mpeg_next_start_code();
-    while ((code = mpeg_show_bits(32)) == 0x1B5 || code == 0x1B2) {
-        if (code == 0x1B5) {
+    while ((code = mpeg_show_bits(32)) == MPEG_SC_EXTENSION_START || code == MPEG_SC_USER_DATA) {
+        if (code == MPEG_SC_EXTENSION_START) {
             mpeg_flush_buffer32();
             ext_ID = mpeg_get_bits(4);
             switch (ext_ID) {
@@ -312,14 +322,14 @@ void mpeg_sequence_extension(void) {
     g_mpeg_chroma_format = mpeg_get_bits(2);
     horiz_size_ext = mpeg_get_bits(2);
     vert_size_ext = mpeg_get_bits(2);
-    mpeg_get_bits(0xC);
+    mpeg_get_bits(12);
     mpeg_flush_buffer(1);
     mpeg_get_bits(8);
     mpeg_get_bits(1);
     mpeg_get_bits(2);
     mpeg_get_bits(5);
-    g_mpeg_horizontal_size = (horiz_size_ext << 0xC) | (g_mpeg_horizontal_size & 0xFFF);
-    g_mpeg_vertical_size = (vert_size_ext << 0xC) | (g_mpeg_vertical_size & 0xFFF);
+    g_mpeg_horizontal_size = (horiz_size_ext << 12) | (g_mpeg_horizontal_size & MPEG_SIZE_12BIT_MASK);
+    g_mpeg_vertical_size = (vert_size_ext << 12) | (g_mpeg_vertical_size & MPEG_SIZE_12BIT_MASK);
 }
 
 void mpeg_sequence_display_extension(void) {
@@ -329,33 +339,33 @@ void mpeg_sequence_display_extension(void) {
         mpeg_get_bits(8);
         g_mpeg_matrix_coefficients = mpeg_get_bits(8);
     }
-    mpeg_get_bits(0xE);
+    mpeg_get_bits(14);
     mpeg_flush_buffer(1);
-    mpeg_get_bits(0xE);
+    mpeg_get_bits(14);
 }
 
 void mpeg_quant_matrix_extension(void) {
     s32 i;
 
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
                 g_mpeg_cur_layer->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     }
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
                 g_mpeg_cur_layer->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     }
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     }
     if (mpeg_get_bits(1)) {
-        for (i = 0; i < 64; i++) {
+        for (i = 0; i < MPEG_QMAT_SIZE; i++) {
             g_mpeg_cur_layer->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = mpeg_get_bits(8);
         }
     }
@@ -365,9 +375,9 @@ void mpeg_sequence_scalable_extension(void) {
     g_mpeg_cur_layer->scalable_mode = mpeg_get_bits(2) + 1;
     mpeg_get_bits(4);
     if (g_mpeg_cur_layer->scalable_mode == 2) {
-        g_mpeg_lower_layer_pred_width = mpeg_get_bits(0xE);
+        g_mpeg_lower_layer_pred_width = mpeg_get_bits(14);
         mpeg_flush_buffer(1);
-        g_mpeg_lower_layer_pred_height = mpeg_get_bits(0xE);
+        g_mpeg_lower_layer_pred_height = mpeg_get_bits(14);
         g_mpeg_horiz_subsampling_m = mpeg_get_bits(5);
         g_mpeg_horiz_subsampling_n = mpeg_get_bits(5);
         g_mpeg_vert_subsampling_m = mpeg_get_bits(5);
@@ -390,9 +400,9 @@ void mpeg_picture_display_extension(void) {
         }
     }
     for (i = 0; i < n; i++) {
-        frame_center_horiz_off[i] = mpeg_get_bits(0x10);
+        frame_center_horiz_off[i] = mpeg_get_bits(16);
         mpeg_flush_buffer(1);
-        frame_center_vert_off[i] = mpeg_get_bits(0x10);
+        frame_center_vert_off[i] = mpeg_get_bits(16);
         mpeg_flush_buffer(1);
     }
 }
@@ -426,18 +436,18 @@ void mpeg_picture_spatial_scalable_extension(void) {
     s32 *p;
 
     g_mpeg_cur_layer->pict_scal = 1;
-    g_mpeg_lower_layer_temp_ref = mpeg_get_bits(0xA);
+    g_mpeg_lower_layer_temp_ref = mpeg_get_bits(10);
     mpeg_flush_buffer(1);
     p = &g_mpeg_lower_layer_horiz_off;
-    *p = mpeg_get_bits(0xF);
-    if (*p >= 0x4000) {
-        *p -= 0x8000;
+    *p = mpeg_get_bits(15);
+    if (*p >= MPEG_SPATIAL_OFF_SIGN_BIT) {
+        *p -= MPEG_SPATIAL_OFF_SIGN_WRAP;
     }
     mpeg_flush_buffer(1);
     p = &g_mpeg_lower_layer_vert_off;
-    *p = mpeg_get_bits(0xF);
-    if (*p >= 0x4000) {
-        *p -= 0x8000;
+    *p = mpeg_get_bits(15);
+    if (*p >= MPEG_SPATIAL_OFF_SIGN_BIT) {
+        *p -= MPEG_SPATIAL_OFF_SIGN_WRAP;
     }
     g_mpeg_stw_table_idx = mpeg_get_bits(2);
     g_mpeg_lower_layer_prog_frame = mpeg_get_bits(1);

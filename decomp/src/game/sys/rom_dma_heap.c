@@ -1,6 +1,25 @@
 /* game/sys/rom_dma_heap.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "n64_hw.h"
 #include "re2_debug.h"
+
+#define ROMDMA_CART_OFFSET_MASK  0x0FFFFFFF
+#define ROMDMA_CART_KSEG1_BASE   (KSEG1 | CART_ROM_BASE)
+#define ROMHEAP_ALIGN_MASK_U     0xFU
+#define ROMHEAP_FLAG_FREE        1
+#define ROMHEAP_FLAG_USED        2
+#define ROMHEAP_FLAG_END         8
+#define ROMHEAP_HDR_SIZE         0x10
+#define ROMHEAP_MIN_SPLIT_SIZE   0x20
+#define ROMHEAP_SENTINEL_BYTES   0x20
+#define ROMHEAP_AUDIO_POOL_SIZE  0x50000
+#define ROMDMA_SYNC_MQ_LEN       8
+#define ROMDMA_PI_DONE_MQ_LEN    10
+#define ROMDMA_PI_CMD_MQ_LEN     8
+#define ROMDMA_PI_MGR_PRI        150
+#define ROMDMA_MGR_THREAD_ID     9
+#define ROMDMA_MGR_THREAD_PRI    60
 
 typedef struct MemBlock {
     u16 flags;
@@ -75,7 +94,7 @@ extern s32 osCreatePiManager();
 extern s32 osStartThread();
 
 s32 romdma_to_cart_kseg1(s32 rom_addr) {
-    return (rom_addr & 0x0FFFFFFF) | 0xB0000000;
+    return (rom_addr & ROMDMA_CART_OFFSET_MASK) | ROMDMA_CART_KSEG1_BASE;
 }
 
 void *romheap_alloc_tagged(u32 size, u16 tag) {
@@ -86,23 +105,23 @@ void *romheap_alloc_tagged(u32 size, u16 tag) {
 
     if (size != 0) {
         mask = os_disable_interrupts();
-        size = (size + 0xF) & ~0xFU;
+        size = (size + BIT_MASK_4) & ~ROMHEAP_ALIGN_MASK_U;
         cur = g_romheap_head_block;
         best = (MemBlock *)ret;
-        while (!(cur->flags & 8)) {
-            if ((cur->flags & 1) && (cur->size >= size)) {
+        while (!(cur->flags & ROMHEAP_FLAG_END)) {
+            if ((cur->flags & ROMHEAP_FLAG_FREE) && (cur->size >= size)) {
                 best = cur;
             }
             cur = (MemBlock *)((u8 *)cur + cur->size) + 1;
         }
         if (best != NULL) {
             ret = best + 1;
-            best->flags = 2;
+            best->flags = ROMHEAP_FLAG_USED;
             best->tag = tag;
-            if (size != best->size && (best->size - size) >= 0x20) {
+            if (size != best->size && (best->size - size) >= ROMHEAP_MIN_SPLIT_SIZE) {
                 cur = (MemBlock *)((u8 *)ret + size);
-                cur->flags = 1;
-                cur->size = best->size - size - 0x10;
+                cur->flags = ROMHEAP_FLAG_FREE;
+                cur->size = best->size - size - ROMHEAP_HDR_SIZE;
                 best->size = size;
             }
         } else {
@@ -121,15 +140,15 @@ void romheap_free_block(RomHeapFreeBlock *block) {
 
     cur = g_romheap_head_block;
     prev = NULL;
-    while (!(cur->flags & 8)) {
+    while (!(cur->flags & ROMHEAP_FLAG_END)) {
         next = (RomHeapFreeBlock *)((u8 *)cur + cur->size) + 1;
-        if ((cur->flags & 2) && (block == cur)) {
-            cur->flags = 1;
-            if (next->flags & 1) {
-                cur->size += next->size + 0x10;
+        if ((cur->flags & ROMHEAP_FLAG_USED) && (block == cur)) {
+            cur->flags = ROMHEAP_FLAG_FREE;
+            if (next->flags & ROMHEAP_FLAG_FREE) {
+                cur->size += next->size + ROMHEAP_HDR_SIZE;
             }
-            if ((prev != NULL) && (prev->flags & 1)) {
-                prev->size += cur->size + 0x10;
+            if ((prev != NULL) && (prev->flags & ROMHEAP_FLAG_FREE)) {
+                prev->size += cur->size + ROMHEAP_HDR_SIZE;
             }
             break;
         }
@@ -142,20 +161,20 @@ void romheap_init_region(MemBlock *region, s32 size) {
     MemBlock *end;
 
     g_romheap_head_block = region;
-    region->flags = 1;
+    region->flags = ROMHEAP_FLAG_FREE;
     region->tag = 0;
-    region->size = size - 0x20;
+    region->size = size - ROMHEAP_SENTINEL_BYTES;
     end = (MemBlock *)((u8 *)region + size);
-    end[-1].flags = 8;
+    end[-1].flags = ROMHEAP_FLAG_END;
     end[-1].tag = 0;
     end[-1].size = 0;
 }
 
 void romheap_init_audio_pool(void) {
     void **p = &g_romheap_audio_pool_ptr;
-    void *t = arena_alloc_top_down(0x50000);
+    void *t = arena_alloc_top_down(ROMHEAP_AUDIO_POOL_SIZE);
     *p = t;
-    romheap_init_region(t, 0x50000);
+    romheap_init_region(t, ROMHEAP_AUDIO_POOL_SIZE);
     hwSetHooks(&k_romheap_musyx_hooks);
 }
 
@@ -174,8 +193,8 @@ u8 romdma_submit_next_batch_entry(void) {
 }
 
 void romdma_thread_main(void) {
-    osCreateMesgQueue(&g_romdma_sync_done_mq, &g_romdma_sync_done_mq_buf, 8);
-    osCreateMesgQueue(&g_romdma_pi_done_mq, &g_romdma_pi_done_mq_buf, 0xA);
+    osCreateMesgQueue(&g_romdma_sync_done_mq, &g_romdma_sync_done_mq_buf, ROMDMA_SYNC_MQ_LEN);
+    osCreateMesgQueue(&g_romdma_pi_done_mq, &g_romdma_pi_done_mq_buf, ROMDMA_PI_DONE_MQ_LEN);
     ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
     while (1) {
         osRecvMesg(&g_romdma_pi_done_mq, 0, 1);
@@ -245,7 +264,7 @@ void romdma_read_sync_swapped_args(s32 rom_addr, s32 ram_addr, s32 size) {
 }
 
 void romdma_start_manager_thread(void) {
-    osCreatePiManager(0x96, &g_romdma_pi_cmd_mq, &g_romdma_pi_cmd_mq_buf, 8);
-    osCreateThread(&g_romdma_mgr_thread, 9, &romdma_thread_main, 0, &g_gfx_rsp_fifo_base, 0x3C);
+    osCreatePiManager(ROMDMA_PI_MGR_PRI, &g_romdma_pi_cmd_mq, &g_romdma_pi_cmd_mq_buf, ROMDMA_PI_CMD_MQ_LEN);
+    osCreateThread(&g_romdma_mgr_thread, ROMDMA_MGR_THREAD_ID, &romdma_thread_main, 0, &g_gfx_rsp_fifo_base, ROMDMA_MGR_THREAD_PRI);
     osStartThread(&g_romdma_mgr_thread);
 }

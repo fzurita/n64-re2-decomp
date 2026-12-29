@@ -1,5 +1,18 @@
 /* menus/save/saveui_fileio.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define SIPAK_REQ_READ_FILE            7
+#define SAVEUI_GAME_NAME_LEN           0x10
+#define SAVEUI_EXT_NAME_LEN            4
+#define SAVEUI_FILENAME_SLOT_TENS_OFS  0x12
+#define SAVEUI_FILENAME_SLOT_ONES_OFS  0x13
+#define SAVEUI_FONT_DIGIT_ZERO         0x1A
+#define SAVEUI_SRAM_SLOT_SIZE          0x824
+#define SAVEUI_PFS_MAX_ENTRIES         16
+#define SAVEUI_PROBE_MAX_RETRIES       8
+#define SAVEUI_PROBE_ERR_UNFORMATTED   3
+#define SAVEUI_READ_DIR_RETRIES        3
 
 typedef struct {
     s32 type;
@@ -69,23 +82,23 @@ extern s32 saveui_req_read_dir();
 extern s32 saveui_format_pak_stub();
 
 s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 game_code, s32 nbytes, s32 offset) {
-    g_saveui_sipak_req.type = 7;
+    g_saveui_sipak_req.type = SIPAK_REQ_READ_FILE;
     g_saveui_sipak_req.param = &g_saveui_fileio_param;
     g_saveui_fileio_param.port = *g_saveui_work_ptr;
     g_saveui_fileio_param.company_code = company_code;
     g_saveui_fileio_param.result_ptr = &g_saveui_pak_io_result;
     g_saveui_fileio_param.nbytes = nbytes;
     g_saveui_fileio_param.game_code = game_code;
-    re2_strncpy(g_saveui_fileio_param.game_name, file_name, 0x10);
-    re2_strncpy(g_saveui_fileio_param.ext_name, file_name + 0x10, 4);
+    re2_strncpy(g_saveui_fileio_param.game_name, file_name, SAVEUI_GAME_NAME_LEN);
+    re2_strncpy(g_saveui_fileio_param.ext_name, file_name + SAVEUI_GAME_NAME_LEN, SAVEUI_EXT_NAME_LEN);
     g_saveui_fileio_param.mode = 0;
     g_saveui_fileio_param.offset = offset;
     g_saveui_fileio_param.data_buf = dst_buf;
     g_saveui_fileio_param.reply_mq = &g_saveui_reply_mesg_queue;
     if (*g_saveui_work_ptr == 0) {
-        s32 idx = (file_name[0x12] - 0x1A) * 10 + (file_name[0x13] - 0x1A);
+        s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * 10 + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
         u8 *base_p = g_saveui_sram_slot_bodies;
-        memcpy(dst_buf, (void *)((idx * 0x824 + offset) + (s32)base_p), g_saveui_fileio_param.nbytes);
+        memcpy(dst_buf, (void *)((idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)base_p), g_saveui_fileio_param.nbytes);
         osSendMesg(g_saveui_fileio_param.reply_mq, 0, 0);
         g_saveui_pak_io_result = 0;
         return g_saveui_pak_io_result;
@@ -100,12 +113,12 @@ void saveui_filter_dir_entries(s32 unused_port, PfsList *out_list, u16 game_code
 
     out_list->count = 0;
     out_list->total_size = 0;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < SAVEUI_PFS_MAX_ENTRIES; i++) {
         if (g_saveui_pfs_dir_state.err[i] == 0 &&
             g_saveui_pfs_dir_state.states[i].game_code == game_code &&
             g_saveui_pfs_dir_state.states[i].company_code == company_code) {
-            re2_strncpy(out_list->entries[out_list->count].name, g_saveui_pfs_dir_state.states[i].game_name, 16);
-            re2_strncpy(out_list->entries[out_list->count].ext, g_saveui_pfs_dir_state.states[i].ext_name, 4);
+            re2_strncpy(out_list->entries[out_list->count].name, g_saveui_pfs_dir_state.states[i].game_name, SAVEUI_GAME_NAME_LEN);
+            re2_strncpy(out_list->entries[out_list->count].ext, g_saveui_pfs_dir_state.states[i].ext_name, SAVEUI_EXT_NAME_LEN);
             out_list->entries[out_list->count].pad[0] = 0;
             out_list->entries[out_list->count].pad[1] = 0;
             out_list->sizes[out_list->count] = g_saveui_pfs_dir_state.states[i].file_size;
@@ -116,16 +129,16 @@ void saveui_filter_dir_entries(s32 unused_port, PfsList *out_list, u16 game_code
 }
 
 s32 saveui_check_device_ready(s32 port) {
-    s32 i = 8;
-    s32 prev = 0xFF;
+    s32 i = SAVEUI_PROBE_MAX_RETRIES;
+    s32 prev = INVALID_IDX_U8;
     s32 cur;
 
     saveui_clear_events_noop();
     do {
         if (saveui_req_probe_device(port << 4) != 0) {
             cur = saveui_wait_pak_result();
-            if (cur == 3) {
-                return 3;
+            if (cur == SAVEUI_PROBE_ERR_UNFORMATTED) {
+                return SAVEUI_PROBE_ERR_UNFORMATTED;
             }
             if ((cur & 1) == 0 && cur == prev) {
                 return cur;
@@ -138,7 +151,7 @@ s32 saveui_check_device_ready(s32 port) {
 }
 
 s32 saveui_read_device_dir(s32 port) {
-    s32 cnt = 3;
+    s32 cnt = SAVEUI_READ_DIR_RETRIES;
     s32 res;
 
     saveui_clear_events_noop();

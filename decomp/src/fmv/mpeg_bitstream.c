@@ -1,6 +1,20 @@
 /* fmv/mpeg_bitstream.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+
+#define MPEG_ROM_STREAM_CHUNK_SIZE  0x1000
+#define MPEG_RDBFR_SIZE             2048
+#define MPEG_RDBFR_REFILL_GUARD     (MPEG_RDBFR_SIZE - 4)
+#define MPEG_SEQ_END_CODE_BYTE      0xB7
+#define MPEG_WORD_BITS              16
+#define MPEG_BFR_BITS               32
+#define MPEG_BFR_REFILL_BITS        24
+#define MPEG_PACK_STUFFING_BYTE     0xFF
+#define MPEG_STD_BUF_SCALE_PREFIX   0x40
+#define MPEG_PTS_DTS_PREFIX         0x30
+#define MPEG_PTS_ONLY_PREFIX        0x20
+#define MPEG_CUR_LAYER_PTR_SLOT     (*(MpegLayer **)0x80186C94)
 
 typedef struct {
     u8 pad00[4];
@@ -53,15 +67,15 @@ s32 mpeg_get_bits(s32 num_bits);
 void mpeg_rom_stream_init(void) {
     g_mpeg_rom_stream_offset = 0;
     g_mpeg_rom_stream_avail = 0;
-    g_mpeg_rom_stream_buf = (u32)mpeg_arena_alloc(0x1000);
+    g_mpeg_rom_stream_buf = (u32)mpeg_arena_alloc(MPEG_ROM_STREAM_CHUNK_SIZE);
 }
 
 void mpeg_rom_stream_refill(s32 file_id) {
     if (*(s32 *)((s32)&g_mpeg_rom_stream_avail) == 0) {
-        osInvalDCache(*(s32 *)((s32)&g_mpeg_rom_stream_buf), 0x1000);
-        rom_archive_read_raw_slice(file_id, *(s32 *)((s32)&g_mpeg_rom_stream_buf), *(s32 *)((s32)&g_mpeg_rom_stream_offset), 0x1000, 0, ((s32)&g_mpeg_rom_stream_dma_ctx));
-        *(s32 *)((s32)&g_mpeg_rom_stream_avail) = 0x1000;
-        *(s32 *)((s32)&g_mpeg_rom_stream_offset) += 0x1000;
+        osInvalDCache(*(s32 *)((s32)&g_mpeg_rom_stream_buf), MPEG_ROM_STREAM_CHUNK_SIZE);
+        rom_archive_read_raw_slice(file_id, *(s32 *)((s32)&g_mpeg_rom_stream_buf), *(s32 *)((s32)&g_mpeg_rom_stream_offset), MPEG_ROM_STREAM_CHUNK_SIZE, 0, ((s32)&g_mpeg_rom_stream_dma_ctx));
+        *(s32 *)((s32)&g_mpeg_rom_stream_avail) = MPEG_ROM_STREAM_CHUNK_SIZE;
+        *(s32 *)((s32)&g_mpeg_rom_stream_offset) += MPEG_ROM_STREAM_CHUNK_SIZE;
     }
 }
 
@@ -78,7 +92,7 @@ s32 mpeg_rom_stream_read(s32 file_id, s32 *out_buf_ptr, u32 req_bytes) {
     if (g_mpeg_rom_stream_avail == 0) {
         mpeg_rom_stream_refill(file_id);
     }
-    *out_buf_ptr = g_mpeg_rom_stream_buf + (0x1000 - g_mpeg_rom_stream_avail);
+    *out_buf_ptr = g_mpeg_rom_stream_buf + (MPEG_ROM_STREAM_CHUNK_SIZE - g_mpeg_rom_stream_avail);
     g_mpeg_rom_stream_avail -= read_bytes;
     if ((u32) g_mpeg_rom_stream_remaining < read_bytes) {
         read_bytes = (u32) g_mpeg_rom_stream_remaining;
@@ -137,11 +151,11 @@ void mpeg_init_buffer(void) {
     u8 *buf_end;
     MpegLayer *ld;
 
-    ld = *(MpegLayer **)0x80186C94;
+    ld = MPEG_CUR_LAYER_PTR_SLOT;
     ld->Incnt = 0;
     ld->Bitcnt = 0;
     ld->Bfr = 0;
-    buf_end = ld->Rdbfr + 0x800;
+    buf_end = ld->Rdbfr + MPEG_RDBFR_SIZE;
     ld->Rdptr = buf_end;
     ld->Rdmax = buf_end;
     mpeg_flush_buffer(0);
@@ -150,34 +164,34 @@ void mpeg_init_buffer(void) {
 void mpeg_fill_buffer(void) {
     s32 Buffer_Level;
 
-    Buffer_Level = mpeg_rom_stream_read(g_mpeg_cur_layer->Infile, (s32 *)g_mpeg_cur_layer, 2048);
+    Buffer_Level = mpeg_rom_stream_read(g_mpeg_cur_layer->Infile, (s32 *)g_mpeg_cur_layer, MPEG_RDBFR_SIZE);
     g_mpeg_cur_layer->Rdptr = g_mpeg_cur_layer->Rdbfr;
 
     if (g_mpeg_system_stream_flag) {
-        g_mpeg_cur_layer->Rdmax -= 2048;
+        g_mpeg_cur_layer->Rdmax -= MPEG_RDBFR_SIZE;
     }
 
-    if (Buffer_Level < 2048) {
+    if (Buffer_Level < MPEG_RDBFR_SIZE) {
         if (Buffer_Level < 0) {
             Buffer_Level = 0;
         }
         while (Buffer_Level & 3) {
             g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = 0;
         }
-        while (Buffer_Level < 2048) {
+        while (Buffer_Level < MPEG_RDBFR_SIZE) {
             g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = 0;
             g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = 0;
             g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = 1;
-            g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = 0xB7;
+            g_mpeg_cur_layer->Rdbfr[Buffer_Level++] = MPEG_SEQ_END_CODE_BYTE;
         }
     }
 }
 
 s32 mpeg_get_byte(void) {
-    while (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 0x800) {
-        mpeg_rom_stream_read(g_mpeg_cur_layer->Infile, (s32 *)g_mpeg_cur_layer, 0x800);
-        g_mpeg_cur_layer->Rdptr -= 0x800;
-        g_mpeg_cur_layer->Rdmax -= 0x800;
+    while (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + MPEG_RDBFR_SIZE) {
+        mpeg_rom_stream_read(g_mpeg_cur_layer->Infile, (s32 *)g_mpeg_cur_layer, MPEG_RDBFR_SIZE);
+        g_mpeg_cur_layer->Rdptr -= MPEG_RDBFR_SIZE;
+        g_mpeg_cur_layer->Rdmax -= MPEG_RDBFR_SIZE;
     }
     return *g_mpeg_cur_layer->Rdptr++;
 }
@@ -194,12 +208,13 @@ s32 mpeg_get_long(void) {
     s32 hi_word;
 
     hi_word = mpeg_get_word();
-    return (hi_word << 0x10) | mpeg_get_word();
+    return (hi_word << MPEG_WORD_BITS) | mpeg_get_word();
 }
 
 enum MpegStartCode {
     MPEG_START_CODE_PROGRAM_END    = 0x1B9,
     MPEG_START_CODE_PACK           = 0x1BA,
+    MPEG_START_CODE_SYSTEM_HEADER  = 0x1BB,
     MPEG_START_CODE_VIDEO_STREAM_0 = 0x1E0
 };
 
@@ -216,30 +231,30 @@ void mpeg_next_packet(void) {
         case MPEG_START_CODE_VIDEO_STREAM_0:
             l = mpeg_get_word();
             g_mpeg_cur_layer->Rdmax = g_mpeg_cur_layer->Rdptr + l;
-            while ((code = mpeg_get_byte()) == 0xFF) {
+            while ((code = mpeg_get_byte()) == MPEG_PACK_STUFFING_BYTE) {
             }
-            if (code >= 0x40) {
+            if (code >= MPEG_STD_BUF_SCALE_PREFIX) {
                 g_mpeg_cur_layer->Rdptr++;
                 code = mpeg_get_byte();
             }
-            if (code >= 0x30) {
+            if (code >= MPEG_PTS_DTS_PREFIX) {
                 g_mpeg_cur_layer->Rdptr += 9;
-            } else if (code >= 0x20) {
+            } else if (code >= MPEG_PTS_ONLY_PREFIX) {
                 g_mpeg_cur_layer->Rdptr += 4;
             }
             return;
         case MPEG_START_CODE_PROGRAM_END:
-            for (l = 0; l < 2048; l++) {
+            for (l = 0; l < MPEG_RDBFR_SIZE; l++) {
                 g_mpeg_cur_layer->Rdbfr[l++] = 0;
                 g_mpeg_cur_layer->Rdbfr[l++] = 0;
                 g_mpeg_cur_layer->Rdbfr[l++] = 1;
-                g_mpeg_cur_layer->Rdbfr[l] = 0xB7;
+                g_mpeg_cur_layer->Rdbfr[l] = MPEG_SEQ_END_CODE_BYTE;
             }
             g_mpeg_cur_layer->Rdptr = g_mpeg_cur_layer->Rdbfr;
-            g_mpeg_cur_layer->Rdmax = g_mpeg_cur_layer->Rdbfr + 2048;
+            g_mpeg_cur_layer->Rdmax = g_mpeg_cur_layer->Rdbfr + MPEG_RDBFR_SIZE;
             return;
         default:
-            if (code >= 0x1BB) {
+            if (code >= MPEG_START_CODE_SYSTEM_HEADER) {
                 l = mpeg_get_word();
                 g_mpeg_cur_layer->Rdptr += l;
             }
@@ -249,7 +264,7 @@ void mpeg_next_packet(void) {
 }
 
 u32 mpeg_show_bits(s32 num_bits) {
-    return g_mpeg_cur_layer->Bfr >> (0x20 - num_bits);
+    return g_mpeg_cur_layer->Bfr >> (MPEG_BFR_BITS - num_bits);
 }
 
 void mpeg_get_bits1(void) {
@@ -262,28 +277,28 @@ void mpeg_flush_buffer(s32 N) {
     g_mpeg_cur_layer->Bfr <<= N;
     Incnt = g_mpeg_cur_layer->Incnt -= N;
 
-    if (Incnt <= 24) {
+    if (Incnt <= MPEG_BFR_REFILL_BITS) {
         if (g_mpeg_system_stream_flag && (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax - 4)) {
             do {
                 if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax) {
                     mpeg_next_packet();
                 }
-                g_mpeg_cur_layer->Bfr |= mpeg_get_byte() << (24 - Incnt);
+                g_mpeg_cur_layer->Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
                 Incnt += 8;
-            } while (Incnt <= 24);
-        } else if (g_mpeg_cur_layer->Rdptr < g_mpeg_cur_layer->Rdbfr + 2044) {
+            } while (Incnt <= MPEG_BFR_REFILL_BITS);
+        } else if (g_mpeg_cur_layer->Rdptr < g_mpeg_cur_layer->Rdbfr + MPEG_RDBFR_REFILL_GUARD) {
             do {
-                g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (MPEG_BFR_REFILL_BITS - Incnt);
                 Incnt += 8;
-            } while (Incnt <= 24);
+            } while (Incnt <= MPEG_BFR_REFILL_BITS);
         } else {
             do {
-                if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+                if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + MPEG_RDBFR_SIZE) {
                     mpeg_fill_buffer();
                 }
-                g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+                g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (MPEG_BFR_REFILL_BITS - Incnt);
                 Incnt += 8;
-            } while (Incnt <= 24);
+            } while (Incnt <= MPEG_BFR_REFILL_BITS);
         }
         g_mpeg_cur_layer->Incnt = Incnt;
     }
@@ -294,21 +309,21 @@ void mpeg_flush_buffer32(void) {
 
     g_mpeg_cur_layer->Bfr = 0;
     Incnt = g_mpeg_cur_layer->Incnt;
-    Incnt -= 32;
+    Incnt -= MPEG_BFR_BITS;
     if (g_mpeg_system_stream_flag && (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax - 4)) {
-        while (Incnt <= 24) {
+        while (Incnt <= MPEG_BFR_REFILL_BITS) {
             if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdmax) {
                 mpeg_next_packet();
             }
-            g_mpeg_cur_layer->Bfr |= mpeg_get_byte() << (24 - Incnt);
+            g_mpeg_cur_layer->Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
             Incnt += 8;
         }
     } else {
-        while (Incnt <= 24) {
-            if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + 2048) {
+        while (Incnt <= MPEG_BFR_REFILL_BITS) {
+            if (g_mpeg_cur_layer->Rdptr >= g_mpeg_cur_layer->Rdbfr + MPEG_RDBFR_SIZE) {
                 mpeg_fill_buffer();
             }
-            g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (24 - Incnt);
+            g_mpeg_cur_layer->Bfr |= *g_mpeg_cur_layer->Rdptr++ << (MPEG_BFR_REFILL_BITS - Incnt);
             Incnt += 8;
         }
     }
@@ -326,7 +341,7 @@ s32 mpeg_get_bits(s32 num_bits) {
 s32 mpeg_get_bits32(void) {
     s32 val;
 
-    val = mpeg_show_bits(0x20);
+    val = mpeg_show_bits(MPEG_BFR_BITS);
     mpeg_flush_buffer32();
     return val;
 }

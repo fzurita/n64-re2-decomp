@@ -1,5 +1,22 @@
 /* game/sys/sram_save.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define SRAM_SIZE                0x8000
+#define SRAM_PHYS_ADDR           0x08000000
+#define SRAM_KSEG1_ADDR          0xA8000000
+#define SRAM_MAGIC_BIO2          0x42494F32
+#define SRAM_DMA_READ            0
+#define SRAM_DMA_WRITE           1
+#define SRAM_MESG_BLOCK          1
+#define SRAM_PI_TYPE             3
+#define SRAM_PI_LATENCY          5
+#define SRAM_PI_PULSE            0xC
+#define SRAM_PI_PAGE_SIZE        0xD
+#define SRAM_PI_REL_DURATION     2
+#define SRAM_PI_DOMAIN           1
+#define SRAM_TRANSFER_INFO_SIZE  0x60
+#define SRAM_ERR_VERIFY_FAILED   (-2)
 
 typedef struct {
     s32 magic;
@@ -74,54 +91,54 @@ s32 sram_read_or_format(s32 *buf) {
 
     {
         s32 saved = osSetIntMask(1);
-        osInvalDCache(buf, 0x8000);
+        osInvalDCache(buf, SRAM_SIZE);
         osSetIntMask(saved);
     }
 
     io.pri = 0;
     io.retQueue = &g_sram_dma_mesg_queue;
     io.dramAddr = buf;
-    io.devAddr = 0x08000000;
-    io.size = 0x8000;
-    osEPiStartDma(&g_sram_pi_handle, &io, 0);
-    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
+    io.devAddr = SRAM_PHYS_ADDR;
+    io.size = SRAM_SIZE;
+    osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_READ);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
-    if (*buf != 0x42494F32) {
-        bzero(buf, 0x8000);
-        *buf = 0x42494F32;
+    if (*buf != SRAM_MAGIC_BIO2) {
+        bzero(buf, SRAM_SIZE);
+        *buf = SRAM_MAGIC_BIO2;
 
         {
             s32 saved = osSetIntMask(1);
-            osInvalDCache(buf, 0x8000);
+            osInvalDCache(buf, SRAM_SIZE);
             osSetIntMask(saved);
         }
 
         io.pri = 0;
         io.retQueue = &g_sram_dma_mesg_queue;
         io.dramAddr = buf;
-        io.devAddr = 0x08000000;
-        io.size = 0x8000;
-        osEPiStartDma(&g_sram_pi_handle, &io, 1);
-        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
+        io.devAddr = SRAM_PHYS_ADDR;
+        io.size = SRAM_SIZE;
+        osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_WRITE);
+        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
-        bzero(buf, 0x8000);
+        bzero(buf, SRAM_SIZE);
 
         {
             s32 saved = osSetIntMask(1);
-            osInvalDCache(buf, 0x8000);
+            osInvalDCache(buf, SRAM_SIZE);
             osSetIntMask(saved);
         }
 
         io.pri = 0;
         io.retQueue = &g_sram_dma_mesg_queue;
         io.dramAddr = buf;
-        io.devAddr = 0x08000000;
-        io.size = 0x8000;
-        osEPiStartDma(&g_sram_pi_handle, &io, 0);
-        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
+        io.devAddr = SRAM_PHYS_ADDR;
+        io.size = SRAM_SIZE;
+        osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_READ);
+        osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
-        if (*buf != 0x42494F32) {
-            return -2;
+        if (*buf != SRAM_MAGIC_BIO2) {
+            return SRAM_ERR_VERIFY_FAILED;
         }
         return 1;
     }
@@ -132,30 +149,30 @@ s32 sram_write_and_verify(s32 *buf) {
     OSIoMesg iom;
     s32 mask;
 
-    *buf = 0x42494F32;
+    *buf = SRAM_MAGIC_BIO2;
     sram_init_pi_handle(&g_sram_pi_handle);
     mask = osSetIntMask(1);
-    osInvalDCache(buf, 0x8000);
+    osInvalDCache(buf, SRAM_SIZE);
     osSetIntMask(mask);
 
     iom.pri = 0;
     iom.retQueue = &g_sram_dma_mesg_queue;
     iom.dramAddr = buf;
-    iom.devAddr = 0x08000000;
-    iom.size = 0x8000;
-    osEPiStartDma(&g_sram_pi_handle, &iom, 1);
-    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
+    iom.devAddr = SRAM_PHYS_ADDR;
+    iom.size = SRAM_SIZE;
+    osEPiStartDma(&g_sram_pi_handle, &iom, SRAM_DMA_WRITE);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
     iom.pri = 0;
     iom.retQueue = &g_sram_dma_mesg_queue;
     iom.dramAddr = buf;
-    iom.devAddr = 0x08000000;
-    iom.size = 0x8000;
-    osEPiStartDma(&g_sram_pi_handle, &iom, 0);
-    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
+    iom.devAddr = SRAM_PHYS_ADDR;
+    iom.size = SRAM_SIZE;
+    osEPiStartDma(&g_sram_pi_handle, &iom, SRAM_DMA_READ);
+    osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
-    if (*buf != 0x42494F32) {
-        return -2;
+    if (*buf != SRAM_MAGIC_BIO2) {
+        return SRAM_ERR_VERIFY_FAILED;
     }
     return 0;
 }
@@ -163,16 +180,16 @@ s32 sram_write_and_verify(s32 *buf) {
 void sram_init_pi_handle(SramPiHandle *handle) {
     s32 mask;
 
-    if (handle->base_address != (s32)0xA8000000) {
+    if (handle->base_address != (s32)SRAM_KSEG1_ADDR) {
         osCreateMesgQueue(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, 1);
-        handle->type = 3;
-        handle->latency = 5;
-        handle->pulse = 0xC;
-        handle->page_size = 0xD;
-        handle->rel_duration = 2;
-        handle->base_address = (s32)0xA8000000;
-        handle->domain = 1;
-        bzero(handle->transfer_info, 0x60);
+        handle->type = SRAM_PI_TYPE;
+        handle->latency = SRAM_PI_LATENCY;
+        handle->pulse = SRAM_PI_PULSE;
+        handle->page_size = SRAM_PI_PAGE_SIZE;
+        handle->rel_duration = SRAM_PI_REL_DURATION;
+        handle->base_address = (s32)SRAM_KSEG1_ADDR;
+        handle->domain = SRAM_PI_DOMAIN;
+        bzero(handle->transfer_info, SRAM_TRANSFER_INFO_SIZE);
         mask = osSetIntMask(1);
         handle->next = g_os_pi_handle_list;
         g_os_pi_handle_list = handle;
@@ -212,8 +229,8 @@ u32 sram_calc_checksum(u16 *data, s32 byte_len) {
         lo += ((u8 *)&data[n])[2] << 8;
     }
     while ((c1 = hi >> 16, c2 = lo >> 16, c1 != 0 || c2 != 0)) {
-        hi = (hi & 0xFFFF) + c2;
-        lo = (lo & 0xFFFF) + c1;
+        hi = (hi & HALFWORD_MASK) + c2;
+        lo = (lo & HALFWORD_MASK) + c1;
     }
     return (hi << 16) + lo;
 }

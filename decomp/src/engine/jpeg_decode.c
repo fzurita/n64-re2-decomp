@@ -1,5 +1,11 @@
 /* engine/jpeg_decode.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define JPEG_ERR_CANT_SUSPEND   0x11
+#define JPEG_MARKER_COM         0xFE
+#define JPEG_ADDON_MSG_FIRST    1000
+#define JPEG_ADDON_MSG_LAST     1043
 
 typedef struct JpegDecomp JpegDecomp;
 typedef struct JpegErr JpegErr;
@@ -59,7 +65,7 @@ s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
     src = cinfo->src;
     if (src->bytes_in_buffer == 0) {
         if (src->fill_input_buffer() == 0) {
-            cinfo->err->msg_code = 0x11;
+            cinfo->err->msg_code = JPEG_ERR_CANT_SUSPEND;
             cinfo->err->error_exit(cinfo);
         }
     }
@@ -94,9 +100,9 @@ s32 jpeg_decode_rom_bg(s32 output_dst, s32 rom_entry_id) {
     cinfo.err = jerror_std_error(&jerr);
     jdapi_create_decompress(&cinfo);
     jerr.addon_message_table = &k_jpeg_addon_message_table;
-    jerr.first_addon_message = 1000;
-    jerr.last_addon_message = 1043;
-    jdapi_set_marker_processor(&cinfo, 0xFE, jpeg_skip_com_marker);
+    jerr.first_addon_message = JPEG_ADDON_MSG_FIRST;
+    jerr.last_addon_message = JPEG_ADDON_MSG_LAST;
+    jdapi_set_marker_processor(&cinfo, JPEG_MARKER_COM, jpeg_skip_com_marker);
     jpeg_rom_src(&cinfo, rom_entry_id);
     jdapi_read_header(&cinfo, 1);
     dest = jpeg_dest_init_buffer(&cinfo, 0);

@@ -1,5 +1,14 @@
 /* engine/mtx43_math.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define MTX_UNIT_SCALE_MAX    1.001
+#define MTX_UNIT_SCALE_MIN    0.999f
+#define MTX_AXIS_LEN2_EPS     1e-11f
+#define MTX_AXIS_NORM_MAX     1.000001f
+#define MTX_AXIS_NORM_MIN     0.99999f
+#define N64_FIX32_SCALE       65536.0f
+#define HIGH_HALFWORD_MASK    0xFFFF0000
 
 typedef struct {
     f32 m[4][3];
@@ -197,7 +206,7 @@ void mtx33_mul_inplace(S48994Mtx *a, S48994Mtx *b) {
 void mtx43_invert_uniform_scale(f32 *dst, f32 *src) {
     f32 d = src[0] * src[0] + src[1] * src[1] + src[2] * src[2];
 
-    if (d > 1.001 || d < 0.999f) {
+    if (d > MTX_UNIT_SCALE_MAX || d < MTX_UNIT_SCALE_MIN) {
         f32 inv = 1.0f / d;
         f32 v0, v1;
 
@@ -280,7 +289,7 @@ static __inline__ f32 dot3(f32 *a) { return a[0] * a[0] + a[1] * a[1] + a[2] * a
 
 void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
     f32 len2 = dot3(axis);
-    if (len2 < 1e-11f) {
+    if (len2 < MTX_AXIS_LEN2_EPS) {
         set_row(dst[0], 1.0f, 0.0f, 0.0f);
         set_row(dst[1], 0.0f, 1.0f, 0.0f);
         set_row(dst[2], 0.0f, 0.0f, 1.0f);
@@ -289,7 +298,7 @@ void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
         f32 y = axis[1];
         f32 z = axis[2];
         f32 c, t;
-        if (len2 > 1.000001f || len2 < 0.99999f) {
+        if (len2 > MTX_AXIS_NORM_MAX || len2 < MTX_AXIS_NORM_MIN) {
             f32 inv = fmath_rsqrtf(dot3(axis));
             x *= inv;
             y *= inv;
@@ -593,7 +602,7 @@ void mtx33_transform_vec(f32 *mtx, f32 *vec) {
     vec[2] = rz;
 }
 
-#define FTOFIX32(x) ((s32)((x) * 65536.0f))
+#define FTOFIX32(x) ((s32)((x) * N64_FIX32_SCALE))
 void mtx43_to_n64_scaled(Mtx43 *mf, MtxL *ml, s32 flag) {
     f32 scale;
     s32 e1, e2;
@@ -602,77 +611,77 @@ void mtx43_to_n64_scaled(Mtx43 *mf, MtxL *ml, s32 flag) {
 
     e1 = FTOFIX32(mf->m[0][0] * scale);
     e2 = FTOFIX32(mf->m[0][1] * scale);
-    ml->i[0][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[0][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    ml->i[0][0] = (e1 & HIGH_HALFWORD_MASK) | (((u32)e2 >> 16) & HALFWORD_MASK);
+    ml->f[0][0] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
     e1 = FTOFIX32(mf->m[0][2] * scale);
-    ml->i[0][1] = (e1 & 0xFFFF0000);
-    ml->f[0][1] = ((e1 << 16) & 0xFFFF0000);
+    ml->i[0][1] = (e1 & HIGH_HALFWORD_MASK);
+    ml->f[0][1] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
     e1 = FTOFIX32(mf->m[1][0] * scale);
     e2 = FTOFIX32(mf->m[1][1] * scale);
-    ml->i[1][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[1][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    ml->i[1][0] = (e1 & HIGH_HALFWORD_MASK) | (((u32)e2 >> 16) & HALFWORD_MASK);
+    ml->f[1][0] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
     e1 = FTOFIX32(mf->m[1][2] * scale);
-    ml->i[1][1] = (e1 & 0xFFFF0000);
-    ml->f[1][1] = ((e1 << 16) & 0xFFFF0000);
+    ml->i[1][1] = (e1 & HIGH_HALFWORD_MASK);
+    ml->f[1][1] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
     e1 = FTOFIX32(mf->m[2][0] * scale);
     e2 = FTOFIX32(mf->m[2][1] * scale);
-    ml->i[2][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-    ml->f[2][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    ml->i[2][0] = (e1 & HIGH_HALFWORD_MASK) | (((u32)e2 >> 16) & HALFWORD_MASK);
+    ml->f[2][0] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
     e1 = FTOFIX32(mf->m[2][2] * scale);
-    ml->i[2][1] = (e1 & 0xFFFF0000);
-    ml->f[2][1] = ((e1 << 16) & 0xFFFF0000);
+    ml->i[2][1] = (e1 & HIGH_HALFWORD_MASK);
+    ml->f[2][1] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
     if (flag != 0) {
         e1 = FTOFIX32(mf->m[3][0] * scale);
         e2 = FTOFIX32(mf->m[3][1] * scale);
-        ml->i[3][0] = (e1 & 0xFFFF0000) | (((u32)e2 >> 16) & 0xFFFF);
-        ml->f[3][0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+        ml->i[3][0] = (e1 & HIGH_HALFWORD_MASK) | (((u32)e2 >> 16) & HALFWORD_MASK);
+        ml->f[3][0] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
         e1 = FTOFIX32(mf->m[3][2] * scale);
-        ml->i[3][1] = (e1 & 0xFFFF0000) | 1;
-        ml->f[3][1] = ((e1 << 16) & 0xFFFF0000);
+        ml->i[3][1] = (e1 & HIGH_HALFWORD_MASK) | 1;
+        ml->f[3][1] = ((e1 << 16) & HIGH_HALFWORD_MASK);
     }
 }
 
 void mtx43_to_n64(f32 *src, Mtx32 *dst, s32 include_trans) {
     s32 e1, e2;
 
-    e1 = (s32)(src[0] * 65536.0f);
-    e2 = (s32)(src[1] * 65536.0f);
-    dst->i[0] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    dst->f[0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = FTOFIX32(src[0]);
+    e2 = FTOFIX32(src[1]);
+    dst->i[0] = (e1 & HIGH_HALFWORD_MASK) | ((u32)e2 >> 16);
+    dst->f[0] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
 
-    e1 = (s32)(src[2] * 65536.0f);
-    dst->i[1] = (e1 & 0xFFFF0000);
-    dst->f[1] = ((e1 << 16) & 0xFFFF0000);
+    e1 = FTOFIX32(src[2]);
+    dst->i[1] = (e1 & HIGH_HALFWORD_MASK);
+    dst->f[1] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
-    e1 = (s32)(src[3] * 65536.0f);
-    e2 = (s32)(src[4] * 65536.0f);
-    dst->i[2] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    dst->f[2] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = FTOFIX32(src[3]);
+    e2 = FTOFIX32(src[4]);
+    dst->i[2] = (e1 & HIGH_HALFWORD_MASK) | ((u32)e2 >> 16);
+    dst->f[2] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
 
-    e1 = (s32)(src[5] * 65536.0f);
-    dst->i[3] = (e1 & 0xFFFF0000);
-    dst->f[3] = ((e1 << 16) & 0xFFFF0000);
+    e1 = FTOFIX32(src[5]);
+    dst->i[3] = (e1 & HIGH_HALFWORD_MASK);
+    dst->f[3] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
-    e1 = (s32)(src[6] * 65536.0f);
-    e2 = (s32)(src[7] * 65536.0f);
-    dst->i[4] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    dst->f[4] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = FTOFIX32(src[6]);
+    e2 = FTOFIX32(src[7]);
+    dst->i[4] = (e1 & HIGH_HALFWORD_MASK) | ((u32)e2 >> 16);
+    dst->f[4] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
 
-    e1 = (s32)(src[8] * 65536.0f);
-    dst->i[5] = (e1 & 0xFFFF0000);
-    dst->f[5] = ((e1 << 16) & 0xFFFF0000);
+    e1 = FTOFIX32(src[8]);
+    dst->i[5] = (e1 & HIGH_HALFWORD_MASK);
+    dst->f[5] = ((e1 << 16) & HIGH_HALFWORD_MASK);
 
     if (include_trans != 0) {
-        e1 = (s32)(src[9] * 65536.0f);
-        e2 = (s32)(src[10] * 65536.0f);
-        dst->i[6] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-        dst->f[6] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+        e1 = FTOFIX32(src[9]);
+        e2 = FTOFIX32(src[10]);
+        dst->i[6] = (e1 & HIGH_HALFWORD_MASK) | ((u32)e2 >> 16);
+        dst->f[6] = ((e1 << 16) & HIGH_HALFWORD_MASK) | (e2 & HALFWORD_MASK);
 
-        e1 = (s32)(src[11] * 65536.0f);
-        dst->i[7] = (e1 & 0xFFFF0000) | 1;
-        dst->f[7] = ((e1 << 16) & 0xFFFF0000);
+        e1 = FTOFIX32(src[11]);
+        dst->i[7] = (e1 & HIGH_HALFWORD_MASK) | 1;
+        dst->f[7] = ((e1 << 16) & HIGH_HALFWORD_MASK);
     }
 }

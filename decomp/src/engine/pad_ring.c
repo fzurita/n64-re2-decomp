@@ -1,5 +1,12 @@
 /* engine/pad_ring.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define PAD_MAX_PORTS         4
+#define PAD_PORT_LIMIT_U      5U
+#define PAD_RING_CAPACITY     300
+#define PAD_RING_BUF_BYTES    (PAD_RING_CAPACITY * 4)
+#define PAD_RING_STRUCT_BYTES 0x10
 
 typedef struct {
     u8 stick_x;
@@ -45,11 +52,11 @@ RingWrap *pad_ring_create(RingWrap *wrap) {
     Evt4 *cur;
     Ring *ring;
 
-    ring = (Ring *)arena_alloc_intsafe(0x10);
-    ring->cap = 0x12C;
-    buf = (Evt4 *)arena_malloc_wrap(0x4B0);
+    ring = (Ring *)arena_alloc_intsafe(PAD_RING_STRUCT_BYTES);
+    ring->cap = PAD_RING_CAPACITY;
+    buf = (Evt4 *)arena_malloc_wrap(PAD_RING_BUF_BYTES);
     cur = buf;
-    i = 0x12B;
+    i = PAD_RING_CAPACITY - 1;
     do {
         pad_btn_zero((s16 *)&cur->buttons);
         i -= 1;
@@ -68,10 +75,10 @@ s32 pad_ring_init_all(s32 mgr) {
     port_idx = 0;
     port_slot = g_pad_ring_ports;
     do {
-        *port_slot = pad_ring_create((RingWrap *)arena_alloc_intsafe(4));
+        *port_slot = pad_ring_create((RingWrap *)arena_alloc_intsafe(sizeof(RingWrap)));
         port_idx += 1;
         port_slot += 1;
-    } while (port_idx < 4);
+    } while (port_idx < PAD_MAX_PORTS);
     return mgr;
 }
 
@@ -82,7 +89,7 @@ void pad_ring_poll_all(void) {
         Frame4d030 st;
         Ring *r;
         RingWrap *w;
-        if (i >= 4) {
+        if (i >= PAD_MAX_PORTS) {
             break;
         }
         w = g_pad_ring_ports[i];
@@ -106,7 +113,7 @@ void pad_ring_poll_all(void) {
 }
 
 s32 pad_ring_get_port(s32 mgr, u32 port_idx) {
-    if (port_idx >= 5U) {
+    if (port_idx >= PAD_PORT_LIMIT_U) {
 ret0:
         return 0;
     }

@@ -1,6 +1,13 @@
 /* boot/app/zlib_stream.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
 #include "re2_debug.h"
+
+#define ZLIB_IN_BUF_SIZE_U   0x8000U
+#define ZLIB_ROM_ADDR_MASK   0x30000000
+#define ZLIB_FLUSH_NONE      0
+#define ZLIB_FLUSH_FINISH    4
+#define ZLIB_STATUS_OK_LIMIT 2U
 
 typedef struct ZlibStreamHeader { u8 pad_0[0x20]; s32 zalloc; s32 zfree; s32 opaque; u8 pad_1[0x20]; s32 in_buf; } ZlibStreamHeader;
 typedef struct ZStreamCtx {
@@ -55,7 +62,7 @@ void *zlib_stream_open_default(ZlibStreamHeader *stream) {
         g_zlib_heap_base = g_gfx_bg_zbuf_scratch_addr;
     }
     zlib_alloc_init(g_zlib_heap_base);
-    stream->in_buf = (s32)zlib_alloc_block(0x8000);
+    stream->in_buf = (s32)zlib_alloc_block(ZLIB_IN_BUF_SIZE);
     return stream;
 }
 
@@ -64,7 +71,7 @@ void *zlib_stream_open_at(ZlibStreamHeader *stream, s32 heap_base) {
     stream->zfree = 0;
     stream->opaque = 0;
     zlib_alloc_init(heap_base);
-    stream->in_buf = (s32)zlib_alloc_block(0x8000);
+    stream->in_buf = (s32)zlib_alloc_block(ZLIB_IN_BUF_SIZE);
     return stream;
 }
 
@@ -79,14 +86,14 @@ s32 zlib_inflate_buffer(ZStreamCtx *ctx, s32 src_addr, u8 * dst_buf, s32 src_len
     
     ctx->src_addr = src_addr;
     ctx->out_cursor = dst_buf;
-    ctx->avail_out = 0x8000;
+    ctx->avail_out = ZLIB_IN_BUF_SIZE;
     ctx->z_status = 0;
     ctx->avail_in = 0;
     ctx->eof_flag = 0;
     ctx->total_src_len = src_len;
     ctx->src_rem = src_len;
     ctx->next_out = ctx->out_cursor;
-    inflateInit_(ctx, &k_zlib_version_str, 0x38);
+    inflateInit_(ctx, &k_zlib_version_str, ZLIB_ZSTREAM_SIZE);
     while (1) {
         s32 cond = (g_doortrans_active_flag != 0 && g_n64_sched_si_poll_pending != 0);
         if (cond) {
@@ -99,14 +106,14 @@ s32 zlib_inflate_buffer(ZStreamCtx *ctx, s32 src_addr, u8 * dst_buf, s32 src_len
         if (zlib_refill_input(ctx) == 0) {
             break;
         }
-        ctx->z_status = inflate(ctx, 0);
+        ctx->z_status = inflate(ctx, ZLIB_FLUSH_NONE);
         zlib_advance_output(ctx);
         if (ctx->z_status != 0) {
             break;
         }
     }
     while (ctx->eof_flag == 0) {
-        ctx->z_status = inflate(ctx, 4);
+        ctx->z_status = inflate(ctx, ZLIB_FLUSH_FINISH);
         if (zlib_advance_output(ctx) == 0) {
             break;
         }
@@ -115,7 +122,7 @@ s32 zlib_inflate_buffer(ZStreamCtx *ctx, s32 src_addr, u8 * dst_buf, s32 src_len
         }
     }
     inflateEnd(ctx);
-    if (ctx->eof_flag == 0 && ctx->z_status < 2U) {
+    if (ctx->eof_flag == 0 && ctx->z_status < ZLIB_STATUS_OK_LIMIT) {
         ctx->z_status = 0;
     }
     if (ctx->z_status != 0) {
@@ -128,17 +135,17 @@ s32 zlib_inflate_buffer(ZStreamCtx *ctx, s32 src_addr, u8 * dst_buf, s32 src_len
 u32 zlib_refill_input(ZlibInputStream *ctx) {
     if (ctx->avail_in == 0) {
         ctx->next_in = ctx->buf;
-        if (ctx->rem > 0x8000U) {
-            if (ctx->src & 0x30000000) {
-                romdma_read_sync_swapped_args(ctx->src, ctx->buf, 0x8000);
+        if (ctx->rem > ZLIB_IN_BUF_SIZE_U) {
+            if (ctx->src & ZLIB_ROM_ADDR_MASK) {
+                romdma_read_sync_swapped_args(ctx->src, ctx->buf, ZLIB_IN_BUF_SIZE);
             } else {
-                memcpy(ctx->buf, (void *)ctx->src, 0x8000);
+                memcpy(ctx->buf, (void *)ctx->src, ZLIB_IN_BUF_SIZE);
             }
-            ctx->avail_in = 0x8000;
-            ctx->src += 0x8000;
-            ctx->rem -= 0x8000;
+            ctx->avail_in = ZLIB_IN_BUF_SIZE;
+            ctx->src += ZLIB_IN_BUF_SIZE;
+            ctx->rem -= ZLIB_IN_BUF_SIZE;
         } else {
-            if (ctx->src & 0x30000000) {
+            if (ctx->src & ZLIB_ROM_ADDR_MASK) {
                 romdma_read_sync_swapped_args(ctx->src, ctx->buf, ctx->rem + (ctx->rem & 1));
             } else {
                 memcpy(ctx->buf, (void *)ctx->src, ctx->rem + (ctx->rem & 1));
@@ -155,9 +162,9 @@ s32 zlib_advance_output(ZStreamCtx *ctx) {
     u8 *next_pos;
     s32 written;
 
-    written = 0x8000 - ctx->avail_out;
+    written = ZLIB_IN_BUF_SIZE - ctx->avail_out;
     if (written != 0) {
-        ctx->avail_out = 0x8000;
+        ctx->avail_out = ZLIB_IN_BUF_SIZE;
         next_pos = ctx->out_cursor + written;
         ctx->out_cursor = next_pos;
         ctx->next_out = next_pos;

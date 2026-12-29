@@ -1,5 +1,87 @@
 /* game/world/omodel_col.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define COL_FLAG_NO_ACTOR_COL       0x1000
+#define COL_FLAG_CLAMP_PUSH         0x100000
+#define COL_PUSH_CLAMP_MAX          100
+#define COL_FLAG_HAS_PARENT_MTX     0x02000000
+#define COL_FLAG_BG_HIT_CLEAR       0x4000
+#define SCA_COL_FLAG_ACTOR_BG       0x01000000
+#define COL_FLAG_NO_OMODEL_COL      0x40
+#define COL_FLAG_NO_OMODEL_PAIR     0x200000
+#define COL_PUSH_REACH_PCT          120
+#define COL_CLIMB_REACH_PCT         135
+#define COL_PCT_DENOM               100
+#define COL_CONTACT_MARGIN          128
+#define ANGLE_QUADRANT_MASK         0x3FF
+#define ANGLE_CARDINAL_MASK         0xFC00
+#define COL_MAX_FLOOR_NO            0x1F
+#define FLOOR_HEIGHT_STEP           0x708
+#define FLOOR_HEIGHT_NEG            (-1800)
+#define SCA_COL_MASK_CLIMB_PL       0x8000
+#define SCA_COL_MASK_PARTNER        0x800
+#define SCA_COL_MASK_ENEMY          0x1000
+#define SCA_COL_MASK_OMODEL         0x4000
+#define COL_PLAYER_CHAR_ID_LIMIT    0x10
+#define COL_NPC_CHAR_ID_BASE        0x40
+#define COL_CHAR_ID_PARTNER_A       0xF
+#define COL_CHAR_ID_ADA             0x45
+#define COL_CHAR_ID_SHERRY          0x4F
+#define SYS_FLAG_PARTNER_ACTIVE     0x10000000
+#define EM_SUB_CLIMB_WALK           0x16
+#define EM_SUB_DROP_WALK            0x17
+#define EM_SUB_CLIMB_RUN            0x18
+#define EM_SUB_DROP_RUN             0x19
+#define OMODEL_FLAG_CLIMBABLE_ACT   0x101
+#define OMODEL_ADJ_GAP_MARGIN       0xC8
+#define OMODEL_TINT_NEUTRAL         0x808080
+#define OMODEL_TEX_ANIM_ACTIVE      0x80
+#define OMODEL_TEX_ANIM_ALT         0x40
+#define OMODEL_TEX_ANIM_MODE_FWD    0x83
+#define OMODEL_TEX_ANIM_MODE_REV    0x84
+#define SYS_FLAG_B_PAUSE_OMODEL     0x08000000
+#define SYS_FLAG_A_PUSHING_OMODEL   0x2000
+#define PL_SUB_STATE_PUSH_ALT       0xA
+#define OMODEL_FLAG_ALWAYS_DRAW     0x10
+#define OMODEL_FLAG_PUSHABLE        0x80
+#define OMODEL_FLAG_AUTO_PUSH       0x200
+#define OMODEL_FLAG_HIDDEN          0x80000
+#define OMODEL_DRAW_FLAG_SPECIAL    0x10
+#define SCA_OBJ_CHECK_TIP_EDGE      0x100
+#define PL_ANIM_FLAG_OMODEL_CLIMB   0x600
+#define ROOM_CUT_FLICKER_5076       0x5076
+#define ROOM_CUT_PAL_LERP_615C      0x615C
+#define ROOM_CUT_MASK_ROOM          0xFFF0
+#define ROOM_CUT_SKIP_BASE_40A0     0x40A0
+#define ROOM_CUT_FORCE_4080         0x4080
+#define ROOM_CUT_FORCE_4052         0x4052
+#define ROOM_CUT_FORCE_4000         0x4000
+#define ROOM_CUT_FORCE_400A         0x400A
+#define ROOM_CUT_FORCE_4091         0x4091
+#define ROOM_CUT_FORCE_40AC         0x40AC
+#define OMODEL_PAL_BACKUP_OFFSET    0xF8
+#define OMODEL_PAL_LERP_LIMIT_U     0x1001U
+#define OMODEL_TIP_MODEL_Y_OFS      0x384
+#define OMODEL_UV_WRAP_STEP         0x4000
+#define OMODEL_SHATTER_MAX_FRAMES   0x1E
+#define T64RQ_DRAW_FLAG_CLR_MASK    0xC
+#define OMODEL_TIP_INIT_SPEED       0xD
+#define OMODEL_TIP_FALL_PHASE_CNT   0xD
+#define OMODEL_TIP_GRAVITY_Y        0xA0
+#define OMODEL_TIP_FLOOR_RADIUS     0x1C2
+#define OMODEL_TIP_BOUNCE_Y         0x1E
+#define OMODEL_TIP_BOUNCE_XZ        0x14
+#define OMODEL_TIP_BOUNCE_ROT       0x1E
+#define OMODEL_TIP_SPLASH_OUTER     900
+#define OMODEL_TIP_SPLASH_INNER     225
+#define OMODEL_TIP_DIR_AXIS_THRESH  900
+#define OMODEL_SHATTER_PART_FLAGS   0x4A
+#define OMODEL_SHATTER_TINT_COLOR   0x404040
+#define OMODEL_SHATTER_INIT_FLAGS   0x8000
+#define OMODEL_LCG_MUL              0x41C64E6D
+#define OMODEL_LCG_ADD              0x3039
+#define OMODEL_SHATTER_NORM_LIMIT   0x80
 
 typedef struct {
     s32 x;
@@ -904,7 +986,7 @@ s32 col_actor_vs_actor(OmodelActorColObj *a0, OmodelActorColObj *a1) {
     if ((a0->flags | a1->flags) & 2) {
         return 0;
     }
-    if ((a0->flags & a1->flags) & 0x1000) {
+    if ((a0->flags & a1->flags) & COL_FLAG_NO_ACTOR_COL) {
         return 0;
     }
     if (a1->flags & 4) {
@@ -959,22 +1041,22 @@ inner_loop:
                             do { do { push_z = s - push_z; } while (0); } while (0);
                         }
                     }
-                    if (a0->flags & 0x100000) {
+                    if (a0->flags & COL_FLAG_CLAMP_PUSH) {
                         s32 ax = push_x < 0 ? -push_x : push_x;
                         s32 az;
-                        if (ax > 100) {
+                        if (ax > COL_PUSH_CLAMP_MAX) {
                             if (push_x < 0) {
-                                push_x = -100;
+                                push_x = -COL_PUSH_CLAMP_MAX;
                             } else {
-                                push_z = 100;
+                                push_z = COL_PUSH_CLAMP_MAX;
                             }
                         }
                         az = push_z < 0 ? -push_z : push_z;
-                        if (az > 100) {
+                        if (az > COL_PUSH_CLAMP_MAX) {
                             if (push_z < 0) {
-                                push_z = -100;
+                                push_z = -COL_PUSH_CLAMP_MAX;
                             } else {
-                                push_z = 100;
+                                push_z = COL_PUSH_CLAMP_MAX;
                             }
                         }
                     }
@@ -1043,7 +1125,7 @@ s32 col_pos_vs_actor(Vec32 *pos, OmodelPosColActor *actor_a, OmodelPosColActor *
     if ((actor_a->flags | actor_b->flags) & 2) {
         return 0;
     }
-    if ((actor_a->flags & actor_b->flags) & 0x1000) {
+    if ((actor_a->flags & actor_b->flags) & COL_FLAG_NO_ACTOR_COL) {
         return 0;
     }
     s1 = &actor_a->col;
@@ -1082,7 +1164,7 @@ void col_update_actor_cylinders(OmodelCylinderOwner *actor, VECTOR *base_pos) {
         sv.vx = 0;
         sv.vy = y;
         gte_rot_matrix_yxz(&sv, &mat);
-        if (actor->flags & 0x02000000) {
+        if (actor->flags & COL_FLAG_HAS_PARENT_MTX) {
             gte_mtx_mul_inplace(actor->parent_mtx, &mat);
         }
         sv.vx = p->local_x;
@@ -1104,7 +1186,7 @@ void col_resolve_actor_all(OmodelResolveActor *actor) {
     OmodelResolveActor **p;
 
     col_update_actor_cylinders(actor, &actor->pos_x);
-    actor->last_hit_actor = 0xFF;
+    actor->last_hit_actor = INVALID_IDX_U8;
     for (p = (OmodelResolveActor **)g_actor_ptr_list; p != ((OmodelResolveGameState *)g_game_state)->actor_list_end; p++) {
         OmodelResolveActor *o = *p;
         if (actor != o && (o->flags & 1)) {
@@ -1120,8 +1202,8 @@ void col_resolve_actor_mask(OmodelMaskActor *actor) {
     u16 flags;
 
     col_update_actor_cylinders(actor, &actor->pos_x);
-    bit = 0x8000;
-    actor->last_hit_actor = 0xFF;
+    bit = S16_SIGN_BIT;
+    actor->last_hit_actor = INVALID_IDX_U8;
     flags = 0;
     for (p = (OmodelMaskActor **)g_actor_ptr_list; p != ((OmodelMaskGameState *)g_game_state)->actor_list_end; p++) {
         OmodelMaskActor *o = *p;
@@ -1137,8 +1219,8 @@ void col_check_actor_bg(OmodelBgColActor *actor, s32 col_mask) {
 
     actor->bg_hit_flags = 0;
     if (!(actor->flags & 8) && (actor->standing_omodel == 0)) {
-        actor->flags &= ~0x4000;
-        actor->bg_hit_flags = sca_check_actor_collision(actor->col_pos, actor->col_half_x, 1 << actor->floor_no, col_mask | 0x01000000);
+        actor->flags &= ~COL_FLAG_BG_HIT_CLEAR;
+        actor->bg_hit_flags = sca_check_actor_collision(actor->col_pos, actor->col_half_x, 1 << actor->floor_no, col_mask | SCA_COL_FLAG_ACTOR_BG);
         actor->bg_hit_type = ((OmodelBgColGameState *)g_game_state)->last_bg_hit_type;
     }
     actor->prev_col_x = actor->col_x_lo;
@@ -1167,7 +1249,7 @@ s32 col_actor_vs_omodel(OmodelActorVsObj *actor, OmodelActorVsObj *omodel, s32 p
     s32 in_y;
     s32 x1, z1;
 
-    if ((actor->flags & 0x40) || (omodel->flags & 2)) {
+    if ((actor->flags & COL_FLAG_NO_OMODEL_COL) || (omodel->flags & 2)) {
         return 0;
     }
     sz = actor->col_size_x;
@@ -1283,10 +1365,10 @@ s32 col_omodel_vs_omodel(OmodelBoxObj *omodel_a, OmodelBoxObj *omodel_b) {
     s32 old_v, b_v, n_v;
     s32 ytmp, a0_134;
 
-    if ((omodel_a->flags | omodel_b->flags) & 0x40) {
+    if ((omodel_a->flags | omodel_b->flags) & COL_FLAG_NO_OMODEL_COL) {
         return 0;
     }
-    if ((omodel_a->flags & omodel_b->flags) & 0x200000) {
+    if ((omodel_a->flags & omodel_b->flags) & COL_FLAG_NO_OMODEL_PAIR) {
         return 0;
     }
     dx = omodel_b->col_pos_x - omodel_a->col_pos_x;
@@ -1360,13 +1442,13 @@ s32 col_check_push_contact(OmodelPushActor *actor, OmodelPushActor *omodel) {
     s32 wx, wz;
     s32 adx, adz;
 
-    sv.vx = (actor->col_size_x * 120) / 100 + 128;
+    sv.vx = (actor->col_size_x * COL_PUSH_REACH_PCT) / COL_PCT_DENOM + COL_CONTACT_MARGIN;
     sv.vz = 0;
     camutil_rotate_vec_y(actor->yaw, &sv, &sv);
     sv.vx += actor->pos_x;
     sv.vz += actor->pos_z;
-    wx = omodel->col_half_x - 128;
-    wz = omodel->col_half_z - 128;
+    wx = omodel->col_half_x - COL_CONTACT_MARGIN;
+    wz = omodel->col_half_z - COL_CONTACT_MARGIN;
     dx = omodel->pos_x - actor->pos_x;
     dz = omodel->pos_z - actor->pos_z;
     if ((u32)(dx + wx) > (u32)(wx * 2) && (u32)(dz + wz) > (u32)(wz * 2)) {
@@ -1402,18 +1484,18 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
     s32 h;
     OmodelPlayerActor *pl = (OmodelPlayerActor *)g_player_actor;
 
-    rot = (pl->yaw + 0x200) & ~0x3FF;
-    if (pl->floor_no < 0x1F) {
+    rot = (pl->yaw + ANGLE_45) & ~ANGLE_QUADRANT_MASK;
+    if (pl->floor_no < COL_MAX_FLOOR_NO) {
         sv.vx = k_omodel_pl_climb_dist_table[char_idx];
         sv.vz = 0;
         camutil_rotate_vec_y(rot, &sv, &sv);
         pos.x = sv.vx + pl->pos_x;
-        pos.y = pl->pos_y - 0x708;
+        pos.y = pl->pos_y - FLOOR_HEIGHT_STEP;
         pos.z = sv.vz + pl->pos_z;
-        res = sca_check_actor_collision(&pos, 0, 1 << pl->floor_no, 0x8000);
+        res = sca_check_actor_collision(&pos, 0, 1 << pl->floor_no, SCA_COL_MASK_CLIMB_PL);
         om = col_find_climb_omodel(pl);
         if ((res & 2) || om != NULL) {
-            if (pos.y >= (s16)sca_query_floor_ceil_y(&pos, pl->col_size_x, 0x8000, 0)) {
+            if (pos.y >= (s16)sca_query_floor_ceil_y(&pos, pl->col_size_x, SCA_COL_MASK_CLIMB_PL, 0)) {
                 if (!(g_sca_query_hit_flags & 1)) {
                     if (col_pos_vs_all_actors(&pos, pl) == 0) {
                         if (om != NULL) {
@@ -1483,41 +1565,41 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
     s32 hit;
     OmodelEnemyClimbObj *p;
 
-    rot = (actor->yaw + 0x200) & 0xFC00;
-    if (actor->char_id < 0x10) {
-        sv.x = k_omodel_em_climb_dist_table[actor->char_id + 0x10];
+    rot = (actor->yaw + ANGLE_45) & ANGLE_CARDINAL_MASK;
+    if (actor->char_id < COL_PLAYER_CHAR_ID_LIMIT) {
+        sv.x = k_omodel_em_climb_dist_table[actor->char_id + COL_PLAYER_CHAR_ID_LIMIT];
     } else {
-        sv.x = k_omodel_em_climb_dist_table[actor->char_id - 0x40];
+        sv.x = k_omodel_em_climb_dist_table[actor->char_id - COL_NPC_CHAR_ID_BASE];
     }
     sv.z = 0;
     camutil_rotate_vec_y(rot, &sv, &sv);
 
     v.x = sv.x + actor->pos_x;
-    v.y.l = actor->pos_y - 0x708;
+    v.y.l = actor->pos_y - FLOOR_HEIGHT_STEP;
     v.z = sv.z + actor->pos_z;
 
-    if (actor->char_id == 0xF || actor->char_id == 0x45 || actor->char_id == 0x4F) {
-        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, 0x800);
+    if (actor->char_id == COL_CHAR_ID_PARTNER_A || actor->char_id == COL_CHAR_ID_ADA || actor->char_id == COL_CHAR_ID_SHERRY) {
+        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, SCA_COL_MASK_PARTNER);
     } else {
-        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, 0x1000);
+        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, SCA_COL_MASK_ENEMY);
     }
 
-    if ((hit & 2) && actor->floor_no < 0x1F && v.y.l >= (s16)sca_query_floor_ceil_y(&v, actor->col_size_x, actor->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, actor) == 0) {
-        if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & 0x10000000) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
+    if ((hit & 2) && actor->floor_no < COL_MAX_FLOOR_NO && v.y.l >= (s16)sca_query_floor_ceil_y(&v, actor->col_size_x, actor->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, actor) == 0) {
+        if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & SYS_FLAG_PARTNER_ACTIVE) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
             actor->sub_state = 8;
         } else if (actor->sub_state == 4) {
-            actor->sub_state = 0x16;
+            actor->sub_state = EM_SUB_CLIMB_WALK;
         } else {
-            actor->sub_state = 0x18;
+            actor->sub_state = EM_SUB_CLIMB_RUN;
         }
         actor->phase = 0;
         goto ret1;
     }
 
-    if (actor->char_id < 0x10) {
-        sv.x = k_omodel_em_drop_dist_table[actor->char_id + 0x10];
+    if (actor->char_id < COL_PLAYER_CHAR_ID_LIMIT) {
+        sv.x = k_omodel_em_drop_dist_table[actor->char_id + COL_PLAYER_CHAR_ID_LIMIT];
     } else {
-        sv.x = k_omodel_em_drop_dist_table[actor->char_id - 0x40];
+        sv.x = k_omodel_em_drop_dist_table[actor->char_id - COL_NPC_CHAR_ID_BASE];
     }
     sv.z = 0;
     camutil_rotate_vec_y(rot, &sv, &sv);
@@ -1527,10 +1609,10 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
     v.y.l = actor->pos_y;
     v.y.l = sca_query_floor_ceil_y(&v, actor->col_size_x, actor->col_mask_hi << 8, 0);
 
-    if (actor->char_id == 0xF || actor->char_id == 0x45 || actor->char_id == 0x4F) {
-        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, 0x800);
+    if (actor->char_id == COL_CHAR_ID_PARTNER_A || actor->char_id == COL_CHAR_ID_ADA || actor->char_id == COL_CHAR_ID_SHERRY) {
+        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, SCA_COL_MASK_PARTNER);
     } else {
-        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, 0x1000);
+        hit = sca_check_actor_collision(&v, 0, 1 << actor->floor_no, SCA_COL_MASK_ENEMY);
     }
 
     if (v.y.l > actor->pos_y && (hit & 4)) {
@@ -1551,12 +1633,12 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
             }
         }
         if (col_pos_vs_all_actors(&v, actor) == 0) {
-            if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & 0x10000000) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
+            if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & SYS_FLAG_PARTNER_ACTIVE) && actor == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
                 actor->sub_state = 8;
             } else if (actor->sub_state == 4) {
-                actor->sub_state = 0x17;
+                actor->sub_state = EM_SUB_DROP_WALK;
             } else {
-                actor->sub_state = 0x19;
+                actor->sub_state = EM_SUB_DROP_RUN;
             }
             actor->phase = 2;
 ret1:
@@ -1580,15 +1662,15 @@ s32 col_check_climb_contact(OmodelClimbContactObj *actor, OmodelClimbContactObj 
     s32 ax, az;
     s32 tx, tz;
 
-    sv.vx = (actor->col_size_x * 135) / 100 + 128;
+    sv.vx = (actor->col_size_x * COL_CLIMB_REACH_PCT) / COL_PCT_DENOM + COL_CONTACT_MARGIN;
     sv.vz = 0;
     camutil_rotate_vec_y(actor->yaw, &sv, &sv);
     sv.vx += actor->pos_x.h.lo;
     sv.vz += actor->pos_z.h.lo;
     dx = omodel->pos_x.l - actor->pos_x.l;
     dz = omodel->pos_z.l - actor->pos_z.l;
-    rx = omodel->col_half_x - 128;
-    rz = omodel->col_half_z - 128;
+    rx = omodel->col_half_x - COL_CONTACT_MARGIN;
+    rz = omodel->col_half_z - COL_CONTACT_MARGIN;
     if ((u32)(dx + rx) > (u32)(rx * 2) && (u32)(dz + rz) > (u32)(rz * 2)) {
         return 0;
     }
@@ -1618,7 +1700,7 @@ OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *actor) {
     OmodelFindClimbObj *p;
 
     for (p = (OmodelFindClimbObj *)g_omodel_array; p < ((OmodelFindClimbGameState *)g_game_state)->omodel_end; p++) {
-        if ((p->flags & 0x101) == 0x101 && actor->floor_no == p->floor_no && actor->standing_omodel != p && col_check_climb_contact(actor, p) != 0) {
+        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) == OMODEL_FLAG_CLIMBABLE_ACT && actor->floor_no == p->floor_no && actor->standing_omodel != p && col_check_climb_contact(actor, p) != 0) {
             return p;
         }
     }
@@ -1644,7 +1726,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
     (void)unused_vec;
 
     arr.a[0] += actor->box.size_x;
-    if (actor->flags & 0x40) {
+    if (actor->flags & COL_FLAG_NO_OMODEL_COL) {
         return;
     }
     if (omodel->flags & 2) {
@@ -1680,7 +1762,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
             if (p == omodel) {
                 goto next_p_1;
             }
-            if ((p->flags & 0x101) != 0x101) {
+            if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) != OMODEL_FLAG_CLIMBABLE_ACT) {
                 goto next_p_1;
             }
             if (p->flags & 2) {
@@ -1705,7 +1787,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
                             s32 x1 = b1->x;
                             s32 x_p = pb->x;
                             s32 diff_x = (x1 - x_p) ^ dx;
-                            s32 rx_sum = b1->rx + pb->rx + 0xC8;
+                            s32 rx_sum = b1->rx + pb->rx + OMODEL_ADJ_GAP_MARGIN;
                             if ((u32)((x_p - x1) + rx_sum) <= (u32)(rx_sum * 2) && diff_x > 0) {
                                 s32 l2;
                                 l2 = -(s32)(b0->rz >> 1);
@@ -1761,7 +1843,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
             if (p == omodel) {
                 goto next_p_2;
             }
-            if ((p->flags & 0x101) != 0x101) {
+            if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) != OMODEL_FLAG_CLIMBABLE_ACT) {
                 goto next_p_2;
             }
             if (p->flags & 2) {
@@ -1787,7 +1869,7 @@ void col_clamp_on_omodel(OmodelClampActor *actor, OmodelClampActor *omodel) {
                             s32 z1 = b1->z;
                             s32 z_p = pb->z;
                             s32 diff_z = (z1 - z_p) ^ dz;
-                            s32 rz_sum = b1->rz + pb->rz + 0xC8;
+                            s32 rz_sum = b1->rz + pb->rz + OMODEL_ADJ_GAP_MARGIN;
                             if ((u32)((z_p - z1) + rz_sum) <= (u32)(rz_sum * 2) && diff_z > 0) {
                                 s32 l2;
                                 l2 = -(s32)(rx0 >> 1);
@@ -1910,7 +1992,7 @@ OmodelStandingObj *col_find_standing_omodel(OmodelStandingActor *actor, OmodelSt
     s32 r, rx, flags;
 
     for (p = (OmodelStandingObj *)g_omodel_array; p < ((OmodelStandingGameState *)g_game_state)->omodel_end; p++) {
-        if ((p->flags & 0x101) != 0x101) {
+        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) != OMODEL_FLAG_CLIMBABLE_ACT) {
             continue;
         }
         if (p->flags & 2) {
@@ -1941,7 +2023,7 @@ void col_pull_inside_omodel(OmodelPullActor *actor, OmodelPullActor *omodel, s32
     s32 flags;
     u32 d;
 
-    if ((actor->flags & 0x40) || (omodel->flags & 2)) {
+    if ((actor->flags & COL_FLAG_NO_OMODEL_COL) || (omodel->flags & 2)) {
         return;
     }
     dx = omodel->col_pos_x - actor->col_pos_x;
@@ -2055,7 +2137,7 @@ OmodelFindObj *col_pos_find_omodel(Vec3 *pos, OmodelFindObj *actor) {
     OmodelFindBox *s1;
     s32 r0;
 
-    if (actor->flags & 0x40) {
+    if (actor->flags & COL_FLAG_NO_OMODEL_COL) {
         return NULL;
     }
     s1 = &actor->sub;
@@ -2127,7 +2209,7 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
         tex_b = desc->tex_handle_b;
         *render_flags_ptr = 0;
     }
-    e->tint_color = 0x808080;
+    e->tint_color = OMODEL_TINT_NEUTRAL;
     e->mesh_flags = -1;
     e->part_tex_b = tex_b;
     p = k_omodel_slot_preset_table;
@@ -2155,10 +2237,10 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
         i = s0->vtx_count;
         vp = s0->verts;
         while (--i != -1) {
-            vp->r = 0xFF;
-            vp->g = 0xFF;
-            vp->b = 0xFF;
-            vp->a = 0xFF;
+            vp->r = BYTE_MASK;
+            vp->g = BYTE_MASK;
+            vp->b = BYTE_MASK;
+            vp->a = BYTE_MASK;
             vp++;
         }
     }
@@ -2186,10 +2268,10 @@ void omodel_tex_anim_update(void) {
         i = 0;
         do {
             void *a1 = &p->slots[slot_idx];
-            if (p->flags & 0x80) {
-                omodel_tex_anim_step(p, a1, p->flags & ~0x80);
-            } else if (p->flags & 0x40) {
-                omodel_tex_anim_alt_noop(p, a1, p->flags & ~0x40);
+            if (p->flags & OMODEL_TEX_ANIM_ACTIVE) {
+                omodel_tex_anim_step(p, a1, p->flags & ~OMODEL_TEX_ANIM_ACTIVE);
+            } else if (p->flags & OMODEL_TEX_ANIM_ALT) {
+                omodel_tex_anim_alt_noop(p, a1, p->flags & ~OMODEL_TEX_ANIM_ALT);
             }
             p++;
             i++;
@@ -2228,7 +2310,7 @@ void omodel_tex_anim_step(OmodelTexAnimCtrl *ctrl, s16 *out_uv_ofs, s32 mode) {
         ctrl->frame++;
         if (ctrl->frame == ctrl->num_frames * ctrl->frame_div) {
             ctrl->frame -= ctrl->frame_div;
-            ctrl->mode = 0x84;
+            ctrl->mode = OMODEL_TEX_ANIM_MODE_REV;
         }
         break;
     case OMODEL_TEX_ANIM_PINGPONG_REV:
@@ -2236,7 +2318,7 @@ void omodel_tex_anim_step(OmodelTexAnimCtrl *ctrl, s16 *out_uv_ofs, s32 mode) {
         *out_uv_ofs = (ctrl->frame / ctrl->frame_div) << 4;
         if (ctrl->frame == 0) {
             ctrl->frame += ctrl->frame_div;
-            ctrl->mode = 0x83;
+            ctrl->mode = OMODEL_TEX_ANIM_MODE_FWD;
         }
         break;
     }
@@ -2255,12 +2337,12 @@ void omodel_update_all(void) {
     OmodelUpdateObj *p;
     OmodelUpdateObj **ep;
 
-    if (g->sys_flags_b & 0x08000000) {
+    if (g->sys_flags_b & SYS_FLAG_B_PAUSE_OMODEL) {
         return;
     }
     hit_cnt = 0;
     hit_obj = NULL;
-    g->sys_flags_a &= ~0x2000;
+    g->sys_flags_a &= ~SYS_FLAG_A_PUSHING_OMODEL;
     omodel_tex_anim_update();
     omodel_debug_check_noop((s32 *)g_player_actor);
 
@@ -2270,8 +2352,8 @@ void omodel_update_all(void) {
                 omodel_tip_fall_update(p);
             }
             omodel_update_bounds(p);
-            p->floor_no = p->pos_y / -1800;
-            if (g->player_sub_state != 1 && g->player_sub_state != 0xA && g->player_sub_state != 2) {
+            p->floor_no = p->pos_y / FLOOR_HEIGHT_NEG;
+            if (g->player_sub_state != 1 && g->player_sub_state != PL_SUB_STATE_PUSH_ALT && g->player_sub_state != 2) {
                 p->push_timer = 0;
             }
             for (ep = g->enemy_ptr_list; ep != g->actor_list_end; ep++) {
@@ -2279,7 +2361,7 @@ void omodel_update_all(void) {
                     col_actor_vs_omodel(*ep, p, 0);
                 }
             }
-            if (p->flags & 0x200) {
+            if (p->flags & OMODEL_FLAG_AUTO_PUSH) {
                 col_actor_vs_omodel(g->player_actor_buf, p, 1);
             } else if (p != g->player_standing_omodel) {
                 if (col_actor_vs_omodel((s32 *)g_player_actor, p, 2) != 0) {
@@ -2293,7 +2375,7 @@ void omodel_update_all(void) {
             } else {
                 col_clamp_on_omodel(g->player_actor_buf, p);
             }
-            if (p->model_type == 2 && p->tip_state == 0 && (sca_check_object_collision(p, 0x4000, 0x100) & 4)) {
+            if (p->model_type == 2 && p->tip_state == 0 && (sca_check_object_collision(p, SCA_COL_MASK_OMODEL, SCA_OBJ_CHECK_TIP_EDGE) & 4)) {
                 omodel_init_tip_dir(p);
                 p->tip_state = 1;
             }
@@ -2304,14 +2386,14 @@ void omodel_update_all(void) {
     if (hit_cnt == 1 && hit_obj != NULL) {
         p = hit_obj;
         if (!(p->flags & 2)) {
-            if (p->flags & 0x80) {
+            if (p->flags & OMODEL_FLAG_PUSHABLE) {
                 s16 sx = p->pos_x.h.lo;
                 s16 sz = p->pos_z.h.lo;
                 p->push_timer++;
                 if (p->push_timer >= 6) {
                     OmodelUpdateObj *q;
                     col_actor_vs_omodel(g->player_actor_buf, p, 1);
-                    if (sca_check_object_collision(p, 0x4000, 0) & 1) {
+                    if (sca_check_object_collision(p, SCA_COL_MASK_OMODEL, 0) & 1) {
                         p->push_timer = 0;
                         goto restore;
                     }
@@ -2330,7 +2412,7 @@ void omodel_update_all(void) {
                         p->push_timer = 0;
                         goto restore;
                     }
-                    ((OmodelUpdateGameState *)g_game_state)->sys_flags_a |= 0x2000;
+                    ((OmodelUpdateGameState *)g_game_state)->sys_flags_a |= SYS_FLAG_A_PUSHING_OMODEL;
                     if (p->push_timer == 6) {
                         goto restore;
                     }
@@ -2340,7 +2422,7 @@ void omodel_update_all(void) {
                     p->pos_x.w = sx;
                     p->pos_z.w = sz;
                     omodel_update_bounds(p);
-                    sca_check_object_collision(p, 0x4000, 0);
+                    sca_check_object_collision(p, SCA_COL_MASK_OMODEL, 0);
                 }
             }
         }
@@ -2355,7 +2437,7 @@ void omodel_update_all(void) {
     }
 
     if (g->player_standing_omodel == NULL) {
-        g->player_anim_flags &= ~0x600;
+        g->player_anim_flags &= ~PL_ANIM_FLAG_OMODEL_CLIMB;
     }
 }
 
@@ -2368,7 +2450,7 @@ void omodel_render_all(void) {
     u32 i;
     count = ((OmodelRenderGameState *)g_game_state)->room_hdr->count;
     stage_room = ((((OmodelRenderGameState *)g_game_state)->stage_no + 1) << 12) | (((OmodelRenderGameState *)g_game_state)->room_no << 4) | ((OmodelRenderGameState *)g_game_state)->cut_no;
-    if (stage_room == 0x5076) {
+    if (stage_room == ROOM_CUT_FLICKER_5076) {
         g_omodel_flicker_phase = ((u32)g_omodel_flicker_phase < 5U) ? (g_omodel_flicker_phase + 1) : 0;
     }
 
@@ -2384,10 +2466,10 @@ void omodel_render_all(void) {
         if (!(obj->flags & 1)) {
             continue;
         }
-        if (obj->flags & 0x80000) {
+        if (obj->flags & OMODEL_FLAG_HIDDEN) {
             continue;
         }
-        if (stage_room == 0x615C && g_scd_col_chg_anim_timer != 0 && i == 7) {
+        if (stage_room == ROOM_CUT_PAL_LERP_615C && g_scd_col_chg_anim_timer != 0 && i == 7) {
             u16 *p0 = *obj->tex_palette_ptr;
             u16 *p1;
             u16 *p2;
@@ -2396,7 +2478,7 @@ void omodel_render_all(void) {
 
             p0 += 8;
             p1 = p0 + 8;
-            p2 = p0 + 0xF8;
+            p2 = p0 + OMODEL_PAL_BACKUP_OFFSET;
 
             if (g_scd_col_chg_anim_timer == 1) {
                 for (k = 7; k != -1; k--) {
@@ -2407,10 +2489,10 @@ void omodel_render_all(void) {
             }
             t = g_scd_col_chg_anim_timer << 5;
             g_scd_col_chg_anim_timer++;
-            if (t >= 0x1001U) {
-                t = 0x1000;
+            if (t >= OMODEL_PAL_LERP_LIMIT_U) {
+                t = FX_ONE;
             }
-            inv = 0x1000 - t;
+            inv = FX_ONE - t;
             k = 0;
             while (1) {
                 u16 c0, c1;
@@ -2421,9 +2503,9 @@ void omodel_render_all(void) {
                 k++;
                 c0 = *p2++;
                 c1 = *p1++;
-                r = (u32)(((c0 >> 11) * inv) + ((c1 >> 11) * t)) >> 12;
-                gr = (u32)((((c0 >> 6) & 0x1F) * inv) + (((c1 >> 6) & 0x1F) * t)) >> 12;
-                b = (u32)((((c0 >> 1) & 0x1F) * inv) + (((c1 >> 1) & 0x1F) * t)) >> 12;
+                r = (u32)(((c0 >> 11) * inv) + ((c1 >> 11) * t)) >> FX_SHIFT;
+                gr = (u32)((((c0 >> 6) & BIT_MASK_5) * inv) + (((c1 >> 6) & BIT_MASK_5) * t)) >> FX_SHIFT;
+                b = (u32)((((c0 >> 1) & BIT_MASK_5) * inv) + (((c1 >> 1) & BIT_MASK_5) * t)) >> FX_SHIFT;
                 *p0++ = (r << 11) | (gr << 6) | (b << 1) | 1;
             }
         }
@@ -2431,7 +2513,7 @@ void omodel_render_all(void) {
         gte_rot_matrix_yxz(obj->rot_vec, obj->local_mtx);
         gte_comp_matrix_asm(obj->parent_mtx, obj->local_mtx, obj->world_mtx);
         if (obj->model_type == 2) {
-            obj->world_pos_y -= 0x384;
+            obj->world_pos_y -= OMODEL_TIP_MODEL_Y_OFS;
         }
         camutil_calc_actor_lights(obj->part_work, &obj->world_pos_x);
         gte_mul_matrix0_asm(&g_gte_light_dir_mtx, obj->world_mtx, light_mtx);
@@ -2446,7 +2528,7 @@ void omodel_render_all(void) {
                 s32 delta = s364->scroll_speed;
                 s32 draw;
                 if ((scroll_flags & 4) && i >= 2U) {
-                    obj->flags |= 0x80000;
+                    obj->flags |= OMODEL_FLAG_HIDDEN;
                     continue;
                 }
                 if (scroll_flags & 2) {
@@ -2469,14 +2551,14 @@ void omodel_render_all(void) {
                         v0 += delta;
                         v1 += delta;
                         v2 += delta;
-                        if (v0 > 0x7FFF || v1 > 0x7FFF || v2 > 0x7FFF) {
-                            v0 -= 0x4000;
-                            v1 -= 0x4000;
-                            v2 -= 0x4000;
-                        } else if (v0 < -0x7FFF || v1 < -0x7FFF || v2 < -0x7FFF) {
-                            v0 += 0x4000;
-                            v1 += 0x4000;
-                            v2 += 0x4000;
+                        if (v0 > S16_MAX_VAL || v1 > S16_MAX_VAL || v2 > S16_MAX_VAL) {
+                            v0 -= OMODEL_UV_WRAP_STEP;
+                            v1 -= OMODEL_UV_WRAP_STEP;
+                            v2 -= OMODEL_UV_WRAP_STEP;
+                        } else if (v0 < -S16_MAX_VAL || v1 < -S16_MAX_VAL || v2 < -S16_MAX_VAL) {
+                            v0 += OMODEL_UV_WRAP_STEP;
+                            v1 += OMODEL_UV_WRAP_STEP;
+                            v2 += OMODEL_UV_WRAP_STEP;
                         }
                         p[0] = v0;
                         p[8] = v1;
@@ -2486,10 +2568,10 @@ void omodel_render_all(void) {
                     }
                 }
                 draw = 0;
-                if ((u32)(stage_room - 0x40A0) >= 3U) {
-                    if ((stage_room & 0xFFF0) == 0x4080 || stage_room == 0x4052 || stage_room == 0x4000 ||
-                        stage_room == 0x400A || stage_room == 0x4091 || stage_room == 0x40AC ||
-                        geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & 0x10)) {
+                if ((u32)(stage_room - ROOM_CUT_SKIP_BASE_40A0) >= 3U) {
+                    if ((stage_room & ROOM_CUT_MASK_ROOM) == ROOM_CUT_FORCE_4080 || stage_room == ROOM_CUT_FORCE_4052 || stage_room == ROOM_CUT_FORCE_4000 ||
+                        stage_room == ROOM_CUT_FORCE_400A || stage_room == ROOM_CUT_FORCE_4091 || stage_room == ROOM_CUT_FORCE_40AC ||
+                        geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW)) {
                         draw = 1;
                     }
                 }
@@ -2504,9 +2586,9 @@ void omodel_render_all(void) {
             g_t64rq_cur_draw_flags &= ~2;
         } else {
             if (obj->model_hdr != 0 &&
-                (geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & 0x10))) {
+                (geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW))) {
                 sub = &obj->part;
-                if (stage_room == 0x5076 && i >= 4U && i < 7U) {
+                if (stage_room == ROOM_CUT_FLICKER_5076 && i >= 4U && i < 7U) {
                     u32 tex_variant = 3;
                     g_t64rq_cur_draw_flags |= 8;
                     if (!(g_omodel_flicker_phase & 1)) {
@@ -2514,19 +2596,19 @@ void omodel_render_all(void) {
                     }
                     t64rq_bind_primary_tex_variant(obj->part_work, sub, tex_variant);
                 }
-                if (obj->draw_flags & 0x10) {
+                if (obj->draw_flags & OMODEL_DRAW_FLAG_SPECIAL) {
                     g_t64rq_cur_draw_flags |= 4;
                 }
                 if (sub->part_flags & 8) {
                     mirror_displace_mesh_normals(obj->part_work, sub);
                     sub->shatter_timer++;
-                    if (sub->shatter_timer == 0x1E) {
+                    if (sub->shatter_timer == OMODEL_SHATTER_MAX_FRAMES) {
                         obj->flags = 0;
                     }
                 }
                 gte_mtx_to_n64_mtx(obj->world_mtx, &sub->n64_mtx);
                 t64rq_enqueue_skinned_part(sub, obj->part_work, 0);
-                g_t64rq_cur_draw_flags &= ~0xC;
+                g_t64rq_cur_draw_flags &= ~T64RQ_DRAW_FLAG_CLR_MASK;
             }
         }
         obj->prev_pos_x = obj->pos_x_lo;
@@ -2555,8 +2637,8 @@ void omodel_tip_fall_update(OmodelTipFallObj *omodel) {
         return;
     case OMODEL_TIP_INIT:
         g_omodel_tip_angle_total = 0;
-        g_omodel_tip_horiz_accel = 0xD;
-        g_omodel_tip_horiz_speed = 0xD;
+        g_omodel_tip_horiz_accel = OMODEL_TIP_INIT_SPEED;
+        g_omodel_tip_horiz_speed = OMODEL_TIP_INIT_SPEED;
         g_omodel_tip_ang_vel = 0;
         g_omodel_tip_ang_accel = 8;
         g_omodel_tip_rot_delta.x = 0;
@@ -2570,10 +2652,10 @@ void omodel_tip_fall_update(OmodelTipFallObj *omodel) {
     case OMODEL_TIP_FALLING:
         omodel->pos_x.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_x;
         omodel->pos_z.w += g_omodel_tip_horiz_speed * g_omodel_tip_dir_z;
-        if (g_omodel_tip_angle_total < 0x400) {
+        if (g_omodel_tip_angle_total < ANGLE_90) {
             g_omodel_tip_angle_total += g_omodel_tip_ang_vel;
-            if (g_omodel_tip_angle_total > 0x400) {
-                g_omodel_tip_ang_vel -= g_omodel_tip_angle_total - 0x400;
+            if (g_omodel_tip_angle_total > ANGLE_90) {
+                g_omodel_tip_ang_vel -= g_omodel_tip_angle_total - ANGLE_90;
             }
             g_omodel_tip_rot_delta.x = g_omodel_tip_ang_vel * -g_omodel_tip_dir_z;
             g_omodel_tip_rot_delta.z = (u16)g_omodel_tip_ang_vel * (u16)g_omodel_tip_dir_x;
@@ -2583,38 +2665,38 @@ void omodel_tip_fall_update(OmodelTipFallObj *omodel) {
         }
         g_omodel_tip_ang_vel += g_omodel_tip_ang_accel;
         g_omodel_tip_horiz_speed += g_omodel_tip_horiz_accel;
-        if (++omodel->sub_state >= 0xD) {
+        if (++omodel->sub_state >= OMODEL_TIP_FALL_PHASE_CNT) {
             g_omodel_tip_horiz_accel = 0;
             omodel->pos_y += g_omodel_tip_fall_vel_y;
-            g_omodel_tip_fall_vel_y += 0xA0;
-            if (omodel->sub_state == 0xD) {
-                s32 floor_y = sca_query_floor_ceil_y(omodel->col_pos_x, 0x1C2, 0x4000, 0);
+            g_omodel_tip_fall_vel_y += OMODEL_TIP_GRAVITY_Y;
+            if (omodel->sub_state == OMODEL_TIP_FALL_PHASE_CNT) {
+                s32 floor_y = sca_query_floor_ceil_y(omodel->col_pos_x, OMODEL_TIP_FLOOR_RADIUS, SCA_COL_MASK_OMODEL, 0);
                 g_omodel_tip_floor_y = floor_y;
                 omodel->prev_x = omodel->pos_x.h.lo;
                 omodel->prev_z = omodel->pos_z.h.lo;
-                omodel->floor_no = (s16)floor_y / -1800;
+                omodel->floor_no = (s16)floor_y / FLOOR_HEIGHT_NEG;
             }
             if (g_omodel_tip_landed_flag == 0) {
                 if (omodel->water_y != 0) {
                     if (omodel->water_y < omodel->pos_y) {
                         g_omodel_tip_landed_flag = 1;
                         pos.y = omodel->pos_y;
-                        pos.x = omodel->pos_x.w + 900;
-                        pos.z = omodel->pos_z.w + 900;
-                        pos.z = omodel->pos_z.w + 225;
-                        pos.z = omodel->pos_z.w - 225;
-                        pos.z = omodel->pos_z.w - 900;
-                        pos.x = omodel->pos_x.w + 225;
-                        pos.z = omodel->pos_z.w + 900;
-                        pos.z = omodel->pos_z.w - 900;
-                        pos.x = omodel->pos_x.w - 225;
-                        pos.z = omodel->pos_z.w + 900;
-                        pos.z = omodel->pos_z.w - 900;
-                        pos.x = omodel->pos_x.w - 900;
-                        pos.z = omodel->pos_z.w + 900;
-                        pos.z = omodel->pos_z.w + 225;
-                        pos.z = omodel->pos_z.w - 225;
-                        pos.z = omodel->pos_z.w - 900;
+                        pos.x = omodel->pos_x.w + OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_OUTER;
+                        pos.x = omodel->pos_x.w + OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_OUTER;
+                        pos.x = omodel->pos_x.w - OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_OUTER;
+                        pos.x = omodel->pos_x.w - OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_OUTER;
+                        pos.z = omodel->pos_z.w + OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_INNER;
+                        pos.z = omodel->pos_z.w - OMODEL_TIP_SPLASH_OUTER;
                     }
                 }
             }
@@ -2628,20 +2710,20 @@ void omodel_tip_fall_update(OmodelTipFallObj *omodel) {
         break;
 
     case OMODEL_TIP_BOUNCE_UP:
-        omodel->pos_y -= 0x1E;
-        omodel->pos_x.w += g_omodel_tip_dir_x * 0x14;
-        omodel->pos_z.w += g_omodel_tip_dir_z * 0x14;
-        g_omodel_tip_rot_delta.x = -(g_omodel_tip_dir_z * 0x1E);
-        g_omodel_tip_rot_delta.z = g_omodel_tip_dir_x * 0x1E;
+        omodel->pos_y -= OMODEL_TIP_BOUNCE_Y;
+        omodel->pos_x.w += g_omodel_tip_dir_x * OMODEL_TIP_BOUNCE_XZ;
+        omodel->pos_z.w += g_omodel_tip_dir_z * OMODEL_TIP_BOUNCE_XZ;
+        g_omodel_tip_rot_delta.x = -(g_omodel_tip_dir_z * OMODEL_TIP_BOUNCE_ROT);
+        g_omodel_tip_rot_delta.z = g_omodel_tip_dir_x * OMODEL_TIP_BOUNCE_ROT;
         omodel->tip_state++;
         break;
 
     case OMODEL_TIP_BOUNCE_SETTLE:
-        omodel->pos_y += 0x1E;
-        omodel->pos_x.w += g_omodel_tip_dir_x * 0x14;
-        omodel->pos_z.w += g_omodel_tip_dir_z * 0x14;
-        g_omodel_tip_rot_delta.x = g_omodel_tip_dir_z * 0x1E;
-        g_omodel_tip_rot_delta.z = -(g_omodel_tip_dir_x * 0x1E);
+        omodel->pos_y += OMODEL_TIP_BOUNCE_Y;
+        omodel->pos_x.w += g_omodel_tip_dir_x * OMODEL_TIP_BOUNCE_XZ;
+        omodel->pos_z.w += g_omodel_tip_dir_z * OMODEL_TIP_BOUNCE_XZ;
+        g_omodel_tip_rot_delta.x = g_omodel_tip_dir_z * OMODEL_TIP_BOUNCE_ROT;
+        g_omodel_tip_rot_delta.z = -(g_omodel_tip_dir_x * OMODEL_TIP_BOUNCE_ROT);
         omodel->tip_state = 0;
         break;
     }
@@ -2657,7 +2739,7 @@ void omodel_init_tip_dir(OmodelTipDirObj *omodel) {
     if (abs_dx < 0) {
         abs_dx = -abs_dx;
     }
-    if (abs_dx < 900) {
+    if (abs_dx < OMODEL_TIP_DIR_AXIS_THRESH) {
         g_omodel_tip_dir_x = 0;
         g_omodel_tip_dir_z = (dy >> 15) | 1;
     } else {
@@ -2669,7 +2751,7 @@ void omodel_init_tip_dir(OmodelTipDirObj *omodel) {
 }
 
 void omodel_update_bounds(OmodelBoundsObj *omodel) {
-    if (omodel->yaw & 0x400) {
+    if (omodel->yaw & ANGLE_90) {
         omodel->col_cur_ofs_x = omodel->col_ofs_z;
         omodel->col_cur_ofs_z = omodel->col_ofs_x;
         omodel->col_half_x = omodel->col_size_z;
@@ -2696,15 +2778,15 @@ void omodel_start_shatter(OmodelShatterObj *omodel) {
     s32 val;
     u16 tmp;
 
-    omodel->part.part_flags |= 0x4A;
+    omodel->part.part_flags |= OMODEL_SHATTER_PART_FLAGS;
     tmp = omodel->yaw;
     sub = &omodel->part;
     sub->shatter_param_a = 0;
     sub->shatter_param_b = 0;
     sub->shatter_timer = 0;
-    sub->tint_color = 0x404040;
-    do { do { sub->shatter_yaw = tmp + 0x800; } while (0); } while (0);
-    sub->shatter_flags = 0x8000;
+    sub->tint_color = OMODEL_SHATTER_TINT_COLOR;
+    do { do { sub->shatter_yaw = tmp + ANGLE_180; } while (0); } while (0);
+    sub->shatter_flags = OMODEL_SHATTER_INIT_FLAGS;
     sub->shatter_vel_y = -10;
     mdl = sub->model_hdr;
     mesh = mdl->meshes;
@@ -2725,25 +2807,25 @@ void omodel_start_shatter(OmodelShatterObj *omodel) {
                 if (j == 0) {
                     goto next_mesh;
                 }
-                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                r = g_lcg_rng_seed * OMODEL_LCG_MUL + OMODEL_LCG_ADD;
                 g_lcg_rng_seed = r;
-                val = vtx->nx + ((r >> 16) & 0xF) - 8;
-                if (val >= 0x80) val = 0x80;
-                else if (val < -0x80) val = -0x80;
+                val = vtx->nx + ((r >> 16) & BIT_MASK_4) - 8;
+                if (val >= OMODEL_SHATTER_NORM_LIMIT) val = OMODEL_SHATTER_NORM_LIMIT;
+                else if (val < -OMODEL_SHATTER_NORM_LIMIT) val = -OMODEL_SHATTER_NORM_LIMIT;
                 vtx->nx = val;
 
-                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                r = g_lcg_rng_seed * OMODEL_LCG_MUL + OMODEL_LCG_ADD;
                 g_lcg_rng_seed = r;
-                val = vtx->ny + ((r >> 16) & 0xF) - 8;
-                if (val >= 0x80) val = 0x80;
-                else if (val < -0x80) val = -0x80;
+                val = vtx->ny + ((r >> 16) & BIT_MASK_4) - 8;
+                if (val >= OMODEL_SHATTER_NORM_LIMIT) val = OMODEL_SHATTER_NORM_LIMIT;
+                else if (val < -OMODEL_SHATTER_NORM_LIMIT) val = -OMODEL_SHATTER_NORM_LIMIT;
                 vtx->ny = val;
 
-                r = g_lcg_rng_seed * 0x41C64E6D + 0x3039;
+                r = g_lcg_rng_seed * OMODEL_LCG_MUL + OMODEL_LCG_ADD;
                 g_lcg_rng_seed = r;
-                val = vtx->nz + ((r >> 16) & 0xF) - 8;
-                if (val >= 0x80) val = 0x80;
-                else if (val < -0x80) val = -0x80;
+                val = vtx->nz + ((r >> 16) & BIT_MASK_4) - 8;
+                if (val >= OMODEL_SHATTER_NORM_LIMIT) val = OMODEL_SHATTER_NORM_LIMIT;
+                else if (val < -OMODEL_SHATTER_NORM_LIMIT) val = -OMODEL_SHATTER_NORM_LIMIT;
                 vtx->nz = val;
 
                 vtx++;

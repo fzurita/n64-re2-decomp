@@ -1,5 +1,63 @@
 /* game/world/aot_trigger.c (23 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+#define AOT_FRONT_PROBE_DIST          0x26C
+#define AOT_SAT_ACTION_REQ            0x10
+#define AOT_SAT_CHECK_FRONT           0x20
+#define AOT_SAT_CHECK_BODY            0x40
+#define AOT_SAT_IS_QUAD               0x80
+#define AOT_FLOOR_ANY_FLAG            0x80
+#define AOT_SUPER_HAS_PARENT          0x80
+#define AOT_SUPER_IS_ENEMY            0x40
+
+#define AOT_PARTNER_HOLD_MASK         0x90000000
+#define AOT_PARTNER_BUSY_FLG          0x2000
+#define AOT_DOOR_LOCKED_FLAG          0x80
+#define AOT_DOOR_KEY_UNLOCK_SELF      0xFE
+#define AOT_DOOR_KEY_MSG_BASE         0x4C
+#define AOT_DOOR_MSG_UNLOCKED         0xA
+#define AOT_DOOR_MSG_JAMMED           0xB
+
+#define AOT_MSG_PRESET_SYS            0x100
+#define AOT_MSG_PRESET_ROOM_BASE      0x300
+#define AOT_MSG_FLAGS_STOP_ALL        0xFF000000
+#define AOT_MSG_FLAGS_STOP_ALL_S32    (-0x01000000)
+#define AOT_MSG_STATUS_ACTIVE         0x80
+#define AOT_STOP_FLG_ALL              0xFF000000
+#define AOT_STOP_FLG_EVENT_LOCK       0x02000000
+#define AOT_STOP_FLG_ITEMBOX          0x7F000000
+
+#define AOT_SFX_ITEMBOX_OPEN          0x02150000
+#define AOT_SFX_DOOR_LOCKED           0x02160000
+#define AOT_SFX_DOOR_UNLOCK_KEY       0x02250000
+#define AOT_SFX_DOOR_UNLATCH          0x02260000
+#define AOT_SFX_LOCKPICK_UNLOCK       0x02270000
+#define AOT_SFX_CABINET_OPEN          0x02280000
+
+#define AOT_SYS_FLG_EASY_INK          0x40
+#define AOT_SYS_FLG_SAVE_MENU         0x40000
+#define AOT_ITEM_INK_RIBBON           0x1E
+#define AOT_ITEM_SMALL_KEY            0x1F
+#define AOT_ITEM_LOCKPICK             0x30
+#define AOT_STATUS_FLG_MENU           0x8000
+#define AOT_STATUS_FLG_LOCKPICK       0x40
+#define AOT_STATUS_FLG_LOCKPICK_BUSY  0x8040
+#define AOT_STATUS_FLG_LOCKPICK_REWARD 0x100
+#define AOT_STATUS_FLG_ACTION_BTN     0x200000
+#define AOT_BE_FLG_TELEPORTED         0x20000
+#define AOT_BE_FLG_CABINET_OPEN       0x11
+#define AOT_FLAG_WORD_OFS_MASK        0x1C
+#define AOT_DMG_KNOCKBACK_SPEED       0xC8
+#define AOT_DMG_RUMBLE_CH             0xA
+#define AOT_DMG_RUMBLE_AMP            0x96
+#define AOT_ITEMBOX_LID_MID_ROT       (-399)
+#define AOT_LOCKPICK_CAM_QUAD_MIN     (-0x7FBC)
+#define AOT_LOCKPICK_CAM_QUAD_MAX     (-0x7F58)
+#define AOT_LOCKPICK_DELAY_FRAMES     0x23
+#define AOT_SCE_TYPE_WATER            7
+#define AOT_FLR_DISABLED_FLAG         0x80
+#define AOT_FLR_DEFAULT_SOUND         29
 
 typedef enum AotTypewriterStep {
     AOT_TYPEWRITER_CHECK_RIBBON = 0,
@@ -575,7 +633,7 @@ s32 aot_check_actor_triggers(AotTriggerActor *actor, s32 sat_mask, s32 action_fl
     s32 idx;
     AotEntry *aot;
 
-    sv.x = 0x26C;
+    sv.x = AOT_FRONT_PROBE_DIST;
     sv.z = 0;
     camutil_rotate_vec_y(actor->rot_y, &sv, &sv);
     count = 0;
@@ -592,20 +650,20 @@ s32 aot_check_actor_triggers(AotTriggerActor *actor, s32 sat_mask, s32 action_fl
                 g_aot_saved_hit_idx_a = ((AotTriggerGameState *)g_game_state)->front_hit_aot;
                 g_aot_saved_hit_idx_b = ((AotTriggerGameState *)g_game_state)->body_hit_aot;
                 count++;
-                if ((aot->sat_flags & sat_mask) && (aot->sat_flags & 0x10) == action_flag && ((aot->nfloor & 0x80) || actor->floor_id == aot->nfloor)) {
-                    if (aot->super_idx & 0x80) {
-                        if (aot->super_idx & 0x40) {
-                            box.off.s.x = ((AotTriggerGameState *)g_game_state)->enemy_ptrs[aot->super_idx & 0x3F]->pos_x_lo;
-                            box.off.s.z = ((AotTriggerGameState *)g_game_state)->enemy_ptrs[aot->super_idx & 0x3F]->pos_z_lo;
+                if ((aot->sat_flags & sat_mask) && (aot->sat_flags & AOT_SAT_ACTION_REQ) == action_flag && ((aot->nfloor & AOT_FLOOR_ANY_FLAG) || actor->floor_id == aot->nfloor)) {
+                    if (aot->super_idx & AOT_SUPER_HAS_PARENT) {
+                        if (aot->super_idx & AOT_SUPER_IS_ENEMY) {
+                            box.off.s.x = ((AotTriggerGameState *)g_game_state)->enemy_ptrs[aot->super_idx & BIT_MASK_6]->pos_x_lo;
+                            box.off.s.z = ((AotTriggerGameState *)g_game_state)->enemy_ptrs[aot->super_idx & BIT_MASK_6]->pos_z_lo;
                         } else {
-                            box.off.s.x = ((AotTriggerGameState *)g_game_state)->omodel_array[aot->super_idx & 0x3F].pos_x_lo;
-                            box.off.s.z = ((AotTriggerGameState *)g_game_state)->omodel_array[aot->super_idx & 0x3F].pos_z_lo;
+                            box.off.s.x = ((AotTriggerGameState *)g_game_state)->omodel_array[aot->super_idx & BIT_MASK_6].pos_x_lo;
+                            box.off.s.z = ((AotTriggerGameState *)g_game_state)->omodel_array[aot->super_idx & BIT_MASK_6].pos_z_lo;
                         }
                     } else {
                         box.off.w = 0;
                     }
 
-                    if (aot->sat_flags & 0x80) {
+                    if (aot->sat_flags & AOT_SAT_IS_QUAD) {
                         box.p[0] = box.off.s.x + aot->x0;
                         box.p[1] = box.off.s.z + aot->z0;
                         box.p[2] = box.off.s.x + aot->x1;
@@ -621,9 +679,9 @@ s32 aot_check_actor_triggers(AotTriggerActor *actor, s32 sat_mask, s32 action_fl
                         box.p[3] = aot->z1;
                     }
 
-                    if (aot->sat_flags & 0x40) {
+                    if (aot->sat_flags & AOT_SAT_CHECK_BODY) {
                         s32 res;
-                        if (aot->sat_flags & 0x80) {
+                        if (aot->sat_flags & AOT_SAT_IS_QUAD) {
                             res = geom2d_point_in_quad(&actor->pos_x, &box);
                         } else {
                             res = geom2d_point_in_rect(&actor->pos_x, box.p);
@@ -633,9 +691,9 @@ s32 aot_check_actor_triggers(AotTriggerActor *actor, s32 sat_mask, s32 action_fl
                             goto hit;
                         }
                     }
-                    if (aot->sat_flags & 0x20) {
+                    if (aot->sat_flags & AOT_SAT_CHECK_FRONT) {
                         s32 res;
-                        if (aot->sat_flags & 0x80) {
+                        if (aot->sat_flags & AOT_SAT_IS_QUAD) {
                             res = geom2d_point_in_quad(&v, &box);
                         } else {
                             res = geom2d_point_in_rect(&v, box.p);
@@ -646,7 +704,7 @@ hit:
                             if (action_flag != 0) {
                                 if (aot->sce_type != 0) {
                                     actor->hit_aot_idx = idx - 1;
-                                    if (aot->sat_flags & 0x80) {
+                                    if (aot->sat_flags & AOT_SAT_IS_QUAD) {
                                         return k_aot_handler_table[aot->sce_type](aot->quad_payload);
                                     } else {
                                         return k_aot_handler_table[aot->sce_type](&aot->x2);
@@ -654,7 +712,7 @@ hit:
                                 }
                             } else {
                                 actor->hit_aot_idx = idx - 1;
-                                if (aot->sat_flags & 0x80) {
+                                if (aot->sat_flags & AOT_SAT_IS_QUAD) {
                                     k_aot_handler_table[aot->sce_type](aot->quad_payload);
                                 } else {
                                     k_aot_handler_table[aot->sce_type](&aot->x2);
@@ -688,40 +746,40 @@ s32 aot_exec_door(void *param) {
     if (g->door_lock_block != 0) {
         return 0;
     }
-    if ((g->status_flg & 0x90000000) == 0x90000000 && (g->partner_actor->be_flg & 1) && (g->partner_actor->status_flg & 0x2000)) {
-        msg_open_dialogue(0, 0x100, 8, 0xFF000000);
+    if ((g->status_flg & AOT_PARTNER_HOLD_MASK) == AOT_PARTNER_HOLD_MASK && (g->partner_actor->be_flg & 1) && (g->partner_actor->status_flg & AOT_PARTNER_BUSY_FLG)) {
+        msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 8, AOT_MSG_FLAGS_STOP_ALL);
         return 0;
     }
-    if ((p->lock_flag & 0x80) && bitflag_test(&g->door_unlock_flags, p->lock_flag & 0x3F) == 0) {
+    if ((p->lock_flag & AOT_DOOR_LOCKED_FLAG) && bitflag_test(&g->door_unlock_flags, p->lock_flag & BIT_MASK_6) == 0) {
         key = p->key_item_id;
-        if (key == 0xFE) {
-            msg_open_dialogue(0, 0x100, 0xA, 0xFF000000);
-            sndmgr_queue_sfx_3d(0x02260000, 0);
+        if (key == AOT_DOOR_KEY_UNLOCK_SELF) {
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, AOT_DOOR_MSG_UNLOCKED, AOT_MSG_FLAGS_STOP_ALL);
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLATCH, 0);
             goto set_flag;
         }
-        if (key == 0xFF) {
-            sndmgr_queue_sfx_3d(0x02160000, 0);
-            msg_open_dialogue(0, 0x100, 0xB, 0xFF000000);
+        if (key == INVALID_IDX_U8) {
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, 0);
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, AOT_DOOR_MSG_JAMMED, AOT_MSG_FLAGS_STOP_ALL);
             return 0;
         }
         slot = statcore_find_item_slot(key);
         if (slot >= 0) {
             ((AotDoorMsgWork *)g_msg_work)->msg_item_id = key;
-            msg_open_dialogue(0, 0x100, 5, 0xFF000000);
-            sndmgr_queue_sfx_3d(0x02250000, 0);
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 5, AOT_MSG_FLAGS_STOP_ALL);
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLOCK_KEY, 0);
             g->aot_sub_task = &aot_door_key_discard_task;
             g->door_task_state = slot + 1;
         set_flag:
-            bitflag_set(&g->door_unlock_flags, p->lock_flag & 0x3F);
+            bitflag_set(&g->door_unlock_flags, p->lock_flag & BIT_MASK_6);
             return 0;
         }
-        sndmgr_queue_sfx_3d(0x02160000, 0);
-        msg_open_dialogue(0, 0x100, key - 0x4C, 0xFF000000);
+        sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, 0);
+        msg_open_dialogue(0, AOT_MSG_PRESET_SYS, key - AOT_DOOR_KEY_MSG_BASE, AOT_MSG_FLAGS_STOP_ALL);
         return 0;
     }
     g_gameloop_ctrl[0] = 1;
     ((AotDoorGameState *)g_game_state)->cur_door_aot = (AotDoorParam *)param;
-    ((AotDoorGameState *)g_game_state)->stop_flg |= 0xFF000000;
+    ((AotDoorGameState *)g_game_state)->stop_flg |= AOT_STOP_FLG_ALL;
     return 0;
 }
 
@@ -731,7 +789,7 @@ void aot_door_key_discard_task(void) {
 
     if (mode == 0) {
         u8 st = ((AotDiscardMsgWork *)g_msg_work)->msg_status;
-        if (!(st & 0x80)) {
+        if (!(st & AOT_MSG_STATUS_ACTIVE)) {
             if (!(st & 1)) {
                 p->inv_slots[g_aot_discard_key_slot].item_id = 0;
                 p->inv_slots[g_aot_discard_key_slot].size_flag = 0;
@@ -743,10 +801,10 @@ void aot_door_key_discard_task(void) {
         }
     } else {
         g_aot_discard_key_slot = mode - 1;
-        if (!(((AotDiscardMsgWork *)g_msg_work)->msg_status & 0x80)) {
+        if (!(((AotDiscardMsgWork *)g_msg_work)->msg_status & AOT_MSG_STATUS_ACTIVE)) {
             if (--p->inv_slots[g_aot_discard_key_slot].quantity == 0) {
-                msg_open_dialogue(0, 0x100, 9, 0xFF000000);
-                p->stop_flg |= 0xFF000000;
+                msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 9, AOT_MSG_FLAGS_STOP_ALL);
+                p->stop_flg |= AOT_STOP_FLG_ALL;
             } else {
                 p->aot_sub_task = 0;
             }
@@ -763,7 +821,7 @@ s32 aot_exec_item_pickup(AotPickupParam *param) {
     t = (s32)g_aot_cur_entry_ptr;
     ((AotPickupGameState *)g_game_state)->pickup_item_id = val;
     ((AotPickupGameState *)g_game_state)->cur_pickup_aot = t;
-    if ((((AotPickupGameState *)g_game_state)->system_flg & 0x40) && val == 0x1E) {
+    if ((((AotPickupGameState *)g_game_state)->system_flg & AOT_SYS_FLG_EASY_INK) && val == AOT_ITEM_INK_RIBBON) {
         param->quantity = 2;
     }
     if (param->pickup_mode & 1) {
@@ -774,7 +832,7 @@ s32 aot_exec_item_pickup(AotPickupParam *param) {
         g_stat_work_screen_mode = 2;
         ((AotPickupLoopCtrl *)g_gameloop_ctrl)->mode_req = 1;
         ((AotPickupLoopCtrl *)g_gameloop_ctrl)->saved_stop_flg = ((AotPickupGameState *)g_game_state)->stop_flg;
-        ((AotPickupGameState *)g_game_state)->status_flg |= 0x8000;
+        ((AotPickupGameState *)g_game_state)->status_flg |= AOT_STATUS_FLG_MENU;
         return 0;
     }
 }
@@ -784,12 +842,12 @@ s32 aot_exec_noop(void) {
 }
 
 s32 aot_exec_message(AotMsgParam *param) {
-    msg_open_dialogue(0, (param->preset_ofs + 0x300) & 0xFFFF, param->msg_id, param->flags << 0x10);
+    msg_open_dialogue(0, (param->preset_ofs + AOT_MSG_PRESET_ROOM_BASE) & HALFWORD_MASK, param->msg_id, param->flags << 16);
     return 0;
 }
 
 s32 aot_exec_event_script(AotEventParam *param) {
-    if (!(((AotEventGameState *)g_game_state)->stop_flg & 0x02000000)) {
+    if (!(((AotEventGameState *)g_game_state)->stop_flg & AOT_STOP_FLG_EVENT_LOCK)) {
         scd_spawn_event_thread(param->thread_id, param->scd_id);
     }
     return 0;
@@ -800,11 +858,11 @@ s32 aot_exec_flag_chg(AotFlagChgParam *param) {
     u16 bit_idx;
 
     bit_idx = param->bit_idx;
-    flag_word = (&k_scd_flag_bank_ptrs)[param->bank_id] + ((bit_idx >> 3) & 0x1C);
+    flag_word = (&k_scd_flag_bank_ptrs)[param->bank_id] + ((bit_idx >> 3) & AOT_FLAG_WORD_OFS_MASK);
     if (param->value != 0) {
-        *flag_word |= 0x80000000U >> (bit_idx & 0x1F);
+        *flag_word |= S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5);
     } else {
-        *flag_word &= ~(0x80000000U >> (bit_idx & 0x1F));
+        *flag_word &= ~(S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
     }
     return 0;
 }
@@ -819,7 +877,7 @@ s32 aot_exec_move_actor(Vec16 *delta) {
     pos[0] += delta->x;
     pos[1] += delta->y;
     pos[2] += delta->z;
-    ((AotMoveActorGameState *)g_game_state)->cur_actor->be_flg |= 0x20000;
+    ((AotMoveActorGameState *)g_game_state)->cur_actor->be_flg |= AOT_BE_FLG_TELEPORTED;
     return 0;
 }
 
@@ -828,7 +886,7 @@ s32 aot_exec_typewriter(void) {
     ((AotTypewriterGameState *)g_game_state)->sub_task_step = 0;
     ((AotTypewriterGameState *)g_game_state)->typewriter_room_id = ((AotTypewriterEntry *)g_aot_cur_entry_ptr)->room_save_id;
     g_gameloop_saved_status_flags = ((AotTypewriterGameState *)g_game_state)->stop_flg;
-    ((AotTypewriterGameState *)g_game_state)->stop_flg |= 0xFF000000;
+    ((AotTypewriterGameState *)g_game_state)->stop_flg |= AOT_STOP_FLG_ALL;
     return 0;
 }
 
@@ -837,21 +895,21 @@ void aot_typewriter_save_task(void) {
 
     switch (g->sub_task_step) {
     case AOT_TYPEWRITER_CHECK_RIBBON:
-        if (statcore_find_item_slot(0x1E) >= 0) {
-            msg_open_dialogue(0, 0x100, 1, -0x01000000);
+        if (statcore_find_item_slot(AOT_ITEM_INK_RIBBON) >= 0) {
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 1, AOT_MSG_FLAGS_STOP_ALL_S32);
             g->sub_task_step = 1;
         } else {
             g->stop_flg = g_gameloop_saved_status_flags;
-            msg_open_dialogue(0, 0x100, 0, -0x01000000);
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 0, AOT_MSG_FLAGS_STOP_ALL_S32);
             g->sub_task_fn = 0;
             g->sub_task_step = 0;
         }
         break;
     case AOT_TYPEWRITER_WAIT_PROMPT:
-        if (!(((AotTypewriterMsgWork *)g_msg_work)->msg_status & 0x80)) {
+        if (!(((AotTypewriterMsgWork *)g_msg_work)->msg_status & AOT_MSG_STATUS_ACTIVE)) {
             if (!(((AotTypewriterMsgWork *)g_msg_work)->msg_status & 1)) {
                 g_gameloop_ctrl[0] = 1;
-                g->system_flg |= 0x40000;
+                g->system_flg |= AOT_SYS_FLG_SAVE_MENU;
             } else {
                 g->stop_flg = g_gameloop_saved_status_flags;
             }
@@ -878,14 +936,14 @@ void aot_item_box_open_task(void) {
         g_aot_itembox_lid_vel = 1;
         g_aot_itembox_lid_accel = 3;
         g_gameloop_saved_status_flags = g->stop_flg;
-        g->stop_flg |= 0x7F000000;
-        sndmgr_queue_sfx_3d(0x02150000, 0);
+        g->stop_flg |= AOT_STOP_FLG_ITEMBOX;
+        sndmgr_queue_sfx_3d(AOT_SFX_ITEMBOX_OPEN, 0);
         g->sub_task_step = 1;
         g_aot_itembox_omodel_ptr = &g->omodel_array[g->itembox_omodel_idx];
     case AOT_ITEMBOX_LID_ACCEL:
         g_aot_itembox_omodel_ptr->lid_rot_z -= g_aot_itembox_lid_vel;
         g_aot_itembox_lid_vel += g_aot_itembox_lid_accel;
-        if (g_aot_itembox_omodel_ptr->lid_rot_z < -399) {
+        if (g_aot_itembox_omodel_ptr->lid_rot_z < AOT_ITEMBOX_LID_MID_ROT) {
             g->sub_task_step = 2;
             g_aot_itembox_lid_accel *= -1;
         }
@@ -898,7 +956,7 @@ void aot_item_box_open_task(void) {
             g_gameloop_ctrl[0] = 1;
             g_aot_itembox_lid_vel = 0;
             g->sub_task_step = 3;
-            g->status_flg |= 0x8000;
+            g->status_flg |= AOT_STATUS_FLG_MENU;
         } else {
             break;
         }
@@ -914,11 +972,11 @@ void aot_item_box_open_task(void) {
 }
 
 s32 aot_exec_damage_zone(AotDamageParam *param) {
-    if (!(((AotDamageGameState *)g_game_state)->cur_actor->invuln_flags & 0x80)) {
+    if (!(((AotDamageGameState *)g_game_state)->cur_actor->invuln_flags & AOT_MSG_STATUS_ACTIVE)) {
         if (((AotDamageGameState *)g_game_state)->cur_actor->damage_flags & 2) {
             ((AotDamageGameState *)g_game_state)->cur_actor->damage_flags &= ~2;
         } else {
-            ((AotDamageGameState *)g_game_state)->cur_actor->invuln_flags |= 0x80;
+            ((AotDamageGameState *)g_game_state)->cur_actor->invuln_flags |= AOT_MSG_STATUS_ACTIVE;
             ((AotDamageGameState *)g_game_state)->cur_actor->hp -= param->damage_amount;
             if (((AotDamageGameState *)g_game_state)->cur_actor->hp < 0) {
                 if (((AotDamageGameState *)g_game_state)->cur_actor->routine_0 != 3) {
@@ -940,10 +998,10 @@ s32 aot_exec_damage_zone(AotDamageParam *param) {
                     ((AotDamageGameState *)g_game_state)->cur_actor->pos_z_lo
                 );
                 ang -= ((AotDamageGameState *)g_game_state)->cur_actor->rot_y;
-                ((AotDamageGameState *)g_game_state)->cur_actor->knockback_speed = 0xC8;
+                ((AotDamageGameState *)g_game_state)->cur_actor->knockback_speed = AOT_DMG_KNOCKBACK_SPEED;
                 actor_apply_local_vel_xz(((AotDamageGameState *)g_game_state)->cur_actor, ang);
                 pad_rumble_add_small(4, 0);
-                pad_rumble_add_large(0xA, 0x96, 0);
+                pad_rumble_add_large(AOT_DMG_RUMBLE_CH, AOT_DMG_RUMBLE_AMP, 0);
             }
         }
     }
@@ -954,45 +1012,45 @@ s32 aot_exec_status_screen(void) {
     g_stat_work_screen_mode = 0;
     ((AotStatusLoopCtrl *)g_gameloop_ctrl)->mode_req = 1;
     ((AotStatusLoopCtrl *)g_gameloop_ctrl)->saved_stop_flg = ((AotStatusGameState *)g_game_state)->stop_flg;
-    ((AotStatusGameState *)g_game_state)->status_flg |= 0x8000;
+    ((AotStatusGameState *)g_game_state)->status_flg |= AOT_STATUS_FLG_MENU;
     return 0;
 }
 
 s32 aot_exec_lockpick_cabinet(AotLockpickParam *param) {
     AotLockpickGameState *g = (AotLockpickGameState *)g_game_state;
 
-    if (g->aot_sub_task == NULL && g->event_busy == 0 && !(g->status_flg & 0x8040)) {
+    if (g->aot_sub_task == NULL && g->event_busy == 0 && !(g->status_flg & AOT_STATUS_FLG_LOCKPICK_BUSY)) {
         if (((u32)param << 1) & 1U) { s32 t0 = param->unlock_flag_bit; s32 t1 = param->reward_aot_idx; g_aot_cur_entry_ptr = (void *)(t0 + t1); }
         if (bitflag_test((g->stage_id >= 4) ? g->item_flags_b : g->item_flags_a, g->aot_ptrs[param->reward_aot_idx]->item_flag_bit) == 0) {
             if (bitflag_test(&g->door_unlock_flags, param->unlock_flag_bit) == 0) {
-                if (statcore_find_item_slot(0x1F) >= 0 || g->special_item_id == 0x30) {
+                if (statcore_find_item_slot(AOT_ITEM_SMALL_KEY) >= 0 || g->special_item_id == AOT_ITEM_LOCKPICK) {
                     g->cur_lockpick_aot = (s32)g_aot_cur_entry_ptr;
                     g->door_task_state = 1;
                     g->aot_sub_task = &aot_lockpick_cabinet_task;
                 } else {
-                    msg_open_dialogue(0, 0x100, 2, 0xFF000000);
+                    msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 2, AOT_MSG_FLAGS_STOP_ALL);
                 }
             } else {
                 g->cur_lockpick_aot = (s32)g_aot_cur_entry_ptr;
-                sndmgr_queue_sfx_3d(0x02280000, 0);
-                g->omodel_array[g->aot_ptrs[param->reward_aot_idx]->omodel_idx].be_flg |= 0x11;
+                sndmgr_queue_sfx_3d(AOT_SFX_CABINET_OPEN, 0);
+                g->omodel_array[g->aot_ptrs[param->reward_aot_idx]->omodel_idx].be_flg |= AOT_BE_FLG_CABINET_OPEN;
                 camutil_switch_camera_cut(param->camera_cut_id);
                 ((AotSavedStopFlags *)&g_gameloop_saved_status_flags)->value = ((AotLockpickGameState *)g_game_state)->stop_flg;
-                ((AotLockpickGameState *)g_game_state)->stop_flg |= 0xFF000000;
-                ((AotLockpickGameState *)g_game_state)->status_flg |= 0x40;
-                g->cur_camera_quad->x0 = -0x7FBC;
-                g->cur_camera_quad->x1 = -0x7FBC;
-                g->cur_camera_quad->x2 = -0x7F58;
-                g->cur_camera_quad->x3 = -0x7F58;
-                g->cur_camera_quad->z0 = -0x7FBC;
-                g->cur_camera_quad->z1 = -0x7F58;
-                g->cur_camera_quad->z2 = -0x7F58;
-                g->cur_camera_quad->z3 = -0x7FBC;
-                g->door_task_state = 0x23;
+                ((AotLockpickGameState *)g_game_state)->stop_flg |= AOT_STOP_FLG_ALL;
+                ((AotLockpickGameState *)g_game_state)->status_flg |= AOT_STATUS_FLG_LOCKPICK;
+                g->cur_camera_quad->x0 = AOT_LOCKPICK_CAM_QUAD_MIN;
+                g->cur_camera_quad->x1 = AOT_LOCKPICK_CAM_QUAD_MIN;
+                g->cur_camera_quad->x2 = AOT_LOCKPICK_CAM_QUAD_MAX;
+                g->cur_camera_quad->x3 = AOT_LOCKPICK_CAM_QUAD_MAX;
+                g->cur_camera_quad->z0 = AOT_LOCKPICK_CAM_QUAD_MIN;
+                g->cur_camera_quad->z1 = AOT_LOCKPICK_CAM_QUAD_MAX;
+                g->cur_camera_quad->z2 = AOT_LOCKPICK_CAM_QUAD_MAX;
+                g->cur_camera_quad->z3 = AOT_LOCKPICK_CAM_QUAD_MIN;
+                g->door_task_state = AOT_LOCKPICK_DELAY_FRAMES;
                 g->aot_sub_task = &aot_lockpick_cabinet_task;
             }
         } else {
-            msg_open_dialogue(0, 0x100, 4, 0xFF000000);
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 4, AOT_MSG_FLAGS_STOP_ALL);
         }
     }
     return 0;
@@ -1006,26 +1064,26 @@ void aot_lockpick_cabinet_task(void) {
         case AOT_LOCKPICK_IDLE:
             break;
         case AOT_LOCKPICK_PROMPT_UNLOCK:
-            if (g->special_item_id == 48) {
-                ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = 48;
+            if (g->special_item_id == AOT_ITEM_LOCKPICK) {
+                ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = AOT_ITEM_LOCKPICK;
             } else {
-                g_aot_lockpick_item_slot = statcore_find_item_slot(31);
-                ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = 31;
+                g_aot_lockpick_item_slot = statcore_find_item_slot(AOT_ITEM_SMALL_KEY);
+                ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = AOT_ITEM_SMALL_KEY;
             }
-            msg_open_dialogue(0, 0x100, 3, 0xFF000000);
+            msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 3, AOT_MSG_FLAGS_STOP_ALL);
             g->door_task_state = 2;
             break;
         case AOT_LOCKPICK_WAIT_UNLOCK_MSG:
-            if (((AotLockpickMsgWork *)g_msg_work)->msg_status & 0x80) {
+            if (((AotLockpickMsgWork *)g_msg_work)->msg_status & AOT_MSG_STATUS_ACTIVE) {
                 break;
             }
             if (!(((AotLockpickMsgWork *)g_msg_work)->msg_status & 1)) {
                 bitflag_set(g->door_unlock_flags, *(u16 *)cmd);
-                sndmgr_queue_sfx_3d(0x02270000, 0);
-                if (g->special_item_id == 48) {
-                    ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = 48;
+                sndmgr_queue_sfx_3d(AOT_SFX_LOCKPICK_UNLOCK, 0);
+                if (g->special_item_id == AOT_ITEM_LOCKPICK) {
+                    ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = AOT_ITEM_LOCKPICK;
                 } else {
-                    ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = 31;
+                    ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = AOT_ITEM_SMALL_KEY;
                     g->slots[g_aot_lockpick_item_slot].quantity--;
                     if (g->slots[g_aot_lockpick_item_slot].quantity == 0) {
                         g->slots[g_aot_lockpick_item_slot].size_flag = 0;
@@ -1033,18 +1091,18 @@ void aot_lockpick_cabinet_task(void) {
                     }
                     statcore_compact_inventory();
                 }
-                msg_open_dialogue(0, 0x100, 5, 0xFF000000);
+                msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 5, AOT_MSG_FLAGS_STOP_ALL);
             }
             g->aot_sub_task = 0;
             g->door_task_state = 0;
             break;
         case AOT_LOCKPICK_WAIT_STATUS_CLOSE:
-            if (((AotLockpickTaskGameState *)g_game_state)->status_flg & 0x8000) {
+            if (((AotLockpickTaskGameState *)g_game_state)->status_flg & AOT_STATUS_FLG_MENU) {
                 break;
             }
             camutil_switch_camera_cut(g->cur_camera_cut);
-            ((AotLockpickTaskGameState *)g_game_state)->status_flg &= ~0x100;
-            g->omodel_array[g_aot_lockpick_reward_cmd->omodel_idx].be_flg &= ~0x11;
+            ((AotLockpickTaskGameState *)g_game_state)->status_flg &= ~AOT_STATUS_FLG_LOCKPICK_REWARD;
+            g->omodel_array[g_aot_lockpick_reward_cmd->omodel_idx].be_flg &= ~AOT_BE_FLG_CABINET_OPEN;
             g->aot_sub_task = 0;
             g->door_task_state = 0;
             break;
@@ -1053,9 +1111,9 @@ void aot_lockpick_cabinet_task(void) {
             g_aot_lockpick_reward_cmd = (AotRewardCmd *)(g->aot_ptrs[((u16 *)cmd)[1]] + 12);
             g->cur_lockpick_aot = g->aot_ptrs[((u16 *)cmd)[1]];
             ((AotStatusScreenMode *)&g_stat_work_screen_mode)->mode = 2;
-            ((AotLockpickTaskGameState *)g_game_state)->status_flg = (((AotLockpickTaskGameState *)g_game_state)->status_flg & ~0x40) | 0x8000;
+            ((AotLockpickTaskGameState *)g_game_state)->status_flg = (((AotLockpickTaskGameState *)g_game_state)->status_flg & ~AOT_STATUS_FLG_LOCKPICK) | AOT_STATUS_FLG_MENU;
             ((AotTaskLoopCtrl *)g_gameloop_ctrl)->mode_req = 1;
-            ((AotLockpickTaskGameState *)g_game_state)->status_flg |= 0x100;
+            ((AotLockpickTaskGameState *)g_game_state)->status_flg |= AOT_STATUS_FLG_LOCKPICK_REWARD;
             g->pickup_item_id = ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = g_aot_lockpick_reward_cmd->item_id;
             g->door_task_state--;
             break;
@@ -1080,8 +1138,8 @@ void aot_update_all_actors(void) {
 
     if (((AotUpdateGameState *)g_game_state)->room_state >= 0) {
         ((AotUpdateGameState *)g_game_state)->hit_counter = 0;
-        if (((AotUpdateGameState *)g_game_state)->status_flg & 0x200000) {
-            aot_check_actor_triggers((AotTriggerActor *)&g_player_actor, 1, 0x10);
+        if (((AotUpdateGameState *)g_game_state)->status_flg & AOT_STATUS_FLG_ACTION_BTN) {
+            aot_check_actor_triggers((AotTriggerActor *)&g_player_actor, 1, AOT_SAT_ACTION_REQ);
         }
         aot_check_actor_triggers((AotTriggerActor *)&g_player_actor, 1, 0);
         for (pp = g_player_actor.enemy_ptrs; pp != ((AotUpdateGameState *)g_game_state)->enemy_list_end; pp++) {
@@ -1122,8 +1180,8 @@ s16 aot_get_water_height_at(s32 pos_x, s32 pos_z) {
         AotWaterEntry *e = ((AotWaterHeightGameState *)g_game_state)->aot_ptrs[idx++];
         if (e != NULL) {
             found++;
-            if (e->sce_type == 7) {
-                if (e->sat_flags & 0x80) {
+            if (e->sce_type == AOT_SCE_TYPE_WATER) {
+                if (e->sat_flags & AOT_SAT_IS_QUAD) {
                     q.x0 = e->x0;
                     q.z0 = e->z0;
                     q.x1 = e->x1;
@@ -1159,11 +1217,11 @@ u8 flr_get_footstep_type_at(s32 pos_x, s32 pos_z, s32 floor_id) {
         s32 val;
         p -= 12;
         val = ((FlrFootstepEntry *)p)->floor_flags;
-        if (!(val & 0x80) && floor_id == (val & 0x7F)) {
+        if (!(val & AOT_FLR_DISABLED_FLAG) && floor_id == (val & BIT_MASK_7)) {
             if (geom2d_point_in_rect(&v, p) != 0) {
                 return ((FlrFootstepEntry *)p)->sound_type;
             }
         }
     }
-    return 29;
+    return AOT_FLR_DEFAULT_SOUND;
 }
