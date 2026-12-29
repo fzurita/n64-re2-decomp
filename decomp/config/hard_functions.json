@@ -362,17 +362,6 @@
       "wip": null,
       "note": "0 attempts: hand-written MIPS ASM in ovl01_text2 (GSM 06.10 DSP using -0x44($sp), bltzal/bal to 0x800b6470, direct $at loads/stores, $t5=$ra, jalr $t3)."
     },
-    ".ovl01.text1:0x800632d8": {
-      "vma": "0x800632d8",
-      "name": "func_800632d8",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 728,
-      "best_dw": 176,
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "wip": "build/sub_w13_p3/wip_func_800632d8.c",
-      "note": "5/10 attempts: blocked by standalone .rodata alignment \u2014 retail has 12 B at 0x800b922c (f32 16352.0f at 4 mod 8 + f64 512.0 at 0 mod 8 with 0 gap), whereas standalone .o aligns .rodata to 8 and emits 16 B with 4 B internal padding (not present in ovl01 .rodata); needs multi-function TU grouping."
-    },
     ".ovl02.text:0x80184970": {
       "vma": "0x80184970",
       "name": "ovl02_80184970",

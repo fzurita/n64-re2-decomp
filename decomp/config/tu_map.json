@@ -6725,14 +6725,14 @@
       "rodata_size": 16
     },
     {
-      "id": "ovl01/hard_h3_p7/func_80062cfc",
+      "id": "ovl01/hard_h4_632d8/func_80062cfc_632d8",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80062cfc",
-      "text_size": 1500,
+      "text_size": 2228,
       "rodata_seg": "ovl01_data",
       "rodata_vma": "0x800b9218",
-      "rodata_size": 20
+      "rodata_size": 32
     },
     {
       "id": "ovl01/hard_h3_p7/func_800635b0",

@@ -45,6 +45,24 @@ typedef struct {
     u32 f18;
 } MaskState;
 
+typedef struct {
+    u16 f00;
+    u8 f02;
+    u8 f03;
+    u16 f04;
+    u8 f06;
+    u8 f07;
+} InHdr632d8;
+
+typedef struct {
+    u16 f00;
+    u16 f02;
+    u16 f04;
+    u16 f06;
+    u16 f08;
+    u16 f0A;
+} OutHdr632d8;
+
 extern GlobalC76B0 D_800c76b0;
 extern u8 D_800e8db4[][0x10];
 extern u16 *D_8010b6f8;
@@ -57,6 +75,8 @@ extern f32 D_80139df4;
 extern f32 D_80139df8;
 extern u32 D_80139dfc;
 extern MaskState D_80139e00;
+extern f32 D_800efc54;
+extern f32 D_800efc58;
 
 s32 func_800837ac(u8 *, u32);
 u32 func_80062c70(f32);
@@ -231,4 +251,119 @@ void func_80062cfc(u8 arg0) {
             D_80139e00.f18 = (u32)ptr;
         }
     }
+}
+
+s32 func_800632d8(u8 *arg0, s32 arg1) {
+    u8 *src;
+    u8 *dst;
+    u8 *dst_start;
+    s32 cnt;
+    u16 has_pal;
+    s32 size;
+    InHdr632d8 *in_hdr;
+    OutHdr632d8 *out_hdr;
+    u16 x0, y0, z;
+    u16 x, y, x_end, y_end;
+
+    has_pal = 0;
+    src = arg0;
+    dst = (u8 *)(((u32)(src + arg1 + 7)) & ~7);
+    dst_start = dst;
+
+    *(u16 *)dst = *(u16 *)src;
+    src += 2;
+    dst += 2;
+    *(u16 *)dst = *(u16 *)src;
+    src += 2;
+    dst += 2;
+    cnt = *(u16 *)src;
+    src += 2;
+    *(u16 *)dst = cnt;
+    dst += 2;
+
+    while (1) {
+        cnt--;
+        if (cnt == -1) {
+            break;
+        }
+        in_hdr = (InHdr632d8 *)src;
+        src += 8;
+        out_hdr = (OutHdr632d8 *)dst;
+        dst += 12;
+
+        {
+            u16 tmp = in_hdr->f04;
+            u16 ww = in_hdr->f06;
+            u16 hh = in_hdr->f07;
+            x0 = in_hdr->f02 | ((tmp & 0xC000) >> 6);
+            x = x0;
+            y0 = in_hdr->f03 | ((tmp & 0x2000) >> 5);
+            y = y0;
+            z = tmp & 0x1FFF;
+            x_end = ww + x0;
+            out_hdr->f00 = in_hdr->f00;
+            out_hdr->f02 = x0;
+            out_hdr->f04 = y0;
+            out_hdr->f06 = z;
+            out_hdr->f08 = ww;
+            out_hdr->f0A = hh;
+            y_end = hh + y0;
+        }
+
+        if ((s16)in_hdr->f00 & 0x8000) {
+            s32 zv = (s32)out_hdr->f06 << 5;
+            has_pal = 1;
+            if ((f64)zv < 512.0) {
+                zv = 512;
+            }
+            zv = -zv;
+            dst = (u8 *)(((u32)(dst + 7)) & ~7);
+            out_hdr->f06 = (s32)(((((f32)zv * D_800efc54) + D_800efc58) / (f32)(-zv)) * 16352.0f + 16352.0f);
+            while (y < y_end) {
+                while (x != x_end) {
+                    *dst++ = *src++;
+                    x++;
+                }
+                y++;
+                x = x0;
+            }
+        } else {
+            while (y < y_end) {
+                while (x != x_end) {
+                    u32 run = *(u32 *)src >> 24;
+                    run &= 0x7F;
+                    *dst++ = *src++;
+                    x += run;
+                }
+                y++;
+                x = x0;
+            }
+        }
+        if ((u32)src & 1) {
+            src++;
+            dst++;
+        }
+    }
+
+    if (has_pal != 0) {
+        has_pal = 256;
+        dst = (u8 *)(((u32)(dst + 7)) & ~7);
+        do {
+            *(u16 *)dst = *(u16 *)src;
+            src += 2;
+            dst += 2;
+            has_pal--;
+        } while (has_pal != 0);
+    }
+
+    size = dst - dst_start;
+    dst = dst_start;
+    src = arg0;
+    {
+        s32 n = size;
+        while (--n != -1) {
+            *src++ = *dst++;
+        }
+    }
+    return size;
 }
