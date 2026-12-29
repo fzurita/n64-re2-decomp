@@ -101,7 +101,7 @@ s32 mpeg_rom_stream_read(s32 file_id, s32 *out_buf_ptr, u32 req_bytes) {
     return (s32) read_bytes;
 }
 
-s32 mpeg_rom_stream_close(void) {
+s32 mpeg_rom_stream_close(s32 file_id) {
     return 0;
 }
 
@@ -267,8 +267,8 @@ u32 mpeg_show_bits(s32 num_bits) {
     return g_mpeg_cur_layer->Bfr >> (MPEG_BFR_BITS - num_bits);
 }
 
-void mpeg_get_bits1(void) {
-    mpeg_get_bits(1);
+s32 mpeg_get_bits1(void) {
+    return mpeg_get_bits(1);
 }
 
 void mpeg_flush_buffer(s32 N) {

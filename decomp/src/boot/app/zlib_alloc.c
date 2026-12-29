@@ -22,7 +22,7 @@ void zlib_alloc_init(s32 base_addr) {
     g_zlib_alloc_cursor = base_addr;
 }
 
-u32 zlib_alloc_block(u32 size) {
+void *zlib_alloc_block(u32 size) {
     u32 i;
     AllocEntry *e;
     AllocEntry *base;
@@ -35,7 +35,7 @@ u32 zlib_alloc_block(u32 size) {
             if (i == g_zlib_alloc_count - 1) {
                 g_zlib_alloc_entries[i].size = size;
             }
-            return g_zlib_alloc_entries[i].ptr;
+            return (void *)g_zlib_alloc_entries[i].ptr;
         }
     }
     base = g_zlib_alloc_entries;
@@ -46,10 +46,10 @@ u32 zlib_alloc_block(u32 size) {
     g_zlib_alloc_count++;
     g_zlib_alloc_cursor += size;
     g_zlib_alloc_high_water = g_zlib_alloc_cursor;
-    return e->ptr;
+    return (void *)e->ptr;
 }
 
-void zlib_free_block(s32 ptr) {
+void zlib_free_block(void *ptr) {
     u32 i;
     for (i = 0; i < g_zlib_alloc_count; i++) {
         if ((u32)ptr == g_zlib_alloc_entries[i].ptr) {

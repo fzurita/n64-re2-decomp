@@ -28,9 +28,9 @@ void arena_reset_cursor(void) {
     g_arena_top_cursor = g_rdram_arena_top_addr;
 }
 
-s32 arena_alloc_top_down(s32 size) {
+void *arena_alloc_top_down(s32 size) {
     s32 mask;
-    s32 ret;
+    void *ret;
 
     mask = os_disable_interrupts();
     g_arena_top_cursor -= size;
@@ -45,7 +45,7 @@ s32 arena_alloc_top_down(s32 size) {
         g_arena_top_cursor &= ~14U;
         break;
     }
-    ret = g_arena_top_cursor;
+    ret = F5_PTR(void, g_arena_top_cursor);
     os_enable_interrupts(mask);
     return ret;
 }
@@ -54,12 +54,12 @@ s32 arena_get_free_bytes(void) {
     return g_arena_top_cursor - g_rdram_arena_bot_addr;
 }
 
-void arena_free_noop(s32 ptr) {
+void arena_free_noop(void *ptr) {
 
 }
 
-s32 arena_alloc_intsafe(s32 size) {
-    s32 addr;
+void *arena_alloc_intsafe(s32 size) {
+    void *addr;
     s32 prev_mask;
     s32 alloc_size;
 
@@ -77,21 +77,21 @@ s32 arena_realloc_stub(s32 ptr, s32 size) {
     return size;
 }
 
-void arena_free_intsafe(s32 ptr) {
+void arena_free_intsafe(void *ptr) {
     s32 prev_mask;
 
     prev_mask = osSetIntMask(1);
-    if (ptr != 0) {
+    if (ptr != NULL) {
         arena_free_noop(ptr);
     }
     osSetIntMask(prev_mask);
 }
 
-void arena_malloc_wrap(s32 size) {
-    arena_alloc_intsafe(size);
+void *arena_malloc_wrap(s32 size) {
+    return arena_alloc_intsafe(size);
 }
 
-void arena_free_wrap(s32 ptr) {
+void arena_free_wrap(void *ptr) {
     arena_free_intsafe(ptr);
 }
 

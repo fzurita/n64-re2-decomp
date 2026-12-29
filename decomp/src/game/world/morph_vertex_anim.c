@@ -496,7 +496,7 @@ typedef struct {
     } track;
 } MorphBlendTrack;
 
-void morph_anim_eval_verts_only(MorphVertActor *actor, s32 target_ptr, s32 unused_param, MorphBlendTrack *blend_track) {
+void morph_anim_eval_verts_only(MorphVertActor *actor, void *target_ptr, void *unused_param, MorphBlendTrack *blend_track) {
     s32 pad[2];
     s32 i = 1;
     s32 base;
@@ -524,5 +524,5 @@ loop:
     cnt--;
     i++;
     if (cnt != 0) goto loop;
-    if ((off << 1) & 1U) { s32 q = ((s32 *)off)[10]; a = ((s32 *)off)[11]; ((s32 *)off)[12] = q; ((s32 *)off)[13] = a; t = ((s32 *)off)[16]; ((s32 *)off)[17] = t; ((s32 *)off)[0] = i; ((s32 *)off)[1] = i; ((s32 *)off)[2] = i; ((s32 *)off)[3] = i; ((s32 *)off)[4] = target_ptr; ((s32 *)off)[5] = target_ptr; ((s32 *)off)[6] = (s32)step; }
+    if ((off << 1) & 1U) { s32 q = ((s32 *)off)[10]; a = ((s32 *)off)[11]; ((s32 *)off)[12] = q; ((s32 *)off)[13] = a; t = ((s32 *)off)[16]; ((s32 *)off)[17] = t; ((s32 *)off)[0] = i; ((s32 *)off)[1] = i; ((s32 *)off)[2] = i; ((s32 *)off)[3] = i; ((s32 *)off)[4] = (s32)target_ptr; ((s32 *)off)[5] = (s32)target_ptr; ((s32 *)off)[6] = (s32)step; }
 }

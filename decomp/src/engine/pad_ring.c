@@ -82,7 +82,7 @@ s32 pad_ring_init_all(s32 mgr) {
     return mgr;
 }
 
-void pad_ring_poll_all(void) {
+void pad_ring_poll_all(void *mgr) {
     s32 i = 0;
 
     while (1) {
@@ -112,15 +112,15 @@ void pad_ring_poll_all(void) {
     }
 }
 
-s32 pad_ring_get_port(s32 mgr, u32 port_idx) {
+RingWrap *pad_ring_get_port(void *mgr, u32 port_idx) {
     if (port_idx >= PAD_PORT_LIMIT_U) {
 ret0:
-        return 0;
+        return NULL;
     }
     if (!(((s32)g_sipak_cont_pattern >> port_idx) & 1)) {
         goto ret0;
     }
-    return (s32)g_pad_ring_ports[port_idx];
+    return g_pad_ring_ports[port_idx];
 }
 
 void pad_ring_clear(Ring *ring) {

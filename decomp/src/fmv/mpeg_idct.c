@@ -113,23 +113,23 @@ void mpeg_idct_col(s16 *blk) {
     blk[8 * 7] = (x7 - x1) >> 14;
 }
 
-void mpeg_fast_idct(s32 block_addr) {
-    mpeg_idct_row((s16 *)block_addr);
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 1));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 2));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 3));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 4));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 5));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 6));
-    mpeg_idct_row((s16 *)(block_addr + IDCT_ROW_BYTES * 7));
-    mpeg_idct_col((s16 *)block_addr);
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 1));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 2));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 3));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 4));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 5));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 6));
-    mpeg_idct_col((s16 *)(block_addr + IDCT_COL_BYTES * 7));
+void mpeg_fast_idct(s16 *block) {
+    mpeg_idct_row(block);
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 1));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 2));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 3));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 4));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 5));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 6));
+    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 7));
+    mpeg_idct_col(block);
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 1));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 2));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 3));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 4));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 5));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 6));
+    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 7));
 }
 
 void mpeg_init_fast_idct(void) {

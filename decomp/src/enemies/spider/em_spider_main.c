@@ -198,7 +198,7 @@ extern void (*k_spider_main_state_tbl[])(SpiderWork *, s32, s32);
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
 extern Copy32 k_spider_surface_hitbox_tbl[];
-extern void (*k_spider_surface_mode_tbl[])(void *, s32, s32);
+extern void (*k_spider_surface_mode_tbl[])(void *, void *, void *);
 extern s32 k_spider_floor_state_tbl;
 
 extern void col_resolve_actor_all(SpiderWork *);
@@ -330,7 +330,7 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     }
 }
 
-void spider_ai_dispatch(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
+void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts_ptr) {
     SpiderAiState *p = &actor->ai.state;
 
     spider_select_target();

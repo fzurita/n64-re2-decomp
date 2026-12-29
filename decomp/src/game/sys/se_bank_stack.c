@@ -51,14 +51,14 @@ extern s32 k_snd_listener_up_vec;
 extern s32 g_sebank_3d_listener;
 
 extern void sndMasterVolume(s32, s32, s32, s32);
-extern u32 rom_archive_load_entry(u32, u32, s32, void *);
+extern u32 rom_archive_load_entry(u32, void *, s32, void *);
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern void task_sleep(s32);
 extern void sndPushGroup(s32, u16, s32, s32, s32);
 extern void sndPopGroup(void);
 extern s32 gte_sqrt_u32(s32);
-extern f32 sndUpdateListener(void *, void *, void *, void *, void *, s32);
+extern u8 sndUpdateListener(void *, void *, void *, void *, void *, s32);
 
 void se_bank_apply_master_volume(u16 save_shadow) {
     if (save_shadow != 0) {
@@ -68,9 +68,10 @@ void se_bank_apply_master_volume(u16 save_shadow) {
     sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> SEBANK_VOL_SHIFT) & BYTE_MASK, 0, 1, 0);
 }
 
-s32 se_bank_load_sample_slot(SeBankSampleDesc desc, u32 dst_addr) {
+s32 se_bank_load_sample_slot(SeBankSampleDesc desc, void *dst_ptr) {
     s32 j = 0;
     s32 i = 0;
+    u32 dst_addr = F5_PTR_ADDR(dst_ptr);
     u32 cur = dst_addr;
 
     while (g_bgmseq_slots[i].used != 0) {
@@ -90,7 +91,7 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc desc, u32 dst_addr) {
             dst_addr = (dst_addr + SEBANK_ALIGN_MASK) & ~SEBANK_ALIGN_MASK;
         }
         if (desc.entry_ids[j] != INVALID_IDX_U16) {
-            cur += rom_archive_load_entry(desc.rom_ids[j], dst_addr, 0, &k_tag_song);
+            cur += rom_archive_load_entry(desc.rom_ids[j], F5_PTR(void, dst_addr), 0, &k_tag_song);
             g_bgmseq_slots[i].ptrs[j] = dst_addr;
             dst_addr = cur;
         } else {
@@ -248,7 +249,7 @@ u16 se_bank_remove_group(u16 priority_id, u16 yield_flag) {
     return 0;
 }
 
-f32 se_bank_update_3d_listener(s32 *pos_vec, s32 *dir_vec) {
+void se_bank_update_3d_listener(s32 *pos_vec, s32 *dir_vec) {
     f32 inv_len;
     s32 dx;
     s32 dy;
@@ -267,5 +268,5 @@ f32 se_bank_update_3d_listener(s32 *pos_vec, s32 *dir_vec) {
     g_snd_listener_heading.x = inv_len * (f32)dx;
     g_snd_listener_heading.y = inv_len * (f32)dy;
     g_snd_listener_heading.z = inv_len * (f32)dz;
-    return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, SEBANK_LISTENER_MAX_VOL);
+    sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, SEBANK_LISTENER_MAX_VOL);
 }

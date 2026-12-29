@@ -145,7 +145,7 @@ extern s32 osSendMesg();
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSetTimer();
 
-void sipak_send_request_msg(s32 msg) {
+void sipak_send_request_msg(void *msg) {
     osSendMesg(&g_sipak_req_mq, msg, 0);
     osYieldThread();
 }
@@ -361,7 +361,7 @@ void sipak_request_rumble_pattern(s32 port, s32 init_delay, s32 on_time, s32 off
         g_sipak_rumble_req_params[port].step_count = step_count;
         g_sipak_port_req_msgs[port].type = SIPAK_MSG_RUMBLE_START;
         g_sipak_port_req_msgs[port].arg.rumble = &g_sipak_rumble_req_params[port];
-        sipak_send_request_msg((s32)&g_sipak_port_req_msgs[port]);
+        sipak_send_request_msg(&g_sipak_port_req_msgs[port]);
     }
 }
 
@@ -371,11 +371,11 @@ void sipak_request_motor_probe(s32 port) {
     g_sipak_motor_probe_params[port].reply_mq = 0;
     g_sipak_port_req_msgs[port].type = SIPAK_MSG_MOTOR_INIT;
     g_sipak_port_req_msgs[port].arg.probe = &g_sipak_motor_probe_params[port];
-    sipak_send_request_msg((s32)&g_sipak_port_req_msgs[port]);
+    sipak_send_request_msg(&g_sipak_port_req_msgs[port]);
 }
 
 void sipak_request_motor_stop(s32 port) {
     g_sipak_port_req_msgs[port].type = SIPAK_MSG_MOTOR_STOP;
     g_sipak_port_req_msgs[port].arg.port = port;
-    sipak_send_request_msg((s32)&g_sipak_port_req_msgs[port]);
+    sipak_send_request_msg(&g_sipak_port_req_msgs[port]);
 }

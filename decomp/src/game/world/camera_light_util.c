@@ -309,7 +309,7 @@ extern void gte_mul_matrix_asm(MATRIX *, MATRIX *);
 extern void mtx43_to_n64_scaled(f32 *, void *, s32);
 extern f32 sqrtf(f32);
 extern void re2_memset(void *, s32, s32);
-extern void gte_apply_matrix_sv_asm(void *, s32, s32);
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 extern s16 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_q12(s32);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
@@ -431,7 +431,8 @@ done:
     hdr->flag = 1;
 }
 
-void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst, u32 buf_addr) {
+void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst, void *buf_ptr) {
+    u32 buf_addr = F5_PTR_ADDR(buf_ptr);
     MdlCloneFileHdr *hdr;
     MdlCloneObjEntry *entry;
     s32 cnt;
@@ -770,25 +771,19 @@ void camutil_noop_e(void) {
 
 }
 
-void bitflag_set(s32 bitset_addr, u32 bit_idx) {
-    s32 *word_ptr;
-
-    word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
-    *word_ptr |= S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5);
+void bitflag_set(void *bitset_addr, u32 bit_idx) {
+    ((s32 *)bitset_addr)[bit_idx >> 5] |= S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5);
 }
 
-void bitflag_clear(s32 bitset_addr, u32 bit_idx) {
-    s32 *word_ptr;
-
-    word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
-    *word_ptr &= ~(S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
+void bitflag_clear(void *bitset_addr, u32 bit_idx) {
+    ((s32 *)bitset_addr)[bit_idx >> 5] &= ~(S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
 }
 
-s32 bitflag_test(s32 bitset_addr, u32 bit_idx) {
-    return (*(s32 *)((((bit_idx >> 5) * 4) + bitset_addr))) & (S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
+s32 bitflag_test(void *bitset_addr, u32 bit_idx) {
+    return (*(s32 *)((u8 *)bitset_addr + ((bit_idx >> 5) * 4))) & (S32_SIGN_BIT_U >> (bit_idx & BIT_MASK_5));
 }
 
-void camutil_rotate_vec_y(s16 yaw, s32 in_vec, s32 out_vec) {
+void camutil_rotate_vec_y(s16 yaw, void *in_vec, void *out_vec) {
     RotYVec rot;
     u8 rot_mtx[32];
 
@@ -798,14 +793,14 @@ void camutil_rotate_vec_y(s16 yaw, s32 in_vec, s32 out_vec) {
     gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 
-void camutil_rotate_vec_y_mtx(s32 yaw, s32 base_mtx, s32 in_vec, s32 out_vec) {
+void camutil_rotate_vec_y_mtx(s32 yaw, void *base_mtx, void *in_vec, void *out_vec) {
     RotYMtxVec rot;
     s32 rot_mtx[8];
 
     re2_memset(&rot, 0, sizeof(rot));
     rot.ry = yaw;
     gte_rot_matrix_yxz(&rot, rot_mtx);
-    gte_mtx_mul_inplace((void *)base_mtx, rot_mtx);
+    gte_mtx_mul_inplace(base_mtx, rot_mtx);
     gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 

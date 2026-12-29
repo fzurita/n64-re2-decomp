@@ -178,7 +178,7 @@ typedef struct {
     u8 pad_08[6];
     u8 flags;
     u8 pad_0F[5];
-    s32 anchor_ptr;
+    void *anchor_ptr;
     union {
         s32 color_word;
         struct {
@@ -1016,7 +1016,7 @@ void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base
 void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw);
 s16 ik_atan2_pitch(s16 dx, s16 dy);
 s16 ik_atan2_roll(s16 dz, s16 dy);
-SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor);
+SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor);
 void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *model_actor, SkinBlendBufArg *blend_cfg);
 void skin_submit_root_part_dl(SkinRootDlActor *actor);
 void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone);
@@ -1246,7 +1246,7 @@ void actor_sync_grapple_origin(KinGrappleSyncActor *actor, s32 anim_data, s32 an
     actor->grapple_ofs_z = p->grapple_ofs_z;
 }
 
-void actor_apply_grapple_offset(KinGrappleOfsActor *actor, s32 anim_data, s32 anim_tbl, s32 reverse_flg) {
+void actor_apply_grapple_offset(KinGrappleOfsActor *actor, KinRootSampleIn *anim_data, u32 *anim_tbl, s32 reverse_flg) {
 
     MATRIX mat;
     KinGrappleOfsSvec vec;
@@ -1469,7 +1469,7 @@ void shadow_system_init(void) {
     }
 }
 
-void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, s32 anchor_ptr) {
+void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
 
     ShadowAllocSlot *slot;
     s32 rem;
@@ -2374,11 +2374,11 @@ void actor_set_defeated_flag(DefeatedFlagActor *actor) {
 }
 
 SkinVec16 *skin_init_torso_limb_joints(SkinTorsoActor *actor, SkinVec16 *buf_cursor) {
-    return skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_l_leg,
-        skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_r_leg,
-        skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_torso_l_arm,
-        skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_torso_r_arm,
-        skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_torso, buf_cursor)))));
+    return skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_l_leg,
+        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_r_leg,
+        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_torso_l_arm,
+        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_torso_r_arm,
+        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)actor->parts_ptr, (SkinJointBlendBuf *)&k_skin_joint_pelvis_torso, buf_cursor)))));
 }
 
 void skin_update_and_draw_torso(SkinTorsoActor *actor) {
@@ -2408,8 +2408,8 @@ void skin_update_and_draw_torso(SkinTorsoActor *actor) {
     skin_submit_root_part_dl((SkinRootDlActor *)actor);
 }
 
-void skin_init_single_joint_part(SkinTorsoActor *actor, SkinVec16 *buf_cursor) {
-    skin_alloc_joint_blend_bufs((s32)actor, (SkinAllocActor *)&actor->parts_ptr[2], (SkinJointBlendBuf *)&k_skin_joint_r_elbow, buf_cursor);
+SkinVec16 *skin_init_single_joint_part(SkinTorsoActor *actor, SkinVec16 *buf_cursor) {
+    return skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)&actor->parts_ptr[2], (SkinJointBlendBuf *)&k_skin_joint_r_elbow, buf_cursor);
 }
 
 void skin_update_and_draw_part(SkinTorsoActor *actor) {
@@ -2447,7 +2447,7 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
     }
 }
 
-SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor) {
+SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor) {
     SkinSrcVtx *sp[8];
     u32 cnt;
     SkinSrcModel *mdl;

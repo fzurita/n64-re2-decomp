@@ -228,7 +228,7 @@ extern void osSetThreadPri(void *, s32);
 extern void osStopThread(void *);
 extern s32 osViSetSpecialFeatures();
 extern void osViSetMode(void *);
-extern void osViSwapBuffer(s32);
+extern void osViSwapBuffer(void *);
 extern void osContGetReadData(void *);
 extern void osDpGetCounters(void *);
 extern void osSetTimer(void *, s64, s64, void *, s32);
@@ -587,7 +587,7 @@ void n64_sched_idle_spin_loop(void) {
     }
 }
 
-void n64_sched_commit_vi_and_swap(s32 fb_addr) {
+void n64_sched_commit_vi_and_swap(void *fb_addr) {
     g_n64_sched_vi_mode_active = *(SchedViModeBlock *)&g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
     n64_sched_apply_vi_features();
@@ -596,7 +596,7 @@ void n64_sched_commit_vi_and_swap(s32 fb_addr) {
     }
 }
 
-void n64_sched_request_fb_swap(s32 fb_addr) {
+void n64_sched_request_fb_swap(void *fb_addr) {
     s32 saved_mask;
 
     saved_mask = os_disable_interrupts();
@@ -627,8 +627,8 @@ void n64_sched_signal_fb_swap(void) {
     osSendMesg(&g_n64sched_fb_swap_mq, 0, 0);
 }
 
-void n64_sched_submit_custom_task(s32 sp_task, s32 defer_until_audio) {
-    g_n64_sched_custom_sp_task = (void *)sp_task;
+void n64_sched_submit_custom_task(void *sp_task, s32 defer_until_audio) {
+    g_n64_sched_custom_sp_task = sp_task;
     if (defer_until_audio != 0) {
         g_n64_sched_custom_task_state = 5;
         return;

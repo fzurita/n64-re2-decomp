@@ -378,7 +378,7 @@ extern void osSendMesg(void *, s32, s32);
 extern void memcpy(void *, void *, u32);
 extern void re2_memset(void *, s32, s32);
 extern void re2_strncpy(void *, void *, s32);
-extern void re2_strcpy(void *, s32);
+extern void re2_strcpy(void *, void *);
 extern void sipak_send_request_msg(void *);
 extern s32 sram_write_and_verify(void);
 extern s32 sram_calc_checksum(void *, s32);
@@ -727,7 +727,7 @@ s32 saveui_probe_devices(void) {
     return a | ((saveui_check_device_ready(1) & 1) << 1);
 }
 
-void saveui_format_slot_label(u8 *dst_label, s32 unused_mode, u8 slot_idx) {
+void saveui_format_slot_label(u8 *dst_label, void *unused_buf, u8 slot_idx) {
     SaveUiLabelGameState *g = (SaveUiLabelGameState *)g_game_state;
     u8 s2;
     u8 a0;
@@ -828,7 +828,7 @@ void saveui_pak_stub_close(void) {
 
 }
 
-s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_code, s32 company_code, s32 title_str, u32 data_size) {
+s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_code, s32 company_code, u8 *title_str, u32 data_size) {
     u8 pad[SAVEUI_WRITE_PAD_SIZE];
     u8 buf[SAVEUI_NOTE_BUF_SIZE];
     s32 idx;

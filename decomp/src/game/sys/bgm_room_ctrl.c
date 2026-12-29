@@ -486,7 +486,7 @@ void bgm_ctrl_set_stereo_mode(u8 stereo_mode) {
     rom_cd_stub_set_mode(cd_mode);
 }
 
-void bgm_ctrl_load_player_se_bank(u8 player_id) {
+void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
     s32 buf;
 
     task_sleep(1);

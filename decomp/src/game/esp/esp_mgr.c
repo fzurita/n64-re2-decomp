@@ -347,7 +347,7 @@ typedef struct {
     u8 pad1D;
     u8 seq_id;
     u8 pad1F[0x4D];
-    s32 src_mtx_addr;
+    F5_PTR_CELL(void) src_mtx;
     u8 pad70[0xC];
 } EspKillBankSlot;
 typedef struct { u8 cmd_id; u8 sub_cmd_id; u8 pad2[0x16]; s16 flags; u8 pad1A[3]; u8 tag_id; u8 pad1E[0x5E]; } EspKillTagSlot;
@@ -1254,13 +1254,13 @@ found2:
     return first_idx;
 }
 
-s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, s32 src_mtx_addr) {
+s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, void *src_mtx) {
 
     u32 i;
 
-    if (src_mtx_addr != 0) {
+    if (src_mtx != NULL) {
         for (i = 0; i < 96; i++) {
-            if (((EspKillBankSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspKillBankSlot *)g_esp_slot_pool)[i].seq_id == seq_id && ((EspKillBankSlot *)g_esp_slot_pool)[i].src_mtx_addr == src_mtx_addr) {
+            if (((EspKillBankSlot *)g_esp_slot_pool)[i].bank_id == bank_id && ((EspKillBankSlot *)g_esp_slot_pool)[i].seq_id == seq_id && F5_PTR_GET(((EspKillBankSlot *)g_esp_slot_pool)[i].src_mtx, void) == src_mtx) {
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].sub_cmd_id = 0;
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].cmd_id = 0;
                 ((EspKillBankSlot *)g_esp_slot_pool)[i].flags = 0;
@@ -1578,7 +1578,7 @@ void esp_swizzle_blood_clut(u16 *dst_end, u16 *src_end, s32 count) {
     }
 }
 
-void esp_copy_palette_with_blood_mode(s32 dst_addr, s32 src_addr, u32 byte_len, s32 unused_param, s32 bank_id) {
+void esp_copy_palette_with_blood_mode(void *dst_addr, void *src_addr, u32 byte_len, s32 unused_param, s32 bank_id) {
     s32 byte_ofs;
     u16 *dst_end;
     u16 *src_end;
@@ -1586,8 +1586,8 @@ void esp_copy_palette_with_blood_mode(s32 dst_addr, s32 src_addr, u32 byte_len, 
 
     word_cnt = byte_len >> 1;
     byte_ofs = word_cnt * 2;
-    dst_end = dst_addr + byte_ofs;
-    src_end = src_addr + byte_ofs;
+    dst_end = (u16 *)((u8 *)dst_addr + byte_ofs);
+    src_end = (u16 *)((u8 *)src_addr + byte_ofs);
     if ((bank_id == 0) || (bank_id == 8) || (bank_id == 9) || (bank_id == ESP_BANK_BLOOD_1F) || (bank_id == ESP_BANK_BLOOD_26)) {
         esp_swizzle_blood_clut(dst_end, src_end, word_cnt);
         return;

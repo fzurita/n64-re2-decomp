@@ -335,7 +335,7 @@ extern void statcore_shift_inv_two_slots(s32);
 extern void statcore_set_inv_slot(u32, s32, s32, s32);
 extern s32 statcore_find_item_slot(s32);
 extern void statcore_compact_inventory(void);
-extern s32 rom_archive_load_entry(u16, s32, s32, void *);
+extern s32 rom_archive_load_entry(u16, void *, s32, void *);
 extern void fade_start_channel(s32, s32, s32, s32);
 extern s32 fade_is_channel_done(s32);
 extern void prim_reset_rdp_cache(void);
@@ -364,24 +364,24 @@ extern void statdraw_render_top_bar(void);
 extern void statdraw_render_inv_grid_frame(void);
 extern void statdraw_render_equip_box(void);
 extern void statdraw_render_ecg_monitor(s32);
-void statmenu_upload_inv_icon(u32 tile_idx, s32 src_addr);
+void statmenu_upload_inv_icon(u32 tile_idx, void *src_buf);
 void statmenu_handle_use_or_equip(void);
 
-void statmenu_insert_item_and_icon(s32 item_id, s32 qty, s32 icon_src) {
+void statmenu_insert_item_and_icon(s32 item_id, s32 qty, void *icon_src) {
     u32 empty_slot = statcore_find_or_count_empty(0);
     if ((u32)(item_id - STAT_DOUBLE_SLOT_ITEM_MIN) < STAT_DOUBLE_SLOT_ITEM_CNT_U) {
         statcore_shift_inv_two_slots(1);
         statcore_set_inv_slot(0U, item_id, qty, 1);
         statmenu_upload_inv_icon(0, icon_src);
         statcore_set_inv_slot(1U, item_id, qty, 2);
-        statmenu_upload_inv_icon(1, icon_src + STAT_DOUBLE_SLOT_ICON_BYTES);
+        statmenu_upload_inv_icon(1, (u8 *)icon_src + STAT_DOUBLE_SLOT_ICON_BYTES);
     } else {
         statcore_set_inv_slot(empty_slot, item_id, qty, 0);
         statmenu_upload_inv_icon((empty_slot >> 1) + empty_slot, icon_src);
     }
 }
 
-void statmenu_upload_inv_icon(u32 tile_idx, s32 src_addr) {
+void statmenu_upload_inv_icon(u32 tile_idx, void *src_buf) {
     Rect4s rect;
 
     if (((StatMenuGameFlagsView *)g_game_state)->game_flags & GAME_FLG_STATUS_ACTIVE) {
@@ -389,7 +389,7 @@ void statmenu_upload_inv_icon(u32 tile_idx, s32 src_addr) {
         rect.h = STAT_ICON_TILE_H;
         rect.x = (tile_idx % 3) * STAT_ICON_TILE_W;
         rect.y = (tile_idx / 3) * STAT_ICON_TILE_H;
-        prim_load_image_rect(&g_stat_ui_main_tex, &rect, src_addr, tile_idx);
+        prim_load_image_rect(&g_stat_ui_main_tex, &rect, src_buf, tile_idx);
     }
 }
 
@@ -620,12 +620,12 @@ void statmenu_calc_combine_cursor_step(s32 is_src) {
     }
 }
 
-s32 statmenu_load_all_item_icons(s32 dst_addr) {
+void *statmenu_load_all_item_icons(void *dst_buf) {
     s32 i;
-    s32 cur = dst_addr;
+    u8 *cur = dst_buf;
 
     for (i = 0; i < STAT_ICON_TOTAL_COUNT; i++) {
-        cur = (cur + 7) & ~7;
+        cur = F5_PTR(u8, (F5_PTR_ADDR(cur) + 7) & ~7);
         cur += rom_archive_load_entry(k_stat_item_icon_rom_ids[i], cur, 0, &k_tag_itps);
     }
     return cur;

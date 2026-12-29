@@ -449,12 +449,11 @@ void ending_load_backdrop(u8 backdrop_idx) {
     }
 }
 
-s32 ending_set_fade_level(s32 chan_idx, s32 level) {
-    s16 *level_ptr;
+void ending_set_fade_level(s32 chan_idx, s32 level, s32 unused_a, s32 unused_b) {
+    s32 ofs;
 
-    level_ptr = &g_fade_channels[chan_idx].level;
-    *level_ptr = (s16) level;
-    return (s32) level_ptr;
+    ofs = chan_idx * (s32)sizeof(EndingFadeChannel);
+    ((EndingFadeChannel *)(ofs + (u8 *)g_fade_channels))->level = (s16)level;
 }
 
 void ending_credits_unpack_1bpp_line(u16 **dst_ptr, u8 **src_ptr) {

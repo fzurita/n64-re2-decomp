@@ -1137,12 +1137,12 @@ extern void sndmgr_play_footstep_sfx(s32, s32, G5PlayerSlamBActor *);
 extern s32 gte_comp_matrix_asm();
 extern s32 skin_alloc_joint_blend_bufs();
 extern s32 skin_blend_joint_vertices();
-extern s32 skin_submit_scaled_part_dl();
+extern void skin_submit_scaled_part_dl();
 extern s32 mdlutil_clone_model_instance(G5TipHitboxCloneActor *, G5TipHitboxCloneActor *, void *);
 extern G5TipHitboxCloneActor *skelanim_assign_part_buffer(G5TipHitboxCloneActor *, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-void g5_tentacle_update_chain_mtx(s32 actor_addr, s32 parts_addr);
-void g5_tentacle_update_part_rot(s32 actor_addr, s32 parts_addr);
+void g5_tentacle_update_chain_mtx(void *actor, void *parts);
+void g5_tentacle_update_part_rot(void *actor, void *parts);
 
 extern G5TentacleStateFn k_g5_tentacle_death_hit_tbl[];
 extern u8 g_game_state[];
@@ -2222,37 +2222,41 @@ void g5_tentacle_player_dead_dispatch(G5TentacleDispatchActor *player) {
     k_g5_tentacle_pl_dead_tbl[player->sub_state]();
 }
 
-void g5_tentacle_update_chain_mtx(s32 actor_addr, s32 parts_addr) {
+void g5_tentacle_update_chain_mtx(void *actor, void *parts) {
 
-    s32 root_mtx;
-    s32 part0_mtx;
-    s32 part1_mtx;
-    s32 part2_mtx;
+    u8 *actor_base = (u8 *)actor;
+    u8 *parts_base = (u8 *)parts;
+    void *root_mtx;
+    void *part0_mtx;
+    void *part1_mtx;
+    void *part2_mtx;
 
-    root_mtx = actor_addr + G5_ACTOR_OFS_ROOT_MTX;
-    gte_rot_matrix_yxz(actor_addr + G5_ACTOR_OFS_ROT, root_mtx);
-    part0_mtx = parts_addr + G5_PART_OFS_WORLD_MTX(0);
-    gte_comp_matrix_asm(root_mtx, parts_addr + G5_PART_OFS_LOCAL_MTX(0), part0_mtx);
-    part1_mtx = parts_addr + G5_PART_OFS_WORLD_MTX(1);
-    gte_comp_matrix_asm(part0_mtx, parts_addr + G5_PART_OFS_LOCAL_MTX(1), part1_mtx);
-    part2_mtx = parts_addr + G5_PART_OFS_WORLD_MTX(2);
-    gte_comp_matrix_asm(part1_mtx, parts_addr + G5_PART_OFS_LOCAL_MTX(2), part2_mtx);
-    gte_comp_matrix_asm(part2_mtx, parts_addr + G5_PART_OFS_LOCAL_MTX(3), parts_addr + G5_PART_OFS_WORLD_MTX(3));
+    root_mtx = actor_base + G5_ACTOR_OFS_ROOT_MTX;
+    gte_rot_matrix_yxz(actor_base + G5_ACTOR_OFS_ROT, root_mtx);
+    part0_mtx = parts_base + G5_PART_OFS_WORLD_MTX(0);
+    gte_comp_matrix_asm(root_mtx, parts_base + G5_PART_OFS_LOCAL_MTX(0), part0_mtx);
+    part1_mtx = parts_base + G5_PART_OFS_WORLD_MTX(1);
+    gte_comp_matrix_asm(part0_mtx, parts_base + G5_PART_OFS_LOCAL_MTX(1), part1_mtx);
+    part2_mtx = parts_base + G5_PART_OFS_WORLD_MTX(2);
+    gte_comp_matrix_asm(part1_mtx, parts_base + G5_PART_OFS_LOCAL_MTX(2), part2_mtx);
+    gte_comp_matrix_asm(part2_mtx, parts_base + G5_PART_OFS_LOCAL_MTX(3), parts_base + G5_PART_OFS_WORLD_MTX(3));
 }
 
-void g5_tentacle_update_part_rot(s32 actor_addr, s32 parts_addr) {
+void g5_tentacle_update_part_rot(void *actor, void *parts) {
 
-    gte_rot_matrix_yxz(parts_addr + G5_PART_OFS_ROT(0), parts_addr + G5_PART_OFS_LOCAL_MTX(0));
-    gte_rot_matrix_yxz(parts_addr + G5_PART_OFS_ROT(1), parts_addr + G5_PART_OFS_LOCAL_MTX(1));
-    gte_rot_matrix_yxz(parts_addr + G5_PART_OFS_ROT(2), parts_addr + G5_PART_OFS_LOCAL_MTX(2));
-    gte_rot_matrix_yxz(parts_addr + G5_PART_OFS_ROT(3), parts_addr + G5_PART_OFS_LOCAL_MTX(3));
+    u8 *parts_base = (u8 *)parts;
+
+    gte_rot_matrix_yxz(parts_base + G5_PART_OFS_ROT(0), parts_base + G5_PART_OFS_LOCAL_MTX(0));
+    gte_rot_matrix_yxz(parts_base + G5_PART_OFS_ROT(1), parts_base + G5_PART_OFS_LOCAL_MTX(1));
+    gte_rot_matrix_yxz(parts_base + G5_PART_OFS_ROT(2), parts_base + G5_PART_OFS_LOCAL_MTX(2));
+    gte_rot_matrix_yxz(parts_base + G5_PART_OFS_ROT(3), parts_base + G5_PART_OFS_LOCAL_MTX(3));
 }
 
 s32 g5_tentacle_init_morph(G5MorphActor *actor, s32 blend_buf) {
     return skin_alloc_joint_blend_bufs(actor, actor->parts, (s32)&g_g5_tentacle_skin_joint_2, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32)&g_g5_tentacle_skin_joint_1, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32)&g_g5_tentacle_skin_joint_0, blend_buf)));
 }
 
-s32 g5_tentacle_step_morph(G5MorphActor *actor) {
+void g5_tentacle_step_morph(G5MorphActor *actor) {
     G5MorphPart *parts;
     s32 i;
     s32 n;
@@ -2270,7 +2274,7 @@ s32 g5_tentacle_step_morph(G5MorphActor *actor) {
         for (i = 0; i < n; i++) {
         }
     }
-    return skin_submit_scaled_part_dl(actor, parts);
+    skin_submit_scaled_part_dl(actor, parts);
 }
 
 void g5_tentacle_turn_pitch(G5PitchTurnActor *actor, s32 target_y, s32 target_z, s32 turn_speed) {

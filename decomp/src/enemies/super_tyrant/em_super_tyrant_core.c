@@ -278,7 +278,7 @@ typedef struct {
     u8 pad[4];
     s32 routine_word;
     u8 pad2[0x248];
-    s32 attacker_ptr;
+    void *attacker_ptr;
 } SuperTyrantStaggerPlayer;
 typedef struct { u8 pad[8]; u16 part_idx; u16 flags; } SuperTyrantSparkFxEntry;
 typedef struct {
@@ -575,7 +575,7 @@ extern void camutil_extract_euler_angles(void *, void *, void *, SVECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_comp_matrix_asm();
-extern s32 pl_apply_damage();
+extern s32 pl_apply_damage(s32, s32);
 extern void morph_anim_eval_part_and_bones(void *, void *);
 extern void actor_turn_toward_yaw();
 extern s32 esp_spawn_ext();
@@ -827,7 +827,7 @@ void super_tyrant_anchor_foot_pos(SuperTyrantFootActor *actor, s32 foot_side) {
     actor->pos_z -= mtx.t[2] - p->world_z;
 }
 
-void super_tyrant_damage_player(void *dmg_amount) {
+void super_tyrant_damage_player(s32 dmg_amount) {
     if (pl_apply_damage(dmg_amount, 0) & 2) {
         g_player_state_word = RE2_RTN_DEAD_0;
     }
@@ -909,12 +909,12 @@ u32 super_tyrant_roll_flinch_bag(s32 bag_size, u32 *rem_ptr, u32 *bits_ptr) {
     return bits >> 31;
 }
 
-void super_tyrant_spawn_world_esp(SuperTyrantEspWork *work, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, s32 local_ofs_ptr) {
+void super_tyrant_spawn_world_esp(SuperTyrantEspWork *work, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, void *local_ofs_ptr) {
     SuperTyrantEspVec sv;
     SuperTyrantEspPart *p;
 
     p = &work->parts[part_idx];
-    gte_apply_matrix_sv_asm(p->world_mtx, (void *)local_ofs_ptr, &sv);
+    gte_apply_matrix_sv_asm(p->world_mtx, local_ofs_ptr, &sv);
     sv.vx += p->world_x_lo;
     sv.vy += p->world_y_lo;
     sv.vz += p->world_z_lo;
@@ -948,7 +948,7 @@ void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp
         if (flags & 4) {
             super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
         } else {
-            super_tyrant_spawn_world_esp((SuperTyrantEspWork *)work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
+            super_tyrant_spawn_world_esp((SuperTyrantEspWork *)work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, e);
         }
     }
 }
@@ -982,11 +982,11 @@ void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
     }
 }
 
-void super_tyrant_stagger_player(s32 attacker_ptr) {
+void super_tyrant_stagger_player(void *attacker_ptr) {
     SuperTyrantStaggerPlayer *p = (SuperTyrantStaggerPlayer *)g_player_actor;
     p->attacker_ptr = attacker_ptr;
     p->routine_word = RE2_RTN_DAMAGE_0;
-    ((u8 *)p)[5] += actor_same_facing_hemi((void *)attacker_ptr, p);
+    ((u8 *)p)[5] += actor_same_facing_hemi(attacker_ptr, p);
 }
 
 typedef struct {
@@ -1402,12 +1402,12 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *work) {
         if (super_tyrant_check_claw_hit((SuperTyrantClawWork *)work, STYR_CLAW_PART_IDX, STYR_SWIPE_HIT_FRM_START, STYR_SWIPE_HIT_FRM_END, STYR_SWIPE_ARC_MARGIN, ((SuperTyrantSwipeGameState *)g_game_state)->pl_hit_radius) != 0) {
             pad_rumble_add_small(8, 0);
             pad_rumble_add_ramp(STYR_RUMBLE_RAMP_DUR, STYR_RUMBLE_RAMP_START, STYR_RUMBLE_RAMP_END, 2);
-            super_tyrant_stagger_player((s32)work);
+            super_tyrant_stagger_player(work);
             sndmgr_queue_actor_sfx(5, work);
             work->attack_cooldown = STYR_SWIPE_COOLDOWN;
             if (!(work->ai_flags & 8)) {
                 work->dash_timer = 0;
-                super_tyrant_damage_player((void *)STYR_SWIPE_DMG);
+                super_tyrant_damage_player(STYR_SWIPE_DMG);
             }
         }
         work->state.b.b2 += em_util_step_anim_move_xz(work, 2, STYR_SWIPE_ANIM_BLEND, 0);

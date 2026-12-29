@@ -43,7 +43,7 @@ typedef struct {
     s32 q_scale_type;
     s32 alternate_scan;
     s32 pict_scal;
-    void *priority_breakpoint;
+    s32 priority_breakpoint;
     s32 quantizer_scale;
 } MpegLayerData;
 
@@ -96,7 +96,7 @@ extern u32 mpeg_show_bits(s32);
 extern void mpeg_flush_buffer(s32);
 extern s32 mpeg_get_bits(s32);
 s32 mpeg_get_hdr(void);
-s32 mpeg_next_start_code(void);
+void mpeg_next_start_code(void);
 void mpeg_sequence_header(void);
 void mpeg_gop_header(void);
 void mpeg_picture_header(void);
@@ -148,7 +148,7 @@ s32 mpeg_get_hdr(void) {
     }
 }
 
-s32 mpeg_next_start_code(void) {
+void mpeg_next_start_code(void) {
     s32 start_code;
     s32 flush_bits;
 
@@ -159,7 +159,6 @@ s32 mpeg_next_start_code(void) {
         start_code = mpeg_show_bits(24);
         flush_bits = 8;
     } while (start_code != 1);
-    return start_code;
 }
 
 void mpeg_sequence_header(void) {
@@ -227,20 +226,20 @@ void mpeg_picture_header(void) {
     mpeg_extension_and_user_data();
 }
 
-void *mpeg_slice_header(void) {
+s32 mpeg_slice_header(void) {
     s32 q_scale_code;
-    void *slice_vert_pos_ext;
+    s32 slice_vert_pos_ext;
 
     if (g_mpeg_cur_layer->mpeg2_flag != 0) {
-        slice_vert_pos_ext = NULL;
+        slice_vert_pos_ext = 0;
         if (g_mpeg_vertical_size >= MPEG_VERT_SIZE_SLICE_EXT_MIN) {
-            slice_vert_pos_ext = (void *)mpeg_get_bits(3);
+            slice_vert_pos_ext = mpeg_get_bits(3);
         }
     } else {
-        slice_vert_pos_ext = NULL;
+        slice_vert_pos_ext = 0;
     }
     if (g_mpeg_cur_layer->scalable_mode == 1) {
-        g_mpeg_cur_layer->priority_breakpoint = (void *)mpeg_get_bits(7);
+        g_mpeg_cur_layer->priority_breakpoint = mpeg_get_bits(7);
     }
     q_scale_code = mpeg_get_bits(5);
     {

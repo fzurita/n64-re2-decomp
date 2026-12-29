@@ -128,7 +128,7 @@ typedef struct {
     s32 *child_part_ptr;
 } SkelCulledBone;
 typedef struct { u8 pad[7]; u8 bone_count; } SkelMeshHeader;
-typedef struct { u8 pad0[0xC4]; SkelMeshHeader *mesh_hdr_ptr; u8 pad1[0x1A3 - 0xC8]; u8 part_count; u8 pad2[0x234 - 0x1A4]; s32 parts; } SkelPartBufActor;
+typedef struct { u8 pad0[0xC4]; SkelMeshHeader *mesh_hdr_ptr; u8 pad1[0x1A3 - 0xC8]; u8 part_count; u8 pad2[0x234 - 0x1A4]; void *parts; } SkelPartBufActor;
 typedef struct {
     s32 be_flg;
     s32 bone_param;
@@ -612,7 +612,7 @@ void skelanim_lerp_rot_matrix(void *src_a, void *src_b, void *dst, s32 weight);
 s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *frame_entry, u32 blend_param);
 s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *frame_entry, u32 blend_param);
 
-void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 flags, s32 root_pos) {
+void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 flags, void *root_pos) {
     VECTOR vec;
     MATRIX mat;
     u8 cnt;
@@ -638,7 +638,7 @@ void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 fla
     }
     camutil_calc_actor_lights(actor->actor_work_buf, part->world_tx);
     cnt = actor->part_count;
-    if (geom2d_point_in_quad((void *)root_pos, ((SkelGameStateRender *)g_game_state)->room_light_ptr) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
+    if (geom2d_point_in_quad(root_pos, ((SkelGameStateRender *)g_game_state)->room_light_ptr) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
         do {
             if (part->be_flg & SKEL_BONE_FLAG_ACTIVE) {
                 skelanim_update_draw_bone(actor, part, part->be_flg, part->world_mtx_38);
@@ -794,13 +794,13 @@ void skelanim_update_culled_bone(s32 actor, SkelCulledBone *bone, s32 flags, s32
     }
 }
 
-s32 skelanim_assign_part_buffer(SkelPartBufActor *actor, s32 buf_addr) {
+void *skelanim_assign_part_buffer(SkelPartBufActor *actor, void *buf_addr) {
     actor->part_count = actor->mesh_hdr_ptr->bone_count;
     actor->parts = buf_addr;
-    return buf_addr + actor->part_count * SKEL_PART_STRIDE;
+    return (u8 *)buf_addr + actor->part_count * SKEL_PART_STRIDE;
 }
 
-s32 skelanim_init_skeleton_full(SkelInitActor *actor, s32 ret_val, SkelHierarchyHdr *hier_hdr) {
+void *skelanim_init_skeleton_full(SkelInitActor *actor, void *ret_val, SkelHierarchyHdr *hier_hdr, s32 unused_flag) {
     u8 unused[SKEL_HIER_STACK_PAD_BYTES];
     SkelInitBone *p;
     SkelInitBone *base;
@@ -1214,7 +1214,7 @@ void skelanim_lerp_rot_matrix(void *src_a, void *src_b, void *dst, s32 weight) {
     gte_mtx_orthonormalize_y_alt(m2, m2);
 }
 
-void skelanim_step_euler_keyframe(SkelEulerStepActor *actor, s32 anim_hdr, u8 *seq_tbl, u32 blend_param) {
+s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
     u8 *ptr = seq_tbl + (actor->move_no << 2);
     u32 v = *(u32 *)ptr;
     u32 cnt = v & HALFWORD_MASK;
@@ -1224,7 +1224,7 @@ void skelanim_step_euler_keyframe(SkelEulerStepActor *actor, s32 anim_hdr, u8 *s
         idx = cnt - actor->move_cnt - 1;
         if (((u32)blend_param << 1) & 1U) {
             ptr = seq_tbl + blend_param; cnt = blend_param ^ 1; { u32 p0 = seq_tbl[0]; u32 p1 = seq_tbl[1]; seq_tbl[9] = p0 + p1 + *ptr + cnt; seq_tbl[8] = *ptr ^ cnt; }
-            return;
+            return 0;
         }
     } else {
         u8 *b;
@@ -1235,7 +1235,7 @@ void skelanim_step_euler_keyframe(SkelEulerStepActor *actor, s32 anim_hdr, u8 *s
     }
     idx <<= 2;
     actor->keyframe_flg_ptr = (void *)(v + idx);
-    skelanim_unpack_blend_euler(anim_hdr, seq_tbl, actor->keyframe_flg_ptr, blend_param);
+    return skelanim_unpack_blend_euler(anim_hdr, seq_tbl, actor->keyframe_flg_ptr, blend_param);
 }
 
 s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *frame_entry, u32 blend_param) {
@@ -1642,7 +1642,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
     return 0;
 }
 
-void skelanim_step_mtx_keyframe(SkelMtxStepActor *actor, s32 anim_hdr, u8 *seq_tbl, u32 blend_param) {
+s32 skelanim_step_mtx_keyframe(SkelMtxStepActor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
     u32 val;
     u32 cnt;
     u8 *base;
@@ -1663,7 +1663,7 @@ void skelanim_step_mtx_keyframe(SkelMtxStepActor *actor, s32 anim_hdr, u8 *seq_t
     idx <<= 2;
     ptr = base + idx;
     actor->keyframe_flg_ptr = ptr;
-    skelanim_unpack_blend_mtx(anim_hdr, seq_tbl, ptr, blend_param);
+    return skelanim_unpack_blend_mtx(anim_hdr, seq_tbl, (u32 *)ptr, blend_param);
 }
 
 s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *frame_entry, u32 blend_param) {

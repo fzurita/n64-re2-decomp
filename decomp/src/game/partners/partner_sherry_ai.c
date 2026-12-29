@@ -687,7 +687,7 @@ typedef struct {
 } PartnerFrontEnemy;
 typedef struct {
     u8 pad0[0x19CD0];
-    s32 grabber_work;
+    void *grabber_work;
 } PartnerAltEnemyGameState;
 typedef struct {
     u8 pad0[4];
@@ -744,7 +744,7 @@ extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
 extern void re2_memset(void *, s32, s32);
-extern s32 actor_same_facing_hemi(s32, PartnerDamageActor *);
+extern s32 actor_same_facing_hemi(void *, PartnerDamageActor *);
 void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 anim_delta);
 void partner_ai_scan_nearest_enemies(PartnerScanActor *actor);
 s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist);
@@ -1996,16 +1996,16 @@ PartnerFrontEnemy *partner_ai_pick_best_front_enemy(void *actor) {
     return best1;
 }
 
-s32 partner_ai_pick_alternate_enemy(s32 actor, s32 exclude_enemy) {
+void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
 
     s32 found_cur = 0;
-    s32 other = 0;
+    void *other = NULL;
     s32 i = 0;
     s32 cnt;
 
     for (cnt = 2; cnt != -1; cnt--) {
-        s32 v = (s32)g_partner_ai_nearest_enemies[i];
-        if (v == 0) {
+        void *v = g_partner_ai_nearest_enemies[i];
+        if (v == NULL) {
             i++;
             continue;
         }
@@ -2019,16 +2019,16 @@ s32 partner_ai_pick_alternate_enemy(s32 actor, s32 exclude_enemy) {
         }
         i++;
     }
-    if (other != 0) {
+    if (other != NULL) {
         return other;
     }
     if (found_cur != 0) {
         return ((PartnerAltEnemyGameState *)g_game_state)->grabber_work;
     }
-    return 0;
+    return NULL;
 }
 
-s32 partner_ai_apply_damage(s32 attacker, s32 damage, s32 dmg_flags) {
+s32 partner_ai_apply_damage(void *attacker, s32 damage, s32 dmg_flags) {
 
     PartnerDamageActor *p = ((PartnerDamageGameState *)g_game_state)->partner_actor;
 

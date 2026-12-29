@@ -72,8 +72,8 @@ extern f32 k_gte_sin_f32_table[];
 extern f32 fmath_atanf(f32);
 extern f32 fmath_atan2f(f32, f32);
 extern f32 fmath_rsqrtf(f32);
-extern void gte_mul_matrix0_asm(s32, s32, void *);
-extern void gte_transpose_matrix_asm(void *, s32);
+extern void gte_mul_matrix0_asm(void *, void *, void *);
+extern void gte_transpose_matrix_asm(void *, void *);
 extern f32 sqrtf(f32);
 s32 gte_sqrt_u32(s32 val);
 
@@ -157,7 +157,7 @@ void gte_vec_cross(VECTOR *a, VECTOR *b, VECTOR *out) {
     out->vz = (s32) ((a->vx * b->vy) - (a->vy * b->vx));
 }
 
-s32 gte_mtx_mul_inplace(s32 lhs_mtx, s32 dst_mtx) {
+MATRIX *gte_mtx_mul_inplace(MATRIX *lhs_mtx, MATRIX *dst_mtx) {
     u8 tmp_mtx[32];
 
     gte_mul_matrix0_asm(lhs_mtx, dst_mtx, tmp_mtx);

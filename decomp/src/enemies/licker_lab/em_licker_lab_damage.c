@@ -1362,7 +1362,7 @@ void licker_lab_spawn_esp_world(LickerEspActor *actor, s32 esp_id, s32 flags, s3
     esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, (s16)yaw, &k_gte_identity_mtx, &sv);
 }
 
-void licker_lab_spawn_esp_part(LickerEspActor *actor, s32 esp_id, s32 flags, s32 scale, s16 yaw, s32 part_idx, s32 local_ofs) {
+void licker_lab_spawn_esp_part(LickerEspActor *actor, s32 esp_id, s32 flags, s32 scale, s16 yaw, s32 part_idx, void *local_ofs) {
     esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, yaw, actor->parts[part_idx].world_mtx, local_ofs);
 }
 

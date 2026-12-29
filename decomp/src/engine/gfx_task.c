@@ -1013,7 +1013,7 @@ void gfx_init_bg_color_ostask(BgColorTaskInit *task) {
     task->yield_data_size = 0;
 }
 
-void gfx_task_system_init(s32 main_3d_task, s32 overlay_2d_task, s32 bg_zbuf_task, s32 bg_color_task) {
+void gfx_task_system_init(GfxOsTask *main_3d_task, Overlay2dTaskInit *overlay_2d_task, GfxOsTask *bg_zbuf_task, BgColorTaskInit *bg_color_task) {
     s32 i;
     s16 *p;
     s32 tmp;
@@ -1037,10 +1037,10 @@ void gfx_task_system_init(s32 main_3d_task, s32 overlay_2d_task, s32 bg_zbuf_tas
     g_gfx_rsp_fifo_base = tmp;
     g_gfx_rsp_fifo_end = tmp + GFX_RSP_FIFO_INIT_SIZE;
     arena_set_align_mode(1);
-    gfx_init_main_3d_ostask((GfxOsTask *)main_3d_task);
-    gfx_init_overlay_2d_ostask((Overlay2dTaskInit *)overlay_2d_task);
-    gfx_init_bg_zbuf_ostask((GfxOsTask *)bg_zbuf_task);
-    gfx_init_bg_color_ostask((BgColorTaskInit *)bg_color_task);
+    gfx_init_main_3d_ostask(main_3d_task);
+    gfx_init_overlay_2d_ostask(overlay_2d_task);
+    gfx_init_bg_zbuf_ostask(bg_zbuf_task);
+    gfx_init_bg_color_ostask(bg_color_task);
     t64rq_init_bucket_pool();
     g_pad_ring_mgr = pad_ring_init_all(arena_alloc_intsafe(1));
     arena_set_align_mode(3);

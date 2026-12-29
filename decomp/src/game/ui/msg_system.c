@@ -193,14 +193,14 @@ void msg_tick_script(MsgWork *msg);
 void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice_flags, s32 is_english);
 void *msg_get_item_name_ptr(u8 item_id);
 
-s32 msg_printf_small(s32 pos_x, s32 pos_y, s32 color_idx, s32 draw_flags, s32 fmt_word) {
-    return msg_vprintf_queue(pos_x, pos_y, (color_idx * MSG_COLOR_SCALE) | draw_flags, (s32) &fmt_word);
+s32 msg_printf_small(s32 pos_x, s32 pos_y, s32 color_idx, s32 draw_flags, void *fmt, ...) {
+    return msg_vprintf_queue(pos_x, pos_y, (color_idx * MSG_COLOR_SCALE) | draw_flags, (u32 *)&fmt);
 }
 
 s32 msg_printf_large(s32 pos_x, s32 pos_y, s32 color_idx, s32 draw_flags, void *fmt, ...) {
     s32 t1 = color_idx << 4;
     s32 t2 = draw_flags | MSG_DRAW_FLAG_LARGE_FONT;
-    return msg_vprintf_queue(pos_x, pos_y, t1 | t2, (s32) &fmt);
+    return msg_vprintf_queue(pos_x, pos_y, t1 | t2, (u32 *)&fmt);
 }
 
 s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {

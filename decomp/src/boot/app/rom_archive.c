@@ -194,7 +194,7 @@ s32 rom_archive_get_unpacked_size(s32 entry_idx) {
     return buf[1];
 }
 
-s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, s32 tag) {
+s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, void *tag) {
     u8 ctx[ROM_ZLIB_CTX_SIZE];
     u16 hdr[4];
     s32 size;
@@ -241,9 +241,9 @@ s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, s32 tag) {
     return size;
 }
 
-void rom_archive_load_entry_sync(s32 entry_idx, void *dst_buf, s32 flags, s32 tag) {
+s32 rom_archive_load_entry_sync(s32 entry_idx, void *dst_buf, s32 flags, void *tag) {
 
-    rom_archive_load_entry(entry_idx, dst_buf, flags, tag);
+    return rom_archive_load_entry(entry_idx, dst_buf, flags, tag);
 }
 
 s32 rom_archive_read_raw_slice(s32 entry_idx, void *dst_buf, s32 offset, s32 length) {
@@ -278,7 +278,7 @@ void rom_cd_stub_pause(void) {
 
 }
 
-void rom_cd_stub_set_mode(void) {
+void rom_cd_stub_set_mode(s32 mode) {
 
 }
 

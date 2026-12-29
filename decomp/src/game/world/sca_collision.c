@@ -565,7 +565,7 @@ extern s32 gte_rcos(s16);
 extern s32 gte_rsin(s16);
 extern s32 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_u32();
-extern void camutil_rotate_vec_y_mtx(s32, s32, void *, void *);
+extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
 extern s32 col_point_vs_omodel(Vec3i *, ScaOmodelObj *, s32, s32);
 extern void omodel_update_bounds(ScaOmodelObj *);
 s32 sca_pushout_box(ScaBoxPushActor *actor, s32 radius, ScaPushBox *box);
@@ -578,8 +578,8 @@ s32 sca_test_rhombus(Pos3 *pos, s32 radius, ScaRhombusTestBox *box);
 s32 sca_test_circle(ScaCircleTestPos *pos, s32 radius, ScaCircleTestEntry *circle);
 s32 sca_get_slope_height(s32 pos_x, s32 pos_z, s32 slope_y, ScaSlopeHeightRect *slope);
 u16 sca_get_rect_quadrant_side(s32 pt_x, s32 pt_z, s32 rect_x, s32 rect_z, s32 rect_w, s32 rect_h);
-u32 sca_get_dominant_axis(s32 rot_mtx);
-u32 sca_get_dominant_face(s32 rot_mtx);
+u32 sca_get_dominant_axis(void *rot_mtx);
+u32 sca_get_dominant_face(void *rot_mtx);
 s32 sca_clamp_2d_to_rect_edge(s32 pt_u, s32 pt_v, s32 rect_u, s32 rect_v, s32 rect_w, s32 rect_h, s32 *out_u, s32 *out_v);
 s32 sca_get_entry_top_y(ScaCollEntry *entry);
 s32 sca_get_entry_bottom_y(ScaCollEntry *entry);
@@ -1891,7 +1891,7 @@ s32 sca_get_box_edge_dir(ScaPoint3 *pos, ScaEdgeBox2d *box) {
     return res;
 }
 
-s32 sca_get_box_hit_face(Vec32 *pos, ScaHitFaceBox *box, s32 rot_mtx, s32 use_signed_face) {
+s32 sca_get_box_hit_face(Vec32 *pos, ScaHitFaceBox *box, void *rot_mtx, s32 use_signed_face) {
 
     s32 x, z, y, dy;
     u32 w, h;
@@ -1947,7 +1947,7 @@ u16 sca_get_rect_quadrant_side(s32 pt_x, s32 pt_z, s32 rect_x, s32 rect_z, s32 r
     return side;
 }
 
-u32 sca_get_dominant_axis(s32 rot_mtx) {
+u32 sca_get_dominant_axis(void *rot_mtx) {
     ScaAxisVec3s unit_vec = k_sca_axis_neg_unit_vec;
     s32 res = 0;
     s32 v;
@@ -1970,7 +1970,7 @@ u32 sca_get_dominant_axis(s32 rot_mtx) {
     return res;
 }
 
-u32 sca_get_dominant_face(s32 rot_mtx) {
+u32 sca_get_dominant_face(void *rot_mtx) {
     ScaFaceVec3s v = k_sca_axis_pos_unit_vec;
     s32 res;
 
@@ -2007,7 +2007,7 @@ s32 sca_get_box_side_coord(s32 side, ScaSideCoordBox *box) {
     }
 }
 
-void sca_clamp_pos_to_box_surface(s32 *in_pos, RectLike *box, s32 rot_mtx, s32 *out_pos) {
+void sca_clamp_pos_to_box_surface(s32 *in_pos, RectLike *box, void *rot_mtx, s32 *out_pos) {
     Unaligned8 local = k_sca_box_clamp_offset_vec;
     s32 x = box->x;
     s32 y = sca_get_entry_top_y(box);

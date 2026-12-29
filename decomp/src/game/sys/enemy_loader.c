@@ -332,9 +332,10 @@ void em_mgr_post_init_noop(void) {
 
 }
 
-s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, s32 heap_cursor) {
+void *em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, void *heap_cursor) {
     s32 total = 0;
     s16 off = 0;
+    s32 cur = (s32)heap_cursor;
     Header *hdr = target->mesh_hdr;
     s32 n = hdr->count;
     Group *g = hdr->groups;
@@ -358,13 +359,13 @@ s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, s32 heap_cursor) {
         g++;
     }
     if (total > 0) {
-        heap_cursor = (heap_cursor + 7) & ~7;
-        target->vtx_buf_addr = heap_cursor;
-        heap_cursor += total * EM_VTX_ENTRY_SIZE;
+        cur = (cur + 7) & ~7;
+        target->vtx_buf_addr = cur;
+        cur += total * EM_VTX_ENTRY_SIZE;
     } else {
         target->vtx_buf_addr = 0;
     }
-    return heap_cursor;
+    return (void *)cur;
 }
 
 s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
@@ -410,7 +411,7 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     work->emd_model_ptr = ptr;
     ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], ptr, 0, &k_tag_emd);
     mdlutil_fixup_model_ptrs(work->emd_model_ptr);
-    ptr = em_mgr_alloc_mesh_vtx_buf(work->mesh_desc, ptr);
+    ptr = (s32)em_mgr_alloc_mesh_vtx_buf((EmMeshVtxAllocTarget *)work->mesh_desc, (void *)ptr);
     t64rq_validate_mesh_tex_ids(work->mesh_desc, s1);
     if ((enemy_id == EM_ID_ZOMBIE_1C) || (enemy_id == EM_ID_ZOMBIE_1F) || (enemy_id == EM_ID_ZOMBIE_ARMS) || (enemy_id == EM_ID_CROW) || (enemy_id == EM_ID_LICKER_RED) || (enemy_id == EM_ID_LICKER_GREY)) {
         g_em_eyeball_tex_slot = -2;

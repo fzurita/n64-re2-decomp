@@ -227,7 +227,7 @@ typedef struct T64SkinnedNode {
     void *mtx_ptr;
     s32 seg6_addr;
     s32 draw_flags;
-    s32 sort_key;
+    void *sort_key;
 } T64SkinnedNode;
 typedef struct {
     u8 pad0[8];
@@ -427,7 +427,7 @@ extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 
-s32 t64rq_init_bucket_pool(void) {
+void t64rq_init_bucket_pool(void) {
     s32 i;
 
     for (i = 0; i < T64RQ_MAX_BUCKETS; i++) {
@@ -444,7 +444,6 @@ s32 t64rq_init_bucket_pool(void) {
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[T64RQ_LAST_BUCKET_IDX].next_free = 0;
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->gen_counter = 0;
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->free_head = 1;
-    return 1;
 }
 
 s32 t64rq_register_tex_single(s32 tex_addr) {
@@ -509,7 +508,7 @@ void t64rq_unregister_tex_handle(s32 tex_handle) {
     }
 }
 
-void t64rq_unregister_tex_range(u32 addr_start, u32 addr_end) {
+void t64rq_unregister_tex_range(void *addr_start, void *addr_end, const void *tag) {
     T64BucketMgrRange *g = (T64BucketMgrRange *)g_t64rq_bucket_mgr;
     T64TexBucketRange *p = g->buckets;
     T64TexBucketRange *first = NULL;
@@ -519,7 +518,7 @@ void t64rq_unregister_tex_range(u32 addr_start, u32 addr_end) {
     do {
         if (g->used_mask[i >> 5] & (1 << (i & BIT_MASK_5))) {
             u32 v = p->tex0;
-            if (v >= addr_start && v < addr_end) {
+            if (v >= (u32)addr_start && v < (u32)addr_end) {
                 p->tex0 = head;
                 head = i;
                 p->key |= BYTE_MASK;
@@ -541,7 +540,7 @@ void t64rq_unregister_tex_range(u32 addr_start, u32 addr_end) {
     }
 }
 
-void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *render_ctx, s32 sort_key) {
+void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *render_ctx, void *sort_key) {
     T64BucketMgrSkinned *g = (T64BucketMgrSkinned *)g_t64rq_bucket_mgr;
     SkinnedMeshPartList *sub = part_obj->part_list;
     s32 count = sub->count;
@@ -1077,7 +1076,7 @@ void t64rq_flush_display_lists(void) {
     if (((u32)pass << 1) & 1U) { g13->unlit_mode = pass; }
 }
 
-u32 t64rq_load_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
+void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
     u32 cur;
     u16 *p;
     u32 *out1;
@@ -1086,11 +1085,11 @@ u32 t64rq_load_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_han
     u16 cnt2;
     s32 i, j, k;
 
-    cur = (alloc_addr + 3) & ~3;
+    cur = ((u32)alloc_addr + 3) & ~3;
     if (table_offset < 0) {
         *out_tex_addrs = 0;
         *out_tex_handles = NULL;
-        return cur;
+        return (void *)cur;
     }
     p = &k_t64rq_tex_set_rom_id_table[table_offset];
     cnt1 = *p++;
@@ -1102,7 +1101,7 @@ u32 t64rq_load_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_han
     if (cnt1 == 0) {
         *out_tex_addrs = 0;
         *out_tex_handles = NULL;
-        return cur;
+        return (void *)cur;
     }
     out1 = (u32 *)cur;
     *out_tex_addrs = cur;
@@ -1154,7 +1153,7 @@ u32 t64rq_load_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_han
         }
         j++;
     }
-    return (cur + 7) & ~7;
+    return (void *)((cur + 7) & ~7);
 }
 
 u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
@@ -1177,7 +1176,7 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
     cnt = *p++;
     typ = *p++;
     if (typ != 2) {
-        return t64rq_load_texture_set(cur, out_tex_addrs, out_tex_handles, table_offset, out_dims);
+        return (u32)t64rq_load_texture_set((void *)cur, out_tex_addrs, out_tex_handles, table_offset, out_dims);
     }
     if (out_dims != NULL) {
         out_dims->tex_count = cnt;

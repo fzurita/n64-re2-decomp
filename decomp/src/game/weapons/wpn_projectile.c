@@ -358,7 +358,7 @@ extern s32 pl_apply_damage(s32, s32);
 extern void skelanim_step_euler_keyframe(PlayerAimWork *, s32, s32, s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
-s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, s32 out_ang_ptr);
+s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, void *out_ang_ptr);
 void wpn_vec_to_yaw_pitch(Vec3s *dir_vec, Vec3s *out_angles);
 s32 wpn_atan2_12bit(s32 dx, s32 dz);
 EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags);
@@ -622,7 +622,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
     } while (--i != 0);
 }
 
-s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, s32 out_ang_ptr) {
+s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, void *out_ang_ptr) {
     s16 neg_step;
     s16 next_ang;
     s32 delta;

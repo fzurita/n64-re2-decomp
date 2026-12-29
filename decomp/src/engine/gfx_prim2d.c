@@ -684,13 +684,13 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     return gdl;
 }
 
-s32 prim_draw_sprt_list(s32 gdl, s32 cur, s32 end) {
+Gfx *prim_draw_sprt_list(Gfx *gdl, Spr43988 *cur, Spr43988 *end) {
     g_prim2d_cached_rgba_tag = -1;
     g_prim2d_cached_tlut_addr = 0;
     g_prim2d_cached_tile_key = 0;
     while (cur != end) {
         gdl = prim_draw_sprt(gdl, cur, 0, 0);
-        cur += PRIM2D_SPRT_STRIDE;
+        cur++;
     }
     return gdl;
 }
@@ -1956,7 +1956,7 @@ void prim_set_sprt_wh(Spr43988 *spr, s16 w, s16 h) {
     spr->h = h;
 }
 
-u32 prim_load_rom_tex(PrimRomTexHdr *raw_hdr, PrimRomTexHdr *out_hdr, u16 entry_id) {
+void *prim_load_rom_tex(PrimRomTexHdr *raw_hdr, PrimRomTexHdr *out_hdr, u16 entry_id, s32 load_mode) {
     u32 pix_sz;
     u32 pal_sz;
     u8 *src;
@@ -1995,7 +1995,7 @@ L1_done:
         }
     }
     
-    return out_hdr->tlut_addr + pal_sz;
+    return (void *)(out_hdr->tlut_addr + pal_sz);
 }
 
 void prim_set_semi_trans_ft4(PrimQuadFt4 *poly, u16 semi_trans) {
