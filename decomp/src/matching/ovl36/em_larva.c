@@ -162,7 +162,127 @@ typedef struct {
 } LarvaSpawnerWaitSub;
 typedef struct {
     u8 pad0[4];
-    u32 routine_state;
+    u8 routine_0;
+    u8 pad05[0x19F];
+    s32 anim_data_ptr;
+    u8 pad1A8[0x70];
+    s32 anim_work_ptr;
+    u8 pad21C[0x53];
+    u8 invuln_timer;
+} LarvaMainActor;
+typedef struct {
+    u8 pad0[1];
+    u8 ai_timer;
+    u8 active_count;
+    u8 recount_timer;
+    u8 spit_cooldown;
+    u8 pad5[5];
+    u8 spawn_limit;
+} LarvaAiSub;
+typedef struct {
+    u8 pad0[5];
+    u8 routine_1;
+    union {
+        s16 pair;
+        struct {
+            u8 sub;
+            u8 step;
+        } bytes;
+    } sub_state;
+    u8 pad08[0x2AC];
+    LarvaAiSub sub;
+} LarvaAiActor;
+typedef struct {
+    u8 pad0[0x38];
+    u8 world_mtx[0x140];
+} LarvaSpitPart;
+typedef struct {
+    u8 pad0[6];
+    union {
+        s16 pair;
+        struct {
+            u8 sub;
+            u8 step;
+        } bytes;
+    } sub_state;
+    u8 pad08[0x5E];
+    s16 rot_y;
+    u8 pad68[0x180];
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 flags;
+            u8 mode;
+        } bytes;
+    } anim_state;
+    u8 pad1EC[8];
+    u16 spit_timer;
+    u8 pad1F6[0x3E];
+    LarvaSpitPart *parts;
+} LarvaSpitActor;
+typedef struct {
+    u8 pad0[5];
+    s8 routine_1;
+    union {
+        u16 pair;
+        struct {
+            u8 sub;
+            u8 step;
+        } bytes;
+    } sub_state;
+    u8 pad08[0x24];
+    s32 pos_y;
+    u8 pad30[0x38];
+    s16 rot_z;
+    u8 pad6A[0x140];
+    u16 spawn_type;
+    u8 pad1AC[0x34];
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    u8 pad1E6[0x78];
+    s16 floor_y;
+    u8 pad260[0xF];
+    u8 invuln_timer;
+} LarvaDropActor;
+typedef struct {
+    s32 flags;
+    u8 pad04[0x24];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x176];
+    s16 spawn_type;
+    u8 pad1AC[0x108];
+    LarvaAiSub sub;
+} LarvaChildActor;
+typedef struct {
+    u8 pad0[4];
+    s8 routine_0;
+    s8 routine_1;
+    s8 routine_2;
+    s8 routine_3;
+    u8 pad08[0x267];
+    u8 invuln_timer;
+} LarvaTargetActor;
+typedef struct {
+    u8 pad0[4];
+    union {
+        u32 routine_state;
+        struct {
+            u8 main;
+            u8 sub;
+            s16 sub_pair;
+        } pair_view;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 sub_state;
+            u8 step;
+        } bytes;
+    } state;
     u8 pad8[0x22];
     u16 pos_x_lo;
     u8 pad2C[6];
@@ -242,7 +362,15 @@ typedef struct {
 } LarvaSquashShadow;
 typedef struct {
     u8 pad0[4];
-    s32 routine_state;
+    union {
+        s32 routine_state;
+        struct {
+            u8 main;
+            u8 sub_mode;
+            u8 sub_state;
+            u8 step;
+        } bytes;
+    } state;
     u8 pad8[0x1E0];
     s32 anim_state;
     u8 pad1EC[8];
@@ -283,7 +411,7 @@ typedef struct {
     u8 pad1F6[0x12];
     LarvaFadeShadow *shadow_slot;
     u8 pad20C[0x28];
-    u8 *part_base;
+    LarvaFadePart *parts;
     u8 pad238[0x80];
     u8 spit_cooldown;
 } LarvaFadeActor;
@@ -301,7 +429,7 @@ typedef struct {
 } Ovl36Tbl;
 typedef struct {
     u8 pad[0x19D3C];
-    s32 *partner_actor;
+    LarvaTargetActor *partner_actor;
 } LarvaTargetGameState;
 
 typedef s32 (*LarvaSpawnerStateFn)();
@@ -341,22 +469,22 @@ extern void em_mgr_free_enemy(void *);
 extern s32 actor_atan2_xz();
 extern void esp_spawn_basic();
 extern s32 em_mgr_spawn_enemy();
-void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void larva_init_wall_pose(LarvaInitActor *arg0, s32 arg1, s32 arg2, s32 arg3);
 void larva_crawl_chase(LarvaCrawlActor *arg0, s32 arg1, s32 arg2);
-void larva_spit_acid(void *arg0, s32 arg1, s32 arg2);
-void larva_count_active(void *arg0);
+void larva_spit_acid(LarvaSpitActor *arg0, s32 arg1, s32 arg2);
+void larva_count_active(LarvaAiActor *arg0);
 void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2);
-void *larva_spawn_child(void *arg0, s16 arg1, s32 arg2, s32 arg3);
+void *larva_spawn_child(LarvaChildActor *arg0, s16 arg1, s32 arg2, s32 arg3);
 
-void larva_main(void *arg0) {
+void larva_main(LarvaMainActor *arg0) {
     u8 temp_v1;
 
     if (!(((LarvaMainGameState *)g_game_state)->system_flags & 0x20000000)) {
-        temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x26F)));
+        temp_v1 = arg0->invuln_timer;
         if (temp_v1 & 0x7F) {
-            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) (temp_v1 - 1);
+            arg0->invuln_timer = (u8) (temp_v1 - 1);
         }
-        k_larva_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
+        k_larva_main_state_tbl[arg0->routine_0](arg0, arg0->anim_data_ptr, arg0->anim_work_ptr);
         col_resolve_actor_all(arg0);
         col_check_actor_bg(arg0, 0x400);
     }
@@ -468,42 +596,42 @@ void larva_init(LarvaInitActor *actor, s32 arg1, s32 arg2) {
     actor->vel_z = 0;
 }
 
-void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    (*(s16 *)((s8 *)(arg0) + (0x28A))) = 0x190;
-    (*(s32 *)(arg0)) |= 0x0800040C;
-    (*(s16 *)((s8 *)(arg0) + (0x64))) = (s16) arg1;
-    (*(s16 *)((s8 *)(arg0) + (0x66))) = (s16) arg2;
-    (*(s16 *)((s8 *)(arg0) + (0x68))) = (s16) arg3;
-    (*(s16 *)((s8 *)(arg0) + (0x134))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 1;
-    if ((((LarvaWallGameState *)g_game_state)->player_pos_y - 0xE10) < (*(s32 *)((s8 *)(arg0) + (0x2C)))) {
-        (*(s32 *)(arg0)) |= 0x04000000;
+void larva_init_wall_pose(LarvaInitActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->col_radius = 0x190;
+    arg0->flags |= 0x0800040C;
+    arg0->rot_x = (s16) arg1;
+    arg0->rot_y = (s16) arg2;
+    arg0->rot_z = (s16) arg3;
+    arg0->col_y_min = 0;
+    arg0->sub.fields.wall_mode = 1;
+    if ((((LarvaWallGameState *)g_game_state)->player_pos_y - 0xE10) < arg0->pos_y) {
+        arg0->flags |= 0x04000000;
     }
 }
 
-void larva_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    u8 *p;
+void larva_ai_dispatch(LarvaAiActor *arg0, s32 arg1, s32 arg2) {
+    LarvaAiSub *p;
 
-    p = (u8 *)arg0 + 0x2B4;
-    if (p[4] != 0) {
-        p[4]--;
-        if (p[4] == 0) {
+    p = &arg0->sub;
+    if (p->spit_cooldown != 0) {
+        p->spit_cooldown--;
+        if (p->spit_cooldown == 0) {
             ((LarvaAiGameState *)g_game_state)->status_flags &= 0xFFEF;
         }
     }
-    if (p[1] != 0) {
-        p[1]--;
+    if (p->ai_timer != 0) {
+        p->ai_timer--;
     }
-    k_larva_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_larva_ai_state_tbl[arg0->routine_1](arg0, arg1, arg2);
 }
 
-void larva_crawl_or_spit(void *arg0, s32 arg1, s32 arg2) {
+void larva_crawl_or_spit(LarvaAiActor *arg0, s32 arg1, s32 arg2) {
     if (bitflag_test(&g_room_flags, 0x1F) == 0) {
-        if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-            larva_crawl_chase(arg0, arg1, arg2);
+        if (arg0->sub_state.bytes.sub == 0) {
+            larva_crawl_chase((LarvaCrawlActor *)arg0, arg1, arg2);
             return;
         }
-        larva_spit_acid(arg0, arg1, arg2);
+        larva_spit_acid((LarvaSpitActor *)arg0, arg1, arg2);
     }
 }
 
@@ -566,83 +694,83 @@ enum LarvaSpitStep {
     LARVA_SPIT_RECOVER         = 3
 };
 
-void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
+void larva_spit_acid(LarvaSpitActor *arg0, s32 arg1, s32 arg2) {
     SVECTOR sv1;
     SVECTOR sv2;
     u16 temp_v0;
     u8 temp_v1;
-    s32 p;
+    LarvaSpitPart *p;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
+    temp_v1 = arg0->sub_state.bytes.step;
     switch (temp_v1) {
     case LARVA_SPIT_WINDUP_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01003F00;
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x1EU;
+        arg0->anim_state.word = 0x01003F00;
+        arg0->sub_state.bytes.step = 1U;
+        arg0->spit_timer = 0x1EU;
 
     case LARVA_SPIT_WINDUP_WAIT:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
-        temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+        temp_v0 = arg0->spit_timer - 1;
+        arg0->spit_timer = temp_v0;
         if ((temp_v0 << 0x10) == 0) {
-            (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
+            arg0->sub_state.bytes.step = 2U;
             return;
         }
         return;
     case LARVA_SPIT_EMIT_PROJECTILE:
-        p = (*(s32 *)((s8 *)(arg0) + (0x234)));
-        (*(u8 *)((s8 *)(arg0) + (7))) = 3U;
+        p = arg0->parts;
+        arg0->sub_state.bytes.step = 3U;
         sv1.vx = 0;
         sv1.vy = 0;
         sv1.vz = 0;
         sv2.vx = 0;
         sv2.vy = 0;
         sv2.vz = 0;
-        esp_spawn_with_rot(0x2B001000, (*(s16 *)((s8 *)(arg0) + (0x66))), p + 0x328, &sv1, &sv2);
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3F00;
+        esp_spawn_with_rot(0x2B001000, arg0->rot_y, p[2].world_mtx, &sv1, &sv2);
+        arg0->anim_state.word = 0x3F00;
         sndmgr_queue_actor_sfx(0, arg0);
 
     case LARVA_SPIT_RECOVER:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
-        if ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0) {
-            (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        if (arg0->anim_state.bytes.flags == 0) {
+            arg0->sub_state.pair = 0;
         }
         break;
     }
 }
 
-void larva_drop_from_ceiling(void *arg0, s32 arg1, s32 arg2) {
+void larva_drop_from_ceiling(LarvaDropActor *arg0, s32 arg1, s32 arg2) {
     s16 temp_v1;
 
     if (bitflag_test(&g_room_flags, 0x1F) == 0) {
-        if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-            (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-            (*(s16 *)((s8 *)(arg0) + (0x1E2))) = 0x28;
-            (*(s16 *)((s8 *)(arg0) + (0x68))) = 0x200;
-            (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
-            (*(s16 *)((s8 *)(arg0) + (0x1E0))) = 0;
-            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
-            (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xBFFF);
+        if (arg0->sub_state.bytes.sub == 0) {
+            arg0->sub_state.bytes.sub = 1U;
+            arg0->vel_y = 0x28;
+            arg0->rot_z = 0x200;
+            arg0->vel_z = 0;
+            arg0->vel_x = 0;
+            arg0->invuln_timer = (u8) (arg0->invuln_timer | 0x80);
+            arg0->spawn_type = (u16) (arg0->spawn_type & 0xBFFF);
         }
-        if ((*(s16 *)((s8 *)(arg0) + (0x1E2))) < 0x258) {
-            (*(s16 *)((s8 *)(arg0) + (0x1E2))) = (s16) ((u16) (*(s16 *)((s8 *)(arg0) + (0x1E2))) + 0x28);
+        if (arg0->vel_y < 0x258) {
+            arg0->vel_y = (s16) ((u16) arg0->vel_y + 0x28);
         }
-        actor_apply_local_vel_yz(arg0, 0, -(*(s16 *)((s8 *)(arg0) + (0x68))));
-        temp_v1 = (*(s16 *)((s8 *)(arg0) + (0x25E)));
-        if ((*(s32 *)((s8 *)(arg0) + (0x2C))) >= temp_v1) {
-            (*(s32 *)((s8 *)(arg0) + (0x2C))) = (s32) temp_v1;
-            (*(s16 *)((s8 *)(arg0) + (0x68))) = 0;
-            (*(s8 *)((s8 *)(arg0) + (5))) = 0;
-            (*(u16 *)((s8 *)(arg0) + (6))) = 0;
-            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) & 0x7F);
+        actor_apply_local_vel_yz(arg0, 0, -arg0->rot_z);
+        temp_v1 = arg0->floor_y;
+        if (arg0->pos_y >= temp_v1) {
+            arg0->pos_y = (s32) temp_v1;
+            arg0->rot_z = 0;
+            arg0->routine_1 = 0;
+            arg0->sub_state.pair = 0;
+            arg0->invuln_timer = (u8) (arg0->invuln_timer & 0x7F);
             sndmgr_queue_actor_sfx(1, arg0);
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
     }
 }
 
-void larva_spawner_ceiling(void *arg0) {
-    k_larva_spawner_ceil_tbl[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void larva_spawner_ceiling(LarvaAiActor *arg0) {
+    k_larva_spawner_ceil_tbl[arg0->sub_state.bytes.sub]();
     larva_count_active(arg0);
 }
 
@@ -651,12 +779,12 @@ void larva_spawner_wait_player(LarvaSpawnerWaitActor *arg0) {
     LarvaSpawnerWaitSub *sub = &arg0->sub;
     u32 st;
 
-    if (*((u8 *)arg0 + 7) == 0) {
-        *((u8 *)arg0 + 7) = 1;
+    if (arg0->state.bytes.step == 0) {
+        arg0->state.bytes.step = 1;
         arg0->wait_timer = 300 - (actor_rand_u8() & 0x1F);
     }
     if (arg0->trigger_flag != 0) {
-        st = pl->routine_state & 0xFFFF0000;
+        st = pl->state.routine_state & 0xFFFF0000;
         if (st == 0x01010000 || st == 0x01030000) {
             arg0->wait_timer -= 10;
         } else if (st == 0x01020000) {
@@ -667,7 +795,7 @@ void larva_spawner_wait_player(LarvaSpawnerWaitActor *arg0) {
                 sub->spawn_count = ((0x990 >> (actor_rand_u8() & 0xF)) & 1) ? 5 : 2;
                 sub->target_x = pl->pos_x_lo;
                 sub->target_z = pl->pos_z_lo;
-                *(s16 *)((u8 *)arg0 + 6) = 0x100;
+                arg0->state.pair_view.sub_pair = 0x100;
             }
             arg0->wait_timer = 0;
         }
@@ -681,7 +809,7 @@ void larva_spawner_emit(LarvaSpawnerEmitActor *arg0) {
         while (--sub->spawn_count != 0xFF) {
             s32 x = sub->target_x + (((actor_rand_u8() & 0xF) - 7) * 0x10);
             s32 z = sub->target_z + (((actor_rand_u8() & 0xF) - 7) * 0x10);
-            LarvaSpawnedChild *o = larva_spawn_child(arg0, 0x6001, x, z);
+            LarvaSpawnedChild *o = larva_spawn_child((LarvaChildActor *)arg0, 0x6001, x, z);
             if (o == NULL) {
                 break;
             }
@@ -701,19 +829,19 @@ void larva_spawner_emit(LarvaSpawnerEmitActor *arg0) {
     }
 }
 
-void larva_spawner_reset(void *arg0) {
-    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+void larva_spawner_reset(LarvaAiActor *arg0) {
+    arg0->sub_state.pair = 0;
 }
 
-void larva_count_active(void *arg0) {
-    u8 *temp_s0;
+void larva_count_active(LarvaAiActor *arg0) {
+    LarvaAiSub *temp_s0;
 
-    temp_s0 = (u8 *)arg0 + 0x2B4;
-    if (temp_s0[3] == 0) {
-        temp_s0[2] = em_util_find_active_by_type(arg0, 0, 0x3B, 0);
-        temp_s0[3] = 0xF;
+    temp_s0 = &arg0->sub;
+    if (temp_s0->recount_timer == 0) {
+        temp_s0->active_count = em_util_find_active_by_type(arg0, 0, 0x3B, 0);
+        temp_s0->recount_timer = 0xF;
     } else {
-        temp_s0[3]--;
+        temp_s0->recount_timer--;
     }
 }
 
@@ -749,26 +877,26 @@ void larva_circle_patrol(LarvaPatrolActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void larva_spawner_trigger(void *arg0) {
-    k_larva_spawner_trig_tbl[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void larva_spawner_trigger(LarvaAiActor *arg0) {
+    k_larva_spawner_trig_tbl[arg0->sub_state.bytes.sub]();
     larva_count_active(arg0);
 }
 
-void larva_spawner_check_event(void *arg0) {
-    void *temp_v1;
+void larva_spawner_check_event(LarvaSpawnerWaitActor *arg0) {
+    LarvaSpawnerWaitSub *temp_v1;
 
-    temp_v1 = (unsigned char *)(arg0) + 0x2B4;
-    if ((*(s16 *)((s8 *)(arg0) + (0x270))) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (0x270))) = 0;
-        (*(s8 *)((s8 *)(temp_v1) + (5))) = 5;
-        (*(u16 *)((s8 *)(temp_v1) + (6))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x2A)));
-        (*(u16 *)((s8 *)(temp_v1) + (8))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x32)));
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+    temp_v1 = &arg0->sub;
+    if (arg0->trigger_flag != 0) {
+        arg0->trigger_flag = 0;
+        temp_v1->spawn_count = 5;
+        temp_v1->target_x = arg0->pos_x_lo;
+        temp_v1->target_z = arg0->pos_z_lo;
+        arg0->state.pair_view.sub_pair = 0x100;
     }
 }
 
-void larva_spawner_trigger_reset(void *arg0) {
-    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+void larva_spawner_trigger_reset(LarvaAiActor *arg0) {
+    arg0->sub_state.pair = 0;
 }
 
 void larva_damage_noop(void) {
@@ -780,11 +908,11 @@ void larva_death_squash(LarvaSquashActor *arg0, s32 arg1, s32 arg2) {
     u32 i;
     LarvaSquashPart *p;
 
-    if (*((u8 *)arg0 + 6) == 0) {
-        *((u8 *)arg0 + 6) = 1;
+    if (arg0->state.bytes.sub_state == 0) {
+        arg0->state.bytes.sub_state = 1;
         arg0->anim_state = 0;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
-        larva_spawn_splatter_fx(arg0, 0, k_larva_squash_fx_id_tbl[*((u8 *)arg0 + 5) - 1]);
+        larva_spawn_splatter_fx(arg0, 0, k_larva_squash_fx_id_tbl[arg0->state.bytes.sub_mode - 1]);
         shadow_set_slot_color(p208, 0xAF4FAF00);
         if (arg0->wall_mode != 0) {
             actor_set_defeated_flag(arg0);
@@ -809,7 +937,7 @@ void larva_death_squash(LarvaSquashActor *arg0, s32 arg1, s32 arg2) {
         p208->radius_x += 0x10;
         if (arg0->squash_scale < 0x100) {
             arg0->squash_scale = 0x1000;
-            arg0->routine_state = (*((u8 *)arg0 + 5) << 16) + 0x07000000;
+            arg0->state.routine_state = (arg0->state.bytes.sub_mode << 16) + 0x07000000;
         }
     }
 }
@@ -843,7 +971,7 @@ void larva_corpse_fade(LarvaFadeActor *arg0) {
     case LARVA_FADE_SHRINK_FREE:
         if (((LarvaFadeGameState *)g_game_state)->system_flags >= 0) {
             for (i = 0; i < 3; i++) {
-                LarvaFadePart *p = (LarvaFadePart *)(arg0->part_base + i * 0x178);
+                LarvaFadePart *p = &arg0->parts[i];
                 s16 v = arg0->fade_timer;
                 p->scale_z = v;
                 p->scale_x = v;
@@ -894,39 +1022,39 @@ void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
 }
 
 void larva_set_target_damage(s32 arg0, s32 arg1) {
-    s32 *var_a0;
+    LarvaTargetActor *var_a0;
 
     if (arg0 != 0) {
         var_a0 = ((LarvaTargetGameState *)g_game_state)->partner_actor;
     } else {
-        var_a0 = (s32 *)g_player_actor;
+        var_a0 = (LarvaTargetActor *)g_player_actor;
     }
-    (*(s8 *)((s8 *)(var_a0) + (4))) = 2;
-    (*(s8 *)((s8 *)(var_a0) + (5))) = (s8) arg1;
-    (*(s8 *)((s8 *)(var_a0) + (6))) = 0;
-    (*(s8 *)((s8 *)(var_a0) + (7))) = 0;
-    (*(u8 *)((s8 *)(var_a0) + (0x26F))) |= 0x80;
+    var_a0->routine_0 = 2;
+    var_a0->routine_1 = (s8) arg1;
+    var_a0->routine_2 = 0;
+    var_a0->routine_3 = 0;
+    var_a0->invuln_timer |= 0x80;
 }
 
-void *larva_spawn_child(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
-    void *temp_s0;
-    void *temp_v0;
+void *larva_spawn_child(LarvaChildActor *arg0, s16 arg1, s32 arg2, s32 arg3) {
+    LarvaAiSub *temp_s0;
+    LarvaChildActor *temp_v0;
 
-    temp_s0 = (unsigned char *)(arg0) + 0x2B4;
-    if ((u8) (*(u8 *)((s8 *)(temp_s0) + (2))) < (u8) (*(u8 *)((s8 *)(temp_s0) + (0xA)))) {
-        temp_v0 = em_mgr_spawn_enemy(0x3B);
+    temp_s0 = &arg0->sub;
+    if (temp_s0->active_count < temp_s0->spawn_limit) {
+        temp_v0 = (LarvaChildActor *)em_mgr_spawn_enemy(0x3B);
         if (temp_v0 != NULL) {
-            if ((*(s32 *)(arg0)) & 0x2000) {
-                (*(s32 *)(temp_v0)) = (s32) ((*(s32 *)(temp_v0)) | 0x2000);
+            if (arg0->flags & 0x2000) {
+                temp_v0->flags |= 0x2000;
             }
-            (*(s16 *)((s8 *)(temp_v0) + (0x1AA))) = arg1;
-            (*(s32 *)((s8 *)(temp_v0) + (0x28))) = arg2;
+            temp_v0->spawn_type = arg1;
+            temp_v0->pos_x = arg2;
             {
-                s32 t2c = (*(s32 *)((s8 *)(arg0) + (0x2C)));
-                (*(s32 *)((s8 *)(temp_v0) + (0x30))) = arg3;
-                (*(s32 *)((s8 *)(temp_v0) + (0x2C))) = t2c;
+                s32 t2c = arg0->pos_y;
+                temp_v0->pos_z = arg3;
+                temp_v0->pos_y = t2c;
             }
-            (*(u8 *)((s8 *)(temp_s0) + (2))) = (u8) ((*(u8 *)((s8 *)(temp_s0) + (2))) + 1);
+            temp_s0->active_count = (u8) (temp_s0->active_count + 1);
             return temp_v0;
         }
         return NULL;

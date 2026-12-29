@@ -16,6 +16,11 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} VECTOR;
+typedef struct {
     s16 m[3][3];
     s16 pad;
     s32 t[3];
@@ -189,10 +194,14 @@ typedef struct {
     u8 padC[4];
     s16 x1;
     u16 y1;
-    u8 pad14[8];
+    u8 u1;
+    u8 v1;
+    u8 pad16[6];
     s16 x2;
     u16 y2;
-    u8 pad20[8];
+    u8 u2;
+    u8 v2;
+    u8 pad22[6];
     s16 x3;
     u16 y3;
     u8 u3;
@@ -236,6 +245,30 @@ typedef struct {
     s16 w;
     s16 h;
 } PrimClutRect;
+typedef struct {
+    u32 tag;
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} PrimTileRect;
+typedef struct {
+    u8 pad_00[0x48];
+    s8 u0;
+    s8 v0;
+    s8 u1;
+    s8 v1;
+    s8 u2;
+    s8 v2;
+    s8 u3;
+    s8 v3;
+} PrimPackedUv4;
+typedef struct {
+    u8 pad_00[4];
+    s32 pitch;
+    u8 pad_08[0xC];
+    s32 img_addr;
+} PrimImageBuf;
 
 extern SVECTOR g_gte_input_vec;
 extern MATRIX g_gte_rot_matrix;
@@ -292,7 +325,7 @@ void gte_set_rot_matrix(u16 *arg0) {
     }
 }
 
-void gte_set_trans_matrix(s32 arg0) {
+void gte_set_trans_matrix(MATRIX *arg0) {
     s32 *var_a0;
     s32 *var_a1;
     s32 temp_v0;
@@ -300,7 +333,7 @@ void gte_set_trans_matrix(s32 arg0) {
 
     var_a1 = &g_gte_trans_vec;
     var_v1 = 2;
-    var_a0 = arg0 + 0x14;
+    var_a0 = arg0->t;
     do {
         temp_v0 = *var_a0;
         var_a0 += 1;
@@ -398,10 +431,10 @@ void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
     }
 }
 
-void gte_read_sxy_svector(void *arg0) {
-    (*(u16 *)(arg0)) = (u16) (*(s16 *)(&g_gte_sxy0));
-    (*(u16 *)((s8 *)(arg0) + (2))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
-    (*(u16 *)((s8 *)(arg0) + (4))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (4)));
+void gte_read_sxy_svector(SVECTOR *arg0) {
+    arg0->vx = g_gte_sxy0.vx;
+    arg0->vy = (u16)g_gte_sxy0.vy;
+    arg0->vz = (u16)g_gte_sxy0.vz;
 }
 
 s32 gte_calc_cam_dist(s32 *arg0) {
@@ -414,19 +447,19 @@ s32 gte_calc_cam_dist(s32 *arg0) {
 }
 
 void gte_read_sxy_packed(s32 *arg0) {
-    *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
+    *arg0 = ((s32)g_gte_sxy0.vx << 0x10) | (u16)g_gte_sxy0.vy;
 }
 
-void gte_read_sxy_vector(void *arg0) {
-    (*(s32 *)(arg0)) = (s32) (*(s16 *)(&g_gte_sxy0));
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (2)));
-    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (4)));
+void gte_read_sxy_vector(VECTOR *arg0) {
+    arg0->vx = g_gte_sxy0.vx;
+    arg0->vy = g_gte_sxy0.vy;
+    arg0->vz = g_gte_sxy0.vz;
 }
 
 void gte_read_sxy3_packed(s32 *arg0, s32 *arg1, s32 *arg2) {
-    *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
-    *arg1 = ((*(s16 *)(&g_gte_sxy1)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy1) + (2)));
-    *arg2 = ((*(s16 *)(&g_gte_sxy2)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy2) + (2)));
+    *arg0 = ((s32)g_gte_sxy0.vx << 0x10) | (u16)g_gte_sxy0.vy;
+    *arg1 = ((s32)g_gte_sxy1.vx << 0x10) | (u16)g_gte_sxy1.vy;
+    *arg2 = ((s32)g_gte_sxy2.vx << 0x10) | (u16)g_gte_sxy2.vy;
 }
 
 s16 gte_read_screen_z(void) {
@@ -1671,101 +1704,101 @@ void prim_set_ft4_uv_wh(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4) {
     arg0[0x11] = t2;
 }
 
-void prim_set_sprt_uv_wh(void *arg0, s8 arg1, s8 arg2, s16 arg3, s32 arg4) {
-    (*(s8 *)((s8 *)(arg0) + (8))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (9))) = arg2;
-    (*(s16 *)((s8 *)(arg0) + (0x10))) = arg3;
-    (*(s16 *)((s8 *)(arg0) + (0x12))) = (s16) arg4;
+void prim_set_sprt_uv_wh(Spr43988 *arg0, s8 arg1, s8 arg2, s16 arg3, s32 arg4) {
+    arg0->u = arg1;
+    arg0->v = arg2;
+    arg0->w = arg3;
+    arg0->h = (s16)arg4;
 }
 
-void prim_set_rgb0_ft4(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
-    (*(s8 *)(arg0)) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (1))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (2))) = arg3;
+void prim_set_rgb0_ft4(PrimQuadFt4 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+    arg0->u.c.r = arg1;
+    arg0->u.c.g = arg2;
+    arg0->u.c.b = arg3;
 }
 
-void prim_set_rgb0_gt4(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
-    (*(s8 *)(arg0)) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (1))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (2))) = arg3;
+void prim_set_rgb0_gt4(Poly46208 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+    arg0->tag.c.r = arg1;
+    arg0->tag.c.g = arg2;
+    arg0->tag.c.b = arg3;
 }
 
-void prim_set_rgb0_sprt(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
-    (*(s8 *)(arg0)) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (1))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (2))) = arg3;
+void prim_set_rgb0_sprt(Spr43988 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+    arg0->tag.c.r = arg1;
+    arg0->tag.c.g = arg2;
+    arg0->tag.c.b = arg3;
 }
 
-void prim_set_rgb0_tile(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
-    (*(s8 *)((s8 *)(arg0) + (4))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (5))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (6))) = arg3;
+void prim_set_rgb0_tile(Rect46f98 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+    arg0->r = arg1;
+    arg0->g = arg2;
+    arg0->b = arg3;
 }
 
-void prim_set_uv0(void *arg0, s8 arg1, s8 arg2) {
-    (*(s8 *)((s8 *)(arg0) + (8))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (9))) = arg2;
+void prim_set_uv0(PrimQuadFt4 *arg0, s8 arg1, s8 arg2) {
+    arg0->u0 = arg1;
+    arg0->v0 = arg2;
 }
 
-void prim_set_xy0(void *arg0, s16 arg1, s16 arg2) {
-    (*(s16 *)((s8 *)(arg0) + (4))) = arg1;
-    (*(s16 *)((s8 *)(arg0) + (6))) = arg2;
+void prim_set_xy0(PrimQuadFt4 *arg0, s16 arg1, s16 arg2) {
+    arg0->x0 = arg1;
+    arg0->y0 = arg2;
 }
 
-void prim_set_tile_xy_wh(void *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    (*(s16 *)((s8 *)(arg0) + (4))) = arg1;
-    (*(s16 *)((s8 *)(arg0) + (6))) = arg2;
-    (*(s16 *)((s8 *)(arg0) + (8))) = arg3;
-    (*(s16 *)((s8 *)(arg0) + (0xA))) = (s16) arg4;
+void prim_set_tile_xy_wh(PrimTileRect *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
+    arg0->x = arg1;
+    arg0->y = arg2;
+    arg0->w = arg3;
+    arg0->h = (s16)arg4;
 }
 
-void prim_set_xy4(void *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
-    (*(s16 *)((s8 *)(arg0) + (4))) = arg1;
-    (*(s16 *)((s8 *)(arg0) + (6))) = arg2;
-    (*(s16 *)((s8 *)(arg0) + (0xC))) = arg3;
-    (*(s16 *)((s8 *)(arg0) + (0xE))) = (s16) arg4;
-    (*(s16 *)((s8 *)(arg0) + (0x14))) = (s16) arg5;
-    (*(s16 *)((s8 *)(arg0) + (0x16))) = (s16) arg6;
-    (*(s16 *)((s8 *)(arg0) + (0x1C))) = (s16) arg7;
-    (*(s16 *)((s8 *)(arg0) + (0x1E))) = (s16) arg8;
+void prim_set_xy4(PrimQuadFt4 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+    arg0->x0 = arg1;
+    arg0->y0 = arg2;
+    arg0->x1 = arg3;
+    arg0->y1 = (s16)arg4;
+    arg0->x2 = (s16)arg5;
+    arg0->y2 = (s16)arg6;
+    arg0->x3 = (s16)arg7;
+    arg0->y3 = (s16)arg8;
 }
 
-void prim_set_uv4_gt4(void *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
-    (*(s8 *)((s8 *)(arg0) + (8))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (9))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (0x14))) = arg3;
-    (*(s8 *)((s8 *)(arg0) + (0x15))) = (s8) arg4;
-    (*(s8 *)((s8 *)(arg0) + (0x20))) = (s8) arg5;
-    (*(s8 *)((s8 *)(arg0) + (0x21))) = (s8) arg6;
-    (*(s8 *)((s8 *)(arg0) + (0x2C))) = (s8) arg7;
-    (*(s8 *)((s8 *)(arg0) + (0x2D))) = (s8) arg8;
+void prim_set_uv4_gt4(Poly46208 *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
+    arg0->u0 = arg1;
+    arg0->v0 = arg2;
+    arg0->u1 = arg3;
+    arg0->v1 = (s8)arg4;
+    arg0->u2 = (s8)arg5;
+    arg0->v2 = (s8)arg6;
+    arg0->u3 = (s8)arg7;
+    arg0->v3 = (s8)arg8;
 }
 
-void prim_set_uv4_ft4(void *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
-    (*(s8 *)((s8 *)(arg0) + (8))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (9))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (0x10))) = arg3;
-    (*(s8 *)((s8 *)(arg0) + (0x11))) = (s8) arg4;
-    (*(s8 *)((s8 *)(arg0) + (0x18))) = (s8) arg5;
-    (*(s8 *)((s8 *)(arg0) + (0x19))) = (s8) arg6;
-    (*(s8 *)((s8 *)(arg0) + (0x20))) = (s8) arg7;
-    (*(s8 *)((s8 *)(arg0) + (0x21))) = (s8) arg8;
+void prim_set_uv4_ft4(PrimQuadFt4 *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
+    arg0->u0 = arg1;
+    arg0->v0 = arg2;
+    arg0->u1 = arg3;
+    arg0->v1 = (s8)arg4;
+    arg0->u2 = (s8)arg5;
+    arg0->v2 = (s8)arg6;
+    arg0->u3 = (s8)arg7;
+    arg0->v3 = (s8)arg8;
 }
 
-void prim_set_uv4_packed(void *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
-    (*(s8 *)((s8 *)(arg0) + (0x48))) = arg1;
-    (*(s8 *)((s8 *)(arg0) + (0x49))) = arg2;
-    (*(s8 *)((s8 *)(arg0) + (0x4A))) = arg3;
-    (*(s8 *)((s8 *)(arg0) + (0x4B))) = (s8) arg4;
-    (*(s8 *)((s8 *)(arg0) + (0x4C))) = (s8) arg5;
-    (*(s8 *)((s8 *)(arg0) + (0x4D))) = (s8) arg6;
-    (*(s8 *)((s8 *)(arg0) + (0x4E))) = (s8) arg7;
-    (*(s8 *)((s8 *)(arg0) + (0x4F))) = (s8) arg8;
+void prim_set_uv4_packed(PrimPackedUv4 *arg0, s8 arg1, s8 arg2, s8 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
+    arg0->u0 = arg1;
+    arg0->v0 = arg2;
+    arg0->u1 = arg3;
+    arg0->v1 = (s8)arg4;
+    arg0->u2 = (s8)arg5;
+    arg0->v2 = (s8)arg6;
+    arg0->u3 = (s8)arg7;
+    arg0->v3 = (s8)arg8;
 }
 
-void prim_set_sprt_wh(void *arg0, s16 arg1, s16 arg2) {
-    (*(s16 *)((s8 *)(arg0) + (0x10))) = arg1;
-    (*(s16 *)((s8 *)(arg0) + (0x12))) = arg2;
+void prim_set_sprt_wh(Spr43988 *arg0, s16 arg1, s16 arg2) {
+    arg0->w = arg1;
+    arg0->h = arg2;
 }
 
 u32 prim_load_rom_tex(PrimRomTexHdr *arg0, PrimRomTexHdr *arg1, u16 arg2) {
@@ -1779,7 +1812,7 @@ u32 prim_load_rom_tex(PrimRomTexHdr *arg0, PrimRomTexHdr *arg1, u16 arg2) {
     rom_archive_load_entry(arg2, arg0, 0, &k_tag_tim);
     *arg1 = *arg0;
     pix_sz = arg1->pitch * arg1->height;
-    src = (u8 *)arg0 + 0x14;
+    src = (u8 *)&arg0->img_addr;
     if (arg1->fmt == 0 || (arg1->fmt & 0xFF) == 0xFF) {
         do { do { do { do { do { do { pix_sz >>= 1; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
     }
@@ -1810,39 +1843,39 @@ L1_done:
     return arg1->tlut_addr + pal_sz;
 }
 
-void prim_set_semi_trans_ft4(void *arg0, u16 arg1) {
+void prim_set_semi_trans_ft4(PrimQuadFt4 *arg0, u16 arg1) {
     if (arg1) {
-        (*(s8 *)((s8 *)(arg0) + (3))) = 2;
+        arg0->u.c.a = 2;
         return;
     }
-    (*(s8 *)((s8 *)(arg0) + (3))) = 0;
+    arg0->u.c.a = 0;
 }
 
-void prim_set_semi_trans_tile(void *arg0, u16 arg1) {
+void prim_set_semi_trans_tile(Rect46f98 *arg0, u16 arg1) {
     if (arg1) {
-        (*(s8 *)((s8 *)(arg0) + (7))) = 2;
+        arg0->a = 2;
         return;
     }
-    (*(s8 *)((s8 *)(arg0) + (7))) = 0;
+    arg0->a = 0;
 }
 
-void prim_set_semi_trans_sprt(void *arg0, u16 arg1) {
+void prim_set_semi_trans_sprt(Spr43988 *arg0, u16 arg1) {
     if (arg1) {
-        (*(s8 *)((s8 *)(arg0) + (3))) = 2;
+        arg0->tag.c.mode = 2;
         return;
     }
-    (*(s8 *)((s8 *)(arg0) + (3))) = 0;
+    arg0->tag.c.mode = 0;
 }
 
-void prim_set_semi_trans_line(void *arg0, u16 arg1) {
+void prim_set_semi_trans_line(Rect47 *arg0, u16 arg1) {
     if (arg1) {
-        (*(s8 *)((s8 *)(arg0) + (3))) = 2;
+        arg0->u.c.a = 2;
         return;
     }
-    (*(s8 *)((s8 *)(arg0) + (3))) = 0;
+    arg0->u.c.a = 0;
 }
 
-void prim_load_image_rect(void *arg0, void *arg1, u16 *arg2) {
+void prim_load_image_rect(PrimImageBuf *arg0, PrimClutRect *arg1, u16 *arg2) {
     s32 var_t0;
     s32 var_v1;
     u16 *var_a2;
@@ -1851,22 +1884,22 @@ void prim_load_image_rect(void *arg0, void *arg1, u16 *arg2) {
 
     var_a2 = arg2;
     var_t0 = 0;
-    var_a3 = (u16 *)((*(s32 *)((s8 *)(arg0) + (0x14))) + ((*(s32 *)((s8 *)(arg0) + (4))) * (*(s16 *)((s8 *)(arg1) + (2)))) + (*(s16 *)(arg1)));
-    if ((*(s16 *)((s8 *)(arg1) + (6))) > 0) {
+    var_a3 = (u16 *)(arg0->img_addr + (arg0->pitch * arg1->y) + arg1->x);
+    if (arg1->h > 0) {
         do {
             var_v1 = 0;
-            if ((*(s16 *)((s8 *)(arg1) + (4))) > 0) {
+            if (arg1->w > 0) {
                 do {
                     temp_v0 = *var_a2;
                     var_a2 += 1;
                     var_v1 += 2;
                     *var_a3 = temp_v0;
                     var_a3 += 1;
-                } while (var_v1 < (*(s16 *)((s8 *)(arg1) + (4))));
+                } while (var_v1 < arg1->w);
             }
             var_t0 += 1;
-            var_a3 = (u16 *)((unsigned char *)var_a3 + ((*(s32 *)((s8 *)(arg0) + (4))) - (*(s16 *)((s8 *)(arg1) + (4)))));
-        } while (var_t0 < (*(s16 *)((s8 *)(arg1) + (6))));
+            var_a3 = (u16 *)((unsigned char *)var_a3 + (arg0->pitch - arg1->w));
+        } while (var_t0 < arg1->h);
     }
 }
 
@@ -1883,7 +1916,7 @@ void prim_load_clut_rect_swap(PrimClutDst *arg0, PrimClutRect *arg1, s16 *arg2) 
     }
 }
 
-void prim_move_image_rect(void *arg0, void *arg1, u16 arg2, u16 arg3) {
+void prim_move_image_rect(PrimImageBuf *arg0, PrimClutRect *arg1, u16 arg2, u16 arg3) {
     s32 temp_v0;
     s32 temp_v1;
     s32 temp_v1_2;
@@ -1893,27 +1926,27 @@ void prim_move_image_rect(void *arg0, void *arg1, u16 arg2, u16 arg3) {
     u16 *var_a3;
     u16 temp_v0_2;
 
-    temp_v1 = (*(s32 *)((s8 *)(arg0) + (4)));
+    temp_v1 = arg0->pitch;
     var_t0 = 0;
-    temp_v0 = (*(s32 *)((s8 *)(arg0) + (0x14)));
+    temp_v0 = arg0->img_addr;
     var_a3 = temp_v0 + (temp_v1 * arg3) + arg2;
-    var_a2 = temp_v0 + (temp_v1 * (*(s16 *)((s8 *)(arg1) + (2)))) + (*(s16 *)(arg1));
-    if ((*(s16 *)((s8 *)(arg1) + (6))) > 0) {
+    var_a2 = temp_v0 + (temp_v1 * arg1->y) + arg1->x;
+    if (arg1->h > 0) {
         do {
             var_v1 = 0;
-            if ((*(s16 *)((s8 *)(arg1) + (4))) > 0) {
+            if (arg1->w > 0) {
                 do {
                     temp_v0_2 = *var_a2;
                     var_a2 += 1;
                     var_v1 += 2;
                     *var_a3 = temp_v0_2;
                     var_a3 += 1;
-                } while (var_v1 < (*(s16 *)((s8 *)(arg1) + (4))));
+                } while (var_v1 < arg1->w);
             }
             var_t0 += 1;
-            temp_v1_2 = (*(s32 *)((s8 *)(arg0) + (4))) - (*(s16 *)((s8 *)(arg1) + (4)));
+            temp_v1_2 = arg0->pitch - arg1->w;
             var_a3 = (u16 *)((unsigned char *)var_a3 + temp_v1_2);
             var_a2 = (u16 *)((unsigned char *)var_a2 + temp_v1_2);
-        } while (var_t0 < (*(s16 *)((s8 *)(arg1) + (6))));
+        } while (var_t0 < arg1->h);
     }
 }

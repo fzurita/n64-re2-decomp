@@ -25,7 +25,9 @@ PATTERNS = {
     "undefined_types": re.compile(r"\bundefined[0-9]*\b"),
     "pad_field_access": re.compile(r"(?:->|\.)pad_[0-9a-fA-F]+\b"),
     "goto_block_n": re.compile(r"\bgoto\s+block_\d+\b"),
-    "untyped_ptr_index": re.compile(r"\*\s*\(\s*[A-Za-z_]\w*\s*\*\s*\)\s*\([^)]*\+\s*0x[0-9a-fA-F]+"),
+    "untyped_ptr_index": re.compile(
+        r"\*\s*\(\s*[A-Za-z_]\w*\s*\*+\s*\)\s*\([^;{}\n]*?\+\s*\(?\s*(?:0x[0-9a-fA-F]+|[1-9][0-9]*)\s*\)?"
+    ),
     "tbaa_field_cast": re.compile(r"\*\s*\(\s*[A-Za-z_]\w*\s*\*\s*\)\s*&\s*[A-Za-z_]\w*(?:->|\.)[A-Za-z_]\w*"),
     "midfile_externs": re.compile(r"^[ \t]+extern\s+", re.M),
 }

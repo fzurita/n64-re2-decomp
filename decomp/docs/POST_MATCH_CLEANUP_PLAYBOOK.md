@@ -82,12 +82,13 @@ Goal: **`0` unnamed functions (`100.00%`)**, **`0` anonymous TU files**, **`0` `
 
 Goal: Drive **every single `decomp_audit.py` and `naming_status.py` metric to `0`** across all TUs (parallelized across disjoint TU batches using `verify_tu_edit.py --scratch-dir <worker_dir>` so workers never collide!).
 
-- **Wave 3A — Raw Pointer-Offset Casts, TBAA Casts, Pad Accesses, & `m2c` Gotos**:
-  - Replace all `*(T *)((u8 *)p + 0xNN)` raw pointer-offset casts with typed struct fields.
+- **Wave 3A — Raw Pointer-Offset Casts (Disguised Structs), TBAA Casts, Pad Accesses, & `m2c` Gotos**:
+  - Replace **all** raw byte-offset casts — including unparenthesized `*(T *)((u8 *)p + 0xNN)`, parenthesized `(*(T *)((s8 *)(p) + (0xNN)))`, decimal `*(T *)((u8 *)p + 4)`, and address-of offsets `(s8 *)(p) + (0xNN)` — with proper typed struct definitions and member accesses (`s->field`, `&s->field`).
+  - **Auditor pitfall**: Ensure `decomp_audit.py`'s `untyped_ptr_index` regex matches optional parentheses around the pointer and offset as well as decimal offsets (`r"\*\s*\(\s*[A-Za-z_]\w*\s*\*+\s*\)\s*\([^;{}\n]*?\+\s*\(?\s*(?:0x[0-9a-fA-F]+|[1-9][0-9]*)\s*\)?"`), otherwise `m2c`'s parenthesized casts slip past Wave 3A.
   - Eliminate all TBAA field casts (`*(T *)&s->field`), `pad_*` field accesses, and `goto block_N` / generic `label_*` labels.
 - **Wave 3B — Struct Typedefs & Offset-Named Fields**:
   - Eliminate all `Unk*`, `S_80*`, `Obj*`, `Arg*`, `Ctx*`, `_uN`, and address-suffixed typedefs (`0 unk_td`, `0 generic_typedef_aliases`, `0 addr_names`).
-  - Rename all `unk*`, `f_0x*`, `fNN` offset-named struct fields to meaningful field names (`0 unk_fields`).
+  - Rename all `unk*`, `f_0x*`, `fNN`, and short 1-digit `f0`..`f9`/`fA`..`fF` offset-named struct fields to meaningful field names (`0 unk_fields`). Tighten `UNK_FIELD_RE` to catch short `f0..f9`/`fA..fF` while excluding `f32`/`f64` and real English words (e.g. `faded`).
   - Consolidate shared engine/game structs (e.g. `GameState`, `Actor`, `EnemyWork`, `MATRIX`, `SVECTOR`, `VECTOR`) into canonical headers under `decomp/include/`.
 - **Wave 3C — Named Enums & Constants**:
   - Create canonical game enum/constant headers (e.g. `decomp/include/re2_enums.h`: enemy IDs, weapon IDs, item IDs, room/stage IDs, SCD opcodes, ESP commands, menu/AI state enums).
@@ -98,6 +99,8 @@ Goal: Drive **every single `decomp_audit.py` and `naming_status.py` metric to `0
   - Replace all raw inline function-pointer casts `((ret (*)(...))addr)(...)` with typed typedefs / call macros.
   - **Rename ALL unnamed function parameters (`arg0`, `arg1`, ...), ALL `m2c` local variables (`temp_*`, `var_*`, `sp*`, `phi_*`), and ALL generic labels (`block_*`, `label_*`)** to clean, readable C names (`0 m2c_locals`).
   - Format code cleanly: one statement per line, closing braces on their own lines, consistent bracing.
+- **Wave 3E — Magic Number Elimination**:
+  - Replace non-trivial raw numeric constants in assignments, comparisons, bitmasks, buffer sizes, fixed-point angle/scale units (`0x1000`, `0x800`, `0x400`, `4096`), screen dimensions (`320`, `240`), N64 hardware/controller bitmasks, and weapon/enemy/item/routine/state IDs with semantic `#define` / `enum` constants (in shared headers or TU-local enums/defines), preserving `dw=0` across every TU.
 
 ---
 

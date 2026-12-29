@@ -2,6 +2,11 @@
 #include "types.h"
 
 typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} VECTOR;
+typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
@@ -12,6 +17,23 @@ typedef struct {
     s16 pad;
     s32 t[3];
 } MATRIX;
+typedef struct {
+    s16 r0[3];
+    u16 r1[3];
+    s16 r2[3];
+    s16 pad;
+    s32 tx;
+    s16 ty_hi;
+    u16 ty_lo;
+    s32 tz;
+} GteMatrixN64Src;
+typedef struct {
+    s32 int_part[8];
+    s32 frac_part[8];
+} N64FixedMtx;
+typedef struct {
+    u16 m[3][3];
+} GteMatrixU16;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -80,19 +102,19 @@ s32 gte_ratan2(s32 arg0, s32 arg1) {
     return (s32) (fmath_atan2f((f32) arg0 * 0.00024414062f, (f32) arg1 * 0.00024414062f) * 651.8986f);
 }
 
-s32 gte_vec_normalize(s32 arg0, s32 arg1) {
+s32 gte_vec_normalize(VECTOR *arg0, VECTOR *arg1) {
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v0_3;
     s32 temp_v0_4;
 
-    temp_v0_2 = (*(s32 *)(arg0));
-    temp_v0_3 = (*(s32 *)((s8 *)(arg0) + (4)));
-    temp_v0_4 = (*(s32 *)((s8 *)(arg0) + (8)));
+    temp_v0_2 = arg0->vx;
+    temp_v0_3 = arg0->vy;
+    temp_v0_4 = arg0->vz;
     temp_v0 = gte_sqrt_u32((temp_v0_2 * temp_v0_2) + (temp_v0_3 * temp_v0_3) + (temp_v0_4 * temp_v0_4));
-    (*(s32 *)(arg1)) = (s32) ((s32) ((*(s32 *)(arg0)) << 0xC) / temp_v0);
-    (*(s32 *)((s8 *)(arg1) + (4))) = (s32) ((s32) ((*(s32 *)((s8 *)(arg0) + (4))) << 0xC) / temp_v0);
-    (*(s32 *)((s8 *)(arg1) + (8))) = (s32) ((s32) ((*(s32 *)((s8 *)(arg0) + (8))) << 0xC) / temp_v0);
+    arg1->vx = (s32) ((s32) (arg0->vx << 0xC) / temp_v0);
+    arg1->vy = (s32) ((s32) (arg0->vy << 0xC) / temp_v0);
+    arg1->vz = (s32) ((s32) (arg0->vz << 0xC) / temp_v0);
     return temp_v0;
 }
 
@@ -120,10 +142,10 @@ s32 gte_sqrt_q12(s32 arg0) {
     return (s32) (temp_f20 * fmath_rsqrtf(temp_f20) * 4096.0f);
 }
 
-void gte_vec_cross(void *arg0, void *arg1, void *arg2) {
-    (*(s32 *)(arg2)) = (s32) (((*(s32 *)((s8 *)(arg0) + (4))) * (*(s32 *)((s8 *)(arg1) + (8)))) - ((*(s32 *)((s8 *)(arg0) + (8))) * (*(s32 *)((s8 *)(arg1) + (4)))));
-    (*(s32 *)((s8 *)(arg2) + (4))) = (s32) (((*(s32 *)((s8 *)(arg0) + (8))) * (*(s32 *)(arg1))) - ((*(s32 *)(arg0)) * (*(s32 *)((s8 *)(arg1) + (8)))));
-    (*(s32 *)((s8 *)(arg2) + (8))) = (s32) (((*(s32 *)(arg0)) * (*(s32 *)((s8 *)(arg1) + (4)))) - ((*(s32 *)((s8 *)(arg0) + (4))) * (*(s32 *)(arg1))));
+void gte_vec_cross(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2) {
+    arg2->vx = (s32) ((arg0->vy * arg1->vz) - (arg0->vz * arg1->vy));
+    arg2->vy = (s32) ((arg0->vz * arg1->vx) - (arg0->vx * arg1->vz));
+    arg2->vz = (s32) ((arg0->vx * arg1->vy) - (arg0->vy * arg1->vx));
 }
 
 s32 gte_mtx_mul_inplace(s32 arg0, s32 arg1) {
@@ -134,20 +156,20 @@ s32 gte_mtx_mul_inplace(s32 arg0, s32 arg1) {
     return arg1;
 }
 
-void gte_mtx_scale(void *arg0, void *arg1) {
-    (*(s16 *)(arg0)) = (s16) ((s32) ((*(s16 *)(arg0)) * (*(s32 *)(arg1))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (6))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (6))) * (*(s32 *)(arg1))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (0xC))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (0xC))) * (*(s32 *)(arg1))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (2))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (2))) * (*(s32 *)((s8 *)(arg1) + (4)))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (8))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (8))) * (*(s32 *)((s8 *)(arg1) + (4)))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (0xE))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (0xE))) * (*(s32 *)((s8 *)(arg1) + (4)))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (4))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (4))) * (*(s32 *)((s8 *)(arg1) + (8)))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (0xA))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (0xA))) * (*(s32 *)((s8 *)(arg1) + (8)))) >> 0xC);
-    (*(s16 *)((s8 *)(arg0) + (0x10))) = (s16) ((s32) ((*(s16 *)((s8 *)(arg0) + (0x10))) * (*(s32 *)((s8 *)(arg1) + (8)))) >> 0xC);
+void gte_mtx_scale(MATRIX *arg0, VECTOR *arg1) {
+    arg0->m[0][0] = (s16) ((s32) (arg0->m[0][0] * arg1->vx) >> 0xC);
+    arg0->m[1][0] = (s16) ((s32) (arg0->m[1][0] * arg1->vx) >> 0xC);
+    arg0->m[2][0] = (s16) ((s32) (arg0->m[2][0] * arg1->vx) >> 0xC);
+    arg0->m[0][1] = (s16) ((s32) (arg0->m[0][1] * arg1->vy) >> 0xC);
+    arg0->m[1][1] = (s16) ((s32) (arg0->m[1][1] * arg1->vy) >> 0xC);
+    arg0->m[2][1] = (s16) ((s32) (arg0->m[2][1] * arg1->vy) >> 0xC);
+    arg0->m[0][2] = (s16) ((s32) (arg0->m[0][2] * arg1->vz) >> 0xC);
+    arg0->m[1][2] = (s16) ((s32) (arg0->m[1][2] * arg1->vz) >> 0xC);
+    arg0->m[2][2] = (s16) ((s32) (arg0->m[2][2] * arg1->vz) >> 0xC);
 }
 
-s32 gte_mtx_get_trans_ptr(s32 arg0) {
-    return arg0 + 0x14;
+s32 *gte_mtx_get_trans_ptr(MATRIX *arg0) {
+    return arg0->t;
 }
 
 f32 gte_sin_f32(s32 arg0) {
@@ -210,25 +232,25 @@ void gte_rot_matrix_zyx(RotAngleVec *r, MATRIX3 *m) {
     m->m[2][2] = (sx * sy) >> 12;
 }
 
-void gte_mtx_to_n64_mtx(void *arg0, void *arg1) {
+void gte_mtx_to_n64_mtx(GteMatrixN64Src *arg0, N64FixedMtx *arg1) {
     s32 t;
-    (*(s32 *)(arg1)) = (s32) ((((*(s16 *)(arg0)) * 0x10) & 0xFFFF0000) | (((s32) ((*(u16 *)((s8 *)(arg0) + (6))) << 0x10) >> 0x1C) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (0x20))) = (s32) ((((*(s16 *)(arg0)) << 0x14) & 0xFFFF0000) | (((s16) (*(u16 *)((s8 *)(arg0) + (6))) * 0x10) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (4))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0xC))) * 0x10) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (0x24))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0xC))) << 0x14) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (8))) = (s32) ((((*(s16 *)((s8 *)(arg0) + (2))) * 0x10) & 0xFFFF0000) | (((s32) ((*(u16 *)((s8 *)(arg0) + (8))) << 0x10) >> 0x1C) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (0x28))) = (s32) ((((*(s16 *)((s8 *)(arg0) + (2))) << 0x14) & 0xFFFF0000) | (((s16) (*(u16 *)((s8 *)(arg0) + (8))) * 0x10) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (0xC))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0xE))) * 0x10) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (0x2C))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0xE))) << 0x14) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (0x10))) = (s32) ((((*(s16 *)((s8 *)(arg0) + (4))) * 0x10) & 0xFFFF0000) | (((s32) ((*(u16 *)((s8 *)(arg0) + (0xA))) << 0x10) >> 0x1C) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (0x30))) = (s32) ((((*(s16 *)((s8 *)(arg0) + (4))) << 0x14) & 0xFFFF0000) | (((s16) (*(u16 *)((s8 *)(arg0) + (0xA))) * 0x10) & 0xFFFF));
-    (*(s32 *)((s8 *)(arg1) + (0x14))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0x10))) * 0x10) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (0x34))) = (s32) (((*(s16 *)((s8 *)(arg0) + (0x10))) << 0x14) & 0xFFFF0000);
-    (*(s32 *)((s8 *)(arg1) + (0x18))) = (s32) ((((*(s32 *)((s8 *)(arg0) + (0x14))) << 0x10) & 0xFFFF0000) | (*(u16 *)((s8 *)(arg0) + (0x1A))));
-    (*(s32 *)((s8 *)(arg1) + (0x38))) = 0;
-    t = (*(s32 *)((s8 *)(arg0) + (0x1C)));
-    (*(s32 *)((s8 *)(arg1) + (0x3C))) = 0;
-    (*(s32 *)((s8 *)(arg1) + (0x1C))) = (s32) (((t << 0x10) & 0xFFFF0000) + 1);
+    arg1->int_part[0] = (s32) (((arg0->r0[0] * 0x10) & 0xFFFF0000) | (((s32) (arg0->r1[0] << 0x10) >> 0x1C) & 0xFFFF));
+    arg1->frac_part[0] = (s32) (((arg0->r0[0] << 0x14) & 0xFFFF0000) | (((s16) arg0->r1[0] * 0x10) & 0xFFFF));
+    arg1->int_part[1] = (s32) ((arg0->r2[0] * 0x10) & 0xFFFF0000);
+    arg1->frac_part[1] = (s32) ((arg0->r2[0] << 0x14) & 0xFFFF0000);
+    arg1->int_part[2] = (s32) (((arg0->r0[1] * 0x10) & 0xFFFF0000) | (((s32) (arg0->r1[1] << 0x10) >> 0x1C) & 0xFFFF));
+    arg1->frac_part[2] = (s32) (((arg0->r0[1] << 0x14) & 0xFFFF0000) | (((s16) arg0->r1[1] * 0x10) & 0xFFFF));
+    arg1->int_part[3] = (s32) ((arg0->r2[1] * 0x10) & 0xFFFF0000);
+    arg1->frac_part[3] = (s32) ((arg0->r2[1] << 0x14) & 0xFFFF0000);
+    arg1->int_part[4] = (s32) (((arg0->r0[2] * 0x10) & 0xFFFF0000) | (((s32) (arg0->r1[2] << 0x10) >> 0x1C) & 0xFFFF));
+    arg1->frac_part[4] = (s32) (((arg0->r0[2] << 0x14) & 0xFFFF0000) | (((s16) arg0->r1[2] * 0x10) & 0xFFFF));
+    arg1->int_part[5] = (s32) ((arg0->r2[2] * 0x10) & 0xFFFF0000);
+    arg1->frac_part[5] = (s32) ((arg0->r2[2] << 0x14) & 0xFFFF0000);
+    arg1->int_part[6] = (s32) (((arg0->tx << 0x10) & 0xFFFF0000) | arg0->ty_lo);
+    arg1->frac_part[6] = 0;
+    t = arg0->tz;
+    arg1->frac_part[7] = 0;
+    arg1->int_part[7] = (s32) (((t << 0x10) & 0xFFFF0000) + 1);
 }
 
 void gte_rot_matrix_x(s32 arg0, s16 *m) {
@@ -282,16 +304,16 @@ void gte_rot_matrix_z(s32 arg0, MATRIX *arg1) {
     arg1->m[1][2] = (a * s + arg1->m[1][2] * c) >> 12;
 }
 
-void gte_mtx_transpose(void *arg0, void *arg1) {
-    (*(u16 *)(arg1)) = (u16) (*(u16 *)(arg0));
-    (*(u16 *)((s8 *)(arg1) + (2))) = (u16) (*(u16 *)((s8 *)(arg0) + (6)));
-    (*(u16 *)((s8 *)(arg1) + (4))) = (u16) (*(u16 *)((s8 *)(arg0) + (0xC)));
-    (*(u16 *)((s8 *)(arg1) + (6))) = (u16) (*(u16 *)((s8 *)(arg0) + (2)));
-    (*(u16 *)((s8 *)(arg1) + (8))) = (u16) (*(u16 *)((s8 *)(arg0) + (8)));
-    (*(u16 *)((s8 *)(arg1) + (0xA))) = (u16) (*(u16 *)((s8 *)(arg0) + (0xE)));
-    (*(u16 *)((s8 *)(arg1) + (0xC))) = (u16) (*(u16 *)((s8 *)(arg0) + (4)));
-    (*(u16 *)((s8 *)(arg1) + (0xE))) = (u16) (*(u16 *)((s8 *)(arg0) + (0xA)));
-    (*(u16 *)((s8 *)(arg1) + (0x10))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x10)));
+void gte_mtx_transpose(GteMatrixU16 *arg0, GteMatrixU16 *arg1) {
+    arg1->m[0][0] = arg0->m[0][0];
+    arg1->m[0][1] = arg0->m[1][0];
+    arg1->m[0][2] = arg0->m[2][0];
+    arg1->m[1][0] = arg0->m[0][1];
+    arg1->m[1][1] = arg0->m[1][1];
+    arg1->m[1][2] = arg0->m[2][1];
+    arg1->m[2][0] = arg0->m[0][2];
+    arg1->m[2][1] = arg0->m[1][2];
+    arg1->m[2][2] = arg0->m[2][2];
 }
 
 void gte_mtx_orthonormalize_x(s16 *arg0, s16 *arg1) {

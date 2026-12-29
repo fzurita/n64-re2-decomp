@@ -139,6 +139,20 @@ typedef struct {
     } s18000;
 } GAdultSwipeGameState;
 typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} GAdultSpitVec;
+typedef struct {
+    u8 pad00[0x38];
+    u8 world_mat[0x14];
+    s32 world_x;
+    s32 world_y;
+    s32 world_z;
+    u8 pad58[0x120];
+} GAdultSpitPart;
+typedef struct {
     u8 pad00[4];
     union {
         s32 w;
@@ -168,7 +182,7 @@ typedef struct {
     s32 grapple_data_a;
     s32 grapple_data_b;
     u8 pad22C[8];
-    u8 *parts;
+    GAdultSpitPart *parts;
     u8 pad238[0x24];
     u8 ik_flg;
     u8 pad25D[0x2F];
@@ -181,20 +195,6 @@ typedef struct {
     u8 pad2BD[1];
     s8 damage_stage;
 } GAdultSwipeActor;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} GAdultSpitVec;
-typedef struct {
-    u8 pad00[0x38];
-    u8 world_mat[0x14];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 pad58[0x120];
-} GAdultSpitPart;
 typedef struct {
     u32 be_flg;
     union {
@@ -287,7 +287,7 @@ typedef struct {
     u8 pad0[0x66];
     s16 cdir_y;
     u8 pad68[0x1CC];
-    u8 *parts;
+    GAdultSpitPart *parts;
 } GAdultEmbryoActor;
 typedef struct {
     s16 vx;
@@ -441,7 +441,15 @@ typedef struct {
     u8 pad8[0x5E];
     u16 cdir_y;
     u8 pad68[0x180];
-    s32 anim_state;
+    union {
+        s32 w;
+        struct {
+            u8 anim_id;
+            u8 frame;
+            u8 flags;
+            u8 mode;
+        } b;
+    } anim_state;
     u8 pad1EC[8];
     s16 ai_timer;
     u8 pad1F6[0x3E];
@@ -472,7 +480,15 @@ typedef struct {
 } GAdultStunGameState;
 typedef struct {
     u8 pad0[4];
-    s32 routine_word;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 substep;
+        } bytes;
+    } routine;
     u8 pad8[0x1D8];
     s16 move_spd;
     u8 pad1E2[2];
@@ -497,8 +513,15 @@ extern s8 g_g_adult_eye_uv_target_x;
 extern s8 g_g_adult_eye_uv_target_y;
 extern s8 g_g_adult_eye_uv_x;
 extern s8 g_g_adult_eye_uv_y;
-extern s16 g_g_adult_eye_uv_vel_x;
-extern s16 g_g_adult_eye_uv_vel_y;
+typedef union {
+    s16 val;
+    struct {
+        s8 hi;
+        s8 lo;
+    } bytes;
+} GAdultEyeUvVel;
+extern GAdultEyeUvVel g_g_adult_eye_uv_vel_x;
+extern GAdultEyeUvVel g_g_adult_eye_uv_vel_y;
 typedef s32 (*GAdultNoArgFn)(void);
 typedef s32 (*GAdultThinkFn)(void *);
 typedef s32 (*GAdultExecFn)(void *, s32, s32);
@@ -767,7 +790,9 @@ typedef struct {
     u8 pad254[8];
     u8 col_flags;
     s8 sound_bank;
-    u8 pad25E[6];
+    s16 ground_y;
+    s16 route_target_x;
+    s16 route_target_z;
     s16 hit_off_x;
     u8 pad266[2];
     s16 hit_off_y;
@@ -783,7 +808,9 @@ typedef struct {
     s32 col_cyl_count;
     u8 pad288[2];
     s16 col_radius;
-    u8 pad28C[0x18];
+    u8 pad28C[0x0C];
+    s32 saved_state;
+    u8 pad29C[0x08];
     void *render_cb;
     u8 pad2A8[0x0C];
     union {
@@ -821,8 +848,8 @@ void g_adult_update_blood_spray(GAdultDeathActor *arg0);
 void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2);
 void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1);
 void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2);
-void g_adult_player_grab_update(void *arg0);
-void g_adult_player_death_update(void *arg0);
+void g_adult_player_grab_update(GAdultWork *arg0);
+void g_adult_player_death_update(GAdultWork *arg0);
 void g_adult_update_eyeball_uv(s32 arg0, s32 arg1);
 
 extern u8 g_game_state[];
@@ -974,8 +1001,8 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
     arg0->fire_fx_timer.s = 0;
     g_g_adult_eye_uv_x = 0;
     g_g_adult_eye_uv_y = 0;
-    g_g_adult_eye_uv_vel_x = 0;
-    g_g_adult_eye_uv_vel_y = 0;
+    g_g_adult_eye_uv_vel_x.val = 0;
+    g_g_adult_eye_uv_vel_y.val = 0;
     g_g_adult_eye_uv_acc_x = 0;
     g_g_adult_eye_uv_acc_y = 0;
     g_g_adult_eye_uv_target_x = 0;
@@ -1172,25 +1199,25 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
     arg0->col_flags |= 2;
 }
 
-void g_adult_move(void *arg0, s32 arg1, s32 arg2) {
-    ((GAdultNoArgFn *)k_g_adult_move_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F]();
+void g_adult_move(GAdultWork *arg0, s32 arg1, s32 arg2) {
+    ((GAdultNoArgFn *)k_g_adult_move_mode_tbl)[arg0->status_flags.u & 0x3F]();
 }
 
-void g_adult_move_normal(void *arg0, s32 arg1, s32 arg2) {
-    k_g_adult_move_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    k_g_adult_move_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+void g_adult_move_normal(GAdultWork *arg0, s32 arg1, s32 arg2) {
+    k_g_adult_move_think_tbl[arg0->state.bytes.sub.u](arg0);
+    k_g_adult_move_exec_tbl[arg0->state.bytes.sub.u](arg0, arg1, arg2);
 }
 
-void g_adult_move_alt(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_move_alt(GAdultWork *arg0, s32 arg1, s32 arg2) {
 
-    ((GAdultReact1Fn *)k_g_adult_damage_react_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ((GAdultState3Fn *)(k_g_adult_move_mode_tbl + 0x58))[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    ((GAdultReact1Fn *)k_g_adult_damage_react_tbl)[arg0->state.bytes.sub.u](arg0);
+    ((GAdultState3Fn *)(k_g_adult_move_mode_tbl + 0x58))[arg0->state.bytes.sub.u](arg0, arg1, arg2);
 }
 
-void g_adult_idle_think(void *arg0) {
+void g_adult_idle_think(GAdultWork *arg0) {
     actor_calc_turn_step_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, 0x400);
     actor_calc_turn_step_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, 0x320);
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+    arg0->state.word = 0x01010000;
 }
 
 enum GAdultAnimStep {
@@ -1270,15 +1297,15 @@ enum GAdultPlayerSlamStep {
     G_ADULT_PL_SLAM_RECOVER    = 4
 };
 
-void g_adult_idle_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_idle_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((actor_rand_u8() & 0x1F) << 0x10) + 0x3F00);
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
+        arg0->anim_cmd.word = (s32) (((actor_rand_u8() & 0x1F) << 0x10) + 0x3F00);
+        arg0->state.bytes.step = 1U;
+        arg0->col_flags = (u8) (arg0->col_flags & 0xFD);
 
     case G_ADULT_ANIM_STEP:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
@@ -1321,23 +1348,23 @@ void g_adult_walk_think(GAdultMoveActor *arg0) {
     }
 }
 
-void g_adult_walk_exec(void *arg0, s32 arg1, s32 arg2) {
-    switch (*(u8 *)((u8 *)arg0 + 6)) {
+void g_adult_walk_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->state.bytes.step) {
     case G_ADULT_ANIM_INIT:
-        *(s32 *)((u8 *)arg0 + 0x1E8) = 0x01003F00;
-        *(u8 *)((u8 *)arg0 + 6) = 1;
-        *(u8 *)((u8 *)arg0 + 0x25C) &= 0xFD;
+        arg0->anim_cmd.word = 0x01003F00;
+        arg0->state.bytes.step = 1;
+        arg0->col_flags &= 0xFD;
     case G_ADULT_ANIM_STEP:
-        if (*(s16 *)((u8 *)arg0 + 0x1E0) >= 0x10) {
-            actor_turn_toward_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), 8);
+        if (arg0->vel_x >= 0x10) {
+            actor_turn_toward_xz(arg0, arg0->route_target_x, arg0->route_target_z, 8);
         }
-        if (*(s16 *)((u8 *)arg0 + 0x1E0) >= 0xB) {
-            actor_turn_toward_xz(arg0, *(s16 *)((u8 *)arg0 + 0x260), *(s16 *)((u8 *)arg0 + 0x262), 8);
+        if (arg0->vel_x >= 0xB) {
+            actor_turn_toward_xz(arg0, arg0->route_target_x, arg0->route_target_z, 8);
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
-        if (geom2d_point_in_quad((u8 *)arg0 + 0x28, ((GAdultWalkGameState *)g_game_state)->room_work_ptr) == 0) {
-            *(s16 *)((u8 *)arg0 + 0x1E0) += 0x32;
+        if (geom2d_point_in_quad(&arg0->pos_x, ((GAdultWalkGameState *)g_game_state)->room_work_ptr) == 0) {
+            arg0->vel_x += 0x32;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
@@ -1348,33 +1375,33 @@ void g_adult_turn_around_think(void) {
 
 }
 
-void g_adult_turn_around_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_turn_around_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    if ((*(s8 *)((s8 *)(arg0) + (0x2BE))) < 3) {
-        (*(s8 *)((s8 *)(arg0) + (0x2BE))) = (s8) ((u8) (*(s8 *)((s8 *)(arg0) + (0x2BE))) | 0x82);
+    if (arg0->flinch_timer.s < 3) {
+        arg0->flinch_timer.s = (s8) ((u8) arg0->flinch_timer.s | 0x82);
     }
-    if ((*(s8 *)((s8 *)(arg0) + (0x2BC))) < 2) {
-        (*(s8 *)((s8 *)(arg0) + (0x2BC))) = 1;
+    if (arg0->arm_hp < 2) {
+        arg0->arm_hp = 1;
     }
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x08001F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s16 *)((s8 *)(arg0) + (0x2B6))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 2);
-        (*(u16 *)((s8 *)(arg0) + (0x2BA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2BA))) | 0x2000);
+        arg0->anim_cmd.word = 0x08001F00;
+        arg0->state.bytes.step = 1U;
+        arg0->phase_timer = 0;
+        arg0->col_flags = (u8) (arg0->col_flags | 2);
+        arg0->ai_flags = (u16) (arg0->ai_flags | 0x2000);
 
     case G_ADULT_ANIM_STEP:
         actor_turn_toward_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, -0x20);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
-            (*(u16 *)((s8 *)(arg0) + (0x66))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x66))) + 0x800);
-            (*(s8 *)((s8 *)(arg0) + (0x2B8))) = (s8) (((u32) (actor_rand_u8() & 0xFF) >> 1) + 0x78);
-            (*(s8 *)((s8 *)(arg0) + (0x2BE))) = (s8) ((u8) (*(s8 *)((s8 *)(arg0) + (0x2BE))) & 0x7F);
-            (*(u16 *)((s8 *)(arg0) + (0x2BA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2BA))) & 0xDFFF);
+            arg0->state.word = 0x01010000;
+            arg0->rot_y.u = (u16) (arg0->rot_y.u + 0x800);
+            arg0->idle_timer = (s8) (((u32) (actor_rand_u8() & 0xFF) >> 1) + 0x78);
+            arg0->flinch_timer.s = (s8) ((u8) arg0->flinch_timer.s & 0x7F);
+            arg0->ai_flags = (u16) (arg0->ai_flags & 0xDFFF);
             return;
         }
         actor_apply_local_vel_xz(arg0, 0);
@@ -1430,9 +1457,9 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
             arg0->cdir_y -= 0x200;
             if (arg0->ai_timer == 0) {
                 s32 hit = 0;
-                u8 *parts = arg0->parts;
-                if (actor_within_xz_dist(parts + 0x11EC, (s32 *)g_player_pos, 0x320) != 0 ||
-                    actor_within_xz_dist(parts + 0xEFC, (s32 *)g_player_pos, 0x3E8) != 0) {
+                GAdultSpitPart *parts = arg0->parts;
+                if (actor_within_xz_dist(&parts[12].world_x, (s32 *)g_player_pos, 0x320) != 0 ||
+                    actor_within_xz_dist(&parts[10].world_x, (s32 *)g_player_pos, 0x3E8) != 0) {
                     hit = 1;
                 }
                 if (hit != 0 && ((GAdultSwipeGameState *)g_game_state)->s18000.pl_invuln_timer == 0) {
@@ -1462,7 +1489,7 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
         if (arg0->ai_timer != 0) {
             if (arg0->aux_counter != 0) {
                 arg0->aux_counter--;
-                esp_spawn_basic(((arg0->aux_counter * 0xC8) + 0x818) | 0x10000, 0, arg0->parts + 0x11D8, 0);
+                esp_spawn_basic(((arg0->aux_counter * 0xC8) + 0x818) | 0x10000, 0, arg0->parts[12].world_mat, 0);
             }
         }
         break;
@@ -1476,20 +1503,20 @@ void g_adult_step_start_think(void) {
 
 }
 
-void g_adult_step_start_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_step_start_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02003F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) | 2);
+        arg0->anim_cmd.word = 0x02003F00;
+        arg0->state.bytes.step = 1U;
+        arg0->col_flags = (u8) (arg0->col_flags | 2);
 
     case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
+            arg0->state.word = 0x01050000;
         }
         actor_apply_local_vel_xz(arg0, 0);
         return;
@@ -1500,20 +1527,20 @@ void g_adult_step_end_think(void) {
 
 }
 
-void g_adult_step_end_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_step_end_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x03003F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
+        arg0->anim_cmd.word = 0x03003F00;
+        arg0->state.bytes.step = 1U;
+        arg0->col_flags = (u8) (arg0->col_flags & 0xFD);
 
     case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+            arg0->state.word = 0x01010000;
         }
         actor_apply_local_vel_xz(arg0, 0);
         return;
@@ -1609,21 +1636,21 @@ void g_adult_roar_think(void) {
 
 }
 
-void g_adult_roar_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_roar_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x0A003F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s8 *)((s8 *)(arg0) + (0x2B8))) = (s8) (((u32) (actor_rand_u8() & 0xFF) >> 1) + 0x78);
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xFD);
+        arg0->anim_cmd.word = 0x0A003F00;
+        arg0->state.bytes.step = 1U;
+        arg0->idle_timer = (s8) (((u32) (actor_rand_u8() & 0xFF) >> 1) + 0x78);
+        arg0->col_flags = (u8) (arg0->col_flags & 0xFD);
 
     case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+            arg0->state.word = 0x01010000;
         }
         actor_apply_local_vel_xz(arg0, 0);
         return;
@@ -2007,187 +2034,187 @@ void g_adult_backstep_think(GAdultChaseActor *arg0) {
     }
 }
 
-void g_adult_backstep_exec(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_backstep_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
     u16 temp_v0;
     u8 temp_v1;
 
-    temp_v1 = *(u8 *)((s8 *)arg0 + 6);
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        *(s32 *)((s8 *)arg0 + 0x1E8) = 0x01003F00;
-        *(u8 *)((s8 *)arg0 + 6) = 1U;
-        *(u8 *)((s8 *)arg0 + 0x25C) &= 0xFD;
-        *(u16 *)((s8 *)arg0 + 0x1F4) = (actor_rand_u8() & 0x1F) + 0x82;
-        *(s16 *)((s8 *)arg0 + 0x1E0) = 0xA;
-        *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
+        arg0->anim_cmd.word = 0x01003F00;
+        arg0->state.bytes.step = 1U;
+        arg0->col_flags &= 0xFD;
+        arg0->timer_a.u = (actor_rand_u8() & 0x1F) + 0x82;
+        arg0->vel_x = 0xA;
+        arg0->vel_z = 0;
     case G_ADULT_ANIM_STEP:
-        if (*(s16 *)((s8 *)arg0 + 0x1E0) >= 0x10) {
+        if (arg0->vel_x >= 0x10) {
             actor_turn_toward_xz(arg0, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
         }
-        if (*(s16 *)((s8 *)arg0 + 0x1E0) >= 0xB) {
+        if (arg0->vel_x >= 0xB) {
             actor_turn_toward_xz(arg0, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10040);
         actor_apply_local_vel_xz(arg0, 0x800);
-        temp_v0 = *(u16 *)((s8 *)arg0 + 0x1F4) - 1;
-        *(u16 *)((s8 *)arg0 + 0x1F4) = temp_v0;
+        temp_v0 = arg0->timer_a.u - 1;
+        arg0->timer_a.u = temp_v0;
         if ((s16)temp_v0 == -1) {
-            *(s32 *)((s8 *)arg0 + 4) = 0x01010000;
+            arg0->state.word = 0x01010000;
         }
         return;
     }
 }
 
-void g_adult_spawn_fire_fx(void *arg0) {
-    s32 temp_s2;
-    s32 temp_s2_2;
-    s32 temp_s2_3;
-    s32 temp_s2_4;
+void g_adult_spawn_fire_fx(GAdultWork *arg0) {
+    GAdultPart *temp_s2;
+    GAdultPart *temp_s2_2;
+    GAdultPart *temp_s2_3;
+    GAdultPart *temp_s2_4;
 
-    temp_s2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2 + 0x328, 0);
-    temp_s2_2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_2 + 0x38, 0);
-    temp_s2_3 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_3 + 0x790, 0);
-    temp_s2_4 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_4 + 0x17B8, 0);
+    temp_s2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, arg0->rot_y.s, temp_s2[2].world_mtx, 0);
+    temp_s2_2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, arg0->rot_y.s, temp_s2_2[0].world_mtx, 0);
+    temp_s2_3 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, arg0->rot_y.s, temp_s2_3[5].world_mtx, 0);
+    temp_s2_4 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, arg0->rot_y.s, temp_s2_4[16].world_mtx, 0);
 }
 
-void g_adult_spawn_acid_fx(void *arg0) {
-    s32 temp_s2;
-    s32 temp_s2_2;
-    s32 temp_s2_3;
-    s32 temp_s2_4;
+void g_adult_spawn_acid_fx(GAdultWork *arg0) {
+    GAdultPart *temp_s2;
+    GAdultPart *temp_s2_2;
+    GAdultPart *temp_s2_3;
+    GAdultPart *temp_s2_4;
 
-    temp_s2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2 + 0x328, 0);
-    temp_s2_2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_2 + 0x38, 0);
-    temp_s2_3 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_3 + 0x790, 0);
-    temp_s2_4 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_4 + 0x17B8, 0);
+    temp_s2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, arg0->rot_y.s, temp_s2[2].world_mtx, 0);
+    temp_s2_2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x040F0000, arg0->rot_y.s, temp_s2_2[0].world_mtx, 0);
+    temp_s2_3 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, arg0->rot_y.s, temp_s2_3[5].world_mtx, 0);
+    temp_s2_4 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, arg0->rot_y.s, temp_s2_4[16].world_mtx, 0);
 }
 
-void g_adult_spawn_grenade_fx(void *arg0) {
-    s32 temp_s2;
-    s32 temp_s2_2;
-    s32 temp_s2_3;
-    s32 temp_s2_4;
-    s32 temp_s2_5;
-    s32 temp_s2_6;
+void g_adult_spawn_grenade_fx(GAdultWork *arg0) {
+    GAdultPart *temp_s2;
+    GAdultPart *temp_s2_2;
+    GAdultPart *temp_s2_3;
+    GAdultPart *temp_s2_4;
+    GAdultPart *temp_s2_5;
+    GAdultPart *temp_s2_6;
 
-    temp_s2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2 + 0x328, 0);
-    temp_s2_2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x13E8) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_2 + 0x38, 0);
-    temp_s2_3 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_3 + 0x17B8, 0);
-    temp_s2_4 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_4 + 0x328, 0);
-    temp_s2_5 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_5 + 0x38, 0);
-    temp_s2_6 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC18) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_6 + 0x1350, 0);
+    temp_s2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, arg0->rot_y.s, temp_s2[2].world_mtx, 0);
+    temp_s2_2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x13E8) | 0x05040000, arg0->rot_y.s, temp_s2_2[0].world_mtx, 0);
+    temp_s2_3 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, arg0->rot_y.s, temp_s2_3[16].world_mtx, 0);
+    temp_s2_4 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, arg0->rot_y.s, temp_s2_4[2].world_mtx, 0);
+    temp_s2_5 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, arg0->rot_y.s, temp_s2_5[0].world_mtx, 0);
+    temp_s2_6 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC18) | 0x040F0000, arg0->rot_y.s, temp_s2_6[13].world_mtx, 0);
 }
 
-void g_adult_spawn_rocket_fx(void *arg0) {
-    s32 temp_s2;
-    s32 temp_s2_10;
-    s32 temp_s2_11;
-    s32 temp_s2_2;
-    s32 temp_s2_3;
-    s32 temp_s2_4;
-    s32 temp_s2_5;
-    s32 temp_s2_6;
-    s32 temp_s2_7;
-    s32 temp_s2_8;
-    s32 temp_s2_9;
+void g_adult_spawn_rocket_fx(GAdultWork *arg0) {
+    GAdultPart *temp_s2;
+    GAdultPart *temp_s2_10;
+    GAdultPart *temp_s2_11;
+    GAdultPart *temp_s2_2;
+    GAdultPart *temp_s2_3;
+    GAdultPart *temp_s2_4;
+    GAdultPart *temp_s2_5;
+    GAdultPart *temp_s2_6;
+    GAdultPart *temp_s2_7;
+    GAdultPart *temp_s2_8;
+    GAdultPart *temp_s2_9;
 
-    temp_s2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3328) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2 + 0x328, 0);
-    temp_s2_2 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3E58) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_2 + 0x38, 0);
-    temp_s2_3 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3328) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_3 + 0x17B8, 0);
-    temp_s2_4 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_4 + 0xEE8, 0);
-    temp_s2_5 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_5 + 0x4A0, 0);
-    temp_s2_6 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_6 + 0xD70, 0);
-    temp_s2_7 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_7 + 0x790, 0);
-    temp_s2_8 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_8 + 0x328, 0);
-    temp_s2_9 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_9 + 0x38, 0);
-    temp_s2_10 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_10 + 0x1350, 0);
-    temp_s2_11 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, (*(s16 *)((s8 *)(arg0) + (0x66))), temp_s2_11 + 0xD70, 0);
+    temp_s2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3328) | 0x05040000, arg0->rot_y.s, temp_s2[2].world_mtx, 0);
+    temp_s2_2 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3E58) | 0x05040000, arg0->rot_y.s, temp_s2_2[0].world_mtx, 0);
+    temp_s2_3 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3328) | 0x05040000, arg0->rot_y.s, temp_s2_3[16].world_mtx, 0);
+    temp_s2_4 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, arg0->rot_y.s, temp_s2_4[10].world_mtx, 0);
+    temp_s2_5 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, arg0->rot_y.s, temp_s2_5[3].world_mtx, 0);
+    temp_s2_6 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, arg0->rot_y.s, temp_s2_6[9].world_mtx, 0);
+    temp_s2_7 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, arg0->rot_y.s, temp_s2_7[5].world_mtx, 0);
+    temp_s2_8 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, arg0->rot_y.s, temp_s2_8[2].world_mtx, 0);
+    temp_s2_9 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, arg0->rot_y.s, temp_s2_9[0].world_mtx, 0);
+    temp_s2_10 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, arg0->rot_y.s, temp_s2_10[13].world_mtx, 0);
+    temp_s2_11 = arg0->parts;
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, arg0->rot_y.s, temp_s2_11[9].world_mtx, 0);
 }
 
 void g_adult_spawn_spark_fx(GAdultEmbryoActor *arg0, u8 arg1) {
     GAdultVec3s sv;
-    u8 *p3;
+    GAdultSpitPart *p3;
 
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = (s16)(0xFC98 - (actor_rand_u8() & 0xFF));
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, arg0->cdir_y, p + 0x38, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, arg0->cdir_y, p[0].world_mat, &sv);
     }
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = 0x80 - (actor_rand_u8() & 0xFF);
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, arg0->cdir_y, p + 0x38, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, arg0->cdir_y, p[0].world_mat, &sv);
     }
     p3 = arg0->parts;
     sv.x = 0x80 - (actor_rand_u8() & 0xFF);
     sv.y = (s16)(0xFC98 - (actor_rand_u8() & 0xFF));
     sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, arg0->cdir_y, p3 + 0x1B0, &sv);
+    esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, arg0->cdir_y, p3[1].world_mat, &sv);
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = 0x80 - (actor_rand_u8() & 0xFF);
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, arg0->cdir_y, p + 0x1B0, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, arg0->cdir_y, p[1].world_mat, &sv);
     }
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = 0x80 - (actor_rand_u8() & 0xFF);
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p + 0xD70, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p[9].world_mat, &sv);
     }
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = 0x80 - (actor_rand_u8() & 0xFF);
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p + 0x790, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p[5].world_mat, &sv);
     }
     {
-        u8 *p = arg0->parts;
+        GAdultSpitPart *p = arg0->parts;
         sv.x = 0x80 - (actor_rand_u8() & 0xFF);
         sv.y = 0x80 - (actor_rand_u8() & 0xFF);
         sv.z = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p + 0x4A0, &sv);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, arg0->cdir_y, p[3].world_mat, &sv);
     }
 
     if (arg1) {
         {
-            u8 *p = arg0->parts;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x17D0) | 0x040F0000, arg0->cdir_y, p + 0x328, NULL);
+            GAdultSpitPart *p = arg0->parts;
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x17D0) | 0x040F0000, arg0->cdir_y, p[2].world_mat, NULL);
         }
         p3 = arg0->parts;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x1FA0) | 0x040F0000, arg0->cdir_y, p3 + 0x38, NULL);
+        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x1FA0) | 0x040F0000, arg0->cdir_y, p3[0].world_mat, NULL);
     }
 }
 
@@ -2323,22 +2350,22 @@ void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         if (arg0->routine_word.b.b1 == 9) {
-            g_adult_spawn_grenade_fx(arg0);
+            g_adult_spawn_grenade_fx((GAdultWork *)arg0);
         }
         if (arg0->routine_word.b.b1 == 0x11) {
-            g_adult_spawn_rocket_fx(arg0);
+            g_adult_spawn_rocket_fx((GAdultWork *)arg0);
         }
         if (arg0->routine_word.b.b1 == 0xA) {
-            g_adult_spawn_fire_fx(arg0);
+            g_adult_spawn_fire_fx((GAdultWork *)arg0);
         }
         if (arg0->routine_word.b.b1 == 0xB) {
-            g_adult_spawn_acid_fx(arg0);
+            g_adult_spawn_acid_fx((GAdultWork *)arg0);
         }
         if (arg0->routine_word.b.b1 == 0xE) {
-            g_adult_spawn_spark_fx(arg0, 1);
+            g_adult_spawn_spark_fx((GAdultEmbryoActor *)arg0, 1);
         }
         if (arg0->routine_word.b.b1 == 0x10 && arg0->guard_count == 0) {
-            g_adult_spawn_fire_fx(arg0);
+            g_adult_spawn_fire_fx((GAdultWork *)arg0);
             arg0->guard_count = 0x2D;
         }
         if ((u32)(arg0->routine_word.b.b1 - 5) < 2U && arg0->acid_timer == 0) {
@@ -2348,7 +2375,7 @@ void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
         if (arg0->damage_stage != 0) {
             arg0->routine_word.w = arg0->saved_state;
             if (arg0->routine_word.b.b0 != 2) {
-                g_adult_move(arg0, arg1, arg2);
+                g_adult_move((GAdultWork *)arg0, arg1, arg2);
                 return;
             }
             if ((arg0->arm_flags & 0x1000) && arg0->flinch_accum == 0) {
@@ -2631,7 +2658,7 @@ void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->routine_word.b.b2) {
     case G_ADULT_ANIM_INIT:
         p = arg0->parts;
-        arg0->anim_state = 0x06000700;
+        arg0->anim_state.w = 0x06000700;
         arg0->routine_word.b.b2 = 1;
         arg0->ai_timer = 0;
         arg0->ik_flg &= 0xFD;
@@ -2651,7 +2678,7 @@ void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
         actor_apply_local_vel_xz(arg0, 0);
         break;
     }
-    if ((*((u8 *)arg0 + 0x1E9) & 0xF) == 0) {
+    if ((arg0->anim_state.b.frame & 0xF) == 0) {
         g_g_adult_eye_uv_target_x = 3 - (actor_rand_u8() & 0xFF) % 6U;
         g_g_adult_eye_uv_target_y = 15 - (actor_rand_u8() & 0xFF) % 30U;
     }
@@ -2716,10 +2743,10 @@ void g_adult_damage_flinch_heavy(GAdultWork *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void g_adult_die(void *arg0, s32 arg1, s32 arg2) {
-    if ((*(u16 *)((s8 *)(arg0) + (0x2BA))) & 0x2000) {
-        (*(s16 *)((s8 *)(arg0) + (0x1F2))) = 0;
-        (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x298)));
+void g_adult_die(GAdultWork *arg0, s32 arg1, s32 arg2) {
+    if (arg0->ai_flags & 0x2000) {
+        arg0->hp = 0;
+        arg0->state.word = arg0->saved_state;
         g_adult_move(arg0, arg1, arg2);
         return;
     }
@@ -2965,8 +2992,8 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void g_adult_event(void *arg0) {
-    k_g_adult_event_grab_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void g_adult_event(GAdultWork *arg0) {
+    k_g_adult_event_grab_tbl[arg0->state.bytes.sub.u]();
 }
 
 void g_adult_stub_a(void) {
@@ -2977,34 +3004,34 @@ void g_adult_stub_b(void) {
 
 }
 
-void g_adult_player_grab_update(void *arg0) {
-    k_g_adult_event_grab_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void g_adult_player_grab_update(GAdultWork *arg0) {
+    k_g_adult_event_grab_tbl[arg0->state.bytes.sub.u]();
 }
 
-void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
+void g_adult_player_hit_knockback(GAdultWork *arg0, s32 arg1, s32 arg2) {
 
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.bytes.step;
     switch (temp_v1) {
     case G_ADULT_ANIM_INIT:
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (5))) << 0x18) + 0x300);
+        arg0->state.bytes.step = 1U;
+        arg0->anim_cmd.word = (s32) ((arg0->state.bytes.sub.u << 0x18) + 0x300);
         ((GAdultStunGameState *)g_game_state)->status_flg |= 0x40;
-        (*(s8 *)((s8 *)(arg0) + (0x25C))) = 1;
-        (*(u8 *)((s8 *)(arg0) + (0x26F))) |= 0x80;
-        if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
-            sndmgr_queue_sfx_3d(0x04000001, (unsigned char *)(arg0) + 0x28);
+        arg0->col_flags = 1;
+        arg0->invuln_timer.u |= 0x80;
+        if (arg0->state.bytes.sub.u == 0) {
+            sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
         } else {
-            sndmgr_queue_sfx_3d(0x04010001, (unsigned char *)(arg0) + 0x28);
+            sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
         }
 
     case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-            (*(s8 *)((s8 *)(arg0) + (0x25C))) = 0;
-            (*(u8 *)((s8 *)(arg0) + (0x26F))) &= 0x7F;
+            arg0->state.word = 0x01000000;
+            arg0->col_flags = 0;
+            arg0->invuln_timer.u &= 0x7F;
             ((GAdultStunGameState *)g_game_state)->status_flg &= ~0x40;
         }
         actor_apply_local_vel_xz(arg0, 0);
@@ -3013,17 +3040,17 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
-    switch (*((u8 *)arg0 + 6)) {
+    switch (arg0->routine.bytes.step) {
     case G_ADULT_PL_SLAM_INIT:
         arg0->anim_state = 0x01060300;
-        *((u8 *)arg0 + 6) = 1;
+        arg0->routine.bytes.step = 1;
         arg0->move_spd = 800;
         arg0->vel_z = 0;
         ((GAdultEndGameState *)g_game_state)->status_flg |= 0x40;
         arg0->ik_flg = 1;
         arg0->invuln_timer |= 0x80;
     case G_ADULT_PL_SLAM_SLIDE_FAST:
-        *((u8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->routine.bytes.step += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_spd -= 150;
         if (arg0->move_spd < 300) {
             arg0->move_spd = 300;
@@ -3031,16 +3058,16 @@ void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
         break;
     case G_ADULT_PL_SLAM_LAND_INIT:
         arg0->anim_state = 0x02000300;
-        *((u8 *)arg0 + 6) = 3;
+        arg0->routine.bytes.step = 3;
     case G_ADULT_PL_SLAM_SLIDE_SLOW:
-        *((u8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->routine.bytes.step += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         arg0->move_spd -= 20;
         if (arg0->move_spd < 0) {
             arg0->move_spd = 0;
         }
         break;
     case G_ADULT_PL_SLAM_RECOVER:
-        arg0->routine_word = 0x01000000;
+        arg0->routine.word = 0x01000000;
         arg0->ik_flg = 1;
         arg0->invuln_timer &= 0x7F;
         ((GAdultEndGameState *)g_game_state)->status_flg &= ~0x40;
@@ -3049,8 +3076,8 @@ void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
     actor_apply_local_vel_xz(arg0, 0x800);
 }
 
-void g_adult_player_death_update(void *arg0) {
-    k_g_adult_pl_death_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void g_adult_player_death_update(GAdultWork *arg0) {
+    k_g_adult_pl_death_tbl[arg0->state.bytes.sub.u]();
 }
 
 void g_adult_update_eyeball_uv(s32 arg0, s32 arg1) {
@@ -3075,39 +3102,39 @@ void g_adult_update_eyeball_uv(s32 arg0, s32 arg1) {
         g_g_adult_eye_uv_acc_y = 1;
     }
     if (-g_g_adult_eye_uv_acc_x == old_x) {
-        g_g_adult_eye_uv_vel_x = (g_g_adult_eye_uv_vel_x * 2) / 3;
+        g_g_adult_eye_uv_vel_x.val = (g_g_adult_eye_uv_vel_x.val * 2) / 3;
     }
     if (-g_g_adult_eye_uv_acc_y == old_y) {
-        g_g_adult_eye_uv_vel_y = (g_g_adult_eye_uv_vel_y * 2) / 3;
+        g_g_adult_eye_uv_vel_y.val = (g_g_adult_eye_uv_vel_y.val * 2) / 3;
     }
     if (g_g_adult_eye_uv_x == g_g_adult_eye_uv_target_x) {
-        v = g_g_adult_eye_uv_vel_x;
+        v = g_g_adult_eye_uv_vel_x.val;
         if (v < 0) {
             v = -v;
         }
         if (v < 3) {
             g_g_adult_eye_uv_x = g_g_adult_eye_uv_target_x;
             g_g_adult_eye_uv_acc_x = 0;
-            g_g_adult_eye_uv_vel_x = 0;
+            g_g_adult_eye_uv_vel_x.val = 0;
         }
     }
     if (g_g_adult_eye_uv_y == g_g_adult_eye_uv_target_y) {
-        v = g_g_adult_eye_uv_vel_y;
+        v = g_g_adult_eye_uv_vel_y.val;
         if (v < 0) {
             v = -v;
         }
         if (v < 3) {
             g_g_adult_eye_uv_y = g_g_adult_eye_uv_target_y;
             g_g_adult_eye_uv_acc_y = 0;
-            g_g_adult_eye_uv_vel_y = 0;
+            g_g_adult_eye_uv_vel_y.val = 0;
         }
     }
     old_x = g_g_adult_eye_uv_x;
     old_y = g_g_adult_eye_uv_y;
-    g_g_adult_eye_uv_vel_x += g_g_adult_eye_uv_acc_x;
-    g_g_adult_eye_uv_vel_y += g_g_adult_eye_uv_acc_y;
-    g_g_adult_eye_uv_x += *((s8 *)&g_g_adult_eye_uv_vel_x + 1);
-    g_g_adult_eye_uv_y += *((s8 *)&g_g_adult_eye_uv_vel_y + 1);
+    g_g_adult_eye_uv_vel_x.val += g_g_adult_eye_uv_acc_x;
+    g_g_adult_eye_uv_vel_y.val += g_g_adult_eye_uv_acc_y;
+    g_g_adult_eye_uv_x += g_g_adult_eye_uv_vel_x.bytes.lo;
+    g_g_adult_eye_uv_y += g_g_adult_eye_uv_vel_y.bytes.lo;
     if (g_g_adult_eye_uv_x > 3) {
         g_g_adult_eye_uv_x = 3;
     }

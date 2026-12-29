@@ -47,13 +47,15 @@ typedef struct {
     s32 game_flags;
 } NpcInitGameView;
 typedef struct {
-    u8 pad0[0x130];
+    u8 pad0[0x4C];
+    u8 shadow_anchor[0xE4];
     s16 col_ofs_x;
     s16 col_ofs_y;
     s16 col_ofs_z;
     s16 col_half_x;
     s16 col_half_y;
     s16 col_half_z;
+    u8 pad_13C[0x3C];
 } NpcInitColPart;
 typedef struct {
     u8 pad0[4];
@@ -86,7 +88,7 @@ typedef struct {
     s16 max_hp;
     u8 pad200[8];
     u8 shadow_slot[0x2C];
-    u8 *parts;
+    NpcInitColPart *parts;
     u8 pad238[0x18];
     void *lock_target;
     void *hit_col_ptr;
@@ -396,8 +398,90 @@ typedef struct {
 } NpcGoreSwapGameView;
 typedef struct {
     u8 pad[0x234];
-    u8 *parts;
+    NpcIronsPart *parts;
 } NpcGoreSwapActor;
+typedef struct {
+    u8 pad_00[4];
+    u8 routine;
+    u8 r_no_1;
+    u8 r_no_2;
+} NpcRoutineView;
+typedef struct {
+    u8 pad_00[0x20];
+    s32 local_ty;
+} NpcPropPart;
+typedef struct {
+    s32 be_flag;
+    s8 routine;
+    s8 r_no_1;
+    u8 pad_06[0x22E];
+    NpcPropPart *parts;
+    u8 pad_238[0x24];
+    s8 action_flags;
+    s8 aim_part_idx;
+} NpcPropInitActor;
+typedef struct {
+    s32 be_flag;
+    u8 pad_04[0x18];
+    s32 local_tx;
+    s32 local_ty;
+    s32 local_tz;
+    u8 pad_28[0x32];
+    s16 rot_y;
+    u8 pad_5C[0xD4];
+    s16 attach_ofs_x;
+    s16 attach_ofs_y;
+    u8 pad_134[0x44];
+} NpcPonytailPart;
+typedef struct {
+    u8 pad_00[0x234];
+    NpcPonytailPart *parts;
+} NpcClaireInitActor;
+typedef struct {
+    u8 pad_00[8];
+    u8 em_id;
+    u8 pad_09[5];
+    u16 move_flags;
+    u8 pad_10[0x2AF];
+    u8 ai_sub_id;
+    u8 pad_2C0[6];
+    u8 shoot_cooldown;
+} NpcPartnerDispatchActor;
+typedef struct {
+    u8 pad_00[4];
+    union {
+        s32 w;
+        struct {
+            u8 b0;
+            u8 b1;
+            u8 r_no_2;
+            u8 b3;
+        } b;
+    } routine;
+    u8 pad_08[0x20];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x32];
+    u16 rot_y;
+    u8 pad_68[0x18E];
+    u16 turn_step;
+    u8 pad_1F8[0xE];
+    s8 step_cnt;
+} AdaSidestepTurnActor;
+typedef struct {
+    u8 pad_00[4];
+    s32 routine;
+} AdaFacePlayerActor;
+typedef struct {
+    u8 pad_00[6];
+    u8 r_no_2;
+    u8 pad_07[0x1E3];
+    u8 anim_blend;
+    u8 pad_1EB[0x31];
+    s32 goal_x;
+    s32 goal_z;
+} AdaGunCombatActor;
 typedef struct {
     u8 pad0[5];
     u8 r_no_1;
@@ -1036,15 +1120,15 @@ extern u32 partner_ai_classify_threat_state(void *, s32);
 extern s32 actor_calc_turn_step_yaw();
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void partner_gun_dispatch_state(void *, s32, s32);
-void npcai_update_fade_parts(void *arg0);
-void npcai_kendo_clear_flag(void *arg0);
+void npcai_update_fade_parts(NpcFadeActor *arg0);
+void npcai_kendo_clear_flag(NpcIronsInitActor *arg0);
 void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *arg0);
-void npcai_ben_bloody_tex_swap(void *arg0);
-void npcai_annette_bloody_tex_swap(void *arg0);
-void npcai_marvin_bloody_tex_swap(void *arg0);
+void npcai_ben_bloody_tex_swap(NpcIronsInitActor *arg0);
+void npcai_annette_bloody_tex_swap(NpcIronsInitActor *arg0);
+void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *arg0);
 void npcai_irons_gore_tex_swap(NpcGoreSwapActor *arg0);
-void npcai_ada_tex_swap_flag100(void *arg0);
-void npcai_ada_tex_swap_flag200(void *arg0);
+void npcai_ada_tex_swap_flag100(NpcIronsInitActor *arg0);
+void npcai_ada_tex_swap_flag200(NpcIronsInitActor *arg0);
 void npcai_update_follow_goal(NpcFollowActor *arg0);
 void adaai_eval_tactics_and_run(AdaTacticEvalActor *arg0, s32 arg1, s32 arg2);
 
@@ -1104,32 +1188,32 @@ void npcai_post_irons_alt(void *arg0) {
     npcai_irons_alt_bloody_swap(arg0);
 }
 
-void npcai_post_ada_swap_part(void *arg0, void *arg1) {
-    u16 temp_v1;
-    void *temp_a0;
-    void *temp_v1_2;
-    void *var_a1;
+void npcai_post_ada_swap_part(NpcAdaInitActor *arg0, void *arg1) {
+    u16 status_flags;
+    PartCopy *src;
+    PartCopy *dst;
+    NpcAdaPartsBuf *parts;
 
-    var_a1 = arg1;
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x800) {
-        var_a1 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xF7FF);
-        temp_a0 = (unsigned char *)(var_a1) + 0x1608;
-        temp_v1_2 = (unsigned char *)(var_a1) + 0x1028;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xA8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xA8)));
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xAC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xAC)));
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xB0))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB0)));
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xB4))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB4)));
-        (*(u16 *)((s8 *)(temp_v1_2) + (0xC4))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC4)));
-        (*(u16 *)((s8 *)(temp_v1_2) + (0xC6))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC6)));
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xCC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xCC)));
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xC8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xC8)));
-        (*(s32 *)((s8 *)(var_a1) + (0x1028))) = 1;
-        (*(s32 *)((s8 *)(var_a1) + (0x1608))) = 0;
+    (void)arg1;
+    status_flags = arg0->status_flags;
+    if (status_flags & 0x800) {
+        parts = arg0->parts;
+        arg0->status_flags = (u16)(status_flags & 0xF7FF);
+        src = &parts->part_weapon;
+        dst = &parts->part_hand_r;
+        dst->tex_param_0 = src->tex_param_0;
+        dst->tex_param_1 = src->tex_param_1;
+        dst->tex_param_2 = src->tex_param_2;
+        dst->tex_param_3 = src->tex_param_3;
+        dst->clut_x = src->clut_x;
+        dst->clut_y = src->clut_y;
+        dst->prim_ptr = src->prim_ptr;
+        dst->vtx_ptr = src->vtx_ptr;
+        parts->part_hand_r.be_flag = 1;
+        parts->part_weapon.be_flag = 0;
     }
-    npcai_ada_tex_swap_flag100(arg0);
-    npcai_ada_tex_swap_flag200(arg0);
+    npcai_ada_tex_swap_flag100((NpcIronsInitActor *)arg0);
+    npcai_ada_tex_swap_flag200((NpcIronsInitActor *)arg0);
 }
 
 void npcai_post_ben_copy_part(NpcBenCopyActor *arg0) {
@@ -1165,15 +1249,15 @@ void npcai_post_prop_noop(void) {
 
 }
 
-void npcai_post_leon_tex_swap(void *arg0) {
+void npcai_post_leon_tex_swap(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags;
 
     if ((bitflag_test(&g_ex_costume_event_flags, 5) == 0) && (bitflag_test(&g_ex_costume_event_flags, 0xF) == 0)) {
-        temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-        if (temp_v1 & 0x100) {
-            (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
-            t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234)))), 1);
+        status_flags = arg0->status_flags;
+        if (status_flags & 0x100) {
+            arg0->status_flags = (u16)(status_flags & 0xFEFF);
+            t64rq_bind_secondary_tex_variant(arg0, arg0->parts, 1);
         }
     }
 }
@@ -1210,7 +1294,7 @@ void npcai_init_actor(NpcInitActor *e, s32 arg1, s32 arg2) {
         NpcInitColPart *sub;
         e->aim_part_idx = 8;
         e->action_flags = 0;
-        sub = (NpcInitColPart *)(e->parts + 0xBC0);
+        sub = &e->parts[8];
         sub->col_ofs_z = 0x60;
         sub->col_half_x = 0x60;
         sub->col_half_y = 0x200;
@@ -1231,7 +1315,7 @@ void npcai_init_actor(NpcInitActor *e, s32 arg1, s32 arg2) {
     e->col_half_y = t2.v[1][e->em_id - 0x40];
     e->col_rx = t2.v[1][e->em_id - 0x40];
     e->col_rz = t2.v[1][e->em_id - 0x40];
-    shadow_alloc_slot(e->shadow_slot, 0, t3.v[0][e->em_id - 0x40] | (t3.v[1][e->em_id - 0x40] << 16), 0, e->parts + 0x4C);
+    shadow_alloc_slot(e->shadow_slot, 0, t3.v[0][e->em_id - 0x40] | (t3.v[1][e->em_id - 0x40] << 16), 0, e->parts->shadow_anchor);
     e->status_flags |= 0x1000;
     if (e->status_flags & 0x400) {
         ((NpcInitGameView *)g_game_state)->game_flags |= 0x10000000;
@@ -1313,26 +1397,26 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
     }
 }
 
-void npcai_init_irons_alt(void *arg0) {
-    void *temp_a0;
-    void *temp_a1;
-    void *temp_v1;
+void npcai_init_irons_alt(NpcAdaInitActor *arg0) {
+    PartCopy *src;
+    NpcAdaPartsBuf *parts;
+    PartCopy *dst;
 
-    (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + (0x1608))) = 0;
-    if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x800) {
-        temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-        temp_a0 = (unsigned char *)(temp_a1) + 0x1608;
-        temp_v1 = (unsigned char *)(temp_a1) + 0x1028;
-        (*(s32 *)((s8 *)(temp_v1) + (0xA8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xA8)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xAC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xAC)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xB0))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB0)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xB4))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB4)));
-        (*(u16 *)((s8 *)(temp_v1) + (0xC4))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC4)));
-        (*(u16 *)((s8 *)(temp_v1) + (0xC6))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC6)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xCC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xCC)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xC8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xC8)));
-        (*(s32 *)((s8 *)(temp_a1) + (0x1608))) = 0;
-        (*(s32 *)((s8 *)(temp_a1) + (0x1028))) = 1;
+    arg0->parts->part_weapon.be_flag = 0;
+    if (arg0->status_flags & 0x800) {
+        parts = arg0->parts;
+        src = &parts->part_weapon;
+        dst = &parts->part_hand_r;
+        dst->tex_param_0 = src->tex_param_0;
+        dst->tex_param_1 = src->tex_param_1;
+        dst->tex_param_2 = src->tex_param_2;
+        dst->tex_param_3 = src->tex_param_3;
+        dst->clut_x = src->clut_x;
+        dst->clut_y = src->clut_y;
+        dst->prim_ptr = src->prim_ptr;
+        dst->vtx_ptr = src->vtx_ptr;
+        parts->part_weapon.be_flag = 0;
+        parts->part_hand_r.be_flag = 1;
     }
 }
 
@@ -1484,26 +1568,26 @@ void npcai_init_sherry(NpcSherryInitActor *arg0) {
     }
 }
 
-void npcai_init_annette_marvin(void *arg0) {
-    void *temp_a0;
-    void *temp_a1;
-    void *temp_v1;
+void npcai_init_annette_marvin(NpcAdaInitActor *arg0) {
+    PartCopy *src;
+    NpcAdaPartsBuf *parts;
+    PartCopy *dst;
 
-    (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + (0x1608))) = 0;
-    if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x800) {
-        temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-        temp_a0 = (unsigned char *)(temp_a1) + 0x1608;
-        temp_v1 = (unsigned char *)(temp_a1) + 0x1028;
-        (*(s32 *)((s8 *)(temp_v1) + (0xA8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xA8)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xAC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xAC)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xB0))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB0)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xB4))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xB4)));
-        (*(u16 *)((s8 *)(temp_v1) + (0xC4))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC4)));
-        (*(u16 *)((s8 *)(temp_v1) + (0xC6))) = (u16) (*(u16 *)((s8 *)(temp_a0) + (0xC6)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xCC))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xCC)));
-        (*(s32 *)((s8 *)(temp_v1) + (0xC8))) = (s32) (*(s32 *)((s8 *)(temp_a0) + (0xC8)));
-        (*(s32 *)((s8 *)(temp_a1) + (0x1608))) = 0;
-        (*(s32 *)((s8 *)(temp_a1) + (0x1028))) = 1;
+    arg0->parts->part_weapon.be_flag = 0;
+    if (arg0->status_flags & 0x800) {
+        parts = arg0->parts;
+        src = &parts->part_weapon;
+        dst = &parts->part_hand_r;
+        dst->tex_param_0 = src->tex_param_0;
+        dst->tex_param_1 = src->tex_param_1;
+        dst->tex_param_2 = src->tex_param_2;
+        dst->tex_param_3 = src->tex_param_3;
+        dst->clut_x = src->clut_x;
+        dst->clut_y = src->clut_y;
+        dst->prim_ptr = src->prim_ptr;
+        dst->vtx_ptr = src->vtx_ptr;
+        parts->part_weapon.be_flag = 0;
+        parts->part_hand_r.be_flag = 1;
     }
 }
 
@@ -1548,88 +1632,83 @@ void npcai_init_fade_npc(NpcFadeActor *arg0) {
     } while (i != 0);
 }
 
-void npcai_init_prop_actor(void *arg0) {
-    (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + (0x20))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x25C))) = 1;
-    (*(s8 *)((s8 *)(arg0) + (4))) = 4;
-    (*(s8 *)((s8 *)(arg0) + (0x25D))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (5))) = 0x14;
-    (*(s32 *)(arg0)) = (s32) ((*(s32 *)(arg0)) | 0xA);
+void npcai_init_prop_actor(NpcPropInitActor *arg0) {
+    arg0->parts->local_ty = 0;
+    arg0->action_flags = 1;
+    arg0->routine = 4;
+    arg0->aim_part_idx = 0;
+    arg0->r_no_1 = 0x14;
+    arg0->be_flag |= 0xA;
 }
 
 void npcai_init_leon_noop(void) {
 
 }
 
-void npcai_init_leon_special(void *arg0) {
+void npcai_init_leon_special(NpcAdaInitActor *arg0) {
 
-    s32 *temp_v1;
-
-    temp_v1 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-    *temp_v1 |= 0x4000;
-    (*(s32 **)((s8 *)(arg0) + (0x2A0))) = (s32 *)&skin_draw_with_mirror_check;
-    (*(s32 **)((s8 *)(arg0) + (0x2A4))) = (s32 *)&partner_ai_post_render_noop;
-    if (!((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x80)) {
+    arg0->parts->be_flag |= 0x4000;
+    arg0->pre_render_cb = (void (*)(void))skin_draw_with_mirror_check;
+    arg0->post_render_cb = partner_ai_post_render_noop;
+    if (!(arg0->status_flags & 0x80)) {
         ((NpcPropInitGameView *)g_game_state)->heap_cur = skin_init_passthrough(arg0, ((NpcPropInitGameView *)g_game_state)->heap_cur);
     }
-    (*(s16 *)((s8 *)(arg0) + (0x2B8))) = 0;
-    (*(s16 *)((s8 *)(arg0) + (0x2C0))) = 0;
-    (*(s16 *)((s8 *)(arg0) + (0x2BC))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x2BF))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x1ED))) = 0;
-    (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) | 0x80);
+    arg0->partner_flags = 0;
+    arg0->combat_timer = 0;
+    arg0->evade_angle = 0;
+    arg0->ai_sub_id = 0;
+    arg0->anim_slot = 0;
+    arg0->status_flags |= 0x80;
 }
 
-void npcai_init_claire_ponytail(void *arg0) {
-    void *temp_a0;
-    void *temp_v1;
+void npcai_init_claire_ponytail(NpcClaireInitActor *arg0) {
+    NpcPonytailPart *base = arg0->parts;
+    NpcPonytailPart *tail = &base[15];
 
-    temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-    temp_v1 = (unsigned char *)(temp_a0) + 0x1608;
-    (*(s32 *)((s8 *)(temp_v1) + (0x1C))) = -0x28;
-    (*(s32 *)((s8 *)(temp_v1) + (0x20))) = -0x170;
-    (*(s32 *)((s8 *)(temp_v1) + (0x24))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x130))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x132))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x5A))) = 0;
-    (*(s32 *)((s8 *)(temp_a0) + (0x1608))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x1608))) | 0x41);
-    (*(s32 *)((s8 *)(temp_v1) + (0x194))) = -0x30;
-    (*(s32 *)((s8 *)(temp_v1) + (0x198))) = -0x20;
-    (*(s32 *)((s8 *)(temp_v1) + (0x30C))) = -0x5B;
-    (*(s32 *)((s8 *)(temp_v1) + (0x310))) = 0x61;
-    (*(s32 *)((s8 *)(temp_v1) + (0x484))) = -1;
-    (*(s32 *)((s8 *)(temp_v1) + (0x488))) = 0x7F;
-    (*(s32 *)((s8 *)(temp_v1) + (0x19C))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x2A8))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x2AA))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x1D2))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x314))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x420))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x422))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x34A))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x48C))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x598))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x59A))) = 0;
-    (*(s16 *)((s8 *)(temp_v1) + (0x4C2))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x178))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (0x178))) | 0x41);
-    (*(s32 *)((s8 *)(temp_v1) + (0x2F0))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (0x2F0))) | 0x41);
-    (*(s32 *)((s8 *)(temp_v1) + (0x468))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (0x468))) | 0x41);
+    tail[0].local_tx = -0x28;
+    tail[0].local_ty = -0x170;
+    tail[0].local_tz = 0;
+    tail[0].attach_ofs_x = 0;
+    tail[0].attach_ofs_y = 0;
+    tail[0].rot_y = 0;
+    base[15].be_flag |= 0x41;
+    tail[1].local_tx = -0x30;
+    tail[1].local_ty = -0x20;
+    tail[2].local_tx = -0x5B;
+    tail[2].local_ty = 0x61;
+    tail[3].local_tx = -1;
+    tail[3].local_ty = 0x7F;
+    tail[1].local_tz = 0;
+    tail[1].attach_ofs_x = 0;
+    tail[1].attach_ofs_y = 0;
+    tail[1].rot_y = 0;
+    tail[2].local_tz = 0;
+    tail[2].attach_ofs_x = 0;
+    tail[2].attach_ofs_y = 0;
+    tail[2].rot_y = 0;
+    tail[3].local_tz = 0;
+    tail[3].attach_ofs_x = 0;
+    tail[3].attach_ofs_y = 0;
+    tail[3].rot_y = 0;
+    tail[1].be_flag |= 0x41;
+    tail[2].be_flag |= 0x41;
+    tail[3].be_flag |= 0x41;
 }
 
 void npcai_init_static_noop(void) {
 
 }
 
-void npcai_dispatch_damage_state(void *arg0) {
-    k_npcai_damage_state_table[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void npcai_dispatch_damage_state(NpcRoutineView *arg0) {
+    k_npcai_damage_state_table[arg0->r_no_1]();
 }
 
-void npcai_dispatch_death_state(void *arg0) {
-    k_npcai_death_state_table[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void npcai_dispatch_death_state(NpcRoutineView *arg0) {
+    k_npcai_death_state_table[arg0->r_no_1]();
 }
 
-void npcai_dispatch_dead_loop_state(void *arg0) {
-    k_npcai_dead_loop_state_table[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void npcai_dispatch_dead_loop_state(NpcRoutineView *arg0) {
+    k_npcai_dead_loop_state_table[arg0->r_no_1]();
 }
 
 void npcai_unused_stub_a(void) {
@@ -1668,38 +1747,37 @@ void npcai_register_all_handlers(void) {
     ((NpcRegisterGameView *)g_game_state)->npc_handler_ptrs[27] = npcai_update_actor;
 }
 
-void npcai_update_fade_parts(void *arg0) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 var_a2;
-    void *temp_v1;
+void npcai_update_fade_parts(NpcFadeActor *arg0) {
+    s32 fade_val;
+    s32 alpha_val;
+    s32 idx;
+    NpcFadePart *part;
 
-    var_a2 = 7;
-    if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x200) {
+    idx = 7;
+    if (arg0->status.fields.status_flags & 0x200) {
         do {
-            temp_v1 = (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + (k_npcai_fade_part_pairs[var_a2 - 1].part_idx * 0x178));
-            if ((*(s16 *)((s8 *)(temp_v1) + (0x11C))) == 0) {
-                temp_v0 = (*(s32 *)((s8 *)(temp_v1) + (0x60))) + 0x10101;
-                (*(s32 *)((s8 *)(temp_v1) + (0x60))) = temp_v0;
-                if ((temp_v0 & 0xFFFFFF) == 0x404040) {
-                    (*(s16 *)((s8 *)(temp_v1) + (0x11C))) = 1;
+            part = &arg0->parts[k_npcai_fade_part_pairs[idx - 1].part_idx];
+            if (part->part_alpha == 0) {
+                fade_val = part->part_scale + 0x10101;
+                part->part_scale = fade_val;
+                if ((fade_val & 0xFFFFFF) == 0x404040) {
+                    part->part_alpha = 1;
                 }
             }
-            if ((*(s16 *)((s8 *)(temp_v1) + (0x11C))) == 1) {
-                temp_v0_2 = (*(s32 *)((s8 *)(temp_v1) + (0x60))) + 0xFFFEFEFF;
-                (*(s32 *)((s8 *)(temp_v1) + (0x60))) = temp_v0_2;
-                if (!(temp_v0_2 & 0xFFFFFF)) {
-                    (*(s16 *)((s8 *)(temp_v1) + (0x11C))) = 2;
-                    (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFDFF);
-                    (*(s32 *)((s8 *)(temp_v1) + (4))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (4))) & ~2);
+            if (part->part_alpha == 1) {
+                fade_val = part->part_scale + 0xFFFEFEFF;
+                part->part_scale = fade_val;
+                if (!(fade_val & 0xFFFFFF)) {
+                    part->part_alpha = 2;
+                    arg0->status.fields.status_flags &= 0xFDFF;
+                    part->part_sub_flags &= ~2;
                 }
             }
-            var_a2 -= 1;
-        } while (var_a2 != 0);
-        temp_v0_3 = g_npcai_fade_prim_alpha - 2;
-        g_npcai_fade_prim_alpha = temp_v0_3;
-        if (temp_v0_3 < 0) {
+            idx -= 1;
+        } while (idx != 0);
+        alpha_val = g_npcai_fade_prim_alpha - 2;
+        g_npcai_fade_prim_alpha = alpha_val;
+        if (alpha_val < 0) {
             g_npcai_fade_prim_alpha = 0;
         }
     }
@@ -1709,12 +1787,11 @@ void npcai_unused_stub_b(void) {
 
 }
 
-void npcai_kendo_clear_flag(void *arg0) {
-    u16 temp_v1;
+void npcai_kendo_clear_flag(NpcIronsInitActor *arg0) {
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x100) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
+    if (status_flags & 0x100) {
+        arg0->status_flags = (u16)(status_flags & 0xFEFF);
     }
 }
 
@@ -1750,51 +1827,48 @@ void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *arg0) {
     }
 }
 
-void npcai_ben_bloody_tex_swap(void *arg0) {
+void npcai_ben_bloody_tex_swap(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x100) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xD38), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234)))), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xBC0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x11A0), 1);
+    if (status_flags & 0x100) {
+        arg0->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
     }
 }
 
-void npcai_annette_bloody_tex_swap(void *arg0) {
+void npcai_annette_bloody_tex_swap(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x100) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x11A0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xD38), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234)))), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xBC0), 1);
+    if (status_flags & 0x100) {
+        arg0->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
     }
 }
 
-void npcai_marvin_bloody_tex_swap(void *arg0) {
+void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x100) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x11A0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xD38), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234)))), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x178), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x2F0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x758), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xEB0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0x1318), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xBC0), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (void *)((*(s32 *)((s8 *)(arg0) + (0x234)))), 1);
+    if (status_flags & 0x100) {
+        arg0->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[1], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[2], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[5], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
     }
 }
 
@@ -1802,36 +1876,34 @@ void npcai_irons_gore_tex_swap(NpcGoreSwapActor *arg0) {
 
 
     if (((NpcGoreSwapGameView *)g_game_state)->opt_flags & 0xC) {
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts, 1);
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts + 0xBC0, 1);
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts + 0xD38, 1);
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts + 0xEB0, 1);
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts + 0x11A0, 1);
-        t64rq_bind_secondary_tex_variant(arg0, arg0->parts + 0x1318, 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
     }
 }
 
-void npcai_ada_tex_swap_flag100(void *arg0) {
+void npcai_ada_tex_swap_flag100(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x100) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, (*(s32 **)((s8 *)(arg0) + (0x234))), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + 0xBC0, 1);
+    if (status_flags & 0x100) {
+        arg0->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
     }
 }
 
-void npcai_ada_tex_swap_flag200(void *arg0) {
+void npcai_ada_tex_swap_flag200(NpcIronsInitActor *arg0) {
 
-    u16 temp_v1;
+    u16 status_flags = arg0->status_flags;
 
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x1AA)));
-    if (temp_v1 & 0x200) {
-        (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) (temp_v1 & 0xFDFF);
-        t64rq_bind_secondary_tex_variant(arg0, (*(s32 **)((s8 *)(arg0) + (0x234))), 1);
-        t64rq_bind_secondary_tex_variant(arg0, (unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + 0xBC0, 1);
+    if (status_flags & 0x200) {
+        arg0->status_flags = (u16)(status_flags & 0xFDFF);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
     }
 }
 
@@ -2200,30 +2272,30 @@ void npcai_update_follow_goal(NpcFollowActor *arg0) {
     arg0->tactic_state = gte_sqrt_u32(dx * dx + dz * dz);
 }
 
-void npcai_dispatch_partner_ai(s32 arg0, s32 arg1, s32 arg2) {
-    u8 temp_v0;
-    u8 temp_v1;
-    u8 temp_v1_2;
+void npcai_dispatch_partner_ai(NpcPartnerDispatchActor *arg0, s32 arg1, s32 arg2) {
+    u8 cooldown;
+    u8 sub_id;
+    u8 em_id;
 
-    if ((*(u16 *)((s8 *)(arg0) + (0xE))) & 0x8000) {
-        temp_v1 = ((*(u8 *)((s8 *)(arg0) + (0x2BF))) + 1) & 0x7F;
-        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = temp_v1;
-        if (temp_v1 >= 0x3DU) {
-            (*(u8 *)((s8 *)(arg0) + (0x2BF))) = (u8) (temp_v1 | 0x80);
+    if (arg0->move_flags & 0x8000) {
+        sub_id = (arg0->ai_sub_id + 1) & 0x7F;
+        arg0->ai_sub_id = sub_id;
+        if (sub_id >= 0x3DU) {
+            arg0->ai_sub_id = (u8)(sub_id | 0x80);
         }
     } else {
-        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = 0U;
+        arg0->ai_sub_id = 0U;
     }
-    temp_v0 = (*(u8 *)((s8 *)(arg0) + (0x2C6)));
-    if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(arg0) + (0x2C6))) = (u8) (temp_v0 - 1);
+    cooldown = arg0->shoot_cooldown;
+    if (cooldown != 0) {
+        arg0->shoot_cooldown = (u8)(cooldown - 1);
     }
-    temp_v1_2 = (*(u8 *)((s8 *)(arg0) + (8)));
-    if ((temp_v1_2 == 0x45) || (temp_v1_2 == 0x4F)) {
-        sherryai_eval_tactics_and_run(arg0, arg1, arg2);
+    em_id = arg0->em_id;
+    if ((em_id == 0x45) || (em_id == 0x4F)) {
+        sherryai_eval_tactics_and_run((s32)arg0, arg1, arg2);
         return;
     }
-    adaai_eval_tactics_and_run(arg0, arg1, arg2);
+    adaai_eval_tactics_and_run((AdaTacticEvalActor *)arg0, arg1, arg2);
 }
 
 void npcai_unused_stub_d(void) {
@@ -2267,16 +2339,16 @@ void adaai_tactic_one_far_pl_front(AdaOneFarFrontActor *arg0, s32 arg1, s32 arg2
     k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
-void adaai_tactic_one_near_back(void *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_near_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
 
-    k_adaai_act_one_near_back_table[*(u8 *)((u8 *)arg0 + 5)](arg0);
-    k_partner_ai_anim_state_table[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
+    k_adaai_act_one_near_back_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
-void adaai_tactic_one_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_far_pl_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
 
-    k_adaai_act_one_far_pl_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_adaai_act_one_far_pl_back_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_multi_near_front(AdaMultiNearFrontActor *arg0, s32 arg1, s32 arg2) {
@@ -2291,16 +2363,16 @@ void adaai_tactic_multi_far_pl_front(AdaMultiFarFrontActor *arg0, s32 arg1, s32 
     k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
-void adaai_tactic_multi_near_back(void *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_near_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
 
-    k_adaai_act_multi_near_back_table[*(u8 *)((u8 *)arg0 + 5)](arg0);
-    k_partner_ai_anim_state_table[*(u8 *)((u8 *)arg0 + 5)](arg0, arg1, arg2);
+    k_adaai_act_multi_near_back_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
-void adaai_tactic_multi_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_far_pl_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
 
-    k_adaai_act_multi_far_pl_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_back_table[arg0->r_no_1](arg0);
+    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
 void adaai_tactic_multi_near_both(AdaMultiNearBothActor *arg0, s32 arg1, s32 arg2) {
@@ -2315,65 +2387,65 @@ void adaai_tactic_multi_far_pl_both(AdaMultiFarBothActor *arg0, s32 arg1, s32 ar
     k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
 }
 
-void adaai_try_aim_ground_target(void *arg0, s32 arg1) {
+void adaai_try_aim_ground_target(AdaCloseTargetActor *arg0, s32 arg1) {
 
-    s32 var_a1;
-    u16 temp_v1;
+    AdaCloseTargetActor *target;
+    u16 status_flags;
 
-    var_a1 = (s32)g_partner_ai_nearest_enemies;
-    if ((*(u8 *)((s8 *)(arg0) + (0x2C6))) == 0) {
+    target = g_partner_ai_nearest_enemies;
+    if (arg0->shoot_cooldown == 0) {
         if ((arg1 & 0xF) == 0xA) {
-            var_a1 = (s32)partner_ai_pick_best_front_enemy(arg0);
-            if (var_a1 == 0) {
+            target = partner_ai_pick_best_front_enemy(arg0);
+            if (target == NULL) {
                 return;
             }
-            if (((*(s16 *)((s8 *)(var_a1) + (0x1F2))) < 0) || ((*(u16 *)((s8 *)(var_a1) + (0x1AA))) & 0x2000)) {
-                var_a1 = (s32)partner_ai_pick_alternate_enemy(arg0, (void *) var_a1);
+            if ((target->hp < 0) || (target->status_flags & 0x2000)) {
+                target = partner_ai_pick_alternate_enemy(arg0, target);
             }
         }
-        if ((var_a1 != 0) && ((*(s16 *)((s8 *)(var_a1) + (0x1F2))) >= 0)) {
-            temp_v1 = (*(u16 *)((s8 *)(var_a1) + (0x1AA)));
-            if (!(temp_v1 & 0x2000)) {
-                (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
-                (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
-                (*(u16 *)((s8 *)(arg0) + (0x1F0))) = ((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x4000;
-            } else if ((temp_v1 & 1) && ((*(s32 *)(var_a1)) & 0x04000000)) {
-                (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
-                (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
-                (*(u16 *)((s8 *)(arg0) + (0x1F0))) = ((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x2000;
+        if ((target != NULL) && (target->hp >= 0)) {
+            status_flags = target->status_flags;
+            if (!(status_flags & 0x2000)) {
+                arg0->routine = 0x01050000;
+                arg0->lock_target = target;
+                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+            } else if ((status_flags & 1) && (target->be_flag & 0x04000000)) {
+                arg0->routine = 0x01050000;
+                arg0->lock_target = target;
+                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
             }
         }
     }
 }
 
-void adaai_try_aim_primary_or_second(void *arg0) {
+void adaai_try_aim_primary_or_second(AdaCloseTargetActor *arg0) {
 
-    s32 var_a1;
-    u16 temp_v1;
-    u16 t;
+    AdaCloseTargetActor *target;
+    u16 status_flags;
+    u16 dist;
 
-    var_a1 = (s32)g_partner_ai_nearest_enemies;
-    if ((*(u8 *)((s8 *)(arg0) + (0x2C6))) == 0) {
-        if ((var_a1 != 0) && ((*(s16 *)((s8 *)(var_a1) + (0x1F2))) >= 0)) {
-            temp_v1 = (*(u16 *)((s8 *)(var_a1) + (0x1AA)));
-            if (temp_v1 & 0x2000) {
-                if ((temp_v1 & 1) && ((*(s32 *)(var_a1)) & 0x04000000)) {
-                    (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
-                    (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
-                    (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x2000);
+    target = g_partner_ai_nearest_enemies;
+    if (arg0->shoot_cooldown == 0) {
+        if ((target != NULL) && (target->hp >= 0)) {
+            status_flags = target->status_flags;
+            if (status_flags & 0x2000) {
+                if ((status_flags & 1) && (target->be_flag & 0x04000000)) {
+                    arg0->routine = 0x01050000;
+                    arg0->lock_target = target;
+                    arg0->target_dist = (u16)((arg0->target_dist & 0x1FFF) | 0x2000);
                 }
                 goto check_second_enemy;
             }
             goto engage_enemy;
         }
 check_second_enemy:
-        var_a1 = (s32)g_partner_ai_second_enemy_ptr;
-        t = g_partner_ai_second_enemy_dist;
-        if ((var_a1 != 0) && ((*(s16 *)((s8 *)(var_a1) + (0x1F2))) >= 0) && !((*(u16 *)((s8 *)(var_a1) + (0x1AA))) & 0x2000) && (t < 0xBB8U)) {
+        target = g_partner_ai_second_enemy_ptr;
+        dist = g_partner_ai_second_enemy_dist;
+        if ((target != NULL) && (target->hp >= 0) && !(target->status_flags & 0x2000) && (dist < 0xBB8U)) {
 engage_enemy:
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050000;
-            (*(s32 *)((s8 *)(arg0) + (0x250))) = var_a1;
-            (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0x1FFF) | 0x4000);
+            arg0->routine = 0x01050000;
+            arg0->lock_target = target;
+            arg0->target_dist = (u16)((arg0->target_dist & 0x1FFF) | 0x4000);
         }
     }
 }
@@ -2921,25 +2993,25 @@ void adaai_anim_run_step(AdaRunStepActor *arg0) {
     actor_apply_local_vel_xz(arg0, 0);
 }
 
-void adaai_decide_sidestep_turn(s32 arg0) {
+void adaai_decide_sidestep_turn(AdaSidestepTurnActor *arg0) {
 
-    s32 temp_v0_2;
+    s32 turn_dir;
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        temp_v0_2 = actor_calc_turn_step_xz((s32) &g_player_actor, (*(s32 *)((s8 *)(arg0) + (0x28))), (*(s32 *)((s8 *)(arg0) + (0x30))), 1);
-        (*(u16 *)((s8 *)(arg0) + (0x1F6))) = (u16) (temp_v0_2 * 0x60);
-        if ((temp_v0_2 * 0x600000) == 0) {
-            (*(u16 *)((s8 *)(arg0) + (0x1F6))) = 0x60U;
+    if (arg0->routine.b.r_no_2 == 0) {
+        turn_dir = actor_calc_turn_step_xz(&g_player_actor, arg0->pos_x, arg0->pos_z, 1);
+        arg0->turn_step = (u16)(turn_dir * 0x60);
+        if ((turn_dir * 0x600000) == 0) {
+            arg0->turn_step = 0x60U;
         }
-        (*(s8 *)((s8 *)(arg0) + (0x206))) = 0;
+        arg0->step_cnt = 0;
     }
-    if ((actor_calc_turn_step_yaw(arg0, (s32) ((AdaSidestepGameView *)g_game_state)->pl_rot_y, 0x200) == 0) && ((*(s8 *)((s8 *)(arg0) + (0x206))) >= 6)) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+    if ((actor_calc_turn_step_yaw(arg0, (s32)((AdaSidestepGameView *)g_game_state)->pl_rot_y, 0x200) == 0) && (arg0->step_cnt >= 6)) {
+        arg0->routine.w = 0x01000000;
     }
-    if ((*(s8 *)((s8 *)(arg0) + (0x206))) >= 0x79) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+    if (arg0->step_cnt >= 0x79) {
+        arg0->routine.w = 0x01000000;
     }
-    (*(u16 *)((s8 *)(arg0) + (0x66))) += (*(u16 *)((s8 *)(arg0) + (0x1F6)));
+    arg0->rot_y += arg0->turn_step;
 }
 
 void adaai_anim_sidestep_step(AdaSidestepActor *arg0, s32 arg1, s32 arg2) {
@@ -2976,10 +3048,10 @@ void adaai_anim_sidestep_step(AdaSidestepActor *arg0, s32 arg1, s32 arg2) {
     actor_apply_local_vel_xz(arg0, 0);
 }
 
-void adaai_decide_face_player(void *arg0) {
+void adaai_decide_face_player(AdaFacePlayerActor *arg0) {
 
     if (actor_calc_turn_step_xz(arg0, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+        arg0->routine = 0x01000000;
     } else {
         actor_turn_toward_xz(arg0, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50);
     }
@@ -3008,13 +3080,13 @@ void adaai_anim_turn_in_place(AdaTurnActor *arg0) {
     }
 }
 
-void adaai_dispatch_aim_substate(void *arg0) {
-    k_adaai_aim_substate_table[*(u8 *)((s8 *)(arg0) + 6)](arg0);
+void adaai_dispatch_aim_substate(NpcRoutineView *arg0) {
+    k_adaai_aim_substate_table[arg0->r_no_2](arg0);
 }
 
-void adaai_run_gun_combat(void *arg0) {
-    partner_gun_dispatch_state(arg0, (*(s32 *)((s8 *)(arg0) + (0x21C))), (*(s32 *)((s8 *)(arg0) + (0x220))));
-    if (((*(u8 *)((s8 *)(arg0) + (6))) != 0) || ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0)) {
+void adaai_run_gun_combat(AdaGunCombatActor *arg0) {
+    partner_gun_dispatch_state(arg0, arg0->goal_x, arg0->goal_z);
+    if ((arg0->r_no_2 != 0) || (arg0->anim_blend == 0)) {
         actor_pin_foot_ik_anchor(arg0, 0, 1);
     }
 }

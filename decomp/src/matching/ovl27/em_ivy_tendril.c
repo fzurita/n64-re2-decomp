@@ -58,13 +58,204 @@ typedef struct {
     s32 event_flags;
 } GameStateFlags;
 typedef struct {
-    u8 pad00[0x20];
+    u8 target_partner;
+    u8 pad01[0x0C];
+    u8 command_id;
+    u8 pad0E;
+    u8 command_mask;
+    u8 pad10[0x10];
     u16 fade_trigger;
 } IvyParentCtrl;
 typedef struct {
-    u8 pad00[0x2B4];
+    u8 pad00[0x66];
+    u16 rot_y;
+    u8 pad68[0x24C];
     IvyParentCtrl ctrl;
 } IvyParentWork;
+typedef struct {
+    s32 flags;
+    u8 pad04[0x34];
+    u8 world_mtx[0x14];
+    union {
+        s32 full;
+        struct {
+            u16 hi;
+            u16 lo;
+        } half;
+    } world_x;
+    union {
+        s32 full;
+        struct {
+            u16 hi;
+            u16 lo;
+        } half;
+    } world_y;
+    union {
+        s32 full;
+        struct {
+            u16 hi;
+            u16 lo;
+        } half;
+    } world_z;
+    u8 pad58[8];
+    s32 tint_rgb;
+    u8 pad64[0xCC];
+    s16 burn_rot_x;
+    s16 burn_rot_y;
+    s8 burn_scale_x;
+    s8 burn_scale_y;
+    s16 burn_timer;
+    u8 pad138[0x40];
+} IvyTendrilPart;
+typedef struct {
+    u8 pad00[4];
+    s8 routine_0;
+    s8 routine_1;
+    s8 routine_2;
+    s8 routine_3;
+    u8 pad08[0x20];
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_x;
+    s32 pos_y;
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_z;
+    u8 pad34[0x16E];
+    u8 floor_id;
+    u8 pad1A3[0x4F];
+    s16 hp;
+    u8 pad1F4[0x7B];
+    u8 invuln_timer;
+} IvyTargetActor;
+typedef struct {
+    u8 tendril_idx;
+    u8 side_mask;
+    u8 pad02[6];
+    union {
+        s16 s;
+        u16 u;
+    } yaw_offset;
+    union {
+        s8 s;
+        u8 u;
+    } attack_cooldown;
+    u8 ambush_flag;
+    u16 base_yaw_offset;
+    union {
+        s16 s;
+        u16 u;
+    } pitch_offset;
+    u8 pad10;
+    union {
+        s8 s;
+        u8 u;
+    } hit_landed;
+    union {
+        s8 s;
+        u8 u;
+    } fade_active;
+    union {
+        s8 s;
+        u8 u;
+    } is_downed;
+    u8 is_shaft_tendril;
+    u8 saved_sub_state;
+    u8 saved_step;
+    u8 pad17;
+    union {
+        s8 s;
+        u8 u;
+    } is_dissolved;
+} IvyTendrilSub;
+typedef struct {
+    s32 flags;
+    union {
+        s32 word;
+        struct {
+            union {
+                s8 s;
+                u8 u;
+            } main;
+            union {
+                s8 s;
+                u8 u;
+            } sub;
+            union {
+                s16 pair_s;
+                u16 pair_u;
+                struct {
+                    u8 sub_state;
+                    u8 step;
+                } b;
+            } lo;
+        } s;
+    } state;
+    u8 pad08[0x20];
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_x;
+    s32 pos_y;
+    union {
+        s32 full;
+        struct {
+            s16 hi;
+            s16 lo;
+        } half;
+    } pos_z;
+    u8 pad34[0x32];
+    s16 rot_y;
+    u8 pad68[0x13A];
+    u8 floor_id;
+    u8 pad1A3[7];
+    union {
+        u16 flags;
+        struct {
+            u8 hi;
+            u8 lo;
+        } bytes;
+    } type_info;
+    u8 pad1AC[0x3C];
+    s32 anim_cmd;
+    u8 pad1EC[6];
+    s16 hp;
+    union {
+        s16 s;
+        u16 u;
+    } timer_a;
+    union {
+        s16 s;
+        u16 u;
+    } aim_yaw;
+    u8 pad1F8[0x0E];
+    u8 downed_flag;
+    u8 pad207[0x0B];
+    s16 burn_scale;
+    s32 *anim_event_ptr;
+    u8 pad218[0x1C];
+    IvyTendrilPart *parts;
+    u8 pad238[0x18];
+    IvyParentWork *parent_actor;
+    u8 pad254[0x1C];
+    s16 trigger_flag;
+    u8 pad272[0x1A];
+    u32 dist_to_player;
+    s32 dist_to_partner;
+    u8 pad294[0x20];
+    IvyTendrilSub sub;
+} IvyTendrilActor;
 typedef struct {
     u8 pad00[4];
     u8 routine_0;
@@ -152,15 +343,15 @@ typedef struct {
 } IvyTendrilInitWork;
 typedef struct {
     u8 pad[0x19D3C];
-    u8 *partner_actor;
+    IvyTargetActor *partner_actor;
 } GameStatePartnerPtrU8;
 typedef struct {
     u8 pad[0x19D3C];
-    s32 *partner_actor;
+    IvyTargetActor *partner_actor;
 } GameStatePartnerPtrS32;
 typedef struct {
     u8 pad0[0x19D3C];
-    void *partner_actor;
+    IvyTargetActor *partner_actor;
 } GameStatePartnerPtrVoid;
 typedef struct {
     u8 pad[0x19A78];
@@ -272,7 +463,7 @@ typedef struct {
     u8 pad0[0x19A78];
     u16 room_event_flags;
     u8 pad1[0x19D3C - 0x19A7A];
-    void *partner_actor;
+    IvyTargetActor *partner_actor;
 } GameStateHitTarget;
 typedef struct {
     u8 pad[0x19A5C];
@@ -336,19 +527,19 @@ extern s32 skin_alloc_joint_blend_bufs();
 extern s32 skin_blend_joint_vertices();
 extern s32 skin_submit_root_part_dl();
 void ivy_tendril_master_noop(void);
-void ivy_tendril_move_dispatch(void *arg0);
-void ivy_tendril_return_to_idle(void *arg0);
-void ivy_tendril_shaft_idle(void *arg0, s32 arg1, s32 arg2);
-void ivy_tendril_shaft_attack(void *arg0, s32 arg1, s32 arg2);
+void ivy_tendril_move_dispatch(IvyTendrilActor *arg0);
+void ivy_tendril_return_to_idle(IvyTendrilActor *arg0);
+void ivy_tendril_shaft_idle(IvyTendrilActor *arg0, s32 arg1, s32 arg2);
+void ivy_tendril_shaft_attack(IvyTendrilActor *arg0, s32 arg1, s32 arg2);
 void ivy_tendril_attach_to_parent(IvyAttachWork *arg0, s32 arg1);
-s32 ivy_tendril_check_attack_hit(s32 arg0, s16 arg1);
-s32 ivy_tendril_apply_hit_stagger(s32 arg0, s32 arg1);
-void ivy_tendril_apply_kill(void *arg0);
-void ivy_tendril_set_command(void *arg0, s32 arg1, void *arg2);
-void ivy_tendril_fade_part_tint(void *arg0);
+s32 ivy_tendril_check_attack_hit(IvyTendrilActor *arg0, s16 arg1);
+s32 ivy_tendril_apply_hit_stagger(IvyTargetActor *arg0, s32 arg1);
+void ivy_tendril_apply_kill(IvyTargetActor *arg0);
+void ivy_tendril_set_command(IvyTendrilActor *arg0, s32 arg1, void *arg2);
+void ivy_tendril_fade_part_tint(IvyTendrilActor *arg0);
 void ivy_tendril_spawn_esp(IvyEspActor *arg0, u8 arg1, u8 arg2);
-s32 ivy_tendril_register_mesh(s32 arg0, s32 arg1);
-void ivy_tendril_draw_mesh(void *arg0);
+s32 ivy_tendril_register_mesh(IvyTendrilActor *arg0, s32 arg1);
+void ivy_tendril_draw_mesh(IvyTendrilActor *arg0);
 
 void ivy_tendril_update(IvyTendrilWork *arg0) {
 
@@ -363,7 +554,7 @@ void ivy_tendril_update(IvyTendrilWork *arg0) {
         if (arg0->is_shaft_tendril == 0) {
             IvyParentCtrl *p = &arg0->parent_actor->ctrl;
             if (arg0->fade_active != 0 && p->fade_trigger != 0) {
-                ivy_tendril_fade_part_tint(arg0);
+                ivy_tendril_fade_part_tint((IvyTendrilActor *)arg0);
             }
         }
         col_resolve_actor_all(arg0);
@@ -372,7 +563,7 @@ void ivy_tendril_update(IvyTendrilWork *arg0) {
 }
 
 void ivy_tendril_render_cb(void *arg0) {
-    ivy_tendril_draw_mesh(arg0);
+    ivy_tendril_draw_mesh((IvyTendrilActor *)arg0);
 }
 
 void ivy_tendril_init(IvyTendrilInitWork *arg0) {
@@ -413,7 +604,7 @@ void ivy_tendril_init(IvyTendrilInitWork *arg0) {
     arg0->type_flags |= 0x2000;
     if ((arg0->type_flags & 0xFF) == 0) {
         shadow_alloc_slot(arg0->shadow_work, 0, 0x320190, 0, &p->world_pos_x);
-        ((GameStateMeshAlloc *)g_game_state)->heap_cursor = ivy_tendril_register_mesh(arg0, ((GameStateMeshAlloc *)g_game_state)->heap_cursor);
+        ((GameStateMeshAlloc *)g_game_state)->heap_cursor = ivy_tendril_register_mesh((IvyTendrilActor *)arg0, ((GameStateMeshAlloc *)g_game_state)->heap_cursor);
         g_ivy_tendril_shaft_resist_cnt = 0;
         arg0->flags |= 0x80400;
         arg0->type_flags |= 0x4000;
@@ -443,8 +634,8 @@ void ivy_tendril_init(IvyTendrilInitWork *arg0) {
     }
 }
 
-void ivy_tendril_move(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x1AB))) == 0) {
+void ivy_tendril_move(IvyTendrilActor *arg0) {
+    if (arg0->type_info.bytes.lo == 0) {
         ivy_tendril_master_noop();
         return;
     }
@@ -455,127 +646,127 @@ void ivy_tendril_master_noop(void) {
 
 }
 
-void ivy_tendril_move_dispatch(void *arg0) {
+void ivy_tendril_move_dispatch(IvyTendrilActor *arg0) {
     s32 temp_a1;
     u8 temp_a0;
-    void *temp_a2;
+    IvyParentCtrl *temp_a2;
 
-    k_ivy_tendril_move_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
-    if (((*(u8 *)((s8 *)(arg0) + (0x2C8))) == 0) && (temp_a2 = (*(s32 *)((s8 *)(arg0) + (0x250))) + 0x2B4, temp_a0 = (*(u8 *)((s8 *)(temp_a2) + (0xD))), (temp_a0 != 0)) && (temp_a1 = ((temp_a0 & 0x7F) - 1) & 0xFF, ((*(u8 *)((s8 *)(arg0) + (5))) != temp_a1))) {
+    k_ivy_tendril_move_state_tbl[arg0->state.s.sub.u]();
+    if ((arg0->sub.is_shaft_tendril == 0) && (temp_a2 = &arg0->parent_actor->ctrl, temp_a0 = temp_a2->command_id, (temp_a0 != 0)) && (temp_a1 = ((temp_a0 & 0x7F) - 1) & 0xFF, (arg0->state.s.sub.u != temp_a1))) {
         if (temp_a0 & 0x80) {
-            if ((*(u8 *)((s8 *)(temp_a2) + (0xF))) != (*(u8 *)((s8 *)(arg0) + (0x2B4)))) {
+            if (temp_a2->command_mask != arg0->sub.tendril_idx) {
                 return;
             }
             goto apply_command;
         }
-        if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) & (*(u8 *)((s8 *)(temp_a2) + (0xF)))) {
+        if (arg0->sub.side_mask & temp_a2->command_mask) {
 apply_command:
             ivy_tendril_set_command(arg0, temp_a1, temp_a2);
         }
     }
 }
 
-void ivy_tendril_idle_sway(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_idle_sway(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    if ((*(u8 *)((u8 *)arg0 + 6)) == 0) {
-        (*(u8 *)((u8 *)arg0 + 6)) = 1;
-        (*(s16 *)((u8 *)arg0 + 0x2C2)) = 0;
-        (*(u16 *)((u8 *)arg0 + 0x2BC)) = (*(u16 *)((u8 *)arg0 + 0x2C0));
-        (*(s32 *)((u8 *)arg0 + 0x1E8)) = ((*(u8 *)((u8 *)arg0 + 5)) << 24) + (((*(u8 *)((u8 *)arg0 + 0x2B4)) << ((*(u8 *)((u8 *)arg0 + 5)) + 2)) << 16) + 0x700;
+    if (arg0->state.s.lo.b.sub_state == 0) {
+        arg0->state.s.lo.b.sub_state = 1;
+        arg0->sub.pitch_offset.s = 0;
+        arg0->sub.yaw_offset.u = arg0->sub.base_yaw_offset;
+        arg0->anim_cmd = (arg0->state.s.sub.u << 24) + ((arg0->sub.tendril_idx << (arg0->state.s.sub.u + 2)) << 16) + 0x700;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_lash_attack(void *arg0) {
+void ivy_tendril_lash_attack(IvyTendrilActor *arg0) {
 
-    u8 *p;
-    k_ivy_tendril_lash_state_tbl[(*(u8 *)((u8 *)arg0 + 6))](arg0);
-    if ((*(u8 *)((*(u8 **)((u8 *)arg0 + 0x250)) + 0x2B4)) != 0) {
+    IvyTargetActor *p;
+    k_ivy_tendril_lash_state_tbl[arg0->state.s.lo.b.sub_state](arg0);
+    if (arg0->parent_actor->ctrl.target_partner != 0) {
         p = ((GameStatePartnerPtrU8 *)g_game_state)->partner_actor;
     } else {
-        p = g_player_actor;
+        p = (IvyTargetActor *)g_player_actor;
     }
-    if (p[0x26F] & 0x80) {
-        (*(s8 *)((u8 *)arg0 + 0x2C5)) = 1;
+    if (p->invuln_timer & 0x80) {
+        arg0->sub.hit_landed.s = 1;
     }
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_lash_delay(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_lash_delay(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     s32 r;
-    (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
+    arg0->state.s.lo.b.sub_state = (u8) (arg0->state.s.lo.b.sub_state + 1);
     r = (actor_rand_u8() & 3) + 1;
-    (*(s16 *)((s8 *)(arg0) + (0x1F4))) = (s16) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) * 2) + r);
+    arg0->timer_a.s = (s16) ((arg0->sub.tendril_idx * 2) + r);
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
 }
 
-void ivy_tendril_lash_aim(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_lash_aim(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    s32 *var_s1;
+    IvyTargetActor *var_s1;
     u16 temp_v0;
     u16 temp_v1;
-    void *temp_a0;
+    IvyParentWork *temp_a0;
 
-    temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
-    (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+    temp_v0 = arg0->timer_a.u - 1;
+    arg0->timer_a.u = temp_v0;
     if ((temp_v0 << 0x10) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000700;
-        temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
-        (*(s8 *)((s8 *)(arg0) + (0x2C5))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (6))) += 1;
-        if ((*(u8 *)((s8 *)(temp_a0) + (0x2B4))) != 0) {
+        arg0->anim_cmd = 0x04000700;
+        temp_a0 = arg0->parent_actor;
+        arg0->sub.hit_landed.s = 0;
+        arg0->state.s.lo.b.sub_state += 1;
+        if (temp_a0->ctrl.target_partner != 0) {
             var_s1 = ((GameStatePartnerPtrS32 *)g_game_state)->partner_actor;
         } else {
-            var_s1 = (s32 *)g_player_actor;
+            var_s1 = (IvyTargetActor *)g_player_actor;
         }
-        temp_v1 = (*(u16 *)((s8 *)(temp_a0) + (0x66)));
-        (*(u16 *)((s8 *)(arg0) + (0x1F6))) = temp_v1;
-        if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) == 3) {
+        temp_v1 = temp_a0->rot_y;
+        arg0->aim_yaw.u = temp_v1;
+        if (arg0->sub.side_mask == 3) {
             s32 r = actor_rand_u8() & 1;
-            s32 cur = (*(u16 *)((s8 *)(arg0) + (0x1F6))) + 0x400;
-            (*(u16 *)((s8 *)(arg0) + (0x1F6))) = cur + (r << 0xB);
+            s32 cur = arg0->aim_yaw.u + 0x400;
+            arg0->aim_yaw.u = cur + (r << 0xB);
         } else {
             s32 ang = (s16) temp_v1;
-            if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 2) {
-                (*(s16 *)((s8 *)(arg0) + (0x1F6))) = ang + 0x400;
+            if (arg0->sub.side_mask & 2) {
+                arg0->aim_yaw.s = ang + 0x400;
             } else {
-                (*(s16 *)((s8 *)(arg0) + (0x1F6))) = ang - 0x400;
+                arg0->aim_yaw.s = ang - 0x400;
             }
         }
-        (*(u16 *)((s8 *)(arg0) + (0x1F6))) += actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(var_s1) + (0x28))), (*(s32 *)((s8 *)(var_s1) + (0x30))), 0x100);
+        arg0->aim_yaw.u += actor_calc_turn_step_xz(arg0, var_s1->pos_x.full, var_s1->pos_z.full, 0x100);
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
 }
 
-void ivy_tendril_lash_swing(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_lash_swing(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     s32 temp_s1;
     s32 temp_s2;
 
-    (*(s16 *)((s8 *)(arg0) + (0x2BC))) = (s16) ((*(u16 *)((s8 *)(arg0) + (0x1F6))) - (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x250)))) + (0x66))));
+    arg0->sub.yaw_offset.s = (s16) (arg0->aim_yaw.u - arg0->parent_actor->rot_y);
     temp_s2 = skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
     actor_trigger_anim_sfx(arg0);
-    temp_s1 = *(*(s32 **)((s8 *)(arg0) + (0x214)));
-    if ((temp_s1 & 0x20000) && ((*(u8 *)((s8 *)(arg0) + (0x2C5))) == 0)) {
-        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = ivy_tendril_check_attack_hit(arg0, 5);
+    temp_s1 = *arg0->anim_event_ptr;
+    if ((temp_s1 & 0x20000) && (arg0->sub.hit_landed.u == 0)) {
+        arg0->sub.hit_landed.u = ivy_tendril_check_attack_hit(arg0, 5);
     }
     if (!(temp_s1 & 0x10000)) {
-        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = (*(s16 *)((s8 *)(arg0) + (0x2C2))) + (((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 1) ? -0x14 : 0x14);
+        arg0->sub.pitch_offset.s = arg0->sub.pitch_offset.s + ((arg0->sub.side_mask & 1) ? -0x14 : 0x14);
     } else {
-        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = (*(s16 *)((s8 *)(arg0) + (0x2C2))) + (((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 1) ? 0x14 : -0x14);
+        arg0->sub.pitch_offset.s = arg0->sub.pitch_offset.s + ((arg0->sub.side_mask & 1) ? 0x14 : -0x14);
     }
     if (temp_s2 != 0) {
         ivy_tendril_return_to_idle(arg0);
     }
 }
 
-void ivy_tendril_return_to_idle(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
-        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2BF))) & 0x7F);
+void ivy_tendril_return_to_idle(IvyTendrilActor *arg0) {
+    if (arg0->state.s.main.u == 1) {
+        arg0->state.s.sub.s = 2;
+        arg0->state.s.lo.pair_s = 0;
+        arg0->sub.ambush_flag = (u8) (arg0->sub.ambush_flag & 0x7F);
     }
 }
 
@@ -583,173 +774,168 @@ void ivy_tendril_stub_noop(void) {
 
 }
 
-void ivy_tendril_curl_back(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_curl_back(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    void *v0;
+    IvyTargetActor *v0;
     s32 s0;
-    void *s2;
-    u8 *s3;
+    IvyParentWork *s2;
+    IvyParentCtrl *s3;
 
-    s2 = *(void **)((s8 *)arg0 + 0x250);
-    s3 = (u8 *)s2 + 0x2B4;
-    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    s2 = arg0->parent_actor;
+    s3 = &s2->ctrl;
+    switch (arg0->state.s.lo.b.sub_state) {
     case IVY_CURL_DONE:
         break;
     case IVY_CURL_INIT:
-        *(u8 *)((s8 *)arg0 + 6) = 1;
+        arg0->state.s.lo.b.sub_state = 1;
         s0 = actor_rand_u8();
-        *(s32 *)((s8 *)arg0 + 0x1E8) = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
-        if (*s3 != 0) {
+        arg0->anim_cmd = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
+        if (s3->target_partner != 0) {
             v0 = ((GameStatePartnerPtrVoid *)g_game_state)->partner_actor;
         } else {
-            v0 = (s32 *)g_player_actor;
+            v0 = (IvyTargetActor *)g_player_actor;
         }
-        *(s16 *)((s8 *)arg0 + 0x1F4) = actor_atan2_xz(
-            *(s16 *)((s8 *)arg0 + 0x2A),
-            *(s16 *)((s8 *)arg0 + 0x32),
-            *(s16 *)((s8 *)v0 + 0x2A),
-            *(s16 *)((s8 *)v0 + 0x32));
+        arg0->timer_a.s = actor_atan2_xz(
+            arg0->pos_x.half.lo,
+            arg0->pos_z.half.lo,
+            v0->pos_x.half.lo,
+            v0->pos_z.half.lo);
     case IVY_CURL_RETRACT:
-        *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
-        *(s16 *)((s8 *)arg0 + 0x2C2) -= (actor_rand_u8() & 0x1F) | 0x100;
-        if (*(s16 *)((s8 *)arg0 + 0x2C2) < -0x3FF) {
-            *(u8 *)((s8 *)arg0 + 6) = 2;
+        arg0->sub.yaw_offset.s = arg0->timer_a.u - s2->rot_y;
+        arg0->sub.pitch_offset.s -= (actor_rand_u8() & 0x1F) | 0x100;
+        if (arg0->sub.pitch_offset.s < -0x3FF) {
+            arg0->state.s.lo.b.sub_state = 2;
         }
         break;
     case IVY_CURL_WAIT_PARENT:
-        if (s3[0xF] != 0) {
-            *(u8 *)((s8 *)arg0 + 6) = 3;
-            *(s32 *)((s8 *)arg0 + 0x1E8) = (*(u8 *)((s8 *)arg0 + 0x2B4) << 0x13) + 0x01000700;
+        if (s3->command_mask != 0) {
+            arg0->state.s.lo.b.sub_state = 3;
+            arg0->anim_cmd = (arg0->sub.tendril_idx << 0x13) + 0x01000700;
         }
         break;
     case IVY_CURL_UNFURL:
-        *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
-        *(s16 *)((s8 *)arg0 + 0x2C2) += (actor_rand_u8() & 0x1F) | 0x100;
+        arg0->sub.yaw_offset.s = arg0->timer_a.u - s2->rot_y;
+        arg0->sub.pitch_offset.s += (actor_rand_u8() & 0x1F) | 0x100;
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        if (*(s16 *)((s8 *)arg0 + 0x2C2) >= 0) {
-            *(u8 *)((s8 *)arg0 + 6) = 4;
+        if (arg0->sub.pitch_offset.s >= 0) {
+            arg0->state.s.lo.b.sub_state = 4;
         }
         break;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_flinch(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_flinch(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((actor_rand_u8() & 7) << 0x10) + 0x05000700);
-        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = 0;
-        (*(u16 *)((s8 *)(arg0) + (0x2BC))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x2C0)));
+    if (arg0->state.s.lo.b.sub_state == 0) {
+        arg0->state.s.lo.b.sub_state = 1U;
+        arg0->anim_cmd = (s32) (((actor_rand_u8() & 7) << 0x10) + 0x05000700);
+        arg0->sub.pitch_offset.s = 0;
+        arg0->sub.yaw_offset.u = arg0->sub.base_yaw_offset;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        arg0->state.s.sub.s = 2;
+        arg0->state.s.lo.pair_s = 0;
     }
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_begin_fade(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_begin_fade(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    (*(s8 *)((s8 *)(arg0) + (0x2C6))) = 1;
+    arg0->sub.fade_active.s = 1;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-    (*(u8 *)((s8 *)(arg0) + (0x2BF))) &= 0x7F;
-    if ((*(u8 *)((s8 *)(arg0) + (0x2C7))) == 0) {
-        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
+    arg0->sub.ambush_flag &= 0x7F;
+    if (arg0->sub.is_downed.u == 0) {
+        arg0->state.s.sub.s = 2;
     } else {
-        (*(s8 *)((s8 *)(arg0) + (5))) = 8;
+        arg0->state.s.sub.s = 8;
     }
-    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+    arg0->state.s.lo.pair_s = 0;
 }
 
-typedef struct {
-    u8 pad00[0x0E];
-    s16 pitch_offset;
-} IvyTendrilJointCtrl;
+void ivy_tendril_extend_upright(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-void ivy_tendril_extend_upright(void *arg0, s32 arg1, s32 arg2) {
-
-    IvyTendrilJointCtrl *ctrl = (IvyTendrilJointCtrl *)((u8 *)arg0 + 0x2B4);
+    IvyTendrilSub *ctrl = &arg0->sub;
 
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-    ctrl->pitch_offset = 0x400;
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ctrl->pitch_offset.s = 0x400;
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_downed(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_downed(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     u8 temp_v1;
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s8 *)((s8 *)(arg0) + (0x2C7))) = 1;
-        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = 0x400;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((actor_rand_u8() & 7) << 0x10);
+    if (arg0->state.s.lo.b.sub_state == 0) {
+        arg0->state.s.lo.b.sub_state = 1U;
+        arg0->sub.is_downed.s = 1;
+        arg0->sub.pitch_offset.s = 0x400;
+        arg0->anim_cmd = (s32) ((actor_rand_u8() & 7) << 0x10);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2BF)));
-        if ((temp_v1 == 1) && ((*(u8 *)((s8 *)(arg0) + (0x2C6))) == 0)) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x02020000;
-            (*(s8 *)((s8 *)(arg0) + (0x2BE))) = 0;
-            (*(u8 *)((s8 *)(arg0) + (0x206))) = temp_v1;
+        temp_v1 = arg0->sub.ambush_flag;
+        if ((temp_v1 == 1) && (arg0->sub.fade_active.u == 0)) {
+            arg0->state.word = 0x02020000;
+            arg0->sub.attack_cooldown.s = 0;
+            arg0->downed_flag = temp_v1;
         }
     }
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_shaft_update(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_shaft_update(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+    if (arg0->state.s.lo.b.sub_state == 0) {
         ivy_tendril_shaft_idle(arg0, arg1, arg2);
     } else {
         ivy_tendril_shaft_attack(arg0, arg1, arg2);
     }
-    (*(u8 *)((s8 *)(arg0) + (0x2C9))) = (*(u8 *)((s8 *)(arg0) + (6)));
-    (*(u8 *)((s8 *)(arg0) + (0x2CA))) = (*(u8 *)((s8 *)(arg0) + (7)));
-    if (((*(s16 *)((s8 *)(arg0) + (0x270))) == 1) || (((GameStateRoomEventU16 *)g_game_state)->room_event_flags & 0x10)) {
-        (*(s16 *)((s8 *)(arg0) + (0x1F2))) = -1;
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x030A0000;
+    arg0->sub.saved_sub_state = arg0->state.s.lo.b.sub_state;
+    arg0->sub.saved_step = arg0->state.s.lo.b.step;
+    if ((arg0->trigger_flag == 1) || (((GameStateRoomEventU16 *)g_game_state)->room_event_flags & 0x10)) {
+        arg0->hp = -1;
+        arg0->state.word = 0x030A0000;
     }
 }
 
-void ivy_tendril_shaft_idle(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_shaft_idle(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     s32 temp_s0;
 
-    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
+    if (arg0->state.s.lo.b.step == 0) {
+        arg0->state.s.lo.b.step = 1U;
         temp_s0 = actor_rand_u8();
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((((temp_s0 & 1) + 1) << 0x18) + ((actor_rand_u8() & 0xF) << 0x10) + 0x700);
+        arg0->anim_cmd = (s32) ((((temp_s0 & 1) + 1) << 0x18) + ((actor_rand_u8() & 0xF) << 0x10) + 0x700);
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((((actor_rand_u8() & 1) + 1) << 0x18) + 0x700);
+        arg0->anim_cmd = (s32) ((((actor_rand_u8() & 1) + 1) << 0x18) + 0x700);
     }
-    if (((*(u16 *)((s8 *)(arg0) + (0x1AA))) != 0x2021) && ((*(u8 *)((s8 *)(arg0) + (0x2BE))) == 0) && ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) < 0x7D0U)) {
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+    if ((arg0->type_info.flags != 0x2021) && (arg0->sub.attack_cooldown.u == 0) && (arg0->dist_to_player < 0x7D0U)) {
+        arg0->state.s.lo.pair_s = 0x100;
     }
 }
 
-void ivy_tendril_shaft_attack(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_shaft_attack(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
-    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000700;
-        (*(s16 *)((s8 *)(arg0) + (0x66))) = 0x400;
-        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 0U;
+    if (arg0->state.s.lo.b.step == 0) {
+        arg0->state.s.lo.b.step = 1U;
+        arg0->anim_cmd = 0x04000700;
+        arg0->rot_y = 0x400;
+        arg0->sub.hit_landed.u = 0U;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
-        (*(s8 *)((s8 *)(arg0) + (0x2BE))) = (s8) ((actor_rand_u8() & 0xF) + 0x1E);
-        (*(s16 *)((s8 *)(arg0) + (0x66))) = 0x800;
+        arg0->state.s.lo.pair_s = 0;
+        arg0->sub.attack_cooldown.s = (s8) ((actor_rand_u8() & 0xF) + 0x1E);
+        arg0->rot_y = 0x800;
     }
     actor_trigger_anim_sfx(arg0);
-    if ((*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x20000) && ((*(u8 *)((s8 *)(arg0) + (0x2C5))) == 0)) {
-        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = ivy_tendril_check_attack_hit(arg0, 1);
+    if ((*arg0->anim_event_ptr & 0x20000) && (arg0->sub.hit_landed.u == 0)) {
+        arg0->sub.hit_landed.u = ivy_tendril_check_attack_hit(arg0, 1);
     }
 }
 
-void ivy_tendril_parent_die(void *arg0) {
-    k_ivy_tendril_parent_die_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void ivy_tendril_parent_die(IvyTendrilActor *arg0) {
+    k_ivy_tendril_parent_die_tbl[arg0->state.s.sub.u]();
 }
 
 void ivy_tendril_collapse(IvyCollapseWork *arg0, s32 arg1, s32 arg2) {
@@ -831,74 +1017,61 @@ void ivy_tendril_drop_to_floor(IvyDropWork *arg0, s32 arg1, s32 arg2) {
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
 }
 
-void ivy_tendril_corpse_ambush(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_corpse_ambush(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
-    void *temp_s3 = (u8 *)(*(s32 *)((u8 *)arg0 + 0x250)) + 0x2B4;
-    if ((*(u8 *)((u8 *)arg0 + 6)) < 2U) {
-        k_ivy_tendril_corpse_ambush_tbl[(*(u8 *)((u8 *)arg0 + 6))](arg0, arg1, arg2);
+    IvyParentCtrl *temp_s3 = &arg0->parent_actor->ctrl;
+    if (arg0->state.s.lo.b.sub_state < 2U) {
+        k_ivy_tendril_corpse_ambush_tbl[arg0->state.s.lo.b.sub_state](arg0, arg1, arg2);
     }
-    if ((*(u8 *)((u8 *)arg0 + 0x2C7)) != 0) {
-        temp_v1 = (*(u8 *)((u8 *)temp_s3 + 0xD));
+    if (arg0->sub.is_downed.u != 0) {
+        temp_v1 = temp_s3->command_id;
         if (temp_v1 == 7) {
             ivy_tendril_begin_fade(arg0, arg1, arg2);
-            (*(s8 *)((u8 *)arg0 + 4)) = 1;
+            arg0->state.s.main.s = 1;
             return;
         }
         if (temp_v1 == 0x45) {
             ivy_tendril_begin_fade(arg0, arg1, arg2);
-            (*(s8 *)((u8 *)arg0 + 5)) = 4;
-            (*(u16 *)((u8 *)arg0 + 6)) = 0;
+            arg0->state.s.sub.s = 4;
+            arg0->state.s.lo.pair_u = 0;
         }
     }
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_corpse_wait(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_corpse_wait(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     u16 temp_v0;
-    u8 *temp_s1;
+    IvyParentCtrl *temp_s1;
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
-    temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x250))) + 0x2B4;
-    switch (temp_v1) {                              
+    temp_v1 = arg0->state.s.lo.b.step;
+    temp_s1 = &arg0->parent_actor->ctrl;
+    switch (temp_v1) {
     case IVY_CORPSE_WAIT_INIT:
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) ((actor_rand_u8() & 0x1F) + 0x1E);
-        
+        arg0->state.s.lo.b.step = 1U;
+        arg0->timer_a.u = (u16) ((actor_rand_u8() & 0x1F) + 0x1E);
+
     case IVY_CORPSE_WAIT_COUNTDOWN:
-        temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+        temp_v0 = arg0->timer_a.u - 1;
+        arg0->timer_a.u = temp_v0;
         if ((temp_v0 << 0x10) == 0) {
-            (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
-            (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x033C0700;
+            arg0->state.s.lo.b.step = 2U;
+            arg0->anim_cmd = 0x033C0700;
         }
         break;
     case IVY_CORPSE_WAIT_TWITCH:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            (*(u8 *)((s8 *)(arg0) + (7))) = 0U;
+            arg0->state.s.lo.b.step = 0U;
         }
         break;
     }
-    if (((*temp_s1 != 0) && ((u32) ((*(s32 *)((s8 *)(arg0) + (0x290))) & 0x3FFFFFFF) < 0x3E8U)) || ((*temp_s1 == 0) && ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) < 0x3E8U))) {
-        if ((*(u8 *)((s8 *)(arg0) + (0x2BE))) == 0) {
-            (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+    if (((temp_s1->target_partner != 0) && ((u32) (arg0->dist_to_partner & 0x3FFFFFFF) < 0x3E8U)) || ((temp_s1->target_partner == 0) && (arg0->dist_to_player < 0x3E8U))) {
+        if (arg0->sub.attack_cooldown.u == 0) {
+            arg0->state.s.lo.pair_s = 0x100;
         }
     }
 }
-
-typedef struct {
-    s32 flags;
-    u8 pad04[0x5C];
-    s32 tint_rgb;
-    u8 pad64[0xCC];
-    s16 burn_rot_x;
-    s16 burn_rot_y;
-    s8 burn_scale_x;
-    s8 burn_scale_y;
-    s16 burn_timer;
-    u8 pad138[0x40];
-} IvyTendrilPart;
 
 typedef struct {
     u8 pad00[6];
@@ -977,7 +1150,7 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
         actor_trigger_anim_sfx(arg0);
         tmp = *arg0->anim_event_ptr;
         if ((tmp & 0x20000) && (arg0->hit_landed == 0)) {
-            arg0->hit_landed = ivy_tendril_check_attack_hit(arg0, 5);
+            arg0->hit_landed = ivy_tendril_check_attack_hit((IvyTendrilActor *)arg0, 5);
         }
         if (tmp & 0x10000) {
             arg0->state_lo.bytes.step = 2;
@@ -1012,57 +1185,57 @@ void ivy_tendril_corpse_lash(IvyTendrilLashWork *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void ivy_tendril_rise_up(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_rise_up(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     s16 temp_v0;
     u8 temp_v1;
-    void *temp_a0;
+    IvyTendrilSub *temp_a0;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    temp_a0 = (unsigned char *)(arg0) + 0x2B4;
+    temp_v1 = arg0->state.s.lo.b.sub_state;
+    temp_a0 = &arg0->sub;
     switch (temp_v1) {
     case IVY_RISE_INIT:
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(u16 *)((s8 *)(temp_a0) + (0xE))) = 0x400U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) << 0x13) + 0xF00);
+        arg0->state.s.lo.b.sub_state = 1U;
+        temp_a0->pitch_offset.u = 0x400U;
+        arg0->anim_cmd = (s32) ((arg0->sub.tendril_idx << 0x13) + 0xF00);
     case IVY_RISE_UNPITCH:
-        temp_v0 = (*(s16 *)((s8 *)(temp_a0) + (0xE))) - 0x20;
-        (*(s16 *)((s8 *)(temp_a0) + (0xE))) = temp_v0;
+        temp_v0 = temp_a0->pitch_offset.s - 0x20;
+        temp_a0->pitch_offset.s = temp_v0;
         if (temp_v0 < 0) {
-            (*(u16 *)((s8 *)(temp_a0) + (0xE))) = 0U;
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+            temp_a0->pitch_offset.u = 0U;
+            arg0->state.word = 0x01000000;
         }
         break;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_burn_shrink(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     u32 i;
     IvyTendrilPart *p;
 
-    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    switch (arg0->state.s.lo.b.sub_state) {
     case IVY_BURN_INIT:
-        *(u8 *)((s8 *)arg0 + 6) = 1;
-        *(s16 *)((s8 *)arg0 + 0x212) = 0x1000;
-        *(s32 *)arg0 |= 0x800;
+        arg0->state.s.lo.b.sub_state = 1;
+        arg0->burn_scale = 0x1000;
+        arg0->flags |= 0x800;
         for (i = 0; i < 3U; i++) {
-            p = &(*(IvyTendrilPart **)((s8 *)arg0 + 0x234))[i];
+            p = &arg0->parts[i];
             p->tint_rgb = 0x3F2F5F;
         }
-        ivy_tendril_spawn_esp(arg0, 0, 2);
-        if (*(u8 *)((s8 *)arg0 + 0x2C7) == 0) {
-            *(s32 *)((s8 *)arg0 + 0x1E8) = ((actor_rand_u8() & 7) << 0x10) + 0x05000700;
+        ivy_tendril_spawn_esp((IvyEspActor *)arg0, 0, 2);
+        if (arg0->sub.is_downed.u == 0) {
+            arg0->anim_cmd = ((actor_rand_u8() & 7) << 0x10) + 0x05000700;
         }
     case IVY_BURN_SHRINK:
-        *(s16 *)((s8 *)arg0 + 0x212) -= 0x20;
-        if (*(s16 *)((s8 *)arg0 + 0x212) < 0xA00) {
-            *(u8 *)((s8 *)arg0 + 6) = 2;
-            *(s16 *)((s8 *)arg0 + 0x212) = 0xA00;
+        arg0->burn_scale -= 0x20;
+        if (arg0->burn_scale < 0xA00) {
+            arg0->state.s.lo.b.sub_state = 2;
+            arg0->burn_scale = 0xA00;
             for (i = 0; i < 3U; i++) {
-                p = &(*(IvyTendrilPart **)((s8 *)arg0 + 0x234))[i];
+                p = &arg0->parts[i];
                 p->burn_rot_x = 0;
                 p->burn_rot_y = 0;
                 p->burn_timer = 0x1E;
@@ -1071,35 +1244,35 @@ void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
                 p->flags |= 0x10;
             }
         }
-        if (*(u8 *)((s8 *)arg0 + 0x2C7) == 0) {
+        if (arg0->sub.is_downed.u == 0) {
             skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         }
         break;
     case IVY_BURN_DONE:
         break;
     }
-    ivy_tendril_attach_to_parent(arg0, 0);
+    ivy_tendril_attach_to_parent((IvyAttachWork *)arg0, 0);
 }
 
-void ivy_tendril_dissolve(void *arg0) {
+void ivy_tendril_dissolve(IvyTendrilActor *arg0) {
 
     u32 var_s0;
     IvyTendrilPart *p;
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s8 *)((s8 *)(arg0) + (0x2CC))) = 1;
+    if (arg0->state.s.lo.b.sub_state == 0) {
+        arg0->state.s.lo.b.sub_state = 1U;
+        arg0->sub.is_dissolved.s = 1;
         for (var_s0 = 0; var_s0 < 3U; var_s0++) {
-            p = &(*(IvyTendrilPart **)((s8 *)(arg0) + (0x234)))[var_s0];
+            p = &arg0->parts[var_s0];
             p->tint_rgb = 0x104010;
-            ivy_tendril_spawn_esp(arg0, var_s0 & 0xFF, 0);
+            ivy_tendril_spawn_esp((IvyEspActor *)arg0, var_s0 & 0xFF, 0);
         }
     }
 }
 
-void ivy_tendril_shaft_damage(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x2C8))) != 0) {
-        k_ivy_tendril_shaft_dmg_tbl[(*(u8 *)((s8 *)(arg0) + (5))) - 1]();
+void ivy_tendril_shaft_damage(IvyTendrilActor *arg0) {
+    if (arg0->sub.is_shaft_tendril != 0) {
+        k_ivy_tendril_shaft_dmg_tbl[arg0->state.s.sub.u - 1]();
     }
 }
 
@@ -1116,22 +1289,22 @@ void ivy_tendril_shaft_hit_resist(IvyShaftResistWork *arg0, s32 arg1, s32 arg2) 
     a = arg0->saved_sub_state << 8;
     b = arg0->saved_step + 0x90000;
     arg0->state_word = (a + b) + 0x01000000;
-    ivy_tendril_shaft_update(arg0, arg1, arg2);
+    ivy_tendril_shaft_update((IvyTendrilActor *)arg0, arg1, arg2);
 }
 
-void ivy_tendril_shaft_burn_die(void *arg0, s32 arg1, s32 arg2) {
+void ivy_tendril_shaft_burn_die(IvyTendrilActor *arg0, s32 arg1, s32 arg2) {
 
     s32 s0;
     u32 i;
 
-    if (*(u8 *)((s8 *)arg0 + 6) == 0) {
-        *(u8 *)((s8 *)arg0 + 6) = 1;
-        *(s16 *)((s8 *)arg0 + 0x212) = 0x1000;
-        *(s32 *)arg0 |= 0x800;
+    if (arg0->state.s.lo.b.sub_state == 0) {
+        arg0->state.s.lo.b.sub_state = 1;
+        arg0->burn_scale = 0x1000;
+        arg0->flags |= 0x800;
         s0 = actor_rand_u8();
-        *(s32 *)((s8 *)arg0 + 0x1E8) = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
-        *(s16 *)((s8 *)arg0 + 0x1F4) = 1;
-        *(s16 *)((s8 *)arg0 + 0x66) = 0x800;
+        arg0->anim_cmd = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
+        arg0->timer_a.s = 1;
+        arg0->rot_y = 0x800;
         actor_set_defeated_flag(arg0);
         if (!(((GameStateRoomEventU16 *)g_game_state)->room_event_flags & 0x10)) {
             sndmgr_queue_actor_sfx(8, arg0);
@@ -1139,19 +1312,19 @@ void ivy_tendril_shaft_burn_die(void *arg0, s32 arg1, s32 arg2) {
         ((GameStateRoomEventU16 *)g_game_state)->room_event_flags |= 0x10;
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-    if (--(*(s16 *)((s8 *)arg0 + 0x1F4)) == 0) {
-        *(s32 *)arg0 &= ~0x800;
+    if (--arg0->timer_a.s == 0) {
+        arg0->flags &= ~0x800;
         for (i = 0; i < 3U; i++) {
-            ivy_tendril_spawn_esp(arg0, i & 0xFF, (*(s16 *)((s8 *)arg0 + 0x212) >= 0x801) ? 4 : 5);
+            ivy_tendril_spawn_esp((IvyEspActor *)arg0, i & 0xFF, (arg0->burn_scale >= 0x801) ? 4 : 5);
         }
-        *(s16 *)((s8 *)arg0 + 0x1F4) = 0xC;
-        *(s32 *)arg0 |= 0x800;
+        arg0->timer_a.s = 0xC;
+        arg0->flags |= 0x800;
     }
     ivy_tendril_fade_part_tint(arg0);
-    if ((*(s16 *)((s8 *)arg0 + 0x212) -= 0x20) < 0) {
-        *(s16 *)((s8 *)arg0 + 0x212) = 0;
-        *(s32 *)((s8 *)arg0 + 4) = 0x07000000;
-        *(u16 *)((s8 *)arg0 + 0x1AA) |= 0x4000;
+    if ((arg0->burn_scale -= 0x20) < 0) {
+        arg0->burn_scale = 0;
+        arg0->state.word = 0x07000000;
+        arg0->type_info.flags |= 0x4000;
     }
 }
 
@@ -1159,18 +1332,18 @@ void ivy_tendril_event_noop(void) {
 
 }
 
-void ivy_tendril_despawn(void *arg0) {
-    (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) | 0x4400);
+void ivy_tendril_despawn(IvyTendrilActor *arg0) {
+    arg0->type_info.flags = (u16) (arg0->type_info.flags | 0x4400);
 }
 
-s32 ivy_tendril_get_part_pos(s32 arg0, s32 arg1, s32 arg2) {
-    void *temp_v0;
+IvyTendrilPart *ivy_tendril_get_part_pos(IvyTendrilActor *arg0, SVECTOR *arg1, s32 arg2) {
+    IvyTendrilPart *temp_v0;
 
-    temp_v0 = (*(s32 *)((s8 *)(arg0) + (0x234))) + (arg2 * 0x178);
-    (*(u16 *)(arg1)) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x4E)));
-    (*(u16 *)((s8 *)(arg1) + (2))) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x52)));
-    (*(u16 *)((s8 *)(arg1) + (4))) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x56)));
-    return (s32) temp_v0;
+    temp_v0 = &arg0->parts[arg2];
+    arg1->x = temp_v0->world_x.half.lo;
+    arg1->y = temp_v0->world_y.half.lo;
+    arg1->z = temp_v0->world_z.half.lo;
+    return temp_v0;
 }
 
 void ivy_tendril_attach_to_parent(IvyAttachWork *arg0, s32 arg1) {
@@ -1181,7 +1354,7 @@ void ivy_tendril_attach_to_parent(IvyAttachWork *arg0, s32 arg1) {
     IvyAttachPart *part;
 
     parent = arg0->parent_actor;
-    part = ivy_tendril_get_part_pos(parent, &v1, arg0->parent_bone_idx - 1);
+    part = (IvyAttachPart *)ivy_tendril_get_part_pos((IvyTendrilActor *)parent, &v1, arg0->parent_bone_idx - 1);
     arg0->pos_x = v1.x;
     arg0->pos_y = v1.y;
     arg0->pos_z = v1.z;
@@ -1203,23 +1376,23 @@ void ivy_tendril_attach_to_parent(IvyAttachWork *arg0, s32 arg1) {
     }
 }
 
-s32 ivy_tendril_hit_target(void *arg0, s32 arg1, s16 arg2) {
+s32 ivy_tendril_hit_target(IvyTendrilActor *arg0, s32 arg1, s16 arg2) {
 
-    void *s0;
+    IvyTargetActor *s0;
     s32 i;
     s32 v1;
 
     if (arg1 != 0) {
         s0 = ((GameStateHitTarget *)g_game_state)->partner_actor;
     } else {
-        s0 = (s32 *)g_player_actor;
+        s0 = (IvyTargetActor *)g_player_actor;
     }
     for (i = 1; i < 3; i++) {
-        u8 *p = *(u8 **)((s8 *)arg0 + 0x234) + i * 0x178;
-        if (*(s16 *)((s8 *)s0 + 0x1F2) >= 0 &&
-            actor_within_xz_dist((s8 *)s0 + 0x28, p + 0x4C, 0x2BC) != 0 &&
-            *(u8 *)((s8 *)arg0 + 0x1A2) == *(u8 *)((s8 *)s0 + 0x1A2)) {
-            if (*(u8 *)((s8 *)s0 + 0x26F) & 0x80) {
+        IvyTendrilPart *p = &arg0->parts[i];
+        if (s0->hp >= 0 &&
+            actor_within_xz_dist(&s0->pos_x, &p->world_x, 0x2BC) != 0 &&
+            arg0->floor_id == s0->floor_id) {
+            if (s0->invuln_timer & 0x80) {
                 return -1;
             }
             if (arg1 == 0) {
@@ -1244,7 +1417,7 @@ s32 ivy_tendril_hit_target(void *arg0, s32 arg1, s16 arg2) {
     return 0;
 }
 
-s32 ivy_tendril_check_attack_hit(s32 arg0, s16 arg1) {
+s32 ivy_tendril_check_attack_hit(IvyTendrilActor *arg0, s16 arg1) {
 
     s32 ret;
 
@@ -1261,44 +1434,44 @@ s32 ivy_tendril_check_attack_hit(s32 arg0, s16 arg1) {
     return 0;
 }
 
-s32 ivy_tendril_apply_hit_stagger(s32 arg0, s32 arg1) {
-    (*(s8 *)((s8 *)(arg0) + (5))) = (s8) arg1;
-    (*(s8 *)((s8 *)(arg0) + (4))) = 2;
-    (*(s8 *)((s8 *)(arg0) + (6))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (7))) = 0;
-    (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
+s32 ivy_tendril_apply_hit_stagger(IvyTargetActor *arg0, s32 arg1) {
+    arg0->routine_1 = (s8) arg1;
+    arg0->routine_0 = 2;
+    arg0->routine_2 = 0;
+    arg0->routine_3 = 0;
+    arg0->invuln_timer = (u8) (arg0->invuln_timer | 0x80);
     pad_rumble_add_small(3, 0);
     return pad_rumble_add_large(4, 0xC8, 3);
 }
 
-void ivy_tendril_apply_kill(void *arg0) {
-    (*(s8 *)((s8 *)(arg0) + (4))) = 3;
-    (*(s8 *)((s8 *)(arg0) + (5))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (6))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (7))) = 0;
+void ivy_tendril_apply_kill(IvyTargetActor *arg0) {
+    arg0->routine_0 = 3;
+    arg0->routine_1 = 0;
+    arg0->routine_2 = 0;
+    arg0->routine_3 = 0;
 }
 
-void ivy_tendril_set_command(void *arg0, s32 arg1, void *arg2) {
+void ivy_tendril_set_command(IvyTendrilActor *arg0, s32 arg1, void *arg2) {
     if (!(arg1 & 0x40)) {
-        (*(s8 *)((s8 *)(arg0) + (5))) = arg1;
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        arg0->state.s.sub.s = arg1;
+        arg0->state.s.lo.pair_s = 0;
         return;
     }
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (((arg1 & 0xF) << 0x10) + 0x02000000);
+    arg0->state.word = (s32) (((arg1 & 0xF) << 0x10) + 0x02000000);
 }
 
-void ivy_tendril_fade_part_tint(void *arg0) {
+void ivy_tendril_fade_part_tint(IvyTendrilActor *arg0) {
     s32 temp_v0;
     s32 var_a1;
     s32 var_a2;
     s32 var_t0;
     s32 var_v1;
     u32 var_t1;
-    void *temp_a3;
+    IvyTendrilPart *temp_a3;
 
     for (var_t1 = 0; var_t1 < 3U; var_t1++) {
-        temp_a3 = (*(u8 **)((s8 *)(arg0) + (0x234))) + var_t1 * 0x178;
-        temp_v0 = (*(s32 *)((s8 *)(temp_a3) + (0x60)));
+        temp_a3 = &arg0->parts[var_t1];
+        temp_v0 = temp_a3->tint_rgb;
         var_a2 = temp_v0 & 0xFF;
         if (var_a2 != 0) {
             var_a2 -= 1;
@@ -1311,7 +1484,7 @@ void ivy_tendril_fade_part_tint(void *arg0) {
         if (var_v1 & 0xFF0000) {
             var_v1 += 0xFFFF0000;
         }
-        (*(s32 *)((s8 *)(temp_a3) + (0x60))) = (s32) (var_v1 | var_a1 | var_a2);
+        temp_a3->tint_rgb = (s32) (var_v1 | var_a1 | var_a2);
     }
 }
 
@@ -1327,15 +1500,15 @@ void ivy_tendril_spawn_esp(IvyEspActor *arg0, u8 arg1, u8 arg2) {
     esp_spawn_basic((e->esp_id << 24) | (e->esp_type << 16) | e->esp_param, rot, ptr, &vec);
 }
 
-s32 ivy_tendril_register_mesh(s32 arg0, s32 arg1) {
-    return skin_alloc_joint_blend_bufs(arg0, (*(s32 *)((s8 *)(arg0) + (0x234))), (s32) &g_ivy_tendril_skin_joint_1, skin_alloc_joint_blend_bufs(arg0, (*(s32 *)((s8 *)(arg0) + (0x234))), (s32) &g_ivy_tendril_skin_joint_0, arg1));
+s32 ivy_tendril_register_mesh(IvyTendrilActor *arg0, s32 arg1) {
+    return skin_alloc_joint_blend_bufs(arg0, arg0->parts, (s32) &g_ivy_tendril_skin_joint_1, skin_alloc_joint_blend_bufs(arg0, arg0->parts, (s32) &g_ivy_tendril_skin_joint_0, arg1));
 }
 
-void ivy_tendril_draw_mesh(void *arg0) {
-    s32 *temp_s0;
+void ivy_tendril_draw_mesh(IvyTendrilActor *arg0) {
+    IvyTendrilPart *temp_s0;
 
-    if ((*(u8 *)((s8 *)(arg0) + (0x2CC))) == 0) {
-        temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
+    if (arg0->sub.is_dissolved.u == 0) {
+        temp_s0 = arg0->parts;
         skin_blend_joint_vertices(arg0, temp_s0, &g_ivy_tendril_skin_joint_0);
         skin_blend_joint_vertices(arg0, temp_s0, &g_ivy_tendril_skin_joint_1);
         skin_submit_root_part_dl(arg0);
