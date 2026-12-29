@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Safe, C-lexer-aware, atomic cross-repo symbol & TU renamer for BFN64 decomp.
+"""Safe, C-lexer-aware, atomic cross-repo symbol & TU renamer for RE2 N64 decomp.
 
 Features:
 - Tokenizes C/H files properly: skips comments (// and /* */), string literals, and char literals.
 - Validates every new identifier (valid C ident, not a C keyword, collision checks).
-- Handles collapsing duplicate hex aliases (e.g., func_4000193c -> heap_alloc) by removing
-  redundant extern declarations in files that already declare the canonical symbol, and
-  removing dead aliases from linker/symbol_addrs.ld.
-- Supports renaming a TU file + updating config/tu_map.json via --rename-tu old_id new_id.
+- Maintains both linker/symbol_addrs.ld and linker/symbol_addrs_slot2.ld (PROVIDE format)
+  atomically, collapsing duplicate hex aliases and shifting slot-2 overlay symbols (+0xcb90
+  for 0x80161cf0..0x8016e880) consistently.
+- Supports renaming TU files + updating config/tu_map.json via --rename-tu old_id new_id
+  or --rename-tu-map <json>.
 """
 import argparse
 import json
@@ -17,6 +18,9 @@ import re
 import sys
 
 DECOMP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SLOT1_LO = 0x80161CF0
+SLOT1_HI = 0x8016E880
+SLOT2_DELTA = 0xCB90
 
 C_KEYWORDS = {
     "auto", "break", "case", "char", "const", "continue", "default", "do",
@@ -29,8 +33,8 @@ C_KEYWORDS = {
 }
 
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+PROVIDE_RE = re.compile(r"^\s*(?:PROVIDE\s*\(\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x([0-9a-fA-F]+)\s*\)?\s*;")
 
-# Single-pass C lexer that preserves exact source text outside identifiers.
 TOKEN_RE = re.compile(
     r"""
     (?P<comment>//[^\n]*|/\*[\s\S]*?\*/)
@@ -43,7 +47,6 @@ TOKEN_RE = re.compile(
 
 
 def rewrite_c_text(text, mapping, skip_member_after_dot=False):
-    """Replace identifier tokens according to mapping while preserving comments/strings."""
     changed = 0
     out = []
     pos = 0
@@ -54,7 +57,6 @@ def rewrite_c_text(text, mapping, skip_member_after_dot=False):
             out.append(text[pos:s])
         tok = m.group(0)
         if m.lastgroup == "ident" and tok in mapping:
-            # Optional guard: don't replace struct member accesses (.foo or ->foo) when renaming globals/funcs
             is_member = False
             if skip_member_after_dot:
                 k = s - 1
@@ -76,7 +78,6 @@ def rewrite_c_text(text, mapping, skip_member_after_dot=False):
 
 
 def dedup_extern_decls(text, target_names):
-    """Remove duplicate file-scope and redundant block-scope extern function decls for target_names."""
     if not target_names:
         return text
     lines = text.splitlines(keepends=True)
@@ -87,12 +88,11 @@ def dedup_extern_decls(text, target_names):
         r"^extern\s+(?:const\s+)?[A-Za-z_][A-Za-z0-9_\s\*]*?\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*;\s*$"
     )
 
-    fn_decls = {}       # name -> list of (line_idx, has_proto, ret_rank, norm_line)
-    block_fn_decls = {} # name -> list of (line_idx, has_proto, ret_rank, norm_line)
-    var_decls = {}      # name -> list of (line_idx, norm_line)
+    fn_decls = {}
+    block_fn_decls = {}
+    var_decls = {}
 
     def ret_rank(s):
-        # Prefer f32/f64 and pointer return types over void, and void over generic m2c s32
         head = s.split("(", 1)[0]
         if re.search(r"\b(f32|f64)\b", head):
             return 4
@@ -125,13 +125,11 @@ def dedup_extern_decls(text, target_names):
     drop = set()
     for nm, lst in fn_decls.items():
         if len(lst) > 1:
-            # Pick best single file-scope declaration (highest (has_proto, ret_rank), earliest index)
             best = max(lst, key=lambda r: (r[1], r[2], -r[0]))
             for r in lst:
                 if r[0] != best[0]:
                     drop.add(r[0])
 
-    # Drop any block-scope extern function decl when a file-scope extern decl already exists!
     for nm, blst in block_fn_decls.items():
         if nm in fn_decls:
             for r in blst:
@@ -152,8 +150,7 @@ def dedup_extern_decls(text, target_names):
     return "".join(ln for i, ln in enumerate(lines) if i not in drop)
 
 
-def collect_elf_and_asm_symbols():
-    """Return dict name -> vma for all symbols defined in compiled .o files and manifest ASM."""
+def collect_elf_defs():
     sys.path.insert(0, os.path.join(DECOMP_DIR, "tools"))
     import port_from_ijim as pfi
 
@@ -173,13 +170,6 @@ def collect_elf_and_asm_symbols():
                     defs[s["name"]] = tv + s["value"]
                 elif sn in (".rodata", ".rdata") and rv is not None:
                     defs[s["name"]] = rv + s["value"]
-
-    man = json.load(open(os.path.join(DECOMP_DIR, "config", "rom_extract_manifest.json")))
-    for m in man["modules"]:
-        if m.get("kind") == "asm":
-            mv = int(m["vma"], 16)
-            for off, sname, stype, ssz in m.get("symbols", []):
-                defs[sname] = mv + off
     return defs
 
 
@@ -188,7 +178,7 @@ def load_symbol_addrs():
     header = []
     syms = {}
     for ln in open(path):
-        m = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x([0-9a-fA-F]+)\s*;", ln)
+        m = PROVIDE_RE.match(ln)
         if m:
             syms[m.group(1)] = int(m.group(2), 16)
         elif not syms:
@@ -197,159 +187,211 @@ def load_symbol_addrs():
 
 
 def save_symbol_addrs(header, syms):
-    path = os.path.join(DECOMP_DIR, "linker", "symbol_addrs.ld")
-    lines = list(header)
-    for nm, v in sorted(syms.items(), key=lambda kv: (kv[1], kv[0])):
-        lines.append(f"{nm} = 0x{v:08X};\n")
-    pathlib.Path(path).write_text("".join(lines))
+    path1 = os.path.join(DECOMP_DIR, "linker", "symbol_addrs.ld")
+    path2 = os.path.join(DECOMP_DIR, "linker", "symbol_addrs_slot2.ld")
+    ordered = sorted(syms.items(), key=lambda kv: (kv[1], kv[0]))
+
+    lines1 = list(header) if header else ["/* Auto-maintained external symbol addresses for RE2 N64 */\n"]
+    lines2 = ["/* Auto-generated slot-2 shifted symbols (+0xcb90 for 0x80161cf0..0x8016e880) */\n"]
+    for nm, v in ordered:
+        lines1.append(f"PROVIDE({nm} = 0x{v:08x});\n")
+        v2 = (v + SLOT2_DELTA) if (SLOT1_LO <= v < SLOT1_HI) else v
+        lines2.append(f"PROVIDE({nm} = 0x{v2:08x});\n")
+    pathlib.Path(path1).write_text("".join(lines1))
+    pathlib.Path(path2).write_text("".join(lines2))
 
 
-def rename_tu(old_id, new_id, dry_run=False):
+def rename_tus(pairs, dry_run=False):
     tu_map_path = os.path.join(DECOMP_DIR, "config", "tu_map.json")
     tu_map = json.load(open(tu_map_path))
-    hit = None
-    for t in tu_map["tus"]:
-        if t["id"] == new_id:
+    by_id = {t["id"]: t for t in tu_map["tus"]}
+
+    # Validate batch atomically
+    new_ids = set()
+    for old_id, new_id in pairs:
+        if old_id == new_id:
+            continue
+        if old_id not in by_id:
+            sys.exit(f"ERROR: source TU id not found: {old_id}")
+        if new_id in new_ids:
+            sys.exit(f"ERROR: duplicate target TU id: {new_id}")
+        new_ids.add(new_id)
+    old_set = {o for o, n in pairs if o != n}
+    for old_id, new_id in pairs:
+        if old_id == new_id:
+            continue
+        if new_id in by_id and new_id not in old_set:
             sys.exit(f"ERROR: target TU id already exists: {new_id}")
-        if t["id"] == old_id:
-            hit = t
-    if hit is None:
-        sys.exit(f"ERROR: source TU id not found: {old_id}")
-    old_src = os.path.join(DECOMP_DIR, hit["src"])
-    new_src_rel = f"src/matching/{new_id}.c"
-    new_src = os.path.join(DECOMP_DIR, new_src_rel)
-    if os.path.exists(new_src):
-        sys.exit(f"ERROR: target file already exists: {new_src}")
-    print(f"RENAME TU: {old_id} -> {new_id} ({hit['src']} -> {new_src_rel})")
+
     if dry_run:
+        for old_id, new_id in pairs:
+            if old_id != new_id:
+                print(f"[DRY-RUN] RENAME TU: {old_id} -> {new_id}")
         return
-    os.makedirs(os.path.dirname(new_src), exist_ok=True)
-    os.rename(old_src, new_src)
-    hit["id"] = new_id
-    hit["src"] = new_src_rel
-    json.dump(tu_map, open(tu_map_path, "w"), indent=1)
-    old_o = os.path.join(DECOMP_DIR, "build", "matching", old_id + ".o")
-    if os.path.exists(old_o):
-        os.remove(old_o)
+
+    # Two-phase rename to allow swaps
+    staged = []
+    for old_id, new_id in pairs:
+        if old_id == new_id:
+            continue
+        old_src = os.path.join(DECOMP_DIR, "src", "matching", old_id + ".c")
+        tmp_src = old_src + ".renaming_tmp"
+        os.rename(old_src, tmp_src)
+        old_o = os.path.join(DECOMP_DIR, "build", "matching", old_id + ".o")
+        if os.path.exists(old_o):
+            os.remove(old_o)
+        staged.append((old_id, new_id, tmp_src))
+
+    for old_id, new_id, tmp_src in staged:
+        new_src = os.path.join(DECOMP_DIR, "src", "matching", new_id + ".c")
+        os.makedirs(os.path.dirname(new_src), exist_ok=True)
+        os.rename(tmp_src, new_src)
+        by_id[old_id]["id"] = new_id
+        if "src" in by_id[old_id]:
+            by_id[old_id]["src"] = f"src/matching/{new_id}.c"
+
+    with open(tu_map_path, "w") as f:
+        json.dump(tu_map, f, indent=2)
+        f.write("\n")
+
+    # Prune empty dirs under src/matching
+    match_root = os.path.join(DECOMP_DIR, "src", "matching")
+    for root, dirs, files in os.walk(match_root, topdown=False):
+        if root != match_root and not os.listdir(root):
+            os.rmdir(root)
+
+    print(f"Renamed {len(staged)} TUs in config/tu_map.json and src/matching/.")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--map", help="JSON file mapping old_name -> new_name")
-    ap.add_argument("--files", nargs="*", help="Limit C/H rewrites to specific files (default: all src/matching + include)")
-    ap.add_argument("--allow-alias", action="store_true", help="Allow new_name to already exist at the same VMA (alias collapse)")
+    ap.add_argument("--files", nargs="*", help="Limit C/H rewrites to specific files")
+    ap.add_argument("--allow-alias", action="store_true", help="Allow new_name to already exist at the same VMA")
     ap.add_argument("--skip-member-dot", action="store_true", help="Do not replace tokens immediately following . or ->")
     ap.add_argument("--no-dedup-externs", action="store_true", help="Disable deduplication of duplicate extern declarations")
-    ap.add_argument("--no-ld", action="store_true", help="Do not touch linker/symbol_addrs.ld (for local/struct-only renames)")
-    ap.add_argument("--rename-tu", nargs=2, metavar=("OLD_ID", "NEW_ID"), action="append", help="Rename a TU id and source file")
+    ap.add_argument("--no-ld", action="store_true", help="Do not touch linker/symbol_addrs*.ld")
+    ap.add_argument("--prune-dead-ld", action="store_true", help="Remove unreferenced symbols from symbol_addrs*.ld")
+    ap.add_argument("--rename-tu", nargs=2, metavar=("OLD_ID", "NEW_ID"), action="append")
+    ap.add_argument("--rename-tu-map", help="JSON file mapping old_tu_id -> new_tu_id")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    if args.rename_tu:
-        for old_id, new_id in args.rename_tu:
-            rename_tu(old_id, new_id, dry_run=args.dry_run)
+    tu_pairs = list(args.rename_tu or [])
+    if args.rename_tu_map:
+        tu_pairs.extend(json.load(open(args.rename_tu_map)).items())
+    if tu_pairs:
+        rename_tus(tu_pairs, dry_run=args.dry_run)
 
-    if not args.map:
-        return
+    if args.map:
+        mapping = {k: v for k, v in json.load(open(args.map)).items() if k != v}
+        if not mapping:
+            print("No non-trivial renames in mapping.")
+        else:
+            for old, new in mapping.items():
+                if not IDENT_RE.match(old) or not IDENT_RE.match(new):
+                    sys.exit(f"ERROR: invalid identifier in mapping: {old!r} -> {new!r}")
+                if new in C_KEYWORDS:
+                    sys.exit(f"ERROR: target name is a C keyword: {old} -> {new}")
 
-    mapping = json.load(open(args.map))
-    # Remove no-ops
-    mapping = {k: v for k, v in mapping.items() if k != v}
-    if not mapping:
-        print("No non-trivial renames in mapping.")
-        return
+            by_new = {}
+            for old, new in mapping.items():
+                by_new.setdefault(new, []).append(old)
+            if not args.allow_alias:
+                dups = {k: v for k, v in by_new.items() if len(v) > 1}
+                if dups:
+                    sys.exit(f"ERROR: multiple sources map to same target (pass --allow-alias if intentional): {dups}")
 
-    # Validate identifiers
-    for old, new in mapping.items():
-        if not IDENT_RE.match(old) or not IDENT_RE.match(new):
-            sys.exit(f"ERROR: invalid identifier in mapping: {old!r} -> {new!r}")
-        if new in C_KEYWORDS:
-            sys.exit(f"ERROR: target name is a C keyword: {old} -> {new}")
+            elf_defs = collect_elf_defs() if not args.no_ld else {}
+            ld_hdr, ld_syms = load_symbol_addrs() if not args.no_ld else ([], {})
 
-    # Check duplicate targets (only valid if --allow-alias)
-    by_new = {}
-    for old, new in mapping.items():
-        by_new.setdefault(new, []).append(old)
-    if not args.allow_alias:
-        dups = {k: v for k, v in by_new.items() if len(v) > 1}
-        if dups:
-            sys.exit(f"ERROR: multiple sources map to same target (pass --allow-alias if intentional): {dups}")
+            if not args.no_ld:
+                all_existing = dict(ld_syms)
+                all_existing.update(elf_defs)
+                for old, new in mapping.items():
+                    old_vma = all_existing.get(old)
+                    new_vma = all_existing.get(new)
+                    if new_vma is not None and new not in mapping:
+                        if not args.allow_alias or (old_vma is not None and old_vma != new_vma):
+                            sys.exit(
+                                f"ERROR: collision: {old} ({hex(old_vma) if old_vma else 'local'}) -> "
+                                f"{new} (already exists at {hex(new_vma)})"
+                            )
 
-    elf_defs = collect_elf_and_asm_symbols() if not args.no_ld else {}
-    ld_hdr, ld_syms = load_symbol_addrs() if not args.no_ld else ([], {})
-
-    if not args.no_ld:
-        all_existing = dict(ld_syms)
-        all_existing.update(elf_defs)
-        for old, new in mapping.items():
-            old_vma = all_existing.get(old)
-            new_vma = all_existing.get(new)
-            if new_vma is not None and new not in mapping:
-                if not args.allow_alias or (old_vma is not None and old_vma != new_vma):
-                    sys.exit(
-                        f"ERROR: collision: {old} ({hex(old_vma) if old_vma else 'local'}) -> "
-                        f"{new} (already exists at {hex(new_vma)})"
-                    )
-
-    # Collect target C/H files
-    if args.files:
-        c_files = [pathlib.Path(f) for f in args.files]
-    else:
-        c_files = sorted(pathlib.Path(DECOMP_DIR, "src", "matching").rglob("*.c")) + sorted(
-            pathlib.Path(DECOMP_DIR, "include").rglob("*.h")
-        )
-
-    target_names = set(mapping.values())
-    touched_files = 0
-    total_repls = 0
-    for p in c_files:
-        orig = p.read_text(errors="replace")
-        # Fast prefilter before regex lexing
-        if not any(old in orig for old in mapping):
-            continue
-        rewritten, nrepl = rewrite_c_text(orig, mapping, skip_member_after_dot=args.skip_member_dot)
-        if nrepl == 0:
-            continue
-        if not args.no_dedup_externs:
-            rewritten = dedup_extern_decls(rewritten, target_names)
-        touched_files += 1
-        total_repls += nrepl
-        if not args.dry_run:
-            p.write_text(rewritten)
-
-    ld_renamed = 0
-    ld_removed = 0
-    if not args.no_ld:
-        # Also track symbols that WILL be defined in ELF after this rename
-        future_elf_defs = dict(elf_defs)
-        for old, new in mapping.items():
-            if old in elf_defs:
-                future_elf_defs[new] = elf_defs[old]
-        new_ld = dict(ld_syms)
-        for old, new in mapping.items():
-            if old not in new_ld:
-                continue
-            v = new_ld.pop(old)
-            if new in future_elf_defs:
-                # Canonical symbol is (or will be) defined in an ELF .o or ASM module -> drop ld alias!
-                if future_elf_defs[new] != v:
-                    sys.exit(f"ERROR: VMA mismatch for alias {old}={hex(v)} vs ELF {new}={hex(future_elf_defs[new])}")
-                ld_removed += 1
-            elif new in new_ld:
-                if new_ld[new] != v:
-                    sys.exit(f"ERROR: VMA mismatch for ld alias {old}={hex(v)} vs {new}={hex(new_ld[new])}")
-                ld_removed += 1
+            if args.files:
+                c_files = [pathlib.Path(f) for f in args.files]
             else:
-                new_ld[new] = v
-                ld_renamed += 1
-        if not args.dry_run and (ld_renamed or ld_removed):
-            save_symbol_addrs(ld_hdr, new_ld)
+                c_files = sorted(pathlib.Path(DECOMP_DIR, "src", "matching").rglob("*.c")) + sorted(
+                    pathlib.Path(DECOMP_DIR, "include").rglob("*.h")
+                )
 
-    tag = "[DRY-RUN] " if args.dry_run else ""
-    print(
-        f"{tag}Renamed {len(mapping)} symbols: {total_repls} token replacements across "
-        f"{touched_files} files (symbol_addrs.ld: {ld_renamed} renamed, {ld_removed} aliases removed)."
-    )
+            target_names = set(mapping.values())
+            touched_files = 0
+            total_repls = 0
+            for p in c_files:
+                orig = p.read_text(errors="replace")
+                if not any(old in orig for old in mapping):
+                    continue
+                rewritten, nrepl = rewrite_c_text(orig, mapping, skip_member_after_dot=args.skip_member_dot)
+                if nrepl == 0:
+                    continue
+                if not args.no_dedup_externs:
+                    rewritten = dedup_extern_decls(rewritten, target_names)
+                touched_files += 1
+                total_repls += nrepl
+                if not args.dry_run:
+                    p.write_text(rewritten)
+
+            ld_renamed = 0
+            ld_removed = 0
+            if not args.no_ld:
+                future_elf_defs = dict(elf_defs)
+                for old, new in mapping.items():
+                    if old in elf_defs:
+                        future_elf_defs[new] = elf_defs[old]
+                new_ld = dict(ld_syms)
+                for old, new in mapping.items():
+                    if old not in new_ld:
+                        continue
+                    v = new_ld.pop(old)
+                    if new in future_elf_defs:
+                        if future_elf_defs[new] != v:
+                            sys.exit(f"ERROR: VMA mismatch for alias {old}={hex(v)} vs ELF {new}={hex(future_elf_defs[new])}")
+                        ld_removed += 1
+                    elif new in new_ld:
+                        if new_ld[new] != v:
+                            sys.exit(f"ERROR: VMA mismatch for ld alias {old}={hex(v)} vs {new}={hex(new_ld[new])}")
+                        ld_removed += 1
+                    else:
+                        new_ld[new] = v
+                        ld_renamed += 1
+                if not args.dry_run and (ld_renamed or ld_removed):
+                    save_symbol_addrs(ld_hdr, new_ld)
+
+            tag = "[DRY-RUN] " if args.dry_run else ""
+            print(
+                f"{tag}Renamed {len(mapping)} symbols: {total_repls} token replacements across "
+                f"{touched_files} files (symbol_addrs*.ld: {ld_renamed} renamed, {ld_removed} aliases removed)."
+            )
+
+    if args.prune_dead_ld:
+        ld_hdr, ld_syms = load_symbol_addrs()
+        # Collect all referenced identifiers across src/matching and include
+        used = set()
+        for p in list(pathlib.Path(DECOMP_DIR, "src", "matching").rglob("*.c")) + list(
+            pathlib.Path(DECOMP_DIR, "include").rglob("*.h")
+        ):
+            used.update(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", p.read_text(errors="replace")))
+        # Also keep any symbol referenced in linker/seg_*.ld
+        for p in pathlib.Path(DECOMP_DIR, "linker").glob("seg_*.ld"):
+            used.update(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", p.read_text(errors="replace")))
+        # Keep only referenced symbols not already defined in ELF (Wait: PROVIDE is needed for cross-blob refs too!)
+        kept = {k: v for k, v in ld_syms.items() if k in used}
+        removed = len(ld_syms) - len(kept)
+        tag = "[DRY-RUN] " if args.dry_run else ""
+        print(f"{tag}Prune dead symbol_addrs*.ld: {len(ld_syms)} -> {len(kept)} ({removed} dead symbols removed).")
+        if not args.dry_run and removed > 0:
+            save_symbol_addrs(ld_hdr, kept)
 
 
 if __name__ == "__main__":

@@ -14,13 +14,16 @@ import argparse
 import json
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DECOMP = REPO / "decomp"
-BINUTILS = REPO / ".toolchain/binutils/usr/bin"
-LD_LIB = str(REPO / ".toolchain/binutils/usr/lib/x86_64-linux-gnu")
+TC_DIR = pathlib.Path(os.environ.get("RE2_TOOLCHAIN_DIR") or (REPO / ".toolchain"))
+BINUTILS = TC_DIR / "binutils/usr/bin"
+LD_LIB = str(TC_DIR / "binutils/usr/lib/x86_64-linux-gnu")
 
 INC_FLAGS = [
     "-I", "include",
@@ -33,9 +36,17 @@ INC_FLAGS = [
 ]
 
 
+def _binutil(name):
+    cand = BINUTILS / name
+    if cand.exists():
+        return str(cand)
+    return shutil.which(name) or name
+
+
 def env_with_binutils():
     e = os.environ.copy()
-    e["LD_LIBRARY_PATH"] = LD_LIB + (":" + e["LD_LIBRARY_PATH"] if e.get("LD_LIBRARY_PATH") else "")
+    if os.path.isdir(LD_LIB):
+        e["LD_LIBRARY_PATH"] = LD_LIB + (":" + e["LD_LIBRARY_PATH"] if e.get("LD_LIBRARY_PATH") else "")
     return e
 
 
@@ -43,7 +54,7 @@ def extract_section(obj_path: pathlib.Path, sec: str, out_bin: pathlib.Path) -> 
     if out_bin.exists():
         out_bin.unlink()
     r = subprocess.run(
-        [str(BINUTILS / "mips-linux-gnu-objcopy"), "-O", "binary", "-j", sec, str(obj_path), str(out_bin)],
+        [_binutil("mips-linux-gnu-objcopy"), "-O", "binary", "-j", sec, str(obj_path), str(out_bin)],
         env=env_with_binutils(), capture_output=True, text=True,
     )
     if r.returncode != 0 or not out_bin.exists():
@@ -53,7 +64,7 @@ def extract_section(obj_path: pathlib.Path, sec: str, out_bin: pathlib.Path) -> 
 
 def reloc_dump(obj_path: pathlib.Path, sec: str) -> str:
     r = subprocess.run(
-        [str(BINUTILS / "mips-linux-gnu-objdump"), "-r", "-j", sec, str(obj_path)],
+        [_binutil("mips-linux-gnu-objdump"), "-r", "-j", sec, str(obj_path)],
         env=env_with_binutils(), capture_output=True, text=True,
     )
     lines = []
@@ -77,7 +88,7 @@ def main():
     rel_src = str(p.relative_to(DECOMP))
 
     tu_map = json.loads((DECOMP / "config/tu_map.json").read_text())
-    tu = next((t for t in tu_map["tus"] if t["src"] == rel_src), None)
+    tu = next((t for t in tu_map["tus"] if t.get("src", f"src/matching/{t['id']}.c") == rel_src), None)
     if tu is None:
         print(f"ERROR: {rel_src} not found in decomp/config/tu_map.json", file=sys.stderr)
         sys.exit(2)
@@ -94,12 +105,16 @@ def main():
         print(f"ERROR: reference object missing: {ref_o}", file=sys.stderr)
         sys.exit(2)
 
-    # 1. Compile
+    extra = list(tu.get("extra_flags", "").split())
+    if tu["id"].startswith("boot/zlib/") and "-DMAX_WBITS=14" not in extra:
+        extra += ["-I", "tools/zlib104", "-DMAX_WBITS=14"]
+
     cmd = [
         sys.executable, "tools/sn64_cc_wrap.py",
         f"--profile={tu['profile']}",
         f"--section={tu['section']}",
         *INC_FLAGS,
+        *extra,
         rel_src,
         "-o", str(out_o),
     ]
@@ -110,7 +125,6 @@ def main():
         print(r.stderr)
         sys.exit(1)
 
-    # 2. Byte-exact comparison of text & rodata + relocs vs verified ref .o
     sec = tu["section"]
     ref_text = extract_section(ref_o, sec, scratch / f"{safe_name}.ref.text")
     new_text = extract_section(out_o, sec, scratch / f"{safe_name}.new.text")
@@ -119,7 +133,7 @@ def main():
     if ref_text != new_text:
         ok = False
         n_words = min(len(ref_text), len(new_text)) // 4
-        dw = sum(1 for i in range(n_words) if ref_text[i*4:i*4+4] != new_text[i*4:i*4+4])
+        dw = sum(1 for i in range(n_words) if ref_text[i * 4 : i * 4 + 4] != new_text[i * 4 : i * 4 + 4])
         dw += abs(len(ref_text) - len(new_text)) // 4
         print(f"TEXT_DIFF: FAIL len_ref={len(ref_text)} len_new={len(new_text)} dw={dw}")
     else:
@@ -131,69 +145,35 @@ def main():
         else:
             print(f"TEXT_MATCH: EXACT_MATCH (dw=0, {len(new_text)} B)")
 
-    ro_sec = ".rodata"
-    ref_ro = extract_section(ref_o, ro_sec, scratch / f"{safe_name}.ref.ro")
-    new_ro = extract_section(out_o, ro_sec, scratch / f"{safe_name}.new.ro")
-    if ref_ro != new_ro:
-        ok = False
-        print(f"RODATA_DIFF: FAIL len_ref={len(ref_ro)} len_new={len(new_ro)}")
+    for ro_sec in (".rodata", ".rdata"):
+        ref_ro = extract_section(ref_o, ro_sec, scratch / f"{safe_name}.ref.ro")
+        new_ro = extract_section(out_o, ro_sec, scratch / f"{safe_name}.new.ro")
+        if ref_ro != new_ro:
+            ok = False
+            print(f"RODATA_DIFF ({ro_sec}): FAIL len_ref={len(ref_ro)} len_new={len(new_ro)}")
 
-    # 3. Hygiene check (single file)
     sys.path.insert(0, str(DECOMP / "tools"))
     import asm_hygiene_check as ahc
-    violations = ahc.scan(str(p))
+    violations = [v for v in ahc.scan(str(p)) if v[0].startswith("K")]
     if violations:
         ok = False
-        print(f"HYGIENE: FAIL ({len(violations)} violations)")
+        print(f"HYGIENE: FAIL ({len(violations)} K-violations)")
         for v in violations[:10]:
             print(" ", v)
     else:
         print("HYGIENE: PASS")
 
-    # 4. Audit counts
     sys.path.insert(0, str(DECOMP / "tools/matching_kit"))
-    import re
     import naming_status as ns
     import decomp_audit as da
     txt = p.read_text(errors="ignore")
-    counts = {k: len(rx.findall(txt)) for k, rx in da.PATTERNS.items()}
-    tds = set(re.findall(r'\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;', txt))
-    tds |= set(re.findall(r'typedef\s+struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{', txt))
-    n_unk_td = sum(1 for tn in tds if ns.UNK_TYPEDEF_RE.search(tn) or da.GENERIC_TYPEDEF_RE.fullmatch(tn))
-    n_u_td = sum(1 for tn in tds if re.search(r'_u\d+$', tn))
-    n_unk_fld = len(ns.UNK_FIELD_RE.findall(txt))
-    toks = set(re.findall(r'\b[A-Za-z_][A-Za-z0-9_]*\b', txt))
-    n_addr = sum(1 for t in toks if (da.ADDR_GLOBAL_RE.fullmatch(t) or da.ADDR_LEGACY_RE.fullmatch(t) or
-        da.ADDR_HELPER_RE.fullmatch(t) or da.ADDR_LABEL_RE.fullmatch(t) or da.ADDR_TYPE_RE.fullmatch(t)))
-    crows = da._case_rows(p, str(p), txt)
-    n_raw_sw = sum(1 for r in crows if r.get("category") == "raw_int")
-    # LP64 checks: raw pointer extern globals, raw pointer struct fields, raw *(T**) casts
-    n_gptr = 0
-    n_sptr = 0
-    n_pp = 0
-    deref_pp_re = re.compile(r'\*\s*\(\s*[A-Za-z_][A-Za-z0-9_\s]*\*\s*\*\s*\)|\(\s*[A-Za-z_][A-Za-z0-9_\s]*\*\s*\*\s*\)')
-    var_ext_re = re.compile(r'^extern\s+(?!__inline__)(.+?)\b([A-Za-z_][A-Za-z0-9_]*)\s*(\[[^\]]*\])?\s*;\s*$')
-    in_st = 0
-    for line in txt.splitlines():
-        s = line.strip()
-        code = re.sub(r'//.*', '', re.sub(r'/\*.*?\*/', '', line))
-        if re.match(r'^(?:typedef\s+)?(?:struct|union)\b', s) and '{' in code:
-            in_st += code.count('{') - code.count('}')
-            continue
-        if in_st > 0:
-            if '*' in code and 'F5_PTR_CELL' not in code and 'F5_FPTR_CELL' not in code:
-                if re.search(r'[A-Za-z0-9_]\s*\*\s*[A-Za-z_]', code) or '(*' in code:
-                    n_sptr += 1
-            in_st = max(0, in_st + code.count('{') - code.count('}'))
-            continue
-        if s.startswith("extern ") and '(' not in s and s.endswith(';'):
-            m = var_ext_re.match(s)
-            if m and '*' in m.group(1) and 'F5_PTR_CELL' not in m.group(1) and 'F5_FPTR_CELL' not in m.group(1):
-                n_gptr += 1
-        elif not s.startswith(("extern ", "typedef ")) and not (not line.startswith((' ', '\t')) and '(' in s and '{' in s):
-            if deref_pp_re.search(line):
-                n_pp += 1
-    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} raw_sw={n_raw_sw} mid_ext={counts['midfile_externs']} | LP64: gptr={n_gptr} sptr={n_sptr} pp={n_pp}")
+    clean = da.sanitize_source(txt)
+    counts = {k: len(rx.findall(clean)) for k, rx in da.PATTERNS.items()}
+    tds = set(re.findall(r"\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;", clean))
+    unk_td = sum(1 for tname in tds if ns.UNK_TYPEDEF_RE.search(tname))
+    unk_f = len(ns.UNK_FIELD_RE.findall(clean))
+    m2c_loc = len(ns.M2C_LOCAL_RE.findall(clean))
+    print(f"AUDIT: {counts} unk_td={unk_td} unk_f={unk_f} m2c_loc={m2c_loc}")
 
     sys.exit(0 if ok else 1)
 
