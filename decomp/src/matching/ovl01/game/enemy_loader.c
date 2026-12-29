@@ -136,6 +136,8 @@ typedef struct {
     u8 pad_16[0x18];
     s32 extra_state_0;
     s32 extra_state_1;
+    u8 pad_2A8[0x58];
+    u8 model_instance_buf[4];
 } EmSpawnWork;
 typedef struct {
     u8 pad0[0x18284];
@@ -541,7 +543,7 @@ alloc_new:
     obj->col_flags = found->col_flags;
     obj->sound_bank = found->sound_bank;
     obj->col_layer_mask = found->col_layer_mask;
-    tmp = mdlutil_clone_model_instance(found, obj, (u8 *)obj + 0x300);
+    tmp = mdlutil_clone_model_instance(found, obj, obj->model_instance_buf);
     obj->pos_x = found->pos_x;
     obj->pos_y = found->pos_y;
     obj->pos_z = found->pos_z;

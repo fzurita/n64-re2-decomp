@@ -26,9 +26,13 @@ typedef struct {
 } SVECTOR6;
 typedef struct {
     u32 flags;
-    u8 pad04[0x12C];
+    u8 pad04[0x34];
+    u8 world_mtx[0x18];
+    s32 pos_y;
+    u8 pad54[0xDC];
     u32 blood_timer;
     u32 blood_color;
+    u8 pad138[0x40];
 } ModelPart;
 typedef struct {
     u8 pad0[4];
@@ -45,7 +49,9 @@ typedef struct {
     s32 pos_x;
     u8 pad2C[0x3A];
     u16 yaw;
-    u8 pad68[0x180];
+    u8 pad68[0x140];
+    s16 water_level;
+    u8 pad1AA[0x3E];
     union {
         u32 w;
         struct {
@@ -61,7 +67,7 @@ typedef struct {
     u8 pad1F6[0x11];
     s8 pause_timer;
     u8 pad208[0x2C];
-    s32 part_base;
+    ModelPart *parts;
     u8 pad238[0x24];
     u8 status_flags;
 } ZombieEatenActor;
@@ -177,7 +183,7 @@ typedef struct {
 } ZombieSplashActor;
 
 extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
-extern s32 k_zombie_pl_death_state_tbl;
+extern void (*k_zombie_pl_death_state_tbl[])(void);
 extern SVECTOR k_zombie_severed_head_vel;
 extern GameState g_game_state;
 extern ZombieHeadMtx k_gte_identity_mtx;
@@ -365,14 +371,14 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void zombie_pl_death_dispatch(void *arg0) {
-    s16 temp_v1;
+void zombie_pl_death_dispatch(ZombieEatenActor *arg0) {
+    s16 water_level;
 
-    (*(s32 (**)())((((s32)&k_zombie_pl_death_state_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
-    temp_v1 = (*(s16 *)((s8 *)(arg0) + (0x1A8)));
-    if ((temp_v1 != 0) && (((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x234)))) + (0x50))) - 0x1F4) < temp_v1) && (((*(u8 *)((s8 *)(arg0) + (0x1E9))) & 0xF) == 1)) {
-        zombie_spawn_water_splash(arg0);
-        sndmgr_queue_sfx_3d(0x02020001, (unsigned char *)(arg0) + 0x28);
+    k_zombie_pl_death_state_tbl[arg0->rno.b.b1]();
+    water_level = arg0->water_level;
+    if ((water_level != 0) && ((arg0->parts[0].pos_y - 0x1F4) < water_level) && ((arg0->anim.b.b1 & 0xF) == 1)) {
+        zombie_spawn_water_splash((ZombieSplashActor *)arg0);
+        sndmgr_queue_sfx_3d(0x02020001, &arg0->pos_x);
     }
 }
 
@@ -407,31 +413,31 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
         arg0->yaw -= arg0->yaw_offset;
         arg0->rno.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
         if (arg0->anim.b.b1 >= 0x29 && arg0->anim.b.b1 < 0x63 && !(arg0->anim.b.b1 & 1)) {
-            s32 p = arg0->part_base;
+            ModelPart *parts = arg0->parts;
             s32 a0;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
             a0 = ((actor_rand_u8() & 0xFF) << 3) + 0xBD0;
-            esp_spawn_basic(a0, (actor_rand_u8() & 0xFF) << 4, (void *)(p + 0xBF8), &vec);
+            esp_spawn_basic(a0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
         }
         if (arg0->anim.b.b1 >= 0x64 && arg0->anim.b.b1 < 0x69) {
-            s32 p = arg0->part_base;
+            ModelPart *parts = arg0->parts;
             ModelPart *mp;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
-            esp_spawn_basic(0x17D0, (actor_rand_u8() & 0xFF) << 4, (void *)(p + 0xBF8), &vec);
-            p = arg0->part_base;
+            esp_spawn_basic(0x17D0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
+            parts = arg0->parts;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
-            esp_spawn_basic(0x1BD0, (actor_rand_u8() & 0xFF) << 4, (void *)(p + 0xBF8), &vec);
-            mp = (ModelPart *)((u8 *)arg0->part_base + 0xBC0);
+            esp_spawn_basic(0x1BD0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
+            mp = &arg0->parts[8];
             mp->flags |= 0x80;
             mp->blood_timer = 0x40;
             mp->blood_color = 0x00202030;
-            mp = (ModelPart *)arg0->part_base;
+            mp = arg0->parts;
             mp->blood_timer = 0x80;
             mp->blood_color = 0x00101030;
             mp->flags |= 0x80;

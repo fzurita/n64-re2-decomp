@@ -293,8 +293,8 @@ u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
         return 0;
     }
     {
-        s32 v0 = *(s32 *)(off + arg2);
-        s32 v1 = *(s32 *)(off + arg0 + 4);
+        s32 v0 = ((MirrorPlaneVec *)(off + arg2))->c0;
+        s32 v1 = ((MirrorPlaneVec *)(off + arg0))->c1;
         return (u32)((((v0 - v1) * b) / (a + b) + v1) - g->mirror_span_min) < (u32)(g->mirror_span_max - g->mirror_span_min);
     }
 }

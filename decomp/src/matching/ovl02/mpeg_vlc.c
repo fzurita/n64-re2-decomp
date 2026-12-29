@@ -27,13 +27,13 @@ typedef struct {
 extern s32 g_mpeg_picture_coding_type;
 extern MpegLayerState *g_mpeg_cur_layer;
 extern s32 g_mpeg_fault_flag;
-extern s32 k_mpeg_vlc_pmb_tab0;
-extern s32 k_mpeg_vlc_pmb_tab1;
-extern s32 k_mpeg_vlc_bmb_tab0;
-extern s32 k_mpeg_vlc_bmb_tab1;
+extern VLCtab k_mpeg_vlc_pmb_tab0[];
+extern VLCtab k_mpeg_vlc_pmb_tab1[];
+extern VLCtab k_mpeg_vlc_bmb_tab0[];
+extern VLCtab k_mpeg_vlc_bmb_tab1[];
 extern Pair k_mpeg_vlc_spimb_tab[];
-extern s32 k_mpeg_vlc_sppmb_tab0;
-extern s32 k_mpeg_vlc_sppmb_tab1;
+extern VLCtab k_mpeg_vlc_sppmb_tab0[];
+extern VLCtab k_mpeg_vlc_sppmb_tab1[];
 extern Pair k_mpeg_vlc_spbmb_tab0[];
 extern Pair k_mpeg_vlc_spbmb_tab1[];
 extern Pair k_mpeg_vlc_spbmb_tab2[];
@@ -113,45 +113,45 @@ s32 mpeg_get_i_macroblock_type(void) {
 
 s32 mpeg_get_p_macroblock_type(void) {
     s32 var_s0;
-    s32 var_v0;
-    void *temp_s0;
+    s32 tbl;
+    VLCtab *entry;
 
     var_s0 = mpeg_show_bits(6);
     if (var_s0 >= 8) {
         var_s0 = var_s0 >> 3;
-        var_v0 = ((s32)&k_mpeg_vlc_pmb_tab0);
+        tbl = (s32)k_mpeg_vlc_pmb_tab0;
         goto decode_pmb_vlc;
     }
     if (var_s0 != 0) {
-        var_v0 = ((s32)&k_mpeg_vlc_pmb_tab1);
+        tbl = (s32)k_mpeg_vlc_pmb_tab1;
 decode_pmb_vlc:
-        temp_s0 = (var_s0 * 2) + var_v0;
-        mpeg_flush_buffer((*(s8 *)((s8 *)(temp_s0) + (1))));
-        return (*(s8 *)(temp_s0));
+        entry = (VLCtab *)((var_s0 * 2) + tbl);
+        mpeg_flush_buffer(entry->len);
+        return entry->val;
     }
-    *(s32 *)((s32)&g_mpeg_fault_flag) = 1;
+    g_mpeg_fault_flag = 1;
     return 0;
 }
 
 s32 mpeg_get_b_macroblock_type(void) {
     s32 var_s0;
-    s32 var_v0;
-    void *temp_s0;
+    s32 tbl;
+    VLCtab *entry;
 
     var_s0 = mpeg_show_bits(6);
     if (var_s0 >= 8) {
         var_s0 = var_s0 >> 2;
-        var_v0 = ((s32)&k_mpeg_vlc_bmb_tab0);
+        tbl = (s32)k_mpeg_vlc_bmb_tab0;
         goto decode_bmb_vlc;
     }
     if (var_s0 != 0) {
-        var_v0 = ((s32)&k_mpeg_vlc_bmb_tab1);
+        tbl = (s32)k_mpeg_vlc_bmb_tab1;
 decode_bmb_vlc:
-        temp_s0 = (var_s0 * 2) + var_v0;
-        mpeg_flush_buffer((*(s8 *)((s8 *)(temp_s0) + (1))));
-        return (*(s8 *)(temp_s0));
+        entry = (VLCtab *)((var_s0 * 2) + tbl);
+        mpeg_flush_buffer(entry->len);
+        return entry->val;
     }
-    *(s32 *)((s32)&g_mpeg_fault_flag) = 1;
+    g_mpeg_fault_flag = 1;
     return 0;
 }
 
@@ -178,23 +178,23 @@ s32 mpeg_get_i_spatial_mb_type(void) {
 
 s32 mpeg_get_p_spatial_mb_type(void) {
     s32 var_s0;
-    s32 var_v0;
-    void *temp_s0;
+    s32 tbl;
+    VLCtab *entry;
 
     var_s0 = mpeg_show_bits(7);
     if (var_s0 < 2) {
-        *(s32 *)((s32)&g_mpeg_fault_flag) = 1;
+        g_mpeg_fault_flag = 1;
         return 0;
     }
     if (var_s0 < 0x10) {
-        var_v0 = ((s32)&k_mpeg_vlc_sppmb_tab1);
+        tbl = (s32)k_mpeg_vlc_sppmb_tab1;
     } else {
         var_s0 = var_s0 >> 3;
-        var_v0 = ((s32)&k_mpeg_vlc_sppmb_tab0);
+        tbl = (s32)k_mpeg_vlc_sppmb_tab0;
     }
-    temp_s0 = (var_s0 * 2) + var_v0;
-    mpeg_flush_buffer((*(s8 *)((s8 *)(temp_s0) + (1))));
-    return (*(s8 *)(temp_s0));
+    entry = (VLCtab *)((var_s0 * 2) + tbl);
+    mpeg_flush_buffer(entry->len);
+    return entry->val;
 }
 
 s32 mpeg_get_b_spatial_mb_type(void) {

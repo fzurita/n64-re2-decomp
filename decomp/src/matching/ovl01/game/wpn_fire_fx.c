@@ -193,7 +193,15 @@ typedef struct {
     s32 aim_timer;
     s16 recoil_timer;
     u8 pad1E6[2];
-    s32 anim_state;
+    union {
+        s32 w;
+        struct {
+            u8 b0;
+            u8 anim_frame;
+            u8 b2;
+            u8 b3;
+        } b;
+    } anim_state;
     u8 pad1EC[4];
     u16 aim_flg;
     u8 pad1F2[0x42];
@@ -204,6 +212,16 @@ typedef struct {
 typedef struct {
     u32 a, b;
 } WpnHitConeParam;
+typedef struct {
+    u8 pad0[0x1AA];
+    union {
+        u16 id;
+        struct {
+            u8 hi;
+            u8 lo;
+        } b;
+    } wpn_id;
+} WpnRumblePlayer;
 typedef struct {
     u8 small_dur;
     u8 large_dur;
@@ -388,7 +406,7 @@ extern WpnAimFrameSlot g_wpn_aim_frame_params[];
 extern const u8 k_wpn_fire_aim_anim_ids[];
 extern WpnFireHandlerFn k_wpn_fire_fx_handler_table[];
 extern WpnFireHandlerFn k_wpn_fire_end_handler_table[];
-void wpn_trigger_fire_rumble(void *arg0);
+void wpn_trigger_fire_rumble(WpnRumblePlayer *arg0);
 
 void wpn_action_knife_slash(WpnKnifePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
@@ -492,15 +510,15 @@ void wpn_action_knife_slash(WpnKnifePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) 
     k_wpn_fire_end_handler_table[(arg0->wpn_id & 0xFFF) - 1](arg0);
 }
 
-void wpn_action_knife_recoil(void *arg0, s32 arg1, s32 arg2) {
+void wpn_action_knife_recoil(WpnKnifePlayer *arg0, s32 arg1, s32 arg2) {
 
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+        arg0->routine_23 = 0x100;
     }
 }
 
-void wpn_dispatch_gun_state(void *arg0) {
-    k_wpn_gun_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void wpn_dispatch_gun_state(WpnAimMainPlayer *arg0) {
+    k_wpn_gun_state_table[arg0->routine_2]();
 }
 
 void wpn_action_raise_aim(WpnAimPlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -680,7 +698,7 @@ void wpn_action_fire_gun(WpnFirePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg0->routine_23.b.lo == 0) {
         arg0->routine_23.b.lo = 1;
-        arg0->anim_state = (sp10.v[arg0->aim_flg >> 13] << 24) + 0x700;
+        arg0->anim_state.w = (sp10.v[arg0->aim_flg >> 13] << 24) + 0x700;
         ((WpnFireGameState *)g_game_state)->hud_flg |= 1;
         k_wpn_fire_fx_handler_table[(arg0->wpn_id & 0xFFF) - 1](arg0);
         {
@@ -696,7 +714,7 @@ void wpn_action_fire_gun(WpnFirePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->aim_timer = 0;
         arg0->recoil_timer = 0;
         pl_check_muzzle_screen_flash(arg0, arg0->parts->muzzle_ref);
-        wpn_trigger_fire_rumble(arg0);
+        wpn_trigger_fire_rumble((WpnRumblePlayer *)arg0);
     }
 
     {
@@ -714,7 +732,7 @@ void wpn_action_fire_gun(WpnFirePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if ((arg3 & 2) || k_analog_stick_deadzone_pos_x < stick) {
         arg0->cdir_y += 8;
     }
-    if ((arg3 & 0x100) == 0 && (u32)(g_wpn_aim_frame_params[(arg0->wpn_id & 0xFFF) - 1].s.fire_end_frame & 0x7F) < *((u8 *)arg0 + 0x1E9)) {
+    if ((arg3 & 0x100) == 0 && (u32)(g_wpn_aim_frame_params[(arg0->wpn_id & 0xFFF) - 1].s.fire_end_frame & 0x7F) < arg0->anim_state.b.anim_frame) {
         arg0->routine_23.s = 0x100;
         arg0->aim_timer = 0;
         arg0->recoil_timer = 0;
@@ -734,7 +752,7 @@ void wpn_action_fire_gun(WpnFirePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if (arg0->water_y != 0) {
         if (arg0->water_y < arg0->ground_y) {
-            u8 t = *((u8 *)arg0 + 0x1E9);
+            u8 t = arg0->anim_state.b.anim_frame;
             if (t < 6U && (t & 1)) {
                 wpn_spawn_water_splash_ring(arg0);
             }
@@ -757,13 +775,13 @@ void wpn_action_fire_gun(WpnFirePlayer *arg0, s32 arg1, s32 arg2, s32 arg3) {
     k_wpn_fire_end_handler_table[(arg0->wpn_id & 0xFFF) - 1](arg0);
 }
 
-void wpn_trigger_fire_rumble(void *arg0) {
+void wpn_trigger_fire_rumble(WpnRumblePlayer *arg0) {
     WpnRumbleParam *p;
     u32 idx;
 
-    p = &k_wpn_fire_rumble_params[(u8)((*(u8 *)((s8 *)arg0 + 0x1AB)) - 2)];
+    p = &k_wpn_fire_rumble_params[(u8)(arg0->wpn_id.b.lo - 2)];
     pad_rumble_add_small(p->small_dur, 0);
-    idx = (*(u16 *)((s8 *)arg0 + 0x1AA)) - 2;
+    idx = arg0->wpn_id.id - 2;
     pad_rumble_add_large(p->large_dur, k_wpn_fire_rumble_params[idx].large_power, 0);
     pad_rumble_add_ramp(p->ramp_dur, p->ramp_start, p->ramp_end, p->large_dur);
 }
@@ -781,69 +799,69 @@ void wpn_fire_ammo_knife_noop(void) {
 
 }
 
-void wpn_fire_ammo_handgun_leon(void *arg0) {
+void wpn_fire_ammo_handgun_leon(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_handgun_claire(void *arg0) {
+void wpn_fire_ammo_handgun_claire(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
 void wpn_fire_ammo_handgun_custom_noop(void) {
 
 }
 
-void wpn_fire_ammo_magnum(void *arg0) {
+void wpn_fire_ammo_magnum(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_magnum_custom(void *arg0) {
+void wpn_fire_ammo_magnum_custom(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_shotgun(void *arg0) {
+void wpn_fire_ammo_shotgun(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_shotgun_custom(void *arg0) {
+void wpn_fire_ammo_shotgun_custom(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_grenade_explosive(void *arg0) {
+void wpn_fire_ammo_grenade_explosive(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_grenade_flame(void *arg0) {
+void wpn_fire_ammo_grenade_flame(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_grenade_acid(void *arg0) {
+void wpn_fire_ammo_grenade_acid(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_bowgun(void *arg0) {
+void wpn_fire_ammo_bowgun(WpnAimMainPlayer *arg0) {
 
     ((WpnBowgunGameState *)g_game_state)->hud_flg &= 0xFFFE;
     wpn_bowgun_spawn_bolt(arg0, 0);
     wpn_bowgun_spawn_bolt(arg0, 1);
     wpn_bowgun_spawn_bolt(arg0, 2);
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
-void wpn_fire_ammo_colt_saa(void *arg0) {
+void wpn_fire_ammo_colt_saa(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
 void wpn_fire_ammo_sparkshot_noop(void) {
@@ -858,22 +876,22 @@ void wpn_fire_ammo_flamethrower_noop(void) {
 
 }
 
-void wpn_fire_ammo_rocket_launcher(void *arg0) {
+void wpn_fire_ammo_rocket_launcher(WpnAimMainPlayer *arg0) {
 
-    statmenu_consume_weapon_ammo((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xFFF, 0);
+    statmenu_consume_weapon_ammo(arg0->wpn_id & 0xFFF, 0);
 }
 
 void wpn_fire_ammo_gatling_noop(void) {
 
 }
 
-void wpn_fx_knife(void *arg0) {
+void wpn_fx_knife(WpnShotgunPlayer *arg0) {
 
     s32 temp_v1;
 
-    temp_v1 = *(*(s32 **)((s8 *)(arg0) + (0x214)));
+    temp_v1 = *arg0->anim_snd_flags;
     if (temp_v1 & 0x100000) {
-        sndmgr_queue_sfx_3d((temp_v1 & 0xF0000) | 0x01000001, (unsigned char *)(arg0) + 0x28);
+        sndmgr_queue_sfx_3d((temp_v1 & 0xF0000) | 0x01000001, arg0->pos);
     }
 }
 

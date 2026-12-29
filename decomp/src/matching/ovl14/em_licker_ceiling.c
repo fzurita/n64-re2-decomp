@@ -78,7 +78,15 @@ typedef struct {
 } SVec;
 typedef struct {
     u32 flags;
-    u32 state_word;
+    union {
+        u32 word;
+        struct {
+            u8 main_state;
+            u8 sub_state;
+            u8 step;
+            u8 sub_step;
+        } bytes;
+    } state;
     u8 pad08[0x20];
     s32 pos_x;
     s32 pos_y;
@@ -88,7 +96,15 @@ typedef struct {
     u8 pad68[0x17A];
     s16 step_vel_y;
     u8 pad1E4[4];
-    u32 anim_seq;
+    union {
+        u32 word;
+        struct {
+            u8 anim_id;
+            s8 anim_frame;
+            u8 blend_time;
+            u8 anim_flags;
+        } bytes;
+    } anim_seq;
     u8 pad1EC[8];
     s16 timer;
     s16 height_delta;
@@ -228,7 +244,7 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
     s32 diff;
     s32 abs_diff;
 
-    switch (*((u8 *)arg0 + 6)) {
+    switch (arg0->state.bytes.step) {
     case LICKER_WALL_DESC_INIT:
         arg0->timer = 0;
         arg0->height_delta = 0;
@@ -248,14 +264,14 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
                 arg0->step_vel_y = 0;
                 arg0->pos_y = arg0->floor_y - 0x64F;
             }
-            arg0->anim_seq = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
-            *((u8 *)arg0 + 6) += 1;
+            arg0->anim_seq.word = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
+            arg0->state.bytes.step += 1;
         } else {
-            arg0->anim_seq = 0x1B000F00;
+            arg0->anim_seq.word = 0x1B000F00;
             if (diff < 0) {
                 arg0->height_delta = 1;
             }
-            *((u8 *)arg0 + 6) = 3;
+            arg0->state.bytes.step = 3;
             licker_set_floor_hitboxes(arg0);
             goto case_3;
         }
@@ -273,11 +289,11 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
             em_util_reset_local_rot_mtx(arg0);
             arg0->surface_mode = 0;
             arg0->yaw = arg0->wall_dst_dir << 10;
-            *((u8 *)arg0 + 6) += 1;
+            arg0->state.bytes.step += 1;
         }
         break;
     case LICKER_WALL_DESC_SETTLE:
-        *((s8 *)arg0 + 0x1E9) = 0;
+        arg0->anim_seq.bytes.anim_frame = 0;
         em_util_step_anim_sec_move_xz(arg0, 3, 3, 0);
         arg0->posture_mode = 4;
         arg0->combat_flags |= 2;
@@ -285,14 +301,14 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
         arg0->flags &= ~0xC;
         arg0->col_flags &= 0x7F;
         if (arg0->timer >= 4) {
-            arg0->state_word = 0x010E0000;
+            arg0->state.word = 0x010E0000;
         }
         break;
     case LICKER_WALL_DESC_CLIMB_STEP:
     case_3:
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, (arg0->height_delta << 16) | 0x100) != 0) {
-            *((u8 *)arg0 + 6) = 0;
+            arg0->state.bytes.step = 0;
         }
         if (arg0->height_delta != 0) {
             actor_apply_surface_vel(arg0, 0x800, 0);

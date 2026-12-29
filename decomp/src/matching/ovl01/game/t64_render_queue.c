@@ -109,9 +109,13 @@ typedef struct T64SkinnedNode {
     s32 draw_flags;
     s32 sort_key;
 } T64SkinnedNode;
+typedef struct {
+    u8 pad0[8];
+    s32 tex_idx;
+} MeshMatInfo;
 typedef struct SkinnedSubElem {
     u8 pad_00[8];
-    void *mat_ptr;
+    MeshMatInfo *mat_ptr;
     s16 vtx_off_idx;
     s16 pad_0e;
 } SkinnedSubElem;
@@ -121,10 +125,6 @@ typedef struct T64BucketMgrSkinned {
     u8 pad_0c[0x18];
     T64SkinnedBucket buckets[128];
 } T64BucketMgrSkinned;
-typedef struct {
-    u8 pad0[8];
-    s32 tex_idx;
-} MeshMatInfo;
 typedef struct {
     u8 pad0[8];
     MeshMatInfo *mat_info;
@@ -192,6 +192,17 @@ typedef struct {
     u16 fmt;
     u16 pal_id;
     u32 data_size;
+    union {
+        u8 pixels[1];
+        struct {
+            u16 tlut[16];
+            u8 pixels[1];
+        } ci4;
+        struct {
+            u16 tlut[256];
+            u8 pixels[1];
+        } ci8;
+    } data;
 } T64TexHeader;
 typedef struct {
     u8 r, g, b, a;
@@ -258,6 +269,25 @@ typedef struct {
     u8 pad0[0x4C];
     MeshModelData *model_data;
 } MeshValidateObj;
+typedef struct {
+    u8 pad_00[0x40];
+    s32 primary_tex_addrs;
+    s32 primary_tex_handles;
+    u8 pad_48[0x14];
+    s16 primary_tex_count;
+    s16 primary_variant_count;
+    u8 pad_60[0x58];
+    s32 secondary_tex_addrs;
+    s32 secondary_tex_handles;
+    u8 pad_c0[0x14];
+    s16 secondary_tex_count;
+    s16 secondary_variant_count;
+} T64TexVariantSrc;
+typedef struct {
+    u8 pad_00[0xA8];
+    s32 tex_addr_tbl;
+    s32 tex_handle_tbl;
+} T64TexVariantDst;
 
 extern s32 g_t64rq_cur_draw_flags;
 extern s32 g_t64rq_cached_tex_id;
@@ -410,14 +440,13 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *arg0, SkinnedRenderCtx *arg1, s3
         if (--count == -1) {
             break;
         }
-        idx = *(s32 *)((u8 *)elem->mat_ptr + 8);
+        idx = elem->mat_ptr->tex_idx;
         bucket = &g->buckets[0];
         if (idx >= 0) {
             s32 *tbl = arg0->tex_handle_tbl;
             if (tbl != NULL) {
                 s32 key = tbl[idx];
-                s32 off = ((key & 0x7F) * 0x10) + 0x24;
-                bucket = (T64SkinnedBucket *)((u8 *)g + off);
+                bucket = &g->buckets[key & 0x7F];
                 if (key != bucket->key) {
                     RE2_BREAK0();
                 }
@@ -692,13 +721,13 @@ void t64rq_flush_display_lists(void) {
                                 EMIT(0xE7000000, 0);
                                 if (tex->fmt == 1 || tex->fmt == 7) {
                                     EMIT(0xE3001001, 0x8000);
-                                    EMIT(0xFD100000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD100000, (u32)tex->data.ci4.tlut);
                                     EMIT(0xE8000000, 0);
                                     EMIT(0xF5000100 | ((t & 0xF) << 4), 0x07000000);
                                     EMIT(0xE6000000, 0);
                                     EMIT(0xF0000000, 0x0703C000);
                                     EMIT(0xE7000000, 0);
-                                    EMIT(0xFD500000, (u32)((u8 *)tex + 0x30));
+                                    EMIT(0xFD500000, (u32)tex->data.ci4.pixels);
                                     EMIT(0xF5500000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -716,13 +745,13 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
                                 } else if (tex->fmt == 2 || tex->fmt == 8) {
                                     EMIT(0xE3001001, 0x8000);
-                                    EMIT(0xFD100000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD100000, (u32)tex->data.ci8.tlut);
                                     EMIT(0xE8000000, 0);
                                     EMIT(0xF5000100, 0x07000000);
                                     EMIT(0xE6000000, 0);
                                     EMIT(0xF0000000, 0x073FC000);
                                     EMIT(0xE7000000, 0);
-                                    EMIT(0xFD500000, (u32)((u8 *)tex + 0x210));
+                                    EMIT(0xFD500000, (u32)tex->data.ci8.pixels);
                                     EMIT(0xF5500000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -740,7 +769,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
                                 } else if (tex->fmt == 6) {
                                     EMIT(0xE3001001, 0);
-                                    EMIT(0xFD700000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD700000, (u32)tex->data.pixels);
                                     EMIT(0xF5700000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -758,7 +787,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
                                 } else if (tex->fmt == 9) {
                                     EMIT(0xE3001001, 0);
-                                    EMIT(0xFD700000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD700000, (u32)tex->data.pixels);
                                     EMIT(0xF5700000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -776,7 +805,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
                                 } else if (tex->fmt == 5) {
                                     EMIT(0xE3001001, 0);
-                                    EMIT(0xFD180000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD180000, (u32)tex->data.pixels);
                                     EMIT(0xF5180000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -794,7 +823,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
                                 } else {
                                     EMIT(0xE3001001, 0);
-                                    EMIT(0xFD100000, (u32)((u8 *)tex + 0x10));
+                                    EMIT(0xFD100000, (u32)tex->data.pixels);
                                     EMIT(0xF5100000 | (tmem & 0x1FF),
                                          0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
                                          (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
@@ -1089,7 +1118,8 @@ s32 t64rq_validate_mesh_tex_ids(MeshValidateObj *arg0, s32 arg1) {
     if (arg1 < 0) {
         thresh = -1;
     } else {
-        s32 off = arg1 << 1; thresh = *(u16 *)((u8 *)k_t64rq_tex_set_rom_id_table + off);
+        u16 *p = &k_t64rq_tex_set_rom_id_table[arg1];
+        thresh = *p;
     }
     while (1) {
         if (--n_grp == -1) {
@@ -1117,16 +1147,16 @@ s32 t64rq_validate_mesh_tex_ids(MeshValidateObj *arg0, s32 arg1) {
     return hits;
 }
 
-void t64rq_bind_primary_tex_variant(void *arg0, void *arg1, s32 arg2) {
-    if (arg2 < (*(s16 *)((s8 *)(arg0) + (0x5E)))) {
-        (*(s32 *)((s8 *)(arg1) + (0xA8))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x40))) + (arg2 * (*(s16 *)((s8 *)(arg0) + (0x5C))) * 4));
-        (*(s32 *)((s8 *)(arg1) + (0xAC))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x44))) + (arg2 * (*(s16 *)((s8 *)(arg0) + (0x5C))) * 4));
+void t64rq_bind_primary_tex_variant(T64TexVariantSrc *arg0, T64TexVariantDst *arg1, s32 arg2) {
+    if (arg2 < arg0->primary_variant_count) {
+        arg1->tex_addr_tbl = arg0->primary_tex_addrs + (arg2 * arg0->primary_tex_count * 4);
+        arg1->tex_handle_tbl = arg0->primary_tex_handles + (arg2 * arg0->primary_tex_count * 4);
     }
 }
 
-void t64rq_bind_secondary_tex_variant(void *arg0, void *arg1, s32 arg2) {
-    if (arg2 < (*(s16 *)((s8 *)(arg0) + (0xD6)))) {
-        (*(s32 *)((s8 *)(arg1) + (0xA8))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0xB8))) + (arg2 * (*(s16 *)((s8 *)(arg0) + (0xD4))) * 4));
-        (*(s32 *)((s8 *)(arg1) + (0xAC))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0xBC))) + (arg2 * (*(s16 *)((s8 *)(arg0) + (0xD4))) * 4));
+void t64rq_bind_secondary_tex_variant(T64TexVariantSrc *arg0, T64TexVariantDst *arg1, s32 arg2) {
+    if (arg2 < arg0->secondary_variant_count) {
+        arg1->tex_addr_tbl = arg0->secondary_tex_addrs + (arg2 * arg0->secondary_tex_count * 4);
+        arg1->tex_handle_tbl = arg0->secondary_tex_handles + (arg2 * arg0->secondary_tex_count * 4);
     }
 }

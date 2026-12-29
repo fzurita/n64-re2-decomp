@@ -134,16 +134,16 @@ void mpeg_clip_close_noop(void) {
 }
 
 void mpeg_init_buffer(void) {
-    s32 temp_v1;
-    void *temp_v0;
+    u8 *buf_end;
+    MpegLayer *ld;
 
-    temp_v0 = *(void **)0x80186C94;
-    (*(s32 *)((s8 *)(temp_v0) + (0x10))) = 0;
-    (*(s32 *)((s8 *)(temp_v0) + (0x14))) = 0;
-    (*(s32 *)((s8 *)(temp_v0) + (0xC))) = 0;
-    temp_v1 = (*(s32 *)(temp_v0)) + 0x800;
-    (*(s32 *)((s8 *)(temp_v0) + (8))) = temp_v1;
-    (*(s32 *)((s8 *)(temp_v0) + (0x18))) = temp_v1;
+    ld = *(MpegLayer **)0x80186C94;
+    ld->Incnt = 0;
+    ld->Bitcnt = 0;
+    ld->Bfr = 0;
+    buf_end = ld->Rdbfr + 0x800;
+    ld->Rdptr = buf_end;
+    ld->Rdmax = buf_end;
     mpeg_flush_buffer(0);
 }
 

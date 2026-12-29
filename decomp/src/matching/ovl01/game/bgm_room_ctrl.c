@@ -357,14 +357,14 @@ void bgm_ctrl_reset_se_channels(void) {
         g_snd_sfx_chan_prios[i].a = 0;
         g_snd_sfx_chan_prios[i].b = 0;
         g_snd_sfx_voice_handles[i] = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 0) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 4) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 8) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 12) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 16) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 20) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 24) = 0;
-        *(s32 *)(g_snd_sfx_chan_queue + i * 36 + 28) = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 0] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 1] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 2] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 3] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 4] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 5] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 6] = 0;
+        ((s32 *)g_snd_sfx_chan_queue)[i * 9 + 7] = 0;
     }
     g_snd_edh_bank_ptrs.room_dup_ptr = 0;
     g_snd_edh_bank_ptrs.enemy_ptr = 0;

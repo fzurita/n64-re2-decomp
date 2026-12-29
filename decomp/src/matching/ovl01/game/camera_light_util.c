@@ -202,6 +202,12 @@ typedef struct {
     s32 z;
 } Vec32;
 typedef struct {
+    s16 x;
+    s16 z;
+    u16 w;
+    u16 h;
+} Rect16;
+typedef struct {
     u8 pad0[4];
     s16 x0, z0;
     s16 x1, z1;
@@ -935,8 +941,8 @@ s32 geom2d_point_in_quad(Vec32 *arg0, Quad16 *arg1) {
     return 1;
 }
 
-s32 geom2d_point_in_rect(void *arg0, void *arg1) {
-    if (((u16) (*(u16 *)((s8 *)(arg1) + (4))) < (u32) ((*(s32 *)(arg0)) - (*(s16 *)(arg1)))) || ((u16) (*(u16 *)((s8 *)(arg1) + (6))) < (u32) ((*(s32 *)((s8 *)(arg0) + (8))) - (*(s16 *)((s8 *)(arg1) + (2)))))) {
+s32 geom2d_point_in_rect(Vec32 *arg0, Rect16 *arg1) {
+    if ((arg1->w < (u32)(arg0->x - arg1->x)) || (arg1->h < (u32)(arg0->z - arg1->z))) {
         return 0;
     }
     return 1;

@@ -36,39 +36,39 @@ extern RingWrap *g_pad_ring_ports[4];
 
 extern s32 arena_alloc_intsafe();
 extern s32 arena_malloc_wrap();
-void pad_ring_clear(void *arg0);
+void pad_ring_clear(Ring *arg0);
 void pad_btn_zero(s16 *arg0);
 
-s32 pad_ring_create(s32 arg0) {
-    s32 temp_v0_2;
-    s32 var_s0;
-    s32 var_s1;
-    void *temp_v0;
+RingWrap *pad_ring_create(RingWrap *arg0) {
+    Evt4 *buf;
+    s32 i;
+    Evt4 *cur;
+    Ring *ring;
 
-    temp_v0 = arena_alloc_intsafe(0x10);
-    (*(s32 *)(temp_v0)) = 0x12C;
-    temp_v0_2 = arena_malloc_wrap(0x4B0);
-    var_s1 = temp_v0_2;
-    var_s0 = 0x12B;
+    ring = (Ring *)arena_alloc_intsafe(0x10);
+    ring->cap = 0x12C;
+    buf = (Evt4 *)arena_malloc_wrap(0x4B0);
+    cur = buf;
+    i = 0x12B;
     do {
-        pad_btn_zero(var_s1 + 2);
-        var_s0 -= 1;
-        var_s1 += 4;
-    } while (var_s0 != -1);
-    (*(s32 *)((s8 *)(temp_v0) + (4))) = temp_v0_2;
-    pad_ring_clear((s32) temp_v0);
-    (*(s32 **)(arg0)) = temp_v0;
+        pad_btn_zero((s16 *)&cur->buttons);
+        i -= 1;
+        cur++;
+    } while (i != -1);
+    ring->buf = buf;
+    pad_ring_clear(ring);
+    arg0->ring = ring;
     return arg0;
 }
 
 s32 pad_ring_init_all(s32 arg0) {
-    s32 *var_s0;
+    RingWrap **var_s0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = (s32 *)g_pad_ring_ports;
+    var_s0 = g_pad_ring_ports;
     do {
-        *var_s0 = pad_ring_create(arena_alloc_intsafe(4));
+        *var_s0 = pad_ring_create((RingWrap *)arena_alloc_intsafe(4));
         var_s1 += 1;
         var_s0 += 1;
     } while (var_s1 < 4);
@@ -116,9 +116,9 @@ ret0:
     return (s32)g_pad_ring_ports[arg1];
 }
 
-void pad_ring_clear(void *arg0) {
-    (*(s32 *)((s8 *)(arg0) + (8))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0xC))) = 0;
+void pad_ring_clear(Ring *arg0) {
+    arg0->head = 0;
+    arg0->tail = 0;
 }
 
 void pad_btn_zero(s16 *arg0) {

@@ -124,6 +124,33 @@ typedef struct {
     s16 fade_override_flag;
 } PrologueCleanupFadeCtrl;
 typedef struct {
+    u16 x;
+    u16 y;
+    u16 w;
+    u16 h;
+} PrologueFadeRect;
+typedef struct {
+    s16 alpha;
+    u8 pad02[0xE];
+    union {
+        s32 word;
+        struct {
+            u8 r;
+            u8 g;
+            u8 b;
+            u8 code;
+        } bytes;
+    } color;
+    union {
+        PrologueFadeRect s;
+        struct {
+            u32 xy;
+            u32 wh;
+        } w;
+    } rect;
+    u8 pad1C[0x10];
+} PrologueFadeChanSlot;
+typedef struct {
     u8 pad[0x10];
     s16 alpha_cur;
     s16 alpha_step;
@@ -220,7 +247,7 @@ extern u16 g_prologue_step_timer;
 extern u16 g_prologue_scenario_mode;
 extern u16 g_prologue_saved_scenario_mode;
 extern s32 g_prologue_saved_video_mode;
-extern s16 g_fade_channels;
+extern PrologueFadeChanSlot g_fade_channels[];
 extern u8 g_snd_bgm_fade_state;
 extern s16 g_prologue_sprite_count;
 extern s32 g_prologue_sprite_vis_mask;
@@ -340,21 +367,21 @@ void prologue_main_entry(void) {
 }
 
 void prologue_handle_skip_fade(void) {
-    s32 var_v1;
+    PrologueScriptItem *var_v1;
     u32 var_a0;
 
-    var_v1 = (s32)g_prologue_active_script_ptr;
+    var_v1 = (PrologueScriptItem *)g_prologue_active_script_ptr;
     var_a0 = 0;
     do {
-        if ((*(u8 *)((s8 *)(var_v1) + (1))) & 0x10) {
-            (*(s8 *)(var_v1)) = 0;
+        if (var_v1->layer_flags & 0x10) {
+            var_v1->state_flags = 0;
         }
         var_a0 += 1;
-        var_v1 += 0xC;
+        var_v1 += 1;
     } while (var_a0 < (u32) g_prologue_sprite_count);
     if (g_prologue_skip_phase == 1) {
         g_prologue_total_frames = 0;
-        if ((g_snd_bgm_fade_state == 0) && ((fade_is_channel_done(0) != 0) || (g_fade_channels == 0x7FFF))) {
+        if ((g_snd_bgm_fade_state == 0) && ((fade_is_channel_done(0) != 0) || (g_fade_channels[0].alpha == 0x7FFF))) {
             g_prologue_sprite_vis_mask = 0;
             prologue_set_sprite_mask_state(0, 1);
             g_prologue_skip_phase = 2;
@@ -1319,38 +1346,39 @@ void prologue_render_text_sprites(void) {
 }
 
 void prologue_set_sprite_mask_state(s8 arg0, u8 arg1) {
-    s32 var_v1;
+    PrologueScriptItem *var_v1;
     u32 var_a2;
 
-    var_v1 = (s32)g_prologue_active_script_ptr;
+    var_v1 = (PrologueScriptItem *)g_prologue_active_script_ptr;
     var_a2 = 0;
     do {
         if (((u32) g_prologue_sprite_vis_mask >> var_a2) & 1) {
-            (*(s8 *)(var_v1)) = arg0;
+            var_v1->state_flags = arg0;
         } else if (arg1) {
-            (*(s8 *)(var_v1)) = 0;
+            var_v1->state_flags = 0;
         }
-        if ((*(u8 *)((s8 *)(var_v1) + (1))) & 0x10) {
-            (*(s8 *)(var_v1)) = 0;
+        if (var_v1->layer_flags & 0x10) {
+            var_v1->state_flags = 0;
         }
         var_a2 += 1;
-        var_v1 += 0xC;
+        var_v1 += 1;
     } while (var_a2 < (u32) g_prologue_sprite_count);
 }
 
 void prologue_setup_fade_channel(s32 arg0, s16 arg1, s32 arg2, void *arg3) {
-    void *temp_v1;
+    PrologueFadeChanSlot *temp_v1;
+    PrologueFadeRect *rect = (PrologueFadeRect *)arg3;
 
-    temp_v1 = (s16 *)((unsigned char *)&g_fade_channels + (arg0 * 0x2C));
-    (*(s16 *)(temp_v1)) = arg1;
-    (*(s32 *)((s8 *)(temp_v1) + (0x10))) = (s32) (arg2 | ((*(u8 *)((s8 *)(temp_v1) + (0x13))) << 0x18));
-    if (arg3 != NULL) {
-        (*(u16 *)((s8 *)(temp_v1) + (0x14))) = (u16) (*(u16 *)(arg3));
-        (*(u16 *)((s8 *)(temp_v1) + (0x16))) = (u16) (*(u16 *)((s8 *)(arg3) + (2)));
-        (*(u16 *)((s8 *)(temp_v1) + (0x18))) = (u16) (*(u16 *)((s8 *)(arg3) + (4)));
-        (*(u16 *)((s8 *)(temp_v1) + (0x1A))) = (u16) (*(u16 *)((s8 *)(arg3) + (6)));
+    temp_v1 = &g_fade_channels[arg0];
+    temp_v1->alpha = arg1;
+    temp_v1->color.word = arg2 | (temp_v1->color.bytes.code << 0x18);
+    if (rect != NULL) {
+        temp_v1->rect.s.x = rect->x;
+        temp_v1->rect.s.y = rect->y;
+        temp_v1->rect.s.w = rect->w;
+        temp_v1->rect.s.h = rect->h;
         return;
     }
-    (*(u32 *)((s8 *)(temp_v1) + (0x14))) = 0;
-    (*(u32 *)((s8 *)(temp_v1) + (0x18))) = 0x014000F0;
+    temp_v1->rect.w.xy = 0;
+    temp_v1->rect.w.wh = 0x014000F0;
 }

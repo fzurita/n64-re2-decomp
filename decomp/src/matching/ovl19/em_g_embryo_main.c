@@ -183,6 +183,32 @@ typedef struct {
     u8 player_invuln_timer;
 } GEmbryoLeapGameState;
 typedef struct {
+    u8 pad00[4];
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 flag;
+        } state;
+    } routine;
+    u8 pad08[0x24];
+    s32 pos_y;
+    u8 pad30[0x1B0];
+    s16 spd_x;
+    s16 spd_y;
+    u8 pad1E4[4];
+    s32 anim_cmd;
+    u8 pad1EC[8];
+    s16 phase_timer;
+    s16 leap_apex_flg;
+    u8 pad1F8[0x66];
+    s16 ground_y;
+    u8 pad260[0x2C];
+    u32 dist_to_player;
+} GEmbryoLeapActor;
+typedef struct {
     u8 raw[8];
 } GEmbryoBurstAnimTable;
 typedef struct {
@@ -351,7 +377,7 @@ void g_embryo_init(GEmbryoInitActor *arg0, s32 arg1, s32 arg2) {
     arg0->anim_cmd = 0;
     arg0->be_flg |= 0x04000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-    shadow_alloc_slot(&arg0->shadow, 0, 0x012C0190, 0, (u8 *)arg0->parts + 0x4C);
+    shadow_alloc_slot(&arg0->shadow, 0, 0x012C0190, 0, &arg0->parts->world_x);
     if ((arg0->spawn_flg & 0xFFF) == 0) {
         arg0->active_flg = 0;
         arg0->be_flg &= 0xFBFFFFFF;
@@ -424,11 +450,11 @@ void g_embryo_idle_update(void) {
 
 }
 
-void g_embryo_slither_check(void *arg0) {
-    u32 temp_s0 = (*(u32 *)((u8 *)arg0 + 0x28C));
+void g_embryo_slither_check(GEmbryoSlitherActor *arg0) {
+    u32 temp_s0 = arg0->dist_to_player;
     s16 r = actor_calc_turn_step_xz(arg0, ((GEmbryoSlitherCheckState *)g_game_state)->player_pos_x, ((GEmbryoSlitherCheckState *)g_game_state)->player_pos_z, 0x80);
     if ((temp_s0 < 0xBB8U) && (r == 0)) {
-        (*(s32 *)((u8 *)arg0 + 4)) = 0x01020000;
+        arg0->routine.word = 0x01020000;
     }
 }
 
@@ -559,38 +585,38 @@ void g_embryo_leap_check(void) {
 
 }
 
-void g_embryo_leap_update(void *arg0, s32 arg1, s32 arg2) {
-    switch (*(u8 *)((u8 *)arg0 + 6)) {
+void g_embryo_leap_update(GEmbryoLeapActor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->routine.state.step) {
     case GEMBRYO_LEAP_LAUNCH:
-        *(s32 *)((u8 *)arg0 + 0x1E8) = 0x02000300;
-        *(u8 *)((u8 *)arg0 + 6) = 1;
-        *(s16 *)((u8 *)arg0 + 0x1E2) = -0xB4;
-        *(s16 *)((u8 *)arg0 + 0x1E0) += 0xC8;
-        if (*(s16 *)((u8 *)arg0 + 0x1E0) > 0x12C) {
-            *(s16 *)((u8 *)arg0 + 0x1E0) = 0x12C;
+        arg0->anim_cmd = 0x02000300;
+        arg0->routine.state.step = 1;
+        arg0->spd_y = -0xB4;
+        arg0->spd_x += 0xC8;
+        if (arg0->spd_x > 0x12C) {
+            arg0->spd_x = 0x12C;
         }
-        *(s16 *)((u8 *)arg0 + 0x1F4) = 0;
-        *(s16 *)((u8 *)arg0 + 0x1F6) = 0;
+        arg0->phase_timer = 0;
+        arg0->leap_apex_flg = 0;
     case GEMBRYO_LEAP_AIRBORNE:
         actor_turn_toward_xz(arg0, ((GEmbryoLeapGameState *)g_game_state)->player_pos_x, ((GEmbryoLeapGameState *)g_game_state)->player_pos_z, 0x28);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         actor_apply_local_vel_yz(arg0, 0, 0);
-        *(s16 *)((u8 *)arg0 + 0x1E2) += *(s16 *)((u8 *)arg0 + 0x1F4) * 0xF;
-        if (*(s16 *)((u8 *)arg0 + 0x1E2) > 0 && *(s16 *)((u8 *)arg0 + 0x1F6) == 0) {
-            *(s16 *)((u8 *)arg0 + 0x1F6) = 1;
-            *(s32 *)((u8 *)arg0 + 0x1E8) = 0x03000700;
+        arg0->spd_y += arg0->phase_timer * 0xF;
+        if (arg0->spd_y > 0 && arg0->leap_apex_flg == 0) {
+            arg0->leap_apex_flg = 1;
+            arg0->anim_cmd = 0x03000700;
         }
-        *(s16 *)((u8 *)arg0 + 0x1F4) += 1;
-        if (*(s16 *)((u8 *)arg0 + 0x25E) < *(s32 *)((u8 *)arg0 + 0x2C)) {
-            *(s32 *)((u8 *)arg0 + 0x2C) = *(s16 *)((u8 *)arg0 + 0x25E);
-            *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
-            *(s16 *)((u8 *)arg0 + 0x1E0) -= 0x96;
+        arg0->phase_timer += 1;
+        if (arg0->ground_y < arg0->pos_y) {
+            arg0->pos_y = arg0->ground_y;
+            arg0->routine.word = 0x01010000;
+            arg0->spd_x -= 0x96;
             if (actor_rand_u8() & 1) {
-                *(s32 *)((u8 *)arg0 + 4) = 0x01070000;
+                arg0->routine.word = 0x01070000;
             }
         }
-        if (*(u32 *)((u8 *)arg0 + 0x28C) < 0x2BCU && ((GEmbryoLeapGameState *)g_game_state)->player_invuln_timer == 0) {
-            *(s32 *)((u8 *)arg0 + 4) = 0x01040000;
+        if (arg0->dist_to_player < 0x2BCU && ((GEmbryoLeapGameState *)g_game_state)->player_invuln_timer == 0) {
+            arg0->routine.word = 0x01040000;
         }
         break;
     }

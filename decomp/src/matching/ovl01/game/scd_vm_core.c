@@ -1933,7 +1933,8 @@ s32 scd_op_while(ScdWhileThread *arg0) {
     sp = arg0->loop_sp[idx];
     off = cmd->end_ofs;
     arg0->loop_start[idx][sp] = (u8 *)cmd;
-    next = (u8 *)(cmd + 1);
+    cmd++;
+    next = (u8 *)cmd;
     arg0->pc = next;
     arg0->loop_end[idx][sp] = next + off;
     arg0->saved_if_sp[idx][sp] = arg0->if_sp[idx];
@@ -1957,7 +1958,9 @@ s32 scd_op_do(ScdDoThread *arg0) {
     s8 idx = arg0->gosub_depth;
     s8 cnt = ++arg0->loop_sp[idx];
     s32 off = cmd->end_ofs;
-    u8 *p = (u8 *)(cmd + 1);
+    u8 *p;
+    cmd++;
+    p = (u8 *)cmd;
     arg0->pc = p;
     arg0->loop_start[idx][cnt] = p;
     arg0->loop_end[idx][cnt] = p + off;
@@ -3163,7 +3166,8 @@ s32 scd_op_member_copy(ScdMemberCalcThread *arg0) {
     p = (s8 *)arg0->pc;
     idx = p[1];
     a1 = p[2];
-    arg0->pc = (u8 *)(p + 3);
+    p += 3;
+    arg0->pc = (u8 *)p;
     g_scd_work_vars[idx] = scd_read_actor_member((u8 *)arg0->target_actor, a1);
     return 1;
 }

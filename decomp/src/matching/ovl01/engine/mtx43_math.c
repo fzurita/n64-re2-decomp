@@ -388,67 +388,67 @@ void mtx33_rot_axis(s32 arg0, f32 *arg1, f32 arg2) {
     mtx33_mul_inplace(arg0, p);
 }
 
-void mtx33_make_rot_x(void *arg0, f32 arg1) {
-    f32 temp_f0;
-    f32 temp_f20;
-    void *temp_s0;
-    void *temp_v0;
+void mtx33_make_rot_x(f32 *m, f32 arg1) {
+    f32 c;
+    f32 s;
+    f32 *r2;
+    f32 *r1;
 
-    temp_f20 = __sinf(arg1);
-    temp_f0 = __cosf(arg1);
-    temp_v0 = (unsigned char *)(arg0) + 0xC;
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (8))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0xC))) = 0;
-    (*(f32 *)(arg0)) = 1.0f;
-    (*(f32 *)((s8 *)(temp_v0) + (4))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_v0) + (8))) = temp_f20;
-    (*(s32 *)((s8 *)(arg0) + (0x18))) = 0;
-    temp_s0 = (unsigned char *)(arg0) + 0x18;
-    (*(f32 *)((s8 *)(temp_s0) + (4))) = (f32) -temp_f20;
-    (*(f32 *)((s8 *)(temp_s0) + (8))) = temp_f0;
+    s = __sinf(arg1);
+    c = __cosf(arg1);
+    r1 = m + 3;
+    m[1] = 0.0f;
+    m[2] = 0.0f;
+    m[3] = 0.0f;
+    m[0] = 1.0f;
+    r1[1] = c;
+    r1[2] = s;
+    m[6] = 0.0f;
+    r2 = m + 6;
+    r2[1] = -s;
+    r2[2] = c;
 }
 
-void mtx33_make_rot_y(void *arg0, f32 arg1) {
-    f32 temp_f0;
-    f32 temp_f20;
-    void *temp_s0;
-    void *temp_v0;
+void mtx33_make_rot_y(f32 *m, f32 arg1) {
+    f32 c;
+    f32 s;
+    f32 *r2;
+    f32 *r1;
 
-    temp_f20 = __sinf(arg1);
-    temp_f0 = __cosf(arg1);
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) -temp_f20;
-    temp_v0 = (unsigned char *)(arg0) + 0xC;
-    (*(f32 *)(arg0)) = temp_f0;
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0xC))) = 0;
-    (*(s32 *)((s8 *)(temp_v0) + (8))) = 0;
-    (*(f32 *)((s8 *)(temp_v0) + (4))) = 1.0f;
-    (*(f32 *)((s8 *)(arg0) + (0x18))) = temp_f20;
-    temp_s0 = (unsigned char *)(arg0) + 0x18;
-    (*(s32 *)((s8 *)(temp_s0) + (4))) = 0;
-    (*(f32 *)((s8 *)(temp_s0) + (8))) = temp_f0;
+    s = __sinf(arg1);
+    c = __cosf(arg1);
+    m[2] = -s;
+    r1 = m + 3;
+    m[0] = c;
+    m[1] = 0.0f;
+    m[3] = 0.0f;
+    r1[2] = 0.0f;
+    r1[1] = 1.0f;
+    m[6] = s;
+    r2 = m + 6;
+    r2[1] = 0.0f;
+    r2[2] = c;
 }
 
-void mtx33_make_rot_z(void *arg0, f32 arg1) {
-    f32 temp_f0;
-    f32 temp_f20;
-    void *temp_s0;
-    void *temp_v0;
+void mtx33_make_rot_z(f32 *m, f32 arg1) {
+    f32 c;
+    f32 s;
+    f32 *r2;
+    f32 *r1;
 
-    temp_f20 = __sinf(arg1);
-    temp_f0 = __cosf(arg1);
-    temp_v0 = (unsigned char *)(arg0) + 0xC;
-    (*(f32 *)((s8 *)(arg0) + (4))) = temp_f20;
-    (*(f32 *)(arg0)) = temp_f0;
-    (*(s32 *)((s8 *)(arg0) + (8))) = 0;
-    (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) -temp_f20;
-    (*(f32 *)((s8 *)(temp_v0) + (4))) = temp_f0;
-    (*(s32 *)((s8 *)(temp_v0) + (8))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x18))) = 0;
-    temp_s0 = (unsigned char *)(arg0) + 0x18;
-    (*(s32 *)((s8 *)(temp_s0) + (4))) = 0;
-    (*(f32 *)((s8 *)(temp_s0) + (8))) = 1.0f;
+    s = __sinf(arg1);
+    c = __cosf(arg1);
+    r1 = m + 3;
+    m[1] = s;
+    m[0] = c;
+    m[2] = 0.0f;
+    m[3] = -s;
+    r1[1] = c;
+    r1[2] = 0.0f;
+    m[6] = 0.0f;
+    r2 = m + 6;
+    r2[1] = 0.0f;
+    r2[2] = 1.0f;
 }
 
 void mtx43_rot_x(f32 (*m)[3], f32 arg1) {

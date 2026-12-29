@@ -73,7 +73,15 @@ typedef struct {
     s32 ot;
 } FontItemGameState;
 typedef struct {
-    u32 tag;
+    union {
+        u32 word;
+        struct {
+            u8 r;
+            u8 g;
+            u8 b;
+            u8 code;
+        } bytes;
+    } tag;
     u32 xy;
     u8 u;
     u8 v;
@@ -96,9 +104,23 @@ typedef struct {
     s16 *write_ptr;
 } FontPrintfQueue;
 typedef struct {
-    u32 tag;
+    union {
+        u32 word;
+        struct {
+            u8 r;
+            u8 g;
+            u8 b;
+            u8 code;
+        } bytes;
+    } tag;
     u32 xy;
-    s16 uv;
+    union {
+        s16 half;
+        struct {
+            u8 u;
+            u8 v;
+        } bytes;
+    } uv;
     s16 clut;
     void *tpage;
     s16 w;
@@ -378,11 +400,11 @@ void font_draw_encoded_str(s32 arg0, s32 arg1, u8 *arg2, s32 arg3) {
                 }
                 {
                     u8 u;
-                    p->tag = 0x64808080;
+                    p->tag.word = 0x64808080;
                     p->wh = 0x000E000E;
                     p->xy = arg1 | (arg0 << 16);
                     u = (u8)(*arg2 % 18U) * 14;
-                    *((u8 *)p + 3) = 0;
+                    p->tag.bytes.code = 0;
                     p->clut = clut;
                     p->u = u;
                     p->tpage = &g_font_atlas_tex;
@@ -448,12 +470,12 @@ u32 font_draw_ascii_8x8(u8 *arg0, u32 arg1, FontPrintfQueue8 *arg2) {
     do {
         if (*s != ' ') {
             s32 ch;
-            p->tag = 0x80808000;
-            *((u8 *)p + 3) = 0;
+            p->tag.word = 0x80808000;
+            p->tag.bytes.code = 0;
             p->xy = (arg1 << 16) | (arg1 >> 16);
             ch = *s - ' ';
-            p->uv = camutil_bswap16(((ch & 0x1F) * 8) | ((ch & 0xE0) << 6));
-            if (*((u8 *)p + 9) == 0x10) {
+            p->uv.half = camutil_bswap16(((ch & 0x1F) * 8) | ((ch & 0xE0) << 6));
+            if (p->uv.bytes.v == 0x10) {
                 p->h = 11;
             } else {
                 p->h = 8;
@@ -511,8 +533,8 @@ u32 font_draw_ascii_14x14(u8 *arg0, u32 arg1, FontPrintfQueue14 *arg2) {
                     adv = b1 + b0;
                 }
             }
-            p->tag = 0x80808000;
-            *((u8 *)p + 3) = 0;
+            p->tag.word = 0x80808000;
+            p->tag.bytes.code = 0;
             p->xy = (arg1 << 16) | (arg1 >> 16);
             p->u = (u8)(*s % 18U) * 14;
             p->v = (u8)(*s / 18U) * 14;

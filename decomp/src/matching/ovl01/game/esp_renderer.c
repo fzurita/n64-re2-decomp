@@ -91,6 +91,11 @@ typedef struct {
     void *tex_desc;
 } EspQuadPoly;
 typedef struct {
+    u8 pad_00[0x22];
+    s16 active_flag;
+    u8 pad_24[4];
+} EspQuadPoolSlot;
+typedef struct {
     u8 pad_0[4];
     u16 scale_x;
     u16 scale_y;
@@ -570,15 +575,15 @@ loop:
 }
 
 void esprnd_init_quad_pool(void) {
-    s32 *var_v0;
-    s32 var_v1;
+    EspQuadPoolSlot *slot;
+    s32 count;
 
-    var_v0 = (s32 *)g_esprnd_quad_pool_buf;
-    var_v1 = 0x300;
+    slot = (EspQuadPoolSlot *)g_esprnd_quad_pool_buf;
+    count = 0x300;
     do {
-        (*(s16 *)((s8 *)(var_v0) + (0x22))) = 0;
-        var_v1 -= 1;
-        var_v0 += 0xA;
-    } while (var_v1 != 0);
+        slot->active_flag = 0;
+        count -= 1;
+        slot += 1;
+    } while (count != 0);
     esprnd_reset_quad_cursor();
 }

@@ -638,19 +638,20 @@ void licker_init(LickerActor *arg0, s32 arg1, void *arg2) {
     arg0->post_update_cb = (void *)&licker_update_shadow_and_blood;
 }
 
-void licker_ai_dispatch(void *arg0) {
-    k_licker_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void licker_ai_dispatch(LickerAmbushActor *arg0) {
+    k_licker_ai_state_tbl[arg0->state.parts.sub_mode]();
 }
 
 void licker_state_climb_wall(LickerClimbActor *arg0) {
     SVECTOR sp10 = k_licker_ceiling_drop_vec;
     Vec32 sp18;
+    LickerClimbGameState *gs;
     Zone **zp;
     s32 dist;
     s32 best;
 
     best = 0x7FFFFFFF;
-    zp = (Zone **)g_game_state;
+    gs = (LickerClimbGameState *)g_game_state;
     switch (arg0->state.b.sub_state) {
     case LICKER_CLIMB_INIT:
         arg0->anim_id = 1;
@@ -665,7 +666,7 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
         arg0->stance_mode = 4;
         arg0->ai_flags |= 2;
         sca_collect_entries(0xF, 0x200, -1);
-        zp = (Zone **)((u8 *)zp + 0x199B8);
+        zp = gs->sca_zone_ptrs;
         do {
             s32 d;
             switch ((u16)sca_get_box_edge_dir(&arg0->pos_x, *zp)) {

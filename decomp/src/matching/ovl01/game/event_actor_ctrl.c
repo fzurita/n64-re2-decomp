@@ -89,6 +89,15 @@ typedef struct {
     u16 v[3];
 } EvtIdleAnimIds;
 typedef struct {
+    u8 pad0[0x21C];
+    s32 primary_anim_tbl;
+    s32 primary_anim_data;
+    s32 secondary_anim_tbl;
+    s32 secondary_anim_data;
+    s32 weapon_anim_tbl;
+    s32 weapon_anim_data;
+} EvtActBankWork;
+typedef struct {
     u8 pad0[6];
     u8 routine_2;
     u8 pad7[0x1E1];
@@ -380,20 +389,20 @@ skip_call:
     }
 }
 
-void evtact_play_bank_weapon(s32 arg0) {
-    evtact_step_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x22C))), (*(s32 *)((s8 *)(arg0) + (0x230))));
+void evtact_play_bank_weapon(EvtActBankWork *arg0) {
+    evtact_step_anim((EvtActStepAnimWork *)arg0, arg0->weapon_anim_tbl, arg0->weapon_anim_data);
 }
 
 void evtact_play_bank_direct(void *arg0, s32 arg1, s32 arg2) {
     evtact_step_anim(arg0, arg1, arg2);
 }
 
-void evtact_play_bank_primary(s32 arg0) {
-    evtact_step_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x21C))), (*(s32 *)((s8 *)(arg0) + (0x220))));
+void evtact_play_bank_primary(EvtActBankWork *arg0) {
+    evtact_step_anim((EvtActStepAnimWork *)arg0, arg0->primary_anim_tbl, arg0->primary_anim_data);
 }
 
-void evtact_play_bank_secondary(s32 arg0) {
-    evtact_step_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x224))), (*(s32 *)((s8 *)(arg0) + (0x228))));
+void evtact_play_bank_secondary(EvtActBankWork *arg0) {
+    evtact_step_anim((EvtActStepAnimWork *)arg0, arg0->secondary_anim_tbl, arg0->secondary_anim_data);
 }
 
 void evtact_walk_to_waypoint(EvtActWalkWork *arg0) {
@@ -554,20 +563,20 @@ void evtact_turn_to_waypoint(EvtActTurnWork *arg0) {
     }
 }
 
-void evtact_rootmot_bank_weapon(s32 arg0) {
-    evtact_step_rootmot_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x22C))), (*(s32 *)((s8 *)(arg0) + (0x230))));
+void evtact_rootmot_bank_weapon(EvtActBankWork *arg0) {
+    evtact_step_rootmot_anim((EvtActRootmotWork *)arg0, arg0->weapon_anim_tbl, arg0->weapon_anim_data);
 }
 
 void evtact_rootmot_bank_direct(void *arg0, s32 arg1, s32 arg2) {
     evtact_step_rootmot_anim(arg0, arg1, arg2);
 }
 
-void evtact_rootmot_bank_primary(s32 arg0) {
-    evtact_step_rootmot_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x21C))), (*(s32 *)((s8 *)(arg0) + (0x220))));
+void evtact_rootmot_bank_primary(EvtActBankWork *arg0) {
+    evtact_step_rootmot_anim((EvtActRootmotWork *)arg0, arg0->primary_anim_tbl, arg0->primary_anim_data);
 }
 
-void evtact_rootmot_bank_secondary(s32 arg0) {
-    evtact_step_rootmot_anim(arg0, (*(s32 *)((s8 *)(arg0) + (0x224))), (*(s32 *)((s8 *)(arg0) + (0x228))));
+void evtact_rootmot_bank_secondary(EvtActBankWork *arg0) {
+    evtact_step_rootmot_anim((EvtActRootmotWork *)arg0, arg0->secondary_anim_tbl, arg0->secondary_anim_data);
 }
 
 void evtact_noop_slot_14(void) {

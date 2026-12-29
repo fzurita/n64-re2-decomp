@@ -1381,7 +1381,7 @@ void title_draw_main_menu(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
             Spr40 *sp = &((Ovl03Dat *)g_title_work)->spr[(i + 1) * 2 + j];
-            MenuTbl *mt = g_title_sprite_def_ptr; u32 val = *(u16 *)((u8 *)mt + (i * 2 + j) * 12 + 0x1A);
+            MenuTbl *mt = g_title_sprite_def_ptr; u32 val = (i * 2 + j)[mt->items].pos_y;
             {
                 u8 c80 = (u8)(0x80 | ((j << 1) & 1U));
                 sp->s.b = c80;

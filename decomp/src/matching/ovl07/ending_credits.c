@@ -119,6 +119,14 @@ typedef struct {
     u32 w[8];
 } Chunk32;
 typedef struct {
+    s32 target_line;
+    s32 hold_frames;
+} CreditsPauseEntry;
+typedef struct {
+    s16 level;
+    u8 pad02[0x2A];
+} EndingFadeChannel;
+typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad[0x200];
@@ -138,10 +146,10 @@ extern s32 g_arena_room_scratch_buf;
 extern s32 g_ending_scenario_tpl_load_ctx;
 extern u16 k_ending_backdrop_img_ids[];
 extern u8 g_ending_backdrop_loaded_flag;
-extern s16 g_fade_channels;
+extern EndingFadeChannel g_fade_channels[];
 extern s32 g_gfx_zbuf_addr;
 extern u8 g_gfx_cur_fb_idx;
-extern s32 k_ending_credits_pause_lines;
+extern CreditsPauseEntry k_ending_credits_pause_lines[];
 extern u16 *g_gfx_fb_addr_0;
 extern u16 *g_gfx_fb_addr_1;
 extern s32 g_n64_sched_vi_width;
@@ -397,7 +405,7 @@ void ending_load_backdrop(u8 arg0) {
 s32 ending_set_fade_level(s32 arg0, s32 arg1) {
     s16 *temp_v0;
 
-    temp_v0 = (s16 *)((unsigned char *)&g_fade_channels + (arg0 * 0x2C));
+    temp_v0 = &g_fade_channels[arg0].level;
     *temp_v0 = (s16) arg1;
     return (s32) temp_v0;
 }
@@ -425,15 +433,15 @@ void ending_credits_unpack_rgb_line(s16 **arg0, u8 **arg1) {
     u8 temp_a0;
     u8 temp_v0;
     u8 temp_v1;
-    void *var_a2;
+    u8 *var_a2;
 
     var_t1 = 0;
     var_a3 = *arg1;
     var_t0 = *arg0;
     var_a2 = var_a3 + 1;
     do {
-        u32 b = (*(u8 *)((s8 *)(var_a2) + (1))) >> 3;
-        u32 g = (*(u8 *)(var_a2)) >> 3;
+        u32 b = var_a2[1] >> 3;
+        u32 g = var_a2[0] >> 3;
         u32 r = (*var_a3) >> 3;
         var_a2 += 3;
         var_a3 += 3;
@@ -503,16 +511,16 @@ void ending_credits_hold_frames(s32 arg0) {
 
 void ending_credits_check_pause(s32 arg0) {
     u32 var_s1;
-    void *var_s0;
+    CreditsPauseEntry *var_s0;
 
     var_s1 = 0;
-    var_s0 = (void *)((s32)&k_ending_credits_pause_lines);
+    var_s0 = k_ending_credits_pause_lines;
     do {
         var_s1 += 1;
-        if (arg0 == (*(s32 *)(var_s0))) {
-            ending_credits_hold_frames((*(s32 *)((s8 *)(var_s0) + (4))));
+        if (arg0 == var_s0->target_line) {
+            ending_credits_hold_frames(var_s0->hold_frames);
         }
-        var_s0 += 8;
+        var_s0 += 1;
     } while (var_s1 < 3U);
 }
 

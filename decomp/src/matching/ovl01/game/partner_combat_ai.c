@@ -87,7 +87,13 @@ typedef struct {
 } PartnerAimAnimTable;
 typedef struct {
     u8 pad0[6];
-    s16 sub_state_word;
+    union {
+        s16 sub_state_word;
+        struct {
+            u8 sub_mode;
+            u8 sub_step;
+        } b;
+    } u06;
     u8 pad8[0x1E0];
     s32 anim_state;
     u8 pad1EC[4];
@@ -95,6 +101,24 @@ typedef struct {
     u8 pad1F2[2];
     s16 hold_timer;
 } PartnerHoldAimWork;
+typedef struct {
+    u8 pad0[4];
+    union {
+        s32 word;
+        struct {
+            u8 routine_0;
+            u8 routine_1;
+            u8 sub_mode;
+            u8 sub_step;
+        } b;
+    } state;
+    u8 pad8[0x1E0];
+    s32 anim_state;
+    u8 pad1EC[0x70];
+    u8 combat_flags;
+    u8 pad25D[0x69];
+    s8 holster_cooldown;
+} PartnerHolsterWork;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -159,8 +183,8 @@ extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void wpn_spawn_water_splash_ring(void *);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
-void partner_gun_dispatch_state(void *arg0, s32 arg1, s32 arg2) {
-    k_partner_gun_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void partner_gun_dispatch_state(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
+    k_partner_gun_state_table[arg0->u06.b.sub_mode]();
 }
 
 void partner_gun_noop_a(void) {
@@ -235,9 +259,9 @@ void partner_gun_hold_aim_wait(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
     PartnerAimAnimTable tbl = k_partner_aim_anim_ids;
     s32 idx = arg0->aim_flags >> 13;
 
-    if (*((u8 *)arg0 + 7) == 0) {
+    if (arg0->u06.b.sub_step == 0) {
         s32 v;
-        *((u8 *)arg0 + 7) = 1;
+        arg0->u06.b.sub_step = 1;
         if (((u32)arg0 << 1) & 1U) { idx = arg1; }
         v = tbl.a[idx & 0xFFFF];
         arg0->hold_timer = 30;
@@ -245,7 +269,7 @@ void partner_gun_hold_aim_wait(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
     }
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
     if (--arg0->hold_timer == 0) {
-        arg0->sub_state_word = 0x300;
+        arg0->u06.sub_state_word = 0x300;
     }
 }
 
@@ -294,15 +318,15 @@ void partner_gun_noop_c(void) {
 
 }
 
-void partner_gun_holster_weapon(void *arg0, s32 arg1, s32 arg2) {
-    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x09010F00;
+void partner_gun_holster_weapon(PartnerHolsterWork *arg0, s32 arg1, s32 arg2) {
+    if (arg0->state.b.sub_step == 0) {
+        arg0->state.b.sub_step = 1U;
+        arg0->anim_state = 0x09010F00;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10100) != 0) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-        (*(s8 *)((s8 *)(arg0) + (0x2C6))) = 0x1E;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x25C))) & 0xED);
+        arg0->state.word = 0x01000000;
+        arg0->holster_cooldown = 0x1E;
+        arg0->combat_flags &= 0xED;
     }
 }
 
@@ -310,13 +334,13 @@ void partner_gun_noop_d(void) {
 
 }
 
-void partner_gun_recoil_recover(void *arg0, s32 arg1, s32 arg2) {
-    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x10000700;
+void partner_gun_recoil_recover(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
+    if (arg0->u06.b.sub_step == 0) {
+        arg0->u06.b.sub_step = 1U;
+        arg0->anim_state = 0x10000700;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+        arg0->u06.sub_state_word = 0x100;
     }
 }
 
@@ -324,21 +348,21 @@ void partner_gun_noop_e(void) {
 
 }
 
-void partner_gun_track_target_yaw(void *arg0) {
-    u8 temp_v1;
-    void *temp_s0;
+void partner_gun_track_target_yaw(PartnerDrawWork *arg0) {
+    u8 sub_step;
+    PartnerDrawWork *target;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
-    switch (temp_v1) {                              
+    sub_step = arg0->u06.b.sub_step;
+    switch (sub_step) {
     case PARTNER_TRACK_INIT:
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x09030F00;
-        
+        arg0->u06.b.sub_step = 1U;
+        arg0->u1e8.anim_state = 0x09030F00;
+
     case PARTNER_TRACK_TURN:
-        temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
-        actor_turn_toward_xz(arg0, (*(s32 *)((s8 *)(temp_s0) + (0x28))), (*(s32 *)((s8 *)(temp_s0) + (0x30))), 0xD8);
-        if (actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(temp_s0) + (0x28))), (*(s32 *)((s8 *)(temp_s0) + (0x30))), 0x10) == 0) {
-            (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+        target = arg0->target_actor;
+        actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0xD8);
+        if (actor_calc_turn_step_xz(arg0, target->pos_x, target->pos_z, 0x10) == 0) {
+            arg0->u06.sub_state_word = 0x100;
         }
         return;
     }

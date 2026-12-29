@@ -164,6 +164,52 @@ typedef struct {
     s32 mesh_idx;
 } DoorSceneLightSrc;
 typedef struct DoorSceneSpawnView { u8 pad_0[0x244]; u16 sfx_pending_flag; u8 pad_1[0x42]; s32 tex_vram_start; s32 tex_vram_end; s32 tex_extra; s32 model_hdr; u8 pad_2[0xC]; u16 prim_flag_a; u16 prim_flag_b; s32 mesh_ptr; s32 mesh_idx; } DoorSceneSpawnView;
+typedef union {
+    s32 word;
+    struct {
+        u16 hi;
+        u16 lo;
+    } half;
+} DoorOverrideId;
+typedef struct {
+    u8 opcode;
+    u8 obj_idx;
+    u8 model_flags;
+    u8 extra_param;
+    u8 active;
+    u8 mesh_idx;
+    u16 obj_flags;
+    s16 depth_offset;
+    s16 pos_x;
+    s16 pos_y;
+    s16 pos_z;
+    u16 rot_x;
+    u16 rot_y;
+    u16 rot_z;
+} DoorSpawnCmd;
+typedef struct {
+    s32 active;
+    u8 pad_04[4];
+    u8 model_flags;
+    u8 pad_09[7];
+    s32 depth_offset;
+    u8 pad_14[0x14];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x10];
+    s32 world_mtx[8];
+    u16 rot_x;
+    u16 rot_y;
+    u16 rot_z;
+    u8 pad_6A[6];
+    s32 *parent_mtx;
+    u8 pad_74[0x136];
+    s16 extra_param;
+    u8 pad_1AC[0x34];
+    u16 obj_flags;
+    u16 mesh_idx;
+} DoorSpawnObj;
 
 extern InitVecs k_doortrans_default_cam_vecs;
 extern s32 k_tag_door_mdl;
@@ -306,7 +352,7 @@ void doortrans_init_scene(void) {
         g_game_state.door_flags = d & 0xFF7F;
     }
     g_game_state.door_reverse_flag = g_game_state.active_door_info->door_lock_flags & 0x80;
-    g_game_state.door_id = (g_doortrans_override_door_id == -1) ? g_game_state.active_door_info->door_model_id : *(u16 *)((u8 *)&g_doortrans_override_door_id + 2);
+    g_game_state.door_id = (g_doortrans_override_door_id == -1) ? g_game_state.active_door_info->door_model_id : ((DoorOverrideId *)&g_doortrans_override_door_id)->half.lo;
     g_doortrans_scene_ctx->sfx_pending_flag = 0;
 }
 
@@ -477,39 +523,39 @@ void doortrans_setup_obj_lights(DoorLightObj *arg0, s32 arg1) {
     lights->num = 3;
 }
 
-s32 doortrans_scd_spawn_obj(s32 arg0) {
-    s32 *var_v0;
-    s32 temp_a0;
-    s32 temp_v1_2;
-    u16 temp_v1;
-    void *temp_a1;
+s32 doortrans_scd_spawn_obj(ScriptCtx *arg0) {
+    s32 *parent_mtx;
+    DoorSpawnObj *obj;
+    s32 flags_i;
+    u16 flags;
+    DoorSpawnCmd *cmd;
 
-    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
-    temp_a0 = (s32)g_doortrans_obj_ptrs[(*(u8 *)((s8 *)(temp_a1) + (1)))];
-    (*(u8 *)((s8 *)(temp_a0) + (8))) = (u8) (*(u8 *)((s8 *)(temp_a1) + (2)));
-    (*(s16 *)((s8 *)(temp_a0) + (0x1AA))) = (s16) (*(u8 *)((s8 *)(temp_a1) + (3)));
-    (*(s32 *)(temp_a0)) = (s32) (*(u8 *)((s8 *)(temp_a1) + (4)));
-    (*(u16 *)((s8 *)(temp_a0) + (0x1E2))) = (u16) (*(u8 *)((s8 *)(temp_a1) + (5)));
-    temp_v1 = (*(u16 *)((s8 *)(temp_a1) + (6)));
-    (*(u16 *)((s8 *)(temp_a0) + (0x1E0))) = temp_v1;
-    (*(s32 *)((s8 *)(temp_a0) + (0x10))) = (s32) (*(s16 *)((s8 *)(temp_a1) + (8)));
-    (*(s32 *)((s8 *)(temp_a0) + (0x28))) = (s32) (*(s16 *)((s8 *)(temp_a1) + (0xA)));
-    (*(s32 *)((s8 *)(temp_a0) + (0x2C))) = (s32) (*(s16 *)((s8 *)(temp_a1) + (0xC)));
-    (*(s32 *)((s8 *)(temp_a0) + (0x30))) = (s32) (*(s16 *)((s8 *)(temp_a1) + (0xE)));
-    (*(u16 *)((s8 *)(temp_a0) + (0x64))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (0x10)));
-    (*(u16 *)((s8 *)(temp_a0) + (0x66))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (0x12)));
-    temp_v1_2 = temp_v1;
-    (*(u16 *)((s8 *)(temp_a0) + (0x68))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (0x14)));
-    if (temp_v1_2 & 0x10) {
-        var_v0 = (s32 *)(g_doortrans_obj_ptrs[temp_v1_2 & 0xF] + 0x44);
+    cmd = (DoorSpawnCmd *)arg0->pc;
+    obj = (DoorSpawnObj *)g_doortrans_obj_ptrs[cmd->obj_idx];
+    obj->model_flags = cmd->model_flags;
+    obj->extra_param = cmd->extra_param;
+    obj->active = cmd->active;
+    obj->mesh_idx = cmd->mesh_idx;
+    flags = cmd->obj_flags;
+    obj->obj_flags = flags;
+    obj->depth_offset = cmd->depth_offset;
+    obj->pos_x = cmd->pos_x;
+    obj->pos_y = cmd->pos_y;
+    obj->pos_z = cmd->pos_z;
+    obj->rot_x = cmd->rot_x;
+    obj->rot_y = cmd->rot_y;
+    flags_i = flags;
+    obj->rot_z = cmd->rot_z;
+    if (flags_i & 0x10) {
+        parent_mtx = ((DoorSpawnObj *)g_doortrans_obj_ptrs[flags_i & 0xF])->world_mtx;
     } else {
-        var_v0 = &k_gte_identity_mtx;
+        parent_mtx = &k_gte_identity_mtx;
     }
-    (*(s32 **)((s8 *)(temp_a0) + (0x70))) = var_v0;
-    if (temp_v1_2 & 0x800) {
+    obj->parent_mtx = parent_mtx;
+    if (flags_i & 0x800) {
         ((DoorSceneSpawnView *)g_doortrans_scene_ctx)->sfx_pending_flag = 1;
     }
-    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)(temp_a1) + 0x16);
-    doortrans_setup_obj_lights((DoorLightObj *)temp_a0, (s32) (*(u16 *)((s8 *)(temp_a0) + (0x1E2))));
+    arg0->pc = (u8 *)(cmd + 1);
+    doortrans_setup_obj_lights((DoorLightObj *)obj, obj->mesh_idx);
     return 1;
 }

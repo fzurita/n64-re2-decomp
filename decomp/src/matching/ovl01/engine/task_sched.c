@@ -62,6 +62,10 @@ typedef struct {
     u8 pad[0x390];
     TaskSleepSlot *cur_slot;
 } TaskSchedSleepCtx;
+typedef struct {
+    u8 pad[0x390];
+    TaskSlot *cur;
+} TaskSchedChainCtx;
 typedef struct { u8 pad[0x390]; s16 *cur_state_ptr; } TaskSchedExitCtx;
 typedef struct {
     volatile u16 state;
@@ -216,12 +220,14 @@ void task_kill(s32 arg0) {
 }
 
 s32 task_chain(s32 arg0) {
+    TaskSchedChainCtx *ctx = (TaskSchedChainCtx *)g_task_sched_ctx;
+    TaskSlot *cur = ctx->cur;
     s32 var_v0;
 
-    var_v0 = (s32)g_task_sched_ctx;
-    if ((*(s32 **)(g_task_sched_ctx + 0x390)) != NULL) {
-        (*(s32 *)((s8 *)((*(s32 **)(g_task_sched_ctx + 0x390))) + (0x1B8))) = arg0;
-        (*(s16 *)((*(s32 **)(g_task_sched_ctx + 0x390)))) = 2;
+    var_v0 = (s32)ctx;
+    if (cur != NULL) {
+        cur->entry = (void *)arg0;
+        cur->state = 2;
         osJamMesg(&g_tasksched_yield_mq, 0, 0);
         var_v0 = osStopThread(0);
     }

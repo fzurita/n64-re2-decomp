@@ -1,6 +1,16 @@
 /* ovl01/libjpeg/jmemnobs.c (10 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef struct {
+    u8 pad_00[0x2C];
+    s32 max_memory_to_use;
+} JpegMemMgr;
+
+typedef struct {
+    u8 pad_00[4];
+    JpegMemMgr *mem;
+} JpegCommonStruct;
+
 extern u8 g_gfx_cur_fb_idx;
 extern s32 g_jpeg_mem_arena_offset;
 extern s32 g_gfx_fb_addr_1;
@@ -48,8 +58,8 @@ void jmemnobs_free_large(void) {
 
 }
 
-s32 jmemnobs_mem_available(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x2C))) - arg3;
+s32 jmemnobs_mem_available(JpegCommonStruct *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    return arg0->mem->max_memory_to_use - arg3;
 }
 
 void jmemnobs_open_backing_store(void) {

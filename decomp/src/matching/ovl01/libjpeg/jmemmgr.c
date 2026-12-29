@@ -112,6 +112,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x40];
     void *virt_sarray_list;
+    void *virt_barray_list;
 } JmemMgrView;
 
 typedef struct {
@@ -207,10 +208,10 @@ s32 jutils_round_up(s32 arg0, s32 arg1);
 LOCAL void
 out_of_memory (j_common_ptr cinfo, int which)
 {
-    void **arg0 = (void **) cinfo;
-    (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0x2E;
-    (*(s32 *)((s8 *)(*arg0) + (0x18))) = which;
-    (*(s32 (**)())(*arg0))();
+    JmemCommonCtx *ctx = (JmemCommonCtx *) cinfo;
+    ctx->err->msg_code = 0x2E;
+    ctx->err->msg_parm = which;
+    ctx->err->fn();
 }
 
 
@@ -427,27 +428,26 @@ void jmemmgr_request_virt_sarray(JmemCommonCtx *arg0, s32 arg1, s32 arg2, s32 ar
 }
 
 
-void jmemmgr_request_virt_barray(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void *temp_s3;
-    void *temp_v0;
+void jmemmgr_request_virt_barray(JmemCommonCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    JmemMgrView *mem = arg0->mem;
+    JmemVirtSarrayNode *node;
 
-    temp_s3 = (*(s32 **)((s8 *)(arg0) + (4)));
     if (arg1 != 1) {
         do {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xB;
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = arg1;
-            (*(s32 (**)())((*(s32 **)(arg0))))();
+            arg0->err->msg_code = 0xB;
+            arg0->err->msg_parm = arg1;
+            arg0->err->fn();
         } while (0);
     }
     arg3 = jutils_round_up(arg3, arg4);
-    temp_v0 = alloc_small((j_common_ptr) arg0, arg1, 0x74);
-    (*(s32 *)(temp_v0)) = 0;
-    (*(s32 *)((s8 *)(temp_v0) + (4))) = arg3;
-    (*(s32 *)((s8 *)(temp_v0) + (8))) = arg2;
-    (*(s32 *)((s8 *)(temp_v0) + (0xC))) = arg4;
-    (*(s32 *)((s8 *)(temp_v0) + (0x20))) = 0;
-    (*(s32 **)((s8 *)(temp_v0) + (0x24))) = (void *) (*(s32 **)((s8 *)(temp_s3) + (0x44)));
-    (*(s32 **)((s8 *)(temp_s3) + (0x44))) = temp_v0;
+    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
+    node->mem_buffer = 0;
+    node->rows_in_array = arg3;
+    node->samplesperrow = arg2;
+    node->unitheight = arg4;
+    node->b_s_open = 0;
+    node->next = mem->virt_barray_list;
+    mem->virt_barray_list = node;
 }
 
 
@@ -594,87 +594,87 @@ do_barray_io (j_common_ptr cinfo, jvirt_barray_ptr ptr, boolean writing)
 }
 
 
-s32 jmemmgr_access_virt_sarray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
-    s32 var_v0;
-    u32 temp_a0;
+JSAMPARRAY jmemmgr_access_virt_sarray(j_common_ptr cinfo, jvirt_sarray_ptr ptr, JDIMENSION start_row, boolean writable) {
+    s32 lstart_row;
+    JDIMENSION cur_start_row;
 
-    if ((arg2 >= (u32) (*(u32 *)((s8 *)(arg1) + (4)))) || ((*(s32 *)(arg1)) == 0)) {
-        (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0xF;
-        (*(s32 (**)(s32 **))(*arg0))((s32 **)arg0);
+    if (start_row >= ptr->rows_in_array || ptr->mem_buffer == NULL) {
+        cinfo->err->msg_code = 0xF;
+        (*cinfo->err->error_exit)(cinfo);
     }
-    temp_a0 = (*(u32 *)((s8 *)(arg1) + (0x18)));
-    if ((arg2 < temp_a0) || ((u32) (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) > (u32) (temp_a0 + (*(s32 *)((s8 *)(arg1) + (0x10)))))) {
-        if ((*(s32 *)((s8 *)(arg1) + (0x20))) == 0) {
-            (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0x3D;
-            (*(s32 (**)(s32 **))(*arg0))((s32 **)arg0);
+    cur_start_row = ptr->cur_start_row;
+    if (start_row < cur_start_row || start_row + ptr->unitheight > cur_start_row + ptr->rows_in_mem) {
+        if (!ptr->b_s_open) {
+            cinfo->err->msg_code = 0x3D;
+            (*cinfo->err->error_exit)(cinfo);
         }
-        if ((*(s32 *)((s8 *)(arg1) + (0x1C))) != 0) {
-            do_sarray_io((j_common_ptr) arg0, (jvirt_sarray_ptr) arg1, 1);
-            (*(s32 *)((s8 *)(arg1) + (0x1C))) = 0;
+        if (ptr->dirty) {
+            do_sarray_io(cinfo, ptr, TRUE);
+            ptr->dirty = FALSE;
         }
-        if ((u32) (*(u32 *)((s8 *)(arg1) + (0x18))) < arg2) {
-            (*(u32 *)((s8 *)(arg1) + (0x18))) = arg2;
+        if (ptr->cur_start_row < start_row) {
+            ptr->cur_start_row = start_row;
         } else {
-            var_v0 = (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) - (*(s32 *)((s8 *)(arg1) + (0x10)));
-            if (var_v0 < 0) {
-                var_v0 = 0;
+            lstart_row = (s32)(start_row + ptr->unitheight) - (s32)ptr->rows_in_mem;
+            if (lstart_row < 0) {
+                lstart_row = 0;
             }
-            (*(u32 *)((s8 *)(arg1) + (0x18))) = (u32) var_v0;
+            ptr->cur_start_row = (JDIMENSION)lstart_row;
         }
-        if (arg3 == 0) {
-            do_sarray_io((j_common_ptr) arg0, (jvirt_sarray_ptr) arg1, 0);
+        if (!writable) {
+            do_sarray_io(cinfo, ptr, FALSE);
             goto check_writable;
         }
         goto mark_dirty;
     }
 check_writable:
-    if (arg3 != 0) {
+    if (writable) {
 mark_dirty:
-        (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
+        ptr->dirty = TRUE;
     }
-    return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);
+    return ptr->mem_buffer + (start_row - ptr->cur_start_row);
 }
 
 
-s32 jmemmgr_access_virt_barray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
-    s32 var_v0;
-    u32 temp_a0;
+JBLOCKARRAY jmemmgr_access_virt_barray(j_common_ptr cinfo, jvirt_barray_ptr ptr, JDIMENSION start_row, boolean writable) {
+    s32 lstart_row;
+    JDIMENSION cur_start_row;
 
-    if ((arg2 >= (u32) (*(u32 *)((s8 *)(arg1) + (4)))) || ((*(s32 *)(arg1)) == 0)) {
-        (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0xF;
-        (*(s32 (**)(void **))(*arg0))(arg0);
+    if (start_row >= ptr->rows_in_array || ptr->mem_buffer == NULL) {
+        cinfo->err->msg_code = 0xF;
+        (*cinfo->err->error_exit)(cinfo);
     }
-    temp_a0 = (*(u32 *)((s8 *)(arg1) + (0x18)));
-    if ((arg2 < temp_a0) || ((u32) (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) > (u32) (temp_a0 + (*(s32 *)((s8 *)(arg1) + (0x10)))))) {
-        if ((*(s32 *)((s8 *)(arg1) + (0x20))) == 0) {
-            (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0x3D;
-            (*(s32 (**)(void **))(*arg0))(arg0);
+    cur_start_row = ptr->cur_start_row;
+    if (start_row < cur_start_row || start_row + ptr->unitheight > cur_start_row + ptr->rows_in_mem) {
+        if (!ptr->b_s_open) {
+            cinfo->err->msg_code = 0x3D;
+            (*cinfo->err->error_exit)(cinfo);
         }
-        if ((*(s32 *)((s8 *)(arg1) + (0x1C))) != 0) {
-            do_barray_io((j_common_ptr) arg0, (jvirt_barray_ptr) arg1, 1);
-            (*(s32 *)((s8 *)(arg1) + (0x1C))) = 0;
+        if (ptr->dirty) {
+            do_barray_io(cinfo, ptr, TRUE);
+            ptr->dirty = FALSE;
         }
-        if ((u32) (*(u32 *)((s8 *)(arg1) + (0x18))) < arg2) {
-            (*(u32 *)((s8 *)(arg1) + (0x18))) = arg2;
+        if (ptr->cur_start_row < start_row) {
+            ptr->cur_start_row = start_row;
         } else {
-            var_v0 = (arg2 + (*(s32 *)((s8 *)(arg1) + (0xC)))) - (*(s32 *)((s8 *)(arg1) + (0x10)));
-            if (var_v0 < 0) {
-                var_v0 = 0;
+            lstart_row = (s32)(start_row + ptr->unitheight) - (s32)ptr->rows_in_mem;
+            if (lstart_row < 0) {
+                lstart_row = 0;
             }
-            (*(u32 *)((s8 *)(arg1) + (0x18))) = (u32) var_v0;
+            ptr->cur_start_row = (JDIMENSION)lstart_row;
         }
-        if (arg3 == 0) {
-            do_barray_io((j_common_ptr) arg0, (jvirt_barray_ptr) arg1, 0);
+        if (!writable) {
+            do_barray_io(cinfo, ptr, FALSE);
             goto check_writable;
         }
         goto mark_dirty;
     }
 check_writable:
-    if (arg3 != 0) {
+    if (writable) {
 mark_dirty:
-        (*(s32 *)((s8 *)(arg1) + (0x1C))) = 1;
+        ptr->dirty = TRUE;
     }
-    return (*(s32 *)(arg1)) + ((arg2 - (*(u32 *)((s8 *)(arg1) + (0x18)))) * 4);
+    return ptr->mem_buffer + (start_row - ptr->cur_start_row);
 }
 
 
@@ -730,16 +730,16 @@ loop2:
 }
 
 
-void jmemmgr_self_destruct(void *arg0) {
+void jmemmgr_self_destruct(JmemPoolCinfo *arg0) {
     s32 var_s0;
 
     var_s0 = 1;
     do {
-        jmemmgr_free_pool((JmemPoolCinfo *)arg0, var_s0);
+        jmemmgr_free_pool(arg0, var_s0);
         var_s0 -= 1;
     } while (var_s0 >= 0);
-    jmemnobs_free_small(arg0, (void *)(*(s32 *)((s8 *)(arg0) + (4))), 0x50);
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0;
+    jmemnobs_free_small(arg0, arg0->mem, 0x50);
+    arg0->mem = NULL;
     jmemnobs_mem_term(arg0);
 }
 

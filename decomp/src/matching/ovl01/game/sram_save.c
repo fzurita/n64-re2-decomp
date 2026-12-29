@@ -2,6 +2,10 @@
 #include "types.h"
 
 typedef struct {
+    s32 magic;
+    s32 header_word;
+} SramHeader;
+typedef struct {
     u8 pad0[0x18498];
     s32 sram_slot_flags;
     u8 pad1[0x199B4 - 0x1849C];
@@ -52,15 +56,15 @@ void sram_clear_state_flags(void) {
     g_game_state.sram_slot_flags = 0;
 }
 
-s32 sram_read_header_word(void *arg0) {
+s32 sram_read_header_word(SramHeader *arg0) {
     sram_read_or_format((s32 *)arg0);
-    return (*(s32 *)((s8 *)(arg0) + (4)));
+    return arg0->header_word;
 }
 
-void sram_write_header_word(s32 arg0, s32 arg1) {
+void sram_write_header_word(SramHeader *arg0, s32 arg1) {
     sram_read_or_format((s32 *)arg0);
-    (*(s32 *)((s8 *)(arg0) + (4))) = arg1;
-    sram_write_and_verify(arg0);
+    arg0->header_word = arg1;
+    sram_write_and_verify((s32 *)arg0);
 }
 
 s32 sram_read_or_format(s32 *arg0) {

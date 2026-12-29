@@ -359,7 +359,9 @@ typedef struct {
     u16 rz;
     s16 ox;
     s16 oz;
-    u8 pad14[6];
+    u8 pad14[2];
+    u16 size_x;
+    u8 pad18[2];
     u16 h;
 } OmodelClampBox;
 typedef struct OmodelClampActor OmodelClampActor;
@@ -547,8 +549,13 @@ typedef struct {
     u16 room_no;
 } OmodelInitGameState;
 typedef struct {
+    u8 data[8];
+} OmodelTexAnimSlot;
+typedef struct {
     u8 flags;
-    u8 pad[0x1B];
+    u8 pad[7];
+    OmodelTexAnimSlot slots[2];
+    u8 pad18[4];
 } OmodelTexAnimEntry;
 typedef struct {
     OmodelTexAnimEntry entries[0x1E];
@@ -870,8 +877,8 @@ extern void gte_rot_matrix_yxz(void *, void *);
 extern s32 sca_check_actor_collision(void *, s32, s32, s32);
 extern s32 sca_query_floor_ceil_y(void *, s32, s32, s32);
 OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *arg0);
-void col_clamp_omodel_x(void *arg0, s32 *arg1, s32 arg2, s32 arg3);
-void col_clamp_omodel_z(void *arg0, void *arg1, s32 arg2, s32 arg3);
+void col_clamp_omodel_x(OmodelClampActor *arg0, OmodelClampBox *arg1, s32 arg2, s32 arg3);
+void col_clamp_omodel_z(OmodelClampActor *arg0, OmodelClampBox *arg1, s32 arg2, s32 arg3);
 OmodelStandingObj *col_find_standing_omodel(OmodelStandingActor *arg0, OmodelStandingBounds *arg1);
 s32 col_point_vs_omodel(Vec3i *arg0, BoxObj *arg1, s32 arg2, s32 arg3);
 s32 col_pos_vs_all_actors(s32 arg0, s32 *arg1);
@@ -1636,7 +1643,7 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
 
     (void)unused_vec;
 
-    arr.a[0] += *(u16 *)((u8 *)arg0 + 0x136);
+    arr.a[0] += arg0->box.size_x;
     if (arg0->flags & 0x40) {
         return;
     }
@@ -1859,42 +1866,42 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
     arg0->standing_omodel = col_find_standing_omodel(arg0, b0);
 }
 
-void col_clamp_omodel_x(void *arg0, s32 *arg1, s32 arg2, s32 arg3) {
-    s32 temp_a0;
-    s32 temp_v0;
-    s32 var_v1;
-    void *temp_t0;
+void col_clamp_omodel_x(OmodelClampActor *arg0, OmodelClampBox *arg1, s32 arg2, s32 arg3) {
+    s32 old_x;
+    s32 base_x;
+    s32 new_x;
+    OmodelClampBox *box;
 
-    temp_t0 = (unsigned char *)(arg0) + 0x120;
-    temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x28)));
-    temp_v0 = *arg1 - (*(s16 *)((s8 *)(temp_t0) + (0x10)));
+    box = &arg0->box;
+    old_x = arg0->px;
+    base_x = arg1->x - box->ox;
     if (arg2 >= 0) {
-        var_v1 = temp_v0 - arg3;
+        new_x = base_x - arg3;
     } else {
-        var_v1 = temp_v0 + arg3;
+        new_x = base_x + arg3;
     }
-    (*(s32 *)((s8 *)(arg0) + (0x28))) = var_v1;
-    (*(s32 *)(temp_t0)) = (s32) ((*(s32 *)(temp_t0)) + (var_v1 - temp_a0));
-    (*(s32 *)((s8 *)(arg0) + (0x280))) = col_find_standing_omodel(arg0, temp_t0);
+    arg0->px = new_x;
+    box->x += new_x - old_x;
+    arg0->standing_omodel = (OmodelClampActor *)col_find_standing_omodel((OmodelStandingActor *)arg0, (OmodelStandingBounds *)box);
 }
 
-void col_clamp_omodel_z(void *arg0, void *arg1, s32 arg2, s32 arg3) {
-    s32 temp_a0;
-    s32 temp_v0;
-    s32 var_v1;
-    void *temp_t0;
+void col_clamp_omodel_z(OmodelClampActor *arg0, OmodelClampBox *arg1, s32 arg2, s32 arg3) {
+    s32 old_z;
+    s32 base_z;
+    s32 new_z;
+    OmodelClampBox *box;
 
-    temp_t0 = (unsigned char *)(arg0) + 0x120;
-    temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x30)));
-    temp_v0 = (*(s32 *)((s8 *)(arg1) + (8))) - (*(s16 *)((s8 *)(temp_t0) + (0x12)));
+    box = &arg0->box;
+    old_z = arg0->pz;
+    base_z = arg1->z - box->oz;
     if (arg2 >= 0) {
-        var_v1 = temp_v0 - arg3;
+        new_z = base_z - arg3;
     } else {
-        var_v1 = temp_v0 + arg3;
+        new_z = base_z + arg3;
     }
-    (*(s32 *)((s8 *)(arg0) + (0x30))) = var_v1;
-    (*(s32 *)((s8 *)(temp_t0) + (8))) = (s32) ((*(s32 *)((s8 *)(temp_t0) + (8))) + (var_v1 - temp_a0));
-    (*(s32 *)((s8 *)(arg0) + (0x280))) = col_find_standing_omodel(arg0, temp_t0);
+    arg0->pz = new_z;
+    box->z += new_z - old_z;
+    arg0->standing_omodel = (OmodelClampActor *)col_find_standing_omodel((OmodelStandingActor *)arg0, (OmodelStandingBounds *)box);
 }
 
 OmodelStandingObj *col_find_standing_omodel(OmodelStandingActor *arg0, OmodelStandingBounds *arg1) {
@@ -2113,9 +2120,13 @@ void omodel_init_slot(s32 arg0, OmodelInitDesc *arg1) {
         e->part_mesh_ptr = NULL;
     }
 
-    *(s32 *)((u8 *)e + 0x290) = arg1->tex_handle_a;
-    tex_b = arg1->tex_handle_b;
-    *(s32 *)((u8 *)e + 4) = 0;
+    {
+        s32 *part_tex_a_ptr = &e->part_tex_a;
+        s32 *render_flags_ptr = &e->render_flags;
+        *part_tex_a_ptr = arg1->tex_handle_a;
+        tex_b = arg1->tex_handle_b;
+        *render_flags_ptr = 0;
+    }
     e->tint_color = 0x808080;
     e->mesh_flags = -1;
     e->part_tex_b = tex_b;
@@ -2166,15 +2177,15 @@ void omodel_tex_anim_update(void) {
     u32 i;
     OmodelTexAnimEntry *p;
     u32 count;
-    s32 off;
+    u32 slot_idx;
 
     count = g_omodel_tex_anim_table.count;
     if (count != 0) {
-        off = ((OmodelTexAnimGameState *)g_game_state)->tex_anim_slot * 8 + 8;
+        slot_idx = ((OmodelTexAnimGameState *)g_game_state)->tex_anim_slot;
         p = g_omodel_tex_anim_table.entries;
         i = 0;
         do {
-            void *a1 = (u8 *)p + off;
+            void *a1 = &p->slots[slot_idx];
             if (p->flags & 0x80) {
                 omodel_tex_anim_step(p, a1, p->flags & ~0x80);
             } else if (p->flags & 0x40) {
@@ -2685,7 +2696,7 @@ void omodel_start_shatter(OmodelShatterObj *arg0) {
     s32 val;
     u16 tmp;
 
-    *(u32 *)((u8 *)arg0 + 0x1E8) |= 0x4A;
+    arg0->part.part_flags |= 0x4A;
     tmp = arg0->yaw;
     sub = &arg0->part;
     sub->shatter_param_a = 0;

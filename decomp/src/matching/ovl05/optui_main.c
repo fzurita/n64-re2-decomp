@@ -52,7 +52,7 @@ typedef struct {
 } OptuiInitFadeCtrl;
 typedef struct {
     u8 pad0[0x1827C];
-    s32 *cam_state;
+    OptuiCamState *cam_state;
     u8 pad1[0x19A3C - 0x18280];
     s32 sys_flags;
     u8 pad2[0x215FC - 0x19A40];
@@ -539,7 +539,7 @@ void optui_exit(void) {
     }
     if (!(((OptuiExitGameState *)g_game_state)->sys_flags & 0x08000000)) {
         if (((OptuiExitGameState *)g_game_state)->cam_state != NULL) {
-            (*(s32 *)((s8 *)(((OptuiExitGameState *)g_game_state)->cam_state) + (0x2C))) = g_optui_saved_cam_ptr;
+            ((OptuiExitGameState *)g_game_state)->cam_state->cam_ptr = g_optui_saved_cam_ptr;
         }
         ((OptuiExitFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 2;
         ((OptuiExitGameState *)g_game_state)->room_light_idx = g_optui_saved_room_light_idx;

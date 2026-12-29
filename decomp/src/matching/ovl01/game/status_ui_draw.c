@@ -1743,22 +1743,22 @@ sfx_408:
 void statdraw_init_qty_digit_sprites(void) {
 
     s32 var_s1;
-    u32 temp_v1;
-    u32 var_s0;
+    StatFilePageBgSprt *temp_v1;
+    StatFilePageBgSprt *var_s0;
 
-    temp_v1 = (s32)g_arena_asset_work_buf + 0x3C004;
-    var_s0 = (s32)g_arena_asset_work_buf + 0x3BB64;
+    temp_v1 = (StatFilePageBgSprt *)(g_arena_asset_work_buf + 0x3C004);
+    var_s0 = (StatFilePageBgSprt *)(g_arena_asset_work_buf + 0x3BB64);
     if (var_s0 < temp_v1) {
         var_s0 = temp_v1;
     }
     var_s1 = 0x50;
     do {
         var_s1 -= 1;
-        prim_set_semi_trans_ft4((void *) var_s0, 0);
-        prim_set_rgb0_ft4((void *) var_s0, 0x80, 0x80, 0x80);
-        prim_set_sprt_wh((void *) var_s0, 8, 9);
-        (*(s32 **)((s8 *)(var_s0) + (0xC))) = &g_stat_ui_cursor_tex;
-        var_s0 += 0x14;
+        prim_set_semi_trans_ft4(var_s0, 0);
+        prim_set_rgb0_ft4(var_s0, 0x80, 0x80, 0x80);
+        prim_set_sprt_wh(var_s0, 8, 9);
+        var_s0->tex_ptr = &g_stat_ui_cursor_tex;
+        var_s0++;
     } while (var_s1 != 0);
 }
 
@@ -2674,23 +2674,20 @@ void statdraw_render_equip_box(void) {
 
 void statdraw_init_bg_tile_grid(void) {
 
-    s32 var_s0;
+    StatFilePageBgSprt *var_s0;
     s32 var_s2;
-    void *var_s1;
 
-    var_s0 = (s32)g_arena_asset_work_buf + 0x3BD48;
+    var_s0 = (StatFilePageBgSprt *)(g_arena_asset_work_buf + 0x3BD48);
     var_s2 = 0x23;
-    var_s1 = var_s0 + 0xA;
     do {
         var_s2 -= 1;
         prim_set_semi_trans_ft4(var_s0, 0);
         prim_set_rgb0_ft4(var_s0, 0x80, 0x80, 0x80);
         prim_set_uv0(var_s0, 0x50, 0x96);
         prim_set_sprt_wh(var_s0, 0x30, 0x30);
-        (*(s32 **)((s8 *)(var_s1) + (2))) = &g_stat_ui_main_tex;
-        (*(s16 *)(var_s1)) = 0x200;
-        var_s1 += 0x14;
-        var_s0 += 0x14;
+        var_s0->tex_ptr = &g_stat_ui_main_tex;
+        var_s0->clut_ofs = 0x200;
+        var_s0++;
     } while (var_s2 != 0);
 }
 

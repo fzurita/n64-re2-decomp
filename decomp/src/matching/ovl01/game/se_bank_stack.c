@@ -18,6 +18,11 @@ typedef struct {
     u16 group_id;
     u16 priority_id;
 } SeBankGroupEntry;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} SeListenerVec3f;
 
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
@@ -31,9 +36,9 @@ extern s32 g_snd_musyx_sdir_ptr;
 extern s32 g_snd_musyx_pool_ptr;
 extern SeBankGroupEntry g_sebank_group_stack[];
 extern u16 g_sebank_group_stack_top;
-extern f32 g_snd_listener_pos;
-extern f32 g_snd_listener_dir;
-extern f32 g_snd_listener_heading;
+extern SeListenerVec3f g_snd_listener_pos;
+extern SeListenerVec3f g_snd_listener_dir;
+extern SeListenerVec3f g_snd_listener_heading;
 extern s32 k_snd_listener_up_vec;
 extern s32 g_sebank_3d_listener;
 
@@ -241,18 +246,18 @@ f32 se_bank_update_3d_listener(s32 *arg0, s32 *arg1) {
     s32 temp_s1;
     s32 temp_s2;
 
-    (*(f32 *)(&g_snd_listener_pos)) = (f32) arg0[0];
-    (*(f32 *)((s8 *)(&g_snd_listener_pos) + 4)) = (f32) arg0[1];
-    (*(f32 *)((s8 *)(&g_snd_listener_pos) + 8)) = (f32) arg0[2];
-    (*(f32 *)(&g_snd_listener_dir)) = (f32) arg1[0];
-    (*(f32 *)((s8 *)(&g_snd_listener_dir) + 4)) = (f32) arg1[1];
-    (*(f32 *)((s8 *)(&g_snd_listener_dir) + 8)) = (f32) arg1[2];
+    g_snd_listener_pos.x = (f32) arg0[0];
+    g_snd_listener_pos.y = (f32) arg0[1];
+    g_snd_listener_pos.z = (f32) arg0[2];
+    g_snd_listener_dir.x = (f32) arg1[0];
+    g_snd_listener_dir.y = (f32) arg1[1];
+    g_snd_listener_dir.z = (f32) arg1[2];
     temp_s0 = arg1[0] - arg0[0];
     temp_s1 = arg1[1] - arg0[1];
     temp_s2 = arg1[2] - arg0[2];
     temp_f2 = (f32)(1.0 / (f64)(f32)gte_sqrt_u32((temp_s0 * temp_s0) + (temp_s1 * temp_s1) + (temp_s2 * temp_s2)));
-    (*(f32 *)(&g_snd_listener_heading)) = temp_f2 * (f32)temp_s0;
-    (*(f32 *)((s8 *)(&g_snd_listener_heading) + 4)) = temp_f2 * (f32)temp_s1;
-    (*(f32 *)((s8 *)(&g_snd_listener_heading) + 8)) = temp_f2 * (f32)temp_s2;
+    g_snd_listener_heading.x = temp_f2 * (f32)temp_s0;
+    g_snd_listener_heading.y = temp_f2 * (f32)temp_s1;
+    g_snd_listener_heading.z = temp_f2 * (f32)temp_s2;
     return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, 0x7F);
 }

@@ -65,13 +65,15 @@ struct Actor {
     u16 floor_probe_ofs;
 };
 typedef struct {
-    u8 pad[0x1A3C];
+    u8 pad00[0x288];
+    Actor *cur_actor;
+    u8 pad28C[0x1A3C - 0x28C];
     u32 engine_flags;
     u8 pad2[0x1C];
     u32 system_flags;
 } GameStateMainSub18000;
 typedef struct {
-    u8 pad00[0x18000];
+    u8 low_region[0x18000];
     u8 sec_18000[0x25E];
     u16 pad_trig;
     u8 pad18260[8];
@@ -698,9 +700,9 @@ demo_end:
                     }
                 }
                 {
-                    u32 off1 = 0x18000;
+                    u32 sec_ofs = sizeof(g->low_region);
                     Actor *pl = &g->player;
-                    *(Actor **)((u8 *)g + off1 + 0x288) = pl;
+                    ((GameStateMainSub18000 *)&g->low_region[sec_ofs])->cur_actor = pl;
                     if (!(pl->attr_flags & 0x8000)) {
                         pl_main_update(pl);
                         col_resolve_actor_mask(pl);

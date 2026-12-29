@@ -321,6 +321,17 @@ typedef struct {
     s32 t[3];
 } MATRIX;
 typedef struct {
+    u8 pad0[0x28];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+} EmbryoOrbitWork;
+typedef struct {
+    u8 pad0[4];
+    u8 main_state;
+    u8 sub_state;
+} EmbryoStateHdr;
+typedef struct {
     u8 pad0[0x19AA8];
     s32 player_pos_x;
     s32 player_pos_y;
@@ -1089,6 +1100,7 @@ void g_embryo_stalk_update(EmbryoStalkWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
+    EmbryoOrbitWork *work = (EmbryoOrbitWork *)arg0;
     SVECTOR sv;
     MATRIX mat;
 
@@ -1100,8 +1112,8 @@ void g_embryo_set_orbit_pos(void *arg0, s16 arg1, s16 arg2) {
     sv.vy = 0;
     sv.vz = 0;
     gte_apply_matrix_sv_asm(&mat, &sv, &sv);
-    (*(s32 *)((s8 *)(arg0) + (0x28))) = sv.vx + ((EmbryoOrbitGameState *)g_game_state)->player_pos_x;
-    (*(s32 *)((s8 *)(arg0) + (0x30))) = sv.vz + ((EmbryoOrbitGameState *)g_game_state)->player_pos_z;
+    work->pos_x = sv.vx + ((EmbryoOrbitGameState *)g_game_state)->player_pos_x;
+    work->pos_z = sv.vz + ((EmbryoOrbitGameState *)g_game_state)->player_pos_z;
 }
 
 void g_embryo_damage_noop(void) {
@@ -1109,7 +1121,7 @@ void g_embryo_damage_noop(void) {
 }
 
 void g_embryo_die_dispatch(void *arg0) {
-    k_g_embryo_die_weapon_tbl[(s32)(*(u8 *)((s8 *)(arg0) + (5))) - 1](arg0);
+    k_g_embryo_die_weapon_tbl[(s32)((EmbryoStateHdr *)arg0)->sub_state - 1](arg0);
 }
 
 void g_embryo_die_splat(EmbryoSplatWork *arg0, s32 arg1, s32 arg2) {
@@ -1282,7 +1294,7 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_embryo_pl_latched_dispatch(void *arg0) {
-    ((EmbryoStateFn)(&k_g_embryo_pl_latched_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((EmbryoStateFn)(&k_g_embryo_pl_latched_tbl)[((EmbryoStateHdr *)arg0)->sub_state])();
 }
 
 void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *arg0, s32 arg1, s32 arg2) {
@@ -1355,5 +1367,5 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *arg0, s32 arg1, s32 arg
 }
 
 void g_embryo_pl_death_dispatch(void *arg0) {
-    ((EmbryoStateFn)(&k_g_embryo_pl_death_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((EmbryoStateFn)(&k_g_embryo_pl_death_tbl)[((EmbryoStateHdr *)arg0)->sub_state])();
 }

@@ -970,21 +970,21 @@ void ending_draw_clear_stats(void) {
 void ending_set_label_flags(u32 arg0, s8 arg1, u8 arg2) {
 
     u32 var_a3;
-    void *var_v1;
+    EndingLabelEntry *entry;
 
-    var_v1 = (void *)((s32)g_ending_label_entries);
+    entry = (EndingLabelEntry *)g_ending_label_entries;
     var_a3 = 0;
     do {
         if ((arg0 >> var_a3) & 1) {
-            (*(s8 *)(var_v1)) = arg1;
+            entry->flags = arg1;
         } else if (arg2) {
-            (*(s8 *)(var_v1)) = 0;
+            entry->flags = 0;
         }
-        if ((*(u8 *)((s8 *)(var_v1) + (1))) & 0x20) {
-            (*(s8 *)(var_v1)) = 0;
+        if (entry->attr & 0x20) {
+            entry->flags = 0;
         }
         var_a3 += 1;
-        var_v1 += 0xC;
+        entry++;
     } while (var_a3 < 0x1FU);
 }
 

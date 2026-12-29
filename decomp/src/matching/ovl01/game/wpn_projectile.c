@@ -265,7 +265,7 @@ s32 wpn_step_angle_toward(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void wpn_vec_to_yaw_pitch(Vec3s *arg0, Vec3s *arg1);
 s32 wpn_atan2_12bit(s32 arg0, s32 arg1);
 EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3);
-s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2);
+s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2);
 
 void wpn_bowgun_update_bolts(BowgunActor *arg0) {
     Vec3s v1;
@@ -772,47 +772,47 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
     return ret;
 }
 
-s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 var_s0;
-    s32 var_s2;
-    s32 var_s3;
-    s32 var_s7;
-    u32 temp_v1;
-    u32 var_s4;
-    u8 *var_s1;
-    void *temp_a0;
+s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2) {
+    s32 dx;
+    s32 dz;
+    s32 dy;
+    s32 idx;
+    s32 count;
+    s32 best_packed;
+    u32 dist;
+    u32 best_dist;
+    u8 *bone_ptr;
+    BowgunBoltPart *part;
 
-    var_s4 = 0x7FFFFFFF;
-    if ((u8) (*(u8 *)((s8 *)(arg0) + (8))) < 0x10U) {
+    best_dist = 0x7FFFFFFF;
+    if (arg0->actor_id < 0x10U) {
         return 0;
     }
-    var_s3 = 4;
-    var_s1 = &arg2[((*(u8 *)((s8 *)(arg0) + (8))) * 8) - 0x80];
-    var_s2 = 0;
+    count = 4;
+    bone_ptr = &arg2[(arg0->actor_id * 8) - 0x80];
+    idx = 0;
     do {
-        temp_a0 = (void *)(*(s32 *)((s8 *)(arg0) + (0x234)) + (*var_s1 * 0x178));
-        var_s0 = (*(s32 *)((s8 *)(temp_a0) + (0x50))) - (*(s32 *)((s8 *)(arg1) + (0x18)));
-        if (var_s0 < 0) {
-            var_s0 = -var_s0;
+        part = &arg0->parts_work[*bone_ptr];
+        dy = part->mat.ty - arg1->ty;
+        if (dy < 0) {
+            dy = -dy;
         }
-        temp_v0 = (*(s32 *)((s8 *)(temp_a0) + (0x4C))) - (*(s32 *)((s8 *)(arg1) + (0x14)));
-        temp_v0_2 = (*(s32 *)((s8 *)(temp_a0) + (0x54))) - (*(s32 *)((s8 *)(arg1) + (0x1C)));
-        temp_v1 = var_s0 + gte_sqrt_u32((temp_v0 * temp_v0) + (temp_v0_2 * temp_v0_2));
-        if (temp_v1 < var_s4) {
-            var_s4 = temp_v1;
-            var_s7 = *var_s1 | (var_s2 << 0x10);
+        dx = part->mat.tx - arg1->tx;
+        dz = part->mat.tz - arg1->tz;
+        dist = dy + gte_sqrt_u32((dx * dx) + (dz * dz));
+        if (dist < best_dist) {
+            best_dist = dist;
+            best_packed = *bone_ptr | (idx << 0x10);
         }
-        var_s1 += 2;
-        var_s3 -= 1;
-        var_s2 += 1;
-    } while (var_s3 != 0);
-    return var_s7;
+        bone_ptr += 2;
+        count -= 1;
+        idx += 1;
+    } while (count != 0);
+    return best_packed;
 }
 
-void wpn_dispatch_auto_weapon_state(void *arg0) {
-    k_wpn_auto_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void wpn_dispatch_auto_weapon_state(PlayerAimWork *arg0) {
+    k_wpn_auto_state_table[arg0->state_sub.b.state]();
 }
 
 void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3) {

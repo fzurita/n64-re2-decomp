@@ -21,6 +21,35 @@ typedef struct {
     s32 z;
 } VECTOR;
 typedef struct {
+    u8 pad0[4];
+    s32 routine_state;
+    u8 pad08[0x1E0];
+    u8 anim_id;
+} EmAnimStateActor;
+typedef struct {
+    u8 pad0[0x1B8];
+    u8 local_rot_mtx[0x20];
+    SVECTOR local_rot;
+} EmLocalRotActor;
+typedef struct {
+    u16 rx;
+    u16 ry;
+    u16 rz;
+} EmEulerU16;
+typedef struct EmBonePart EmBonePart;
+struct EmBonePart {
+    u8 pad0[0x58];
+    EmEulerU16 rot;
+    u8 pad5E[0xCE];
+    EmBonePart *parent;
+};
+typedef struct {
+    u8 pad0[0x64];
+    EmEulerU16 rot;
+    u8 pad6A[0x1CA];
+    EmBonePart *root_part;
+} EmBoneChainActor;
+typedef struct {
     u8 pad0[0x1A4];
     s32 anim_bank_a;
     u8 pad1[0x40];
@@ -138,27 +167,27 @@ s32 em_util_approach_s32(s32 *arg0, s32 arg1, s16 arg2) {
     return 0;
 }
 
-s32 em_util_step_anim_primary(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x1E8))) != arg1) {
-        (*(u8 *)((s8 *)(arg0) + (0x1E8))) = (u8) arg1;
-        (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
-        (*(s8 *)((s8 *)(arg0) + (0x1EA))) = (s8) arg2;
+s32 em_util_step_anim_primary(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg0->anim_id != arg1) {
+        arg0->anim_id = (u8) arg1;
+        arg0->anim_frame = 0;
+        arg0->anim_blend = (s8) arg2;
     }
-    return skelanim_step_euler_keyframe((void *)arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
+    return skelanim_step_euler_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
 }
 
-s32 em_util_step_anim_secondary(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x1E8))) != arg1) {
-        (*(u8 *)((s8 *)(arg0) + (0x1E8))) = (u8) arg1;
-        (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
-        (*(s8 *)((s8 *)(arg0) + (0x1EA))) = (s8) arg2;
+s32 em_util_step_anim_secondary(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg0->anim_id != arg1) {
+        arg0->anim_id = (u8) arg1;
+        arg0->anim_frame = 0;
+        arg0->anim_blend = (s8) arg2;
     }
-    return skelanim_step_mtx_keyframe((void *)arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
+    return skelanim_step_mtx_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
 }
 
-void em_util_reset_anim_on_state(void *arg0, s32 arg1) {
-    if (((*(s32 *)((s8 *)(arg0) + (4))) & ~0xFF) != (arg1 & ~0xFF)) {
-        (*(u8 *)((s8 *)(arg0) + (0x1E8))) = 0xFF;
+void em_util_reset_anim_on_state(EmAnimStateActor *arg0, s32 arg1) {
+    if ((arg0->routine_state & ~0xFF) != (arg1 & ~0xFF)) {
+        arg0->anim_id = 0xFF;
     }
 }
 
@@ -190,25 +219,25 @@ s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *arg0, s32 arg1, s32 arg2,
     return 1;
 }
 
-s32 em_util_step_anim_sec_move_xz(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (*(u8 *)((s8 *)arg0 + 0x1E8) != arg1) {
-        *(u8 *)((s8 *)arg0 + 0x1E8) = arg1;
-        *(s8 *)((s8 *)arg0 + 0x1E9) = 0;
-        *(s8 *)((s8 *)arg0 + 0x1EA) = arg2;
+s32 em_util_step_anim_sec_move_xz(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg0->anim_id != arg1) {
+        arg0->anim_id = arg1;
+        arg0->anim_frame = 0;
+        arg0->anim_blend = arg2;
     }
-    actor_extract_anim_root_delta((void *)arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), 0);
-    if (skelanim_step_mtx_keyframe((void *)arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), (0x1000U / (u32)(arg2 + 1)) | (arg3 << 0x10)) != 0) {
+    actor_extract_anim_root_delta(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0);
+    if (skelanim_step_mtx_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, (0x1000U / (u32)(arg2 + 1)) | (arg3 << 0x10)) != 0) {
         return 1;
     }
-    actor_apply_local_vel_xz((void *)arg0, 0);
+    actor_apply_local_vel_xz(arg0, 0);
     return 0;
 }
 
-void em_util_reset_local_rot_mtx(void *arg0) {
-    (*(s16 *)((s8 *)(arg0) + (0x1D8))) = 0;
-    (*(s16 *)((s8 *)(arg0) + (0x1DA))) = 0;
-    (*(s16 *)((s8 *)(arg0) + (0x1DC))) = 0;
-    gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x1D8, (unsigned char *)(arg0) + 0x1B8);
+void em_util_reset_local_rot_mtx(EmLocalRotActor *arg0) {
+    arg0->local_rot.vx = 0;
+    arg0->local_rot.vy = 0;
+    arg0->local_rot.vz = 0;
+    gte_rot_matrix_yxz(&arg0->local_rot, arg0->local_rot_mtx);
 }
 
 s32 em_util_classify_range_4(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
@@ -320,20 +349,20 @@ void em_util_turn_surface_to_yaw(EmSurfaceYawActor *arg0, s32 arg1, s16 arg2) {
     }
 }
 
-void em_util_sum_bone_chain_rot(void *arg0, void *arg1, void *arg2) {
-    void *var_a1;
+void em_util_sum_bone_chain_rot(EmBoneChainActor *arg0, EmBonePart *arg1, EmEulerU16 *arg2) {
+    EmBonePart *cur;
 
-    var_a1 = arg1;
-    (*(u16 *)(arg2)) = (u16) (*(u16 *)((s8 *)(arg0) + (0x64)));
-    (*(u16 *)((s8 *)(arg2) + (2))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x66)));
-    (*(u16 *)((s8 *)(arg2) + (4))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x68)));
+    cur = arg1;
+    arg2->rx = arg0->rot.rx;
+    arg2->ry = arg0->rot.ry;
+    arg2->rz = arg0->rot.rz;
     do {
-        (*(u16 *)(arg2)) = (u16) ((*(u16 *)(arg2)) + (*(u16 *)((s8 *)(var_a1) + (0x58))));
-        (*(u16 *)((s8 *)(arg2) + (2))) = (u16) ((*(u16 *)((s8 *)(arg2) + (2))) + (*(u16 *)((s8 *)(var_a1) + (0x5A))));
-        (*(u16 *)((s8 *)(arg2) + (4))) = (u16) ((*(u16 *)((s8 *)(arg2) + (4))) + (*(u16 *)((s8 *)(var_a1) + (0x5C))));
-        if (var_a1 == (*(s32 *)((s8 *)(arg0) + (0x234)))) {
+        arg2->rx += cur->rot.rx;
+        arg2->ry += cur->rot.ry;
+        arg2->rz += cur->rot.rz;
+        if (cur == arg0->root_part) {
             break;
         }
-        var_a1 = (*(s32 **)((s8 *)(var_a1) + (0x12C)));
+        cur = cur->parent;
     } while (1);
 }

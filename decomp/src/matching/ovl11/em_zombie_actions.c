@@ -264,13 +264,29 @@ typedef struct {
 } GameStateQuickTurnCheck;
 typedef struct {
     u32 flags;
-    s32 state_word;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 phase;
+        } bytes;
+    } state;
     u8 pad08[0x5E];
     u16 yaw;
     u8 pad68[0x178];
     s16 vel_x;
     u8 pad1E2[6];
-    s32 anim_seq;
+    union {
+        s32 word;
+        struct {
+            u8 id;
+            u8 frame;
+            u8 blend;
+            u8 mode;
+        } bytes;
+    } anim_seq;
     u8 pad1EC[8];
     u16 turn_step;
     u8 pad1F6[0xDF];
@@ -302,6 +318,61 @@ typedef struct {
     s16 rot_euler[6];
     u8 pad13C[0x178 - 0x13C];
 } Part178;
+typedef struct {
+    u8 pad00[4];
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 phase;
+        } bytes;
+    } state;
+    u8 pad08[0x5E];
+    s16 yaw;
+    u8 pad68[0x178];
+    s16 vel_x;
+    u8 pad1E2[6];
+    union {
+        s32 word;
+        struct {
+            u8 id;
+            u8 frame;
+            u8 blend;
+            u8 mode;
+        } bytes;
+    } anim_seq;
+    u8 pad1EC[0x48];
+    Part178 *parts;
+    u8 pad238[0xA2];
+    s8 vomit_cooldown;
+} ZombieVomitWork;
+typedef struct {
+    s32 flags;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 phase;
+        } bytes;
+    } state;
+    u8 pad08[0x1A2];
+    u16 spawn_flags;
+    u8 pad1AC[0x3C];
+    s32 anim_seq;
+    u8 pad1EC[0x1A];
+    s8 climb_flag_a;
+    s8 climb_flag_b;
+    u8 pad208[0x24];
+    s32 extra_anim_hdr;
+    s32 extra_anim_bank;
+    u8 pad234[0x3B];
+    u8 col_flags;
+    u16 climb_trigger_flags;
+} ZombieClimbOverWork;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -722,10 +793,10 @@ void zombie_quick_turn_check(ZombieQuickTurnCheckWork *arg0) {
 }
 
 void zombie_quick_turn_update(ZombieQuickTurnWork *arg0, s32 arg1, s32 arg2) {
-    switch (*((u8 *)&arg0->state_word + 2)) {
+    switch (arg0->state.bytes.step) {
     case ZOMBIE_QTURN_TURN_INIT:
-        arg0->anim_seq = 0x19000700;
-        *((u8 *)&arg0->state_word + 2) = 1;
+        arg0->anim_seq.word = 0x19000700;
+        arg0->state.bytes.step = 1;
         actor_turn_toward_xz(arg0, ((GameStateQuickTurn *)g_game_state)->player_x, ((GameStateQuickTurn *)g_game_state)->player_z, 0x20);
         arg0->turn_step = actor_calc_turn_step_xz(arg0, ((GameStateQuickTurn *)g_game_state)->player_x, ((GameStateQuickTurn *)g_game_state)->player_z, 0xBE);
         if (arg0->voice_cooldown == 0) {
@@ -736,25 +807,25 @@ void zombie_quick_turn_update(ZombieQuickTurnWork *arg0, s32 arg1, s32 arg2) {
     case ZOMBIE_QTURN_TURN:
         if (actor_calc_turn_step_xz(arg0, ((GameStateQuickTurn *)g_game_state)->player_x, ((GameStateQuickTurn *)g_game_state)->player_z, 0x140) == 0) {
             arg0->turn_step = 0;
-            *((u8 *)&arg0->state_word + 2) = 2;
+            arg0->state.bytes.step = 2;
         }
         arg0->yaw += arg0->turn_step;
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            *((u8 *)&arg0->state_word + 2) = 2;
+            arg0->state.bytes.step = 2;
         }
         break;
     case ZOMBIE_QTURN_LUNGE_INIT:
-        arg0->anim_seq = 0x1B000700;
-        *((u8 *)&arg0->state_word + 2) = 3;
+        arg0->anim_seq.word = 0x1B000700;
+        arg0->state.bytes.step = 3;
     case ZOMBIE_QTURN_LUNGE:
         actor_turn_toward_xz(arg0, ((GameStateQuickTurn *)g_game_state)->player_x, ((GameStateQuickTurn *)g_game_state)->player_z, 0x20);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            arg0->state_word = 0x01010000;
+            arg0->state.word = 0x01010000;
         }
         actor_apply_local_vel_xz(arg0, 0);
-        if (*((u8 *)&arg0->anim_seq + 1) == 0x19) {
-            arg0->state_word = 0x01010000;
+        if (arg0->anim_seq.bytes.frame == 0x19) {
+            arg0->state.word = 0x01010000;
         }
         break;
     }
@@ -894,24 +965,24 @@ void zombie_vomit_check(void) {
 
 }
 
-void zombie_vomit_update(void *arg0, s32 arg1, s32 arg2) {
-    u8 temp_v1;
+void zombie_vomit_update(ZombieVomitWork *arg0, s32 arg1, s32 arg2) {
+    u8 step;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
+    step = arg0->state.bytes.step;
+    switch (step) {
     case ZOMBIE_VOMIT_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x11000F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s16 *)((s8 *)(arg0) + (0x1E0))) = 0xB;
-        
+        arg0->anim_seq.word = 0x11000F00;
+        arg0->state.bytes.step = 1U;
+        arg0->vel_x = 0xB;
+        /* fallthrough */
     case ZOMBIE_VOMIT_PLAY:
-        if ((*(u8 *)((s8 *)(arg0) + (0x1E9))) == 0xA) {
-            esp_spawn_basic(0x0A001000, (*(s16 *)((s8 *)(arg0) + (0x66))), (void *)((*(s32 *)((s8 *)(arg0) + (0x234))) + 0xBF8), 0);
+        if (arg0->anim_seq.bytes.frame == 0xA) {
+            esp_spawn_basic(0x0A001000, arg0->yaw, &arg0->parts[8].mat, 0);
             sndmgr_queue_actor_sfx(5, arg0);
         }
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-            (*(s8 *)((s8 *)(arg0) + (0x2DA))) = 0x3C;
+            arg0->state.word = 0x01000000;
+            arg0->vomit_cooldown = 0x3C;
         }
         return;
     }
@@ -921,29 +992,29 @@ void zombie_climb_over_check(void) {
 
 }
 
-void zombie_climb_over_update(void *arg0) {
-    u8 temp_v1;
+void zombie_climb_over_update(ZombieClimbOverWork *arg0) {
+    u8 step;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    switch (temp_v1) {                              
+    step = arg0->state.bytes.step;
+    switch (step) {
     case ZOMBIE_CLIMB_WAIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0;
-        skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x22C))), (*(s32 *)((s8 *)(arg0) + (0x230))), 0x100);
-        if ((*(u16 *)((s8 *)(arg0) + (0x270))) & 1) {
-            (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-            (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0;
+        arg0->anim_seq = 0;
+        skelanim_step_euler_keyframe(arg0, arg0->extra_anim_hdr, arg0->extra_anim_bank, 0x100);
+        if (arg0->climb_trigger_flags & 1) {
+            arg0->state.bytes.step = 1U;
+            arg0->anim_seq = 0;
             return;
         }
         return;
     case ZOMBIE_CLIMB_ANIM:
-        actor_extract_anim_root_delta(arg0, (*(s32 *)((s8 *)(arg0) + (0x22C))), (*(s32 *)((s8 *)(arg0) + (0x230))), 0);
-        if (skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x22C))), (*(s32 *)((s8 *)(arg0) + (0x230))), 0x100) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01050600;
-            (*(s8 *)((s8 *)(arg0) + (0x207))) = 0;
-            (*(s8 *)((s8 *)(arg0) + (0x206))) = 0;
-            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) & 0x7F);
-            (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xBFFF);
-            (*(s32 *)(arg0)) = (s32) ((*(s32 *)(arg0)) & ~8);
+        actor_extract_anim_root_delta(arg0, arg0->extra_anim_hdr, arg0->extra_anim_bank, 0);
+        if (skelanim_step_euler_keyframe(arg0, arg0->extra_anim_hdr, arg0->extra_anim_bank, 0x100) != 0) {
+            arg0->state.word = 0x01050600;
+            arg0->climb_flag_b = 0;
+            arg0->climb_flag_a = 0;
+            arg0->col_flags &= 0x7F;
+            arg0->spawn_flags &= 0xBFFF;
+            arg0->flags &= ~8;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;

@@ -64,12 +64,15 @@ typedef struct {
     s16 z0;
     s16 x1;
     s16 z1;
-    u16 pad08;
-    u16 adj;
-} BlkZoneNode;
+} BlkZoneRect;
+typedef struct {
+    u16 header_or_pad;
+    u16 prev_adj;
+    BlkZoneRect rect;
+} BlkZoneRawEntry;
 typedef struct {
     u8 pad0[0x38];
-    u8 *nodes_tbl;
+    BlkZoneRawEntry *nodes_tbl;
 } BlkRoomNodeData;
 typedef struct {
     u8 pad0[0x28];
@@ -227,7 +230,7 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     Seg16 *p_seg;
     u8 cur;
     s32 depth;
-    u8 *tbl;
+    BlkZoneRawEntry *tbl;
     BlkSearchActor *actor;
     s16 mx;
     s16 mz;
@@ -238,8 +241,8 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     s16 init_x;
     s16 init_z;
     s32 total;
-    BlkZoneNode *a;
-    BlkZoneNode *b;
+    BlkZoneRect *a;
+    BlkZoneRect *b;
 
     tbl = ((BlkSearchGameState *)g_game_state)->room_data->nodes_tbl;
     actor = ((BlkSearchGameState *)g_game_state)->cur_enemy;
@@ -253,7 +256,7 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
     cur = arg0;
     best_dist = 0x7FFFFFFF;
     depth = 0;
-    init_adj = *(u16 *)(tbl + (arg0 & 0xFF) * 0xC + 0xE);
+    init_adj = (&tbl[arg0 & 0xFF])[1].prev_adj;
     init_x = actor->x;
     init_z = actor->z;
     stack_vis[0] = 1 << (arg0 & 0xFF);
@@ -277,16 +280,16 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             cur = stack_node[depth & 0xFF];
             p_axis--;
         } else if (target_mask & *p_adj) {
-            u8 *a_raw = tbl + (cur & 0xFF) * 0xC;
-            u8 *b_raw = tbl + arg1 * 0xC;
+            BlkZoneRawEntry *a_raw = &tbl[cur & 0xFF];
+            BlkZoneRawEntry *b_raw = &tbl[arg1];
             s32 az0, az1, bz0, bz1, dz;
             s32 sx0, sz0, sx1, sz1;
             u8 axis;
             s32 dx1, dz1, dx2, dz2;
             s32 d1;
 
-            a = (BlkZoneNode *)(a_raw + 4);
-            b = (BlkZoneNode *)(b_raw + 4);
+            a = &a_raw->rect;
+            b = &b_raw->rect;
             *p_adj &= ~target_mask;
             az1 = a->z1;
             bz0 = b->z0;
@@ -300,9 +303,9 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
                 }
                 sz0 = mz;
                 sz1 = mz;
-                sx0 = *(s16 *)(a_raw + 4);
-                if (sx0 < *(s16 *)(b_raw + 4)) {
-                    sx0 = *(s16 *)(b_raw + 4);
+                sx0 = a_raw->rect.x0;
+                if (sx0 < b_raw->rect.x0) {
+                    sx0 = b_raw->rect.x0;
                 }
                 sx1 = a->x1;
                 if (b->x1 < sx1) {
@@ -311,9 +314,9 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
                 mx = (u32)(sx0 + sx1) >> 1;
                 axis = 0;
             } else {
-                mx = *(s16 *)(a_raw + 4);
-                if (a->x1 == *(s16 *)(b_raw + 4)) {
-                    mx = *(s16 *)(b_raw + 4);
+                mx = a_raw->rect.x0;
+                if (a->x1 == b_raw->rect.x0) {
+                    mx = b_raw->rect.x0;
                 }
                 sx0 = mx;
                 sx1 = mx;
@@ -358,8 +361,8 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
                 best_z2 = stack_pt[2].z;
             }
         } else {
-            u8 *a_raw;
-            u8 *b_raw;
+            BlkZoneRawEntry *a_raw;
+            BlkZoneRawEntry *b_raw;
             s32 az0, az1, bz0, bz1, dz;
             s32 sx0, sz0, sx1, sz1;
             u8 axis;
@@ -374,10 +377,10 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             p_dist++;
             p_pt++;
             p_seg++;
-            a_raw = tbl + total * 0xC;
-            a = (BlkZoneNode *)(a_raw + 4);
-            b_raw = tbl + (cur & 0xFF) * 0xC;
-            b = (BlkZoneNode *)(b_raw + 4);
+            a_raw = &tbl[total];
+            a = &a_raw->rect;
+            b_raw = &tbl[cur & 0xFF];
+            b = &b_raw->rect;
             p_axis++;
             *p_adj &= ~(1 << (cur & 0xFF));
             az1 = a->z1;
@@ -392,9 +395,9 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
                 }
                 sz0 = mz;
                 sz1 = mz;
-                sx0 = *(s16 *)(a_raw + 4);
-                if (sx0 < *(s16 *)(b_raw + 4)) {
-                    sx0 = *(s16 *)(b_raw + 4);
+                sx0 = a_raw->rect.x0;
+                if (sx0 < b_raw->rect.x0) {
+                    sx0 = b_raw->rect.x0;
                 }
                 sx1 = a->x1;
                 if (b->x1 < sx1) {
@@ -403,9 +406,9 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
                 mx = (u32)(sx0 + sx1) >> 1;
                 axis = 0;
             } else {
-                mx = *(s16 *)(a_raw + 4);
-                if (a->x1 == *(s16 *)(b_raw + 4)) {
-                    mx = *(s16 *)(b_raw + 4);
+                mx = a_raw->rect.x0;
+                if (a->x1 == b_raw->rect.x0) {
+                    mx = b_raw->rect.x0;
                 }
                 sx0 = mx;
                 sx1 = mx;
@@ -442,7 +445,7 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             stack_node[depth & 0xFF] = cur;
             vis = p_vis[-1] | (1 << (cur & 0xFF));
             *p_vis = vis;
-            *p_adj = *(u16 *)(tbl + (cur & 0xFF) * 0xC + 0xE) & ~vis;
+            *p_adj = (&tbl[cur & 0xFF])[1].prev_adj & ~vis;
         }
     }
 

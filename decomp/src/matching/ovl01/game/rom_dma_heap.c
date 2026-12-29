@@ -6,11 +6,13 @@ typedef struct MemBlock {
     u16 flags;
     u16 tag;
     u32 size;
+    u8 pad_08[8];
 } MemBlock;
 typedef struct RomHeapFreeBlock {
     u16 flags;
     u16 pad;
     s32 size;
+    u8 pad_08[8];
 } RomHeapFreeBlock;
 typedef struct {
     s32 size;
@@ -91,10 +93,10 @@ void *romheap_alloc_tagged(u32 size, u16 tag) {
             if ((cur->flags & 1) && (cur->size >= size)) {
                 best = cur;
             }
-            cur = (MemBlock *)((u8 *)cur + cur->size + 0x10);
+            cur = (MemBlock *)((u8 *)cur + cur->size) + 1;
         }
         if (best != NULL) {
-            ret = (u8 *)best + 0x10;
+            ret = best + 1;
             best->flags = 2;
             best->tag = tag;
             if (size != best->size && (best->size - size) >= 0x20) {
@@ -120,7 +122,7 @@ void romheap_free_block(RomHeapFreeBlock *arg0) {
     cur = g_romheap_head_block;
     prev = NULL;
     while (!(cur->flags & 8)) {
-        next = (RomHeapFreeBlock *)((u8 *)cur + cur->size + 0x10);
+        next = (RomHeapFreeBlock *)((u8 *)cur + cur->size) + 1;
         if ((cur->flags & 2) && (arg0 == cur)) {
             cur->flags = 1;
             if (next->flags & 1) {
@@ -136,17 +138,17 @@ void romheap_free_block(RomHeapFreeBlock *arg0) {
     }
 }
 
-void romheap_init_region(s32 arg0, s32 arg1) {
-    void *temp_a0;
+void romheap_init_region(MemBlock *arg0, s32 arg1) {
+    MemBlock *end;
 
-    g_romheap_head_block = (void *)arg0;
-    (*(s16 *)(arg0)) = 1;
-    (*(s16 *)((s8 *)(arg0) + (2))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (arg1 - 0x20);
-    temp_a0 = arg0 + arg1;
-    (*(s16 *)((s8 *)(temp_a0) + (-0x10))) = 8;
-    (*(s16 *)((s8 *)(temp_a0) + (-0xE))) = 0;
-    (*(s32 *)((s8 *)(temp_a0) + (-0xC))) = 0;
+    g_romheap_head_block = arg0;
+    arg0->flags = 1;
+    arg0->tag = 0;
+    arg0->size = arg1 - 0x20;
+    end = (MemBlock *)((u8 *)arg0 + arg1);
+    end[-1].flags = 8;
+    end[-1].tag = 0;
+    end[-1].size = 0;
 }
 
 void romheap_init_audio_pool(void) {

@@ -543,9 +543,9 @@ extern s32 col_point_vs_omodel(Vec3i *, ScaOmodelObj *, s32, s32);
 extern void omodel_update_bounds(ScaOmodelObj *);
 s32 sca_pushout_box(ScaBoxPushActor *arg0, s32 arg1, ScaPushBox *arg2);
 s32 sca_apply_pushout_clamp(ScaClampActor *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 sca_test_diag_sw(void *arg0, s32 arg1, void *arg2);
-s32 sca_test_diag_se(void *arg0, s32 arg1, void *arg2);
-s32 sca_test_diag_nw(void *arg0, s32 arg1, void *arg2);
+s32 sca_test_diag_sw(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2);
+s32 sca_test_diag_se(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2);
+s32 sca_test_diag_nw(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2);
 s32 sca_test_diag_ne(ScaPoint3 *arg0, s32 arg1, ScaBox2d *arg2);
 s32 sca_test_rhombus(Pos3 *arg0, s32 arg1, ScaRhombusTestBox *arg2);
 s32 sca_test_circle(ScaCircleTestPos *arg0, s32 arg1, ScaCircleTestEntry *arg2);
@@ -554,8 +554,8 @@ u16 sca_get_rect_quadrant_side(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 u32 sca_get_dominant_axis(s32 arg0);
 u32 sca_get_dominant_face(s32 arg0);
 s32 sca_clamp_2d_to_rect_edge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 *arg6, s32 *arg7);
-s32 sca_get_entry_top_y(void *arg0);
-s32 sca_get_entry_bottom_y(void *arg0);
+s32 sca_get_entry_top_y(ScaCollEntry *arg0);
+s32 sca_get_entry_bottom_y(ScaCollEntry *arg0);
 
 s32 sca_calc_quadrant_mask(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (1 << ((u32) (arg0 - arg2) >> 0x1F)) << (((u32) (arg1 - arg3) >> 0x1E) & 2);
@@ -769,7 +769,7 @@ loop_cond:
     return g_sca_object_hit_bits[0];
 }
 
-s32 sca_resolve_box_overlap(void *arg0, s32 arg1, void *arg2) {
+s32 sca_resolve_box_overlap(ScaBoxPushActor *arg0, s32 arg1, ScaPushBox *arg2) {
     s16 temp_v1;
     s16 temp_v1_3;
     s32 temp_a0_2;
@@ -780,22 +780,22 @@ s32 sca_resolve_box_overlap(void *arg0, s32 arg1, void *arg2) {
     s32 var_a3;
     u16 temp_a0;
 
-    temp_v1 = (*(s16 *)(arg2));
-    temp_a0 = (*(u16 *)((s8 *)(arg0) + (0x12C)));
-    temp_a1 = (*(s32 *)((s8 *)(arg0) + (0x120)));
-    var_a2 = (((*(u16 *)((s8 *)(arg2) + (4))) + temp_v1 + temp_a0) - temp_a1) + 1;
+    temp_v1 = arg2->x;
+    temp_a0 = arg0->col_rx;
+    temp_a1 = arg0->col_x;
+    var_a2 = ((arg2->w + temp_v1 + temp_a0) - temp_a1) + 1;
     temp_v1_2 = ((temp_v1 - temp_a0) - temp_a1) - 1;
     if (-temp_v1_2 < var_a2) {
         var_a2 = temp_v1_2;
     }
-    temp_v1_3 = (*(s16 *)((s8 *)(arg2) + (2)));
-    temp_a0_2 = (*(s32 *)((s8 *)(arg0) + (0x128)));
-    var_a3 = (((*(u16 *)((s8 *)(arg2) + (6))) + temp_v1_3 + arg1) - temp_a0_2) + 1;
+    temp_v1_3 = arg2->z;
+    temp_a0_2 = arg0->col_z;
+    var_a3 = ((arg2->h + temp_v1_3 + arg1) - temp_a0_2) + 1;
     temp_v1_4 = ((temp_v1_3 - arg1) - temp_a0_2) - 1;
     if (-temp_v1_4 < var_a3) {
         var_a3 = temp_v1_4;
     }
-    sca_apply_pushout_clamp(arg0, (unsigned char *)(arg0) + 0x1B4, var_a2, var_a3);
+    sca_apply_pushout_clamp((ScaClampActor *)arg0, (s32)&arg0->prev_x, var_a2, var_a3);
 }
 
 s32 sca_pushout_box(ScaBoxPushActor *arg0, s32 arg1, ScaPushBox *arg2) {
@@ -936,13 +936,13 @@ s32 sca_pushout_diag_sw(ScaDiagActor *arg0, s32 arg1, ScaDiagRect *arg2) {
     return 0;
 }
 
-s32 sca_test_diag_sw(void *arg0, s32 arg1, void *arg2) {
+s32 sca_test_diag_sw(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2) {
     s32 temp_t0;
     u16 temp_t1;
 
     temp_t0 = arg1 * 2;
-    temp_t1 = (*(u16 *)((s8 *)(arg2) + (6)));
-    return ((s32) (((*(s32 *)(arg0)) - ((*(s16 *)(arg2)) - arg1)) * (-(s32) temp_t1 - temp_t0)) / (s32) ((*(u16 *)((s8 *)(arg2) + (4))) + temp_t0)) < ((*(s32 *)((s8 *)(arg0) + (8))) - ((*(s16 *)((s8 *)(arg2) + (2))) + temp_t1 + arg1));
+    temp_t1 = arg2->h;
+    return ((s32) ((arg0->x - (arg2->x - arg1)) * (-(s32) temp_t1 - temp_t0)) / (s32) (arg2->w + temp_t0)) < (arg0->z - (arg2->z + temp_t1 + arg1));
 }
 
 s32 sca_pushout_diag_se(ScaDiagSeActor *arg0, s32 arg1, ScaDiagBox *arg2) {
@@ -1005,15 +1005,15 @@ s32 sca_pushout_diag_se(ScaDiagSeActor *arg0, s32 arg1, ScaDiagBox *arg2) {
     return 0;
 }
 
-s32 sca_test_diag_se(void *arg0, s32 arg1, void *arg2) {
+s32 sca_test_diag_se(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2) {
     s32 temp_t0;
     u16 temp_a3;
     u16 temp_t1;
 
     temp_t0 = arg1 * 2;
-    temp_a3 = (*(u16 *)((s8 *)(arg2) + (4)));
-    temp_t1 = (*(u16 *)((s8 *)(arg2) + (6)));
-    return ((s32) (((*(s32 *)(arg0)) - ((*(s16 *)(arg2)) + temp_a3 + arg1)) * -(temp_t1 + temp_t0)) / (s32) -(temp_a3 + temp_t0)) < ((*(s32 *)((s8 *)(arg0) + (8))) - ((*(s16 *)((s8 *)(arg2) + (2))) + temp_t1 + arg1));
+    temp_a3 = arg2->w;
+    temp_t1 = arg2->h;
+    return ((s32) ((arg0->x - (arg2->x + temp_a3 + arg1)) * -(temp_t1 + temp_t0)) / (s32) -(temp_a3 + temp_t0)) < (arg0->z - (arg2->z + temp_t1 + arg1));
 }
 
 s32 sca_pushout_diag_nw(ScaDiagActor *arg0, s32 arg1, ScaDiagBox *arg2) {
@@ -1075,8 +1075,8 @@ s32 sca_pushout_diag_nw(ScaDiagActor *arg0, s32 arg1, ScaDiagBox *arg2) {
     return 0;
 }
 
-s32 sca_test_diag_nw(void *arg0, s32 arg1, void *arg2) {
-    return ((*(s32 *)((s8 *)(arg0) + (8))) - ((*(s16 *)((s8 *)(arg2) + (2))) - arg1)) < ((s32) (((*(s32 *)(arg0)) - ((*(s16 *)(arg2)) - arg1)) * ((*(u16 *)((s8 *)(arg2) + (6))) + (arg1 * 2))) / (s32) ((*(u16 *)((s8 *)(arg2) + (4))) + (arg1 * 2)));
+s32 sca_test_diag_nw(ScaCheckPos3 *arg0, s32 arg1, ScaPushBox *arg2) {
+    return (arg0->z - (arg2->z - arg1)) < ((s32) ((arg0->x - (arg2->x - arg1)) * (arg2->h + (arg1 * 2))) / (s32) (arg2->w + (arg1 * 2)));
 }
 
 s32 sca_pushout_diag_ne(ScaDiagNeActor *arg0, s32 arg1, ScaDiagNeRect *arg2) {
@@ -1689,14 +1689,14 @@ s32 sca_get_stairs_height(Pos3 *arg0, s32 arg1, s32 arg2, ScaStairHeightBox *arg
     return ret;
 }
 
-s32 sca_get_curve_height(void *arg0, s32 arg1, s32 arg2, void *arg3) {
+s32 sca_get_curve_height(ScaCheckPos3 *arg0, s32 arg1, s32 arg2, ScaPushBox *arg3) {
     s32 temp_lo;
     s32 temp_v0;
     u32 temp_s0;
 
-    temp_s0 = (u16) (*(u16 *)((s8 *)(arg3) + (6))) >> 1;
+    temp_s0 = (u16) arg3->h >> 1;
     temp_lo = temp_s0 * temp_s0;
-    temp_v0 = ((*(s16 *)((s8 *)(arg3) + (2))) + temp_s0) - (*(s32 *)((s8 *)(arg0) + (8)));
+    temp_v0 = (arg3->z + temp_s0) - arg0->z;
     return (arg1 - temp_s0) + gte_sqrt_u32(temp_lo - (temp_v0 * temp_v0), temp_lo);
 }
 
@@ -2207,20 +2207,20 @@ ret1:
     return 1;
 }
 
-s32 sca_get_entry_top_y(void *arg0) {
+s32 sca_get_entry_top_y(ScaCollEntry *arg0) {
     u16 temp_a0;
     s32 v1;
 
-    temp_a0 = (*(u16 *)((s8 *)(arg0) + (0xA)));
+    temp_a0 = arg0->mask;
     v1 = ((temp_a0 >> 6) & 0x1F) * 0x708;
     return -((temp_a0 >> 0xB) * 0x64) - v1;
 }
 
-s32 sca_get_entry_bottom_y(void *arg0) {
+s32 sca_get_entry_bottom_y(ScaCollEntry *arg0) {
     s32 var_a0;
     s32 var_v1;
 
-    var_v1 = (*(s32 *)((s8 *)(arg0) + (0xC)));
+    var_v1 = (s32)arg0->flags;
     var_a0 = 0;
     if (!(var_v1 & 1)) {
         do {

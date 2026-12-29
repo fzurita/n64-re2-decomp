@@ -93,14 +93,23 @@ typedef struct {
     EspBasicBody sub;
 } EspBasicSlot;
 typedef struct {
+    u8 sprite_idx;
+    u8 frame_flags;
+    u8 duration;
+    u8 pad3[5];
+} EspAnimFrame;
+typedef struct {
     s16 frame_cnt;
     s16 sprite_cnt;
     u16 clut_base;
     s16 depth_bias;
-    u8 hdr_pad8;
-    u8 hdr_pad9;
-    u8 frame_delay;
+    EspAnimFrame anim_frames[1];
 } EspBasicBankHdr;
+typedef struct {
+    s16 cmd_cnt;
+    s16 pad02;
+    u32 cmd_state_word;
+} EspSeqChunk;
 typedef struct {
     u32 cmd_state_word;
     s16 scale_param;
@@ -223,9 +232,7 @@ typedef struct {
     s16 sprite_cnt;
     u16 clut_base;
     s16 depth_bias;
-    u8 hdr_pad8;
-    u8 hdr_pad9;
-    u8 frame_delay;
+    EspAnimFrame anim_frames[1];
 } EspExtRotBankHdr;
 typedef struct {
     s32 rot_xy;
@@ -385,12 +392,6 @@ typedef struct {
     u8 pad0[0x19A60];
     u32 stop_flg;
 } EspUpdateGameState;
-typedef struct {
-    u8 sprite_idx;
-    u8 frame_flags;
-    u8 duration;
-    u8 pad3[5];
-} EspAnimFrame;
 typedef struct {
     u8 cmd_id;
     u8 sub_cmd_id;
@@ -664,7 +665,7 @@ found1:
     p->sub.parent_idx = 0;
     p->sub.child_state = 0;
     p->sub.bank_id_word = camutil_bswap32((id << 16) | bank);
-    p->sub.frame_cfg = camutil_bswap16(hdr->frame_delay);
+    p->sub.frame_cfg = camutil_bswap16(hdr->anim_frames[0].duration);
     p->sub.rot_y = arg1;
     p->sub.local_pos_xy = 0;
     first_idx = idx;
@@ -689,7 +690,7 @@ found1:
     }
     p->sub.mat = *arg2;
     p->sub.src_mtx = arg2;
-    p->sub.anim_frames = (u8 *)hdr + 8;
+    p->sub.anim_frames = hdr->anim_frames;
     p->sub.sprite_defs = (u8 *)hdr + (sp10 * 2);
     p->sub.seq_cmd_ptr = (EspBasicSeqHead *)(seq + 2);
     p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
@@ -733,7 +734,7 @@ found1:
             k = cnt;
             do {
                 k--;
-                cur = (s16 *)((u8 *)cur + ((camutil_bswap16(*cur) * 0x18) + 4));
+                cur = (s16 *)((EspBasicSeqHead *)(cur + 2) + camutil_bswap16(*cur));
             } while (k != 0);
             cur += 2;
             p->sub.seq_cmd_ptr = (EspBasicSeqHead *)cur;
@@ -758,7 +759,7 @@ s32 esp_spawn_with_rot(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3, EspRotA
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
     u32 id = (arg0 & 0x00FF0000) >> 16;
-    u8 *p_ba8;
+    EspBasicBankHdr *p_ba8;
     s32 cnt;
     s32 hdr_off;
     s32 idx;
@@ -770,7 +771,7 @@ s32 esp_spawn_with_rot(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3, EspRotA
     idx = 96;
     p_ca8 += 4;
     p_ba8 = g_esp_bank_hdr_ptrs[bank];
-    hdr_off = camutil_bswap16(*(s16 *)p_ba8) * 4 + 4;
+    hdr_off = camutil_bswap16(p_ba8->frame_cnt) * 4 + 4;
 
     while (idx != 0) {
         idx--;
@@ -786,10 +787,10 @@ found1:
     e->body.child_state = 0;
     e->body.bank_id_word = camutil_bswap32((id << 16) | bank);
     first_idx = idx;
-    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.frame_cfg = camutil_bswap16(p_ba8->anim_frames[0].duration);
     e->body.rot_y = arg1;
     e->body.local_pos_xy = 0;
-    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(p_ba8->depth_bias) << 16);
     if (arg3 != NULL) {
         e->body.offset_xy = arg3[0];
         e->body.offset_z_clut.w = arg3[1];
@@ -797,7 +798,7 @@ found1:
         e->body.offset_xy = 0;
         e->body.offset_z_clut.w = 0;
     }
-    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.offset_z_clut.h.lo = p_ba8->clut_base + ((id >> 3) << 6);
     e->body.scale_xy = 0x100;
     e->body.world_pos_xy = 0;
     e->body.world_pos_z = 0;
@@ -807,10 +808,10 @@ found1:
     e->body.rot_z.w = 0;
     e->body.world_mtx = *arg2;
     e->body.src_mtx = arg2;
-    e->body.anim_frames = p_ba8 + 8;
-    e->body.sprite_defs = p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
-    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
+    e->body.anim_frames = p_ba8->anim_frames;
+    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
     e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
     e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
@@ -904,7 +905,7 @@ found1:
     p->sub.flags = 0xA003;
     p->sub.bank_id_word = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
     first_idx = idx;
-    p->sub.frame_cfg = camutil_bswap16(hdr->frame_delay);
+    p->sub.frame_cfg = camutil_bswap16(hdr->anim_frames[0].duration);
     p->sub.rot_y = arg1 >> 16;
     p->sub.local_pos_xy = 0;
     p->sub.local_pos_z_word = camutil_bswap32(camutil_bswap16(hdr->depth_bias) << 16);
@@ -928,7 +929,7 @@ found1:
     }
     p->sub.mat = *arg2;
     p->sub.src_mtx = arg2;
-    p->sub.anim_frames = (u8 *)hdr + 8;
+    p->sub.anim_frames = hdr->anim_frames;
     p->sub.sprite_defs = (u8 *)hdr + (sp10 * 2);
     p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)(seq + 2);
     p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
@@ -977,7 +978,7 @@ found1:
             k = cnt;
             do {
                 k--;
-                cur = (s16 *)((u8 *)cur + ((camutil_bswap16(*cur) * 0x18) + 4));
+                cur = (s16 *)((EspExtRotSeqHead *)(cur + 2) + camutil_bswap16(*cur));
             } while (k != 0);
             cur += 2;
             p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)cur;
@@ -1012,7 +1013,7 @@ s32 esp_spawn_ext(u32 arg0, u32 arg1, EspMtxWords *arg2, s32 *arg3) {
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
     u32 id = (arg0 & 0x00FF0000) >> 16;
-    u8 *p_ba8;
+    EspBasicBankHdr *p_ba8;
     s32 cnt;
     s32 hdr_off;
     s32 idx;
@@ -1024,7 +1025,7 @@ s32 esp_spawn_ext(u32 arg0, u32 arg1, EspMtxWords *arg2, s32 *arg3) {
     idx = 96;
     p_ca8 += 4;
     p_ba8 = g_esp_bank_hdr_ptrs[bank];
-    hdr_off = camutil_bswap16(*(s16 *)p_ba8) * 4 + 4;
+    hdr_off = camutil_bswap16(p_ba8->frame_cnt) * 4 + 4;
 
     while (idx != 0) {
         idx--;
@@ -1040,10 +1041,10 @@ found1:
     e->body.flags = 0xA003;
     e->body.bank_id_word = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
     first_idx = idx;
-    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.frame_cfg = camutil_bswap16(p_ba8->anim_frames[0].duration);
     e->body.rot_y = arg1 >> 16;
     e->body.local_pos_xy = 0;
-    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(p_ba8->depth_bias) << 16);
     if (arg3 != NULL) {
         e->body.offset_xy = arg3[0];
         e->body.offset_z_clut.w = arg3[1];
@@ -1051,7 +1052,7 @@ found1:
         e->body.offset_xy = 0;
         e->body.offset_z_clut.w = 0;
     }
-    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.offset_z_clut.h.lo = p_ba8->clut_base + ((id >> 3) << 6);
     e->body.scale_xy = 0x100;
     e->body.world_pos_xy = 0;
     e->body.world_pos_z = 0;
@@ -1061,10 +1062,10 @@ found1:
     e->body.rot_z = 0;
     e->body.world_mtx = *arg2;
     e->body.src_mtx = arg2;
-    e->body.anim_frames = p_ba8 + 8;
-    e->body.sprite_defs = p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
-    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
+    e->body.anim_frames = p_ba8->anim_frames;
+    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
     e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
     e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
@@ -1120,7 +1121,7 @@ s32 esp_spawn_deferred(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3) {
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
     u32 id = (arg0 & 0x00FF0000) >> 16;
-    u8 *p_ba8;
+    EspBasicBankHdr *p_ba8;
     s32 cnt;
     s32 hdr_off;
     s32 idx;
@@ -1132,7 +1133,7 @@ s32 esp_spawn_deferred(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3) {
     idx = 96;
     p_ca8 += 4;
     p_ba8 = g_esp_bank_hdr_ptrs[bank];
-    hdr_off = camutil_bswap16(*(s16 *)p_ba8) * 4 + 4;
+    hdr_off = camutil_bswap16(p_ba8->frame_cnt) * 4 + 4;
 
     while (idx != 0) {
         idx--;
@@ -1148,10 +1149,10 @@ found1:
     e->body.child_state = 0;
     e->body.bank_id_word = camutil_bswap32((id << 16) | bank);
     first_idx = idx;
-    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.frame_cfg = camutil_bswap16(p_ba8->anim_frames[0].duration);
     e->body.rot_y = arg1;
     e->body.local_pos_xy = 0;
-    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(p_ba8->depth_bias) << 16);
     if (arg3 != NULL) {
         e->body.offset_xy = arg3[0];
         e->body.offset_z_clut.w = arg3[1];
@@ -1159,7 +1160,7 @@ found1:
         e->body.offset_xy = 0;
         e->body.offset_z_clut.w = 0;
     }
-    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.offset_z_clut.h.lo = p_ba8->clut_base + ((id >> 3) << 6);
     e->body.scale_xy = 0x100;
     e->body.world_pos_xy = 0;
     e->body.world_pos_z = 0;
@@ -1169,10 +1170,10 @@ found1:
     e->body.rot_z = 0;
     e->body.world_mtx = *arg2;
     e->body.src_mtx = arg2;
-    e->body.anim_frames = p_ba8 + 8;
-    e->body.sprite_defs = p_ba8 + hdr_off * 2;
-    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
-    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
+    e->body.anim_frames = p_ba8->anim_frames;
+    e->body.sprite_defs = (u8 *)p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)&((EspSeqChunk *)p_ca8)->cmd_state_word;
+    e->head.cmd_state_word = ((EspSeqChunk *)p_ca8)->cmd_state_word;
     cnt--;
     e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
     e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);

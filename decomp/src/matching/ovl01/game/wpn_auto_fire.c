@@ -32,7 +32,7 @@ typedef struct {
     union {
         u16 routine_pair;
         struct {
-            u8 b6;
+            u8 routine_2;
             u8 routine_3;
         } b;
     } u6;
@@ -56,7 +56,9 @@ typedef struct {
     u16 aim_pitch_flags;
     u8 pad_1F2[0x15];
     s8 muzzle_timer;
-    u8 pad_208[0x2C];
+    u8 pad_208[0x0C];
+    s32 *anim_event_ptr;
+    u8 pad_218[0x1C];
     WpnAutoPartMtx *parts_ptr;
     u8 pad_238[0x26];
     s16 ground_y;
@@ -280,32 +282,32 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2, s32 arg3)
     }
 }
 
-void wpn_action_reload_auto(void *arg0, s32 arg1, s32 arg2) {
+void wpn_action_reload_auto(WpnAutoPlayerWork *arg0, s32 arg1, s32 arg2) {
     s32 temp_v1;
 
-    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
-        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x13000700;
+    if (arg0->u6.b.routine_3 == 0) {
+        arg0->u6.b.routine_3 = 1U;
+        arg0->u1E8.w = 0x13000700;
     }
     if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+        arg0->u6.routine_pair = 0x100;
     }
-    temp_v1 = *(*(s32 **)((s8 *)(arg0) + (0x214)));
+    temp_v1 = *arg0->anim_event_ptr;
     if (temp_v1 & 0x100000) {
-        sndmgr_queue_sfx_3d((temp_v1 & 0xF0000) | 0x01000001, (unsigned char *)(arg0) + 0x28);
+        sndmgr_queue_sfx_3d((temp_v1 & 0xF0000) | 0x01000001, arg0->pos_buf);
     }
-    if ((*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x200000) && ((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 1)) {
+    if ((*arg0->anim_event_ptr & 0x200000) && (arg0->aim_pitch_flags & 1)) {
         wpn_eject_magazine_part(arg0);
-        (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1F0))) & 0xFFFE);
+        arg0->aim_pitch_flags = (u16)(arg0->aim_pitch_flags & 0xFFFE);
     }
-    if (*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x400000) {
+    if (*arg0->anim_event_ptr & 0x400000) {
         statmenu_reload_equipped_weapon();
-        (*(u16 *)((s8 *)(arg0) + (0x1F0))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1F0))) | 1);
+        arg0->aim_pitch_flags = (u16)(arg0->aim_pitch_flags | 1);
     }
 }
 
-void wpn_dispatch_sparkshot_state(void *arg0) {
-    k_wpn_sparkshot_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void wpn_dispatch_sparkshot_state(WpnAutoPlayerWork *arg0) {
+    k_wpn_sparkshot_state_table[arg0->u6.b.routine_2]();
 }
 
 void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 arg1, s32 arg2, s32 arg3) {
@@ -404,6 +406,6 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 arg1, s32 arg2, s32 ar
     }
 }
 
-void wpn_dispatch_burst_state(void *arg0) {
-    k_wpn_burst_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
+void wpn_dispatch_burst_state(WpnAutoPlayerWork *arg0) {
+    k_wpn_burst_state_table[arg0->u6.b.routine_2]();
 }

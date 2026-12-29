@@ -8,34 +8,31 @@ jpeg_abort (j_common_ptr cinfo);
 GLOBAL void
 jpeg_destroy (j_common_ptr cinfo);
 
-void jcomapi_abort(void *arg0) {
+void jcomapi_abort(j_common_ptr cinfo) {
+    s32 pool;
     s32 var_a1;
-    s32 var_s0;
-    s32 var_v1;
+    s32 state;
 
-    var_s0 = 1;
-    do { var_a1 = 1; } while (0);
+    pool = JPOOL_NUMPOOLS - 1;
+    do { var_a1 = JPOOL_NUMPOOLS - 1; } while (0);
     do {
-        var_s0 -= 1;
-        (*(s32 (**)(void *, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x24)))(arg0, var_a1);
-        var_a1 = var_s0;
-    } while (var_s0 > 0);
-    var_v1 = 0x64;
-    if ((*(s32 *)((s8 *)(arg0) + (0xC))) != 0) {
-        var_v1 = 0xC8;
+        pool -= 1;
+        (*cinfo->mem->free_pool)(cinfo, var_a1);
+        var_a1 = pool;
+    } while (pool > 0);
+    state = 100;
+    if (cinfo->is_decompressor != 0) {
+        state = 200;
     }
-    (*(s32 *)((s8 *)(arg0) + (0x10))) = var_v1;
+    cinfo->global_state = state;
 }
 
-void jcomapi_destroy(void *arg0) {
-    void *temp_v0;
-
-    temp_v0 = (*(s32 **)((s8 *)(arg0) + (4)));
-    if (temp_v0 != NULL) {
-        (*(s32 (**)())((s8 *)(temp_v0) + (0x28)))();
+void jcomapi_destroy(j_common_ptr cinfo) {
+    if (cinfo->mem != NULL) {
+        (*cinfo->mem->self_destruct)(cinfo);
     }
-    (*(s32 **)((s8 *)(arg0) + (4))) = NULL;
-    (*(s32 *)((s8 *)(arg0) + (0x10))) = 0;
+    cinfo->mem = NULL;
+    cinfo->global_state = 0;
 }
 
 #define JPEG_INTERNALS

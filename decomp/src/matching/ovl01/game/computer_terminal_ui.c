@@ -104,11 +104,16 @@ typedef struct {
     u8 border_step;
 } PcTermBorderStepWork;
 typedef struct {
-    u8 col;                 /* 0x000 */
-    u8 row;                 /* 0x001 */
-    u8 pad02[2];            /* 0x002 */
-    u8 chars[360];          /* 0x004 */
-    u8 colors[360];         /* 0x16C */
+    union {
+        u8 raw[0x2D4];
+        struct {
+            u8 col;                 /* 0x000 */
+            u8 row;                 /* 0x001 */
+            u8 pad02[2];            /* 0x002 */
+            u8 chars[12][30];       /* 0x004 */
+            u8 colors[12][30];      /* 0x16C */
+        } grid;
+    } buf;
     u8 pad2D4;              /* 0x2D4 */
     s8 blink_timer;         /* 0x2D5 */
     u8 delay;               /* 0x2D6 */
@@ -165,12 +170,40 @@ typedef struct {
     u8 frame_buf_idx;
 } GameStateTermRenderView;
 typedef struct {
-    u32 rgba_cmd;
+    union {
+        u32 word;
+        struct {
+            u8 cmd;
+            u8 r;
+            u8 g;
+            u8 semi_flag;
+        } bytes;
+    } rgba_cmd;
     u32 xy_packed;
     u32 uv_clut;
     void *tex_ptr;
     u32 wh_packed;
 } PcTermSprtPrim;
+typedef struct {
+    s32 xy_packed;
+    s32 wh_packed;
+    union {
+        s32 word;
+        struct {
+            u16 uv;
+            u16 clut;
+        } half;
+    } uv_clut;
+    union {
+        s32 flags_word;
+        struct {
+            u8 flags;
+            u8 semi_trans;
+            u8 shade;
+            u8 visible;
+        } bytes;
+    } attr;
+} PcTermSpriteUnpackEntry;
 typedef struct {
     u32 xy_packed;
     u32 wh_packed;
@@ -597,8 +630,8 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
     while (*w->str_ptr != 0) {
         switch (*w->str_ptr) {
             case ']':
-                w->col = 0;
-                w->row++;
+                w->buf.grid.col = 0;
+                w->buf.grid.row++;
                 break;
             case '[':
                 w->delay = (*++w->str_ptr - '0') * 100;
@@ -612,7 +645,7 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
                     u8 n = (*w->str_ptr - '0') * 10;
                     w->str_ptr++;
                     n += *w->str_ptr - '0';
-                    w->col -= n;
+                    w->buf.grid.col -= n;
                 }
                 break;
             case '|':
@@ -622,21 +655,21 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
             default:
                 printed = 1;
                 {
-                    s32 off = w->row * 30 + 4;
-                    ((u8 *)w + off)[w->col] = *w->str_ptr;
-                    off = w->row * 30 + 0x16C;
-                    ((u8 *)w + off)[w->col] = w->color;
+                    s32 off = w->buf.grid.row * 30 + (s32)(w->buf.grid.chars[0] - w->buf.raw);
+                    (w->buf.raw + off)[w->buf.grid.col] = *w->str_ptr;
+                    off = w->buf.grid.row * 30 + (s32)(w->buf.grid.colors[0] - w->buf.raw);
+                    (w->buf.raw + off)[w->buf.grid.col] = w->color;
                 }
                 w->blink_timer = 0x10;
-                w->col++;
+                w->buf.grid.col++;
                 break;
         }
-        if (w->col >= 30) {
-            w->col = 0;
-            w->row++;
+        if (w->buf.grid.col >= 30) {
+            w->buf.grid.col = 0;
+            w->buf.grid.row++;
         }
-        if (w->row >= 12) {
-            w->row--;
+        if (w->buf.grid.row >= 12) {
+            w->buf.grid.row--;
             pc_term_scroll_text_up();
         }
         sndmgr_queue_sfx_3d(0x02100000, 0);
@@ -655,8 +688,8 @@ s32 pc_term_put_char_at_cursor(s32 arg0) {
     PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
     s32 temp_v0;
 
-    temp_v0 = w->row * 0x1E;
-    w->chars[w->col + temp_v0] = (s8) arg0;
+    temp_v0 = w->buf.grid.row * 0x1E;
+    w->buf.grid.chars[0][w->buf.grid.col + temp_v0] = (s8) arg0;
     return temp_v0;
 }
 
@@ -753,14 +786,14 @@ void pc_term_render_sprites(s32 arg0) {
             u32 d = src->semi_trans << 24;
             u8 c = src->shade;
             u32 t = c + 0x64000000U;
-            dst->rgba_cmd = d + t + (c << 8) + (c << 16);
+            dst->rgba_cmd.word = d + t + (c << 8) + (c << 16);
             dst->xy_packed = src->xy_packed;
             dst->wh_packed = src->wh_packed;
             dst->uv_clut = src->uv_clut;
             if (src->semi_trans != 0) {
-                *((u8 *)dst + 3) = 2;
+                dst->rgba_cmd.bytes.semi_flag = 2;
             } else {
-                *((u8 *)dst + 3) = 0;
+                dst->rgba_cmd.bytes.semi_flag = 0;
             }
             dst->tex_ptr = &g_pc_term_font_tex;
             if (src == mid) {
@@ -778,11 +811,11 @@ void pc_term_render_sprites(s32 arg0) {
     pc_term_render_delay_spin();
 }
 
-void pc_term_unpack_sprite_entry(void *arg0, void *arg1) {
-    (*(s32 *)(arg0)) = (s32) (*(s32 *)(arg1));
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg1) + (4)));
-    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) ((*(s32 *)((s8 *)(arg1) + (8))) + (*(u16 *)((s8 *)(arg1) + (0xA))));
-    (*(s32 *)((s8 *)(arg0) + (0xC))) = (s32) (((*(u8 *)((s8 *)(arg1) + (0xC))) << 0x18) + ((*(u8 *)((s8 *)(arg1) + (0xD))) << 0x10) + ((*(u8 *)((s8 *)(arg1) + (0xE))) << 8) + (*(u8 *)((s8 *)(arg1) + (0xF))));
+void pc_term_unpack_sprite_entry(PcTermSpriteUnpackEntry *arg0, PcTermSpriteUnpackEntry *arg1) {
+    arg0->xy_packed = arg1->xy_packed;
+    arg0->wh_packed = arg1->wh_packed;
+    arg0->uv_clut.word = arg1->uv_clut.word + arg1->uv_clut.half.clut;
+    arg0->attr.flags_word = (arg1->attr.bytes.flags << 0x18) + (arg1->attr.bytes.semi_trans << 0x10) + (arg1->attr.bytes.shade << 8) + arg1->attr.bytes.visible;
 }
 
 s32 pc_term_render_delay_spin(void) {

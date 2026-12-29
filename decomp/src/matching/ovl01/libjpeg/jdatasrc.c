@@ -1,11 +1,17 @@
 /* ovl01/libjpeg/jdatasrc.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
+typedef struct JpegErrorMgr {
+    void (*error_exit)(void *);
+    void (*emit_message)(void *, s32);
+    u8 pad08[0xC];
+    s32 msg_code;
+} JpegErrorMgr;
 typedef struct JpegMemMgr {
     void *(*alloc_small)(void *, s32, u32);
 } JpegMemMgr;
 typedef struct JpegRomSourceMgr {
-    s32 next_input_byte;
+    u8 *next_input_byte;
     s32 bytes_in_buffer;
     void *init_source;
     void *fill_input_buffer;
@@ -13,10 +19,11 @@ typedef struct JpegRomSourceMgr {
     void *resync_to_restart;
     void *term_source;
     s32 rom_entry_id;
-    void *buffer;
+    u8 *buffer;
+    s32 start_of_file;
 } JpegRomSourceMgr;
 typedef struct JpegDecompressInfo {
-    u8 pad0[4];
+    JpegErrorMgr *err;
     JpegMemMgr *mem;
     u8 pad8[0xC];
     JpegRomSourceMgr *src;
@@ -27,51 +34,51 @@ extern s32 k_str_jpeg_src_empty_tag;
 extern s32 rom_archive_load_entry();
 extern void jpeg_resync_to_restart(void);
 
-void jdatasrc_init_source(void *arg0) {
-    (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (0x24))) = 1;
+void jdatasrc_init_source(JpegDecompressInfo *arg0) {
+    arg0->src->start_of_file = 1;
 }
 
-s32 jdatasrc_fill_input_buffer(void *arg0) {
-    s32 var_a0;
-    void *temp_s0;
+s32 jdatasrc_fill_input_buffer(JpegDecompressInfo *arg0) {
+    s32 nbytes;
+    JpegRomSourceMgr *src;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x14)));
-    var_a0 = rom_archive_load_entry((*(s32 *)((s8 *)(temp_s0) + (0x1C))), (*(s32 **)((s8 *)(temp_s0) + (0x20))), 0, &k_str_jpeg_src_empty_tag);
-    if (var_a0 == 0) {
-        if ((*(s32 *)((s8 *)(temp_s0) + (0x24))) != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x24;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    src = arg0->src;
+    nbytes = rom_archive_load_entry(src->rom_entry_id, src->buffer, 0, &k_str_jpeg_src_empty_tag);
+    if (nbytes == 0) {
+        if (src->start_of_file != 0) {
+            arg0->err->msg_code = 0x24;
+            arg0->err->error_exit(arg0);
         }
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x6A;
-        (*(s32 (**)(void *, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, -1);
-        var_a0 = 2;
-        (*(u8 *)((*(s32 **)((s8 *)(temp_s0) + (0x20))))) = 0xFF;
-        (*(u8 *)((s8 *)((*(s32 **)((s8 *)(temp_s0) + (0x20)))) + (1))) = 0xD9;
+        arg0->err->msg_code = 0x6A;
+        arg0->err->emit_message(arg0, -1);
+        nbytes = 2;
+        src->buffer[0] = 0xFF;
+        src->buffer[1] = 0xD9;
     }
-    (*(s32 *)((s8 *)(temp_s0) + (4))) = var_a0;
-    (*(s32 *)((s8 *)(temp_s0) + (0x24))) = 0;
-    (*(s32 **)(temp_s0)) = (void *) (*(s32 **)((s8 *)(temp_s0) + (0x20)));
+    src->bytes_in_buffer = nbytes;
+    src->start_of_file = 0;
+    src->next_input_byte = src->buffer;
     return 1;
 }
 
-void jdatasrc_skip_input_data(void *arg0, s32 arg1) {
-    s32 temp_v1;
-    s32 var_s0;
-    void *temp_s1;
+void jdatasrc_skip_input_data(JpegDecompressInfo *arg0, s32 arg1) {
+    s32 avail;
+    s32 num_bytes;
+    JpegRomSourceMgr *src;
 
-    var_s0 = arg1;
-    temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x14)));
-    if (var_s0 > 0) {
+    num_bytes = arg1;
+    src = arg0->src;
+    if (num_bytes > 0) {
         do {
-            temp_v1 = (*(s32 *)((s8 *)(temp_s1) + (4)));
-            if (temp_v1 >= var_s0) {
+            avail = src->bytes_in_buffer;
+            if (avail >= num_bytes) {
                 break;
             }
-            var_s0 -= temp_v1;
+            num_bytes -= avail;
             jdatasrc_fill_input_buffer(arg0);
         } while (1);
-        (*(s32 *)(temp_s1)) = (s32) ((*(s32 *)(temp_s1)) + var_s0);
-        (*(s32 *)((s8 *)(temp_s1) + (4))) = (s32) ((*(s32 *)((s8 *)(temp_s1) + (4))) - var_s0);
+        src->next_input_byte += num_bytes;
+        src->bytes_in_buffer -= num_bytes;
     }
 }
 
@@ -94,5 +101,5 @@ void jpeg_rom_src(JpegDecompressInfo *arg0, s32 arg1) {
     s0->term_source = jdatasrc_term_source;
     s0->rom_entry_id = arg1;
     s0->bytes_in_buffer = 0;
-    s0->next_input_byte = 0;
+    s0->next_input_byte = NULL;
 }

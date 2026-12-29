@@ -2,6 +2,24 @@
 #include "types.h"
 
 typedef struct {
+    u8 be_flg;
+    u8 floor_id;
+    u8 from_cut;
+    u8 to_cut;
+    s16 x1;
+    s16 z1;
+    s16 x2;
+    s16 z2;
+    s16 x3;
+    s16 z3;
+    s16 x4;
+    s16 z4;
+} RvdCamZoneEntry;
+typedef struct {
+    s32 offsets_word;
+    s32 ret_ops_word;
+} ScdEmptyStub;
+typedef struct {
     u16 end_flag;
     s16 fov;
     s32 v1[3];
@@ -409,7 +427,7 @@ void rdt_room_load_all(void) {
     sz = rom_archive_load_entry(k_rdt_rvd_rom_id_ptrs[g->stage][g->room], ptr, 1, "RVD");
     g->rdt->pRvd = ptr;
     if (sz <= 0) {
-        u8 *p = g->rdt->pRvd;
+        RvdCamZoneEntry *p = (RvdCamZoneEntry *)g->rdt->pRvd;
         sz = 0;
         i = 0;
         while (1) {
@@ -418,20 +436,20 @@ void rdt_room_load_all(void) {
                 break;
             }
             for (k = 0; k < 2; k++) {
-                p[0] = 1;
-                p[1] = 0xFF;
-                p[2] = i;
-                p[3] = k;
-                *(s16 *)(p + 4) = -25000;
-                *(s16 *)(p + 6) = -25000;
-                *(s16 *)(p + 8) = -25000;
-                *(s16 *)(p + 10) = -21000;
-                *(s16 *)(p + 12) = -21000;
-                *(s16 *)(p + 14) = -21000;
-                *(s16 *)(p + 16) = -21000;
-                *(s16 *)(p + 18) = -25000;
-                p += 0x14;
-                sz += 0x14;
+                p->be_flg = 1;
+                p->floor_id = 0xFF;
+                p->from_cut = i;
+                p->to_cut = k;
+                p->x1 = -25000;
+                p->z1 = -25000;
+                p->x2 = -25000;
+                p->z2 = -21000;
+                p->x3 = -21000;
+                p->z3 = -21000;
+                p->x4 = -21000;
+                p->z4 = -25000;
+                p++;
+                sz += sizeof(RvdCamZoneEntry);
             }
             i++;
         }
@@ -477,8 +495,9 @@ void rdt_room_load_all(void) {
     if (sz > 0) {
         ptr += sz;
     } else {
-        *(s32 *)ptr = 0x60004;
-        *(s32 *)(ptr + 4) = 0x10001;
+        ScdEmptyStub *stub = (ScdEmptyStub *)ptr;
+        stub->offsets_word = 0x60004;
+        stub->ret_ops_word = 0x10001;
         ptr += 8;
     }
     if ((u32)ptr & 7) {
@@ -498,8 +517,9 @@ void rdt_room_load_all(void) {
     if (sz > 0) {
         ptr += sz;
     } else {
-        *(s32 *)ptr = 0x60004;
-        *(s32 *)(ptr + 4) = 0x10001;
+        ScdEmptyStub *stub = (ScdEmptyStub *)ptr;
+        stub->offsets_word = 0x60004;
+        stub->ret_ops_word = 0x10001;
         ptr += 8;
     }
     if ((u32)ptr & 7) {

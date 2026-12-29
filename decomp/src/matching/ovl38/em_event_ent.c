@@ -11,79 +11,131 @@ typedef struct {
     u32 status_flags;
 } GameStatePauseView;
 
+typedef struct {
+    u8 pad_00[0xE];
+    s8 alpha_flag;
+} EventEntShadow;
+
+typedef struct {
+    u8 pad_00[0x20];
+    s32 local_pos_y;
+    u8 pad_24[0x154];
+} EventEntPart;
+
+typedef struct {
+    s32 flags;
+    union {
+        s32 word;
+        struct {
+            u8 main;
+            u8 sub;
+            u8 step;
+            u8 pad;
+        } bytes;
+    } state;
+    u8 pad_08[0x20];
+    s32 pos_x;
+    u8 pad_2C[0x178];
+    s32 anim_hdr;
+    u8 pad_1A8[2];
+    u16 attr_flags;
+    u8 pad_1AC[0x3C];
+    union {
+        s32 word;
+        struct {
+            u8 id;
+            u8 frame;
+            u8 flags;
+            u8 step;
+        } bytes;
+    } anim;
+    u8 pad_1EC[0x1C];
+    EventEntShadow *shadow;
+    u8 pad_20C[0xC];
+    s32 anim_data;
+    u8 pad_21C[0x18];
+    EventEntPart *parts;
+    u8 pad_238[0x25];
+    s8 shadow_mode;
+    u8 pad_25E[0x12];
+    s16 trigger_flag;
+    u8 pad_272[0x12];
+    s32 col_layer_mask;
+} EventEntActor;
+
 extern GameStatePauseView g_game_state;
 extern void (*k_event_ent_main_state_tbl[])();
 
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
-void event_ent_main(void *arg0) {
+void event_ent_main(EventEntActor *arg0) {
     if (!(g_game_state.status_flags & 0x20000000)) {
-        k_event_ent_main_state_tbl[(*(u8 *)((s8 *)(arg0) + (4)))](arg0);
-        if ((*(s16 *)((s8 *)(arg0) + (0x270))) == 1) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x03000000;
-            (*(s16 *)((s8 *)(arg0) + (0x270))) = 0;
+        k_event_ent_main_state_tbl[arg0->state.bytes.main](arg0);
+        if (arg0->trigger_flag == 1) {
+            arg0->state.word = 0x03000000;
+            arg0->trigger_flag = 0;
         }
     }
 }
 
-s32 event_ent_init(s32 arg0) {
-    s32 temp_v0;
+s32 event_ent_init(EventEntActor *arg0) {
+    s32 flags;
 
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0x02000000;
-    (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0;
-    skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0);
-    (*(s8 *)((s8 *)(arg0) + (0x25D))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x284))) = 0;
-    shadow_alloc_slot(arg0 + 0x208, 0, 0, 0,  (arg0 + 0x28));
-    (*(s8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x208)))) + (0xE))) = 0;
-    temp_v0 = (*(s32 *)(arg0)) | 0xA;
-    (*(s32 *)(arg0)) = temp_v0;
-    (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) | 0x4000);
-    return temp_v0;
+    arg0->state.word = 0x02000000;
+    arg0->anim.word = 0;
+    skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0);
+    arg0->shadow_mode = 0;
+    arg0->col_layer_mask = 0;
+    shadow_alloc_slot(&arg0->shadow, 0, 0, 0, &arg0->pos_x);
+    arg0->shadow->alpha_flag = 0;
+    flags = arg0->flags | 0xA;
+    arg0->flags = flags;
+    arg0->attr_flags |= 0x4000;
+    return flags;
 }
 
-void event_ent_animate_parts(void *arg0) {
-    u8 temp_v1;
-    void *temp_a0;
+void event_ent_animate_parts(EventEntActor *arg0) {
+    u8 sub_state;
+    EventEntPart *parts;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
-    switch (temp_v1) {                              
+    sub_state = arg0->state.bytes.sub;
+    switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (5))) = (u8) ((*(u8 *)((s8 *)(arg0) + (5))) + 1);
-        
+        arg0->anim.word = 0;
+        arg0->state.bytes.sub++;
+
     case EVENT_ENT_STEP_RUN:
-        temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-        if ((u8) (*(u8 *)((s8 *)(arg0) + (0x1E9))) < 0xAU) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x198))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x198))) + 0xB);
+        parts = arg0->parts;
+        if (arg0->anim.bytes.frame < 0xAU) {
+            parts[1].local_pos_y += 0xB;
         }
-        if ((u32) ((*(u8 *)((s8 *)(arg0) + (0x1E9))) - 0xA) < 0xDU) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x198))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x198))) + 0xC);
+        if ((u32)(arg0->anim.bytes.frame - 0xA) < 0xDU) {
+            parts[1].local_pos_y += 0xC;
         }
-        if ((u32) ((*(u8 *)((s8 *)(arg0) + (0x1E9))) - 0x17) < 7U) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x198))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x198))) + 0xB);
+        if ((u32)(arg0->anim.bytes.frame - 0x17) < 7U) {
+            parts[1].local_pos_y += 0xB;
         }
-        if ((*(u8 *)((s8 *)(arg0) + (0x1E9))) == 0x28) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x310))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x310))) - 0xC);
+        if (arg0->anim.bytes.frame == 0x28) {
+            parts[2].local_pos_y -= 0xC;
         }
-        if ((u32) ((*(u8 *)((s8 *)(arg0) + (0x1E9))) - 0x29) < 7U) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x310))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x310))) - 0xD);
+        if ((u32)(arg0->anim.bytes.frame - 0x29) < 7U) {
+            parts[2].local_pos_y -= 0xD;
         }
-        if ((u32) ((*(u8 *)((s8 *)(arg0) + (0x1E9))) - 0x2F) < 7U) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x600))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x600))) + 0xC);
-            (*(s32 *)((s8 *)(temp_a0) + (0x8F0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x8F0))) + 0xC);
-            (*(s32 *)((s8 *)(temp_a0) + (0xBE0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xBE0))) + 0xC);
-            (*(s32 *)((s8 *)(temp_a0) + (0xED0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xED0))) + 0xC);
+        if ((u32)(arg0->anim.bytes.frame - 0x2F) < 7U) {
+            parts[4].local_pos_y += 0xC;
+            parts[6].local_pos_y += 0xC;
+            parts[8].local_pos_y += 0xC;
+            parts[10].local_pos_y += 0xC;
         }
-        if ((u32) ((*(u8 *)((s8 *)(arg0) + (0x1E9))) - 0x36) < 6U) {
-            (*(s32 *)((s8 *)(temp_a0) + (0x600))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x600))) + 0xB);
-            (*(s32 *)((s8 *)(temp_a0) + (0x8F0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0x8F0))) + 0xB);
-            (*(s32 *)((s8 *)(temp_a0) + (0xBE0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xBE0))) + 0xB);
-            (*(s32 *)((s8 *)(temp_a0) + (0xED0))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xED0))) + 0xB);
+        if ((u32)(arg0->anim.bytes.frame - 0x36) < 6U) {
+            parts[4].local_pos_y += 0xB;
+            parts[6].local_pos_y += 0xB;
+            parts[8].local_pos_y += 0xB;
+            parts[10].local_pos_y += 0xB;
         }
-        if (skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x02000000;
+        if (skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0) != 0) {
+            arg0->state.word = 0x02000000;
         }
         return;
     }
@@ -93,26 +145,26 @@ void event_ent_idle_noop(void) {
 
 }
 
-void event_ent_reset_pose(void *arg0) {
-    u8 temp_v1;
-    void *temp_v1_2;
+void event_ent_reset_pose(EventEntActor *arg0) {
+    u8 sub_state;
+    EventEntPart *parts;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
-    switch (temp_v1) {                              
+    sub_state = arg0->state.bytes.sub;
+    switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        temp_v1_2 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3B0000;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0x198))) = 0x5E;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0x310))) = -0x67;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0x600))) = 0x70;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0x8F0))) = 0x70;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xBE0))) = 0x70;
-        (*(s32 *)((s8 *)(temp_v1_2) + (0xED0))) = 0x70;
-        (*(u8 *)((s8 *)(arg0) + (5))) = (u8) ((*(u8 *)((s8 *)(arg0) + (5))) + 1);
-        
+        parts = arg0->parts;
+        arg0->anim.word = 0x3B0000;
+        parts[1].local_pos_y = 0x5E;
+        parts[2].local_pos_y = -0x67;
+        parts[4].local_pos_y = 0x70;
+        parts[6].local_pos_y = 0x70;
+        parts[8].local_pos_y = 0x70;
+        parts[10].local_pos_y = 0x70;
+        arg0->state.bytes.sub++;
+
     case EVENT_ENT_STEP_RUN:
-        if (skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x02000000;
+        if (skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0) != 0) {
+            arg0->state.word = 0x02000000;
         }
         return;
     }

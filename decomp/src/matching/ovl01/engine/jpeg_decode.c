@@ -1,20 +1,33 @@
 /* ovl01/engine/jpeg_decode.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef struct JpegDecomp JpegDecomp;
+typedef struct JpegErr JpegErr;
 typedef struct {
-    void *err;
-    u8 pad04[0x5C];
+    u8 *next_input_byte;
+    s32 bytes_in_buffer;
+    void *init_source;
+    s32 (*fill_input_buffer)(void);
+} JpegSrcMgr;
+struct JpegDecomp {
+    JpegErr *err;
+    u8 pad04[0x10];
+    JpegSrcMgr *src;
+    u8 pad18[0x48];
     u32 output_height;
     u8 pad64[0x14];
     u32 output_scanline;
     u8 pad7C[0x190 - 0x7C];
-} JpegDecomp;
-typedef struct {
-    u8 pad0[0x78];
+};
+struct JpegErr {
+    s32 (*error_exit)(JpegDecomp *);
+    u8 pad04[0x10];
+    s32 msg_code;
+    u8 pad18[0x60];
     void *addon_message_table;
     s32 first_addon_message;
     s32 last_addon_message;
-} JpegErr;
+};
 typedef struct DjpegDest DjpegDest;
 struct DjpegDest {
     void *start_output;
@@ -39,31 +52,31 @@ extern void jpeg_rom_src(JpegDecomp *, s32);
 extern void *jerror_std_error(JpegErr *);
 extern DjpegDest *jpeg_dest_init_buffer(JpegDecomp *, s32);
 
-s32 jpeg_read_input_byte(void *arg0) {
-    u8 *temp_v1;
-    void *temp_s0;
+s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
+    u8 *next_byte;
+    JpegSrcMgr *src;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x14)));
-    if ((*(s32 *)((s8 *)(temp_s0) + (4))) == 0) {
-        if ((*(s32 (**)())((s8 *)(temp_s0) + (0xC)))() == 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x11;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    src = cinfo->src;
+    if (src->bytes_in_buffer == 0) {
+        if (src->fill_input_buffer() == 0) {
+            cinfo->err->msg_code = 0x11;
+            cinfo->err->error_exit(cinfo);
         }
     }
-    temp_v1 = (*(u8 **)(temp_s0));
-    (*(s32 *)((s8 *)(temp_s0) + (4))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (4))) - 1);
-    return *(*(u8 **)(temp_s0))++;
+    next_byte = src->next_input_byte;
+    src->bytes_in_buffer -= 1;
+    return *src->next_input_byte++;
 }
 
-s32 jpeg_skip_com_marker(void *arg0) {
+s32 jpeg_skip_com_marker(JpegDecomp *cinfo) {
     s32 temp_s0;
     s32 var_s0;
 
-    temp_s0 = jpeg_read_input_byte(arg0) << 8;
-    do { var_s0 = (temp_s0 + jpeg_read_input_byte(arg0)) - 3; } while (0);
+    temp_s0 = jpeg_read_input_byte(cinfo) << 8;
+    do { var_s0 = (temp_s0 + jpeg_read_input_byte(cinfo)) - 3; } while (0);
     if (var_s0 >= 0) {
         do {
-            jpeg_read_input_byte(arg0);
+            jpeg_read_input_byte(cinfo);
             var_s0 -= 1;
         } while (var_s0 >= 0);
     }

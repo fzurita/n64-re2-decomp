@@ -612,8 +612,8 @@ void licker_lab_init(LickerLabWork *arg0, s32 arg1, s32 arg2) {
     arg0->post_cb = licker_lab_update_shadow_and_blood;
 }
 
-void licker_lab_ai_dispatch(void *arg0) {
-    k_licker_lab_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void licker_lab_ai_dispatch(LickerLabWork *arg0) {
+    k_licker_lab_ai_state_tbl[arg0->state.b.ai]();
 }
 
 void licker_lab_state_leap_slash(LickerLeapSlashWork *arg0, s32 arg1, s32 arg2) {

@@ -564,13 +564,44 @@ typedef struct {
     s32 pl_pos_z;
 } BirkinG4JumpGameHiView;
 
+typedef struct {
+    u8 pad0[5];
+    u8 sub_state;
+} BirkinG4SubStateHdr;
+typedef struct {
+    u8 pad0[0x66];
+    u16 rot_y;
+    u16 rot_z;
+    u16 rot_pad;
+} BirkinG4YawActor;
+typedef struct {
+    u8 pad0[0x1AA];
+    u16 status_flags;
+    u8 pad1AC[0x117];
+    u8 jaw_phase;
+    u8 jaw_state;
+    u8 jaw_substate;
+    s16 jaw_speed;
+} BirkinG4JawIdleActor;
+typedef struct {
+    u8 pad0[0x1E0];
+    s16 vel[3];
+} BirkinG4LaunchActor;
+typedef struct {
+    u8 pad0[0x28];
+    s32 pos_x;
+    u8 pad2C[0x28A];
+    u16 g4_flags;
+} BirkinG4JumpActor;
+typedef void (*BirkinG4StateFn)();
+
 extern s32 k_gte_identity_mtx;
 extern BirkinG4CollapseTbl k_birkin_g4_death_collapse_params;
 extern u32 g_birkin_g4_death_shadow_color;
-extern s32 k_birkin_g4_attack_pl_hit_tbl;
-extern s32 k_birkin_g4_pl_dead_tbl;
-extern s32 k_birkin_g4_jaw_state_tbl;
-extern s32 k_birkin_g4_jaw_pulse_curve;
+extern BirkinG4StateFn k_birkin_g4_attack_pl_hit_tbl;
+extern BirkinG4StateFn k_birkin_g4_pl_dead_tbl;
+extern BirkinG4StateFn k_birkin_g4_jaw_state_tbl;
+extern s8 k_birkin_g4_jaw_pulse_curve[];
 extern u16 k_birkin_g4_jaw_open_amp_tbl[];
 extern s32 g_player_actor;
 extern s32 k_birkin_g4_head_aim_weights[];
@@ -859,8 +890,8 @@ void birkin_g4_death_collapse(Work *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void birkin_g4_attack_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&k_birkin_g4_attack_pl_hit_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+void birkin_g4_attack_dispatch(BirkinG4SubStateHdr *arg0) {
+    (&k_birkin_g4_attack_pl_hit_tbl)[arg0->sub_state]();
 }
 
 void birkin_g4_attack_noop(void) {
@@ -871,8 +902,8 @@ void birkin_g4_corpse_noop(void) {
 
 }
 
-void birkin_g4_player_hit_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&k_birkin_g4_attack_pl_hit_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+void birkin_g4_player_hit_dispatch(BirkinG4SubStateHdr *arg0) {
+    (&k_birkin_g4_attack_pl_hit_tbl)[arg0->sub_state]();
 }
 
 void birkin_g4_player_hit_maul(BirkinG4MaulActor *arg0, s32 arg1, s32 arg2) {
@@ -950,8 +981,8 @@ void birkin_g4_player_hit_unused_noop(void) {
 
 }
 
-void birkin_g4_player_dead_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&k_birkin_g4_pl_dead_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+void birkin_g4_player_dead_dispatch(BirkinG4SubStateHdr *arg0) {
+    (&k_birkin_g4_pl_dead_tbl)[arg0->sub_state]();
 }
 
 void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg2) {
@@ -1148,16 +1179,16 @@ void birkin_g4_player_dead_maul(BirkinG4PlayerDeadActor *arg0, s32 arg1, s32 arg
     }
 }
 
-s32 birkin_g4_calc_wall_kick_yaw(void *arg0, s16 arg1) {
+s32 birkin_g4_calc_wall_kick_yaw(BirkinG4YawActor *arg0, s16 arg1) {
     s32 a = (~arg1 & 1) << 10;
-    u32 h = *(u16 *)((u8 *)arg0 + 0x66);
+    u32 h = arg0->rot_y;
     s32 b = a;
 
     if (((u32)arg0 << 1) & 1U) {
         a = 1;
         b = 2;
-        *(u16 *)((u8 *)arg0 + 0x68) = h;
-        *(u16 *)((u8 *)arg0 + 0x6a) = h;
+        arg0->rot_z = h;
+        arg0->rot_pad = h;
         h = 3;
     }
     if (((u32)arg0 << 2) & 1U) {
@@ -1173,37 +1204,37 @@ s32 birkin_g4_calc_wall_kick_yaw(void *arg0, s16 arg1) {
     return b | 0x800;
 }
 
-void birkin_g4_get_right_claw_mtx(void *arg0, s32 arg1) {
+void birkin_g4_get_right_claw_mtx(BirkinG4ClawActor *arg0, void *arg1) {
 
-    s32 temp_s1;
-    s32 temp_s2;
+    BirkinG4ClawPart *temp_s1;
+    MATRIX *temp_s2;
 
-    temp_s2 = (unsigned char *)(arg0) + 0x14;
-    gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, (void *)temp_s2);
-    temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    gte_comp_matrix_asm((void *)(temp_s2), (void *)(temp_s1 + 8), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0xD40), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0xEB8), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1610), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1788), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1900), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1A78), (void *)(arg1));
+    temp_s2 = &arg0->root_mtx;
+    gte_rot_matrix_yxz(arg0->rot_vec, temp_s2);
+    temp_s1 = arg0->parts;
+    gte_comp_matrix_asm(temp_s2, &temp_s1[0].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[9].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[10].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[15].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[16].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[17].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[18].mat, arg1);
 }
 
-void birkin_g4_get_left_claw_mtx(void *arg0, s32 arg1) {
+void birkin_g4_get_left_claw_mtx(BirkinG4ClawActor *arg0, void *arg1) {
 
-    s32 temp_s1;
-    s32 temp_s2;
+    BirkinG4ClawPart *temp_s1;
+    MATRIX *temp_s2;
 
-    temp_s2 = (unsigned char *)(arg0) + 0x14;
-    gte_rot_matrix_yxz((unsigned char *)(arg0) + 0x64, (void *)temp_s2);
-    temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x234)));
-    gte_comp_matrix_asm((void *)(temp_s2), (void *)(temp_s1 + 8), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0xD40), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0xEB8), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1030), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x11A8), (void *)(arg1));
-    gte_comp_matrix_asm((void *)(arg1), (void *)(temp_s1 + 0x1320), (void *)(arg1));
+    temp_s2 = &arg0->root_mtx;
+    gte_rot_matrix_yxz(arg0->rot_vec, temp_s2);
+    temp_s1 = arg0->parts;
+    gte_comp_matrix_asm(temp_s2, &temp_s1[0].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[9].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[10].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[11].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[12].mat, arg1);
+    gte_comp_matrix_asm(arg1, &temp_s1[13].mat, arg1);
 }
 
 void birkin_g4_align_claw_root(BirkinG4ClawActor *arg0, s32 arg1, s32 arg2) {
@@ -1236,50 +1267,50 @@ void birkin_g4_align_claw_root(BirkinG4ClawActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void birkin_g4_jaw_dispatch(void *arg0, s32 arg1) {
+void birkin_g4_jaw_dispatch(BirkinG4JawIdleActor *arg0, void *arg1) {
 
-    if ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 1) {
-        (*(s32 (**)())((((s32)&k_birkin_g4_jaw_state_tbl) + ((*(u8 *)((s8 *)(arg0) + (0x2C4))) * 4))))();
-        morph_anim_eval_part_and_bones(arg0, (void *)arg1);
+    if (arg0->status_flags & 1) {
+        (&k_birkin_g4_jaw_state_tbl)[arg0->jaw_state]();
+        morph_anim_eval_part_and_bones(arg0, arg1);
     }
 }
 
-void birkin_g4_jaw_idle_breathe(void *arg0, void *arg1) {
+void birkin_g4_jaw_idle_breathe(BirkinG4JawIdleActor *arg0, BirkinG4RoarJawPart *arg1) {
     u8 temp_v1;
-    void *temp_v1_2;
-    void *temp_v1_3;
+    PartSub *temp_v1_2;
+    PartSub *temp_v1_3;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C5)));
+    temp_v1 = arg0->jaw_substate;
     switch (temp_v1) {                              
     case BIRKIN_G4_JAW_IDLE_INIT:
-        (*(u8 *)((s8 *)(arg0) + (0x2C3))) = 0U;
-        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 1U;
-        (*(s16 *)((s8 *)(arg0) + (0x2C6))) = 0x78;
+        arg0->jaw_phase = 0U;
+        arg0->jaw_substate = 1U;
+        arg0->jaw_speed = 0x78;
         
     case BIRKIN_G4_JAW_IDLE_PULSE_C:
-        if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
-            (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 2U;
+        if (arg0->jaw_phase == 0x3F) {
+            arg0->jaw_substate = 2U;
         }
-        temp_v1_2 = (*(s32 **)((s8 *)(arg1) + (0x120)));
-        (*(u16 *)((s8 *)(temp_v1_2) + (0x10))) = (u16) ((s32) ((*(u16 *)((s8 *)(temp_v1_2) + (0x10))) << 0x10) >> 0x11);
-        temp_v1_3 = (*(s32 **)((s8 *)(arg1) + (0x120)));
-        (*(u16 *)((s8 *)(temp_v1_3) + (0x14))) = (u16) ((s32) ((*(u16 *)((s8 *)(temp_v1_3) + (0x14))) << 0x10) >> 0x11);
-        (*(s16 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x120)))) + (0x18))) = (s16) ((*(s8 *)((((s32)&k_birkin_g4_jaw_pulse_curve) + (*(u8 *)((s8 *)(arg0) + (0x2C3)))))) * 0x10);
+        temp_v1_2 = arg1->morph_weights;
+        temp_v1_2->jaw_weight_a >>= 1;
+        temp_v1_3 = arg1->morph_weights;
+        temp_v1_3->jaw_weight_b >>= 1;
+        arg1->morph_weights->jaw_weight_c = (s16) (k_birkin_g4_jaw_pulse_curve[arg0->jaw_phase] * 0x10);
         break;
     case BIRKIN_G4_JAW_IDLE_PULSE_A:
-        if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
-            (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 3U;
+        if (arg0->jaw_phase == 0x3F) {
+            arg0->jaw_substate = 3U;
         }
-        (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x120)))) + (0x10))) = (u16) ((*(s8 *)((((s32)&k_birkin_g4_jaw_pulse_curve) + (s32) (void *) (*(u8 *)((s8 *)(arg0) + (0x2C3)))))) * 0x10);
+        arg1->morph_weights->jaw_weight_a = (s16) (k_birkin_g4_jaw_pulse_curve[arg0->jaw_phase] * 0x10);
         break;
     case BIRKIN_G4_JAW_IDLE_PULSE_B:
-        if ((*(u8 *)((s8 *)(arg0) + (0x2C3))) == 0x3F) {
-            (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 1U;
+        if (arg0->jaw_phase == 0x3F) {
+            arg0->jaw_substate = 1U;
         }
-        (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x120)))) + (0x14))) = (u16) ((*(s8 *)((((s32)&k_birkin_g4_jaw_pulse_curve) + (*(u8 *)((s8 *)(arg0) + (0x2C3)))))) * 0x10);
+        arg1->morph_weights->jaw_weight_b = (s16) (k_birkin_g4_jaw_pulse_curve[arg0->jaw_phase] * 0x10);
         break;
     }
-    (*(u8 *)((s8 *)(arg0) + (0x2C3))) = (u8) (((*(u8 *)((s8 *)(arg0) + (0x2C3))) + 1) & 0x3F);
+    arg0->jaw_phase = (u8) ((arg0->jaw_phase + 1) & 0x3F);
 }
 
 void birkin_g4_jaw_roar_chomp(EnemyWork *arg0, BirkinG4RoarJawPart *arg1) {
@@ -1406,41 +1437,41 @@ void birkin_g4_jaw_open_slow(BirkinG4JawSlowOpenActor *arg0, Work2 *arg1) {
     }
 }
 
-void birkin_g4_jaw_snap_shut(void *arg0, void *arg1) {
+void birkin_g4_jaw_snap_shut(BirkinG4JawSlowOpenActor *arg0, Work2 *arg1) {
     s32 pad[2];
 
-    switch (*(u8 *)((u8 *)arg0 + 0x2C5)) {
+    switch (arg0->jaw_substate) {
     case BIRKIN_G4_JAW_SNAP_INIT:
-        *(u8 *)((u8 *)arg0 + 0x2C5) = 1;
-        *(s16 *)((u8 *)arg0 + 0x2C6) = 8;
+        arg0->jaw_substate = 1;
+        arg0->jaw_speed = 8;
     case BIRKIN_G4_JAW_SNAP_CLAMP:
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight -= *(s16 *)((u8 *)arg0 + 0x2C6);
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight < 0) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight = 0;
+        arg1->morph_weights[arg0->jaw_bone_a].weight -= arg0->jaw_speed;
+        arg1->morph_weights[arg0->jaw_bone_b].weight -= arg0->jaw_speed;
+        if (arg1->morph_weights[arg0->jaw_bone_b].weight < 0) {
+            arg1->morph_weights[arg0->jaw_bone_b].weight = 0;
         }
-        *(s16 *)((u8 *)arg0 + 0x2C6) *= 2;
-        *(s16 *)(*(u8 **)((u8 *)arg1 + 0x120) + 0x10) >>= 1;
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight < -0x338) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight = -0x338;
+        arg0->jaw_speed *= 2;
+        arg1->morph_weights[4].weight >>= 1;
+        if (arg1->morph_weights[arg0->jaw_bone_a].weight < -0x338) {
+            arg1->morph_weights[arg0->jaw_bone_a].weight = -0x338;
         }
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight == -0x338 &&
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D1)].weight == 0) {
-            *(u8 *)((u8 *)arg0 + 0x2C5) = 2;
-            *(s16 *)((u8 *)arg0 + 0x2C6) = 0;
+        if (arg1->morph_weights[arg0->jaw_bone_a].weight == -0x338 &&
+            arg1->morph_weights[arg0->jaw_bone_b].weight == 0) {
+            arg0->jaw_substate = 2;
+            arg0->jaw_speed = 0;
         }
         break;
     case BIRKIN_G4_JAW_SNAP_REBOUND:
-        (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight += *(s16 *)((u8 *)arg0 + 0x2C6);
-        *(s16 *)((u8 *)arg0 + 0x2C6) += 1;
-        if ((*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight > 0) {
-            (*(BirkinG4JawWeight **)((u8 *)arg1 + 0x120))[*(u8 *)((u8 *)arg0 + 0x2D0)].weight = 0;
-            *(u8 *)((u8 *)arg0 + 0x2C5) = 3;
+        arg1->morph_weights[arg0->jaw_bone_a].weight += arg0->jaw_speed;
+        arg0->jaw_speed += 1;
+        if (arg1->morph_weights[arg0->jaw_bone_a].weight > 0) {
+            arg1->morph_weights[arg0->jaw_bone_a].weight = 0;
+            arg0->jaw_substate = 3;
         }
         break;
     case BIRKIN_G4_JAW_SNAP_DONE:
-        *(s8 *)((u8 *)arg0 + 0x2C4) = 0;
-        *(u8 *)((u8 *)arg0 + 0x2C5) = 0;
+        arg0->jaw_state = 0;
+        arg0->jaw_substate = 0;
         break;
     }
 }
@@ -1612,7 +1643,7 @@ void birkin_g4_update_head_aim(BirkinG4HeadAimActor *arg0) {
     gte_rot_matrix_yxz(&vec, base[26].local_mtx);
 }
 
-void birkin_g4_set_launch_vel(s32 arg0, s16 arg1, s32 arg2) {
+void birkin_g4_set_launch_vel(BirkinG4LaunchActor *arg0, s16 arg1, void *arg2) {
 
     BirkinG4LaunchVec3s sv;
     BirkinG4LaunchMtx mat;
@@ -1621,28 +1652,28 @@ void birkin_g4_set_launch_vel(s32 arg0, s16 arg1, s32 arg2) {
     sv.vx = 0;
     sv.vz = 0;
     gte_rot_matrix_yxz(&sv, &mat);
-    gte_apply_matrix_sv_asm(&mat, (void *)arg2, (void *)(arg0 + 0x1E0));
+    gte_apply_matrix_sv_asm(&mat, arg2, arg0->vel);
 }
 
-s32 birkin_g4_init_morph(s32 arg0, s32 arg1) {
-    return skin_alloc_joint_blend_bufs(arg0, (*(s32 *)((s8 *)(arg0) + (0x234))) + 0x2630, ((s32)&g_birkin_g4_skin_joint_0), arg1);
+s32 birkin_g4_init_morph(BirkinG4EyeActor *arg0, s32 arg1) {
+    return skin_alloc_joint_blend_bufs(arg0, &arg0->parts[26], &g_birkin_g4_skin_joint_0, arg1);
 }
 
-void birkin_g4_step_morph(s32 arg0) {
-    s32 temp_s0;
+void birkin_g4_step_morph(BirkinG4EyeActor *arg0) {
+    BirkinG4EyePart *temp_s0;
 
-    temp_s0 = (*(s32 *)((s8 *)(arg0) + (0x234))) + 0x2630;
-    skin_blend_joint_vertices(arg0, temp_s0, ((s32)&g_birkin_g4_skin_joint_0));
+    temp_s0 = &arg0->parts[26];
+    skin_blend_joint_vertices(arg0, temp_s0, &g_birkin_g4_skin_joint_0);
     skin_submit_scaled_part_dl(arg0, temp_s0);
 }
 
 void birkin_g4_set_eye_target(u8 arg0, s32 arg1, s32 arg2) {
 
-    void *temp_v1;
+    BirkinG4EyeUvState *temp_v1;
 
-    temp_v1 = (arg0 * 0x1C) + ((s32)g_birkin_g4_eye_uv_states);
-    (*(s8 *)((s8 *)(temp_v1) + (2))) = arg1;
-    (*(s8 *)((s8 *)(temp_v1) + (3))) = arg2;
+    temp_v1 = &g_birkin_g4_eye_uv_states[arg0];
+    temp_v1->target_x = arg1;
+    temp_v1->target_y = arg2;
 }
 
 void birkin_g4_update_eye_uv(BirkinG4EyeActor *arg0, u8 arg1) {
@@ -1765,7 +1796,7 @@ s32 birkin_g4_calc_leap_target(BirkinG4LeapActor *arg0, BirkinG4LeapVec3s *arg1,
     return gte_sqrt_u32(dx * dx + dz * dz);
 }
 
-void birkin_g4_update_jump_nodes(void *arg0) {
+void birkin_g4_update_jump_nodes(BirkinG4JumpActor *arg0) {
 
     u32 best;
     s32 r;
@@ -1779,7 +1810,7 @@ void birkin_g4_update_jump_nodes(void *arg0) {
     best = 0x7FFFFFFF;
     r = actor_rand_u8();
     side = ((r & 0xFF) >> (actor_rand_u8() & 3)) & 1;
-    x = *(s32 *)((s8 *)arg0 + 0x28);
+    x = arg0->pos_x;
     if (x < -0x3A98) {
         side = 0;
     }
@@ -1789,7 +1820,7 @@ void birkin_g4_update_jump_nodes(void *arg0) {
     i = 0;
     base = (side & 0xFF) * 4;
     cnt = 0;
-    flg = *(u16 *)((s8 *)arg0 + 0x2B6);
+    flg = arg0->g4_flags;
     g_birkin_g4_valid_jump_node_cnt = 0;
     if (flg & 0x20) {
         base = ((side & 0xFF) ^ 1) * 4;

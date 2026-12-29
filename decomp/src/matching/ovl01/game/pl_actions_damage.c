@@ -408,7 +408,15 @@ typedef struct {
 } PlGameStatePushSfx;
 typedef struct {
     u8 pad0[4];
-    u32 routine_word;
+    union {
+        u32 word;
+        struct {
+            u8 r0;
+            u8 r1;
+            u8 r2;
+            u8 r3;
+        } b;
+    } routine;
     u8 pad08[0x66 - 8];
     u16 rot_y;
     u8 pad68[0x1E8 - 0x68];
@@ -443,14 +451,30 @@ typedef struct {
 } PlDmgDispatchWork;
 typedef struct {
     s32 be_flg;
-    s32 routine_word;
+    union {
+        s32 word;
+        struct {
+            u8 r0;
+            u8 r1;
+            u8 r2;
+            u8 r3;
+        } b;
+    } routine;
     u8 pad08[0x20];
     s32 pos_x[3];
     u8 pad34[0x1AC];
     s32 spd_x;
     s16 spd_z;
     u8 pad1E6[2];
-    s32 anim_ctrl;
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 anim_frame;
+            u8 blend_flg;
+            u8 mplay_flg;
+        } b;
+    } anim_ctrl;
     u8 pad1EC[4];
     u16 hp;
     u8 pad1F2[0x6A];
@@ -459,22 +483,32 @@ typedef struct {
     u8 dmg_type_flg;
 } PlFlinchWork;
 typedef struct {
-    s32 be_flg;
-    u8 pad04;
+    u8 pad0[4];
+    u16 radius_x;
+    u16 radius_z;
+} PlBloodShadowSlot;
+typedef struct {
+    u8 pad0[5];
     u8 routine_1;
-    u8 routine_2;
-    u8 pad07[0x21];
-    s32 pos_x[3];
-    u8 pad34[0x1AC];
-    s32 spd_x;
-    s16 spd_z;
-    u8 pad1E6[2];
-    s32 anim_ctrl;
-    u8 pad1E9[0];
-} PlKnockdownUnusedWork;
+    u8 pad06[0x1EE];
+    u16 timer;
+    u8 pad1F6[0x12];
+    PlBloodShadowSlot *shadow_slot;
+} PlBloodPoolActor;
+typedef struct {
+    s32 color_val;
+} PlGameStateBloodColor;
 typedef struct {
     s32 be_flg;
-    s32 routine_word;
+    union {
+        s32 word;
+        struct {
+            u8 r0;
+            u8 r1;
+            u8 r2;
+            u8 r3;
+        } b;
+    } routine;
     u8 pad08[0x20];
     s32 pos_x;
     u8 pad2C[0x178];
@@ -486,7 +520,15 @@ typedef struct {
     s16 spd_y;
     s16 spd_z;
     s16 spd_rot_y;
-    s32 anim_ctrl;
+    union {
+        s32 word;
+        struct {
+            u8 anim_id;
+            u8 anim_frame;
+            u8 blend_flg;
+            u8 mplay_flg;
+        } b;
+    } anim_ctrl;
     u8 pad1EC[6];
     s16 max_hp;
     s16 step_yaw;
@@ -1242,10 +1284,10 @@ void pl_anim_auto_walk(PlAutoWalkWork *arg0) {
 
     re2_memset(sp18, 0, 8);
 
-    switch (*((u8 *)arg0 + 6)) {
+    switch (arg0->routine.b.r2) {
     case PL_AUTOWALK_INIT:
         arg0->anim_ctrl = 0x700;
-        *((u8 *)arg0 + 6) = 1;
+        arg0->routine.b.r2 = 1;
         ((PlGameStateAutoWalk *)g_game_state)->game_status_flg |= 0x40;
         arg0->dmg_type_flg |= 0x80;
     case PL_AUTOWALK_ALIGN_YAW:
@@ -1256,7 +1298,7 @@ void pl_anim_auto_walk(PlAutoWalkWork *arg0) {
         }
         if (!(arg0->rot_y & 0x3E0)) {
             arg0->rot_y &= 0xFF00;
-            *((u8 *)arg0 + 6) = 2;
+            arg0->routine.b.r2 = 2;
             arg0->step_yaw = 45;
         }
         skelanim_step_euler_keyframe(arg0, arg0->prim_anim_tbl, arg0->prim_anim_data, 0x200);
@@ -1266,7 +1308,7 @@ void pl_anim_auto_walk(PlAutoWalkWork *arg0) {
         skelanim_step_euler_keyframe(arg0, arg0->prim_anim_tbl, arg0->prim_anim_data, 0x200);
         if (--arg0->step_yaw == -1) {
             analog_cam_update_yaw();
-            arg0->routine_word = 0x01000000;
+            arg0->routine.word = 0x01000000;
         }
         actor_apply_local_vel_xz(arg0, 0);
         break;
@@ -1284,73 +1326,71 @@ void pl_state_damage_dispatch(PlDmgDispatchWork *arg0) {
     k_pl_damage_state_table[arg0->routine_1](arg0, arg0->ext_anim_tbl, arg0->ext_anim_data);
 }
 
-void pl_dmg_flinch_light(void *arg0, s32 arg1, s32 arg2) {
+void pl_dmg_flinch_light(PlFlinchWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->routine.b.r2;
     switch (temp_v1) {
     case PL_FLINCH_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x05000300;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E0))) = 0;
-        (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (0x26F))) |= 0x80;
-        if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
-            sndmgr_queue_sfx_3d(0x04000001, (unsigned char *)(arg0) + 0x28);
+        arg0->anim_ctrl.word = 0x05000300;
+        arg0->routine.b.r2 = 1U;
+        arg0->spd_x = 0;
+        arg0->spd_z = 0;
+        arg0->dmg_type_flg |= 0x80;
+        if (arg0->routine.b.r1 == 0) {
+            sndmgr_queue_sfx_3d(0x04000001, arg0->pos_x);
         } else {
-            sndmgr_queue_sfx_3d(0x04010001, (unsigned char *)(arg0) + 0x28);
+            sndmgr_queue_sfx_3d(0x04010001, arg0->pos_x);
         }
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) |= 0x12;
-        (*(s32 *)(arg0)) &= ~4;
+        arg0->dmg_flg |= 0x12;
+        arg0->be_flg &= ~4;
     case PL_FLINCH_PLAY:
-        (*(u8 *)((s8 *)(arg0) + (6))) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->routine.b.r2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         return;
     case PL_FLINCH_DONE:
         analog_cam_update_yaw();
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-        (*(u8 *)((s8 *)(arg0) + (0x26F))) = 0U;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) &= 0xED;
-        (*(u16 *)((s8 *)(arg0) + (0x1F0))) |= 2;
+        arg0->routine.word = 0x01000000;
+        arg0->dmg_type_flg = 0U;
+        arg0->dmg_flg &= 0xED;
+        arg0->hp |= 2;
         return;
     }
 }
 
-void pl_dmg_flinch_knockback(void *arg0, s32 arg1, s32 arg2) {
-    u8 temp_v1 = *(u8 *)((u8 *)arg0 + 6);
+void pl_dmg_flinch_knockback(PlFlinchWork *arg0, s32 arg1, s32 arg2) {
+    u8 temp_v1 = arg0->routine.b.r2;
 
     switch (temp_v1) {
     case PL_FLINCH_INIT:
-        *(u8 *)((u8 *)arg0 + 6) = 1;
-        *(s16 *)((u8 *)arg0 + 0x1E4) = 0;
-        *(s32 *)((u8 *)arg0 + 0x1E8) = (((*(u8 *)((u8 *)arg0 + 5) & 1) + 3) << 24) + 0x300;
-        *(s32 *)((u8 *)arg0 + 0x1E0) = ((*(u8 *)((u8 *)arg0 + 5) & 1) * 400) - 200;
-        *(u8 *)((u8 *)arg0 + 0x26F) |= 0x80;
-        sndmgr_queue_sfx_3d((((*(u8 *)((u8 *)arg0 + 5) & 1) + 1) << 16) | 0x04000001, (u8 *)arg0 + 0x28);
-        *(u8 *)((u8 *)arg0 + 0x25C) |= 0x12;
-        *(s32 *)arg0 &= ~4;
+        arg0->routine.b.r2 = 1;
+        arg0->spd_z = 0;
+        arg0->anim_ctrl.word = (((arg0->routine.b.r1 & 1) + 3) << 24) + 0x300;
+        arg0->spd_x = ((arg0->routine.b.r1 & 1) * 400) - 200;
+        arg0->dmg_type_flg |= 0x80;
+        sndmgr_queue_sfx_3d((((arg0->routine.b.r1 & 1) + 1) << 16) | 0x04000001, arg0->pos_x);
+        arg0->dmg_flg |= 0x12;
+        arg0->be_flg &= ~4;
     case PL_FLINCH_PLAY:
-        if (*(u8 *)((u8 *)arg0 + 0x1EA) != 0) {
+        if (arg0->anim_ctrl.b.blend_flg != 0) {
             actor_apply_local_vel_xz(arg0, 0);
         }
-        *(u8 *)((u8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        arg0->routine.b.r2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
         return;
     case PL_FLINCH_DONE:
         analog_cam_update_yaw();
-        *(s32 *)((u8 *)arg0 + 4) = 0x01000000;
-        *(u8 *)((u8 *)arg0 + 0x26F) = 0;
-        *(u8 *)((u8 *)arg0 + 0x25C) &= 0xED;
-        *(u16 *)((u8 *)arg0 + 0x1F0) |= 2;
+        arg0->routine.word = 0x01000000;
+        arg0->dmg_type_flg = 0;
+        arg0->dmg_flg &= 0xED;
+        arg0->hp |= 2;
         return;
     }
 }
 
-#define OBJ_F06(o) (*(u8 *)((u8 *)(o) + 6))
-#define OBJ_F1EA(o) (*(u8 *)((u8 *)(o) + 0x1EA))
 void pl_dmg_knockdown_back(PlKnockdownBackWork *arg0) {
-    switch (OBJ_F06(arg0)) {
+    switch (arg0->routine.b.r2) {
     case PL_KDBACK_LAUNCH_INIT:
-        arg0->anim_ctrl = 0x02000300;
-        OBJ_F06(arg0) = 1;
+        arg0->anim_ctrl.word = 0x02000300;
+        arg0->routine.b.r2 = 1;
         arg0->spd_x = -800;
         arg0->spd_y = 0;
         arg0->spd_z = 0;
@@ -1360,24 +1400,24 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *arg0) {
         arg0->be_flg &= ~4;
         /* fallthrough */
     case PL_KDBACK_SLIDE_BACK:
-        if (OBJ_F1EA(arg0) == 0) {
-            OBJ_F06(arg0) = 2;
+        if (arg0->anim_ctrl.b.blend_flg == 0) {
+            arg0->routine.b.r2 = 2;
         }
         actor_apply_local_vel_xz(arg0, 0);
         skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400);
         arg0->spd_x += 150;
         if (arg0->sca_flg & 1) {
-            OBJ_F06(arg0) = 5;
+            arg0->routine.b.r2 = 5;
         }
         break;
     case PL_KDBACK_RECOVER_INIT:
-        arg0->anim_ctrl = 0x03000300;
-        OBJ_F06(arg0) = 3;
+        arg0->anim_ctrl.word = 0x03000300;
+        arg0->routine.b.r2 = 3;
         sndmgr_queue_sfx_3d(0x022A0001, &arg0->pos_x);
         /* fallthrough */
     case PL_KDBACK_RECOVER_SLIDE:
         actor_apply_local_vel_xz(arg0, 0);
-        OBJ_F06(arg0) += skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400);
+        arg0->routine.b.r2 += skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400);
         arg0->spd_x += 15;
         if (arg0->spd_x > 0) {
             arg0->spd_x = 0;
@@ -1385,24 +1425,24 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *arg0) {
         break;
     case PL_KDBACK_DONE:
         analog_cam_update_yaw();
-        arg0->routine_word = 0x01000000;
+        arg0->routine.word = 0x01000000;
         arg0->dmg_type_flg = 0;
         arg0->dmg_flg &= 0xED;
         break;
     case PL_KDBACK_WALL_HIT_INIT:
-        arg0->anim_ctrl = 0x300;
-        OBJ_F06(arg0) = 6;
+        arg0->anim_ctrl.word = 0x300;
+        arg0->routine.b.r2 = 6;
         sndmgr_queue_sfx_3d(0x02290001, &arg0->pos_x);
         sndmgr_queue_sfx_3d(0x04020001, &arg0->pos_x);
         pad_rumble_add_small(1, 0);
         pad_rumble_add_large(5, 250, 0);
         /* fallthrough */
     case PL_KDBACK_WALL_HIT_PLAY:
-        OBJ_F06(arg0) += skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400);
+        arg0->routine.b.r2 += skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400);
         break;
     case PL_KDBACK_DOWN_INIT:
-        arg0->anim_ctrl = 0x04000300;
-        OBJ_F06(arg0) = 8;
+        arg0->anim_ctrl.word = 0x04000300;
+        arg0->routine.b.r2 = 8;
         arg0->step_yaw = 30;
         if (arg0->max_hp < 150) {
             arg0->step_yaw = 60;
@@ -1424,24 +1464,24 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *arg0) {
             dmg = actor_check_struggle_input() * 5 + 1;
             arg0->step_yaw -= dmg;
             if (arg0->step_yaw < 0) {
-                OBJ_F06(arg0) = 9;
+                arg0->routine.b.r2 = 9;
             }
         }
         break;
     case PL_KDBACK_RISE_INIT:
-        arg0->anim_ctrl = 0x01000300;
-        OBJ_F06(arg0) = 10;
+        arg0->anim_ctrl.word = 0x01000300;
+        arg0->routine.b.r2 = 10;
         arg0->dmg_type_flg = 0;
         /* fallthrough */
     case PL_KDBACK_RISE_ROLL:
         if (skelanim_step_euler_keyframe(arg0, arg0->sec_anim_tbl, arg0->sec_anim_data, 0x400) != 0) {
-            OBJ_F06(arg0) = 11;
-            arg0->anim_ctrl = 0x06000300;
+            arg0->routine.b.r2 = 11;
+            arg0->anim_ctrl.word = 0x06000300;
         }
         break;
     case PL_KDBACK_RISE_STAND:
         if (skelanim_step_euler_keyframe(arg0, arg0->ext_anim_tbl, arg0->ext_anim_data, 0x10400) != 0) {
-            OBJ_F06(arg0) = 4;
+            arg0->routine.b.r2 = 4;
         }
         break;
     }
@@ -1521,36 +1561,36 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *arg0) {
     }
 }
 
-void pl_state_death_dispatch(void *arg0) {
+void pl_state_death_dispatch(PlDmgDispatchWork *arg0) {
     ((PlGameStateDeath *)g_game_state)->game_status_flg |= 0x40;
-    k_pl_death_state_table[*(u8 *)((s8 *)arg0 + 5)](arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218));
+    k_pl_death_state_table[arg0->routine_1](arg0, arg0->ext_anim_tbl, arg0->ext_anim_data);
 }
 
-void pl_death_collapse(void *arg0, s32 arg1, s32 arg2) {
+void pl_death_collapse(PlFlinchWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->routine.b.r2;
     switch (temp_v1) {                              
     case PL_DEATH_COLLAPSE_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x02000700;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E0))) = 0;
-        (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
-        (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
-        sndmgr_queue_sfx_3d(0x04030001, (unsigned char *)(arg0) + 0x28);
-        (*(s8 *)((s8 *)(arg0) + (0x25C))) = 1;
+        arg0->anim_ctrl.word = 0x02000700;
+        arg0->routine.b.r2 = 1U;
+        arg0->spd_x = 0;
+        arg0->spd_z = 0;
+        arg0->dmg_type_flg |= 0x80;
+        sndmgr_queue_sfx_3d(0x04030001, arg0->pos_x);
+        arg0->dmg_flg = 1;
         pad_rumble_add_small(3, 0);
         pad_rumble_add_large(8, 0xC8, 0);
         pad_rumble_add_ramp(0x5A, 0xC8, 0, 8);
         
     case PL_DEATH_COLLAPSE_FALL:
-        (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200));
+        arg0->routine.b.r2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case PL_DEATH_COLLAPSE_DONE:
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x07000000;
+        arg0->routine.word = 0x07000000;
         break;
     }
-    if ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0) {
+    if (arg0->anim_ctrl.b.blend_flg == 0) {
         actor_pin_foot_ik_anchor(arg0, 0, 1);
     }
 }
@@ -1567,26 +1607,26 @@ void pl_state_special_death_dispatch(PlSpecDeathActor *arg0) {
     ((PlGameStateSpecDeath *)g_game_state)->spec_death_handler_tbl[arg0->grabber_ptr[8] - 0x10](arg0, arg0->sec_anim_tbl, arg0->sec_anim_data);
 }
 
-void pl_state_blood_pool(void *arg0) {
+void pl_state_blood_pool(PlBloodPoolActor *arg0) {
     u16 temp_v0;
     u8 temp_v1;
-    void *temp_s0;
+    PlBloodShadowSlot *slot;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (5)));
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x208)));
+    temp_v1 = arg0->routine_1;
+    slot = arg0->shadow_slot;
     switch (temp_v1) {                              
     case PL_BLOOD_INIT:
-        (*(u8 *)((s8 *)(arg0) + (5))) = 1U;
-        shadow_set_slot_color(temp_s0, *(s32 *)g_game_state);
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x3CU;
+        arg0->routine_1 = 1U;
+        shadow_set_slot_color(slot, ((PlGameStateBloodColor *)g_game_state)->color_val);
+        arg0->timer = 0x3CU;
         
     case PL_BLOOD_EXPAND:
-        (*(u16 *)((s8 *)(temp_s0) + (4))) = (u16) ((*(u16 *)((s8 *)(temp_s0) + (4))) + 8);
-        (*(u16 *)((s8 *)(temp_s0) + (6))) = (u16) ((*(u16 *)((s8 *)(temp_s0) + (6))) + 8);
-        temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
-        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+        slot->radius_x += 8;
+        slot->radius_z += 8;
+        temp_v0 = arg0->timer - 1;
+        arg0->timer = temp_v0;
         if ((s16) temp_v0 == -1) {
-            (*(u8 *)((s8 *)(arg0) + (5))) = 2U;
+            arg0->routine_1 = 2U;
         }
         return;
     }

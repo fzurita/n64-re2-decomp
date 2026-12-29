@@ -33,14 +33,28 @@ struct LickerWork {
     } routine;
     u8 pad08[0x20];
     s32 pos_x;
-    s32 pos_y;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            u16 lo;
+        } h;
+    } pos_y;
     s32 pos_z;
     u8 pad34[0x1AC];
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
     u8 pad1E6[2];
-    u32 anim_word;
+    union {
+        u32 word;
+        struct {
+            u8 kind;
+            u8 frame;
+            u8 step;
+            u8 flag;
+        } parts;
+    } anim;
     u8 pad1EC[6];
     s16 hp;
     s16 hit_applied;
@@ -116,9 +130,9 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
         arg0->accel_x = 0;
         arg0->accel_y = 0;
         arg0->hit_applied = 0;
-        arg0->base_y = *((u16 *)arg0 + 0x17);
+        arg0->base_y = arg0->pos_y.h.lo;
         if (arg0->status_flags & 2) {
-            arg0->anim_word = 0x06000300;
+            arg0->anim.word = 0x06000300;
             arg0->routine.state.step++;
         } else {
             arg0->routine.state.step = 2;
@@ -144,13 +158,13 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
         arg0->vel_y = -245;
         arg0->accel_x = -8;
         arg0->accel_y = 35;
-        arg0->pos_y -= 0x72F;
+        arg0->pos_y.w -= 0x72F;
         arg0->status_flags |= 0x200;
         arg0->routine.state.step++;
     case LICKER_LEAP_AIR_SLASH:
         arg0->routine.state.step += em_util_step_anim_secondary(arg0, 0x20, 0, 0);
         actor_turn_toward_xz(arg0, arg0->target->pos_x, arg0->target->pos_z, 0x20);
-        if (arg0->target->invuln_flag == 0 && (u32)(*((u8 *)arg0 + 0x1E9) - 0xB) < 4U) {
+        if (arg0->target->invuln_flag == 0 && (u32)(arg0->anim.parts.frame - 0xB) < 4U) {
             if ((u32)(licker_calc_signed_angle_to_player(arg0) + 0xC7) < 0x38FU && arg0->dist_to_target < 0x898U && arg0->hit_applied == 0) {
                 arg0->blood_cb = licker_update_leap_slash_blood;
                 arg0->blood_step = 0;
@@ -184,12 +198,12 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
         }
         break;
     case LICKER_LEAP_FALL_LAND:
-        arg0->anim_word = 0x201C0000;
-        if (arg0->base_y - 0x60F < arg0->pos_y) {
+        arg0->anim.word = 0x201C0000;
+        if (arg0->base_y - 0x60F < arg0->pos_y.w) {
             arg0->accel_x = -60;
             arg0->vel_y = 0;
             arg0->accel_y = 0;
-            arg0->pos_y = arg0->base_y;
+            arg0->pos_y.w = arg0->base_y;
             arg0->status_flags &= ~0x200;
             arg0->routine.state.step++;
             goto case_7;
@@ -203,7 +217,7 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
         break;
     }
 
-    arg0->pos_y += arg0->vel_y;
+    arg0->pos_y.w += arg0->vel_y;
     actor_apply_local_vel_xz(arg0, 0);
     arg0->vel_x += arg0->accel_x;
     arg0->vel_y += arg0->accel_y;
@@ -218,7 +232,7 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
         u32 d2 = ((u32 *)arg0)[12];
         u32 d3 = ((u32 *)arg0)[13];
         off18 = arg0->dist_to_target;
-        mask = arg0->anim_word;
+        mask = arg0->anim.word;
         ((u32 *)arg0)[30] = off18 ^ mask;
         ((u32 *)arg0)[20] = d0;
         ((u32 *)arg0)[21] = d1;

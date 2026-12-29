@@ -2018,7 +2018,7 @@ void mapui_draw_current_floor(void) {
             spr->clut = col;
             ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = prim_draw_sprt(((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor, spr, 0, 0);
         skip_spr:
-            if (((u32)spr << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id + ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id); ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = (s32)_t; spr->clut = (u16)_t; *(u16 *)((u8 *)spr + 10) = 2; *(u16 *)((u8 *)spr + 10) = 3; }
+            if (((u32)spr << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id + ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id); ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = (s32)_t; spr->clut = (u16)_t; spr->clut = 2; spr->clut = 3; }
             spr++;
         } while (cnt != 0);
     }
@@ -2400,7 +2400,7 @@ void mapui_draw_highlight_floor(void) {
         m->blink_val += 4;
     }
 
-    spr = (MapUiHighlightSprt *)((u8 *)spr + 0x78);
+    spr += 3;
     i = 2;
     y = 0x1A;
     x = 0x1EA;
@@ -2503,7 +2503,7 @@ void mapui_draw_highlight_floor(void) {
                 ((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor = prim_draw_sprt(((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor, spr, 0, 0);
             }
         }
-        if (((u32)spr << 1) & 1U) { spr->clut = (s16)(((u32)i ^ 1)); *(s16 *)((u8 *)spr + 10) = 2; *(s16 *)((u8 *)spr + 10) = 3; }
+        if (((u32)spr << 1) & 1U) { spr->clut = (s16)(((u32)i ^ 1)); spr->clut = 2; spr->clut = 3; }
         spr++;
     } while (i != 0);
 

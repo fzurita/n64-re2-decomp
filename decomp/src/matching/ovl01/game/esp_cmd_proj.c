@@ -88,7 +88,62 @@ typedef struct {
     s16 damage_enable;
 } EspFlameLifeSlot;
 typedef struct EspWallKillSlot { s8 cmd_id; u8 pad_0[0x17]; s16 be_flg; } EspWallKillSlot;
-typedef struct EspProjFullSlot { u8 pad_0[0x1]; u8 sub_cmd_id; u8 on_hit_cmd; u8 on_wall_cmd; u16 scale_x; u16 scale_y; s8 acc_x; s8 acc_y; s8 acc_z; u8 life_cnt; s16 vel_x; s16 vel_y; s16 vel_z; u16 sfx_or_flg; u8 pad_1[0x2]; u16 burn_tick; u16 be_flg; u8 pad_2[0x1]; s8 phase; u8 pad_3[0x2]; u8 effect_flg; u8 sub_flg; u8 frame_wait; u8 frame_idx; s16 rot_y; u8 pad_4[0x6]; u16 draw_flg; u16 ofs_x; u16 ofs_y; u16 ofs_z; u8 pad_5[0x2]; s16 world_x; s16 world_y; s16 world_z; u16 base_scale; u8 pad_6[0x6]; s16 phase_timer; u8 pad_7[0x2]; u16 param_a; u16 param_b; s16 damage_enable; u8 pad_8[0x14]; s32 ext_a; s32 ext_b; u8 pad_9[0x4]; s32 owner_mtx_ptr; s32 kf_tbl_addr; u8 pad_A[0x4]; s32 ext_c; } EspProjFullSlot;
+typedef struct EspProjFullSlot {
+    u8 cmd_id;
+    u8 sub_cmd_id;
+    u8 on_hit_cmd;
+    u8 on_wall_cmd;
+    u16 scale_x;
+    u16 scale_y;
+    s8 acc_x;
+    s8 acc_y;
+    s8 acc_z;
+    u8 life_cnt;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    u16 sfx_or_flg;
+    union {
+        s32 floor_y;
+        struct {
+            u16 scale_dy;
+            u16 burn_tick;
+        } s;
+    } u14;
+    u16 be_flg;
+    u8 pad_2[0x1];
+    s8 phase;
+    u8 pad_3[0x2];
+    u8 effect_flg;
+    u8 sub_flg;
+    u8 frame_wait;
+    u8 frame_idx;
+    s16 rot_y;
+    u8 pad_4[0x6];
+    u16 draw_flg;
+    u16 ofs_x;
+    u16 ofs_y;
+    u16 ofs_z;
+    u8 pad_5[0x2];
+    s16 world_x;
+    s16 world_y;
+    s16 world_z;
+    u16 base_scale;
+    u8 pad_6[0x6];
+    s16 phase_timer;
+    u8 pad_7[0x2];
+    u16 param_a;
+    u16 param_b;
+    s16 damage_enable;
+    u8 pad_8[0x14];
+    s32 ext_a;
+    s32 ext_b;
+    u8 pad_9[0x4];
+    s32 owner_mtx_ptr;
+    s32 kf_tbl_addr;
+    u8 pad_A[0x4];
+    s32 ext_c;
+} EspProjFullSlot;
 typedef struct {
     u8 cmd_id;
     u8 sub_cmd_id;
@@ -257,7 +312,7 @@ typedef struct {
     u8 partner_poison_flg;
 } EspGameStatePoison;
 typedef struct {
-    u8 pad0[3]; u8 wall_or_blink; u8 pad4[0x14]; u16 be_flg; u8 pad1A[6]; u8 frame_wait; u8 frame_idx; u8 pad22[0x4E]; u8 *kf_tbl;
+    u8 pad0[3]; u8 wall_or_blink; u8 pad4[0x14]; u16 be_flg; u8 pad1A[6]; u8 frame_wait; u8 frame_idx; u8 pad22[0x4E]; EspKeyframeEntry *kf_tbl;
 } EspSparkBlinkSlot;
 typedef struct {
     u8 pad0[0xC];
@@ -472,12 +527,12 @@ do_else:
 void esp_cmd_init_floor_tracker(void) {
 
     s32 sp10[3];
-    sp10[0] = (s32) (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x34)));
-    sp10[1] = (s32) (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x36)));
-    sp10[2] = (s32) (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x38)));
-    (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x14))) = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
-    (*(u8 *)(g_esp_cur_slot)) = (u8) (*(u8 *)((s8 *)(g_esp_cur_slot) + (0xB)));
-    (*(s8 *)((s8 *)(g_esp_cur_slot) + (1))) = 5;
+    sp10[0] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_x;
+    sp10[1] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_y;
+    sp10[2] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_z;
+    ((EspProjFullSlot *)g_esp_cur_slot)->u14.floor_y = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
+    ((EspProjFullSlot *)g_esp_cur_slot)->cmd_id = ((EspProjFullSlot *)g_esp_cur_slot)->life_cnt;
+    ((EspProjFullSlot *)g_esp_cur_slot)->sub_cmd_id = 5;
 }
 
 void esp_cmd_init_grenade_round(void) {
@@ -505,7 +560,7 @@ void esp_cmd_init_grenade_round(void) {
 
 void esp_cmd_expand_width_step(void) {
 
-    (*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) + 0x100);
+    ((EspProjFullSlot *)g_esp_cur_slot)->scale_x = (u16)(((EspProjFullSlot *)g_esp_cur_slot)->scale_x + 0x100);
 }
 
 void esp_cmd_fire_flame_lifecycle(void) {
@@ -575,25 +630,25 @@ void esp_cmd_emit_smoke_trail(void) {
 
     u8 temp_v0;
 
-    temp_v0 = (*(u8 *)((s8 *)(g_esp_cur_slot) + (2)));
+    temp_v0 = ((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd;
     if (temp_v0 != 0) {
         if (!(temp_v0 & 1)) {
-            if (((*(s16 *)((s8 *)(g_esp_cur_slot) + (0x34))) + (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x36))) + (*(s16 *)((s8 *)(g_esp_cur_slot) + (0x38)))) != 0) {
-                esp_spawn_deferred(((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x3A))) + 0xB00) | 0x03090000, 0, &k_gte_identity_mtx, g_esp_cur_slot + 0x34);
+            if ((((EspProjFullSlot *)g_esp_cur_slot)->world_x + ((EspProjFullSlot *)g_esp_cur_slot)->world_y + ((EspProjFullSlot *)g_esp_cur_slot)->world_z) != 0) {
+                esp_spawn_deferred((((EspProjFullSlot *)g_esp_cur_slot)->base_scale + 0xB00) | 0x03090000, 0, &k_gte_identity_mtx, &((EspProjFullSlot *)g_esp_cur_slot)->world_x);
             }
         }
-        (*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) = (u8) ((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) - 1);
+        ((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd = (u8)(((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd - 1);
     }
 }
 
 void esp_cmd_spawn_hit_burst_a(void) {
 
-    esp_spawn_deferred((((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x3A))) * 0x96) / 100) | 0x030B0000, 0, &k_gte_identity_mtx, g_esp_cur_slot + 0x34);
+    esp_spawn_deferred(((((EspProjFullSlot *)g_esp_cur_slot)->base_scale * 0x96) / 100) | 0x030B0000, 0, &k_gte_identity_mtx, &((EspProjFullSlot *)g_esp_cur_slot)->world_x);
 }
 
 void esp_cmd_spawn_hit_burst_b(void) {
 
-    esp_spawn_deferred(0x030A1800, 0, &k_gte_identity_mtx, g_esp_cur_slot + 0x34);
+    esp_spawn_deferred(0x030A1800, 0, &k_gte_identity_mtx, &((EspProjFullSlot *)g_esp_cur_slot)->world_x);
 }
 
 void esp_cmd_rocket_fly_check(void) {
@@ -670,8 +725,8 @@ void esp_cmd_kill_below_water(void) {
 
 void esp_cmd_add_scale_delta(void) {
 
-    (*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) + (*(u16 *)((s8 *)(g_esp_cur_slot) + (0x12))));
-    (*(u16 *)((s8 *)(g_esp_cur_slot) + (6))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (6))) + (*(u16 *)((s8 *)(g_esp_cur_slot) + (0x14))));
+    ((EspProjFullSlot *)g_esp_cur_slot)->scale_x = (u16)(((EspProjFullSlot *)g_esp_cur_slot)->scale_x + ((EspProjFullSlot *)g_esp_cur_slot)->sfx_or_flg);
+    ((EspProjFullSlot *)g_esp_cur_slot)->scale_y = (u16)(((EspProjFullSlot *)g_esp_cur_slot)->scale_y + ((EspProjFullSlot *)g_esp_cur_slot)->u14.s.scale_dy);
 }
 
 void esp_cmd_init_burning_ember(void) {
@@ -834,11 +889,11 @@ void esp_cmd_periodic_spark_blink(void) {
         ((EspSparkBlinkSlot *)g_esp_cur_slot)->wall_or_blink--;
         p = ((EspSparkBlinkSlot *)g_esp_cur_slot);
         if (p->frame_idx == 0x12) {
-            u32 off;
+            EspKeyframeEntry *kf;
             p->frame_idx = 0xB;
             p->be_flg = 0x8000;
-            off = ((EspSparkBlinkSlot *)g_esp_cur_slot)->frame_idx * 8;
-            ((EspSparkBlinkSlot *)g_esp_cur_slot)->frame_wait = *(u8 *)(((EspSparkBlinkSlot *)g_esp_cur_slot)->kf_tbl + off + 2);
+            kf = ((EspSparkBlinkSlot *)g_esp_cur_slot)->kf_tbl + ((EspSparkBlinkSlot *)g_esp_cur_slot)->frame_idx;
+            ((EspSparkBlinkSlot *)g_esp_cur_slot)->frame_wait = kf->aux_byte;
         }
     } else {
         ((EspSparkBlinkSlot *)g_esp_cur_slot)->be_flg = 0xB803;
@@ -914,9 +969,9 @@ void esp_cmd_clear_horiz_vel(void) {
 
 void esp_cmd_spawn_ripple_and_branch(void) {
 
-    (*(s8 *)(g_esp_cur_slot)) = 0x54;
-    (*(s8 *)((s8 *)(g_esp_cur_slot) + (1))) = 0;
-    esp_spawn_deferred((*(u16 *)((s8 *)(g_esp_cur_slot) + (0x3A))) | 0x14000000, 0, &k_gte_identity_mtx, g_esp_cur_slot + 0x34);
+    ((EspProjFullSlot *)g_esp_cur_slot)->cmd_id = 0x54;
+    ((EspProjFullSlot *)g_esp_cur_slot)->sub_cmd_id = 0;
+    esp_spawn_deferred(((EspProjFullSlot *)g_esp_cur_slot)->base_scale | 0x14000000, 0, &k_gte_identity_mtx, &((EspProjFullSlot *)g_esp_cur_slot)->world_x);
 }
 
 void esp_cmd_flame_pool_damage(void) {
@@ -936,17 +991,17 @@ void esp_cmd_flame_pool_damage(void) {
 
 void esp_cmd_spawn_blood_burst_a(void) {
 
-    esp_spawn_deferred(((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) << 0x10) | 0x09000800, (actor_rand_u8() & 0xFF) * 0x10, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x6C))), g_esp_cur_slot + 0x2C);
-    esp_spawn_deferred((((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) + 1) << 0x10) | 0x09001000, (actor_rand_u8() & 0xFF) * 0x10, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x6C))), g_esp_cur_slot + 0x2C);
-    esp_spawn_deferred((((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) + 2) << 0x10) | 0x09000C00, (actor_rand_u8() & 0xFF) * 0x10, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x6C))), g_esp_cur_slot + 0x2C);
-    (*(s8 *)(g_esp_cur_slot)) = 0x2A;
+    esp_spawn_deferred((((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd << 0x10) | 0x09000800, (actor_rand_u8() & 0xFF) * 0x10, ((EspProjFullSlot *)g_esp_cur_slot)->owner_mtx_ptr, &((EspProjFullSlot *)g_esp_cur_slot)->ofs_x);
+    esp_spawn_deferred(((((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd + 1) << 0x10) | 0x09001000, (actor_rand_u8() & 0xFF) * 0x10, ((EspProjFullSlot *)g_esp_cur_slot)->owner_mtx_ptr, &((EspProjFullSlot *)g_esp_cur_slot)->ofs_x);
+    esp_spawn_deferred(((((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd + 2) << 0x10) | 0x09000C00, (actor_rand_u8() & 0xFF) * 0x10, ((EspProjFullSlot *)g_esp_cur_slot)->owner_mtx_ptr, &((EspProjFullSlot *)g_esp_cur_slot)->ofs_x);
+    ((EspProjFullSlot *)g_esp_cur_slot)->cmd_id = 0x2A;
 }
 
 void esp_cmd_spawn_blood_burst_b(void) {
 
-    esp_spawn_deferred((((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) + 3) << 0x10) | 0x09000C00, (actor_rand_u8() & 0xFF) * 0x10, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x6C))), g_esp_cur_slot + 0x2C);
-    esp_spawn_deferred((((*(u8 *)((s8 *)(g_esp_cur_slot) + (2))) + 4) << 0x10) | 0x09000A00, (actor_rand_u8() & 0xFF) * 0x10, (*(s32 *)((s8 *)(g_esp_cur_slot) + (0x6C))), g_esp_cur_slot + 0x2C);
-    (*(s8 *)(g_esp_cur_slot)) = 0;
+    esp_spawn_deferred(((((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd + 3) << 0x10) | 0x09000C00, (actor_rand_u8() & 0xFF) * 0x10, ((EspProjFullSlot *)g_esp_cur_slot)->owner_mtx_ptr, &((EspProjFullSlot *)g_esp_cur_slot)->ofs_x);
+    esp_spawn_deferred(((((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd + 4) << 0x10) | 0x09000A00, (actor_rand_u8() & 0xFF) * 0x10, ((EspProjFullSlot *)g_esp_cur_slot)->owner_mtx_ptr, &((EspProjFullSlot *)g_esp_cur_slot)->ofs_x);
+    ((EspProjFullSlot *)g_esp_cur_slot)->cmd_id = 0;
 }
 
 void esp_cmd_stick_to_floor_frame30(void) {

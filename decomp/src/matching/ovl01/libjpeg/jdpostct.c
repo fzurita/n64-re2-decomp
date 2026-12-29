@@ -62,22 +62,22 @@ post_process_1pass (j_decompress_ptr cinfo,
 extern s32 jcomapi_destroy();
 void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
 
-void jdpostct_start_pass(void *arg0, s32 arg1) {
-    void *temp_s0;
+void jdpostct_start_pass(j_decompress_ptr arg0, s32 arg1) {
+    my_post_ptr post;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x170)));
+    post = (my_post_ptr)arg0->post;
     if (arg1 == 0) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-            (*(s32 **)((s8 *)(temp_s0) + (4))) = &jdpostct_process_1pass;
+        if (arg0->quantize_colors != 0) {
+            post->pub.post_process_data = (void *)jdpostct_process_1pass;
         } else {
-            (*(s32 **)((s8 *)(temp_s0) + (4))) = (s32 *) (*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (4)));
+            post->pub.post_process_data = arg0->upsample->upsample;
         }
     } else {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
-        (*(s32 (**)())((*(s32 **)(arg0))))();
+        arg0->err->msg_code = 4;
+        ((void (*)(void))arg0->err->error_exit)();
     }
-    (*(s32 *)((s8 *)(temp_s0) + (0x18))) = 0;
-    (*(s32 *)((s8 *)(temp_s0) + (0x14))) = 0;
+    post->next_row = 0;
+    post->starting_row = 0;
 }
 
 void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
@@ -206,15 +206,15 @@ void jdsample_init_upsampler(void) {
 
 }
 
-void jerror_error_exit(void **arg0) {
-    (*(s32 (**)())((s8 *)(*arg0) + (8)))();
+void jerror_error_exit(j_common_ptr arg0) {
+    ((void (*)(void))arg0->err->output_message)();
     jcomapi_destroy(arg0);
 }
 
-void jerror_output_message(void **arg0) {
+void jerror_output_message(j_common_ptr arg0) {
     char buf[200];
 
-    (*(void (**)(void **, char *))((s8 *)(*arg0) + (0xC)))(arg0, buf);
+    arg0->err->format_message(arg0, buf);
 }
 
 void jerror_emit_message(void) {
@@ -225,25 +225,25 @@ void jerror_format_message(void) {
 
 }
 
-void jerror_reset_error_mgr(void **arg0) {
-    (*(s32 *)((s8 *)(*arg0) + (0x6C))) = 0;
-    (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0;
+void jerror_reset_error_mgr(j_common_ptr arg0) {
+    arg0->err->num_warnings = 0;
+    arg0->err->msg_code = 0;
 }
 
-s32 jerror_std_error(s32 arg0) {
-    (*(s32 (**)(s32))(arg0)) = jerror_error_exit;
-    (*(void (**)())((s8 *)(arg0) + (4))) = jerror_emit_message;
-    (*(s32 (**)(s32))((s8 *)(arg0) + (8))) = jerror_output_message;
-    (*(void (**)())((s8 *)(arg0) + (0xC))) = jerror_format_message;
-    (*(s32 (**)(s32))((s8 *)(arg0) + (0x10))) = jerror_reset_error_mgr;
-    (*(s32 **)((s8 *)(arg0) + (0x70))) = &k_jpeg_std_message_table;
-    (*(s32 *)((s8 *)(arg0) + (0x68))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x6C))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x14))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x74))) = 0x6D;
-    (*(s32 *)((s8 *)(arg0) + (0x78))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x7C))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x80))) = 0;
+struct jpeg_error_mgr *jerror_std_error(struct jpeg_error_mgr *arg0) {
+    arg0->error_exit = (void *)jerror_error_exit;
+    arg0->emit_message = (void *)jerror_emit_message;
+    arg0->output_message = (void *)jerror_output_message;
+    arg0->format_message = (void *)jerror_format_message;
+    arg0->reset_error_mgr = (void *)jerror_reset_error_mgr;
+    arg0->jpeg_message_table = (const char * const *)&k_jpeg_std_message_table;
+    arg0->trace_level = 0;
+    arg0->num_warnings = 0;
+    arg0->msg_code = 0;
+    arg0->last_jpeg_message = 0x6D;
+    arg0->addon_message_table = NULL;
+    arg0->first_addon_message = 0;
+    arg0->last_addon_message = 0;
     return arg0;
 }
 

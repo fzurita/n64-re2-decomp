@@ -28,7 +28,7 @@ typedef struct {
     u8 pad18260[4];
     s32 pad_press;
     u8 pad18268[0x1C];
-    u8 *work_heap_ptr;
+    void *work_heap_ptr;
     u8 pad18288[0x17B8];
     u8 char_slot_flags;
     u8 pad19A41[0x1B];
@@ -42,6 +42,7 @@ typedef struct {
     u8 cancel_requested;
     u8 pad2DA[0xA];
     u8 input_line_buf;
+    u8 pad2E5[0x5320 - 0x2E5];
 } PcTermWorkRodemView;
 typedef struct {
     u8 pad0[0xE];
@@ -166,7 +167,7 @@ void pc_rodem_registry_task(void) {
         case RODEM_STEP_INIT:
             g_pc_term_work_ptr = ((GameStateRodemView *)g_game_state)->work_heap_ptr;
             w = (PcTermWorkRodemView *)g_pc_term_work_ptr;
-            ((GameStateRodemView *)g_game_state)->work_heap_ptr = (u8 *)w + 0x5320;
+            ((GameStateRodemView *)g_game_state)->work_heap_ptr = w + 1;
             if (((GameStateRodemView *)g_game_state)->system_flags & 0x200) {
                 pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 0);
                 pc_term_print_stream(0, &k_str_rodem_reg_fingerprint_nl, &g_pc_rodem_stream_done_flag);

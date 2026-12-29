@@ -36,12 +36,22 @@ typedef struct {
     u8 raw3[5];
 } EspAnimPattern;
 typedef struct {
-    u8 data[0x18];
+    s32 header_word;
+    s16 width;
+    s16 height;
+    s32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 scale_x;
+    s16 scale_y;
+    s16 param_end;
 } EspScriptFrame;
 typedef struct {
     u8 pad0[2];
     u8 frame_start;
-    u8 pad1[8];
+    u8 wait_timer;
+    u8 pad1[7];
     u8 script_step;
     u8 pad2[6];
     u16 next_flags;
@@ -86,7 +96,7 @@ typedef struct {
     s8 sub_cmd;
     u8 timer;
     u8 pad3[0x15];
-    s16 status_flags;
+    u16 status_flags;
 } EspCountdownSlot;
 typedef struct {
     u8 pad0[3];
@@ -245,17 +255,17 @@ extern u32 gte_sqrt_u32(s32);
 extern void wpn_check_box_hit_enemies(s32 *, s32, Pair8 *, s32);
 extern s16 sndmgr_atan2_angle(s32, s32, s32, s32);
 
-void esp_unpack_script_frame(void *arg0, void *arg1) {
-    (*(s32 *)(arg0)) = (s32) (*(s32 *)(arg1));
-    (*(s16 *)((s8 *)(arg0) + (4))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (4))));
-    (*(s16 *)((s8 *)(arg0) + (6))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (6))));
-    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(s32 *)((s8 *)(arg1) + (8)));
-    (*(s16 *)((s8 *)(arg0) + (0xC))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0xC))));
-    (*(s16 *)((s8 *)(arg0) + (0xE))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0xE))));
-    (*(s16 *)((s8 *)(arg0) + (0x10))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0x10))));
-    (*(s16 *)((s8 *)(arg0) + (0x12))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0x12))));
-    (*(s16 *)((s8 *)(arg0) + (0x14))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0x14))));
-    (*(s16 *)((s8 *)(arg0) + (0x16))) = camutil_bswap16((*(s16 *)((s8 *)(arg1) + (0x16))));
+void esp_unpack_script_frame(EspScriptFrame *dst, EspScriptFrame *src) {
+    dst->header_word = src->header_word;
+    dst->width = camutil_bswap16(src->width);
+    dst->height = camutil_bswap16(src->height);
+    dst->accel_word = src->accel_word;
+    dst->vel_x = camutil_bswap16(src->vel_x);
+    dst->vel_y = camutil_bswap16(src->vel_y);
+    dst->vel_z = camutil_bswap16(src->vel_z);
+    dst->scale_x = camutil_bswap16(src->scale_x);
+    dst->scale_y = camutil_bswap16(src->scale_y);
+    dst->param_end = camutil_bswap16(src->param_end);
 }
 
 void esp_emit_dynamic_light(u8 arg0, u8 arg1, u8 arg2) {
@@ -274,50 +284,52 @@ void esp_cmd_nop(void) {
 }
 
 void esp_cmd_next_keyframe(void) {
-    u32 off;
+    u32 idx;
     EspAnimPattern *base;
 
     ((EspKeyframeSlot *)g_esp_cur_slot)->status_flags = ((EspKeyframeSlot *)g_esp_cur_slot)->next_flags;
     ((EspKeyframeSlot *)g_esp_cur_slot)->attr_flags |= ((EspKeyframeSlot *)g_esp_cur_slot)->next_attr;
     ((EspKeyframeSlot *)g_esp_cur_slot)->anim_idx = ((EspKeyframeSlot *)g_esp_cur_slot)->frame_start;
-    off = ((EspKeyframeSlot *)g_esp_cur_slot)->anim_idx * 8;
+    idx = ((EspKeyframeSlot *)g_esp_cur_slot)->anim_idx;
     base = ((EspKeyframeSlot *)g_esp_cur_slot)->pattern_tbl;
-    ((EspKeyframeSlot *)g_esp_cur_slot)->anim_timer = ((EspAnimPattern *)((u8 *)base + off))->duration;
+    base += idx;
+    ((EspKeyframeSlot *)g_esp_cur_slot)->anim_timer = base->duration;
     ((EspKeyframeSlot *)g_esp_cur_slot)->script_idx += ((EspKeyframeSlot *)g_esp_cur_slot)->script_step;
     esp_unpack_script_frame(g_esp_cur_slot, &((EspKeyframeSlot *)g_esp_cur_slot)->script_frames[((EspKeyframeSlot *)g_esp_cur_slot)->script_idx]);
 }
 
 void esp_cmd_next_keyframe_rand(void) {
-    u32 off;
+    u32 idx;
     EspAnimPattern *base;
     ((EspRandKeyframeSlot *)g_esp_cur_slot)->status_flags = ((EspRandKeyframeSlot *)g_esp_cur_slot)->next_flags;
     ((EspRandKeyframeSlot *)g_esp_cur_slot)->attr_flags |= ((EspRandKeyframeSlot *)g_esp_cur_slot)->next_attr;
     ((EspRandKeyframeSlot *)g_esp_cur_slot)->anim_idx = ((EspRandKeyframeSlot *)g_esp_cur_slot)->frame_start + ((s32)(actor_rand_u8() & 0xFF) % (s32)(((EspRandKeyframeSlot *)g_esp_cur_slot)->rand_range + 1));
-    off = ((EspRandKeyframeSlot *)g_esp_cur_slot)->anim_idx * 8;
+    idx = ((EspRandKeyframeSlot *)g_esp_cur_slot)->anim_idx;
     base = ((EspRandKeyframeSlot *)g_esp_cur_slot)->pattern_tbl;
-    ((EspRandKeyframeSlot *)g_esp_cur_slot)->anim_timer = ((EspAnimPattern *)((u8 *)base + off))->duration;
+    base += idx;
+    ((EspRandKeyframeSlot *)g_esp_cur_slot)->anim_timer = base->duration;
     ((EspRandKeyframeSlot *)g_esp_cur_slot)->script_idx += ((EspRandKeyframeSlot *)g_esp_cur_slot)->script_step;
     esp_unpack_script_frame(g_esp_cur_slot, &((EspRandKeyframeSlot *)g_esp_cur_slot)->script_frames[((EspRandKeyframeSlot *)g_esp_cur_slot)->script_idx]);
 }
 
 void esp_cmd_wait_then_advance(void) {
-    u8 temp_v0;
+    u8 timer;
 
-    temp_v0 = (*(u8 *)((s8 *)(g_esp_cur_slot) + (3)));
-    if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(g_esp_cur_slot) + (3))) = (u8) (temp_v0 - 1);
+    timer = ((EspKeyframeSlot *)g_esp_cur_slot)->wait_timer;
+    if (timer != 0) {
+        ((EspKeyframeSlot *)g_esp_cur_slot)->wait_timer = timer - 1;
         return;
     }
-    (*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) = (u8) ((*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) + (*(u8 *)((s8 *)(g_esp_cur_slot) + (0xB))));
-    esp_unpack_script_frame(g_esp_cur_slot, (void *)((*(s32 *)((s8 *)(g_esp_cur_slot) + (0x78))) + ((*(u8 *)((s8 *)(g_esp_cur_slot) + (0x1F))) * 0x18)));
+    ((EspKeyframeSlot *)g_esp_cur_slot)->script_idx += ((EspKeyframeSlot *)g_esp_cur_slot)->script_step;
+    esp_unpack_script_frame(g_esp_cur_slot, &((EspKeyframeSlot *)g_esp_cur_slot)->script_frames[((EspKeyframeSlot *)g_esp_cur_slot)->script_idx]);
 }
 
 void esp_cmd_wait_then_keyframe(void) {
-    u8 temp_v0;
+    u8 timer;
 
-    temp_v0 = (*(u8 *)((s8 *)(g_esp_cur_slot) + (3)));
-    if (temp_v0 != 0) {
-        (*(u8 *)((s8 *)(g_esp_cur_slot) + (3))) = (u8) (temp_v0 - 1);
+    timer = ((EspKeyframeSlot *)g_esp_cur_slot)->wait_timer;
+    if (timer != 0) {
+        ((EspKeyframeSlot *)g_esp_cur_slot)->wait_timer = timer - 1;
         return;
     }
     esp_cmd_next_keyframe();
@@ -409,7 +421,7 @@ void esp_cmd_jitter_scale_and_pos(void) {
 }
 
 void esp_cmd_grow_width_wall_kill(void) {
-    (*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) = (u16) ((*(u16 *)((s8 *)(g_esp_cur_slot) + (4))) + 0x100);
+    ((EspJitterSlot *)g_esp_cur_slot)->width += 0x100;
     esp_cmd_kill_on_wall_hit();
 }
 
@@ -489,8 +501,8 @@ void esp_cmd_trail_chain_spawn(void) {
 }
 
 void esp_cmd_activate_sprite_only(void) {
-    (*(u16 *)((s8 *)(g_esp_cur_slot) + (0x18))) = 0xA003;
-    (*(s8 *)(g_esp_cur_slot)) = 0;
+    ((EspCountdownSlot *)g_esp_cur_slot)->status_flags = 0xA003;
+    ((EspCountdownSlot *)g_esp_cur_slot)->cmd_id = 0;
 }
 
 void esp_cmd_spark_shot_beam(void) {

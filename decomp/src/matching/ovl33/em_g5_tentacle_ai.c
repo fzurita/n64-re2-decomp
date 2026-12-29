@@ -252,8 +252,18 @@ typedef struct {
 typedef struct {
     u8 pad0[0x4C];
     s32 world_x;
-    s32 world_y;
-    s32 world_z;
+    union {
+        s32 l;
+        struct {
+            s16 hi, lo;
+        } s;
+    } world_y;
+    union {
+        s32 l;
+        struct {
+            s16 hi, lo;
+        } s;
+    } world_z;
 } G5PlayerRootPart;
 typedef struct {
     u8 pad0[0x19CB4];
@@ -261,11 +271,26 @@ typedef struct {
 } G5ProbeGameState;
 typedef struct {
     u32 flags;
-    s32 routine;
+    union {
+        s32 w;
+        struct {
+            u8 main, ai, sub, step;
+        } b;
+    } state;
     u8 pad08[0x20];
     s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
+    union {
+        s32 l;
+        struct {
+            s16 hi, lo;
+        } s;
+    } pos_y;
+    union {
+        s32 l;
+        struct {
+            s16 hi, lo;
+        } s;
+    } pos_z;
     u8 pad34[0x30];
     s16 rot_x;
     s16 rot_y;
@@ -352,7 +377,15 @@ struct G5LashWork {
     s16 rot_y;
     s16 rot_z;
     u8 pad6A[0x17E];
-    u32 anim_state;
+    union {
+        u32 w;
+        struct {
+            u8 b0;
+            u8 anim_frame;
+            u8 b2;
+            u8 b3;
+        } b;
+    } anim_state;
     u8 pad1EC[6];
     s16 life;
     s16 timer;
@@ -413,7 +446,7 @@ typedef struct {
 } G5ExtendGameState;
 typedef struct {
     u8 pad[0x19CB4];
-    s32 *player_parts;
+    G5PlayerTargetPos *player_parts;
 } G5SwingGameState;
 typedef s32 (*G5TentacleAiModeFn)();
 typedef void (*G5TentacleModeBThinkFn)(void *);
@@ -525,8 +558,8 @@ void g5_tentacle_main(G5MainWork *arg0) {
     }
 }
 
-void g5_tentacle_morph_callback(void *arg0) {
-    if (*(*(s32 **)((s8 *)(arg0) + (0x234))) & 1) {
+void g5_tentacle_morph_callback(G5TentacleActionWork *arg0) {
+    if (arg0->parts->flags & 1) {
         g5_tentacle_step_morph((s32)arg0);
     }
 }
@@ -650,7 +683,7 @@ void g5_tentacle_init(G5InitWork *arg0, s32 arg1, s32 arg2) {
         ((G5InitGameState *)g_game_state)->morph_pool_ptr = g5_tentacle_init_morph(arg0, ((G5InitGameState *)g_game_state)->morph_pool_ptr);
     }
 
-    arg0->morph_cb = g5_tentacle_morph_callback;
+    arg0->morph_cb = (void (*)(void))g5_tentacle_morph_callback;
     if ((arg0->form_flags & 0xFFF) == 0) {
         sv = k_g5_tentacle_init_ofs_tbl[i];
         gte_rot_matrix_yxz(&gs->boss_work->rot_x, &mat);
@@ -671,31 +704,31 @@ void g5_tentacle_init(G5InitWork *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void g5_tentacle_ai_dispatch(void *arg0) {
-    ((G5TentacleAiModeFn) (&k_g5_tentacle_ai_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
+void g5_tentacle_ai_dispatch(G5InitWork *arg0) {
+    ((G5TentacleAiModeFn) (&k_g5_tentacle_ai_mode_tbl)[arg0->form_flags & 0x3F])();
 }
 
-void g5_tentacle_mode_a_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    k_g5_tentacle_mode_a_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    k_g5_tentacle_mode_a_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+void g5_tentacle_mode_a_dispatch(G5InitWork *arg0, s32 arg1, s32 arg2) {
+    k_g5_tentacle_mode_a_think_tbl[arg0->state.b.sub](arg0);
+    k_g5_tentacle_mode_a_exec_tbl[arg0->state.b.sub](arg0, arg1, arg2);
 }
 
-void g5_tentacle_mode_b_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    ((G5TentacleModeBThinkFn *)k_g5_tentacle_lash_frame_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    k_g5_tentacle_mode_b_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+void g5_tentacle_mode_b_dispatch(G5InitWork *arg0, s32 arg1, s32 arg2) {
+    ((G5TentacleModeBThinkFn *)k_g5_tentacle_lash_frame_tbl)[arg0->state.b.sub](arg0);
+    k_g5_tentacle_mode_b_exec_tbl[arg0->state.b.sub](arg0, arg1, arg2);
 }
 
 void g5_tentacle_idle_think_noop(void) {
 
 }
 
-void g5_tentacle_idle(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(u8 *)((s8 *)(arg0) + (0x25C))) &= 0xFD;
-        (*(s16 *)((s8 *)(arg0) + (0x1F4))) = (s16) ((actor_rand_u8() & 0x3F) + 0x3C);
-        *(*(s32 **)((s8 *)(arg0) + (0x234))) &= ~1;
+void g5_tentacle_idle(G5TentacleActionWork *arg0) {
+    if (arg0->state.b.sub == 0) {
+        arg0->anim_state = 0x3F00;
+        arg0->state.b.sub = 1U;
+        arg0->shadow_flags &= 0xFD;
+        arg0->timer = (s16) ((actor_rand_u8() & 0x3F) + 0x3C);
+        arg0->parts->flags &= ~1;
     }
 }
 
@@ -708,29 +741,29 @@ void g5_tentacle_probe_thrust(G5ProbeWork *arg0, s32 arg1, s32 arg2) {
     G5PlayerRootPart *sub;
     s32 dy, dz;
 
-    switch (*((u8 *)&arg0->routine + 2)) {
+    switch (arg0->state.b.sub) {
     case G5_PROBE_INIT:
         p = arg0->parts;
         arg0->anim_state = 0x09000000;
-        *((u8 *)&arg0->routine + 2) = 1;
+        arg0->state.b.sub = 1;
         arg0->shadow_flags &= ~2;
         p->flags |= 1;
         sub = ((G5ProbeGameState *)g_game_state)->player_parts;
-        dy = sub->world_y - arg0->pos_y;
-        dz = sub->world_z - arg0->pos_z;
+        dy = sub->world_y.l - arg0->pos_y.l;
+        dz = sub->world_z.l - arg0->pos_z.l;
         arg0->rot_z = gte_ratan((gte_sqrt_u32((dy * dy) + (dz * dz)) << 12) / (sub->world_x - arg0->pos_x));
         sub = ((G5ProbeGameState *)g_game_state)->player_parts;
         arg0->rot_x = actor_atan2_xz(
-            *((s16 *)&arg0->pos_y + 1),
-            (s16)(-*((s16 *)&arg0->pos_z + 1)),
-            *((s16 *)&sub->world_y + 1),
-            (s16)(-*((s16 *)&sub->world_z + 1))
+            arg0->pos_y.s.lo,
+            (s16)(-arg0->pos_z.s.lo),
+            sub->world_y.s.lo,
+            (s16)(-sub->world_z.s.lo)
         );
     case G5_PROBE_EXTEND_START:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         p->scale_x += 0x100;
         if (p->scale_x > 0x800) {
-            *((u8 *)&arg0->routine + 2) = 2;
+            arg0->state.b.sub = 2;
             arg0->anim_state = 0xF00;
         }
         break;
@@ -739,13 +772,13 @@ void g5_tentacle_probe_thrust(G5ProbeWork *arg0, s32 arg1, s32 arg2) {
         p->scale_x += 0x100;
         if (p->scale_x > 0x1000) {
             p->scale_x = 0x1000;
-            *((u8 *)&arg0->routine + 2) = 3;
+            arg0->state.b.sub = 3;
             arg0->timer = (actor_rand_u8() & 0xF) + 0xA;
         }
         break;
     case G5_PROBE_HOLD:
         if (--arg0->timer == -1) {
-            *((u8 *)&arg0->routine + 2) = 4;
+            arg0->state.b.sub = 4;
             arg0->anim_state = 0xF00;
         }
         break;
@@ -754,7 +787,7 @@ void g5_tentacle_probe_thrust(G5ProbeWork *arg0, s32 arg1, s32 arg2) {
         p->scale_x -= 0x200;
         if (p->scale_x < 0) {
             p->scale_x = 0;
-            arg0->routine = 0x01000000;
+            arg0->state.w = 0x01000000;
         }
         break;
     }
@@ -926,7 +959,7 @@ void g5_tentacle_lash_attack(G5LashWork *arg0, s32 arg1, s32 arg2) {
     switch (arg0->state.b.phase) {
     case G5_LASH_INIT:
         p = arg0->parts;
-        arg0->anim_state = 0;
+        arg0->anim_state.w = 0;
         arg0->shadow_flags &= ~2;
         arg0->state.b.phase = 1;
         p->flags |= 1;
@@ -941,7 +974,7 @@ void g5_tentacle_lash_attack(G5LashWork *arg0, s32 arg1, s32 arg2) {
         if (p->scale_x > 0xC00) {
             arg0->state.b.phase = 2;
             arg0->lash_variant = actor_rand_u8() & 1;
-            arg0->anim_state = ((arg0->lash_variant + 7) << 24) + 0x1F00;
+            arg0->anim_state.w = ((arg0->lash_variant + 7) << 24) + 0x1F00;
         }
         if (p->scale_x >= 0x7E9) {
             arg0->rot_z += 0x20;
@@ -958,22 +991,22 @@ void g5_tentacle_lash_attack(G5LashWork *arg0, s32 arg1, s32 arg2) {
             arg0->state.b.phase = 3;
             arg0->timer = (actor_rand_u8() & 0xF) + 10;
         }
-        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][0] < *((u8 *)arg0 + 0x1E9) &&
-            *((u8 *)arg0 + 0x1E9) < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][1]) {
+        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][0] < arg0->anim_state.b.anim_frame &&
+            arg0->anim_state.b.anim_frame < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][1]) {
             arg0->rot_z += 8;
         }
         break;
     case G5_LASH_ACTIVE:
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             arg0->state.b.phase = 4;
-            arg0->anim_state = 0x1F00;
+            arg0->anim_state.w = 0x1F00;
         }
-        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][0] < *((u8 *)arg0 + 0x1E9) &&
-            *((u8 *)arg0 + 0x1E9) < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][1]) {
+        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][0] < arg0->anim_state.b.anim_frame &&
+            arg0->anim_state.b.anim_frame < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][1]) {
             arg0->rot_z += 8;
         }
-        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][2] < *((u8 *)arg0 + 0x1E9) &&
-            *((u8 *)arg0 + 0x1E9) < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][3]) {
+        if (k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][2] < arg0->anim_state.b.anim_frame &&
+            arg0->anim_state.b.anim_frame < k_g5_tentacle_lash_frame_tbl[arg0->lash_variant][3]) {
             arg0->rot_z += 4;
             if ((arg0->ai_flags & 4) && ((G5LashGameState *)g_game_state)->player_grab_flags == 0 && ((G5LashGameState *)g_game_state)->boss_work->life >= 0) {
                 if (pl_apply_damage(15, 0) == 2) {
@@ -1078,25 +1111,24 @@ void g5_tentacle_retract_think_noop(void) {
 
 }
 
-void g5_tentacle_retract(void *arg0, s32 arg1, s32 arg2) {
+void g5_tentacle_retract(G5TentacleActionWork *arg0, s32 arg1, s32 arg2) {
     u16 temp_v0;
     u8 temp_v1;
-    void *temp_s0;
+    G5TentaclePart *temp_s0;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
-    switch (temp_v1) {                              
+    temp_v1 = arg0->state.b.sub;
+    temp_s0 = arg0->parts;
+    switch (temp_v1) {
     case G5_RETRACT_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x1F00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        
+        arg0->anim_state = 0x1F00;
+        arg0->state.b.sub = 1U;
     case G5_RETRACT_SHRINK:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
-        temp_v0 = (*(u16 *)((s8 *)(temp_s0) + (0x124))) - 0x40;
-        (*(u16 *)((s8 *)(temp_s0) + (0x124))) = temp_v0;
+        temp_v0 = temp_s0->scale_x - 0x40;
+        temp_s0->scale_x = temp_v0;
         if ((s16)temp_v0 < 0) {
-            (*(u16 *)((s8 *)(temp_s0) + (0x124))) = 0U;
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+            temp_s0->scale_x = 0U;
+            arg0->state.w = 0x01000000;
         }
         return;
     }
@@ -1106,18 +1138,18 @@ void g5_tentacle_swing_think_noop(void) {
 
 }
 
-void g5_tentacle_swing_track(void *arg0, s32 arg1, s32 arg2) {
+void g5_tentacle_swing_track(G5TentacleActionWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->state.b.sub;
     switch (temp_v1) {
     case G5_SWING_INIT:
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x07001F00;
+        arg0->state.b.sub = 1U;
+        arg0->anim_state = 0x07001F00;
     case G5_SWING_TRACK:
-        g5_tentacle_turn_pitch(arg0, (*(s32 *)((s8 *)(((G5SwingGameState *)g_game_state)->player_parts) + (0x50))) - 0x1F4, (*(s32 *)((s8 *)(((G5SwingGameState *)g_game_state)->player_parts) + (0x54))), 0x40);
+        g5_tentacle_turn_pitch(arg0, ((G5SwingGameState *)g_game_state)->player_parts->world_y - 0x1F4, ((G5SwingGameState *)g_game_state)->player_parts->world_z, 0x40);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
-            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01040000;
+            arg0->state.w = 0x01040000;
         }
         break;
     }

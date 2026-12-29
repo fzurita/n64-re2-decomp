@@ -542,7 +542,12 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } GameOverRippleVec;
 typedef struct {
-    u8 pad0[0x34];
+    u8 alpha;
+    u8 pad01[3];
+    u8 xy0[0xC];
+    u8 xy1[0xC];
+    u8 xy2[0xC];
+    u8 xy3[0xC];
 } GameOverRippleQuad;
 typedef struct {
     u16 phase;
@@ -1307,7 +1312,7 @@ void gameover_blood_phase_appear(void) {
         for (i = 0; i < 16; i++) {
             for (j = 0; j < 16; j++) {
                 v0 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i];
-                v1 = *(GameOverAppearVec *)((u8 *)&(*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i] + 136);
+                v1 = (&(*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i])[17];
                 v2 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i + 1];
                 v3 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j + 1))[i + 1];
                 gte_rot_trans_pers3(&v0, &v1, &v2);
@@ -1387,7 +1392,7 @@ void gameover_blood_phase_ripple(void) {
     GameOverRippleVec sp20;
     GameOverRippleVec sp28;
     s16 x, y;
-    u8 *p;
+    GameOverRippleQuad *p;
     s32 c;
     u8 out_c;
 
@@ -1406,7 +1411,7 @@ void gameover_blood_phase_ripple(void) {
             ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][x].vy += s;
         }
     }
-    p = (u8 *)g_gameover_blood_mesh_ptr + 8;
+    p = ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->polys;
     for (x = 0; x < 16; x++) {
         for (y = 0; y < 16; y++) {
             s32 v;
@@ -1415,26 +1420,27 @@ void gameover_blood_phase_ripple(void) {
             sp20 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][1])[x];
             sp28 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][18])[x];
             gte_rot_trans_pers3(&sp10, &sp18, &sp20);
-            gte_read_sxy3_packed(p + 4, p + 0x10, p + 0x1C);
+            gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
             gte_rot_trans_pers(&sp28);
-            gte_read_sxy_packed(p + 0x28);
-            c = *p;
+            gte_read_sxy_packed(p->xy3);
+            c = p->alpha;
             v = c - ((255 - ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->heights[y][x]) >> 5);
             if (v < 40) { out_c = 40; } else { out_c = v; }
-            *p = out_c;
+            p->alpha = out_c;
             g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
-            p += 0x34;
+            p++;
         }
     }
     if (((u32)p << 1) & 1U) {
-        if (p[0] & 1) {
-            s32 t1 = p[0];
-            s32 t2 = p[1];
-            out_c = p[2];
-            p[4] = (u8)((t1 ^ t2) + out_c);
+        u8 *raw = (u8 *)p;
+        if (raw[0] & 1) {
+            s32 t1 = raw[0];
+            s32 t2 = raw[1];
+            out_c = raw[2];
+            raw[4] = (u8)((t1 ^ t2) + out_c);
         } else {
-            c = p[1];
-            p[5] = (u8)c;
+            c = raw[1];
+            raw[5] = (u8)c;
         }
     }
     ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt++;
@@ -1446,14 +1452,14 @@ void gameover_blood_phase_ripple(void) {
 
 void gameover_blood_phase_hold(void) {
     u16 temp_v0;
-    void *temp_v1;
+    GameOverBloodMeshHdr *temp_v1;
 
-    temp_v1 = g_gameover_blood_mesh_ptr;
-    temp_v0 = (*(u16 *)((s8 *)(temp_v1) + (2))) + 1;
-    (*(u16 *)((s8 *)(temp_v1) + (2))) = temp_v0;
+    temp_v1 = (GameOverBloodMeshHdr *)g_gameover_blood_mesh_ptr;
+    temp_v0 = temp_v1->frame_cnt + 1;
+    temp_v1->frame_cnt = temp_v0;
     if ((s16) temp_v0 >= 0xB5) {
-        (*(u16 *)((s8 *)(temp_v1) + (2))) = 0U;
-        (*(s16 *)(temp_v1)) = 0;
+        temp_v1->frame_cnt = 0U;
+        temp_v1->phase = 0;
     }
 }
 
@@ -1475,7 +1481,7 @@ void gameover_draw_blood_splatters(void) {
             for (i = 0; i < 16; i++) {
                 for (j = 0; j < 16; j += 2) {
                     v0 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i];
-                    v1 = *(GameOverSplatterVec *)((u8 *)&(*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i] + 272);
+                    v1 = (&(*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i])[34];
                     v2 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i + 1];
                     v3 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j + 2))[i + 1];
 

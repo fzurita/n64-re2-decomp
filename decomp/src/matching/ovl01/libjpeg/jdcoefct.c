@@ -27,26 +27,25 @@ typedef struct {
 } my_coef_controller;
 typedef my_coef_controller * my_coef_ptr;
 
-extern s32 decompress_data();
+extern boolean decompress_data(j_decompress_ptr cinfo, JSAMPIMAGE output_buf);
 METHODDEF void
 start_pass_coef (j_decompress_ptr cinfo, J_BUF_MODE pass_mode);
 
-void jdcoefct_start_pass(void *arg0, s32 arg1) {
-    void *temp_s0;
+void jdcoefct_start_pass(j_decompress_ptr cinfo, J_BUF_MODE pass_mode) {
+    my_coef_ptr coef = (my_coef_ptr) cinfo->coef;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x16C)));
-    (*(s32 *)((s8 *)(temp_s0) + (8))) = 0;
-    (*(s32 *)((s8 *)(temp_s0) + (0xC))) = 0;
-    if (arg1 == 0) {
-        if ((*(s32 *)((s8 *)(temp_s0) + (0x38))) != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
-            (*(s32 (**)())((*(s32 **)(arg0))))();
+    coef->MCU_col_num = 0;
+    coef->MCU_row_num = 0;
+    if (pass_mode == JBUF_PASS_THRU) {
+        if (coef->whole_image[0] != NULL) {
+            cinfo->err->msg_code = 4;
+            (*cinfo->err->error_exit)((j_common_ptr) cinfo);
         }
-        (*(s32 **)((s8 *)(temp_s0) + (4))) = &decompress_data;
+        coef->pub.decompress_data = decompress_data;
         return;
     }
-    (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
-    (*(s32 (**)())((*(s32 **)(arg0))))();
+    cinfo->err->msg_code = 4;
+    (*cinfo->err->error_exit)((j_common_ptr) cinfo);
 }
 
 #define JPEG_INTERNALS

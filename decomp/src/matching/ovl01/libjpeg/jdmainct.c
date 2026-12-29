@@ -223,28 +223,27 @@ set_bottom_pointers (j_decompress_ptr cinfo)
   }
 }
 
-void jdmainct_start_pass(void *arg0, s32 arg1) {
-    void *temp_s0;
+void jdmainct_start_pass(j_decompress_ptr cinfo, J_BUF_MODE pass_mode) {
+    my_main_ptr main = (my_main_ptr) cinfo->main;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x168)));
-    (*(s32 *)((s8 *)(temp_s0) + (8))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x60)));
-    if (arg1 == 0) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
-            if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (8))) != 0) {
-                (*(s32 **)((s8 *)(temp_s0) + (4))) = &jdmainct_process_data_context;
-                make_funny_pointers((j_decompress_ptr)arg0);
-                (*(s32 *)((s8 *)(temp_s0) + (0x44))) = 0;
-                (*(s32 *)((s8 *)(temp_s0) + (0x48))) = 0;
-                (*(s32 *)((s8 *)(temp_s0) + (0x50))) = 0;
+    main->pub.num_chunks = cinfo->output_height;
+    if (pass_mode == JBUF_PASS_THRU) {
+        if (!cinfo->raw_data_out) {
+            if (cinfo->upsample->need_context_rows) {
+                main->pub.process_data = (void (*)(j_decompress_ptr, JSAMPARRAY, JDIMENSION *, JDIMENSION))jdmainct_process_data_context;
+                make_funny_pointers(cinfo);
+                main->whichptr = 0;
+                main->context_state = CTX_PREPARE_FOR_IMCU;
+                main->iMCU_row_ctr = 0;
             } else {
-                (*(s32 **)((s8 *)(temp_s0) + (4))) = &process_data_simple_main;
+                main->pub.process_data = process_data_simple_main;
             }
-            (*(s32 *)((s8 *)(temp_s0) + (0x34))) = 0;
-            (*(s32 *)((s8 *)(temp_s0) + (0x38))) = 0;
+            main->buffer_full = FALSE;
+            main->rowgroup_ctr = 0;
         }
     } else {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 4;
-        (*(s32 (**)())((*(s32 **)(arg0))))();
+        cinfo->err->msg_code = 4;
+        (*cinfo->err->error_exit)((j_common_ptr) cinfo);
     }
 }
 

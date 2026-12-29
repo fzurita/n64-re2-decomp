@@ -288,51 +288,50 @@ prepare_range_limit_table (j_decompress_ptr cinfo)
 	  cinfo->sample_range_limit, CENTERJSAMPLE * SIZEOF(JSAMPLE));
 }
 
-void jdmaster_selection(void *arg0) {
-    void *temp_s1;
+void jdmaster_selection(j_decompress_ptr cinfo) {
+    my_master_ptr master = (my_master_ptr)cinfo->master;
 
-    temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x164)));
-    jpeg_calc_output_dimensions((j_decompress_ptr)arg0);
-    prepare_range_limit_table(arg0);
-    (*(s32 *)((s8 *)(temp_s1) + (0xC))) = 0;
-    (*(s32 *)((s8 *)(temp_s1) + (0x18))) = 0;
-    (*(s32 *)((s8 *)(temp_s1) + (0x20))) = 0;
-    if ((*(s32 *)((s8 *)(arg0) + (0x118))) == (*(s32 *)((s8 *)(arg0) + (0x20)))) {
-        (*(s32 *)((s8 *)(temp_s1) + (0x14))) = 0;
-        (*(s32 *)((s8 *)(temp_s1) + (0x1C))) = 1;
+    jpeg_calc_output_dimensions(cinfo);
+    prepare_range_limit_table(cinfo);
+    master->pub.eoi_processed = FALSE;
+    master->pass_number = 0;
+    master->need_post_pass = FALSE;
+    if (cinfo->comps_in_scan == cinfo->num_components) {
+        master->pass_type = main_pass;
+        master->total_passes = 1;
     } else {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        cinfo->err->msg_code = 0x28;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    (*(s32 *)((s8 *)(temp_s1) + (0x10))) = use_merged_upsample(arg0);
-    if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x40))) != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x27;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    master->using_merged_upsample = use_merged_upsample(cinfo);
+    if (cinfo->quantize_colors) {
+        if (cinfo->raw_data_out) {
+            cinfo->err->msg_code = 0x27;
+            (*cinfo->err->error_exit)((j_common_ptr)cinfo);
         }
-        (*(s32 *)((s8 *)(arg0) + (0x48))) = 0;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        cinfo->two_pass_quantize = FALSE;
+        cinfo->err->msg_code = 0x28;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
-        if ((*(s32 *)((s8 *)(temp_s1) + (0x10))) != 0) {
-            jinit_merged_upsampler(arg0);
+    if (!cinfo->raw_data_out) {
+        if (master->using_merged_upsample) {
+            jinit_merged_upsampler(cinfo);
         } else {
-            jdcolor_init_deconverter(arg0);
-            jdsample_init_upsampler(arg0);
+            jdcolor_init_deconverter(cinfo);
+            jdsample_init_upsampler(cinfo);
         }
-        jinit_d_post_controller(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x20))));
+        jinit_d_post_controller(cinfo, master->need_post_pass);
     }
-    jddctmgr_init_inverse_dct(arg0);
-    if ((*(s32 *)((s8 *)(arg0) + (0xE4))) != 0) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 1;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    jddctmgr_init_inverse_dct(cinfo);
+    if (cinfo->arith_code) {
+        cinfo->err->msg_code = 1;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     } else {
-        jinit_huff_decoder(arg0);
+        jinit_huff_decoder(cinfo);
     }
-    jinit_d_coef_controller(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x14))) == 1);
-    jinit_d_main_controller(arg0, 0);
-    (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x18)))(arg0);
+    jinit_d_coef_controller(cinfo, master->pass_type == preread_pass);
+    jinit_d_main_controller(cinfo, FALSE);
+    (*cinfo->mem->realize_virt_arrays)((j_common_ptr)cinfo);
 }
 
 GLOBAL void
@@ -407,22 +406,19 @@ prepare_for_pass (j_decompress_ptr cinfo)
   }
 }
 
-void jdmaster_finish_pass(void *arg0) {
-    s32 temp_v1;
-    void *temp_s0;
+void jdmaster_finish_pass(j_decompress_ptr cinfo) {
+    my_master_ptr master = (my_master_ptr)cinfo->master;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x164)));
-    temp_v1 = (*(s32 *)((s8 *)(temp_s0) + (0x14)));
-    if ((temp_v1 == 0) || (temp_v1 == 2)) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-            (*(s32 (**)())((s8 *)((*(s32 **)((s8 *)(arg0) + (0x188)))) + (8)))();
+    if (master->pass_type == main_pass || master->pass_type == output_pass) {
+        if (cinfo->quantize_colors) {
+            (*cinfo->cquantize->finish_pass)(cinfo);
         }
-        (*(s32 *)((s8 *)(temp_s0) + (0x14))) = 3;
-        (*(s32 *)((s8 *)(temp_s0) + (0x18))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (0x18))) + 1);
+        master->pass_type = post_pass;
+        master->pass_number++;
         return;
     }
-    (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-    (*(s32 (**)())((*(s32 **)(arg0))))();
+    cinfo->err->msg_code = 0x28;
+    (*cinfo->err->error_exit)((j_common_ptr)cinfo);
 }
 
 GLOBAL void

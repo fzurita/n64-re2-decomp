@@ -189,7 +189,12 @@ typedef struct {
 typedef struct EnemyWork EnemyWork;
 struct EnemyWork {
     u32 be_flg;
-    u32 routine_word;
+    union {
+        u32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } routine;
     u8 pad08[0x20];
     s32 pos_x;
     s32 pos_y;
@@ -213,6 +218,14 @@ struct EnemyWork {
     u8 pad2BA[0xC];
     s8 attack_cooldown;
 };
+typedef struct {
+    u8 pad0[6];
+    u8 routine_2;
+    u8 pad7[0x23];
+    s16 pos_x_lo;
+    u8 pad2C[6];
+    s16 pos_z_lo;
+} TyrantVictoryWork;
 typedef struct {
     u8 pad0[0x18538];
     u8 walk_enable_flg;
@@ -255,7 +268,12 @@ typedef struct {
 } TyrantAlignWork;
 typedef struct {
     u8 pad0[4];
-    s32 routine_word;
+    union {
+        s32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } routine;
     u8 pad8[0x1A2];
     u16 attr_flags;
     u8 pad1AC[0x3C];
@@ -268,6 +286,23 @@ typedef struct {
     u8 pad272[0x60];
     s8 intro_flag;
 } TyrantIntroWork;
+typedef struct {
+    u8 pad0[4];
+    union {
+        s32 w;
+        struct {
+            u8 routine_0, routine_1, routine_2, routine_3;
+        } b;
+    } routine;
+    u8 pad08[0x1EC];
+    s16 flinch_variant;
+    u8 pad1F6[0x78];
+    u8 react_type;
+    u8 pad26F[0x29];
+    s32 saved_routine;
+    u8 pad29C[0x1F];
+    u8 last_weapon_id;
+} TyrantDamageDispatchWork;
 typedef struct {
     u8 pad0[0x26C];
     u16 hit_flags;
@@ -426,10 +461,22 @@ struct TyrantKnockbackFrontWork {
     u8 pad25D[0x12];
     u8 invuln_flags;
 };
-typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad7[0x1D9];
+typedef struct TyrantKnockbackBackWork TyrantKnockbackBackWork;
+struct TyrantKnockbackBackWork {
+    u8 pad00[4];
+    union {
+        s32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } routine;
+    u8 pad08[0x20];
+    s32 pos[3];
+    u8 pad34[0x32];
+    u16 rot_y;
+    u8 pad68[0x13C];
+    s32 stand_anim_a;
+    u8 pad1A8[0x38];
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
@@ -439,11 +486,18 @@ typedef struct {
     s16 decel_timer;
     u8 pad1F8[0xE];
     s8 turn_active;
-    u8 pad207[0x55];
+    u8 pad207[0x11];
+    s32 stand_anim_b;
+    u8 pad21C[8];
+    s32 anim_bank_a;
+    s32 anim_bank_b;
+    u8 pad22C[0x24];
+    TyrantKnockbackBackWork *attacker;
+    u8 pad254[8];
     u8 move_flags;
     u8 pad25D[0x12];
     u8 invuln_flags;
-} TyrantKnockbackBackWork;
+};
 
 typedef s32 (*SuperTyrantDamageReactFn)(s32, s32, s32);
 typedef s32 (*SuperTyrantDispatchFn)();
@@ -642,13 +696,13 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
     EnemyWork *pl = (EnemyWork *)g_player_actor;
     s32 dx, dz;
 
-    switch (*((u8 *)arg0 + 6)) {
+    switch (arg0->routine.b.b2) {
     case ST_IMPALE_INIT:
         arg0->action_timer = 0;
         camutil_rotate_vec_y(arg0->rot_y, &sp18, &sp18);
         g_super_tyrant_impale_target_pos.x = arg0->pos_x + sp18.x;
         g_super_tyrant_impale_target_pos.z = arg0->pos_z + sp18.z;
-        *((u8 *)arg0 + 6) += 1;
+        arg0->routine.b.b2 += 1;
     case ST_IMPALE_LUNGE:
         if (super_tyrant_check_claw_hit(arg0, 0xA, 6, 0xA, 0xC8, pl->body_radius) != 0) {
             super_tyrant_stagger_player(arg0);
@@ -660,7 +714,7 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
             }
         }
         if (arg0->anim_frame == 0xF && !(arg0->ai_flags & 8)) {
-            arg0->routine_word = 0x01010000;
+            arg0->routine.w = 0x01010000;
             arg0->attack_cooldown = 0x1E;
         }
         em_util_step_anim_move_xz(arg0, 9, 3, 0);
@@ -673,7 +727,7 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
         gte_sqrt_u32(dx * dx + dz * dz);
         if (arg0->anim_frame == 0x29 && (arg0->ai_flags & 8)) {
             arg0->anim_frame = 0xA;
-            *((u8 *)arg0 + 6) += 1;
+            arg0->routine.b.b2 += 1;
         }
         break;
     case ST_IMPALE_LIFT_SKEWER:
@@ -687,7 +741,7 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
             pl->rot_y = arg0->rot_y + 0x800;
             pl->anim_bank_a = arg0->anim_bank_a;
             pl->anim_bank_b = arg0->anim_bank_b;
-            pl->routine_word = 0x05000000;
+            pl->routine.w = 0x05000000;
             actor_sync_grapple_origin(pl, arg1, arg2, 0);
             super_tyrant_set_part_tint(arg0, 8, 0xD0, 0x50, 0x50);
             super_tyrant_set_part_tint(arg0, 9, 0xD0, 0x50, 0x50);
@@ -697,9 +751,9 @@ void super_tyrant_impale_exec(EnemyWork *arg0, s32 arg1, s32 arg2) {
         arg0->anim_id = 3;
         if (em_util_step_anim_primary(arg0, 3, 3, 0) != 0) {
             if (arg0->ai_flags & 8) {
-                arg0->routine_word = 0x01060000;
+                arg0->routine.w = 0x01060000;
             } else {
-                arg0->routine_word = 0x01010000;
+                arg0->routine.w = 0x01010000;
             }
         }
         if (arg0->anim_frame >= 0xCU) {
@@ -715,11 +769,11 @@ void super_tyrant_victory_walk_think(void) {
 
 }
 
-void super_tyrant_victory_walk_exec(s32 arg0) {
+void super_tyrant_victory_walk_exec(TyrantVictoryWork *arg0) {
     s32 var_v0;
 
-    var_v0 = actor_atan2_xz((s32) ((TyrantVictoryGameState *)g_game_state)->player_pos_x_lo, (s32) ((TyrantVictoryGameState *)g_game_state)->player_pos_z_lo, (s32) (*(s16 *)((s8 *)(arg0) + (0x2A))), (s32) (*(s16 *)((s8 *)(arg0) + (0x32))));
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+    var_v0 = actor_atan2_xz((s32) ((TyrantVictoryGameState *)g_game_state)->player_pos_x_lo, (s32) ((TyrantVictoryGameState *)g_game_state)->player_pos_z_lo, (s32) arg0->pos_x_lo, (s32) arg0->pos_z_lo);
+    if (arg0->routine_2 == 0) {
         if (((TyrantVictoryGameState *)g_game_state)->walk_enable_flg != 0) {
             em_util_step_anim_move_xz((void *)arg0, 1, 3, 0);
         }
@@ -773,19 +827,19 @@ void super_tyrant_intro_think(void) {
 }
 
 void super_tyrant_intro_exec(TyrantIntroWork *arg0) {
-    switch (*((u8 *)arg0 + 6)) {
+    switch (arg0->routine.b.b2) {
     case ST_INTRO_INIT:
         arg0->anim_frame = 0;
         arg0->attr_flags |= 0x4000;
         em_util_step_anim_move_xz(arg0, 10, 0, 0);
         arg0->action_timer = 0;
-        *((u8 *)arg0 + 6) += 1;
+        arg0->routine.b.b2 += 1;
     case ST_INTRO_WAIT_START:
         if (arg0->phase_step == 1) {
             arg0->anim_frame = 1;
             arg0->intro_flag = 1;
             arg0->attr_flags &= 0xBFFF;
-            *((u8 *)arg0 + 6) += 1;
+            arg0->routine.b.b2 += 1;
         }
         return;
     case ST_INTRO_RISE_PART1:
@@ -795,16 +849,16 @@ void super_tyrant_intro_exec(TyrantIntroWork *arg0) {
             return;
         }
         if (arg0->phase_step == 2) {
-            *((u8 *)arg0 + 6) += 1;
+            arg0->routine.b.b2 += 1;
         }
         return;
     case ST_INTRO_RISE_PART2:
         arg0->anim_id = 10;
-        *((u8 *)arg0 + 6) += em_util_step_anim_move_xz(arg0, 10, 0, 0);
+        arg0->routine.b.b2 += em_util_step_anim_move_xz(arg0, 10, 0, 0);
         break;
     case ST_INTRO_PAUSE:
         if (++arg0->action_timer >= 6) {
-            *((u8 *)arg0 + 6) += 1;
+            arg0->routine.b.b2 += 1;
         }
         break;
     case ST_INTRO_IDLE_WAIT:
@@ -814,7 +868,7 @@ void super_tyrant_intro_exec(TyrantIntroWork *arg0) {
         return;
     }
     if (arg0->phase_step == 3) {
-        arg0->routine_word = 0x01010000;
+        arg0->routine.w = 0x01010000;
     }
 }
 
@@ -915,52 +969,52 @@ void super_tyrant_select_damage_react(TyrantDamageWork *arg0) {
     }
 }
 
-s32 super_tyrant_damage(s32 arg0, s32 arg1, s32 arg2) {
+s32 super_tyrant_damage(TyrantDamageDispatchWork *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
 
-    temp_v0 = (*(u8 *)((s8 *)(arg0) + (5)));
+    temp_v0 = arg0->routine.b.routine_1;
     if (temp_v0 != 0xFF) {
-        (*(u8 *)((s8 *)(arg0) + (0x2BB))) = temp_v0;
-        (*(u8 *)((s8 *)(arg0) + (5))) = 0xFFU;
+        arg0->last_weapon_id = temp_v0;
+        arg0->routine.b.routine_1 = 0xFFU;
         super_tyrant_select_damage_react((TyrantDamageWork *)arg0);
     }
-    return k_super_tyrant_damage_react_tbl[(*(u8 *)((s8 *)(arg0) + (0x26E)))](arg0, arg1, arg2);
+    return k_super_tyrant_damage_react_tbl[arg0->react_type]((s32)arg0, arg1, arg2);
 }
 
-void super_tyrant_damage_ignore(void *arg0) {
-    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x298)));
-    if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
-        k_super_tyrant_move_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void super_tyrant_damage_ignore(TyrantDamageDispatchWork *arg0) {
+    arg0->routine.w = arg0->saved_routine;
+    if (arg0->routine.b.routine_0 == 1) {
+        k_super_tyrant_move_exec_tbl[arg0->routine.b.routine_1]();
         return;
     }
-    (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+    arg0->routine.w = 0x01010000;
 }
 
-void super_tyrant_damage_flinch_light(void *arg0) {
-    switch (*(u8 *)((u8 *)arg0 + 7)) {
+void super_tyrant_damage_flinch_light(TyrantDamageDispatchWork *arg0) {
+    switch (arg0->routine.b.routine_3) {
     case ST_LIGHT_FLINCH_INIT:
-        *(u8 *)((u8 *)arg0 + 7) = 1;
-        *(s16 *)((u8 *)arg0 + 0x1F4) = actor_rand_u8() & 1;
+        arg0->routine.b.routine_3 = 1;
+        arg0->flinch_variant = actor_rand_u8() & 1;
     case ST_LIGHT_FLINCH_ANIM:
-        *(u8 *)((u8 *)arg0 + 7) += em_util_step_anim_move_xz(arg0, *(s16 *)((u8 *)arg0 + 0x1F4) + 6, 3, 0);
+        arg0->routine.b.routine_3 += em_util_step_anim_move_xz(arg0, arg0->flinch_variant + 6, 3, 0);
         actor_turn_toward_xz(arg0, ((TyrantFlinchGameState *)g_game_state)->player_pos_x, ((TyrantFlinchGameState *)g_game_state)->player_pos_z, 8);
         break;
     case ST_LIGHT_FLINCH_DONE:
-        *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
+        arg0->routine.w = 0x01010000;
         break;
     }
 }
 
-void super_tyrant_damage_flinch_heavy(void *arg0) {
+void super_tyrant_damage_flinch_heavy(TyrantDamageDispatchWork *arg0) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
-    switch (temp_v1) {                              
+    temp_v1 = arg0->routine.b.routine_3;
+    switch (temp_v1) {
     case ST_HEAVY_FLINCH_ANIM:
-        (*(u8 *)((s8 *)(arg0) + (7))) = (u8) ((*(u8 *)((s8 *)(arg0) + (7))) + em_util_step_anim_move_xz(arg0, 5, 0xF, 0));
+        arg0->routine.b.routine_3 = (u8) (arg0->routine.b.routine_3 + em_util_step_anim_move_xz(arg0, 5, 0xF, 0));
         return;
     case ST_HEAVY_FLINCH_DONE:
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+        arg0->routine.w = 0x01010000;
         return;
     }
 }
@@ -1191,8 +1245,8 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *arg0, s32 arg1, s32 arg2
     }
 }
 
-void super_tyrant_player_grab_update(void *arg0) {
-    k_super_tyrant_pl_grab_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
+void super_tyrant_player_grab_update(TyrantDamageDispatchWork *arg0) {
+    k_super_tyrant_pl_grab_tbl[arg0->routine.b.routine_1]();
 }
 
 void super_tyrant_player_impaled(TyrantPlayerImpaledWork *arg0, s32 arg1, s32 arg2) {
@@ -1363,12 +1417,12 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *arg0) {
     s32 r;
     u16 temp_s2;
 
-    temp_s2 = *(u16 *)((u8 *)(*(void **)((u8 *)arg0 + 0x250)) + 0x66);
-    switch (arg0->routine_2) {
+    temp_s2 = arg0->attacker->rot_y;
+    switch (arg0->routine.b.b2) {
     case ST_PL_KBB_INIT:
-        sndmgr_queue_sfx_3d(0x04020001, (u8 *)arg0 + 0x28);
+        sndmgr_queue_sfx_3d(0x04020001, arg0->pos);
         arg0->anim_state = 0x06000300;
-        arg0->routine_2 = 1;
+        arg0->routine.b.b2 = 1;
         arg0->decel_timer = 0xA;
         arg0->vel_x = 0x12C;
         arg0->vel_z = 0;
@@ -1377,7 +1431,7 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *arg0) {
         arg0->turn_active = 1;
     case ST_PL_KBB_LAUNCH:
         super_tyrant_apply_knockback_vel(arg0, (s16)temp_s2);
-        arg0->routine_2 += skelanim_step_euler_keyframe(arg0, *(s32 *)((u8 *)arg0 + 0x224), *(s32 *)((u8 *)arg0 + 0x228), 0x400);
+        arg0->routine.b.b2 += skelanim_step_euler_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0x400);
         if (--arg0->decel_timer > 0) {
             arg0->vel_x -= 0xF;
         } else {
@@ -1391,19 +1445,19 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *arg0) {
         arg0->anim_state = 0x02000300;
         arg0->turn_active = 0;
         arg0->invuln_flags = 0;
-        arg0->routine_2 += 1;
+        arg0->routine.b.b2 += 1;
     case ST_PL_KBB_GETUP_ANIM:
-        r = skelanim_step_euler_keyframe(arg0, *(s32 *)((u8 *)arg0 + 0x224), *(s32 *)((u8 *)arg0 + 0x228), 0x400);
-        r += skelanim_step_euler_keyframe(arg0, *(s32 *)((u8 *)arg0 + 0x224), *(s32 *)((u8 *)arg0 + 0x228), 0x400);
+        r = skelanim_step_euler_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0x400);
+        r += skelanim_step_euler_keyframe(arg0, arg0->anim_bank_a, arg0->anim_bank_b, 0x400);
         if (r != 0) {
             arg0->anim_state = 0x06000300;
-            arg0->routine_2 += 1;
+            arg0->routine.b.b2 += 1;
         }
         break;
     case ST_PL_KBB_STAND_BLEND:
-        if (skelanim_step_euler_keyframe(arg0, *(s32 *)((u8 *)arg0 + 0x1A4), *(s32 *)((u8 *)arg0 + 0x218), 0x10400) != 0 ||
-            skelanim_step_euler_keyframe(arg0, *(s32 *)((u8 *)arg0 + 0x1A4), *(s32 *)((u8 *)arg0 + 0x218), 0x10400) != 0) {
-            *(s32 *)((u8 *)arg0 + 4) = 0x01000000;
+        if (skelanim_step_euler_keyframe(arg0, arg0->stand_anim_a, arg0->stand_anim_b, 0x10400) != 0 ||
+            skelanim_step_euler_keyframe(arg0, arg0->stand_anim_a, arg0->stand_anim_b, 0x10400) != 0) {
+            arg0->routine.w = 0x01000000;
             arg0->invuln_flags = 0;
             arg0->move_flags &= 0xED;
         }

@@ -32,6 +32,11 @@ typedef struct FileEntry {
     s32 off;
     s32 size;
 } FileEntry;
+typedef struct {
+    u32 header_word;
+    u16 chunk_stride;
+    u16 header_pad;
+} RomChunkTableHeader;
 
 extern u8 *g_rom_archive_dir_buf;
 extern s32 g_rom_archive_dir_size;
@@ -348,7 +353,7 @@ u32 *rom_unpack_chunk_table(u16 arg0, u32 *arg1) {
         src = p;
     }
     count = *src++;
-    stride = *(u16 *)((u8 *)arg1 + 4);
+    stride = ((RomChunkTableHeader *)arg1)->chunk_stride;
 
     while (1) {
         u32 idx;

@@ -45,7 +45,7 @@ extern void inflateEnd(ZStreamCtx *);
 extern void *memcpy(void *, const void *, u32);
 extern void romdma_read_sync_swapped_args(u32, void *, u32);
 u32 z104_refill_input(Z104InputStream *ctx);
-s32 z104_advance_output(void *arg0);
+s32 z104_advance_output(ZStreamCtx *arg0);
 
 void *z104_stream_open_default(Z104StreamHeader *arg0) {
     arg0->zalloc = 0;
@@ -59,17 +59,17 @@ void *z104_stream_open_default(Z104StreamHeader *arg0) {
     return arg0;
 }
 
-void *z104_stream_open_at(void *arg0, s32 arg1) {
-    (*(s32 *)((s8 *)(arg0) + (0x20))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x24))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x28))) = 0;
+void *z104_stream_open_at(Z104StreamHeader *arg0, s32 arg1) {
+    arg0->zalloc = 0;
+    arg0->zfree = 0;
+    arg0->opaque = 0;
     z104_alloc_init(arg1);
-    (*(s32 *)((s8 *)(arg0) + (0x4C))) = (s32)z104_alloc_block(0x8000);
+    arg0->in_buf = (s32)z104_alloc_block(0x8000);
     return arg0;
 }
 
-void z104_stream_close(void *arg0, s32 arg1) {
-    z104_free_block((*(s32 *)((s8 *)(arg0) + (0x4C))));
+void z104_stream_close(Z104StreamHeader *arg0, s32 arg1) {
+    z104_free_block(arg0->in_buf);
     if (arg1 & 1) {
         arena_free_intsafe(arg0);
     }
@@ -151,18 +151,18 @@ u32 z104_refill_input(Z104InputStream *ctx) {
     return ctx->avail_in;
 }
 
-s32 z104_advance_output(void *arg0) {
-    s32 temp_v0;
-    s32 temp_v1;
+s32 z104_advance_output(ZStreamCtx *arg0) {
+    u8 *next_pos;
+    s32 written;
 
-    temp_v1 = 0x8000 - (*(s32 *)((s8 *)(arg0) + (0x10)));
-    if (temp_v1 != 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0x8000;
-        temp_v0 = (*(s32 *)((s8 *)(arg0) + (0x50))) + temp_v1;
-        (*(s32 *)((s8 *)(arg0) + (0x50))) = temp_v0;
-        (*(s32 *)((s8 *)(arg0) + (0xC))) = temp_v0;
+    written = 0x8000 - arg0->avail_out;
+    if (written != 0) {
+        arg0->avail_out = 0x8000;
+        next_pos = arg0->out_cursor + written;
+        arg0->out_cursor = next_pos;
+        arg0->next_out = next_pos;
     }
-    return temp_v1;
+    return written;
 }
 
 void z104_stream_noop(void) {

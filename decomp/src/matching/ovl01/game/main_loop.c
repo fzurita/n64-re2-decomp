@@ -134,8 +134,23 @@ typedef struct {
 } FadeChannelWork;
 typedef struct { u8 pad0[0x18538]; u8 fb_toggle; } FadeRectGameState;
 typedef struct {
-    s16 level; u8 pad2[0xE]; u8 rgb_pad[3]; u8 prim_code;
-    union { u16 h[4]; u32 w[2]; } rect; u8 pad1C[0x10];
+    u32 tag;
+    union {
+        s32 color_code;
+        struct {
+            u8 rgb_pad[3];
+            u8 prim_code;
+        } b;
+    } c;
+    union {
+        u16 h[4];
+        u32 w[2];
+    } rect;
+} FadeRectTile;
+typedef struct {
+    s16 level;
+    u8 pad2[0xA];
+    FadeRectTile tiles[2];
 } FadeRectSlot;
 typedef struct FadeStopChannelElem { u8 pad_0[0x10]; s16 level; u8 pad_end[0x1A]; } FadeStopChannelElem;
 typedef struct FadeQueryChannelElem { u8 pad_0[0x10]; s16 level; u8 pad_end[0x1A]; } FadeQueryChannelElem;
@@ -893,19 +908,19 @@ void fade_set_channel_rect(s32 arg0, s16 arg1, s32 arg2, u16 *arg3) {
     s32 val;
     u32 idx;
     p = &((FadeRectSlot *)g_fade_channels)[arg0];
-    val = ((unsigned int)(arg2 | (p->prim_code << 24)) | (((unsigned int)(arg2 | (p->prim_code << 24)) << 1) & 1U));
+    val = ((unsigned int)(arg2 | (p->tiles[0].c.b.prim_code << 24)) | (((unsigned int)(arg2 | (p->tiles[0].c.b.prim_code << 24)) << 1) & 1U));
     p->level = arg1;
     idx = ((FadeRectGameState *)g_game_state)->fb_toggle;
-    do { *(s32 *)((u8 *)p + 0x10 + idx * 0x10) = val; } while (0);
+    do { idx[p->tiles].c.color_code = val; } while (0);
     if (arg3 != NULL) {
-        p->rect.h[0] = arg3[0];
-        p->rect.h[1] = arg3[1];
-        p->rect.h[2] = arg3[2];
-        p->rect.h[3] = arg3[3];
+        p->tiles[0].rect.h[0] = arg3[0];
+        p->tiles[0].rect.h[1] = arg3[1];
+        p->tiles[0].rect.h[2] = arg3[2];
+        p->tiles[0].rect.h[3] = arg3[3];
         return;
     }
-    p->rect.w[0] = 0;
-    p->rect.w[1] = 0x014000F0;
+    p->tiles[0].rect.w[0] = 0;
+    p->tiles[0].rect.w[1] = 0x014000F0;
 }
 
 void fade_stop_channel(s32 arg0) {
@@ -966,13 +981,13 @@ void main_reset_global_game_state(void) {
     MainResetFadeCtrl *e = (MainResetFadeCtrl *)g_screen_fade_ctrl;
     MainResetStateLayout *g = (MainResetStateLayout *)g_game_state;
     u8 saved = g->game_config_flags;
-    s16 *p;
+    FadeResetChannel *p;
     camutil_zero_words(g->clear_region, 0x1FC4);
-    p = &e->entries[0].level;
-    *p = -1;
-    *(s16 *)((u8 *)p + 0x2C) = -1;
-    *(s16 *)((u8 *)p + 0x58) = -1;
-    *(s16 *)((u8 *)p + 0x84) = -1;
+    p = e->entries;
+    p[0].level = -1;
+    p[1].level = -1;
+    p[2].level = -1;
+    p[3].level = -1;
     g->prev_cut = -1;
     g->prev_room_cut = -1;
     g->pad_cur = 0xFFFF0000;

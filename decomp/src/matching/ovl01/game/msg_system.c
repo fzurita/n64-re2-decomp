@@ -188,11 +188,13 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
     tbl = k_msg_hex_digits;
     do {
         if (*fmt == '%') {
+            u8 *fmt_p;
             a2v = (s32)fmt;
             arg_cnt++;
             ap++;
-            fmt = (u8 *)a2v + 1;
-            c = ((u8 *)a2v)[1];
+            fmt_p = (u8 *)a2v;
+            fmt = fmt_p + 1;
+            c = fmt_p[1];
             val = ap[-1];
             width = 0;
             goto chk_digit;

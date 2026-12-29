@@ -304,10 +304,36 @@ typedef struct {
     u8 anim_blend;
 } ZombieDownAnimView;
 
+typedef struct {
+    u8 pad0[4];
+    u8 main_state;
+    u8 sub_state;
+    u8 step;
+    u8 pad07[0x19D];
+    s32 anim_data_ptr;
+    u8 pad1A8[0x40];
+    union {
+        s32 word;
+        struct {
+            u8 idx;
+            u8 frame;
+            u8 blend;
+            u8 flag;
+        } b;
+    } anim;
+    u8 pad1EC[0x2C];
+    s32 skel_data_ptr;
+    u8 pad21C[0x44];
+    s16 target_x;
+    s16 target_z;
+    u8 pad264[0x50];
+    u8 event_anim_idx;
+} ZombieEventActor;
+
 extern s32 g_player_actor;
 extern u8 g_game_state[];
 extern ZombieDownAnimTbl k_zombie_down_die_anim_tbl;
-extern s32 k_zombie_event_state_tbl;
+extern void (*k_zombie_event_state_tbl[])();
 
 extern s32 actor_same_facing_hemi(ZombieBackFallActor *, void *);
 extern void actor_apply_local_vel_xz(void *, s32);
@@ -1028,41 +1054,41 @@ void zombie_down_die(ZombieDownActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void zombie_event_dispatch(void *arg0) {
-    (*(s32 (**)())((((s32)&k_zombie_event_state_tbl) + ((*(u8 *)((s8 *)(arg0) + (5))) * 4))))();
+void zombie_event_dispatch(ZombieEventActor *arg0) {
+    k_zombie_event_state_tbl[arg0->sub_state]();
 }
 
-void zombie_event_idle(void *arg0, s32 arg1, s32 arg2) {
+void zombie_event_idle(ZombieEventActor *arg0, s32 arg1, s32 arg2) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->step;
     switch (temp_v1) {                              
     case ZOMBIE_EVT_SUB_INIT:
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0xF00;
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+        arg0->anim.word = 0xF00;
+        arg0->step = 1U;
         
     case ZOMBIE_EVT_SUB_LOOP:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        if ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0) {
+        if (arg0->anim.b.blend == 0) {
             actor_pin_foot_ik_anchor(arg0, 0, 1);
         }
         return;
     }
 }
 
-void zombie_event_walk(void *arg0) {
+void zombie_event_walk(ZombieEventActor *arg0) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_v1 = arg0->step;
     switch (temp_v1) {                              
     case ZOMBIE_EVT_SUB_INIT:
-        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
-        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) << 0x18) + 0xF00);
+        arg0->step = 1U;
+        arg0->anim.word = (arg0->event_anim_idx << 0x18) + 0xF00;
         
     case ZOMBIE_EVT_SUB_LOOP:
-        actor_turn_toward_xz(arg0, (*(s16 *)((s8 *)(arg0) + (0x260))), (*(s16 *)((s8 *)(arg0) + (0x262))), 0x24);
-        actor_extract_anim_root_delta(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0);
-        skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), 0x100);
+        actor_turn_toward_xz(arg0, arg0->target_x, arg0->target_z, 0x24);
+        actor_extract_anim_root_delta(arg0, arg0->anim_data_ptr, arg0->skel_data_ptr, 0);
+        skelanim_step_euler_keyframe(arg0, arg0->anim_data_ptr, arg0->skel_data_ptr, 0x100);
         actor_apply_local_vel_xz(arg0, 0);
         return;
     }

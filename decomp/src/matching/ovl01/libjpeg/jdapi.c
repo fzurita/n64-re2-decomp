@@ -195,43 +195,42 @@ default_decompress_parms (j_decompress_ptr cinfo)
   cinfo->do_fancy_upsampling = FALSE;
 }
 
-s32 jdapi_read_header(void *arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v1;
-    s32 var_v0;
+s32 jdapi_read_header(j_decompress_ptr cinfo, boolean require_image) {
+    s32 retcode;
+    s32 state;
 
-    temp_v1 = (*(s32 *)((s8 *)(arg0) + (0x10)));
-    if (temp_v1 == 0xC8) {
-        (*(s32 (**)())((s8 *)((*(s32 **)(arg0))) + (0x10)))();
-        (*(s32 (**)(void *))((*(s32 **)((s8 *)(arg0) + (0x174)))))(arg0);
-        (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (8)))(arg0);
-        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xC9;
-    } else if (temp_v1 != 0xC9) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    state = cinfo->global_state;
+    if (state == DSTATE_START) {
+        (*cinfo->err->reset_error_mgr)((j_common_ptr)cinfo);
+        (*cinfo->marker->reset_marker_reader)(cinfo);
+        (*cinfo->src->init_source)(cinfo);
+        cinfo->global_state = DSTATE_INHEADER;
+    } else if (state != DSTATE_INHEADER) {
+        cinfo->err->msg_code = 0xE;
+        cinfo->err->msg_parm.i[0] = cinfo->global_state;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    temp_v0 = (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (4)))(arg0);
-    switch (temp_v0) {
+    retcode = (*cinfo->marker->read_markers)(cinfo);
+    switch (retcode) {
     case JPEG_HEADER_OK:
-        default_decompress_parms(arg0);
-        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xCA;
+        default_decompress_parms(cinfo);
+        cinfo->global_state = DSTATE_READY;
         break;
     case JPEG_HEADER_TABLES_ONLY:
-        if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x54))) != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x33;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        if (cinfo->marker->saw_SOF) {
+            cinfo->err->msg_code = 0x33;
+            (*cinfo->err->error_exit)((j_common_ptr)cinfo);
         }
-        if (arg1 != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x2B;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        if (require_image) {
+            cinfo->err->msg_code = 0x2B;
+            (*cinfo->err->error_exit)((j_common_ptr)cinfo);
         }
-        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xC8;
+        cinfo->global_state = DSTATE_START;
         break;
     case JPEG_SUSPENDED:
         break;
     }
-    return temp_v0;
+    return retcode;
 }
 
 GLOBAL void
@@ -272,96 +271,90 @@ jpeg_start_decompress (j_decompress_ptr cinfo)
   cinfo->global_state = (cinfo->raw_data_out ? DSTATE_RAW_OK : DSTATE_SCANNING);
 }
 
-s32 jdapi_read_scanlines(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp10;
-    void *temp_v1;
+JDIMENSION jdapi_read_scanlines(j_decompress_ptr cinfo, JSAMPARRAY scanlines, JDIMENSION max_lines) {
+    JDIMENSION row_ctr;
 
-    if ((*(s32 *)((s8 *)(arg0) + (0x10))) != 0xCB) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
-        (*(s32 (**)())((*(s32 **)(arg0))))();
+    if (cinfo->global_state != DSTATE_SCANNING) {
+        cinfo->err->msg_code = 0xE;
+        cinfo->err->msg_parm.i[0] = cinfo->global_state;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    if ((u32) (*(u32 *)((s8 *)(arg0) + (0x78))) >= (u32) (*(u32 *)((s8 *)(arg0) + (0x60)))) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x6D;
-        (*(s32 (**)(s32, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, -1);
+    if (cinfo->output_scanline >= cinfo->output_height) {
+        cinfo->err->msg_code = 0x6D;
+        (*cinfo->err->emit_message)((j_common_ptr)cinfo, -1);
     }
-    temp_v1 = (*(s32 **)((s8 *)(arg0) + (8)));
-    if (temp_v1 != NULL) {
-        (*(u32 *)((s8 *)(temp_v1) + (4))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x78)));
-        (*(u32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (8)))) + (8))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x60)));
-        (*(s32 (**)(s32))((*(s32 **)((s8 *)(arg0) + (8)))))(arg0);
+    if (cinfo->progress != NULL) {
+        cinfo->progress->pass_counter = (long)cinfo->output_scanline;
+        cinfo->progress->pass_limit = (long)cinfo->output_height;
+        (*cinfo->progress->progress_monitor)((j_common_ptr)cinfo);
     }
-    sp10 = 0;
-    (*(s32 (**)(s32, s32, s32 *, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x168)))) + (4)))(arg0, arg1, &sp10, arg2);
-    do { (*(u32 *)((s8 *)(arg0) + (0x78))) = (u32) ((*(u32 *)((s8 *)(arg0) + (0x78))) + sp10); } while (0);
-    return sp10;
+    row_ctr = 0;
+    (*cinfo->main->process_data)(cinfo, scanlines, &row_ctr, max_lines);
+    cinfo->output_scanline += row_ctr;
+    return row_ctr;
 }
 
-u32 jdapi_read_raw_data(void *arg0, s32 arg1, u32 arg2) {
-    u32 temp_lo;
-    u32 temp_v1;
-    void *temp_v0;
+JDIMENSION jdapi_read_raw_data(j_decompress_ptr cinfo, JSAMPIMAGE data, JDIMENSION max_lines) {
+    JDIMENSION lines_per_iMCU_row;
 
-    if ((*(s32 *)((s8 *)(arg0) + (0x10))) != 0xCC) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
-        (*(s32 (**)())((*(s32 **)(arg0))))();
+    if (cinfo->global_state != DSTATE_RAW_OK) {
+        cinfo->err->msg_code = 0xE;
+        cinfo->err->msg_parm.i[0] = cinfo->global_state;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    temp_v1 = (*(u32 *)((s8 *)(arg0) + (0x78)));
-    if (temp_v1 >= (u32) (*(u32 *)((s8 *)(arg0) + (0x60)))) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x6D;
-        (*(s32 (**)(void *, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, -1);
-        return 0U;
+    if (cinfo->output_scanline >= cinfo->output_height) {
+        cinfo->err->msg_code = 0x6D;
+        (*cinfo->err->emit_message)((j_common_ptr)cinfo, -1);
+        return 0;
     }
-    temp_v0 = (*(s32 **)((s8 *)(arg0) + (8)));
-    if (temp_v0 != NULL) {
-        (*(u32 *)((s8 *)(temp_v0) + (4))) = temp_v1;
-        (*(u32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (8)))) + (8))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x60)));
-        (*(s32 (**)(void *))((*(s32 **)((s8 *)(arg0) + (8)))))(arg0);
+    if (cinfo->progress != NULL) {
+        cinfo->progress->pass_counter = (long)cinfo->output_scanline;
+        cinfo->progress->pass_limit = (long)cinfo->output_height;
+        (*cinfo->progress->progress_monitor)((j_common_ptr)cinfo);
     }
-    temp_lo = (*(s32 *)((s8 *)(arg0) + (0x108))) * (*(s32 *)((s8 *)(arg0) + (0x10C)));
-    if (arg2 < temp_lo) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x10;
-        (*(s32 (**)())((*(s32 **)(arg0))))(arg0);
+    lines_per_iMCU_row = cinfo->max_v_samp_factor * cinfo->min_DCT_scaled_size;
+    if (max_lines < lines_per_iMCU_row) {
+        cinfo->err->msg_code = 0x10;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    if ((*(s32 (**)(void *, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x16C)))) + (4)))(arg0, arg1) == 0) {
-        return 0U;
+    if (!(*cinfo->coef->decompress_data)(cinfo, data)) {
+        return 0;
     }
-    (*(u32 *)((s8 *)(arg0) + (0x78))) = (u32) ((*(u32 *)((s8 *)(arg0) + (0x78))) + temp_lo);
-    return temp_lo;
+    cinfo->output_scanline += lines_per_iMCU_row;
+    return lines_per_iMCU_row;
 }
 
-s32 jdapi_finish_decompress(void *arg0) {
+boolean jdapi_finish_decompress(j_decompress_ptr cinfo) {
     s32 state;
 
-    state = *(s32 *)((s8 *)arg0 + 0x10);
-    if (state == 0xCB || state == 0xCC) {
-        if (*(u32 *)((s8 *)arg0 + 0x78) < *(u32 *)((s8 *)arg0 + 0x60)) {
-            *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0x3B;
-            (*(void (**)())(*(s32 **)arg0))();
+    state = cinfo->global_state;
+    if (state == DSTATE_SCANNING || state == DSTATE_RAW_OK) {
+        if (cinfo->output_scanline < cinfo->output_height) {
+            cinfo->err->msg_code = 0x3B;
+            (*cinfo->err->error_exit)((j_common_ptr)cinfo);
         }
-        (*(void (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x164)) + 4))(arg0);
-        *(s32 *)((s8 *)arg0 + 0x10) = 0xCD;
-    } else if (state != 0xCD) {
-        *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0xE;
-        *(s32 *)((s8 *)(*(s32 **)arg0) + 0x18) = *(s32 *)((s8 *)arg0 + 0x10);
-        (*(void (**)(void *))(*(s32 **)arg0))(arg0);
+        (*cinfo->master->finish_pass)(cinfo);
+        cinfo->global_state = DSTATE_STOPPING;
+    } else if (state != DSTATE_STOPPING) {
+        cinfo->err->msg_code = 0xE;
+        cinfo->err->msg_parm.i[0] = cinfo->global_state;
+        (*cinfo->err->error_exit)((j_common_ptr)cinfo);
     }
-    if (*(s32 *)((s8 *)(*(s32 **)((s8 *)arg0 + 0x164)) + 0xC) == 0) {
-        switch ((*(s32 (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x174)) + 4))(arg0)) {
+    if (!cinfo->master->eoi_processed) {
+        switch ((*cinfo->marker->read_markers)(cinfo)) {
         case JPEG_HEADER_OK:
-            *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0x1D;
-            (*(void (**)(void *))(*(s32 **)arg0))(arg0);
+            cinfo->err->msg_code = 0x1D;
+            (*cinfo->err->error_exit)((j_common_ptr)cinfo);
             break;
         case JPEG_HEADER_TABLES_ONLY:
             break;
         case JPEG_SUSPENDED:
-            return 0;
+            return FALSE;
         }
     }
-    (*(void (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x14)) + 0x18))(arg0);
-    jcomapi_abort(arg0);
-    return 1;
+    (*cinfo->src->term_source)(cinfo);
+    jcomapi_abort(cinfo);
+    return TRUE;
 }
 
 void jdapi_abort_decompress(void) {

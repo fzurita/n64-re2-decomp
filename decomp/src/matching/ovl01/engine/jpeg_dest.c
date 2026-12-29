@@ -2,25 +2,44 @@
 #include "types.h"
 
 typedef struct JpegDecompState JpegDecompState;
+typedef struct JpegDestMgr JpegDestMgr;
 typedef struct {
-    u8 pad0[0x1C];
+    u8 pad0[0x18];
+    s32 total_passes;
+} JpegProgressMgr;
+typedef struct {
+    void *(*alloc_small)(JpegDecompState *, s32, s32);
+    u8 pad04[4];
+    u8 **(*alloc_sarray)(JpegDecompState *, s32, s32, s32);
+    u8 pad0C[4];
+    s32 (*request_virt_sarray)(JpegDecompState *, s32, s32, s32, s32);
+    u8 pad14[8];
     u8 **(*access_virt_sarray)(JpegDecompState *, s32, s32, s32);
 } JpegMemMgr;
 struct JpegDecompState {
     u8 pad0[4];
     JpegMemMgr *mem;
-    u8 pad1[0x5C - 8];
+    JpegProgressMgr *progress;
+    u8 pad1[0x5C - 0x0C];
     u32 output_width;
+    s32 output_height;
+    u8 pad64[4];
+    s32 out_color_components;
 };
-typedef struct {
-    u8 pad0[0x10];
+struct JpegDestMgr {
+    void (*start_output)(void);
+    void (*put_pixel_rows)(JpegDecompState *, JpegDestMgr *);
+    void (*finish_output)(void *, void *);
+    s32 dst_fb_addr;
     u8 **row_buffer;
-    u8 pad1[0x1C - 0x14];
+    s32 buffer_height;
+    s32 is_os2;
     s32 whole_image;
-    u8 pad2[0x28 - 0x20];
+    s32 data_width;
+    s32 row_width;
     s32 pad_bytes;
     s32 cur_output_row;
-} JpegDestMgr;
+};
 typedef struct JpegFinishDecompState JpegFinishDecompState;
 typedef struct {
     u8 pad0[0x1C];
@@ -85,33 +104,33 @@ void jpeg_dest_finish_output(JpegFinishDecompState *arg0, JpegFinishDestMgr *arg
     }
 }
 
-s32 jpeg_dest_init_buffer(s32 arg0, s32 arg1) {
-    s32 var_s0;
-    void *temp_v0;
-    void *temp_v1;
+JpegDestMgr *jpeg_dest_init_buffer(JpegDecompState *arg0, s32 arg1) {
+    s32 row_width;
+    JpegDestMgr *dest;
+    JpegProgressMgr *progress;
 
-    temp_v0 = (*(void *(**)(s32, s32, s32))((*(s32 **)((s8 *)(arg0) + (4)))))(arg0, 1, 0x30);
-    (*(void (**)())(temp_v0)) = jpeg_dest_start_output;
-    (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (8))) = jpeg_dest_finish_output;
-    (*(s32 *)((s8 *)(temp_v0) + (0x18))) = arg1;
-    (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (4))) = jpeg_dest_put_pixel_rows;
+    dest = (JpegDestMgr *)arg0->mem->alloc_small(arg0, 1, sizeof(JpegDestMgr));
+    dest->start_output = jpeg_dest_start_output;
+    dest->finish_output = (void (*)(void *, void *))jpeg_dest_finish_output;
+    dest->is_os2 = arg1;
+    dest->put_pixel_rows = jpeg_dest_put_pixel_rows;
     jpeg_calc_output_dimensions(arg0);
-    var_s0 = (*(s32 *)((s8 *)(arg0) + (0x5C))) * (*(s32 *)((s8 *)(arg0) + (0x68)));
-    (*(s32 *)((s8 *)(temp_v0) + (0x20))) = var_s0;
-    if (var_s0 & 3) {
+    row_width = arg0->output_width * arg0->out_color_components;
+    dest->data_width = row_width;
+    if (row_width & 3) {
         do {
-            var_s0 += 1;
-        } while (var_s0 & 3);
+            row_width += 1;
+        } while (row_width & 3);
     }
-    (*(s32 *)((s8 *)(temp_v0) + (0x24))) = var_s0;
-    (*(s32 *)((s8 *)(temp_v0) + (0x28))) = (s32) (var_s0 - (*(s32 *)((s8 *)(temp_v0) + (0x20))));
-    (*(s32 *)((s8 *)(temp_v0) + (0x1C))) = (*(s32 (**)(s32, s32, s32, s32, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x10)))(arg0, 1, var_s0, (*(s32 *)((s8 *)(arg0) + (0x60))), 1);
-    (*(s32 *)((s8 *)(temp_v0) + (0x2C))) = 0;
-    temp_v1 = (*(s32 **)((s8 *)(arg0) + (8)));
-    if (temp_v1 != NULL) {
-        (*(s32 *)((s8 *)(temp_v1) + (0x18))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (0x18))) + 1);
+    dest->row_width = row_width;
+    dest->pad_bytes = row_width - dest->data_width;
+    dest->whole_image = arg0->mem->request_virt_sarray(arg0, 1, row_width, arg0->output_height, 1);
+    dest->cur_output_row = 0;
+    progress = arg0->progress;
+    if (progress != NULL) {
+        progress->total_passes += 1;
     }
-    (*(s32 *)((s8 *)(temp_v0) + (0x10))) = (*(s32 (**)(s32, s32, s32, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (8)))(arg0, 1, var_s0, 1);
-    (*(s32 *)((s8 *)(temp_v0) + (0x14))) = 1;
-    return (s32) temp_v0;
+    dest->row_buffer = arg0->mem->alloc_sarray(arg0, 1, row_width, 1);
+    dest->buffer_height = 1;
+    return dest;
 }

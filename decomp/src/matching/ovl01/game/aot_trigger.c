@@ -54,6 +54,7 @@ typedef struct {
     u16 z2;
     u16 x3;
     u16 z3;
+    u8 quad_payload[1];
 } AotEntry;
 typedef struct {
     u8 pad00[0xB];
@@ -181,8 +182,27 @@ typedef struct {
     s32 stop_flg;
 } AotEventGameState;
 typedef struct {
+    u16 msg_id;
+    u16 preset_ofs;
+    u16 flags;
+} AotMsgParam;
+typedef struct {
+    u16 thread_id;
+    u8 pad02;
+    u8 scd_id;
+} AotEventParam;
+typedef struct {
+    u16 bank_id;
+    u16 bit_idx;
+    u16 value;
+} AotFlagChgParam;
+typedef struct {
+    u8 pad00[0x1A8];
+    u16 water_level;
+} AotWaterActor;
+typedef struct {
     u8 pad[0x18288];
-    void *cur_actor;
+    AotWaterActor *cur_actor;
 } AotWaterGameState;
 typedef struct {
     s32 be_flg;
@@ -366,7 +386,8 @@ typedef struct {
     u8 reserved;
 } AotTaskInvSlot;
 typedef struct {
-    u16 item_type;
+    u8 item_type;
+    u8 item_id;
     u16 quantity;
     u8 pad4[2];
     u8 omodel_idx;
@@ -626,17 +647,17 @@ hit:
                                 if (aot->sce_type != 0) {
                                     arg0->hit_aot_idx = idx - 1;
                                     if (aot->sat_flags & 0x80) {
-                                        return k_aot_handler_table[aot->sce_type]((u8 *)aot + 0x14);
+                                        return k_aot_handler_table[aot->sce_type](aot->quad_payload);
                                     } else {
-                                        return k_aot_handler_table[aot->sce_type]((u8 *)aot + 0xC);
+                                        return k_aot_handler_table[aot->sce_type](&aot->x2);
                                     }
                                 }
                             } else {
                                 arg0->hit_aot_idx = idx - 1;
                                 if (aot->sat_flags & 0x80) {
-                                    k_aot_handler_table[aot->sce_type]((u8 *)aot + 0x14);
+                                    k_aot_handler_table[aot->sce_type](aot->quad_payload);
                                 } else {
-                                    k_aot_handler_table[aot->sce_type]((u8 *)aot + 0xC);
+                                    k_aot_handler_table[aot->sce_type](&aot->x2);
                                 }
                             }
                         }
@@ -762,25 +783,25 @@ s32 aot_exec_noop(void) {
     return 0;
 }
 
-s32 aot_exec_message(void *arg0) {
-    msg_open_dialogue(0, ((*(u16 *)((s8 *)(arg0) + (2))) + 0x300) & 0xFFFF, (*(u16 *)(arg0)), (*(u16 *)((s8 *)(arg0) + (4))) << 0x10);
+s32 aot_exec_message(AotMsgParam *arg0) {
+    msg_open_dialogue(0, (arg0->preset_ofs + 0x300) & 0xFFFF, arg0->msg_id, arg0->flags << 0x10);
     return 0;
 }
 
-s32 aot_exec_event_script(void *arg0) {
+s32 aot_exec_event_script(AotEventParam *arg0) {
     if (!(((AotEventGameState *)g_game_state)->stop_flg & 0x02000000)) {
-        scd_spawn_event_thread((*(u16 *)(arg0)), (*(u8 *)((s8 *)(arg0) + (3))));
+        scd_spawn_event_thread(arg0->thread_id, arg0->scd_id);
     }
     return 0;
 }
 
-s32 aot_exec_flag_chg(void *arg0) {
+s32 aot_exec_flag_chg(AotFlagChgParam *arg0) {
     s32 *temp_a2;
     u16 temp_a1;
 
-    temp_a1 = (*(u16 *)((s8 *)(arg0) + (2)));
-    temp_a2 = (&k_scd_flag_bank_ptrs)[(*(u16 *)(arg0))] + ((temp_a1 >> 3) & 0x1C);
-    if ((*(u16 *)((s8 *)(arg0) + (4))) != 0) {
+    temp_a1 = arg0->bit_idx;
+    temp_a2 = (&k_scd_flag_bank_ptrs)[arg0->bank_id] + ((temp_a1 >> 3) & 0x1C);
+    if (arg0->value != 0) {
         *temp_a2 |= 0x80000000U >> (temp_a1 & 0x1F);
     } else {
         *temp_a2 &= ~(0x80000000U >> (temp_a1 & 0x1F));
@@ -789,7 +810,7 @@ s32 aot_exec_flag_chg(void *arg0) {
 }
 
 s32 aot_exec_water_level(u16 *arg0) {
-    (*(u16 *)((s8 *)((AotWaterGameState *)g_game_state)->cur_actor + 0x1A8)) = *arg0;
+    ((AotWaterGameState *)g_game_state)->cur_actor->water_level = *arg0;
     return 0;
 }
 
@@ -1035,7 +1056,7 @@ void aot_lockpick_cabinet_task(void) {
             ((AotLockpickTaskGameState *)g_game_state)->status_flg = (((AotLockpickTaskGameState *)g_game_state)->status_flg & ~0x40) | 0x8000;
             ((AotTaskLoopCtrl *)g_gameloop_ctrl)->mode_req = 1;
             ((AotLockpickTaskGameState *)g_game_state)->status_flg |= 0x100;
-            g->pickup_item_id = ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = ((u8 *)g_aot_lockpick_reward_cmd)[1];
+            g->pickup_item_id = ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = g_aot_lockpick_reward_cmd->item_id;
             g->door_task_state--;
             break;
         default:

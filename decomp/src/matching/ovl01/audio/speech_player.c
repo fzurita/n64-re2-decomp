@@ -7,6 +7,11 @@ enum SpeechSlotState {
     SPEECH_STATE_STOPPING = 3
 };
 
+typedef struct VoiceBankHeader {
+    u32 count;
+    u32 entries[1];
+} VoiceBankHeader;
+
 typedef struct VoiceMesgQueue {
     u8 pad[0x18];
 } VoiceMesgQueue;
@@ -290,10 +295,11 @@ u8 speech_player_set_bank(void *bank, void *romHandle) {
             speech_dma_read(F5_PTR_GET(g_speechBankEntries, u32), g_speechBankRawBase + 4, g_speechBankCount * 4);
             g_speechOwnsBank = 1;
         } else {
+            VoiceBankHeader *hdr = (VoiceBankHeader *)bank;
             g_speechBankRawBase = F5_PTR_ADDR(bank);
             g_speechBankRomBase = g_speechSalHooks.mapRom(romHandle);
-            F5_PTR_SET(g_speechBankEntries, u32, (u32 *)((u8 *)bank + 4));
-            g_speechBankCount = *(u32 *)bank;
+            F5_PTR_SET(g_speechBankEntries, u32, hdr->entries);
+            g_speechBankCount = hdr->count;
             g_speechOwnsBank = 0;
         }
         return 1;

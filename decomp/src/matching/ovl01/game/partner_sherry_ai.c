@@ -236,7 +236,15 @@ typedef struct {
 } PartnerEnemyPosX;
 typedef struct {
     u8 pad0[4];
-    u32 state;
+    union {
+        u32 w;
+        struct {
+            u8 routine_0;
+            u8 routine_1;
+            u8 phase;
+            u8 step;
+        } b;
+    } state;
     u8 pad8[0x28];
     s32 pos_z;
     u8 pad34[0x178];
@@ -249,6 +257,10 @@ typedef struct {
     u8 pad264[0x56];
     u16 dist_to_player;
 } PartnerEvadeActor;
+typedef struct {
+    u8 pad0[5];
+    u8 sub_state;
+} SherryTacticDispatchActor;
 typedef struct {
     u8 pad[0x19C60];
     s16 player_vel_x;
@@ -464,6 +476,25 @@ typedef struct {
     u8 damage_cnt;
 } PartnerKnockbackActor;
 typedef struct {
+    u8 pad0[4];
+    union {
+        s32 w;
+        u8 b[4];
+    } state;
+    u8 pad8[0x1D8];
+    s32 vel_xy;
+    s16 vel_z;
+    u8 pad1E6[2];
+    union {
+        s32 w;
+        u8 b[4];
+    } anim_state;
+    u8 pad1EC[0x70];
+    s8 shadow_flags;
+    u8 pad25D[0x12];
+    u8 damage_cnt;
+} PartnerDeathActor;
+typedef struct {
     u8 pad[0x19A3C];
     s32 player_flags;
 } PartnerDeathGameState;
@@ -616,27 +647,27 @@ extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void partner_ai_anim_crouch_cycle(void *arg0, s32 arg1, s32 arg2) {
+void partner_ai_anim_crouch_cycle(SherryAltCrouchActor *arg0, s32 arg1, s32 arg2) {
 
-    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    switch (arg0->state.b[2]) {
     case PARTNER_CROUCH_INIT:
-        *(s32 *)((s8 *)arg0 + 0x1E8) = 0x06000700;
-        *(u8 *)((s8 *)arg0 + 6) = 1;
-        *(s32 *)((s8 *)arg0 + 0x1E0) = 0;
+        arg0->anim_state = 0x06000700;
+        arg0->state.b[2] = 1;
+        arg0->vel_x = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case PARTNER_CROUCH_HOLD:
-        *(u8 *)((s8 *)arg0 + 6) = 4;
+        arg0->state.b[2] = 4;
         break;
     case PARTNER_CROUCH_STAND_INIT:
-        *(s32 *)((s8 *)arg0 + 0x1E8) = 0x06000700;
-        *(u8 *)((s8 *)arg0 + 6) = 5;
+        arg0->anim_state = 0x06000700;
+        arg0->state.b[2] = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10200);
+        arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10200);
         break;
     case PARTNER_CROUCH_DONE:
-        *(s32 *)((s8 *)arg0 + 4) = 0x01000000;
+        arg0->state.w = 0x01000000;
         break;
     }
 }
@@ -989,25 +1020,25 @@ void partner_ai_backstep_evade(PartnerEvadeActor *arg0) {
     PartnerEnemyPosX *p = g_partner_ai_nearest_enemies[0];
     u32 d = g_partner_ai_nearest_dists[0];
 
-    if (((u8 *)arg0)[6] == 0) {
+    if (arg0->state.b.phase == 0) {
         arg0->timer = 60;
     }
     if (arg0->timer != 0) {
         arg0->timer--;
     }
     if (arg0->dist_to_player < 200) {
-        arg0->state = 0x010B0000;
+        arg0->state.w = 0x010B0000;
         return;
     }
     if (arg0->timer < 30 && arg0->dist_to_player > 1000) {
-        arg0->state = 0x010D0000;
+        arg0->state.w = 0x010D0000;
         return;
     }
     if (arg0->dist_to_player > 700 && ((PartnerEvadeGameState *)g_game_state)->player_vel_x > 100) {
-        arg0->state = 0x010D0000;
+        arg0->state.w = 0x010D0000;
     }
     if (arg0->timer == 0) {
-        arg0->state = 0x010D0000;
+        arg0->state.w = 0x010D0000;
     }
     if (d < 1500 && !(arg0->bg_hit_flags & 1)) {
         actor_turn_toward_xz(arg0, p->pos_x, arg0->pos_z, 0x30);
@@ -1016,41 +1047,41 @@ void partner_ai_backstep_evade(PartnerEvadeActor *arg0) {
     }
 }
 
-s32 partner_ai_backstep_retreat(s32 arg0) {
+s32 partner_ai_backstep_retreat(PartnerEvadeActor *arg0) {
 
-    u16 temp_v1;
+    u16 dist;
 
-    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
-        (*(s16 *)((s8 *)(arg0) + (0x1F4))) = 0x3C;
+    if (arg0->state.b.phase == 0) {
+        arg0->timer = 0x3C;
     }
-    if ((*(s16 *)((s8 *)(arg0) + (0x1F4))) != 0) {
-        (*(s16 *)((s8 *)(arg0) + (0x1F4))) = (s16) ((u16) (*(s16 *)((s8 *)(arg0) + (0x1F4))) - 1);
+    if (arg0->timer != 0) {
+        arg0->timer = (s16)((u16)arg0->timer - 1);
     }
-    temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x2BA)));
-    if (temp_v1 < 0xC8U) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x010B0000;
+    dist = arg0->dist_to_player;
+    if (dist < 0xC8U) {
+        arg0->state.w = 0x010B0000;
         return 0x010B0000;
     }
-    if (((*(s16 *)((s8 *)(arg0) + (0x1F4))) < 0x1E) && (temp_v1 >= 0x3E9U)) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x010D0000;
+    if ((arg0->timer < 0x1E) && (dist >= 0x3E9U)) {
+        arg0->state.w = 0x010D0000;
         return 0x010D0000;
     }
-    if (((u16) (*(u16 *)((s8 *)(arg0) + (0x2BA))) >= 0x2BDU) && (((PartnerRetreatGameState *)g_game_state)->player_vel_x >= 0x65)) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x010D0000;
+    if ((arg0->dist_to_player >= 0x2BDU) && (((PartnerRetreatGameState *)g_game_state)->player_vel_x >= 0x65)) {
+        arg0->state.w = 0x010D0000;
     }
-    if ((*(s16 *)((s8 *)(arg0) + (0x1F4))) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x010D0000;
+    if (arg0->timer == 0) {
+        arg0->state.w = 0x010D0000;
     }
-    return actor_turn_toward_xz(arg0, (s32) (*(s16 *)((s8 *)(arg0) + (0x260))), (s32) (*(s16 *)((s8 *)(arg0) + (0x262))), -0x30);
+    return actor_turn_toward_xz(arg0, arg0->target_x, arg0->target_z, -0x30);
 }
 
-void partner_ai_turn_to_goal(void *arg0) {
+void partner_ai_turn_to_goal(SherryIdleActor *arg0) {
 
-    if (actor_calc_turn_step_xz(arg0, (*(s16 *)((s8 *)(arg0) + (0x2B4))), (*(s16 *)((s8 *)(arg0) + (0x2B6))), 0x50) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
+    if (actor_calc_turn_step_xz(arg0, arg0->goal_x, arg0->goal_z, 0x50) == 0) {
+        arg0->state = 0x01010000;
         return;
     }
-    actor_turn_toward_xz(arg0, (*(s16 *)((s8 *)(arg0) + (0x2B4))), (*(s16 *)((s8 *)(arg0) + (0x2B6))), 0xA0);
+    actor_turn_toward_xz(arg0, arg0->goal_x, arg0->goal_z, 0xA0);
 }
 
 void sherryai_eval_tactics_and_run(SherryTacticActor *arg0, s32 arg1, s32 arg2) {
@@ -1071,114 +1102,114 @@ void sherryai_eval_tactics_and_run(SherryTacticActor *arg0, s32 arg1, s32 arg2) 
     k_sherryai_tactic_dispatch_table[arg0->tactic_flags.h & 0xF](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_no_enemy(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_no_enemy(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_no_enemy_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_no_enemy_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_one_near_front(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_one_near_front(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_one_near_front_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_one_near_front_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_one_far_pl_front(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_one_far_pl_front(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_one_far_pl_front_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_one_far_pl_front_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_one_near_back(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_one_near_back(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_one_near_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_one_near_back_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_one_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_one_far_pl_back(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_one_far_pl_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_one_far_pl_back_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_near_front(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_near_front(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_near_front_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_near_front_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_far_pl_front(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_far_pl_front(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_far_pl_front_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_far_pl_front_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_near_back(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_near_back(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_near_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_near_back_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_far_pl_back(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_far_pl_back(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_far_pl_back_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_far_pl_back_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_near_both(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_near_both(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_near_both_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_near_both_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
-void sherryai_tactic_multi_far_pl_both(void *arg0, s32 arg1, s32 arg2) {
+void sherryai_tactic_multi_far_pl_both(SherryTacticDispatchActor *arg0, s32 arg1, s32 arg2) {
 
-    k_sherryai_act_multi_far_pl_both_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
-    if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
+    k_sherryai_act_multi_far_pl_both_table[arg0->sub_state](arg0, arg1, arg2);
+    if (arg0->sub_state == 0) {
         sherryai_anim_idle_or_crouch(arg0, arg1, arg2);
         return;
     }
-    k_partner_ai_anim_state_table[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    k_partner_ai_anim_state_table[arg0->sub_state](arg0, arg1, arg2);
 }
 
 void sherryai_decide_idle_or_hide(SherryIdleActor *arg0) {
@@ -1510,10 +1541,10 @@ void sherryai_anim_crouch_alt(SherryAltCrouchActor *arg0) {
     }
 }
 
-void sherryai_align_player_yaw(void *arg0) {
+void sherryai_align_player_yaw(PartnerOppAlignActor *arg0) {
 
     if (actor_calc_turn_step_yaw(arg0, ((SherryYawGameState *)g_game_state)->player_yaw, 0x50) == 0) {
-        (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+        arg0->state = 0x01000000;
     } else {
         actor_turn_toward_yaw(arg0, ((SherryYawGameState *)g_game_state)->player_yaw, 0xA0);
     }
@@ -1601,26 +1632,26 @@ void partner_ai_damage_knockback(PartnerKnockbackActor *arg0, s32 arg1, s32 arg2
     }
 }
 
-void partner_ai_death_sequence(void *arg0, s32 arg1, s32 arg2) {
+void partner_ai_death_sequence(PartnerDeathActor *arg0, s32 arg1, s32 arg2) {
 
-    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    switch (arg0->state.b[2]) {
     case PARTNER_DEATH_INIT:
-        *(s32 *)((s8 *)arg0 + 0x1E8) = 0x02000700;
-        *(u8 *)((s8 *)arg0 + 6) = 1;
-        *(s32 *)((s8 *)arg0 + 0x1E0) = 0;
-        *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
-        *(s8 *)((s8 *)arg0 + 0x25C) = 1;
-        *(u8 *)((s8 *)arg0 + 0x26F) |= 0x80;
+        arg0->anim_state.w = 0x02000700;
+        arg0->state.b[2] = 1;
+        arg0->vel_xy = 0;
+        arg0->vel_z = 0;
+        arg0->shadow_flags = 1;
+        arg0->damage_cnt |= 0x80;
         sndmgr_queue_actor_sfx(3, arg0);
         ((PartnerDeathGameState *)g_game_state)->player_flags |= 0x04000000;
     case PARTNER_DEATH_FALL:
-        *(u8 *)((s8 *)arg0 + 6) += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        arg0->state.b[2] += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
         break;
     case PARTNER_DEATH_DONE:
-        *(s32 *)((s8 *)arg0 + 4) = 0x07000000;
+        arg0->state.w = 0x07000000;
         break;
     }
-    if (*(u8 *)((s8 *)arg0 + 0x1EA) == 0) {
+    if (arg0->anim_state.b[2] == 0) {
         actor_pin_foot_ik_anchor(arg0, 0, 1);
     }
 }
