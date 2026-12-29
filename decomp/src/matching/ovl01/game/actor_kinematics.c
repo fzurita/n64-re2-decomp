@@ -7,10 +7,10 @@ typedef struct {
     s32 y;
     s32 z;
     u8 pad1[0x32];
-    u16 f66;
+    u16 rot_y;
     u8 pad2[0x178];
-    s32 f1e0[3];
-} Arg32b5c;
+    s32 spd_vec[3];
+} KinVelXzActor;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -31,8 +31,8 @@ typedef struct {
     u16 ry;
     u16 rz;
     u8 pad6A[0x176];
-    SVECTOR f1E0;
-} S_arg0;
+    SVECTOR spd_x;
+} KinVelYzActor;
 typedef struct {
     s16 x, y, z;
 } SVec;
@@ -45,73 +45,73 @@ typedef struct {
     s32 y;
     s32 z;
     u8 pad34[0x32];
-    u16 f66;
-    u16 f68;
+    u16 rot_y;
+    u16 rot_z;
     u8 pad6A[6];
-    s32 f70;
+    s32 root_mtx_ptr;
     u8 pad74[0x16C];
-    u8 f1E0[0x10];
-} Obj_32c6c;
+    u8 spd_x[0x10];
+} KinSurfaceVelActor;
 typedef struct {
     u8 pad0[0x2A];
-    s16 f2A;
+    s16 pos_x_lo;
     u8 pad2C[6];
-    s16 f32;
+    s16 pos_z_lo;
     u8 pad34[0x32];
-    u16 f66;
-} Obj32;
+    u16 rot_y;
+} KinTurnXzActor;
 typedef struct {
     u8 pad[0x66];
-    u16 f66;
-} Arg;
+    u16 rot_y;
+} KinTurnYawActor;
 typedef struct {
     u8 pad[0x14];
     s32 x;
     s32 y;
     s32 z;
-} S3307cObj;
+} KinDistOrigin;
 typedef struct {
     s32 x;
     s32 y;
     s32 z;
-} S3307cVec;
+} KinDistTarget;
 typedef struct {
-    s32 f00;
-    s16 f04;
-} S3307cOff;
+    s32 field_a;
+    s16 field_c;
+} KinDistOffset;
 typedef struct {
     u8 pad[0x18268];
-    s32 unk18268;
-} S_800c76b0;
+    s32 pad_trigger_flg;
+} KinGameStateStruggle;
 typedef struct {
     u16 vx;
     u16 vy;
     u16 vz;
-} SVECTOR_u1;
+} KinGrappleSvec;
 typedef struct {
     u8 pad0[0x2A];
-    u16 f2A;
+    u16 pos_x_lo;
     u8 pad2C[2];
-    u16 f2E;
+    u16 pos_y_lo;
     u8 pad30[2];
-    u16 f32;
+    u16 pos_z_lo;
     u8 pad34[0x32];
-    s16 f66;
+    s16 rot_y;
     u8 pad68[0x198];
-    u16 f200;
-    u16 f202;
-    u16 f204;
-} Obj331fc;
+    u16 grapple_ofs_x;
+    u16 grapple_ofs_y;
+    u16 grapple_ofs_z;
+} KinGrappleSyncActor;
 typedef struct {
     u8 pad0[0x18288];
-    Obj331fc *f18288;
-} GlobalC76B0;
+    KinGrappleSyncActor *cur_actor_ptr;
+} KinGameStateGrapple;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u7;
+} KinGrappleOfsSvec;
 typedef struct {
     u8 pad0[0x28];
     s32 x;
@@ -123,20 +123,20 @@ typedef struct {
     s16 ox;
     s16 oy;
     s16 oz;
-} S_arg0_u1;
-typedef struct { u16 f0; u16 f2; u16 f4; } Out_33404;
-typedef struct { u16 f0; u16 f2; u16 f4; } In_33404;
-typedef struct { u8 pad0[4]; u16 f4; u8 pad6[2]; u16 f8; u16 fA; } Frame_33404;
-typedef struct { u8 pad0[0x1E8]; u8 f1E8; u8 f1E9; } Sub_18288;
-typedef struct { u8 pad0[0x18288]; Sub_18288 *f18288; } S_800c76b0_u8;
+} KinGrappleOfsActor;
+typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
+typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
+typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
+typedef struct { u8 pad0[0x1E8]; u8 move_no; u8 move_cnt; } KinRootSamplePlayer;
+typedef struct { u8 pad0[0x18288]; KinRootSamplePlayer *cur_actor_ptr; } KinGameStateRootSample;
 typedef struct {
     u8 pad0[0x1E0];
-    s16 f1E0;
-    s16 f1E2;
-    s16 f1E4;
+    s16 spd_x;
+    s16 spd_y;
+    s16 spd_z;
     u8 pad1E6[2];
-    u8 f1E8;
-    u8 f1E9;
+    u8 move_no;
+    u8 move_cnt;
     u8 pad1EA[0xBE];
     union {
         s32 xy_word;
@@ -146,19 +146,19 @@ typedef struct {
         } xy;
     } root_prev;
     s16 root_prev_z;
-} Obj334c8;
+} KinRootDeltaActor;
 typedef struct {
     u32 off : 16;
     u32 cnt : 16;
-} Hdr334c8;
+} KinRootDeltaHdr;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u16 fA;
-} Frame334c8;
+    u16 hdr_a;
+    u16 hdr_b;
+    u16 hdr_c;
+    u16 hdr_d;
+    u16 hdr_e;
+    u16 hdr_f;
+} KinRootDeltaFrame;
 typedef struct {
     u8 pad[0x18270];
     union {
@@ -167,82 +167,82 @@ typedef struct {
             u16 hi;
             u16 lo;
         } h;
-    } f18270;
-} S_800c76b0_u10;
+    } rng_seed;
+} KinGameStateRand;
 typedef struct {
     u8 pad0[8];
     MATRIX mat;
     u8 pad28[0x24];
-    s32 f4C;
-    s32 f50;
-    s32 f54;
+    s32 world_tx;
+    s32 world_ty;
+    s32 world_tz;
     u8 pad58[0x120];
-} Part376;
+} KinFootIkPart;
 typedef struct {
     u8 pad0[0x14];
-    MATRIX f14;
+    MATRIX world_mtx;
     u8 pad34[0x30];
-    s16 f64[3];
+    s16 rot_x[3];
     u8 pad6A[0x176];
-    s16 f1E0;
+    s16 spd_x;
     u8 pad1E2[0x52];
-    Part376 *f234;
-} WorkObj;
+    KinFootIkPart *parts_ptr;
+} KinFootIkActor;
 typedef struct {
-    u32 f0;
-    u32 f4;
-    u32 f8;
-    u32 fC;
-    u32 f10;
-    u8 *f14;
-    u8 *f18;
-} Hdr337c4;
+    u32 hdr_a;
+    u32 hdr_c;
+    u32 hdr_e;
+    u32 hdr_g;
+    u32 slot_param;
+    u8 *world_mtx;
+    u8 *tex_or_mtx;
+} ShadowTexHeader;
 typedef struct {
     u8 pad0[0xE];
-    u8 fE;
+    u8 slot_flg;
     u8 padF[9];
-    u32 f18;
+    u32 tex_or_mtx;
     u8 pad1C[0x24];
-    u8 f40[0x28];
-} Entry337c4;
+    u8 mtx_buf[0x28];
+} ShadowSlotEntry;
 typedef struct {
     s16 ob[3];
     s16 flag;
     s16 tc[2];
     u8 cn[4];
-} Vtx337c4;
+} ShadowInitVtx;
 typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u15;
+} ShadowPosSvec;
 typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-} S_sp30;
+    s32 hdr_a;
+    s16 hdr_c;
+    s16 hdr_d;
+} ShadowLocalOfs;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u16 fA;
-} S_f14;
+    u16 hdr_a;
+    u16 hdr_b;
+    u16 hdr_c;
+    u16 hdr_d;
+    u16 hdr_e;
+    u16 hdr_f;
+} ShadowAnchorBone;
 typedef struct {
-    s16 f0;
-    u16 f2;
+    s16 hdr_a;
+    u16 hdr_b;
     u8 pad4[4];
-    s16 f8;
-    s16 fA;
-    s16 fC;
-    u8 fE;
+    s16 hdr_e;
+    s16 hdr_f;
+    s16 hdr_g;
+    u8 slot_flg;
     u8 padF;
-    s16 f10;
+    s16 slot_param;
     u16 pad12;
-    S_f14 *f14;
-} S_arg0_u15;
+    ShadowAnchorBone *world_mtx;
+} ShadowUpdateSlot;
 typedef struct {
     u32 w0;
     u32 w1;
@@ -251,20 +251,20 @@ typedef struct {
     u8 pad0[0x18204];
     Gfx *gdl;
     u8 pad18208[0x88];
-    s32 f18290;
+    s32 room_light_ptr;
     u8 pad18294[0x17A8];
-    s32 f19A3C;
+    s32 sys_flg_0;
     u8 pad19A40[0x40];
-    s32 f19A80;
-} Sys33B7C;
+    s32 shadow_render_flg;
+} ShadowGameState;
 typedef struct {
-    u32 f00;
+    u32 field_a;
     u32 w;
     s32 h;
-    u32 f0C;
-    u32 f10;
+    u32 param_c;
+    u32 slot_param;
     u32 img;
-} Tex33B7C;
+} ShadowTexDesc;
 typedef struct {
     s32 x;
     s32 y;
@@ -274,7 +274,7 @@ typedef struct {
 typedef struct {
     s32 m[5];
     Vec4i t;
-} Mat33B7C;
+} ShadowMtxSlot;
 typedef struct {
     s16 x;
     s16 y;
@@ -283,9 +283,9 @@ typedef struct {
     s16 tc0;
     s16 tc1;
     u32 col;
-} Vtx33B7C;
+} ShadowQuadVtx;
 typedef struct {
-    s32 f00;
+    s32 field_a;
     u16 w;
     u16 h;
     s16 x;
@@ -300,232 +300,232 @@ typedef struct {
     u8 b;
     u8 mode;
     u8 pad1C[0x4C];
-} Eff33B7C;
+} ShadowRenderSlot;
 typedef struct {
     u8 pad0[8];
-    u16 f8;
-    u16 fA;
+    u16 hdr_e;
+    u16 hdr_f;
     u8 padC[4];
-} Vtx341f4;
+} TexScrollVtx;
 typedef struct {
     u8 pad0[8];
-    s32 f8;
-} Mat341f4;
+    s32 hdr_e;
+} TexScrollMat;
 typedef struct {
-    Vtx341f4 *f0;
-    s32 f4;
-    Mat341f4 *f8;
-    s16 fC;
-    s16 fE;
-} Ent341f4;
+    TexScrollVtx *hdr_a;
+    s32 hdr_c;
+    TexScrollMat *hdr_e;
+    s16 hdr_g;
+    s16 slot_flg;
+} TexScrollPart;
 typedef struct {
-    s32 f0;
-    Ent341f4 *f4;
-} Sub341f4;
+    s32 hdr_a;
+    TexScrollPart *hdr_c;
+} TexScrollModel;
 typedef struct {
     u8 pad0[0xC8];
-    Sub341f4 *fC8;
-} Arg341f4;
+    TexScrollModel *model_ptr;
+} TexScrollActor;
 typedef struct {
     s16 vx, vy, vz, pad;
-} SVECTOR_u20;
+} IkHeadSvec;
 typedef struct {
     s32 vx, vy, vz, pad;
 } VECTOR;
 typedef struct {
     u8 pad00[0x08];
-    u8 f08[0x44];
+    u8 local_mtx[0x44];
     union {
         VECTOR v;
         struct {
             s32 vx, vy, vz;
-            SVECTOR_u20 rot;
+            IkHeadSvec rot;
         } s;
     } u4C;
     u8 pad60[0xD0];
-    s16 f130;
-    s16 f132;
-    s16 f134;
-    s16 f136;
-    s16 f138;
-    s16 f13A;
-    u8 f13C;
-    u8 f13D;
+    s16 ik_rot_x;
+    s16 ik_rot_y;
+    s16 ik_rot_z;
+    s16 ik_vel_x;
+    s16 ik_vel_y;
+    s16 ik_vel_z;
+    u8 ik_state;
+    u8 ik_sub_state;
     u8 pad13E[0x3A];
-} Part;
-typedef struct Obj {
+} IkHeadLookPart;
+typedef struct IkHeadLookActor {
     u8 pad00[0x20C];
-    s16 f20C;
-    s16 f20E;
-    s16 f210;
+    s16 look_ofs_x;
+    s16 look_ofs_y;
+    s16 look_ofs_z;
     u8 pad212[0x22];
-    Part *f234;
+    IkHeadLookPart *parts_ptr;
     u8 pad238[0x1C];
-    struct Obj *f254;
+    struct IkHeadLookActor *look_target_actor;
     u8 pad258[4];
-    u8 f25C;
-    u8 f25D;
-} Obj;
+    u8 ik_flags;
+    u8 ik_target_idx;
+} IkHeadLookActor;
 typedef struct {
     u8 pad00[0x19D38];
-    Obj *f19D38[32];
-} GlobalC76B0_u20;
+    IkHeadLookActor *enemy_work_ptrs[32];
+} IkGameStateHeadLook;
 typedef struct {
     s16 x, y, z, pad;
 } SVEC;
 typedef struct {
     s32 w[4];
-} S16B;
+} IkYawVec4;
 typedef struct {
     u8 pad00[0x08];
-    u8 f08[0x44];
-    s32 f4C[4];
+    u8 local_mtx[0x44];
+    s32 world_tx[4];
     u8 pad5C[0xD4];
-    u16 f130;
+    u16 ik_rot_x;
     u8 pad132[2];
-    u16 f134;
+    u16 ik_rot_z;
     u8 pad136[2];
-    u16 f138;
+    u16 ik_vel_y;
     u8 pad13A[2];
-    u8 f13C;
+    u8 ik_state;
     u8 pad13D[0x3B];
-} Part_u21;
-typedef struct Obj_u21 Obj_u21;
-struct Obj_u21 {
+} IkHeadYawPart;
+typedef struct IkHeadYawActor IkHeadYawActor;
+struct IkHeadYawActor {
     u8 pad00[0x234];
-    Part_u21 *f234;
+    IkHeadYawPart *parts_ptr;
     u8 pad238[0x18];
-    Obj_u21 *f250;
+    IkHeadYawActor *target_actor;
     u8 pad254[8];
-    u8 f25C;
-    u8 f25D;
+    u8 ik_flags;
+    u8 ik_target_idx;
 };
 typedef struct {
     u8 pad00[0x4C];
-    s32 f4C[4];
+    s32 world_tx[4];
     u8 pad5C[0xD4];
-    u16 f130;
+    u16 ik_rot_x;
     u8 pad132[2];
-    u16 f134;
+    u16 ik_rot_z;
     u8 pad136[2];
-    u16 f138;
+    u16 ik_vel_y;
     u8 pad13A[2];
-    u8 f13C;
+    u8 ik_state;
     u8 pad13D[0x3B];
-} Part_u22;
-typedef struct Obj_u22_2 Obj_u22_2;
-struct Obj_u22_2 {
+} IkHeadOfsPart;
+typedef struct IkHeadOfsActor IkHeadOfsActor;
+struct IkHeadOfsActor {
     u8 pad00[0x234];
-    Part_u22 *f234;
+    IkHeadOfsPart *parts_ptr;
     u8 pad238[0x18];
-    Obj_u22_2 *f250;
+    IkHeadOfsActor *target_actor;
     u8 pad254[8];
-    u8 f25C;
-    u8 f25D;
+    u8 ik_flags;
+    u8 ik_target_idx;
 };
 typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
-} VECTOR_u2_2;
+} IkPonytailVec3;
 typedef struct {
     u8 pad0[8];
-    s32 f08[8];
+    s32 local_mtx[8];
     u8 pad1[0x32];
-    u16 f5a;
-    u16 f5c;
+    u16 rot_y_5a;
+    u16 rot_z_5c;
     u8 pad2[0x11A];
-} Part34d3c;
+} IkPonytailPart;
 typedef struct {
     u8 pad0[0x14];
-    s32 f14[8];
+    s32 world_mtx[8];
     u8 pad1[0x30];
-    s16 f64;
-    u16 f66;
+    s16 rot_x;
+    u16 rot_y;
     u8 pad2[0x1CC];
-    Part34d3c *f234;
-} Arg34d3c;
+    IkPonytailPart *parts_ptr;
+} IkPonytailActor;
 typedef struct {
     s32 pad0[8];
     s32 mat[8];
     s32 pad1[16];
-} Stack34d3c;
+} IkPonytailMtxBuf;
 typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
     s32 pad;
-} VECTOR_u1;
+} IkHairChainVec3;
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1C;
-    s32 f20;
-    s32 f24;
+    s32 trans_x;
+    s32 trans_y;
+    s32 trans_z;
     u8 pad28[0x10];
     MATRIX mat;
     SVECTOR rot;
     u8 pad60[0x118];
-} Part34e0c;
+} IkHairChainPart;
 typedef struct {
     u8 pad0[0x234];
-    Part34e0c *parts;
-} Obj34e0c;
+    IkHairChainPart *parts;
+} IkHairChainActor;
 typedef struct {
-    u16 f00;
-    u16 f02;
-    s16 f04;
-    s16 f06;
-    s16 f08;
-    s16 f0A;
-    s16 f0C;
-} Table34e0c;
+    u16 field_a;
+    u16 field_b;
+    s16 field_c;
+    s16 field_d;
+    s16 local_mtx;
+    s16 param_a;
+    s16 param_c;
+} IkHairChainParam;
 typedef struct {
     u8 pad0[8];
-    s32 f08[8];
+    s32 local_mtx[8];
     u8 pad1[0x10];
-    s32 f38[8];
+    s32 world_mtx_38[8];
     u16 pad2;
-    u16 f5a;
-    u16 f5c;
+    u16 rot_y_5a;
+    u16 rot_z_5c;
     u8 pad3[0xD2];
-    u16 f130;
+    u16 ik_rot_x;
     u8 pad4[0x46];
-} Part350e8;
+} IkHairAllPart;
 typedef struct {
-    s32 f00;
+    s32 field_a;
     u8 pad0[0x10];
-    s32 f14[8];
+    s32 world_mtx[8];
     u8 pad1[0x30];
-    s16 f64;
-    u16 f66;
+    s16 rot_x;
+    u16 rot_y;
     u8 pad2[0x1CC];
-    Part350e8 *f234;
+    IkHairAllPart *parts_ptr;
     u8 pad3[0x24];
-    u8 f25c;
-} Arg350e8;
+    u8 ik_flags;
+} IkHairAllActor;
 typedef struct {
     s32 pad0[8];
     s32 mat[8];
     s32 pad1[16];
-} Stack350e8;
+} IkHairAllMtxBuf;
 typedef struct {
     u8 pad0[0x8];
-    u8 f8[0x30];
-    u8 f38[0x22];
-    u16 f5A;
-    u16 f5C;
+    u8 hdr_e[0x30];
+    u8 world_mtx_38[0x22];
+    u16 rot_y_5a;
+    u16 rot_z_5c;
     u8 pad5E[0x15AA];
-    u8 f1608[4];
-} Sub_351e8;
+    u8 coat_tail_ref[4];
+} IkCoatTailPart;
 typedef struct {
     u32 flags;
     u8 pad4[0x10];
-    u8 f14[0x50];
-    u16 f64;
-    u16 f66;
+    u8 world_mtx[0x50];
+    u16 rot_x;
+    u16 rot_y;
     u8 pad68[0x1CC];
-    Sub_351e8 *f234;
-} Arg_351e8;
+    IkCoatTailPart *parts_ptr;
+} IkCoatTailActor;
 typedef struct {
     union {
         s32 xy;
@@ -536,188 +536,188 @@ typedef struct {
     } u;
     s16 z;
     s16 pad;
-} SVECTOR_u2;
+} IkPendulumSvec;
 typedef struct {
     s32 x;
     s32 y;
     s32 z;
     s32 pad;
-} VECTOR_u2;
+} IkPendulumVec;
 typedef struct {
     s16 m[3][3];
     s16 pad;
     s32 tx;
     s32 ty;
     s32 tz;
-} MATRIX_u2;
+} IkPendulumMtx;
 typedef struct {
     u8 pad0[0x1E];
-    u16 f1E;
+    u16 prev_tx;
     u8 pad20[2];
-    u16 f22;
+    u16 prev_ty;
     u8 pad24[2];
-    u16 f26;
+    u16 prev_tz;
     u8 pad28[0x10];
-    MATRIX_u2 mat;
-    SVECTOR_u2 rot;
+    IkPendulumMtx mat;
+    IkPendulumSvec rot;
     u8 pad60[0xD0];
-    u16 f130;
-    u16 f132;
-} Actor352C4;
+    u16 ik_rot_x;
+    u16 ik_rot_y;
+} IkPendulumBone;
 typedef struct {
     u8 pad0[0x19CB4];
-    u8 *f19CB4;
-} Sys352C4;
+    u8 *pendulum_cfg_ptr;
+} IkGameStatePendulum;
 typedef struct {
     u8 pad0[0x60];
-    s32 f60;
-} Sub359ac;
+    s32 room_anim_ptr;
+} EvtAnimStageInfo;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub359ac *f1827C;
+    EvtAnimStageInfo *stage_info;
     u8 pad1[4];
-    s32 f18284;
+    s32 event_anim_buf;
     u8 pad2[0x17D4];
-    s32 f19A5C;
+    s32 game_status_flg;
     u8 pad3[0x7B98];
-    s16 f215F8;
-    s16 f215FA;
-} S_800c76b0_u2;
+    s16 room_id;
+    s16 stage_id;
+} EvtAnimGameStateLoad;
 typedef struct {
     u32 flags;
     u8 pad4[0x228];
-    void *f22C;
-    void *f230;
+    void *wpn_anim_tbl;
+    void *wpn_anim_data;
 } EntObj;
 typedef struct {
     u8 pad0[0x60];
-    u8 *f60;
+    u8 *room_anim_ptr;
 } RoomObj;
 typedef struct {
     u8 pad0[0x1827C];
-    RoomObj *f1827C;
+    RoomObj *stage_info;
     u8 pad18280[0x17DC];
-    u32 f19A5C;
+    u32 game_status_flg;
     u8 pad19A60[0x24C];
-    void *f19CAC;
-    void *f19CB0;
+    void *evt_anim_tbl;
+    void *evt_anim_data;
     u8 pad19CB4[0x84];
-    EntObj *f19D38[32];
-} S_800c76b0_u6;
+    EntObj *enemy_work_ptrs[32];
+} EvtAnimGameStateBind;
 typedef struct {
     s32 a;
     s32 b;
 } Pair8;
 typedef struct {
     u8 pad0[0x26A];
-    u8 f26a;
-} S35b84Arg;
+    u8 defeated_bit_idx;
+} DefeatedFlagActor;
 typedef struct {
     u8 pad0[0x19A5C];
-    u32 f19a5c;
+    u32 game_status_flg;
     u8 pad1[0x215F8 - 0x19A60];
-    s16 f215f8;
-} S35b84Glob;
+    s16 room_id;
+} DefeatedFlagGameState;
 typedef struct {
     s16 m[3][3];
     s16 pad;
     s32 t[3];
-} MATRIX_u13;
+} SkinCamMtx;
 typedef struct {
     u8 pad0[0x24];
-    u8 *f24;
-} Sub27c;
+    u8 *trans_z;
+} SkinStageInfo;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub27c *f1827C;
+    SkinStageInfo *stage_info;
     u8 pad18280[0x17C1];
-    u8 f19A41;
+    u8 mirror_room_flg;
     u8 pad19A42[0x1A];
-    u32 f19A5C;
+    u32 game_status_flg;
     u8 pad19A60[0x7B9C];
-    s16 f215FC;
-} S_c76b0;
+    s16 cur_cam_idx;
+} SkinGameStateMirror;
 typedef struct {
     u8 pad0[0x28];
-    u8 f28[0x20C];
-    void *f234;
+    u8 pos_x[0x20C];
+    void *parts_ptr;
     u8 pad238[8];
-    void *f240;
-} Obj35e3c;
+    void *skin_buf_ptr;
+} SkinMirrorActor;
 typedef struct {
     s16 x, y, z, pad;
-} Vec16_36008;
+} SkinVec16;
 typedef struct {
-    s16 f00;
-    s16 f02;
-    s16 f04;
+    s16 field_a;
+    s16 field_b;
+    s16 field_c;
     u8 pad06[6];
-    s8 f0C;
-    s8 f0D;
-    s8 f0E;
-    s8 f0F;
-} VtxSrc36008;
+    s8 param_c;
+    s8 nrm_y;
+    s8 nrm_z;
+    s8 nrm_pad;
+} SkinSrcVtx;
 typedef struct {
-    VtxSrc36008 *verts;
-    s32 f04;
-    s32 f08;
-    s32 f0C;
-} Part36008;
+    SkinSrcVtx *verts;
+    s32 field_c;
+    s32 local_mtx;
+    s32 param_c;
+} SkinSrcPart;
 typedef struct {
     u32 count;
-    Part36008 *parts;
-    s32 f08;
+    SkinSrcPart *parts;
+    s32 local_mtx;
     s32 *morph;
-} Model36008;
+} SkinSrcModel;
 typedef struct {
     u8 pad0[0xC8];
-    Model36008 *model;
-} Obj36008;
+    SkinSrcModel *model;
+} SkinAllocActor;
 typedef struct {
-    u16 f00;
+    u16 field_a;
     u16 count;
-    Vec16_36008 *f04;
-    Vec16_36008 *f08;
-    Vec16_36008 *f0C;
-    Vec16_36008 *f10;
-    Vec16_36008 f14;
-    Vec16_36008 *f1C;
-    Vec16_36008 *f20;
-    Vec16_36008 *f24;
-    s32 f28;
-    Vec16_36008 f2C;
-    u16 *f34;
-} Dst36008;
+    SkinVec16 *field_c;
+    SkinVec16 *local_mtx;
+    SkinVec16 *param_c;
+    SkinVec16 *slot_param;
+    SkinVec16 world_mtx;
+    SkinVec16 *trans_x;
+    SkinVec16 *trans_y;
+    SkinVec16 *trans_z;
+    s32 pos_x;
+    SkinVec16 pos_y;
+    u16 *blend_idx_tbl;
+} SkinJointBlendBuf;
 typedef struct {
-    s16 f00;
-    s16 f02;
-} Pair16_36008;
+    s16 field_a;
+    s16 field_b;
+} SkinGroupPair;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u16 f2;
+    u8 hdr_a;
+    u8 buf_b1;
+    u16 hdr_b;
     u8 pad4[8];
-    u8 *fC;
-    u8 *f10;
+    u8 *hdr_g;
+    u8 *slot_param;
     u8 pad14[0x10];
-    u8 *f24;
+    u8 *trans_z;
     u8 pad28[0xC];
-    void *f34;
-} Arg36_2;
+    void *blend_idx_tbl;
+} SkinBlendBufArg;
 typedef struct {
     u32 count;
     u32 *ptrs;
-    u32 unk8;
+    u32 model_flags;
     u32 *hdr;
 } ModelInfo;
 typedef struct {
     u8 pad0[0xC8];
     ModelInfo *info;
-} Arg36_1;
+} SkinBlendModelActor;
 typedef struct {
     u8 pad0[0x234];
     u8 *parts;
-} Arg36_0;
+} SkinBlendPartsActor;
 typedef struct {
     u8 pad0[0x16];
     s16 tx;
@@ -725,7 +725,7 @@ typedef struct {
     s16 ty;
     u8 pad1C[2];
     s16 tz;
-} Mat36;
+} SkinBoneTransMtx;
 typedef struct {
     u16 count;
     s16 off;
@@ -743,68 +743,68 @@ typedef struct {
     s8 nx, ny, nz, padF;
 } VtxOut;
 typedef struct {
-    u32 f00;
+    u32 field_a;
     u8 pad0[0x28 - 4];
-    u8 f28;
+    u8 pos_x;
     u8 pad1[0x78 - 0x29];
-    u8 f78;
+    u8 actor_work_buf;
     u8 pad2[0x234 - 0x79];
-    u8 *f234;
-} S36694Arg;
+    u8 *parts_ptr;
+} SkinRootDlActor;
 typedef struct {
     u8 pad0[0x18290];
-    s32 f18290;
-} S36694Glob;
+    s32 room_light_ptr;
+} SkinRootDlGameState;
 typedef struct {
     s16 m[3][3];
     s16 pad;
     s32 t[3];
-} MATRIX_u17;
+} SkinScaledMtx;
 typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
     s32 pad;
-} VECTOR_u17;
+} SkinScaledVec;
 typedef struct {
     u8 pad0[0x18290];
-    s32 f18290;
-} GlobalC76B0_u2;
+    s32 room_light_ptr;
+} SkinScaledGameState;
 typedef struct {
     u8 pad0[0x4C];
-    s32 f4C;
-} Sub234;
+    s32 world_tx;
+} SkinScaledRootPart;
 typedef struct {
     u32 flags;          /* 0x000 */
     u8 pad04[0x24];
-    s32 f28;            /* 0x028 */
+    s32 pos_x;            /* 0x028 */
     u8 pad2C[0x4C];
-    s32 f78;            /* 0x078 */
+    s32 actor_work_buf;            /* 0x078 */
     u8 pad7C[0x1B8];
-    Sub234 *f234;       /* 0x234 */
-} Arg0_36734;
+    SkinScaledRootPart *parts_ptr;       /* 0x234 */
+} SkinScaledActor;
 typedef struct {
     u32 flags;          /* 0x000 */
     u8 pad04[0x34];
-    MATRIX_u17 mat;         /* 0x038 */
+    SkinScaledMtx mat;         /* 0x038 */
     u8 pad58[0x78];
-    s32 fD0;            /* 0x0D0 */
+    s32 light_mtx_buf;            /* 0x0D0 */
     u8 padD4[0x50];
-    s16 f124;           /* 0x124 */
-    s16 f126;           /* 0x126 */
-    s16 f128;           /* 0x128 */
-} Arg1_36734;
+    s16 scale_x;           /* 0x124 */
+    s16 scale_y;           /* 0x126 */
+    s16 scale_z;           /* 0x128 */
+} SkinScaledBone;
 
 extern s32 g_pad_stick_dir_pressed;
 extern s32 k_tag_e64;
-extern Entry337c4 g_shadow_slot_pool[50];
-extern Hdr337c4 g_shadow_tex_buf;
+extern ShadowSlotEntry g_shadow_slot_pool[50];
+extern ShadowTexHeader g_shadow_tex_buf;
 extern s32 g_shadow_rot_x;
 extern s32 g_shadow_rot_y;
 extern s32 g_shadow_rot_z;
 extern u8 g_shadow_mtx_pool[50][0x40];
-extern Table34e0c *k_ik_hair_chain_tables[];
-extern MATRIX_u2 g_player_world_mtx;
+extern IkHairChainParam *k_ik_hair_chain_tables[];
+extern IkPendulumMtx g_player_world_mtx;
 extern u16 **k_actor_room_event_anim_scen_a;
 extern u16 **k_actor_room_event_anim_scen_b;
 extern s32 g_enemy_defeated_flags_a;
@@ -815,35 +815,35 @@ extern s32 k_skin_joint_torso_l_arm;
 extern s32 k_skin_joint_pelvis_r_leg;
 extern s32 k_skin_joint_pelvis_l_leg;
 extern s32 k_skin_joint_r_elbow;
-extern MATRIX_u13 g_cam_view_mtx;
-extern MATRIX_u13 g_cam_mirror_view_mtx;
+extern SkinCamMtx g_cam_view_mtx;
+extern SkinCamMtx g_cam_mirror_view_mtx;
 extern s32 k_skin_joint_mirror_torso;
 
 extern s32 gte_ratan(s32);
 extern s32 sndmgr_queue_actor_sfx();
 extern void rom_archive_load_entry(s32, void *, s32, void *);
 extern void camutil_byte_copy(void *, void *, s32);
-extern void gte_rot_matrix_x(s32, Mat33B7C *);
+extern void gte_rot_matrix_x(s32, ShadowMtxSlot *);
 extern Gfx *gfx_cam_emit_setup_dl(Gfx *);
 extern f32 fmath_atan2f(f32, f32);
 extern s32 gte_rsin(s32);
-extern void mirror_calc_rel_matrix(void *, MATRIX_u2 *, MATRIX_u2 *);
+extern void mirror_calc_rel_matrix(void *, IkPendulumMtx *, IkPendulumMtx *);
 extern s32 rom_load_paired_bundle(u16, s32);
 extern void bitflag_set(void *, u32);
-extern void mirror_clone_actor_parts(Obj35e3c *);
+extern void mirror_clone_actor_parts(SkinMirrorActor *);
 extern u8 mirror_is_point_visible(void *, u32, void *);
 extern void camutil_noop_d(void *);
-extern void gte_mtx_scale(MATRIX_u17 *, VECTOR_u17 *);
-extern void gte_mtx_transpose(MATRIX_u17 *, MATRIX_u17 *);
-void actor_sample_player_root_pos(Out_33404 *arg0, s32 arg1, In_33404 *arg2, u32 *arg3);
+extern void gte_mtx_scale(SkinScaledMtx *, SkinScaledVec *);
+extern void gte_mtx_transpose(SkinScaledMtx *, SkinScaledMtx *);
+void actor_sample_player_root_pos(KinRootSampleOut *arg0, s32 arg1, KinRootSampleIn *arg2, u32 *arg3);
 void ik_calc_aim_yaw_pitch(void *a0, void *a1, void *a2, s16 arg3);
-void ik_step_pendulum_spring(Actor352C4 *arg0, MATRIX_u2 *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12);
+void ik_step_pendulum_spring(IkPendulumBone *arg0, IkPendulumMtx *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12);
 s16 ik_atan2_pitch(s16 arg0, s16 arg1);
 s16 ik_atan2_roll(s16 arg0, s16 arg1);
-Vec16_36008 *skin_alloc_joint_blend_bufs(s32 arg0, Obj36008 *arg1, Dst36008 *arg2, Vec16_36008 *arg3);
-void skin_blend_joint_vertices(Arg36_0 *arg0, Arg36_1 *arg1, Arg36_2 *arg2);
-void skin_submit_root_part_dl(S36694Arg *arg0);
-void skin_submit_scaled_part_dl(Arg0_36734 *arg0, Arg1_36734 *arg1);
+SkinVec16 *skin_alloc_joint_blend_bufs(s32 arg0, SkinAllocActor *arg1, SkinJointBlendBuf *arg2, SkinVec16 *arg3);
+void skin_blend_joint_vertices(SkinBlendPartsActor *arg0, SkinBlendModelActor *arg1, SkinBlendBufArg *arg2);
+void skin_submit_root_part_dl(SkinRootDlActor *arg0);
+void skin_submit_scaled_part_dl(SkinScaledActor *arg0, SkinScaledBone *arg1);
 
 s32 actor_point_in_xz_rect(void *arg0, void *arg1) {
     if (((u32) (*(s16 *)((s8 *)(arg1) + (4))) < (u32) ((*(s32 *)(arg0)) - (*(s16 *)(arg1)))) || ((u32) (*(s16 *)((s8 *)(arg1) + (6))) < (u32) ((*(s32 *)((s8 *)(arg0) + (8))) - (*(s16 *)((s8 *)(arg1) + (2)))))) {
@@ -852,7 +852,7 @@ s32 actor_point_in_xz_rect(void *arg0, void *arg1) {
     return 1;
 }
 
-void actor_apply_local_vel_xz(Arg32b5c *arg0, s32 arg1) {
+void actor_apply_local_vel_xz(KinVelXzActor *arg0, s32 arg1) {
     extern void gte_rot_matrix_yxz(s16 *, s32 *);
     extern void gte_apply_matrix_sv_asm(s32 *, s32 *, s16 *);
 
@@ -860,15 +860,15 @@ void actor_apply_local_vel_xz(Arg32b5c *arg0, s32 arg1) {
     s32 sp18[8];
 
     sp10[0] = 0;
-    sp10[1] = arg0->f66 + arg1;
+    sp10[1] = arg0->rot_y + arg1;
     sp10[2] = 0;
     gte_rot_matrix_yxz(sp10, sp18);
-    gte_apply_matrix_sv_asm(sp18, arg0->f1e0, sp10);
+    gte_apply_matrix_sv_asm(sp18, arg0->spd_vec, sp10);
     arg0->x += sp10[0];
     arg0->z += sp10[2];
 }
 
-void actor_apply_local_vel_yz(S_arg0 *arg0, s32 arg1, s32 arg2) {
+void actor_apply_local_vel_yz(KinVelYzActor *arg0, s32 arg1, s32 arg2) {
     extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
     extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 
@@ -879,13 +879,13 @@ void actor_apply_local_vel_yz(S_arg0 *arg0, s32 arg1, s32 arg2) {
     rot.vy = arg0->ry + arg1;
     rot.vz = arg0->rz + arg2;
     gte_rot_matrix_yxz(&rot, &mat);
-    gte_apply_matrix_sv_asm(&mat, &arg0->f1E0, &rot);
+    gte_apply_matrix_sv_asm(&mat, &arg0->spd_x, &rot);
     arg0->x += rot.vx;
     arg0->y += rot.vy;
     arg0->z += rot.vz;
 }
 
-void actor_apply_surface_vel(Obj_32c6c *arg0, s32 arg1, s32 arg2) {
+void actor_apply_surface_vel(KinSurfaceVelActor *arg0, s32 arg1, s32 arg2) {
     extern void gte_comp_matrix_asm(s32, Mat32 *, Mat32 *);
 
     extern void gte_rot_matrix_yxz(SVec *, Mat32 *);
@@ -895,11 +895,11 @@ void actor_apply_surface_vel(Obj_32c6c *arg0, s32 arg1, s32 arg2) {
     Mat32 m1;
     Mat32 m2;
     v.x = 0;
-    v.y = arg0->f66 + arg1;
-    v.z = arg0->f68 + arg2;
+    v.y = arg0->rot_y + arg1;
+    v.z = arg0->rot_z + arg2;
     gte_rot_matrix_yxz(&v, &m1);
-    gte_comp_matrix_asm(arg0->f70, &m1, &m2);
-    gte_apply_matrix_sv_asm(&m2, arg0->f1E0, &v);
+    gte_comp_matrix_asm(arg0->root_mtx_ptr, &m1, &m2);
+    gte_apply_matrix_sv_asm(&m2, arg0->spd_x, &v);
     arg0->x += v.x;
     arg0->y += v.y;
     arg0->z += v.z;
@@ -924,29 +924,29 @@ s32 actor_atan2_xz(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     return var_v0;
 }
 
-void actor_turn_toward_xz(Obj32 *arg0, s16 arg1, s16 arg2, s32 arg3) {
+void actor_turn_toward_xz(KinTurnXzActor *arg0, s16 arg1, s16 arg2, s32 arg3) {
     u16 step;
     s32 tgt;
     u16 cur;
     s32 diff;
 
     step = arg3;
-    tgt = actor_atan2_xz(arg0->f2A, arg0->f32, arg1, arg2);
+    tgt = actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, arg1, arg2);
     arg3 <<= 16;
     arg3 >>= 16;
     if (arg3 & 0x8000) {
         step = -arg3;
         tgt = (tgt + 0x800) & 0xFFF;
     }
-    cur = arg0->f66;
+    cur = arg0->rot_y;
     diff = (u16)(step + (u16)(tgt - cur)) & 0xFFF;
     if (diff < ((s32)((s16)step) * 2)) {
-        arg0->f66 = tgt;
+        arg0->rot_y = tgt;
     } else {
         u16 nv = cur - step;
-        arg0->f66 = nv;
+        arg0->rot_y = nv;
         if ((u32)diff < 0x801U) {
-            arg0->f66 = (u16)(nv + (u16)(step << 1));
+            arg0->rot_y = (u16)(nv + (u16)(step << 1));
         }
     }
 }
@@ -966,7 +966,7 @@ s32 actor_calc_turn_step_xz(void *arg0, s16 arg1, s16 arg2, s32 arg3) {
     return -a3;
 }
 
-void actor_turn_toward_yaw(Arg *arg0, s32 arg1, s32 arg2) {
+void actor_turn_toward_yaw(KinTurnYawActor *arg0, s32 arg1, s32 arg2) {
     s32 spd = (s32)((u32)arg2 | (((u32)arg2 << 1) & 1U));
     s32 target = (s32)((u32)arg1 | (((u32)arg1 << 1) & 1U));
     u16 cur;
@@ -978,15 +978,15 @@ void actor_turn_toward_yaw(Arg *arg0, s32 arg1, s32 arg2) {
         spd = -arg2;
         target = (arg1 + 0x800) & 0xFFF;
     }
-    cur = arg0->f66;
+    cur = arg0->rot_y;
     diff = (spd + (target - cur)) & 0xFFF;
     if (diff < ((s16)spd * 2)) {
-        arg0->f66 = target;
+        arg0->rot_y = target;
         return;
     }
-    arg0->f66 = cur - spd;
+    arg0->rot_y = cur - spd;
     if ((u32)diff < 0x801U) {
-        arg0->f66 = (cur - spd) + (spd * 2);
+        arg0->rot_y = (cur - spd) + (spd * 2);
     }
 }
 
@@ -1018,24 +1018,24 @@ s32 actor_within_xz_dist(s32 arg0, s32 arg1, s32 arg2) {
     return gte_sqrt_u32((temp_v0 * temp_v0) + (temp_v0_2 * temp_v0_2)) < (u32) arg2;
 }
 
-s32 actor_offset_within_xz_dist(S3307cObj *arg0, S3307cVec *arg1, u32 arg2, S3307cOff *arg3) {
-    extern void gte_apply_matrix_asm(S3307cObj *, S3307cOff *, S3307cVec *);
+s32 actor_offset_within_xz_dist(KinDistOrigin *arg0, KinDistTarget *arg1, u32 arg2, KinDistOffset *arg3) {
+    extern void gte_apply_matrix_asm(KinDistOrigin *, KinDistOffset *, KinDistTarget *);
 
     extern u32 gte_sqrt_u32(s32);
 
-    S3307cOff off;
-    S3307cVec pos;
+    KinDistOffset off;
+    KinDistTarget pos;
     s32 dx;
     s32 dz;
 
     if (arg3 == NULL) {
-        off.f00 = 0;
-        off.f04 = 0;
+        off.field_a = 0;
+        off.field_c = 0;
     } else {
-        s32 t0 = arg3->f00;
-        u16 t1 = arg3->f04;
-        off.f00 = t0;
-        off.f04 = t1;
+        s32 t0 = arg3->field_a;
+        u16 t1 = arg3->field_c;
+        off.field_a = t0;
+        off.field_c = t1;
     }
     gte_apply_matrix_asm(arg0, &off, &pos);
     pos.x += arg0->x;
@@ -1055,43 +1055,43 @@ s32 actor_is_target_in_front(void *arg0, void *arg1) {
 }
 
 s32 actor_check_struggle_input(void) {
-    extern S_800c76b0 g_game_state;
+    extern KinGameStateStruggle g_game_state;
 
-    if ((g_game_state.unk18268 & 0x34F) || (g_pad_stick_dir_pressed & 0xF000)) {
+    if ((g_game_state.pad_trigger_flg & 0x34F) || (g_pad_stick_dir_pressed & 0xF000)) {
         return 1;
     }
     return 0;
 }
 
-void actor_sync_grapple_origin(Obj331fc *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void actor_sync_grapple_origin(KinGrappleSyncActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void gte_rot_matrix_y(s32, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
-    extern GlobalC76B0 g_game_state;
+    extern void gte_apply_matrix_sv_asm(MATRIX *, KinGrappleSvec *, KinGrappleSvec *);
+    extern KinGameStateGrapple g_game_state;
     extern MATRIX k_gte_identity_mtx;
 
     MATRIX mat;
-    SVECTOR_u1 sv;
-    Obj331fc *p = g_game_state.f18288;
+    KinGrappleSvec sv;
+    KinGrappleSyncActor *p = g_game_state.cur_actor_ptr;
 
     actor_sample_player_root_pos(&sv, arg3, arg1, arg2);
     mat = k_gte_identity_mtx;
-    gte_rot_matrix_y(p->f66, &mat);
+    gte_rot_matrix_y(p->rot_y, &mat);
     gte_apply_matrix_sv_asm(&mat, &sv, &sv);
-    p->f200 = p->f2A - sv.vx;
-    p->f202 = p->f2E - sv.vy;
-    p->f204 = p->f32 - sv.vz;
-    arg0->f200 = p->f200;
-    arg0->f202 = p->f202;
-    arg0->f204 = p->f204;
+    p->grapple_ofs_x = p->pos_x_lo - sv.vx;
+    p->grapple_ofs_y = p->pos_y_lo - sv.vy;
+    p->grapple_ofs_z = p->pos_z_lo - sv.vz;
+    arg0->grapple_ofs_x = p->grapple_ofs_x;
+    arg0->grapple_ofs_y = p->grapple_ofs_y;
+    arg0->grapple_ofs_z = p->grapple_ofs_z;
 }
 
-void actor_apply_grapple_offset(S_arg0_u1 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void actor_apply_grapple_offset(KinGrappleOfsActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void gte_rot_matrix_y(s32, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u7 *, SVECTOR_u7 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, KinGrappleOfsSvec *, KinGrappleOfsSvec *);
     extern MATRIX k_gte_identity_mtx;
 
     MATRIX mat;
-    SVECTOR_u7 vec;
+    KinGrappleOfsSvec vec;
 
     actor_sample_player_root_pos(&vec, arg3, arg1, arg2);
     mat = k_gte_identity_mtx;
@@ -1102,8 +1102,8 @@ void actor_apply_grapple_offset(S_arg0_u1 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->z = arg0->oz + vec.vz;
 }
 
-void actor_sample_player_root_pos(Out_33404 *arg0, s32 arg1, In_33404 *arg2, u32 *arg3) {
-    extern S_800c76b0_u8 g_game_state;
+void actor_sample_player_root_pos(KinRootSampleOut *arg0, s32 arg1, KinRootSampleIn *arg2, u32 *arg3) {
+    extern KinGameStateRootSample g_game_state;
 
     u32 *p;
     u32 entry;
@@ -1111,47 +1111,47 @@ void actor_sample_player_root_pos(Out_33404 *arg0, s32 arg1, In_33404 *arg2, u32
     u8 *base;
     s32 idx;
     u8 *fr_base;
-    u16 f4;
+    u16 hdr_c;
     u32 off;
-    p = &arg3[g_game_state.f18288->f1E8];
+    p = &arg3[g_game_state.cur_actor_ptr->move_no];
     entry = *p;
     cnt = entry & 0xFFFF;
     if (arg1 != 0) {
         off = entry >> 16;
-        idx = cnt - g_game_state.f18288->f1E9 - 1;
+        idx = cnt - g_game_state.cur_actor_ptr->move_cnt - 1;
         base = (u8 *)arg3 + off;
     } else {
         off = entry >> 16;
-        idx = g_game_state.f18288->f1E9;
+        idx = g_game_state.cur_actor_ptr->move_cnt;
         base = (u8 *)arg3 + off;
     }
     p = (u32 *)(base + idx * 4);
-    fr_base = (u8 *)arg2 + arg2->f0;
-    f4 = arg2->f4;
+    fr_base = (u8 *)arg2 + arg2->hdr_a;
+    hdr_c = arg2->hdr_c;
     if (*p & 0x8000) {
         do {
             p++;
         } while (*p & 0x8000);
     }
-    fr_base += (f4 >> 2) * (*p & 0xFFF) * 4;
-    arg0->f0 = ((Frame_33404 *)fr_base)->f4;
-    arg0->f2 = ((Frame_33404 *)fr_base)->fA;
-    arg0->f4 = ((Frame_33404 *)fr_base)->f8;
+    fr_base += (hdr_c >> 2) * (*p & 0xFFF) * 4;
+    arg0->hdr_a = ((KinRootSampleFrame *)fr_base)->hdr_c;
+    arg0->hdr_b = ((KinRootSampleFrame *)fr_base)->hdr_f;
+    arg0->hdr_c = ((KinRootSampleFrame *)fr_base)->hdr_e;
     if (((u32)arg0 << 1) & 1U) {
-        do { do { do { arg0->f0 = *(u16 *)((u8 *)arg3 + (u32)arg0); } while (0); } while (0); } while (0);
+        do { do { do { arg0->hdr_a = *(u16 *)((u8 *)arg3 + (u32)arg0); } while (0); } while (0); } while (0);
     }
 }
 
-void actor_extract_anim_root_delta(Obj334c8 *arg0, u8 *arg1, u8 *arg2, s32 arg3) {
-    u32 off0 = arg0->f1E8 * 4;
-    Hdr334c8 hdr = *(Hdr334c8 *)(arg2 + off0);
+void actor_extract_anim_root_delta(KinRootDeltaActor *arg0, u8 *arg1, u8 *arg2, s32 arg3) {
+    u32 off0 = arg0->move_no * 4;
+    KinRootDeltaHdr hdr = *(KinRootDeltaHdr *)(arg2 + off0);
     u8 *base;
     u32 cnt;
     u32 off;
     u32 idx;
     u32 stride;
     u32 mul;
-    Frame334c8 *frame;
+    KinRootDeltaFrame *frame;
     u32 x, z;
     u16 y;
     s16 vx, vz;
@@ -1160,26 +1160,26 @@ void actor_extract_anim_root_delta(Obj334c8 *arg0, u8 *arg1, u8 *arg2, s32 arg3)
     cnt = hdr.cnt;
     if (arg3 != 0) {
         off = hdr.off;
-        idx = cnt - arg0->f1E9 - 1;
+        idx = cnt - arg0->move_cnt - 1;
         base = arg2 + off;
     } else {
         off = hdr.off;
-        idx = arg0->f1E9;
+        idx = arg0->move_cnt;
         base = arg2 + off;
     }
     stride = *(u32 *)(arg1 + 4) >> 18;
     {
         u32 off1 = idx * 4;
         mul = stride * (*(u32 *)(base + off1) & 0xFFF);
-        frame = (Frame334c8 *)(arg1 + *(u16 *)arg1);
-        frame = (Frame334c8 *)((u8 *)frame + mul * 4);
+        frame = (KinRootDeltaFrame *)(arg1 + *(u16 *)arg1);
+        frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
     }
-    x = frame->f4;
-    z = frame->f8;
-    y = frame->fA;
+    x = frame->hdr_c;
+    z = frame->hdr_e;
+    y = frame->hdr_f;
     vx = x;
     vz = z;
-    if (arg0->f1E9 == 0) {
+    if (arg0->move_cnt == 0) {
         arg0->root_prev.xy_word = 0;
         arg0->root_prev_z = 0;
         if (arg3 != 0) {
@@ -1187,13 +1187,13 @@ void actor_extract_anim_root_delta(Obj334c8 *arg0, u8 *arg1, u8 *arg2, s32 arg3)
             arg0->root_prev.xy.x = x;
             arg0->root_prev.xy.y = y;
             arg0->root_prev_z = z;
-            off2 = arg0->f1E8 * 4;
-            mul = stride * (*(u32 *)(arg2 + ((Hdr334c8 *)(arg2 + off2))->off) & 0xFFF);
-            frame = (Frame334c8 *)(arg1 + *(u16 *)arg1);
-            frame = (Frame334c8 *)((u8 *)frame + mul * 4);
-            arg0->root_prev.xy.x += frame->f4;
-            arg0->root_prev.xy.y += frame->fA;
-            arg0->root_prev_z += frame->f8;
+            off2 = arg0->move_no * 4;
+            mul = stride * (*(u32 *)(arg2 + ((KinRootDeltaHdr *)(arg2 + off2))->off) & 0xFFF);
+            frame = (KinRootDeltaFrame *)(arg1 + *(u16 *)arg1);
+            frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
+            arg0->root_prev.xy.x += frame->hdr_c;
+            arg0->root_prev.xy.y += frame->hdr_f;
+            arg0->root_prev_z += frame->hdr_e;
         }
     }
     old0 = arg0->root_prev.xy.x;
@@ -1202,23 +1202,23 @@ void actor_extract_anim_root_delta(Obj334c8 *arg0, u8 *arg1, u8 *arg2, s32 arg3)
     arg0->root_prev.xy.x = vx;
     arg0->root_prev.xy.y = y;
     arg0->root_prev_z = vz;
-    arg0->f1E0 = vx - old0;
-    arg0->f1E2 = y - old1;
-    arg0->f1E4 = vz - old2;
+    arg0->spd_x = vx - old0;
+    arg0->spd_y = y - old1;
+    arg0->spd_z = vz - old2;
 }
 
 s32 actor_rand_u8(void) {
-    extern S_800c76b0_u10 g_game_state;
+    extern KinGameStateRand g_game_state;
 
     u8 pad[4];
-    u32 v0 = g_game_state.f18270.h.lo;
+    u32 v0 = g_game_state.rng_seed.h.lo;
     u32 v1 = (v0 >> 7) & 0xFF;
 
     (void)pad;
     do {
         v0 = ((v0 + v1) & 0xFF) | (v1 << 8);
     } while (0);
-    g_game_state.f18270.w = v0;
+    g_game_state.rng_seed.w = v0;
     return v0 & 0xFF;
 }
 
@@ -1231,35 +1231,35 @@ void actor_trigger_anim_sfx(void *arg0) {
     }
 }
 
-void actor_pin_foot_ik_anchor(WorkObj *arg0, s32 arg1, s32 arg2) {
+void actor_pin_foot_ik_anchor(KinFootIkActor *arg0, s32 arg1, s32 arg2) {
     extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
 
     extern s32 gte_sqrt_u32(s32);
     extern void gte_rot_matrix_yxz(s16 *, MATRIX *);
 
     MATRIX mat;
-    Part376 *parts = arg0->f234;
+    KinFootIkPart *parts = arg0->parts_ptr;
 
-    gte_rot_matrix_yxz(arg0->f64, &arg0->f14);
-    gte_comp_matrix_asm(&arg0->f14, &parts[0].mat, &mat);
+    gte_rot_matrix_yxz(arg0->rot_x, &arg0->world_mtx);
+    gte_comp_matrix_asm(&arg0->world_mtx, &parts[0].mat, &mat);
     gte_comp_matrix_asm(&mat, &parts[1].mat, &mat);
     parts = &parts[arg2 * 3 + 4];
     gte_comp_matrix_asm(&mat, &parts[-2].mat, &mat);
     gte_comp_matrix_asm(&mat, &parts[-1].mat, &mat);
     gte_comp_matrix_asm(&mat, &parts[0].mat, &mat);
     if (arg1 == 0) {
-        arg0->f14.t[0] -= mat.t[0] - parts->f4C;
-        arg0->f14.t[2] -= mat.t[2] - parts->f54;
+        arg0->world_mtx.t[0] -= mat.t[0] - parts->world_tx;
+        arg0->world_mtx.t[2] -= mat.t[2] - parts->world_tz;
     } else {
-        s32 dx = mat.t[0] - parts->f4C;
-        s32 dz = mat.t[2] - parts->f54;
-        arg0->f1E0 = gte_sqrt_u32(dx * dx + dz * dz);
+        s32 dx = mat.t[0] - parts->world_tx;
+        s32 dz = mat.t[2] - parts->world_tz;
+        arg0->spd_x = gte_sqrt_u32(dx * dx + dz * dz);
     }
 }
 
 void shadow_system_init(void) {
-    extern Hdr337c4 g_shadow_tex_hdr;
-    extern Vtx337c4 g_shadow_vtx_pool[50][4];
+    extern ShadowTexHeader g_shadow_tex_hdr;
+    extern ShadowInitVtx g_shadow_vtx_pool[50][4];
 
     u32 sz1, sz2;
     u8 *src1, *dst1;
@@ -1269,11 +1269,11 @@ void shadow_system_init(void) {
     rom_archive_load_entry(0x1EC2, &g_shadow_tex_buf, 1, &k_tag_e64);
     g_shadow_tex_hdr = g_shadow_tex_buf;
     {
-        u32 p1 = g_shadow_tex_hdr.f4 * g_shadow_tex_hdr.f8;
-        u32 p2 = g_shadow_tex_hdr.fC * g_shadow_tex_hdr.f10;
+        u32 p1 = g_shadow_tex_hdr.hdr_c * g_shadow_tex_hdr.hdr_e;
+        u32 p2 = g_shadow_tex_hdr.hdr_g * g_shadow_tex_hdr.slot_param;
         dst1 = (u8 *)(((u32)&g_shadow_tex_buf + 27) & ~7);
         src1 = (u8 *)&g_shadow_tex_buf + 20;
-        g_shadow_tex_hdr.f14 = dst1;
+        g_shadow_tex_hdr.world_mtx = dst1;
         sz1 = p1 >> 1;
         sz2 = p2 << 1;
     }
@@ -1283,9 +1283,9 @@ void shadow_system_init(void) {
             *(u8 *)((u32)dst1 + n - 1) = *(u8 *)((u32)src1 + n - 1);
         }
     }
-    src2 = g_shadow_tex_hdr.f14 + sz1;
+    src2 = g_shadow_tex_hdr.world_mtx + sz1;
     dst1 = (u8 *)(((u32)src2 + 7) & ~7);
-    g_shadow_tex_hdr.f18 = dst1;
+    g_shadow_tex_hdr.tex_or_mtx = dst1;
     if (src2 != dst1) {
         u32 n = sz2;
         while (n-- != 0) {
@@ -1293,25 +1293,25 @@ void shadow_system_init(void) {
         }
     }
     {
-        Entry337c4 *ep = g_shadow_slot_pool;
-        Vtx337c4 *vp = g_shadow_vtx_pool[0];
+        ShadowSlotEntry *ep = g_shadow_slot_pool;
+        ShadowInitVtx *vp = g_shadow_vtx_pool[0];
         i = 50;
         do {
-            ep->fE = 0;
-            ep->f18 = 0x80808000;
-            vp[0].tc[0] = (g_shadow_tex_hdr.f4 - 1) << 6;
-            vp[0].tc[1] = (g_shadow_tex_hdr.f8 - 1) << 6;
+            ep->slot_flg = 0;
+            ep->tex_or_mtx = 0x80808000;
+            vp[0].tc[0] = (g_shadow_tex_hdr.hdr_c - 1) << 6;
+            vp[0].tc[1] = (g_shadow_tex_hdr.hdr_e - 1) << 6;
             vp[1].tc[0] = 0;
-            vp[1].tc[1] = (g_shadow_tex_hdr.f8 - 1) << 6;
+            vp[1].tc[1] = (g_shadow_tex_hdr.hdr_e - 1) << 6;
             vp[2].tc[0] = 0;
             vp[2].tc[1] = 0;
-            vp[3].tc[0] = (g_shadow_tex_hdr.f4 - 1) << 6;
+            vp[3].tc[0] = (g_shadow_tex_hdr.hdr_c - 1) << 6;
             vp[3].tc[1] = 0;
             vp[0].ob[1] = 0;
             vp[1].ob[1] = 0;
             vp[2].ob[1] = 0;
             vp[3].ob[1] = 0;
-            camutil_byte_copy(ep->f40, &ep->f18, 40);
+            camutil_byte_copy(ep->mtx_buf, &ep->tex_or_mtx, 40);
             vp += 4;
             ep++;
         } while (--i != 0);
@@ -1357,62 +1357,62 @@ void shadow_alloc_slot(s32 **arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
     (*(s16 *)((s8 *)(var_v1) + (6))) = (s16) (arg2 >> 0x10);
 }
 
-void shadow_update_slot_pos(S_arg0_u15 *arg0, s16 arg1, s16 arg2, s32 arg3) {
+void shadow_update_slot_pos(ShadowUpdateSlot *arg0, s16 arg1, s16 arg2, s32 arg3) {
     extern void gte_rot_matrix_y(s32, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, S_sp30 *, SVECTOR_u15 *);
+    extern void gte_apply_matrix_sv_asm(MATRIX *, ShadowLocalOfs *, ShadowPosSvec *);
     extern MATRIX k_gte_identity_mtx;
 
     MATRIX mtx;
-    S_sp30 v1;
-    SVECTOR_u15 v2;
+    ShadowLocalOfs v1;
+    ShadowPosSvec v2;
 
-    if (arg0 != NULL && arg0->fE != 0) {
+    if (arg0 != NULL && arg0->slot_flg != 0) {
         mtx = k_gte_identity_mtx;
         gte_rot_matrix_y(arg2, &mtx);
         {
-            s32 x = arg0->f0;
-            u16 y = arg0->f2;
-            v1.f0 = x;
-            v1.f4 = y;
+            s32 x = arg0->hdr_a;
+            u16 y = arg0->hdr_b;
+            v1.hdr_a = x;
+            v1.hdr_c = y;
         }
         gte_apply_matrix_sv_asm(&mtx, &v1, &v2);
-        arg0->f10 = arg2;
-        arg0->f8 = v2.vx + arg0->f14->f2;
-        arg0->fA = arg1;
-        arg0->fC = v2.vz + arg0->f14->fA;
-        arg0->fE |= 4;
+        arg0->slot_param = arg2;
+        arg0->hdr_e = v2.vx + arg0->world_mtx->hdr_b;
+        arg0->hdr_f = arg1;
+        arg0->hdr_g = v2.vz + arg0->world_mtx->hdr_f;
+        arg0->slot_flg |= 4;
         if (arg3 != 0) {
-            arg0->fE &= ~4;
+            arg0->slot_flg &= ~4;
         }
     }
 }
 
 #define GBI(pkt, a, b) { Gfx *_g = (pkt); _g->w0 = (a); _g->w1 = (b); }
 void shadow_render_all(void) {
-    extern void gte_mtx_to_n64_mtx(Mat33B7C *, void *);
-    extern void gte_rot_matrix_z(s32, Mat33B7C *);
+    extern void gte_mtx_to_n64_mtx(ShadowMtxSlot *, void *);
+    extern void gte_rot_matrix_z(s32, ShadowMtxSlot *);
     extern s32 geom2d_point_in_quad(Vec4i *, s32);
 
-    extern void gte_rot_matrix_y(s32, Mat33B7C *);
-    extern Sys33B7C g_game_state;
-    extern Eff33B7C g_shadow_slots[50];
+    extern void gte_rot_matrix_y(s32, ShadowMtxSlot *);
+    extern ShadowGameState g_game_state;
+    extern ShadowRenderSlot g_shadow_slots[50];
     extern Mat32 k_gte_identity_mtx;
-    extern Tex33B7C g_shadow_tex_hdr;
-    extern Vtx33B7C g_shadow_vtx_pool[50][4];
+    extern ShadowTexDesc g_shadow_tex_hdr;
+    extern ShadowQuadVtx g_shadow_vtx_pool[50][4];
 
-    Mat33B7C mat;
+    ShadowMtxSlot mat;
     s32 pad_stack[5];
     Vec4i pos;
     s32 sp60;
     s32 i;
-    Eff33B7C *e;
+    ShadowRenderSlot *e;
     u8 (*mtx)[0x40];
-    Vtx33B7C (*vtx)[4];
+    ShadowQuadVtx (*vtx)[4];
 
-    if (!(g_game_state.f19A80 & 0x80000) || (g_game_state.f19A3C & 0x100)) {
+    if (!(g_game_state.shadow_render_flg & 0x80000) || (g_game_state.sys_flg_0 & 0x100)) {
         mtx = g_shadow_mtx_pool;
         vtx = g_shadow_vtx_pool;
-        sp60 = g_game_state.f18290;
+        sp60 = g_game_state.room_light_ptr;
         GBI(g_game_state.gdl++, 0xE7000000, 0);
         e = g_shadow_slots;
         g_game_state.gdl = gfx_cam_emit_setup_dl(g_game_state.gdl);
@@ -1545,22 +1545,22 @@ void shadow_post_render_noop(void) {
 
 }
 
-void actor_scroll_part_tex_uv(Arg341f4 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void actor_scroll_part_tex_uv(TexScrollActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg3 >= 0) {
-        Sub341f4 *s = arg0->fC8;
-        Ent341f4 *e = s->f4;
-        s32 cnt = s->f0;
+        TexScrollModel *s = arg0->model_ptr;
+        TexScrollPart *e = s->hdr_c;
+        s32 cnt = s->hdr_a;
         for (;;) {
             cnt--;
             if (cnt == -1) {
                 return;
             }
-            if (e->f8->f8 == arg3) {
-                s32 n = e->fE;
-                Vtx341f4 *v = e->f0;
+            if (e->hdr_e->hdr_e == arg3) {
+                s32 n = e->slot_flg;
+                TexScrollVtx *v = e->hdr_a;
                 while (--n != -1) {
-                    v->f8 += arg1 << 8;
-                    v->fA += arg2 << 8;
+                    v->hdr_e += arg1 << 8;
+                    v->hdr_f += arg2 << 8;
                     v++;
                 }
             }
@@ -1569,44 +1569,44 @@ void actor_scroll_part_tex_uv(Arg341f4 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void ik_update_head_look_at(Obj *arg0, s16 arg1) {
-    extern GlobalC76B0_u20 g_game_state;
-    extern void gte_rot_matrix_yxz(SVECTOR_u20 *, void *);
+void ik_update_head_look_at(IkHeadLookActor *arg0, s16 arg1) {
+    extern IkGameStateHeadLook g_game_state;
+    extern void gte_rot_matrix_yxz(IkHeadSvec *, void *);
 
-    SVECTOR_u20 sp10;
+    IkHeadSvec sp10;
     VECTOR sp18;
-    Obj *target;
-    Part *p;
+    IkHeadLookActor *target;
+    IkHeadLookPart *p;
     s16 s2;
     s16 lim;
     s16 step;
     s16 *cur;
 
-    if (arg0->f25C & 1) {
+    if (arg0->ik_flags & 1) {
         return;
     }
 
-    target = arg0->f254;
+    target = arg0->look_target_actor;
     {
-        Part *tp;
-        p = &arg0->f234[arg0->f25D];
-        s2 = arg0->f234[0].u4C.s.rot.vy;
-        tp = &target->f234[target->f25D];
+        IkHeadLookPart *tp;
+        p = &arg0->parts_ptr[arg0->ik_target_idx];
+        s2 = arg0->parts_ptr[0].u4C.s.rot.vy;
+        tp = &target->parts_ptr[target->ik_target_idx];
         sp18 = tp->u4C.v;
     }
 
-    if (arg0->f25C & 4) {
+    if (arg0->ik_flags & 4) {
         s32 vx, vy;
-        vy = arg0->f20E;
+        vy = arg0->look_ofs_y;
         sp18.vy = vy;
-        vx = arg0->f20C;
+        vx = arg0->look_ofs_x;
         sp18.vx = vx;
-        sp18.vz = arg0->f210;
+        sp18.vz = arg0->look_ofs_z;
         if ((u16)vy == 0x8000) {
-            Obj *o = g_game_state.f19D38[vx];
-            Part *tp = &o->f234[o->f25D];
+            IkHeadLookActor *o = g_game_state.enemy_work_ptrs[vx];
+            IkHeadLookPart *tp = &o->parts_ptr[o->ik_target_idx];
             if (vx == 0x15) {
-                tp = &arg0->f234[arg0->f25D];
+                tp = &arg0->parts_ptr[arg0->ik_target_idx];
             }
             sp18 = tp->u4C.v;
         }
@@ -1614,38 +1614,38 @@ void ik_update_head_look_at(Obj *arg0, s16 arg1) {
 
     ik_calc_aim_yaw_pitch(&p->u4C.v, &sp18, &sp10, arg1 + s2);
 
-    if (arg0->f25C & 8) {
+    if (arg0->ik_flags & 8) {
         sp10.vx = 0;
-        sp10.vy = s2 + (arg0->f20E + arg1);
-        sp10.vz = arg0->f210;
+        sp10.vy = s2 + (arg0->look_ofs_y + arg1);
+        sp10.vz = arg0->look_ofs_z;
     }
 
-    if (arg0->f25C & 0x40) {
-        if (arg0->f210 == 0) {
+    if (arg0->ik_flags & 0x40) {
+        if (arg0->look_ofs_z == 0) {
             s16 tmp = arg1 - 0x80;
-            arg0->f210 = 1;
-            arg0->f20E = s2 + (p->f138 + tmp);
+            arg0->look_ofs_z = 1;
+            arg0->look_ofs_y = s2 + (p->ik_vel_y + tmp);
         }
-        sp10.vy = arg0->f20E;
+        sp10.vy = arg0->look_ofs_y;
     }
 
-    if (arg0->f25C & 2) {
+    if (arg0->ik_flags & 2) {
         sp10.vy = s2 + (arg1 + p->u4C.s.rot.vy);
     }
 
-    if (arg0->f25C & 0x10) {
+    if (arg0->ik_flags & 0x10) {
         sp10.vz = p->u4C.s.rot.vz;
     }
 
-    if (arg0 == target && !(arg0->f25C & 0x80)) {
+    if (arg0 == target && !(arg0->ik_flags & 0x80)) {
         sp10.vy = s2 + (arg1 + p->u4C.s.rot.vy);
         sp10.vz = p->u4C.s.rot.vz;
     }
 
-    step = p->f134;
-    lim = p->f138;
-    if (arg0->f25C & 0x80) {
-        step = p->f13C;
+    step = p->ik_rot_z;
+    lim = p->ik_vel_y;
+    if (arg0->ik_flags & 0x80) {
+        step = p->ik_state;
     }
 
     {
@@ -1659,42 +1659,42 @@ void ik_update_head_look_at(Obj *arg0, s16 arg1) {
         }
     }
 
-    cur = &p->f130;
+    cur = &p->ik_rot_x;
     {
-        s16 d = ((sp10.vy - (p->f130 + (s2 + (arg1 + p->u4C.s.rot.vy)))) + step) & 0xFFF;
-        p->f130 -= step;
+        s16 d = ((sp10.vy - (p->ik_rot_x + (s2 + (arg1 + p->u4C.s.rot.vy)))) + step) & 0xFFF;
+        p->ik_rot_x -= step;
         if (!(d & 0x800)) {
-            p->f130 += (u16)(step << 1);
+            p->ik_rot_x += (u16)(step << 1);
         }
         if (d < (step * 2)) {
-            p->f130 = sp10.vy - (s2 + (arg1 + p->u4C.s.rot.vy));
-            if (arg0->f25C & 0x40) {
+            p->ik_rot_x = sp10.vy - (s2 + (arg1 + p->u4C.s.rot.vy));
+            if (arg0->ik_flags & 0x40) {
                 s32 t, u, r;
-                arg0->f20C--;
-                if (arg0->f20C == 0) {
-                    arg0->f25C = 0x12;
+                arg0->look_ofs_x--;
+                if (arg0->look_ofs_x == 0) {
+                    arg0->ik_flags = 0x12;
                 }
                 t = arg1 + 0x80;
-                u = arg0->f20E - t;
+                u = arg0->look_ofs_y - t;
                 r = s2 - u;
-                arg0->f20E = s2 + (arg1 + r);
+                arg0->look_ofs_y = s2 + (arg1 + r);
             }
         }
     }
     p->u4C.s.rot.vy += *cur;
 
-    if (arg0->f25C & 0x20) {
-        if (arg0->f210 == 0) {
-            arg0->f210 = 1;
-            arg0->f20E = p->f13A;
+    if (arg0->ik_flags & 0x20) {
+        if (arg0->look_ofs_z == 0) {
+            arg0->look_ofs_z = 1;
+            arg0->look_ofs_y = p->ik_vel_z;
         }
-        sp10.vz = arg0->f20E;
+        sp10.vz = arg0->look_ofs_y;
     }
 
-    step = p->f136;
-    lim = p->f13A;
-    if (arg0->f25C & 0x80) {
-        step = p->f13D;
+    step = p->ik_vel_x;
+    lim = p->ik_vel_z;
+    if (arg0->ik_flags & 0x80) {
+        step = p->ik_sub_state;
     }
 
     if (((sp10.vz + lim) & 0xFFF) > (lim * 2)) {
@@ -1705,48 +1705,48 @@ void ik_update_head_look_at(Obj *arg0, s16 arg1) {
         }
     }
 
-    cur = &p->f132;
+    cur = &p->ik_rot_y;
     {
-        s16 d = ((sp10.vz - (p->u4C.s.rot.vz + p->f132)) + step) & 0xFFF;
-        p->f132 -= step;
+        s16 d = ((sp10.vz - (p->u4C.s.rot.vz + p->ik_rot_y)) + step) & 0xFFF;
+        p->ik_rot_y -= step;
         if (!(d & 0x800)) {
-            p->f132 += (u16)(step << 1);
+            p->ik_rot_y += (u16)(step << 1);
         }
         if (d < (step * 2)) {
-            p->f132 = sp10.vz - p->u4C.s.rot.vz;
-            if (arg0->f25C & 0x20) {
+            p->ik_rot_y = sp10.vz - p->u4C.s.rot.vz;
+            if (arg0->ik_flags & 0x20) {
                 if (sp10.vz != 0) {
-                    arg0->f20C--;
-                    if (arg0->f20C == 0) {
-                        arg0->f25C = 0x12;
+                    arg0->look_ofs_x--;
+                    if (arg0->look_ofs_x == 0) {
+                        arg0->ik_flags = 0x12;
                     }
-                    arg0->f20E = 0;
+                    arg0->look_ofs_y = 0;
                 }
-                if ((arg0->f25C & 0x20) && sp10.vz == 0) {
-                    arg0->f20E = p->f13A;
+                if ((arg0->ik_flags & 0x20) && sp10.vz == 0) {
+                    arg0->look_ofs_y = p->ik_vel_z;
                 }
             }
         }
     }
 
     p->u4C.s.rot.vz += *cur;
-    gte_rot_matrix_yxz(&p->u4C.s.rot, p->f08);
-    p->u4C.s.rot.vy -= p->f130;
+    gte_rot_matrix_yxz(&p->u4C.s.rot, p->local_mtx);
+    p->u4C.s.rot.vy -= p->ik_rot_x;
     p->u4C.s.rot.vz -= *cur;
 }
 
 #define PART_F5A(p) (*(u16 *)((u8 *)(p) + 0x5A))
 #define PART_F58(p) ((void *)((u8 *)(p) + 0x58))
-#define PART_S16B(p) (*(S16B *)((u8 *)(p) + 0x4C))
-void ik_update_head_yaw_only(Obj_u21 *arg0, s16 arg1) {
+#define PART_S16B(p) (*(IkYawVec4 *)((u8 *)(p) + 0x4C))
+void ik_update_head_yaw_only(IkHeadYawActor *arg0, s16 arg1) {
     extern void gte_rot_matrix_yxz(void *, void *);
 
     SVEC sp10;
-    S16B sp18;
-    Obj_u21 *other;
-    Part_u21 *base;
-    Part_u21 *p;
-    Part_u21 *op;
+    IkYawVec4 sp18;
+    IkHeadYawActor *other;
+    IkHeadYawPart *base;
+    IkHeadYawPart *p;
+    IkHeadYawPart *op;
     s16 base_y;
     s16 sum_y;
     u16 spd;
@@ -1757,18 +1757,18 @@ void ik_update_head_yaw_only(Obj_u21 *arg0, s16 arg1) {
     s16 delta;
     s32 delta_mod;
 
-    if (arg0->f25C & 1) {
+    if (arg0->ik_flags & 1) {
         return;
     }
-    base = arg0->f234;
-    p = &base[arg0->f25D];
-    other = arg0->f250;
+    base = arg0->parts_ptr;
+    p = &base[arg0->ik_target_idx];
+    other = arg0->target_actor;
     base_y = PART_F5A(base);
     sum_y = arg1 + base_y;
-    op = &other->f234[other->f25D];
+    op = &other->parts_ptr[other->ik_target_idx];
     sp18 = PART_S16B(op);
-    ik_calc_aim_yaw_pitch(&p->f4C, &sp18, &sp10, sum_y);
-    if (arg0->f25C & 2) {
+    ik_calc_aim_yaw_pitch(&p->world_tx, &sp18, &sp10, sum_y);
+    if (arg0->ik_flags & 2) {
         sp10.y = base_y + (arg1 + PART_F5A(p));
     }
     if (arg0 == other) {
@@ -1776,10 +1776,10 @@ void ik_update_head_yaw_only(Obj_u21 *arg0, s16 arg1) {
         sp10.z = 0;
         sp10.y = y;
     }
-    spd = p->f134;
-    lim = p->f138;
-    if (arg0->f25C & 0x80) {
-        spd = p->f13C;
+    spd = p->ik_rot_z;
+    lim = p->ik_vel_y;
+    if (arg0->ik_flags & 0x80) {
+        spd = p->ik_state;
     }
     diff = (sp10.y - arg1) - base_y;
     if (((diff + lim) & 0xFFF) > lim * 2) {
@@ -1791,31 +1791,31 @@ void ik_update_head_yaw_only(Obj_u21 *arg0, s16 arg1) {
     }
     {
         u16 py = PART_F5A(p);
-        cur = p->f130;
+        cur = p->ik_rot_x;
         next_cur = cur - spd;
         delta = spd + (sp10.y - (cur + (base_y + (arg1 + py))));
         delta_mod = delta & 0xFFF;
-        p->f130 = next_cur;
+        p->ik_rot_x = next_cur;
         if (!(delta & 0x800)) {
-            p->f130 = next_cur + spd * 2;
+            p->ik_rot_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
-            p->f130 = sp10.y - (base_y + (arg1 + PART_F5A(p)));
+            p->ik_rot_x = sp10.y - (base_y + (arg1 + PART_F5A(p)));
         }
     }
-    PART_F5A(p) += p->f130;
-    gte_rot_matrix_yxz(PART_F58(p), p->f08);
-    PART_F5A(p) -= p->f130;
+    PART_F5A(p) += p->ik_rot_x;
+    gte_rot_matrix_yxz(PART_F58(p), p->local_mtx);
+    PART_F5A(p) -= p->ik_rot_x;
 }
 
-void ik_calc_head_yaw_offset(Obj_u22_2 *arg0, s16 arg1, u16 *arg2) {
+void ik_calc_head_yaw_offset(IkHeadOfsActor *arg0, s16 arg1, u16 *arg2) {
 
     SVEC sp10;
-    S16B sp18;
-    Obj_u22_2 *other;
-    Part_u22 *base;
-    Part_u22 *p;
-    Part_u22 *op;
+    IkYawVec4 sp18;
+    IkHeadOfsActor *other;
+    IkHeadOfsPart *base;
+    IkHeadOfsPart *p;
+    IkHeadOfsPart *op;
     s16 base_y;
     u16 spd;
     s16 lim;
@@ -1826,18 +1826,18 @@ void ik_calc_head_yaw_offset(Obj_u22_2 *arg0, s16 arg1, u16 *arg2) {
     s32 delta_mod;
     u32 idx;
 
-    if (arg0->f25C & 1) {
+    if (arg0->ik_flags & 1) {
         return;
     }
-    other = arg0->f250;
-    idx = arg0->f25D;
-    base = arg0->f234;
+    other = arg0->target_actor;
+    idx = arg0->ik_target_idx;
+    base = arg0->parts_ptr;
     base_y = PART_F5A(base);
-    op = &other->f234[other->f25D];
+    op = &other->parts_ptr[other->ik_target_idx];
     p = &base[idx];
     sp18 = PART_S16B(op);
-    ik_calc_aim_yaw_pitch(&p->f4C, &sp18, &sp10, (s16)(arg1 + base_y));
-    if (arg0->f25C & 2) {
+    ik_calc_aim_yaw_pitch(&p->world_tx, &sp18, &sp10, (s16)(arg1 + base_y));
+    if (arg0->ik_flags & 2) {
         sp10.y = base_y + (arg1 + PART_F5A(p));
     }
     if (arg0 == other) {
@@ -1845,10 +1845,10 @@ void ik_calc_head_yaw_offset(Obj_u22_2 *arg0, s16 arg1, u16 *arg2) {
         sp10.z = 0;
         sp10.y = y;
     }
-    spd = p->f134;
-    lim = p->f138;
-    if (arg0->f25C & 0x80) {
-        spd = p->f13C;
+    spd = p->ik_rot_z;
+    lim = p->ik_vel_y;
+    if (arg0->ik_flags & 0x80) {
+        spd = p->ik_state;
     }
     diff = (sp10.y - arg1) - base_y;
     if (((diff + lim) & 0xFFF) > lim * 2) {
@@ -1860,26 +1860,26 @@ void ik_calc_head_yaw_offset(Obj_u22_2 *arg0, s16 arg1, u16 *arg2) {
     }
     {
         u16 py = PART_F5A(p);
-        cur = p->f130;
+        cur = p->ik_rot_x;
         next_cur = cur - spd;
         delta = spd + (sp10.y - (cur + (base_y + (arg1 + py))));
         delta_mod = delta & 0xFFF;
-        p->f130 = next_cur;
+        p->ik_rot_x = next_cur;
         if (!(delta & 0x800)) {
-            p->f130 = next_cur + spd * 2;
+            p->ik_rot_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
-            p->f130 = sp10.y - (base_y + (arg1 + PART_F5A(p)));
+            p->ik_rot_x = sp10.y - (base_y + (arg1 + PART_F5A(p)));
         }
     }
-    *arg2 = p->f130;
+    *arg2 = p->ik_rot_x;
 }
 
 void ik_calc_aim_yaw_pitch(void *a0, void *a1, void *a2, s16 arg3) {
     extern s32 gte_sqrt_u32(s32);
 
-    VECTOR_u2_2 *arg0 = a0;
-    VECTOR_u2_2 *arg1 = a1;
+    IkPonytailVec3 *arg0 = a0;
+    IkPonytailVec3 *arg1 = a1;
     SVECTOR *arg2 = a2;
     s32 dx = arg1->vx - arg0->vx;
     s32 dz = arg1->vz - arg0->vz;
@@ -1905,44 +1905,44 @@ void ik_calc_aim_yaw_pitch(void *a0, void *a1, void *a2, s16 arg3) {
     }
 }
 
-void ik_update_ponytail_part9(Arg34d3c *arg0) {
+void ik_update_ponytail_part9(IkPonytailActor *arg0) {
     extern void gte_rot_matrix_yxz(s16 *, s32 *);
     extern void gte_comp_matrix_asm(s32 *, s32 *, s32 *);
 
-    Stack34d3c st;
-    Part34d3c *p;
-    Part34d3c *p1;
+    IkPonytailMtxBuf st;
+    IkPonytailPart *p;
+    IkPonytailPart *p1;
     s16 ang;
 
-    p = arg0->f234;
-    gte_rot_matrix_yxz(&arg0->f64, arg0->f14);
+    p = arg0->parts_ptr;
+    gte_rot_matrix_yxz(&arg0->rot_x, arg0->world_mtx);
     p1 = p;
     p += 9;
-    gte_comp_matrix_asm(arg0->f14, p1->f08, st.mat);
-    ang = arg0->f66 + p1->f5a;
-    p1->f5c &= 0xFFF;
+    gte_comp_matrix_asm(arg0->world_mtx, p1->local_mtx, st.mat);
+    ang = arg0->rot_y + p1->rot_y_5a;
+    p1->rot_z_5c &= 0xFFF;
     ik_step_pendulum_spring(p, st.mat, 0x190, 0, 0x28, 4, 0, 0x190, 0, 0x18, 4, 0, ang);
 }
 
-void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
+void ik_step_hair_chain_segment(IkHairChainActor *arg0, s32 arg1, s16 arg2) {
     extern void gte_rot_matrix_zyx(SVECTOR *, MATRIX *);
     extern void gte_rot_matrix_y(s32, MATRIX *);
-    extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR_u1 *);
+    extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, IkHairChainVec3 *);
     extern MATRIX k_gte_identity_mtx;
 
-    VECTOR_u1 pad_v;
-    VECTOR_u1 v0;
+    IkHairChainVec3 pad_v;
+    IkHairChainVec3 v0;
     SVECTOR sv0;
     SVECTOR pad_sv;
     MATRIX mat;
     SVECTOR sv1;
-    VECTOR_u1 v1;
+    IkHairChainVec3 v1;
     SVECTOR sv2;
-    VECTOR_u1 v2;
-    Table34e0c *tbl;
-    Part34e0c *parts;
-    Part34e0c *cur;
-    Part34e0c *prev;
+    IkHairChainVec3 v2;
+    IkHairChainParam *tbl;
+    IkHairChainPart *parts;
+    IkHairChainPart *cur;
+    IkHairChainPart *prev;
     MATRIX *m_cur;
     MATRIX *m_prev;
     s32 *t_cur;
@@ -1952,7 +1952,7 @@ void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
     tbl = k_ik_hair_chain_tables[arg1];
     parts = arg0->parts;
     cur = &parts[arg1 + 15];
-    if (tbl->f0C == 0) {
+    if (tbl->param_c == 0) {
         prev = &parts[8];
         base_rot = parts[0].rot.vz + prev->rot.vz;
     } else {
@@ -1962,8 +1962,8 @@ void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
 
     m_cur = &cur->mat;
     m_prev = &prev->mat;
-    sv1.vx = tbl->f00 * 16;
-    sv1.vy = tbl->f02 * 16;
+    sv1.vx = tbl->field_a * 16;
+    sv1.vy = tbl->field_b * 16;
     sv1.vz = 0;
     gte_apply_matrix_asm(m_cur, &sv1, &v1);
     t_cur = cur->mat.t;
@@ -1971,9 +1971,9 @@ void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
     v1.vy = (v1.vy >> 4) + t_cur[1];
     v1.vz = (v1.vz >> 4) + t_cur[2];
 
-    sv0.vx = (u16)cur->f1C * 16;
-    sv0.vy = (u16)cur->f20 * 16;
-    sv0.vz = (u16)cur->f24 * 16;
+    sv0.vx = (u16)cur->trans_x * 16;
+    sv0.vy = (u16)cur->trans_y * 16;
+    sv0.vz = (u16)cur->trans_z * 16;
     gte_apply_matrix_asm(m_prev, &sv0, &v0);
     t_cur[0] = v0.vx = (v0.vx >> 4) + m_prev->t[0];
     t_cur[1] = v0.vy = (v0.vy >> 4) + m_prev->t[1];
@@ -1988,16 +1988,16 @@ void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
 
     {
         s32 tmp = (s32)(fmath_atan2f((f32)v2.vy, (f32)v2.vx) * 651.89862060546875f);
-        ang = ((tbl->f04 + (s16)base_rot) - tmp) & 0xFFF;
+        ang = ((tbl->field_c + (s16)base_rot) - tmp) & 0xFFF;
     }
     if (ang > 0x800) {
         ang -= 0x1000;
     }
-    if (ang > tbl->f06) {
-        ang = tbl->f06;
+    if (ang > tbl->field_d) {
+        ang = tbl->field_d;
     }
-    if (ang < tbl->f08) {
-        ang = tbl->f08;
+    if (ang < tbl->local_mtx) {
+        ang = tbl->local_mtx;
     }
     cur->rot.vz = (base_rot - ang) + (ang >> 4);
     cur->rot.vx = 0;
@@ -2005,28 +2005,28 @@ void ik_step_hair_chain_segment(Obj34e0c *arg0, s32 arg1, s16 arg2) {
     gte_rot_matrix_zyx(&cur->rot, m_cur);
 }
 
-void ik_update_hair_chain_all(Arg350e8 *arg0) {
+void ik_update_hair_chain_all(IkHairAllActor *arg0) {
     extern void gte_rot_matrix_yxz(s16 *, s32 *);
     extern void gte_comp_matrix_asm(s32 *, s32 *, s32 *);
 
-    Stack350e8 st;
-    Part350e8 *p1;
-    Part350e8 *p2;
+    IkHairAllMtxBuf st;
+    IkHairAllPart *p1;
+    IkHairAllPart *p2;
     s16 ang;
 
-    p1 = arg0->f234;
-    p2 = (Part350e8 *)((u8 *)p1 + (0xBC0 | (((u32)p1 << 1) & 1U)));
-    if (!(arg0->f00 & 0x40000)) {
-        gte_rot_matrix_yxz(&arg0->f64, arg0->f14);
+    p1 = arg0->parts_ptr;
+    p2 = (IkHairAllPart *)((u8 *)p1 + (0xBC0 | (((u32)p1 << 1) & 1U)));
+    if (!(arg0->field_a & 0x40000)) {
+        gte_rot_matrix_yxz(&arg0->rot_x, arg0->world_mtx);
     }
-    gte_comp_matrix_asm(arg0->f14, p1->f08, st.mat);
+    gte_comp_matrix_asm(arg0->world_mtx, p1->local_mtx, st.mat);
     do {
-        gte_comp_matrix_asm(st.mat, p2->f08, p2->f38);
+        gte_comp_matrix_asm(st.mat, p2->local_mtx, p2->world_mtx_38);
     } while (0);
-    ang = p2->f5a + (arg0->f66 + p1->f5a);
-    p1->f5c &= 0xFFF;
-    if (!(arg0->f25c & 1)) {
-        ang += p2->f130;
+    ang = p2->rot_y_5a + (arg0->rot_y + p1->rot_y_5a);
+    p1->rot_z_5c &= 0xFFF;
+    if (!(arg0->ik_flags & 1)) {
+        ang += p2->ik_rot_x;
     }
     ik_step_hair_chain_segment(arg0, 0, ang);
     ik_step_hair_chain_segment(arg0, 1, ang);
@@ -2034,56 +2034,56 @@ void ik_update_hair_chain_all(Arg350e8 *arg0) {
     ik_step_hair_chain_segment(arg0, 3, ang);
 }
 
-void ik_update_coat_tail_part(Arg_351e8 *arg0) {
+void ik_update_coat_tail_part(IkCoatTailActor *arg0) {
     extern void gte_rot_matrix_yxz(void *, void *);
     extern void gte_comp_matrix_asm(void *, void *, void *);
 
     u8 pad[128];
     u8 *s1;
-    Sub_351e8 *s2;
+    IkCoatTailPart *s2;
     u8 *s0;
     s16 ang;
 
-    s2 = arg0->f234;
+    s2 = arg0->parts_ptr;
     s1 = (u8 *)s2;
     s1 += 0x1608;
     if (!(arg0->flags & 0x40000)) {
-        gte_rot_matrix_yxz(&arg0->f64, arg0->f14);
+        gte_rot_matrix_yxz(&arg0->rot_x, arg0->world_mtx);
     }
-    s0 = s2->f38;
-    gte_comp_matrix_asm(arg0->f14, s2->f8, s0);
-    ang = arg0->f66 + s2->f5A;
-    s2->f5C &= 0xFFF;
+    s0 = s2->world_mtx_38;
+    gte_comp_matrix_asm(arg0->world_mtx, s2->hdr_e, s0);
+    ang = arg0->rot_y + s2->rot_y_5a;
+    s2->rot_z_5c &= 0xFFF;
     ik_step_pendulum_spring(s1, s0, 400, 100, 48, 4, 0, 50, 0, 48, 6, 0, ang);
 }
 
-void ik_step_pendulum_spring(Actor352C4 *arg0, MATRIX_u2 *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12) {
-    extern void gte_rot_matrix_z(s32, MATRIX_u2 *);
+void ik_step_pendulum_spring(IkPendulumBone *arg0, IkPendulumMtx *arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12) {
+    extern void gte_rot_matrix_z(s32, IkPendulumMtx *);
 
-    extern void gte_rot_matrix_zyx(SVECTOR_u2 *, MATRIX_u2 *);
-    extern void gte_rot_matrix_y(s32, MATRIX_u2 *);
-    extern void gte_apply_matrix_asm(MATRIX_u2 *, SVECTOR_u2 *, VECTOR_u2 *);
+    extern void gte_rot_matrix_zyx(IkPendulumSvec *, IkPendulumMtx *);
+    extern void gte_rot_matrix_y(s32, IkPendulumMtx *);
+    extern void gte_apply_matrix_asm(IkPendulumMtx *, IkPendulumSvec *, IkPendulumVec *);
 
     extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern Sys352C4 g_game_state;
-    extern MATRIX_u2 k_gte_identity_mtx;
+    extern IkGameStatePendulum g_game_state;
+    extern IkPendulumMtx k_gte_identity_mtx;
 
-    MATRIX_u2 m1;
-    SVECTOR_u2 sv;
-    VECTOR_u2 v1;
-    VECTOR_u2 v2;
-    VECTOR_u2 v3;
-    MATRIX_u2 m2;
-    MATRIX_u2 m3;
-    MATRIX_u2 *mat;
+    IkPendulumMtx m1;
+    IkPendulumSvec sv;
+    IkPendulumVec v1;
+    IkPendulumVec v2;
+    IkPendulumVec v3;
+    IkPendulumMtx m2;
+    IkPendulumMtx m3;
+    IkPendulumMtx *mat;
     s16 d;
     u8 *base;
     s16 ang1;
     s16 ang2;
     s32 tmp;
 
-    sv.u.xy = (s32)((u16)arg0->rot.u.s.x + arg0->f132) << 16;
-    sv.z = (u16)arg0->rot.z + arg0->f130;
+    sv.u.xy = (s32)((u16)arg0->rot.u.s.x + arg0->ik_rot_y) << 16;
+    sv.z = (u16)arg0->rot.z + arg0->ik_rot_x;
     gte_rot_matrix_zyx(&sv, &m1);
     gte_rot_matrix_y(arg0->rot.u.s.y, &m1);
     mat = &arg0->mat;
@@ -2099,7 +2099,7 @@ void ik_step_pendulum_spring(Actor352C4 *arg0, MATRIX_u2 *arg1, s16 arg2, s16 ar
     v1.z += mat->tz;
     v2.z = v1.z + ((d * m1.m[2][1]) >> 12);
     sv.u.s.y = arg7;
-    base = g_game_state.f19CB4;
+    base = g_game_state.pendulum_cfg_ptr;
     gte_comp_matrix_asm(&g_player_world_mtx, base + 8, &m2);
     gte_comp_matrix_asm(&m2, base + 0xBC8, base + 0xBF8);
     m2 = k_gte_identity_mtx;
@@ -2107,9 +2107,9 @@ void ik_step_pendulum_spring(Actor352C4 *arg0, MATRIX_u2 *arg1, s16 arg2, s16 ar
     m2.ty = v1.y;
     m2.tz = v1.z;
     mirror_calc_rel_matrix(base + 0xBF8, &m2, &m3);
-    sv.u.s.x = arg0->f1E * 16;
-    sv.u.s.y = arg0->f22 * 16;
-    sv.z = arg0->f26 * 16;
+    sv.u.s.x = arg0->prev_tx * 16;
+    sv.u.s.y = arg0->prev_ty * 16;
+    sv.z = arg0->prev_tz * 16;
     gte_apply_matrix_asm(arg1, &sv, &v3);
     mat->tx = (v3.x >> 4) + arg1->tx;
     mat->ty = (v3.y >> 4) + arg1->ty;
@@ -2124,23 +2124,23 @@ void ik_step_pendulum_spring(Actor352C4 *arg0, MATRIX_u2 *arg1, s16 arg2, s16 ar
     sv.u.s.x = ((u16)mat->tx - (u16)v2.x) * 4;
     sv.u.s.x = ((u16)mat->ty - (u16)v2.y) * 4;
     sv.z = ((u16)mat->tz - (u16)v2.z) * 4;
-    gte_rot_matrix_z(-(arg0->rot.z + (s16)arg0->f130), &m1);
+    gte_rot_matrix_z(-(arg0->rot.z + (s16)arg0->ik_rot_x), &m1);
     gte_apply_matrix_asm(&m1, &sv, &v3);
     ang2 = ik_atan2_roll(v3.z * -1, v3.y);
     {
         s32 s = gte_rsin(ang1 - arg6);
-        s32 q = (s16)arg0->f130 / arg5;
+        s32 q = (s16)arg0->ik_rot_x / arg5;
         s32 d1 = (arg4 * s) >> 12;
-        tmp = arg0->f130 - q - d1;
+        tmp = arg0->ik_rot_x - q - d1;
     }
-    arg0->f130 = tmp & 0xFFF;
+    arg0->ik_rot_x = tmp & 0xFFF;
     if (tmp & 0x800) {
-        arg0->f130 -= 0x1000;
+        arg0->ik_rot_x -= 0x1000;
     }
-    tmp = (arg0->f132 - ((s16)arg0->f132 / arg10)) - ((arg9 * gte_rsin(ang2 - arg11)) >> 12);
-    arg0->f132 = tmp & 0xFFF;
+    tmp = (arg0->ik_rot_y - ((s16)arg0->ik_rot_y / arg10)) - ((arg9 * gte_rsin(ang2 - arg11)) >> 12);
+    arg0->ik_rot_y = tmp & 0xFFF;
     if (tmp & 0x800) {
-        arg0->f132 -= 0x1000;
+        arg0->ik_rot_y -= 0x1000;
     }
     arg0->rot.z = ang1;
     arg0->rot.u.xy = (s32)ang2 << 16;
@@ -2195,25 +2195,25 @@ s16 ik_atan2_roll(s16 arg0, s16 arg1) {
 }
 
 void actor_load_room_event_anim(void) {
-    extern S_800c76b0_u2 g_game_state;
+    extern EvtAnimGameStateLoad g_game_state;
 
     u16 **tbl;
 
-    if (g_game_state.f19A5C < 0) {
+    if (g_game_state.game_status_flg < 0) {
         tbl = k_actor_room_event_anim_scen_b;
     } else {
         tbl = k_actor_room_event_anim_scen_a;
     }
-    if (tbl[g_game_state.f215F8][g_game_state.f215FA] != 0xFFFF) {
-        g_game_state.f1827C->f60 = g_game_state.f18284;
-        g_game_state.f18284 = rom_load_paired_bundle(tbl[g_game_state.f215F8][g_game_state.f215FA], g_game_state.f18284);
+    if (tbl[g_game_state.room_id][g_game_state.stage_id] != 0xFFFF) {
+        g_game_state.stage_info->room_anim_ptr = g_game_state.event_anim_buf;
+        g_game_state.event_anim_buf = rom_load_paired_bundle(tbl[g_game_state.room_id][g_game_state.stage_id], g_game_state.event_anim_buf);
     }
 }
 
 void actor_bind_room_event_anim(void) {
-    extern S_800c76b0_u6 g_game_state;
+    extern EvtAnimGameStateBind g_game_state;
 
-    u8 *base = g_game_state.f1827C->f60;
+    u8 *base = g_game_state.stage_info->room_anim_ptr;
 
     if (base != NULL) {
         Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
@@ -2223,23 +2223,23 @@ void actor_bind_room_event_anim(void) {
             u32 *entry = (u32 *)(base + tbl->a);
             u32 mask = *entry;
 
-            if (g_game_state.f19A5C & 0x02000000) {
+            if (g_game_state.game_status_flg & 0x02000000) {
                 if (mask & 0x80000000U) {
-                    g_game_state.f19CAC = entry + 1;
-                    g_game_state.f19CB0 = base + tbl->b;
+                    g_game_state.evt_anim_tbl = entry + 1;
+                    g_game_state.evt_anim_data = base + tbl->b;
                 }
             } else {
                 if (mask & 1) {
-                    g_game_state.f19CAC = entry + 1;
-                    g_game_state.f19CB0 = base + tbl->b;
+                    g_game_state.evt_anim_tbl = entry + 1;
+                    g_game_state.evt_anim_data = base + tbl->b;
                 }
             }
             mask >>= 1;
             while (mask != 0) {
                 if (mask & 1) {
-                    if (g_game_state.f19D38[idx + 1]->flags & 1) {
-                        g_game_state.f19D38[idx + 1]->f22C = entry + 1;
-                        g_game_state.f19D38[idx + 1]->f230 = base + tbl->b;
+                    if (g_game_state.enemy_work_ptrs[idx + 1]->flags & 1) {
+                        g_game_state.enemy_work_ptrs[idx + 1]->wpn_anim_tbl = entry + 1;
+                        g_game_state.enemy_work_ptrs[idx + 1]->wpn_anim_data = base + tbl->b;
                     }
                 }
                 mask >>= 1;
@@ -2251,15 +2251,15 @@ void actor_bind_room_event_anim(void) {
     }
 }
 
-void actor_set_defeated_flag(S35b84Arg *arg0) {
-    extern S35b84Glob g_game_state;
+void actor_set_defeated_flag(DefeatedFlagActor *arg0) {
+    extern DefeatedFlagGameState g_game_state;
 
-    if (g_game_state.f215f8 >= 3) {
-        bitflag_set(&g_enemy_defeated_flags_b, arg0->f26a);
-    } else if (g_game_state.f19a5c & 0x02000000) {
-        bitflag_set(&g_enemy_defeated_flags_b, arg0->f26a);
+    if (g_game_state.room_id >= 3) {
+        bitflag_set(&g_enemy_defeated_flags_b, arg0->defeated_bit_idx);
+    } else if (g_game_state.game_status_flg & 0x02000000) {
+        bitflag_set(&g_enemy_defeated_flags_b, arg0->defeated_bit_idx);
     } else {
-        bitflag_set(&g_enemy_defeated_flags_a, arg0->f26a);
+        bitflag_set(&g_enemy_defeated_flags_a, arg0->defeated_bit_idx);
     }
 }
 
@@ -2312,50 +2312,50 @@ s32 skin_init_passthrough(s32 arg0, s32 arg1) {
     return arg1;
 }
 
-void skin_draw_with_mirror_check(Obj35e3c *arg0) {
-    extern S_c76b0 g_game_state;
+void skin_draw_with_mirror_check(SkinMirrorActor *arg0) {
+    extern SkinGameStateMirror g_game_state;
 
-    void *p = arg0->f234;
+    void *p = arg0->parts_ptr;
 
     skin_blend_joint_vertices(arg0, p, &k_skin_joint_mirror_torso);
     skin_submit_scaled_part_dl(arg0, p);
-    if ((g_game_state.f19A5C & 0x10000) &&
-        (g_game_state.f19A41 == 2 || mirror_is_point_visible(g_game_state.f1827C->f24 + (g_game_state.f215FC << 5), g_game_state.f19A41, arg0->f28))) {
-        MATRIX_u13 saved;
+    if ((g_game_state.game_status_flg & 0x10000) &&
+        (g_game_state.mirror_room_flg == 2 || mirror_is_point_visible(g_game_state.stage_info->trans_z + (g_game_state.cur_cam_idx << 5), g_game_state.mirror_room_flg, arg0->pos_x))) {
+        SkinCamMtx saved;
         void *old_p;
 
         mirror_clone_actor_parts(arg0);
-        old_p = arg0->f234;
-        arg0->f234 = arg0->f240;
+        old_p = arg0->parts_ptr;
+        arg0->parts_ptr = arg0->skin_buf_ptr;
         skin_blend_joint_vertices(arg0, p, &k_skin_joint_mirror_torso);
         saved = g_cam_view_mtx;
         g_cam_view_mtx = g_cam_mirror_view_mtx;
-        skin_submit_scaled_part_dl(arg0, arg0->f234);
+        skin_submit_scaled_part_dl(arg0, arg0->parts_ptr);
         g_cam_view_mtx = saved;
-        arg0->f234 = old_p;
+        arg0->parts_ptr = old_p;
     }
 }
 
-Vec16_36008 *skin_alloc_joint_blend_bufs(s32 arg0, Obj36008 *arg1, Dst36008 *arg2, Vec16_36008 *arg3) {
-    VtxSrc36008 *sp[8];
+SkinVec16 *skin_alloc_joint_blend_bufs(s32 arg0, SkinAllocActor *arg1, SkinJointBlendBuf *arg2, SkinVec16 *arg3) {
+    SkinSrcVtx *sp[8];
     u32 cnt;
-    Model36008 *mdl;
-    Part36008 *p;
+    SkinSrcModel *mdl;
+    SkinSrcPart *p;
     u32 i;
     s32 *p1;
     s32 *p2;
-    Vec16_36008 *dst;
-    Vec16_36008 *off;
+    SkinVec16 *dst;
+    SkinVec16 *off;
     u16 *idxp;
 
     cnt = arg2->count;
-    arg2->f04 = arg3;
+    arg2->field_c = arg3;
     arg3 += cnt;
-    arg2->f08 = arg3;
+    arg2->local_mtx = arg3;
     arg3 += cnt;
-    arg2->f1C = arg3;
+    arg2->trans_x = arg3;
     arg3 += cnt;
-    arg2->f20 = arg3;
+    arg2->trans_y = arg3;
     arg3 += cnt;
     mdl = arg1->model;
     if (mdl->morph != NULL) {
@@ -2371,57 +2371,57 @@ Vec16_36008 *skin_alloc_joint_blend_bufs(s32 arg0, Obj36008 *arg1, Dst36008 *arg
         }
         i = *p2++;
         dst = arg3;
-        off = &arg2->f14;
-        idxp = arg2->f34;
-        arg2->f0C = arg3;
+        off = &arg2->world_mtx;
+        idxp = arg2->blend_idx_tbl;
+        arg2->param_c = arg3;
         p1 = (s32 *)((u8 *)p1 + ((i * 4) + 4));
         i = cnt;
         arg3 += i;
         do {
-            Pair16_36008 *e2 = (Pair16_36008 *)((u32)(((Pair16_36008 *)p2)[*idxp].f02 * 4) + (u32)p1);
-            VtxSrc36008 *v = &sp[e2->f00][e2->f02];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
             idxp += 2;
-            dst->x = v->f00 + off->x;
-            dst->y = v->f02 + off->y;
-            dst->z = v->f04 + off->z;
+            dst->x = v->field_a + off->x;
+            dst->y = v->field_b + off->y;
+            dst->z = v->field_c + off->z;
             dst++;
         } while (--i != 0);
 
         i = cnt;
         dst = arg3;
-        off = &arg2->f2C;
-        arg2->f24 = arg3;
+        off = &arg2->pos_y;
+        arg2->trans_z = arg3;
         arg3 += i;
-        idxp = arg2->f34;
+        idxp = arg2->blend_idx_tbl;
         do {
-            Pair16_36008 *e2 = (Pair16_36008 *)((u32)(((Pair16_36008 *)p2)[*idxp].f02 * 4) + (u32)p1);
-            VtxSrc36008 *v = &sp[e2->f00][e2->f02];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
             idxp += 2;
-            dst->x = v->f00 + off->x;
-            dst->y = v->f02 + off->y;
-            dst->z = v->f04 + off->z;
+            dst->x = v->field_a + off->x;
+            dst->y = v->field_b + off->y;
+            dst->z = v->field_c + off->z;
             dst++;
         } while (--i != 0);
 
         i = cnt;
         dst = arg3;
-        arg2->f10 = arg3;
+        arg2->slot_param = arg3;
         arg3 += i;
-        idxp = arg2->f34;
+        idxp = arg2->blend_idx_tbl;
         do {
-            Pair16_36008 *e2 = (Pair16_36008 *)((u32)(((Pair16_36008 *)p2)[*idxp].f02 * 4) + (u32)p1);
-            VtxSrc36008 *v = &sp[e2->f00][e2->f02];
+            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
+            SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
             idxp += 2;
-            dst->x = off->x + (v->f0C * 256);
-            dst->y = off->y + (v->f0D * 256);
-            dst->z = off->z + (v->f0E * 256);
+            dst->x = off->x + (v->param_c * 256);
+            dst->y = off->y + (v->nrm_y * 256);
+            dst->z = off->z + (v->nrm_z * 256);
             dst++;
         } while (--i != 0);
     }
     return arg3;
 }
 
-void skin_blend_joint_vertices(Arg36_0 *arg0, Arg36_1 *arg1, Arg36_2 *arg2) {
+void skin_blend_joint_vertices(SkinBlendPartsActor *arg0, SkinBlendModelActor *arg1, SkinBlendBufArg *arg2) {
     extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 
     u8 *bufs[8];
@@ -2457,22 +2457,22 @@ void skin_blend_joint_vertices(Arg36_0 *arg0, Arg36_1 *arg1, Arg36_2 *arg2) {
             BlendEntry *ent;
             u8 *src2;
             u8 *src1;
-            Mat36 *m0;
-            Mat36 *m1;
+            SkinBoneTransMtx *m0;
+            SkinBoneTransMtx *m1;
             u8 *parts;
             s16 p1x;
             s16 m1tx;
 
             i = *hdr++;
-            ent = (BlendEntry *)arg2->f34;
-            src0 = arg2->fC;
-            src2 = arg2->f24;
-            src1 = arg2->f10;
+            ent = (BlendEntry *)arg2->blend_idx_tbl;
+            src0 = arg2->hdr_g;
+            src2 = arg2->trans_z;
+            src1 = arg2->slot_param;
             base = (u32 *)((u8 *)base + (i * 4 + 4));
             parts = arg0->parts;
-            m0 = (Mat36 *)(parts + arg2->f0 * 0x178 + 0x38);
-            m1 = (Mat36 *)(parts + arg2->f1 * 0x178 + 0x38);
-            i = arg2->f2;
+            m0 = (SkinBoneTransMtx *)(parts + arg2->hdr_a * 0x178 + 0x38);
+            m1 = (SkinBoneTransMtx *)(parts + arg2->buf_b1 * 0x178 + 0x38);
+            i = arg2->hdr_b;
             do {
                 u16 w = ent->weight;
                 u32 w32 = w;
@@ -2542,54 +2542,54 @@ void skin_blend_joint_vertices(Arg36_0 *arg0, Arg36_1 *arg1, Arg36_2 *arg2) {
     }
 }
 
-void skin_submit_root_part_dl(S36694Arg *arg0) {
+void skin_submit_root_part_dl(SkinRootDlActor *arg0) {
     extern void gte_mtx_to_n64_mtx(void *, void *);
     extern s32 geom2d_point_in_quad(void *, s32);
 
     extern void gte_mul_matrix2_asm(void *, void *);
     extern void t64rq_enqueue_skinned_part(void *, void *, s32);
-    extern S36694Glob g_game_state;
+    extern SkinRootDlGameState g_game_state;
     extern s32 k_gte_identity_mtx;
 
     s32 sp10[16];
-    u8 *sub = arg0->f234;
+    u8 *sub = arg0->parts_ptr;
 
     camutil_noop_d(sub + 0x4C);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, sp10);
-    if (geom2d_point_in_quad(&arg0->f28, g_game_state.f18290) != 0) {
-        if (!(arg0->f00 & 0x80000)) {
+    if (geom2d_point_in_quad(&arg0->pos_x, g_game_state.room_light_ptr) != 0) {
+        if (!(arg0->field_a & 0x80000)) {
             gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + 0xD0);
-            t64rq_enqueue_skinned_part(sub, &arg0->f78, 0);
+            t64rq_enqueue_skinned_part(sub, &arg0->actor_work_buf, 0);
         }
     }
 }
 
-void skin_submit_scaled_part_dl(Arg0_36734 *arg0, Arg1_36734 *arg1) {
+void skin_submit_scaled_part_dl(SkinScaledActor *arg0, SkinScaledBone *arg1) {
     extern void gte_mtx_to_n64_mtx(void *, void *);
     extern s32 geom2d_point_in_quad(void *, s32);
 
-    extern void gte_mul_matrix2_asm(MATRIX_u17 *, void *);
-    extern void gte_comp_matrix_asm(MATRIX_u17 *, MATRIX_u17 *, MATRIX_u17 *);
-    extern void t64rq_enqueue_skinned_part(Arg1_36734 *, void *, s32);
-    extern GlobalC76B0_u2 g_game_state;
-    extern MATRIX_u17 k_gte_identity_mtx;
+    extern void gte_mul_matrix2_asm(SkinScaledMtx *, void *);
+    extern void gte_comp_matrix_asm(SkinScaledMtx *, SkinScaledMtx *, SkinScaledMtx *);
+    extern void t64rq_enqueue_skinned_part(SkinScaledBone *, void *, s32);
+    extern SkinScaledGameState g_game_state;
+    extern SkinScaledMtx k_gte_identity_mtx;
 
     u8 m0[0x40];
-    MATRIX_u17 m1;
-    MATRIX_u17 m2;
-    MATRIX_u17 m3;
+    SkinScaledMtx m1;
+    SkinScaledMtx m2;
+    SkinScaledMtx m3;
     u8 pad_b0[0x40];
-    VECTOR_u17 v;
+    SkinScaledVec v;
 
     if (arg1->flags & 1) {
-        camutil_noop_d(&arg0->f234->f4C);
+        camutil_noop_d(&arg0->parts_ptr->world_tx);
         gte_mul_matrix2_asm(&k_gte_identity_mtx, m0);
 
         if (arg1->flags & 0x400) {
             m1 = arg1->mat;
-            v.vx = arg1->f124;
-            v.vy = arg1->f126;
-            v.vz = arg1->f128;
+            v.vx = arg1->scale_x;
+            v.vy = arg1->scale_y;
+            v.vz = arg1->scale_z;
             gte_mtx_scale(&m1, &v);
             gte_mtx_transpose(&arg1->mat, &m2);
             m2.t[0] = 0;
@@ -2609,9 +2609,9 @@ void skin_submit_scaled_part_dl(Arg0_36734 *arg0, Arg1_36734 *arg1) {
             m1.t[0] = arg1->mat.t[0];
             m1.t[1] = arg1->mat.t[1];
             m1.t[2] = arg1->mat.t[2];
-            v.vx = arg1->f124;
-            v.vy = arg1->f126;
-            v.vz = arg1->f128;
+            v.vx = arg1->scale_x;
+            v.vy = arg1->scale_y;
+            v.vz = arg1->scale_z;
             gte_mtx_scale(&m1, &v);
             m2 = k_gte_identity_mtx;
             m2.t[0] = -m1.t[0];
@@ -2621,10 +2621,10 @@ void skin_submit_scaled_part_dl(Arg0_36734 *arg0, Arg1_36734 *arg1) {
             gte_mul_matrix2_asm(&m1, m0);
         }
 
-        if (geom2d_point_in_quad(&arg0->f28, g_game_state.f18290) != 0) {
+        if (geom2d_point_in_quad(&arg0->pos_x, g_game_state.room_light_ptr) != 0) {
             if (!(arg0->flags & 0x80000)) {
-                gte_mtx_to_n64_mtx(m0, &arg1->fD0);
-                t64rq_enqueue_skinned_part(arg1, &arg0->f78, 0);
+                gte_mtx_to_n64_mtx(m0, &arg1->light_mtx_buf);
+                t64rq_enqueue_skinned_part(arg1, &arg0->actor_work_buf, 0);
             }
         }
     }

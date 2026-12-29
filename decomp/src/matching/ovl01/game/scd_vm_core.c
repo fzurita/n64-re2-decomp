@@ -2,172 +2,172 @@
 #include "types.h"
 
 typedef struct {
-    u8 f0;
-    s8 f1;
-    s8 f2;
-    s8 f3;
-    s8 f4;
+    u8 flags;
+    s8 active;
+    s8 gosub_depth;
+    s8 thread_id;
+    s8 if_sp;
     u8 pad5[3];
-    s8 f8;
+    s8 loop_sp;
     u8 pad9[0x16B];
-} Elem6d0b0;
+} ScdThreadInit;
 typedef struct {
     u8 a;
     u8 b;
 } Pair2;
 typedef struct {
-    s32 f00;
+    s32 be_flg;
     u8 pad04[0x292];
-    s8 f296;
-} Ent6d120;
+    s8 se_group_id;
+} ScdEnemySeActor;
 typedef struct {
     u8 pad0[0x1828C];
-    Ent6d120 **f1828C;
+    ScdEnemySeActor **enemy_list_end;
     u8 pad18290[0x8CDF];
-    u8 f20F6F;
-} GlobalC76B0;
+    u8 enemy_se_pair_idx;
+} ScdSePairGameState;
 typedef struct {
     u8 pad0[0x146C];
     union {
         u32 w;
         struct {
-            u8 f146C;
-            u8 f146D;
-            u8 f146E;
-            u8 f146F;
+            u8 se_id_a;
+            u8 se_id_b;
+            u8 se_bank;
+            u8 se_pad;
         } b;
     } u;
-} Global113AD0;
+} ScdSePairVmWork;
 typedef struct {
     u8 pad[0x21602];
-    s16 unk21602;
-} S_800c76b0;
+    s16 scd_prng_val;
+} ScdPrngGameState;
 typedef struct {
     u8 pad[0x1458];
-    u32 unk1458;
-} S_80113ad0;
+    u32 prng_state;
+} ScdPrngVmWork;
 typedef struct {
-    s32 f0;
+    s32 be_flg;
     u8 pad4[0x1DD];
-    s8 f1E1;
+    s8 item_glint_flags;
     u8 pad1E2[0x186];
-} Elem6d2c8;
+} ScdResetOmodel;
 typedef struct {
     u8 pad[2];
-    u8 f2;
-} Sub6d2c8;
+    u8 omodel_count;
+} ScdResetRoomHdr;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub6d2c8 *f1827C;
+    ScdResetRoomHdr *room_hdr;
     u8 pad1[0x220];
-    s32 f184A0;
-    s32 f184A4;
+    s32 aot_work_a;
+    s32 aot_work_b;
     u8 pad2[0x1DA0];
-    Elem6d2c8 f1A248[32];
-} S_800c76b0_u6;
+    ScdResetOmodel omodels[32];
+} ScdResetObjGameState;
 typedef struct {
     u8 pad0[0x19A64];
-    s32 unk19A64;
-    s32 unk19A68;
-    s32 unk19A6C;
-    s32 unk19A70;
+    s32 frame_trig_0;
+    s32 frame_trig_1;
+    s32 frame_trig_2;
+    s32 frame_trig_3;
     u8 pad1[0x215C8 - 0x19A74];
-    s16 unk215C8;
-    s16 unk215CA;
-    s16 unk215CC;
-    s16 unk215CE;
+    s16 aot_trig_0;
+    s16 aot_trig_1;
+    s16 aot_trig_2;
+    s16 aot_trig_3;
     u8 pad2[0x21654 - 0x215D0];
-    s32 unk21654;
-} S_800c76b0_u7;
+    s32 frame_trig_flags;
+} ScdFrameTrigGameState;
 typedef struct {
     u32 flags;
     u8 pad4[6];
-    u16 fA;
+    u16 event_id;
     u8 padC[0x35C];
-} Obj_368;
+} ScdEventActorSlot;
 typedef struct {
     u8 pad0[2];
     u8 count;
-} Sub_1827C;
+} ScdEventRoomHdr;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub_1827C *f1827C;
+    ScdEventRoomHdr *room_hdr;
     u8 pad1[0xC];
-    Obj_368 **f1828C;
-} S_800c76b0_u8;
+    ScdEventActorSlot **enemy_list_end;
+} ScdEventIdGameState;
 typedef struct {
-    u8 f00;
-    s8 f01;
-    s8 f02;
-    u8 f03;
-    s8 f04;
+    u8 flags;
+    s8 active;
+    s8 gosub_depth;
+    u8 thread_id;
+    s8 if_sp;
     u8 pad05[3];
-    s8 f08;
+    s8 loop_sp;
     u8 pad09[0x174 - 9];
 } ScriptCtx;
 typedef struct {
     ScriptCtx ctx[14];
     u8 pad1458[8];
-    s32 f1460;
+    s32 saved_enemy_ptr;
     u8 pad1464[2];
-    u8 f1466;
-    u8 f1467;
-    u8 f1468;
-    s8 f1469;
-    s8 f146A;
-    s8 f146B;
-    s8 f146C;
-    s8 f146D;
-    u8 f146E;
-} Global113AD0_u9;
+    u8 bgm_slot_0;
+    u8 bgm_slot_1;
+    u8 bgm_slot_2;
+    s8 se_slot_0;
+    s8 se_slot_1;
+    s8 se_slot_2;
+    s8 enemy_se_id_a;
+    s8 enemy_se_id_b;
+    u8 enemy_se_bank;
+} ScdRoomResetVmWork;
 typedef struct {
     u8 pad0[0x19A5C];
-    s32 f19A5C;
+    s32 event_flags;
     u8 pad19A60[0x18];
-    s16 f19A78;
-    s16 f19A7A;
+    s16 scd_timer_a;
+    s16 scd_timer_b;
     u8 pad19A7C[4];
-    s32 f19A80;
+    s32 player_be_flg;
     u8 pad19A84[0x1A6];
-    u16 f19C2A;
+    u16 pl_weapon_id;
     u8 pad19C2C[0x114];
-    s32 f19D40;
+    s32 active_enemy_ptr;
     u8 pad19D44[0x78C6];
-    s16 f2160A;
-    s16 f2160C;
+    s16 scd_var_a;
+    s16 scd_var_b;
     u8 pad2160E[0x42];
-    s32 f21650;
-} GlobalC76B0_u9;
+    s32 scd_room_flags;
+} ScdRoomResetGameState;
 typedef struct {
-    s8 f0;
-    s8 f1;
-    s8 f2;
-    s8 f3;
-    s8 f4;
+    s8 flags;
+    s8 active;
+    s8 gosub_depth;
+    s8 thread_id;
+    s8 if_sp;
     u8 pad0[3];
-    s8 f8;
+    s8 loop_sp;
     u8 pad1[0x13];
-    u8 *f1C;
+    u8 *pc;
     u8 pad2[0xA0];
-    u8 fC0[4][0x20];
-    u8 *f140;
-} Arg0;
+    u8 if_stack[4][0x20];
+    u8 *if_sp_ptr;
+} ScdLoadThreadCtx;
 typedef struct {
-    u8 f0; u8 f1; u8 f2; u8 pad3[0x155];
-    s32 f158[6]; u8 pad170[4];
-} Slot_174;
+    u8 flags; u8 active; u8 gosub_depth; u8 pad3[0x155];
+    s32 speed_regs[6]; u8 pad170[4];
+} ScdSpawnThreadSlot;
 typedef struct {
-    Slot_174 slots[14]; u8 pad[0xC]; u8 f1464;
-} S_80113ad0_u12;
+    ScdSpawnThreadSlot slots[14]; u8 pad[0xC]; u8 sub_mode;
+} ScdSpawnVmWork;
 typedef struct {
-    u8 f0;
+    u8 flags;
     u8 pad[27];
-} S6d718Elem;
+} ScdOmodelAnimElem;
 typedef struct {
-    S6d718Elem arr[30];
+    ScdOmodelAnimElem arr[30];
     u8 pad[2];
     u8 cnt;
-} S6d718;
+} ScdOmodelAnimTable;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -176,593 +176,593 @@ typedef struct {
 typedef struct {
     u8 pad0[2];
     u8 count;
-} Header6d7ac;
+} ScdGlintRoomHdr;
 typedef struct {
     u8 pad0[0x1827C];
-    Header6d7ac *f1827C;
-} GlobalC76B0_u15;
+    ScdGlintRoomHdr *room_hdr;
+} ScdGlintGameState;
 typedef struct {
-    s32 f00;
+    s32 be_flg;
     u8 pad04[0x10];
-    s32 f14[3];
+    s32 world_mtx[3];
     u8 pad20[0x1C1];
-    u8 f1E1;
+    u8 item_glint_flags;
     u8 pad1E2[0x186];
-} Entry6d7ac;
+} ScdGlintOmodel;
 typedef struct {
     u8 pad[0x19A5C];
-    s32 f19a5c;
-} S6d890;
+    s32 event_flags;
+} ScdFadeTrigGameState;
 typedef struct {
     u8 pad[0x48];
-    s32 f48;
-    s32 f4C;
-} Sub;
+    s32 init_script_ptr;
+    s32 main_script_ptr;
+} ScdRoomScriptHdr;
 typedef struct {
     u8 pad[0x1827C];
-    Sub *f1827C;
-} S_800c76b0_u17;
+    ScdRoomScriptHdr *room_hdr;
+} ScdInitRunGameState;
 typedef struct {
     u8 pad[0x145C];
-    s32 f145C;
+    s32 script_base_ptr;
     u8 pad2[4];
-    s8 f1464;
-} S_80113ad0_u17;
+    s8 sub_mode;
+} ScdInitRunVmWork;
 typedef struct {
     u8 pad[0x4C];
-    s32 f4C;
-} Sub1827C;
+    s32 main_script_ptr;
+} ScdMainScriptHdr;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub1827C *f1827C;
+    ScdMainScriptHdr *room_hdr;
     u8 pad1[0x17E0];
-    u32 f19A60;
-} S_800c76b0_u18;
+    u32 scenario_flags;
+} ScdMainRunGameState;
 typedef struct {
     u8 pad0[0x145C];
-    s32 f145C;
+    s32 script_base_ptr;
     u8 pad1[4];
-    s8 f1464;
-} S_80113ad0_u18;
-typedef struct S174 {
-    u8 f0;
-    u8 f1;
-    s8 f2;
-    u8 f3;
-    s8 f4[0x18];
-    u8 *f1C;
+    s8 sub_mode;
+} ScdMainRunVmWork;
+typedef struct ScdExecThread {
+    u8 flags;
+    u8 active;
+    s8 gosub_depth;
+    u8 thread_id;
+    s8 if_sp[0x18];
+    u8 *pc;
     u8 pad20[0x120];
-    u8 **f140;
+    u8 **if_sp_ptr;
     u8 pad144[0x30];
-} S174;
+} ScdExecThread;
 typedef struct {
     u8 pad0[1];
-    s8 f1;
-    s8 f2;
+    s8 active;
+    s8 gosub_depth;
     u8 pad1[1];
-    s8 f4[0x1C - 4];
-    s32 f1c;
+    s8 if_sp[0x1C - 4];
+    s32 pc;
     u8 pad2[0xC0 - 0x20];
-    u8 fc0[0x140 - 0xC0];
-    void *f140;
-    s32 f144[8];
-} S6db28;
+    u8 if_stack[0x140 - 0xC0];
+    void *if_sp_ptr;
+    s32 ret_pc[8];
+} ScdEvtEndThread;
 typedef struct {
-    u8 unk0;
-    u8 unk1;
+    u8 flags;
+    u8 active;
     u8 pad[0x172];
-} Unk6dbf4;
+} ScdEvtKillThread;
 typedef struct {
     u8 pad0[2];
-    s8 f2;
+    s8 gosub_depth;
     u8 pad1[5];
-    s8 f8[4];
+    s8 loop_sp[4];
     u8 pad2[0x10];
-    u8 *f1C;
+    u8 *pc;
     u8 pad3[0x80];
-    u16 fA0[4][4];
-} Arg0_u1;
+    u16 loop_cnt[4][4];
+} ScdSleepThread;
 typedef struct {
     u8 pad0[2];
-    s8 f02;
+    s8 gosub_depth;
     u8 pad1[5];
-    u8 f08[4];
+    u8 loop_sp[4];
     u8 pad2[0x10];
-    u8 *f1c;
-} Arg6dda4;
+    u8 *pc;
+} ScdWsleepThread;
 typedef struct {
     u8 pad[0x19A5C];
-    s32 f19a5c;
-} G800c76b0;
+    s32 event_flags;
+} ScdEventFlagGameState;
 typedef struct {
     u8 pad[0xD00C];
-    u8 fd00c;
-} G800fe288;
+    u8 msg_flags;
+} ScdMsgWorkView;
 typedef struct {
     u8 pad0[2]; s8 idx; u8 pad3;
-    u8 f4[4]; s8 f8[4]; u8 fC[4][4];
-    u8 *f1C; u8 *f20[4][4]; u8 *f60[4][4]; u16 fA0[4][4];
-} Script_6de20;
-typedef struct { u8 f0, f1; s16 f2; s16 f4; } Cmd_6de20;
-typedef struct { u8 f0; u8 f1; s16 f2; u8 f4; u8 f5; } ScriptOp;
-typedef struct { u8 pad0[2]; s8 f2; u8 pad3; u8 f4[4]; u8 f8[4]; u8 fC[4][4]; ScriptOp *f1C; u8 *f20[4][4]; u8 *f60[4][4]; u16 fA0[4][4]; } ScriptCtx_u1;
+    u8 if_sp[4]; s8 loop_sp[4]; u8 saved_if_sp[4][4];
+    u8 *pc; u8 *loop_start[4][4]; u8 *loop_end[4][4]; u16 loop_cnt[4][4];
+} ScdForThread;
+typedef struct { u8 op, pad; s16 end_ofs; s16 count; } ScdForCmd;
+typedef struct { u8 op; u8 pad; s16 end_ofs; u8 unused; u8 var_idx; } ScriptOp;
+typedef struct { u8 pad0[2]; s8 gosub_depth; u8 pad3; u8 if_sp[4]; u8 loop_sp[4]; u8 saved_if_sp[4][4]; ScriptOp *pc; u8 *loop_start[4][4]; u8 *loop_end[4][4]; u16 loop_cnt[4][4]; } ScdFor2Thread;
 typedef struct {
     u8 pad0[2]; s8 idx; u8 pad3;
-    u8 f4[4]; s8 f8[4]; u8 fC[4][4];
-    u8 *f1C; u8 *f20[4][4]; u8 *f60[4][4]; u16 fA0[4][4];
-} Script_6dfe4;
-typedef struct { u8 f0; u8 f1; s16 f2; } Cmd_6dfe4;
+    u8 if_sp[4]; s8 loop_sp[4]; u8 saved_if_sp[4][4];
+    u8 *pc; u8 *loop_start[4][4]; u8 *loop_end[4][4]; u16 loop_cnt[4][4];
+} ScdWhileThread;
+typedef struct { u8 op; u8 cond_len; s16 end_ofs; } ScdWhileCmd;
 typedef struct {
     u8 pad0[2];
-    s8 f2;
+    s8 gosub_depth;
     u8 pad3[5];
-    s8 f8[0x14];
-    s32 f1C;
-    s32 f20[4][4];
-} Unk6e09c;
+    s8 loop_sp[0x14];
+    s32 pc;
+    s32 loop_start[4][4];
+} ScdEwhileThread;
 typedef struct {
     u8 pad0[2];
-    s8 f02;
+    s8 gosub_depth;
     u8 pad3;
-    u8 f04[4];
-    s8 f08[4];
-    u8 f0c[4][4];
-    u8 *f1c;
-    u8 *f20[4][4];
-    u8 *f60[4][4];
-} S6e0d4;
+    u8 if_sp[4];
+    s8 loop_sp[4];
+    u8 saved_if_sp[4][4];
+    u8 *pc;
+    u8 *loop_start[4][4];
+    u8 *loop_end[4][4];
+} ScdDoThread;
 typedef struct {
     u8 pad0[2];
-    s8 f2;
+    s8 gosub_depth;
     u8 pad3[5];
-    s8 f8[4];
+    s8 loop_sp[4];
     u8 padC[0x10];
-    u8 *f1C;
-    u8 *f20[4][4];
-} Arg6e138;
+    u8 *pc;
+    u8 *loop_start[4][4];
+} ScdEdwhileThread;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} Arg6e1bc;
+    u8 *pc;
+} ScdCondThread;
 typedef struct {
     u8 pad0[2];
-    s8 f02;
+    s8 gosub_depth;
     u8 pad3;
-    u8 f04[4];
-    u8 f08[4];
-    u8 f0c[4][4];
-    u8 *f1c;
+    u8 if_sp[4];
+    u8 loop_sp[4];
+    u8 saved_if_sp[4][4];
+    u8 *pc;
     u8 pad20[0x40];
-    u8 *f60[4][4];
-} Arg6e270;
+    u8 *loop_end[4][4];
+} ScdSwitchThread;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    s16 f4;
-} Cmd;
+    u8 op;
+    u8 target_if_sp;
+    u8 target_loop_sp;
+    u8 pad;
+    s16 rel_ofs;
+} ScdGotoCmd;
 typedef struct {
     u8 pad0[2];
-    s8 f2;
+    s8 gosub_depth;
     u8 pad1[1];
-    u8 f4[4];
-    u8 f8[4];
+    u8 if_sp[4];
+    u8 loop_sp[4];
     u8 pad2[0x10];
-    Cmd *f1C;
+    ScdGotoCmd *pc;
     u8 pad3[0xA0];
-    s32 fC0[4][8];
-    s32 *f140;
-} Arg0_u27;
+    s32 if_stack[4][8];
+    s32 *if_sp_ptr;
+} ScdGotoThread;
 typedef struct {
-    u8 f0[0x20];
-} Slot;
+    u8 raw[0x20];
+} ScdIfStackFrame;
 typedef struct {
     u8 pad0[2];
-    s8 f2;
+    s8 gosub_depth;
     u8 pad3;
-    s8 f4[4];
-    s8 f8[4];
+    s8 if_sp[4];
+    s8 loop_sp[4];
     u8 padC[0x10];
-    u8 *f1C;
+    u8 *pc;
     u8 pad20[0xA0];
-    Slot fC0[4];
-    Slot *f140;
-    u8 *f144[4];
-} Arg;
+    ScdIfStackFrame if_stack[4];
+    ScdIfStackFrame *if_sp_ptr;
+    u8 *ret_pc[4];
+} ScdGosubThread;
 typedef struct {
     u8 pad0[2];
-    u8 f2;
+    u8 gosub_depth;
     u8 pad3[1];
-    s8 f4[0x18];
-    s32 f1C;
+    s8 if_sp[0x18];
+    s32 pc;
     u8 pad20[0x120];
-    s32 *f140;
-    s32 f144[8];
-} Unk6e43c;
+    s32 *if_sp_ptr;
+    s32 ret_pc[8];
+} ScdReturnThread;
 typedef struct {
     u8 pad0[2];
-    s8 unk2;
+    s8 gosub_depth;
     u8 pad3;
-    u8 unk4[4];
-    s8 unk8[4];
-    u8 unkC[4][4];
-    s32 unk1C;
+    u8 if_sp[4];
+    s8 loop_sp[4];
+    u8 saved_if_sp[4][4];
+    s32 pc;
     u8 pad20[0x40];
-    s32 unk60[4][4];
-} S_6e48c;
+    s32 loop_end[4][4];
+} ScdBreakThread;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1c;
-} S6e4d4;
+    u8 *pc;
+} ScdWorkCopyThread;
 typedef union {
     u16 h;
     u8 b[2];
-} U6e4d4;
-typedef struct { u8 pad[0x1C]; u8 *f1C; } Arg_u33;
+} ScdWorkVarWord;
+typedef struct { u8 pad[0x1C]; u8 *pc; } ScdCkFlagThread;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1C;
-} Arg6e5d0;
-typedef struct { u8 pad00[0x1C]; u8 *f1C; } ScdWork;
-typedef struct { u8 op; u8 pad; u16 f2; s16 f4; } ScdOp;
-typedef struct { u8 pad00[0x1C]; ScdOp *f1C; } ScdWork2;
+    u8 *pc;
+} ScdSetFlagThread;
+typedef struct { u8 pad00[0x1C]; u8 *pc; } ScdWork;
+typedef struct { u8 op; u8 pad; u16 var_and_op; s16 imm; } ScdOp;
+typedef struct { u8 pad00[0x1C]; ScdOp *pc; } ScdWork2;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1C;
-} Arg0_u37;
+    u8 *pc;
+} ScdCopyThread;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    s16 f4;
-} Cmd6e79c;
-typedef struct {
-    u8 pad[0x1C];
-    Cmd6e79c *f1C;
-} Arg6e79c;
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-} Cmd6e7e4;
+    u8 op;
+    u8 pad;
+    u8 alu_op;
+    u8 dst_var;
+    s16 imm;
+} ScdCalcCmd;
 typedef struct {
     u8 pad[0x1C];
-    Cmd6e7e4 *f1C;
-} Arg6e7e4;
+    ScdCalcCmd *pc;
+} ScdCalcThread;
+typedef struct {
+    u8 op;
+    u8 alu_op;
+    u8 dst_var;
+    u8 src_var;
+} ScdCalc2Cmd;
+typedef struct {
+    u8 pad[0x1C];
+    ScdCalc2Cmd *pc;
+} ScdCalc2Thread;
 typedef struct {
     u8 pad0[0x19A5C];
-    u32 f19A5C;
-} S_800c76b0_u1;
+    u32 event_flags;
+} ScdCutChgGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1C;
-} Arg6eb08;
+    u8 *pc;
+} ScdCutChgThread;
 typedef struct {
     u8 pad[0x19A5C];
-    s32 f19a5c;
-} S6eb80;
+    s32 event_flags;
+} ScdCutOldGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} S6eb80Arg;
+    u8 *pc;
+} ScdCutOldThread;
 typedef struct {
     u8 pad0[0x19A3C];
-    s32 unk19A3C;
+    s32 game_flags;
     u8 pad1[0x215FC - 0x19A40];
     union {
         s16 s;
         u8 b[2];
-    } unk215FC;
-} S_800c76b0_u44;
+    } cur_cut;
+} ScdActiveCutGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} Arg6ec58;
+    u8 *pc;
+} ScdCutAutoThread;
 typedef struct {
     u8 pad0[2];
     u8 a;
     u8 b;
     u8 pad4[0x10];
-} Entry20;
+} ScdCamSwitchEntry;
 typedef struct {
     u8 pad0[0x28];
-    Entry20 *f28;
-} Sub_1827C_u1;
+    ScdCamSwitchEntry *cam_switches;
+} ScdCutReplaceRoomHdr;
 typedef struct {
     u8 pad0[2];
-    u8 f2;
-} Sub_18294;
+    u8 cur_cut_id;
+} ScdCurCutInfo;
 typedef struct {
     u8 pad0[0x1827C];
-    Sub_1827C_u1 *f1827C;
+    ScdCutReplaceRoomHdr *room_hdr;
     u8 pad18280[0x14];
-    Sub_18294 *f18294;
+    ScdCurCutInfo *cur_cut_info;
     u8 pad18298[0x17A4];
-    u32 f19A3C;
-} S_800c76b0_u46;
+    u32 game_flags;
+} ScdCutReplaceGameState;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1C;
-} Arg_6ecc0;
+    u8 *pc;
+} ScdCutReplaceThread;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
+    u8 enable_flag;
+    u8 unused_1;
+    u8 cut_id;
     u8 pad[0x11];
-} Elem6edb0;
+} ScdCamBeEntry;
 typedef struct {
     u8 pad[0x28];
-    Elem6edb0 *f28;
-} Sub6edb0;
+    ScdCamBeEntry *cam_switches;
+} ScdCutBeRoomHdr;
 typedef struct {
     u8 pad[0x1827C];
-    Sub6edb0 *f1827c;
-} G800c76b0_u47;
+    ScdCutBeRoomHdr *room_hdr;
+} ScdCutBeGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} Arg6edb0;
+    u8 *pc;
+} ScdCutBeThread;
 typedef struct {
     u8 pad[0x19A60];
-    u32 f19A60;
-} S_800c76b0_u48;
+    u32 scenario_flags;
+} ScdMessageGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1C;
-} Arg0_u48;
+    u8 *pc;
+} ScdMessageThread;
 typedef struct {
     u8 pad0[0x184B0];
-    void *f184b0[256];
+    void *aot_ptrs[256];
     u8 pad1[0x20F54 - 0x184B0 - 256 * 4];
-    u8 f20f54;
-} S6ee90;
+    u8 aot_count;
+} ScdAotSetGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} S6ee90Arg;
+    u8 *pc;
+} ScdAotSetThread;
 typedef struct {
     u8 pad0[0x184B0];
-    void *f184b0[256];
+    void *aot_ptrs[256];
     u8 pad1[0x20F54 - 0x184B0 - 256 * 4];
-    u8 f20f54;
-} S6eef4;
+    u8 aot_count;
+} ScdAotSet4pGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} S6eef4Arg;
+    u8 *pc;
+} ScdAotSet4pThread;
 typedef struct {
     u8 pad0[0x184B0];
-    void *f184B0[256];
+    void *aot_ptrs[256];
     u8 pad1[0x86A4];
-    u8 f20F54;
-} S_800c76b0_u51;
+    u8 aot_count;
+} ScdDoorAotGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1C;
-} Arg6ef68;
+    u8 *pc;
+} ScdDoorAotThread;
 typedef struct {
     u8 pad0[0x184B0];
-    void *f184B0[256];
+    void *aot_ptrs[256];
     u8 pad1[0x86A4];
-    u8 f20F54;
-} S_800c76b0_u52;
+    u8 aot_count;
+} ScdDoorAot4pGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1C;
-} Arg6efcc;
+    u8 *pc;
+} ScdDoorAot4pThread;
 typedef struct {
-    u32 f0;
+    u32 be_flg;
     u8 pad4[0x1DD];
-    u8 f1E1;
+    u8 item_glint_flags;
     u8 pad1E2[0x186];
-} Ent368;
+} ScdItemAotOmodel;
 typedef struct {
     u8 pad0[0x184B0];
-    u8 *f184B0[32];
+    u8 *aot_ptrs[32];
     u8 pad18530[0x1D18];
-    Ent368 f1A248[32];
+    ScdItemAotOmodel omodels[32];
     u8 pad20F48[0xC];
-    u8 f20F54;
+    u8 aot_count;
     u8 pad20F55[0x6A3];
-    s16 f215F8;
-} S_800c76b0_u53;
+    s16 stage_no;
+} ScdItemAotGameState;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2[0x10];
-    u16 f12;
-    u8 f14;
-    u8 f15;
-} Cmd16;
+    u8 op;
+    u8 aot_idx;
+    u8 aot_body[0x10];
+    u16 item_flag_bit;
+    u8 omodel_id;
+    u8 glint_flags;
+} ScdItemAotCmd;
 typedef struct {
     u8 pad0[0x1C];
-    Cmd16 *f1C;
+    ScdItemAotCmd *pc;
 } ScriptObj;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    u8 f02;
-    u8 f03;
+    u8 op;
+    u8 aot_idx;
+    u8 aot_sce;
+    u8 aot_sat;
     u8 pad04[0x16];
-    u16 f1A;
-    u8 f1C;
-    u8 f1D;
-} Cmd1E;
+    u16 item_flag_bit;
+    u8 omodel_id;
+    u8 glint_flags;
+} ScdItemAot4pCmd;
 typedef struct {
     u8 pad0[0x1C];
-    Cmd1E *f1C;
-} Arg6f1b0;
+    ScdItemAot4pCmd *pc;
+} ScdItemAot4pThread;
 typedef struct {
-    u32 f00;
+    u32 be_flg;
     u8 pad04[0x1DD];
-    u8 f1E1;
+    u8 item_glint_flags;
     u8 pad1E2[0x368 - 0x1E2];
-} Ent368_u54;
+} ScdItemAot4pOmodel;
 typedef struct {
     u8 pad0[0x184B0];
-    u8 *f184B0[64];
+    u8 *aot_ptrs[64];
     u8 pad185B0[0x1A248 - 0x185B0];
-    Ent368_u54 f1A248[32];
+    ScdItemAot4pOmodel omodels[32];
     u8 pad20F48[0x20F54 - 0x20F48];
-    u8 f20F54;
+    u8 aot_count;
     u8 pad20F55[0x215F8 - 0x20F55];
-    s16 f215F8;
-} GlobalC76B0_u1_2;
+    s16 stage_no;
+} ScdItemAot4pGameState;
 typedef struct { s16 x; s16 y; s16 z; } Vec3s;
-typedef struct { u8 f0; u8 f1; u8 pad2[0xA]; Vec3s fC; u8 pad12[2]; Vec3s f14; } Obj6f32c;
-typedef struct { u8 pad0[0x184B0]; Obj6f32c *f184B0[256]; } S_800c76b0_u55;
-typedef struct { u8 f0; s8 f1; u8 f2; u8 f3; s16 x; s16 y; s16 z; } Cmd6f32c;
-typedef struct { u8 pad[0x1C]; Cmd6f32c *f1C; } Arg6f32c;
+typedef struct { u8 sce; u8 sat; u8 pad2[0xA]; Vec3s data_rect; u8 pad12[2]; Vec3s data_4p; } ScdAotResetEntry;
+typedef struct { u8 pad0[0x184B0]; ScdAotResetEntry *aot_ptrs[256]; } ScdAotResetGameState;
+typedef struct { u8 op; s8 aot_idx; u8 new_sce; u8 new_sat; s16 x; s16 y; s16 z; } ScdAotResetCmd;
+typedef struct { u8 pad[0x1C]; ScdAotResetCmd *pc; } ScdAotResetThread;
 typedef struct {
     u8 pad[0x184B0];
-    u8 *f184b0[256];
-} S6f3b4G;
+    u8 *aot_ptrs[256];
+} ScdAotOnGameState;
 typedef struct {
     u8 pad[0x1C];
-    u8 *f1c;
-} S6f3b4Arg;
+    u8 *pc;
+} ScdAotOnThread;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    u8 f02;
-    u8 f03;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u16 f08;
-    u16 f0A;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
-    s16 f22;
-    s16 f24;
+    u8 op;
+    u8 omodel_id;
+    u8 model_id;
+    u8 anim_flags;
+    u8 anim_param_a;
+    u8 anim_param_b;
+    u8 floor_no;
+    u8 parent_flag;
+    u16 model_type;
+    u16 be_flag_bits;
+    s16 status_flag;
+    s16 pos_x;
+    s16 pos_y;
+    s16 pos_z;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    s16 col_ofs_x;
+    s16 col_ofs_y;
+    s16 col_ofs_z;
+    s16 col_size_x;
+    s16 col_size_y;
+    s16 col_size_z;
 } ScriptCmd26;
 typedef struct {
     u8 pad0[0x1C];
     ScriptCmd26 *pc;
-} ScriptCtx_u57;
+} ScdOmodelSetThread;
 typedef struct {
-    s32 f00;
+    s32 be_flg;
     u8 pad04[4];
-    u8 f08;
+    u8 model_id;
     u8 pad09[7];
-    s32 f10;
-    u8 f14[0x14];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 status_flag;
+    u8 local_mtx[0x14];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x10];
-    u8 f44[0x20];
-    s16 f64;
-    s16 f66;
-    s16 f68;
+    u8 world_mtx[0x20];
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
     u8 pad6A[6];
-    void *f70;
+    void *parent_mtx;
     u8 pad74[0xBC];
-    s16 f130;
-    s16 f132;
-    s16 f134;
-    s16 f136;
-    s16 f138;
-    s16 f13A;
+    s16 col_ofs_x;
+    s16 col_ofs_z;
+    s16 col_ofs_y;
+    s16 col_size_x;
+    s16 col_size_z;
+    s16 col_size_y;
     u8 pad13C[0x66];
-    u8 f1A2;
+    u8 floor_no;
     u8 pad1A3[7];
-    u16 f1AA;
+    u16 model_type;
     u8 pad1AC[0x3C];
-    s32 f1E8;
+    s32 anim_state;
     u8 pad1EC[0x174];
-    void *f360;
+    void *tex_anim_entry;
     u8 pad364[4];
 } Omodel368;
 typedef struct {
     u8 pad0[8];
-    u8 f08[0x4C];
-    s32 f54;
+    u8 md1_header[0x4C];
+    s32 md1_valid;
     u8 pad58[0x58];
 } RoomEntryB0;
 typedef struct {
     u8 pad0[0x30];
-    RoomEntryB0 *f30;
+    RoomEntryB0 *omodel_table;
 } RoomPtr;
 typedef struct {
     u8 pad0[0x1827C];
-    RoomPtr *f1827C;
+    RoomPtr *room_hdr;
     u8 pad18280[0x1814];
-    u8 f19A94[0x2A4];
-    u8 *f19D38[0x144];
+    u8 player_local_mtx[0x2A4];
+    u8 *enemy_ptrs[0x144];
     Omodel368 omodels[32];
     Omodel368 *omodel_end;
-} G800c76b0_u57;
+} ScdOmodelSetGameState;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    u8 f02;
-    u8 f03;
+    u8 anim_flags;
+    u8 anim_step;
+    u8 anim_param_a;
+    u8 anim_param_b;
     u8 pad04[0x14];
-    Omodel368 *f18;
-} Entry1C;
+    Omodel368 *omodel;
+} ScdOmodelTexAnimEntry;
 typedef struct {
-    Entry1C entries[30];
+    ScdOmodelTexAnimEntry entries[30];
     u8 pad348[2];
     u8 count;
-} G8010bc34;
+} ScdOmodelTexAnimTable;
 typedef struct {
     u8 pad0[0x38];
-    u8 f38[0x140];
-} Part_178;
+    u8 world_mtx[0x140];
+} ScdSuperPart;
 typedef struct {
     u8 pad0[0x14];
-    u8 f14[0x220];
-    Part_178 *f234;
-} Actor_6f740;
+    u8 local_mtx[0x220];
+    ScdSuperPart *parts;
+} ScdSuperActor;
 typedef struct {
     u8 pad0[0x44];
-    u8 f44[0x324];
-} Obj_368_u1;
+    u8 world_mtx[0x324];
+} ScdSuperOmodel;
 typedef struct {
     u8 pad0[0x19A80];
-    Actor_6f740 f19A80;
+    ScdSuperActor player_actor;
     u8 pad19CB8[0x80];
-    Actor_6f740 *f19D38[16];
+    ScdSuperActor *enemy_ptrs[16];
     u8 pad19D78[0x4D0];
-    Obj_368_u1 f1A248[16];
-} S_800c76b0_u58;
+    ScdSuperOmodel omodels[16];
+} ScdSuperSetGameState;
 typedef struct {
     u8 pad0[0x28];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x30];
-    s16 f64;
-    s16 f66;
-    s16 f68;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
     u16 pad6A;
     u8 pad6C[4];
-    void *f70;
-} Sub_154;
+    void *parent_mtx;
+} ScdSuperTarget;
 typedef struct {
-    u8 f0, f1, f2, f3;
-    s16 f4, f6, f8, fA, fC, fE;
-} Cmd_16;
+    u8 op, pad, parent_spec, part_spec;
+    s16 pos_x, pos_y, pos_z, rot_x, rot_y, rot_z;
+} ScdSuperSetCmd;
 typedef struct {
     u8 pad0[0x1C];
-    Cmd_16 *f1C;
+    ScdSuperSetCmd *pc;
     u8 pad20[0x134];
-    Sub_154 *f154;
-} Arg_6f740;
+    ScdSuperTarget *target_actor;
+} ScdSuperSetThread;
 typedef struct {
     s16 m[3][3];
     s16 pad;
@@ -773,7 +773,7 @@ typedef struct {
     s16 vy;
     s16 vz;
     s16 pad;
-} SVECTOR_u1;
+} ScdSuperVec;
 typedef struct {
     s32 vx;
     s32 vy;
@@ -781,205 +781,205 @@ typedef struct {
 } VECTOR;
 typedef struct {
     u8 pad0[0x38];
-    MATRIX f38;
+    MATRIX world_mtx;
     u8 pad58[0x120];
-} S_part;
+} ScdSuperOnPart;
 typedef struct {
     u8 pad0[0x14];
-    MATRIX f14;
+    MATRIX local_mtx;
     u8 pad34[0x10];
-    MATRIX f44;
-    s16 f64;
-    s16 f66;
-    s16 f68;
+    MATRIX world_mtx;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
     u8 pad6A[0x1CA];
-    S_part *f234;
+    ScdSuperOnPart *parts;
     u8 pad238[0x130];
-} S_ent;
+} ScdSuperOnActor;
 typedef struct {
     u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    s16 f4;
-    s16 f6;
-    s16 f8;
-    s16 fA;
-    s16 fC;
-    s16 fE;
-} S_cmd;
+    u8 parent_spec;
+    u8 part_spec;
+    s16 pos_x;
+    s16 pos_y;
+    s16 pos_z;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+} ScdSuperOnCmd;
 typedef struct {
     u8 pad0[0x28];
-    s32 f28;
-    s32 f2C;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad34[0x30];
-    s16 f64;
-    s16 f66;
-    s16 f68;
-} S_f154;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+} ScdSuperPosView;
 typedef struct {
     u8 pad0[0x1C];
-    S_cmd *f1C;
+    ScdSuperOnCmd *pc;
     u8 pad20[0x134];
-    S_ent *f154;
-} S_arg0;
+    ScdSuperOnActor *target_actor;
+} ScdSuperOnThread;
 typedef struct {
     u8 pad0[0x19D38];
-    S_ent *arr[64];
-} S_800c76b0_u59;
+    ScdSuperOnActor *arr[64];
+} ScdSuperOnGameState;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1C;
+    u8 *pc;
     u8 pad20[0x134];
-    void *f154;
-    s32 f158[6];
-} Arg_6fb48;
+    void *target_actor;
+    s32 speed_regs[6];
+} ScdWorkSetThread;
 typedef struct {
     u8 pad0[0x19D38];
-    void *f19D38[16];
-} S_800c76b0_u61;
+    void *enemy_ptrs[16];
+} ScdWorkSetGameState;
 typedef struct {
     u8 pad[0x368];
-} Obj_368_u61;
+} ScdWorkSetOmodel;
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u16 unk2;
-} Cmd_u63;
+    u8 op;
+    u8 reg_idx;
+    u16 value;
+} ScdSpeedSetCmd;
 typedef struct {
     u8 pad0[0x1C];
-    Cmd_u63 *unk1C;
+    ScdSpeedSetCmd *pc;
     u8 pad20[0x138];
-    u16 unk158[256];
-} S_arg0_u63;
+    u16 speed_words[256];
+} ScdSpeedSetThread;
 typedef struct {
     u8 pad0[0x28];
-    s32 f28;
-    s32 f2c;
-    s32 f30;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
     u8 pad1[0x64 - 0x34];
-    u16 f64;
-    u16 f66;
-    u16 f68;
-} S6fd58Sub;
+    u16 rot_x;
+    u16 rot_y;
+    u16 rot_z;
+} ScdAddSpeedActor;
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1c;
+    s32 pc;
     u8 pad1[0x154 - 0x20];
-    S6fd58Sub *f154;
-    s16 f158;
-    s16 f15a;
-    s16 f15c;
-    s16 f15e;
-    s16 f160;
-    s16 f162;
-} S6fd58Arg;
+    ScdAddSpeedActor *target_actor;
+    s16 spd_x;
+    s16 spd_y;
+    s16 spd_z;
+    s16 rot_spd_x;
+    s16 rot_spd_y;
+    s16 rot_spd_z;
+} ScdAddSpeedThread;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
-} S6fe44A;
+    s16 op_pad;
+    s16 pos_x;
+    s16 pos_y;
+    s16 pos_z;
+} ScdPosSetCmd;
 typedef struct {
     u8 pad[0x28];
-    s32 f28;
-    s32 f2c;
-    s32 f30;
-} S6fe44B;
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+} ScdPosSetActor;
 typedef struct {
     u8 pad0[0x1C];
-    S6fe44A *f1c;
+    ScdPosSetCmd *pc;
     u8 pad20[0x134];
-    S6fe44B *f154;
-} S6fe44Arg;
+    ScdPosSetActor *target_actor;
+} ScdPosSetThread;
 typedef struct {
-    u16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
-} Cmd6fe74;
+    u16 op_pad;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+} ScdDirSetCmd;
 typedef struct {
     u8 pad[0x64];
-    s16 f64;
-    s16 f66;
-    s16 f68;
-} Dst6fe74;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+} ScdDirSetActor;
 typedef struct {
     u8 pad0[0x1C];
-    Cmd6fe74 *f1C;
+    ScdDirSetCmd *pc;
     u8 pad20[0x134];
-    Dst6fe74 *f154;
-} Arg6fe74;
+    ScdDirSetActor *target_actor;
+} ScdDirSetThread;
 typedef struct {
-    u16 f00;
-    u16 f02;
-    s16 f04;
-} S70120Cmd;
+    u16 op_pad;
+    u16 member_and_op;
+    s16 imm;
+} ScdMemberCmpCmd;
 typedef struct {
     u8 pad0[0x1C];
-    S70120Cmd *f1c;
+    ScdMemberCmpCmd *pc;
     u8 pad1[0x154 - 0x20];
-    s32 f154;
-} S70120Obj;
+    s32 target_actor;
+} ScdMemberCmpThread;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1c;
+    u8 *pc;
     u8 pad1[0x154 - 0x20];
-    s32 f154;
-} S7040c;
+    s32 target_actor;
+} ScdMemberCalcThread;
 typedef struct {
     u8 pad0[0x1C];
-    u8 *f1c;
+    u8 *pc;
     u8 pad1[0x134];
-    s32 f154;
-} S70474;
+    s32 target_actor;
+} ScdMemberCalc2Thread;
 typedef struct {
-    u8 f00;
+    u8 aot_sce;
     u8 pad01[0xB];
-    u16 f0C;
-    s16 f0E;
-    u16 f10;
-    u8 f12;
+    u16 item_id;
+    s16 item_qty;
+    u16 item_flag_bit;
+    u8 omodel_id;
 } ItemObj;
 typedef struct {
     u8 pad00[0x368];
-} Obj368;
+} ScdOmodelPad;
 typedef struct {
     u8 pad00[0x184B0];
-    ItemObj *f184B0[64];
+    ItemObj *aot_ptrs[64];
     u8 pad185B0[0x14AC];
-    u32 f19A5C;
+    u32 event_flags;
     u8 pad19A60[0x28];
-    u8 f19A88;
+    u8 player_char_id;
     u8 pad19A89[0x883];
     struct {
-        s32 f00;
+        s32 be_flg;
         u8 pad04[0x364];
-    } f1A30C[31];
+    } omodel_flags[31];
     u8 pad20CA4[0x2B0];
-    u8 f20F54;
+    u8 aot_count;
     u8 pad20F55[0x6A3];
     union {
         s16 s;
         s32 w;
-    } u215F8;
+    } stage_room;
     u8 pad215FC[0x366];
-    u8 f21962;
-} GlobalC76B0_u1;
+    u8 rand_seed_flags;
+} ScdRandItemGameState;
 typedef struct {
-    u8 *f00;
-    u8 *f04;
+    u8 *ammo_tbl;
+    u8 *herb_tbl;
 } RandTable;
 
 extern s32 g_scd_vm_prng_seed;
-extern Ent6d120 *g_npc_enemy_ptr_list[];
+extern ScdEnemySeActor *g_npc_enemy_ptr_list[];
 extern Pair2 k_scd_enemy_se_pair_table[];
 extern u8 g_scd_frame_trigger_latch;
 extern u16 g_player_event_id;
 extern u8 g_rom_voice_volume;
 extern s32 g_bg_mask_cam_flags[64];
 extern s32 g_aot_trigger_table[];
-extern G800fe288 g_msg_work;
+extern ScdMsgWorkView g_msg_work;
 extern u8 g_scd_rbj_reset_flag;
 extern u32 *k_scd_flag_bank_ptrs[];
 extern u16 g_scd_member_is_u8_flag;
@@ -989,8 +989,7 @@ extern s32 k_scd_item_flag_bank_lo;
 extern s32 k_scd_item_flag_bank_hi;
 extern s32 (*k_aot_handler_table[])(u8 *, u8 *);
 extern u8 *g_aot_cur_entry_ptr;
-extern S_ent g_player_actor;
-extern S_part *D_800e1364;
+extern ScdSuperOnActor g_player_actor;
 extern void *g_doortrans_obj_ptrs[];
 extern s32 g_lcg_rng_seed;
 extern u8 *g_rdt_rand_item_omd_buf;
@@ -998,8 +997,8 @@ extern s32 g_scd_rand_last_char_id;
 extern RandTable *k_scd_rand_item_table_ptrs[2];
 extern s32 k_scd_rand_seed_table[];
 
-extern void omodel_pre_anim_noop(s32, S6d718Elem *);
-extern void omodel_post_anim_noop(s32, S6d718Elem *);
+extern void omodel_pre_anim_noop(s32, ScdOmodelAnimElem *);
+extern void omodel_post_anim_noop(s32, ScdOmodelAnimElem *);
 extern void esp_spawn_basic(u32, s32, s32 *, SVECTOR *);
 extern s32 fade_start_channel();
 extern s32 fade_set_channel_rect();
@@ -1008,12 +1007,12 @@ extern void camutil_switch_camera_cut(s32);
 extern s32 msg_open_dialogue(s32, s32, s32, u32);
 extern s32 bitflag_test(s32, u32);
 extern void omodel_update_bounds(Omodel368 *);
-extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR_u1 *, SVECTOR_u1 *);
-extern s32 wpn_vec_to_yaw_pitch(SVECTOR_u1 *, SVECTOR_u1 *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, ScdSuperVec *, ScdSuperVec *);
+extern s32 wpn_vec_to_yaw_pitch(ScdSuperVec *, ScdSuperVec *);
 extern s32 actor_calc_turn_step_xz();
 void scd_clear_aot_table(void);
 void scd_execute_all_threads(void);
-s32 scd_eval_cond_expr(Arg6e1bc *arg0, u8 *arg1, u8 arg2);
+s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2);
 void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2);
 void scd_set_active_cut(s32 arg0);
 typedef struct {
@@ -1099,19 +1098,19 @@ s32 scd_read_actor_member(u8 *arg0, s32 arg1);
 void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1);
 
 void scd_init_all_threads(void) {
-    extern Elem6d0b0 g_scd_vm_work[14];
+    extern ScdThreadInit g_scd_vm_work[14];
 
     s32 i;
-    Elem6d0b0 *p = g_scd_vm_work;
+    ScdThreadInit *p = g_scd_vm_work;
 
     i = 14;
     do {
         i--;
-        p->f3 = i;
-        p->f1 = 0;
-        p->f2 = 0;
-        p->f4 = -1;
-        p->f8 = -1;
+        p->thread_id = i;
+        p->active = 0;
+        p->gosub_depth = 0;
+        p->if_sp = -1;
+        p->loop_sp = -1;
         p++;
     } while (i != 0);
     g_scd_vm_prng_seed = 0x138201C3;
@@ -1133,123 +1132,123 @@ s32 scd_get_enemy_motion_group(s32 arg0) {
 }
 
 void scd_resolve_enemy_se_pair(void) {
-    extern GlobalC76B0 g_game_state;
-    extern Global113AD0 g_scd_vm_work;
+    extern ScdSePairGameState g_game_state;
+    extern ScdSePairVmWork g_scd_vm_work;
 
     s32 swap;
     Pair2 *p;
     s32 idx;
     u32 target;
-    Ent6d120 **ep;
+    ScdEnemySeActor **ep;
 
     if ((g_scd_vm_work.u.w & 0xFFFF0000U) == 0) {
-        g_game_state.f20F6F = 0xFF;
+        g_game_state.enemy_se_pair_idx = 0xFF;
         return;
     }
     swap = 0;
     p = k_scd_enemy_se_pair_table;
-    target = g_scd_vm_work.u.b.f146C;
+    target = g_scd_vm_work.u.b.se_id_a;
     for (idx = 0; p->a != 0xFF; p++, idx++) {
-        if (p->a == target && (g_scd_vm_work.u.b.f146D == 0 || g_scd_vm_work.u.b.f146D == p->b)) {
+        if (p->a == target && (g_scd_vm_work.u.b.se_id_b == 0 || g_scd_vm_work.u.b.se_id_b == p->b)) {
             goto found;
         }
-        if (p->b == target && (g_scd_vm_work.u.b.f146D == 0 || g_scd_vm_work.u.b.f146D == p->a)) {
+        if (p->b == target && (g_scd_vm_work.u.b.se_id_b == 0 || g_scd_vm_work.u.b.se_id_b == p->a)) {
             goto found_swap;
         }
     }
-    g_game_state.f20F6F = 0xFF;
+    g_game_state.enemy_se_pair_idx = 0xFF;
     return;
 found_swap:
     swap = 1;
 found:
-    g_game_state.f20F6F = idx;
-    for (ep = g_npc_enemy_ptr_list; ep != g_game_state.f1828C; ep++) {
-        Ent6d120 *e = *ep;
-        if (e->f00 & 1) {
-            if (e->f296 == g_scd_vm_work.u.b.f146C) {
+    g_game_state.enemy_se_pair_idx = idx;
+    for (ep = g_npc_enemy_ptr_list; ep != g_game_state.enemy_list_end; ep++) {
+        ScdEnemySeActor *e = *ep;
+        if (e->be_flg & 1) {
+            if (e->se_group_id == g_scd_vm_work.u.b.se_id_a) {
                 if (swap == 1) {
-                    e->f00 |= 0x2000;
+                    e->be_flg |= 0x2000;
                 }
-            } else if (e->f296 == g_scd_vm_work.u.b.f146D && swap == 0) {
-                e->f00 |= 0x2000;
+            } else if (e->se_group_id == g_scd_vm_work.u.b.se_id_b && swap == 0) {
+                e->be_flg |= 0x2000;
             }
         }
     }
 }
 
 void scd_advance_prng(void) {
-    extern S_800c76b0 g_game_state;
-    extern S_80113ad0 g_scd_vm_work;
+    extern ScdPrngGameState g_game_state;
+    extern ScdPrngVmWork g_scd_vm_work;
 
     u32 temp_v1;
     u32 temp_a0;
 
-    temp_a0 = g_scd_vm_work.unk1458 * 2;
-    temp_v1 = ((g_scd_vm_work.unk1458 + (temp_a0 >> 16)) & 0xFFFF) + (temp_a0 & 0xFFFF0000);
-    g_scd_vm_work.unk1458 = temp_v1;
-    g_game_state.unk21602 = (s16)temp_v1;
+    temp_a0 = g_scd_vm_work.prng_state * 2;
+    temp_v1 = ((g_scd_vm_work.prng_state + (temp_a0 >> 16)) & 0xFFFF) + (temp_a0 & 0xFFFF0000);
+    g_scd_vm_work.prng_state = temp_v1;
+    g_game_state.scd_prng_val = (s16)temp_v1;
 }
 
 void scd_reset_room_objects(void) {
-    extern S_800c76b0_u6 g_game_state;
+    extern ScdResetObjGameState g_game_state;
 
-    S_800c76b0_u6 *g = &g_game_state;
-    Elem6d2c8 *p;
+    ScdResetObjGameState *g = &g_game_state;
+    ScdResetOmodel *p;
     s32 i;
-    g->f184A0 = 0;
-    g->f184A4 = 0;
-    p = g->f1A248;
+    g->aot_work_a = 0;
+    g->aot_work_b = 0;
+    p = g->omodels;
     for (i = 32; i != 0; i--) {
-        p->f0 = 0;
-        p->f1E1 = 0;
+        p->be_flg = 0;
+        p->item_glint_flags = 0;
         p++;
     }
-    for (i = g->f1827C->f2; i != 0; i--) {
+    for (i = g->room_hdr->omodel_count; i != 0; i--) {
     }
 }
 
 void scd_reset_frame_triggers(void) {
-    extern S_800c76b0_u7 g_game_state;
+    extern ScdFrameTrigGameState g_game_state;
 
-    g_game_state.unk215C8 = -1;
-    g_game_state.unk215CA = -1;
-    g_game_state.unk215CC = -1;
-    g_game_state.unk215CE = -1;
-    g_game_state.unk21654 = 0;
-    g_game_state.unk19A64 = 0;
-    g_game_state.unk19A68 = 0;
-    g_game_state.unk19A6C = 0;
-    g_game_state.unk19A70 = 0;
+    g_game_state.aot_trig_0 = -1;
+    g_game_state.aot_trig_1 = -1;
+    g_game_state.aot_trig_2 = -1;
+    g_game_state.aot_trig_3 = -1;
+    g_game_state.frame_trig_flags = 0;
+    g_game_state.frame_trig_0 = 0;
+    g_game_state.frame_trig_1 = 0;
+    g_game_state.frame_trig_2 = 0;
+    g_game_state.frame_trig_3 = 0;
     g_scd_frame_trigger_latch = 0;
 }
 
 void scd_reset_actor_event_ids(void) {
-    extern S_800c76b0_u8 g_game_state;
-    extern Obj_368 g_omodel_array[];
+    extern ScdEventIdGameState g_game_state;
+    extern ScdEventActorSlot g_omodel_array[];
 
-    Obj_368 **pp;
-    Obj_368 *p;
-    Obj_368 *end;
+    ScdEventActorSlot **pp;
+    ScdEventActorSlot *p;
+    ScdEventActorSlot *end;
     g_player_event_id = 0xFFFF;
-    for (pp = (Obj_368 **)((u8 *)&g_player_event_id + 0x2B6); pp != g_game_state.f1828C; pp++) {
+    for (pp = (ScdEventActorSlot **)((u8 *)&g_player_event_id + 0x2B6); pp != g_game_state.enemy_list_end; pp++) {
         if ((*pp)->flags & 1) {
-            (*pp)->fA = 0xFFFF;
+            (*pp)->event_id = 0xFFFF;
         }
     }
     p = g_omodel_array;
-    end = p + g_game_state.f1827C->count;
+    end = p + g_game_state.room_hdr->count;
     for (; p < end; p++) {
         if (p->flags & 1) {
-            p->fA = 0xFFFF;
+            p->event_id = 0xFFFF;
         }
     }
 }
 
 void scd_reset_room_vm_state(void) {
-    extern GlobalC76B0_u9 g_game_state;
-    extern Global113AD0_u9 g_scd_vm_work;
+    extern ScdRoomResetGameState g_game_state;
+    extern ScdRoomResetVmWork g_scd_vm_work;
 
-    GlobalC76B0_u9 *g = &g_game_state;
+    ScdRoomResetGameState *g = &g_game_state;
     u32 i;
     s32 *p;
     ScriptCtx *q;
@@ -1257,33 +1256,33 @@ void scd_reset_room_vm_state(void) {
     q = g_scd_vm_work.ctx;
     i = 0;
     do {
-        q->f03 = i;
-        q->f01 = 0;
-        q->f02 = 0;
-        q->f04 = -1;
-        q->f08 = -1;
+        q->thread_id = i;
+        q->active = 0;
+        q->gosub_depth = 0;
+        q->if_sp = -1;
+        q->loop_sp = -1;
         q++;
         i++;
     } while (i < 10U);
     scd_clear_aot_table();
-    g->f21650 = 0;
-    g_scd_vm_work.f1469 = 0;
-    g_scd_vm_work.f146A = 0;
-    g_scd_vm_work.f146B = 0;
+    g->scd_room_flags = 0;
+    g_scd_vm_work.se_slot_0 = 0;
+    g_scd_vm_work.se_slot_1 = 0;
+    g_scd_vm_work.se_slot_2 = 0;
     g_rom_voice_volume = 0x78;
-    g_game_state.f19A5C &= ~0x800;
-    g_game_state.f19A5C &= ~0x400;
-    g->f19A78 = 0;
-    g->f19A7A = 0;
-    g->f2160A = -1;
-    g->f2160C = -1;
-    g_scd_vm_work.f1466 = 0xFF;
-    g_scd_vm_work.f1467 = 0xFF;
-    g_scd_vm_work.f1468 = 0xFF;
-    g_scd_vm_work.f146C = 0;
-    g_scd_vm_work.f146D = 0;
-    g_scd_vm_work.f146E = 0xFF;
-    g_scd_vm_work.f1460 = g_game_state.f19D40;
+    g_game_state.event_flags &= ~0x800;
+    g_game_state.event_flags &= ~0x400;
+    g->scd_timer_a = 0;
+    g->scd_timer_b = 0;
+    g->scd_var_a = -1;
+    g->scd_var_b = -1;
+    g_scd_vm_work.bgm_slot_0 = 0xFF;
+    g_scd_vm_work.bgm_slot_1 = 0xFF;
+    g_scd_vm_work.bgm_slot_2 = 0xFF;
+    g_scd_vm_work.enemy_se_id_a = 0;
+    g_scd_vm_work.enemy_se_id_b = 0;
+    g_scd_vm_work.enemy_se_bank = 0xFF;
+    g_scd_vm_work.saved_enemy_ptr = g_game_state.active_enemy_ptr;
     p = g_bg_mask_cam_flags;
     i = 0x40;
     do {
@@ -1291,10 +1290,10 @@ void scd_reset_room_vm_state(void) {
         i--;
         p++;
     } while (i != 0);
-    if (g_game_state.f19A80 & 0x400) {
-        g_game_state.f19A80 &= ~0x400;
+    if (g_game_state.player_be_flg & 0x400) {
+        g_game_state.player_be_flg &= ~0x400;
     }
-    g_game_state.f19C2A &= 0xFFF;
+    g_game_state.pl_weapon_id &= 0xFFF;
 }
 
 void scd_clear_aot_table(void) {
@@ -1313,31 +1312,31 @@ void scd_clear_aot_table(void) {
     g_game_state[0x20F54] = 0;
 }
 
-void scd_load_thread_entry(Arg0 *arg0, s32 arg1) {
+void scd_load_thread_entry(ScdLoadThreadCtx *arg0, s32 arg1) {
     extern u8 *g_scd_event_script_base_ptr;
 
     u8 *base = g_scd_event_script_base_ptr;
     u32 off = ((u16 *)base)[arg1];
 
-    arg0->f1C = base + off;
-    arg0->f1 = 1;
-    arg0->f140 = arg0->fC0[arg0->f2];
-    arg0->f0 = 0;
-    arg0->f4 = -1;
-    arg0->f8 = -1;
+    arg0->pc = base + off;
+    arg0->active = 1;
+    arg0->if_sp_ptr = arg0->if_stack[arg0->gosub_depth];
+    arg0->flags = 0;
+    arg0->if_sp = -1;
+    arg0->loop_sp = -1;
 }
 
 void scd_spawn_event_thread(u32 arg0, s32 arg1) {
-    extern S_80113ad0_u12 g_scd_vm_work;
+    extern ScdSpawnVmWork g_scd_vm_work;
 
-    S_80113ad0_u12 *g = &g_scd_vm_work;
-    Slot_174 *p;
+    ScdSpawnVmWork *g = &g_scd_vm_work;
+    ScdSpawnThreadSlot *p;
     s32 *q;
     s32 i;
-    if (g->f1464 == 0) {
+    if (g->sub_mode == 0) {
         if (arg0 >= 10) {
             arg0 = 2;
-            while (g->slots[arg0].f1 != 0 && arg0 != 9) {
+            while (g->slots[arg0].active != 0 && arg0 != 9) {
                 arg0++;
                 if (arg0 >= 10) return;
             }
@@ -1345,36 +1344,36 @@ void scd_spawn_event_thread(u32 arg0, s32 arg1) {
     } else {
         if (arg0 >= 14) {
             arg0 = 10;
-            while (g->slots[arg0].f1 != 0 && arg0 != 13) {
+            while (g->slots[arg0].active != 0 && arg0 != 13) {
                 arg0++;
                 if (arg0 >= 14) return;
             }
         }
     }
     p = &g->slots[arg0];
-    p->f2 = 0;
-    q = p->f158;
+    p->gosub_depth = 0;
+    q = p->speed_regs;
     i = 6;
     do {
         *q++ = 0;
     } while (--i != 0);
-    if (((u32)arg1 << 1) & 1U) { g->slots[0].f158[0] = i; scd_load_thread_entry(q, arg1); } else { scd_load_thread_entry(p, arg1); }
+    if (((u32)arg1 << 1) & 1U) { g->slots[0].speed_regs[0] = i; scd_load_thread_entry(q, arg1); } else { scd_load_thread_entry(p, arg1); }
 }
 
 void scd_update_dynamic_col_anims(void) {
-    extern S6d718 g_omodel_tex_anim_table;
+    extern ScdOmodelAnimTable g_omodel_tex_anim_table;
 
     u32 i;
-    S6d718Elem *p;
+    ScdOmodelAnimElem *p;
     u32 cnt = g_omodel_tex_anim_table.cnt;
 
     if (cnt != 0) {
         i = 0;
         p = g_omodel_tex_anim_table.arr;
         do {
-            if (p->f0 & 0x80) {
+            if (p->flags & 0x80) {
                 omodel_pre_anim_noop(i, p);
-            } else if (p->f0 & 0x40) {
+            } else if (p->flags & 0x40) {
                 omodel_post_anim_noop(i, p);
             }
             p++;
@@ -1388,17 +1387,17 @@ void scd_post_init_noop(void) {
 }
 
 void scd_spawn_item_glint_fx(void) {
-    extern GlobalC76B0_u15 g_game_state;
-    extern Entry6d7ac g_omodel_array[];
+    extern ScdGlintGameState g_game_state;
+    extern ScdGlintOmodel g_omodel_array[];
 
     SVECTOR sv;
-    u32 count = g_game_state.f1827C->count;
+    u32 count = g_game_state.room_hdr->count;
     u32 i = 0;
 
     while (i < count) {
-        Entry6d7ac *cur = &g_omodel_array[i++];
-        if (cur->f00 & 1) {
-            u32 v = cur->f1E1;
+        ScdGlintOmodel *cur = &g_omodel_array[i++];
+        if (cur->be_flg & 1) {
+            u32 v = cur->item_glint_flags;
             if (v & 0x80) {
                 v = (v & 0x60) >> 5;
                 sv.vx = 0;
@@ -1407,32 +1406,32 @@ void scd_spawn_item_glint_fx(void) {
                 if (v == 0) {
                     v = 1;
                 }
-                esp_spawn_basic((((v * 8) + 7) << 16) | 0x05002800, 0, cur->f14, &sv);
+                esp_spawn_basic((((v * 8) + 7) << 16) | 0x05002800, 0, cur->world_mtx, &sv);
             }
         }
     }
 }
 
 void scd_check_room_fade_trigger(void) {
-    extern S6d890 g_game_state;
+    extern ScdFadeTrigGameState g_game_state;
 
-    if (g_game_state.f19a5c & 0x80000) {
+    if (g_game_state.event_flags & 0x80000) {
         fade_start_channel(0x102, -0x8000, 2, 7);
         fade_set_channel_rect(2, 0x1800, 0, 0);
     }
 }
 
 void scd_run_room_init_scripts(void) {
-    extern S_800c76b0_u17 g_game_state;
-    extern S_80113ad0_u17 g_scd_vm_work;
+    extern ScdInitRunGameState g_game_state;
+    extern ScdInitRunVmWork g_scd_vm_work;
 
     scd_advance_prng();
     scd_reset_frame_triggers();
     scd_reset_room_vm_state();
-    g_scd_vm_work.f1464 = 0;
-    g_scd_vm_work.f145C = g_game_state.f1827C->f48;
+    g_scd_vm_work.sub_mode = 0;
+    g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->init_script_ptr;
     scd_spawn_event_thread(0, 0);
-    g_scd_vm_work.f145C = g_game_state.f1827C->f4C;
+    g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->main_script_ptr;
     scd_spawn_event_thread(1, 0);
     scd_execute_all_threads();
     scd_resolve_enemy_se_pair();
@@ -1442,44 +1441,44 @@ void scd_run_room_init_scripts(void) {
 }
 
 void scd_run_room_main_scripts(void) {
-    extern S_800c76b0_u18 g_game_state;
-    extern S_80113ad0_u18 g_scd_vm_work;
+    extern ScdMainRunGameState g_game_state;
+    extern ScdMainRunVmWork g_scd_vm_work;
 
     scd_check_room_fade_trigger();
-    if (!(g_game_state.f19A60 & 0x02000000)) {
+    if (!(g_game_state.scenario_flags & 0x02000000)) {
         scd_advance_prng();
-        g_scd_vm_work.f1464 = 0;
-        g_scd_vm_work.f145C = g_game_state.f1827C->f4C;
+        g_scd_vm_work.sub_mode = 0;
+        g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->main_script_ptr;
         scd_spawn_event_thread(0, 1);
         scd_execute_all_threads();
     }
 }
 
 void scd_execute_all_threads(void) {
-    extern s32 (*k_scd_opcode_handler_table[])(S174 *);
-    extern S174 g_scd_vm_work[10];
+    extern s32 (*k_scd_opcode_handler_table[])(ScdExecThread *);
+    extern ScdExecThread g_scd_vm_work[10];
 
     u32 i;
 
     for (i = 0; i < 10U; i++) {
-        S174 *p = &g_scd_vm_work[i];
-        if (p->f1 == 0) {
+        ScdExecThread *p = &g_scd_vm_work[i];
+        if (p->active == 0) {
             continue;
         }
     loop:
-        scd_debug_trace_op_noop(*p->f1C);
-        switch (k_scd_opcode_handler_table[*p->f1C](p)) {
+        scd_debug_trace_op_noop(*p->pc);
+        switch (k_scd_opcode_handler_table[*p->pc](p)) {
         case 1:
             goto loop;
         case 2:
             continue;
         }
-        if (p->f4[p->f2] < 0) {
+        if (p->if_sp[p->gosub_depth] < 0) {
             continue;
         }
-        p->f140--;
-        p->f1C = *p->f140;
-        p->f4[p->f2]--;
+        p->if_sp_ptr--;
+        p->pc = *p->if_sp_ptr;
+        p->if_sp[p->gosub_depth]--;
         goto loop;
     }
     scd_reset_frame_triggers();
@@ -1496,21 +1495,21 @@ s32 scd_op_nop(void *arg0) {
     return 1;
 }
 
-s32 scd_op_evt_end(S6db28 *arg0) {
-    s32 idx = arg0->f2;
+s32 scd_op_evt_end(ScdEvtEndThread *arg0) {
+    s32 idx = arg0->gosub_depth;
 
     if (idx != 0) {
         s32 x;
         u8 *p;
         idx -= 1;
-        x = arg0->f144[idx];
-        p = &arg0->fc0[idx * 0x20] + (arg0->f4[idx] * 4 + 4);
-        arg0->f2 = idx;
-        arg0->f1c = x;
-        arg0->f140 = p;
+        x = arg0->ret_pc[idx];
+        p = &arg0->if_stack[idx * 0x20] + (arg0->if_sp[idx] * 4 + 4);
+        arg0->gosub_depth = idx;
+        arg0->pc = x;
+        arg0->if_sp_ptr = p;
         return 1;
     }
-    arg0->f1 = 0;
+    arg0->active = 0;
     return 2;
 }
 
@@ -1534,9 +1533,9 @@ s32 scd_op_evt_exec(void *arg0) {
 }
 
 s32 scd_op_evt_kill(void *arg0) {
-    extern Unk6dbf4 g_scd_vm_work[];
+    extern ScdEvtKillThread g_scd_vm_work[];
 
-    g_scd_vm_work[(*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)))].unk1 = 0;
+    g_scd_vm_work[(*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)))].active = 0;
     (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
     return 1;
 }
@@ -1582,13 +1581,13 @@ s32 scd_op_endif(void *arg0) {
     return 1;
 }
 
-s32 scd_op_sleep(Arg0_u1 *arg0) {
-    u8 *p = arg0->f1C++;
-    s32 idx = arg0->f2;
+s32 scd_op_sleep(ScdSleepThread *arg0) {
+    u8 *p = arg0->pc++;
+    s32 idx = arg0->gosub_depth;
     s8 sub;
 
-    sub = ++arg0->f8[idx];
-    arg0->fA0[idx][sub] = *(u16 *)(p + 2);
+    sub = ++arg0->loop_sp[idx];
+    arg0->loop_cnt[idx][sub] = *(u16 *)(p + 2);
     return 1;
 }
 
@@ -1619,63 +1618,63 @@ s32 scd_op_wsleep(void *arg0) {
     return 1;
 }
 
-s32 scd_op_wsleeping(Arg6dda4 *arg0) {
-    extern G800c76b0 g_game_state;
+s32 scd_op_wsleeping(ScdWsleepThread *arg0) {
+    extern ScdEventFlagGameState g_game_state;
 
-    if (g_game_state.f19a5c & 0x20) {
+    if (g_game_state.event_flags & 0x20) {
         return 2;
     }
-    if (g_msg_work.fd00c & 0x80) {
+    if (g_msg_work.msg_flags & 0x80) {
         return 2;
     }
-    arg0->f1c += 1;
-    arg0->f08[arg0->f02]--;
+    arg0->pc += 1;
+    arg0->loop_sp[arg0->gosub_depth]--;
     return 2;
 }
 
-s32 scd_op_for(Script_6de20 *arg0) {
-    Cmd_6de20 *cmd = (Cmd_6de20 *)arg0->f1C;
+s32 scd_op_for(ScdForThread *arg0) {
+    ScdForCmd *cmd = (ScdForCmd *)arg0->pc;
     s32 idx = arg0->idx;
     s32 off;
-    if (cmd->f4 != 0) {
+    if (cmd->count != 0) {
         s8 sp;
         u16 cnt;
-        arg0->f8[idx]++;
-        sp = arg0->f8[idx];
-        off = cmd->f2;
-        cnt = cmd->f4;
+        arg0->loop_sp[idx]++;
+        sp = arg0->loop_sp[idx];
+        off = cmd->end_ofs;
+        cnt = cmd->count;
         cmd++;
-        arg0->fA0[idx][sp] = cnt;
-        arg0->f1C = (u8 *)cmd;
-        arg0->f60[idx][sp] = (u8 *)cmd + off;
-        arg0->f20[idx][sp] = (u8 *)cmd;
-        arg0->fC[idx][sp] = arg0->f4[idx];
+        arg0->loop_cnt[idx][sp] = cnt;
+        arg0->pc = (u8 *)cmd;
+        arg0->loop_end[idx][sp] = (u8 *)cmd + off;
+        arg0->loop_start[idx][sp] = (u8 *)cmd;
+        arg0->saved_if_sp[idx][sp] = arg0->if_sp[idx];
     } else {
-        off = cmd->f2;
-        arg0->f1C = (u8 *)cmd + off + 6;
+        off = cmd->end_ofs;
+        arg0->pc = (u8 *)cmd + off + 6;
     }
     return 1;
 }
 
-s32 scd_op_for2(ScriptCtx_u1 *arg0) {
+s32 scd_op_for2(ScdFor2Thread *arg0) {
     extern s16 g_scd_work_vars[];
 
-    ScriptOp *op = arg0->f1C;
-    s32 idx = arg0->f2;
+    ScriptOp *op = arg0->pc;
+    s32 idx = arg0->gosub_depth;
     s32 off;
-    if (g_scd_work_vars[op->f5] != 0) {
-        s8 depth = ++arg0->f8[idx];
-        s32 tbl_idx = op->f5;
-        off = op->f2;
+    if (g_scd_work_vars[op->var_idx] != 0) {
+        s8 depth = ++arg0->loop_sp[idx];
+        s32 tbl_idx = op->var_idx;
+        off = op->end_ofs;
         op = (ScriptOp *)((u8 *)op + 6);
-        arg0->fA0[idx][depth] = g_scd_work_vars[tbl_idx];
-        arg0->f1C = op;
-        arg0->f60[idx][depth] = (u8 *)op + off;
-        arg0->f20[idx][depth] = (u8 *)op;
-        arg0->fC[idx][depth] = arg0->f4[idx];
+        arg0->loop_cnt[idx][depth] = g_scd_work_vars[tbl_idx];
+        arg0->pc = op;
+        arg0->loop_end[idx][depth] = (u8 *)op + off;
+        arg0->loop_start[idx][depth] = (u8 *)op;
+        arg0->saved_if_sp[idx][depth] = arg0->if_sp[idx];
     } else {
-        off = op->f2;
-        arg0->f1C = (ScriptOp *)((u8 *)op + off + 6);
+        off = op->end_ofs;
+        arg0->pc = (ScriptOp *)((u8 *)op + off + 6);
     }
     return 1;
 }
@@ -1702,75 +1701,75 @@ s32 scd_op_next(void *arg0) {
     return 1;
 }
 
-s32 scd_op_while(Script_6dfe4 *arg0) {
+s32 scd_op_while(ScdWhileThread *arg0) {
     s32 idx = arg0->idx;
-    Cmd_6dfe4 *cmd = (Cmd_6dfe4 *)arg0->f1C;
+    ScdWhileCmd *cmd = (ScdWhileCmd *)arg0->pc;
     s8 sp;
     s32 off;
     u8 *next;
-    arg0->f8[idx]++;
-    sp = arg0->f8[idx];
-    off = cmd->f2;
-    arg0->f20[idx][sp] = (u8 *)cmd;
+    arg0->loop_sp[idx]++;
+    sp = arg0->loop_sp[idx];
+    off = cmd->end_ofs;
+    arg0->loop_start[idx][sp] = (u8 *)cmd;
     next = (u8 *)cmd + 4;
-    arg0->f1C = next;
-    arg0->f60[idx][sp] = next + off;
-    arg0->fC[idx][sp] = arg0->f4[idx];
+    arg0->pc = next;
+    arg0->loop_end[idx][sp] = next + off;
+    arg0->saved_if_sp[idx][sp] = arg0->if_sp[idx];
     if (scd_eval_cond_expr(arg0, next, next[-3]) != 0) {
         return 1;
     }
-    arg0->f1C = arg0->f60[idx][sp];
-    arg0->f8[idx]--;
+    arg0->pc = arg0->loop_end[idx][sp];
+    arg0->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_op_ewhile(Unk6e09c *arg0) {
-    s8 idx = arg0->f2;
-    arg0->f1C = arg0->f20[idx][arg0->f8[idx]];
-    arg0->f8[idx]--;
+s32 scd_op_ewhile(ScdEwhileThread *arg0) {
+    s8 idx = arg0->gosub_depth;
+    arg0->pc = arg0->loop_start[idx][arg0->loop_sp[idx]];
+    arg0->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_op_do(S6e0d4 *arg0) {
-    u8 *p = arg0->f1c;
-    s8 idx = arg0->f02;
-    s8 cnt = ++arg0->f08[idx];
+s32 scd_op_do(ScdDoThread *arg0) {
+    u8 *p = arg0->pc;
+    s8 idx = arg0->gosub_depth;
+    s8 cnt = ++arg0->loop_sp[idx];
     s32 off = *(s16 *)(p + 2);
     p += 4;
-    arg0->f1c = p;
-    arg0->f20[idx][cnt] = p;
-    arg0->f60[idx][cnt] = p + off;
-    arg0->f0c[idx][cnt] = arg0->f04[idx];
+    arg0->pc = p;
+    arg0->loop_start[idx][cnt] = p;
+    arg0->loop_end[idx][cnt] = p + off;
+    arg0->saved_if_sp[idx][cnt] = arg0->if_sp[idx];
     return 1;
 }
 
-s32 scd_op_edwhile(Arg6e138 *arg0) {
-    u8 *p = arg0->f1C + 2;
+s32 scd_op_edwhile(ScdEdwhileThread *arg0) {
+    u8 *p = arg0->pc + 2;
     s32 idx;
-    arg0->f1C = p;
-    idx = arg0->f2;
+    arg0->pc = p;
+    idx = arg0->gosub_depth;
     if (scd_eval_cond_expr(arg0, p, p[-1]) != 0) {
-        arg0->f1C = arg0->f20[idx][arg0->f8[idx]];
+        arg0->pc = arg0->loop_start[idx][arg0->loop_sp[idx]];
         return 1;
     }
-    arg0->f8[idx]--;
+    arg0->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_eval_cond_expr(Arg6e1bc *arg0, u8 *arg1, u8 arg2) {
-    extern s32 (*k_scd_opcode_handler_table[])(Arg6e1bc *);
+s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2) {
+    extern s32 (*k_scd_opcode_handler_table[])(ScdCondThread *);
 
     u8 *end = arg1 + arg2;
     s32 res = k_scd_opcode_handler_table[*arg1](arg0);
 
-    arg1 = arg0->f1c;
+    arg1 = arg0->pc;
     while (arg1 != end) {
         u32 op = *(u16 *)arg1;
         s32 v;
         arg1 += 2;
-        arg0->f1c = arg1;
+        arg0->pc = arg1;
         v = k_scd_opcode_handler_table[*arg1](arg0);
-        arg1 = arg0->f1c;
+        arg1 = arg0->pc;
         if (op != 0) {
             res |= v;
         } else {
@@ -1780,7 +1779,7 @@ s32 scd_eval_cond_expr(Arg6e1bc *arg0, u8 *arg1, u8 arg2) {
     return res;
 }
 
-s32 scd_op_switch(Arg6e270 *arg0) {
+s32 scd_op_switch(ScdSwitchThread *arg0) {
     extern s16 g_scd_work_vars[];
 
     s32 idx;
@@ -1791,14 +1790,14 @@ s32 scd_op_switch(Arg6e270 *arg0) {
     s32 val;
     s32 target;
 
-    idx = arg0->f02;
-    p = arg0->f1c;
+    idx = arg0->gosub_depth;
+    p = arg0->pc;
     off = *(u16 *)(p + 2);
     var = p[1];
     p += 4;
-    depth = ++arg0->f08[idx];
-    arg0->f60[idx][depth] = p + off;
-    arg0->f0c[idx][depth] = arg0->f04[idx];
+    depth = ++arg0->loop_sp[idx];
+    arg0->loop_end[idx][depth] = p + off;
+    arg0->saved_if_sp[idx][depth] = arg0->if_sp[idx];
     val = g_scd_work_vars[var];
     while (1) {
         if (*p == 21) {
@@ -1806,7 +1805,7 @@ s32 scd_op_switch(Arg6e270 *arg0) {
             break;
         }
         if (*p == 22) {
-            arg0->f08[idx]--;
+            arg0->loop_sp[idx]--;
             p += 2;
             break;
         }
@@ -1818,7 +1817,7 @@ s32 scd_op_switch(Arg6e270 *arg0) {
         }
         p += off;
     }
-    arg0->f1c = p;
+    arg0->pc = p;
     return 1;
 }
 
@@ -1841,21 +1840,21 @@ s32 scd_op_eswitch(void *arg0) {
     return 1;
 }
 
-s32 scd_op_goto(Arg0_u27 *arg0) {
-    s32 idx = arg0->f2;
-    Cmd *cmd = arg0->f1C;
-    u32 val = cmd->f1;
-    u32 v2 = cmd->f2;
-    s32 v4 = cmd->f4;
+s32 scd_op_goto(ScdGotoThread *arg0) {
+    s32 idx = arg0->gosub_depth;
+    ScdGotoCmd *cmd = arg0->pc;
+    u32 val = cmd->target_if_sp;
+    u32 v2 = cmd->target_loop_sp;
+    s32 v4 = cmd->rel_ofs;
 
-    arg0->f4[idx] = val;
-    arg0->f140 = &arg0->fC0[idx][val + 1];
-    arg0->f8[idx] = v2;
-    arg0->f1C = (Cmd *)((u8 *)cmd + v4);
+    arg0->if_sp[idx] = val;
+    arg0->if_sp_ptr = &arg0->if_stack[idx][val + 1];
+    arg0->loop_sp[idx] = v2;
+    arg0->pc = (ScdGotoCmd *)((u8 *)cmd + v4);
     return 1;
 }
 
-s32 scd_op_gosub(Arg *arg0) {
+s32 scd_op_gosub(ScdGosubThread *arg0) {
     extern u8 *g_scd_event_script_base_ptr[1];
 
     u8 *p;
@@ -1863,56 +1862,56 @@ s32 scd_op_gosub(Arg *arg0) {
     s32 b1;
     u32 off;
 
-    p = arg0->f1C;
-    idx = arg0->f2;
+    p = arg0->pc;
+    idx = arg0->gosub_depth;
     b1 = p[1];
     p += 2;
-    arg0->f144[idx] = p;
+    arg0->ret_pc[idx] = p;
     idx++;
-    arg0->f4[idx] = -1;
-    arg0->f8[idx] = -1;
-    arg0->f140 = &arg0->fC0[idx];
+    arg0->if_sp[idx] = -1;
+    arg0->loop_sp[idx] = -1;
+    arg0->if_sp_ptr = &arg0->if_stack[idx];
     p = g_scd_event_script_base_ptr[0];
     off = ((u16 *)p)[b1];
-    arg0->f2 = idx;
-    arg0->f1C = p + off;
+    arg0->gosub_depth = idx;
+    arg0->pc = p + off;
     return 1;
 }
 
-s32 scd_op_return(Unk6e43c *arg0) {
+s32 scd_op_return(ScdReturnThread *arg0) {
     u8 temp_v1;
 
-    temp_v1 = arg0->f2 - 1;
-    arg0->f2 = temp_v1;
-    arg0->f1C = arg0->f144[(s8) temp_v1];
-    arg0->f140 = (s32 *) ((unsigned char *)(((unsigned char *)(arg0) + (((s8) temp_v1 << 5) + 0xC0))) + ((arg0->f4[(s8) temp_v1] * 4) + 4));
+    temp_v1 = arg0->gosub_depth - 1;
+    arg0->gosub_depth = temp_v1;
+    arg0->pc = arg0->ret_pc[(s8) temp_v1];
+    arg0->if_sp_ptr = (s32 *) ((unsigned char *)(((unsigned char *)(arg0) + (((s8) temp_v1 << 5) + 0xC0))) + ((arg0->if_sp[(s8) temp_v1] * 4) + 4));
     return 1;
 }
 
-s32 scd_op_break(S_6e48c *arg0) {
+s32 scd_op_break(ScdBreakThread *arg0) {
     s32 temp_v1;
     s32 temp_a2;
     u8 val;
 
-    temp_v1 = arg0->unk2;
-    temp_a2 = arg0->unk8[temp_v1];
-    arg0->unk1C = arg0->unk60[temp_v1][temp_a2];
-    val = arg0->unkC[temp_v1][temp_a2];
-    arg0->unk8[temp_v1] = temp_a2 - 1;
-    arg0->unk4[temp_v1] = val;
+    temp_v1 = arg0->gosub_depth;
+    temp_a2 = arg0->loop_sp[temp_v1];
+    arg0->pc = arg0->loop_end[temp_v1][temp_a2];
+    val = arg0->saved_if_sp[temp_v1][temp_a2];
+    arg0->loop_sp[temp_v1] = temp_a2 - 1;
+    arg0->if_sp[temp_v1] = val;
     return 1;
 }
 
-s32 scd_op_work_copy(S6e4d4 *arg0) {
-    extern U6e4d4 g_scd_work_vars[];
+s32 scd_op_work_copy(ScdWorkCopyThread *arg0) {
+    extern ScdWorkVarWord g_scd_work_vars[];
 
-    u8 *p = arg0->f1c;
+    u8 *p = arg0->pc;
     u32 idx = p[1];
     u32 off = p[2];
     u32 is16 = p[3];
 
     p += 4;
-    arg0->f1c = p;
+    arg0->pc = p;
     if (is16) {
         *(u16 *)(p + off) = g_scd_work_vars[idx].h;
     } else {
@@ -1928,15 +1927,15 @@ s32 scd_op_rbj_reset(void *arg0) {
     return 1;
 }
 
-s32 scd_op_ck_flag(Arg_u33 *arg0) {
-    u8 *p = arg0->f1C;
+s32 scd_op_ck_flag(ScdCkFlagThread *arg0) {
+    u8 *p = arg0->pc;
     s32 b1 = p[1], b2 = p[2], b3 = p[3];
-    arg0->f1C = p + 4;
+    arg0->pc = p + 4;
     return (((*(u32 *)((u8 *)k_scd_flag_bank_ptrs[b1] + ((b2 >> 5) << 2))) & (0x80000000U >> (b2 & 0x1F))) != 0) ^ (b3 == 0);
 }
 
-s32 scd_op_set_flag(Arg6e5d0 *arg0) {
-    u8 *p = arg0->f1C;
+s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
+    u8 *p = arg0->pc;
     s32 a = p[1];
     s32 b = p[2];
     s32 c = p[3];
@@ -1944,7 +1943,7 @@ s32 scd_op_set_flag(Arg6e5d0 *arg0) {
     s32 bit;
     u32 mask = 0x80000000U;
 
-    arg0->f1C = p + 4;
+    arg0->pc = p + 4;
     dst = &k_scd_flag_bank_ptrs[a][b >> 5];
     bit = b & 0x1F;
     switch (c) {
@@ -1964,12 +1963,12 @@ s32 scd_op_set_flag(Arg6e5d0 *arg0) {
 s32 scd_op_cmp(ScdWork *arg0) {
     extern s16 g_scd_work_vars[];
 
-    u8 *p = arg0->f1C;
+    u8 *p = arg0->pc;
     u32 t = *(u16 *)(p + 2);
     s32 imm = *(s16 *)(p + 4);
     s32 idx;
     s32 val;
-    arg0->f1C = p + 6;
+    arg0->pc = p + 6;
     idx = t >> 8;
     val = g_scd_work_vars[idx];
 
@@ -1999,38 +1998,38 @@ s32 scd_op_save(void *arg0) {
     return 1;
 }
 
-s32 scd_op_copy(Arg0_u37 *arg0) {
+s32 scd_op_copy(ScdCopyThread *arg0) {
     extern u16 g_scd_work_vars[];
 
-    u8 *p = arg0->f1C;
+    u8 *p = arg0->pc;
     s32 dst = p[1];
     s32 src = p[2];
 
-    arg0->f1C = p + 3;
+    arg0->pc = p + 3;
     g_scd_work_vars[dst] = g_scd_work_vars[src];
     return 1;
 }
 
-s32 scd_op_calc(Arg6e79c *arg0) {
+s32 scd_op_calc(ScdCalcThread *arg0) {
     extern u16 g_scd_work_vars[];
 
-    Cmd6e79c *cmd = arg0->f1C;
-    s32 a = cmd->f2;
-    s32 b = cmd->f3;
-    s32 c = cmd->f4;
-    arg0->f1C = cmd + 1;
+    ScdCalcCmd *cmd = arg0->pc;
+    s32 a = cmd->alu_op;
+    s32 b = cmd->dst_var;
+    s32 c = cmd->imm;
+    arg0->pc = cmd + 1;
     scd_apply_alu_op(a, &g_scd_work_vars[b], c);
     return 1;
 }
 
-s32 scd_op_calc2(Arg6e7e4 *arg0) {
+s32 scd_op_calc2(ScdCalc2Thread *arg0) {
     extern s16 g_scd_work_vars[];
 
-    Cmd6e7e4 *cmd = arg0->f1C;
-    s32 val = g_scd_work_vars[cmd->f3];
-    s32 a = cmd->f1;
-    s16 *p = &g_scd_work_vars[cmd->f2];
-    arg0->f1C = cmd + 1;
+    ScdCalc2Cmd *cmd = arg0->pc;
+    s32 val = g_scd_work_vars[cmd->src_var];
+    s32 a = cmd->alu_op;
+    s16 *p = &g_scd_work_vars[cmd->dst_var];
+    arg0->pc = cmd + 1;
     scd_apply_alu_op(a, p, val);
     return 1;
 }
@@ -2130,57 +2129,57 @@ s32 scd_op_rnd(void *arg0) {
     return 1;
 }
 
-s32 scd_op_cut_chg(Arg6eb08 *arg0) {
-    extern S_800c76b0_u1 g_game_state;
+s32 scd_op_cut_chg(ScdCutChgThread *arg0) {
+    extern ScdCutChgGameState g_game_state;
 
-    g_game_state.f19A5C |= 0x100;
-    scd_set_active_cut(arg0->f1C[1] & 0x7F);
-    g_game_state.f19A5C |= 0x100000;
-    arg0->f1C += 2;
+    g_game_state.event_flags |= 0x100;
+    scd_set_active_cut(arg0->pc[1] & 0x7F);
+    g_game_state.event_flags |= 0x100000;
+    arg0->pc += 2;
     return 1;
 }
 
-s32 scd_op_cut_old(S6eb80Arg *arg0) {
-    extern S6eb80 g_game_state;
+s32 scd_op_cut_old(ScdCutOldThread *arg0) {
+    extern ScdCutOldGameState g_game_state;
 
     scd_set_active_cut(g_scd_prev_camera_cut);
-    g_game_state.f19a5c = (g_game_state.f19a5c | 0x100000) & ~0x100;
-    arg0->f1c++;
+    g_game_state.event_flags = (g_game_state.event_flags | 0x100000) & ~0x100;
+    arg0->pc++;
     if (((u32)arg0 << 1) & 1U) {
-        arg0->f1c = (u8 *)arg0;
+        arg0->pc = (u8 *)arg0;
     }
     return 1;
 }
 
 void scd_set_active_cut(s32 arg0) {
-    extern S_800c76b0_u44 g_game_state;
+    extern ScdActiveCutGameState g_game_state;
 
-    u32 prev = g_game_state.unk215FC.b[1];
-    g_game_state.unk215FC.s = arg0;
+    u32 prev = g_game_state.cur_cut.b[1];
+    g_game_state.cur_cut.s = arg0;
     g_cam_cut_pending_flag = 1;
     g_scd_prev_camera_cut = prev;
-    if (!(g_game_state.unk19A3C & 0x02000000)) {
+    if (!(g_game_state.game_flags & 0x02000000)) {
         camutil_switch_camera_cut(arg0);
     }
 }
 
-s32 scd_op_cut_auto(Arg6ec58 *arg0) {
-    extern G800c76b0 g_game_state;
+s32 scd_op_cut_auto(ScdCutAutoThread *arg0) {
+    extern ScdEventFlagGameState g_game_state;
 
-    if (arg0->f1c[1] == 1) {
-        g_game_state.f19a5c &= ~0x100;
+    if (arg0->pc[1] == 1) {
+        g_game_state.event_flags &= ~0x100;
     } else {
-        g_game_state.f19a5c |= 0x100;
+        g_game_state.event_flags |= 0x100;
     }
-    arg0->f1c += 2;
+    arg0->pc += 2;
     return 1;
 }
 
-s32 scd_op_cut_replace(Arg_6ecc0 *arg0) {
-    extern S_800c76b0_u46 g_game_state;
+s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
+    extern ScdCutReplaceGameState g_game_state;
 
-    u8 *cmd = arg0->f1C;
-    Entry20 *p = g_game_state.f1827C->f28;
+    u8 *cmd = arg0->pc;
+    ScdCamSwitchEntry *p = g_game_state.room_hdr->cam_switches;
     s32 a2 = cmd[1];
     s32 a1 = cmd[2];
 
@@ -2197,190 +2196,190 @@ s32 scd_op_cut_replace(Arg_6ecc0 *arg0) {
         }
         p++;
     }
-    if (!(g_game_state.f19A3C & 0x02000000) && g_game_state.f18294->f2 == a2) {
+    if (!(g_game_state.game_flags & 0x02000000) && g_game_state.cur_cut_info->cur_cut_id == a2) {
         camutil_switch_camera_cut(a1);
     }
-    arg0->f1C += 3;
+    arg0->pc += 3;
     return 1;
 }
 
-s32 scd_op_cut_be_set(Arg6edb0 *arg0) {
-    extern G800c76b0_u47 g_game_state;
+s32 scd_op_cut_be_set(ScdCutBeThread *arg0) {
+    extern ScdCutBeGameState g_game_state;
 
-    Elem6edb0 *p = g_game_state.f1827c->f28;
-    s32 id = arg0->f1c[1];
+    ScdCamBeEntry *p = g_game_state.room_hdr->cam_switches;
+    s32 id = arg0->pc[1];
 
-    while (p->f2 != id) {
+    while (p->cut_id != id) {
         p++;
     }
-    id = arg0->f1c[2];
+    id = arg0->pc[2];
     p += id;
-    p->f0 = arg0->f1c[3];
-    arg0->f1c += 4;
+    p->enable_flag = arg0->pc[3];
+    arg0->pc += 4;
     return 1;
 }
 
-s32 scd_op_message_on(Arg0_u48 *arg0) {
-    extern S_800c76b0_u48 g_game_state;
+s32 scd_op_message_on(ScdMessageThread *arg0) {
+    extern ScdMessageGameState g_game_state;
 
-    u8 *p = arg0->f1C;
+    u8 *p = arg0->pc;
     s32 a2 = p[2];
     s32 a1 = p[3] | 0x300;
     u32 s0 = *(u16 *)(p + 4) << 16;
 
-    arg0->f1C = p + 6;
+    arg0->pc = p + 6;
     msg_open_dialogue(0, a1, a2, s0);
-    g_game_state.f19A60 |= s0;
+    g_game_state.scenario_flags |= s0;
     return 1;
 }
 
-s32 scd_op_aot_set(S6ee90Arg *arg0) {
-    extern S6ee90 g_game_state;
+s32 scd_op_aot_set(ScdAotSetThread *arg0) {
+    extern ScdAotSetGameState g_game_state;
 
-    u8 idx = arg0->f1c[1];
-    if (g_game_state.f184b0[idx] == NULL) {
-        g_game_state.f20f54 += 1;
+    u8 idx = arg0->pc[1];
+    if (g_game_state.aot_ptrs[idx] == NULL) {
+        g_game_state.aot_count += 1;
     }
-    g_game_state.f184b0[idx] = arg0->f1c + 2;
-    arg0->f1c += 0x14;
+    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    arg0->pc += 0x14;
     return 1;
 }
 
-s32 scd_op_aot_set_4p(S6eef4Arg *arg0) {
-    extern S6eef4 g_game_state;
+s32 scd_op_aot_set_4p(ScdAotSet4pThread *arg0) {
+    extern ScdAotSet4pGameState g_game_state;
 
-    u8 idx = arg0->f1c[1];
-    if (g_game_state.f184b0[idx] == NULL) {
-        g_game_state.f20f54 += 1;
+    u8 idx = arg0->pc[1];
+    if (g_game_state.aot_ptrs[idx] == NULL) {
+        g_game_state.aot_count += 1;
     }
-    g_game_state.f184b0[idx] = arg0->f1c + 2;
-    arg0->f1c[3] |= 0x80;
-    arg0->f1c += 0x1C;
+    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    arg0->pc[3] |= 0x80;
+    arg0->pc += 0x1C;
     return 1;
 }
 
-s32 scd_op_door_aot_set(Arg6ef68 *arg0) {
-    extern S_800c76b0_u51 g_game_state;
+s32 scd_op_door_aot_set(ScdDoorAotThread *arg0) {
+    extern ScdDoorAotGameState g_game_state;
 
-    u32 idx = arg0->f1C[1];
-    if (g_game_state.f184B0[idx] == NULL) {
-        g_game_state.f20F54++;
+    u32 idx = arg0->pc[1];
+    if (g_game_state.aot_ptrs[idx] == NULL) {
+        g_game_state.aot_count++;
     }
-    g_game_state.f184B0[idx] = arg0->f1C + 2;
-    arg0->f1C += 0x20;
+    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    arg0->pc += 0x20;
     return 1;
 }
 
-s32 scd_op_door_aot_set_4p(Arg6efcc *arg0) {
-    extern S_800c76b0_u52 g_game_state;
+s32 scd_op_door_aot_set_4p(ScdDoorAot4pThread *arg0) {
+    extern ScdDoorAot4pGameState g_game_state;
 
-    u32 idx = arg0->f1C[1];
-    if (g_game_state.f184B0[idx] == NULL) {
-        g_game_state.f20F54++;
+    u32 idx = arg0->pc[1];
+    if (g_game_state.aot_ptrs[idx] == NULL) {
+        g_game_state.aot_count++;
     }
-    g_game_state.f184B0[idx] = arg0->f1C + 2;
-    arg0->f1C[3] |= 0x80;
-    arg0->f1C += 0x28;
+    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    arg0->pc[3] |= 0x80;
+    arg0->pc += 0x28;
     return 1;
 }
 
 s32 scd_op_item_aot_set(ScriptObj *arg0) {
-    extern S_800c76b0_u53 g_game_state;
+    extern ScdItemAotGameState g_game_state;
 
     s32 pad[2];
-    S_800c76b0_u53 *g = &g_game_state;
-    Cmd16 *cmd = arg0->f1C;
-    u32 f12 = cmd->f12;
-    u32 f14 = cmd->f14;
-    u32 f1;
+    ScdItemAotGameState *g = &g_game_state;
+    ScdItemAotCmd *cmd = arg0->pc;
+    u32 item_flag_bit = cmd->item_flag_bit;
+    u32 omodel_id = cmd->omodel_id;
+    u32 aot_idx;
     s32 tbl;
 
-    arg0->f1C++;
-    f1 = cmd->f1;
-    if (g->f184B0[f1] == NULL) {
-        g->f20F54++;
+    arg0->pc++;
+    aot_idx = cmd->aot_idx;
+    if (g->aot_ptrs[aot_idx] == NULL) {
+        g->aot_count++;
     }
-    g->f184B0[f1] = cmd->f2;
-    if (g->f215F8 >= 4) {
+    g->aot_ptrs[aot_idx] = cmd->aot_body;
+    if (g->stage_no >= 4) {
         tbl = k_scd_item_flag_bank_hi;
     } else {
         tbl = k_scd_item_flag_bank_lo;
     }
-    if (bitflag_test(tbl, f12) != 0) {
-        *g->f184B0[f1] = 0;
-        if (f14 < 32U) {
-            g->f1A248[f14].f0 = 0x80000000U;
-            g->f1A248[f14].f1E1 = 0;
+    if (bitflag_test(tbl, item_flag_bit) != 0) {
+        *g->aot_ptrs[aot_idx] = 0;
+        if (omodel_id < 32U) {
+            g->omodels[omodel_id].be_flg = 0x80000000U;
+            g->omodels[omodel_id].item_glint_flags = 0;
         }
     } else {
-        f1 = cmd->f15;
-        if (f14 < 32U) {
-            g->f1A248[f14].f1E1 = f1;
-            if (f1 & 2) {
-                g->f1A248[f14].f0 = 0x80000000U;
+        aot_idx = cmd->glint_flags;
+        if (omodel_id < 32U) {
+            g->omodels[omodel_id].item_glint_flags = aot_idx;
+            if (aot_idx & 2) {
+                g->omodels[omodel_id].be_flg = 0x80000000U;
             }
         }
     }
     return 1;
 }
 
-s32 scd_op_item_aot_set_4p(Arg6f1b0 *arg0) {
-    extern GlobalC76B0_u1_2 g_game_state;
+s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
+    extern ScdItemAot4pGameState g_game_state;
 
-    GlobalC76B0_u1_2 *g = &g_game_state;
-    Cmd1E *p;
+    ScdItemAot4pGameState *g = &g_game_state;
+    ScdItemAot4pCmd *p;
     u32 id;
     u32 idx;
     u32 flg;
     s32 pad[2];
     (void)&pad;
 
-    p = arg0->f1C;
-    flg = p->f1A;
-    id = p->f1C;
-    p->f03 |= 0x80;
-    arg0->f1C = p + 1;
-    idx = p->f01;
-    if (g->f184B0[idx] == NULL) {
-        g->f20F54++;
+    p = arg0->pc;
+    flg = p->item_flag_bit;
+    id = p->omodel_id;
+    p->aot_sat |= 0x80;
+    arg0->pc = p + 1;
+    idx = p->aot_idx;
+    if (g->aot_ptrs[idx] == NULL) {
+        g->aot_count++;
     }
-    g->f184B0[idx] = &p->f02;
-    if (bitflag_test(g->f215F8 >= 4 ? k_scd_item_flag_bank_hi : k_scd_item_flag_bank_lo, flg) != 0) {
-        *g->f184B0[idx] = 0;
+    g->aot_ptrs[idx] = &p->aot_sce;
+    if (bitflag_test(g->stage_no >= 4 ? k_scd_item_flag_bank_hi : k_scd_item_flag_bank_lo, flg) != 0) {
+        *g->aot_ptrs[idx] = 0;
         if (id < 0x20) {
-            g->f1A248[id].f00 = 0x80000000;
-            g->f1A248[id].f1E1 = 0;
+            g->omodels[id].be_flg = 0x80000000;
+            g->omodels[id].item_glint_flags = 0;
         }
     } else {
-        idx = p->f1D;
+        idx = p->glint_flags;
         if (id < 0x20) {
-            g->f1A248[id].f1E1 = idx;
+            g->omodels[id].item_glint_flags = idx;
             if (idx & 2) {
-                g->f1A248[id].f00 = 0x80000000;
+                g->omodels[id].be_flg = 0x80000000;
             }
         }
     }
     return 1;
 }
 
-s32 scd_op_aot_reset(Arg6f32c *arg0) {
-    extern S_800c76b0_u55 g_game_state;
+s32 scd_op_aot_reset(ScdAotResetThread *arg0) {
+    extern ScdAotResetGameState g_game_state;
 
-    Cmd6f32c *p = arg0->f1C;
-    s32 x = p->f1;
-    Obj6f32c *obj = g_game_state.f184B0[x];
+    ScdAotResetCmd *p = arg0->pc;
+    s32 x = p->aot_idx;
+    ScdAotResetEntry *obj = g_game_state.aot_ptrs[x];
     if (obj != NULL) {
         u8 flag;
         s32 y, z;
-        obj->f0 = p->f2;
-        x = obj->f1;
+        obj->sce = p->new_sce;
+        x = obj->sat;
         flag = x & 0x80;
-        obj->f1 = p->f3 | flag;
+        obj->sat = p->new_sat | flag;
         if (flag != 0) {
-            obj = (Obj6f32c *)&obj->f14;
+            obj = (ScdAotResetEntry *)&obj->data_4p;
             do { x = p->x; } while (0);
         } else {
-            obj = (Obj6f32c *)&obj->fC;
+            obj = (ScdAotResetEntry *)&obj->data_rect;
             do { x = p->x; } while (0);
         }
         y = p->y;
@@ -2389,14 +2388,14 @@ s32 scd_op_aot_reset(Arg6f32c *arg0) {
         ((Vec3s *)obj)->y = y;
         ((Vec3s *)obj)->z = z;
     }
-    arg0->f1C = p + 1;
+    arg0->pc = p + 1;
     return 1;
 }
 
-s32 scd_op_aot_on(S6f3b4Arg *arg0) {
-    extern S6f3b4G g_game_state;
+s32 scd_op_aot_on(ScdAotOnThread *arg0) {
+    extern ScdAotOnGameState g_game_state;
 
-    u8 *p = g_game_state.f184b0[arg0->f1c[1]];
+    u8 *p = g_game_state.aot_ptrs[arg0->pc[1]];
     u8 *a0;
 
     g_aot_cur_entry_ptr = p;
@@ -2406,193 +2405,193 @@ s32 scd_op_aot_on(S6f3b4Arg *arg0) {
         a0 = p + 0xC;
     }
     k_aot_handler_table[p[0]](a0, p);
-    arg0->f1c += 2;
+    arg0->pc += 2;
     return 1;
 }
 
-s32 scd_op_obj_model_set(ScriptCtx_u57 *arg0) {
-    extern G8010bc34 g_omodel_tex_anim_table;
+s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
+    extern ScdOmodelTexAnimTable g_omodel_tex_anim_table;
 
     extern void omodel_init_slot(s32, void *);
 
     extern void gte_rot_matrix_yxz(void *, void *);
     extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern G800c76b0_u57 g_game_state;
+    extern ScdOmodelSetGameState g_game_state;
     extern s32 k_gte_identity_mtx;
 
     ScriptCmd26 *cmd = arg0->pc;
-    G800c76b0_u57 *g = &g_game_state;
+    ScdOmodelSetGameState *g = &g_game_state;
     s32 t0, t1, t2;
     s32 id;
     Omodel368 *om;
-    s32 old_f00;
+    s32 old_be_flg;
     s32 parent_flag;
     RoomEntryB0 *re;
 
-    t0 = cmd->f02;
-    t1 = cmd->f06;
-    id = cmd->f01;
-    t2 = cmd->f08;
+    t0 = cmd->model_id;
+    t1 = cmd->floor_no;
+    id = cmd->omodel_id;
+    t2 = cmd->model_type;
     om = &g->omodels[id];
-    old_f00 = om->f00;
-    om->f08 = t0;
-    om->f1A2 = t1;
-    om->f1AA = t2;
-    parent_flag = cmd->f07;
-    if (old_f00 != 0) {
-        om->f00 = 0;
+    old_be_flg = om->be_flg;
+    om->model_id = t0;
+    om->floor_no = t1;
+    om->model_type = t2;
+    parent_flag = cmd->parent_flag;
+    if (old_be_flg != 0) {
+        om->be_flg = 0;
     } else {
-        om->f00 = (s16)(cmd->f0A | 1);
+        om->be_flg = (s16)(cmd->be_flag_bits | 1);
     }
     if (g_game_state.omodel_end < om + 1) {
         g_game_state.omodel_end = om + 1;
     }
     {
-        s32 f12 = cmd->f12;
-        t0 = cmd->f0C;
-        t1 = cmd->f0E;
-        t2 = cmd->f10;
-        om->f30 = f12;
-        om->f10 = t0;
-        om->f28 = t1;
-        om->f2C = t2;
+        s32 pz = cmd->pos_z;
+        t0 = cmd->status_flag;
+        t1 = cmd->pos_x;
+        t2 = cmd->pos_y;
+        om->pos_z = pz;
+        om->status_flag = t0;
+        om->pos_x = t1;
+        om->pos_y = t2;
     }
     if (t0 & 0x20) {
-        om->f00 &= ~1;
+        om->be_flg &= ~1;
     }
-    t0 = cmd->f14;
-    t1 = cmd->f16;
-    t2 = cmd->f18;
-    om->f64 = t0;
-    om->f66 = t1;
-    om->f68 = t2;
-    t0 = cmd->f1A;
-    t1 = cmd->f1C;
-    t2 = cmd->f1E;
-    om->f130 = t0;
-    om->f134 = t1;
-    om->f132 = t2;
-    t0 = cmd->f20;
-    t1 = cmd->f22;
-    t2 = cmd->f24;
-    om->f1E8 = 1;
-    om->f136 = t0;
-    om->f13A = t1;
-    om->f138 = t2;
+    t0 = cmd->rot_x;
+    t1 = cmd->rot_y;
+    t2 = cmd->rot_z;
+    om->rot_x = t0;
+    om->rot_y = t1;
+    om->rot_z = t2;
+    t0 = cmd->col_ofs_x;
+    t1 = cmd->col_ofs_y;
+    t2 = cmd->col_ofs_z;
+    om->col_ofs_x = t0;
+    om->col_ofs_y = t1;
+    om->col_ofs_z = t2;
+    t0 = cmd->col_size_x;
+    t1 = cmd->col_size_y;
+    t2 = cmd->col_size_z;
+    om->anim_state = 1;
+    om->col_size_x = t0;
+    om->col_size_y = t1;
+    om->col_size_z = t2;
     switch ((u32)(parent_flag & 0xC0)) {
     case 0x00:
-        om->f70 = &k_gte_identity_mtx;
+        om->parent_mtx = &k_gte_identity_mtx;
         break;
     case 0x40:
-        om->f70 = g->f19A94;
+        om->parent_mtx = g->player_local_mtx;
         break;
     case 0x80:
-        om->f70 = g->f19D38[parent_flag & 0x3F] + 0x14;
+        om->parent_mtx = g->enemy_ptrs[parent_flag & 0x3F] + 0x14;
         break;
     case 0xC0:
-        om->f70 = g->omodels[parent_flag & 0x3F].f44;
+        om->parent_mtx = g->omodels[parent_flag & 0x3F].world_mtx;
         break;
     }
-    { RoomEntryB0 *base = g->f1827C->f30; t0 = (s32)((u32)(id * 0xB0) + (u32)base); }
-    if (((RoomEntryB0 *)t0)->f54 != 0) {
-        omodel_init_slot(id, ((RoomEntryB0 *)t0)->f08);
+    { RoomEntryB0 *base = g->room_hdr->omodel_table; t0 = (s32)((u32)(id * 0xB0) + (u32)base); }
+    if (((RoomEntryB0 *)t0)->md1_valid != 0) {
+        omodel_init_slot(id, ((RoomEntryB0 *)t0)->md1_header);
     } else {
-        om->f00 = 0;
+        om->be_flg = 0;
     }
-    gte_rot_matrix_yxz(&om->f64, om->f14);
-    gte_comp_matrix_asm(om->f70, om->f14, om->f44);
-    t0 = cmd->f03;
-    t1 = cmd->f04;
-    t2 = cmd->f05;
+    gte_rot_matrix_yxz(&om->rot_x, om->local_mtx);
+    gte_comp_matrix_asm(om->parent_mtx, om->local_mtx, om->world_mtx);
+    t0 = cmd->anim_flags;
+    t1 = cmd->anim_param_a;
+    t2 = cmd->anim_param_b;
     if (t0 & 0xC0) {
-        Entry1C *e = &g_omodel_tex_anim_table.entries[g_omodel_tex_anim_table.count];
-        e->f00 = t0;
-        e->f02 = t1;
-        e->f03 = t2;
-        e->f01 = 0;
-        e->f18 = om;
-        om->f360 = e;
+        ScdOmodelTexAnimEntry *e = &g_omodel_tex_anim_table.entries[g_omodel_tex_anim_table.count];
+        e->anim_flags = t0;
+        e->anim_param_a = t1;
+        e->anim_param_b = t2;
+        e->anim_step = 0;
+        e->omodel = om;
+        om->tex_anim_entry = e;
         g_omodel_tex_anim_table.count++;
     } else {
-        om->f360 = NULL;
+        om->tex_anim_entry = NULL;
     }
     omodel_update_bounds(om);
     arg0->pc = (ScriptCmd26 *)((u8 *)cmd + 0x26);
     return 1;
 }
 
-s32 scd_op_super_set(Arg_6f740 *arg0) {
-    extern S_800c76b0_u58 g_game_state;
+s32 scd_op_super_set(ScdSuperSetThread *arg0) {
+    extern ScdSuperSetGameState g_game_state;
     extern s32 k_gte_identity_mtx;
 
-    Cmd_16 *t0 = arg0->f1C;
-    Sub_154 *a3 = arg0->f154;
-    S_800c76b0_u58 *g = &g_game_state;
-    u32 a1 = t0->f2;
-    u32 a2 = t0->f3;
-    Actor_6f740 *act;
+    ScdSuperSetCmd *t0 = arg0->pc;
+    ScdSuperTarget *a3 = arg0->target_actor;
+    ScdSuperSetGameState *g = &g_game_state;
+    u32 a1 = t0->parent_spec;
+    u32 a2 = t0->part_spec;
+    ScdSuperActor *act;
     s32 x, y;
 
     switch (a1 & 0xC0) {
     case 0x00:
-        a3->f70 = &k_gte_identity_mtx;
+        a3->parent_mtx = &k_gte_identity_mtx;
         break;
     case 0x40:
         if (a2 & 0x80) {
-            act = &g->f19A80;
-            a3->f70 = act->f234[a2 & 0x7F].f38;
+            act = &g->player_actor;
+            a3->parent_mtx = act->parts[a2 & 0x7F].world_mtx;
         } else {
-            a3->f70 = g->f19A80.f14;
+            a3->parent_mtx = g->player_actor.local_mtx;
         }
         break;
     case 0x80:
         if (a2 & 0x80) {
-            act = g->f19D38[a1 - 0x80];
-            a3->f70 = act->f234[a2 & 0x7F].f38;
+            act = g->enemy_ptrs[a1 - 0x80];
+            a3->parent_mtx = act->parts[a2 & 0x7F].world_mtx;
         } else {
-            a3->f70 = g->f19D38[a1 - 0x80]->f14;
+            a3->parent_mtx = g->enemy_ptrs[a1 - 0x80]->local_mtx;
         }
         break;
     case 0xC0:
-        a3->f70 = g->f1A248[a1 - 0xC0].f44;
+        a3->parent_mtx = g->omodels[a1 - 0xC0].world_mtx;
         break;
     }
-    x = t0->f4;
-    y = t0->f6;
-    a1 = t0->f8;
-    a3->f28 = x;
-    a3->f2C = y;
-    a3->f30 = a1;
-    x = t0->fA;
-    y = t0->fC;
-    a1 = t0->fE;
-    a3->f64 = x;
-    a3->f66 = y;
-    a3->f68 = a1;
-    arg0->f1C = t0 + 1;
+    x = t0->pos_x;
+    y = t0->pos_y;
+    a1 = t0->pos_z;
+    a3->pos_x = x;
+    a3->pos_y = y;
+    a3->pos_z = a1;
+    x = t0->rot_x;
+    y = t0->rot_y;
+    a1 = t0->rot_z;
+    a3->rot_x = x;
+    a3->rot_y = y;
+    a3->rot_z = a1;
+    arg0->pc = t0 + 1;
     return 1;
 }
 
-s32 scd_op_super_on(S_arg0 *arg0) {
-    extern void gte_rot_matrix_yxz(SVECTOR_u1 *, MATRIX *);
+s32 scd_op_super_on(ScdSuperOnThread *arg0) {
+    extern void gte_rot_matrix_yxz(ScdSuperVec *, MATRIX *);
     extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
-    extern S_800c76b0_u59 g_game_state;
-    extern S_ent g_omodel_array[];
+    extern ScdSuperOnGameState g_game_state;
+    extern ScdSuperOnActor g_omodel_array[];
     extern MATRIX k_gte_identity_mtx;
 
     MATRIX m1;
     MATRIX m2;
-    SVECTOR_u1 sv;
-    SVECTOR_u1 v;
+    ScdSuperVec sv;
+    ScdSuperVec v;
     MATRIX *mp;
-    S_cmd *cmd;
-    S_ent *ent;
-    SVECTOR_u1 *svp;
+    ScdSuperOnCmd *cmd;
+    ScdSuperOnActor *ent;
+    ScdSuperVec *svp;
     u32 a1, a2;
 
-    cmd = arg0->f1C;
-    a1 = cmd->f2;
-    a2 = cmd->f3;
+    cmd = arg0->pc;
+    a1 = cmd->parent_spec;
+    a2 = cmd->part_spec;
     switch (a1 & 0xC0) {
     case 0x00:
         mp = &k_gte_identity_mtx;
@@ -2600,53 +2599,53 @@ s32 scd_op_super_on(S_arg0 *arg0) {
     case 0x40:
         if (a2 & 0x80) {
             ent = &g_player_actor;
-            mp = &ent->f234[a2 & 0x7F].f38;
+            mp = &ent->parts[a2 & 0x7F].world_mtx;
         } else {
-            mp = &g_player_actor.f14;
+            mp = &g_player_actor.local_mtx;
         }
         break;
     case 0x80:
         if (a2 & 0x80) {
             ent = g_game_state.arr[a1 - 0x80];
-            mp = &ent->f234[a2 & 0x7F].f38;
+            mp = &ent->parts[a2 & 0x7F].world_mtx;
         } else {
-            mp = &g_game_state.arr[a1 - 0x80]->f14;
+            mp = &g_game_state.arr[a1 - 0x80]->local_mtx;
         }
         break;
     case 0xC0:
-        mp = &g_omodel_array[a1 - 0xC0].f44;
+        mp = &g_omodel_array[a1 - 0xC0].world_mtx;
         break;
     }
     svp = &sv;
     {
-        s32 x = cmd->f4;
-        s32 y = cmd->f6;
-        s32 z = cmd->f8;
+        s32 x = cmd->pos_x;
+        s32 y = cmd->pos_y;
+        s32 z = cmd->pos_z;
         m1.t[0] = x;
         m1.t[1] = y;
         m1.t[2] = z;
-        x = cmd->fA;
-        y = cmd->fC;
-        z = cmd->fE;
+        x = cmd->rot_x;
+        y = cmd->rot_y;
+        z = cmd->rot_z;
         sv.vx = x;
         sv.vy = y;
         sv.vz = z;
     }
     gte_rot_matrix_yxz(svp, &m1);
     gte_comp_matrix_asm(mp, &m1, &m2);
-    ent = arg0->f154;
-    ent->f14.t[0] = m2.t[0];
-    ent->f14.t[1] = m2.t[1];
-    ent->f14.t[2] = m2.t[2];
+    ent = arg0->target_actor;
+    ent->local_mtx.t[0] = m2.t[0];
+    ent->local_mtx.t[1] = m2.t[1];
+    ent->local_mtx.t[2] = m2.t[2];
     sv.vx = 1000;
     sv.vy = 0;
     sv.vz = 0;
     gte_apply_matrix_sv_asm(&m2, svp, &v);
     wpn_vec_to_yaw_pitch(&v, svp);
-    ent->f64 = sv.vx;
-    ent->f66 = sv.vy;
-    ent->f68 = sv.vz + 0x400;
-    arg0->f1C = cmd + 1;
+    ent->rot_x = sv.vx;
+    ent->rot_y = sv.vy;
+    ent->rot_z = sv.vz + 0x400;
+    arg0->pc = cmd + 1;
     return 1;
 }
 
@@ -2673,11 +2672,11 @@ s32 scd_op_super_reset(void *arg0) {
     return 1;
 }
 
-s32 scd_op_work_set(Arg_6fb48 *arg0) {
-    extern S_800c76b0_u61 g_game_state;
-    extern Obj_368_u61 g_omodel_array[];
+s32 scd_op_work_set(ScdWorkSetThread *arg0) {
+    extern ScdWorkSetGameState g_game_state;
+    extern ScdWorkSetOmodel g_omodel_array[];
 
-    s32 *z = arg0->f158;
+    s32 *z = arg0->speed_regs;
     u8 *p;
     s32 cmd;
     s32 id;
@@ -2689,26 +2688,26 @@ s32 scd_op_work_set(Arg_6fb48 *arg0) {
     z[4] = 0;
     z[5] = 0;
 
-    p = arg0->f1C;
+    p = arg0->pc;
     cmd = p[1];
     id = ((s8 *)p)[2];
-    arg0->f1C = p + 3;
+    arg0->pc = p + 3;
 
     switch (cmd) {
     case 1:
-        arg0->f154 = g_game_state.f19D38[0];
+        arg0->target_actor = g_game_state.enemy_ptrs[0];
         break;
     case 2:
-        arg0->f154 = g_game_state.f19D38[1];
+        arg0->target_actor = g_game_state.enemy_ptrs[1];
         break;
     case 3:
-        arg0->f154 = g_game_state.f19D38[id + 2];
+        arg0->target_actor = g_game_state.enemy_ptrs[id + 2];
         break;
     case 4:
-        arg0->f154 = &g_omodel_array[id];
+        arg0->target_actor = &g_omodel_array[id];
         break;
     case 5:
-        arg0->f154 = g_doortrans_obj_ptrs[id];
+        arg0->target_actor = g_doortrans_obj_ptrs[id];
         break;
     }
     return 1;
@@ -2755,32 +2754,32 @@ s32 scd_op_parts_set(s32 arg0) {
     return 1;
 }
 
-s32 scd_op_speed_set(S_arg0_u63 *arg0) {
-    Cmd_u63 *p = arg0->unk1C;
-    u32 idx = p->unk1;
-    u16 val = p->unk2;
-    arg0->unk1C = p + 1;
+s32 scd_op_speed_set(ScdSpeedSetThread *arg0) {
+    ScdSpeedSetCmd *p = arg0->pc;
+    u32 idx = p->reg_idx;
+    u16 val = p->value;
+    arg0->pc = p + 1;
     *(u16 *)((u32)(idx * 2) + (u32)arg0 + 0x158) = val;
     return 1;
 }
 
-s32 scd_op_add_speed(S6fd58Arg *arg0) {
-    s32 dx = arg0->f158;
-    S6fd58Sub *sub = arg0->f154;
-    s32 dy = arg0->f15a;
-    s32 dz = arg0->f15c;
+s32 scd_op_add_speed(ScdAddSpeedThread *arg0) {
+    s32 dx = arg0->spd_x;
+    ScdAddSpeedActor *sub = arg0->target_actor;
+    s32 dy = arg0->spd_y;
+    s32 dz = arg0->spd_z;
     s32 rx, ry, rz;
 
-    sub->f28 += dx;
-    sub->f2c += dy;
-    sub->f30 += dz;
-    rx = arg0->f15e;
-    ry = arg0->f160;
-    rz = arg0->f162;
-    sub->f64 += rx;
-    sub->f66 += ry;
-    sub->f68 += rz;
-    arg0->f1c++;
+    sub->pos_x += dx;
+    sub->pos_y += dy;
+    sub->pos_z += dz;
+    rx = arg0->rot_spd_x;
+    ry = arg0->rot_spd_y;
+    rz = arg0->rot_spd_z;
+    sub->rot_x += rx;
+    sub->rot_y += ry;
+    sub->rot_z += rz;
+    arg0->pc++;
     return 1;
 }
 
@@ -2795,30 +2794,30 @@ s32 scd_op_add_aspeed(void *arg0) {
     return 1;
 }
 
-s32 scd_op_pos_set(S6fe44Arg *arg0) {
-    S6fe44A *a = arg0->f1c;
-    S6fe44B *b = arg0->f154;
-    s32 x = a->f2;
-    s32 y = a->f4;
-    s32 z = a->f6;
+s32 scd_op_pos_set(ScdPosSetThread *arg0) {
+    ScdPosSetCmd *a = arg0->pc;
+    ScdPosSetActor *b = arg0->target_actor;
+    s32 x = a->pos_x;
+    s32 y = a->pos_y;
+    s32 z = a->pos_z;
 
-    b->f28 = x;
-    b->f2c = y;
-    b->f30 = z;
-    arg0->f1c = a + 1;
+    b->pos_x = x;
+    b->pos_y = y;
+    b->pos_z = z;
+    arg0->pc = a + 1;
     return 1;
 }
 
-s32 scd_op_dir_set(Arg6fe74 *arg0) {
-    Cmd6fe74 *cmd = arg0->f1C;
-    Dst6fe74 *dst = arg0->f154;
-    s32 x = cmd->f2;
-    s32 y = cmd->f4;
-    s32 z = cmd->f6;
-    dst->f64 = x;
-    dst->f66 = y;
-    dst->f68 = z;
-    arg0->f1C = cmd + 1;
+s32 scd_op_dir_set(ScdDirSetThread *arg0) {
+    ScdDirSetCmd *cmd = arg0->pc;
+    ScdDirSetActor *dst = arg0->target_actor;
+    s32 x = cmd->rot_x;
+    s32 y = cmd->rot_y;
+    s32 z = cmd->rot_z;
+    dst->rot_x = x;
+    dst->rot_y = y;
+    dst->rot_z = z;
+    arg0->pc = cmd + 1;
     return 1;
 }
 
@@ -2994,14 +2993,14 @@ s32 scd_op_member_copy(void *arg0) {
     return 1;
 }
 
-s32 scd_op_member_cmp(S70120Obj *arg0) {
-    S70120Cmd *cmd = arg0->f1c;
-    u32 op = cmd->f02;
-    s32 val = cmd->f04;
+s32 scd_op_member_cmp(ScdMemberCmpThread *arg0) {
+    ScdMemberCmpCmd *cmd = arg0->pc;
+    u32 op = cmd->member_and_op;
+    s32 val = cmd->imm;
     s32 lhs;
 
-    arg0->f1c = cmd + 1;
-    lhs = scd_read_actor_member(arg0->f154, op >> 8);
+    arg0->pc = cmd + 1;
+    lhs = scd_read_actor_member(arg0->target_actor, op >> 8);
     switch (op & 0xFF) {
     case 0:
         return lhs == val;
@@ -3115,22 +3114,22 @@ s32 scd_read_actor_member(u8 *arg0, s32 arg1) {
     }
 }
 
-s32 scd_op_member_calc(S7040c *arg0) {
-    u8 *p = arg0->f1c;
+s32 scd_op_member_calc(ScdMemberCalcThread *arg0) {
+    u8 *p = arg0->pc;
     u32 v1 = *(u16 *)(p + 2);
     s32 v2 = *(s16 *)(p + 4);
 
-    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr(arg0->f154, v1 & 0xFF), v2);
-    arg0->f1c += 6;
+    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr(arg0->target_actor, v1 & 0xFF), v2);
+    arg0->pc += 6;
     return 1;
 }
 
-s32 scd_op_member_calc2(S70474 *arg0) {
+s32 scd_op_member_calc2(ScdMemberCalc2Thread *arg0) {
     extern s16 g_scd_work_vars[];
 
-    s32 tmp = scd_get_actor_member_ptr(arg0->f154, arg0->f1c[2]);
-    scd_apply_alu_op(arg0->f1c[1], tmp, g_scd_work_vars[arg0->f1c[3]]);
-    arg0->f1c += 4;
+    s32 tmp = scd_get_actor_member_ptr(arg0->target_actor, arg0->pc[2]);
+    scd_apply_alu_op(arg0->pc[1], tmp, g_scd_work_vars[arg0->pc[3]]);
+    arg0->pc += 4;
     return 1;
 }
 
@@ -3266,7 +3265,7 @@ s32 scd_op_dir_ck(void *arg0) {
         (out) = v; \
     }
 void scd_randomize_room_items(void) {
-    extern GlobalC76B0_u1 g_game_state;
+    extern ScdRandItemGameState g_game_state;
     extern void omodel_init_slot(u32, u8 *, u8 *, u8 *);
 
     s32 saved_rng;
@@ -3276,24 +3275,24 @@ void scd_randomize_room_items(void) {
     u32 total;
     u32 char_idx;
 
-    if (g_game_state.u215F8.s == 0 || g_game_state.u215F8.w == 0x10000) {
+    if (g_game_state.stage_room.s == 0 || g_game_state.stage_room.w == 0x10000) {
         return;
     }
-    if (g_game_state.f19A88 == 14 || g_game_state.f19A88 == 15) {
-        g_scd_rand_last_char_id = g_game_state.f19A88;
+    if (g_game_state.player_char_id == 14 || g_game_state.player_char_id == 15) {
+        g_scd_rand_last_char_id = g_game_state.player_char_id;
         return;
     }
     if (g_scd_rand_last_char_id == 14 || g_scd_rand_last_char_id == 15) {
-        g_scd_rand_last_char_id = g_game_state.f19A88;
+        g_scd_rand_last_char_id = g_game_state.player_char_id;
         return;
     }
 
     idx = 0;
     count = 0;
     saved_rng = g_lcg_rng_seed;
-    total = g_game_state.f20F54;
-    char_idx = g_game_state.f19A5C >> 31;
-    g_scd_rand_last_char_id = g_game_state.f19A88;
+    total = g_game_state.aot_count;
+    char_idx = g_game_state.event_flags >> 31;
+    g_scd_rand_last_char_id = g_game_state.player_char_id;
 
     while (1) {
         ItemObj *item;
@@ -3302,55 +3301,55 @@ void scd_randomize_room_items(void) {
         if (count >= total) {
             break;
         }
-        item = g_game_state.f184B0[idx++];
+        item = g_game_state.aot_ptrs[idx++];
 
         if (item == NULL) {
             continue;
         }
         do { count++; } while (0);
-        if (item->f00 != 2) {
+        if (item->aot_sce != 2) {
             continue;
         }
 
-        g_lcg_rng_seed = k_scd_rand_seed_table[g_game_state.f21962 >> 4] * item->f10 * 0x41C64E6D + 0x3039;
+        g_lcg_rng_seed = k_scd_rand_seed_table[g_game_state.rand_seed_flags >> 4] * item->item_flag_bit * 0x41C64E6D + 0x3039;
 
-        switch (item->f0C) {
+        switch (item->item_id) {
         case 29:
-            RAND_ROUND(item->f0E, 36.0, 36.0);
+            RAND_ROUND(item->item_qty, 36.0, 36.0);
             goto pick_ammo;
         case 21:
-            RAND_ROUND(item->f0E, 7.0, 7.0);
+            RAND_ROUND(item->item_qty, 7.0, 7.0);
             goto pick_ammo;
         case 20:
-            RAND_ROUND(item->f0E, 15.0, 15.0);
+            RAND_ROUND(item->item_qty, 15.0, 15.0);
             goto pick_ammo;
         case 22:
-            RAND_ROUND(item->f0E, 8.0, 8.0);
+            RAND_ROUND(item->item_qty, 8.0, 8.0);
             goto pick_ammo;
         case 25:
-            RAND_ROUND(item->f0E, 6.0, 6.0);
+            RAND_ROUND(item->item_qty, 6.0, 6.0);
             goto pick_ammo;
         case 24:
-            RAND_ROUND(item->f0E, 6.0, 6.0);
+            RAND_ROUND(item->item_qty, 6.0, 6.0);
         pick_ammo:
-            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->f00 + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->ammo_tbl + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }
             if (entry[0] == 0x26) {
-                item->f0E = 1;
+                item->item_qty = 1;
             }
             break;
         case 35:
         case 38:
         case 39:
         case 40:
-            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->f04 + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)]->herb_tbl + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }
             if (entry[0] == 0x14) {
-                RAND_ROUND(item->f0E, 15.0, 15.0);
+                RAND_ROUND(item->item_qty, 15.0, 15.0);
             }
             break;
         default:
@@ -3358,10 +3357,10 @@ void scd_randomize_room_items(void) {
         }
 
         if (entry != NULL) {
-            u32 slot = item->f12;
-            item->f0C = entry[0];
+            u32 slot = item->omodel_id;
+            item->item_id = entry[0];
             if (slot < 0x20U) {
-                s32 has_obj = g_game_state.f1A30C[slot].f00;
+                s32 has_obj = g_game_state.omodel_flags[slot].be_flg;
                 u8 *base = g_rdt_rand_item_omd_buf;
                 if (base != NULL && has_obj != 0) {
                     omodel_init_slot(slot, base + entry[1] * 0xB0 + 8, base, entry);

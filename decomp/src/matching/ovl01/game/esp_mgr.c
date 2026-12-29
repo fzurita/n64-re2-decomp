@@ -3,405 +3,405 @@
 
 typedef struct {
     u8 pad0[0x18];
-    s16 f18;
+    s16 flags;
     u8 pad1[0x62];
-} S37380;
+} EspInitSlot;
 typedef struct {
     u8 pad0[0x18];
-    s16 f18;
+    s16 flags;
     u8 pad1[0x7C - 0x1A];
-} S37428Ent;
+} EspRoomInitSlot;
 typedef struct {
     u8 pad0[0x50];
-    s32 *f50;
+    s32 *esp_bank_ids;
     u8 pad1[4];
-    s32 f58;
-    s32 f5c;
-} S37428Sub;
+    s32 esp_eff_ptr;
+    s32 esp_tim_ptr;
+} EspRdtHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    S37428Sub *f1827c;
+    EspRdtHeader *rdt_hdr;
     u8 pad1[4];
-    s32 f18284;
-} S37428Glob;
+    s32 arena_cur_ptr;
+} EspRoomGameState;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-} S_elem;
+    u8 u_ofs;
+    u8 v_ofs;
+    u8 width;
+    u8 height;
+} EspSpriteDef;
 typedef struct {
     u8 pad0[0x21962];
-    u8 f21962;
-} Sys37780;
+    u8 gore_flags;
+} EspSpawnGameState;
 typedef struct {
     s32 m[8];
-} Mat37780;
+} EspBasicMtx;
 typedef struct {
-    s32 f00;
-    s16 f04;
-    s16 f06;
-    s32 f08;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-} Data37780;
+    s32 cmd_state_word;
+    s16 scale_param;
+    s16 size_param_a;
+    s32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 size_param_b;
+    s16 rot_vel_x;
+    s16 rot_vel_y;
+} EspBasicSeqHead;
 typedef struct {
-    u16 f18;
-    s8 f1A;
-    s8 f1B;
-    s32 f1C;
-    s16 f20;
-    s16 f22;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
+    u16 flags;
+    s8 parent_idx;
+    s8 child_state;
+    s32 bank_id_word;
+    s16 frame_cfg;
+    s16 rot_y;
+    s32 local_pos_xy;
+    s32 local_pos_z_word;
+    s32 offset_xy;
     union {
         s32 w;
         struct {
             s16 lo;
             s16 hi;
         } h;
-    } f30;
-    s32 f34;
-    s16 f38;
-    u16 f3A;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-    s32 f48;
-    Mat37780 mat;
-    Mat37780 *f6C;
-    void *f70;
-    void *f74;
-    Data37780 *f78;
-} Sub37780;
+    } offset_z_clut;
+    s32 world_pos_xy;
+    s16 world_pos_z;
+    u16 spawn_param;
+    s32 prev_pos_xy;
+    s32 scale_xy;
+    s32 rot_xy;
+    s32 rot_z;
+    EspBasicMtx mat;
+    EspBasicMtx *src_mtx;
+    void *anim_frames;
+    void *sprite_defs;
+    EspBasicSeqHead *seq_cmd_ptr;
+} EspBasicBody;
 typedef struct {
-    s32 f00;
-    s16 f04;
-    s16 f06;
-    s32 f08;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    Sub37780 sub;
-} Slot37780;
+    s32 cmd_state_word;
+    s16 scale_param;
+    s16 size_param_a;
+    s32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 size_param_b;
+    s16 rot_vel_x;
+    s16 rot_vel_y;
+    EspBasicBody sub;
+} EspBasicSlot;
 typedef struct {
-    s16 f00;
-    s16 f02;
-    u16 f04;
-    s16 f06;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-} Hdr37780;
+    s16 frame_cnt;
+    s16 sprite_cnt;
+    u16 clut_base;
+    s16 depth_bias;
+    u8 hdr_pad8;
+    u8 hdr_pad9;
+    u8 frame_delay;
+} EspBasicBankHdr;
 typedef struct {
-    u32 f00;
-    s16 f04;
-    s16 f06;
-    u32 f08;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-} EffHead;
+    u32 cmd_state_word;
+    s16 scale_param;
+    s16 size_param_a;
+    u32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 size_param_b;
+    s16 rot_vel_x;
+    s16 rot_vel_y;
+} EspSeqHead;
 typedef struct {
     s32 w[8];
-} Mat32;
+} EspMtxWords;
 typedef struct {
-    s32 f0;
-    u16 f4;
-} Arg4_6;
+    s32 rot_xy;
+    u16 rot_z;
+} EspRotArg;
 typedef struct {
-    u16 f18;
-    s8 f1A;
-    s8 f1B;
-    u32 f1C;
-    s16 f20;
-    u16 f22;
-    s32 f24;
-    u32 f28;
-    s32 f2C;
+    u16 flags;
+    s8 parent_idx;
+    s8 child_state;
+    u32 bank_id_word;
+    s16 frame_cfg;
+    u16 rot_y;
+    s32 local_pos_xy;
+    u32 local_pos_z_word;
+    s32 offset_xy;
     union {
         s32 w;
         struct {
             s16 hi;
             s16 lo;
         } h;
-    } f30;
-    s32 f34;
-    s16 f38;
-    u16 f3A;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
+    } offset_z_clut;
+    s32 world_pos_xy;
+    s16 world_pos_z;
+    u16 spawn_param;
+    s32 prev_pos_xy;
+    s32 scale_xy;
+    s32 rot_xy;
     union {
         s32 w;
         u16 hi;
-    } f48;
-    Mat32 f4C;
-    Mat32 *f6C;
-    void *f70;
-    void *f74;
-    EffHead *f78;
-} EffBody;
+    } rot_z;
+    EspMtxWords world_mtx;
+    EspMtxWords *src_mtx;
+    void *anim_frames;
+    void *sprite_defs;
+    EspSeqHead *seq_cmd_ptr;
+} EspRotBody;
 typedef struct {
-    EffHead head;
-    EffBody body;
-} Eff7C;
+    EspSeqHead head;
+    EspRotBody body;
+} EspRotSlot;
 typedef struct {
     s32 m[8];
-} Mat380F0;
+} EspExtRotMtx;
 typedef struct {
-    s32 f00;
-    s16 f04;
-    s16 f06;
-    s32 f08;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-} Data380F0;
+    s32 cmd_state_word;
+    s16 scale_param;
+    s16 size_param_a;
+    s32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 size_param_b;
+    s16 rot_vel_x;
+    s16 rot_vel_y;
+} EspExtRotSeqHead;
 typedef struct {
-    u16 f18;
-    s8 f1A;
-    s8 f1B;
-    s32 f1C;
-    s16 f20;
-    s16 f22;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
+    u16 flags;
+    s8 parent_idx;
+    s8 child_state;
+    s32 bank_id_word;
+    s16 frame_cfg;
+    s16 rot_y;
+    s32 local_pos_xy;
+    s32 local_pos_z_word;
+    s32 offset_xy;
     union {
         s32 w;
         struct {
             s16 lo;
             s16 hi;
         } h;
-    } f30;
-    s32 f34;
-    s16 f38;
-    u16 f3A;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
+    } offset_z_clut;
+    s32 world_pos_xy;
+    s16 world_pos_z;
+    u16 spawn_param;
+    s32 prev_pos_xy;
+    s32 scale_xy;
+    s32 rot_xy;
     union {
         s32 w;
         u16 h;
-    } f48;
-    Mat380F0 mat;
-    Mat380F0 *f6C;
-    void *f70;
-    void *f74;
-    Data380F0 *f78;
-} Sub380F0;
+    } rot_z;
+    EspExtRotMtx mat;
+    EspExtRotMtx *src_mtx;
+    void *anim_frames;
+    void *sprite_defs;
+    EspExtRotSeqHead *seq_cmd_ptr;
+} EspExtRotBody;
 typedef struct {
-    s32 f00;
-    s16 f04;
-    s16 f06;
-    s32 f08;
-    s16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    Sub380F0 sub;
-} Slot380F0;
+    s32 cmd_state_word;
+    s16 scale_param;
+    s16 size_param_a;
+    s32 accel_word;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s16 size_param_b;
+    s16 rot_vel_x;
+    s16 rot_vel_y;
+    EspExtRotBody sub;
+} EspExtRotSlot;
 typedef struct {
-    s16 f00;
-    s16 f02;
-    u16 f04;
-    s16 f06;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-} Hdr380F0;
+    s16 frame_cnt;
+    s16 sprite_cnt;
+    u16 clut_base;
+    s16 depth_bias;
+    u8 hdr_pad8;
+    u8 hdr_pad9;
+    u8 frame_delay;
+} EspExtRotBankHdr;
 typedef struct {
-    s32 f00;
-    u16 f04;
-} Arg4_380F0;
+    s32 rot_xy;
+    u16 rot_z;
+} EspExtRotArg;
 typedef struct {
-    u16 f18;
-    s8 f1A;
-    s8 f1B;
-    u32 f1C;
-    s16 f20;
-    u16 f22;
-    s32 f24;
-    u32 f28;
-    s32 f2C;
+    u16 flags;
+    s8 parent_idx;
+    s8 child_state;
+    u32 bank_id_word;
+    s16 frame_cfg;
+    u16 rot_y;
+    s32 local_pos_xy;
+    u32 local_pos_z_word;
+    s32 offset_xy;
     union {
         s32 w;
         struct {
             s16 hi;
             s16 lo;
         } h;
-    } f30;
-    s32 f34;
-    s16 f38;
-    u16 f3A;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-    s32 f48;
-    Mat32 f4C;
-    Mat32 *f6C;
-    void *f70;
-    void *f74;
-    EffHead *f78;
-} EffBody_u4;
+    } offset_z_clut;
+    s32 world_pos_xy;
+    s16 world_pos_z;
+    u16 spawn_param;
+    s32 prev_pos_xy;
+    s32 scale_xy;
+    s32 rot_xy;
+    s32 rot_z;
+    EspMtxWords world_mtx;
+    EspMtxWords *src_mtx;
+    void *anim_frames;
+    void *sprite_defs;
+    EspSeqHead *seq_cmd_ptr;
+} EspExtBody;
 typedef struct {
-    EffHead head;
-    EffBody_u4 body;
-} Eff7C_u4;
+    EspSeqHead head;
+    EspExtBody body;
+} EspExtSlot;
 typedef struct {
-    u16 f18;
-    s8 f1A;
-    s8 f1B;
-    u32 f1C;
-    s16 f20;
-    u16 f22;
-    s32 f24;
-    u32 f28;
-    s32 f2C;
+    u16 flags;
+    s8 parent_idx;
+    s8 child_state;
+    u32 bank_id_word;
+    s16 frame_cfg;
+    u16 rot_y;
+    s32 local_pos_xy;
+    u32 local_pos_z_word;
+    s32 offset_xy;
     union {
         s32 w;
         struct {
             s16 hi;
             s16 lo;
         } h;
-    } f30;
-    s32 f34;
-    s16 f38;
-    u16 f3A;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-    s32 f48;
-    Mat32 f4C;
-    Mat32 *f6C;
-    void *f70;
-    void *f74;
-    EffHead *f78;
-} EffBody_u5;
+    } offset_z_clut;
+    s32 world_pos_xy;
+    s16 world_pos_z;
+    u16 spawn_param;
+    s32 prev_pos_xy;
+    s32 scale_xy;
+    s32 rot_xy;
+    s32 rot_z;
+    EspMtxWords world_mtx;
+    EspMtxWords *src_mtx;
+    void *anim_frames;
+    void *sprite_defs;
+    EspSeqHead *seq_cmd_ptr;
+} EspDeferredBody;
 typedef struct {
-    EffHead head;
-    EffBody_u5 body;
-} Eff7C_u5;
+    EspSeqHead head;
+    EspDeferredBody body;
+} EspDeferredSlot;
 typedef struct {
-    s8 f0;
-    s8 f1;
+    s8 cmd_id;
+    s8 sub_cmd_id;
     u8 pad2[0x16];
-    s16 f18;
+    s16 flags;
     u8 pad1A[2];
-    u8 f1C;
+    u8 bank_id;
     u8 pad1D;
-    u8 f1E;
+    u8 seq_id;
     u8 pad1F[0x4D];
-    s32 f6C;
+    s32 src_mtx_addr;
     u8 pad70[0xC];
-} Ent38e98;
-typedef struct { u8 f0; u8 f1; u8 pad2[0x16]; s16 f18; u8 pad1A[3]; u8 f1D; u8 pad1E[0x5E]; } Elem;
+} EspKillBankSlot;
+typedef struct { u8 cmd_id; u8 sub_cmd_id; u8 pad2[0x16]; s16 flags; u8 pad1A[3]; u8 tag_id; u8 pad1E[0x5E]; } EspKillTagSlot;
 typedef struct {
-    u8 f00;
-    u8 f01;
+    u8 cmd_id;
+    u8 sub_cmd_id;
     u8 pad0[0x18 - 2];
-    s16 f18;
+    s16 flags;
     u8 pad1[2];
-    u8 f1c;
+    u8 bank_id;
     u8 pad2[1];
-    u8 f1e;
+    u8 seq_id;
     u8 pad3[0x7C - 0x1F];
-} S38f7c;
+} EspKillNonPersistSlot;
 typedef struct {
-    u8 f0;
-    u8 f1;
+    u8 cmd_id;
+    u8 sub_cmd_id;
     u8 pad2[0x16];
-    s16 f18;
+    s16 flags;
     u8 pad1A[0x62];
-} Unk38ff0;
+} EspKillAllSlot;
 typedef struct {
-    s8 f00;
+    s8 cmd_id;
     u8 pad0[0x1C - 1];
-    u8 f1c;
+    u8 bank_id;
     u8 pad1[1];
-    u8 f1e;
+    u8 seq_id;
     u8 pad2[0x6C - 0x1F];
-    s32 f6c;
+    s32 src_mtx_addr;
     u8 pad3[0x7C - 0x70];
-} S39020;
+} EspSetCmdSlot;
 typedef struct {
-    s8 f0;
+    s8 cmd_id;
     u8 pad[0x7B];
-} Unk390b8;
+} EspSlotCmdByte;
 typedef struct {
     u8 pad0[4];
-    s16 f04;
+    s16 scale_param;
     u8 pad1[5];
-    s8 f0b;
+    s8 scale_flags;
     u8 pad2[0x1C - 0xC];
-    u8 f1c;
+    u8 bank_id;
     u8 pad3[1];
-    u8 f1e;
+    u8 seq_id;
     u8 pad4[0x6C - 0x1F];
-    s32 f6c;
+    s32 src_mtx_addr;
     u8 pad5[0x7C - 0x70];
-} S390e0;
+} EspSetScaleSlot;
 typedef struct {
     u8 pad0[6];
-    s16 f6;
+    s16 size_param_a;
     u8 pad8[10];
-    s16 f12;
+    s16 size_param_b;
     u8 pad14[8];
-    u8 f1C;
+    u8 bank_id;
     u8 pad1D;
-    u8 f1E;
+    u8 seq_id;
     u8 pad1F[0x4D];
-    s32 f6C;
+    s32 src_mtx_addr;
     u8 pad70[0xC];
-} Obj7C;
+} EspSetSizeSlot;
 typedef struct {
-    u8 f00;
-    u8 f01;
+    u8 cmd_id;
+    u8 sub_cmd_id;
     u8 pad02[0x16];
-    u16 f18;
-    u8 f1A;
+    u16 flags;
+    u8 parent_idx;
     u8 pad1B;
-    u8 f1C;
+    u8 bank_id;
     u8 pad1D[0x5F];
-} Obj7C_u14;
+} EspUpdateSlot;
 typedef struct {
     u8 pad0[0x19A60];
-    u32 f19A60;
-} G800c76b0;
+    u32 stop_flg;
+} EspUpdateGameState;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
+    u8 sprite_idx;
+    u8 frame_flags;
+    u8 duration;
     u8 pad3[5];
-} Entry8;
+} EspAnimFrame;
 typedef struct {
-    u8 f0;
-    u8 f1;
+    u8 cmd_id;
+    u8 sub_cmd_id;
     u8 pad2[6];
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    u8 accel_x;
+    u8 accel_y;
+    u8 accel_z;
     u8 padB;
-    u16 fC;
-    u16 fE;
-    u16 f10;
+    u16 vel_x;
+    u16 vel_y;
+    u16 vel_z;
     u8 pad12[6];
     union {
         u16 h;
@@ -409,18 +409,18 @@ typedef struct {
             u8 hi;
             u8 lo;
         } b;
-    } f18;
+    } flags;
     u8 pad1A[2];
-    u32 f1C;
-    u8 f20;
-    u8 f21;
+    u32 bank_id_word;
+    u8 frame_timer;
+    u8 frame_idx;
     u8 pad22[2];
-    u16 f24;
-    u16 f26;
-    u16 f28;
+    u16 local_pos_x;
+    u16 local_pos_y;
+    u16 local_pos_z;
     u8 pad2A[0x46];
-    Entry8 *f70;
-} S_800ebb94;
+    EspAnimFrame *anim_frames;
+} EspStepSlot;
 typedef struct {
     s16 m[3][3];
     s16 pad;
@@ -449,17 +449,17 @@ typedef struct {
 } VECTOR;
 typedef struct {
     u8 pad0[0x18];
-    u16 f18;
+    u16 flags;
     u8 pad1A[8];
-    s16 f22;
-    SVECTOR f24;
-    SVECTOR f2C;
-    SVEC3 f34;
-    SVEC3 f3C;
+    s16 rot_y;
+    SVECTOR local_pos;
+    SVECTOR offset_pos;
+    SVEC3 world_pos;
+    SVEC3 prev_world_pos;
     u8 pad44[0x8];
-    MATRIX f4C;
-    MATRIX *f6C;
-} S_800ebb94_u16;
+    MATRIX world_mtx;
+    MATRIX *src_mtx;
+} EspWorldPosSlot;
 
 extern s32 g_arena_asset_work_buf;
 extern s32 k_esp_common_bank_ids;
@@ -483,13 +483,13 @@ s32 esp_system_init(void) {
     extern u8 g_esp_loaded_bank_ids[16];
     extern s32 g_esp_bank_hdr_ptrs[64];
     extern s32 g_esp_bank_data_ptrs[64];
-    extern S37380 g_esp_slot_pool[96];
+    extern EspInitSlot g_esp_slot_pool[96];
 
     s32 i;
 
     for (i = 96; i != 0; ) {
         i--;
-        g_esp_slot_pool[i].f18 = 0;
+        g_esp_slot_pool[i].flags = 0;
     }
     for (i = 16; i != 0; ) {
         i--;
@@ -505,22 +505,22 @@ s32 esp_system_init(void) {
 }
 
 s32 esp_room_init(void) {
-    extern S37428Glob g_game_state;
+    extern EspRoomGameState g_game_state;
 
     extern u8 g_esp_loaded_bank_ids[16];
     extern s32 g_esp_bank_hdr_ptrs[];
     extern s32 g_esp_bank_data_ptrs[];
-    extern S37428Ent g_esp_slot_pool[96];
+    extern EspRoomInitSlot g_esp_slot_pool[96];
 
     u32 i = 96;
-    S37428Ent *e = g_esp_slot_pool;
+    EspRoomInitSlot *e = g_esp_slot_pool;
     s32 *p;
 
     e += 96;
     do {
         e--;
         i--;
-        e->f18 = 0;
+        e->flags = 0;
     } while (i != 0);
 
     i = 8;
@@ -537,14 +537,14 @@ s32 esp_room_init(void) {
         }
     } while (i < 16);
 
-    p = g_game_state.f1827c->f50;
+    p = g_game_state.rdt_hdr->esp_bank_ids;
     if (p == NULL) {
         return 0;
     }
     if (*p != -1) {
-        g_game_state.f18284 = esp_load_banks(p, g_game_state.f18284, 8);
+        g_game_state.arena_cur_ptr = esp_load_banks(p, g_game_state.arena_cur_ptr, 8);
     }
-    esp_normalize_sprite_y_offsets(g_game_state.f1827c->f5c, g_game_state.f1827c->f58);
+    esp_normalize_sprite_y_offsets(g_game_state.rdt_hdr->esp_tim_ptr, g_game_state.rdt_hdr->esp_eff_ptr);
     return 0;
 }
 
@@ -600,7 +600,7 @@ void esp_normalize_sprite_y_offsets(s32 arg0, s32 arg1) {
     for (i = 0; i < 16; i++) {
         u8 *ptr;
         u32 min_val;
-        S_elem *e;
+        EspSpriteDef *e;
         u8 *q;
         u32 cnt;
 
@@ -609,18 +609,18 @@ void esp_normalize_sprite_y_offsets(s32 arg0, s32 arg1) {
         }
         ptr = g_esp_bank_hdr_ptrs[g_esp_loaded_bank_ids[i]];
         min_val = 0x7FFFFFFF;
-        e = (S_elem *)(ptr + (camutil_bswap16(*(s16 *)ptr) * 8 + 8));
+        e = (EspSpriteDef *)(ptr + (camutil_bswap16(*(s16 *)ptr) * 8 + 8));
         cnt = camutil_bswap32(*(u32 *)ptr) >> 16;
         do {
             cnt--;
-            if (e->f1 < min_val) {
-                min_val = e->f1;
+            if (e->v_ofs < min_val) {
+                min_val = e->v_ofs;
             }
             e++;
         } while (cnt != 0);
-        e = (S_elem *)(ptr + (camutil_bswap16(*(s16 *)ptr) * 8 + 8));
+        e = (EspSpriteDef *)(ptr + (camutil_bswap16(*(s16 *)ptr) * 8 + 8));
         cnt = camutil_bswap32(*(u32 *)ptr) >> 16;
-        q = &e->f1;
+        q = &e->v_ofs;
         do {
             cnt--;
             *q -= min_val;
@@ -629,27 +629,27 @@ void esp_normalize_sprite_y_offsets(s32 arg0, s32 arg1) {
     }
 }
 
-s32 esp_spawn_basic(u32 arg0, s16 arg1, Mat37780 *arg2, s32 *arg3) {
+s32 esp_spawn_basic(u32 arg0, s16 arg1, EspBasicMtx *arg2, s32 *arg3) {
     extern s16 camutil_bswap16(s16);
     extern s32 camutil_bswap32(s32);
-    extern Sys37780 g_game_state;
-    extern Hdr37780 *g_esp_bank_hdr_ptrs[];
+    extern EspSpawnGameState g_game_state;
+    extern EspBasicBankHdr *g_esp_bank_hdr_ptrs[];
     extern s16 *g_esp_bank_data_ptrs[];
-    extern Slot37780 g_esp_slot_pool[96];
+    extern EspBasicSlot g_esp_slot_pool[96];
 
     u32 bank;
     u32 id;
     s16 *seq;
-    Hdr37780 *hdr;
+    EspBasicBankHdr *hdr;
     s32 cnt;
     s32 sp10;
     s32 idx;
     s32 first_idx;
-    Slot37780 *p;
-    Slot37780 *q;
+    EspBasicSlot *p;
+    EspBasicSlot *q;
 
     bank = arg0 >> 24;
-    if (!(g_game_state.f21962 & 0xC)) {
+    if (!(g_game_state.gore_flags & 0xC)) {
         if ((bank == 0) || (bank == 8) || (bank == 9) || (bank == 31) || (bank == 38)) {
             return;
         }
@@ -661,12 +661,12 @@ s32 esp_spawn_basic(u32 arg0, s16 arg1, Mat37780 *arg2, s32 *arg3) {
     cnt = camutil_bswap16(*seq);
     seq += 2;
     hdr = g_esp_bank_hdr_ptrs[bank];
-    sp10 = (camutil_bswap16(hdr->f00) << 2) + 4;
+    sp10 = (camutil_bswap16(hdr->frame_cnt) << 2) + 4;
     q = &g_esp_slot_pool[idx];
     do {
         q--;
         idx--;
-        if (q->sub.f18 == 0) {
+        if (q->sub.flags == 0) {
             p = q;
             goto found1;
         }
@@ -674,51 +674,51 @@ s32 esp_spawn_basic(u32 arg0, s16 arg1, Mat37780 *arg2, s32 *arg3) {
     return -1;
 
 found1:
-    p->sub.f18 = 0xA003;
-    p->sub.f1A = 0;
-    p->sub.f1B = 0;
-    p->sub.f1C = camutil_bswap32((id << 16) | bank);
-    p->sub.f20 = camutil_bswap16(hdr->f0A);
-    p->sub.f22 = arg1;
-    p->sub.f24 = 0;
+    p->sub.flags = 0xA003;
+    p->sub.parent_idx = 0;
+    p->sub.child_state = 0;
+    p->sub.bank_id_word = camutil_bswap32((id << 16) | bank);
+    p->sub.frame_cfg = camutil_bswap16(hdr->frame_delay);
+    p->sub.rot_y = arg1;
+    p->sub.local_pos_xy = 0;
     first_idx = idx;
-    p->sub.f28 = camutil_bswap32(camutil_bswap16(hdr->f06) << 16);
+    p->sub.local_pos_z_word = camutil_bswap32(camutil_bswap16(hdr->depth_bias) << 16);
     if (arg3 != NULL) {
-        p->sub.f2C = arg3[0];
-        p->sub.f30.w = arg3[1];
+        p->sub.offset_xy = arg3[0];
+        p->sub.offset_z_clut.w = arg3[1];
     } else {
-        p->sub.f2C = 0;
-        p->sub.f30.w = 0;
+        p->sub.offset_xy = 0;
+        p->sub.offset_z_clut.w = 0;
     }
     {
-        u16 f04 = hdr->f04;
-        p->sub.f34 = 0;
-        p->sub.f38 = 0;
-        p->sub.f3A = arg0;
-        p->sub.f40 = 0x100;
-        p->sub.f3C = 0;
-        p->sub.f44 = 0;
-        p->sub.f48 = 0;
-        p->sub.f30.h.hi = f04 + ((id >> 3) << 6);
+        u16 clut_base = hdr->clut_base;
+        p->sub.world_pos_xy = 0;
+        p->sub.world_pos_z = 0;
+        p->sub.spawn_param = arg0;
+        p->sub.scale_xy = 0x100;
+        p->sub.prev_pos_xy = 0;
+        p->sub.rot_xy = 0;
+        p->sub.rot_z = 0;
+        p->sub.offset_z_clut.h.hi = clut_base + ((id >> 3) << 6);
     }
     p->sub.mat = *arg2;
-    p->sub.f6C = arg2;
-    p->sub.f70 = (u8 *)hdr + 8;
-    p->sub.f74 = (u8 *)hdr + (sp10 * 2);
-    p->sub.f78 = (Data37780 *)(seq + 2);
-    p->f00 = p->sub.f78->f00;
+    p->sub.src_mtx = arg2;
+    p->sub.anim_frames = (u8 *)hdr + 8;
+    p->sub.sprite_defs = (u8 *)hdr + (sp10 * 2);
+    p->sub.seq_cmd_ptr = (EspBasicSeqHead *)(seq + 2);
+    p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
     cnt--;
-    p->f04 = camutil_bswap16(p->sub.f78->f04);
-    p->f06 = camutil_bswap16(p->sub.f78->f06);
-    p->f08 = p->sub.f78->f08;
-    p->f0C = camutil_bswap16(p->sub.f78->f0C);
-    p->f0E = camutil_bswap16(p->sub.f78->f0E);
-    p->f10 = camutil_bswap16(p->sub.f78->f10);
-    p->f12 = camutil_bswap16(p->sub.f78->f12);
-    p->f14 = camutil_bswap16(p->sub.f78->f14);
-    p->f16 = camutil_bswap16(p->sub.f78->f16);
+    p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
+    p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
+    p->accel_word = p->sub.seq_cmd_ptr->accel_word;
+    p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
+    p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
+    p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
+    p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
+    p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
+    p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
     if (cnt != 0) {
-        Slot37780 *base_slot = g_esp_slot_pool;
+        EspBasicSlot *base_slot = g_esp_slot_pool;
         s16 *cur;
         s32 k;
         if (((u32)p << 1) & 1U) { g_esp_slot_body_pool[0] = 0; goto err2; }
@@ -726,11 +726,11 @@ found1:
             if (idx == 0) {
                 goto err2;
             }
-            q = (Slot37780 *)((u32)(idx * sizeof(Slot37780)) + (u32)base_slot);
+            q = (EspBasicSlot *)((u32)(idx * sizeof(EspBasicSlot)) + (u32)base_slot);
             do {
                 q--;
                 idx--;
-                if (q->sub.f18 == 0) {
+                if (q->sub.flags == 0) {
                     p = q;
                     goto found2;
                 }
@@ -739,10 +739,10 @@ found1:
             return -2;
 
         found2:
-            p->sub.f18 = 0xA003;
-            p->sub.f1B = 0;
-            p->sub = *(Sub37780 *)(g_esp_slot_body_pool + first_idx * sizeof(Slot37780));
-            p->sub.f1A = first_idx;
+            p->sub.flags = 0xA003;
+            p->sub.child_state = 0;
+            p->sub = *(EspBasicBody *)(g_esp_slot_body_pool + first_idx * sizeof(EspBasicSlot));
+            p->sub.parent_idx = first_idx;
             cur = seq;
             k = cnt;
             do {
@@ -750,29 +750,29 @@ found1:
                 cur = (s16 *)((u8 *)cur + ((camutil_bswap16(*cur) * 0x18) + 4));
             } while (k != 0);
             cur += 2;
-            p->sub.f78 = (Data37780 *)cur;
-            p->f00 = ((Data37780 *)cur)->f00;
+            p->sub.seq_cmd_ptr = (EspBasicSeqHead *)cur;
+            p->cmd_state_word = ((EspBasicSeqHead *)cur)->cmd_state_word;
             cnt--;
-            p->f04 = camutil_bswap16(p->sub.f78->f04);
-            p->f06 = camutil_bswap16(p->sub.f78->f06);
-            p->f08 = p->sub.f78->f08;
-            p->f0C = camutil_bswap16(p->sub.f78->f0C);
-            p->f0E = camutil_bswap16(p->sub.f78->f0E);
-            p->f10 = camutil_bswap16(p->sub.f78->f10);
-            p->f12 = camutil_bswap16(p->sub.f78->f12);
-            p->f14 = camutil_bswap16(p->sub.f78->f14);
-            p->f16 = camutil_bswap16(p->sub.f78->f16);
+            p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
+            p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
+            p->accel_word = p->sub.seq_cmd_ptr->accel_word;
+            p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
+            p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
+            p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
+            p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
+            p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
+            p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
         } while (cnt != 0);
     }
     return first_idx;
 }
 
-s32 esp_spawn_with_rot(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3, Arg4_6 *arg4) {
+s32 esp_spawn_with_rot(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3, EspRotArg *arg4) {
     extern s16 camutil_bswap16(s32);
     extern u32 camutil_bswap32(u32);
     extern u8 *g_esp_bank_hdr_ptrs[];
     extern u8 *g_esp_bank_data_ptrs[];
-    extern Eff7C g_esp_slot_pool[96];
+    extern EspRotSlot g_esp_slot_pool[96];
 
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
@@ -782,7 +782,7 @@ s32 esp_spawn_with_rot(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3, Arg4_6 *arg4)
     s32 hdr_off;
     s32 idx;
     s32 first_idx;
-    Eff7C *e;
+    EspRotSlot *e;
 
     p_ca8 += camutil_bswap16(*(s16 *)(p_ca8 + (id & 7) * 2)) * 4;
     cnt = camutil_bswap16(*(s16 *)p_ca8);
@@ -793,72 +793,72 @@ s32 esp_spawn_with_rot(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3, Arg4_6 *arg4)
 
     while (idx != 0) {
         idx--;
-        if (g_esp_slot_pool[idx].body.f18 == 0) {
+        if (g_esp_slot_pool[idx].body.flags == 0) {
             goto found1;
         }
     }
     return -1;
 found1:
     e = &g_esp_slot_pool[idx];
-    e->body.f18 = 0xA003;
-    e->body.f1A = 0;
-    e->body.f1B = 0;
-    e->body.f1C = camutil_bswap32((id << 16) | bank);
+    e->body.flags = 0xA003;
+    e->body.parent_idx = 0;
+    e->body.child_state = 0;
+    e->body.bank_id_word = camutil_bswap32((id << 16) | bank);
     first_idx = idx;
-    e->body.f20 = camutil_bswap16(p_ba8[0xA]);
-    e->body.f22 = arg1;
-    e->body.f24 = 0;
-    e->body.f28 = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.rot_y = arg1;
+    e->body.local_pos_xy = 0;
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
     if (arg3 != NULL) {
-        e->body.f2C = arg3[0];
-        e->body.f30.w = arg3[1];
+        e->body.offset_xy = arg3[0];
+        e->body.offset_z_clut.w = arg3[1];
     } else {
-        e->body.f2C = 0;
-        e->body.f30.w = 0;
+        e->body.offset_xy = 0;
+        e->body.offset_z_clut.w = 0;
     }
-    e->body.f30.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
-    e->body.f40 = 0x100;
-    e->body.f34 = 0;
-    e->body.f38 = 0;
-    e->body.f3A = arg0;
-    e->body.f3C = 0;
-    e->body.f44 = 0;
-    e->body.f48.w = 0;
-    e->body.f4C = *arg2;
-    e->body.f6C = arg2;
-    e->body.f70 = p_ba8 + 8;
-    e->body.f74 = p_ba8 + hdr_off * 2;
-    e->body.f78 = (EffHead *)(p_ca8 + 4);
-    e->head.f00 = *(u32 *)(p_ca8 + 4);
+    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.scale_xy = 0x100;
+    e->body.world_pos_xy = 0;
+    e->body.world_pos_z = 0;
+    e->body.spawn_param = arg0;
+    e->body.prev_pos_xy = 0;
+    e->body.rot_xy = 0;
+    e->body.rot_z.w = 0;
+    e->body.world_mtx = *arg2;
+    e->body.src_mtx = arg2;
+    e->body.anim_frames = p_ba8 + 8;
+    e->body.sprite_defs = p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
+    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
     cnt--;
-    e->head.f04 = camutil_bswap16(e->body.f78->f04);
-    e->head.f06 = camutil_bswap16(e->body.f78->f06);
-    e->head.f08 = e->body.f78->f08;
-    e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-    e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-    e->head.f10 = camutil_bswap16(e->body.f78->f10);
-    e->head.f12 = camutil_bswap16(e->body.f78->f12);
-    e->head.f14 = camutil_bswap16(e->body.f78->f14);
-    e->head.f16 = camutil_bswap16(e->body.f78->f16);
-    e->body.f44 = arg4->f0;
-    e->body.f48.hi = arg4->f4;
+    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+    e->body.rot_xy = arg4->rot_xy;
+    e->body.rot_z.hi = arg4->rot_z;
 
     while (cnt != 0) {
         u8 *cur;
         s32 step;
         while (idx != 0) {
             idx--;
-            if (g_esp_slot_pool[idx].body.f18 == 0) {
+            if (g_esp_slot_pool[idx].body.flags == 0) {
                 goto found2;
             }
         }
         return -2;
 found2:
         e = &g_esp_slot_pool[idx];
-        e->body.f18 = 0xA003;
-        e->body.f1B = 0;
-        e->body = *(EffBody *)(g_esp_slot_body_pool + first_idx * sizeof(Eff7C));
-        e->body.f1A = first_idx;
+        e->body.flags = 0xA003;
+        e->body.child_state = 0;
+        e->body = *(EspRotBody *)(g_esp_slot_body_pool + first_idx * sizeof(EspRotSlot));
+        e->body.parent_idx = first_idx;
         cur = p_ca8;
         step = cnt;
         do {
@@ -866,41 +866,41 @@ found2:
             cur += camutil_bswap16(*(s16 *)cur) * 0x18 + 4;
         } while (step != 0);
         cur += 4;
-        e->body.f78 = (EffHead *)cur;
-        e->head.f00 = *(u32 *)cur;
+        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.f04 = camutil_bswap16(e->body.f78->f04);
-        e->head.f06 = camutil_bswap16(e->body.f78->f06);
-        e->head.f08 = e->body.f78->f08;
-        e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-        e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-        e->head.f10 = camutil_bswap16(e->body.f78->f10);
-        e->head.f12 = camutil_bswap16(e->body.f78->f12);
-        e->head.f14 = camutil_bswap16(e->body.f78->f14);
-        e->head.f16 = camutil_bswap16(e->body.f78->f16);
-        e->body.f44 = arg4->f0;
-        e->body.f48.hi = arg4->f4;
+        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
+        e->body.rot_xy = arg4->rot_xy;
+        e->body.rot_z.hi = arg4->rot_z;
     }
     return first_idx;
 }
 
-s32 esp_spawn_ext_with_rot(u32 arg0, u32 arg1, Mat380F0 *arg2, s32 *arg3, Arg4_380F0 *arg4) {
+s32 esp_spawn_ext_with_rot(u32 arg0, u32 arg1, EspExtRotMtx *arg2, s32 *arg3, EspExtRotArg *arg4) {
     extern s16 camutil_bswap16(s16);
     extern s32 camutil_bswap32(s32);
-    extern Hdr380F0 *g_esp_bank_hdr_ptrs[];
+    extern EspExtRotBankHdr *g_esp_bank_hdr_ptrs[];
     extern s16 *g_esp_bank_data_ptrs[];
-    extern Slot380F0 g_esp_slot_pool[96];
+    extern EspExtRotSlot g_esp_slot_pool[96];
 
     u32 bank;
     u32 id;
     s16 *seq;
-    Hdr380F0 *hdr;
+    EspExtRotBankHdr *hdr;
     s32 cnt;
     s32 sp10;
     s32 idx;
     s32 first_idx;
-    Slot380F0 *p;
-    Slot380F0 *q;
+    EspExtRotSlot *p;
+    EspExtRotSlot *q;
 
     bank = arg0 >> 24;
     seq = g_esp_bank_data_ptrs[bank];
@@ -910,12 +910,12 @@ s32 esp_spawn_ext_with_rot(u32 arg0, u32 arg1, Mat380F0 *arg2, s32 *arg3, Arg4_3
     cnt = camutil_bswap16(*seq);
     seq += 2;
     hdr = g_esp_bank_hdr_ptrs[bank];
-    sp10 = (camutil_bswap16(hdr->f00) << 2) + 4;
+    sp10 = (camutil_bswap16(hdr->frame_cnt) << 2) + 4;
     q = &g_esp_slot_pool[idx];
     do {
         q--;
         idx--;
-        if (q->sub.f18 == 0) {
+        if (q->sub.flags == 0) {
             p = q;
             goto found1;
         }
@@ -923,56 +923,56 @@ s32 esp_spawn_ext_with_rot(u32 arg0, u32 arg1, Mat380F0 *arg2, s32 *arg3, Arg4_3
     return -1;
 
 found1:
-    p->sub.f1A = 0;
-    p->sub.f1B = 0;
-    p->sub.f18 = 0xA003;
-    p->sub.f1C = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
+    p->sub.parent_idx = 0;
+    p->sub.child_state = 0;
+    p->sub.flags = 0xA003;
+    p->sub.bank_id_word = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
     first_idx = idx;
-    p->sub.f20 = camutil_bswap16(hdr->f0A);
-    p->sub.f22 = arg1 >> 16;
-    p->sub.f24 = 0;
-    p->sub.f28 = camutil_bswap32(camutil_bswap16(hdr->f06) << 16);
+    p->sub.frame_cfg = camutil_bswap16(hdr->frame_delay);
+    p->sub.rot_y = arg1 >> 16;
+    p->sub.local_pos_xy = 0;
+    p->sub.local_pos_z_word = camutil_bswap32(camutil_bswap16(hdr->depth_bias) << 16);
     if (arg3 != NULL) {
-        p->sub.f2C = arg3[0];
-        p->sub.f30.w = arg3[1];
+        p->sub.offset_xy = arg3[0];
+        p->sub.offset_z_clut.w = arg3[1];
     } else {
-        p->sub.f2C = 0;
-        p->sub.f30.w = 0;
+        p->sub.offset_xy = 0;
+        p->sub.offset_z_clut.w = 0;
     }
     {
-        u16 f04 = hdr->f04;
-        p->sub.f40 = 0x100;
-        p->sub.f34 = 0;
-        p->sub.f38 = 0;
-        p->sub.f3A = arg0;
-        p->sub.f3C = 0;
-        p->sub.f44 = 0;
-        p->sub.f48.w = 0;
-        p->sub.f30.h.hi = f04 + ((id >> 3) << 6);
+        u16 clut_base = hdr->clut_base;
+        p->sub.scale_xy = 0x100;
+        p->sub.world_pos_xy = 0;
+        p->sub.world_pos_z = 0;
+        p->sub.spawn_param = arg0;
+        p->sub.prev_pos_xy = 0;
+        p->sub.rot_xy = 0;
+        p->sub.rot_z.w = 0;
+        p->sub.offset_z_clut.h.hi = clut_base + ((id >> 3) << 6);
     }
     p->sub.mat = *arg2;
-    p->sub.f6C = arg2;
-    p->sub.f70 = (u8 *)hdr + 8;
-    p->sub.f74 = (u8 *)hdr + (sp10 * 2);
-    p->sub.f78 = (Data380F0 *)(seq + 2);
-    p->f00 = p->sub.f78->f00;
+    p->sub.src_mtx = arg2;
+    p->sub.anim_frames = (u8 *)hdr + 8;
+    p->sub.sprite_defs = (u8 *)hdr + (sp10 * 2);
+    p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)(seq + 2);
+    p->cmd_state_word = p->sub.seq_cmd_ptr->cmd_state_word;
     cnt--;
-    p->f04 = camutil_bswap16(p->sub.f78->f04);
-    p->f06 = camutil_bswap16(p->sub.f78->f06);
-    p->f08 = p->sub.f78->f08;
-    p->f0C = camutil_bswap16(p->sub.f78->f0C);
-    p->f0E = camutil_bswap16(p->sub.f78->f0E);
-    p->f10 = camutil_bswap16(p->sub.f78->f10);
-    p->f12 = camutil_bswap16(p->sub.f78->f12);
-    p->f14 = camutil_bswap16(p->sub.f78->f14);
-    p->f16 = camutil_bswap16(p->sub.f78->f16);
+    p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
+    p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
+    p->accel_word = p->sub.seq_cmd_ptr->accel_word;
+    p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
+    p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
+    p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
+    p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
+    p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
+    p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
     if (((u32)p << 1) & 1U) {
-        p->f00 = (s32)arg0;
+        p->cmd_state_word = (s32)arg0;
     }
-    p->sub.f44 = arg4->f00;
-    p->sub.f48.h = arg4->f04;
+    p->sub.rot_xy = arg4->rot_xy;
+    p->sub.rot_z.h = arg4->rot_z;
     if (cnt != 0) {
-        Slot380F0 *base_slot = g_esp_slot_pool;
+        EspExtRotSlot *base_slot = g_esp_slot_pool;
     outer_loop:
         {
             s16 *cur;
@@ -980,11 +980,11 @@ found1:
             if (idx == 0) {
                 goto err2;
             }
-            q = (Slot380F0 *)((u32)(idx * sizeof(Slot380F0)) + (u32)base_slot);
+            q = (EspExtRotSlot *)((u32)(idx * sizeof(EspExtRotSlot)) + (u32)base_slot);
             do {
                 q--;
                 idx--;
-                if (q->sub.f18 == 0) {
+                if (q->sub.flags == 0) {
                     p = q;
                     goto found2;
                 }
@@ -993,10 +993,10 @@ found1:
             return -2;
 
         found2:
-            p->sub.f18 = 0xA003;
-            p->sub.f1B = 0;
-            p->sub = *(Sub380F0 *)(g_esp_slot_body_pool + first_idx * sizeof(Slot380F0));
-            p->sub.f1A = first_idx;
+            p->sub.flags = 0xA003;
+            p->sub.child_state = 0;
+            p->sub = *(EspExtRotBody *)(g_esp_slot_body_pool + first_idx * sizeof(EspExtRotSlot));
+            p->sub.parent_idx = first_idx;
             cur = seq;
             k = cnt;
             do {
@@ -1004,20 +1004,20 @@ found1:
                 cur = (s16 *)((u8 *)cur + ((camutil_bswap16(*cur) * 0x18) + 4));
             } while (k != 0);
             cur += 2;
-            p->sub.f78 = (Data380F0 *)cur;
-            p->f00 = ((Data380F0 *)cur)->f00;
+            p->sub.seq_cmd_ptr = (EspExtRotSeqHead *)cur;
+            p->cmd_state_word = ((EspExtRotSeqHead *)cur)->cmd_state_word;
             cnt--;
-            p->f04 = camutil_bswap16(p->sub.f78->f04);
-            p->f06 = camutil_bswap16(p->sub.f78->f06);
-            p->f08 = p->sub.f78->f08;
-            p->f0C = camutil_bswap16(p->sub.f78->f0C);
-            p->f0E = camutil_bswap16(p->sub.f78->f0E);
-            p->f10 = camutil_bswap16(p->sub.f78->f10);
-            p->f12 = camutil_bswap16(p->sub.f78->f12);
-            p->f14 = camutil_bswap16(p->sub.f78->f14);
-            p->f16 = camutil_bswap16(p->sub.f78->f16);
-            p->sub.f44 = arg4->f00;
-            p->sub.f48.h = arg4->f04;
+            p->scale_param = camutil_bswap16(p->sub.seq_cmd_ptr->scale_param);
+            p->size_param_a = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_a);
+            p->accel_word = p->sub.seq_cmd_ptr->accel_word;
+            p->vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->vel_x);
+            p->vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->vel_y);
+            p->vel_z = camutil_bswap16(p->sub.seq_cmd_ptr->vel_z);
+            p->size_param_b = camutil_bswap16(p->sub.seq_cmd_ptr->size_param_b);
+            p->rot_vel_x = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_x);
+            p->rot_vel_y = camutil_bswap16(p->sub.seq_cmd_ptr->rot_vel_y);
+            p->sub.rot_xy = arg4->rot_xy;
+            p->sub.rot_z.h = arg4->rot_z;
         }
         if (cnt != 0) {
             goto outer_loop;
@@ -1026,17 +1026,17 @@ found1:
     if (((u32)p << 1) & 1U) {
         s32 s0_grab = (s32)first_idx + cnt;
         s32 r = camutil_bswap16(s0_grab + cnt);
-        p->f00 = r + s0_grab;
+        p->cmd_state_word = r + s0_grab;
     }
     return first_idx;
 }
 
-s32 esp_spawn_ext(u32 arg0, u32 arg1, Mat32 *arg2, s32 *arg3) {
+s32 esp_spawn_ext(u32 arg0, u32 arg1, EspMtxWords *arg2, s32 *arg3) {
     extern s16 camutil_bswap16(s32);
     extern u32 camutil_bswap32(u32);
     extern u8 *g_esp_bank_hdr_ptrs[];
     extern u8 *g_esp_bank_data_ptrs[];
-    extern Eff7C_u4 g_esp_slot_pool[96];
+    extern EspExtSlot g_esp_slot_pool[96];
 
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
@@ -1046,7 +1046,7 @@ s32 esp_spawn_ext(u32 arg0, u32 arg1, Mat32 *arg2, s32 *arg3) {
     s32 hdr_off;
     s32 idx;
     s32 first_idx;
-    Eff7C_u4 *e;
+    EspExtSlot *e;
 
     p_ca8 += camutil_bswap16(*(s16 *)(p_ca8 + (id & 7) * 2)) * 4;
     cnt = camutil_bswap16(*(s16 *)p_ca8);
@@ -1057,70 +1057,70 @@ s32 esp_spawn_ext(u32 arg0, u32 arg1, Mat32 *arg2, s32 *arg3) {
 
     while (idx != 0) {
         idx--;
-        if (g_esp_slot_pool[idx].body.f18 == 0) {
+        if (g_esp_slot_pool[idx].body.flags == 0) {
             goto found1;
         }
     }
     return -1;
 found1:
     e = &g_esp_slot_pool[idx];
-    e->body.f1A = 0;
-    e->body.f1B = 0;
-    e->body.f18 = 0xA003;
-    e->body.f1C = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
+    e->body.parent_idx = 0;
+    e->body.child_state = 0;
+    e->body.flags = 0xA003;
+    e->body.bank_id_word = camutil_bswap32(bank + ((arg1 << 8) & 0xFFFF) + (id << 16));
     first_idx = idx;
-    e->body.f20 = camutil_bswap16(p_ba8[0xA]);
-    e->body.f22 = arg1 >> 16;
-    e->body.f24 = 0;
-    e->body.f28 = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.rot_y = arg1 >> 16;
+    e->body.local_pos_xy = 0;
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
     if (arg3 != NULL) {
-        e->body.f2C = arg3[0];
-        e->body.f30.w = arg3[1];
+        e->body.offset_xy = arg3[0];
+        e->body.offset_z_clut.w = arg3[1];
     } else {
-        e->body.f2C = 0;
-        e->body.f30.w = 0;
+        e->body.offset_xy = 0;
+        e->body.offset_z_clut.w = 0;
     }
-    e->body.f30.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
-    e->body.f40 = 0x100;
-    e->body.f34 = 0;
-    e->body.f38 = 0;
-    e->body.f3A = arg0;
-    e->body.f3C = 0;
-    e->body.f44 = 0;
-    e->body.f48 = 0;
-    e->body.f4C = *arg2;
-    e->body.f6C = arg2;
-    e->body.f70 = p_ba8 + 8;
-    e->body.f74 = p_ba8 + hdr_off * 2;
-    e->body.f78 = (EffHead *)(p_ca8 + 4);
-    e->head.f00 = *(u32 *)(p_ca8 + 4);
+    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.scale_xy = 0x100;
+    e->body.world_pos_xy = 0;
+    e->body.world_pos_z = 0;
+    e->body.spawn_param = arg0;
+    e->body.prev_pos_xy = 0;
+    e->body.rot_xy = 0;
+    e->body.rot_z = 0;
+    e->body.world_mtx = *arg2;
+    e->body.src_mtx = arg2;
+    e->body.anim_frames = p_ba8 + 8;
+    e->body.sprite_defs = p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
+    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
     cnt--;
-    e->head.f04 = camutil_bswap16(e->body.f78->f04);
-    e->head.f06 = camutil_bswap16(e->body.f78->f06);
-    e->head.f08 = e->body.f78->f08;
-    e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-    e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-    e->head.f10 = camutil_bswap16(e->body.f78->f10);
-    e->head.f12 = camutil_bswap16(e->body.f78->f12);
-    e->head.f14 = camutil_bswap16(e->body.f78->f14);
-    e->head.f16 = camutil_bswap16(e->body.f78->f16);
+    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
 
     while (cnt != 0) {
         u8 *cur;
         s32 step;
         while (idx != 0) {
             idx--;
-            if (g_esp_slot_pool[idx].body.f18 == 0) {
+            if (g_esp_slot_pool[idx].body.flags == 0) {
                 goto found2;
             }
         }
         return -2;
 found2:
         e = &g_esp_slot_pool[idx];
-        e->body.f18 = 0xA003;
-        e->body.f1B = 0;
-        e->body = *(EffBody_u4 *)((u8 *)&g_esp_slot_pool[0].body + first_idx * sizeof(Eff7C_u4));
-        e->body.f1A = first_idx;
+        e->body.flags = 0xA003;
+        e->body.child_state = 0;
+        e->body = *(EspExtBody *)((u8 *)&g_esp_slot_pool[0].body + first_idx * sizeof(EspExtSlot));
+        e->body.parent_idx = first_idx;
         cur = p_ca8;
         step = cnt;
         do {
@@ -1128,28 +1128,28 @@ found2:
             cur += *(u16 *)cur * 0x18 + 4;
         } while (step != 0);
         cur += 4;
-        e->body.f78 = (EffHead *)cur;
-        e->head.f00 = *(u32 *)cur;
+        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.f04 = camutil_bswap16(e->body.f78->f04);
-        e->head.f06 = camutil_bswap16(e->body.f78->f06);
-        e->head.f08 = e->body.f78->f08;
-        e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-        e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-        e->head.f10 = camutil_bswap16(e->body.f78->f10);
-        e->head.f12 = camutil_bswap16(e->body.f78->f12);
-        e->head.f14 = camutil_bswap16(e->body.f78->f14);
-        e->head.f16 = camutil_bswap16(e->body.f78->f16);
+        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
     }
     return first_idx;
 }
 
-s32 esp_spawn_deferred(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3) {
+s32 esp_spawn_deferred(u32 arg0, u16 arg1, EspMtxWords *arg2, s32 *arg3) {
     extern s16 camutil_bswap16(s32);
     extern u32 camutil_bswap32(u32);
     extern u8 *g_esp_bank_hdr_ptrs[];
     extern u8 *g_esp_bank_data_ptrs[];
-    extern Eff7C_u5 g_esp_slot_pool[96];
+    extern EspDeferredSlot g_esp_slot_pool[96];
 
     u32 bank = arg0 >> 24;
     u8 *p_ca8 = g_esp_bank_data_ptrs[bank];
@@ -1159,7 +1159,7 @@ s32 esp_spawn_deferred(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3) {
     s32 hdr_off;
     s32 idx;
     s32 first_idx;
-    Eff7C_u5 *e;
+    EspDeferredSlot *e;
 
     p_ca8 += camutil_bswap16(*(s16 *)(p_ca8 + (id & 7) * 2)) * 4;
     cnt = camutil_bswap16(*(s16 *)p_ca8);
@@ -1170,70 +1170,70 @@ s32 esp_spawn_deferred(u32 arg0, u16 arg1, Mat32 *arg2, s32 *arg3) {
 
     while (idx != 0) {
         idx--;
-        if (g_esp_slot_pool[idx].body.f18 == 0) {
+        if (g_esp_slot_pool[idx].body.flags == 0) {
             goto found1;
         }
     }
     return -1;
 found1:
     e = &g_esp_slot_pool[idx];
-    e->body.f18 = 0x4000;
-    e->body.f1A = 0;
-    e->body.f1B = 0;
-    e->body.f1C = camutil_bswap32((id << 16) | bank);
+    e->body.flags = 0x4000;
+    e->body.parent_idx = 0;
+    e->body.child_state = 0;
+    e->body.bank_id_word = camutil_bswap32((id << 16) | bank);
     first_idx = idx;
-    e->body.f20 = camutil_bswap16(p_ba8[0xA]);
-    e->body.f22 = arg1;
-    e->body.f24 = 0;
-    e->body.f28 = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
+    e->body.frame_cfg = camutil_bswap16(p_ba8[0xA]);
+    e->body.rot_y = arg1;
+    e->body.local_pos_xy = 0;
+    e->body.local_pos_z_word = camutil_bswap32((u32)camutil_bswap16(*(s16 *)(p_ba8 + 6)) << 16);
     if (arg3 != NULL) {
-        e->body.f2C = arg3[0];
-        e->body.f30.w = arg3[1];
+        e->body.offset_xy = arg3[0];
+        e->body.offset_z_clut.w = arg3[1];
     } else {
-        e->body.f2C = 0;
-        e->body.f30.w = 0;
+        e->body.offset_xy = 0;
+        e->body.offset_z_clut.w = 0;
     }
-    e->body.f30.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
-    e->body.f40 = 0x100;
-    e->body.f34 = 0;
-    e->body.f38 = 0;
-    e->body.f3A = arg0;
-    e->body.f3C = 0;
-    e->body.f44 = 0;
-    e->body.f48 = 0;
-    e->body.f4C = *arg2;
-    e->body.f6C = arg2;
-    e->body.f70 = p_ba8 + 8;
-    e->body.f74 = p_ba8 + hdr_off * 2;
-    e->body.f78 = (EffHead *)(p_ca8 + 4);
-    e->head.f00 = *(u32 *)(p_ca8 + 4);
+    e->body.offset_z_clut.h.lo = *(u16 *)(p_ba8 + 4) + ((id >> 3) << 6);
+    e->body.scale_xy = 0x100;
+    e->body.world_pos_xy = 0;
+    e->body.world_pos_z = 0;
+    e->body.spawn_param = arg0;
+    e->body.prev_pos_xy = 0;
+    e->body.rot_xy = 0;
+    e->body.rot_z = 0;
+    e->body.world_mtx = *arg2;
+    e->body.src_mtx = arg2;
+    e->body.anim_frames = p_ba8 + 8;
+    e->body.sprite_defs = p_ba8 + hdr_off * 2;
+    e->body.seq_cmd_ptr = (EspSeqHead *)(p_ca8 + 4);
+    e->head.cmd_state_word = *(u32 *)(p_ca8 + 4);
     cnt--;
-    e->head.f04 = camutil_bswap16(e->body.f78->f04);
-    e->head.f06 = camutil_bswap16(e->body.f78->f06);
-    e->head.f08 = e->body.f78->f08;
-    e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-    e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-    e->head.f10 = camutil_bswap16(e->body.f78->f10);
-    e->head.f12 = camutil_bswap16(e->body.f78->f12);
-    e->head.f14 = camutil_bswap16(e->body.f78->f14);
-    e->head.f16 = camutil_bswap16(e->body.f78->f16);
+    e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+    e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+    e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+    e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+    e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+    e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+    e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+    e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+    e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
 
     while (cnt != 0) {
         u8 *cur;
         s32 step;
         while (idx != 0) {
             idx--;
-            if (g_esp_slot_pool[idx].body.f18 == 0) {
+            if (g_esp_slot_pool[idx].body.flags == 0) {
                 goto found2;
             }
         }
         return -2;
 found2:
         e = &g_esp_slot_pool[idx];
-        e->body.f18 = 0x4000;
-        e->body.f1B = 0;
-        e->body = *(EffBody_u5 *)(g_esp_slot_body_pool + first_idx * sizeof(Eff7C_u5));
-        e->body.f1A = first_idx;
+        e->body.flags = 0x4000;
+        e->body.child_state = 0;
+        e->body = *(EspDeferredBody *)(g_esp_slot_body_pool + first_idx * sizeof(EspDeferredSlot));
+        e->body.parent_idx = first_idx;
         cur = p_ca8;
         step = cnt;
         do {
@@ -1241,41 +1241,41 @@ found2:
             cur += camutil_bswap16(*(s16 *)cur) * 0x18 + 4;
         } while (step != 0);
         cur += 4;
-        e->body.f78 = (EffHead *)cur;
-        e->head.f00 = *(u32 *)cur;
+        e->body.seq_cmd_ptr = (EspSeqHead *)cur;
+        e->head.cmd_state_word = *(u32 *)cur;
         cnt--;
-        e->head.f04 = camutil_bswap16(e->body.f78->f04);
-        e->head.f06 = camutil_bswap16(e->body.f78->f06);
-        e->head.f08 = e->body.f78->f08;
-        e->head.f0C = camutil_bswap16(e->body.f78->f0C);
-        e->head.f0E = camutil_bswap16(e->body.f78->f0E);
-        e->head.f10 = camutil_bswap16(e->body.f78->f10);
-        e->head.f12 = camutil_bswap16(e->body.f78->f12);
-        e->head.f14 = camutil_bswap16(e->body.f78->f14);
-        e->head.f16 = camutil_bswap16(e->body.f78->f16);
+        e->head.scale_param = camutil_bswap16(e->body.seq_cmd_ptr->scale_param);
+        e->head.size_param_a = camutil_bswap16(e->body.seq_cmd_ptr->size_param_a);
+        e->head.accel_word = e->body.seq_cmd_ptr->accel_word;
+        e->head.vel_x = camutil_bswap16(e->body.seq_cmd_ptr->vel_x);
+        e->head.vel_y = camutil_bswap16(e->body.seq_cmd_ptr->vel_y);
+        e->head.vel_z = camutil_bswap16(e->body.seq_cmd_ptr->vel_z);
+        e->head.size_param_b = camutil_bswap16(e->body.seq_cmd_ptr->size_param_b);
+        e->head.rot_vel_x = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_x);
+        e->head.rot_vel_y = camutil_bswap16(e->body.seq_cmd_ptr->rot_vel_y);
     }
     return first_idx;
 }
 
 s32 esp_kill_by_bank_id(u8 arg0, u8 arg1, s32 arg2) {
-    extern Ent38e98 g_esp_slot_pool[];
+    extern EspKillBankSlot g_esp_slot_pool[];
 
     u32 i;
 
     if (arg2 != 0) {
         for (i = 0; i < 96; i++) {
-            if (g_esp_slot_pool[i].f1C == arg0 && g_esp_slot_pool[i].f1E == arg1 && g_esp_slot_pool[i].f6C == arg2) {
-                g_esp_slot_pool[i].f1 = 0;
-                g_esp_slot_pool[i].f0 = 0;
-                g_esp_slot_pool[i].f18 = 0;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1 && g_esp_slot_pool[i].src_mtx_addr == arg2) {
+                g_esp_slot_pool[i].sub_cmd_id = 0;
+                g_esp_slot_pool[i].cmd_id = 0;
+                g_esp_slot_pool[i].flags = 0;
             }
         }
     } else {
         for (i = 0; i < 96; i++) {
-            if (g_esp_slot_pool[i].f1C == arg0 && g_esp_slot_pool[i].f1E == arg1) {
-                g_esp_slot_pool[i].f1 = 0;
-                g_esp_slot_pool[i].f0 = 0;
-                g_esp_slot_pool[i].f18 = 0;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1) {
+                g_esp_slot_pool[i].sub_cmd_id = 0;
+                g_esp_slot_pool[i].cmd_id = 0;
+                g_esp_slot_pool[i].flags = 0;
             }
         }
     }
@@ -1283,80 +1283,80 @@ s32 esp_kill_by_bank_id(u8 arg0, u8 arg1, s32 arg2) {
 }
 
 s32 esp_kill_by_tag(s32 arg0) {
-    extern Elem g_esp_work_pool_end;
+    extern EspKillTagSlot g_esp_work_pool_end;
 
-    Elem *end = &g_esp_work_pool_end;
-    Elem *p = end - 96;
+    EspKillTagSlot *end = &g_esp_work_pool_end;
+    EspKillTagSlot *p = end - 96;
     do {
         p++;
-        if (p->f1D == arg0) {
-            p->f1 = 0;
-            p->f0 = 0;
-            p->f18 = 0;
+        if (p->tag_id == arg0) {
+            p->sub_cmd_id = 0;
+            p->cmd_id = 0;
+            p->flags = 0;
         }
     } while (p != end);
     return 0;
 }
 
 void esp_kill_non_persistent(void) {
-    extern S38f7c g_esp_work_pool_end;
+    extern EspKillNonPersistSlot g_esp_work_pool_end;
 
-    S38f7c *end = &g_esp_work_pool_end;
-    S38f7c *p = end - 96;
+    EspKillNonPersistSlot *end = &g_esp_work_pool_end;
+    EspKillNonPersistSlot *p = end - 96;
 
     do {
         s32 clear;
         p++;
         clear = 1;
-        if (p->f1c == 0) {
+        if (p->bank_id == 0) {
             clear = 0;
-        } else if (p->f1c == 5) {
-            if (p->f1e == 2) {
+        } else if (p->bank_id == 5) {
+            if (p->seq_id == 2) {
                 clear = 0;
             }
-            if (p->f1e == 3) {
+            if (p->seq_id == 3) {
                 clear = 0;
             }
         }
         if (clear) {
-            p->f01 = 0;
-            p->f00 = 0;
-            p->f18 = 0;
+            p->sub_cmd_id = 0;
+            p->cmd_id = 0;
+            p->flags = 0;
         }
     } while (p != end);
 }
 
 void esp_kill_all(void) {
-    extern Unk38ff0 g_esp_work_pool_end[];
+    extern EspKillAllSlot g_esp_work_pool_end[];
 
-    Unk38ff0 *p;
-    Unk38ff0 *end = g_esp_work_pool_end;
+    EspKillAllSlot *p;
+    EspKillAllSlot *end = g_esp_work_pool_end;
 
     p = end - 96;
     do {
         p++;
-        p->f1 = 0;
-        p->f0 = 0;
-        p->f18 = 0;
+        p->sub_cmd_id = 0;
+        p->cmd_id = 0;
+        p->flags = 0;
     } while (p != end);
 }
 
 s32 esp_set_cmd_by_bank_id(u8 arg0, u8 arg1, s8 arg2, s32 arg3) {
-    extern S39020 g_esp_slot_pool[96];
+    extern EspSetCmdSlot g_esp_slot_pool[96];
 
     u32 i = 0;
 
     if (arg3 != 0) {
         do {
-            if (g_esp_slot_pool[i].f1c == arg0 && g_esp_slot_pool[i].f1e == arg1 && g_esp_slot_pool[i].f6c == arg3) {
-                g_esp_slot_pool[i].f00 = arg2;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1 && g_esp_slot_pool[i].src_mtx_addr == arg3) {
+                g_esp_slot_pool[i].cmd_id = arg2;
             }
             i++;
         } while (i < 96);
     } else {
         do {
-            if (g_esp_slot_pool[i].f1c == arg0 && g_esp_slot_pool[i].f1e == arg1) {
-                g_esp_slot_pool[i].f00 = arg2;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1) {
+                g_esp_slot_pool[i].cmd_id = arg2;
             }
             i++;
         } while (i < 96);
@@ -1365,30 +1365,30 @@ s32 esp_set_cmd_by_bank_id(u8 arg0, u8 arg1, s8 arg2, s32 arg3) {
 }
 
 s32 esp_set_slot_cmd(u16 arg0, s8 arg1) {
-    extern Unk390b8 g_esp_slot_pool[];
+    extern EspSlotCmdByte g_esp_slot_pool[];
 
-    g_esp_slot_pool[arg0].f0 = arg1;
+    g_esp_slot_pool[arg0].cmd_id = arg1;
     return 0;
 }
 
 s32 esp_set_scale_param_by_bank(u8 arg0, u8 arg1, s16 arg2, s8 arg3, s32 arg4) {
-    extern S390e0 g_esp_slot_pool[96];
+    extern EspSetScaleSlot g_esp_slot_pool[96];
 
     u32 i = 0;
 
     if (arg4 != 0) {
         do {
-            if (g_esp_slot_pool[i].f1c == arg0 && g_esp_slot_pool[i].f1e == arg1 && g_esp_slot_pool[i].f6c == arg4) {
-                g_esp_slot_pool[i].f04 = arg2;
-                g_esp_slot_pool[i].f0b = arg3;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1 && g_esp_slot_pool[i].src_mtx_addr == arg4) {
+                g_esp_slot_pool[i].scale_param = arg2;
+                g_esp_slot_pool[i].scale_flags = arg3;
             }
             i++;
         } while (i < 96);
     } else {
         do {
-            if (g_esp_slot_pool[i].f1c == arg0 && g_esp_slot_pool[i].f1e == arg1) {
-                g_esp_slot_pool[i].f04 = arg2;
-                g_esp_slot_pool[i].f0b = arg3;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1) {
+                g_esp_slot_pool[i].scale_param = arg2;
+                g_esp_slot_pool[i].scale_flags = arg3;
             }
             i++;
         } while (i < 96);
@@ -1397,22 +1397,22 @@ s32 esp_set_scale_param_by_bank(u8 arg0, u8 arg1, s16 arg2, s8 arg3, s32 arg4) {
 }
 
 s32 esp_set_size_param_by_bank(u8 arg0, u8 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    extern Obj7C g_esp_slot_pool[0x60];
+    extern EspSetSizeSlot g_esp_slot_pool[0x60];
 
     u32 i;
 
     if (arg4 != 0) {
         for (i = 0; i < 0x60U; i++) {
-            if (g_esp_slot_pool[i].f1C == arg0 && g_esp_slot_pool[i].f1E == arg1 && g_esp_slot_pool[i].f6C == arg4) {
-                g_esp_slot_pool[i].f6 = arg2;
-                g_esp_slot_pool[i].f12 = arg3;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1 && g_esp_slot_pool[i].src_mtx_addr == arg4) {
+                g_esp_slot_pool[i].size_param_a = arg2;
+                g_esp_slot_pool[i].size_param_b = arg3;
             }
         }
     } else {
         for (i = 0; i < 0x60U; i++) {
-            if (g_esp_slot_pool[i].f1C == arg0 && g_esp_slot_pool[i].f1E == arg1) {
-                g_esp_slot_pool[i].f6 = arg2;
-                g_esp_slot_pool[i].f12 = arg3;
+            if (g_esp_slot_pool[i].bank_id == arg0 && g_esp_slot_pool[i].seq_id == arg1) {
+                g_esp_slot_pool[i].size_param_a = arg2;
+                g_esp_slot_pool[i].size_param_b = arg3;
             }
         }
     }
@@ -1420,39 +1420,39 @@ s32 esp_set_size_param_by_bank(u8 arg0, u8 arg1, s16 arg2, s16 arg3, s32 arg4) {
 }
 
 void esp_update_all(void) {
-    extern G800c76b0 g_game_state;
-    extern Obj7C_u14 *g_esp_cur_slot;
-    extern Obj7C_u14 g_esp_slot_pool[96];
+    extern EspUpdateGameState g_game_state;
+    extern EspUpdateSlot *g_esp_cur_slot;
+    extern EspUpdateSlot g_esp_slot_pool[96];
 
-    Obj7C_u14 *start = g_esp_slot_pool;
-    Obj7C_u14 *end = start + 96;
+    EspUpdateSlot *start = g_esp_slot_pool;
+    EspUpdateSlot *end = start + 96;
 
-    if (g_game_state.f19A60 & 0x10000000) {
+    if (g_game_state.stop_flg & 0x10000000) {
         g_esp_cur_slot = start;
         do {
-            u8 t = g_esp_cur_slot->f1C;
+            u8 t = g_esp_cur_slot->bank_id;
             if (t == 0x1A || t == 0x1C || t == 0x28 || t == 0x15 || t == 0x16) {
-                Obj7C_u14 *p = g_esp_cur_slot;
-                if (p->f18 & 0x8000) {
-                    if (p->f1A != 0 && g_esp_slot_pool[p->f1A].f18 == 0) {
-                        p->f01 = 0;
-                        p->f00 = 0;
-                        p->f18 = 0;
+                EspUpdateSlot *p = g_esp_cur_slot;
+                if (p->flags & 0x8000) {
+                    if (p->parent_idx != 0 && g_esp_slot_pool[p->parent_idx].flags == 0) {
+                        p->sub_cmd_id = 0;
+                        p->cmd_id = 0;
+                        p->flags = 0;
                     }
-                    k_esp_cmd_dispatch_table[g_esp_cur_slot->f00]();
+                    k_esp_cmd_dispatch_table[g_esp_cur_slot->cmd_id]();
                 }
             }
         } while (++g_esp_cur_slot < end);
         g_esp_cur_slot = start;
         do {
-            u8 t = g_esp_cur_slot->f1C;
+            u8 t = g_esp_cur_slot->bank_id;
             if (t == 0x1A || t == 0x1C || t == 0x28 || t == 0x15 || t == 0x16) {
-                Obj7C_u14 *p = g_esp_cur_slot;
-                if (p->f18 & 0x4000) {
-                    p->f18 = 0xA003;
-                    k_esp_cmd_dispatch_table[p->f00]();
+                EspUpdateSlot *p = g_esp_cur_slot;
+                if (p->flags & 0x4000) {
+                    p->flags = 0xA003;
+                    k_esp_cmd_dispatch_table[p->cmd_id]();
                 }
-                if (g_esp_cur_slot->f18 & 0x8000) {
+                if (g_esp_cur_slot->flags & 0x8000) {
                     esp_step_active_slot(0);
                 }
             }
@@ -1460,24 +1460,24 @@ void esp_update_all(void) {
     } else {
         g_esp_cur_slot = start;
         do {
-            Obj7C_u14 *p = g_esp_cur_slot;
-            if (p->f18 & 0x8000) {
-                if (p->f1A != 0 && g_esp_slot_pool[p->f1A].f18 == 0) {
-                    p->f01 = 0;
-                    p->f00 = 0;
-                    p->f18 = 0;
+            EspUpdateSlot *p = g_esp_cur_slot;
+            if (p->flags & 0x8000) {
+                if (p->parent_idx != 0 && g_esp_slot_pool[p->parent_idx].flags == 0) {
+                    p->sub_cmd_id = 0;
+                    p->cmd_id = 0;
+                    p->flags = 0;
                 }
-                k_esp_cmd_dispatch_table[g_esp_cur_slot->f00]();
+                k_esp_cmd_dispatch_table[g_esp_cur_slot->cmd_id]();
             }
         } while (++g_esp_cur_slot < end);
         g_esp_cur_slot = start;
         do {
-            Obj7C_u14 *p = g_esp_cur_slot;
-            if (p->f18 & 0x4000) {
-                p->f18 = 0xA003;
-                k_esp_cmd_dispatch_table[p->f00]();
+            EspUpdateSlot *p = g_esp_cur_slot;
+            if (p->flags & 0x4000) {
+                p->flags = 0xA003;
+                k_esp_cmd_dispatch_table[p->cmd_id]();
             }
-            if (g_esp_cur_slot->f18 & 0x8000) {
+            if (g_esp_cur_slot->flags & 0x8000) {
                 esp_step_active_slot(0);
             }
         } while (++g_esp_cur_slot < end);
@@ -1485,81 +1485,81 @@ void esp_update_all(void) {
 }
 
 void esp_step_active_slot(s32 arg0) {
-    extern S_800ebb94 *g_esp_cur_slot;
+    extern EspStepSlot *g_esp_cur_slot;
 
-    S_800ebb94 *e;
-    Entry8 *p;
+    EspStepSlot *e;
+    EspAnimFrame *p;
 
     if (arg0 != 0) {
-        k_esp_cmd_dispatch_table[g_esp_cur_slot->f0]();
+        k_esp_cmd_dispatch_table[g_esp_cur_slot->cmd_id]();
     }
-    if ((g_esp_cur_slot->f1C & 0xFF00FF00) == 0x04001D00) {
+    if ((g_esp_cur_slot->bank_id_word & 0xFF00FF00) == 0x04001D00) {
         esp_emit_dynamic_light(255, 255, 200);
     }
     esp_update_world_pos();
-    k_esp_cmd_dispatch_table[g_esp_cur_slot->f1]();
-    if (g_esp_cur_slot->f18.h & 2) {
-        g_esp_cur_slot->f24 += g_esp_cur_slot->fC;
-        g_esp_cur_slot->f26 += g_esp_cur_slot->fE;
-        g_esp_cur_slot->f28 += g_esp_cur_slot->f10;
-        g_esp_cur_slot->fC += (s8)g_esp_cur_slot->f8;
-        g_esp_cur_slot->fE += (s8)g_esp_cur_slot->f9;
-        g_esp_cur_slot->f10 += (s8)g_esp_cur_slot->fA;
+    k_esp_cmd_dispatch_table[g_esp_cur_slot->sub_cmd_id]();
+    if (g_esp_cur_slot->flags.h & 2) {
+        g_esp_cur_slot->local_pos_x += g_esp_cur_slot->vel_x;
+        g_esp_cur_slot->local_pos_y += g_esp_cur_slot->vel_y;
+        g_esp_cur_slot->local_pos_z += g_esp_cur_slot->vel_z;
+        g_esp_cur_slot->vel_x += (s8)g_esp_cur_slot->accel_x;
+        g_esp_cur_slot->vel_y += (s8)g_esp_cur_slot->accel_y;
+        g_esp_cur_slot->vel_z += (s8)g_esp_cur_slot->accel_z;
     }
-    if (g_esp_cur_slot->f18.h & 1) {
-        if (g_esp_cur_slot->f20 == 0) {
-            g_esp_cur_slot->f21 += g_esp_cur_slot->f18.b.lo & 1;
+    if (g_esp_cur_slot->flags.h & 1) {
+        if (g_esp_cur_slot->frame_timer == 0) {
+            g_esp_cur_slot->frame_idx += g_esp_cur_slot->flags.b.lo & 1;
             e = g_esp_cur_slot;
-            p = &e->f70[e->f21];
-            if (p->f2 == 0) {
-                if (p->f0 == 0) {
-                    e->f1 = 0;
-                    e->f0 = 0;
-                    e->f18.h = 0;
+            p = &e->anim_frames[e->frame_idx];
+            if (p->duration == 0) {
+                if (p->sprite_idx == 0) {
+                    e->sub_cmd_id = 0;
+                    e->cmd_id = 0;
+                    e->flags.h = 0;
                 }
-            } else if (p->f2 == 0xFF) {
-                e->f21 = p->f0;
-                p = g_esp_cur_slot->f70;
-                p += g_esp_cur_slot->f21;
+            } else if (p->duration == 0xFF) {
+                e->frame_idx = p->sprite_idx;
+                p = g_esp_cur_slot->anim_frames;
+                p += g_esp_cur_slot->frame_idx;
             }
-            g_esp_cur_slot->f20 = p->f2;
+            g_esp_cur_slot->frame_timer = p->duration;
         }
-        g_esp_cur_slot->f20--;
+        g_esp_cur_slot->frame_timer--;
     }
 }
 
 void esp_update_world_pos(void) {
-    extern S_800ebb94_u16 *g_esp_cur_slot;
+    extern EspWorldPosSlot *g_esp_cur_slot;
 
     MATRIX mtx;
     SVECTOR sv;
     VECTOR v;
 
-    if (g_esp_cur_slot->f18 & 0x800) {
-        g_esp_cur_slot->f4C = *g_esp_cur_slot->f6C;
+    if (g_esp_cur_slot->flags & 0x800) {
+        g_esp_cur_slot->world_mtx = *g_esp_cur_slot->src_mtx;
     }
     mtx = k_gte_identity_mtx;
-    g_esp_cur_slot->f3C.u.xy = g_esp_cur_slot->f34.u.xy;
-    g_esp_cur_slot->f3C.vz = g_esp_cur_slot->f34.vz;
-    if (g_esp_cur_slot->f18 & 0x400) {
-        gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->f24, &v);
-        sv.vx = v.vx + g_esp_cur_slot->f2C.vx;
-        sv.vy = v.vy + g_esp_cur_slot->f2C.vy;
-        sv.vz = v.vz + g_esp_cur_slot->f2C.vz;
-        gte_apply_matrix_asm(&g_esp_cur_slot->f4C, &sv, &v);
-        g_esp_cur_slot->f34.u.s.vx = g_esp_cur_slot->f4C.t[0] + v.vx;
-        g_esp_cur_slot->f34.u.s.vy = g_esp_cur_slot->f4C.t[1] + v.vy;
-        g_esp_cur_slot->f34.vz = g_esp_cur_slot->f4C.t[2] + v.vz;
+    g_esp_cur_slot->prev_world_pos.u.xy = g_esp_cur_slot->world_pos.u.xy;
+    g_esp_cur_slot->prev_world_pos.vz = g_esp_cur_slot->world_pos.vz;
+    if (g_esp_cur_slot->flags & 0x400) {
+        gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->local_pos, &v);
+        sv.vx = v.vx + g_esp_cur_slot->offset_pos.vx;
+        sv.vy = v.vy + g_esp_cur_slot->offset_pos.vy;
+        sv.vz = v.vz + g_esp_cur_slot->offset_pos.vz;
+        gte_apply_matrix_asm(&g_esp_cur_slot->world_mtx, &sv, &v);
+        g_esp_cur_slot->world_pos.u.s.vx = g_esp_cur_slot->world_mtx.t[0] + v.vx;
+        g_esp_cur_slot->world_pos.u.s.vy = g_esp_cur_slot->world_mtx.t[1] + v.vy;
+        g_esp_cur_slot->world_pos.vz = g_esp_cur_slot->world_mtx.t[2] + v.vz;
     } else {
-        gte_rot_matrix_y(g_esp_cur_slot->f22, &mtx);
-        gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->f24, &v);
-        g_esp_cur_slot->f34.u.s.vx = v.vx;
-        g_esp_cur_slot->f34.u.s.vy = v.vy;
-        g_esp_cur_slot->f34.vz = v.vz;
-        gte_apply_matrix_asm(&g_esp_cur_slot->f4C, &g_esp_cur_slot->f2C, &v);
-        g_esp_cur_slot->f34.u.s.vx += g_esp_cur_slot->f4C.t[0] + v.vx;
-        g_esp_cur_slot->f34.u.s.vy += g_esp_cur_slot->f4C.t[1] + v.vy;
-        g_esp_cur_slot->f34.vz += g_esp_cur_slot->f4C.t[2] + v.vz;
+        gte_rot_matrix_y(g_esp_cur_slot->rot_y, &mtx);
+        gte_apply_matrix_asm(&mtx, &g_esp_cur_slot->local_pos, &v);
+        g_esp_cur_slot->world_pos.u.s.vx = v.vx;
+        g_esp_cur_slot->world_pos.u.s.vy = v.vy;
+        g_esp_cur_slot->world_pos.vz = v.vz;
+        gte_apply_matrix_asm(&g_esp_cur_slot->world_mtx, &g_esp_cur_slot->offset_pos, &v);
+        g_esp_cur_slot->world_pos.u.s.vx += g_esp_cur_slot->world_mtx.t[0] + v.vx;
+        g_esp_cur_slot->world_pos.u.s.vy += g_esp_cur_slot->world_mtx.t[1] + v.vy;
+        g_esp_cur_slot->world_pos.vz += g_esp_cur_slot->world_mtx.t[2] + v.vz;
     }
 }
 

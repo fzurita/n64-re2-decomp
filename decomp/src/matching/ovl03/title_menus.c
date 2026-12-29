@@ -4,136 +4,136 @@
 
 typedef struct {
     u8 pad0[0x18258];
-    u32 f18258;
+    u32 pad_held;
     u8 pad1825C[2];
-    u16 f1825E;
+    u16 pad_repeat;
     u8 pad18260[8];
-    u32 f18268;
+    u32 pad_trg;
     u8 pad1826C[0x96F6];
-    u8 f21962;
+    u8 opt_flags;
 } GameState;
 typedef struct {
     u8 pad0[2];
-    u8 f02;
-    u8 f03;
+    u8 menu_mode;
+    u8 menu_step;
     u8 pad04[1];
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-    u8 f0B;
+    u8 confirm_flag;
+    u8 cursor_idx;
+    u8 pulse_val;
+    u8 pulse_dir;
+    u8 fade_step;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
     u8 pad0C[1];
-    u8 f0D;
+    u8 sub_choice;
 } Ovl03State;
 typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x258];
-        u32 f258;
+        u32 pad_held;
         u8 pad25C[2];
-        u16 f25E;
+        u16 pad_repeat;
         u8 pad260[8];
-        u32 f268;
+        u32 pad_trg;
         u8 pad26C[0x7D94];
     } s18000;
     struct {
         u8 pad0[0x1962];
-        u8 f1962;
+        u8 opt_flags;
     } s20000;
-} GameState_u1_2;
+} TitleViolenceGameView;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    s8 f02;
-    u8 f03;
-    u8 f04;
-    s8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-    u8 f0B;
-    u8 f0C;
-    s8 f0D;
-} Ovl03State_u1_2;
+    u8 main_state;
+    u8 extra_substate;
+    s8 menu_mode;
+    u8 menu_step;
+    u8 saved_stereo_mode;
+    s8 confirm_flag;
+    u8 cursor_idx;
+    u8 pulse_val;
+    u8 pulse_dir;
+    u8 fade_step;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
+    u8 reserved_c;
+    s8 sub_choice;
+} TitleViolenceWorkView;
 typedef struct {
-    s32 f00;
-    s32 f04;
+    s32 blood_mode_hi;
+    s32 blood_mode_lo;
     u8 pad08[0x18000 - 8];
     struct {
         u8 pad0[0x258];
-        u32 f258;
+        u32 pad_held;
         u8 pad25C[2];
-        u16 f25E;
+        u16 pad_repeat;
         u8 pad260[8];
-        u32 f268;
+        u32 pad_trg;
         u8 pad26C[0x19A3C - 0x1826C];
-        u32 f1A3C;
+        u32 sys_flags;
         u8 pad1A40[0x20000 - 0x19A40];
     } s18000;
     struct {
         u8 pad0[0x1962];
-        u8 f1962;
+        u8 opt_flags;
     } s20000;
-} GameState_u1;
+} TitleBloodGameView;
 typedef struct {
     u8 pad00[2];
-    s8 f02;
-    u8 f03;
+    s8 menu_mode;
+    u8 menu_step;
     u8 pad04;
-    s8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-    u8 f0B;
+    s8 confirm_flag;
+    u8 cursor_idx;
+    u8 pulse_val;
+    u8 pulse_dir;
+    u8 fade_step;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
     u8 pad0C;
-    u8 f0D;
-} Ovl03State_u1;
+    u8 sub_choice;
+} TitleBloodWorkView;
 typedef struct {
     u8 pad0[0x18258];
-    u32 f18258;
+    u32 pad_held;
     u8 pad1825C[2];
-    u16 f1825E;
+    u16 pad_repeat;
     u8 pad18260[8];
-    u32 f18268;
+    u32 pad_trg;
     u8 pad1826C[0x2CD];
-    u8 f18539;
+    u8 stereo_mode;
 } GState;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    s8 f02;
-    u8 f03;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
-    u8 f0B;
+    u8 main_state;
+    u8 extra_substate;
+    s8 menu_mode;
+    u8 menu_step;
+    u8 saved_stereo_mode;
+    u8 confirm_flag;
+    u8 cursor_idx;
+    u8 pulse_val;
+    u8 pulse_dir;
+    u8 fade_step;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
 } MenuState;
 typedef struct {
     s32 f0;
     s32 f4;
     u8 pad0[0x19A34];
-    s32 unk19A3C;
+    s32 sys_flags;
     u8 pad1[0x7F22];
-    u8 unk21962;
-} S_800c76b0;
+    u8 opt_flags;
+} TitleLoadGameView;
 typedef struct {
     u8 pad[0x19A3C];
-    u32 unk19A3C;
-} S_800c76b0_u4;
+    u32 sys_flags;
+} TitleOptionsGameView;
 typedef struct {
     u8 pad[0x19A3C];
-    u32 f19A3C;
-} S_800c76b0_u6;
+    u32 sys_flags;
+} TitleInitExtraGameView;
 typedef struct {
     u8 f0;
     s8 f1;
@@ -150,16 +150,16 @@ typedef struct {
     s8 fC;
     s8 fD;
     s16 fE;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s32 f18;
-} S_80160c1c;
+    s16 curtain_alpha;
+    s16 curtain_step;
+    s16 flash_alpha;
+    s16 logo_y_ofs;
+    s32 logo_drop_timer;
+} TitleInitExtraWorkView;
 typedef struct {
     u8 pad[0x1825E];
-    u16 f1825E;
-} S_800c76b0_u8;
+    u16 pad_repeat;
+} TitleExtraFadeGameView;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -168,54 +168,54 @@ typedef struct {
     u8 fA;
     u8 fB;
     u8 padC[4];
-    s16 f10;
-    s16 f12;
-} S_80160c1c_u8;
+    s16 curtain_alpha;
+    s16 curtain_step;
+} TitleExtraFadeWorkView;
 typedef struct {
-    u8 f00;
-    u8 f01;
+    u8 main_state;
+    u8 extra_substate;
     u8 pad02[0x4];
-    u8 f06;
-    u8 f07;
-    u8 f08;
+    u8 cursor_idx;
+    u8 pulse_val;
+    u8 pulse_dir;
     u8 pad09;
-    u8 f0A;
-    u8 f0B;
+    u8 fade_out_rgb;
+    u8 fade_in_rgb;
     u8 pad0C[0x4];
-    s16 f10;
-    s16 f12;
-} S_c1c;
+    s16 curtain_alpha;
+    s16 curtain_step;
+} TitleExtraLoopWorkView;
 typedef struct {
     u8 pad0[0x18258];
-    u32 f18258;
+    u32 pad_held;
     u8 pad1[0x2];
-    u16 f1825E;
+    u16 pad_repeat;
     u8 pad2[0x8];
-    u32 f18268;
+    u32 pad_trg;
     u8 pad3[0x19A3C - 0x1826C];
-    union { u32 w; struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b; } f19A3C;
+    union { u32 w; struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b; } sys_flags;
     u8 pad4[0x21962 - 0x19A40];
-    u8 f21962;
-} S_c76b0;
+    u8 opt_flags;
+} TitleExtraLoopGameView;
 typedef struct {
     u8 pad00[0x8];
-    s16 f08;
+    s16 rect_x;
     u8 pad0A[0x2];
-    s16 f0C;
+    s16 rect_w;
     u8 pad0E[0x2];
 } Rect16;
 typedef struct {
     u8 pad0[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad1[0x258 - 0x208];
-    u32 f258;
+    u32 pad_held;
     u8 pad2[0x2];
-    u16 f25E;
+    u16 pad_repeat;
     u8 pad3[0x8];
-    u32 f268;
+    u32 pad_trg;
     u8 pad4[0x1A3C - 0x26C];
-    u32 f1A3C;
-} S_df6b0;
+    u32 sys_flags;
+} TitleExtraSelectGameHiView;
 typedef struct {
     u16 f0;
     u16 f2;
@@ -232,121 +232,121 @@ typedef struct {
         struct {
             u8 b0, b1, b2, b3;
         } b;
-    } f00;
-    u16 f04;
-    u16 f06;
-    u8 f08;
-    u8 f09;
-    s16 f0A;
-    void *f0C;
-    u16 f10;
-    u16 f12;
+    } rgba;
+    u16 pos_x;
+    u16 pos_y;
+    u8 u0;
+    u8 v0;
+    s16 clut;
+    void *tex_info;
+    u16 width;
+    u16 height;
 } Sprite;
 typedef struct {
     u8 pad00[0x19A3C];
-    u32 f19A3C;
-} GState_u11;
+    u32 sys_flags;
+} TitleInitSprGameView;
 typedef struct {
     u8 pad00[0x7A0];
-    u16 f7A0;
-    u16 f7A2;
+    u16 extra_opt0_x;
+    u16 extra_opt0_y;
     u8 pad7A4[0x10];
-    u16 f7B4;
-    u16 f7B6;
-} Unk0c1c;
+    u16 extra_opt1_x;
+    u16 extra_opt1_y;
+} TitleInitSprWorkView;
 typedef struct {
     u8 pad00[2];
-    u16 f02;
+    u16 pos_y;
     u8 pad04[8];
-} ItemC;
+} TitleSpriteDefItem;
 typedef struct {
     u8 pad00[0x18];
-    ItemC items[16];
+    TitleSpriteDefItem items[16];
 } MenuTbl;
 typedef struct {
-    u8 f00;
-    u8 f01;
-    u8 f02;
+    u8 r;
+    u8 g;
+    u8 b;
     u8 pad03[3];
-    u16 f06;
+    u16 pos_y;
     u8 pad08[2];
-    s16 f0A;
+    s16 clut;
     u8 pad0C[8];
 } HalfSpr;
 typedef union {
     struct {
-        u8 f00;
-        u8 f01;
-        u8 f02;
+        u8 r;
+        u8 g;
+        u8 b;
         u8 pad03[3];
-        u16 f06;
+        u16 pos_y;
         u8 pad08[0x20];
     } s;
     HalfSpr half[2];
 } Spr40;
 typedef struct {
     u8 pad00[7];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08;
-    u8 f09;
-    u8 f0A;
+    u8 fade_step;
+    u8 fade_out_rgb;
     u8 pad0B[0x11];
     Spr40 spr[16];
 } Ovl03Dat;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x538 - 0x208];
-    u8 f538;
-} S_800df6b0;
+    u8 buf_idx;
+} TitleMainDrawGameHiView;
 typedef struct {
     u8 r, g, b, code;
-    u16 f04;
-    u16 f06;
-    u8 f08;
-    u8 f09;
+    u16 pos_x;
+    u16 pos_y;
+    u8 u0;
+    u8 v0;
     s16 clut;
-    void *f0C;
-    u16 f10;
-    u16 f12;
-} Sprite_u13;
+    void *tex_info;
+    u16 width;
+    u16 height;
+} TitleDiffSprite;
 typedef struct {
     u8 pad00[0x07];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[1];
-    u8 f0D;
+    u8 sub_choice;
     u8 pad0E[0x0E];
-    Sprite_u13 sprites[52][2];
+    TitleDiffSprite sprites[52][2];
 } Menu0C1C;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x330];
-    u8 f538;
+    u8 buf_idx;
 } OtStruct;
 typedef struct {
     u8 r;
     u8 g;
     u8 b;
     u8 pad03[7];
-    s16 f0A;
+    s16 clut;
     u8 pad0C[8];
-} Sprite_u14;
+} TitleCharSprite;
 typedef struct {
     u8 pad00[7];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[0x10];
-    Sprite_u14 items[52][2];
+    TitleCharSprite items[52][2];
 } Ovl03Data;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x330];
-    u8 f538;
+    u8 buf_idx;
 } Ovl03Global;
 typedef struct {
     u8 r;
@@ -361,18 +361,18 @@ typedef struct {
 } Sprite40;
 typedef struct {
     u8 pad00[0x7];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[0x3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[0x10];
     Sprite40 spr[32];
-} Ovl03Dat_u15;
+} TitleRandDrawWorkView;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x330];
-    u8 f538;
-} S_df6b0_u15;
+    u8 buf_idx;
+} TitleRandDrawGameHiView;
 typedef struct {
     u8 r, g, b;
     u8 pad03[7];
@@ -381,91 +381,91 @@ typedef struct {
 } Sprt28;
 typedef struct {
     u8 pad0[0xA];
-    s16 f0A;
+    s16 clut;
     u8 pad0C[8];
-} Sub14;
+} TitleViolenceSprHalf;
 typedef struct {
     u8 pad0[7];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[0x10];
-    Sub14 sub[40][2];
+    TitleViolenceSprHalf sub[40][2];
 } Ovl03Menu;
 typedef struct {
     u8 pad0[0x204];
-    void *f204;
+    void *ot_cur;
     u8 pad208[0x330];
-    u8 f538;
-} GlobalDF6B0;
+    u8 buf_idx;
+} TitleViolenceGameHiView;
 typedef struct {
     u8 pad0[0x1962];
-    u8 f1962;
-} GlobalE76B0;
+    u8 opt_flags;
+} TitleViolenceSaveHiView;
 typedef struct {
     u8 r, g, b, code;
-    u16 f04;
-    u16 f06;
-    u8 f08;
-    u8 f09;
+    u16 pos_x;
+    u16 pos_y;
+    u8 u0;
+    u8 v0;
     s16 clut;
-    void *f0C;
-    u16 f10;
-    u16 f12;
-} Sprite_u17;
+    void *tex_info;
+    u16 width;
+    u16 height;
+} TitleBloodSprite;
 typedef struct {
     u8 pad00[0x07];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[0x10];
-    Sprite_u17 sprites[52][2];
-} Menu0C1C_u17;
+    TitleBloodSprite sprites[52][2];
+} TitleBloodDrawWorkView;
 typedef struct {
     u8 pad00[0x18204];
-    s32 f18204;
+    s32 ot_cur;
     u8 pad18208[0x975A];
-    u8 f21962;
-} GState_u17;
+    u8 opt_flags;
+} TitleBloodDrawGameView;
 typedef struct {
     u8 pad00[0x0A];
     s16 clut;
     u8 pad0C[0x08];
-} Sub20;
+} TitleOptToggleSprHalf;
 typedef union {
     struct {
         u8 r, g, b, code;
         u8 pad04[0x24];
     } c;
-    Sub20 sub[2];
+    TitleOptToggleSprHalf sub[2];
 } Poly28;
 typedef struct {
     u8 pad00[0x07];
-    u8 f07;
+    u8 pulse_val;
     u8 pad08[3];
-    u8 f0B;
+    u8 fade_in_rgb;
     u8 pad0C[0x10];
     Poly28 polys[0x26];
-} Menu0C1C_u18;
+} TitleOptToggleWorkView;
 typedef struct {
     u8 pad00[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x330];
-    u8 f538;
-    u8 f539;
-} OtStruct_u18;
+    u8 buf_idx;
+    u8 stereo_mode;
+} TitleOptToggleGameHiView;
 typedef struct {
     u8 pad0[0x204];
-    s32 f204;
+    s32 ot_cur;
     u8 pad208[0x330];
-    u8 f538;
-} S_df6b0_u19;
+    u8 buf_idx;
+} TitleExtraDrawGameHiView;
 typedef struct {
     u8 r;
     u8 g;
     u8 b;
     u8 pad03[7];
-    s16 f0A;
+    s16 clut;
     u8 pad0C[8];
 } Poly20;
 typedef struct {
@@ -473,14 +473,14 @@ typedef struct {
 } PolyPair;
 typedef struct {
     u8 pad0[0x6];
-    u8 f06;
-    u8 f07;
+    u8 cursor_idx;
+    u8 pulse_val;
     u8 pad8[0x14];
     PolyPair items[64];
 } Ovl03Work;
-typedef struct { u8 pad[0x18204]; s32 f18204; } S_c76b0_u20;
-typedef struct { u8 pad[0x204]; s32 f204; } S_df6b0_u20;
-typedef struct { u8 pad0[0x1C]; s8 r; s8 g; s8 b; u8 pad1F[7]; s16 f26; } PolyItem;
+typedef struct { u8 pad[0x18204]; s32 ot_cur; } TitleBannerGameView;
+typedef struct { u8 pad[0x204]; s32 ot_cur; } TitleBannerGameHiView;
+typedef struct { u8 pad0[0x1C]; s8 r; s8 g; s8 b; u8 pad1F[7]; s16 depth; } PolyItem;
 typedef struct {
     u8 pad_00[0x1C];
     s8 r;
@@ -490,48 +490,48 @@ typedef struct {
     s16 depth;
     s32 *tex_info;
 } TitleBannerSlot;
-typedef struct { u8 pad0[0x6E0]; PolyItem items[5]; s32 *f7A8; } S_160c1c;
+typedef struct { u8 pad0[0x6E0]; PolyItem items[5]; s32 *banner_tex_info; } TitleBannerWorkView;
 typedef struct {
     u8 pad0[0x1C];
-    u8 f1C;
-    u8 f1D;
-    u8 f1E;
+    u8 r;
+    u8 g;
+    u8 b;
     u8 pad1F[9];
-} Entry03;
+} TitlePromptWorkSlot;
 typedef struct {
     u8 pad0[0x204];
-    s32 unk204;
-} S_800df6b0_u21;
+    s32 ot_cur;
+} TitlePromptGameHiView;
 typedef struct {
     u8 pad[0x18204];
-    s32 f18204;
-} S_800c76b0_u22;
+    s32 ot_cur;
+} TitleBackdropGameView;
 typedef struct {
     u8 pad00[0x18204];
-    s32 f18204;
-} GState_u23;
+    s32 ot_cur;
+} TitleLogoGameView;
 typedef struct {
     u8 pad00[0x14];
-    s16 f14;
-    s16 f16;
-    s32 f18;
+    s16 flash_alpha;
+    s16 logo_y_ofs;
+    s32 logo_drop_timer;
     u8 pad1C[0x7A8];
-    u8 f7C4[6];
-    s16 f7CA;
+    u8 logo_spr0[6];
+    s16 logo_spr0_y;
     u8 pad7CC[0x20];
-    u8 f7EC[6];
-    s16 f7F2;
+    u8 logo_spr1[6];
+    s16 logo_spr1_y;
     u8 pad7F4[0x20];
-    u8 f814[6];
-    s16 f81A;
-} Ovl03Dat_u23;
+    u8 logo_spr2[6];
+    s16 logo_spr2_y;
+} TitleLogoWorkView;
 typedef struct {
     u8 pad[0x18204];
-    s32 f18204;
-} S_c76b0_u24;
-typedef struct { u8 pad[0x18204]; s32 f18204; } S_800c76b0_u25;
-typedef struct { u8 pad0[4]; u8 r, g, b; u8 pad7[0x1D]; u8 r2, g2, b2; u8 pad27; } S_80160888;
-typedef struct { u8 pad0[0x14]; s16 f14; } S_80160c1c_u25;
+    s32 ot_cur;
+} TitleSubtitleGameView;
+typedef struct { u8 pad[0x18204]; s32 ot_cur; } TitleFlashGameView;
+typedef struct { u8 pad0[4]; u8 r, g, b; u8 pad7[0x1D]; u8 r2, g2, b2; u8 pad27; } TitleFlashOverlayPoly;
+typedef struct { u8 pad0[0x14]; s16 flash_alpha; } TitleFlashWorkView;
 
 extern u32 g_lcg_rng_seed;
 extern s32 g_title_rand_menu_closing;
@@ -553,13 +553,13 @@ extern Entry k_title_sprite_defs[];
 extern s32 g_title_menu_tex_info;
 extern u16 k_title_char_menu_spr_offsets[3];
 extern u16 k_title_rand_menu_spr_offsets[];
-extern GlobalE76B0 g_game_state_save_hi;
+extern TitleViolenceSaveHiView g_game_state_save_hi;
 extern u16 k_title_violence_spr_offsets[];
-extern Sprite_u17 k_title_blood_menu_sprite_init;
+extern TitleBloodSprite k_title_blood_menu_sprite_init;
 extern u16 k_title_blood_spr_offsets[4];
 extern s32 g_title_backdrop_ui_sprite;
 extern s32 g_title_subtitle_sprite;
-extern S_80160888 g_title_flash_overlay_poly;
+extern TitleFlashOverlayPoly g_title_flash_overlay_poly;
 
 extern u32 osGetCount(void);
 extern void bgm_ctrl_set_stereo_mode(s32);
@@ -592,68 +592,68 @@ void title_menu_randomizer(void) {
     extern GameState g_game_state;
     extern Ovl03State g_title_work;
 
-    switch (g_title_work.f03) {
+    switch (g_title_work.menu_step) {
     case 0:
         g_title_char_menu_cursor = 0;
-        g_title_work.f0A = 0x80;
-        g_title_work.f08 = 2;
-        g_title_work.f09 = 0;
-        g_title_work.f0B = 0;
-        g_title_work.f07 = 0;
+        g_title_work.fade_out_rgb = 0x80;
+        g_title_work.pulse_dir = 2;
+        g_title_work.fade_step = 0;
+        g_title_work.fade_in_rgb = 0;
+        g_title_work.pulse_val = 0;
         g_title_rand_menu_closing = 0;
-        g_title_work.f03 = 1;
+        g_title_work.menu_step = 1;
     case 1:
-        g_title_work.f0A -= 0x10;
-        g_title_work.f09++;
-        g_title_work.f0B += 0x10;
-        if (g_title_work.f09 == 8) {
-            g_title_work.f0A = 0;
-            g_title_work.f0B = 0x80;
-            g_title_work.f03++;
+        g_title_work.fade_out_rgb -= 0x10;
+        g_title_work.fade_step++;
+        g_title_work.fade_in_rgb += 0x10;
+        if (g_title_work.fade_step == 8) {
+            g_title_work.fade_out_rgb = 0;
+            g_title_work.fade_in_rgb = 0x80;
+            g_title_work.menu_step++;
         }
         break;
     case 2:
-        if (g_game_state.f1825E & 0x4000) {
-            if (g_title_work.f06 == 0) {
-                g_title_work.f06++;
+        if (g_game_state.pad_repeat & 0x4000) {
+            if (g_title_work.cursor_idx == 0) {
+                g_title_work.cursor_idx++;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_game_state.f1825E & 0x1000) {
-            if (g_title_work.f06 != 0) {
-                g_title_work.f06--;
+        if (g_game_state.pad_repeat & 0x1000) {
+            if (g_title_work.cursor_idx != 0) {
+                g_title_work.cursor_idx--;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_title_work.f06 == 0) {
-            if ((g_game_state.f1825E & 0x8000) && g_title_char_menu_cursor != 0) {
+        if (g_title_work.cursor_idx == 0) {
+            if ((g_game_state.pad_repeat & 0x8000) && g_title_char_menu_cursor != 0) {
                 g_title_char_menu_cursor--;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
-            if (g_game_state.f1825E & 0x2000) {
+            if (g_game_state.pad_repeat & 0x2000) {
                 if (g_title_char_menu_cursor == 0) {
                     g_title_char_menu_cursor = 1;
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
         }
-        g_title_work.f07 += g_title_work.f08;
-        if (g_title_work.f07 == 0 || g_title_work.f07 >= 0x31) {
-            g_title_work.f08 *= -1;
+        g_title_work.pulse_val += g_title_work.pulse_dir;
+        if (g_title_work.pulse_val == 0 || g_title_work.pulse_val >= 0x31) {
+            g_title_work.pulse_dir *= -1;
         }
-        if (g_game_state.f18268 & 0x2000) {
+        if (g_game_state.pad_trg & 0x2000) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            g_title_work.f03 = 3;
+            g_title_work.menu_step = 3;
         }
-        if ((g_game_state.f18268 & 0x1000) || (g_game_state.f18258 & 0x800)) {
-            if (g_title_work.f06 == 1) {
+        if ((g_game_state.pad_trg & 0x1000) || (g_game_state.pad_held & 0x800)) {
+            if (g_title_work.cursor_idx == 1) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                g_title_work.f03 = 3;
-                g_title_work.f0D = 0;
+                g_title_work.menu_step = 3;
+                g_title_work.sub_choice = 0;
             } else {
-                g_title_work.f05 = 1;
-                g_title_work.f02 = 4;
-                g_game_state.f21962 &= 0xF;
+                g_title_work.confirm_flag = 1;
+                g_title_work.menu_mode = 4;
+                g_game_state.opt_flags &= 0xF;
                 if (g_title_char_menu_cursor & 1) {
                     f32 v, av, frac;
                     s32 rnd = osGetCount() * 0x41C64E6D + 0x3039;
@@ -678,7 +678,7 @@ void title_menu_randomizer(void) {
                         v = (f32)(v - (1.0 - frac));
                     }
                     n = (s32)v;
-                    g_game_state.f21962 |= n << 4;
+                    g_game_state.opt_flags |= n << 4;
                 }
                 sndmgr_queue_sfx_3d(0x04060000, 0);
             }
@@ -686,206 +686,206 @@ void title_menu_randomizer(void) {
         break;
     case 3:
         g_title_rand_menu_closing = 1;
-        g_title_work.f07 = 0;
-        g_title_work.f0A += 0x10;
-        g_title_work.f0B -= 0x10;
-        g_title_work.f09--;
-        if (g_title_work.f09 == 0) {
-            g_title_work.f0A = 0x80;
-            g_title_work.f0B = 0;
-            g_title_work.f06 = 1;
-            g_title_work.f02 = 0;
-            g_title_work.f03 = 0;
+        g_title_work.pulse_val = 0;
+        g_title_work.fade_out_rgb += 0x10;
+        g_title_work.fade_in_rgb -= 0x10;
+        g_title_work.fade_step--;
+        if (g_title_work.fade_step == 0) {
+            g_title_work.fade_out_rgb = 0x80;
+            g_title_work.fade_in_rgb = 0;
+            g_title_work.cursor_idx = 1;
+            g_title_work.menu_mode = 0;
+            g_title_work.menu_step = 0;
         }
         break;
     }
-    title_draw_randomizer_menu(g_title_work.f06);
+    title_draw_randomizer_menu(g_title_work.cursor_idx);
     title_draw_main_menu(1, 1, 0x1B, g_title_rand_menu_closing);
 }
 
 void title_menu_violence(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
-    extern GameState_u1_2 g_game_state;
-    extern Ovl03State_u1_2 g_title_work;
+    extern TitleViolenceGameView g_game_state;
+    extern TitleViolenceWorkView g_title_work;
 
-    switch (g_title_work.f03) {
+    switch (g_title_work.menu_step) {
     case 0:
-        g_title_work.f0A = 0x80;
-        g_title_work.f08 = 2;
-        g_title_work.f09 = 0;
-        g_title_work.f0B = 0;
-        g_title_work.f07 = 0;
+        g_title_work.fade_out_rgb = 0x80;
+        g_title_work.pulse_dir = 2;
+        g_title_work.fade_step = 0;
+        g_title_work.fade_in_rgb = 0;
+        g_title_work.pulse_val = 0;
         g_title_violence_menu_closing = 0;
-        g_title_work.f03 = 1;
-        g_game_state.s20000.f1962 &= ~0xC;
+        g_title_work.menu_step = 1;
+        g_game_state.s20000.opt_flags &= ~0xC;
     case 1:
-        g_title_work.f0A -= 0x10;
-        g_title_work.f09++;
-        g_title_work.f0B += 0x10;
-        if (g_title_work.f09 == 8) {
-            g_title_work.f0A = 0;
-            g_title_work.f0B = 0x80;
-            g_title_work.f03++;
+        g_title_work.fade_out_rgb -= 0x10;
+        g_title_work.fade_step++;
+        g_title_work.fade_in_rgb += 0x10;
+        if (g_title_work.fade_step == 8) {
+            g_title_work.fade_out_rgb = 0;
+            g_title_work.fade_in_rgb = 0x80;
+            g_title_work.menu_step++;
         }
         break;
     case 2:
-        if (g_game_state.s18000.f25E & 0x4000) {
-            if (g_title_work.f06 == 0) {
-                g_title_work.f06++;
+        if (g_game_state.s18000.pad_repeat & 0x4000) {
+            if (g_title_work.cursor_idx == 0) {
+                g_title_work.cursor_idx++;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_game_state.s18000.f25E & 0x1000) {
-            if (g_title_work.f06 != 0) {
-                g_title_work.f06--;
+        if (g_game_state.s18000.pad_repeat & 0x1000) {
+            if (g_title_work.cursor_idx != 0) {
+                g_title_work.cursor_idx--;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_title_work.f06 == 0) {
-            if ((g_game_state.s18000.f25E & 0x8000) && ((g_game_state.s20000.f1962 & 0xC) != 0)) {
-                g_game_state.s20000.f1962 = (g_game_state.s20000.f1962 & ~0xC) | ((g_game_state.s20000.f1962 & 0xC) - 4);
+        if (g_title_work.cursor_idx == 0) {
+            if ((g_game_state.s18000.pad_repeat & 0x8000) && ((g_game_state.s20000.opt_flags & 0xC) != 0)) {
+                g_game_state.s20000.opt_flags = (g_game_state.s20000.opt_flags & ~0xC) | ((g_game_state.s20000.opt_flags & 0xC) - 4);
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
-            if ((g_game_state.s18000.f25E & 0x2000) && (((u32)(g_game_state.s20000.f1962 & 0xC) >> 2) < 2U)) {
-                g_game_state.s20000.f1962 = (g_game_state.s20000.f1962 & ~0xC) | ((((u32)(g_game_state.s20000.f1962 & 0xC) >> 2) + 1) << 2);
+            if ((g_game_state.s18000.pad_repeat & 0x2000) && (((u32)(g_game_state.s20000.opt_flags & 0xC) >> 2) < 2U)) {
+                g_game_state.s20000.opt_flags = (g_game_state.s20000.opt_flags & ~0xC) | ((((u32)(g_game_state.s20000.opt_flags & 0xC) >> 2) + 1) << 2);
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        g_title_work.f07 += g_title_work.f08;
-        if ((u8)(g_title_work.f07 - 1) >= 0x30) {
-            g_title_work.f08 *= -1;
+        g_title_work.pulse_val += g_title_work.pulse_dir;
+        if ((u8)(g_title_work.pulse_val - 1) >= 0x30) {
+            g_title_work.pulse_dir *= -1;
         }
-        if (g_game_state.s18000.f268 & 0x2000) {
+        if (g_game_state.s18000.pad_trg & 0x2000) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            g_title_work.f03 = 3;
+            g_title_work.menu_step = 3;
         }
-        if ((g_game_state.s18000.f268 & 0x1000) || (g_game_state.s18000.f258 & 0x800)) {
-            if (g_title_work.f06 == 1) {
+        if ((g_game_state.s18000.pad_trg & 0x1000) || (g_game_state.s18000.pad_held & 0x800)) {
+            if (g_title_work.cursor_idx == 1) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                g_title_work.f03 = 3;
-                g_title_work.f0D = 0;
+                g_title_work.menu_step = 3;
+                g_title_work.sub_choice = 0;
             } else {
-                g_title_work.f05 = 1;
-                g_title_work.f02 = 5;
+                g_title_work.confirm_flag = 1;
+                g_title_work.menu_mode = 5;
                 sndmgr_queue_sfx_3d(0x04060000, 0);
             }
         }
         break;
     case 3:
         g_title_violence_menu_closing = 1;
-        g_title_work.f07 = 0;
-        g_title_work.f0A += 0x10;
-        g_title_work.f0B -= 0x10;
-        g_title_work.f09--;
-        if (g_title_work.f09 == 0) {
-            g_title_work.f0A = 0x80;
-            g_title_work.f0B = 0;
-            g_title_work.f06 = 1;
-            g_title_work.f02 = 0;
-            g_title_work.f03 = 0;
+        g_title_work.pulse_val = 0;
+        g_title_work.fade_out_rgb += 0x10;
+        g_title_work.fade_in_rgb -= 0x10;
+        g_title_work.fade_step--;
+        if (g_title_work.fade_step == 0) {
+            g_title_work.fade_out_rgb = 0x80;
+            g_title_work.fade_in_rgb = 0;
+            g_title_work.cursor_idx = 1;
+            g_title_work.menu_mode = 0;
+            g_title_work.menu_step = 0;
         }
         break;
     }
-    title_draw_violence_menu(g_title_work.f06);
+    title_draw_violence_menu(g_title_work.cursor_idx);
     title_draw_main_menu(1, 1, 0x1B, g_title_violence_menu_closing);
 }
 
 void title_menu_blood_color(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
-    extern GameState_u1 g_game_state;
-    extern Ovl03State_u1 g_title_work;
+    extern TitleBloodGameView g_game_state;
+    extern TitleBloodWorkView g_title_work;
 
-    switch (g_title_work.f03) {
+    switch (g_title_work.menu_step) {
     case 0:
-        g_title_work.f0A = 0x80;
-        g_title_work.f08 = 2;
-        g_title_work.f09 = 0;
-        g_title_work.f0B = 0;
-        g_title_work.f07 = 0;
+        g_title_work.fade_out_rgb = 0x80;
+        g_title_work.pulse_dir = 2;
+        g_title_work.fade_step = 0;
+        g_title_work.fade_in_rgb = 0;
+        g_title_work.pulse_val = 0;
         g_title_blood_menu_closing = 0;
-        g_title_work.f03 = 1;
-        g_game_state.s20000.f1962 &= 0xFC;
+        g_title_work.menu_step = 1;
+        g_game_state.s20000.opt_flags &= 0xFC;
         /* fallthrough */
     case 1:
-        g_title_work.f0A -= 0x10;
-        g_title_work.f09++;
-        g_title_work.f0B += 0x10;
-        if (g_title_work.f09 == 8) {
-            g_title_work.f0A = 0;
-            g_title_work.f0B = 0x80;
-            g_title_work.f03++;
+        g_title_work.fade_out_rgb -= 0x10;
+        g_title_work.fade_step++;
+        g_title_work.fade_in_rgb += 0x10;
+        if (g_title_work.fade_step == 8) {
+            g_title_work.fade_out_rgb = 0;
+            g_title_work.fade_in_rgb = 0x80;
+            g_title_work.menu_step++;
         }
         break;
     case 2:
-        if (g_game_state.s18000.f25E & 0x4000) {
-            if (g_title_work.f06 == 0) {
-                g_title_work.f06++;
+        if (g_game_state.s18000.pad_repeat & 0x4000) {
+            if (g_title_work.cursor_idx == 0) {
+                g_title_work.cursor_idx++;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_game_state.s18000.f25E & 0x1000) {
-            if (g_title_work.f06 != 0) {
-                g_title_work.f06--;
+        if (g_game_state.s18000.pad_repeat & 0x1000) {
+            if (g_title_work.cursor_idx != 0) {
+                g_title_work.cursor_idx--;
                 sndmgr_queue_sfx_3d(0x04040000, 0);
             }
         }
-        if (g_title_work.f06 == 0) {
-            if (g_game_state.s18000.f25E & 0x8000) {
-                s32 v = g_game_state.s20000.f1962 & 3;
+        if (g_title_work.cursor_idx == 0) {
+            if (g_game_state.s18000.pad_repeat & 0x8000) {
+                s32 v = g_game_state.s20000.opt_flags & 3;
                 if (v != 0) {
-                    g_game_state.s20000.f1962 = (g_game_state.s20000.f1962 & 0xFC) | (v - 1);
+                    g_game_state.s20000.opt_flags = (g_game_state.s20000.opt_flags & 0xFC) | (v - 1);
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
-            if (g_game_state.s18000.f25E & 0x2000) {
-                u32 v = g_game_state.s20000.f1962 & 3;
+            if (g_game_state.s18000.pad_repeat & 0x2000) {
+                u32 v = g_game_state.s20000.opt_flags & 3;
                 if (v < 2U) {
-                    g_game_state.s20000.f1962 = (g_game_state.s20000.f1962 & 0xFC) | (v + 1);
+                    g_game_state.s20000.opt_flags = (g_game_state.s20000.opt_flags & 0xFC) | (v + 1);
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
         }
-        g_title_work.f07 += g_title_work.f08;
-        if (g_title_work.f07 == 0 || g_title_work.f07 > 0x30) {
-            g_title_work.f08 *= -1;
+        g_title_work.pulse_val += g_title_work.pulse_dir;
+        if (g_title_work.pulse_val == 0 || g_title_work.pulse_val > 0x30) {
+            g_title_work.pulse_dir *= -1;
         }
-        if (g_game_state.s18000.f268 & 0x2000) {
+        if (g_game_state.s18000.pad_trg & 0x2000) {
             sndmgr_queue_sfx_3d(0x04050000, 0);
-            g_title_work.f03 = 3;
+            g_title_work.menu_step = 3;
         }
-        if ((g_game_state.s18000.f268 & 0x1000) || (g_game_state.s18000.f258 & 0x800)) {
-            if (g_title_work.f06 == 1) {
+        if ((g_game_state.s18000.pad_trg & 0x1000) || (g_game_state.s18000.pad_held & 0x800)) {
+            if (g_title_work.cursor_idx == 1) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                g_title_work.f03 = 3;
-                g_title_work.f0D = 0;
+                g_title_work.menu_step = 3;
+                g_title_work.sub_choice = 0;
             } else {
-                g_game_state.s18000.f1A3C |= 0x20000;
-                if (g_title_work.f0D == 1) {
-                    g_game_state.s18000.f1A3C |= 0x20;
+                g_game_state.s18000.sys_flags |= 0x20000;
+                if (g_title_work.sub_choice == 1) {
+                    g_game_state.s18000.sys_flags |= 0x20;
                 }
-                g_title_work.f05 = 1;
-                g_title_work.f02 = 6;
-                g_game_state.f00 = k_title_blood_mode_hi_tbl[g_game_state.s20000.f1962 & 3];
-                g_game_state.f04 = k_title_blood_mode_lo_tbl[g_game_state.s20000.f1962 & 3];
+                g_title_work.confirm_flag = 1;
+                g_title_work.menu_mode = 6;
+                g_game_state.blood_mode_hi = k_title_blood_mode_hi_tbl[g_game_state.s20000.opt_flags & 3];
+                g_game_state.blood_mode_lo = k_title_blood_mode_lo_tbl[g_game_state.s20000.opt_flags & 3];
             }
         }
         break;
     case 3:
         g_title_blood_menu_closing = 1;
-        g_title_work.f07 = 0;
-        g_title_work.f0A += 0x10;
-        g_title_work.f0B -= 0x10;
-        g_title_work.f09--;
-        if (g_title_work.f09 == 0) {
-            g_title_work.f0A = 0x80;
-            g_title_work.f0B = 0;
-            g_title_work.f06 = 1;
-            g_title_work.f02 = 0;
-            g_title_work.f03 = 0;
+        g_title_work.pulse_val = 0;
+        g_title_work.fade_out_rgb += 0x10;
+        g_title_work.fade_in_rgb -= 0x10;
+        g_title_work.fade_step--;
+        if (g_title_work.fade_step == 0) {
+            g_title_work.fade_out_rgb = 0x80;
+            g_title_work.fade_in_rgb = 0;
+            g_title_work.cursor_idx = 1;
+            g_title_work.menu_mode = 0;
+            g_title_work.menu_step = 0;
         }
         break;
     }
-    title_draw_blood_color_menu(g_title_work.f06);
+    title_draw_blood_color_menu(g_title_work.cursor_idx);
     title_draw_main_menu(1, 1, 0x1B, g_title_blood_menu_closing);
 }
 
@@ -894,112 +894,112 @@ void title_menu_option_toggle(void) {
     extern GState g_game_state;
     extern MenuState g_title_work;
 
-    switch (g_title_work.f03) {
+    switch (g_title_work.menu_step) {
         case 0:
-            g_title_work.f0A = 0x80;
-            g_title_work.f08 = 2;
-            g_title_work.f09 = 0;
-            g_title_work.f0B = 0;
-            g_title_work.f07 = 0;
+            g_title_work.fade_out_rgb = 0x80;
+            g_title_work.pulse_dir = 2;
+            g_title_work.fade_step = 0;
+            g_title_work.fade_in_rgb = 0;
+            g_title_work.pulse_val = 0;
             g_title_opt_toggle_closing = 0;
-            g_title_work.f03 = 1;
+            g_title_work.menu_step = 1;
         case 1:
-            g_title_work.f0A -= 0x10;
-            g_title_work.f09++;
-            g_title_work.f0B += 0x10;
-            if (g_title_work.f09 == 8) {
-                g_title_work.f0A = 0;
-                g_title_work.f0B = 0x80;
-                g_title_work.f03++;
+            g_title_work.fade_out_rgb -= 0x10;
+            g_title_work.fade_step++;
+            g_title_work.fade_in_rgb += 0x10;
+            if (g_title_work.fade_step == 8) {
+                g_title_work.fade_out_rgb = 0;
+                g_title_work.fade_in_rgb = 0x80;
+                g_title_work.menu_step++;
             }
             break;
         case 2:
-            if (g_game_state.f1825E & 0x4000) {
-                if (g_title_work.f06 == 0) {
-                    g_title_work.f06++;
+            if (g_game_state.pad_repeat & 0x4000) {
+                if (g_title_work.cursor_idx == 0) {
+                    g_title_work.cursor_idx++;
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
-            if (g_game_state.f1825E & 0x1000) {
-                if (g_title_work.f06 != 0) {
-                    g_title_work.f06--;
+            if (g_game_state.pad_repeat & 0x1000) {
+                if (g_title_work.cursor_idx != 0) {
+                    g_title_work.cursor_idx--;
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                 }
             }
-            if (g_title_work.f06 == 0) {
-                if (g_game_state.f1825E & 0x8000) {
-                    if (g_game_state.f18539 != 0) {
-                        g_game_state.f18539 = 0;
+            if (g_title_work.cursor_idx == 0) {
+                if (g_game_state.pad_repeat & 0x8000) {
+                    if (g_game_state.stereo_mode != 0) {
+                        g_game_state.stereo_mode = 0;
                         sndmgr_queue_sfx_3d(0x04040000, 0);
                     }
                 }
-                if (g_game_state.f1825E & 0x2000) {
-                    if (g_game_state.f18539 == 0) {
-                        g_game_state.f18539 = 1;
+                if (g_game_state.pad_repeat & 0x2000) {
+                    if (g_game_state.stereo_mode == 0) {
+                        g_game_state.stereo_mode = 1;
                         sndmgr_queue_sfx_3d(0x04040000, 0);
                     }
                 }
             }
-            g_title_work.f07 += g_title_work.f08;
-            if ((u8)(g_title_work.f07 - 1) >= 48) {
-                g_title_work.f08 *= -1;
+            g_title_work.pulse_val += g_title_work.pulse_dir;
+            if ((u8)(g_title_work.pulse_val - 1) >= 48) {
+                g_title_work.pulse_dir *= -1;
             }
-            if (g_game_state.f18268 & 0x2000) {
+            if (g_game_state.pad_trg & 0x2000) {
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                g_title_work.f03 = 3;
-                g_game_state.f18539 = g_title_work.f04;
+                g_title_work.menu_step = 3;
+                g_game_state.stereo_mode = g_title_work.saved_stereo_mode;
             }
-            if ((g_game_state.f18268 & 0x1000) || (g_game_state.f18258 & 0x800)) {
-                bgm_ctrl_set_stereo_mode(g_game_state.f18539);
-                if (g_title_work.f06 == 0) {
+            if ((g_game_state.pad_trg & 0x1000) || (g_game_state.pad_held & 0x800)) {
+                bgm_ctrl_set_stereo_mode(g_game_state.stereo_mode);
+                if (g_title_work.cursor_idx == 0) {
                     sndmgr_queue_sfx_3d(0x04060000, 0);
                 } else {
                     sndmgr_queue_sfx_3d(0x04050000, 0);
                 }
-                g_title_work.f03 = 3;
+                g_title_work.menu_step = 3;
             }
             break;
         case 3:
-            g_title_work.f07 = 0;
+            g_title_work.pulse_val = 0;
             g_title_opt_toggle_closing = 1;
-            g_title_work.f0A += 0x10;
-            g_title_work.f0B -= 0x10;
-            g_title_work.f09--;
-            if (g_title_work.f09 == 0) {
-                g_title_work.f0A = 0x80;
-                g_title_work.f0B = 0;
-                g_title_work.f06 = 2;
-                g_title_work.f02 = 0;
-                g_title_work.f03 = 0;
+            g_title_work.fade_out_rgb += 0x10;
+            g_title_work.fade_in_rgb -= 0x10;
+            g_title_work.fade_step--;
+            if (g_title_work.fade_step == 0) {
+                g_title_work.fade_out_rgb = 0x80;
+                g_title_work.fade_in_rgb = 0;
+                g_title_work.cursor_idx = 2;
+                g_title_work.menu_mode = 0;
+                g_title_work.menu_step = 0;
             }
             break;
     }
-    title_draw_option_toggle_menu(g_title_work.f06);
+    title_draw_option_toggle_menu(g_title_work.cursor_idx);
     title_draw_main_menu(2, 2, 0x2F, g_title_opt_toggle_closing);
 }
 
 void title_substate_load_game(void) {
     extern s32 task_sleep();
     extern s32 title_load_main_graphics();
-    extern S_800c76b0 g_game_state;
+    extern TitleLoadGameView g_game_state;
     extern u8 g_title_work;
 
     s32 temp_v1;
     s32 temp_v1_2;
     s32 *tbl;
 
-    g_game_state.unk19A3C |= 0x400;
+    g_game_state.sys_flags |= 0x400;
     g_screen_fade_ctrl[0xCB] = 0;
     mode_ovl_load_and_spawn(1, 2);
     task_sleep(1);
     g_screen_fade_ctrl[0xCB] = 1;
     tbl = k_title_blood_mode_hi_tbl;
-    temp_v1 = g_game_state.unk21962 & 3;
+    temp_v1 = g_game_state.opt_flags & 3;
     g_game_state.f0 = tbl[temp_v1];
     g_game_state.f4 = k_title_blood_mode_lo_tbl[temp_v1];
-    temp_v1_2 = g_game_state.unk19A3C;
+    temp_v1_2 = g_game_state.sys_flags;
     if (temp_v1_2 & 0x400) {
-        g_game_state.unk19A3C = temp_v1_2 & ~0x400;
+        g_game_state.sys_flags = temp_v1_2 & ~0x400;
         if (temp_v1_2 & 8) {
             g_title_work = 3;
         } else {
@@ -1007,7 +1007,7 @@ void title_substate_load_game(void) {
             g_title_work = 1;
         }
     } else {
-        g_game_state.unk19A3C = temp_v1_2 & 0xFFFDFFFF;
+        g_game_state.sys_flags = temp_v1_2 & 0xFFFDFFFF;
         g_title_substate = 3;
     }
 }
@@ -1015,14 +1015,14 @@ void title_substate_load_game(void) {
 void title_substate_options(void) {
     extern s32 task_sleep();
     extern s32 title_load_main_graphics();
-    extern S_800c76b0_u4 g_game_state;
+    extern TitleOptionsGameView g_game_state;
     extern u8 g_title_work;
 
-    g_game_state.unk19A3C |= 0x08000000;
+    g_game_state.sys_flags |= 0x08000000;
     mode_ovl_load_and_spawn(1, 4);
     task_sleep(1);
     g_pause_disable_flag = 1;
-    g_game_state.unk19A3C &= 0xF7FFFFFF;
+    g_game_state.sys_flags &= 0xF7FFFFFF;
     title_load_main_graphics();
     g_title_work = 1;
 }
@@ -1032,11 +1032,11 @@ void title_substate_noop(void) {
 }
 
 void title_state_init_extra(void) {
-    extern S_800c76b0_u6 g_game_state;
-    extern S_80160c1c g_title_work;
+    extern TitleInitExtraGameView g_game_state;
+    extern TitleInitExtraWorkView g_title_work;
 
     g_screen_overlay_mode = 0;
-    if (g_game_state.f19A3C & 1) {
+    if (g_game_state.sys_flags & 1) {
         bgm_ctrl_load_player_se_bank(19, 0);
         prim_load_rom_tex(g_title_tex_heap_cursor, &g_title_extra_tex_info, 0x14CD, 1);
     } else {
@@ -1047,7 +1047,7 @@ void title_state_init_extra(void) {
     fade_start_channel(0x203, 0, 7, 0);
     fade_set_channel_rect(3, 0x7C00, 0, 0);
     main_queue_video_mode(0);
-    if (g_game_state.f19A3C & 1) {
+    if (g_game_state.sys_flags & 1) {
         main_queue_bg_image(0x14BC);
     } else {
         main_queue_bg_image(0x14BB);
@@ -1055,17 +1055,17 @@ void title_state_init_extra(void) {
     title_init_sprites();
     g_title_work.f8 = 2;
     g_title_work.f6 = 0;
-    g_title_work.f12 = 0;
-    g_title_work.f10 = 0;
+    g_title_work.curtain_step = 0;
+    g_title_work.curtain_alpha = 0;
     g_title_work.f7 = 0;
     g_title_work.f1 = 0;
     g_title_work.f2 = 0;
     g_title_work.f3 = 0;
     g_title_work.fA = 0;
     g_title_work.fB = 0;
-    g_title_work.f16 = 0xF0;
-    g_title_work.f14 = 0;
-    g_title_work.f18 = -1;
+    g_title_work.logo_y_ofs = 0xF0;
+    g_title_work.flash_alpha = 0;
+    g_title_work.logo_drop_timer = -1;
     g_title_work.f0++;
     fade_set_bg_clear_mode(0, 0);
     fade_stop_channel(0);
@@ -1077,8 +1077,8 @@ s32 title_state_run_extra(void) {
 
 void title_extra_fade_in(void) {
     extern void sndmgr_queue_sfx_3d(s32, s32);
-    extern S_800c76b0_u8 g_game_state;
-    extern S_80160c1c_u8 g_title_work;
+    extern TitleExtraFadeGameView g_game_state;
+    extern TitleExtraFadeWorkView g_title_work;
 
     fade_set_channel_rect(3, 0x7C00, 0, 0);
     switch (g_title_work.f2) {
@@ -1095,29 +1095,29 @@ void title_extra_fade_in(void) {
         title_draw_extra_banner(g_title_work.fB, 0x80, 0);
         if ((s8)g_title_work.fB < 0) {
             g_title_work.fB = 0x80;
-            g_title_work.f12 = -0x100;
-            g_title_work.f10 = 0x5A00;
+            g_title_work.curtain_step = -0x100;
+            g_title_work.curtain_alpha = 0x5A00;
             g_title_work.f2++;
         }
         break;
     case 2:
         title_draw_extra_banner(0x80, 0x80, 0);
-        g_title_work.f10 += g_title_work.f12;
-        fade_set_channel_rect(3, g_title_work.f10, 0, 0);
+        g_title_work.curtain_alpha += g_title_work.curtain_step;
+        fade_set_channel_rect(3, g_title_work.curtain_alpha, 0, 0);
         if (fade_is_channel_done(3) != 0) {
             sndmgr_queue_sfx_3d(0x04060000, 0);
-            g_title_work.f12 = 0;
-            g_title_work.f10 = -1;
+            g_title_work.curtain_step = 0;
+            g_title_work.curtain_alpha = -1;
             g_title_work.f1 = 1;
         }
         break;
     }
-    if (g_game_state.f1825E & 0x9FF) {
+    if (g_game_state.pad_repeat & 0x9FF) {
         sndmgr_queue_sfx_3d(0x04060000, 0);
-        g_title_work.f12 = -0x1000;
+        g_title_work.curtain_step = -0x1000;
         g_title_work.f1++;
-        if (g_title_work.f10 == 0) {
-            g_title_work.f10 = 0x5A00;
+        if (g_title_work.curtain_alpha == 0) {
+            g_title_work.curtain_alpha = 0x5A00;
         }
     }
 }
@@ -1126,22 +1126,22 @@ void title_extra_menu_loop(void) {
     extern void task_sleep(s32);
     extern void sndmgr_queue_sfx_3d(u32, s32);
     extern void title_load_main_graphics(void);
-    extern S_c76b0 g_game_state;
-    extern S_c1c g_title_work;
+    extern TitleExtraLoopGameView g_game_state;
+    extern TitleExtraLoopWorkView g_title_work;
 
-    g_title_work.f10 += g_title_work.f12;
-    fade_set_channel_rect(3, g_title_work.f10, 0, 0);
+    g_title_work.curtain_alpha += g_title_work.curtain_step;
+    fade_set_channel_rect(3, g_title_work.curtain_alpha, 0, 0);
     if (fade_is_channel_done(3)) {
-        g_title_work.f12 = 0;
-        g_title_work.f10 = -1;
+        g_title_work.curtain_step = 0;
+        g_title_work.curtain_alpha = -1;
     }
 
-    if ((g_game_state.f18268 & 0x1000) || (g_game_state.f18258 & 0x800)) {
+    if ((g_game_state.pad_trg & 0x1000) || (g_game_state.pad_held & 0x800)) {
         if (fade_is_channel_done(3)) {
-            if (g_title_work.f06 == 0) {
-                g_title_work.f00 = 2;
-                g_title_work.f01 = 3;
-                g_game_state.f19A3C.w |= 0x20000;
+            if (g_title_work.cursor_idx == 0) {
+                g_title_work.main_state = 2;
+                g_title_work.extra_substate = 3;
+                g_game_state.sys_flags.w |= 0x20000;
                 sndmgr_queue_sfx_3d(0x04000000, 0);
                 fade_start_channel(0x100, -0x800, 7, 1);
                 while (!fade_is_channel_done(0)) {
@@ -1151,11 +1151,11 @@ void title_extra_menu_loop(void) {
                 }
                 fade_start_channel(0x200, 0x80, 7, 1);
             } else {
-                g_title_work.f00 = 1;
-                g_game_state.f21962 = 0;
+                g_title_work.main_state = 1;
+                g_game_state.opt_flags = 0;
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-                g_game_state.f19A3C.b.b3 = 0;
-                g_game_state.f19A3C.b.b0 = 0;
+                g_game_state.sys_flags.b.b3 = 0;
+                g_game_state.sys_flags.b.b0 = 0;
                 fade_start_channel(0x200, 0x1800, 7, 1);
             }
             fade_set_channel_rect(0, 0x200, 0x1085, 0);
@@ -1167,39 +1167,39 @@ void title_extra_menu_loop(void) {
             fade_start_channel(0x200, 0, 7, 1);
             fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
             task_sleep(1);
-            if (g_title_work.f06 != 0) {
+            if (g_title_work.cursor_idx != 0) {
                 bgm_ctrl_load_player_se_bank(0x11, 0);
             }
             title_load_main_graphics();
             return;
         }
-        g_title_work.f12 = -0x1000;
+        g_title_work.curtain_step = -0x1000;
     }
 
-    g_title_work.f07 += g_title_work.f08;
-    if (g_title_work.f07 == 0 || g_title_work.f07 >= 0x31) {
-        g_title_work.f08 *= -1;
+    g_title_work.pulse_val += g_title_work.pulse_dir;
+    if (g_title_work.pulse_val == 0 || g_title_work.pulse_val >= 0x31) {
+        g_title_work.pulse_dir *= -1;
     }
 
-    if ((g_game_state.f1825E & 0x1000) && g_title_work.f06 == 1) {
+    if ((g_game_state.pad_repeat & 0x1000) && g_title_work.cursor_idx == 1) {
         sndmgr_queue_sfx_3d(0x04040000, 0);
-        g_title_work.f06 = 0;
+        g_title_work.cursor_idx = 0;
     }
-    if ((g_game_state.f1825E & 0x4000) && g_title_work.f06 == 0) {
+    if ((g_game_state.pad_repeat & 0x4000) && g_title_work.cursor_idx == 0) {
         sndmgr_queue_sfx_3d(0x04040000, 0);
-        g_title_work.f06 = 1;
+        g_title_work.cursor_idx = 1;
     }
 
-    g_title_work.f0A += 0x10;
-    if ((s8)g_title_work.f0A < 0) {
-        g_title_work.f0A = 0x80;
+    g_title_work.fade_out_rgb += 0x10;
+    if ((s8)g_title_work.fade_out_rgb < 0) {
+        g_title_work.fade_out_rgb = 0x80;
     }
-    g_title_work.f0B += 0x10;
-    if ((s8)g_title_work.f0B < 0) {
-        g_title_work.f0B = 0x80;
+    g_title_work.fade_in_rgb += 0x10;
+    if ((s8)g_title_work.fade_in_rgb < 0) {
+        g_title_work.fade_in_rgb = 0x80;
     }
 
-    title_draw_extra_banner(g_title_work.f0B, g_title_work.f0A, 0);
+    title_draw_extra_banner(g_title_work.fade_in_rgb, g_title_work.fade_out_rgb, 0);
     title_draw_extra_menu();
 }
 
@@ -1207,7 +1207,7 @@ void title_extra_mode_select(void) {
     extern s32 prim_draw_tile(s32, Rect16 *);
     extern void task_sleep(s32);
     extern void sndmgr_queue_sfx_3d(u32, s32);
-    extern S_df6b0 g_game_state_hi;
+    extern TitleExtraSelectGameHiView g_game_state_hi;
     extern u8 g_title_work;
 
     s32 state, sel, mode, t, pos, i;
@@ -1236,15 +1236,15 @@ void title_extra_mode_select(void) {
                 break;
             case 1:
                 t = 8;
-                if (sel == 0 && (g_game_state_hi.f25E & 0x2000)) {
+                if (sel == 0 && (g_game_state_hi.pad_repeat & 0x2000)) {
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                     state = 2;
                 }
-                if (sel == 1 && (g_game_state_hi.f25E & 0x8000)) {
+                if (sel == 1 && (g_game_state_hi.pad_repeat & 0x8000)) {
                     sndmgr_queue_sfx_3d(0x04040000, 0);
                     state = 3;
                 }
-                if ((g_game_state_hi.f268 & 0x1000) || (g_game_state_hi.f258 & 0x800)) {
+                if ((g_game_state_hi.pad_trg & 0x1000) || (g_game_state_hi.pad_held & 0x800)) {
                     if (sel == 0) {
                         sndmgr_queue_sfx_3d(0x04060000, 0);
                         mode = 1;
@@ -1254,7 +1254,7 @@ void title_extra_mode_select(void) {
                     }
                     state = 4;
                 }
-                if (g_game_state_hi.f268 & 0x2000) {
+                if (g_game_state_hi.pad_trg & 0x2000) {
                     sndmgr_queue_sfx_3d(0x04050000, 0);
                     g_title_work = 1;
                     state = 4;
@@ -1286,7 +1286,7 @@ void title_extra_mode_select(void) {
                         state = 6;
                         break;
                     case 2:
-                        g_game_state_hi.f1A3C |= 8;
+                        g_game_state_hi.sys_flags |= 8;
                     case 0:
                         task_resume(0);
                         task_exit();
@@ -1295,7 +1295,7 @@ void title_extra_mode_select(void) {
                 }
                 break;
             case 6:
-                while (g_game_state_hi.f1A3C & 0x200) {
+                while (g_game_state_hi.sys_flags & 0x200) {
                     task_sleep(1);
                 }
                 fade_set_bg_clear_mode(0, 0);
@@ -1303,11 +1303,11 @@ void title_extra_mode_select(void) {
                 goto restart;
             }
 
-            g_title_extra_curtain_rects[0].f0C = pos + 0x14;
-            g_title_extra_curtain_rects[1].f08 = pos + 0x98;
-            g_title_extra_curtain_rects[1].f0C = 0xA8 - pos;
+            g_title_extra_curtain_rects[0].rect_w = pos + 0x14;
+            g_title_extra_curtain_rects[1].rect_x = pos + 0x98;
+            g_title_extra_curtain_rects[1].rect_w = 0xA8 - pos;
             for (i = 0; i < 2; i++) {
-                g_game_state_hi.f204 = prim_draw_tile(g_game_state_hi.f204, &g_title_extra_curtain_rects[i]);
+                g_game_state_hi.ot_cur = prim_draw_tile(g_game_state_hi.ot_cur, &g_title_extra_curtain_rects[i]);
             }
             task_sleep(1);
     }
@@ -1315,8 +1315,8 @@ void title_extra_mode_select(void) {
 
 void title_init_sprites(void) {
     extern void prim_set_semi_trans_ft4(Sprite *, u8);
-    extern GState_u11 g_game_state;
-    extern Unk0c1c g_title_work;
+    extern TitleInitSprGameView g_game_state;
+    extern TitleInitSprWorkView g_title_work;
     extern Sprite g_title_menu_sprites[52][2];
     extern Entry *g_title_sprite_def_ptr;
 
@@ -1327,39 +1327,39 @@ void title_init_sprites(void) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 0x34; j++) {
             Sprite *sp = &g_title_menu_sprites[j][i];
-            sp->f00.w = 0x808080;
-            sp->f00.b.b3 = 0;
-            sp->f0C = &g_title_menu_tex_info;
-            sp->f04 = g_title_sprite_def_ptr[j].f0;
-            sp->f06 = g_title_sprite_def_ptr[j].f2;
-            sp->f10 = g_title_sprite_def_ptr[j].f4;
-            sp->f12 = g_title_sprite_def_ptr[j].f6;
-            sp->f08 = g_title_sprite_def_ptr[j].f8;
-            sp->f09 = g_title_sprite_def_ptr[j].f9;
+            sp->rgba.w = 0x808080;
+            sp->rgba.b.b3 = 0;
+            sp->tex_info = &g_title_menu_tex_info;
+            sp->pos_x = g_title_sprite_def_ptr[j].f0;
+            sp->pos_y = g_title_sprite_def_ptr[j].f2;
+            sp->width = g_title_sprite_def_ptr[j].f4;
+            sp->height = g_title_sprite_def_ptr[j].f6;
+            sp->u0 = g_title_sprite_def_ptr[j].f8;
+            sp->v0 = g_title_sprite_def_ptr[j].f9;
             if (j < 0x2C) {
-                sp->f0A = 0;
+                sp->clut = 0;
             } else if (j == 0x30) {
-                sp->f0A = 0x140;
+                sp->clut = 0x140;
             } else if (j >= 0x31) {
-                sp->f0C = &g_title_extra_tex_info;
-                sp->f0A = 0;
+                sp->tex_info = &g_title_extra_tex_info;
+                sp->clut = 0;
             } else {
-                sp->f0A = 0x100;
+                sp->clut = 0x100;
             }
             prim_set_semi_trans_ft4(sp, g_title_sprite_def_ptr[j].fA);
         }
     }
-    if (g_game_state.f19A3C & 1) {
-        g_title_work.f7A0 += 0x10;
-        g_title_work.f7B4 += 0x10;
-        g_title_work.f7A2 -= 4;
-        g_title_work.f7B6 -= 4;
+    if (g_game_state.sys_flags & 1) {
+        g_title_work.extra_opt0_x += 0x10;
+        g_title_work.extra_opt1_x += 0x10;
+        g_title_work.extra_opt0_y -= 4;
+        g_title_work.extra_opt1_y -= 4;
     }
 }
 
 void title_draw_main_menu(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern S_800df6b0 g_game_state_hi;
+    extern TitleMainDrawGameHiView g_game_state_hi;
     extern Ovl03Dat g_title_work;
     extern MenuTbl *g_title_sprite_def_ptr;
 
@@ -1368,9 +1368,9 @@ void title_draw_main_menu(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     prim_reset_rdp_cache();
     if (arg3 != 0) {
-        t = g_title_work.f09;
+        t = g_title_work.fade_step;
     } else {
-        t = 8 - g_title_work.f09;
+        t = 8 - g_title_work.fade_step;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
@@ -1378,69 +1378,69 @@ void title_draw_main_menu(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             MenuTbl *mt = g_title_sprite_def_ptr; u32 val = *(u16 *)((u8 *)mt + (i * 2 + j) * 12 + 0x1A);
             {
                 u8 c80 = (u8)(0x80 | ((j << 1) & 1U));
-                sp->s.f02 = c80;
-                sp->s.f01 = c80;
-                sp->s.f00 = c80;
+                sp->s.b = c80;
+                sp->s.g = c80;
+                sp->s.r = c80;
             }
-            sp->s.f06 = val;
-            if (g_title_work.f09 != 0) {
+            sp->s.pos_y = val;
+            if (g_title_work.fade_step != 0) {
                 if ((s32)i == arg1) {
                     if (arg3 != 0) {
-                        { u32 vt = val | ((val << 1) & 1U); if ((vt << 1) & 1U) { sp->s.f06 = 0; } sp->s.f06 = vt - ((u32)(arg2 * t * t * t * t) >> 12); }
+                        { u32 vt = val | ((val << 1) & 1U); if ((vt << 1) & 1U) { sp->s.pos_y = 0; } sp->s.pos_y = vt - ((u32)(arg2 * t * t * t * t) >> 12); }
                     } else {
-                        if (((u32)sp << 1) & 1U) { sp->s.f06 = 0; }
-                        sp->s.f06 -= arg2 - ((u32)(arg2 * t * t * t * t) >> 12);
+                        if (((u32)sp << 1) & 1U) { sp->s.pos_y = 0; }
+                        sp->s.pos_y -= arg2 - ((u32)(arg2 * t * t * t * t) >> 12);
                     }
                 } else {
-                    u8 col = g_title_work.f0A;
-                    sp->s.f02 = col;
-                    sp->s.f01 = col;
-                    sp->s.f00 = col;
+                    u8 col = g_title_work.fade_out_rgb;
+                    sp->s.b = col;
+                    sp->s.g = col;
+                    sp->s.r = col;
                 }
             }
             if ((s32)i == arg0) {
-                if (g_title_work.f09 == 8) {
+                if (g_title_work.fade_step == 8) {
                     if (j == 0) {
-                        g_title_work.spr[i * 2 + 2].half[g_game_state_hi.f538].f0A = 0;
+                        g_title_work.spr[i * 2 + 2].half[g_game_state_hi.buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.f538].f0A = 0; }
+                        { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.buf_idx].clut = 0; }
                     }
                 } else {
                     u8 col;
                     if (j == 0) {
-                        g_title_work.spr[i * 2 + 2].half[g_game_state_hi.f538].f0A = 0;
+                        g_title_work.spr[i * 2 + 2].half[g_game_state_hi.buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.f538].f0A = 0; }
+                        { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.buf_idx].clut = 0; }
                     }
-                    col = g_title_work.f07 + 0x80;
-                    sp->s.f02 = col;
-                    sp->s.f01 = col;
-                    sp->s.f00 = col;
+                    col = g_title_work.pulse_val + 0x80;
+                    sp->s.b = col;
+                    sp->s.g = col;
+                    sp->s.r = col;
                 }
             } else {
-                { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.f538].f0A = 0x100; }
+                { u32 k = j + 2; g_title_work.spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[g_game_state_hi.buf_idx].clut = 0x100; }
             }
-            g_game_state_hi.f204 = prim_draw_sprt(g_game_state_hi.f204, sp, 0, 0);
+            g_game_state_hi.ot_cur = prim_draw_sprt(g_game_state_hi.ot_cur, sp, 0, 0);
         }
     }
 }
 
 void title_draw_difficulty_menu(s32 arg0) {
-    extern s32 prim_draw_sprt(s32, Sprite_u13 *, s32, s32);
+    extern s32 prim_draw_sprt(s32, TitleDiffSprite *, s32, s32);
     extern OtStruct g_game_state_hi;
     extern Menu0C1C g_title_work;
-    extern Sprite_u13 g_title_menu_sprites[52][2];
+    extern TitleDiffSprite g_title_menu_sprites[52][2];
 
     u32 i, j;
     s32 sel;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; ) {
-            u32 off = ((i + 0xD) * 2 + j) * sizeof(Sprite_u13) * 2;
-            Sprite_u13 *p;
+            u32 off = ((i + 0xD) * 2 + j) * sizeof(TitleDiffSprite) * 2;
+            TitleDiffSprite *p;
             u8 col;
-            do { p = (Sprite_u13 *)((u8 *)&g_title_work.sprites[0][0] + off); } while (0);
-            col = g_title_work.f0B;
+            do { p = (TitleDiffSprite *)((u8 *)&g_title_work.sprites[0][0] + off); } while (0);
+            col = g_title_work.fade_in_rgb;
             j++;
             p->b = col;
             p->g = col;
@@ -1450,44 +1450,44 @@ void title_draw_difficulty_menu(s32 arg0) {
     }
     for (j = 0; j < 1; j++) {
         if (arg0 == 0) {
-            if (g_title_work.f0D == 1) {
-                g_title_work.sprites[0x1A + j][g_game_state_hi.f538].clut = 0x100;
+            if (g_title_work.sub_choice == 1) {
+                g_title_work.sprites[0x1A + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
-                    g_title_work.sprites[0x1C][g_game_state_hi.f538].clut = 0;
+                    g_title_work.sprites[0x1C][g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.sprites[0x1C + j][g_game_state_hi.f538].clut = 0;
+                    g_title_work.sprites[0x1C + j][g_game_state_hi.buf_idx].clut = 0;
                 }
                 sel = 1;
             } else {
-                g_title_work.sprites[0x1C + j][g_game_state_hi.f538].clut = 0x100;
+                g_title_work.sprites[0x1C + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
-                    g_title_work.sprites[0x1A][g_game_state_hi.f538].clut = 0;
+                    g_title_work.sprites[0x1A][g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.sprites[0x1A + j][g_game_state_hi.f538].clut = 0;
+                    g_title_work.sprites[0x1A + j][g_game_state_hi.buf_idx].clut = 0;
                 }
                 sel = 0;
             }
-            g_title_work.sprites[0x1E + j][g_game_state_hi.f538].clut = 0x100;
+            g_title_work.sprites[0x1E + j][g_game_state_hi.buf_idx].clut = 0x100;
         } else {
-            g_title_work.sprites[0x1A + j][g_game_state_hi.f538].clut = 0x100;
-            g_title_work.sprites[0x1C + j][g_game_state_hi.f538].clut = 0x100;
+            g_title_work.sprites[0x1A + j][g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.sprites[0x1C + j][g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.sprites[0x1E][g_game_state_hi.f538].clut = 0;
+                g_title_work.sprites[0x1E][g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.sprites[0x1E + j][g_game_state_hi.f538].clut = 0x100;
+                g_title_work.sprites[0x1E + j][g_game_state_hi.buf_idx].clut = 0x100;
             }
             sel = 2;
         }
     }
     {
-        Sprite_u13 *p;
+        TitleDiffSprite *p;
         OtStruct *g;
         u32 k;
         u8 val;
         do { p = &g_title_work.sprites[0x1A + sel * 2][0]; } while (0);
         i = 0;
         g = &g_game_state_hi;
-        do { val = g_title_work.f0B + g_title_work.f07; k = 26; } while (0);
+        do { val = g_title_work.fade_in_rgb + g_title_work.pulse_val; k = 26; } while (0);
         p->b = val;
         p->g = val;
         p->r = val;
@@ -1495,7 +1495,7 @@ void title_draw_difficulty_menu(s32 arg0) {
     loop3:
         for (j = 0; j < 1; ) {
             do {
-                g->f204 = prim_draw_sprt(g->f204, &g_title_menu_sprites[k + j][0], 0, 0);
+                g->ot_cur = prim_draw_sprt(g->ot_cur, &g_title_menu_sprites[k + j][0], 0, 0);
                 j++;
             } while (0);
         }
@@ -1508,11 +1508,11 @@ void title_draw_difficulty_menu(s32 arg0) {
 }
 
 void title_draw_character_menu(s32 arg0) {
-    extern s32 prim_draw_sprt(s32, Sprite_u14 *, s32, s32);
+    extern s32 prim_draw_sprt(s32, TitleCharSprite *, s32, s32);
     extern Ovl03Global g_game_state_hi;
     extern Ovl03Data g_title_work;
 
-    Sprite_u14 *it;
+    TitleCharSprite *it;
     u32 i;
     u32 j;
     u32 sel;
@@ -1521,7 +1521,7 @@ void title_draw_character_menu(s32 arg0) {
         for (j = 0; j < 1; j++) {
             u8 val;
             it = &g_title_work.items[k_title_char_menu_spr_offsets[i] + j][0];
-            val = g_title_work.f0B;
+            val = g_title_work.fade_in_rgb;
             it->b = val;
             it->g = val;
             it->r = val;
@@ -1531,32 +1531,32 @@ void title_draw_character_menu(s32 arg0) {
         if (arg0 == 0) {
             switch (g_title_char_menu_cursor) {
             case 0:
-                g_title_work.items[14 + j][g_game_state_hi.f538].f0A = 0x100;
+                g_title_work.items[14 + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
-                    g_title_work.items[8][g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[8][g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.items[8 + j][g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[8 + j][g_game_state_hi.buf_idx].clut = 0;
                 }
                 sel = 0;
                 break;
             case 1:
-                g_title_work.items[8 + j][g_game_state_hi.f538].f0A = 0x100;
+                g_title_work.items[8 + j][g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
-                    g_title_work.items[14][g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[14][g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.items[14 + j][g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[14 + j][g_game_state_hi.buf_idx].clut = 0;
                 }
                 sel = 2;
                 break;
             }
-            g_title_work.items[30 + j][g_game_state_hi.f538].f0A = 0x100;
+            g_title_work.items[30 + j][g_game_state_hi.buf_idx].clut = 0x100;
         } else {
-            g_title_work.items[8 + j][g_game_state_hi.f538].f0A = 0x100;
-            g_title_work.items[14 + j][g_game_state_hi.f538].f0A = 0x100;
+            g_title_work.items[8 + j][g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.items[14 + j][g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.items[30][g_game_state_hi.f538].f0A = 0;
+                g_title_work.items[30][g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.items[30 + j][g_game_state_hi.f538].f0A = 0x100;
+                g_title_work.items[30 + j][g_game_state_hi.buf_idx].clut = 0x100;
             }
             sel = 4;
         }
@@ -1567,14 +1567,14 @@ void title_draw_character_menu(s32 arg0) {
         Ovl03Global *g = &g_game_state_hi;
         u8 val;
         it = &g_title_work.items[idx][0];
-        val = g_title_work.f0B + g_title_work.f07;
+        val = g_title_work.fade_in_rgb + g_title_work.pulse_val;
         it->b = val;
         it->g = val;
         it->r = val;
     loop3:
         for (j = 0; j < 1; ) {
             do {
-                g->f204 = prim_draw_sprt(g->f204, &g_title_work.items[k_title_char_menu_spr_offsets[i] + j][0], 0, 0);
+                g->ot_cur = prim_draw_sprt(g->ot_cur, &g_title_work.items[k_title_char_menu_spr_offsets[i] + j][0], 0, 0);
                 j++;
             } while (0);
         }
@@ -1587,8 +1587,8 @@ void title_draw_character_menu(s32 arg0) {
 
 void title_draw_randomizer_menu(s32 arg0) {
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern S_df6b0_u15 g_game_state_hi;
-    extern Ovl03Dat_u15 g_title_work;
+    extern TitleRandDrawGameHiView g_game_state_hi;
+    extern TitleRandDrawWorkView g_title_work;
 
     u32 i;
     u32 j;
@@ -1599,7 +1599,7 @@ void title_draw_randomizer_menu(s32 arg0) {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
             sp = &g_title_work.spr[k_title_rand_menu_spr_offsets[i] + j];
-            c = g_title_work.f0B;
+            c = g_title_work.fade_in_rgb;
             sp->pkt[0].b = c;
             sp->pkt[0].g = c;
             sp->pkt[0].r = c;
@@ -1610,49 +1610,49 @@ void title_draw_randomizer_menu(s32 arg0) {
         if (arg0 == 0) {
             switch (g_title_char_menu_cursor) {
             case 0:
-                g_title_work.spr[24 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
+                g_title_work.spr[24 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
                 if (j == 0) {
-                    g_title_work.spr[22].pkt[g_game_state_hi.f538].x0 = 0;
+                    g_title_work.spr[22].pkt[g_game_state_hi.buf_idx].x0 = 0;
                 } else {
-                    g_title_work.spr[22 + j].pkt[g_game_state_hi.f538].x0 = 0;
+                    g_title_work.spr[22 + j].pkt[g_game_state_hi.buf_idx].x0 = 0;
                 }
                 sel = 0;
                 break;
             case 1:
-                g_title_work.spr[22 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
+                g_title_work.spr[22 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
                 if (j == 0) {
-                    g_title_work.spr[24].pkt[g_game_state_hi.f538].x0 = 0;
+                    g_title_work.spr[24].pkt[g_game_state_hi.buf_idx].x0 = 0;
                 } else {
-                    g_title_work.spr[24 + j].pkt[g_game_state_hi.f538].x0 = 0;
+                    g_title_work.spr[24 + j].pkt[g_game_state_hi.buf_idx].x0 = 0;
                 }
                 sel = 2;
                 break;
             }
-            g_title_work.spr[30 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
+            g_title_work.spr[30 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
         } else {
-            g_title_work.spr[22 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
-            g_title_work.spr[24 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
+            g_title_work.spr[22 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
+            g_title_work.spr[24 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
             if (j == 0) {
-                g_title_work.spr[30].pkt[g_game_state_hi.f538].x0 = 0;
+                g_title_work.spr[30].pkt[g_game_state_hi.buf_idx].x0 = 0;
             } else {
-                g_title_work.spr[30 + j].pkt[g_game_state_hi.f538].x0 = 0x100;
+                g_title_work.spr[30 + j].pkt[g_game_state_hi.buf_idx].x0 = 0x100;
             }
             sel = 4;
         }
     }
 
     sp = &g_title_work.spr[k_title_rand_menu_spr_offsets[sel >> 1]];
-    c = g_title_work.f0B + g_title_work.f07;
+    c = g_title_work.fade_in_rgb + g_title_work.pulse_val;
     sp->pkt[0].b = c;
     sp->pkt[0].g = c;
     sp->pkt[0].r = c;
 
     i = 0;
     {
-        S_df6b0_u15 *df = &g_game_state_hi;
+        TitleRandDrawGameHiView *df = &g_game_state_hi;
     loop3:
         for (j = 0; j < 1; j++) {
-            df->f204 = prim_draw_sprt(df->f204, &g_title_work.spr[k_title_rand_menu_spr_offsets[i] + j], 0, 0);
+            df->ot_cur = prim_draw_sprt(df->ot_cur, &g_title_work.spr[k_title_rand_menu_spr_offsets[i] + j], 0, 0);
         }
         i++;
         if (i < 3) goto loop3;
@@ -1678,14 +1678,14 @@ void title_draw_randomizer_menu(s32 arg0) {
             t = (t ^ 18) + (s32)k_title_rand_menu_spr_offsets[2];
             t = (t ^ 19) + (s32)k_title_rand_menu_spr_offsets[0];
             t = (t ^ 20) + (s32)k_title_rand_menu_spr_offsets[1];
-            df->f204 = t;
+            df->ot_cur = t;
         }
     }
 }
 
 void title_draw_violence_menu(s32 arg0) {
     extern void *prim_draw_sprt(void *, void *, s32, s32);
-    extern GlobalDF6B0 g_game_state_hi;
+    extern TitleViolenceGameHiView g_game_state_hi;
     extern Ovl03Menu g_title_work;
     extern Sprt28 g_title_menu_sprites[];
 
@@ -1697,25 +1697,25 @@ void title_draw_violence_menu(s32 arg0) {
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 1; j++) {
             sp = &g_title_menu_sprites[k_title_violence_spr_offsets[i] + j];
-            sp->r = sp->g = sp->b = ((Ovl03Menu *)((u8 *)g_title_menu_sprites - 0x1C))->f0B;
+            sp->r = sp->g = sp->b = ((Ovl03Menu *)((u8 *)g_title_menu_sprites - 0x1C))->fade_in_rgb;
         }
     }
     for (j = 0; j < 1; j++) {
         if (arg0 == 0) {
-            g_title_work.sub[20 + j][g_game_state_hi.f538].f0A = 0;
-            g_title_work.sub[16 + j][g_game_state_hi.f538].f0A = 0;
-            g_title_work.sub[12 + j][g_game_state_hi.f538].f0A = 0;
-            g_title_work.sub[10 + j][g_game_state_hi.f538].f0A = 0;
-            sel = (g_game_state_save_hi.f1962 >> 2) & 3;
+            g_title_work.sub[20 + j][g_game_state_hi.buf_idx].clut = 0;
+            g_title_work.sub[16 + j][g_game_state_hi.buf_idx].clut = 0;
+            g_title_work.sub[12 + j][g_game_state_hi.buf_idx].clut = 0;
+            g_title_work.sub[10 + j][g_game_state_hi.buf_idx].clut = 0;
+            sel = (g_game_state_save_hi.opt_flags >> 2) & 3;
         } else {
-            g_title_work.sub[20 + j][g_game_state_hi.f538].f0A = 0x100;
-            g_title_work.sub[16 + j][g_game_state_hi.f538].f0A = 0x100;
-            g_title_work.sub[12 + j][g_game_state_hi.f538].f0A = 0x100;
-            g_title_work.sub[10 + j][g_game_state_hi.f538].f0A = 0x100;
+            g_title_work.sub[20 + j][g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.sub[16 + j][g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.sub[12 + j][g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.sub[10 + j][g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.sub[30][g_game_state_hi.f538].f0A = 0;
+                g_title_work.sub[30][g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.sub[30 + j][g_game_state_hi.f538].f0A = 0x100;
+                g_title_work.sub[30 + j][g_game_state_hi.buf_idx].clut = 0x100;
             }
             sel = 3;
         }
@@ -1724,39 +1724,39 @@ void title_draw_violence_menu(s32 arg0) {
         Ovl03Menu *m;
         sp = &g_title_menu_sprites[k_title_violence_spr_offsets[sel + 2]];
         m = (Ovl03Menu *)((u8 *)g_title_menu_sprites - 0x1C);
-        sp->r = sp->g = sp->b = m->f0B + m->f07;
+        sp->r = sp->g = sp->b = m->fade_in_rgb + m->pulse_val;
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 1; j++) {
-            void *ot = g_game_state_hi.f204;
+            void *ot = g_game_state_hi.ot_cur;
             u32 da = (u32)&g_game_state_save_hi ^ (u32)&g_title_work;
             u32 db = da ^ (u32)&g_game_state_hi;
             da ^= db;
-            g_game_state_hi.f204 = prim_draw_sprt(ot, &g_title_menu_sprites[k_title_violence_spr_offsets[i] + j], 0, 0);
+            g_game_state_hi.ot_cur = prim_draw_sprt(ot, &g_title_menu_sprites[k_title_violence_spr_offsets[i] + j], 0, 0);
         }
     }
     for (j = 0; j < 1; j++) {
-        g_game_state_hi.f204 = prim_draw_sprt(g_game_state_hi.f204, &g_title_menu_sprites[k_title_violence_spr_offsets[((g_game_state_save_hi.f1962 >> 2) & 3) + 2] + j], 0, 0);
+        g_game_state_hi.ot_cur = prim_draw_sprt(g_game_state_hi.ot_cur, &g_title_menu_sprites[k_title_violence_spr_offsets[((g_game_state_save_hi.opt_flags >> 2) & 3) + 2] + j], 0, 0);
     }
 }
 
 void title_draw_blood_color_menu(s32 arg0) {
-    extern s32 prim_draw_sprt(s32, Sprite_u17 *, s32, s32);
-    extern GState_u17 g_game_state;
+    extern s32 prim_draw_sprt(s32, TitleBloodSprite *, s32, s32);
+    extern TitleBloodDrawGameView g_game_state;
     extern OtStruct g_game_state_hi;
-    extern Menu0C1C_u17 g_title_work;
+    extern TitleBloodDrawWorkView g_title_work;
 
-    Sprite_u17 sp = k_title_blood_menu_sprite_init;
+    TitleBloodSprite sp = k_title_blood_menu_sprite_init;
     u32 i, j;
     s32 sel;
     OtStruct *ot;
-    Sprite_u17 *p;
+    TitleBloodSprite *p;
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 1; j++) {
             u8 c;
             p = &g_title_work.sprites[k_title_blood_spr_offsets[i] + j][0];
-            c = g_title_work.f0B;
+            c = g_title_work.fade_in_rgb;
             p->b = c;
             p->g = c;
             p->r = c;
@@ -1765,18 +1765,18 @@ void title_draw_blood_color_menu(s32 arg0) {
     for (j = 0; j < 1; j++) {
         sel = 0;
         if (arg0 == 0) {
-            g_title_work.sprites[0x1E + j][g_game_state_hi.f538].clut = 0x100;
+            g_title_work.sprites[0x1E + j][g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.sprites[0x12][g_game_state_hi.f538].clut = 0;
+                g_title_work.sprites[0x12][g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.sprites[0x12 + j][g_game_state_hi.f538].clut = 0x100;
+                g_title_work.sprites[0x12 + j][g_game_state_hi.buf_idx].clut = 0x100;
             }
         } else {
-            g_title_work.sprites[0x12 + j][g_game_state_hi.f538].clut = 0x100;
+            g_title_work.sprites[0x12 + j][g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.sprites[0x1E][g_game_state_hi.f538].clut = 0;
+                g_title_work.sprites[0x1E][g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.sprites[0x1E + j][g_game_state_hi.f538].clut = 0x100;
+                g_title_work.sprites[0x1E + j][g_game_state_hi.buf_idx].clut = 0x100;
             }
             sel = 1;
         }
@@ -1788,28 +1788,28 @@ void title_draw_blood_color_menu(s32 arg0) {
         u16 *tp = &base[sel];
         ot = &g_game_state_hi;
         p = &g_title_work.sprites[*tp][0];
-        c = g_title_work.f0B + g_title_work.f07;
+        c = g_title_work.fade_in_rgb + g_title_work.pulse_val;
         p->b = c;
         p->g = c;
         p->r = c;
     }
 loop3:
     for (j = 0; j < 1; j++) {
-        ot->f204 = prim_draw_sprt(ot->f204, &g_title_work.sprites[k_title_blood_spr_offsets[i] + j][0], 0, 0);
+        ot->ot_cur = prim_draw_sprt(ot->ot_cur, &g_title_work.sprites[k_title_blood_spr_offsets[i] + j][0], 0, 0);
     }
     i++;
     if (i < 2) {
         goto loop3;
     }
-    sp.clut = (g_game_state.f21962 & 3) << 5;
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, &sp, 0, 0);
-    if (((u32)i << 1) & 1U) { ot->f204 = 0; }
+    sp.clut = (g_game_state.opt_flags & 3) << 5;
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, &sp, 0, 0);
+    if (((u32)i << 1) & 1U) { ot->ot_cur = 0; }
 }
 
 void title_draw_option_toggle_menu(s32 arg0) {
     extern s32 prim_draw_sprt(s32, Poly28 *, s32, s32);
-    extern OtStruct_u18 g_game_state_hi;
-    extern Menu0C1C_u18 g_title_work;
+    extern TitleOptToggleGameHiView g_game_state_hi;
+    extern TitleOptToggleWorkView g_title_work;
 
     u32 i, j;
     s32 sel;
@@ -1819,7 +1819,7 @@ void title_draw_option_toggle_menu(s32 arg0) {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
             p = &g_title_work.polys[i * 2 + (0x20 + j)];
-            c = g_title_work.f0B;
+            c = g_title_work.fade_in_rgb;
             p->c.b = c;
             p->c.g = c;
             p->c.r = c;
@@ -1827,49 +1827,49 @@ void title_draw_option_toggle_menu(s32 arg0) {
     }
     for (j = 0; j < 1; j++) {
         if (arg0 == 0) {
-            if (g_game_state_hi.f539 != 0) {
-                g_title_work.polys[0x20 + j].sub[g_game_state_hi.f538].clut = 0x100;
+            if (g_game_state_hi.stereo_mode != 0) {
+                g_title_work.polys[0x20 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
                 if (j == 0) {
-                    g_title_work.polys[0x22].sub[g_game_state_hi.f538].clut = 0;
+                    g_title_work.polys[0x22].sub[g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.polys[0x22 + j].sub[g_game_state_hi.f538].clut = 0;
+                    g_title_work.polys[0x22 + j].sub[g_game_state_hi.buf_idx].clut = 0;
                 }
                 sel = 1;
             } else {
                 if (j == 0) {
-                    g_title_work.polys[0x20].sub[g_game_state_hi.f538].clut = 0;
+                    g_title_work.polys[0x20].sub[g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.polys[0x20 + j].sub[g_game_state_hi.f538].clut = 0;
+                    g_title_work.polys[0x20 + j].sub[g_game_state_hi.buf_idx].clut = 0;
                 }
-                g_title_work.polys[0x22 + j].sub[g_game_state_hi.f538].clut = 0x100;
+                g_title_work.polys[0x22 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
                 sel = 0;
             }
-            g_title_work.polys[0x24 + j].sub[g_game_state_hi.f538].clut = 0x100;
+            g_title_work.polys[0x24 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
         } else {
-            g_title_work.polys[0x20 + j].sub[g_game_state_hi.f538].clut = 0x100;
-            g_title_work.polys[0x22 + j].sub[g_game_state_hi.f538].clut = 0x100;
+            g_title_work.polys[0x20 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
+            g_title_work.polys[0x22 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
             if (j == 0) {
-                g_title_work.polys[0x24].sub[g_game_state_hi.f538].clut = 0;
+                g_title_work.polys[0x24].sub[g_game_state_hi.buf_idx].clut = 0;
             } else {
-                g_title_work.polys[0x24 + j].sub[g_game_state_hi.f538].clut = 0x100;
+                g_title_work.polys[0x24 + j].sub[g_game_state_hi.buf_idx].clut = 0x100;
             }
             sel = 2;
         }
     }
     {
-        OtStruct_u18 *ot;
+        TitleOptToggleGameHiView *ot;
         u32 k;
         p = &g_title_work.polys[0x20 + sel * 2];
         i = 0;
         ot = &g_game_state_hi;
-        c = g_title_work.f0B + g_title_work.f07;
+        c = g_title_work.fade_in_rgb + g_title_work.pulse_val;
         k = 0x20;
         p->c.b = c;
         p->c.g = c;
         p->c.r = c;
     loop3:
         for (j = 0; j < 1; j++) {
-            ot->f204 = prim_draw_sprt(ot->f204, &g_title_work.polys[k + j], 0, 0);
+            ot->ot_cur = prim_draw_sprt(ot->ot_cur, &g_title_work.polys[k + j], 0, 0);
         }
         if (((u32)k << 1) & 1U) { k += 1; }
         i++;
@@ -1878,30 +1878,30 @@ void title_draw_option_toggle_menu(s32 arg0) {
             goto loop3;
         }
         if (((u32)ot << 1) & 1U) {
-            s32 t = (s32)g_title_work.f0B;
-            t = (t ^ 1) + (s32)g_title_work.f07;
-            t = (t ^ 2) + (s32)g_title_work.f07;
-            t = (t ^ 3) + (s32)g_title_work.f07;
-            t = (t ^ 4) + (s32)g_title_work.f07;
-            t = (t ^ 5) + (s32)g_title_work.f07;
-            t = (t ^ 6) + (s32)g_title_work.f07;
-            t = (t ^ 7) + (s32)g_title_work.f07;
-            t = (t ^ 8) + (s32)g_title_work.f07;
-            t = (t ^ 9) + (s32)g_title_work.f07;
-            t = (t ^ 10) + (s32)g_title_work.f07;
-            t = (t ^ 11) + (s32)g_title_work.f07;
-            t = (t ^ 12) + (s32)g_title_work.f07;
-            t = (t ^ 13) + (s32)g_title_work.f07;
-            t = (t ^ 14) + (s32)g_title_work.f07;
-            t = (t ^ 15) + (s32)g_title_work.f07;
-            ot->f204 = t;
+            s32 t = (s32)g_title_work.fade_in_rgb;
+            t = (t ^ 1) + (s32)g_title_work.pulse_val;
+            t = (t ^ 2) + (s32)g_title_work.pulse_val;
+            t = (t ^ 3) + (s32)g_title_work.pulse_val;
+            t = (t ^ 4) + (s32)g_title_work.pulse_val;
+            t = (t ^ 5) + (s32)g_title_work.pulse_val;
+            t = (t ^ 6) + (s32)g_title_work.pulse_val;
+            t = (t ^ 7) + (s32)g_title_work.pulse_val;
+            t = (t ^ 8) + (s32)g_title_work.pulse_val;
+            t = (t ^ 9) + (s32)g_title_work.pulse_val;
+            t = (t ^ 10) + (s32)g_title_work.pulse_val;
+            t = (t ^ 11) + (s32)g_title_work.pulse_val;
+            t = (t ^ 12) + (s32)g_title_work.pulse_val;
+            t = (t ^ 13) + (s32)g_title_work.pulse_val;
+            t = (t ^ 14) + (s32)g_title_work.pulse_val;
+            t = (t ^ 15) + (s32)g_title_work.pulse_val;
+            ot->ot_cur = t;
         }
     }
 }
 
 void title_draw_extra_menu(void) {
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern S_df6b0_u19 g_game_state_hi;
+    extern TitleExtraDrawGameHiView g_game_state_hi;
     extern Ovl03Work g_title_work;
 
     u32 i;
@@ -1918,21 +1918,21 @@ void title_draw_extra_menu(void) {
             p->b = 0x80;
             p->g = 0x80;
             p->r = 0x80;
-            if (i == g_title_work.f06) {
+            if (i == g_title_work.cursor_idx) {
                 u8 c;
                 if (j == 0) {
-                    g_title_work.items[39 + i * 2].p[g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[39 + i * 2].p[g_game_state_hi.buf_idx].clut = 0;
                 } else {
-                    g_title_work.items[39 + i * 2 + j].p[g_game_state_hi.f538].f0A = 0;
+                    g_title_work.items[39 + i * 2 + j].p[g_game_state_hi.buf_idx].clut = 0;
                 }
-                c = g_title_work.f07 + 0x80;
+                c = g_title_work.pulse_val + 0x80;
                 p->b = c;
                 p->g = c;
                 p->r = c;
             } else {
-                g_title_work.items[39 + i * 2 + j].p[g_game_state_hi.f538].f0A = 0x100;
+                g_title_work.items[39 + i * 2 + j].p[g_game_state_hi.buf_idx].clut = 0x100;
             }
-            g_game_state_hi.f204 = prim_draw_sprt(g_game_state_hi.f204, &g_title_work.items[i * 2 + (39 + j)], 0, 0);
+            g_game_state_hi.ot_cur = prim_draw_sprt(g_game_state_hi.ot_cur, &g_title_work.items[i * 2 + (39 + j)], 0, 0);
         }
     }
 }
@@ -1940,13 +1940,13 @@ void title_draw_extra_menu(void) {
 void title_draw_extra_banner(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 prim_draw_sprt();
     extern s32 prim_set_semi_trans_ft4();
-    extern S_c76b0_u20 g_game_state;
-    extern S_df6b0_u20 g_game_state_hi;
-    extern S_160c1c g_title_work;
+    extern TitleBannerGameView g_game_state;
+    extern TitleBannerGameHiView g_game_state_hi;
+    extern TitleBannerWorkView g_title_work;
 
     u32 i;
     s32 *p1480;
-    S_df6b0_u20 *df;
+    TitleBannerGameHiView *df;
     s8 *base;
     s8 *s0;
     s32 off;
@@ -1970,86 +1970,86 @@ void title_draw_extra_banner(s32 arg0, s32 arg1, s32 arg2) {
             prim_set_semi_trans_ft4(s0, 1);
         }
         off += 0x28;
-        df->f204 = prim_draw_sprt(df->f204, s0, 0, 0);
+        df->ot_cur = prim_draw_sprt(df->ot_cur, s0, 0, 0);
         s0 += 0x28;
         i += 1;
     } while (i < 4U);
-    g_title_work.f7A8 = &g_title_extra_tex_info;
-    g_title_work.items[4].f26 = 0x200;
+    g_title_work.banner_tex_info = &g_title_extra_tex_info;
+    g_title_work.items[4].depth = 0x200;
     g_title_work.items[4].b = arg1;
     g_title_work.items[4].g = arg1;
     g_title_work.items[4].r = arg1;
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, &g_title_work.items[4].r, 0, 0);
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, &g_title_work.items[4].r, 0, 0);
 }
 
 void title_draw_prompt_sprite(s32 arg0) {
     extern s32 prim_draw_sprt();
-    extern S_800df6b0_u21 g_game_state_hi;
-    extern Entry03 g_title_work[];
+    extern TitlePromptGameHiView g_game_state_hi;
+    extern TitlePromptWorkSlot g_title_work[];
 
     u32 i;
 
     for (i = 0; i < 1U; i++) {
-        g_title_work[i].f1E = (u8)arg0;
-        g_title_work[i].f1D = (u8)arg0;
-        g_title_work[i].f1C = (u8)arg0;
-        g_game_state_hi.unk204 = prim_draw_sprt(g_game_state_hi.unk204, &g_title_work[i].f1C, 0, 0);
+        g_title_work[i].b = (u8)arg0;
+        g_title_work[i].g = (u8)arg0;
+        g_title_work[i].r = (u8)arg0;
+        g_game_state_hi.ot_cur = prim_draw_sprt(g_game_state_hi.ot_cur, &g_title_work[i].r, 0, 0);
     }
 }
 
 void title_draw_backdrop_ui(void) {
     extern s32 prim_draw_sprt();
-    extern S_800c76b0_u22 g_game_state;
+    extern TitleBackdropGameView g_game_state;
 
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, &g_title_backdrop_ui_sprite, 0, 0);
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, &g_title_backdrop_ui_sprite, 0, 0);
     title_draw_subtitle_sprite();
 }
 
 void title_draw_logo(void) {
     extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern GState_u23 g_game_state;
-    extern Ovl03Dat_u23 g_title_work;
+    extern TitleLogoGameView g_game_state;
+    extern TitleLogoWorkView g_title_work;
 
     s16 y;
 
-    if (g_title_work.f14 != 0) {
-        g_title_work.f14 -= 2;
+    if (g_title_work.flash_alpha != 0) {
+        g_title_work.flash_alpha -= 2;
     }
-    if (g_title_work.f18 >= 0) {
-        g_title_work.f18--;
-        g_title_work.f16 = ((g_title_work.f18 * 46) * g_title_work.f18) / 484 - 46;
+    if (g_title_work.logo_drop_timer >= 0) {
+        g_title_work.logo_drop_timer--;
+        g_title_work.logo_y_ofs = ((g_title_work.logo_drop_timer * 46) * g_title_work.logo_drop_timer) / 484 - 46;
     }
-    y = g_title_work.f16 + 76;
-    g_title_work.f7CA = y;
-    g_title_work.f7F2 = y;
-    g_title_work.f81A = y;
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, g_title_work.f7C4, 0, 0);
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, g_title_work.f7EC, 0, 0);
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, g_title_work.f814, 0, 0);
+    y = g_title_work.logo_y_ofs + 76;
+    g_title_work.logo_spr0_y = y;
+    g_title_work.logo_spr1_y = y;
+    g_title_work.logo_spr2_y = y;
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, g_title_work.logo_spr0, 0, 0);
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, g_title_work.logo_spr1, 0, 0);
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, g_title_work.logo_spr2, 0, 0);
 }
 
 void title_draw_subtitle_sprite(void) {
     extern s32 prim_draw_sprt();
-    extern S_c76b0_u24 g_game_state;
+    extern TitleSubtitleGameView g_game_state;
 
-    g_game_state.f18204 = prim_draw_sprt(g_game_state.f18204, &g_title_subtitle_sprite, 0, 0);
+    g_game_state.ot_cur = prim_draw_sprt(g_game_state.ot_cur, &g_title_subtitle_sprite, 0, 0);
 }
 
 void title_draw_flash_overlay(void) {
     extern s32 prim_draw_tile();
-    extern S_800c76b0_u25 g_game_state;
-    extern S_80160c1c_u25 g_title_work;
+    extern TitleFlashGameView g_game_state;
+    extern TitleFlashWorkView g_title_work;
 
-    g_title_flash_overlay_poly.r2 = g_title_work.f14;
-    g_title_flash_overlay_poly.g2 = g_title_work.f14;
-    g_title_flash_overlay_poly.b2 = g_title_work.f14;
-    g_title_flash_overlay_poly.r = g_title_work.f14;
-    g_title_flash_overlay_poly.g = g_title_work.f14;
-    g_title_flash_overlay_poly.b = g_title_work.f14;
+    g_title_flash_overlay_poly.r2 = g_title_work.flash_alpha;
+    g_title_flash_overlay_poly.g2 = g_title_work.flash_alpha;
+    g_title_flash_overlay_poly.b2 = g_title_work.flash_alpha;
+    g_title_flash_overlay_poly.r = g_title_work.flash_alpha;
+    g_title_flash_overlay_poly.g = g_title_work.flash_alpha;
+    g_title_flash_overlay_poly.b = g_title_work.flash_alpha;
     do {
-        if (g_title_work.f14 > 0) {
-            g_game_state.f18204 = prim_draw_tile(g_game_state.f18204, &g_title_flash_overlay_poly);
-            g_game_state.f18204 = prim_draw_tile(g_game_state.f18204, (u8 *)&g_title_flash_overlay_poly + 0x20);
+        if (g_title_work.flash_alpha > 0) {
+            g_game_state.ot_cur = prim_draw_tile(g_game_state.ot_cur, &g_title_flash_overlay_poly);
+            g_game_state.ot_cur = prim_draw_tile(g_game_state.ot_cur, (u8 *)&g_title_flash_overlay_poly + 0x20);
         }
     } while (0);
 }
