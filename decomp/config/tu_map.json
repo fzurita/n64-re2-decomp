@@ -383,6 +383,13 @@
       "text_size": 68
     },
     {
+      "id": "boot/hard_h4_break/func_80005438",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80005438",
+      "text_size": 2636
+    },
+    {
       "id": "boot/hard_h4_break/func_80005e84",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",

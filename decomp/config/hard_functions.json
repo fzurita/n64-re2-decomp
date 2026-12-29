@@ -127,15 +127,6 @@
       "reason": "hand-written MIPS assembly (libultra exceptasm.s __osDispatchThread: mtc0 Status/EPC, eret, ld, ldc1)",
       "wip": null
     },
-    ".boot.text:0x80005438": {
-      "vma": "0x80005438",
-      "name": "func_80005438",
-      "section": ".boot.text",
-      "size": 2636,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
     ".ovl01.text1:0x8004276c": {
       "vma": "0x8004276c",
       "name": "func_8004276c",
