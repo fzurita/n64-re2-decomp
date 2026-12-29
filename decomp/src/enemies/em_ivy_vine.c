@@ -346,17 +346,20 @@ typedef s32 (*IvyVineExecFn)(IvyVineDispatchWork *, s32, s32);
 extern u8 g_game_state[];
 extern u8 k_ivy_vine_segment_part_ids[];
 extern s32 g_player_pos;
-extern void (*k_ivy_vine_main_state_tbl[])(IvyVineUpdateWork *, s32, s32);
+typedef void (*k_ivy_vine_main_state_tbl_PcFn)(IvyVineUpdateWork *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_vine_main_state_tbl_PcFn) k_ivy_vine_main_state_tbl[];
 extern u8 g_ivy_vine_hide_sfx_cooldown;
 extern F5_FPTR_CELL(IvyVineVoidFn) k_ivy_vine_move_type_tbl;
-extern void (*k_ivy_vine_type_a_think_tbl[])(void *);
-extern void (*k_ivy_vine_type_a_exec_tbl[])(void *, s32, s32);
-extern IvyVineThinkFn k_ivy_vine_type_b_think_tbl[];
-extern IvyVineExecFn k_ivy_vine_type_b_exec_tbl[];
+typedef void (*k_ivy_vine_type_a_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_ivy_vine_type_a_think_tbl_PcFn) k_ivy_vine_type_a_think_tbl[];
+typedef void (*k_ivy_vine_type_a_exec_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_vine_type_a_exec_tbl_PcFn) k_ivy_vine_type_a_exec_tbl[];
+extern F5_FPTR_CELL(IvyVineThinkFn) k_ivy_vine_type_b_think_tbl[];
+extern F5_FPTR_CELL(IvyVineExecFn) k_ivy_vine_type_b_exec_tbl[];
 extern s32 g_player_state_word;
-extern IvyVineVoidFn k_ivy_vine_damage_react_tbl[];
-extern IvyVineVoidFn k_ivy_vine_death_react_tbl[];
-extern IvyVineVoidFn k_ivy_vine_event_grab_tbl[];
+extern F5_FPTR_CELL(IvyVineVoidFn) k_ivy_vine_damage_react_tbl[];
+extern F5_FPTR_CELL(IvyVineVoidFn) k_ivy_vine_death_react_tbl[];
+extern F5_FPTR_CELL(IvyVineVoidFn) k_ivy_vine_event_grab_tbl[];
 
 extern void col_resolve_actor_all(void *);
 extern s32 blk_path_update_enemy_route(void *, void *, s32, s32);
@@ -389,7 +392,7 @@ void ivy_vine_update(IvyVineUpdateWork *actor) {
         if (g_ivy_vine_hide_sfx_cooldown != 0 && (actor->spawn_params & IVY_SPAWN_FLAG_COOLDOWN_OWNER)) {
             g_ivy_vine_hide_sfx_cooldown--;
         }
-        k_ivy_vine_main_state_tbl[actor->routine_0](actor, actor->anim_seq_ptr, actor->anim_delta_ptr);
+        F5_FPTR_GET(k_ivy_vine_main_state_tbl[actor->routine_0], k_ivy_vine_main_state_tbl_PcFn)(actor, actor->anim_seq_ptr, actor->anim_delta_ptr);
         col_resolve_actor_all(actor);
     }
 }
@@ -473,13 +476,13 @@ void ivy_vine_move(IvyVineExecWork *actor) {
 }
 
 void ivy_vine_move_type_a(IvyVineExecWork *actor, s32 anim_seq, s32 skel_data) {
-    k_ivy_vine_type_a_think_tbl[actor->routine.parts.sub_state](actor);
-    k_ivy_vine_type_a_exec_tbl[actor->routine.parts.sub_state](actor, anim_seq, skel_data);
+    F5_FPTR_GET(k_ivy_vine_type_a_think_tbl[actor->routine.parts.sub_state], k_ivy_vine_type_a_think_tbl_PcFn)(actor);
+    F5_FPTR_GET(k_ivy_vine_type_a_exec_tbl[actor->routine.parts.sub_state], k_ivy_vine_type_a_exec_tbl_PcFn)(actor, anim_seq, skel_data);
 }
 
 void ivy_vine_move_type_b(IvyVineDispatchWork *actor, s32 anim_seq, s32 skel_data) {
-    k_ivy_vine_type_b_think_tbl[actor->routine_1](actor);
-    k_ivy_vine_type_b_exec_tbl[actor->routine_1](actor, anim_seq, skel_data);
+    F5_FPTR_GET(k_ivy_vine_type_b_think_tbl[actor->routine_1], IvyVineThinkFn)(actor);
+    F5_FPTR_GET(k_ivy_vine_type_b_exec_tbl[actor->routine_1], IvyVineExecFn)(actor, anim_seq, skel_data);
 }
 
 void ivy_vine_hide_think(IvyVineHideWork *actor) {
@@ -795,7 +798,7 @@ void ivy_vine_dormant_exec(void) {
 
 void ivy_vine_damage(IvyVineExecWork *actor) {
     u8 pad[4];
-    k_ivy_vine_damage_react_tbl[actor->damage_type]();
+    F5_FPTR_GET(k_ivy_vine_damage_react_tbl[actor->damage_type], IvyVineVoidFn)();
 }
 
 void ivy_vine_damage_retract(IvyVineExecWork *actor) {
@@ -811,7 +814,7 @@ void ivy_vine_damage_retract(IvyVineExecWork *actor) {
 }
 
 void ivy_vine_die(IvyVineExecWork *actor) {
-    k_ivy_vine_death_react_tbl[actor->damage_type]();
+    F5_FPTR_GET(k_ivy_vine_death_react_tbl[actor->damage_type], IvyVineVoidFn)();
 }
 
 void ivy_vine_die_retract(IvyVineDieWork *actor) {
@@ -833,7 +836,7 @@ void ivy_vine_die_retract(IvyVineDieWork *actor) {
 }
 
 void ivy_vine_event(IvyVineExecWork *actor) {
-    k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state]();
+    F5_FPTR_GET(k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state], IvyVineVoidFn)();
 }
 
 void ivy_vine_stub_a(void) {
@@ -845,7 +848,7 @@ void ivy_vine_dead_noop(void) {
 }
 
 void ivy_vine_grab_dispatch_alt(IvyVineExecWork *actor) {
-    k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state]();
+    F5_FPTR_GET(k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state], IvyVineVoidFn)();
 }
 
 void ivy_vine_set_segments_visible(IvyVineVisWork *actor, u8 vine_side, u8 visible) {
@@ -874,7 +877,7 @@ void ivy_vine_set_segments_visible(IvyVineVisWork *actor, u8 vine_side, u8 visib
 
 void ivy_vine_player_grab_update(void *actor_raw) {
     IvyVineExecWork *actor = (IvyVineExecWork *)actor_raw;
-    k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state]();
+    F5_FPTR_GET(k_ivy_vine_event_grab_tbl[actor->routine.parts.sub_state], IvyVineVoidFn)();
 }
 
 void ivy_vine_player_grab_exec(IvyVineExecWork *actor, s32 anim_seq, s32 skel_data) {

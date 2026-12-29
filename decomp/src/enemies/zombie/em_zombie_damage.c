@@ -508,8 +508,10 @@ extern u8 k_zombie_flinch_stagger_tbl[];
 extern s32 k_gte_identity_mtx;
 extern const Chunk8 k_zombie_spin_hit_anim_tbl;
 extern s32 g_player_state_word;
-extern void (*k_zombie_die_weapon_tbl[][9])(ZombieDieDispWork *, s32, s32);
-extern void (*k_zombie_die_posture_tbl[])(ZombieDieDispWork *, s32, s32);
+typedef void (*k_zombie_die_weapon_tbl_PcFn)(ZombieDieDispWork *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_die_weapon_tbl_PcFn) k_zombie_die_weapon_tbl[][9];
+typedef void (*k_zombie_die_posture_tbl_PcFn)(ZombieDieDispWork *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_die_posture_tbl_PcFn) k_zombie_die_posture_tbl[];
 
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
@@ -1737,7 +1739,7 @@ void zombie_die_dispatch(ZombieDieDispWork *actor, s32 skel_data, s32 anim_data)
         F5_PTR_GET(actor->parts, ZombieDieDispPart)[8].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
     }
     if (actor->spawn_flags & 1) {
-        k_zombie_die_posture_tbl[actor->state.b.b1 - 1](actor, skel_data, anim_data);
+        F5_FPTR_GET(k_zombie_die_posture_tbl[actor->state.b.b1 - 1], k_zombie_die_posture_tbl_PcFn)(actor, skel_data, anim_data);
         return;
     }
     if (actor->status_bits & ZOMBIE_STATUS_DOWN) {
@@ -1762,5 +1764,5 @@ void zombie_die_dispatch(ZombieDieDispWork *actor, s32 skel_data, s32 anim_data)
         actor->state.w = ZOMBIE_RTN_CORPSE_INSTANT;
         return;
     }
-    k_zombie_die_weapon_tbl[actor->state.b.b1 - 1][actor->hit_zone](actor, skel_data, anim_data);
+    F5_FPTR_GET(k_zombie_die_weapon_tbl[actor->state.b.b1 - 1][actor->hit_zone], k_zombie_die_weapon_tbl_PcFn)(actor, skel_data, anim_data);
 }

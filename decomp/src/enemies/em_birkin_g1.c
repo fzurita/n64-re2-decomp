@@ -1526,7 +1526,8 @@ typedef struct { u8 b[3]; } BirkinG1FacePolyGrpB;
 typedef struct { u8 b[6]; } BirkinG1FacePolyGrpC;
 
 extern s32 g_player_actor;
-extern void (*k_birkin_g1_main_state_tbl[])(BirkinG1UpdateActor *, s32, s32);
+typedef void (*k_birkin_g1_main_state_tbl_PcFn)(BirkinG1UpdateActor *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g1_main_state_tbl_PcFn) k_birkin_g1_main_state_tbl[];
 extern s8 g_birkin_g1_eye_uv_x;
 extern s8 g_birkin_g1_eye_uv_y;
 extern s8 g_birkin_g1_eye_uv_target_x;
@@ -1542,7 +1543,8 @@ extern u16 k_birkin_g1_retreat_yaw_room_b[];
 extern s8 k_birkin_g1_body_pulse_curve[];
 extern s32 k_birkin_g1_face_anim_roar;
 extern s32 k_birkin_g1_face_anim_mutate;
-extern void (*k_birkin_g1_embryo_organ_tbl[])(void *);
+typedef void (*k_birkin_g1_embryo_organ_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_birkin_g1_embryo_organ_tbl_PcFn) k_birkin_g1_embryo_organ_tbl[];
 extern s32 k_gte_identity_mtx;
 extern u8 k_birkin_g1_flinch_weight_tbl[];
 extern s32 k_birkin_g1_event_grab_tbl;
@@ -1552,7 +1554,8 @@ extern BirkinG1EyeUvPolyIds k_birkin_g1_eye_uv_poly_ids;
 extern BirkinG1FacePolyGrpA k_birkin_g1_face_poly_grp_a;
 extern BirkinG1FacePolyGrpB k_birkin_g1_face_poly_grp_b;
 extern BirkinG1FacePolyGrpC k_birkin_g1_face_poly_grp_c;
-extern void (*k_birkin_g1_eyelid_morph_tbl[])(void *);
+typedef void (*k_birkin_g1_eyelid_morph_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_birkin_g1_eyelid_morph_tbl_PcFn) k_birkin_g1_eyelid_morph_tbl[];
 
 extern void actor_trigger_anim_sfx(BirkinG1UpdateActor *);
 extern void ik_calc_head_yaw_offset(BirkinG1UpdateActor *, s32, s16 *);
@@ -1671,7 +1674,7 @@ void birkin_g1_update(BirkinG1UpdateActor *actor) {
             actor->fire_fx_cooldown--;
         }
         actor->pulse_phase = (actor->pulse_phase + 1) & BIT_MASK_6;
-        k_birkin_g1_main_state_tbl[actor->state_word](actor, actor->anim_ptr_a, actor->anim_ptr_b);
+        F5_FPTR_GET(k_birkin_g1_main_state_tbl[actor->state_word], k_birkin_g1_main_state_tbl_PcFn)(actor, actor->anim_ptr_a, actor->anim_ptr_b);
         birkin_g1_update_blood_spray((BirkinG1Actor *)actor);
         F5_PTR_SET(actor->target_actor, void, &g_player_actor);
         ik_calc_head_yaw_offset(actor, actor->rot_y, &head_yaw_ofs);
@@ -3146,7 +3149,7 @@ void birkin_g1_implant_scene_exec(BirkinG1ImplantSceneActor *actor, s32 anim_hdr
 }
 
 void birkin_g1_update_embryo_organ(BirkinG1Work *actor, void *part) {
-    k_birkin_g1_embryo_organ_tbl[actor->flinch_decay_timer](actor);
+    F5_FPTR_GET(k_birkin_g1_embryo_organ_tbl[actor->flinch_decay_timer], k_birkin_g1_embryo_organ_tbl_PcFn)(actor);
 }
 
 void birkin_g1_embryo_hide(s32 actor, s32 *part_flags) {
@@ -4179,7 +4182,7 @@ void birkin_g1_step_face_anim(BirkinG1Work *actor, void *head_part, BirkinG1Face
 }
 
 void birkin_g1_update_eyelid_morph(BirkinG1Work *actor, void *eye_part) {
-    k_birkin_g1_eyelid_morph_tbl[actor->eyelid_state](actor);
+    F5_FPTR_GET(k_birkin_g1_eyelid_morph_tbl[actor->eyelid_state], k_birkin_g1_eyelid_morph_tbl_PcFn)(actor);
 }
 
 void birkin_g1_eyelid_idle(void) {

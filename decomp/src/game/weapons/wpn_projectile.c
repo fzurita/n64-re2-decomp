@@ -335,7 +335,7 @@ extern s32 g_sca_query_floor_y;
 extern s32 g_sca_query_hit_flags;
 extern F5_PTR_CELL(EnemyHitObj) g_enemy_ptr_list[];
 extern F5_PTR_CELL(DmgEntry) g_wpn_em_dmg_table_ptrs[];
-extern WpnAutoStateFn k_wpn_auto_state_table[];
+extern F5_FPTR_CELL(WpnAutoStateFn) k_wpn_auto_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -914,7 +914,7 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bon
 }
 
 void wpn_dispatch_auto_weapon_state(PlayerAimWork *player) {
-    k_wpn_auto_state_table[player->state_sub.b.state]();
+    F5_FPTR_GET(k_wpn_auto_state_table[player->state_sub.b.state], WpnAutoStateFn)();
 }
 
 void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {

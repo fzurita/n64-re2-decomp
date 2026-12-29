@@ -1072,10 +1072,10 @@ typedef struct {
 } CrowPlayerPeckedGameState;
 
 extern s32 g_player_pos;
-extern CrowThinkFn k_crow_flock_think_tbl[];
-extern CrowActionFn k_crow_flock_action_tbl[];
-extern CrowThinkFn k_crow_solo_think_tbl[];
-extern CrowActionFn k_crow_solo_action_tbl[];
+extern F5_FPTR_CELL(CrowThinkFn) k_crow_flock_think_tbl[];
+extern F5_FPTR_CELL(CrowActionFn) k_crow_flock_action_tbl[];
+extern F5_FPTR_CELL(CrowThinkFn) k_crow_solo_think_tbl[];
+extern F5_FPTR_CELL(CrowActionFn) k_crow_solo_action_tbl[];
 extern s32 k_gte_identity_mtx;
 extern s32 k_crow_damage_state_tbl;
 extern s32 k_crow_event_state_tbl;
@@ -1120,7 +1120,7 @@ typedef s32 (*CrowVoidFn)(void);
 
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
-extern CrowMainStateFn k_crow_main_state_tbl[];
+extern F5_FPTR_CELL(CrowMainStateFn) k_crow_main_state_tbl[];
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
@@ -1161,7 +1161,7 @@ void crow_update(CrowUpdateActor *actor) {
     } else {
         actor->col_ofs_y = 0;
     }
-    k_crow_main_state_tbl[actor->routine_0](actor, actor->anim_ptr_a, actor->anim_ptr_b);
+    F5_FPTR_GET(k_crow_main_state_tbl[actor->routine_0], CrowMainStateFn)(actor, actor->anim_ptr_a, actor->anim_ptr_b);
     crow_update_shadow_scale((CrowActor *)actor);
     crow_release_attack_lock((CrowActor *)actor);
     col_resolve_actor_all(actor);
@@ -1234,7 +1234,7 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->attr.flags = (u16) (actor->attr.flags & CROW_ATTR_CLEAR_EVENT);
         actor->routine.s.r1.s = (s8) (actor->attr.bytes.lo & BIT_MASK_4);
         actor->sub.f.crow_flags = (u16) (actor->sub.f.crow_flags | CROW_FLG_ALERTED);
-        k_crow_main_state_tbl[actor->routine.s.r0.u](actor, anim_a, anim_b);
+        F5_FPTR_GET(k_crow_main_state_tbl[actor->routine.s.r0.u], CrowMainStateFn)(actor, anim_a, anim_b);
     }
     if (actor->attr.flags & CROW_ATTR_HIGH_PERCH) {
         actor->invuln_timer = S8_SIGN_BIT;
@@ -1271,11 +1271,11 @@ void crow_ai_dispatch(CrowAiActor *actor, s32 anim_a, s32 anim_b) {
         blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
     }
     if (actor->attr_flags & CROW_ATTR_SOLO_AI) {
-        k_crow_solo_think_tbl[actor->routine_1](actor);
-        k_crow_solo_action_tbl[actor->routine_1](actor, anim_a, anim_b);
+        F5_FPTR_GET(k_crow_solo_think_tbl[actor->routine_1], CrowThinkFn)(actor);
+        F5_FPTR_GET(k_crow_solo_action_tbl[actor->routine_1], CrowActionFn)(actor, anim_a, anim_b);
     } else {
-        k_crow_flock_think_tbl[actor->routine_1](actor);
-        k_crow_flock_action_tbl[actor->routine_1](actor, anim_a, anim_b);
+        F5_FPTR_GET(k_crow_flock_think_tbl[actor->routine_1], CrowThinkFn)(actor);
+        F5_FPTR_GET(k_crow_flock_action_tbl[actor->routine_1], CrowActionFn)(actor, anim_a, anim_b);
     }
 }
 

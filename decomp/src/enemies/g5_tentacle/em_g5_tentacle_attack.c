@@ -1120,10 +1120,11 @@ extern s32 g_player_state_word;
 extern G5WallPullVec3s k_g5_tentacle_wall_pull_rot_tbl[];
 extern u16 k_g5_tentacle_lash_pitch_tbl[];
 extern G5SmashParamEntry k_g5_tentacle_smash_param_tbl[];
-extern void (*k_g5_tentacle_damage_react_tbl[][9])(void *, s32, s32);
+typedef void (*k_g5_tentacle_damage_react_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_g5_tentacle_damage_react_tbl_PcFn) k_g5_tentacle_damage_react_tbl[][9];
 typedef void (*G5TentacleStateFn)();
 
-extern G5TentacleStateFn k_g5_tentacle_pl_dead_tbl[];
+extern F5_FPTR_CELL(G5TentacleStateFn) k_g5_tentacle_pl_dead_tbl[];
 extern s32 g_g5_tentacle_skin_joint_0;
 extern s32 g_g5_tentacle_skin_joint_1;
 extern s32 g_g5_tentacle_skin_joint_2;
@@ -1148,7 +1149,7 @@ extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 void g5_tentacle_update_chain_mtx(void *actor, void *parts);
 void g5_tentacle_update_part_rot(void *actor, void *parts);
 
-extern G5TentacleStateFn k_g5_tentacle_death_hit_tbl[];
+extern F5_FPTR_CELL(G5TentacleStateFn) k_g5_tentacle_death_hit_tbl[];
 extern u8 g_game_state[];
 extern u8 k_g5_tentacle_slam_rot_tbl[];
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
@@ -1976,7 +1977,7 @@ void g5_tentacle_dormant_pose(G5DormantPoseActor *actor, s32 anim_a, s32 anim_b)
 }
 
 void g5_tentacle_damage_dispatch(G5TentacleDispatchActor *actor, s32 anim_a, s32 anim_b) {
-    k_g5_tentacle_damage_react_tbl[actor->sub_state - 1][actor->hit_zone](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_g5_tentacle_damage_react_tbl[actor->sub_state - 1][actor->hit_zone], k_g5_tentacle_damage_react_tbl_PcFn)(actor, anim_a, anim_b);
 }
 
 void g5_tentacle_damage_a_noop(void) {
@@ -1992,7 +1993,7 @@ void g5_tentacle_death_dispatch(G5TentacleDispatchActor *actor, s32 anim_a, s32 
     s32 row = actor->sub_state - 1;
     s32 col = actor->hit_zone;
 
-    k_g5_tentacle_death_hit_tbl[row * 9 + col](actor, anim_a, anim_b, col);
+    F5_FPTR_GET(k_g5_tentacle_death_hit_tbl[row * 9 + col], G5TentacleStateFn)(actor, anim_a, anim_b, col);
 }
 
 void g5_tentacle_death_noop(void) {
@@ -2001,7 +2002,7 @@ void g5_tentacle_death_noop(void) {
 
 void g5_tentacle_attack_dispatch(G5TentacleDispatchActor *actor) {
 
-    k_g5_tentacle_death_hit_tbl[actor->sub_state]();
+    F5_FPTR_GET(k_g5_tentacle_death_hit_tbl[actor->sub_state], G5TentacleStateFn)();
 }
 
 void g5_tentacle_attack_noop(void) {
@@ -2014,7 +2015,7 @@ void g5_tentacle_corpse_noop(void) {
 
 void g5_tentacle_player_hit_dispatch(G5TentacleDispatchActor *player) {
 
-    k_g5_tentacle_death_hit_tbl[player->sub_state]();
+    F5_FPTR_GET(k_g5_tentacle_death_hit_tbl[player->sub_state], G5TentacleStateFn)();
 }
 
 void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *player) {
@@ -2223,7 +2224,7 @@ void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *player, s32 anim_a, s32 a
 }
 
 void g5_tentacle_player_dead_dispatch(G5TentacleDispatchActor *player) {
-    k_g5_tentacle_pl_dead_tbl[player->sub_state]();
+    F5_FPTR_GET(k_g5_tentacle_pl_dead_tbl[player->sub_state], G5TentacleStateFn)();
 }
 
 void g5_tentacle_update_chain_mtx(void *actor, void *parts) {

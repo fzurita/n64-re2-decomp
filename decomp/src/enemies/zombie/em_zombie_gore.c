@@ -251,7 +251,8 @@ typedef struct {
 } ZombieSplashActor;
 
 extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
-extern void (*k_zombie_pl_death_state_tbl[])(void);
+typedef void (*k_zombie_pl_death_state_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_zombie_pl_death_state_tbl_PcFn) k_zombie_pl_death_state_tbl[];
 extern SVECTOR k_zombie_severed_head_vel;
 extern GameState g_game_state;
 extern ZombieHeadMtx k_gte_identity_mtx;
@@ -442,7 +443,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
 void zombie_pl_death_dispatch(ZombieEatenActor *actor) {
     s16 water_level;
 
-    k_zombie_pl_death_state_tbl[actor->rno.b.b1]();
+    F5_FPTR_GET(k_zombie_pl_death_state_tbl[actor->rno.b.b1], k_zombie_pl_death_state_tbl_PcFn)();
     water_level = actor->water_level;
     if ((water_level != 0) && ((F5_PTR_GET(actor->parts, ModelPart)[0].pos_y - ZOMBIE_WATER_SPLASH_THRESH) < water_level) && ((actor->anim.b.b1 & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash((ZombieSplashActor *)actor);

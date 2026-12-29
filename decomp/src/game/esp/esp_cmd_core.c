@@ -273,7 +273,8 @@ typedef struct {
 
 extern EspGameLoopLight g_gameloop_ctrl;
 extern s32 k_gte_identity_mtx;
-extern void (*k_esp_cmd_dispatch_table[])(s32);
+typedef void (*k_esp_cmd_dispatch_table_PcFn)(s32);
+extern F5_FPTR_CELL(k_esp_cmd_dispatch_table_PcFn) k_esp_cmd_dispatch_table[];
 extern s32 g_sca_query_hit_flags;
 extern Pair8 k_esp_spark_shot_hitbox;
 extern F5_PTR_CELL(Target3A) g_player_target_actor;
@@ -389,7 +390,7 @@ void esp_cmd_check_floor_water_hit(void) {
         p->cmd_id = 0;
         p->status_flags = 0;
         if (F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->esp_id == ESP_ID_WATER_CALLBACK_KIND) {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd]((s32)F5_PTR_ADDR(F5_PTR_GET(g_esp_cur_slot, void)));
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd], k_esp_cmd_dispatch_table_PcFn)((s32)F5_PTR_ADDR(F5_PTR_GET(g_esp_cur_slot, void)));
         }
     } else {
         query_pos[0] = F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->pos_x;
@@ -397,14 +398,14 @@ void esp_cmd_check_floor_water_hit(void) {
         query_pos[2] = F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->pos_z;
         res = sca_query_floor_ceil_y(query_pos, 2, ESP_FLOOR_QUERY_RANGE, 0);
         if (res < query_pos[1]) {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd](res);
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd], k_esp_cmd_dispatch_table_PcFn)(res);
             return;
         }
         if (g_sca_query_hit_flags != 0) {
             if (res != F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->last_floor_y) {
-                k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd](res);
+                F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->hit_cmd], k_esp_cmd_dispatch_table_PcFn)(res);
             } else {
-                k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->same_floor_cmd](res);
+                F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFloorCheckSlot)->same_floor_cmd], k_esp_cmd_dispatch_table_PcFn)(res);
             }
             return;
         }

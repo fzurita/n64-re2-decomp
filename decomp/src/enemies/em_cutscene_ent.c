@@ -52,14 +52,15 @@ typedef struct {
 } CutsceneEntWork;
 
 extern CutsceneGameState g_game_state;
-extern void (*k_cutscene_ent_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_cutscene_ent_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_cutscene_ent_main_state_tbl_PcFn) k_cutscene_ent_main_state_tbl[];
 
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void cutscene_ent_main(CutsceneEntWork *ent) {
     if (!(g_game_state.status_flags & CUTSCENE_SYS_FLAG_PAUSED)) {
-        k_cutscene_ent_main_state_tbl[ent->state.b.routine_0](ent, ent->anim_data_ptr, ent->skel_data_ptr);
+        F5_FPTR_GET(k_cutscene_ent_main_state_tbl[ent->state.b.routine_0], k_cutscene_ent_main_state_tbl_PcFn)(ent, ent->anim_data_ptr, ent->skel_data_ptr);
     }
 }
 

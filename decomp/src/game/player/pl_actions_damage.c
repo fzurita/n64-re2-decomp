@@ -844,8 +844,10 @@ extern PlClimbDownWork g_omodel_array[];
 extern s8 k_analog_stick_deadzone_pos_y;
 extern s32 g_analog_stick_mag;
 extern s16 k_pl_walk_anim_ids[];
-extern void (*k_pl_damage_state_table[])(void *, s32, s32);
-extern void (*k_pl_death_state_table[])(void *, s32, s32);
+typedef void (*k_pl_damage_state_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_pl_damage_state_table_PcFn) k_pl_damage_state_table[];
+typedef void (*k_pl_death_state_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_pl_death_state_table_PcFn) k_pl_death_state_table[];
 extern MATRIX k_gte_identity_mtx;
 extern u8 k_pl_muzzle_flash_wpn_types[];
 extern WpnOff k_pl_muzzle_flash_offsets[];
@@ -1452,7 +1454,7 @@ void pl_anim_auto_walk(PlAutoWalkWork *player) {
 
 void pl_state_damage_dispatch(PlDmgDispatchWork *player) {
     ((PlGameStateDmg *)g_game_state)->game_status_flg |= PL_GSTAT_LOCK_INPUT;
-    k_pl_damage_state_table[player->routine_1](player, player->ext_anim_tbl, player->ext_anim_data);
+    F5_FPTR_GET(k_pl_damage_state_table[player->routine_1], k_pl_damage_state_table_PcFn)(player, player->ext_anim_tbl, player->ext_anim_data);
 }
 
 void pl_dmg_flinch_light(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) {
@@ -1692,7 +1694,7 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
 
 void pl_state_death_dispatch(PlDmgDispatchWork *player) {
     ((PlGameStateDeath *)g_game_state)->game_status_flg |= PL_GSTAT_LOCK_INPUT;
-    k_pl_death_state_table[player->routine_1](player, player->ext_anim_tbl, player->ext_anim_data);
+    F5_FPTR_GET(k_pl_death_state_table[player->routine_1], k_pl_death_state_table_PcFn)(player, player->ext_anim_tbl, player->ext_anim_data);
 }
 
 void pl_death_collapse(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) {

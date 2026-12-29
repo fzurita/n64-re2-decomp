@@ -1210,17 +1210,19 @@ extern U32Parts g_tyrant_bleed_saved_zone;
 extern TyrantFlameFxEntry k_tyrant_flame_fx_tbl[];
 extern TyrantSparkFxEntry k_tyrant_spark_fx_tbl[];
 extern F5_PTR_CELL(TyrantSparkFxEntry) g_tyrant_spark_fx_cursor;
-extern void (*k_tyrant_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_tyrant_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_tyrant_main_state_tbl_PcFn) k_tyrant_main_state_tbl[];
 extern u16 k_tyrant_init_hp_tbl[];
 extern u8 k_tyrant_init_substate_tbl[];
-extern void (*k_tyrant_move_think_tbl[])(void *, s32, s32);
+typedef void (*k_tyrant_move_think_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_tyrant_move_think_tbl_PcFn) k_tyrant_move_think_tbl[];
 extern s32 k_gte_identity_mtx;
 extern s32 g_tyrant_flinch_bag_rem;
 extern s32 g_tyrant_flinch_bag_bits;
 typedef s32 (*TyrantStateFn)();
 
-extern TyrantStateFn k_tyrant_damage_react_tbl[];
-extern TyrantStateFn k_tyrant_death_grab_tbl[];
+extern F5_FPTR_CELL(TyrantStateFn) k_tyrant_damage_react_tbl[];
+extern F5_FPTR_CELL(TyrantStateFn) k_tyrant_death_grab_tbl[];
 
 extern void *skin_alloc_joint_blend_bufs(void *, void *, void *, void *);
 extern void skin_blend_joint_vertices(void *, void *, void *);
@@ -1243,7 +1245,7 @@ void tyrant_spawn_flame_fx(TyrantActor *actor);
 void tyrant_tick_spark_fx(TyrantActor *actor);
 void tyrant_player_grab_update(TyrantActor *player);
 
-extern TyrantStateFn k_tyrant_move_exec_tbl[];
+extern F5_FPTR_CELL(TyrantStateFn) k_tyrant_move_exec_tbl[];
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern void actor_apply_local_vel_xz(void *, s32);
@@ -1662,7 +1664,7 @@ void tyrant_update(TyrantUpdateWork *actor) {
         if (actor->hit_cooldown & BIT_MASK_7) {
             actor->hit_cooldown--;
         }
-        k_tyrant_main_state_tbl[actor->routine_0](actor, actor->anim_data_ptr, actor->bone_data_ptr);
+        F5_FPTR_GET(k_tyrant_main_state_tbl[actor->routine_0], k_tyrant_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->bone_data_ptr);
         if (actor->punch_cooldown != 0) {
             actor->punch_cooldown--;
         }
@@ -1856,8 +1858,8 @@ void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
 
 void tyrant_move(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
-    k_tyrant_move_think_tbl[actor->routine.b.b1](actor, anim_data, bone_data);
-    k_tyrant_move_exec_tbl[actor->routine.b.b1](actor, anim_data, bone_data);
+    F5_FPTR_GET(k_tyrant_move_think_tbl[actor->routine.b.b1], k_tyrant_move_think_tbl_PcFn)(actor, anim_data, bone_data);
+    F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.b.b1], TyrantStateFn)(actor, anim_data, bone_data);
     em_util_reset_anim_on_state(actor, actor->prev_state_word);
     actor->prev_state_word = actor->routine.w;
 }
@@ -2973,7 +2975,7 @@ void tyrant_damage(TyrantActor *actor, s32 anim_data, s32 bone_data) {
         actor->routine.b.b1 = (u8)INVALID_IDX_U8;
         tyrant_select_damage_react(actor);
     }
-    k_tyrant_damage_react_tbl[actor->hit_zone](actor, anim_data, bone_data);
+    F5_FPTR_GET(k_tyrant_damage_react_tbl[actor->hit_zone], TyrantStateFn)(actor, anim_data, bone_data);
 }
 
 void tyrant_damage_flinch_light(TyrantActor *actor) {
@@ -3048,7 +3050,7 @@ void tyrant_damage_ignore(TyrantActor *actor) {
 
     actor->routine.w = actor->saved_routine;
     if (actor->routine.b.b0 == 1) {
-        k_tyrant_move_exec_tbl[actor->routine.b.b1]();
+        F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.b.b1], TyrantStateFn)();
         return;
     }
     actor->routine.w = RE2_RTN_MOVE_1;
@@ -3063,11 +3065,11 @@ s32 tyrant_die(TyrantActor *actor, s32 anim_data, s32 bone_data) {
         actor->routine.b.b1 = (u8)INVALID_IDX_U8;
         tyrant_select_death_react(actor);
     }
-    return k_tyrant_death_grab_tbl[actor->hit_zone](actor, anim_data, bone_data);
+    return F5_FPTR_GET(k_tyrant_death_grab_tbl[actor->hit_zone], TyrantStateFn)(actor, anim_data, bone_data);
 }
 
 void tyrant_player_grab_update(TyrantActor *player) {
-    k_tyrant_death_grab_tbl[player->routine.b.b1]();
+    F5_FPTR_GET(k_tyrant_death_grab_tbl[player->routine.b.b1], TyrantStateFn)();
 }
 
 void tyrant_player_knockback_front(TyrantActor *player) {

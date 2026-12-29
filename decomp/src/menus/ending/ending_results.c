@@ -333,7 +333,8 @@ typedef struct {
     Slot box[64];
 } Ovl07Dat;
 
-extern void (*k_ending_state_tbl[])(void);
+typedef void (*k_ending_state_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_ending_state_tbl_PcFn) k_ending_state_tbl[];
 extern u8 g_ending_main_state;
 extern s32 g_arena_room_scratch_buf;
 extern s32 g_pad_rumble_stop_req;
@@ -423,7 +424,7 @@ void ending_main(void) {
 
     ending_init();
     do {
-        k_ending_state_tbl[g_ending_main_state]();
+        F5_FPTR_GET(k_ending_state_tbl[g_ending_main_state], k_ending_state_tbl_PcFn)();
         ending_draw_result_labels();
         task_sleep(1);
     } while (1);

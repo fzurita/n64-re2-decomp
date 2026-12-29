@@ -1,0 +1,16 @@
+build/
+build_*/
+third_party/
+captures/
+*.ck
+*.sra
+*.eep
+*.pak
+*.cfg
+*.png
+*.z64
+*.n64
+*.v64
+*.exe
+*.dll
+__pycache__/

@@ -161,15 +161,17 @@ typedef void (*DummyEmDamageReactFn)(void *, s32, s32);
 
 extern u8 g_game_state[];
 extern s32 g_player_pos;
-extern void (*k_dummy_em_main_state_tbl[])(void *, s32, s32);
-extern DummyEmFn0 k_dummy_em_ai_mode_tbl;
-extern DummyEmRoutineFn1 k_dummy_em_mode_a_think_tbl[];
-extern DummyEmRoutineFn3 k_dummy_em_mode_a_exec_tbl[];
-extern DummyEmRoutineFn3 ovl34_D_80162628_b[];
-extern void (*k_dummy_em_death_react_tbl[][9])(void *, s32, s32, u8);
-extern DummyEmFn0 k_dummy_em_attack_pl_hit_tbl[];
-extern DummyEmFn0 k_dummy_em_pl_dead_tbl[];
-extern DummyEmDamageReactFn k_dummy_em_damage_react_tbl[][9];
+typedef void (*k_dummy_em_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_dummy_em_main_state_tbl_PcFn) k_dummy_em_main_state_tbl[];
+extern F5_FPTR_CELL(DummyEmFn0) k_dummy_em_ai_mode_tbl;
+extern F5_FPTR_CELL(DummyEmRoutineFn1) k_dummy_em_mode_a_think_tbl[];
+extern F5_FPTR_CELL(DummyEmRoutineFn3) k_dummy_em_mode_a_exec_tbl[];
+extern F5_FPTR_CELL(DummyEmRoutineFn3) ovl34_D_80162628_b[];
+typedef void (*k_dummy_em_death_react_tbl_PcFn)(void *, s32, s32, u8);
+extern F5_FPTR_CELL(k_dummy_em_death_react_tbl_PcFn) k_dummy_em_death_react_tbl[][9];
+extern F5_FPTR_CELL(DummyEmFn0) k_dummy_em_attack_pl_hit_tbl[];
+extern F5_FPTR_CELL(DummyEmFn0) k_dummy_em_pl_dead_tbl[];
+extern F5_FPTR_CELL(DummyEmDamageReactFn) k_dummy_em_damage_react_tbl[][9];
 
 extern void col_resolve_actor_all(void *);
 extern void col_check_actor_bg(void *, s32);
@@ -193,7 +195,7 @@ void dummy_em_main(DummyEmWork *em) {
         if (cooldown & BIT_MASK_7) {
             em->hit_cooldown = (u8) (cooldown - 1);
         }
-        k_dummy_em_main_state_tbl[em->routine.b.main_state](em, em->anim_data_ptr, em->skel_data_ptr);
+        F5_FPTR_GET(k_dummy_em_main_state_tbl[em->routine.b.main_state], k_dummy_em_main_state_tbl_PcFn)(em, em->anim_data_ptr, em->skel_data_ptr);
         col_resolve_actor_all(em);
         col_check_actor_bg(em, DUMMY_BG_COL_RADIUS);
     }
@@ -233,18 +235,18 @@ void dummy_em_init(DummyEmWork *em) {
 }
 
 void dummy_em_ai_dispatch(DummyEmWork *em) {
-    (&k_dummy_em_ai_mode_tbl)[em->status_flags & BIT_MASK_6]();
+    F5_FPTR_GET((&k_dummy_em_ai_mode_tbl)[em->status_flags & BIT_MASK_6], DummyEmFn0)();
 }
 
 void dummy_em_mode_a_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
-    k_dummy_em_mode_a_think_tbl[em->routine_1](em);
-    k_dummy_em_mode_a_exec_tbl[em->routine_1](em, anim_data, skel_data);
+    F5_FPTR_GET(k_dummy_em_mode_a_think_tbl[em->routine_1], DummyEmRoutineFn1)(em);
+    F5_FPTR_GET(k_dummy_em_mode_a_exec_tbl[em->routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
 }
 
 void dummy_em_mode_b_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
 
     ((DummyEmRoutineFn1 *)k_dummy_em_damage_react_tbl)[em->routine_1](em);
-    ovl34_D_80162628_b[em->routine_1](em, anim_data, skel_data);
+    F5_FPTR_GET(ovl34_D_80162628_b[em->routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
 }
 
 void dummy_em_turn_init(DummyEmWork *em) {
@@ -364,7 +366,7 @@ void dummy_em_action_17_noop(void) {
 }
 
 void dummy_em_damage_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
-    k_dummy_em_damage_react_tbl[em->routine.b.sub_state - 1][em->hit_zone](em, anim_data, skel_data);
+    F5_FPTR_GET(k_dummy_em_damage_react_tbl[em->routine.b.sub_state - 1][em->hit_zone], DummyEmDamageReactFn)(em, anim_data, skel_data);
 }
 
 void dummy_em_damage_alt_noop(void) {
@@ -377,7 +379,7 @@ void dummy_em_damage_noop(void) {
 
 void dummy_em_death_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
     u8 hit_zone = em->hit_zone;
-    k_dummy_em_death_react_tbl[(s32)em->routine.b.sub_state - 1][hit_zone](em, anim_data, skel_data, hit_zone);
+    F5_FPTR_GET(k_dummy_em_death_react_tbl[(s32)em->routine.b.sub_state - 1][hit_zone], k_dummy_em_death_react_tbl_PcFn)(em, anim_data, skel_data, hit_zone);
 }
 
 void dummy_em_death_noop(void) {
@@ -385,7 +387,7 @@ void dummy_em_death_noop(void) {
 }
 
 void dummy_em_attack_dispatch(DummyEmWork *em) {
-    k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state]();
+    F5_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmFn0)();
 }
 
 void dummy_em_attack_noop(void) {
@@ -397,7 +399,7 @@ void dummy_em_corpse_noop(void) {
 }
 
 void dummy_em_player_hit_dispatch(DummyEmWork *em) {
-    k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state]();
+    F5_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmFn0)();
 }
 
 void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel_data) {
@@ -464,5 +466,5 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
 }
 
 void dummy_em_player_dead_dispatch(DummyEmWork *em) {
-    k_dummy_em_pl_dead_tbl[em->routine.b.sub_state]();
+    F5_FPTR_GET(k_dummy_em_pl_dead_tbl[em->routine.b.sub_state], DummyEmFn0)();
 }

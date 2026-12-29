@@ -369,7 +369,8 @@ typedef struct {
     u16 end_yaw_delta;
 } EvtActRootmotWork;
 
-extern void (*k_evtact_action_handler_table[])(EvtActDispatchWork *, s32, s32);
+typedef void (*k_evtact_action_handler_table_PcFn)(EvtActDispatchWork *, s32, s32);
+extern F5_FPTR_CELL(k_evtact_action_handler_table_PcFn) k_evtact_action_handler_table[];
 extern EvtRunAnimIds k_evtact_run_anim_ids;
 extern EvtRunSpeedPair k_evtact_run_speed_table[];
 extern EvtIdleAnimIds k_evtact_idle_anim_ids;
@@ -436,7 +437,7 @@ void evtact_dispatch_action(EvtActDispatchWork *actor, s32 anim_tbl, s32 anim_da
             goto skip_call;
         }
     }
-    k_evtact_action_handler_table[actor->routine_1](actor, cur_anim_tbl, cur_anim_data);
+    F5_FPTR_GET(k_evtact_action_handler_table[actor->routine_1], k_evtact_action_handler_table_PcFn)(actor, cur_anim_tbl, cur_anim_data);
 skip_call:
     actor->ctrl_flg ^= EVTACT_CTRL_HALF_PHASE;
     if (actor->ctrl_flg & EVTACT_CTRL_IK_LEFT) {

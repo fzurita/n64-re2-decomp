@@ -570,15 +570,18 @@ typedef struct {
     F5_PTR_CELL(IvyPartMtx) parts_work;
 } IvyEspActor;
 
-extern void (*k_ivy_tendril_main_state_tbl[])(IvyTendrilWork *, s32, s32);
+typedef void (*k_ivy_tendril_main_state_tbl_PcFn)(IvyTendrilWork *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_tendril_main_state_tbl_PcFn) k_ivy_tendril_main_state_tbl[];
 extern s32 g_ivy_tendril_shaft_resist_cnt;
 typedef s32 (*IvyTendrilStateFn)();
 
-extern IvyTendrilStateFn k_ivy_tendril_move_state_tbl[];
-extern void (*k_ivy_tendril_lash_state_tbl[])(void *);
-extern IvyTendrilStateFn k_ivy_tendril_parent_die_tbl[];
-extern void (*k_ivy_tendril_corpse_ambush_tbl[])(void *, s32, s32);
-extern IvyTendrilStateFn k_ivy_tendril_shaft_dmg_tbl[];
+extern F5_FPTR_CELL(IvyTendrilStateFn) k_ivy_tendril_move_state_tbl[];
+typedef void (*k_ivy_tendril_lash_state_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_ivy_tendril_lash_state_tbl_PcFn) k_ivy_tendril_lash_state_tbl[];
+extern F5_FPTR_CELL(IvyTendrilStateFn) k_ivy_tendril_parent_die_tbl[];
+typedef void (*k_ivy_tendril_corpse_ambush_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_tendril_corpse_ambush_tbl_PcFn) k_ivy_tendril_corpse_ambush_tbl[];
+extern F5_FPTR_CELL(IvyTendrilStateFn) k_ivy_tendril_shaft_dmg_tbl[];
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern u32 actor_rand_u8(void);
@@ -633,7 +636,7 @@ void ivy_tendril_update(IvyTendrilWork *work) {
         if (work->attack_cooldown != 0) {
             work->attack_cooldown--;
         }
-        k_ivy_tendril_main_state_tbl[work->routine_0](work, work->anim_data_ptr, work->anim_work_ptr);
+        F5_FPTR_GET(k_ivy_tendril_main_state_tbl[work->routine_0], k_ivy_tendril_main_state_tbl_PcFn)(work, work->anim_data_ptr, work->anim_work_ptr);
         if (work->is_shaft_tendril == 0) {
             IvyParentCtrl *p = &F5_PTR_GET(work->parent_actor, IvyParentWork)->ctrl;
             if (work->fade_active != 0 && p->fade_trigger != 0) {
@@ -734,7 +737,7 @@ void ivy_tendril_move_dispatch(IvyTendrilActor *actor) {
     u8 cmd_id;
     IvyParentCtrl *parent_ctrl;
 
-    k_ivy_tendril_move_state_tbl[actor->state.s.sub.u]();
+    F5_FPTR_GET(k_ivy_tendril_move_state_tbl[actor->state.s.sub.u], IvyTendrilStateFn)();
     if ((actor->sub.is_shaft_tendril == 0) && (parent_ctrl = &F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl, cmd_id = parent_ctrl->command_id, (cmd_id != 0)) && (cmd_state = ((cmd_id & BIT_MASK_7) - 1) & BYTE_MASK, (actor->state.s.sub.u != cmd_state))) {
         if (cmd_id & IVY_CMD_TARGET_SINGLE_BIT) {
             if (parent_ctrl->command_mask != actor->sub.tendril_idx) {
@@ -764,7 +767,7 @@ void ivy_tendril_idle_sway(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
 void ivy_tendril_lash_attack(IvyTendrilActor *actor) {
 
     IvyTargetActor *p;
-    k_ivy_tendril_lash_state_tbl[actor->state.s.lo.b.sub_state](actor);
+    F5_FPTR_GET(k_ivy_tendril_lash_state_tbl[actor->state.s.lo.b.sub_state], k_ivy_tendril_lash_state_tbl_PcFn)(actor);
     if (F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl.target_partner != 0) {
         p = F5_PTR_GET(((GameStatePartnerPtrU8 *)g_game_state)->partner_actor, IvyTargetActor);
     } else {
@@ -1018,7 +1021,7 @@ void ivy_tendril_shaft_attack(IvyTendrilActor *actor, s32 anim_data, s32 anim_wo
 }
 
 void ivy_tendril_parent_die(IvyTendrilActor *actor) {
-    k_ivy_tendril_parent_die_tbl[actor->state.s.sub.u]();
+    F5_FPTR_GET(k_ivy_tendril_parent_die_tbl[actor->state.s.sub.u], IvyTendrilStateFn)();
 }
 
 void ivy_tendril_collapse(IvyCollapseWork *work, s32 anim_data, s32 anim_work) {
@@ -1104,7 +1107,7 @@ void ivy_tendril_corpse_ambush(IvyTendrilActor *actor, s32 anim_data, s32 anim_w
     u8 cmd_id;
     IvyParentCtrl *parent_ctrl = &F5_PTR_GET(actor->parent_actor, IvyParentWork)->ctrl;
     if (actor->state.s.lo.b.sub_state < 2U) {
-        k_ivy_tendril_corpse_ambush_tbl[actor->state.s.lo.b.sub_state](actor, anim_data, anim_work);
+        F5_FPTR_GET(k_ivy_tendril_corpse_ambush_tbl[actor->state.s.lo.b.sub_state], k_ivy_tendril_corpse_ambush_tbl_PcFn)(actor, anim_data, anim_work);
     }
     if (actor->sub.is_downed.u != 0) {
         cmd_id = parent_ctrl->command_id;
@@ -1355,7 +1358,7 @@ void ivy_tendril_dissolve(IvyTendrilActor *actor) {
 
 void ivy_tendril_shaft_damage(IvyTendrilActor *actor) {
     if (actor->sub.is_shaft_tendril != 0) {
-        k_ivy_tendril_shaft_dmg_tbl[actor->state.s.sub.u - 1]();
+        F5_FPTR_GET(k_ivy_tendril_shaft_dmg_tbl[actor->state.s.sub.u - 1], IvyTendrilStateFn)();
     }
 }
 

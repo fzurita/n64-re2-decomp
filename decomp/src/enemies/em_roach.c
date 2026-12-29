@@ -547,18 +547,22 @@ typedef struct {
 } RoachPartFlagPart;
 
 extern s32 g_roach_rumble_power_tbl[];
-extern void (*k_roach_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_roach_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_roach_main_state_tbl_PcFn) k_roach_main_state_tbl[];
 extern s32 g_roach_swarm_kill_flag;
 extern u32 g_roach_rumble_decay_timer;
-extern void (*k_roach_move_think_tbl[])(void *);
-extern void (*k_roach_move_exec_tbl[])(void *, s32, s32);
+typedef void (*k_roach_move_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_roach_move_think_tbl_PcFn) k_roach_move_think_tbl[];
+typedef void (*k_roach_move_exec_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_roach_move_exec_tbl_PcFn) k_roach_move_exec_tbl[];
 extern s32 g_player_state_word;
 extern u16 g_player_routine_sub;
 extern s32 g_pad_stick_dir_pressed;
 extern const RoachFallVelVec k_roach_detach_fall_vel;
 typedef s32 (*RoachDeathStateFn)(void *, s32, s32);
-extern RoachDeathStateFn k_roach_death_tbl[];
-extern void (*k_roach_pl_grab_tbl[])(void *, s32, s32, s32);
+extern F5_FPTR_CELL(RoachDeathStateFn) k_roach_death_tbl[];
+typedef void (*k_roach_pl_grab_tbl_PcFn)(void *, s32, s32, s32);
+extern F5_FPTR_CELL(k_roach_pl_grab_tbl_PcFn) k_roach_pl_grab_tbl[];
 
 extern void actor_trigger_anim_sfx(void *);
 extern void col_update_actor_cylinders(void *, void *);
@@ -625,7 +629,7 @@ void roach_update(RoachUpdateWork *roach) {
         if (roach->hit_cooldown & BIT_MASK_7) {
             roach->hit_cooldown--;
         }
-        k_roach_main_state_tbl[((RoachRoutineBytes *)roach)->routine_0](roach, roach->anim_data_ptr, roach->bone_data_ptr);
+        F5_FPTR_GET(k_roach_main_state_tbl[((RoachRoutineBytes *)roach)->routine_0], k_roach_main_state_tbl_PcFn)(roach, roach->anim_data_ptr, roach->bone_data_ptr);
         actor_trigger_anim_sfx(roach);
         if (roach->ai_flags & 8) {
             if (roach->pos_x >= ROACH_PIPE_X_MAX_EXCL) {
@@ -721,8 +725,8 @@ void roach_init(RoachInitWork *roach, s32 skel_data, s32 anim_data) {
 }
 
 void roach_move(RoachRoutineBytes *roach, s32 skel_data, s32 anim_data) {
-    k_roach_move_think_tbl[roach->routine_1](roach);
-    k_roach_move_exec_tbl[roach->routine_1](roach, skel_data, anim_data);
+    F5_FPTR_GET(k_roach_move_think_tbl[roach->routine_1], k_roach_move_think_tbl_PcFn)(roach);
+    F5_FPTR_GET(k_roach_move_exec_tbl[roach->routine_1], k_roach_move_exec_tbl_PcFn)(roach, skel_data, anim_data);
 }
 
 void roach_idle_think(void) {
@@ -1114,7 +1118,7 @@ s32 roach_die(RoachDieDispatchWork *roach, s32 skel_data, s32 anim_data) {
         roach->hit_weapon_id = BYTE_MASK_U;
         roach_select_death_type(roach);
     }
-    return k_roach_death_tbl[roach->death_type](roach, skel_data, anim_data);
+    return F5_FPTR_GET(k_roach_death_tbl[roach->death_type], RoachDeathStateFn)(roach, skel_data, anim_data);
 }
 
 void roach_event_noop(void) {
@@ -1216,7 +1220,7 @@ void roach_die_stomp(RoachStompWork *roach) {
 
 void roach_player_grab_update(void *player, s32 skel_data, s32 anim_data, s32 key_held) {
     s32 idx = (((RoachGrabGameState *)g_game_state)->player_char_id == ROACH_PLAYER_ID_SHERRY);
-    k_roach_pl_grab_tbl[idx](player, skel_data, anim_data, key_held);
+    F5_FPTR_GET(k_roach_pl_grab_tbl[idx], k_roach_pl_grab_tbl_PcFn)(player, skel_data, anim_data, key_held);
 }
 
 enum RoachPlayerShakeStep {

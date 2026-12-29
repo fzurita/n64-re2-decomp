@@ -756,7 +756,8 @@ typedef struct {
 
 extern EspExplosionHitboxPair k_esp_explosion_hitboxes;
 extern s32 k_gte_identity_mtx;
-extern void (*k_esp_cmd_dispatch_table[])(void);
+typedef void (*k_esp_cmd_dispatch_table_PcFn)(void);
+extern F5_FPTR_CELL(k_esp_cmd_dispatch_table_PcFn) k_esp_cmd_dispatch_table[];
 extern s32 g_sca_query_hit_flags;
 extern SVECTOR k_esp_gas_hit_box;
 extern EspFlamethrowerHitbox k_esp_flamethrower_hitbox;
@@ -922,7 +923,7 @@ void esp_cmd_acid_proj_fly_check(void) {
     pos[2] = F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->pos_z;
     v = aot_get_water_height_at(F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->pos_x, F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->pos_z);
     if (v != 0 && v < F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->pos_y) {
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         return;
     }
     v = sca_query_floor_ceil_y(pos, 2, ESP_FLOOR_QUERY_RANGE, 0);
@@ -939,14 +940,14 @@ void esp_cmd_acid_proj_fly_check(void) {
         }
     } else {
         if (v < pos[1]) {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
             return;
         }
         if (g_sca_query_hit_flags != 0) {
             if (v != F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->prev_floor_y) {
-                k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit]();
+                F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
             } else {
-                k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_miss]();
+                F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->sub_cmd_miss], k_esp_cmd_dispatch_table_PcFn)();
             }
         }
         F5_PTR_GET(g_esp_cur_slot, EspAcidProjSlot)->prev_floor_y = v;
@@ -1006,13 +1007,13 @@ void esp_cmd_acid_glob_hit_check(void) {
         } else if (F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_id_flags & 8) {
             ((EspPoisonGameState *)g_game_state)->partner_poison_flg |= 1;
         }
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         return;
     }
     y = aot_get_water_height_at(F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_x, F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_z);
     if (y != 0 && y < F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_y) {
         esp_spawn_deferred(ESP_FX_ACID_MIST_XL, 0, &k_gte_identity_mtx, &F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_x);
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         return;
     }
     pos[0] = F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_x;
@@ -1021,14 +1022,14 @@ void esp_cmd_acid_glob_hit_check(void) {
     y = sca_query_floor_ceil_y(pos, 2, ESP_FLOOR_QUERY_RANGE, 0);
     if (y < pos[1]) {
         esp_spawn_deferred(ESP_FX_ACID_MIST_XL, 0, &k_gte_identity_mtx, &F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->pos_x);
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         return;
     }
     if (g_sca_query_hit_flags != 0) {
         if (y != F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->prev_floor_y) {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         } else {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_miss]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->sub_cmd_miss], k_esp_cmd_dispatch_table_PcFn)();
         }
     }
     F5_PTR_GET(g_esp_cur_slot, EspAcidGlobSlot)->prev_floor_y = y;
@@ -1210,7 +1211,7 @@ void esp_cmd_check_player_y_stretch(void) {
     s32 v;
 
     if (((EspPlayerHeightGameState *)g_game_state)->player_pos_y + ((EspPlayerHeightGameState *)g_game_state)->player_height_ofs - ESP_PLAYER_HEAD_CLEARANCE_Y < F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->pos_y) {
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->sub_cmd_hit]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->sub_cmd_hit], k_esp_cmd_dispatch_table_PcFn)();
         return;
     }
     if (F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->sub_phase < ESP_STRETCH_FAST_PHASE_MAX) {
@@ -1220,7 +1221,7 @@ void esp_cmd_check_player_y_stretch(void) {
         u16 t = F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->scale_x;
         if (((u32)t << 1) & 1U) {
             F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->scale_x = t;
-            k_esp_cmd_dispatch_table[0]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[0], k_esp_cmd_dispatch_table_PcFn)();
         }
     }
     v = F5_PTR_GET(g_esp_cur_slot, EspPlayerYStretchSlot)->scale_y;

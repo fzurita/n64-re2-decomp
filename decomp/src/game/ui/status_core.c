@@ -492,7 +492,7 @@ extern s32 g_scenario_flags;
 extern s32 g_item_picked_flags_a;
 extern u8 g_screen_overlay_mode;
 extern u32 g_pad_menu_mode_stack;
-extern StatModeHandlerFn k_stat_screen_mode_handlers[][3];
+extern F5_FPTR_CELL(StatModeHandlerFn) k_stat_screen_mode_handlers[][3];
 extern s32 k_stat_dummy_room_header;
 extern u8 g_stat_saved_cam_cut;
 extern s32 k_mapui_floor_rooms_leon;
@@ -860,7 +860,7 @@ void statcore_main_entry(void) {
     statcore_compact_inventory();
     while (1) {
         prim_reset_rdp_cache();
-        k_stat_screen_mode_handlers[bf->screen_mode][bf->routine_0]();
+        F5_FPTR_GET(k_stat_screen_mode_handlers[bf->screen_mode][bf->routine_0], StatModeHandlerFn)();
         task_sleep(1);
     }
 }

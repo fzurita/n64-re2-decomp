@@ -526,7 +526,7 @@ typedef struct {
 extern s32 g_sca_query_hit_flags;
 typedef s32 (*WpnGunStateFn)();
 typedef void (*WpnFireHandlerFn)(void *);
-extern WpnGunStateFn k_wpn_gun_state_table[];
+extern F5_FPTR_CELL(WpnGunStateFn) k_wpn_gun_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -535,7 +535,8 @@ extern WpnHoldAimAnimIds k_wpn_hold_aim_anim_ids;
 extern WpnHitConeParam k_wpn_hit_cone_params[][3];
 extern u8 k_wpn_aim_pitch_to_cone_idx[];
 extern WpnRumbleParam k_wpn_fire_rumble_params[];
-extern void (*k_wpn_aim_handler_table[])(WpnAimMainPlayer *, s32, s32, s32);
+typedef void (*k_wpn_aim_handler_table_PcFn)(WpnAimMainPlayer *, s32, s32, s32);
+extern F5_FPTR_CELL(k_wpn_aim_handler_table_PcFn) k_wpn_aim_handler_table[];
 
 extern void gte_rot_matrix_yxz(s16 *, void *);
 extern void gte_comp_matrix_asm(void *, void *, void *);
@@ -570,8 +571,8 @@ typedef union {
 } WpnAimFrameSlot;
 extern WpnAimFrameSlot g_wpn_aim_frame_params[];
 extern const u8 k_wpn_fire_aim_anim_ids[];
-extern WpnFireHandlerFn k_wpn_fire_fx_handler_table[];
-extern WpnFireHandlerFn k_wpn_fire_end_handler_table[];
+extern F5_FPTR_CELL(WpnFireHandlerFn) k_wpn_fire_fx_handler_table[];
+extern F5_FPTR_CELL(WpnFireHandlerFn) k_wpn_fire_end_handler_table[];
 void wpn_trigger_fire_rumble(WpnRumblePlayer *player);
 
 void wpn_action_knife_slash(WpnKnifePlayer *player, s32 skel_data, s32 anim_data, s32 key_held) {
@@ -586,7 +587,7 @@ void wpn_action_knife_slash(WpnKnifePlayer *player, s32 skel_data, s32 anim_data
     if (((u8 *)player)[7] == 0) {
         ((u8 *)player)[7] = 1;
         player->anim_state = (arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
-        k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1](player);
+        F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
         player->fx_state_flg = 0;
         player->splash_se_flg = 0;
         player->be_flg &= WPN_BE_FLG_PITCH_CLEAR;
@@ -673,7 +674,7 @@ void wpn_action_knife_slash(WpnKnifePlayer *player, s32 skel_data, s32 anim_data
         ang = ((actor_rand_u8() & BYTE_MASK) * 2) - WPN_TOFU_CRUMB_ANGLE_BIAS;
         esp_spawn_basic(WPN_ESP_TOFU_CRUMB, player->cdir_y - ang, sub->part0_world, &vec);
     }
-    k_wpn_fire_end_handler_table[(player->wpn_id & WPN_ID_MASK) - 1](player);
+    F5_FPTR_GET(k_wpn_fire_end_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
 }
 
 void wpn_action_knife_recoil(WpnKnifePlayer *player, s32 skel_data, s32 anim_data) {
@@ -684,7 +685,7 @@ void wpn_action_knife_recoil(WpnKnifePlayer *player, s32 skel_data, s32 anim_dat
 }
 
 void wpn_dispatch_gun_state(WpnAimMainPlayer *player) {
-    k_wpn_gun_state_table[player->routine_2]();
+    F5_FPTR_GET(k_wpn_gun_state_table[player->routine_2], WpnGunStateFn)();
 }
 
 void wpn_action_raise_aim(WpnAimPlayer *player, s32 skel_data, s32 anim_data, s32 key_held) {
@@ -866,7 +867,7 @@ void wpn_action_fire_gun(WpnFirePlayer *player, s32 skel_data, s32 anim_data, s3
         player->routine_23.b.lo = 1;
         player->anim_state.w = (anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
         ((WpnFireGameState *)g_game_state)->hud_flg |= 1;
-        k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1](player);
+        F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
         {
             s32 a2;
             if ((player->actor_id == WPN_ACTOR_ID_ADA || player->actor_id == WPN_ACTOR_ID_SHERRY) && (a2 = player->wpn_id & WPN_ID_MASK) == WPN_HANDGUN_LEON) {
@@ -938,7 +939,7 @@ void wpn_action_fire_gun(WpnFirePlayer *player, s32 skel_data, s32 anim_data, s3
         }
     }
     actor_apply_local_vel_xz(player, 0);
-    k_wpn_fire_end_handler_table[(player->wpn_id & WPN_ID_MASK) - 1](player);
+    F5_FPTR_GET(k_wpn_fire_end_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
 }
 
 void wpn_trigger_fire_rumble(WpnRumblePlayer *player) {
@@ -955,7 +956,7 @@ void wpn_trigger_fire_rumble(WpnRumblePlayer *player) {
 void wpn_state_aim_main(WpnAimMainPlayer *player) {
 
     ((WpnAimMainGameState *)g_game_state)->status_flg |= WPN_STATUS_AIM_ACTIVE;
-    k_wpn_aim_handler_table[(player->wpn_id & WPN_ID_MASK) - 1](player, player->anim_data_a, player->anim_data_b, ((WpnAimMainGameState *)g_game_state)->key_held);
+    F5_FPTR_GET(k_wpn_aim_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], k_wpn_aim_handler_table_PcFn)(player, player->anim_data_a, player->anim_data_b, ((WpnAimMainGameState *)g_game_state)->key_held);
     if (player->aim_timer == 0 && (player->routine_2 != 0 || player->hokan_flg == 0)) {
         actor_pin_foot_ik_anchor(player, 0, g_wpn_aim_frame_params[(player->wpn_id & WPN_ID_MASK) - 1].raw[player->actor_id & 1] >> 7);
     }

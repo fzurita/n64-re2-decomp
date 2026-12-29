@@ -427,7 +427,8 @@ typedef struct {
 extern s32 g_player_actor;
 extern u8 g_game_state[];
 extern ZombieDownAnimTbl k_zombie_down_die_anim_tbl;
-extern void (*k_zombie_event_state_tbl[])();
+typedef void (*k_zombie_event_state_tbl_PcFn)();
+extern F5_FPTR_CELL(k_zombie_event_state_tbl_PcFn) k_zombie_event_state_tbl[];
 
 extern s32 actor_same_facing_hemi(ZombieBackFallActor *, void *);
 extern void actor_apply_local_vel_xz(void *, s32);
@@ -1149,7 +1150,7 @@ void zombie_down_die(ZombieDownActor *actor, s32 anim_seq, s32 skel_data) {
 }
 
 void zombie_event_dispatch(ZombieEventActor *actor) {
-    k_zombie_event_state_tbl[actor->sub_state]();
+    F5_FPTR_GET(k_zombie_event_state_tbl[actor->sub_state], k_zombie_event_state_tbl_PcFn)();
 }
 
 void zombie_event_idle(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {

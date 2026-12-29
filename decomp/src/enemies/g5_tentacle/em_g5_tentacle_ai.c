@@ -532,12 +532,15 @@ typedef void (*G5TentacleModeBThinkFn)(void *);
 typedef void (*G5TentacleModeBExecFn)(void *, s32, s32);
 
 extern SVECTOR k_g5_tentacle_mount_ofs_tbl[];
-extern void (*k_g5_tentacle_main_state_tbl[])(G5MainWork *, s32, s32);
+typedef void (*k_g5_tentacle_main_state_tbl_PcFn)(G5MainWork *, s32, s32);
+extern F5_FPTR_CELL(k_g5_tentacle_main_state_tbl_PcFn) k_g5_tentacle_main_state_tbl[];
 extern SVECTOR k_g5_tentacle_init_ofs_tbl[];
 extern s32 k_g5_tentacle_ai_mode_tbl;
-extern void (*k_g5_tentacle_mode_a_think_tbl[])(void *);
-extern void (*k_g5_tentacle_mode_a_exec_tbl[])(void *, s32, s32);
-extern G5TentacleModeBExecFn k_g5_tentacle_mode_b_exec_tbl[];
+typedef void (*k_g5_tentacle_mode_a_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_g5_tentacle_mode_a_think_tbl_PcFn) k_g5_tentacle_mode_a_think_tbl[];
+typedef void (*k_g5_tentacle_mode_a_exec_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_g5_tentacle_mode_a_exec_tbl_PcFn) k_g5_tentacle_mode_a_exec_tbl[];
+extern F5_FPTR_CELL(G5TentacleModeBExecFn) k_g5_tentacle_mode_b_exec_tbl[];
 extern u8 k_g5_tentacle_lash_frame_tbl[][4];
 extern s32 g_player_actor;
 extern u32 g_player_state_word;
@@ -617,7 +620,7 @@ void g5_tentacle_main(G5MainWork *tentacle) {
         }
     }
 
-    k_g5_tentacle_main_state_tbl[tentacle->routine](tentacle, tentacle->anim_bank_a, tentacle->anim_bank_b);
+    F5_FPTR_GET(k_g5_tentacle_main_state_tbl[tentacle->routine], k_g5_tentacle_main_state_tbl_PcFn)(tentacle, tentacle->anim_bank_a, tentacle->anim_bank_b);
     g5_tentacle_update_rumble(tentacle);
 
     if (!(tentacle->ai_flags & 1)) {
@@ -788,13 +791,13 @@ void g5_tentacle_ai_dispatch(G5InitWork *tentacle) {
 }
 
 void g5_tentacle_mode_a_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
-    k_g5_tentacle_mode_a_think_tbl[tentacle->state.b.sub](tentacle);
-    k_g5_tentacle_mode_a_exec_tbl[tentacle->state.b.sub](tentacle, anim_tbl, anim_data);
+    F5_FPTR_GET(k_g5_tentacle_mode_a_think_tbl[tentacle->state.b.sub], k_g5_tentacle_mode_a_think_tbl_PcFn)(tentacle);
+    F5_FPTR_GET(k_g5_tentacle_mode_a_exec_tbl[tentacle->state.b.sub], k_g5_tentacle_mode_a_exec_tbl_PcFn)(tentacle, anim_tbl, anim_data);
 }
 
 void g5_tentacle_mode_b_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
     ((G5TentacleModeBThinkFn *)k_g5_tentacle_lash_frame_tbl)[tentacle->state.b.sub](tentacle);
-    k_g5_tentacle_mode_b_exec_tbl[tentacle->state.b.sub](tentacle, anim_tbl, anim_data);
+    F5_FPTR_GET(k_g5_tentacle_mode_b_exec_tbl[tentacle->state.b.sub], G5TentacleModeBExecFn)(tentacle, anim_tbl, anim_data);
 }
 
 void g5_tentacle_idle_think_noop(void) {

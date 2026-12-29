@@ -760,7 +760,8 @@ extern F5_PTR_CELL(Gfx) g_gameover_gfx_cursor;
 extern u16 g_gameover_state_idx;
 extern GameOverCamCut k_gameover_kill_cam_cuts[];
 extern u8 g_gameover_killer_id;
-extern void (*k_gameover_state_tbl[])(void);
+typedef void (*k_gameover_state_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_gameover_state_tbl_PcFn) k_gameover_state_tbl[];
 extern s32 k_gameover_voice_id_table;
 extern F5_PTR_CELL(void) g_bgm_stage_voice_table_ptr;
 extern u16 k_gameover_kill_delay_tbl[];
@@ -775,7 +776,8 @@ extern s16 g_cam_view_mtx;
 extern u16 g_vram_tex_page_id;
 extern F5_PTR_CELL(Gfx) g_gfx_bg_zbuf_scratch_addr;
 extern s32 k_gameover_blood_lookat_vecs[];
-extern void (*k_gameover_blood_phase_tbl[])();
+typedef void (*k_gameover_blood_phase_tbl_PcFn)();
+extern F5_FPTR_CELL(k_gameover_blood_phase_tbl_PcFn) k_gameover_blood_phase_tbl[];
 extern u8 g_gameover_banner_tex_loaded;
 extern F5_PTR_CELL(void) g_snd_sfx_id_table_wpn_ptr;
 extern u8 k_gameover_death_sfx_leon;
@@ -863,7 +865,7 @@ void gameover_main(void) {
 }
 
 void gameover_dispatch_state(void) {
-    k_gameover_state_tbl[g_gameover_state_idx]();
+    F5_FPTR_GET(k_gameover_state_tbl[g_gameover_state_idx], k_gameover_state_tbl_PcFn)();
 }
 
 void gameover_state_init(void) {
@@ -1320,7 +1322,7 @@ void gameover_render_blood_overlay(void) {
     if (((GameOverOverlayGameState *)g_game_state)->game_flags & GAMEOVER_FLAG_KILL_CAM) {
         gameover_draw_blood_splatters();
     }
-    k_gameover_blood_phase_tbl[*F5_PTR_GET(g_gameover_blood_mesh_ptr, u16)]();
+    F5_FPTR_GET(k_gameover_blood_phase_tbl[*F5_PTR_GET(g_gameover_blood_mesh_ptr, u16)], k_gameover_blood_phase_tbl_PcFn)();
     g = F5_PTR_POSTINC(g_gameover_gfx_cursor, Gfx);
     g->hi = GAMEOVER_DL_END_HI;
     g->lo = 0;

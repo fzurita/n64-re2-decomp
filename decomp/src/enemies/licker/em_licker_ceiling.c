@@ -216,7 +216,8 @@ struct LickerCombatActor {
 extern GState g_game_state;
 extern SVECTOR k_licker_ceiling_drop_vec;
 extern SVec k_licker_wall_descend_vec;
-extern void (*k_licker_ai_state_tbl[])(void *, s32, s32);
+typedef void (*k_licker_ai_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_licker_ai_state_tbl_PcFn) k_licker_ai_state_tbl[];
 
 extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
 extern s32 *licker_sense_target_floor(Work *);
@@ -523,7 +524,7 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
         }
     }
     if (actor->state.bytes.sub_state != LICKER_SUB_COMBAT_SELECT) {
-        k_licker_ai_state_tbl[actor->state.bytes.sub_state](actor, anim_hdr, anim_data);
+        F5_FPTR_GET(k_licker_ai_state_tbl[actor->state.bytes.sub_state], k_licker_ai_state_tbl_PcFn)(actor, anim_hdr, anim_data);
     }
     actor->combat_flags &= LICKER_COMBAT_CLEAR_LOCK;
 }

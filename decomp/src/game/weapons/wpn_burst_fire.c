@@ -82,10 +82,12 @@ extern s8 k_analog_stick_deadzone_neg_x;
 extern WpnHitConeParam k_wpn_hit_cone_params[][3];
 extern WpnAimFrameParam g_wpn_aim_frame_params[];
 extern u8 k_wpn_aim_pitch_to_cone_idx[];
-extern void (*k_wpn_fire_fx_handler_table[])(PlayerWork *, s16 *);
-extern void (*k_wpn_fire_end_handler_table[])(PlayerWork *);
+typedef void (*k_wpn_fire_fx_handler_table_PcFn)(PlayerWork *, s16 *);
+extern F5_FPTR_CELL(k_wpn_fire_fx_handler_table_PcFn) k_wpn_fire_fx_handler_table[];
+typedef void (*k_wpn_fire_end_handler_table_PcFn)(PlayerWork *);
+extern F5_FPTR_CELL(k_wpn_fire_end_handler_table_PcFn) k_wpn_fire_end_handler_table[];
 typedef s32 (*WpnStateFn)();
-extern WpnStateFn k_wpn_gatling_state_table[];
+extern F5_FPTR_CELL(WpnStateFn) k_wpn_gatling_state_table[];
 
 extern void pl_check_muzzle_screen_flash(PlayerWork *, void *);
 extern void wpn_reset_hit_seq(PlayerWork *, WpnHitConeParam *);
@@ -108,7 +110,7 @@ void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 
         player->state.sub.routine_3 = 1;
         player->anim_seq_state.word = (aim_anim_ids[player->aim_pose_flags >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
         g_game_state.weapon_status_flags |= 1;
-        k_wpn_fire_fx_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1](player, aim_anim_ids);
+        F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player, aim_anim_ids);
         player->fire_timer = 0;
         player->fire_sub_timer = 0;
     }
@@ -166,9 +168,9 @@ do_fire:
             wpn_spawn_water_splash_ring(player);
         }
     }
-    k_wpn_fire_end_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1](player);
+    F5_FPTR_GET(k_wpn_fire_end_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1], k_wpn_fire_end_handler_table_PcFn)(player);
 }
 
 void wpn_dispatch_gatling_state(PlayerWork *player) {
-    k_wpn_gatling_state_table[player->state.sub.routine_2]();
+    F5_FPTR_GET(k_wpn_gatling_state_table[player->state.sub.routine_2], WpnStateFn)();
 }

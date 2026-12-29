@@ -613,11 +613,11 @@ extern SVECTOR k_licker_ceiling_drop_vec;
 typedef s32 (*LickerDamageStateFn)(LickerDamageDispatchActor *, s32, s32);
 typedef s32 (*LickerStateFn)(void *, s32, s32);
 typedef s32 (*LickerPlAttackStateFn)(void);
-extern LickerDamageStateFn k_licker_damage_state_tbl[];
+extern F5_FPTR_CELL(LickerDamageStateFn) k_licker_damage_state_tbl[];
 extern s32 g_licker_active_tongue_id;
-extern LickerStateFn k_licker_ai_state_tbl[];
-extern LickerStateFn k_licker_die_state_tbl[];
-extern LickerPlAttackStateFn k_licker_pl_attack_state_tbl[];
+extern F5_FPTR_CELL(LickerStateFn) k_licker_ai_state_tbl[];
+extern F5_FPTR_CELL(LickerStateFn) k_licker_die_state_tbl[];
+extern F5_FPTR_CELL(LickerPlAttackStateFn) k_licker_pl_attack_state_tbl[];
 extern s32 k_gte_identity_mtx;
 
 extern void camutil_rotate_vec_y_mtx(s32, void *, SVECTOR *, SVECTOR *);
@@ -844,7 +844,7 @@ void licker_damage_dispatch(LickerDamageDispatchActor *actor, s32 anim_bank, s32
             actor->licker_flags &= LICKER_FLAG_DAMAGE_CLEAR;
         }
     }
-    k_licker_damage_state_tbl[actor->damage_type](actor, anim_bank, anim_data);
+    F5_FPTR_GET(k_licker_damage_state_tbl[actor->damage_type], LickerDamageStateFn)(actor, anim_bank, anim_data);
 }
 
 void licker_select_damage_reaction(LickerDamageSelectActor *actor) {
@@ -950,7 +950,7 @@ void licker_damage_super_armor(LickerStalkRecoverActor *actor, s32 anim_bank, s3
         licker_spawn_damage_fx(actor, &((LickerHitFxParam *)k_licker_hit_fx_param_tbl)[actor->last_weapon_id], 0);
         if (actor->routine.b.r1 != INVALID_IDX_U8) {
             actor->licker_flags |= LICKER_FLAG_COMBAT_LOCK;
-            k_licker_ai_state_tbl[actor->routine.b.r1](actor, anim_bank, anim_data);
+            F5_FPTR_GET(k_licker_ai_state_tbl[actor->routine.b.r1], LickerStateFn)(actor, anim_bank, anim_data);
             actor->licker_flags &= LICKER_FLAG_CLEAR_LOCK;
         }
     } else {
@@ -1474,7 +1474,7 @@ void licker_die_dispatch(LickerDieActor *actor, s32 anim_bank, s32 anim_data) {
         licker_disable_part_hitboxes(actor);
         licker_select_death_reaction((LickerDamageSelectActor *)actor);
     }
-    k_licker_die_state_tbl[actor->death_type](actor, anim_bank, anim_data);
+    F5_FPTR_GET(k_licker_die_state_tbl[actor->death_type], LickerStateFn)(actor, anim_bank, anim_data);
 }
 
 void licker_die_front(LickerDieActor *actor) {
@@ -1600,7 +1600,7 @@ void licker_noop_b(void) {
 }
 
 void licker_pl_attack_dispatch(LickerDieActor *actor) {
-    k_licker_pl_attack_state_tbl[actor->routine_1]();
+    F5_FPTR_GET(k_licker_pl_attack_state_tbl[actor->routine_1], LickerPlAttackStateFn)();
 }
 
 void licker_die_from_ceiling(LickerDieActor *actor, s32 anim_bank, s32 anim_data) {

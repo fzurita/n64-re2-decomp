@@ -351,9 +351,10 @@ typedef s32 (*GEmbryoAiThinkFn)(GEmbryoDispatchActor *);
 typedef s32 (*GEmbryoAiActionFn)(GEmbryoDispatchActor *, s32, s32);
 
 extern s32 g_player_pos;
-extern void (*k_g_embryo_main_state_tbl[])(GEmbryoActor *, s32, s32);
-extern GEmbryoAiThinkFn k_g_embryo_ai_think_tbl[];
-extern GEmbryoAiActionFn k_g_embryo_ai_action_tbl[];
+typedef void (*k_g_embryo_main_state_tbl_PcFn)(GEmbryoActor *, s32, s32);
+extern F5_FPTR_CELL(k_g_embryo_main_state_tbl_PcFn) k_g_embryo_main_state_tbl[];
+extern F5_FPTR_CELL(GEmbryoAiThinkFn) k_g_embryo_ai_think_tbl[];
+extern F5_FPTR_CELL(GEmbryoAiActionFn) k_g_embryo_ai_action_tbl[];
 extern GEmbryoBurstAnimTable k_g_embryo_burst_out_tbl;
 extern u8 g_game_state[];
 
@@ -520,8 +521,8 @@ void g_embryo_ai_entry(void *actor, s32 anim_hdr, s32 anim_data) {
 }
 
 void g_embryo_ai_dispatch(GEmbryoDispatchActor *actor, s32 anim_hdr, s32 anim_data) {
-    k_g_embryo_ai_think_tbl[actor->routine_1](actor);
-    k_g_embryo_ai_action_tbl[actor->routine_1](actor, anim_hdr, anim_data);
+    F5_FPTR_GET(k_g_embryo_ai_think_tbl[actor->routine_1], GEmbryoAiThinkFn)(actor);
+    F5_FPTR_GET(k_g_embryo_ai_action_tbl[actor->routine_1], GEmbryoAiActionFn)(actor, anim_hdr, anim_data);
 }
 
 void g_embryo_idle_check(void) {

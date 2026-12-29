@@ -695,7 +695,8 @@ extern u8 g_pause_disable_flag;
 extern u8 g_screen_overlay_mode;
 extern s32 g_title_extra_tex_info;
 extern s32 g_title_tex_heap_cursor;
-extern s32 (*k_title_extra_substate_tbl[])(void);
+typedef s32 (*k_title_extra_substate_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_title_extra_substate_tbl_PcFn) k_title_extra_substate_tbl[];
 extern Rect16 g_title_extra_curtain_rects[2];
 extern Entry k_title_sprite_defs[];
 extern s32 g_title_menu_tex_info;
@@ -1209,7 +1210,7 @@ void title_state_init_extra(void) {
 }
 
 s32 title_state_run_extra(void) {
-    return k_title_extra_substate_tbl[g_title_substate]();
+    return F5_FPTR_GET(k_title_extra_substate_tbl[g_title_substate], k_title_extra_substate_tbl_PcFn)();
 }
 
 void title_extra_fade_in(void) {

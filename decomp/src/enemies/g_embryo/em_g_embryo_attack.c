@@ -671,7 +671,8 @@ typedef s32 (*EmbryoStateFn)();
 extern s32 g_player_state_word;
 extern u8 g_game_state[];
 extern EmbryoSfxTable k_g_embryo_latch_angle_tbl;
-extern void (*k_g_embryo_die_weapon_tbl[])(void *);
+typedef void (*k_g_embryo_die_weapon_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_g_embryo_die_weapon_tbl_PcFn) k_g_embryo_die_weapon_tbl[];
 extern s32 k_g_embryo_pl_latched_tbl;
 extern s32 k_g_embryo_pl_death_tbl;
 
@@ -1314,7 +1315,7 @@ void g_embryo_damage_noop(void) {
 }
 
 void g_embryo_die_dispatch(void *actor) {
-    k_g_embryo_die_weapon_tbl[(s32)((EmbryoStateHdr *)actor)->sub_state - 1](actor);
+    F5_FPTR_GET(k_g_embryo_die_weapon_tbl[(s32)((EmbryoStateHdr *)actor)->sub_state - 1], k_g_embryo_die_weapon_tbl_PcFn)(actor);
 }
 
 void g_embryo_die_splat(EmbryoSplatWork *work, s32 anim_bank_a, s32 anim_bank_b) {

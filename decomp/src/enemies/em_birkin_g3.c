@@ -1391,7 +1391,8 @@ typedef struct {
 } BirkinG3ShakeGameState;
 
 extern u8 k_birkin_g3_fx_part_id_tbl[];
-extern void (*k_birkin_g3_main_state_tbl[])(BirkinG3MainWork *, s32, s32);
+typedef void (*k_birkin_g3_main_state_tbl_PcFn)(BirkinG3MainWork *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g3_main_state_tbl_PcFn) k_birkin_g3_main_state_tbl[];
 extern s8 g_birkin_g3_eye_uv_x;
 extern s8 g_birkin_g3_eye_uv_y;
 extern s16 g_birkin_g3_eye_uv_vel_x;
@@ -1401,14 +1402,15 @@ extern s8 g_birkin_g3_eye_uv_target_y;
 typedef s32 (*BirkinG3StateFn)();
 typedef void (*BirkinG3HitFxWeaponFn)(void *, s32, s32);
 
-extern BirkinG3StateFn k_birkin_g3_ai_state_tbl[];
-extern BirkinG3StateFn k_birkin_g3_mutate_state_tbl[];
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_ai_state_tbl[];
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_mutate_state_tbl[];
 extern u8 k_birkin_g3_mutate_morph_parts[];
 extern u16 k_birkin_g3_zone_turn_yaw_tbl[];
-extern void (*k_birkin_g3_claw_slash_tbl[])();
-extern BirkinG3StateFn k_birkin_g3_combo_attack_tbl[];
-extern BirkinG3StateFn k_birkin_g3_grab_attack_tbl[];
-extern BirkinG3StateFn k_birkin_g3_leap_attack_tbl[];
+typedef void (*k_birkin_g3_claw_slash_tbl_PcFn)();
+extern F5_FPTR_CELL(k_birkin_g3_claw_slash_tbl_PcFn) k_birkin_g3_claw_slash_tbl[];
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_combo_attack_tbl[];
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_grab_attack_tbl[];
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_leap_attack_tbl[];
 extern s8 k_birkin_g3_leap_zone_target_tbl[];
 extern s8 k_birkin_g3_leap_zone_mat_a[];
 extern s8 k_birkin_g3_leap_zone_mat_b[];
@@ -1417,10 +1419,12 @@ extern u8 k_birkin_g3_hit_zone_part_tbl[];
 extern u8 k_birkin_g3_stagger_dmg_hi_hp[];
 extern u8 k_birkin_g3_stagger_dmg_lo_hp[];
 extern s32 k_gte_identity_mtx;
-extern BirkinG3StateFn k_birkin_g3_event_state_tbl[];
-extern void (*k_birkin_g3_pl_hit_state_tbl[])(void *, s32, s32);
+extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_event_state_tbl[];
+typedef void (*k_birkin_g3_pl_hit_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g3_pl_hit_state_tbl_PcFn) k_birkin_g3_pl_hit_state_tbl[];
 extern u8 k_birkin_g3_pinned_part_tbl[];
-extern void (*k_birkin_g3_eye_state_tbl[])(s32, void *);
+typedef void (*k_birkin_g3_eye_state_tbl_PcFn)(s32, void *);
+extern F5_FPTR_CELL(k_birkin_g3_eye_state_tbl_PcFn) k_birkin_g3_eye_state_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 extern BirkinG3EyeUvPolyIds k_birkin_g3_eye_uv_poly_ids;
 extern BirkinG3EyePolyIds k_birkin_g3_eye_poly_ids;
@@ -1475,7 +1479,7 @@ extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern s16 k_birkin_g3_claw_hit_part_tbl[];
 extern u8 k_birkin_g3_esp_def_tbl[];
-extern BirkinG3HitFxWeaponFn k_birkin_g3_hit_fx_weapon_tbl[];
+extern F5_FPTR_CELL(BirkinG3HitFxWeaponFn) k_birkin_g3_hit_fx_weapon_tbl[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
@@ -1517,7 +1521,7 @@ void birkin_g3_main(BirkinG3MainWork *work) {
     if (sub->grab_cooldown != 0) {
         sub->grab_cooldown--;
     }
-    k_birkin_g3_main_state_tbl[work->state](work, work->anim_bank_a, work->anim_bank_b);
+    F5_FPTR_GET(k_birkin_g3_main_state_tbl[work->state], k_birkin_g3_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
     ik_update_head_yaw_only(work, work->yaw);
     if (sub->fx_burst_timer != 0) {
         sub->fx_burst_timer--;
@@ -1616,7 +1620,7 @@ void birkin_g3_init(BirkinG3InitWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
     BirkinG3SubState *sub = &work->sub;
 
-    k_birkin_g3_ai_state_tbl[work->state.h.sub_u]();
+    F5_FPTR_GET(k_birkin_g3_ai_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
     sub->saved_sub = work->state.h.sub_u;
     sub->saved_phase = work->state.b.step;
     sub->saved_step = work->state.b.sub_step;
@@ -1627,7 +1631,7 @@ void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
 }
 
 void birkin_g3_mutate_dispatch(BirkinG3Work *work) {
-    k_birkin_g3_mutate_state_tbl[work->state.b.step]();
+    F5_FPTR_GET(k_birkin_g3_mutate_state_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2075,7 +2079,7 @@ void birkin_g3_claw_slash_dispatch(BirkinG3Work *work) {
 
     s32 part_id;
 
-    k_birkin_g3_claw_slash_tbl[work->state.b.step](work);
+    F5_FPTR_GET(k_birkin_g3_claw_slash_tbl[work->state.b.step], k_birkin_g3_claw_slash_tbl_PcFn)(work);
     do {
         part_id = k_birkin_g3_claw_hit_part_tbl[work->sub.turn_val.s * 2];
     } while (0);
@@ -2241,7 +2245,7 @@ void birkin_g3_check_player_dead(BirkinG3Work *work) {
 }
 
 void birkin_g3_combo_attack_dispatch(BirkinG3Work *work) {
-    k_birkin_g3_combo_attack_tbl[work->state.b.step]();
+    F5_FPTR_GET(k_birkin_g3_combo_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_combo_lunge(BirkinG3LungeWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2362,7 +2366,7 @@ void birkin_g3_combo_recover(BirkinG3RecoverWork *work, s32 anim_bank_a, s32 ani
 }
 
 void birkin_g3_grab_attack_dispatch(BirkinG3Work *work) {
-    k_birkin_g3_grab_attack_tbl[work->state.b.step]();
+    F5_FPTR_GET(k_birkin_g3_grab_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_grab_attempt(BirkinG3Actor *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2526,7 +2530,7 @@ void birkin_g3_grab_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
 }
 
 void birkin_g3_leap_attack_dispatch(BirkinG3Work *work) {
-    k_birkin_g3_leap_attack_tbl[work->state.b.step]();
+    F5_FPTR_GET(k_birkin_g3_leap_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_leap_ascend(BirkinG3LeapAscendWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2818,7 +2822,7 @@ void birkin_g3_damage_process(BirkinG3DamageWork *work, s32 anim_bank_a, s32 ani
     SVECTOR sv;
     BirkinG3DamageSub *sub = &work->extra;
 
-    k_birkin_g3_hit_fx_weapon_tbl[work->state.b.b1 - 1](work, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[work->state.b.b1 - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
     sub->blood_spray_state = 2;
     sub->blood_spray_timer = 0;
     if (work->state.b.b1 != WPN_FLAMETHROWER) {
@@ -3142,7 +3146,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *work, s32 anim_bank_a, s32 anim_ban
         work->loop_cnt.u = 2;
         work->turn_val.u = val;
         work->side_flag = (val & G3_YAW_QUADRANT_MASK) != 0;
-        k_birkin_g3_hit_fx_weapon_tbl[(s32)work->state.h.sub_u - 1](work, anim_bank_a, anim_bank_b);
+        F5_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[(s32)work->state.h.sub_u - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
         work->fall_phase = 0;
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         work->render_flags |= 1;
@@ -3279,7 +3283,7 @@ void birkin_g3_death_sequence(BirkinG3Actor *work, s32 anim_bank_a, s32 anim_ban
 }
 
 void birkin_g3_event_dispatch(BirkinG3Work *work) {
-    k_birkin_g3_event_state_tbl[work->state.h.sub_u]();
+    F5_FPTR_GET(k_birkin_g3_event_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
 }
 
 void birkin_g3_event_perch_wait(BirkinG3Work *work) {
@@ -3428,7 +3432,7 @@ void birkin_g3_event_idle_end(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
 }
 
 void birkin_g3_player_hit_dispatch(BirkinG3PlayerWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
-    k_birkin_g3_pl_hit_state_tbl[pl->state.b.sub](pl, anim_bank_b, anim_bank_a);
+    F5_FPTR_GET(k_birkin_g3_pl_hit_state_tbl[pl->state.b.sub], k_birkin_g3_pl_hit_state_tbl_PcFn)(pl, anim_bank_b, anim_bank_a);
 }
 
 void birkin_g3_player_hit_knockback(BirkinG3KnockbackWork *pl) {
@@ -3572,7 +3576,7 @@ void birkin_g3_corpse_noop(void) {
 }
 
 void birkin_g3_eye_dispatch(BirkinG3Work *work, BirkinG3SubState *sub) {
-    k_birkin_g3_eye_state_tbl[sub->eye_mode]((s32)F5_PTR_ADDR(work), sub);
+    F5_FPTR_GET(k_birkin_g3_eye_state_tbl[sub->eye_mode], k_birkin_g3_eye_state_tbl_PcFn)((s32)F5_PTR_ADDR(work), sub);
 }
 
 void birkin_g3_eye_track_player(BirkinG3Work *work, BirkinG3SubState *sub) {

@@ -194,11 +194,13 @@ typedef struct {
 typedef s32 (*SpiderFloorStateFn)();
 
 extern u8 g_game_state[];
-extern void (*k_spider_main_state_tbl[])(SpiderWork *, s32, s32);
+typedef void (*k_spider_main_state_tbl_PcFn)(SpiderWork *, s32, s32);
+extern F5_FPTR_CELL(k_spider_main_state_tbl_PcFn) k_spider_main_state_tbl[];
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
 extern Copy32 k_spider_surface_hitbox_tbl[];
-extern void (*k_spider_surface_mode_tbl[])(void *, void *, void *);
+typedef void (*k_spider_surface_mode_tbl_PcFn)(void *, void *, void *);
+extern F5_FPTR_CELL(k_spider_surface_mode_tbl_PcFn) k_spider_surface_mode_tbl[];
 extern s32 k_spider_floor_state_tbl;
 
 extern void col_resolve_actor_all(SpiderWork *);
@@ -223,7 +225,7 @@ void spider_update(SpiderWork *actor) {
         if (actor->attack_cooldown != 0) {
             actor->attack_cooldown--;
         }
-        k_spider_main_state_tbl[actor->routine_0](actor, actor->anim_data_ptr, actor->parts_ptr);
+        F5_FPTR_GET(k_spider_main_state_tbl[actor->routine_0], k_spider_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->parts_ptr);
         actor->floor_idx = -actor->pos_y / SPIDER_FLOOR_HEIGHT;
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, SPIDER_BG_COL_RADIUS);
@@ -334,7 +336,7 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
     SpiderAiState *p = &actor->ai.state;
 
     spider_select_target(actor);
-    k_spider_surface_mode_tbl[actor->ai.state.surface_mode](actor, anim_data_ptr, parts_ptr);
+    F5_FPTR_GET(k_spider_surface_mode_tbl[actor->ai.state.surface_mode], k_spider_surface_mode_tbl_PcFn)(actor, anim_data_ptr, parts_ptr);
     spider_set_height_aim_flags(actor);
     if (actor->ai.state.timer != 0) {
         actor->ai.state.timer -= 1;

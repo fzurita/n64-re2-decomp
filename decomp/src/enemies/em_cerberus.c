@@ -1148,39 +1148,43 @@ typedef struct {
     F5_PTR_CELL(CerberusWork) partner_ptr;
 } CerberusEndGameState;
 
-extern void (*k_cerberus_main_state_tbl[])(CerberusMainActor *, s32, s32);
+typedef void (*k_cerberus_main_state_tbl_PcFn)(CerberusMainActor *, s32, s32);
+extern F5_FPTR_CELL(k_cerberus_main_state_tbl_PcFn) k_cerberus_main_state_tbl[];
 extern u16 k_cerberus_hp_normal_tbl[];
 extern u16 k_cerberus_hp_easy_tbl[];
 extern u8 k_cerberus_init_ai_state_tbl[];
 typedef s32 (*CerberusStateFn)();
 typedef s32 (*CerberusSubstateFn)(void *, s32, s32);
-extern CerberusStateFn k_cerberus_ai_state_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_ai_state_tbl[];
 extern u8 k_cerberus_wander_delay_tbl[];
 extern CerberusWalkOffset k_cerberus_walk_offset_tbl[];
-extern CerberusSubstateFn k_cerberus_run_substate_tbl[];
+extern F5_FPTR_CELL(CerberusSubstateFn) k_cerberus_run_substate_tbl[];
 extern u16 k_cerberus_run_dist_tbl[];
 extern u8 k_cerberus_circle_delay_tbl[];
-extern CerberusStateFn k_cerberus_lunge_substate_tbl[];
-extern CerberusStateFn k_cerberus_rest_substate_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_lunge_substate_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_rest_substate_tbl[];
 extern u8 k_cerberus_rest_delay_tbl[];
 extern u8 k_cerberus_maul_pl_parts_tbl[];
 extern u8 k_cerberus_snarl_anim_tbl[];
-extern CerberusStateFn k_cerberus_win_jump_tbl[];
-extern CerberusStateFn k_cerberus_fence_jump_tbl[];
-extern CerberusStateFn k_cerberus_drop_in_tbl[];
-extern CerberusSubstateFn k_cerberus_damage_weapon_tbl[];
-extern CerberusSubstateFn k_cerberus_damage_std_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_win_jump_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_fence_jump_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_drop_in_tbl[];
+extern F5_FPTR_CELL(CerberusSubstateFn) k_cerberus_damage_weapon_tbl[];
+extern F5_FPTR_CELL(CerberusSubstateFn) k_cerberus_damage_std_tbl[];
 extern u16 k_cerberus_damage_stun_tbl[];
-extern CerberusSubstateFn k_cerberus_damage_combo_tbl[];
-extern CerberusStateFn k_cerberus_damage_launch_tbl[];
-extern void (*k_cerberus_die_weapon_tbl[])(void *);
-extern void (*k_cerberus_die_std_weapon_tbl[])(void *);
-extern void (*k_cerberus_die_std_sub_tbl[])(void *);
-extern CerberusStateFn k_cerberus_die_midair_tbl[];
+extern F5_FPTR_CELL(CerberusSubstateFn) k_cerberus_damage_combo_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_damage_launch_tbl[];
+typedef void (*k_cerberus_die_weapon_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_cerberus_die_weapon_tbl_PcFn) k_cerberus_die_weapon_tbl[];
+typedef void (*k_cerberus_die_std_weapon_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_cerberus_die_std_weapon_tbl_PcFn) k_cerberus_die_std_weapon_tbl[];
+typedef void (*k_cerberus_die_std_sub_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_cerberus_die_std_sub_tbl_PcFn) k_cerberus_die_std_sub_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_die_midair_tbl[];
 extern CerberusSaveHiState g_game_state_save_hi;
 extern u8 k_cerberus_gib_part_ids[];
-extern CerberusStateFn k_cerberus_die_blast_tbl[];
-extern CerberusStateFn k_cerberus_die_spark_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_die_blast_tbl[];
+extern F5_FPTR_CELL(CerberusStateFn) k_cerberus_die_spark_tbl[];
 extern u8 k_cerberus_run_lean_anim_tbl[];
 extern s32 k_gte_identity_mtx;
 extern CerberusFxDesc k_cerberus_fx_desc_tbl[];
@@ -1255,7 +1259,7 @@ void cerberus_update(CerberusMainActor *actor) {
     if (actor->ai_step_c != 0) {
         actor->ai_step_c--;
     }
-    k_cerberus_main_state_tbl[actor->routine_0](actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
+    F5_FPTR_GET(k_cerberus_main_state_tbl[actor->routine_0], k_cerberus_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
     col_resolve_actor_all(actor);
     col_check_actor_bg(actor, CERB_BG_SCA_MASK);
     if ((actor->pos_x == actor->spawn_x && actor->pos_z == actor->spawn_z) || actor->em_flags_hi != INVALID_IDX_U8) {
@@ -1360,7 +1364,7 @@ void cerberus_init(CerberusInitActor *actor, s32 anim_chunk, s32 anim_delta) {
 
 void cerberus_ai_dispatch(CerberusWork *actor) {
 
-    k_cerberus_ai_state_tbl[actor->state.parts.r1]();
+    F5_FPTR_GET(k_cerberus_ai_state_tbl[actor->state.parts.r1], CerberusStateFn)();
     if (*F5_PTR_GET(actor->anim_snd_flags, s32) & CERB_ANIM_SND_STEP_BIT) {
         sndmgr_queue_actor_sfx(8, actor);
     }
@@ -1504,7 +1508,7 @@ void cerberus_state_walk(CerberusWalkActor *actor, s32 anim_chunk, s32 anim_delt
 
 void cerberus_state_run_dispatch(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_cerberus_run_substate_tbl[actor->state.parts.r2](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_cerberus_run_substate_tbl[actor->state.parts.r2], CerberusSubstateFn)(actor, anim_chunk, anim_delta);
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
     cerberus_update_shadow(actor);
     cerberus_check_zone_change(actor);
@@ -1684,7 +1688,7 @@ void cerberus_run_circle(CerberusRunActor *actor) {
 
 void cerberus_state_lunge_dispatch(CerberusWork *actor) {
 
-    k_cerberus_lunge_substate_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_lunge_substate_tbl[actor->state.parts.r2], CerberusStateFn)();
     cerberus_update_shadow(actor);
     cerberus_spawn_fx((CerberusFxActor *)actor, 4, 0);
 }
@@ -1845,7 +1849,7 @@ void cerberus_lunge_bounce(CerberusLungeActor *actor, s32 anim_chunk, s32 anim_d
 }
 
 void cerberus_state_rest_dispatch(CerberusWork *actor) {
-    k_cerberus_rest_substate_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_rest_substate_tbl[actor->state.parts.r2], CerberusStateFn)();
 }
 
 void cerberus_rest_wait(CerberusLungeTarget *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2365,7 +2369,7 @@ void cerberus_taunt_circle(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
 }
 
 void cerberus_state_window_jump_dispatch(CerberusWork *actor) {
-    k_cerberus_win_jump_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_win_jump_tbl[actor->state.parts.r2], CerberusStateFn)();
     cerberus_update_shadow(actor);
 }
 
@@ -2426,7 +2430,7 @@ void cerberus_window_jump_land(CerberusWork *actor, s32 anim_chunk, s32 anim_del
 }
 
 void cerberus_state_fence_jump_dispatch(CerberusWork *actor) {
-    k_cerberus_fence_jump_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_fence_jump_tbl[actor->state.parts.r2], CerberusStateFn)();
     cerberus_update_shadow(actor);
 }
 
@@ -2486,7 +2490,7 @@ void cerberus_fence_jump_recoil(CerberusWork *actor, s32 anim_chunk, s32 anim_de
 }
 
 void cerberus_state_drop_in_dispatch(CerberusWork *actor) {
-    k_cerberus_drop_in_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_drop_in_tbl[actor->state.parts.r2], CerberusStateFn)();
 }
 
 void cerberus_drop_in_launch(CerberusStaggerActor *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2530,14 +2534,14 @@ void cerberus_drop_in_land(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
 
 void cerberus_damage_dispatch(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
     if (!(actor->sub.status_bits & S8_SIGN_BIT)) {
-        k_cerberus_damage_weapon_tbl[actor->state.parts.r1 - 1](actor, anim_chunk, anim_delta);
+        F5_FPTR_GET(k_cerberus_damage_weapon_tbl[actor->state.parts.r1 - 1], CerberusSubstateFn)(actor, anim_chunk, anim_delta);
         return;
     }
     cerberus_damage_combo_dispatch(actor, anim_chunk, anim_delta);
 }
 
 void cerberus_damage_std_dispatch(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
-    k_cerberus_damage_std_tbl[actor->state.parts.r2](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_cerberus_damage_std_tbl[actor->state.parts.r2], CerberusSubstateFn)(actor, anim_chunk, anim_delta);
 }
 
 void cerberus_damage_hit_init(CerberusAttackActor *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2690,7 +2694,7 @@ void cerberus_damage_respawn_reset(CerberusDamageActor *actor) {
 
 void cerberus_damage_combo_dispatch(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
 
-    k_cerberus_damage_combo_tbl[actor->state.parts.r2](actor, anim_chunk, anim_delta);
+    F5_FPTR_GET(k_cerberus_damage_combo_tbl[actor->state.parts.r2], CerberusSubstateFn)(actor, anim_chunk, anim_delta);
     cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, actor_rand_u8() & BIT_MASK_4, 5);
@@ -2855,7 +2859,7 @@ void cerberus_damage_spark(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
 }
 
 void cerberus_damage_launch_dispatch(CerberusWork *actor) {
-    k_cerberus_damage_launch_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_damage_launch_tbl[actor->state.parts.r2], CerberusStateFn)();
 }
 
 void cerberus_damage_launch_init(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2881,14 +2885,14 @@ void cerberus_set_hurtbox_size(CerberusWork *actor, s32 stand_flag) {
 }
 
 void cerberus_die_dispatch(CerberusWork *actor) {
-    k_cerberus_die_weapon_tbl[actor->state.parts.r1 - 1](actor);
+    F5_FPTR_GET(k_cerberus_die_weapon_tbl[actor->state.parts.r1 - 1], k_cerberus_die_weapon_tbl_PcFn)(actor);
 }
 
 void cerberus_die_std_dispatch(CerberusWork *actor) {
     if (actor->state.parts.r2 == 0) {
-        k_cerberus_die_std_weapon_tbl[actor->state.parts.r1 - 1](actor);
+        F5_FPTR_GET(k_cerberus_die_std_weapon_tbl[actor->state.parts.r1 - 1], k_cerberus_die_std_weapon_tbl_PcFn)(actor);
     } else {
-        k_cerberus_die_std_sub_tbl[actor->state.parts.r2](actor);
+        F5_FPTR_GET(k_cerberus_die_std_sub_tbl[actor->state.parts.r2], k_cerberus_die_std_sub_tbl_PcFn)(actor);
     }
 }
 
@@ -2926,7 +2930,7 @@ void cerberus_die_collapse(CerberusWork *actor, s32 anim_chunk, s32 anim_delta) 
 
 void cerberus_die_midair_dispatch(CerberusWork *actor) {
 
-    k_cerberus_die_midair_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_die_midair_tbl[actor->state.parts.r2], CerberusStateFn)();
     cerberus_spawn_fx((CerberusFxActor *)actor, 3, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, 2, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, 2, (actor_rand_u8() & 1) + 1);
@@ -3014,7 +3018,7 @@ void cerberus_die_midair_fall(CerberusWork *actor, s32 anim_chunk, s32 anim_delt
 
 void cerberus_die_blast_dispatch(CerberusWork *actor) {
 
-    k_cerberus_die_blast_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_die_blast_tbl[actor->state.parts.r2], CerberusStateFn)();
     cerberus_spawn_fx((CerberusFxActor *)actor, 3, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, 2, 0);
     cerberus_spawn_fx((CerberusFxActor *)actor, 2, (actor_rand_u8() & 1) + 1);
@@ -3087,7 +3091,7 @@ void cerberus_die_spark_dispatch(CerberusWork *actor) {
 
     u8 next_timer;
 
-    k_cerberus_die_spark_tbl[actor->state.parts.r2]();
+    F5_FPTR_GET(k_cerberus_die_spark_tbl[actor->state.parts.r2], CerberusStateFn)();
     next_timer = actor->spark_timer.u + 1;
     actor->spark_timer.u = next_timer;
     if (next_timer & 1) {

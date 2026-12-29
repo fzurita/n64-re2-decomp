@@ -717,9 +717,9 @@ extern s32 g_super_tyrant_flinch_bag_a_rem;
 extern s32 g_super_tyrant_flinch_bag_a_bits;
 extern s32 g_super_tyrant_flinch_bag_b_rem;
 extern s32 g_super_tyrant_flinch_bag_b_bits;
-extern SuperTyrantDamageReactFn k_super_tyrant_damage_react_tbl[];
-extern SuperTyrantDispatchFn k_super_tyrant_move_exec_tbl[];
-extern SuperTyrantDispatchFn k_super_tyrant_death_cb;
+extern F5_FPTR_CELL(SuperTyrantDamageReactFn) k_super_tyrant_damage_react_tbl[];
+extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_move_exec_tbl[];
+extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_death_cb;
 extern s32 g_player_pos;
 extern s32 k_gte_identity_mtx;
 extern s32 g_pad_rumble_stop_req;
@@ -728,7 +728,7 @@ extern s16 g_super_tyrant_rocket_saved_pl_x;
 extern s16 g_super_tyrant_rocket_saved_pl_z;
 extern u16 g_super_tyrant_rocket_saved_pl_rot;
 extern s16 g_super_tyrant_rocket_saved_cut_id;
-extern SuperTyrantDispatchFn k_super_tyrant_pl_grab_tbl[];
+extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_pl_grab_tbl[];
 
 extern void super_tyrant_damage_player(s32);
 extern s32 actor_calc_turn_step_xz(TyrantDashWork *, s32, s32, s32);
@@ -1178,13 +1178,13 @@ s32 super_tyrant_damage(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 ani
         work->routine.b.routine_1 = BYTE_MASK_U;
         super_tyrant_select_damage_react((TyrantDamageWork *)work);
     }
-    return k_super_tyrant_damage_react_tbl[work->react_type]((s32)F5_PTR_ADDR(work), anim_bank_a, anim_bank_b);
+    return F5_FPTR_GET(k_super_tyrant_damage_react_tbl[work->react_type], SuperTyrantDamageReactFn)((s32)F5_PTR_ADDR(work), anim_bank_a, anim_bank_b);
 }
 
 void super_tyrant_damage_ignore(TyrantDamageDispatchWork *work) {
     work->routine.w = work->saved_routine;
     if (work->routine.b.routine_0 == RE2_ROUTINE_MOVE) {
-        k_super_tyrant_move_exec_tbl[work->routine.b.routine_1]();
+        F5_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
         return;
     }
     work->routine.w = RE2_RTN_MOVE_1;
@@ -1220,7 +1220,7 @@ void super_tyrant_damage_flinch_heavy(TyrantDamageDispatchWork *work) {
 }
 
 void super_tyrant_die(void) {
-    k_super_tyrant_death_cb();
+    F5_FPTR_GET(k_super_tyrant_death_cb, SuperTyrantDispatchFn)();
 }
 
 void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1446,7 +1446,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
 }
 
 void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work) {
-    k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1]();
+    F5_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
 }
 
 void super_tyrant_player_impaled(TyrantPlayerImpaledWork *work, s32 anim_bank_a, s32 anim_bank_b) {

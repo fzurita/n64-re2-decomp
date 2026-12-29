@@ -90,14 +90,15 @@ typedef struct {
 } EventEntActor;
 
 extern GameStatePauseView g_game_state;
-extern void (*k_event_ent_main_state_tbl[])();
+typedef void (*k_event_ent_main_state_tbl_PcFn)();
+extern F5_FPTR_CELL(k_event_ent_main_state_tbl_PcFn) k_event_ent_main_state_tbl[];
 
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void event_ent_main(EventEntActor *actor) {
     if (!(g_game_state.status_flags & GS_STATUS_EVENT_PAUSED)) {
-        k_event_ent_main_state_tbl[actor->state.bytes.main](actor);
+        F5_FPTR_GET(k_event_ent_main_state_tbl[actor->state.bytes.main], k_event_ent_main_state_tbl_PcFn)(actor);
         if (actor->trigger_flag == 1) {
             actor->state.word = EVENT_ENT_RTN_RESET;
             actor->trigger_flag = 0;

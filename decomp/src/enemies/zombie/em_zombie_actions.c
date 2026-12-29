@@ -618,8 +618,10 @@ extern u16 k_gte_identity_rot3x3[3][3];
 extern Chunk8 k_zombie_respawn_gait_tbl;
 extern u16 k_zombie_hp_normal_tbl[];
 extern u32 g_player_state_word;
-extern void (*k_zombie_damage_weapon_tbl[][9])(ZombieDamageWork *, s32, s32);
-extern void (*k_zombie_damage_posture_tbl[])(ZombieDamageWork *, s32, s32);
+typedef void (*k_zombie_damage_weapon_tbl_PcFn)(ZombieDamageWork *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_damage_weapon_tbl_PcFn) k_zombie_damage_weapon_tbl[][9];
+typedef void (*k_zombie_damage_posture_tbl_PcFn)(ZombieDamageWork *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_damage_posture_tbl_PcFn) k_zombie_damage_posture_tbl[];
 extern u8 g_game_state[];
 
 extern u32 actor_rand_u8(void);
@@ -1140,7 +1142,7 @@ void zombie_damage_dispatch(ZombieDamageWork *zombie, s32 anim_tbl, s32 anim_dat
         ((GameStateDamage *)g_game_state)->player_flags &= ~ZOMBIE_GRAB_ACTOR_FLAGS;
     }
     if (zombie->spawn_flags & ZOMBIE_SPAWN_FLAG_GRAB) {
-        k_zombie_damage_posture_tbl[zombie->state.bytes.sub - 1](zombie, anim_tbl, anim_data);
+        F5_FPTR_GET(k_zombie_damage_posture_tbl[zombie->state.bytes.sub - 1], k_zombie_damage_posture_tbl_PcFn)(zombie, anim_tbl, anim_data);
         return;
     }
     if (zombie->status_bits & ZOMBIE_STATUS_DOWN_LOCK) {
@@ -1234,5 +1236,5 @@ void zombie_damage_dispatch(ZombieDamageWork *zombie, s32 anim_tbl, s32 anim_dat
         p->gib_rot_z = ANGLE_90;
         esp_spawn_basic(ZOMBIE_LIMB_BLOOD_ESP_B, (actor_rand_u8() & BYTE_MASK) << 4, &p->world_mtx, NULL);
     }
-    k_zombie_damage_weapon_tbl[zombie->state.bytes.sub - 1][zombie->hit_part_idx](zombie, anim_tbl, anim_data);
+    F5_FPTR_GET(k_zombie_damage_weapon_tbl[zombie->state.bytes.sub - 1][zombie->hit_part_idx], k_zombie_damage_weapon_tbl_PcFn)(zombie, anim_tbl, anim_data);
 }

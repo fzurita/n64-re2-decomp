@@ -264,7 +264,8 @@ extern u8 k_doortrans_msg_str_blob[];
 extern u16 k_doortrans_msg_str_offs[];
 extern s32 g_doortrans_show_debug_msg;
 extern s32 g_doortrans_active_flag;
-extern s32 (*k_scd_opcode_handler_table[])(ScriptCtx *);
+typedef s32 (*k_scd_opcode_handler_table_PcFn)(ScriptCtx *);
+extern F5_FPTR_CELL(k_scd_opcode_handler_table_PcFn) k_scd_opcode_handler_table[];
 extern s32 k_tag_door_tex;
 extern s32 g_player_pos;
 extern s32 k_fmt_doortrans_debug_stats;
@@ -453,7 +454,7 @@ void doortrans_step_script_threads(void) {
         if (p->active != 0) {
             s32 ret;
         again:
-            ret = k_scd_opcode_handler_table[*F5_PTR_GET(p->pc, u8)](p);
+            ret = F5_FPTR_GET(k_scd_opcode_handler_table[*F5_PTR_GET(p->pc, u8)], k_scd_opcode_handler_table_PcFn)(p);
             if (ret == 1) {
                 goto again;
             }

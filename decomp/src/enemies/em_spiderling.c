@@ -371,10 +371,12 @@ struct SpiderlingWork {
 
 typedef s32 (*SpiderlingAiStateFn)(void);
 
-extern void (*k_spiderling_main_state_tbl[])(SpiderlingActor *, s32, s32);
+typedef void (*k_spiderling_main_state_tbl_PcFn)(SpiderlingActor *, s32, s32);
+extern F5_FPTR_CELL(k_spiderling_main_state_tbl_PcFn) k_spiderling_main_state_tbl[];
 extern u8 k_spiderling_init_state_tbl[];
-extern SpiderlingAiStateFn k_spiderling_ai_state_tbl[];
-extern void (*k_spiderling_scurry_sub_tbl[])(SpiderlingScurryActor *, s32, s32);
+extern F5_FPTR_CELL(SpiderlingAiStateFn) k_spiderling_ai_state_tbl[];
+typedef void (*k_spiderling_scurry_sub_tbl_PcFn)(SpiderlingScurryActor *, s32, s32);
+extern F5_FPTR_CELL(k_spiderling_scurry_sub_tbl_PcFn) k_spiderling_scurry_sub_tbl[];
 extern u8 k_spiderling_splat_fx_ids[];
 extern s32 k_gte_identity_mtx;
 extern SpiderlingFxDesc k_spiderling_fx_desc_tbl[];
@@ -412,7 +414,7 @@ void spiderling_update(SpiderlingActor *work) {
         if (work->invuln_flags & BIT_MASK_7) {
             work->invuln_flags--;
         }
-        k_spiderling_main_state_tbl[work->main_state](work, work->anim_bank_a, work->anim_bank_b);
+        F5_FPTR_GET(k_spiderling_main_state_tbl[work->main_state], k_spiderling_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
         work->floor_idx = -work->pos_y / SPIDERLING_FLOOR_HEIGHT_UNIT;
         if (work->flags != 0) {
             col_resolve_actor_all(work);
@@ -477,7 +479,7 @@ void spiderling_init(SpiderlingInitActor *work) {
 }
 
 void spiderling_ai_dispatch(SpiderlingWork *work) {
-    k_spiderling_ai_state_tbl[work->state.parts.sub_state]();
+    F5_FPTR_GET(k_spiderling_ai_state_tbl[work->state.parts.sub_state], SpiderlingAiStateFn)();
 }
 
 void spiderling_state_idle(s32 work, s32 anim_a, s32 anim_b) {
@@ -489,7 +491,7 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *work, s32 anim_a, s
     s32 hit;
     s32 near;
 
-    k_spiderling_scurry_sub_tbl[work->state.b.action_step](work, anim_a, anim_b);
+    F5_FPTR_GET(k_spiderling_scurry_sub_tbl[work->state.b.action_step], k_spiderling_scurry_sub_tbl_PcFn)(work, anim_a, anim_b);
     target = F5_PTR_GET(work->target_actor, SpiderlingScurryActor);
     hit = actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, SPIDERLING_TURN_STEP_MAX);
     if (work->jump_cooldown != 0) {

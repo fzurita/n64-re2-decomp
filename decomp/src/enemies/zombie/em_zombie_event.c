@@ -391,7 +391,7 @@ typedef s32 (*ZombieBiteStateFn)();
 
 extern u8 g_game_state[];
 extern Chunk8 k_zombie_feast_anim_tbl;
-extern ZombieBiteStateFn k_zombie_pl_bite_state_tbl[];
+extern F5_FPTR_CELL(ZombieBiteStateFn) k_zombie_pl_bite_state_tbl[];
 extern u8 g_zombie_bite_neck_slots[4];
 extern u8 g_zombie_bite_neck_timer;
 
@@ -689,7 +689,7 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
 void zombie_pl_bite_dispatch(ZombieBiteDispatchWork *actor) {
     s16 water_y;
 
-    k_zombie_pl_bite_state_tbl[actor->sub_state]();
+    F5_FPTR_GET(k_zombie_pl_bite_state_tbl[actor->sub_state], ZombieBiteStateFn)();
     water_y = actor->water_y;
     if ((water_y != 0) && ((F5_PTR_GET(actor->parts, ZombieBiteRootPart)->world_y - ZOMBIE_WATER_SPLASH_Y_OFS) < water_y) && ((actor->anim_frame & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash(actor);

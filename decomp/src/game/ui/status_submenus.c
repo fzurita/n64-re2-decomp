@@ -809,10 +809,12 @@ extern s32 g_stat_ui_cursor_tex;
 extern UVWH k_mapui_floor_sprite_uvs[2];
 extern s32 g_common_flags;
 extern u8 g_stat_saved_cam_cut;
-extern void (*k_mapui_quick_map_handlers[])(void);
+typedef void (*k_mapui_quick_map_handlers_PcFn)(void);
+extern F5_FPTR_CELL(k_mapui_quick_map_handlers_PcFn) k_mapui_quick_map_handlers[];
 extern u8 k_mapui_highlight_room_lut[];
 extern u8 g_stat_work_substate;
-extern void (*k_mapui_objective_map_handlers[])(void);
+typedef void (*k_mapui_objective_map_handlers_PcFn)(void);
+extern F5_FPTR_CELL(k_mapui_objective_map_handlers_PcFn) k_mapui_objective_map_handlers[];
 
 extern s32 msg_open_dialogue(s32, s32, s32, s32);
 extern void statcore_draw_item_name(s32, s32, s32, s32);
@@ -2564,7 +2566,7 @@ void mapui_open_quick_map(void) {
 void mapui_update_quick_map(void) {
 
 
-    k_mapui_quick_map_handlers[((MapUiQuickUpdateWork *)g_stat_work)->submode]();
+    F5_FPTR_GET(k_mapui_quick_map_handlers[((MapUiQuickUpdateWork *)g_stat_work)->submode], k_mapui_quick_map_handlers_PcFn)();
     statdraw_render_bg_tile_grid();
     if (((MapUiQuickUpdateWork *)g_stat_work)->substate == 0) {
         mapui_draw_current_floor();
@@ -2763,7 +2765,7 @@ void mapui_handle_objective_input(void) {
 
 void mapui_update_objective_map(void) {
 
-    k_mapui_objective_map_handlers[g_stat_work_substate]();
+    F5_FPTR_GET(k_mapui_objective_map_handlers[g_stat_work_substate], k_mapui_objective_map_handlers_PcFn)();
     statdraw_render_bg_tile_grid();
     mapui_draw_highlight_floor();
 }

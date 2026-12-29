@@ -746,9 +746,9 @@ typedef void (*BirkinG4StateFn)();
 extern s32 k_gte_identity_mtx;
 extern BirkinG4CollapseTbl k_birkin_g4_death_collapse_params;
 extern u32 g_birkin_g4_death_shadow_color;
-extern BirkinG4StateFn k_birkin_g4_attack_pl_hit_tbl;
-extern BirkinG4StateFn k_birkin_g4_pl_dead_tbl;
-extern BirkinG4StateFn k_birkin_g4_jaw_state_tbl;
+extern F5_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_attack_pl_hit_tbl;
+extern F5_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_pl_dead_tbl;
+extern F5_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_jaw_state_tbl;
 extern s8 k_birkin_g4_jaw_pulse_curve[];
 extern u16 k_birkin_g4_jaw_open_amp_tbl[];
 extern s32 g_player_actor;
@@ -1039,7 +1039,7 @@ void birkin_g4_death_collapse(Work *actor, s32 skel_data, s32 anim_data) {
 }
 
 void birkin_g4_attack_dispatch(BirkinG4SubStateHdr *actor) {
-    (&k_birkin_g4_attack_pl_hit_tbl)[actor->sub_state]();
+    F5_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->sub_state], BirkinG4StateFn)();
 }
 
 void birkin_g4_attack_noop(void) {
@@ -1051,7 +1051,7 @@ void birkin_g4_corpse_noop(void) {
 }
 
 void birkin_g4_player_hit_dispatch(BirkinG4SubStateHdr *actor) {
-    (&k_birkin_g4_attack_pl_hit_tbl)[actor->sub_state]();
+    F5_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->sub_state], BirkinG4StateFn)();
 }
 
 void birkin_g4_player_hit_maul(BirkinG4MaulActor *player, s32 skel_data, s32 anim_data) {
@@ -1130,7 +1130,7 @@ void birkin_g4_player_hit_unused_noop(void) {
 }
 
 void birkin_g4_player_dead_dispatch(BirkinG4SubStateHdr *actor) {
-    (&k_birkin_g4_pl_dead_tbl)[actor->sub_state]();
+    F5_FPTR_GET((&k_birkin_g4_pl_dead_tbl)[actor->sub_state], BirkinG4StateFn)();
 }
 
 void birkin_g4_player_dead_slash(BirkinG4PlayerDeadActor *player, s32 skel_data, s32 anim_data) {
@@ -1418,7 +1418,7 @@ void birkin_g4_align_claw_root(BirkinG4ClawActor *actor, s32 calc_dist, s32 is_l
 void birkin_g4_jaw_dispatch(BirkinG4JawIdleActor *actor, void *jaw_part) {
 
     if (actor->status_flags & 1) {
-        (&k_birkin_g4_jaw_state_tbl)[actor->jaw_state]();
+        F5_FPTR_GET((&k_birkin_g4_jaw_state_tbl)[actor->jaw_state], BirkinG4StateFn)();
         morph_anim_eval_part_and_bones(actor, jaw_part);
     }
 }

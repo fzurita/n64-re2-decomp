@@ -201,9 +201,9 @@ typedef struct {
 } WeaponHitConeParams;
 typedef s32 (*PartnerGunStateFn)();
 
-extern PartnerGunStateFn k_partner_gun_state_table[];
+extern F5_FPTR_CELL(PartnerGunStateFn) k_partner_gun_state_table[];
 extern u8 k_adaai_enemy_class_table[];
-extern PartnerFireAngleFn k_partner_gun_fire_angle_table[];
+extern F5_FPTR_CELL(PartnerFireAngleFn) k_partner_gun_fire_angle_table[];
 extern PartnerAimAnimTable k_partner_aim_anim_ids;
 extern EspSlotEntry g_esp_slot_pool[];
 extern WeaponHitConeParams k_partner_gun_hit_cone_params[];
@@ -219,7 +219,7 @@ extern void wpn_spawn_water_splash_ring(void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void partner_gun_dispatch_state(PartnerDrawWork *partner, s32 anim_data, s32 skel_data) {
-    k_partner_gun_state_table[partner->u06.b.sub_mode]();
+    F5_FPTR_GET(k_partner_gun_state_table[partner->u06.b.sub_mode], PartnerGunStateFn)();
 }
 
 void partner_gun_noop_a(void) {
@@ -286,7 +286,7 @@ void partner_gun_check_fire_angle(PartnerFireAngleWork *partner) {
         return;
     }
     if (!(partner->aim_flags & PARTNER_AIM_FLAG_LOCKED_MASK) || (partner->anim_speed == 0)) {
-        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, PartnerTargetIdView)->actor_id - EM_ID_ZOMBIE_COP]](partner, partner->attr_flags);
+        F5_FPTR_GET(k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, PartnerTargetIdView)->actor_id - EM_ID_ZOMBIE_COP]], PartnerFireAngleFn)(partner, partner->attr_flags);
     }
 }
 

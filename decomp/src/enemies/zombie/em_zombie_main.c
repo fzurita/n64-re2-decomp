@@ -758,15 +758,21 @@ typedef struct {
     u8 player_invuln_flg;
 } ZombieAmbushGameState;
 
-extern void (*k_zombie_main_state_tbl[])(ZombieUpdateActor *, s32, s32);
+typedef void (*k_zombie_main_state_tbl_PcFn)(ZombieUpdateActor *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_main_state_tbl_PcFn) k_zombie_main_state_tbl[];
 extern ZombieGaitTable k_zombie_init_gait_tbl;
 extern u16 k_zombie_hp_normal_tbl[];
 extern u16 k_zombie_hp_easy_tbl[];
-extern void (*k_zombie_ai_mode_tbl[])(void);
-extern void (*k_zombie_stand_think_tbl[])(void *);
-extern void (*k_zombie_stand_action_tbl[])(void *, s32, s32);
-extern void (*k_zombie_crawl_think_tbl[])(void *);
-extern void (*k_zombie_crawl_action_tbl[])(void *, s32, s32);
+typedef void (*k_zombie_ai_mode_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_zombie_ai_mode_tbl_PcFn) k_zombie_ai_mode_tbl[];
+typedef void (*k_zombie_stand_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_zombie_stand_think_tbl_PcFn) k_zombie_stand_think_tbl[];
+typedef void (*k_zombie_stand_action_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_stand_action_tbl_PcFn) k_zombie_stand_action_tbl[];
+typedef void (*k_zombie_crawl_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_zombie_crawl_think_tbl_PcFn) k_zombie_crawl_think_tbl[];
+typedef void (*k_zombie_crawl_action_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_zombie_crawl_action_tbl_PcFn) k_zombie_crawl_action_tbl[];
 extern u16 k_zombie_walk_sway_tbl[];
 extern u32 g_player_state_word;
 extern const ZombieGrabAnimTable k_zombie_grab_anim_tbl;
@@ -864,7 +870,7 @@ void zombie_update(ZombieUpdateActor *actor) {
         ((ZombieUpdateGameState *)g_game_state)->room_alert_flg |= ZMB_ROOM_ALERT_BIT;
     }
 
-    k_zombie_main_state_tbl[actor->routine.b.r0](actor, actor->main_anim_a, actor->main_anim_b);
+    F5_FPTR_GET(k_zombie_main_state_tbl[actor->routine.b.r0], k_zombie_main_state_tbl_PcFn)(actor, actor->main_anim_a, actor->main_anim_b);
     zombie_update_severed_arm(actor);
 
     F5_PTR_SET(actor->target_actor, void, (s32 *)g_player_actor);
@@ -1094,17 +1100,17 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
 
 void zombie_ai_dispatch(ZombieUpdateActor *actor) {
     u32 idx = actor->attr_flags & BIT_MASK_6;
-    k_zombie_ai_mode_tbl[idx]();
+    F5_FPTR_GET(k_zombie_ai_mode_tbl[idx], k_zombie_ai_mode_tbl_PcFn)();
 }
 
 void zombie_stand_dispatch(ZombieUpdateActor *actor, s32 anim_hdr, s32 anim_data) {
-    k_zombie_stand_think_tbl[actor->routine.b.r1](actor);
-    k_zombie_stand_action_tbl[actor->routine.b.r1](actor, anim_hdr, anim_data);
+    F5_FPTR_GET(k_zombie_stand_think_tbl[actor->routine.b.r1], k_zombie_stand_think_tbl_PcFn)(actor);
+    F5_FPTR_GET(k_zombie_stand_action_tbl[actor->routine.b.r1], k_zombie_stand_action_tbl_PcFn)(actor, anim_hdr, anim_data);
 }
 
 void zombie_crawl_dispatch(ZombieUpdateActor *actor, s32 anim_hdr, s32 anim_data) {
-    k_zombie_crawl_think_tbl[actor->routine.b.r1](actor);
-    k_zombie_crawl_action_tbl[actor->routine.b.r1](actor, anim_hdr, anim_data);
+    F5_FPTR_GET(k_zombie_crawl_think_tbl[actor->routine.b.r1], k_zombie_crawl_think_tbl_PcFn)(actor);
+    F5_FPTR_GET(k_zombie_crawl_action_tbl[actor->routine.b.r1], k_zombie_crawl_action_tbl_PcFn)(actor, anim_hdr, anim_data);
 }
 
 void zombie_idle_check(ZombieIdleCheckActor *actor) {

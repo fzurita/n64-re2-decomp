@@ -696,11 +696,14 @@ extern s32 g_pl_hand_part_saved_bc;
 extern s32 g_pl_hand_part_saved_b8;
 extern s32 g_pl_hand_part_saved_c0;
 extern PlStatWork g_stat_work;
-extern void (*k_pl_main_state_table[])(PlMainWork *, s32, s32);
+typedef void (*k_pl_main_state_table_PcFn)(PlMainWork *, s32, s32);
+extern F5_FPTR_CELL(k_pl_main_state_table_PcFn) k_pl_main_state_table[];
 extern s32 g_pl_cheat_invincible_flag;
 extern s32 g_scenario_flags;
-extern void (*k_pl_normal_input_table[])(void *, s32, s32);
-extern void (*k_pl_normal_anim_table[])(void *, s32, s32);
+typedef void (*k_pl_normal_input_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_pl_normal_input_table_PcFn) k_pl_normal_input_table[];
+typedef void (*k_pl_normal_anim_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_pl_normal_anim_table_PcFn) k_pl_normal_anim_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -918,7 +921,7 @@ void pl_main_update(PlMainWork *player) {
                 }
             }
         }
-        k_pl_main_state_table[player->routine_0](player, player->anim_chunk_ptr, player->anim_delta_ptr);
+        F5_FPTR_GET(k_pl_main_state_table[player->routine_0], k_pl_main_state_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
         pl_update_head_look_target((PlLookActor *)player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
         ik_update_head_look_at(player, player->cdir_y);
         if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
@@ -1063,8 +1066,8 @@ void pl_state_init_setup(PlSetupWork *player) {
 }
 
 void pl_state_normal_dispatch(PlDispatchWork *player) {
-    k_pl_normal_input_table[player->routine_1](player, ((PlDispatchGameState *)g_game_state)->key_held, ((PlDispatchGameState *)g_game_state)->key_trg);
-    k_pl_normal_anim_table[player->routine_1](player, player->anim_chunk_ptr, player->anim_delta_ptr);
+    F5_FPTR_GET(k_pl_normal_input_table[player->routine_1], k_pl_normal_input_table_PcFn)(player, ((PlDispatchGameState *)g_game_state)->key_held, ((PlDispatchGameState *)g_game_state)->key_trg);
+    F5_FPTR_GET(k_pl_normal_anim_table[player->routine_1], k_pl_normal_anim_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
 }
 
 void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {

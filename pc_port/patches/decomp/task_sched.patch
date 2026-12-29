@@ -1,0 +1,24 @@
+--- a/engine/task_sched.c
++++ b/engine/task_sched.c
+@@ -177,18 +177,10 @@
+     }
+ }
+ 
++extern s32 __wrap_mode_ovl_decompress(RomSegmentDesc *);
++
+ s32 mode_ovl_decompress(RomSegmentDesc *seg) {
+-    ZlibInflateCtx inflate_ctx;
+-    s32 ret;
+-
+-    if (seg->comp_size != 0) {
+-        zlib_stream_open_at(&inflate_ctx, g_gfx_zbuf_addr);
+-        zlib_inflate_buffer(&inflate_ctx, seg->rom_offset, F5_PTR(u8, seg->dst_addr), seg->comp_size);
+-        ret = inflate_ctx.out_size;
+-        zlib_stream_close(&inflate_ctx, TASK_ZLIB_CLOSE_MODE);
+-        return ret;
+-    }
+-    return 0;
++    return __wrap_mode_ovl_decompress(seg);
+ }
+ 
+ void mode_ovl_load_and_call(s32 mode_idx) {

@@ -14,7 +14,11 @@
 #define MPEG_STD_BUF_SCALE_PREFIX   0x40
 #define MPEG_PTS_DTS_PREFIX         0x30
 #define MPEG_PTS_ONLY_PREFIX        0x20
+#if defined(__mips__) || defined(_MIPS_SZPTR)
 #define MPEG_CUR_LAYER_PTR_SLOT     F5_PTR_LOAD(0x80186C94, MpegLayer)
+#else
+#define MPEG_CUR_LAYER_PTR_SLOT     F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)
+#endif
 
 typedef struct {
     u8 pad00[4];

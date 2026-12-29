@@ -81,7 +81,8 @@ extern u32 g_speechBankRomBase;
 extern u32 g_speechBankRawBase;
 extern u32 g_speechFlags;
 extern VoiceSalHooks g_speechSalHooks;
-extern void (*g_speechTimerHook)(void);
+typedef void (*g_speechTimerHook_PcFn)(void);
+extern F5_FPTR_CELL(g_speechTimerHook_PcFn) g_speechTimerHook;
 extern u8 g_speechPalMode;
 
 extern void osInvalDCache(void *, u32);
@@ -348,7 +349,7 @@ void speech_player_init(u32 flags) {
             osInvalDCache(buf, len);
         }
     }
-    g_speechTimerHook = speech_player_timer_tick;
+    F5_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, speech_player_timer_tick);
     g_speechActive = 1;
     g_speechNextId = 0;
 }
@@ -370,7 +371,7 @@ void speech_player_exit(void) {
     }
     g_speechActive = 0;
     sal_lock_dsp();
-    g_speechTimerHook = NULL;
+    F5_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, NULL);
     speech_dma_wait_idle();
     sal_unlock_dsp();
     if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {

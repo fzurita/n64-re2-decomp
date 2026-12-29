@@ -1059,7 +1059,8 @@ struct AlligatorWork {
 };
 
 extern s32 k_gte_identity_mtx;
-extern void (*k_alligator_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_alligator_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_alligator_main_state_tbl_PcFn) k_alligator_main_state_tbl[];
 extern u16 k_alligator_hp_easy;
 extern u16 k_alligator_hp_normal;
 extern s32 k_alligator_ai_think_tbl;
@@ -1147,7 +1148,7 @@ void alligator_update(Work15 *work) {
         if (work->invuln_flags & BIT_MASK_7) {
             work->invuln_flags--;
         }
-        k_alligator_main_state_tbl[work->routine](work, work->anim_table, work->anim_data);
+        F5_FPTR_GET(k_alligator_main_state_tbl[work->routine], k_alligator_main_state_tbl_PcFn)(work, work->anim_table, work->anim_data);
         em_util_reset_anim_on_state(work, work->saved_routine_word);
         F5_PTR_SET(work->target_actor, void, (PlayerArea *)g_player_actor);
         work->saved_routine_word = ((Work15Hdr *)work)->routine_word;

@@ -1292,7 +1292,8 @@ typedef struct {
 } IvyCollGameState;
 
 extern u8 k_ivy_fx_part_id_tbl[];
-extern void (*k_ivy_main_state_tbl[])(IvyUpdateWork *, s32, s32);
+typedef void (*k_ivy_main_state_tbl_PcFn)(IvyUpdateWork *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_main_state_tbl_PcFn) k_ivy_main_state_tbl[];
 extern u16 k_ivy_normal_hp_tbl[];
 extern u16 k_ivy_easy_hp_tbl[];
 extern IvyTendrilSpawnDef k_ivy_tendril_spawn_defs[];
@@ -1306,22 +1307,25 @@ typedef s32 (*IvyPetalBloomFn)(void *, void *);
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern u8 g_common_flags;
-extern IvyStateArgsFn k_ivy_move_state_tbl[];
+extern F5_FPTR_CELL(IvyStateArgsFn) k_ivy_move_state_tbl[];
 extern u8 k_ivy_attack_cooldown_tbl[];
-extern IvyDispatchFn k_ivy_whip_attack_tbl[];
-extern IvyDispatchFn k_ivy_spit_acid_tbl[];
+extern F5_FPTR_CELL(IvyDispatchFn) k_ivy_whip_attack_tbl[];
+extern F5_FPTR_CELL(IvyDispatchFn) k_ivy_spit_acid_tbl[];
 extern u8 k_ivy_spit_cooldown_tbl[];
-extern IvyStateArgsFn k_ivy_decapitate_tbl[];
-extern void (*k_ivy_ceiling_ambush_tbl[])(void *, s32, s32);
-extern IvyActorFn k_ivy_grab_attack_tbl[];
-extern IvyDispatchFn k_ivy_vent_emerge_tbl[];
-extern void (*k_ivy_damage_weapon_tbl[])(void *);
+extern F5_FPTR_CELL(IvyStateArgsFn) k_ivy_decapitate_tbl[];
+typedef void (*k_ivy_ceiling_ambush_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_ceiling_ambush_tbl_PcFn) k_ivy_ceiling_ambush_tbl[];
+extern F5_FPTR_CELL(IvyActorFn) k_ivy_grab_attack_tbl[];
+extern F5_FPTR_CELL(IvyDispatchFn) k_ivy_vent_emerge_tbl[];
+typedef void (*k_ivy_damage_weapon_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_ivy_damage_weapon_tbl_PcFn) k_ivy_damage_weapon_tbl[];
 extern u8 k_ivy_gunshot_fx_part_tbl[];
-extern void (*k_ivy_death_weapon_tbl[])(void *, s32, s32);
+typedef void (*k_ivy_death_weapon_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_ivy_death_weapon_tbl_PcFn) k_ivy_death_weapon_tbl[];
 extern IvyGoreSaveHi g_game_state_save_hi;
-extern IvyDispatchFn k_ivy_pl_grab_tbl[];
-extern IvyDispatchFn k_ivy_pl_death_tbl[];
-extern IvyPetalBloomFn k_ivy_petal_bloom_tbl[];
+extern F5_FPTR_CELL(IvyDispatchFn) k_ivy_pl_grab_tbl[];
+extern F5_FPTR_CELL(IvyDispatchFn) k_ivy_pl_death_tbl[];
+extern F5_FPTR_CELL(IvyPetalBloomFn) k_ivy_petal_bloom_tbl[];
 extern IvyWhipHitGameStateHi g_game_state_hi;
 extern IvyWhipHitDef k_ivy_whip_hit_part_tbl[];
 extern s32 k_gte_identity_mtx;
@@ -1411,7 +1415,7 @@ void ivy_update(IvyUpdateWork *actor) {
     if (actor->sfx_cooldown != 0) {
         actor->sfx_cooldown--;
     }
-    k_ivy_main_state_tbl[actor->routine_0](actor, actor->anim_bank_a, actor->anim_bank_b);
+    F5_FPTR_GET(k_ivy_main_state_tbl[actor->routine_0], k_ivy_main_state_tbl_PcFn)(actor, actor->anim_bank_a, actor->anim_bank_b);
     if (actor->lash_timer != 0) {
         actor->lash_timer--;
         ivy_spawn_esp((IvySpawnEspWork *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], 9);
@@ -1611,7 +1615,7 @@ void ivy_move(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         sub->turn_lock_timer = turn_lock - 1;
     }
     ivy_select_target((IvySelectTargetWork *)actor);
-    k_ivy_move_state_tbl[actor->routine.b.r1](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_ivy_move_state_tbl[actor->routine.b.r1], IvyStateArgsFn)(actor, anim_a, anim_b);
     ivy_trigger_tendril_lash(actor);
     ivy_update_petal_bloom(actor);
     ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
@@ -2004,7 +2008,7 @@ void ivy_rotate_unstuck(IvyRotateUnstuckWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_whip_attack(IvyActorWork *actor) {
-    k_ivy_whip_attack_tbl[actor->routine.b.r2]();
+    F5_FPTR_GET(k_ivy_whip_attack_tbl[actor->routine.b.r2], IvyDispatchFn)();
     ivy_check_burn_death(actor);
 }
 
@@ -2101,7 +2105,7 @@ void ivy_whip_recoil(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_spit_acid(IvyActorWork *actor) {
-    k_ivy_spit_acid_tbl[actor->routine.b.r2]();
+    F5_FPTR_GET(k_ivy_spit_acid_tbl[actor->routine.b.r2], IvyDispatchFn)();
 }
 
 void ivy_spit_start(IvyActorWork *actor) {
@@ -2208,7 +2212,7 @@ void ivy_spit_finish(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_decapitate_attack(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    k_ivy_decapitate_tbl[actor->routine.b.r2](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_ivy_decapitate_tbl[actor->routine.b.r2], IvyStateArgsFn)(actor, anim_a, anim_b);
     actor->ai_sub.lash_slot_timers[0] = 1;
     actor->ai_sub.lash_slot_timers[1] = 1;
 }
@@ -2384,7 +2388,7 @@ void ivy_bloom_open(IvyBloomWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_ceiling_ambush(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    k_ivy_ceiling_ambush_tbl[actor->routine.b.r2](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_ivy_ceiling_ambush_tbl[actor->routine.b.r2], k_ivy_ceiling_ambush_tbl_PcFn)(actor, anim_a, anim_b);
     actor->ai_sub.lash_slot_timers[0] = 1;
     actor->ai_sub.lash_slot_timers[1] = 1;
 }
@@ -2661,7 +2665,7 @@ void ivy_grab_release(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_vent_emerge(IvyActorWork *actor) {
-    k_ivy_vent_emerge_tbl[actor->routine.b.r2]();
+    F5_FPTR_GET(k_ivy_vent_emerge_tbl[actor->routine.b.r2], IvyDispatchFn)();
 }
 
 void ivy_vent_wait(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
@@ -2716,7 +2720,7 @@ void ivy_vent_stand_up(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 
 void ivy_damage(IvyActorWork *actor) {
     s32 idx = actor->routine.b.r1 - 1;
-    k_ivy_damage_weapon_tbl[idx](actor);
+    F5_FPTR_GET(k_ivy_damage_weapon_tbl[idx], k_ivy_damage_weapon_tbl_PcFn)(actor);
     ivy_trigger_tendril_lash(actor);
     ivy_update_petal_bloom(actor);
     ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
@@ -2855,7 +2859,7 @@ void ivy_damage_explosion(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_die(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    k_ivy_death_weapon_tbl[(s32)actor->routine.b.r1 - 1](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_ivy_death_weapon_tbl[(s32)actor->routine.b.r1 - 1], k_ivy_death_weapon_tbl_PcFn)(actor, anim_a, anim_b);
     ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
     actor_set_defeated_flag(actor);
 }
@@ -3112,7 +3116,7 @@ void ivy_event_noop(void) {
 }
 
 void ivy_player_grab_update(IvyActorWork *player) {
-    k_ivy_pl_grab_tbl[player->routine.b.r1]();
+    F5_FPTR_GET(k_ivy_pl_grab_tbl[player->routine.b.r1], IvyDispatchFn)();
 }
 
 void ivy_player_grab_pull(IvyActorWork *player, s32 anim_a, s32 anim_b) {
@@ -3223,7 +3227,7 @@ void ivy_player_grab_escape(IvyActorWork *player, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_player_death_update(IvyActorWork *player) {
-    k_ivy_pl_death_tbl[player->routine.b.r1]();
+    F5_FPTR_GET(k_ivy_pl_death_tbl[player->routine.b.r1], IvyDispatchFn)();
 }
 
 s32 ivy_player_decap_hold(IvyActorWork *player, s32 anim_a, s32 anim_b) {
@@ -3313,7 +3317,7 @@ void ivy_expand_blood_pool(IvyActorWork *actor) {
 }
 
 void ivy_update_petal_bloom(IvyActorWork *actor) {
-    k_ivy_petal_bloom_tbl[actor->ai_sub.petal_bloom_state](actor, &actor->ai_sub);
+    F5_FPTR_GET(k_ivy_petal_bloom_tbl[actor->ai_sub.petal_bloom_state], IvyPetalBloomFn)(actor, &actor->ai_sub);
 }
 
 void ivy_petal_idle(void) {

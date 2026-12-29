@@ -90,8 +90,10 @@ extern s8 k_analog_stick_deadzone_neg_x;
 extern WpnHitConeParam k_wpn_hit_cone_params[][3];
 extern WpnFireRumbleParam k_wpn_fire_rumble_params[];
 extern u8 k_wpn_aim_pitch_to_cone_idx[];
-extern void (*k_wpn_fire_fx_handler_table[])(PlayerGatlingWork *);
-extern void (*k_wpn_fire_end_handler_table[])(PlayerGatlingWork *);
+typedef void (*k_wpn_fire_fx_handler_table_PcFn)(PlayerGatlingWork *);
+extern F5_FPTR_CELL(k_wpn_fire_fx_handler_table_PcFn) k_wpn_fire_fx_handler_table[];
+typedef void (*k_wpn_fire_end_handler_table_PcFn)(PlayerGatlingWork *);
+extern F5_FPTR_CELL(k_wpn_fire_end_handler_table_PcFn) k_wpn_fire_end_handler_table[];
 
 enum GatlingFireStep {
     GATLING_FIRE_START          = 0,
@@ -110,7 +112,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
     case GATLING_FIRE_START:
         player->anim_seq.w = GATLING_ANIM_SPINUP;
         player->action_flags |= PL_ACTION_FIRING;
-        k_wpn_fire_fx_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1](player);
+        F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player);
         wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->equipped_weapon & WPN_ID_MASK][k_wpn_aim_pitch_to_cone_idx[mode]]);
         player->state.b.b7 = GATLING_FIRE_SPINUP;
         sndmgr_queue_sfx_3d(SFX_GATLING_FIRE_START, &player->pos_x);
@@ -130,7 +132,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
             wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & BYTE_MASK]]);
         }
         skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
-        k_wpn_fire_end_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1](player);
+        F5_FPTR_GET(k_wpn_fire_end_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1], k_wpn_fire_end_handler_table_PcFn)(player);
         if (!(input_bits & PL_INPUT_AIM)) {
             player->state.h = PL_WPN_STATE_LOWER;
             sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);

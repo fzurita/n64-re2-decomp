@@ -1283,7 +1283,8 @@ extern u8 g_scd_prev_camera_cut;
 extern u8 g_cam_cut_pending_flag;
 extern s32 k_scd_item_flag_bank_lo;
 extern s32 k_scd_item_flag_bank_hi;
-extern s32 (*k_aot_handler_table[])(u8 *, u8 *);
+typedef s32 (*k_aot_handler_table_PcFn)(u8 *, u8 *);
+extern F5_FPTR_CELL(k_aot_handler_table_PcFn) k_aot_handler_table[];
 extern F5_PTR_CELL(u8) g_aot_cur_entry_ptr;
 extern ScdSuperOnActor g_player_actor;
 extern F5_PTR_CELL(void) g_doortrans_obj_ptrs[];
@@ -1318,7 +1319,7 @@ extern F5_PTR_CELL(u8) g_scd_event_script_base_ptr[1];
 extern u8 g_scd_vm_work[];
 extern s16 g_scd_work_vars[];
 extern MATRIX k_gte_identity_mtx;
-extern ScdOpcodeHandlerFn k_scd_opcode_handler_table[];
+extern F5_FPTR_CELL(ScdOpcodeHandlerFn) k_scd_opcode_handler_table[];
 void scd_clear_aot_table(void);
 void scd_execute_all_threads(void);
 s32 scd_eval_cond_expr(ScdCondThread *thread, u8 *cond_pc, u8 cond_len);
@@ -1759,7 +1760,7 @@ void scd_execute_all_threads(void) {
         }
     loop:
         scd_debug_trace_op_noop(*F5_PTR_GET(p->pc, u8));
-        switch (k_scd_opcode_handler_table[*F5_PTR_GET(p->pc, u8)](p)) {
+        switch (F5_FPTR_GET(k_scd_opcode_handler_table[*F5_PTR_GET(p->pc, u8)], ScdOpcodeHandlerFn)(p)) {
         case SCD_EXEC_CONTINUE:
             goto loop;
         case SCD_EXEC_YIELD:
@@ -2034,7 +2035,7 @@ s32 scd_op_edwhile(ScdEdwhileThread *thread) {
 s32 scd_eval_cond_expr(ScdCondThread *thread, u8 *cond_pc, u8 cond_len) {
 
     u8 *end = cond_pc + cond_len;
-    s32 res = k_scd_opcode_handler_table[*cond_pc](thread);
+    s32 res = F5_FPTR_GET(k_scd_opcode_handler_table[*cond_pc], ScdOpcodeHandlerFn)(thread);
 
     cond_pc = F5_PTR_GET(thread->pc, u8);
     while (cond_pc != end) {
@@ -2042,7 +2043,7 @@ s32 scd_eval_cond_expr(ScdCondThread *thread, u8 *cond_pc, u8 cond_len) {
         s32 v;
         cond_pc += 2;
         F5_PTR_SET(thread->pc, u8, cond_pc);
-        v = k_scd_opcode_handler_table[*cond_pc](thread);
+        v = F5_FPTR_GET(k_scd_opcode_handler_table[*cond_pc], ScdOpcodeHandlerFn)(thread);
         cond_pc = F5_PTR_GET(thread->pc, u8);
         if (op != 0) {
             res |= v;
@@ -2651,7 +2652,7 @@ s32 scd_op_aot_on(ScdAotOnThread *thread) {
     } else {
         a0 = p + SCD_AOT_RECT_DATA_OFFS;
     }
-    k_aot_handler_table[p[0]](a0, p);
+    F5_FPTR_GET(k_aot_handler_table[p[0]], k_aot_handler_table_PcFn)(a0, p);
     F5_PTR_ADD(thread->pc, u8, 2);
     return 1;
 }

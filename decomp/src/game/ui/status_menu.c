@@ -325,7 +325,8 @@ extern u16 k_stat_item_icon_rom_ids[];
 extern s32 g_map_visited_room_flags[];
 extern StatMenuFileMetaTbl g_stat_file_meta_tbl;
 extern u8 g_stat_work_substate;
-extern s32 (*k_statmenu_state_handlers[])(void);
+typedef s32 (*k_statmenu_state_handlers_PcFn)(void);
+extern F5_FPTR_CELL(k_statmenu_state_handlers_PcFn) k_statmenu_state_handlers[];
 extern s32 g_arena_asset_work_buf;
 extern u8 g_statmenu_action_menu_open;
 extern s32 g_item_equip_flags;
@@ -715,7 +716,7 @@ s32 statmenu_update_and_draw(void) {
     statdraw_render_portraits();
     statdraw_render_top_bar();
     statdraw_render_all_qty_counts();
-    return k_statmenu_state_handlers[g_stat_work_substate]();
+    return F5_FPTR_GET(k_statmenu_state_handlers[g_stat_work_substate], k_statmenu_state_handlers_PcFn)();
 }
 
 void statmenu_free_file_textures(void) {

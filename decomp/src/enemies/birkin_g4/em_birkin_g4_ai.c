@@ -1394,13 +1394,14 @@ typedef struct {
 
 extern s32 g_player_pos;
 extern s32 g_actor_ptr_list;
-extern void (*k_birkin_g4_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_birkin_g4_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g4_main_state_tbl_PcFn) k_birkin_g4_main_state_tbl[];
 extern s32 k_birkin_g4_dmg_table_base;
 extern F5_PTR_CELL(void) g_wpn_em_dmg_table_ptrs[];
 extern BirkinG4EyeUvState g_birkin_g4_eye_uv_states[3];
 extern s16 g_birkin_g4_init_morph_param;
 typedef void (*BirkinG4VoidFn)(void);
-extern BirkinG4VoidFn k_birkin_g4_ai_form_tbl[];
+extern F5_FPTR_CELL(BirkinG4VoidFn) k_birkin_g4_ai_form_tbl[];
 extern s32 k_birkin_g4_dmg_table_transformed;
 extern s16 g_birkin_g4_avoid_obstacle_timer;
 extern s8 k_birkin_g4_jaw_pulse_curve[];
@@ -1418,7 +1419,7 @@ extern s32 g_player_actor;
 extern BirkinG4CrateNode k_birkin_g4_crate_jump_nodes[];
 extern u8 g_birkin_g4_valid_jump_node_ids[];
 extern s32 k_gte_identity_mtx;
-extern BirkinG4VoidFn k_birkin_g4_damage_form_tbl[];
+extern F5_FPTR_CELL(BirkinG4VoidFn) k_birkin_g4_damage_form_tbl[];
 extern u8 k_birkin_g4_flinch_weight_tbl[];
 
 extern void actor_trigger_anim_sfx(void *);
@@ -1683,8 +1684,8 @@ typedef void (*BirkinG4MoveExecFn)(void *, s32, s32);
 
 extern u8 g_game_state[];
 extern u32 g_player_state_word;
-extern BirkinG4MoveThinkFn k_birkin_g4_move_think_tbl[];
-extern BirkinG4MoveExecFn k_birkin_g4_move_exec_tbl[];
+extern F5_FPTR_CELL(BirkinG4MoveThinkFn) k_birkin_g4_move_think_tbl[];
+extern F5_FPTR_CELL(BirkinG4MoveExecFn) k_birkin_g4_move_exec_tbl[];
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
@@ -1748,7 +1749,7 @@ void birkin_g4_main(BirkinG4Work *actor) {
             p->radius_z = (actor->pos_y * G4_SHADOW_RAD_Z_SCALE) / G4_SHADOW_RAD_DIV + G4_SHADOW_RAD_Z_BASE;
         }
         birkin_g4_update_jump_nodes(actor);
-        k_birkin_g4_main_state_tbl[actor->routine.state.main](actor, actor->anim_bank_a, actor->anim_bank_b);
+        F5_FPTR_GET(k_birkin_g4_main_state_tbl[actor->routine.state.main], k_birkin_g4_main_state_tbl_PcFn)(actor, actor->anim_bank_a, actor->anim_bank_b);
         birkin_g4_update_blood_spray((BirkinG4BloodWork *)actor);
         birkin_g4_jaw_dispatch(actor, &F5_PTR_GET(actor->parts, BirkinPartWork)[G4_PART_JAW_CHEST]);
         birkin_g4_update_head_aim(actor);
@@ -1917,7 +1918,7 @@ void birkin_g4_init(BirkinG4InitWork *actor, s32 anim_a, s32 anim_b) {
 
 void birkin_g4_ai_dispatch(void *actor, s32 anim_a, s32 anim_b) {
     BirkinG4Work *work = actor;
-    k_birkin_g4_ai_form_tbl[work->form_flags & BIT_MASK_6]();
+    F5_FPTR_GET(k_birkin_g4_ai_form_tbl[work->form_flags & BIT_MASK_6], BirkinG4VoidFn)();
     if ((work->ai_flags & G4_AI_FLG_DEAD_CHECK_MASK) == G4_AI_FLG_DEAD_PENDING) {
         work->routine.s = RE2_RTN_DEAD_0;
     }
@@ -1925,14 +1926,14 @@ void birkin_g4_ai_dispatch(void *actor, s32 anim_a, s32 anim_b) {
 
 void birkin_g4_biped_dispatch(void *actor, s32 anim_a, s32 anim_b) {
     BirkinG4Work *work = actor;
-    k_birkin_g4_move_think_tbl[work->routine.state.sub](actor);
-    k_birkin_g4_move_exec_tbl[work->routine.state.sub](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_birkin_g4_move_think_tbl[work->routine.state.sub], BirkinG4MoveThinkFn)(actor);
+    F5_FPTR_GET(k_birkin_g4_move_exec_tbl[work->routine.state.sub], BirkinG4MoveExecFn)(actor, anim_a, anim_b);
 }
 
 void birkin_g4_beast_dispatch(void *actor, s32 anim_a, s32 anim_b) {
     BirkinG4Work *work = actor;
-    k_birkin_g4_move_think_tbl[work->routine.state.sub](actor);
-    k_birkin_g4_move_exec_tbl[work->routine.state.sub](actor, anim_a, anim_b);
+    F5_FPTR_GET(k_birkin_g4_move_think_tbl[work->routine.state.sub], BirkinG4MoveThinkFn)(actor);
+    F5_FPTR_GET(k_birkin_g4_move_exec_tbl[work->routine.state.sub], BirkinG4MoveExecFn)(actor, anim_a, anim_b);
 }
 
 void birkin_g4_transform_think(void *actor) {
@@ -3910,7 +3911,7 @@ void birkin_g4_update_blood_spray(BirkinG4BloodWork *actor) {
 
 void birkin_g4_damage_dispatch(BirkinG4Work *actor) {
     u32 idx = actor->form_flags & 1;
-    k_birkin_g4_damage_form_tbl[idx]();
+    F5_FPTR_GET(k_birkin_g4_damage_form_tbl[idx], BirkinG4VoidFn)();
 }
 
 void birkin_g4_biped_damage(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {

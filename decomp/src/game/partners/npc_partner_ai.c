@@ -1235,48 +1235,66 @@ typedef struct {
     s32 goal_z;
 } AdaTurnActor;
 
-extern void (*k_npcai_main_state_table[])(void *, s32, s32);
-extern void (*k_npcai_post_update_table[])(void *);
+typedef void (*k_npcai_main_state_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_npcai_main_state_table_PcFn) k_npcai_main_state_table[];
+typedef void (*k_npcai_post_update_table_PcFn)(void *);
+extern F5_FPTR_CELL(k_npcai_post_update_table_PcFn) k_npcai_post_update_table[];
 extern s32 g_common_flags;
 extern s32 g_ex_costume_event_flags;
 extern const Arr28 k_npc_init_scale_table;
 extern const Arr2x28u k_npc_init_speed_table;
 extern const Arr2x28s k_npc_init_radius_table;
-extern void (*k_npcai_init_actor_table[])(NpcInitActor *);
+typedef void (*k_npcai_init_actor_table_PcFn)(NpcInitActor *);
+extern F5_FPTR_CELL(k_npcai_init_actor_table_PcFn) k_npcai_init_actor_table[];
 extern s32 g_player_actor;
 extern s32 g_scenario_flags;
 extern Pair2 k_npcai_fade_part_pairs[];
 extern s32 g_npcai_fade_prim_alpha;
 typedef s32 (*NpcStateFn)();
-extern NpcStateFn k_npcai_damage_state_table[];
-extern NpcStateFn k_npcai_death_state_table[];
-extern NpcStateFn k_npcai_dead_loop_state_table[];
-extern s32 (*k_npcai_special_event_table[][8])(NpcSpecialEventActor *, s32, s32);
+extern F5_FPTR_CELL(NpcStateFn) k_npcai_damage_state_table[];
+extern F5_FPTR_CELL(NpcStateFn) k_npcai_death_state_table[];
+extern F5_FPTR_CELL(NpcStateFn) k_npcai_dead_loop_state_table[];
+typedef s32 (*k_npcai_special_event_table_PcFn)(NpcSpecialEventActor *, s32, s32);
+extern F5_FPTR_CELL(k_npcai_special_event_table_PcFn) k_npcai_special_event_table[][8];
 extern NpcFollowOffsetEntry k_npcai_follow_goal_offsets[];
-extern void (*k_adaai_tactic_dispatch_table[])(void *, s32, s32);
+typedef void (*k_adaai_tactic_dispatch_table_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_adaai_tactic_dispatch_table_PcFn) k_adaai_tactic_dispatch_table[];
 extern u8 k_adaai_tactic_flags_table[];
 extern u8 g_partner_ai_tactic_eval_timer;
-extern void (*k_adaai_act_no_enemy_table[])(AdaNoEnemyActor *);
-extern void (*k_adaai_act_one_near_front_table[])(AdaOneNearFrontActor *);
-extern void (*k_adaai_act_one_far_pl_front_table[])(AdaOneFarFrontActor *);
-extern Fn1 k_adaai_act_one_near_back_table[];
-extern void (*k_adaai_act_one_far_pl_back_table[])(void *);
-extern void (*k_adaai_act_multi_near_front_table[])(AdaMultiNearFrontActor *);
-extern void (*k_adaai_act_multi_far_pl_front_table[])(AdaMultiFarFrontActor *);
-extern Fn1 k_adaai_act_multi_near_back_table[];
-extern void (*k_adaai_act_multi_far_pl_back_table[])(void *);
-extern void (*k_adaai_act_multi_near_both_table[])(AdaMultiNearBothActor *);
-extern void (*k_adaai_act_multi_far_pl_both_table[])(AdaMultiFarBothActor *);
+typedef void (*k_adaai_act_no_enemy_table_PcFn)(AdaNoEnemyActor *);
+extern F5_FPTR_CELL(k_adaai_act_no_enemy_table_PcFn) k_adaai_act_no_enemy_table[];
+typedef void (*k_adaai_act_one_near_front_table_PcFn)(AdaOneNearFrontActor *);
+extern F5_FPTR_CELL(k_adaai_act_one_near_front_table_PcFn) k_adaai_act_one_near_front_table[];
+typedef void (*k_adaai_act_one_far_pl_front_table_PcFn)(AdaOneFarFrontActor *);
+extern F5_FPTR_CELL(k_adaai_act_one_far_pl_front_table_PcFn) k_adaai_act_one_far_pl_front_table[];
+extern F5_FPTR_CELL(Fn1) k_adaai_act_one_near_back_table[];
+typedef void (*k_adaai_act_one_far_pl_back_table_PcFn)(void *);
+extern F5_FPTR_CELL(k_adaai_act_one_far_pl_back_table_PcFn) k_adaai_act_one_far_pl_back_table[];
+typedef void (*k_adaai_act_multi_near_front_table_PcFn)(AdaMultiNearFrontActor *);
+extern F5_FPTR_CELL(k_adaai_act_multi_near_front_table_PcFn) k_adaai_act_multi_near_front_table[];
+typedef void (*k_adaai_act_multi_far_pl_front_table_PcFn)(AdaMultiFarFrontActor *);
+extern F5_FPTR_CELL(k_adaai_act_multi_far_pl_front_table_PcFn) k_adaai_act_multi_far_pl_front_table[];
+extern F5_FPTR_CELL(Fn1) k_adaai_act_multi_near_back_table[];
+typedef void (*k_adaai_act_multi_far_pl_back_table_PcFn)(void *);
+extern F5_FPTR_CELL(k_adaai_act_multi_far_pl_back_table_PcFn) k_adaai_act_multi_far_pl_back_table[];
+typedef void (*k_adaai_act_multi_near_both_table_PcFn)(AdaMultiNearBothActor *);
+extern F5_FPTR_CELL(k_adaai_act_multi_near_both_table_PcFn) k_adaai_act_multi_near_both_table[];
+typedef void (*k_adaai_act_multi_far_pl_both_table_PcFn)(AdaMultiFarBothActor *);
+extern F5_FPTR_CELL(k_adaai_act_multi_far_pl_both_table_PcFn) k_adaai_act_multi_far_pl_both_table[];
 extern u16 g_partner_ai_second_enemy_dist;
 extern u16 g_partner_ai_nearest_dists;
 extern u8 k_adaai_enemy_class_table[];
-extern void (*k_adaai_idle_cautious_aim_table[])(void *, u16);
-extern void (*k_adaai_idle_alert_aim_table[])(AdaIdleAlertActor *, u16);
+typedef void (*k_adaai_idle_cautious_aim_table_PcFn)(void *, u16);
+extern F5_FPTR_CELL(k_adaai_idle_cautious_aim_table_PcFn) k_adaai_idle_cautious_aim_table[];
+typedef void (*k_adaai_idle_alert_aim_table_PcFn)(AdaIdleAlertActor *, u16);
+extern F5_FPTR_CELL(k_adaai_idle_alert_aim_table_PcFn) k_adaai_idle_alert_aim_table[];
 extern AdaIdleAnimIdTbl k_partner_idle_anim_ids;
-extern void (*k_adaai_walk_evade_aim_table[])(void *, u16);
+typedef void (*k_adaai_walk_evade_aim_table_PcFn)(void *, u16);
+extern F5_FPTR_CELL(k_adaai_walk_evade_aim_table_PcFn) k_adaai_walk_evade_aim_table[];
 extern AdaRunAnimIdTbl k_partner_run_anim_ids;
 extern Byte3 k_partner_sidestep_anim_ids;
-extern void (*k_adaai_aim_substate_table[])(void *);
+typedef void (*k_adaai_aim_substate_table_PcFn)(void *);
+extern F5_FPTR_CELL(k_adaai_aim_substate_table_PcFn) k_adaai_aim_substate_table[];
 
 extern void ik_update_head_look_at(void *, s32);
 extern void col_resolve_actor_all(void *);
@@ -1312,7 +1330,7 @@ void npcai_ada_tex_swap_flag200(NpcIronsInitActor *actor);
 void npcai_update_follow_goal(NpcFollowActor *actor);
 void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 anim_data);
 
-extern Fn3 k_partner_ai_anim_state_table[];
+extern F5_FPTR_CELL(Fn3) k_partner_ai_anim_state_table[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
@@ -1348,9 +1366,9 @@ void npcai_update_actor(NpcUpdateActor *actor) {
             return;
         }
     }
-    k_npcai_main_state_table[actor->routine](actor, actor->anim_table, actor->anim_data);
+    F5_FPTR_GET(k_npcai_main_state_table[actor->routine], k_npcai_main_state_table_PcFn)(actor, actor->anim_table, actor->anim_data);
     ik_update_head_look_at(actor, actor->rot_y);
-    k_npcai_post_update_table[actor->em_id - NPC_EM_ID_BASE](actor);
+    F5_FPTR_GET(k_npcai_post_update_table[actor->em_id - NPC_EM_ID_BASE], k_npcai_post_update_table_PcFn)(actor);
     col_resolve_actor_all(actor);
     if (actor->em_id == NPC_EM_ID_SHERRY || actor->em_id == NPC_EM_ID_SHERRY_ALT) {
         col_check_actor_bg(actor, NPC_BG_COL_RAD_SHERRY);
@@ -1512,7 +1530,7 @@ void npcai_init_actor(NpcInitActor *e, s32 anim_table, s32 anim_data) {
         e->routine.b.b0 = RE2_ROUTINE_FALL;
         e->routine.b.b1 = 6;
     }
-    k_npcai_init_actor_table[e->em_id - NPC_EM_ID_BASE](e);
+    F5_FPTR_GET(k_npcai_init_actor_table[e->em_id - NPC_EM_ID_BASE], k_npcai_init_actor_table_PcFn)(e);
 }
 
 void npcai_init_irons(NpcIronsInitActor *actor) {
@@ -1884,15 +1902,15 @@ void npcai_init_static_noop(void) {
 }
 
 void npcai_dispatch_damage_state(NpcRoutineView *actor) {
-    k_npcai_damage_state_table[actor->r_no_1]();
+    F5_FPTR_GET(k_npcai_damage_state_table[actor->r_no_1], NpcStateFn)();
 }
 
 void npcai_dispatch_death_state(NpcRoutineView *actor) {
-    k_npcai_death_state_table[actor->r_no_1]();
+    F5_FPTR_GET(k_npcai_death_state_table[actor->r_no_1], NpcStateFn)();
 }
 
 void npcai_dispatch_dead_loop_state(NpcRoutineView *actor) {
-    k_npcai_dead_loop_state_table[actor->r_no_1]();
+    F5_FPTR_GET(k_npcai_dead_loop_state_table[actor->r_no_1], NpcStateFn)();
 }
 
 void npcai_unused_stub_a(void) {
@@ -2096,7 +2114,7 @@ void npcai_unused_stub_c(void) {
 }
 
 s32 npcai_dispatch_special_event(NpcSpecialEventActor *actor, s32 anim_table, s32 anim_data) {
-    return k_npcai_special_event_table[actor->em_id - NPC_EM_ID_BASE][actor->r_no_1](actor, anim_table, anim_data);
+    return F5_FPTR_GET(k_npcai_special_event_table[actor->em_id - NPC_EM_ID_BASE][actor->r_no_1], k_npcai_special_event_table_PcFn)(actor, anim_table, anim_data);
 }
 
 extern __inline__ void call_66288(NpcIronsBurstActor *actor, Part178 *p) {
@@ -2502,73 +2520,73 @@ void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 a
     } else {
         g_partner_ai_tactic_eval_timer--;
     }
-    k_adaai_tactic_dispatch_table[actor->status_flags.h & BIT_MASK_4](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_tactic_dispatch_table[actor->status_flags.h & BIT_MASK_4], k_adaai_tactic_dispatch_table_PcFn)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_no_enemy(AdaNoEnemyActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_no_enemy_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_no_enemy_table[actor->r_no_1], k_adaai_act_no_enemy_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_one_near_front(AdaOneNearFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_near_front_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_one_near_front_table[actor->r_no_1], k_adaai_act_one_near_front_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_one_far_pl_front(AdaOneFarFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_far_pl_front_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_one_far_pl_front_table[actor->r_no_1], k_adaai_act_one_far_pl_front_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_one_near_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_near_back_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_one_near_back_table[actor->r_no_1], Fn1)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_one_far_pl_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_far_pl_back_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_one_far_pl_back_table[actor->r_no_1], k_adaai_act_one_far_pl_back_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_near_front(AdaMultiNearFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_front_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_near_front_table[actor->r_no_1], k_adaai_act_multi_near_front_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_far_pl_front(AdaMultiFarFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_front_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_far_pl_front_table[actor->r_no_1], k_adaai_act_multi_far_pl_front_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_near_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_back_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_near_back_table[actor->r_no_1], Fn1)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_far_pl_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_back_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_far_pl_back_table[actor->r_no_1], k_adaai_act_multi_far_pl_back_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_near_both(AdaMultiNearBothActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_both_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_near_both_table[actor->r_no_1], k_adaai_act_multi_near_both_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_tactic_multi_far_pl_both(AdaMultiFarBothActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_both_table[actor->r_no_1](actor);
-    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
+    F5_FPTR_GET(k_adaai_act_multi_far_pl_both_table[actor->r_no_1], k_adaai_act_multi_far_pl_both_table_PcFn)(actor);
+    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->r_no_1], Fn3)(actor, anim_table, anim_data);
 }
 
 void adaai_try_aim_ground_target(AdaCloseTargetActor *actor, s32 tactic_flags) {
@@ -2734,7 +2752,7 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
         }
     }
     if (F5_PTR_GET(g_partner_ai_nearest_enemies, void) != NULL && (((AdaIdleCautiousGameView *)g_game_state)->partner_ctrl_flags & 1)) {
-        k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)F5_PTR_GET(g_partner_ai_nearest_enemies, void))->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
+        F5_FPTR_GET(k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)F5_PTR_GET(g_partner_ai_nearest_enemies, void))->em_id - EM_ID_ZOMBIE_COP]], k_adaai_idle_cautious_aim_table_PcFn)(actor, actor->status_flags);
     }
     res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, ANGLE_90);
     if (actor->partner_flags & ADA_PFLAG_TACTIC_CHANGED) {
@@ -2801,7 +2819,7 @@ void adaai_decide_idle_alert(AdaIdleAlertActor *actor) {
         }
     }
     if (p != NULL) {
-        k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
+        F5_FPTR_GET(k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]], k_adaai_idle_alert_aim_table_PcFn)(actor, actor->status_flags);
     }
     res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, ANGLE_90);
     d = actor->tactic_state;
@@ -2923,10 +2941,10 @@ void adaai_decide_walk_evade(AdaWalkEvadeActor *actor) {
     }
     if (p != NULL) {
         if (actor->anim_slot != 0) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
+            F5_FPTR_GET(k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]], k_adaai_walk_evade_aim_table_PcFn)(actor, actor->status_flags);
         }
         if (dist < ADA_DIST_AIM_NEAR && dist < actor->tactic_timer) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]](actor, actor->status_flags);
+            F5_FPTR_GET(k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]], k_adaai_walk_evade_aim_table_PcFn)(actor, actor->status_flags);
         }
     }
     if (actor->tactic_state < ADA_DIST_ARRIVED) {
@@ -3265,7 +3283,7 @@ void adaai_anim_turn_in_place(AdaTurnActor *actor) {
 }
 
 void adaai_dispatch_aim_substate(NpcRoutineView *actor) {
-    k_adaai_aim_substate_table[actor->r_no_2](actor);
+    F5_FPTR_GET(k_adaai_aim_substate_table[actor->r_no_2], k_adaai_aim_substate_table_PcFn)(actor);
 }
 
 void adaai_run_gun_combat(AdaGunCombatActor *actor) {

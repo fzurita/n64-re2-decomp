@@ -358,7 +358,8 @@ extern u32 g_pad_menu_mode_stack;
 extern Glyph4 k_optui_glyph_uv_table[];
 extern OptuiPageRange k_optui_page_item_ranges[];
 extern u8 g_optui_cur_page;
-extern void (*k_optui_main_state_tbl[])(void);
+typedef void (*k_optui_main_state_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_optui_main_state_tbl_PcFn) k_optui_main_state_tbl[];
 extern u8 g_optui_poly_buffers[];
 extern u8 g_optui_status_flags;
 extern u8 g_optui_fade_out_phase;
@@ -377,7 +378,8 @@ extern u8 g_optui_saved_room_light_idx;
 extern s32 g_optui_saved_cam_ptr;
 extern s32 g_main_cached_bg0_id;
 extern s32 g_main_cached_bg1_id;
-extern void (*k_optui_page_dispatch_tbl[])(void);
+typedef void (*k_optui_page_dispatch_tbl_PcFn)(void);
+extern F5_FPTR_CELL(k_optui_page_dispatch_tbl_PcFn) k_optui_page_dispatch_tbl[];
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 extern u8 g_optui_vol_repeat_timer;
@@ -462,7 +464,7 @@ void optui_main(void) {
     optui_init();
     while (1) {
         F5_PTR_SET(g_optui_poly_cursor, OptuiTextPoly, (OptuiTextPoly *)&g_optui_poly_buffers[((OptuiFrameBufState *)g_game_state_hi)->frame_parity * OPTUI_POLY_BUF_STRIDE]);
-        k_optui_main_state_tbl[g_optui_main_state]();
+        F5_FPTR_GET(k_optui_main_state_tbl[g_optui_main_state], k_optui_main_state_tbl_PcFn)();
         optui_refresh_page_labels();
         if (g_optui_cur_page != OPTUI_PAGE_KEY_CONFIG) {
             optui_draw_menu_text();
@@ -642,7 +644,7 @@ void optui_dispatch_page(void) {
             g_optui_main_state = 2;
             return;
         }
-        k_optui_page_dispatch_tbl[g_optui_cur_page]();
+        F5_FPTR_GET(k_optui_page_dispatch_tbl[g_optui_cur_page], k_optui_page_dispatch_tbl_PcFn)();
     }
 }
 

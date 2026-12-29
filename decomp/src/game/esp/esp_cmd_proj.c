@@ -564,7 +564,7 @@ typedef void (*EspCmdDispatchFn)();
 extern F5_PTR_CELL(u8) g_esp_cur_slot;
 extern u8 g_esp_slot_pool[];
 extern u8 g_game_state[];
-extern EspCmdDispatchFn k_esp_cmd_dispatch_table[];
+extern F5_FPTR_CELL(EspCmdDispatchFn) k_esp_cmd_dispatch_table[];
 extern u8 actor_rand_u8(void);
 extern void esp_emit_dynamic_light(s32, s32, s32);
 extern u8 esp_spawn_deferred(u32, s32, void *, void *);
@@ -588,7 +588,7 @@ hit_top:
     {
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->world_y += ESP_GRENADE_WATER_Y_OFF;
         esp_spawn_deferred(ESP_SPAWN_WATER_SPLASH, F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->rot_y, &k_gte_identity_mtx, &F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->world_x);
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_hit_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase](F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_hit_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase], EspCmdDispatchFn)(F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
     } return;
 do_else:
     {
@@ -607,7 +607,7 @@ do_else:
         ((EspGameStateHitPos *)g_game_state)->hit_pos_x = F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->world_x;
         ((EspGameStateHitPos *)g_game_state)->hit_pos_y = F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->world_y;
         ((EspGameStateHitPos *)g_game_state)->hit_pos_z = F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->world_z;
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_hit_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase](F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_hit_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase], EspCmdDispatchFn)(F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
     } else if (g_sca_query_hit_flags != 0) {
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->vel_x -= (s8)F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->acc_x;
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->vel_y -= (s8)F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->acc_y;
@@ -622,7 +622,7 @@ do_else:
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->local_y -= F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->vel_y / 3;
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->local_z -= F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->vel_z / 3;
         esp_update_world_pos();
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_wall_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase](F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->on_wall_cmd + F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase], EspCmdDispatchFn)(F5_PTR_GET(g_esp_cur_slot, EspGrenadeFlySlot)->phase);
     }
     }
 }
@@ -782,14 +782,14 @@ void esp_cmd_rocket_fly_check(void) {
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_x = F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->world_x;
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_y = F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->world_y;
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_z = F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->world_z;
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_hit_cmd]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_hit_cmd], EspCmdDispatchFn)();
         return;
     }
     floor_y = sca_query_floor_ceil_y(query_pos, 2, ESP_FLOOR_QUERY_RANGE, 0);
     query_pos[1] = floor_y;
     F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->floor_y = floor_y - ESP_FLOOR_Y_MARGIN;
     if (wpn_check_box_hit_enemies(query_pos, F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->rot_y, hitbox, ESP_ROCKET_HIT_FLOOR) != NULL) {
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_hit_cmd]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_hit_cmd], EspCmdDispatchFn)();
         return;
     }
     if (g_sca_query_hit_flags != 0) {
@@ -807,7 +807,7 @@ void esp_cmd_rocket_fly_check(void) {
         p->local_y -= (s16)p->vel_y / 3;
         p->local_z -= (s16)p->vel_z / 3;
         esp_update_world_pos();
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_wall_cmd]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspRocketFlySlot)->on_wall_cmd], EspCmdDispatchFn)();
     }
 }
 
@@ -868,14 +868,14 @@ void esp_cmd_ember_bounce_check(void) {
     h = sca_query_floor_ceil_y(vec, 2, ESP_FLOOR_QUERY_RANGE, 0);
     vec[1] += ESP_EMBER_CEIL_CHECK_Y;
     if (h < vec[1]) {
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->aux_byte]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->aux_byte], EspCmdDispatchFn)();
         return;
     }
     if (g_sca_query_hit_flags != 0) {
         if (h != F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->floor_y) {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->aux_byte]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->aux_byte], EspCmdDispatchFn)();
         } else {
-            k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->wall_or_blink]();
+            F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->wall_or_blink], EspCmdDispatchFn)();
         }
     }
     F5_PTR_GET(g_esp_cur_slot, EspEmberBounceSlot)->floor_y = h;
@@ -904,7 +904,7 @@ void esp_cmd_fire_drop_trail(void) {
     vec.vz = F5_PTR_GET(g_esp_cur_slot, EspFireTrailSlot)->world_z;
     sca_query_floor_ceil_y(&vec, 2, ESP_FLOOR_QUERY_RANGE, 0);
     if (g_sca_query_hit_flags != 0) {
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFireTrailSlot)->wall_or_blink]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspFireTrailSlot)->wall_or_blink], EspCmdDispatchFn)();
     }
 }
 
@@ -967,7 +967,7 @@ void esp_cmd_poison_cloud_hit(void) {
         } else if (F5_PTR_GET(g_esp_cur_slot, EspPoisonCloudSlot)->effect_flg & 8) {
             ((EspGameStatePoison *)g_game_state)->partner_poison_flg |= 1;
         }
-        k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspPoisonCloudSlot)->on_hit_cmd]();
+        F5_FPTR_GET(k_esp_cmd_dispatch_table[F5_PTR_GET(g_esp_cur_slot, EspPoisonCloudSlot)->on_hit_cmd], EspCmdDispatchFn)();
         return;
     }
     if (F5_PTR_GET(g_esp_cur_slot, EspPoisonCloudSlot)->phase < ESP_POISON_GROW_STEPS) {

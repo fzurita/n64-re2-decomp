@@ -1196,26 +1196,27 @@ extern F5_PTR_CELL(void) g_sca_hit_list[];
 extern SpiderColBox32 k_spider_surface_hitbox_tbl[];
 extern SpiderFloorWalkParam k_spider_floor_walk_params[];
 extern SpiderTurnStepTbl k_spider_turn_step_tbl;
-extern SpiderFn0 k_spider_ceiling_state_tbl;
+extern F5_FPTR_CELL(SpiderFn0) k_spider_ceiling_state_tbl;
 extern u16 k_spider_ceil_avoid_speed;
-extern SpiderFn0 k_spider_wall_state_tbl;
+extern F5_FPTR_CELL(SpiderFn0) k_spider_wall_state_tbl;
 extern s16 k_spider_wall_descent_angles[];
-extern SpiderFn0 k_spider_wall_ambush_tbl;
-extern SpiderStateFn k_spider_damage_weapon_tbl[];
-extern SpiderStateFn k_spider_damage_light_tbl;
+extern F5_FPTR_CELL(SpiderFn0) k_spider_wall_ambush_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_damage_weapon_tbl[];
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_damage_light_tbl;
 extern u8 k_spider_flinch_recover_tbl[];
-extern SpiderStateFn k_spider_damage_heavy_tbl;
-extern SpiderStateFn k_spider_damage_ceil_knock_tbl;
-extern SpiderStateFn k_spider_damage_wall_knock_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_damage_heavy_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_damage_ceil_knock_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_damage_wall_knock_tbl;
 extern u8 k_spider_pierce_blood_parts[];
-extern void (*k_spider_die_weapon_tbl[])(void *, s32, s32);
-extern SpiderStateFn k_spider_die_std_surface_tbl;
-extern SpiderStateFn k_spider_die_ceiling_tbl;
+typedef void (*k_spider_die_weapon_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_spider_die_weapon_tbl_PcFn) k_spider_die_weapon_tbl[];
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_die_std_surface_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_die_ceiling_tbl;
 extern s32 k_gte_identity_mtx;
 extern SpiderSplashOffset k_spider_water_splash_offsets[];
-extern SpiderFn0 k_spider_die_wall_tbl;
-extern SpiderStateFn k_spider_die_abdomen_tbl;
-extern SpiderFn0 k_spider_die_wall_abdomen_tbl;
+extern F5_FPTR_CELL(SpiderFn0) k_spider_die_wall_tbl;
+extern F5_FPTR_CELL(SpiderStateFn) k_spider_die_abdomen_tbl;
+extern F5_FPTR_CELL(SpiderFn0) k_spider_die_wall_abdomen_tbl;
 extern u8 k_spider_water_bob_offsets[];
 extern SpiderFxDesc k_spider_fx_desc_tbl[];
 extern u8 k_spider_footstep_se_tbl[];
@@ -1583,7 +1584,7 @@ void spider_sidestep_evade(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 }
 
 void spider_ceiling_dispatch(SpiderActor *actor) {
-    (&k_spider_ceiling_state_tbl)[actor->routine.b.b1]();
+    F5_FPTR_GET((&k_spider_ceiling_state_tbl)[actor->routine.b.b1], SpiderFn0)();
 }
 
 void spider_ceiling_idle(SpiderIdleActor *actor, s32 anim_data, s32 anim_work) {
@@ -1837,7 +1838,7 @@ void spider_ceiling_avoid_peer(SpiderActor *actor, s32 anim_data, s32 anim_work)
 }
 
 void spider_wall_dispatch(SpiderActor *actor) {
-    (&k_spider_wall_state_tbl)[actor->routine.b.b1]();
+    F5_FPTR_GET((&k_spider_wall_state_tbl)[actor->routine.b.b1], SpiderFn0)();
 }
 
 void spider_wall_init_pose(void *actor, s32 anim_data, s32 anim_work) {
@@ -2230,7 +2231,7 @@ s32 spider_calc_wall_spit_angle(void *actor) {
 }
 
 void spider_wall_ambush_dispatch(SpiderActor *actor) {
-    (&k_spider_wall_ambush_tbl)[actor->routine.b.b1]();
+    F5_FPTR_GET((&k_spider_wall_ambush_tbl)[actor->routine.b.b1], SpiderFn0)();
 }
 
 void spider_wall_ambush_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2275,11 +2276,11 @@ void spider_damage_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     if (actor->water_y == 0) {
         actor->water_y = aot_get_water_height_at(actor->pos.w.x, actor->pos.w.z);
     }
-    k_spider_damage_weapon_tbl[actor->routine.b.b1 - 1](actor, anim_data, anim_work);
+    F5_FPTR_GET(k_spider_damage_weapon_tbl[actor->routine.b.b1 - 1], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_damage_light_dispatch(void *actor, s32 anim_data, s32 anim_work) {
-    (&k_spider_damage_light_tbl)[((SpiderActor *)actor)->sub.surface_mode](actor, anim_data, anim_work);
+    F5_FPTR_GET((&k_spider_damage_light_tbl)[((SpiderActor *)actor)->sub.surface_mode], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_damage_floor_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2338,7 +2339,7 @@ void spider_damage_wall_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work)
 }
 
 void spider_damage_heavy_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
-    (&k_spider_damage_heavy_tbl)[actor->sub.surface_mode](actor, anim_data, anim_work);
+    F5_FPTR_GET((&k_spider_damage_heavy_tbl)[actor->sub.surface_mode], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_damage_floor_heavy(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2370,7 +2371,7 @@ void spider_damage_ceiling_knock_dispatch(SpiderActor *actor, s32 anim_data, s32
         return;
     }
     if (!(actor->status_flg & 1)) {
-        (&k_spider_damage_ceil_knock_tbl)[actor->routine.b.b2](actor, anim_data, anim_work);
+        F5_FPTR_GET((&k_spider_damage_ceil_knock_tbl)[actor->routine.b.b2], SpiderStateFn)(actor, anim_data, anim_work);
         return;
     }
     spider_damage_ceiling_heavy_spawn(actor, anim_data, anim_work);
@@ -2459,7 +2460,7 @@ void spider_damage_wall_knock_dispatch(SpiderActor *actor, s32 anim_data, s32 an
         return;
     }
     if (!(actor->status_flg & 1)) {
-        (&k_spider_damage_wall_knock_tbl)[actor->routine.b.b2](actor, anim_data, anim_work);
+        F5_FPTR_GET((&k_spider_damage_wall_knock_tbl)[actor->routine.b.b2], SpiderStateFn)(actor, anim_data, anim_work);
         return;
     }
     spider_sever_random_leg((SpiderSeverLegWork *)actor);
@@ -2662,14 +2663,14 @@ void spider_die_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     if (actor->water_y == 0) {
         actor->water_y = aot_get_water_height_at(actor->pos.w.x, actor->pos.w.z);
     }
-    k_spider_die_weapon_tbl[actor->routine.b.b1 - 1](actor, anim_data, anim_work);
+    F5_FPTR_GET(k_spider_die_weapon_tbl[actor->routine.b.b1 - 1], k_spider_die_weapon_tbl_PcFn)(actor, anim_data, anim_work);
     spider_update_water_float((SpiderWaterFloatWork *)actor);
     actor_set_defeated_flag(actor);
 }
 
 void spider_die_std_dispatch(void *actor, s32 anim_data, s32 anim_work) {
     if (((SpiderActor *)actor)->sub.dying_stage == 0) {
-        (&k_spider_die_std_surface_tbl)[((SpiderActor *)actor)->sub.surface_mode](actor, anim_data, anim_work);
+        F5_FPTR_GET((&k_spider_die_std_surface_tbl)[((SpiderActor *)actor)->sub.surface_mode], SpiderStateFn)(actor, anim_data, anim_work);
         return;
     }
     spider_die_burst_spawn_babies(actor, anim_data, anim_work);
@@ -2712,7 +2713,7 @@ void spider_die_floor_collapse(SpiderActor *actor, s32 anim_data, s32 anim_work)
 }
 
 void spider_die_ceiling_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
-    (&k_spider_die_ceiling_tbl)[actor->routine.b.b2](actor, anim_data, anim_work);
+    F5_FPTR_GET((&k_spider_die_ceiling_tbl)[actor->routine.b.b2], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_die_ceiling_init(SpiderActor *actor) {
@@ -2796,7 +2797,7 @@ void spider_die_land_finish(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 }
 
 void spider_die_wall_dispatch(SpiderActor *actor) {
-    (&k_spider_die_wall_tbl)[actor->routine.b.b2]();
+    F5_FPTR_GET((&k_spider_die_wall_tbl)[actor->routine.b.b2], SpiderFn0)();
 }
 
 void spider_die_wall_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2874,7 +2875,7 @@ s32 spider_die_burst_spawn_babies(void *actor, s32 anim_data, s32 anim_work) {
 
 void spider_die_abdomen_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     if (actor->sub.dying_stage == 0) {
-        (&k_spider_die_abdomen_tbl)[actor->sub.surface_mode](actor, anim_data, anim_work);
+        F5_FPTR_GET((&k_spider_die_abdomen_tbl)[actor->sub.surface_mode], SpiderStateFn)(actor, anim_data, anim_work);
         return;
     }
     spider_die_abdomen_finish(actor, anim_data, anim_work);
@@ -2921,7 +2922,7 @@ void spider_die_ceiling_abdomen_burst(SpiderActor *actor, s32 anim_data, s32 ani
 }
 
 void spider_die_wall_abdomen_dispatch(SpiderActor *actor) {
-    (&k_spider_die_wall_abdomen_tbl)[actor->routine.b.b2]();
+    F5_FPTR_GET((&k_spider_die_wall_abdomen_tbl)[actor->routine.b.b2], SpiderFn0)();
 }
 
 void spider_die_wall_abdomen_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {

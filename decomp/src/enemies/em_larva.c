@@ -500,14 +500,16 @@ typedef struct {
 
 typedef s32 (*LarvaSpawnerStateFn)();
 
-extern void (*k_larva_main_state_tbl[])();
+typedef void (*k_larva_main_state_tbl_PcFn)();
+extern F5_FPTR_CELL(k_larva_main_state_tbl_PcFn) k_larva_main_state_tbl[];
 extern u8 k_larva_init_substate_tbl[];
 extern u8 k_larva_spawn_limit_tbl[];
-extern void (*k_larva_ai_state_tbl[])();
+typedef void (*k_larva_ai_state_tbl_PcFn)();
+extern F5_FPTR_CELL(k_larva_ai_state_tbl_PcFn) k_larva_ai_state_tbl[];
 extern s32 g_room_flags;
-extern LarvaSpawnerStateFn k_larva_spawner_ceil_tbl[];
+extern F5_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_ceil_tbl[];
 extern u8 k_larva_emit_delay_tbl[];
-extern LarvaSpawnerStateFn k_larva_spawner_trig_tbl[];
+extern F5_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_trig_tbl[];
 extern u8 k_larva_squash_fx_id_tbl[];
 extern u8 k_larva_corpse_fade_delay_tbl[];
 extern s32 k_gte_identity_mtx;
@@ -550,7 +552,7 @@ void larva_main(LarvaMainActor *actor) {
         if (invuln_timer & BIT_MASK_7) {
             actor->invuln_timer = (u8) (invuln_timer - 1);
         }
-        k_larva_main_state_tbl[actor->routine_0](actor, actor->anim_data_ptr, actor->anim_work_ptr);
+        F5_FPTR_GET(k_larva_main_state_tbl[actor->routine_0], k_larva_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->anim_work_ptr);
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, LARVA_BG_COL_RADIUS);
     }
@@ -677,7 +679,7 @@ void larva_ai_dispatch(LarvaAiActor *actor, s32 anim_tbl, s32 anim_data) {
     if (p->ai_timer != 0) {
         p->ai_timer--;
     }
-    k_larva_ai_state_tbl[actor->routine_1](actor, anim_tbl, anim_data);
+    F5_FPTR_GET(k_larva_ai_state_tbl[actor->routine_1], k_larva_ai_state_tbl_PcFn)(actor, anim_tbl, anim_data);
 }
 
 void larva_crawl_or_spit(LarvaAiActor *actor, s32 anim_tbl, s32 anim_data) {
@@ -825,7 +827,7 @@ void larva_drop_from_ceiling(LarvaDropActor *actor, s32 anim_tbl, s32 anim_data)
 }
 
 void larva_spawner_ceiling(LarvaAiActor *actor) {
-    k_larva_spawner_ceil_tbl[actor->sub_state.bytes.sub]();
+    F5_FPTR_GET(k_larva_spawner_ceil_tbl[actor->sub_state.bytes.sub], LarvaSpawnerStateFn)();
     larva_count_active(actor);
 }
 
@@ -933,7 +935,7 @@ void larva_circle_patrol(LarvaPatrolActor *actor, s32 anim_tbl, s32 anim_data) {
 }
 
 void larva_spawner_trigger(LarvaAiActor *actor) {
-    k_larva_spawner_trig_tbl[actor->sub_state.bytes.sub]();
+    F5_FPTR_GET(k_larva_spawner_trig_tbl[actor->sub_state.bytes.sub], LarvaSpawnerStateFn)();
     larva_count_active(actor);
 }
 

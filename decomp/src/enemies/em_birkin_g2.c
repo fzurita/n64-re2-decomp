@@ -1489,7 +1489,8 @@ typedef struct {
 } BirkinG2EyelidActorB;
 
 extern s32 g_player_actor;
-extern void (*k_birkin_g2_main_state_tbl[])(void *, s32, s32);
+typedef void (*k_birkin_g2_main_state_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g2_main_state_tbl_PcFn) k_birkin_g2_main_state_tbl[];
 extern s8 g_birkin_g2_eye_uv_target_x;
 extern s8 g_birkin_g2_eye_uv_target_y;
 extern BirkinG2EyePolyIds k_birkin_g2_eye_poly_ids;
@@ -1500,20 +1501,25 @@ extern BirkinG2EyeUvVel g_birkin_g2_eye_uv_vel_y;
 typedef s32 (*BirkinG2NoArgFn)(void);
 typedef s32 (*BirkinG2ThinkFn)(BirkinG2ThinkActor *);
 typedef s32 (*BirkinG2ExecFn)(BirkinG2ThinkActor *, s32, s32);
-extern BirkinG2NoArgFn k_birkin_g2_move_mode_tbl[];
-extern void (*k_birkin_g2_phase1_think_tbl[])(void *);
-extern void (*k_birkin_g2_phase1_exec_tbl[])(void *, s32, s32);
-extern void (*k_birkin_g2_phase2_think_tbl[])(void *);
-extern void (*k_birkin_g2_phase2_exec_tbl[])(void *, s32, s32);
-extern BirkinG2ThinkFn k_birkin_g2_roof_think_tbl[];
-extern BirkinG2ExecFn k_birkin_g2_roof_exec_tbl[];
+extern F5_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_move_mode_tbl[];
+typedef void (*k_birkin_g2_phase1_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_birkin_g2_phase1_think_tbl_PcFn) k_birkin_g2_phase1_think_tbl[];
+typedef void (*k_birkin_g2_phase1_exec_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g2_phase1_exec_tbl_PcFn) k_birkin_g2_phase1_exec_tbl[];
+typedef void (*k_birkin_g2_phase2_think_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_birkin_g2_phase2_think_tbl_PcFn) k_birkin_g2_phase2_think_tbl[];
+typedef void (*k_birkin_g2_phase2_exec_tbl_PcFn)(void *, s32, s32);
+extern F5_FPTR_CELL(k_birkin_g2_phase2_exec_tbl_PcFn) k_birkin_g2_phase2_exec_tbl[];
+extern F5_FPTR_CELL(BirkinG2ThinkFn) k_birkin_g2_roof_think_tbl[];
+extern F5_FPTR_CELL(BirkinG2ExecFn) k_birkin_g2_roof_exec_tbl[];
 extern s32 g_sca_query_hit_flags;
 extern s32 k_gte_identity_mtx;
 extern u8 k_birkin_g2_flinch_weight_tbl[];
-extern BirkinG2NoArgFn k_birkin_g2_event_grab_tbl[];
-extern BirkinG2NoArgFn k_birkin_g2_pl_death_tbl[];
+extern F5_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_event_grab_tbl[];
+extern F5_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
-extern void (*k_birkin_g2_eyelid_morph_tbl[])(void *);
+typedef void (*k_birkin_g2_eyelid_morph_tbl_PcFn)(void *);
+extern F5_FPTR_CELL(k_birkin_g2_eyelid_morph_tbl_PcFn) k_birkin_g2_eyelid_morph_tbl[];
 
 extern void actor_trigger_anim_sfx(void *);
 extern void ik_calc_head_yaw_offset(void *, s32, s16 *);
@@ -1631,7 +1637,7 @@ void birkin_g2_update(BirkinG2MainActor *actor) {
                 g_birkin_g2_eye_uv_target_y = 7 - ((actor_rand_u8() & BYTE_MASK) % G2_EYE_UV_RAND_SPAN);
             }
         }
-        k_birkin_g2_main_state_tbl[actor->routine_state](actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
+        F5_FPTR_GET(k_birkin_g2_main_state_tbl[actor->routine_state], k_birkin_g2_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
         birkin_g2_update_blood_spray((BirkinG2HitActor *)actor);
         F5_PTR_SET(actor->target_actor, void, &g_player_actor);
         ik_calc_head_yaw_offset(actor, actor->cdir_y, &head_yaw_ofs);
@@ -1817,22 +1823,22 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
 void birkin_g2_move(void *actor_ptr, s32 anim_bank, s32 anim_data) {
     BirkinG2AiWork *work = actor_ptr;
     u32 idx = work->mode_flags.u & BIT_MASK_6;
-    k_birkin_g2_move_mode_tbl[idx]();
+    F5_FPTR_GET(k_birkin_g2_move_mode_tbl[idx], BirkinG2NoArgFn)();
 }
 
 void birkin_g2_move_phase1(BirkinG2AiWork *actor, s32 anim_bank, s32 anim_data) {
-    k_birkin_g2_phase1_think_tbl[actor->state.b.sub](actor);
-    k_birkin_g2_phase1_exec_tbl[actor->state.b.sub](actor, anim_bank, anim_data);
+    F5_FPTR_GET(k_birkin_g2_phase1_think_tbl[actor->state.b.sub], k_birkin_g2_phase1_think_tbl_PcFn)(actor);
+    F5_FPTR_GET(k_birkin_g2_phase1_exec_tbl[actor->state.b.sub], k_birkin_g2_phase1_exec_tbl_PcFn)(actor, anim_bank, anim_data);
 }
 
 void birkin_g2_move_phase2(BirkinG2AiWork *actor, s32 anim_bank, s32 anim_data) {
-    k_birkin_g2_phase2_think_tbl[actor->state.b.sub](actor);
-    k_birkin_g2_phase2_exec_tbl[actor->state.b.sub](actor, anim_bank, anim_data);
+    F5_FPTR_GET(k_birkin_g2_phase2_think_tbl[actor->state.b.sub], k_birkin_g2_phase2_think_tbl_PcFn)(actor);
+    F5_FPTR_GET(k_birkin_g2_phase2_exec_tbl[actor->state.b.sub], k_birkin_g2_phase2_exec_tbl_PcFn)(actor, anim_bank, anim_data);
 }
 
 void birkin_g2_move_roof_ambush(BirkinG2ThinkActor *actor, s32 anim_bank, s32 anim_data) {
-    k_birkin_g2_roof_think_tbl[actor->routine_1](actor);
-    k_birkin_g2_roof_exec_tbl[actor->routine_1](actor, anim_bank, anim_data);
+    F5_FPTR_GET(k_birkin_g2_roof_think_tbl[actor->routine_1], BirkinG2ThinkFn)(actor);
+    F5_FPTR_GET(k_birkin_g2_roof_exec_tbl[actor->routine_1], BirkinG2ExecFn)(actor, anim_bank, anim_data);
 }
 
 void birkin_g2_idle_think(BirkinG2AiWork *actor) {
@@ -3966,7 +3972,7 @@ void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) 
 }
 
 void birkin_g2_event(BirkinG2AiWork *actor) {
-    k_birkin_g2_event_grab_tbl[actor->state.b.sub]();
+    F5_FPTR_GET(k_birkin_g2_event_grab_tbl[actor->state.b.sub], BirkinG2NoArgFn)();
 }
 
 void birkin_g2_stub_b(void) {
@@ -3979,7 +3985,7 @@ void birkin_g2_stub_c(void) {
 
 void birkin_g2_player_grab_update(void *player_ptr) {
     BirkinG2AiWork *work = player_ptr;
-    k_birkin_g2_event_grab_tbl[work->state.b.sub]();
+    F5_FPTR_GET(k_birkin_g2_event_grab_tbl[work->state.b.sub], BirkinG2NoArgFn)();
 }
 
 void birkin_g2_player_held(BirkinG2AiWork *player, s32 anim_bank, s32 anim_data) {
@@ -4003,7 +4009,7 @@ void birkin_g2_player_held(BirkinG2AiWork *player, s32 anim_bank, s32 anim_data)
 
 void birkin_g2_player_death_update(void *player_ptr) {
     BirkinG2AiWork *work = player_ptr;
-    k_birkin_g2_pl_death_tbl[work->state.b.sub]();
+    F5_FPTR_GET(k_birkin_g2_pl_death_tbl[work->state.b.sub], BirkinG2NoArgFn)();
 }
 
 void birkin_g2_player_impale_death(BirkinG2DeathActor *player, s32 anim_bank, s32 anim_data) {
@@ -4165,7 +4171,7 @@ void birkin_g2_update_eyeball_uv(s32 actor_ptr, s32 eye_part_ptr) {
 
 void birkin_g2_update_eyelid_morph(void *actor_ptr, void *eye_part_ptr) {
     BirkinG2AiWork *work = actor_ptr;
-    k_birkin_g2_eyelid_morph_tbl[work->eyelid_mode](work);
+    F5_FPTR_GET(k_birkin_g2_eyelid_morph_tbl[work->eyelid_mode], k_birkin_g2_eyelid_morph_tbl_PcFn)(work);
 }
 
 void birkin_g2_eyelid_idle(void) {

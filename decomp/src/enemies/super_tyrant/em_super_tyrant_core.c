@@ -590,11 +590,12 @@ extern SuperTyrantSparkFxEntry k_super_tyrant_spark_fx_tbl[];
 extern F5_PTR_CELL(SuperTyrantSparkFxEntry) g_super_tyrant_spark_fx_cursor;
 extern SuperTyrantBodyFlameEntry k_super_tyrant_body_flame_tbl[];
 extern s32 g_player_pos;
-extern void (*k_super_tyrant_main_state_tbl[])(SuperTyrantUpdateWork *, s32, s32);
+typedef void (*k_super_tyrant_main_state_tbl_PcFn)(SuperTyrantUpdateWork *, s32, s32);
+extern F5_FPTR_CELL(k_super_tyrant_main_state_tbl_PcFn) k_super_tyrant_main_state_tbl[];
 extern u16 k_super_tyrant_easy_hp_bonus;
 extern u16 k_super_tyrant_normal_hp_bonus;
-extern SuperTyrantMoveFn k_super_tyrant_move_think_tbl[];
-extern SuperTyrantMoveFn k_super_tyrant_move_exec_tbl[];
+extern F5_FPTR_CELL(SuperTyrantMoveFn) k_super_tyrant_move_think_tbl[];
+extern F5_FPTR_CELL(SuperTyrantMoveFn) k_super_tyrant_move_exec_tbl[];
 extern SuperTyrantSwipeOfsVec k_super_tyrant_claw_swipe_ofs;
 
 extern void camutil_extract_euler_angles(void *, void *, void *, SVECTOR *);
@@ -1258,7 +1259,7 @@ void super_tyrant_update(SuperTyrantUpdateWork *work) {
         }
     }
     work->far_chase_flag = 0;
-    k_super_tyrant_main_state_tbl[work->state.b.b0](work, work->anim_data_ptr, work->bone_data_ptr);
+    F5_FPTR_GET(k_super_tyrant_main_state_tbl[work->state.b.b0], k_super_tyrant_main_state_tbl_PcFn)(work, work->anim_data_ptr, work->bone_data_ptr);
     if (!(work->ai_flags & 4)) {
         super_tyrant_update_heart_pulse((SuperTyrantHeartWork *)work);
     }
@@ -1330,8 +1331,8 @@ void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank
 
 void super_tyrant_move(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
     SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
-    k_super_tyrant_move_think_tbl[work->routine.b.sub_state](actor, anim_bank_a, anim_bank_b);
-    k_super_tyrant_move_exec_tbl[work->routine.b.sub_state](actor, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(k_super_tyrant_move_think_tbl[work->routine.b.sub_state], SuperTyrantMoveFn)(actor, anim_bank_a, anim_bank_b);
+    F5_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.sub_state], SuperTyrantMoveFn)(actor, anim_bank_a, anim_bank_b);
     em_util_reset_anim_on_state(actor, work->prev_routine_word);
     work->prev_routine_word = work->routine.word;
 }
