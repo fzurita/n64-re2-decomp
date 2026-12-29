@@ -78,10 +78,10 @@ extern volatile s32 g_mpeg_fb_pillarbox_cleared[2];
 extern MovieEntry k_fmvplay_movie_table[];
 extern RingBuf **g_mpeg_pad_ring_buf;
 
-extern void osViSetMode();
-extern s32 osViSetSpecialFeatures();
-extern s32 pad_ring_get_port();
-extern s32 pad_ring_poll_all();
+extern void osViSetMode(void *);
+extern void osViSetSpecialFeatures(u32);
+extern void *pad_ring_get_port(void *, u32);
+extern void pad_ring_poll_all(void *);
 extern s32 rom_archive_get_unpacked_size(s32);
 extern s32 gfx_get_video_mode_idx(void);
 extern void gfx_apply_video_mode_entry(s32);
@@ -124,7 +124,7 @@ void mpeg_apply_vi_mode(void) {
 }
 
 void mpeg_init_pad_handle(void) {
-    *(s32 *)&g_mpeg_pad_ring_buf = pad_ring_get_port(g_pad_ring_mgr, 0);
+    *(s32 *)&g_mpeg_pad_ring_buf = F5_PTR_ADDR(pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0));
 }
 
 u32 mpeg_check_skip_button(void) {
@@ -134,7 +134,7 @@ u32 mpeg_check_skip_button(void) {
     u16 *v1;
     u32 mask;
 
-    pad_ring_poll_all(g_pad_ring_mgr);
+    pad_ring_poll_all(F5_PTR(void, g_pad_ring_mgr));
     rb = *g_mpeg_pad_ring_buf;
     t1 = rb->tail;
     t0 = rb->head;

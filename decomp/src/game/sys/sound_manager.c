@@ -311,9 +311,9 @@ extern u16 g_snd_door_edh_loaded_flag;
 extern u8 k_snd_main_bgm_muted_init_ids[];
 extern u8 k_snd_sub_bgm_muted_init_ids[];
 
-extern void se_bank_remove_group(s32, s32);
+extern u16 se_bank_remove_group(u16, u16);
 extern void task_sleep(s32);
-extern void bgmseq_stop_all_musyx(s32);
+extern void bgmseq_stop_all_musyx(void);
 extern void bgmseq_set_master_volume(s16, s16);
 extern void bgmseq_resume_slot(s8);
 extern void bgmseq_pause_slot(s8);
@@ -323,13 +323,13 @@ u8 flr_get_footstep_type_at(s32, s32, u32);
 void pad_rumble_add_ramp(u32, u32, u32, u32);
 void esp_spawn_basic(u32, s16, void *, SVECTOR *);
 extern s32 sndAddEmitter(s32, void *, void *, f32, s32, s32, u16, s32, u8);
-extern void sndFXReverb(s32, u8);
+extern s32 sndFXReverb(u32, u8);
 extern s32 sndFXStart(u16, s32, s32);
 extern s32 sndFXCheck(s32);
-extern void sndFXKeyOff(s32);
+extern s32 sndFXKeyOff(s32);
 extern void sndFXVolume(s32, u8);
 extern s32 gte_ratan(s32);
-extern void rom_archive_load_entry(s32, s32, s32, void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 typedef void (*SndCheckChPriorityRawFn)(u32, u32, u32);
 
 extern u8 *g_arena_asset_work_buf;
@@ -614,7 +614,11 @@ void sndmgr_update_bgm_fade(void) {
         break;
     case SND_BGM_FADE_FINISH:
         if (!(((SndFadeUpdGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_KEEP_MUSYX)) {
-            bgmseq_stop_all_musyx(0);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+            ((void (*)(s32))bgmseq_stop_all_musyx)(0);
+#else
+            bgmseq_stop_all_musyx();
+#endif
         }
         g_snd_bgm_fade_timer = 0;
         g_snd_bgm_fade_state = SND_BGM_FADE_IDLE;
@@ -1140,7 +1144,7 @@ void sndmgr_load_door_edh_bank(void) {
         g_snd_edh_bank_ptrs[0] = (SndEntry *)(buf);
     }
     do {
-        rom_archive_load_entry(k_snd_door_edh_rom_ids[idx], buf, 1, &k_tag_door_edh);
+        rom_archive_load_entry(k_snd_door_edh_rom_ids[idx], F5_PTR(void, buf), 1, &k_tag_door_edh);
         g_snd_se_group_handles[0] = se_bank_push_group(k_snd_door_se_group_ids[idx], 0, 1);
         g_snd_sfx_id_table_ptrs[0] = (u16 *)(&k_snd_door_sfx_id_table[idx]);
     } while (g_snd_se_group_handles[0] == -1);

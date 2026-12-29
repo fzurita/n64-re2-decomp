@@ -280,18 +280,18 @@ extern void *g_esp_cur_slot;
 extern u8 g_esp_slot_pool[];
 extern u8 g_gameloop_muzzle_flash_flag[];
 
-extern s32 camutil_bswap16();
+extern s32 camutil_bswap16(s32);
 extern u32 actor_rand_u8(void);
 extern u8 esp_spawn_deferred(u32, s32, void *, void *);
 extern void sndmgr_queue_sfx_3d(u32, s32 *);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern s32 aot_get_water_height_at(s32, s32);
-extern s32 esp_cmd_kill_on_wall_hit();
+extern s32 esp_cmd_kill_on_wall_hit(void);
 extern void fade_start_channel(s32, s32, s32, s32);
-extern void fade_set_channel_rect(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, u16 *);
 extern void fade_stop_channel(s32);
 extern u32 gte_sqrt_u32(s32);
-extern void wpn_check_box_hit_enemies(s32 *, s32, Pair8 *, s32);
+extern void *wpn_check_box_hit_enemies(s32 *, s32, Pair8 *, u32);
 extern s16 sndmgr_atan2_angle(s32, s32, s32, s32);
 
 void esp_unpack_script_frame(EspScriptFrame *dst, EspScriptFrame *src) {
@@ -619,24 +619,24 @@ void esp_cmd_spark_shot_beam(void) {
                 spawn_ofs[0] -= step_y;
             } while (steps != 0);
             fade_start_channel(ESP_SPARK_FLASH_ALPHA, 0, 7, 1);
-            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_PEAK, ESP_SPARK_FLASH_COLOR_RGB555, 0);
+            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_PEAK, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         }
         case ESP_SPARK_PHASE_FLASH_DIM_1:
-            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_DIM1, ESP_SPARK_FLASH_COLOR_RGB555, 0);
+            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_DIM1, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         case ESP_SPARK_PHASE_FLASH_DIM_2:
-            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_DIM2, ESP_SPARK_FLASH_COLOR_RGB555, 0);
+            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_DIM2, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         case ESP_SPARK_PHASE_FLASH_OFF_1:
             fade_stop_channel(0);
             break;
         case ESP_SPARK_PHASE_AFTERGLOW_ON:
             fade_start_channel(ESP_SPARK_FLASH_ALPHA, 0, 7, 1);
-            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_GLOW1, ESP_SPARK_FLASH_COLOR_RGB555, 0);
+            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_GLOW1, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         case ESP_SPARK_PHASE_AFTERGLOW_DIM:
-            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_GLOW2, ESP_SPARK_FLASH_COLOR_RGB555, 0);
+            fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_GLOW2, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         case ESP_SPARK_PHASE_FINISH: {
             EspSparkBeamSlot *w;

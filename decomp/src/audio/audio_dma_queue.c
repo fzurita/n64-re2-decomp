@@ -23,10 +23,10 @@ extern volatile u8 g_auddma_pending_count;
 extern volatile DmaReq g_auddma_pending_queue[4];
 extern void (*g_auddma_service_cb_ptr)(void);
 
-extern void osSendMesg(void *, s32, s32);
+extern s32 osSendMesg(void *, s32, s32);
 extern s32 auddma_callback_fn(s32, s32);
 extern void osInvalDCache(s32, s32);
-extern void osRecvMesg(void *, s32, s32);
+extern s32 osRecvMesg(void *, void *, s32);
 extern void osYieldThread(void);
 extern void hwDisableIrq(void);
 extern void hwEnableIrq(void);
@@ -67,7 +67,7 @@ void auddma_enqueue_sync(s32 dram_addr, s32 rom_addr, s32 size) {
         g_auddma_pending_count++;
         osInvalDCache(dram_addr, size);
         hwEnableIrq();
-        osRecvMesg(&g_auddma_sync_mesg_queue, 0, 1);
+        osRecvMesg(&g_auddma_sync_mesg_queue, NULL, 1);
         osYieldThread();
         return;
     }

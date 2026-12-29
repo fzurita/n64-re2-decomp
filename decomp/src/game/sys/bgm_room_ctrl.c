@@ -269,16 +269,16 @@ extern void *arena_alloc_top_down(s32);
 extern void sndAddListener(void *, void *, void *, void *, void *, f32, f32, f32, s32, s32);
 extern s32 sndInit(s32, s32, s32, s32, s32, s32);
 extern void sndAddStudioInput(StudioReverbCfg *);
-extern void speech_player_set_bank(s32, s32);
+extern u8 speech_player_set_bank(void *, void *);
 extern void speech_player_init(s32);
 extern void se_bank_pop_all_groups(void);
 extern void bgmseq_release_slot(s32);
 extern void bgmseq_stop_slot(s32);
 extern void sndVolume(s32, s32, s32);
-extern s32 rom_cd_stub_set_mode();
-extern s32 sndOutputMode();
+extern void rom_cd_stub_set_mode(s32);
+extern void sndOutputMode(u8);
 extern void task_sleep(s32);
-extern void se_bank_remove_group(s32, s32);
+extern u16 se_bank_remove_group(u16, u16);
 extern s32 sndmgr_load_main_bgm(void);
 extern s32 sndmgr_load_sub_bgm(void);
 extern void bgmseq_start_or_toggle(s32, s32, s32, s32);
@@ -287,7 +287,7 @@ extern void sndmgr_fade_out_bgm(s32, s32);
 extern void bgmseq_resume_slot(s32);
 extern void bgmseq_fade_slot(s32, s32, s32);
 extern s16 bgmseq_is_slot_playing(s32, s32);
-extern void bgmseq_stop_all_musyx(s32);
+extern void bgmseq_stop_all_musyx(void);
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern s8 se_bank_push_group(s32, s32, s32);
 void bgm_ctrl_reset_channels_and_mode(void);
@@ -341,7 +341,7 @@ void bgm_ctrl_init_sound_engine(void) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_samp_rom_addr = rom_archive_get_entry_addr(BGM_ROM_ID_MUSYX_SAMP);
-    speech_player_set_bank(rom_archive_get_entry_addr(BGM_ROM_ID_SPEECH_BANK), 0);
+    speech_player_set_bank(F5_PTR(void, rom_archive_get_entry_addr(BGM_ROM_ID_SPEECH_BANK)), NULL);
     sndAddListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, BGM_LISTENER_MIN_DIST_F, BGM_LISTENER_MAX_DIST_F, BGM_LISTENER_MAX_DIST_F, 0, BGM_VOL_MAX);
     bgm_ctrl_reset_channels_and_mode();
 }
@@ -370,7 +370,11 @@ void bgm_ctrl_stop_all_and_unload(void) {
             g_snd_bgm_slot_states[i].seq_slot = -1;
         }
     }
-    bgmseq_stop_all_musyx(0);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+    ((void (*)(s32))bgmseq_stop_all_musyx)(0);
+#else
+    bgmseq_stop_all_musyx();
+#endif
     for (i = 0; i < 8; i++) {
         if (g_snd_se_group_handles[i] >= 0) {
             g_snd_se_group_handles[i] = -1;
@@ -380,7 +384,11 @@ void bgm_ctrl_stop_all_and_unload(void) {
 }
 
 void bgm_ctrl_stop_all_se(void) {
-    bgmseq_stop_all_musyx(0);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+    ((void (*)(s32))bgmseq_stop_all_musyx)(0);
+#else
+    bgmseq_stop_all_musyx();
+#endif
 }
 
 void bgm_ctrl_reset_se_channels(void) {

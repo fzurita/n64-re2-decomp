@@ -757,7 +757,7 @@ extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void main_request_bg_layout_reset(void);
 extern void fade_set_bg_clear_mode(s32, s32);
-extern void fade_set_channel_rect(s32, s16, s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, u16 *);
 extern void esp_kill_non_persistent(void);
 extern void esp_kill_all(void);
 extern void pad_rumble_add_large(s32, s32, s32);
@@ -765,8 +765,8 @@ extern void sndmgr_exec_bgm_cmd(u32);
 extern u8 actor_same_facing_hemi(void *, GameOverCamActor *);
 extern s32 gte_sqrt_u32(s32);
 extern s32 gfx_get_video_mode_idx(void);
-extern s32 task_exit();
-extern s32 bgm_ctrl_stop_all_and_unload();
+extern void task_exit(void);
+extern void bgm_ctrl_stop_all_and_unload(void);
 extern s32 gte_rcos(s32);
 extern s32 gte_rsin(s32);
 extern void prim_set_uv4_gt4(GameOverBloodQuad *, u16, u16, u16, u16, u16, u16, u16, u16);
@@ -774,11 +774,11 @@ extern void gte_read_sxy_packed(void *);
 extern void gte_read_sxy3_packed(void *, void *, void *);
 extern void prim_reset_rdp_cache(void);
 extern u8 actor_rand_u8(void);
-extern void sndmgr_queue_sfx_3d(s32, s32);
-extern s32 esp_swizzle_blood_clut();
-extern s32 prim_load_rom_tex();
-extern void se_bank_push_group(s32, s32, s32);
-extern void rom_archive_load_entry(s32, void *, s32, void *);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
+extern void esp_swizzle_blood_clut(u16 *, u16 *, s32);
+extern void *prim_load_rom_tex(void *, void *, u16, s32);
+extern u16 se_bank_push_group(u16, u16, u16);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern void camutil_set_lookat_matrix(s32 *, s32 *);
 extern void fade_start_channel(s32, s32, s32, s32);
 extern void gfx_cam_set_projection(s32);
@@ -912,7 +912,7 @@ void gameover_state_fade_and_setup(void) {
             }
         }
         fade_start_channel(GAMEOVER_FADE_CH_ADD, 0, 7, 3);
-        fade_set_channel_rect(0, ((GameOverFadeWork *)g_gameover_work)->fade_alpha, HALFWORD_MASK, 0);
+        fade_set_channel_rect(0, ((GameOverFadeWork *)g_gameover_work)->fade_alpha, HALFWORD_MASK, NULL);
         return;
     }
 
@@ -1587,7 +1587,7 @@ void gameover_draw_blood_splatters(void) {
     prim_reset_rdp_cache();
     rem = GAMEOVER_SPLATTER_TOTAL_FRAMES - ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame;
     if (rem == GAMEOVER_SPLATTER_TOTAL_FRAMES) {
-        sndmgr_queue_sfx_3d(GAMEOVER_SFX_SPLATTER, 0);
+        sndmgr_queue_sfx_3d(GAMEOVER_SFX_SPLATTER, NULL);
     }
     if (rem >= 0) {
         for (k = 0; k < 3; k++) {
@@ -1740,7 +1740,7 @@ void gameover_load_banner_texture(void) {
     }
     prim_load_rom_tex(g_arena_asset_work_buf + GAMEOVER_BANNER_TEX_WORK_OFS, g_gameover_banner_tex_info, GAMEOVER_ROM_ID_BANNER_TEX, 0);
     clut_addr = g_gameover_banner_tex_info[6] + GAMEOVER_CLUT_OFS;
-    esp_swizzle_blood_clut(clut_addr, clut_addr, GAMEOVER_CLUT_ENTRIES);
+    esp_swizzle_blood_clut(F5_PTR(u16, clut_addr), F5_PTR(u16, clut_addr), GAMEOVER_CLUT_ENTRIES);
     gameover_load_death_sfx(GAMEOVER_DEATH_SFX_BANK_OFS);
 }
 

@@ -466,19 +466,19 @@ extern WpnHomingEnemyActor *g_enemy_ptr_list[];
 extern s16 k_gte_identity_rot3x3[3][3];
 
 extern u8 esp_spawn_basic(u32, s32, void *, void *);
-extern void esp_spawn_with_rot(s32, s32, void *, void *, void *);
+extern s32 esp_spawn_with_rot(u32, u16, void *, void *, void *);
 extern void wpn_reset_grenade_break_anim(void *);
 extern void wpn_trigger_fire_rumble(void *);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 extern s32 statmenu_has_weapon_ammo(s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern u32 actor_rand_u8(void);
 extern void wpn_eject_magazine_part(WpnReloadActor *);
 extern void statmenu_reload_equipped_weapon(void);
-extern s32 actor_turn_toward_xz();
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
@@ -821,7 +821,7 @@ void wpn_action_lower_aim(WpnLowerAimActor *actor, s32 anim_bank_a, s32 anim_ban
             actor->rot_y += WPN_LOWER_AIM_TURN_STEP;
         }
     }
-    if (skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, WPN_ANIM_RATE_LOWER_AIM) != 0) {
+    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), WPN_ANIM_RATE_LOWER_AIM) != 0) {
         actor->routine.word = RE2_RTN_MOVE_0;
         actor->action_flags &= ~WPN_ACT_FLG_AIM_CLEAR;
         ((WpnLowerAimGameView *)g_game_state)->game_flags &= ~WPN_GAME_FLG_AIM_CLEAR;
@@ -836,7 +836,7 @@ void wpn_action_reload(WpnReloadActor *actor, s32 anim_bank_a, s32 anim_bank_b) 
         actor->routine.b.r3 = 1;
         actor->anim_state = WPN_ANIM_RELOAD;
     }
-    if (skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, WPN_ANIM_RATE_RELOAD) != 0) {
+    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), WPN_ANIM_RATE_RELOAD) != 0) {
         actor->routine.sub = WPN_RTN_SUB_NEXT;
     }
     v = *actor->anim_event_ptr;

@@ -45,17 +45,17 @@ extern volatile s32 g_mpeg_cur_speech_handle;
 extern volatile s32 g_mpeg_prev_speech_handle;
 extern volatile s32 g_mpeg_cur_bgm_handle;
 
-extern s32 mpeg_get_bits();
-extern s32 mpeg_get_motion_code();
-extern s32 mpeg_get_dmvector();
-extern s32 rom_archive_load_entry();
-extern s32 se_bank_push_group();
-extern s32 sndSeqVolume();
-extern s32 sndSeqPlay();
-extern s32 se_bank_remove_group();
-extern s32 sndSeqStop();
+extern s32 mpeg_get_bits(s32);
+extern s32 mpeg_get_motion_code(void);
+extern s32 mpeg_get_dmvector(void);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
+extern u16 se_bank_push_group(u16, u16, u16);
+extern void sndSeqVolume(u8, u16, s32, s32);
+extern u32 sndSeqPlay(u16, u16, void *, void *);
+extern u16 se_bank_remove_group(u16, u16);
+extern void sndSeqStop(s32);
 extern s32 speech_player_play(s32, s32, s32, s32, s32, s32, s32);
-extern void speech_player_stop(s32);
+extern u8 speech_player_stop(s32);
 extern void sndSilence(void);
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
 void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
@@ -162,16 +162,16 @@ void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
 s32 mpeg_audio_start_bgm(s32 archive_id, s32 group_id, s32 song_id) {
     s32 seq_handle;
 
-    rom_archive_load_entry(archive_id, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK, 0, 0);
+    rom_archive_load_entry(archive_id, F5_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), 0, NULL);
     group_id = (u16)group_id;
     se_bank_push_group(group_id, MPEG_BGM_BANK_SLOT, 1);
-    seq_handle = sndSeqPlay(group_id, (u16)song_id, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK, 0);
+    seq_handle = sndSeqPlay(group_id, (u16)song_id, F5_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), NULL);
     sndSeqVolume(((u32)(g_snd_bgm_master_vol * MPEG_VOL_MAX) / MPEG_VOL_PCT_DENOM) & BYTE_MASK, 0, seq_handle, 0);
     return seq_handle;
 }
 
 void mpeg_audio_stop_bgm(s32 seq_handle) {
-    sndSeqStop();
+    sndSeqStop(seq_handle);
     se_bank_remove_group(MPEG_BGM_BANK_SLOT, 1);
 }
 

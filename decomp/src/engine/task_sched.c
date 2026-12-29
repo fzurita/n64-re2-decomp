@@ -109,14 +109,14 @@ extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 extern s32 osGetThreadPri(void *);
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
-extern void osRecvMesg(void *, void *, s32);
+extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osJamMesg(void *, s32, s32);
 extern void osStartThread(void *);
-extern s32 osStopThread(s32);
-extern s32 rom_get_segment_entry(u8);
-extern void zlib_stream_open_at(ZlibInflateCtx *, s32);
+extern void osStopThread(void *);
+extern void *rom_get_segment_entry(s32);
+extern void *zlib_stream_open_at(ZlibInflateCtx *, s32);
 extern void zlib_stream_close(ZlibInflateCtx *, s32);
-extern void zlib_inflate_buffer(ZlibInflateCtx *, s32, s32, s32);
+extern s32 zlib_inflate_buffer(ZlibInflateCtx *, u32, u8 *, s32);
 TaskSpawnSlot *task_spawn(s32 slot_idx, s32 entry_addr);
 s32 task_chain(s32 entry_addr);
 
@@ -182,7 +182,7 @@ s32 mode_ovl_decompress(RomSegmentDesc *seg) {
 
     if (seg->comp_size != 0) {
         zlib_stream_open_at(&inflate_ctx, g_gfx_zbuf_addr);
-        zlib_inflate_buffer(&inflate_ctx, seg->rom_offset, seg->dst_addr, seg->comp_size);
+        zlib_inflate_buffer(&inflate_ctx, seg->rom_offset, F5_PTR(u8, seg->dst_addr), seg->comp_size);
         ret = inflate_ctx.out_size;
         zlib_stream_close(&inflate_ctx, TASK_ZLIB_CLOSE_MODE);
         return ret;
@@ -214,14 +214,14 @@ void task_sleep(s16 sleep_ticks) {
     ((TaskSchedSleepCtx *)g_task_sched_ctx)->cur_slot->sleep_ticks = sleep_ticks;
     ((TaskSchedSleepCtx *)g_task_sched_ctx)->cur_slot->state = TASK_STATE_SLEEPING;
     osJamMesg(&g_tasksched_yield_mq, 0, 0);
-    osStopThread(0);
+    osStopThread(NULL);
 }
 
 void task_exit(void) {
     TaskSchedExitCtx *p = (TaskSchedExitCtx *)g_task_sched_ctx;
     *p->cur_state_ptr = TASK_STATE_IDLE;
     osJamMesg(&g_tasksched_yield_mq, (((u32)p << 1) & 1U), 0);
-    osStopThread(0);
+    osStopThread(NULL);
 }
 
 void task_kill(s32 slot_idx) {
@@ -231,16 +231,14 @@ void task_kill(s32 slot_idx) {
 s32 task_chain(s32 entry_addr) {
     TaskSchedChainCtx *ctx = (TaskSchedChainCtx *)g_task_sched_ctx;
     TaskSlot *cur = ctx->cur;
-    s32 ret;
 
-    ret = (s32)ctx;
-    if (cur != NULL) {
-        cur->entry = (void *)entry_addr;
-        cur->state = TASK_STATE_SPAWNING;
-        osJamMesg(&g_tasksched_yield_mq, 0, 0);
-        ret = osStopThread(0);
+    if (cur == NULL) {
+        return (s32)ctx;
     }
-    return ret;
+    cur->entry = (void *)entry_addr;
+    cur->state = TASK_STATE_SPAWNING;
+    osJamMesg(&g_tasksched_yield_mq, 0, 0);
+    osStopThread(NULL);
 }
 
 void task_suspend(s32 slot_idx) {

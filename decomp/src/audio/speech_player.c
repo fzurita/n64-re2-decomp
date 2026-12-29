@@ -88,8 +88,11 @@ extern void sal_lock_dsp(void);
 extern void sal_unlock_dsp(void);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
-extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, void *, u32);
+typedef void *OSMesg;
+typedef u8 (*HW_STRM_CB_RS)(s16 *, u32, s16 *, u32, u32);
+
+extern s32 osSendMesg(void *, OSMesg, s32);
+extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, HW_STRM_CB_RS, u32);
 extern u32 sndStreamAllocLength(u32);
 extern void sndStreamFree(s32);
 extern void sndStreamMixParameter(s32, u8, u8, u8, u8);
@@ -231,7 +234,7 @@ void speech_player_timer_tick(void) {
                         g_speechSlots[i].pan,
                         g_speechSlots[i].span,
                         g_speechSlots[i].auxVol,
-                        (void *)speech_player_stream_callback,
+                        speech_player_stream_callback,
                         (u32)i
                     )) == -1) {
                         audio_stream_slot_stop_decode(&g_speechSlots[i]);

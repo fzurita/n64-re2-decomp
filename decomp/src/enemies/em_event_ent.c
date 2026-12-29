@@ -92,8 +92,8 @@ typedef struct {
 extern GameStatePauseView g_game_state;
 extern void (*k_event_ent_main_state_tbl[])();
 
-extern s32 shadow_alloc_slot();
-extern s32 skelanim_step_euler_keyframe();
+extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void event_ent_main(EventEntActor *actor) {
     if (!(g_game_state.status_flags & GS_STATUS_EVENT_PAUSED)) {
@@ -110,7 +110,7 @@ s32 event_ent_init(EventEntActor *actor) {
 
     actor->state.word = EVENT_ENT_RTN_IDLE;
     actor->anim.word = 0;
-    skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0);
     actor->shadow_mode = 0;
     actor->col_layer_mask = 0;
     shadow_alloc_slot(&actor->shadow, 0, 0, 0, &actor->pos_x);
@@ -160,7 +160,7 @@ void event_ent_animate_parts(EventEntActor *actor) {
             parts[8].local_pos_y += EVENT_ENT_PART_DY_SLOW;
             parts[10].local_pos_y += EVENT_ENT_PART_DY_SLOW;
         }
-        if (skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0) != 0) {
             actor->state.word = EVENT_ENT_RTN_IDLE;
         }
         return;
@@ -189,7 +189,7 @@ void event_ent_reset_pose(EventEntActor *actor) {
         actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        if (skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0) != 0) {
             actor->state.word = EVENT_ENT_RTN_IDLE;
         }
         return;

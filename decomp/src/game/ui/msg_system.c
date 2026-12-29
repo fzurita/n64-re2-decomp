@@ -186,7 +186,7 @@ extern void font_flush_printf_queue(MsgQueueWork *);
 extern void font_clear_printf_queue(void);
 void font_draw_msg_body(MsgWork *);
 extern void font_draw_encoded_str(s32, s32, u8 *, s32);
-extern void sndmgr_queue_sfx_3d(s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
 extern s32 bitflag_test(void *, s32);
 s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args);
 void msg_tick_script(MsgWork *msg);
@@ -787,13 +787,13 @@ void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice
                     if (choice_flags & MSG_CHOICE_FLAG_SILENT_YES) {
                         return;
                     }
-                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CONFIRM, 0);
+                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CONFIRM, NULL);
                     break;
                 case MSG_CHOICE_NO:
-                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CANCEL, 0);
+                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CANCEL, NULL);
                     break;
                 default:
-                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CONFIRM, 0);
+                    sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CONFIRM, NULL);
                     break;
                 }
             }
@@ -801,7 +801,7 @@ void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice
         }
     } else {
         if (((MsgChoiceGameState *)g_game_state)->pad_trig & MSG_PAD_DIR_RIGHT) {
-            sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CURSOR, 0);
+            sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CURSOR, NULL);
             if ((s32)count - 1 == sel) {
                 sel = 0;
             } else {
@@ -810,7 +810,7 @@ void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice
             work->blink_timer = 0;
         }
         if (((MsgChoiceGameState *)g_game_state)->pad_trig & MSG_PAD_DIR_LEFT) {
-            sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CURSOR, 0);
+            sndmgr_queue_sfx_3d(MSG_SFX_CHOICE_CURSOR, NULL);
             if (sel == 0) {
                 sel = count - 1;
             } else {

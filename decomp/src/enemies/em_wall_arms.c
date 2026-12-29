@@ -54,9 +54,9 @@ typedef struct {
     s16 x, y, z, pad;
 } SVECTOR;
 
-extern s32 shadow_alloc_slot();
-extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 void wall_arms_init(WallArmsWork *work, s32 anim_ptr, s32 model_ptr);
 void wall_arms_move(WallArmsWork *work, s32 anim_ptr, s32 model_ptr);
 void wall_arms_spawn_effects(WallArmsWork *work);
@@ -77,7 +77,7 @@ void wall_arms_update(WallArmsWork *work) {
 
 void wall_arms_init(WallArmsWork *work, s32 anim_ptr, s32 model_ptr) {
     work->state.packed = RE2_RTN_MOVE_0;
-    skelanim_step_euler_keyframe((void *)work, anim_ptr, model_ptr, FX_ONE);
+    skelanim_step_euler_keyframe((void *)work, F5_PTR(void, anim_ptr), F5_PTR(void, model_ptr), FX_ONE);
     work->draw_flags = WALL_ARMS_DRAW_VISIBLE;
     work->flags |= WALL_ARMS_BE_FLAGS_INIT;
     shadow_alloc_slot(work->shadow_slot, 0, 0, 0, work->pos);
@@ -93,7 +93,7 @@ void wall_arms_move(WallArmsWork *work, s32 anim_ptr, s32 model_ptr) {
         work->state.r.sub_state = WALL_ARMS_MOVE_PLAY;
         work->anim_frame = 0;
     case WALL_ARMS_MOVE_PLAY:
-        work->state.r.sub_state += skelanim_step_euler_keyframe(work, anim_ptr, model_ptr, FX_ONE);
+        work->state.r.sub_state += skelanim_step_euler_keyframe(work, F5_PTR(void, anim_ptr), F5_PTR(void, model_ptr), FX_ONE);
         break;
     case WALL_ARMS_MOVE_DONE:
         break;

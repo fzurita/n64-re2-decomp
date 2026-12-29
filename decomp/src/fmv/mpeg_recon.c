@@ -84,11 +84,11 @@ extern s32 g_mpeg_second_field;
 extern void *mpeg_arena_alloc(s32);
 extern void mpeg_init_fast_idct(void);
 extern s32 mpeg_get_headers(void);
-extern s32 mpeg_decode_picture();
+extern void mpeg_decode_picture(s32);
 extern s32 osRecvMesg(void *, void *, s32);
-extern void osViSwapBuffer(s32);
-extern s32 fmvrsp_dispatch_yuv2rgb(void *, s32);
-extern void mpeg_rom_stream_close(s32);
+extern void osViSwapBuffer(void *);
+extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
+extern s32 mpeg_rom_stream_close(s32);
 extern void mpeg_submit_yuv_planes(void *);
 extern void mpeg_init_buffer(void);
 extern void mpeg_audio_sync_frame(void);
@@ -224,7 +224,7 @@ void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
                 g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] = 1;
             }
             mpeg_apply_vi_mode();
-            osViSwapBuffer(g_mpeg_fb_addrs[g_mpeg_fb_idx ^ 1]);
+            osViSwapBuffer(F5_PTR(void, g_mpeg_fb_addrs[g_mpeg_fb_idx ^ 1]));
         }
         while (mpeg_decode_next_frame() != 0) {
             mpeg_audio_sync_frame();

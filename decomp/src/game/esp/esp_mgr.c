@@ -501,7 +501,7 @@ extern void (*k_esp_cmd_dispatch_table[])(void);
 extern MATRIX k_gte_identity_mtx;
 extern s32 g_esp_blood_clut_modes[];
 
-extern u32 rom_archive_load_entry(u16, u32, s32, void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern void esp_emit_dynamic_light(s32, s32, s32);
 extern void gte_rot_matrix_y(s16, MATRIX *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
@@ -605,7 +605,7 @@ u32 esp_load_banks(u8 *bank_ids, u32 arena_ptr, s32 slot_base) {
         arena_ptr = (arena_ptr + 7) & ~7;
         ptr = arena_ptr;
         g_esp_bank_data_ptrs[id] = (void *)(arena_ptr);
-        sz = rom_archive_load_entry(k_esp_bank_rom_ids[id], arena_ptr, 1, &k_tag_eff);
+        sz = rom_archive_load_entry(k_esp_bank_rom_ids[id], F5_PTR(void, arena_ptr), 1, &k_tag_eff);
         arena_ptr += sz;
         g_esp_bank_hdr_ptrs[id] = (void *)(ptr);
         hdr = camutil_bswap32(*(u32 *)ptr);

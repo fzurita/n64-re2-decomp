@@ -357,30 +357,31 @@ extern u8 g_game_state[];
 extern SaveUiUnpackStatWork g_stat_work;
 extern u8 *g_saveui_work_ptr;
 
+typedef void *OSMesg;
 extern void fade_set_channel_rect(s32, s32, s32, void *);
 extern void *prim_draw_tile(void *, SaveUiRect *);
-extern void sndmgr_queue_sfx_3d(s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
 extern s16 saveui_get_text_width(s32);
-extern void msg_printf_large(s32, s32, s32, s32, void *, s32);
+extern s32 msg_printf_large(s32, s32, s32, s32, void *, ...);
 extern void font_draw_encoded_str(s32, s32, u8 *, s32);
 extern void camutil_byte_copy(void *, void *, s32);
 extern s16 saveui_get_text_center_x(s32);
-extern s32 saveui_read_save_file();
-extern s32 saveui_filter_dir_entries();
-extern s32 saveui_check_device_ready();
-extern s32 saveui_read_device_dir();
-extern s32 task_sleep();
-extern s32 n64_sched_wait_retrace();
-extern s32 se_bank_apply_master_volume();
-extern void bgm_ctrl_set_stereo_mode();
-extern void osRecvMesg(void *, s32, s32);
-extern void osSendMesg(void *, s32, s32);
-extern void memcpy(void *, void *, u32);
+extern s32 saveui_read_save_file(void *, u8 *, u16, s32, s32, s32);
+extern void saveui_filter_dir_entries(s32, void *, u16, u32);
+extern s32 saveui_check_device_ready(s32);
+extern s32 saveui_read_device_dir(s32);
+extern void task_sleep(s16);
+extern s32 n64_sched_wait_retrace(s32);
+extern void se_bank_apply_master_volume(u16);
+extern void bgm_ctrl_set_stereo_mode(u8);
+extern s32 osRecvMesg(void *, OSMesg *, s32);
+extern s32 osSendMesg(void *, OSMesg, s32);
+extern void *memcpy(void *, const void *, u32);
 extern void re2_memset(void *, s32, s32);
-extern void re2_strncpy(void *, void *, s32);
-extern void re2_strcpy(void *, void *);
+extern u8 *re2_strncpy(void *, void *, u32);
+extern u8 *re2_strcpy(void *, void *);
 extern void sipak_send_request_msg(void *);
-extern s32 sram_write_and_verify(void);
+extern s32 sram_write_and_verify(s32 *);
 extern s32 sram_calc_checksum(void *, s32);
 void saveui_draw_cursor(s32 x, s32 y);
 
@@ -506,9 +507,9 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
                             }
                             if (g_saveui_prev_blink_state != p->typewriter_pos) {
                                 if (buf[p->typewriter_pos] != 0) {
-                                    sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_KEY, 0);
+                                    sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_KEY, NULL);
                                 } else {
-                                    sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_SPACE, 0);
+                                    sndmgr_queue_sfx_3d(SAVEUI_SFX_TYPEWRITER_SPACE, NULL);
                                     p->typewriter_delay = 10;
                                 }
                             }
@@ -865,8 +866,7 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
         b = g_saveui_sram_slots;
         b[idx].checksum = csum;
         if (g_save_sram_mode_flag != 0) {
-            if (((u32)b << 1) & 1U) { sipak_send_request_msg(b); }
-            if (sram_write_and_verify() != 0) {
+            if (sram_write_and_verify((s32 *)b) != 0) {
                 do { g_saveui_pak_io_result = SAVEUI_PAK_ERR_SRAM_VERIFY; } while (0);
             } else {
                 g_saveui_pak_io_result = 0;
@@ -874,10 +874,10 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
         } else {
             g_saveui_pak_io_result = 0;
         }
-        osSendMesg(g_saveui_fileio_reply_mq_ptr, 0, 0);
+        osSendMesg(g_saveui_fileio_reply_mq_ptr, NULL, 0);
         return g_saveui_pak_io_result;
     }
     sipak_send_request_msg(&g_saveui_sipak_req);
-    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    osRecvMesg(&g_saveui_reply_mesg_queue, NULL, 1);
     return g_saveui_pak_io_result;
 }

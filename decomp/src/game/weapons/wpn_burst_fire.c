@@ -86,14 +86,14 @@ extern WpnStateFn k_wpn_gatling_state_table[];
 
 extern void pl_check_muzzle_screen_flash(PlayerWork *, void *);
 extern void wpn_reset_hit_seq(PlayerWork *, WpnHitConeParam *);
-extern void wpn_check_hit_enemies(PlayerWork *, s32, WpnHitConeParam *);
+extern s32 wpn_check_hit_enemies(PlayerWork *, u32, WpnHitConeParam *);
 extern void wpn_update_aim_elevation(PlayerWork *, s32, s32);
 extern void wpn_spawn_water_splash_ring(PlayerWork *);
 extern void wpn_trigger_fire_rumble(PlayerWork *);
 extern s32 bitflag_test(void *, s32);
-extern s32 skelanim_step_euler_keyframe(PlayerWork *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(PlayerWork *, void *, void *, u32);
 extern s32 statmenu_has_weapon_ammo(s32);
-extern void statmenu_consume_weapon_ammo(s32, s32);
+extern s32 statmenu_consume_weapon_ammo(s32, s32);
 
 void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 btn_held) {
     s16 aim_anim_ids[5] = { 0, 14, 10, 0, 12 };
@@ -152,7 +152,7 @@ do_fire:
             return;
         }
     }
-    if (skelanim_step_euler_keyframe(player, anim_hdr, skel_data, WPN_BURST_ANIM_STEP_FLAG) != 0) {
+    if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, skel_data), WPN_BURST_ANIM_STEP_FLAG) != 0) {
         player->state.routine_state = WPN_BURST_STATE_AIM_READY;
         player->fire_timer = 0;
         player->fire_sub_timer = 0;

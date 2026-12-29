@@ -512,25 +512,25 @@ extern u8 g_game_state[];
 extern u8 g_player_actor[];
 
 extern u32 actor_rand_u8(void);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 
-extern void col_resolve_actor_all();
-extern void col_check_actor_bg();
-extern s32 shadow_alloc_slot();
-extern s32 em_util_find_active_by_type();
-extern s32 bitflag_test();
+extern void col_resolve_actor_all(void *);
+extern void col_check_actor_bg(void *, s32);
+extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
+extern s32 em_util_find_active_by_type(void *, void *, s32, s32);
+extern s32 bitflag_test(void *, u32);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern void blk_path_update_enemy_route(void *, void *, s32, s32);
-extern s32 esp_spawn_with_rot();
-extern f32 sndmgr_queue_actor_sfx();
-extern s32 actor_apply_local_vel_yz();
+extern s32 blk_path_update_enemy_route(void *, void *, s32, s32);
+extern s32 esp_spawn_with_rot(u32, s32, void *, void *, void *);
+extern void sndmgr_queue_actor_sfx(u8, void *);
+extern void actor_apply_local_vel_yz(void *, s32, s32);
 extern void shadow_set_slot_color(void *, u32);
 extern void actor_set_defeated_flag(void *);
 extern void em_mgr_free_enemy(void *);
-extern s32 actor_atan2_xz();
-extern void esp_spawn_basic();
-extern s32 em_mgr_spawn_enemy();
+extern s32 actor_atan2_xz(s16, s16, s16, s16);
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
+extern void *em_mgr_spawn_enemy(u8);
 void larva_init_wall_pose(LarvaInitActor *actor, s32 rot_x, s32 rot_y, s32 rot_z);
 void larva_crawl_chase(LarvaCrawlActor *actor, s32 anim_tbl, s32 anim_data);
 void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data);
@@ -588,7 +588,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
     p->fields.recount_timer = LARVA_RECOUNT_INTERVAL;
     p->fields.spit_cooldown = 0;
     actor->anim_state = (actor_rand_u8() & BIT_MASK_4) << 16;
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     {
         u32 flags = actor->flags | LARVA_BE_FLAG_SPAWN_BASE;
         s32 sw_id;
@@ -620,7 +620,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
         goto set_y;
     case LARVA_SPAWN_CEILING_SPAWNER:
         actor->flags = flags | LARVA_BE_FLAG_SPAWNER;
-        p->fields.spawn_limit = k_larva_spawn_limit_tbl[em_util_find_active_by_type(actor, 0, EM_ID_MOTH, 0)];
+        p->fields.spawn_limit = k_larva_spawn_limit_tbl[em_util_find_active_by_type(actor, NULL, EM_ID_MOTH, 0)];
         break;
     case LARVA_SPAWN_WALL_POS_Z:
         larva_init_wall_pose(actor, (actor_rand_u8() & BYTE_MASK) * LARVA_RAND_YAW_STEP, 0, ANGLE_90);
@@ -735,7 +735,7 @@ void larva_crawl_chase(LarvaCrawlActor *actor, s32 anim_tbl, s32 anim_data) {
             }
         }
     }
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
 }
 
 enum LarvaSpitStep {
@@ -760,7 +760,7 @@ void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data) {
         actor->spit_timer = LARVA_SPIT_WINDUP_FRAMES;
 
     case LARVA_SPIT_WINDUP_WAIT:
-        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_SPIT);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
         rem_timer = actor->spit_timer - 1;
         actor->spit_timer = rem_timer;
         if ((rem_timer << 16) == 0) {
@@ -782,7 +782,7 @@ void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data) {
         sndmgr_queue_actor_sfx(0, actor);
 
     case LARVA_SPIT_RECOVER:
-        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_SPIT);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
         if (actor->anim_state.bytes.flags == 0) {
             actor->sub_state.pair = 0;
         }
@@ -816,7 +816,7 @@ void larva_drop_from_ceiling(LarvaDropActor *actor, s32 anim_tbl, s32 anim_data)
             actor->invuln_timer = (u8) (actor->invuln_timer & BIT_MASK_7);
             sndmgr_queue_actor_sfx(1, actor);
         }
-        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     }
 }
 
@@ -889,7 +889,7 @@ void larva_count_active(LarvaAiActor *actor) {
 
     sub = &actor->sub;
     if (sub->recount_timer == 0) {
-        sub->active_count = em_util_find_active_by_type(actor, 0, EM_ID_MAGGOT, 0);
+        sub->active_count = em_util_find_active_by_type(actor, NULL, EM_ID_MAGGOT, 0);
         sub->recount_timer = LARVA_RECOUNT_INTERVAL;
     } else {
         sub->recount_timer--;
@@ -897,7 +897,7 @@ void larva_count_active(LarvaAiActor *actor) {
 }
 
 void larva_idle_wriggle(void *actor, s32 anim_tbl, s32 anim_data) {
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
 }
 
 void larva_circle_patrol(LarvaPatrolActor *actor, s32 anim_tbl, s32 anim_data) {
@@ -913,7 +913,7 @@ void larva_circle_patrol(LarvaPatrolActor *actor, s32 anim_tbl, s32 anim_data) {
     }
     actor->yaw += s1->turn_rate;
     actor_apply_local_vel_xz(actor, 0);
-    skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     actor->patrol_timer -= 2;
     if (actor->patrol_timer < 0) {
         s1->turn_rate *= -1;
@@ -962,7 +962,7 @@ void larva_death_squash(LarvaSquashActor *actor, s32 anim_tbl, s32 anim_data) {
     if (actor->state.bytes.sub_state == 0) {
         actor->state.bytes.sub_state = 1;
         actor->anim_state = 0;
-        skelanim_step_euler_keyframe(actor, anim_tbl, anim_data, LARVA_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
         larva_spawn_splatter_fx(actor, 0, k_larva_squash_fx_id_tbl[actor->state.bytes.sub_mode - 1]);
         shadow_set_slot_color(p208, LARVA_SQUASH_SHADOW_COLOR);
         if (actor->wall_mode != 0) {

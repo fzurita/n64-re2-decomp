@@ -209,8 +209,8 @@ extern void statcore_init_player_inventory(void);
 extern void statcore_init_session_flags(void);
 extern void main_queue_bg_image(u16);
 extern void fade_set_bg_clear_mode(s32, s32);
-extern s32 gfx_clear_framebuffers(s32);
-extern void rom_archive_load_entry(s32, void *, s32, void *);
+extern void *gfx_clear_framebuffers(void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern void task_sleep(s32);
 void ending_load_scenario_template(void);
 
@@ -626,6 +626,6 @@ void ending_run_credits_scroll(void) {
             break;
         }
     }
-    ((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg = gfx_clear_framebuffers(((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg);
+    ((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg = (s32)F5_PTR_ADDR(gfx_clear_framebuffers(F5_PTR(void, ((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg)));
     task_sleep(1);
 }

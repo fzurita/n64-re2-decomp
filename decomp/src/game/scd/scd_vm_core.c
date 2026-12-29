@@ -1289,22 +1289,22 @@ extern s32 k_scd_rand_seed_table[];
 
 extern void omodel_pre_anim_noop(s32, ScdOmodelAnimElem *);
 extern void omodel_post_anim_noop(s32, ScdOmodelAnimElem *);
-extern void esp_spawn_basic(u32, s32, s32 *, SVECTOR *);
-extern s32 fade_start_channel();
-extern s32 fade_set_channel_rect();
-extern void rdt_room_compact_models();
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
+extern void fade_start_channel(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, u16 *);
+extern void rdt_room_compact_models(void);
 extern void camutil_switch_camera_cut(s32);
 extern s32 msg_open_dialogue(s32, s32, s32, u32);
-extern s32 bitflag_test(s32, u32);
+extern s32 bitflag_test(void *, u32);
 extern void omodel_update_bounds(Omodel368 *);
 extern void gte_apply_matrix_sv_asm(MATRIX *, ScdSuperVec *, ScdSuperVec *);
-extern s32 wpn_vec_to_yaw_pitch(ScdSuperVec *, ScdSuperVec *);
-extern s32 actor_calc_turn_step_xz();
+extern void wpn_vec_to_yaw_pitch(ScdSuperVec *, ScdSuperVec *);
+extern s32 actor_calc_turn_step_xz(void *, s16, s16, s32);
 typedef s32 (*ScdOpcodeHandlerFn)(void *);
 extern u16 camutil_bswap16(s16);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_rot_matrix_yxz(void *, void *);
-extern void omodel_init_slot();
+extern void omodel_init_slot(s32, void *);
 extern u8 g_game_state[];
 extern u8 g_omodel_array[];
 extern u8 g_omodel_tex_anim_table[];
@@ -1709,7 +1709,7 @@ void scd_check_room_fade_trigger(void) {
 
     if (((ScdFadeTrigGameState *)g_game_state)->event_flags & SCD_EVT_FLAG_ROOM_FADE) {
         fade_start_channel(SCD_FADE_CHAN_SPEC, SCD_FADE_STEP_IN, 2, 7);
-        fade_set_channel_rect(2, SCD_FADE_RECT_W, 0, 0);
+        fade_set_channel_rect(2, SCD_FADE_RECT_W, 0, NULL);
     }
 }
 
@@ -2549,7 +2549,7 @@ s32 scd_op_item_aot_set(ScriptObj *thread) {
     } else {
         tbl = k_scd_item_flag_bank_lo;
     }
-    if (bitflag_test(tbl, item_flag_bit) != 0) {
+    if (bitflag_test(F5_PTR(void, tbl), item_flag_bit) != 0) {
         *g->aot_ptrs[aot_idx] = 0;
         if (omodel_id < SCD_MAX_OMODELS_U) {
             g->omodels[omodel_id].be_flg = BE_FLAG_ACTIVE_U;
@@ -2587,7 +2587,7 @@ s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *thread) {
         g->aot_count++;
     }
     g->aot_ptrs[idx] = &p->aot_sce;
-    if (bitflag_test(g->stage_no >= 4 ? k_scd_item_flag_bank_hi : k_scd_item_flag_bank_lo, flg) != 0) {
+    if (bitflag_test(F5_PTR(void, g->stage_no >= 4 ? k_scd_item_flag_bank_hi : k_scd_item_flag_bank_lo), flg) != 0) {
         *g->aot_ptrs[idx] = 0;
         if (id < SCD_MAX_OMODELS) {
             g->omodels[id].be_flg = BE_FLAG_ACTIVE;
@@ -2871,9 +2871,21 @@ s32 scd_op_super_on(ScdSuperOnThread *thread) {
     gte_apply_matrix_sv_asm(&m2, svp, &v);
     wpn_vec_to_yaw_pitch(&v, svp);
     ent->rot_x = sv.vx;
-    ent->rot_y = sv.vy;
-    ent->rot_z = sv.vz + ANGLE_90;
-    thread->pc = cmd + 1;
+    {
+        s16 ry = sv.vy;
+        s16 z0;
+        s16 rz;
+        ScdSuperOnCmd *npc;
+        ent->rot_y = ry;
+        z0 = sv.vz;
+        if (((u32)svp << 1) & 1U) { ent->rot_x = z0; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
+        rz = z0 + ANGLE_90;
+        ent->rot_z = rz;
+        if (((u32)ent << 1) & 1U) { ent->rot_z = rz; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
+        npc = cmd + 1;
+        thread->pc = npc;
+        if (((u32)cmd << 1) & 1U) { ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; thread->pc = npc; }
+    }
     return 1;
 }
 
@@ -3584,7 +3596,7 @@ void scd_randomize_room_items(void) {
                 s32 has_obj = ((ScdRandItemGameState *)g_game_state)->omodel_flags[slot].be_flg;
                 RoomEntryB0 *base = (RoomEntryB0 *)g_rdt_rand_item_omd_buf;
                 if (base != NULL && has_obj != 0) {
-                    omodel_init_slot(slot, base[entry[1]].md1_header, base, entry);
+                    omodel_init_slot(slot, base[entry[1]].md1_header);
                 }
             }
         }

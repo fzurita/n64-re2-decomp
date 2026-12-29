@@ -1396,21 +1396,21 @@ extern s32 k_gte_identity_mtx;
 extern BirkinG4VoidFn k_birkin_g4_damage_form_tbl[];
 extern u8 k_birkin_g4_flinch_weight_tbl[];
 
-extern s32 actor_trigger_anim_sfx();
-extern s32 col_actor_vs_actor();
-extern s32 col_update_actor_cylinders();
-extern s32 blk_path_update_enemy_route();
-extern s32 blk_path_find_zone_at_pos();
-extern s32 birkin_g4_jaw_dispatch();
-extern s32 birkin_g4_update_head_aim();
-extern s32 birkin_g4_set_eye_target();
-extern s32 birkin_g4_update_eye_uv();
-extern s32 birkin_g4_update_jump_nodes();
-extern void birkin_g4_step_morph(s32);
+extern void actor_trigger_anim_sfx(void *);
+extern s32 col_actor_vs_actor(void *, void *);
+extern void col_update_actor_cylinders(void *, void *);
+extern s32 blk_path_update_enemy_route(void *, void *, u8, u8);
+extern s32 blk_path_find_zone_at_pos(s16, s16);
+extern void birkin_g4_jaw_dispatch(void *, void *);
+extern void birkin_g4_update_head_aim(void *);
+extern void birkin_g4_set_eye_target(u8, s32, s32);
+extern void birkin_g4_update_eye_uv(void *, u8);
+extern void birkin_g4_update_jump_nodes(void *);
+extern void birkin_g4_step_morph(void *);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern void morph_anim_eval_bones_only(void *, BirkinG4InitPart *);
-extern void birkin_g4_player_hit_dispatch(void);
-extern void birkin_g4_player_dead_dispatch(void);
+extern void birkin_g4_player_hit_dispatch(void *);
+extern void birkin_g4_player_dead_dispatch(void *);
 extern s32 birkin_g4_init_morph(void *, s32);
 extern void birkin_g4_get_right_claw_mtx(BirkinG4SlashWork *, MATRIX *);
 extern void birkin_g4_get_left_claw_mtx(BirkinG4SlashWork *, MATRIX *);
@@ -1420,7 +1420,7 @@ extern u32 birkin_g4_calc_leap_target(BirkinG4LeapPounceWork *, SVECTOR *, s16, 
 extern void actor_turn_toward_yaw(BirkinG4WallKickWork *, s16, s32);
 extern u32 gte_sqrt_u32(s32);
 extern void actor_sync_grapple_origin(void *, s32, s32, s32);
-extern void actor_apply_grapple_offset(void *, s32, s32, s32);
+extern void actor_apply_grapple_offset(void *, void *, void *, s32);
 extern void birkin_g4_death_collapse(void *, s32, s32);
 void birkin_g4_stain_claw_blood(void *actor, s32 claw_side);
 void birkin_g4_update_blood_spray(BirkinG4BloodWork *actor);
@@ -1664,13 +1664,13 @@ extern BirkinG4MoveExecFn k_birkin_g4_move_exec_tbl[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern s32 actor_offset_within_xz_dist(void *, void *, s32, void *);
 extern u32 actor_rand_u8(void);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void birkin_g4_set_launch_vel(void *, s16, SVECTOR *);
 extern void col_check_actor_bg(void *, s32);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, SVECTOR *, SVECTOR *);
 extern void gte_rot_matrix_yxz(SVECTOR *, void *);
 extern void morph_anim_eval_part_and_bones(void *, void *);
@@ -1679,7 +1679,7 @@ extern void pad_rumble_add_small(s32, s32);
 extern s32 pl_apply_damage(s32, s32);
 extern s32 sca_check_actor_collision(void *, s32, s32, s32);
 extern s16 sca_query_floor_ceil_y(void *, s32, s32, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
 void birkin_g4_main(BirkinG4Work *actor) {
@@ -1768,7 +1768,7 @@ void birkin_g4_main(BirkinG4Work *actor) {
 void birkin_g4_morph_callback(void *actor) {
     BirkinG4Work *work = actor;
     if (work->form_flags & 1) {
-        birkin_g4_step_morph((s32)actor);
+        birkin_g4_step_morph(actor);
     }
 }
 
@@ -1857,7 +1857,7 @@ void birkin_g4_init(BirkinG4InitWork *actor, s32 anim_a, s32 anim_b) {
     actor->hit_radius_bonus = G4_HIT_RAD_BONUS;
     actor->anim_state = 0;
     actor->flags |= G4_FLG_INIT_BITS;
-    skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
     shadow_alloc_slot(&actor->shadow_slot, 0, G4_SHADOW_INIT_SIZE, 0, actor->parts->world_pos);
     ((BirkinG4InitGameState *)g_game_state)->pl_hit_cb_tbl[actor->enemy_id - G4_ENEMY_ID_BASE] = &birkin_g4_player_hit_dispatch;
     ((BirkinG4InitGameState *)g_game_state)->pl_dead_cb_tbl[actor->enemy_id - G4_ENEMY_ID_BASE] = &birkin_g4_player_dead_dispatch;
@@ -1934,8 +1934,8 @@ void birkin_g4_transform_cutscene(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->event_flags |= 2;
         break;
     case G4_XFORM_KNEEL:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G4_XFORM_PULSE_INIT:
@@ -2008,7 +2008,7 @@ void birkin_g4_transform_cutscene(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                 q->radius_z = G4_SHADOW_RAD_Z_BASE;
             }
         }
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         {
             BirkinPartWork *parts = actor->parts;
             for (i = 0; i < G4_PART_COUNT; i++) {
@@ -2082,8 +2082,8 @@ void birkin_g4_transform_cutscene(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->parts[G4_PART_JAW_CHEST].morph_ctrl->weight.s = 0;
         /* fallthrough */
     case G4_XFORM_ROAR_PLAY:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH) != 0) {
             actor->routine.state.step = G4_XFORM_PROWL_INIT;
             actor->event_flags |= 8;
         }
@@ -2098,8 +2098,8 @@ void birkin_g4_transform_cutscene(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         sndmgr_queue_actor_sfx(0, actor);
         /* fallthrough */
     case G4_XFORM_PROWL_WAIT:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             sndmgr_queue_actor_sfx(G4_SFX_PROWL_STEP, actor);
         }
         if (actor->event_flags & G4_EVENT_FLG_XFORM_DONE) {
@@ -2169,7 +2169,7 @@ void birkin_g4_biped_walk(BirkinG4WalkWork *actor, s32 anim_a, s32 anim_b) {
                 actor_turn_toward_xz(actor, actor->target_x, actor->target_z, G4_TURN_MED);
             }
         }
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         actor->vel_x += G4_COL_SIZE_GROW_STEP;
         if (actor->bg_hit_flags & 1) {
             if (++actor->timer_a >= G4_CHARGE_STUCK_TICKS) {
@@ -2187,7 +2187,7 @@ void birkin_g4_biped_walk(BirkinG4WalkWork *actor, s32 anim_a, s32 anim_b) {
         } else {
             actor->timer_a = 0;
         }
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_11_25);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_11_25);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -2218,8 +2218,8 @@ void birkin_g4_biped_claw_slash(BirkinG4SlashWork *actor, s32 anim_a, s32 anim_b
         actor->ai_flags &= ~G4_AI_FLG_HIT_LANDED;
         sndmgr_queue_actor_sfx(0, actor);
     case G4_SLASH_SWING:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             if ((actor->ai_flags & G4_AI_FLG_HIT_LANDED) || ((BirkinG4SlashGameState *)g_game_state)->player_life < 0) {
                 actor->state.b.b2 = G4_SLASH_FOLLOWUP_INIT;
                 return;
@@ -2234,8 +2234,8 @@ void birkin_g4_biped_claw_slash(BirkinG4SlashWork *actor, s32 anim_a, s32 anim_b
             actor->timer_b = 1;
             actor->phase_a = ~actor->phase_a & 1;
             actor->anim_state.w = ((actor->phase_a + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a ^ 1][1] << 16) + G4_ANIM_BLEND_0F;
-            actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-            actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+            actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+            actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
             actor_turn_toward_xz(actor, ((BirkinG4SlashGameState *)g_game_state)->player_pos_x.w, ((BirkinG4SlashGameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
             if (((BirkinG4SlashGameState *)g_game_state)->player_life >= 0) {
                 ((BirkinG4SlashGameState *)g_game_state)->player_grab_flags &= BIT_MASK_7;
@@ -2357,8 +2357,8 @@ void birkin_g4_biped_claw_slash(BirkinG4SlashWork *actor, s32 anim_a, s32 anim_b
                 return;
             }
         }
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             if (((BirkinG4SlashGameState *)g_game_state)->player_life >= 0) {
                 actor->state.w = RE2_RTN_MOVE_1;
                 actor->attack_cooldown = 10;
@@ -2486,7 +2486,7 @@ void birkin_g4_beast_prowl(BirkinG4ProwlWork *actor, s32 anim_a, s32 anim_b) {
         g_birkin_g4_avoid_obstacle_timer = 0;
         sndmgr_queue_actor_sfx(0, actor);
     case G4_PROWL_LOOP:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         if (actor->vel_x >= G4_PROWL_VEL_TURN_LOW) {
             actor_turn_toward_xz(actor, actor->target_x, actor->target_z, 4);
         }
@@ -2506,7 +2506,7 @@ void birkin_g4_beast_prowl(BirkinG4ProwlWork *actor, s32 anim_a, s32 anim_b) {
                 actor->prowl_dir = 0;
             }
         }
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             sndmgr_queue_actor_sfx(G4_SFX_PROWL_STEP, actor);
         }
         actor_apply_local_vel_xz(actor, 0);
@@ -2552,7 +2552,7 @@ void birkin_g4_beast_charge(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                 actor_turn_toward_xz(actor, actor->target_x.s, actor->target_z.s, G4_TURN_FAST);
             }
         }
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         if (actor_calc_turn_step_xz(actor, actor->target_x.s, actor->target_z.s, ANGLE_45) != 0 || (actor->phase_a.u & G4_CHARGE_PHASE_DECEL)) {
             sx = (((s32)actor->vel_x.s << 4) / 3) >> 4;
             sz = (((s32)actor->vel_z << 4) / 3) >> 4;
@@ -2567,7 +2567,7 @@ void birkin_g4_beast_charge(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
             actor->phase_a.s = G4_CHARGE_PHASE_INTERRUPT;
             sndmgr_queue_actor_sfx(G4_SFX_PROWL_STEP, actor);
         }
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             u32 r = actor_rand_u8();
             actor->phase_b.u = tbl[((s32)(r & BYTE_MASK) >> (actor_rand_u8() & 3)) & 7];
             if (actor->phase_a.s & S8_SIGN_BIT) {
@@ -2675,9 +2675,9 @@ void birkin_g4_leap_pounce(BirkinG4LeapPounceWork *actor, s32 anim_a, s32 anim_b
         }
         pad_rumble_add_large(8, G4_RUMBLE_AMP_LAND, G4_RUMBLE_DELAY_15);
     case G4_POUNCE_WINDUP:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         actor_turn_toward_xz(actor, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_x.w, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_z.w, G4_TURN_SLOW);
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         if (actor->anim_state.b.b1 == G4_LEAP_TAKEOFF_FRAME) {
             u32 dist;
             actor->state.b.b2 = G4_POUNCE_TAKEOFF;
@@ -2727,7 +2727,7 @@ void birkin_g4_leap_pounce(BirkinG4LeapPounceWork *actor, s32 anim_a, s32 anim_b
         }
         break;
     case G4_POUNCE_TAKEOFF:
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         actor->pos_y += actor->vel_y;
         {
             u16 tmp = actor->vel_y + G4_LEAP_GRAVITY_STEP;
@@ -2743,7 +2743,7 @@ void birkin_g4_leap_pounce(BirkinG4LeapPounceWork *actor, s32 anim_a, s32 anim_b
         if (actor->ai_flags & G4_AI_FLG_FALLING) {
             actor_turn_toward_xz(actor, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_x.w, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_z.w, ANGLE_11_25);
         }
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         actor->pos_y += actor->vel_y;
         {
             u16 tmp = actor->vel_y + G4_LEAP_GRAVITY_STEP;
@@ -2853,7 +2853,7 @@ void birkin_g4_leap_land(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         }
         pad_rumble_add_large(8, G4_RUMBLE_AMP_LAND, 0);
     case G4_LAND_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_QUARTER) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_QUARTER) != 0) {
             actor->routine.state.step = G4_LAND_FINISH;
         }
         break;
@@ -2915,7 +2915,7 @@ void birkin_g4_wall_kick_leap(BirkinG4WallKickWork *actor, s32 anim_a, s32 anim_
             }
             actor->vel_x += G4_WALL_KICK_ACCEL_X;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             actor->state.b.b2 = G4_WALLKICK_FALL;
             actor->vel_y = G4_WALL_KICK_FALL_VEL_Y;
             actor->anim_state.w = G4_ANIM_WALL_KICK_FALL;
@@ -2924,7 +2924,7 @@ void birkin_g4_wall_kick_leap(BirkinG4WallKickWork *actor, s32 anim_a, s32 anim_
         break;
     case G4_WALLKICK_FALL:
         actor_turn_toward_xz(actor, ((BirkinG4WallKickGameState *)g_game_state)->player_pos_x.w, ((BirkinG4WallKickGameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_QUARTER);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_QUARTER);
         actor->pos_y += actor->vel_y;
         {
             s16 t = actor->vel_y + G4_LEAP_GRAVITY_STEP;
@@ -3016,11 +3016,11 @@ void birkin_g4_biped_retreat(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         if (actor_calc_turn_step_xz(actor, actor->target_x.s, actor->target_z.s, G4_ANGLE_MED_FOV) != 0) {
             actor_turn_toward_xz(actor, actor->target_x.s, actor->target_z.s, G4_TURN_MED);
         }
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 1);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 1);
         if (actor->anim.parts.flags >= 21U) {
             actor->vel_x.u = (u16) ((s32) (actor->vel_x.u << 16) >> 17);
         }
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, G4_SKEL_STEP_RETREAT_BLEND);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G4_SKEL_STEP_RETREAT_BLEND);
         actor_apply_local_vel_xz(actor, 0);
         timer = actor->timer_a.u - 1;
         actor->timer_a.u = timer;
@@ -3044,8 +3044,8 @@ void birkin_g4_roar(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->routine.state.step = 1U;
 
     case G4_ROAR_PLAY:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             actor->routine.s = G4_RTN_BEAST_PROWL;
         }
         actor_apply_local_vel_xz(actor, 0);
@@ -3062,8 +3062,8 @@ void birkin_g4_howl_taunt(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->anim.word = G4_ANIM_HOWL;
         actor->routine.state.step = G4_HOWL_PLAY;
     case G4_HOWL_PLAY:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             actor->routine.s = G4_RTN_BEAST_PROWL;
             if (((BirkinG4HowlGameState *)g_game_state)->player_life < 0) {
                 actor->routine.s = G4_RTN_HOWL;
@@ -3090,7 +3090,7 @@ void birkin_g4_evade_hop(BirkinG4EvadeHopWork *actor, s32 anim_a, s32 anim_b) {
         actor->ai_flags |= G4_AI_FLG_LEAP_COMMIT;
         pad_rumble_add_large(8, G4_RUMBLE_AMP_LIGHT, G4_RUMBLE_DELAY_15);
     case G4_EVADE_WINDUP:
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         if (actor->anim_state.b.b1 == G4_EVADE_LAUNCH_FRAME) {
             s16 ang;
             sndmgr_queue_actor_sfx(2, actor);
@@ -3157,7 +3157,7 @@ void birkin_g4_evade_hop(BirkinG4EvadeHopWork *actor, s32 anim_a, s32 anim_b) {
         }
         return;
     case G4_EVADE_LAUNCH:
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
     case G4_EVADE_AIRBORNE:
         actor_turn_toward_xz(actor, ((BirkinG4EvadeHopGameState *)g_game_state)->player_pos_x.w, ((BirkinG4EvadeHopGameState *)g_game_state)->player_pos_z.w, ANGLE_22_5);
         actor->pos_y += actor->vel_y;
@@ -3214,7 +3214,7 @@ void birkin_g4_evade_hop(BirkinG4EvadeHopWork *actor, s32 anim_a, s32 anim_b) {
         if ((actor->vel_z & S16_SIGN_BIT) == (actor->timer_b & S16_SIGN_BIT)) {
             actor->vel_z = 0;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH) != 0) {
             actor->state.w = G4_RTN_BEAST_PROWL;
             actor->special_cooldown = G4_COOLDOWN_SPECIAL;
             actor->attack_cooldown = 0;
@@ -3241,8 +3241,8 @@ void birkin_g4_crouch_leap(BirkinG4CrouchLeapWork *actor, s32 anim_a, s32 anim_b
         actor->state.b[2] = G4_CROUCH_DOWN;
         actor->ai_flags &= ~G4_AI_FLG_HIT_LANDED;
     case G4_CROUCH_DOWN:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
             actor->state.b[2] = G4_CROUCH_HOLD;
             actor->anim_state = G4_ANIM_CROUCH_HOLD;
             actor->timer_a = G4_COOLDOWN_MED;
@@ -3250,8 +3250,8 @@ void birkin_g4_crouch_leap(BirkinG4CrouchLeapWork *actor, s32 anim_a, s32 anim_b
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G4_CROUCH_HOLD:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         actor_apply_local_vel_xz(actor, 0);
         if (--actor->timer_a == -1) {
             actor->state.b[2] = G4_CROUCH_LAUNCH;
@@ -3263,10 +3263,10 @@ void birkin_g4_crouch_leap(BirkinG4CrouchLeapWork *actor, s32 anim_a, s32 anim_b
         break;
     case G4_CROUCH_LAUNCH:
         actor->anim_state = G4_ANIM_CROUCH_LAUNCH;
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         actor->jump_gravity = 0;
         actor_turn_toward_xz(actor, ((BirkinG4CrouchLeapGameState *)g_game_state)->player_pos_x, ((BirkinG4CrouchLeapGameState *)g_game_state)->player_pos_z, G4_TURN_SLOW);
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         actor->state.w = G4_RTN_LEAP_POUNCE_WINDUP;
         actor->phase_a = 0;
         actor->ai_flags |= G4_AI_FLG_AIRBORNE;
@@ -3283,7 +3283,7 @@ void birkin_g4_intro_drop(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
     switch (actor->routine.state.step) {
     case G4_INTRO_WAIT:
         actor->anim.word = G4_ANIM_INTRO_HANG;
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         if (actor->event_flags & 1) {
             actor->routine.state.step = G4_INTRO_DROP_START;
             actor->shadow_slot->mode_flag = 7;
@@ -3296,7 +3296,7 @@ void birkin_g4_intro_drop(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->floor_no = 0;
         break;
     case G4_INTRO_DROP_START:
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
     case G4_INTRO_FALLING:
         actor->vel_y.s = (s16)((actor->vel_y.u + G4_INTRO_GRAVITY_STEP) - actor->timer_a.u);
         actor->pos_y += actor->vel_y.s;
@@ -3305,20 +3305,20 @@ void birkin_g4_intro_drop(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
             actor->pos_y = actor->floor_y;
             actor->routine.state.step = G4_INTRO_LAND;
             actor->anim.word = G4_ANIM_INTRO_LAND;
-            actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+            actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         }
         break;
     case G4_INTRO_LAND:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_QUARTER);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_QUARTER);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G4_INTRO_ROAR_INIT:
         actor->anim.word = G4_ANIM_ROAR_SHORT;
         actor->routine.state.step = G4_INTRO_ROAR_PLAY;
     case G4_INTRO_ROAR_PLAY:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G4_INTRO_DONE:
@@ -3346,8 +3346,8 @@ void birkin_g4_bite_lunge(BirkinG4BiteLungeWork *actor, s32 anim_a, s32 anim_b) 
             actor->phase_a = 0;
             actor->timer_a = 0;
         case G4_BITE_LUNGE:
-            actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
-            if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5) != 0) {
+            actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+            if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5) != 0) {
                 actor->state.word = G4_RTN_BEAST_PROWL;
                 actor->attack_cooldown = G4_COOLDOWN_SHORT;
                 if (actor->ai_flags & G4_AI_FLG_HIT_LANDED) {
@@ -3447,8 +3447,8 @@ void birkin_g4_maul_grab(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
     case G4_MAUL_LOOP:
         ((BirkinG4MaulGameState *)g_game_state)->s18000.player_anim_a = actor->grapple_x;
         ((BirkinG4MaulGameState *)g_game_state)->s18000.player_anim_b = actor->grapple_z;
-        actor_apply_grapple_offset(actor, anim_a, anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH) != 0) {
+        actor_apply_grapple_offset(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH) != 0) {
             actor->routine.s = G4_RTN_BEAST_PROWL;
             actor->attack_cooldown.u = G4_COOLDOWN_MAUL;
             actor->charge_cooldown.u = G4_COOLDOWN_MAUL;
@@ -3539,9 +3539,9 @@ void birkin_g4_crate_jump(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->ai_flags &= ~G4_AI_FLG_HIT_LANDED;
         pad_rumble_add_large(8, G4_RUMBLE_AMP_LIGHT, G4_RUMBLE_DELAY_15);
     case G4_CRATE_WINDUP:
-        actor_extract_anim_root_delta(actor, anim_a, anim_b, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         actor_turn_toward_xz(actor, tx, tz, G4_TURN_SLOW);
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         if (actor->anim.parts.frame == G4_LEAP_TAKEOFF_FRAME) {
             actor->routine.state.step = G4_CRATE_TAKEOFF;
             actor->vel_y.s = G4_CRATE_JUMP_VEL_Y_UP;
@@ -3560,7 +3560,7 @@ void birkin_g4_crate_jump(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         break;
     case G4_CRATE_TAKEOFF:
         actor_turn_toward_xz(actor, tx, tz, G4_TURN_FAST);
-        actor->routine.state.step += skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH);
+        actor->routine.state.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH);
         actor->pos_y += actor->vel_y.s;
         actor->vel_y.s = actor->vel_y.u + G4_LEAP_GRAVITY_STEP - actor->jump_gravity.u;
         actor->jump_gravity.s += 2;
@@ -3573,7 +3573,7 @@ void birkin_g4_crate_jump(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         if (actor->ai_flags & G4_AI_FLG_FALLING) {
             actor_turn_toward_xz(actor, ((BirkinG4CrateJumpGameState *)g_game_state)->s18000.player_pos_x, ((BirkinG4CrateJumpGameState *)g_game_state)->s18000.player_pos_z, G4_TURN_MED);
         }
-        skelanim_step_euler_keyframe(actor, anim_a, anim_b, ANGLE_22_5);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), ANGLE_22_5);
         actor->pos_y += actor->vel_y.s;
         actor->vel_y.s = actor->vel_y.u + G4_LEAP_GRAVITY_STEP - actor->jump_gravity.u;
         actor->jump_gravity.s += 2;
@@ -3989,7 +3989,7 @@ void birkin_g4_biped_flinch(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         actor->ai_flags |= G4_AI_FLG_FLINCHING;
 
     case G4_FLINCH_PLAY:
-        if (skelanim_step_euler_keyframe(actor, anim_a, anim_b, FX_EIGHTH) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_EIGHTH) != 0) {
             actor->routine.s = RE2_RTN_MOVE_1;
             actor->damage_cnt &= BIT_MASK_7;
             actor->ai_flags &= G4_AI_FLG_FLINCHING_CLR;

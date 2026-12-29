@@ -64,7 +64,7 @@ extern s32 g_n64_sched_vi_width;
 extern s32 g_n64_sched_vi_height;
 
 extern void fmvrsp_dispatch_scale_blit(s32, s32, s32, s32, s32, s32, s32);
-extern s32 jpeg_calc_output_dimensions();
+extern void jpeg_calc_output_dimensions(JpegDecompState *);
 
 void jpeg_dest_put_pixel_rows(JpegDecompState *cinfo, JpegDestMgr *dest_mgr) {
     u8 **buf;

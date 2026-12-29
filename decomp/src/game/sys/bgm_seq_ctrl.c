@@ -23,14 +23,14 @@ extern BgmSeqSlot g_bgmseq_slots[];
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 
-extern s32 sndSilence();
+extern void sndSilence(void);
 extern u8 sndSeqGetValid(s32);
 extern void sndSeqVolume(u8, u16, s32, s32);
 extern void sndSeqStop(s32);
 extern void sndSeqPause(s32);
 extern void sndSeqContinue(s32);
-extern s32 sndSeqPlay(u16, u16, s32, s32);
-extern s32 sndMasterVolume();
+extern u32 sndSeqPlay(u16, u16, void *, void *);
+extern void sndMasterVolume(s32, s32, s32, s32);
 void bgmseq_apply_track_volumes(s16 slot_idx);
 
 void bgmseq_stop_all_musyx(void) {
@@ -71,7 +71,7 @@ void bgmseq_start_or_toggle(s16 slot_idx, u8 play_mode, s32 reserved, s16 start_
                     sndSeqStop(g_bgmseq_slots[slot_idx].seq_handles[i]);
                 }
             }
-            g_bgmseq_slots[slot_idx].seq_handles[i] = sndSeqPlay(g_bgmseq_slots[slot_idx].group_id, g_bgmseq_slots[slot_idx].song_ids[i], g_bgmseq_slots[slot_idx].track_data[i], 0);
+            g_bgmseq_slots[slot_idx].seq_handles[i] = sndSeqPlay(g_bgmseq_slots[slot_idx].group_id, g_bgmseq_slots[slot_idx].song_ids[i], F5_PTR(void, g_bgmseq_slots[slot_idx].track_data[i]), NULL);
             g_bgmseq_slots[slot_idx].state = -2;
             if (start_muted != 0) {
                 g_bgmseq_slots[slot_idx].track_vols[i] = 0;

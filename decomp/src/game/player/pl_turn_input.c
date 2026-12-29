@@ -1,12 +1,5 @@
+#include "types.h"
 #include "re2_constants.h"
-
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
 
 #define PL_TURN_SPD_FINE        80
 #define PL_TURN_SPD_CAUTION     48
@@ -61,7 +54,7 @@ extern f32 fmath_rsqrtf(f32);
 extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
 extern void analog_pl_steer_heading(PlayerTurnActor *, u32);
-extern void sca_trigger_stairs(PlayerTurnActor *, s32, s32);
+extern s32 sca_trigger_stairs(PlayerTurnActor *, s32, void *);
 extern PlayerInputGameState g_game_state;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
@@ -126,7 +119,7 @@ void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
     }
     if ((btn_held & PL_BTN_ACTION) || (btn_trig & PL_BTN_ACTION)) {
         if (player->col_flags & PL_COL_FLAG_STAIRS) {
-            sca_trigger_stairs(player, PL_STAIRS_TRIGGER_DIST, g_sca_last_hit_col_ptr);
+            sca_trigger_stairs(player, PL_STAIRS_TRIGGER_DIST, F5_PTR(void, g_sca_last_hit_col_ptr));
             return;
         }
         if (col_pl_check_climb_drop(((u8 *)player)[8] + 4) != 0) {

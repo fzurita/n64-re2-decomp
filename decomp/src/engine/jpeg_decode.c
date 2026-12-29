@@ -8,6 +8,8 @@
 #define JPEG_ADDON_MSG_LAST     1043
 
 typedef struct JpegDecomp JpegDecomp;
+typedef JpegDecomp *j_decompress_ptr;
+typedef void *JSAMPARRAY;
 typedef struct JpegErr JpegErr;
 typedef struct {
     u8 *next_input_byte;
@@ -50,10 +52,10 @@ extern s32 rom_archive_get_unpacked_size(s32);
 extern void jdapi_create_decompress(JpegDecomp *);
 extern void jdapi_destroy_decompress(JpegDecomp *);
 extern void jdapi_set_marker_processor(JpegDecomp *, s32, s32 (*)(JpegDecomp *));
-extern void jdapi_read_header(JpegDecomp *, s32);
+extern s32 jdapi_read_header(j_decompress_ptr, s32);
 extern void jpeg_start_decompress(JpegDecomp *);
-extern u32 jdapi_read_scanlines(JpegDecomp *, void *, u32);
-extern void jdapi_finish_decompress(JpegDecomp *);
+extern u32 jdapi_read_scanlines(j_decompress_ptr, JSAMPARRAY, u32);
+extern s32 jdapi_finish_decompress(j_decompress_ptr);
 extern void jpeg_rom_src(JpegDecomp *, s32);
 extern void *jerror_std_error(JpegErr *);
 extern DjpegDest *jpeg_dest_init_buffer(JpegDecomp *, s32);

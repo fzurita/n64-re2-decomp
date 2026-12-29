@@ -392,28 +392,28 @@ extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern SVECTOR g_licker_lab_surface_rot_delta;
 
-extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, u32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void camutil_rotate_vec_y(s32, void *, void *);
 
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern void em_util_reset_local_rot_mtx(LickerCeilingAmbushWork *);
-extern void camutil_rotate_vec_y_mtx(s16, s32, SVECTOR *, SVECTOR *);
-extern s32 actor_trigger_anim_sfx();
-extern s32 col_actor_vs_actor();
-extern s32 col_update_actor_cylinders();
-extern s32 col_check_actor_bg();
-extern s32 blk_path_update_enemy_route();
-extern s32 re2_memset();
-extern s32 camutil_extract_euler_angles();
-extern s32 licker_lab_update_tongue_parts();
-extern s32 licker_lab_set_height_aim_flags();
+extern void camutil_rotate_vec_y_mtx(s16, void *, SVECTOR *, SVECTOR *);
+extern void actor_trigger_anim_sfx(void *);
+extern s32 col_actor_vs_actor(void *, void *);
+extern void col_update_actor_cylinders(void *, VECTOR *);
+extern void col_check_actor_bg(void *, s32);
+extern s32 blk_path_update_enemy_route(void *, void *, u8, u8);
+extern void re2_memset(void *, s8, s32);
+extern void camutil_extract_euler_angles(void *, void *, void *, void *);
+extern s32 licker_lab_update_tongue_parts(void *);
+extern void licker_lab_set_height_aim_flags(void *, u32);
 extern u32 actor_rand_u8(void);
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 bitflag_test(void *, u32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void licker_lab_update_shadow_and_blood(void *);
-extern s32 licker_lab_set_floor_hitboxes(void *);
+extern void licker_lab_set_floor_hitboxes(void *);
 extern void licker_lab_set_wall_hitboxes(void *);
 extern void licker_lab_pl_attack_dispatch(void *);
 extern void actor_apply_local_vel_xz(LickerLeapSlashWork *, s32);
@@ -422,7 +422,7 @@ extern u32 actor_same_facing_hemi(LickerLeapSlashWork *, void *);
 extern s32 em_util_step_anim_secondary(LickerLeapSlashWork *, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-extern void pl_apply_damage(s32, s32);
+extern s32 pl_apply_damage(s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, LickerLeapSlashWork *);
 extern s32 licker_lab_calc_signed_angle_to_player(LickerLeapSlashWork *);
 extern void licker_lab_spawn_esp_part(void *, s32, s32, s32, s32, s32, void *);
@@ -436,7 +436,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
         work->route_timer = 0;
         work->trigger_active = 0;
         work->anim_state = LICKER_ANIM_AMBUSH_IDLE;
-        skelanim_step_mtx_keyframe(work, anim_a, anim_b, FX_ONE);
+        skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_ONE);
         work->height_mode = 0;
         work->vel_y = 0;
         work->ai_flags |= 2;
@@ -454,7 +454,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
     case LICKER_LAB_AMBUSH_DETACH:
         work->vel_y += LICKER_CEILING_GRAVITY;
         work->pos_y += work->vel_y;
-        if (skelanim_step_mtx_keyframe(work, anim_a, anim_b, FX_ONE) != 0) {
+        if (skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_ONE) != 0) {
             work->anim_state = LICKER_ANIM_AMBUSH_FALL;
             work->state.b.b2++;
         }
@@ -462,7 +462,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
     case LICKER_LAB_AMBUSH_FLIP:
         sv = k_licker_lab_ceiling_drop_vec;
         work->pos_y += LICKER_CEILING_FLIP_DROP_Y;
-        camutil_rotate_vec_y_mtx(work->rot_y, work->rot_mtx_ptr, &sv, &sv);
+        camutil_rotate_vec_y_mtx(work->rot_y, F5_PTR(void, work->rot_mtx_ptr), &sv, &sv);
         ((GameStatePlayerView *)g_game_state)->player_actor->rot_y = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & LICKER_QUADRANT_SNAP_MASK;
         em_util_reset_local_rot_mtx(work);
         work->state.b.b2++;
@@ -470,7 +470,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
         work->anim_state = LICKER_ANIM_AMBUSH_FALL;
         work->vel_y += LICKER_CEILING_GRAVITY;
         work->pos_y += work->vel_y;
-        skelanim_step_mtx_keyframe(work, anim_a, anim_b, FX_ONE);
+        skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_ONE);
         if (work->pos_y + work->vel_y + LICKER_CEILING_GRAVITY >= 0) {
             work->anim_state = LICKER_ANIM_AMBUSH_FALL;
             work->state.b.b2++;
@@ -479,7 +479,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
     case LICKER_LAB_AMBUSH_LAND:
         work->height_mode = 4;
         work->pos_y = 0;
-        if (skelanim_step_mtx_keyframe(work, anim_a, anim_b, FX_ONE) != 0) {
+        if (skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_ONE) != 0) {
             work->state.w = RE2_RTN_MOVE_0;
         }
         break;
@@ -558,7 +558,7 @@ void licker_lab_init(LickerLabWork *work, s32 anim_a, s32 anim_b) {
     LickerPartSlot *q;
 
     work->anim_state = LICKER_ANIM_INIT_POSE;
-    skelanim_step_euler_keyframe(work, anim_a, anim_b, FX_ONE);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_ONE);
     ((GameState *)g_game_state)->s18000.pl_attack_cb = licker_lab_pl_attack_dispatch;
     work->hit_flags = 0;
     work->invuln_timer = 0;
@@ -704,7 +704,7 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *work, s32 anim_a, s32 anim
             goto case_2;
         }
     case LICKER_LAB_LEAP_STAND_UP:
-        work->state.b.b2 += skelanim_step_mtx_keyframe(work, anim_a, anim_b, LICKER_ANIM_STEP_LEAP_STAND);
+        work->state.b.b2 += skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), LICKER_ANIM_STEP_LEAP_STAND);
         break;
     case LICKER_LAB_LEAP_WINDUP_SETUP:
     case_2:

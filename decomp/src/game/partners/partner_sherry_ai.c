@@ -732,13 +732,13 @@ extern PartnerScanActor *g_enemy_ptr_list[];
 extern u16 g_partner_ai_nearest_angles[3];
 
 extern void actor_apply_local_vel_yz(PartnerStairActor *, s32, s32);
-extern void actor_extract_anim_root_delta(PartnerStairActor *, s32, s32, s32);
-extern void bitflag_set(void *, s32, s8);
-extern void sca_check_actor_collision(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(PartnerStairActor *, void *, void *, s32);
+extern void bitflag_set(void *, u32);
+extern s16 sca_check_actor_collision(void *, s32, s32, u32);
 extern s16 sca_query_floor_ceil_y(void *, s32, s32, s32);
 extern u8 actor_is_target_in_front(SherryWalkActor *, void *);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
-extern void skin_update_and_draw_torso();
+extern void skin_update_and_draw_torso(void *);
 extern u32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
@@ -759,10 +759,10 @@ extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern s32 actor_calc_turn_step_yaw(void *, s16, s32);
 extern u32 actor_rand_u8(void);
-extern s32 actor_turn_toward_xz(void *, s32, s32, s32);
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void actor_turn_toward_yaw(void *, s16, s32);
-extern void col_em_check_climb_drop(void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 col_em_check_climb_drop(void *);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
@@ -774,7 +774,7 @@ void partner_ai_anim_crouch_cycle(SherryAltCrouchActor *actor, s32 anim_chunk, s
         actor->state.b[2] = 1;
         actor->vel_x = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_LOOP);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
         actor->state.b[2] = 4;
@@ -783,7 +783,7 @@ void partner_ai_anim_crouch_cycle(SherryAltCrouchActor *actor, s32 anim_chunk, s
         actor->anim_state = PARTNER_ANIM_CROUCH;
         actor->state.b[2] = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_REVERSE);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
         actor->state.w = RE2_RTN_MOVE_0;
@@ -814,7 +814,7 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
             actor->phase = 2;
             actor_turn_toward_yaw(actor, actor->timer, PARTNER_TURN_SPEED_MED);
         }
-        skelanim_step_euler_keyframe(actor, actor->main_anim_chunk, actor->main_anim_delta, PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_STAIR_ENTER_INIT:
         {
@@ -835,8 +835,8 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
             }
         }
     case PARTNER_STAIR_ENTER_ANIM:
-        actor_extract_anim_root_delta(actor, actor->sub_anim_chunk, actor->sub_anim_delta, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_ONCE) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
             actor->phase = 4;
             actor->anim_state = (tbl[actor->stair_dir] + 1) << 24;
             if (--actor->u1F6.step_cnt == 0) {
@@ -847,8 +847,8 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     case PARTNER_STAIR_CLIMB_LOOP:
-        actor_extract_anim_root_delta(actor, actor->sub_anim_chunk, actor->sub_anim_delta, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_LOOP) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (--actor->u1F6.step_cnt == 0) {
                 actor->phase = 5;
                 actor->anim_state = (tbl[actor->stair_dir] + 2) << 24;
@@ -857,11 +857,11 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     case PARTNER_STAIR_EXIT_ANIM:
-        actor_extract_anim_root_delta(actor, actor->sub_anim_chunk, actor->sub_anim_delta, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_LOOP) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             actor->flags &= ~BE_FLAG_DAMAGEABLE;
             actor->damage_cnt &= BIT_MASK_7;
-            bitflag_set(&g_room_flags, actor->stair_flag_id, -9 | (s32)(((u32)actor << 1) & 1U));
+            bitflag_set(&g_room_flags, actor->stair_flag_id);
             actor->sub_state = 6;
             actor->phase = 0;
         }
@@ -897,7 +897,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
             actor->yaw = actor->climb_yaw;
             actor->flags |= BE_FLAG_COLLIDE;
         case PARTNER_CLIMB_ALIGN_YAW:
-            skelanim_step_euler_keyframe(actor, actor->main_anim_chunk, actor->main_anim_delta, PARTNER_SKEL_STEP_LOOP);
+            skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
             if (actor->yaw & ANGLE_45) {
                 actor->yaw += (actor->yaw >> 2) & BYTE_MASK;
             } else {
@@ -960,7 +960,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
                     actor->flags &= ~BE_FLAG_COLLIDE;
                 }
             }
-            actor->step += skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_ONCE);
+            actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
             break;
         case PARTNER_CLIMB_DONE:
             if (!(((PartnerClimbGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != ((PartnerClimbGameState *)g_game_state)->partner_actor)) {
@@ -1001,7 +1001,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         actor->anim_frame = 0;
         actor->flags |= BE_FLAG_COLLIDE;
     case PARTNER_DROP_EDGE_ANIM:
-        skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->char_id == PARTNER_CHAR_SHERRY_A || actor->char_id == PARTNER_CHAR_SHERRY_B) {
             if (actor->anim_frame == PARTNER_DROP_SHERRY_LAUNCH_FRAME) {
                 actor->step = 2;
@@ -1056,7 +1056,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         }
         actor->floor_no = actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG;
         sca_check_actor_collision(&actor->pos, PARTNER_COL_RADIUS, 1 << (actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG), PARTNER_SCA_COL_MASK);
-        skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->floor_y - PARTNER_DROP_LAND_MARGIN < actor->pos.w.y) {
             actor->step = 4;
         }
@@ -1082,7 +1082,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         ((PartnerDropGameState *)g_game_state)->player_action_flags |= 4;
     case PARTNER_DROP_LAND_ANIM:
         actor->floor_no = actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG;
-        actor->step += skelanim_step_euler_keyframe(actor, actor->sub_anim_chunk, actor->sub_anim_delta, PARTNER_SKEL_STEP_LOOP);
+        actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DROP_DONE:
         if (!(((PartnerDropGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != ((PartnerDropGameState *)g_game_state)->partner_actor)) {
@@ -1166,7 +1166,7 @@ void partner_ai_backstep_evade(PartnerEvadeActor *actor) {
     }
 }
 
-s32 partner_ai_backstep_retreat(PartnerEvadeActor *actor) {
+void partner_ai_backstep_retreat(PartnerEvadeActor *actor) {
 
     u16 dist;
 
@@ -1179,11 +1179,11 @@ s32 partner_ai_backstep_retreat(PartnerEvadeActor *actor) {
     dist = actor->dist_to_player;
     if (dist < PARTNER_DIST_CLOSE_U) {
         actor->state.w = PARTNER_RTN_EVADE_NEAR;
-        return PARTNER_RTN_EVADE_NEAR;
+        return;
     }
     if ((actor->timer < PARTNER_EVADE_HALF_TIME) && (dist >= PARTNER_DIST_EVADE_FAR_U)) {
         actor->state.w = PARTNER_RTN_TURN_RUN;
-        return PARTNER_RTN_TURN_RUN;
+        return;
     }
     if ((actor->dist_to_player >= PARTNER_DIST_RETREAT_MIN_U) && (((PartnerRetreatGameState *)g_game_state)->player_vel_x >= PARTNER_PL_VEL_RUN_MIN)) {
         actor->state.w = PARTNER_RTN_TURN_RUN;
@@ -1191,7 +1191,7 @@ s32 partner_ai_backstep_retreat(PartnerEvadeActor *actor) {
     if (actor->timer == 0) {
         actor->state.w = PARTNER_RTN_TURN_RUN;
     }
-    return actor_turn_toward_xz(actor, actor->target_x, actor->target_z, -PARTNER_TURN_SPEED_EVADE);
+    actor_turn_toward_xz(actor, actor->target_x, actor->target_z, -PARTNER_TURN_SPEED_EVADE);
 }
 
 void partner_ai_turn_to_goal(SherryIdleActor *actor) {
@@ -1424,7 +1424,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 
             break;
         }
     case SHERRY_IDLE_STAND_LOOP:
-        skelanim_step_euler_keyframe(actor, actor->main_anim_chunk, actor->main_anim_delta, PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case SHERRY_IDLE_TURN_INIT:
         {
@@ -1437,7 +1437,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 
         ((SherryCrouchPhaseView *)actor)->phase = 3;
         actor->idle_loop_done = 0;
     case SHERRY_IDLE_TURN_ANIM:
-        if (skelanim_step_euler_keyframe(actor, actor->main_anim_chunk, actor->main_anim_delta, PARTNER_SKEL_STEP_LOOP) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (actor->idle_loop_done == 0) {
                 actor->idle_loop_done = 1;
                 ((SherryCrouchPhaseView *)actor)->anim_id++;
@@ -1445,7 +1445,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 
         }
         break;
     case SHERRY_IDLE_CROUCH_DOWN:
-        ((SherryCrouchPhaseView *)actor)->phase += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_LOOP);
+        ((SherryCrouchPhaseView *)actor)->phase += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case SHERRY_IDLE_CROUCH_HOLD:
         actor->shadow_flags &= PARTNER_SHADOW_CROUCH_CLEAR;
@@ -1455,7 +1455,7 @@ void sherryai_anim_idle_or_crouch(SherryCrouchActor *actor, s32 anim_chunk, s32 
         actor->anim_state = PARTNER_ANIM_CROUCH;
         break;
     case SHERRY_IDLE_CROUCH_STAND:
-        ((SherryCrouchPhaseView *)actor)->phase += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_REVERSE);
+        ((SherryCrouchPhaseView *)actor)->phase += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
         break;
     case SHERRY_IDLE_CROUCH_DONE:
         ((SherryCrouchPhaseView *)actor)->phase = 0;
@@ -1643,7 +1643,7 @@ void sherryai_anim_crouch_alt(SherryAltCrouchActor *actor) {
         actor->state.b[2] = 1;
         actor->vel_x = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, dummy1, dummy2, PARTNER_SKEL_STEP_LOOP);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
         actor->state.b[2] = 4;
@@ -1652,7 +1652,7 @@ void sherryai_anim_crouch_alt(SherryAltCrouchActor *actor) {
         actor->anim_state = PARTNER_ANIM_CROUCH;
         actor->state.b[2] = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, dummy1, dummy2, PARTNER_SKEL_STEP_REVERSE);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
         actor->state.w = RE2_RTN_MOVE_0;
@@ -1714,7 +1714,7 @@ void partner_ai_damage_stagger(PartnerStaggerActor *actor, s32 anim_chunk, s32 a
         sndmgr_queue_actor_sfx(0, actor);
         actor->flags &= ~BE_FLAG_COLLIDE;
     case PARTNER_DMG_ANIM:
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_ONCE);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
         actor->state.word = RE2_RTN_MOVE_0;
@@ -1741,7 +1741,7 @@ void partner_ai_damage_knockback(PartnerKnockbackActor *actor, s32 anim_chunk, s
         if (actor->anim_state.b[2] != 0) {
             actor_apply_local_vel_xz(actor, 0);
         }
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_ONCE);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
         actor->state.w = RE2_RTN_MOVE_0;
@@ -1764,7 +1764,7 @@ void partner_ai_death_sequence(PartnerDeathActor *actor, s32 anim_chunk, s32 ani
         sndmgr_queue_actor_sfx(3, actor);
         ((PartnerDeathGameState *)g_game_state)->player_flags |= PARTNER_PLAYER_FLAG_DEAD;
     case PARTNER_DEATH_FALL:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, anim_chunk, anim_delta, PARTNER_SKEL_STEP_LOOP);
+        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DEATH_DONE:
         actor->state.w = PARTNER_RTN_DEAD_DONE;
@@ -1775,8 +1775,8 @@ void partner_ai_death_sequence(PartnerDeathActor *actor, s32 anim_chunk, s32 ani
     }
 }
 
-void partner_ai_pre_render_hook(void) {
-    skin_update_and_draw_torso();
+void partner_ai_pre_render_hook(void *actor) {
+    skin_update_and_draw_torso(actor);
 }
 
 void partner_ai_post_render_noop(void) {

@@ -137,18 +137,18 @@ extern void *g_pc_term_work_ptr;
 
 extern s32 pc_term_read_input_line(s32, s32);
 extern s32 pc_term_update_window_anim(void);
-extern void pc_term_print_stream(s32, void *, s32 *);
+extern s32 pc_term_print_stream(s32, void *, s32 *);
 extern void pc_term_clear_screen_buf(void);
 extern void pc_term_build_glyph_entries(s32);
 extern void pc_term_render_sprites(s32);
 extern s32 re2_strcmp(void *, void *);
 extern void bitflag_set(void *, s32);
 extern void main_set_room_camera_cut(s32);
-extern void prim_load_rom_tex(void *, void *, s32, s32);
+extern void *prim_load_rom_tex(void *, void *, s32, s32);
 extern void task_sleep(s32);
 extern s32 pc_term_step_border_anim(s32, s32, s32, s32);
 extern void pc_term_unpack_sprite_entry(void *, void *);
-extern void sndmgr_queue_sfx_3d(s32, s32);
+extern void sndmgr_queue_sfx_3d(s32, s32 *);
 extern void task_exit(void);
 extern void task_resume(s32);
 void pc_term_open_session(s32 camera_cut, s32 play_open_anim);
@@ -325,7 +325,7 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
     main_set_room_camera_cut(camera_cut);
     task_sleep(1);
     if (play_open_anim != 0) {
-        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_OPEN, 0);
+        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_OPEN, NULL);
         ((GameStateTermOpenView *)g_game_state)->border_anim_dir = 0;
         while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
             pc_term_render_sprites(RODEM_SPRITE_COUNT);
@@ -338,7 +338,7 @@ void pc_term_close_session(s32 play_close_anim) {
     PcTermWorkCloseView *p = (PcTermWorkCloseView *)g_pc_term_work_ptr;
 
     if (play_close_anim != 0) {
-        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_CLOSE, 0);
+        sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_CLOSE, NULL);
         ((GameStateTermCloseView *)g_game_state)->border_anim_dir = 1;
         while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
             task_sleep(1);

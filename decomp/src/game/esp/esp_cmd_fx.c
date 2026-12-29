@@ -706,7 +706,7 @@ extern s32 g_common_flags;
 
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-extern s32 esp_cmd_init_floor_tracker();
+extern void esp_cmd_init_floor_tracker(void);
 extern s32 col_point_vs_actors(s16 *, s32, s32);
 extern void esp_step_active_slot(s32);
 extern s32 bitflag_test(void *, s32);
@@ -718,10 +718,10 @@ extern u8 actor_rand_u8(void);
 extern s32 aot_get_water_height_at(s32, s32);
 extern void esp_cmd_next_keyframe(void);
 extern void esp_cmd_next_keyframe_rand(void);
-extern u8 esp_spawn_deferred();
+extern u8 esp_spawn_deferred(u32, s32, void *, void *);
 extern s32 sca_query_floor_ceil_y(void *, s32, s32, s32);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-extern s32 wpn_check_box_hit_enemies(void *, s32, void *, s32);
+extern void *wpn_check_box_hit_enemies(void *, s32, void *, u32);
 extern void *wpn_check_radius_hit_players(void *, s32, s32);
 
 void esp_cmd_acid_round_explosion(void) {
@@ -1279,9 +1279,9 @@ void esp_cmd_continuous_blood_spray(void) {
     case ESP_BLOOD_SPRAY_EMIT:
         p = ((EspBloodSpraySlot *)g_esp_cur_slot);
         if (p->sub_cmd_miss != 0) {
-            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx, &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
-            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx, &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
-            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx, &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
+            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), F5_PTR(void, ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx), &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
+            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), F5_PTR(void, ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx), &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
+            esp_spawn_deferred(bit_or((((u8)(actor_rand_u8() % 3U)) + s4) << 16, ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale | ESP_FX_BLOOD_SPRAY_BASE), (s16)(((EspBloodSpraySlot *)g_esp_cur_slot)->dir_y + ((u8)(actor_rand_u8() % 30U)) * ESP_RAND_YAW_STEP), F5_PTR(void, ((EspBloodSpraySlot *)g_esp_cur_slot)->parent_mtx), &((EspBloodSpraySlot *)g_esp_cur_slot)->local_x);
             if (((EspBloodSpraySlot *)g_esp_cur_slot)->sub_cmd_miss < ESP_BLOOD_SPRAY_SHRINK_THRESH) {
                 ((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale = (((EspBloodSpraySlot *)g_esp_cur_slot)->base_scale * 955) / 1000;
             }
@@ -1326,7 +1326,7 @@ void esp_cmd_flamethrower_jet_hit(void) {
         esp_spawn_deferred(ESP_FX_ACID_MIST_LARGE, hit, &k_gte_identity_mtx, &((EspFlameJetSlot *)g_esp_cur_slot)->pos_x);
         hit = 3;
     }
-    if (wpn_check_box_hit_enemies(&pos, ((EspFlameJetSlot *)g_esp_cur_slot)->dir_y, &buf, ESP_HIT_MASK_FLAMETHROWER) != 0) {
+    if (wpn_check_box_hit_enemies(&pos, ((EspFlameJetSlot *)g_esp_cur_slot)->dir_y, &buf, ESP_HIT_MASK_FLAMETHROWER) != NULL) {
         ((EspFlameHitGameState *)g_game_state)->flame_hit_x = ((EspFlameJetSlot *)g_esp_cur_slot)->pos_x;
         ((EspFlameHitGameState *)g_game_state)->flame_hit_y = ((EspFlameJetSlot *)g_esp_cur_slot)->pos_y;
         ((EspFlameHitGameState *)g_game_state)->flame_hit_z = ((EspFlameJetSlot *)g_esp_cur_slot)->pos_z;
@@ -1464,7 +1464,7 @@ void esp_cmd_radial_splash_burst_10(void) {
         esp_spawn_deferred(
             flags | a0,
             (s16)(q->dir_y + (s16)(r * ESP_RAND_YAW_STEP)),
-            q->parent_mtx,
+            F5_PTR(void, q->parent_mtx),
             &q->local_x
         );
     } while (i != 0);
@@ -1487,7 +1487,7 @@ void esp_cmd_room_flag_steam_jet(void) {
             p->be_flg = 0;
         } else if ((u16)(((EspSteamJetSlot *)g_esp_cur_slot)->phase_step % 5) == 0) {
             ((EspSteamJetSlot *)g_esp_cur_slot)->scale_x = (((EspSteamJetSlot *)g_esp_cur_slot)->scale_x * 80) / 100;
-            id = esp_spawn_deferred((((EspSteamJetSlot *)g_esp_cur_slot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | ((EspSteamJetSlot *)g_esp_cur_slot)->base_scale, ((EspSteamJetSlot *)g_esp_cur_slot)->dir_y, ((EspSteamJetSlot *)g_esp_cur_slot)->parent_mtx, &((EspSteamJetSlot *)g_esp_cur_slot)->local_x);
+            id = esp_spawn_deferred((((EspSteamJetSlot *)g_esp_cur_slot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | ((EspSteamJetSlot *)g_esp_cur_slot)->base_scale, ((EspSteamJetSlot *)g_esp_cur_slot)->dir_y, F5_PTR(void, ((EspSteamJetSlot *)g_esp_cur_slot)->parent_mtx), &((EspSteamJetSlot *)g_esp_cur_slot)->local_x);
             if (id < INVALID_IDX_U8) {
                 e = (EspSteamJetSlot *)((u32)(id * sizeof(EspSteamJetSlot)) + (u32)g_esp_slot_pool);
                 e->be_flg = ESP_BE_FLG_STEAM_JET;
@@ -1497,7 +1497,7 @@ void esp_cmd_room_flag_steam_jet(void) {
     } else {
         ((EspSteamJetSlot *)g_esp_cur_slot)->be_flg = S16_SIGN_BIT;
         if ((u16)(((EspSteamJetSlot *)g_esp_cur_slot)->phase_step % 5) == 0) {
-            u32 id2 = esp_spawn_deferred((((EspSteamJetSlot *)g_esp_cur_slot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | ((EspSteamJetSlot *)g_esp_cur_slot)->base_scale, ((EspSteamJetSlot *)g_esp_cur_slot)->dir_y, ((EspSteamJetSlot *)g_esp_cur_slot)->parent_mtx, &((EspSteamJetSlot *)g_esp_cur_slot)->local_x);
+            u32 id2 = esp_spawn_deferred((((EspSteamJetSlot *)g_esp_cur_slot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | ((EspSteamJetSlot *)g_esp_cur_slot)->base_scale, ((EspSteamJetSlot *)g_esp_cur_slot)->dir_y, F5_PTR(void, ((EspSteamJetSlot *)g_esp_cur_slot)->parent_mtx), &((EspSteamJetSlot *)g_esp_cur_slot)->local_x);
             if (id2 < INVALID_IDX_U8) {
                 e = (EspSteamJetSlot *)((u32)(id2 * sizeof(EspSteamJetSlot)) + (u32)g_esp_slot_pool);
                 e->be_flg = ESP_BE_FLG_STEAM_JET;
@@ -1714,7 +1714,7 @@ void esp_cmd_spawn_dual_wing_dust(void) {
         (((EspDualWingDustSlot *)g_esp_cur_slot)->sub_id_flags << 16) |
         ((EspDualWingDustSlot *)g_esp_cur_slot)->base_scale,
         ((EspDualWingDustSlot *)g_esp_cur_slot)->dir_y,
-        ((EspDualWingDustSlot *)g_esp_cur_slot)->parent_mtx,
+        F5_PTR(void, ((EspDualWingDustSlot *)g_esp_cur_slot)->parent_mtx),
         ((EspDualWingDustSlot *)g_esp_cur_slot)->local_pos) & BYTE_MASK;
     if (idx_left < ESP_INVALID_SLOT_U) {
         slot = &((EspDualWingDustSlot *)g_esp_slot_pool)[idx_left];
@@ -1729,7 +1729,7 @@ void esp_cmd_spawn_dual_wing_dust(void) {
         (((EspDualWingDustSlot *)g_esp_cur_slot)->sub_id_flags << 16) |
         ((EspDualWingDustSlot *)g_esp_cur_slot)->base_scale,
         ((EspDualWingDustSlot *)g_esp_cur_slot)->dir_y,
-        ((EspDualWingDustSlot *)g_esp_cur_slot)->parent_mtx,
+        F5_PTR(void, ((EspDualWingDustSlot *)g_esp_cur_slot)->parent_mtx),
         ((EspDualWingDustSlot *)g_esp_cur_slot)->local_pos) & BYTE_MASK;
     if (idx_right < ESP_INVALID_SLOT_U) {
         slot = &((EspDualWingDustSlot *)g_esp_slot_pool)[idx_right];

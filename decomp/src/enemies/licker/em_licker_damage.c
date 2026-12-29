@@ -620,17 +620,17 @@ extern LickerStateFn k_licker_die_state_tbl[];
 extern LickerPlAttackStateFn k_licker_pl_attack_state_tbl[];
 extern s32 k_gte_identity_mtx;
 
-extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR *, SVECTOR *);
-extern s32 em_util_turn_surface_to_pos();
-extern s32 em_util_approach_s32();
-extern s32 actor_calc_turn_step_xz();
+extern void camutil_rotate_vec_y_mtx(s32, void *, SVECTOR *, SVECTOR *);
+extern void em_util_turn_surface_to_pos(void *, void *, s16);
+extern s32 em_util_approach_s32(s32 *, s32, s16);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void actor_apply_local_vel_xz(LickerKnockdownActor *, s32);
-extern void actor_extract_anim_root_delta(LickerKnockdownActor *, s32, s32, s32);
-extern u32 sca_get_dominant_face(s32);
-extern s32 actor_set_defeated_flag();
-extern s32 licker_disable_part_hitboxes();
-extern s32 esp_spawn_basic();
-extern s32 gte_apply_matrix_sv_asm();
+extern void actor_extract_anim_root_delta(LickerKnockdownActor *, void *, void *, s32);
+extern u32 sca_get_dominant_face(void *);
+extern void actor_set_defeated_flag(void *);
+extern void licker_disable_part_hitboxes(void *);
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 void licker_select_damage_reaction(LickerDamageSelectActor *actor);
 
 extern u8 g_player_actor[];
@@ -642,11 +642,11 @@ extern void actor_turn_toward_yaw(void *, s16, s32);
 extern void camutil_rotate_vec_y(s16, void *, void *);
 extern void em_util_reset_local_rot_mtx(void *);
 extern s32 em_util_step_anim_move_surface(void *, s32, s32, s32);
-extern void em_util_step_anim_sec_move_xz(void *, s32, s32, s32);
+extern s32 em_util_step_anim_sec_move_xz(void *, s32, s32, s32);
 extern s32 em_util_step_anim_secondary(void *, s32, s32, s32);
 extern void licker_set_floor_hitboxes(void *);
-extern void licker_spawn_damage_fx(void *, void *, s32);
-extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
+extern s32 licker_spawn_damage_fx(void *, void *, s32);
+extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, s32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
 void licker_state_scripted_drop(LickerDropActor *actor, s32 anim_bank, s32 anim_data) {
@@ -672,7 +672,7 @@ void licker_state_scripted_drop(LickerDropActor *actor, s32 anim_bank, s32 anim_
     case LICKER_DROP_FLIP_ORIENT:
         vec = k_licker_ceiling_drop_vec;
         actor->pos_y += LICKER_DROP_FLIP_Y_OFS;
-        camutil_rotate_vec_y_mtx(actor->cdir_y, actor->surface_mtx, &vec, &vec);
+        camutil_rotate_vec_y_mtx(actor->cdir_y, F5_PTR(void, actor->surface_mtx), &vec, &vec);
         g_game_state.player_actor->cdir_y = (actor_atan2_xz(0, 0, vec.vx, vec.vz) + ANGLE_22_5) & ANGLE_270;
         em_util_reset_local_rot_mtx(actor);
         actor->anim_cmd.w = LICKER_ANIM_CMD_DROP_FALL;
@@ -681,7 +681,7 @@ void licker_state_scripted_drop(LickerDropActor *actor, s32 anim_bank, s32 anim_
         actor->anim_cmd.b.b1 = 0;
         actor->spd_y += LICKER_GRAVITY_DROP;
         actor->pos_y += actor->spd_y;
-        skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_FAST);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_FAST);
         if (actor->pos_y + actor->spd_y + LICKER_GRAVITY_DROP >= 0) {
             actor->posture_mode = 3;
             licker_set_floor_hitboxes(actor);
@@ -728,7 +728,7 @@ void licker_state_glass_ambush(LickerDropActor *actor, s32 anim_bank, s32 anim_d
         next_spd_y = actor->spd_y + LICKER_GRAVITY_DROP;
         actor->spd_y = next_spd_y;
         actor->pos_y += (s16) next_spd_y;
-        skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_FAST);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_FAST);
         if ((actor->pos_y + actor->spd_y + LICKER_GRAVITY_DROP) >= 0) {
             actor->posture_mode = 3;
             sndmgr_queue_actor_sfx(LICKER_SFX_GLASS_LAND, actor);
@@ -980,7 +980,7 @@ void licker_damage_flinch_light(LickerLightFlinchActor *actor, s32 anim_bank, s3
             camutil_rotate_vec_y(actor->target_actor->cdir_y, &actor->spd_x, &sv);
             actor->pos_x += sv.vx;
             actor->pos_z += sv.vz;
-            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
             break;
         case LICKER_FLINCH_DONE:
             if (actor->hp >= 0) {
@@ -1009,7 +1009,7 @@ void licker_damage_flinch_light(LickerLightFlinchActor *actor, s32 anim_bank, s3
             camutil_rotate_vec_y(actor->target_actor->cdir_y, &actor->spd_x, &sv);
             actor->pos_x += sv.vx;
             actor->pos_z += sv.vz;
-            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
             break;
         case LICKER_FLINCH_DONE:
             if (actor->hp >= 0) {
@@ -1068,7 +1068,7 @@ void licker_damage_fall_from_wall(LickerWallFallActor *actor, s32 anim_bank, s32
         actor->routine_3++;
     case LICKER_WALL_FALL_DESCEND:
         actor->anim_cmd = LICKER_ANIM_CMD_AIR_FALL;
-        skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
         if (actor->pos_y >= 0) {
             actor->wall_attach_flg = 0;
             licker_set_floor_hitboxes(actor);
@@ -1094,7 +1094,7 @@ void licker_damage_fall_from_wall(LickerWallFallActor *actor, s32 anim_bank, s32
     case LICKER_WALL_FALL_LAND_ANIM:
     case LICKER_WALL_FALL_RECOVER_ANIM:
     do_anim:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         break;
     case LICKER_WALL_FALL_DONE:
         actor->posture_mode = 3;
@@ -1132,7 +1132,7 @@ void licker_damage_knockdown_front(LickerKnockdownActor *actor, s32 anim_bank, s
         actor->routine_3 = 1;
         actor->licker_flags |= LICKER_FLAG_AIR;
     case LICKER_KDF_FALL_SLIDE:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         if (actor->shadow_ofs_y >= LICKER_KDF_SHADOW_MIN) {
             actor->shadow_ofs_y -= LICKER_KDF_SHADOW_DOWN_STEP;
         }
@@ -1157,8 +1157,8 @@ void licker_damage_knockdown_front(LickerKnockdownActor *actor, s32 anim_bank, s
         if (actor->shadow_ofs_y < LICKER_KDF_SHADOW_REST) {
             actor->shadow_ofs_y += LICKER_KDF_SHADOW_UP_STEP;
         }
-        actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), 0);
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER) != 0) {
             actor->shadow_ofs_y = LICKER_KDF_SHADOW_REST;
             actor->posture_mode = 3;
             actor->invuln_flags &= ~LICKER_INVULN_LOCK_BIT;
@@ -1191,7 +1191,7 @@ void licker_damage_knockdown_back(LickerKnockdownActor *actor, s32 anim_bank, s3
         actor->routine_3 = 1U;
         actor->licker_flags |= LICKER_FLAG_AIR;
     case LICKER_KDB_FALL_SLIDE:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
         actor->phase_timer += 1;
         if (actor->phase_timer == 4) {
             slide_vel_ptr = &actor->vel;
@@ -1213,7 +1213,7 @@ void licker_damage_knockdown_back(LickerKnockdownActor *actor, s32 anim_bank, s3
         actor->routine_3 = 3U;
         actor->licker_flags |= LICKER_FLAG_AIR;
     case LICKER_KDB_GETUP:
-        if (skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_REV) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_REV) != 0) {
             actor->posture_mode = 3;
             actor->invuln_flags &= LICKER_INVULN_UNLOCK_MASK;
             licker_damage_recover_select((LickerStalkRecoverActor *)actor);
@@ -1239,14 +1239,14 @@ void licker_damage_fall_climb(LickerClimbFallActor *actor, s32 anim_bank, s32 an
         actor->phase_timer = 4;
         actor->licker_flags |= LICKER_FLAG_AIR;
     case LICKER_CLIMB_FALL_DETACH_ANIM:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         if (((LickerAnimFrameView *)actor)->anim_frame < 6) {
             actor->spd_y = 0;
         }
         break;
     case LICKER_CLIMB_FALL_PUSH_OFF:
         actor->pos_y += LICKER_WALL_FALL_Y_OFS;
-        switch (sca_get_dominant_face(actor->surface_mtx)) {
+        switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
         case LICKER_FACE_FLOOR:
         case LICKER_FACE_CEILING:
             break;
@@ -1267,7 +1267,7 @@ void licker_damage_fall_climb(LickerClimbFallActor *actor, s32 anim_bank, s32 an
         actor->routine_3++;
     case LICKER_CLIMB_FALL_DESCEND:
         actor->anim_cmd = LICKER_ANIM_CMD_AIR_FALL;
-        skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
         if (actor->pos_y >= 0) {
             actor->wall_attach_flg = 0;
             licker_set_floor_hitboxes(actor);
@@ -1291,7 +1291,7 @@ void licker_damage_fall_climb(LickerClimbFallActor *actor, s32 anim_bank, s32 an
     case LICKER_CLIMB_FALL_LAND_ANIM:
     case LICKER_CLIMB_FALL_RECOVER_ANIM:
     do_anim:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         break;
     case LICKER_CLIMB_FALL_DONE:
         actor->posture_mode = 3;
@@ -1333,7 +1333,7 @@ void licker_damage_flinch_heavy(LickerHeavyFlinchActor *actor, s32 anim_bank, s3
             camutil_rotate_vec_y(actor->target_actor->cdir_y, &actor->spd_x, &sv);
             actor->pos_x += sv.vx;
             actor->pos_z += sv.vz;
-            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
             break;
         case LICKER_FLINCH_DONE:
             if (actor->hp >= 0) {
@@ -1362,7 +1362,7 @@ void licker_damage_flinch_heavy(LickerHeavyFlinchActor *actor, s32 anim_bank, s3
             camutil_rotate_vec_y(actor->target_actor->cdir_y, &actor->spd_x, &sv);
             actor->pos_x += sv.vx;
             actor->pos_z += sv.vz;
-            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+            actor->routine.b.b3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
             break;
         case LICKER_FLINCH_DONE:
             if (actor->hp >= 0) {
@@ -1391,7 +1391,7 @@ void licker_damage_fall_ceiling(LickerCeilingFallActor *actor, s32 anim_bank, s3
         actor->pos_y += LICKER_CEIL_FALL_Y_OFS;
         actor->routine_3++;
     case LICKER_CEIL_FALL_DESCEND:
-        skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         actor->anim_cmd.b.b1 = 0;
         if (actor->pos_y < actor->ceiling_floor_y) {
             break;
@@ -1402,7 +1402,7 @@ void licker_damage_fall_ceiling(LickerCeilingFallActor *actor, s32 anim_bank, s3
         actor->be_flg &= ~BE_FLAG_DAMAGEABLE;
         actor->routine_3++;
     case LICKER_CEIL_FALL_LAND_ANIM:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, LICKER_ANIM_STEP_QUARTER);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), LICKER_ANIM_STEP_QUARTER);
         break;
     case LICKER_CEIL_FALL_CHECK_HP:
         if (actor->hp < 0) {
@@ -1415,7 +1415,7 @@ void licker_damage_fall_ceiling(LickerCeilingFallActor *actor, s32 anim_bank, s3
         actor->anim_cmd.w = LICKER_ANIM_CMD_RECOVER;
         actor->routine_3++;
     case LICKER_CEIL_FALL_RECOVER_ANIM:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, anim_bank, anim_data, FX_ONE);
+        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), FX_ONE);
         break;
     case LICKER_CEIL_FALL_DONE:
         actor->posture_mode = 3;
@@ -1470,7 +1470,7 @@ void licker_die_dispatch(LickerDieActor *actor, s32 anim_bank, s32 anim_data) {
         actor->last_weapon_id = weapon_id;
         actor->routine_1 = BYTE_MASK_U;
         actor->target_actor = (s32 *)g_player_actor;
-        actor_set_defeated_flag();
+        actor_set_defeated_flag(actor);
         licker_disable_part_hitboxes(actor);
         licker_select_death_reaction((LickerDamageSelectActor *)actor);
     }
@@ -1626,7 +1626,7 @@ void licker_spawn_esp_world(LickerEspActor *actor, s32 esp_id, s32 esp_sub, s32 
     LickerModelPart *part;
 
     part = &actor->parts[part_idx];
-    gte_apply_matrix_sv_asm(part->world_mtx, local_ofs, &sv);
+    gte_apply_matrix_sv_asm(part->world_mtx, F5_PTR(void, local_ofs), &sv);
     sv.vx += part->world_x;
     sv.vy += part->world_y;
     sv.vz += part->world_z;

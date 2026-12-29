@@ -293,23 +293,23 @@ extern void scd_load_thread_entry(void *, s32);
 extern void mdlutil_fixup_model_ptrs(void *);
 extern void camutil_set_lookat_matrix(void *, void *);
 extern u8 *t64rq_load_texture_set(void *, void *, void *, u16, void *);
-extern void t64rq_validate_mesh_tex_ids(void *, u16);
+extern s32 t64rq_validate_mesh_tex_ids(void *, u16);
 extern void gfx_cam_flush_state(void);
-extern void gfx_cam_emit_setup_dl(s32);
+extern void *gfx_cam_emit_setup_dl(void *);
 extern void font_draw_encoded_str(s32, s32, void *, s32);
 extern void sndmgr_load_door_edh_bank(void);
-extern s32 fade_start_channel();
-extern s32 fade_set_channel_rect();
-extern s32 fade_is_channel_done();
+extern void fade_start_channel(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, void *);
+extern u32 fade_is_channel_done(s32);
 extern void task_exit(void);
 extern void task_sleep(s32);
-extern f32 sndmgr_queue_sfx_3d();
-extern s32 t64rq_unregister_tex_range();
-extern void sprintf(char *, void *, s32, s32, s32, s32, s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, void *);
+extern void t64rq_unregister_tex_range(void *, void *, const void *);
+extern s32 sprintf(char *, const void *, ...);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
 extern void gte_comp_matrix_asm(s32, void *, void *);
-extern void msg_printf_small(s32, s32, s32, s32, char *);
+extern s32 msg_printf_small(s32, s32, s32, s32, void *, ...);
 extern void t64rq_enqueue_static_model(void *);
 extern f32 sqrtf(f32);
 void doortrans_init_scene(void);
@@ -414,7 +414,7 @@ void doortrans_run_frame_loop(void) {
                 doortrans_step_script_threads();
             }
         }
-        gfx_cam_emit_setup_dl(0);
+        gfx_cam_emit_setup_dl(NULL);
         {
             Gfx *_g = g_game_state_hi.gdl++;
             _g->w0 = GBI_SETOTHERMODE_H_DOOR_A;
@@ -474,7 +474,7 @@ void doortrans_cleanup_and_exit(void) {
         task_sleep(1);
     } while (1);
     fade_start_channel(DOOR_FADE_SPEED, 0, 7, 1);
-    fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, 0);
+    fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, NULL);
     if (((DoorSceneSpawnView *)g_doortrans_scene_ctx)->sfx_pending_flag != 0) {
         sndmgr_queue_sfx_3d(DOOR_SFX_CLOSE, &g_player_pos);
     }

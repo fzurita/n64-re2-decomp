@@ -447,7 +447,7 @@ extern s32 k_tag_tim;
 extern s32 gte_apply_matrix_sv_asm(void *, void *, void *);
 extern s32 gte_sqrt_u32(s32);
 extern void guMtxIdent(void *);
-extern void rom_archive_load_entry(u16, PrimRomTexHdr *, s32, void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern u16 camutil_bswap16(s32);
 s32 prim_draw_sprt8(s32 gdl, PrimSprt8 *spr);
 Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h);

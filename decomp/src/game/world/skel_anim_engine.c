@@ -592,16 +592,16 @@ extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mul_matrix0_asm(void *, MATRIX *, MATRIX *);
 extern void gte_mul_matrix2_asm(void *, void *);
 extern void gte_comp_matrix_asm(void *, void *, void *);
-extern s32 geom2d_point_in_quad(void *, s32);
+extern s32 geom2d_point_in_quad(void *, void *);
 extern void gte_mtx_to_n64_mtx(MATRIX *, void *);
-extern void mirror_displace_mesh_normals(s32, SkelDrawBone *);
-extern void t64rq_enqueue_skinned_part(SkelDrawBone *, s32, s32);
+extern void mirror_displace_mesh_normals(void *, SkelDrawBone *);
+extern void t64rq_enqueue_skinned_part(SkelDrawBone *, void *, void *);
 extern u8 actor_rand_u8(void);
-extern void esp_spawn_basic(u32, s32, MATRIX *, s32);
+extern s32 esp_spawn_basic(u32, s16, MATRIX *, s32 *);
 extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
 extern s32 sca_check_actor_collision(s32 *, s32, s32, s32);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
-extern void gte_mtx_orthonormalize_y_alt();
+extern void gte_mtx_orthonormalize_y_alt(s16 *, s16 *);
 extern void gte_mtx_normalize_xz(void *, void *);
 void skelanim_update_draw_bone(s32 actor, SkelDrawBone *bone, s32 flags, SkelBoneMtx *world_mtx);
 void skelanim_update_culled_bone(s32 actor, SkelCulledBone *bone, s32 flags, s32 world_mtx);
@@ -638,7 +638,7 @@ void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 fla
     }
     camutil_calc_actor_lights(actor->actor_work_buf, part->world_tx);
     cnt = actor->part_count;
-    if (geom2d_point_in_quad(root_pos, ((SkelGameStateRender *)g_game_state)->room_light_ptr) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
+    if (geom2d_point_in_quad(root_pos, F5_PTR(void, ((SkelGameStateRender *)g_game_state)->room_light_ptr)) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
         do {
             if (part->be_flg & SKEL_BONE_FLAG_ACTIVE) {
                 skelanim_update_draw_bone(actor, part, part->be_flg, part->world_mtx_38);
@@ -746,20 +746,20 @@ void skelanim_update_draw_bone(s32 actor, SkelDrawBone *bone, s32 flags, SkelBon
         gte_mul_matrix0_asm(&loc.s.mat.m, &world_mtx->m, &loc.s.mat.m);
         loc.t4.trans = world_mtx->t4.trans;
     }
-    if (geom2d_point_in_quad(bone->world_trans_buf, ((SkelGameStateDrawBone *)g_game_state)->room_light_ptr) == 0) {
+    if (geom2d_point_in_quad(bone->world_trans_buf, F5_PTR(void, ((SkelGameStateDrawBone *)g_game_state)->room_light_ptr)) == 0) {
         flags |= SKEL_BONE_FLAG_CULLED;
     }
     if (!(flags & SKEL_BONE_FLAG_CULLED)) {
         if (!(flags & SKEL_BONE_FLAG_FX_ACTIVE_MASK)) {
             gte_mtx_to_n64_mtx(&loc.s.mat.m, bone->light_mtx_buf);
-            t64rq_enqueue_skinned_part(bone, actor + SKEL_ACTOR_LIGHT_OFS, actor);
+            t64rq_enqueue_skinned_part(bone, F5_PTR(void, actor + SKEL_ACTOR_LIGHT_OFS), F5_PTR(void, actor));
             return;
         }
         if (flags & SKEL_BONE_FLAG_FLYING) {
-            mirror_displace_mesh_normals(actor + SKEL_ACTOR_LIGHT_OFS, bone);
+            mirror_displace_mesh_normals(F5_PTR(void, actor + SKEL_ACTOR_LIGHT_OFS), bone);
         }
         gte_mtx_to_n64_mtx(&loc.s.mat.m, bone->light_mtx_buf);
-        t64rq_enqueue_skinned_part(bone, actor + SKEL_ACTOR_LIGHT_OFS, actor);
+        t64rq_enqueue_skinned_part(bone, F5_PTR(void, actor + SKEL_ACTOR_LIGHT_OFS), F5_PTR(void, actor));
     }
     if (flags & SKEL_BONE_FLAG_FLYING) {
         skelanim_step_flying_part(bone);
@@ -1114,7 +1114,7 @@ void skelanim_step_detached_limb(SkelDetachedLimb *limb, MATRIX *world_mtx) {
             limb->vy = (s16)(limb->vy * -1) >> 2;
             limb->vx >>= 2;
             limb->vz >>= 2;
-            esp_spawn_basic((((*gptr >> 19) & SKEL_LIMB_BLOOD_SHIFT_MASK) << 16) | SKEL_LIMB_ESP_BLOOD_SCALE, actor_rand_u8() * 16, &limb->mat, 0);
+            esp_spawn_basic((((*gptr >> 19) & SKEL_LIMB_BLOOD_SHIFT_MASK) << 16) | SKEL_LIMB_ESP_BLOOD_SCALE, actor_rand_u8() * 16, &limb->mat, NULL);
             if (limb->flags & SKEL_BONE_FLAG_DETACH_COUNTDOWN) {
                 limb->flags |= SKEL_BONE_FLAG_WORLD_SCALE;
                 limb->vel_x = SKEL_LIMB_SLIDE_VEL;

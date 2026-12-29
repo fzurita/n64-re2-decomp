@@ -574,31 +574,31 @@ extern SuperTyrantSwipeOfsVec k_super_tyrant_claw_swipe_ofs;
 extern void camutil_extract_euler_angles(void *, void *, void *, SVECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
-extern void gte_comp_matrix_asm();
+extern void gte_comp_matrix_asm(void *, void *, void *);
 extern s32 pl_apply_damage(s32, s32);
 extern void morph_anim_eval_part_and_bones(void *, void *);
-extern void actor_turn_toward_yaw();
-extern s32 esp_spawn_ext();
+extern void actor_turn_toward_yaw(void *, s32, s32);
+extern s32 esp_spawn_ext(u32, u32, void *, void *);
 extern void actor_trigger_anim_sfx(SuperTyrantUpdateWork *);
 extern void col_resolve_actor_all(SuperTyrantUpdateWork *);
 extern void col_check_actor_bg(SuperTyrantUpdateWork *, s32);
-extern void blk_path_update_enemy_route(SuperTyrantUpdateWork *, void *, s32, s32);
+extern s32 blk_path_update_enemy_route(SuperTyrantUpdateWork *, void *, s32, s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern void super_tyrant_player_grab_update(void);
-extern s32 em_util_reset_anim_on_state();
-extern void em_util_move_toward_xz(void *, SuperTyrantSwipeTargetPos *, s32);
+extern void super_tyrant_player_grab_update(void *);
+extern void em_util_reset_anim_on_state(void *, s32);
+extern s32 em_util_move_toward_xz(void *, SuperTyrantSwipeTargetPos *, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, SuperTyrantSwipeWork *);
 extern u32 actor_rand_u8(void);
 extern void camutil_rotate_vec_y(s32, void *, void *);
-extern s32 gte_rot_matrix_yxz(void *, void *);
+extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-extern void esp_spawn_basic(u32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern u8 actor_same_facing_hemi(void *, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 em_util_step_anim_move_xz(void *, s32, s32, s32);
 void super_tyrant_set_part_tint(void *actor, s32 part_idx, s32 tint_r, s32 tint_g, s32 tint_b);
@@ -683,7 +683,11 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
         p->world_x += step_vel.vx;
         p->world_y += d->vert_vel;
         p->world_z += step_vel.vz;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+        ((s32 (*)(void *, void *))gte_rot_matrix_yxz)(&p->rot_x, p->world_mtx);
+#else
         gte_rot_matrix_yxz(&p->rot_x, p->world_mtx);
+#endif
         d->horiz_vel += d->horiz_accel;
     }
 }
@@ -1079,7 +1083,7 @@ void super_tyrant_spawn_body_flames(void *actor) {
         esp_spawn_ext(
             k_super_tyrant_body_flame_tbl[i].esp_param | STYR_ESP_BODY_FLAME_BASE,
             (work->rot_y << 16) | (i + STYR_BODY_FLAME_SLOT_BASE),
-            (s32)base[k_super_tyrant_body_flame_tbl[i].part_idx].world_mtx,
+            base[k_super_tyrant_body_flame_tbl[i].part_idx].world_mtx,
             &k_super_tyrant_body_flame_tbl[i]
         );
     }
@@ -1260,7 +1264,7 @@ void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank
     ((SuperTyrantInitGameState *)g_game_state)->pl_grab_cb = (void *)super_tyrant_player_grab_update;
     work->routine_word = STYR_RTN_INTRO;
     work->anim_state = 0;
-    skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, FX_ONE);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
     work->floor_id = 5;
     work->ai_var_2 = 0;
     work->ai_var_1 = 0;
@@ -1314,7 +1318,7 @@ void super_tyrant_idle_exec(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
     SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
     if (work->routine.b.step == 0) {
         work->anim_state = STYR_ANIM_IDLE_POSE;
-        skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, FX_ONE);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
     }
 }
 

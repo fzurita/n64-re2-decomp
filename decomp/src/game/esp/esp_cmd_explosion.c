@@ -116,7 +116,7 @@ extern void *g_esp_cur_slot;
 
 extern u32 actor_rand_u8(void);
 extern u32 esp_spawn_deferred(u32, s16, void *, void *);
-extern void wpn_check_box_hit_enemies(void *, s16, void *, u32);
+extern void *wpn_check_box_hit_enemies(void *, s32, void *, u32);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 
 void esp_cmd_grenade_explosion(void) {

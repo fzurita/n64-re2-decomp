@@ -71,8 +71,8 @@ extern VLCtab k_mpeg_vlc_dc_lum_tab1[];
 extern VLCtab k_mpeg_vlc_dc_chrom_tab0[];
 extern VLCtab k_mpeg_vlc_dc_chrom_tab1[];
 
-extern s32 mpeg_get_bits1();
-extern s32 mpeg_get_bits();
+extern s32 mpeg_get_bits1(void);
+extern s32 mpeg_get_bits(s32);
 extern s32 mpeg_show_bits(s32);
 extern void mpeg_flush_buffer(s32);
 s32 mpeg_get_i_macroblock_type(void);

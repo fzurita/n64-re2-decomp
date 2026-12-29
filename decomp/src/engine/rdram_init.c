@@ -43,8 +43,8 @@ extern void boot_init_fpu_asm(void);
 extern void n64_sched_init_and_start(void);
 extern void romdma_start_manager_thread(void);
 extern void arena_reset_cursor(void);
-extern s32 osCreateThread();
-extern s32 osStartThread();
+extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
+extern void osStartThread(void *);
 
 void rdram_init_thread_entry(void) {
     u32 sz;
@@ -92,6 +92,6 @@ s32 rdram_consume_thread_token(void) {
 }
 
 void rdram_start_init_thread(void) {
-    osCreateThread(&g_rdram_init_thread, RDRAM_INIT_THREAD_ID, &rdram_init_thread_entry, 0, &g_rdram_init_thread_stack, 0);
+    osCreateThread(&g_rdram_init_thread, RDRAM_INIT_THREAD_ID, (void (*)(void *))&rdram_init_thread_entry, NULL, &g_rdram_init_thread_stack, 0);
     osStartThread(&g_rdram_init_thread);
 }

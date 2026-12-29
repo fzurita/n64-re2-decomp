@@ -210,10 +210,10 @@ extern u8 esp_spawn_basic(s32, s32, void *, SVECTOR *);
 extern void wpn_reset_hit_seq(PartnerFireShotWork *, WeaponHitConeParams *);
 extern s32 wpn_check_hit_enemies(PartnerFireShotWork *, u32, WeaponHitConeParams *);
 extern void wpn_update_aim_elevation(PartnerFireShotWork *, s32, s32);
-extern s32 actor_calc_turn_step_xz();
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void wpn_spawn_water_splash_ring(void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void partner_gun_dispatch_state(PartnerDrawWork *partner, s32 anim_data, s32 skel_data) {
     k_partner_gun_state_table[partner->u06.b.sub_mode]();
@@ -238,7 +238,7 @@ void partner_gun_draw_weapon(PartnerDrawWork *partner, s32 anim_data, s32 skel_d
         if (partner->target_actor != partner) {
             actor_turn_toward_xz(partner, partner->target_actor->pos_x, partner->target_actor->pos_z, PARTNER_TURN_SPEED);
         }
-        partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL);
+        partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
         break;
     case PARTNER_DRAW_DONE:
         partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;
@@ -299,7 +299,7 @@ void partner_gun_hold_aim_wait(PartnerHoldAimWork *partner, s32 anim_data, s32 s
         partner->hold_timer = PARTNER_HOLD_AIM_FRAMES;
         partner->anim_state = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
     }
-    skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
     if (--partner->hold_timer == 0) {
         partner->u06.sub_state_word = PARTNER_SUB_STATE_HOLSTER;
     }
@@ -341,7 +341,7 @@ void partner_gun_fire_shot(PartnerFireShotWork *partner, s32 anim_data, s32 skel
     if (res != 0 && res != INVALID_IDX_U8) {
         partner->ai_flags |= PARTNER_AI_FLAG_CAN_FIRE;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL) != 0) {
+    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
         partner->sub_state.s = PARTNER_SUB_STATE_AIM_READY;
     }
 }
@@ -355,7 +355,7 @@ void partner_gun_holster_weapon(PartnerHolsterWork *partner, s32 anim_data, s32 
         partner->state.b.sub_step = 1U;
         partner->anim_state = PARTNER_ANIM_HOLSTER_GUN;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_HOLSTER) != 0) {
+    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_HOLSTER) != 0) {
         partner->state.word = RE2_RTN_MOVE_0;
         partner->holster_cooldown = PARTNER_HOLSTER_COOLDOWN;
         partner->combat_flags &= PARTNER_COMBAT_FLAG_CLEAR_MASK;
@@ -371,7 +371,7 @@ void partner_gun_recoil_recover(PartnerHoldAimWork *partner, s32 anim_data, s32 
         partner->u06.b.sub_step = 1U;
         partner->anim_state = PARTNER_ANIM_RECOIL_RECOVER;
     }
-    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, PARTNER_ANIM_STEP_NORMAL) != 0) {
+    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
         partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;
     }
 }

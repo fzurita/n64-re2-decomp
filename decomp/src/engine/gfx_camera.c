@@ -102,9 +102,9 @@ extern GfxCamGameState g_game_state;
 extern u8 g_gfx_camera_state[];
 
 extern f32 fmath_atan2f(f32, f32);
-extern f32 guMtxIdent();
+extern void guMtxIdent(void *);
 extern void guPerspective(void *, void *, f32, f32, f32, f32, f32);
-extern s32 t64rq_flush_display_lists();
+extern void t64rq_flush_display_lists(void);
 extern void t64rq_begin_frame_queues(void);
 void gfx_cam_update_viewport(void);
 

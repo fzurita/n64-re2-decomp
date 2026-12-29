@@ -207,13 +207,13 @@ extern s32 aot_get_water_height_at(s32, s32);
 extern void spider_update_blood_pool(SpiderWork *);
 extern void spider_update_spark_fx(SpiderWork *);
 extern s32 actor_rand_u8(void);
-extern s32 shadow_alloc_slot();
-extern s32 em_util_find_active_by_type();
-extern s32 sca_check_actor_collision();
-extern s32 skelanim_step_euler_keyframe();
-extern s32 spider_find_adjacent_wall();
-extern s32 spider_select_target();
-extern s32 spider_set_height_aim_flags();
+extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
+extern s32 em_util_find_active_by_type(void *, void *, s32, s32);
+extern s16 sca_check_actor_collision(void *, s32, s32, u32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
+extern s32 spider_find_adjacent_wall(void *);
+extern s32 *spider_select_target(void *);
+extern void spider_set_height_aim_flags(void *);
 
 void spider_update(SpiderWork *actor) {
     if (!(((SpiderGameStatus *)g_game_state)->status_flags & SPIDER_GAME_FLAG_EVENT_PAUSE)) {
@@ -270,7 +270,7 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
         } while (i < SPIDER_AI_CLEAR_WORDS_U);
     }
     actor->anim_ctrl = SPIDER_ANIM_IDLE_CTRL;
-    skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, SPIDER_ANIM_STEP_INIT);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_INIT);
     actor->aim_flag_a = 0;
     actor->aim_flag_b = 8;
     p = &actor->leg_parts->leg_part;
@@ -333,7 +333,7 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
 void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts_ptr) {
     SpiderAiState *p = &actor->ai.state;
 
-    spider_select_target();
+    spider_select_target(actor);
     k_spider_surface_mode_tbl[actor->ai.state.surface_mode](actor, anim_data_ptr, parts_ptr);
     spider_set_height_aim_flags(actor);
     if (actor->ai.state.timer != 0) {
@@ -368,7 +368,7 @@ void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_
         actor->idle_timer = (u16)(((actor_rand_u8() & BYTE_MASK) + SPIDER_IDLE_TIMER_BIAS) & BIT_MASK_5);
         
     case SPIDER_IDLE_WAIT:
-        skelanim_step_euler_keyframe(actor, anim_data_ptr, parts_ptr, SPIDER_ANIM_STEP_IDLE);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_IDLE);
         next_timer = actor->idle_timer - 1;
         actor->idle_timer = next_timer;
         if ((s16) next_timer == -1) {

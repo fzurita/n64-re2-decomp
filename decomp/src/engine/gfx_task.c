@@ -373,17 +373,17 @@ extern void rom_archive_init(void);
 extern void n64_sched_apply_vi_features(void);
 extern void osViBlack(s32);
 extern void arena_set_align_mode(s32);
-extern s32 arena_malloc_wrap(s32);
+extern void *arena_malloc_wrap(s32);
 extern void t64rq_init_bucket_pool(void);
-extern s32 arena_alloc_intsafe(s32);
+extern void *arena_alloc_intsafe(s32);
 extern s32 pad_ring_init_all(s32);
-extern s32 arena_alloc_top_down(s32);
+extern void *arena_alloc_top_down(s32);
 extern void guS2DInitBg(BgSpriteObj *);
 extern void n64_sched_vi_configure_mode(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void gfx_cam_update_viewport(void);
-extern s32 main_queue_bg_image();
-extern s32 main_request_bg_zbuf_clear();
-extern s32 n64_sched_set_prof_limit();
+extern void main_queue_bg_image(s32);
+extern void main_request_bg_zbuf_clear(void);
+extern void n64_sched_set_prof_limit(s32);
 extern void main_queue_video_mode(s32);
 extern void sipak_send_request_msg(void *);
 void gfx_set_video_mode(s32 mode_idx);
@@ -1033,7 +1033,7 @@ void gfx_task_system_init(GfxOsTask *main_3d_task, Overlay2dTaskInit *overlay_2d
     }
 
     arena_set_align_mode(3);
-    tmp = arena_malloc_wrap(GFX_RSP_FIFO_INIT_SIZE);
+    tmp = F5_PTR_ADDR(arena_malloc_wrap(GFX_RSP_FIFO_INIT_SIZE));
     g_gfx_rsp_fifo_base = tmp;
     g_gfx_rsp_fifo_end = tmp + GFX_RSP_FIFO_INIT_SIZE;
     arena_set_align_mode(1);
@@ -1042,10 +1042,10 @@ void gfx_task_system_init(GfxOsTask *main_3d_task, Overlay2dTaskInit *overlay_2d
     gfx_init_bg_zbuf_ostask(bg_zbuf_task);
     gfx_init_bg_color_ostask(bg_color_task);
     t64rq_init_bucket_pool();
-    g_pad_ring_mgr = pad_ring_init_all(arena_alloc_intsafe(1));
+    g_pad_ring_mgr = pad_ring_init_all(F5_PTR_ADDR(arena_alloc_intsafe(1)));
     arena_set_align_mode(3);
-    g_arena_room_scratch_buf = arena_alloc_top_down(GFX_ARENA_ROOM_SCRATCH_SIZE);
-    g_arena_asset_work_buf = arena_alloc_top_down(GFX_ARENA_ASSET_WORK_SIZE);
+    g_arena_room_scratch_buf = F5_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ROOM_SCRATCH_SIZE));
+    g_arena_asset_work_buf = F5_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ASSET_WORK_SIZE));
     arena_set_align_mode(1);
 }
 

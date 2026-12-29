@@ -933,18 +933,18 @@ extern s32 g_omodel_queue_count;
 extern s32 g_omodel_queue_entries;
 
 extern s32 gte_sqrt_u32(s32);
-extern void gte_mtx_mul_inplace(s32, MATRIX *);
+extern MATRIX *gte_mtx_mul_inplace(void *, MATRIX *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
-extern void memcpy(s32, void *, s32);
-extern s32 em_mgr_alloc_mesh_vtx_buf(void *, s32);
+extern void *memcpy(void *, const void *, u32);
+extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
 extern s32 sca_check_object_collision(OmodelUpdateObj *, s32, s32);
 extern void gte_mtx_to_n64_mtx(void *, void *);
 extern void gte_mul_matrix0_asm(void *, void *, void *);
 extern void gte_comp_matrix_asm(s32, void *, void *);
 extern void mirror_displace_mesh_normals(void *, void *);
 extern void camutil_calc_actor_lights(void *, void *);
-extern s32 geom2d_point_in_quad(void *, s32);
-extern void t64rq_enqueue_skinned_part(void *, void *, s32);
+extern s32 geom2d_point_in_quad(void *, void *);
+extern void t64rq_enqueue_skinned_part(void *, void *, void *);
 extern void t64rq_bind_primary_tex_variant(void *, void *, s32);
 extern void camutil_extract_euler_angles(s32 *, void *, void *, Vec3s *);
 extern u8 g_game_state[];
@@ -1164,7 +1164,7 @@ void col_update_actor_cylinders(OmodelCylinderOwner *actor, VECTOR *base_pos) {
         sv.vy = y;
         gte_rot_matrix_yxz(&sv, &mat);
         if (actor->flags & COL_FLAG_HAS_PARENT_MTX) {
-            gte_mtx_mul_inplace(actor->parent_mtx, &mat);
+            gte_mtx_mul_inplace(F5_PTR(void, actor->parent_mtx), &mat);
         }
         sv.vx = p->local_x;
         sv.vy = p->local_y;
@@ -2196,7 +2196,7 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
 
     if (e->model_hdr != NULL) {
         e->part_mesh_ptr = e->model_hdr->mesh_hdr;
-        ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr = em_mgr_alloc_mesh_vtx_buf(e->part_work, ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr);
+        ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr = F5_PTR_ADDR(em_mgr_alloc_mesh_vtx_buf(e->part_work, F5_PTR(void, ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr)));
     } else {
         e->part_mesh_ptr = NULL;
     }
@@ -2231,7 +2231,7 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
 
         sub->active_prim = s0;
         if (e->vtx_buf != 0) {
-            memcpy(e->vtx_buf, s0->verts, s0->vtx_count * 16);
+            memcpy(F5_PTR(void, e->vtx_buf), s0->verts, s0->vtx_count * 16);
         }
         i = s0->vtx_count;
         vp = s0->verts;
@@ -2245,11 +2245,11 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
     }
 }
 
-void omodel_pre_anim_noop(void) {
+void omodel_pre_anim_noop(s32 idx, void *entry) {
 
 }
 
-void omodel_post_anim_noop(void) {
+void omodel_post_anim_noop(s32 idx, void *entry) {
 
 }
 
@@ -2570,7 +2570,7 @@ void omodel_render_all(void) {
                 if ((u32)(stage_room - ROOM_CUT_SKIP_BASE_40A0) >= 3U) {
                     if ((stage_room & ROOM_CUT_MASK_ROOM) == ROOM_CUT_FORCE_4080 || stage_room == ROOM_CUT_FORCE_4052 || stage_room == ROOM_CUT_FORCE_4000 ||
                         stage_room == ROOM_CUT_FORCE_400A || stage_room == ROOM_CUT_FORCE_4091 || stage_room == ROOM_CUT_FORCE_40AC ||
-                        geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW)) {
+                        geom2d_point_in_quad(&obj->world_pos_x, F5_PTR(void, g_game_state_hi.cam_clip_quad)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW)) {
                         draw = 1;
                     }
                 }
@@ -2578,14 +2578,14 @@ void omodel_render_all(void) {
                     sub = &obj->part;
                     gte_mtx_to_n64_mtx(obj->world_mtx, &obj->part.n64_mtx);
                     obj->part.part_flags |= 8;
-                    t64rq_enqueue_skinned_part(sub, obj->part_work, 0);
+                    t64rq_enqueue_skinned_part(sub, obj->part_work, NULL);
                     obj->part.part_flags &= ~8;
                 }
             }
             g_t64rq_cur_draw_flags &= ~2;
         } else {
             if (obj->model_hdr != 0 &&
-                (geom2d_point_in_quad(&obj->world_pos_x, g_game_state_hi.cam_clip_quad) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW))) {
+                (geom2d_point_in_quad(&obj->world_pos_x, F5_PTR(void, g_game_state_hi.cam_clip_quad)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW))) {
                 sub = &obj->part;
                 if (stage_room == ROOM_CUT_FLICKER_5076 && i >= 4U && i < 7U) {
                     u32 tex_variant = 3;
@@ -2606,7 +2606,7 @@ void omodel_render_all(void) {
                     }
                 }
                 gte_mtx_to_n64_mtx(obj->world_mtx, &sub->n64_mtx);
-                t64rq_enqueue_skinned_part(sub, obj->part_work, 0);
+                t64rq_enqueue_skinned_part(sub, obj->part_work, NULL);
                 g_t64rq_cur_draw_flags &= ~T64RQ_DRAW_FLAG_CLR_MASK;
             }
         }

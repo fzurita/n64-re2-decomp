@@ -211,14 +211,14 @@ extern void gte_set_trans_matrix(EspMatrix *);
 extern void prim_reset_rdp_cache(void);
 extern s32 prim_draw_ft4_batch_sorted(s32, void *, void *);
 extern u8 mirror_is_point_visible(void *, s32, Vec3i *);
-extern s32 geom2d_point_in_quad(Vec3i *, s32);
-extern void gte_calc_cam_dist(s32 *);
+extern s32 geom2d_point_in_quad(Vec3i *, void *);
+extern s32 gte_calc_cam_dist(s32 *);
 extern s16 gte_read_screen_z(void);
 extern void gte_rot_trans_pers(void *);
 extern void gte_read_sxy_packed(void *);
 extern void gte_rot_trans_pers3(SVECTOR *, SVECTOR *, SVECTOR *);
 extern void gte_read_sxy3_packed(void *, void *, void *);
-extern s32 prim_draw_poly_ft4_quad(s32, void *, s32);
+extern void *prim_draw_poly_ft4_quad(void *, void *, u8);
 s32 esprnd_build_all_effects(void);
 u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx);
 void esprnd_emit_oriented_quads(EspOrientedWork *work, s32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx);
@@ -281,7 +281,7 @@ loop:
         if (flags != 0) {
             EspSpriteFrameInfo *info = &p->frame_info_tbl[p->cur_frame_idx];
             s32 cnt = info->quad_count;
-            if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, cull_quad_ptr) != 0) {
+            if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, F5_PTR(void, cull_quad_ptr)) != 0) {
                 if (cnt != 0) {
                     mode = ESP_PRIM_MODE_OPAQUE;
                     if (flags & ESP_SLOT_FLAG_SEMITRANS) {
@@ -594,7 +594,7 @@ loop:
         pp->tex = &g_esprnd_tex_descriptors[work->tex_id];
         ((s16 *)&pp->uv3)[1] = 1;
         ((u8 *)&pp->tag)[3] = clut.b[1];
-        ((EspOrientedGameState *)g_game_state)->ot_gfx_ptr = prim_draw_poly_ft4_quad(((EspOrientedGameState *)g_game_state)->ot_gfx_ptr, pp, 0);
+        ((EspOrientedGameState *)g_game_state)->ot_gfx_ptr = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((EspOrientedGameState *)g_game_state)->ot_gfx_ptr), pp, 0));
         p++;
         if (--quad_count != 0) {
             goto loop;

@@ -343,16 +343,16 @@ extern void task_sleep(s32);
 extern void n64_sched_set_audio_pause(s32);
 extern s32 statcore_get_health_grade(void);
 extern void statdraw_render_msg_box_frame(void);
-extern s32 t64rq_unregister_tex_range();
-extern void sndmgr_queue_sfx_3d(s32, s32);
+extern void t64rq_unregister_tex_range(void *, void *, const void *);
+extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void bitflag_set(void *, s32);
 extern void bitflag_clear(void *, s32);
 extern void statsub_handle_combine_item(void);
 extern void statsub_handle_check_item(void);
 extern void statdraw_init_action_submenu(s32, s32);
 extern void statdraw_render_action_submenu(u8);
-extern void msg_open_dialogue(u32, u32, s32, s32);
-extern void prim_load_image_rect();
+extern s32 msg_open_dialogue(u32, u32, s32, s32);
+extern void prim_load_image_rect(void *, void *, void *);
 extern void prim_move_image_rect(void *, void *, u32, u32);
 extern s32 bitflag_test(void *, s32);
 extern void statcore_set_inv_slot_qty(u32, u32);
@@ -389,7 +389,7 @@ void statmenu_upload_inv_icon(u32 tile_idx, void *src_buf) {
         rect.h = STAT_ICON_TILE_H;
         rect.x = (tile_idx % 3) * STAT_ICON_TILE_W;
         rect.y = (tile_idx / 3) * STAT_ICON_TILE_H;
-        prim_load_image_rect(&g_stat_ui_main_tex, &rect, src_buf, tile_idx);
+        prim_load_image_rect(&g_stat_ui_main_tex, &rect, src_buf);
     }
 }
 
@@ -714,7 +714,7 @@ s32 statmenu_update_and_draw(void) {
 }
 
 void statmenu_free_file_textures(void) {
-    t64rq_unregister_tex_range(g_arena_asset_work_buf + STAT_FILE_TEX_START_OFS, g_arena_asset_work_buf + STAT_FILE_TEX_END_OFS, 0);
+    t64rq_unregister_tex_range(F5_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_START_OFS), F5_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_END_OFS), NULL);
     g_stat_work_substate = 2;
 }
 
@@ -744,7 +744,7 @@ void statmenu_handle_top_bar(void) {
             }
         }
         if (prev != p->top_bar_idx) {
-            sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, 0);
+            sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, NULL);
         }
     }
     if (g->pad_trg & STAT_PAD_CONFIRM) {
@@ -760,21 +760,21 @@ void statmenu_handle_top_bar(void) {
             p->sub_step_b = 0;
             p->sub_step_c = 0;
             p->cursor_slot = 0;
-            sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, 0);
+            sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, NULL);
             break;
         case STATMENU_TOPBAR_EXIT:
             p->menu_mode = 0;
-            sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+            sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
             break;
         }
     }
     if (g->pad_trg & STAT_PAD_CANCEL) {
-        sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+        sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
         p->menu_mode = 0;
     }
     if (((StatMenuTopBarGameView *)g_game_state)->pad_trg & STAT_PAD_CLOSE) {
         if (((StatMenuTopBarWorkView *)g_stat_work)->can_close == 1) {
-            sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+            sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
             ((StatMenuTopBarWorkView *)g_stat_work)->menu_mode = 0;
         }
     }
@@ -833,7 +833,7 @@ void statmenu_handle_item_grid(void) {
                 if (g->pad_repeat & STAT_PAD_UP) {
                     if (m->cursor_slot == STAT_EQUIP_BOX_CURSOR_IDX) {
                         m->menu_mode = 2;
-                        sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+                        sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
                         goto case0_end;
                     } else if (m->cursor_slot >= 2U) {
                         m->cursor_slot -= 2;
@@ -842,7 +842,7 @@ void statmenu_handle_item_grid(void) {
                     }
                 }
                 if (old_c != m->cursor_slot) {
-                    sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, 0);
+                    sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, NULL);
                 }
             }
             if ((g->pad_trg & STAT_PAD_CONFIRM) && g->inv[m->cursor_slot].id != 0) {
@@ -860,16 +860,16 @@ void statmenu_handle_item_grid(void) {
                 } else {
                     statdraw_init_action_submenu(0, 0);
                 }
-                sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, 0);
+                sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, NULL);
                 m->grid_state = 3;
                 m->action_step = 0;
                 m->submenu_slide_x += STAT_SUBMENU_SLIDE_START;
             } else if (g->pad_trg & STAT_PAD_CANCEL) {
-                sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+                sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
                 m->menu_mode = 2;
             } else if (((StatMenuItemGridGameView *)g_game_state)->pad_trg & STAT_PAD_CLOSE) {
                 if (((StatMenuItemGridWorkView *)g_stat_work)->can_close == 1) {
-                    sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+                    sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
                     ((StatMenuItemGridWorkView *)g_stat_work)->menu_mode = 0;
                 }
             }
@@ -911,7 +911,7 @@ case0_end:
                     }
                 }
                 if (g->pad_repeat & STAT_PAD_VERT_MASK) {
-                    sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, 0);
+                    sndmgr_queue_sfx_3d(STAT_SFX_CURSOR_MOVE, NULL);
                 }
             }
             if (g->pad_trg & STAT_PAD_CONFIRM) {
@@ -919,11 +919,11 @@ case0_end:
                 m->use_step = 0;
                 m->action_step = m->action_cursor;
                 m->selected_slot = m->cursor_slot;
-                sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, 0);
+                sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, NULL);
             } else if (g->pad_trg & STAT_PAD_CANCEL) {
                 m->grid_state = 4;
                 m->action_step = 0;
-                sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, 0);
+                sndmgr_queue_sfx_3d(STAT_SFX_CANCEL, NULL);
             }
             statdraw_render_action_submenu(g_statmenu_action_menu_open);
             break;

@@ -713,20 +713,20 @@ extern PlLookActor *g_npc_enemy_ptr_list[];
 extern u8 g_pl_head_look_timer;
 extern u8 g_game_state[];
 
-extern s32 rom_archive_load_entry(u16, s32, s32, void *);
-extern s32 rom_load_delta_stream(u16, s32);
-extern s32 rom_load_chunk_table(u16, s32);
-extern void skin_init_torso_limb_joints(PlInitWork *, s32);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
+extern u8 *rom_load_delta_stream(u16, u8 *);
+extern u8 *rom_load_chunk_table(u16, u8 *);
+extern void *skin_init_torso_limb_joints(PlInitWork *, void *);
 extern void wpn_load_model_and_anim(PlInitWork *);
 extern void bgm_ctrl_load_weapon_se_bank(u8);
-extern void mdlutil_fixup_model_ptrs(s32);
+extern void mdlutil_fixup_model_ptrs(void *);
 extern s32 bitflag_test(void *, s32);
-extern void t64rq_unregister_tex_range(s32, s32, void *);
-extern s32 t64rq_load_texture_set(s32, void *, void *, u16, void *);
-extern void t64rq_validate_mesh_tex_ids(void *, u16);
+extern void t64rq_unregister_tex_range(void *, void *, const void *);
+extern void *t64rq_load_texture_set(void *, void *, void *, s32, void *);
+extern s32 t64rq_validate_mesh_tex_ids(void *, s32);
 extern void t64rq_bind_secondary_tex_variant(PlInitWork *, void *, s32);
-extern s32 skelanim_assign_part_buffer(PlInitWork *, s32);
-extern s32 skelanim_init_skeleton_full(PlInitWork *, s32, s32, s32);
+extern void *skelanim_assign_part_buffer(PlInitWork *, void *);
+extern void *skelanim_init_skeleton_full(PlInitWork *, void *, void *, s32);
 extern void arena_set_align_mode(s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern void ik_update_hair_chain_all(PlHairSkirtActor *);
@@ -739,20 +739,20 @@ extern void wpn_update_grenade_break_anim(PlMainWork *);
 extern void wpn_update_gatling_spin(PlMainWork *);
 extern void wpn_bowgun_update_bolts(PlMainWork *);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern void wpn_bowgun_reset_bolts(PlSetupWork *);
+extern s32 wpn_bowgun_reset_bolts(PlSetupWork *);
 extern f32 fmath_rsqrtf(f32);
 extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
 extern u8 actor_same_facing_hemi(PlConeActor *, PlConeActor *);
 extern u32 gte_sqrt_u32(s32);
 extern s32 sca_raycast_los(void *, void *, s32, s32);
-extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-extern void sca_trigger_stairs(void *, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
+extern s32 sca_trigger_stairs(void *, s32, void *);
 extern void analog_pl_steer_heading(void *, u8);
 extern void actor_apply_local_vel_xz(void *, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern u8 actor_rand_u8(void);
-extern void esp_spawn_basic(u32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 void pl_update_hair_and_skirt(PlHairSkirtActor *player);
@@ -769,34 +769,34 @@ void pl_init_model_and_state(PlInitWork *player) {
     s32 a, b, c, d;
 
     buf = g_arena_asset_work_buf + PL_ARENA_START_OFF;
-    t64rq_unregister_tex_range(buf, g_arena_asset_work_buf + PL_ARENA_END_OFF, &k_tag_pl);
+    t64rq_unregister_tex_range(F5_PTR(void, buf), F5_PTR(void, g_arena_asset_work_buf + PL_ARENA_END_OFF), &k_tag_pl);
     buf = (buf + 7) & ~7;
     arena_set_align_mode(2);
     player->anim_delta_ptr = buf;
-    buf = (rom_load_delta_stream(k_pl_anim_delta_rom_ids[player->actor_id], buf) + 7) & ~7;
+    buf = (F5_PTR_ADDR(rom_load_delta_stream(k_pl_anim_delta_rom_ids[player->actor_id], F5_PTR(u8, buf))) + 7) & ~7;
     player->anim_chunk_ptr = buf;
-    buf = (rom_load_chunk_table(k_pl_anim_chunk_rom_ids[player->actor_id], buf) + 7) & ~7;
+    buf = (F5_PTR_ADDR(rom_load_chunk_table(k_pl_anim_chunk_rom_ids[player->actor_id], F5_PTR(u8, buf))) + 7) & ~7;
     player->wpn_anim_b = 0;
     player->wpn_anim_a = 0;
     player->model_ptr_b = 0;
     player->model_ptr_a = 0;
     player->model_ptr_b = buf;
-    buf += rom_archive_load_entry(k_pl_model_rom_ids[player->actor_id], buf, 1, &k_tag_pl_tm3);
+    buf += rom_archive_load_entry(k_pl_model_rom_ids[player->actor_id], F5_PTR(void, buf), 1, &k_tag_pl_tm3);
     buf = (buf + 7) & ~7;
-    mdlutil_fixup_model_ptrs(player->model_ptr_b);
+    mdlutil_fixup_model_ptrs(F5_PTR(void, player->model_ptr_b));
     id_val = k_pl_tex_set_ids[player->actor_id];
     t64rq_validate_mesh_tex_ids(player->tex_info, id_val);
-    buf = t64rq_load_texture_set(buf, player->tex_page_a, player->tex_page_b, id_val, player->tex_info);
+    buf = F5_PTR_ADDR(t64rq_load_texture_set(F5_PTR(void, buf), player->tex_page_a, player->tex_page_b, id_val, player->tex_info));
     player->tex_slot = -1;
     if (player->actor_id == PL_ACTOR_ADA) {
         saved_buf = buf;
         buf += PL_ADA_SKIN_BUF_SIZE;
     }
-    buf = skelanim_assign_part_buffer(player, buf);
+    buf = F5_PTR_ADDR(skelanim_assign_part_buffer(player, F5_PTR(void, buf)));
     ((PlInitGameState *)g_game_state)->pl_parts_end = buf;
-    buf = skelanim_init_skeleton_full(player, buf, player->anim_chunk_ptr, 1);
+    buf = F5_PTR_ADDR(skelanim_init_skeleton_full(player, F5_PTR(void, buf), F5_PTR(void, player->anim_chunk_ptr), 1));
     if (player->actor_id == PL_ACTOR_ADA) {
-        skin_init_torso_limb_joints(player, saved_buf);
+        skin_init_torso_limb_joints(player, F5_PTR(void, saved_buf));
     }
     ((PlInitGameState *)g_game_state)->pl_skel_end = buf;
     ((PlInitGameState *)g_game_state)->pl_arena_magic = PL_ARENA_MAGIC;
@@ -939,7 +939,7 @@ void pl_state_init_setup(PlSetupWork *player) {
     player->aim_target = player;
     player->look_target = player;
     player->anim_state = PL_ANIM_INIT_POSE;
-    skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_INIT);
+    skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_INIT);
     shadow_w = PL_SHADOW_W_STD;
     player->head_part_idx = 8;
     player->ik_flg = 0;
@@ -1108,7 +1108,7 @@ void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
     }
     if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
         if (player->col_flg & PL_COL_FLG_STAIRS) {
-            sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
+            sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
             return;
         }
         if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -1135,7 +1135,7 @@ void pl_anim_idle(PlAnimIdleWork *player) {
         ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
         ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
     case PL_ANIM_STEP_LOOP:
-        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
         break;
     }
 }
@@ -1201,7 +1201,7 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
         }
         if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
             if (player->col_flg & PL_COL_FLG_STAIRS) {
-                sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -1233,8 +1233,8 @@ void pl_anim_walk(PlWalkAnimWork *player) {
         ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
         ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
-        actor_extract_anim_root_delta(player, player->wpn_anim_a, player->wpn_anim_b, 0);
-        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
+        actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
         flags = *player->anim_snd_flags;
         if (flags & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((flags & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
@@ -1322,7 +1322,7 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         }
         if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
             if (player->col_flg & PL_COL_FLG_STAIRS) {
-                sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -1355,8 +1355,8 @@ void pl_anim_run(PlRunAnimWork *player) {
             ((PlRunAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
             ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
         case PL_ANIM_STEP_LOOP:
-            actor_extract_anim_root_delta(player, player->wpn_anim_a, player->wpn_anim_b, 0);
-            skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
+            actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
+            skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
             tmp = *player->anim_snd_flags;
             if (tmp & PL_ANIM_SND_FOOTSTEP_BIT) {
                 sndmgr_play_footstep_sfx(1, (((tmp & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
@@ -1488,9 +1488,9 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
                         player->enemy_near_flg = 1;
                         player->u1E8.b.hokan_flg = 7;
                         player->u1E8.b.anim_frame = 0;
-                        actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
+                        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
                         player->u1E8.b.anim_frame = s0;
-                        actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
+                        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
                     }
                 } else if (player->enemy_near_flg != 0) {
                     player->u1E8.b.anim_id = 0;
@@ -1499,16 +1499,16 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
                     s0 = player->u1E8.b.anim_frame * 7;
                     player->u1E8.b.hokan_flg = 7;
                     player->u1E8.b.anim_frame = 0;
-                    actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
+                    actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
                     player->u1E8.b.anim_frame = s0;
-                    actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
+                    actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
                 }
                 player->scan_cooldown = PL_BACK_SCAN_COOLDOWN;
             }
         }
         player->scan_cooldown--;
-        actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
-        skelanim_step_euler_keyframe(player, anim_chunk, anim_delta, PL_ANIM_STEP_NORMAL);
+        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PL_ANIM_STEP_NORMAL);
         v1 = *player->anim_snd_flags;
         if (v1 & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((u32)(v1 & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);

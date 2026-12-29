@@ -146,12 +146,12 @@ extern s32 actor_same_facing_hemi(LickerWork *, void *);
 extern u32 em_util_step_anim_secondary(LickerWork *, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-extern void pl_apply_damage(s32, s32);
+extern s32 pl_apply_damage(s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, LickerWork *);
-extern u32 skelanim_step_mtx_keyframe(LickerWork *, s32, s32, s32);
+extern s32 skelanim_step_mtx_keyframe(LickerWork *, void *, void *, u32);
 extern s32 licker_calc_signed_angle_to_player(LickerWork *);
-extern void camutil_rotate_vec_y();
-extern s32 licker_spawn_esp_part();
+extern void camutil_rotate_vec_y(s16, void *, void *);
+extern void licker_spawn_esp_part(void *, s32, s32, s32, s16, s32, void *);
 void licker_update_leap_slash_blood(LickerBloodWork *work);
 
 void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
@@ -177,7 +177,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
             goto case_2;
         }
     case LICKER_LEAP_UNCROUCH:
-        work->routine.state.step += skelanim_step_mtx_keyframe(work, anim_ptr, model_ptr, LICKER_UNCROUCH_ANIM_SPEED);
+        work->routine.state.step += skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_ptr), F5_PTR(void, model_ptr), LICKER_UNCROUCH_ANIM_SPEED);
         break;
     case LICKER_LEAP_WINDUP_INIT:
     case_2:
@@ -280,7 +280,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
     }
 }
 
-static __inline__ void split_cse(s32 flag) { if (flag) { camutil_rotate_vec_y(); } }
+static __inline__ void split_cse(s32 flag) { if (flag) { camutil_rotate_vec_y(0, NULL, NULL); } }
 
 void licker_update_leap_slash_blood(LickerBloodWork *work) {
     BloodSVecSet blood_vecs;

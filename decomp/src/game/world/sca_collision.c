@@ -564,7 +564,7 @@ extern Rect4 g_sca_capsule_circle_tmp;
 extern s32 gte_rcos(s16);
 extern s32 gte_rsin(s16);
 extern s32 gte_ratan2(s32, s32);
-extern s32 gte_sqrt_u32();
+extern s32 gte_sqrt_u32(s32);
 extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
 extern s32 col_point_vs_omodel(Vec3i *, ScaOmodelObj *, s32, s32);
 extern void omodel_update_bounds(ScaOmodelObj *);
@@ -1724,7 +1724,7 @@ s32 sca_get_curve_height(ScaCheckPos3 *pos, s32 floor_y, s32 ceil_y, ScaPushBox 
     half_h = (u16) curve->h >> 1;
     radius_sq = half_h * half_h;
     dz = (curve->z + half_h) - pos->z;
-    return (floor_y - half_h) + gte_sqrt_u32(radius_sq - (dz * dz), radius_sq);
+    return (floor_y - half_h) + gte_sqrt_u32(radius_sq - (dz * dz));
 }
 
 s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omodel) {

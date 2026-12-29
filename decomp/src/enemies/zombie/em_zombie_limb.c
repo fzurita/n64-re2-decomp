@@ -91,7 +91,7 @@ typedef struct {
 } ZombieLimbGameState;
 
 extern u32 actor_rand_u8(void);
-extern void esp_spawn_basic(u32, s32, void *, SVECTOR *);
+extern s32 esp_spawn_basic(u32, s32, void *, SVECTOR *);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_mul_matrix_asm(void *, MATRIX *);

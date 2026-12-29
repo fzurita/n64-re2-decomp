@@ -385,22 +385,22 @@ extern void col_check_actor_bg(SpiderlingActor *, s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
-extern s32 actor_apply_local_vel_xz();
-extern s32 actor_turn_toward_xz();
-extern s32 actor_apply_local_vel_yz();
-extern s32 em_mgr_free_enemy();
-extern s32 shadow_set_slot_color();
-extern f32 sndmgr_queue_actor_sfx();
+extern void actor_apply_local_vel_xz(void *, s32);
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern void actor_apply_local_vel_yz(void *, s32, s32);
+extern void em_mgr_free_enemy(void *);
+extern void shadow_set_slot_color(void *, s32);
+extern void sndmgr_queue_actor_sfx(u8, void *);
 extern u8 actor_same_facing_hemi(SpiderlingBiteActor *, SpiderlingBiteActor *);
-extern void pl_apply_damage(s32, s32);
-extern void partner_ai_apply_damage(SpiderlingBiteActor *, s32, s32);
-extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
+extern s32 pl_apply_damage(s32, s32);
+extern s32 partner_ai_apply_damage(SpiderlingBiteActor *, s32, s32);
+extern s32 esp_spawn_basic(s32, s32, void *, SVECTOR *);
 extern u32 actor_rand_u8(void);
 extern s32 aot_get_water_height_at(s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 void spiderling_die_splat(SpiderlingWork *work, s32 anim_a, s32 anim_b);
-s32 spiderling_die_sink(SpiderlingWork *work, s32 anim_a, s32 anim_b);
+void spiderling_die_sink(SpiderlingWork *work, s32 anim_a, s32 anim_b);
 s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner);
 void spiderling_spawn_fx(SpiderlingFxActor *work, u8 part_idx, s32 fx_id);
 void spiderling_set_player_flinch(SpiderlingWork *target, u8 hemi);
@@ -480,7 +480,7 @@ void spiderling_ai_dispatch(SpiderlingWork *work) {
 }
 
 void spiderling_state_idle(s32 work, s32 anim_a, s32 anim_b) {
-    skelanim_step_euler_keyframe((void *)work, anim_a, anim_b, SPIDERLING_ANIM_STEP_SPEED);
+    skelanim_step_euler_keyframe(F5_PTR(void, work), F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
 }
 
 void spiderling_state_scurry_dispatch(SpiderlingScurryActor *work, s32 anim_a, s32 anim_b) {
@@ -523,7 +523,7 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *work, s32 anim_a, s
             }
         }
     }
-    skelanim_step_euler_keyframe(work, anim_a, anim_b, SPIDERLING_ANIM_STEP_SPEED);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
 }
 
 void spiderling_scurry_pause(SpiderlingWork *work) {
@@ -622,7 +622,7 @@ void spiderling_state_drop_fall(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
         }
         work->state.halves.action_half = 0;
     }
-    skelanim_step_euler_keyframe(work, anim_a, anim_b, SPIDERLING_ANIM_STEP_SPEED);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
 }
 
 void spiderling_state_jump_attack(SpiderlingWork *work) {
@@ -677,7 +677,7 @@ void spiderling_state_water_float(SpiderlingWaterActor *work, s32 anim_a, s32 an
     r = actor_calc_turn_step_xz(work, tgt->pos_x, tgt->pos_z, SPIDERLING_TURN_STEP_MAX);
     work->rot_y += (s8)work->wiggle_yaw + work->spin_dir;
     work->wiggle_yaw *= -1;
-    skelanim_step_euler_keyframe(work, anim_a, anim_b, SPIDERLING_ANIM_STEP_SPEED);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
     work->ripple_timer++;
     if (!(work->ripple_timer & BIT_MASK_4)) {
         spiderling_spawn_fx(work, 0, SPIDERLING_FX_WATER_SPLASH);
@@ -740,7 +740,7 @@ void spiderling_die_splat(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
         work->state.parts.action_step = 1U;
         x = work->shadow_slot;
         if (work->ai.airborne_flag == 0) {
-            shadow_set_slot_color(x, SPIDERLING_SPLAT_SHADOW_COLOR);
+            shadow_set_slot_color(F5_PTR(void, x), SPIDERLING_SPLAT_SHADOW_COLOR);
         } else {
             work->flags |= SPIDERLING_FLAG_IN_WATER;
         }
@@ -751,19 +751,15 @@ void spiderling_die_splat(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
     em_mgr_free_enemy(work);
 }
 
-s32 spiderling_die_sink(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
-    s32 unused_tmp;
-    s32 res;
-
+void spiderling_die_sink(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
     work->flags = (s32) (work->flags | BE_FLAG_VISIBLE);
     work->pos_y = (s32) (work->pos_y + SPIDERLING_SINK_Y_STEP);
     work->rot_y = (u16) (work->rot_y + SPIDERLING_SINK_ROT_Y_STEP);
     work->rot_z = (u16) (work->rot_z + SPIDERLING_SINK_ROT_Z_STEP);
-    skelanim_step_euler_keyframe((void *)work, anim_a, anim_b, SPIDERLING_ANIM_STEP_SPEED);
-    if ((work->floor_y <= work->pos_y) || (res = work->pos_y < work->water_y, (res != 0))) {
-        res = em_mgr_free_enemy(work);
+    skelanim_step_euler_keyframe(F5_PTR(void, work), F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
+    if ((work->floor_y <= work->pos_y) || (work->pos_y < work->water_y)) {
+        em_mgr_free_enemy(work);
     }
-    return res;
 }
 
 void spiderling_state_dead_noop(void) {

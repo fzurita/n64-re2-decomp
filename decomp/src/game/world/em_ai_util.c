@@ -126,15 +126,15 @@ extern EmActorEntry *g_actor_ptr_list[];
 extern EmVec3sPadded k_em_util_forward_vec;
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
-extern void camutil_rotate_vec_y_mtx(s32, s32, void *, void *);
+extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern void actor_apply_local_vel_xz(void *, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, u32);
-extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, u32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
+extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, u32);
 extern void actor_apply_surface_vel(void *, s32, s32);
-extern void gte_rot_matrix_yxz();
-extern u32 sca_get_dominant_face(s32);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern u32 sca_get_dominant_face(void *);
 
 s32 em_util_move_toward_xz(VECTOR *pos, VECTOR *target, s16 step) {
     SVECTOR sv;
@@ -177,7 +177,7 @@ s32 em_util_step_anim_primary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_fr
         actor->anim_frame = 0;
         actor->anim_blend = (s8) blend_frames;
     }
-    return skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
+    return skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 s32 em_util_step_anim_secondary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_frames, s32 flags) {
@@ -186,7 +186,7 @@ s32 em_util_step_anim_secondary(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_
         actor->anim_frame = 0;
         actor->anim_blend = (s8) blend_frames;
     }
-    return skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
+    return skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 void em_util_reset_anim_on_state(EmAnimStateActor *actor, s32 target_state) {
@@ -201,8 +201,8 @@ s32 em_util_step_anim_move_xz(EmAnimMoveActor *actor, s32 anim_idx, s32 blend_fr
         actor->anim_frame = 0;
         actor->anim_blend = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
+    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_local_vel_xz(actor, 0);
         return 0;
     }
@@ -215,8 +215,8 @@ s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *actor, s32 anim_idx, s32 
         actor->anim_frame = 0;
         actor->anim_blend = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
+    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+    if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_surface_vel(actor, 0, 0);
         return 0;
     }
@@ -229,8 +229,8 @@ s32 em_util_step_anim_sec_move_xz(EmAnimMoveActor *actor, s32 anim_idx, s32 blen
         actor->anim_frame = 0;
         actor->anim_blend = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-    if (skelanim_step_mtx_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0) {
+    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+    if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0) {
         return 1;
     }
     actor_apply_local_vel_xz(actor, 0);
@@ -280,8 +280,8 @@ void em_util_turn_surface_to_pos(EmSurfaceTurnActor *actor, EmTargetPosLo *targe
     s32 ang;
 
     sv = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(actor->rot_y, actor->surface_mtx, &sv, &sv);
-    switch (sca_get_dominant_face(actor->surface_mtx)) {
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), &sv, &sv);
+    switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
     case SCA_FACE_FLOOR_POS_Y:
         diff = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, target_pos->pos_x_lo, target_pos->pos_z_lo);
         diff -= actor_atan2_xz(0, 0, sv.vx, sv.vz);
@@ -322,8 +322,8 @@ void em_util_turn_surface_to_yaw(EmSurfaceYawActor *actor, s32 target_yaw, s16 t
     s32 diff;
 
     vec = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(actor->rot_y, actor->surface_mtx, &vec, &vec);
-    switch (sca_get_dominant_face(actor->surface_mtx)) {
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), &vec, &vec);
+    switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
     case SCA_FACE_FLOOR_POS_Y:
         target_yaw -= actor_atan2_xz(0, 0, vec.vx, vec.vz);
         break;

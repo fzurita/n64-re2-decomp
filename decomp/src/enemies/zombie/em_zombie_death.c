@@ -424,14 +424,14 @@ extern s32 actor_same_facing_hemi(ZombieBackFallActor *, void *);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern u32 actor_rand_u8(void);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void actor_set_defeated_flag(void *);
-extern void esp_spawn_basic(s32, s32, void *, void *);
-extern void esp_kill_by_bank_id(s32, s32, void *);
+extern s32 esp_spawn_basic(u32, s16, void *, void *);
+extern s32 esp_kill_by_bank_id(u8, u8, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
-extern u32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void zombie_apply_burn_fx(void *);
 extern void zombie_apply_acid_fx(void *);
 extern void zombie_apply_char_fx(void *);
@@ -522,7 +522,7 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
                 }
             }
         }
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_NORMAL);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         if (actor->anim.b.b2 == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
@@ -585,7 +585,7 @@ void zombie_crawl_die(ZombieCrawlActor *actor, s32 anim_seq, s32 skel_data) {
             zombie_spawn_spark_fx(actor);
         }
     case ZOMBIE_CRAWL_DIE_PLAY_ANIM:
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_NORMAL);
+        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         break;
     case ZOMBIE_CRAWL_DIE_FINISH:
         actor->state.w = ZMB_RTN_CORPSE;
@@ -761,7 +761,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             p->fx.gib.step_a = ZMB_GIB_STEP_A;
             p->fx.gib.gravity = ZMB_GIB_GRAVITY;
             p->blood_color = ZMB_HEAD_BLOOD_RGB;
-            esp_spawn_basic(ZMB_ESP_HEAD_BURST, (actor_rand_u8() & BYTE_MASK) * 16, base[8].world_mtx, 0);
+            esp_spawn_basic(ZMB_ESP_HEAD_BURST, (actor_rand_u8() & BYTE_MASK) * 16, base[8].world_mtx, NULL);
             esp_kill_by_bank_id(5, 3, base[8].world_mtx);
         }
 
@@ -848,8 +848,8 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         actor->vel_x = ZMB_FALL_INIT_VEL_X;
     }
     case ZOMBIE_HEADBLOW_RECOIL:
-        actor_extract_anim_root_delta(actor, anim_seq, skel_data, 0);
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_RECOIL);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), 0);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_RECOIL);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->blood_timer.s != 0) {
             if (!(actor->blood_timer.u & 1)) {
@@ -868,7 +868,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         actor->anim.word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * 15 + 10) << 16) + ZMB_ANIM_BLEND_7;
         actor->state.parts.sub_state = 3;
     case ZOMBIE_HEADBLOW_COLLAPSE:
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_FAST);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_FAST);
         if (actor->anim.parts.blend_step == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
@@ -888,8 +888,8 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             actor->zombie_flags &= ~ZMB_FLG_FALL_BACK;
         }
         actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, 8);
-        actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-        skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, ZMB_SKEL_STEP_NORMAL);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -959,7 +959,7 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
         }
     }
     case ZOMBIE_BLAST_COLLAPSE:
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_NORMAL);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         if (actor->anim.parts.blend_step == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
@@ -978,8 +978,8 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
             actor->zombie_flags &= ZMB_FLG_CLEAR_FALL_BACK;
         }
         actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, 8);
-        actor_extract_anim_root_delta(actor, actor->anim_bank_a, actor->anim_bank_b, 0);
-        skelanim_step_euler_keyframe(actor, actor->anim_bank_a, actor->anim_bank_b, ZMB_SKEL_STEP_NORMAL);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -1047,7 +1047,7 @@ void zombie_die_back_fall(ZombieBackFallActor *actor, s32 anim_seq, s32 skel_dat
                 }
             }
         }
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_NORMAL);
+        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, actor->fall_side << 11);
         actor->vel_x -= ZMB_BACKFALL_DECEL;
         if (actor->vel_x < 0) {
@@ -1119,7 +1119,7 @@ void zombie_down_die(ZombieDownActor *actor, s32 anim_seq, s32 skel_data) {
         }
         actor->vel_x = ZMB_FALL_INIT_VEL_X;
     case ZOMBIE_DOWN_DIE_ANIM:
-        if (skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_SLOW) != 0) {
             if (actor->alt_die_flag == 0) {
                 actor->sub_state = 2;
             } else {
@@ -1128,7 +1128,7 @@ void zombie_down_die(ZombieDownActor *actor, s32 anim_seq, s32 skel_data) {
         }
         break;
     case ZOMBIE_DOWN_DIE_BLEND_OUT:
-        skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_SLOW);
         if (((ZombieDownAnimView *)actor)->anim_blend == 0) {
             actor->sub_state = 3;
         }
@@ -1153,7 +1153,7 @@ void zombie_event_idle(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
         actor->step = 1U;
         
     case ZOMBIE_EVT_SUB_LOOP:
-        skelanim_step_euler_keyframe(actor, anim_seq, skel_data, ZMB_SKEL_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         if (actor->anim.b.blend == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
@@ -1172,8 +1172,8 @@ void zombie_event_walk(ZombieEventActor *actor) {
         
     case ZOMBIE_EVT_SUB_LOOP:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZMB_EVENT_WALK_TURN_SPD);
-        actor_extract_anim_root_delta(actor, actor->anim_data_ptr, actor->skel_data_ptr, 0);
-        skelanim_step_euler_keyframe(actor, actor->anim_data_ptr, actor->skel_data_ptr, ZMB_SKEL_STEP_NORMAL);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_data_ptr), F5_PTR(void, actor->skel_data_ptr), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_data_ptr), F5_PTR(void, actor->skel_data_ptr), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         return;
     }

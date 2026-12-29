@@ -585,22 +585,22 @@ extern u16 k_wpn_grenade_break_angles[];
 extern s32 k_wpn_knife_state_table;
 
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
-extern u32 rom_load_delta_stream(u16, u32);
-extern u32 rom_load_chunk_table(u16, u32);
+extern u8 *rom_load_delta_stream(u16, u8 *);
+extern u8 *rom_load_chunk_table(u16, u8 *);
 extern void mdlutil_fixup_model_ptrs(void *);
 extern void t64rq_unregister_tex_range(void *, void *, void *);
-extern void *t64rq_load_texture_set(void *, s32 *, s32 *, s32, s32);
-extern void t64rq_validate_mesh_tex_ids(WpnTexValidateCtx *, s32);
+extern void *t64rq_load_texture_set(void *, s32 *, s32 *, s32, void *);
+extern s32 t64rq_validate_mesh_tex_ids(WpnTexValidateCtx *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern u32 gte_sqrt_u32(s32);
 extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
-extern void gte_mtx_mul_inplace(void *, void *);
+extern MATRIX *gte_mtx_mul_inplace(void *, void *);
 extern void sndmgr_queue_sfx_3d(u32, void *);
-extern void esp_spawn_basic(u32, s32, void *, WpnSplashPos16 *);
+extern s32 esp_spawn_basic(u32, s32, void *, WpnSplashPos16 *);
 extern s32 sca_raycast_los(void *, void *, s32, s32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-extern s32 gte_rot_matrix_yxz();
+extern void gte_rot_matrix_yxz(void *, void *);
 extern u32 actor_rand_u8(void);
 s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot);
 s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnObbBox *obb_box);
@@ -641,7 +641,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     tex_handle_a = 0;
     tex_handle_b = 0;
     if (id2 >= 0) {
-        buf = t64rq_load_texture_set(buf, &tex_handle_a, &tex_handle_b, id2, 0);
+        buf = t64rq_load_texture_set(buf, &tex_handle_a, &tex_handle_b, id2, NULL);
     }
     if ((u32)(buf - buf_start) < WPN_TEX_BUF_SIZE_U) {
         buf = buf_alt;
@@ -661,9 +661,9 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     actor->part_count = part_no + n_parts;
     g_wpn_loaded_part_count = n_parts;
 
-    buf = (u8 *)((rom_load_delta_stream((u16)k_wpn_anim_delta_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
+    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_delta_stream((u16)k_wpn_anim_delta_id_ptrs[kind][idx], buf)) + 7) & ~7);
     actor->anim_chunk_ptr = (u32)buf;
-    buf = (u8 *)((rom_load_chunk_table((u16)k_wpn_anim_chunk_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
+    buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_chunk_table((u16)k_wpn_anim_chunk_id_ptrs[kind][idx], buf)) + 7) & ~7);
 
     do {
         s16 *dst_row;
@@ -1670,7 +1670,7 @@ void wpn_update_grenade_break_anim(WpnBankActor *actor) {
             return;
         }
         part->spin_active = (s8)((u8)part->spin_active + 1);
-        gte_rot_matrix_yxz(&bank->right_part.rot_x, &bank->right_part.local, INVALID_IDX_U8);
+        gte_rot_matrix_yxz(&bank->right_part.rot_x, &bank->right_part.local);
     }
 }
 

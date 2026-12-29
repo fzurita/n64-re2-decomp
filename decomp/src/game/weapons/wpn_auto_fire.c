@@ -201,15 +201,15 @@ extern void wpn_reset_hit_seq(void *, void *);
 extern s32 wpn_check_hit_enemies(void *, s32, void *);
 extern void wpn_spawn_water_splash_ring(void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern s32 statmenu_consume_weapon_ammo(s32, s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
-extern s32 wpn_eject_magazine_part();
-extern s32 statmenu_reload_equipped_weapon();
+extern void wpn_eject_magazine_part(void *);
+extern void statmenu_reload_equipped_weapon(void);
 extern void actor_apply_local_vel_xz(WpnSparkPlayerWork *, s32);
-extern void actor_extract_anim_root_delta(WpnSparkPlayerWork *, s32, s32, s32);
-extern void esp_spawn_basic(s32, s32, s32, s16 *);
+extern void actor_extract_anim_root_delta(WpnSparkPlayerWork *, void *, void *, s32);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern void wpn_trigger_fire_rumble(WpnSparkPlayerWork *);
 
 void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s32 input_mask) {
@@ -251,7 +251,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
             ((WpnAutoGameState *)g_game_state)->combat_flags |= 1;
             w = pl->equip_wpn_id & WPN_ID_MASK;
             wpn_check_hit_enemies(pl, ((w - 1) << 16) | (u8)s3, k_wpn_hit_cone_params + w * WPN_HIT_CONE_ROW_STRIDE + k_wpn_aim_pitch_to_cone_idx[(u8)s3] * 8);
-            skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG);
+            skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG);
             k_wpn_fire_end_handler_table[(pl->equip_wpn_id & WPN_ID_MASK) - 1](pl);
             if (!(input_mask & WPN_BTN_AIM)) {
                 pl->u6.routine_pair = WPN_STATE_AIM_RELEASE;
@@ -304,7 +304,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
         pl->u1E8.w = (hold_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE;
         pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_ANIM;
     case WPN_AUTO_FIRE_STOP_ANIM:
-        pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG);
+        pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG);
         if (input_mask & WPN_BTN_FIRE) {
             if (statmenu_has_weapon_ammo(pl->equip_wpn_id & WPN_ID_MASK) != 0) {
                 pl->u6.routine_pair = WPN_STATE_RESUME_FIRE;
@@ -342,7 +342,7 @@ void wpn_action_reload_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data)
         pl->u6.b.routine_3 = 1U;
         pl->u1E8.w = WPN_ANIM_CMD_AUTO_RELOAD;
     }
-    if (skelanim_step_euler_keyframe(pl, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+    if (skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG) != 0) {
         pl->u6.routine_pair = WPN_STATE_AIM_READY;
     }
     anim_event = *pl->anim_event_ptr;
@@ -393,7 +393,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
         }
         /* fallthrough */
     case WPN_SPARK_FIRE_CHARGE:
-        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+        if (skelanim_step_euler_keyframe(p, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG) != 0) {
             p->routine_pair = WPN_STATE_AIM_READY;
         }
         if (p->anim_ctrl.b.b1 == 4 && p->hit_result != 0) {
@@ -407,13 +407,13 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
             muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
             muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_CHARGE;
             muzzle_ofs[2] = 0;
-            esp_spawn_basic(WPN_SPARK_ESP_MUZZLE, 0, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
+            esp_spawn_basic(WPN_SPARK_ESP_MUZZLE, 0, F5_PTR(void, m + WPN_SPARK_MUZZLE_PART_OFS), muzzle_ofs);
             if (p->anim_ctrl.b.b1 == 1 && p->hit_result == 0) {
                 m = p->parts_ptr;
                 muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
                 muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_ARC;
                 muzzle_ofs[2] = 0;
-                esp_spawn_basic(WPN_SPARK_ESP_MISS_ARC, p->rot_y, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
+                esp_spawn_basic(WPN_SPARK_ESP_MISS_ARC, p->rot_y, F5_PTR(void, m + WPN_SPARK_MUZZLE_PART_OFS), muzzle_ofs);
             }
         }
         if (p->water_level_y != 0 && p->water_level_y < p->ground_y) {
@@ -423,8 +423,8 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
         }
         break;
     case WPN_SPARK_FIRE_DISCHARGE:
-        actor_extract_anim_root_delta(p, anim_data, skel_data, 0);
-        if (skelanim_step_euler_keyframe(p, anim_data, skel_data, WPN_ANIM_STEP_FLAG) != 0) {
+        actor_extract_anim_root_delta(p, F5_PTR(void, anim_data), F5_PTR(void, skel_data), 0);
+        if (skelanim_step_euler_keyframe(p, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG) != 0) {
             p->routine_pair = WPN_STATE_AIM_READY;
             p->move_speed_x = 0;
             p->move_speed_z = 0;
@@ -440,7 +440,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
             muzzle_ofs[0] = WPN_SPARK_MUZZLE_OFS_X;
             muzzle_ofs[1] = WPN_SPARK_MUZZLE_OFS_Y_ARC;
             muzzle_ofs[2] = 0;
-            esp_spawn_basic(WPN_SPARK_ESP_HIT_ARC, p->rot_y, m + WPN_SPARK_MUZZLE_PART_OFS, muzzle_ofs);
+            esp_spawn_basic(WPN_SPARK_ESP_HIT_ARC, p->rot_y, F5_PTR(void, m + WPN_SPARK_MUZZLE_PART_OFS), muzzle_ofs);
         }
         ((WpnSparkGameState *)g_game_state)->event_flags &= ~WPN_EVENT_FLAG_SPARK_LOCK;
         break;

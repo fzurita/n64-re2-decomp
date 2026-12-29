@@ -253,28 +253,28 @@ extern SVECTOR k_zombie_severed_head_vel;
 extern GameState g_game_state;
 extern ZombieHeadMtx k_gte_identity_mtx;
 
-extern s32 actor_turn_toward_xz();
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern u32 actor_rand_u8(void);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern void shadow_update_slot_pos(s32, s32, s32, s32);
-extern void shadow_set_slot_color(s32, s32);
+extern void shadow_update_slot_pos(void *, s32, s32, s32);
+extern void shadow_set_slot_color(void *, s32);
 extern void gte_rot_matrix_yxz(ZombieSvec *, MATRIX *);
 extern void re2_memset(void *, s32, s32);
-extern s32 skelanim_unpack_masked_bones(ZombieCrawlAnimWork *, s32, s32, s32);
-extern void esp_kill_by_bank_id(s32, s32, void *);
+extern s32 skelanim_unpack_masked_bones(ZombieCrawlAnimWork *, void *, void *, s32);
+extern s32 esp_kill_by_bank_id(s32, s32, void *);
 extern void gte_rot_matrix_x(s32, ZombieHeadMtx *);
 extern void gte_rot_matrix_y(s32, ZombieHeadMtx *);
 extern void gte_rot_matrix_z(s32, ZombieHeadMtx *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s16 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, ZombieHeadActor *);
-extern void actor_apply_grapple_offset(void *, s32, s32, s32);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern void actor_apply_grapple_offset(void *, void *, void *, s32);
+extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 void zombie_spawn_water_splash(ZombieSplashActor *actor);
@@ -374,9 +374,9 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
         actor->status_flags |= ZOMBIE_STATUS_GRAPPLE_LOCK;
     case ZOMBIE_LEGBITE_PULL_DOWN:
         actor->yaw += actor->yaw_offset;
-        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor_apply_grapple_offset(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
         actor->yaw -= actor->yaw_offset;
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_NORMAL);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_LEGBITE_CHOMP_INIT:
         actor->anim.word = (bite_anim_ids[actor->state.parts.mode - 2] + 1) << 24;
@@ -403,9 +403,9 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
             esp_spawn_basic(ZOMBIE_ESP_BITE_BLOOD_LG, (s16)(ang + off), p + ZOMBIE_PART_HEAD_MTX_OFS, &fx_ofs);
         }
         actor->yaw += actor->yaw_offset;
-        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor_apply_grapple_offset(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
         actor->yaw -= actor->yaw_offset;
-        skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_LEGBITE_SHAKE_INIT:
         actor->anim.word = ((bite_anim_ids[actor->state.parts.mode - 2] + 2) << 24) + ZOMBIE_ANIM_FLAG_SHAKE;
@@ -422,9 +422,9 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
     case ZOMBIE_LEGBITE_KICK_STEP:
     L_step:
         actor->yaw += actor->yaw_offset;
-        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor_apply_grapple_offset(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
         actor->yaw -= actor->yaw_offset;
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_FAST);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
         break;
     case ZOMBIE_LEGBITE_FINISH:
         actor->state.word = RE2_RTN_MOVE_0;
@@ -474,9 +474,9 @@ void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data)
         pad_rumble_add_ramp(ZOMBIE_RUMBLE_EATEN_FADE_DUR, ZOMBIE_RUMBLE_EATEN_PEAK, 0, ZOMBIE_RUMBLE_EATEN_FADE_DLY);
     case ZOMBIE_EATEN_PLAY:
         actor->yaw += actor->yaw_offset;
-        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor_apply_grapple_offset(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
         actor->yaw -= actor->yaw_offset;
-        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_NORMAL);
+        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         if (actor->anim.b.b1 >= ZOMBIE_EATEN_BLOOD_FRAME_MIN && actor->anim.b.b1 < ZOMBIE_EATEN_BLOOD_FRAME_MAX && !(actor->anim.b.b1 & 1)) {
             ModelPart *parts = actor->parts;
             s32 a0;
@@ -515,7 +515,7 @@ void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data)
         actor->anim.b.b0++;
     case ZOMBIE_EATEN_LOOP_STEP:
         actor->anim.b.b2 = 10;
-        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_NORMAL);
+        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_EATEN_PAUSE_INIT:
         actor->rno.b.b2 = ZOMBIE_EATEN_PAUSE_WAIT;
@@ -563,7 +563,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         sub.anim_id = actor->crawl_anim_id;
         sub.frame = actor->crawl_anim_frame;
         sub.flags = actor->crawl_anim_flags;
-        skelanim_unpack_masked_bones(&sub, actor->anim_hdr, actor->anim_data, ZOMBIE_ANIM_STEP_FAST);
+        skelanim_unpack_masked_bones(&sub, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), ZOMBIE_ANIM_STEP_FAST);
         actor->crawl_anim_id = sub.anim_id;
         actor->crawl_anim_frame = sub.frame;
         actor->crawl_anim_flags = sub.flags;
@@ -589,7 +589,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         sub.anim_id = actor->crawl_anim_id;
         sub.frame = actor->crawl_anim_frame;
         sub.flags = actor->crawl_anim_flags;
-        actor->crawl_state += skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_FAST);
+        actor->crawl_state += skelanim_unpack_masked_bones(&sub, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
         actor->crawl_anim_id = sub.anim_id;
         actor->crawl_anim_frame = sub.frame;
         actor->crawl_anim_flags = sub.flags;
@@ -610,7 +610,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         actor->crawl_anim_frame = 0;
         actor->crawl_anim_flags = 7;
         actor->crawl_timer = (actor_rand_u8() & BIT_MASK_5) + ZOMBIE_CRAWL_TIMER_MIN;
-        shadow_set_slot_color(actor->shadow_slot, g_game_state.sys_word0);
+        shadow_set_slot_color(F5_PTR(void, actor->shadow_slot), g_game_state.sys_word0);
         if (actor_rand_u8() & 1) {
             actor->crawl_state = ZOMBIE_CRAWL_STILL;
             return;
@@ -619,7 +619,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         sub.anim_id = actor->crawl_anim_id;
         sub.frame = actor->crawl_anim_frame;
         sub.flags = actor->crawl_anim_flags;
-        actor->crawl_state += skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_FAST);
+        actor->crawl_state += skelanim_unpack_masked_bones(&sub, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
         actor->crawl_anim_id = sub.anim_id;
         actor->crawl_anim_frame = sub.frame;
         actor->crawl_anim_flags = sub.flags;
@@ -635,7 +635,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         sub.anim_id = actor->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;
-        skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_FAST);
+        skelanim_unpack_masked_bones(&sub, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
         if (--actor->crawl_timer == BYTE_MASK) {
             actor->crawl_state = ZOMBIE_CRAWL_TWITCH_STEP;
         }
@@ -644,7 +644,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         sub.anim_id = actor->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;
-        skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, ZOMBIE_ANIM_STEP_FAST);
+        skelanim_unpack_masked_bones(&sub, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
         break;
     }
 
@@ -662,7 +662,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         actor->blood_pos_y = sub.root_mtx.t[1] + actor->blood_y_offset;
     }
 
-    shadow_update_slot_pos(actor->shadow_slot, actor->floor_y, actor->crawl_yaw, (actor->flags & ZOMBIE_FLAG_SHADOW_HIGH) >> 9);
+    shadow_update_slot_pos(F5_PTR(void, actor->shadow_slot), actor->floor_y, actor->crawl_yaw, (actor->flags & ZOMBIE_FLAG_SHADOW_HIGH) >> 9);
 }
 
 void zombie_update_severed_head(ZombieHeadActor *actor) {

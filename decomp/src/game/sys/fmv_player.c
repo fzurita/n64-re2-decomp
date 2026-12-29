@@ -74,11 +74,11 @@ extern void fade_start_channel(s32, s32, s32, s32);
 extern void bitflag_clear(void *, s32);
 extern s32 bitflag_test(void *, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
-extern void osViSwapBuffer(s32);
+extern void osViSwapBuffer(void *);
 extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
 extern void fmvrsp_dispatch_fb_blend(s32, s32);
 extern s32 mpeg_check_skip_button(void);
-extern void osSendMesg(void *, s32, s32);
+extern s32 osSendMesg(void *, s32, s32);
 
 void fmvplay_start_movie(s32 movie_id) {
     s32 mask;
@@ -150,7 +150,7 @@ void fmvplay_step_vblank_pipeline(void) {
     case FMV_VBLANK_SWAP_BUFFER:
         g_fmvplay_vblank_subcount++;
         g_fmv_ovl_fb_index ^= 1;
-        osViSwapBuffer(g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]);
+        osViSwapBuffer(F5_PTR(void, g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]));
         g_fmvplay_vblank_next_state = FMV_VBLANK_HOLD_FIELDS;
         break;
     case FMV_VBLANK_HOLD_FIELDS:

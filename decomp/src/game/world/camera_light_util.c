@@ -302,7 +302,7 @@ extern u16 **k_camutil_room_bg_rom_id_ptrs[];
 extern u8 g_game_state[];
 extern u8 g_gfx_camera_state[];
 
-extern void memcpy(void *, void *, s32);
+extern void *memcpy(void *, const void *, u32);
 extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_mul_matrix_asm(MATRIX *, MATRIX *);
@@ -317,7 +317,7 @@ extern void gte_mtx_orthonormalize_y(MATRIX *, MATRIX *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, Vec3i *);
 extern void gte_apply_matrix_lv_asm(MATRIX *, void *, s32 *);
 extern void gte_rot_matrix_yxz(void *, void *);
-extern void gte_mtx_mul_inplace(void *, void *);
+extern void *gte_mtx_mul_inplace(void *, void *);
 extern void main_queue_video_mode(s32);
 extern void main_set_room_camera_cut(s32);
 extern void gfx_cam_set_projection(s32);

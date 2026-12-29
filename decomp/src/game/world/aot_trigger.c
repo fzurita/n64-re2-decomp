@@ -607,7 +607,7 @@ extern AotUpdateActor g_omodel_array[];
 extern void camutil_rotate_vec_y(s16, SVEC *, SVEC *);
 extern s32 statcore_find_item_slot(s32);
 extern void statcore_compact_inventory(void);
-extern s32 scd_spawn_event_thread();
+extern void scd_spawn_event_thread(u32, s32);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
@@ -617,8 +617,8 @@ extern s32 bitflag_test(void *, s32);
 extern void camutil_switch_camera_cut(s32);
 extern s32 geom2d_point_in_quad(void *, void *);
 extern s32 geom2d_point_in_rect(void *, void *);
-extern void msg_open_dialogue(s32, s32, s32, u32);
-extern void sndmgr_queue_sfx_3d(u32, s32);
+extern s32 msg_open_dialogue(u32, u16, s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, void *);
 void aot_door_key_discard_task(void);
 void aot_typewriter_save_task(void);
 void aot_item_box_open_task(void);
@@ -754,11 +754,11 @@ s32 aot_exec_door(void *param) {
         key = p->key_item_id;
         if (key == AOT_DOOR_KEY_UNLOCK_SELF) {
             msg_open_dialogue(0, AOT_MSG_PRESET_SYS, AOT_DOOR_MSG_UNLOCKED, AOT_MSG_FLAGS_STOP_ALL);
-            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLATCH, 0);
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLATCH, NULL);
             goto set_flag;
         }
         if (key == INVALID_IDX_U8) {
-            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, 0);
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, NULL);
             msg_open_dialogue(0, AOT_MSG_PRESET_SYS, AOT_DOOR_MSG_JAMMED, AOT_MSG_FLAGS_STOP_ALL);
             return 0;
         }
@@ -766,14 +766,14 @@ s32 aot_exec_door(void *param) {
         if (slot >= 0) {
             ((AotDoorMsgWork *)g_msg_work)->msg_item_id = key;
             msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 5, AOT_MSG_FLAGS_STOP_ALL);
-            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLOCK_KEY, 0);
+            sndmgr_queue_sfx_3d(AOT_SFX_DOOR_UNLOCK_KEY, NULL);
             g->aot_sub_task = &aot_door_key_discard_task;
             g->door_task_state = slot + 1;
         set_flag:
             bitflag_set(&g->door_unlock_flags, p->lock_flag & BIT_MASK_6);
             return 0;
         }
-        sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, 0);
+        sndmgr_queue_sfx_3d(AOT_SFX_DOOR_LOCKED, NULL);
         msg_open_dialogue(0, AOT_MSG_PRESET_SYS, key - AOT_DOOR_KEY_MSG_BASE, AOT_MSG_FLAGS_STOP_ALL);
         return 0;
     }
@@ -937,7 +937,7 @@ void aot_item_box_open_task(void) {
         g_aot_itembox_lid_accel = 3;
         g_gameloop_saved_status_flags = g->stop_flg;
         g->stop_flg |= AOT_STOP_FLG_ITEMBOX;
-        sndmgr_queue_sfx_3d(AOT_SFX_ITEMBOX_OPEN, 0);
+        sndmgr_queue_sfx_3d(AOT_SFX_ITEMBOX_OPEN, NULL);
         g->sub_task_step = 1;
         g_aot_itembox_omodel_ptr = &g->omodel_array[g->itembox_omodel_idx];
     case AOT_ITEMBOX_LID_ACCEL:
@@ -1032,7 +1032,7 @@ s32 aot_exec_lockpick_cabinet(AotLockpickParam *param) {
                 }
             } else {
                 g->cur_lockpick_aot = (s32)g_aot_cur_entry_ptr;
-                sndmgr_queue_sfx_3d(AOT_SFX_CABINET_OPEN, 0);
+                sndmgr_queue_sfx_3d(AOT_SFX_CABINET_OPEN, NULL);
                 g->omodel_array[g->aot_ptrs[param->reward_aot_idx]->omodel_idx].be_flg |= AOT_BE_FLG_CABINET_OPEN;
                 camutil_switch_camera_cut(param->camera_cut_id);
                 ((AotSavedStopFlags *)&g_gameloop_saved_status_flags)->value = ((AotLockpickGameState *)g_game_state)->stop_flg;
@@ -1079,7 +1079,7 @@ void aot_lockpick_cabinet_task(void) {
             }
             if (!(((AotLockpickMsgWork *)g_msg_work)->msg_status & 1)) {
                 bitflag_set(g->door_unlock_flags, *(u16 *)cmd);
-                sndmgr_queue_sfx_3d(AOT_SFX_LOCKPICK_UNLOCK, 0);
+                sndmgr_queue_sfx_3d(AOT_SFX_LOCKPICK_UNLOCK, NULL);
                 if (g->special_item_id == AOT_ITEM_LOCKPICK) {
                     ((AotLockpickMsgWork *)g_msg_work)->msg_item_id = AOT_ITEM_LOCKPICK;
                 } else {

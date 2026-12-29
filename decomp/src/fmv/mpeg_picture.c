@@ -76,7 +76,7 @@ extern u8 *g_mpeg_clip_table;
 
 extern s32 mpeg_show_bits(s32);
 extern void mpeg_flush_buffer(s32);
-extern s32 mpeg_flush_buffer32(void);
+extern void mpeg_flush_buffer32(void);
 extern s32 mpeg_get_bits(s32);
 extern void mpeg_decode_mpeg1_intra_block(s32, s32 *);
 extern void mpeg_decode_mpeg1_non_intra_block(s32);

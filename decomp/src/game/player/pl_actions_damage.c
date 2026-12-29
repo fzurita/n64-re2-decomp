@@ -860,24 +860,24 @@ extern f32 fmath_rsqrtf(f32);
 extern void pad_rumble_reset_all(void);
 extern void re2_memset(void *, s32, s32);
 extern s32 actor_check_struggle_input(void);
-extern s32 shadow_set_slot_color();
-extern void gte_vec_normalize(VECTOR *, VECTOR *);
+extern void shadow_set_slot_color(void *, s32);
+extern s32 gte_vec_normalize(VECTOR *, VECTOR *);
 extern void gte_apply_matrix_asm(MATRIX *, PlMuzzleSvec *, VECTOR *);
 
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 
 extern void actor_apply_local_vel_xz(void *, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern u8 actor_rand_u8(void);
 extern void analog_cam_update_yaw(void);
 extern void col_pull_inside_omodel(void *, void *, s32, s32);
-extern void esp_spawn_basic(u32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 extern void wpn_spawn_water_splash_ring(void *);
@@ -899,7 +899,7 @@ void pl_anim_turn(PlTurnWork *player) {
             ((PlGameStateTurn *)g_game_state)->game_status_flg &= ~PL_GSTAT_LOCK_INPUT;
         }
     case PL_TURN_STEP:
-        skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
         bits = *player->keyframe_flg_ptr;
         if (bits & PL_KEYFRAME_FOOTSTEP_FLG) {
             sndmgr_play_footstep_sfx(0, (((bits & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
@@ -933,7 +933,7 @@ void pl_anim_item_pickup(PlPickupWork *player, s32 anim_tbl, s32 anim_data) {
         player->spd_x = 0;
         ((PlGameStatePickup *)g_game_state)->game_status_flg |= PL_GSTAT_PICKUP_LOCK;
     case PL_PICKUP_REACH:
-        player->routine_u.b[2] += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_NORMAL);
+        player->routine_u.b[2] += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_PICKUP_OPEN_PROMPT:
         g_stat_work_screen_mode = 2;
@@ -946,7 +946,7 @@ void pl_anim_item_pickup(PlPickupWork *player, s32 anim_tbl, s32 anim_data) {
         player->anim_ctrl = PL_ANIM_PICKUP;
         player->routine_u.b[2] = PL_PICKUP_STAND_UP;
     case PL_PICKUP_STAND_UP:
-        player->routine_u.b[2] += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_REV_NORMAL);
+        player->routine_u.b[2] += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_REV_NORMAL);
         break;
     case PL_PICKUP_DONE:
         analog_cam_update_yaw();
@@ -983,7 +983,7 @@ void pl_anim_stairs(PlStairsWork *player) {
                 player->routine_u.s.routine_2 = PL_STAIRS_ENTRY_INIT;
                 actor_turn_toward_yaw(player, player->step_yaw, PL_STAIRS_TURN_SPEED);
             }
-            skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+            skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
             break;
         case PL_STAIRS_ENTRY_INIT:
             player->anim_ctrl.w = (tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3;
@@ -995,8 +995,8 @@ void pl_anim_stairs(PlStairsWork *player) {
             player->col_obj_ptr->col_or_at_y = &g_pl_stairs_target_pos;
             player->step_yaw = 0;
         case PL_STAIRS_ENTRY_STEP:
-            actor_extract_anim_root_delta(player, player->wpn_anim_tbl, player->wpn_anim_data, 0);
-            if (skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_FAST) != 0) {
+            actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), 0);
+            if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_FAST) != 0) {
                 player->routine_u.s.routine_2 = PL_STAIRS_MID_STEPS;
                 player->anim_ctrl.w = (tbl[player->step_phase] + 1) << 24;
                 if (--player->step_cnt_u.h == 0) {
@@ -1023,8 +1023,8 @@ void pl_anim_stairs(PlStairsWork *player) {
             step_ofs.x = player->step_yaw;
             goto do_xform;
         case PL_STAIRS_MID_STEPS:
-            actor_extract_anim_root_delta(player, player->wpn_anim_tbl, player->wpn_anim_data, 0);
-            if (skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_NORMAL) != 0) {
+            actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), 0);
+            if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL) != 0) {
                 if (--player->step_cnt_u.h == 0) {
                     player->routine_u.s.routine_2 = PL_STAIRS_EXIT_STEP;
                     player->anim_ctrl.w = (tbl[player->step_phase] + 2) << 24;
@@ -1032,8 +1032,8 @@ void pl_anim_stairs(PlStairsWork *player) {
             }
             goto case45_tail;
         case PL_STAIRS_EXIT_STEP:
-            actor_extract_anim_root_delta(player, player->wpn_anim_tbl, player->wpn_anim_data, 0);
-            if (skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_NORMAL) != 0) {
+            actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), 0);
+            if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL) != 0) {
                 player->routine_u.s.routine_2 = PL_STAIRS_SETTLE_INIT;
             }
 case45_tail:
@@ -1078,8 +1078,8 @@ do_xform:
             g_pl_stairs_target_pos.x = step_ofs.x + p->x;
             g_pl_stairs_target_pos.y = step_ofs.y + p->y;
             g_pl_stairs_target_pos.z = step_ofs.z + p->z;
-            actor_extract_anim_root_delta(player, player->prim_anim_tbl, player->prim_anim_data, 0);
-            skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+            actor_extract_anim_root_delta(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), 0);
+            skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
             actor_apply_local_vel_xz(player, 0);
             if (player->anim_ctrl.b[1] >= PL_STAIRS_SETTLE_DONE_FRAME_U) {
                 player->be_flg &= ~8;
@@ -1118,7 +1118,7 @@ void pl_anim_climb_up(PlClimbUpWork *player) {
         ((PlGameStateClimbUp *)g_game_state)->game_status_flg |= PL_GSTAT_LOCK_INPUT;
         player->be_flg |= 4;
     case PL_CLIMB_UP_ALIGN_YAW:
-        skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->rot_y & ANGLE_45) {
             player->rot_y += (player->rot_y >> 2) & BYTE_MASK;
         } else {
@@ -1176,7 +1176,7 @@ void pl_anim_climb_up(PlClimbUpWork *player) {
                 player->be_flg &= ~8;
             }
         }
-        player->routine_3 += skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_FAST);
+        player->routine_3 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_FAST);
         if (player->climb_rot_y < player->climb_base_y) {
             if (player->anim.b.move_cnt < PL_CLIMB_UP_SPLASH_END_F && (player->anim.b.move_cnt & 1)) {
                 wpn_spawn_water_splash_ring(player);
@@ -1211,7 +1211,7 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
         player->anim_ctrl.w = PL_ANIM_CLIMB_DN_STEP;
         player->be_flg |= 4;
     case PL_CLIMB_DN_STEP_OFF:
-        player->routine_3 += skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_NORMAL);
+        player->routine_3 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->actor_id != PL_ACTOR_ID_SHERRY) {
             if (player->anim_ctrl.b.b1 == PL_CLIMB_DN_STEP_FRAME) {
                 player->routine_3 = PL_CLIMB_DN_FALL_INIT;
@@ -1261,7 +1261,7 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
         if (player->climb_target_ptr != NULL) {
             col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FALL);
         }
-        skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->climb_rot_y < player->climb_base_y) {
             if (player->climb_cnt == 0) {
                 player->climb_cnt = PL_CLIMB_DN_SPLASH_INIT;
@@ -1298,7 +1298,7 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
         if (player->climb_target_ptr != NULL) {
             col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FALL);
         }
-        player->routine_3 += skelanim_step_euler_keyframe(player, player->wpn_anim_tbl, player->wpn_anim_data, PL_SKEL_PLAY_NORMAL);
+        player->routine_3 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_CLIMB_DN_DONE:
         ((PlGameStateClimbDown *)g_game_state)->game_status_flg &= ~PL_GSTAT_LOCK_INPUT;
@@ -1351,7 +1351,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
             sndmgr_play_footstep_sfx(1, (((u32)(flags & PL_KEYFRAME_FOOT_SIDE_FLG) >> 13) * 3) + 4, player);
             ((PlGameStatePushSfx *)g_game_state)->footstep_snd_flg |= 4;
         }
-        skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->rot_y & ANGLE_45) {
             player->rot_y += (player->rot_y >> 2) & BYTE_MASK;
         } else {
@@ -1366,7 +1366,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         ((PlPushFrameView *)player)->routine_2 = PL_PUSH_BRACE_ANIM;
         player->anim_ctrl = PL_ANIM_PUSH_BRACE;
     case PL_PUSH_BRACE_ANIM:
-        ((PlPushFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_NORMAL);
+        ((PlPushFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_PUSH_SHOVE_INIT:
         ((PlPushFrameView *)player)->routine_2 = PL_PUSH_SHOVE_LOOP;
@@ -1378,7 +1378,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
             pad_rumble_add_large(3, PL_PUSH_RUMBLE_MAG, 0);
             pad_rumble_add_ramp(PL_PUSH_RUMBLE_RAMP_DUR, PL_PUSH_RUMBLE_MAG, 0, 3);
         }
-        skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->actor_id == PL_ACTOR_ID_SHERRY) {
             player->spd_x = 5;
         }
@@ -1393,7 +1393,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         actor_apply_local_vel_xz(player, 0);
         break;
     case PL_PUSH_RELEASE_ANIM:
-        ((PlPushFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_REV_NORMAL);
+        ((PlPushFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_REV_NORMAL);
         break;
     case PL_PUSH_DONE:
         analog_cam_update_yaw();
@@ -1429,11 +1429,11 @@ void pl_anim_auto_walk(PlAutoWalkWork *player) {
             player->routine.b.r2 = PL_AUTOWALK_WALK;
             player->step_yaw = PL_AUTOWALK_FRAMES;
         }
-        skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_AUTOWALK_WALK:
-        actor_extract_anim_root_delta(player, player->prim_anim_tbl, player->prim_anim_data, 0);
-        skelanim_step_euler_keyframe(player, player->prim_anim_tbl, player->prim_anim_data, PL_SKEL_PLAY_NORMAL);
+        actor_extract_anim_root_delta(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), 0);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
         if (--player->step_yaw == -1) {
             analog_cam_update_yaw();
             player->routine.word = RE2_RTN_MOVE_0;
@@ -1473,7 +1473,7 @@ void pl_dmg_flinch_light(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) {
         player->dmg_flg |= PL_DMG_FLG_KNOCKED;
         player->be_flg &= ~4;
     case PL_FLINCH_PLAY:
-        player->routine.b.r2 += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_FAST);
+        player->routine.b.r2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_FAST);
         return;
     case PL_FLINCH_DONE:
         analog_cam_update_yaw();
@@ -1502,7 +1502,7 @@ void pl_dmg_flinch_knockback(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) 
         if (player->anim_ctrl.b.blend_flg != 0) {
             actor_apply_local_vel_xz(player, 0);
         }
-        player->routine.b.r2 += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_FAST);
+        player->routine.b.r2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_FAST);
         return;
     case PL_FLINCH_DONE:
         analog_cam_update_yaw();
@@ -1532,7 +1532,7 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
             player->routine.b.r2 = PL_KDBACK_RECOVER_INIT;
         }
         actor_apply_local_vel_xz(player, 0);
-        skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST);
         player->spd_x += PL_KDBACK_SLIDE_ACCEL;
         if (player->sca_flg & 1) {
             player->routine.b.r2 = PL_KDBACK_WALL_HIT_INIT;
@@ -1545,7 +1545,7 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
         /* fallthrough */
     case PL_KDBACK_RECOVER_SLIDE:
         actor_apply_local_vel_xz(player, 0);
-        player->routine.b.r2 += skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST);
+        player->routine.b.r2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST);
         player->spd_x += PL_KDBACK_RECOVER_ACCEL;
         if (player->spd_x > 0) {
             player->spd_x = 0;
@@ -1566,7 +1566,7 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
         pad_rumble_add_large(5, PL_KDBACK_WALL_RUMBLE_MAG, 0);
         /* fallthrough */
     case PL_KDBACK_WALL_HIT_PLAY:
-        player->routine.b.r2 += skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST);
+        player->routine.b.r2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST);
         break;
     case PL_KDBACK_DOWN_INIT:
         player->anim_ctrl.word = PL_ANIM_KD_DOWN;
@@ -1588,7 +1588,7 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
     case PL_KDBACK_DOWN_STRUGGLE:
         {
             s32 dmg;
-            skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_REV_FAST);
+            skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_REV_FAST);
             dmg = actor_check_struggle_input() * 5 + 1;
             player->step_yaw -= dmg;
             if (player->step_yaw < 0) {
@@ -1602,13 +1602,13 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
         player->dmg_type_flg = 0;
         /* fallthrough */
     case PL_KDBACK_RISE_ROLL:
-        if (skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST) != 0) {
             player->routine.b.r2 = PL_KDBACK_RISE_STAND;
             player->anim_ctrl.word = PL_ANIM_KD_RISE_STAND;
         }
         break;
     case PL_KDBACK_RISE_STAND:
-        if (skelanim_step_euler_keyframe(player, player->ext_anim_tbl, player->ext_anim_data, PL_SKEL_PLAY_REV_FAST) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->ext_anim_tbl), F5_PTR(void, player->ext_anim_data), PL_SKEL_PLAY_REV_FAST) != 0) {
             player->routine.b.r2 = PL_KDBACK_DONE;
         }
         break;
@@ -1632,7 +1632,7 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
             sndmgr_queue_sfx_3d(PL_SFX_DMG_VOICE_2, player->pos_x);
         }
         actor_apply_local_vel_xz(player, 0);
-        ((PlKnockdownFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST);
+        ((PlKnockdownFrameView *)player)->routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST);
         if (((PlKnockdownFrameView *)player)->blend_flg != 0) {
             player->spd_x -= PL_KDFRONT_DECEL_AIR;
         } else {
@@ -1659,7 +1659,7 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
             player->step_yaw += PL_KD_DOWN_TICKS_ADD_ZERO;
         }
     case PL_KDFRONT_DOWN_STRUGGLE:
-        skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_REV_FAST);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_REV_FAST);
         {
             s32 d = actor_check_struggle_input() * 3 + 1;
             player->step_yaw -= d;
@@ -1673,13 +1673,13 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
         ((PlKnockdownFrameView *)player)->routine_2 = PL_KDFRONT_RISE_ROLL;
         player->dmg_type_flg = 0;
     case PL_KDFRONT_RISE_ROLL:
-        if (skelanim_step_euler_keyframe(player, player->sec_anim_tbl, player->sec_anim_data, PL_SKEL_PLAY_FAST) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST) != 0) {
             ((PlKnockdownFrameView *)player)->routine_2 = PL_KDFRONT_RISE_STAND;
             player->anim_ctrl = PL_ANIM_KD_RISE_STAND;
         }
         break;
     case PL_KDFRONT_RISE_STAND:
-        if (skelanim_step_euler_keyframe(player, player->ext_anim_tbl, player->ext_anim_data, PL_SKEL_PLAY_REV_FAST) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->ext_anim_tbl), F5_PTR(void, player->ext_anim_data), PL_SKEL_PLAY_REV_FAST) != 0) {
             analog_cam_update_yaw();
             player->routine_word = RE2_RTN_MOVE_0;
             player->dmg_type_flg = 0;
@@ -1712,7 +1712,7 @@ void pl_death_collapse(PlFlinchWork *player, s32 anim_tbl, s32 anim_data) {
         pad_rumble_add_ramp(PL_DEATH_RUMBLE_RAMP_DUR, PL_DEATH_RUMBLE_MAG, 0, 8);
         
     case PL_DEATH_COLLAPSE_FALL:
-        player->routine.b.r2 += skelanim_step_euler_keyframe(player, anim_tbl, anim_data, PL_SKEL_PLAY_NORMAL);
+        player->routine.b.r2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_DEATH_COLLAPSE_DONE:
         player->routine.word = PL_RTN_DEAD_POOL;

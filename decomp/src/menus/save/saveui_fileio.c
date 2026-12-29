@@ -67,16 +67,16 @@ extern s32 g_saveui_reply_mesg_queue;
 extern Slot g_saveui_sram_slot_bodies[];
 extern PfsMgr g_saveui_pfs_dir_state;
 
-extern void osRecvMesg(void *, s32, s32);
-extern void osSendMesg(void *, s32, s32);
-extern void memcpy(void *, void *, s32);
-extern void re2_strncpy(void *, void *, s32);
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSendMesg(void *, s32, s32);
+extern void *memcpy(void *, const void *, u32);
+extern void *re2_strncpy(void *, void *, u32);
 extern void sipak_send_request_msg(Req *);
 extern void saveui_clear_events_noop(void);
 extern s32 saveui_wait_pak_result(void);
 extern s32 saveui_req_probe_device(s32);
-extern s32 saveui_req_read_dir();
-extern s32 saveui_format_pak_stub();
+extern s32 saveui_req_read_dir(s32);
+extern s32 saveui_format_pak_stub(void *);
 
 s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 game_code, s32 nbytes, s32 offset) {
     g_saveui_sipak_req.type = SIPAK_REQ_READ_FILE;
@@ -101,7 +101,7 @@ s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 ga
         return g_saveui_pak_io_result;
     }
     sipak_send_request_msg(&g_saveui_sipak_req);
-    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    osRecvMesg(&g_saveui_reply_mesg_queue, NULL, 1);
     return g_saveui_pak_io_result;
 }
 

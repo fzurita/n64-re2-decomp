@@ -1279,23 +1279,23 @@ extern void (*k_adaai_aim_substate_table[])(void *);
 extern void ik_update_head_look_at(void *, s32);
 extern void col_resolve_actor_all(void *);
 extern void col_check_actor_bg(void *, s32);
-extern s32 ik_update_coat_tail_part();
-extern s32 ik_update_hair_chain_all();
+extern void ik_update_coat_tail_part(void *);
+extern void ik_update_hair_chain_all(void *);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern s32 skin_init_torso_limb_joints(NpcAdaInitActor *, s32);
-extern void partner_ai_pre_render_hook(void);
+extern void *skin_init_torso_limb_joints(NpcAdaInitActor *, void *);
+extern void partner_ai_pre_render_hook(void *);
 extern void partner_ai_post_render_noop(void);
-extern void mirror_post_pass_noop(void *, s32);
-extern s32 skin_init_passthrough();
-extern s32 skin_draw_with_mirror_check();
+extern void mirror_post_pass_noop(void);
+extern s32 skin_init_passthrough(s32, s32);
+extern void skin_draw_with_mirror_check(void *);
 extern s32 gte_sqrt_u32(s32);
-extern void blk_path_update_enemy_route(NpcFollowActor *, Vec32 *, s32, s32);
+extern s32 blk_path_update_enemy_route(NpcFollowActor *, Vec32 *, s32, s32);
 extern u8 blk_path_find_zone_at_pos(s32, s32);
-extern void partner_ai_pick_closer_offset(s32, s32, s32, SVec4 *);
-extern void sherryai_eval_tactics_and_run(s32, s32, s32);
+extern u32 partner_ai_pick_closer_offset(s32, s32, s32, SVec4 *);
+extern void sherryai_eval_tactics_and_run(void *, s32, s32);
 extern void partner_ai_scan_nearest_enemies(void *);
 extern u32 partner_ai_classify_threat_state(void *, s32);
-extern s32 actor_calc_turn_step_yaw();
+extern s32 actor_calc_turn_step_yaw(void *, s32, s32);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void partner_gun_dispatch_state(void *, s32, s32);
 void npcai_update_fade_parts(NpcFadeActor *actor);
@@ -1313,19 +1313,19 @@ void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 a
 extern Fn3 k_partner_ai_anim_state_table[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern u8 actor_is_target_in_front(void *, void *);
 extern u32 actor_rand_u8(void);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void actor_turn_toward_yaw(void *, s32, s32);
 extern s32 bitflag_test(void *, s32);
-extern void col_em_check_climb_drop(void *);
-extern void esp_spawn_basic(s32, s16, void *, void *);
+extern s32 col_em_check_climb_drop(void *);
+extern s32 esp_spawn_basic(s32, s16, void *, void *);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void morph_anim_eval_part_and_bones(void *, void *);
 extern void *partner_ai_pick_alternate_enemy(void *, void *);
 extern void *partner_ai_pick_best_front_enemy(void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void t64rq_bind_secondary_tex_variant(void *, void *, s32);
 extern u8 g_game_state[];
@@ -1440,8 +1440,8 @@ void npcai_post_leon_tex_swap(NpcIronsInitActor *actor) {
     }
 }
 
-void npcai_post_claire_hair(void) {
-    ik_update_hair_chain_all();
+void npcai_post_claire_hair(void *actor) {
+    ik_update_hair_chain_all(actor);
 }
 
 void npcai_post_static_noop(void) {
@@ -1467,7 +1467,7 @@ void npcai_init_actor(NpcInitActor *e, s32 anim_table, s32 anim_data) {
     e->hit_col_ptr = e;
     e->anim_state = 0;
     e->init_scale = hp;
-    skelanim_step_euler_keyframe(e, anim_table, anim_data, NPC_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(e, F5_PTR(void, anim_table), F5_PTR(void, anim_data), NPC_ANIM_SPEED_NORMAL);
     if (e->em_id != NPC_EM_ID_PROP) {
         NpcInitColPart *sub;
         e->aim_part_idx = 8;
@@ -1640,10 +1640,10 @@ void npcai_init_ada(NpcAdaInitActor *actor) {
         ((NpcAdaPartsBuf *)s)->part_extra.be_flag = 1;
     }
     actor->parts->be_flag |= NPC_PART_FLAG_SKIN_ROOT;
-    actor->pre_render_cb = partner_ai_pre_render_hook;
+    actor->pre_render_cb = (void (*)(void))partner_ai_pre_render_hook;
     actor->post_render_cb = partner_ai_post_render_noop;
     if (!(actor->status_flags & NPC_STATUS_SKIN_INIT)) {
-        ((NpcAdaInitGameView *)g_game_state)->heap_cur = skin_init_torso_limb_joints(actor, ((NpcAdaInitGameView *)g_game_state)->heap_cur);
+        ((NpcAdaInitGameView *)g_game_state)->heap_cur = F5_PTR_ADDR(skin_init_torso_limb_joints(actor, F5_PTR(void, ((NpcAdaInitGameView *)g_game_state)->heap_cur)));
     }
     actor->status_flags |= NPC_STATUS_SKIN_INIT;
     if (((NpcAdaInitGameView *)g_game_state)->game_flags & NPC_GAME_FLAG_PARTNER_ACTIVE) {
@@ -1802,7 +1802,7 @@ void npcai_init_fade_npc(NpcFadeActor *actor) {
     }
     do {
         p = &actor->parts[k_npcai_fade_part_pairs[i - 1].part_idx];
-        mirror_post_pass_noop(&p->part_sub_flags, 1);
+        ((void (*)(void *, s32))mirror_post_pass_noop)(&p->part_sub_flags, 1);
         p->part_alpha = 0;
         p->part_scale = 0;
         p->part_sub_flags |= 2;
@@ -1829,7 +1829,7 @@ void npcai_init_leon_special(NpcAdaInitActor *actor) {
     actor->pre_render_cb = (void (*)(void))skin_draw_with_mirror_check;
     actor->post_render_cb = partner_ai_post_render_noop;
     if (!(actor->status_flags & NPC_STATUS_SKIN_INIT)) {
-        ((NpcPropInitGameView *)g_game_state)->heap_cur = skin_init_passthrough(actor, ((NpcPropInitGameView *)g_game_state)->heap_cur);
+        ((NpcPropInitGameView *)g_game_state)->heap_cur = skin_init_passthrough(F5_PTR_ADDR(actor), ((NpcPropInitGameView *)g_game_state)->heap_cur);
     }
     actor->partner_flags = 0;
     actor->combat_timer = 0;
@@ -2217,7 +2217,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             if (actor->anim_state.b[1] == NPC_BURST_FRAME_EVT_ADV) {
                 ((NpcIronsBurstGameView *)g_game_state)->event_actor->r_no_2 = 5;
             }
-            actor->r_no_2 += skelanim_step_euler_keyframe(actor, s3, s4, NPC_ANIM_SPEED_NORMAL);
+            actor->r_no_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, s3), F5_PTR(void, s4), NPC_ANIM_SPEED_NORMAL);
             break;
         case NPC_CHESTBURST_HOLD_INIT:
             actor->target_yaw = NPC_BURST_HOLD_INIT;
@@ -2383,7 +2383,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
         if (actor->u1E8.b.anim_frame == NPC_BURST_FRAME_EVT_ADV) {
             ((NpcBenBurstGameView *)g_game_state)->event_actor->r_no_2 = 5;
         }
-        actor->r_no_2 += skelanim_step_euler_keyframe(actor, s3, s4, NPC_ANIM_SPEED_NORMAL);
+        actor->r_no_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, s3), F5_PTR(void, s4), NPC_ANIM_SPEED_NORMAL);
         break;
     case NPC_CHESTBURST_HOLD_INIT:
         actor->target_yaw = NPC_BURST_HOLD_INIT;
@@ -2470,7 +2470,7 @@ void npcai_dispatch_partner_ai(NpcPartnerDispatchActor *actor, s32 anim_table, s
     }
     em_id = actor->em_id;
     if ((em_id == NPC_EM_ID_SHERRY) || (em_id == NPC_EM_ID_SHERRY_ALT)) {
-        sherryai_eval_tactics_and_run((s32)actor, anim_table, anim_data);
+        sherryai_eval_tactics_and_run(actor, anim_table, anim_data);
         return;
     }
     adaai_eval_tactics_and_run((AdaTacticEvalActor *)actor, anim_table, anim_data);
@@ -2830,7 +2830,7 @@ void adaai_anim_idle_stance(AdaIdleAnimActor *actor) {
         actor->r_no_2 = 1;
         actor->anim_state = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
     case PARTNER_ANIM_STEP:
-        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, NPC_ANIM_SPEED_PARTNER);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
         break;
     }
 }
@@ -3021,8 +3021,8 @@ void adaai_anim_walk_step(AdaWalkStepActor *actor) {
         actor->target_yaw = ADA_WALK_STOP_TIMEOUT;
         actor->turn_step = ADA_WALK_STOP_TIMEOUT;
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(actor, actor->goal_x, actor->goal_z, 0);
-        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, NPC_ANIM_SPEED_PARTNER);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
         flags = *actor->anim_event_ptr;
         if (flags & NPC_ANIM_EVT_FOOTSTEP) {
             sndmgr_play_footstep_sfx(0, (((u32)(flags & NPC_ANIM_EVT_FOOT_SIDE) >> 13) * 3) + 4, actor);
@@ -3154,8 +3154,8 @@ void adaai_anim_run_step(AdaRunStepActor *actor) {
         actor->u1E8.anim_state = (b << 24) + NPC_ANIM_FLAGS_NORMAL;
     }
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(actor, actor->goal_x, actor->goal_z, 0);
-        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, NPC_ANIM_SPEED_PARTNER);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
         flags = *actor->anim_event_ptr;
         if (flags & NPC_ANIM_EVT_FOOTSTEP) {
             sndmgr_play_footstep_sfx(1, (((flags & NPC_ANIM_EVT_FOOT_SIDE) >> 13) * 3) + 4, actor);
@@ -3211,8 +3211,8 @@ void adaai_anim_sidestep_step(AdaSidestepActor *actor, s32 anim_table, s32 anim_
         }
         actor->target_yaw = ADA_SIDESTEP_TIMER_INIT;
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(actor, anim_table, anim_data, 0);
-        skelanim_step_euler_keyframe(actor, anim_table, anim_data, NPC_ANIM_SPEED_PARTNER);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_table), F5_PTR(void, anim_data), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_table), F5_PTR(void, anim_data), NPC_ANIM_SPEED_PARTNER);
         flags = *actor->anim_event_ptr;
         if (flags & NPC_ANIM_EVT_FOOTSTEP) {
             sndmgr_play_footstep_sfx(0, (((u32)(flags & NPC_ANIM_EVT_FOOT_SIDE) >> 13) * 3) + 4, actor);
@@ -3249,7 +3249,7 @@ void adaai_anim_turn_in_place(AdaTurnActor *actor) {
         actor->turn_speed = 0;
         actor->anim_state = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
     case PARTNER_ANIM_STEP:
-        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, NPC_ANIM_SPEED_PARTNER);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
         flags = *actor->anim_event_ptr;
         if (flags & NPC_ANIM_EVT_FOOTSTEP) {
             sndmgr_play_footstep_sfx(0, (((u32)(flags & NPC_ANIM_EVT_FOOT_SIDE) >> 13) * 3) + 4, actor);

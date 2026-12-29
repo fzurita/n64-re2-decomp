@@ -84,19 +84,19 @@ extern void fade_start_channel(s32, s32, s32, s32);
 extern s32 fade_is_channel_done(s32);
 extern void main_rotate_sprite_quad_2d(Sprite27 *, Quad16 *, f32);
 extern void prim_reset_rdp_cache(void);
-extern s32 prim_draw_poly_ft4_quad(s32, Sprite27 *, s32);
+extern void *prim_draw_poly_ft4_quad(void *, Sprite27 *, u8);
 extern void prim_set_xy4(Sprite27 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void prim_set_uv4_ft4(Sprite27 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern Sprite27 *prim_load_rom_tex(s32, TexInfo *, s32, s32);
-extern void msg_printf_small(s32, s32, s32, s32, void *);
-extern void msg_printf_large(s32, s32, s32, s32, void *);
+extern Sprite27 *prim_load_rom_tex(void *, TexInfo *, u16, s32);
+extern s32 msg_printf_small(s32, s32, s32, s32, void *, ...);
+extern s32 msg_printf_large(s32, s32, s32, s32, void *, ...);
 extern void msg_update_all(void);
 extern void task_sleep(s32);
 extern void task_exit(void);
-extern s32 pad_ring_get_port(s32, s32);
+extern void *pad_ring_get_port(void *, u32);
 extern void re2_memset(void *, s32, s32);
-extern s32 main_frame_tick();
-extern s32 main_system_init();
+extern void main_frame_tick(void);
+extern void main_system_init(void);
 
 void boot_intro_logo_sequence(void) {
     TexInfo tex;
@@ -113,7 +113,7 @@ void boot_intro_logo_sequence(void) {
 
     fade_set_bg_clear_mode(0, 0);
     g_pause_disable_flag = 1;
-    if (pad_ring_get_port(g_pad_ring_mgr, 0) == 0) {
+    if (pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0) == NULL) {
         f32 blink = 0.0f;
         while (1) {
             blink += BOOT_NO_CTRL_BLINK_STEP_F;
@@ -148,7 +148,7 @@ void boot_intro_logo_sequence(void) {
     fade_set_bg_clear_mode(2, 0);
     g_pause_disable_flag = 0;
     {
-        Sprite27 *tmp = prim_load_rom_tex(g_arena_room_scratch_buf + BOOT_LOGO_TEX_SCRATCH_OFF, &tex, BOOT_LOGO_TEX_ARCHIVE_ID, 0);
+        Sprite27 *tmp = prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf + BOOT_LOGO_TEX_SCRATCH_OFF), &tex, BOOT_LOGO_TEX_ARCHIVE_ID, 0);
         TexInfo *pt;
         prim_reset_rdp_cache();
         spr = tmp;
@@ -204,7 +204,7 @@ void boot_intro_logo_sequence(void) {
             if (t > BOOT_LOGO_HOLD_SEC_F) {
                 state = 2;
             }
-            g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
+            g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
         } else if (state == 2) {
             f32 dt = t - BOOT_LOGO_HOLD_SEC_F;
             f32 ratio = 1.0f;
@@ -252,13 +252,13 @@ void boot_intro_logo_sequence(void) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
-                    g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
+                    g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
                 }
                 if (old0 != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, old0);
                     old0 = 0.0f;
                     spr->b = 0;
-                    g_game_state_hi.ot_head = prim_draw_poly_ft4_quad(g_game_state_hi.ot_head, spr, 0);
+                    g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
                 }
             }
             if (t > BOOT_LOGO_DONE_SEC_F) {

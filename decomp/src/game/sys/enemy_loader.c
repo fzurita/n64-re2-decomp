@@ -290,23 +290,23 @@ extern u8 *k_em_overlay_slot_tables[2];
 extern u8 g_game_state[];
 extern EmOvlRelocPatch *g_gfx_bg_zbuf_scratch_addr;
 
-extern s32 rom_archive_load_entry(u16, s32, s32, void *);
-extern s32 rom_archive_load_entry_sync(u16, s32, s32, void *);
-extern s32 rom_load_delta_stream(u16, s32);
-extern s32 rom_load_chunk_table(u16, s32);
-extern void mdlutil_fixup_model_ptrs(s32);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
+extern s32 rom_archive_load_entry_sync(s32, void *, s32, void *);
+extern u8 *rom_load_delta_stream(u16, u8 *);
+extern u8 *rom_load_chunk_table(u16, u8 *);
+extern void mdlutil_fixup_model_ptrs(void *);
 extern s32 bitflag_test(void *, s32);
-extern s32 t64rq_load_texture_set(s32, s32 *, s32 *, s32, void *);
+extern void *t64rq_load_texture_set(void *, s32 *, s32 *, s32, void *);
 extern s32 t64rq_load_dual_texture_set(s32, s32 *, s32 *, s32, void *);
-extern void t64rq_validate_mesh_tex_ids(void *, s32);
-extern void morph_anim_init_actor_data(EmSpawnWork *, s32);
+extern s32 t64rq_validate_mesh_tex_ids(void *, s32);
+extern void morph_anim_init_actor_data(EmSpawnWork *, void *);
 extern EmSpawnWork *mdlutil_clone_model_instance(EmSpawnWork *, EmSpawnWork *, void *);
-extern s32 skelanim_assign_part_buffer(EmSpawnWork *, EmSpawnWork *);
-extern EmSpawnWork *skelanim_init_skeleton_full(EmSpawnWork *, s32, s32, s32);
-extern void skelanim_reset_bone_poses(EmSpawnWork *, EmSpawnWork **);
-extern void zlib_stream_open_at(EmOvlInflateStream *, s32, s32);
+extern void *skelanim_assign_part_buffer(EmSpawnWork *, EmSpawnWork *);
+extern EmSpawnWork *skelanim_init_skeleton_full(EmSpawnWork *, void *, void *, s32);
+extern void skelanim_reset_bone_poses(EmSpawnWork *);
+extern void *zlib_stream_open_at(EmOvlInflateStream *, s32);
 extern void zlib_stream_close(EmOvlInflateStream *, s32);
-extern void zlib_inflate_buffer(EmOvlInflateStream *, s32, s32, s32);
+extern s32 zlib_inflate_buffer(EmOvlInflateStream *, u32, u8 *, s32);
 extern EmOvlSegEntry *rom_get_segment_entry(s32);
 extern void romdma_read_sync_swapped_args(s32, void *, u32);
 
@@ -409,8 +409,8 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     s1 = entry[0];
     s4 = entry[1];
     work->emd_model_ptr = ptr;
-    ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], ptr, 0, &k_tag_emd);
-    mdlutil_fixup_model_ptrs(work->emd_model_ptr);
+    ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], F5_PTR(void, ptr), 0, &k_tag_emd);
+    mdlutil_fixup_model_ptrs(F5_PTR(void, work->emd_model_ptr));
     ptr = (s32)em_mgr_alloc_mesh_vtx_buf((EmMeshVtxAllocTarget *)work->mesh_desc, (void *)ptr);
     t64rq_validate_mesh_tex_ids(work->mesh_desc, s1);
     if ((enemy_id == EM_ID_ZOMBIE_1C) || (enemy_id == EM_ID_ZOMBIE_1F) || (enemy_id == EM_ID_ZOMBIE_ARMS) || (enemy_id == EM_ID_CROW) || (enemy_id == EM_ID_LICKER_RED) || (enemy_id == EM_ID_LICKER_GREY)) {
@@ -420,7 +420,7 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
         if (enemy_id == EM_ID_DUAL_TEX_ACTOR) {
             ptr = t64rq_load_dual_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
         } else {
-            ptr = t64rq_load_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
+            ptr = F5_PTR_ADDR(t64rq_load_texture_set(F5_PTR(void, ptr), &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc));
         }
     } else {
         work->tex_tlut_ptr = 0;
@@ -431,17 +431,17 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     ptr = (ptr + 7) & ~7;
     work->tex_slot_idx = -1;
     work->anim_delta_ptr_0 = ptr;
-    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 1], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 1], F5_PTR(u8, ptr))) + 7) & ~7;
     work->anim_seq_ptr_0 = ptr;
-    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 2], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 2], F5_PTR(u8, ptr))) + 7) & ~7;
     work->anim_delta_ptr_1 = ptr;
-    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 3], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 3], F5_PTR(u8, ptr))) + 7) & ~7;
     work->anim_seq_ptr_1 = ptr;
-    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 4], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 4], F5_PTR(u8, ptr))) + 7) & ~7;
     work->anim_delta_ptr_2 = ptr;
-    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 5], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 5], F5_PTR(u8, ptr))) + 7) & ~7;
     work->anim_seq_ptr_2 = ptr;
-    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], ptr) + 7) & ~7;
+    ptr = (F5_PTR_ADDR(rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], F5_PTR(u8, ptr))) + 7) & ~7;
 
     for (i = 0; k_em_sabun_enemy_ids[i] != INVALID_IDX_U8; i++) {
         if (work->em_id == k_em_sabun_enemy_ids[i]) {
@@ -450,7 +450,7 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     }
     if (k_em_sabun_enemy_ids[i] != INVALID_IDX_U8) {
         work->sabun_morph_ptr = ptr;
-        ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], ptr, 0, &k_tag_sabun);
+        ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], F5_PTR(void, ptr), 0, &k_tag_sabun);
         ptr = (ptr + 7) & ~7;
     } else {
         work->sabun_morph_ptr = 0;
@@ -513,7 +513,7 @@ done_slot:
 
 reuse:
     obj->routine_word = 0;
-    skelanim_reset_bone_poses(obj, p);
+    ((void (*)(EmSpawnWork *, EmSpawnWork **))skelanim_reset_bone_poses)(obj, p);
     obj->active_flags |= 1;
     g->em_active_cnt++;
     return obj;
@@ -597,8 +597,8 @@ alloc_new:
     obj->extra_state_0 = 0;
     obj->extra_state_1 = 0;
     obj->event_work_ptr = 0;
-    tmp = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, tmp), obj->anim_seq_ptr_0, 0);
-    morph_anim_init_actor_data(obj, obj->sabun_morph_ptr);
+    tmp = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, tmp), F5_PTR(void, obj->anim_seq_ptr_0), 0);
+    morph_anim_init_actor_data(obj, F5_PTR(void, obj->sabun_morph_ptr));
     g->heap_cursor = tmp;
     return obj;
 }
@@ -713,8 +713,8 @@ s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
     if (comp_size != 0) {
         if (comp_size != src_seg->dst_end - src_seg->dst_start) {
             s32 ret;
-            zlib_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr, comp_size);
-            zlib_inflate_buffer(&buf, src_seg->rom_src, dst_seg->dst_start, src_seg->comp_size);
+            zlib_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr);
+            zlib_inflate_buffer(&buf, src_seg->rom_src, F5_PTR(u8, dst_seg->dst_start), src_seg->comp_size);
             ret = buf.out_size;
             zlib_stream_close(&buf, 2);
             return ret;

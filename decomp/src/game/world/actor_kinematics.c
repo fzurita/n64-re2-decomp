@@ -978,19 +978,19 @@ extern SkinCamMtx g_cam_mirror_view_mtx;
 extern s32 k_skin_joint_mirror_torso;
 
 extern s32 gte_ratan(s32);
-extern s32 sndmgr_queue_actor_sfx();
-extern void rom_archive_load_entry(s32, void *, s32, void *);
+extern void sndmgr_queue_actor_sfx(u8, void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern void camutil_byte_copy(void *, void *, s32);
 extern void gte_rot_matrix_x(s32, ShadowMtxSlot *);
 extern Gfx *gfx_cam_emit_setup_dl(Gfx *);
 extern f32 fmath_atan2f(f32, f32);
 extern s32 gte_rsin(s32);
 extern void mirror_calc_rel_matrix(void *, IkPendulumMtx *, IkPendulumMtx *);
-extern s32 rom_load_paired_bundle(u16, s32);
+extern u32 *rom_load_paired_bundle(u16, u32 *);
 extern void bitflag_set(void *, u32);
 extern void mirror_clone_actor_parts(SkinMirrorActor *);
 extern u8 mirror_is_point_visible(void *, u32, void *);
-extern void camutil_noop_d(void *);
+extern void camutil_noop_d(void);
 extern void gte_mtx_scale(SkinScaledMtx *, SkinScaledVec *);
 extern void gte_mtx_transpose(SkinScaledMtx *, SkinScaledMtx *);
 extern u8 g_game_state[];
@@ -999,7 +999,7 @@ extern ShadowTexHeader g_shadow_tex_hdr;
 extern ShadowInitVtx g_shadow_vtx_pool[50][4];
 extern MATRIX k_gte_identity_mtx;
 
-extern s32 geom2d_point_in_quad(void *, s32);
+extern s32 geom2d_point_in_quad(void *, void *);
 extern void gte_apply_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 extern void gte_comp_matrix_asm(void *, void *, void *);
@@ -1010,7 +1010,7 @@ extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_rot_matrix_z(s32, void *);
 extern void gte_rot_matrix_zyx(void *, void *);
 extern u32 gte_sqrt_u32(s32);
-extern void t64rq_enqueue_skinned_part(void *, void *, s32);
+extern void t64rq_enqueue_skinned_part(void *, void *, void *);
 void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, KinRootSampleIn *anim_data, u32 *anim_tbl);
 void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base_yaw);
 void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw);
@@ -1659,7 +1659,7 @@ void shadow_render_all(void) {
                 (*vtx)[2].col = col2;
                 (*vtx)[3].col = col2;
                 pos = mat.t;
-                if (geom2d_point_in_quad(&pos, room_light) != 0) {
+                if (geom2d_point_in_quad(&pos, F5_PTR(void, room_light)) != 0) {
                     gte_mtx_to_n64_mtx(&mat, mtx);
                     GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_MTX_PUSH_MODELVIEW, (u32)mtx);
                     GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_VTX_QUAD_4, (u32)vtx);
@@ -2318,7 +2318,7 @@ void actor_load_room_event_anim(void) {
     }
     if (tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id] != INVALID_IDX_U16) {
         ((EvtAnimGameStateLoad *)g_game_state)->stage_info->room_anim_ptr = ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf;
-        ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf = rom_load_paired_bundle(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id], ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf);
+        ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf = F5_PTR_ADDR(rom_load_paired_bundle(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id], F5_PTR(u32, ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf)));
     }
 }
 
@@ -2658,12 +2658,12 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
     s32 tmp_mtx[16];
     u8 *sub = actor->parts_ptr;
 
-    camutil_noop_d(sub + SKIN_SUB_LIGHT_OFS);
+    ((void (*)(void *))camutil_noop_d)(sub + SKIN_SUB_LIGHT_OFS);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, tmp_mtx);
-    if (geom2d_point_in_quad(&actor->pos_x, ((SkinRootDlGameState *)g_game_state)->room_light_ptr) != 0) {
+    if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((SkinRootDlGameState *)g_game_state)->room_light_ptr)) != 0) {
         if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
             gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + SKIN_SUB_MTX_OFS);
-            t64rq_enqueue_skinned_part(sub, &actor->actor_work_buf, 0);
+            t64rq_enqueue_skinned_part(sub, &actor->actor_work_buf, NULL);
         }
     }
 }
@@ -2679,7 +2679,7 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
     SkinScaledVec v;
 
     if (bone->flags & 1) {
-        camutil_noop_d(&actor->parts_ptr->world_tx);
+        ((void (*)(void *))camutil_noop_d)(&actor->parts_ptr->world_tx);
         gte_mul_matrix2_asm(&k_gte_identity_mtx, m0);
 
         if (bone->flags & SKIN_BONE_SCALE_LOCAL_FLAG) {
@@ -2718,10 +2718,10 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
             gte_mul_matrix2_asm(&m1, m0);
         }
 
-        if (geom2d_point_in_quad(&actor->pos_x, ((SkinScaledGameState *)g_game_state)->room_light_ptr) != 0) {
+        if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((SkinScaledGameState *)g_game_state)->room_light_ptr)) != 0) {
             if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
                 gte_mtx_to_n64_mtx(m0, &bone->light_mtx_buf);
-                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf, 0);
+                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf, NULL);
             }
         }
     }

@@ -53,13 +53,13 @@ extern MpegLayer g_mpeg_base_layer;
 extern MpegLayer *g_mpeg_cur_layer;
 extern s32 g_mpeg_system_stream_flag;
 
-extern void *mpeg_arena_alloc();
-extern s32 rom_archive_read_raw_slice();
-extern s32 osInvalDCache();
-extern s32 rom_archive_get_unpacked_size();
+extern void *mpeg_arena_alloc(s32);
+extern s32 rom_archive_read_raw_slice(s32, void *, s32, s32);
+extern void osInvalDCache(void *, s32);
+extern s32 rom_archive_get_unpacked_size(s32);
 extern void osWritebackDCacheAll(void);
 extern void fmvrsp_config_yuv2rgb(u16, u16, u16, u16, s32);
-extern void fmvrsp_config_fb_blend(u16, u16, u16, u16, s32);
+extern s32 fmvrsp_config_fb_blend(u32, u32, u32, s32, s32);
 extern void mpeg_arena_init(void);
 void mpeg_flush_buffer(s32 N);
 s32 mpeg_get_bits(s32 num_bits);
@@ -72,15 +72,19 @@ void mpeg_rom_stream_init(void) {
 
 void mpeg_rom_stream_refill(s32 file_id) {
     if (*(s32 *)((s32)&g_mpeg_rom_stream_avail) == 0) {
-        osInvalDCache(*(s32 *)((s32)&g_mpeg_rom_stream_buf), MPEG_ROM_STREAM_CHUNK_SIZE);
-        rom_archive_read_raw_slice(file_id, *(s32 *)((s32)&g_mpeg_rom_stream_buf), *(s32 *)((s32)&g_mpeg_rom_stream_offset), MPEG_ROM_STREAM_CHUNK_SIZE, 0, ((s32)&g_mpeg_rom_stream_dma_ctx));
+        osInvalDCache(F5_PTR(void, *(s32 *)((s32)&g_mpeg_rom_stream_buf)), MPEG_ROM_STREAM_CHUNK_SIZE);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+        ((s32 (*)(s32, void *, s32, s32, s32, void *))rom_archive_read_raw_slice)(file_id, F5_PTR(void, *(s32 *)((s32)&g_mpeg_rom_stream_buf)), *(s32 *)((s32)&g_mpeg_rom_stream_offset), MPEG_ROM_STREAM_CHUNK_SIZE, 0, &g_mpeg_rom_stream_dma_ctx);
+#else
+        rom_archive_read_raw_slice(file_id, F5_PTR(void, *(s32 *)((s32)&g_mpeg_rom_stream_buf)), *(s32 *)((s32)&g_mpeg_rom_stream_offset), MPEG_ROM_STREAM_CHUNK_SIZE);
+#endif
         *(s32 *)((s32)&g_mpeg_rom_stream_avail) = MPEG_ROM_STREAM_CHUNK_SIZE;
         *(s32 *)((s32)&g_mpeg_rom_stream_offset) += MPEG_ROM_STREAM_CHUNK_SIZE;
     }
 }
 
 s32 mpeg_rom_stream_open(s32 file_id) {
-    *(s32 *)((s32)&g_mpeg_rom_stream_remaining) = rom_archive_get_unpacked_size();
+    *(s32 *)((s32)&g_mpeg_rom_stream_remaining) = rom_archive_get_unpacked_size(file_id);
     mpeg_rom_stream_refill(file_id);
     return file_id;
 }

@@ -425,7 +425,7 @@ extern u8 g_t64rq_render_node_pool[];
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
-extern u32 rom_archive_load_entry(u32, u32, s32, void *);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 
 void t64rq_init_bucket_pool(void) {
     s32 i;
@@ -1143,7 +1143,7 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
             }
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
+            cur += rom_archive_load_entry(*p, F5_PTR(void, cur), 1, &k_tag_t64);
             *out2 = t64rq_register_tex_single(*out1);
         next:
             p++;
@@ -1202,16 +1202,16 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
         if (*p == *p2) {
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
+            cur += rom_archive_load_entry(*p, F5_PTR(void, cur), 1, &k_tag_t64);
             *out2 = t64rq_register_tex_single(*out1);
         } else {
             u32 second;
             cur = (cur + 7) & ~7;
             *out1 = cur;
-            cur += rom_archive_load_entry(*p, cur, 1, &k_tag_t64);
+            cur += rom_archive_load_entry(*p, F5_PTR(void, cur), 1, &k_tag_t64);
             cur = (cur + 7) & ~7;
             second = cur;
-            cur += rom_archive_load_entry(*p2, cur, 1, &k_tag_t64);
+            cur += rom_archive_load_entry(*p2, F5_PTR(void, cur), 1, &k_tag_t64);
             *out2 = t64rq_register_tex_dual(*out1, second);
         }
         p++;

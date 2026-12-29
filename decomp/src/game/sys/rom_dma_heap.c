@@ -80,14 +80,14 @@ extern void *arena_alloc_top_down(s32);
 extern void hwSetHooks(void *);
 extern s32 osPiStartDma(void *, s32, s32, s32, void *, s32, void *);
 extern void osCreateMesgQueue(void *, void *, s32);
-extern void osSendMesg(void *, s32, s32);
-extern s32 osRecvMesg(void *, s32, s32);
+extern s32 osSendMesg(void *, s32, s32);
+extern s32 osRecvMesg(void *, void *, s32);
 extern void osInvalDCache(void *, s32);
 extern void osWritebackDCache(void *, s32);
 extern void osYieldThread(void);
-extern s32 osCreateThread();
-extern s32 osCreatePiManager();
-extern s32 osStartThread();
+extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
+extern void osCreatePiManager(s32, void *, void *, s32);
+extern void osStartThread(void *);
 
 s32 romdma_to_cart_kseg1(s32 rom_addr) {
     return (rom_addr & ROMDMA_CART_OFFSET_MASK) | ROMDMA_CART_KSEG1_BASE;
@@ -193,7 +193,7 @@ void romdma_thread_main(void) {
     osCreateMesgQueue(&g_romdma_pi_done_mq, &g_romdma_pi_done_mq_buf, ROMDMA_PI_DONE_MQ_LEN);
     ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
     while (1) {
-        osRecvMesg(&g_romdma_pi_done_mq, 0, 1);
+        osRecvMesg(&g_romdma_pi_done_mq, NULL, 1);
         if (((RomDmaThreadBatchState *)g_romdma_batch_state)->active != 0) {
             if (!romdma_submit_next_batch_entry()) {
                 ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
@@ -241,12 +241,12 @@ void romdma_read_sync(void *ram_addr, s32 rom_addr, s32 size) {
                 chunk_size = (u32) k_romdma_chunk_max_bytes;
             }
             osPiStartDma(io_mesg, 0, 0, rom_addr + bytes_done, (u8 *)ram_addr + bytes_done, (s32) chunk_size, &g_romdma_pi_done_mq);
-            osRecvMesg(&g_romdma_sync_done_mq, 0, 1);
+            osRecvMesg(&g_romdma_sync_done_mq, NULL, 1);
             bytes_done += chunk_size;
         } while (bytes_done != size);
     } else {
         osPiStartDma(io_mesg, 0, 0, rom_addr, ram_addr, size, &g_romdma_pi_done_mq);
-        osRecvMesg(&g_romdma_sync_done_mq, 0, 1);
+        osRecvMesg(&g_romdma_sync_done_mq, NULL, 1);
     }
     osInvalDCache(ram_addr, size);
     osYieldThread();
@@ -261,6 +261,6 @@ void romdma_read_sync_swapped_args(s32 rom_addr, void *ram_addr, s32 size) {
 
 void romdma_start_manager_thread(void) {
     osCreatePiManager(ROMDMA_PI_MGR_PRI, &g_romdma_pi_cmd_mq, &g_romdma_pi_cmd_mq_buf, ROMDMA_PI_CMD_MQ_LEN);
-    osCreateThread(&g_romdma_mgr_thread, ROMDMA_MGR_THREAD_ID, &romdma_thread_main, 0, &g_gfx_rsp_fifo_base, ROMDMA_MGR_THREAD_PRI);
+    osCreateThread(&g_romdma_mgr_thread, ROMDMA_MGR_THREAD_ID, (void (*)(void *))&romdma_thread_main, NULL, &g_gfx_rsp_fifo_base, ROMDMA_MGR_THREAD_PRI);
     osStartThread(&g_romdma_mgr_thread);
 }

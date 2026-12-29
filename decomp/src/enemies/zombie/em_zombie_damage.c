@@ -510,16 +510,16 @@ extern s32 g_player_state_word;
 extern void (*k_zombie_die_weapon_tbl[][9])(ZombieDieDispWork *, s32, s32);
 extern void (*k_zombie_die_posture_tbl[])(ZombieDieDispWork *, s32, s32);
 
-extern s32 actor_turn_toward_xz();
-extern s32 actor_calc_turn_step_xz();
-extern s32 actor_is_outside_yaw_cone();
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern s32 actor_is_outside_yaw_cone(void *, void *, s16, s16);
 extern u32 actor_rand_u8(void);
 extern void gte_comp_matrix_asm(void *, void *, MATRIX *);
 extern void zombie_die_blast(void *, s32, s32);
 extern void zombie_die_back_fall(void *, s32, s32);
-extern s32 gte_apply_matrix_sv_asm();
-extern s32 skelanim_lerp_rot_matrix();
-extern s32 esp_kill_by_bank_id();
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
+extern void skelanim_lerp_rot_matrix(void *, void *, void *, s32);
+extern s32 esp_kill_by_bank_id(u8, u8, void *);
 extern void zombie_down_die(ZombieDieDispWork *, s32, s32);
 void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_data);
 void zombie_apply_burn_fx(ZombieBurnWork *actor);
@@ -589,14 +589,14 @@ enum ZombieSpinHitStep {
 extern u8 g_game_state[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern void actor_set_defeated_flag(void *);
-extern void esp_spawn_basic(u32, s32, void *, void *);
-extern void gte_mtx_mul_inplace(MATRIX *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
+extern MATRIX *gte_mtx_mul_inplace(MATRIX *, void *);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_mul_matrix_asm(void *, MATRIX *);
 extern void gte_rot_matrix_yxz(void *, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
 void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) {
@@ -633,10 +633,10 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         }
         saved = actor->anim.bytes.frame;
         actor->anim.bytes.frame = 0;
-        actor_extract_anim_root_delta(actor, actor->skel_data, actor->anim_data, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
         off = 0;
         actor->anim.bytes.frame = saved;
-        actor_extract_anim_root_delta(actor, actor->skel_data, actor->anim_data, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
         actor->state.bytes.step = 1;
         actor->timer_b = 1;
         actor->timer_a = 0;
@@ -672,10 +672,10 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
     }
     case ZOMBIE_FLINCH_BEND:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZOMBIE_TURN_SPEED_SLOW);
-        actor_extract_anim_root_delta(actor, actor->skel_data, actor->anim_data, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
         actor->vel_x >>= 1;
         actor->vel_z >>= 1;
-        skelanim_step_euler_keyframe(actor, actor->skel_data, actor->anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         p = actor->parts;
         rot_vec.vx = 0;
         rot_vec.vy = 0;
@@ -701,8 +701,8 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         break;
     case ZOMBIE_FLINCH_RECOVER:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZOMBIE_TURN_SPEED_SLOW);
-        actor_extract_anim_root_delta(actor, actor->skel_data, actor->anim_data, 0);
-        skelanim_step_euler_keyframe(actor, actor->skel_data, actor->anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         p = actor->parts;
         rot_vec.vx = 0;
         rot_vec.vy = 0;
@@ -850,8 +850,8 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
         }
     }
     case ZOMBIE_KNOCKBACK_PLAY:
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->timer_b != 0 && actor->work_cnt_a != 0) {
             if (!((u16)actor->timer_b & 1)) {
@@ -1119,8 +1119,8 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->stun_flags |= S8_SIGN_BIT;
         /* fallthrough */
     case ZOMBIE_BISECT_SPLIT:
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->state.bytes.step == 2) {
             p = actor->parts;
@@ -1158,7 +1158,7 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->state.uword = RE2_RTN_MOVE_0;
         actor->flags = (actor->flags & ZOMBIE_FLAG_COLLIDE_LAYER_CLEAR) | ZOMBIE_FLAG_CRAWL_COLLIDE;
         actor->anim.word = ZOMBIE_ANIM_CRAWL_IDLE;
-        skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
         return;
     }
 
@@ -1255,8 +1255,8 @@ void zombie_damage_stagger(ZombieDamageActor *actor, s32 skel_data, s32 anim_dat
         actor->anim.word = ((4 - is_nz(actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK)) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3;
         actor->timer_b = ZOMBIE_KNOCK_BLOOD_TICKS;
     case ZOMBIE_STAGGER_PLAY:
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         return;
     case ZOMBIE_STAGGER_FINISH:
@@ -1303,7 +1303,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         work_vec.vz = 0;
         gte_rot_matrix_yxz(&work_vec, &work_mtx);
         gte_apply_matrix_sv_asm(&work_mtx, &actor->vel_x, &work_vec);
-        skelanim_step_euler_keyframe(actor, actor->skel_data, actor->anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         actor->transform.pos.x.w += work_vec.vx;
         actor->transform.pos.z.w += work_vec.vz;
         actor->vel_x -= actor->timer_b;
@@ -1323,7 +1323,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         if (actor->work_cnt_b == -1) {
             actor->state.bytes.step = 4;
         }
-        skelanim_step_euler_keyframe(actor, actor->skel_data, actor->anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         p = actor->parts;
         work_mtx = p->local_mtx.mtx;
         skelanim_lerp_rot_matrix(&k_gte_identity_mtx, &work_mtx, &p->local_mtx.mtx, actor->timer_a);
@@ -1340,7 +1340,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         if (actor->work_cnt_b == -1) {
             actor->state.bytes.step = 6;
         }
-        skelanim_step_euler_keyframe(actor, actor->skel_data, actor->anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         p = actor->parts;
         work_mtx = p->local_mtx.mtx;
         skelanim_lerp_rot_matrix(&k_gte_identity_mtx, &work_mtx, &p->local_mtx.mtx, actor->timer_a);
@@ -1366,9 +1366,9 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
     switch (actor->state.bytes.step) {
     case ZOMBIE_HEADSHOT_INIT:
         actor->anim.word = ZOMBIE_ANIM_HEADSHOT_FALL;
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
         actor->anim.bytes.frame = actor_rand_u8() & 7;
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
         actor->state.bytes.step = 1;
         actor->stun_flags |= S8_SIGN_BIT;
         if (actor->state.bytes.sub != WPN_BOWGUN) {
@@ -1458,8 +1458,8 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
         }
         actor_set_defeated_flag(actor);
     case ZOMBIE_HEADSHOT_PLAY:
-        actor_extract_anim_root_delta(actor, skel_data, anim_data, 0);
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_SLOW);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case ZOMBIE_HEADSHOT_FINISH:
@@ -1532,7 +1532,7 @@ void zombie_crawl_damage(ZombieCrawlWork *actor, s32 skel_data, s32 anim_data) {
             actor->flame_hit_cnt++;
         }
     case ZOMBIE_CRAWL_DMG_PLAY:
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_ONCE);
+        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         break;
     case ZOMBIE_CRAWL_DMG_FINISH:
         actor->spawn_flags = 1;
@@ -1603,7 +1603,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
             zombie_spawn_spark_fx(actor);
         }
     case ZOMBIE_DOWN_DMG_BEND:
-        if (skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
             goto done;
         }
         p = actor->parts;
@@ -1619,7 +1619,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
         }
         break;
     case ZOMBIE_DOWN_DMG_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
             goto done;
         }
         p = actor->parts;
@@ -1634,7 +1634,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
         }
         break;
     case ZOMBIE_DOWN_DMG_FINISH:
-        if (skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_SLOW) == 0) {
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) == 0) {
             break;
         }
     done:
@@ -1695,7 +1695,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
         actor_turn_toward_xz(actor, ((ZombieSpinGameState *)g_game_state)->player_pos_x.w, ((ZombieSpinGameState *)g_game_state)->player_pos_z.w, ZOMBIE_TURN_SPEED_SLOW);
     }
     case ZOMBIE_SPIN_HIT_PLAY:
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, skel_data, anim_data, ZOMBIE_SKEL_STEP_NORMAL);
+        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_NORMAL);
         break;
     case ZOMBIE_SPIN_HIT_FINISH: {
         s32 flag;

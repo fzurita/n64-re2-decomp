@@ -298,11 +298,11 @@ extern AlligatorShotgunBloodEntry k_alligator_blood_spray_tbl[];
 
 extern void camutil_rotate_vec_y(s16, JawVec3s *, JawVec3s *);
 extern void camutil_extract_euler_angles(void *, void *, void *, JawVec3s *);
-extern s32 pad_rumble_add_small();
-extern s32 pad_rumble_add_ramp();
-extern s32 pl_apply_damage();
+extern void pad_rumble_add_small(s32, s32);
+extern void pad_rumble_add_ramp(s32, s32, s32, s32);
+extern s32 pl_apply_damage(s32, s32);
 extern void gte_apply_matrix_sv_asm(void *, void *, PartEspVec *);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 actor_rand_u8(void);
 void alligator_spawn_blood_spray(s32 actor_ptr, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 use_full_table);

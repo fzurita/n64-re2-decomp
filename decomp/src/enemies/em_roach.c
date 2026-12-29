@@ -566,8 +566,8 @@ extern s16 actor_calc_turn_step_yaw(RoachCrawlWork *, s16, s32);
 extern void actor_turn_toward_xz(RoachFlyWork *, s32, s32, s32);
 extern s32 gte_sqrt_u32(s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-extern s32 sndmgr_queue_sfx_3d();
-extern void re2_memset();
+extern void sndmgr_queue_sfx_3d(s32, s32 *);
+extern void re2_memset(void *, s32, s32);
 void roach_player_grab_update(void *player, s32 skel_data, s32 anim_data, s32 key_held);
 void roach_snap_to_pipe(RoachCrawlWork *roach);
 u32 roach_alloc_latch_slot(void);
@@ -587,13 +587,13 @@ extern s32 actor_rand_u8(void);
 extern void camutil_rotate_vec_y(s16, void *, void *);
 extern void em_util_reset_local_rot_mtx(void *);
 extern s32 em_util_step_anim_primary(void *, s32, s32, s32);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern void gte_comp_matrix_asm(void *, MATRIX *, MATRIX *);
 extern s32 gte_rcos(s16);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern s32 gte_rsin(s16);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
 void roach_update(RoachUpdateWork *roach) {
@@ -691,7 +691,7 @@ void roach_init(RoachInitWork *roach, s32 skel_data, s32 anim_data) {
     roach->pipe_state.stomp_flag = 0;
     roach->pipe_state.burn_fx_timer = 0;
     roach->anim_state = ROACH_ANIM_INIT_STATE;
-    skelanim_step_euler_keyframe(roach, skel_data, anim_data, ROACH_ANIM_STEP_INIT);
+    skelanim_step_euler_keyframe(roach, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ROACH_ANIM_STEP_INIT);
     parts->wing_l_visible = 0;
     parts->wing_r_visible = 0;
     roach->local_rot_y = ANGLE_270;
@@ -1233,14 +1233,14 @@ void roach_player_shake_default(RoachPlayerShakeWork *player, s32 skel_data, s32
         player->routine_2 = (u8)(player->routine_2 + 1);
 
     case ROACH_PL_SHAKE_ENTER:
-        if (skelanim_step_euler_keyframe(player, skel_data, anim_data, ROACH_ANIM_STEP_SHAKE) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ROACH_ANIM_STEP_SHAKE) != 0) {
             player->anim_state = ROACH_PL_ANIM_SHAKE_LOOP;
             player->routine_2 = (u8)(player->routine_2 + 1);
             return;
         }
         return;
     case ROACH_PL_SHAKE_LOOP:
-        skelanim_step_euler_keyframe(player, skel_data, anim_data, ROACH_ANIM_STEP_SHAKE);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ROACH_ANIM_STEP_SHAKE);
         break;
     }
 }
@@ -1261,7 +1261,7 @@ void roach_player_shake_sherry(RoachPlayerShakeWork *player) {
         player->routine_2 = (u8)(player->routine_2 + 1);
 
     case ROACH_SHERRY_SHAKE_LOOP:
-        skelanim_step_euler_keyframe(player, player->extra_anim_hdr, player->extra_anim_bank, ROACH_ANIM_STEP_SHAKE);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->extra_anim_hdr), F5_PTR(void, player->extra_anim_bank), ROACH_ANIM_STEP_SHAKE);
         return;
     }
 }

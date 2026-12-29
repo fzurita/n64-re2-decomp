@@ -27,9 +27,9 @@ extern s32 g_title_ovl_base[];
 extern void boot_set_cp0_sr_asm(s32);
 extern void osInitialize(void);
 extern RomSegmentEntry *rom_get_segment_entry(s32);
-extern void zlib_stream_open_at(void *, u32);
+extern void *zlib_stream_open_at(void *, s32);
 extern void zlib_stream_close(void *, s32);
-extern void zlib_inflate_buffer(void *, u32, u32, u32);
+extern s32 zlib_inflate_buffer(void *, u32, u8 *, s32);
 extern u32 osPiGetStatus(void);
 extern void osPiRawStartDma(s32, u32, u32, u32);
 extern void rdram_start_init_thread(void);
@@ -63,7 +63,7 @@ void boot_load_main_overlay(void) {
     osPiRawStartDma(0, e->rom & BOOT_CART_ROM_ADDR_MASK, buf, dma_len);
     while (osPiGetStatus() & BOOT_PI_BUSY_MASK) {}
     zlib_stream_open_at(zctx, (buf + dma_len + BOOT_DMA_ALIGN_MASK) & ~BOOT_DMA_ALIGN_MASK);
-    zlib_inflate_buffer(zctx, buf, e->dst, e->size);
+    zlib_inflate_buffer(zctx, buf, F5_PTR(u8, e->dst), e->size);
     zlib_stream_close(zctx, BOOT_ZLIB_CLOSE_MODE);
 
     p = g_shadow_mtx_pool;

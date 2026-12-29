@@ -302,34 +302,34 @@ extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern s32 g_title_char_menu_closing;
 extern s32 g_title_char_menu_cursor;
 
-extern s32 pad_ctrl_set_repeat_config();
-extern s32 bgm_ctrl_stop_all_and_unload();
-extern s32 bgm_ctrl_load_player_se_bank();
-extern s32 fmvplay_start_movie();
+extern void pad_ctrl_set_repeat_config(s32, s16);
+extern void bgm_ctrl_stop_all_and_unload(void);
+extern void bgm_ctrl_load_player_se_bank(u8, s32);
+extern void fmvplay_start_movie(s32);
 extern void main_queue_bg_image(s32);
 extern void main_queue_video_mode(s32);
 extern void title_init_sprites(void);
 extern void prim_reset_rdp_cache(void);
-extern s32 mode_ovl_load_and_chain();
-extern void title_draw_flash_overlay();
+extern void mode_ovl_load_and_chain(s32);
+extern void title_draw_flash_overlay(void);
 extern void title_menu_randomizer(void);
 extern void title_menu_violence(void);
 extern void title_menu_blood_color(void);
 extern void title_menu_option_toggle(void);
-extern s32 title_draw_blood_color_menu();
+extern void title_draw_blood_color_menu(s32);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void title_draw_difficulty_menu(s32);
-extern s32 sram_read_header_word(s32);
+extern s32 sram_read_header_word(void *);
 extern void title_draw_character_menu(s32);
 extern s32 fade_is_channel_done(s32);
 extern void fade_set_bg_clear_mode(s32, s32);
-extern void fade_set_channel_rect(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s32, s32, void *);
 extern void fade_start_channel(s32, s32, s32, s32);
-extern s32 prim_load_rom_tex(void *, void *, s32, s32);
-extern void rom_archive_load_entry(s32, void *, u32, void *);
-extern void sndmgr_queue_sfx_3d(u32, s32);
+extern void *prim_load_rom_tex(void *, void *, u16, s32);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
+extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void task_sleep(s32);
 extern void title_draw_backdrop_ui(void);
 extern void title_draw_logo(void);
@@ -388,11 +388,12 @@ void title_state_boot(void) {
 }
 
 void title_load_menu_sprites(void) {
-    g_title_tex_heap_cursor = prim_load_rom_tex((void *)g_arena_room_scratch_buf, &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1);
+    s32 r = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
+    g_title_tex_heap_cursor = r;
 }
 
 void title_load_main_graphics(void) {
-    s32 r = prim_load_rom_tex((void *)g_arena_room_scratch_buf, &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1);
+    s32 r = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
     g_title_extra_tex_info = g_title_menu_tex_info;
     g_title_tex_heap_cursor = r;
     g_title_extra_tex_info.tpage_offset += TITLE_EXTRA_TPAGE_OFS;
@@ -807,7 +808,7 @@ void title_menu_character(void) {
                 ((TitleCharMenuWork *)g_title_work)->diff_sel = 0;
             } else {
                 ((TitleCharMenuWork *)g_title_work)->exit_mode = 1;
-                if (sram_read_header_word(g_gfx_bg_zbuf_scratch_addr) & 1) {
+                if (sram_read_header_word(F5_PTR(void, g_gfx_bg_zbuf_scratch_addr)) & 1) {
                     ((TitleCharMenuWork *)g_title_work)->menu_page = TITLE_PAGE_RANDOMIZER;
                 } else {
                     ((TitleCharMenuWork *)g_title_work)->menu_page = TITLE_PAGE_VIOLENCE;

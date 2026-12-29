@@ -180,8 +180,8 @@ extern RumbleResetSlot g_pad_rumble_large_queue[];
 extern void *g_pad_rumble_small_cur_slot;
 extern void *g_pad_rumble_large_cur_slot;
 
-extern void pad_ring_poll_all(s32);
-extern PadHandle *pad_ring_get_port(s32, u32);
+extern void pad_ring_poll_all(void *);
+extern PadHandle *pad_ring_get_port(void *, u32);
 extern void n64_sched_reset_all_prof(void);
 u8 pad_rumble_step_queue(RumbleStepSlot *slot);
 u8 *pad_rumble_alloc_slot(u8 *queue);
@@ -270,8 +270,8 @@ void pad_ctrl_poll_ring_samples(void) {
     PadHandle *pad;
     s32 stick_bits;
 
-    pad_ring_poll_all(g_pad_ring_mgr);
-    pad = pad_ring_get_port(g_pad_ring_mgr, 0);
+    pad_ring_poll_all(F5_PTR(void, g_pad_ring_mgr));
+    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0);
     if (pad == NULL) {
         return;
     }
@@ -373,7 +373,7 @@ void pad_ctrl_poll_ring_samples(void) {
     ((GameStatePadPoll *)g_game_state)->p1_btn_lo = ~bits;
     ((GameStatePadPoll *)g_game_state)->p1_btn_hi = ~(bits >> 8);
 
-    pad = pad_ring_get_port(g_pad_ring_mgr, 1);
+    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 1);
     if (pad != NULL) {
         bits = 0;
         if (get_stick_y(pad) > PAD_P2_STICK_THRESH) {

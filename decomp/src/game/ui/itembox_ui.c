@@ -164,20 +164,20 @@ extern s32 fade_is_channel_done(s32);
 extern void prim_reset_rdp_cache(void);
 extern void task_sleep(s32);
 extern void n64_sched_set_audio_pause(s32);
-extern void statmenu_load_all_item_icons(u32);
+extern void *statmenu_load_all_item_icons(void *);
 extern void statdraw_render_itembox_panel(void);
 extern void statdraw_render_all_qty_counts(void);
 extern void statdraw_render_primary_cursor(u8);
 extern void statdraw_render_msg_box_frame(void);
 extern void statdraw_render_inv_grid_frame(void);
 extern void statdraw_render_equip_box(void);
-extern void sndmgr_queue_sfx_3d(s32, s32);
-extern void msg_open_dialogue(s32, s32, s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
+extern s32 msg_open_dialogue(u32, u16, s32, s32);
 extern s32 statcore_find_or_count_empty(s32);
 extern void statcore_compact_inventory(void);
 extern void statcore_shift_inv_two_slots(s32);
 extern void statcore_draw_item_name(s32, s32, s32, s32);
-extern void statmenu_upload_box_icon();
+extern void statmenu_upload_box_icon(u32, u32, u8 *);
 extern void statmenu_upload_inv_icon(s32, u8 *);
 extern void prim_set_ft4_uv_wh(void *, s32, u16, s32, s32);
 extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
@@ -202,7 +202,7 @@ void itembox_open_fade_in(void) {
     s32 id2;
     s32 i;
 
-    statmenu_load_all_item_icons(MAX_BUF() + ITEMBOX_ICON_TABLE_HDR_OFS);
+    statmenu_load_all_item_icons(F5_PTR(void, MAX_BUF() + ITEMBOX_ICON_TABLE_HDR_OFS));
     m->mode = 1;
     m->state = 3;
     m->box_scroll_y = 0;
@@ -212,7 +212,7 @@ void itembox_open_fade_in(void) {
     buf = MAX_BUF();
     {
         u32 off = id1 * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS;
-        statmenu_upload_box_icon(7, id1, buf + off, buf);
+        statmenu_upload_box_icon(7, id1, F5_PTR(u8, buf + off));
     }
     g_itembox_cursor_pulse_val.s = 1;
     g_itembox_cursor_pulse_dir = 0;
@@ -223,7 +223,7 @@ void itembox_open_fade_in(void) {
         id2 = g->box_slots[(m->box_top_idx + i) & BIT_MASK_6].id;
         buf = MAX_BUF();
         off = id2 * ITEMBOX_ICON_TEX_STRIDE + ITEMBOX_ICON_TABLE_HDR_OFS;
-        statmenu_upload_box_icon(i * 3 + 10, id2, buf + off, buf);
+        statmenu_upload_box_icon(i * 3 + 10, id2, F5_PTR(u8, buf + off));
     } while (i != 0);
     fade_start_channel(ITEMBOX_FADE_SPEED, -ITEMBOX_FADE_START_VAL, 7, 1);
     do {
@@ -257,11 +257,11 @@ void itembox_handle_header_input(void) {
     if (g_game_state.pad_repeat & ITEMBOX_PAD_DOWN) {
         g_stat_work.inv_cursor = 1;
         g_stat_work.state++;
-        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, 0);
+        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, NULL);
         return;
     }
     if (g_game_state.pad_trigger & ITEMBOX_TRG_CLOSE) {
-        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+        sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, NULL);
         g_stat_work.state = 0;
     }
 }
@@ -324,18 +324,18 @@ void itembox_handle_grid_and_list(void) {
                 }
             }
             if (prev != work->inv_cursor) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CURSOR_MOVE, NULL);
             }
         }
         if (g->pad_trigger & ITEMBOX_TRG_CONFIRM) {
-            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, NULL);
             work->sub_state = ITEMBOX_SUB_BOX_SELECT;
         } else if (g->pad_trigger & ITEMBOX_TRG_CANCEL) {
-            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, NULL);
             work->state = 0;
         } else if (g_game_state.pad_trigger & ITEMBOX_TRG_EXIT) {
             if (g_stat_work.can_exit == 1) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, NULL);
                 g_stat_work.state = 1;
             }
         }
@@ -344,33 +344,33 @@ void itembox_handle_grid_and_list(void) {
     case ITEMBOX_SUB_BOX_SELECT:
         if (g_game_state.system_flags < 0) {
             if (g->pad_repeat & ITEMBOX_PAD_UP) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, NULL);
                 work->sub_state = ITEMBOX_SUB_SCROLL_UP;
                 LOAD_BOX(7, work->box_top_idx - 1);
                 break;
             }
             if (g->pad_repeat & ITEMBOX_PAD_DOWN) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, NULL);
                 work->sub_state = ITEMBOX_SUB_SCROLL_DOWN;
                 LOAD_BOX(7, work->box_top_idx + 5);
                 break;
             }
             if (g->pad_repeat & ITEMBOX_PAD_PAGE_UP) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, NULL);
                 work->box_top_idx = (work->box_top_idx - 5) & BIT_MASK_6;
                 goto reload_up;
             }
             if (g->pad_repeat & ITEMBOX_PAD_PAGE_DOWN) {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, NULL);
                 work->box_top_idx = (work->box_top_idx + 5) & BIT_MASK_6;
                 goto reload_up;
             }
         }
         if (g->pad_trigger & ITEMBOX_TRG_CANCEL) {
-            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, 0);
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CANCEL, NULL);
             work->sub_state = ITEMBOX_SUB_INV_SELECT;
         } else if (g->pad_trigger & ITEMBOX_TRG_CONFIRM) {
-            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, 0);
+            sndmgr_queue_sfx_3d(ITEMBOX_SFX_CONFIRM, NULL);
             work->sub_state = ITEMBOX_SUB_TRANSFER;
         }
         break;
@@ -381,7 +381,7 @@ void itembox_handle_grid_and_list(void) {
             if (!(g->pad_repeat & ITEMBOX_PAD_UP)) {
                 work->sub_state = ITEMBOX_SUB_BOX_SELECT;
             } else {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, NULL);
             }
             work->box_scroll_y = 0;
             work->scroll_timer = 0;
@@ -409,7 +409,7 @@ void itembox_handle_grid_and_list(void) {
             if (!(g->pad_repeat & ITEMBOX_PAD_DOWN)) {
                 work->sub_state = ITEMBOX_SUB_BOX_SELECT;
             } else {
-                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, 0);
+                sndmgr_queue_sfx_3d(ITEMBOX_SFX_SCROLL, NULL);
             }
             work->box_scroll_y = 0;
             work->scroll_timer = 0;

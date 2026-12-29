@@ -342,20 +342,20 @@ extern void sndmgr_queue_sfx_3d(u32, void *);
 
 extern s32 actor_point_in_xz_rect(s32 *, void *);
 extern u32 actor_rand_u8(void);
-extern void esp_spawn_basic(u32, s16, void *, Vec3s *);
+extern s32 esp_spawn_basic(u32, s16, void *, Vec3s *);
 extern void gte_rot_matrix_yxz(void *, GteMatrix *);
 extern void gte_mul_matrix_asm(GteMatrix *, GteMatrix *);
 extern void gte_mul_matrix0_asm(GteMatrix *, GteMatrix *, GteMatrix *);
 extern void gte_apply_matrix_sv_asm(GteMatrix *, Vec3s *, Vec3s *);
 extern void mirror_calc_rel_matrix(void *, GteMatrix *, void *);
 extern BowgunActor *wpn_find_homing_enemy(s32 *, s16, s32, s32);
-extern void sca_query_floor_ceil_y(s32 *, s32, s32, s32);
+extern s16 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern s16 aot_get_water_height_at(s32, s32);
 extern s32 gte_ratan(s32);
 s32 wpn_test_obb_hit_pos(PosVec *, s16, void *, HitBox *);
 s16 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 pl_apply_damage(s32, s32);
-extern void skelanim_step_euler_keyframe(PlayerAimWork *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(PlayerAimWork *, void *, void *, u32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
 s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, void *out_ang_ptr);
@@ -984,5 +984,5 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
         }
     }
 
-    skelanim_step_euler_keyframe(player, anim_tbl, anim_data, WPN_AIM_ANIM_STEP_SPEED);
+    skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), WPN_AIM_ANIM_STEP_SPEED);
 }

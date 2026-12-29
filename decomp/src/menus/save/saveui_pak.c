@@ -67,8 +67,8 @@ extern SaveSlot g_saveui_sram_slots[15];
 extern volatile s32 g_saveui_pak_io_result;
 extern SipakDirReq g_saveui_sipak_req;
 
-extern void osRecvMesg(void *, s32, s32);
-extern void osSendMesg(void *, s32, s32);
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSendMesg(void *, s32, s32);
 extern void sipak_send_request_msg(void *);
 extern void bzero(void *, s32);
 extern s32 sram_read_or_format(void *);
@@ -78,7 +78,7 @@ s32 saveui_wait_pak_result(void) {
     s32 ret;
     s32 res;
 
-    osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
+    osRecvMesg(&g_saveui_reply_mesg_queue, NULL, 1);
     res = g_saveui_pak_io_result;
     switch (res) {
     case SAVEUI_PAK_RES_OK:

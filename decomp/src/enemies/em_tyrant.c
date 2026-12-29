@@ -1219,21 +1219,21 @@ typedef s32 (*TyrantStateFn)();
 extern TyrantStateFn k_tyrant_damage_react_tbl[];
 extern TyrantStateFn k_tyrant_death_grab_tbl[];
 
-extern s32 skin_alloc_joint_blend_bufs();
-extern s32 skin_blend_joint_vertices();
-extern s32 skin_submit_scaled_part_dl();
-extern s32 pl_apply_damage();
+extern void *skin_alloc_joint_blend_bufs(void *, void *, void *, void *);
+extern void skin_blend_joint_vertices(void *, void *, void *);
+extern void skin_submit_scaled_part_dl(void *, void *);
+extern s32 pl_apply_damage(s32, s32);
 extern void actor_turn_toward_yaw(void *, s16, s32);
 extern void actor_trigger_anim_sfx(void *);
 extern void col_resolve_actor_all(void *);
 extern void col_check_actor_bg(void *, s32);
-extern void blk_path_update_enemy_route(void *, void *, s32, s32);
+extern s32 blk_path_update_enemy_route(void *, void *, u8, u8);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern s32 em_util_reset_anim_on_state();
-extern s32 sca_check_actor_collision();
-extern void em_util_move_toward_xz(void *, Vec32 *, s32);
-extern void em_util_approach_s32(s32 *, s32, s32);
-extern s32 actor_set_defeated_flag();
+extern void em_util_reset_anim_on_state(void *, s32);
+extern s32 sca_check_actor_collision(void *, s32, s32, u32);
+extern s32 em_util_move_toward_xz(void *, Vec32 *, s32);
+extern s32 em_util_approach_s32(s32 *, s32, s32);
+extern void actor_set_defeated_flag(void *);
 void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp_seq, s32 esp_param, s32 zone_flags);
 void tyrant_tick_bleed_fx(TyrantBleedWork *actor);
 void tyrant_spawn_flame_fx(TyrantActor *actor);
@@ -1246,33 +1246,33 @@ extern u8 g_player_actor[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 actor_calc_turn_step_yaw(void *, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern u32 actor_rand_u8(void);
-extern s32 actor_same_facing_hemi();
+extern s32 actor_same_facing_hemi(void *, void *);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void camutil_rotate_vec_y(s16, void *, void *);
 extern s32 em_util_step_anim_move_xz(void *, s32, s32, s32);
 extern s32 em_util_step_anim_primary(void *, s32, s32, s32);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern s32 gte_sqrt_u32(s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern u16 sca_get_box_edge_dir(void *, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 
 s32 tyrant_register_coat_mesh(TyrantActor *actor, s32 blend_buf) {
-    return skin_alloc_joint_blend_bufs(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_4, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_3, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_2, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_1, skin_alloc_joint_blend_bufs(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_0, blend_buf)))));
+    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, actor->parts, &g_tyrant_coat_skin_joint_4, skin_alloc_joint_blend_bufs(actor, actor->parts, &g_tyrant_coat_skin_joint_3, skin_alloc_joint_blend_bufs(actor, actor->parts, &g_tyrant_coat_skin_joint_2, skin_alloc_joint_blend_bufs(actor, actor->parts, &g_tyrant_coat_skin_joint_1, skin_alloc_joint_blend_bufs(actor, actor->parts, &g_tyrant_coat_skin_joint_0, F5_PTR(void, blend_buf)))))));
 }
 
 void tyrant_draw_coat_mesh(TyrantActor *actor) {
-    skin_blend_joint_vertices(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_0);
-    skin_blend_joint_vertices(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_1);
-    skin_blend_joint_vertices(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_2);
-    skin_blend_joint_vertices(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_3);
-    skin_blend_joint_vertices(actor, actor->parts, (s32) &g_tyrant_coat_skin_joint_4);
+    skin_blend_joint_vertices(actor, actor->parts, &g_tyrant_coat_skin_joint_0);
+    skin_blend_joint_vertices(actor, actor->parts, &g_tyrant_coat_skin_joint_1);
+    skin_blend_joint_vertices(actor, actor->parts, &g_tyrant_coat_skin_joint_2);
+    skin_blend_joint_vertices(actor, actor->parts, &g_tyrant_coat_skin_joint_3);
+    skin_blend_joint_vertices(actor, actor->parts, &g_tyrant_coat_skin_joint_4);
     skin_submit_scaled_part_dl(actor, actor->parts);
 }
 
@@ -1830,7 +1830,7 @@ void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
     p2->off_x = 0;
     p2->off_z = 0;
     actor->anim_state = TYRANT_ANIM_STATE_INIT;
-    skelanim_step_euler_keyframe(actor, anim_data, bone_data, TYRANT_SKEL_FLAG_INIT);
+    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_INIT);
     parts->flags |= TYRANT_PART_FLAG_SKINNED;
     actor->render_cb = tyrant_render_cb;
     ((TyrantInitGameState *)g_game_state)->s18000.scale_param = tyrant_register_coat_mesh((TyrantActor *)actor, ((TyrantInitGameState *)g_game_state)->s18000.scale_param);
@@ -2415,7 +2415,7 @@ void tyrant_script_walk_exec(TyrantScriptWalkWork *actor) {
         break;
     case TYRANT_SWALK_SCENE_POSE:
         actor->anim_state.b = 0;
-        skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_POSE);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_POSE);
         if (actor->script_trigger & 4) {
             actor->routine_2++;
         }
@@ -2450,7 +2450,7 @@ void tyrant_ceiling_drop_exec(TyrantActor *actor, s32 anim_data, s32 bone_data) 
 descend_step:
             actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
             actor->anim_state.b.b1 = TYRANT_DROP_FRAME_HOLD;
-            skelanim_step_euler_keyframe(actor, anim_data, bone_data, TYRANT_SKEL_FLAG_FAST);
+            skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
             next_y = actor->pos_y + TYRANT_DROP_FALL_Y_STEP;
             actor->pos_y = next_y;
             if (next_y == 0) {
@@ -2465,7 +2465,7 @@ descend_step:
         goto descend_step;
     case TYRANT_CEIL_LAND:
         actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, bone_data, TYRANT_SKEL_FLAG_FAST);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
         return;
     case TYRANT_CEIL_WAIT_RESUME:
         if (actor->script_done != 0) {
@@ -2558,7 +2558,7 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
     case TYRANT_FA_DESCEND:
         actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
         actor->anim_state.b.b1 = TYRANT_DROP_FRAME_HOLD;
-        skelanim_step_euler_keyframe(actor, anim_data, bone_data, TYRANT_SKEL_FLAG_FAST);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
         actor->pos_y += TYRANT_DROP_FALL_Y_STEP;
         if (actor->pos_y == TYRANT_FA_LAND_Y) {
             actor->routine_2++;
@@ -2566,7 +2566,7 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         break;
     case TYRANT_FA_LAND:
         actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, anim_data, bone_data, TYRANT_SKEL_FLAG_FAST);
+        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
         break;
     case TYRANT_FA_WAIT_WALK:
         if (actor->script_trigger != 2) {
@@ -2590,8 +2590,8 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         actor->routine_2++;
     case TYRANT_FA_RISE:
         actor->anim_state.b.b0 = 1;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_INIT);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_INIT);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case TYRANT_FA_WAIT_TURN:
@@ -2601,7 +2601,7 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         actor->anim_state.w = TYRANT_ANIM_STATE_INIT;
         actor->rot_y += ANGLE_180;
         actor->routine_2++;
-        skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         break;
     case TYRANT_FA_APPROACH:
         em_util_step_anim_move_xz(actor, 8, 3, 0);
@@ -2616,15 +2616,15 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
             actor->anim_state.w = TYRANT_ANIM_STATE_FA_THROW;
             actor->routine_2++;
         }
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_STD) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD) != 0) {
             actor->anim_state.b.b1 = TYRANT_FA_GRAB_LOOP_FRAME;
         }
         break;
     case TYRANT_FA_THROW:
         actor->anim_state.b.b0 = 3;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_STD) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD) != 0) {
             actor->routine_2++;
         }
         actor_apply_local_vel_xz(actor, 0);
@@ -2637,7 +2637,7 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         actor->rot_y += ANGLE_180;
         actor->routine_2++;
     case TYRANT_FA_PREP_FALL:
-        skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         if (actor->script_trigger == 8) {
             actor->anim_state.w = TYRANT_ANIM_STATE_FA_FALL;
             actor->routine_2++;
@@ -2648,8 +2648,8 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         break;
     case TYRANT_FA_FALL_OVER:
         actor->anim_state.b.b0 = 4;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST) != 0) {
             actor->anim_state.w = TYRANT_ANIM_STATE_FA_END;
             actor->routine_2++;
         }
@@ -2657,8 +2657,8 @@ void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, 
         break;
     case TYRANT_FA_FALL_END:
         actor->anim_state.b.b0 = 0;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_STD);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -2703,15 +2703,15 @@ void tyrant_foundry_scene_b_exec(TyrantFoundrySceneBWork *actor) {
         break;
     case TYRANT_FB_GRAB:
         actor->anim_state.b.b0 = 1;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FB_GRAB);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FB_GRAB);
         actor_apply_local_vel_xz(actor, 0);
     case TYRANT_FB_WAIT_TURN:
         if (actor->script_trigger == 4) {
             actor->anim_state.w = TYRANT_ANIM_STATE_INIT;
             actor->rot_y += ANGLE_180;
             actor->routine.b.b2++;
-            skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST);
+            skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         }
         break;
     case TYRANT_FB_WALK_3:
@@ -2723,10 +2723,10 @@ void tyrant_foundry_scene_b_exec(TyrantFoundrySceneBWork *actor) {
         actor->routine.b.b2++;
     case TYRANT_FB_FALL_BACK:
         actor->anim_state.b.b0 = 4;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        if (skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST) != 0) {
             actor->anim_state.w = TYRANT_ANIM_STATE_FB_END;
-            actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
+            actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
             actor->routine.b.b2++;
         } else {
             actor_apply_local_vel_xz(actor, 0);
@@ -2737,8 +2737,8 @@ void tyrant_foundry_scene_b_exec(TyrantFoundrySceneBWork *actor) {
         actor->routine.b.b2++;
     case TYRANT_FB_FALL_END:
         actor->anim_state.b.b0 = 0;
-        actor_extract_anim_root_delta(actor, actor->scene_anim_a, actor->scene_anim_b, 0);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, actor->scene_anim_a, actor->scene_anim_b, TYRANT_SKEL_FLAG_FAST);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -2763,7 +2763,7 @@ void tyrant_wall_burst_exec(TyrantActor *actor, s32 anim_data, s32 bone_data) {
         if (actor->script_trigger.s == 1) {
             actor->anim_state.b.b1 = TYRANT_WALL_BURST_START_FRAME;
             actor->anim_state.b.b0 = TYRANT_ANIM_ID_WALL_BURST;
-            actor_extract_anim_root_delta(actor, anim_data, bone_data, 0);
+            actor_extract_anim_root_delta(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), 0);
             actor->routine.b.b2 += 1;
 scene_move_step:
             actor->anim_state.b.b0 = TYRANT_ANIM_ID_WALL_BURST;
@@ -2908,7 +2908,7 @@ void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, 
             actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
         }
         if (player->anim_state.b.b1 < 6 || ((TyrantPlayerDeathGameState *)g_game_state)->frame_toggle != 0) {
-            skelanim_step_euler_keyframe(player, anim_data, bone_data, TYRANT_SKEL_FLAG_STD);
+            skelanim_step_euler_keyframe(player, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_STD);
         }
         if (player->anim_state.b.b1 == TYRANT_PLDEATH_FALL_END_FRAME) {
             player->routine.b.b2++;
@@ -2924,7 +2924,7 @@ void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, 
         } else {
             actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
         }
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         break;
     case TYRANT_PLDEATH_HOLD:
         if (++player->state_timer >= TYRANT_PLDEATH_HOLD_TICKS) {
@@ -2936,7 +2936,7 @@ void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, 
         player->anim_state.w = TYRANT_ANIM_STATE_PL_DROP;
         player->routine.b.b2++;
     case TYRANT_PLDEATH_DROP_PLAY:
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         if (player->anim_state.b.b1 == TYRANT_PLDEATH_DROP_END_FRAME) {
             player->routine.b.b2++;
         }
@@ -3086,7 +3086,7 @@ void tyrant_player_knockback_front(TyrantActor *player) {
             player->routine.b.b2 = 2;
         }
         actor_apply_local_vel_xz(player, 0);
-        skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         player->vel_x += TYRANT_KB_FRONT_FLY_ACCEL_X;
         break;
     case TYRANT_KB_FRONT_SLIDE_INIT:
@@ -3094,8 +3094,8 @@ void tyrant_player_knockback_front(TyrantActor *player) {
         player->routine.b.b2 = 3;
     case TYRANT_KB_FRONT_SLIDE:
         actor_apply_local_vel_xz(player, 0);
-        r = skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
-        r += skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        r = skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
+        r += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         player->routine.b.b2 += r;
         player->vel_x += TYRANT_KB_FRONT_SLIDE_ACCEL_X;
         if (player->vel_x > 0) {
@@ -3128,7 +3128,7 @@ void tyrant_player_knockback_back(TyrantActor *player) {
         player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
     case TYRANT_KB_BACK_FLY:
         actor_apply_local_vel_xz(player, 0);
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         if (player->anim_state.b.b2 != 0) {
             player->vel_x -= TYRANT_KB_BACK_DECEL_AIR;
         } else {
@@ -3144,15 +3144,15 @@ void tyrant_player_knockback_back(TyrantActor *player) {
         player->routine.b.b2 = 5U;
         player->hit_cooldown = 0U;
     case TYRANT_KB_BACK_ROLL:
-        anim_done = skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
-        anim_done += skelanim_step_euler_keyframe(player, player->grab_anim_a, player->grab_anim_b, TYRANT_SKEL_FLAG_STD);
+        anim_done = skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
+        anim_done += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         if (anim_done != 0) {
             player->routine.b.b2 = 6U;
             player->anim_state.w = TYRANT_ANIM_STATE_KB_GETUP;
         }
         return;
     case TYRANT_KB_BACK_GETUP:
-        if (skelanim_step_euler_keyframe(player, player->anim_data_ptr, player->bone_data_ptr, TYRANT_SKEL_FLAG_PL_GETUP) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_data_ptr), F5_PTR(void, player->bone_data_ptr), TYRANT_SKEL_FLAG_PL_GETUP) != 0) {
             player->routine.w = RE2_RTN_MOVE_0;
             player->hit_cooldown = 0U;
             player->sub_flags &= TYRANT_PL_SUB_FLAG_GRAB_CLR;

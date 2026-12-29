@@ -778,28 +778,28 @@ extern GAdultNoArgFn k_g_adult_event_grab_tbl[];
 extern GAdultNoArgFn k_g_adult_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 
-extern void actor_trigger_anim_sfx();
-extern void ik_calc_head_yaw_offset();
-extern void col_actor_vs_actor();
-extern void col_update_actor_cylinders();
-extern void col_check_actor_bg();
-extern void blk_path_update_enemy_route();
-extern s32 skin_update_and_draw_part();
+extern void actor_trigger_anim_sfx(void *);
+extern void ik_calc_head_yaw_offset(void *, s16, s16 *);
+extern s32 col_actor_vs_actor(void *, void *);
+extern void col_update_actor_cylinders(void *, void *);
+extern void col_check_actor_bg(void *, s32);
+extern s32 blk_path_update_enemy_route(void *, void *, u8, u8);
+extern void skin_update_and_draw_part(void *);
 extern void shadow_alloc_slot(void *, s32, u32, s32, void *);
-extern s32 skin_init_single_joint_part(void *, s32);
+extern void *skin_init_single_joint_part(void *, void *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
-extern s32 geom2d_point_in_quad();
+extern s32 geom2d_point_in_quad(void *, void *);
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 actor_within_xz_dist(void *, void *, s32);
 extern void pad_rumble_add_small(s32, s32);
 extern s32 pl_apply_damage(s32, s32);
-extern s32 gte_mul_matrix0_asm();
-extern void mirror_post_pass_noop(void *, s32);
-extern s32 actor_set_defeated_flag(void *);
-extern s32 skelanim_step_mtx_keyframe();
-extern f32 sndmgr_queue_sfx_3d();
-extern void actor_scroll_part_tex_uv(s32, s16, s16, s32);
+extern void gte_mul_matrix0_asm(void *, void *, void *);
+extern void mirror_post_pass_noop(void);
+extern void actor_set_defeated_flag(void *);
+extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, u32);
+extern void sndmgr_queue_sfx_3d(u32, void *);
+extern void actor_scroll_part_tex_uv(void *, s16, s16, s32);
 typedef struct {
     u8 pad00[0x0C];
     union {
@@ -1100,17 +1100,17 @@ extern s16 g_g_adult_eye_uv_acc_x;
 extern s16 g_g_adult_eye_uv_acc_y;
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern u32 actor_rand_u8(void);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void *em_mgr_spawn_enemy(s32);
-extern void esp_spawn_basic(u32, s32, void *, void *);
+extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void morph_anim_eval_bones_only(void *, void *);
 extern void morph_anim_eval_part_and_bones(void *, void *);
 extern void pad_rumble_add_large(s32, s32, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
 void g_adult_update(GAdultWork *work) {
@@ -1196,8 +1196,8 @@ void g_adult_update(GAdultWork *work) {
     col_check_actor_bg(work, G_ADULT_BG_COL_MASK);
 }
 
-void g_adult_render_cb(void) {
-    skin_update_and_draw_part();
+void g_adult_render_cb(void *actor) {
+    skin_update_and_draw_part(actor);
 }
 
 void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1276,7 +1276,7 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     work->col_cyl[2].off_y = -G_ADULT_COL_HALF_H;
     work->col_cyl[2].off_z = 0;
     work->flags |= G_ADULT_FLAG_COL_LAYERS;
-    skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_INIT);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_INIT);
     shadow_alloc_slot(&work->shadow_slot, 0, G_ADULT_SHADOW_SIZE_PACK, 0, &work->pos_x);
     ((GAdultInitGameState *)g_game_state)->s18000.saved_state[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = g_adult_player_grab_update;
     ((GAdultInitGameState *)g_game_state)->s18000.em_main_tbl[work->enemy_id - G_ADULT_ENEMY_ID_BASE] = g_adult_player_death_update;
@@ -1316,7 +1316,7 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     p->scale_z.s = FX_ONE;
 
     work->parts[2].flags.u |= G_ADULT_PART_FLAG_NO_DRAW;
-    ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor = skin_init_single_joint_part(work, ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor);
+    ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor = F5_PTR_ADDR(skin_init_single_joint_part(work, F5_PTR(void, ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor)));
     work->render_cb = (void *)&g_adult_render_cb;
     if ((work->status_flags.u & G_ADULT_STATUS_MODE_MASK) == 1) {
         work->state.bytes.sub.s = 1;
@@ -1331,7 +1331,7 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     morph_anim_eval_part_and_bones(work, p);
     morph_anim_eval_bones_only(work, p);
     work->anim_cmd.word = G_ADULT_ANIM_EMERGE_COCOON;
-    skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_REV_INIT);
+    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_REV_INIT);
     work->state.bytes.sub.s = 8;
 
     p = &work->parts[2];
@@ -1548,7 +1548,7 @@ void g_adult_idle_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         work->col_flags = (u8) (work->col_flags & G_ADULT_COL_FLAG_CLEAR_LOCK);
 
     case G_ADULT_ANIM_STEP:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
         return;
     }
 }
@@ -1601,9 +1601,9 @@ void g_adult_walk_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         if (work->vel_x >= G_ADULT_WALK_VEL_MIN) {
             actor_turn_toward_xz(work, work->route_target_x, work->route_target_z, 8);
         }
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW);
-        if (geom2d_point_in_quad(&work->pos_x, ((GAdultWalkGameState *)g_game_state)->room_work_ptr) == 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
+        if (geom2d_point_in_quad(&work->pos_x, F5_PTR(void, ((GAdultWalkGameState *)g_game_state)->room_work_ptr)) == 0) {
             work->vel_x += G_ADULT_WALK_OUTSIDE_BOOST;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1635,8 +1635,8 @@ void g_adult_turn_around_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b
 
     case G_ADULT_ANIM_STEP:
         actor_turn_toward_xz(work, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, -G_ADULT_TURN_AROUND_SPEED);
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_MED) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
             work->rot_y.u = (u16) (work->rot_y.u + ANGLE_180);
             work->idle_timer = (s8) (((u32) (actor_rand_u8() & BYTE_MASK) >> 1) + G_ADULT_IDLE_TIMER_BASE);
@@ -1671,8 +1671,8 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *work, s32 anim_bank_a, s32 anim_ba
         work->aux_counter = 0;
         work->ik_flg |= 2;
     case G_ADULT_SWIPE_SWING:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             work->routine_word.w = RE2_RTN_MOVE_1;
             work->cdir_y += ANGLE_90;
             work->damage_stage = (u8)work->damage_stage & BIT_MASK_7;
@@ -1754,8 +1754,8 @@ void g_adult_step_start_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b)
         work->col_flags = (u8) (work->col_flags | 2);
 
     case G_ADULT_ANIM_STEP:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             work->state.word = G_ADULT_RTN_STEP_END;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1778,8 +1778,8 @@ void g_adult_step_end_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         work->col_flags = (u8) (work->col_flags & G_ADULT_COL_FLAG_CLEAR_LOCK);
 
     case G_ADULT_ANIM_STEP:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1841,7 +1841,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *work, s32 anim_bank_a, s32 anim_b
             sp->cdir_y = work->cdir_y - (actor_rand_u8() & BYTE_MASK) + G_ADULT_SPIT_YAW_OFS_C;
             sp->type_flags = 2;
         }
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW)) {
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW)) {
             work->anim_state.b.b2 = G_ADULT_ANIM_BLEND_63;
             g_g_adult_eye_uv_target_x = 3 - ((actor_rand_u8() & BYTE_MASK) % 6U);
             g_g_adult_eye_uv_target_y = 15 - ((actor_rand_u8() & BYTE_MASK) % 30U);
@@ -1888,8 +1888,8 @@ void g_adult_roar_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         work->col_flags = (u8) (work->col_flags & G_ADULT_COL_FLAG_CLEAR_LOCK);
 
     case G_ADULT_ANIM_STEP:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1955,7 +1955,7 @@ void g_adult_emerge_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         }
         break;
     case G_ADULT_EMERGE_TWITCH:
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_FAST) != 0) {
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_FAST) != 0) {
             work->state.bytes.step = 1;
             work->step_cnt_b.u = (actor_rand_u8() & 7) + 7;
             work->step_cnt_a.s -= 1;
@@ -1972,7 +1972,7 @@ void g_adult_emerge_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     case G_ADULT_EMERGE_SWELL:
         work->anim_cmd.bytes.flags = G_ADULT_ANIM_BLEND_48;
         work->timer_a.u += 1;
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
         work->step_cnt_b.s -= 1;
         if (work->step_cnt_b.s == -1) {
             work->state.bytes.step = 4;
@@ -1981,7 +1981,7 @@ void g_adult_emerge_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         break;
     case G_ADULT_EMERGE_BURST_ANIM:
         work->timer_a.u += 1;
-        work->state.bytes.step += skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW);
+        work->state.bytes.step += skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
         if (work->timer_a.u & 16) {
             g_g_adult_eye_uv_target_x = 3 - (u32)(actor_rand_u8() & BYTE_MASK) % 6U;
             g_g_adult_eye_uv_target_y = 15 - (u32)(actor_rand_u8() & BYTE_MASK) % 30U;
@@ -2294,7 +2294,7 @@ void g_adult_backstep_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         if (work->vel_x >= G_ADULT_WALK_VEL_MIN) {
             actor_turn_toward_xz(work, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_REV_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_REV_SLOW);
         actor_apply_local_vel_xz(work, ANGLE_180);
         next_timer = work->timer_a.u - 1;
         work->timer_a.u = next_timer;
@@ -2649,8 +2649,8 @@ void g_adult_arm_sever_react(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b)
         if (work->anim_cmd.bytes.frame == G_ADULT_SEVER_RUMBLE_FRAME) {
             pad_rumble_add_large(8, G_ADULT_RUMBLE_SEVER_PWR, 0);
         }
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_MED) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED) != 0) {
             GAdultPart *p = work->parts;
             work->state.bytes.step = 2;
             p[10].flags.s |= G_ADULT_PART_FLAG_HIDDEN_LIMB;
@@ -2676,7 +2676,7 @@ void g_adult_arm_sever_react(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b)
         work->rot_y.u += work->timer_b.u;
         work->pos_x += work->vel_x;
         work->pos_z += work->vel_z;
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_MED);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED);
         if ((s16)(--work->timer_a.s) == -1) {
             work->state.bytes.step = 3;
             work->parts[9].blood_drip_timer = INVALID_IDX_U8;
@@ -2698,13 +2698,13 @@ void g_adult_arm_sever_react(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b)
         work->anim_cmd.word = G_ADULT_ANIM_SEVER_REGROW;
         work->state.bytes.step = 4;
     case G_ADULT_SEVER_REGROW_ANIM:
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_MED) != 0) {
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED) != 0) {
             work->state.bytes.step = 5;
             work->anim_cmd.word = G_ADULT_ANIM_SEVER_RECOVER;
         }
         break;
     case G_ADULT_SEVER_RECOVER:
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_MED) != 0) {
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
             work->arm_hp = 6;
             work->flinch_timer.u &= BIT_MASK_7;
@@ -2803,7 +2803,7 @@ void g_adult_update_severed_arm(GAdultArmActor *work, GAdultArmPart *arm_part) {
         case G_ADULT_ARM_GIB_FADE_INIT:
             for (i = 4; i != 0; i--) {
                 p = &arm_part[i] - 1;
-                mirror_post_pass_noop(&p->part_id, 1);
+                ((void (*)(void *, s32))mirror_post_pass_noop)(&p->part_id, 1);
                 p->part_id |= 2;
                 p->tint_color.w -= G_ADULT_TINT_GREEN_INIT_DEC;
             }
@@ -2906,8 +2906,8 @@ void g_adult_damage_flinch(GAdultFlinchActor *work, s32 anim_bank_a, s32 anim_ba
         p->rot_y = 0;
         work->arm_flags |= G_ADULT_AI_FLAG_FLINCHING;
     case G_ADULT_ANIM_STEP:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_FAST) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_FAST) != 0) {
             work->routine_word.w = RE2_RTN_MOVE_1;
             work->damage_stage &= BIT_MASK_7;
             p = &work->parts[2];
@@ -2948,8 +2948,8 @@ void g_adult_damage_flinch_heavy(GAdultWork *work, s32 anim_bank_a, s32 anim_ban
                 g_adult_spawn_spark_fx(work, 0);
             }
         }
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_FAST) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_FAST) != 0) {
             GAdultPart *p1, *p2, *p3, *p4;
             work->anim_cmd.word = G_ADULT_ANIM_ROAR;
             work->state.bytes.step = 2;
@@ -2969,8 +2969,8 @@ void g_adult_damage_flinch_heavy(GAdultWork *work, s32 anim_bank_a, s32 anim_ban
         actor_apply_local_vel_xz(work, 0);
         break;
     case G_ADULT_HEAVY_FLINCH_ROAR:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
             work->flinch_timer.u &= BIT_MASK_7;
         }
@@ -3007,7 +3007,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         work->anim_cmd.word = G_ADULT_ANIM_DIE_FALL;
         if (work->ai_flags & G_ADULT_AI_FLAG_ARM_SEVERED) {
             work->anim_cmd.bytes.frame = G_ADULT_DIE_SEVERED_START_FRAME;
-            actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
+            actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
         }
         work->state.bytes.step = 1;
         work->step_cnt_b.s = 0;
@@ -3039,8 +3039,8 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         }
         work->ai_flags |= G_ADULT_AI_FLAG_NO_HEAD_IK;
     case G_ADULT_DIE_COLLAPSE:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_mtx_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW) != 0) {
             s32 i;
             work->state.bytes.step = 2;
             work->anim_cmd.word = G_ADULT_ANIM_DIE_MELT_A;
@@ -3073,7 +3073,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         }
         break;
     case G_ADULT_DIE_MELT_BODY:
-        skelanim_step_mtx_keyframe(work, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_SLOW);
+        skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
         if (work->col_cyl[0].width_x.u >= G_ADULT_MELT_COL_MIN_U) {
             work->col_cyl[0].width_x.u -= 6;
             work->col_cyl[0].width_z.u -= 6;
@@ -3267,8 +3267,8 @@ void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank
         }
 
     case G_ADULT_ANIM_STEP:
-        actor_extract_anim_root_delta(pl, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(pl, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_PL_ONCE) != 0) {
+        actor_extract_anim_root_delta(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_PL_ONCE) != 0) {
             pl->state.word = RE2_RTN_MOVE_0;
             pl->col_flags = 0;
             pl->invuln_timer.u &= BIT_MASK_7;
@@ -3290,7 +3290,7 @@ void g_adult_player_slam_slide(GAdultStunActor *pl, s32 anim_bank_a, s32 anim_ba
         pl->ik_flg = 1;
         pl->invuln_timer |= S8_SIGN_BIT;
     case G_ADULT_PL_SLAM_SLIDE_FAST:
-        pl->routine.bytes.step += skelanim_step_euler_keyframe(pl, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_PL_ONCE);
+        pl->routine.bytes.step += skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_PL_ONCE);
         pl->move_spd -= G_ADULT_PL_SLAM_DECEL_FAST;
         if (pl->move_spd < G_ADULT_PL_SLAM_VEL_MIN) {
             pl->move_spd = G_ADULT_PL_SLAM_VEL_MIN;
@@ -3300,7 +3300,7 @@ void g_adult_player_slam_slide(GAdultStunActor *pl, s32 anim_bank_a, s32 anim_ba
         pl->anim_state = G_ADULT_PL_ANIM_SLAM_LAND;
         pl->routine.bytes.step = 3;
     case G_ADULT_PL_SLAM_SLIDE_SLOW:
-        pl->routine.bytes.step += skelanim_step_euler_keyframe(pl, anim_bank_a, anim_bank_b, G_ADULT_SKEL_STEP_PL_ONCE);
+        pl->routine.bytes.step += skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_PL_ONCE);
         pl->move_spd -= G_ADULT_PL_SLAM_DECEL_SLOW;
         if (pl->move_spd < 0) {
             pl->move_spd = 0;
@@ -3390,6 +3390,6 @@ void g_adult_update_eyeball_uv(s32 work, s32 eye_part) {
     {
         s16 dx = g_g_adult_eye_uv_x - old_x;
         s16 dy = g_g_adult_eye_uv_y - old_y;
-        actor_scroll_part_tex_uv(eye_part, dy, dx, g_em_eyeball_tex_slot);
+        actor_scroll_part_tex_uv(F5_PTR(void, eye_part), dy, dx, g_em_eyeball_tex_slot);
     }
 }

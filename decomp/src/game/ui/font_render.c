@@ -190,7 +190,7 @@ extern FontRenderGameState g_game_state;
 extern u8 g_msg_work[];
 extern u32 g_font_atlas_tex;
 
-extern s32 prim_draw_sprt_list(s32, void *, void *);
+extern void *prim_draw_sprt_list(void *, void *, void *);
 extern u8 *msg_get_item_name_ptr(u32);
 extern s16 camutil_bswap16(s32);
 
@@ -304,7 +304,7 @@ advance:
     }
 done:
     if (((FontMsgSpritePool *)g_msg_work)->cur != s4) {
-        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, ((FontMsgSpritePool *)g_msg_work)->cur, s4);
+        g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), ((FontMsgSpritePool *)g_msg_work)->cur, s4));
     }
     ((FontMsgSpritePool *)g_msg_work)->cur = s4;
     msg->cursor_x = s2;
@@ -375,7 +375,7 @@ void font_draw_item_name(s32 pos_x, s32 pos_y, s32 draw_flags, u8 item_id) {
         pos_x += adv;
     }
     if (((FontItemSpritePool *)g_msg_work)->cur != p) {
-        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, ((FontItemSpritePool *)g_msg_work)->cur, p);
+        g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), ((FontItemSpritePool *)g_msg_work)->cur, p));
     }
     ((FontItemSpritePool *)g_msg_work)->cur = p;
 }
@@ -461,7 +461,7 @@ void font_draw_encoded_str(s32 pos_x, s32 pos_y, u8 *str, s32 draw_flags) {
         } while (c != FONT_CTRL_END);
     }
     if (((FontGlyphSpritePool14 *)g_msg_work)->ptr != p) {
-        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, ((FontGlyphSpritePool14 *)g_msg_work)->ptr, p);
+        g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), ((FontGlyphSpritePool14 *)g_msg_work)->ptr, p));
     }
     ((FontGlyphSpritePool14 *)g_msg_work)->ptr = p;
 }
@@ -526,7 +526,7 @@ u32 font_draw_ascii_8x8(u8 *entry_ptr, u32 packed_xy, FontPrintfQueue8 *queue) {
         packed_xy += FONT_ASCII8_CHAR_W;
     } while (*s != 0);
     if (((FontGlyphSpritePool8 *)g_msg_work)->ptr != p) {
-        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, ((FontGlyphSpritePool8 *)g_msg_work)->ptr, p);
+        g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), ((FontGlyphSpritePool8 *)g_msg_work)->ptr, p));
     }
     ((FontGlyphSpritePool8 *)g_msg_work)->ptr = p;
     return ((u32)(s + 2) >> 1) * 2;
@@ -589,7 +589,7 @@ u32 font_draw_ascii_14x14(u8 *entry_ptr, u32 packed_xy, FontPrintfQueue14 *queue
         packed_xy += adv;
     } while (*s != 0);
     if (((FontGlyphSpritePool14 *)g_msg_work)->ptr != p) {
-        g_game_state.ovl0_dl_ptr = prim_draw_sprt_list(g_game_state.ovl0_dl_ptr, ((FontGlyphSpritePool14 *)g_msg_work)->ptr, p);
+        g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), ((FontGlyphSpritePool14 *)g_msg_work)->ptr, p));
     }
     ((FontGlyphSpritePool14 *)g_msg_work)->ptr = p;
     return ((u32)(s + 2) >> 1) * 2;

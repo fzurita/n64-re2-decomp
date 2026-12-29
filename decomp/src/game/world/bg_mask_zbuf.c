@@ -153,7 +153,7 @@ extern s32 g_bgmask_overlay_count;
 extern BgMaskRenderCtx g_bgmask_render_state;
 
 extern void prim_reset_rdp_cache(void);
-extern s32 prim_draw_poly_ft4_quad(s32, BgMaskQuadPrim *, s32);
+extern void *prim_draw_poly_ft4_quad(void *, BgMaskQuadPrim *, u8);
 extern s32 bitflag_test(void *, u32);
 
 void bg_mask_draw_alpha_overlays(void) {
@@ -207,7 +207,7 @@ void bg_mask_draw_alpha_overlays(void) {
                         y1 = (u32)((f32)p->y * scale);
                         q->y1 = y1;
                         q->y0 = y1;
-                        ((GameStateBgMask *)g_game_state)->gfx_dl_ptr = prim_draw_poly_ft4_quad(((GameStateBgMask *)g_game_state)->gfx_dl_ptr, &g_bg_mask_overlay_quad, 1);
+                        ((GameStateBgMask *)g_game_state)->gfx_dl_ptr = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((GameStateBgMask *)g_game_state)->gfx_dl_ptr), &g_bg_mask_overlay_quad, 1));
                     }
                 }
                 i++;

@@ -507,8 +507,8 @@ extern s32 g_map_visited_area_flags;
 extern s32 g_map_visited_room_flags;
 extern s32 g_item_examined_flags;
 
-extern s32 prim_load_rom_tex(s32, void *, s32, s32);
-extern void statmenu_load_all_item_icons(void *);
+extern void *prim_load_rom_tex(void *, void *, s32, s32);
+extern void *statmenu_load_all_item_icons(void *);
 extern void bitflag_clear(void *, s32);
 extern s32 gfx_get_video_mode_idx(void);
 extern void main_queue_video_mode(s32);
@@ -531,21 +531,21 @@ extern void statdraw_init_bg_tile_grid(void);
 extern void statdraw_init_ecg_monitor(void);
 extern void main_queue_bg_image(s32);
 extern void main_request_bg_zbuf_clear(void);
-extern void mirror_pre_pass_noop(void *);
+extern void mirror_pre_pass_noop(void);
 extern void task_exit(void);
 extern void task_resume(s32);
 extern void wpn_load_model_and_anim(void *);
 extern void wpn_unload_parts(void *);
 extern void n64_sched_set_audio_pause(s32);
 extern void bgm_ctrl_load_weapon_se_bank(u8);
-extern s32 fade_start_channel();
-extern s32 fade_set_channel_rect();
-extern s32 fade_is_channel_done();
+extern void fade_start_channel(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, u16 *);
+extern u32 fade_is_channel_done(s32);
 extern s32 mapui_room_to_area_index(s32, s32);
 extern void font_draw_item_name(s32, s32, s32, u32);
 extern void statmenu_copy_inv_icon_tile(s32, s32);
 extern void statmenu_clear_inv_icon_tile(s32);
-extern void bitflag_set();
+extern void bitflag_set(void *, u32);
 extern s32 bitflag_test(void *, u32);
 extern void statmenu_upload_inv_icon(s32, void *);
 extern u8 *g_arena_asset_work_buf;
@@ -560,12 +560,12 @@ void statcore_compact_inventory(void);
 
 void statcore_load_ui_textures(void) {
 
-    s32 tmp;
-    s32 base;
+    void *tmp;
+    void *base;
     u32 i;
     StatInvSlot *p;
 
-    base = g_gfx_bg_color_buf_0;
+    base = F5_PTR(void, g_gfx_bg_color_buf_0);
     if (((StatTexLoadGameState *)g_game_state)->status_flg >= 0) {
         tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, STAT_TEX_MAIN_LEON, 1);
     } else {
@@ -893,7 +893,7 @@ void statcore_exit_cleanup(void) {
         wpn_unload_parts(&g_player_actor);
         wpn_load_model_and_anim(&g_player_actor);
         if (((StatExitGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_MIRROR_ROOM) {
-            mirror_pre_pass_noop(&g_player_actor);
+            ((void (*)(void *))mirror_pre_pass_noop)(&g_player_actor);
         }
         bgm_ctrl_load_weapon_se_bank(((StatExitGameState *)g_game_state)->equip_wpn_word.b.lo);
     }
@@ -933,7 +933,7 @@ void statcore_wait_fade_out(void) {
 
     if (fade_is_channel_done(0) != 0) {
         fade_start_channel(STAT_FADE_START_ALPHA, 0, 7, 1);
-        fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, 0);
+        fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, NULL);
         g_stat_work[0] = 2;
     }
 }
@@ -950,7 +950,7 @@ void statcore_swap_partner_inventory(s32 partner_id) {
         cur = m->equip_slot_idx;
         g->saved_equip_slot = cur;
         g->saved_max_slots = g->max_inv_slots;
-        bitflag_set(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP, cur);
+        bitflag_set(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP);
         if (partner_id == STAT_PARTNER_ID_ADA) {
             base = 0;
             m->equip_item_id = WPN_HANDGUN_CLAIRE;

@@ -218,18 +218,18 @@ extern SVECTOR k_licker_ceiling_drop_vec;
 extern SVec k_licker_wall_descend_vec;
 extern void (*k_licker_ai_state_tbl[])(void *, s32, s32);
 
-extern void camutil_rotate_vec_y_mtx(s16, s32, SVECTOR *, SVECTOR *);
-extern s32 licker_sense_target_floor(Work *);
+extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
+extern s32 *licker_sense_target_floor(Work *);
 extern void actor_apply_surface_vel(void *, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-extern void em_util_step_anim_sec_move_xz(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
+extern s32 em_util_step_anim_sec_move_xz(void *, s32, s32, s32);
 extern void camutil_rotate_vec_y(s16, SVec *, SVec *);
 extern void licker_set_floor_hitboxes(void *);
 extern u32 actor_rand_u8(void);
-extern s32 em_util_classify_range_4();
+extern s32 em_util_classify_range_4(u32, u32, u32, u32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern void em_util_reset_local_rot_mtx(void *);
-extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, u32);
 
 void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
     switch (actor->state.b.b2) {
@@ -241,8 +241,8 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
         actor->combat_flags |= LICKER_COMBAT_FLAG_AIR;
         actor->state.b.b2++;
     case LICKER_CEIL_WAIT_ALERT:
-        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE);
-        if (actor->alert_level == 2 || (actor->target_actor = licker_sense_target_floor(actor)) != 0) {
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE);
+        if (actor->alert_level == 2 || (actor->target_actor = (s32)F5_PTR_ADDR(licker_sense_target_floor(actor))) != 0) {
             actor->posture_mode = 5;
             actor->anim_seq = LICKER_ANIM_CEIL_DETACH;
             actor->frame_timer = -1;
@@ -252,7 +252,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
     case LICKER_CEIL_DETACH:
         actor->vel_y += LICKER_CEIL_GRAVITY;
         actor->pos_y += actor->vel_y;
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE) != 0) {
             actor->anim_seq = LICKER_ANIM_CEIL_FALL;
             actor->state.b.b2++;
         }
@@ -261,7 +261,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
         {
             SVECTOR sv = k_licker_ceiling_drop_vec;
             actor->pos_y += LICKER_CEIL_DETACH_DROP_Y;
-            camutil_rotate_vec_y_mtx(actor->yaw, actor->local_rot_mtx, &sv, &sv);
+            camutil_rotate_vec_y_mtx(actor->yaw, F5_PTR(void, actor->local_rot_mtx), &sv, &sv);
             g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.b.b2++;
@@ -270,7 +270,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
         actor->anim_seq = LICKER_ANIM_CEIL_FALL;
         actor->vel_y += LICKER_CEIL_GRAVITY;
         actor->pos_y += actor->vel_y;
-        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE);
+        skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE);
         if (actor->pos_y + actor->vel_y + LICKER_CEIL_GRAVITY >= 0) {
             actor->anim_seq = LICKER_ANIM_CEIL_FALL;
             actor->state.b.b2++;
@@ -279,7 +279,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
     case LICKER_CEIL_LANDING:
         actor->posture_mode = 4;
         actor->pos_y = 0;
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, FX_ONE) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE) != 0) {
             actor->state.w = LICKER_RTN_FLOOR_IDLE;
         }
         break;
@@ -327,7 +327,7 @@ void licker_state_wall_descend(EnemyWork *actor, s32 anim_hdr, s32 anim_data) {
             actor->height_delta -= actor->step_vel_y;
             actor->pos_y += actor->step_vel_y;
         }
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, LICKER_ANIM_STEP_FAST) != 0) {
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), LICKER_ANIM_STEP_FAST) != 0) {
             SVec drop_ofs = k_licker_wall_descend_vec;
             camutil_rotate_vec_y(actor->wall_src_dir << 10, &drop_ofs, &drop_ofs);
             actor->pos_x += drop_ofs.x;
@@ -353,8 +353,8 @@ void licker_state_wall_descend(EnemyWork *actor, s32 anim_hdr, s32 anim_data) {
         break;
     case LICKER_WALL_DESC_CLIMB_STEP:
     case_3:
-        actor_extract_anim_root_delta(actor, anim_hdr, anim_data, 0);
-        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, (actor->height_delta << 16) | LICKER_ANIM_STEP_FAST) != 0) {
+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
+        if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), (actor->height_delta << 16) | LICKER_ANIM_STEP_FAST) != 0) {
             actor->state.bytes.step = 0;
         }
         if (actor->height_delta != 0) {

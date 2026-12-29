@@ -41,8 +41,8 @@ extern Src6 g_n64_sched_cont_pad_data[4];
 extern u8 g_sipak_cont_pattern;
 extern RingWrap *g_pad_ring_ports[4];
 
-extern s32 arena_alloc_intsafe();
-extern s32 arena_malloc_wrap();
+extern void *arena_alloc_intsafe(s32);
+extern void *arena_malloc_wrap(s32);
 void pad_ring_clear(Ring *ring);
 void pad_btn_zero(s16 *buttons);
 

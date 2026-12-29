@@ -273,7 +273,7 @@ extern s32 bitflag_test(void *, u32);
 extern void camutil_switch_camera_cut(s32);
 extern void t64rq_unregister_tex_range(u8 *, u8 *, const char *);
 extern u8 *t64rq_load_texture_set(void *, void *, void *, s32, void *);
-extern void t64rq_validate_mesh_tex_ids(void *, s32);
+extern s32 t64rq_validate_mesh_tex_ids(void *, s32);
 extern void statcore_swap_partner_inventory(s32);
 extern void statcore_mark_room_visited(void);
 extern void sram_clear_state_flags(void);

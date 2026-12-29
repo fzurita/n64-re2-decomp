@@ -298,8 +298,8 @@ extern void pad_ctrl_set_repeat_config(s32, s32);
 extern void camutil_byte_copy(void *, void *, s32);
 extern void prim_reset_rdp_cache(void);
 extern s32 camutil_bswap32(u32);
-extern s32 prim_draw_sprt(s32, void *, s32, s32);
-extern void sndmgr_queue_sfx_3d(u32, s32);
+extern void *prim_draw_sprt(void *, void *, u16, u16);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
 s32 pc_term_update_kbd_cursor(void);
 s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height);
 s32 pc_term_key_code_to_ascii(u8 key_code);
@@ -512,7 +512,7 @@ s32 pc_term_update_kbd_cursor(void) {
             }
         }
         if (moved != 0) {
-            sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, 0);
+            sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, NULL);
         }
     }
 
@@ -536,7 +536,7 @@ s32 pc_term_update_kbd_cursor(void) {
     w->key_flash_flag = 0;
 
     if (((GameStateTermKbdView *)g_game_state)->pad_trig & PC_TERM_PAD_CONFIRM) {
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_SELECT, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_SELECT, NULL);
         w->selected_key = w->cursor.pos.cx + w->cursor.pos.cy * 10;
         if (w->selected_key == 9) {
             w->selected_key = PC_TERM_KEY_RAW_SPACE;
@@ -564,7 +564,7 @@ s32 pc_term_update_kbd_cursor(void) {
 s32 pc_term_update_window_anim(void) {
     switch (((GameStateWinAnimView *)g_game_state)->win_anim_state) {
     case PC_TERM_WIN_KBD_OPEN_START:
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_OPEN, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_OPEN, NULL);
     case PC_TERM_WIN_KBD_OPEN_STEP:
         ((GameStateWinAnimView *)g_game_state)->border_anim_dir = PC_TERM_BORDER_EXPAND;
         ((GameStateWinAnimView *)g_game_state)->win_anim_state = PC_TERM_WIN_KBD_OPEN_STEP;
@@ -574,7 +574,7 @@ s32 pc_term_update_window_anim(void) {
         pc_term_set_keyboard_box(1, PC_TERM_KBD_BOX_W, PC_TERM_KBD_BOX_H, PC_TERM_KBD_BOX_BRIGHTNESS);
         break;
     case PC_TERM_WIN_KBD_CLOSE_START:
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_CLOSE, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_CLOSE, NULL);
     case PC_TERM_WIN_KBD_CLOSE_STEP:
         pc_term_set_keyboard_box(0, 0, 0, PC_TERM_KBD_BOX_BRIGHTNESS);
         ((GameStateWinAnimView *)g_game_state)->border_anim_dir = PC_TERM_BORDER_CONTRACT;
@@ -584,7 +584,7 @@ s32 pc_term_update_window_anim(void) {
         }
         break;
     case PC_TERM_WIN_TEXT_OPEN_START:
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_OPEN, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_OPEN, NULL);
     case PC_TERM_WIN_TEXT_OPEN_STEP:
         ((GameStateWinAnimView *)g_game_state)->border_anim_dir = PC_TERM_BORDER_EXPAND;
         ((GameStateWinAnimView *)g_game_state)->win_anim_state = PC_TERM_WIN_TEXT_OPEN_STEP;
@@ -593,7 +593,7 @@ s32 pc_term_update_window_anim(void) {
         }
         break;
     case PC_TERM_WIN_TEXT_CLOSE_START:
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_CLOSE, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_CLOSE, NULL);
     case PC_TERM_WIN_TEXT_CLOSE_STEP:
         ((GameStateWinAnimView *)g_game_state)->border_anim_dir = PC_TERM_BORDER_CONTRACT;
         ((GameStateWinAnimView *)g_game_state)->win_anim_state = PC_TERM_WIN_TEXT_CLOSE_STEP;
@@ -729,7 +729,7 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
             w->buf.grid.row--;
             pc_term_scroll_text_up();
         }
-        sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, 0);
+        sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, NULL);
         w->str_ptr++;
         if (char_delay != 0 && printed != 0) {
             return 0;
@@ -856,14 +856,14 @@ void pc_term_render_sprites(s32 sprite_count) {
             if (src == mid) {
                 saved = *dst;
             } else {
-                ((GameStateTermRenderView *)g_game_state)->ot_cursor = prim_draw_sprt(((GameStateTermRenderView *)g_game_state)->ot_cursor, dst, 0, 0);
+                ((GameStateTermRenderView *)g_game_state)->ot_cursor = F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((GameStateTermRenderView *)g_game_state)->ot_cursor), dst, 0, 0));
             }
             dst++;
         }
         src++;
     } while (src < end);
     if (base->cursor_entry.visible != 0) {
-        ((GameStateTermRenderView *)g_game_state)->ot_cursor = prim_draw_sprt(((GameStateTermRenderView *)g_game_state)->ot_cursor, &saved, 0, 0);
+        ((GameStateTermRenderView *)g_game_state)->ot_cursor = F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((GameStateTermRenderView *)g_game_state)->ot_cursor), &saved, 0, 0));
     }
     pc_term_render_delay_spin();
 }

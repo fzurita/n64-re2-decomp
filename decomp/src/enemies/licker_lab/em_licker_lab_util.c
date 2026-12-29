@@ -420,26 +420,26 @@ extern SVec8 k_licker_lab_wall_avoid_vec;
 extern u8 g_game_state[];
 
 extern s32 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
-extern s32 sca_get_dominant_axis(s32);
-extern s32 sca_get_box_hit_face(VECTOR *, s32, s32, s32);
-extern void sca_clamp_pos_to_box_surface(VECTOR *, s32, s32, VECTOR *);
+extern u32 sca_get_dominant_axis(void *);
+extern s32 sca_get_box_hit_face(VECTOR *, void *, void *, s32);
+extern void sca_clamp_pos_to_box_surface(VECTOR *, void *, void *, VECTOR *);
 extern void camutil_rotate_vec_y(s32, LickerClimbVec3s *, LickerClimbVec3s *);
-extern s32 em_util_move_toward_xz();
-extern s32 em_util_approach_s32();
-extern s32 em_util_turn_surface_to_yaw();
-extern s32 sca_get_dominant_face();
+extern s32 em_util_move_toward_xz(VECTOR *, VECTOR *, s16);
+extern s32 em_util_approach_s32(s32 *, s32, s16);
+extern void em_util_turn_surface_to_yaw(void *, s32, s16);
+extern u32 sca_get_dominant_face(void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 sca_get_box_side_coord(u32, ScaData *);
 extern void morph_anim_eval_part_and_bones(LickerTongueActor *, LickerTonguePart *);
 extern void re2_memset(void *, s32, s32);
-extern u32 em_util_classify_range_4();
+extern u32 em_util_classify_range_4(u32, u32, u32, u32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_comp_matrix_asm(void *, void *, void *);
-extern void sca_check_actor_collision(void *, s32, s32, s32);
-extern void camutil_rotate_vec_y_mtx(s32, s32, void *, void *);
+extern s16 sca_check_actor_collision(void *, s32, s32, s32);
+extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
 extern s32 sca_get_box_edge_dir(void *, void *);
 extern u32 actor_rand_u8(void);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(s32, s32, void *, void *);
 void licker_lab_update_spark_fx(LickerFxActor *actor);
 void licker_lab_tint_body_parts(LickerFxActor *actor, u32 part_count, s32 red, s32 green, s32 blue);
 
@@ -448,11 +448,11 @@ s32 licker_lab_probe_surface_ahead(LickerProbeActor *actor, s32 probe_vec) {
     SVECTOR rotated_ofs;
     s16 y;
 
-    camutil_rotate_vec_y_mtx(actor->rot_y, actor->surface_mtx, (void *)probe_vec, &rotated_ofs);
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), (void *)probe_vec, &rotated_ofs);
     probe_pos.vx = actor->pos.vx + rotated_ofs.vx;
     probe_pos.vy = actor->pos.vy + rotated_ofs.vy;
     probe_pos.vz = actor->pos.vz + rotated_ofs.vz;
-    if (sca_get_dominant_axis(actor->surface_mtx) == 0) {
+    if (sca_get_dominant_axis(F5_PTR(void, actor->surface_mtx)) == 0) {
         sca_check_actor_collision(&probe_pos, LICKER_WALL_PROBE_RADIUS, 1 << actor->floor_idx, LICKER_COL_MASK_WALL);
         return ((LickerColGameState *)g_game_state)->last_hit_col != 0;
     }
@@ -485,8 +485,8 @@ void licker_lab_calc_climb_target(LickerClimbActor *actor) {
         clamped_pos.vx = actor->pos.vx;
         clamped_pos.vy = actor->pos.vy;
         clamped_pos.vz = actor->pos.vz;
-        sca_clamp_pos_to_box_surface(&actor->pos, actor->climb_col_ptr, actor->surface_mtx, &clamped_pos);
-        dir = sca_get_box_hit_face(&actor->pos, actor->climb_col_ptr, actor->surface_mtx, 0);
+        sca_clamp_pos_to_box_surface(&actor->pos, F5_PTR(void, actor->climb_col_ptr), F5_PTR(void, actor->surface_mtx), &clamped_pos);
+        dir = sca_get_box_hit_face(&actor->pos, F5_PTR(void, actor->climb_col_ptr), F5_PTR(void, actor->surface_mtx), 0);
         camutil_rotate_vec_y((s16)(dir << 10), &probe_vec, &probe_vec);
         actor->climb_anchor_x = (u16)clamped_pos.vx + probe_vec.vx;
         actor->climb_anchor_z = (u16)clamped_pos.vz + probe_vec.vz;
@@ -499,7 +499,7 @@ void licker_lab_calc_climb_target(LickerClimbActor *actor) {
             LICKER_DOM_AXIS_Y = 1,
             LICKER_DOM_AXIS_Z = 2
         };
-        switch (sca_get_dominant_axis(actor->surface_mtx)) {
+        switch (sca_get_dominant_axis(F5_PTR(void, actor->surface_mtx))) {
         case LICKER_DOM_AXIS_Y:
             if (actor->pos.vy < actor->climb_anchor_y) {
                 dir = 1;
@@ -545,11 +545,11 @@ void licker_lab_snap_to_climb_surface(LickerClimbActor *actor) {
     s32 row;
 
     sv = k_licker_lab_snap_surface_vec;
-    camutil_rotate_vec_y_mtx(actor->rot_y, actor->surface_mtx, &sv, &sv);
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), &sv, &sv);
     actor->pos.vx = actor->climb_anchor_x + sv.vx;
     actor->pos.vy += sv.vy;
     actor->pos.vz = actor->climb_anchor_z + sv.vz;
-    row = sca_get_dominant_face(actor->surface_mtx);
+    row = sca_get_dominant_face(F5_PTR(void, actor->surface_mtx));
     g_licker_lab_surface_rot_delta.x = k_licker_lab_climb_rot_tbl[row][actor->climb_dir].x;
     g_licker_lab_surface_rot_delta.y = k_licker_lab_climb_rot_tbl[row][actor->climb_dir].y;
     g_licker_lab_surface_rot_delta.z = k_licker_lab_climb_rot_tbl[row][actor->climb_dir].z;
@@ -564,7 +564,7 @@ u32 licker_lab_check_wall_edge(LickerWallEdgeActor *actor, s32 probe_vec) {
     s32 floor;
     s32 dir;
 
-    camutil_rotate_vec_y_mtx(actor->cdir_y, actor->surface_mtx, (void *)probe_vec, &sv);
+    camutil_rotate_vec_y_mtx(actor->cdir_y, F5_PTR(void, actor->surface_mtx), (void *)probe_vec, &sv);
     actor->probe_dir = ((actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270) >> 10;
     v.vx = sv.vx + actor->x;
     v.vy = sv.vy;
@@ -995,7 +995,7 @@ s32 licker_lab_avoid_wall_obstacle(LickerWallAvoidActor *actor, s16 turn_step, s
     Vec3 pos;
     void *hit;
 
-    camutil_rotate_vec_y_mtx(actor->rot_y, actor->surface_mtx, &vec, &vec);
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), &vec, &vec);
     pos.x = actor->pos.x + vec.x;
     pos.z = actor->pos.z + vec.z;
     sca_check_actor_collision(&pos, LICKER_WALL_AVOID_RADIUS, 1 << actor->floor_idx, LICKER_COL_MASK_FLOOR_OBST);

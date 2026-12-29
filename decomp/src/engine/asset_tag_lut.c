@@ -12,7 +12,7 @@ typedef struct {
 } Entry;
 
 extern Entry g_asset_tag_lut[];
-extern s32 rom_archive_load_entry();
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 
 u32 asset_tag_lookup_key(u32 key) {
     s32 lo;
@@ -33,5 +33,5 @@ u32 asset_tag_lookup_key(u32 key) {
 }
 
 void asset_tag_load_table(void) {
-    rom_archive_load_entry(ASSET_TAG_LUT_ROM_ID, g_asset_tag_lut, 0, 0);
+    rom_archive_load_entry(ASSET_TAG_LUT_ROM_ID, g_asset_tag_lut, 0, NULL);
 }

@@ -658,21 +658,21 @@ extern s32 k_g_embryo_pl_death_tbl;
 extern void actor_apply_local_vel_yz(EmbryoLatchWork *, s32, s32);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
-extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, void *, void *, s32);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
 extern u32 actor_rand_u8(void);
-extern void esp_spawn_basic(s32, s32, void *, void *);
+extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern void gte_apply_matrix_sv_asm(void *, SVECTOR *, SVECTOR *);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern s32 pl_apply_damage(s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
-extern s32 gte_rot_matrix_yxz();
+extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void em_mgr_free_enemy(EmbryoDissolveWork *);
-extern void mirror_post_pass_noop(u32 *, s32);
+extern void mirror_post_pass_noop(void);
 extern void sndmgr_queue_sfx_3d(s32, s32 *);
 s32 g_embryo_read_struggle_input(void);
 void g_embryo_set_orbit_pos(void *actor, s16 radius, s16 angle);
@@ -707,7 +707,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
     case EMBRYO_LATCH_CLIMB_TORSO:
         {
             s32 diff;
-            skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
             g_embryo_set_orbit_pos(work, EMBRYO_LATCH_ORBIT_RADIUS, work->orbit_angle + ((EmbryoLatchGameState *)g_game_state)->s18000.player_yaw);
             work->orbit_angle += work->timer_a;
             actor_turn_toward_xz(work, ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w, ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_z.w, ANGLE_90);
@@ -732,7 +732,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         work->phase_a = 7;
         work->phase_b = 8;
     case EMBRYO_LATCH_CLING:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
         g_embryo_set_orbit_pos(work, EMBRYO_LATCH_ORBIT_RADIUS, work->orbit_angle + ((EmbryoLatchGameState *)g_game_state)->s18000.player_yaw);
         actor_turn_toward_xz(work, ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w, ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_z.w, ANGLE_90);
         if (--work->timer_a == -1) {
@@ -760,7 +760,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         work->phase_b = 0;
         pad_rumble_add_large(8, EMBRYO_RUMBLE_GRAPPLE_MAG, 0);
     case EMBRYO_LATCH_GRAPPLE_LOCK:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
         if (--work->timer_a == -1) {
             if (((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b0 != 5) {
                 ((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b0 = 5;
@@ -832,7 +832,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         }
     case EMBRYO_LATCH_BITE:
         {
-            skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
             ox = ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w;
             ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w = ((EmbryoLatchGameState *)g_game_state)->s18000.player_parts->head_world_x;
             oz = ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_z.w;
@@ -896,7 +896,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         if (work->anim_state.b.b1 == 1) {
             ((EmbryoLatchGameState *)g_game_state)->s18000.player_status &= EMBRYO_PL_STATUS_CLEAR;
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
         actor_apply_local_vel_yz(work, 0, 0);
         work->vel_y += work->timer_a * EMBRYO_LATCH_FALL_GRAV_STEP;
         work->timer_a++;
@@ -951,7 +951,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
     case EMBRYO_LATCH_KILL_BURROW:
         {
             work->scale_factor -= EMBRYO_KILL_SHRINK_STEP;
-            skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
             ox = ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w;
             ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_x.w = ((EmbryoLatchGameState *)g_game_state)->s18000.player_parts->head_world_x;
             oz = ((EmbryoLatchGameState *)g_game_state)->s18000.player_pos_z.w;
@@ -1047,7 +1047,7 @@ void g_embryo_writhe_update(EmbryoWritheWork *work, s32 anim_bank_a, s32 anim_ba
         work->timer_a = 0;
     case EMBRYO_WRITHE_DECEL:
         actor_turn_toward_xz(work, ((EmbryoWritheGameState *)g_game_state)->player_pos_x, ((EmbryoWritheGameState *)g_game_state)->player_pos_z, ANGLE_22_5);
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         actor_apply_local_vel_xz(work, 0);
         work->vel_x -= work->timer_a * 2;
         work->timer_a++;
@@ -1068,7 +1068,7 @@ void g_embryo_writhe_update(EmbryoWritheWork *work, s32 anim_bank_a, s32 anim_ba
         if (work->phase_a != 0) {
             actor_turn_toward_xz(work, ((EmbryoWritheGameState *)g_game_state)->player_pos_x, ((EmbryoWritheGameState *)g_game_state)->player_pos_z, ANGLE_11_25);
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         if (--work->timer_a == -1) {
             work->state.b.phase = EMBRYO_WRITHE_SLITHER_INIT;
             if (actor_rand_u8() & 1) {
@@ -1082,7 +1082,7 @@ void g_embryo_writhe_update(EmbryoWritheWork *work, s32 anim_bank_a, s32 anim_ba
         work->state.b.phase = EMBRYO_WRITHE_ACCEL;
         work->timer_b = (actor_rand_u8() & BYTE_MASK) + EMBRYO_WRITHE_WAIT_BASE;
     case EMBRYO_WRITHE_ACCEL:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         actor_apply_local_vel_xz(work, 0);
         actor_turn_toward_xz(work, ((EmbryoWritheGameState *)g_game_state)->player_pos_x, ((EmbryoWritheGameState *)g_game_state)->player_pos_z, -8);
         work->vel_x += EMBRYO_WRITHE_ACCEL_STEP;
@@ -1130,7 +1130,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *work, s32 anim_bank_a, s32 anim_ba
         work->pos_x = vec.vx + p->world_x;
         work->pos_y = vec.vy + p->world_y;
         work->pos_z = vec.vz + p->world_z;
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         work->timer_a += 5;
         if (--work->phase_a == -1) {
             work->state.bytes.phase = EMBRYO_EMERGE_DROP_INIT;
@@ -1147,7 +1147,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *work, s32 anim_bank_a, s32 anim_ba
         work->parts[9].flags &= ~EMBRYO_PART_FLAG_HIDDEN;
         sndmgr_queue_actor_sfx(7, work);
     case EMBRYO_EMERGE_FALL:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         work->pos_y += work->timer_a;
         work->timer_a += EMBRYO_EMERGE_FALL_ACCEL;
         if (work->floor_y < work->pos_y) {
@@ -1189,7 +1189,7 @@ void g_embryo_emerge_update(EmbryoEmergeWork *work, s32 anim_bank_a, s32 anim_ba
                 p++;
             } while (--i);
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_FAST);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_FAST);
         if (--work->timer_a == -1) {
             work->state.word = RE2_RTN_MOVE_1;
             work->vel_x = EMBRYO_EMERGE_END_VEL_X;
@@ -1236,7 +1236,7 @@ void g_embryo_stalk_update(EmbryoStalkWork *work, s32 anim_bank_a, s32 anim_bank
         work->timer_a = 0;
     case EMBRYO_STALK_DECEL:
         actor_turn_toward_xz(work, ((EmbryoStalkGameState *)g_game_state)->player_pos_x, ((EmbryoStalkGameState *)g_game_state)->player_pos_z, EMBRYO_STALK_DECEL_TURN);
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         actor_apply_local_vel_xz(work, 0);
         work->vel_x -= work->timer_a * 5;
         work->timer_a++;
@@ -1253,15 +1253,15 @@ void g_embryo_stalk_update(EmbryoStalkWork *work, s32 anim_bank_a, s32 anim_bank
             actor_turn_toward_xz(work, ((EmbryoStalkGameState *)g_game_state)->player_pos_x, ((EmbryoStalkGameState *)g_game_state)->player_pos_z, ANGLE_22_5);
             break;
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         if (--work->timer_a == -1) {
             work->state.word = RE2_RTN_MOVE_1;
             work->vel_x = EMBRYO_STALK_RESUME_VEL;
         }
         break;
     case EMBRYO_STALK_LUNGE:
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED) != 0) {
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
             work->vel_x = EMBRYO_STALK_LUNGE_VEL;
             work->vel_z = 0;
@@ -1326,7 +1326,7 @@ void g_embryo_die_splat(EmbryoSplatWork *work, s32 anim_bank_a, s32 anim_bank_b)
         }
         sndmgr_queue_actor_sfx(3, work);
     case EMBRYO_SPLAT_SLIDE:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         actor_apply_local_vel_xz(work, 0);
         work->vel_x -= work->timer_a * EMBRYO_SPLAT_SLIDE_DECEL;
         work->timer_a++;
@@ -1383,7 +1383,7 @@ void g_embryo_die_splat(EmbryoSplatWork *work, s32 anim_bank_a, s32 anim_bank_b)
         if (p->scale_y < 0) {
             work->state.b.b2 = EMBRYO_SPLAT_DONE;
         }
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         break;
     case EMBRYO_SPLAT_DONE:
         work->state.w = EMBRYO_RTN_DISSOLVE;
@@ -1414,13 +1414,17 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *work, s32 anim_bank_a, s32 anim_
         work->sub_state = EMBRYO_DISSOLVE_FADE;
         work->anim_state = EMBRYO_ANIM_SPLAT_BASE;
         work->timer_a = 0;
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
     case EMBRYO_DISSOLVE_FADE:
         if (++work->timer_a == EMBRYO_DISSOLVE_START_TICK) {
             i = EMBRYO_KILL_PART_COUNT;
             p = work->parts;
             do {
-                mirror_post_pass_noop(&p->render_flags, 1);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+                ((void (*)(u32 *, s32))mirror_post_pass_noop)(&p->render_flags, 1);
+#else
+                mirror_post_pass_noop();
+#endif
                 p->render_flags |= 2;
                 p->tint_color -= EMBRYO_DISSOLVE_TINT_INIT_DEC;
                 p++;
@@ -1480,14 +1484,14 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *work, s32 anim_bank_a, 
         work->state.b.b2 = EMBRYO_PL_LATCH_STRUGGLE;
         sndmgr_queue_sfx_3d(EMBRYO_PL_SFX_STRUGGLE, &work->pos_x);
     case EMBRYO_PL_LATCH_STRUGGLE:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_MED);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_MED);
         break;
     case EMBRYO_PL_LATCH_SHAKEOFF_INIT:
         work->anim_state.w = EMBRYO_PL_ANIM_SHAKEOFF;
         work->state.b.b2 = EMBRYO_PL_LATCH_SHAKEOFF;
         work->damage_cnt &= BIT_MASK_7;
     case EMBRYO_PL_LATCH_SHAKEOFF:
-        if (skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW) != 0) {
             work->state.w = RE2_RTN_MOVE_0;
         }
         break;
@@ -1510,7 +1514,7 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *work, s32 anim_bank_a, 
     case EMBRYO_PL_LATCH_AGONY:
     case EMBRYO_PL_LATCH_HEAD:
     lbl_150:
-        skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         break;
     case EMBRYO_PL_LATCH_BURST_INIT:
         work->anim_state.w = EMBRYO_PL_ANIM_BURST;
@@ -1529,8 +1533,8 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *work, s32 anim_bank_a, 
                 esp_spawn_basic(EMBRYO_ESP_PL_BURST_B, work->yaw, p->world_mtx, 0);
             }
         }
-        actor_extract_anim_root_delta(work, anim_bank_a, anim_bank_b, 0);
-        work->state.b.b2 += skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, EMBRYO_SKEL_SPEED_SLOW);
+        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        work->state.b.b2 += skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
         actor_apply_local_vel_xz(work, 0);
         break;
     case EMBRYO_PL_LATCH_DEAD:

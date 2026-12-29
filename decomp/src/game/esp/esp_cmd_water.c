@@ -98,7 +98,7 @@ extern void *g_esp_cur_slot;
 extern u8 actor_rand_u8(void);
 extern s32 aot_get_water_height_at(s32, s32);
 extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
-extern void esp_spawn_deferred(u32, s16, void *, void *);
+extern s32 esp_spawn_deferred(u32, s16, void *, void *);
 
 enum EspWaterGeyserStep {
     ESP_GEYSER_STEP_RISE_BASE     = 0,

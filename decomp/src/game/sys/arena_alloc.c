@@ -14,7 +14,7 @@ extern u32 g_arena_top_cursor;
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
-extern s32 osSetIntMask();
+extern s32 osSetIntMask(s32);
 
 void arena_set_align_mode(s32 mode) {
     g_arena_align_mode = mode;

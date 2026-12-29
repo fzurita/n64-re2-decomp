@@ -315,16 +315,16 @@ extern MainGameStateHi g_game_state_hi;
 extern FadeLetterboxTile g_fade_letterbox_tiles[2];
 
 extern void font_reset_sprite_pools(void);
-extern void mode_ovl_load_and_spawn(s32, s32);
+extern s32 mode_ovl_load_and_spawn(s32, s32);
 extern void task_kill(s32);
-extern void n64_sched_wait_retrace(s32);
-extern void n64_sched_wait_gfx_task1(s32);
+extern s32 n64_sched_wait_retrace(s32);
+extern s32 n64_sched_wait_gfx_task1(s32);
 extern void bgm_ctrl_reset_channels_and_mode(void);
 extern void bgm_ctrl_stop_all_and_unload(void);
 extern void esprnd_reset_quad_cursor(void);
 extern void rom_voice_update(void);
 extern void prim_reset_rdp_cache(void);
-extern void msg_printf_large(s32, s32, s32, s32, void *);
+extern s32 msg_printf_large(s32, s32, s32, s32, void *, ...);
 extern void msg_update_all(void);
 extern void task_sched_tick(void);
 extern void pad_ctrl_update_state(void);
@@ -341,17 +341,17 @@ extern void task_sched_init(void);
 extern void se_bank_apply_master_volume(s32);
 extern void bgm_ctrl_clear_bank_slots(void);
 extern void esprnd_init_quad_pool(void);
-extern s32 task_exit();
+extern void task_exit(void);
 extern void boot_intro_logo_sequence(void);
 extern void asset_tag_load_table(void);
 extern void prim_set_rgb0_tile(void *, s32, s32, s32);
-extern void prim_load_rom_tex(void *, void *, s32, s32);
+extern void *prim_load_rom_tex(void *, void *, u16, s32);
 extern void mode_ovl_load_and_chain(s32);
 extern void task_sleep(s32);
 extern void bgm_ctrl_init_sound_engine(void);
-extern void camutil_clear_framebuffers(s32, s32, s32, s32);
+extern void camutil_clear_framebuffers(void);
 extern s32 os_disable_interrupts(void);
-extern s32 n64_sched_request_fb_swap();
+extern void n64_sched_request_fb_swap(void *);
 void camutil_load_room_bg_image(void);
 void gfx_set_video_mode(s32);
 void gfx_set_active_bg_image(u32);
@@ -360,8 +360,8 @@ void bg_mask_rasterize_zbuf(u32);
 extern void gfx_build_main_3d_task(void);
 extern void n64_sched_prof_mark(s32, s32, s32);
 extern void n64_sched_dispatch_rsp_task(void);
-extern s32 camutil_find_zone_list_for_cam(s16);
-extern void osSendMesg(void *, s32, s32);
+extern void *camutil_find_zone_list_for_cam(s32);
+extern s32 osSendMesg(void *, s32, s32);
 extern void osViBlack(s32);
 extern void gfx_build_overlay_2d_task(void);
 extern void gfx_build_bg_zbuf_task(void);
@@ -559,7 +559,11 @@ void main_boot_sequence_task(void) {
 
     bgm_ctrl_init_sound_engine();
     gfx_cam_init();
-    camutil_clear_framebuffers(0, 0, MAIN_CLEAR_FB_WIDTH, MAIN_CLEAR_FB_HEIGHT);
+#if defined(__mips__) || defined(_MIPS_SZPTR)
+    ((void (*)(s32, s32, s32, s32))camutil_clear_framebuffers)(0, 0, MAIN_CLEAR_FB_WIDTH, MAIN_CLEAR_FB_HEIGHT);
+#else
+    camutil_clear_framebuffers();
+#endif
     fade_set_bg_clear_mode(2, 1);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
@@ -619,7 +623,7 @@ void main_present_active_fb(void) {
     } else {
         fb_addr = g_gfx_fb_addr_0;
     }
-    n64_sched_request_fb_swap(fb_addr);
+    n64_sched_request_fb_swap(F5_PTR(void, fb_addr));
 }
 
 void main_present_fb_if_ready(void) {
@@ -632,7 +636,7 @@ void main_present_fb_if_ready(void) {
         } else {
             fb_addr = g_gfx_fb_addr_0;
         }
-        n64_sched_request_fb_swap(fb_addr);
+        n64_sched_request_fb_swap(F5_PTR(void, fb_addr));
     }
 }
 
@@ -827,7 +831,7 @@ void main_set_room_camera_cut(s32 cut_idx) {
         g_cam_cut_pending_flag = 1;
         ((MainCamCutGameState *)g_game_state)->status_flags |= MAIN_STATUS_CAM_CUT_CHANGED;
     }
-    ((MainCamCutGameState *)g_game_state)->zone_list_ptr = camutil_find_zone_list_for_cam(((MainCamCutGameState *)g_game_state)->cut);
+    ((MainCamCutGameState *)g_game_state)->zone_list_ptr = F5_PTR_ADDR(camutil_find_zone_list_for_cam(((MainCamCutGameState *)g_game_state)->cut));
 }
 
 void main_submit_frame_and_swap(void) {

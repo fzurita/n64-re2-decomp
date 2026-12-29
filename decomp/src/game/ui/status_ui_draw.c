@@ -1206,8 +1206,8 @@ extern StatFileCamEye g_statdraw_file_cam_eye;
 extern s32 k_statdraw_file_cam_target;
 extern StatGfxCameraState g_gfx_camera_state;
 
-extern s32 prim_draw_poly_ft4_quad(s32, u8 *, s32);
-extern s32 prim_draw_tile(s32, StatItemboxTilePrim *);
+extern void *prim_draw_poly_ft4_quad(void *, u8 *, u8);
+extern void *prim_draw_tile(void *, StatItemboxTilePrim *);
 extern void prim_set_ft4_uv_wh(u8 *, s32, u16, s32, s32);
 extern void prim_set_rgb0_tile(StatItemboxTilePrim *, s32, s32, s32);
 extern void prim_set_tile_xy_wh(u8 *, u16, u16, u16, u16);
@@ -1219,22 +1219,22 @@ extern void fade_start_channel(s32, s32, s32, s32);
 extern s32 fade_is_channel_done(s32);
 extern void task_sleep(s32);
 extern void n64_sched_set_audio_pause(s32);
-extern void sndmgr_queue_sfx_3d(s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, s32 *);
 extern u32 statcore_add_collected_file(s32);
 extern s32 statcore_get_health_grade(void);
-extern void msg_open_dialogue(s32, s32, s32, s32);
+extern s32 msg_open_dialogue(u32, u16, s32, s32);
 extern s32 statcore_is_two_slot_item(s32);
 extern s32 statcore_find_or_count_empty(s32);
-extern void esp_kill_by_bank_id(s32, u32, void *, u32);
+extern s32 esp_kill_by_bank_id(u8, u8, void *);
 extern void bitflag_set(void *, u16);
 extern void statcore_set_inv_slot(s32, s32, s32, s32);
-extern void statmenu_insert_item_and_icon(u8, u16, s32);
+extern void statmenu_insert_item_and_icon(s32, s32, void *);
 extern s32 msg_printf_small(s32, u16, s32, s32, u8 *);
 extern void prim_set_semi_trans_line(StatEcgInitTile *, s32);
 extern void prim_set_sprt_uv_wh(void *, s32, s32, s32, s32);
 extern void gfx_cam_set_projection(s32);
 extern void gfx_cam_flush_state(void);
-extern void gfx_cam_emit_setup_dl(s32);
+extern void *gfx_cam_emit_setup_dl(void *);
 extern void camutil_set_lookat_matrix(StatFileCamEye *, void *);
 extern void filemdl_transform_and_submit(void *, s32, s32);
 void statdraw_render_all_qty_counts(void);
@@ -1448,7 +1448,7 @@ void statdraw_render_itembox_panel(void) {
     prim_reset_rdp_cache();
     do {
         poly -= STATDRAW_FT4_PRIM_SIZE;
-        ((StatItemboxOtHi *)g_game_state_hi)->ot_fg = prim_draw_poly_ft4_quad(((StatItemboxOtHi *)g_game_state_hi)->ot_fg, poly, 0);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_fg = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((StatItemboxOtHi *)g_game_state_hi)->ot_fg), poly, 0));
     } while (poly > poly_start);
     do {
         spr--;
@@ -1463,7 +1463,7 @@ void statdraw_render_itembox_panel(void) {
     do {
         tile--;
         tile->prim_code = STATDRAW_TILE_PRIM_CODE;
-        ((StatItemboxOtHi *)g_game_state_hi)->ot_bg = prim_draw_tile(((StatItemboxOtHi *)g_game_state_hi)->ot_bg, tile);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_bg = F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((StatItemboxOtHi *)g_game_state_hi)->ot_bg), tile));
     } while ((u8 *)tile > g_arena_asset_work_buf + STATDRAW_ARENA_ITEMBOX_TILE_OFS);
 }
 
@@ -1722,13 +1722,13 @@ void statdraw_handle_item_pickup(void) {
                     if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == STATDRAW_SPECIAL_ITEM_B) {
                         statcore_set_inv_slot(STATDRAW_SPECIAL_INV_SLOT, STATDRAW_SPECIAL_ITEM_B, 1, 0);
                     } else {
-                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, (s32)g_statdraw_pickup_icon_buf);
+                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, g_statdraw_pickup_icon_buf);
                     }
                 } else {
                     if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == STATDRAW_SPECIAL_ITEM_A) {
                         statcore_set_inv_slot(STATDRAW_SPECIAL_INV_SLOT, STATDRAW_SPECIAL_ITEM_A, 1, 0);
                     } else {
-                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, (s32)g_statdraw_pickup_icon_buf);
+                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, g_statdraw_pickup_icon_buf);
                     }
                 }
             }
@@ -1749,7 +1749,7 @@ void statdraw_handle_item_pickup(void) {
                     flg = 1;
                 }
                 flg = (flg * 8) + 7;
-                esp_kill_by_bank_id(5, flg & BYTE_MASK, &g_omodel_item_slots[idx], idx);
+                esp_kill_by_bank_id(5, flg & BYTE_MASK, &g_omodel_item_slots[idx]);
             }
             msg_open_dialogue(STATDRAW_DLG_ATTR_PICKUP, STATDRAW_DLG_FLAGS_PICKUP, 6, 0);
             m->routine_2 = STAT_ITEM_PICKUP_WAIT_CLOSE;
@@ -2003,7 +2003,7 @@ sfx_408:
                 }
                 flg = s->pickup_flags;
                 if (flg & STATDRAW_PICKUP_FLAG_KILL_ESP) {
-                    esp_kill_by_bank_id(5, ((u32)(flg & STATDRAW_PICKUP_ESP_BANK_MASK) >> 2) | 7, &g_omodel_item_slots[idx], idx);
+                    esp_kill_by_bank_id(5, ((u32)(flg & STATDRAW_PICKUP_ESP_BANK_MASK) >> 2) | 7, &g_omodel_item_slots[idx]);
                 }
                 sndmgr_queue_sfx_3d(STATDRAW_SFX_CANCEL, 0);
                 m->routine_1 = 0;
@@ -3384,7 +3384,7 @@ void statdraw_render_file_carousel_3d(void) {
 
     do {
         i--;
-        gfx_cam_emit_setup_dl((((u32)&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y << 1) & 1U));
+        gfx_cam_emit_setup_dl(F5_PTR(void, (((u32)&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y << 1) & 1U)));
         filemdl_transform_and_submit(&((StatFileCarouselWork *)g_stat_work)->arr[i], 0, i);
         j = 16; if (i != 3) { j = 8; }
         do {

@@ -89,9 +89,9 @@ extern s32 g_mpeg_lower_layer_prog_frame;
 extern s32 g_mpeg_lower_layer_deint_field;
 extern MpegLayerData *g_mpeg_cur_layer;
 
-extern u32 mpeg_get_bits32();
+extern s32 mpeg_get_bits32(void);
 extern void mpeg_flush_buffer32(void);
-extern s32 mpeg_get_bits1();
+extern s32 mpeg_get_bits1(void);
 extern u32 mpeg_show_bits(s32);
 extern void mpeg_flush_buffer(s32);
 extern s32 mpeg_get_bits(s32);

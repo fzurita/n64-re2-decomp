@@ -1156,14 +1156,14 @@ extern ScdGameLoopCtrl g_gameloop_ctrl;
 extern s32 g_player_state_word;
 
 extern void sndmgr_queue_sfx_3d(u32, s32 *);
-extern void esp_spawn_basic(u32, s32, s32, u16 *);
-extern void esp_spawn_ext(u32, u32, s32, ScdVec3u16 *);
-extern void esp_spawn_with_rot(u32, s32, s32, ScdEspr3dVec *, ScdEspr3dVec *);
-extern void esp_spawn_ext_with_rot(u32, u32, s32, SVECTOR *, SVECTOR *);
-extern void esp_kill_by_bank_id(u8, u8, s32);
-extern s32 esp_kill_by_tag();
+extern s32 esp_spawn_basic(u32, s32, void *, u16 *);
+extern s32 esp_spawn_ext(u32, u32, void *, ScdVec3u16 *);
+extern s32 esp_spawn_with_rot(u32, s32, void *, ScdEspr3dVec *, ScdEspr3dVec *);
+extern s32 esp_spawn_ext_with_rot(u32, u32, void *, SVECTOR *, SVECTOR *);
+extern s32 esp_kill_by_bank_id(u8, u8, void *);
+extern s32 esp_kill_by_tag(s32);
 extern void esp_kill_all(void);
-extern s32 esp_set_cmd_by_bank_id();
+extern s32 esp_set_cmd_by_bank_id(u8, u8, s32, s32);
 s32 bitflag_test(u8 *, u32);
 void em_mgr_load_enemy_overlay(u32);
 u32 scd_get_enemy_motion_group(u32);
@@ -1172,8 +1172,8 @@ u32 mdlutil_clone_model_instance(ScdEnemyWork *, ScdEnemyWork *, u32);
 u32 skelanim_assign_part_buffer(ScdEnemyWork *, u32);
 u32 skelanim_init_skeleton_full(ScdEnemyWork *, u32, u32, u32);
 void morph_anim_init_actor_data(ScdEnemyWork *, u32);
-extern s32 sndmgr_exec_bgm_cmd();
-extern void sndmgr_set_bank_param_be();
+extern void sndmgr_exec_bgm_cmd(u32);
+extern void sndmgr_set_bank_param_be(u32);
 extern void fade_start_channel(s32, s32, s32, s32);
 extern void rom_voice_play(u8, u16);
 extern void se_bank_apply_master_volume(s32);
@@ -1182,14 +1182,14 @@ extern void statcore_compact_inventory(void);
 extern void main_request_bg_zbuf_clear(void);
 extern void wpn_load_model_and_anim(ScdWeaponPlayer *);
 extern void wpn_unload_parts(ScdWeaponPlayer *);
-extern void rom_archive_load_entry(u16, u32, s32, void *);
-extern s32 statmenu_insert_item_and_icon(u32, u8, u32);
+extern s32 rom_archive_load_entry(u16, void *, s32, void *);
+extern void statmenu_insert_item_and_icon(u32, u8, void *);
 extern void shadow_set_slot_color(void *, u32);
-extern void fmvplay_start_movie();
+extern void fmvplay_start_movie(s32);
 extern s32 sca_raycast_los(s32 *, s32 *, u32, u32);
-extern void pad_rumble_add_small();
-extern void pad_rumble_add_large();
-extern void pad_rumble_add_ramp();
+extern void pad_rumble_add_small(s32, s32);
+extern void pad_rumble_add_large(s32, s32, s32);
+extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern u8 g_scd_vm_work[];
@@ -1254,7 +1254,7 @@ s32 scd_op_espr_on(ScdEsprOnCtx *ctx) {
     u32 esp_id;
     ScdEsprOnCmd *p = ctx->pc;
     u32 param_val = p->parent_ref;
-    s32 tmp;
+    void *tmp;
     u32 a0;
 
     esp_id = p->esp_id;
@@ -1274,7 +1274,7 @@ s32 scd_op_espr_on2(ScdEsprOn2Ctx *ctx) {
     u32 esp_id;
     ScdEsprOn2Cmd *p;
     u32 param_val;
-    s32 parent_mtx;
+    void *parent_mtx;
     u32 a0;
 
     p = ctx->pc;
@@ -1295,7 +1295,7 @@ s32 scd_op_espr3d_on(ScdEspr3dOnCtx *ctx) {
     ScdEspr3dOnCmd *cmd = ctx->pc;
     u32 esp_id = cmd->esp_id;
     s32 parent_ref = cmd->parent_ref;
-    s32 res;
+    void *res;
     u32 id;
     ScdEspr3dVec v1;
     ScdEspr3dVec v2;
@@ -1318,7 +1318,7 @@ s32 scd_op_espr3d_on2(ScdEspr3dOn2Ctx *ctx) {
     SVECTOR v1, v2;
     ScdEspr3dOn2Cmd *op = ctx->pc;
     s32 esp_id = op->esp_id;
-    s32 parent_ref = (s16)op->parent_ref; s32 res = scd_resolve_parent_matrix(parent_ref >> 8, (s8)parent_ref);
+    s32 parent_ref = (s16)op->parent_ref; void *res = scd_resolve_parent_matrix(parent_ref >> 8, (s8)parent_ref);
     u32 a0 = (((u32)esp_id >> 8) << 24) | ((esp_id & BYTE_MASK) << 16) | op->param_lo;
     v1.vx = op->pos_x; v1.vy = op->pos_y; v1.vz = op->pos_z;
     v2.vx = op->rot_x; v2.vy = op->rot_y; v2.vz = op->rot_z;
@@ -1328,7 +1328,7 @@ s32 scd_op_espr3d_on2(ScdEspr3dOn2Ctx *ctx) {
 }
 
 s32 scd_op_espr_kill(ScdEsprKillCtx *ctx) {
-    s32 ret = scd_resolve_parent_matrix((s8)ctx->pc[3], (s8)ctx->pc[4]);
+    void *ret = scd_resolve_parent_matrix((s8)ctx->pc[3], (s8)ctx->pc[4]);
     esp_kill_by_bank_id(ctx->pc[1], ctx->pc[2], ret);
     ctx->pc += 5;
     return 1;
@@ -1364,7 +1364,7 @@ s32 scd_op_espr_kill_all(ScdEsprKillAllCtx *ctx) {
 s32 scd_op_espr_ctl(ScdSimpleCtx *ctx) {
     u8 *cmd = ctx->pc;
 
-    esp_set_cmd_by_bank_id(cmd[1], cmd[2], cmd[3], scd_resolve_parent_matrix((s8)cmd[4], (s8)cmd[5]));
+    esp_set_cmd_by_bank_id(cmd[1], cmd[2], cmd[3], F5_PTR_ADDR(scd_resolve_parent_matrix((s8)cmd[4], (s8)cmd[5])));
     ctx->pc = cmd + 6;
     return 1;
 }
@@ -2010,8 +2010,8 @@ s32 scd_op_sce_item_get(ScdItemGetCtx *ctx) {
     u32 idx = ctx->pc[1];
 
     ((ScdItemGetGameState *)g_game_state)->arena_cursor = a1;
-    rom_archive_load_entry(k_stat_item_icon_rom_ids[idx], a1, 0, &k_tag_scd_itp);
-    statmenu_insert_item_and_icon(idx, ctx->pc[2], ((ScdItemGetGameState *)g_game_state)->arena_cursor);
+    rom_archive_load_entry(k_stat_item_icon_rom_ids[idx], F5_PTR(void, a1), 0, &k_tag_scd_itp);
+    statmenu_insert_item_and_icon(idx, ctx->pc[2], F5_PTR(void, ((ScdItemGetGameState *)g_game_state)->arena_cursor));
     ctx->pc += 3;
     return 1;
 }

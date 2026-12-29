@@ -171,14 +171,14 @@ extern DummyEmFn0 k_dummy_em_attack_pl_hit_tbl[];
 extern DummyEmFn0 k_dummy_em_pl_dead_tbl[];
 extern DummyEmDamageReactFn k_dummy_em_damage_react_tbl[][9];
 
-extern void col_resolve_actor_all();
-extern void col_check_actor_bg();
-extern void blk_path_update_enemy_route();
-extern void shadow_alloc_slot();
-extern s32 actor_calc_turn_step_xz();
-extern void actor_extract_anim_root_delta(DummyEmStaggerWork *, s32, s32, s32);
+extern void col_resolve_actor_all(void *);
+extern void col_check_actor_bg(void *, s32);
+extern s32 blk_path_update_enemy_route(void *, void *, u8, u8);
+extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(DummyEmStaggerWork *, void *, void *, s32);
 extern void actor_apply_local_vel_xz(void *, s32);
-extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 void dummy_em_player_hit_dispatch(DummyEmWork *em);
 void dummy_em_player_dead_dispatch(DummyEmWork *em);
@@ -282,7 +282,7 @@ s32 dummy_em_idle_anim(DummyEmWork *em, s32 anim_data, s32 skel_data) {
         em->damage_state &= DUMMY_DMG_STATE_CLEAR_MASK;
         
     case DUMMY_IDLE_STEP:
-        return skelanim_step_euler_keyframe(em, anim_data, skel_data, FX_EIGHTH);
+        return skelanim_step_euler_keyframe(em, F5_PTR(void, anim_data), F5_PTR(void, skel_data), FX_EIGHTH);
     default:
         return 1;
     }
@@ -414,8 +414,8 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel
             sndmgr_queue_sfx_3d(DUMMY_SFX_STAGGER_B, &em->pos_x);
         }
     case DUMMY_STAGGER_PLAY:
-        actor_extract_anim_root_delta(em, anim_data, skel_data, 0);
-        if (skelanim_step_euler_keyframe(em, anim_data, skel_data, FX_QUARTER) != 0) {
+        actor_extract_anim_root_delta(em, F5_PTR(void, anim_data), F5_PTR(void, skel_data), 0);
+        if (skelanim_step_euler_keyframe(em, F5_PTR(void, anim_data), F5_PTR(void, skel_data), FX_QUARTER) != 0) {
             em->routine.word = RE2_RTN_MOVE_0;
             em->damage_state = 0;
             em->invuln_flags &= ~S8_SIGN_BIT;
@@ -437,7 +437,7 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
         em->damage_state = 1;
         em->invuln_flags |= S8_SIGN_BIT;
     case DUMMY_KNOCKBACK_LAUNCH_SLIDE:
-        em->routine.b.b2 += skelanim_step_euler_keyframe(em, anim_data, skel_data, FX_QUARTER);
+        em->routine.b.b2 += skelanim_step_euler_keyframe(em, F5_PTR(void, anim_data), F5_PTR(void, skel_data), FX_QUARTER);
         em->move_speed_x -= DUMMY_KB_LAUNCH_DECEL;
         if (em->move_speed_x < DUMMY_KB_LAUNCH_MIN_SPEED) {
             em->move_speed_x = DUMMY_KB_LAUNCH_MIN_SPEED;
@@ -447,7 +447,7 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
         em->anim_cmd = DUMMY_ANIM_CMD_KNOCKBACK_RECOVER;
         em->routine.b.b2 = DUMMY_KNOCKBACK_RECOVER_SLIDE;
     case DUMMY_KNOCKBACK_RECOVER_SLIDE:
-        em->routine.b.b2 += skelanim_step_euler_keyframe(em, anim_data, skel_data, FX_QUARTER);
+        em->routine.b.b2 += skelanim_step_euler_keyframe(em, F5_PTR(void, anim_data), F5_PTR(void, skel_data), FX_QUARTER);
         em->move_speed_x -= DUMMY_KB_RECOVER_DECEL;
         if (em->move_speed_x < 0) {
             em->move_speed_x = 0;

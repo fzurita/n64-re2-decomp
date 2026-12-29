@@ -1,16 +1,4 @@
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+#include "types.h"
 #include "re2_constants.h"
 
 #define GATLING_ANIM_SPINUP      0x0A000700
@@ -88,11 +76,11 @@ typedef struct {
 
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern void wpn_reset_hit_seq(PlayerGatlingWork *, WpnHitConeParam *);
-extern void wpn_check_hit_enemies(PlayerGatlingWork *, s32, WpnHitConeParam *);
+extern s32 wpn_check_hit_enemies(PlayerGatlingWork *, s32, WpnHitConeParam *);
 extern void wpn_trigger_gatling_spin(PlayerGatlingWork *);
 extern void wpn_spawn_water_splash_ring(PlayerGatlingWork *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-extern s32 skelanim_step_euler_keyframe(PlayerGatlingWork *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(PlayerGatlingWork *, void *, void *, u32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
 
@@ -129,7 +117,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
         pad_rumble_add_ramp(GATLING_RUMBLE_DURATION, 0, k_wpn_fire_rumble_params[(player->equipped_weapon & WPN_ID_MASK) - 2].strength, 0);
     case GATLING_FIRE_SPINUP:
         wpn_trigger_gatling_spin(player);
-        if (skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED) != 0) {
+        if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED) != 0) {
             player->anim_seq.w = GATLING_ANIM_FIRE_LOOP;
             player->state.b.b7 = GATLING_FIRE_LOOP;
         }
@@ -141,7 +129,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
             s32 w = player->equipped_weapon & WPN_ID_MASK;
             wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & BYTE_MASK]]);
         }
-        skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED);
+        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
         k_wpn_fire_end_handler_table[(player->equipped_weapon & WPN_ID_MASK) - 1](player);
         if (!(input_bits & PL_INPUT_AIM)) {
             player->state.h = PL_WPN_STATE_LOWER;
@@ -162,7 +150,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
         player->fire_timer = 0;
         sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);
     case GATLING_FIRE_WIND_DOWN:
-        player->state.b.b7 += skelanim_step_euler_keyframe(player, anim_hdr, anim_data, GATLING_ANIM_STEP_SPEED);
+        player->state.b.b7 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
         if (input_bits & PL_INPUT_FIRE) {
             if (statmenu_has_weapon_ammo(player->equipped_weapon & WPN_ID_MASK) != 0) {
                 player->state.h = PL_WPN_STATE_REFIRE;
