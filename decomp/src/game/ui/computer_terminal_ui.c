@@ -1,0 +1,828 @@
+/* game/ui/computer_terminal_ui.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 pad[0x1A40];
+    u8 term_mode;
+} GameStateTermModeView;
+typedef struct {
+    u8 cursor_col;
+    u8 pad1[0x2D7];
+    u8 input_len;
+    u8 last_key_code;
+    u8 pad2DA[4];
+    u8 key_flash_flag;
+    u8 pad2DF[5];
+    u8 buf[32];
+} PcTermKbdInputWork;
+typedef struct {
+    s16 pos_x;
+    s16 pos_y;
+    s16 width;
+    s16 height;
+    u8 pad[6];
+    s8 brightness;
+    s8 visible;
+} PcTermKbdBoxSprite;
+typedef struct {
+    u8 pad0[2];
+    s8 kbd_cursor_x;
+    s8 kbd_cursor_y;
+    u8 pad1[0x2DA];
+    s8 key_flash_flag;
+    u8 pad2[0x21];
+    PcTermKbdBoxSprite kbd_box;
+    u8 pad3[0xF];
+    s8 cursor_visible;
+} PcTermKbdBoxWork;
+typedef struct {
+    u16 base_x;
+    u16 base_y;
+} PcTermSpriteDefHdr;
+typedef struct {
+    u8 pad0[0x1825C];
+    u16 pad_repeat;
+    u8 pad1825E[0xA];
+    u32 pad_trig;
+    u8 pad1826C[0x17D0];
+    s32 engine_flags;
+} GameStateTermKbdView;
+typedef struct {
+    u8 pad0[2];
+    union {
+        u16 xy;
+        struct {
+            s8 cx;
+            s8 cy;
+        } pos;
+    } cursor;
+    u8 pad4[0x2D1];
+    s8 blink_timer;
+    u8 pad2D6[3];
+    u8 selected_key;
+    u8 pulse_alpha;
+    s8 pulse_delta;
+    u8 pad2DC[2];
+    u8 key_flash_flag;
+    u8 pad2DF[0x31];
+    s16 cursor_x;
+    s16 cursor_y;
+    s16 cursor_w;
+    s16 cursor_h;
+    u8 cursor_u;
+    u8 cursor_v;
+    u8 pad31A[4];
+    u8 cursor_shade;
+} PcTermKbdCursorWork;
+typedef struct {
+    u8 pad0[0x20F5A];
+    u8 win_anim_state;
+    s8 border_anim_dir;
+} GameStateWinAnimView;
+typedef struct {
+    u8 pad0[0x18538];
+    u8 frame_buf_idx;
+} GameStateFrameBufView;
+typedef struct {
+    s32 color_cmd;
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    s32 extra;
+} PcTermBorderLine;
+typedef struct {
+    u8 pad0[0x52A0];
+    PcTermBorderLine lines[2][4];
+} PcTermBorderWork;
+typedef struct {
+    u8 pad0[0x20F5B];
+    u8 border_anim_dir;
+} GameStateBorderDirView;
+typedef struct {
+    u8 pad0[0x2DC];
+    u8 border_step;
+} PcTermBorderStepWork;
+typedef struct {
+    union {
+        u8 raw[0x2D4];
+        struct {
+            u8 col;                 /* 0x000 */
+            u8 row;                 /* 0x001 */
+            u8 pad02[2];            /* 0x002 */
+            u8 chars[12][30];       /* 0x004 */
+            u8 colors[12][30];      /* 0x16C */
+        } grid;
+    } buf;
+    u8 pad2D4;              /* 0x2D4 */
+    s8 blink_timer;         /* 0x2D5 */
+    u8 delay;               /* 0x2D6 */
+    u8 color;               /* 0x2D7 */
+    u8 pad2D8[0x20];        /* 0x2D8 */
+    u8 *str_start;          /* 0x2F8 */
+    u8 *str_ptr;            /* 0x2FC */
+} PcTermStreamWork;
+typedef struct {
+    u8 pad0[4];
+    u8 chars[12][30];
+    u8 colors[12][30];
+} PcTermTextBufWork;
+typedef struct {
+    s8 col;
+    s8 row;
+    u8 pad2[2];
+    s8 chars[0x168];
+    s8 colors[0x16B];
+    s8 cur_color;
+} PcTermClearBufWork;
+typedef struct {
+    u32 pos_xy;
+    u32 size_wh;
+    s32 uv_clut;
+    u8 padC[3];
+    s8 visible;
+} PcTermGlyphSlot;
+typedef struct {
+    u8 col;
+    u8 row;
+    u8 pad2[2];
+    u8 arr1[360];
+    u8 arr2[360];
+    u8 pad2D4;
+    u8 blink_timer;
+    u8 pad2D6;
+    u8 cur_color;
+    u8 pad2D8[0x48];
+    s16 cursor_x;
+    s16 cursor_y;
+    u8 pad324[6];
+    s16 cursor_clut;
+    u8 pad32C[3];
+    s8 cursor_visible;
+    u8 pad330[0xF];
+    s8 bg_visible;
+    PcTermGlyphSlot items[360];
+} PcTermGlyphWork;
+typedef struct {
+    u8 pad0[0x18200];
+    s32 ot_cursor;
+    u8 pad18204[0x334];
+    u8 frame_buf_idx;
+} GameStateTermRenderView;
+typedef struct {
+    union {
+        u32 word;
+        struct {
+            u8 cmd;
+            u8 r;
+            u8 g;
+            u8 semi_flag;
+        } bytes;
+    } rgba_cmd;
+    u32 xy_packed;
+    u32 uv_clut;
+    void *tex_ptr;
+    u32 wh_packed;
+} PcTermSprtPrim;
+typedef struct {
+    s32 xy_packed;
+    s32 wh_packed;
+    union {
+        s32 word;
+        struct {
+            u16 uv;
+            u16 clut;
+        } half;
+    } uv_clut;
+    union {
+        s32 flags_word;
+        struct {
+            u8 flags;
+            u8 semi_trans;
+            u8 shade;
+            u8 visible;
+        } bytes;
+    } attr;
+} PcTermSpriteUnpackEntry;
+typedef struct {
+    u32 xy_packed;
+    u32 wh_packed;
+    u32 uv_clut;
+    u8 flags;
+    u8 semi_trans;
+    u8 shade;
+    u8 visible;
+} PcTermSpriteSlot;
+typedef struct {
+    u8 pad_head[0x300];
+    PcTermSpriteSlot entries[2];
+    PcTermSpriteSlot cursor_entry;
+    u8 pad_mid[0x1690];
+    u8 sprt_pools[2][0x1C70];
+} TermRenderWork;
+
+extern GameStateTermModeView g_game_state_hi;
+extern u8 g_screen_overlay_mode;
+extern s32 g_pad_menu_mode_stack;
+extern s32 k_pc_term_newline_str;
+extern PcTermSpriteDefHdr k_pc_term_sprite_defs;
+extern s32 g_pc_term_font_tex;
+extern u8 g_game_state[];
+extern void *g_pc_term_work_ptr;
+
+extern void fade_stop_channel(s32);
+extern void task_sleep(s32);
+extern void task_exit(void);
+extern void task_suspend(s32);
+extern void task_resume(s32);
+extern void pc_rpd_door_lock_task(void);
+extern void pc_rodem_registry_task(void);
+extern void pad_ctrl_set_repeat_config(s32, s32);
+extern void camutil_byte_copy(void *, void *, s32);
+extern void prim_reset_rdp_cache(void);
+extern s32 camutil_bswap32(u32);
+extern s32 prim_draw_sprt(s32, void *, s32, s32);
+extern void sndmgr_queue_sfx_3d(u32, s32);
+s32 pc_term_update_kbd_cursor(void);
+s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3);
+s32 pc_term_key_code_to_ascii(u8 arg0);
+s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2);
+s32 pc_term_put_char_at_cursor(s32 arg0);
+void pc_term_scroll_text_up(void);
+s32 pc_term_render_delay_spin(void);
+
+enum PcTermMode {
+    PC_TERM_MODE_RPD_LOCK       = 0,
+    PC_TERM_MODE_RODEM_REGISTRY = 1
+};
+
+enum PcTermPromptMode {
+    PC_TERM_PROMPT_YES_NO  = 0,
+    PC_TERM_PROMPT_ABCD    = 1,
+    PC_TERM_PROMPT_ANY_KEY = 2
+};
+
+enum PcTermSpecialKey {
+    PC_TERM_KEY_ENTER     = 28,
+    PC_TERM_KEY_BACKSPACE = 29
+};
+
+enum PcTermWinAnimState {
+    PC_TERM_WIN_KBD_OPEN_START   = 1,
+    PC_TERM_WIN_KBD_CLOSE_START  = 2,
+    PC_TERM_WIN_TEXT_OPEN_START  = 3,
+    PC_TERM_WIN_TEXT_CLOSE_START = 4,
+    PC_TERM_WIN_KBD_OPEN_STEP    = 5,
+    PC_TERM_WIN_KBD_CLOSE_STEP   = 6,
+    PC_TERM_WIN_TEXT_OPEN_STEP   = 7,
+    PC_TERM_WIN_TEXT_CLOSE_STEP  = 8
+};
+
+enum PcTermBorderAnimDir {
+    PC_TERM_BORDER_EXPAND   = 0,
+    PC_TERM_BORDER_CONTRACT = 1
+};
+
+void pc_term_main_loop(void) {
+    task_suspend(0);
+    fade_stop_channel(0);
+    g_pad_menu_mode_stack = (g_pad_menu_mode_stack << 1) | 1;
+    while (1) {
+        switch (g_game_state_hi.term_mode & 3) {
+        case PC_TERM_MODE_RPD_LOCK:
+            pc_rpd_door_lock_task();
+            break;
+        case PC_TERM_MODE_RODEM_REGISTRY:
+            pc_rodem_registry_task();
+            break;
+        default:
+            goto done;
+        }
+        task_sleep(1);
+    }
+done:
+    g_pad_menu_mode_stack <<= 1;
+    task_resume(0);
+    g_screen_overlay_mode = 2;
+    task_exit();
+}
+
+s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
+    s32 sp10 = 0;
+    PcTermKbdInputWork *kbd = (PcTermKbdInputWork *)g_pc_term_work_ptr;
+
+    if (pc_term_update_kbd_cursor() != 0) {
+        kbd->key_flash_flag = 1;
+        if (kbd->last_key_code == 1) {
+            kbd->input_len = 0;
+            goto submit;
+        }
+        if (arg0 == 0) {
+            switch (arg1) {
+                case PC_TERM_PROMPT_YES_NO:
+                    kbd->buf[kbd->input_len] = kbd->last_key_code;
+                    if (kbd->last_key_code == 26) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('Y');
+                        goto submit;
+                    } else if (kbd->last_key_code == 15) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('N');
+                        goto submit;
+                    }
+                    return 0;
+                case PC_TERM_PROMPT_ABCD:
+                    kbd->buf[kbd->input_len] = kbd->last_key_code;
+                    if (kbd->last_key_code == 2) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('A');
+                        goto submit;
+                    } else if (kbd->last_key_code == 3) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('B');
+                        goto submit;
+                    } else if (kbd->last_key_code == 4) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('C');
+                        goto submit;
+                    } else if (kbd->last_key_code == 5) {
+                        kbd->input_len = 1;
+                        pc_term_put_char_at_cursor('D');
+                        goto submit;
+                    }
+                    return 0;
+                case PC_TERM_PROMPT_ANY_KEY:
+                    kbd->input_len = 1;
+                    goto submit;
+                default:
+                    return 0;
+            }
+        } else {
+            switch (kbd->last_key_code) {
+                case PC_TERM_KEY_ENTER:
+                submit:
+                    pc_term_print_stream(0, &k_pc_term_newline_str, &sp10);
+                    {
+                        u32 i;
+                        for (i = 0; i < kbd->input_len; i++) {
+                            kbd->buf[i] = pc_term_key_code_to_ascii(kbd->buf[i]);
+                        }
+                        kbd->buf[i] = 0;
+                        kbd->input_len = 0;
+                    }
+                    return 1;
+                case PC_TERM_KEY_BACKSPACE:
+                    if (kbd->input_len != 0) {
+                        kbd->cursor_col--;
+                        kbd->input_len--;
+                        pc_term_put_char_at_cursor(' ');
+                    }
+                    break;
+                default:
+                    if (kbd->input_len < arg0) {
+                        if (arg1 != 0) {
+                            pc_term_put_char_at_cursor('*');
+                        } else {
+                            pc_term_put_char_at_cursor((u8)pc_term_key_code_to_ascii(kbd->last_key_code));
+                        }
+                        kbd->buf[kbd->input_len] = kbd->last_key_code;
+                        kbd->cursor_col++;
+                        kbd->input_len++;
+                    }
+                    break;
+            }
+        }
+    }
+    return 0;
+}
+
+void pc_term_set_keyboard_box(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    PcTermKbdBoxWork *p = (PcTermKbdBoxWork *)g_pc_term_work_ptr;
+    PcTermKbdBoxSprite *q = &p->kbd_box;
+    u16 v2;
+
+    q->brightness = arg3;
+    q->visible = arg0;
+    p->kbd_box.pos_x = k_pc_term_sprite_defs.base_x + 0x30;
+    v2 = k_pc_term_sprite_defs.base_y;
+    do {
+        q->width = arg1;
+        q->height = arg2;
+    } while (0);
+    q->pos_y = v2 + 0x8E;
+    p->cursor_visible = arg0;
+    p->kbd_cursor_x = 1;
+    p->kbd_cursor_y = 0;
+    p->key_flash_flag = 0;
+}
+
+s32 pc_term_update_kbd_cursor(void) {
+    PcTermKbdCursorWork *w = (PcTermKbdCursorWork *)g_pc_term_work_ptr;
+    s32 moved = 0;
+
+    pad_ctrl_set_repeat_config(0xF000, 0xA02);
+
+    if (((GameStateTermKbdView *)g_game_state)->engine_flags < 0) {
+        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & 0x1000) {
+            w->cursor.pos.cy--;
+            moved = 1;
+            if (w->cursor.xy == 0x901) {
+                w->cursor.pos.cy = 0;
+            }
+            if (w->cursor.pos.cy < 0) {
+                w->cursor.pos.cy = 2;
+            }
+        }
+        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & 0x4000) {
+            moved = 1;
+            w->cursor.pos.cy++;
+            if (w->cursor.pos.cy >= 3) {
+                w->cursor.pos.cy = 0;
+            }
+        }
+        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & 0x8000) {
+            w->cursor.pos.cx--;
+            moved = 1;
+            if (w->cursor.pos.cx < 0) {
+                w->cursor.pos.cx = 9;
+            }
+        }
+        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & 0x2000) {
+            moved = 1;
+            w->cursor.pos.cx++;
+            if (w->cursor.pos.cx >= 10) {
+                w->cursor.pos.cx = 0;
+            }
+        }
+        if (moved != 0) {
+            sndmgr_queue_sfx_3d(0x02100000, 0);
+        }
+    }
+
+    w->pulse_alpha += w->pulse_delta;
+    if (w->pulse_alpha == 0x60 || w->pulse_alpha == 0x40) {
+        w->pulse_delta *= -1;
+    }
+
+    w->cursor_shade = w->pulse_alpha;
+    w->cursor_w = 0x18;
+    w->cursor_x = w->cursor.pos.cx * 0x18 + 0x34;
+    w->cursor_y = w->cursor.pos.cy * 0x18 + 0x9A;
+    w->cursor_u = w->cursor.pos.cx * 0x18 + 4;
+    w->cursor_v = w->cursor.pos.cy * 0x18 + 0x2A - w->key_flash_flag;
+    w->cursor_h = 0x17 - w->key_flash_flag;
+    if (w->cursor.pos.cx == 9 && w->cursor.pos.cy > 0) {
+        w->cursor_y = 0xB2;
+        w->cursor_v = 0x42 - w->key_flash_flag;
+        w->cursor_h = 0x2F - w->key_flash_flag;
+    }
+    w->key_flash_flag = 0;
+
+    if (((GameStateTermKbdView *)g_game_state)->pad_trig & 0x1000) {
+        sndmgr_queue_sfx_3d(0x02090000, 0);
+        w->selected_key = w->cursor.pos.cx + w->cursor.pos.cy * 10;
+        if (w->selected_key == 9) {
+            w->selected_key = 0x1E;
+        }
+        if (w->selected_key < 9) {
+            w->selected_key++;
+        }
+        if (w->selected_key == 0x13) {
+            w->selected_key = 0x1D;
+        }
+        if (w->selected_key >= 0x14) {
+            w->selected_key--;
+        }
+        w->blink_timer = 0x10;
+    } else {
+        w->selected_key = 0;
+    }
+
+    if (((GameStateTermKbdView *)g_game_state)->pad_trig & 0x2000) {
+        w->selected_key = 1;
+    }
+    return w->selected_key;
+}
+
+s32 pc_term_update_window_anim(void) {
+    switch (((GameStateWinAnimView *)g_game_state)->win_anim_state) {
+    case PC_TERM_WIN_KBD_OPEN_START:
+        sndmgr_queue_sfx_3d(0x02060000, 0);
+    case PC_TERM_WIN_KBD_OPEN_STEP:
+        ((GameStateWinAnimView *)g_game_state)->border_anim_dir = 0;
+        ((GameStateWinAnimView *)g_game_state)->win_anim_state = 5;
+        if (pc_term_step_border_anim(0x30, 0x8E, 0xF7, 0x57) != 0) {
+            return 1;
+        }
+        pc_term_set_keyboard_box(1, 0xF7, 0x57, 0x80);
+        break;
+    case PC_TERM_WIN_KBD_CLOSE_START:
+        sndmgr_queue_sfx_3d(0x02070000, 0);
+    case PC_TERM_WIN_KBD_CLOSE_STEP:
+        pc_term_set_keyboard_box(0, 0, 0, 0x80);
+        ((GameStateWinAnimView *)g_game_state)->border_anim_dir = 1;
+        ((GameStateWinAnimView *)g_game_state)->win_anim_state = 6;
+        if (pc_term_step_border_anim(0x30, 0x8E, 0xF7, 0x57) != 0) {
+            return 1;
+        }
+        break;
+    case PC_TERM_WIN_TEXT_OPEN_START:
+        sndmgr_queue_sfx_3d(0x02060000, 0);
+    case PC_TERM_WIN_TEXT_OPEN_STEP:
+        ((GameStateWinAnimView *)g_game_state)->border_anim_dir = 0;
+        ((GameStateWinAnimView *)g_game_state)->win_anim_state = 7;
+        if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
+            return 1;
+        }
+        break;
+    case PC_TERM_WIN_TEXT_CLOSE_START:
+        sndmgr_queue_sfx_3d(0x02070000, 0);
+    case PC_TERM_WIN_TEXT_CLOSE_STEP:
+        ((GameStateWinAnimView *)g_game_state)->border_anim_dir = 1;
+        ((GameStateWinAnimView *)g_game_state)->win_anim_state = 8;
+        if (pc_term_step_border_anim(0x10, 0x15, 0xF0, 0x78) != 0) {
+            return 1;
+        }
+        break;
+    }
+    ((GameStateWinAnimView *)g_game_state)->win_anim_state = 0;
+    return 0;
+}
+
+void pc_term_set_border_lines(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    PcTermBorderLine *p = ((PcTermBorderWork *)g_pc_term_work_ptr)->lines[((GameStateFrameBufView *)g_game_state)->frame_buf_idx];
+    s32 val = -0x100;
+    s32 i;
+
+    for (i = 3; i >= 0; i--) {
+        p[i].color_cmd = val;
+    }
+    p[0].x0 = arg0;
+    p[0].x1 = arg2;
+    p[1].x0 = arg0;
+    p[1].x1 = arg2;
+    p[2].x0 = arg0;
+    p[2].x1 = arg0;
+    p[3].x0 = arg2;
+    p[3].x1 = arg2;
+    p[0].y0 = arg1;
+    p[0].y1 = arg1;
+    p[1].y0 = arg3;
+    p[1].y1 = arg3;
+    p[2].y0 = arg1;
+    p[2].y1 = arg3;
+    p[3].y0 = arg1;
+    p[3].y1 = arg3;
+    for (i = 3; i >= 0; i--) {
+    }
+}
+
+s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
+    PcTermBorderStepWork *s = (PcTermBorderStepWork *)g_pc_term_work_ptr;
+
+    switch (((GameStateBorderDirView *)g_game_state)->border_anim_dir) {
+    case PC_TERM_BORDER_EXPAND:
+        if (s->border_step < 13U) {
+            pc_term_set_border_lines(arg0, arg1, arg0 + s->border_step * (arg2 / 12U), arg1 + s->border_step * (arg3 / 12U));
+            s->border_step++;
+            return 1;
+        }
+        s->border_step = 0;
+        ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
+        return 0;
+    case PC_TERM_BORDER_CONTRACT:
+        if (s->border_step >= 13U) {
+            s->border_step = 0;
+            ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
+            return 0;
+        }
+        pc_term_set_border_lines(arg0, arg1, (arg0 + arg2) - ((u32)(s->border_step * arg2) / 12U), (arg1 + arg3) - ((u32)(s->border_step * arg3) / 12U));
+        s->border_step++;
+        return 1;
+    }
+}
+
+s32 pc_term_key_code_to_ascii(u8 arg0) {
+    return arg0 + 0x3F;
+}
+
+s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
+    PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
+    u8 printed;
+
+    if (*arg2 != 0) {
+        return 0;
+    }
+
+    if (w->str_start != arg1) {
+        w->str_start = arg1;
+        w->str_ptr = arg1;
+        w->delay = 1;
+    }
+
+    w->delay--;
+    if (w->delay != 0) {
+        return 0;
+    }
+
+    w->delay = arg0;
+    printed = 0;
+    while (*w->str_ptr != 0) {
+        switch (*w->str_ptr) {
+            case ']':
+                w->buf.grid.col = 0;
+                w->buf.grid.row++;
+                break;
+            case '[':
+                w->delay = (*++w->str_ptr - '0') * 100;
+                w->delay += (*++w->str_ptr - '0') * 10;
+                w->delay += *++w->str_ptr - '0';
+                w->str_ptr++;
+                return 0;
+            case '^':
+                w->str_ptr++;
+                {
+                    u8 n = (*w->str_ptr - '0') * 10;
+                    w->str_ptr++;
+                    n += *w->str_ptr - '0';
+                    w->buf.grid.col -= n;
+                }
+                break;
+            case '|':
+                w->str_ptr++;
+                w->color = *w->str_ptr - '0';
+                break;
+            default:
+                printed = 1;
+                {
+                    s32 off = w->buf.grid.row * 30 + (s32)(w->buf.grid.chars[0] - w->buf.raw);
+                    (w->buf.raw + off)[w->buf.grid.col] = *w->str_ptr;
+                    off = w->buf.grid.row * 30 + (s32)(w->buf.grid.colors[0] - w->buf.raw);
+                    (w->buf.raw + off)[w->buf.grid.col] = w->color;
+                }
+                w->blink_timer = 0x10;
+                w->buf.grid.col++;
+                break;
+        }
+        if (w->buf.grid.col >= 30) {
+            w->buf.grid.col = 0;
+            w->buf.grid.row++;
+        }
+        if (w->buf.grid.row >= 12) {
+            w->buf.grid.row--;
+            pc_term_scroll_text_up();
+        }
+        sndmgr_queue_sfx_3d(0x02100000, 0);
+        w->str_ptr++;
+        if (arg0 != 0 && printed != 0) {
+            return 0;
+        }
+    }
+
+    w->str_start = 0;
+    *arg2 = 1;
+    return 1;
+}
+
+s32 pc_term_put_char_at_cursor(s32 arg0) {
+    PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
+    s32 temp_v0;
+
+    temp_v0 = w->buf.grid.row * 0x1E;
+    w->buf.grid.chars[0][w->buf.grid.col + temp_v0] = (s8) arg0;
+    return temp_v0;
+}
+
+void pc_term_scroll_text_up(void) {
+    u32 i;
+    PcTermTextBufWork *p = (PcTermTextBufWork *)g_pc_term_work_ptr;
+
+    for (i = 0; i < 11U; i++) {
+        camutil_byte_copy(p->chars[i], p->chars[i + 1], 30);
+        camutil_byte_copy(p->colors[i], p->colors[i + 1], 30);
+    }
+    for (i = 0; i < 30U; i++) {
+        p->chars[11][i] = 0x20;
+        p->colors[11][i] = 0;
+    }
+}
+
+void pc_term_clear_screen_buf(void) {
+    PcTermClearBufWork *p;
+    s8 *var_a0;
+    s8 *var_v1;
+    u32 var_a1;
+
+    p = (PcTermClearBufWork *)g_pc_term_work_ptr;
+    var_a0 = p->chars;
+    var_v1 = p->colors;
+    for (var_a1 = 0; var_a1 < 0x168U; var_a1++) {
+        *var_a0++ = 0x20;
+        *var_v1++ = 0;
+    }
+    p->cur_color = 0;
+    p->row = 0;
+    p->col = 0;
+}
+
+void pc_term_build_glyph_entries(s32 arg0) {
+    PcTermGlyphWork *s;
+    PcTermGlyphSlot *cur;
+    PcTermGlyphSlot *it;
+    PcTermGlyphSlot *end;
+    u8 *p1;
+    u8 *p2;
+    u32 x;
+
+    prim_reset_rdp_cache();
+    s = (PcTermGlyphWork *)g_pc_term_work_ptr;
+    p1 = s->arr1;
+    p2 = s->arr2;
+    it = s->items;
+    end = &s->items[360];
+    cur = s->items;
+    do {
+        u32 ch, r, t;
+        it++;
+        x = *p1++ - 0x20;
+        ch = (u16)x;
+        cur->size_wh = 0x8000A;
+        r = ch >> 5;
+        t = r * 5;
+        do { t <<= 9; } while (0);
+        x = t | ((ch & 0x1F) * 8);
+        cur->uv_clut = camutil_bswap32(x & 0xFEF8) + ((*p2++) << 5);
+        cur->visible = arg0;
+        cur++;
+    } while (it < end);
+    x = s->col * 8 + 16; s->cursor_x = x;
+    s->cursor_y = s->row * 10 + 21;
+    s->blink_timer = (s->blink_timer + 1) & 0x1F;
+    s->cursor_clut = s->cur_color;
+    if (arg0 != 0) {
+        s->cursor_visible = s->blink_timer & 0x10;
+    } else {
+        s->cursor_visible = 0;
+    }
+    s->bg_visible = arg0;
+}
+
+void pc_term_render_sprites(s32 arg0) {
+    PcTermSprtPrim saved;
+    TermRenderWork *base;
+    PcTermSprtPrim *dst;
+    PcTermSpriteSlot *src;
+    PcTermSpriteSlot *end;
+    PcTermSpriteSlot *mid;
+
+    prim_reset_rdp_cache();
+    base = (TermRenderWork *)g_pc_term_work_ptr;
+    dst = (PcTermSprtPrim *)base->sprt_pools[((GameStateTermRenderView *)g_game_state)->frame_buf_idx];
+    src = base->entries;
+    end = src + arg0;
+    mid = &base->cursor_entry;
+    do {
+        if (src->visible != 0) {
+            u32 d = src->semi_trans << 24;
+            u8 c = src->shade;
+            u32 t = c + 0x64000000U;
+            dst->rgba_cmd.word = d + t + (c << 8) + (c << 16);
+            dst->xy_packed = src->xy_packed;
+            dst->wh_packed = src->wh_packed;
+            dst->uv_clut = src->uv_clut;
+            if (src->semi_trans != 0) {
+                dst->rgba_cmd.bytes.semi_flag = 2;
+            } else {
+                dst->rgba_cmd.bytes.semi_flag = 0;
+            }
+            dst->tex_ptr = &g_pc_term_font_tex;
+            if (src == mid) {
+                saved = *dst;
+            } else {
+                ((GameStateTermRenderView *)g_game_state)->ot_cursor = prim_draw_sprt(((GameStateTermRenderView *)g_game_state)->ot_cursor, dst, 0, 0);
+            }
+            dst++;
+        }
+        src++;
+    } while (src < end);
+    if (base->cursor_entry.visible != 0) {
+        ((GameStateTermRenderView *)g_game_state)->ot_cursor = prim_draw_sprt(((GameStateTermRenderView *)g_game_state)->ot_cursor, &saved, 0, 0);
+    }
+    pc_term_render_delay_spin();
+}
+
+void pc_term_unpack_sprite_entry(PcTermSpriteUnpackEntry *arg0, PcTermSpriteUnpackEntry *arg1) {
+    arg0->xy_packed = arg1->xy_packed;
+    arg0->wh_packed = arg1->wh_packed;
+    arg0->uv_clut.word = arg1->uv_clut.word + arg1->uv_clut.half.clut;
+    arg0->attr.flags_word = (arg1->attr.bytes.flags << 0x18) + (arg1->attr.bytes.semi_trans << 0x10) + (arg1->attr.bytes.shade << 8) + arg1->attr.bytes.visible;
+}
+
+s32 pc_term_render_delay_spin(void) {
+    s32 var_v0;
+
+    var_v0 = 8;
+    do {
+        var_v0 -= 1;
+    } while (var_v0 != 0);
+}

@@ -1,0 +1,1674 @@
+/* menus/gameover/gameover_main.c (4 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
+#include "common.h"
+
+enum GameOverCamTarget {
+    GAMEOVER_CAM_TARGET_PLAYER = 0,
+    GAMEOVER_CAM_TARGET_KILLER = 1
+};
+
+enum GameOverDropSpeed {
+    GAMEOVER_DROP_SPEED_SLOW = 2,
+    GAMEOVER_DROP_SPEED_MED  = 3,
+    GAMEOVER_DROP_SPEED_FAST = 4
+};
+
+enum GameOverSplatterWave {
+    GAMEOVER_SPLATTER_WAVE_0 = 0,
+    GAMEOVER_SPLATTER_WAVE_1 = 1,
+    GAMEOVER_SPLATTER_WAVE_2 = 2
+};
+
+enum GameOverDripColBand {
+    GAMEOVER_DRIP_COL_EDGE_L  = 0,
+    GAMEOVER_DRIP_COL_INNER_L = 1,
+    GAMEOVER_DRIP_COL_INNER_R = 2,
+    GAMEOVER_DRIP_COL_EDGE_R  = 3
+};
+
+enum GameOverPlayerCharId {
+    GAMEOVER_CHAR_LEON        = 0,
+    GAMEOVER_CHAR_CLAIRE      = 1,
+    GAMEOVER_CHAR_CLAIRE_ALT1 = 3,
+    GAMEOVER_CHAR_CLAIRE_ALT2 = 5,
+    GAMEOVER_CHAR_CLAIRE_ALT3 = 7,
+    GAMEOVER_CHAR_CLAIRE_ALT4 = 9,
+    GAMEOVER_CHAR_HUNK        = 12,
+    GAMEOVER_CHAR_TOFU        = 13,
+    GAMEOVER_CHAR_ADA         = 14,
+    GAMEOVER_CHAR_SHERRY      = 15
+};
+
+typedef struct {
+    u8 pad0[0x4];
+    u8 routine_0;
+    u8 pad5[0x3];
+    u8 actor_id;
+} GameOverActorRef;
+typedef struct {
+    u8 pad0[0x19A3C];
+    s32 game_flags;
+    u8 pad19A40[0x1C];
+    s32 event_flags;
+    u8 pad19A60[0x28];
+    u8 player_char_id;
+    u8 pad19A89[0x247];
+    GameOverActorRef *killer_actor;
+    u8 pad19CD4[0x68];
+    GameOverActorRef *partner_actor;
+    u8 pad19D40[0x7C22];
+    u8 fx_env_flags;
+} GameOverMainGameState;
+typedef struct {
+    s16 cam_y_speed;
+    s16 state_idx;
+    s16 timer;
+} GameOverMainWork;
+typedef struct {
+    u8 pad0[0x8];
+    u8 actor_id;
+    u8 pad9[0x1A1];
+    u16 status_flags;
+} GameOverInitKillerRef;
+typedef struct {
+    u8 pad0[0x19A3C];
+    s32 game_flags;
+    u8 pad19A40[0x1C];
+    s32 event_flags;
+    s32 scenario_flags;
+    u8 pad19A64[0x26C];
+    GameOverInitKillerRef *killer_actor;
+} GameOverInitGameState;
+typedef struct {
+    /* 0x00 */ s16 fade_accel;
+    /* 0x02 */ u16 state_idx;
+    /* 0x04 */ s16 timer;
+    /* 0x06 */ s16 fade_alpha;
+    /* 0x08 */ u8 pad08[0x2C];
+    /* 0x34 */ s8 blink_cnt;
+    /* 0x35 */ s8 sfx_loaded;
+    /* 0x36 */ s16 cam_y_accel;
+    /* 0x38 */ u16 kill_delay;
+} GameOverInitWork;
+typedef struct {
+    u16 fade_accel;
+    u16 state_idx;
+    u8 pad4[0x34];
+    s16 kill_delay;
+} GameOverDelayWork;
+typedef struct {
+    u16 fade_accel;
+    u16 state_idx;
+    u16 fade_vel;
+    u16 fade_alpha;
+    u8 pad08[0x2C];
+    u8 blink_cnt;
+} GameOverFadeWork;
+typedef struct {
+    u32 be_flg;
+    u8 pad04[0x6C];
+    void *rot_mtx_ptr;
+    u8 pad74[0x2F4];
+} GameOverRoomModel;
+typedef struct {
+    u8 pad0[2];
+    u8 model_count;
+} GameOverRoomHeader;
+typedef struct {
+    u8 pad0[0x1827C];
+    GameOverRoomHeader *room_hdr;
+    u8 pad18280[0x17BC];
+    u32 game_flags;
+    u8 pad19A40[0x1C];
+    u32 event_flags;
+    u32 scenario_flags;
+    u8 pad19A64[0x1C];
+    u32 player_be_flg;
+    u8 pad19A84[0x24C];
+    u8 *killer_raw;
+    u8 pad19CD4[0x574];
+    GameOverRoomModel room_models[2];
+    u8 pad1A918[0x704A];
+    u8 fx_env_flags;
+} GameOverFadeGameState;
+typedef struct {
+    u8 pad0[0x14];
+    s32 tx;
+    s32 ty;
+    s32 tz;
+} GameOverMatrixTrans;
+typedef struct {
+    u8 pad0[0x38];
+    GameOverMatrixTrans mat;
+    u8 pad58[0x120];
+} GameOverActorPart;
+typedef struct {
+    u8 pad0[8];
+    u8 actor_id;
+    u8 pad9[0x1A1];
+    u16 status_flags;
+    u8 pad1AC[0x88];
+    GameOverActorPart *parts;
+} GameOverCamActor;
+typedef struct {
+    u8 pad0[0x19AE6];
+    u16 pl_rot_y;
+    u8 pad19AE8[0x1CC];
+    GameOverActorPart *pl_parts;
+    u8 pad19CB8[0x18];
+    GameOverCamActor *killer_actor;
+    u8 pad19CD4[0x68];
+    GameOverCamActor *partner_actor;
+} GameOverKillCamGameState;
+typedef struct {
+    s32 init_radius;
+    s32 rad_step;
+    u16 y_speed;
+    u16 front_ang_step;
+    u16 front_ang_ofs;
+    u16 back_ang_step;
+    u16 back_ang_ofs;
+    s16 eye_y_ofs;
+    u16 pad14;
+    s16 target_type;
+    s16 target_part_idx;
+    u16 pad1A;
+} GameOverCamCut;
+typedef struct {
+    s32 hdr;
+    s32 eye_x;
+    s32 eye_y;
+    s32 eye_z;
+    s32 at_x;
+    s32 at_y;
+    s32 at_z;
+} GameOverCamWork;
+typedef struct {
+    s16 cam_y_speed;
+    s16 state_idx;
+    s16 timer;
+    s16 fade_alpha;
+    GameOverCamWork cam;
+    u8 pad24[4];
+    s32 orbit_radius;
+    u16 orbit_angle;
+    u16 orbit_ang_step;
+    s32 orbit_rad_step;
+    u8 partner_flag;
+    u8 pad35;
+    s16 cam_y_accel;
+    u8 pad38[4];
+    GameOverCamCut *cam_cut;
+} GameOverKillCamWork;
+typedef struct {
+    u8 pad0[0x19AE6];
+    u16 pl_rot_y;
+    u8 pad1[0x1CC];
+    u8 *pl_parts_raw;
+} GameOverDefaultCamGameState;
+typedef struct {
+    s16 cam_y_speed;
+    s16 state_idx;
+    s16 timer;
+    s16 fade_alpha;
+    s32 cam_hdr;
+    s32 eye_x;
+    s32 eye_y;
+    s32 eye_z;
+    s32 at_x;
+    s32 at_y;
+    s32 at_z;
+    s32 pad24;
+    s32 orbit_radius;
+    u16 orbit_angle;
+    s16 orbit_ang_step;
+    s32 orbit_rad_step;
+    s16 partner_flag;
+    s16 cam_y_accel;
+    s32 kill_delay;
+    void *cam_cut;
+} GameOverDefaultCamWork;
+typedef struct {
+    u32 be_flg;
+    u8 pad04[4];
+    u8 actor_id;
+    u8 pad09[0x1F];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad34[0x176];
+    u16 status_flags;
+    u8 pad1AC[0xA4];
+    u32 *attacker_be_flg_ptr;
+} GameOverCullActor;
+typedef struct {
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad0C[0x288];
+    GameOverCullActor *enemies[1];
+} GameOverPlayerArea;
+typedef struct {
+    u8 pad0[0x18000];
+    struct {
+        u8 pad0[0x28C];
+        GameOverCullActor **enemy_list_end;
+        u8 pad290[0x17AC];
+        u32 game_flags;
+        u8 pad1A40[0x40];
+        u32 player_be_flg;
+        u8 pad1A84[0x24C];
+        u32 *killer_be_flg_ptr;
+        u8 pad1CD4[0x68];
+        GameOverCullActor *partner_actor;
+        u8 pad1D40[0x62C0];
+    } s18000;
+    struct {
+        u8 pad0[0x1962];
+        u8 fx_env_flags;
+    } s20000;
+} GameOverCullGameState;
+typedef struct {
+    u8 pad0[0x34];
+    u8 partner_flag;
+} GameOverCullWork;
+typedef struct {
+    u8 pad00;
+    u8 light_type;
+    u8 pad02[2];
+    u8 light0_r;
+    u8 light0_g;
+    u8 light0_b;
+    u8 light1_r;
+    u8 light1_g;
+    u8 light1_b;
+    u8 light2_r;
+    u8 light2_g;
+    u8 light2_b;
+    u8 pad0D[3];
+    s16 light0_x;
+    s16 light0_y;
+    s16 light0_z;
+    u8 pad16[6];
+    s16 light2_x;
+    s16 light2_y;
+    s16 light2_z;
+    s16 light0_range;
+    u8 pad24[2];
+    s16 light2_range;
+} GameOverDeathLight;
+typedef struct {
+    u8 pad00[0x2C];
+    GameOverDeathLight *lights;
+} GameOverDeathLightTbl;
+typedef struct {
+    u8 pad00[0x12];
+    u16 origin_x;
+    u16 pad14;
+    u16 origin_y;
+    u16 pad18;
+    u16 origin_z;
+} GameOverCamOrigin;
+typedef struct {
+    u8 pad00[0x16];
+    u16 tx_lo;
+    u16 pad18;
+    u16 ty_lo;
+    u16 pad1C;
+    u16 tz_lo;
+} GameOverPartTransLo;
+typedef struct {
+    u8 pad00[0x38];
+    GameOverPartTransLo mat;
+} GameOverLightPartObj;
+typedef struct {
+    u8 pad00[0x1827C];
+    GameOverDeathLightTbl *light_tbl;
+    u8 pad18280[0x1A34];
+    GameOverLightPartObj *pl_part;
+    u8 pad19CB8[0x7944];
+    s16 light_slot_idx;
+} GameOverLightGameState;
+typedef struct { s16 a, b; } GameOverCutEntry;
+typedef struct { s32 hdr; GameOverCutEntry arr[4]; } GameOverCutTable;
+typedef struct { u8 pad[0x18290]; GameOverCutTable *ptr; } GameOverCutGameState;
+typedef struct {
+    u8 pad[0x14];
+    u16 pan_duration;
+} GameOverPanCamCut;
+typedef struct {
+    s16 cam_y_speed;
+    u16 state_idx;
+    s16 timer;
+    u8 pad6[0x28];
+    s16 orbit_ang_step;
+    s32 orbit_rad_step;
+    u8 pad34;
+    u8 sfx_loaded;
+    u8 pad36[6];
+    GameOverPanCamCut *cam_cut;
+} GameOverPanWork;
+typedef struct {
+    u8 pad0[4];
+    u8 light0_r;
+    u8 light0_g;
+    u8 light0_b;
+    u8 pad7[3];
+    u8 light2_r;
+    u8 light2_g;
+    u8 light2_b;
+    u8 padD[0x19];
+    u16 light2_range;
+} GameOverBannerLight;
+typedef struct {
+    u8 pad0[0x2C];
+    GameOverBannerLight *lights;
+} GameOverBannerLightBank;
+typedef struct {
+    u8 pad0[0x1827C];
+    GameOverBannerLightBank *light_bank;
+    u8 pad18280[0x17BC];
+    u32 game_flags;
+    u8 pad19A40[0x7BBC];
+    s16 light_slot_idx;
+} GameOverBannerGameState;
+typedef struct {
+    s16 cam_y_speed;
+    u16 state_idx;
+    s16 timer;
+    u8 pad6[0x28];
+    s16 orbit_ang_step;
+    u8 pad30[5];
+    u8 sfx_loaded;
+    s16 cam_y_accel;
+} GameOverBannerWork;
+typedef struct {
+    u8 pad0[0x10F56];
+    s16 mesh_ready_flag;
+} GameOverBloodMeshFlagView;
+typedef struct { u8 pad0[0x1827C]; void *room_hdr; u8 pad1[0x215FC - 0x18280]; s16 light_slot_idx; } GameOverFadeOutGameState;
+typedef struct { u8 pad[0x27C]; void *room_hdr; } GameOverRoomHdrOfs;
+typedef struct {
+    u8 header[4];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 pad_07[0x1B];
+    u16 intensity;
+    u8 pad_24[4];
+} GameOverFadeLight;
+typedef struct {
+    u8 pad_00[0x2C];
+    GameOverFadeLight *lights;
+} GameOverLightBank;
+typedef struct { u16 cam_y_speed; u16 state_idx; s16 timer; } GameOverFadeOutWork;
+typedef struct {
+    u8 pad[0x19A3C];
+    u32 game_flags;
+} GameOverExitGameState;
+typedef struct {
+    u8 pad0[0x234];
+    GameOverActorPart *parts;
+} GameOverOrbitActor;
+typedef struct {
+    u8 pad0[0x19CB4];
+    GameOverActorPart *pl_parts;
+    u8 pad19CB8[0x18];
+    GameOverOrbitActor *killer_actor;
+    u8 pad19CD4[0x68];
+    GameOverOrbitActor *partner_actor;
+} GameOverOrbitGameState;
+typedef struct {
+    u8 pad0[0x16];
+    s16 target_type;
+    s16 target_part_idx;
+} GameOverOrbitCamCut;
+typedef struct {
+    s16 cam_y_speed;
+    u8 pad02[6];
+    GameOverCamWork cam;
+    u8 pad24[4];
+    s32 orbit_radius;
+    s16 orbit_angle;
+    u16 orbit_ang_step;
+    s32 orbit_rad_step;
+    u8 partner_flag;
+    u8 pad35;
+    u16 cam_y_accel;
+    u8 pad38[4];
+    GameOverOrbitCamCut *cam_cut;
+} GameOverOrbitWork;
+typedef struct {
+    s16 phase;
+    s16 frame_cnt;
+    s16 drop_params;
+    s16 splatter_frame;
+} GameOverBloodMeshHdr;
+typedef struct {
+    u32 hi;
+    u32 lo;
+} Gfx;
+typedef struct {
+    u8 pad0[0x18208];
+    Gfx *dl_cursor;
+    u8 pad1[0x19A3C - 0x1820C];
+    u32 game_flags;
+} GameOverOverlayGameState;
+typedef struct {
+    s32 color_code;
+    u8 pad04[6];
+    s16 clut;
+    u8 pad0C[0xA];
+    s16 blend_mode;
+    u8 pad18[0x18];
+    s32 *tex_info;
+} GameOverBloodQuad;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} SVec;
+typedef struct {
+    u8 pad00[2];
+    s16 frame_cnt;
+    s8 drop_speed;
+    s8 drop_tick;
+    u8 pad06[2];
+    GameOverBloodQuad elems[2][256];
+    SVec sv[17][17];
+    s16 dist[17][17];
+    u8 pad7352[0x10F54 - 0x7352];
+    s16 appear_delay;
+    s16 mesh_ready_flag;
+} GameOverBannerGridBuf;
+typedef struct {
+    u8 pad0[0x19A3C];
+    u32 game_flags;
+} GameOverBannerGridGameState;
+typedef struct {
+    u8 pad00[0x7354];
+    GameOverBloodQuad elems[3][2][128];
+} GameOverSplatterGridBuf;
+typedef struct {
+    u8 alpha;
+    u8 pad01[3];
+    u8 xy0[12];
+    u8 xy1[12];
+    u8 xy2[12];
+    u8 xy3[8];
+    s32 tex_info;
+} GameOverAppearQuad;
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} GameOverAppearVec;
+typedef struct {
+    u16 phase;
+    s16 frame_cnt;
+    u8 drop_speed;
+    u8 drop_tick;
+    u8 pad06[2];
+    GameOverAppearQuad elems[2][256];
+    GameOverAppearVec sv[17][17];
+    s16 dist[17][17];
+    u8 pad7352[0x10F54 - 0x7352];
+    s16 appear_delay;
+    s16 mesh_ready_flag;
+} GameOverAppearBuf;
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} SVECTOR;
+typedef struct {
+    u8 pad00[0x4];
+    u8 xy0[0xC];
+    u8 xy1[0xC];
+    u8 xy2[0xC];
+    u8 xy3[0xC];
+} GameOverDripQuad;
+typedef struct {
+    s16 phase;
+    s16 frame_cnt;
+    u8 pad04[0x4];
+    GameOverDripQuad polys[512];
+    SVECTOR grid[17][17];
+} GameOverDripBuf;
+typedef struct {
+    s16 vx, vy, vz, pad;
+} GameOverRippleVec;
+typedef struct {
+    u8 alpha;
+    u8 pad01[3];
+    u8 xy0[0xC];
+    u8 xy1[0xC];
+    u8 xy2[0xC];
+    u8 xy3[0xC];
+} GameOverRippleQuad;
+typedef struct {
+    u16 phase;
+    s16 frame_cnt;
+    u8 pad04[4];
+    GameOverRippleQuad polys[0x200];
+    GameOverRippleVec verts[17][17];
+    s16 heights[17][17];
+} GameOverRippleBuf;
+typedef struct {
+    u8 alpha;
+    u8 pad01[3];
+    u8 xy0[12];
+    u8 xy1[6];
+    s16 blend_mode;
+    u8 xy1_tail[4];
+    u8 xy2[12];
+    u8 xy3[8];
+    s32 tex_info;
+} GameOverSplatterQuad;
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} GameOverSplatterVec;
+typedef struct {
+    u16 phase;
+    s16 frame_cnt;
+    u8 drop_speed;
+    u8 drop_tick;
+    s16 splatter_frame;
+    GameOverSplatterQuad elems[2][256];
+    GameOverSplatterVec sv[17][17];
+    s16 dist[17][17];
+    s16 pad7352;
+    GameOverSplatterQuad elems2[3][256];
+    s16 appear_delay;
+    s16 mesh_ready_flag;
+} GameOverSplatterBuf;
+typedef struct {
+    u8 pad0[0x19A3C];
+    s32 game_flags;
+    u8 pad1[0x1C];
+    s32 event_flags;
+    u8 pad2[0x2DC];
+    u8 *partner_raw;
+} GameOverTexGameState;
+typedef struct {
+    u8 pad0[0x18000];
+    u8 pad1[0x1A88];
+    u8 player_char_id;
+} GameOverSfxGameState;
+
+extern u8 g_game_state[];
+extern u8 g_gameover_work[];
+extern u8 *g_arena_asset_work_buf;
+extern s32 g_gameover_banner_tex_info[];
+extern void *g_gameover_blood_mesh_ptr;
+extern Gfx *g_gameover_gfx_cursor;
+extern u16 g_gameover_state_idx;
+extern GameOverCamCut k_gameover_kill_cam_cuts[];
+extern u8 g_gameover_killer_id;
+extern void (*k_gameover_state_tbl[])(void);
+extern s32 k_gameover_voice_id_table;
+extern void *g_bgm_stage_voice_table_ptr;
+extern u16 k_gameover_kill_delay_tbl[];
+extern u8 k_gameover_killer_em_ids[];
+extern s32 k_gte_identity_mtx;
+extern s32 g_player_actor;
+extern GameOverPlayerArea g_player_pos;
+extern GameOverCamOrigin g_gameover_cam_origin;
+extern GameOverCutTable k_gameover_default_cam_cut;
+extern s32 g_gameover_saved_video_mode;
+extern s16 g_cam_view_mtx;
+extern u16 g_vram_tex_page_id;
+extern Gfx *g_gfx_bg_zbuf_scratch_addr;
+extern s32 k_gameover_blood_lookat_vecs[];
+extern void (*k_gameover_blood_phase_tbl[])();
+extern u8 g_gameover_banner_tex_loaded;
+extern void *g_snd_sfx_id_table_wpn_ptr;
+extern u8 k_gameover_death_sfx_leon;
+extern u8 k_gameover_death_sfx_claire;
+extern u8 k_gameover_death_sfx_hunk;
+extern u8 k_gameover_death_sfx_tofu;
+extern u8 k_gameover_death_sfx_ada;
+extern u8 k_gameover_death_sfx_sherry;
+extern u8 g_gameover_sfx_load_ctx;
+
+extern void task_sleep(s32);
+extern void rom_voice_play(s32, s32);
+extern void pad_rumble_add_small(s32, s32);
+extern void pad_rumble_add_ramp(s32, s32, s32, s32);
+extern void main_request_bg_layout_reset(void);
+extern void fade_set_bg_clear_mode(s32, s32);
+extern void fade_set_channel_rect(s32, s16, s32, s32);
+extern void esp_kill_non_persistent(void);
+extern void esp_kill_all(void);
+extern void pad_rumble_add_large(s32, s32, s32);
+extern void sndmgr_exec_bgm_cmd(u32);
+extern u8 actor_same_facing_hemi(void *, GameOverCamActor *);
+extern s32 gte_sqrt_u32(s32);
+extern s32 gfx_get_video_mode_idx(void);
+extern s32 task_exit();
+extern s32 bgm_ctrl_stop_all_and_unload();
+extern s32 gte_rcos(s32);
+extern s32 gte_rsin(s32);
+extern void prim_set_uv4_gt4(GameOverBloodQuad *, u16, u16, u16, u16, u16, u16, u16, u16);
+extern void gte_read_sxy_packed(void *);
+extern void gte_read_sxy3_packed(void *, void *, void *);
+extern void prim_reset_rdp_cache(void);
+extern u8 actor_rand_u8(void);
+extern void sndmgr_queue_sfx_3d(s32, s32);
+extern s32 esp_swizzle_blood_clut();
+extern s32 prim_load_rom_tex();
+extern void se_bank_push_group(s32, s32, s32);
+extern void rom_archive_load_entry(s32, void *, s32, void *);
+extern void camutil_set_lookat_matrix(s32 *, s32 *);
+extern void fade_start_channel(s32, s32, s32, s32);
+extern void gfx_cam_set_projection(s32);
+extern void gte_rot_trans_pers(void *);
+extern void gte_rot_trans_pers3(void *, void *, void *);
+extern void gte_set_rot_matrix(void *);
+extern void gte_set_trans_matrix(void *);
+extern void main_queue_video_mode(s32);
+extern void *prim_draw_poly_gt4_quad(void *, void *);
+void gameover_dispatch_state(void);
+void gameover_setup_kill_camera(void);
+void gameover_setup_default_camera(void);
+void gameover_cull_distant_enemies(void);
+void gameover_setup_death_lights(void);
+void gameover_reset_camera_cuts(void);
+void gameover_update_orbit_camera(void);
+void gameover_init_blood_mesh(void);
+void gameover_render_blood_overlay(void);
+void gameover_build_banner_grid(void);
+void gameover_build_splatter_grids(void);
+void gameover_draw_blood_splatters(void);
+void gameover_load_banner_texture(void);
+void gameover_load_death_sfx(s32 arg0);
+
+void gameover_main(void) {
+    ((GameOverMainWork *)g_gameover_work)->state_idx = 0;
+    ((GameOverMainWork *)g_gameover_work)->timer = 0;
+    g_gameover_killer_id = ((GameOverMainGameState *)g_game_state)->killer_actor->actor_id;
+    if (((GameOverMainGameState *)g_game_state)->event_flags & 0x10000000) {
+        if (((GameOverMainGameState *)g_game_state)->partner_actor->routine_0 == 3) {
+            if (((GameOverMainGameState *)g_game_state)->partner_actor->actor_id & 4) {
+                g_gameover_killer_id = 0xF;
+            } else {
+                g_gameover_killer_id = 0xE;
+            }
+        }
+    } else {
+        g_gameover_killer_id = ((GameOverMainGameState *)g_game_state)->player_char_id;
+    }
+    if ((((((GameOverMainGameState *)g_game_state)->fx_env_flags & 0xC) >> 3) == 0) || (g_gameover_killer_id == 0xF)) {
+        ((GameOverMainGameState *)g_game_state)->game_flags &= ~0x100;
+    }
+    while (1) {
+        gameover_dispatch_state();
+        task_sleep(1);
+    }
+}
+
+void gameover_dispatch_state(void) {
+    k_gameover_state_tbl[g_gameover_state_idx]();
+}
+
+void gameover_state_init(void) {
+    s8 idx = 0xE;
+
+    ((GameOverInitWork *)g_gameover_work)->fade_alpha = 0x400;
+    ((GameOverInitWork *)g_gameover_work)->fade_accel = 0;
+    ((GameOverInitWork *)g_gameover_work)->timer = 0;
+    ((GameOverInitWork *)g_gameover_work)->blink_cnt = 0;
+    ((GameOverInitWork *)g_gameover_work)->cam_y_accel = 0;
+    ((GameOverInitWork *)g_gameover_work)->sfx_loaded = 0;
+    if (((GameOverInitGameState *)g_game_state)->game_flags & 0x100) {
+        u8 c = ((GameOverInitGameState *)g_game_state)->killer_actor->actor_id;
+        if (c == 0x34 && !(((GameOverInitGameState *)g_game_state)->killer_actor->status_flags & 1)) {
+            idx = 0xF;
+        } else if (c < 0x20) {
+            idx = 1;
+        } else {
+            if (c == 0x39) {
+                c = 0x2E;
+            }
+            while (k_gameover_killer_em_ids[idx] != c && idx > 0) {
+                idx--;
+            }
+        }
+        ((GameOverInitWork *)g_gameover_work)->kill_delay = k_gameover_kill_delay_tbl[idx];
+    }
+    ((GameOverInitGameState *)g_game_state)->scenario_flags |= 0x02000000;
+    ((GameOverInitGameState *)g_game_state)->event_flags |= 0x140;
+    if (((GameOverInitGameState *)g_game_state)->game_flags & 4) {
+        g_bgm_stage_voice_table_ptr = &k_gameover_voice_id_table;
+        rom_voice_play(1, 0);
+        ((GameOverInitGameState *)g_game_state)->event_flags |= 0x20;
+        pad_rumble_add_small(5, 5);
+        pad_rumble_add_small(5, 0xF);
+        pad_rumble_add_small(0xA, 0x19);
+        pad_rumble_add_ramp(0x28, 0xC8, 0xFA, 5);
+    } else {
+        ((GameOverInitGameState *)g_game_state)->event_flags &= ~0x08000000;
+    }
+    ((GameOverInitWork *)g_gameover_work)->state_idx += 2;
+}
+
+void gameover_state_delay(void) {
+    if (--((GameOverDelayWork *)g_gameover_work)->kill_delay < 0) {
+        ((GameOverDelayWork *)g_gameover_work)->state_idx++;
+    }
+}
+
+void gameover_state_fade_and_setup(void) {
+    u32 i;
+
+    if (((GameOverFadeWork *)g_gameover_work)->fade_alpha < 0x7FFFU) {
+        ((GameOverFadeWork *)g_gameover_work)->fade_vel += ((GameOverFadeWork *)g_gameover_work)->fade_accel;
+        if (((GameOverFadeGameState *)g_game_state)->game_flags & 0x100) {
+            ((GameOverFadeWork *)g_gameover_work)->fade_accel += 0x18;
+        } else {
+            ((GameOverFadeWork *)g_gameover_work)->fade_accel += 2;
+        }
+        if (++((GameOverFadeWork *)g_gameover_work)->blink_cnt < 3U) {
+            ((GameOverFadeGameState *)g_game_state)->scenario_flags |= 0xFF000000U;
+        } else {
+            ((GameOverFadeWork *)g_gameover_work)->blink_cnt = 0;
+            ((GameOverFadeGameState *)g_game_state)->scenario_flags ^= 0xFC000000U;
+            sndmgr_exec_bgm_cmd(0x02000000U);
+            sndmgr_exec_bgm_cmd(0x12000000U);
+            sndmgr_exec_bgm_cmd(0x22000000U);
+        }
+        ((GameOverFadeWork *)g_gameover_work)->fade_alpha += ((GameOverFadeWork *)g_gameover_work)->fade_vel;
+        if (((GameOverFadeWork *)g_gameover_work)->fade_alpha >= 0x7FFFU) {
+            ((GameOverFadeWork *)g_gameover_work)->fade_alpha = 0x7FFF;
+            if (((GameOverFadeGameState *)g_game_state)->game_flags & 4) {
+                if (((GameOverFadeGameState *)g_game_state)->event_flags & 0x20) {
+                    pad_rumble_add_large(1, 0xFA, 0);
+                    ((GameOverFadeWork *)g_gameover_work)->fade_vel = 1;
+                    ((GameOverFadeWork *)g_gameover_work)->fade_accel = 0;
+                    ((GameOverFadeWork *)g_gameover_work)->fade_alpha = 0x7FFE;
+                } else {
+                    pad_rumble_add_ramp(0x3C, 0xFA, 0x78, 0);
+                }
+            }
+        }
+        fade_start_channel(0x100, 0, 7, 3);
+        fade_set_channel_rect(0, ((GameOverFadeWork *)g_gameover_work)->fade_alpha, 0xFFFF, 0);
+        return;
+    }
+
+    ((GameOverFadeWork *)g_gameover_work)->blink_cnt = 0;
+    gameover_load_banner_texture();
+    ((GameOverFadeGameState *)g_game_state)->game_flags |= 0x100000;
+    fade_set_bg_clear_mode(4, 0);
+    main_request_bg_layout_reset();
+    task_sleep(1);
+    if ((((GameOverFadeGameState *)g_game_state)->game_flags & 4) || (((((GameOverFadeGameState *)g_game_state)->fx_env_flags & 0xC) >> 3) == 0)) {
+        esp_kill_all();
+    } else {
+        esp_kill_non_persistent();
+    }
+    ((GameOverFadeGameState *)g_game_state)->player_be_flg |= 8;
+    {
+        u8 cnt = ((GameOverFadeGameState *)g_game_state)->room_hdr->model_count;
+        for (i = 0; i < cnt; i++) {
+            ((GameOverFadeGameState *)g_game_state)->room_models[i].be_flg |= 0x80000;
+        }
+    }
+    if (((GameOverFadeGameState *)g_game_state)->killer_raw[8] == 0x23) {
+        if (((GameOverFadeGameState *)g_game_state)->room_models[1].rot_mtx_ptr != &k_gte_identity_mtx) {
+            ((GameOverFadeGameState *)g_game_state)->room_models[1].be_flg &= ~0x80000;
+        }
+    }
+    if (((GameOverFadeGameState *)g_game_state)->game_flags & 0x100) {
+        gameover_setup_kill_camera();
+    } else {
+        gameover_setup_default_camera();
+    }
+    task_sleep(1);
+    ((GameOverFadeWork *)g_gameover_work)->fade_vel = 0;
+    ((GameOverFadeWork *)g_gameover_work)->state_idx += (((GameOverFadeGameState *)g_game_state)->game_flags & 0x100) ? 1 : 2;
+    ((GameOverFadeGameState *)g_game_state)->scenario_flags &= 0x03FFFFFF;
+    if (!(((GameOverFadeWork *)g_gameover_work)->blink_cnt & 1)) {
+        ((GameOverFadeGameState *)g_game_state)->scenario_flags |= 0x40000000U;
+    } else {
+        ((GameOverFadeGameState *)g_game_state)->scenario_flags |= 0x80000000U;
+    }
+    fade_start_channel(0x100, -0xBBC, 7, 3);
+}
+
+void gameover_setup_kill_camera(void) {
+    s8 idx = 0xE;
+    u8 c;
+    GameOverCamCut *cd;
+    GameOverMatrixTrans *m;
+
+    ((GameOverKillCamWork *)g_gameover_work)->timer = 0;
+    ((GameOverKillCamWork *)g_gameover_work)->orbit_ang_step = 0;
+    c = ((GameOverKillCamGameState *)g_game_state)->killer_actor->actor_id;
+    if (c == 0x34 && !(((GameOverKillCamGameState *)g_game_state)->killer_actor->status_flags & 1)) {
+        c = 0x33;
+    }
+    if (c == 0x39) {
+        c = 0x2E;
+    }
+    while (k_gameover_killer_em_ids[idx] != c && idx > 0) {
+        idx--;
+    }
+    cd = &k_gameover_kill_cam_cuts[idx];
+    ((GameOverKillCamWork *)g_gameover_work)->cam_cut = cd;
+    ((GameOverKillCamWork *)g_gameover_work)->orbit_radius = cd->init_radius;
+    ((GameOverKillCamWork *)g_gameover_work)->orbit_rad_step = cd->rad_step;
+    ((GameOverKillCamWork *)g_gameover_work)->orbit_angle = ((GameOverKillCamGameState *)g_game_state)->pl_rot_y & 0xFFF;
+    if (actor_same_facing_hemi(&g_player_actor, ((GameOverKillCamGameState *)g_game_state)->killer_actor)) {
+        ((GameOverKillCamWork *)g_gameover_work)->orbit_angle += cd->front_ang_ofs;
+        ((GameOverKillCamWork *)g_gameover_work)->orbit_ang_step = cd->front_ang_step;
+    } else {
+        ((GameOverKillCamWork *)g_gameover_work)->orbit_angle += cd->back_ang_ofs;
+        ((GameOverKillCamWork *)g_gameover_work)->orbit_ang_step = cd->back_ang_step;
+    }
+    switch (cd->target_type) {
+    case GAMEOVER_CAM_TARGET_PLAYER:
+        if (!(((GameOverKillCamWork *)g_gameover_work)->partner_flag & 1)) {
+            m = &((GameOverKillCamGameState *)g_game_state)->pl_parts[cd->target_part_idx].mat;
+        } else {
+            m = &((GameOverKillCamGameState *)g_game_state)->partner_actor->parts[cd->target_part_idx].mat;
+        }
+        break;
+    case GAMEOVER_CAM_TARGET_KILLER:
+        m = &((GameOverKillCamGameState *)g_game_state)->killer_actor->parts[cd->target_part_idx].mat;
+        break;
+    }
+    {
+        GameOverCamWork *cam = &((GameOverKillCamWork *)g_gameover_work)->cam;
+        cam->eye_y = m->ty + cd->eye_y_ofs;
+        ((GameOverKillCamWork *)g_gameover_work)->cam_y_speed = cd->y_speed;
+        ((GameOverKillCamWork *)g_gameover_work)->cam_y_accel = 0;
+        cam->at_x = m->tx;
+        cam->at_z = m->tz;
+        cam->at_y = m->ty - 0x12C;
+    }
+    gameover_reset_camera_cuts();
+    gameover_cull_distant_enemies();
+    gameover_setup_death_lights();
+    gameover_update_orbit_camera();
+}
+
+void gameover_setup_default_camera(void) {
+    GameOverMatrixTrans *mat;
+    s32 *temp_a0;
+    s32 rot;
+
+    ((GameOverDefaultCamWork *)g_gameover_work)->orbit_radius = 0xBB8;
+    ((GameOverDefaultCamWork *)g_gameover_work)->timer = 0;
+    ((GameOverDefaultCamWork *)g_gameover_work)->orbit_rad_step = 0;
+    ((GameOverDefaultCamWork *)g_gameover_work)->cam_y_speed = 8;
+    ((GameOverDefaultCamWork *)g_gameover_work)->cam_y_accel = 1;
+    ((GameOverDefaultCamWork *)g_gameover_work)->orbit_ang_step = 0x10;
+    rot = ((GameOverDefaultCamGameState *)g_game_state)->pl_rot_y;
+    mat = (GameOverMatrixTrans *)(((GameOverDefaultCamGameState *)g_game_state)->pl_parts_raw + 0x38);
+    ((GameOverDefaultCamWork *)g_gameover_work)->cam_cut = k_gameover_kill_cam_cuts;
+    ((GameOverDefaultCamWork *)g_gameover_work)->orbit_angle = (u16)rot;
+    temp_a0 = &((GameOverDefaultCamWork *)g_gameover_work)->cam_hdr;
+    temp_a0[2] = mat->ty - 0x3E8;
+    temp_a0[4] = mat->tx;
+    temp_a0[6] = mat->tz;
+    temp_a0[5] = mat->ty - 0x12C;
+    gameover_reset_camera_cuts();
+    gameover_cull_distant_enemies();
+    gameover_setup_death_lights();
+    gameover_update_orbit_camera();
+}
+
+void gameover_cull_distant_enemies(void) {
+    GameOverCullActor **p;
+    GameOverCullActor *w;
+
+    if ((((GameOverCullGameState *)g_game_state)->s18000.game_flags & 4) || (((u32)(((GameOverCullGameState *)g_game_state)->s20000.fx_env_flags & 0xC) >> 3) == 0) || g_gameover_killer_id == 0xF) {
+        for (p = g_player_pos.enemies; p != ((GameOverCullGameState *)g_game_state)->s18000.enemy_list_end; p++) {
+            w = *p;
+            if (w->be_flg & 1) {
+                w->be_flg |= 0x80000;
+            }
+        }
+        ((GameOverCullGameState *)g_game_state)->s18000.player_be_flg |= 0x80000;
+    } else {
+        for (p = g_player_pos.enemies; p != ((GameOverCullGameState *)g_game_state)->s18000.enemy_list_end; p++) {
+            w = *p;
+            if (w->be_flg & 1) {
+                if (w->status_flags & 0xC400) {
+                    w->be_flg |= 0x80000;
+                } else if (!(((GameOverCullWork *)g_gameover_work)->partner_flag & 1)) {
+                    s32 dx = g_player_pos.pos_x - w->pos_x;
+                    s32 dz = g_player_pos.pos_z - w->pos_z;
+                    if (gte_sqrt_u32(dx * dx + dz * dz) >= 0x1C21) {
+                        if (w->actor_id != 0x29) {
+                            w->be_flg |= 0x80000;
+                        }
+                    } else {
+                        w->be_flg |= 8;
+                    }
+                } else {
+                    s32 dx = ((GameOverCullGameState *)g_game_state)->s18000.partner_actor->pos_x - w->pos_x;
+                    s32 dz = ((GameOverCullGameState *)g_game_state)->s18000.partner_actor->pos_z - w->pos_z;
+                    if (gte_sqrt_u32(dx * dx + dz * dz) >= 0x1C21) {
+                        if (w->actor_id != 0x29) {
+                            w->be_flg |= 0x80000;
+                        }
+                    } else {
+                        w->be_flg |= 8;
+                    }
+                }
+            }
+        }
+        if (!(((GameOverCullWork *)g_gameover_work)->partner_flag & 1)) {
+            *((GameOverCullGameState *)g_game_state)->s18000.killer_be_flg_ptr &= ~0x80000;
+            *((GameOverCullGameState *)g_game_state)->s18000.killer_be_flg_ptr |= 8;
+        } else {
+            *((GameOverCullGameState *)g_game_state)->s18000.partner_actor->attacker_be_flg_ptr &= ~0x80000;
+            *((GameOverCullGameState *)g_game_state)->s18000.partner_actor->attacker_be_flg_ptr |= 8;
+            ((GameOverCullGameState *)g_game_state)->s18000.player_be_flg |= 0x80000;
+            ((GameOverCullGameState *)g_game_state)->s18000.partner_actor->be_flg &= ~0x80000;
+        }
+    }
+}
+
+void gameover_setup_death_lights(void) {
+    GameOverCamOrigin *d = &g_gameover_cam_origin;
+    GameOverDeathLight *p;
+    GameOverPartTransLo *m;
+
+    p = &((GameOverLightGameState *)g_game_state)->light_tbl->lights[((GameOverLightGameState *)g_game_state)->light_slot_idx];
+    m = &((GameOverLightGameState *)g_game_state)->pl_part->mat;
+    p->light2_x = d->origin_x + 500;
+    p->light2_y = d->origin_y + 3000;
+    p->light2_z = d->origin_z + 500;
+    p->light2_r = 132;
+    p->light2_g = 132;
+    p->light2_b = 132;
+    p->light2_range = 8000;
+    p->light0_x = m->tx_lo;
+    p->light0_y = m->ty_lo - 300;
+    p->light0_z = m->tz_lo;
+    p->light0_r = 120;
+    p->light0_g = 120;
+    p->light0_b = 120;
+    p->light0_range = 4000;
+    p->light_type = 0;
+    p->light1_r = 0;
+    p->light1_g = 0;
+    p->light1_b = 0;
+}
+
+void gameover_reset_camera_cuts(void) {
+    GameOverCutTable *p;
+    s16 i;
+
+    p = &k_gameover_default_cam_cut;
+    for (i = 0; i < 4; i++) {
+        p->arr[i].a = 0;
+        p->arr[i].b = 0;
+    }
+    ((GameOverCutGameState *)g_game_state)->ptr = p;
+}
+
+void gameover_state_camera_pan(void) {
+    if (((GameOverPanWork *)g_gameover_work)->sfx_loaded == 0) {
+        gameover_load_death_sfx(0xC68);
+        ((GameOverPanWork *)g_gameover_work)->sfx_loaded = 1;
+    }
+    gameover_update_orbit_camera();
+    ((GameOverPanWork *)g_gameover_work)->timer++;
+    if (((GameOverPanWork *)g_gameover_work)->timer > ((GameOverPanWork *)g_gameover_work)->cam_cut->pan_duration) {
+        ((GameOverPanWork *)g_gameover_work)->orbit_rad_step = 0;
+        ((GameOverPanWork *)g_gameover_work)->orbit_ang_step = 0;
+        ((GameOverPanWork *)g_gameover_work)->cam_y_speed = 0;
+        ((GameOverPanWork *)g_gameover_work)->timer = 0;
+        ((GameOverPanWork *)g_gameover_work)->state_idx++;
+    }
+}
+
+void gameover_state_blood_banner(void) {
+    GameOverBannerLight *s0 = &((GameOverBannerGameState *)g_game_state)->light_bank->lights[((GameOverBannerGameState *)g_game_state)->light_slot_idx];
+
+    if (((GameOverBannerGameState *)g_game_state)->game_flags & 0x100) {
+        u16 t = ((GameOverBannerWork *)g_gameover_work)->timer;
+        if ((u32)(t - 6) < 4U) {
+            s0->light2_r = 255;
+            s0->light2_g = 0;
+            s0->light2_b = 0;
+            s0->light2_range = 20000;
+        } else if ((u16)(t - 10) < 11U) {
+            s0->light2_r -= 12;
+            s0->light2_g += 13;
+            s0->light2_b += 13;
+            s0->light2_range -= 1200;
+        }
+    }
+    if (((GameOverBannerWork *)g_gameover_work)->timer == 0) {
+        if ((((GameOverBannerGameState *)g_game_state)->game_flags & 0x100) && ((GameOverBannerWork *)g_gameover_work)->sfx_loaded == 0) {
+            gameover_load_death_sfx(3176);
+            ((GameOverBannerWork *)g_gameover_work)->sfx_loaded = 1;
+        }
+        gameover_init_blood_mesh();
+    }
+    g_gameover_saved_video_mode = gfx_get_video_mode_idx();
+    main_queue_video_mode(0);
+    gameover_render_blood_overlay();
+    gameover_update_orbit_camera();
+    if (++((GameOverBannerWork *)g_gameover_work)->timer == 170) {
+        ((GameOverBannerWork *)g_gameover_work)->cam_y_speed = 10;
+        ((GameOverBannerWork *)g_gameover_work)->cam_y_accel = 2;
+        ((GameOverBannerWork *)g_gameover_work)->orbit_ang_step = 16;
+        ((GameOverBannerWork *)g_gameover_work)->timer = 0;
+        ((GameOverBannerWork *)g_gameover_work)->state_idx++;
+    }
+    ((GameOverBloodMeshFlagView *)g_gameover_blood_mesh_ptr)->mesh_ready_flag = 1;
+    s0->light0_r = 60;
+    s0->light0_g = 60;
+    s0->light0_b = 60;
+}
+
+void gameover_state_fade_out(void) {
+    GameOverFadeLight *p;
+    GameOverLightBank *q;
+    s32 idx;
+    u32 var_a1;
+    u32 off = 0x18000;
+    idx = ((GameOverFadeOutGameState *)g_game_state)->light_slot_idx;
+    q = (GameOverLightBank *)((GameOverRoomHdrOfs *)((u8 *)g_game_state + off))->room_hdr;
+    p = &q->lights[idx];
+    gameover_render_blood_overlay();
+    gameover_update_orbit_camera();
+    if (++((GameOverFadeOutWork *)g_gameover_work)->timer == 0x6E) {
+        fade_start_channel(0x200, 0x200, 7, 3);
+    }
+    if (((GameOverFadeOutWork *)g_gameover_work)->timer >= 0xA3) {
+        ((GameOverFadeOutWork *)g_gameover_work)->state_idx += 1;
+    }
+    var_a1 = p->intensity;
+    p->r -= (p->r != 0);
+    p->g -= (p->g != 0);
+    p->b -= (p->b != 0);
+    if (var_a1 >= 0x65U) {
+        var_a1 -= 0x64;
+    }
+    p->intensity = var_a1;
+    if (((u32)p << 1) & 1U) {
+        u32 d0 = p->header[0], d1 = p->header[1], d2 = p->header[2];
+        off = p->header[3];
+        p->header[0] = d0 + d1 + d2 + off;
+    }
+}
+
+void gameover_state_exit(void) {
+    g_gameover_state_idx = 0;
+    ((GameOverExitGameState *)g_game_state)->game_flags &= ~0x100;
+    ((GameOverExitGameState *)g_game_state)->game_flags &= ~0x00100000;
+    ((GameOverExitGameState *)g_game_state)->game_flags &= ~0x40000000;
+    main_queue_video_mode(g_gameover_saved_video_mode);
+    bgm_ctrl_stop_all_and_unload();
+    task_exit();
+}
+
+void gameover_update_orbit_camera(void) {
+    GameOverOrbitWork *w = (GameOverOrbitWork *)g_gameover_work;
+    GameOverOrbitCamCut *cd = w->cam_cut;
+    GameOverCamWork *cam = &w->cam;
+    GameOverMatrixTrans *m;
+    s32 y;
+
+    w->orbit_radius -= w->orbit_rad_step;
+    switch (cd->target_type) {
+    case GAMEOVER_CAM_TARGET_PLAYER:
+        if (!(w->partner_flag & 1)) {
+            m = &((GameOverOrbitGameState *)g_game_state)->pl_parts[cd->target_part_idx].mat;
+        } else {
+            m = &((GameOverOrbitGameState *)g_game_state)->partner_actor->parts[cd->target_part_idx].mat;
+        }
+        break;
+    case GAMEOVER_CAM_TARGET_KILLER:
+        m = &((GameOverOrbitGameState *)g_game_state)->killer_actor->parts[cd->target_part_idx].mat;
+        break;
+    }
+    cam->eye_y -= w->cam_y_speed;
+    w->cam_y_speed += w->cam_y_accel;
+    cam->eye_x = m->tx + ((w->orbit_radius * gte_rcos(w->orbit_angle)) >> 12);
+    cam->eye_z = m->tz - ((w->orbit_radius * gte_rsin(w->orbit_angle)) >> 12);
+    w->orbit_angle = (w->orbit_angle - w->orbit_ang_step) & 0xFFF;
+    cam->at_x += (m->tx - cam->at_x) / 30;
+    cam->at_z += (m->tz - cam->at_z) / 30;
+    y = cam->at_y + 0x12C;
+    cam->at_y += (m->ty - y) / 5;
+    camutil_set_lookat_matrix(&cam->eye_x, &cam->at_x);
+    gfx_cam_set_projection(0xD0);
+    gte_set_rot_matrix(&g_cam_view_mtx);
+    gte_set_trans_matrix(&g_cam_view_mtx);
+}
+
+void gameover_init_blood_mesh(void) {
+    g_vram_tex_page_id = 0x1F15;
+    g_gameover_blood_mesh_ptr = g_arena_asset_work_buf + 0x47A60;
+    ((GameOverBloodMeshHdr *)g_gameover_blood_mesh_ptr)->phase = 0;
+    ((GameOverBloodMeshHdr *)g_gameover_blood_mesh_ptr)->splatter_frame = 0;
+    gameover_build_banner_grid();
+    gameover_build_splatter_grids();
+}
+
+void gameover_render_blood_overlay(void) {
+    Gfx *g;
+
+    g_gameover_gfx_cursor = g_gfx_bg_zbuf_scratch_addr;
+    camutil_set_lookat_matrix(&k_gameover_blood_lookat_vecs[0], &k_gameover_blood_lookat_vecs[3]);
+    gfx_cam_set_projection(0xD0);
+    gte_set_rot_matrix(&g_cam_view_mtx);
+    gte_set_trans_matrix(&g_cam_view_mtx);
+    if (((GameOverOverlayGameState *)g_game_state)->game_flags & 0x100) {
+        gameover_draw_blood_splatters();
+    }
+    k_gameover_blood_phase_tbl[*(u16 *)g_gameover_blood_mesh_ptr]();
+    g = g_gameover_gfx_cursor++;
+    g->hi = 0xDF000000;
+    g->lo = 0;
+    g = ((GameOverOverlayGameState *)g_game_state)->dl_cursor++;
+    g->hi = 0xDE000000;
+    g->lo = (u32)g_gfx_bg_zbuf_scratch_addr;
+}
+
+void gameover_build_banner_grid(void) {
+    s16 j, i, k;
+    u16 u, v;
+    u16 w, h;
+    GameOverBloodQuad *p;
+    s16 dx, dy;
+
+    for (i = 0; i < 2; i++) {
+        v = 0;
+        p = ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->elems[i];
+        for (j = 0; j < 17; j++) {
+            u = 0;
+            k = 0;
+            while (k < 17) {
+                if (i != 0) {
+                    s16 z;
+                    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->sv[k][j].x = k * 30;
+                    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->sv[k][j].z = j * 11;
+                    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->sv[k][j].z += gte_rcos(k << 12) >> 9;
+                    z = ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->sv[k][j].z;
+                    dx = 240 - k * 30;
+                    dy = 88 - z;
+                    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->sv[k][j].y = 530;
+                    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->dist[k][j] = gte_sqrt_u32(dx * dx + dy * dy);
+                }
+                if (j != 16 && k != 16) {
+                    p->blend_mode = 0xB5;
+                    p->clut = 0;
+                    p->tex_info = g_gameover_banner_tex_info;
+                    p->color_code = 0x20202002;
+                    if (k == 15) {
+                        w = 15;
+                    } else {
+                        w = 16;
+                    }
+                    if (j == 15) {
+                        h = 3;
+                    } else {
+                        h = 4;
+                    }
+                    prim_set_uv4_gt4(p, u, v, (u16)(w + u), v, u, (u16)(h + v), (u16)(w + u), (u16)(h + v));
+                    p++;
+                    u += 16;
+                }
+                k++;
+            }
+            v += 4;
+        }
+    }
+    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->frame_cnt = 0;
+    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->mesh_ready_flag = 0;
+    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->drop_speed = 0xF;
+    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->drop_tick = 1;
+    ((GameOverBannerGridBuf *)g_gameover_blood_mesh_ptr)->appear_delay = (((GameOverBannerGridGameState *)g_game_state)->game_flags & 0x100) ? 0x34 : 0x16;
+}
+
+void gameover_build_splatter_grids(void) {
+    s16 i, j, k, l;
+    u16 u, v;
+    u16 w, h;
+    GameOverBloodQuad *p;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 2; j++) {
+            v = 0x40;
+            p = ((GameOverSplatterGridBuf *)g_gameover_blood_mesh_ptr)->elems[i][j];
+            for (k = 0; k < 16; k++) {
+                u = 0;
+                for (l = 0; l < 8; l++) {
+                    p->blend_mode = 0x95;
+                    p->tex_info = g_gameover_banner_tex_info;
+                    p->clut = 0;
+                    p->color_code = 2;
+                    if (l == 7) {
+                        w = 0x1F;
+                    } else {
+                        w = 0x20;
+                    }
+                    if (k == 15) {
+                        h = 7;
+                    } else {
+                        h = 8;
+                    }
+                    prim_set_uv4_gt4(p, u, v, (u16)(w + u), v, u, (u16)(h + v), (u16)(w + u), (u16)(h + v));
+                    p++;
+                    u += 0x20;
+                }
+                v += 8;
+            }
+        }
+    }
+}
+
+void gameover_blood_phase_appear(void) {
+    GameOverAppearVec v0, v1, v2, v3;
+    s16 i, j;
+    GameOverAppearQuad *p;
+    s16 t, c;
+
+    prim_reset_rdp_cache();
+    ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->frame_cnt++;
+    if (((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->frame_cnt >= ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->appear_delay) {
+        for (i = 0; i < 17; i++) {
+            j = 0;
+            while (j < 17) {
+                if (((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_speed != 0) {
+                    ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv[j][i].vy += ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_speed;
+                }
+                j++;
+            }
+        }
+        if (--((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_tick == 0) {
+            switch (((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_speed) {
+            case GAMEOVER_DROP_SPEED_FAST:
+                ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_tick = 3;
+                break;
+            case GAMEOVER_DROP_SPEED_MED:
+                ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_tick = 5;
+                break;
+            case GAMEOVER_DROP_SPEED_SLOW:
+                ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_tick = 8;
+                break;
+            default:
+                ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_tick = 1;
+                break;
+            }
+            ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_speed -= (((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->drop_speed != 0);
+        }
+        p = ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->elems[0];
+        for (i = 0; i < 16; i++) {
+            for (j = 0; j < 16; j++) {
+                v0 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i];
+                v1 = (&(*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i])[17];
+                v2 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i + 1];
+                v3 = (*(((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->sv + j + 1))[i + 1];
+                gte_rot_trans_pers3(&v0, &v1, &v2);
+                t = ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->frame_cnt - ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->appear_delay;
+                gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+                gte_rot_trans_pers(&v3);
+                gte_read_sxy_packed(p->xy3);
+                v0.vz += (t * i) >> 1;
+                v1.vz += (t * i) >> 1;
+                v2.vz += (t * (i + 1)) >> 1;
+                v3.vz += (t * (i + 1)) >> 1;
+                c = (255 - ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->dist[j][i]) / 28;
+                c += p->alpha;
+                if (c >= 251) {
+                    c = 250;
+                }
+                p->alpha = c;
+                g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
+                p++;
+            }
+        }
+        if (((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->frame_cnt > ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->appear_delay + 0x30) {
+            ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->frame_cnt = 0;
+            ((GameOverAppearBuf *)g_gameover_blood_mesh_ptr)->phase++;
+        }
+    }
+}
+
+void gameover_blood_phase_drip(void) {
+    SVECTOR v0, v1, v2, v3;
+    GameOverDripQuad *poly;
+    s16 i, j, k;
+
+    prim_reset_rdp_cache();
+    poly = ((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->polys;
+
+    for (i = 0; i < 17; i++) {
+        j = 0;
+        while (j < 17) {
+            if (i == 15 && (j & 1)) {
+                ((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][i].vz += actor_rand_u8() & 1;
+            }
+            if (i == 12 && !(j & 1)) {
+                if (((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->frame_cnt & 1) {
+                    for (k = i; k < 17; k++) {
+                        ((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][k].vz += actor_rand_u8() & 1;
+                    }
+                }
+            }
+            j++;
+        }
+    }
+
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 16; j++) {
+            v0 = (&((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][i])[0];
+            v1 = (&((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][i])[17];
+            v2 = (&((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][1])[i];
+            v3 = (&((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->grid[j][18])[i];
+            gte_rot_trans_pers3(&v0, &v1, &v2);
+            gte_read_sxy3_packed(poly->xy0, poly->xy1, poly->xy2);
+            gte_rot_trans_pers(&v3);
+            gte_read_sxy_packed(poly->xy3);
+            g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, poly++);
+        }
+    }
+
+    if (++((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->frame_cnt > 60) {
+        ((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->frame_cnt = 0;
+        ((GameOverDripBuf *)g_gameover_blood_mesh_ptr)->phase++;
+    }
+}
+
+void gameover_blood_phase_ripple(void) {
+    GameOverRippleVec sp10;
+    GameOverRippleVec sp18;
+    GameOverRippleVec sp20;
+    GameOverRippleVec sp28;
+    s16 x, y;
+    GameOverRippleQuad *p;
+    s32 c;
+    u8 out_c;
+
+    prim_reset_rdp_cache();
+    for (x = 0; x < 17; x++) {
+        for (y = 0; y < 17; y++) {
+            s16 h;
+            s32 s;
+            s32 den;
+            ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][x].vy = 0;
+            h = ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->heights[y][x];
+            s = gte_rsin((h << 6) - (((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt << 7)) >> 6;
+            den = (h * 20) / 255 + 80;
+            s = s * ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt;
+            s = (s / den) + 0x29F;
+            ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][x].vy += s;
+        }
+    }
+    p = ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->polys;
+    for (x = 0; x < 16; x++) {
+        for (y = 0; y < 16; y++) {
+            s32 v;
+            sp10 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][x])[0];
+            sp18 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][x])[17];
+            sp20 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][1])[x];
+            sp28 = (&((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->verts[y][18])[x];
+            gte_rot_trans_pers3(&sp10, &sp18, &sp20);
+            gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+            gte_rot_trans_pers(&sp28);
+            gte_read_sxy_packed(p->xy3);
+            c = p->alpha;
+            v = c - ((255 - ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->heights[y][x]) >> 5);
+            if (v < 40) { out_c = 40; } else { out_c = v; }
+            p->alpha = out_c;
+            g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
+            p++;
+        }
+    }
+    if (((u32)p << 1) & 1U) {
+        u8 *raw = (u8 *)p;
+        if (raw[0] & 1) {
+            s32 t1 = raw[0];
+            s32 t2 = raw[1];
+            out_c = raw[2];
+            raw[4] = (u8)((t1 ^ t2) + out_c);
+        } else {
+            c = raw[1];
+            raw[5] = (u8)c;
+        }
+    }
+    ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt++;
+    if (((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt > 200) {
+        ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->frame_cnt = 0;
+        ((GameOverRippleBuf *)g_gameover_blood_mesh_ptr)->phase++;
+    }
+}
+
+void gameover_blood_phase_hold(void) {
+    u16 temp_v0;
+    GameOverBloodMeshHdr *temp_v1;
+
+    temp_v1 = (GameOverBloodMeshHdr *)g_gameover_blood_mesh_ptr;
+    temp_v0 = temp_v1->frame_cnt + 1;
+    temp_v1->frame_cnt = temp_v0;
+    if ((s16) temp_v0 >= 0xB5) {
+        temp_v1->frame_cnt = 0U;
+        temp_v1->phase = 0;
+    }
+}
+
+void gameover_draw_blood_splatters(void) {
+    GameOverSplatterVec v0, v1, v2, v3;
+    s16 rem;
+    s16 j, i, k;
+    s16 y;
+    GameOverSplatterQuad *p;
+
+    prim_reset_rdp_cache();
+    rem = 100 - ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame;
+    if (rem == 100) {
+        sndmgr_queue_sfx_3d(0x01000000, 0);
+    }
+    if (rem >= 0) {
+        for (k = 0; k < 3; k++) {
+            p = ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->elems2[k];
+            for (i = 0; i < 16; i++) {
+                for (j = 0; j < 16; j += 2) {
+                    v0 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i];
+                    v1 = (&(*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i])[34];
+                    v2 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j))[i + 1];
+                    v3 = (*(((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->sv + j + 2))[i + 1];
+
+                    switch (k) {
+                    case GAMEOVER_SPLATTER_WAVE_0:
+                        if (((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame < 5) {
+                            p->alpha = ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame * 40;
+                            y = ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame * ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame * 14 + 360;
+                        } else {
+                            p->alpha = 200;
+                            y = 600;
+                        }
+                        v0.vx += 90;
+                        v1.vx += 90;
+                        v2.vx += 90;
+                        v3.vx += 90;
+                        break;
+                    case GAMEOVER_SPLATTER_WAVE_1:
+                        {
+                            s16 t = ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame - 4;
+                            if (t >= 0) {
+                                if (t < 5) {
+                                    p->alpha = t * 40;
+                                    y = t * t * 14 + 200;
+                                } else {
+                                    p->alpha = 200;
+                                    y = 440;
+                                }
+                                v0.vx += 260;
+                                v1.vx += 260;
+                                v2.vx += 260;
+                                v3.vx += 260;
+                                v0.vz -= 112;
+                                v1.vz -= 112;
+                                v2.vz -= 112;
+                                v3.vz -= 112;
+                            }
+                        }
+                        break;
+                    case GAMEOVER_SPLATTER_WAVE_2:
+                        {
+                            s16 t = ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame - 9;
+                            if (t >= 0) {
+                                if (t < 3) {
+                                    p->alpha = t * 40;
+                                    y = t * t * 10 + 160;
+                                } else {
+                                    p->alpha = 200;
+                                    y = 320;
+                                }
+                                v0.vx -= 270;
+                                v1.vx -= 270;
+                                v2.vx -= 270;
+                                v3.vx -= 270;
+                                v0.vz -= 84;
+                                v1.vz -= 84;
+                                v2.vz -= 84;
+                                v3.vz -= 84;
+                            }
+                        }
+                        break;
+                    }
+
+                    if (p->alpha != 0) {
+                        v0.vy = y;
+                        v1.vy = y;
+                        v2.vy = y;
+                        v3.vy = y;
+                        v0.vz *= 2;
+                        v1.vz *= 2;
+                        v2.vz *= 2;
+                        v3.vz *= 2;
+                        if (((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame >= 21) {
+                            s32 s = 0x1000 + gte_rcos((k << 16) + (j << 6)) + gte_rcos((k * 7 + j) << 8);
+                            s /= 320;
+                            s *= (((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame - 20);
+                            switch ((j >> 1) & 3) {
+                            case GAMEOVER_DRIP_COL_EDGE_L:
+                            case GAMEOVER_DRIP_COL_EDGE_R:
+                                {
+                                    s32 a = ((s * (i + 1)) / 40) >> 4;
+                                    s32 b = ((s * (i + 2)) / 40) >> 4;
+                                    v0.vz += a;
+                                    v1.vz += a;
+                                    v2.vz += b;
+                                    v3.vz += b;
+                                }
+                                break;
+                            case GAMEOVER_DRIP_COL_INNER_L:
+                                {
+                                    s32 a = (s * (i + 1)) / 40;
+                                    s32 b = (s * (i + 2)) / 40;
+                                    v0.vz += a >> 4;
+                                    v1.vz += a >> 3;
+                                    v2.vz += b >> 4;
+                                    v3.vz += b >> 3;
+                                }
+                                break;
+                            case GAMEOVER_DRIP_COL_INNER_R:
+                                {
+                                    s32 a = (s * (i + 1)) / 40;
+                                    s32 b = (s * (i + 2)) / 40;
+                                    v0.vz += a >> 3;
+                                    v1.vz += a >> 4;
+                                    v2.vz += b >> 3;
+                                    v3.vz += b >> 4;
+                                }
+                                break;
+                            }
+                            if (i == 15) {
+                                v2.vz += s >> 4;
+                                v3.vz += s >> 4;
+                            }
+                        }
+                        gte_rot_trans_pers3(&v0, &v1, &v2);
+                        gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+                        gte_rot_trans_pers(&v3);
+                        if (rem < 41) {
+                            p->alpha = rem * 6;
+                            if (rem < 20) {
+                                ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->mesh_ready_flag = 1;
+                                p->blend_mode = 0xB5;
+                                p->alpha = rem * 3;
+                            }
+                        }
+                        gte_read_sxy_packed(p->xy3);
+                        g_gameover_gfx_cursor = prim_draw_poly_gt4_quad(g_gameover_gfx_cursor, p);
+                    }
+                    p++;
+                }
+            }
+        }
+        ((GameOverSplatterBuf *)g_gameover_blood_mesh_ptr)->splatter_frame++;
+    }
+}
+
+void gameover_load_banner_texture(void) {
+    s32 temp_a0;
+
+    if (!(((GameOverTexGameState *)g_game_state)->game_flags & 0x100) && (((GameOverTexGameState *)g_game_state)->event_flags & 0x10000000) && (((GameOverTexGameState *)g_game_state)->partner_raw[4] == 3)) {
+        g_gameover_banner_tex_loaded = 1;
+    }
+    prim_load_rom_tex(g_arena_asset_work_buf + 0x3B800, g_gameover_banner_tex_info, 0x14CF, 0);
+    temp_a0 = g_gameover_banner_tex_info[6] + 0x200;
+    esp_swizzle_blood_clut(temp_a0, temp_a0, 0x100);
+    gameover_load_death_sfx(0xC68);
+}
+
+void gameover_load_death_sfx(s32 arg0) {
+    s32 id;
+
+    switch (((GameOverSfxGameState *)g_game_state)->player_char_id) {
+    case GAMEOVER_CHAR_CLAIRE:
+    case GAMEOVER_CHAR_CLAIRE_ALT1:
+    case GAMEOVER_CHAR_CLAIRE_ALT2:
+    case GAMEOVER_CHAR_CLAIRE_ALT3:
+    case GAMEOVER_CHAR_CLAIRE_ALT4:
+        se_bank_push_group(0x19D, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_claire;
+        id = 0x658;
+        break;
+    case GAMEOVER_CHAR_ADA:
+        se_bank_push_group(0x19E, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_ada;
+        id = 0x65B;
+        break;
+    case GAMEOVER_CHAR_SHERRY:
+        se_bank_push_group(0x19F, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_sherry;
+        id = 0x65C;
+        break;
+    case GAMEOVER_CHAR_HUNK:
+        se_bank_push_group(0x1A0, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_hunk;
+        id = 0x659;
+        break;
+    case GAMEOVER_CHAR_TOFU:
+        se_bank_push_group(0x1A1, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_tofu;
+        id = 0x65A;
+        break;
+    case GAMEOVER_CHAR_LEON:
+    default:
+        se_bank_push_group(0x19C, 8, 1);
+        g_snd_sfx_id_table_wpn_ptr = &k_gameover_death_sfx_leon;
+        id = 0x657;
+        break;
+    }
+    rom_archive_load_entry(id, g_arena_asset_work_buf + 0x3100, 1, &g_gameover_sfx_load_ctx);
+}

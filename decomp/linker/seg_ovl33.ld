@@ -4,14 +4,14 @@ INCLUDE linker/symbol_addrs.ld
 SECTIONS {
     . = 0x80161cf0;
     .ovl33.text 0x80161cf0 : {
-        build/matching/ovl33/em_g5_tentacle_ai.o(.ovl33.text)
-        build/matching/ovl33/em_g5_tentacle_attack.o(.ovl33.text)
+        build/matching/enemies/g5_tentacle/em_g5_tentacle_ai.o(.ovl33.text)
+        build/matching/enemies/g5_tentacle/em_g5_tentacle_attack.o(.ovl33.text)
         build/res/ovl33/ovl33_text_000.o(.ovl33.text)
     }
     .ovl33.data 0x80166f40 : {
-        build/matching/ovl33/em_g5_tentacle_ai.o(.rodata* .rdata*)
+        build/matching/enemies/g5_tentacle/em_g5_tentacle_ai.o(.rodata* .rdata*)
         build/res/ovl33/ovl33_data_000.o(.ovl33.data)
-        build/matching/ovl33/em_g5_tentacle_attack.o(.rodata* .rdata*)
+        build/matching/enemies/g5_tentacle/em_g5_tentacle_attack.o(.rodata* .rdata*)
         build/res/ovl33/ovl33_data_001.o(.ovl33.data)
     }
     /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.gnu.attributes) *(.pdr) *(.note*) *(.comment) *(.eh_frame) }

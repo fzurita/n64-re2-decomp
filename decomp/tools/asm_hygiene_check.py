@@ -51,7 +51,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROM_BUILD = os.path.dirname(HERE)
 BASELINE = os.path.join(HERE, "asm_hygiene_legacy_baseline.txt")
-DEFAULT_ROOTS = [os.path.join(ROM_BUILD, "src", "matching"), os.path.join(ROM_BUILD, "wip_nonmatching")]
+DEFAULT_ROOTS = [os.path.join(ROM_BUILD, "src")]
 
 ASM_KW = r"(?:__asm__|__asm|asm)"
 RE_ASM_STMT = re.compile(ASM_KW + r"\s*(?:volatile|__volatile__|goto)?\s*\(\s*((?:\"(?:[^\"\\]|\\.)*\"\s*)+)")
@@ -67,6 +67,8 @@ RE_INTRINSIC_FN = re.compile(
 INTRINSIC_FOR = {"sqrt": "sqrtf", "abs": "fabsf"}
 # K4-L (owner ruling 2026-12-10): upstream retail Nintendo libultra MMIO-status polling local
 K4L_ALLOWED_RELS = {
+    "src/libultra/io/leointerrupt.c",
+    "src/boot/libultra/leointerrupt.c",
     "src/matching/libultra/io/leointerrupt.c",
     "src/matching/boot/libultra/leointerrupt.c",
 }
@@ -74,6 +76,9 @@ RE_K4L_MMIO_LOCAL = re.compile(r"^\s*u32\s+pi_stat\s*;")
 # K1-L (owner ruling 2026-12-29): upstream FSF GCC libgcc2.c/longlong.h umul_ppmm (`multu %2,%3`)
 # compiled with authentic pre-Jul-11-1997 GCC 2.8.x + binutils-2.8.1 GAS into boot/libgcc.
 K1L_ALLOWED_RELS = {
+    "src/boot/libgcc/udivdi3.c",
+    "src/boot/libgcc/divdi3.c",
+    "src/boot/libgcc/umoddi3.c",
     "src/matching/boot/libgcc/udivdi3.c",
     "src/matching/boot/libgcc/divdi3.c",
     "src/matching/boot/libgcc/umoddi3.c",

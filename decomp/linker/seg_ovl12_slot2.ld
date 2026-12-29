@@ -4,7 +4,7 @@ INCLUDE linker/symbol_addrs_slot2.ld
 SECTIONS {
     . = 0x8016e880;
     .ovl12.text 0x8016e880 : {
-        build/matching/ovl12/em_cerberus.o(.ovl12.text)
+        build/matching/enemies/em_cerberus.o(.ovl12.text)
         build/res/ovl12_slot2/ovl12_text_000.o(.ovl12.text)
     }
     .ovl12.data 0x80173810 : {

@@ -40,948 +40,948 @@ verify: build/re2.z64
 	./verify_rom.sh build/re2.z64 "$(ROM)"
 
 hygiene:
-	$(PYTHON) tools/asm_hygiene_check.py --strict src/matching
+	$(PYTHON) tools/asm_hygiene_check.py --strict src
 
 clean:
 	rm -rf build
 
-build/matching/boot/app/boot_entry.o: src/matching/boot/app/boot_entry.c
+build/matching/boot/app/boot_entry.o: src/boot/app/boot_entry.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/app/rom_table.o: src/matching/boot/app/rom_table.c
+build/matching/boot/app/rom_table.o: src/boot/app/rom_table.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/zlib/adler32.o: src/matching/boot/zlib/adler32.c
+build/matching/boot/zlib/adler32.o: src/boot/zlib/adler32.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/app/z104_alloc.o: src/matching/boot/app/z104_alloc.c
+build/matching/boot/app/z104_alloc.o: src/boot/app/z104_alloc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/zlib/infblock.o: src/matching/boot/zlib/infblock.c
+build/matching/boot/zlib/infblock.o: src/boot/zlib/infblock.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/zlib/infcodes.o: src/matching/boot/zlib/infcodes.c
+build/matching/boot/zlib/infcodes.o: src/boot/zlib/infcodes.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/zlib/inffast.o: src/matching/boot/zlib/inffast.c
+build/matching/boot/zlib/inffast.o: src/boot/zlib/inffast.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/zlib/inflate.o: src/matching/boot/zlib/inflate.c
+build/matching/boot/zlib/inflate.o: src/boot/zlib/inflate.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_uchar_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/zlib/inftrees.o: src/matching/boot/zlib/inftrees.c
+build/matching/boot/zlib/inftrees.o: src/boot/zlib/inftrees.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/zlib/infutil.o: src/matching/boot/zlib/infutil.c
+build/matching/boot/zlib/infutil.o: src/boot/zlib/infutil.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS) -I $(ZLIB_SRC) -DMAX_WBITS=14 $< -o $@
-build/matching/boot/app/z104_stream.o: src/matching/boot/app/z104_stream.c
+build/matching/boot/app/z104_stream.o: src/boot/app/z104_stream.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/app/rom_archive.o: src/matching/boot/app/rom_archive.c
+build/matching/boot/app/rom_archive.o: src/boot/app/rom_archive.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libgcc/udivdi3.o: src/matching/boot/libgcc/udivdi3.c
+build/matching/boot/libgcc/udivdi3.o: src/boot/libgcc/udivdi3.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc280_pre97_libgcc --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/contstartreaddata.o: src/matching/boot/libultra/contstartreaddata.c
+build/matching/boot/libultra/contstartreaddata.o: src/boot/libultra/contstartreaddata.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/contgetreaddata.o: src/matching/boot/libultra/contgetreaddata.c
+build/matching/boot/libultra/contgetreaddata.o: src/boot/libultra/contgetreaddata.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/packreaddata.o: src/matching/boot/libultra/packreaddata.c
+build/matching/boot/libultra/packreaddata.o: src/boot/libultra/packreaddata.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/controller.o: src/matching/boot/libultra/controller.c
+build/matching/boot/libultra/controller.o: src/boot/libultra/controller.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/cosf.o: src/matching/boot/libultra/cosf.c
+build/matching/boot/libultra/cosf.o: src/boot/libultra/cosf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/createmesgqueue.o: src/matching/boot/libultra/createmesgqueue.c
+build/matching/boot/libultra/createmesgqueue.o: src/boot/libultra/createmesgqueue.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/createthread.o: src/matching/boot/libultra/createthread.c
+build/matching/boot/libultra/createthread.o: src/boot/libultra/createthread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/destroythread.o: src/matching/boot/libultra/destroythread.c
+build/matching/boot/libultra/destroythread.o: src/boot/libultra/destroythread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/dpctr.o: src/matching/boot/libultra/dpctr.c
+build/matching/boot/libultra/dpctr.o: src/boot/libultra/dpctr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/dpsetstat.o: src/matching/boot/libultra/dpsetstat.c
+build/matching/boot/libultra/dpsetstat.o: src/boot/libultra/dpsetstat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/epidma.o: src/matching/boot/libultra/epidma.c
+build/matching/boot/libultra/epidma.o: src/boot/libultra/epidma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/getthreadpri.o: src/matching/boot/libultra/getthreadpri.c
+build/matching/boot/libultra/getthreadpri.o: src/boot/libultra/getthreadpri.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=ido53_o2_mul --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/gettime.o: src/matching/boot/libultra/gettime.c
+build/matching/boot/libultra/gettime.o: src/boot/libultra/gettime.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/initialize.o: src/matching/boot/libultra/initialize.c
+build/matching/boot/libultra/initialize.o: src/boot/libultra/initialize.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/jammesg.o: src/matching/boot/libultra/jammesg.c
+build/matching/boot/libultra/jammesg.o: src/boot/libultra/jammesg.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/leointerrupt.o: src/matching/boot/libultra/leointerrupt.c
+build/matching/boot/libultra/leointerrupt.o: src/boot/libultra/leointerrupt.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/leoabnormalresume.o: src/matching/boot/libultra/leoabnormalresume.c
+build/matching/boot/libultra/leoabnormalresume.o: src/boot/libultra/leoabnormalresume.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/leoresume.o: src/matching/boot/libultra/leoresume.c
+build/matching/boot/libultra/leoresume.o: src/boot/libultra/leoresume.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/epirawdma.o: src/matching/boot/libultra/epirawdma.c
+build/matching/boot/libultra/epirawdma.o: src/boot/libultra/epirawdma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/leodiskinit.o: src/matching/boot/libultra/leodiskinit.c
+build/matching/boot/libultra/leodiskinit.o: src/boot/libultra/leodiskinit.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/motor.o: src/matching/boot/libultra/motor.c
+build/matching/boot/libultra/motor.o: src/boot/libultra/motor.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/contramread.o: src/matching/boot/libultra/contramread.c
+build/matching/boot/libultra/contramread.o: src/boot/libultra/contramread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/contramwrite.o: src/matching/boot/libultra/contramwrite.c
+build/matching/boot/libultra/contramwrite.o: src/boot/libultra/contramwrite.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/crc.o: src/matching/boot/libultra/crc.c
+build/matching/boot/libultra/crc.o: src/boot/libultra/crc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/guMtxF2L.o: src/matching/boot/libultra/guMtxF2L.c
+build/matching/boot/libultra/guMtxF2L.o: src/boot/libultra/guMtxF2L.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/guMtxL2F.o: src/matching/boot/libultra/guMtxL2F.c
+build/matching/boot/libultra/guMtxL2F.o: src/boot/libultra/guMtxL2F.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/guMtxIdentF.o: src/matching/boot/libultra/guMtxIdentF.c
+build/matching/boot/libultra/guMtxIdentF.o: src/boot/libultra/guMtxIdentF.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/guMtxIdent.o: src/matching/boot/libultra/guMtxIdent.c
+build/matching/boot/libultra/guMtxIdent.o: src/boot/libultra/guMtxIdent.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/perspective.o: src/matching/boot/libultra/perspective.c
+build/matching/boot/libultra/perspective.o: src/boot/libultra/perspective.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsallocatefile.o: src/matching/boot/libultra/pfsallocatefile.c
+build/matching/boot/libultra/pfsallocatefile.o: src/boot/libultra/pfsallocatefile.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sumcalc.o: src/matching/boot/libultra/sumcalc.c
+build/matching/boot/libultra/sumcalc.o: src/boot/libultra/sumcalc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/idchecksum.o: src/matching/boot/libultra/idchecksum.c
+build/matching/boot/libultra/idchecksum.o: src/boot/libultra/idchecksum.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/contpfs_rest.o: src/matching/boot/libultra/contpfs_rest.c
+build/matching/boot/libultra/contpfs_rest.o: src/boot/libultra/contpfs_rest.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsfilestate.o: src/matching/boot/libultra/pfsfilestate.c
+build/matching/boot/libultra/pfsfilestate.o: src/boot/libultra/pfsfilestate.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsfreeblocks.o: src/matching/boot/libultra/pfsfreeblocks.c
+build/matching/boot/libultra/pfsfreeblocks.o: src/boot/libultra/pfsfreeblocks.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsgetstatus.o: src/matching/boot/libultra/pfsgetstatus.c
+build/matching/boot/libultra/pfsgetstatus.o: src/boot/libultra/pfsgetstatus.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsinitpak.o: src/matching/boot/libultra/pfsinitpak.c
+build/matching/boot/libultra/pfsinitpak.o: src/boot/libultra/pfsinitpak.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfschecker.o: src/matching/boot/libultra/pfschecker.c
+build/matching/boot/libultra/pfschecker.o: src/boot/libultra/pfschecker.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsisplug.o: src/matching/boot/libultra/pfsisplug.c
+build/matching/boot/libultra/pfsisplug.o: src/boot/libultra/pfsisplug.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfsreadwritefile.o: src/matching/boot/libultra/pfsreadwritefile.c
+build/matching/boot/libultra/pfsreadwritefile.o: src/boot/libultra/pfsreadwritefile.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pfssearchfile.o: src/matching/boot/libultra/pfssearchfile.c
+build/matching/boot/libultra/pfssearchfile.o: src/boot/libultra/pfssearchfile.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pidma.o: src/matching/boot/libultra/pidma.c
+build/matching/boot/libultra/pidma.o: src/boot/libultra/pidma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pigetcmdq.o: src/matching/boot/libultra/pigetcmdq.c
+build/matching/boot/libultra/pigetcmdq.o: src/boot/libultra/pigetcmdq.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pigetstat.o: src/matching/boot/libultra/pigetstat.c
+build/matching/boot/libultra/pigetstat.o: src/boot/libultra/pigetstat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pimgr.o: src/matching/boot/libultra/pimgr.c
+build/matching/boot/libultra/pimgr.o: src/boot/libultra/pimgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/cartrominit.o: src/matching/boot/libultra/cartrominit.c
+build/matching/boot/libultra/cartrominit.o: src/boot/libultra/cartrominit.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/devmgr.o: src/matching/boot/libultra/devmgr.c
+build/matching/boot/libultra/devmgr.o: src/boot/libultra/devmgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/epirawread.o: src/matching/boot/libultra/epirawread.c
+build/matching/boot/libultra/epirawread.o: src/boot/libultra/epirawread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/assert.o: src/matching/boot/libultra/assert.c
+build/matching/boot/libultra/assert.o: src/boot/libultra/assert.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/epirawwrite.o: src/matching/boot/libultra/epirawwrite.c
+build/matching/boot/libultra/epirawwrite.o: src/boot/libultra/epirawwrite.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/piacs.o: src/matching/boot/libultra/piacs.c
+build/matching/boot/libultra/piacs.o: src/boot/libultra/piacs.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pirawdma.o: src/matching/boot/libultra/pirawdma.c
+build/matching/boot/libultra/pirawdma.o: src/boot/libultra/pirawdma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/pirawread.o: src/matching/boot/libultra/pirawread.c
+build/matching/boot/libultra/pirawread.o: src/boot/libultra/pirawread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/recvmesg.o: src/matching/boot/libultra/recvmesg.c
+build/matching/boot/libultra/recvmesg.o: src/boot/libultra/recvmesg.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/resetglobalintmask.o: src/matching/boot/libultra/resetglobalintmask.c
+build/matching/boot/libultra/resetglobalintmask.o: src/boot/libultra/resetglobalintmask.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sendmesg.o: src/matching/boot/libultra/sendmesg.c
+build/matching/boot/libultra/sendmesg.o: src/boot/libultra/sendmesg.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/seteventmesg.o: src/matching/boot/libultra/seteventmesg.c
+build/matching/boot/libultra/seteventmesg.o: src/boot/libultra/seteventmesg.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/setglobalintmask.o: src/matching/boot/libultra/setglobalintmask.c
+build/matching/boot/libultra/setglobalintmask.o: src/boot/libultra/setglobalintmask.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/setthreadpri.o: src/matching/boot/libultra/setthreadpri.c
+build/matching/boot/libultra/setthreadpri.o: src/boot/libultra/setthreadpri.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/settimer.o: src/matching/boot/libultra/settimer.c
+build/matching/boot/libultra/settimer.o: src/boot/libultra/settimer.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/siacs.o: src/matching/boot/libultra/siacs.c
+build/matching/boot/libultra/siacs.o: src/boot/libultra/siacs.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sinf.o: src/matching/boot/libultra/sinf.c
+build/matching/boot/libultra/sinf.o: src/boot/libultra/sinf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sirawdma.o: src/matching/boot/libultra/sirawdma.c
+build/matching/boot/libultra/sirawdma.o: src/boot/libultra/sirawdma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/si.o: src/matching/boot/libultra/si.c
+build/matching/boot/libultra/si.o: src/boot/libultra/si.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sirawread.o: src/matching/boot/libultra/sirawread.c
+build/matching/boot/libultra/sirawread.o: src/boot/libultra/sirawread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sirawwrite.o: src/matching/boot/libultra/sirawwrite.c
+build/matching/boot/libultra/sirawwrite.o: src/boot/libultra/sirawwrite.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sprintf.o: src/matching/boot/libultra/sprintf.c
+build/matching/boot/libultra/sprintf.o: src/boot/libultra/sprintf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/proutsprintf.o: src/matching/boot/libultra/proutsprintf.c
+build/matching/boot/libultra/proutsprintf.o: src/boot/libultra/proutsprintf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sptask.o: src/matching/boot/libultra/sptask.c
+build/matching/boot/libultra/sptask.o: src/boot/libultra/sptask.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sptaskstartgo.o: src/matching/boot/libultra/sptaskstartgo.c
+build/matching/boot/libultra/sptaskstartgo.o: src/boot/libultra/sptaskstartgo.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sp.o: src/matching/boot/libultra/sp.c
+build/matching/boot/libultra/sp.o: src/boot/libultra/sp.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sprawdma.o: src/matching/boot/libultra/sprawdma.c
+build/matching/boot/libultra/sprawdma.o: src/boot/libultra/sprawdma.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/spsetpc.o: src/matching/boot/libultra/spsetpc.c
+build/matching/boot/libultra/spsetpc.o: src/boot/libultra/spsetpc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/spsetstat.o: src/matching/boot/libultra/spsetstat.c
+build/matching/boot/libultra/spsetstat.o: src/boot/libultra/spsetstat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/sptaskyielded.o: src/matching/boot/libultra/sptaskyielded.c
+build/matching/boot/libultra/sptaskyielded.o: src/boot/libultra/sptaskyielded.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/spgetstat.o: src/matching/boot/libultra/spgetstat.c
+build/matching/boot/libultra/spgetstat.o: src/boot/libultra/spgetstat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/startthread.o: src/matching/boot/libultra/startthread.c
+build/matching/boot/libultra/startthread.o: src/boot/libultra/startthread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/stopthread.o: src/matching/boot/libultra/stopthread.c
+build/matching/boot/libultra/stopthread.o: src/boot/libultra/stopthread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/stoptimer.o: src/matching/boot/libultra/stoptimer.c
+build/matching/boot/libultra/stoptimer.o: src/boot/libultra/stoptimer.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/strchr.o: src/matching/boot/libultra/strchr.c
+build/matching/boot/libultra/strchr.o: src/boot/libultra/strchr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/strlen.o: src/matching/boot/libultra/strlen.c
+build/matching/boot/libultra/strlen.o: src/boot/libultra/strlen.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/memcpy.o: src/matching/boot/libultra/memcpy.c
+build/matching/boot/libultra/memcpy.o: src/boot/libultra/memcpy.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/thread.o: src/matching/boot/libultra/thread.c
+build/matching/boot/libultra/thread.o: src/boot/libultra/thread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/timerservicesinit.o: src/matching/boot/libultra/timerservicesinit.c
+build/matching/boot/libultra/timerservicesinit.o: src/boot/libultra/timerservicesinit.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/timerintr.o: src/matching/boot/libultra/timerintr.c
+build/matching/boot/libultra/timerintr.o: src/boot/libultra/timerintr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/us2dex.o: src/matching/boot/libultra/us2dex.c
+build/matching/boot/libultra/us2dex.o: src/boot/libultra/us2dex.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_r4k_g32_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/viblack.o: src/matching/boot/libultra/viblack.c
+build/matching/boot/libultra/viblack.o: src/boot/libultra/viblack.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/vi.o: src/matching/boot/libultra/vi.c
+build/matching/boot/libultra/vi.o: src/boot/libultra/vi.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/vimgr.o: src/matching/boot/libultra/vimgr.c
+build/matching/boot/libultra/vimgr.o: src/boot/libultra/vimgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/vigetcurrcontext.o: src/matching/boot/libultra/vigetcurrcontext.c
+build/matching/boot/libultra/vigetcurrcontext.o: src/boot/libultra/vigetcurrcontext.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/virtualtophysical.o: src/matching/boot/libultra/virtualtophysical.c
+build/matching/boot/libultra/virtualtophysical.o: src/boot/libultra/virtualtophysical.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/visetevent.o: src/matching/boot/libultra/visetevent.c
+build/matching/boot/libultra/visetevent.o: src/boot/libultra/visetevent.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/visetmode.o: src/matching/boot/libultra/visetmode.c
+build/matching/boot/libultra/visetmode.o: src/boot/libultra/visetmode.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/visetspecial.o: src/matching/boot/libultra/visetspecial.c
+build/matching/boot/libultra/visetspecial.o: src/boot/libultra/visetspecial.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/visetxscale.o: src/matching/boot/libultra/visetxscale.c
+build/matching/boot/libultra/visetxscale.o: src/boot/libultra/visetxscale.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/visetyscale.o: src/matching/boot/libultra/visetyscale.c
+build/matching/boot/libultra/visetyscale.o: src/boot/libultra/visetyscale.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/viswapbuf.o: src/matching/boot/libultra/viswapbuf.c
+build/matching/boot/libultra/viswapbuf.o: src/boot/libultra/viswapbuf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/viswapcontext.o: src/matching/boot/libultra/viswapcontext.c
+build/matching/boot/libultra/viswapcontext.o: src/boot/libultra/viswapcontext.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/xprintf.o: src/matching/boot/libultra/xprintf.c
+build/matching/boot/libultra/xprintf.o: src/boot/libultra/xprintf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/ldtob.o: src/matching/boot/libultra/ldtob.c
+build/matching/boot/libultra/ldtob.o: src/boot/libultra/ldtob.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/ldunscale.o: src/matching/boot/libultra/ldunscale.c
+build/matching/boot/libultra/ldunscale.o: src/boot/libultra/ldunscale.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/genld.o: src/matching/boot/libultra/genld.c
+build/matching/boot/libultra/genld.o: src/boot/libultra/genld.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/ldiv.o: src/matching/boot/libultra/ldiv.c
+build/matching/boot/libultra/ldiv.o: src/boot/libultra/ldiv.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/lldiv.o: src/matching/boot/libultra/lldiv.c
+build/matching/boot/libultra/lldiv.o: src/boot/libultra/lldiv.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libgcc/divdi3.o: src/matching/boot/libgcc/divdi3.c
+build/matching/boot/libgcc/divdi3.o: src/boot/libgcc/divdi3.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc280_pre97_libgcc --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/xlitob.o: src/matching/boot/libultra/xlitob.c
+build/matching/boot/libultra/xlitob.o: src/boot/libultra/xlitob.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libgcc/umoddi3.o: src/matching/boot/libgcc/umoddi3.c
+build/matching/boot/libgcc/umoddi3.o: src/boot/libgcc/umoddi3.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc280_pre97_libgcc --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/yieldthread.o: src/matching/boot/libultra/yieldthread.c
+build/matching/boot/libultra/yieldthread.o: src/boot/libultra/yieldthread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/aisetfreq.o: src/matching/boot/libultra/aisetfreq.c
+build/matching/boot/libultra/aisetfreq.o: src/boot/libultra/aisetfreq.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra_as --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/aisetnextbuf.o: src/matching/boot/libultra/aisetnextbuf.c
+build/matching/boot/libultra/aisetnextbuf.o: src/boot/libultra/aisetnextbuf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o3_libultra --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/boot/libultra/ai.o: src/matching/boot/libultra/ai.c
+build/matching/boot/libultra/ai.o: src/boot/libultra/ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.boot.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/gfx_task.o: src/matching/ovl01/engine/gfx_task.c
+build/matching/engine/gfx_task.o: src/engine/gfx_task.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/main_loop.o: src/matching/ovl01/game/main_loop.c
+build/matching/game/sys/main_loop.o: src/game/sys/main_loop.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/boot_intro.o: src/matching/ovl01/game/boot_intro.c
+build/matching/game/sys/boot_intro.o: src/game/sys/boot_intro.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jcomapi.o: src/matching/ovl01/libjpeg/jcomapi.c
+build/matching/libjpeg/jcomapi.o: src/libjpeg/jcomapi.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdapi.o: src/matching/ovl01/libjpeg/jdapi.c
+build/matching/libjpeg/jdapi.o: src/libjpeg/jdapi.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdatasrc.o: src/matching/ovl01/libjpeg/jdatasrc.c
+build/matching/libjpeg/jdatasrc.o: src/libjpeg/jdatasrc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdcoefct.o: src/matching/ovl01/libjpeg/jdcoefct.c
+build/matching/libjpeg/jdcoefct.o: src/libjpeg/jdcoefct.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdcolor.o: src/matching/ovl01/libjpeg/jdcolor.c
+build/matching/libjpeg/jdcolor.o: src/libjpeg/jdcolor.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jddctmgr.o: src/matching/ovl01/libjpeg/jddctmgr.c
+build/matching/libjpeg/jddctmgr.o: src/libjpeg/jddctmgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdhuff.o: src/matching/ovl01/libjpeg/jdhuff.c
+build/matching/libjpeg/jdhuff.o: src/libjpeg/jdhuff.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdmainct.o: src/matching/ovl01/libjpeg/jdmainct.c
+build/matching/libjpeg/jdmainct.o: src/libjpeg/jdmainct.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdmarker.o: src/matching/ovl01/libjpeg/jdmarker.c
+build/matching/libjpeg/jdmarker.o: src/libjpeg/jdmarker.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdmaster.o: src/matching/ovl01/libjpeg/jdmaster.c
+build/matching/libjpeg/jdmaster.o: src/libjpeg/jdmaster.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdmerge.o: src/matching/ovl01/libjpeg/jdmerge.c
+build/matching/libjpeg/jdmerge.o: src/libjpeg/jdmerge.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jdpostct.o: src/matching/ovl01/libjpeg/jdpostct.c
+build/matching/libjpeg/jdpostct.o: src/libjpeg/jdpostct.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jidctint.o: src/matching/ovl01/libjpeg/jidctint.c
+build/matching/libjpeg/jidctint.o: src/libjpeg/jidctint.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jmemnobs.o: src/matching/ovl01/libjpeg/jmemnobs.c
+build/matching/libjpeg/jmemnobs.o: src/libjpeg/jmemnobs.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/libjpeg/jmemmgr.o: src/matching/ovl01/libjpeg/jmemmgr.c
+build/matching/libjpeg/jmemmgr.o: src/libjpeg/jmemmgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/jpeg_decode.o: src/matching/ovl01/engine/jpeg_decode.c
+build/matching/engine/jpeg_decode.o: src/engine/jpeg_decode.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/jpeg_dest.o: src/matching/ovl01/engine/jpeg_dest.c
+build/matching/engine/jpeg_dest.o: src/engine/jpeg_dest.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/asset_tag_lut.o: src/matching/ovl01/engine/asset_tag_lut.c
+build/matching/engine/asset_tag_lut.o: src/engine/asset_tag_lut.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/enemy_loader.o: src/matching/ovl01/game/enemy_loader.c
+build/matching/game/sys/enemy_loader.o: src/game/sys/enemy_loader.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/actor_kinematics.o: src/matching/ovl01/game/actor_kinematics.c
+build/matching/game/world/actor_kinematics.o: src/game/world/actor_kinematics.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/em_ai_util.o: src/matching/ovl01/game/em_ai_util.c
+build/matching/game/world/em_ai_util.o: src/game/world/em_ai_util.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_mgr.o: src/matching/ovl01/game/esp_mgr.c
+build/matching/game/esp/esp_mgr.o: src/game/esp/esp_mgr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_cmd_core.o: src/matching/ovl01/game/esp_cmd_core.c
+build/matching/game/esp/esp_cmd_core.o: src/game/esp/esp_cmd_core.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_cmd_proj.o: src/matching/ovl01/game/esp_cmd_proj.c
+build/matching/game/esp/esp_cmd_proj.o: src/game/esp/esp_cmd_proj.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_cmd_explosion.o: src/matching/ovl01/game/esp_cmd_explosion.c
+build/matching/game/esp/esp_cmd_explosion.o: src/game/esp/esp_cmd_explosion.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_cmd_fx.o: src/matching/ovl01/game/esp_cmd_fx.c
+build/matching/game/esp/esp_cmd_fx.o: src/game/esp/esp_cmd_fx.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_cmd_water.o: src/matching/ovl01/game/esp_cmd_water.c
+build/matching/game/esp/esp_cmd_water.o: src/game/esp/esp_cmd_water.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/gte_math.o: src/matching/ovl01/engine/gte_math.c
+build/matching/engine/gte_math.o: src/engine/gte_math.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/gfx_camera.o: src/matching/ovl01/engine/gfx_camera.c
+build/matching/engine/gfx_camera.o: src/engine/gfx_camera.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/gfx_prim2d.o: src/matching/ovl01/engine/gfx_prim2d.c
+build/matching/engine/gfx_prim2d.o: src/engine/gfx_prim2d.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/fast_math.o: src/matching/ovl01/engine/fast_math.c
+build/matching/engine/fast_math.o: src/engine/fast_math.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/mtx43_math.o: src/matching/ovl01/engine/mtx43_math.c
+build/matching/engine/mtx43_math.o: src/engine/mtx43_math.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/mirror_reflect.o: src/matching/ovl01/game/mirror_reflect.c
+build/matching/game/world/mirror_reflect.o: src/game/world/mirror_reflect.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/msg_system.o: src/matching/ovl01/game/msg_system.c
+build/matching/game/ui/msg_system.o: src/game/ui/msg_system.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/font_render.o: src/matching/ovl01/game/font_render.c
+build/matching/game/ui/font_render.o: src/game/ui/font_render.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/task_sched.o: src/matching/ovl01/engine/task_sched.c
+build/matching/engine/task_sched.o: src/engine/task_sched.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/pad_ring.o: src/matching/ovl01/engine/pad_ring.c
+build/matching/engine/pad_ring.o: src/engine/pad_ring.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/engine/rdram_init.o: src/matching/ovl01/engine/rdram_init.c
+build/matching/engine/rdram_init.o: src/engine/rdram_init.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/omodel_col.o: src/matching/ovl01/game/omodel_col.c
+build/matching/game/world/omodel_col.o: src/game/world/omodel_col.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/pad_rumble_input.o: src/matching/ovl01/game/pad_rumble_input.c
+build/matching/game/sys/pad_rumble_input.o: src/game/sys/pad_rumble_input.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/computer_terminal_ui.o: src/matching/ovl01/game/computer_terminal_ui.c
+build/matching/game/ui/computer_terminal_ui.o: src/game/ui/computer_terminal_ui.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/computer_rpd_lock.o: src/matching/ovl01/game/computer_rpd_lock.c
+build/matching/game/ui/computer_rpd_lock.o: src/game/ui/computer_rpd_lock.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/computer_lab_rodem.o: src/matching/ovl01/game/computer_lab_rodem.c
+build/matching/game/ui/computer_lab_rodem.o: src/game/ui/computer_lab_rodem.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/analog_cam_yaw.o: src/matching/ovl01/game/analog_cam_yaw.c
+build/matching/game/player/analog_cam_yaw.o: src/game/player/analog_cam_yaw.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/analog_player_steer.o: src/matching/ovl01/game/analog_player_steer.c
+build/matching/game/player/analog_player_steer.o: src/game/player/analog_player_steer.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/pl_locomotion.o: src/matching/ovl01/game/pl_locomotion.c
+build/matching/game/player/pl_locomotion.o: src/game/player/pl_locomotion.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/pl_turn_input.o: src/matching/ovl01/game/pl_turn_input.c
+build/matching/game/player/pl_turn_input.o: src/game/player/pl_turn_input.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/pl_actions_damage.o: src/matching/ovl01/game/pl_actions_damage.c
+build/matching/game/player/pl_actions_damage.o: src/game/player/pl_actions_damage.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_combat.o: src/matching/ovl01/game/wpn_combat.c
+build/matching/game/weapons/wpn_combat.o: src/game/weapons/wpn_combat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_fire_fx.o: src/matching/ovl01/game/wpn_fire_fx.c
+build/matching/game/weapons/wpn_fire_fx.o: src/game/weapons/wpn_fire_fx.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_heavy_fx.o: src/matching/ovl01/game/wpn_heavy_fx.c
+build/matching/game/weapons/wpn_heavy_fx.o: src/game/weapons/wpn_heavy_fx.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_projectile.o: src/matching/ovl01/game/wpn_projectile.c
+build/matching/game/weapons/wpn_projectile.o: src/game/weapons/wpn_projectile.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_auto_fire.o: src/matching/ovl01/game/wpn_auto_fire.c
+build/matching/game/weapons/wpn_auto_fire.o: src/game/weapons/wpn_auto_fire.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_burst_fire.o: src/matching/ovl01/game/wpn_burst_fire.c
+build/matching/game/weapons/wpn_burst_fire.o: src/game/weapons/wpn_burst_fire.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/wpn_gatling_fire.o: src/matching/ovl01/game/wpn_gatling_fire.c
+build/matching/game/weapons/wpn_gatling_fire.o: src/game/weapons/wpn_gatling_fire.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/bg_mask_zbuf.o: src/matching/ovl01/game/bg_mask_zbuf.c
+build/matching/game/world/bg_mask_zbuf.o: src/game/world/bg_mask_zbuf.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/rdt_room_load.o: src/matching/ovl01/game/rdt_room_load.c
+build/matching/game/world/rdt_room_load.o: src/game/world/rdt_room_load.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/blk_pathfind.o: src/matching/ovl01/game/blk_pathfind.c
+build/matching/game/world/blk_pathfind.o: src/game/world/blk_pathfind.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/morph_vertex_anim.o: src/matching/ovl01/game/morph_vertex_anim.c
+build/matching/game/world/morph_vertex_anim.o: src/game/world/morph_vertex_anim.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/sca_collision.o: src/matching/ovl01/game/sca_collision.c
+build/matching/game/world/sca_collision.o: src/game/world/sca_collision.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/n64_task_sched.o: src/matching/ovl01/game/n64_task_sched.c
+build/matching/game/sys/n64_task_sched.o: src/game/sys/n64_task_sched.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/scd_vm_core.o: src/matching/ovl01/game/scd_vm_core.c
+build/matching/game/scd/scd_vm_core.o: src/game/scd/scd_vm_core.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/scd_opcodes_ext.o: src/matching/ovl01/game/scd_opcodes_ext.c
+build/matching/game/scd/scd_opcodes_ext.o: src/game/scd/scd_opcodes_ext.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/aot_trigger.o: src/matching/ovl01/game/aot_trigger.c
+build/matching/game/world/aot_trigger.o: src/game/world/aot_trigger.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/screen_quake.o: src/matching/ovl01/game/screen_quake.c
+build/matching/game/world/screen_quake.o: src/game/world/screen_quake.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/se_bank_stack.o: src/matching/ovl01/game/se_bank_stack.c
+build/matching/game/sys/se_bank_stack.o: src/game/sys/se_bank_stack.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/bgm_room_ctrl.o: src/matching/ovl01/game/bgm_room_ctrl.c
+build/matching/game/sys/bgm_room_ctrl.o: src/game/sys/bgm_room_ctrl.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/sound_manager.o: src/matching/ovl01/game/sound_manager.c
+build/matching/game/sys/sound_manager.o: src/game/sys/sound_manager.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/bgm_seq_ctrl.o: src/matching/ovl01/game/bgm_seq_ctrl.c
+build/matching/game/sys/bgm_seq_ctrl.o: src/game/sys/bgm_seq_ctrl.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/npc_partner_ai.o: src/matching/ovl01/game/npc_partner_ai.c
+build/matching/game/partners/npc_partner_ai.o: src/game/partners/npc_partner_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/partner_combat_ai.o: src/matching/ovl01/game/partner_combat_ai.c
+build/matching/game/partners/partner_combat_ai.o: src/game/partners/partner_combat_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/partner_sherry_ai.o: src/matching/ovl01/game/partner_sherry_ai.c
+build/matching/game/partners/partner_sherry_ai.o: src/game/partners/partner_sherry_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/event_actor_ctrl.o: src/matching/ovl01/game/event_actor_ctrl.c
+build/matching/game/world/event_actor_ctrl.o: src/game/world/event_actor_ctrl.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/camera_light_util.o: src/matching/ovl01/game/camera_light_util.c
+build/matching/game/world/camera_light_util.o: src/game/world/camera_light_util.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/esp_renderer.o: src/matching/ovl01/game/esp_renderer.c
+build/matching/game/esp/esp_renderer.o: src/game/esp/esp_renderer.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/t64_render_queue.o: src/matching/ovl01/game/t64_render_queue.c
+build/matching/game/world/t64_render_queue.o: src/game/world/t64_render_queue.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/si_pak_thread.o: src/matching/ovl01/game/si_pak_thread.c
+build/matching/game/sys/si_pak_thread.o: src/game/sys/si_pak_thread.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/rom_dma_heap.o: src/matching/ovl01/game/rom_dma_heap.c
+build/matching/game/sys/rom_dma_heap.o: src/game/sys/rom_dma_heap.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/skel_anim_engine.o: src/matching/ovl01/game/skel_anim_engine.c
+build/matching/game/world/skel_anim_engine.o: src/game/world/skel_anim_engine.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/arena_alloc.o: src/matching/ovl01/game/arena_alloc.c
+build/matching/game/sys/arena_alloc.o: src/game/sys/arena_alloc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/status_core.o: src/matching/ovl01/game/status_core.c
+build/matching/game/ui/status_core.o: src/game/ui/status_core.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/status_menu.o: src/matching/ovl01/game/status_menu.c
+build/matching/game/ui/status_menu.o: src/game/ui/status_menu.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/status_submenus.o: src/matching/ovl01/game/status_submenus.c
+build/matching/game/ui/status_submenus.o: src/game/ui/status_submenus.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/itembox_ui.o: src/matching/ovl01/game/itembox_ui.c
+build/matching/game/ui/itembox_ui.o: src/game/ui/itembox_ui.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/status_ui_draw.o: src/matching/ovl01/game/status_ui_draw.c
+build/matching/game/ui/status_ui_draw.o: src/game/ui/status_ui_draw.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/file_model_3d.o: src/matching/ovl01/game/file_model_3d.c
+build/matching/game/world/file_model_3d.o: src/game/world/file_model_3d.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/game_main_loop.o: src/matching/ovl01/game/game_main_loop.c
+build/matching/game/sys/game_main_loop.o: src/game/sys/game_main_loop.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/door_transition.o: src/matching/ovl01/game/door_transition.c
+build/matching/game/world/door_transition.o: src/game/world/door_transition.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/sram_save.o: src/matching/ovl01/game/sram_save.c
+build/matching/game/sys/sram_save.o: src/game/sys/sram_save.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/prologue_seq.o: src/matching/ovl01/game/prologue_seq.c
+build/matching/game/sys/prologue_seq.o: src/game/sys/prologue_seq.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/fmv_rsp_video.o: src/matching/ovl01/game/fmv_rsp_video.c
+build/matching/game/sys/fmv_rsp_video.o: src/game/sys/fmv_rsp_video.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/game/fmv_player.o: src/matching/ovl01/game/fmv_player.c
+build/matching/game/sys/fmv_player.o: src/game/sys/fmv_player.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/seq.o: src/matching/ovl01/musyx/seq.c
+build/matching/audio/musyx/seq.o: src/audio/musyx/seq.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/hw_init.o: src/matching/ovl01/musyx/hw_init.c
+build/matching/audio/musyx/hw_init.o: src/audio/musyx/hw_init.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synth_ticks.o: src/matching/ovl01/musyx/synth_ticks.c
+build/matching/audio/musyx/synth_ticks.o: src/audio/musyx/synth_ticks.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/hw_state_ptr.o: src/matching/ovl01/musyx/hw_state_ptr.c
+build/matching/audio/musyx/hw_state_ptr.o: src/audio/musyx/hw_state_ptr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/hw_pitch.o: src/matching/ovl01/musyx/hw_pitch.c
+build/matching/audio/musyx/hw_pitch.o: src/audio/musyx/hw_pitch.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synth_part1.o: src/matching/ovl01/musyx/synth_part1.c
+build/matching/audio/musyx/synth_part1.o: src/audio/musyx/synth_part1.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synth_handle_voices.o: src/matching/ovl01/musyx/synth_handle_voices.c
+build/matching/audio/musyx/synth_handle_voices.o: src/audio/musyx/synth_handle_voices.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synth_part2.o: src/matching/ovl01/musyx/synth_part2.c
+build/matching/audio/musyx/synth_part2.o: src/audio/musyx/synth_part2.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/s_data.o: src/matching/ovl01/musyx/s_data.c
+build/matching/audio/musyx/s_data.o: src/audio/musyx/s_data.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/stream_core.o: src/matching/ovl01/musyx/stream_core.c
+build/matching/audio/musyx/stream_core.o: src/audio/musyx/stream_core.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/s_3d.o: src/matching/ovl01/musyx/s_3d.c
+build/matching/audio/musyx/s_3d.o: src/audio/musyx/s_3d.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_math.o: src/matching/ovl01/musyx/snd_math.c
+build/matching/audio/musyx/snd_math.o: src/audio/musyx/snd_math.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_service.o: src/matching/ovl01/musyx/snd_service.c
+build/matching/audio/musyx/snd_service.o: src/audio/musyx/snd_service.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_midictrl.o: src/matching/ovl01/musyx/snd_midictrl.c
+build/matching/audio/musyx/snd_midictrl.o: src/audio/musyx/snd_midictrl.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synthdata.o: src/matching/ovl01/musyx/synthdata.c
+build/matching/audio/musyx/synthdata.o: src/audio/musyx/synthdata.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synthvoice.o: src/matching/ovl01/musyx/synthvoice.c
+build/matching/audio/musyx/synthvoice.o: src/audio/musyx/synthvoice.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synthvoice_2.o: src/matching/ovl01/musyx/synthvoice_2.c
+build/matching/audio/musyx/synthvoice_2.o: src/audio/musyx/synthvoice_2.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/synthmacros.o: src/matching/ovl01/musyx/synthmacros.c
+build/matching/audio/musyx/synthmacros.o: src/audio/musyx/synthmacros.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_synthapi_2.o: src/matching/ovl01/musyx/snd_synthapi_2.c
+build/matching/audio/musyx/snd_synthapi_2.o: src/audio/musyx/snd_synthapi_2.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_volume_api.o: src/matching/ovl01/musyx/snd_volume_api.c
+build/matching/audio/musyx/snd_volume_api.o: src/audio/musyx/snd_volume_api.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/musyx/snd_fx_api.o: src/matching/ovl01/musyx/snd_fx_api.c
+build/matching/audio/musyx/snd_fx_api.o: src/audio/musyx/snd_fx_api.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text1 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/audio/speech_player.o: src/matching/ovl01/audio/speech_player.c
+build/matching/audio/speech_player.o: src/audio/speech_player.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl01.text2 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/audio/audio_dma_queue.o: src/matching/ovl01/audio/audio_dma_queue.c
+build/matching/audio/audio_dma_queue.o: src/audio/audio_dma_queue.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl01.text2 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/audio/audio_stream_decode.o: src/matching/ovl01/audio/audio_stream_decode.c
+build/matching/audio/audio_stream_decode.o: src/audio/audio_stream_decode.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_schar_asn64 --section=.ovl01.text2 $(INC_FLAGS)  $< -o $@
-build/matching/ovl01/audio/gsm_audio_decode.o: src/matching/ovl01/audio/gsm_audio_decode.c
+build/matching/audio/gsm_audio_decode.o: src/audio/gsm_audio_decode.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_schar_asn64 --section=.ovl01.text2 $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_bitstream.o: src/matching/ovl02/mpeg_bitstream.c
+build/matching/fmv/mpeg_bitstream.o: src/fmv/mpeg_bitstream.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_block.o: src/matching/ovl02/mpeg_block.c
+build/matching/fmv/mpeg_block.o: src/fmv/mpeg_block.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_header.o: src/matching/ovl02/mpeg_header.c
+build/matching/fmv/mpeg_header.o: src/fmv/mpeg_header.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_picture.o: src/matching/ovl02/mpeg_picture.c
+build/matching/fmv/mpeg_picture.o: src/fmv/mpeg_picture.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_vlc.o: src/matching/ovl02/mpeg_vlc.c
+build/matching/fmv/mpeg_vlc.o: src/fmv/mpeg_vlc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_idct.o: src/matching/ovl02/mpeg_idct.c
+build/matching/fmv/mpeg_idct.o: src/fmv/mpeg_idct.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_mem.o: src/matching/ovl02/mpeg_mem.c
+build/matching/fmv/mpeg_mem.o: src/fmv/mpeg_mem.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_motion.o: src/matching/ovl02/mpeg_motion.c
+build/matching/fmv/mpeg_motion.o: src/fmv/mpeg_motion.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_player.o: src/matching/ovl02/mpeg_player.c
+build/matching/fmv/mpeg_player.o: src/fmv/mpeg_player.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl02/mpeg_recon.o: src/matching/ovl02/mpeg_recon.c
+build/matching/fmv/mpeg_recon.o: src/fmv/mpeg_recon.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl03/title_main.o: src/matching/ovl03/title_main.c
+build/matching/menus/title/title_main.o: src/menus/title/title_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl03.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl03/title_menus.o: src/matching/ovl03/title_menus.c
+build/matching/menus/title/title_menus.o: src/menus/title/title_menus.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl03.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl03/title_game_init.o: src/matching/ovl03/title_game_init.c
+build/matching/menus/title/title_game_init.o: src/menus/title/title_game_init.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl03.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl04/saveui_menu.o: src/matching/ovl04/saveui_menu.c
+build/matching/menus/save/saveui_menu.o: src/menus/save/saveui_menu.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl04.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl04/saveui_render.o: src/matching/ovl04/saveui_render.c
+build/matching/menus/save/saveui_render.o: src/menus/save/saveui_render.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl04.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl04/saveui_fileio.o: src/matching/ovl04/saveui_fileio.c
+build/matching/menus/save/saveui_fileio.o: src/menus/save/saveui_fileio.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl04.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl04/saveui_pak.o: src/matching/ovl04/saveui_pak.c
+build/matching/menus/save/saveui_pak.o: src/menus/save/saveui_pak.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl04.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl05/optui_main.o: src/matching/ovl05/optui_main.c
+build/matching/menus/options/optui_main.o: src/menus/options/optui_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl05.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl07/ending_results.o: src/matching/ovl07/ending_results.c
+build/matching/menus/ending/ending_results.o: src/menus/ending/ending_results.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl07.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl07/ending_credits.o: src/matching/ovl07/ending_credits.c
+build/matching/menus/ending/ending_credits.o: src/menus/ending/ending_credits.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_nofix4300_asn64 --section=.ovl07.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl10/gameover_main.o: src/matching/ovl10/gameover_main.c
+build/matching/menus/gameover/gameover_main.o: src/menus/gameover/gameover_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl10.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_main.o: src/matching/ovl11/em_zombie_main.c
+build/matching/enemies/zombie/em_zombie_main.o: src/enemies/zombie/em_zombie_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_actions.o: src/matching/ovl11/em_zombie_actions.c
+build/matching/enemies/zombie/em_zombie_actions.o: src/enemies/zombie/em_zombie_actions.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_damage.o: src/matching/ovl11/em_zombie_damage.c
+build/matching/enemies/zombie/em_zombie_damage.o: src/enemies/zombie/em_zombie_damage.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_death.o: src/matching/ovl11/em_zombie_death.c
+build/matching/enemies/zombie/em_zombie_death.o: src/enemies/zombie/em_zombie_death.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_event.o: src/matching/ovl11/em_zombie_event.c
+build/matching/enemies/zombie/em_zombie_event.o: src/enemies/zombie/em_zombie_event.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_gore.o: src/matching/ovl11/em_zombie_gore.c
+build/matching/enemies/zombie/em_zombie_gore.o: src/enemies/zombie/em_zombie_gore.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl11/em_zombie_limb.o: src/matching/ovl11/em_zombie_limb.c
+build/matching/enemies/zombie/em_zombie_limb.o: src/enemies/zombie/em_zombie_limb.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl11.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl12/em_cerberus.o: src/matching/ovl12/em_cerberus.c
+build/matching/enemies/em_cerberus.o: src/enemies/em_cerberus.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl12.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl13/em_crow.o: src/matching/ovl13/em_crow.c
+build/matching/enemies/em_crow.o: src/enemies/em_crow.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl13.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_util.o: src/matching/ovl14/em_licker_util.c
+build/matching/enemies/licker/em_licker_util.o: src/enemies/licker/em_licker_util.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_actions.o: src/matching/ovl14/em_licker_actions.c
+build/matching/enemies/licker/em_licker_actions.o: src/enemies/licker/em_licker_actions.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_main.o: src/matching/ovl14/em_licker_main.c
+build/matching/enemies/licker/em_licker_main.o: src/enemies/licker/em_licker_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_leap.o: src/matching/ovl14/em_licker_leap.c
+build/matching/enemies/licker/em_licker_leap.o: src/enemies/licker/em_licker_leap.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_ceiling.o: src/matching/ovl14/em_licker_ceiling.c
+build/matching/enemies/licker/em_licker_ceiling.o: src/enemies/licker/em_licker_ceiling.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl14/em_licker_damage.o: src/matching/ovl14/em_licker_damage.c
+build/matching/enemies/licker/em_licker_damage.o: src/enemies/licker/em_licker_damage.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl14.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl15/em_alligator_main.o: src/matching/ovl15/em_alligator_main.c
+build/matching/enemies/alligator/em_alligator_main.o: src/enemies/alligator/em_alligator_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl15.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl15/em_alligator_fx.o: src/matching/ovl15/em_alligator_fx.c
+build/matching/enemies/alligator/em_alligator_fx.o: src/enemies/alligator/em_alligator_fx.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl15.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl16/em_licker_lab_util.o: src/matching/ovl16/em_licker_lab_util.c
+build/matching/enemies/licker_lab/em_licker_lab_util.o: src/enemies/licker_lab/em_licker_lab_util.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl16.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl16/em_licker_lab_actions.o: src/matching/ovl16/em_licker_lab_actions.c
+build/matching/enemies/licker_lab/em_licker_lab_actions.o: src/enemies/licker_lab/em_licker_lab_actions.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl16.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl16/em_licker_lab_main.o: src/matching/ovl16/em_licker_lab_main.c
+build/matching/enemies/licker_lab/em_licker_lab_main.o: src/enemies/licker_lab/em_licker_lab_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl16.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl16/em_licker_lab_damage.o: src/matching/ovl16/em_licker_lab_damage.c
+build/matching/enemies/licker_lab/em_licker_lab_damage.o: src/enemies/licker_lab/em_licker_lab_damage.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl16.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl17/em_spider_main.o: src/matching/ovl17/em_spider_main.c
+build/matching/enemies/spider/em_spider_main.o: src/enemies/spider/em_spider_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl17.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl17/em_spider_ai.o: src/matching/ovl17/em_spider_ai.c
+build/matching/enemies/spider/em_spider_ai.o: src/enemies/spider/em_spider_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl17.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl18/em_spiderling.o: src/matching/ovl18/em_spiderling.c
+build/matching/enemies/em_spiderling.o: src/enemies/em_spiderling.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl18.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl19/em_g_embryo_main.o: src/matching/ovl19/em_g_embryo_main.c
+build/matching/enemies/g_embryo/em_g_embryo_main.o: src/enemies/g_embryo/em_g_embryo_main.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl19.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl19/em_g_embryo_attack.o: src/matching/ovl19/em_g_embryo_attack.c
+build/matching/enemies/g_embryo/em_g_embryo_attack.o: src/enemies/g_embryo/em_g_embryo_attack.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl19.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl20/em_g_adult.o: src/matching/ovl20/em_g_adult.c
+build/matching/enemies/em_g_adult.o: src/enemies/em_g_adult.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl20.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl21/em_roach.o: src/matching/ovl21/em_roach.c
+build/matching/enemies/em_roach.o: src/enemies/em_roach.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl21.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl22/em_tyrant.o: src/matching/ovl22/em_tyrant.c
+build/matching/enemies/em_tyrant.o: src/enemies/em_tyrant.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl22.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl23/em_super_tyrant_core.o: src/matching/ovl23/em_super_tyrant_core.c
+build/matching/enemies/super_tyrant/em_super_tyrant_core.o: src/enemies/super_tyrant/em_super_tyrant_core.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl23.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl23/em_super_tyrant_combat.o: src/matching/ovl23/em_super_tyrant_combat.c
+build/matching/enemies/super_tyrant/em_super_tyrant_combat.o: src/enemies/super_tyrant/em_super_tyrant_combat.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl23.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl24/em_wall_arms.o: src/matching/ovl24/em_wall_arms.c
+build/matching/enemies/em_wall_arms.o: src/enemies/em_wall_arms.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl24.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl25/em_ivy_vine.o: src/matching/ovl25/em_ivy_vine.c
+build/matching/enemies/em_ivy_vine.o: src/enemies/em_ivy_vine.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl25.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl26/em_ivy.o: src/matching/ovl26/em_ivy.c
+build/matching/enemies/em_ivy.o: src/enemies/em_ivy.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl26.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl27/em_ivy_tendril.o: src/matching/ovl27/em_ivy_tendril.c
+build/matching/enemies/em_ivy_tendril.o: src/enemies/em_ivy_tendril.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl27.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl28/em_birkin_g1.o: src/matching/ovl28/em_birkin_g1.c
+build/matching/enemies/em_birkin_g1.o: src/enemies/em_birkin_g1.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl28.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl29/em_birkin_g2.o: src/matching/ovl29/em_birkin_g2.c
+build/matching/enemies/em_birkin_g2.o: src/enemies/em_birkin_g2.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl29.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl30/em_birkin_g3.o: src/matching/ovl30/em_birkin_g3.c
+build/matching/enemies/em_birkin_g3.o: src/enemies/em_birkin_g3.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl30.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl31/em_birkin_g4_ai.o: src/matching/ovl31/em_birkin_g4_ai.c
+build/matching/enemies/birkin_g4/em_birkin_g4_ai.o: src/enemies/birkin_g4/em_birkin_g4_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl31.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl31/em_birkin_g4_sub.o: src/matching/ovl31/em_birkin_g4_sub.c
+build/matching/enemies/birkin_g4/em_birkin_g4_sub.o: src/enemies/birkin_g4/em_birkin_g4_sub.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl31.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl32/em_birkin_g5.o: src/matching/ovl32/em_birkin_g5.c
+build/matching/enemies/em_birkin_g5.o: src/enemies/em_birkin_g5.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl32.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl33/em_g5_tentacle_ai.o: src/matching/ovl33/em_g5_tentacle_ai.c
+build/matching/enemies/g5_tentacle/em_g5_tentacle_ai.o: src/enemies/g5_tentacle/em_g5_tentacle_ai.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl33.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl33/em_g5_tentacle_attack.o: src/matching/ovl33/em_g5_tentacle_attack.c
+build/matching/enemies/g5_tentacle/em_g5_tentacle_attack.o: src/enemies/g5_tentacle/em_g5_tentacle_attack.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl33.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl34/em_dummy.o: src/matching/ovl34/em_dummy.c
+build/matching/enemies/em_dummy.o: src/enemies/em_dummy.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl34.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl35/em_moth.o: src/matching/ovl35/em_moth.c
+build/matching/enemies/em_moth.o: src/enemies/em_moth.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl35.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl36/em_larva.o: src/matching/ovl36/em_larva.c
+build/matching/enemies/em_larva.o: src/enemies/em_larva.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl36.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl37/em_cutscene_ent.o: src/matching/ovl37/em_cutscene_ent.c
+build/matching/enemies/em_cutscene_ent.o: src/enemies/em_cutscene_ent.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl37.text $(INC_FLAGS)  $< -o $@
-build/matching/ovl38/em_event_ent.o: src/matching/ovl38/em_event_ent.c
+build/matching/enemies/em_event_ent.o: src/enemies/em_event_ent.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl38.text $(INC_FLAGS)  $< -o $@
 
@@ -995,379 +995,379 @@ build/elf/boot.elf: build/res/boot/boot_text_000.o build/matching/boot/app/boot_
 build/bin/boot.bin: build/elf/boot.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl01.elf: build/res/ovl01/ovl01_rsp_gfx_000.o build/matching/ovl01/engine/gfx_task.o build/res/ovl01/ovl01_text1_000.o build/matching/ovl01/game/main_loop.o build/matching/ovl01/game/boot_intro.o build/res/ovl01/ovl01_text1_001.o build/matching/ovl01/libjpeg/jcomapi.o build/res/ovl01/ovl01_text1_002.o build/matching/ovl01/libjpeg/jdapi.o build/res/ovl01/ovl01_text1_003.o build/matching/ovl01/libjpeg/jdatasrc.o build/res/ovl01/ovl01_text1_004.o build/matching/ovl01/libjpeg/jdcoefct.o build/res/ovl01/ovl01_text1_005.o build/matching/ovl01/libjpeg/jdcolor.o build/res/ovl01/ovl01_text1_006.o build/matching/ovl01/libjpeg/jddctmgr.o build/res/ovl01/ovl01_text1_007.o build/matching/ovl01/libjpeg/jdhuff.o build/res/ovl01/ovl01_text1_008.o build/matching/ovl01/libjpeg/jdmainct.o build/res/ovl01/ovl01_text1_009.o build/matching/ovl01/libjpeg/jdmarker.o build/res/ovl01/ovl01_text1_010.o build/matching/ovl01/libjpeg/jdmaster.o build/res/ovl01/ovl01_text1_011.o build/matching/ovl01/libjpeg/jdmerge.o build/res/ovl01/ovl01_text1_012.o build/matching/ovl01/libjpeg/jdpostct.o build/res/ovl01/ovl01_text1_013.o build/matching/ovl01/libjpeg/jidctint.o build/res/ovl01/ovl01_text1_014.o build/matching/ovl01/libjpeg/jmemnobs.o build/res/ovl01/ovl01_text1_015.o build/matching/ovl01/libjpeg/jmemmgr.o build/res/ovl01/ovl01_text1_016.o build/matching/ovl01/engine/jpeg_decode.o build/res/ovl01/ovl01_text1_017.o build/matching/ovl01/engine/jpeg_dest.o build/res/ovl01/ovl01_text1_018.o build/matching/ovl01/engine/asset_tag_lut.o build/res/ovl01/ovl01_text1_019.o build/matching/ovl01/game/enemy_loader.o build/res/ovl01/ovl01_text1_020.o build/matching/ovl01/game/actor_kinematics.o build/res/ovl01/ovl01_text1_021.o build/matching/ovl01/game/em_ai_util.o build/res/ovl01/ovl01_text1_022.o build/matching/ovl01/game/esp_mgr.o build/res/ovl01/ovl01_text1_023.o build/matching/ovl01/game/esp_cmd_core.o build/matching/ovl01/game/esp_cmd_proj.o build/matching/ovl01/game/esp_cmd_explosion.o build/matching/ovl01/game/esp_cmd_fx.o build/matching/ovl01/game/esp_cmd_water.o build/res/ovl01/ovl01_text1_024.o build/matching/ovl01/engine/gte_math.o build/res/ovl01/ovl01_text1_025.o build/matching/ovl01/engine/gfx_camera.o build/res/ovl01/ovl01_text1_026.o build/matching/ovl01/engine/gfx_prim2d.o build/res/ovl01/ovl01_text1_027.o build/matching/ovl01/engine/fast_math.o build/res/ovl01/ovl01_text1_028.o build/matching/ovl01/engine/mtx43_math.o build/res/ovl01/ovl01_text1_029.o build/matching/ovl01/game/mirror_reflect.o build/res/ovl01/ovl01_text1_030.o build/matching/ovl01/game/msg_system.o build/matching/ovl01/game/font_render.o build/res/ovl01/ovl01_text1_031.o build/matching/ovl01/engine/task_sched.o build/res/ovl01/ovl01_text1_032.o build/matching/ovl01/engine/pad_ring.o build/res/ovl01/ovl01_text1_033.o build/matching/ovl01/engine/rdram_init.o build/res/ovl01/ovl01_text1_034.o build/matching/ovl01/game/omodel_col.o build/res/ovl01/ovl01_text1_035.o build/matching/ovl01/game/pad_rumble_input.o build/res/ovl01/ovl01_text1_036.o build/matching/ovl01/game/computer_terminal_ui.o build/res/ovl01/ovl01_text1_037.o build/matching/ovl01/game/computer_rpd_lock.o build/matching/ovl01/game/computer_lab_rodem.o build/res/ovl01/ovl01_text1_038.o build/matching/ovl01/game/analog_cam_yaw.o build/matching/ovl01/game/analog_player_steer.o build/matching/ovl01/game/pl_locomotion.o build/matching/ovl01/game/pl_turn_input.o build/matching/ovl01/game/pl_actions_damage.o build/res/ovl01/ovl01_text1_039.o build/matching/ovl01/game/wpn_combat.o build/matching/ovl01/game/wpn_fire_fx.o build/matching/ovl01/game/wpn_heavy_fx.o build/matching/ovl01/game/wpn_projectile.o build/matching/ovl01/game/wpn_auto_fire.o build/matching/ovl01/game/wpn_burst_fire.o build/matching/ovl01/game/wpn_gatling_fire.o build/res/ovl01/ovl01_text1_040.o build/matching/ovl01/game/bg_mask_zbuf.o build/matching/ovl01/game/rdt_room_load.o build/res/ovl01/ovl01_text1_041.o build/matching/ovl01/game/blk_pathfind.o build/res/ovl01/ovl01_text1_042.o build/matching/ovl01/game/morph_vertex_anim.o build/res/ovl01/ovl01_text1_043.o build/matching/ovl01/game/sca_collision.o build/res/ovl01/ovl01_text1_044.o build/matching/ovl01/game/n64_task_sched.o build/res/ovl01/ovl01_text1_045.o build/matching/ovl01/game/scd_vm_core.o build/res/ovl01/ovl01_text1_046.o build/matching/ovl01/game/scd_opcodes_ext.o build/res/ovl01/ovl01_text1_047.o build/matching/ovl01/game/aot_trigger.o build/res/ovl01/ovl01_text1_048.o build/matching/ovl01/game/screen_quake.o build/res/ovl01/ovl01_text1_049.o build/matching/ovl01/game/se_bank_stack.o build/matching/ovl01/game/bgm_room_ctrl.o build/matching/ovl01/game/sound_manager.o build/res/ovl01/ovl01_text1_050.o build/matching/ovl01/game/bgm_seq_ctrl.o build/res/ovl01/ovl01_text1_051.o build/matching/ovl01/game/npc_partner_ai.o build/matching/ovl01/game/partner_combat_ai.o build/matching/ovl01/game/partner_sherry_ai.o build/res/ovl01/ovl01_text1_052.o build/matching/ovl01/game/event_actor_ctrl.o build/res/ovl01/ovl01_text1_053.o build/matching/ovl01/game/camera_light_util.o build/res/ovl01/ovl01_text1_054.o build/matching/ovl01/game/esp_renderer.o build/res/ovl01/ovl01_text1_055.o build/matching/ovl01/game/t64_render_queue.o build/res/ovl01/ovl01_text1_056.o build/matching/ovl01/game/si_pak_thread.o build/res/ovl01/ovl01_text1_057.o build/matching/ovl01/game/rom_dma_heap.o build/res/ovl01/ovl01_text1_058.o build/matching/ovl01/game/skel_anim_engine.o build/res/ovl01/ovl01_text1_059.o build/matching/ovl01/game/arena_alloc.o build/res/ovl01/ovl01_text1_060.o build/matching/ovl01/game/status_core.o build/matching/ovl01/game/status_menu.o build/matching/ovl01/game/status_submenus.o build/res/ovl01/ovl01_text1_061.o build/matching/ovl01/game/itembox_ui.o build/matching/ovl01/game/status_ui_draw.o build/matching/ovl01/game/file_model_3d.o build/res/ovl01/ovl01_text1_062.o build/matching/ovl01/game/game_main_loop.o build/res/ovl01/ovl01_text1_063.o build/matching/ovl01/game/door_transition.o build/res/ovl01/ovl01_text1_064.o build/matching/ovl01/game/sram_save.o build/res/ovl01/ovl01_text1_065.o build/matching/ovl01/game/prologue_seq.o build/res/ovl01/ovl01_text1_066.o build/matching/ovl01/game/fmv_rsp_video.o build/res/ovl01/ovl01_text1_067.o build/matching/ovl01/game/fmv_player.o build/res/ovl01/ovl01_text1_068.o build/matching/ovl01/musyx/seq.o build/res/ovl01/ovl01_text1_069.o build/matching/ovl01/musyx/hw_init.o build/res/ovl01/ovl01_text1_070.o build/matching/ovl01/musyx/synth_ticks.o build/matching/ovl01/musyx/hw_state_ptr.o build/res/ovl01/ovl01_text1_071.o build/matching/ovl01/musyx/hw_pitch.o build/res/ovl01/ovl01_text1_072.o build/matching/ovl01/musyx/synth_part1.o build/matching/ovl01/musyx/synth_handle_voices.o build/matching/ovl01/musyx/synth_part2.o build/res/ovl01/ovl01_text1_073.o build/matching/ovl01/musyx/s_data.o build/matching/ovl01/musyx/stream_core.o build/res/ovl01/ovl01_text1_074.o build/matching/ovl01/musyx/s_3d.o build/res/ovl01/ovl01_text1_075.o build/matching/ovl01/musyx/snd_math.o build/matching/ovl01/musyx/snd_service.o build/res/ovl01/ovl01_text1_076.o build/matching/ovl01/musyx/snd_midictrl.o build/res/ovl01/ovl01_text1_077.o build/matching/ovl01/musyx/synthdata.o build/res/ovl01/ovl01_text1_078.o build/matching/ovl01/musyx/synthvoice.o build/matching/ovl01/musyx/synthvoice_2.o build/res/ovl01/ovl01_text1_079.o build/matching/ovl01/musyx/synthmacros.o build/matching/ovl01/musyx/snd_synthapi_2.o build/matching/ovl01/musyx/snd_volume_api.o build/matching/ovl01/musyx/snd_fx_api.o build/res/ovl01/ovl01_text1_080.o build/res/ovl01/ovl01_rsp_asp_000.o build/matching/ovl01/audio/speech_player.o build/res/ovl01/ovl01_text2_000.o build/matching/ovl01/audio/audio_dma_queue.o build/res/ovl01/ovl01_text2_001.o build/matching/ovl01/audio/audio_stream_decode.o build/res/ovl01/ovl01_text2_002.o build/matching/ovl01/audio/gsm_audio_decode.o build/res/ovl01/ovl01_text2_003.o build/res/ovl01/ovl01_data_000.o build/res/ovl01/ovl01_data_001.o build/res/ovl01/ovl01_data_002.o build/res/ovl01/ovl01_data_003.o build/res/ovl01/ovl01_data_004.o build/res/ovl01/ovl01_data_005.o build/res/ovl01/ovl01_data_006.o build/res/ovl01/ovl01_data_007.o build/res/ovl01/ovl01_data_008.o build/res/ovl01/ovl01_data_009.o build/res/ovl01/ovl01_data_010.o build/res/ovl01/ovl01_data_011.o build/res/ovl01/ovl01_data_012.o build/res/ovl01/ovl01_data_013.o build/res/ovl01/ovl01_data_014.o build/res/ovl01/ovl01_data_015.o build/res/ovl01/ovl01_data_016.o build/res/ovl01/ovl01_data_017.o build/res/ovl01/ovl01_data_018.o build/res/ovl01/ovl01_data_019.o build/res/ovl01/ovl01_data_020.o build/res/ovl01/ovl01_data_021.o build/res/ovl01/ovl01_data_022.o build/res/ovl01/ovl01_data_023.o build/res/ovl01/ovl01_data_024.o build/res/ovl01/ovl01_data_025.o build/res/ovl01/ovl01_data_026.o build/res/ovl01/ovl01_data_027.o build/res/ovl01/ovl01_data_028.o build/res/ovl01/ovl01_data_029.o build/res/ovl01/ovl01_data_030.o build/res/ovl01/ovl01_data_031.o build/res/ovl01/ovl01_data_032.o build/res/ovl01/ovl01_data_033.o build/res/ovl01/ovl01_data_034.o build/res/ovl01/ovl01_data_035.o build/res/ovl01/ovl01_data_036.o build/res/ovl01/ovl01_data_037.o build/res/ovl01/ovl01_data_038.o build/res/ovl01/ovl01_data_039.o build/res/ovl01/ovl01_data_040.o build/res/ovl01/ovl01_data_041.o build/res/ovl01/ovl01_data_042.o build/res/ovl01/ovl01_data_043.o build/res/ovl01/ovl01_data_044.o build/res/ovl01/ovl01_data_045.o build/res/ovl01/ovl01_data_046.o build/res/ovl01/ovl01_data_047.o build/res/ovl01/ovl01_data_048.o build/res/ovl01/ovl01_data_049.o build/res/ovl01/ovl01_data_050.o build/res/ovl01/ovl01_data_051.o build/res/ovl01/ovl01_data_052.o build/res/ovl01/ovl01_data_053.o build/res/ovl01/ovl01_data_054.o build/res/ovl01/ovl01_data_055.o build/res/ovl01/ovl01_data_056.o build/res/ovl01/ovl01_data_057.o build/res/ovl01/ovl01_data_058.o linker/seg_ovl01.ld linker/symbol_addrs.ld
+build/elf/ovl01.elf: build/res/ovl01/ovl01_rsp_gfx_000.o build/matching/engine/gfx_task.o build/res/ovl01/ovl01_text1_000.o build/matching/game/sys/main_loop.o build/matching/game/sys/boot_intro.o build/res/ovl01/ovl01_text1_001.o build/matching/libjpeg/jcomapi.o build/res/ovl01/ovl01_text1_002.o build/matching/libjpeg/jdapi.o build/res/ovl01/ovl01_text1_003.o build/matching/libjpeg/jdatasrc.o build/res/ovl01/ovl01_text1_004.o build/matching/libjpeg/jdcoefct.o build/res/ovl01/ovl01_text1_005.o build/matching/libjpeg/jdcolor.o build/res/ovl01/ovl01_text1_006.o build/matching/libjpeg/jddctmgr.o build/res/ovl01/ovl01_text1_007.o build/matching/libjpeg/jdhuff.o build/res/ovl01/ovl01_text1_008.o build/matching/libjpeg/jdmainct.o build/res/ovl01/ovl01_text1_009.o build/matching/libjpeg/jdmarker.o build/res/ovl01/ovl01_text1_010.o build/matching/libjpeg/jdmaster.o build/res/ovl01/ovl01_text1_011.o build/matching/libjpeg/jdmerge.o build/res/ovl01/ovl01_text1_012.o build/matching/libjpeg/jdpostct.o build/res/ovl01/ovl01_text1_013.o build/matching/libjpeg/jidctint.o build/res/ovl01/ovl01_text1_014.o build/matching/libjpeg/jmemnobs.o build/res/ovl01/ovl01_text1_015.o build/matching/libjpeg/jmemmgr.o build/res/ovl01/ovl01_text1_016.o build/matching/engine/jpeg_decode.o build/res/ovl01/ovl01_text1_017.o build/matching/engine/jpeg_dest.o build/res/ovl01/ovl01_text1_018.o build/matching/engine/asset_tag_lut.o build/res/ovl01/ovl01_text1_019.o build/matching/game/sys/enemy_loader.o build/res/ovl01/ovl01_text1_020.o build/matching/game/world/actor_kinematics.o build/res/ovl01/ovl01_text1_021.o build/matching/game/world/em_ai_util.o build/res/ovl01/ovl01_text1_022.o build/matching/game/esp/esp_mgr.o build/res/ovl01/ovl01_text1_023.o build/matching/game/esp/esp_cmd_core.o build/matching/game/esp/esp_cmd_proj.o build/matching/game/esp/esp_cmd_explosion.o build/matching/game/esp/esp_cmd_fx.o build/matching/game/esp/esp_cmd_water.o build/res/ovl01/ovl01_text1_024.o build/matching/engine/gte_math.o build/res/ovl01/ovl01_text1_025.o build/matching/engine/gfx_camera.o build/res/ovl01/ovl01_text1_026.o build/matching/engine/gfx_prim2d.o build/res/ovl01/ovl01_text1_027.o build/matching/engine/fast_math.o build/res/ovl01/ovl01_text1_028.o build/matching/engine/mtx43_math.o build/res/ovl01/ovl01_text1_029.o build/matching/game/world/mirror_reflect.o build/res/ovl01/ovl01_text1_030.o build/matching/game/ui/msg_system.o build/matching/game/ui/font_render.o build/res/ovl01/ovl01_text1_031.o build/matching/engine/task_sched.o build/res/ovl01/ovl01_text1_032.o build/matching/engine/pad_ring.o build/res/ovl01/ovl01_text1_033.o build/matching/engine/rdram_init.o build/res/ovl01/ovl01_text1_034.o build/matching/game/world/omodel_col.o build/res/ovl01/ovl01_text1_035.o build/matching/game/sys/pad_rumble_input.o build/res/ovl01/ovl01_text1_036.o build/matching/game/ui/computer_terminal_ui.o build/res/ovl01/ovl01_text1_037.o build/matching/game/ui/computer_rpd_lock.o build/matching/game/ui/computer_lab_rodem.o build/res/ovl01/ovl01_text1_038.o build/matching/game/player/analog_cam_yaw.o build/matching/game/player/analog_player_steer.o build/matching/game/player/pl_locomotion.o build/matching/game/player/pl_turn_input.o build/matching/game/player/pl_actions_damage.o build/res/ovl01/ovl01_text1_039.o build/matching/game/weapons/wpn_combat.o build/matching/game/weapons/wpn_fire_fx.o build/matching/game/weapons/wpn_heavy_fx.o build/matching/game/weapons/wpn_projectile.o build/matching/game/weapons/wpn_auto_fire.o build/matching/game/weapons/wpn_burst_fire.o build/matching/game/weapons/wpn_gatling_fire.o build/res/ovl01/ovl01_text1_040.o build/matching/game/world/bg_mask_zbuf.o build/matching/game/world/rdt_room_load.o build/res/ovl01/ovl01_text1_041.o build/matching/game/world/blk_pathfind.o build/res/ovl01/ovl01_text1_042.o build/matching/game/world/morph_vertex_anim.o build/res/ovl01/ovl01_text1_043.o build/matching/game/world/sca_collision.o build/res/ovl01/ovl01_text1_044.o build/matching/game/sys/n64_task_sched.o build/res/ovl01/ovl01_text1_045.o build/matching/game/scd/scd_vm_core.o build/res/ovl01/ovl01_text1_046.o build/matching/game/scd/scd_opcodes_ext.o build/res/ovl01/ovl01_text1_047.o build/matching/game/world/aot_trigger.o build/res/ovl01/ovl01_text1_048.o build/matching/game/world/screen_quake.o build/res/ovl01/ovl01_text1_049.o build/matching/game/sys/se_bank_stack.o build/matching/game/sys/bgm_room_ctrl.o build/matching/game/sys/sound_manager.o build/res/ovl01/ovl01_text1_050.o build/matching/game/sys/bgm_seq_ctrl.o build/res/ovl01/ovl01_text1_051.o build/matching/game/partners/npc_partner_ai.o build/matching/game/partners/partner_combat_ai.o build/matching/game/partners/partner_sherry_ai.o build/res/ovl01/ovl01_text1_052.o build/matching/game/world/event_actor_ctrl.o build/res/ovl01/ovl01_text1_053.o build/matching/game/world/camera_light_util.o build/res/ovl01/ovl01_text1_054.o build/matching/game/esp/esp_renderer.o build/res/ovl01/ovl01_text1_055.o build/matching/game/world/t64_render_queue.o build/res/ovl01/ovl01_text1_056.o build/matching/game/sys/si_pak_thread.o build/res/ovl01/ovl01_text1_057.o build/matching/game/sys/rom_dma_heap.o build/res/ovl01/ovl01_text1_058.o build/matching/game/world/skel_anim_engine.o build/res/ovl01/ovl01_text1_059.o build/matching/game/sys/arena_alloc.o build/res/ovl01/ovl01_text1_060.o build/matching/game/ui/status_core.o build/matching/game/ui/status_menu.o build/matching/game/ui/status_submenus.o build/res/ovl01/ovl01_text1_061.o build/matching/game/ui/itembox_ui.o build/matching/game/ui/status_ui_draw.o build/matching/game/world/file_model_3d.o build/res/ovl01/ovl01_text1_062.o build/matching/game/sys/game_main_loop.o build/res/ovl01/ovl01_text1_063.o build/matching/game/world/door_transition.o build/res/ovl01/ovl01_text1_064.o build/matching/game/sys/sram_save.o build/res/ovl01/ovl01_text1_065.o build/matching/game/sys/prologue_seq.o build/res/ovl01/ovl01_text1_066.o build/matching/game/sys/fmv_rsp_video.o build/res/ovl01/ovl01_text1_067.o build/matching/game/sys/fmv_player.o build/res/ovl01/ovl01_text1_068.o build/matching/audio/musyx/seq.o build/res/ovl01/ovl01_text1_069.o build/matching/audio/musyx/hw_init.o build/res/ovl01/ovl01_text1_070.o build/matching/audio/musyx/synth_ticks.o build/matching/audio/musyx/hw_state_ptr.o build/res/ovl01/ovl01_text1_071.o build/matching/audio/musyx/hw_pitch.o build/res/ovl01/ovl01_text1_072.o build/matching/audio/musyx/synth_part1.o build/matching/audio/musyx/synth_handle_voices.o build/matching/audio/musyx/synth_part2.o build/res/ovl01/ovl01_text1_073.o build/matching/audio/musyx/s_data.o build/matching/audio/musyx/stream_core.o build/res/ovl01/ovl01_text1_074.o build/matching/audio/musyx/s_3d.o build/res/ovl01/ovl01_text1_075.o build/matching/audio/musyx/snd_math.o build/matching/audio/musyx/snd_service.o build/res/ovl01/ovl01_text1_076.o build/matching/audio/musyx/snd_midictrl.o build/res/ovl01/ovl01_text1_077.o build/matching/audio/musyx/synthdata.o build/res/ovl01/ovl01_text1_078.o build/matching/audio/musyx/synthvoice.o build/matching/audio/musyx/synthvoice_2.o build/res/ovl01/ovl01_text1_079.o build/matching/audio/musyx/synthmacros.o build/matching/audio/musyx/snd_synthapi_2.o build/matching/audio/musyx/snd_volume_api.o build/matching/audio/musyx/snd_fx_api.o build/res/ovl01/ovl01_text1_080.o build/res/ovl01/ovl01_rsp_asp_000.o build/matching/audio/speech_player.o build/res/ovl01/ovl01_text2_000.o build/matching/audio/audio_dma_queue.o build/res/ovl01/ovl01_text2_001.o build/matching/audio/audio_stream_decode.o build/res/ovl01/ovl01_text2_002.o build/matching/audio/gsm_audio_decode.o build/res/ovl01/ovl01_text2_003.o build/res/ovl01/ovl01_data_000.o build/res/ovl01/ovl01_data_001.o build/res/ovl01/ovl01_data_002.o build/res/ovl01/ovl01_data_003.o build/res/ovl01/ovl01_data_004.o build/res/ovl01/ovl01_data_005.o build/res/ovl01/ovl01_data_006.o build/res/ovl01/ovl01_data_007.o build/res/ovl01/ovl01_data_008.o build/res/ovl01/ovl01_data_009.o build/res/ovl01/ovl01_data_010.o build/res/ovl01/ovl01_data_011.o build/res/ovl01/ovl01_data_012.o build/res/ovl01/ovl01_data_013.o build/res/ovl01/ovl01_data_014.o build/res/ovl01/ovl01_data_015.o build/res/ovl01/ovl01_data_016.o build/res/ovl01/ovl01_data_017.o build/res/ovl01/ovl01_data_018.o build/res/ovl01/ovl01_data_019.o build/res/ovl01/ovl01_data_020.o build/res/ovl01/ovl01_data_021.o build/res/ovl01/ovl01_data_022.o build/res/ovl01/ovl01_data_023.o build/res/ovl01/ovl01_data_024.o build/res/ovl01/ovl01_data_025.o build/res/ovl01/ovl01_data_026.o build/res/ovl01/ovl01_data_027.o build/res/ovl01/ovl01_data_028.o build/res/ovl01/ovl01_data_029.o build/res/ovl01/ovl01_data_030.o build/res/ovl01/ovl01_data_031.o build/res/ovl01/ovl01_data_032.o build/res/ovl01/ovl01_data_033.o build/res/ovl01/ovl01_data_034.o build/res/ovl01/ovl01_data_035.o build/res/ovl01/ovl01_data_036.o build/res/ovl01/ovl01_data_037.o build/res/ovl01/ovl01_data_038.o build/res/ovl01/ovl01_data_039.o build/res/ovl01/ovl01_data_040.o build/res/ovl01/ovl01_data_041.o build/res/ovl01/ovl01_data_042.o build/res/ovl01/ovl01_data_043.o build/res/ovl01/ovl01_data_044.o build/res/ovl01/ovl01_data_045.o build/res/ovl01/ovl01_data_046.o build/res/ovl01/ovl01_data_047.o build/res/ovl01/ovl01_data_048.o build/res/ovl01/ovl01_data_049.o build/res/ovl01/ovl01_data_050.o build/res/ovl01/ovl01_data_051.o build/res/ovl01/ovl01_data_052.o build/res/ovl01/ovl01_data_053.o build/res/ovl01/ovl01_data_054.o build/res/ovl01/ovl01_data_055.o build/res/ovl01/ovl01_data_056.o build/res/ovl01/ovl01_data_057.o build/res/ovl01/ovl01_data_058.o linker/seg_ovl01.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl01.ld --no-check-sections -o $@
 build/bin/ovl01.bin: build/elf/ovl01.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl02.elf: build/matching/ovl02/mpeg_bitstream.o build/res/ovl02/ovl02_text_000.o build/matching/ovl02/mpeg_block.o build/res/ovl02/ovl02_text_001.o build/matching/ovl02/mpeg_header.o build/res/ovl02/ovl02_text_002.o build/matching/ovl02/mpeg_picture.o build/res/ovl02/ovl02_text_003.o build/matching/ovl02/mpeg_vlc.o build/res/ovl02/ovl02_text_004.o build/matching/ovl02/mpeg_idct.o build/res/ovl02/ovl02_text_005.o build/matching/ovl02/mpeg_mem.o build/res/ovl02/ovl02_text_006.o build/matching/ovl02/mpeg_motion.o build/res/ovl02/ovl02_text_007.o build/matching/ovl02/mpeg_player.o build/res/ovl02/ovl02_text_008.o build/matching/ovl02/mpeg_recon.o build/res/ovl02/ovl02_text_009.o build/res/ovl02/ovl02_data_000.o build/res/ovl02/ovl02_data_001.o linker/seg_ovl02.ld linker/symbol_addrs.ld
+build/elf/ovl02.elf: build/matching/fmv/mpeg_bitstream.o build/res/ovl02/ovl02_text_000.o build/matching/fmv/mpeg_block.o build/res/ovl02/ovl02_text_001.o build/matching/fmv/mpeg_header.o build/res/ovl02/ovl02_text_002.o build/matching/fmv/mpeg_picture.o build/res/ovl02/ovl02_text_003.o build/matching/fmv/mpeg_vlc.o build/res/ovl02/ovl02_text_004.o build/matching/fmv/mpeg_idct.o build/res/ovl02/ovl02_text_005.o build/matching/fmv/mpeg_mem.o build/res/ovl02/ovl02_text_006.o build/matching/fmv/mpeg_motion.o build/res/ovl02/ovl02_text_007.o build/matching/fmv/mpeg_player.o build/res/ovl02/ovl02_text_008.o build/matching/fmv/mpeg_recon.o build/res/ovl02/ovl02_text_009.o build/res/ovl02/ovl02_data_000.o build/res/ovl02/ovl02_data_001.o linker/seg_ovl02.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl02.ld --no-check-sections -o $@
 build/bin/ovl02.bin: build/elf/ovl02.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl03.elf: build/matching/ovl03/title_main.o build/matching/ovl03/title_menus.o build/matching/ovl03/title_game_init.o build/res/ovl03/ovl03_data_000.o build/res/ovl03/ovl03_data_001.o build/res/ovl03/ovl03_data_002.o build/res/ovl03/ovl03_data_003.o linker/seg_ovl03.ld linker/symbol_addrs.ld
+build/elf/ovl03.elf: build/matching/menus/title/title_main.o build/matching/menus/title/title_menus.o build/matching/menus/title/title_game_init.o build/res/ovl03/ovl03_data_000.o build/res/ovl03/ovl03_data_001.o build/res/ovl03/ovl03_data_002.o build/res/ovl03/ovl03_data_003.o linker/seg_ovl03.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl03.ld --no-check-sections -o $@
 build/bin/ovl03.bin: build/elf/ovl03.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl04.elf: build/matching/ovl04/saveui_menu.o build/matching/ovl04/saveui_render.o build/matching/ovl04/saveui_fileio.o build/matching/ovl04/saveui_pak.o build/res/ovl04/ovl04_text_000.o build/res/ovl04/ovl04_data_000.o build/res/ovl04/ovl04_data_001.o build/res/ovl04/ovl04_data_002.o build/res/ovl04/ovl04_data_003.o linker/seg_ovl04.ld linker/symbol_addrs.ld
+build/elf/ovl04.elf: build/matching/menus/save/saveui_menu.o build/matching/menus/save/saveui_render.o build/matching/menus/save/saveui_fileio.o build/matching/menus/save/saveui_pak.o build/res/ovl04/ovl04_text_000.o build/res/ovl04/ovl04_data_000.o build/res/ovl04/ovl04_data_001.o build/res/ovl04/ovl04_data_002.o build/res/ovl04/ovl04_data_003.o linker/seg_ovl04.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl04.ld --no-check-sections -o $@
 build/bin/ovl04.bin: build/elf/ovl04.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl05.elf: build/matching/ovl05/optui_main.o build/res/ovl05/ovl05_text_000.o build/res/ovl05/ovl05_data_000.o linker/seg_ovl05.ld linker/symbol_addrs.ld
+build/elf/ovl05.elf: build/matching/menus/options/optui_main.o build/res/ovl05/ovl05_text_000.o build/res/ovl05/ovl05_data_000.o linker/seg_ovl05.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl05.ld --no-check-sections -o $@
 build/bin/ovl05.bin: build/elf/ovl05.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl07.elf: build/matching/ovl07/ending_results.o build/matching/ovl07/ending_credits.o build/res/ovl07/ovl07_data_000.o build/res/ovl07/ovl07_data_001.o build/res/ovl07/ovl07_data_002.o linker/seg_ovl07.ld linker/symbol_addrs.ld
+build/elf/ovl07.elf: build/matching/menus/ending/ending_results.o build/matching/menus/ending/ending_credits.o build/res/ovl07/ovl07_data_000.o build/res/ovl07/ovl07_data_001.o build/res/ovl07/ovl07_data_002.o linker/seg_ovl07.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl07.ld --no-check-sections -o $@
 build/bin/ovl07.bin: build/elf/ovl07.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl10.elf: build/matching/ovl10/gameover_main.o build/res/ovl10/ovl10_text_000.o build/res/ovl10/ovl10_data_000.o build/res/ovl10/ovl10_data_001.o linker/seg_ovl10.ld linker/symbol_addrs.ld
+build/elf/ovl10.elf: build/matching/menus/gameover/gameover_main.o build/res/ovl10/ovl10_text_000.o build/res/ovl10/ovl10_data_000.o build/res/ovl10/ovl10_data_001.o linker/seg_ovl10.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl10.ld --no-check-sections -o $@
 build/bin/ovl10.bin: build/elf/ovl10.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl11.elf: build/matching/ovl11/em_zombie_main.o build/matching/ovl11/em_zombie_actions.o build/matching/ovl11/em_zombie_damage.o build/matching/ovl11/em_zombie_death.o build/matching/ovl11/em_zombie_event.o build/matching/ovl11/em_zombie_gore.o build/matching/ovl11/em_zombie_limb.o build/res/ovl11/ovl11_data_000.o build/res/ovl11/ovl11_data_001.o build/res/ovl11/ovl11_data_002.o build/res/ovl11/ovl11_data_003.o build/res/ovl11/ovl11_data_004.o build/res/ovl11/ovl11_data_005.o build/res/ovl11/ovl11_data_006.o build/res/ovl11/ovl11_data_007.o linker/seg_ovl11.ld linker/symbol_addrs.ld
+build/elf/ovl11.elf: build/matching/enemies/zombie/em_zombie_main.o build/matching/enemies/zombie/em_zombie_actions.o build/matching/enemies/zombie/em_zombie_damage.o build/matching/enemies/zombie/em_zombie_death.o build/matching/enemies/zombie/em_zombie_event.o build/matching/enemies/zombie/em_zombie_gore.o build/matching/enemies/zombie/em_zombie_limb.o build/res/ovl11/ovl11_data_000.o build/res/ovl11/ovl11_data_001.o build/res/ovl11/ovl11_data_002.o build/res/ovl11/ovl11_data_003.o build/res/ovl11/ovl11_data_004.o build/res/ovl11/ovl11_data_005.o build/res/ovl11/ovl11_data_006.o build/res/ovl11/ovl11_data_007.o linker/seg_ovl11.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl11.ld --no-check-sections -o $@
 build/bin/ovl11.bin: build/elf/ovl11.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl11_slot2.elf: build/matching/ovl11/em_zombie_main.o build/matching/ovl11/em_zombie_actions.o build/matching/ovl11/em_zombie_damage.o build/matching/ovl11/em_zombie_death.o build/matching/ovl11/em_zombie_event.o build/matching/ovl11/em_zombie_gore.o build/matching/ovl11/em_zombie_limb.o build/res/ovl11_slot2/ovl11_data_000.o build/res/ovl11_slot2/ovl11_data_001.o build/res/ovl11_slot2/ovl11_data_002.o build/res/ovl11_slot2/ovl11_data_003.o build/res/ovl11_slot2/ovl11_data_004.o build/res/ovl11_slot2/ovl11_data_005.o build/res/ovl11_slot2/ovl11_data_006.o build/res/ovl11_slot2/ovl11_data_007.o linker/seg_ovl11_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl11_slot2.elf: build/matching/enemies/zombie/em_zombie_main.o build/matching/enemies/zombie/em_zombie_actions.o build/matching/enemies/zombie/em_zombie_damage.o build/matching/enemies/zombie/em_zombie_death.o build/matching/enemies/zombie/em_zombie_event.o build/matching/enemies/zombie/em_zombie_gore.o build/matching/enemies/zombie/em_zombie_limb.o build/res/ovl11_slot2/ovl11_data_000.o build/res/ovl11_slot2/ovl11_data_001.o build/res/ovl11_slot2/ovl11_data_002.o build/res/ovl11_slot2/ovl11_data_003.o build/res/ovl11_slot2/ovl11_data_004.o build/res/ovl11_slot2/ovl11_data_005.o build/res/ovl11_slot2/ovl11_data_006.o build/res/ovl11_slot2/ovl11_data_007.o linker/seg_ovl11_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl11_slot2.ld --no-check-sections -o $@
 build/bin/ovl11_slot2.bin: build/elf/ovl11_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl12.elf: build/matching/ovl12/em_cerberus.o build/res/ovl12/ovl12_text_000.o build/res/ovl12/ovl12_data_000.o linker/seg_ovl12.ld linker/symbol_addrs.ld
+build/elf/ovl12.elf: build/matching/enemies/em_cerberus.o build/res/ovl12/ovl12_text_000.o build/res/ovl12/ovl12_data_000.o linker/seg_ovl12.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl12.ld --no-check-sections -o $@
 build/bin/ovl12.bin: build/elf/ovl12.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl12_slot2.elf: build/matching/ovl12/em_cerberus.o build/res/ovl12_slot2/ovl12_text_000.o build/res/ovl12_slot2/ovl12_data_000.o linker/seg_ovl12_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl12_slot2.elf: build/matching/enemies/em_cerberus.o build/res/ovl12_slot2/ovl12_text_000.o build/res/ovl12_slot2/ovl12_data_000.o linker/seg_ovl12_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl12_slot2.ld --no-check-sections -o $@
 build/bin/ovl12_slot2.bin: build/elf/ovl12_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl13.elf: build/matching/ovl13/em_crow.o build/res/ovl13/ovl13_text_000.o build/res/ovl13/ovl13_data_000.o linker/seg_ovl13.ld linker/symbol_addrs.ld
+build/elf/ovl13.elf: build/matching/enemies/em_crow.o build/res/ovl13/ovl13_text_000.o build/res/ovl13/ovl13_data_000.o linker/seg_ovl13.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl13.ld --no-check-sections -o $@
 build/bin/ovl13.bin: build/elf/ovl13.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl13_slot2.elf: build/matching/ovl13/em_crow.o build/res/ovl13_slot2/ovl13_text_000.o build/res/ovl13_slot2/ovl13_data_000.o linker/seg_ovl13_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl13_slot2.elf: build/matching/enemies/em_crow.o build/res/ovl13_slot2/ovl13_text_000.o build/res/ovl13_slot2/ovl13_data_000.o linker/seg_ovl13_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl13_slot2.ld --no-check-sections -o $@
 build/bin/ovl13_slot2.bin: build/elf/ovl13_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl14.elf: build/matching/ovl14/em_licker_util.o build/matching/ovl14/em_licker_actions.o build/matching/ovl14/em_licker_main.o build/matching/ovl14/em_licker_leap.o build/matching/ovl14/em_licker_ceiling.o build/matching/ovl14/em_licker_damage.o build/res/ovl14/ovl14_text_000.o build/res/ovl14/ovl14_data_000.o build/res/ovl14/ovl14_data_001.o build/res/ovl14/ovl14_data_002.o build/res/ovl14/ovl14_data_003.o build/res/ovl14/ovl14_data_004.o build/res/ovl14/ovl14_data_005.o build/res/ovl14/ovl14_data_006.o linker/seg_ovl14.ld linker/symbol_addrs.ld
+build/elf/ovl14.elf: build/matching/enemies/licker/em_licker_util.o build/matching/enemies/licker/em_licker_actions.o build/matching/enemies/licker/em_licker_main.o build/matching/enemies/licker/em_licker_leap.o build/matching/enemies/licker/em_licker_ceiling.o build/matching/enemies/licker/em_licker_damage.o build/res/ovl14/ovl14_text_000.o build/res/ovl14/ovl14_data_000.o build/res/ovl14/ovl14_data_001.o build/res/ovl14/ovl14_data_002.o build/res/ovl14/ovl14_data_003.o build/res/ovl14/ovl14_data_004.o build/res/ovl14/ovl14_data_005.o build/res/ovl14/ovl14_data_006.o linker/seg_ovl14.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl14.ld --no-check-sections -o $@
 build/bin/ovl14.bin: build/elf/ovl14.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl14_slot2.elf: build/matching/ovl14/em_licker_util.o build/matching/ovl14/em_licker_actions.o build/matching/ovl14/em_licker_main.o build/matching/ovl14/em_licker_leap.o build/matching/ovl14/em_licker_ceiling.o build/matching/ovl14/em_licker_damage.o build/res/ovl14_slot2/ovl14_text_000.o build/res/ovl14_slot2/ovl14_data_000.o build/res/ovl14_slot2/ovl14_data_001.o build/res/ovl14_slot2/ovl14_data_002.o build/res/ovl14_slot2/ovl14_data_003.o build/res/ovl14_slot2/ovl14_data_004.o build/res/ovl14_slot2/ovl14_data_005.o build/res/ovl14_slot2/ovl14_data_006.o linker/seg_ovl14_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl14_slot2.elf: build/matching/enemies/licker/em_licker_util.o build/matching/enemies/licker/em_licker_actions.o build/matching/enemies/licker/em_licker_main.o build/matching/enemies/licker/em_licker_leap.o build/matching/enemies/licker/em_licker_ceiling.o build/matching/enemies/licker/em_licker_damage.o build/res/ovl14_slot2/ovl14_text_000.o build/res/ovl14_slot2/ovl14_data_000.o build/res/ovl14_slot2/ovl14_data_001.o build/res/ovl14_slot2/ovl14_data_002.o build/res/ovl14_slot2/ovl14_data_003.o build/res/ovl14_slot2/ovl14_data_004.o build/res/ovl14_slot2/ovl14_data_005.o build/res/ovl14_slot2/ovl14_data_006.o linker/seg_ovl14_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl14_slot2.ld --no-check-sections -o $@
 build/bin/ovl14_slot2.bin: build/elf/ovl14_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl15.elf: build/matching/ovl15/em_alligator_main.o build/matching/ovl15/em_alligator_fx.o build/res/ovl15/ovl15_text_000.o build/res/ovl15/ovl15_data_000.o build/res/ovl15/ovl15_data_001.o linker/seg_ovl15.ld linker/symbol_addrs.ld
+build/elf/ovl15.elf: build/matching/enemies/alligator/em_alligator_main.o build/matching/enemies/alligator/em_alligator_fx.o build/res/ovl15/ovl15_text_000.o build/res/ovl15/ovl15_data_000.o build/res/ovl15/ovl15_data_001.o linker/seg_ovl15.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl15.ld --no-check-sections -o $@
 build/bin/ovl15.bin: build/elf/ovl15.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl15_slot2.elf: build/matching/ovl15/em_alligator_main.o build/matching/ovl15/em_alligator_fx.o build/res/ovl15_slot2/ovl15_text_000.o build/res/ovl15_slot2/ovl15_data_000.o build/res/ovl15_slot2/ovl15_data_001.o linker/seg_ovl15_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl15_slot2.elf: build/matching/enemies/alligator/em_alligator_main.o build/matching/enemies/alligator/em_alligator_fx.o build/res/ovl15_slot2/ovl15_text_000.o build/res/ovl15_slot2/ovl15_data_000.o build/res/ovl15_slot2/ovl15_data_001.o linker/seg_ovl15_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl15_slot2.ld --no-check-sections -o $@
 build/bin/ovl15_slot2.bin: build/elf/ovl15_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl16.elf: build/matching/ovl16/em_licker_lab_util.o build/matching/ovl16/em_licker_lab_actions.o build/matching/ovl16/em_licker_lab_main.o build/matching/ovl16/em_licker_lab_damage.o build/res/ovl16/ovl16_text_000.o build/res/ovl16/ovl16_data_000.o build/res/ovl16/ovl16_data_001.o build/res/ovl16/ovl16_data_002.o build/res/ovl16/ovl16_data_003.o build/res/ovl16/ovl16_data_004.o linker/seg_ovl16.ld linker/symbol_addrs.ld
+build/elf/ovl16.elf: build/matching/enemies/licker_lab/em_licker_lab_util.o build/matching/enemies/licker_lab/em_licker_lab_actions.o build/matching/enemies/licker_lab/em_licker_lab_main.o build/matching/enemies/licker_lab/em_licker_lab_damage.o build/res/ovl16/ovl16_text_000.o build/res/ovl16/ovl16_data_000.o build/res/ovl16/ovl16_data_001.o build/res/ovl16/ovl16_data_002.o build/res/ovl16/ovl16_data_003.o build/res/ovl16/ovl16_data_004.o linker/seg_ovl16.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl16.ld --no-check-sections -o $@
 build/bin/ovl16.bin: build/elf/ovl16.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl16_slot2.elf: build/matching/ovl16/em_licker_lab_util.o build/matching/ovl16/em_licker_lab_actions.o build/matching/ovl16/em_licker_lab_main.o build/matching/ovl16/em_licker_lab_damage.o build/res/ovl16_slot2/ovl16_text_000.o build/res/ovl16_slot2/ovl16_data_000.o build/res/ovl16_slot2/ovl16_data_001.o build/res/ovl16_slot2/ovl16_data_002.o build/res/ovl16_slot2/ovl16_data_003.o build/res/ovl16_slot2/ovl16_data_004.o linker/seg_ovl16_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl16_slot2.elf: build/matching/enemies/licker_lab/em_licker_lab_util.o build/matching/enemies/licker_lab/em_licker_lab_actions.o build/matching/enemies/licker_lab/em_licker_lab_main.o build/matching/enemies/licker_lab/em_licker_lab_damage.o build/res/ovl16_slot2/ovl16_text_000.o build/res/ovl16_slot2/ovl16_data_000.o build/res/ovl16_slot2/ovl16_data_001.o build/res/ovl16_slot2/ovl16_data_002.o build/res/ovl16_slot2/ovl16_data_003.o build/res/ovl16_slot2/ovl16_data_004.o linker/seg_ovl16_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl16_slot2.ld --no-check-sections -o $@
 build/bin/ovl16_slot2.bin: build/elf/ovl16_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl17.elf: build/matching/ovl17/em_spider_main.o build/matching/ovl17/em_spider_ai.o build/res/ovl17/ovl17_data_000.o build/res/ovl17/ovl17_data_001.o linker/seg_ovl17.ld linker/symbol_addrs.ld
+build/elf/ovl17.elf: build/matching/enemies/spider/em_spider_main.o build/matching/enemies/spider/em_spider_ai.o build/res/ovl17/ovl17_data_000.o build/res/ovl17/ovl17_data_001.o linker/seg_ovl17.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl17.ld --no-check-sections -o $@
 build/bin/ovl17.bin: build/elf/ovl17.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl17_slot2.elf: build/matching/ovl17/em_spider_main.o build/matching/ovl17/em_spider_ai.o build/res/ovl17_slot2/ovl17_data_000.o build/res/ovl17_slot2/ovl17_data_001.o linker/seg_ovl17_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl17_slot2.elf: build/matching/enemies/spider/em_spider_main.o build/matching/enemies/spider/em_spider_ai.o build/res/ovl17_slot2/ovl17_data_000.o build/res/ovl17_slot2/ovl17_data_001.o linker/seg_ovl17_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl17_slot2.ld --no-check-sections -o $@
 build/bin/ovl17_slot2.bin: build/elf/ovl17_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl18.elf: build/matching/ovl18/em_spiderling.o build/res/ovl18/ovl18_text_000.o build/res/ovl18/ovl18_data_000.o linker/seg_ovl18.ld linker/symbol_addrs.ld
+build/elf/ovl18.elf: build/matching/enemies/em_spiderling.o build/res/ovl18/ovl18_text_000.o build/res/ovl18/ovl18_data_000.o linker/seg_ovl18.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl18.ld --no-check-sections -o $@
 build/bin/ovl18.bin: build/elf/ovl18.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl18_slot2.elf: build/matching/ovl18/em_spiderling.o build/res/ovl18_slot2/ovl18_text_000.o build/res/ovl18_slot2/ovl18_data_000.o linker/seg_ovl18_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl18_slot2.elf: build/matching/enemies/em_spiderling.o build/res/ovl18_slot2/ovl18_text_000.o build/res/ovl18_slot2/ovl18_data_000.o linker/seg_ovl18_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl18_slot2.ld --no-check-sections -o $@
 build/bin/ovl18_slot2.bin: build/elf/ovl18_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl19.elf: build/matching/ovl19/em_g_embryo_main.o build/matching/ovl19/em_g_embryo_attack.o build/res/ovl19/ovl19_data_000.o build/res/ovl19/ovl19_data_001.o build/res/ovl19/ovl19_data_002.o linker/seg_ovl19.ld linker/symbol_addrs.ld
+build/elf/ovl19.elf: build/matching/enemies/g_embryo/em_g_embryo_main.o build/matching/enemies/g_embryo/em_g_embryo_attack.o build/res/ovl19/ovl19_data_000.o build/res/ovl19/ovl19_data_001.o build/res/ovl19/ovl19_data_002.o linker/seg_ovl19.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl19.ld --no-check-sections -o $@
 build/bin/ovl19.bin: build/elf/ovl19.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl19_slot2.elf: build/matching/ovl19/em_g_embryo_main.o build/matching/ovl19/em_g_embryo_attack.o build/res/ovl19_slot2/ovl19_data_000.o build/res/ovl19_slot2/ovl19_data_001.o build/res/ovl19_slot2/ovl19_data_002.o linker/seg_ovl19_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl19_slot2.elf: build/matching/enemies/g_embryo/em_g_embryo_main.o build/matching/enemies/g_embryo/em_g_embryo_attack.o build/res/ovl19_slot2/ovl19_data_000.o build/res/ovl19_slot2/ovl19_data_001.o build/res/ovl19_slot2/ovl19_data_002.o linker/seg_ovl19_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl19_slot2.ld --no-check-sections -o $@
 build/bin/ovl19_slot2.bin: build/elf/ovl19_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl20.elf: build/matching/ovl20/em_g_adult.o build/res/ovl20/ovl20_text_000.o build/res/ovl20/ovl20_data_000.o linker/seg_ovl20.ld linker/symbol_addrs.ld
+build/elf/ovl20.elf: build/matching/enemies/em_g_adult.o build/res/ovl20/ovl20_text_000.o build/res/ovl20/ovl20_data_000.o linker/seg_ovl20.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl20.ld --no-check-sections -o $@
 build/bin/ovl20.bin: build/elf/ovl20.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl20_slot2.elf: build/matching/ovl20/em_g_adult.o build/res/ovl20_slot2/ovl20_text_000.o build/res/ovl20_slot2/ovl20_data_000.o linker/seg_ovl20_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl20_slot2.elf: build/matching/enemies/em_g_adult.o build/res/ovl20_slot2/ovl20_text_000.o build/res/ovl20_slot2/ovl20_data_000.o linker/seg_ovl20_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl20_slot2.ld --no-check-sections -o $@
 build/bin/ovl20_slot2.bin: build/elf/ovl20_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl21.elf: build/matching/ovl21/em_roach.o build/res/ovl21/ovl21_text_000.o build/res/ovl21/ovl21_data_000.o build/res/ovl21/ovl21_data_001.o linker/seg_ovl21.ld linker/symbol_addrs.ld
+build/elf/ovl21.elf: build/matching/enemies/em_roach.o build/res/ovl21/ovl21_text_000.o build/res/ovl21/ovl21_data_000.o build/res/ovl21/ovl21_data_001.o linker/seg_ovl21.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl21.ld --no-check-sections -o $@
 build/bin/ovl21.bin: build/elf/ovl21.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl21_slot2.elf: build/matching/ovl21/em_roach.o build/res/ovl21_slot2/ovl21_text_000.o build/res/ovl21_slot2/ovl21_data_000.o build/res/ovl21_slot2/ovl21_data_001.o linker/seg_ovl21_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl21_slot2.elf: build/matching/enemies/em_roach.o build/res/ovl21_slot2/ovl21_text_000.o build/res/ovl21_slot2/ovl21_data_000.o build/res/ovl21_slot2/ovl21_data_001.o linker/seg_ovl21_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl21_slot2.ld --no-check-sections -o $@
 build/bin/ovl21_slot2.bin: build/elf/ovl21_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl22.elf: build/matching/ovl22/em_tyrant.o build/res/ovl22/ovl22_text_000.o build/res/ovl22/ovl22_data_000.o linker/seg_ovl22.ld linker/symbol_addrs.ld
+build/elf/ovl22.elf: build/matching/enemies/em_tyrant.o build/res/ovl22/ovl22_text_000.o build/res/ovl22/ovl22_data_000.o linker/seg_ovl22.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl22.ld --no-check-sections -o $@
 build/bin/ovl22.bin: build/elf/ovl22.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl22_slot2.elf: build/matching/ovl22/em_tyrant.o build/res/ovl22_slot2/ovl22_text_000.o build/res/ovl22_slot2/ovl22_data_000.o linker/seg_ovl22_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl22_slot2.elf: build/matching/enemies/em_tyrant.o build/res/ovl22_slot2/ovl22_text_000.o build/res/ovl22_slot2/ovl22_data_000.o linker/seg_ovl22_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl22_slot2.ld --no-check-sections -o $@
 build/bin/ovl22_slot2.bin: build/elf/ovl22_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl23.elf: build/matching/ovl23/em_super_tyrant_core.o build/matching/ovl23/em_super_tyrant_combat.o build/res/ovl23/ovl23_text_000.o build/res/ovl23/ovl23_data_000.o build/res/ovl23/ovl23_data_001.o linker/seg_ovl23.ld linker/symbol_addrs.ld
+build/elf/ovl23.elf: build/matching/enemies/super_tyrant/em_super_tyrant_core.o build/matching/enemies/super_tyrant/em_super_tyrant_combat.o build/res/ovl23/ovl23_text_000.o build/res/ovl23/ovl23_data_000.o build/res/ovl23/ovl23_data_001.o linker/seg_ovl23.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl23.ld --no-check-sections -o $@
 build/bin/ovl23.bin: build/elf/ovl23.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl23_slot2.elf: build/matching/ovl23/em_super_tyrant_core.o build/matching/ovl23/em_super_tyrant_combat.o build/res/ovl23_slot2/ovl23_text_000.o build/res/ovl23_slot2/ovl23_data_000.o build/res/ovl23_slot2/ovl23_data_001.o linker/seg_ovl23_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl23_slot2.elf: build/matching/enemies/super_tyrant/em_super_tyrant_core.o build/matching/enemies/super_tyrant/em_super_tyrant_combat.o build/res/ovl23_slot2/ovl23_text_000.o build/res/ovl23_slot2/ovl23_data_000.o build/res/ovl23_slot2/ovl23_data_001.o linker/seg_ovl23_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl23_slot2.ld --no-check-sections -o $@
 build/bin/ovl23_slot2.bin: build/elf/ovl23_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl24.elf: build/matching/ovl24/em_wall_arms.o linker/seg_ovl24.ld linker/symbol_addrs.ld
+build/elf/ovl24.elf: build/matching/enemies/em_wall_arms.o linker/seg_ovl24.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl24.ld --no-check-sections -o $@
 build/bin/ovl24.bin: build/elf/ovl24.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl24_slot2.elf: build/matching/ovl24/em_wall_arms.o linker/seg_ovl24_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl24_slot2.elf: build/matching/enemies/em_wall_arms.o linker/seg_ovl24_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl24_slot2.ld --no-check-sections -o $@
 build/bin/ovl24_slot2.bin: build/elf/ovl24_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl25.elf: build/matching/ovl25/em_ivy_vine.o build/res/ovl25/ovl25_text_000.o build/res/ovl25/ovl25_data_000.o linker/seg_ovl25.ld linker/symbol_addrs.ld
+build/elf/ovl25.elf: build/matching/enemies/em_ivy_vine.o build/res/ovl25/ovl25_text_000.o build/res/ovl25/ovl25_data_000.o linker/seg_ovl25.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl25.ld --no-check-sections -o $@
 build/bin/ovl25.bin: build/elf/ovl25.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl25_slot2.elf: build/matching/ovl25/em_ivy_vine.o build/res/ovl25_slot2/ovl25_text_000.o build/res/ovl25_slot2/ovl25_data_000.o linker/seg_ovl25_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl25_slot2.elf: build/matching/enemies/em_ivy_vine.o build/res/ovl25_slot2/ovl25_text_000.o build/res/ovl25_slot2/ovl25_data_000.o linker/seg_ovl25_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl25_slot2.ld --no-check-sections -o $@
 build/bin/ovl25_slot2.bin: build/elf/ovl25_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl26.elf: build/matching/ovl26/em_ivy.o build/res/ovl26/ovl26_text_000.o build/res/ovl26/ovl26_data_000.o linker/seg_ovl26.ld linker/symbol_addrs.ld
+build/elf/ovl26.elf: build/matching/enemies/em_ivy.o build/res/ovl26/ovl26_text_000.o build/res/ovl26/ovl26_data_000.o linker/seg_ovl26.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl26.ld --no-check-sections -o $@
 build/bin/ovl26.bin: build/elf/ovl26.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl26_slot2.elf: build/matching/ovl26/em_ivy.o build/res/ovl26_slot2/ovl26_text_000.o build/res/ovl26_slot2/ovl26_data_000.o linker/seg_ovl26_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl26_slot2.elf: build/matching/enemies/em_ivy.o build/res/ovl26_slot2/ovl26_text_000.o build/res/ovl26_slot2/ovl26_data_000.o linker/seg_ovl26_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl26_slot2.ld --no-check-sections -o $@
 build/bin/ovl26_slot2.bin: build/elf/ovl26_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl27.elf: build/matching/ovl27/em_ivy_tendril.o build/res/ovl27/ovl27_data_000.o linker/seg_ovl27.ld linker/symbol_addrs.ld
+build/elf/ovl27.elf: build/matching/enemies/em_ivy_tendril.o build/res/ovl27/ovl27_data_000.o linker/seg_ovl27.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl27.ld --no-check-sections -o $@
 build/bin/ovl27.bin: build/elf/ovl27.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl27_slot2.elf: build/matching/ovl27/em_ivy_tendril.o build/res/ovl27_slot2/ovl27_data_000.o linker/seg_ovl27_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl27_slot2.elf: build/matching/enemies/em_ivy_tendril.o build/res/ovl27_slot2/ovl27_data_000.o linker/seg_ovl27_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl27_slot2.ld --no-check-sections -o $@
 build/bin/ovl27_slot2.bin: build/elf/ovl27_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl28.elf: build/matching/ovl28/em_birkin_g1.o build/res/ovl28/ovl28_text_000.o build/res/ovl28/ovl28_data_000.o build/res/ovl28/ovl28_data_001.o linker/seg_ovl28.ld linker/symbol_addrs.ld
+build/elf/ovl28.elf: build/matching/enemies/em_birkin_g1.o build/res/ovl28/ovl28_text_000.o build/res/ovl28/ovl28_data_000.o build/res/ovl28/ovl28_data_001.o linker/seg_ovl28.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl28.ld --no-check-sections -o $@
 build/bin/ovl28.bin: build/elf/ovl28.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl28_slot2.elf: build/matching/ovl28/em_birkin_g1.o build/res/ovl28_slot2/ovl28_text_000.o build/res/ovl28_slot2/ovl28_data_000.o build/res/ovl28_slot2/ovl28_data_001.o linker/seg_ovl28_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl28_slot2.elf: build/matching/enemies/em_birkin_g1.o build/res/ovl28_slot2/ovl28_text_000.o build/res/ovl28_slot2/ovl28_data_000.o build/res/ovl28_slot2/ovl28_data_001.o linker/seg_ovl28_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl28_slot2.ld --no-check-sections -o $@
 build/bin/ovl28_slot2.bin: build/elf/ovl28_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl29.elf: build/matching/ovl29/em_birkin_g2.o build/res/ovl29/ovl29_text_000.o build/res/ovl29/ovl29_data_000.o build/res/ovl29/ovl29_data_001.o linker/seg_ovl29.ld linker/symbol_addrs.ld
+build/elf/ovl29.elf: build/matching/enemies/em_birkin_g2.o build/res/ovl29/ovl29_text_000.o build/res/ovl29/ovl29_data_000.o build/res/ovl29/ovl29_data_001.o linker/seg_ovl29.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl29.ld --no-check-sections -o $@
 build/bin/ovl29.bin: build/elf/ovl29.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl29_slot2.elf: build/matching/ovl29/em_birkin_g2.o build/res/ovl29_slot2/ovl29_text_000.o build/res/ovl29_slot2/ovl29_data_000.o build/res/ovl29_slot2/ovl29_data_001.o linker/seg_ovl29_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl29_slot2.elf: build/matching/enemies/em_birkin_g2.o build/res/ovl29_slot2/ovl29_text_000.o build/res/ovl29_slot2/ovl29_data_000.o build/res/ovl29_slot2/ovl29_data_001.o linker/seg_ovl29_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl29_slot2.ld --no-check-sections -o $@
 build/bin/ovl29_slot2.bin: build/elf/ovl29_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl30.elf: build/matching/ovl30/em_birkin_g3.o build/res/ovl30/ovl30_text_000.o build/res/ovl30/ovl30_data_000.o linker/seg_ovl30.ld linker/symbol_addrs.ld
+build/elf/ovl30.elf: build/matching/enemies/em_birkin_g3.o build/res/ovl30/ovl30_text_000.o build/res/ovl30/ovl30_data_000.o linker/seg_ovl30.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl30.ld --no-check-sections -o $@
 build/bin/ovl30.bin: build/elf/ovl30.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl30_slot2.elf: build/matching/ovl30/em_birkin_g3.o build/res/ovl30_slot2/ovl30_text_000.o build/res/ovl30_slot2/ovl30_data_000.o linker/seg_ovl30_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl30_slot2.elf: build/matching/enemies/em_birkin_g3.o build/res/ovl30_slot2/ovl30_text_000.o build/res/ovl30_slot2/ovl30_data_000.o linker/seg_ovl30_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl30_slot2.ld --no-check-sections -o $@
 build/bin/ovl30_slot2.bin: build/elf/ovl30_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl31.elf: build/matching/ovl31/em_birkin_g4_ai.o build/matching/ovl31/em_birkin_g4_sub.o build/res/ovl31/ovl31_text_000.o build/res/ovl31/ovl31_data_000.o build/res/ovl31/ovl31_data_001.o linker/seg_ovl31.ld linker/symbol_addrs.ld
+build/elf/ovl31.elf: build/matching/enemies/birkin_g4/em_birkin_g4_ai.o build/matching/enemies/birkin_g4/em_birkin_g4_sub.o build/res/ovl31/ovl31_text_000.o build/res/ovl31/ovl31_data_000.o build/res/ovl31/ovl31_data_001.o linker/seg_ovl31.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl31.ld --no-check-sections -o $@
 build/bin/ovl31.bin: build/elf/ovl31.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl31_slot2.elf: build/matching/ovl31/em_birkin_g4_ai.o build/matching/ovl31/em_birkin_g4_sub.o build/res/ovl31_slot2/ovl31_text_000.o build/res/ovl31_slot2/ovl31_data_000.o build/res/ovl31_slot2/ovl31_data_001.o linker/seg_ovl31_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl31_slot2.elf: build/matching/enemies/birkin_g4/em_birkin_g4_ai.o build/matching/enemies/birkin_g4/em_birkin_g4_sub.o build/res/ovl31_slot2/ovl31_text_000.o build/res/ovl31_slot2/ovl31_data_000.o build/res/ovl31_slot2/ovl31_data_001.o linker/seg_ovl31_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl31_slot2.ld --no-check-sections -o $@
 build/bin/ovl31_slot2.bin: build/elf/ovl31_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl32.elf: build/matching/ovl32/em_birkin_g5.o build/res/ovl32/ovl32_data_000.o build/res/ovl32/ovl32_data_001.o linker/seg_ovl32.ld linker/symbol_addrs.ld
+build/elf/ovl32.elf: build/matching/enemies/em_birkin_g5.o build/res/ovl32/ovl32_data_000.o build/res/ovl32/ovl32_data_001.o linker/seg_ovl32.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl32.ld --no-check-sections -o $@
 build/bin/ovl32.bin: build/elf/ovl32.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl32_slot2.elf: build/matching/ovl32/em_birkin_g5.o build/res/ovl32_slot2/ovl32_data_000.o build/res/ovl32_slot2/ovl32_data_001.o linker/seg_ovl32_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl32_slot2.elf: build/matching/enemies/em_birkin_g5.o build/res/ovl32_slot2/ovl32_data_000.o build/res/ovl32_slot2/ovl32_data_001.o linker/seg_ovl32_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl32_slot2.ld --no-check-sections -o $@
 build/bin/ovl32_slot2.bin: build/elf/ovl32_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl33.elf: build/matching/ovl33/em_g5_tentacle_ai.o build/matching/ovl33/em_g5_tentacle_attack.o build/res/ovl33/ovl33_text_000.o build/res/ovl33/ovl33_data_000.o build/res/ovl33/ovl33_data_001.o linker/seg_ovl33.ld linker/symbol_addrs.ld
+build/elf/ovl33.elf: build/matching/enemies/g5_tentacle/em_g5_tentacle_ai.o build/matching/enemies/g5_tentacle/em_g5_tentacle_attack.o build/res/ovl33/ovl33_text_000.o build/res/ovl33/ovl33_data_000.o build/res/ovl33/ovl33_data_001.o linker/seg_ovl33.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl33.ld --no-check-sections -o $@
 build/bin/ovl33.bin: build/elf/ovl33.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl33_slot2.elf: build/matching/ovl33/em_g5_tentacle_ai.o build/matching/ovl33/em_g5_tentacle_attack.o build/res/ovl33_slot2/ovl33_text_000.o build/res/ovl33_slot2/ovl33_data_000.o build/res/ovl33_slot2/ovl33_data_001.o linker/seg_ovl33_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl33_slot2.elf: build/matching/enemies/g5_tentacle/em_g5_tentacle_ai.o build/matching/enemies/g5_tentacle/em_g5_tentacle_attack.o build/res/ovl33_slot2/ovl33_text_000.o build/res/ovl33_slot2/ovl33_data_000.o build/res/ovl33_slot2/ovl33_data_001.o linker/seg_ovl33_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl33_slot2.ld --no-check-sections -o $@
 build/bin/ovl33_slot2.bin: build/elf/ovl33_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl34.elf: build/matching/ovl34/em_dummy.o build/res/ovl34/ovl34_text_000.o build/res/ovl34/ovl34_data_000.o linker/seg_ovl34.ld linker/symbol_addrs.ld
+build/elf/ovl34.elf: build/matching/enemies/em_dummy.o build/res/ovl34/ovl34_text_000.o build/res/ovl34/ovl34_data_000.o linker/seg_ovl34.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl34.ld --no-check-sections -o $@
 build/bin/ovl34.bin: build/elf/ovl34.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl34_slot2.elf: build/matching/ovl34/em_dummy.o build/res/ovl34_slot2/ovl34_text_000.o build/res/ovl34_slot2/ovl34_data_000.o linker/seg_ovl34_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl34_slot2.elf: build/matching/enemies/em_dummy.o build/res/ovl34_slot2/ovl34_text_000.o build/res/ovl34_slot2/ovl34_data_000.o linker/seg_ovl34_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl34_slot2.ld --no-check-sections -o $@
 build/bin/ovl34_slot2.bin: build/elf/ovl34_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl35.elf: build/matching/ovl35/em_moth.o build/res/ovl35/ovl35_text_000.o build/res/ovl35/ovl35_data_000.o linker/seg_ovl35.ld linker/symbol_addrs.ld
+build/elf/ovl35.elf: build/matching/enemies/em_moth.o build/res/ovl35/ovl35_text_000.o build/res/ovl35/ovl35_data_000.o linker/seg_ovl35.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl35.ld --no-check-sections -o $@
 build/bin/ovl35.bin: build/elf/ovl35.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl35_slot2.elf: build/matching/ovl35/em_moth.o build/res/ovl35_slot2/ovl35_text_000.o build/res/ovl35_slot2/ovl35_data_000.o linker/seg_ovl35_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl35_slot2.elf: build/matching/enemies/em_moth.o build/res/ovl35_slot2/ovl35_text_000.o build/res/ovl35_slot2/ovl35_data_000.o linker/seg_ovl35_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl35_slot2.ld --no-check-sections -o $@
 build/bin/ovl35_slot2.bin: build/elf/ovl35_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl36.elf: build/matching/ovl36/em_larva.o build/res/ovl36/ovl36_data_000.o linker/seg_ovl36.ld linker/symbol_addrs.ld
+build/elf/ovl36.elf: build/matching/enemies/em_larva.o build/res/ovl36/ovl36_data_000.o linker/seg_ovl36.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl36.ld --no-check-sections -o $@
 build/bin/ovl36.bin: build/elf/ovl36.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl36_slot2.elf: build/matching/ovl36/em_larva.o build/res/ovl36_slot2/ovl36_data_000.o linker/seg_ovl36_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl36_slot2.elf: build/matching/enemies/em_larva.o build/res/ovl36_slot2/ovl36_data_000.o linker/seg_ovl36_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl36_slot2.ld --no-check-sections -o $@
 build/bin/ovl36_slot2.bin: build/elf/ovl36_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl37.elf: build/matching/ovl37/em_cutscene_ent.o build/res/ovl37/ovl37_text_000.o build/res/ovl37/ovl37_data_000.o linker/seg_ovl37.ld linker/symbol_addrs.ld
+build/elf/ovl37.elf: build/matching/enemies/em_cutscene_ent.o build/res/ovl37/ovl37_text_000.o build/res/ovl37/ovl37_data_000.o linker/seg_ovl37.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl37.ld --no-check-sections -o $@
 build/bin/ovl37.bin: build/elf/ovl37.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl37_slot2.elf: build/matching/ovl37/em_cutscene_ent.o build/res/ovl37_slot2/ovl37_text_000.o build/res/ovl37_slot2/ovl37_data_000.o linker/seg_ovl37_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl37_slot2.elf: build/matching/enemies/em_cutscene_ent.o build/res/ovl37_slot2/ovl37_text_000.o build/res/ovl37_slot2/ovl37_data_000.o linker/seg_ovl37_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl37_slot2.ld --no-check-sections -o $@
 build/bin/ovl37_slot2.bin: build/elf/ovl37_slot2.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl38.elf: build/matching/ovl38/em_event_ent.o build/res/ovl38/ovl38_text_000.o build/res/ovl38/ovl38_data_000.o linker/seg_ovl38.ld linker/symbol_addrs.ld
+build/elf/ovl38.elf: build/matching/enemies/em_event_ent.o build/res/ovl38/ovl38_text_000.o build/res/ovl38/ovl38_data_000.o linker/seg_ovl38.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl38.ld --no-check-sections -o $@
 build/bin/ovl38.bin: build/elf/ovl38.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl38_slot2.elf: build/matching/ovl38/em_event_ent.o build/res/ovl38_slot2/ovl38_text_000.o build/res/ovl38_slot2/ovl38_data_000.o linker/seg_ovl38_slot2.ld linker/symbol_addrs_slot2.ld
+build/elf/ovl38_slot2.elf: build/matching/enemies/em_event_ent.o build/res/ovl38_slot2/ovl38_text_000.o build/res/ovl38_slot2/ovl38_data_000.o linker/seg_ovl38_slot2.ld linker/symbol_addrs_slot2.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl38_slot2.ld --no-check-sections -o $@
 build/bin/ovl38_slot2.bin: build/elf/ovl38_slot2.elf

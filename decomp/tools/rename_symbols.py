@@ -234,7 +234,7 @@ def rename_tus(pairs, dry_run=False):
     for old_id, new_id in pairs:
         if old_id == new_id:
             continue
-        old_src = os.path.join(DECOMP_DIR, "src", "matching", old_id + ".c")
+        old_src = os.path.join(DECOMP_DIR, "src", old_id + ".c")
         tmp_src = old_src + ".renaming_tmp"
         os.rename(old_src, tmp_src)
         old_o = os.path.join(DECOMP_DIR, "build", "matching", old_id + ".o")
@@ -243,24 +243,24 @@ def rename_tus(pairs, dry_run=False):
         staged.append((old_id, new_id, tmp_src))
 
     for old_id, new_id, tmp_src in staged:
-        new_src = os.path.join(DECOMP_DIR, "src", "matching", new_id + ".c")
+        new_src = os.path.join(DECOMP_DIR, "src", new_id + ".c")
         os.makedirs(os.path.dirname(new_src), exist_ok=True)
         os.rename(tmp_src, new_src)
         by_id[old_id]["id"] = new_id
         if "src" in by_id[old_id]:
-            by_id[old_id]["src"] = f"src/matching/{new_id}.c"
+            by_id[old_id]["src"] = f"src/{new_id}.c"
 
     with open(tu_map_path, "w") as f:
         json.dump(tu_map, f, indent=2)
         f.write("\n")
 
-    # Prune empty dirs under src/matching
-    match_root = os.path.join(DECOMP_DIR, "src", "matching")
+    # Prune empty dirs under src
+    match_root = os.path.join(DECOMP_DIR, "src")
     for root, dirs, files in os.walk(match_root, topdown=False):
         if root != match_root and not os.listdir(root):
             os.rmdir(root)
 
-    print(f"Renamed {len(staged)} TUs in config/tu_map.json and src/matching/.")
+    print(f"Renamed {len(staged)} TUs in config/tu_map.json and src/.")
 
 
 def main():
@@ -321,7 +321,7 @@ def main():
             if args.files:
                 c_files = [pathlib.Path(f) for f in args.files]
             else:
-                c_files = sorted(pathlib.Path(DECOMP_DIR, "src", "matching").rglob("*.c")) + sorted(
+                c_files = sorted(pathlib.Path(DECOMP_DIR, "src").rglob("*.c")) + sorted(
                     pathlib.Path(DECOMP_DIR, "include").rglob("*.h")
                 )
 
@@ -373,9 +373,9 @@ def main():
 
     if args.prune_dead_ld:
         ld_hdr, ld_syms = load_symbol_addrs()
-        # Collect all referenced identifiers across src/matching and include
+        # Collect all referenced identifiers across src and include
         used = set()
-        for p in list(pathlib.Path(DECOMP_DIR, "src", "matching").rglob("*.c")) + list(
+        for p in list(pathlib.Path(DECOMP_DIR, "src").rglob("*.c")) + list(
             pathlib.Path(DECOMP_DIR, "include").rglob("*.h")
         ):
             used.update(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", p.read_text(errors="replace")))

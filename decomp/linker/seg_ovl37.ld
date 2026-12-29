@@ -4,7 +4,7 @@ INCLUDE linker/symbol_addrs.ld
 SECTIONS {
     . = 0x80161cf0;
     .ovl37.text 0x80161cf0 : {
-        build/matching/ovl37/em_cutscene_ent.o(.ovl37.text)
+        build/matching/enemies/em_cutscene_ent.o(.ovl37.text)
         build/res/ovl37/ovl37_text_000.o(.ovl37.text)
     }
     .ovl37.data 0x80161f50 : {

@@ -63,7 +63,7 @@ def compute_status():
     for t in tu_map:
         sec = t["section"]
         bkt = _bucket(sec)
-        src_rel = t.get("src", f"src/matching/{t['id']}.c")
+        src_rel = t.get("src", f"src/{t['id']}.c")
         obj = os.path.join(DECOMP_DIR, "build", "matching", t["id"] + ".o")
         named_f = 0
         unnamed_f = 0
@@ -123,7 +123,7 @@ def compute_status():
     tot_fn_unnamed = sum(v["unnamed"] for v in funcs_by_seg.values())
 
     source_audits = {}
-    for source_root in ("src/matching", "include"):
+    for source_root in ("src", "include"):
         source_audits[source_root] = decomp_audit.audit_tree(
             os.path.join(DECOMP_DIR, source_root), details=True
         )

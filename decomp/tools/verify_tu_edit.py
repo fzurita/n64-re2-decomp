@@ -88,7 +88,7 @@ def main():
     rel_src = str(p.relative_to(DECOMP))
 
     tu_map = json.loads((DECOMP / "config/tu_map.json").read_text())
-    tu = next((t for t in tu_map["tus"] if t.get("src", f"src/matching/{t['id']}.c") == rel_src), None)
+    tu = next((t for t in tu_map["tus"] if t.get("src", f"src/{t['id']}.c") == rel_src), None)
     if tu is None:
         print(f"ERROR: {rel_src} not found in decomp/config/tu_map.json", file=sys.stderr)
         sys.exit(2)

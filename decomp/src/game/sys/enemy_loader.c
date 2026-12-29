@@ -1,0 +1,775 @@
+/* game/sys/enemy_loader.c (9 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 pad0[0x18284];
+    s32 heap_cursor;
+    u8 pad1[4];
+    s32 **em_list_end;
+    u8 pad2[0x19A76 - 0x18290];
+    u8 em_active_cnt;
+    u8 pad3[0x19D38 - 0x19A77];
+    s32 *em_work_ptrs[32];
+} EmPoolAllocGameState;
+typedef struct { u8 pad0[0xC]; s16 vtx_offset; s16 vtx_count; } MeshPartItem;
+typedef struct { s32 count; u8 pad4[4]; MeshPartItem *items; u8 padC[4]; } Group;
+typedef struct { u8 pad0[4]; s32 count; Group *groups; } Header;
+typedef struct { u8 pad0[0x48]; s32 vtx_buf_addr; Header *mesh_hdr; } EmMeshVtxAllocTarget;
+typedef struct {
+    u8 pad0[0x19A5C];
+    s32 scenario_flags;
+    u8 pad19A60[0x28];
+    u8 player_id;
+} EmLoadGameState;
+typedef struct {
+    u8 pad0[0x8];
+    u8 em_id;
+    u8 pad09[0x6F];
+    u8 mesh_desc[0x40];
+    s32 tex_tlut_ptr;
+    s32 tex_data_ptr;
+    u8 padC0[0x4];
+    s32 emd_model_ptr;
+    u8 padC8[0xC];
+    s16 tex_id_a;
+    s16 tex_id_b;
+    u8 padD8[0x4];
+    s32 tex_slot_idx;
+    u8 padE0[0xC4];
+    s32 anim_seq_ptr_0;
+    u8 pad1A8[0x70];
+    s32 anim_delta_ptr_0;
+    s32 anim_seq_ptr_1;
+    s32 anim_delta_ptr_1;
+    s32 anim_seq_ptr_2;
+    s32 anim_delta_ptr_2;
+    u8 pad22C[0x2C];
+    s32 sabun_morph_ptr;
+} EmAssetWork;
+typedef struct {
+    s32 w[8];
+} Blk32;
+typedef struct {
+    u8 b[8];
+} Blk8U;
+typedef struct {
+    s32 active_flags;
+    s32 routine_word;
+    u8 em_id;
+    u8 em_type;
+    u8 pad_0[2];
+    s8 slot_idx;
+    u8 pad_0D[7];
+    u16 mat[3][3];
+    u8 pad_26[2];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u16 scale_x;
+    u16 scale_y;
+    u16 scale_z;
+    u8 pad_2[0x2A];
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    u8 pad_3[2];
+    s32 tint_rgb;
+    s32 shadow_cfg;
+    u8 pad_4[0x50];
+    s32 emd_model_ptr;
+    u8 pad_5[4];
+    s32 emd_body_ptr;
+    u8 pad_6[0x50];
+    Blk32 blk120;
+    Blk32 blk140;
+    Blk32 blk160;
+    u8 pad_7[0x20];
+    u8 room_flag_a;
+    u8 room_flag_b;
+    u8 floor_idx;
+    u8 pad_8;
+    s32 anim_seq_ptr_0;
+    u8 pad_9[2];
+    u16 spawn_params;
+    u8 pad_A[0xC];
+    Blk32 blk1B8;
+    Blk8U blk1D8;
+    u8 pad_B[6];
+    s8 anim_blend_state;
+    u8 pad_C[5];
+    s8 update_phase;
+    u8 pad_D[3];
+    s16 state_flags;
+    u8 pad_E[2];
+    s16 ai_timer_0;
+    s16 ai_timer_1;
+    u8 pad_F[0x1A];
+    u16 col_flags;
+    u8 pad_10[4];
+    s32 anim_delta_ptr_0;
+    s32 anim_seq_ptr_1;
+    s32 anim_delta_ptr_1;
+    s32 anim_seq_ptr_2;
+    s32 anim_delta_ptr_2;
+    s32 anim_seq_ptr_3;
+    s32 anim_delta_ptr_3;
+    u8 pad_11[0x24];
+    s32 sabun_morph_ptr;
+    u8 pad_12[2];
+    u16 ground_y;
+    u8 pad_13[8];
+    s16 hit_knock_x;
+    u8 sound_bank;
+    u8 part_sound_id;
+    s16 hit_knock_z;
+    u8 pad_14;
+    s8 damage_timer;
+    s16 dmg_accum_0;
+    s16 dmg_accum_1;
+    s16 dmg_accum_2;
+    s16 dmg_accum_3;
+    s16 target_dist;
+    s16 anim_speed_scale;
+    u8 pad_15[4];
+    s32 event_work_ptr;
+    s32 col_layer_mask;
+    u8 pad_16[0x18];
+    s32 extra_state_0;
+    s32 extra_state_1;
+    u8 pad_2A8[0x58];
+    u8 model_instance_buf[4];
+} EmSpawnWork;
+typedef struct {
+    u8 pad0[0x18284];
+    EmSpawnWork *heap_cursor;
+    u8 pad1[4];
+    EmSpawnWork **em_list_end;
+    u8 pad2[0x19A76 - 0x18290];
+    u8 em_active_cnt;
+    u8 pad3[0x19D38 - 0x19A77];
+    EmSpawnWork *tbl[34];
+} EmSpawnGameState;
+typedef struct {
+    u8 pad[0x19A76];
+    u8 em_active_cnt;
+} EmFreeGameState;
+typedef struct {
+    u8 pad_0[0x19F40];
+    void *tbl1[0x60];
+    void *tbl2[0x60];
+    s16 ovl_slot0_id;
+    s16 pad_1A242;
+    s16 ovl_slot1_id;
+} EmOvlInitGameState;
+typedef struct {
+    s32 rom_src;
+    s32 comp_size;
+    s32 dst_start;
+    s32 dst_end;
+} EmOvlRomSeg;
+typedef struct {
+    u8 pad0[8];
+    s32 dst_start;
+} EmOvlDstSeg;
+typedef struct {
+    s32 hdr_w0;
+    s32 hdr_w1;
+    s32 hdr_w2;
+    s32 hdr_w3;
+    s32 hdr_w4;
+    s32 out_size;
+    s32 pad[16];
+} EmOvlInflateStream;
+typedef struct {
+    u16 loaded_em_id;
+    u16 in_use_flag;
+} EmOvlSlotState;
+typedef struct {
+    u8 pad0[0x19DC0];
+    s32 em_dispatch_tbl[0x60];
+    s32 em_slot_entry_tbl[2][0x60];
+    EmOvlSlotState ovl_slots[2];
+} EmOvlLoadGameState;
+typedef struct {
+    s32 rom_src;
+    u32 data_size;
+    u8 *vram_start;
+    u8 *vram_end;
+} EmOvlSegEntry;
+typedef struct {
+    u16 off;
+    u8 val;
+    u8 pad;
+} EmOvlRelocPatch;
+
+extern s32 k_tag_emd;
+extern s32 k_tag_sabun;
+extern s32 g_ex_costume_event_flags;
+extern u8 k_em_sabun_enemy_ids[];
+extern u16 k_em_sabun_rom_ids[];
+extern s32 g_em_eyeball_tex_slot;
+extern u16 k_em_load_asset_rom_id_table[];
+extern u16 k_em_load_tbl_scen_a[];
+extern u16 k_em_load_tbl_scen_b[];
+extern u16 k_em_load_tbl_scen_a_ada[];
+extern u16 k_em_load_tbl_scen_b_extra[];
+extern u16 k_gte_identity_rot3x3[3][3];
+extern s32 g_em_slot0_zombie_entry;
+extern s32 g_em_slot0_cerberus_entry;
+extern s32 g_em_slot0_crow_entry;
+extern s32 g_em_slot0_licker_entry;
+extern s32 g_em_slot0_alligator_entry;
+extern s32 g_em_slot0_licker_lab_entry;
+extern s32 g_em_slot0_spider_entry;
+extern s32 g_em_slot0_spiderling_entry;
+extern s32 g_em_slot0_g_embryo_entry;
+extern s32 g_em_slot0_g_adult_entry;
+extern s32 g_em_slot0_roach_entry;
+extern s32 g_em_slot0_tyrant_entry;
+extern s32 g_em_slot0_super_tyrant_entry;
+extern s32 g_em_slot0_wall_arms_entry;
+extern s32 g_em_slot0_ivy_vine_entry;
+extern s32 g_em_slot0_ivy_entry;
+extern s32 g_em_slot0_ivy_tendril_entry;
+extern s32 g_em_slot0_birkin_g1_entry;
+extern s32 g_em_slot0_birkin_g2_entry;
+extern s32 g_em_slot0_birkin_g3_entry;
+extern s32 g_em_slot0_birkin_g4_entry;
+extern s32 g_em_slot0_birkin_g5_entry;
+extern s32 g_em_slot0_g5_tentacle_entry;
+extern s32 g_em_slot0_dummy_entry;
+extern s32 g_em_slot0_moth_entry;
+extern s32 g_em_slot0_larva_entry;
+extern s32 g_em_slot0_cutscene_ent_entry;
+extern s32 g_em_slot0_event_ent_entry;
+extern s32 g_em_slot1_zombie_entry;
+extern s32 g_em_slot1_cerberus_entry;
+extern s32 g_em_slot1_crow_entry;
+extern s32 g_em_slot1_licker_entry;
+extern s32 g_em_slot1_alligator_entry;
+extern s32 g_em_slot1_licker_lab_entry;
+extern s32 g_em_slot1_spider_entry;
+extern s32 g_em_slot1_spiderling_entry;
+extern s32 g_em_slot1_g_embryo_entry;
+extern s32 g_em_slot1_g_adult_entry;
+extern s32 g_em_slot1_roach_entry;
+extern s32 g_em_slot1_tyrant_entry;
+extern s32 g_em_slot1_super_tyrant_entry;
+extern s32 g_em_slot1_wall_arms_entry;
+extern s32 g_em_slot1_ivy_vine_entry;
+extern s32 g_em_slot1_ivy_entry;
+extern s32 g_em_slot1_ivy_tendril_entry;
+extern s32 g_em_slot1_birkin_g1_entry;
+extern s32 g_em_slot1_birkin_g2_entry;
+extern s32 g_em_slot1_birkin_g3_entry;
+extern s32 g_em_slot1_birkin_g4_entry;
+extern s32 g_em_slot1_birkin_g5_entry;
+extern s32 g_em_slot1_g5_tentacle_entry;
+extern s32 g_em_slot1_dummy_entry;
+extern s32 g_em_slot1_moth_entry;
+extern s32 g_em_slot1_larva_entry;
+extern s32 g_em_slot1_cutscene_ent_entry;
+extern s32 g_em_slot1_event_ent_entry;
+extern u8 *k_em_overlay_slot_tables[2];
+extern u8 g_game_state[];
+extern EmOvlRelocPatch *g_gfx_bg_zbuf_scratch_addr;
+
+extern s32 rom_archive_load_entry(u16, s32, s32, void *);
+extern s32 rom_archive_load_entry_sync(u16, s32, s32, void *);
+extern s32 rom_load_delta_stream(u16, s32);
+extern s32 rom_load_chunk_table(u16, s32);
+extern void mdlutil_fixup_model_ptrs(s32);
+extern s32 bitflag_test(void *, s32);
+extern s32 t64rq_load_texture_set(s32, s32 *, s32 *, s32, void *);
+extern s32 t64rq_load_dual_texture_set(s32, s32 *, s32 *, s32, void *);
+extern void t64rq_validate_mesh_tex_ids(void *, s32);
+extern void morph_anim_init_actor_data(EmSpawnWork *, s32);
+extern EmSpawnWork *mdlutil_clone_model_instance(EmSpawnWork *, EmSpawnWork *, void *);
+extern s32 skelanim_assign_part_buffer(EmSpawnWork *, EmSpawnWork *);
+extern EmSpawnWork *skelanim_init_skeleton_full(EmSpawnWork *, s32, s32, s32);
+extern void skelanim_reset_bone_poses(EmSpawnWork *, EmSpawnWork **);
+extern void z104_stream_open_at(EmOvlInflateStream *, s32, s32);
+extern void z104_stream_close(EmOvlInflateStream *, s32);
+extern void z104_inflate_buffer(EmOvlInflateStream *, s32, s32, s32);
+extern EmOvlSegEntry *rom_get_segment_entry(s32);
+extern void romdma_read_sync_swapped_args(s32, void *, u32);
+
+void em_mgr_alloc_work_pool(void) {
+    EmPoolAllocGameState *g = (EmPoolAllocGameState *)g_game_state;
+    s32 cnt = g->em_active_cnt;
+    s32 cur = g->heap_cursor;
+    s32 idx = -1;
+    s32 stride = 0x300;
+
+    g->heap_cursor = cur + cnt * stride;
+    do {
+        cur = (cur + 8) & ~7;
+        g->em_work_ptrs[idx + 2] = (s32 *)cur;
+        *(s32 *)cur = 0;
+        cur += stride;
+        idx++;
+    } while (--cnt != 0);
+    g->em_list_end = &g->em_work_ptrs[idx + 2];
+}
+
+void em_mgr_post_init_noop(void) {
+
+}
+
+s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *arg0, s32 arg1) {
+    s32 total = 0;
+    s16 off = 0;
+    Header *hdr = arg0->mesh_hdr;
+    s32 n = hdr->count;
+    Group *g = hdr->groups;
+    for (;;) {
+        MeshPartItem *it;
+        if (--n == -1) break;
+        it = g->items;
+        if (it != 0) {
+            s32 m = g->count;
+            m--;
+            while (m != -1) {
+                s32 v;
+                it->vtx_offset = off;
+                v = it->vtx_count;
+                do { it++; } while (0);
+                m--;
+                total += v;
+                off += v;
+            }
+        }
+        g++;
+    }
+    if (total > 0) {
+        arg1 = (arg1 + 7) & ~7;
+        arg0->vtx_buf_addr = arg1;
+        arg1 += total * 0x10;
+    } else {
+        arg0->vtx_buf_addr = 0;
+    }
+    return arg1;
+}
+
+s32 em_mgr_load_enemy_assets(s32 arg0, EmAssetWork *arg1, s32 arg2) {
+    u8 id;
+    u16 *tbl;
+    s32 idx;
+    u16 *entry;
+    s32 s1, s4;
+    s32 ptr;
+    u16 i;
+
+    id = arg1->em_id;
+    if ((u32)(id - 0x50) < 0xBU) {
+        if (id & 1) {
+            if (bitflag_test(&g_ex_costume_event_flags, 6) != 0) {
+                id = 0x59;
+            }
+        } else {
+            if (bitflag_test(&g_ex_costume_event_flags, 5) != 0) {
+                id = 0x58;
+            }
+            if (bitflag_test(&g_ex_costume_event_flags, 0xF) != 0) {
+                id = 0x5A;
+            }
+        }
+    }
+    idx = ((id - 0x10) * 4) + 2;
+    if (((EmLoadGameState *)g_game_state)->scenario_flags >= 0) {
+        if (((EmLoadGameState *)g_game_state)->player_id == 0xE) {
+            tbl = k_em_load_tbl_scen_a_ada;
+        } else {
+            tbl = k_em_load_tbl_scen_a;
+        }
+    } else if ((u32)(((EmLoadGameState *)g_game_state)->player_id - 0xC) < 2U) {
+        tbl = k_em_load_tbl_scen_b_extra;
+    } else {
+        tbl = k_em_load_tbl_scen_b;
+    }
+    ptr = (arg2 + 7) & ~7;
+    entry = (u16 *)((u32)(idx * 2) + (u32)tbl);
+    s1 = entry[0];
+    s4 = entry[1];
+    arg1->emd_model_ptr = ptr;
+    ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], ptr, 0, &k_tag_emd);
+    mdlutil_fixup_model_ptrs(arg1->emd_model_ptr);
+    ptr = em_mgr_alloc_mesh_vtx_buf(arg1->mesh_desc, ptr);
+    t64rq_validate_mesh_tex_ids(arg1->mesh_desc, s1);
+    if ((arg0 == 0x1C) || (arg0 == 0x1F) || (arg0 == 0x1E) || (arg0 == 0x21) || (arg0 == 0x22) || (arg0 == 0x24)) {
+        g_em_eyeball_tex_slot = -2;
+    }
+    if (s1 >= 0) {
+        if (arg0 == 0x4A) {
+            ptr = t64rq_load_dual_texture_set(ptr, &arg1->tex_tlut_ptr, &arg1->tex_data_ptr, s1, arg1->mesh_desc);
+        } else {
+            ptr = t64rq_load_texture_set(ptr, &arg1->tex_tlut_ptr, &arg1->tex_data_ptr, s1, arg1->mesh_desc);
+        }
+    } else {
+        arg1->tex_tlut_ptr = 0;
+        arg1->tex_data_ptr = 0;
+        arg1->tex_id_a = 0;
+        arg1->tex_id_b = 0;
+    }
+    ptr = (ptr + 7) & ~7;
+    arg1->tex_slot_idx = -1;
+    arg1->anim_delta_ptr_0 = ptr;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 1], ptr) + 7) & ~7;
+    arg1->anim_seq_ptr_0 = ptr;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 2], ptr) + 7) & ~7;
+    arg1->anim_delta_ptr_1 = ptr;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 3], ptr) + 7) & ~7;
+    arg1->anim_seq_ptr_1 = ptr;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 4], ptr) + 7) & ~7;
+    arg1->anim_delta_ptr_2 = ptr;
+    ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 5], ptr) + 7) & ~7;
+    arg1->anim_seq_ptr_2 = ptr;
+    ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], ptr) + 7) & ~7;
+
+    for (i = 0; k_em_sabun_enemy_ids[i] != 0xFF; i++) {
+        if (arg1->em_id == k_em_sabun_enemy_ids[i]) {
+            break;
+        }
+    }
+    if (k_em_sabun_enemy_ids[i] != 0xFF) {
+        arg1->sabun_morph_ptr = ptr;
+        ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], ptr, 0, &k_tag_sabun);
+        ptr = (ptr + 7) & ~7;
+    } else {
+        arg1->sabun_morph_ptr = 0;
+    }
+    return ptr;
+}
+
+EmSpawnWork *em_mgr_spawn_enemy(u8 arg0) {
+    EmSpawnGameState *g = (EmSpawnGameState *)g_game_state;
+    EmSpawnWork *found = NULL;
+    EmSpawnWork **p = g->tbl;
+    EmSpawnWork *obj;
+    EmSpawnWork *cand;
+    EmSpawnWork *tmp;
+    s32 flags;
+    s32 cnt;
+    s32 i, j;
+    u16 (*drow)[3];
+    u16 (*srow)[3];
+
+    do {
+        obj = *p;
+        if (obj->em_id == arg0) {
+            found = obj;
+            if (!(obj->active_flags & 1)) {
+                goto reuse;
+            }
+        }
+        p++;
+    } while (p != g->em_list_end);
+
+    if (found == NULL) {
+        return NULL;
+    }
+
+    p = &g->tbl[2];
+    cand = *p;
+    cnt = 0x20;
+    flags = cand->active_flags & 1;
+    obj = NULL;
+    goto chk_slot;
+next_slot:
+    cnt--;
+    p++;
+    if (cnt == 0) {
+        goto done_slot;
+    }
+    cand = *p;
+    flags = cand->active_flags & 1;
+chk_slot:
+    if (flags != 0) {
+        goto next_slot;
+    }
+    obj = cand;
+done_slot:
+    if (obj != NULL) {
+        goto alloc_new;
+    }
+    return NULL;
+
+reuse:
+    obj->routine_word = 0;
+    skelanim_reset_bone_poses(obj, p);
+    obj->active_flags |= 1;
+    g->em_active_cnt++;
+    return obj;
+
+alloc_new:
+    if (p >= g->em_list_end) {
+        g->em_list_end = p + 1;
+    }
+    tmp = g->heap_cursor;
+    *p = tmp;
+    g->em_active_cnt++;
+    obj = tmp;
+    obj->sabun_morph_ptr = found->sabun_morph_ptr;
+    obj->anim_delta_ptr_0 = found->anim_delta_ptr_0;
+    obj->anim_seq_ptr_0 = found->anim_seq_ptr_0;
+    obj->anim_delta_ptr_1 = found->anim_delta_ptr_1;
+    obj->anim_seq_ptr_1 = found->anim_seq_ptr_1;
+    obj->anim_delta_ptr_2 = found->anim_delta_ptr_2;
+    obj->anim_seq_ptr_2 = found->anim_seq_ptr_2;
+    obj->anim_delta_ptr_3 = found->anim_delta_ptr_3;
+    obj->anim_seq_ptr_3 = found->anim_seq_ptr_3;
+    obj->emd_model_ptr = found->emd_model_ptr;
+    obj->tint_rgb = 0x808080;
+    obj->part_sound_id = found->part_sound_id;
+    obj->room_flag_b = found->room_flag_b;
+    obj->room_flag_a = found->room_flag_a;
+    obj->emd_body_ptr = obj->emd_model_ptr + 0x1C;
+    obj->em_id = found->em_id;
+    obj->spawn_params = found->spawn_params;
+    obj->floor_idx = found->floor_idx;
+    obj->ground_y = found->ground_y;
+    obj->extra_state_0 = found->extra_state_0;
+    obj->extra_state_1 = found->extra_state_1;
+    obj->em_type = found->em_type;
+    obj->blk120 = found->blk120;
+    obj->blk140 = found->blk140;
+    obj->blk160 = found->blk160;
+    obj->blk1B8 = found->blk1B8;
+    obj->blk1D8 = found->blk1D8;
+    obj->shadow_cfg = found->shadow_cfg;
+    obj->scale_x = found->scale_x;
+    obj->scale_y = found->scale_y;
+    obj->scale_z = found->scale_z;
+    obj->col_flags = found->col_flags;
+    obj->sound_bank = found->sound_bank;
+    obj->col_layer_mask = found->col_layer_mask;
+    tmp = mdlutil_clone_model_instance(found, obj, obj->model_instance_buf);
+    obj->pos_x = found->pos_x;
+    obj->pos_y = found->pos_y;
+    obj->pos_z = found->pos_z;
+    obj->rot_x = 0;
+    obj->rot_y = 0;
+    obj->rot_z = 0;
+    drow = obj->mat;
+    for (i = 2, srow = k_gte_identity_rot3x3; i != -1; i--) {
+        u16 *dp = *drow;
+        u16 *sp;
+        for (j = 2, sp = *srow; j != -1; j--) {
+            *dp++ = *sp++;
+        }
+        drow++;
+        srow++;
+    }
+    obj->active_flags = 1;
+    obj->slot_idx = cnt;
+    obj->routine_word = 0;
+    obj->hit_knock_z = 0;
+    obj->damage_timer = 0;
+    obj->state_flags = 0;
+    obj->anim_blend_state = 0;
+    obj->hit_knock_x = 0;
+    obj->target_dist = 0;
+    obj->anim_speed_scale = 0x1000;
+    obj->dmg_accum_0 = 0;
+    obj->dmg_accum_1 = 0;
+    obj->dmg_accum_2 = 0;
+    obj->dmg_accum_3 = 0;
+    obj->ai_timer_0 = 0;
+    obj->ai_timer_1 = 0;
+    obj->update_phase = g->em_active_cnt & 7;
+    obj->extra_state_0 = 0;
+    obj->extra_state_1 = 0;
+    obj->event_work_ptr = 0;
+    tmp = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, tmp), obj->anim_seq_ptr_0, 0);
+    morph_anim_init_actor_data(obj, obj->sabun_morph_ptr);
+    g->heap_cursor = tmp;
+    return obj;
+}
+
+void em_mgr_free_enemy(s32 *arg0) {
+    arg0[0] = 0;
+    arg0[1] = 0;
+    ((EmFreeGameState *)g_game_state)->em_active_cnt -= 1;
+}
+
+void em_mgr_init_overlay_tables(void) {
+    ((EmOvlInitGameState *)g_game_state)->ovl_slot0_id = 0xFF;
+    ((EmOvlInitGameState *)g_game_state)->ovl_slot1_id = 0xFF;
+
+    ((EmOvlInitGameState *)g_game_state)->tbl1[0] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[1] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[2] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[3] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[4] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[5] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[6] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[7] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[8] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[9] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[10] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[11] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[12] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[13] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[14] = &g_em_slot0_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[15] = &g_em_slot0_zombie_entry;
+
+    ((EmOvlInitGameState *)g_game_state)->tbl1[16] = &g_em_slot0_cerberus_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[17] = &g_em_slot0_crow_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[18] = &g_em_slot0_licker_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[19] = &g_em_slot0_alligator_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[20] = &g_em_slot0_licker_lab_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[21] = &g_em_slot0_spider_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[22] = &g_em_slot0_spiderling_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[23] = &g_em_slot0_g_embryo_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[24] = &g_em_slot0_g_adult_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[25] = &g_em_slot0_roach_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[26] = &g_em_slot0_tyrant_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[27] = &g_em_slot0_super_tyrant_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[28] = &g_em_slot0_wall_arms_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[29] = &g_em_slot0_ivy_vine_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[30] = &g_em_slot0_ivy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[31] = &g_em_slot0_ivy_tendril_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[32] = &g_em_slot0_birkin_g1_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[33] = &g_em_slot0_birkin_g2_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[35] = &g_em_slot0_birkin_g3_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[36] = &g_em_slot0_birkin_g4_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[38] = &g_em_slot0_birkin_g5_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[39] = &g_em_slot0_g5_tentacle_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[40] = &g_em_slot0_dummy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[42] = &g_em_slot0_moth_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[43] = &g_em_slot0_larva_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[46] = &g_em_slot0_cutscene_ent_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[47] = &g_em_slot0_event_ent_entry;
+
+    ((EmOvlInitGameState *)g_game_state)->tbl2[0] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[1] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[2] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[3] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[4] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[5] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[6] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[7] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[8] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[9] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[10] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[11] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[12] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[13] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[14] = &g_em_slot1_zombie_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[15] = &g_em_slot1_zombie_entry;
+
+    ((EmOvlInitGameState *)g_game_state)->tbl2[16] = &g_em_slot1_cerberus_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[17] = &g_em_slot1_crow_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[18] = &g_em_slot1_licker_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[19] = &g_em_slot1_alligator_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[20] = &g_em_slot1_licker_lab_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl1[41] = &g_em_slot0_ivy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[21] = &g_em_slot1_spider_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[22] = &g_em_slot1_spiderling_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[23] = &g_em_slot1_g_embryo_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[24] = &g_em_slot1_g_adult_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[25] = &g_em_slot1_roach_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[26] = &g_em_slot1_tyrant_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[27] = &g_em_slot1_super_tyrant_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[28] = &g_em_slot1_wall_arms_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[29] = &g_em_slot1_ivy_vine_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[30] = &g_em_slot1_ivy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[31] = &g_em_slot1_ivy_tendril_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[32] = &g_em_slot1_birkin_g1_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[33] = &g_em_slot1_birkin_g2_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[35] = &g_em_slot1_birkin_g3_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[36] = &g_em_slot1_birkin_g4_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[38] = &g_em_slot1_birkin_g5_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[39] = &g_em_slot1_g5_tentacle_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[40] = &g_em_slot1_dummy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[42] = &g_em_slot1_moth_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[43] = &g_em_slot1_larva_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[46] = &g_em_slot1_cutscene_ent_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[41] = &g_em_slot1_ivy_entry;
+    ((EmOvlInitGameState *)g_game_state)->tbl2[47] = &g_em_slot1_event_ent_entry;
+}
+
+s32 em_mgr_load_overlay_bin(EmOvlRomSeg *arg0, EmOvlDstSeg *arg1) {
+    EmOvlInflateStream buf;
+    s32 comp_size = arg0->comp_size;
+
+    if (comp_size != 0) {
+        if (comp_size != arg0->dst_end - arg0->dst_start) {
+            s32 ret;
+            z104_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr, comp_size);
+            z104_inflate_buffer(&buf, arg0->rom_src, arg1->dst_start, arg0->comp_size);
+            ret = buf.out_size;
+            z104_stream_close(&buf, 2);
+            return ret;
+        }
+        romdma_read_sync_swapped_args(arg0->rom_src, (void *)arg0->dst_start, comp_size);
+    }
+    return 0;
+}
+
+void em_mgr_load_enemy_overlay(s32 arg0) {
+    EmOvlLoadGameState *g = (EmOvlLoadGameState *)g_game_state;
+    s32 slot;
+    s32 id;
+    EmOvlSegEntry *r0;
+    EmOvlSegEntry *r1;
+
+    if (g->em_slot_entry_tbl[0][arg0 - 0x10] == 0) {
+        return;
+    }
+    id = arg0;
+    if ((u32)(arg0 - 0x10) < 0x10U) {
+        id = 0x10;
+    }
+    if (id == 0x10) {
+        for (slot = 1; slot >= 0; slot--) {
+            if (g->ovl_slots[slot].loaded_em_id == id) {
+                g->ovl_slots[slot].in_use_flag = 1;
+                g->em_dispatch_tbl[arg0 - 0x10] = g->em_slot_entry_tbl[slot][arg0 - 0x10];
+                return;
+            }
+        }
+        if (g->ovl_slots[1].in_use_flag == 0) {
+            slot = 1;
+        } else if (g->ovl_slots[0].in_use_flag == 0) {
+            slot = 0;
+        }
+    } else {
+        for (slot = 0; slot < 2; slot++) {
+            if (g->ovl_slots[slot].loaded_em_id == id) {
+                g->ovl_slots[slot].in_use_flag = 1;
+                return;
+            }
+        }
+        if (g->ovl_slots[0].in_use_flag == 0) {
+            slot = 0;
+        } else if (g->ovl_slots[1].in_use_flag == 0) {
+            slot = 1;
+        }
+    }
+    g->ovl_slots[slot].in_use_flag = 1;
+    g->ovl_slots[slot].loaded_em_id = id;
+    g->em_dispatch_tbl[arg0 - 0x10] = g->em_slot_entry_tbl[slot][arg0 - 0x10];
+    if (id == 0x39) {
+        id = 0x2E;
+    }
+    r0 = rom_get_segment_entry(k_em_overlay_slot_tables[0][id - 0x10]);
+    if (slot == 0) {
+        em_mgr_load_overlay_bin(r0, r0);
+        return;
+    }
+    r1 = rom_get_segment_entry(k_em_overlay_slot_tables[slot][id - 0x10]);
+    if (r1->vram_end != r1->vram_start) {
+        s32 i, cnt, pos;
+        EmOvlRelocPatch *pp;
+        em_mgr_load_overlay_bin(r0, r1);
+        romdma_read_sync_swapped_args(r1->rom_src, g_gfx_bg_zbuf_scratch_addr, r1->data_size);
+        pos = 0;
+        cnt = r1->data_size >> 2;
+        pp = g_gfx_bg_zbuf_scratch_addr;
+        for (i = 0; i < cnt; i++) {
+            pos += pp[i].off;
+            r1->vram_start[pos] = pp[i].val;
+        }
+    }
+}

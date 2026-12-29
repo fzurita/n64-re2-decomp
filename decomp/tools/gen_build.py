@@ -257,7 +257,7 @@ def main():
     mk.append('\t./verify_rom.sh build/re2.z64 "$(ROM)"')
     mk.append("")
     mk.append("hygiene:")
-    mk.append("\t$(PYTHON) tools/asm_hygiene_check.py --strict src/matching")
+    mk.append("\t$(PYTHON) tools/asm_hygiene_check.py --strict src")
     mk.append("")
     mk.append("clean:")
     mk.append("\trm -rf build")
@@ -271,7 +271,7 @@ def main():
         extra = t.get("extra_flags", "")
         if tid.startswith("boot/zlib/") and "zlib104" not in extra:
             extra = (extra + " -I $(ZLIB_SRC) -DMAX_WBITS=14").strip()
-        src = f"src/matching/{tid}.c"
+        src = f"src/{tid}.c"
         obj = f"build/matching/{tid}.o"
         mk.append(f"{obj}: {src}")
         mk.append("\t@mkdir -p $(dir $@)")
