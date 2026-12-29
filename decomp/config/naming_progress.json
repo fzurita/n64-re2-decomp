@@ -24,7 +24,7 @@
     "inline_g_ro_unnamed": 0,
     "unk_typedefs_total": 0,
     "unk_field_tokens_total": 0,
-    "m2c_local_tokens_total": 51204,
+    "m2c_local_tokens_total": 51205,
     "anon_tu_filenames": 0,
     "tus_complete": 313,
     "tus_funcs_done": 0,
@@ -34,7 +34,7 @@
     "source_untyped_ptr_index": 0,
     "source_tbaa_field_cast": 0,
     "source_pad_field_access": 0,
-    "source_midfile_externs": 6255,
+    "source_midfile_externs": 1189,
     "source_goto_block_n": 0,
     "source_generic_typedef_aliases": 0,
     "source_address_based_identifiers": 0,
@@ -4733,7 +4733,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 453,
+      "m2c_locals": 454,
       "anon_filename": false,
       "status": "complete"
     },
@@ -5067,7 +5067,7 @@
         "goto_block_n": 0,
         "untyped_ptr_index": 0,
         "tbaa_field_cast": 0,
-        "midfile_externs": 6251
+        "midfile_externs": 1185
       },
       "switches": {
         "cases_total": 3663,
@@ -5089,24 +5089,24 @@
         "tbaa_field_cast": [],
         "midfile_externs": [
           [
-            "ovl01/game/status_ui_draw.c",
-            236
+            "ovl01/game/pl_locomotion.c",
+            43
           ],
           [
-            "ovl31/em_birkin_g4_ai.c",
-            208
+            "ovl01/game/wpn_heavy_fx.c",
+            40
           ],
           [
-            "ovl29/em_birkin_g2.c",
-            206
+            "ovl01/game/event_actor_ctrl.c",
+            36
           ],
           [
-            "ovl30/em_birkin_g3.c",
-            205
+            "ovl02/mpeg_header.c",
+            34
           ],
           [
-            "ovl12/em_cerberus.c",
-            192
+            "ovl11/em_zombie_actions.c",
+            34
           ]
         ]
       }

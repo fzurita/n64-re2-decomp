@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl18/ovl18_mod_01 (3 TUs, profile=gcc281_o2_asn64) */
+/* ovl18/em_spiderling.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 

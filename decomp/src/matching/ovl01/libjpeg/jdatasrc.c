@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_019 (5 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/libjpeg/jdatasrc.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct JpegMemMgr {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl02/ovl02_mod_04 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl02/mpeg_picture.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct { u8 *p; } PtrBox;

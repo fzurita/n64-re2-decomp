@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: boot/app/boot_app_03 (4 TUs, profile=gcc281_o2_asn64) */
+/* boot/app/z104_alloc.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct { u32 ptr; u32 size; s32 used; } AllocEntry;

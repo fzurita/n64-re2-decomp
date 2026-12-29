@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl24/ovl24_mod_01 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl24/em_wall_arms.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "re2_enums.h"
 

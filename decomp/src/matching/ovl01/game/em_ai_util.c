@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_101 (14 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/em_ai_util.c (14 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 enum ScaDominantFace {

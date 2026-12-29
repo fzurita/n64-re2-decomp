@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_206 (11 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/bgm_seq_ctrl.c (11 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

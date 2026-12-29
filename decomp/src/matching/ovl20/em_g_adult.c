@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl20/ovl20_mod_01 (4 TUs, profile=gcc281_o2_asn64) */
+/* ovl20/em_g_adult.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 
@@ -499,13 +499,20 @@ extern s8 g_g_adult_eye_uv_x;
 extern s8 g_g_adult_eye_uv_y;
 extern s16 g_g_adult_eye_uv_vel_x;
 extern s16 g_g_adult_eye_uv_vel_y;
-extern s32 k_g_adult_move_think_tbl;
-extern s32 k_g_adult_move_exec_tbl;
+typedef s32 (*GAdultNoArgFn)(void);
+typedef s32 (*GAdultThinkFn)(void *);
+typedef s32 (*GAdultExecFn)(void *, s32, s32);
+typedef void (*GAdultReact1Fn)(void *);
+typedef void (*GAdultReact3Fn)(GAdultDmgActor *, s32, s32);
+typedef GAdultReact3Fn GAdultReactRow[9];
+typedef void (*GAdultState3Fn)(void *, s32, s32);
+extern GAdultThinkFn k_g_adult_move_think_tbl[];
+extern GAdultExecFn k_g_adult_move_exec_tbl[];
 extern s32 g_player_state_word;
 extern s32 k_gte_identity_mtx;
 extern DmgEntry k_g_adult_weapon_dmg_tbl[];
-extern s32 k_g_adult_event_grab_tbl;
-extern s32 k_g_adult_pl_death_tbl;
+extern GAdultNoArgFn k_g_adult_event_grab_tbl[];
+extern GAdultNoArgFn k_g_adult_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 
 extern void actor_trigger_anim_sfx();
@@ -818,21 +825,35 @@ void g_adult_player_grab_update(void *arg0);
 void g_adult_player_death_update(void *arg0);
 void g_adult_update_eyeball_uv(s32 arg0, s32 arg1);
 
-void g_adult_update(GAdultWork *arg0) {
-    extern u32 actor_rand_u8(void);
-    extern void gte_rot_matrix_yxz();
-    extern void morph_anim_eval_part_and_bones();
-    extern void morph_anim_eval_bones_only();
-    extern GAdultUpdateGameState g_game_state;
-    extern u8 g_player_pos[];
+extern u8 g_game_state[];
+extern u8 g_player_pos[];
+extern GAdultReact3Fn k_g_adult_damage_react_tbl[][9];
+extern u8 k_g_adult_move_mode_tbl[];
+extern s16 g_g_adult_eye_uv_acc_x;
+extern s16 g_g_adult_eye_uv_acc_y;
+extern void actor_apply_local_vel_xz(void *, s32);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern u32 actor_rand_u8(void);
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern void *em_mgr_spawn_enemy(s32);
+extern void esp_spawn_basic(u32, s32, void *, void *);
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern void morph_anim_eval_bones_only(void *, void *);
+extern void morph_anim_eval_part_and_bones(void *, void *);
+extern void pad_rumble_add_large(s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern void sndmgr_queue_actor_sfx(s32, void *);
 
+void g_adult_update(GAdultWork *arg0) {
     s32 pad[2];
     s16 sp18;
     GAdultPart *part;
     u8 **p;
 
     blk_path_update_enemy_route(arg0, g_player_pos, 0, 0);
-    if (g_game_state.event_flg & 0x20000000) {
+    if (((GAdultUpdateGameState *)g_game_state)->event_flg & 0x20000000) {
         return;
     }
     if (arg0->invuln_timer.u & 0x7F) {
@@ -900,7 +921,7 @@ void g_adult_update(GAdultWork *arg0) {
     arg0->col_cyl[1].world_x = part->world_x.full;
     arg0->col_cyl[1].world_z = part->world_z.full;
     arg0->col_mask = 0xFF;
-    for (p = g_actor_ptr_list; p != g_game_state.enemy_list_end; p++) {
+    for (p = g_actor_ptr_list; p != ((GAdultUpdateGameState *)g_game_state)->enemy_list_end; p++) {
         if ((u8 *)arg0 != *p && (*(s32 *)(*p) & 1)) {
             col_actor_vs_actor(*p, arg0);
         }
@@ -913,14 +934,6 @@ void g_adult_render_cb(void) {
 }
 
 void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
-    extern u16 g_g_adult_eye_uv_acc_x;
-    extern u16 g_g_adult_eye_uv_acc_y;
-
-    extern u32 actor_rand_u8(void);
-    extern void morph_anim_eval_part_and_bones(void *, void *);
-    extern void morph_anim_eval_bones_only(void *, void *);
-    extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GAdultInitGameState g_game_state;
 
     s32 pad[2];
     GAdultPart *p;
@@ -932,7 +945,7 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
     arg0->hit_off_y = 0;
     arg0->hit_off_x = 0;
     arg0->invuln_timer.s = 0;
-    if (g_game_state.s18000.sys_flags & 0x20) {
+    if (((GAdultInitGameState *)g_game_state)->s18000.sys_flags & 0x20) {
         arg0->hp = 0x1C2;
     }
     arg0->anim_rate_a = -0x7E;
@@ -998,8 +1011,8 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
     arg0->flags |= 0x0C000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     shadow_alloc_slot(&arg0->shadow_slot, 0, 0x05140514, 0, &arg0->pos_x);
-    g_game_state.s18000.saved_state[arg0->enemy_id - 0x10] = g_adult_player_grab_update;
-    g_game_state.s18000.em_main_tbl[arg0->enemy_id - 0x10] = g_adult_player_death_update;
+    ((GAdultInitGameState *)g_game_state)->s18000.saved_state[arg0->enemy_id - 0x10] = g_adult_player_grab_update;
+    ((GAdultInitGameState *)g_game_state)->s18000.em_main_tbl[arg0->enemy_id - 0x10] = g_adult_player_death_update;
     arg0->flags |= 4;
 
     base = arg0->parts;
@@ -1036,7 +1049,7 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
     p->scale_z.s = 0x1000;
 
     arg0->parts[2].flags.u |= 0x4000;
-    g_game_state.s18000.arena_cursor = skin_init_single_joint_part(arg0, g_game_state.s18000.arena_cursor);
+    ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor = skin_init_single_joint_part(arg0, ((GAdultInitGameState *)g_game_state)->s18000.arena_cursor);
     arg0->render_cb = (void *)&g_adult_render_cb;
     if ((arg0->status_flags.u & 0xFFF) == 1) {
         arg0->state.bytes.sub.s = 1;
@@ -1160,31 +1173,23 @@ void g_adult_init(GAdultWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_move(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 k_g_adult_move_mode_tbl;
-
-    ((s32 (*)()) (&k_g_adult_move_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F])();
+    ((GAdultNoArgFn *)k_g_adult_move_mode_tbl)[(*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0x3F]();
 }
 
 void g_adult_move_normal(void *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)(void *)) (&k_g_adult_move_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0);
-    ((s32 (*)(void *, s32, s32)) (&k_g_adult_move_exec_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    k_g_adult_move_think_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    k_g_adult_move_exec_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void g_adult_move_alt(void *arg0, s32 arg1, s32 arg2) {
-    extern void (*k_g_adult_damage_react_tbl[])(void *);
 
-    extern u8 k_g_adult_move_mode_tbl[];
-
-    k_g_adult_damage_react_tbl[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
-    ((void (**)(void *, s32, s32))(k_g_adult_move_mode_tbl + 0x58))[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+    ((GAdultReact1Fn *)k_g_adult_damage_react_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))](arg0);
+    ((GAdultState3Fn *)(k_g_adult_move_mode_tbl + 0x58))[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
 }
 
 void g_adult_idle_think(void *arg0) {
-    extern s32 actor_calc_turn_step_xz();
-    extern GAdultIdleGameState g_game_state;
-
-    actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 0x400);
-    actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 0x320);
+    actor_calc_turn_step_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, 0x400);
+    actor_calc_turn_step_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, 0x320);
     (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
 }
 
@@ -1266,9 +1271,6 @@ enum GAdultPlayerSlamStep {
 };
 
 void g_adult_idle_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_rand_u8();
-    extern s32 skelanim_step_euler_keyframe();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -1285,18 +1287,14 @@ void g_adult_idle_exec(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_walk_think(GAdultMoveActor *arg0) {
-    extern s16 actor_calc_turn_step_xz(GAdultMoveActor *, s32, s32, s32);
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern GAdultMoveGameState g_game_state;
-
     SVECTOR sp10;
     VECTOR sp18;
     MATRIX sp28;
     u32 dist = arg0->target_dist;
-    s16 d1 = actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 0x4C8);
-    s16 d2 = actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 0x338);
+    s16 d1 = actor_calc_turn_step_xz(arg0, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, 0x4C8);
+    s16 d2 = actor_calc_turn_step_xz(arg0, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, 0x338);
 
-    if (actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 0x400) != 0) {
+    if ((s16)actor_calc_turn_step_xz(arg0, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, 0x400) != 0) {
         arg0->attack_timer++;
     }
     if (arg0->spit_cooldown != 0) {
@@ -1312,10 +1310,10 @@ void g_adult_walk_think(GAdultMoveActor *arg0) {
     gte_apply_matrix_asm(&sp28, &sp10, &sp18);
     sp18.vx += arg0->pos_x;
     sp18.vz += arg0->pos_z;
-    if (g_game_state.enemy_count < 5U && arg0->boss_flags == 0 && sca_check_actor_collision(&sp18, 0x190, 1 << (s16)(arg0->ground_y / -1800), 0x400) == 0) {
+    if (((GAdultMoveGameState *)g_game_state)->enemy_count < 5U && arg0->boss_flags == 0 && sca_check_actor_collision(&sp18, 0x190, 1 << (s16)(arg0->ground_y / -1800), 0x400) == 0) {
         arg0->routine_word = 0x01060000;
     }
-    if (d2 == 0 && dist < 0xDACU && g_game_state.pl_invuln_timer == 0 && arg0->swipe_cooldown == 0) {
+    if (d2 == 0 && dist < 0xDACU && ((GAdultMoveGameState *)g_game_state)->pl_invuln_timer == 0 && arg0->swipe_cooldown == 0) {
         arg0->routine_word = 0x01030000;
     }
     if (d2 == 0 && dist < 0x7D0U) {
@@ -1324,12 +1322,6 @@ void g_adult_walk_think(GAdultMoveActor *arg0) {
 }
 
 void g_adult_walk_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_turn_toward_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 skelanim_step_euler_keyframe();
-    extern GAdultWalkGameState g_game_state;
-
     switch (*(u8 *)((u8 *)arg0 + 6)) {
     case G_ADULT_ANIM_INIT:
         *(s32 *)((u8 *)arg0 + 0x1E8) = 0x01003F00;
@@ -1344,7 +1336,7 @@ void g_adult_walk_exec(void *arg0, s32 arg1, s32 arg2) {
         }
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
-        if (geom2d_point_in_quad((u8 *)arg0 + 0x28, g_game_state.room_work_ptr) == 0) {
+        if (geom2d_point_in_quad((u8 *)arg0 + 0x28, ((GAdultWalkGameState *)g_game_state)->room_work_ptr) == 0) {
             *(s16 *)((u8 *)arg0 + 0x1E0) += 0x32;
         }
         actor_apply_local_vel_xz(arg0, 0);
@@ -1357,13 +1349,6 @@ void g_adult_turn_around_think(void) {
 }
 
 void g_adult_turn_around_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_turn_toward_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 actor_rand_u8();
-    extern s32 skelanim_step_euler_keyframe();
-    extern GAdultIdleGameState g_game_state;
-
     u8 temp_v1;
 
     if ((*(s8 *)((s8 *)(arg0) + (0x2BE))) < 3) {
@@ -1382,7 +1367,7 @@ void g_adult_turn_around_exec(void *arg0, s32 arg1, s32 arg2) {
         (*(u16 *)((s8 *)(arg0) + (0x2BA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2BA))) | 0x2000);
 
     case G_ADULT_ANIM_STEP:
-        actor_turn_toward_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, -0x20);
+        actor_turn_toward_xz(arg0, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, -0x20);
         actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
         if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01010000;
@@ -1402,18 +1387,6 @@ void g_adult_arm_swipe_think(void) {
 }
 
 void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
-    extern void pad_rumble_add_large(s32, s32, s32);
-
-    extern void actor_apply_local_vel_xz(GAdultSwipeActor *, s32);
-    extern void actor_turn_toward_xz(GAdultSwipeActor *, s32, s32, s32);
-    extern s32 actor_calc_turn_step_xz(GAdultSwipeActor *, s32, s32, s32);
-    extern void actor_extract_anim_root_delta(GAdultSwipeActor *, s32, s32, s32);
-    extern u32 actor_rand_u8(void);
-    extern void esp_spawn_basic(u32, s32, void *, s32);
-    extern void sndmgr_queue_actor_sfx(s32, GAdultSwipeActor *);
-    extern s32 skelanim_step_euler_keyframe(GAdultSwipeActor *, s32, s32, s32);
-    extern GAdultSwipeGameState g_game_state;
-    extern s32 g_player_pos;
 
     if (arg0->damage_stage < 3) {
         arg0->damage_stage = (u8)arg0->damage_stage | 0x82;
@@ -1436,48 +1409,48 @@ void g_adult_arm_swipe_exec(GAdultSwipeActor *arg0, s32 arg1, s32 arg2) {
             arg0->routine_word.w = 0x01010000;
             arg0->cdir_y += 0x400;
             arg0->damage_stage = (u8)arg0->damage_stage & 0x7F;
-            actor_turn_toward_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 0x10);
+            actor_turn_toward_xz(arg0, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.w, 0x10);
             arg0->spit_cooldown = ((actor_rand_u8() & 0xFF) >> 1) + 0x78;
         }
         actor_apply_local_vel_xz(arg0, 0);
         if ((u32)(arg0->anim_state.b.b1 - 6) < 0x18U) {
-            actor_turn_toward_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 8);
-            if (arg0->target_dist >= 0x1195U || actor_calc_turn_step_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 0x4C8) != 0) {
+            actor_turn_toward_xz(arg0, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.w, 8);
+            if (arg0->target_dist >= 0x1195U || actor_calc_turn_step_xz(arg0, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.w, 0x4C8) != 0) {
                 arg0->routine_word.w = 0x01010000;
                 arg0->swipe_cooldown = 0xF;
                 arg0->damage_stage = (u8)arg0->damage_stage & 0x7F;
             }
         }
         arg0->cdir_y += 0x200;
-        actor_turn_toward_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 4);
+        actor_turn_toward_xz(arg0, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.w, 4);
         arg0->cdir_y -= 0x200;
         if ((u32)(arg0->anim_state.b.b1 - 0x36) < 0x16U) {
             arg0->cdir_y += 0x200;
-            actor_turn_toward_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 0x20);
+            actor_turn_toward_xz(arg0, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.w, 0x20);
             arg0->cdir_y -= 0x200;
             if (arg0->ai_timer == 0) {
                 s32 hit = 0;
                 u8 *parts = arg0->parts;
-                if (actor_within_xz_dist(parts + 0x11EC, &g_player_pos, 0x320) != 0 ||
-                    actor_within_xz_dist(parts + 0xEFC, &g_player_pos, 0x3E8) != 0) {
+                if (actor_within_xz_dist(parts + 0x11EC, (s32 *)g_player_pos, 0x320) != 0 ||
+                    actor_within_xz_dist(parts + 0xEFC, (s32 *)g_player_pos, 0x3E8) != 0) {
                     hit = 1;
                 }
-                if (hit != 0 && g_game_state.s18000.pl_invuln_timer == 0) {
+                if (hit != 0 && ((GAdultSwipeGameState *)g_game_state)->s18000.pl_invuln_timer == 0) {
                     if (pl_apply_damage(0x1E, 0) == 2) {
                         g_player_state_word = 0x03000000;
                     } else {
                         g_player_state_word = 0x05000000;
-                        if (((((s16)(actor_atan2_xz(g_game_state.s18000.pl_pos_x.h.lo,
-                                                   g_game_state.s18000.pl_pos_z.h.lo,
+                        if (((((s16)(actor_atan2_xz(((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_x.h.lo,
+                                                   ((GAdultSwipeGameState *)g_game_state)->s18000.pl_pos_z.h.lo,
                                                    arg0->pos_x_lo, arg0->pos_z_lo) - 0x400) -
-                               g_game_state.s18000.pl_cdir_y) + 0x400) & 0xFFF) < 0x800) {
-                            g_game_state.s18000.pl_routine_1++;
+                               ((GAdultSwipeGameState *)g_game_state)->s18000.pl_cdir_y) + 0x400) & 0xFFF) < 0x800) {
+                            ((GAdultSwipeGameState *)g_game_state)->s18000.pl_routine_1++;
                         }
                     }
-                    g_game_state.s18000.pl_target = arg0;
-                    g_game_state.s18000.pl_invuln_timer |= 0x80;
-                    g_game_state.s18000.pl_grapple_data_a = arg0->grapple_data_a;
-                    g_game_state.s18000.pl_grapple_data_b = arg0->grapple_data_b;
+                    ((GAdultSwipeGameState *)g_game_state)->s18000.pl_target = arg0;
+                    ((GAdultSwipeGameState *)g_game_state)->s18000.pl_invuln_timer |= 0x80;
+                    ((GAdultSwipeGameState *)g_game_state)->s18000.pl_grapple_data_a = arg0->grapple_data_a;
+                    ((GAdultSwipeGameState *)g_game_state)->s18000.pl_grapple_data_b = arg0->grapple_data_b;
                     arg0->ai_timer = 1;
                     arg0->aux_counter = 4;
                     pad_rumble_add_small(3, 0);
@@ -1504,10 +1477,6 @@ void g_adult_step_start_think(void) {
 }
 
 void g_adult_step_start_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 skelanim_step_euler_keyframe();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -1532,10 +1501,6 @@ void g_adult_step_end_think(void) {
 }
 
 void g_adult_step_end_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 skelanim_step_euler_keyframe();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -1560,12 +1525,6 @@ void g_adult_spit_embryo_think(void) {
 }
 
 void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
-    extern GAdultSpitActor *em_mgr_spawn_enemy(s32);
-
-    extern u32 actor_rand_u8(void);
-    extern void esp_spawn_basic(u32, s32, void *, GAdultSpitVec *);
-    extern s32 skelanim_step_euler_keyframe(GAdultSpitActor *, s32, s32, s32);
-    extern GAdultSpitGameState g_game_state;
 
     GAdultSpitVec vec;
     GAdultSpitActor *sp;
@@ -1583,9 +1542,9 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
         arg0->anim_state.w = 0x05003F00;
         arg0->st.b.routine_2 = 1;
         if (!(arg0->arm_flags & 0x400)) {
-            *g_game_state.actor_ptrs_3 = 0;
+            *((GAdultSpitGameState *)g_game_state)->actor_ptrs_3 = 0;
             arg0->arm_flags |= 0x400;
-            g_game_state.enemy_count--;
+            ((GAdultSpitGameState *)g_game_state)->enemy_count--;
         }
         sp = em_mgr_spawn_enemy(0x27);
         p = &arg0->parts[4];
@@ -1597,7 +1556,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
         arg0->ai_timer = 0x78;
         arg0->ik_flg |= 2;
     case G_ADULT_SPIT_LOOP:
-        if (arg0->ai_timer == 0x64 && g_game_state.enemy_count < 5) {
+        if (arg0->ai_timer == 0x64 && ((GAdultSpitGameState *)g_game_state)->enemy_count < 5) {
             sp = em_mgr_spawn_enemy(0x27);
             p = &arg0->parts[4];
             sp->pos_x = p->world_x;
@@ -1606,7 +1565,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
             sp->cdir_y = arg0->cdir_y - (actor_rand_u8() & 0xFF) + 0x880;
             sp->type_flags = 2;
         }
-        if (arg0->ai_timer == 0x5A && g_game_state.enemy_count < 5 && (actor_rand_u8() & 1)) {
+        if (arg0->ai_timer == 0x5A && ((GAdultSpitGameState *)g_game_state)->enemy_count < 5 && (actor_rand_u8() & 1)) {
             sp = em_mgr_spawn_enemy(0x27);
             p = &arg0->parts[4];
             sp->pos_x = p->world_x;
@@ -1633,10 +1592,10 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *arg0, s32 arg1, s32 arg2) {
             arg0->damage_stage &= 0x7F;
             t = (actor_rand_u8() & 0xFF) + 0x12C;
             arg0->boss_flags = t;
-            if (g_game_state.enemy_count < 4) {
+            if (((GAdultSpitGameState *)g_game_state)->enemy_count < 4) {
                 arg0->boss_flags = t >> 1;
             }
-            if (arg0->target_dist < 0xFA0U && g_game_state.pl_invuln_timer == 0) {
+            if (arg0->target_dist < 0xFA0U && ((GAdultSpitGameState *)g_game_state)->pl_invuln_timer == 0) {
                 arg0->st.w = 0x01030000;
             }
         }
@@ -1651,11 +1610,6 @@ void g_adult_roar_think(void) {
 }
 
 void g_adult_roar_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 actor_rand_u8();
-    extern s32 skelanim_step_euler_keyframe();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -1681,13 +1635,6 @@ void g_adult_emerge_think(void) {
 }
 
 void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
-    extern u32 actor_rand_u8(void);
-    extern s32 esp_spawn_basic();
-    extern s32 morph_anim_eval_part_and_bones();
-    extern s32 morph_anim_eval_bones_only();
-    extern s32 sndmgr_queue_actor_sfx();
-    extern s32 skelanim_step_euler_keyframe();
-
     GAdultAcidVec sp10;
     s16 tbl[32] = {
         5, 14, 26, 37, 44, 48, 50, 48,
@@ -2039,23 +1986,20 @@ void g_adult_emerge_exec(GAdultWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_backstep_think(GAdultChaseActor *arg0) {
-    extern s16 actor_calc_turn_step_xz(void *, s32, s32, s32);
-    extern GAdultChaseGameState g_game_state;
-
     s32 pad[14];
     u32 dist = arg0->target_dist;
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 1524);
-    r2 = actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 824);
-    if (actor_calc_turn_step_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 1024) != 0) {
+    r1 = actor_calc_turn_step_xz(arg0, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, 1524);
+    r2 = actor_calc_turn_step_xz(arg0, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, 824);
+    if ((s16)actor_calc_turn_step_xz(arg0, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, 1024) != 0) {
         arg0->attack_timer += 2;
     }
     if (r1 != 0 && dist < 5000 && arg0->attack_timer >= 91) {
         arg0->routine_word = 0x01020000;
     }
-    if (r2 == 0 && dist < 3500 && g_game_state.pl_invuln_timer == 0 && arg0->swipe_cooldown == 0 && arg0->ai_timer < 30) {
+    if (r2 == 0 && dist < 3500 && ((GAdultChaseGameState *)g_game_state)->pl_invuln_timer == 0 && arg0->swipe_cooldown == 0 && arg0->ai_timer < 30) {
         arg0->routine_word = 0x01030000;
     }
     if (dist > 3500) {
@@ -2064,12 +2008,6 @@ void g_adult_backstep_think(GAdultChaseActor *arg0) {
 }
 
 void g_adult_backstep_exec(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_turn_toward_xz();
-    extern s32 actor_rand_u8();
-    extern s32 skelanim_step_euler_keyframe();
-    extern GAdultTurnGameState g_game_state;
-
     u16 temp_v0;
     u8 temp_v1;
 
@@ -2084,10 +2022,10 @@ void g_adult_backstep_exec(void *arg0, s32 arg1, s32 arg2) {
         *(s16 *)((s8 *)arg0 + 0x1E4) = 0;
     case G_ADULT_ANIM_STEP:
         if (*(s16 *)((s8 *)arg0 + 0x1E0) >= 0x10) {
-            actor_turn_toward_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 4);
+            actor_turn_toward_xz(arg0, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
         }
         if (*(s16 *)((s8 *)arg0 + 0x1E0) >= 0xB) {
-            actor_turn_toward_xz(arg0, g_game_state.pl_pos_x, g_game_state.pl_pos_z, 4);
+            actor_turn_toward_xz(arg0, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
         }
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10040);
         actor_apply_local_vel_xz(arg0, 0x800);
@@ -2101,9 +2039,6 @@ void g_adult_backstep_exec(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_spawn_fire_fx(void *arg0) {
-    extern s32 actor_rand_u8();
-    extern s32 esp_spawn_basic();
-
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;
@@ -2120,9 +2055,6 @@ void g_adult_spawn_fire_fx(void *arg0) {
 }
 
 void g_adult_spawn_acid_fx(void *arg0) {
-    extern s32 actor_rand_u8();
-    extern s32 esp_spawn_basic();
-
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;
@@ -2139,9 +2071,6 @@ void g_adult_spawn_acid_fx(void *arg0) {
 }
 
 void g_adult_spawn_grenade_fx(void *arg0) {
-    extern s32 actor_rand_u8();
-    extern s32 esp_spawn_basic();
-
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;
@@ -2164,9 +2093,6 @@ void g_adult_spawn_grenade_fx(void *arg0) {
 }
 
 void g_adult_spawn_rocket_fx(void *arg0) {
-    extern s32 actor_rand_u8();
-    extern s32 esp_spawn_basic();
-
     s32 temp_s2;
     s32 temp_s2_10;
     s32 temp_s2_11;
@@ -2204,9 +2130,6 @@ void g_adult_spawn_rocket_fx(void *arg0) {
 }
 
 void g_adult_spawn_spark_fx(GAdultEmbryoActor *arg0, u8 arg1) {
-    extern u32 actor_rand_u8(void);
-    extern void esp_spawn_basic(s32, s16, u8 *, GAdultVec3s *);
-
     GAdultVec3s sv;
     u8 *p3;
 
@@ -2269,12 +2192,6 @@ void g_adult_spawn_spark_fx(GAdultEmbryoActor *arg0, u8 arg1) {
 }
 
 void g_adult_update_blood_spray(GAdultDeathActor *arg0) {
-    extern void gte_apply_matrix_sv_asm(GAdultDeathMatrix *, GAdultDeathVec *, GAdultDeathVec *);
-
-    extern u32 actor_rand_u8(void);
-    extern void esp_spawn_basic(u32, s32, void *, GAdultDeathVec *);
-    extern void gte_rot_matrix_yxz(GAdultDeathVec *, GAdultDeathMatrix *);
-    extern GAdultDeathGameState g_game_state;
 
     GAdultDeathVec v1;
     GAdultDeathVec v2;
@@ -2288,7 +2205,7 @@ void g_adult_update_blood_spray(GAdultDeathActor *arg0) {
     case G_ADULT_BLOOD_INIT:
         arg0->acid_timer = 2;
         arg0->death_phase = 0;
-        arg0->death_timer = actor_atan2_xz((s16)arg0->pos_x, (s16)arg0->pos_z, (s16)g_game_state.pl_pos_x, (s16)g_game_state.pl_pos_z);
+        arg0->death_timer = actor_atan2_xz((s16)arg0->pos_x, (s16)arg0->pos_z, (s16)((GAdultDeathGameState *)g_game_state)->pl_pos_x, (s16)((GAdultDeathGameState *)g_game_state)->pl_pos_z);
     case G_ADULT_BLOOD_EMIT:
         v1.vx = 0;
         ang = arg0->death_timer;
@@ -2358,14 +2275,6 @@ void g_adult_update_blood_spray(GAdultDeathActor *arg0) {
 }
 
 void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_calc_turn_step_xz(GAdultDmgActor *, s32, s32, s32);
-    extern u32 actor_rand_u8(void);
-    extern void esp_spawn_basic(u32, s32, void *, GAdultDmgVec *);
-    extern void gte_rot_matrix_yxz(GAdultDmgVec *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, GAdultDmgVec *, GAdultDmgVec *);
-    extern GAdultDmgGameState g_game_state;
-    extern void (*k_g_adult_damage_react_tbl[][9])(GAdultDmgActor *, s32, s32);
-
     GAdultDmgVec sv;
     MATRIX mat;
 
@@ -2374,7 +2283,7 @@ void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
         g_g_adult_eye_uv_target_y = 0xF - ((actor_rand_u8() & 0xFF) % 30);
         if (arg0->routine_word.b.b1 != 0x10) {
             GAdultPart *p = &((GAdultPart *)arg0->parts)[1];
-            s32 ang = actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, g_game_state.s18000.pl_pos_x.h.lo, g_game_state.s18000.pl_pos_z.h.lo);
+            s32 ang = actor_atan2_xz(arg0->pos_x_lo, arg0->pos_z_lo, ((GAdultDmgGameState *)g_game_state)->s18000.pl_pos_x.h.lo, ((GAdultDmgGameState *)g_game_state)->s18000.pl_pos_z.h.lo);
             sv.vx = 0;
             sv.vy = ang;
             sv.vz = 0x80 - (actor_rand_u8() & 0xFF);
@@ -2406,7 +2315,7 @@ void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
             }
             arg0->cdir_y -= 0x23E;
             {
-                s16 chk = actor_calc_turn_step_xz(arg0, g_game_state.s18000.pl_pos_x.w, g_game_state.s18000.pl_pos_z.w, 0x1C2);
+                s16 chk = actor_calc_turn_step_xz(arg0, ((GAdultDmgGameState *)g_game_state)->s18000.pl_pos_x.w, ((GAdultDmgGameState *)g_game_state)->s18000.pl_pos_z.w, 0x1C2);
                 arg0->cdir_y += 0x23E;
                 if (chk == 0 && arg0->flinch_accum == 1) {
                     arg0->flinch_accum = 0;
@@ -2455,13 +2364,6 @@ void g_adult_damage(GAdultDmgActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
-    extern u32 actor_rand_u8(void);
-    extern s32 pad_rumble_add_large();
-
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 esp_spawn_basic();
-    extern s32 skelanim_step_euler_keyframe();
 
     GAdultFlinchVec sp10;
 
@@ -2550,9 +2452,6 @@ void g_adult_arm_sever_react(GAdultWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
-    extern u32 actor_rand_u8(void);
-
-    extern void esp_spawn_basic(s32, s16, MATRIX *, GAdultArmVec *);
 
     GAdultArmVec sv;
     s32 i;
@@ -2576,13 +2475,13 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
             sv.vx = arg1->ofs_x_lo - ((actor_rand_u8() & 0x7F) - 0x40);
             sv.vy = arg1->ofs_y_lo - ((actor_rand_u8() & 0x7F) - 0x40);
             sv.vz = arg1->ofs_z_lo - ((actor_rand_u8() & 0x7F) - 0x40);
-            esp_spawn_basic(0x91F40, arg0->cdir_y - 0x400, &p->world_mat, &sv);
+            esp_spawn_basic(0x91F40, (s16)(arg0->cdir_y - 0x400), &p->world_mat, &sv);
         case G_ADULT_ARM_GIB_FALL_BOUNCE:
             if (++arg1->gib_state < 0x5A && !(arg1->gib_state & 3)) {
                 sv.vx = arg1->ofs_x_lo - ((actor_rand_u8() & 0x7F) - 0x40);
                 sv.vy = arg1->ofs_y_lo - ((actor_rand_u8() & 0x7F) - 0x40);
                 sv.vz = arg1->ofs_z_lo - ((actor_rand_u8() & 0x7F) - 0x40);
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x80000, arg0->cdir_y - 0x400, &p->world_mat, &sv);
+                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x1000) | 0x80000, (s16)(arg0->cdir_y - 0x400), &p->world_mat, &sv);
                 sv.vx = 0x40 - (actor_rand_u8() & 0x7F);
                 sv.vy = 0x40 - (actor_rand_u8() & 0x7F);
                 sv.vz = 0x40 - (actor_rand_u8() & 0x7F);
@@ -2690,11 +2589,11 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
                 sv.vx = 0x80 - (actor_rand_u8() & 0xFF);
                 sv.vy = 0x80 - (actor_rand_u8() & 0xFF);
                 sv.vz = 0x80 - (actor_rand_u8() & 0xFF);
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x80000, arg0->cdir_y - 0x400, &arg1->world_mat, &sv);
+                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0xC18) | 0x80000, (s16)(arg0->cdir_y - 0x400), &arg1->world_mat, &sv);
                 sv.vx = 0x80 - (actor_rand_u8() & 0xFF);
                 sv.vy = 0x80 - (actor_rand_u8() & 0xFF);
                 sv.vz = 0x80 - (actor_rand_u8() & 0xFF);
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x830) | 0x110000, arg0->cdir_y - 0x400, &arg1->world_mat, &sv);
+                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x830) | 0x110000, (s16)(arg0->cdir_y - 0x400), &arg1->world_mat, &sv);
             }
             if (arg1->gib_vel_y >= 0x3D && arg1->tint_color.b.b3 != 0x80) {
                 p = arg1;
@@ -2724,11 +2623,6 @@ void g_adult_update_severed_arm(GAdultArmActor *arg0, GAdultArmPart *arg1) {
 }
 
 void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
-    extern u32 actor_rand_u8(void);
-
-    extern void actor_apply_local_vel_xz(void *, s32);
-    extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
     s32 pad[10];
     GAdultFlinchPart *p;
@@ -2764,12 +2658,6 @@ void g_adult_damage_flinch(GAdultFlinchActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_damage_flinch_heavy(GAdultWork *arg0, s32 arg1, s32 arg2) {
-    extern u32 actor_rand_u8(void);
-
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 esp_spawn_basic();
-    extern s32 skelanim_step_euler_keyframe();
 
     s32 pad[2];
 
@@ -2839,15 +2727,6 @@ void g_adult_die(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
-    extern u8 *em_mgr_spawn_enemy(s32);
-    extern s32 actor_extract_anim_root_delta();
-    extern u32 actor_rand_u8(void);
-    extern s32 esp_spawn_basic();
-    extern void pad_rumble_add_large(s32, s32, s32);
-    extern s32 sndmgr_queue_actor_sfx();
-
-    extern void actor_apply_local_vel_xz(void *, s32);
-    extern GAdultKillGameState g_game_state;
 
     GAdultKillVec sp10;
     s16 tbl[8] = { 31, 40, 22, -20, -30, 10, 22, 0 };
@@ -3033,7 +2912,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
             p++;
         } while (--cnt != 0);
         arg0->parts[1].flags.s = 1;
-        n = 4 - g_game_state.s18000.enemy_count;
+        n = 4 - ((GAdultKillGameState *)g_game_state)->s18000.enemy_count;
         if (n < 0) {
             cnt16 = 0;
         } else {
@@ -3087,7 +2966,7 @@ void g_adult_die_melt(GAdultWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_event(void *arg0) {
-    ((s32 (*)()) (&k_g_adult_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g_adult_event_grab_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g_adult_stub_a(void) {
@@ -3099,15 +2978,10 @@ void g_adult_stub_b(void) {
 }
 
 void g_adult_player_grab_update(void *arg0) {
-    ((s32 (*)()) (&k_g_adult_event_grab_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g_adult_event_grab_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_extract_anim_root_delta();
-
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 skelanim_step_euler_keyframe();
-    extern GAdultStunGameState g_game_state;
 
     u8 temp_v1;
 
@@ -3116,7 +2990,7 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
     case G_ADULT_ANIM_INIT:
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (5))) << 0x18) + 0x300);
-        g_game_state.status_flg |= 0x40;
+        ((GAdultStunGameState *)g_game_state)->status_flg |= 0x40;
         (*(s8 *)((s8 *)(arg0) + (0x25C))) = 1;
         (*(u8 *)((s8 *)(arg0) + (0x26F))) |= 0x80;
         if ((*(u8 *)((s8 *)(arg0) + (5))) == 0) {
@@ -3131,7 +3005,7 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
             (*(s8 *)((s8 *)(arg0) + (0x25C))) = 0;
             (*(u8 *)((s8 *)(arg0) + (0x26F))) &= 0x7F;
-            g_game_state.status_flg &= ~0x40;
+            ((GAdultStunGameState *)g_game_state)->status_flg &= ~0x40;
         }
         actor_apply_local_vel_xz(arg0, 0);
         return;
@@ -3139,17 +3013,13 @@ void g_adult_player_hit_knockback(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(void *, s32);
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern GAdultEndGameState g_game_state;
-
     switch (*((u8 *)arg0 + 6)) {
     case G_ADULT_PL_SLAM_INIT:
         arg0->anim_state = 0x01060300;
         *((u8 *)arg0 + 6) = 1;
         arg0->move_spd = 800;
         arg0->vel_z = 0;
-        g_game_state.status_flg |= 0x40;
+        ((GAdultEndGameState *)g_game_state)->status_flg |= 0x40;
         arg0->ik_flg = 1;
         arg0->invuln_timer |= 0x80;
     case G_ADULT_PL_SLAM_SLIDE_FAST:
@@ -3173,20 +3043,17 @@ void g_adult_player_slam_slide(GAdultStunActor *arg0, s32 arg1, s32 arg2) {
         arg0->routine_word = 0x01000000;
         arg0->ik_flg = 1;
         arg0->invuln_timer &= 0x7F;
-        g_game_state.status_flg &= ~0x40;
+        ((GAdultEndGameState *)g_game_state)->status_flg &= ~0x40;
         break;
     }
     actor_apply_local_vel_xz(arg0, 0x800);
 }
 
 void g_adult_player_death_update(void *arg0) {
-    ((s32 (*)()) (&k_g_adult_pl_death_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g_adult_pl_death_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g_adult_update_eyeball_uv(s32 arg0, s32 arg1) {
-    extern s16 g_g_adult_eye_uv_acc_x;
-    extern s16 g_g_adult_eye_uv_acc_y;
-
     s8 arr1[17] = { 16, 12, 48, 52, 53, 54, 55, 56, 57, 58, 59, 60, 63, -110, -109, -102, -98 };
     s8 arr2[13] = { 12, 1, 9, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26 };
     s16 old_x, old_y;

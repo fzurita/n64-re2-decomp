@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl14/ovl14_mod_02 (12 TUs, profile=gcc281_o2_asn64) */
+/* ovl14/em_licker_actions.c (12 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 
@@ -250,26 +250,32 @@ struct LickerClawWork {
     s8 posture_mode;
 };
 
+extern u8 g_player_actor[];
 extern SVec k_licker_tongue_offset_vec;
 extern u16 k_licker_tongue_range_tbl[];
 extern s32 g_licker_active_tongue_id[1];
 extern s32 k_gte_identity_mtx;
 
+extern void actor_apply_local_vel_xz(void *, s32);
+extern void actor_apply_surface_vel(void *, s32, s32);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
 extern s32 actor_rand_u8(void);
+extern u32 actor_same_facing_hemi(void *, void *);
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern u32 em_util_step_anim_secondary(void *, s32, s32, s32);
+extern void esp_spawn_basic(s32, s32, void *, void *);
 extern s32 gte_sqrt_u32();
+extern void licker_avoid_wall_obstacle(void *, s32, s32);
+extern s32 licker_sense_target_floor(void *);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
+extern u32 pl_apply_damage(s32, s32);
+extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 extern s32 licker_sense_target_alert();
 
 void licker_state_patrol_crawl(Work *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(Work *, s32);
-    extern void actor_apply_surface_vel(Work *, s32, s32);
-    extern void actor_extract_anim_root_delta(Work *, s32, s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(Work *, s32, s32, s32);
-    extern s32 licker_sense_target_floor(Work *);
-    extern void licker_avoid_wall_obstacle(Work *, s32, s32);
-
     arg0->posture_mode = 4;
     arg0->target_actor = licker_sense_target_floor(arg0);
     if (arg0->target_actor != 0) {
@@ -321,11 +327,6 @@ void licker_state_patrol_crawl(Work *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_surface_vel();
-    extern void actor_turn_toward_xz();
-    extern void actor_extract_anim_root_delta();
-    extern s32 skelanim_step_mtx_keyframe();
-
     SubWork *target;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {
@@ -357,9 +358,6 @@ void licker_state_turn_to_target(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_crouch_ready(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_turn_toward_xz();
-    extern s32 skelanim_step_mtx_keyframe();
-
     u8 temp_v1;
     void *temp_v0;
 
@@ -386,8 +384,6 @@ void licker_state_crouch_ready(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_relax_to_patrol(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_mtx_keyframe();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -407,11 +403,6 @@ void licker_state_relax_to_patrol(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_rush_chase(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_calc_turn_step_xz();
-    extern s32 skelanim_step_mtx_keyframe();
-    extern s32 licker_sense_target_floor();
-
     s32 temp_lo;
     s32 temp_v0_2;
     s32 temp_v0_3;
@@ -438,7 +429,7 @@ void licker_state_rush_chase(void *arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
 search_target:
-        (*(s32 **)((s8 *)(arg0) + (0x2C4))) = licker_sense_target_floor(arg0);
+        (*(s32 **)((s8 *)(arg0) + (0x2C4))) = (s32 *)licker_sense_target_floor(arg0);
         (*(u8 *)((s8 *)(arg0) + (7))) = (u8) ((*(u8 *)((s8 *)(arg0) + (7))) + 1);
         skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
         if ((*(s32 **)((s8 *)(arg0) + (0x2C4))) == NULL) {
@@ -490,11 +481,6 @@ chase_active:
 }
 
 void licker_state_stalk_approach(LickerStalkWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(LickerStalkWork *, s32);
-    extern s32 actor_calc_turn_step_xz(LickerStalkWork *, s32, s32, s32);
-    extern void actor_extract_anim_root_delta(LickerStalkWork *, s32, s32, s32);
-    extern void skelanim_step_mtx_keyframe(LickerStalkWork *, s32, s32, s32);
-
     switch (arg0->state.b.b2) {
     case LICKER_STALK_INIT:
         arg0->anim_state.w = 0x01000F00;
@@ -539,17 +525,6 @@ void licker_state_stalk_approach(LickerStalkWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(void *, s32);
-    extern void actor_turn_toward_xz(void *, s32, s32, s32);
-    extern s16 actor_calc_turn_step_xz(void *, s32, s32, s32);
-    extern u32 actor_same_facing_hemi(void *, void *);
-    extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-    extern u32 em_util_step_anim_secondary(void *, s32, s32, s32);
-    extern void esp_spawn_basic(s32, s32, void *, SVec *);
-    extern u32 pl_apply_damage(s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
-    extern PlayerWork g_player_actor;
-
     SVec sp10 = k_licker_tongue_offset_vec;
     u8 *p234 = arg0->parts_work + 0xD38;
     u8 cnt;
@@ -602,16 +577,16 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
 
     cnt = (*((u8 *)arg0 + 7))++;
     if ((u8)(cnt - 0x11) < 8 && arg0->hit_applied == 0 && arg0->target_actor->invuln_timer == 0 &&
-        actor_calc_turn_step_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x100) == 0 &&
+        (s16)actor_calc_turn_step_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0x100) == 0 &&
         arg0->target_dist < k_licker_tongue_range_tbl[*((u8 *)arg0 + 7) - 0x11]) {
         arg0->target_actor->attacker_actor = arg0;
         arg0->target_actor->state.word = 0x02000000;
-        *((u8 *)arg0->target_actor + 5) += actor_same_facing_hemi(arg0, &g_player_actor);
+        *((u8 *)arg0->target_actor + 5) += actor_same_facing_hemi(arg0, g_player_actor);
         pad_rumble_add_small(3, 0);
         pad_rumble_add_ramp(4, 0xFF, 0x32, 2);
         pad_rumble_add_ramp(0xA, 0x8C, 0x32, 2);
         if (pl_apply_damage(0x19, 0) & 2) {
-            g_player_actor.state.word = 0x03000000;
+            ((PlayerWork *)g_player_actor)->state.word = 0x03000000;
         }
         arg0->attack_cooldown = 0x28;
         arg0->hit_applied = 1;
@@ -628,17 +603,6 @@ void licker_state_tongue_attack(EnemyWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_claw_slash(LickerClawWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz(LickerClawWork *, s32);
-    extern void actor_turn_toward_xz(LickerClawWork *, s32, s32, s32);
-    extern s16 actor_calc_turn_step_xz(LickerClawWork *, s32, s32, s32);
-    extern s32 actor_same_facing_hemi(LickerClawWork *, LickerClawWork *);
-    extern void actor_extract_anim_root_delta(LickerClawWork *, s32, s32, s32);
-    extern s32 em_util_step_anim_secondary(LickerClawWork *, s32, s32, s32);
-    extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
-    extern s32 pl_apply_damage(s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(LickerClawWork *, s32, s32, s32);
-    extern LickerClawWork g_player_actor;
-
     SVECTOR sv;
     Part *part = (Part *)(arg0->parts_work + 0x1318);
     u8 t;
@@ -668,12 +632,12 @@ void licker_state_claw_slash(LickerClawWork *arg0, s32 arg1, s32 arg2) {
         t = arg0->state.b.b3++;
         tgt = arg0->target_actor;
         if (tgt->invuln_timer == 0 && arg0->hit_applied == 0 && (u8)(t - 1) < 5 &&
-            actor_calc_turn_step_xz(arg0, tgt->pos_x, tgt->pos_z, 0x154) == 0 &&
+            (s16)actor_calc_turn_step_xz(arg0, tgt->pos_x, tgt->pos_z, 0x154) == 0 &&
             arg0->target_dist < 0xAF0U) {
             if (arg0->target_actor->hp >= 0) {
                 arg0->target_actor->attacker_actor = arg0;
                 arg0->target_actor->state.w = 0x02000000;
-                arg0->target_actor->state.b.b1 += actor_same_facing_hemi(arg0, &g_player_actor);
+                arg0->target_actor->state.b.b1 += actor_same_facing_hemi(arg0, g_player_actor);
                 sv.vx = part->world_x;
                 sv.vy = part->world_y + 0xC8;
                 sv.vz = part->world_z;
@@ -681,7 +645,7 @@ void licker_state_claw_slash(LickerClawWork *arg0, s32 arg1, s32 arg2) {
                 pad_rumble_add_small(5, 0);
                 pad_rumble_add_ramp(0xB, 0xC8, 0x28, 3);
                 if (pl_apply_damage(0xF, 0) & 2) {
-                    g_player_actor.state.w = 0x03000000;
+                    ((LickerClawWork *)g_player_actor)->state.w = 0x03000000;
                 }
                 arg0->attack_cooldown = 0x28;
                 arg0->hit_applied = 1;
@@ -692,11 +656,6 @@ void licker_state_claw_slash(LickerClawWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_circle_strafe(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_surface_vel();
-    extern s32 actor_turn_toward_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 skelanim_step_mtx_keyframe();
-
     void *v0;
     u32 dist;
 
@@ -752,8 +711,6 @@ void licker_state_circle_strafe(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_listen_alert(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_mtx_keyframe();
-
     s32 var_v0;
     u8 temp_v0;
     u8 temp_v1;
@@ -767,13 +724,13 @@ void licker_state_listen_alert(s32 arg0, s32 arg1, s32 arg2) {
         (*(s16 *)((s8 *)(arg0) + (0x1F4))) = 0;
         (*(u16 *)((s8 *)(arg0) + (0x2C8))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x2C8))) & 0xFFFD);
     case LICKER_LISTEN_WAIT:
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
+        if (skelanim_step_mtx_keyframe((void *)arg0, arg1, arg2, 0x100) != 0) {
             (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000300;
             (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
         }
         break;
     case LICKER_LISTEN_END:
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x400) != 0) {
+        if (skelanim_step_mtx_keyframe((void *)arg0, arg1, arg2, 0x400) != 0) {
             (*(s32 *)((s8 *)(arg0) + (4))) = 0x01040000;
         }
         break;
@@ -790,11 +747,6 @@ void licker_state_listen_alert(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_reposition_crawl(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_apply_local_vel_xz();
-    extern s32 actor_turn_toward_xz();
-    extern s32 actor_extract_anim_root_delta();
-    extern s32 skelanim_step_mtx_keyframe();
-
     s32 var_v0;
     u32 temp_v1_2;
     u8 temp_v1;
@@ -827,12 +779,6 @@ void licker_state_reposition_crawl(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_evade_retreat(void *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_local_vel_xz();
-    extern void actor_turn_toward_xz();
-    extern void actor_extract_anim_root_delta();
-    extern void skelanim_step_mtx_keyframe();
-    extern void licker_avoid_wall_obstacle();
-
     SubWork *target;
 
     switch (*(u8 *)((u8 *)arg0 + 6)) {

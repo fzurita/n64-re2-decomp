@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_245 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/prologue_seq.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 enum PrologueScenarioMode {
@@ -192,6 +192,21 @@ typedef struct {
     u8 frame_buf_idx;
 } PrologueRenderGameState;
 
+extern u8 g_game_state[];
+extern u8 g_screen_fade_ctrl[];
+extern volatile s32 g_z104_heap_base;
+extern u8 *g_arena_room_scratch_buf;
+extern void *g_bgm_room_track_pair_ptr;
+extern u32 g_prologue_total_frames;
+extern void *g_prologue_active_script_ptr;
+extern PrologueBlankTexDesc g_prologue_blank_bg_tex;
+extern PrologueTexDesc g_prologue_slide0_tex;
+extern PrologueTexDesc g_prologue_slide1_tex;
+extern PrologueTexDesc g_prologue_slide2_tex;
+extern PrologueTexDesc g_prologue_slide3_tex;
+extern PrologueTexDesc g_prologue_slide4_tex;
+extern PrologueTexDesc g_prologue_text_sheet_b_tex;
+extern PrologueTexDesc g_prologue_active_text_tex;
 extern PrologueGameStateHi g_game_state_hi;
 extern void (*k_prologue_fade_handlers[])(void);
 extern void (*k_prologue_scenario_handlers[])(void);
@@ -231,6 +246,10 @@ extern s16 g_prologue_scroll_slow_delta;
 extern s16 g_prologue_scroll_fast_delta;
 extern PrologueTextPoly g_prologue_text_poly_bufs[][32];
 
+extern s32 fade_is_channel_done(s32);
+extern s32 fade_set_bg_clear_mode(s32, s32);
+extern s32 fade_start_channel(s32, s32, s32, s32);
+extern void task_sleep(s32);
 extern void rom_voice_stop(void);
 extern s32 gfx_get_video_mode_idx(void);
 extern void n64_sched_set_audio_pause(s32);
@@ -260,19 +279,13 @@ void prologue_set_sprite_mask_state(s8 arg0, u8 arg1);
 void prologue_setup_fade_channel(s32 arg0, s16 arg1, s32 arg2, void *arg3);
 
 void prologue_main_entry(void) {
-    extern PrologueFadeCtrl g_screen_fade_ctrl;
-
-    extern void task_sleep(s32);
-    extern PrologueMainGameState g_game_state;
-    extern u32 g_prologue_total_frames;
-
-    u16 saved = g_game_state.cur_stage_id;
+    u16 saved = ((PrologueMainGameState *)g_game_state)->cur_stage_id;
     s32 *pa = &g_prologue_saved_video_mode;
 
     *pa = gfx_get_video_mode_idx();
-    g_game_state.cur_stage_id = -1;
+    ((PrologueMainGameState *)g_game_state)->cur_stage_id = -1;
     bgm_ctrl_select_stage_bgm_table();
-    g_game_state.cur_stage_id = saved;
+    ((PrologueMainGameState *)g_game_state)->cur_stage_id = saved;
     prologue_init_sequence();
     n64_sched_set_audio_pause(1);
     while (1) {
@@ -284,7 +297,7 @@ void prologue_main_entry(void) {
                 }
                 sndmgr_fade_out_bgm(90, 24);
                 g_prologue_fade_flags = 8;
-                g_screen_fade_ctrl.fade_override_flag = 1;
+                ((PrologueFadeCtrl *)g_screen_fade_ctrl)->fade_override_flag = 1;
                 g_prologue_fade_channel = 0;
                 g_prologue_fade_flags = 0;
                 prologue_step_fade_out();
@@ -327,15 +340,10 @@ void prologue_main_entry(void) {
 }
 
 void prologue_handle_skip_fade(void) {
-    extern s32 fade_is_channel_done();
-
-    extern s32 g_prologue_total_frames;
-    extern s32 g_prologue_active_script_ptr;
-
     s32 var_v1;
     u32 var_a0;
 
-    var_v1 = g_prologue_active_script_ptr;
+    var_v1 = (s32)g_prologue_active_script_ptr;
     var_a0 = 0;
     do {
         if ((*(u8 *)((s8 *)(var_v1) + (1))) & 0x10) {
@@ -357,24 +365,6 @@ void prologue_handle_skip_fade(void) {
 }
 
 void prologue_init_sequence(void) {
-    extern volatile s32 g_z104_heap_base;
-    extern u8 *g_arena_room_scratch_buf;
-    extern s16 *g_bgm_room_track_pair_ptr;
-    extern PrologueBlankTexDesc g_prologue_blank_bg_tex;
-    extern PrologueTexDesc g_prologue_slide0_tex;
-    extern PrologueTexDesc g_prologue_slide1_tex;
-    extern PrologueTexDesc g_prologue_slide2_tex;
-    extern PrologueTexDesc g_prologue_slide3_tex;
-    extern PrologueTexDesc g_prologue_slide4_tex;
-    extern PrologueTexDesc g_prologue_text_sheet_b_tex;
-    extern PrologueTexDesc g_prologue_active_text_tex;
-    extern void fade_set_bg_clear_mode(s32, s32);
-
-    extern void task_sleep(s16);
-    extern PrologueInitGameState g_game_state;
-    extern s32 g_prologue_total_frames;
-    extern s32 *g_prologue_active_script_ptr;
-
     u8 pad10[16];
     u8 sp20[8];
     Blk5 sp28;
@@ -407,7 +397,7 @@ void prologue_init_sequence(void) {
     task_suspend(0);
     fade_set_bg_clear_mode(2, 1);
     g_pad_rumble_stop_req = 1;
-    g_game_state.status_flags |= 0x10;
+    ((PrologueInitGameState *)g_game_state)->status_flags |= 0x10;
     gfx_cam_set_projection(0xD0);
 
     g_screen_overlay_mode = 0;
@@ -425,38 +415,38 @@ void prologue_init_sequence(void) {
     main_queue_video_mode(0);
     task_sleep(1);
 
-    if (g_game_state.system_flags & 0x20000) {
-        if (g_game_state.system_flags & 8) {
+    if (((PrologueInitGameState *)g_game_state)->system_flags & 0x20000) {
+        if (((PrologueInitGameState *)g_game_state)->system_flags & 8) {
             g_prologue_fade_state = 3;
             g_prologue_scenario_mode = 4;
-        } else if (g_game_state.status_flags < 0) {
-            if (g_game_state.status_flags & 0x40000000) {
+        } else if (((PrologueInitGameState *)g_game_state)->status_flags < 0) {
+            if (((PrologueInitGameState *)g_game_state)->status_flags & 0x40000000) {
                 g_prologue_scenario_mode = 3;
             } else {
                 g_prologue_scenario_mode = 1;
             }
         } else {
-            if (g_game_state.status_flags & 0x40000000) {
+            if (((PrologueInitGameState *)g_game_state)->status_flags & 0x40000000) {
                 g_prologue_scenario_mode = 2;
             } else {
                 g_prologue_scenario_mode = 0;
             }
         }
-    } else if (g_game_state.system_flags & 8) {
+    } else if (((PrologueInitGameState *)g_game_state)->system_flags & 8) {
         g_prologue_fade_state = 3;
         g_prologue_scenario_mode = 4;
     } else {
-        sp30 = g_game_state.stage_id - 0xF;
+        sp30 = ((PrologueInitGameState *)g_game_state)->stage_id - 0xF;
         switch ((u16)sp30) {
         case PROLOGUE_STAGE_SCENARIO_A:
-            if (g_game_state.status_flags < 0) {
+            if (((PrologueInitGameState *)g_game_state)->status_flags < 0) {
                 g_prologue_scenario_mode = 1;
             } else {
                 g_prologue_scenario_mode = 0;
             }
             break;
         case PROLOGUE_STAGE_SCENARIO_B:
-            if (g_game_state.status_flags < 0) {
+            if (((PrologueInitGameState *)g_game_state)->status_flags < 0) {
                 g_prologue_scenario_mode = 3;
             } else {
                 g_prologue_scenario_mode = 2;
@@ -468,21 +458,21 @@ void prologue_init_sequence(void) {
         }
     }
 
-    g_game_state.bg_slide_dirty = 0;
+    ((PrologueInitGameState *)g_game_state)->bg_slide_dirty = 0;
     sp30 = 0;
     switch (g_prologue_scenario_mode) {
     case PROLOGUE_SCEN_LEON_A:
     case PROLOGUE_SCEN_CLAIRE_A: {
         u16 *t14;
-        saved = g_game_state.heap_cursor;
+        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
         sp30 = 0x2BFF;
         g_bgm_room_track_pair_ptr = &sp30;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
-        g_game_state.heap_cursor = g_arena_room_scratch_buf + 0x52C38;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = g_arena_room_scratch_buf + 0x52C38;
         sndmgr_load_main_bgm();
-        g_game_state.heap_cursor = saved;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
         g_prologue_sprite_count = 0x1C;
         g_prologue_active_script_ptr = &k_prologue_script_scenario_a;
         prim_load_rom_tex(g_arena_room_scratch_buf, &g_prologue_slide0_tex, k_prologue_bg_tex_ids[0], 0);
@@ -493,15 +483,15 @@ void prologue_init_sequence(void) {
         break;
     }
     case PROLOGUE_SCEN_LEON_B: {
-        saved = g_game_state.heap_cursor;
+        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
         sp30 = 0x2CFF;
         g_bgm_room_track_pair_ptr = &sp30;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
-        g_game_state.heap_cursor = g_arena_room_scratch_buf;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = g_arena_room_scratch_buf;
         sndmgr_load_main_bgm();
-        g_game_state.heap_cursor = saved;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
         g_prologue_sprite_count = 0xC;
         g_prologue_active_script_ptr = &k_prologue_script_leon_b;
         prim_load_rom_tex(g_arena_room_scratch_buf, &g_prologue_slide0_tex, k_prologue_bg_tex_ids[8], 0);
@@ -509,18 +499,18 @@ void prologue_init_sequence(void) {
         break;
     }
     case PROLOGUE_SCEN_CLAIRE_B: {
-        g_game_state.bg_slide_dirty = -1;
-        g_game_state.bg_slide_idx = sp28.b[4];
+        ((PrologueInitGameState *)g_game_state)->bg_slide_dirty = -1;
+        ((PrologueInitGameState *)g_game_state)->bg_slide_idx = sp28.b[4];
         task_sleep(1);
-        saved = g_game_state.heap_cursor;
+        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
         sp30 = 0x2CFF;
         g_bgm_room_track_pair_ptr = &sp30;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
-        g_game_state.heap_cursor = g_arena_room_scratch_buf + 0x52C38;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = g_arena_room_scratch_buf + 0x52C38;
         sndmgr_load_main_bgm();
-        g_game_state.heap_cursor = saved;
+        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
         g_prologue_sprite_count = 0x12;
         g_prologue_active_script_ptr = &k_prologue_script_claire_b;
         prim_load_rom_tex(g_arena_room_scratch_buf, &g_prologue_slide0_tex, k_prologue_bg_tex_ids[7], 0);
@@ -540,22 +530,13 @@ void prologue_init_sequence(void) {
 }
 
 void prologue_cleanup_and_exit(void) {
-    extern s32 g_z104_heap_base;
-    extern u16 *g_bgm_room_track_pair_ptr;
-    extern void task_sleep(s32);
-
-    extern void fade_set_bg_clear_mode(s32, s32);
-    extern s32 fade_is_channel_done(s32);
-    extern PrologueCleanupGameState g_game_state;
-    extern PrologueCleanupFadeCtrl g_screen_fade_ctrl;
-
     u16 sp10;
     s32 flag;
 
     g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
     while (1) {
         flag = 0;
-        if (fade_is_channel_done(0) == 0 && g_screen_fade_ctrl.chan0_alpha != 0x7FFF) {
+        if (fade_is_channel_done(0) == 0 && ((PrologueCleanupFadeCtrl *)g_screen_fade_ctrl)->chan0_alpha != 0x7FFF) {
             flag = (fade_is_channel_done(3) == 0);
         }
         if (flag == 0) {
@@ -565,7 +546,7 @@ void prologue_cleanup_and_exit(void) {
     }
     n64_sched_set_audio_pause(0);
     task_sleep(1);
-    if (g_game_state.status_flags & 0x20) {
+    if (((PrologueCleanupGameState *)g_game_state)->status_flags & 0x20) {
         rom_voice_stop();
     }
     sp10 = 0xFFFF;
@@ -573,12 +554,12 @@ void prologue_cleanup_and_exit(void) {
     sndmgr_load_main_bgm();
     bgm_ctrl_stop_all_se();
     g_pad_rumble_stop_req = 1;
-    g_game_state.status_flags &= ~0x10;
+    ((PrologueCleanupGameState *)g_game_state)->status_flags &= ~0x10;
     fade_set_bg_clear_mode(2, 1);
     gfx_reset_bg_sprite_format();
     main_queue_video_mode(12);
-    g_screen_fade_ctrl.fade_override_flag = 0;
-    g_screen_fade_ctrl.fade_mask = -1;
+    ((PrologueCleanupFadeCtrl *)g_screen_fade_ctrl)->fade_override_flag = 0;
+    ((PrologueCleanupFadeCtrl *)g_screen_fade_ctrl)->fade_mask = -1;
     sndmgr_exec_bgm_cmd(0x01007800);
     g_rom_voice_volume = 120;
     task_resume(0);
@@ -586,10 +567,6 @@ void prologue_cleanup_and_exit(void) {
 }
 
 void prologue_step_fade_in(void) {
-    extern s32 fade_set_bg_clear_mode();
-    extern s32 fade_start_channel();
-    extern s32 fade_is_channel_done();
-
     if (g_prologue_fade_flags & 1) {
         if (fade_is_channel_done(g_prologue_fade_channel) != 0) {
             g_prologue_fade_state = 1;
@@ -604,16 +581,11 @@ void prologue_step_fade_in(void) {
 }
 
 void prologue_step_fade_out(void) {
-    extern s32 fade_set_bg_clear_mode(s32, s32);
-    extern s32 fade_start_channel(s32, s32, s32, s32);
-    extern s32 fade_is_channel_done(s32);
-    extern PrologueFadeChannel g_screen_fade_ctrl[];
-
     u8 flags;
     PrologueFadeChannel *base;
     PrologueFadeChannel *e;
 
-    base = g_screen_fade_ctrl;
+    base = (PrologueFadeChannel *)g_screen_fade_ctrl;
     e = &base[g_prologue_fade_channel];
     if ((e->alpha_cur != 0x7FFF) && ((u16) e->alpha_cur != 0x8000) && (e->alpha_step != 0x100)) {
         if (g_prologue_fade_flags & 2) {
@@ -650,19 +622,6 @@ void prologue_idle_noop(void) {
 }
 
 void prologue_run_scenario_a(void) {
-    extern s32 g_arena_room_scratch_buf;
-    extern PrologueSlideTex g_prologue_slide2_tex;
-    extern PrologueSlideTex g_prologue_slide3_tex;
-    extern PrologueSlideTex g_prologue_slide4_tex;
-    extern PrologueSlideTex g_prologue_text_sheet_b_tex;
-
-    extern s32 fade_is_channel_done(s32);
-    extern PrologueScenAGameState g_game_state;
-    extern PrologueSlideTex g_prologue_blank_bg_tex;
-    extern PrologueSlideTex g_prologue_slide0_tex;
-    extern PrologueSlideTex g_prologue_slide1_tex;
-    extern PrologueSlideTex g_prologue_active_text_tex;
-
     switch (g_prologue_step_idx) {
     case PROLOGUE_A_STEP_INIT:
         prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
@@ -690,7 +649,7 @@ void prologue_run_scenario_a(void) {
             prologue_set_sprite_mask_state(0xB, 0);
         }
         if (g_prologue_step_timer == 0x337) {
-            g_prologue_slide0_tex.pixel_data_addr = g_arena_room_scratch_buf + 0xF230;
+            g_prologue_slide0_tex.pixel_data_addr = (s32)(g_arena_room_scratch_buf + 0xF230);
             gfx_config_bg_fade_slot(0, 2, &g_prologue_slide0_tex);
             prologue_step_fade_out();
             g_prologue_fade_channel = 0;
@@ -845,7 +804,7 @@ void prologue_run_scenario_a(void) {
     case PROLOGUE_A_STEP_START_FMV_OPENING:
         if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
             g_pad_rumble_stop_req = 1;
-            g_game_state.status_flags &= ~0x10;
+            ((PrologueScenAGameState *)g_game_state)->status_flags &= ~0x10;
             n64_sched_set_audio_pause(0);
             fmvplay_start_movie(3);
             g_prologue_step_idx = 7;
@@ -853,7 +812,7 @@ void prologue_run_scenario_a(void) {
         }
         break;
     case PROLOGUE_A_STEP_WAIT_FMV_OPENING:
-        if (!(g_game_state.system_flags & 0x200)) {
+        if (!(((PrologueScenAGameState *)g_game_state)->system_flags & 0x200)) {
             n64_sched_set_audio_pause(1);
             g_prologue_step_idx = 8;
             g_prologue_step_timer = 0;
@@ -868,7 +827,7 @@ void prologue_run_scenario_a(void) {
         }
         break;
     case PROLOGUE_A_STEP_WAIT_FMV_INTRO:
-        if (!(g_game_state.system_flags & 0x200)) {
+        if (!(((PrologueScenAGameState *)g_game_state)->system_flags & 0x200)) {
             n64_sched_set_audio_pause(1);
             g_prologue_step_idx = 0xA;
             g_prologue_step_timer = 0;
@@ -885,12 +844,6 @@ void prologue_run_scenario_a(void) {
 }
 
 void prologue_run_leon_b(void) {
-    extern s32 fade_is_channel_done(u8);
-    extern PrologueScenBGameState g_game_state;
-    extern s32 g_prologue_blank_bg_tex;
-    extern s32 g_prologue_slide0_tex;
-    extern s32 g_prologue_slide1_tex;
-
     switch (g_prologue_step_idx) {
         case PROLOGUE_LB_STEP_INIT:
             prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
@@ -1019,7 +972,7 @@ void prologue_run_leon_b(void) {
         case PROLOGUE_LB_STEP_START_FMV_OPENING:
             if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
                 g_pad_rumble_stop_req = 1;
-                g_game_state.status_flags &= ~0x10;
+                ((PrologueScenBGameState *)g_game_state)->status_flags &= ~0x10;
                 n64_sched_set_audio_pause(0);
                 fmvplay_start_movie(3);
                 g_prologue_step_idx = 8;
@@ -1027,7 +980,7 @@ void prologue_run_leon_b(void) {
             }
             break;
         case PROLOGUE_LB_STEP_WAIT_FMV_OPENING:
-            if (!(g_game_state.system_flags & 0x200)) {
+            if (!(((PrologueScenBGameState *)g_game_state)->system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 9;
                 g_prologue_step_timer = 0;
@@ -1042,7 +995,7 @@ void prologue_run_leon_b(void) {
             }
             break;
         case PROLOGUE_LB_STEP_WAIT_FMV_INTRO:
-            if (!(g_game_state.system_flags & 0x200)) {
+            if (!(((PrologueScenBGameState *)g_game_state)->system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xB;
                 g_prologue_step_timer = 0;
@@ -1059,12 +1012,6 @@ void prologue_run_leon_b(void) {
 }
 
 void prologue_run_claire_b(void) {
-    extern s32 fade_is_channel_done(u8);
-    extern PrologueScenBGameState g_game_state;
-    extern s32 g_prologue_blank_bg_tex;
-    extern s32 g_prologue_slide0_tex;
-    extern s32 g_prologue_slide1_tex;
-
     switch (g_prologue_step_idx) {
         case PROLOGUE_CB_STEP_INIT:
             prologue_setup_fade_channel(3, 0, 0xFFFF, 0);
@@ -1237,7 +1184,7 @@ void prologue_run_claire_b(void) {
         case PROLOGUE_CB_STEP_START_FMV_OPENING:
             if (g_prologue_step_timer == 0x64 && g_snd_bgm_fade_state == 0) {
                 g_pad_rumble_stop_req = 1;
-                g_game_state.status_flags &= ~0x10;
+                ((PrologueScenBGameState *)g_game_state)->status_flags &= ~0x10;
                 n64_sched_set_audio_pause(0);
                 fmvplay_start_movie(3);
                 g_prologue_step_idx = 0xB;
@@ -1245,7 +1192,7 @@ void prologue_run_claire_b(void) {
             }
             break;
         case PROLOGUE_CB_STEP_WAIT_FMV_OPENING:
-            if (!(g_game_state.system_flags & 0x200)) {
+            if (!(((PrologueScenBGameState *)g_game_state)->system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xC;
                 g_prologue_step_timer = 0;
@@ -1260,7 +1207,7 @@ void prologue_run_claire_b(void) {
             }
             break;
         case PROLOGUE_CB_STEP_WAIT_FMV_INTRO:
-            if (!(g_game_state.system_flags & 0x200)) {
+            if (!(((PrologueScenBGameState *)g_game_state)->system_flags & 0x200)) {
                 n64_sched_set_audio_pause(1);
                 g_prologue_step_idx = 0xE;
                 g_prologue_step_timer = 0;
@@ -1277,10 +1224,6 @@ void prologue_run_claire_b(void) {
 }
 
 void prologue_render_text_sprites(void) {
-    extern PrologueRenderGameState g_game_state;
-    extern s32 g_prologue_active_text_tex;
-    extern PrologueScriptItem *g_prologue_active_script_ptr;
-
     PrologueScriptItem *item;
     PrologueTextPoly *poly;
     s32 cnt;
@@ -1309,7 +1252,7 @@ void prologue_render_text_sprites(void) {
     }
     item = g_prologue_active_script_ptr;
     cnt = g_prologue_sprite_count;
-    poly = g_prologue_text_poly_bufs[g_game_state.frame_buf_idx];
+    poly = g_prologue_text_poly_bufs[((PrologueRenderGameState *)g_game_state)->frame_buf_idx];
     do {
         cnt--;
         if (item->layer_flags & 0x10) {
@@ -1369,19 +1312,17 @@ void prologue_render_text_sprites(void) {
             poly->tex = &g_prologue_active_text_tex;
             poly->u0.c.code = 4;
             poly++;
-            g_game_state.ot_gfx_ptr = prim_draw_poly_ft4_quad(g_game_state.ot_gfx_ptr, cur, 0);
+            ((PrologueRenderGameState *)g_game_state)->ot_gfx_ptr = prim_draw_poly_ft4_quad(((PrologueRenderGameState *)g_game_state)->ot_gfx_ptr, cur, 0);
         }
         item++;
     } while (cnt != 0);
 }
 
 void prologue_set_sprite_mask_state(s8 arg0, u8 arg1) {
-    extern s32 g_prologue_active_script_ptr;
-
     s32 var_v1;
     u32 var_a2;
 
-    var_v1 = g_prologue_active_script_ptr;
+    var_v1 = (s32)g_prologue_active_script_ptr;
     var_a2 = 0;
     do {
         if (((u32) g_prologue_sprite_vis_mask >> var_a2) & 1) {

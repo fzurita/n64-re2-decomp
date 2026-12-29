@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_026 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/libjpeg/jdpostct.c (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #define JPEG_INTERNALS
 #include "types.h"
 #include "ijg_v5/jinclude.h"

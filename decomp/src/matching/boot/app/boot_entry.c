@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: boot/app/boot_app_01 (2 TUs, profile=gcc281_o2_asn64) */
+/* boot/app/boot_entry.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/snd_math (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/musyx/snd_math.c (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
 

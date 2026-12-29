@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl02/ovl02_mod_09 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl02/mpeg_player.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_083 (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/sca_collision.c (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 enum ScaColShape {
     SCA_COL_SHAPE_BOX       = 0,
     SCA_COL_SHAPE_DIAG_SW   = 1,

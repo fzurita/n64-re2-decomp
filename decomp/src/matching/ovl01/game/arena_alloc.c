@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_103 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/arena_alloc.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_rdram_arena_top_addr;

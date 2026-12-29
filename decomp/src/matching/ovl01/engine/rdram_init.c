@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_147 (3 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/engine/rdram_init.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

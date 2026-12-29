@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_001 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/engine/gfx_task.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef enum GfxBgClearMode {
@@ -190,6 +190,7 @@ typedef struct {
 } PakReadReqMsg;
 typedef struct { s32 port_idx; u8 pad[0x10]; s32 status; } PakWriteCmdParam;
 typedef struct { s32 cmd; PakWriteCmdParam *param; } PakWriteReqMsg;
+typedef struct { s32 cmd; void *param; } PakReqMsg;
 typedef struct {
     s16 image_x;
     s16 image_w;
@@ -276,6 +277,28 @@ extern PakReadCmdParam g_gfx_pak_read_cmd;
 extern PakWriteCmdParam g_gfx_pak_write_cmd;
 extern s32 g_gfx_bg_color_tlut_ptr;
 extern s32 g_gfx_bg_alt_tlut_ptr;
+extern u8 g_game_state[];
+extern u32 g_n64_sched_vi_width;
+extern u32 g_gfx_fb_addr_0;
+extern u32 g_gfx_fb_addr_1;
+extern u32 g_gfx_fb_width;
+extern u32 g_gfx_fb_height;
+extern u32 g_gfx_bg_zbuf_img_ptr[1];
+extern BgFadeSpriteObj g_gfx_bg_color_sprite;
+extern BgFadeSpriteObj g_gfx_bg_zbuf_sprite;
+extern u64 k_rsp_ucode_main3d_text[];
+extern u64 k_rsp_ucode_main3d_data[];
+extern Gfx k_gfx_dl_rdp_init_3d[];
+extern Gfx k_gfx_dl_rsp_init_3d[];
+extern GfxOsTask *g_gfx_main_3d_ostask_ptr;
+extern GfxOsTask *g_gfx_overlay_2d_ostask_ptr;
+extern GfxOsTask *g_gfx_bg_zbuf_ostask_ptr;
+extern GfxOsTask *g_gfx_bg_color_ostask_ptr;
+extern u32 g_gfx_rsp_fifo_base;
+extern u32 g_gfx_rsp_fifo_end;
+extern u64 g_gfx_rsp_dram_stack[];
+extern VideoModeParams g_gfx_video_mode_table[];
+extern PakReqMsg g_gfx_pak_req_msg;
 
 extern void rom_archive_init(void);
 extern void n64_sched_apply_vi_features(void);
@@ -292,14 +315,11 @@ extern void gfx_cam_update_viewport(void);
 extern s32 main_queue_bg_image();
 extern s32 main_request_bg_zbuf_clear();
 extern s32 n64_sched_set_prof_limit();
+extern void main_queue_video_mode(s32);
+extern void sipak_send_request_msg(void *);
 void gfx_set_video_mode(s32 arg0);
 
 Gfx *gfx_clear_framebuffers(Gfx *gdl) {
-    extern u32 g_gfx_fb_addr_0;
-    extern u32 g_gfx_fb_addr_1;
-    extern u32 g_gfx_fb_width;
-    extern u32 g_gfx_fb_height;
-
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xE7000000;
@@ -364,10 +384,6 @@ Gfx *gfx_clear_framebuffers(Gfx *gdl) {
 }
 
 Gfx *gfx_clear_zbuffer(Gfx *g) {
-    extern u32 g_gfx_bg_zbuf_img_ptr[1];
-
-    extern u32 g_n64_sched_vi_width;
-
     {
         Gfx *_g = g++;
         _g->w0 = 0xE7000000;
@@ -412,10 +428,6 @@ Gfx *gfx_clear_zbuffer(Gfx *g) {
 }
 
 Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
-    extern u32 g_n64_sched_vi_width;
-
-    extern s32 g_gfx_bg_zbuf_sprite;
-
     switch (g_bg_clear_mode) {
         case GFX_BG_MODE_SPRITE_ZBUF:
             {
@@ -494,13 +506,7 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
 
 #define GBI(pkt, a, b) { Gfx *_g = (pkt); _g->w0 = (a); _g->w1 = (b); }
 Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
-    extern u32 g_n64_sched_vi_width;
-    extern BgSpriteFormat g_gfx_bg_color_sprite;
-
-    extern BgSpriteFormat g_gfx_bg_zbuf_sprite;
-    extern BgScrollGameState g_game_state;
-
-    g_gfx_bg_color_img_ptr = g_gfx_active_bg_img_addr - (g_game_state.bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
+    g_gfx_bg_color_img_ptr = g_gfx_active_bg_img_addr - (((BgScrollGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     switch (g_bg_clear_mode) {
     case GFX_BG_MODE_SOLID_FILL:
     case GFX_BG_MODE_CLEAR_ZBUF_FILL:
@@ -538,7 +544,7 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
             } else {
                 GBI(gdl++, 0xFA000000, (0xFE - (g_screen_fade_ctrl.bg_ch0_level >> 7)) & 0xFF);
             }
-            if (g_gfx_bg_color_sprite.img_fmt == 2) {
+            if (((BgSpriteFormat *)&g_gfx_bg_color_sprite)->img_fmt == 2) {
                 GBI(gdl++, 0xE3001001, 0x8000);
                 GBI(gdl++, 0x05000017, (u32)&g_gfx_bg_color_tlut_cmd);
                 GBI(gdl++, 0xE7000000, 0);
@@ -552,7 +558,7 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
             } else {
                 GBI(gdl++, 0xFA000000, (0xFE - (g_screen_fade_ctrl.bg_ch3_level >> 7)) & 0xFF);
             }
-            if (g_gfx_bg_zbuf_sprite.img_fmt == 2) {
+            if (((BgSpriteFormat *)&g_gfx_bg_zbuf_sprite)->img_fmt == 2) {
                 GBI(gdl++, 0xE3001001, 0x8000);
                 GBI(gdl++, 0x05000017, (u32)&g_gfx_bg_alt_tlut_cmd);
                 GBI(gdl++, 0xE7000000, 0);
@@ -566,23 +572,12 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 arg1) {
 }
 
 void gfx_build_main_3d_task(void) {
-    extern u32 g_gfx_fb_addr_0;
-    extern u32 g_gfx_fb_addr_1;
-    extern u32 g_n64_sched_vi_width;
-    extern s32 k_rsp_ucode_main3d_text;
-    extern s32 k_rsp_ucode_main3d_data;
-    extern Main3dOsTask *g_gfx_main_3d_ostask_ptr;
-
-    extern Main3dGameState g_game_state;
-    extern s32 k_gfx_dl_rdp_init_3d;
-    extern s32 k_gfx_dl_rsp_init_3d;
-
     Gfx *g;
     u32 fb;
 
-    g_gfx_main_3d_ostask_ptr->ucode = &k_rsp_ucode_main3d_text;
-    g_gfx_main_3d_ostask_ptr->ucode_data = &k_rsp_ucode_main3d_data;
-    g = g_gfx_main_3d_ostask_ptr->data_ptr;
+    g_gfx_main_3d_ostask_ptr->ucode = k_rsp_ucode_main3d_text;
+    g_gfx_main_3d_ostask_ptr->ucode_data = k_rsp_ucode_main3d_data;
+    g = (Gfx *)g_gfx_main_3d_ostask_ptr->data_ptr;
     {
         Gfx *_g = g++;
         _g->w0 = 0xDB060000;
@@ -591,12 +586,12 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rdp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rsp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rsp_init_3d;
     }
     {
         Gfx *_g = g++;
@@ -662,7 +657,7 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rdp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
@@ -677,15 +672,15 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE010000;
-        _g->w1 = (u32)g_game_state.dl;
+        _g->w1 = (u32)((Main3dGameState *)g_game_state)->dl;
     }
     {
-        Gfx *_g = g_game_state.dl_head++;
+        Gfx *_g = ((Main3dGameState *)g_game_state)->dl_head++;
         _g->w0 = 0xE9000000;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = g_game_state.dl_head++;
+        Gfx *_g = ((Main3dGameState *)g_game_state)->dl_head++;
         _g->w0 = 0xDF000000;
         _g->w1 = 0;
     }
@@ -694,17 +689,11 @@ void gfx_build_main_3d_task(void) {
 }
 
 void gfx_build_overlay_2d_task(void) {
-    extern u32 g_n64_sched_vi_width;
-    extern Overlay2dOsTask *g_gfx_overlay_2d_ostask_ptr;
-
-    extern Overlay2dGameState g_game_state;
-    extern s32 k_gfx_dl_rdp_init_3d;
-
     Gfx *g;
 
-    g_gfx_overlay_2d_ostask_ptr->ucode = &k_rsp_ucode_overlay2d_text;
-    g_gfx_overlay_2d_ostask_ptr->ucode_data = &k_rsp_ucode_overlay2d_data;
-    g = g_gfx_overlay_2d_ostask_ptr->data_ptr;
+    g_gfx_overlay_2d_ostask_ptr->ucode = (u64 *)&k_rsp_ucode_overlay2d_text;
+    g_gfx_overlay_2d_ostask_ptr->ucode_data = (u64 *)&k_rsp_ucode_overlay2d_data;
+    g = (Gfx *)g_gfx_overlay_2d_ostask_ptr->data_ptr;
 
     {
         Gfx *_g = g++;
@@ -732,27 +721,27 @@ void gfx_build_overlay_2d_task(void) {
         _g->w1 = (u32)&g_gfx_overlay_dl_buf_a;
     }
     {
-        Gfx *_g = g_game_state.dl_ovl_a_head++;
+        Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rdp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
-        Gfx *_g = g_game_state.dl_ovl_a_head++;
+        Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
         _g->w0 = 0xED000000;
         _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
     }
     {
-        Gfx *_g = g_game_state.dl_ovl_a_head++;
+        Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
         _g->w0 = 0xDE010000;
         _g->w1 = (u32)&g_gfx_overlay_dl_buf_b;
     }
     {
-        Gfx *_g = g_game_state.dl_ovl_b_head++;
+        Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_b_head++;
         _g->w0 = 0xE9000000;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = g_game_state.dl_ovl_b_head++;
+        Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_b_head++;
         _g->w0 = 0xDF000000;
         _g->w1 = 0;
     }
@@ -762,12 +751,7 @@ void gfx_build_overlay_2d_task(void) {
 }
 
 void gfx_build_bg_zbuf_task(void) {
-    extern BgZbufOsTask *g_gfx_bg_zbuf_ostask_ptr;
-
-    extern Gfx k_gfx_dl_rdp_init_3d[];
-    extern Gfx k_gfx_dl_rsp_init_3d[];
-
-    Gfx *g = g_gfx_bg_zbuf_ostask_ptr->data_ptr;
+    Gfx *g = (Gfx *)g_gfx_bg_zbuf_ostask_ptr->data_ptr;
 
     {
         Gfx *_g = g;
@@ -820,12 +804,6 @@ void gfx_build_bg_zbuf_task(void) {
 }
 
 void gfx_init_main_3d_ostask(GfxOsTask *arg0) {
-    extern GfxOsTask *g_gfx_main_3d_ostask_ptr;
-
-    extern u64 *g_gfx_rsp_fifo_base;
-    extern u64 g_gfx_rsp_dram_stack[];
-    extern u64 *g_gfx_rsp_fifo_end;
-
     g_gfx_main_3d_ostask_ptr = arg0;
     arg0->type = 1;
     arg0->ucode_boot = (u64 *)k_rsp_boot_ucode_start;
@@ -834,27 +812,21 @@ void gfx_init_main_3d_ostask(GfxOsTask *arg0) {
     arg0->ucode_data_size = 0x800;
     arg0->dram_stack = g_gfx_rsp_dram_stack;
     arg0->dram_stack_size = 0x400;
-    arg0->output_buff = g_gfx_rsp_fifo_base;
-    arg0->output_buff_size = g_gfx_rsp_fifo_end;
+    arg0->output_buff = (u64 *)g_gfx_rsp_fifo_base;
+    arg0->output_buff_size = (u64 *)g_gfx_rsp_fifo_end;
     arg0->data_ptr = g_gfx_main_3d_dl_buf;
     arg0->yield_data_ptr = NULL;
     arg0->yield_data_size = 0;
 }
 
 void gfx_init_overlay_2d_ostask(Overlay2dTaskInit *arg0) {
-    extern Overlay2dTaskInit *g_gfx_overlay_2d_ostask_ptr;
-
-    extern s32 g_gfx_rsp_fifo_base;
-    extern s32 g_gfx_rsp_dram_stack;
-    extern s32 g_gfx_rsp_fifo_end;
-
     u8 *p = k_rsp_boot_ucode_start;
-    g_gfx_overlay_2d_ostask_ptr = arg0;
+    g_gfx_overlay_2d_ostask_ptr = (GfxOsTask *)arg0;
     arg0->type = 1;
     arg0->ucode_boot_size = k_rsp_boot_ucode_end - p;
     arg0->ucode_size = 0x1000;
     arg0->ucode_data_size = 0x800;
-    arg0->dram_stack = &g_gfx_rsp_dram_stack;
+    arg0->dram_stack = g_gfx_rsp_dram_stack;
     arg0->ucode_boot = p;
     arg0->dram_stack_size = 0x400;
     arg0->output_buff = g_gfx_rsp_fifo_base;
@@ -865,13 +837,6 @@ void gfx_init_overlay_2d_ostask(Overlay2dTaskInit *arg0) {
 }
 
 void gfx_init_bg_zbuf_ostask(GfxOsTask *arg0) {
-    extern u64 k_rsp_ucode_main3d_text[];
-    extern u64 k_rsp_ucode_main3d_data[];
-    extern GfxOsTask *g_gfx_bg_zbuf_ostask_ptr;
-
-    extern u64 *g_gfx_rsp_fifo_base;
-    extern u64 *g_gfx_rsp_fifo_end;
-
     g_gfx_bg_zbuf_ostask_ptr = arg0;
     arg0->type = 1;
     arg0->ucode_boot = (u64 *)k_rsp_boot_ucode_start;
@@ -882,22 +847,15 @@ void gfx_init_bg_zbuf_ostask(GfxOsTask *arg0) {
     arg0->ucode_data = k_rsp_ucode_main3d_data;
     arg0->dram_stack = NULL;
     arg0->dram_stack_size = 0;
-    arg0->output_buff = g_gfx_rsp_fifo_base;
-    arg0->output_buff_size = g_gfx_rsp_fifo_end;
+    arg0->output_buff = (u64 *)g_gfx_rsp_fifo_base;
+    arg0->output_buff_size = (u64 *)g_gfx_rsp_fifo_end;
     arg0->data_ptr = g_gfx_bg_zbuf_dl_buf;
     arg0->yield_data_ptr = NULL;
     arg0->yield_data_size = 0;
 }
 
 void gfx_build_bg_color_task(void) {
-    extern BgColorOsTask *g_gfx_bg_color_ostask_ptr;
-    extern s32 k_gfx_dl_rdp_init_3d;
-    extern s32 k_gfx_dl_rsp_init_3d;
-    extern u32 g_gfx_fb_addr_0;
-    extern u32 g_gfx_fb_addr_1;
-    extern u32 g_n64_sched_vi_width;
-
-    Gfx *g = g_gfx_bg_color_ostask_ptr->data_ptr;
+    Gfx *g = (Gfx *)g_gfx_bg_color_ostask_ptr->data_ptr;
     u32 fb;
 
     {
@@ -908,12 +866,12 @@ void gfx_build_bg_color_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rdp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_gfx_dl_rsp_init_3d;
+        _g->w1 = (u32)k_gfx_dl_rsp_init_3d;
     }
     {
         Gfx *_g = g++;
@@ -968,21 +926,15 @@ void gfx_build_bg_color_task(void) {
 }
 
 void gfx_init_bg_color_ostask(BgColorTaskInit *arg0) {
-    extern s32 k_rsp_ucode_main3d_text;
-    extern s32 k_rsp_ucode_main3d_data;
-    extern s32 g_gfx_rsp_fifo_base;
-    extern s32 g_gfx_rsp_fifo_end;
-    extern BgColorTaskInit *g_gfx_bg_color_ostask_ptr;
-
     u8 *p = k_rsp_boot_ucode_start;
-    g_gfx_bg_color_ostask_ptr = arg0;
+    g_gfx_bg_color_ostask_ptr = (GfxOsTask *)arg0;
     arg0->type = 1;
     arg0->ucode_boot_size = k_rsp_boot_ucode_end - p;
     arg0->ucode_size = 0x1000;
     arg0->ucode_data_size = 0x800;
-    arg0->ucode = &k_rsp_ucode_main3d_text;
+    arg0->ucode = k_rsp_ucode_main3d_text;
     arg0->ucode_boot = p;
-    arg0->ucode_data = &k_rsp_ucode_main3d_data;
+    arg0->ucode_data = k_rsp_ucode_main3d_data;
     arg0->output_buff = g_gfx_rsp_fifo_base;
     arg0->output_buff_size = g_gfx_rsp_fifo_end;
     arg0->dram_stack = 0;
@@ -993,15 +945,6 @@ void gfx_init_bg_color_ostask(BgColorTaskInit *arg0) {
 }
 
 void gfx_task_system_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 g_gfx_rsp_fifo_base;
-    extern s32 g_gfx_rsp_fifo_end;
-    extern s16 *g_gfx_fb_addr_0;
-    extern s16 *g_gfx_fb_addr_1;
-
-    extern void main_queue_video_mode(s32);
-    extern s32 g_gfx_fb_width;
-    extern s32 g_gfx_fb_height;
-
     s32 i;
     s16 *p;
     s32 tmp;
@@ -1015,7 +958,7 @@ void gfx_task_system_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     osViBlack(1);
 
     i = g_gfx_fb_width * g_gfx_fb_height * 2;
-    if (g_gfx_fb_addr_0 > g_gfx_fb_addr_1) p = g_gfx_fb_addr_1; else p = g_gfx_fb_addr_0;
+    if (g_gfx_fb_addr_0 > g_gfx_fb_addr_1) p = (s16 *)g_gfx_fb_addr_1; else p = (s16 *)g_gfx_fb_addr_0;
     while (--i != -1) {
         *p++ = 0;
     }
@@ -1025,10 +968,10 @@ void gfx_task_system_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     g_gfx_rsp_fifo_base = tmp;
     g_gfx_rsp_fifo_end = tmp + 0x3A98;
     arena_set_align_mode(1);
-    gfx_init_main_3d_ostask(arg0);
-    gfx_init_overlay_2d_ostask(arg1);
-    gfx_init_bg_zbuf_ostask(arg2);
-    gfx_init_bg_color_ostask(arg3);
+    gfx_init_main_3d_ostask((GfxOsTask *)arg0);
+    gfx_init_overlay_2d_ostask((Overlay2dTaskInit *)arg1);
+    gfx_init_bg_zbuf_ostask((GfxOsTask *)arg2);
+    gfx_init_bg_color_ostask((BgColorTaskInit *)arg3);
     t64rq_init_bucket_pool();
     g_pad_ring_mgr = pad_ring_init_all(arena_alloc_intsafe(1));
     arena_set_align_mode(3);
@@ -1038,12 +981,6 @@ void gfx_task_system_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void gfx_init_bg_sprites(void) {
-    extern BgSpriteObj g_gfx_bg_color_sprite;
-    extern BgSpriteObj g_gfx_bg_zbuf_sprite;
-    extern BgSpriteGameState g_game_state;
-
-    extern s32 g_n64_sched_vi_width;
-
     s16 v;
 
     g_gfx_bg_color_sprite.image_w = 0x800;
@@ -1051,14 +988,14 @@ void gfx_init_bg_sprites(void) {
     g_gfx_bg_zbuf_sprite.image_w = 0x800;
     g_gfx_bg_zbuf_sprite.frame_w = 0x800;
     g_gfx_bg_zbuf_sprite.image_ptr = g_gfx_bg_zbuf_scratch_addr;
-    g_gfx_bg_color_sprite.image_ptr = g_gfx_active_bg_img_addr - (g_game_state.bg_scroll_y * (g_n64_sched_vi_width << 1));
+    g_gfx_bg_color_sprite.image_ptr = g_gfx_active_bg_img_addr - (((BgSpriteGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     v = g_gfx_bg_strip_rows_u16 << 2;
     g_gfx_bg_color_sprite.image_h = v;
     g_gfx_bg_color_sprite.frame_h = v;
     g_gfx_bg_zbuf_sprite.image_h = v;
     g_gfx_bg_zbuf_sprite.frame_h = v;
-    guS2DInitBg(&g_gfx_bg_color_sprite);
-    guS2DInitBg(&g_gfx_bg_zbuf_sprite);
+    guS2DInitBg((BgSpriteObj *)&g_gfx_bg_color_sprite);
+    guS2DInitBg((BgSpriteObj *)&g_gfx_bg_zbuf_sprite);
 }
 
 s32 gfx_get_video_mode_idx(void) {
@@ -1066,30 +1003,23 @@ s32 gfx_get_video_mode_idx(void) {
 }
 
 void gfx_apply_video_mode_entry(s32 arg0) {
-    extern VideoModeRow g_gfx_video_mode_table[];
-
     n64_sched_vi_configure_mode(
-        g_gfx_video_mode_table[arg0].v[0],
-        g_gfx_video_mode_table[arg0].v[1],
-        g_gfx_video_mode_table[arg0].v[2],
-        g_gfx_video_mode_table[arg0].v[3],
-        g_gfx_video_mode_table[arg0].v[4],
-        g_gfx_video_mode_table[arg0].v[5],
-        g_gfx_video_mode_table[arg0].v[6],
-        g_gfx_video_mode_table[arg0].v[7],
-        g_gfx_video_mode_table[arg0].v[8],
-        g_gfx_video_mode_table[arg0].v[9],
+        g_gfx_video_mode_table[arg0].width,
+        g_gfx_video_mode_table[arg0].height,
+        g_gfx_video_mode_table[arg0].crop_left,
+        g_gfx_video_mode_table[arg0].crop_right,
+        g_gfx_video_mode_table[arg0].crop_top,
+        g_gfx_video_mode_table[arg0].crop_bottom,
+        g_gfx_video_mode_table[arg0].hstart_left,
+        g_gfx_video_mode_table[arg0].hstart_right,
+        g_gfx_video_mode_table[arg0].vstart_top,
+        g_gfx_video_mode_table[arg0].vstart_bottom,
         g_gfx_vi_aa_mode,
         g_gfx_vi_filter_mode
     );
 }
 
 void gfx_set_video_mode(s32 arg0) {
-    extern VideoModeParams g_gfx_video_mode_table[];
-    extern u32 g_gfx_fb_width;
-    extern u32 g_gfx_fb_height;
-    extern u32 g_n64_sched_vi_width;
-
     u32 area;
     VideoModeParams *p;
 
@@ -1124,18 +1054,14 @@ void gfx_request_screen_reset(void) {
 }
 
 void gfx_reload_video_and_bg(void *arg0) {
-    extern s32 main_queue_video_mode();
-
     main_queue_video_mode(g_gfx_saved_video_mode_idx);
     main_queue_bg_image(g_main_active_bg_id);
     main_request_bg_zbuf_clear();
 }
 
 void gfx_commit_custom_video_mode(void) {
-    extern VideoModeCustomParams g_gfx_video_mode_table[];
-
-    VideoModeCustomParams *base = g_gfx_video_mode_table;
-    VideoModeCustomParams *temp_v0;
+    VideoModeParams *base = g_gfx_video_mode_table;
+    VideoModeParams *temp_v0;
 
     temp_v0 = &base[g_gfx_video_mode_idx];
     temp_v0->width = g_gfx_vidmode_width;
@@ -1156,13 +1082,6 @@ void gfx_apply_vi_frame_rate(void) {
 }
 
 void gfx_update_rsp_fifo_ptrs(void) {
-    extern u32 g_gfx_rsp_fifo_base;
-    extern u32 g_gfx_rsp_fifo_end;
-    extern GfxTaskFifoView *g_gfx_main_3d_ostask_ptr;
-    extern GfxTaskFifoView *g_gfx_overlay_2d_ostask_ptr;
-    extern GfxTaskFifoView *g_gfx_bg_color_ostask_ptr;
-    extern GfxTaskFifoView *g_gfx_bg_zbuf_ostask_ptr;
-
     g_gfx_rsp_fifo_end = g_gfx_rsp_fifo_base + g_gfx_rsp_fifo_size;
     g_gfx_main_3d_ostask_ptr->output_buff = (u64 *)g_gfx_rsp_fifo_base;
     g_gfx_main_3d_ostask_ptr->output_buff_size = (u64 *)g_gfx_rsp_fifo_end;
@@ -1175,9 +1094,6 @@ void gfx_update_rsp_fifo_ptrs(void) {
 }
 
 void gfx_submit_pak_cmd_read(void) {
-    extern void sipak_send_request_msg(PakReadReqMsg *);
-    extern PakReadReqMsg g_gfx_pak_req_msg;
-
     g_gfx_pak_read_cmd.status = 0;
     g_gfx_pak_req_msg.cmd = 2;
     g_gfx_pak_req_msg.param = &g_gfx_pak_read_cmd;
@@ -1186,9 +1102,6 @@ void gfx_submit_pak_cmd_read(void) {
 }
 
 void gfx_submit_pak_cmd_write(void) {
-    extern void sipak_send_request_msg(PakWriteReqMsg *);
-    extern PakWriteReqMsg g_gfx_pak_req_msg;
-
     g_gfx_pak_write_cmd.status = 0;
     g_gfx_pak_req_msg.cmd = 3;
     g_gfx_pak_req_msg.param = &g_gfx_pak_write_cmd;
@@ -1197,9 +1110,6 @@ void gfx_submit_pak_cmd_write(void) {
 }
 
 void gfx_config_bg_fade_slot(u16 arg0, u16 arg1, BgFadeTexDesc *arg2) {
-    extern BgFadeSpriteObj g_gfx_bg_color_sprite;
-    extern BgFadeSpriteObj g_gfx_bg_zbuf_sprite;
-
     BgFadeSpriteObj *p;
 
     if (arg0 != 0) {
@@ -1234,9 +1144,6 @@ void gfx_config_bg_fade_slot(u16 arg0, u16 arg1, BgFadeTexDesc *arg2) {
 }
 
 void gfx_reset_bg_sprite_format(void) {
-    extern BgSpriteResetView g_gfx_bg_color_sprite;
-    extern BgSpriteResetView g_gfx_bg_zbuf_sprite;
-
     g_gfx_bg_zbuf_sprite.image_siz = 2;
     g_gfx_bg_color_sprite.image_siz = 2;
     g_gfx_bg_zbuf_sprite.image_fmt = 0;
@@ -1245,11 +1152,7 @@ void gfx_reset_bg_sprite_format(void) {
 }
 
 void gfx_set_active_bg_image(s32 arg0) {
-    extern s32 g_gfx_bg_zbuf_img_ptr;
-    extern BgActiveGameState g_game_state;
-    extern s32 g_n64_sched_vi_width;
-
     g_gfx_active_bg_img_addr = arg0;
-    g_gfx_bg_color_img_ptr = arg0 - g_game_state.bg_scroll_y * (g_n64_sched_vi_width << 1);
-    g_gfx_bg_zbuf_img_ptr = g_gfx_bg_zbuf_scratch_addr;
+    g_gfx_bg_color_img_ptr = arg0 - ((BgActiveGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1);
+    g_gfx_bg_zbuf_img_ptr[0] = g_gfx_bg_zbuf_scratch_addr;
 }

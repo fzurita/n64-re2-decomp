@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_098 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/esp_renderer.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

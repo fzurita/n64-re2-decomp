@@ -806,24 +806,46 @@ s32 alligator_ease_out_delta(s32 arg0, s32 arg1, s32 arg2);
 void alligator_update_blast_rumble(void *arg0);
 void alligator_pl_attack_dispatch(void *arg0);
 
-void alligator_update(Work15 *arg0) {
-    extern void em_util_reset_anim_on_state(void *, u32);
-    extern GameState g_game_state;
-    extern PlayerArea g_player_actor;
+typedef s32 (*AlligatorExecFn)(void *, s32, s32);
+typedef s32 (*AlligatorThinkFn)(void *);
+typedef s32 (*AlligatorDieExecFn)(s32, s32, s32);
+typedef s32 (*AlligatorVoidFn)(void);
 
+extern u8 g_game_state[];
+extern u8 g_omodel_slot1[];
+extern u8 g_player_actor[];
+extern u32 g_player_state_word;
+extern u8 g_cam_cut_pending_flag[1];
+
+extern void actor_apply_grapple_offset(void *, s32, s32, s32);
+extern void actor_apply_local_vel_xz(void *, s32);
+extern void actor_set_defeated_flag(void *);
+extern void actor_turn_toward_yaw(void *, s32, s32);
+extern void bitflag_set(void *, u32);
+extern s32 bitflag_test(void *, u32);
+extern void camutil_extract_euler_angles(void *, void *, void *, void *);
+extern u8 em_util_approach_s32(void *, s32, s32);
+extern void em_util_reset_anim_on_state(void *, u32);
+extern s32 em_util_step_anim_move_xz(void *, s32, s32, s32);
+extern void pad_rumble_add_ramp(s32, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern void sndmgr_queue_actor_sfx(s32, void *);
+extern void sndmgr_queue_sfx_3d(s32, void *);
+
+void alligator_update(Work15 *arg0) {
     VECTOR pos;
     SVECTOR6 rot;
     Parts15 *parts = arg0->parts;
     OtherWork **p;
 
-    if (!(g_game_state.s18000.room_flags & 0x20000000)) {
+    if (!(((GameState *)g_game_state)->s18000.room_flags & 0x20000000)) {
         arg0->hit_zone = 5;
         if (arg0->invuln_flags & 0x7F) {
             arg0->invuln_flags--;
         }
         k_alligator_main_state_tbl[arg0->routine](arg0, arg0->anim_table, arg0->anim_data);
         em_util_reset_anim_on_state(arg0, arg0->saved_routine_word);
-        arg0->target_actor = &g_player_actor;
+        arg0->target_actor = ((PlayerArea *)g_player_actor);
         arg0->saved_routine_word = ((Work15Hdr *)arg0)->routine_word;
         pos.vx = parts->jaw_lower_vec.vx;
         pos.vy = parts->jaw_lower_vec.vy;
@@ -843,7 +865,7 @@ void alligator_update(Work15 *arg0) {
         arg0->be_flag &= ~0x02000000;
         arg0->model_data = &k_gte_identity_mtx;
         arg0->actor_idx = 0xFF;
-        for (p = g_player_actor.enemies; p != (OtherWork **)g_game_state.s18000.enemy_list_end; p++) {
+        for (p = ((PlayerArea *)g_player_actor)->enemies; p != (OtherWork **)((GameState *)g_game_state)->s18000.enemy_list_end; p++) {
             if ((OtherWork *)arg0 != *p && ((*p)->be_flag & 1)) {
                 col_actor_vs_actor(*p, arg0);
             }
@@ -897,27 +919,22 @@ void alligator_update(Work15 *arg0) {
 }
 
 void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
-    extern void skelanim_step_euler_keyframe(Work *, s32, s32, s32);
-
-    extern GState g_game_state;
-    extern s32 g_player_actor;
-
     Part *part = arg0->parts;
     Part *p5;
     u32 i;
 
-    g_game_state.boss_hook_cb = alligator_pl_attack_dispatch;
+    ((GState *)g_game_state)->boss_hook_cb = alligator_pl_attack_dispatch;
     arg0->routine = 0x01000000;
     arg0->dmg_scale_c = 0;
     arg0->dmg_scale_b = 0;
     arg0->dmg_scale_a = 0;
-    if (g_game_state.sys_flags & 0x20) {
+    if (((GState *)g_game_state)->sys_flags & 0x20) {
         arg0->hp = k_alligator_hp_easy + 25000;
     } else {
         arg0->hp = k_alligator_hp_normal + 25000;
     }
     arg0->hit_zone = 5;
-    arg0->hit_col_ptr = &g_player_actor;
+    arg0->hit_col_ptr = (s32 *)g_player_actor;
     arg0->grapple_flag = 0;
     p5 = &arg0->parts[5];
     p5->col0_rad_y = 0x14;
@@ -929,8 +946,8 @@ void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < 0x16; i++) {
         part[i].be_flag |= 0x9000;
     }
-    g_game_state.pl_anim_event_ptr = arg0->pl_save_x;
-    g_game_state.pl_anim_data = arg0->pl_save_z;
+    ((GState *)g_game_state)->pl_anim_event_ptr = arg0->pl_save_x;
+    ((GState *)g_game_state)->pl_anim_data = arg0->pl_save_z;
     arg0->anim_state = 0x01000000;
     skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
     arg0->chase_dist = 3;
@@ -994,22 +1011,16 @@ void alligator_init(Work *arg0, s32 arg1, s32 arg2) {
 }
 
 void alligator_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 em_util_reset_anim_on_state();
-
-    ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    ((AlligatorExecFn) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
     em_util_reset_anim_on_state(arg0, (*(s32 *)((s8 *)(arg0) + (0x2BC))));
     (*(s32 *)((s8 *)(arg0) + (0x2BC))) = (s32) (*(s32 *)((s8 *)(arg0) + (4)));
-    ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+    ((AlligatorExecFn) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
 }
 
 void alligator_intro_check(void) {
-
 }
 
 void alligator_intro_update(AlligatorIntroActor *arg0) {
-    extern s32 em_util_step_anim_move_xz(AlligatorIntroActor *, s32, s32, s32);
-    extern AlligatorIntroGameView g_game_state;
-
     switch (arg0->routine.b.b2) {
     case ALLIGATOR_INTRO_WAIT:
         if (arg0->boss_flags != 0) {
@@ -1017,9 +1028,9 @@ void alligator_intro_update(AlligatorIntroActor *arg0) {
         }
         break;
     case ALLIGATOR_INTRO_EMERGE:
-        g_game_state.game_flags |= 0x10;
+        ((AlligatorIntroGameView *)g_game_state)->game_flags |= 0x10;
         g_pad_rumble_stop_req = 1;
-        g_game_state.game_flags |= 0x100;
+        ((AlligatorIntroGameView *)g_game_state)->game_flags |= 0x100;
         arg0->gator_flags |= 2;
         if (arg0->anim_frame == 0x46) {
             camutil_switch_camera_cut(0);
@@ -1032,9 +1043,9 @@ void alligator_intro_update(AlligatorIntroActor *arg0) {
         break;
     case ALLIGATOR_INTRO_TURN_IN:
         if (em_util_step_anim_move_xz(arg0, 3, 0, 0) != 0) {
-            g_game_state.game_flags &= ~0x10;
+            ((AlligatorIntroGameView *)g_game_state)->game_flags &= ~0x10;
             g_pad_rumble_stop_req = 1;
-            g_game_state.game_flags &= ~0x100;
+            ((AlligatorIntroGameView *)g_game_state)->game_flags &= ~0x100;
             arg0->anim_done_flag = 0x6E;
             arg0->routine.w = 0x01010000;
             arg0->gator_flags &= ~2;
@@ -1046,12 +1057,7 @@ void alligator_intro_update(AlligatorIntroActor *arg0) {
 }
 
 void alligator_chase_check(AlligatorChaseActor *arg0) {
-    extern AlligatorChaseActor g_omodel_slot1;
-    extern s32 bitflag_test(void *, s32);
-
-    extern AlligatorChaseGameView g_game_state;
-
-    AlligatorChaseActor *other = &g_omodel_slot1;
+    AlligatorChaseActor *other = ((AlligatorChaseActor *)g_omodel_slot1);
     u8 c2;
 
     alligator_check_bite_trigger(arg0);
@@ -1079,11 +1085,11 @@ void alligator_chase_check(AlligatorChaseActor *arg0) {
             arg0->target_y = arg0->pos_y - 0x320;
             arg0->target_z = other->pos_z;
         }
-        if ((g_game_state.chase_trigger_flag - arg0->pos_z) - 0x2328 < -0x78 && arg0->canister_state == 0) {
+        if ((((AlligatorChaseGameView *)g_game_state)->chase_trigger_flag - arg0->pos_z) - 0x2328 < -0x78 && arg0->canister_state == 0) {
             arg0->grapple_flag &= ~4;
         }
         if (bitflag_test(&g_room_flags, 0) != 0) {
-            s32 dz = g_game_state.chase_trigger_flag - arg0->pos_z;
+            s32 dz = ((AlligatorChaseGameView *)g_game_state)->chase_trigger_flag - arg0->pos_z;
             if (dz > 0x2198 && dz < 0x2328 && arg0->canister_state == 0) {
                 arg0->canister_state = 1;
                 if (arg0->routine.b.b1 == 2) {
@@ -1125,18 +1131,14 @@ void alligator_chase_check(AlligatorChaseActor *arg0) {
 }
 
 void alligator_walk_update(void *arg0) {
-    extern s32 em_util_step_anim_move_xz();
-
     if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
         em_util_step_anim_move_xz(arg0, 0, 0x20, 0);
     }
 }
 
 void alligator_check_slow_down(void *arg0) {
-    extern AlligatorWalkGameView g_game_state;
-
     alligator_check_bite_trigger(arg0);
-    if (*(u8 *)((u8 *)arg0 + 0x2B6) == 1 && (g_game_state.chase_trigger_flag - *(s32 *)((u8 *)arg0 + 0x30)) < 0x251C) {
+    if (*(u8 *)((u8 *)arg0 + 0x2B6) == 1 && (((AlligatorWalkGameView *)g_game_state)->chase_trigger_flag - *(s32 *)((u8 *)arg0 + 0x30)) < 0x251C) {
         *(s32 *)((u8 *)arg0 + 4) = 0x01010000;
     }
     if (*(u32 *)((u8 *)arg0 + 0x28C) < 0x5AU) {
@@ -1148,22 +1150,15 @@ void alligator_check_slow_down(void *arg0) {
 }
 
 void alligator_lunge_crawl_update(void *arg0) {
-    extern s32 em_util_step_anim_move_xz();
-
     if (((*(u8 *)((s8 *)(arg0) + (6))) == 0) && (em_util_step_anim_move_xz(arg0, 1, 4, 0) != 0)) {
         (*(s32 *)((s8 *)(arg0) + (4))) = 0x01020000;
     }
 }
 
 void alligator_turn_corner_check(void) {
-
 }
 
 void alligator_turn_corner_update(void *arg0) {
-    extern f32 sndmgr_queue_actor_sfx();
-
-    extern s32 em_util_step_anim_move_xz();
-
     s32 temp_s0;
     s32 temp_s0_2;
     s32 var_s0;
@@ -1218,61 +1213,52 @@ void alligator_turn_corner_update(void *arg0) {
 }
 
 void alligator_eat_player_check(void) {
-
 }
 
 void alligator_eat_player_update(AlligatorEatActor *arg0, s32 arg1, s32 arg2) {
-    extern s8 g_cam_cut_pending_flag;
-    extern s32 bitflag_test(void *, s32);
-    extern void actor_apply_grapple_offset(AlligatorEatActor *, s32, s32, s32);
-
-    extern s32 em_util_step_anim_move_xz(AlligatorEatActor *, s32, s32, s32);
-    extern AlligatorEatGameView g_game_state;
-    extern AlligatorEatActor g_player_actor;
-
     switch (arg0->routine.b.b2) {
     case ALLIGATOR_EAT_INIT:
-        g_game_state.game_flags |= 0x100;
-        if ((g_game_state.game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
+        ((AlligatorEatGameView *)g_game_state)->game_flags |= 0x100;
+        if ((((AlligatorEatGameView *)g_game_state)->game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
             camutil_switch_camera_cut(0xE);
         } else {
             camutil_switch_camera_cut(7);
         }
-        g_cam_cut_pending_flag = 1;
-        g_game_state.cut_trigger_flag = 0;
+        g_cam_cut_pending_flag[0] = 1;
+        ((AlligatorEatGameView *)g_game_state)->cut_trigger_flag = 0;
         arg0->gator_flags |= 2;
         g_player_routine_sub = 0;
-        g_game_state.pl_r_no_0 = 5;
-        g_game_state.pl_r_no_1 = 0;
-        g_game_state.pl_hp = -1;
+        ((AlligatorEatGameView *)g_game_state)->pl_r_no_0 = 5;
+        ((AlligatorEatGameView *)g_game_state)->pl_r_no_1 = 0;
+        ((AlligatorEatGameView *)g_game_state)->pl_hp = -1;
         arg0->pos_x = -0x5A26;
         arg0->jaw_target = 0;
         arg0->jaw_angle = 0;
         arg0->jaw_state = 0;
         arg0->gator_flags &= ~4;
-        g_game_state.pl_grapple_actor = arg0;
-        g_game_state.pl_pos_x = arg0->pos_x + 0x2993;
-        g_game_state.pl_pos_z = -0x393;
-        g_game_state.pl_anim_event_ptr = arg0->pl_save_x;
-        g_game_state.pl_anim_data = arg0->pl_save_z;
+        ((AlligatorEatGameView *)g_game_state)->pl_grapple_actor = arg0;
+        ((AlligatorEatGameView *)g_game_state)->pl_pos_x = arg0->pos_x + 0x2993;
+        ((AlligatorEatGameView *)g_game_state)->pl_pos_z = -0x393;
+        ((AlligatorEatGameView *)g_game_state)->pl_anim_event_ptr = arg0->pl_save_x;
+        ((AlligatorEatGameView *)g_game_state)->pl_anim_data = arg0->pl_save_z;
         arg0->be_flag |= 0x100A;
-        g_game_state.pl_be_flag |= 0x1008;
-        g_game_state.pl_invuln_flags |= 0x80;
+        ((AlligatorEatGameView *)g_game_state)->pl_be_flag |= 0x1008;
+        ((AlligatorEatGameView *)g_game_state)->pl_invuln_flags |= 0x80;
         arg0->routine.b.b2++;
     case ALLIGATOR_EAT_LUNGE:
         em_util_step_anim_move_xz(arg0, 4, 0, 0);
         if (arg0->anim_state.b.b1 == 0xD) {
-            g_game_state.sys_flags |= 0x04000100;
-            actor_sync_grapple_origin(&g_player_actor, arg1, arg2, 0);
+            ((AlligatorEatGameView *)g_game_state)->sys_flags |= 0x04000100;
+            actor_sync_grapple_origin(((AlligatorEatActor *)g_player_actor), arg1, arg2, 0);
             arg0->routine.b.b2++;
-            g_game_state.pl_hp_prev = 1;
-            g_game_state.pl_rot_y = arg0->rot_y;
+            ((AlligatorEatGameView *)g_game_state)->pl_hp_prev = 1;
+            ((AlligatorEatGameView *)g_game_state)->pl_rot_y = arg0->rot_y;
         }
         break;
     case ALLIGATOR_EAT_CHOMP:
         actor_apply_grapple_offset(arg0, arg1, arg2, 0);
         if (em_util_step_anim_move_xz(arg0, 5, 0, 0) != 0) {
-            g_game_state.pl_be_flag |= 0x80000;
+            ((AlligatorEatGameView *)g_game_state)->pl_be_flag |= 0x80000;
             arg0->routine.b.b2++;
         }
         break;
@@ -1284,29 +1270,21 @@ void alligator_eat_player_update(AlligatorEatActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void alligator_state5_check(void) {
-
 }
 
 void alligator_state5_update(void) {
-
 }
 
 void alligator_state6_check(void) {
-
 }
 
 void alligator_state6_update(void) {
-
 }
 
 void alligator_canister_approach_check(void) {
-
 }
 
 void alligator_canister_approach_update(void *arg0) {
-    extern s32 em_util_step_anim_move_xz();
-    extern AlligatorBiteTrigGameView g_game_state;
-
     s32 var_v0;
     u16 temp_a0;
     u8 temp_v1;
@@ -1326,7 +1304,7 @@ void alligator_canister_approach_update(void *arg0) {
     case ALLIGATOR_CANISTER_APPROACH_DONE:
         temp_a0 = ((*(u16 *)((s8 *)(arg0) + (0x2B4))) | 2) & 0xFFEF;
         (*(u16 *)((s8 *)(arg0) + (0x2B4))) = temp_a0;
-        if (g_game_state.pl_hp < 0) {
+        if (((AlligatorBiteTrigGameView *)g_game_state)->pl_hp < 0) {
             var_v0 = 0x01060000;
         } else {
             (*(u16 *)((s8 *)(arg0) + (0x2B4))) = (u16) (temp_a0 | 4);
@@ -1338,11 +1316,9 @@ void alligator_canister_approach_update(void *arg0) {
 }
 
 void alligator_check_bite_trigger(void *arg0) {
-    extern AlligatorJawBiteGameView g_game_state;
-
     u8 temp_v1;
 
-    if ((g_game_state.pl_em_id != 0) && !(g_game_state.game_flags & 0x10) && (g_game_state.pl_invuln_flags == 0) && ((*(s8 *)((s8 *)(arg0) + (0x2C0))) == 0) && !((*(u8 *)((s8 *)(arg0) + (0x25C))) & 4) && ((temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C2))), (temp_v1 == 0)) || (temp_v1 == 7))) {
+    if ((((AlligatorJawBiteGameView *)g_game_state)->pl_em_id != 0) && !(((AlligatorJawBiteGameView *)g_game_state)->game_flags & 0x10) && (((AlligatorJawBiteGameView *)g_game_state)->pl_invuln_flags == 0) && ((*(s8 *)((s8 *)(arg0) + (0x2C0))) == 0) && !((*(u8 *)((s8 *)(arg0) + (0x25C))) & 4) && ((temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2C2))), (temp_v1 == 0)) || (temp_v1 == 7))) {
         (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 1;
     }
 }
@@ -1398,35 +1374,29 @@ void alligator_update_jaw_bite(AlligatorJawBiteActor *arg0) {
 }
 
 s32 alligator_apply_bite_hit(void *arg0) {
-    extern s32 g_player_actor;
-
-    extern s32 actor_turn_toward_yaw();
-    extern AlligatorBiteHitGameView g_game_state;
-    extern u32 g_player_state_word;
-
-    if (g_game_state.pl_em_id != 0 && g_game_state.pl_invuln_flags == 0) {
-        g_game_state.pl_grapple_actor = arg0;
+    if (((AlligatorBiteHitGameView *)g_game_state)->pl_em_id != 0 &&((AlligatorBiteHitGameView *)g_game_state)->pl_invuln_flags == 0) {
+        ((AlligatorBiteHitGameView *)g_game_state)->pl_grapple_actor = arg0;
         g_player_state_word = 0x05020000;
-        if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
-            g_game_state.pl_r_no_1 += 1;
+        if (actor_same_facing_hemi(arg0, (s32 *)g_player_actor) & 0xFF) {
+            ((AlligatorBiteHitGameView *)g_game_state)->pl_r_no_1 += 1;
         }
         if (*(s32 *)((s8 *)arg0 + 0x30) >= -0x2327) {
-            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
-                actor_turn_toward_yaw(&g_player_actor, 0, 0x600);
+            if (actor_same_facing_hemi(arg0, (s32 *)g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0, 0x600);
             } else {
-                actor_turn_toward_yaw(&g_player_actor, 0x800, 0x600);
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0x800, 0x600);
             }
         } else if (*(s32 *)((s8 *)arg0 + 0x28) >= -0x3CEF) {
-            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
-                actor_turn_toward_yaw(&g_player_actor, 0x800, 0x600);
+            if (actor_same_facing_hemi(arg0, (s32 *)g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0x800, 0x600);
             } else {
-                actor_turn_toward_yaw(&g_player_actor, 0, 0x600);
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0, 0x600);
             }
         } else {
-            if (actor_same_facing_hemi(arg0, &g_player_actor) & 0xFF) {
-                actor_turn_toward_yaw(&g_player_actor, 0xC00, 0x600);
+            if (actor_same_facing_hemi(arg0, (s32 *)g_player_actor) & 0xFF) {
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0xC00, 0x600);
             } else {
-                actor_turn_toward_yaw(&g_player_actor, 0x400, 0x600);
+                actor_turn_toward_yaw((s32 *)g_player_actor, 0x400, 0x600);
             }
         }
         alligator_damage_player((*(u16 *)((s8 *)arg0 + 0x2B4) & 0x20) ? 0x1E : 0x3C);
@@ -1437,36 +1407,28 @@ s32 alligator_apply_bite_hit(void *arg0) {
 }
 
 void alligator_check_swallow_range(AlligatorSwallowActor *arg0) {
-    extern AlligatorSwallowGameView g_game_state;
-    extern s32 g_player_state_word;
-
     AlligatorPartPos *p;
     s32 dx;
     s32 dz;
 
     p = arg0->parts;
-    if (g_game_state.pl_invuln_flags == 0) {
-        dx = g_game_state.pl_pos_x - p->world_x;
-        dz = g_game_state.pl_pos_z - p->world_z;
+    if (((AlligatorSwallowGameView *)g_game_state)->pl_invuln_flags == 0) {
+        dx = ((AlligatorSwallowGameView *)g_game_state)->pl_pos_x - p->world_x;
+        dz = ((AlligatorSwallowGameView *)g_game_state)->pl_pos_z - p->world_z;
         if (gte_sqrt_u32(dx * dx + dz * dz) < 0x1450) {
             arg0->bite_cooldown = 8;
             arg0->gator_flags |= 2;
-            g_game_state.pl_grapple_actor = arg0;
+            ((AlligatorSwallowGameView *)g_game_state)->pl_grapple_actor = arg0;
             g_player_state_word = 0x05010000;
             arg0->be_flag |= 0x100A;
-            g_game_state.pl_hp = -1;
-            g_game_state.pl_be_flag |= 0x1008;
-            g_game_state.pl_invuln_flags |= 0x80;
+            ((AlligatorSwallowGameView *)g_game_state)->pl_hp = -1;
+            ((AlligatorSwallowGameView *)g_game_state)->pl_be_flag |= 0x1008;
+            ((AlligatorSwallowGameView *)g_game_state)->pl_invuln_flags |= 0x80;
         }
     }
 }
 
 s32 alligator_update_canister_bite(AlligatorCanisterActor *arg0) {
-    extern void em_util_approach_s32(s32 *, s32, s32);
-    extern void bitflag_set(void *, s32);
-    extern void camutil_extract_euler_angles(s32 *, s32 *, MATRIX *, SVECTOR *);
-    extern Player15 g_omodel_slot1;
-
     MATRIX mat;
     s32 pad[4];
     SVECTOR sv;
@@ -1475,7 +1437,7 @@ s32 alligator_update_canister_bite(AlligatorCanisterActor *arg0) {
     s32 s0;
 
     s0 = arg0->parts;
-    p = &g_omodel_slot1;
+    p = ((Player15 *)g_omodel_slot1);
     re2_memset(&sv, 0, sizeof(SVECTOR));
     switch (arg0->canister_state) {
     case ALLIGATOR_CANISTER_BITE_IDLE:
@@ -1585,9 +1547,6 @@ s32 alligator_ease_out_delta(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void alligator_update_blast_rumble(void *arg0) {
-    extern s32 pad_rumble_add_ramp();
-    extern AlligatorDamageGameView g_game_state;
-
     switch (*(u8 *)((s8 *)arg0 + 0x2C3)) {
     case ALLIGATOR_RUMBLE_IDLE:
         break;
@@ -1602,19 +1561,19 @@ void alligator_update_blast_rumble(void *arg0) {
         break;
     case ALLIGATOR_RUMBLE_FLASH_ON:
         *(u8 *)((s8 *)arg0 + 0x206) = 5;
-        g_game_state.game_flags |= 4;
+        ((AlligatorDamageGameView *)g_game_state)->game_flags |= 4;
         *(u8 *)((s8 *)arg0 + 0x2C3) += 1;
     case ALLIGATOR_RUMBLE_FLASH_HOLD:
         if (--(*(s8 *)((s8 *)arg0 + 0x206)) == 0) {
             *(u8 *)((s8 *)arg0 + 0x206) = 0xA;
             pad_rumble_add_ramp(8, 0x55, 0x28, 0);
-            g_game_state.game_flags = (g_game_state.game_flags & ~4) | 8;
+            ((AlligatorDamageGameView *)g_game_state)->game_flags = (((AlligatorDamageGameView *)g_game_state)->game_flags & ~4) | 8;
             *(u8 *)((s8 *)arg0 + 0x2C3) += 1;
         }
         break;
     case ALLIGATOR_RUMBLE_AFTERSHOCK:
         if (--(*(s8 *)((s8 *)arg0 + 0x206)) == 0) {
-            g_game_state.game_flags &= ~8;
+            ((AlligatorDamageGameView *)g_game_state)->game_flags &= ~8;
             *(u8 *)((s8 *)arg0 + 0x2C3) = 0;
         }
         break;
@@ -1622,12 +1581,10 @@ void alligator_update_blast_rumble(void *arg0) {
 }
 
 void alligator_select_damage_reaction(void *arg0) {
-    extern AlligatorBlastGameView g_game_state;
-
     if ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8) {
         (*(u16 *)((s8 *)(arg0) + (0x2B4))) |= 0x20;
     }
-    if (g_game_state.pl_hp >= 0) {
+    if (((AlligatorBlastGameView *)g_game_state)->pl_hp >= 0) {
         if ((*(u8 *)((s8 *)(arg0) + (0x2C2))) == 7) {
             if ((*(u8 *)((s8 *)(arg0) + (0x2CC))) != 1) {
                 (*(s8 *)((s8 *)(arg0) + (0x26E))) = 1;
@@ -1636,8 +1593,8 @@ void alligator_select_damage_reaction(void *arg0) {
             (*(s8 *)((s8 *)(arg0) + (0x26E))) = 0;
             return;
         }
-        if (((*(u16 *)((s8 *)(arg0) + (0x2B4))) & 0x10) && (g_game_state.boss_event_flag == 8) && ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8)) {
-            if (g_game_state.game_flags & 0x40000000) {
+        if (((*(u16 *)((s8 *)(arg0) + (0x2B4))) & 0x10) && (((AlligatorBlastGameView *)g_game_state)->boss_event_flag == 8) && ((*(s16 *)((s8 *)(arg0) + (0x1F2))) < 0x61A8)) {
+            if (((AlligatorBlastGameView *)g_game_state)->game_flags & 0x40000000) {
                 (*(s16 *)((s8 *)(arg0) + (0x2C4))) = 0;
                 (*(s16 *)((s8 *)(arg0) + (0x2C6))) = 0;
                 (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 0;
@@ -1675,41 +1632,24 @@ s32 alligator_damage_dispatch(s32 arg0, s32 arg1, s32 arg2) {
             (*(u8 *)((s8 *)(arg0) + (0x1E9))) = (u8) (temp_v1 - 2);
         }
     }
-    return ((s32 (*)(void *, s32, s32)) (&k_alligator_damage_state_tbl)[(*(u8 *)((s8 *)((void *) arg0) + (0x26E)))])((void *) arg0, arg1, arg2);
+    return ((AlligatorExecFn) (&k_alligator_damage_state_tbl)[(*(u8 *)((s8 *)((void *) arg0) + (0x26E)))])((void *) arg0, arg1, arg2);
 }
 
 void alligator_damage_hit_continue(void *arg0, s32 arg1, s32 arg2) {
-    extern f32 sndmgr_queue_actor_sfx();
-
     if ((*(u16 *)((s8 *)(arg0) + (0x2CE))) == 0) {
         sndmgr_queue_actor_sfx(5, arg0);
     }
     alligator_spawn_weapon_hit_fx(arg0);
     (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x298)));
     if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
-        ((s32 (*)(void *)) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0);
-        ((s32 (*)(void *, s32, s32)) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
+        ((AlligatorThinkFn) (&k_alligator_ai_think_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0);
+        ((AlligatorExecFn) (&k_alligator_ai_action_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])(arg0, arg1, arg2);
     }
 }
 
 void alligator_die_canister_blast(AlligatorBlastActor *arg0) {
-    extern void actor_apply_local_vel_xz(AlligatorBlastActor *, s32);
-    extern void actor_turn_toward_yaw(AlligatorBlastActor *, s32, s32);
-    extern void actor_set_defeated_flag(AlligatorBlastActor *);
-    extern void em_util_approach_s32(s32 *, s32, s32);
-    extern s32 em_util_step_anim_move_xz(AlligatorBlastActor *, s32, s32, s32);
-    extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-    extern void sndmgr_queue_sfx_3d(s32, s32 *);
-    extern void sndmgr_queue_actor_sfx(s32, AlligatorBlastActor *);
-    extern void bitflag_set(void *, u32);
-    extern s32 bitflag_test(void *, u32);
-    extern void camutil_extract_euler_angles(void *, void *, void *, void *);
-    extern AlligatorBlastStateView g_game_state;
-    extern CutWork g_omodel_slot1;
-    extern u8 g_cam_cut_pending_flag;
-
     AlligatorBlastVec3s sv;
-    CutWork *cut = &g_omodel_slot1;
+    CutWork *cut = ((CutWork *)g_omodel_slot1);
     u8 *parts;
 
     parts = arg0->parts;
@@ -1718,16 +1658,16 @@ void alligator_die_canister_blast(AlligatorBlastActor *arg0) {
     case ALLIGATOR_BLAST_DEATH_INIT:
         sndmgr_queue_actor_sfx(4, arg0);
         actor_set_defeated_flag(arg0);
-        g_game_state.s18000.game_flags |= 0x100;
-        if ((g_game_state.s20000.boss_event_flag == 6 || g_game_state.s20000.boss_event_flag == 0xD) && arg0->pos_z < -0x33F4) {
+        ((AlligatorBlastStateView *)g_game_state)->s18000.game_flags |= 0x100;
+        if ((((AlligatorBlastStateView *)g_game_state)->s20000.boss_event_flag == 6 || ((AlligatorBlastStateView *)g_game_state)->s20000.boss_event_flag == 0xD) && arg0->pos_z < -0x33F4) {
             arg0->gator_flags |= 0x40;
-            g_game_state.s18000.pl_be_flag |= 0x80400;
+            ((AlligatorBlastStateView *)g_game_state)->s18000.pl_be_flag |= 0x80400;
             camutil_switch_camera_cut(5);
-            g_cam_cut_pending_flag = 1;
+            g_cam_cut_pending_flag[0] = 1;
         } else {
             arg0->gator_flags &= ~0x40;
         }
-        g_game_state.s18000.game_flags |= 4;
+        ((AlligatorBlastStateView *)g_game_state)->s18000.game_flags |= 4;
         arg0->canister_state = 0xD;
         arg0->sub_step = 1;
         arg0->jaw_target = 0;
@@ -1774,18 +1714,18 @@ void alligator_die_canister_blast(AlligatorBlastActor *arg0) {
         if (em_util_step_anim_move_xz(arg0, 9, 0, 0) != 0) {
             if (arg0->gator_flags & 0x40) {
                 arg0->gator_flags &= ~0x40;
-                if ((g_game_state.s18000.game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10U) != 0) {
+                if ((((AlligatorBlastStateView *)g_game_state)->s18000.game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10U) != 0) {
                     camutil_switch_camera_cut(0xD);
                 } else {
                     camutil_switch_camera_cut(6);
                 }
-                g_cam_cut_pending_flag = 1;
-                g_game_state.s18000.pl_be_flag &= ~0x80400;
+                g_cam_cut_pending_flag[0] = 1;
+                ((AlligatorBlastStateView *)g_game_state)->s18000.pl_be_flag &= ~0x80400;
             }
             arg0->r_no_2++;
         }
         if (arg0->anim_frame == 0x1F) {
-            g_game_state.s18000.game_flags |= 4;
+            ((AlligatorBlastStateView *)g_game_state)->s18000.game_flags |= 4;
             arg0->sub_step = 1;
         }
         if (arg0->sub_timer > 0) {
@@ -1825,32 +1765,27 @@ void alligator_die_canister_blast(AlligatorBlastActor *arg0) {
         arg0->jaw_angle = 0;
         arg0->jaw_state = 0;
         g_screen_overlay_mode = 2;
-        g_game_state.s18000.game_flags &= ~0x100;
+        ((AlligatorBlastStateView *)g_game_state)->s18000.game_flags &= ~0x100;
         break;
     }
 }
 
 void alligator_retreat_cutscene(AlligatorRetreatActor *arg0) {
-    extern s32 em_util_step_anim_move_xz(AlligatorRetreatActor *, s32, s32, s32);
-    extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern AlligatorRetreatGameView g_game_state;
-    extern u8 g_cam_cut_pending_flag[1];
-
     switch (arg0->r_no_2) {
     case ALLIGATOR_RETREAT_INIT:
-        g_game_state.game_flags |= 0x10;
+        ((AlligatorRetreatGameView *)g_game_state)->game_flags |= 0x10;
         g_pad_rumble_stop_req = 1;
-        g_game_state.room_flags |= 0x01000000;
-        g_game_state.game_flags |= 0x100;
+        ((AlligatorRetreatGameView *)g_game_state)->room_flags |= 0x01000000;
+        ((AlligatorRetreatGameView *)g_game_state)->game_flags |= 0x100;
         arg0->invuln_flags |= 0x80;
         arg0->gator_flags |= 2;
         arg0->r_no_2++;
         break;
     case ALLIGATOR_RETREAT_SETUP_CAM:
-        if (g_game_state.game_flags & 0x80) {
+        if (((AlligatorRetreatGameView *)g_game_state)->game_flags & 0x80) {
             break;
         }
-        g_game_state.pl_be_flag |= 0x80400;
+        ((AlligatorRetreatGameView *)g_game_state)->pl_be_flag |= 0x80400;
         camutil_switch_camera_cut(9);
         g_cam_cut_pending_flag[0] = 1;
         if (arg0->retreat_step != 0) {
@@ -1877,12 +1812,12 @@ void alligator_retreat_cutscene(AlligatorRetreatActor *arg0) {
             arg0->r_no_2++;
             camutil_switch_camera_cut(8);
             g_cam_cut_pending_flag[0] = 1;
-            g_game_state.game_flags &= ~0x100;
-            g_game_state.game_flags &= ~0x10;
-            g_game_state.room_flags &= ~0x01000000;
+            ((AlligatorRetreatGameView *)g_game_state)->game_flags &= ~0x100;
+            ((AlligatorRetreatGameView *)g_game_state)->game_flags &= ~0x10;
+            ((AlligatorRetreatGameView *)g_game_state)->room_flags &= ~0x01000000;
             arg0->status_flags |= 0x4000;
             g_pad_rumble_stop_req = 1;
-            g_game_state.pl_be_flag &= ~0x80400;
+            ((AlligatorRetreatGameView *)g_game_state)->pl_be_flag &= ~0x80400;
             em_util_step_anim_move_xz(arg0, 8, 0, 0);
         }
         break;
@@ -1892,20 +1827,13 @@ void alligator_retreat_cutscene(AlligatorRetreatActor *arg0) {
 }
 
 void alligator_die_gunfire(AlligatorGunfireActor *arg0) {
-    extern void actor_set_defeated_flag(AlligatorGunfireActor *);
-    extern u8 em_util_approach_s32(void *, s32, s32);
-    extern s32 em_util_step_anim_move_xz(AlligatorGunfireActor *, s32, s32, s32);
-    extern s32 bitflag_test(void *, s32);
-    extern AlligatorGunfireGameView g_game_state;
-    extern u8 g_cam_cut_pending_flag;
-
     switch (arg0->state.b.b2) {
     case ALLIGATOR_GUNFIRE_DEATH_INIT:
         actor_set_defeated_flag(arg0);
         g_pad_rumble_stop_req = 1;
-        g_game_state.game_flags |= 0x10;
-        g_game_state.room_flags |= 0x01000000;
-        g_game_state.game_flags |= 0x100;
+        ((AlligatorGunfireGameView *)g_game_state)->game_flags |= 0x10;
+        ((AlligatorGunfireGameView *)g_game_state)->room_flags |= 0x01000000;
+        ((AlligatorGunfireGameView *)g_game_state)->game_flags |= 0x100;
         arg0->target_x = -0x2420;
         arg0->target_y = -0x708;
         arg0->target_z = 0x3CA;
@@ -1915,7 +1843,7 @@ void alligator_die_gunfire(AlligatorGunfireActor *arg0) {
         arg0->grapple_flag |= 4;
         arg0->state.b.b2++;
     case ALLIGATOR_GUNFIRE_DEATH_SETUP_CAM:
-        if (g_game_state.game_flags & 0x80) {
+        if (((AlligatorGunfireGameView *)g_game_state)->game_flags & 0x80) {
             return;
         }
         if (arg0->retreat_step != 0) {
@@ -1923,13 +1851,13 @@ void alligator_die_gunfire(AlligatorGunfireActor *arg0) {
             arg0->pos_z = -0x388;
             arg0->rot_y = 0x1000;
         }
-        g_game_state.pl_be_flag |= 0x80400;
-        if ((g_game_state.game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
+        ((AlligatorGunfireGameView *)g_game_state)->pl_be_flag |= 0x80400;
+        if ((((AlligatorGunfireGameView *)g_game_state)->game_flags & 0x40000000) && bitflag_test(&g_ex_costume_event_flags, 0x10) != 0) {
             camutil_switch_camera_cut(0xE);
         } else {
             camutil_switch_camera_cut(7);
         }
-        g_cam_cut_pending_flag = 1;
+        g_cam_cut_pending_flag[0] = 1;
         arg0->state.b.b2++;
     case ALLIGATOR_GUNFIRE_DEATH_COLLAPSE:
         if (arg0->state.b.b3 == 0) {
@@ -1938,12 +1866,12 @@ void alligator_die_gunfire(AlligatorGunfireActor *arg0) {
         if (em_util_step_anim_move_xz(arg0, 8, 0, 0) != 0) {
             arg0->status_flags |= 0x4000;
             camutil_switch_camera_cut(8);
-            g_cam_cut_pending_flag = 1;
+            g_cam_cut_pending_flag[0] = 1;
             g_pad_rumble_stop_req = 1;
-            g_game_state.game_flags &= ~0x100;
-            g_game_state.game_flags &= ~0x10;
-            g_game_state.room_flags &= ~0x01000000;
-            g_game_state.pl_be_flag &= ~0x80400;
+            ((AlligatorGunfireGameView *)g_game_state)->game_flags &= ~0x100;
+            ((AlligatorGunfireGameView *)g_game_state)->game_flags &= ~0x10;
+            ((AlligatorGunfireGameView *)g_game_state)->room_flags &= ~0x01000000;
+            ((AlligatorGunfireGameView *)g_game_state)->pl_be_flag &= ~0x80400;
             arg0->state.w = 0x01060000;
             arg0->col3_ofs_z = -0x7D0;
             arg0->col3_rad_x = 0x1B58;
@@ -1967,9 +1895,6 @@ void alligator_die_gunfire(AlligatorGunfireActor *arg0) {
 }
 
 void alligator_damage_flinch(void *arg0) {
-    extern s32 em_util_step_anim_move_xz();
-    extern s32 sndmgr_queue_actor_sfx();
-
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
@@ -2000,25 +1925,17 @@ s32 alligator_die_dispatch(s32 arg0, s32 arg1, s32 arg2) {
         (*(u8 *)((s8 *)(arg0) + (5))) = 0xFFU;
         alligator_reset_death_idx(arg0);
     }
-    return ((s32 (*)(s32, s32, s32)) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
+    return ((AlligatorDieExecFn) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (0x26E)))])(arg0, arg1, arg2);
 }
 
 void alligator_unused_stub(void) {
-
 }
 
 void alligator_pl_attack_dispatch(void *arg0) {
-    ((s32 (*)()) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((AlligatorVoidFn) (&k_alligator_die_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void alligator_pl_swallowed(AlligatorPlSwallowActor *arg0, s32 arg1, s32 arg2) {
-    extern void actor_apply_grapple_offset(AlligatorPlSwallowActor *, s32, s32, s32);
-
-    extern void pad_rumble_add_ramp(s32, s32, s32, s32);
-    extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern s32 skelanim_step_euler_keyframe(AlligatorPlSwallowActor *, s32, s32, s32);
-    extern AlligatorPlSwallowGameView g_game_state;
-
     switch (arg0->r_no_2) {
     case ALLIGATOR_PL_SWALLOW_INIT:
         pad_rumble_add_ramp(0xA, 0x28, 0x96, 0xB);
@@ -2032,7 +1949,7 @@ void alligator_pl_swallowed(AlligatorPlSwallowActor *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_ramp(0x14, 0xBE, 0x64, 0x80);
         pad_rumble_add_ramp(0x91, 0xA0, 0x1E, 0x94);
         arg0->saved_yaw = 0;
-        g_game_state.room_flags |= 0x01000000;
+        ((AlligatorPlSwallowGameView *)g_game_state)->room_flags |= 0x01000000;
         arg0->r_no_2++;
     case ALLIGATOR_PL_SWALLOW_WAIT_BITE:
         arg0->anim_state.b.b1 = 0;
@@ -2051,18 +1968,12 @@ void alligator_pl_swallowed(AlligatorPlSwallowActor *arg0, s32 arg1, s32 arg2) {
         arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
         break;
     case ALLIGATOR_PL_SWALLOW_DONE:
-        g_game_state.pl_invuln_flags = 0x80;
+        ((AlligatorPlSwallowGameView *)g_game_state)->pl_invuln_flags = 0x80;
         break;
     }
 }
 
 void alligator_pl_chomped_death(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_turn_toward_yaw();
-    extern s32 pad_rumble_add_ramp();
-    extern f32 sndmgr_queue_sfx_3d();
-    extern s32 skelanim_step_euler_keyframe();
-    extern AlligatorPlChompGameView g_game_state;
-
     u8 temp_v1;
     void *temp_s1;
 
@@ -2073,7 +1984,7 @@ void alligator_pl_chomped_death(void *arg0, s32 arg1, s32 arg2) {
         sndmgr_queue_sfx_3d(0x04030001, (u8 *)arg0 + 0x28);
         pad_rumble_add_ramp(0x35, 0xF0, 0x28, 0);
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x30000;
-        g_game_state.sys_flags |= 0x04000000;
+        ((AlligatorPlChompGameView *)g_game_state)->sys_flags |= 0x04000000;
         (*(u8 *)((s8 *)(arg0) + (7))) = 0U;
         (*(u8 *)((s8 *)(arg0) + (6))) += 1;
 
@@ -2091,10 +2002,6 @@ void alligator_pl_chomped_death(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void alligator_pl_knockback_front(void *arg0) {
-    extern s32 actor_apply_local_vel_xz();
-    extern f32 sndmgr_queue_sfx_3d();
-    extern s32 skelanim_step_euler_keyframe();
-
     s32 temp_s0;
     u8 temp_v1;
 
@@ -2143,10 +2050,6 @@ void alligator_pl_knockback_front(void *arg0) {
 }
 
 void alligator_pl_knockback_back(AlligatorPlKnockbackActor *arg0) {
-    extern void actor_apply_local_vel_xz(AlligatorPlKnockbackActor *, s32);
-    extern void sndmgr_queue_sfx_3d(s32, void *);
-    extern s32 skelanim_step_euler_keyframe(AlligatorPlKnockbackActor *, s32, s32, s32);
-
     s32 r;
 
     switch (arg0->routine.b[2]) {

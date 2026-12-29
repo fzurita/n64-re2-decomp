@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_085 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/scd_vm_core.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "re2_enums.h"
 
@@ -1107,6 +1107,19 @@ extern void omodel_update_bounds(Omodel368 *);
 extern void gte_apply_matrix_sv_asm(MATRIX *, ScdSuperVec *, ScdSuperVec *);
 extern s32 wpn_vec_to_yaw_pitch(ScdSuperVec *, ScdSuperVec *);
 extern s32 actor_calc_turn_step_xz();
+typedef s32 (*ScdOpcodeHandlerFn)(void *);
+extern u16 camutil_bswap16(s16);
+extern void gte_comp_matrix_asm(void *, void *, void *);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern void omodel_init_slot();
+extern u8 g_game_state[];
+extern u8 g_omodel_array[];
+extern u8 g_omodel_tex_anim_table[];
+extern u8 *g_scd_event_script_base_ptr[1];
+extern u8 g_scd_vm_work[];
+extern s16 g_scd_work_vars[];
+extern MATRIX k_gte_identity_mtx;
+extern ScdOpcodeHandlerFn k_scd_opcode_handler_table[];
 void scd_clear_aot_table(void);
 void scd_execute_all_threads(void);
 s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2);
@@ -1195,10 +1208,9 @@ s32 scd_read_actor_member(u8 *arg0, s32 arg1);
 void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1);
 
 void scd_init_all_threads(void) {
-    extern ScdThreadInit g_scd_vm_work[14];
 
     s32 i;
-    ScdThreadInit *p = g_scd_vm_work;
+    ScdThreadInit *p = (ScdThreadInit *)g_scd_vm_work;
 
     i = 14;
     do {
@@ -1229,8 +1241,6 @@ s32 scd_get_enemy_motion_group(s32 arg0) {
 }
 
 void scd_resolve_enemy_se_pair(void) {
-    extern ScdSePairGameState g_game_state;
-    extern ScdSePairVmWork g_scd_vm_work;
 
     s32 swap;
     Pair2 *p;
@@ -1238,35 +1248,35 @@ void scd_resolve_enemy_se_pair(void) {
     u32 target;
     ScdEnemySeActor **ep;
 
-    if ((g_scd_vm_work.u.w & 0xFFFF0000U) == 0) {
-        g_game_state.enemy_se_pair_idx = 0xFF;
+    if ((((ScdSePairVmWork *)g_scd_vm_work)->u.w & 0xFFFF0000U) == 0) {
+        ((ScdSePairGameState *)g_game_state)->enemy_se_pair_idx = 0xFF;
         return;
     }
     swap = 0;
     p = k_scd_enemy_se_pair_table;
-    target = g_scd_vm_work.u.b.se_id_a;
+    target = ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_a;
     for (idx = 0; p->a != 0xFF; p++, idx++) {
-        if (p->a == target && (g_scd_vm_work.u.b.se_id_b == 0 || g_scd_vm_work.u.b.se_id_b == p->b)) {
+        if (p->a == target && (((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_b == 0 || ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_b == p->b)) {
             goto found;
         }
-        if (p->b == target && (g_scd_vm_work.u.b.se_id_b == 0 || g_scd_vm_work.u.b.se_id_b == p->a)) {
+        if (p->b == target && (((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_b == 0 || ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_b == p->a)) {
             goto found_swap;
         }
     }
-    g_game_state.enemy_se_pair_idx = 0xFF;
+    ((ScdSePairGameState *)g_game_state)->enemy_se_pair_idx = 0xFF;
     return;
 found_swap:
     swap = 1;
 found:
-    g_game_state.enemy_se_pair_idx = idx;
-    for (ep = g_npc_enemy_ptr_list; ep != g_game_state.enemy_list_end; ep++) {
+    ((ScdSePairGameState *)g_game_state)->enemy_se_pair_idx = idx;
+    for (ep = g_npc_enemy_ptr_list; ep != ((ScdSePairGameState *)g_game_state)->enemy_list_end; ep++) {
         ScdEnemySeActor *e = *ep;
         if (e->be_flg & 1) {
-            if (e->se_group_id == g_scd_vm_work.u.b.se_id_a) {
+            if (e->se_group_id == ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_a) {
                 if (swap == 1) {
                     e->be_flg |= 0x2000;
                 }
-            } else if (e->se_group_id == g_scd_vm_work.u.b.se_id_b && swap == 0) {
+            } else if (e->se_group_id == ((ScdSePairVmWork *)g_scd_vm_work)->u.b.se_id_b && swap == 0) {
                 e->be_flg |= 0x2000;
             }
         }
@@ -1274,22 +1284,19 @@ found:
 }
 
 void scd_advance_prng(void) {
-    extern ScdPrngGameState g_game_state;
-    extern ScdPrngVmWork g_scd_vm_work;
 
     u32 temp_v1;
     u32 temp_a0;
 
-    temp_a0 = g_scd_vm_work.prng_state * 2;
-    temp_v1 = ((g_scd_vm_work.prng_state + (temp_a0 >> 16)) & 0xFFFF) + (temp_a0 & 0xFFFF0000);
-    g_scd_vm_work.prng_state = temp_v1;
-    g_game_state.scd_prng_val = (s16)temp_v1;
+    temp_a0 = ((ScdPrngVmWork *)g_scd_vm_work)->prng_state * 2;
+    temp_v1 = ((((ScdPrngVmWork *)g_scd_vm_work)->prng_state + (temp_a0 >> 16)) & 0xFFFF) + (temp_a0 & 0xFFFF0000);
+    ((ScdPrngVmWork *)g_scd_vm_work)->prng_state = temp_v1;
+    ((ScdPrngGameState *)g_game_state)->scd_prng_val = (s16)temp_v1;
 }
 
 void scd_reset_room_objects(void) {
-    extern ScdResetObjGameState g_game_state;
 
-    ScdResetObjGameState *g = &g_game_state;
+    ScdResetObjGameState *g = ((ScdResetObjGameState *)g_game_state);
     ScdResetOmodel *p;
     s32 i;
     g->aot_work_a = 0;
@@ -1305,35 +1312,32 @@ void scd_reset_room_objects(void) {
 }
 
 void scd_reset_frame_triggers(void) {
-    extern ScdFrameTrigGameState g_game_state;
 
-    g_game_state.aot_trig_0 = -1;
-    g_game_state.aot_trig_1 = -1;
-    g_game_state.aot_trig_2 = -1;
-    g_game_state.aot_trig_3 = -1;
-    g_game_state.frame_trig_flags = 0;
-    g_game_state.frame_trig_0 = 0;
-    g_game_state.frame_trig_1 = 0;
-    g_game_state.frame_trig_2 = 0;
-    g_game_state.frame_trig_3 = 0;
+    ((ScdFrameTrigGameState *)g_game_state)->aot_trig_0 = -1;
+    ((ScdFrameTrigGameState *)g_game_state)->aot_trig_1 = -1;
+    ((ScdFrameTrigGameState *)g_game_state)->aot_trig_2 = -1;
+    ((ScdFrameTrigGameState *)g_game_state)->aot_trig_3 = -1;
+    ((ScdFrameTrigGameState *)g_game_state)->frame_trig_flags = 0;
+    ((ScdFrameTrigGameState *)g_game_state)->frame_trig_0 = 0;
+    ((ScdFrameTrigGameState *)g_game_state)->frame_trig_1 = 0;
+    ((ScdFrameTrigGameState *)g_game_state)->frame_trig_2 = 0;
+    ((ScdFrameTrigGameState *)g_game_state)->frame_trig_3 = 0;
     g_scd_frame_trigger_latch = 0;
 }
 
 void scd_reset_actor_event_ids(void) {
-    extern ScdEventIdGameState g_game_state;
-    extern ScdEventActorSlot g_omodel_array[];
 
     ScdEventActorSlot **pp;
     ScdEventActorSlot *p;
     ScdEventActorSlot *end;
     g_player_event_id = 0xFFFF;
-    for (pp = (ScdEventActorSlot **)((u8 *)&g_player_event_id + 0x2B6); pp != g_game_state.enemy_list_end; pp++) {
+    for (pp = (ScdEventActorSlot **)((u8 *)&g_player_event_id + 0x2B6); pp != ((ScdEventIdGameState *)g_game_state)->enemy_list_end; pp++) {
         if ((*pp)->flags & 1) {
             (*pp)->event_id = 0xFFFF;
         }
     }
-    p = g_omodel_array;
-    end = p + g_game_state.room_hdr->count;
+    p = (ScdEventActorSlot *)g_omodel_array;
+    end = p + ((ScdEventIdGameState *)g_game_state)->room_hdr->count;
     for (; p < end; p++) {
         if (p->flags & 1) {
             p->event_id = 0xFFFF;
@@ -1342,15 +1346,13 @@ void scd_reset_actor_event_ids(void) {
 }
 
 void scd_reset_room_vm_state(void) {
-    extern ScdRoomResetGameState g_game_state;
-    extern ScdRoomResetVmWork g_scd_vm_work;
 
-    ScdRoomResetGameState *g = &g_game_state;
+    ScdRoomResetGameState *g = ((ScdRoomResetGameState *)g_game_state);
     u32 i;
     s32 *p;
     ScriptCtx *q;
 
-    q = g_scd_vm_work.ctx;
+    q = ((ScdRoomResetVmWork *)g_scd_vm_work)->ctx;
     i = 0;
     do {
         q->thread_id = i;
@@ -1363,23 +1365,23 @@ void scd_reset_room_vm_state(void) {
     } while (i < 10U);
     scd_clear_aot_table();
     g->scd_room_flags = 0;
-    g_scd_vm_work.se_slot_0 = 0;
-    g_scd_vm_work.se_slot_1 = 0;
-    g_scd_vm_work.se_slot_2 = 0;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->se_slot_0 = 0;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->se_slot_1 = 0;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->se_slot_2 = 0;
     g_rom_voice_volume = 0x78;
-    g_game_state.event_flags &= ~0x800;
-    g_game_state.event_flags &= ~0x400;
+    ((ScdRoomResetGameState *)g_game_state)->event_flags &= ~0x800;
+    ((ScdRoomResetGameState *)g_game_state)->event_flags &= ~0x400;
     g->scd_timer_a = 0;
     g->scd_timer_b = 0;
     g->scd_var_a = -1;
     g->scd_var_b = -1;
-    g_scd_vm_work.bgm_slot_0 = 0xFF;
-    g_scd_vm_work.bgm_slot_1 = 0xFF;
-    g_scd_vm_work.bgm_slot_2 = 0xFF;
-    g_scd_vm_work.enemy_se_id_a = 0;
-    g_scd_vm_work.enemy_se_id_b = 0;
-    g_scd_vm_work.enemy_se_bank = 0xFF;
-    g_scd_vm_work.saved_enemy_ptr = g_game_state.active_enemy_ptr;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->bgm_slot_0 = 0xFF;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->bgm_slot_1 = 0xFF;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->bgm_slot_2 = 0xFF;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->enemy_se_id_a = 0;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->enemy_se_id_b = 0;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->enemy_se_bank = 0xFF;
+    ((ScdRoomResetVmWork *)g_scd_vm_work)->saved_enemy_ptr = ((ScdRoomResetGameState *)g_game_state)->active_enemy_ptr;
     p = g_bg_mask_cam_flags;
     i = 0x40;
     do {
@@ -1387,14 +1389,13 @@ void scd_reset_room_vm_state(void) {
         i--;
         p++;
     } while (i != 0);
-    if (g_game_state.player_be_flg & 0x400) {
-        g_game_state.player_be_flg &= ~0x400;
+    if (((ScdRoomResetGameState *)g_game_state)->player_be_flg & 0x400) {
+        ((ScdRoomResetGameState *)g_game_state)->player_be_flg &= ~0x400;
     }
-    g_game_state.pl_weapon_id &= 0xFFF;
+    ((ScdRoomResetGameState *)g_game_state)->pl_weapon_id &= 0xFFF;
 }
 
 void scd_clear_aot_table(void) {
-    extern u8 g_game_state[];
 
     s32 *var_v0;
     s32 var_v1;
@@ -1410,9 +1411,8 @@ void scd_clear_aot_table(void) {
 }
 
 void scd_load_thread_entry(ScdLoadThreadCtx *arg0, s32 arg1) {
-    extern u8 *g_scd_event_script_base_ptr;
 
-    u8 *base = g_scd_event_script_base_ptr;
+    u8 *base = g_scd_event_script_base_ptr[0];
     u32 off = ((u16 *)base)[arg1];
 
     arg0->pc = base + off;
@@ -1424,9 +1424,8 @@ void scd_load_thread_entry(ScdLoadThreadCtx *arg0, s32 arg1) {
 }
 
 void scd_spawn_event_thread(u32 arg0, s32 arg1) {
-    extern ScdSpawnVmWork g_scd_vm_work;
 
-    ScdSpawnVmWork *g = &g_scd_vm_work;
+    ScdSpawnVmWork *g = ((ScdSpawnVmWork *)g_scd_vm_work);
     ScdSpawnThreadSlot *p;
     s32 *q;
     s32 i;
@@ -1458,15 +1457,14 @@ void scd_spawn_event_thread(u32 arg0, s32 arg1) {
 }
 
 void scd_update_dynamic_col_anims(void) {
-    extern ScdOmodelAnimTable g_omodel_tex_anim_table;
 
     u32 i;
     ScdOmodelAnimElem *p;
-    u32 cnt = g_omodel_tex_anim_table.cnt;
+    u32 cnt = ((ScdOmodelAnimTable *)g_omodel_tex_anim_table)->cnt;
 
     if (cnt != 0) {
         i = 0;
-        p = g_omodel_tex_anim_table.arr;
+        p = ((ScdOmodelAnimTable *)g_omodel_tex_anim_table)->arr;
         do {
             if (p->flags & 0x80) {
                 omodel_pre_anim_noop(i, p);
@@ -1484,15 +1482,13 @@ void scd_post_init_noop(void) {
 }
 
 void scd_spawn_item_glint_fx(void) {
-    extern ScdGlintGameState g_game_state;
-    extern ScdGlintOmodel g_omodel_array[];
 
     SVECTOR sv;
-    u32 count = g_game_state.room_hdr->count;
+    u32 count = ((ScdGlintGameState *)g_game_state)->room_hdr->count;
     u32 i = 0;
 
     while (i < count) {
-        ScdGlintOmodel *cur = &g_omodel_array[i++];
+        ScdGlintOmodel *cur = &((ScdGlintOmodel *)g_omodel_array)[i++];
         if (cur->be_flg & 1) {
             u32 v = cur->item_glint_flags;
             if (v & 0x80) {
@@ -1510,25 +1506,22 @@ void scd_spawn_item_glint_fx(void) {
 }
 
 void scd_check_room_fade_trigger(void) {
-    extern ScdFadeTrigGameState g_game_state;
 
-    if (g_game_state.event_flags & 0x80000) {
+    if (((ScdFadeTrigGameState *)g_game_state)->event_flags & 0x80000) {
         fade_start_channel(0x102, -0x8000, 2, 7);
         fade_set_channel_rect(2, 0x1800, 0, 0);
     }
 }
 
 void scd_run_room_init_scripts(void) {
-    extern ScdInitRunGameState g_game_state;
-    extern ScdInitRunVmWork g_scd_vm_work;
 
     scd_advance_prng();
     scd_reset_frame_triggers();
     scd_reset_room_vm_state();
-    g_scd_vm_work.sub_mode = 0;
-    g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->init_script_ptr;
+    ((ScdInitRunVmWork *)g_scd_vm_work)->sub_mode = 0;
+    ((ScdInitRunVmWork *)g_scd_vm_work)->script_base_ptr = ((ScdInitRunGameState *)g_game_state)->room_hdr->init_script_ptr;
     scd_spawn_event_thread(0, 0);
-    g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->main_script_ptr;
+    ((ScdInitRunVmWork *)g_scd_vm_work)->script_base_ptr = ((ScdInitRunGameState *)g_game_state)->room_hdr->main_script_ptr;
     scd_spawn_event_thread(1, 0);
     scd_execute_all_threads();
     scd_resolve_enemy_se_pair();
@@ -1538,27 +1531,23 @@ void scd_run_room_init_scripts(void) {
 }
 
 void scd_run_room_main_scripts(void) {
-    extern ScdMainRunGameState g_game_state;
-    extern ScdMainRunVmWork g_scd_vm_work;
 
     scd_check_room_fade_trigger();
-    if (!(g_game_state.scenario_flags & 0x02000000)) {
+    if (!(((ScdMainRunGameState *)g_game_state)->scenario_flags & 0x02000000)) {
         scd_advance_prng();
-        g_scd_vm_work.sub_mode = 0;
-        g_scd_vm_work.script_base_ptr = g_game_state.room_hdr->main_script_ptr;
+        ((ScdMainRunVmWork *)g_scd_vm_work)->sub_mode = 0;
+        ((ScdMainRunVmWork *)g_scd_vm_work)->script_base_ptr = ((ScdMainRunGameState *)g_game_state)->room_hdr->main_script_ptr;
         scd_spawn_event_thread(0, 1);
         scd_execute_all_threads();
     }
 }
 
 void scd_execute_all_threads(void) {
-    extern s32 (*k_scd_opcode_handler_table[])(ScdExecThread *);
-    extern ScdExecThread g_scd_vm_work[10];
 
     u32 i;
 
     for (i = 0; i < 10U; i++) {
-        ScdExecThread *p = &g_scd_vm_work[i];
+        ScdExecThread *p = &((ScdExecThread *)g_scd_vm_work)[i];
         if (p->active == 0) {
             continue;
         }
@@ -1630,9 +1619,8 @@ s32 scd_op_evt_exec(void *arg0) {
 }
 
 s32 scd_op_evt_kill(void *arg0) {
-    extern ScdEvtKillThread g_scd_vm_work[];
 
-    g_scd_vm_work[(*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)))].active = 0;
+    ((ScdEvtKillThread *)g_scd_vm_work)[(*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)))].active = 0;
     (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
     return 1;
 }
@@ -1716,9 +1704,8 @@ s32 scd_op_wsleep(void *arg0) {
 }
 
 s32 scd_op_wsleeping(ScdWsleepThread *arg0) {
-    extern ScdEventFlagGameState g_game_state;
 
-    if (g_game_state.event_flags & 0x20) {
+    if (((ScdEventFlagGameState *)g_game_state)->event_flags & 0x20) {
         return 2;
     }
     if (g_msg_work.msg_flags & 0x80) {
@@ -1754,7 +1741,6 @@ s32 scd_op_for(ScdForThread *arg0) {
 }
 
 s32 scd_op_for2(ScdFor2Thread *arg0) {
-    extern s16 g_scd_work_vars[];
 
     ScriptOp *op = arg0->pc;
     s32 idx = arg0->gosub_depth;
@@ -1854,7 +1840,6 @@ s32 scd_op_edwhile(ScdEdwhileThread *arg0) {
 }
 
 s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2) {
-    extern s32 (*k_scd_opcode_handler_table[])(ScdCondThread *);
 
     u8 *end = arg1 + arg2;
     s32 res = k_scd_opcode_handler_table[*arg1](arg0);
@@ -1877,7 +1862,6 @@ s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2) {
 }
 
 s32 scd_op_switch(ScdSwitchThread *arg0) {
-    extern s16 g_scd_work_vars[];
 
     s32 idx;
     u8 *p;
@@ -1952,7 +1936,6 @@ s32 scd_op_goto(ScdGotoThread *arg0) {
 }
 
 s32 scd_op_gosub(ScdGosubThread *arg0) {
-    extern u8 *g_scd_event_script_base_ptr[1];
 
     u8 *p;
     s32 idx;
@@ -2000,7 +1983,6 @@ s32 scd_op_break(ScdBreakThread *arg0) {
 }
 
 s32 scd_op_work_copy(ScdWorkCopyThread *arg0) {
-    extern ScdWorkVarWord g_scd_work_vars[];
 
     u8 *p = arg0->pc;
     u32 idx = p[1];
@@ -2010,9 +1992,9 @@ s32 scd_op_work_copy(ScdWorkCopyThread *arg0) {
     p += 4;
     arg0->pc = p;
     if (is16) {
-        *(u16 *)(p + off) = g_scd_work_vars[idx].h;
+        *(u16 *)(p + off) = ((ScdWorkVarWord *)g_scd_work_vars)[idx].h;
     } else {
-        *(p + off) = g_scd_work_vars[idx].b[1];
+        *(p + off) = ((ScdWorkVarWord *)g_scd_work_vars)[idx].b[1];
     }
     return 1;
 }
@@ -2058,7 +2040,6 @@ s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
 }
 
 s32 scd_op_cmp(ScdWork *arg0) {
-    extern s16 g_scd_work_vars[];
 
     u8 *p = arg0->pc;
     u32 t = *(u16 *)(p + 2);
@@ -2081,7 +2062,6 @@ s32 scd_op_cmp(ScdWork *arg0) {
 }
 
 s32 scd_op_save(void *arg0) {
-    extern s16 g_scd_work_vars[];
 
     u8 *temp_v0;
     u32 idx;
@@ -2096,31 +2076,28 @@ s32 scd_op_save(void *arg0) {
 }
 
 s32 scd_op_copy(ScdCopyThread *arg0) {
-    extern u16 g_scd_work_vars[];
 
     u8 *p = arg0->pc;
     s32 dst = p[1];
     s32 src = p[2];
 
     arg0->pc = p + 3;
-    g_scd_work_vars[dst] = g_scd_work_vars[src];
+    ((u16 *)g_scd_work_vars)[dst] = ((u16 *)g_scd_work_vars)[src];
     return 1;
 }
 
 s32 scd_op_calc(ScdCalcThread *arg0) {
-    extern u16 g_scd_work_vars[];
 
     ScdCalcCmd *cmd = arg0->pc;
     s32 a = cmd->alu_op;
     s32 b = cmd->dst_var;
     s32 c = cmd->imm;
     arg0->pc = cmd + 1;
-    scd_apply_alu_op(a, &g_scd_work_vars[b], c);
+    scd_apply_alu_op(a, &((u16 *)g_scd_work_vars)[b], c);
     return 1;
 }
 
 s32 scd_op_calc2(ScdCalc2Thread *arg0) {
-    extern s16 g_scd_work_vars[];
 
     ScdCalc2Cmd *cmd = arg0->pc;
     s32 val = g_scd_work_vars[cmd->src_var];
@@ -2132,7 +2109,6 @@ s32 scd_op_calc2(ScdCalc2Thread *arg0) {
 }
 
 void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2) {
-    extern u16 camutil_bswap16(s16);
 
     u16 val;
 
@@ -2227,20 +2203,18 @@ s32 scd_op_rnd(void *arg0) {
 }
 
 s32 scd_op_cut_chg(ScdCutChgThread *arg0) {
-    extern ScdCutChgGameState g_game_state;
 
-    g_game_state.event_flags |= 0x100;
+    ((ScdCutChgGameState *)g_game_state)->event_flags |= 0x100;
     scd_set_active_cut(arg0->pc[1] & 0x7F);
-    g_game_state.event_flags |= 0x100000;
+    ((ScdCutChgGameState *)g_game_state)->event_flags |= 0x100000;
     arg0->pc += 2;
     return 1;
 }
 
 s32 scd_op_cut_old(ScdCutOldThread *arg0) {
-    extern ScdCutOldGameState g_game_state;
 
     scd_set_active_cut(g_scd_prev_camera_cut);
-    g_game_state.event_flags = (g_game_state.event_flags | 0x100000) & ~0x100;
+    ((ScdCutOldGameState *)g_game_state)->event_flags = (((ScdCutOldGameState *)g_game_state)->event_flags | 0x100000) & ~0x100;
     arg0->pc++;
     if (((u32)arg0 << 1) & 1U) {
         arg0->pc = (u8 *)arg0;
@@ -2249,34 +2223,31 @@ s32 scd_op_cut_old(ScdCutOldThread *arg0) {
 }
 
 void scd_set_active_cut(s32 arg0) {
-    extern ScdActiveCutGameState g_game_state;
 
-    u32 prev = g_game_state.cur_cut.b[1];
-    g_game_state.cur_cut.s = arg0;
+    u32 prev = ((ScdActiveCutGameState *)g_game_state)->cur_cut.b[1];
+    ((ScdActiveCutGameState *)g_game_state)->cur_cut.s = arg0;
     g_cam_cut_pending_flag = 1;
     g_scd_prev_camera_cut = prev;
-    if (!(g_game_state.game_flags & 0x02000000)) {
+    if (!(((ScdActiveCutGameState *)g_game_state)->game_flags & 0x02000000)) {
         camutil_switch_camera_cut(arg0);
     }
 }
 
 s32 scd_op_cut_auto(ScdCutAutoThread *arg0) {
-    extern ScdEventFlagGameState g_game_state;
 
     if (arg0->pc[1] == 1) {
-        g_game_state.event_flags &= ~0x100;
+        ((ScdEventFlagGameState *)g_game_state)->event_flags &= ~0x100;
     } else {
-        g_game_state.event_flags |= 0x100;
+        ((ScdEventFlagGameState *)g_game_state)->event_flags |= 0x100;
     }
     arg0->pc += 2;
     return 1;
 }
 
 s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
-    extern ScdCutReplaceGameState g_game_state;
 
     u8 *cmd = arg0->pc;
-    ScdCamSwitchEntry *p = g_game_state.room_hdr->cam_switches;
+    ScdCamSwitchEntry *p = ((ScdCutReplaceGameState *)g_game_state)->room_hdr->cam_switches;
     s32 a2 = cmd[1];
     s32 a1 = cmd[2];
 
@@ -2293,7 +2264,7 @@ s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
         }
         p++;
     }
-    if (!(g_game_state.game_flags & 0x02000000) && g_game_state.cur_cut_info->cur_cut_id == a2) {
+    if (!(((ScdCutReplaceGameState *)g_game_state)->game_flags & 0x02000000) && ((ScdCutReplaceGameState *)g_game_state)->cur_cut_info->cur_cut_id == a2) {
         camutil_switch_camera_cut(a1);
     }
     arg0->pc += 3;
@@ -2301,9 +2272,8 @@ s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
 }
 
 s32 scd_op_cut_be_set(ScdCutBeThread *arg0) {
-    extern ScdCutBeGameState g_game_state;
 
-    ScdCamBeEntry *p = g_game_state.room_hdr->cam_switches;
+    ScdCamBeEntry *p = ((ScdCutBeGameState *)g_game_state)->room_hdr->cam_switches;
     s32 id = arg0->pc[1];
 
     while (p->cut_id != id) {
@@ -2317,7 +2287,6 @@ s32 scd_op_cut_be_set(ScdCutBeThread *arg0) {
 }
 
 s32 scd_op_message_on(ScdMessageThread *arg0) {
-    extern ScdMessageGameState g_game_state;
 
     u8 *p = arg0->pc;
     s32 a2 = p[2];
@@ -2326,65 +2295,60 @@ s32 scd_op_message_on(ScdMessageThread *arg0) {
 
     arg0->pc = p + 6;
     msg_open_dialogue(0, a1, a2, s0);
-    g_game_state.scenario_flags |= s0;
+    ((ScdMessageGameState *)g_game_state)->scenario_flags |= s0;
     return 1;
 }
 
 s32 scd_op_aot_set(ScdAotSetThread *arg0) {
-    extern ScdAotSetGameState g_game_state;
 
     u8 idx = arg0->pc[1];
-    if (g_game_state.aot_ptrs[idx] == NULL) {
-        g_game_state.aot_count += 1;
+    if (((ScdAotSetGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
+        ((ScdAotSetGameState *)g_game_state)->aot_count += 1;
     }
-    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    ((ScdAotSetGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
     arg0->pc += 0x14;
     return 1;
 }
 
 s32 scd_op_aot_set_4p(ScdAotSet4pThread *arg0) {
-    extern ScdAotSet4pGameState g_game_state;
 
     u8 idx = arg0->pc[1];
-    if (g_game_state.aot_ptrs[idx] == NULL) {
-        g_game_state.aot_count += 1;
+    if (((ScdAotSet4pGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
+        ((ScdAotSet4pGameState *)g_game_state)->aot_count += 1;
     }
-    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    ((ScdAotSet4pGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
     arg0->pc[3] |= 0x80;
     arg0->pc += 0x1C;
     return 1;
 }
 
 s32 scd_op_door_aot_set(ScdDoorAotThread *arg0) {
-    extern ScdDoorAotGameState g_game_state;
 
     u32 idx = arg0->pc[1];
-    if (g_game_state.aot_ptrs[idx] == NULL) {
-        g_game_state.aot_count++;
+    if (((ScdDoorAotGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
+        ((ScdDoorAotGameState *)g_game_state)->aot_count++;
     }
-    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    ((ScdDoorAotGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
     arg0->pc += 0x20;
     return 1;
 }
 
 s32 scd_op_door_aot_set_4p(ScdDoorAot4pThread *arg0) {
-    extern ScdDoorAot4pGameState g_game_state;
 
     u32 idx = arg0->pc[1];
-    if (g_game_state.aot_ptrs[idx] == NULL) {
-        g_game_state.aot_count++;
+    if (((ScdDoorAot4pGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
+        ((ScdDoorAot4pGameState *)g_game_state)->aot_count++;
     }
-    g_game_state.aot_ptrs[idx] = arg0->pc + 2;
+    ((ScdDoorAot4pGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
     arg0->pc[3] |= 0x80;
     arg0->pc += 0x28;
     return 1;
 }
 
 s32 scd_op_item_aot_set(ScriptObj *arg0) {
-    extern ScdItemAotGameState g_game_state;
 
     s32 pad[2];
-    ScdItemAotGameState *g = &g_game_state;
+    ScdItemAotGameState *g = ((ScdItemAotGameState *)g_game_state);
     ScdItemAotCmd *cmd = arg0->pc;
     u32 item_flag_bit = cmd->item_flag_bit;
     u32 omodel_id = cmd->omodel_id;
@@ -2421,9 +2385,8 @@ s32 scd_op_item_aot_set(ScriptObj *arg0) {
 }
 
 s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
-    extern ScdItemAot4pGameState g_game_state;
 
-    ScdItemAot4pGameState *g = &g_game_state;
+    ScdItemAot4pGameState *g = ((ScdItemAot4pGameState *)g_game_state);
     ScdItemAot4pCmd *p;
     u32 id;
     u32 idx;
@@ -2460,11 +2423,10 @@ s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
 }
 
 s32 scd_op_aot_reset(ScdAotResetThread *arg0) {
-    extern ScdAotResetGameState g_game_state;
 
     ScdAotResetCmd *p = arg0->pc;
     s32 x = p->aot_idx;
-    ScdAotResetEntry *obj = g_game_state.aot_ptrs[x];
+    ScdAotResetEntry *obj = ((ScdAotResetGameState *)g_game_state)->aot_ptrs[x];
     if (obj != NULL) {
         u8 flag;
         s32 y, z;
@@ -2490,9 +2452,8 @@ s32 scd_op_aot_reset(ScdAotResetThread *arg0) {
 }
 
 s32 scd_op_aot_on(ScdAotOnThread *arg0) {
-    extern ScdAotOnGameState g_game_state;
 
-    u8 *p = g_game_state.aot_ptrs[arg0->pc[1]];
+    u8 *p = ((ScdAotOnGameState *)g_game_state)->aot_ptrs[arg0->pc[1]];
     u8 *a0;
 
     g_aot_cur_entry_ptr = p;
@@ -2507,17 +2468,11 @@ s32 scd_op_aot_on(ScdAotOnThread *arg0) {
 }
 
 s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
-    extern ScdOmodelTexAnimTable g_omodel_tex_anim_table;
 
-    extern void omodel_init_slot(s32, void *);
 
-    extern void gte_rot_matrix_yxz(void *, void *);
-    extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern ScdOmodelSetGameState g_game_state;
-    extern s32 k_gte_identity_mtx;
 
     ScriptCmd26 *cmd = arg0->pc;
-    ScdOmodelSetGameState *g = &g_game_state;
+    ScdOmodelSetGameState *g = ((ScdOmodelSetGameState *)g_game_state);
     s32 t0, t1, t2;
     s32 id;
     Omodel368 *om;
@@ -2540,8 +2495,8 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
     } else {
         om->be_flg = (s16)(cmd->be_flag_bits | 1);
     }
-    if (g_game_state.omodel_end < om + 1) {
-        g_game_state.omodel_end = om + 1;
+    if (((ScdOmodelSetGameState *)g_game_state)->omodel_end < om + 1) {
+        ((ScdOmodelSetGameState *)g_game_state)->omodel_end = om + 1;
     }
     {
         s32 pz = cmd->pos_z;
@@ -2577,7 +2532,7 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
     om->col_size_z = t2;
     switch ((u32)(parent_flag & 0xC0)) {
     case SCD_PARENT_WORLD:
-        om->parent_mtx = &k_gte_identity_mtx;
+        om->parent_mtx = (void *)&k_gte_identity_mtx;
         break;
     case SCD_PARENT_PLAYER:
         om->parent_mtx = g->player_local_mtx;
@@ -2601,14 +2556,14 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
     t1 = cmd->anim_param_a;
     t2 = cmd->anim_param_b;
     if (t0 & 0xC0) {
-        ScdOmodelTexAnimEntry *e = &g_omodel_tex_anim_table.entries[g_omodel_tex_anim_table.count];
+        ScdOmodelTexAnimEntry *e = &((ScdOmodelTexAnimTable *)g_omodel_tex_anim_table)->entries[((ScdOmodelTexAnimTable *)g_omodel_tex_anim_table)->count];
         e->anim_flags = t0;
         e->anim_param_a = t1;
         e->anim_param_b = t2;
         e->anim_step = 0;
         e->omodel = om;
         om->tex_anim_entry = e;
-        g_omodel_tex_anim_table.count++;
+        ((ScdOmodelTexAnimTable *)g_omodel_tex_anim_table)->count++;
     } else {
         om->tex_anim_entry = NULL;
     }
@@ -2618,12 +2573,10 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
 }
 
 s32 scd_op_super_set(ScdSuperSetThread *arg0) {
-    extern ScdSuperSetGameState g_game_state;
-    extern s32 k_gte_identity_mtx;
 
     ScdSuperSetCmd *t0 = arg0->pc;
     ScdSuperTarget *a3 = arg0->target_actor;
-    ScdSuperSetGameState *g = &g_game_state;
+    ScdSuperSetGameState *g = ((ScdSuperSetGameState *)g_game_state);
     u32 a1 = t0->parent_spec;
     u32 a2 = t0->part_spec;
     ScdSuperActor *act;
@@ -2631,7 +2584,7 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
 
     switch (a1 & 0xC0) {
     case SCD_PARENT_WORLD:
-        a3->parent_mtx = &k_gte_identity_mtx;
+        a3->parent_mtx = (void *)&k_gte_identity_mtx;
         break;
     case SCD_PARENT_PLAYER:
         if (a2 & 0x80) {
@@ -2670,11 +2623,6 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
 }
 
 s32 scd_op_super_on(ScdSuperOnThread *arg0) {
-    extern void gte_rot_matrix_yxz(ScdSuperVec *, MATRIX *);
-    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
-    extern ScdSuperOnGameState g_game_state;
-    extern ScdSuperOnActor g_omodel_array[];
-    extern MATRIX k_gte_identity_mtx;
 
     MATRIX m1;
     MATRIX m2;
@@ -2703,14 +2651,14 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
         break;
     case SCD_PARENT_ENEMY:
         if (a2 & 0x80) {
-            ent = g_game_state.arr[a1 - 0x80];
+            ent = ((ScdSuperOnGameState *)g_game_state)->arr[a1 - 0x80];
             mp = &ent->parts[a2 & 0x7F].world_mtx;
         } else {
-            mp = &g_game_state.arr[a1 - 0x80]->local_mtx;
+            mp = &((ScdSuperOnGameState *)g_game_state)->arr[a1 - 0x80]->local_mtx;
         }
         break;
     case SCD_PARENT_OMODEL:
-        mp = &g_omodel_array[a1 - 0xC0].world_mtx;
+        mp = &((ScdSuperOnActor *)g_omodel_array)[a1 - 0xC0].world_mtx;
         break;
     }
     svp = &sv;
@@ -2747,7 +2695,6 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
 }
 
 s32 scd_op_super_reset(void *arg0) {
-    extern s32 k_gte_identity_mtx;
 
     ScdSuperResetCmd *cmd;
     ScdActorWork *actor;
@@ -2755,7 +2702,7 @@ s32 scd_op_super_reset(void *arg0) {
 
     actor = (*(ScdActorWork **)((s8 *)(arg0) + (0x154)));
     cmd = (*(ScdSuperResetCmd **)((s8 *)(arg0) + (0x1C)));
-    actor->super_mtx = &k_gte_identity_mtx;
+    actor->super_mtx = (void *)&k_gte_identity_mtx;
     actor->pos_x = actor->old_pos_x;
     actor->pos_y = actor->old_pos_y;
     actor->pos_z = actor->old_pos_z;
@@ -2770,8 +2717,6 @@ s32 scd_op_super_reset(void *arg0) {
 }
 
 s32 scd_op_work_set(ScdWorkSetThread *arg0) {
-    extern ScdWorkSetGameState g_game_state;
-    extern ScdWorkSetOmodel g_omodel_array[];
 
     s32 *z = arg0->speed_regs;
     u8 *p;
@@ -2792,16 +2737,16 @@ s32 scd_op_work_set(ScdWorkSetThread *arg0) {
 
     switch (cmd) {
     case SCD_WORK_PLAYER:
-        arg0->target_actor = g_game_state.enemy_ptrs[0];
+        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[0];
         break;
     case SCD_WORK_PARTNER:
-        arg0->target_actor = g_game_state.enemy_ptrs[1];
+        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[1];
         break;
     case SCD_WORK_ENEMY:
-        arg0->target_actor = g_game_state.enemy_ptrs[id + 2];
+        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[id + 2];
         break;
     case SCD_WORK_OMODEL:
-        arg0->target_actor = &g_omodel_array[id];
+        arg0->target_actor = &((ScdWorkSetOmodel *)g_omodel_array)[id];
         break;
     case SCD_WORK_DOORTRANS:
         arg0->target_actor = g_doortrans_obj_ptrs[id];
@@ -2811,7 +2756,6 @@ s32 scd_op_work_set(ScdWorkSetThread *arg0) {
 }
 
 s32 scd_op_parts_set(s32 arg0) {
-    extern s32 camutil_bswap16();
 
     s8 temp_a1;
     u16 temp_a0_2;
@@ -2928,7 +2872,6 @@ s32 scd_op_member_set(void *arg0) {
 }
 
 s32 scd_op_member_set2(void *arg0) {
-    extern s16 g_scd_work_vars[];
 
     u8 *temp_a1 = *(u8 **)((s8 *)arg0 + 0x1C);
     scd_write_actor_member(*(s32 *)((s8 *)arg0 + 0x154), temp_a1[1], g_scd_work_vars[temp_a1[2]]);
@@ -3076,7 +3019,6 @@ void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 scd_op_member_copy(void *arg0) {
-    extern s16 g_scd_work_vars[];
 
     s8 *temp_v0;
     s32 idx;
@@ -3222,7 +3164,6 @@ s32 scd_op_member_calc(ScdMemberCalcThread *arg0) {
 }
 
 s32 scd_op_member_calc2(ScdMemberCalc2Thread *arg0) {
-    extern s16 g_scd_work_vars[];
 
     s32 tmp = scd_get_actor_member_ptr(arg0->target_actor, arg0->pc[2]);
     scd_apply_alu_op(arg0->pc[1], tmp, g_scd_work_vars[arg0->pc[3]]);
@@ -3362,8 +3303,6 @@ s32 scd_op_dir_ck(void *arg0) {
         (out) = v; \
     }
 void scd_randomize_room_items(void) {
-    extern ScdRandItemGameState g_game_state;
-    extern void omodel_init_slot(u32, u8 *, u8 *, u8 *);
 
     s32 saved_rng;
     s32 idx;
@@ -3372,24 +3311,24 @@ void scd_randomize_room_items(void) {
     u32 total;
     u32 char_idx;
 
-    if (g_game_state.stage_room.s == 0 || g_game_state.stage_room.w == 0x10000) {
+    if (((ScdRandItemGameState *)g_game_state)->stage_room.s == 0 || ((ScdRandItemGameState *)g_game_state)->stage_room.w == 0x10000) {
         return;
     }
-    if (g_game_state.player_char_id == 14 || g_game_state.player_char_id == 15) {
-        g_scd_rand_last_char_id = g_game_state.player_char_id;
+    if (((ScdRandItemGameState *)g_game_state)->player_char_id == 14 || ((ScdRandItemGameState *)g_game_state)->player_char_id == 15) {
+        g_scd_rand_last_char_id = ((ScdRandItemGameState *)g_game_state)->player_char_id;
         return;
     }
     if (g_scd_rand_last_char_id == 14 || g_scd_rand_last_char_id == 15) {
-        g_scd_rand_last_char_id = g_game_state.player_char_id;
+        g_scd_rand_last_char_id = ((ScdRandItemGameState *)g_game_state)->player_char_id;
         return;
     }
 
     idx = 0;
     count = 0;
     saved_rng = g_lcg_rng_seed;
-    total = g_game_state.aot_count;
-    char_idx = g_game_state.event_flags >> 31;
-    g_scd_rand_last_char_id = g_game_state.player_char_id;
+    total = ((ScdRandItemGameState *)g_game_state)->aot_count;
+    char_idx = ((ScdRandItemGameState *)g_game_state)->event_flags >> 31;
+    g_scd_rand_last_char_id = ((ScdRandItemGameState *)g_game_state)->player_char_id;
 
     while (1) {
         ItemObj *item;
@@ -3398,7 +3337,7 @@ void scd_randomize_room_items(void) {
         if (count >= total) {
             break;
         }
-        item = g_game_state.aot_ptrs[idx++];
+        item = ((ScdRandItemGameState *)g_game_state)->aot_ptrs[idx++];
 
         if (item == NULL) {
             continue;
@@ -3408,7 +3347,7 @@ void scd_randomize_room_items(void) {
             continue;
         }
 
-        g_lcg_rng_seed = k_scd_rand_seed_table[g_game_state.rand_seed_flags >> 4] * item->item_flag_bit * 0x41C64E6D + 0x3039;
+        g_lcg_rng_seed = k_scd_rand_seed_table[((ScdRandItemGameState *)g_game_state)->rand_seed_flags >> 4] * item->item_flag_bit * 0x41C64E6D + 0x3039;
 
         switch (item->item_id) {
         case SCD_ITEM_BOWGUN_BOLTS:
@@ -3457,7 +3396,7 @@ void scd_randomize_room_items(void) {
             u32 slot = item->omodel_id;
             item->item_id = entry[0];
             if (slot < 0x20U) {
-                s32 has_obj = g_game_state.omodel_flags[slot].be_flg;
+                s32 has_obj = ((ScdRandItemGameState *)g_game_state)->omodel_flags[slot].be_flg;
                 u8 *base = g_rdt_rand_item_omd_buf;
                 if (base != NULL && has_obj != 0) {
                     omodel_init_slot(slot, base + entry[1] * 0xB0 + 8, base, entry);

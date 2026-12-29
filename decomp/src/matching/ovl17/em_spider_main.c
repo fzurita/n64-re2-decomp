@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl17/ovl17_mod_01 (5 TUs, profile=gcc281_o2_asn64) */
+/* ovl17/em_spider_main.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum SpiderSpawnPlacement {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_244 (40 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/status_ui_draw.c (40 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum StatItemPickupStep {
@@ -988,27 +988,40 @@ typedef union {
 } StatItemboxPulseVal;
 
 extern StatItemboxPulseVal g_itembox_cursor_pulse_val;
+extern u8 *g_arena_asset_work_buf;
+extern u8 g_game_state[];
+extern u8 g_game_state_hi[];
+extern u8 g_game_state_save_hi[];
+extern u8 g_stat_work[];
+extern StatFileMetaEntry g_stat_file_meta_tbl[];
+extern StatFileMetaEntry k_stat_ex_file_meta_tbl[];
+extern u8 g_stat_item_attr_tbl[];
+extern s16 g_statdraw_examine_photo_w;
+extern s16 g_statdraw_examine_photo_h;
+extern u8 *g_statdraw_file_line_ptrs[15];
+extern u8 *g_statdraw_pickup_icon_buf;
+
+extern void *prim_draw_line_f2(void *, void *);
+extern void *prim_draw_sprt(void *, void *, s32, s32);
+extern u8 *prim_load_rom_tex(void *, void *, u32, s32);
+extern void prim_reset_rdp_cache(void);
+extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
+extern void prim_set_rgb0_sprt(void *, s32, s32, s32);
+extern void prim_set_semi_trans_ft4(void *, s32);
+extern void prim_set_sprt_wh(void *, u16, u16);
+extern void prim_set_uv0(void *, u16, u16);
+extern void prim_set_xy0(void *, u16, u16);
+extern u16 rom_archive_load_entry(u16, u8 *, s32, void *);
 
 void statdraw_render_itembox_panel(void) {
-    extern void prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, StatItemboxSprtPrim *, s32, s32);
-    extern s32 prim_draw_line_f2(s32, u8 *);
-    extern void prim_set_rgb0_ft4(StatItemboxSprtPrim *, s32, s32, s32);
-    extern void prim_set_rgb0_sprt(u8 *, s32, s32, s32);
-    extern void prim_set_uv0(StatItemboxSprtPrim *, s32, s32);
-    extern void prim_set_xy0(StatItemboxSprtPrim *, u16, u16);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatItemboxGameState g_game_state;
-    extern StatItemboxOtHi g_game_state_hi;
-    extern StatItemboxWork g_stat_work;
 
     StatItemboxTilePrim *tile = (StatItemboxTilePrim *)(g_arena_asset_work_buf + 0x3B8F0);
     u8 *line = g_arena_asset_work_buf + 0x3B910;
     u8 *poly = g_arena_asset_work_buf + 0x3B800;
     u8 *poly_start = poly;
     StatItemboxSprtPrim *spr = (StatItemboxSprtPrim *)(g_arena_asset_work_buf + 0x3B970);
-    StatItemboxWork *m = &g_stat_work;
-    StatItemboxGameState *g = &g_game_state;
+    StatItemboxWork *m = (StatItemboxWork *)g_stat_work;
+    StatItemboxGameState *g = (StatItemboxGameState *)g_game_state;
     s32 bx = m->panel_x;
     s32 by = m->panel_y;
     s32 i;
@@ -1162,32 +1175,28 @@ void statdraw_render_itembox_panel(void) {
     prim_reset_rdp_cache();
     do {
         poly -= 0x28;
-        g_game_state_hi.ot_fg = prim_draw_poly_ft4_quad(g_game_state_hi.ot_fg, poly, 0);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_fg = prim_draw_poly_ft4_quad(((StatItemboxOtHi *)g_game_state_hi)->ot_fg, poly, 0);
     } while (poly > poly_start);
     do {
         spr--;
         prim_reset_rdp_cache();
-        g_game_state_hi.ot_bg = prim_draw_sprt(g_game_state_hi.ot_bg, spr, 0, 0);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_bg = prim_draw_sprt(((StatItemboxOtHi *)g_game_state_hi)->ot_bg, spr, 0, 0);
     } while ((u8 *)spr > g_arena_asset_work_buf + 0x3B970);
     do {
         line -= 0x10;
-        g_game_state_hi.ot_fg = prim_draw_line_f2(g_game_state_hi.ot_fg, line);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_fg = prim_draw_line_f2(((StatItemboxOtHi *)g_game_state_hi)->ot_fg, line);
     } while (line > g_arena_asset_work_buf + 0x3B910);
     prim_reset_rdp_cache();
     do {
         tile--;
         tile->prim_code = 0x60;
-        g_game_state_hi.ot_bg = prim_draw_tile(g_game_state_hi.ot_bg, tile);
+        ((StatItemboxOtHi *)g_game_state_hi)->ot_bg = prim_draw_tile(((StatItemboxOtHi *)g_game_state_hi)->ot_bg, tile);
     } while ((u8 *)tile > g_arena_asset_work_buf + 0x3B8F0);
 }
 
 void statdraw_load_file_page_text(void) {
-    extern u16 rom_archive_load_entry(u16, u8 *, s32, void *);
-    extern StatFileLoadGameState g_game_state;
-    extern StatFileLoadWork g_stat_work;
-    extern u8 *g_statdraw_file_line_ptrs[15];
 
-    StatFileLoadWork *bf = &g_stat_work;
+    StatFileLoadWork *bf = (StatFileLoadWork *)g_stat_work;
     s32 i;
     u8 idx;
     u16 *entry;
@@ -1198,16 +1207,16 @@ void statdraw_load_file_page_text(void) {
         g_statdraw_file_line_ptrs[i] = NULL;
     }
     if (g_stat_file_is_ex_mode == 0) {
-        idx = g_game_state.file_log[bf->file_row * 8 + bf->file_col];
+        idx = ((StatFileLoadGameState *)g_game_state)->file_log[bf->file_row * 8 + bf->file_col];
         entry = k_statdraw_file_page_rom_ids[idx];
     } else {
         s8 x = (u8)bf->file_col;
         u8 q = x / 2;
         u8 r = x % 2;
         if (r == 0) {
-            idx = g_game_state.ex_file_nibbles[q] >> 4;
+            idx = ((StatFileLoadGameState *)g_game_state)->ex_file_nibbles[q] >> 4;
         } else {
-            idx = g_game_state.ex_file_nibbles[q] & 0xF;
+            idx = ((StatFileLoadGameState *)g_game_state)->ex_file_nibbles[q] & 0xF;
         }
         entry = k_statdraw_ex_file_page_rom_ids[idx];
     }
@@ -1234,25 +1243,19 @@ void statdraw_load_file_page_text(void) {
 }
 
 void statdraw_open_pickup_viewer(void) {
-    extern void rom_archive_load_entry(u32, u8 *, s32, void *);
-    extern u8 *prim_load_rom_tex(u8 *, void *, u32, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatPickupOpenGameState g_game_state;
-    extern StatPickupOpenWork g_stat_work;
-    extern u8 *g_statdraw_pickup_icon_buf;
 
-    StatPickupOpenWork *m = &g_stat_work;
+    StatPickupOpenWork *m = (StatPickupOpenWork *)g_stat_work;
 
-    if (g_game_state.pickup_item_id < 104) {
+    if (((StatPickupOpenGameState *)g_game_state)->pickup_item_id < 104) {
         u8 *ptr;
         m->routine_0 = 1;
         m->routine_1 = 2;
         m->pickup_is_file = 0;
-        ptr = prim_load_rom_tex(g_arena_asset_work_buf + 0x44800, &g_stat_examine_photo_tex, k_stat_item_examine_tex_ids[g_game_state.pickup_item_id], 1);
+        ptr = prim_load_rom_tex(g_arena_asset_work_buf + 0x44800, &g_stat_examine_photo_tex, k_stat_item_examine_tex_ids[((StatPickupOpenGameState *)g_game_state)->pickup_item_id], 1);
         g_statdraw_pickup_icon_buf = ptr;
-        rom_archive_load_entry(k_stat_item_icon_rom_ids[g_game_state.pickup_item_id], ptr, 0, &k_tag_status_itp);
-        if (g_game_state.pickup_item_id >= 14 && g_game_state.pickup_item_id <= 19) {
-            rom_archive_load_entry(k_stat_item_icon_rom_ids[g_game_state.pickup_item_id + 86], g_statdraw_pickup_icon_buf + 0x4B0, 0, &k_tag_status_itp);
+        rom_archive_load_entry(k_stat_item_icon_rom_ids[((StatPickupOpenGameState *)g_game_state)->pickup_item_id], ptr, 0, &k_tag_status_itp);
+        if (((StatPickupOpenGameState *)g_game_state)->pickup_item_id >= 14 && ((StatPickupOpenGameState *)g_game_state)->pickup_item_id <= 19) {
+            rom_archive_load_entry(k_stat_item_icon_rom_ids[((StatPickupOpenGameState *)g_game_state)->pickup_item_id + 86], g_statdraw_pickup_icon_buf + 0x4B0, 0, &k_tag_status_itp);
         }
         statdraw_init_examine_photo(1);
         statdraw_init_preview_frame(0);
@@ -1270,14 +1273,14 @@ void statdraw_open_pickup_viewer(void) {
             statdraw_render_examine_photo(1);
         } while (fade_is_channel_done(0) == 0);
     } else {
-        u32 v = statcore_add_collected_file(g_game_state.pickup_item_id - 104);
+        u32 v = statcore_add_collected_file(((StatPickupOpenGameState *)g_game_state)->pickup_item_id - 104);
         u8 *b;
         u8 *a;
         m->file_row = v >> 3;
         m->file_col = v & 7;
         m->file_page = 0;
         m->pickup_is_file = 1;
-        if ((u8)(g_game_state.pickup_item_id - 129) < 16) {
+        if ((u8)(((StatPickupOpenGameState *)g_game_state)->pickup_item_id - 129) < 16) {
             u8 one = 1 | (((u32)m << 1) & 1U);
             m->file_row = 3;
             m->file_col = v;
@@ -1308,10 +1311,9 @@ void statdraw_open_pickup_viewer(void) {
 }
 
 void statdraw_update_pickup_viewer(void) {
-    extern StatPickupUpdWork g_stat_work;
 
-    k_statdraw_pickup_viewer_handlers[g_stat_work.routine_1]();
-    if (g_stat_work.pickup_is_file == 0) {
+    k_statdraw_pickup_viewer_handlers[((StatPickupUpdWork *)g_stat_work)->routine_1]();
+    if (((StatPickupUpdWork *)g_stat_work)->pickup_is_file == 0) {
         statdraw_render_msg_box_frame();
         statdraw_render_inv_grid_frame();
         statdraw_render_equip_box();
@@ -1325,58 +1327,50 @@ void statdraw_update_pickup_viewer(void) {
 }
 
 void statdraw_check_pickup_space(void) {
-    extern StatPickupCheckGameState g_game_state;
-    extern StatPickupCheckWork g_stat_work;
-    extern StatPickupItemAttr g_stat_item_attr_tbl[];
 
     s32 free_cnt = statcore_find_or_count_empty(1);
     u32 i = 0;
-    StatPickupAotPayload *p = (g_game_state.cur_pickup_aot->sat_flags & 0x80) ? &g_game_state.cur_pickup_aot->quad_payload : &g_game_state.cur_pickup_aot->rect_payload;
+    StatPickupAotPayload *p = (((StatPickupCheckGameState *)g_game_state)->cur_pickup_aot->sat_flags & 0x80) ? &((StatPickupCheckGameState *)g_game_state)->cur_pickup_aot->quad_payload : &((StatPickupCheckGameState *)g_game_state)->cur_pickup_aot->rect_payload;
     s32 special = 0x4E;
 
-    if (g_game_state.status_flg >= 0) {
+    if (((StatPickupCheckGameState *)g_game_state)->status_flg >= 0) {
         special = 0x52;
     }
-    if (g_game_state.pickup_item_id == special) {
-        g_stat_work.routine_1 = 3;
-        g_stat_work.routine_2 = 0x13;
-        g_stat_work.stack_flag = 0;
+    if (((StatPickupCheckGameState *)g_game_state)->pickup_item_id == special) {
+        ((StatPickupCheckWork *)g_stat_work)->routine_1 = 3;
+        ((StatPickupCheckWork *)g_stat_work)->routine_2 = 0x13;
+        ((StatPickupCheckWork *)g_stat_work)->stack_flag = 0;
         return;
     }
-    if ((u32)(g_game_state.pickup_item_id - 20) < 12) {
+    if ((u32)(((StatPickupCheckGameState *)g_game_state)->pickup_item_id - 20) < 12) {
         do {
-            if (g_game_state.pickup_item_id == g_game_state.inv_slots[i].id) {
-                if ((g_stat_item_attr_tbl[g_game_state.inv_slots[i].id].max_qty - p->quantity) >= g_game_state.inv_slots[i].qty) {
-                    g_stat_work.stack_slot_idx = i;
-                    g_stat_work.stack_flag = 1;
+            if (((StatPickupCheckGameState *)g_game_state)->pickup_item_id == ((StatPickupCheckGameState *)g_game_state)->inv_slots[i].id) {
+                if ((((StatPickupItemAttr *)g_stat_item_attr_tbl)[((StatPickupCheckGameState *)g_game_state)->inv_slots[i].id].max_qty - p->quantity) >= ((StatPickupCheckGameState *)g_game_state)->inv_slots[i].qty) {
+                    ((StatPickupCheckWork *)g_stat_work)->stack_slot_idx = i;
+                    ((StatPickupCheckWork *)g_stat_work)->stack_flag = 1;
                     goto do_ok;
                 }
             }
             i++;
-        } while (i < g_game_state.max_inv_slots);
+        } while (i < ((StatPickupCheckGameState *)g_game_state)->max_inv_slots);
     }
     if (free_cnt > 0) {
-        if (free_cnt == 1 && statcore_is_two_slot_item(g_game_state.pickup_item_id) != 0) {
+        if (free_cnt == 1 && statcore_is_two_slot_item(((StatPickupCheckGameState *)g_game_state)->pickup_item_id) != 0) {
             msg_open_dialogue(0xAF0010, 0xE400, 4, 0);
         } else {
 do_ok:
             msg_open_dialogue(0xAF0010, 0xE400, 0, 0);
-            g_stat_work.routine_2 = 1;
+            ((StatPickupCheckWork *)g_stat_work)->routine_2 = 1;
         }
     } else {
         msg_open_dialogue(0xAF0010, 0xE400, 1, 0);
     }
-    g_stat_work.routine_1 = 3;
+    ((StatPickupCheckWork *)g_stat_work)->routine_1 = 3;
 }
 
 void statdraw_handle_item_pickup(void) {
-    extern StatItemHandleGameState g_game_state;
-    extern StatItemHandleWork g_stat_work;
-    extern s16 g_statdraw_examine_photo_w;
-    extern s16 g_statdraw_examine_photo_h;
-    extern s32 g_statdraw_pickup_icon_buf;
 
-    StatItemHandleWork *m = &g_stat_work;
+    StatItemHandleWork *m = (StatItemHandleWork *)g_stat_work;
     switch (m->routine_2) {
         case STAT_ITEM_PICKUP_WAIT_CLOSE:
             if (!(g_msg_work.msg_status & 0x80)) {
@@ -1393,13 +1387,13 @@ void statdraw_handle_item_pickup(void) {
                     } else {
                         idx = statcore_find_or_count_empty(0);
                     }
-                    if (g_game_state.status_flg >= 0) {
-                        if (g_game_state.pickup_item_id == 0x52) {
+                    if (((StatItemHandleGameState *)g_game_state)->status_flg >= 0) {
+                        if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == 0x52) {
                             sndmgr_queue_sfx_3d(0x04060000, 0);
                             idx = 0xA;
                         }
                     } else {
-                        if (g_game_state.pickup_item_id == 0x4E) {
+                        if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == 0x4E) {
                             sndmgr_queue_sfx_3d(0x04060000, 0);
                             idx = 0xA;
                         }
@@ -1438,7 +1432,7 @@ void statdraw_handle_item_pickup(void) {
             }
             break;
         case STAT_ITEM_PICKUP_COMMIT: {
-            StatItemEvtAot *p = g_game_state.cur_pickup_aot;
+            StatItemEvtAot *p = ((StatItemHandleGameState *)g_game_state)->cur_pickup_aot;
             StatItemEvtPayload *s;
             u8 idx;
             u32 flg;
@@ -1449,31 +1443,31 @@ void statdraw_handle_item_pickup(void) {
                 s = (StatItemEvtPayload *)&p->rect_payload_w0;
             }
             if (m->stack_flag != 0) {
-                g_game_state.inv[m->stack_slot_idx].qty += ((u8 *)&s->quantity)[1];
+                ((StatItemHandleGameState *)g_game_state)->inv[m->stack_slot_idx].qty += ((u8 *)&s->quantity)[1];
             } else {
-                if (g_game_state.status_flg >= 0) {
-                    if (g_game_state.pickup_item_id == 0x52) {
+                if (((StatItemHandleGameState *)g_game_state)->status_flg >= 0) {
+                    if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == 0x52) {
                         statcore_set_inv_slot(0xA, 0x52, 1, 0);
                     } else {
-                        statmenu_insert_item_and_icon(g_game_state.pickup_item_id, s->quantity, g_statdraw_pickup_icon_buf);
+                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, (s32)g_statdraw_pickup_icon_buf);
                     }
                 } else {
-                    if (g_game_state.pickup_item_id == 0x4E) {
+                    if (((StatItemHandleGameState *)g_game_state)->pickup_item_id == 0x4E) {
                         statcore_set_inv_slot(0xA, 0x4E, 1, 0);
                     } else {
-                        statmenu_insert_item_and_icon(g_game_state.pickup_item_id, s->quantity, g_statdraw_pickup_icon_buf);
+                        statmenu_insert_item_and_icon(((StatItemHandleGameState *)g_game_state)->pickup_item_id, s->quantity, (s32)g_statdraw_pickup_icon_buf);
                     }
                 }
             }
-            g_game_state.last_pickup_arg = s->item_arg;
-            if (g_game_state.stage_id >= 4) {
+            ((StatItemHandleGameState *)g_game_state)->last_pickup_arg = s->item_arg;
+            if (((StatItemHandleGameState *)g_game_state)->stage_id >= 4) {
                 bitflag_set(&g_item_picked_flags_b, s->flag_bit);
             } else {
                 bitflag_set(&g_item_picked_flags_a, s->flag_bit);
             }
             idx = s->omodel_idx;
             if (idx < 0x20U) {
-                g_game_state.omodel_array[idx].be_flg = 0;
+                ((StatItemHandleGameState *)g_game_state)->omodel_array[idx].be_flg = 0;
             }
             flg = s->pickup_flags;
             if (flg & 0x80) {
@@ -1509,7 +1503,7 @@ void statdraw_handle_item_pickup(void) {
             m->routine_1 = 0;
             break;
         case STAT_ITEM_PICKUP_SPECIAL_WAIT:
-            if (g_stat_work.stack_flag++ >= 0x33U) {
+            if (((StatItemHandleWork *)g_stat_work)->stack_flag++ >= 0x33U) {
                 m->routine_2++;
             }
             break;
@@ -1526,27 +1520,16 @@ void statdraw_handle_item_pickup(void) {
 }
 
 void statdraw_render_file_page(void) {
-    extern s32 prim_draw_sprt(s32, StatFileBgSprtPrim *, s32, s32);
-    extern void prim_set_rgb0_ft4(StatFileBgSprtPrim *, s32, s32, s32);
-    extern void prim_set_uv0(StatFileBgSprtPrim *, s32, s32);
-    extern void prim_set_xy0(StatFileBgSprtPrim *, s32, s32);
-    extern void prim_set_sprt_wh(StatFileBgSprtPrim *, s32, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatFileRenderGameState g_game_state;
-    extern StatFileRenderWork g_stat_work;
-    extern StatFileMetaEntry g_stat_file_meta_tbl[];
-    extern StatFileMetaEntry k_stat_ex_file_meta_tbl[];
-    extern u8 *g_statdraw_file_line_ptrs[];
 
     StatFileBgSprtPrim *s = (StatFileBgSprtPrim *)(g_arena_asset_work_buf + 0x3F900);
     u32 i = 0;
-    StatFileRenderWork *m = &g_stat_work;
+    StatFileRenderWork *m = (StatFileRenderWork *)g_stat_work;
     u16 val;
     u16 y;
     s32 st, q, two_q;
 
     if (g_stat_file_is_ex_mode == 0) {
-        val = g_stat_file_meta_tbl[g_game_state.file_log[m->file_row * 8 + m->file_col]].max_page;
+        val = g_stat_file_meta_tbl[((StatFileRenderGameState *)g_game_state)->file_log[m->file_row * 8 + m->file_col]].max_page;
     } else {
         st = (s8)(u8)m->file_col;
         q = st / 2;
@@ -1554,9 +1537,9 @@ void statdraw_render_file_page(void) {
         st = st - two_q;
         st = st & 0xFF;
         if (st == 0) {
-            val = k_stat_ex_file_meta_tbl[g_game_state.ex_file_nibbles[(u8)q] >> 4].max_page;
+            val = k_stat_ex_file_meta_tbl[((StatFileRenderGameState *)g_game_state)->ex_file_nibbles[(u8)q] >> 4].max_page;
         } else {
-            val = k_stat_ex_file_meta_tbl[g_game_state.ex_file_nibbles[(u8)q] & 0xF].max_page;
+            val = k_stat_ex_file_meta_tbl[((StatFileRenderGameState *)g_game_state)->ex_file_nibbles[(u8)q] & 0xF].max_page;
         }
     }
 
@@ -1570,7 +1553,7 @@ void statdraw_render_file_page(void) {
 
     s++;
     prim_set_xy0(s, 0x64, 0x3C);
-    g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, s, 0, 0);
+    ((StatFileRenderGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatFileRenderGameState *)g_game_state)->ot_top, s, 0, 0);
 
     s++;
     if (m->file_page == val) {
@@ -1592,7 +1575,7 @@ void statdraw_render_file_page(void) {
     }
 
     if (m->routine_2 < 2 || (m->routine_2 >= 0xD && m->routine_2 <= 0xE)) {
-        g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, s, 0, 0);
+        ((StatFileRenderGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatFileRenderGameState *)g_game_state)->ot_top, s, 0, 0);
     }
 
     s++;
@@ -1600,10 +1583,10 @@ void statdraw_render_file_page(void) {
     prim_set_xy0(s, (u16)(0xC - m->arrow_blink_dir * 3), 0x6E);
 
     if (m->routine_2 == 0 && m->file_page != 0) {
-        g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, s, 0, 0);
+        ((StatFileRenderGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatFileRenderGameState *)g_game_state)->ot_top, s, 0, 0);
     }
     if (m->routine_2 == 0xD && m->file_page != 0) {
-        g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, s, 0, 0);
+        ((StatFileRenderGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatFileRenderGameState *)g_game_state)->ot_top, s, 0, 0);
     }
 
     if (((u32)s << 1) & 1U) { two_q = g_stat_file_is_ex_mode; g_stat_file_is_ex_mode = two_q; }
@@ -1611,27 +1594,23 @@ void statdraw_render_file_page(void) {
 }
 
 void statdraw_handle_file_pickup(void) {
-    extern StatFileHandleGameState g_game_state;
-    extern StatFileHandleWork g_stat_work;
-    extern StatFileHandleMeta g_stat_file_meta_tbl[];
-    extern StatFileHandleMeta k_stat_ex_file_meta_tbl[];
 
-    StatFileHandleGameState *g = &g_game_state;
-    StatFileHandleWork *m = &g_stat_work;
+    StatFileHandleGameState *g = (StatFileHandleGameState *)g_game_state;
+    StatFileHandleWork *m = (StatFileHandleWork *)g_stat_work;
 
     switch (m->routine_2) {
         case STAT_FILE_PICKUP_READ: {
             u32 max_page;
             if (g_stat_file_is_ex_mode == 0) {
-                max_page = g_stat_file_meta_tbl[g_game_state.file_log[m->file_row * 8 + m->file_col]].max_page;
+                max_page = g_stat_file_meta_tbl[((StatFileHandleGameState *)g_game_state)->file_log[m->file_row * 8 + m->file_col]].max_page;
             } else {
                 s8 x = m->file_col;
                 u8 half = x / 2;
                 u8 rem = x % 2;
                 if (rem == 0) {
-                    max_page = k_stat_ex_file_meta_tbl[g_game_state.ex_file_nibbles[half] >> 4].max_page;
+                    max_page = k_stat_ex_file_meta_tbl[((StatFileHandleGameState *)g_game_state)->ex_file_nibbles[half] >> 4].max_page;
                 } else {
-                    max_page = k_stat_ex_file_meta_tbl[g_game_state.ex_file_nibbles[half] & 0xF].max_page;
+                    max_page = k_stat_ex_file_meta_tbl[((StatFileHandleGameState *)g_game_state)->ex_file_nibbles[half] & 0xF].max_page;
                 }
             }
             if (m->arrow_blink_dir != 0) {
@@ -1649,7 +1628,7 @@ void statdraw_handle_file_pickup(void) {
                 m->routine_2 = 6;
                 msg_open_dialogue(0xAF0010, 0xE400, 0xA, 0);
                 sndmgr_queue_sfx_3d(0x04050000, 0);
-            } else if (g_game_state.system_flg < 0 && (g->pad_held & 0xA000)) {
+            } else if (((StatFileHandleGameState *)g_game_state)->system_flg < 0 && (g->pad_held & 0xA000)) {
                 if (g->pad_held & 0x2000) {
                     if (m->file_page < max_page) {
                         m->file_page++;
@@ -1670,7 +1649,7 @@ sfx_408:
             break;
         }
         case STAT_FILE_PICKUP_END_PROMPT:
-            if (g_game_state.system_flg < 0) {
+            if (((StatFileHandleGameState *)g_game_state)->system_flg < 0) {
                 if (g->pad_held & 0x8000) {
                     m->routine_2 = 0;
                     m->arrow_blink_dir = 0;
@@ -1730,7 +1709,7 @@ sfx_408:
             break;
         case STAT_FILE_PICKUP_COMMIT:
             if (!(g_msg_work.msg_status & 0x80)) {
-                StatFileEvtAot *p = g_game_state.cur_pickup_aot;
+                StatFileEvtAot *p = ((StatFileHandleGameState *)g_game_state)->cur_pickup_aot;
                 StatFileEvtPayload *s;
                 u8 idx, flg;
                 p->sce_type = 0;
@@ -1740,7 +1719,7 @@ sfx_408:
                     s = (StatFileEvtPayload *)&p->rect_payload_w0;
                 }
                 g->last_pickup_arg = s->file_arg;
-                if (g_game_state.stage_id >= 4) {
+                if (((StatFileHandleGameState *)g_game_state)->stage_id >= 4) {
                     bitflag_set(&g_item_picked_flags_b, s->flag_bit);
                 } else {
                     bitflag_set(&g_item_picked_flags_a, s->flag_bit);
@@ -1762,17 +1741,13 @@ sfx_408:
 }
 
 void statdraw_init_qty_digit_sprites(void) {
-    extern void prim_set_rgb0_ft4();
-    extern void prim_set_sprt_wh();
-    extern s32 prim_set_semi_trans_ft4();
-    extern s32 g_arena_asset_work_buf;
 
     s32 var_s1;
     u32 temp_v1;
     u32 var_s0;
 
-    temp_v1 = g_arena_asset_work_buf + 0x3C004;
-    var_s0 = g_arena_asset_work_buf + 0x3BB64;
+    temp_v1 = (s32)g_arena_asset_work_buf + 0x3C004;
+    var_s0 = (s32)g_arena_asset_work_buf + 0x3BB64;
     if (var_s0 < temp_v1) {
         var_s0 = temp_v1;
     }
@@ -1788,10 +1763,6 @@ void statdraw_init_qty_digit_sprites(void) {
 }
 
 void statdraw_render_all_qty_counts(void) {
-    extern u32 g_arena_asset_work_buf;
-    extern StatQtySaveHi g_game_state_save_hi;
-    extern StatQtyWork g_stat_work;
-    extern StatQtyItemAttr g_stat_item_attr_tbl[];
 
     u32 a1;
     u32 v1;
@@ -1805,18 +1776,18 @@ void statdraw_render_all_qty_counts(void) {
     s32 s7;
     u8 mode;
 
-    v1 = g_arena_asset_work_buf + 0x3C004;
-    a1 = g_arena_asset_work_buf + 0x3BB64;
+    v1 = (u32)g_arena_asset_work_buf + 0x3C004;
+    a1 = (u32)g_arena_asset_work_buf + 0x3BB64;
     if (a1 < v1) {
         a1 = v1;
     }
-    menu = &g_stat_work;
+    menu = (StatQtyWork *)g_stat_work;
     info = (u32)g_stat_item_attr_tbl;
     i = 13;
     s4 = 0;
     for (; i != 0; ) {
         i--;
-        s0 = &g_game_state_save_hi.slots[i];
+        s0 = &((StatQtySaveHi *)g_game_state_save_hi)->slots[i];
         t0 = (StatQtyItemAttr *)((s0->id << 3) + info);
         a3 = 0;
         if (t0->display_flags & 0x80) {
@@ -1824,14 +1795,14 @@ void statdraw_render_all_qty_counts(void) {
         }
         if (s0->flg == 2) {
             a1 += 0x50;
-        } else if (i >= g_game_state_save_hi.max_slots) {
+        } else if (i >= ((StatQtySaveHi *)g_game_state_save_hi)->max_slots) {
             a1 += 0x50;
         } else {
             a1 = statdraw_emit_qty_digits(a1, s0->cnt, ((k_statdraw_qty_digit_pos[i].x + menu->grid_x) << 16) + k_statdraw_qty_digit_pos[i].y + menu->grid_y, (a3 << 16) | t0->display_flags);
         }
     }
 
-    s0 = &g_game_state_save_hi.slots[menu->equip_slot_idx];
+    s0 = &((StatQtySaveHi *)g_game_state_save_hi)->slots[menu->equip_slot_idx];
     if (menu->equip_slot_idx != 0x80) {
         t0 = (StatQtyItemAttr *)((s0->id << 3) + info);
         a3 = 0;
@@ -1853,11 +1824,11 @@ void statdraw_render_all_qty_counts(void) {
         mode = menu->routine_2;
         if (mode == 3) {
             s7 = 0x52;
-            s0 = &g_game_state_save_hi.box[(menu->box_scroll_top + 5) & 0x3F];
+            s0 = &((StatQtySaveHi *)g_game_state_save_hi)->box[(menu->box_scroll_top + 5) & 0x3F];
         }
         if (mode == 2) {
             s7 = -0x26;
-            s0 = &g_game_state_save_hi.box[(menu->box_scroll_top - 1) & 0x3F];
+            s0 = &((StatQtySaveHi *)g_game_state_save_hi)->box[(menu->box_scroll_top - 1) & 0x3F];
         }
         t0 = (StatQtyItemAttr *)((s0->id << 3) + info);
         a3 = 0;
@@ -1869,7 +1840,7 @@ void statdraw_render_all_qty_counts(void) {
         }
         for (i = 5; i != 0; ) {
             i--;
-            s0 = &g_game_state_save_hi.box[(menu->box_scroll_top + i) & 0x3F];
+            s0 = &((StatQtySaveHi *)g_game_state_save_hi)->box[(menu->box_scroll_top + i) & 0x3F];
             t0 = (StatQtyItemAttr *)((s0->id << 3) + info);
             a3 = 0;
             if (t0->display_flags & 0x80) {
@@ -1881,10 +1852,6 @@ void statdraw_render_all_qty_counts(void) {
 }
 
 StatQtyDigitSprt *statdraw_emit_qty_digits(StatQtyDigitSprt *arg0, u32 arg1, u32 arg2, u32 arg3) {
-    extern void *prim_draw_sprt(void *, StatQtyDigitSprt *, s32, s32);
-    extern void prim_set_uv0(StatQtyDigitSprt *, u16, u16);
-    extern void prim_set_xy0(StatQtyDigitSprt *, u16, u16);
-    extern StatQtyOtHi g_game_state_hi;
 
     s32 xoff;
     s32 i;
@@ -1905,7 +1872,7 @@ StatQtyDigitSprt *statdraw_emit_qty_digits(StatQtyDigitSprt *arg0, u32 arg1, u32
             prim_set_xy0(arg0, (arg2 >> 16) + xoff, arg2);
             prim_set_uv0(arg0, 96 - i * 8, 26);
             arg0->clut_ofs = ((arg3 & 0xF) + 2) << 5;
-            g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, arg0, 0, 0);
+            ((StatQtyOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatQtyOtHi *)g_game_state_hi)->ot_fg, arg0, 0, 0);
             xoff += 7;
             arg0++;
         } while (i != 0);
@@ -1920,7 +1887,7 @@ StatQtyDigitSprt *statdraw_emit_qty_digits(StatQtyDigitSprt *arg0, u32 arg1, u32
                 prim_set_uv0(arg0, g_statdraw_qty_digit_buf[i] * 8, 26);
                 xoff += 7;
                 arg0->clut_ofs = ((arg3 & 0xF) + 2) << 5;
-                g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, arg0, 0, 0);
+                ((StatQtyOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatQtyOtHi *)g_game_state_hi)->ot_fg, arg0, 0, 0);
             }
             { s32 da = i ^ xoff; s32 db = da ^ (s32)arg2; da ^= db; db ^= da; }
             arg0++;
@@ -1930,12 +1897,6 @@ StatQtyDigitSprt *statdraw_emit_qty_digits(StatQtyDigitSprt *arg0, u32 arg1, u32
 }
 
 void statdraw_init_primary_cursor(void) {
-    extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
-    extern void prim_set_uv0(void *, s32, s32);
-    extern void prim_set_sprt_wh(void *, s32, s32);
-    extern void prim_set_semi_trans_ft4(void *, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatPrimaryCursorInitWork g_stat_work;
 
     u8 *b = g_arena_asset_work_buf + 0x3C004;
     u8 *a = g_arena_asset_work_buf + 0x3BB64;
@@ -1947,7 +1908,7 @@ void statdraw_init_primary_cursor(void) {
         a = b;
     }
     p = (StatPrimaryCursorSprt *)(a + 0xA00);
-    g = &g_stat_work;
+    g = (StatPrimaryCursorInitWork *)g_stat_work;
     i = 3;
     do {
         i--;
@@ -1969,16 +1930,9 @@ void statdraw_init_primary_cursor(void) {
 }
 
 void statdraw_render_primary_cursor(s32 arg0) {
-    extern void prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, StatSprtRaw *, s32, s32);
-    extern void prim_set_rgb0_ft4(StatSprtRaw *, s32, s32, s32);
-    extern void prim_set_xy0(StatSprtRaw *, u32, u32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatPrimaryCursorOtHi g_game_state_hi;
-    extern StatPrimaryCursorWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatSprtRaw *spr;
     StatPrimaryCursorWork *bf;
     s32 i;
@@ -1990,7 +1944,7 @@ void statdraw_render_primary_cursor(s32 arg0) {
     }
     spr = (StatSprtRaw *)(base + 0xA00);
     i = 3;
-    bf = &g_stat_work;
+    bf = (StatPrimaryCursorWork *)g_stat_work;
     arg0 *= 3;
     x = bf->grid_x + bf->pulse_val;
     y = bf->grid_y + bf->pulse_dir;
@@ -2023,21 +1977,15 @@ void statdraw_render_primary_cursor(s32 arg0) {
         prim_set_xy0(spr, (u16)(p->x + x), (u16)(p->y + y));
         prim_set_rgb0_ft4(spr, bf->blink_val, bf->blink_val, bf->blink_val);
         prim_reset_rdp_cache();
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, spr, 0, 0);
+        ((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg, spr, 0, 0);
         spr++;
     } while (i != 0);
 }
 
 void statdraw_init_combine_cursor(void) {
-    extern void prim_set_rgb0_ft4(StatCombineCursorSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatCombineCursorSprt *, u32, u32);
-    extern void prim_set_sprt_wh(StatCombineCursorSprt *, u32, u32);
-    extern void prim_set_semi_trans_ft4(StatCombineCursorSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatCombineCursorInitWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatCombineCursorSprt *item;
     StatCombineCursorInitWork *bf;
     s32 count;
@@ -2046,7 +1994,7 @@ void statdraw_init_combine_cursor(void) {
         base = alt;
     }
     item = (StatCombineCursorSprt *)(base + 0xA3C);
-    bf = &g_stat_work;
+    bf = (StatCombineCursorInitWork *)g_stat_work;
     count = 2;
     do {
         count--;
@@ -2068,16 +2016,9 @@ void statdraw_init_combine_cursor(void) {
 }
 
 void statdraw_render_combine_cursor(s32 arg0) {
-    extern void prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
-    extern void prim_set_xy0(void *, s32, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatCombineCursorOtHi g_game_state_hi;
-    extern StatCombineCursorWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatCombineCursorWork *bf;
     StatCombineSprtRaw *p;
     s32 i;
@@ -2090,7 +2031,7 @@ void statdraw_render_combine_cursor(s32 arg0) {
     }
     p = (StatCombineSprtRaw *)(base + 0xA3C);
     i = 2;
-    bf = &g_stat_work;
+    bf = (StatCombineCursorWork *)g_stat_work;
     arg0 *= 3;
     x = bf->grid_x + bf->pulse_val;
     y = bf->grid_y + bf->pulse_dir;
@@ -2127,22 +2068,16 @@ void statdraw_render_combine_cursor(s32 arg0) {
         prim_set_xy0(p, (c->x + x) & 0xFFFF, (c->y + y) & 0xFFFF);
         prim_set_rgb0_ft4(p, bf->blink_val, bf->blink_val, bf->blink_val);
         prim_reset_rdp_cache();
-        g_game_state_hi.ot_bg = prim_draw_sprt(g_game_state_hi.ot_bg, p, 0, 0);
+        ((StatCombineCursorOtHi *)g_game_state_hi)->ot_bg = prim_draw_sprt(((StatCombineCursorOtHi *)g_game_state_hi)->ot_bg, p, 0, 0);
         p++;
     } while (i != 0);
 }
 
 void statdraw_init_portrait_sprites(void) {
-    extern void prim_set_rgb0_ft4(StatPortraitInitSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatPortraitInitSprt *, u32, u32);
-    extern void prim_set_sprt_wh(StatPortraitInitSprt *, u32, u32);
-    extern void prim_set_semi_trans_ft4(StatPortraitInitSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatPortraitInitGameState g_game_state;
 
-    StatPortraitInitSprt *spr = (StatPortraitInitSprt *)(g_arena_asset_work_buf + 0x3BA28);
+    StatPortraitInitSprt *spr = (StatPortraitInitSprt *)((u32)g_arena_asset_work_buf + 0x3BA28);
     s32 i = 13;
-    u8 v = g_game_state.player_id;
+    u8 v = ((StatPortraitInitGameState *)g_game_state)->player_id;
 
     if (v == 13) {
         g_statdraw_player_portrait_uvs[0].a = 42;
@@ -2180,7 +2115,7 @@ void statdraw_init_portrait_sprites(void) {
         spr++;
     } while (i != 0);
 
-    spr = (StatPortraitInitSprt *)(g_arena_asset_work_buf + 0x3BB2C);
+    spr = (StatPortraitInitSprt *)((u32)g_arena_asset_work_buf + 0x3BB2C);
     i = 10;
     do {
         i--;
@@ -2195,12 +2130,6 @@ void statdraw_init_portrait_sprites(void) {
 }
 
 void statdraw_render_portraits(void) {
-    extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern void prim_set_xy0(void *, u16, u16);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatPortraitGameState g_game_state;
-    extern StatPortraitOtHi g_game_state_hi;
-    extern StatPortraitWork g_stat_work;
 
     s32 sp10;
     s32 sp14;
@@ -2214,23 +2143,23 @@ void statdraw_render_portraits(void) {
     p1 = (StatPortraitSprt *)(g_arena_asset_work_buf + 0x3BB2C);
     c0 = 13;
     c1 = 10;
-    x0 = g_stat_work.x0 - 0x33;
-    sp10 = g_stat_work.x1 + x0;
-    y0 = g_stat_work.y0 - 0xD;
-    sp14 = g_stat_work.y1 + y0 + 6;
+    x0 = ((StatPortraitWork *)g_stat_work)->x0 - 0x33;
+    sp10 = ((StatPortraitWork *)g_stat_work)->x1 + x0;
+    y0 = ((StatPortraitWork *)g_stat_work)->y0 - 0xD;
+    sp14 = ((StatPortraitWork *)g_stat_work)->y1 + y0 + 6;
 
     do {
         c0--;
         prim_set_xy0(p0, k_statdraw_player_portrait_pos[c0].x + x0, k_statdraw_player_portrait_pos[c0].y + y0);
-        g_game_state_hi.ot = prim_draw_sprt(g_game_state_hi.ot, p0, 0, 0);
+        ((StatPortraitOtHi *)g_game_state_hi)->ot = prim_draw_sprt(((StatPortraitOtHi *)g_game_state_hi)->ot, p0, 0, 0);
         p0++;
     } while (c0 >= 4);
 
-    if (g_stat_work.flag_10 == 0 && (g_game_state.flags & 0x10000000)) {
+    if (((StatPortraitWork *)g_stat_work)->flag_10 == 0 && (((StatPortraitGameState *)g_game_state)->flags & 0x10000000)) {
         do {
             c1--;
             prim_set_xy0(p1, k_statdraw_partner_portrait_pos[c1].x + sp10, k_statdraw_partner_portrait_pos[c1].y + sp14);
-            g_game_state.ot = prim_draw_sprt(g_game_state.ot, p1, 0, 0);
+            ((StatPortraitGameState *)g_game_state)->ot = prim_draw_sprt(((StatPortraitGameState *)g_game_state)->ot, p1, 0, 0);
             p1++;
         } while (c1 >= 3);
     }
@@ -2240,32 +2169,26 @@ void statdraw_render_portraits(void) {
         prim_set_xy0(p0, k_statdraw_player_portrait_pos[c0].x + x0, k_statdraw_player_portrait_pos[c0].y + y0);
         p0->tex_ptr = &g_stat_ui_main_tex;
         p0->clut_ofs = 0x400;
-        g_game_state_hi.ot = prim_draw_sprt(g_game_state_hi.ot, p0, 0, 0);
+        ((StatPortraitOtHi *)g_game_state_hi)->ot = prim_draw_sprt(((StatPortraitOtHi *)g_game_state_hi)->ot, p0, 0, 0);
         p0++;
     } while (c0 != 0);
 
-    if (g_stat_work.flag_10 == 0 && (g_game_state.flags & 0x10000000)) {
+    if (((StatPortraitWork *)g_stat_work)->flag_10 == 0 && (((StatPortraitGameState *)g_game_state)->flags & 0x10000000)) {
         do {
             c1--;
             prim_set_xy0(p1, k_statdraw_partner_portrait_pos[c1].x + sp10, k_statdraw_partner_portrait_pos[c1].y + sp14);
             p1->tex_ptr = &g_stat_ui_main_tex;
             p1->clut_ofs = 0x400;
-            g_game_state.ot = prim_draw_sprt(g_game_state.ot, p1, 0, 0);
+            ((StatPortraitGameState *)g_game_state)->ot = prim_draw_sprt(((StatPortraitGameState *)g_game_state)->ot, p1, 0, 0);
             p1++;
         } while (c1 != 0);
     }
 }
 
 void statdraw_init_msg_box_frame(void) {
-    extern void prim_set_rgb0_ft4(StatMsgBoxSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatMsgBoxSprt *, u8, u8);
-    extern void prim_set_sprt_wh(StatMsgBoxSprt *, u8, u8);
-    extern void prim_set_semi_trans_ft4(StatMsgBoxSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatMsgBoxInitWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatMsgBoxSprt *p;
     s32 i;
     StatMsgBoxInitWork *g;
@@ -2274,7 +2197,7 @@ void statdraw_init_msg_box_frame(void) {
         base = alt;
     }
     p = (StatMsgBoxSprt *)(base + 0x758);
-    g = &g_stat_work;
+    g = (StatMsgBoxInitWork *)g_stat_work;
     i = 17;
     do {
         i--;
@@ -2291,45 +2214,34 @@ void statdraw_init_msg_box_frame(void) {
 }
 
 void statdraw_render_msg_box_frame(void) {
-    extern s32 prim_draw_sprt(s32, u32, s32, s32);
-    extern void prim_set_xy0(u32, u32, u32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatMsgBoxOtHi g_game_state_hi;
-    extern StatMsgBoxWork g_stat_work;
 
     u32 b;
     u32 a;
     u32 base;
     s32 i;
-    s16 ox, oy;
+    s32 ox, oy;
 
-    a = g_arena_asset_work_buf + 0x3C004;
-    b = g_arena_asset_work_buf + 0x3BB64;
+    a = (u32)g_arena_asset_work_buf + 0x3C004;
+    b = (u32)g_arena_asset_work_buf + 0x3BB64;
     if (b < a) {
         b = a;
     }
     base = b + 0x758;
     i = 17;
-    ox = g_stat_work.msg_box_x;
-    oy = g_stat_work.msg_box_y;
+    ox = ((StatMsgBoxWork *)g_stat_work)->msg_box_x;
+    oy = ((StatMsgBoxWork *)g_stat_work)->msg_box_y;
     do {
         i--;
         prim_set_xy0(base, (k_statdraw_msg_box_frame_pos[i].x + ox) & 0xFFFF, (k_statdraw_msg_box_frame_pos[i].y + oy) & 0xFFFF);
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, base, 0, 0);
+        ((StatMsgBoxOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatMsgBoxOtHi *)g_game_state_hi)->ot_fg, base, 0, 0);
         base += 0x14;
     } while (i != 0);
 }
 
 void statdraw_init_preview_frame(s32 arg0) {
-    extern void prim_set_rgb0_ft4(StatPreviewSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatPreviewSprt *, u32, u32);
-    extern void prim_set_sprt_wh(StatPreviewSprt *, u32, u32);
-    extern void prim_set_semi_trans_ft4(StatPreviewSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatPreviewInitWork g_stat_work;
 
-    StatPreviewSprt *item = (StatPreviewSprt *)(g_arena_asset_work_buf + 0x3BBF4);
-    StatPreviewInitWork *bf = &g_stat_work;
+    StatPreviewSprt *item = (StatPreviewSprt *)((u32)g_arena_asset_work_buf + 0x3BBF4);
+    StatPreviewInitWork *bf = (StatPreviewInitWork *)g_stat_work;
     s32 count = 6;
 
     if (arg0 != 0) {
@@ -2350,12 +2262,6 @@ void statdraw_init_preview_frame(s32 arg0) {
 }
 
 void statdraw_render_preview_frame(s32 arg0) {
-    extern s32 prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, s32, s32, s32);
-    extern void prim_set_xy0(s32, u32, u32);
-    extern s32 g_arena_asset_work_buf;
-    extern StatPreviewOtHi g_game_state_hi;
-    extern StatPreviewWork g_stat_work;
 
     s32 temp_s5;
     s32 temp_s4;
@@ -2366,9 +2272,9 @@ void statdraw_render_preview_frame(s32 arg0) {
     Pos16 *base;
 
     prim_reset_rdp_cache();
-    var_s1 = g_arena_asset_work_buf + 0x3BBF4;
-    temp_s5 = g_stat_work.preview_x;
-    temp_s4 = g_stat_work.preview_y;
+    var_s1 = (s32)g_arena_asset_work_buf + 0x3BBF4;
+    temp_s5 = ((StatPreviewWork *)g_stat_work)->preview_x;
+    temp_s4 = ((StatPreviewWork *)g_stat_work)->preview_y;
     var_s2 = 6;
     if (arg0 != 0) {
         var_s2 = 0x11;
@@ -2378,7 +2284,7 @@ void statdraw_render_preview_frame(s32 arg0) {
         g_statdraw_preview_frame_pos[3].y = 0x55;
         g_statdraw_preview_frame_pos[2].y = 0x55;
     }
-    p = &g_game_state_hi;
+    p = (StatPreviewOtHi *)g_game_state_hi;
     base = g_statdraw_preview_frame_pos;
     var_s0 = &base[var_s2];
     do {
@@ -2391,14 +2297,8 @@ void statdraw_render_preview_frame(s32 arg0) {
 }
 
 void statdraw_init_top_bar_sprites(void) {
-    extern void prim_set_rgb0_ft4(StatTopBarInitSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatTopBarInitSprt *, u8, u8);
-    extern void prim_set_sprt_wh(StatTopBarInitSprt *, u8, u8);
-    extern void prim_set_semi_trans_ft4(StatTopBarInitSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatTopBarInitWork g_stat_work;
 
-    u32 base = g_arena_asset_work_buf;
+    u32 base = (u32)g_arena_asset_work_buf;
     u32 a = base + 0x3C004;
     u32 b = base + 0x3BB64;
     StatTopBarInitSprt *spr;
@@ -2409,7 +2309,7 @@ void statdraw_init_top_bar_sprites(void) {
         b = a;
     }
     spr = (StatTopBarInitSprt *)(b + 0x8AC);
-    g = &g_stat_work;
+    g = (StatTopBarInitWork *)g_stat_work;
     i = 8;
     do {
         i--;
@@ -2427,15 +2327,9 @@ void statdraw_init_top_bar_sprites(void) {
 }
 
 void statdraw_render_top_bar(void) {
-    extern s32 prim_draw_sprt(s32, StatTopBarSprt *, s32, s32);
-    extern void prim_set_rgb0_ft4(StatTopBarSprt *, s32, s32, s32);
-    extern void prim_set_xy0(StatTopBarSprt *, u32, u32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatPrimaryCursorOtHi g_game_state_hi;
-    extern StatTopBarWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatTopBarSprt *spr;
     u32 i;
     s32 x, y;
@@ -2445,16 +2339,16 @@ void statdraw_render_top_bar(void) {
     }
     spr = (StatTopBarSprt *)(base + 0x8AC);
     i = 8;
-    x = g_stat_work.topbar_x;
-    y = g_stat_work.topbar_y;
+    x = ((StatTopBarWork *)g_stat_work)->topbar_x;
+    y = ((StatTopBarWork *)g_stat_work)->topbar_y;
     do {
         i--;
         prim_set_xy0(spr++, (u16)(k_statdraw_top_bar_pos[i].x + x), (u16)(k_statdraw_top_bar_pos[i].y + y));
     } while (i >= 5U);
     do {
         i--;
-        if (g_stat_work.screen_mode == 0 && g_stat_work.cursor_mode == i) {
-            if (g_stat_work.routine_1 >= 3) {
+        if (((StatTopBarWork *)g_stat_work)->screen_mode == 0 && ((StatTopBarWork *)g_stat_work)->cursor_mode == i) {
+            if (((StatTopBarWork *)g_stat_work)->routine_1 >= 3) {
                 prim_set_rgb0_ft4(spr, 0x80, 0x40, 0x40);
             } else {
                 prim_set_rgb0_ft4(spr, 0x80, 0x80, 0x80);
@@ -2470,9 +2364,9 @@ void statdraw_render_top_bar(void) {
     do {
         u32 a, b;
         spr--;
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, spr, 0, 0);
-        a = g_arena_asset_work_buf + 0x3C004;
-        b = g_arena_asset_work_buf + 0x3BB64;
+        ((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg, spr, 0, 0);
+        a = (u32)g_arena_asset_work_buf + 0x3C004;
+        b = (u32)g_arena_asset_work_buf + 0x3BB64;
         if (b < a) {
             b = a;
         }
@@ -2483,15 +2377,9 @@ void statdraw_render_top_bar(void) {
 }
 
 void statdraw_init_action_submenu(s32 arg0, s32 arg1) {
-    extern void prim_set_rgb0_ft4(StatSubmenuInitSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatSubmenuInitSprt *, s32, s32);
-    extern void prim_set_sprt_wh(StatSubmenuInitSprt *, s32, s32);
-    extern void prim_set_semi_trans_ft4(StatSubmenuInitSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatSubmenuInitWork g_stat_work;
 
-    u32 base2 = g_arena_asset_work_buf + 0x3C004;
-    u32 base1 = g_arena_asset_work_buf + 0x3BB64;
+    u32 base2 = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base1 = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatSubmenuInitSprt *sp;
     u32 i;
     StatSubmenuInitWork *g;
@@ -2503,7 +2391,7 @@ void statdraw_init_action_submenu(s32 arg0, s32 arg1) {
     sp = (StatSubmenuInitSprt *)(base1 + 0x94C);
     clut = 0;
     i = 8;
-    g = &g_stat_work;
+    g = (StatSubmenuInitWork *)g_stat_work;
     if (arg1 != 0) {
         i = 9;
     }
@@ -2554,16 +2442,9 @@ void statdraw_init_action_submenu(s32 arg0, s32 arg1) {
 }
 
 void statdraw_render_action_submenu(s32 arg0) {
-    extern void prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, StatSubmenuSprt *, s32, s32);
-    extern void prim_set_rgb0_ft4(StatSubmenuSprt *, s32, s32, s32);
-    extern void prim_set_xy0(StatSubmenuSprt *, u32, u32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatSubmenuOtHi g_game_state_hi;
-    extern StatSubmenuWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatSubmenuSprt *spr;
     s32 x, y;
     u32 sel;
@@ -2572,9 +2453,9 @@ void statdraw_render_action_submenu(s32 arg0) {
     if (base < alt) {
         base = alt;
     }
-    x = g_stat_work.submenu_x;
-    y = g_stat_work.submenu_y;
-    sel = g_stat_work.submenu_idx;
+    x = ((StatSubmenuWork *)g_stat_work)->submenu_x;
+    y = ((StatSubmenuWork *)g_stat_work)->submenu_y;
+    sel = ((StatSubmenuWork *)g_stat_work)->submenu_idx;
     spr = (StatSubmenuSprt *)(base + 0x94C);
     prim_reset_rdp_cache();
     if (arg0 != 0) {
@@ -2603,9 +2484,9 @@ void statdraw_render_action_submenu(s32 arg0) {
     do {
         u32 a, b;
         spr--;
-        g_game_state_hi.ot_mid = prim_draw_sprt(g_game_state_hi.ot_mid, spr, 0, 0);
-        a = g_arena_asset_work_buf + 0x3C004;
-        b = g_arena_asset_work_buf + 0x3BB64;
+        ((StatSubmenuOtHi *)g_game_state_hi)->ot_mid = prim_draw_sprt(((StatSubmenuOtHi *)g_game_state_hi)->ot_mid, spr, 0, 0);
+        a = (u32)g_arena_asset_work_buf + 0x3C004;
+        b = (u32)g_arena_asset_work_buf + 0x3BB64;
         if (b < a) {
             b = a;
         }
@@ -2616,13 +2497,6 @@ void statdraw_render_action_submenu(s32 arg0) {
 }
 
 void statdraw_init_inv_grid_frame(void) {
-    extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
-    extern void prim_set_uv0(void *, s32, s32);
-    extern void prim_set_sprt_wh(void *, s32, s32);
-    extern void prim_set_semi_trans_ft4(void *, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatInvGridInitGameState g_game_state;
-    extern StatInvGridInitWork g_stat_work;
 
     u8 *b = g_arena_asset_work_buf + 0x3C004;
     u8 *a = g_arena_asset_work_buf + 0x3BB64;
@@ -2635,8 +2509,8 @@ void statdraw_init_inv_grid_frame(void) {
     }
     p = (StatPrimaryCursorSprt *)(a + 0x6CC);
     i = 7;
-    g = &g_stat_work;
-    if (g_game_state.player_id >= 14) {
+    g = (StatInvGridInitWork *)g_stat_work;
+    if (((StatInvGridInitGameState *)g_game_state)->player_id >= 14) {
         g_statdraw_inv_grid_frame_uvs[0].v = 60;
     } else {
         g_statdraw_inv_grid_frame_uvs[0].v = 30;
@@ -2656,19 +2530,9 @@ void statdraw_init_inv_grid_frame(void) {
 }
 
 void statdraw_render_inv_grid_frame(void) {
-    extern void prim_reset_rdp_cache(void);
-    extern void *prim_draw_sprt(void *, StatInvGridSprt *, s32, s32);
-    extern void prim_set_uv0(StatInvGridSprt *, s32, s32);
-    extern void prim_set_xy0(StatInvGridSprt *, u16, u16);
-    extern void prim_set_sprt_wh(StatInvGridSprt *, s32, u16);
-    extern u32 g_arena_asset_work_buf;
-    extern StatInvGridGameState g_game_state;
-    extern StatInvGridOtHi g_game_state_hi;
-    extern StatInvGridSaveHi g_game_state_save_hi;
-    extern StatInvGridWork g_stat_work;
 
-    u32 p1 = g_arena_asset_work_buf + 0x3C004;
-    u32 p0 = g_arena_asset_work_buf + 0x3BB64;
+    u32 p1 = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 p0 = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatInvGridSprt *spr;
     u32 i;
     s32 bx;
@@ -2680,24 +2544,24 @@ void statdraw_render_inv_grid_frame(void) {
     }
     spr = (StatInvGridSprt *)(p0 + 1740);
     i = 7;
-    bx = g_stat_work.grid_x;
-    by = g_stat_work.grid_y;
-    mode = g_game_state.max_inv_slots;
+    bx = ((StatInvGridWork *)g_stat_work)->grid_x;
+    by = ((StatInvGridWork *)g_stat_work)->grid_y;
+    mode = ((StatInvGridGameState *)g_game_state)->max_inv_slots;
     g_statdraw_inv_grid_frame_pos[4].y = (mode - 6) * 15 + 93;
     do {
         i--;
         prim_set_sprt_wh(spr, 5, (mode >> 1) * 30);
         prim_set_xy0(spr, g_statdraw_inv_grid_frame_pos[i].x + bx, g_statdraw_inv_grid_frame_pos[i].y + by);
         prim_reset_rdp_cache();
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, spr, 0, 0);
+        ((StatInvGridOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatInvGridOtHi *)g_game_state_hi)->ot_fg, spr, 0, 0);
         spr++;
     } while (i >= 6);
 
     do {
         i--;
         prim_set_xy0(spr, g_statdraw_inv_grid_frame_pos[i].x + bx, g_statdraw_inv_grid_frame_pos[i].y + by);
-        if (g_stat_work.screen_mode != 1 || i != 2) {
-            g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, spr, 0, 0);
+        if (((StatInvGridWork *)g_stat_work)->screen_mode != 1 || i != 2) {
+            ((StatInvGridOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatInvGridOtHi *)g_game_state_hi)->ot_fg, spr, 0, 0);
         }
         spr++;
     } while (i >= 3);
@@ -2708,29 +2572,24 @@ void statdraw_render_inv_grid_frame(void) {
         if (i != 0) {
             prim_set_sprt_wh(spr, 80, (mode >> 1) * 30);
         } else {
-            if (g_game_state_save_hi.special_item_id == 78) {
+            if (((StatInvGridSaveHi *)g_game_state_save_hi)->special_item_id == 78) {
                 prim_set_uv0(spr, 80, 90);
             }
-            if (g_game_state_save_hi.special_item_id == 82) {
+            if (((StatInvGridSaveHi *)g_game_state_save_hi)->special_item_id == 82) {
                 prim_set_uv0(spr, 80, 120);
             }
         }
         spr->tex_ptr = &g_stat_ui_main_tex;
         spr->clut_ofs = 512;
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, spr, 0, 0);
+        ((StatInvGridOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatInvGridOtHi *)g_game_state_hi)->ot_fg, spr, 0, 0);
         spr++;
     } while (i != 0);
 }
 
 void statdraw_init_equip_box_sprites(void) {
-    extern void prim_set_rgb0_ft4(StatEquipBoxInitSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatEquipBoxInitSprt *, u32, u32);
-    extern void prim_set_sprt_wh(StatEquipBoxInitSprt *, u32, u32);
-    extern void prim_set_semi_trans_ft4(StatEquipBoxInitSprt *, s32);
-    extern u32 g_arena_asset_work_buf;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatEquipBoxInitSprt *item;
     s32 count;
 
@@ -2752,17 +2611,9 @@ void statdraw_init_equip_box_sprites(void) {
 }
 
 void statdraw_render_equip_box(void) {
-    extern s32 prim_draw_sprt(s32, StatEquipBoxSprt *, s32, s32);
-    extern void prim_set_uv0(StatEquipBoxSprt *, u32, u32);
-    extern void prim_set_xy0(StatEquipBoxSprt *, u32, u32);
-    extern void prim_set_sprt_wh(StatEquipBoxSprt *, s32, s32);
-    extern u32 g_arena_asset_work_buf;
-    extern StatEquipBoxGameState g_game_state;
-    extern StatPrimaryCursorOtHi g_game_state_hi;
-    extern StatEquipBoxWork g_stat_work;
 
-    u32 alt = g_arena_asset_work_buf + 0x3C004;
-    u32 base = g_arena_asset_work_buf + 0x3BB64;
+    u32 alt = (u32)g_arena_asset_work_buf + 0x3C004;
+    u32 base = (u32)g_arena_asset_work_buf + 0x3BB64;
     StatEquipBoxSprt *spr;
     StatEquipBoxSprt *p;
     u32 cnt;
@@ -2777,11 +2628,11 @@ void statdraw_render_equip_box(void) {
     }
     spr = (StatEquipBoxSprt *)(base + 0x640);
     cnt = 7;
-    bf = &g_stat_work;
+    bf = (StatEquipBoxWork *)g_stat_work;
     item = bf->equip_slot_idx;
     x = bf->grid_x - 52;
     y = bf->grid_y - 41;
-    slot_type = g_game_state.slots[item].size_flag;
+    slot_type = ((StatEquipBoxGameState *)g_game_state)->slots[item].size_flag;
     if (bf->screen_mode == 1) {
         cnt = 6;
         x = bf->grid_x;
@@ -2796,12 +2647,12 @@ void statdraw_render_equip_box(void) {
     do {
         cnt2--;
         p--;
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, p, 0, 0);
+        ((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatPrimaryCursorOtHi *)g_game_state_hi)->ot_fg, p, 0, 0);
     } while (cnt2 >= 3U);
     prim_set_xy0(spr, (u16)(k_statdraw_equip_box_pos[1].x + x), (u16)(k_statdraw_equip_box_pos[1].y + y));
     spr->tex_ptr = &g_stat_ui_main_tex;
     spr->clut_ofs = 0x200;
-    g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr, 0, 0);
+    ((StatEquipBoxGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatEquipBoxGameState *)g_game_state)->ot_top, spr, 0, 0);
     spr++;
     if (slot_type != 0) {
         prim_set_xy0(spr, (u16)(k_statdraw_equip_box_pos[0].x + x), (u16)(k_statdraw_equip_box_pos[0].y + y));
@@ -2817,22 +2668,17 @@ void statdraw_render_equip_box(void) {
     spr->tex_ptr = &g_stat_ui_main_tex;
     spr->clut_ofs = 0x200;
     if (bf->equip_slot_idx != 0x80) {
-        g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr, 0, 0);
+        ((StatEquipBoxGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatEquipBoxGameState *)g_game_state)->ot_top, spr, 0, 0);
     }
 }
 
 void statdraw_init_bg_tile_grid(void) {
-    extern void prim_set_rgb0_ft4();
-    extern void prim_set_uv0();
-    extern void prim_set_sprt_wh();
-    extern s32 prim_set_semi_trans_ft4();
-    extern s32 g_arena_asset_work_buf;
 
     s32 var_s0;
     s32 var_s2;
     void *var_s1;
 
-    var_s0 = g_arena_asset_work_buf + 0x3BD48;
+    var_s0 = (s32)g_arena_asset_work_buf + 0x3BD48;
     var_s2 = 0x23;
     var_s1 = var_s0 + 0xA;
     do {
@@ -2849,13 +2695,9 @@ void statdraw_init_bg_tile_grid(void) {
 }
 
 void statdraw_render_bg_tile_grid(void) {
-    extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern void prim_set_xy0(void *, u16, u16);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatBgGridOtHi g_game_state_hi;
 
     u8 *p = g_arena_asset_work_buf + 0x3BD48;
-    StatBgGridOtHi *s = &g_game_state_hi;
+    StatBgGridOtHi *s = (StatBgGridOtHi *)g_game_state_hi;
     s32 i = 5;
     s32 y = 0xF0;
     do {
@@ -2876,16 +2718,9 @@ void statdraw_render_bg_tile_grid(void) {
 }
 
 void statdraw_init_ecg_monitor(void) {
-    extern void prim_set_rgb0_ft4(StatEcgInitSprt *, s32, s32, s32);
-    extern void prim_set_rgb0_sprt(StatEcgInitTile *, s32, s32, s32);
-    extern void prim_set_uv0(StatEcgInitSprt *, u8, u8);
-    extern void prim_set_sprt_wh(StatEcgInitSprt *, u8, u8);
-    extern void prim_set_semi_trans_ft4(StatEcgInitSprt *, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatEcgInitWork g_stat_work;
 
     StatEcgInitSprt *sp = (StatEcgInitSprt *)(g_arena_asset_work_buf + 0x3B800);
-    StatEcgInitWork *p = &g_stat_work;
+    StatEcgInitWork *p = (StatEcgInitWork *)g_stat_work;
     StatEcgInitTile *tl = (StatEcgInitTile *)(g_arena_asset_work_buf + 0x3B828);
     s32 i;
 
@@ -2918,22 +2753,14 @@ void statdraw_init_ecg_monitor(void) {
 }
 
 void statdraw_render_ecg_monitor(s32 arg0) {
-    extern void *prim_draw_sprt(void *, void *, s32, s32);
-    extern void *prim_draw_line_f2(void *, void *);
-    extern void prim_set_uv0(void *, u16, u16);
-    extern void prim_set_xy0(void *, u16, u16);
-    extern u32 g_arena_asset_work_buf;
-    extern StatEcgGameState g_game_state;
-    extern StatEcgOtHi g_game_state_hi;
-    extern StatEcgWork g_stat_work;
 
     u32 base;
     StatEcgSprt *spr;
     StatEcgLinePrim *line;
-    StatEcgWork *m = &g_stat_work;
+    StatEcgWork *m = (StatEcgWork *)g_stat_work;
     u8 *tbl = k_statdraw_ecg_waveform_ptrs[arg0];
     s32 i = 0x20;
-    base = g_arena_asset_work_buf;
+    base = (u32)g_arena_asset_work_buf;
     spr = (StatEcgSprt *)(base + 0x3B800);
     line = (StatEcgLinePrim *)(base + 0x3B828);
 
@@ -3061,28 +2888,21 @@ void statdraw_render_ecg_monitor(s32 arg0) {
     prim_set_xy0(spr, m->ecg_x + 0x2F, m->ecg_y + 0x19);
     spr->tex_ptr = &g_stat_ui_cursor_tex;
     spr->clut_ofs = 0x20;
-    g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr, 0, 0);
+    ((StatEcgGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatEcgGameState *)g_game_state)->ot_top, spr, 0, 0);
     spr++;
     prim_set_xy0(spr, m->ecg_x + 2, m->ecg_y);
-    g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr, 0, 0);
+    ((StatEcgGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatEcgGameState *)g_game_state)->ot_top, spr, 0, 0);
     do {
         spr--;
-        g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr, 0, 0);
-    } while ((u32)(g_arena_asset_work_buf + 0x3B814) < (u32)spr);
-    while ((u32)(g_arena_asset_work_buf + 0x3B828) < (u32)line) {
+        ((StatEcgGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatEcgGameState *)g_game_state)->ot_top, spr, 0, 0);
+    } while ((u32)((u32)g_arena_asset_work_buf + 0x3B814) < (u32)spr);
+    while ((u32)((u32)g_arena_asset_work_buf + 0x3B828) < (u32)line) {
         line--;
-        g_game_state_hi.ot_fg = prim_draw_line_f2(g_game_state_hi.ot_fg, line);
+        ((StatEcgOtHi *)g_game_state_hi)->ot_fg = prim_draw_line_f2(((StatEcgOtHi *)g_game_state_hi)->ot_fg, line);
     }
 }
 
 void statdraw_init_examine_photo(s32 arg0) {
-    extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
-    extern void prim_set_uv0(void *, u16, u16);
-    extern void prim_set_sprt_wh(void *, u16, u16);
-    extern void prim_set_semi_trans_ft4(void *, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern u16 g_statdraw_examine_photo_w;
-    extern u16 g_statdraw_examine_photo_h;
 
     StatExaminePhotoSprt *p1;
     StatExaminePhotoSprt *p2;
@@ -3135,43 +2955,30 @@ void statdraw_init_examine_photo(s32 arg0) {
 }
 
 void statdraw_render_examine_photo(s32 arg0) {
-    extern s32 prim_draw_sprt(s32, StatExamineSprtRaw *, s32, s32);
-    extern void prim_set_xy0(StatExamineSprtRaw *, u16, u16);
-    extern void prim_set_sprt_wh(StatExamineSprtRaw *, u16, u16);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatExaminePhotoGameState g_game_state;
-    extern StatExaminePhotoWork g_stat_work;
-    extern u16 g_statdraw_examine_photo_w;
-    extern u16 g_statdraw_examine_photo_h;
 
     StatExamineSprtRaw *spr0 = (StatExamineSprtRaw *)(g_arena_asset_work_buf + 0x3FB00);
     StatExamineSprtRaw *spr1 = (StatExamineSprtRaw *)(g_arena_asset_work_buf + 0x3F800);
-    s32 x1 = g_stat_work.preview_x + g_statdraw_examine_photo_x;
-    s32 y1 = g_stat_work.preview_y + g_statdraw_examine_photo_y;
-    u16 y0 = g_stat_work.preview_y;
+    s32 x1 = ((StatExaminePhotoWork *)g_stat_work)->preview_x + g_statdraw_examine_photo_x;
+    s32 y1 = ((StatExaminePhotoWork *)g_stat_work)->preview_y + g_statdraw_examine_photo_y;
+    u16 y0 = ((StatExaminePhotoWork *)g_stat_work)->preview_y;
     u16 x0;
-    if (g_game_state.photo_visible != 0) spr0++;
-    x0 = g_stat_work.preview_x;
+    if (((StatExaminePhotoGameState *)g_game_state)->photo_visible != 0) spr0++;
+    x0 = ((StatExaminePhotoWork *)g_stat_work)->preview_x;
     if (arg0 != 0) {
         prim_set_xy0(spr0, x0 + 0x10, y0 + 0xA);
     } else {
         prim_set_xy0(spr0, x0 + 0x32, y0 + 0xA);
     }
-    g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr0, 0, 0);
+    ((StatExaminePhotoGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatExaminePhotoGameState *)g_game_state)->ot_top, spr0, 0, 0);
     if (arg0 != 0) {
-        if (g_game_state.photo_visible != 0) spr1++;
+        if (((StatExaminePhotoGameState *)g_game_state)->photo_visible != 0) spr1++;
         prim_set_xy0(spr1, x1, y1);
         prim_set_sprt_wh(spr1, g_statdraw_examine_photo_w, g_statdraw_examine_photo_h);
-        if (g_stat_work_photo_state == 2) g_game_state.ot_top = prim_draw_sprt(g_game_state.ot_top, spr1, 0x70, 0x48);
+        if (g_stat_work_photo_state == 2) ((StatExaminePhotoGameState *)g_game_state)->ot_top = prim_draw_sprt(((StatExaminePhotoGameState *)g_game_state)->ot_top, spr1, 0x70, 0x48);
     }
 }
 
 void statdraw_init_file_arrows(s32 arg0) {
-    extern void prim_set_rgb0_ft4(StatFileArrowSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatFileArrowSprt *, u16, s32);
-    extern void prim_set_sprt_wh(StatFileArrowSprt *, s32, s32);
-    extern void prim_load_rom_tex(s32, void *, s32, s32);
-    extern u8 *g_arena_asset_work_buf;
 
     StatFileArrowSprt *p; s32 i, j;
     if (g_n64_sched_audio_paused != 0) n64_sched_set_audio_pause(0);
@@ -3192,13 +2999,6 @@ void statdraw_init_file_arrows(s32 arg0) {
 }
 
 void statdraw_render_file_arrows(void) {
-    extern void prim_reset_rdp_cache(void);
-    extern s32 prim_draw_sprt(s32, void *, s32, s32);
-    extern void prim_set_uv0(void *, u16, u16);
-    extern void prim_set_xy0(void *, u16, u16);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatFileArrowOtHi g_game_state_hi;
-    extern StatFileArrowWork g_stat_work;
 
     StatFileArrowRaw *p;
     s32 i;
@@ -3209,29 +3009,19 @@ void statdraw_render_file_arrows(void) {
     do {
         u16 x;
         i--;
-        if (g_stat_work.routine_2 == i + 4) {
+        if (((StatFileArrowWork *)g_stat_work)->routine_2 == i + 4) {
             prim_set_uv0(p, i * 16 + 16, 8);
         } else {
             prim_set_uv0(p, i * 16 + 24, 8);
         }
-        x = g_stat_work.preview_x + (i * 186 + 19);
-        prim_set_xy0(p, x - 10, g_stat_work.preview_y + 54);
-        g_game_state_hi.ot_fg = prim_draw_sprt(g_game_state_hi.ot_fg, p, 0, 0);
+        x = ((StatFileArrowWork *)g_stat_work)->preview_x + (i * 186 + 19);
+        prim_set_xy0(p, x - 10, ((StatFileArrowWork *)g_stat_work)->preview_y + 54);
+        ((StatFileArrowOtHi *)g_game_state_hi)->ot_fg = prim_draw_sprt(((StatFileArrowOtHi *)g_game_state_hi)->ot_fg, p, 0, 0);
         p++;
     } while (i != 0);
 }
 
 void statdraw_init_file_page_bg(s32 arg0) {
-    extern void prim_set_rgb0_ft4(StatFilePageBgSprt *, s32, s32, s32);
-    extern void prim_set_uv0(StatFilePageBgSprt *, u16, u16);
-    extern void prim_set_sprt_wh(StatFilePageBgSprt *, u16, u16);
-    extern void prim_load_rom_tex(s32, void *, u16, s32);
-    extern void prim_set_semi_trans_ft4(StatFilePageBgSprt *, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern StatFilePageBgGameState g_game_state;
-    extern StatFilePageBgWork g_stat_work;
-    extern StatFilePageMeta g_stat_file_meta_tbl[];
-    extern StatFilePageMeta k_stat_ex_file_meta_tbl[];
 
     StatFilePageBgSprt *sp;
     u32 idx;
@@ -3243,7 +3033,7 @@ void statdraw_init_file_page_bg(s32 arg0) {
     sp = (StatFilePageBgSprt *)(g_arena_asset_work_buf + 0x3F900);
     i = 2;
     if (g_stat_file_is_ex_mode == 0) {
-        idx = g_game_state.file_log[g_stat_work.file_row * 8 + g_stat_work.file_col];
+        idx = ((StatFilePageBgGameState *)g_game_state)->file_log[((StatFilePageBgWork *)g_stat_work)->file_row * 8 + ((StatFilePageBgWork *)g_stat_work)->file_col];
         h = g_stat_file_meta_tbl[idx].bg_height;
     } else {
         s8 v = g_stat_work_file_sub_idx;
@@ -3256,9 +3046,9 @@ void statdraw_init_file_page_bg(s32 arg0) {
             sp->clut_ofs = twice;
         }
         if (vv == 0) {
-            idx = g_game_state.ex_file_nibbles[(u8)half] >> 4;
+            idx = ((StatFilePageBgGameState *)g_game_state)->ex_file_nibbles[(u8)half] >> 4;
         } else {
-            idx = g_game_state.ex_file_nibbles[(u8)half] & 0xF;
+            idx = ((StatFilePageBgGameState *)g_game_state)->ex_file_nibbles[(u8)half] & 0xF;
         }
         if (((u32)sp << 1) & 1U) {
             sp->clut_ofs = vv;
@@ -3303,8 +3093,8 @@ void statdraw_init_file_page_bg(s32 arg0) {
             sp++;
         do { j--; } while (0); } while (j != 0);
     } while (i != 0);
-    g_stat_work.page_x = 0x19;
-    g_stat_work.page_y = 0x1E;
+    ((StatFilePageBgWork *)g_stat_work)->page_x = 0x19;
+    ((StatFilePageBgWork *)g_stat_work)->page_y = 0x1E;
 }
 
 void statdraw_file_pickup_fade_noop(void) {
@@ -3312,38 +3102,36 @@ void statdraw_file_pickup_fade_noop(void) {
 }
 
 void statdraw_render_file_carousel_3d(void) {
-    extern StatFileCarouselGameState g_game_state;
-    extern StatFileCarouselWork g_stat_work;
 
     s32 i = 4;
     u32 j;
 
     g_gfx_camera_state.viewport_x = 0x1C8;
-    g_gfx_camera_state.viewport_y = (g_stat_work.preview_y + 0x46) * 4;
+    g_gfx_camera_state.viewport_y = (((StatFileCarouselWork *)g_stat_work)->preview_y + 0x46) * 4;
     gfx_cam_set_projection(0xCF);
     camutil_set_lookat_matrix(&g_statdraw_file_cam_eye, &k_statdraw_file_cam_target);
-    g_statdraw_file_cam_eye.eye_y = 0x21C - g_stat_work.cam_scroll_y;
+    g_statdraw_file_cam_eye.eye_y = 0x21C - ((StatFileCarouselWork *)g_stat_work)->cam_scroll_y;
 
     do {
         i--;
-        gfx_cam_emit_setup_dl((((u32)&g_stat_work.cam_scroll_y << 1) & 1U));
-        filemdl_transform_and_submit(&g_stat_work.arr[i], 0, i);
+        gfx_cam_emit_setup_dl((((u32)&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y << 1) & 1U));
+        filemdl_transform_and_submit(&((StatFileCarouselWork *)g_stat_work)->arr[i], 0, i);
         j = 16; if (i != 3) { j = 8; }
         do {
             StatFileItemModelSlot *item;
             j--;
             item = &g_stat_file_item_slots[i * 10 + j];
-            if (i == g_stat_work.file_row && (s32)j == g_stat_work.file_col) {
+            if (i == ((StatFileCarouselWork *)g_stat_work)->file_row && (s32)j == ((StatFileCarouselWork *)g_stat_work)->file_col) {
                 item->model_ptr = g_stat_file_tag_selected_mdl;
             } else {
                 item->model_ptr = g_stat_file_tag_unselected_mdl;
             }
             if (i != 3) {
-                if (g_game_state.file_log[i * 8 + j] != 0xFF) {
+                if (((StatFileCarouselGameState *)g_game_state)->file_log[i * 8 + j] != 0xFF) {
                     filemdl_transform_and_submit(item, 1, j);
                 }
             } else {
-                if (g_game_state.ex_file_count != 0xFF && j < g_game_state.ex_file_count) {
+                if (((StatFileCarouselGameState *)g_game_state)->ex_file_count != 0xFF && j < ((StatFileCarouselGameState *)g_game_state)->ex_file_count) {
                     filemdl_transform_and_submit(item, 2, j);
                 }
             }

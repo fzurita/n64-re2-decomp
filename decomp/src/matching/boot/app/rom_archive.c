@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: boot/app/boot_app_05 (2 TUs, profile=gcc281_o2_asn64) */
+/* boot/app/rom_archive.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "re2_debug.h"
 

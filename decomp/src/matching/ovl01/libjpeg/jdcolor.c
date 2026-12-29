@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_023 (7 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/libjpeg/jdcolor.c (7 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 void jdcolor_build_ycc_rgb_table(void) {

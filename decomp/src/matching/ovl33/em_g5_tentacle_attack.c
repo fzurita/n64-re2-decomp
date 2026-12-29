@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl33/ovl33_mod_02 (3 TUs, profile=gcc281_o2_asn64) */
+/* ovl33/em_g5_tentacle_attack.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 
@@ -923,7 +923,9 @@ extern G5WallPullVec3s k_g5_tentacle_wall_pull_rot_tbl[];
 extern u16 k_g5_tentacle_lash_pitch_tbl[];
 extern G5SmashParamEntry k_g5_tentacle_smash_param_tbl[];
 extern void (*k_g5_tentacle_damage_react_tbl[][9])(void *, s32, s32);
-extern s32 k_g5_tentacle_pl_dead_tbl;
+typedef void (*G5TentacleStateFn)();
+
+extern G5TentacleStateFn k_g5_tentacle_pl_dead_tbl[];
 extern s32 g_g5_tentacle_skin_joint_0;
 extern s32 g_g5_tentacle_skin_joint_1;
 extern s32 g_g5_tentacle_skin_joint_2;
@@ -948,9 +950,20 @@ extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 void g5_tentacle_update_chain_mtx(s32 arg0, s32 arg1);
 void g5_tentacle_update_part_rot(s32 arg0, s32 arg1);
 
+extern G5TentacleStateFn k_g5_tentacle_death_hit_tbl[];
+extern u8 g_game_state[];
+extern u8 k_g5_tentacle_slam_rot_tbl[];
+extern s32 actor_atan2_xz(s32, s32, s32, s32);
+extern s32 col_actor_vs_actor(void *, void *);
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
+extern void gte_rot_matrix_yxz();
+extern void pad_rumble_add_large();
+extern void pad_rumble_add_small(s32, s32);
+extern s32 pl_apply_damage(s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+extern void sndmgr_queue_actor_sfx();
+
 void g5_tentacle_anchor_thrust(G5AnchorThrustActor *arg0, s32 arg1, s32 arg2) {
-    extern void sndmgr_queue_actor_sfx(s32, G5AnchorThrustActor *);
-    extern s32 skelanim_step_euler_keyframe(G5AnchorThrustActor *, s32, s32, s32);
 
     s32 pad[2];
     G5AnchorAnimIdTable tbl = k_g5_tentacle_anchor_anim_ids;
@@ -1044,10 +1057,6 @@ void g5_tentacle_brace_think_noop(void) {
 }
 
 void g5_tentacle_brace_slam(G5BraceSlamActor *arg0, s32 arg1, s32 arg2) {
-    extern void gte_apply_matrix_sv_asm(void *, SVECTOR *, SVECTOR *);
-    extern void sndmgr_queue_actor_sfx(s32, G5BraceSlamActor *);
-    extern void skelanim_step_euler_keyframe(G5BraceSlamActor *, s32, s32, s32);
-    extern G5SlamInitRotEntry k_g5_tentacle_slam_rot_tbl[];
 
     SVECTOR sv;
     G5BraceSlamPart *parts;
@@ -1056,9 +1065,9 @@ void g5_tentacle_brace_slam(G5BraceSlamActor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->step) {
     case G5_TENT_BRACE_INIT:
         arg0->anim_cmd = 0;
-        arg0->rot_x = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_x;
-        arg0->rot_y = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_y;
-        arg0->rot_z = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_z;
+        arg0->rot_x = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_x;
+        arg0->rot_y = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_y;
+        arg0->rot_z = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_z;
         arg0->rot_speed = 0x40;
         arg0->active_flag = 2;
         arg0->phase_cnt = 0;
@@ -1198,9 +1207,6 @@ void g5_tentacle_sway_think_noop(void) {
 }
 
 void g5_tentacle_sway_flick(G5SwayFlickActor *arg0, s32 arg1, s32 arg2) {
-    extern void sndmgr_queue_actor_sfx(s32, G5SwayFlickActor *);
-    extern s32 skelanim_step_euler_keyframe(G5SwayFlickActor *, s32, s32, s32);
-    extern G5SwayInitRotEntry k_g5_tentacle_slam_rot_tbl[];
 
     G5TentaclePartScale *p;
     u8 r1;
@@ -1213,9 +1219,9 @@ void g5_tentacle_sway_flick(G5SwayFlickActor *arg0, s32 arg1, s32 arg2) {
             arg0->anim_cmd = 0;
             arg0->step = 1;
             p->flags |= 1;
-            arg0->rot_x = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_x;
-            arg0->rot_y = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_y;
-            arg0->rot_z = k_g5_tentacle_slam_rot_tbl[arg0->tentacle_idx].rot_z;
+            arg0->rot_x = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_x;
+            arg0->rot_y = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_y;
+            arg0->rot_z = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[arg0->tentacle_idx].rot_z;
             arg0->active_flag = 0;
             sndmgr_queue_actor_sfx(0, arg0);
         case G5_TENT_SWAY_GROW_A:
@@ -1263,13 +1269,6 @@ void g5_tentacle_wall_pull_think_noop(void) {
 }
 
 void g5_tentacle_wall_pull(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 gte_apply_matrix_sv_asm();
-    extern void pad_rumble_add_small(s32, s32);
-    extern void pad_rumble_add_large(s32, s32, s32);
-    extern s32 pl_apply_damage(s32, s32);
-    extern s32 sndmgr_queue_actor_sfx();
-    extern s32 skelanim_step_euler_keyframe();
-    extern G5WallPullGameState g_game_state;
 
     G5WallPullVec3s sp10;
     G5TentacleSegment *p = arg0->parts;
@@ -1291,7 +1290,7 @@ void g5_tentacle_wall_pull(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
         p->scale_x.u = 0;
         p->flags |= 1;
         sndmgr_queue_actor_sfx(0, arg0);
-        ((G5BossOwner *)g_game_state.game_block.boss_actor)->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
+        ((G5BossOwner *)((G5WallPullGameState *)g_game_state)->game_block.boss_actor)->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
     }
     case G5_TENT_WPULL_GROW:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
@@ -1341,14 +1340,14 @@ void g5_tentacle_wall_pull(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
         if (sp10.vz >= -0x4D57 && arg0->phase_cnt.s == 0) {
             arg0->state.b.step = 4;
         }
-        if ((arg0->hit_bits & 2) && g_game_state.game_block.player_invuln_flg == 0) {
+        if ((arg0->hit_bits & 2) && ((G5WallPullGameState *)g_game_state)->game_block.player_invuln_flg == 0) {
             s32 side;
             pl_apply_damage(0xF, 1);
             side = actor_same_facing_hemi(arg0, &g_player_actor);
-            g_game_state.game_block.player_grabber_actor = (u8 *)arg0;
-            g_game_state.game_block.player_invuln_flg |= 0x80;
-            g_game_state.game_block.player_grapple_anim_a = arg0->motion_ptr_a;
-            g_game_state.game_block.player_grapple_anim_b = arg0->motion_ptr_b;
+            ((G5WallPullGameState *)g_game_state)->game_block.player_grabber_actor = (u8 *)arg0;
+            ((G5WallPullGameState *)g_game_state)->game_block.player_invuln_flg |= 0x80;
+            ((G5WallPullGameState *)g_game_state)->game_block.player_grapple_anim_a = arg0->motion_ptr_a;
+            ((G5WallPullGameState *)g_game_state)->game_block.player_grapple_anim_b = arg0->motion_ptr_b;
             g_player_state_word = ((~side & 1) << 16) + 0x05000000;
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, 0xFA, 0);
@@ -1462,8 +1461,6 @@ void g5_tentacle_sweep_think_noop(void) {
 }
 
 void g5_tentacle_low_sweep(G5LowSweepActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern G5LowSweepGameState g_game_state;
 
     G5LowSweepPart *s1 = arg0->parts;
 
@@ -1476,7 +1473,7 @@ void g5_tentacle_low_sweep(G5LowSweepActor *arg0, s32 arg1, s32 arg2) {
         arg0->rot_z = 0x40;
         arg0->rot_y = 0;
         arg0->rot_x = k_g5_tentacle_lash_pitch_tbl[arg0->tentacle_idx] - 0x400;
-        g_game_state.boss_actor->tentacle_mask |= (1 << (arg0->tentacle_idx + 4));
+        ((G5LowSweepGameState *)g_game_state)->boss_actor->tentacle_mask |= (1 << (arg0->tentacle_idx + 4));
     case G5_TENT_SWEEP_GROW:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         s1->scale_x += 0x40;
@@ -1499,7 +1496,7 @@ void g5_tentacle_low_sweep(G5LowSweepActor *arg0, s32 arg1, s32 arg2) {
         if (s1->scale_x < 0) {
             s1->scale_x = 0;
             arg0->state_word = 0x01000000;
-            g_game_state.boss_actor->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
+            ((G5LowSweepGameState *)g_game_state)->boss_actor->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
         }
         arg0->rot_z -= 4;
         break;
@@ -1511,12 +1508,6 @@ void g5_tentacle_smash_think_noop(void) {
 }
 
 void g5_tentacle_track_smash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 pad_rumble_add_small();
-    extern s32 pad_rumble_add_large();
-    extern s32 pl_apply_damage();
-    extern s32 sndmgr_queue_actor_sfx();
-    extern s32 skelanim_step_euler_keyframe();
-    extern G5TrackSmashGameState g_game_state;
 
     G5TentacleSegment *p = arg0->parts;
     switch (arg0->state.b.step) {
@@ -1526,17 +1517,17 @@ void g5_tentacle_track_smash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
         arg0->state.b.step = 1;
         p->flags |= 1;
         arg0->rot_z.u = k_g5_tentacle_smash_param_tbl[arg0->tentacle_idx].init_rot_z;
-        actor_turn_toward_xz(arg0, g_game_state.game_block.player_pos_x, g_game_state.game_block.player_pos_z, 0x10);
+        actor_turn_toward_xz(arg0, ((G5TrackSmashGameState *)g_game_state)->game_block.player_pos_x, ((G5TrackSmashGameState *)g_game_state)->game_block.player_pos_z, 0x10);
         arg0->rot_x.s = 0;
         {
             s32 bit = arg0->tentacle_idx + 4;
-            G5BossOwner *q = (G5BossOwner *)g_game_state.game_block.boss_actor;
+            G5BossOwner *q = (G5BossOwner *)((G5TrackSmashGameState *)g_game_state)->game_block.boss_actor;
             q->tentacle_mask |= 1 << bit;
             sndmgr_queue_actor_sfx(0, arg0, bit, q);
         }
         arg0->flags |= 0x100000;
     case G5_TENT_SMASH_TRACK_GROW:
-        actor_turn_toward_xz(arg0, g_game_state.game_block.player_pos_x, g_game_state.game_block.player_pos_z, 0x10);
+        actor_turn_toward_xz(arg0, ((G5TrackSmashGameState *)g_game_state)->game_block.player_pos_x, ((G5TrackSmashGameState *)g_game_state)->game_block.player_pos_z, 0x10);
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
         p->scale_x.s += 0x40;
         if (p->scale_x.s >= 0xDF5) {
@@ -1562,26 +1553,26 @@ void g5_tentacle_track_smash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
             }
         }
         if ((u32)(arg0->anim.b.frame - 0x1A) < 7U && (arg0->hit_bits & 4)) {
-            if (g_game_state.game_block.player_invuln_flg == 0) {
+            if (((G5TrackSmashGameState *)g_game_state)->game_block.player_invuln_flg == 0) {
                 pl_apply_damage(0xF, 1);
-                g_game_state.game_block.player_grabber_actor = arg0;
-                g_game_state.game_block.player_invuln_flg |= 0x80;
-                g_game_state.game_block.player_grapple_anim_a = arg0->motion_ptr_a;
-                g_game_state.game_block.player_grapple_anim_b = arg0->motion_ptr_b;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grabber_actor = arg0;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_invuln_flg |= 0x80;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_a = arg0->motion_ptr_a;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_b = arg0->motion_ptr_b;
                 g_player_state_word = 0x05030000;
-                sndmgr_queue_actor_sfx(3, arg0, g_game_state.game_block.player_grapple_anim_b);
+                sndmgr_queue_actor_sfx(3, arg0, ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_b);
                 arg0->hit_flag = 1;
                 pad_rumble_add_small(3, 0);
                 pad_rumble_add_large(0xA, 0xFA, 0);
             }
-            if ((arg0->hit_bits & 4) && g_game_state.game_block.player_invuln_flg != 0 && arg0->hit_flag == 0 && g_game_state.game_block.player_knock_state >= 0) {
+            if ((arg0->hit_bits & 4) && ((G5TrackSmashGameState *)g_game_state)->game_block.player_invuln_flg != 0 && arg0->hit_flag == 0 && ((G5TrackSmashGameState *)g_game_state)->game_block.player_knock_state >= 0) {
                 pl_apply_damage(0xA, 1);
-                g_game_state.game_block.player_grabber_actor = arg0;
-                g_game_state.game_block.player_invuln_flg |= 0x80;
-                g_game_state.game_block.player_grapple_anim_a = arg0->motion_ptr_a;
-                g_game_state.game_block.player_grapple_anim_b = arg0->motion_ptr_b;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grabber_actor = arg0;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_invuln_flg |= 0x80;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_a = arg0->motion_ptr_a;
+                ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_b = arg0->motion_ptr_b;
                 g_player_state_word = 0x05040000;
-                sndmgr_queue_actor_sfx(3, arg0, g_game_state.game_block.player_grapple_anim_b);
+                sndmgr_queue_actor_sfx(3, arg0, ((G5TrackSmashGameState *)g_game_state)->game_block.player_grapple_anim_b);
                 arg0->hit_flag = 1;
                 pad_rumble_add_small(3, 0);
                 pad_rumble_add_large(0xA, 0xFA, 0);
@@ -1598,7 +1589,7 @@ void g5_tentacle_track_smash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
         if (p->scale_x.s < 0) {
             p->scale_x.u = 0;
             arg0->state.word = 0x01000000;
-            ((G5BossOwner *)g_game_state.game_block.boss_actor)->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
+            ((G5BossOwner *)((G5TrackSmashGameState *)g_game_state)->game_block.boss_actor)->tentacle_mask &= ~(1 << (arg0->tentacle_idx + 4));
             arg0->flags &= ~0x100000;
         }
         break;
@@ -1610,11 +1601,6 @@ void g5_tentacle_death_think_noop(void) {
 }
 
 void g5_tentacle_death_thrash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
-    extern void pad_rumble_add_small(s32, s32);
-    extern void pad_rumble_add_large(s32, s32, s32);
-    extern void sndmgr_queue_actor_sfx(s32, void *);
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern G5DeathThrashGameState g_game_state;
 
     G5DeathThrashVec3s sv;
     G5TentacleSegment *p;
@@ -1629,9 +1615,9 @@ void g5_tentacle_death_thrash(G5TentacleActor *arg0, s32 arg1, s32 arg2) {
         arg0->rot_z.s = 0;
         arg0->rot_y.s = 0;
         arg0->rot_x.s = 0;
-        ((G5BossOwner *)g_game_state.game_block.enemy_slots[2])->tentacle_mask |= 1 << (arg0->tentacle_idx + 4);
+        ((G5BossOwner *)((G5DeathThrashGameState *)g_game_state)->game_block.enemy_slots[2])->tentacle_mask |= 1 << (arg0->tentacle_idx + 4);
         arg0->flags |= 2;
-        *g_game_state.game_block.enemy_slots[arg0->tentacle_idx + 7] |= 2;
+        *((G5DeathThrashGameState *)g_game_state)->game_block.enemy_slots[arg0->tentacle_idx + 7] |= 2;
         /* fallthrough */
     case G5_TENT_DEATH_GROW_A:
         skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
@@ -1762,8 +1748,6 @@ void g5_tentacle_dormant_think_noop(void) {
 }
 
 void g5_tentacle_dormant_pose(G5DormantPoseActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe(G5DormantPoseActor *, s32, s32, s32);
-    extern G5DormantGameState g_game_state;
 
     G5DormantPartScale *sub = (G5DormantPartScale *)arg0->parts;
 
@@ -1774,7 +1758,7 @@ void g5_tentacle_dormant_pose(G5DormantPoseActor *arg0, s32 arg1, s32 arg2) {
         arg0->rot_y = 0;
         arg0->rot_x = 0;
         arg0->flags |= 2;
-        *g_game_state.enemy_slots[arg0->tentacle_idx + 7] |= 2;
+        *((G5DormantGameState *)g_game_state)->enemy_slots[arg0->tentacle_idx + 7] |= 2;
         sub->scale_x = 0x1000;
         if (arg0->trigger_flags & 1) {
             ((u8 *)arg0)[6] = 1;
@@ -1788,7 +1772,7 @@ void g5_tentacle_dormant_pose(G5DormantPoseActor *arg0, s32 arg1, s32 arg2) {
         arg0->active_flag = 0;
         sub->scale_x = 0;
         arg0->flags &= ~2;
-        *g_game_state.enemy_slots[arg0->tentacle_idx + 7] &= ~2;
+        *((G5DormantGameState *)g_game_state)->enemy_slots[arg0->tentacle_idx + 7] &= ~2;
         break;
     }
 }
@@ -1806,7 +1790,6 @@ void g5_tentacle_damage_b_noop(void) {
 }
 
 void g5_tentacle_death_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern void (*k_g5_tentacle_death_hit_tbl[])(void *, s32, s32, s32);
 
     s32 row = *(u8 *)((u8 *)arg0 + 5) - 1;
     s32 col = *(u8 *)((u8 *)arg0 + 0x26E);
@@ -1819,9 +1802,8 @@ void g5_tentacle_death_noop(void) {
 }
 
 void g5_tentacle_attack_dispatch(void *arg0) {
-    extern s32 k_g5_tentacle_death_hit_tbl;
 
-    ((s32 (*)()) (&k_g5_tentacle_death_hit_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g5_tentacle_death_hit_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g5_tentacle_attack_noop(void) {
@@ -1833,17 +1815,11 @@ void g5_tentacle_corpse_noop(void) {
 }
 
 void g5_tentacle_player_hit_dispatch(void *arg0) {
-    extern s32 k_g5_tentacle_death_hit_tbl;
 
-    ((s32 (*)()) (&k_g5_tentacle_death_hit_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g5_tentacle_death_hit_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *arg0) {
-    extern s16 actor_atan2_xz(s16, s16, s16, s16);
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, s16 *);
-    extern s32 skelanim_step_euler_keyframe(G5PlayerKnockbackActor *, s32, s32, s32);
-    extern G5PlayerKnockbackGameState g_game_state;
 
     MATRIX mtx;
     SVECTOR sv;
@@ -1855,7 +1831,7 @@ void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *arg0) {
         arg0->invuln_timer |= 0x80;
         sndmgr_queue_sfx_3d((((arg0->state.b.b1 & 1) + 1) << 16) | 0x04000001, &arg0->x.l);
         arg0->room_flags |= 0x12;
-        sv.vy = actor_atan2_xz(arg0->x.s.lo, arg0->z.s.lo, g_game_state.boss_actor->x.s.lo, g_game_state.boss_actor->z.s.lo);
+        sv.vy = actor_atan2_xz(arg0->x.s.lo, arg0->z.s.lo, ((G5PlayerKnockbackGameState *)g_game_state)->boss_actor->x.s.lo, ((G5PlayerKnockbackGameState *)g_game_state)->boss_actor->z.s.lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -1878,11 +1854,7 @@ void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *arg0) {
 }
 
 void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *arg0, s32 arg1, s32 arg2) {
-    extern void pad_rumble_add_small(s32, s32);
 
-    extern void pad_rumble_add_large(s32, s32, s32);
-    extern s32 skelanim_step_euler_keyframe(G5PlayerLaunchActor *, s32, s32, s32);
-    extern G5PlayerLaunchGameState g_game_state;
 
     switch (arg0->routine.b.b2) {
     case G5_PL_LAUNCH_INIT:
@@ -1890,7 +1862,7 @@ void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *arg0, s32 arg1, s32 arg2
         arg0->routine.b.b2 = 1;
         arg0->vel_x = 0x320;
         arg0->vel_z = 0;
-        g_game_state.event_flags |= 0x40;
+        ((G5PlayerLaunchGameState *)g_game_state)->event_flags |= 0x40;
         arg0->room_flags = 1;
         arg0->invuln_timer |= 0x80;
         arg0->flags |= 2;
@@ -1926,7 +1898,7 @@ void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *arg0, s32 arg1, s32 arg2
             arg0->room_flags = 0;
             arg0->flags &= ~2;
             arg0->invuln_timer &= 0x7F;
-            g_game_state.event_flags &= ~0x40;
+            ((G5PlayerLaunchGameState *)g_game_state)->event_flags &= ~0x40;
         }
         break;
     case G5_PL_LAUNCH_STAND_UP:
@@ -1939,11 +1911,6 @@ void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *arg0, s32 arg1, s32 arg2
 }
 
 void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_atan2_xz(s32, s32, s32, s32);
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, s16 *);
-    extern s32 skelanim_step_euler_keyframe(G5PlayerSlamAActor *, s32, s32, s32);
-    extern G5PlayerSlamAGameState g_game_state;
 
     MATRIX mtx;
     SVECTOR sv;
@@ -1955,7 +1922,7 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *arg0, s32 arg1, s32 arg2)
         arg0->invuln_timer |= 0x80;
         sndmgr_queue_sfx_3d(0x04020001, &arg0->pos_x);
         arg0->room_flags |= 0x12;
-        sv.vy = actor_atan2_xz(((s16 *)&arg0->pos_x)[1], ((s16 *)&arg0->pos_z)[1], g_game_state.boss_actor->pos_x_lo, g_game_state.boss_actor->pos_z_lo);
+        sv.vy = actor_atan2_xz(((s16 *)&arg0->pos_x)[1], ((s16 *)&arg0->pos_z)[1], ((G5PlayerSlamAGameState *)g_game_state)->boss_actor->pos_x_lo, ((G5PlayerSlamAGameState *)g_game_state)->boss_actor->pos_z_lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -1987,7 +1954,7 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *arg0, s32 arg1, s32 arg2)
             arg0->room_flags = 0;
             arg0->flags &= ~2;
             arg0->invuln_timer &= 0x7F;
-            g_game_state.event_flags &= ~0x40;
+            ((G5PlayerSlamAGameState *)g_game_state)->event_flags &= ~0x40;
         }
         break;
     case G5_PL_SLAM_STAND_UP:
@@ -1999,11 +1966,6 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *arg0, s32 arg1, s32 arg2)
 }
 
 void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_atan2_xz(s32, s32, s32, s32);
-    extern void gte_rot_matrix_yxz(G5PlayerSlamBVec3s *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, G5PlayerSlamBVec3s *, s16 *);
-    extern s32 skelanim_step_euler_keyframe(G5PlayerSlamBActor *, s32, s32, s32);
-    extern G5PlayerSlamBGameState g_game_state;
 
     MATRIX sp10;
     G5PlayerSlamBVec3s sp30;
@@ -2015,7 +1977,7 @@ void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *arg0, s32 arg1, s32 arg2)
             arg0->invuln_timer |= 0x80;
             sndmgr_queue_sfx_3d(0x04020001, &arg0->pos_x);
             arg0->room_flags |= 0x12;
-            sp30.vy = actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, g_game_state.boss_actor->pos_x.h.lo, g_game_state.boss_actor->pos_z.h.lo);
+            sp30.vy = actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, ((G5PlayerSlamBGameState *)g_game_state)->boss_actor->pos_x.h.lo, ((G5PlayerSlamBGameState *)g_game_state)->boss_actor->pos_z.h.lo);
             sp30.vx = 0;
             sp30.vz = 0;
             gte_rot_matrix_yxz(&sp30, &sp10);
@@ -2051,7 +2013,7 @@ void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *arg0, s32 arg1, s32 arg2)
                 arg0->room_flags = 0;
                 arg0->flags &= ~2;
                 arg0->invuln_timer &= 0x7F;
-                g_game_state.event_flags &= ~0x40;
+                ((G5PlayerSlamBGameState *)g_game_state)->event_flags &= ~0x40;
             }
             break;
         case G5_PL_SLAM_STAND_UP:
@@ -2063,11 +2025,10 @@ void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *arg0, s32 arg1, s32 arg2)
 }
 
 void g5_tentacle_player_dead_dispatch(void *arg0) {
-    ((s32 (*)()) (&k_g5_tentacle_pl_dead_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_g5_tentacle_pl_dead_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void g5_tentacle_update_chain_mtx(s32 arg0, s32 arg1) {
-    extern s32 gte_rot_matrix_yxz();
 
     s32 temp_s0;
     s32 temp_s0_2;
@@ -2086,7 +2047,6 @@ void g5_tentacle_update_chain_mtx(s32 arg0, s32 arg1) {
 }
 
 void g5_tentacle_update_part_rot(s32 arg0, s32 arg1) {
-    extern s32 gte_rot_matrix_yxz();
 
     gte_rot_matrix_yxz(arg1 + 0x58, arg1 + 8);
     gte_rot_matrix_yxz(arg1 + 0x1D0, arg1 + 0x180);
@@ -2120,7 +2080,6 @@ s32 g5_tentacle_step_morph(s32 arg0) {
 }
 
 void g5_tentacle_turn_pitch(G5PitchTurnActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 actor_atan2_xz(s32, s32, s32, s32);
 
     s32 target;
     s32 diff;
@@ -2144,7 +2103,6 @@ void g5_tentacle_turn_pitch(G5PitchTurnActor *arg0, s32 arg1, s32 arg2, s32 arg3
 }
 
 void g5_tentacle_update_base_hitbox(G5BaseHitboxActor *arg0) {
-    extern s32 col_actor_vs_actor(void *, void *);
 
     G5Vec3s d;
     G5HitboxPartPos *p0 = arg0->parts;
@@ -2171,15 +2129,13 @@ void g5_tentacle_update_base_hitbox(G5BaseHitboxActor *arg0) {
 }
 
 void g5_tentacle_update_tip_hitbox(void *arg0) {
-    extern s32 col_actor_vs_actor();
-    extern G5TipHitboxGameState g_game_state;
 
     G5TipHitboxVec3s sp10;
     void *s0;
     G5TentacleSegment *v1;
     G5TentacleSegment *a1;
 
-    s0 = g_game_state.enemy_slots[*(u8 *)((s8 *)arg0 + 0x2B4) - 1];
+    s0 = ((G5TipHitboxGameState *)g_game_state)->enemy_slots[*(u8 *)((s8 *)arg0 + 0x2B4) - 1];
     v1 = *(G5TentacleSegment **)((s8 *)s0 + 0x234);
     a1 = &v1[3];
     *(s32 *)((s8 *)arg0 + 0x120) = a1->pos_x.w;
@@ -2205,9 +2161,8 @@ void g5_tentacle_update_tip_hitbox(void *arg0) {
 }
 
 G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 arg0, G5TipHitboxCloneActor *arg1) {
-    extern G5SpawnHitboxGameState g_game_state;
 
-    G5SpawnHitboxGameState *g = &g_game_state;
+    G5SpawnHitboxGameState *g = (G5SpawnHitboxGameState *)g_game_state;
     G5TipHitboxCloneActor **slot;
     G5TipHitboxCloneActor *p;
     G5TipHitboxCloneActor *dst;
@@ -2324,18 +2279,16 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 arg0, G5TipHitboxCloneAc
 }
 
 void g5_tentacle_update_rumble(G5RumbleActor *arg0) {
-    extern void pad_rumble_add_large(s32, s32, s32, G5RumbleActor *);
-    extern G5RumbleGameState g_game_state;
 
     G5RumbleActor *p;
     u32 tmp;
     u32 f;
 
-    g_game_state.boss_actor->rumble_mask &= ~(2 << arg0->tentacle_idx);
+    ((G5RumbleGameState *)g_game_state)->boss_actor->rumble_mask &= ~(2 << arg0->tentacle_idx);
     tmp = arg0->shake_timer;
     if (tmp != 0) {
         arg0->shake_timer = tmp - 1;
-        p = g_game_state.boss_actor;
+        p = ((G5RumbleGameState *)g_game_state)->boss_actor;
         tmp = arg0->tentacle_idx;
         f = p->rumble_mask;
         f |= (2 << tmp);

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/hw_init (50 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/musyx/hw_init.c (50 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
 

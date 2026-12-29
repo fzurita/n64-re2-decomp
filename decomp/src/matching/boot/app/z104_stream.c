@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: boot/app/boot_app_04 (9 TUs, profile=gcc281_o2_asn64) */
+/* boot/app/z104_stream.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "re2_debug.h"
 

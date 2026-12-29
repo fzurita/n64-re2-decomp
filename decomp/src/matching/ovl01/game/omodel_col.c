@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_062 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/omodel_col.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {
@@ -859,6 +859,16 @@ extern s32 geom2d_point_in_quad(void *, s32);
 extern void t64rq_enqueue_skinned_part(void *, void *, s32);
 extern void t64rq_bind_primary_tex_variant(void *, void *, s32);
 extern void camutil_extract_euler_angles(s32 *, void *, void *, Vec3s *);
+extern u8 g_game_state[];
+extern u8 g_omodel_array[];
+extern void *g_actor_ptr_list[];
+extern u8 g_player_actor[];
+extern u32 g_sca_query_hit_flags;
+extern OmodelClampVec4 k_omodel_clamp_default_vec;
+extern void camutil_rotate_vec_y(s16, void *, void *);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern s32 sca_check_actor_collision(void *, s32, s32, s32);
+extern s32 sca_query_floor_ceil_y(void *, s32, s32, s32);
 OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *arg0);
 void col_clamp_omodel_x(void *arg0, s32 *arg1, s32 arg2, s32 arg3);
 void col_clamp_omodel_z(void *arg0, void *arg1, s32 arg2, s32 arg3);
@@ -981,9 +991,8 @@ exit_outer:
 }
 
 s32 col_point_vs_actors(Vec3s *arg0, s32 arg1, s32 arg2) {
-    extern OmodelPointColGameState g_game_state;
 
-    OmodelPointColGameState *g = &g_game_state;
+    OmodelPointColGameState *g = (OmodelPointColGameState *)g_game_state;
     OmodelPointColActor **pp = g->list;
 
     while (pp != g->end) {
@@ -1053,7 +1062,6 @@ s32 col_pos_vs_actor(Vec32 *arg0, OmodelPosColActor *arg1, OmodelPosColActor *ar
 }
 
 void col_update_actor_cylinders(OmodelCylinderOwner *arg0, VECTOR *arg1) {
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 
     SVECTOR sv;
     VECTOR v;
@@ -1085,14 +1093,12 @@ void col_update_actor_cylinders(OmodelCylinderOwner *arg0, VECTOR *arg1) {
 }
 
 void col_resolve_actor_all(OmodelResolveActor *arg0) {
-    extern OmodelResolveGameState g_game_state;
-    extern OmodelResolveActor *g_actor_ptr_list[];
 
     OmodelResolveActor **p;
 
     col_update_actor_cylinders(arg0, &arg0->pos_x);
     arg0->last_hit_actor = 0xFF;
-    for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
+    for (p = (OmodelResolveActor **)g_actor_ptr_list; p != ((OmodelResolveGameState *)g_game_state)->actor_list_end; p++) {
         OmodelResolveActor *o = *p;
         if (arg0 != o && (o->flags & 1)) {
             col_actor_vs_actor(o, arg0);
@@ -1101,8 +1107,6 @@ void col_resolve_actor_all(OmodelResolveActor *arg0) {
 }
 
 void col_resolve_actor_mask(OmodelMaskActor *arg0) {
-    extern OmodelMaskGameState g_game_state;
-    extern OmodelMaskActor *g_actor_ptr_list[];
 
     OmodelMaskActor **p;
     u32 bit;
@@ -1112,7 +1116,7 @@ void col_resolve_actor_mask(OmodelMaskActor *arg0) {
     bit = 0x8000;
     arg0->last_hit_actor = 0xFF;
     flags = 0;
-    for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
+    for (p = (OmodelMaskActor **)g_actor_ptr_list; p != ((OmodelMaskGameState *)g_game_state)->actor_list_end; p++) {
         OmodelMaskActor *o = *p;
         if (arg0 != o && (o->flags & 1) && col_actor_vs_actor(o, arg0) != 0) {
             flags |= bit;
@@ -1123,14 +1127,12 @@ void col_resolve_actor_mask(OmodelMaskActor *arg0) {
 }
 
 void col_check_actor_bg(OmodelBgColActor *arg0, s32 arg1) {
-    extern s32 sca_check_actor_collision(void *, s32, s32, s32);
-    extern OmodelBgColGameState g_game_state;
 
     arg0->bg_hit_flags = 0;
     if (!(arg0->flags & 8) && (arg0->standing_omodel == 0)) {
         arg0->flags &= ~0x4000;
         arg0->bg_hit_flags = sca_check_actor_collision(arg0->col_pos, arg0->col_half_x, 1 << arg0->floor_no, arg1 | 0x01000000);
-        arg0->bg_hit_type = g_game_state.last_bg_hit_type;
+        arg0->bg_hit_type = ((OmodelBgColGameState *)g_game_state)->last_bg_hit_type;
     }
     arg0->prev_col_x = arg0->col_x_lo;
     arg0->prev_col_z = arg0->col_z_lo;
@@ -1153,7 +1155,6 @@ static inline void add_z(OmodelActorVsObj *p, s32 dz) {
 }
 
 s32 col_actor_vs_omodel(OmodelActorVsObj *arg0, OmodelActorVsObj *arg1, s32 arg2) {
-    extern OmodelActorVsObj g_omodel_array[];
 
     s32 sx, sz, dx, dz, dy, sy;
     s32 in_y;
@@ -1182,7 +1183,7 @@ s32 col_actor_vs_omodel(OmodelActorVsObj *arg0, OmodelActorVsObj *arg1, s32 arg2
     if (arg2 == 2) {
         return 1;
     }
-    arg0->hit_omodel_idx = (s8)(arg1 - g_omodel_array);
+    arg0->hit_omodel_idx = (s8)(arg1 - (OmodelActorVsObj *)g_omodel_array);
     arg1->last_hit_actor = arg0->actor_slot_id;
     {
         s32 pdy = arg1->prev_col_y - arg0->prev_col_y;
@@ -1346,7 +1347,6 @@ s32 col_omodel_vs_omodel(OmodelBoxObj *arg0, OmodelBoxObj *arg1) {
 }
 
 s32 col_check_push_contact(OmodelPushActor *arg0, OmodelPushActor *arg1) {
-    extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
 
     SVECTOR sv;
     s32 dx, dz;
@@ -1383,14 +1383,7 @@ s32 col_check_push_contact(OmodelPushActor *arg0, OmodelPushActor *arg1) {
 }
 
 s32 col_pl_check_climb_drop(s32 arg0) {
-    extern OmodelPlayerActor g_player_actor;
 
-    extern s32 sca_check_actor_collision(OmodelPosVec3 *, s32, s32, s32);
-    extern s32 sca_query_floor_ceil_y(OmodelPosVec3 *, s32, s32, s32);
-    extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
-    extern OmodelPlayerGameState g_game_state;
-    extern OmodelClimbEntry g_omodel_array[];
-    extern s32 g_sca_query_hit_flags;
 
     SVECTOR sv;
     OmodelPosVec3 pos;
@@ -1400,7 +1393,7 @@ s32 col_pl_check_climb_drop(s32 arg0) {
     OmodelClimbEntry *om2;
     s32 flg;
     s32 h;
-    OmodelPlayerActor *pl = &g_player_actor;
+    OmodelPlayerActor *pl = (OmodelPlayerActor *)g_player_actor;
 
     rot = (pl->yaw + 0x200) & ~0x3FF;
     if (pl->floor_no < 0x1F) {
@@ -1444,7 +1437,7 @@ s32 col_pl_check_climb_drop(s32 arg0) {
     flg = sca_check_actor_collision(&pos, 0, 1 << pl->floor_no, pl->col_mask_hi << 8) & 4;
     if (pos.y > pl->pos_y) {
         if (flg != 0 || pl->standing_omodel != NULL) {
-            for (om2 = g_omodel_array; om2 < g_game_state.omodel_end; om2++) {
+            for (om2 = (OmodelClimbEntry *)g_omodel_array; om2 < ((OmodelPlayerGameState *)g_game_state)->omodel_end; om2++) {
                 if (om2->flags & 1) {
                     if (!(om2->flags & 2) && om2 != pl->standing_omodel) {
                         if (col_point_vs_omodel(&pos, om2, pl->col_size_x, 1) != 0) {
@@ -1476,12 +1469,6 @@ s32 col_pl_check_climb_drop(s32 arg0) {
 }
 
 s32 col_em_check_climb_drop(OmodelEnemyClimbObj *arg0) {
-    extern s32 sca_check_actor_collision(VEC *, s32, s32, s32);
-    extern s32 sca_query_floor_ceil_y(VEC *, u16, s32, s32);
-    extern void camutil_rotate_vec_y(s16, SVEC *, SVEC *);
-    extern OmodelEnemyClimbGameState g_game_state;
-    extern OmodelEnemyClimbObj g_omodel_array[];
-    extern u32 g_sca_query_hit_flags;
 
     SVEC sv;
     VEC v;
@@ -1509,7 +1496,7 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *arg0) {
     }
 
     if ((hit & 2) && arg0->floor_no < 0x1F && v.y.l >= (s16)sca_query_floor_ceil_y(&v, arg0->col_size_x, arg0->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, arg0) == 0) {
-        if ((g_game_state.sys_flags_a & 0x10000000) && arg0 == g_game_state.partner_actor) {
+        if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & 0x10000000) && arg0 == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
             arg0->sub_state = 8;
         } else if (arg0->sub_state == 4) {
             arg0->sub_state = 0x16;
@@ -1540,7 +1527,7 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *arg0) {
     }
 
     if (v.y.l > arg0->pos_y && (hit & 4)) {
-        for (p = g_omodel_array; p < g_game_state.omodel_end; p++) {
+        for (p = (OmodelEnemyClimbObj *)g_omodel_array; p < ((OmodelEnemyClimbGameState *)g_game_state)->omodel_end; p++) {
             if (p->flags & 1) {
                 if (!(p->flags & 2) && p != arg0->standing_omodel) {
                     s16 old_y;
@@ -1557,7 +1544,7 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *arg0) {
             }
         }
         if (col_pos_vs_all_actors(&v, arg0) == 0) {
-            if ((g_game_state.sys_flags_a & 0x10000000) && arg0 == g_game_state.partner_actor) {
+            if ((((OmodelEnemyClimbGameState *)g_game_state)->sys_flags_a & 0x10000000) && arg0 == ((OmodelEnemyClimbGameState *)g_game_state)->partner_actor) {
                 arg0->sub_state = 8;
             } else if (arg0->sub_state == 4) {
                 arg0->sub_state = 0x17;
@@ -1579,7 +1566,6 @@ ret1:
 }
 
 s32 col_check_climb_contact(OmodelClimbContactObj *arg0, OmodelClimbContactObj *arg1) {
-    extern void camutil_rotate_vec_y(s32, SVECTOR *, SVECTOR *);
 
     SVECTOR sv;
     s32 dx, dz;
@@ -1621,12 +1607,10 @@ s32 col_check_climb_contact(OmodelClimbContactObj *arg0, OmodelClimbContactObj *
 }
 
 OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *arg0) {
-    extern OmodelFindClimbGameState g_game_state;
-    extern OmodelFindClimbObj g_omodel_array[];
 
     OmodelFindClimbObj *p;
 
-    for (p = g_omodel_array; p < g_game_state.omodel_end; p++) {
+    for (p = (OmodelFindClimbObj *)g_omodel_array; p < ((OmodelFindClimbGameState *)g_game_state)->omodel_end; p++) {
         if ((p->flags & 0x101) == 0x101 && arg0->floor_no == p->floor_no && arg0->standing_omodel != p && col_check_climb_contact(arg0, p) != 0) {
             return p;
         }
@@ -1635,9 +1619,6 @@ OmodelFindClimbObj *col_find_climb_omodel(OmodelFindClimbObj *arg0) {
 }
 
 void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
-    extern OmodelClampVec4 k_omodel_clamp_default_vec;
-    extern OmodelClampGameState g_game_state;
-    extern OmodelClampActor g_omodel_array[];
 
     OmodelClampVec4 arr = k_omodel_clamp_default_vec;
     s32 unused_vec[4];
@@ -1686,8 +1667,8 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
         }
     }
     if (out_flags & 1) {
-        p = g_omodel_array;
-        while (p < g_game_state.end) {
+        p = (OmodelClampActor *)g_omodel_array;
+        while (p < ((OmodelClampGameState *)g_game_state)->end) {
             OmodelClampBox *pb;
             if (p == arg1) {
                 goto next_p_1;
@@ -1767,8 +1748,8 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
         }
     }
     if (out_flags & 2) {
-        p = g_omodel_array;
-        while (p < g_game_state.end) {
+        p = (OmodelClampActor *)g_omodel_array;
+        while (p < ((OmodelClampGameState *)g_game_state)->end) {
             OmodelClampBox *pb;
             if (p == arg1) {
                 goto next_p_2;
@@ -1848,7 +1829,7 @@ void col_clamp_on_omodel(OmodelClampActor *arg0, OmodelClampActor *arg1) {
         }
     }
     if (((u32)dz << 1) & 1U) {
-        if (dz) { s32 t0, t1; z_overlap_flags = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + z_overlap_flags; } else { s32 t0, t1; x_overlap_flags = g_omodel_array[0].flags; t0 = g_omodel_array[0].px; t1 = g_omodel_array[0].pz; g_omodel_array[0].px = (t0 ^ t1) + x_overlap_flags; }
+        if (dz) { s32 t0, t1; z_overlap_flags = ((OmodelClampActor *)g_omodel_array)[0].flags; t0 = ((OmodelClampActor *)g_omodel_array)[0].px; t1 = ((OmodelClampActor *)g_omodel_array)[0].pz; ((OmodelClampActor *)g_omodel_array)[0].px = (t0 ^ t1) + z_overlap_flags; } else { s32 t0, t1; x_overlap_flags = ((OmodelClampActor *)g_omodel_array)[0].flags; t0 = ((OmodelClampActor *)g_omodel_array)[0].px; t1 = ((OmodelClampActor *)g_omodel_array)[0].pz; ((OmodelClampActor *)g_omodel_array)[0].px = (t0 ^ t1) + x_overlap_flags; }
     }
     out_flags &= prev_flags ^ out_flags;
     if (out_flags & 1) {
@@ -1917,13 +1898,11 @@ void col_clamp_omodel_z(void *arg0, void *arg1, s32 arg2, s32 arg3) {
 }
 
 OmodelStandingObj *col_find_standing_omodel(OmodelStandingActor *arg0, OmodelStandingBounds *arg1) {
-    extern OmodelStandingGameState g_game_state;
-    extern OmodelStandingObj g_omodel_array[];
 
     OmodelStandingObj *p;
     s32 r, rx, flags;
 
-    for (p = g_omodel_array; p < g_game_state.omodel_end; p++) {
+    for (p = (OmodelStandingObj *)g_omodel_array; p < ((OmodelStandingGameState *)g_game_state)->omodel_end; p++) {
         if ((p->flags & 0x101) != 0x101) {
             continue;
         }
@@ -2048,15 +2027,13 @@ s32 col_point_vs_omodel(Vec3i *arg0, BoxObj *arg1, s32 arg2, s32 arg3) {
 }
 
 s32 col_pos_vs_all_actors(s32 arg0, s32 *arg1) {
-    extern OmodelPosAllGameState g_game_state;
-    extern s32 *g_actor_ptr_list[];
 
     s32 **p;
 
     if (*arg1 & 2) {
         return 0;
     }
-    for (p = g_actor_ptr_list; p != g_game_state.actor_list_end; p++) {
+    for (p = (s32 **)g_actor_ptr_list; p != ((OmodelPosAllGameState *)g_game_state)->actor_list_end; p++) {
         s32 *e = *p;
         if (arg1 != e && (*e & 1) && col_pos_vs_actor(arg0, arg1, e) != 0) {
             return 1;
@@ -2066,8 +2043,6 @@ s32 col_pos_vs_all_actors(s32 arg0, s32 *arg1) {
 }
 
 OmodelFindObj *col_pos_find_omodel(Vec3 *arg0, OmodelFindObj *arg1) {
-    extern OmodelFindGameState g_game_state;
-    extern OmodelFindObj g_omodel_array[];
 
     OmodelFindObj *p;
     OmodelFindBox *s1;
@@ -2078,7 +2053,7 @@ OmodelFindObj *col_pos_find_omodel(Vec3 *arg0, OmodelFindObj *arg1) {
     }
     s1 = &arg1->sub;
     r0 = s1->half_x;
-    for (p = g_omodel_array; p < g_game_state.omodel_end; p++) {
+    for (p = (OmodelFindObj *)g_omodel_array; p < ((OmodelFindGameState *)g_game_state)->omodel_end; p++) {
         s32 px, dy, ry, dx, dz, rx, rz;
         if (p->flags & 2) {
             continue;
@@ -2101,17 +2076,14 @@ OmodelFindObj *col_pos_find_omodel(Vec3 *arg0, OmodelFindObj *arg1) {
 }
 
 void omodel_debug_check_noop(void *arg0) {
-    extern OmodelDebugPad8 k_omodel_clamp_default_vec;
 
     OmodelDebugFrame f;
-    f.s = k_omodel_clamp_default_vec;
+    f.s = *(OmodelDebugPad8 *)&k_omodel_clamp_default_vec;
 }
 
 void omodel_init_slot(s32 arg0, OmodelInitDesc *arg1) {
-    extern OmodelInitGameState g_game_state;
-    extern OmodelSlotWork g_omodel_array[];
 
-    OmodelSlotWork *e = &g_omodel_array[arg0];
+    OmodelSlotWork *e = &((OmodelSlotWork *)g_omodel_array)[arg0];
     s16 *p;
     s16 key;
     s32 tex_b;
@@ -2136,7 +2108,7 @@ void omodel_init_slot(s32 arg0, OmodelInitDesc *arg1) {
 
     if (e->model_hdr != NULL) {
         e->part_mesh_ptr = e->model_hdr->mesh_hdr;
-        g_game_state.vtx_pool_ptr = em_mgr_alloc_mesh_vtx_buf(e->part_work, g_game_state.vtx_pool_ptr);
+        ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr = em_mgr_alloc_mesh_vtx_buf(e->part_work, ((OmodelInitGameState *)g_game_state)->vtx_pool_ptr);
     } else {
         e->part_mesh_ptr = NULL;
     }
@@ -2148,7 +2120,7 @@ void omodel_init_slot(s32 arg0, OmodelInitDesc *arg1) {
     e->mesh_flags = -1;
     e->part_tex_b = tex_b;
     p = k_omodel_slot_preset_table;
-    key = ((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * 16);
+    key = ((((OmodelInitGameState *)g_game_state)->stage_no + 1) << 12) + (((OmodelInitGameState *)g_game_state)->room_no * 16);
     e->uv_scroll_cfg = NULL;
     while (p[0] != -1) {
         if (p[0] == key && arg0 == p[1]) {
@@ -2190,7 +2162,6 @@ void omodel_post_anim_noop(void) {
 }
 
 void omodel_tex_anim_update(void) {
-    extern OmodelTexAnimGameState g_game_state;
 
     u32 i;
     OmodelTexAnimEntry *p;
@@ -2199,7 +2170,7 @@ void omodel_tex_anim_update(void) {
 
     count = g_omodel_tex_anim_table.count;
     if (count != 0) {
-        off = g_game_state.tex_anim_slot * 8 + 8;
+        off = ((OmodelTexAnimGameState *)g_game_state)->tex_anim_slot * 8 + 8;
         p = g_omodel_tex_anim_table.entries;
         i = 0;
         do {
@@ -2265,11 +2236,9 @@ void omodel_tex_anim_alt_noop(void *arg0, void *arg1, s32 arg2) {
 }
 
 void omodel_update_all(void) {
-    extern s32 g_player_actor;
 
-    extern OmodelUpdateGameState g_game_state;
 
-    OmodelUpdateGameState *g = &g_game_state;
+    OmodelUpdateGameState *g = (OmodelUpdateGameState *)g_game_state;
     s32 hit_cnt;
     OmodelUpdateObj *hit_obj;
     OmodelUpdateObj *p;
@@ -2282,7 +2251,7 @@ void omodel_update_all(void) {
     hit_obj = NULL;
     g->sys_flags_a &= ~0x2000;
     omodel_tex_anim_update();
-    omodel_debug_check_noop(&g_player_actor);
+    omodel_debug_check_noop((s32 *)g_player_actor);
 
     for (p = g->omodel_array; p != g->omodel_end; p++) {
         if (p->flags & 1) {
@@ -2302,10 +2271,10 @@ void omodel_update_all(void) {
             if (p->flags & 0x200) {
                 col_actor_vs_omodel(g->player_actor_buf, p, 1);
             } else if (p != g->player_standing_omodel) {
-                if (col_actor_vs_omodel(&g_player_actor, p, 2) != 0) {
+                if (col_actor_vs_omodel((s32 *)g_player_actor, p, 2) != 0) {
                     hit_cnt++;
                     if (g->player_floor_no == p->floor_no) {
-                        if (col_check_push_contact(&g_player_actor, p) != 0) {
+                        if (col_check_push_contact((s32 *)g_player_actor, p) != 0) {
                             hit_obj = p;
                         }
                     }
@@ -2350,7 +2319,7 @@ void omodel_update_all(void) {
                         p->push_timer = 0;
                         goto restore;
                     }
-                    g_game_state.sys_flags_a |= 0x2000;
+                    ((OmodelUpdateGameState *)g_game_state)->sys_flags_a |= 0x2000;
                     if (p->push_timer == 6) {
                         goto restore;
                     }
@@ -2380,17 +2349,14 @@ void omodel_update_all(void) {
 }
 
 void omodel_render_all(void) {
-    extern OmodelRenderObj g_omodel_array[];
-    extern void gte_rot_matrix_yxz(void *, void *);
 
-    extern OmodelRenderGameState g_game_state;
 
     s32 sp10[8];
     u32 count;
     s32 stage_room;
     u32 i;
-    count = g_game_state.room_hdr->count;
-    stage_room = ((g_game_state.stage_no + 1) << 12) | (g_game_state.room_no << 4) | g_game_state.cut_no;
+    count = ((OmodelRenderGameState *)g_game_state)->room_hdr->count;
+    stage_room = ((((OmodelRenderGameState *)g_game_state)->stage_no + 1) << 12) | (((OmodelRenderGameState *)g_game_state)->room_no << 4) | ((OmodelRenderGameState *)g_game_state)->cut_no;
     if (stage_room == 0x5076) {
         g_omodel_flicker_phase = ((u32)g_omodel_flicker_phase < 5U) ? (g_omodel_flicker_phase + 1) : 0;
     }
@@ -2402,7 +2368,7 @@ void omodel_render_all(void) {
         if (i >= count) {
             break;
         }
-        obj = &g_omodel_array[i];
+        obj = &((OmodelRenderObj *)g_omodel_array)[i];
         i++;
         if (!(obj->flags & 1)) {
             continue;
@@ -2570,7 +2536,6 @@ enum OmodelTipState {
 };
 
 void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
-    extern s32 sca_query_floor_ceil_y(void *, s32, s32, s32);
 
     Vec3i pos;
 
@@ -2673,10 +2638,9 @@ void omodel_tip_fall_update(OmodelTipFallObj *arg0) {
 }
 
 void omodel_init_tip_dir(OmodelTipDirObj *arg0) {
-    extern OmodelTipDirGameState g_game_state;
 
-    s16 dx = arg0->pos_x_lo - g_game_state.player_pos_x_lo;
-    s16 dy = arg0->pos_z_lo - g_game_state.player_pos_z_lo;
+    s16 dx = arg0->pos_x_lo - ((OmodelTipDirGameState *)g_game_state)->player_pos_x_lo;
+    s16 dy = arg0->pos_z_lo - ((OmodelTipDirGameState *)g_game_state)->player_pos_z_lo;
     s32 abs_dx = dx;
 
     if (abs_dx < 0) {

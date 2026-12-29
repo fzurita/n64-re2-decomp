@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_166 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/camera_light_util.c (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_090 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/bgm_room_ctrl.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {
@@ -148,6 +148,17 @@ typedef struct {
     u8 pad3[5];
 } BgmStartSlotState;
 
+extern u8 g_game_state[];
+extern u8 *g_arena_asset_work_buf;
+extern u8 g_bgm_cur_room_track_pair[];
+extern BgmPair *g_bgm_room_track_pair_ptr;
+extern BgmSeqSlot g_bgmseq_slots[15];
+extern BgmPair g_room_bgm_table[];
+extern SoundSlot g_snd_bgm_slot_states[3];
+extern SndEdhBankPtrs g_snd_edh_bank_ptrs;
+extern s8 g_snd_se_group_handles[8];
+extern u8 g_snd_sfx_chan_queue[];
+extern s32 g_snd_sfx_id_table_ptrs[];
 extern s32 k_tag_snd_proj;
 extern s32 k_tag_snd_pool;
 extern s32 k_tag_snd_smpdir;
@@ -226,22 +237,23 @@ extern void bgmseq_start_or_toggle(s32, s32, s32, s32);
 extern void bgmseq_set_slot_volume(s32, s32, s32);
 extern void sndmgr_fade_out_bgm(s32, s32);
 extern void bgmseq_resume_slot(s32);
+extern void bgmseq_fade_slot(s32, s32, s32);
+extern s16 bgmseq_is_slot_playing(s32, s32);
+extern void bgmseq_stop_all_musyx(s32);
+extern s32 rom_archive_load_entry(s32, void *, s32, void *);
+extern s8 se_bank_push_group(s32, s32, s32);
 void bgm_ctrl_reset_channels_and_mode(void);
 void bgm_ctrl_reset_se_channels(void);
 void bgm_ctrl_set_output_mode_noop(s32 arg0);
 
 void bgm_ctrl_init_sound_engine(void) {
-    extern s32 rom_archive_load_entry(s32, u32, s32, void *);
-
-    extern BgmSeqSlotInit g_bgmseq_slots[15];
-
     s32 i;
 
     g_bgm_init_flag_0 = 0;
     g_bgm_init_flag_1 = 0;
     g_sebank_group_stack_top = 0;
     for (i = 0xE; i >= 0; i--) {
-        g_bgmseq_slots[i].active = 0;
+        ((BgmSeqSlotInit *)g_bgmseq_slots)[i].active = 0;
     }
     if (sndInit(0x5622, 0x20, 0x18, 0xE, 0x3E8, 0x180000) != 0) {
         while (1) {
@@ -266,17 +278,17 @@ void bgm_ctrl_init_sound_engine(void) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + 0xF) & ~0xF;
     }
     g_snd_musyx_proj_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BC, g_bgm_musyx_arena_cursor, 0, &k_tag_snd_proj);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BC, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_proj);
     if (g_bgm_musyx_arena_cursor & 0xF) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + 0xF) & ~0xF;
     }
     g_snd_musyx_pool_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BD, g_bgm_musyx_arena_cursor, 0, &k_tag_snd_pool);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BD, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_pool);
     if (g_bgm_musyx_arena_cursor & 0xF) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + 0xF) & ~0xF;
     }
     g_snd_musyx_sdir_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BE, g_bgm_musyx_arena_cursor, 0, &k_tag_snd_smpdir);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(0x7BE, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_smpdir);
     if (g_bgm_musyx_arena_cursor & 0xF) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + 0xF) & ~0xF;
     }
@@ -292,12 +304,6 @@ void bgm_ctrl_reset_channels_and_mode(void) {
 }
 
 void bgm_ctrl_stop_all_and_unload(void) {
-    extern s16 bgmseq_is_slot_playing(s32, s32);
-
-    extern void bgmseq_stop_all_musyx(s32);
-    extern s8 g_snd_se_group_handles[];
-    extern BgmSlotStopState g_snd_bgm_slot_states[];
-
     u32 i;
 
     sndVolume(0x7F, 0, 0xFF);
@@ -326,18 +332,10 @@ void bgm_ctrl_stop_all_and_unload(void) {
 }
 
 void bgm_ctrl_stop_all_se(void) {
-    extern void bgmseq_stop_all_musyx();
-
     bgmseq_stop_all_musyx(0);
 }
 
 void bgm_ctrl_reset_se_channels(void) {
-    extern s32 g_arena_asset_work_buf;
-    extern SndEdhBankPtrs g_snd_edh_bank_ptrs;
-
-    extern s8 g_snd_se_group_handles[8];
-    extern u8 g_snd_sfx_chan_queue[];
-
     s32 i;
 
     g_snd_bgm_fade_state = 0;
@@ -371,13 +369,11 @@ void bgm_ctrl_reset_se_channels(void) {
     g_snd_edh_bank_ptrs.room_dup_ptr = 0;
     g_snd_edh_bank_ptrs.enemy_ptr = 0;
     g_snd_edh_bank_ptrs.room_ptr = 0;
-    g_snd_edh_bank_ptrs.core_ptr = g_arena_asset_work_buf + 0x3000;
-    g_snd_edh_bank_ptrs.weapon_ptr = g_arena_asset_work_buf + 0x3100;
+    g_snd_edh_bank_ptrs.core_ptr = (s32)(g_arena_asset_work_buf + 0x3000);
+    g_snd_edh_bank_ptrs.weapon_ptr = (s32)(g_arena_asset_work_buf + 0x3100);
 }
 
 void bgm_ctrl_clear_non_looping_se(void) {
-    extern SfxChanQueueEntry g_snd_sfx_chan_queue[24];
-
     s32 i;
 
     for (i = 24; i != 0; ) {
@@ -385,16 +381,14 @@ void bgm_ctrl_clear_non_looping_se(void) {
     }
     for (i = 24; i != 0; ) {
         i--;
-        if (g_snd_sfx_chan_queue[i].channel_mode != 4 || g_snd_sfx_chan_queue[i].priority != 3) {
-            g_snd_sfx_chan_queue[i].state = 0;
-            g_snd_sfx_chan_queue[i].timer = 0;
+        if (((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].channel_mode != 4 || ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].priority != 3) {
+            ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].state = 0;
+            ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].timer = 0;
         }
     }
 }
 
 void bgm_ctrl_clear_bank_slots(void) {
-    extern BgmSeqSlot g_bgmseq_slots[15];
-
     u32 i;
     u32 j;
 
@@ -411,10 +405,6 @@ void bgm_ctrl_clear_bank_slots(void) {
 }
 
 void bgm_ctrl_reset_bgm_slots(void) {
-    extern u8 g_bgm_cur_room_track_pair[];
-
-    extern u32 g_snd_bgm_slot_states[];
-
     s32 i;
 
     bgm_ctrl_clear_bank_slots();
@@ -425,8 +415,8 @@ void bgm_ctrl_reset_bgm_slots(void) {
     i = 3;
     do {
         i--;
-        g_snd_bgm_slot_states[i * 2] = 0xFFFFFF;
-        (g_snd_bgm_slot_states + 1)[i * 2] = 0x6E006E;
+        ((u32 *)g_snd_bgm_slot_states)[i * 2] = 0xFFFFFF;
+        (((u32 *)g_snd_bgm_slot_states) + 1)[i * 2] = 0x6E006E;
     } while (i != 0);
     g_snd_door_edh_loaded_flag = 0;
 }
@@ -449,13 +439,6 @@ void bgm_ctrl_set_stereo_mode(u8 arg0) {
 }
 
 void bgm_ctrl_load_player_se_bank(u8 arg0) {
-    extern s8 g_snd_se_group_handles[];
-
-    extern void rom_archive_load_entry(u16, s32, s32, void *);
-    extern s8 se_bank_push_group(u16, s32, s32);
-    extern s32 g_arena_asset_work_buf;
-    extern SndSfxIdTablePtrs g_snd_sfx_id_table_ptrs;
-
     s32 buf;
 
     task_sleep(1);
@@ -463,24 +446,17 @@ void bgm_ctrl_load_player_se_bank(u8 arg0) {
         se_bank_remove_group(4, 1);
         g_snd_se_group_handles[4] = -1;
     }
-    buf = (g_arena_asset_work_buf + 0x3210) & ~0xF;
+    buf = ((s32)g_arena_asset_work_buf + 0x3210) & ~0xF;
     g_snd_edh_bank_player_ptr = buf;
     do {
-        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[arg0], buf, 1, &k_tag_core_edh);
+        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[arg0], (void *)buf, 1, &k_tag_core_edh);
         g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[arg0], 4, 1);
-        g_snd_sfx_id_table_ptrs.player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[arg0];
+        ((SndSfxIdTablePtrs *)g_snd_sfx_id_table_ptrs)->player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[arg0];
         task_sleep(1);
     } while (g_snd_se_group_handles[4] == -1);
 }
 
 void bgm_ctrl_load_weapon_se_bank(u8 arg0) {
-    extern s8 g_snd_se_group_handles[];
-
-    extern void rom_archive_load_entry(u16, void *, s32, void *);
-    extern s8 se_bank_push_group(u16, s32, s32);
-    extern u8 *g_arena_asset_work_buf;
-    extern s32 g_snd_sfx_id_table_ptrs[];
-
     u8 *buf = g_arena_asset_work_buf + 0x3100;
     if (g_snd_se_group_handles[1] >= 0) {
         se_bank_remove_group(5, 1);
@@ -494,22 +470,14 @@ void bgm_ctrl_load_weapon_se_bank(u8 arg0) {
 }
 
 void bgm_ctrl_select_stage_bgm_table(void) {
-    extern GameStateStageBgm g_game_state;
-
     g_bgm_stage_voice_ready_flag = 0;
     g_bgm_stage_voice_ready_flag = 1;
-    g_bgm_stage_voice_table_ptr = k_bgm_stage_voice_table_ptrs[(g_game_state.game_flags & 0x80000000) != 0][g_game_state.stage_id + 1];
+    g_bgm_stage_voice_table_ptr = k_bgm_stage_voice_table_ptrs[(((GameStateStageBgm *)g_game_state)->game_flags & 0x80000000) != 0][((GameStateStageBgm *)g_game_state)->stage_id + 1];
 }
 
 void bgm_ctrl_load_room_se_bank(void) {
-    extern s8 g_snd_se_group_handles[];
-    extern s32 g_snd_edh_bank_ptrs[];
-
-    extern s8 se_bank_push_group(s32, s32, s32);
-    extern GameStateRoomSe g_game_state;
-
     bgm_ctrl_select_stage_bgm_table();
-    g_snd_edh_bank_ptrs[2] = g_snd_edh_bank_ptrs[5] = g_game_state.rdt_hdr->room_edh_ptr;
+    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = ((GameStateRoomSe *)g_game_state)->rdt_hdr->room_edh_ptr;
     bgm_ctrl_clear_non_looping_se();
     task_sleep(1);
     if (g_snd_se_group_handles[2] >= 0) {
@@ -520,30 +488,22 @@ void bgm_ctrl_load_room_se_bank(void) {
         se_bank_remove_group(7, 1);
         g_snd_se_group_handles[3] = -1;
     }
-    if (g_game_state.sys_flags & 0x200000) {
+    if (((GameStateRoomSe *)g_game_state)->sys_flags & 0x200000) {
         g_snd_sfx_id_table_room_ptr[0] = *k_bgm_room_se_sfx_table_extra_ptr;
         g_snd_se_group_handles[2] = se_bank_push_group(*k_bgm_room_se_group_id_extra_ptr, 6, 1);
     } else {
-        g_snd_sfx_id_table_room_ptr[0] = k_bgm_room_se_sfx_table_ptrs[g_game_state.stage_id][g_game_state.room_id];
-        g_snd_se_group_handles[2] = se_bank_push_group(k_bgm_room_se_group_id_ptrs[g_game_state.stage_id][g_game_state.room_id], 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = k_bgm_room_se_sfx_table_ptrs[((GameStateRoomSe *)g_game_state)->stage_id][((GameStateRoomSe *)g_game_state)->room_id];
+        g_snd_se_group_handles[2] = se_bank_push_group(k_bgm_room_se_group_id_ptrs[((GameStateRoomSe *)g_game_state)->stage_id][((GameStateRoomSe *)g_game_state)->room_id], 6, 1);
     }
-    g_snd_room_reverb_amount = g_game_state.rdt_hdr->reverb_level << 2;
+    g_snd_room_reverb_amount = ((GameStateRoomSe *)g_game_state)->rdt_hdr->reverb_level << 2;
 }
 
 void bgm_ctrl_load_enemy_se_bank(void) {
-    extern s8 g_snd_se_group_handles[];
-
-    extern void rom_archive_load_entry(u32, s32, s32, void *);
-    extern s8 se_bank_push_group(u32, s32, s32);
-    extern s32 g_arena_asset_work_buf;
-    extern GameStateEnemySe g_game_state;
-    extern s32 g_snd_sfx_id_table_ptrs[];
-
-    u8 idx = g_game_state.enemy_se_idx;
+    u8 idx = ((GameStateEnemySe *)g_game_state)->enemy_se_idx;
 
     if (idx != 0xFF) {
-        g_snd_edh_bank_enemy_ptr[0] = (g_arena_asset_work_buf + 0x3310) & ~0xF;
-        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], g_snd_edh_bank_enemy_ptr[0], 1, &k_tag_enem_edt);
+        g_snd_edh_bank_enemy_ptr[0] = ((s32)g_arena_asset_work_buf + 0x3310) & ~0xF;
+        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], (void *)g_snd_edh_bank_enemy_ptr[0], 1, &k_tag_enem_edt);
         task_sleep(1);
         if (g_snd_se_group_handles[3] >= 0) {
             se_bank_remove_group(7, 1);
@@ -561,34 +521,25 @@ void bgm_ctrl_on_room_compact_noop(void) {
 }
 
 void bgm_ctrl_copy_room_bgm_table(u16 *arg0) {
-    extern GameStateRoomBgmTable g_game_state;
-
     s32 i = 0x8E;
 
     do {
         i--;
-        g_game_state.arr[i] = arg0[i];
+        ((GameStateRoomBgmTable *)g_game_state)->arr[i] = arg0[i];
     } while (i != 0);
 }
 
 void bgm_ctrl_room_prepare_bgm(void) {
-    extern void bgmseq_fade_slot(s32, s32, s32);
-    extern GameStateRoomBgmPrep g_game_state;
-    extern BgmPair g_room_bgm_table[];
-    extern BgmPair g_bgm_cur_room_track_pair;
-    extern BgmPair *g_bgm_room_track_pair_ptr;
-    extern SoundSlot g_snd_bgm_slot_states[3];
-
     u32 b0, b1;
     s32 changed;
 
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    if ((g_game_state.sys_flags & 0x2000) != 0) {
+    if ((((GameStateRoomBgmPrep *)g_game_state)->sys_flags & 0x2000) != 0) {
         return;
     }
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[g_game_state.stage_id]];
-    g_bgm_room_track_pair_ptr += g_game_state.room_id;
+    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmPrep *)g_game_state)->stage_id]];
+    g_bgm_room_track_pair_ptr += ((GameStateRoomBgmPrep *)g_game_state)->room_id;
     b0 = g_bgm_room_track_pair_ptr->main_track;
     b1 = g_bgm_room_track_pair_ptr->sub_track;
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
@@ -597,7 +548,7 @@ void bgm_ctrl_room_prepare_bgm(void) {
     }
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
     g_rdt_load_step_depth++;
-    if ((b0 & 0x3F) != (g_bgm_cur_room_track_pair.main_track & 0x3F)) {
+    if ((b0 & 0x3F) != (((BgmPair *)g_bgm_cur_room_track_pair)->main_track & 0x3F)) {
         changed = 1;
         g_rdt_load_step_counters[g_rdt_load_step_depth] = 0;
         if ((s8)sndmgr_load_main_bgm() != 0) {
@@ -630,7 +581,7 @@ void bgm_ctrl_room_prepare_bgm(void) {
             g_snd_bgm_slot_states[0].pending_mode = 0;
         }
     }
-    if ((b1 & 0x3F) != (g_bgm_cur_room_track_pair.sub_track & 0x3F) || changed == 1) {
+    if ((b1 & 0x3F) != (((BgmPair *)g_bgm_cur_room_track_pair)->sub_track & 0x3F) || changed == 1) {
         g_rdt_load_step_counters[g_rdt_load_step_depth] = 9;
         if ((s8)sndmgr_load_sub_bgm() != 0) {
             g_snd_bgm_slot_states[1].pending_mode = 0xFF;
@@ -653,28 +604,19 @@ void bgm_ctrl_room_prepare_bgm(void) {
         }
     }
     g_rdt_load_step_depth--;
-    g_bgm_cur_room_track_pair = *g_bgm_room_track_pair_ptr;
+    *(BgmPair *)g_bgm_cur_room_track_pair = *g_bgm_room_track_pair_ptr;
 }
 
 void bgm_ctrl_room_fadeout_bgm(void) {
-    extern s16 bgmseq_is_slot_playing(s8, s32);
-
-    extern void bgmseq_fade_slot(s8, s32, s32);
-    extern GameStateRoomBgmFade g_game_state;
-    extern u8 g_room_bgm_table[];
-    extern u8 g_bgm_cur_room_track_pair[2];
-    extern u8 *g_bgm_room_track_pair_ptr;
-    extern BgmFadeSlotState g_snd_bgm_slot_states[3];
-
     s32 i;
     u8 *p;
 
-    if (g_game_state.sys_flags & 0x2000) {
+    if (((GameStateRoomBgmFade *)g_game_state)->sys_flags & 0x2000) {
         return;
     }
-    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[g_game_state.stage_id] * 2];
-    p = g_bgm_room_track_pair_ptr + g_game_state.room_id * 2;
-    g_bgm_room_track_pair_ptr = p;
+    g_bgm_room_track_pair_ptr = &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmFade *)g_game_state)->stage_id]];
+    p = (u8 *)g_bgm_room_track_pair_ptr + ((GameStateRoomBgmFade *)g_game_state)->room_id * 2;
+    g_bgm_room_track_pair_ptr = (BgmPair *)p;
     if ((p[0] & 0x3F) != (g_bgm_cur_room_track_pair[0] & 0x3F)) {
         sndmgr_fade_out_bgm(90, 22);
         return;
@@ -697,10 +639,7 @@ void bgm_ctrl_room_fadeout_bgm(void) {
 }
 
 void bgm_ctrl_room_start_bgm(void) {
-    extern GameStateRoomBgmStart g_game_state;
-    extern BgmStartSlotState g_snd_bgm_slot_states[3];
-
-    if (!(g_game_state.sys_flags & 0x2000)) {
+    if (!(((GameStateRoomBgmStart *)g_game_state)->sys_flags & 0x2000)) {
         if (g_snd_bgm_slot_states[0].pending_mode != 0xFF) {
             if (g_snd_bgm_slot_states[0].pending_mode == 0) {
                 if (g_snd_bgm_slot_states[0].seq_slot >= 0) {

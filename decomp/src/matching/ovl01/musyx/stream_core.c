@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/stream_core (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/musyx/stream_core.c (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
 

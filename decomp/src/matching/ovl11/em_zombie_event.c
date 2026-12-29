@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl11/ovl11_mod_07 (7 TUs, profile=gcc281_o2_asn64) */
+/* ovl11/em_zombie_event.c (7 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 

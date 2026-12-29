@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl07/ovl07_mod_02 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl07/ending_credits.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

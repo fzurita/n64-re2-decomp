@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl37/ovl37_mod_01 (5 TUs, profile=gcc281_o2_asn64) */
+/* ovl37/em_cutscene_ent.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

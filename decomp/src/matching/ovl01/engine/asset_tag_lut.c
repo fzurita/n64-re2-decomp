@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_094 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/engine/asset_tag_lut.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

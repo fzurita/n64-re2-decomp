@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_243 (6 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/itembox_ui.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 enum ItemBoxSubState {

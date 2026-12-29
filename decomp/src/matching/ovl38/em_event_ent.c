@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl38/ovl38_mod_01 (5 TUs, profile=gcc281_o2_asn64) */
+/* ovl38/em_event_ent.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum EventEntSubStep {

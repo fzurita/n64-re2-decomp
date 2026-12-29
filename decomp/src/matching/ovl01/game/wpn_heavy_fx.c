@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_173 (17 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/wpn_heavy_fx.c (17 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

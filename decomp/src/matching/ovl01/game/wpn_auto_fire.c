@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_175 (5 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/wpn_auto_fire.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum WpnAutoFireStep {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_112 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/sram_save.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

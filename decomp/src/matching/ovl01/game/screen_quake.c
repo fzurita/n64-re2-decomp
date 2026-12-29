@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_199 (2 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/screen_quake.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

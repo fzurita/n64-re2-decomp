@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl02/ovl02_mod_12 (3 TUs, profile=gcc281_o2_asn64) */
+/* ovl02/mpeg_mem.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 extern s32 g_mpeg_arena_offset;

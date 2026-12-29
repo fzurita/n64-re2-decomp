@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_084 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/game/n64_task_sched.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef enum N64SchedProfOp {
@@ -94,6 +94,8 @@ typedef struct {
     OSViFieldRegs fldRegs[2];
 } OSViMode;
 
+typedef void (*N64SchedAudioStepCb)(void);
+
 extern u8 g_n64_sched_custom_task_state;
 extern u8 g_n64_sched_active_dp_task_id;
 extern u8 g_n64_sched_active_sp_task_id;
@@ -170,6 +172,17 @@ extern s32 g_n64_sched_vi_crop_left;
 extern s32 g_n64_sched_vi_crop_top;
 extern s32 g_n64_sched_vi_crop_right;
 extern s32 g_n64_sched_vi_crop_bottom;
+extern TimerSlot g_n64_sched_prof_slots[16][3];
+extern u32 g_n64_sched_prof_sample_limit;
+extern void *g_n64_sched_custom_sp_task;
+extern Task64 g_n64_sched_rsp_tasks[];
+extern u8 g_n64_sched_task_states[8];
+extern void *g_n64_sched_audio_sp_task;
+extern OSThread g_n64_sched_game_thread;
+extern N64SchedAudioStepCb g_n64_sched_audio_step_cb;
+extern volatile s32 g_n64_sched_retrace_count;
+extern volatile s32 g_n64_sched_frame_submit_cnt;
+extern OSViMode g_n64_sched_vi_mode_pending;
 
 extern u64 osGetTime(void);
 extern void osDpSetStatus(s32);
@@ -206,11 +219,14 @@ extern void fmvplay_rsp_done_callback(void);
 extern void sndSetActive(void);
 extern s32 osSetEventMesg();
 extern s32 osCreateViManager();
+extern s32 osRecvMesg(void *, volatile void *, s32);
+extern s32 osSendMesg(void *, s32, s32);
+extern void osCreateMesgQueue(void *, void *, s32);
+extern void osCreateThread(void *, s32, void (*)(void), s32, void *, s32);
+extern void osStartThread(void *);
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2);
 
 void *n64_sched_get_prof_slot(s32 arg0, s32 arg1) {
-    extern SchedProfSlot g_n64_sched_prof_slots[][3];
-
     return &g_n64_sched_prof_slots[arg0][arg1];
 }
 
@@ -222,8 +238,6 @@ s32 n64_sched_u32_diff_wrap(u32 arg0, u32 arg1) {
 }
 
 void n64_sched_set_prof_limit(s32 arg0) {
-    extern s32 g_n64_sched_prof_sample_limit;
-
     g_n64_sched_prof_sample_limit = arg0;
 }
 
@@ -245,9 +259,6 @@ void n64_sched_reset_all_prof(void) {
 }
 
 void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2) {
-    extern TimerSlot g_n64_sched_prof_slots[16][3];
-    extern u32 g_n64_sched_prof_sample_limit;
-
     u64 dt;
 
     if (arg1 == 3) {
@@ -289,12 +300,6 @@ void n64_sched_prof_mark(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void n64_sched_dispatch_rsp_task(void) {
-    extern void *g_n64_sched_custom_sp_task;
-    extern Task64 g_n64_sched_rsp_tasks[];
-
-    extern u8 g_n64_sched_task_states[5];
-    extern void *g_n64_sched_audio_sp_task;
-
     s32 mask = os_disable_interrupts();
 
     if (g_n64_sched_active_sp_task_id == 5) {
@@ -359,9 +364,6 @@ void n64_sched_dispatch_rsp_task(void) {
 }
 
 void n64_sched_update_thread_prios(void) {
-    extern s32 g_n64_sched_game_thread;
-    extern void osStartThread(void *);
-
     if (k_n64_sched_audio_thread_enabled == 0) {
         osStopThread(&g_n64_sched_audio_thread);
     } else {
@@ -386,27 +388,19 @@ void n64_sched_update_thread_prios(void) {
 }
 
 void n64_sched_set_audio_cb(s32 arg0) {
-    extern s32 g_n64_sched_audio_step_cb;
-
-    g_n64_sched_audio_step_cb = arg0;
+    g_n64_sched_audio_step_cb = (N64SchedAudioStepCb)arg0;
 }
 
 void n64_sched_clear_audio_cb(void) {
-    extern s32 g_n64_sched_audio_step_cb;
-
-    g_n64_sched_audio_step_cb = 0;
+    g_n64_sched_audio_step_cb = NULL;
 }
 
 void n64_sched_submit_audio_task(s32 arg0) {
-    extern s32 g_n64_sched_audio_sp_task;
-
-    g_n64_sched_audio_sp_task = arg0;
+    g_n64_sched_audio_sp_task = (void *)arg0;
     g_n64_sched_audio_task_submitted = 1;
 }
 
 void n64_sched_wait_audio_done(void) {
-    extern s32 osRecvMesg();
-
     s32 sp10;
 
     osRecvMesg(&g_n64sched_audio_done_mq, &sp10, 1);
@@ -417,22 +411,18 @@ void n64_sched_set_vi_swap_enable(s32 arg0) {
 }
 
 void n64_sched_run_audio_step(void) {
-    extern void osRecvMesg(void *, s32, s32);
-    extern void (*g_n64_sched_audio_step_cb)(void);
-    extern SchedTaskStateRow g_n64_sched_task_states;
-
     osRecvMesg(&g_n64_sched_audio_tick_mq, 0, 1);
-    if (g_n64_sched_task_states.audio_state == 0) {
+    if (g_n64_sched_task_states[4] == 0) {
         g_n64_sched_audio_task_submitted = 0;
         n64_sched_prof_mark(4, 0, 1);
         g_n64_sched_audio_step_state = 4;
-        g_n64_sched_task_states.audio_state = 1;
+        g_n64_sched_task_states[4] = 1;
         if (g_n64_sched_audio_step_cb != NULL) {
             g_n64_sched_audio_step_cb();
         }
-        g_n64_sched_task_states.audio_state = 4;
+        g_n64_sched_task_states[4] = 4;
         if (g_n64_sched_audio_task_submitted == 0) {
-            g_n64_sched_task_states.audio_state = 8;
+            g_n64_sched_task_states[4] = 8;
         }
         g_n64_sched_audio_step_state = 0xA;
         n64_sched_dispatch_rsp_task();
@@ -448,10 +438,6 @@ void n64_sched_audio_thread_entry(void) {
 }
 
 s32 n64_sched_wait_retrace(s32 arg0) {
-    extern volatile s32 g_n64_sched_retrace_count;
-
-    extern s32 osRecvMesg(void *, s32 *, s32);
-
     s32 sp10;
     s32 var_s0;
 
@@ -473,16 +459,10 @@ s32 n64_sched_wait_retrace(s32 arg0) {
 }
 
 void n64_sched_wait_fb_swap(void) {
-    extern s32 osRecvMesg();
-
     osRecvMesg(&g_n64sched_fb_swap_mq, 0, 1);
 }
 
 void n64_sched_wait_gfx_task0(void) {
-    extern volatile s32 g_n64_sched_frame_submit_cnt;
-
-    extern s32 osRecvMesg();
-
     while (1) {
         if (g_n64_sched_gfx_task0_done_cnt == g_n64_sched_frame_submit_cnt) {
             break;
@@ -492,10 +472,6 @@ void n64_sched_wait_gfx_task0(void) {
 }
 
 s32 n64_sched_wait_gfx_task1(s32 arg0) {
-    extern volatile s32 g_n64_sched_frame_submit_cnt;
-
-    extern s32 osRecvMesg();
-
     if (arg0 != 0) {
         return 0;
     }
@@ -508,9 +484,6 @@ s32 n64_sched_wait_gfx_task1(s32 arg0) {
 }
 
 void n64_sched_wait_gfx_task2(s32 arg0) {
-    extern s32 osRecvMesg(void *, s32 *, s32);
-    extern s32 g_n64_sched_frame_submit_cnt;
-
     while (1) {
         if (g_n64_sched_gfx_task2_done_cnt == g_n64_sched_frame_submit_cnt + arg0) {
             return;
@@ -520,9 +493,6 @@ void n64_sched_wait_gfx_task2(s32 arg0) {
 }
 
 void n64_sched_wait_gfx_task3(s32 arg0) {
-    extern volatile s32 g_n64_sched_frame_submit_cnt;
-    extern void osRecvMesg(void *, volatile void *, s32);
-
     while (1) {
         if (g_n64_sched_gfx_task3_done_cnt == g_n64_sched_frame_submit_cnt + arg0) {
             return;
@@ -532,9 +502,6 @@ void n64_sched_wait_gfx_task3(s32 arg0) {
 }
 
 void n64_sched_reset_state(void) {
-    extern u8 g_n64_sched_task_states[8];
-    extern s32 g_n64_sched_retrace_count;
-
     g_n64_sched_task_states[0] = 8;
     g_n64_sched_task_states[1] = 8;
     g_n64_sched_task_states[2] = 8;
@@ -588,9 +555,7 @@ void n64_sched_idle_spin_loop(void) {
 }
 
 void n64_sched_commit_vi_and_swap(s32 arg0) {
-    extern SchedViModeBlock g_n64_sched_vi_mode_pending;
-
-    g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
+    g_n64_sched_vi_mode_active = *(SchedViModeBlock *)&g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
     n64_sched_apply_vi_features();
     if (g_n64_sched_vi_swap_enabled != 0) {
@@ -599,8 +564,6 @@ void n64_sched_commit_vi_and_swap(s32 arg0) {
 }
 
 void n64_sched_request_fb_swap(s32 arg0) {
-    extern u8 g_n64_sched_task_states[8];
-
     s32 temp_s0;
 
     temp_s0 = os_disable_interrupts();
@@ -616,10 +579,6 @@ void n64_sched_request_fb_swap(s32 arg0) {
 }
 
 void n64_sched_signal_fb_swap(void) {
-    extern u8 g_n64_sched_task_states[8];
-
-    extern s32 osSendMesg(void *, s32, s32);
-
     s32 temp_a0;
 
     temp_a0 = os_disable_interrupts();
@@ -636,9 +595,7 @@ void n64_sched_signal_fb_swap(void) {
 }
 
 void n64_sched_submit_custom_task(s32 arg0, s32 arg1) {
-    extern s32 g_n64_sched_custom_sp_task;
-
-    g_n64_sched_custom_sp_task = arg0;
+    g_n64_sched_custom_sp_task = (void *)arg0;
     if (arg1 != 0) {
         g_n64_sched_custom_task_state = 5;
         return;
@@ -647,8 +604,6 @@ void n64_sched_submit_custom_task(s32 arg0, s32 arg1) {
 }
 
 void n64_sched_set_audio_pause(s32 arg0) {
-    extern s32 osSendMesg();
-
     s32 temp_v0;
 
     g_n64_sched_audio_paused = arg0;
@@ -662,24 +617,12 @@ void n64_sched_set_audio_pause(s32 arg0) {
 }
 
 void n64_sched_main_thread_entry(void) {
-    extern s32 g_n64_sched_frame_submit_cnt;
-    extern u8 g_n64_sched_rsp_tasks[][0x40];
-    extern u8 g_n64_sched_task_states[];
-    extern s32 g_n64_sched_retrace_count;
-    extern OSThread g_n64_sched_game_thread;
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern void osSendMesg(void *, s32, s32);
-
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern void osCreateThread(void *, s32, void (*)(void), s32, void *, s32);
-    extern void osStartThread(void *);
-
     u32 msg;
     s32 saved;
 
     n64_sched_reset_state();
     romheap_init_audio_pool();
-    gfx_task_system_init(g_n64_sched_rsp_tasks[0], g_n64_sched_rsp_tasks[1], g_n64_sched_rsp_tasks[2], g_n64_sched_rsp_tasks[3]);
+    gfx_task_system_init(&g_n64_sched_rsp_tasks[0], &g_n64_sched_rsp_tasks[1], &g_n64_sched_rsp_tasks[2], &g_n64_sched_rsp_tasks[3]);
     osViSetEvent(&g_n64sched_event_mq, 3, 1);
     osRecvMesg(&g_n64sched_event_mq, &msg, 1);
     osSendMesg(&g_n64sched_event_mq, 0, 0);
@@ -740,7 +683,7 @@ void n64_sched_main_thread_entry(void) {
         case N64_SCHED_MSG_SP_DONE:
             saved = os_disable_interrupts();
             if (g_n64_sched_active_sp_task_id == 5) {
-                if (osSpTaskYielded(g_n64_sched_rsp_tasks[g_n64_sched_yielded_sp_task_id]) == 0) {
+                if (osSpTaskYielded(&g_n64_sched_rsp_tasks[g_n64_sched_yielded_sp_task_id]) == 0) {
                     u8 v = g_n64_sched_yielded_sp_task_id;
                     g_n64_sched_active_sp_task_id = v;
                     g_n64_sched_task_states[v] = 6;
@@ -915,10 +858,6 @@ void n64_sched_main_thread_entry(void) {
 }
 
 void n64_sched_init_and_start(void) {
-    extern s32 osCreateMesgQueue();
-    extern s32 osCreateThread();
-    extern s32 osStartThread();
-
     osCreateViManager(0xFE);
     osCreateMesgQueue(&g_n64sched_event_mq, &g_n64sched_event_msg_buf, 0x14);
     osSetEventMesg(4, &g_n64sched_event_mq, 1);
@@ -958,8 +897,6 @@ void n64_sched_vi_shift_screen(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void n64_sched_vi_configure_mode(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11) {
-    extern OSViMode g_n64_sched_vi_mode_pending;
-
     OSViMode mode;
     s32 off;
     u8 *tbl;

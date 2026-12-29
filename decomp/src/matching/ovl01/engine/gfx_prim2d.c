@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_053 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/engine/gfx_prim2d.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef enum Prim2dBlendMode {
@@ -237,6 +237,11 @@ typedef struct {
     s16 h;
 } PrimClutRect;
 
+extern SVECTOR g_gte_input_vec;
+extern MATRIX g_gte_rot_matrix;
+extern SVECTOR g_gte_sxy0;
+extern SVECTOR g_gte_sxy1;
+extern SVECTOR g_gte_sxy2;
 extern s32 g_gte_trans_vec;
 extern s16 g_gte_screen_z;
 extern u16 g_gfx_cam_proj_h_x;
@@ -246,17 +251,23 @@ extern f32 g_gfx_cam_z_proj_b;
 extern GfxCameraPosState g_gfx_camera_state;
 extern s32 g_prim2d_cached_rgba_tag;
 extern s32 g_prim2d_cached_draw_mode;
+extern u32 g_prim2d_cached_tile_key;
+extern u32 g_prim2d_cached_tlut_addr;
 extern u16 g_prim2d_pipe_synced;
 extern s32 g_prim2d_cached_tex_fmt;
 extern f32 g_main_screen_scale_x;
 extern f32 g_main_screen_scale_y;
 extern Gfx g_gfx_prim2d_dl_limit[];
+extern Gfx k_prim2d_dl_setup_full[];
+extern Gfx k_prim2d_dl_setup_fast[];
 extern Gfx k_prim2d_dl_setup_zbuf_full[];
 extern Gfx k_prim2d_dl_setup_zbuf_fast[];
+extern u8 k_prim2d_quad_vtx_template[];
 extern u16 g_prim2d_cur_z_depth;
 extern s32 g_prim2d_ident_mtx;
 extern s32 k_tag_tim;
 
+extern s32 gte_apply_matrix_sv_asm(void *, void *, void *);
 extern s32 gte_sqrt_u32(s32);
 extern void guMtxIdent(void *);
 extern void rom_archive_load_entry(u16, PrimRomTexHdr *, s32, void *);
@@ -266,9 +277,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3);
 Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1);
 
 void gte_set_rot_matrix(u16 *arg0) {
-    extern u16 g_gte_rot_matrix[];
-
-    u16 *dst = g_gte_rot_matrix;
+    u16 *dst = (u16 *)&g_gte_rot_matrix;
     u16 *src = arg0;
     s32 i;
     for (i = 2; i != -1; i--) {
@@ -302,12 +311,6 @@ void gte_set_trans_matrix(s32 arg0) {
 }
 
 void gte_rot_trans_pers(void *arg0_) {
-    extern SVECTOR g_gte_input_vec;
-    extern SVECTOR g_gte_sxy0;
-    extern s32 gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
-
-    extern MATRIX g_gte_rot_matrix;
-
     SVECTOR *arg0 = arg0_;
 
     SVECTOR sv;
@@ -335,112 +338,92 @@ void gte_rot_trans_pers(void *arg0_) {
 }
 
 void gte_rot_trans_pers3(SVec4 *arg0, SVec4 *arg1, SVec4 *arg2) {
-    extern Mat42 g_gte_rot_matrix;
-    extern s32 gte_apply_matrix_sv_asm(void *, void *, void *);
-
-    extern SVec4 g_gte_input_vec;
-    extern SVec4 g_gte_sxy0;
-    extern SVec4 g_gte_sxy1;
-    extern SVec4 g_gte_sxy2;
-
     SVec4 sp10;
 
     {
         s32 qx, qy;
-        g_gte_input_vec = *arg2;
+        *(SVec4 *)&g_gte_input_vec = *arg2;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
-        sp10.x += g_gte_rot_matrix.tx;
-        sp10.y += g_gte_rot_matrix.ty;
-        sp10.z += g_gte_rot_matrix.tz;
+        sp10.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
+        sp10.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
+        sp10.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
         qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
         qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
-        g_gte_sxy2.z = sp10.z;
+        g_gte_sxy2.vz = sp10.z;
         qx += 0xA0;
-        g_gte_sxy2.x = qx;
+        g_gte_sxy2.vx = qx;
         qy += 0x78;
-        g_gte_sxy2.y = qy;
+        g_gte_sxy2.vy = qy;
     }
 
     {
         s32 qx, qy;
-        g_gte_input_vec = *arg1;
+        *(SVec4 *)&g_gte_input_vec = *arg1;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
-        sp10.x += g_gte_rot_matrix.tx;
-        sp10.y += g_gte_rot_matrix.ty;
-        sp10.z += g_gte_rot_matrix.tz;
+        sp10.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
+        sp10.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
+        sp10.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
         qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
         qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
-        g_gte_sxy1.z = sp10.z;
+        g_gte_sxy1.vz = sp10.z;
         qx += 0xA0;
-        g_gte_sxy1.x = qx;
+        g_gte_sxy1.vx = qx;
         qy += 0x78;
-        g_gte_sxy1.y = qy;
+        g_gte_sxy1.vy = qy;
     }
 
     {
         s32 qx, qy;
-        g_gte_input_vec = *arg0;
+        *(SVec4 *)&g_gte_input_vec = *arg0;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sp10);
-        sp10.x += g_gte_rot_matrix.tx;
-        sp10.y += g_gte_rot_matrix.ty;
-        sp10.z += g_gte_rot_matrix.tz;
+        sp10.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
+        sp10.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
+        sp10.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
         if (sp10.z == 0) {
             sp10.z += 1;
         }
         qx = (s32)(sp10.x * g_gfx_cam_proj_h_x) / sp10.z;
         qy = (s32)(sp10.y * g_gfx_cam_proj_h_y) / sp10.z;
-        g_gte_sxy0.z = sp10.z;
+        g_gte_sxy0.vz = sp10.z;
         qx += 0xA0;
-        g_gte_sxy0.x = qx;
+        g_gte_sxy0.vx = qx;
         qy += 0x78;
-        g_gte_sxy0.y = qy;
+        g_gte_sxy0.vy = qy;
     }
 }
 
 void gte_read_sxy_svector(void *arg0) {
-    extern s16 g_gte_sxy0;
-
     (*(u16 *)(arg0)) = (u16) (*(s16 *)(&g_gte_sxy0));
     (*(u16 *)((s8 *)(arg0) + (2))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
     (*(u16 *)((s8 *)(arg0) + (4))) = (u16) (*(u16 *)((s8 *)(&g_gte_sxy0) + (4)));
 }
 
 s32 gte_calc_cam_dist(s32 *arg0) {
-    extern GteInputVec16 g_gte_input_vec;
-
-    s32 dx = g_gte_input_vec.x - g_gfx_camera_state.x;
-    s32 dy = g_gte_input_vec.y - g_gfx_camera_state.y;
-    s32 dz = g_gte_input_vec.z - g_gfx_camera_state.z;
+    s32 dx = g_gte_input_vec.vx - g_gfx_camera_state.x;
+    s32 dy = g_gte_input_vec.vy - g_gfx_camera_state.y;
+    s32 dz = g_gte_input_vec.vz - g_gfx_camera_state.z;
     s32 r = gte_sqrt_u32(dx * dx + dy * dy + dz * dz);
     *arg0 = r;
     return r;
 }
 
 void gte_read_sxy_packed(s32 *arg0) {
-    extern s16 g_gte_sxy0;
-
     *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
 }
 
 void gte_read_sxy_vector(void *arg0) {
-    extern s16 g_gte_sxy0;
-
     (*(s32 *)(arg0)) = (s32) (*(s16 *)(&g_gte_sxy0));
     (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (2)));
     (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(s16 *)((s8 *)(&g_gte_sxy0) + (4)));
 }
 
 void gte_read_sxy3_packed(s32 *arg0, s32 *arg1, s32 *arg2) {
-    extern s16 g_gte_sxy0;
-    extern s16 g_gte_sxy1;
-    extern s16 g_gte_sxy2;
-
     *arg0 = ((*(s16 *)(&g_gte_sxy0)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy0) + (2)));
     *arg1 = ((*(s16 *)(&g_gte_sxy1)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy1) + (2)));
     *arg2 = ((*(s16 *)(&g_gte_sxy2)) << 0x10) | (*(u16 *)((s8 *)(&g_gte_sxy2) + (2)));
@@ -475,9 +458,6 @@ s16 gte_project_quad_packed(void *arg0, void *arg1, void *arg2, void *arg3, s32 
 }
 
 void prim_reset_rdp_cache(void) {
-    extern s32 g_prim2d_cached_tile_key;
-    extern s32 g_prim2d_cached_tlut_addr;
-
     g_prim2d_cached_rgba_tag = -1;
     g_prim2d_cached_tlut_addr = 0;
     g_prim2d_cached_tile_key = 0;
@@ -485,9 +465,6 @@ void prim_reset_rdp_cache(void) {
 }
 
 s32 prim_draw_ft4_batch_sorted(s32 arg0, PrimSortFt4Item *arg1, PrimSortFt4Item *arg2) {
-    extern s32 g_prim2d_cached_tile_key;
-    extern s32 g_prim2d_cached_tlut_addr;
-
     PrimSortFt4Item *q;
     PrimSortFt4Item *saved;
     PrimSortTex *tex;
@@ -529,9 +506,6 @@ s32 prim_draw_ft4_batch_sorted(s32 arg0, PrimSortFt4Item *arg1, PrimSortFt4Item 
 }
 
 s32 prim_draw_sprt_list(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 g_prim2d_cached_tile_key;
-    extern s32 g_prim2d_cached_tlut_addr;
-
     g_prim2d_cached_rgba_tag = -1;
     g_prim2d_cached_tlut_addr = 0;
     g_prim2d_cached_tile_key = 0;
@@ -543,8 +517,6 @@ s32 prim_draw_sprt_list(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 prim_draw_sprt8_list(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 g_prim2d_cached_tile_key;
-
     g_prim2d_cached_rgba_tag = -1;
     g_prim2d_cached_tile_key = 0;
     while (arg1 != arg2) {
@@ -565,12 +537,6 @@ s32 prim_draw_sprt8(s32 arg0, PrimSprt8 *arg1) {
 
 #define EMIT(gdl, a, b) { Gfx *_g = (gdl)++; _g->w0 = (a); _g->w1 = (b); }
 Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
-    extern u32 g_prim2d_cached_tile_key;
-    extern u32 g_prim2d_cached_tlut_addr;
-
-    extern Gfx k_prim2d_dl_setup_full[];
-    extern Gfx k_prim2d_dl_setup_fast[];
-
     u16 cur_y = 0;
     u16 h;
     u16 y;
@@ -778,12 +744,6 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 arg2, u16 arg3) {
 
 #define GBI(dl, a, b) { Gfx *_g = (dl)++; _g->w0 = (a); _g->w1 = (b); }
 Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
-    extern u32 g_prim2d_cached_tile_key;
-    extern u32 g_prim2d_cached_tlut_addr;
-
-    extern Gfx k_prim2d_dl_setup_full[];
-    extern Gfx k_prim2d_dl_setup_fast[];
-
     Tex44 *tex;
     s16 sx0, sx1, sy0, sy1;
     u16 sw, sh;
@@ -1010,14 +970,6 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *arg1) {
 }
 
 Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
-    extern u32 g_prim2d_cached_tile_key;
-    extern u32 g_prim2d_cached_tlut_addr;
-
-    extern Gfx k_prim2d_dl_setup_full[];
-    extern Gfx k_prim2d_dl_setup_fast[];
-
-    extern u8 k_prim2d_quad_vtx_template[];
-
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
     s16 u0, v0;
     s16 tw, th;
@@ -1355,13 +1307,6 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *arg1, u8 arg2) {
 
 #define PIPE_SYNC(gdl) { if (g_prim2d_pipe_synced == 0) { EMIT(gdl, 0xE7000000, 0); g_prim2d_pipe_synced = 1; } }
 Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
-    extern u32 g_prim2d_cached_tile_key;
-    extern u32 g_prim2d_cached_tlut_addr;
-
-    extern Gfx k_prim2d_dl_setup_full[];
-
-    extern s32 k_prim2d_quad_vtx_template;
-
     u16 w;
     u16 h;
     u16 tile_h;
@@ -1525,7 +1470,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
         }
     }
 
-    EMIT(gdl, 0x01004008, (u32)&k_prim2d_quad_vtx_template);
+    EMIT(gdl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
     EMIT(gdl, 0x02180000, ((u32)sx0 << 18) | ((u32)sy0 << 2));
     EMIT(gdl, 0x02180002, ((u32)sx1 << 18) | ((u32)sy1 << 2));
     EMIT(gdl, 0x02180004, ((u32)sx2 << 18) | ((u32)sy2 << 2));
@@ -1540,14 +1485,11 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
 }
 
 Gfx *prim_begin_2d_dl(Gfx *gdl) {
-    extern s32 k_prim2d_dl_setup_full;
-    extern s32 k_prim2d_dl_setup_fast;
-
     guMtxIdent(&g_prim2d_ident_mtx);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_prim2d_dl_setup_full;
+        _g->w1 = (u32)k_prim2d_dl_setup_full;
     }
     {
         Gfx *_g = gdl++;
@@ -1567,7 +1509,7 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDE000000;
-        _g->w1 = (u32)&k_prim2d_dl_setup_fast;
+        _g->w1 = (u32)k_prim2d_dl_setup_fast;
     }
     g_prim2d_cur_z_depth = 100;
     {
@@ -1579,10 +1521,6 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
 }
 
 Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
-    extern Gfx k_prim2d_dl_setup_full[];
-
-    extern Gfx k_prim2d_dl_setup_fast[];
-
     s16 x0;
     u16 x1;
     u16 y0;
@@ -1652,10 +1590,6 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *arg1) {
 }
 
 Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
-    extern s32 k_prim2d_quad_vtx_template;
-
-    extern s32 k_prim2d_dl_setup_fast;
-
     u16 x0 = (u32)(arg1->x0 * g_main_screen_scale_x) + 1;
     u16 y0 = (u32)(arg1->y0 * g_main_screen_scale_y);
     u16 x1 = (u32)(arg1->x1 * g_main_screen_scale_x) + 1;
@@ -1673,7 +1607,7 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
         g_prim2d_cached_draw_mode = 0;
     }
 
-    GBI(dl, 0xDE000000, (u32)&k_prim2d_dl_setup_fast);
+    GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
 
     if (arg1->u.rgba != (u32)g_prim2d_cached_rgba_tag) {
         switch (arg1->u.c.a) {
@@ -1714,7 +1648,7 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *arg1) {
         g_prim2d_cached_rgba_tag = arg1->u.rgba;
     }
 
-    GBI(dl, 0x01004008, (u32)&k_prim2d_quad_vtx_template);
+    GBI(dl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
     GBI(dl, 0x02180000, (x0 << 18) | (y0 << 2));
     GBI(dl, 0x02180002, (x1 << 18) | (y1 << 2));
     GBI(dl, 0x02180004, (x2 << 18) | (y2 << 2));

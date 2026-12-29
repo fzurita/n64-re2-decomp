@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/text2/ovl01_text2_01 (4 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/audio/audio_dma_queue.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef struct {

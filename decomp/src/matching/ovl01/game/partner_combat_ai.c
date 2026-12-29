@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_212 (15 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/partner_combat_ai.c (15 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum PartnerGunDrawStep {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/musyx/synthdata (profile=gcc281_o2_nofix4300_asn64) */
+/* ovl01/musyx/synthdata.c (profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
 #include "re2_constants.h"

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_248 (3 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/fmv_player.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum FmvVblankState {

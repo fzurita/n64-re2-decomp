@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl01/game/ovl01_mod_174 (9 TUs, profile=gcc281_o2_asn64) */
+/* ovl01/game/wpn_projectile.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 typedef enum BowgunBoltState {
