@@ -49,6 +49,7 @@ SECTIONS {
         build/matching/ovl02/auto/ovl02_8017dd70.o(.ovl02.text)
         build/matching/ovl02/auto/ovl02_8017dd78.o(.ovl02.text)
         build/res/ovl02/ovl02_text_002.o(.ovl02.text)
+        build/matching/ovl02/hard_h3_p7/ovl02_8017ddb0.o(.ovl02.text)
         build/matching/ovl02/auto/ovl02_8017df4c.o(.ovl02.text)
         build/matching/ovl02/w14_o7/ovl02_8017df6c.o(.ovl02.text)
         build/matching/ovl02/w12_o2/ovl02_8017ebb8.o(.ovl02.text)
@@ -119,9 +120,9 @@ SECTIONS {
         build/matching/ovl02/w12_o0/ovl02_80183668.o(.ovl02.text)
         build/matching/ovl02/w14_o3/ovl02_801837f0.o(.ovl02.text)
         build/matching/ovl02/w12_o3/ovl02_80183a40.o(.ovl02.text)
-        build/res/ovl02/ovl02_text_009.o(.ovl02.text)
+        build/matching/ovl02/hard_h3_p7/ovl02_80183b90.o(.ovl02.text)
         build/matching/ovl02/hard_h3_p1/ovl02_80183ea4.o(.ovl02.text)
-        build/res/ovl02/ovl02_text_010.o(.ovl02.text)
+        build/res/ovl02/ovl02_text_009.o(.ovl02.text)
     }
     .ovl02.data 0x80184ac0 : {
         build/res/ovl02/ovl02_data_000.o(.ovl02.data)

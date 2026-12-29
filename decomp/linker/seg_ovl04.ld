@@ -32,6 +32,7 @@ SECTIONS {
         build/matching/ovl04/w14_o3/ovl04_8017ff0c.o(.ovl04.text)
         build/matching/ovl04/auto/ovl04_8017ff80.o(.ovl04.text)
         build/matching/ovl04/hard_h2_p5/ovl04_8017ff88.o(.ovl04.text)
+        build/matching/ovl04/hard_h3_p7/ovl04_80180020.o(.ovl04.text)
         build/res/ovl04/ovl04_text_000.o(.ovl04.text)
     }
     .ovl04.data 0x801801f0 : {
