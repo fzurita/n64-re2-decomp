@@ -22,7 +22,9 @@ typedef struct {
     u32 system_flags;
 } GameState;
 typedef struct {
-    u8 pad0[0xC];
+    u8 pad0[8];
+    u16 width;
+    u16 height;
     s16 clip_ids[0x28];
     u8 clip_flags[0x28];
     u8 clip_frame_rates[0x28];
@@ -53,6 +55,8 @@ extern volatile s32 g_mpeg_prev_speech_handle;
 extern volatile s32 g_mpeg_cur_bgm_handle;
 extern s32 g_mpeg_saved_video_mode;
 extern volatile s32 g_mpeg_fb_pillarbox_cleared[2];
+extern MovieEntry k_fmvplay_movie_table[];
+extern RingBuf **g_mpeg_pad_ring_buf;
 
 extern void osViSetMode();
 extern s32 osViSetSpecialFeatures();
@@ -90,8 +94,6 @@ void mpeg_setup_vi_mode(s32 arg0, s32 arg1) {
 }
 
 void mpeg_apply_vi_mode(void) {
-    extern FmvMovieDims k_fmvplay_movie_table[];
-
     mpeg_setup_vi_mode(k_fmvplay_movie_table[g_fmvplay_movie_idx].width, k_fmvplay_movie_table[g_fmvplay_movie_idx].height);
     g_n64_sched_vi_mode_active = g_n64_sched_vi_mode_pending;
     osViSetMode(&g_n64_sched_vi_mode_active);
@@ -102,14 +104,10 @@ void mpeg_apply_vi_mode(void) {
 }
 
 void mpeg_init_pad_handle(void) {
-    extern s32 g_mpeg_pad_ring_buf;
-
-    *(s32 *)((s32)&g_mpeg_pad_ring_buf) = pad_ring_get_port(g_pad_ring_mgr, 0);
+    *(s32 *)&g_mpeg_pad_ring_buf = pad_ring_get_port(g_pad_ring_mgr, 0);
 }
 
 u32 mpeg_check_skip_button(void) {
-    extern RingBuf **g_mpeg_pad_ring_buf;
-
     RingBuf *rb;
     u32 t1, t0, a3, v0, a1, a0;
     s32 idx;
@@ -154,8 +152,6 @@ u32 mpeg_check_skip_button(void) {
 }
 
 void mpeg_play_movie(void) {
-    extern MovieEntry k_fmvplay_movie_table[];
-
     s32 flag;
     s32 mode;
     s32 cont;

@@ -271,74 +271,70 @@ extern u8 g_gfx_mirror_view_mtx[];
 extern s32 k_tag_t64;
 extern s32 g_em_eyeball_tex_slot;
 extern u16 k_t64rq_tex_set_rom_id_table[];
+extern u8 g_t64rq_bucket_mgr[];
+extern u8 g_t64rq_render_node_pool[];
 
 extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 
 s32 t64rq_init_bucket_pool(void) {
-    extern T64BucketMgrInit g_t64rq_bucket_mgr;
-
     s32 i;
 
     for (i = 0; i < 128; i++) {
-        g_t64rq_bucket_mgr.buckets[i].key = 0;
-        g_t64rq_bucket_mgr.buckets[i].next_free = i + 1;
-        g_t64rq_bucket_mgr.buckets[i].head = 0;
+        ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].key = 0;
+        ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].next_free = i + 1;
+        ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].head = 0;
     }
-    g_t64rq_bucket_mgr.buckets[0].next_free = 0;
-    g_t64rq_bucket_mgr.used_mask[0] = 1;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[0].next_free = 0;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->used_mask[0] = 1;
     for (i = 1; i < 4; i++) {
-        g_t64rq_bucket_mgr.used_mask[i] = 0;
+        ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->used_mask[i] = 0;
     }
-    g_t64rq_bucket_mgr.active_count = 0;
-    g_t64rq_bucket_mgr.buckets[127].next_free = 0;
-    g_t64rq_bucket_mgr.gen_counter = 0;
-    g_t64rq_bucket_mgr.free_head = 1;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->active_count = 0;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[127].next_free = 0;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->gen_counter = 0;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->free_head = 1;
     return 1;
 }
 
 s32 t64rq_register_tex_single(s32 arg0) {
-    extern T64BucketMgrSingle g_t64rq_bucket_mgr;
-
     s32 mask;
     s32 idx;
     s32 gen;
 
     mask = os_disable_interrupts();
-    idx = g_t64rq_bucket_mgr.free_head;
+    idx = ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->free_head;
     if (idx >= 0) {
-        g_t64rq_bucket_mgr.free_head = g_t64rq_bucket_mgr.buckets[idx].tex0;
+        ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->free_head = ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    g_t64rq_bucket_mgr.used_mask[idx >> 5] |= 1 << (idx & 0x1F);
-    g_t64rq_bucket_mgr.buckets[idx].tex0 = arg0;
-    g_t64rq_bucket_mgr.buckets[idx].tex1 = 0;
-    g_t64rq_bucket_mgr.buckets[idx].head = 0;
-    gen = g_t64rq_bucket_mgr.gen_counter;
-    g_t64rq_bucket_mgr.buckets[idx].key = idx | (gen << 8);
-    g_t64rq_bucket_mgr.gen_counter = gen + 1;
-    g_t64rq_bucket_mgr.active_count++;
-    return g_t64rq_bucket_mgr.buckets[idx].key;
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex0 = arg0;
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex1 = 0;
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].head = 0;
+    gen = ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->gen_counter;
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].key = idx | (gen << 8);
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->gen_counter = gen + 1;
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->active_count++;
+    return ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].key;
 }
 
 s32 t64rq_register_tex_dual(s32 arg0, s32 arg1) {
-    extern T64BucketMgrDual g_t64rq_bucket_mgr;
-
     s32 mask = os_disable_interrupts();
-    s32 idx = g_t64rq_bucket_mgr.free_head;
+    s32 idx = ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->free_head;
 
     if (idx >= 0) {
-        g_t64rq_bucket_mgr.free_head = g_t64rq_bucket_mgr.buckets[idx].tex0;
+        ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->free_head = ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    g_t64rq_bucket_mgr.used_mask[idx >> 5] |= 1 << (idx & 0x1F);
-    g_t64rq_bucket_mgr.buckets[idx].tex0 = arg0;
-    g_t64rq_bucket_mgr.buckets[idx].tex1 = arg1;
-    g_t64rq_bucket_mgr.buckets[idx].head = 0;
-    g_t64rq_bucket_mgr.buckets[idx].key = idx | (g_t64rq_bucket_mgr.gen_counter++ << 8);
-    g_t64rq_bucket_mgr.active_count++;
-    return g_t64rq_bucket_mgr.buckets[idx].key;
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex0 = arg0;
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex1 = arg1;
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].head = 0;
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].key = idx | (((T64BucketMgrDual *)g_t64rq_bucket_mgr)->gen_counter++ << 8);
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->active_count++;
+    return ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].key;
 }
 
 static __inline__ T64TexBucketUnreg *get_item(T64BucketMgrUnreg *base, u32 idx) {
@@ -346,15 +342,13 @@ static __inline__ T64TexBucketUnreg *get_item(T64BucketMgrUnreg *base, u32 idx) 
 }
 
 void t64rq_unregister_tex_handle(s32 arg0) {
-    extern T64BucketMgrUnreg g_t64rq_bucket_mgr;
-
     u32 idx;
     T64BucketMgrUnreg *base;
     T64TexBucketUnreg *item;
     s32 sr;
 
     idx = arg0 & 0x7F;
-    base = &g_t64rq_bucket_mgr;
+    base = (T64BucketMgrUnreg *)g_t64rq_bucket_mgr;
     item = get_item(base, idx);
     if (item->key == arg0) {
         base->used_mask[idx >> 5] &= ~(1 << (item->key & 0x1F));
@@ -367,9 +361,7 @@ void t64rq_unregister_tex_handle(s32 arg0) {
 }
 
 void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
-    extern T64BucketMgrRange g_t64rq_bucket_mgr;
-
-    T64BucketMgrRange *g = &g_t64rq_bucket_mgr;
+    T64BucketMgrRange *g = (T64BucketMgrRange *)g_t64rq_bucket_mgr;
     T64TexBucketRange *p = g->buckets;
     T64TexBucketRange *first = NULL;
     s32 head = -1;
@@ -386,7 +378,7 @@ void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
                 if (first == NULL) {
                     first = p;
                 }
-                g_t64rq_bucket_mgr.active_count--;
+                ((T64BucketMgrRange *)g_t64rq_bucket_mgr)->active_count--;
             }
         }
         i++;
@@ -401,10 +393,7 @@ void t64rq_unregister_tex_range(u32 arg0, u32 arg1) {
 }
 
 void t64rq_enqueue_skinned_part(SkinnedPartObj *arg0, SkinnedRenderCtx *arg1, s32 arg2) {
-    extern T64BucketMgrSkinned g_t64rq_bucket_mgr;
-    extern T64SkinnedNode g_t64rq_render_node_pool[];
-
-    T64BucketMgrSkinned *g = &g_t64rq_bucket_mgr;
+    T64BucketMgrSkinned *g = (T64BucketMgrSkinned *)g_t64rq_bucket_mgr;
     SkinnedMeshPartList *sub = arg0->part_list;
     s32 count = sub->count;
     SkinnedSubElem *elem;
@@ -434,7 +423,7 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *arg0, SkinnedRenderCtx *arg1, s3
                 }
             }
         }
-        node = &g_t64rq_render_node_pool[g->node_count++];
+        node = &((T64SkinnedNode *)g_t64rq_render_node_pool)[g->node_count++];
         node->next = bucket->head;
         bucket->head = node;
         node->sub_elem = elem;
@@ -456,10 +445,7 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *arg0, SkinnedRenderCtx *arg1, s3
 }
 
 void t64rq_enqueue_static_model(StaticModelObj *arg0) {
-    extern T64BucketMgrStatic g_t64rq_bucket_mgr;
-    extern T64StaticNode g_t64rq_render_node_pool[];
-
-    T64BucketMgrStatic *mgr = &g_t64rq_bucket_mgr;
+    T64BucketMgrStatic *mgr = (T64BucketMgrStatic *)g_t64rq_bucket_mgr;
     s32 flag0 = g_t64rq_cur_draw_flags;
     MeshGroupHdr *hdr = arg0->group_hdr;
     s32 flag1 = flag0 | 0x10;
@@ -479,7 +465,7 @@ void t64rq_enqueue_static_model(StaticModelObj *arg0) {
         if (idx >= 0 && arg0->tex_handle_tbl != NULL) {
             bkt = &mgr->buckets[arg0->tex_handle_tbl[idx] & 0x7F];
         }
-        node = &g_t64rq_render_node_pool[mgr->node_count++];
+        node = &((T64StaticNode *)g_t64rq_render_node_pool)[mgr->node_count++];
         node->next = bkt->head;
         bkt->head = node;
         node->sub_elem = sub;
@@ -496,14 +482,12 @@ void t64rq_enqueue_static_model(StaticModelObj *arg0) {
 }
 
 void t64rq_begin_frame_queues(void) {
-    extern T64BucketMgrClear g_t64rq_bucket_mgr;
-
     T64BucketHeadClear *var_a2;
     s32 var_a1;
 
     g_t64rq_render_pass_count = 2;
-    g_t64rq_bucket_mgr.node_count = 0;
-    var_a2 = g_t64rq_bucket_mgr.buckets;
+    ((T64BucketMgrClear *)g_t64rq_bucket_mgr)->node_count = 0;
+    var_a2 = ((T64BucketMgrClear *)g_t64rq_bucket_mgr)->buckets;
     var_a1 = 0x7F;
     do {
         var_a2->head = 0;
@@ -519,10 +503,8 @@ void t64rq_begin_frame_queues(void) {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 void t64rq_flush_display_lists(void) {
-    extern T64BucketMgrDraw g_t64rq_bucket_mgr;
-
     GameStateGdl *g = &g_game_state;
-    T64BucketMgrDraw *mgr = &g_t64rq_bucket_mgr;
+    T64BucketMgrDraw *mgr = (T64BucketMgrDraw *)g_t64rq_bucket_mgr;
     GfxCameraState *g13 = &g_gfx_camera_state;
     s32 count;
     LightGroup *cur_lights = NULL;

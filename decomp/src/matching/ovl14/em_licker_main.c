@@ -219,6 +219,7 @@ typedef struct {
     u8 pad0[0x199B8];
     Zone *sca_zone_ptrs[1];
 } LickerClimbGameState;
+typedef s32 (*LickerAiStateFn)();
 
 extern s32 g_player_pos;
 extern LickerUpdateActor *g_actor_ptr_list[];
@@ -231,19 +232,25 @@ extern u16 k_licker_hp_easy_tbl[];
 extern u8 k_licker_init_floor_state_tbl[];
 extern u8 k_licker_init_ceil_state_tbl[];
 extern s32 g_licker_active_tongue_id;
-extern s32 k_licker_ai_state_tbl;
+extern LickerAiStateFn k_licker_ai_state_tbl[];
 extern s32 k_licker_wall_edge_probe;
+extern u8 g_game_state[];
+extern SVECTOR k_licker_ceiling_drop_vec;
+extern SVECTOR g_licker_surface_rot_delta;
 
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
 extern void em_util_reset_local_rot_mtx(LickerAmbushActor *);
+extern void camutil_rotate_vec_y(s16, void *, void *);
 extern void camutil_rotate_vec_y_mtx(s32, s32, SVECTOR *, SVECTOR *);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 extern void actor_trigger_anim_sfx(LickerUpdateActor *);
 extern void col_actor_vs_actor(LickerUpdateActor *, LickerUpdateActor *);
 extern void col_update_actor_cylinders(LickerUpdateActor *, VECTOR *);
 extern void col_check_actor_bg(LickerUpdateActor *, s32);
 extern void blk_path_update_enemy_route(LickerUpdateActor *, void *, s32, s32);
 extern void re2_memset(void *, s32, s32);
-extern void camutil_extract_euler_angles(VECTOR *, LickerRotVec *, void *, LickerRotVec *);
+extern void camutil_extract_euler_angles(VECTOR *, LickerRotVec *, void *, void *);
 extern void licker_update_tongue_parts(LickerUpdateActor *);
 extern void licker_set_height_aim_flags(LickerUpdateActor *, s32);
 extern u32 actor_rand_u8(void);
@@ -258,7 +265,7 @@ extern void em_util_step_anim_move_surface(void *, s32, s32, s32);
 extern void em_util_turn_surface_to_pos(void *, Vec32 *, s32);
 extern u32 sca_get_box_edge_dir(void *, Zone *);
 extern void sca_collect_entries(s32, s32, s32);
-extern s32 licker_probe_surface_ahead(void *, SVec *);
+extern s32 licker_probe_surface_ahead(void *, SVECTOR *);
 extern void licker_calc_climb_target(void *);
 extern void licker_step_toward_climb_anchor(void *);
 extern void licker_snap_to_climb_surface(void *);
@@ -269,10 +276,6 @@ extern s32 licker_check_wall_edge();
 extern s32 *licker_sense_target_floor(void *);
 
 void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_mtx_keyframe(LickerAmbushActor *, s32, s32, s32);
-    extern GState g_game_state;
-    extern SVECTOR k_licker_ceiling_drop_vec;
-
     switch (arg0->state.parts.sub_state) {
     case LICKER_AMBUSH_INIT:
         arg0->wall_box = 0;
@@ -306,7 +309,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
             SVECTOR sv = k_licker_ceiling_drop_vec;
             arg0->pos_y += 0xA8C;
             camutil_rotate_vec_y_mtx(arg0->yaw, arg0->local_mtx, &sv, &sv);
-            g_game_state.cur_enemy->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
+            ((GState *)g_game_state)->cur_enemy->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
             em_util_reset_local_rot_mtx(arg0);
             arg0->state.parts.sub_state++;
         }
@@ -332,11 +335,6 @@ void licker_state_ceiling_ambush(LickerAmbushActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_update(LickerUpdateActor *arg0) {
-    extern void gte_rot_matrix_yxz(LickerRotVec *, s32);
-    extern void camutil_rotate_vec_y(s32, LickerRotVec *, LickerRotVec *);
-    extern LickerUpdateGameState g_game_state;
-    extern LickerRotVec g_licker_surface_rot_delta;
-
     VECTOR v1;
     VECTOR v2;
     LickerRotVec sv1;
@@ -346,7 +344,7 @@ void licker_update(LickerUpdateActor *arg0) {
 
     p = arg0->parts;
     blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
-    if (g_game_state.system_flags & 0x20000000) {
+    if (((LickerUpdateGameState *)g_game_state)->system_flags & 0x20000000) {
         return;
     }
 
@@ -368,7 +366,7 @@ void licker_update(LickerUpdateActor *arg0) {
         arg0->surf_rot.vx = (arg0->surf_rot.vx + 0x40) & ~0x7F;
         arg0->surf_rot.vy = (arg0->surf_rot.vy + 0x40) & ~0x7F;
         arg0->surf_rot.vz = (arg0->surf_rot.vz + 0x40) & ~0x7F;
-        gte_rot_matrix_yxz(&arg0->surf_rot, arg0->local_mtx);
+        gte_rot_matrix_yxz(&arg0->surf_rot, (void *)arg0->local_mtx);
     }
 
     licker_update_tongue_parts(arg0);
@@ -385,7 +383,7 @@ void licker_update(LickerUpdateActor *arg0) {
     col_update_actor_cylinders(arg0, &v1);
 
     arg0->col_hit_id = 0xFF;
-    for (wp = g_actor_ptr_list; wp != g_game_state.actor_list_end; wp++) {
+    for (wp = g_actor_ptr_list; wp != ((LickerUpdateGameState *)g_game_state)->actor_list_end; wp++) {
         if (arg0 != *wp && ((*wp)->flags & 1)) {
             col_actor_vs_actor(*wp, arg0);
         }
@@ -508,20 +506,15 @@ typedef struct {
 } LickerActor;
 
 void licker_init(LickerActor *arg0, s32 arg1, void *arg2) {
-    extern void gte_rot_matrix_yxz(void *, void *);
-    extern void skelanim_step_mtx_keyframe(void *, s32, void *, s32);
-    extern GameState g_game_state;
-    extern LickerInitRotVec g_licker_surface_rot_delta;
-
     LickerModelPart *part;
 
     arg0->dmg_flags = 0;
     arg0->invuln_timer = 0;
     arg0->dmg_y = 0;
     arg0->dmg_x = 0;
-    g_game_state.s18000.pl_attack_cb = (void *)&licker_pl_attack_dispatch;
+    ((GameState *)g_game_state)->s18000.pl_attack_cb = (void *)&licker_pl_attack_dispatch;
     arg0->anim_ctrl = 0x01000000;
-    skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100);
+    skelanim_step_mtx_keyframe(arg0, arg1, (s32)arg2, 0x100);
     arg0->head_part_idx = 8;
     arg0->status_flags = 0;
     arg0->flags |= 0x02000000;
@@ -547,7 +540,7 @@ void licker_init(LickerActor *arg0, s32 arg1, void *arg2) {
     gte_rot_matrix_yxz(&part->rot_x, part->local_mtx);
 
     g_licker_active_tongue_id = 0;
-    if (g_game_state.s18000.game_flags & 0x20) {
+    if (((GameState *)g_game_state)->s18000.game_flags & 0x20) {
         arg0->hp = k_licker_hp_easy_tbl[actor_rand_u8() & 0xF];
         if (bitflag_test(&g_common_flags, 0xA4) != 0) {
             arg0->hp -= 0x14;
@@ -646,21 +639,18 @@ void licker_init(LickerActor *arg0, s32 arg1, void *arg2) {
 }
 
 void licker_ai_dispatch(void *arg0) {
-    ((s32 (*)()) (&k_licker_ai_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_licker_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void licker_state_climb_wall(LickerClimbActor *arg0) {
-    extern LickerClimbGameState g_game_state;
-    extern SVec k_licker_ceiling_drop_vec;
-
-    SVec sp10 = k_licker_ceiling_drop_vec;
+    SVECTOR sp10 = k_licker_ceiling_drop_vec;
     Vec32 sp18;
     Zone **zp;
     s32 dist;
     s32 best;
 
     best = 0x7FFFFFFF;
-    zp = (Zone **)&g_game_state;
+    zp = (Zone **)g_game_state;
     switch (arg0->state.b.sub_state) {
     case LICKER_CLIMB_INIT:
         arg0->anim_id = 1;
@@ -762,10 +752,6 @@ void licker_state_climb_wall(LickerClimbActor *arg0) {
 }
 
 void licker_state_wall_crawl(LickerActor *arg0, s32 arg1, s32 arg2) {
-    extern void camutil_rotate_vec_y(s16, void *, void *);
-    extern s32 skelanim_step_mtx_keyframe();
-    extern SVECTOR g_licker_surface_rot_delta;
-
     SVECTOR sp10;
     s32 res;
 

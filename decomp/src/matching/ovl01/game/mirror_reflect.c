@@ -186,6 +186,7 @@ typedef struct {
 
 extern u32 g_t64rq_cur_draw_flags;
 extern s16 g_mirror_normal_disp_table[2][30];
+extern u8 g_game_state[];
 
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, VECTOR *);
@@ -281,11 +282,9 @@ void mirror_reflect_cam_matrix(MirrorCamCut *arg0, MirrorCamCut *arg1, u8 arg2, 
 }
 
 u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
-    extern MirrorPlaneGameState g_game_state;
-
     s32 arg0 = (s32)arg0_;
     s32 arg2 = (s32)arg2_;
-    MirrorPlaneGameState *g = &g_game_state;
+    MirrorPlaneGameState *g = (MirrorPlaneGameState *)g_game_state;
     s32 off = (arg1 * 8) & 0x3F8;
     s32 a = ((MirrorPlaneVec *)(arg2 - off))->c2 - g->mirror_plane_coord;
     s32 b = ((MirrorPlaneVec *)(arg0 - off))->c3 - g->mirror_plane_coord;
@@ -301,12 +300,10 @@ u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
 }
 
 void mirror_render_actor(MirrorRenderActor *arg0) {
-    extern MirrorRenderGameState g_game_state;
-
     s32 pad[24];
     (void)pad;
 
-    if (g_game_state.mirror_axis == 2 || mirror_is_point_visible(g_game_state.room_data->cam_cuts + (g_game_state.cur_cam_cut << 5), g_game_state.mirror_axis, &arg0->pos_x)) {
+    if (((MirrorRenderGameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(((MirrorRenderGameState *)g_game_state)->room_data->cam_cuts + (((MirrorRenderGameState *)g_game_state)->cur_cam_cut << 5), ((MirrorRenderGameState *)g_game_state)->mirror_axis, &arg0->pos_x)) {
         mirror_cull_actor_parts(arg0);
         g_t64rq_cur_draw_flags |= 1;
         skelanim_render_actor(arg0, arg0->parts_ptr, arg0->actor_flags, &arg0->pos_x);
@@ -315,12 +312,10 @@ void mirror_render_actor(MirrorRenderActor *arg0) {
 }
 
 void mirror_cull_actor_parts(MirrorCullActor *arg0) {
-    extern MirrorCullGameState g_game_state;
-
     MirrorCullPart *p = arg0->parts_ptr;
     s32 count = arg0->part_count;
-    u8 axis = g_game_state.mirror_axis;
-    u8 *base = g_game_state.room_data->cam_cuts + (g_game_state.cur_cam_cut << 5);
+    u8 axis = ((MirrorCullGameState *)g_game_state)->mirror_axis;
+    u8 *base = ((MirrorCullGameState *)g_game_state)->room_data->cam_cuts + (((MirrorCullGameState *)g_game_state)->cur_cam_cut << 5);
 
     do {
         if (p->part_flags & 0x8000) {
@@ -335,12 +330,10 @@ void mirror_cull_actor_parts(MirrorCullActor *arg0) {
 }
 
 void mirror_setup_reflected_cam(void) {
-    extern MirrorSetupGameState g_game_state;
-
     u8 pad[64];
     MirrorCamParams sp50;
 
-    mirror_reflect_cam_matrix(g_game_state.room_data->cam_cuts_addr + (g_game_state.cur_cam_cut << 5), &sp50, g_game_state.mirror_axis, g_game_state.mirror_plane_coord);
+    mirror_reflect_cam_matrix(((MirrorSetupGameState *)g_game_state)->room_data->cam_cuts_addr + (((MirrorSetupGameState *)g_game_state)->cur_cam_cut << 5), &sp50, ((MirrorSetupGameState *)g_game_state)->mirror_axis, ((MirrorSetupGameState *)g_game_state)->mirror_plane_coord);
     camutil_set_mirror_matrix(sp50.cam_pos, sp50.cam_target);
 }
 

@@ -200,13 +200,20 @@ extern u8 g_saveui_reply_mesg_queue[];
 extern s32 g_saveui_saved_bg_image_menu;
 extern u8 g_screen_overlay_mode;
 extern ScreenFadeChannelState g_screen_fade_ctrl;
+extern GameStateSaveUi g_game_state;
+extern Work04 *g_saveui_work_ptr;
 
 extern s32 gfx_get_video_mode_idx();
 extern s32 main_queue_video_mode();
+extern void main_queue_bg_image(s32);
 extern s32 main_request_bg_zbuf_clear();
 extern s32 task_exit();
+extern void task_sleep(s32);
 extern s32 task_suspend();
 extern s32 task_resume();
+extern void fade_start_channel(s32, s32, s32, s32);
+extern void fade_set_channel_rect(s32, s32, s32, s32);
+extern s32 fade_is_channel_done(s32);
 extern PadHandle *pad_ring_get_port(s32, u32);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void font_draw_encoded_str(s32, s32, u8 *, s32);
@@ -236,8 +243,6 @@ void saveui_fade_in(void);
 void saveui_fade_out(s32 arg0);
 
 void saveui_main(void) {
-    extern s32 main_queue_bg_image();
-
     g_pad_menu_mode_stack = (g_pad_menu_mode_stack * 2) | 1;
     *(s32 *)((s32)&g_saveui_saved_video_mode) = gfx_get_video_mode_idx();
     *(s32 *)((s32)&g_saveui_saved_bg_image_main) = g_main_active_bg_id;
@@ -394,8 +399,6 @@ static __inline__ int any_btn_pressed(PadHandle *p) {
 }
 
 s32 saveui_check_cheat_codes(void) {
-    extern GameState g_game_state;
-
     PadHandle *pad;
     s32 any;
 
@@ -408,7 +411,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos])) {
         g_saveui_cheat_invuln_pos++;
         if (k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos] == 0) {
-            g_game_state.s18000.sys_flags |= 9;
+            ((GameState *)&g_game_state)->s18000.sys_flags |= 9;
             return 1;
         }
     } else if (any) {
@@ -418,7 +421,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos])) {
         g_saveui_cheat_ammo_pos++;
         if (k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos] == 0) {
-            g_game_state.s18000.sys_flags = (g_game_state.s18000.sys_flags | 8) & ~1;
+            ((GameState *)&g_game_state)->s18000.sys_flags = (((GameState *)&g_game_state)->s18000.sys_flags | 8) & ~1;
             return 1;
         }
     } else if (any) {
@@ -473,11 +476,6 @@ static const Name21 default_name = { {
 } };
 
 void saveui_run_menu(void) {
-    extern void main_queue_bg_image(s32);
-    extern void task_sleep(s32);
-    extern GameStateSaveUi g_game_state;
-    extern Work04 *g_saveui_work_ptr;
-
     PfsList pfs;
     u8 icon_buf[0x48];
     u8 item_bak[0x2C];
@@ -1025,12 +1023,6 @@ finish_exit:
 }
 
 void saveui_fade_in(void) {
-    extern void fade_start_channel(s32, s32, s32, s32);
-    extern void fade_set_channel_rect(s32, s32, s32, s32);
-    extern s32 fade_is_channel_done(s32);
-    extern void task_sleep(s32);
-    extern Work *g_saveui_work_ptr;
-
     Rect r;
 
     fade_start_channel(0x103, 0, 7, 1);
@@ -1044,26 +1036,19 @@ void saveui_fade_in(void) {
     }
     r.x = (0x68 - (s16)saveui_get_text_width(0x21)) / 2;
     r.w = 0x140 - ((0x68 - (s16)saveui_get_text_width(0x21)) / 2) * 2;
-    g_saveui_work_ptr->scroll_x = 0;
-    g_saveui_work_ptr->box_x = ((0x68 - (s16)saveui_get_text_width(0x21)) / 2) - 4;
-    g_saveui_work_ptr->box_y = 0x32;
-    g_saveui_work_ptr->box_w = (s16)saveui_get_text_width(0x21) + 0xE2;
-    g_saveui_work_ptr->box_h = 0x6A;
-    g_saveui_work_ptr->scroll_top = 0;
-    g_saveui_work_ptr->scroll_y_off = 0;
-    g_saveui_work_ptr->scroll_dir = 0;
-    g_saveui_work_ptr->input_locked = 0;
+    ((Work *)g_saveui_work_ptr)->scroll_x = 0;
+    ((Work *)g_saveui_work_ptr)->box_x = ((0x68 - (s16)saveui_get_text_width(0x21)) / 2) - 4;
+    ((Work *)g_saveui_work_ptr)->box_y = 0x32;
+    ((Work *)g_saveui_work_ptr)->box_w = (s16)saveui_get_text_width(0x21) + 0xE2;
+    ((Work *)g_saveui_work_ptr)->box_h = 0x6A;
+    ((Work *)g_saveui_work_ptr)->scroll_top = 0;
+    ((Work *)g_saveui_work_ptr)->scroll_y_off = 0;
+    ((Work *)g_saveui_work_ptr)->scroll_dir = 0;
+    ((Work *)g_saveui_work_ptr)->input_locked = 0;
     task_sleep(2);
 }
 
 void saveui_fade_out(s32 arg0) {
-    extern s32 main_queue_bg_image();
-    extern s32 fade_start_channel();
-    extern s32 fade_set_channel_rect();
-    extern s32 fade_is_channel_done();
-    extern s32 task_sleep();
-    extern GameStateFadeOut g_game_state;
-
     fade_stop_channel(3);
     fade_start_channel(0x200, 0x1800, 7, 1);
     while (fade_is_channel_done(0) == 0) {
@@ -1073,7 +1058,7 @@ void saveui_fade_out(s32 arg0) {
     fade_start_channel(0x200, 0, 7, 1);
     fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
     task_sleep(1);
-    if (arg0 == 0 && !(g_game_state.sys_flags & 0x200000)) {
+    if (arg0 == 0 && !(((GameStateFadeOut *)&g_game_state)->sys_flags & 0x200000)) {
         g_screen_fade_ctrl.chan0_mode = 2;
         g_screen_fade_ctrl.chan1_mode = 2;
     }

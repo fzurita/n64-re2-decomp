@@ -277,6 +277,8 @@ extern u8 k_camutil_wpn_lod_penalty_table[];
 extern u8 g_stat_work_equipped_wpn_id;
 extern u8 g_cam_cut_pending_flag;
 extern u16 **k_camutil_room_bg_rom_id_ptrs[];
+extern u8 g_game_state[];
+extern u8 g_gfx_camera_state[];
 
 extern void memcpy(void *, void *, s32);
 extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
@@ -291,6 +293,9 @@ extern s32 gte_sqrt_q12(s32);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_mtx_orthonormalize_y(MATRIX *, MATRIX *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, Vec3i *);
+extern void gte_apply_matrix_lv_asm(MATRIX *, void *, s32 *);
+extern void gte_rot_matrix_yxz(void *, void *);
+extern void gte_mtx_mul_inplace(void *, void *);
 extern void main_queue_video_mode(s32);
 extern void main_set_room_camera_cut(s32);
 extern void gfx_cam_set_projection(s32);
@@ -490,9 +495,6 @@ void camutil_noop_c(void) {
 }
 
 void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
-    extern void gte_apply_matrix_lv_asm(MATRIX *, VEC *, s32 *);
-    extern GfxCameraLookAtState g_gfx_camera_state;
-
     f32 mf[12];
     MATRIX mat;
     VEC neg;
@@ -503,12 +505,12 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     s32 dx2, dy2, dz2;
     s32 sin_x, cos_x;
 
-    g_gfx_camera_state.eye.x = arg0->x;
-    g_gfx_camera_state.eye.y = arg0->y;
-    g_gfx_camera_state.eye.z = arg0->z;
-    g_gfx_camera_state.target.x = arg1->x;
-    g_gfx_camera_state.target.y = arg1->y;
-    g_gfx_camera_state.target.z = arg1->z;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.x = arg0->x;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.y = arg0->y;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.z = arg0->z;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.x = arg1->x;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.y = arg1->y;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.z = arg1->z;
 
     g_cam_view_mtx = k_gte_identity_mtx;
 
@@ -561,25 +563,19 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     mf[10] = -g_cam_view_mtx.t[1];
     mf[11] = -g_cam_view_mtx.t[2];
 
-    mtx43_to_n64_scaled(mf_ptr, g_gfx_camera_state.n64_view_mtx, 1);
+    mtx43_to_n64_scaled(mf_ptr, ((GfxCameraLookAtState *)g_gfx_camera_state)->n64_view_mtx, 1);
 }
 
 void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
-    extern GfxCameraEyeTarget g_gfx_camera_state;
-
-    arg0[0] = g_gfx_camera_state.a[0];
-    arg0[1] = g_gfx_camera_state.a[1];
-    arg0[2] = g_gfx_camera_state.a[2];
-    arg1[0] = g_gfx_camera_state.b[0];
-    arg1[1] = g_gfx_camera_state.b[1];
-    arg1[2] = g_gfx_camera_state.b[2];
+    arg0[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[0];
+    arg0[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[1];
+    arg0[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[2];
+    arg1[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[0];
+    arg1[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[1];
+    arg1[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[2];
 }
 
 void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
-    extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, s32 *);
-
-    extern GameStateMirror g_game_state;
-
     f32 mtxf[12];
     MATRIX m;
     VECTOR v;
@@ -624,7 +620,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     v.z = -arg0->z;
     gte_apply_matrix_lv_asm(&g_cam_mirror_view_mtx, &v, g_cam_mirror_view_mtx.t);
 
-    if (g_game_state.mirror_axis_mode != 2) {
+    if (((GameStateMirror *)g_game_state)->mirror_axis_mode != 2) {
         g_cam_mirror_view_mtx.m[0][0] *= -1;
         g_cam_mirror_view_mtx.m[0][1] *= -1;
         g_cam_mirror_view_mtx.m[0][2] *= -1;
@@ -652,15 +648,13 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
 }
 
 void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
-    extern GameStateLights g_game_state;
-
     s32 d[3];
     u8 tmpc[4];
     LightRoom *lr;
     s32 i, j, k;
     s32 cnt;
 
-    lr = &g_game_state.rdt_hdr->lights[g_game_state.cam_id];
+    lr = &((GameStateLights *)g_game_state)->rdt_hdr->lights[((GameStateLights *)g_game_state)->cam_id];
     cnt = 0;
 
     i = 0;
@@ -773,8 +767,6 @@ s32 bitflag_test(s32 arg0, u32 arg1) {
 }
 
 void camutil_rotate_vec_y(s16 arg0, s32 arg1, s32 arg2) {
-    extern void gte_rot_matrix_yxz(void *, void *);
-
     RotYVec sp10;
     u8 sp18[32];
 
@@ -785,23 +777,17 @@ void camutil_rotate_vec_y(s16 arg0, s32 arg1, s32 arg2) {
 }
 
 void camutil_rotate_vec_y_mtx(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void gte_mtx_mul_inplace(s32, void *);
-    extern void gte_rot_matrix_yxz(void *, void *);
-
     RotYMtxVec sp10;
     s32 sp18[8];
 
     re2_memset(&sp10, 0, sizeof(sp10));
     sp10.ry = arg0;
     gte_rot_matrix_yxz(&sp10, sp18);
-    gte_mtx_mul_inplace(arg1, sp18);
+    gte_mtx_mul_inplace((void *)arg1, sp18);
     gte_apply_matrix_sv_asm(sp18, arg2, arg3);
 }
 
 void camutil_extract_euler_angles(Vec3i *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
-    extern void gte_mtx_mul_inplace(MATRIX *, MATRIX *);
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-
     MATRIX m1;
     MATRIX m2;
     SVECTOR sv;
@@ -876,9 +862,7 @@ void camutil_prof_noop_g(void) {
 }
 
 s32 camutil_check_camera_zones(s32 arg0) {
-    extern GameStateCamZones g_game_state;
-
-    GameStateCamZones *g = &g_game_state;
+    GameStateCamZones *g = (GameStateCamZones *)g_game_state;
     CamEntry *p = g->cam_zone_ptr + 1;
 
     while (p->from_cam_id == g->cam_id) {
@@ -900,9 +884,7 @@ s32 camutil_check_camera_zones(s32 arg0) {
 }
 
 void camutil_switch_camera_cut(s32 arg0) {
-    extern GameStateCamSwitch g_game_state;
-
-    GameStateCamSwitch *g = &g_game_state;
+    GameStateCamSwitch *g = (GameStateCamSwitch *)g_game_state;
 
     main_set_room_camera_cut(arg0);
     g->cam_zone_ptr = camutil_find_zone_list_for_cam(arg0);
@@ -916,11 +898,9 @@ void camutil_switch_camera_cut(s32 arg0) {
 }
 
 void *camutil_find_zone_list_for_cam(s32 arg0) {
-    extern GameStateZoneLookup g_game_state;
-
     u8 *var_v1;
 
-    var_v1 = (u8 *)g_game_state.rdt_hdr->cam_zones;
+    var_v1 = (u8 *)((GameStateZoneLookup *)g_game_state)->rdt_hdr->cam_zones;
     while (var_v1[2] != arg0) {
         var_v1 += 0x14;
     }
@@ -994,10 +974,7 @@ f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) 
 }
 
 s32 camutil_calc_lod_budget(void) {
-    extern GameStateLodBudget g_game_state;
-    extern GfxCameraCoords g_gfx_camera_state;
-
-    GameStateLodBudget *g = &g_game_state;
+    GameStateLodBudget *g = (GameStateLodBudget *)g_game_state;
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
@@ -1020,7 +997,7 @@ s32 camutil_calc_lod_budget(void) {
         d = geom2d_point_to_seg_dist_sq(
             (f32)q->pts[i].x, (f32)q->pts[i].z,
             (f32)q->pts[next].x, (f32)q->pts[next].z,
-            (f32)g_gfx_camera_state.eye_x, (f32)g_gfx_camera_state.eye_z);
+            (f32)((GfxCameraCoords *)g_gfx_camera_state)->eye_x, (f32)((GfxCameraCoords *)g_gfx_camera_state)->eye_z);
         if (min_d == -1.0f || d < min_d) {
             min_d = d;
         }
@@ -1058,11 +1035,11 @@ s32 camutil_calc_lod_budget(void) {
 
     {
         u32 dy, dx, dz;
-        dy = g_gfx_camera_state.target_y - g_gfx_camera_state.eye_y;
+        dy = ((GfxCameraCoords *)g_gfx_camera_state)->target_y - ((GfxCameraCoords *)g_gfx_camera_state)->eye_y;
         dy *= dy;
-        dx = g_gfx_camera_state.target_x - g_gfx_camera_state.eye_x;
+        dx = ((GfxCameraCoords *)g_gfx_camera_state)->target_x - ((GfxCameraCoords *)g_gfx_camera_state)->eye_x;
         dx *= dx;
-        dz = g_gfx_camera_state.target_z - g_gfx_camera_state.eye_z;
+        dz = ((GfxCameraCoords *)g_gfx_camera_state)->target_z - ((GfxCameraCoords *)g_gfx_camera_state)->eye_z;
         dz *= dz;
         ratio = ((f32)dy / ((f32)dx + (f32)dz)) * 1000.0f;
     }
@@ -1077,7 +1054,7 @@ s32 camutil_calc_lod_budget(void) {
         factor = 0.45f;
     }
 
-    if (g_gfx_camera_state.target_y < g_gfx_camera_state.eye_y) {
+    if (((GfxCameraCoords *)g_gfx_camera_state)->target_y < ((GfxCameraCoords *)g_gfx_camera_state)->eye_y) {
         factor *= 1.25f;
     }
 
@@ -1105,13 +1082,13 @@ s32 camutil_calc_lod_budget(void) {
         score -= tbl[g->cam_id];
     }
 
-    if (g_game_state.game_flags & 0x00080000) {
+    if (((GameStateLodBudget *)g_game_state)->game_flags & 0x00080000) {
         score -= 5;
     }
-    if (g_game_state.sys_flags & 9) {
+    if (((GameStateLodBudget *)g_game_state)->sys_flags & 9) {
         score -= 5;
     }
-    if (g_game_state.game_flags & 0x10) {
+    if (((GameStateLodBudget *)g_game_state)->game_flags & 0x10) {
         score -= 6;
     } else {
         score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];
@@ -1127,9 +1104,7 @@ s32 camutil_calc_lod_budget(void) {
 }
 
 void camutil_load_room_bg_image(void) {
-    extern GameStateBgLoad g_game_state;
-
-    GameStateBgLoad *g = &g_game_state;
+    GameStateBgLoad *g = (GameStateBgLoad *)g_game_state;
 
     if (g_cam_cut_pending_flag != 2) {
         if (g->sys_flags & 0x20000000) {

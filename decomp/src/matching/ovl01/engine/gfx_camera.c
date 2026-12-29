@@ -46,10 +46,10 @@ typedef struct {
     u8 viewport[0x10];
     u8 persp_mtx[0x40];
     u8 view_mtx[0xC0];
-    s32 fov_y_bits;
+    f32 fov_y;
     f32 near_plane;
     f32 far_plane;
-    s32 aspect_bits;
+    f32 aspect_ratio;
     u16 persp_norm;
     u8 pad1C2[0x1E];
     s32 zbuffer_enabled;
@@ -65,18 +65,17 @@ extern f32 g_gfx_cam_z_proj_b;
 extern u16 g_gfx_cam_vi_width_lo;
 extern u16 g_gfx_cam_vi_height_lo;
 extern GfxCamGameState g_game_state;
+extern u8 g_gfx_camera_state[];
 
 extern f32 fmath_atan2f(f32, f32);
 extern f32 guMtxIdent();
+extern void guPerspective(void *, void *, f32, f32, f32, f32, f32);
 extern s32 t64rq_flush_display_lists();
 extern void t64rq_begin_frame_queues(void);
 void gfx_cam_update_viewport(void);
 
 void gfx_cam_set_projection(s32 arg0) {
-    extern void guPerspective(void *, void *, f32, f32, f32, f32, f32);
-    extern GfxCamProjState g_gfx_camera_state;
-
-    GfxCamProjState *s = &g_gfx_camera_state;
+    GfxCamProjState *s = (GfxCamProjState *)g_gfx_camera_state;
     s32 v = arg0 << 7;
     f64 d = (f64)v;
     f32 fov;
@@ -98,9 +97,7 @@ static __inline__ s32 *get_view_mtx(GfxCamInitState *p) {
 }
 
 void gfx_cam_init(void) {
-    extern GfxCamInitState g_gfx_camera_state;
-
-    GfxCamInitState *p = &g_gfx_camera_state;
+    GfxCamInitState *p = (GfxCamInitState *)g_gfx_camera_state;
     gfx_cam_update_viewport();
     guMtxIdent(get_view_mtx(p));
     p->eye_x = 0;
@@ -116,9 +113,7 @@ void gfx_cam_init(void) {
 }
 
 void gfx_cam_update_viewport(void) {
-    extern GfxCamViewportState g_gfx_camera_state;
-
-    GfxCamViewportState *p = &g_gfx_camera_state;
+    GfxCamViewportState *p = (GfxCamViewportState *)g_gfx_camera_state;
     s16 temp_v1;
     s16 temp_a0;
 
@@ -139,12 +134,8 @@ void gfx_cam_flush_state(void) {
 }
 
 Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
-    extern void guPerspective(void *, u16 *, s32, s32, f32, f32, f32);
-
-    extern GfxCamDlState g_gfx_camera_state;
-
     Gfx *saved = NULL;
-    GfxCamDlState *s = &g_gfx_camera_state;
+    GfxCamDlState *s = (GfxCamDlState *)g_gfx_camera_state;
 
     if (gdl == NULL) {
         gdl = g_game_state.gfx_dl_ptr;
@@ -160,7 +151,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
         _g->w0 = 0xDC080008;
         _g->w1 = (u32)&s->viewport;
     }
-    guPerspective(&s->persp_mtx, &s->persp_norm, s->fov_y_bits, s->aspect_bits, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
+    guPerspective(&s->persp_mtx, &s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
     {
         Gfx *_g = gdl++;
         _g->w0 = 0xDA380007;

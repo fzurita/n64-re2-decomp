@@ -234,11 +234,18 @@ extern SaveUiFileIoReq g_saveui_fileio_param;
 extern void *g_saveui_fileio_reply_mq_ptr;
 extern s32 g_saveui_reply_mesg_queue;
 extern SaveUiSramSlot g_saveui_sram_slots[];
+extern u8 g_game_state[];
+extern SaveUiUnpackStatWork g_stat_work;
+extern u8 *g_saveui_work_ptr;
 
 extern void fade_set_channel_rect(s32, s32, s32, void *);
 extern void *prim_draw_tile(void *, SaveUiRect *);
 extern void sndmgr_queue_sfx_3d(s32, s32);
 extern s16 saveui_get_text_width(s32);
+extern void msg_printf_large(s32, s32, s32, s32, void *, s32);
+extern void font_draw_encoded_str(s32, s32, u8 *, s32);
+extern void camutil_byte_copy(void *, void *, s32);
+extern s16 saveui_get_text_center_x(s32);
 extern s32 saveui_read_save_file();
 extern s32 saveui_filter_dir_entries();
 extern s32 saveui_check_device_ready();
@@ -259,16 +266,9 @@ extern s32 sram_calc_checksum(void *, s32);
 void saveui_draw_cursor(s32 arg0, s32 arg1);
 
 void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void msg_printf_large(s32, s32, s32, s32, void *, s32);
-    extern void font_draw_encoded_str(s32, s32, u8 *, s32);
-    extern void camutil_byte_copy(void *, void *, s32);
-    extern s16 saveui_get_text_center_x(s32);
-    extern SaveUiGfxGameState g_game_state;
-    extern SaveUiWork *g_saveui_work_ptr;
-
     u8 buf[0x48];
     SaveUiRect box;
-    SaveUiWork *p = g_saveui_work_ptr;
+    SaveUiWork *p = (SaveUiWork *)g_saveui_work_ptr;
     s32 fade_flag = 0;
 
     switch (arg0) {
@@ -311,7 +311,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             box.y = p->rect_y;
             box.w = p->rect_w;
             box.h = p->rect_h;
-            g_game_state.ot_gfx_ptr = prim_draw_tile(g_game_state.ot_gfx_ptr, &box);
+            ((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr = prim_draw_tile(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, &box);
             for (i = 0; i < (p->scroll_offset_y != 0 ? 6U : 5U); i++) {
                 u32 slot;
                 s32 y;
@@ -485,7 +485,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         break;
     case SAVEUI_SCREEN_STATUS_MSG:
         if (arg3 != 4) {
-            if (g_saveui_work_ptr->device_mode == 0) {
+            if (((SaveUiWork *)g_saveui_work_ptr)->device_mode == 0) {
                 font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
             } else {
                 font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
@@ -523,17 +523,12 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void saveui_draw_cursor(s32 arg0, s32 arg1) {
-    extern s32 msg_printf_large();
-    extern u8 *g_saveui_work_ptr;
-
     if (g_saveui_work_ptr[1] == 0) {
         msg_printf_large(arg0, arg1, 0, 0, &k_saveui_cursor_glyph_str, 0);
     }
 }
 
 void saveui_map_slot_indices(u8 *arg0) {
-    extern u8 *g_saveui_work_ptr;
-
     u32 i;
     u8 *base;
     u8 *ent;
@@ -555,9 +550,6 @@ void saveui_map_slot_indices(u8 *arg0) {
 }
 
 s32 saveui_load_slot_headers(u8 *arg0) {
-    extern s32 camutil_byte_copy();
-    extern u8 *g_saveui_work_ptr;
-
     u8 *s1;
     u32 i;
     s32 off;
@@ -606,9 +598,6 @@ s32 saveui_check_card_removed(s32 arg0) {
 }
 
 s32 saveui_probe_devices(void) {
-    extern s32 font_draw_encoded_str();
-    extern s16 saveui_get_text_center_x();
-
     s32 a;
 
     font_draw_encoded_str((s16)saveui_get_text_center_x(7), 0xC0, &k_saveui_msg_text_pool[k_saveui_msg_probing_offset], 0x4002);
@@ -620,10 +609,7 @@ s32 saveui_probe_devices(void) {
 }
 
 void saveui_format_slot_label(u8 *arg0, s32 arg1, u8 arg2) {
-    extern s32 camutil_byte_copy();
-    extern SaveUiLabelGameState g_game_state;
-
-    SaveUiLabelGameState *g = &g_game_state;
+    SaveUiLabelGameState *g = (SaveUiLabelGameState *)g_game_state;
     u8 s2;
     u8 a0;
 
@@ -665,10 +651,7 @@ void saveui_format_slot_label(u8 *arg0, s32 arg1, u8 arg2) {
 }
 
 void saveui_pack_game_state(void) {
-    extern SaveUiPackGameState g_game_state;
-    extern SaveUiPackStatWork g_stat_work;
-
-    SaveUiPackGameState *g = &g_game_state;
+    SaveUiPackGameState *g = (SaveUiPackGameState *)g_game_state;
 
     g->save_player_id = g->player_id;
     g->save_pos_x = g->player_pos_x;
@@ -683,8 +666,8 @@ void saveui_pack_game_state(void) {
     }
     g->save_inv_cursor = g_stat_work.inv_cursor;
     g->save_inv_mode = g_stat_work.inv_mode;
-    if (g_game_state.system_flags & 0x20) {
-        g_game_state.status_flags |= 0x04000000;
+    if (((SaveUiPackGameState *)g_game_state)->system_flags & 0x20) {
+        ((SaveUiPackGameState *)g_game_state)->status_flags |= 0x04000000;
     }
     g->save_status_flags = g->status_flags;
     g->save_player_hp = g->player_hp;
@@ -697,24 +680,21 @@ void saveui_pack_game_state(void) {
 }
 
 void saveui_unpack_game_state(void) {
-    extern SaveUiUnpackGameState g_game_state;
-    extern SaveUiUnpackStatWork g_stat_work;
-
-    g_game_state.status_flags = g_game_state.save_status_flags;
-    if (g_game_state.save_status_flags & 0x04000000) {
-        g_game_state.system_flags |= 0x20;
+    ((SaveUiUnpackGameState *)g_game_state)->status_flags = ((SaveUiUnpackGameState *)g_game_state)->save_status_flags;
+    if (((SaveUiUnpackGameState *)g_game_state)->save_status_flags & 0x04000000) {
+        ((SaveUiUnpackGameState *)g_game_state)->system_flags |= 0x20;
     }
-    bgm_ctrl_set_stereo_mode(g_game_state.save_stereo_mode);
-    g_stat_work.inv_cursor = g_game_state.save_inv_cursor;
-    g_stat_work.inv_mode = g_game_state.save_inv_mode;
-    g_game_state.player_hp = g_game_state.save_player_hp;
-    g_game_state.equip_weapon_id = g_game_state.save_equip_weapon_id;
-    g_game_state.equip_item_id = g_game_state.save_equip_item_id;
-    g_snd_se_master_vol = g_game_state.save_se_vol;
-    g_snd_bgm_master_vol = g_game_state.save_bgm_vol;
+    bgm_ctrl_set_stereo_mode(((SaveUiUnpackGameState *)g_game_state)->save_stereo_mode);
+    g_stat_work.inv_cursor = ((SaveUiUnpackGameState *)g_game_state)->save_inv_cursor;
+    g_stat_work.inv_mode = ((SaveUiUnpackGameState *)g_game_state)->save_inv_mode;
+    ((SaveUiUnpackGameState *)g_game_state)->player_hp = ((SaveUiUnpackGameState *)g_game_state)->save_player_hp;
+    ((SaveUiUnpackGameState *)g_game_state)->equip_weapon_id = ((SaveUiUnpackGameState *)g_game_state)->save_equip_weapon_id;
+    ((SaveUiUnpackGameState *)g_game_state)->equip_item_id = ((SaveUiUnpackGameState *)g_game_state)->save_equip_item_id;
+    g_snd_se_master_vol = ((SaveUiUnpackGameState *)g_game_state)->save_se_vol;
+    g_snd_bgm_master_vol = ((SaveUiUnpackGameState *)g_game_state)->save_bgm_vol;
     se_bank_apply_master_volume(1);
-    g_game_state.audio_stereo_mode = g_game_state.save_stereo_mode;
-    g_pad_control_scheme = g_game_state.save_ctrl_scheme;
+    ((SaveUiUnpackGameState *)g_game_state)->audio_stereo_mode = ((SaveUiUnpackGameState *)g_game_state)->save_stereo_mode;
+    g_pad_control_scheme = ((SaveUiUnpackGameState *)g_game_state)->save_ctrl_scheme;
 }
 
 void saveui_clear_events_noop(void) {
@@ -730,8 +710,6 @@ void saveui_pak_stub_close(void) {
 }
 
 s32 saveui_write_save_file(u8 *arg0, u8 arg1, u8 *arg2, u16 arg3, s32 arg4, s32 arg5, u32 arg6) {
-    extern u8 *g_saveui_work_ptr;
-
     u8 pad[0x200];
     u8 buf[0x20];
     s32 idx;

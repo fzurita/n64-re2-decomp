@@ -43,6 +43,7 @@ extern s32 os_disable_interrupts(void);
 extern void os_enable_interrupts(s32);
 extern void task_sleep(s32);
 extern void sndPushGroup(s32, u16, s32, s32, s32);
+extern void sndPopGroup(void);
 extern s32 gte_sqrt_u32(s32);
 extern f32 sndUpdateListener(void *, void *, void *, void *, void *, s32);
 
@@ -87,8 +88,6 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc arg0, u32 arg1) {
 }
 
 u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
-    extern void sndPopGroup(void);
-
     SeBankGroupEntry stack[10];
     s32 saved = 0;
 
@@ -161,8 +160,6 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
 }
 
 void se_bank_pop_all_groups(void) {
-    extern s32 sndPopGroup();
-
     if (g_sebank_group_stack_top != 0) {
         do {
             g_sebank_group_stack_top -= 1;
@@ -172,8 +169,6 @@ void se_bank_pop_all_groups(void) {
 }
 
 u16 se_bank_remove_group(u16 arg0, u16 arg1) {
-    extern void sndPopGroup(void);
-
     SeBankGroupEntry stack[10];
     s32 saved = 0;
     u16 count = 0;

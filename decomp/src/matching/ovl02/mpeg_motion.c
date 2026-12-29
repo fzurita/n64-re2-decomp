@@ -7,7 +7,8 @@ typedef struct {
     s32 b;
 } Pair8;
 typedef struct {
-    u8 pad0[0xAC];
+    u16 audio_mode;
+    u8 pad02[0xAA];
     u16 speech_bank_id;
     u16 speech_volume;
     u8 padB0[2];
@@ -17,12 +18,10 @@ typedef struct {
     s16 bgm_cue_frames[4];
     s16 bgm_song_ids[4];
     s16 bgm_group_ids[4];
-} FmvMovieAudioCues;
-typedef struct {
-    u16 audio_mode;
-    u8 pad[0x110];
-} FmvMovieHeader;
+} FmvMovieEntry;
 
+extern FmvMovieEntry k_fmvplay_movie_table[];
+extern volatile s32 g_fmvplay_movie_idx;
 extern s32 g_mpeg_picture_structure;
 extern s32 g_mpeg_top_field_first;
 extern s32 g_arena_asset_work_buf;
@@ -44,6 +43,7 @@ extern s32 sndSeqPlay();
 extern s32 se_bank_remove_group();
 extern s32 sndSeqStop();
 extern s32 speech_player_play(s32, s32, s32, s32, s32, s32, s32);
+extern void speech_player_stop(s32);
 extern void sndSilence(void);
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
 void mpeg_decode_motion_vector(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -164,10 +164,6 @@ void mpeg_audio_stop_bgm(s32 arg0) {
 }
 
 void mpeg_audio_sync_frame(void) {
-    extern void speech_player_stop(s32);
-    extern volatile s32 g_fmvplay_movie_idx;
-    extern FmvMovieAudioCues k_fmvplay_movie_table[];
-
     if ((g_fmvplay_audio_sync_frame & ~1) == k_fmvplay_movie_table[g_fmvplay_movie_idx].speech_cue_frames[g_mpeg_speech_cue_idx]) {
         s32 handle;
         if (g_mpeg_prev_speech_handle != -1) {
@@ -200,10 +196,6 @@ void mpeg_audio_sync_frame(void) {
 }
 
 void mpeg_audio_stop_all(void) {
-    extern void speech_player_stop();
-    extern s32 g_fmvplay_movie_idx;
-    extern FmvMovieHeader k_fmvplay_movie_table[];
-
     if (g_mpeg_cur_speech_handle != -1) {
         speech_player_stop(g_mpeg_cur_speech_handle);
         g_mpeg_cur_speech_handle = -1;

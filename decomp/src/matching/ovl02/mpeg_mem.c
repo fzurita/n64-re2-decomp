@@ -4,10 +4,9 @@
 extern s32 g_mpeg_arena_offset;
 extern s32 g_mpeg_arena_bank_idx;
 extern s32 g_gfx_zbuf_addr;
+extern s32 g_mpeg_arena_banks[];
 
 s32 mpeg_arena_alloc(s32 arg0) {
-    extern s32 g_mpeg_arena_banks[];
-
     s32 ret;
     s32 var_a1;
 
@@ -29,16 +28,14 @@ void mpeg_arena_free_noop(void) {
 }
 
 void mpeg_arena_init(void) {
-    extern s32 g_mpeg_arena_banks;
-
     u32 var_a2;
     u32 *var_a1;
 
     var_a2 = 0;
-    var_a1 = (u32 *)&g_mpeg_arena_banks;
+    var_a1 = (u32 *)g_mpeg_arena_banks;
     g_mpeg_arena_offset = 0;
     g_mpeg_arena_bank_idx = 0;
-    g_mpeg_arena_banks = g_gfx_zbuf_addr;
+    g_mpeg_arena_banks[0] = g_gfx_zbuf_addr;
     do {
         u32 v = *var_a1;
         u32 rem = v & 0x3F;

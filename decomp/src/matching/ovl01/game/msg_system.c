@@ -134,6 +134,8 @@ extern u16 k_msg_item_name_offsets_jp[];
 extern u8 k_msg_item_names_en[];
 extern u16 k_msg_item_name_offsets_en[];
 extern StatItemAttr g_stat_item_attr_tbl[];
+extern u8 g_msg_work[];
+extern u8 g_game_state[];
 
 extern s16 camutil_bswap16(s16);
 extern void font_flush_printf_queue(MsgQueueWork *);
@@ -158,8 +160,6 @@ s32 msg_printf_large(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, ...) {
 }
 
 s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
-    extern MsgPrintfWork g_msg_work;
-
     s32 a2v;
     u8 *fmt;
     u32 *ap = arg3 + 1;
@@ -177,7 +177,7 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
     if (*fmt == 0) {
         return 0;
     }
-    out = g_msg_work.printf_cursor;
+    out = ((MsgPrintfWork *)g_msg_work)->printf_cursor;
     if (out >= g_msg_printf_queue_end) {
         return 0;
     }
@@ -314,8 +314,8 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
             *out = (u8)(width ^ t_w ^ t_ch ^ c ^ a2v);
         }
     *out++ = 0;
-    start = g_msg_work.printf_cursor;
-    g_msg_work.printf_cursor = (u8 *)(((u32)(out + 1) >> 1) << 1);
+    start = ((MsgPrintfWork *)g_msg_work)->printf_cursor;
+    ((MsgPrintfWork *)g_msg_work)->printf_cursor = (u8 *)(((u32)(out + 1) >> 1) << 1);
     return (s32)(out - start) - 7;
 }
 
@@ -371,11 +371,8 @@ enum MsgChoiceOption {
 };
 
 s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
-    extern MsgOpenGameState g_game_state;
-    extern MsgOpenWork g_msg_work;
-
-    MsgOpenWork *fe = &g_msg_work;
-    MsgOpenGameState *g = &g_game_state;
+    MsgOpenWork *fe = (MsgOpenWork *)g_msg_work;
+    MsgOpenGameState *g = (MsgOpenGameState *)g_game_state;
 
     if (fe->status_flags & 0x80) {
         return -1;
@@ -435,7 +432,7 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->draw_flags = arg1;
         switch (arg1 & 0xC00) {
         case MSG_BANK_SYS:
-            if (g_game_state.sys_flags & 0x40) {
+            if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
                 fe->draw_flags = arg1 | 0x4000;
                 fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[arg2];
             } else {
@@ -443,7 +440,7 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
             }
             break;
         case MSG_BANK_COMMON:
-            if (g_game_state.sys_flags & 0x40) {
+            if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
                 fe->draw_flags = arg1 | 0x4000;
                 fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[arg2];
             } else {
@@ -451,7 +448,7 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
             }
             break;
         case MSG_BANK_ROOM:
-            if (g_game_state.sys_flags & 0x40) {
+            if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
                 fe->draw_flags = arg1 | 0x4000;
             }
             do {
@@ -475,9 +472,7 @@ do_sub:
 }
 
 void msg_update_all(void) {
-    extern MsgQueueWork g_msg_work;
-
-    MsgQueueWork *w = &g_msg_work;
+    MsgQueueWork *w = (MsgQueueWork *)g_msg_work;
     u32 cnt;
     u8 *p;
     u8 *end;
@@ -510,8 +505,6 @@ void msg_update_all(void) {
 }
 
 void msg_tick_script(MsgWork *arg0) {
-    extern MsgTickGameState g_game_state;
-
     u8 *s0 = arg0->text_cur;
     s32 s3 = (g_screen_overlay_mode == 0);
     s32 s2;
@@ -523,13 +516,13 @@ void msg_tick_script(MsgWork *arg0) {
         arg0->base_color = 0;
         arg0->cur_color = 0;
         s0 = arg0->text_start;
-        g_game_state.scenario_flags &= ~0x40;
-        g_game_state.pause_flags |= arg0->lock_mask;
+        ((MsgTickGameState *)g_game_state)->scenario_flags &= ~0x40;
+        ((MsgTickGameState *)g_game_state)->pause_flags |= arg0->lock_mask;
 
     case MSG_STATE_PRINT:
         s2 = 1;
         arg0->char_timer--;
-        if (arg0->fast_skip_flag != 0 && (g_game_state.pad_held & 0x3000)) {
+        if (arg0->fast_skip_flag != 0 && (((MsgTickGameState *)g_game_state)->pad_held & 0x3000)) {
             arg0->char_timer -= 3;
             if (arg0->char_timer > 0) {
                 break;
@@ -656,8 +649,8 @@ void msg_tick_script(MsgWork *arg0) {
         break;
 
     case MSG_STATE_WAIT_PAGE_KEY:
-        if (g_game_state.pad_trig & 0x1000) {
-            g_game_state.pad_held = 0xFFFF;
+        if (((MsgTickGameState *)g_game_state)->pad_trig & 0x1000) {
+            ((MsgTickGameState *)g_game_state)->pad_held = 0xFFFF;
             arg0->script_state = 1;
             arg0->text_start = s0;
             arg0->char_timer = 1 << s3;
@@ -686,7 +679,7 @@ void msg_tick_script(MsgWork *arg0) {
     case MSG_STATE_CHOICE_MENU:
         {
             u32 b = s0[1];
-            if (g_game_state.sys_flags & 0x40) {
+            if (((MsgTickGameState *)g_game_state)->sys_flags & 0x40) {
                 msg_update_choice_menu(arg0, &k_msg_choice_info_en[b & 0xF], b, 1);
             } else {
                 msg_update_choice_menu(arg0, &k_msg_choice_info_jp[b & 0xF], b, 0);
@@ -695,10 +688,10 @@ void msg_tick_script(MsgWork *arg0) {
         break;
 
     case MSG_STATE_WAIT_END_KEY:
-        if (g_game_state.pad_trig & 0x3000) {
-            g_game_state.pad_held = 0xFFFF;
+        if (((MsgTickGameState *)g_game_state)->pad_trig & 0x3000) {
+            ((MsgTickGameState *)g_game_state)->pad_held = 0xFFFF;
             arg0->status_flags &= 0x7F;
-            g_game_state.pause_flags = arg0->saved_pause_flags;
+            ((MsgTickGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
             return;
         }
         break;
@@ -706,8 +699,8 @@ void msg_tick_script(MsgWork *arg0) {
     case MSG_STATE_WAIT_END_TIME:
         if (--arg0->char_timer == 0) {
             arg0->status_flags &= 0x7F;
-            if (g_game_state.pause_flags != 0) {
-                g_game_state.pause_flags = arg0->saved_pause_flags;
+            if (((MsgTickGameState *)g_game_state)->pause_flags != 0) {
+                ((MsgTickGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
             }
             return;
         }
@@ -720,8 +713,6 @@ done:
 }
 
 void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
-    extern MsgChoiceGameState g_game_state;
-
     u32 x0;
     u32 x1;
     u32 y1;
@@ -739,11 +730,11 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
     if (arg0->lock_timer != 0) {
         arg0->lock_timer--;
     }
-    if (g_game_state.pad_trig & 0x1000) {
+    if (((MsgChoiceGameState *)g_game_state)->pad_trig & 0x1000) {
         if (arg0->lock_timer == 0) {
-            g_game_state.pad_held = 0xFFFF;
+            ((MsgChoiceGameState *)g_game_state)->pad_held = 0xFFFF;
             arg0->status_flags &= 0x7F;
-            g_game_state.pause_flags = arg0->saved_pause_flags;
+            ((MsgChoiceGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
             if ((arg0->draw_flags & 0x2000) || (arg2 & 0x60)) {
                 switch (arg0->status_flags & 0xF) {
                 case MSG_CHOICE_YES:
@@ -763,7 +754,7 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
             return;
         }
     } else {
-        if (g_game_state.pad_trig & 0x800) {
+        if (((MsgChoiceGameState *)g_game_state)->pad_trig & 0x800) {
             sndmgr_queue_sfx_3d(0x04040000, 0);
             if ((s32)count - 1 == sel) {
                 sel = 0;
@@ -772,7 +763,7 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
             }
             arg0->blink_timer = 0;
         }
-        if (g_game_state.pad_trig & 0x400) {
+        if (((MsgChoiceGameState *)g_game_state)->pad_trig & 0x400) {
             sndmgr_queue_sfx_3d(0x04040000, 0);
             if (sel == 0) {
                 sel = count - 1;
@@ -817,13 +808,11 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
 }
 
 void *msg_get_item_name_ptr(u8 arg0) {
-    extern MsgLangGameState g_game_state;
-
     s32 flag = 0;
     if (arg0 < 100) {
         flag = g_stat_item_attr_tbl[arg0].examine_flag;
     }
-    if (g_game_state.sys_flags & 0x40) {
+    if (((MsgLangGameState *)g_game_state)->sys_flags & 0x40) {
         if (flag != 0 && bitflag_test(g_item_examined_flags, flag) != 0) {
             return &k_msg_item_names_en[k_msg_item_name_offsets_en[flag + 0x91]];
         }

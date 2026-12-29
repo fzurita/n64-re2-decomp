@@ -57,19 +57,23 @@ extern s32 g_save_pak_dir_dirty;
 extern PfsDirListParam g_saveui_pfs_dir_state;
 extern Header g_saveui_sram_dir_headers[15];
 extern SaveSlot g_saveui_sram_slots[15];
+extern volatile s32 g_saveui_pak_io_result;
+extern SipakDirReq g_saveui_sipak_req;
 
 extern void osRecvMesg(void *, s32, s32);
+extern void osSendMesg(void *, s32, s32);
+extern void sipak_send_request_msg(void *);
 extern void bzero(void *, s32);
 extern s32 sram_read_or_format(void *);
 extern u32 sram_calc_checksum(void *, s32);
 
 s32 saveui_wait_pak_result(void) {
-    extern s32 g_saveui_pak_io_result;
-
     s32 ret;
+    s32 res;
 
     osRecvMesg(&g_saveui_reply_mesg_queue, 0, 1);
-    switch (g_saveui_pak_io_result) {
+    res = g_saveui_pak_io_result;
+    switch (res) {
     case SAVEUI_PAK_RES_OK:
         ret = 0;
         break;
@@ -92,12 +96,6 @@ s32 saveui_format_pak_stub(char *arg0) {
 }
 
 s32 saveui_req_probe_device(s32 arg0) {
-    extern volatile s32 g_saveui_pak_io_result;
-
-    extern s32 osSendMesg();
-    extern void sipak_send_request_msg();
-    extern SipakProbeReq g_saveui_sipak_req;
-
     s32 temp_a0;
 
     g_saveui_sipak_req.cmd = 5;
@@ -120,12 +118,6 @@ s32 saveui_req_probe_device(s32 arg0) {
 }
 
 s32 saveui_req_read_dir(s32 arg0) {
-    extern volatile s32 g_saveui_pak_io_result;
-
-    extern void osSendMesg(void *, s32, s32);
-    extern void sipak_send_request_msg(SipakDirReq *);
-    extern SipakDirReq g_saveui_sipak_req;
-
     s32 res;
     s32 i;
 

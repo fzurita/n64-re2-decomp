@@ -7,6 +7,7 @@ extern u8 k_fmath_sqrt_odd_exp_lut[];
 extern u8 k_fmath_rsqrt_mantissa_lut[];
 extern s32 k_fmath_log_lut;
 extern f32 k_fmath_exp_lut[];
+extern f32 k_fmath_atan_lut[];
 
 f32 fmath_rsqrtf(f32 arg0);
 
@@ -130,8 +131,6 @@ f32 fmath_atanf_asymptotic(f32 arg0) {
 }
 
 f32 fmath_atanf(f32 arg0) {
-    extern f32 k_fmath_atan_lut[];
-
     f32 x;
     f32 scaled;
     s32 idx;
@@ -159,8 +158,6 @@ f32 fmath_atanf(f32 arg0) {
 }
 
 f32 fmath_atanf_coarse(f32 arg0) {
-    extern s32 k_fmath_atan_lut;
-
     f32 var_f0;
     f32 var_f2;
     s32 temp_f6;
@@ -178,7 +175,7 @@ f32 fmath_atanf_coarse(f32 arg0) {
     if (arg0 < 0.0f) {
         var_f2 = -1.0f;
     }
-    return var_f2 * (*(f32 *) &((&k_fmath_atan_lut)[temp_f6]));
+    return var_f2 * k_fmath_atan_lut[temp_f6];
 }
 
 f32 fmath_atan2f_div(f32 arg0, f32 arg1) {

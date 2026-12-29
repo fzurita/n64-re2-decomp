@@ -63,12 +63,6 @@ typedef struct {
     u8 pad_4C[0x30];
 } EspPoolSlot;
 
-extern s32 k_gte_identity_mtx;
-extern Blk16U k_esp_explosion_hitboxes;
-extern EspPoolSlot g_esp_slot_pool[];
-
-extern u32 actor_rand_u8(void);
-
 enum EspGrenadeExplosionStep {
     ESP_GRENADE_EXPL_INIT   = 0,
     ESP_GRENADE_EXPL_WAIT_1 = 1,
@@ -82,12 +76,17 @@ enum EspFlameExplosionStep {
     ESP_FLAME_EXPL_CLEANUP  = 1
 };
 
-void esp_cmd_grenade_explosion(void) {
-    extern void esp_spawn_deferred(u32, s32, void *, s16 *);
-    extern void wpn_check_box_hit_enemies(VECTOR *, s16, SVECTOR *, u32);
-    extern void sndmgr_queue_sfx_3d(u32, VECTOR *);
-    extern EspGrenadeSlot *g_esp_cur_slot;
+extern s32 k_gte_identity_mtx;
+extern Blk16U k_esp_explosion_hitboxes;
+extern EspPoolSlot g_esp_slot_pool[];
+extern void *g_esp_cur_slot;
 
+extern u32 actor_rand_u8(void);
+extern u32 esp_spawn_deferred(u32, s16, void *, void *);
+extern void wpn_check_box_hit_enemies(void *, s16, void *, u32);
+extern void sndmgr_queue_sfx_3d(u32, void *);
+
+void esp_cmd_grenade_explosion(void) {
     VECTOR pos;
     SVECTOR tbl[2] = {
         { -2000, 0, 1000, 500 },
@@ -95,51 +94,51 @@ void esp_cmd_grenade_explosion(void) {
     };
     u16 off;
 
-    switch (g_esp_cur_slot->step) {
+    switch (((EspGrenadeSlot *)g_esp_cur_slot)->step) {
         case ESP_GRENADE_EXPL_INIT:
             {
                 s32 idx;
-                idx = g_esp_cur_slot->sub_id - 12;
-                pos.vx = g_esp_cur_slot->pos_x;
-                pos.vy = g_esp_cur_slot->pos_y;
-                pos.vz = g_esp_cur_slot->pos_z;
-                g_esp_cur_slot->flags = 0x8400;
-                g_esp_cur_slot->active = 0;
-                g_esp_cur_slot->cmd_id = 47;
+                idx = ((EspGrenadeSlot *)g_esp_cur_slot)->sub_id - 12;
+                pos.vx = ((EspGrenadeSlot *)g_esp_cur_slot)->pos_x;
+                pos.vy = ((EspGrenadeSlot *)g_esp_cur_slot)->pos_y;
+                pos.vz = ((EspGrenadeSlot *)g_esp_cur_slot)->pos_z;
+                ((EspGrenadeSlot *)g_esp_cur_slot)->flags = 0x8400;
+                ((EspGrenadeSlot *)g_esp_cur_slot)->active = 0;
+                ((EspGrenadeSlot *)g_esp_cur_slot)->cmd_id = 47;
                 off = idx * 0xA00;
             }
-            if (g_esp_cur_slot->sub_id == 12) {
+            if (((EspGrenadeSlot *)g_esp_cur_slot)->sub_id == 12) {
                 sndmgr_queue_sfx_3d(0x01110001, &pos);
-                wpn_check_box_hit_enemies(&pos, g_esp_cur_slot->rot_y, &tbl[g_esp_cur_slot->sub_id - 12], 0x10020009);
+                wpn_check_box_hit_enemies(&pos, ((EspGrenadeSlot *)g_esp_cur_slot)->rot_y, &tbl[((EspGrenadeSlot *)g_esp_cur_slot)->sub_id - 12], 0x10020009);
                 pos.vy += 900;
-                wpn_check_box_hit_enemies(&pos, g_esp_cur_slot->rot_y, &tbl[g_esp_cur_slot->sub_id - 12], 0x10020009);
+                wpn_check_box_hit_enemies(&pos, ((EspGrenadeSlot *)g_esp_cur_slot)->rot_y, &tbl[((EspGrenadeSlot *)g_esp_cur_slot)->sub_id - 12], 0x10020009);
             } else {
                 sndmgr_queue_sfx_3d(0x01140001, &pos);
             }
-            if (g_esp_cur_slot->owner_flag == 0xFF) {
-                g_esp_cur_slot->pos_y -= 470;
+            if (((EspGrenadeSlot *)g_esp_cur_slot)->owner_flag == 0xFF) {
+                ((EspGrenadeSlot *)g_esp_cur_slot)->pos_y -= 470;
             }
-            esp_spawn_deferred((off + 0x1700) | 0x031F0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
-            esp_spawn_deferred((off + 0x1F00) | 0x040C0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
-            esp_spawn_deferred((off + 0x1700) | 0x041D0000, 0, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
-            g_esp_cur_slot->step = 1;
+            esp_spawn_deferred((off + 0x1700) | 0x031F0000, 0, &k_gte_identity_mtx, &((EspGrenadeSlot *)g_esp_cur_slot)->pos_x);
+            esp_spawn_deferred((off + 0x1F00) | 0x040C0000, 0, &k_gte_identity_mtx, &((EspGrenadeSlot *)g_esp_cur_slot)->pos_x);
+            esp_spawn_deferred((off + 0x1700) | 0x041D0000, 0, &k_gte_identity_mtx, &((EspGrenadeSlot *)g_esp_cur_slot)->pos_x);
+            ((EspGrenadeSlot *)g_esp_cur_slot)->step = 1;
             break;
         case ESP_GRENADE_EXPL_WAIT_1:
-            g_esp_cur_slot->step = 2;
+            ((EspGrenadeSlot *)g_esp_cur_slot)->step = 2;
             break;
         case ESP_GRENADE_EXPL_WAIT_2:
-            g_esp_cur_slot->step = 3;
+            ((EspGrenadeSlot *)g_esp_cur_slot)->step = 3;
             break;
         case ESP_GRENADE_EXPL_WAIT_3:
-            g_esp_cur_slot->step = 4;
+            ((EspGrenadeSlot *)g_esp_cur_slot)->step = 4;
             break;
         case ESP_GRENADE_EXPL_FINISH:
-            if (g_esp_cur_slot->owner_flag == 0xFF) {
-                g_esp_cur_slot->pos_y -= 600;
+            if (((EspGrenadeSlot *)g_esp_cur_slot)->owner_flag == 0xFF) {
+                ((EspGrenadeSlot *)g_esp_cur_slot)->pos_y -= 600;
             }
-            esp_spawn_deferred(0x04152700, 0, &k_gte_identity_mtx, &g_esp_cur_slot->pos_x);
+            esp_spawn_deferred(0x04152700, 0, &k_gte_identity_mtx, &((EspGrenadeSlot *)g_esp_cur_slot)->pos_x);
             {
-                EspGrenadeSlot *p = g_esp_cur_slot;
+                EspGrenadeSlot *p = (EspGrenadeSlot *)g_esp_cur_slot;
                 p->cmd_id = 0;
                 p->active = 0;
                 p->flags = 0;
@@ -149,18 +148,13 @@ void esp_cmd_grenade_explosion(void) {
 }
 
 void esp_cmd_flame_round_explosion(void) {
-    extern u32 esp_spawn_deferred(s32, s16, void *, s32);
-    extern void wpn_check_box_hit_enemies(Vec32 *, s16, void *, s32);
-    extern void sndmgr_queue_sfx_3d(s32, Vec32 *);
-    extern EspFlameSlot *g_esp_cur_slot;
-
     Vec32 saved;
     Blk16U blk;
     EspFlameSlot *obj;
     u32 idx;
 
     blk = k_esp_explosion_hitboxes;
-    obj = g_esp_cur_slot;
+    obj = (EspFlameSlot *)g_esp_cur_slot;
     switch (obj->step) {
     case ESP_FLAME_EXPL_DETONATE:
         saved.x = obj->world_pos.x;
@@ -172,19 +166,19 @@ void esp_cmd_flame_round_explosion(void) {
         obj->world_pos.y = obj->pos_y;
         obj->world_pos.z = obj->pos_z;
         obj->active = 0;
-        g_esp_cur_slot->cmd_id = 0x30;
-        sndmgr_queue_sfx_3d(0x01120001, &g_esp_cur_slot->world_pos);
-        if (!(g_esp_cur_slot->flags & 0x80)) {
-            wpn_check_box_hit_enemies(&g_esp_cur_slot->world_pos, g_esp_cur_slot->rot_y, &blk.b[0], 0x2000A);
+        ((EspFlameSlot *)g_esp_cur_slot)->cmd_id = 0x30;
+        sndmgr_queue_sfx_3d(0x01120001, &((EspFlameSlot *)g_esp_cur_slot)->world_pos);
+        if (!(((EspFlameSlot *)g_esp_cur_slot)->flags & 0x80)) {
+            wpn_check_box_hit_enemies(&((EspFlameSlot *)g_esp_cur_slot)->world_pos, ((EspFlameSlot *)g_esp_cur_slot)->rot_y, &blk.b[0], 0x2000A);
             saved.y += 0x708;
-            wpn_check_box_hit_enemies(&g_esp_cur_slot->world_pos, g_esp_cur_slot->rot_y, &blk.b[0], 0x2000A);
+            wpn_check_box_hit_enemies(&((EspFlameSlot *)g_esp_cur_slot)->world_pos, ((EspFlameSlot *)g_esp_cur_slot)->rot_y, &blk.b[0], 0x2000A);
             saved.y += 0x708;
-            esp_spawn_deferred(0x040C2800, 0, g_esp_cur_slot->mtx_buf, 0);
-            esp_spawn_deferred(0x041D2700, 0, g_esp_cur_slot->mtx_buf, 0);
+            esp_spawn_deferred(0x040C2800, 0, ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
+            esp_spawn_deferred(0x041D2700, 0, ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(g_esp_cur_slot->rot_y + (u8)((u8)actor_rand_u8() % 40)),
-                                    g_esp_cur_slot->mtx_buf, 0);
+                                    (s16)(((EspFlameSlot *)g_esp_cur_slot)->rot_y + (u8)((u8)actor_rand_u8() % 40)),
+                                    ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
             if (idx < 0xFFU) {
                 g_esp_slot_pool[idx].scale += (u8)((u8)actor_rand_u8() % 25);
                 g_esp_slot_pool[idx].anim_timer += actor_rand_u8() & 7;
@@ -192,8 +186,8 @@ void esp_cmd_flame_round_explosion(void) {
             }
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(g_esp_cur_slot->rot_y + (u8)((u8)actor_rand_u8() % 80) + 0x190),
-                                    g_esp_cur_slot->mtx_buf, 0);
+                                    (s16)(((EspFlameSlot *)g_esp_cur_slot)->rot_y + (u8)((u8)actor_rand_u8() % 80) + 0x190),
+                                    ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
             if (idx < 0xFFU) {
                 g_esp_slot_pool[idx].scale += (u8)((u8)actor_rand_u8() % 25);
                 g_esp_slot_pool[idx].anim_timer += actor_rand_u8() & 7;
@@ -201,24 +195,24 @@ void esp_cmd_flame_round_explosion(void) {
             }
 
             idx = (u8)esp_spawn_deferred((((actor_rand_u8() & 7) * 0x300) + 0x1C00) | 0x05050000,
-                                    (s16)(g_esp_cur_slot->rot_y + (u8)((u8)actor_rand_u8() % 80) - 0x190),
-                                    g_esp_cur_slot->mtx_buf, 0);
+                                    (s16)(((EspFlameSlot *)g_esp_cur_slot)->rot_y + (u8)((u8)actor_rand_u8() % 80) - 0x190),
+                                    ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
             if (idx < 0xFFU) {
                 g_esp_slot_pool[idx].scale += (u8)((u8)actor_rand_u8() % 25);
                 g_esp_slot_pool[idx].anim_timer += actor_rand_u8() & 7;
                 g_esp_slot_pool[idx].mode = 1;
             }
         } else {
-            wpn_check_box_hit_enemies(&g_esp_cur_slot->world_pos, g_esp_cur_slot->rot_y, &blk.b[8], 0x2000A);
+            wpn_check_box_hit_enemies(&((EspFlameSlot *)g_esp_cur_slot)->world_pos, ((EspFlameSlot *)g_esp_cur_slot)->rot_y, &blk.b[8], 0x2000A);
             saved.y -= 0x708;
-            wpn_check_box_hit_enemies(&g_esp_cur_slot->world_pos, g_esp_cur_slot->rot_y, &blk.b[8], 0x2000A);
+            wpn_check_box_hit_enemies(&((EspFlameSlot *)g_esp_cur_slot)->world_pos, ((EspFlameSlot *)g_esp_cur_slot)->rot_y, &blk.b[8], 0x2000A);
             saved.y += 0x708;
-            esp_spawn_deferred(0x040C2800, 0, g_esp_cur_slot->mtx_buf, 0);
-            esp_spawn_deferred(0x041D2700, 0, g_esp_cur_slot->mtx_buf, 0);
+            esp_spawn_deferred(0x040C2800, 0, ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
+            esp_spawn_deferred(0x041D2700, 0, ((EspFlameSlot *)g_esp_cur_slot)->mtx_buf, 0);
         }
-        g_esp_cur_slot->world_pos.x = saved.x;
-        g_esp_cur_slot->world_pos.y = saved.y;
-        g_esp_cur_slot->world_pos.z = saved.z;
+        ((EspFlameSlot *)g_esp_cur_slot)->world_pos.x = saved.x;
+        ((EspFlameSlot *)g_esp_cur_slot)->world_pos.y = saved.y;
+        ((EspFlameSlot *)g_esp_cur_slot)->world_pos.z = saved.z;
         break;
     case ESP_FLAME_EXPL_CLEANUP:
         obj->cmd_id = 0;

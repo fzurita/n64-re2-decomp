@@ -2,52 +2,25 @@
 #include "types.h"
 
 typedef struct {
-    s32 vol_word;
-    s32 seq_handles[4];
-    s32 track_data[4];
-    s32 track_vol_word;
-    s8 state;
-    u8 pad29[0x13];
-} BgmSeqSlot;
-typedef struct {
-    s32 vol_word;
-    s32 seq_handles[4];
-    s32 track_data[4];
-    s8 track_vols[4];
-    s8 state;
-    u8 pad29;
-    u16 group_id;
-    u16 song_ids[4];
-    u8 pad34[8];
-} BgmSeqSlotStart;
-typedef struct {
-    u8 pad0[2];
+    s16 vol_left;
     u16 vol_right;
     s32 seq_handles[4];
     s32 track_data[4];
     u8 track_vols[4];
     s8 state;
-    u8 pad1[0x3C - 0x29];
-} BgmSeqSlotVol;
-typedef struct {
-    s16 vol_left;
-    s16 vol_right;
-    u8 pad0[0x28 - 4];
-    s8 state;
-    u8 pad1[0x3C - 0x29];
-} BgmSeqSlotStereoVol;
-typedef struct {
-    u8 pad0[4];
-    s32 seq_handle0;
-    u8 pad8[0x20];
-    s8 state;
-    u8 pad29[0x13];
-} BgmSeqSlotStatus;
+    u8 pad29;
+    u16 group_id;
+    u16 song_ids[4];
+    u8 pad34[8];
+} BgmSeqSlot;
 
+extern BgmSeqSlot g_bgmseq_slots[];
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 
 extern s32 sndSilence();
+extern u8 sndSeqGetValid(s32);
+extern void sndSeqVolume(u8, u16, s32, s32);
 extern void sndSeqStop(s32);
 extern void sndSeqPause(s32);
 extern void sndSeqContinue(s32);
@@ -60,9 +33,6 @@ void bgmseq_stop_all_musyx(void) {
 }
 
 void bgmseq_release_slot(s16 arg0) {
-    extern u8 sndSeqGetValid(s32);
-    extern BgmSeqSlot g_bgmseq_slots[];
-
     s32 i;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -80,9 +50,6 @@ void bgmseq_release_slot(s16 arg0) {
 }
 
 void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
-    extern u8 sndSeqGetValid(s32);
-    extern BgmSeqSlotStart g_bgmseq_slots[];
-
     s32 i;
 
     if (g_bgmseq_slots[arg0].state == 0) {
@@ -135,10 +102,6 @@ void bgmseq_start_or_toggle(s16 arg0, u8 arg1, s32 arg2, s16 arg3) {
 }
 
 void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
-    extern u8 sndSeqGetValid(s32);
-    extern void sndSeqVolume(s32, u16, s32, s32);
-    extern BgmSeqSlot g_bgmseq_slots[];
-
     s32 i;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -158,9 +121,6 @@ void bgmseq_fade_slot(s16 arg0, s32 arg1, s32 arg2) {
 }
 
 void bgmseq_resume_slot(s16 arg0) {
-    extern u8 sndSeqGetValid(s32);
-    extern BgmSeqSlot g_bgmseq_slots[];
-
     s32 i;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -180,9 +140,6 @@ void bgmseq_resume_slot(s16 arg0) {
 }
 
 void bgmseq_stop_slot(s16 arg0) {
-    extern u8 sndSeqGetValid(s32);
-    extern BgmSeqSlot g_bgmseq_slots[];
-
     s32 i;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -200,9 +157,6 @@ void bgmseq_stop_slot(s16 arg0) {
 }
 
 void bgmseq_pause_slot(s16 arg0) {
-    extern u8 sndSeqGetValid(s32);
-    extern BgmSeqSlotVol g_bgmseq_slots[];
-
     s32 i = 0;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -222,10 +176,6 @@ void bgmseq_pause_slot(s16 arg0) {
 }
 
 void bgmseq_apply_track_volumes(s16 arg0) {
-    extern u8 sndSeqGetValid(s32);
-    extern void sndSeqVolume(u8, s32, s32, s32);
-    extern BgmSeqSlotVol g_bgmseq_slots[];
-
     s32 i = 0;
 
     if (g_bgmseq_slots[arg0].state != 0) {
@@ -244,10 +194,8 @@ void bgmseq_apply_track_volumes(s16 arg0) {
 }
 
 void bgmseq_set_slot_volume(s16 arg0, s16 arg1, s16 arg2) {
-    extern BgmSeqSlotStereoVol g_bgmseq_slots[];
-
-    BgmSeqSlotStereoVol *base = g_bgmseq_slots;
-    BgmSeqSlotStereoVol *p = &base[arg0];
+    BgmSeqSlot *base = g_bgmseq_slots;
+    BgmSeqSlot *p = &base[arg0];
 
     if (p->state != 0) {
         s16 avg = (arg1 + arg2) >> 1;
@@ -263,11 +211,8 @@ void bgmseq_set_master_volume(s16 arg0) {
 }
 
 u8 bgmseq_is_slot_playing(s16 arg0) {
-    extern s32 sndSeqGetValid(s32);
-    extern BgmSeqSlotStatus g_bgmseq_slots[];
-
     if (g_bgmseq_slots[arg0].state == 0) {
         return 0;
     }
-    return sndSeqGetValid(g_bgmseq_slots[arg0].seq_handle0);
+    return sndSeqGetValid(g_bgmseq_slots[arg0].seq_handles[0]);
 }

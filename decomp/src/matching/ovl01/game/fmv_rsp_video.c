@@ -10,7 +10,10 @@ typedef struct {
     u32 w[16];
 } RspTaskBlock;
 typedef struct {
-    u8 pad0[0x10];
+    s32 y_addr;
+    s32 u_addr;
+    s32 v_addr;
+    s32 fb_addr;
     u32 src_width;
     u32 src_height;
     u32 rows_per_slice;
@@ -89,6 +92,12 @@ extern GameState g_game_state;
 extern s32 k_fmvrsp_scale_blit_task_tpl;
 extern s32 k_fmvrsp_scale_blit_lut;
 extern FmvRspScaleBlitParams g_fmvrsp_scale_blit_params;
+extern FmvRspYuv2RgbParams g_fmvrsp_yuv2rgb_params;
+extern u32 g_fmvrsp_fb_center_offset;
+extern RspTaskBlock g_fmvrsp_yuv2rgb_task;
+extern FmvRspFbBlendParams g_fmvrsp_fb_blend_params;
+extern RspTaskBlockSigned g_fmvrsp_fb_blend_task;
+extern volatile s32 g_fmvplay_rsp_job_kind[1];
 
 extern void osWritebackDCacheAll(void);
 extern void n64_sched_submit_custom_task(void *, s32);
@@ -96,10 +105,6 @@ extern void osWritebackDCache(void *, s32);
 extern u32 asset_tag_lookup_key(s32);
 
 void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
-    extern FmvRspYuv2RgbParams g_fmvrsp_yuv2rgb_params;
-    extern u32 g_fmvrsp_fb_center_offset;
-    extern RspTaskBlock g_fmvrsp_yuv2rgb_task;
-
     switch (arg4) {
         case FMVRSP_FMT_RGBA16:
             g_fmvrsp_yuv2rgb_params.rows_per_slice = 4;
@@ -143,12 +148,6 @@ void fmvrsp_config_yuv2rgb(u32 arg0, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
 }
 
 void fmvrsp_dispatch_yuv2rgb(FmvRspYuvPlanes *arg0, s32 arg1) {
-    extern s32 g_fmvplay_rsp_job_kind[1];
-
-    extern FmvRspYuvPlanes g_fmvrsp_yuv2rgb_params;
-    extern s32 g_fmvrsp_fb_center_offset;
-    extern s32 g_fmvrsp_yuv2rgb_task;
-
     g_fmvrsp_yuv2rgb_params.y_addr = arg0->y_addr & 0x0FFFFFFF;
     g_fmvplay_rsp_job_kind[0] = 1;
     g_fmvrsp_yuv2rgb_params.u_addr = arg0->u_addr & 0x0FFFFFFF;
@@ -159,9 +158,6 @@ void fmvrsp_dispatch_yuv2rgb(FmvRspYuvPlanes *arg0, s32 arg1) {
 }
 
 s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
-    extern FmvRspFbBlendParams g_fmvrsp_fb_blend_params;
-    extern RspTaskBlockSigned g_fmvrsp_fb_blend_task;
-
     u32 lines;
     u32 q;
     u32 rem;
@@ -215,21 +211,14 @@ s32 fmvrsp_config_fb_blend(u32 arg0, u32 arg1, u32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fmvrsp_dispatch_fb_blend(s32 arg0, s32 arg1) {
-    extern s32 g_fmvrsp_fb_blend_params[];
-    extern s32 g_fmvrsp_fb_center_offset;
-    extern s32 g_fmvrsp_fb_blend_task;
-    extern volatile s32 g_fmvplay_rsp_job_kind;
-
-    g_fmvrsp_fb_blend_params[0] = (arg0 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
-    g_fmvrsp_fb_blend_params[1] = (arg1 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
-    osWritebackDCache(g_fmvrsp_fb_blend_params, 0x80);
-    g_fmvplay_rsp_job_kind = 4;
+    ((s32 *)&g_fmvrsp_fb_blend_params)[0] = (arg0 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
+    ((s32 *)&g_fmvrsp_fb_blend_params)[1] = (arg1 + g_fmvrsp_fb_center_offset) & 0x0FFFFFFF;
+    osWritebackDCache(&g_fmvrsp_fb_blend_params, 0x80);
+    g_fmvplay_rsp_job_kind[0] = 4;
     n64_sched_submit_custom_task(&g_fmvrsp_fb_blend_task, 0);
 }
 
 void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6) {
-    extern volatile s32 g_fmvplay_rsp_job_kind;
-
     u32 x_step;
     u32 y_step;
     u32 slice_step;
@@ -275,9 +264,9 @@ void fmvrsp_dispatch_scale_blit(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4
         }
         g_fmvrsp_scale_blit_params.slice_height = h;
         osWritebackDCache(&g_fmvrsp_scale_blit_params, 0x80);
-        g_fmvplay_rsp_job_kind = 2;
+        g_fmvplay_rsp_job_kind[0] = 2;
         n64_sched_submit_custom_task(&k_fmvrsp_scale_blit_task_tpl, 1);
-        while (g_fmvplay_rsp_job_kind != 0) {
+        while (g_fmvplay_rsp_job_kind[0] != 0) {
         }
         g_fmvrsp_scale_blit_params.dst_addr += arg6 * (s32)(h << 1);
         g_fmvrsp_scale_blit_params.src_y_acc += h * y_step;

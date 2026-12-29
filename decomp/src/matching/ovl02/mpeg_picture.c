@@ -23,15 +23,9 @@ typedef struct {
     s32 quantizer_scale;
     s16 block[12][64];
 } LayerData;
-typedef struct {
-    u8 pad00[0x438];
-    s16 block[12][64];
-} LayerBlockClearView;
-typedef struct {
-    u8 pad0[0x438];
-    s16 block[12][64];
-} LayerBlockAddView;
 
+extern u8 *g_mpeg_current_frame[3];
+extern u8 *g_mpeg_backward_ref_frame[3];
 extern u8 *g_mpeg_forward_ref_frame[3];
 extern u8 *g_mpeg_aux_frame[3];
 extern s32 g_mpeg_coded_picture_width;
@@ -58,6 +52,7 @@ extern s32 g_mpeg_concealment_mvs;
 extern s32 g_mpeg_two_streams;
 extern LayerData g_mpeg_base_layer;
 extern LayerData g_mpeg_enhan_layer;
+extern LayerData *g_mpeg_cur_layer;
 extern u8 k_mpeg_stw_type_table[3][4];
 extern u8 k_mpeg_stw_class_table[9];
 extern s32 g_mpeg_frame_pred_frame_dct;
@@ -83,6 +78,7 @@ extern void mpeg_motion_vectors(s32 (*)[2][2], s32 *, s32 (*)[2], s32, s32, s32,
 extern void mpeg_motion_vector(s32 *, s32 *, s32, s32, s32, s32, s32);
 extern void mpeg_form_predictions(s32, s32, s32, s32, s32 (*)[2][2], s32 (*)[2], s32 *, s32);
 extern s32 mpeg_get_macroblock_type(void);
+extern void mpeg_submit_yuv_planes(u8 **);
 void mpeg_decode_picture_data(s32 arg0);
 void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
                     s32 *pmotion_type, s32 *pmotion_vector_count,
@@ -92,11 +88,6 @@ void mpeg_sum_block(s32 arg0);
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag);
 
 void mpeg_decode_picture(s32 arg0) {
-    extern PtrBox g_mpeg_current_frame[3];
-
-    extern void mpeg_submit_yuv_planes(u8 **);
-    extern u8 *g_mpeg_backward_ref_frame[3];
-
     s32 cc;
     u8 *tmp;
 
@@ -106,17 +97,17 @@ void mpeg_decode_picture(s32 arg0) {
 
     for (cc = 0; cc < 3; cc++) {
         if (g_mpeg_picture_coding_type == 3) {
-            g_mpeg_current_frame[cc].p = g_mpeg_aux_frame[cc];
+            ((PtrBox *)g_mpeg_current_frame)[cc].p = g_mpeg_aux_frame[cc];
         } else {
             if (!g_mpeg_second_field) {
                 tmp = g_mpeg_forward_ref_frame[cc];
                 g_mpeg_forward_ref_frame[cc] = g_mpeg_backward_ref_frame[cc];
                 g_mpeg_backward_ref_frame[cc] = tmp;
             }
-            g_mpeg_current_frame[cc].p = g_mpeg_backward_ref_frame[cc];
+            ((PtrBox *)g_mpeg_current_frame)[cc].p = g_mpeg_backward_ref_frame[cc];
         }
         if (g_mpeg_picture_structure == 2) {
-            PtrBox *b = &g_mpeg_current_frame[cc]; u8 *v = b->p; if (cc == 0) v += g_mpeg_coded_picture_width; else v += g_mpeg_chroma_width; b->p = v;
+            PtrBox *b = &((PtrBox *)g_mpeg_current_frame)[cc]; u8 *v = b->p; if (cc == 0) v += g_mpeg_coded_picture_width; else v += g_mpeg_chroma_width; b->p = v;
         }
     }
 
@@ -138,15 +129,10 @@ void mpeg_decode_picture(s32 arg0) {
 }
 
 void mpeg_output_last_frame(void) {
-    extern s32 mpeg_submit_yuv_planes();
-    extern s32 g_mpeg_backward_ref_frame;
-
-    mpeg_submit_yuv_planes(((s32)&g_mpeg_backward_ref_frame));
+    mpeg_submit_yuv_planes(g_mpeg_backward_ref_frame);
 }
 
 void mpeg_decode_picture_data(s32 arg0) {
-    extern LayerData *g_mpeg_cur_layer;
-
     s32 MBA, MBAmax, MBAinc;
     s32 snr_MBA, snr_MBAinc;
     s32 macroblock_type, motion_type, dct_type;
@@ -577,8 +563,6 @@ void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
 }
 
 void mpeg_clear_block(s32 comp) {
-    extern LayerBlockClearView *g_mpeg_cur_layer;
-
     s64 *p = (s64 *)g_mpeg_cur_layer->block[comp];
     p[0] = 0;
     p[1] = 0;
@@ -619,10 +603,6 @@ void mpeg_sum_block(s32 arg0) {
 }
 
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
-    extern u8 *g_mpeg_current_frame[3];
-
-    extern LayerBlockAddView *g_mpeg_cur_layer;
-
     s32 cc, i, iincr;
     u8 *rfp;
     s16 *bp;

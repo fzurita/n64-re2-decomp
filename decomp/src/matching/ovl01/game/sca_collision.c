@@ -531,10 +531,14 @@ extern ScaFaceVec3s k_sca_axis_pos_unit_vec;
 extern Unaligned8 k_sca_box_clamp_offset_vec;
 extern u8 k_sca_los_solid_shape_flags[];
 extern u32 g_sca_raycast_los_mask;
+extern u8 g_game_state[];
+extern Rect4 g_sca_capsule_circle_tmp;
 
 extern s32 gte_rcos(s16);
 extern s32 gte_rsin(s16);
 extern s32 gte_ratan2(s32, s32);
+extern s32 gte_sqrt_u32();
+extern void camutil_rotate_vec_y_mtx(s32, s32, void *, void *);
 extern s32 col_point_vs_omodel(Vec3i *, ScaOmodelObj *, s32, s32);
 extern void omodel_update_bounds(ScaOmodelObj *);
 s32 sca_pushout_box(ScaBoxPushActor *arg0, s32 arg1, ScaPushBox *arg2);
@@ -558,8 +562,6 @@ s32 sca_calc_quadrant_mask(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s16 sca_check_actor_collision(ScaCheckPos3 *arg0, s32 arg1, s32 arg2, u32 arg3) {
-    extern ScaCheckGameView g_game_state;
-
     ScaCollEntry *p;
     ScaCollEntry *end;
     ScaCheckActor *actor;
@@ -568,7 +570,7 @@ s16 sca_check_actor_collision(ScaCheckPos3 *arg0, s32 arg1, s32 arg2, u32 arg3) 
     s32 area_mask;
     ScaCheckGameView *sys;
 
-    sys = &g_game_state;
+    sys = (ScaCheckGameView *)g_game_state;
     g_sca_hit_list_cursor = sys->hit_list;
     *g_sca_hit_list_cursor = NULL;
     px = arg0->x;
@@ -708,8 +710,6 @@ loop_body:
 }
 
 s32 sca_check_object_collision(ScaObjColActor *arg0, s32 arg1, u32 arg2) {
-    extern ScaObjColGameView g_game_state;
-
     s32 px;
     s32 pz;
     ColBox *p;
@@ -724,7 +724,7 @@ s32 sca_check_object_collision(ScaObjColActor *arg0, s32 arg1, u32 arg2) {
     }
     px = arg0->x + arg0->ox;
     pz = arg0->z + arg0->oz;
-    p = g_game_state.room->boxes;
+    p = ((ScaObjColGameView *)g_game_state)->room->boxes;
     end = p + ((ColHdr *)p)->count;
     mask = sca_calc_quadrant_mask(px, pz, ((ColHdr *)p)->cx, ((ColHdr *)p)->cz);
     {
@@ -1393,8 +1393,6 @@ s32 sca_test_rhombus(Pos3 *arg0, s32 arg1, ScaRhombusTestBox *arg2) {
 }
 
 s32 sca_pushout_circle(ScaCirclePushActor *arg0, s32 arg1, ScaCircleEntry *arg2) {
-    extern s32 gte_sqrt_u32(s32);
-
     u32 half = arg2->w >> 1;
     s32 dx = arg0->col_x - (arg2->x + half);
     s32 dz = arg0->col_z - (arg2->z + half);
@@ -1411,8 +1409,6 @@ s32 sca_pushout_circle(ScaCirclePushActor *arg0, s32 arg1, ScaCircleEntry *arg2)
 }
 
 s32 sca_test_circle(ScaCircleTestPos *arg0, s32 arg1, ScaCircleTestEntry *arg2) {
-    extern s32 gte_sqrt_u32(s32);
-
     s32 r = arg2->w >> 1;
     s32 dx = arg0->x - (arg2->x + r);
     s32 dy = arg0->z - (arg2->z + r);
@@ -1422,8 +1418,6 @@ s32 sca_test_circle(ScaCircleTestPos *arg0, s32 arg1, ScaCircleTestEntry *arg2) 
 }
 
 void sca_pushout_capsule_x(ScaCapsuleXActor *arg0, s32 arg1, ScaCapsuleXRect *arg2) {
-    extern ScaCapsuleXRect g_sca_capsule_circle_tmp;
-
     u32 code;
     u16 h = arg2->h;
     code = ((u32)(arg0->col_x - (s16)((arg2->w + arg2->x) - (h >> 1))) >> 30) & 2;
@@ -1450,8 +1444,6 @@ void sca_pushout_capsule_x(ScaCapsuleXActor *arg0, s32 arg1, ScaCapsuleXRect *ar
 }
 
 s32 sca_test_capsule_x(ScaCapsuleXTestPos *arg0, s32 arg1, ScaCapsuleXTestRect *arg2) {
-    extern ScaCapsuleXTestRect g_sca_capsule_circle_tmp;
-
     u32 code;
     u16 h = arg2->h;
     code = ((u32)(arg0->x - (s16)((arg2->w + arg2->x) - (h >> 1))) >> 30) & 2;
@@ -1475,8 +1467,6 @@ s32 sca_test_capsule_x(ScaCapsuleXTestPos *arg0, s32 arg1, ScaCapsuleXTestRect *
 }
 
 void sca_pushout_capsule_z(ScaCapsuleZActor *arg0, s32 arg1, ScaCapsuleZRect *arg2) {
-    extern ScaCapsuleZRect g_sca_capsule_circle_tmp;
-
     u32 code;
     u16 w = arg2->w;
     code = ((u32)(arg0->col_z - (s16)((arg2->h + arg2->z) - (w >> 1))) >> 30) & 2;
@@ -1503,8 +1493,6 @@ void sca_pushout_capsule_z(ScaCapsuleZActor *arg0, s32 arg1, ScaCapsuleZRect *ar
 }
 
 s32 sca_test_capsule_z(ScaCapsuleZTestPos *arg0, s32 arg1, Rect4 *arg2) {
-    extern Rect4 g_sca_capsule_circle_tmp;
-
     u32 code;
 
     code = ((u32)(arg0->z - (s16)(arg2->h + arg2->z - (arg2->w >> 1))) >> 30) & 2;
@@ -1560,8 +1548,6 @@ s32 sca_pushout_slope(ScaSlopeActor *arg0, s32 arg1, ScaSlopeColBox *arg2) {
 }
 
 s32 sca_trigger_stairs(ScaStairActor *arg0, s32 arg1, ScaStairBox *arg2) {
-    extern ScaStairGameView g_game_state;
-
     u32 kind = arg2->floor_info >> 4;
     s32 h;
     s32 steps;
@@ -1612,13 +1598,11 @@ s32 sca_trigger_stairs(ScaStairActor *arg0, s32 arg1, ScaStairBox *arg2) {
         }
     }
     arg0->flags |= 8;
-    g_game_state.game_flags |= 0x40;
+    ((ScaStairGameView *)g_game_state)->game_flags |= 0x40;
     return 1;
 }
 
 s32 sca_pushout_curve_ramp(ScaCurveActor *arg0, s32 arg1, ScaCurveBox *arg2) {
-    extern s32 gte_sqrt_u32(s32);
-
     s32 r;
     s32 d;
     s32 dx;
@@ -1706,8 +1690,6 @@ s32 sca_get_stairs_height(Pos3 *arg0, s32 arg1, s32 arg2, ScaStairHeightBox *arg
 }
 
 s32 sca_get_curve_height(void *arg0, s32 arg1, s32 arg2, void *arg3) {
-    extern s32 gte_sqrt_u32();
-
     s32 temp_lo;
     s32 temp_v0;
     u32 temp_s0;
@@ -1719,13 +1701,11 @@ s32 sca_get_curve_height(void *arg0, s32 arg1, s32 arg2, void *arg3) {
 }
 
 s16 sca_query_floor_ceil_y(Vec3i *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern ScaFloorQueryGameView g_game_state;
-
     ScaEntry *end;
     s32 area;
     s32 px = arg0->x;
     s32 pz = arg0->z;
-    ScaHead *head = g_game_state.room_data->sca_entries;
+    ScaHead *head = ((ScaFloorQueryGameView *)g_game_state)->room_data->sca_entries;
     ScaEntry *sca = (ScaEntry *)head;
 
     end = sca + head->count;
@@ -1744,7 +1724,7 @@ s16 sca_query_floor_ceil_y(Vec3i *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg3 == 0) {
         ScaOmodelObj *obj;
-        for (obj = g_omodel_array; obj != g_game_state.omodel_tail; obj++) {
+        for (obj = g_omodel_array; obj != ((ScaFloorQueryGameView *)g_game_state)->omodel_tail; obj++) {
                 do { if ((obj->flags & 1) && arg0 != &obj->pos) {
                     omodel_update_bounds(obj);
                     if (col_point_vs_omodel(arg0, obj, arg1, 0) != 0) {
@@ -1941,8 +1921,6 @@ u16 sca_get_rect_quadrant_side(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 }
 
 u32 sca_get_dominant_axis(s32 arg0) {
-    extern void camutil_rotate_vec_y_mtx(s32, s32, ScaAxisVec3s *, ScaAxisVec3s *);
-
     ScaAxisVec3s sp10 = k_sca_axis_neg_unit_vec;
     s32 res = 0;
     s32 v;
@@ -1966,8 +1944,6 @@ u32 sca_get_dominant_axis(s32 arg0) {
 }
 
 u32 sca_get_dominant_face(s32 arg0) {
-    extern void camutil_rotate_vec_y_mtx(s32, s32, ScaFaceVec3s *, ScaFaceVec3s *);
-
     ScaFaceVec3s v = k_sca_axis_pos_unit_vec;
     s32 res;
 
@@ -2094,9 +2070,7 @@ s32 sca_clamp_2d_to_rect_edge(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
     e = e & va; \
 }
 s32 sca_raycast_los(VECTOR *arg0, VECTOR *arg1, s32 arg2, s32 arg3) {
-    extern ScaLosGameView g_game_state;
-
-    ColEntry *p = g_game_state.room_data->sca_entries;
+    ColEntry *p = ((ScaLosGameView *)g_game_state)->room_data->sca_entries;
     ColEntry *end = p + ((ColHeader *)p)->count;
     s32 e;
 
@@ -2258,9 +2232,7 @@ s32 sca_get_entry_bottom_y(void *arg0) {
 }
 
 void sca_collect_entries(s32 arg0, s32 arg1, s32 arg2) {
-    extern ScaCollectGameView g_game_state;
-
-    ScaCollectGameView *g = &g_game_state;
+    ScaCollectGameView *g = (ScaCollectGameView *)g_game_state;
     CollElem **dst = g->hit_entries;
     CollElem *p;
     CollElem *end;

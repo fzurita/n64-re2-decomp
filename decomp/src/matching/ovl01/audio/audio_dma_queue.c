@@ -19,6 +19,9 @@ extern DmaReq *g_auddma_hw_req_list;
 extern u8 g_auddma_sync_pending;
 extern s32 g_auddma_sync_mesg_queue;
 extern s32 g_auddma_sync_mesg_buf;
+extern volatile u8 g_auddma_pending_count;
+extern volatile DmaReq g_auddma_pending_queue[4];
+extern void (*g_auddma_service_cb_ptr)(void);
 
 extern void osSendMesg(void *, s32, s32);
 extern s32 auddma_callback_fn(s32, s32);
@@ -27,11 +30,9 @@ extern void osRecvMesg(void *, s32, s32);
 extern void osYieldThread(void);
 extern void hwDisableIrq(void);
 extern void hwEnableIrq(void);
+extern void osCreateMesgQueue(void *, void *, s32);
 
 void auddma_service_queue_cb(void) {
-    extern volatile u8 g_auddma_pending_count;
-    extern DmaReq g_auddma_pending_queue[4];
-
     u8 i;
 
     if (g_auddma_sync_pending != 0) {
@@ -53,11 +54,6 @@ void auddma_service_queue_cb(void) {
 }
 
 void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern void (*g_auddma_service_cb_ptr)(void);
-    extern volatile u8 g_auddma_pending_count;
-    extern volatile DmaReq g_auddma_pending_queue[4];
-
     hwDisableIrq();
     if (g_auddma_service_cb_ptr == NULL) {
         osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
@@ -79,29 +75,18 @@ void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void auddma_install_callback(void) {
-    extern s32 g_auddma_service_cb_ptr;
-    extern u8 g_auddma_pending_count;
-    extern s32 osCreateMesgQueue();
-
-    if (g_auddma_service_cb_ptr == 0) {
+    if (g_auddma_service_cb_ptr == NULL) {
         osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
         g_auddma_pending_count = 0;
-        g_auddma_service_cb_ptr = (s32) &auddma_service_queue_cb;
+        g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
 }
 
 void auddma_uninstall_callback(void) {
-    extern s32 g_auddma_service_cb_ptr;
-
-    g_auddma_service_cb_ptr = 0;
+    g_auddma_service_cb_ptr = NULL;
 }
 
 void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern void (*g_auddma_service_cb_ptr)(void);
-    extern volatile u8 g_auddma_pending_count;
-    extern volatile DmaEntry g_auddma_pending_queue[4];
-
     hwDisableIrq();
     if (g_auddma_service_cb_ptr == NULL) {
         osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
@@ -109,9 +94,9 @@ void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
         g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
     if (g_auddma_pending_count < 4) {
-        g_auddma_pending_queue[g_auddma_pending_count].dram_addr = arg0;
-        g_auddma_pending_queue[g_auddma_pending_count].rom_addr = arg1;
-        g_auddma_pending_queue[g_auddma_pending_count].size = (arg2 + 15) & ~15;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].dram_addr = arg0;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].rom_addr = arg1;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].size = (arg2 + 15) & ~15;
         g_auddma_pending_count++;
         osInvalDCache(arg0, arg2);
     }

@@ -308,8 +308,13 @@ extern LickerDamageFxEntry k_licker_damage_fx_tbl[];
 extern LickerSparkFxEntry k_licker_spark_fx_tbl[];
 extern LickerSparkFxEntry *g_licker_spark_fx_cursor;
 extern LickerAvoidSVec k_licker_wall_avoid_vec;
+extern u8 g_game_state[];
 
 extern s16 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
+extern void sca_check_actor_collision(void *, s32, s32, s32);
+extern s32 sca_get_box_edge_dir(void *, void *);
+extern void camutil_rotate_vec_y_mtx(s16, s32, void *, void *);
+extern u32 em_util_classify_range_4(s32, s32, s32, s32);
 extern s32 sca_get_dominant_axis(s32);
 extern s32 sca_get_box_hit_face(void *, s32, s32, s32);
 extern void sca_clamp_pos_to_box_surface(void *, s32, s32, Vec3Split *);
@@ -337,11 +342,7 @@ extern union {
     } s;
 } g_sca_query_floor_y;
 
-s32 licker_probe_surface_ahead(Work *arg0, s32 arg1) {
-    extern void sca_check_actor_collision(VECTOR *, s32, s32, s32);
-    extern void camutil_rotate_vec_y_mtx(s16, s32, s32, SVECTOR *);
-    extern GState g_game_state;
-
+s32 licker_probe_surface_ahead(Work *arg0, void *arg1) {
     VECTOR pos;
     SVECTOR sv;
     s16 y;
@@ -352,9 +353,9 @@ s32 licker_probe_surface_ahead(Work *arg0, s32 arg1) {
     pos.vz = arg0->pos_z + sv.vz;
     if (sca_get_dominant_axis(arg0->local_rot_mtx) == 0) {
         sca_check_actor_collision(&pos, 0xA, 1 << arg0->floor_level, 0x200);
-        return g_game_state.sca_hit_box != 0;
+        return ((GState *)g_game_state)->sca_hit_box != 0;
     }
-    g_game_state.sca_hit_box = 0;
+    ((GState *)g_game_state)->sca_hit_box = 0;
     y = sca_query_floor_ceil_y(&pos, 0, 0x600, 0);
     if (g_sca_query_hit_flags != 0) {
         y = g_sca_query_ceil_y_s16;
@@ -374,14 +375,12 @@ s32 licker_probe_surface_ahead(Work *arg0, s32 arg1) {
 }
 
 void licker_calc_climb_target(LickerClimbWork *arg0) {
-    extern GState g_game_state;
-
     SVECTOR sv = k_licker_climb_probe_vec;
     Vec3Split pos;
     s8 dir;
 
-    if (g_game_state.sca_hit_box != 0) {
-        arg0->wall_sca_box = g_game_state.sca_hit_box;
+    if (((GState *)g_game_state)->sca_hit_box != 0) {
+        arg0->wall_sca_box = ((GState *)g_game_state)->sca_hit_box;
         pos.vx.l = arg0->x.l;
         pos.vy.l = arg0->y;
         pos.vz.l = arg0->z.l;
@@ -435,8 +434,6 @@ void licker_step_toward_climb_anchor(void *arg0) {
 }
 
 void licker_snap_to_climb_surface(LickerSnapWork *arg0) {
-    extern void camutil_rotate_vec_y_mtx(s32, s32, SVec8 *, SVec8 *);
-
     SVec8 vec = k_licker_snap_surface_vec;
     s32 idx;
 
@@ -451,11 +448,7 @@ void licker_snap_to_climb_surface(LickerSnapWork *arg0) {
     arg0->flags &= ~8;
 }
 
-u32 licker_check_wall_edge(Work14 *arg0, s32 arg1) {
-    extern void sca_check_actor_collision(VEC *, s32, s32, s32);
-    extern s32 sca_get_box_edge_dir(VEC *, ScaData *);
-    extern void camutil_rotate_vec_y_mtx(s32, s32, s32, SVEC *);
-
+u32 licker_check_wall_edge(Work14 *arg0, void *arg1) {
     SVEC sv;
     VEC v;
     ScaData **p;
@@ -562,8 +555,6 @@ s32 licker_update_tongue_parts(LickerTongueWork *arg0) {
 }
 
 void licker_update_shadow_and_blood(void *arg0) {
-    extern GameStateBloodColor g_game_state;
-
     LickerFxVec sp10;
     s32 a1;
     void *s0;
@@ -590,9 +581,9 @@ void licker_update_shadow_and_blood(void *arg0) {
         if (*(s16 *)((s8 *)arg0 + 0x1F6) < 0x70) {
             *(s16 *)((s8 *)arg0 + 0x1F6) += 1;
             if (*(s16 *)((s8 *)arg0 + 0x1F6) < 0x10) {
-                *(u8 *)((s8 *)s0 + 0x18) = (u32)(g_game_state.r * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
-                *(u8 *)((s8 *)s0 + 0x19) = (u32)(g_game_state.g * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
-                *(u8 *)((s8 *)s0 + 0x1A) = (u32)(g_game_state.b * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
+                *(u8 *)((s8 *)s0 + 0x18) = (u32)(((GameStateBloodColor *)g_game_state)->r * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
+                *(u8 *)((s8 *)s0 + 0x19) = (u32)(((GameStateBloodColor *)g_game_state)->g * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
+                *(u8 *)((s8 *)s0 + 0x1A) = (u32)(((GameStateBloodColor *)g_game_state)->b * (*(s16 *)((s8 *)arg0 + 0x1F6) + 1)) >> 4;
             }
             *(u16 *)((s8 *)s0 + 4) += 4;
             *(u16 *)((s8 *)s0 + 6) += 4;
@@ -605,10 +596,7 @@ void licker_update_shadow_and_blood(void *arg0) {
 }
 
 s32 *licker_sense_target_floor(void *arg0) {
-    extern u32 em_util_classify_range_4();
-    extern GameStateFloorSense g_game_state;
-
-    if (g_game_state.player_hp < 0) {
+    if (((GameStateFloorSense *)g_game_state)->player_hp < 0) {
         return NULL;
     }
     if (*(u8 *)((u8 *)arg0 + 4) == 7) {
@@ -620,24 +608,24 @@ s32 *licker_sense_target_floor(void *arg0) {
     }
     if (*(u8 *)((u8 *)arg0 + 0xD) < 2) {
         *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
-        return g_game_state.partner_actors[*(u8 *)((u8 *)arg0 + 0xD)];
+        return ((GameStateFloorSense *)g_game_state)->partner_actors[*(u8 *)((u8 *)arg0 + 0xD)];
     }
     switch (em_util_classify_range_4(*(s32 *)((u8 *)arg0 + 0x28C), 0xBB8, 0x2328, 0x238C)) {
     case LICKER_RANGE_CLOSE:
-        if (g_game_state.noise_flags & 0x17) {
+        if (((GameStateFloorSense *)g_game_state)->noise_flags & 0x17) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
         }
         break;
     case LICKER_RANGE_NEAR:
-        if (((GameStateNoiseLo *)&g_game_state)->weapon_fire_flags & 5) {
+        if (((GameStateNoiseLo *)g_game_state)->weapon_fire_flags & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
         }
         break;
     case LICKER_RANGE_MID:
     case LICKER_RANGE_FAR:
-        if (((GameStateNoiseLo *)&g_game_state)->weapon_fire_flags & 5) {
+        if (((GameStateNoiseLo *)g_game_state)->weapon_fire_flags & 5) {
             *(s8 *)((u8 *)arg0 + 0x2B5) = 1;
             return &g_player_actor;
         }
@@ -647,12 +635,9 @@ s32 *licker_sense_target_floor(void *arg0) {
 }
 
 void *licker_sense_target_alert(LickerAlertWork *arg0) {
-    extern u32 em_util_classify_range_4(s32, s32, s32, s32);
-    extern GameStateAlertSense g_game_state;
-
     u32 cond;
 
-    if (g_game_state.player_hp >= 0) {
+    if (((GameStateAlertSense *)g_game_state)->player_hp >= 0) {
         if (arg0->main_state == 7) {
             arg0->alert_level = 0;
             return NULL;
@@ -663,18 +648,18 @@ void *licker_sense_target_alert(LickerAlertWork *arg0) {
         }
         if (arg0->target_slot < 2) {
             arg0->alert_level = 2;
-            return g_game_state.partner_actors[arg0->target_slot];
+            return ((GameStateAlertSense *)g_game_state)->partner_actors[arg0->target_slot];
         }
         switch (em_util_classify_range_4(arg0->target_dist, 3000, 5000, 7000)) {
         case LICKER_RANGE_CLOSE:
-            cond = g_game_state.footstep_flag;
+            cond = ((GameStateAlertSense *)g_game_state)->footstep_flag;
             break;
         case LICKER_RANGE_NEAR:
-            cond = g_game_state.noise_flags.w & 0x17;
+            cond = ((GameStateAlertSense *)g_game_state)->noise_flags.w & 0x17;
             break;
         case LICKER_RANGE_MID:
         case LICKER_RANGE_FAR:
-            cond = g_game_state.noise_flags.h.lo & 5;
+            cond = ((GameStateAlertSense *)g_game_state)->noise_flags.h.lo & 5;
             break;
         default:
             return NULL;
@@ -823,8 +808,6 @@ void licker_update_spark_fx(void *arg0) {
 }
 
 void licker_set_height_aim_flags(u32 *arg0, s32 arg1) {
-    extern GameStateAimHeight g_game_state;
-
     switch (arg1) {
     case LICKER_AIM_HIGH:
         *arg0 = (*arg0 & 0xE3FFFFFFU) | 0x10000000U;
@@ -839,7 +822,7 @@ void licker_set_height_aim_flags(u32 *arg0, s32 arg1) {
         *arg0 = (*arg0 & 0xE3FFFFFFU) | 0x0C000000U;
         break;
     case LICKER_AIM_LOW:
-        if (g_game_state.player_weapon_id == 7 || g_game_state.player_weapon_id == 8) {
+        if (((GameStateAimHeight *)g_game_state)->player_weapon_id == 7 || ((GameStateAimHeight *)g_game_state)->player_weapon_id == 8) {
             *arg0 = (*arg0 & 0xE3FFFFFFU) | 0x0C000000U;
         } else {
             *arg0 = (*arg0 & 0xE3FFFFFFU) | 0x04000000U;
@@ -860,11 +843,6 @@ void licker_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4) 
 }
 
 s32 licker_avoid_wall_obstacle(LickerWallAvoidWork *arg0, s16 arg1, s32 arg2) {
-    extern void sca_check_actor_collision(LickerAvoidVec *, s32, s32, s32);
-    extern u16 sca_get_box_edge_dir(s32 *, s32);
-    extern void camutil_rotate_vec_y_mtx(s16, s32, LickerAvoidSVec *, LickerAvoidSVec *);
-    extern GameStateAvoidSense g_game_state;
-
     LickerAvoidSVec sv = k_licker_wall_avoid_vec;
     LickerAvoidVec pos;
     s32 diff;
@@ -874,9 +852,9 @@ s32 licker_avoid_wall_obstacle(LickerWallAvoidWork *arg0, s16 arg1, s32 arg2) {
     pos.x = arg0->pos_x + sv.x;
     pos.z = arg0->pos_z + sv.z;
     sca_check_actor_collision(&pos, 0x190, 1 << arg0->floor_level, 0x400);
-    if (g_game_state.sca_hit_box != 0) {
+    if (((GameStateAvoidSense *)g_game_state)->sca_hit_box != 0) {
         if (arg0->avoid_turn_dir == 0) {
-            s32 ang = ((sca_get_box_edge_dir(&arg0->pos_x, g_game_state.sca_hit_box) << 10) + 0x800) & 0xFFF;
+            s32 ang = ((((u16)sca_get_box_edge_dir(&arg0->pos_x, (void *)((GameStateAvoidSense *)g_game_state)->sca_hit_box)) << 10) + 0x800) & 0xFFF;
             diff = (arg0->yaw & 0xFFF) - ang;
             abs_diff = diff < 0 ? -diff : diff;
             if (abs_diff > 0x800) {

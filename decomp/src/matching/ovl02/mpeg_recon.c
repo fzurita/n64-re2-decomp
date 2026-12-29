@@ -8,19 +8,17 @@ typedef struct {
     s32 scalable_mode;
 } LayerBase;
 typedef struct {
-    u8 pad0[4];
+    u16 clip_id;
+    u16 flags;
     u16 src_width;
     u16 src_height;
     u16 fb_width;
     u8 padA[0x108];
-} FmvMovieDims;
-typedef struct {
-    u16 clip_id;
-    u16 flags;
-    u8 pad4[0x10E];
-} FmvMovieFlags;
+} FmvMovieEntry;
 
 extern s32 k_mpeg_blocks_per_mb_tab[];
+extern FmvMovieEntry k_fmvplay_movie_table[];
+extern u8 *g_mpeg_backward_ref_frame[3];
 extern u8 *g_mpeg_forward_ref_frame[3];
 extern u8 *g_mpeg_aux_frame[3];
 extern u8 *g_mpeg_clip_table;
@@ -99,8 +97,6 @@ void mpeg_mc_hv_avg_16(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h);
 void mpeg_mc_hv_avg_8(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h);
 
 void mpeg_init_sequence_buffers(void) {
-    extern u8 *g_mpeg_backward_ref_frame[3];
-
     s32 i;
     s32 cc;
     s32 size;
@@ -176,8 +172,6 @@ s32 mpeg_decode_next_frame(void) {
 }
 
 void mpeg_clear_pillarbox_borders(u32 *arg0) {
-    extern FmvMovieDims k_fmvplay_movie_table[];
-
     u32 x, y;
     s32 w = (k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width - k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width) >> 1;
 
@@ -196,10 +190,6 @@ void mpeg_clear_pillarbox_borders(u32 *arg0) {
 }
 
 void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
-    extern FmvMovieFlags k_fmvplay_movie_table[];
-
-    extern s32 g_mpeg_backward_ref_frame;
-
     mpeg_init_buffer();
     if (mpeg_get_headers() != 0) {
         mpeg_init_sequence_buffers();
@@ -246,7 +236,7 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
             }
         }
         g_fmvplay_frame_ready_flag = 1;
-        mpeg_submit_yuv_planes(&g_mpeg_backward_ref_frame);
+        mpeg_submit_yuv_planes(g_mpeg_backward_ref_frame);
         osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
         if (arg0 == 4 && arg1 == 0) {
             while (g_fmvplay_vblank_state != 3) {
@@ -269,8 +259,6 @@ exit_movie:
 void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                     s32 PMV[2][2][2], s32 motion_vertical_field_select[2][2],
                     s32 dmvector[2], s32 stwtype) {
-    extern u8 *g_mpeg_backward_ref_frame[3];
-
     s32 currentfield;
     u8 **predframe;
     s32 DMV[2][2];

@@ -35,6 +35,7 @@ extern s32 g_doortrans_active_flag;
 extern u32 g_n64_sched_si_poll_pending;
 
 extern s32 z104_alloc_init();
+extern void *z104_alloc_block(u32);
 extern s32 z104_free_block();
 extern void arena_free_intsafe();
 extern s32 inflateInit_(ZStreamCtx *, u8 *, s32);
@@ -47,8 +48,6 @@ u32 z104_refill_input(Z104InputStream *ctx);
 s32 z104_advance_output(void *arg0);
 
 void *z104_stream_open_default(Z104StreamHeader *arg0) {
-    extern s32 z104_alloc_block();
-
     arg0->zalloc = 0;
     arg0->zfree = 0;
     arg0->opaque = 0;
@@ -56,18 +55,16 @@ void *z104_stream_open_default(Z104StreamHeader *arg0) {
         g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
     }
     z104_alloc_init(g_z104_heap_base);
-    arg0->in_buf = z104_alloc_block(0x8000);
+    arg0->in_buf = (s32)z104_alloc_block(0x8000);
     return arg0;
 }
 
 void *z104_stream_open_at(void *arg0, s32 arg1) {
-    extern s32 z104_alloc_block();
-
     (*(s32 *)((s8 *)(arg0) + (0x20))) = 0;
     (*(s32 *)((s8 *)(arg0) + (0x24))) = 0;
     (*(s32 *)((s8 *)(arg0) + (0x28))) = 0;
     z104_alloc_init(arg1);
-    (*(s32 *)((s8 *)(arg0) + (0x4C))) = z104_alloc_block(0x8000);
+    (*(s32 *)((s8 *)(arg0) + (0x4C))) = (s32)z104_alloc_block(0x8000);
     return arg0;
 }
 
@@ -173,8 +170,6 @@ void z104_stream_noop(void) {
 }
 
 void *z104_zcalloc(void *opaque, u32 items, u32 size) {
-    extern void *z104_alloc_block(u32);
-
     if ((items << 1) & 1U) {
         items = 0;
     }

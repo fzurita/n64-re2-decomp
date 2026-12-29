@@ -164,12 +164,11 @@ extern void camutil_rotate_vec_y(s16, SVec *, SVec *);
 extern void licker_set_floor_hitboxes(void *);
 extern u32 actor_rand_u8(void);
 extern s32 em_util_classify_range_4();
+extern s16 actor_atan2_xz(s16, s16, s16, s16);
+extern void em_util_reset_local_rot_mtx(void *);
+extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 
 void licker_state_ceiling_drop(Work *arg0, s32 arg1, s32 arg2) {
-    extern s16 actor_atan2_xz(s16, s16, s16, s16);
-    extern void em_util_reset_local_rot_mtx(Work *);
-    extern s32 skelanim_step_mtx_keyframe(Work *, s32, s32, s32);
-
     switch (arg0->state.b.b2) {
     case LICKER_CEIL_INIT:
         arg0->anim_seq = 0x03000000;
@@ -226,9 +225,6 @@ void licker_state_ceiling_drop(Work *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
-    extern void em_util_reset_local_rot_mtx(void *);
-    extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
-
     s32 diff;
     s32 abs_diff;
 
@@ -308,8 +304,6 @@ void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void licker_state_combat_select(LickerCombatActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_atan2_xz();
-
     s32 a_zone;
     u32 d_zone;
 

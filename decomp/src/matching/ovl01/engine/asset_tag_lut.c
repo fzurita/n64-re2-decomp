@@ -6,11 +6,10 @@ typedef struct {
     u32 key : 29;
 } Entry;
 
+extern Entry g_asset_tag_lut[];
 extern s32 rom_archive_load_entry();
 
 u32 asset_tag_lookup_key(u32 arg0) {
-    extern Entry g_asset_tag_lut[];
-
     s32 var_a0;
     s32 var_a1;
     s32 mid;
@@ -29,7 +28,5 @@ u32 asset_tag_lookup_key(u32 arg0) {
 }
 
 void asset_tag_load_table(void) {
-    extern s32 g_asset_tag_lut;
-
-    rom_archive_load_entry(0xFD6, &g_asset_tag_lut, 0, 0);
+    rom_archive_load_entry(0xFD6, g_asset_tag_lut, 0, 0);
 }

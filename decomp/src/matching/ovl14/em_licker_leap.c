@@ -80,9 +80,9 @@ typedef struct {
 } GameStateHigh;
 typedef struct { s16 vx, vy, vz, pad; } BloodSVec;
 typedef struct { BloodSVec v[4]; } BloodSVecSet;
-typedef struct { u8 pad0[0x19C74]; s16 damage_dir; } LickerBloodGameState;
 typedef struct { u8 pad0[0x2CF]; u8 blood_step; u8 pad1[8]; s32 blood_cb; } LickerBloodWork;
 
+extern GameState g_game_state;
 extern s32 g_player_actor;
 extern PlayerStateWord g_player_state_word;
 extern SVECTOR k_licker_leap_slash_vec;
@@ -103,8 +103,6 @@ extern s32 licker_spawn_esp_part();
 void licker_update_leap_slash_blood(LickerBloodWork *arg0);
 
 void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
-    extern GameState g_game_state;
-
     SVECTOR vec = k_licker_leap_slash_vec;
     LickerWork *p;
     u32 off18;
@@ -233,8 +231,6 @@ void licker_state_leap_slash(LickerWork *arg0, s32 arg1, s32 arg2) {
 static __inline__ void split_cse(s32 flag) { if (flag) { camutil_rotate_vec_y(); } }
 
 void licker_update_leap_slash_blood(LickerBloodWork *arg0) {
-    extern LickerBloodGameState g_game_state;
-
     BloodSVecSet sp20;
     sp20 = k_licker_leap_blood_vec;
     if (!(arg0->blood_step & 1)) {

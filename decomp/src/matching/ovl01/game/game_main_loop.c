@@ -279,6 +279,12 @@ extern s32 g_gameloop_enable_door_trans;
 extern u8 g_gameloop_saved_room_light[];
 extern s8 g_gameloop_saved_costume_nibble;
 extern s32 g_common_flags;
+extern GameStateMainView g_game_state;
+extern ScreenFadeCtrlMainView g_screen_fade_ctrl;
+extern MainCtrl g_gameloop_ctrl;
+
+extern s32 bitflag_test(void *, s32);
+extern void camutil_rotate_vec_y(s16, void *, void *);
 
 void sprintf(char *, char *, ...);
 void main_kick_primary_rsp_task(void);
@@ -346,12 +352,6 @@ void gameloop_pre_init(void) {
 }
 
 void gameloop_main_entry(void) {
-    extern GameStateMainView g_game_state;
-    extern ScreenFadeCtrlMainView g_screen_fade_ctrl;
-    extern MainCtrl g_gameloop_ctrl;
-    extern s32 bitflag_test(u32 *, s32);
-    extern void camutil_rotate_vec_y(s16, SVec3 *, SVec3 *);
-
     char buf[24];
     GameStateMainView *g = &g_game_state;
     s16 timer_sub;
@@ -827,9 +827,7 @@ exit_main:
 }
 
 void gameloop_wait_demo_exit(void) {
-    extern ScreenFadeDemoWaitView g_screen_fade_ctrl;
-
-    while (g_screen_fade_ctrl.demo_wait_flag == 0) {
+    while (((ScreenFadeDemoWaitView *)&g_screen_fade_ctrl)->demo_wait_flag == 0) {
         task_sleep(1);
     }
     g_demo_skip_flag = 0;
@@ -837,13 +835,11 @@ void gameloop_wait_demo_exit(void) {
 }
 
 void gameloop_exec_room_transition(void) {
-    extern GameStateRoomTransView g_game_state;
-
     DoorData *d;
     s32 prev_room;
 
     pad_rumble_reset_all();
-    while (g_game_state.engine_flags & 0x10000) {
+    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & 0x10000) {
         task_sleep(1);
     }
     if (g_gameloop_enable_door_trans != 0) {
@@ -851,35 +847,35 @@ void gameloop_exec_room_transition(void) {
         task_spawn(1, k_doortrans_task_entry);
     }
     task_sleep(1);
-    d = g_game_state.active_door;
-    g_game_state.pl_pos_x = g_game_state.pl_col_x = g_game_state.pl_prev_x = d->dest_x;
-    g_game_state.pl_pos_y = g_game_state.pl_prev_y = d->dest_y;
-    g_game_state.pl_pos_z = g_game_state.pl_col_z = g_game_state.pl_prev_z = d->dest_z;
-    g_game_state.pl_rot_y = d->dest_rot_y;
-    g_game_state.pl_floor_level = d->dest_floor;
-    g_game_state.pl_ground_y = -(g_game_state.pl_floor_level * 1800);
+    d = ((GameStateRoomTransView *)&g_game_state)->active_door;
+    ((GameStateRoomTransView *)&g_game_state)->pl_pos_x = ((GameStateRoomTransView *)&g_game_state)->pl_col_x = ((GameStateRoomTransView *)&g_game_state)->pl_prev_x = d->dest_x;
+    ((GameStateRoomTransView *)&g_game_state)->pl_pos_y = ((GameStateRoomTransView *)&g_game_state)->pl_prev_y = d->dest_y;
+    ((GameStateRoomTransView *)&g_game_state)->pl_pos_z = ((GameStateRoomTransView *)&g_game_state)->pl_col_z = ((GameStateRoomTransView *)&g_game_state)->pl_prev_z = d->dest_z;
+    ((GameStateRoomTransView *)&g_game_state)->pl_rot_y = d->dest_rot_y;
+    ((GameStateRoomTransView *)&g_game_state)->pl_floor_level = d->dest_floor;
+    ((GameStateRoomTransView *)&g_game_state)->pl_ground_y = -(((GameStateRoomTransView *)&g_game_state)->pl_floor_level * 1800);
     main_set_room_camera_cut(d->dest_cut);
-    prev_room = g_game_state.cur_stage;
-    g_game_state.prev_stage_room = ((prev_room + 1) << 8) + g_game_state.cur_room;
-    g_game_state.cur_room = g_game_state.active_door->dest_room;
-    if (prev_room != g_game_state.active_door->dest_stage) {
-        g_game_state.cur_stage = g_game_state.active_door->dest_stage;
+    prev_room = ((GameStateRoomTransView *)&g_game_state)->cur_stage;
+    ((GameStateRoomTransView *)&g_game_state)->prev_stage_room = ((prev_room + 1) << 8) + ((GameStateRoomTransView *)&g_game_state)->cur_room;
+    ((GameStateRoomTransView *)&g_game_state)->cur_room = ((GameStateRoomTransView *)&g_game_state)->active_door->dest_room;
+    if (prev_room != ((GameStateRoomTransView *)&g_game_state)->active_door->dest_stage) {
+        ((GameStateRoomTransView *)&g_game_state)->cur_stage = ((GameStateRoomTransView *)&g_game_state)->active_door->dest_stage;
         rdt_room_reset_heap();
     }
     bgm_ctrl_room_fadeout_bgm();
     shadow_system_init();
     rdt_room_load_all();
-    while (g_game_state.engine_flags & 0x2000000) {
+    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & 0x2000000) {
         task_sleep(1);
     }
-    camutil_switch_camera_cut(g_game_state.cur_camera_cut);
+    camutil_switch_camera_cut(((GameStateRoomTransView *)&g_game_state)->cur_camera_cut);
     analog_cam_update_yaw();
     fade_set_bg_clear_mode(0, 0);
     camutil_check_camera_zones(1);
     g_cam_cut_pending_flag = 1;
     task_sleep(1);
-    if (g_game_state.system_flags & 0x400000) {
-        g_game_state.system_flags &= ~0x400000;
+    if (((GameStateRoomTransView *)&g_game_state)->system_flags & 0x400000) {
+        ((GameStateRoomTransView *)&g_game_state)->system_flags &= ~0x400000;
     }
 }
 
@@ -889,15 +885,11 @@ enum MuzzleFlashFrame {
 };
 
 void gameloop_apply_muzzle_light(void) {
-    extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
-    extern GameStateMuzzleLightView g_game_state;
-    extern GameloopMuzzleLightCtrl g_gameloop_ctrl;
-
     SVECTOR sv;
     RoomLightData *lt;
     GameloopMuzzleLightCtrl *p;
 
-    lt = &g_game_state.cur_rdt_hdr->lights[g_game_state.cur_camera_cut];
+    lt = &((GameStateMuzzleLightView *)&g_game_state)->cur_rdt_hdr->lights[((GameStateMuzzleLightView *)&g_game_state)->cur_camera_cut];
     camutil_byte_copy(g_gameloop_saved_room_light, lt, 0x28);
     p = (GameloopMuzzleLightCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
@@ -906,13 +898,13 @@ void gameloop_apply_muzzle_light(void) {
         sv.vx = 0x4B0;
         sv.vy = 0;
         sv.vz = 0;
-        camutil_rotate_vec_y(g_game_state.pl_rot_y, &sv, &sv);
+        camutil_rotate_vec_y(((GameStateMuzzleLightView *)&g_game_state)->pl_rot_y, &sv, &sv);
         p->light_y = -0x960;
         p->color_r = 0xFF;
         p->color_g = 0xE6;
         p->color_b = 0xA0;
-        p->light_x = g_game_state.pl_pos_x + sv.vx;
-        p->light_z = g_game_state.pl_pos_z + sv.vz;
+        p->light_x = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_x + sv.vx;
+        p->light_z = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_z + sv.vz;
     }
     switch (p->flash_frame) {
     case MUZZLE_FLASH_FRAME_FULL:
@@ -928,20 +920,18 @@ void gameloop_apply_muzzle_light(void) {
         p->flash_frame++;
         break;
     }
-    lt->pos_x = g_gameloop_ctrl.light_x;
-    lt->pos_y = g_gameloop_ctrl.light_y;
+    lt->pos_x = ((GameloopMuzzleLightCtrl *)&g_gameloop_ctrl)->light_x;
+    lt->pos_y = ((GameloopMuzzleLightCtrl *)&g_gameloop_ctrl)->light_y;
     {
-        s16 t = g_gameloop_ctrl.light_z;
+        s16 t = ((GameloopMuzzleLightCtrl *)&g_gameloop_ctrl)->light_z;
         lt->brightness = 0x1770;
         lt->pos_z = t;
     }
 }
 
 void gameloop_restore_room_light(void) {
-    extern GameStateLightRestoreView g_game_state;
-
     u8 *p;
-    camutil_byte_copy(g_game_state.cur_rdt_hdr->lights_raw + g_game_state.cur_camera_cut * 0x28, g_gameloop_saved_room_light, 0x28);
+    camutil_byte_copy(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr->lights_raw + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * 0x28, g_gameloop_saved_room_light, 0x28);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;
@@ -950,12 +940,10 @@ void gameloop_restore_room_light(void) {
 }
 
 void gameloop_sync_costume_nibble(void) {
-    extern GameStateCostumeView g_game_state;
-
     if (g_gameloop_saved_costume_nibble == -1) {
-        g_gameloop_saved_costume_nibble = (s8)(g_game_state.costume_flags >> 4);
+        g_gameloop_saved_costume_nibble = (s8)(((GameStateCostumeView *)&g_game_state)->costume_flags >> 4);
     } else {
-        g_game_state.costume_flags = (g_game_state.costume_flags & 0xF) | (((u8)g_gameloop_saved_costume_nibble & 0xF) << 4);
+        ((GameStateCostumeView *)&g_game_state)->costume_flags = (((GameStateCostumeView *)&g_game_state)->costume_flags & 0xF) | (((u8)g_gameloop_saved_costume_nibble & 0xF) << 4);
     }
 }
 
@@ -964,7 +952,5 @@ void gameloop_init_hook_noop(void) {
 }
 
 s32 gameloop_is_fade_flag_set(void) {
-    extern s32 bitflag_test();
-
     return bitflag_test(&g_common_flags, 0xC3) != 0;
 }

@@ -197,8 +197,10 @@ typedef struct {
 } JmemInitMemMgr;
 
 extern void jmemnobs_free_large(JmemPoolCinfo *, JmemPoolHdr *, s32);
+extern void jmemnobs_free_small(void *, void *, s32);
 extern void *jmemnobs_get_small(void *, s32);
 extern s32 jmemnobs_mem_init(void);
+extern void jmemnobs_mem_term(void *);
 s32 jutils_round_up(s32 arg0, s32 arg1);
 
 
@@ -677,8 +679,6 @@ mark_dirty:
 
 
 void jmemmgr_free_pool(JmemPoolCinfo *arg0, u32 arg1) {
-    extern void jmemnobs_free_small(JmemPoolCinfo *, JmemPoolHdr *, s32);
-
     JmemPoolMemMgr *mem = arg0->mem;
     JmemPoolHdr *hdr;
     void *next;
@@ -731,9 +731,6 @@ loop2:
 
 
 void jmemmgr_self_destruct(void *arg0) {
-    extern void jmemnobs_free_small();
-    extern void jmemnobs_mem_term();
-
     s32 var_s0;
 
     var_s0 = 1;
@@ -741,15 +738,13 @@ void jmemmgr_self_destruct(void *arg0) {
         jmemmgr_free_pool((JmemPoolCinfo *)arg0, var_s0);
         var_s0 -= 1;
     } while (var_s0 >= 0);
-    jmemnobs_free_small(arg0, (*(s32 *)((s8 *)(arg0) + (4))), 0x50);
+    jmemnobs_free_small(arg0, (void *)(*(s32 *)((s8 *)(arg0) + (4))), 0x50);
     (*(s32 *)((s8 *)(arg0) + (4))) = 0;
     jmemnobs_mem_term(arg0);
 }
 
 
 void jmemmgr_init_memory_mgr(JmemInitCinfo *arg0) {
-    extern void jmemnobs_mem_term(void *);
-
     s32 max_mem;
     JmemInitMemMgr *mem;
     s32 i;

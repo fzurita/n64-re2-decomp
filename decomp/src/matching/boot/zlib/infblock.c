@@ -21,6 +21,10 @@ typedef enum InflateBlockType {
 /* Table for deflate from PKZIP's appnote.txt. */
 extern uInt border[];
 
+#ifdef DEBUG
+extern uInt inflate_hufts;
+#endif
+
 /*
    Notes beyond the 1.93a appnote.txt:
 
@@ -116,9 +120,6 @@ uInt w;
 }
 
 
-#ifdef DEBUG
-  extern uInt inflate_hufts;
-#endif
 int inflate_blocks(s, z, r)
 inflate_blocks_statef *s;
 z_streamp z;

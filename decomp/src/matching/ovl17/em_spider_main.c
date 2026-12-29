@@ -92,6 +92,9 @@ typedef struct {
     s32 pos_z;
 } SpiderBaseWork;
 
+typedef s32 (*SpiderFloorStateFn)();
+
+extern u8 g_game_state[];
 extern void (*k_spider_main_state_tbl[])(SpiderWork *, s32, s32);
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
@@ -114,9 +117,7 @@ extern s32 spider_select_target();
 extern s32 spider_set_height_aim_flags();
 
 void spider_update(SpiderWork *arg0) {
-    extern SpiderGameStatus g_game_state;
-
-    if (!(g_game_state.status_flags & 0x20000000)) {
+    if (!(((SpiderGameStatus *)g_game_state)->status_flags & 0x20000000)) {
         if (arg0->damage_timer & 0x7F) {
             arg0->damage_timer--;
         }
@@ -140,8 +141,6 @@ void spider_update(SpiderWork *arg0) {
 }
 
 void spider_init(void *arg0, s32 arg1, s32 arg2) {
-    extern SpiderGameConfig g_game_state;
-
     s32 s0;
     u32 i;
     SpiderLegPart *p;
@@ -154,7 +153,7 @@ void spider_init(void *arg0, s32 arg1, s32 arg2) {
     {
         s32 hp;
         SpiderClearSlot *q;
-        if (g_game_state.difficulty_flags & 0x20) {
+        if (((SpiderGameConfig *)g_game_state)->difficulty_flags & 0x20) {
             hp = k_spider_hp_easy_tbl[actor_rand_u8() & 0xF] + s0;
         } else {
             hp = k_spider_hp_normal_tbl[actor_rand_u8() & 0xF] + s0;
@@ -258,7 +257,7 @@ void spider_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void spider_floor_dispatch(void *arg0) {
-    ((s32 (*)()) (&k_spider_floor_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    ((SpiderFloorStateFn)(&k_spider_floor_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
 }
 
 void spider_idle_anim_step(void *arg0, s32 arg1, s32 arg2) {

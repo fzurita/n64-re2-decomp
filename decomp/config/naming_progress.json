@@ -34,7 +34,7 @@
     "source_untyped_ptr_index": 0,
     "source_tbaa_field_cast": 0,
     "source_pad_field_access": 0,
-    "source_midfile_externs": 1189,
+    "source_midfile_externs": 4,
     "source_goto_block_n": 0,
     "source_generic_typedef_aliases": 0,
     "source_address_based_identifiers": 0,
@@ -5067,7 +5067,7 @@
         "goto_block_n": 0,
         "untyped_ptr_index": 0,
         "tbaa_field_cast": 0,
-        "midfile_externs": 1185
+        "midfile_externs": 0
       },
       "switches": {
         "cases_total": 3663,
@@ -5087,28 +5087,7 @@
         "goto_block_n": [],
         "untyped_ptr_index": [],
         "tbaa_field_cast": [],
-        "midfile_externs": [
-          [
-            "ovl01/game/pl_locomotion.c",
-            43
-          ],
-          [
-            "ovl01/game/wpn_heavy_fx.c",
-            40
-          ],
-          [
-            "ovl01/game/event_actor_ctrl.c",
-            36
-          ],
-          [
-            "ovl02/mpeg_header.c",
-            34
-          ],
-          [
-            "ovl11/em_zombie_actions.c",
-            34
-          ]
-        ]
+        "midfile_externs": []
       }
     },
     "include": {

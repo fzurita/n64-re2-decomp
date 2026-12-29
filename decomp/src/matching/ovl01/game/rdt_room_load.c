@@ -202,6 +202,8 @@ extern u8 g_stat_work_room_entered_flag;
 extern u8 g_gameloop_ctrl[];
 extern u8 g_rdt_room_load_pad_flag;
 extern RdtEnemyInitActor *g_npc_enemy_ptr_list[];
+extern u8 *g_arena_room_scratch_buf;
+extern RdtLoadGameState g_game_state;
 
 extern s32 rom_archive_load_entry(s32, void *, u32, const char *);
 extern void em_mgr_post_init_noop(void);
@@ -232,14 +234,11 @@ extern void statcore_mark_room_visited(void);
 extern void sram_clear_state_flags(void);
 extern void bgm_ctrl_on_room_compact_noop(void);
 extern void camutil_byte_copy(void *, void *, u32);
+extern void task_sleep(s32);
 void rdt_room_init_enemies(void);
 
 #define STEP() (g_rdt_load_step_counters[g_rdt_load_step_depth]++)
 void rdt_room_load_all(void) {
-    extern void task_sleep(s16);
-    extern u8 *g_arena_room_scratch_buf;
-    extern RdtLoadGameState g_game_state;
-
     RdtLoadGameState *g = &g_game_state;
     RdtPlayerWork *pl;
     u32 i;
@@ -839,21 +838,15 @@ void rdt_room_load_all(void) {
 }
 
 void rdt_room_reset_heap(void) {
-    extern void task_sleep(s32);
-    extern s32 g_arena_room_scratch_buf;
-    extern RdtHeapGameState g_game_state;
-
     sram_clear_state_flags();
-    g_game_state.rdt_base = g_arena_room_scratch_buf;
+    ((RdtHeapGameState *)&g_game_state)->rdt_base = (s32)g_arena_room_scratch_buf;
     task_sleep(1);
 }
 
 #define HDR (g->rdt_root->compact_hdr)
 #define ENT(h, idx) ((RdtCompactEntry *)((u8 *)((RdtCompactEntry *)(h) + (idx)) + (h)->table_off))
 void rdt_room_compact_models(void) {
-    extern RdtCompactGameState g_game_state;
-
-    RdtCompactGameState *g = &g_game_state;
+    RdtCompactGameState *g = (RdtCompactGameState *)&g_game_state;
     RdtCompactHdr *h = HDR;
     u32 i;
     u32 dst_idx;
@@ -905,41 +898,39 @@ void rdt_room_compact_models(void) {
 }
 
 void rdt_room_init_enemies(void) {
-    extern RdtEnemyInitGameState g_game_state;
-
     RdtEnemyInitActor **pp;
     s32 flag;
 
-    if (g_game_state.sys_flags_b & 0x20000000) {
-        g_game_state.sys_flags_b &= ~0x20000000;
+    if (((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b & 0x20000000) {
+        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b &= ~0x20000000;
         flag = 1;
     } else {
         flag = 0;
     }
     pp = g_npc_enemy_ptr_list;
-    if (pp != g_game_state.end) {
+    if (pp != ((RdtEnemyInitGameState *)&g_game_state)->end) {
         do {
             RdtEnemyInitActor *ent = *pp;
-            g_game_state.cur = ent;
+            ((RdtEnemyInitGameState *)&g_game_state)->cur = ent;
             if (ent->flags & 1) {
                 u16 tmp = ent->spawn_flags;
                 s32 init_anim = ent->init_anim_state;
                 u32 saved;
                 ent->spawn_flags = tmp & 0x7FFF;
                 saved = (u16)(tmp & 0x8000);
-                g_game_state.fn_tbl[ent->actor_id - 0x10](ent);
+                ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - 0x10](ent);
                 if (init_anim != 0) {
                     ent->state_word = (((init_anim & 0xFF00) - 0x100) << 8) | 0x04000000;
                     ent->anim_id = init_anim;
                     ent->pose_param = ent->init_pose_param;
-                    g_game_state.fn_tbl[ent->actor_id - 0x10](ent);
+                    ((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - 0x10](ent);
                 }
                 ent->spawn_flags |= saved;
             }
             pp++;
-        } while (pp != g_game_state.end);
+        } while (pp != ((RdtEnemyInitGameState *)&g_game_state)->end);
     }
     if (flag) {
-        g_game_state.sys_flags_b |= 0x20000000;
+        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b |= 0x20000000;
     }
 }

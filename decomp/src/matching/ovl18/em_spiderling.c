@@ -226,13 +226,17 @@ typedef struct {
     u16 d;
 } SpiderlingFxDesc;
 
+typedef s32 (*SpiderlingAiStateFn)(void);
+
 extern void (*k_spiderling_main_state_tbl[])(SpiderlingActor *, s32, s32);
 extern u8 k_spiderling_init_state_tbl[];
-extern s32 k_spiderling_ai_state_tbl;
+extern SpiderlingAiStateFn k_spiderling_ai_state_tbl[];
 extern void (*k_spiderling_scurry_sub_tbl[])(SpiderlingScurryActor *, s32, s32);
 extern u8 k_spiderling_splat_fx_ids[];
 extern s32 k_gte_identity_mtx;
 extern SpiderlingFxDesc k_spiderling_fx_desc_tbl[];
+extern u8 g_game_state[];
+extern u8 g_player_actor[];
 
 extern void col_resolve_actor_all(SpiderlingActor *);
 extern void col_check_actor_bg(SpiderlingActor *, s32);
@@ -249,6 +253,10 @@ extern u8 actor_same_facing_hemi(SpiderlingBiteActor *, SpiderlingBiteActor *);
 extern void pl_apply_damage(s32, s32);
 extern void partner_ai_apply_damage(SpiderlingBiteActor *, s32, s32);
 extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
+extern u32 actor_rand_u8(void);
+extern s32 aot_get_water_height_at(s32, s32);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
 void spiderling_die_splat(void *arg0, s32 arg1, s32 arg2);
 s32 spiderling_die_sink(s32 arg0, s32 arg1, s32 arg2);
 s32 spiderling_apply_bite_hit(SpiderlingBiteActor *arg0, s32 arg1);
@@ -257,9 +265,7 @@ void spiderling_set_player_flinch(void *arg0, u8 arg1);
 s32 spiderling_check_floor_or_water(void *arg0);
 
 void spiderling_update(SpiderlingActor *arg0) {
-    extern SpiderlingPauseGameState g_game_state;
-
-    if (!(g_game_state.sys_flags & 0x20000000)) {
+    if (!(((SpiderlingPauseGameState *)g_game_state)->sys_flags & 0x20000000)) {
         if (arg0->invuln_flags & 0x7F) {
             arg0->invuln_flags--;
         }
@@ -273,10 +279,6 @@ void spiderling_update(SpiderlingActor *arg0) {
 }
 
 void spiderling_init(SpiderlingInitActor *arg0) {
-    extern s32 actor_rand_u8(void);
-    extern s32 aot_get_water_height_at(s32, s32);
-    extern s32 g_player_actor;
-
     u32 i;
 
     arg0->hp = 1;
@@ -290,7 +292,7 @@ void spiderling_init(SpiderlingInitActor *arg0) {
     ((u8 *)arg0)[0x2BA] = 120;
     arg0->flags |= 0x04C00000;
     *(s16 *)((u8 *)arg0 + 0x2B8) = actor_rand_u8() & 0x1F;
-    arg0->ai_work[0] = (s32)&g_player_actor;
+    arg0->ai_work[0] = (s32)g_player_actor;
     arg0->col_box_cnt = 1;
     arg0->hit_oy = -10;
     arg0->hit_rad = 10;
@@ -332,21 +334,14 @@ void spiderling_init(SpiderlingInitActor *arg0) {
 }
 
 void spiderling_ai_dispatch(void *arg0) {
-    ((s32 (*)()) (&k_spiderling_ai_state_tbl)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    k_spiderling_ai_state_tbl[(*(u8 *)((s8 *)(arg0) + (5)))]();
 }
 
 void spiderling_state_idle(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe();
-
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+    skelanim_step_euler_keyframe((void *)arg0, arg1, arg2, 0x400);
 }
 
 void spiderling_state_scurry_dispatch(SpiderlingScurryActor *arg0, s32 arg1, s32 arg2) {
-    extern SpiderlingScurryGameState g_game_state;
-    extern SpiderlingScurryActor g_player_actor;
-    extern s32 actor_calc_turn_step_xz(SpiderlingScurryActor *, s32, s32, s32);
-    extern void skelanim_step_euler_keyframe(SpiderlingScurryActor *, s32, s32, s32);
-
     SpiderlingScurryActor *target;
     s32 hit;
     s32 near;
@@ -357,7 +352,7 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *arg0, s32 arg1, s32
     if (arg0->jump_cooldown != 0) {
         arg0->jump_cooldown--;
     }
-    if (target == &g_player_actor) {
+    if (target == (SpiderlingScurryActor *)g_player_actor) {
         near = arg0->dist_player < 0x7D0;
     } else {
         near = arg0->dist_partner < 0x7D0;
@@ -366,9 +361,9 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *arg0, s32 arg1, s32
         arg0->state.b.sub_state = 3;
         arg0->state.h.h1 = 0;
     }
-    target = &g_player_actor;
+    target = (SpiderlingScurryActor *)g_player_actor;
     if ((u32)arg0->dist_player < 0x1F4U) {
-        if ((g_game_state.player_noise_flags & 6) && arg0->floor_idx == target->floor_idx) {
+        if ((((SpiderlingScurryGameState *)g_game_state)->player_noise_flags & 6) && arg0->floor_idx == target->floor_idx) {
             u32 st = target->state.w & 0xFFFF0000U;
             if (st == 0x01010000U || st == 0x01020000U || st == 0x01030000U || st == 0x01040000U) {
                 arg0->state.w = 0x03000000;
@@ -377,8 +372,8 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *arg0, s32 arg1, s32
             }
         }
     }
-    if (g_game_state.status_flags & 0x10000000) {
-        target = g_game_state.partner_actor;
+    if (((SpiderlingScurryGameState *)g_game_state)->status_flags & 0x10000000) {
+        target = ((SpiderlingScurryGameState *)g_game_state)->partner_actor;
         if (arg0->floor_idx == target->floor_idx && (u32)(arg0->dist_partner & 0x3FFFFFFF) < 0x1F4U) {
             u32 st = target->state.w & 0xFFFF0000U;
             if (st == 0x01010000U || st == 0x01020000U || st == 0x01030000U || st == 0x01040000U) {
@@ -390,21 +385,17 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *arg0, s32 arg1, s32
 }
 
 void spiderling_scurry_pause(void *arg0) {
-    extern s32 actor_rand_u8(void);
-    extern SpiderlingPauseTargetState g_game_state;
-    extern s32 g_player_actor;
-
     switch (*(u8 *)((s8 *)arg0 + 7)) {
     case SPIDERLING_STEP_INIT:
         *(u8 *)((s8 *)arg0 + 7) = 1;
         *(u16 *)((s8 *)arg0 + 0x1F4) = ((actor_rand_u8() & 0xFF) + 0x1E) & (*(u8 *)((s8 *)arg0 + 0x2BD) * 0x1E + 0x3F);
         *(u8 *)((s8 *)arg0 + 0x2BD) = 0;
         *(s8 *)((s8 *)arg0 + 0x2BF) = ((0x1111 >> (actor_rand_u8() & 0xF)) & 1) ? -0x40 : 0x40;
-        if (g_game_state.status_flags & 0x10000000) {
+        if (((SpiderlingPauseTargetState *)g_game_state)->status_flags & 0x10000000) {
             if (*(u32 *)((s8 *)arg0 + 0x28C) < (*(u32 *)((s8 *)arg0 + 0x290) & 0x3FFFFFFF)) {
-                *(void **)((s8 *)arg0 + 0x2B4) = &g_player_actor;
+                *(void **)((s8 *)arg0 + 0x2B4) = g_player_actor;
             } else {
-                *(void **)((s8 *)arg0 + 0x2B4) = g_game_state.partner_actor;
+                *(void **)((s8 *)arg0 + 0x2B4) = ((SpiderlingPauseTargetState *)g_game_state)->partner_actor;
             }
         }
     case SPIDERLING_STEP_RUN:
@@ -420,9 +411,6 @@ void spiderling_scurry_pause(void *arg0) {
 }
 
 void spiderling_scurry_chase(void *arg0) {
-    extern s32 actor_rand_u8();
-    extern s32 aot_get_water_height_at();
-
     u16 temp_v0;
     u8 temp_v1;
     void *temp_s1;
@@ -460,8 +448,6 @@ void spiderling_scurry_chase(void *arg0) {
 }
 
 void spiderling_state_drop_fall(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe();
-
     s32 temp_v0;
 
     if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
@@ -506,9 +492,6 @@ typedef struct {
 } SpiderlingJumpState;
 
 void spiderling_state_jump_attack(void *arg0) {
-    extern s32 actor_rand_u8(void);
-    extern SpiderlingJumpGameState g_game_state;
-
     s32 var_v0;
     SpiderlingJumpState *jump_state;
 
@@ -523,7 +506,7 @@ void spiderling_state_jump_attack(void *arg0) {
     }
     actor_apply_local_vel_yz(arg0, 0, 0);
     *(u16 *)((s8 *)arg0 + 0x1E2) += 0x28;
-    if ((spiderling_apply_bite_hit(arg0, 0) == 0) && (g_game_state.status_flags & 0x10000000)) {
+    if ((spiderling_apply_bite_hit(arg0, 0) == 0) && (((SpiderlingJumpGameState *)g_game_state)->status_flags & 0x10000000)) {
         spiderling_apply_bite_hit(arg0, 1);
     }
     var_v0 = spiderling_check_floor_or_water(arg0);
@@ -547,11 +530,6 @@ void spiderling_state_jump_attack(void *arg0) {
 }
 
 void spiderling_state_water_float(SpiderlingWaterActor *arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_calc_turn_step_xz(SpiderlingWaterActor *, s32, s32, s32);
-    extern u32 actor_rand_u8(void);
-    extern void skelanim_step_euler_keyframe(SpiderlingWaterActor *, s32, s32, s32);
-    extern SpiderlingWaterActor g_player_actor;
-
     SpiderlingWaterActor *tgt = arg0->target_actor;
     s32 r;
 
@@ -572,7 +550,7 @@ void spiderling_state_water_float(SpiderlingWaterActor *arg0, s32 arg1, s32 arg2
         arg0->ripple_timer += actor_rand_u8() & 7;
     }
     {
-        s32 cond = (arg0->target_actor == &g_player_actor) ? (arg0->dist_player < 0x7D0) : (arg0->dist_partner < 0x7D0);
+        s32 cond = (arg0->target_actor == (SpiderlingWaterActor *)g_player_actor) ? (arg0->dist_player < 0x7D0) : (arg0->dist_partner < 0x7D0);
         if (cond && r == 0 && !(tgt->invuln_flags & 0x80)) {
             arg0->state.b.b1 = 3;
             arg0->state.b.lo.h = 0;
@@ -615,8 +593,6 @@ void spiderling_unused_b(void) {
 }
 
 void spiderling_die_dispatch(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 aot_get_water_height_at();
-
     if ((aot_get_water_height_at((*(s32 *)((s8 *)(arg0) + (0x28))), (*(s32 *)((s8 *)(arg0) + (0x30)))) >= (*(s16 *)((s8 *)(arg0) + (0x25E)))) || ((*(u8 *)((s8 *)(arg0) + (0x2BE))) != 0)) {
         spiderling_die_splat(arg0, arg1, arg2);
         return;
@@ -642,8 +618,6 @@ void spiderling_die_splat(void *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 spiderling_die_sink(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe();
-
     s32 temp_v1;
     s32 var_v0;
 
@@ -651,7 +625,7 @@ s32 spiderling_die_sink(s32 arg0, s32 arg1, s32 arg2) {
     (*(s32 *)((s8 *)(arg0) + (0x2C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x2C))) + 0x1E);
     (*(u16 *)((s8 *)(arg0) + (0x66))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x66))) + 0x20);
     (*(u16 *)((s8 *)(arg0) + (0x68))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x68))) + 0x40);
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+    skelanim_step_euler_keyframe((void *)arg0, arg1, arg2, 0x400);
     if (((*(s16 *)((s8 *)(arg0) + (0x25E))) <= (*(s32 *)((s8 *)(arg0) + (0x2C)))) || (var_v0 = (*(s32 *)((s8 *)(arg0) + (0x2C))) < (*(s16 *)((s8 *)(arg0) + (0x1A8))), (var_v0 != 0))) {
         var_v0 = em_mgr_free_enemy(arg0);
     }
@@ -671,19 +645,16 @@ void spiderling_unused_d(void) {
 }
 
 s32 spiderling_apply_bite_hit(SpiderlingBiteActor *arg0, s32 arg1) {
-    extern SpiderlingBiteGameState g_game_state;
-    extern SpiderlingBiteActor g_player_actor;
-
     SpiderlingBiteState *s;
     SpiderlingBiteActor *target;
     u32 dist;
 
     s = &arg0->sub;
     if (arg1 == 0) {
-        target = &g_player_actor;
+        target = (SpiderlingBiteActor *)g_player_actor;
         dist = arg0->dist_player;
     } else {
-        target = g_game_state.partner_actor;
+        target = ((SpiderlingBiteGameState *)g_game_state)->partner_actor;
         dist = arg0->dist_partner & 0x3FFFFFFF;
     }
     if (dist < (u32)(target->hit_rad + 10) && (u32)(target->pos_y - arg0->pos_y) < 3000U && s->bite_hit_flag == 0 && !(target->invuln_flags & 0x80)) {
@@ -731,8 +702,6 @@ void spiderling_set_player_flinch(void *arg0, u8 arg1) {
 }
 
 s32 spiderling_check_floor_or_water(void *arg0) {
-    extern s32 aot_get_water_height_at(s32, s32);
-
     s32 ret = aot_get_water_height_at(*(s32 *)((s8 *)arg0 + 0x28), *(s32 *)((s8 *)arg0 + 0x30));
     s32 y10, c;
     if (*(s16 *)((s8 *)arg0 + 0x25E) > *(s32 *)((s8 *)arg0 + 0x2C)) {

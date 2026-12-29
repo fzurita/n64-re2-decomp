@@ -22,6 +22,7 @@ extern s32 g_gfx_fb_width;
 extern s32 g_gfx_fb_height;
 extern u8 g_rdram_post_ovl_base[];
 extern s32 g_rdram_init_thread_stack;
+extern RdramInitThreadSlot g_rdram_init_thread;
 
 extern void boot_init_fpu_asm(void);
 extern void n64_sched_init_and_start(void);
@@ -70,16 +71,12 @@ void rdram_init_thread_entry(void) {
 }
 
 s32 rdram_consume_thread_token(void) {
-    extern RdramInitThreadSlot g_rdram_init_thread;
-
     s32 ret = g_rdram_init_thread.u.s.lo;
     g_rdram_init_thread.u.all = 0;
     return ret;
 }
 
 void rdram_start_init_thread(void) {
-    extern s32 g_rdram_init_thread;
-
     osCreateThread(&g_rdram_init_thread, 7, &rdram_init_thread_entry, 0, &g_rdram_init_thread_stack, 0);
     osStartThread(&g_rdram_init_thread);
 }

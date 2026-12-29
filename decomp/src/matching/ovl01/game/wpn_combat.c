@@ -468,10 +468,15 @@ typedef struct {
     WpnSplashPart *parts;
 } WpnSplashActor;
 
+typedef s32 (*WpnKnifeStateFn)();
+
 extern s32 k_tag_weapon;
 extern s32 k_tag_wep_tm3;
 extern u32 g_arena_asset_work_buf;
 extern s16 k_gte_identity_rot3x3[3][3];
+extern MATRIX k_gte_identity_mtx;
+extern u8 g_game_state[];
+extern void *g_enemy_ptr_list[];
 extern s32 *k_wpn_model_rom_id_ptrs[];
 extern s32 *k_wpn_tex_set_id_ptrs[];
 extern u32 *k_wpn_anim_delta_id_ptrs[];
@@ -503,13 +508,15 @@ extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
 extern void gte_mtx_mul_inplace(void *, void *);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void esp_spawn_basic(u32, s32, void *, WpnSplashPos16 *);
+extern s32 sca_raycast_los(void *, void *, s32, s32);
+extern void gte_comp_matrix_asm(void *, void *, void *);
+extern void gte_apply_matrix_sv_asm(void *, void *, void *);
+extern s32 gte_rot_matrix_yxz();
+extern u32 actor_rand_u8(void);
 s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 *arg3);
 s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2);
 
 void wpn_load_model_and_anim(WpnLoadActor *arg0) {
-    extern WpnLoadGameState g_game_state;
-    extern MATRIX k_gte_identity_mtx;
-
     WpnTexValidateCtx work;
     s32 spC0;
     s32 spC4;
@@ -528,7 +535,7 @@ void wpn_load_model_and_anim(WpnLoadActor *arg0) {
     s32 i, j;
 
     u16 flg;
-    p = g_game_state.wpn_parts_base;
+    p = ((WpnLoadGameState *)g_game_state)->wpn_parts_base;
     flg = arg0->weapon_id;
     base = p;
     buf_start = buf = (u8 *)base + 0x1D60;
@@ -795,15 +802,13 @@ void wpn_init_smg_or_flamethrower(void *arg0) {
 }
 
 void wpn_init_gatling_barrel(void *arg0) {
-    extern Mat32 k_gte_identity_mtx;
-
     WpnModelBank *bank;
     u8 *base_part;
     WpnPartState *part;
 
     bank = *(WpnModelBank **)((s8 *)arg0 + 0x234);
     part = &bank->left_part;
-    bank->left_part.local.raw = k_gte_identity_mtx;
+    bank->left_part.local.raw = *(Mat32 *)&k_gte_identity_mtx;
     base_part = bank->base_part;
     if ((*(u8 *)((s8 *)arg0 + 8)) & 1) {
         part = &bank->right_part;
@@ -832,20 +837,14 @@ void wpn_unload_parts(void *arg0) {
 }
 
 void wpn_reset_hit_seq(void *arg0, void *arg1) {
-    extern WpnSeqGameState g_game_state;
-
-    if (g_game_state.active_enemy_cnt != 0) {
+    if (((WpnSeqGameState *)g_game_state)->active_enemy_cnt != 0) {
         (*(s8 *)((s8 *)(arg0) + (0x289))) = 0;
         (*(u8 *)((s8 *)(arg0) + (0x288))) = (u8) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg1) + (4)))) + (1)));
     }
 }
 
 s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
-    extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
-    extern WpnHitGameState g_game_state;
-    extern WpnHitActor *g_enemy_ptr_list[];
-
-    WpnHitGameState *g = &g_game_state;
+    WpnHitGameState *g = (WpnHitGameState *)g_game_state;
     s32 sp10[3];
     s32 sp20[3];
     s32 min_y;
@@ -891,7 +890,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
             return 0;
         }
 
-        ptr = g_enemy_ptr_list;
+        ptr = (WpnHitActor **)g_enemy_ptr_list;
         {
             WpnAttackBoxEntry *atk = &arg2->entries[idx];
             src_pos = &arg0->parts[arg0->aim_part_idx].world_x;
@@ -1201,10 +1200,6 @@ s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 
 }
 
 s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
-    extern void gte_comp_matrix_asm(s32, MATRIX *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(s32, SVECTOR *, SVECTOR *);
-    extern MATRIX k_gte_identity_mtx;
-
     SvecUnion sv0;
     SVECTOR sv1, sv2;
     SVECTOR p0, p1, p2;
@@ -1216,7 +1211,7 @@ s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
     m0.t[0] = arg2->ofs_x;
     m0.t[1] = 0;
     m0.t[2] = -arg2->ofs_z - arg2->depth * 4;
-    gte_comp_matrix_asm(base, &m0, &m1);
+    gte_comp_matrix_asm((void *)base, &m0, &m1);
 
     p0.vy = 0;
     p0.vx = m1.t[0] >> 2;
@@ -1225,12 +1220,12 @@ s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
     sv0.vec.vx = arg2->width;
     sv0.pair.zp = 0;
     sv0.vec.vy = 0;
-    gte_apply_matrix_sv_asm(base, &sv0.vec, &sv1);
+    gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv1);
 
     sv0.vec.vz = (u16)arg2->depth * 2;
     sv0.pair.xy = 0;
     sv0.vec.pad = 0;
-    gte_apply_matrix_sv_asm(base, &sv0.vec, &sv2);
+    gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv2);
 
     p1.vy = 0;
     p2.vy = 0;
@@ -1281,11 +1276,6 @@ s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
 }
 
 s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg3) {
-    extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-    extern void gte_comp_matrix_asm(MATRIX *, MATRIX *, MATRIX *);
-    extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
-    extern MATRIX k_gte_identity_mtx;
-
     SVECTOR tmp;
     SVECTOR u0;
     SVECTOR v0;
@@ -1377,10 +1367,6 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg
 }
 
 s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
-    extern s32 sca_raycast_los(void *, WpnRayVec3 *, s32, s32);
-    extern WpnAutoAimGameState g_game_state;
-    extern WpnAutoAimActor *g_enemy_ptr_list[];
-
     WpnRayVec3 vec;
     WpnAutoAimActor **p;
     WpnAutoAimActor *best1;
@@ -1392,14 +1378,14 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
     best1 = NULL;
     min2 = 0x7FFFFFFF;
     best2 = NULL;
-    if (g_game_state.active_enemy_cnt == 0) {
+    if (((WpnAutoAimGameState *)g_game_state)->active_enemy_cnt == 0) {
         arg0->autoaim_target = arg0;
         return 0;
     }
     if (arg1 != 0) {
         min1 = arg1;
     }
-    p = g_enemy_ptr_list;
+    p = (WpnAutoAimActor **)g_enemy_ptr_list;
     do {
         WpnAutoAimActor *cur = *p;
         if ((cur->flags & 1) && !(cur->weapon_id & 0xC000)) {
@@ -1426,7 +1412,7 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
             }
         }
         do { p++; } while (0);
-    } while (p != g_game_state.end);
+    } while (p != ((WpnAutoAimGameState *)g_game_state)->end);
     if (best1 != NULL) {
         arg0->autoaim_target = best1;
     } else if (best2 != NULL) {
@@ -1454,10 +1440,6 @@ void wpn_update_aim_elevation(WpnElevationActor *arg0, s32 arg1, s16 arg2) {
 }
 
 void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
-    extern void gte_rot_matrix_yxz(void *, void *);
-    extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-
     MATRIX mtx;
     SVECTOR sv;
     WpnEjectVelOut out;
@@ -1509,9 +1491,6 @@ void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
 }
 
 void wpn_update_ejected_part(WpnEjectUpdateActor *arg0) {
-    extern u32 actor_rand_u8(void);
-    extern void gte_rot_matrix_yxz(void *, void *);
-
     u32 t;
     u8 char_id;
     WpnEjectUpdatePart *p;
@@ -1589,8 +1568,6 @@ void wpn_reset_grenade_break_anim(void *arg0) {
 }
 
 void wpn_update_grenade_break_anim(void *arg0) {
-    extern s32 gte_rot_matrix_yxz();
-
     s32 temp_a1;
     u16 temp_v0;
     void *temp_a0;
@@ -1621,8 +1598,6 @@ void wpn_trigger_gatling_spin(void *arg0) {
 }
 
 void wpn_update_gatling_spin(void *arg0) {
-    extern s32 gte_rot_matrix_yxz();
-
     s32 temp_v1;
     u16 temp_v0;
     u16 temp_v0_2;
@@ -1664,10 +1639,6 @@ static __inline__ s16 sub_ang(u16 a, s32 b) {
 }
 
 void wpn_spawn_water_splash_ring(WpnSplashActor *arg0) {
-    extern u8 actor_rand_u8(void);
-    extern void gte_comp_matrix_asm(void *, void *, void *);
-    extern s32 k_gte_identity_mtx;
-
     WpnSplashPos16 sv;
     WpnSplashPart *p = arg0->parts;
 
@@ -1675,10 +1646,10 @@ void wpn_spawn_water_splash_ring(WpnSplashActor *arg0) {
     sv.vx = p->world_x_lo;
     sv.vy = arg0->water_y;
     sv.vz = p->world_z_lo;
-    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, actor_rand_u8() * 4 - 0x400), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, actor_rand_u8() * 4 - 0x800), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic((actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, actor_rand_u8() * 4 - 0xC00), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0x400), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0x800), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0xC00), &k_gte_identity_mtx, &sv);
 }
 
 void wpn_input_aim_noop(void) {
@@ -1686,5 +1657,5 @@ void wpn_input_aim_noop(void) {
 }
 
 void wpn_dispatch_knife_state(void *arg0) {
-    ((s32 (*)()) (&k_wpn_knife_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    ((WpnKnifeStateFn)(&k_wpn_knife_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
 }

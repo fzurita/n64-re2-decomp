@@ -26,6 +26,7 @@ typedef struct {
 
 extern s32 shadow_alloc_slot();
 extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 void wall_arms_init(s32 arg0, s32 arg1, s32 arg2);
 void wall_arms_move(WallArmsMoveWork *arg0, s32 arg1, s32 arg2);
 void wall_arms_spawn_effects(WallArmsPartsWork *arg0);
@@ -45,10 +46,8 @@ void wall_arms_update(s32 arg0) {
 }
 
 void wall_arms_init(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe();
-
     (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
+    skelanim_step_euler_keyframe((void *)arg0, arg1, arg2, 0x1000);
     (*(u8 *)((s8 *)(arg0) + (0x26F))) = 0x80;
     (*(s32 *)(arg0)) = (s32) ((*(s32 *)(arg0)) | 0x44A);
     shadow_alloc_slot(arg0 + 0x208, 0, 0, 0,  (arg0 + 0x28));
@@ -56,8 +55,6 @@ void wall_arms_init(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void wall_arms_move(WallArmsMoveWork *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-
     switch (arg0->sub_state) {
     case WALL_ARMS_MOVE_WAIT:
         if (arg0->trigger_active == 0) {

@@ -119,18 +119,17 @@ extern u16 g_bgmask_src_width;
 extern u16 g_bgmask_src_height;
 extern f32 g_bgmask_scale_x;
 extern f32 g_bgmask_scale_y;
+extern u8 g_game_state[];
+extern BgMaskFlagBits g_bg_mask_cam_flags[];
+extern BgMaskOverlayItem *g_bgmask_overlay_ptrs[];
+extern s32 g_bgmask_overlay_count;
+extern BgMaskRenderCtx g_bgmask_render_state;
 
 extern void prim_reset_rdp_cache(void);
 extern s32 prim_draw_poly_ft4_quad(s32, BgMaskQuadPrim *, s32);
+extern s32 bitflag_test(void *, u32);
 
 void bg_mask_draw_alpha_overlays(void) {
-    extern s32 bitflag_test(BgMaskFlagBits *, u16);
-    extern GameStateBgMask g_game_state;
-    extern BgMaskFlagBits g_bg_mask_cam_flags[];
-    extern BgMaskOverlayItem *g_bgmask_overlay_ptrs[];
-    extern s32 g_bgmask_overlay_count;
-    extern BgMaskRenderCtx g_bgmask_render_state;
-
     f32 scale = 15.0f / 14.0f;
     BgMaskFlagBits *flags;
     s32 i;
@@ -143,9 +142,9 @@ void bg_mask_draw_alpha_overlays(void) {
     BgMaskQuadPrim *q;
 
     prim_reset_rdp_cache();
-    if (g_bgmask_render_state.pal_addr != 0 && (g_game_state.sys_flags & 0x40000000)) {
-        s16 cam = g_game_state.cam_id;
-        aligned = g_game_state.rdt_hdr->cam_table[cam].mask_ptr;
+    if (g_bgmask_render_state.pal_addr != 0 && (((GameStateBgMask *)g_game_state)->sys_flags & 0x40000000)) {
+        s16 cam = ((GameStateBgMask *)g_game_state)->cam_id;
+        aligned = ((GameStateBgMask *)g_game_state)->rdt_hdr->cam_table[cam].mask_ptr;
         if (aligned != (u32)-1) {
             flags = &g_bg_mask_cam_flags[cam];
             i = 0;
@@ -181,7 +180,7 @@ void bg_mask_draw_alpha_overlays(void) {
                         y1 = (u32)((f32)p->y * scale);
                         q->y1 = y1;
                         q->y0 = y1;
-                        g_game_state.gfx_dl_ptr = prim_draw_poly_ft4_quad(g_game_state.gfx_dl_ptr, &g_bg_mask_overlay_quad, 1);
+                        ((GameStateBgMask *)g_game_state)->gfx_dl_ptr = prim_draw_poly_ft4_quad(((GameStateBgMask *)g_game_state)->gfx_dl_ptr, &g_bg_mask_overlay_quad, 1);
                     }
                 }
                 i++;
@@ -251,13 +250,6 @@ u16 bg_mask_project_depth_to_z(f32 arg0) {
 }
 
 void bg_mask_rasterize_zbuf(u8 arg0) {
-    extern GameStateZbuf g_game_state;
-    extern u8 g_bg_mask_cam_flags[][0x10];
-    extern u8 *g_bgmask_overlay_ptrs[];
-    extern u32 g_bgmask_overlay_count;
-    extern MaskState g_bgmask_render_state;
-    extern s32 bitflag_test(u8 *, u32);
-
     s16 cam;
     u16 x;
     u16 y;
@@ -271,12 +263,12 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
     MaskHdr *hdr;
     u32 run;
 
-    if ((g_game_state.sys_flags & 0x40200000) != 0x40000000) {
+    if ((((GameStateZbuf *)g_game_state)->sys_flags & 0x40200000) != 0x40000000) {
         return;
     }
 
-    cam = g_game_state.cam_id;
-    ptr = g_game_state.rdt_hdr->cam_entries[cam].mask_data;
+    cam = ((GameStateZbuf *)g_game_state)->cam_id;
+    ptr = ((GameStateZbuf *)g_game_state)->rdt_hdr->cam_entries[cam].mask_data;
     if (ptr == (u8 *)-1) {
         return;
     }
@@ -289,7 +281,7 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
     ptr += 2;
     g_bgmask_overlay_count = count;
 
-    flag_tbl = g_bg_mask_cam_flags[cam];
+    flag_tbl = (u8 *)&g_bg_mask_cam_flags[cam];
     g_bgmask_scale_x = (f32)g_n64_sched_vi_width / (f32)g_bgmask_src_width;
     g_bgmask_scale_y = (f32)g_n64_sched_vi_height / (f32)g_bgmask_src_height;
 
@@ -384,7 +376,7 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
 
         while (count-- != 0) {
             hdr = (MaskHdr *)ptr;
-            g_bgmask_overlay_ptrs[count] = ptr;
+            g_bgmask_overlay_ptrs[count] = (BgMaskOverlayItem *)ptr;
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & 0x8000) {
                 g_bgmask_render_state.pal_addr = 1;

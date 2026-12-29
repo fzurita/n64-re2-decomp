@@ -51,7 +51,8 @@ extern WpnAimFrameParam g_wpn_aim_frame_params[];
 extern u8 k_wpn_aim_pitch_to_cone_idx[];
 extern void (*k_wpn_fire_fx_handler_table[])(PlayerWork *, s16 *);
 extern void (*k_wpn_fire_end_handler_table[])(PlayerWork *);
-extern s32 k_wpn_gatling_state_table;
+typedef s32 (*WpnStateFn)();
+extern WpnStateFn k_wpn_gatling_state_table[];
 
 extern void pl_check_muzzle_screen_flash(PlayerWork *, void *);
 extern void wpn_reset_hit_seq(PlayerWork *, WpnHitConeParam *);
@@ -136,5 +137,5 @@ do_fire:
 }
 
 void wpn_dispatch_gatling_state(void *arg0) {
-    ((s32 (*)()) (&k_wpn_gatling_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    k_wpn_gatling_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
 }

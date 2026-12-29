@@ -223,6 +223,8 @@ typedef struct {
     } aim_pose_flags;
 } PlayerAimWork;
 
+typedef s32 (*WpnAutoStateFn)();
+
 extern Arr4s k_wpn_bowgun_bolt_hitbox;
 extern GteMatrix k_gte_identity_mtx;
 extern s32 k_wpn_bowgun_bone_mask;
@@ -231,11 +233,15 @@ extern s32 g_sca_query_floor_y;
 extern s32 g_sca_query_hit_flags;
 extern EnemyHitObj *g_enemy_ptr_list[];
 extern DmgEntry *g_wpn_em_dmg_table_ptrs[];
-extern s32 k_wpn_auto_state_table;
+extern WpnAutoStateFn k_wpn_auto_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
 extern s8 k_analog_stick_deadzone_neg_y;
+extern u8 g_game_state[];
+
+extern u32 gte_sqrt_u32(s32);
+extern void sndmgr_queue_sfx_3d(u32, void *);
 
 extern s32 actor_point_in_xz_rect(s32 *, void *);
 extern u32 actor_rand_u8(void);
@@ -262,10 +268,6 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
 s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2);
 
 void wpn_bowgun_update_bolts(BowgunActor *arg0) {
-    extern u32 gte_sqrt_u32(s32);
-    extern void sndmgr_queue_sfx_3d(s32, s32 *);
-    extern GameStateStage g_game_state;
-
     Vec3s v1;
     Vec3s v2;
     GteMatrix mat;
@@ -442,7 +444,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                 if (--p->timer == -1) {
                     p->state = 4;
                 }
-                if (g_game_state.stage_room_packed == 0x40009 && actor_point_in_xz_rect(&p->mat.tx, &k_wpn_bowgun_room409_bounds) == 0) {
+                if (((GameStateStage *)g_game_state)->stage_room_packed == 0x40009 && actor_point_in_xz_rect(&p->mat.tx, &k_wpn_bowgun_room409_bounds) == 0) {
                     p->mat.ty -= 0xB4;
                 }
                 break;
@@ -543,8 +545,6 @@ s32 wpn_step_angle_toward(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void wpn_vec_to_yaw_pitch(Vec3s *arg0, Vec3s *arg1) {
-    extern s32 gte_sqrt_u32(s32);
-
     s16 r1;
     s16 r2;
 
@@ -578,9 +578,7 @@ s32 wpn_atan2_12bit(s32 arg0, s32 arg1) {
 }
 
 EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3) {
-    extern GameStateEnemyHit g_game_state;
-
-    GameStateEnemyHit *g = &g_game_state;
+    GameStateEnemyHit *g = (GameStateEnemyHit *)g_game_state;
     EnemyHitObj *ret = 0;
     EnemyHitObj **pp;
     u32 sh;
@@ -693,7 +691,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
             }
         }
         if (arg3 & 0x40000) {
-            if (ret->floor_no == g_game_state.player_actor->floor_no) {
+            if (ret->floor_no == ((GameStateEnemyHit *)g_game_state)->player_actor->floor_no) {
                 ret->hit_zone = 0;
             }
         }
@@ -720,9 +718,6 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
 }
 
 PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
-    extern u32 gte_sqrt_u32(s32);
-    extern GameStatePlayerHit g_game_state;
-
     PlayerHitWork *pl;
     PlayerHitWork **pp;
     s32 i;
@@ -733,10 +728,10 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
     ret = NULL;
     i = 0;
     cnt = 1;
-    if (g_game_state.status_flags & 0x10000000) {
+    if (((GameStatePlayerHit *)g_game_state)->status_flags & 0x10000000) {
         cnt = 2;
     }
-    pp = g_game_state.player_ptrs;
+    pp = ((GameStatePlayerHit *)g_game_state)->player_ptrs;
     do {
         pl = *pp;
         if (!(pl->flags & 1) || pl->invuln_timer != 0 || pl->hp < 0 || (pl->status_flags & 0xC000)) {
@@ -752,7 +747,7 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
                     ret->state = 0x02000000;
                     if (i != 0) {
                         ret->hp -= arg2;
-                        g_game_state.partner_hp -= arg2;
+                        ((GameStatePlayerHit *)g_game_state)->partner_hp -= arg2;
                         if (ret->hp < 0) {
                             ret->state = 0x03000000;
                         }
@@ -778,8 +773,6 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
 }
 
 s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2) {
-    extern s32 gte_sqrt_u32();
-
     s32 temp_v0;
     s32 temp_v0_2;
     s32 var_s0;
@@ -819,13 +812,10 @@ s32 wpn_find_nearest_enemy_bone(s32 arg0, s32 arg1, u8 *arg2) {
 }
 
 void wpn_dispatch_auto_weapon_state(void *arg0) {
-    ((s32 (*)()) (&k_wpn_auto_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    k_wpn_auto_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
 }
 
 void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3) {
-    extern void sndmgr_queue_sfx_3d(u32, void *);
-    extern GameStateAim g_game_state;
-
     s16 tbl[5] = { 0, 18, 12, 0, 15 };
     u16 idx = arg0->aim_pose_flags.raw >> 13;
 
@@ -835,7 +825,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3
         }
         arg0->state_sub.b.sub_state = 1;
         arg0->anim_seq_state = (tbl[idx] << 24) + 0x700;
-        g_game_state.weapon_status_flags |= 0x18;
+        ((GameStateAim *)g_game_state)->weapon_status_flags |= 0x18;
     }
 
     if (!(arg3 & 0x100)) {
@@ -844,7 +834,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3
     }
 
     if ((arg0->weapon_id_flags & 0xFFF) != 0xE && (arg0->weapon_id_flags & 0xFFF) != 0x12) {
-        s32 sy = g_game_state.analog_stick_y;
+        s32 sy = ((GameStateAim *)g_game_state)->analog_stick_y;
         if ((arg3 & 0x10) || k_analog_stick_deadzone_pos_y < sy) {
             if (!(arg0->aim_pose_flags.raw & 0x8000)) {
                 arg0->state_sub.b.sub_state = 0;
@@ -867,8 +857,8 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3
         }
     }
 
-    if (!(g_game_state.config_flags & 1)) {
-        if (g_game_state.pad_held & 4) {
+    if (!(((GameStateAim *)g_game_state)->config_flags & 1)) {
+        if (((GameStateAim *)g_game_state)->pad_held & 4) {
             arg0->state_sub.h = 0x500;
         }
     }
@@ -878,7 +868,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3
             arg0->state_sub.h = 0x200;
             return;
         }
-        if (g_game_state.pad_trigger & 0x40) {
+        if (((GameStateAim *)g_game_state)->pad_trigger & 0x40) {
             if (statmenu_can_reload_equipped()) {
                 arg0->state_sub.h = 0x400;
             } else {
@@ -888,7 +878,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3
     }
 
     {
-        s32 sx = g_game_state.analog_stick_x;
+        s32 sx = ((GameStateAim *)g_game_state)->analog_stick_x;
         if ((arg3 & 8) || sx < k_analog_stick_deadzone_neg_x) {
             arg0->rot_y -= 0x40;
         }

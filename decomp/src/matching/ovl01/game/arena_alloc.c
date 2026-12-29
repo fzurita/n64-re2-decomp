@@ -1,41 +1,34 @@
 /* ovl01/game/arena_alloc.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 g_rdram_arena_top_addr;
-extern s32 g_rdram_arena_bot_addr;
-
-extern s32 os_disable_interrupts(void);
-extern void os_enable_interrupts(s32);
-extern s32 osSetIntMask();
-
-void arena_set_align_mode(s32 arg0) {
-    extern s32 g_arena_align_mode;
-
-    g_arena_align_mode = arg0;
-}
-
-s32 arena_get_align_mode(void) {
-    extern s32 g_arena_align_mode;
-
-    return g_arena_align_mode;
-}
-
-void arena_reset_cursor(void) {
-    extern s32 g_arena_top_cursor;
-
-    g_arena_top_cursor = g_rdram_arena_top_addr;
-}
-
 enum ArenaAlignMode {
     ARENA_ALIGN_4BYTE      = 1,
     ARENA_ALIGN_8BYTE      = 2,
     ARENA_ALIGN_CACHE_MASK = 3
 };
 
-s32 arena_alloc_top_down(s32 arg0) {
-    extern u32 g_arena_align_mode;
-    extern u32 g_arena_top_cursor;
+extern s32 g_rdram_arena_top_addr;
+extern s32 g_rdram_arena_bot_addr;
+extern u32 g_arena_align_mode;
+extern u32 g_arena_top_cursor;
 
+extern s32 os_disable_interrupts(void);
+extern void os_enable_interrupts(s32);
+extern s32 osSetIntMask();
+
+void arena_set_align_mode(s32 arg0) {
+    g_arena_align_mode = arg0;
+}
+
+s32 arena_get_align_mode(void) {
+    return g_arena_align_mode;
+}
+
+void arena_reset_cursor(void) {
+    g_arena_top_cursor = g_rdram_arena_top_addr;
+}
+
+s32 arena_alloc_top_down(s32 arg0) {
     s32 mask;
     s32 ret;
 
@@ -58,8 +51,6 @@ s32 arena_alloc_top_down(s32 arg0) {
 }
 
 s32 arena_get_free_bytes(void) {
-    extern s32 g_arena_top_cursor;
-
     return g_arena_top_cursor - g_rdram_arena_bot_addr;
 }
 

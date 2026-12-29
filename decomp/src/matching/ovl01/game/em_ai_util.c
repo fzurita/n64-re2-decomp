@@ -90,15 +90,20 @@ typedef struct {
 
 extern EmUtilGameState g_game_state;
 extern EmActorEntry *g_actor_ptr_list[];
+extern EmVec3sPadded k_em_util_forward_vec;
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
+extern void camutil_rotate_vec_y_mtx(s32, s32, void *, void *);
+extern s16 actor_atan2_xz(s32, s32, s32, s32);
+extern void actor_apply_local_vel_xz(void *, s32);
+extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, u32);
+extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, u32);
 extern void actor_apply_surface_vel(void *, s32, s32);
 extern void gte_rot_matrix_yxz();
 extern u32 sca_get_dominant_face(s32);
 
 s32 em_util_move_toward_xz(VECTOR *arg0, VECTOR *arg1, s16 arg2) {
-    extern s32 actor_atan2_xz(s16, s16, s16, s16);
-
     SVECTOR sv;
     u32 mask;
 
@@ -106,7 +111,7 @@ s32 em_util_move_toward_xz(VECTOR *arg0, VECTOR *arg1, s16 arg2) {
     sv.vz = 0;
     sv.vy = 0;
     mask = ((arg0->x - arg1->x) & 0x80000000U) | (((u32)((arg0->z - arg1->z) & 0x80000000U)) >> 1);
-    camutil_rotate_vec_y(actor_atan2_xz(arg0->x, arg0->z, arg1->x, arg1->z), &sv, &sv);
+    camutil_rotate_vec_y(actor_atan2_xz((s16)arg0->x, (s16)arg0->z, (s16)arg1->x, (s16)arg1->z), &sv, &sv);
     arg0->x += sv.vx;
     arg0->z += sv.vz;
     if ((mask ^ ((arg0->x - arg1->x) & 0x80000000U)) != (((u32)((arg0->z - arg1->z) & 0x80000000U)) >> 1)) {
@@ -134,25 +139,21 @@ s32 em_util_approach_s32(s32 *arg0, s32 arg1, s16 arg2) {
 }
 
 s32 em_util_step_anim_primary(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 skelanim_step_euler_keyframe();
-
     if ((*(u8 *)((s8 *)(arg0) + (0x1E8))) != arg1) {
         (*(u8 *)((s8 *)(arg0) + (0x1E8))) = (u8) arg1;
         (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
         (*(s8 *)((s8 *)(arg0) + (0x1EA))) = (s8) arg2;
     }
-    return skelanim_step_euler_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
+    return skelanim_step_euler_keyframe((void *)arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
 }
 
 s32 em_util_step_anim_secondary(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 skelanim_step_mtx_keyframe();
-
     if ((*(u8 *)((s8 *)(arg0) + (0x1E8))) != arg1) {
         (*(u8 *)((s8 *)(arg0) + (0x1E8))) = (u8) arg1;
         (*(s8 *)((s8 *)(arg0) + (0x1E9))) = 0;
         (*(s8 *)((s8 *)(arg0) + (0x1EA))) = (s8) arg2;
     }
-    return skelanim_step_mtx_keyframe(arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
+    return skelanim_step_mtx_keyframe((void *)arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))), (0x1000U / (u32) (arg2 + 1)) | (arg3 << 0x10)) != 0;
 }
 
 void em_util_reset_anim_on_state(void *arg0, s32 arg1) {
@@ -162,10 +163,6 @@ void em_util_reset_anim_on_state(void *arg0, s32 arg1) {
 }
 
 s32 em_util_step_anim_move_xz(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void actor_apply_local_vel_xz(void *, s32);
-    extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, u32);
-
     if (arg0->anim_id != arg1) {
         arg0->anim_id = arg1;
         arg0->anim_frame = 0;
@@ -180,9 +177,6 @@ s32 em_util_step_anim_move_xz(EmAnimMoveActor *arg0, s32 arg1, s32 arg2, s32 arg
 }
 
 s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void actor_extract_anim_root_delta(void *, s32, s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, u32);
-
     if (arg0->anim_id != arg1) {
         arg0->anim_id = arg1;
         arg0->anim_frame = 0;
@@ -197,20 +191,16 @@ s32 em_util_step_anim_move_surface(EmAnimSurfaceActor *arg0, s32 arg1, s32 arg2,
 }
 
 s32 em_util_step_anim_sec_move_xz(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void actor_apply_local_vel_xz(s32, s32);
-    extern void actor_extract_anim_root_delta(s32, s32, s32, s32);
-    extern s32 skelanim_step_mtx_keyframe(s32, s32, s32, s32);
-
     if (*(u8 *)((s8 *)arg0 + 0x1E8) != arg1) {
         *(u8 *)((s8 *)arg0 + 0x1E8) = arg1;
         *(s8 *)((s8 *)arg0 + 0x1E9) = 0;
         *(s8 *)((s8 *)arg0 + 0x1EA) = arg2;
     }
-    actor_extract_anim_root_delta(arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), 0);
-    if (skelanim_step_mtx_keyframe(arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), (0x1000U / (u32)(arg2 + 1)) | (arg3 << 0x10)) != 0) {
+    actor_extract_anim_root_delta((void *)arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), 0);
+    if (skelanim_step_mtx_keyframe((void *)arg0, *(s32 *)((s8 *)arg0 + 0x1A4), *(s32 *)((s8 *)arg0 + 0x218), (0x1000U / (u32)(arg2 + 1)) | (arg3 << 0x10)) != 0) {
         return 1;
     }
-    actor_apply_local_vel_xz(arg0, 0);
+    actor_apply_local_vel_xz((void *)arg0, 0);
     return 0;
 }
 
@@ -252,10 +242,6 @@ s32 em_util_find_active_by_type(EmActorEntry *arg0, EmActorEntry **arg1, s32 arg
 }
 
 void em_util_turn_surface_to_pos(EmSurfaceTurnActor *arg0, EmTargetPosLo *arg1, s16 arg2) {
-    extern s16 actor_atan2_xz(s32, s32, s32, s32);
-    extern void camutil_rotate_vec_y_mtx(s32, s32, EmVec3sPadded *, EmVec3sPadded *);
-    extern EmVec3sPadded k_em_util_forward_vec;
-
     EmVec3sPadded sv;
     s32 diff;
     s32 ang;
@@ -299,11 +285,7 @@ void em_util_turn_surface_to_pos(EmSurfaceTurnActor *arg0, EmTargetPosLo *arg1, 
 }
 
 void em_util_turn_surface_to_yaw(EmSurfaceYawActor *arg0, s32 arg1, s16 arg2) {
-    extern s16 actor_atan2_xz(s32, s32, s32, s32);
-    extern void camutil_rotate_vec_y_mtx(s32, s32, EmYawVec3sPadded *, EmYawVec3sPadded *);
-    extern EmYawVec3sPadded k_em_util_forward_vec;
-
-    EmYawVec3sPadded vec;
+    EmVec3sPadded vec;
     s32 diff;
 
     vec = k_em_util_forward_vec;

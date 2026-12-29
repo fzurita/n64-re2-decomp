@@ -32,6 +32,7 @@ typedef struct {
 
 extern Src6 g_n64_sched_cont_pad_data[4];
 extern u8 g_sipak_cont_pattern;
+extern RingWrap *g_pad_ring_ports[4];
 
 extern s32 arena_alloc_intsafe();
 extern s32 arena_malloc_wrap();
@@ -61,13 +62,11 @@ s32 pad_ring_create(s32 arg0) {
 }
 
 s32 pad_ring_init_all(s32 arg0) {
-    extern s32 g_pad_ring_ports;
-
     s32 *var_s0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &g_pad_ring_ports;
+    var_s0 = (s32 *)g_pad_ring_ports;
     do {
         *var_s0 = pad_ring_create(arena_alloc_intsafe(4));
         var_s1 += 1;
@@ -77,8 +76,6 @@ s32 pad_ring_init_all(s32 arg0) {
 }
 
 void pad_ring_poll_all(void) {
-    extern RingWrap *g_pad_ring_ports[4];
-
     s32 i = 0;
 
     while (1) {
@@ -109,8 +106,6 @@ void pad_ring_poll_all(void) {
 }
 
 s32 pad_ring_get_port(s32 arg0, u32 arg1) {
-    extern s32 g_pad_ring_ports[];
-
     if (arg1 >= 5U) {
 ret0:
         return 0;
@@ -118,7 +113,7 @@ ret0:
     if (!(((s32)g_sipak_cont_pattern >> arg1) & 1)) {
         goto ret0;
     }
-    return g_pad_ring_ports[arg1];
+    return (s32)g_pad_ring_ports[arg1];
 }
 
 void pad_ring_clear(void *arg0) {

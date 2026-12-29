@@ -11,11 +11,11 @@ typedef struct {
 extern s32 g_boot_bss_start;
 extern s32 g_z104_alloc_start;
 extern u32 g_z104_alloc_high_water;
+extern u32 g_z104_alloc_cursor;
+extern u32 g_z104_alloc_count;
+extern AllocEntry g_z104_alloc_entries[];
 
 void z104_alloc_init(s32 arg0) {
-    extern s32 g_z104_alloc_cursor;
-    extern s32 g_z104_alloc_count;
-
     g_boot_bss_start = arg0;
     g_z104_alloc_start = arg0;
     g_z104_alloc_count = 0;
@@ -23,10 +23,6 @@ void z104_alloc_init(s32 arg0) {
 }
 
 u32 z104_alloc_block(u32 size) {
-    extern u32 g_z104_alloc_cursor;
-    extern AllocEntry g_z104_alloc_entries[];
-    extern u32 g_z104_alloc_count;
-
     u32 i;
     AllocEntry *e;
     AllocEntry *base;
@@ -54,12 +50,9 @@ u32 z104_alloc_block(u32 size) {
 }
 
 void z104_free_block(s32 arg0) {
-    extern AllocEntrySigned g_z104_alloc_entries[];
-    extern u32 g_z104_alloc_count;
-
     u32 i;
     for (i = 0; i < g_z104_alloc_count; i++) {
-        if (arg0 == g_z104_alloc_entries[i].ptr) {
+        if ((u32)arg0 == g_z104_alloc_entries[i].ptr) {
             g_z104_alloc_entries[i].used = 0;
             if (i == g_z104_alloc_count) {
                 g_z104_alloc_count = i - 1;

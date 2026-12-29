@@ -140,8 +140,9 @@ typedef struct {
     s32 w0;
     s32 w1;
 } WeaponHitConeParams;
+typedef s32 (*PartnerGunStateFn)();
 
-extern s32 k_partner_gun_state_table;
+extern PartnerGunStateFn k_partner_gun_state_table[];
 extern u8 k_adaai_enemy_class_table[];
 extern PartnerFireAngleFn k_partner_gun_fire_angle_table[];
 extern PartnerAimAnimTable k_partner_aim_anim_ids;
@@ -154,9 +155,12 @@ extern void wpn_reset_hit_seq(PartnerFireShotWork *, WeaponHitConeParams *);
 extern s32 wpn_check_hit_enemies(PartnerFireShotWork *, u32, WeaponHitConeParams *);
 extern void wpn_update_aim_elevation(PartnerFireShotWork *, s32, s32);
 extern s32 actor_calc_turn_step_xz();
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern void wpn_spawn_water_splash_ring(void *);
+extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
 void partner_gun_dispatch_state(void *arg0, s32 arg1, s32 arg2) {
-    ((s32 (*)()) (&k_partner_gun_state_table)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    k_partner_gun_state_table[(*(u8 *)((s8 *)(arg0) + (6)))]();
 }
 
 void partner_gun_noop_a(void) {
@@ -164,10 +168,6 @@ void partner_gun_noop_a(void) {
 }
 
 void partner_gun_draw_weapon(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_turn_toward_xz(PartnerDrawWork *, s32, s32, s32);
-    extern void wpn_spawn_water_splash_ring(PartnerDrawWork *);
-    extern u8 skelanim_step_euler_keyframe(PartnerDrawWork *, s32, s32, s32);
-
     switch (arg0->u06.b.sub_step) {
     case PARTNER_DRAW_INIT:
         arg0->u1e8.anim_state = 0x09000700;
@@ -232,8 +232,6 @@ void partner_gun_check_fire_angle(PartnerFireAngleWork *arg0) {
 }
 
 void partner_gun_hold_aim_wait(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
-    extern void skelanim_step_euler_keyframe(PartnerHoldAimWork *, s32, s32, s32);
-
     PartnerAimAnimTable tbl = k_partner_aim_anim_ids;
     s32 idx = arg0->aim_flags >> 13;
 
@@ -256,9 +254,6 @@ void partner_gun_noop_b(void) {
 }
 
 void partner_gun_fire_shot(PartnerFireShotWork *arg0, s32 arg1, s32 arg2) {
-    extern void wpn_spawn_water_splash_ring(PartnerFireShotWork *);
-    extern s32 skelanim_step_euler_keyframe(PartnerFireShotWork *, s32, s32, s32);
-
     s16 arr[5] = { 0, 14, 10, 0, 12 };
     SVECTOR sv;
     u8 saved;
@@ -300,8 +295,6 @@ void partner_gun_noop_c(void) {
 }
 
 void partner_gun_holster_weapon(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-
     if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x09010F00;
@@ -318,8 +311,6 @@ void partner_gun_noop_d(void) {
 }
 
 void partner_gun_recoil_recover(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 skelanim_step_euler_keyframe();
-
     if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
         (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
         (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x10000700;
@@ -334,8 +325,6 @@ void partner_gun_noop_e(void) {
 }
 
 void partner_gun_track_target_yaw(void *arg0) {
-    extern s32 actor_turn_toward_xz();
-
     u8 temp_v1;
     void *temp_s0;
 

@@ -22,54 +22,6 @@ typedef struct {
     u8 qty;
     u8 flag;
     u8 pad;
-} BoxSlotRaw;
-typedef struct {
-    u8 pad0[0x21818];
-    BoxSlotRaw inv_slots[11];
-    BoxSlotRaw box_slots[64];
-} GameStateBoxInit;
-typedef struct {
-    u8 mode;
-    s8 state;
-    u8 pad2[0xA];
-    u8 inv_cursor;
-    u8 padD[0x17];
-    u8 box_top_idx;
-    s8 box_scroll_y;
-} StatWorkBoxInit;
-typedef struct {
-    u8 pad[0x21818];
-    struct {
-        u8 pad0[2];
-        u8 flag;
-        u8 pad1;
-    } inv_slots[256];
-} GameStateBoxDraw;
-typedef struct {
-    u8 pad0[1];
-    u8 state;
-    u8 pad1[10];
-    u8 inv_cursor;
-    u8 pad2[9];
-    u8 can_exit;
-} StatWorkBoxDraw;
-typedef struct {
-    u8 pad0[0x1825C];
-    u16 pad_repeat;
-    u8 pad1[0xA];
-    s32 pad_trigger;
-} GameStatePad;
-typedef struct {
-    u8 mode;
-    u8 state;
-    u8 pad02[0xA];
-    u8 inv_cursor;
-} StatWorkHeader;
-typedef struct {
-    u8 id;
-    u8 qty;
-    u8 flag;
-    u8 pad;
 } ItemSlot;
 typedef struct {
     u8 pad00[0x1825C];
@@ -89,7 +41,11 @@ typedef struct {
     u8 state;
     u8 sub_state;
     u8 scroll_timer;
-    u8 pad04[8];
+    u8 pad04[4];
+    u8 equip_slot_idx;
+    u8 pad09;
+    s8 equip_weapon_id;
+    u8 pad0B;
     u8 inv_cursor;
     u8 pad0D[9];
     u8 can_exit;
@@ -104,31 +60,6 @@ typedef struct {
     u8 pad00[0xD00C];
     u8 msg_status_flags;
 } MsgWork;
-typedef struct {
-    u8 id;
-    u8 qty;
-    u8 flag;
-    u8 pad;
-} ItemSlotEntry;
-typedef struct {
-    u8 pad0[0x21488];
-    u8 inv_slot_count;
-    u8 pad21489[0x38F];
-    ItemSlotEntry inv[11];
-    ItemSlotEntry box[64];
-} GameStateBoxTransfer;
-typedef struct {
-    u8 pad0[2];
-    s8 sub_state;
-    u8 pad3[5];
-    u8 equip_slot_idx;
-    u8 pad9;
-    s8 equip_weapon_id;
-    u8 padB;
-    u8 inv_cursor;
-    u8 padD[0x17];
-    u8 box_top_idx;
-} StatWorkBoxTransfer;
 typedef struct {
     u8 max_qty;
     u8 pad[7];
@@ -156,11 +87,6 @@ typedef struct {
     u8 w;
     u8 h;
 } UiSpriteUvRect;
-typedef struct {
-    u8 pad0[0x50];
-    s16 panel_x;
-    s16 panel_y;
-} StatWorkPanelPos;
 
 typedef union {
     s16 s;
@@ -170,6 +96,9 @@ typedef union {
     } b;
 } CursorPulseVal;
 
+extern u8 *g_arena_asset_work_buf;
+extern GameStateItemBox g_game_state;
+extern BoxWork g_stat_work;
 extern CursorPulseVal g_itembox_cursor_pulse_val;
 extern u16 g_itembox_cursor_pulse_dir;
 extern void (*k_itembox_state_handlers[])(void);
@@ -197,6 +126,8 @@ extern void msg_open_dialogue(s32, s32, s32, s32);
 extern s32 statcore_find_or_count_empty(s32);
 extern void statcore_compact_inventory(void);
 extern void statcore_shift_inv_two_slots(s32);
+extern void statcore_draw_item_name(s32, s32, s32, s32);
+extern void statmenu_upload_box_icon();
 extern void statmenu_upload_inv_icon(s32, u8 *);
 extern void prim_set_ft4_uv_wh(void *, s32, u16, s32, s32);
 extern void prim_set_rgb0_ft4(void *, s32, s32, s32);
@@ -212,16 +143,10 @@ extern void prim_set_semi_trans_line(void *, s32);
 void itembox_transfer_or_stack_item(void);
 void itembox_init_ui_primitives(void);
 
-#define MAX_BUF() (((g_arena_asset_work_buf + 0x3BB64U) >= (g_arena_asset_work_buf + 0x3C004U)) ? (g_arena_asset_work_buf + 0x3BB64U) : (g_arena_asset_work_buf + 0x3C004U))
+#define MAX_BUF() ((((u32)g_arena_asset_work_buf + 0x3BB64U) >= ((u32)g_arena_asset_work_buf + 0x3C004U)) ? ((u32)g_arena_asset_work_buf + 0x3BB64U) : ((u32)g_arena_asset_work_buf + 0x3C004U))
 void itembox_open_fade_in(void) {
-    extern void statcore_draw_item_name(s32, s32, s32, u8);
-    extern void statmenu_upload_box_icon(s32, s32, u32, u32);
-    extern u32 g_arena_asset_work_buf;
-    extern GameStateBoxInit g_game_state;
-    extern StatWorkBoxInit g_stat_work;
-
-    StatWorkBoxInit *m = &g_stat_work;
-    GameStateBoxInit *g = &g_game_state;
+    BoxWork *m = &g_stat_work;
+    GameStateItemBox *g = &g_game_state;
     u32 buf;
     s32 id1;
     s32 id2;
@@ -266,10 +191,7 @@ void itembox_open_fade_in(void) {
 }
 
 void itembox_update_and_draw(void) {
-    extern GameStateBoxDraw g_game_state;
-    extern StatWorkBoxDraw g_stat_work;
-
-    GameStateBoxDraw *g = &g_game_state;
+    GameStateItemBox *g = &g_game_state;
     g_stat_work.can_exit = 1;
     prim_reset_rdp_cache();
     statdraw_render_msg_box_frame();
@@ -282,9 +204,6 @@ void itembox_update_and_draw(void) {
 }
 
 void itembox_handle_header_input(void) {
-    extern GameStatePad g_game_state;
-    extern StatWorkHeader g_stat_work;
-
     if (g_game_state.pad_repeat & 0x4000) {
         g_stat_work.inv_cursor = 1;
         g_stat_work.state++;
@@ -310,12 +229,6 @@ void itembox_handle_header_input(void) {
         statmenu_upload_box_icon((slot), _id, _a + ((_id * 0x4B0) + 0xA64));                                 \
     }
 void itembox_handle_grid_and_list(void) {
-    extern u8 *g_arena_asset_work_buf;
-    extern GameStateItemBox g_game_state;
-    extern BoxWork g_stat_work;
-    extern void statcore_draw_item_name(s32, s32, s32, s32);
-    extern void statmenu_upload_box_icon(s32, s32, u8 *);
-
     BoxWork *work = &g_stat_work;
     GameStateItemBox *g = &g_game_state;
     s32 prev;
@@ -495,14 +408,9 @@ void itembox_handle_grid_and_list(void) {
     })
 #define ICON_ADDR(id) (ICON_BASE() + ((id) * 0x4B0 + 0xA64))
 void itembox_transfer_or_stack_item(void) {
-    extern void statmenu_upload_box_icon(s32, u32, u8 *);
-    extern u8 *g_arena_asset_work_buf;
-    extern GameStateBoxTransfer g_game_state;
-    extern StatWorkBoxTransfer g_stat_work;
-
-    StatWorkBoxTransfer *m = &g_stat_work;
-    GameStateBoxTransfer *g = &g_game_state;
-    ItemSlotEntry saved;
+    BoxWork *m = &g_stat_work;
+    GameStateItemBox *g = &g_game_state;
+    ItemSlot saved;
     u32 slot = m->inv_cursor;
     u32 bidx;
     u32 mode;
@@ -510,45 +418,45 @@ void itembox_transfer_or_stack_item(void) {
     s32 ret;
     u32 i;
 
-    saved.id = g->inv[slot].id;
-    saved.qty = g->inv[slot].qty;
+    saved.id = g->inv_slots[slot].id;
+    saved.qty = g->inv_slots[slot].qty;
     bidx = (m->box_top_idx + 2) & 0x3F;
-    saved.flag = g->inv[slot].flag;
+    saved.flag = g->inv_slots[slot].flag;
 
-    mode = (g->inv[slot].flag != 0) * 2;
-    if (g->box[bidx].flag != 0) {
+    mode = (g->inv_slots[slot].flag != 0) * 2;
+    if (g->box_slots[bidx].flag != 0) {
         mode += 1;
     }
 
-    bid = g->box[bidx].id;
-    bqty = g->box[bidx].qty;
+    bid = g->box_slots[bidx].id;
+    bqty = g->box_slots[bidx].qty;
     if ((u32)(bid - 0x14) < 0xCU) {
-        if (bid == g->inv[slot].id) {
-            if (g->inv[slot].qty == g_stat_item_attr_tbl[bid].max_qty) {
-                i = g->inv[slot].qty;
-                g->inv[slot].qty = bqty;
-                g->box[bidx].qty = i;
+        if (bid == g->inv_slots[slot].id) {
+            if (g->inv_slots[slot].qty == g_stat_item_attr_tbl[bid].max_qty) {
+                i = g->inv_slots[slot].qty;
+                g->inv_slots[slot].qty = bqty;
+                g->box_slots[bidx].qty = i;
                 return;
             }
-            i = g->inv[slot].qty + bqty;
+            i = g->inv_slots[slot].qty + bqty;
             if (g_stat_item_attr_tbl[bid].max_qty < i) {
-                g->inv[slot].qty = g_stat_item_attr_tbl[bid].max_qty;
-                g->box[bidx].qty = i - g_stat_item_attr_tbl[bid].max_qty;
+                g->inv_slots[slot].qty = g_stat_item_attr_tbl[bid].max_qty;
+                g->box_slots[bidx].qty = i - g_stat_item_attr_tbl[bid].max_qty;
                 return;
             }
             goto stack_add;
         }
-        if (g->inv[slot].id == 0) {
+        if (g->inv_slots[slot].id == 0) {
             i = 0;
             do {
-                if (bid == g->inv[i].id && (u32)(g_stat_item_attr_tbl[bid].max_qty - bqty) >= g->inv[i].qty) {
+                if (bid == g->inv_slots[i].id && (u32)(g_stat_item_attr_tbl[bid].max_qty - bqty) >= g->inv_slots[i].qty) {
                     slot = i;
 stack_add:
-                    g->inv[slot].qty += bqty;
-                    g->box[bidx].id = 0;
-                    g->box[bidx].qty = 0;
-                    g->box[bidx].flag = 0;
-                    statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
+                    g->inv_slots[slot].qty += bqty;
+                    g->box_slots[bidx].id = 0;
+                    g->box_slots[bidx].qty = 0;
+                    g->box_slots[bidx].flag = 0;
+                    statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
                     return;
                 }
                 i++;
@@ -566,19 +474,19 @@ stack_add:
             if ((u32)ret < slot) {
                 slot = ret;
             }
-            g->inv[slot].id = g->box[bidx].id;
-            g->inv[slot].qty = g->box[bidx].qty;
-            g->inv[slot].flag = g->box[bidx].flag;
-            g->box[bidx].id = saved.id;
-            g->box[bidx].qty = saved.qty;
-            g->box[bidx].flag = saved.flag;
-            statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
-            statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv[slot].id));
+            g->inv_slots[slot].id = g->box_slots[bidx].id;
+            g->inv_slots[slot].qty = g->box_slots[bidx].qty;
+            g->inv_slots[slot].flag = g->box_slots[bidx].flag;
+            g->box_slots[bidx].id = saved.id;
+            g->box_slots[bidx].qty = saved.qty;
+            g->box_slots[bidx].flag = saved.flag;
+            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id));
             statcore_compact_inventory();
             break;
         case ITEMBOX_SWAP_1X2:
             ret = statcore_find_or_count_empty(1);
-            if (ret == 1 && g->inv[slot].id == 0) {
+            if (ret == 1 && g->inv_slots[slot].id == 0) {
 case1_full:
                 msg_open_dialogue(0xAF0010, 0xE400, 8, 0);
                 m->sub_state = 5;
@@ -591,90 +499,87 @@ case1_full:
                 m->equip_slot_idx = 0x80;
                 m->equip_weapon_id = 0;
             }
-            g->inv[slot].id = 0;
+            g->inv_slots[slot].id = 0;
             statcore_compact_inventory();
             statcore_shift_inv_two_slots(1);
-            g->inv[0].id = g->inv[1].id = g->box[bidx].id;
-            g->inv[0].qty = g->inv[1].qty = g->box[bidx].qty;
-            g->inv[0].flag = 1;
-            g->inv[1].flag = 2;
-            g->box[bidx].id = saved.id;
-            g->box[bidx].qty = saved.qty;
-            g->box[bidx].flag = saved.flag;
-            statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
-            statmenu_upload_inv_icon(0, ICON_ADDR(g->inv[0].id));
-            statmenu_upload_inv_icon(1, ICON_ADDR(g->inv[0].id + 0x56));
+            g->inv_slots[0].id = g->inv_slots[1].id = g->box_slots[bidx].id;
+            g->inv_slots[0].qty = g->inv_slots[1].qty = g->box_slots[bidx].qty;
+            g->inv_slots[0].flag = 1;
+            g->inv_slots[1].flag = 2;
+            g->box_slots[bidx].id = saved.id;
+            g->box_slots[bidx].qty = saved.qty;
+            g->box_slots[bidx].flag = saved.flag;
+            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_inv_icon(0, ICON_ADDR(g->inv_slots[0].id));
+            statmenu_upload_inv_icon(1, ICON_ADDR(g->inv_slots[0].id + 0x56));
             break;
         case ITEMBOX_SWAP_2X1:
-            if (g->inv[slot].flag == 2) {
+            if (g->inv_slots[slot].flag == 2) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot - 1)) {
                     m->equip_slot_idx = 0x80;
                     m->equip_weapon_id = 0;
                 }
-                g->inv[slot].id = 0;
+                g->inv_slots[slot].id = 0;
                 statcore_compact_inventory();
-                g->inv[slot - 1].id = 0;
+                g->inv_slots[slot - 1].id = 0;
                 statcore_compact_inventory();
-            } else if (g->inv[slot].flag == 1) {
+            } else if (g->inv_slots[slot].flag == 1) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot + 1)) {
                     m->equip_slot_idx = 0x80;
                     m->equip_weapon_id = 0;
                 }
-                g->inv[slot].id = 0;
+                g->inv_slots[slot].id = 0;
                 statcore_compact_inventory();
-                g->inv[slot].id = 0;
+                g->inv_slots[slot].id = 0;
                 statcore_compact_inventory();
             }
             ret = statcore_find_or_count_empty(0);
-            g->inv[ret].id = g->box[bidx].id;
-            g->inv[ret].qty = g->box[bidx].qty;
-            g->inv[ret].flag = g->box[bidx].flag;
-            g->box[bidx].id = saved.id;
-            g->box[bidx].qty = saved.qty;
-            g->box[bidx].flag = 3;
-            statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
-            statmenu_upload_inv_icon((ret / 2) + ret, ICON_ADDR(g->inv[ret].id));
+            g->inv_slots[ret].id = g->box_slots[bidx].id;
+            g->inv_slots[ret].qty = g->box_slots[bidx].qty;
+            g->inv_slots[ret].flag = g->box_slots[bidx].flag;
+            g->box_slots[bidx].id = saved.id;
+            g->box_slots[bidx].qty = saved.qty;
+            g->box_slots[bidx].flag = 3;
+            statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+            statmenu_upload_inv_icon((ret / 2) + ret, ICON_ADDR(g->inv_slots[ret].id));
             break;
         case ITEMBOX_SWAP_2X2:
-            if (g->inv[slot].flag == 1) {
+            if (g->inv_slots[slot].flag == 1) {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot + 1)) {
                     m->equip_slot_idx = 0x80;
                     m->equip_weapon_id = 0;
                 }
-                g->inv[slot].id = g->inv[slot + 1].id = g->box[bidx].id;
-                g->inv[slot].qty = g->inv[slot + 1].qty = g->box[bidx].qty;
-                g->inv[slot].flag = 1;
-                g->inv[slot + 1].flag = 2;
-                g->box[bidx].id = saved.id;
-                g->box[bidx].qty = saved.qty;
-                g->box[bidx].flag = 3;
-                statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
-                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv[slot].id));
-                statmenu_upload_inv_icon(((slot + 1) >> 1) + slot + 1, ICON_ADDR(g->inv[slot].id + 0x56));
+                g->inv_slots[slot].id = g->inv_slots[slot + 1].id = g->box_slots[bidx].id;
+                g->inv_slots[slot].qty = g->inv_slots[slot + 1].qty = g->box_slots[bidx].qty;
+                g->inv_slots[slot].flag = 1;
+                g->inv_slots[slot + 1].flag = 2;
+                g->box_slots[bidx].id = saved.id;
+                g->box_slots[bidx].qty = saved.qty;
+                g->box_slots[bidx].flag = 3;
+                statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id));
+                statmenu_upload_inv_icon(((slot + 1) >> 1) + slot + 1, ICON_ADDR(g->inv_slots[slot].id + 0x56));
             } else {
                 if (m->equip_slot_idx == slot || m->equip_slot_idx == (slot - 1)) {
                     m->equip_slot_idx = 0x80;
                     m->equip_weapon_id = 0;
                 }
-                g->inv[slot].id = g->inv[slot - 1].id = g->box[bidx].id;
-                g->inv[slot].qty = g->inv[slot - 1].qty = g->box[bidx].qty;
-                g->inv[slot].flag = 2;
-                g->inv[slot - 1].flag = 1;
-                g->box[bidx].id = saved.id;
-                g->box[bidx].qty = saved.qty;
-                g->box[bidx].flag = 3;
-                statmenu_upload_box_icon(0x10, g->box[bidx].id, ICON_ADDR(g->box[bidx].id));
-                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv[slot].id + 0x56));
-                statmenu_upload_inv_icon(((slot - 1) >> 1) + slot - 1, ICON_ADDR(g->inv[slot].id));
+                g->inv_slots[slot].id = g->inv_slots[slot - 1].id = g->box_slots[bidx].id;
+                g->inv_slots[slot].qty = g->inv_slots[slot - 1].qty = g->box_slots[bidx].qty;
+                g->inv_slots[slot].flag = 2;
+                g->inv_slots[slot - 1].flag = 1;
+                g->box_slots[bidx].id = saved.id;
+                g->box_slots[bidx].qty = saved.qty;
+                g->box_slots[bidx].flag = 3;
+                statmenu_upload_box_icon(0x10, g->box_slots[bidx].id, ICON_ADDR(g->box_slots[bidx].id));
+                statmenu_upload_inv_icon((slot >> 1) + slot, ICON_ADDR(g->inv_slots[slot].id + 0x56));
+                statmenu_upload_inv_icon(((slot - 1) >> 1) + slot - 1, ICON_ADDR(g->inv_slots[slot].id));
             }
             break;
     }
 }
 
 void itembox_init_ui_primitives(void) {
-    extern u8 *g_arena_asset_work_buf;
-    extern StatWorkPanelPos g_stat_work;
-
     UiSpritePrim *p0;
     UiFt4Prim *p4;
     UiTilePrim *p5;

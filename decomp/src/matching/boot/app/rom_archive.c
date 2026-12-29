@@ -49,6 +49,12 @@ extern u16 *g_rom_bitstream_ptr;
 extern u32 g_rom_bitstream_buf;
 extern s32 g_rom_bitstream_bits_left;
 extern u8 *g_arena_room_scratch_buf;
+extern FileEntry *g_rom_archive_entries;
+extern u32 g_rom_archive_rom_base;
+extern GameState4954 g_game_state;
+extern u8 *g_rom_unpack_scratch_top;
+
+extern void romdma_read_sync_swapped_args(u32, void *, s32);
 
 extern s32 *rom_get_segment_entry(s32);
 extern u8 *arena_alloc_top_down(s32);
@@ -64,18 +70,10 @@ s32 rom_decompress_rle16(u16 *dst, u16 *src);
 s32 rom_decompress_rle32(s32 *dst, s32 *src);
 
 s32 rom_archive_get_entry_addr(s32 arg0) {
-    extern s32 g_rom_archive_entries;
-    extern s32 g_rom_archive_rom_base;
-
-    return g_rom_archive_rom_base + (*(s32 *)(((arg0 * 8) + g_rom_archive_entries)));
+    return g_rom_archive_rom_base + (*(s32 *)(((arg0 * 8) + (s32)g_rom_archive_entries)));
 }
 
 void rom_archive_init(void) {
-    extern void romdma_read_sync_swapped_args(s32, void *, s32);
-    extern u8 *g_rom_archive_entries;
-    extern s32 g_rom_archive_rom_base;
-    extern GameState4954 g_game_state;
-
     s32 buf[64];
     s32 *p = (s32 *)((u32)buf | (((u32)buf << 1) & 1U));
     s32 rom = *rom_get_segment_entry(0x43);
@@ -91,14 +89,12 @@ void rom_archive_init(void) {
     g_rom_archive_dir_buf = arena_alloc_top_down(sz);
     romdma_read_sync_swapped_args(g_rom_archive_rom_base, g_rom_archive_dir_buf, sz);
     g_rom_archive_load_state = 0;
-    g_rom_archive_entries = g_rom_archive_dir_buf + 0x28;
+    g_rom_archive_entries = (FileEntry *)(g_rom_archive_dir_buf + 0x28);
     g_rom_archive_name_ptr = g_rom_archive_dir_buf + 8;
     g_game_state.flags &= ~0x20;
 }
 
 void rom_voice_reset(void) {
-    extern GameState4a20 g_game_state;
-
     g_rom_voice_state = 0;
     g_game_state.flags &= ~0x20;
 }
@@ -108,8 +104,6 @@ void rom_voice_update(void) {
 }
 
 void rom_voice_play(s32 arg0, s32 arg1) {
-    extern GameState4a6c g_game_state;
-
     u16 val;
     if (g_rom_voice_table_ptr_alias == NULL) {
         return;
@@ -136,8 +130,6 @@ void rom_voice_dispatch_state(void) {
 }
 
 void rom_voice_state_idle(void) {
-    extern GameState4be4 g_game_state;
-
     g_rom_voice_state = 0;
     g_game_state.flags &= ~0x20;
 }
@@ -161,17 +153,11 @@ void rom_voice_state_wait_end(void) {
 }
 
 void rom_voice_state_finish(void) {
-    extern GameState4c6c g_game_state;
-
     g_rom_voice_state = 0;
     g_game_state.flags &= ~0x20;
 }
 
 s32 rom_archive_get_unpacked_size(s32 arg0) {
-    extern void romdma_read_sync_swapped_args(s32, void *, s32);
-    extern RomArchiveEntry *g_rom_archive_entries;
-    extern s32 g_rom_archive_rom_base;
-
     s32 buf[2];
     RomArchiveEntry *e = (RomArchiveEntry *)((u32)(arg0 * 8) + (u32)g_rom_archive_entries);
     s32 base = g_rom_archive_rom_base + e->off;
@@ -183,10 +169,6 @@ s32 rom_archive_get_unpacked_size(s32 arg0) {
 }
 
 s32 rom_archive_load_entry(s32 arg0, void *arg1, s32 arg2, s32 arg3) {
-    extern u32 g_rom_archive_rom_base;
-    extern FileEntry *g_rom_archive_entries;
-    extern void romdma_read_sync_swapped_args(u32, void *, s32);
-
     u8 ctx[0x58];
     u16 hdr[4];
     s32 size;
@@ -239,10 +221,6 @@ void rom_archive_load_entry_sync(s32 arg0, void *arg1, s32 arg2, s32 arg3) {
 }
 
 s32 rom_archive_read_raw_slice(s32 arg0, void *arg1, s32 arg2, s32 arg3) {
-    extern u32 g_rom_archive_rom_base;
-    extern FileEntry *g_rom_archive_entries;
-    extern void romdma_read_sync_swapped_args(u32, void *, s32);
-
     u32 base;
     s32 size;
 
@@ -344,10 +322,8 @@ s32 rom_decompress_rle32(s32 *dst, s32 *src) {
 }
 
 u32 rom_unpack_load_scratch(u16 arg0) {
-    extern u32 g_rom_unpack_scratch_top;
-
     u32 size = rom_archive_get_unpacked_size(arg0);
-    g_rom_unpack_scratch_top = (g_rom_unpack_scratch_top - size) & ~7U;
+    g_rom_unpack_scratch_top = (u8 *)(((u32)g_rom_unpack_scratch_top - size) & ~7U);
     if (rom_archive_load_entry(arg0, (void *)g_rom_unpack_scratch_top, 0, 0) == 0) {
         RE2_BREAK0();
     }
@@ -355,8 +331,6 @@ u32 rom_unpack_load_scratch(u16 arg0) {
 }
 
 u32 *rom_unpack_chunk_table(u16 arg0, u32 *arg1) {
-    extern u16 *g_rom_unpack_scratch_top;
-
     u32 *dst;
     u16 *src;
     s32 count;
@@ -365,7 +339,7 @@ u32 *rom_unpack_chunk_table(u16 arg0, u32 *arg1) {
     rom_unpack_load_scratch(arg0);
     dst = arg1;
     {
-        u16 *p = g_rom_unpack_scratch_top;
+        u16 *p = (u16 *)g_rom_unpack_scratch_top;
         u32 a = p[0] | (p[1] << 16);
         p += 2;
         *dst++ = a;
@@ -453,8 +427,6 @@ static inline void skip_bits(s32 n) {
 }
 
 u32 *rom_unpack_delta_bitstream(u16 arg0, u32 *arg1) {
-    extern u16 *g_rom_unpack_scratch_top;
-
     s32 count;
     u32 *dst;
     u32 *ptr;
@@ -462,7 +434,7 @@ u32 *rom_unpack_delta_bitstream(u16 arg0, u32 *arg1) {
     u32 acc;
 
     rom_unpack_load_scratch(arg0);
-    rom_bitstream_init(g_rom_unpack_scratch_top);
+    rom_bitstream_init((u16 *)g_rom_unpack_scratch_top);
     count = get_bits(8);
     dst = arg1;
     RE2_BOOST_PTR_52(dst);
@@ -586,15 +558,13 @@ u32 *rom_unpack_delta_bitstream(u16 arg0, u32 *arg1) {
 }
 
 u8 *rom_load_delta_stream(u16 arg0, u8 *arg1) {
-    extern u8 *g_rom_unpack_scratch_top;
-
     u8 *ret;
 
     if (arg0 == 0xFFFF) {
         return arg1;
     }
     g_rom_unpack_scratch_top = g_arena_room_scratch_buf + 0xAF800;
-    ret = rom_unpack_delta_bitstream(arg0, arg1);
+    ret = (u8 *)rom_unpack_delta_bitstream(arg0, (u32 *)arg1);
     if (ret > g_rom_unpack_scratch_top) {
         RE2_BREAK0();
     }
@@ -602,15 +572,13 @@ u8 *rom_load_delta_stream(u16 arg0, u8 *arg1) {
 }
 
 u8 *rom_load_chunk_table(u16 arg0, u8 *arg1) {
-    extern u8 *g_rom_unpack_scratch_top;
-
     u8 *ret;
 
     if (arg0 == 0xFFFF) {
         return arg1;
     }
     g_rom_unpack_scratch_top = g_arena_room_scratch_buf + 0xAF800;
-    ret = rom_unpack_chunk_table(arg0, arg1);
+    ret = (u8 *)rom_unpack_chunk_table(arg0, (u32 *)arg1);
     if (ret > g_rom_unpack_scratch_top) {
         RE2_BREAK0();
     }
@@ -618,8 +586,6 @@ u8 *rom_load_chunk_table(u16 arg0, u8 *arg1) {
 }
 
 u32 *rom_load_paired_bundle(u16 arg0, u32 *arg1) {
-    extern u32 *g_rom_unpack_scratch_top;
-
     u32 *ptrs1[6];
     u32 *ptrs0[6];
     u32 *dst;
@@ -633,11 +599,11 @@ u32 *rom_load_paired_bundle(u16 arg0, u32 *arg1) {
     if (arg0 == 0xFFFF) {
         return arg1;
     }
-    g_rom_unpack_scratch_top = (u32 *)(g_arena_room_scratch_buf + 0xAF800);
+    g_rom_unpack_scratch_top = g_arena_room_scratch_buf + 0xAF800;
     rom_unpack_load_scratch(arg0);
     dst = arg1;
     base = dst;
-    saved = g_rom_unpack_scratch_top;
+    saved = (u32 *)g_rom_unpack_scratch_top;
     dst++;
     src = saved;
     total = *src++;
@@ -651,7 +617,7 @@ u32 *rom_load_paired_bundle(u16 arg0, u32 *arg1) {
         if (--i == -1) {
             break;
         }
-        g_rom_unpack_scratch_top = saved;
+        g_rom_unpack_scratch_top = (u8 *)saved;
         pair = *src++;
         val = *src++;
         ptrs0[k] = dst;

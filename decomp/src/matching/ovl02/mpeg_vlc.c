@@ -53,6 +53,8 @@ extern VLCtab k_mpeg_vlc_dc_chrom_tab1[];
 
 extern s32 mpeg_get_bits1();
 extern s32 mpeg_get_bits();
+extern s32 mpeg_show_bits(s32);
+extern void mpeg_flush_buffer(s32);
 s32 mpeg_get_i_macroblock_type(void);
 s32 mpeg_get_p_macroblock_type(void);
 s32 mpeg_get_b_macroblock_type(void);
@@ -110,9 +112,6 @@ s32 mpeg_get_i_macroblock_type(void) {
 }
 
 s32 mpeg_get_p_macroblock_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 var_s0;
     s32 var_v0;
     void *temp_s0;
@@ -135,9 +134,6 @@ decode_pmb_vlc:
 }
 
 s32 mpeg_get_b_macroblock_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 var_s0;
     s32 var_v0;
     void *temp_s0;
@@ -167,9 +163,6 @@ s32 mpeg_get_d_macroblock_type(void) {
 }
 
 s32 mpeg_get_i_spatial_mb_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 idx;
     s32 ret;
     idx = mpeg_show_bits(4);
@@ -184,9 +177,6 @@ s32 mpeg_get_i_spatial_mb_type(void) {
 }
 
 s32 mpeg_get_p_spatial_mb_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 var_s0;
     s32 var_v0;
     void *temp_s0;
@@ -208,9 +198,6 @@ s32 mpeg_get_p_spatial_mb_type(void) {
 }
 
 s32 mpeg_get_b_spatial_mb_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 v;
     Pair *p;
 
@@ -230,9 +217,6 @@ s32 mpeg_get_b_spatial_mb_type(void) {
 }
 
 s32 mpeg_get_snr_mb_type(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 v;
     if ((v = mpeg_show_bits(3)) == 0) {
         g_mpeg_fault_flag = 1;
@@ -243,9 +227,6 @@ s32 mpeg_get_snr_mb_type(void) {
 }
 
 s32 mpeg_get_motion_code(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 v;
     s32 tbl;
     Pair *p;
@@ -296,9 +277,6 @@ s32 mpeg_get_dmvector(void) {
 }
 
 s8 mpeg_get_coded_block_pattern(void) {
-    extern s32 mpeg_show_bits();
-    extern s32 mpeg_flush_buffer();
-
     s32 v = mpeg_show_bits(9);
     Pair2 *tbl;
     Pair2 *p;
@@ -323,9 +301,6 @@ err:
 }
 
 s32 mpeg_get_mb_addr_increment(void) {
-    extern s32 mpeg_show_bits(s32);
-    extern void mpeg_flush_buffer(s32);
-
     s32 code;
     s32 val;
 
@@ -359,9 +334,6 @@ s32 mpeg_get_mb_addr_increment(void) {
 }
 
 s32 mpeg_get_luma_dc_diff(void) {
-    extern s32 mpeg_show_bits();
-    extern void mpeg_flush_buffer();
-
     s32 code, size, dct_diff;
 
     code = mpeg_show_bits(5);
@@ -386,9 +358,6 @@ s32 mpeg_get_luma_dc_diff(void) {
 }
 
 s32 mpeg_get_chroma_dc_diff(void) {
-    extern s32 mpeg_show_bits();
-    extern void mpeg_flush_buffer();
-
     s32 code, size, dct_diff;
 
     code = mpeg_show_bits(5);

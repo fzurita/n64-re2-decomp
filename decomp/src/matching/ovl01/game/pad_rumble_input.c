@@ -138,6 +138,12 @@ extern u8 g_pad_key_repeat_timer;
 extern u8 g_n64_sched_rumble_duty[2];
 extern GameLoopDemoCtrl g_gameloop_ctrl;
 extern s32 g_pad_rumble_active_flag;
+extern u8 g_game_state[];
+extern u8 g_screen_fade_ctrl[];
+extern RumbleResetSlot g_pad_rumble_small_queue[];
+extern RumbleResetSlot g_pad_rumble_large_queue[];
+extern void *g_pad_rumble_small_cur_slot;
+extern void *g_pad_rumble_large_cur_slot;
 
 extern void pad_ring_poll_all(s32);
 extern PadHandle *pad_ring_get_port(s32, u32);
@@ -225,8 +231,6 @@ static __inline__ s8 get_stick_y(PadHandle *p) {
 }
 
 void pad_ctrl_poll_ring_samples(void) {
-    extern GameStatePadPoll g_game_state;
-
     u16 bits = 0;
     PadHandle *pad;
     s32 stick_bits;
@@ -266,20 +270,20 @@ void pad_ctrl_poll_ring_samples(void) {
         }
         g_msg_choice_input_active = 0;
     } else {
-        g_game_state.p1_stick_x = get_stick_x(pad);
-        g_game_state.p1_stick_y = get_stick_y(pad);
+        ((GameStatePadPoll *)g_game_state)->p1_stick_x = get_stick_x(pad);
+        ((GameStatePadPoll *)g_game_state)->p1_stick_y = get_stick_y(pad);
         if (k_pad_dpad_emulate_enabled != 0) {
             if (btn_held(pad, 0x200) != 0) {
-                g_game_state.p1_stick_x = (g_game_state.control_mode < 2U) ? -80 : -40;
+                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? -80 : -40;
             }
             if (btn_held(pad, 0x100) != 0) {
-                g_game_state.p1_stick_x = (g_game_state.control_mode < 2U) ? 80 : 40;
+                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? 80 : 40;
             }
             if (btn_held(pad, 0x800) != 0) {
-                g_game_state.p1_stick_y = 40;
+                ((GameStatePadPoll *)g_game_state)->p1_stick_y = 40;
             }
             if (btn_held(pad, 0x400) != 0) {
-                g_game_state.p1_stick_y = -40;
+                ((GameStatePadPoll *)g_game_state)->p1_stick_y = -40;
             }
         }
     }
@@ -331,8 +335,8 @@ void pad_ctrl_poll_ring_samples(void) {
         bits |= 0x40;
     }
 
-    g_game_state.p1_btn_lo = ~bits;
-    g_game_state.p1_btn_hi = ~(bits >> 8);
+    ((GameStatePadPoll *)g_game_state)->p1_btn_lo = ~bits;
+    ((GameStatePadPoll *)g_game_state)->p1_btn_hi = ~(bits >> 8);
 
     pad = pad_ring_get_port(g_pad_ring_mgr, 1);
     if (pad != NULL) {
@@ -370,167 +374,146 @@ void pad_ctrl_poll_ring_samples(void) {
         if (btn_held(pad, 0x10) != 0) {
             bits |= 8;
         }
-        g_game_state.p2_btn_lo = ~bits;
-        g_game_state.p2_btn_hi = ~(bits >> 8);
-        g_game_state.p2_stick_x = get_stick_x(pad);
-        g_game_state.p2_stick_y = get_stick_y(pad);
+        ((GameStatePadPoll *)g_game_state)->p2_btn_lo = ~bits;
+        ((GameStatePadPoll *)g_game_state)->p2_btn_hi = ~(bits >> 8);
+        ((GameStatePadPoll *)g_game_state)->p2_stick_x = get_stick_x(pad);
+        ((GameStatePadPoll *)g_game_state)->p2_stick_y = get_stick_y(pad);
     }
 }
 
 void pad_ctrl_update_state(void) {
-    extern GameStatePadUpdate g_game_state;
-    extern ScreenFadePadCtrl g_screen_fade_ctrl;
-    extern s32 g_pad_rumble_small_queue;
-    extern s32 g_pad_rumble_large_queue;
-
     u8 i;
     u32 raw;
     u32 trg;
 
-    if (!(g_game_state.sys_flags & 0x2000) && !(g_game_state.game_flags & 0x8000)) {
-        g_n64_sched_rumble_duty[0] = pad_rumble_step_queue(&g_pad_rumble_small_queue);
-        g_n64_sched_rumble_duty[1] = pad_rumble_step_queue(&g_pad_rumble_large_queue);
+    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & 0x2000) && !(((GameStatePadUpdate *)g_game_state)->game_flags & 0x8000)) {
+        g_n64_sched_rumble_duty[0] = pad_rumble_step_queue((RumbleStepSlot *)g_pad_rumble_small_queue);
+        g_n64_sched_rumble_duty[1] = pad_rumble_step_queue((RumbleStepSlot *)g_pad_rumble_large_queue);
     } else {
         g_n64_sched_rumble_duty[1] = 0;
         g_n64_sched_rumble_duty[0] = 0;
     }
 
-    g_game_state.raw_trig.l = g_game_state.raw_held.l;
+    ((GameStatePadUpdate *)g_game_state)->raw_trig.l = ((GameStatePadUpdate *)g_game_state)->raw_held.l;
     pad_ctrl_poll_ring_samples();
 
-    if (!(g_game_state.sys_flags & 0x2000)) {
-        g_game_state.raw_held.l = ~((g_game_state.p2_btn_hi << 24) + (g_game_state.p2_btn_lo << 16) + (g_game_state.p1_btn_hi << 8) | g_game_state.p1_btn_lo);
+    if (!(((GameStatePadUpdate *)g_game_state)->sys_flags & 0x2000)) {
+        ((GameStatePadUpdate *)g_game_state)->raw_held.l = ~((((GameStatePadUpdate *)g_game_state)->p2_btn_hi << 24) + (((GameStatePadUpdate *)g_game_state)->p2_btn_lo << 16) + (((GameStatePadUpdate *)g_game_state)->p1_btn_hi << 8) | ((GameStatePadUpdate *)g_game_state)->p1_btn_lo);
     } else {
-        raw = ~((g_game_state.p2_btn_hi << 24) + (g_game_state.p2_btn_lo << 16) + (g_game_state.p1_btn_hi << 8) | g_game_state.p1_btn_lo);
-        g_game_state.raw_held.l = raw;
-        if ((((g_game_state.raw_trig.l ^ raw) & raw) & 0x20) || g_game_state.demo_frame_idx >= g_gameloop_ctrl.demo_len) {
-            if (g_game_state.sys_flags & 0x40000000) {
-                if (g_game_state.demo_frame_idx < g_gameloop_ctrl.demo_len) {
-                    g_screen_fade_ctrl.demo_skip_flag = 1;
+        raw = ~((((GameStatePadUpdate *)g_game_state)->p2_btn_hi << 24) + (((GameStatePadUpdate *)g_game_state)->p2_btn_lo << 16) + (((GameStatePadUpdate *)g_game_state)->p1_btn_hi << 8) | ((GameStatePadUpdate *)g_game_state)->p1_btn_lo);
+        ((GameStatePadUpdate *)g_game_state)->raw_held.l = raw;
+        if ((((((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ raw) & raw) & 0x20) || ((GameStatePadUpdate *)g_game_state)->demo_frame_idx >= g_gameloop_ctrl.demo_len) {
+            if (((GameStatePadUpdate *)g_game_state)->sys_flags & 0x40000000) {
+                if (((GameStatePadUpdate *)g_game_state)->demo_frame_idx < g_gameloop_ctrl.demo_len) {
+                    ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->demo_skip_flag = 1;
                 }
-                g_game_state.raw_held.l = 0;
-                g_game_state.demo_frame_idx = g_gameloop_ctrl.demo_len + 1;
+                ((GameStatePadUpdate *)g_game_state)->raw_held.l = 0;
+                ((GameStatePadUpdate *)g_game_state)->demo_frame_idx = g_gameloop_ctrl.demo_len + 1;
             } else {
-                g_game_state.sys_flags |= 0x1000;
+                ((GameStatePadUpdate *)g_game_state)->sys_flags |= 0x1000;
             }
             g_msg_work.demo_flag0 = 0;
             g_msg_work.demo_flag1 = 0;
             g_msg_work.demo_flag2 = 0;
             g_msg_work.demo_flag3 = 0;
-        } else if (g_game_state.sys_flags & 0x40000000) {
-            g_game_state.p1_stick_x = 0;
-            g_game_state.p1_stick_y = 0;
-            g_game_state.raw_held.l = g_gameloop_ctrl.demo_inputs[g_game_state.demo_frame_idx++];
+        } else if (((GameStatePadUpdate *)g_game_state)->sys_flags & 0x40000000) {
+            ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
+            ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
+            ((GameStatePadUpdate *)g_game_state)->raw_held.l = g_gameloop_ctrl.demo_inputs[((GameStatePadUpdate *)g_game_state)->demo_frame_idx++];
         }
     }
 
-    g_game_state.mapped_prev = g_game_state.mapped_held;
-    g_game_state.mapped_held = 0;
+    ((GameStatePadUpdate *)g_game_state)->mapped_prev = ((GameStatePadUpdate *)g_game_state)->mapped_held;
+    ((GameStatePadUpdate *)g_game_state)->mapped_held = 0;
     i = 16;
     do {
         i--;
-        if (g_game_state.raw_held.l & k_pad_btn_remap_table[i]) {
-            g_game_state.mapped_held |= (1 << i);
+        if (((GameStatePadUpdate *)g_game_state)->raw_held.l & k_pad_btn_remap_table[i]) {
+            ((GameStatePadUpdate *)g_game_state)->mapped_held |= (1 << i);
         }
     } while (i != 0);
 
-    if (g_game_state.status_flags & 0x01000000) {
-        g_pad_input_lock_mask_prev = g_game_state.status_flags;
-        g_game_state.p1_stick_x = 0;
-        g_game_state.p1_stick_y = 0;
-        g_game_state.mapped_held &= 0x3C00;
+    if (((GameStatePadUpdate *)g_game_state)->status_flags & 0x01000000) {
+        g_pad_input_lock_mask_prev = ((GameStatePadUpdate *)g_game_state)->status_flags;
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
+        ((GameStatePadUpdate *)g_game_state)->mapped_held &= 0x3C00;
     } else if (g_pad_input_lock_mask_prev & 0x01000000) {
         g_pad_input_lock_mask_prev = 0;
-        g_game_state.p1_stick_x = 0;
-        g_game_state.p1_stick_y = 0;
-        g_game_state.mapped_prev = g_game_state.mapped_held;
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
+        ((GameStatePadUpdate *)g_game_state)->mapped_prev = ((GameStatePadUpdate *)g_game_state)->mapped_held;
     }
 
-    g_game_state.raw_trig.l = (g_game_state.raw_trig.l ^ g_game_state.raw_held.l) & g_game_state.raw_held.l;
-    g_game_state.mapped_trig = (g_game_state.mapped_prev ^ g_game_state.mapped_held) & g_game_state.mapped_held;
-    g_game_state.p1_raw_held = g_game_state.raw_held.w.l;
-    g_game_state.p2_raw_held = g_game_state.raw_held.l >> 16;
-    g_game_state.p2_raw_trig = g_game_state.raw_trig.l >> 16;
-    g_game_state.p1_raw_trig = g_game_state.raw_trig.w.l;
+    ((GameStatePadUpdate *)g_game_state)->raw_trig.l = (((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ ((GameStatePadUpdate *)g_game_state)->raw_held.l) & ((GameStatePadUpdate *)g_game_state)->raw_held.l;
+    ((GameStatePadUpdate *)g_game_state)->mapped_trig = (((GameStatePadUpdate *)g_game_state)->mapped_prev ^ ((GameStatePadUpdate *)g_game_state)->mapped_held) & ((GameStatePadUpdate *)g_game_state)->mapped_held;
+    ((GameStatePadUpdate *)g_game_state)->p1_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.w.l;
+    ((GameStatePadUpdate *)g_game_state)->p2_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.l >> 16;
+    ((GameStatePadUpdate *)g_game_state)->p2_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.l >> 16;
+    ((GameStatePadUpdate *)g_game_state)->p1_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
 
-    if (g_game_state.raw_trig.l & g_screen_fade_ctrl.repeat_mask) {
-        g_pad_key_repeat_timer = g_screen_fade_ctrl.repeat_delay;
+    if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
+        g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_delay;
     } else {
         if (g_pad_key_repeat_timer != 0) {
-            if (g_game_state.raw_held.l & g_screen_fade_ctrl.repeat_mask) {
+            if (((GameStatePadUpdate *)g_game_state)->raw_held.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
                 g_pad_key_repeat_timer--;
             }
-            g_game_state.sys_flags &= 0x7FFFFFFF;
+            ((GameStatePadUpdate *)g_game_state)->sys_flags &= 0x7FFFFFFF;
             return;
         }
-        g_pad_key_repeat_timer = g_screen_fade_ctrl.repeat_rate;
+        g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_rate;
     }
-    g_game_state.sys_flags |= 0x80000000;
+    ((GameStatePadUpdate *)g_game_state)->sys_flags |= 0x80000000;
 }
 
 void pad_ctrl_set_repeat_config(s32 arg0, s16 arg1) {
-    extern ScreenFadeRepeatCfg g_screen_fade_ctrl;
-
-    ScreenFadeRepeatCfg *p = &g_screen_fade_ctrl;
+    ScreenFadeRepeatCfg *p = (ScreenFadeRepeatCfg *)g_screen_fade_ctrl;
     p->repeat_mask = arg0;
     p->repeat_cfg = arg1;
 }
 
 void pad_rumble_add_small(s32 arg0, s32 arg1) {
-    extern RumbleSmallSlot *g_pad_rumble_small_cur_slot;
-    extern s32 g_pad_rumble_small_queue;
-
     RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active(&g_pad_rumble_small_queue) < 0x20U) && (arg0 != 0)) {
-        g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_small_queue);
-        g_pad_rumble_small_cur_slot->active = 1;
-        p = g_pad_rumble_small_cur_slot;
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < 0x20U) && (arg0 != 0)) {
+        g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue);
+        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->active = 1;
+        p = (RumbleSmallSlot *)g_pad_rumble_small_cur_slot;
         p->duty = (arg0 != 0);
         p->duration = arg0;
-        g_pad_rumble_small_cur_slot->delay = arg1;
-        g_pad_rumble_small_cur_slot->ramp_step = 0;
+        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->delay = arg1;
+        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_large(s32 arg0, s32 arg1, s32 arg2) {
-    extern RumbleLargeSlot *g_pad_rumble_large_cur_slot;
-    extern s32 g_pad_rumble_large_queue;
-
     RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U) && (arg0 != 0)) {
-        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
-        g_pad_rumble_large_cur_slot->active = 1;
-        p = g_pad_rumble_large_cur_slot;
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U) && (arg0 != 0)) {
+        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
+        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->active = 1;
+        p = (RumbleLargeSlot *)g_pad_rumble_large_cur_slot;
         p->duty = arg1;
         p->duration = arg0;
-        g_pad_rumble_large_cur_slot->delay = arg2;
-        g_pad_rumble_large_cur_slot->ramp_step = 0;
+        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->delay = arg2;
+        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_ramp(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern RumbleRampSlot *g_pad_rumble_large_cur_slot;
-    extern s32 g_pad_rumble_large_queue;
-
     g_pad_rumble_active_flag = 1;
-    if (pad_rumble_count_active(&g_pad_rumble_large_queue) < 0x20U && arg0 != 0) {
-        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot(&g_pad_rumble_large_queue);
-        g_pad_rumble_large_cur_slot->active = 1;
-        g_pad_rumble_large_cur_slot->duration = arg0;
-        g_pad_rumble_large_cur_slot->delay = arg3;
-        g_pad_rumble_large_cur_slot->ramp_accum = arg1 << 7;
-        g_pad_rumble_large_cur_slot->ramp_step = ((arg2 - arg1) << 7) / arg0;
+    if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U && arg0 != 0) {
+        g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->active = 1;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->duration = arg0;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->delay = arg3;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = arg1 << 7;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((arg2 - arg1) << 7) / arg0;
     }
 }
 
 void pad_rumble_reset_all(void) {
-    extern RumbleResetSlot *g_pad_rumble_small_cur_slot;
-    extern RumbleResetSlot *g_pad_rumble_large_cur_slot;
-    extern RumbleResetSlot g_pad_rumble_small_queue[];
-    extern RumbleResetSlot g_pad_rumble_large_queue[];
-
     RumbleResetSlot *var_a0;
     RumbleResetSlot *var_v1;
     u32 var_a1;

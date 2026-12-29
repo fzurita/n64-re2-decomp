@@ -2,13 +2,14 @@
 #include "types.h"
 #include "musyx_types.h"
 
+typedef void (*SalVoidCb)(void);
 typedef void SalStartTaskFn(void *);
-typedef void SalFrameCbFn(void (*)(void));
+typedef void SalFrameCbFn(SalVoidCb);
 typedef void *SalMallocFn(u32, u32);
 typedef void SalFreeFn(void *);
 typedef void SalVoidCbFn(void);
 typedef s32 SalDmaCbFn(s32, u16, void *);
-typedef s32 SalRegisterMixerFn(void (*)(void));
+typedef s32 SalRegisterMixerFn(SalVoidCb);
 
 #undef SAL_START_TASK
 #undef SAL_FRAME_CB

@@ -27,6 +27,7 @@ typedef struct { JpegErrorMgr *err; u8 pad[0x170]; JpegMarkerReader *marker; } J
 extern s32 jmemnobs_memset();
 extern s32 jmemmgr_init_memory_mgr();
 extern s32 jcomapi_destroy();
+extern void jcomapi_abort();
 GLOBAL void
 jpeg_create_decompress (j_decompress_ptr cinfo);
 GLOBAL void
@@ -331,8 +332,6 @@ u32 jdapi_read_raw_data(void *arg0, s32 arg1, u32 arg2) {
 }
 
 s32 jdapi_finish_decompress(void *arg0) {
-    extern void jcomapi_abort(void *);
-
     s32 state;
 
     state = *(s32 *)((s8 *)arg0 + 0x10);
@@ -366,7 +365,5 @@ s32 jdapi_finish_decompress(void *arg0) {
 }
 
 void jdapi_abort_decompress(void) {
-    extern s32 jcomapi_abort();
-
     jcomapi_abort();
 }

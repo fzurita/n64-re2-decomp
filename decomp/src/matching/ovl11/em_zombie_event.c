@@ -276,6 +276,7 @@ typedef struct {
     ZombieBiteActor *actor_list[32];
 } ZombieBiteGameState;
 
+extern u8 g_game_state[];
 extern Chunk8 k_zombie_feast_anim_tbl;
 extern s32 k_zombie_pl_bite_state_tbl;
 extern u8 g_zombie_bite_neck_slots[4];
@@ -284,6 +285,13 @@ extern u8 g_zombie_bite_neck_timer;
 extern void actor_apply_local_vel_xz(ZombieGrabWork *, s32);
 extern void actor_sync_grapple_origin(ZombieGrabWork *, s32, s32, s32);
 extern void actor_extract_anim_root_delta(ZombieGrabWork *, s32, s32, s32);
+extern void actor_turn_toward_xz(void *, s32, s32, s32);
+extern void actor_apply_grapple_offset(void *, s32, s32, s32);
+extern void actor_pin_foot_ik_anchor(void *, s32, s32);
+extern void actor_set_defeated_flag(void *);
+extern void esp_spawn_basic(u32, s32, void *, void *);
+extern void sndmgr_queue_actor_sfx(s32, void *);
+extern u32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern u32 actor_rand_u8(void);
 extern void shadow_set_slot_color(ZombieShadowSlot *, u32);
 extern s32 zombie_spawn_water_splash();
@@ -291,13 +299,7 @@ extern s32 actor_is_target_in_front(void *, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 
 void zombie_event_grab_npc(ZombieGrabWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_turn_toward_xz(ZombieGrabWork *, s32, s32, s32);
-    extern void actor_apply_grapple_offset(ZombieGrabWork *, s32, s32, s32);
-    extern void sndmgr_queue_actor_sfx(s32, ZombieGrabWork *);
-    extern u32 skelanim_step_euler_keyframe(ZombieGrabWork *, s32, s32, s32);
-    extern ZombieGrabGameState g_game_state;
-
-    ZombieGrabWork *s1 = g_game_state.actor_list[arg0->target_idx];
+    ZombieGrabWork *s1 = ((ZombieGrabGameState *)g_game_state)->actor_list[arg0->target_idx];
 
     switch (*((u8 *)arg0 + 6)) {
     case ZOMBIE_GRAB_INIT:
@@ -340,14 +342,8 @@ void zombie_event_grab_npc(ZombieGrabWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void zombie_event_feast(ZombieFeastWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_turn_toward_xz(ZombieFeastWork *, s32, s32, s32);
-    extern void actor_pin_foot_ik_anchor(ZombieFeastWork *, s32, s32);
-    extern void esp_spawn_basic(s32, s32, u8 *, SVec *);
-    extern u32 skelanim_step_euler_keyframe(ZombieFeastWork *, s32, s32, s32);
-    extern ZombieFeastGameState g_game_state;
-
     Chunk8 tbl = k_zombie_feast_anim_tbl;
-    ZombieFeastWork *s1 = g_game_state.actor_list[arg0->target_idx];
+    ZombieFeastWork *s1 = ((ZombieFeastGameState *)g_game_state)->actor_list[arg0->target_idx];
 
     switch (*((u8 *)arg0 + 6)) {
     case ZOMBIE_FEAST_INIT:
@@ -383,13 +379,6 @@ void zombie_event_feast(ZombieFeastWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void zombie_event_die(ZombieDieWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_pin_foot_ik_anchor(ZombieDieWork *, s32, s32);
-    extern void actor_set_defeated_flag(ZombieDieWork *);
-    extern void esp_spawn_basic(u32, s16, void *, SVECTOR *);
-    extern void sndmgr_queue_actor_sfx(s32, ZombieDieWork *);
-    extern s32 skelanim_step_euler_keyframe(ZombieDieWork *, s32, s32, s32);
-    extern ZombieDieGameState g_game_state;
-
     u8 tbl[2] = { 1, 2 };
     SVECTOR sp18;
     ZombieDiePart *p;
@@ -418,7 +407,7 @@ void zombie_event_die(ZombieDieWork *arg0, s32 arg1, s32 arg2) {
         base = arg0->parts;
         flags = base[8].flags;
         p = &base[8];
-        if (g_game_state.gore_flags & 8) {
+        if (((ZombieDieGameState *)g_game_state)->gore_flags & 8) {
             flags |= 0x4A;
         }
         base[8].flags = flags;
@@ -452,10 +441,6 @@ void zombie_event_die(ZombieDieWork *arg0, s32 arg1, s32 arg2) {
 }
 
 void zombie_dead_corpse(ZombieCorpseWork *arg0, s32 arg1, s32 arg2) {
-    extern void actor_set_defeated_flag(ZombieCorpseWork *);
-    extern u32 skelanim_step_euler_keyframe(ZombieCorpseWork *, s32, s32, s32);
-    extern ZombieCorpseGameState g_game_state;
-
     ZombieShadowSlot *s1 = arg0->shadow_slot;
 
     switch (arg0->routine_sub) {
@@ -468,7 +453,7 @@ void zombie_dead_corpse(ZombieCorpseWork *arg0, s32 arg1, s32 arg2) {
         arg0->hp = -1;
         arg0->routine_sub = 1;
         arg0->flags |= 2;
-        shadow_set_slot_color(s1, g_game_state.shadow_color);
+        shadow_set_slot_color(s1, ((ZombieCorpseGameState *)g_game_state)->shadow_color);
         arg0->shadow_timer = 0x78;
         arg0->twitch_count = 40;
         arg0->float_phase = 0;
@@ -599,12 +584,6 @@ void zombie_pl_bite_dispatch(void *arg0) {
 }
 
 void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
-    extern void actor_turn_toward_xz(void *, s32, s32, s32);
-    extern void actor_apply_grapple_offset(void *, s32, s32, s32);
-    extern void esp_spawn_basic(s32, s16, void *, void *);
-    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-    extern ZombieBiteGameState g_game_state;
-
     ZombieBiteSVec sv;
     u8 anim[2] = { 0, 3 };
     s16 tbl[2][3] = { { 0, 200, 100 }, { -100, 100, -200 } };
@@ -651,7 +630,7 @@ void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
             {
                 s32 a = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
                 s32 b = ((arg0->state.bytes.sub_state & 1) << 11) - 0x100;
-                esp_spawn_basic(0x17D0, a + b, p + 0xBF8, &sv);
+                esp_spawn_basic(0x17D0, (s16)(a + b), p + 0xBF8, &sv);
             }
             arg0->blood_pending = 0;
         }
@@ -671,7 +650,7 @@ void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
             {
                 s32 a = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
                 s32 b = ((arg0->state.bytes.sub_state & 1) << 11) - 0x100;
-                esp_spawn_basic(0x17D0, a + b, p + 0xBF8, &sv);
+                esp_spawn_basic(0x17D0, (s16)(a + b), p + 0xBF8, &sv);
             }
         }
         /* fallthrough */
@@ -686,7 +665,7 @@ void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
             bits <<= 2;
             while (bits != 0) {
                 if ((bits & 0x8000) && !((arg0->hit_visited.s >> i) & 1)) {
-                    ZombieBiteActor *e = g_game_state.actor_list[i];
+                    ZombieBiteActor *e = ((ZombieBiteGameState *)g_game_state)->actor_list[i];
                     if ((e->actor_type & 0x10) && e->hp >= 0) {
                         u16 f = e->status_flags;
                         if (!(f & 1) && e->invuln_flag == 0 && !(e->ai_flags & 8) && !(f & 0x2000)) {
@@ -703,7 +682,7 @@ void zombie_pl_bite_neck(ZombieBiteActor *arg0, s32 arg1, s32 arg2) {
         break;
     case ZOMBIE_BITE_RELEASE:
         arg0->state.word = 0x01000000;
-        g_game_state.grapple_state &= 0x7F;
+        ((ZombieBiteGameState *)g_game_state)->grapple_state &= 0x7F;
         arg0->grapple_flags &= 0xED;
         arg0->flags &= ~0x1004;
         p250->flags &= ~0x1004;

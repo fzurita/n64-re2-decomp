@@ -26,16 +26,12 @@ typedef struct {
     u16 flags;
     u8 pad4[0x10E];
 } FmvMovieDesc;
-typedef struct {
-    u8 pad_0[0x2];
-    u16 flags;
-    u8 pad_end[0x10E];
-} FmvFinishMovieDesc;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-} FmvFinishGameState;
 
+extern FmvGameState g_game_state;
+extern FmvMovieDesc k_fmvplay_movie_table[];
+extern volatile s32 g_fmvplay_movie_idx;
+extern volatile s32 g_fmv_ovl_skip_flag;
+extern volatile u32 g_fmvplay_rsp_job_kind;
 extern s32 g_pad_rumble_stop_req;
 extern s32 k_fmvplay_movie_count;
 extern s32 g_common_flags;
@@ -68,11 +64,6 @@ extern s32 mpeg_check_skip_button(void);
 extern void osSendMesg(void *, s32, s32);
 
 void fmvplay_start_movie(s32 arg0) {
-    extern FmvGameState g_game_state;
-    extern volatile s32 g_fmvplay_movie_idx;
-    extern FmvMovieDesc k_fmvplay_movie_table[];
-    extern s32 g_fmv_ovl_skip_flag;
-
     s32 mask;
     s32 flag;
     s32 da = arg0, db = mask;
@@ -96,10 +87,6 @@ void fmvplay_start_movie(s32 arg0) {
 }
 
 void fmvplay_finish_movie(void) {
-    extern FmvFinishGameState g_game_state;
-    extern s32 g_fmvplay_movie_idx;
-    extern FmvFinishMovieDesc k_fmvplay_movie_table[];
-
     if (k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & 1) {
         fade_set_bg_clear_mode(0, 0);
     }
@@ -118,8 +105,6 @@ void fmvplay_finish_movie(void) {
 }
 
 void fmvplay_init_display_state(void) {
-    extern volatile s32 g_fmvplay_rsp_job_kind;
-
     osCreateMesgQueue(&g_fmvplay_rsp_done_mq, &g_fmvplay_rsp_done_msg_buf, 1);
     g_fmvplay_vblank_state = g_fmvplay_vblank_next_state = 0;
     g_fmvplay_rsp_job_kind = 0;
@@ -128,9 +113,6 @@ void fmvplay_init_display_state(void) {
 }
 
 void fmvplay_step_vblank_pipeline(void) {
-    extern volatile s32 g_fmvplay_rsp_job_kind;
-    extern volatile s32 g_fmv_ovl_skip_flag;
-
     s32 state;
 
     g_fmvplay_vblank_state = g_fmvplay_vblank_next_state;
@@ -185,8 +167,6 @@ void fmvplay_step_vblank_pipeline(void) {
 }
 
 void fmvplay_rsp_done_callback(void) {
-    extern volatile u32 g_fmvplay_rsp_job_kind;
-
     switch (g_fmvplay_rsp_job_kind) {
     case FMV_RSP_JOB_YUV2RGB_SYNC:
         osSendMesg(&g_fmvplay_rsp_done_mq, 0, 0);
