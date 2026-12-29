@@ -81,7 +81,7 @@ process_data_context_main (j_decompress_ptr cinfo,
 GLOBAL void make_funny_pointers (j_decompress_ptr cinfo);
 GLOBAL void process_data_simple_main (j_decompress_ptr cinfo, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail);
 GLOBAL void set_bottom_pointers (j_decompress_ptr cinfo);
-void jdmainct_process_data_context(JpegDecompCtxView *arg0, s32 arg1, u32 *arg2, u32 arg3);
+void jdmainct_process_data_context(JpegDecompCtxView *cinfo, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail);
 
 #define JPEG_INTERNALS
 #define CTX_PREPARE_FOR_IMCU	0	/* need to prepare for MCU row */
@@ -167,22 +167,22 @@ process_data_crank_post (j_decompress_ptr cinfo,
 
 
 #endif /* QUANT_2PASS_SUPPORTED */
-void jdmainct_set_wraparound_pointers(JpegDecompWrapView *arg0) {
-    JpegMainWrapView *temp_s0 = arg0->main_ctrl;
-    s32 temp_v1 = arg0->min_dct_scaled_size;
-    JpegCompWrapInfo *p = arg0->comp_info;
+void jdmainct_set_wraparound_pointers(JpegDecompWrapView *cinfo) {
+    JpegMainWrapView *main_ctrl = cinfo->main_ctrl;
+    s32 min_dct_size = cinfo->min_dct_scaled_size;
+    JpegCompWrapInfo *p = cinfo->comp_info;
     s32 i;
 
-    for (i = 0; i < arg0->num_components; i++, p++) {
-        s32 temp_lo = (p->v_samp_factor * p->dct_scaled_size) / arg0->min_dct_scaled_size;
-        s32 *t2 = temp_s0->xbuffer_0[i];
-        s32 *t0 = temp_s0->xbuffer_1[i];
+    for (i = 0; i < cinfo->num_components; i++, p++) {
+        s32 rgroup = (p->v_samp_factor * p->dct_scaled_size) / cinfo->min_dct_scaled_size;
+        s32 *t2 = main_ctrl->xbuffer_0[i];
+        s32 *t0 = main_ctrl->xbuffer_1[i];
         s32 j;
-        for (j = 0; j < temp_lo; j++) {
-            t2[j - temp_lo] = t2[temp_lo * (temp_v1 + 1) + j];
-            t0[j - temp_lo] = t0[temp_lo * (temp_v1 + 1) + j];
-            t2[temp_lo * (temp_v1 + 2) + j] = t2[j];
-            t0[temp_lo * (temp_v1 + 2) + j] = t0[j];
+        for (j = 0; j < rgroup; j++) {
+            t2[j - rgroup] = t2[rgroup * (min_dct_size + 1) + j];
+            t0[j - rgroup] = t0[rgroup * (min_dct_size + 1) + j];
+            t2[rgroup * (min_dct_size + 2) + j] = t2[j];
+            t0[rgroup * (min_dct_size + 2) + j] = t0[j];
         }
     }
 }
@@ -281,10 +281,10 @@ process_data_simple_main (j_decompress_ptr cinfo,
   }
 }
 
-void jdmainct_process_data_context(JpegDecompCtxView *arg0, s32 arg1, u32 *arg2, u32 arg3) {
-    JpegMainCtxView *s0 = arg0->main_ctrl;
+void jdmainct_process_data_context(JpegDecompCtxView *cinfo, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail) {
+    JpegMainCtxView *s0 = cinfo->main_ctrl;
     if (s0->buffer_full == 0) {
-        if (arg0->coef_ctrl->process_fn(arg0, s0->xbuffer[s0->whichptr]) == 0) {
+        if (cinfo->coef_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr]) == 0) {
             return;
         }
         s0->buffer_full = 1;
@@ -292,33 +292,33 @@ void jdmainct_process_data_context(JpegDecompCtxView *arg0, s32 arg1, u32 *arg2,
     }
     switch (s0->context_state) {
     case CTX_POSTPONED_ROW:
-        arg0->post_ctrl->process_fn(arg0, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, arg1, arg2, arg3);
+        cinfo->post_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
         if (s0->rowgroup_ctr < s0->rowgroups_avail) {
             return;
         }
         s0->context_state = 0;
-        if (*arg2 >= arg3) {
+        if (*out_row_ctr >= out_rows_avail) {
             return;
         }
     case CTX_PREPARE_FOR_IMCU:
         s0->rowgroup_ctr = 0;
-        s0->rowgroups_avail = arg0->min_dct_scaled_size - 1;
-        if (s0->imcu_row_ctr == arg0->total_imcu_rows) {
-            set_bottom_pointers(arg0);
+        s0->rowgroups_avail = cinfo->min_dct_scaled_size - 1;
+        if (s0->imcu_row_ctr == cinfo->total_imcu_rows) {
+            set_bottom_pointers(cinfo);
         }
         s0->context_state = 1;
     case CTX_PROCESS_IMCU:
-        arg0->post_ctrl->process_fn(arg0, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, arg1, arg2, arg3);
+        cinfo->post_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
         if (s0->rowgroup_ctr < s0->rowgroups_avail) {
             return;
         }
         if (s0->imcu_row_ctr == 1) {
-            jdmainct_set_wraparound_pointers(arg0);
+            jdmainct_set_wraparound_pointers(cinfo);
         }
         s0->buffer_full = 0;
         s0->whichptr ^= 1;
-        s0->rowgroup_ctr = arg0->min_dct_scaled_size + 1;
-        s0->rowgroups_avail = arg0->min_dct_scaled_size + 2;
+        s0->rowgroup_ctr = cinfo->min_dct_scaled_size + 1;
+        s0->rowgroups_avail = cinfo->min_dct_scaled_size + 2;
         s0->context_state = 2;
         break;
     }

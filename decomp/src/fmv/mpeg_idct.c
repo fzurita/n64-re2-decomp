@@ -101,23 +101,23 @@ void mpeg_idct_col(s16 *blk) {
     blk[8 * 7] = (x7 - x1) >> 14;
 }
 
-void mpeg_fast_idct(s32 arg0) {
-    mpeg_idct_row((s16 *)arg0);
-    mpeg_idct_row((s16 *)(arg0 + 0x10));
-    mpeg_idct_row((s16 *)(arg0 + 0x20));
-    mpeg_idct_row((s16 *)(arg0 + 0x30));
-    mpeg_idct_row((s16 *)(arg0 + 0x40));
-    mpeg_idct_row((s16 *)(arg0 + 0x50));
-    mpeg_idct_row((s16 *)(arg0 + 0x60));
-    mpeg_idct_row((s16 *)(arg0 + 0x70));
-    mpeg_idct_col((s16 *)arg0);
-    mpeg_idct_col((s16 *)(arg0 + 2));
-    mpeg_idct_col((s16 *)(arg0 + 4));
-    mpeg_idct_col((s16 *)(arg0 + 6));
-    mpeg_idct_col((s16 *)(arg0 + 8));
-    mpeg_idct_col((s16 *)(arg0 + 0xA));
-    mpeg_idct_col((s16 *)(arg0 + 0xC));
-    mpeg_idct_col((s16 *)(arg0 + 0xE));
+void mpeg_fast_idct(s32 block_addr) {
+    mpeg_idct_row((s16 *)block_addr);
+    mpeg_idct_row((s16 *)(block_addr + 0x10));
+    mpeg_idct_row((s16 *)(block_addr + 0x20));
+    mpeg_idct_row((s16 *)(block_addr + 0x30));
+    mpeg_idct_row((s16 *)(block_addr + 0x40));
+    mpeg_idct_row((s16 *)(block_addr + 0x50));
+    mpeg_idct_row((s16 *)(block_addr + 0x60));
+    mpeg_idct_row((s16 *)(block_addr + 0x70));
+    mpeg_idct_col((s16 *)block_addr);
+    mpeg_idct_col((s16 *)(block_addr + 2));
+    mpeg_idct_col((s16 *)(block_addr + 4));
+    mpeg_idct_col((s16 *)(block_addr + 6));
+    mpeg_idct_col((s16 *)(block_addr + 8));
+    mpeg_idct_col((s16 *)(block_addr + 0xA));
+    mpeg_idct_col((s16 *)(block_addr + 0xC));
+    mpeg_idct_col((s16 *)(block_addr + 0xE));
 }
 
 void mpeg_init_fast_idct(void) {

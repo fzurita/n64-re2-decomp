@@ -77,10 +77,10 @@ extern void mpeg_audio_sync_frame(void);
 extern void mpeg_apply_vi_mode(void);
 extern s32 mpeg_check_skip_button(void);
 extern void mpeg_dual_prime_arithmetic(s32 (*)[2], s32 *, s32, s32);
-void mpeg_form_prediction(s32 *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12);
+void mpeg_form_prediction(s32 *src_planes, s32 sfield, s32 *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
 void mpeg_form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
 void mpeg_mc_copy_16(u8 *src, u8 *dst, s32 lx, s32 h);
-void mpeg_mc_copy_8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
+void mpeg_mc_copy_8(u8 *src, u8 *dst, s32 lx, s32 h);
 void mpeg_mc_avg_16(u8 *s, u8 *d, s32 lx, s32 h);
 void mpeg_mc_avg_8(u8 *s, u8 *d, s32 lx, s32 h);
 void mpeg_mc_h_copy_16(u8 *s, u8 *d, s32 lx, s32 h);
@@ -171,7 +171,7 @@ s32 mpeg_decode_next_frame(void) {
     return mpeg_get_headers();
 }
 
-void mpeg_clear_pillarbox_borders(u32 *arg0) {
+void mpeg_clear_pillarbox_borders(u32 *fb_row) {
     u32 x, y;
     s32 w = (k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width - k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width) >> 1;
 
@@ -181,21 +181,21 @@ void mpeg_clear_pillarbox_borders(u32 *arg0) {
             break;
         }
         for (x = 0; x < (u32)w; x++) {
-            arg0[x] = 0;
-            arg0[x + w + k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width] = 0;
+            fb_row[x] = 0;
+            fb_row[x + w + k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width] = 0;
         }
         y++;
-        arg0 += k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width;
+        fb_row += k_fmvplay_movie_table[g_fmvplay_movie_idx].fb_width;
     }
 }
 
-void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
+void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
     mpeg_init_buffer();
     if (mpeg_get_headers() != 0) {
         mpeg_init_sequence_buffers();
         g_mpeg_frame_num = 0;
         mpeg_decode_next_frame();
-        if (arg0 == 1) {
+        if (clip_mode == 1) {
             mpeg_decode_next_frame();
             g_fmvplay_frame_ready_flag = 1;
             g_fmvplay_back_fb_idx = g_mpeg_fb_idx ^ 1;
@@ -228,9 +228,9 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
                 mpeg_clear_pillarbox_borders(g_mpeg_fb_addrs[g_fmvplay_back_fb_idx]);
                 g_mpeg_fb_pillarbox_cleared[g_fmvplay_back_fb_idx] = 1;
             }
-            if (arg2 != 0xFF) {
-                arg2 -= 2;
-                if (arg2 == 0) {
+            if (max_fields != 0xFF) {
+                max_fields -= 2;
+                if (max_fields == 0) {
                     goto after_loop;
                 }
             }
@@ -238,13 +238,13 @@ void mpeg_decode_clip_loop(s32 arg0, s32 arg1, u8 arg2) {
         g_fmvplay_frame_ready_flag = 1;
         mpeg_submit_yuv_planes(g_mpeg_backward_ref_frame);
         osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
-        if (arg0 == 4 && arg1 == 0) {
+        if (clip_mode == 4 && hold_frames == 0) {
             while (g_fmvplay_vblank_state != 3) {
             }
         }
 after_loop:
-        if (arg1 != 0) {
-            g_fmvplay_hold_fields_rem = arg1 * 2;
+        if (hold_frames != 0) {
+            g_fmvplay_hold_fields_rem = hold_frames * 2;
             while (g_fmvplay_vblank_state != 3) {
             }
             while (g_fmvplay_vblank_state == 3) {
@@ -405,49 +405,49 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
     }
 }
 
-void mpeg_form_prediction(s32 *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
-    s32 var_a0;
-    s32 var_a1;
+void mpeg_form_prediction(s32 *src_planes, s32 sfield, s32 *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
+    s32 src_ptr;
+    s32 dst_ptr;
 
-    var_a0 = arg0[0];
-    if (arg1 != 0) {
-        var_a0 += arg5 >> 1;
+    src_ptr = src_planes[0];
+    if (sfield != 0) {
+        src_ptr += lx2 >> 1;
     }
-    var_a1 = arg2[0];
-    if (arg3 != 0) {
-        var_a1 += arg5 >> 1;
+    dst_ptr = dst_planes[0];
+    if (dfield != 0) {
+        dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(var_a0, var_a1, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
+    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
     if (g_mpeg_chroma_format != 3) {
-        arg4 >>= 1;
-        arg5 >>= 1;
-        arg6 >>= 1;
-        arg8 >>= 1;
-        arg10 /= 2;
+        lx >>= 1;
+        lx2 >>= 1;
+        w >>= 1;
+        x >>= 1;
+        dx /= 2;
     }
     if (g_mpeg_chroma_format == 1) {
-        arg7 >>= 1;
-        arg9 >>= 1;
-        arg11 /= 2;
+        h >>= 1;
+        y >>= 1;
+        dy /= 2;
     }
-    var_a0 = arg0[1];
-    if (arg1 != 0) {
-        var_a0 += arg5 >> 1;
+    src_ptr = src_planes[1];
+    if (sfield != 0) {
+        src_ptr += lx2 >> 1;
     }
-    var_a1 = arg2[1];
-    if (arg3 != 0) {
-        var_a1 += arg5 >> 1;
+    dst_ptr = dst_planes[1];
+    if (dfield != 0) {
+        dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(var_a0, var_a1, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
-    var_a0 = arg0[2];
-    if (arg1 != 0) {
-        var_a0 += arg5 >> 1;
+    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
+    src_ptr = src_planes[2];
+    if (sfield != 0) {
+        src_ptr += lx2 >> 1;
     }
-    var_a1 = arg2[2];
-    if (arg3 != 0) {
-        var_a1 += arg5 >> 1;
+    dst_ptr = dst_planes[2];
+    if (dfield != 0) {
+        dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(var_a0, var_a1, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12);
+    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
 }
 
 void mpeg_form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
@@ -546,20 +546,20 @@ void mpeg_mc_copy_16(u8 *src, u8 *dst, s32 lx, s32 h) {
     }
 }
 
-void mpeg_mc_copy_8(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+void mpeg_mc_copy_8(u8 *src, u8 *dst, s32 lx, s32 h) {
     s32 i;
 
-    for (i = 0; i < arg3; i++) {
-        arg1[0] = arg0[0];
-        arg1[1] = arg0[1];
-        arg1[2] = arg0[2];
-        arg1[3] = arg0[3];
-        arg1[4] = arg0[4];
-        arg1[5] = arg0[5];
-        arg1[6] = arg0[6];
-        arg1[7] = arg0[7];
-        arg0 += arg2;
-        arg1 += arg2;
+    for (i = 0; i < h; i++) {
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[3] = src[3];
+        dst[4] = src[4];
+        dst[5] = src[5];
+        dst[6] = src[6];
+        dst[7] = src[7];
+        src += lx;
+        dst += lx;
     }
 }
 

@@ -9,22 +9,22 @@ typedef struct {
 extern Entry g_asset_tag_lut[];
 extern s32 rom_archive_load_entry();
 
-u32 asset_tag_lookup_key(u32 arg0) {
-    s32 var_a0;
-    s32 var_a1;
+u32 asset_tag_lookup_key(u32 key) {
+    s32 lo;
+    s32 hi;
     s32 mid;
 
-    var_a0 = -1;
-    var_a1 = 0x1D9;
+    lo = -1;
+    hi = 0x1D9;
     do {
-        mid = (var_a1 + var_a0) / 2;
-        if (g_asset_tag_lut[mid].key >= arg0) {
-            var_a1 = mid;
+        mid = (hi + lo) / 2;
+        if (g_asset_tag_lut[mid].key >= key) {
+            hi = mid;
         } else {
-            var_a0 = mid;
+            lo = mid;
         }
-    } while ((var_a1 - var_a0) >= 2);
-    return (arg0 == g_asset_tag_lut[var_a1].key) ? g_asset_tag_lut[var_a1].tag : 5;
+    } while ((hi - lo) >= 2);
+    return (key == g_asset_tag_lut[hi].key) ? g_asset_tag_lut[hi].tag : 5;
 }
 
 void asset_tag_load_table(void) {

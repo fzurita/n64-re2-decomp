@@ -48,52 +48,52 @@ typedef struct {
 extern s32 shadow_alloc_slot();
 extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
-void wall_arms_init(WallArmsWork *arg0, s32 arg1, s32 arg2);
-void wall_arms_move(WallArmsWork *arg0, s32 arg1, s32 arg2);
-void wall_arms_spawn_effects(WallArmsWork *arg0);
+void wall_arms_init(WallArmsWork *work, s32 anim_ptr, s32 model_ptr);
+void wall_arms_move(WallArmsWork *work, s32 anim_ptr, s32 model_ptr);
+void wall_arms_spawn_effects(WallArmsWork *work);
 
-void wall_arms_update(WallArmsWork *arg0) {
-    u8 temp_v1;
+void wall_arms_update(WallArmsWork *work) {
+    u8 routine;
 
-    temp_v1 = arg0->state.r.routine;
-    switch (temp_v1) {
+    routine = work->state.r.routine;
+    switch (routine) {
     case RE2_ROUTINE_INIT:
-        wall_arms_init(arg0, arg0->anim_ptr, arg0->model_ptr);
+        wall_arms_init(work, work->anim_ptr, work->model_ptr);
         break;
     case RE2_ROUTINE_MOVE:
-        wall_arms_move(arg0, arg0->anim_ptr, arg0->model_ptr);
+        wall_arms_move(work, work->anim_ptr, work->model_ptr);
         break;
     }
 }
 
-void wall_arms_init(WallArmsWork *arg0, s32 arg1, s32 arg2) {
-    arg0->state.packed = 0x01000000;
-    skelanim_step_euler_keyframe((void *)arg0, arg1, arg2, 0x1000);
-    arg0->draw_flags = 0x80;
-    arg0->flags |= 0x44A;
-    shadow_alloc_slot(arg0->shadow_slot, 0, 0, 0, arg0->pos);
-    wall_arms_spawn_effects(arg0);
+void wall_arms_init(WallArmsWork *work, s32 anim_ptr, s32 model_ptr) {
+    work->state.packed = 0x01000000;
+    skelanim_step_euler_keyframe((void *)work, anim_ptr, model_ptr, 0x1000);
+    work->draw_flags = 0x80;
+    work->flags |= 0x44A;
+    shadow_alloc_slot(work->shadow_slot, 0, 0, 0, work->pos);
+    wall_arms_spawn_effects(work);
 }
 
-void wall_arms_move(WallArmsWork *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->state.r.sub_state) {
+void wall_arms_move(WallArmsWork *work, s32 anim_ptr, s32 model_ptr) {
+    switch (work->state.r.sub_state) {
     case WALL_ARMS_MOVE_WAIT:
-        if (arg0->trigger_active == 0) {
+        if (work->trigger_active == 0) {
             break;
         }
-        arg0->state.r.sub_state = 1;
-        arg0->anim_frame = 0;
+        work->state.r.sub_state = 1;
+        work->anim_frame = 0;
     case WALL_ARMS_MOVE_PLAY:
-        arg0->state.r.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
+        work->state.r.sub_state += skelanim_step_euler_keyframe(work, anim_ptr, model_ptr, 0x1000);
         break;
     case WALL_ARMS_MOVE_DONE:
         break;
     }
 }
 
-void wall_arms_spawn_effects(WallArmsWork *arg0) {
+void wall_arms_spawn_effects(WallArmsWork *work) {
     SVECTOR vec;
-    WallArmsParts *base = arg0->parts_ptr;
+    WallArmsParts *base = work->parts_ptr;
 
     vec.x = 0;
     vec.y = 0;

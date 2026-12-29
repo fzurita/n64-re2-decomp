@@ -144,25 +144,25 @@ void font_draw_msg_body(MsgWork *);
 extern void font_draw_encoded_str(s32, s32, u8 *, s32);
 extern void sndmgr_queue_sfx_3d(s32, s32);
 extern s32 bitflag_test(void *, s32);
-s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3);
-void msg_tick_script(MsgWork *arg0);
-void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 arg3);
-void *msg_get_item_name_ptr(u8 arg0);
+s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args);
+void msg_tick_script(MsgWork *msg);
+void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice_flags, s32 is_english);
+void *msg_get_item_name_ptr(u8 item_id);
 
-s32 msg_printf_small(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    return msg_vprintf_queue(arg0, arg1, (arg2 * 0x10) | arg3, (s32) &arg4);
+s32 msg_printf_small(s32 pos_x, s32 pos_y, s32 color_idx, s32 draw_flags, s32 fmt_word) {
+    return msg_vprintf_queue(pos_x, pos_y, (color_idx * 0x10) | draw_flags, (s32) &fmt_word);
 }
 
-s32 msg_printf_large(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, ...) {
-    s32 t1 = arg2 << 4;
-    s32 t2 = arg3 | 0x200;
-    return msg_vprintf_queue(arg0, arg1, t1 | t2, (s32) &arg4);
+s32 msg_printf_large(s32 pos_x, s32 pos_y, s32 color_idx, s32 draw_flags, void *fmt, ...) {
+    s32 t1 = color_idx << 4;
+    s32 t2 = draw_flags | 0x200;
+    return msg_vprintf_queue(pos_x, pos_y, t1 | t2, (s32) &fmt);
 }
 
-s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
+s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     s32 a2v;
     u8 *fmt;
-    u32 *ap = arg3 + 1;
+    u32 *ap = va_args + 1;
     s32 arg_cnt = 0;
     u8 *out;
     u8 *start;
@@ -173,7 +173,7 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
     s32 t_ch;
     u8 c;
 
-    fmt = (u8 *)arg3[0];
+    fmt = (u8 *)va_args[0];
     if (*fmt == 0) {
         return 0;
     }
@@ -181,9 +181,9 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
     if (out >= g_msg_printf_queue_end) {
         return 0;
     }
-    ((s16 *)out)[0] = camutil_bswap16(arg0);
-    ((s16 *)out)[1] = camutil_bswap16(arg1);
-    ((s16 *)out)[2] = camutil_bswap16(arg2);
+    ((s16 *)out)[0] = camutil_bswap16(pos_x);
+    ((s16 *)out)[1] = camutil_bswap16(pos_y);
+    ((s16 *)out)[2] = camutil_bswap16(style_flags);
     out += 6;
     tbl = k_msg_hex_digits;
     do {
@@ -277,7 +277,7 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
                 *out++ = (u8)val;
                 break;
             default: {
-                ap = arg3 + 1;
+                ap = va_args + 1;
                 arg_cnt--;
                 for (a2v = 0; a2v < arg_cnt; a2v++) {
                     ap++;
@@ -291,8 +291,8 @@ s32 msg_vprintf_queue(s32 arg0, s32 arg1, s32 arg2, u32 *arg3) {
             *out++ = *fmt++;
         }
     } while (*fmt != 0);
-    if (((u32)arg3 << 1) & 1U) {
-            val = (s32)arg3;
+    if (((u32)va_args << 1) & 1U) {
+            val = (s32)va_args;
             do {
                 val = (val ^ (s32)out) + (val ^ 1);
             val = (val ^ (s32)out) + (val ^ 2);
@@ -372,7 +372,7 @@ enum MsgChoiceOption {
     MSG_CHOICE_NO  = 1
 };
 
-s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
+s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
     MsgOpenWork *fe = (MsgOpenWork *)g_msg_work;
     MsgOpenGameState *g = (MsgOpenGameState *)g_game_state;
 
@@ -380,14 +380,14 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         return -1;
     }
 
-    fe->lock_mask = arg3;
+    fe->lock_mask = lock_mask;
     fe->status_flags = 0x80;
     fe->script_state = 0;
     fe->draw_flags = 3;
     g->scenario_flags |= 0x40;
     fe->saved_pause_flags = g->pause_flags;
 
-    switch (arg1 & 0x300) {
+    switch (open_flags & 0x300) {
     case MSG_PRESET_SYS:
         fe->pos_x = 0x22;
         fe->pos_y = 0xB9;
@@ -395,9 +395,9 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->draw_flags = 0x2003;
         if (g->sys_flags & 0x40) {
             fe->draw_flags = 0x6003;
-            fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[arg2];
+            fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id];
         } else {
-            fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[arg2];
+            fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id];
         }
         break;
     case MSG_PRESET_COMMON:
@@ -407,9 +407,9 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->draw_flags = 0x403;
         if (g->sys_flags & 0x40) {
             fe->draw_flags = 0x4403;
-            fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[arg2];
+            fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[msg_id];
         } else {
-            fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[arg2];
+            fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id];
         }
         break;
     case MSG_PRESET_ROOM:
@@ -417,7 +417,7 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         fe->pos_y = 0xB9;
         fe->draw_flags = 0x803;
         fe->fast_skip_flag = 0x80;
-        if (arg1 & 1) {
+        if (open_flags & 1) {
             fe->draw_flags = 0x4803;
         }
         if (g->sys_flags & 0x40) {
@@ -428,43 +428,43 @@ s32 msg_open_dialogue(u32 arg0, u16 arg1, s32 arg2, s32 arg3) {
         }
         goto do_sub;
     default:
-        fe->pos_y = arg0 >> 16;
-        fe->fast_skip_flag = (arg1 & 0x8000) >> 8;
-        fe->pos_x = arg0;
-        fe->draw_flags = arg1;
-        switch (arg1 & 0xC00) {
+        fe->pos_y = pos_xy >> 16;
+        fe->fast_skip_flag = (open_flags & 0x8000) >> 8;
+        fe->pos_x = pos_xy;
+        fe->draw_flags = open_flags;
+        switch (open_flags & 0xC00) {
         case MSG_BANK_SYS:
             if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
-                fe->draw_flags = arg1 | 0x4000;
-                fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[arg2];
+                fe->draw_flags = open_flags | 0x4000;
+                fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id];
             } else {
-                fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[arg2];
+                fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id];
             }
             break;
         case MSG_BANK_COMMON:
             if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
-                fe->draw_flags = arg1 | 0x4000;
-                fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[arg2];
+                fe->draw_flags = open_flags | 0x4000;
+                fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[msg_id];
             } else {
-                fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[arg2];
+                fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id];
             }
             break;
         case MSG_BANK_ROOM:
             if (((MsgOpenGameState *)g_game_state)->sys_flags & 0x40) {
-                fe->draw_flags = arg1 | 0x4000;
+                fe->draw_flags = open_flags | 0x4000;
             }
             do {
                 fe->text_ptr = g->room_header->msg_table;
             } while (0);
 do_sub:
             {
-                u32 off = (u32)arg2 * 2;
+                u32 off = (u32)msg_id * 2;
                 u32 base = (u32)fe->text_ptr;
                 fe->text_ptr += camutil_bswap16(*(s16 *)(base + off));
             }
             break;
         case MSG_BANK_PTR:
-            fe->text_ptr = (u8 *)arg2;
+            fe->text_ptr = (u8 *)msg_id;
             break;
         }
         break;
@@ -506,30 +506,30 @@ void msg_update_all(void) {
     font_clear_printf_queue();
 }
 
-void msg_tick_script(MsgWork *arg0) {
-    u8 *s0 = arg0->text_cur;
+void msg_tick_script(MsgWork *msg) {
+    u8 *s0 = msg->text_cur;
     s32 s3 = (g_screen_overlay_mode == 0);
     s32 s2;
 
-    switch (arg0->script_state) {
+    switch (msg->script_state) {
     case MSG_STATE_INIT:
-        arg0->script_state = 1;
-        arg0->char_speed = arg0->char_timer = 1 << s3;
-        arg0->base_color = 0;
-        arg0->cur_color = 0;
-        s0 = arg0->text_start;
+        msg->script_state = 1;
+        msg->char_speed = msg->char_timer = 1 << s3;
+        msg->base_color = 0;
+        msg->cur_color = 0;
+        s0 = msg->text_start;
         ((MsgTickGameState *)g_game_state)->scenario_flags &= ~0x40;
-        ((MsgTickGameState *)g_game_state)->pause_flags |= arg0->lock_mask;
+        ((MsgTickGameState *)g_game_state)->pause_flags |= msg->lock_mask;
 
     case MSG_STATE_PRINT:
         s2 = 1;
-        arg0->char_timer--;
-        if (arg0->fast_skip_flag != 0 && (((MsgTickGameState *)g_game_state)->pad_held & 0x3000)) {
-            arg0->char_timer -= 3;
-            if (arg0->char_timer > 0) {
+        msg->char_timer--;
+        if (msg->fast_skip_flag != 0 && (((MsgTickGameState *)g_game_state)->pad_held & 0x3000)) {
+            msg->char_timer -= 3;
+            if (msg->char_timer > 0) {
                 break;
             }
-            switch (arg0->char_speed) {
+            switch (msg->char_speed) {
             case MSG_SPEED_INSTANT:
             case MSG_SPEED_FAST:
                 s2 = 4;
@@ -545,7 +545,7 @@ void msg_tick_script(MsgWork *arg0) {
                 break;
             }
         }
-        if (arg0->char_timer > 0) {
+        if (msg->char_timer > 0) {
             break;
         }
     next_char:
@@ -554,27 +554,27 @@ void msg_tick_script(MsgWork *arg0) {
                 case MSG_CTRL_END:
                     s0++;
                     if (*s0 != 0) {
-                        arg0->script_state = 6;
-                        arg0->char_timer = (*s0) << s3;
+                        msg->script_state = 6;
+                        msg->char_timer = (*s0) << s3;
                         goto done;
                     }
-                    arg0->script_state = 5;
+                    msg->script_state = 5;
                     goto done;
 
                 case MSG_CTRL_PAGE_BREAK:
                     s0++;
                     if (*s0 != 0) {
-                        arg0->script_state = 3;
-                        arg0->char_timer = (*s0) << s3;
+                        msg->script_state = 3;
+                        msg->char_timer = (*s0) << s3;
                     } else {
-                        arg0->script_state = 2;
+                        msg->script_state = 2;
                     }
                     s0++;
                     goto done;
 
                 case MSG_CTRL_CHOICE:
-                    arg0->script_state = 4;
-                    arg0->choice_lock_timer = 8 << s3;
+                    msg->script_state = 4;
+                    msg->choice_lock_timer = 8 << s3;
                     goto done;
 
                 case MSG_CTRL_SET_SPEED:
@@ -600,9 +600,9 @@ void msg_tick_script(MsgWork *arg0) {
                             v = *s0;
                         }
                         if (v >= 2) {
-                            arg0->char_speed = (*s0 >> 1) << s3;
+                            msg->char_speed = (*s0 >> 1) << s3;
                         } else {
-                            arg0->char_speed = 1 << s3;
+                            msg->char_speed = 1 << s3;
                         }
                         s0++;
                     }
@@ -610,17 +610,17 @@ void msg_tick_script(MsgWork *arg0) {
 
                 case MSG_CTRL_SET_COLOR:
                     s0++;
-                    arg0->cur_color = *s0++;
+                    msg->cur_color = *s0++;
                     break;
 
                 case MSG_CTRL_ITEM_NAME:
-                    arg0->item_ret_ptr = s0;
+                    msg->item_ret_ptr = s0;
                     s0++;
-                    s0 = msg_get_item_name_ptr((*s0 != 0) ? *s0 : arg0->default_item_id);
+                    s0 = msg_get_item_name_ptr((*s0 != 0) ? *s0 : msg->default_item_id);
                     break;
 
                 case MSG_CTRL_ITEM_END:
-                    s0 = arg0->item_ret_ptr + 2;
+                    s0 = msg->item_ret_ptr + 2;
                     break;
 
                 case MSG_CTRL_SKIP_BYTE:
@@ -638,43 +638,43 @@ void msg_tick_script(MsgWork *arg0) {
             }
         after_ctrl:
             if (*s0 != 0) {
-                arg0->status_flags |= 0x40;
+                msg->status_flags |= 0x40;
             }
             s0++;
-            if (arg0->status_flags & 0x40) {
+            if (msg->status_flags & 0x40) {
                 s2--;
             }
         if (s2 != 0) {
             goto next_char;
         }
-        arg0->char_timer = arg0->char_speed;
+        msg->char_timer = msg->char_speed;
         break;
 
     case MSG_STATE_WAIT_PAGE_KEY:
         if (((MsgTickGameState *)g_game_state)->pad_trig & 0x1000) {
             ((MsgTickGameState *)g_game_state)->pad_held = 0xFFFF;
-            arg0->script_state = 1;
-            arg0->text_start = s0;
-            arg0->char_timer = 1 << s3;
-            arg0->base_color = arg0->cur_color;
+            msg->script_state = 1;
+            msg->text_start = s0;
+            msg->char_timer = 1 << s3;
+            msg->base_color = msg->cur_color;
         } else {
-            arg0->char_timer--;
-            if (arg0->char_timer & (0x18 << s3)) {
-                if (arg0->draw_flags & 0x400) {
-                    msg_printf_large(0x6B, arg0->pos_y + 0x2A, 0, 3, "/", 0);
+            msg->char_timer--;
+            if (msg->char_timer & (0x18 << s3)) {
+                if (msg->draw_flags & 0x400) {
+                    msg_printf_large(0x6B, msg->pos_y + 0x2A, 0, 3, "/", 0);
                 } else {
-                    msg_printf_large(0x99, arg0->pos_y + 0x1C, 0, 3, "/", 0);
+                    msg_printf_large(0x99, msg->pos_y + 0x1C, 0, 3, "/", 0);
                 }
             }
         }
         break;
 
     case MSG_STATE_WAIT_PAGE_TIME:
-        if (--arg0->char_timer == 0) {
-            arg0->script_state = 1;
-            arg0->text_start = s0;
-            arg0->char_timer = arg0->char_speed << s3;
-            arg0->base_color = arg0->cur_color;
+        if (--msg->char_timer == 0) {
+            msg->script_state = 1;
+            msg->text_start = s0;
+            msg->char_timer = msg->char_speed << s3;
+            msg->base_color = msg->cur_color;
         }
         break;
 
@@ -682,9 +682,9 @@ void msg_tick_script(MsgWork *arg0) {
         {
             u32 b = s0[1];
             if (((MsgTickGameState *)g_game_state)->sys_flags & 0x40) {
-                msg_update_choice_menu(arg0, &k_msg_choice_info_en[b & 0xF], b, 1);
+                msg_update_choice_menu(msg, &k_msg_choice_info_en[b & 0xF], b, 1);
             } else {
-                msg_update_choice_menu(arg0, &k_msg_choice_info_jp[b & 0xF], b, 0);
+                msg_update_choice_menu(msg, &k_msg_choice_info_jp[b & 0xF], b, 0);
             }
         }
         break;
@@ -692,17 +692,17 @@ void msg_tick_script(MsgWork *arg0) {
     case MSG_STATE_WAIT_END_KEY:
         if (((MsgTickGameState *)g_game_state)->pad_trig & 0x3000) {
             ((MsgTickGameState *)g_game_state)->pad_held = 0xFFFF;
-            arg0->status_flags &= 0x7F;
-            ((MsgTickGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
+            msg->status_flags &= 0x7F;
+            ((MsgTickGameState *)g_game_state)->pause_flags = msg->saved_pause_flags;
             return;
         }
         break;
 
     case MSG_STATE_WAIT_END_TIME:
-        if (--arg0->char_timer == 0) {
-            arg0->status_flags &= 0x7F;
+        if (--msg->char_timer == 0) {
+            msg->status_flags &= 0x7F;
             if (((MsgTickGameState *)g_game_state)->pause_flags != 0) {
-                ((MsgTickGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
+                ((MsgTickGameState *)g_game_state)->pause_flags = msg->saved_pause_flags;
             }
             return;
         }
@@ -710,11 +710,11 @@ void msg_tick_script(MsgWork *arg0) {
     }
 
 done:
-    arg0->text_cur = s0;
-    font_draw_msg_body(arg0);
+    msg->text_cur = s0;
+    font_draw_msg_body(msg);
 }
 
-void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 arg3) {
+void msg_update_choice_menu(MsgChoiceWork *work, MenuDesc *menu_desc, s32 choice_flags, s32 is_english) {
     u32 x0;
     u32 x1;
     u32 y1;
@@ -723,24 +723,24 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
     s32 sel;
 
     g_msg_choice_input_active = 1;
-    count = arg1->count;
-    step = arg1->step;
-    x0 = arg1->x;
-    x1 = arg0->custom_x;
-    sel = arg0->status_flags & 0xF;
-    y1 = arg0->custom_y;
-    if (arg0->lock_timer != 0) {
-        arg0->lock_timer--;
+    count = menu_desc->count;
+    step = menu_desc->step;
+    x0 = menu_desc->x;
+    x1 = work->custom_x;
+    sel = work->status_flags & 0xF;
+    y1 = work->custom_y;
+    if (work->lock_timer != 0) {
+        work->lock_timer--;
     }
     if (((MsgChoiceGameState *)g_game_state)->pad_trig & 0x1000) {
-        if (arg0->lock_timer == 0) {
+        if (work->lock_timer == 0) {
             ((MsgChoiceGameState *)g_game_state)->pad_held = 0xFFFF;
-            arg0->status_flags &= 0x7F;
-            ((MsgChoiceGameState *)g_game_state)->pause_flags = arg0->saved_pause_flags;
-            if ((arg0->draw_flags & 0x2000) || (arg2 & 0x60)) {
-                switch (arg0->status_flags & 0xF) {
+            work->status_flags &= 0x7F;
+            ((MsgChoiceGameState *)g_game_state)->pause_flags = work->saved_pause_flags;
+            if ((work->draw_flags & 0x2000) || (choice_flags & 0x60)) {
+                switch (work->status_flags & 0xF) {
                 case MSG_CHOICE_YES:
-                    if (arg2 & 0x20) {
+                    if (choice_flags & 0x20) {
                         return;
                     }
                     sndmgr_queue_sfx_3d(0x04060000, 0);
@@ -763,7 +763,7 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
             } else {
                 sel++;
             }
-            arg0->blink_timer = 0;
+            work->blink_timer = 0;
         }
         if (((MsgChoiceGameState *)g_game_state)->pad_trig & 0x400) {
             sndmgr_queue_sfx_3d(0x04040000, 0);
@@ -772,11 +772,11 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
             } else {
                 sel--;
             }
-            arg0->blink_timer = 0;
+            work->blink_timer = 0;
         }
     }
     {
-        s32 blink = (s8)(--arg0->blink_timer);
+        s32 blink = (s8)(--work->blink_timer);
         s32 show;
         if (g_screen_overlay_mode == 0) {
             show = ((blink & 0x30) != 0);
@@ -784,44 +784,44 @@ void msg_update_choice_menu(MsgChoiceWork *arg0, MenuDesc *arg1, s32 arg2, s32 a
             show = ((blink & 0x18) != 0);
         }
         if (show) {
-            if (arg2 & 0x80) {
+            if (choice_flags & 0x80) {
                 s32 a = (s32)step * sel - 0xE;
                 msg_printf_large(x1 + a, y1, 0, 0, k_msg_choice_cursor_str, 0);
             } else {
                 s32 a = (s32)step * sel - 0xE;
-                msg_printf_large(x0 + a, arg0->pos_y + 0x10, 0, 0, k_msg_choice_cursor_str, 0);
+                msg_printf_large(x0 + a, work->pos_y + 0x10, 0, 0, k_msg_choice_cursor_str, 0);
             }
         }
     }
     {
-        s32 base = arg1->base_idx * 2;
+        s32 base = menu_desc->base_idx * 2;
         u32 i;
-        if (arg2 & 0x80) {
+        if (choice_flags & 0x80) {
             for (i = 0; i < count; i++) {
-                font_draw_encoded_str(x1 + i * step, y1, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + arg3], (arg3 << 14) | 3);
+                font_draw_encoded_str(x1 + i * step, y1, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + is_english], (is_english << 14) | 3);
             }
         } else {
             for (i = 0; i < count; i++) {
-                font_draw_encoded_str(x0 + i * step, arg0->pos_y + 0x10, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + arg3], (arg3 << 14) | 3);
+                font_draw_encoded_str(x0 + i * step, work->pos_y + 0x10, k_msg_choice_labels_text + k_msg_choice_labels_offsets[base + i * 2 + is_english], (is_english << 14) | 3);
             }
         }
     }
-    arg0->status_flags = (arg0->status_flags & 0xF0) | sel;
+    work->status_flags = (work->status_flags & 0xF0) | sel;
 }
 
-void *msg_get_item_name_ptr(u8 arg0) {
+void *msg_get_item_name_ptr(u8 item_id) {
     s32 flag = 0;
-    if (arg0 < 100) {
-        flag = g_stat_item_attr_tbl[arg0].examine_flag;
+    if (item_id < 100) {
+        flag = g_stat_item_attr_tbl[item_id].examine_flag;
     }
     if (((MsgLangGameState *)g_game_state)->sys_flags & 0x40) {
         if (flag != 0 && bitflag_test(g_item_examined_flags, flag) != 0) {
             return &k_msg_item_names_en[k_msg_item_name_offsets_en[flag + 0x91]];
         }
-        return &k_msg_item_names_en[k_msg_item_name_offsets_en[arg0]];
+        return &k_msg_item_names_en[k_msg_item_name_offsets_en[item_id]];
     }
     if (flag != 0 && bitflag_test(g_item_examined_flags, flag) != 0) {
         return &k_msg_item_names_jp[k_msg_item_name_offsets_jp[flag + 0x91]];
     }
-    return &k_msg_item_names_jp[k_msg_item_name_offsets_jp[arg0]];
+    return &k_msg_item_names_jp[k_msg_item_name_offsets_jp[item_id]];
 }

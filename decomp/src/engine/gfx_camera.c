@@ -74,17 +74,17 @@ extern s32 t64rq_flush_display_lists();
 extern void t64rq_begin_frame_queues(void);
 void gfx_cam_update_viewport(void);
 
-void gfx_cam_set_projection(s32 arg0) {
+void gfx_cam_set_projection(s32 proj_height) {
     GfxCamProjState *s = (GfxCamProjState *)g_gfx_camera_state;
-    s32 v = arg0 << 7;
+    s32 v = proj_height << 7;
     f64 d = (f64)v;
     f32 fov;
     s->proj_depth = v;
-    g_gfx_cam_proj_h_x = arg0;
+    g_gfx_cam_proj_h_x = proj_height;
     g_gfx_cam_z_proj_a = (f32)((d + 512.0) / (512.0 - d));
-    g_gfx_cam_proj_h_y = (arg0 * 240) / 224;
+    g_gfx_cam_proj_h_y = (proj_height * 240) / 224;
     g_gfx_cam_z_proj_b = (f32)((d * 1024.0) / (512.0 - d));
-    fov = fmath_atan2f(k_gfx_cam_fov_half_height / (f32)arg0, 1.0f);
+    fov = fmath_atan2f(k_gfx_cam_fov_half_height / (f32)proj_height, 1.0f);
     s->far_plane = (f32)s->proj_depth * 0.25f;
     s->aspect_ratio = k_gfx_cam_aspect_num / 384.0f;
     s->near_plane = 128.0f;
@@ -114,19 +114,19 @@ void gfx_cam_init(void) {
 
 void gfx_cam_update_viewport(void) {
     GfxCamViewportState *p = (GfxCamViewportState *)g_gfx_camera_state;
-    s16 temp_v1;
-    s16 temp_a0;
+    s16 vp_half_w;
+    s16 vp_half_h;
 
     p->vp_scale_z = 0x1FF;
     p->vp_trans_z = 0x1FF;
     p->vp_scale_pad = 0;
     p->vp_trans_pad = 0;
-    temp_v1 = g_gfx_cam_vi_width_lo * 2;
-    temp_a0 = g_gfx_cam_vi_height_lo * 2;
-    p->vp_scale_x = temp_v1;
-    p->vp_scale_y = temp_a0;
-    p->vp_trans_x = temp_v1;
-    p->vp_trans_y = temp_a0;
+    vp_half_w = g_gfx_cam_vi_width_lo * 2;
+    vp_half_h = g_gfx_cam_vi_height_lo * 2;
+    p->vp_scale_x = vp_half_w;
+    p->vp_scale_y = vp_half_h;
+    p->vp_trans_x = vp_half_w;
+    p->vp_trans_y = vp_half_h;
 }
 
 void gfx_cam_flush_state(void) {

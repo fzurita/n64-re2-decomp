@@ -151,22 +151,22 @@ extern void actor_extract_anim_root_delta(DummyEmStaggerWork *, s32, s32, s32);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-void dummy_em_player_hit_dispatch(DummyEmWork *arg0);
-void dummy_em_player_dead_dispatch(DummyEmWork *arg0);
+void dummy_em_player_hit_dispatch(DummyEmWork *em);
+void dummy_em_player_dead_dispatch(DummyEmWork *em);
 
-void dummy_em_main(DummyEmWork *arg0) {
+void dummy_em_main(DummyEmWork *em) {
     s32 pad[2];
-    u8 temp_v1;
+    u8 cooldown;
 
-    blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
+    blk_path_update_enemy_route(em, &g_player_pos, 0, 0);
     if (!(((DummyEmGameStatus *)g_game_state)->status_flags & 0x20000000)) {
-        temp_v1 = arg0->hit_cooldown;
-        if (temp_v1 & 0x7F) {
-            arg0->hit_cooldown = (u8) (temp_v1 - 1);
+        cooldown = em->hit_cooldown;
+        if (cooldown & 0x7F) {
+            em->hit_cooldown = (u8) (cooldown - 1);
         }
-        k_dummy_em_main_state_tbl[arg0->routine.b.main_state](arg0, arg0->anim_data_ptr, arg0->skel_data_ptr);
-        col_resolve_actor_all(arg0);
-        col_check_actor_bg(arg0, 0x400);
+        k_dummy_em_main_state_tbl[em->routine.b.main_state](em, em->anim_data_ptr, em->skel_data_ptr);
+        col_resolve_actor_all(em);
+        col_check_actor_bg(em, 0x400);
     }
 }
 
@@ -174,54 +174,54 @@ void dummy_em_unused_noop(void) {
 
 }
 
-void dummy_em_init(DummyEmWork *arg0) {
+void dummy_em_init(DummyEmWork *em) {
     s32 pad[2];
 
-    arg0->routine.word = 0x01000000;
-    arg0->hp = 0xC8;
-    arg0->hit_param_0 = -0x7E;
-    arg0->hit_param_1 = -0x7E;
-    arg0->hit_param_2 = -0x7E;
-    arg0->hit_state = 1;
-    arg0->col_rad_y = -0x5DC;
-    arg0->col_ofs_y = 0x320;
-    arg0->col_floor = 0x320;
-    arg0->col_ceil = 0x5DC;
-    arg0->col_rx = 0x320;
-    arg0->col_rz = 0x320;
-    arg0->sight_range = 0x320;
-    arg0->ai_var_2 = 0;
-    arg0->ai_var_1 = 0;
-    arg0->ai_var_0 = 0;
-    arg0->hit_cooldown = 0;
-    arg0->col_ofs_x = 0;
-    arg0->col_ofs_z = 0;
-    arg0->be_flg |= 0x0C000000;
-    shadow_alloc_slot(&arg0->shadow_slot, 0, 0x02BC0320, 0, &arg0->parts->world_x);
-    ((DummyEmCallbackTable *)g_game_state)->pl_hit_cbs[arg0->actor_id - 0x10] = &dummy_em_player_hit_dispatch;
-    ((DummyEmCallbackTable *)g_game_state)->pl_dead_cbs[arg0->actor_id - 0x10] = &dummy_em_player_dead_dispatch;
-    arg0->be_flg |= 4;
+    em->routine.word = 0x01000000;
+    em->hp = 0xC8;
+    em->hit_param_0 = -0x7E;
+    em->hit_param_1 = -0x7E;
+    em->hit_param_2 = -0x7E;
+    em->hit_state = 1;
+    em->col_rad_y = -0x5DC;
+    em->col_ofs_y = 0x320;
+    em->col_floor = 0x320;
+    em->col_ceil = 0x5DC;
+    em->col_rx = 0x320;
+    em->col_rz = 0x320;
+    em->sight_range = 0x320;
+    em->ai_var_2 = 0;
+    em->ai_var_1 = 0;
+    em->ai_var_0 = 0;
+    em->hit_cooldown = 0;
+    em->col_ofs_x = 0;
+    em->col_ofs_z = 0;
+    em->be_flg |= 0x0C000000;
+    shadow_alloc_slot(&em->shadow_slot, 0, 0x02BC0320, 0, &em->parts->world_x);
+    ((DummyEmCallbackTable *)g_game_state)->pl_hit_cbs[em->actor_id - 0x10] = &dummy_em_player_hit_dispatch;
+    ((DummyEmCallbackTable *)g_game_state)->pl_dead_cbs[em->actor_id - 0x10] = &dummy_em_player_dead_dispatch;
+    em->be_flg |= 4;
 }
 
-void dummy_em_ai_dispatch(DummyEmWork *arg0) {
-    (&k_dummy_em_ai_mode_tbl)[arg0->status_flags & 0x3F]();
+void dummy_em_ai_dispatch(DummyEmWork *em) {
+    (&k_dummy_em_ai_mode_tbl)[em->status_flags & 0x3F]();
 }
 
-void dummy_em_mode_a_dispatch(DummyEmRoutineWork *arg0, s32 arg1, s32 arg2) {
-    k_dummy_em_mode_a_think_tbl[arg0->routine_1](arg0);
-    k_dummy_em_mode_a_exec_tbl[arg0->routine_1](arg0, arg1, arg2);
+void dummy_em_mode_a_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
+    k_dummy_em_mode_a_think_tbl[em->routine_1](em);
+    k_dummy_em_mode_a_exec_tbl[em->routine_1](em, anim_data, skel_data);
 }
 
-void dummy_em_mode_b_dispatch(DummyEmRoutineWork *arg0, s32 arg1, s32 arg2) {
+void dummy_em_mode_b_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
 
-    ((DummyEmRoutineFn1 *)k_dummy_em_damage_react_tbl)[arg0->routine_1](arg0);
-    ovl34_D_80162628_b[arg0->routine_1](arg0, arg1, arg2);
+    ((DummyEmRoutineFn1 *)k_dummy_em_damage_react_tbl)[em->routine_1](em);
+    ovl34_D_80162628_b[em->routine_1](em, anim_data, skel_data);
 }
 
-void dummy_em_turn_init(DummyEmWork *arg0) {
-    actor_calc_turn_step_xz(arg0, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, 0x400);
-    actor_calc_turn_step_xz(arg0, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, 0x320);
-    arg0->routine.b.sub_state = 1;
+void dummy_em_turn_init(DummyEmWork *em) {
+    actor_calc_turn_step_xz(em, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, 0x400);
+    actor_calc_turn_step_xz(em, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, 0x320);
+    em->routine.b.sub_state = 1;
 }
 
 enum DummyEmIdleStep {
@@ -242,28 +242,28 @@ enum DummyEmKnockbackStep {
     DUMMY_KNOCKBACK_DONE          = 4
 };
 
-s32 dummy_em_idle_anim(DummyEmWork *arg0, s32 arg1, s32 arg2) {
-    u8 temp_v1;
+s32 dummy_em_idle_anim(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    u8 step;
 
-    temp_v1 = arg0->routine.b.step;
-    switch (temp_v1) {                              
+    step = em->routine.b.step;
+    switch (step) {                              
     case DUMMY_IDLE_INIT:
-        arg0->anim_cmd = 0x700;
-        arg0->routine.b.step = 1U;
-        arg0->damage_state &= 0xFD;
+        em->anim_cmd = 0x700;
+        em->routine.b.step = 1U;
+        em->damage_state &= 0xFD;
         
     case DUMMY_IDLE_STEP:
-        return skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        return skelanim_step_euler_keyframe(em, anim_data, skel_data, 0x200);
     default:
         return 1;
     }
 }
 
-void dummy_em_turn_track(s32 arg0) {
+void dummy_em_turn_track(s32 em) {
     s32 pad[14];
-    actor_calc_turn_step_xz(arg0, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x5F4);
-    actor_calc_turn_step_xz(arg0, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x338);
-    actor_calc_turn_step_xz(arg0, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x400);
+    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x5F4);
+    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x338);
+    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, 0x400);
 }
 
 void dummy_em_action_01_noop(void) {
@@ -334,8 +334,8 @@ void dummy_em_action_17_noop(void) {
 
 }
 
-void dummy_em_damage_dispatch(DummyEmWork *arg0, s32 arg1, s32 arg2) {
-    k_dummy_em_damage_react_tbl[arg0->routine.b.sub_state - 1][arg0->hit_zone](arg0, arg1, arg2);
+void dummy_em_damage_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    k_dummy_em_damage_react_tbl[em->routine.b.sub_state - 1][em->hit_zone](em, anim_data, skel_data);
 }
 
 void dummy_em_damage_alt_noop(void) {
@@ -346,17 +346,17 @@ void dummy_em_damage_noop(void) {
 
 }
 
-void dummy_em_death_dispatch(DummyEmWork *arg0, s32 arg1, s32 arg2) {
-    u8 temp_a3 = arg0->hit_zone;
-    k_dummy_em_death_react_tbl[(s32)arg0->routine.b.sub_state - 1][temp_a3](arg0, arg1, arg2, temp_a3);
+void dummy_em_death_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    u8 hit_zone = em->hit_zone;
+    k_dummy_em_death_react_tbl[(s32)em->routine.b.sub_state - 1][hit_zone](em, anim_data, skel_data, hit_zone);
 }
 
 void dummy_em_death_noop(void) {
 
 }
 
-void dummy_em_attack_dispatch(DummyEmWork *arg0) {
-    k_dummy_em_attack_pl_hit_tbl[arg0->routine.b.sub_state]();
+void dummy_em_attack_dispatch(DummyEmWork *em) {
+    k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state]();
 }
 
 void dummy_em_attack_noop(void) {
@@ -367,73 +367,73 @@ void dummy_em_corpse_noop(void) {
 
 }
 
-void dummy_em_player_hit_dispatch(DummyEmWork *arg0) {
-    k_dummy_em_attack_pl_hit_tbl[arg0->routine.b.sub_state]();
+void dummy_em_player_hit_dispatch(DummyEmWork *em) {
+    k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state]();
 }
 
-void dummy_em_player_hit_stagger(DummyEmStaggerWork *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->routine.b.step) {
+void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel_data) {
+    switch (em->routine.b.step) {
     case DUMMY_STAGGER_INIT:
-        arg0->routine.b.step = 1;
-        arg0->anim_cmd = (arg0->routine.b.sub_state << 24) + 0x300;
+        em->routine.b.step = 1;
+        em->anim_cmd = (em->routine.b.sub_state << 24) + 0x300;
         ((DummyEmGlobalFlags *)g_game_state)->event_flags |= 0x40;
-        arg0->damage_state = 1;
-        arg0->invuln_flags |= 0x80;
-        if (arg0->routine.b.sub_state == 0) {
-            sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
+        em->damage_state = 1;
+        em->invuln_flags |= 0x80;
+        if (em->routine.b.sub_state == 0) {
+            sndmgr_queue_sfx_3d(0x04000001, &em->pos_x);
         } else {
-            sndmgr_queue_sfx_3d(0x04010001, &arg0->pos_x);
+            sndmgr_queue_sfx_3d(0x04010001, &em->pos_x);
         }
     case DUMMY_STAGGER_PLAY:
-        actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            arg0->routine.word = 0x01000000;
-            arg0->damage_state = 0;
-            arg0->invuln_flags &= ~0x80;
+        actor_extract_anim_root_delta(em, anim_data, skel_data, 0);
+        if (skelanim_step_euler_keyframe(em, anim_data, skel_data, 0x400) != 0) {
+            em->routine.word = 0x01000000;
+            em->damage_state = 0;
+            em->invuln_flags &= ~0x80;
             ((DummyEmGlobalFlags *)g_game_state)->event_flags &= ~0x40;
         }
-        actor_apply_local_vel_xz(arg0, 0);
+        actor_apply_local_vel_xz(em, 0);
         break;
     }
 }
 
-void dummy_em_player_hit_knockback(DummyEmKnockbackWork *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->routine.b.b2) {
+void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 skel_data) {
+    switch (em->routine.b.b2) {
     case DUMMY_KNOCKBACK_LAUNCH_INIT:
-        arg0->anim_cmd = 0x01060300;
-        arg0->routine.b.b2 = 1;
-        arg0->move_speed_x = 0x320;
-        arg0->move_speed_z = 0;
+        em->anim_cmd = 0x01060300;
+        em->routine.b.b2 = 1;
+        em->move_speed_x = 0x320;
+        em->move_speed_z = 0;
         ((DummyEmGlobalFlags *)g_game_state)->event_flags |= 0x40;
-        arg0->damage_state = 1;
-        arg0->invuln_flags |= 0x80;
+        em->damage_state = 1;
+        em->invuln_flags |= 0x80;
     case DUMMY_KNOCKBACK_LAUNCH_SLIDE:
-        arg0->routine.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
-        arg0->move_speed_x -= 0x96;
-        if (arg0->move_speed_x < 0x12C) {
-            arg0->move_speed_x = 0x12C;
+        em->routine.b.b2 += skelanim_step_euler_keyframe(em, anim_data, skel_data, 0x400);
+        em->move_speed_x -= 0x96;
+        if (em->move_speed_x < 0x12C) {
+            em->move_speed_x = 0x12C;
         }
         break;
     case DUMMY_KNOCKBACK_RECOVER_INIT:
-        arg0->anim_cmd = 0x02000300;
-        arg0->routine.b.b2 = 3;
+        em->anim_cmd = 0x02000300;
+        em->routine.b.b2 = 3;
     case DUMMY_KNOCKBACK_RECOVER_SLIDE:
-        arg0->routine.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
-        arg0->move_speed_x -= 0x14;
-        if (arg0->move_speed_x < 0) {
-            arg0->move_speed_x = 0;
+        em->routine.b.b2 += skelanim_step_euler_keyframe(em, anim_data, skel_data, 0x400);
+        em->move_speed_x -= 0x14;
+        if (em->move_speed_x < 0) {
+            em->move_speed_x = 0;
         }
         break;
     case DUMMY_KNOCKBACK_DONE:
-        arg0->routine.w = 0x01000000;
-        arg0->damage_state = 1;
-        arg0->invuln_flags &= ~0x80;
+        em->routine.w = 0x01000000;
+        em->damage_state = 1;
+        em->invuln_flags &= ~0x80;
         ((DummyEmGlobalFlags *)g_game_state)->event_flags &= ~0x40;
         break;
     }
-    actor_apply_local_vel_xz(arg0, 0x800);
+    actor_apply_local_vel_xz(em, 0x800);
 }
 
-void dummy_em_player_dead_dispatch(DummyEmWork *arg0) {
-    k_dummy_em_pl_dead_tbl[arg0->routine.b.sub_state]();
+void dummy_em_player_dead_dispatch(DummyEmWork *em) {
+    k_dummy_em_pl_dead_tbl[em->routine.b.sub_state]();
 }

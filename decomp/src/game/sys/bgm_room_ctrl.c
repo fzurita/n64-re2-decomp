@@ -244,7 +244,7 @@ extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern s8 se_bank_push_group(s32, s32, s32);
 void bgm_ctrl_reset_channels_and_mode(void);
 void bgm_ctrl_reset_se_channels(void);
-void bgm_ctrl_set_output_mode_noop(s32 arg0);
+void bgm_ctrl_set_output_mode_noop(s32 mode);
 
 void bgm_ctrl_init_sound_engine(void) {
     s32 i;
@@ -421,24 +421,24 @@ void bgm_ctrl_reset_bgm_slots(void) {
     g_snd_door_edh_loaded_flag = 0;
 }
 
-void bgm_ctrl_set_output_mode_noop(s32 arg0) {
+void bgm_ctrl_set_output_mode_noop(s32 mode) {
 
 }
 
-void bgm_ctrl_set_stereo_mode(u8 arg0) {
-    s32 var_a0;
+void bgm_ctrl_set_stereo_mode(u8 stereo_mode) {
+    s32 cd_mode;
 
-    if (arg0) {
+    if (stereo_mode) {
         sndOutputMode(1);
-        var_a0 = 0;
+        cd_mode = 0;
     } else {
         sndOutputMode(0);
-        var_a0 = 1;
+        cd_mode = 1;
     }
-    rom_cd_stub_set_mode(var_a0);
+    rom_cd_stub_set_mode(cd_mode);
 }
 
-void bgm_ctrl_load_player_se_bank(u8 arg0) {
+void bgm_ctrl_load_player_se_bank(u8 player_id) {
     s32 buf;
 
     task_sleep(1);
@@ -449,23 +449,23 @@ void bgm_ctrl_load_player_se_bank(u8 arg0) {
     buf = ((s32)g_arena_asset_work_buf + 0x3210) & ~0xF;
     g_snd_edh_bank_player_ptr = buf;
     do {
-        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[arg0], (void *)buf, 1, &k_tag_core_edh);
-        g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[arg0], 4, 1);
-        ((SndSfxIdTablePtrs *)g_snd_sfx_id_table_ptrs)->player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[arg0];
+        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], (void *)buf, 1, &k_tag_core_edh);
+        g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[player_id], 4, 1);
+        ((SndSfxIdTablePtrs *)g_snd_sfx_id_table_ptrs)->player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[player_id];
         task_sleep(1);
     } while (g_snd_se_group_handles[4] == -1);
 }
 
-void bgm_ctrl_load_weapon_se_bank(u8 arg0) {
+void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
     u8 *buf = g_arena_asset_work_buf + 0x3100;
     if (g_snd_se_group_handles[1] >= 0) {
         se_bank_remove_group(5, 1);
         g_snd_se_group_handles[1] = -1;
     }
     do {
-        rom_archive_load_entry(k_bgm_wpn_se_edh_rom_ids[arg0], buf, 1, k_tag_arms_edt);
-        g_snd_se_group_handles[1] = se_bank_push_group(k_bgm_wpn_se_group_ids[arg0], 5, 1);
-        g_snd_sfx_id_table_ptrs[1] = k_bgm_wpn_se_sfx_table_ptrs[arg0];
+        rom_archive_load_entry(k_bgm_wpn_se_edh_rom_ids[weapon_id], buf, 1, k_tag_arms_edt);
+        g_snd_se_group_handles[1] = se_bank_push_group(k_bgm_wpn_se_group_ids[weapon_id], 5, 1);
+        g_snd_sfx_id_table_ptrs[1] = k_bgm_wpn_se_sfx_table_ptrs[weapon_id];
     } while (g_snd_se_group_handles[1] == -1);
 }
 
@@ -520,12 +520,12 @@ void bgm_ctrl_on_room_compact_noop(void) {
 
 }
 
-void bgm_ctrl_copy_room_bgm_table(u16 *arg0) {
+void bgm_ctrl_copy_room_bgm_table(u16 *src_table) {
     s32 i = 0x8E;
 
     do {
         i--;
-        ((GameStateRoomBgmTable *)g_game_state)->arr[i] = arg0[i];
+        ((GameStateRoomBgmTable *)g_game_state)->arr[i] = src_table[i];
     } while (i != 0);
 }
 

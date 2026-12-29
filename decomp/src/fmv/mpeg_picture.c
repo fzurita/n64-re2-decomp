@@ -79,15 +79,15 @@ extern void mpeg_motion_vector(s32 *, s32 *, s32, s32, s32, s32, s32);
 extern void mpeg_form_predictions(s32, s32, s32, s32, s32 (*)[2][2], s32 (*)[2], s32 *, s32);
 extern s32 mpeg_get_macroblock_type(void);
 extern void mpeg_submit_yuv_planes(u8 **);
-void mpeg_decode_picture_data(s32 arg0);
+void mpeg_decode_picture_data(s32 framenum);
 void mpeg_macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
                     s32 *pmotion_type, s32 *pmotion_vector_count,
                     s32 *pmv_format, s32 *pdmv, s32 *pmvscale, s32 *pdct_type);
 void mpeg_clear_block(s32 comp);
-void mpeg_sum_block(s32 arg0);
+void mpeg_sum_block(s32 comp);
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag);
 
-void mpeg_decode_picture(s32 arg0) {
+void mpeg_decode_picture(s32 framenum) {
     s32 cc;
     u8 *tmp;
 
@@ -111,9 +111,9 @@ void mpeg_decode_picture(s32 arg0) {
         }
     }
 
-    mpeg_decode_picture_data(arg0);
+    mpeg_decode_picture_data(framenum);
 
-    if (arg0 != 0) {
+    if (framenum != 0) {
         if ((g_mpeg_picture_structure == 3 || g_mpeg_second_field) && !g_mpeg_spatial_ref_flag) {
             if (g_mpeg_picture_coding_type == 3) {
                 mpeg_submit_yuv_planes(g_mpeg_aux_frame);
@@ -132,7 +132,7 @@ void mpeg_output_last_frame(void) {
     mpeg_submit_yuv_planes(g_mpeg_backward_ref_frame);
 }
 
-void mpeg_decode_picture_data(s32 arg0) {
+void mpeg_decode_picture_data(s32 framenum) {
     s32 MBA, MBAmax, MBAinc;
     s32 snr_MBA, snr_MBAinc;
     s32 macroblock_type, motion_type, dct_type;
@@ -582,24 +582,24 @@ void mpeg_clear_block(s32 comp) {
     p[15] = 0;
 }
 
-void mpeg_sum_block(s32 arg0) {
-    s32 temp_a0;
-    s32 var_a2;
-    u16 *var_a0;
-    u16 *var_a1;
-    u16 temp_v0;
+void mpeg_sum_block(s32 comp) {
+    s32 block_offset;
+    s32 i;
+    u16 *enhan_ptr;
+    u16 *base_ptr;
+    u16 enhan_val;
 
-    temp_a0 = arg0 << 7;
-    var_a1 = temp_a0 + ((s32)&g_mpeg_base_layer_blocks);
-    var_a0 = temp_a0 + ((s32)&g_mpeg_enhan_layer_blocks);
-    var_a2 = 0;
+    block_offset = comp << 7;
+    base_ptr = block_offset + ((s32)&g_mpeg_base_layer_blocks);
+    enhan_ptr = block_offset + ((s32)&g_mpeg_enhan_layer_blocks);
+    i = 0;
     do {
-        temp_v0 = *var_a0;
-        var_a0 += 1;
-        var_a2 += 1;
-        *var_a1 += temp_v0;
-        var_a1 += 1;
-    } while (var_a2 < 0x40);
+        enhan_val = *enhan_ptr;
+        enhan_ptr += 1;
+        i += 1;
+        *base_ptr += enhan_val;
+        base_ptr += 1;
+    } while (i < 0x40);
 }
 
 void mpeg_add_block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {

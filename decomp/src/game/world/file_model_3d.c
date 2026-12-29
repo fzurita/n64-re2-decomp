@@ -80,110 +80,110 @@ extern s16 g_gte_light_dir_mtx[3][3];
 extern s16 g_gte_light_col_mtx[3][3];
 extern StatFileMenuWork g_stat_work;
 
-void filemdl_transform_and_submit(FileModelWork *arg0, s32 arg1, s32 arg2) {
-    Mat32 sp10 = k_gte_identity_mtx;
-    Mat32 sp30;
-    Vec3s sp50;
-    Vec3s sp58;
-    s32 sp60[3];
-    Vec3s sp70;
+void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s32 slot_idx) {
+    Mat32 rot_mtx = k_gte_identity_mtx;
+    Mat32 unused_mtx;
+    Vec3s base_pos;
+    Vec3s rot_vec;
+    s32 trans_pos[3];
+    Vec3s offset_vec;
     s32 i, j;
     FileModelLights *lights;
-    (void)sp30;
+    (void)unused_mtx;
 
-    if (arg1 == 1) {
-        sp50.x = 0;
-        sp58.x = 0;
-        sp50.y = 0;
-        sp58.y = 0;
-        sp50.z = 0;
-        sp58.z = 0;
-        gte_rot_matrix_yxz(&sp58, &sp10);
-        gte_apply_matrix_asm(&sp10, &sp50, sp60);
+    if (layout_mode == 1) {
+        base_pos.x = 0;
+        rot_vec.x = 0;
+        base_pos.y = 0;
+        rot_vec.y = 0;
+        base_pos.z = 0;
+        rot_vec.z = 0;
+        gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
+        gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
         {
-            s32 x = sp50.x - 0x17;
-            arg0->pos_x = x - arg2;
+            s32 x = base_pos.x - 0x17;
+            model_work->pos_x = x - slot_idx;
         }
-        arg0->pos_y = (sp50.y + arg2 * 0x3E) - 0xDE;
-        arg0->pos_z = sp50.z + 0xE9;
-    } else if (arg1 == 2) {
+        model_work->pos_y = (base_pos.y + slot_idx * 0x3E) - 0xDE;
+        model_work->pos_z = base_pos.z + 0xE9;
+    } else if (layout_mode == 2) {
         s32 idx;
-        sp50.x = 0;
-        sp58.x = 0;
-        sp50.y = 0;
-        sp58.y = 0;
-        sp50.z = 0;
-        sp58.z = 0;
-        gte_rot_matrix_yxz(&sp58, &sp10);
-        gte_apply_matrix_asm(&sp10, &sp50, sp60);
-        sp70 = k_filemdl_default_rot;
-        idx = arg2;
-        if ((u32)arg2 >= 8U) {
-            idx = arg2 - 8;
-            sp70.x = -0xA;
-            sp70.y = 0xC;
-            sp70.z = 0xFF;
+        base_pos.x = 0;
+        rot_vec.x = 0;
+        base_pos.y = 0;
+        rot_vec.y = 0;
+        base_pos.z = 0;
+        rot_vec.z = 0;
+        gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
+        gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
+        offset_vec = k_filemdl_default_rot;
+        idx = slot_idx;
+        if ((u32)slot_idx >= 8U) {
+            idx = slot_idx - 8;
+            offset_vec.x = -0xA;
+            offset_vec.y = 0xC;
+            offset_vec.z = 0xFF;
         }
         {
-            s32 x = sp50.x - 0x17;
+            s32 x = base_pos.x - 0x17;
             s32 y, y2;
-            arg0->pos_x = (x - (s16)idx) + sp70.x;
-            y = sp50.y + ((s16)idx * 0x3E);
-            y2 = sp70.y - 0xDE;
-            arg0->pos_y = y + y2;
+            model_work->pos_x = (x - (s16)idx) + offset_vec.x;
+            y = base_pos.y + ((s16)idx * 0x3E);
+            y2 = offset_vec.y - 0xDE;
+            model_work->pos_y = y + y2;
         }
-        arg0->pos_z = sp50.z + sp70.z;
+        model_work->pos_z = base_pos.z + offset_vec.z;
     } else {
         StatFileMenuWork *m = &g_stat_work;
         s32 ang;
-        sp58.x = 0;
-        sp58.y = 0;
-        sp58.z = 0;
-        ang = m->carousel_angle + ((m->selected_idx - arg2) << 10);
-        sp58.y = -ang;
-        gte_rot_matrix_yxz(&sp58, &sp10);
-        sp50.x = 0x1AE;
-        sp50.y = 0;
-        sp50.z = 0;
-        gte_apply_matrix_asm(&sp10, &sp50, sp60);
-        arg0->pos_x = sp60[0];
-        arg0->pos_y = sp60[1];
-        arg0->pos_z = sp60[2];
+        rot_vec.x = 0;
+        rot_vec.y = 0;
+        rot_vec.z = 0;
+        ang = m->carousel_angle + ((m->selected_idx - slot_idx) << 10);
+        rot_vec.y = -ang;
+        gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
+        base_pos.x = 0x1AE;
+        base_pos.y = 0;
+        base_pos.z = 0;
+        gte_apply_matrix_asm(&rot_mtx, &base_pos, trans_pos);
+        model_work->pos_x = trans_pos[0];
+        model_work->pos_y = trans_pos[1];
+        model_work->pos_z = trans_pos[2];
         if (m->menu_mode == 8) {
-            arg0->rot_y += 0x26;
+            model_work->rot_y += 0x26;
         }
         if (m->menu_mode == 9) {
-            arg0->rot_y -= 0x26;
+            model_work->rot_y -= 0x26;
         }
         if (m->menu_mode == 0xB) {
-            arg0->pos_y += 0x26;
+            model_work->pos_y += 0x26;
         }
         if (m->menu_mode == 0xC) {
-            arg0->pos_y -= 0x26;
+            model_work->pos_y -= 0x26;
         }
         if (m->menu_mode < 9U) {
-            if (arg0->pos_x >= 0) {
-                arg0->pos_x -= (m->slide_step + 2) * 2;
-                if (arg0->pos_x <= 0) {
-                    arg0->pos_x = 0;
+            if (model_work->pos_x >= 0) {
+                model_work->pos_x -= (m->slide_step + 2) * 2;
+                if (model_work->pos_x <= 0) {
+                    model_work->pos_x = 0;
                     goto do_neg;
                 }
             } else {
 do_neg:
-                arg0->pos_x += (m->slide_step + 2) * 2;
-                if (arg0->pos_x >= 0) {
-                    arg0->pos_x = 0;
+                model_work->pos_x += (m->slide_step + 2) * 2;
+                if (model_work->pos_x >= 0) {
+                    model_work->pos_x = 0;
                 }
             }
         } else {
-            arg0->pos_x = 0;
+            model_work->pos_x = 0;
         }
     }
 
-    gte_rot_matrix_yxz(&arg0->rot_x, arg0->mat4);
-    gte_comp_matrix_asm(arg0->parent_mtx, arg0->mat4, arg0->mat34);
-    gte_mtx_to_n64_mtx(arg0->mat34, arg0->n64_mtx);
-    lights = &arg0->lights;
+    gte_rot_matrix_yxz(&model_work->rot_x, model_work->mat4);
+    gte_comp_matrix_asm(model_work->parent_mtx, model_work->mat4, model_work->mat34);
+    gte_mtx_to_n64_mtx(model_work->mat34, model_work->n64_mtx);
+    lights = &model_work->lights;
     i = 0;
     while (1) {
         f32 fx, fy, fz, scale;
@@ -212,7 +212,7 @@ do_neg:
         i++;
     }
     lights->num = 3;
-    camutil_noop_d(arg0->trans_buf);
-    arg0->model_gfx = arg0->model_data[2];
-    t64rq_enqueue_static_model(&arg0->lights);
+    camutil_noop_d(model_work->trans_buf);
+    model_work->model_gfx = model_work->model_data[2];
+    t64rq_enqueue_static_model(&model_work->lights);
 }

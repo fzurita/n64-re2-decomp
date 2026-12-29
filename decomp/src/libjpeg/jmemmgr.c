@@ -202,7 +202,7 @@ extern void jmemnobs_free_small(void *, void *, s32);
 extern void *jmemnobs_get_small(void *, s32);
 extern s32 jmemnobs_mem_init(void);
 extern void jmemnobs_mem_term(void *);
-s32 jutils_round_up(s32 arg0, s32 arg1);
+s32 jutils_round_up(s32 value, s32 multiple);
 
 
 LOCAL void
@@ -405,46 +405,46 @@ alloc_barray (j_common_ptr cinfo, int pool_id,
 }
 
 
-void jmemmgr_request_virt_sarray(JmemCommonCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    JmemMgrView *mem = arg0->mem;
+void jmemmgr_request_virt_sarray(JmemCommonCtx *cinfo, s32 pool_id, s32 samplesperrow, s32 numrows, s32 maxaccess) {
+    JmemMgrView *mem = cinfo->mem;
     JmemVirtSarrayNode *node;
 
-    if (arg1 != 1) {
+    if (pool_id != 1) {
         do {
-            arg0->err->msg_code = 0xB;
-            arg0->err->msg_parm = arg1;
-            arg0->err->fn();
+            cinfo->err->msg_code = 0xB;
+            cinfo->err->msg_parm = pool_id;
+            cinfo->err->fn();
         } while (0);
     }
-    arg3 = jutils_round_up(arg3, arg4);
-    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
+    numrows = jutils_round_up(numrows, maxaccess);
+    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
     node->mem_buffer = 0;
-    node->rows_in_array = arg3;
-    node->samplesperrow = arg2;
-    node->unitheight = arg4;
+    node->rows_in_array = numrows;
+    node->samplesperrow = samplesperrow;
+    node->unitheight = maxaccess;
     node->b_s_open = 0;
     node->next = mem->virt_sarray_list;
     mem->virt_sarray_list = node;
 }
 
 
-void jmemmgr_request_virt_barray(JmemCommonCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    JmemMgrView *mem = arg0->mem;
+void jmemmgr_request_virt_barray(JmemCommonCtx *cinfo, s32 pool_id, s32 blocksperrow, s32 numrows, s32 maxaccess) {
+    JmemMgrView *mem = cinfo->mem;
     JmemVirtSarrayNode *node;
 
-    if (arg1 != 1) {
+    if (pool_id != 1) {
         do {
-            arg0->err->msg_code = 0xB;
-            arg0->err->msg_parm = arg1;
-            arg0->err->fn();
+            cinfo->err->msg_code = 0xB;
+            cinfo->err->msg_parm = pool_id;
+            cinfo->err->fn();
         } while (0);
     }
-    arg3 = jutils_round_up(arg3, arg4);
-    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
+    numrows = jutils_round_up(numrows, maxaccess);
+    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
     node->mem_buffer = 0;
-    node->rows_in_array = arg3;
-    node->samplesperrow = arg2;
-    node->unitheight = arg4;
+    node->rows_in_array = numrows;
+    node->samplesperrow = blocksperrow;
+    node->unitheight = maxaccess;
     node->b_s_open = 0;
     node->next = mem->virt_barray_list;
     mem->virt_barray_list = node;
@@ -678,51 +678,51 @@ mark_dirty:
 }
 
 
-void jmemmgr_free_pool(JmemPoolCinfo *arg0, u32 arg1) {
-    JmemPoolMemMgr *mem = arg0->mem;
+void jmemmgr_free_pool(JmemPoolCinfo *cinfo, u32 pool_id) {
+    JmemPoolMemMgr *mem = cinfo->mem;
     JmemPoolHdr *hdr;
     void *next;
     s32 freed;
 
-    if (arg1 >= 2U) {
-        arg0->err->msg_code = 11;
-        arg0->err->msg_parm = arg1;
-        arg0->err->error_exit();
+    if (pool_id >= 2U) {
+        cinfo->err->msg_code = 11;
+        cinfo->err->msg_parm = pool_id;
+        cinfo->err->error_exit();
     }
-    if (arg1 == 1) {
+    if (pool_id == 1) {
         for (next = mem->virt_sarray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
             if (((JmemVirtArrayHdr *)next)->open) {
                 ((JmemVirtArrayHdr *)next)->open = 0;
-                ((JmemVirtArrayHdr *)next)->close_backing_store(arg0, ((JmemVirtArrayHdr *)next)->info);
+                ((JmemVirtArrayHdr *)next)->close_backing_store(cinfo, ((JmemVirtArrayHdr *)next)->info);
             }
         }
         mem->virt_sarray_list = NULL;
         for (next = mem->virt_barray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
             if (((JmemVirtArrayHdr *)next)->open) {
                 ((JmemVirtArrayHdr *)next)->open = 0;
-                ((JmemVirtArrayHdr *)next)->close_backing_store(arg0, ((JmemVirtArrayHdr *)next)->info);
+                ((JmemVirtArrayHdr *)next)->close_backing_store(cinfo, ((JmemVirtArrayHdr *)next)->info);
             }
         }
         mem->virt_barray_list = NULL;
     }
-    hdr = mem->large_list[arg1];
-    mem->large_list[arg1] = NULL;
+    hdr = mem->large_list[pool_id];
+    mem->large_list[pool_id] = NULL;
 loop1:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jmemnobs_free_large(arg0, hdr, freed);
+        jmemnobs_free_large(cinfo, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (JmemPoolHdr *)next;
         goto loop1;
     }
-    hdr = mem->small_list[arg1];
-    mem->small_list[arg1] = NULL;
+    hdr = mem->small_list[pool_id];
+    mem->small_list[pool_id] = NULL;
 loop2:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jmemnobs_free_small(arg0, hdr, freed);
+        jmemnobs_free_small(cinfo, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (JmemPoolHdr *)next;
         goto loop2;
@@ -730,32 +730,32 @@ loop2:
 }
 
 
-void jmemmgr_self_destruct(JmemPoolCinfo *arg0) {
-    s32 var_s0;
+void jmemmgr_self_destruct(JmemPoolCinfo *cinfo) {
+    s32 pool;
 
-    var_s0 = 1;
+    pool = 1;
     do {
-        jmemmgr_free_pool(arg0, var_s0);
-        var_s0 -= 1;
-    } while (var_s0 >= 0);
-    jmemnobs_free_small(arg0, arg0->mem, 0x50);
-    arg0->mem = NULL;
-    jmemnobs_mem_term(arg0);
+        jmemmgr_free_pool(cinfo, pool);
+        pool -= 1;
+    } while (pool >= 0);
+    jmemnobs_free_small(cinfo, cinfo->mem, 0x50);
+    cinfo->mem = NULL;
+    jmemnobs_mem_term(cinfo);
 }
 
 
-void jmemmgr_init_memory_mgr(JmemInitCinfo *arg0) {
+void jmemmgr_init_memory_mgr(JmemInitCinfo *cinfo) {
     s32 max_mem;
     JmemInitMemMgr *mem;
     s32 i;
-    arg0->mem = NULL;
+    cinfo->mem = NULL;
     max_mem = jmemnobs_mem_init();
-    mem = (JmemInitMemMgr *)jmemnobs_get_small(arg0, 0x50);
+    mem = (JmemInitMemMgr *)jmemnobs_get_small(cinfo, 0x50);
     if (mem == NULL) {
-        jmemnobs_mem_term(arg0);
-        arg0->err->msg_code = 0x2E;
-        arg0->err->msg_parm = 0;
-        arg0->err->err(arg0);
+        jmemnobs_mem_term(cinfo);
+        cinfo->err->msg_code = 0x2E;
+        cinfo->err->msg_parm = 0;
+        cinfo->err->err(cinfo);
     }
     mem->alloc_small_fn = (void *)alloc_small;
     mem->alloc_large_fn = (void *)alloc_large;
@@ -776,78 +776,78 @@ void jmemmgr_init_memory_mgr(JmemInitCinfo *arg0) {
     mem->virt_sarray_list = 0;
     mem->virt_barray_list = 0;
     mem->total_space_allocated = 0x50;
-    arg0->mem = mem;
+    cinfo->mem = mem;
 }
 
 
-s32 jutils_div_round_up(s32 arg0, s32 arg1) {
-    return (s32) ((arg0 + arg1) - 1) / arg1;
+s32 jutils_div_round_up(s32 numerator, s32 denominator) {
+    return (s32) ((numerator + denominator) - 1) / denominator;
 }
 
 
-s32 jutils_round_up(s32 arg0, s32 arg1) {
-    arg0 = arg0 - 1;
-    arg0 += arg1;
-    return arg0 - (arg0 % arg1);
+s32 jutils_round_up(s32 value, s32 multiple) {
+    value = value - 1;
+    value += multiple;
+    return value - (value % multiple);
 }
 
 
-void jutils_copy_sample_rows(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 var_t0;
-    s32 var_v1;
-    u8 **var_a0;
-    u8 **var_a2;
-    u8 *var_a1;
-    u8 *var_a3;
+void jutils_copy_sample_rows(s32 input_array, s32 source_row, s32 output_array, s32 dest_row, s32 num_rows, s32 num_cols) {
+    s32 row;
+    s32 col;
+    u8 **in_row_ptr;
+    u8 **out_row_ptr;
+    u8 *out_ptr;
+    u8 *in_ptr;
 
-    var_a0 = (u8 **)(arg0 + (arg1 * 4));
-    var_t0 = arg4;
-    var_a2 = (u8 **)(arg2 + (arg3 * 4));
-    if (var_t0 > 0) {
+    in_row_ptr = (u8 **)(input_array + (source_row * 4));
+    row = num_rows;
+    out_row_ptr = (u8 **)(output_array + (dest_row * 4));
+    if (row > 0) {
         do {
-            var_a3 = *var_a0++;
-            var_a1 = *var_a2++;
-            for (var_v1 = arg5; var_v1 != 0; var_v1--) {
-                *var_a1++ = *var_a3++;
+            in_ptr = *in_row_ptr++;
+            out_ptr = *out_row_ptr++;
+            for (col = num_cols; col != 0; col--) {
+                *out_ptr++ = *in_ptr++;
             }
-            var_t0 -= 1;
-        } while (var_t0 > 0);
+            row -= 1;
+        } while (row > 0);
     }
 }
 
 
-void jutils_copy_block_row(u16 *arg0, u16 *arg1, s32 arg2) {
-    s32 var_a2;
-    u16 *var_a0;
-    u16 *var_a1;
-    u16 temp_v0;
+void jutils_copy_block_row(u16 *input_row, u16 *output_row, s32 num_blocks) {
+    s32 count;
+    u16 *src;
+    u16 *dst;
+    u16 coeff;
 
-    var_a0 = arg0;
-    var_a1 = arg1;
-    var_a2 = arg2 << 6;
-    if (var_a2 > 0) {
+    src = input_row;
+    dst = output_row;
+    count = num_blocks << 6;
+    if (count > 0) {
         do {
-            temp_v0 = *var_a0;
-            var_a0 += 1;
-            var_a2 -= 1;
-            *var_a1 = temp_v0;
-            var_a1 += 1;
-        } while (var_a2 > 0);
+            coeff = *src;
+            src += 1;
+            count -= 1;
+            *dst = coeff;
+            dst += 1;
+        } while (count > 0);
     }
 }
 
 
-void jutils_zero_far(s8 *arg0, s32 arg1) {
-    s32 var_a1;
-    s8 *var_a0;
+void jutils_zero_far(s8 *target, s32 bytestozero) {
+    s32 count;
+    s8 *dst;
 
-    var_a0 = arg0;
-    var_a1 = arg1;
-    if (var_a1 != 0) {
+    dst = target;
+    count = bytestozero;
+    if (count != 0) {
         do {
-            *var_a0 = 0;
-            var_a1 -= 1;
-            var_a0 += 1;
-        } while (var_a1 != 0);
+            *dst = 0;
+            count -= 1;
+            dst += 1;
+        } while (count != 0);
     }
 }

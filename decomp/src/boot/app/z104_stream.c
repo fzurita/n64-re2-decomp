@@ -45,83 +45,83 @@ extern void inflateEnd(ZStreamCtx *);
 extern void *memcpy(void *, const void *, u32);
 extern void romdma_read_sync_swapped_args(u32, void *, u32);
 u32 z104_refill_input(Z104InputStream *ctx);
-s32 z104_advance_output(ZStreamCtx *arg0);
+s32 z104_advance_output(ZStreamCtx *ctx);
 
-void *z104_stream_open_default(Z104StreamHeader *arg0) {
-    arg0->zalloc = 0;
-    arg0->zfree = 0;
-    arg0->opaque = 0;
+void *z104_stream_open_default(Z104StreamHeader *stream) {
+    stream->zalloc = 0;
+    stream->zfree = 0;
+    stream->opaque = 0;
     if (g_z104_heap_base == 0) {
         g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
     }
     z104_alloc_init(g_z104_heap_base);
-    arg0->in_buf = (s32)z104_alloc_block(0x8000);
-    return arg0;
+    stream->in_buf = (s32)z104_alloc_block(0x8000);
+    return stream;
 }
 
-void *z104_stream_open_at(Z104StreamHeader *arg0, s32 arg1) {
-    arg0->zalloc = 0;
-    arg0->zfree = 0;
-    arg0->opaque = 0;
-    z104_alloc_init(arg1);
-    arg0->in_buf = (s32)z104_alloc_block(0x8000);
-    return arg0;
+void *z104_stream_open_at(Z104StreamHeader *stream, s32 heap_base) {
+    stream->zalloc = 0;
+    stream->zfree = 0;
+    stream->opaque = 0;
+    z104_alloc_init(heap_base);
+    stream->in_buf = (s32)z104_alloc_block(0x8000);
+    return stream;
 }
 
-void z104_stream_close(Z104StreamHeader *arg0, s32 arg1) {
-    z104_free_block(arg0->in_buf);
-    if (arg1 & 1) {
-        arena_free_intsafe(arg0);
+void z104_stream_close(Z104StreamHeader *stream, s32 free_self) {
+    z104_free_block(stream->in_buf);
+    if (free_self & 1) {
+        arena_free_intsafe(stream);
     }
 }
 
-s32 z104_inflate_buffer(ZStreamCtx *arg0, s32 arg1, u8 * arg2, s32 arg3) {
+s32 z104_inflate_buffer(ZStreamCtx *ctx, s32 src_addr, u8 * dst_buf, s32 src_len) {
     
-    arg0->src_addr = arg1;
-    arg0->out_cursor = arg2;
-    arg0->avail_out = 0x8000;
-    arg0->z_status = 0;
-    arg0->avail_in = 0;
-    arg0->eof_flag = 0;
-    arg0->total_src_len = arg3;
-    arg0->src_rem = arg3;
-    arg0->next_out = arg0->out_cursor;
-    inflateInit_(arg0, &k_z104_zlib_version_str, 0x38);
+    ctx->src_addr = src_addr;
+    ctx->out_cursor = dst_buf;
+    ctx->avail_out = 0x8000;
+    ctx->z_status = 0;
+    ctx->avail_in = 0;
+    ctx->eof_flag = 0;
+    ctx->total_src_len = src_len;
+    ctx->src_rem = src_len;
+    ctx->next_out = ctx->out_cursor;
+    inflateInit_(ctx, &k_z104_zlib_version_str, 0x38);
     while (1) {
         s32 cond = (g_doortrans_active_flag != 0 && g_n64_sched_si_poll_pending != 0);
         if (cond) {
             task_sleep(1);
             g_n64_sched_si_poll_pending = 0;
         }
-        if (arg0->eof_flag != 0) {
+        if (ctx->eof_flag != 0) {
             break;
         }
-        if (z104_refill_input(arg0) == 0) {
+        if (z104_refill_input(ctx) == 0) {
             break;
         }
-        arg0->z_status = inflate(arg0, 0);
-        z104_advance_output(arg0);
-        if (arg0->z_status != 0) {
-            break;
-        }
-    }
-    while (arg0->eof_flag == 0) {
-        arg0->z_status = inflate(arg0, 4);
-        if (z104_advance_output(arg0) == 0) {
-            break;
-        }
-        if (arg0->z_status != 0) {
+        ctx->z_status = inflate(ctx, 0);
+        z104_advance_output(ctx);
+        if (ctx->z_status != 0) {
             break;
         }
     }
-    inflateEnd(arg0);
-    if (arg0->eof_flag == 0 && arg0->z_status < 2U) {
-        arg0->z_status = 0;
+    while (ctx->eof_flag == 0) {
+        ctx->z_status = inflate(ctx, 4);
+        if (z104_advance_output(ctx) == 0) {
+            break;
+        }
+        if (ctx->z_status != 0) {
+            break;
+        }
     }
-    if (arg0->z_status != 0) {
+    inflateEnd(ctx);
+    if (ctx->eof_flag == 0 && ctx->z_status < 2U) {
+        ctx->z_status = 0;
+    }
+    if (ctx->z_status != 0) {
         RE2_BREAK0();
     }
-    return arg0->total_out;
+    return ctx->total_out;
 
 }
 
@@ -151,16 +151,16 @@ u32 z104_refill_input(Z104InputStream *ctx) {
     return ctx->avail_in;
 }
 
-s32 z104_advance_output(ZStreamCtx *arg0) {
+s32 z104_advance_output(ZStreamCtx *ctx) {
     u8 *next_pos;
     s32 written;
 
-    written = 0x8000 - arg0->avail_out;
+    written = 0x8000 - ctx->avail_out;
     if (written != 0) {
-        arg0->avail_out = 0x8000;
-        next_pos = arg0->out_cursor + written;
-        arg0->out_cursor = next_pos;
-        arg0->next_out = next_pos;
+        ctx->avail_out = 0x8000;
+        next_pos = ctx->out_cursor + written;
+        ctx->out_cursor = next_pos;
+        ctx->next_out = next_pos;
     }
     return written;
 }
@@ -176,6 +176,6 @@ void *z104_zcalloc(void *opaque, u32 items, u32 size) {
     return z104_alloc_block(items * size);
 }
 
-void z104_zcfree(s32 arg0, s32 arg1) {
-    z104_free_block(arg1);
+void z104_zcfree(s32 opaque, s32 ptr) {
+    z104_free_block(ptr);
 }

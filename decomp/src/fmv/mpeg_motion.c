@@ -46,26 +46,26 @@ extern s32 speech_player_play(s32, s32, s32, s32, s32, s32, s32);
 extern void speech_player_stop(s32);
 extern void sndSilence(void);
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
-void mpeg_decode_motion_vector(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
 
-void mpeg_motion_vectors(Pair8 *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
-    s32 temp_v0;
+void mpeg_motion_vectors(Pair8 *PMV, s32 dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
+    s32 field_select;
 
-    if (arg4 == 1) {
-        if ((arg5 == 0) && (arg8 == 0)) {
-            temp_v0 = mpeg_get_bits(1);
-            arg2[arg3] = temp_v0;
-            arg2[arg3 + 2] = temp_v0;
+    if (motion_vector_count == 1) {
+        if ((mv_format == 0) && (dmv == 0)) {
+            field_select = mpeg_get_bits(1);
+            motion_vertical_field_select[s] = field_select;
+            motion_vertical_field_select[s + 2] = field_select;
         }
-        mpeg_motion_vector(&arg0[arg3], arg1, arg6, arg7, arg8, arg9, 0);
-        arg0[arg3 + 2].a = arg0[arg3].a;
-        arg0[arg3 + 2].b = arg0[arg3].b;
+        mpeg_motion_vector(&PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+        PMV[s + 2].a = PMV[s].a;
+        PMV[s + 2].b = PMV[s].b;
         return;
     }
-    arg2[arg3] = mpeg_get_bits(1);
-    mpeg_motion_vector(&arg0[arg3], arg1, arg6, arg7, arg8, arg9, 0);
-    arg2[arg3 + 2] = mpeg_get_bits(1);
-    mpeg_motion_vector(&arg0[arg3 + 2], arg1, arg6, arg7, arg8, arg9, 0);
+    motion_vertical_field_select[s] = mpeg_get_bits(1);
+    mpeg_motion_vector(&PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    motion_vertical_field_select[s + 2] = mpeg_get_bits(1);
+    mpeg_motion_vector(&PMV[s + 2], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
 }
 
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector) {
@@ -93,31 +93,31 @@ void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32
     }
 }
 
-void mpeg_decode_motion_vector(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 var_t0;
-    s32 temp_t1;
+void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector) {
+    s32 vec;
+    s32 lim;
 
-    var_t0 = *arg0;
-    temp_t1 = 0x10 << arg1;
-    if (arg4 != 0) {
-        var_t0 >>= 1;
+    vec = *pred;
+    lim = 0x10 << r_size;
+    if (full_pel_vector != 0) {
+        vec >>= 1;
     }
-    if (arg2 > 0) {
-        s32 next = var_t0 + 1;
-        var_t0 = next + (((arg2 - 1) << arg1) + arg3);
-        if (var_t0 >= temp_t1) {
-            var_t0 -= temp_t1 * 2;
+    if (motion_code > 0) {
+        s32 next = vec + 1;
+        vec = next + (((motion_code - 1) << r_size) + motion_residual);
+        if (vec >= lim) {
+            vec -= lim * 2;
         }
-    } else if (arg2 < 0) {
-        s32 next = var_t0 - 1;
-        var_t0 = next - (((-arg2 - 1) << arg1) + arg3);
-        if (var_t0 < -temp_t1) {
-            var_t0 += temp_t1 * 2;
+    } else if (motion_code < 0) {
+        s32 next = vec - 1;
+        vec = next - (((-motion_code - 1) << r_size) + motion_residual);
+        if (vec < -lim) {
+            vec += lim * 2;
         }
     }
-    *arg0 = var_t0;
-    if (arg4 != 0) {
-        *arg0 = var_t0 * 2;
+    *pred = vec;
+    if (full_pel_vector != 0) {
+        *pred = vec * 2;
     }
 }
 
@@ -147,18 +147,18 @@ void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
     }
 }
 
-s32 mpeg_audio_start_bgm(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
+s32 mpeg_audio_start_bgm(s32 archive_id, s32 group_id, s32 song_id) {
+    s32 seq_handle;
 
-    rom_archive_load_entry(arg0, (g_arena_asset_work_buf + 0x3B807) & ~7, 0, 0);
-    arg1 = (u16)arg1;
-    se_bank_push_group(arg1, 8, 1);
-    temp_v0 = sndSeqPlay(arg1, (u16)arg2, (g_arena_asset_work_buf + 0x3B807) & ~7, 0);
-    sndSeqVolume(((u32)(g_snd_bgm_master_vol * 0x7F) / 100U) & 0xFF, 0, temp_v0, 0);
-    return temp_v0;
+    rom_archive_load_entry(archive_id, (g_arena_asset_work_buf + 0x3B807) & ~7, 0, 0);
+    group_id = (u16)group_id;
+    se_bank_push_group(group_id, 8, 1);
+    seq_handle = sndSeqPlay(group_id, (u16)song_id, (g_arena_asset_work_buf + 0x3B807) & ~7, 0);
+    sndSeqVolume(((u32)(g_snd_bgm_master_vol * 0x7F) / 100U) & 0xFF, 0, seq_handle, 0);
+    return seq_handle;
 }
 
-void mpeg_audio_stop_bgm(s32 arg0) {
+void mpeg_audio_stop_bgm(s32 seq_handle) {
     sndSeqStop();
     se_bank_remove_group(8, 1);
 }

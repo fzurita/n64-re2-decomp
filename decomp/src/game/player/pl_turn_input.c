@@ -48,32 +48,32 @@ extern s8 k_analog_stick_run_thresh_y;
 extern s32 g_analog_stick_mag;
 extern s32 g_sca_last_hit_col_ptr;
 
-void pl_input_turn(PlayerTurnActor *arg0, s32 arg1, s32 arg2) {
+void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
     u8 turn_spd[3] = { 80, 48, 32 };
     s32 v1;
     s32 stick_x;
 
-    if (((u8 *)arg0)[6] == 0 || arg0->anim_frame == 0) {
-        s32 hp = arg0->hp;
-        s32 old = arg0->health_tier;
-        arg0->health_tier = 0;
+    if (((u8 *)player)[6] == 0 || player->anim_frame == 0) {
+        s32 hp = player->hp;
+        s32 old = player->health_tier;
+        player->health_tier = 0;
         if (hp < 0x65) {
-            arg0->health_tier = 1;
+            player->health_tier = 1;
         }
         if (g_game_state.poison_timer != 0) {
-            arg0->health_tier = 1;
+            player->health_tier = 1;
         }
         if (hp < 0x15) {
-            arg0->health_tier = 2;
+            player->health_tier = 2;
         }
-        if (old != arg0->health_tier) {
-            ((u8 *)arg0)[6] = 0;
+        if (old != player->health_tier) {
+            ((u8 *)player)[6] = 0;
         }
     }
     stick_x = g_game_state.stick_x;
-    if (!(arg1 & 0xA) && stick_x >= k_analog_stick_deadzone_neg_x && k_analog_stick_deadzone_pos_x >= stick_x) {
+    if (!(btn_held & 0xA) && stick_x >= k_analog_stick_deadzone_neg_x && k_analog_stick_deadzone_pos_x >= stick_x) {
         analog_cam_update_yaw();
-        arg0->state_word = 0x01000000;
+        player->state_word = 0x01000000;
     }
     if (g_game_state.control_mode < 2) {
         v1 = g_game_state.stick_y;
@@ -85,35 +85,35 @@ void pl_input_turn(PlayerTurnActor *arg0, s32 arg1, s32 arg2) {
         sq = (f32)(tmp + v1 * v1);
         v1 = g_analog_stick_mag = (s32)(sq * fmath_rsqrtf(sq));
     }
-    if ((arg1 & 4) && v1 < k_analog_stick_deadzone_neg_y) {
-        arg0->state_word = 0x01030000;
+    if ((btn_held & 4) && v1 < k_analog_stick_deadzone_neg_y) {
+        player->state_word = 0x01030000;
     }
-    if ((arg1 & 1) || k_analog_stick_deadzone_pos_y < v1) {
-        arg0->state_word = 0x01010000;
-        if (((arg1 & 0x200) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.status_flags & 0x2000)) {
-            arg0->state_word = 0x01020000;
+    if ((btn_held & 1) || k_analog_stick_deadzone_pos_y < v1) {
+        player->state_word = 0x01010000;
+        if (((btn_held & 0x200) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.status_flags & 0x2000)) {
+            player->state_word = 0x01020000;
         }
     }
-    if (arg1 & 2) {
-        arg0->rot_y += turn_spd[arg0->health_tier];
-    } else if (arg1 & 8) {
-        arg0->rot_y -= turn_spd[arg0->health_tier];
+    if (btn_held & 2) {
+        player->rot_y += turn_spd[player->health_tier];
+    } else if (btn_held & 8) {
+        player->rot_y -= turn_spd[player->health_tier];
     } else {
-        analog_pl_steer_heading(arg0, turn_spd[arg0->health_tier]);
+        analog_pl_steer_heading(player, turn_spd[player->health_tier]);
     }
-    if ((arg1 & 0x80) || (arg2 & 0x80)) {
-        if (arg0->col_flags & 0x10) {
-            sca_trigger_stairs(arg0, 0x1C2, g_sca_last_hit_col_ptr);
+    if ((btn_held & 0x80) || (btn_trig & 0x80)) {
+        if (player->col_flags & 0x10) {
+            sca_trigger_stairs(player, 0x1C2, g_sca_last_hit_col_ptr);
             return;
         }
-        if (col_pl_check_climb_drop(((u8 *)arg0)[8] + 4) != 0) {
+        if (col_pl_check_climb_drop(((u8 *)player)[8] + 4) != 0) {
             return;
         }
-        if (arg2 & 0x80) {
+        if (btn_trig & 0x80) {
             g_game_state.status_flags |= 0x200000;
         }
     }
-    if ((arg1 & 0x100) && (arg0->equip_flags & 0xFFF)) {
-        arg0->state_word = 0x01050000;
+    if ((btn_held & 0x100) && (player->equip_flags & 0xFFF)) {
+        player->state_word = 0x01050000;
     }
 }

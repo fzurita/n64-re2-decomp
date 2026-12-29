@@ -126,14 +126,14 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
   }
 }
 
-void jddctmgr_start_output_pass(JpegDecompView *arg0) {
+void jddctmgr_start_output_pass(JpegDecompView *cinfo) {
     s32 i;
-    JpegCompInfoView *p = arg0->comp_info;
-    for (i = 0; i < arg0->count; i++, p++) {
+    JpegCompInfoView *p = cinfo->comp_info;
+    for (i = 0; i < cinfo->count; i++, p++) {
         if (p->component_needed != 0 && p->dct_table == 0) {
-            arg0->err->msg_code = 0x2C;
-            arg0->err->msg_parm_i0 = p->quant_tbl_no;
-            arg0->err->error_exit(arg0);
+            cinfo->err->msg_code = 0x2C;
+            cinfo->err->msg_parm_i0 = p->quant_tbl_no;
+            cinfo->err->error_exit(cinfo);
         }
     }
 }

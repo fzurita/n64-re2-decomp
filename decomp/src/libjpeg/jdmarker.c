@@ -124,30 +124,30 @@ read_restart_marker (j_decompress_ptr cinfo);
 METHODDEF void
 reset_marker_reader (j_decompress_ptr cinfo);
 
-void jdmarker_get_soi(JpegDecompSoi *arg0) {
+void jdmarker_get_soi(JpegDecompSoi *cinfo) {
     s32 i;
 
-    arg0->err->msg_code = 0x5E;
-    arg0->err->emit_message(arg0, 1);
-    if (arg0->marker->saw_SOI != 0) {
-        arg0->err->msg_code = 0x35;
-        arg0->err->error_exit(arg0);
+    cinfo->err->msg_code = 0x5E;
+    cinfo->err->emit_message(cinfo, 1);
+    if (cinfo->marker->saw_SOI != 0) {
+        cinfo->err->msg_code = 0x35;
+        cinfo->err->error_exit(cinfo);
     }
     for (i = 0; i < 0x10; i++) {
-        arg0->arith_dc_L[i] = 0;
-        arg0->arith_dc_U[i] = 1;
-        arg0->arith_ac_K[i] = 5;
+        cinfo->arith_dc_L[i] = 0;
+        cinfo->arith_dc_U[i] = 1;
+        cinfo->arith_ac_K[i] = 5;
     }
-    arg0->X_density = 1;
-    arg0->Y_density = 1;
-    arg0->restart_interval = 0;
-    arg0->jpeg_color_space = 0;
-    arg0->CCIR601_sampling = 0;
-    arg0->saw_JFIF_marker = 0;
-    arg0->density_unit = 0;
-    arg0->saw_Adobe_marker = 0;
-    arg0->Adobe_transform = 0;
-    arg0->marker->saw_SOI = 1;
+    cinfo->X_density = 1;
+    cinfo->Y_density = 1;
+    cinfo->restart_interval = 0;
+    cinfo->jpeg_color_space = 0;
+    cinfo->CCIR601_sampling = 0;
+    cinfo->saw_JFIF_marker = 0;
+    cinfo->density_unit = 0;
+    cinfo->saw_Adobe_marker = 0;
+    cinfo->Adobe_transform = 0;
+    cinfo->marker->saw_SOI = 1;
 }
 
 #define JPEG_INTERNALS
@@ -820,28 +820,28 @@ read_markers (j_decompress_ptr cinfo)
   } /* end loop */
 }
 
-s32 jdmarker_read_restart_marker(j_decompress_ptr arg0) {
-    s32 var_v0;
-    struct jpeg_marker_reader *temp_a0;
+s32 jdmarker_read_restart_marker(j_decompress_ptr cinfo) {
+    s32 ok;
+    struct jpeg_marker_reader *marker;
 
-    if ((arg0->unread_marker != 0) || (var_v0 = 0, (next_marker(arg0) != 0))) {
-        if (arg0->unread_marker != (arg0->marker->next_restart_num + 0xD0)) {
-            if ((*arg0->src->resync_to_restart)(arg0) == 0) {
+    if ((cinfo->unread_marker != 0) || (ok = 0, (next_marker(cinfo) != 0))) {
+        if (cinfo->unread_marker != (cinfo->marker->next_restart_num + 0xD0)) {
+            if ((*cinfo->src->resync_to_restart)(cinfo) == 0) {
                 return 0;
             }
             goto advance_restart;
         }
-        arg0->err->msg_code = 0x5A;
-        arg0->err->msg_parm.i[0] = arg0->marker->next_restart_num;
-        (*arg0->err->emit_message)((j_common_ptr)arg0, 2);
-        arg0->unread_marker = 0;
+        cinfo->err->msg_code = 0x5A;
+        cinfo->err->msg_parm.i[0] = cinfo->marker->next_restart_num;
+        (*cinfo->err->emit_message)((j_common_ptr)cinfo, 2);
+        cinfo->unread_marker = 0;
 advance_restart:
-        temp_a0 = arg0->marker;
-        var_v0 = 1;
-        temp_a0->next_restart_num = (temp_a0->next_restart_num + 1) & 7;
-        return var_v0;
+        marker = cinfo->marker;
+        ok = 1;
+        marker->next_restart_num = (marker->next_restart_num + 1) & 7;
+        return ok;
     }
-    return var_v0;
+    return ok;
 }
 
 typedef enum JpegResyncAction {
@@ -896,12 +896,12 @@ jpeg_resync_to_restart (j_decompress_ptr cinfo)
   } /* end loop */
 }
 
-void jdmarker_reset_marker_reader(j_decompress_ptr arg0) {
-    arg0->unread_marker = 0;
-    arg0->marker->saw_SOI = 0;
-    arg0->marker->saw_SOF = 0;
-    arg0->marker->discarded_bytes = 0;
-    arg0->comp_info = NULL;
+void jdmarker_reset_marker_reader(j_decompress_ptr cinfo) {
+    cinfo->unread_marker = 0;
+    cinfo->marker->saw_SOI = 0;
+    cinfo->marker->saw_SOF = 0;
+    cinfo->marker->discarded_bytes = 0;
+    cinfo->comp_info = NULL;
 }
 
 GLOBAL void

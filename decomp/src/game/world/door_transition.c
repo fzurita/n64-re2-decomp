@@ -477,25 +477,25 @@ void doortrans_render_objects(void) {
     } while (i < 10);
 }
 
-void doortrans_setup_obj_lights(DoorLightObj *arg0, s32 arg1) {
+void doortrans_setup_obj_lights(DoorLightObj *obj, s32 mesh_idx) {
     DoorSceneLightSrc *src = (DoorSceneLightSrc *)g_doortrans_scene_ctx;
     DoorObjLights *lights;
     u8 *p;
     s32 i, j;
 
-    arg0->tex_vram_start = src->tex_vram_start;
-    arg0->tex_vram_end = src->tex_vram_end;
-    arg0->tex_extra = src->tex_extra;
-    arg0->model_hdr = src->model_hdr;
-    arg0->prim_flag_a = src->prim_flag_a;
-    arg0->prim_flag_b = src->prim_flag_b;
-    arg0->mesh_idx = src->mesh_idx;
-    arg0->mesh_ptr = src->mesh_ptr;
-    p = src->model_hdr->mesh_table + (arg1 << 4);
-    arg0->mesh_idx = -1;
-    arg0->mesh_ptr = p;
+    obj->tex_vram_start = src->tex_vram_start;
+    obj->tex_vram_end = src->tex_vram_end;
+    obj->tex_extra = src->tex_extra;
+    obj->model_hdr = src->model_hdr;
+    obj->prim_flag_a = src->prim_flag_a;
+    obj->prim_flag_b = src->prim_flag_b;
+    obj->mesh_idx = src->mesh_idx;
+    obj->mesh_ptr = src->mesh_ptr;
+    p = src->model_hdr->mesh_table + (mesh_idx << 4);
+    obj->mesh_idx = -1;
+    obj->mesh_ptr = p;
 
-    lights = &arg0->lights;
+    lights = &obj->lights;
     for (i = 0; ; i++) {
         f32 dx, dy, dz, d;
         if (i >= 3) {
@@ -523,14 +523,14 @@ void doortrans_setup_obj_lights(DoorLightObj *arg0, s32 arg1) {
     lights->num = 3;
 }
 
-s32 doortrans_scd_spawn_obj(ScriptCtx *arg0) {
+s32 doortrans_scd_spawn_obj(ScriptCtx *ctx) {
     s32 *parent_mtx;
     DoorSpawnObj *obj;
     s32 flags_i;
     u16 flags;
     DoorSpawnCmd *cmd;
 
-    cmd = (DoorSpawnCmd *)arg0->pc;
+    cmd = (DoorSpawnCmd *)ctx->pc;
     obj = (DoorSpawnObj *)g_doortrans_obj_ptrs[cmd->obj_idx];
     obj->model_flags = cmd->model_flags;
     obj->extra_param = cmd->extra_param;
@@ -555,7 +555,7 @@ s32 doortrans_scd_spawn_obj(ScriptCtx *arg0) {
     if (flags_i & 0x800) {
         ((DoorSceneSpawnView *)g_doortrans_scene_ctx)->sfx_pending_flag = 1;
     }
-    arg0->pc = (u8 *)(cmd + 1);
+    ctx->pc = (u8 *)(cmd + 1);
     doortrans_setup_obj_lights((DoorLightObj *)obj, obj->mesh_idx);
     return 1;
 }

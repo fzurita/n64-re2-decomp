@@ -48,7 +48,7 @@ extern void fmvrsp_config_yuv2rgb(u16, u16, u16, u16, s32);
 extern void fmvrsp_config_fb_blend(u16, u16, u16, u16, s32);
 extern void mpeg_arena_init(void);
 void mpeg_flush_buffer(s32 N);
-s32 mpeg_get_bits(s32 arg0);
+s32 mpeg_get_bits(s32 num_bits);
 
 void mpeg_rom_stream_init(void) {
     g_mpeg_rom_stream_offset = 0;
@@ -56,63 +56,63 @@ void mpeg_rom_stream_init(void) {
     g_mpeg_rom_stream_buf = (u32)mpeg_arena_alloc(0x1000);
 }
 
-void mpeg_rom_stream_refill(s32 arg0) {
+void mpeg_rom_stream_refill(s32 file_id) {
     if (*(s32 *)((s32)&g_mpeg_rom_stream_avail) == 0) {
         osInvalDCache(*(s32 *)((s32)&g_mpeg_rom_stream_buf), 0x1000);
-        rom_archive_read_raw_slice(arg0, *(s32 *)((s32)&g_mpeg_rom_stream_buf), *(s32 *)((s32)&g_mpeg_rom_stream_offset), 0x1000, 0, ((s32)&g_mpeg_rom_stream_dma_ctx));
+        rom_archive_read_raw_slice(file_id, *(s32 *)((s32)&g_mpeg_rom_stream_buf), *(s32 *)((s32)&g_mpeg_rom_stream_offset), 0x1000, 0, ((s32)&g_mpeg_rom_stream_dma_ctx));
         *(s32 *)((s32)&g_mpeg_rom_stream_avail) = 0x1000;
         *(s32 *)((s32)&g_mpeg_rom_stream_offset) += 0x1000;
     }
 }
 
-s32 mpeg_rom_stream_open(s32 arg0) {
+s32 mpeg_rom_stream_open(s32 file_id) {
     *(s32 *)((s32)&g_mpeg_rom_stream_remaining) = rom_archive_get_unpacked_size();
-    mpeg_rom_stream_refill(arg0);
-    return arg0;
+    mpeg_rom_stream_refill(file_id);
+    return file_id;
 }
 
-s32 mpeg_rom_stream_read(s32 arg0, s32 *arg1, u32 arg2) {
-    u32 var_s0;
+s32 mpeg_rom_stream_read(s32 file_id, s32 *out_buf_ptr, u32 req_bytes) {
+    u32 read_bytes;
 
-    var_s0 = arg2;
+    read_bytes = req_bytes;
     if (g_mpeg_rom_stream_avail == 0) {
-        mpeg_rom_stream_refill(arg0);
+        mpeg_rom_stream_refill(file_id);
     }
-    *arg1 = g_mpeg_rom_stream_buf + (0x1000 - g_mpeg_rom_stream_avail);
-    g_mpeg_rom_stream_avail -= var_s0;
-    if ((u32) g_mpeg_rom_stream_remaining < var_s0) {
-        var_s0 = (u32) g_mpeg_rom_stream_remaining;
+    *out_buf_ptr = g_mpeg_rom_stream_buf + (0x1000 - g_mpeg_rom_stream_avail);
+    g_mpeg_rom_stream_avail -= read_bytes;
+    if ((u32) g_mpeg_rom_stream_remaining < read_bytes) {
+        read_bytes = (u32) g_mpeg_rom_stream_remaining;
     }
-    g_mpeg_rom_stream_remaining -= var_s0;
-    return (s32) var_s0;
+    g_mpeg_rom_stream_remaining -= read_bytes;
+    return (s32) read_bytes;
 }
 
 s32 mpeg_rom_stream_close(void) {
     return 0;
 }
 
-void mpeg_clear_framebuffer(u64 *arg0, u32 arg1, u32 arg2) {
-    u32 n = arg1 >> 3;
+void mpeg_clear_framebuffer(u64 *fb_ptr, u32 byte_size, u32 fill_val) {
+    u32 n = byte_size >> 3;
     u32 i;
     for (i = 0; i < n; i++) {
-        arg0[i] = (u64)arg2;
+        fb_ptr[i] = (u64)fill_val;
     }
     osWritebackDCacheAll();
 }
 
-void mpeg_submit_yuv_planes(s32 *arg0) {
-    g_mpeg_yuv_planes[0] = arg0[0];
-    g_mpeg_yuv_planes[1] = arg0[1];
-    g_mpeg_yuv_planes[2] = arg0[2];
+void mpeg_submit_yuv_planes(s32 *planes) {
+    g_mpeg_yuv_planes[0] = planes[0];
+    g_mpeg_yuv_planes[1] = planes[1];
+    g_mpeg_yuv_planes[2] = planes[2];
 }
 
-void mpeg_clip_open(s32 arg0) {
+void mpeg_clip_open(s32 file_id) {
     mpeg_arena_init();
     mpeg_rom_stream_init();
     g_mpeg_cur_layer = &g_mpeg_base_layer;
     g_mpeg_fb_addrs.buf0 = g_gfx_fb_addr_0;
     g_mpeg_fb_addrs.buf1 = g_gfx_fb_addr_1;
-    g_mpeg_base_layer.Infile = mpeg_rom_stream_open(arg0);
+    g_mpeg_base_layer.Infile = mpeg_rom_stream_open(file_id);
     fmvrsp_config_yuv2rgb(
         k_fmvplay_movie_table[g_fmvplay_movie_idx].src_width,
         k_fmvplay_movie_table[g_fmvplay_movie_idx].src_height,
@@ -184,17 +184,17 @@ s32 mpeg_get_byte(void) {
 
 s32 mpeg_get_word(void) {
 
-    s32 temp_s0;
+    s32 hi_byte;
 
-    temp_s0 = mpeg_get_byte();
-    return (temp_s0 << 8) | mpeg_get_byte();
+    hi_byte = mpeg_get_byte();
+    return (hi_byte << 8) | mpeg_get_byte();
 }
 
 s32 mpeg_get_long(void) {
-    s32 temp_s0;
+    s32 hi_word;
 
-    temp_s0 = mpeg_get_word();
-    return (temp_s0 << 0x10) | mpeg_get_word();
+    hi_word = mpeg_get_word();
+    return (hi_word << 0x10) | mpeg_get_word();
 }
 
 enum MpegStartCode {
@@ -248,8 +248,8 @@ void mpeg_next_packet(void) {
     }
 }
 
-u32 mpeg_show_bits(s32 arg0) {
-    return g_mpeg_cur_layer->Bfr >> (0x20 - arg0);
+u32 mpeg_show_bits(s32 num_bits) {
+    return g_mpeg_cur_layer->Bfr >> (0x20 - num_bits);
 }
 
 void mpeg_get_bits1(void) {
@@ -315,18 +315,18 @@ void mpeg_flush_buffer32(void) {
     g_mpeg_cur_layer->Incnt = Incnt;
 }
 
-s32 mpeg_get_bits(s32 arg0) {
-    s32 temp_s0;
+s32 mpeg_get_bits(s32 num_bits) {
+    s32 val;
 
-    temp_s0 = mpeg_show_bits(arg0);
-    mpeg_flush_buffer(arg0);
-    return temp_s0;
+    val = mpeg_show_bits(num_bits);
+    mpeg_flush_buffer(num_bits);
+    return val;
 }
 
 s32 mpeg_get_bits32(void) {
-    s32 temp_s0;
+    s32 val;
 
-    temp_s0 = mpeg_show_bits(0x20);
+    val = mpeg_show_bits(0x20);
     mpeg_flush_buffer32();
-    return temp_s0;
+    return val;
 }

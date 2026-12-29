@@ -316,10 +316,10 @@ void em_mgr_post_init_noop(void) {
 
 }
 
-s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *arg0, s32 arg1) {
+s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, s32 heap_cursor) {
     s32 total = 0;
     s16 off = 0;
-    Header *hdr = arg0->mesh_hdr;
+    Header *hdr = target->mesh_hdr;
     s32 n = hdr->count;
     Group *g = hdr->groups;
     for (;;) {
@@ -342,16 +342,16 @@ s32 em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *arg0, s32 arg1) {
         g++;
     }
     if (total > 0) {
-        arg1 = (arg1 + 7) & ~7;
-        arg0->vtx_buf_addr = arg1;
-        arg1 += total * 0x10;
+        heap_cursor = (heap_cursor + 7) & ~7;
+        target->vtx_buf_addr = heap_cursor;
+        heap_cursor += total * 0x10;
     } else {
-        arg0->vtx_buf_addr = 0;
+        target->vtx_buf_addr = 0;
     }
-    return arg1;
+    return heap_cursor;
 }
 
-s32 em_mgr_load_enemy_assets(s32 arg0, EmAssetWork *arg1, s32 arg2) {
+s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
     u8 id;
     u16 *tbl;
     s32 idx;
@@ -360,7 +360,7 @@ s32 em_mgr_load_enemy_assets(s32 arg0, EmAssetWork *arg1, s32 arg2) {
     s32 ptr;
     u16 i;
 
-    id = arg1->em_id;
+    id = work->em_id;
     if ((u32)(id - 0x50) < 0xBU) {
         if (id & 1) {
             if (bitflag_test(&g_ex_costume_event_flags, 6) != 0) {
@@ -387,61 +387,61 @@ s32 em_mgr_load_enemy_assets(s32 arg0, EmAssetWork *arg1, s32 arg2) {
     } else {
         tbl = k_em_load_tbl_scen_b;
     }
-    ptr = (arg2 + 7) & ~7;
+    ptr = (heap_cursor + 7) & ~7;
     entry = (u16 *)((u32)(idx * 2) + (u32)tbl);
     s1 = entry[0];
     s4 = entry[1];
-    arg1->emd_model_ptr = ptr;
+    work->emd_model_ptr = ptr;
     ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], ptr, 0, &k_tag_emd);
-    mdlutil_fixup_model_ptrs(arg1->emd_model_ptr);
-    ptr = em_mgr_alloc_mesh_vtx_buf(arg1->mesh_desc, ptr);
-    t64rq_validate_mesh_tex_ids(arg1->mesh_desc, s1);
-    if ((arg0 == 0x1C) || (arg0 == 0x1F) || (arg0 == 0x1E) || (arg0 == 0x21) || (arg0 == 0x22) || (arg0 == 0x24)) {
+    mdlutil_fixup_model_ptrs(work->emd_model_ptr);
+    ptr = em_mgr_alloc_mesh_vtx_buf(work->mesh_desc, ptr);
+    t64rq_validate_mesh_tex_ids(work->mesh_desc, s1);
+    if ((enemy_id == 0x1C) || (enemy_id == 0x1F) || (enemy_id == 0x1E) || (enemy_id == 0x21) || (enemy_id == 0x22) || (enemy_id == 0x24)) {
         g_em_eyeball_tex_slot = -2;
     }
     if (s1 >= 0) {
-        if (arg0 == 0x4A) {
-            ptr = t64rq_load_dual_texture_set(ptr, &arg1->tex_tlut_ptr, &arg1->tex_data_ptr, s1, arg1->mesh_desc);
+        if (enemy_id == 0x4A) {
+            ptr = t64rq_load_dual_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
         } else {
-            ptr = t64rq_load_texture_set(ptr, &arg1->tex_tlut_ptr, &arg1->tex_data_ptr, s1, arg1->mesh_desc);
+            ptr = t64rq_load_texture_set(ptr, &work->tex_tlut_ptr, &work->tex_data_ptr, s1, work->mesh_desc);
         }
     } else {
-        arg1->tex_tlut_ptr = 0;
-        arg1->tex_data_ptr = 0;
-        arg1->tex_id_a = 0;
-        arg1->tex_id_b = 0;
+        work->tex_tlut_ptr = 0;
+        work->tex_data_ptr = 0;
+        work->tex_id_a = 0;
+        work->tex_id_b = 0;
     }
     ptr = (ptr + 7) & ~7;
-    arg1->tex_slot_idx = -1;
-    arg1->anim_delta_ptr_0 = ptr;
+    work->tex_slot_idx = -1;
+    work->anim_delta_ptr_0 = ptr;
     ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 1], ptr) + 7) & ~7;
-    arg1->anim_seq_ptr_0 = ptr;
+    work->anim_seq_ptr_0 = ptr;
     ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 2], ptr) + 7) & ~7;
-    arg1->anim_delta_ptr_1 = ptr;
+    work->anim_delta_ptr_1 = ptr;
     ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 3], ptr) + 7) & ~7;
-    arg1->anim_seq_ptr_1 = ptr;
+    work->anim_seq_ptr_1 = ptr;
     ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 4], ptr) + 7) & ~7;
-    arg1->anim_delta_ptr_2 = ptr;
+    work->anim_delta_ptr_2 = ptr;
     ptr = (rom_load_delta_stream(k_em_load_asset_rom_id_table[s4 + 5], ptr) + 7) & ~7;
-    arg1->anim_seq_ptr_2 = ptr;
+    work->anim_seq_ptr_2 = ptr;
     ptr = (rom_load_chunk_table(k_em_load_asset_rom_id_table[s4 + 6], ptr) + 7) & ~7;
 
     for (i = 0; k_em_sabun_enemy_ids[i] != 0xFF; i++) {
-        if (arg1->em_id == k_em_sabun_enemy_ids[i]) {
+        if (work->em_id == k_em_sabun_enemy_ids[i]) {
             break;
         }
     }
     if (k_em_sabun_enemy_ids[i] != 0xFF) {
-        arg1->sabun_morph_ptr = ptr;
+        work->sabun_morph_ptr = ptr;
         ptr += rom_archive_load_entry_sync(k_em_sabun_rom_ids[i], ptr, 0, &k_tag_sabun);
         ptr = (ptr + 7) & ~7;
     } else {
-        arg1->sabun_morph_ptr = 0;
+        work->sabun_morph_ptr = 0;
     }
     return ptr;
 }
 
-EmSpawnWork *em_mgr_spawn_enemy(u8 arg0) {
+EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
     EmSpawnGameState *g = (EmSpawnGameState *)g_game_state;
     EmSpawnWork *found = NULL;
     EmSpawnWork **p = g->tbl;
@@ -456,7 +456,7 @@ EmSpawnWork *em_mgr_spawn_enemy(u8 arg0) {
 
     do {
         obj = *p;
-        if (obj->em_id == arg0) {
+        if (obj->em_id == enemy_id) {
             found = obj;
             if (!(obj->active_flags & 1)) {
                 goto reuse;
@@ -586,9 +586,9 @@ alloc_new:
     return obj;
 }
 
-void em_mgr_free_enemy(s32 *arg0) {
-    arg0[0] = 0;
-    arg0[1] = 0;
+void em_mgr_free_enemy(s32 *enemy_work) {
+    enemy_work[0] = 0;
+    enemy_work[1] = 0;
     ((EmFreeGameState *)g_game_state)->em_active_cnt -= 1;
 }
 
@@ -689,43 +689,43 @@ void em_mgr_init_overlay_tables(void) {
     ((EmOvlInitGameState *)g_game_state)->tbl2[47] = &g_em_slot1_event_ent_entry;
 }
 
-s32 em_mgr_load_overlay_bin(EmOvlRomSeg *arg0, EmOvlDstSeg *arg1) {
+s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
     EmOvlInflateStream buf;
-    s32 comp_size = arg0->comp_size;
+    s32 comp_size = src_seg->comp_size;
 
     if (comp_size != 0) {
-        if (comp_size != arg0->dst_end - arg0->dst_start) {
+        if (comp_size != src_seg->dst_end - src_seg->dst_start) {
             s32 ret;
             z104_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr, comp_size);
-            z104_inflate_buffer(&buf, arg0->rom_src, arg1->dst_start, arg0->comp_size);
+            z104_inflate_buffer(&buf, src_seg->rom_src, dst_seg->dst_start, src_seg->comp_size);
             ret = buf.out_size;
             z104_stream_close(&buf, 2);
             return ret;
         }
-        romdma_read_sync_swapped_args(arg0->rom_src, (void *)arg0->dst_start, comp_size);
+        romdma_read_sync_swapped_args(src_seg->rom_src, (void *)src_seg->dst_start, comp_size);
     }
     return 0;
 }
 
-void em_mgr_load_enemy_overlay(s32 arg0) {
+void em_mgr_load_enemy_overlay(s32 enemy_id) {
     EmOvlLoadGameState *g = (EmOvlLoadGameState *)g_game_state;
     s32 slot;
     s32 id;
     EmOvlSegEntry *r0;
     EmOvlSegEntry *r1;
 
-    if (g->em_slot_entry_tbl[0][arg0 - 0x10] == 0) {
+    if (g->em_slot_entry_tbl[0][enemy_id - 0x10] == 0) {
         return;
     }
-    id = arg0;
-    if ((u32)(arg0 - 0x10) < 0x10U) {
+    id = enemy_id;
+    if ((u32)(enemy_id - 0x10) < 0x10U) {
         id = 0x10;
     }
     if (id == 0x10) {
         for (slot = 1; slot >= 0; slot--) {
             if (g->ovl_slots[slot].loaded_em_id == id) {
                 g->ovl_slots[slot].in_use_flag = 1;
-                g->em_dispatch_tbl[arg0 - 0x10] = g->em_slot_entry_tbl[slot][arg0 - 0x10];
+                g->em_dispatch_tbl[enemy_id - 0x10] = g->em_slot_entry_tbl[slot][enemy_id - 0x10];
                 return;
             }
         }
@@ -749,7 +749,7 @@ void em_mgr_load_enemy_overlay(s32 arg0) {
     }
     g->ovl_slots[slot].in_use_flag = 1;
     g->ovl_slots[slot].loaded_em_id = id;
-    g->em_dispatch_tbl[arg0 - 0x10] = g->em_slot_entry_tbl[slot][arg0 - 0x10];
+    g->em_dispatch_tbl[enemy_id - 0x10] = g->em_slot_entry_tbl[slot][enemy_id - 0x10];
     if (id == 0x39) {
         id = 0x2E;
     }

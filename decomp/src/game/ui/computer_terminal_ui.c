@@ -244,10 +244,10 @@ extern s32 camutil_bswap32(u32);
 extern s32 prim_draw_sprt(s32, void *, s32, s32);
 extern void sndmgr_queue_sfx_3d(u32, s32);
 s32 pc_term_update_kbd_cursor(void);
-s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3);
-s32 pc_term_key_code_to_ascii(u8 arg0);
-s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2);
-s32 pc_term_put_char_at_cursor(s32 arg0);
+s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height);
+s32 pc_term_key_code_to_ascii(u8 key_code);
+s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag);
+s32 pc_term_put_char_at_cursor(s32 ch);
 void pc_term_scroll_text_up(void);
 s32 pc_term_render_delay_spin(void);
 
@@ -307,8 +307,8 @@ done:
     task_exit();
 }
 
-s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
-    s32 sp10 = 0;
+s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
+    s32 print_done = 0;
     PcTermKbdInputWork *kbd = (PcTermKbdInputWork *)g_pc_term_work_ptr;
 
     if (pc_term_update_kbd_cursor() != 0) {
@@ -317,8 +317,8 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
             kbd->input_len = 0;
             goto submit;
         }
-        if (arg0 == 0) {
-            switch (arg1) {
+        if (max_len == 0) {
+            switch (prompt_mode) {
                 case PC_TERM_PROMPT_YES_NO:
                     kbd->buf[kbd->input_len] = kbd->last_key_code;
                     if (kbd->last_key_code == 26) {
@@ -361,7 +361,7 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
             switch (kbd->last_key_code) {
                 case PC_TERM_KEY_ENTER:
                 submit:
-                    pc_term_print_stream(0, &k_pc_term_newline_str, &sp10);
+                    pc_term_print_stream(0, &k_pc_term_newline_str, &print_done);
                     {
                         u32 i;
                         for (i = 0; i < kbd->input_len; i++) {
@@ -379,8 +379,8 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
                     }
                     break;
                 default:
-                    if (kbd->input_len < arg0) {
-                        if (arg1 != 0) {
+                    if (kbd->input_len < max_len) {
+                        if (prompt_mode != 0) {
                             pc_term_put_char_at_cursor('*');
                         } else {
                             pc_term_put_char_at_cursor((u8)pc_term_key_code_to_ascii(kbd->last_key_code));
@@ -396,21 +396,21 @@ s32 pc_term_read_input_line(u32 arg0, u32 arg1) {
     return 0;
 }
 
-void pc_term_set_keyboard_box(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void pc_term_set_keyboard_box(s32 visible, s32 width, s32 height, s32 brightness) {
     PcTermKbdBoxWork *p = (PcTermKbdBoxWork *)g_pc_term_work_ptr;
     PcTermKbdBoxSprite *q = &p->kbd_box;
     u16 v2;
 
-    q->brightness = arg3;
-    q->visible = arg0;
+    q->brightness = brightness;
+    q->visible = visible;
     p->kbd_box.pos_x = k_pc_term_sprite_defs.base_x + 0x30;
     v2 = k_pc_term_sprite_defs.base_y;
     do {
-        q->width = arg1;
-        q->height = arg2;
+        q->width = width;
+        q->height = height;
     } while (0);
     q->pos_y = v2 + 0x8E;
-    p->cursor_visible = arg0;
+    p->cursor_visible = visible;
     p->kbd_cursor_x = 1;
     p->kbd_cursor_y = 0;
     p->key_flash_flag = 0;
@@ -549,7 +549,7 @@ s32 pc_term_update_window_anim(void) {
     return 0;
 }
 
-void pc_term_set_border_lines(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
     PcTermBorderLine *p = ((PcTermBorderWork *)g_pc_term_work_ptr)->lines[((GameStateFrameBufView *)g_game_state)->frame_buf_idx];
     s32 val = -0x100;
     s32 i;
@@ -557,33 +557,33 @@ void pc_term_set_border_lines(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     for (i = 3; i >= 0; i--) {
         p[i].color_cmd = val;
     }
-    p[0].x0 = arg0;
-    p[0].x1 = arg2;
-    p[1].x0 = arg0;
-    p[1].x1 = arg2;
-    p[2].x0 = arg0;
-    p[2].x1 = arg0;
-    p[3].x0 = arg2;
-    p[3].x1 = arg2;
-    p[0].y0 = arg1;
-    p[0].y1 = arg1;
-    p[1].y0 = arg3;
-    p[1].y1 = arg3;
-    p[2].y0 = arg1;
-    p[2].y1 = arg3;
-    p[3].y0 = arg1;
-    p[3].y1 = arg3;
+    p[0].x0 = x0;
+    p[0].x1 = x1;
+    p[1].x0 = x0;
+    p[1].x1 = x1;
+    p[2].x0 = x0;
+    p[2].x1 = x0;
+    p[3].x0 = x1;
+    p[3].x1 = x1;
+    p[0].y0 = y0;
+    p[0].y1 = y0;
+    p[1].y0 = y1;
+    p[1].y1 = y1;
+    p[2].y0 = y0;
+    p[2].y1 = y1;
+    p[3].y0 = y0;
+    p[3].y1 = y1;
     for (i = 3; i >= 0; i--) {
     }
 }
 
-s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
+s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
     PcTermBorderStepWork *s = (PcTermBorderStepWork *)g_pc_term_work_ptr;
 
     switch (((GameStateBorderDirView *)g_game_state)->border_anim_dir) {
     case PC_TERM_BORDER_EXPAND:
         if (s->border_step < 13U) {
-            pc_term_set_border_lines(arg0, arg1, arg0 + s->border_step * (arg2 / 12U), arg1 + s->border_step * (arg3 / 12U));
+            pc_term_set_border_lines(x, y, x + s->border_step * (width / 12U), y + s->border_step * (height / 12U));
             s->border_step++;
             return 1;
         }
@@ -596,27 +596,27 @@ s32 pc_term_step_border_anim(s32 arg0, s32 arg1, u32 arg2, u32 arg3) {
             ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
             return 0;
         }
-        pc_term_set_border_lines(arg0, arg1, (arg0 + arg2) - ((u32)(s->border_step * arg2) / 12U), (arg1 + arg3) - ((u32)(s->border_step * arg3) / 12U));
+        pc_term_set_border_lines(x, y, (x + width) - ((u32)(s->border_step * width) / 12U), (y + height) - ((u32)(s->border_step * height) / 12U));
         s->border_step++;
         return 1;
     }
 }
 
-s32 pc_term_key_code_to_ascii(u8 arg0) {
-    return arg0 + 0x3F;
+s32 pc_term_key_code_to_ascii(u8 key_code) {
+    return key_code + 0x3F;
 }
 
-s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
+s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
     PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
     u8 printed;
 
-    if (*arg2 != 0) {
+    if (*done_flag != 0) {
         return 0;
     }
 
-    if (w->str_start != arg1) {
-        w->str_start = arg1;
-        w->str_ptr = arg1;
+    if (w->str_start != text) {
+        w->str_start = text;
+        w->str_ptr = text;
         w->delay = 1;
     }
 
@@ -625,7 +625,7 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
         return 0;
     }
 
-    w->delay = arg0;
+    w->delay = char_delay;
     printed = 0;
     while (*w->str_ptr != 0) {
         switch (*w->str_ptr) {
@@ -674,23 +674,23 @@ s32 pc_term_print_stream(s32 arg0, u8 *arg1, s32 *arg2) {
         }
         sndmgr_queue_sfx_3d(0x02100000, 0);
         w->str_ptr++;
-        if (arg0 != 0 && printed != 0) {
+        if (char_delay != 0 && printed != 0) {
             return 0;
         }
     }
 
     w->str_start = 0;
-    *arg2 = 1;
+    *done_flag = 1;
     return 1;
 }
 
-s32 pc_term_put_char_at_cursor(s32 arg0) {
+s32 pc_term_put_char_at_cursor(s32 ch) {
     PcTermStreamWork *w = (PcTermStreamWork *)g_pc_term_work_ptr;
-    s32 temp_v0;
+    s32 row_ofs;
 
-    temp_v0 = w->buf.grid.row * 0x1E;
-    w->buf.grid.chars[0][w->buf.grid.col + temp_v0] = (s8) arg0;
-    return temp_v0;
+    row_ofs = w->buf.grid.row * 0x1E;
+    w->buf.grid.chars[0][w->buf.grid.col + row_ofs] = (s8) ch;
+    return row_ofs;
 }
 
 void pc_term_scroll_text_up(void) {
@@ -709,23 +709,23 @@ void pc_term_scroll_text_up(void) {
 
 void pc_term_clear_screen_buf(void) {
     PcTermClearBufWork *p;
-    s8 *var_a0;
-    s8 *var_v1;
-    u32 var_a1;
+    s8 *char_ptr;
+    s8 *color_ptr;
+    u32 idx;
 
     p = (PcTermClearBufWork *)g_pc_term_work_ptr;
-    var_a0 = p->chars;
-    var_v1 = p->colors;
-    for (var_a1 = 0; var_a1 < 0x168U; var_a1++) {
-        *var_a0++ = 0x20;
-        *var_v1++ = 0;
+    char_ptr = p->chars;
+    color_ptr = p->colors;
+    for (idx = 0; idx < 0x168U; idx++) {
+        *char_ptr++ = 0x20;
+        *color_ptr++ = 0;
     }
     p->cur_color = 0;
     p->row = 0;
     p->col = 0;
 }
 
-void pc_term_build_glyph_entries(s32 arg0) {
+void pc_term_build_glyph_entries(s32 visible) {
     PcTermGlyphWork *s;
     PcTermGlyphSlot *cur;
     PcTermGlyphSlot *it;
@@ -752,22 +752,22 @@ void pc_term_build_glyph_entries(s32 arg0) {
         do { t <<= 9; } while (0);
         x = t | ((ch & 0x1F) * 8);
         cur->uv_clut = camutil_bswap32(x & 0xFEF8) + ((*p2++) << 5);
-        cur->visible = arg0;
+        cur->visible = visible;
         cur++;
     } while (it < end);
     x = s->col * 8 + 16; s->cursor_x = x;
     s->cursor_y = s->row * 10 + 21;
     s->blink_timer = (s->blink_timer + 1) & 0x1F;
     s->cursor_clut = s->cur_color;
-    if (arg0 != 0) {
+    if (visible != 0) {
         s->cursor_visible = s->blink_timer & 0x10;
     } else {
         s->cursor_visible = 0;
     }
-    s->bg_visible = arg0;
+    s->bg_visible = visible;
 }
 
-void pc_term_render_sprites(s32 arg0) {
+void pc_term_render_sprites(s32 sprite_count) {
     PcTermSprtPrim saved;
     TermRenderWork *base;
     PcTermSprtPrim *dst;
@@ -779,7 +779,7 @@ void pc_term_render_sprites(s32 arg0) {
     base = (TermRenderWork *)g_pc_term_work_ptr;
     dst = (PcTermSprtPrim *)base->sprt_pools[((GameStateTermRenderView *)g_game_state)->frame_buf_idx];
     src = base->entries;
-    end = src + arg0;
+    end = src + sprite_count;
     mid = &base->cursor_entry;
     do {
         if (src->visible != 0) {
@@ -811,18 +811,18 @@ void pc_term_render_sprites(s32 arg0) {
     pc_term_render_delay_spin();
 }
 
-void pc_term_unpack_sprite_entry(PcTermSpriteUnpackEntry *arg0, PcTermSpriteUnpackEntry *arg1) {
-    arg0->xy_packed = arg1->xy_packed;
-    arg0->wh_packed = arg1->wh_packed;
-    arg0->uv_clut.word = arg1->uv_clut.word + arg1->uv_clut.half.clut;
-    arg0->attr.flags_word = (arg1->attr.bytes.flags << 0x18) + (arg1->attr.bytes.semi_trans << 0x10) + (arg1->attr.bytes.shade << 8) + arg1->attr.bytes.visible;
+void pc_term_unpack_sprite_entry(PcTermSpriteUnpackEntry *dst, PcTermSpriteUnpackEntry *src) {
+    dst->xy_packed = src->xy_packed;
+    dst->wh_packed = src->wh_packed;
+    dst->uv_clut.word = src->uv_clut.word + src->uv_clut.half.clut;
+    dst->attr.flags_word = (src->attr.bytes.flags << 0x18) + (src->attr.bytes.semi_trans << 0x10) + (src->attr.bytes.shade << 8) + src->attr.bytes.visible;
 }
 
 s32 pc_term_render_delay_spin(void) {
-    s32 var_v0;
+    s32 spin_cnt;
 
-    var_v0 = 8;
+    spin_cnt = 8;
     do {
-        var_v0 -= 1;
-    } while (var_v0 != 0);
+        spin_cnt -= 1;
+    } while (spin_cnt != 0);
 }

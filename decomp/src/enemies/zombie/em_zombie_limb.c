@@ -80,12 +80,12 @@ extern void mirror_calc_rel_matrix(void *, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, ZombieLimbActor *);
 extern ZombieLimbGameState g_game_state;
 
-void zombie_update_severed_arm(ZombieLimbActor *arg0) {
+void zombie_update_severed_arm(ZombieLimbActor *actor) {
     SVECTOR sv;
     MATRIX mtx;
-    ZombieLimbPart *p = &arg0->parts[(arg0->arm_side >> 1) * 3 + 9];
+    ZombieLimbPart *p = &actor->parts[(actor->arm_side >> 1) * 3 + 9];
 
-    switch (arg0->arm_state) {
+    switch (actor->arm_state) {
     case ZOMBIE_ARM_IDLE:
         break;
     case ZOMBIE_ARM_ATTACH:
@@ -99,49 +99,49 @@ void zombie_update_severed_arm(ZombieLimbActor *arg0) {
         p->parent_part = g_game_state.player_root_part;
         mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p->world_mtx, p->local_mtx);
         mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p[2].world_mtx, &mtx);
-        arg0->anchor_dx = mtx.t[0] >> 1;
-        arg0->anchor_dy = mtx.t[1] + 0xC8;
-        arg0->anchor_dz = mtx.t[2] >> 1;
-        arg0->arm_state = 2;
-        arg0->arm_timer = 0x3C;
-        sndmgr_queue_actor_sfx(9, arg0);
-        if (gte_sqrt_u32(arg0->anchor_dx * arg0->anchor_dx + arg0->anchor_dz * arg0->anchor_dz) > 0x320) {
-            arg0->arm_state = 3;
+        actor->anchor_dx = mtx.t[0] >> 1;
+        actor->anchor_dy = mtx.t[1] + 0xC8;
+        actor->anchor_dz = mtx.t[2] >> 1;
+        actor->arm_state = 2;
+        actor->arm_timer = 0x3C;
+        sndmgr_queue_actor_sfx(9, actor);
+        if (gte_sqrt_u32(actor->anchor_dx * actor->anchor_dx + actor->anchor_dz * actor->anchor_dz) > 0x320) {
+            actor->arm_state = 3;
             break;
         }
     case ZOMBIE_ARM_WRIGGLE:
-        if (--arg0->arm_timer == 0xFF) {
-            arg0->arm_state = 3;
+        if (--actor->arm_timer == 0xFF) {
+            actor->arm_state = 3;
         }
         mirror_calc_rel_matrix(g_game_state.player_root_part + 0x38, p[2].world_mtx, &mtx);
-        p->trans_x += arg0->anchor_dx - mtx.t[0];
-        p->trans_y += arg0->anchor_dy - mtx.t[1];
-        p->trans_z += arg0->anchor_dz - mtx.t[2];
+        p->trans_x += actor->anchor_dx - mtx.t[0];
+        p->trans_y += actor->anchor_dy - mtx.t[1];
+        p->trans_z += actor->anchor_dz - mtx.t[2];
         sv.vx = 0;
         sv.vy = 0;
-        sv.vz = (actor_rand_u8() & 0xF) * (1 - ((arg0->arm_timer & 1) << 1)) - 8;
+        sv.vz = (actor_rand_u8() & 0xF) * (1 - ((actor->arm_timer & 1) << 1)) - 8;
         gte_rot_matrix_yxz(&sv, &mtx);
         gte_mul_matrix_asm(p->local_mtx, &mtx);
-        if (!(arg0->arm_timer & 3)) {
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | ((actor_rand_u8() & 0xFF) + 0xC18), arg0->rot_y, p->world_mtx, NULL);
+        if (!(actor->arm_timer & 3)) {
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | ((actor_rand_u8() & 0xFF) + 0xC18), actor->rot_y, p->world_mtx, NULL);
             sv.vx = 0;
             sv.vy = -0x1F4;
-            sv.vz = (arg0->arm_side >> 1) * 0x1F4 - 0xFA;
-            p = arg0->parts;
-            esp_spawn_basic((actor_rand_u8() & 1) | 0xC18, arg0->rot_y, p->world_mtx, &sv);
+            sv.vz = (actor->arm_side >> 1) * 0x1F4 - 0xFA;
+            p = actor->parts;
+            esp_spawn_basic((actor_rand_u8() & 1) | 0xC18, actor->rot_y, p->world_mtx, &sv);
         }
         break;
     case ZOMBIE_ARM_DETACH_FLY:
         p->flags |= 0x1062;
-        p->fly_yaw = arg0->rot_y + 0x800;
+        p->fly_yaw = actor->rot_y + 0x800;
         p->fly_pitch = -0x14;
         p->detach_vel = 0;
         p->fly_speed = 0;
         p->detach_timer = 0x1E;
         p->fly_roll = 0;
-        p->spin_yaw = g_game_state.player_rot_y + ((~arg0->arm_side & 1) << 11);
+        p->spin_yaw = g_game_state.player_rot_y + ((~actor->arm_side & 1) << 11);
         p->spin_rate = -0x400;
-        arg0->arm_state = 4;
+        actor->arm_state = 4;
         break;
     case ZOMBIE_ARM_DONE:
         break;

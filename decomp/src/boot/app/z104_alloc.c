@@ -15,11 +15,11 @@ extern u32 g_z104_alloc_cursor;
 extern u32 g_z104_alloc_count;
 extern AllocEntry g_z104_alloc_entries[];
 
-void z104_alloc_init(s32 arg0) {
-    g_boot_bss_start = arg0;
-    g_z104_alloc_start = arg0;
+void z104_alloc_init(s32 base_addr) {
+    g_boot_bss_start = base_addr;
+    g_z104_alloc_start = base_addr;
     g_z104_alloc_count = 0;
-    g_z104_alloc_cursor = arg0;
+    g_z104_alloc_cursor = base_addr;
 }
 
 u32 z104_alloc_block(u32 size) {
@@ -49,10 +49,10 @@ u32 z104_alloc_block(u32 size) {
     return e->ptr;
 }
 
-void z104_free_block(s32 arg0) {
+void z104_free_block(s32 ptr) {
     u32 i;
     for (i = 0; i < g_z104_alloc_count; i++) {
-        if ((u32)arg0 == g_z104_alloc_entries[i].ptr) {
+        if ((u32)ptr == g_z104_alloc_entries[i].ptr) {
             g_z104_alloc_entries[i].used = 0;
             if (i == g_z104_alloc_count) {
                 g_z104_alloc_count = i - 1;

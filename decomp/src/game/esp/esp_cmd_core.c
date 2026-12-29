@@ -268,13 +268,13 @@ void esp_unpack_script_frame(EspScriptFrame *dst, EspScriptFrame *src) {
     dst->param_end = camutil_bswap16(src->param_end);
 }
 
-void esp_emit_dynamic_light(u8 arg0, u8 arg1, u8 arg2) {
+void esp_emit_dynamic_light(u8 r, u8 g, u8 b) {
     g_gameloop_ctrl.pos_x = ((EspLightPosView *)g_esp_cur_slot)->pos_x;
     g_gameloop_ctrl.pos_y = ((EspLightPosView *)g_esp_cur_slot)->pos_y;
     g_gameloop_ctrl.pos_z = ((EspLightPosView *)g_esp_cur_slot)->pos_z;
-    g_gameloop_ctrl.color_r = arg0;
-    g_gameloop_ctrl.color_g = arg1;
-    g_gameloop_ctrl.color_b = arg2;
+    g_gameloop_ctrl.color_r = r;
+    g_gameloop_ctrl.color_g = g;
+    g_gameloop_ctrl.color_b = b;
     g_gameloop_ctrl.light_mode = 0;
     g_gameloop_ctrl.light_type = 0x11;
 }
@@ -336,13 +336,13 @@ void esp_cmd_wait_then_keyframe(void) {
 }
 
 void esp_cmd_check_floor_water_hit(void) {
-    s32 sp10[3];
-    s32 temp_v0;
+    s32 query_pos[3];
+    s32 water_y;
     s32 res;
     EspFloorCheckSlot *p;
 
-    temp_v0 = aot_get_water_height_at(((EspFloorCheckSlot *)g_esp_cur_slot)->pos_x, ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_z);
-    if ((temp_v0 != 0) && (temp_v0 < ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_y)) {
+    water_y = aot_get_water_height_at(((EspFloorCheckSlot *)g_esp_cur_slot)->pos_x, ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_z);
+    if ((water_y != 0) && (water_y < ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_y)) {
         esp_spawn_deferred(((EspFloorCheckSlot *)g_esp_cur_slot)->scale | 0x1A010000, 0, &k_gte_identity_mtx, &((EspFloorCheckSlot *)g_esp_cur_slot)->pos_x);
         p = (EspFloorCheckSlot *)g_esp_cur_slot;
         p->sub_cmd = 0;
@@ -352,11 +352,11 @@ void esp_cmd_check_floor_water_hit(void) {
             k_esp_cmd_dispatch_table[((EspFloorCheckSlot *)g_esp_cur_slot)->hit_cmd]((s32)g_esp_cur_slot);
         }
     } else {
-        sp10[0] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_x;
-        sp10[1] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_y;
-        sp10[2] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_z;
-        res = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
-        if (res < sp10[1]) {
+        query_pos[0] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_x;
+        query_pos[1] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_y;
+        query_pos[2] = ((EspFloorCheckSlot *)g_esp_cur_slot)->pos_z;
+        res = sca_query_floor_ceil_y(query_pos, 2, 0x2000, 0);
+        if (res < query_pos[1]) {
             k_esp_cmd_dispatch_table[((EspFloorCheckSlot *)g_esp_cur_slot)->hit_cmd](res);
             return;
         }
@@ -384,21 +384,21 @@ void esp_cmd_countdown_kill(void) {
 }
 
 void esp_cmd_play_sfx_advance(void) {
-    s32 sp10[3];
+    s32 sfx_pos[3];
     u32 id;
     EspSfxSlot *p;
 
     ((EspSfxSlot *)g_esp_cur_slot)->param_idx += ((EspSfxSlot *)g_esp_cur_slot)->param_step;
     p = (EspSfxSlot *)g_esp_cur_slot;
     id = p->sfx_id;
-    sp10[0] = p->pos_x;
-    sp10[1] = p->pos_y;
-    sp10[2] = p->pos_z;
+    sfx_pos[0] = p->pos_x;
+    sfx_pos[1] = p->pos_y;
+    sfx_pos[2] = p->pos_z;
     id = (id << 16) + 1;
     if (p->alt_sfx_flag != 0) {
-        sndmgr_queue_sfx_3d(0x031F0001, sp10);
+        sndmgr_queue_sfx_3d(0x031F0001, sfx_pos);
     } else {
-        sndmgr_queue_sfx_3d(id, sp10);
+        sndmgr_queue_sfx_3d(id, sfx_pos);
         g_gameloop_muzzle_flash_flag[0] = 1;
     }
     esp_cmd_next_keyframe();
@@ -506,9 +506,9 @@ void esp_cmd_activate_sprite_only(void) {
 }
 
 void esp_cmd_spark_shot_beam(void) {
-    u16 sp10[3];
-    s32 sp18[3];
-    Pair8 sp28 = k_esp_spark_shot_hitbox;
+    u16 spawn_ofs[3];
+    s32 beam_pos[3];
+    Pair8 hitbox = k_esp_spark_shot_hitbox;
     Target3A *tgt;
     s32 dy, dx, dz, step_y;
     u32 dist, steps;
@@ -520,38 +520,38 @@ void esp_cmd_spark_shot_beam(void) {
             s16 tmp_ang;
             ((EspSparkBeamSlot *)g_esp_cur_slot)->status_flags = ((EspSparkBeamSlot *)g_esp_cur_slot)->next_flags;
             g_gameloop_muzzle_flash_flag[0] = 1;
-            sp18[0] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_x;
-            sp18[1] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_y;
-            sp18[2] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_z;
-            sndmgr_queue_sfx_3d(0x01100001, sp18);
+            beam_pos[0] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_x;
+            beam_pos[1] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_y;
+            beam_pos[2] = ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_z;
+            sndmgr_queue_sfx_3d(0x01100001, beam_pos);
             tgt = g_player_target_actor;
-            wpn_check_box_hit_enemies(&tgt->x, ((EspSparkBeamSlot *)g_esp_cur_slot)->angle_y, &sp28, 0x3000E);
+            wpn_check_box_hit_enemies(&tgt->x, ((EspSparkBeamSlot *)g_esp_cur_slot)->angle_y, &hitbox, 0x3000E);
             ty = tgt->y;
             dy = 0;
-            if (sp18[1] < ty) {
-                dy = (ty - sp18[1]) / 5;
-            } else if (ty < sp18[1]) {
-                dy = (sp18[1] - ty) / 5;
+            if (beam_pos[1] < ty) {
+                dy = (ty - beam_pos[1]) / 5;
+            } else if (ty < beam_pos[1]) {
+                dy = (beam_pos[1] - ty) / 5;
             }
             dx = tgt->x - ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_x;
             if (dx < 0) dx = -dx;
-            sp18[0] = dx;
+            beam_pos[0] = dx;
             dy2 = tgt->y - ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_y;
             if (dy2 < 0) dy2 = -dy2;
-            sp18[1] = dy2;
+            beam_pos[1] = dy2;
             dz = tgt->z - ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_z;
             if (dz < 0) dz = -dz;
-            sp18[2] = dz;
+            beam_pos[2] = dz;
             {
                 u32 d1 = gte_sqrt_u32(dx * dx + dz * dz);
-                dist = gte_sqrt_u32(sp18[1] * sp18[1] + d1 * gte_sqrt_u32(sp18[0] * sp18[0] + sp18[2] * sp18[2]));
+                dist = gte_sqrt_u32(beam_pos[1] * beam_pos[1] + d1 * gte_sqrt_u32(beam_pos[0] * beam_pos[0] + beam_pos[2] * beam_pos[2]));
             }
             tmp_ang = sndmgr_atan2_angle(((EspSparkBeamSlot *)g_esp_cur_slot)->pos_x, ((EspSparkBeamSlot *)g_esp_cur_slot)->pos_z, tgt->x, tgt->z);
             steps = dist / 432U;
             ang = tmp_ang - ((EspSparkBeamSlot *)g_esp_cur_slot)->angle_y;
-            sp10[0] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_x;
-            sp10[1] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_y;
-            sp10[2] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_z;
+            spawn_ofs[0] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_x;
+            spawn_ofs[1] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_y;
+            spawn_ofs[2] = ((EspSparkBeamSlot *)g_esp_cur_slot)->rel_z;
             if (steps == 0) {
                 steps = 1;
             }
@@ -559,7 +559,7 @@ void esp_cmd_spark_shot_beam(void) {
             do {
                 u32 idx;
                 steps--;
-                idx = esp_spawn_deferred(0x06012600, (s16)ang, ((EspSparkBeamSlot *)g_esp_cur_slot)->mtx_buf, sp10);
+                idx = esp_spawn_deferred(0x06012600, (s16)ang, ((EspSparkBeamSlot *)g_esp_cur_slot)->mtx_buf, spawn_ofs);
                 if (idx < 0xFFU) {
                     EspSparkArcSlot *e = &((EspSparkArcSlot *)g_esp_slot_pool)[idx];
                     s32 r, v;
@@ -576,8 +576,8 @@ void esp_cmd_spark_shot_beam(void) {
                 } else {
                     steps = 0;
                 }
-                sp10[1] += 0x1B0;
-                sp10[0] -= step_y;
+                spawn_ofs[1] += 0x1B0;
+                spawn_ofs[0] -= step_y;
             } while (steps != 0);
             fade_start_channel(0x100, 0, 7, 1);
             fade_set_channel_rect(0, 0x2000, 0x8421, 0);

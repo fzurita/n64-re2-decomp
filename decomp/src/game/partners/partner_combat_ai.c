@@ -183,93 +183,93 @@ extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void wpn_spawn_water_splash_ring(void *);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 
-void partner_gun_dispatch_state(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
-    k_partner_gun_state_table[arg0->u06.b.sub_mode]();
+void partner_gun_dispatch_state(PartnerDrawWork *partner, s32 anim_data, s32 skel_data) {
+    k_partner_gun_state_table[partner->u06.b.sub_mode]();
 }
 
 void partner_gun_noop_a(void) {
 
 }
 
-void partner_gun_draw_weapon(PartnerDrawWork *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->u06.b.sub_step) {
+void partner_gun_draw_weapon(PartnerDrawWork *partner, s32 anim_data, s32 skel_data) {
+    switch (partner->u06.b.sub_step) {
     case PARTNER_DRAW_INIT:
-        arg0->u1e8.anim_state = 0x09000700;
-        arg0->combat_flags |= 0x12;
-        arg0->u06.b.sub_step = 1;
-        arg0->shot_cooldown = 6;
-        arg0->ai_flags |= 0x4000;
-        if (arg0->water_depth != 0 && arg0->water_depth < arg0->foot_height) {
-            wpn_spawn_water_splash_ring(arg0);
+        partner->u1e8.anim_state = 0x09000700;
+        partner->combat_flags |= 0x12;
+        partner->u06.b.sub_step = 1;
+        partner->shot_cooldown = 6;
+        partner->ai_flags |= 0x4000;
+        if (partner->water_depth != 0 && partner->water_depth < partner->foot_height) {
+            wpn_spawn_water_splash_ring(partner);
         }
     case PARTNER_DRAW_ANIMATE:
-        if (arg0->target_actor != arg0) {
-            actor_turn_toward_xz(arg0, arg0->target_actor->pos_x, arg0->target_actor->pos_z, 0xD8);
+        if (partner->target_actor != partner) {
+            actor_turn_toward_xz(partner, partner->target_actor->pos_x, partner->target_actor->pos_z, 0xD8);
         }
-        arg0->u06.b.sub_step += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200);
         break;
     case PARTNER_DRAW_DONE:
-        arg0->u06.sub_state_word = 0x100;
-        arg0->u1e8.b.anim_speed = 7;
+        partner->u06.sub_state_word = 0x100;
+        partner->u1e8.b.anim_speed = 7;
         break;
     }
 }
 
-void partner_gun_check_target_alive(PartnerTargetCheckWork *arg0) {
-    PartnerTargetCheckWork *p = arg0->target_actor;
+void partner_gun_check_target_alive(PartnerTargetCheckWork *partner) {
+    PartnerTargetCheckWork *p = partner->target_actor;
 
     if (p->dead_flag == 0 && p->hp >= 0) {
         if (!(p->attr_flags & 0x2000)) {
-            if (--arg0->shot_cooldown >= 0) {
-                arg0->sub_state_word = 0x200;
+            if (--partner->shot_cooldown >= 0) {
+                partner->sub_state_word = 0x200;
             } else {
-                arg0->sub_state_word = 0x200;
-                arg0->shot_cooldown = 13;
+                partner->sub_state_word = 0x200;
+                partner->shot_cooldown = 13;
             }
             return;
         }
-        if ((arg0->attr_flags & 1) && (arg0->aim_flags & 0x2000)) {
-            if (--arg0->shot_cooldown >= 0) {
-                arg0->sub_state_word = 0x200;
+        if ((partner->attr_flags & 1) && (partner->aim_flags & 0x2000)) {
+            if (--partner->shot_cooldown >= 0) {
+                partner->sub_state_word = 0x200;
             } else {
-                arg0->sub_state_word = 0x200;
-                arg0->shot_cooldown = 13;
+                partner->sub_state_word = 0x200;
+                partner->shot_cooldown = 13;
             }
             return;
         }
         if (p->hp < 0 || (p->attr_flags & 0x2000)) {
-            arg0->sub_state_word = 0x300;
+            partner->sub_state_word = 0x300;
         }
     } else {
-        arg0->sub_state_word = 0x300;
+        partner->sub_state_word = 0x300;
     }
 }
 
-void partner_gun_check_fire_angle(PartnerFireAngleWork *arg0) {
-    if (!(arg0->ai_flags & 0x4000)) {
-        arg0->sub_state_word = 0x300;
+void partner_gun_check_fire_angle(PartnerFireAngleWork *partner) {
+    if (!(partner->ai_flags & 0x4000)) {
+        partner->sub_state_word = 0x300;
         return;
     }
-    if (!(arg0->aim_flags & 0xA000) || (arg0->anim_speed == 0)) {
-        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[arg0->target_actor->actor_id - 0x10]](arg0, arg0->attr_flags);
+    if (!(partner->aim_flags & 0xA000) || (partner->anim_speed == 0)) {
+        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[partner->target_actor->actor_id - 0x10]](partner, partner->attr_flags);
     }
 }
 
-void partner_gun_hold_aim_wait(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
+void partner_gun_hold_aim_wait(PartnerHoldAimWork *partner, s32 anim_data, s32 skel_data) {
     PartnerAimAnimTable tbl = k_partner_aim_anim_ids;
-    s32 idx = arg0->aim_flags >> 13;
+    s32 idx = partner->aim_flags >> 13;
 
-    if (arg0->u06.b.sub_step == 0) {
+    if (partner->u06.b.sub_step == 0) {
         s32 v;
-        arg0->u06.b.sub_step = 1;
-        if (((u32)arg0 << 1) & 1U) { idx = arg1; }
+        partner->u06.b.sub_step = 1;
+        if (((u32)partner << 1) & 1U) { idx = anim_data; }
         v = tbl.a[idx & 0xFFFF];
-        arg0->hold_timer = 30;
-        arg0->anim_state = (v << 24) + 0x700;
+        partner->hold_timer = 30;
+        partner->anim_state = (v << 24) + 0x700;
     }
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-    if (--arg0->hold_timer == 0) {
-        arg0->u06.sub_state_word = 0x300;
+    skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200);
+    if (--partner->hold_timer == 0) {
+        partner->u06.sub_state_word = 0x300;
     }
 }
 
@@ -277,7 +277,7 @@ void partner_gun_noop_b(void) {
 
 }
 
-void partner_gun_fire_shot(PartnerFireShotWork *arg0, s32 arg1, s32 arg2) {
+void partner_gun_fire_shot(PartnerFireShotWork *partner, s32 anim_data, s32 skel_data) {
     s16 arr[5] = { 0, 14, 10, 0, 12 };
     SVECTOR sv;
     u8 saved;
@@ -285,32 +285,32 @@ void partner_gun_fire_shot(PartnerFireShotWork *arg0, s32 arg1, s32 arg2) {
     u32 idx;
     s32 res;
 
-    if (arg0->sub_state.b.b1 == 0) {
-        saved = arg0->actor_id;
-        arg0->sub_state.b.b1 = 1;
-        arg0->anim_state = (arr[arg0->aim_flags >> 13] << 24) + 0x700;
-        arg0->actor_id = 1;
-        wpn_update_aim_elevation(arg0, arg0->parts_ptr->aim_pivot_y, 3);
-        arg0->actor_id = saved;
-        wpn_reset_hit_seq(arg0, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[arg0->actor_flags >> 29]]);
-        arg0->ai_flags &= 0xBFFF;
-        if (arg0->water_depth != 0 && arg0->water_depth < arg0->foot_height) {
-            wpn_spawn_water_splash_ring(arg0);
+    if (partner->sub_state.b.b1 == 0) {
+        saved = partner->actor_id;
+        partner->sub_state.b.b1 = 1;
+        partner->anim_state = (arr[partner->aim_flags >> 13] << 24) + 0x700;
+        partner->actor_id = 1;
+        wpn_update_aim_elevation(partner, partner->parts_ptr->aim_pivot_y, 3);
+        partner->actor_id = saved;
+        wpn_reset_hit_seq(partner, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[partner->actor_flags >> 29]]);
+        partner->ai_flags &= 0xBFFF;
+        if (partner->water_depth != 0 && partner->water_depth < partner->foot_height) {
+            wpn_spawn_water_splash_ring(partner);
         }
-        p = &arg0->parts_ptr->muzzle_part_mtx;
+        p = &partner->parts_ptr->muzzle_part_mtx;
         sv.vx = 0x8A;
         sv.vy = 0x267;
         sv.vz = 8;
         esp_spawn_basic(0x030A0E00, 0, p, &sv);
         g_esp_slot_pool[esp_spawn_basic(0x01000E00, 0, p, &sv)].render_layer = 1;
     }
-    idx = arg0->actor_flags >> 29;
-    res = wpn_check_hit_enemies(arg0, idx | 0x20000, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]]);
+    idx = partner->actor_flags >> 29;
+    res = wpn_check_hit_enemies(partner, idx | 0x20000, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[idx]]);
     if (res != 0 && res != 0xFF) {
-        arg0->ai_flags |= 0x4000;
+        partner->ai_flags |= 0x4000;
     }
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        arg0->sub_state.s = 0x100;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200) != 0) {
+        partner->sub_state.s = 0x100;
     }
 }
 
@@ -318,15 +318,15 @@ void partner_gun_noop_c(void) {
 
 }
 
-void partner_gun_holster_weapon(PartnerHolsterWork *arg0, s32 arg1, s32 arg2) {
-    if (arg0->state.b.sub_step == 0) {
-        arg0->state.b.sub_step = 1U;
-        arg0->anim_state = 0x09010F00;
+void partner_gun_holster_weapon(PartnerHolsterWork *partner, s32 anim_data, s32 skel_data) {
+    if (partner->state.b.sub_step == 0) {
+        partner->state.b.sub_step = 1U;
+        partner->anim_state = 0x09010F00;
     }
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10100) != 0) {
-        arg0->state.word = 0x01000000;
-        arg0->holster_cooldown = 0x1E;
-        arg0->combat_flags &= 0xED;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x10100) != 0) {
+        partner->state.word = 0x01000000;
+        partner->holster_cooldown = 0x1E;
+        partner->combat_flags &= 0xED;
     }
 }
 
@@ -334,13 +334,13 @@ void partner_gun_noop_d(void) {
 
 }
 
-void partner_gun_recoil_recover(PartnerHoldAimWork *arg0, s32 arg1, s32 arg2) {
-    if (arg0->u06.b.sub_step == 0) {
-        arg0->u06.b.sub_step = 1U;
-        arg0->anim_state = 0x10000700;
+void partner_gun_recoil_recover(PartnerHoldAimWork *partner, s32 anim_data, s32 skel_data) {
+    if (partner->u06.b.sub_step == 0) {
+        partner->u06.b.sub_step = 1U;
+        partner->anim_state = 0x10000700;
     }
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        arg0->u06.sub_state_word = 0x100;
+    if (skelanim_step_euler_keyframe(partner, anim_data, skel_data, 0x200) != 0) {
+        partner->u06.sub_state_word = 0x100;
     }
 }
 
@@ -348,21 +348,21 @@ void partner_gun_noop_e(void) {
 
 }
 
-void partner_gun_track_target_yaw(PartnerDrawWork *arg0) {
+void partner_gun_track_target_yaw(PartnerDrawWork *partner) {
     u8 sub_step;
     PartnerDrawWork *target;
 
-    sub_step = arg0->u06.b.sub_step;
+    sub_step = partner->u06.b.sub_step;
     switch (sub_step) {
     case PARTNER_TRACK_INIT:
-        arg0->u06.b.sub_step = 1U;
-        arg0->u1e8.anim_state = 0x09030F00;
+        partner->u06.b.sub_step = 1U;
+        partner->u1e8.anim_state = 0x09030F00;
 
     case PARTNER_TRACK_TURN:
-        target = arg0->target_actor;
-        actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0xD8);
-        if (actor_calc_turn_step_xz(arg0, target->pos_x, target->pos_z, 0x10) == 0) {
-            arg0->u06.sub_state_word = 0x100;
+        target = partner->target_actor;
+        actor_turn_toward_xz(partner, target->pos_x, target->pos_z, 0xD8);
+        if (actor_calc_turn_step_xz(partner, target->pos_x, target->pos_z, 0x10) == 0) {
+            partner->u06.sub_state_word = 0x100;
         }
         return;
     }

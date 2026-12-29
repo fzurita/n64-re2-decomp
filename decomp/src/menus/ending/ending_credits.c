@@ -394,25 +394,25 @@ void ending_load_scenario_template(void) {
     }
 }
 
-void ending_load_backdrop(u8 arg0) {
+void ending_load_backdrop(u8 backdrop_idx) {
     s32 s0;
-    main_queue_bg_image(k_ending_backdrop_img_ids[arg0]);
+    main_queue_bg_image(k_ending_backdrop_img_ids[backdrop_idx]);
     if (s0 == -1) {
         g_ending_backdrop_loaded_flag |= 1;
     }
 }
 
-s32 ending_set_fade_level(s32 arg0, s32 arg1) {
-    s16 *temp_v0;
+s32 ending_set_fade_level(s32 chan_idx, s32 level) {
+    s16 *level_ptr;
 
-    temp_v0 = &g_fade_channels[arg0].level;
-    *temp_v0 = (s16) arg1;
-    return (s32) temp_v0;
+    level_ptr = &g_fade_channels[chan_idx].level;
+    *level_ptr = (s16) level;
+    return (s32) level_ptr;
 }
 
-void ending_credits_unpack_1bpp_line(u16 **arg0, u8 **arg1) {
-    u16 *dst = *arg0;
-    u8 *src = *arg1;
+void ending_credits_unpack_1bpp_line(u16 **dst_ptr, u8 **src_ptr) {
+    u16 *dst = *dst_ptr;
+    u8 *src = *src_ptr;
     u32 i;
     u32 j;
 
@@ -422,58 +422,58 @@ void ending_credits_unpack_1bpp_line(u16 **arg0, u8 **arg1) {
         }
     }
     src += 40;
-    *arg1 = src;
-    *arg0 = dst;
+    *src_ptr = src;
+    *dst_ptr = dst;
 }
 
-void ending_credits_unpack_rgb_line(s16 **arg0, u8 **arg1) {
-    s16 *var_t0;
-    u32 var_t1;
-    u8 *var_a3;
-    u8 temp_a0;
-    u8 temp_v0;
-    u8 temp_v1;
-    u8 *var_a2;
+void ending_credits_unpack_rgb_line(s16 **dst_ptr, u8 **src_ptr) {
+    s16 *dst;
+    u32 col;
+    u8 *src;
+    u8 unused_r;
+    u8 unused_g;
+    u8 unused_b;
+    u8 *src_gb;
 
-    var_t1 = 0;
-    var_a3 = *arg1;
-    var_t0 = *arg0;
-    var_a2 = var_a3 + 1;
+    col = 0;
+    src = *src_ptr;
+    dst = *dst_ptr;
+    src_gb = src + 1;
     do {
-        u32 b = var_a2[1] >> 3;
-        u32 g = var_a2[0] >> 3;
-        u32 r = (*var_a3) >> 3;
-        var_a2 += 3;
-        var_a3 += 3;
-        var_t1 += 1;
-        *var_t0 = ((b << 1) + (g << 6) + (r << 0xB)) | 1;
-        var_t0 += 1;
-    } while (var_t1 < 0x140U);
-    *arg0 = var_t0;
-    *arg1 = var_a3;
+        u32 b = src_gb[1] >> 3;
+        u32 g = src_gb[0] >> 3;
+        u32 r = (*src) >> 3;
+        src_gb += 3;
+        src += 3;
+        col += 1;
+        *dst = ((b << 1) + (g << 6) + (r << 0xB)) | 1;
+        dst += 1;
+    } while (col < 0x140U);
+    *dst_ptr = dst;
+    *src_ptr = src;
 }
 
-void ending_credits_clear_line(s16 **arg0) {
-    s16 *var_v1;
-    u32 var_a1;
+void ending_credits_clear_line(s16 **dst_ptr) {
+    s16 *dst;
+    u32 col;
 
-    var_v1 = *arg0;
-    var_a1 = 0;
+    dst = *dst_ptr;
+    col = 0;
     do {
-        *var_v1 = 0;
-        var_a1 += 1;
-        var_v1 += 1;
-    } while (var_a1 < 0x140U);
-    *arg0 = var_v1;
+        *dst = 0;
+        col += 1;
+        dst += 1;
+    } while (col < 0x140U);
+    *dst_ptr = dst;
 }
 
-u32 ending_credits_get_line_type(u32 arg0) {
+u32 ending_credits_get_line_type(u32 line_idx) {
     u32 i;
     u32 acc;
 
     acc = 0;
     for (i = 0; i < 9; i++) {
-        if (arg0 >= acc && arg0 < acc + k_ending_credits_chunks[i].line_count) {
+        if (line_idx >= acc && line_idx < acc + k_ending_credits_chunks[i].line_count) {
             if (g_ending_credits_loaded_chunk != i) {
                 s32 type = k_ending_credits_chunks[i].line_type;
                 s32 c2;
@@ -497,31 +497,31 @@ u32 ending_credits_get_line_type(u32 arg0) {
     return -1;
 }
 
-void ending_credits_hold_frames(s32 arg0) {
-    s32 var_s0;
-    s32 temp_s1;
-    var_s0 = arg0 - 1;
-    temp_s1 = (g_gfx_cur_fb_idx == 0);
-    while (var_s0 != 0) {
-        g_gfx_cur_fb_idx = temp_s1;
+void ending_credits_hold_frames(s32 frame_cnt) {
+    s32 rem_frames;
+    s32 next_fb_idx;
+    rem_frames = frame_cnt - 1;
+    next_fb_idx = (g_gfx_cur_fb_idx == 0);
+    while (rem_frames != 0) {
+        g_gfx_cur_fb_idx = next_fb_idx;
         task_sleep(1);
-        var_s0 -= 1;
+        rem_frames -= 1;
     }
 }
 
-void ending_credits_check_pause(s32 arg0) {
-    u32 var_s1;
-    CreditsPauseEntry *var_s0;
+void ending_credits_check_pause(s32 line_idx) {
+    u32 idx;
+    CreditsPauseEntry *entry;
 
-    var_s1 = 0;
-    var_s0 = k_ending_credits_pause_lines;
+    idx = 0;
+    entry = k_ending_credits_pause_lines;
     do {
-        var_s1 += 1;
-        if (arg0 == var_s0->target_line) {
-            ending_credits_hold_frames(var_s0->hold_frames);
+        idx += 1;
+        if (line_idx == entry->target_line) {
+            ending_credits_hold_frames(entry->hold_frames);
         }
-        var_s0 += 1;
-    } while (var_s1 < 3U);
+        entry += 1;
+    } while (idx < 3U);
 }
 
 void ending_run_credits_scroll(void) {

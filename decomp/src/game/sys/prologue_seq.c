@@ -302,8 +302,8 @@ void prologue_init_sequence(void);
 void prologue_cleanup_and_exit(void);
 void prologue_step_fade_out(void);
 void prologue_render_text_sprites(void);
-void prologue_set_sprite_mask_state(s8 arg0, u8 arg1);
-void prologue_setup_fade_channel(s32 arg0, s16 arg1, s32 arg2, void *arg3);
+void prologue_set_sprite_mask_state(s8 state_flags, u8 clear_unmasked);
+void prologue_setup_fade_channel(s32 chan_idx, s16 alpha, s32 color, void *rect_ptr);
 
 void prologue_main_entry(void) {
     u16 saved = ((PrologueMainGameState *)g_game_state)->cur_stage_id;
@@ -367,18 +367,18 @@ void prologue_main_entry(void) {
 }
 
 void prologue_handle_skip_fade(void) {
-    PrologueScriptItem *var_v1;
-    u32 var_a0;
+    PrologueScriptItem *item;
+    u32 idx;
 
-    var_v1 = (PrologueScriptItem *)g_prologue_active_script_ptr;
-    var_a0 = 0;
+    item = (PrologueScriptItem *)g_prologue_active_script_ptr;
+    idx = 0;
     do {
-        if (var_v1->layer_flags & 0x10) {
-            var_v1->state_flags = 0;
+        if (item->layer_flags & 0x10) {
+            item->state_flags = 0;
         }
-        var_a0 += 1;
-        var_v1 += 1;
-    } while (var_a0 < (u32) g_prologue_sprite_count);
+        idx += 1;
+        item += 1;
+    } while (idx < (u32) g_prologue_sprite_count);
     if (g_prologue_skip_phase == 1) {
         g_prologue_total_frames = 0;
         if ((g_snd_bgm_fade_state == 0) && ((fade_is_channel_done(0) != 0) || (g_fade_channels[0].alpha == 0x7FFF))) {
@@ -393,9 +393,9 @@ void prologue_handle_skip_fade(void) {
 
 void prologue_init_sequence(void) {
     u8 pad10[16];
-    u8 sp20[8];
-    Blk5 sp28;
-    s16 sp30;
+    u8 slide_buf[8];
+    Blk5 slide_counts;
+    s16 stage_bgm_pair;
     u8 *p;
     u8 *saved;
 
@@ -419,8 +419,8 @@ void prologue_init_sequence(void) {
     g_prologue_blank_bg_tex.tex_width = 0x140;
     g_prologue_blank_bg_tex.tex_height = 0xF0;
     g_prologue_blank_bg_tex.tex_format = 1;
-    re2_memset(sp20, 0, 5);
-    sp28 = k_prologue_slide_counts;
+    re2_memset(slide_buf, 0, 5);
+    slide_counts = k_prologue_slide_counts;
     task_suspend(0);
     fade_set_bg_clear_mode(2, 1);
     g_pad_rumble_stop_req = 1;
@@ -463,8 +463,8 @@ void prologue_init_sequence(void) {
         g_prologue_fade_state = 3;
         g_prologue_scenario_mode = 4;
     } else {
-        sp30 = ((PrologueInitGameState *)g_game_state)->stage_id - 0xF;
-        switch ((u16)sp30) {
+        stage_bgm_pair = ((PrologueInitGameState *)g_game_state)->stage_id - 0xF;
+        switch ((u16)stage_bgm_pair) {
         case PROLOGUE_STAGE_SCENARIO_A:
             if (((PrologueInitGameState *)g_game_state)->status_flags < 0) {
                 g_prologue_scenario_mode = 1;
@@ -486,14 +486,14 @@ void prologue_init_sequence(void) {
     }
 
     ((PrologueInitGameState *)g_game_state)->bg_slide_dirty = 0;
-    sp30 = 0;
+    stage_bgm_pair = 0;
     switch (g_prologue_scenario_mode) {
     case PROLOGUE_SCEN_LEON_A:
     case PROLOGUE_SCEN_CLAIRE_A: {
         u16 *t14;
         saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
-        sp30 = 0x2BFF;
-        g_bgm_room_track_pair_ptr = &sp30;
+        stage_bgm_pair = 0x2BFF;
+        g_bgm_room_track_pair_ptr = &stage_bgm_pair;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
@@ -511,8 +511,8 @@ void prologue_init_sequence(void) {
     }
     case PROLOGUE_SCEN_LEON_B: {
         saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
-        sp30 = 0x2CFF;
-        g_bgm_room_track_pair_ptr = &sp30;
+        stage_bgm_pair = 0x2CFF;
+        g_bgm_room_track_pair_ptr = &stage_bgm_pair;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
@@ -527,11 +527,11 @@ void prologue_init_sequence(void) {
     }
     case PROLOGUE_SCEN_CLAIRE_B: {
         ((PrologueInitGameState *)g_game_state)->bg_slide_dirty = -1;
-        ((PrologueInitGameState *)g_game_state)->bg_slide_idx = sp28.b[4];
+        ((PrologueInitGameState *)g_game_state)->bg_slide_idx = slide_counts.b[4];
         task_sleep(1);
         saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
-        sp30 = 0x2CFF;
-        g_bgm_room_track_pair_ptr = &sp30;
+        stage_bgm_pair = 0x2CFF;
+        g_bgm_room_track_pair_ptr = &stage_bgm_pair;
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = 0x64;
         g_snd_bgm_slot_states.vol_cur = 0x64;
@@ -557,7 +557,7 @@ void prologue_init_sequence(void) {
 }
 
 void prologue_cleanup_and_exit(void) {
-    u16 sp10;
+    u16 empty_bgm_pair;
     s32 flag;
 
     g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
@@ -576,8 +576,8 @@ void prologue_cleanup_and_exit(void) {
     if (((PrologueCleanupGameState *)g_game_state)->status_flags & 0x20) {
         rom_voice_stop();
     }
-    sp10 = 0xFFFF;
-    g_bgm_room_track_pair_ptr = &sp10;
+    empty_bgm_pair = 0xFFFF;
+    g_bgm_room_track_pair_ptr = &empty_bgm_pair;
     sndmgr_load_main_bgm();
     bgm_ctrl_stop_all_se();
     g_pad_rumble_stop_req = 1;
@@ -1345,40 +1345,40 @@ void prologue_render_text_sprites(void) {
     } while (cnt != 0);
 }
 
-void prologue_set_sprite_mask_state(s8 arg0, u8 arg1) {
-    PrologueScriptItem *var_v1;
-    u32 var_a2;
+void prologue_set_sprite_mask_state(s8 state_flags, u8 clear_unmasked) {
+    PrologueScriptItem *item;
+    u32 idx;
 
-    var_v1 = (PrologueScriptItem *)g_prologue_active_script_ptr;
-    var_a2 = 0;
+    item = (PrologueScriptItem *)g_prologue_active_script_ptr;
+    idx = 0;
     do {
-        if (((u32) g_prologue_sprite_vis_mask >> var_a2) & 1) {
-            var_v1->state_flags = arg0;
-        } else if (arg1) {
-            var_v1->state_flags = 0;
+        if (((u32) g_prologue_sprite_vis_mask >> idx) & 1) {
+            item->state_flags = state_flags;
+        } else if (clear_unmasked) {
+            item->state_flags = 0;
         }
-        if (var_v1->layer_flags & 0x10) {
-            var_v1->state_flags = 0;
+        if (item->layer_flags & 0x10) {
+            item->state_flags = 0;
         }
-        var_a2 += 1;
-        var_v1 += 1;
-    } while (var_a2 < (u32) g_prologue_sprite_count);
+        idx += 1;
+        item += 1;
+    } while (idx < (u32) g_prologue_sprite_count);
 }
 
-void prologue_setup_fade_channel(s32 arg0, s16 arg1, s32 arg2, void *arg3) {
-    PrologueFadeChanSlot *temp_v1;
-    PrologueFadeRect *rect = (PrologueFadeRect *)arg3;
+void prologue_setup_fade_channel(s32 chan_idx, s16 alpha, s32 color, void *rect_ptr) {
+    PrologueFadeChanSlot *slot;
+    PrologueFadeRect *rect = (PrologueFadeRect *)rect_ptr;
 
-    temp_v1 = &g_fade_channels[arg0];
-    temp_v1->alpha = arg1;
-    temp_v1->color.word = arg2 | (temp_v1->color.bytes.code << 0x18);
+    slot = &g_fade_channels[chan_idx];
+    slot->alpha = alpha;
+    slot->color.word = color | (slot->color.bytes.code << 0x18);
     if (rect != NULL) {
-        temp_v1->rect.s.x = rect->x;
-        temp_v1->rect.s.y = rect->y;
-        temp_v1->rect.s.w = rect->w;
-        temp_v1->rect.s.h = rect->h;
+        slot->rect.s.x = rect->x;
+        slot->rect.s.y = rect->y;
+        slot->rect.s.w = rect->w;
+        slot->rect.s.h = rect->h;
         return;
     }
-    temp_v1->rect.w.xy = 0;
-    temp_v1->rect.w.wh = 0x014000F0;
+    slot->rect.w.xy = 0;
+    slot->rect.w.wh = 0x014000F0;
 }

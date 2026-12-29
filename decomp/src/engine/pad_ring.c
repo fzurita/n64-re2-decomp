@@ -36,10 +36,10 @@ extern RingWrap *g_pad_ring_ports[4];
 
 extern s32 arena_alloc_intsafe();
 extern s32 arena_malloc_wrap();
-void pad_ring_clear(Ring *arg0);
-void pad_btn_zero(s16 *arg0);
+void pad_ring_clear(Ring *ring);
+void pad_btn_zero(s16 *buttons);
 
-RingWrap *pad_ring_create(RingWrap *arg0) {
+RingWrap *pad_ring_create(RingWrap *wrap) {
     Evt4 *buf;
     s32 i;
     Evt4 *cur;
@@ -57,22 +57,22 @@ RingWrap *pad_ring_create(RingWrap *arg0) {
     } while (i != -1);
     ring->buf = buf;
     pad_ring_clear(ring);
-    arg0->ring = ring;
-    return arg0;
+    wrap->ring = ring;
+    return wrap;
 }
 
-s32 pad_ring_init_all(s32 arg0) {
-    RingWrap **var_s0;
-    s32 var_s1;
+s32 pad_ring_init_all(s32 mgr) {
+    RingWrap **port_slot;
+    s32 port_idx;
 
-    var_s1 = 0;
-    var_s0 = g_pad_ring_ports;
+    port_idx = 0;
+    port_slot = g_pad_ring_ports;
     do {
-        *var_s0 = pad_ring_create((RingWrap *)arena_alloc_intsafe(4));
-        var_s1 += 1;
-        var_s0 += 1;
-    } while (var_s1 < 4);
-    return arg0;
+        *port_slot = pad_ring_create((RingWrap *)arena_alloc_intsafe(4));
+        port_idx += 1;
+        port_slot += 1;
+    } while (port_idx < 4);
+    return mgr;
 }
 
 void pad_ring_poll_all(void) {
@@ -105,22 +105,22 @@ void pad_ring_poll_all(void) {
     }
 }
 
-s32 pad_ring_get_port(s32 arg0, u32 arg1) {
-    if (arg1 >= 5U) {
+s32 pad_ring_get_port(s32 mgr, u32 port_idx) {
+    if (port_idx >= 5U) {
 ret0:
         return 0;
     }
-    if (!(((s32)g_sipak_cont_pattern >> arg1) & 1)) {
+    if (!(((s32)g_sipak_cont_pattern >> port_idx) & 1)) {
         goto ret0;
     }
-    return (s32)g_pad_ring_ports[arg1];
+    return (s32)g_pad_ring_ports[port_idx];
 }
 
-void pad_ring_clear(Ring *arg0) {
-    arg0->head = 0;
-    arg0->tail = 0;
+void pad_ring_clear(Ring *ring) {
+    ring->head = 0;
+    ring->tail = 0;
 }
 
-void pad_btn_zero(s16 *arg0) {
-    *arg0 = 0;
+void pad_btn_zero(s16 *buttons) {
+    *buttons = 0;
 }

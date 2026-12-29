@@ -69,26 +69,26 @@ s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
 }
 
 s32 jpeg_skip_com_marker(JpegDecomp *cinfo) {
-    s32 temp_s0;
-    s32 var_s0;
+    s32 hi_byte;
+    s32 remaining;
 
-    temp_s0 = jpeg_read_input_byte(cinfo) << 8;
-    do { var_s0 = (temp_s0 + jpeg_read_input_byte(cinfo)) - 3; } while (0);
-    if (var_s0 >= 0) {
+    hi_byte = jpeg_read_input_byte(cinfo) << 8;
+    do { remaining = (hi_byte + jpeg_read_input_byte(cinfo)) - 3; } while (0);
+    if (remaining >= 0) {
         do {
             jpeg_read_input_byte(cinfo);
-            var_s0 -= 1;
-        } while (var_s0 >= 0);
+            remaining -= 1;
+        } while (remaining >= 0);
     }
     return 1;
 }
 
-s32 jpeg_decode_rom_bg(s32 arg0, s32 arg1) {
+s32 jpeg_decode_rom_bg(s32 output_dst, s32 rom_entry_id) {
     JpegDecomp cinfo;
     JpegErr jerr;
     DjpegDest *dest;
 
-    if (rom_archive_get_unpacked_size(arg1) == 0) {
+    if (rom_archive_get_unpacked_size(rom_entry_id) == 0) {
         return 1;
     }
     cinfo.err = jerror_std_error(&jerr);
@@ -97,10 +97,10 @@ s32 jpeg_decode_rom_bg(s32 arg0, s32 arg1) {
     jerr.first_addon_message = 1000;
     jerr.last_addon_message = 1043;
     jdapi_set_marker_processor(&cinfo, 0xFE, jpeg_skip_com_marker);
-    jpeg_rom_src(&cinfo, arg1);
+    jpeg_rom_src(&cinfo, rom_entry_id);
     jdapi_read_header(&cinfo, 1);
     dest = jpeg_dest_init_buffer(&cinfo, 0);
-    dest->output_file = arg0;
+    dest->output_file = output_dst;
     jpeg_start_decompress(&cinfo);
     while (cinfo.output_scanline < cinfo.output_height) {
         u32 num_scanlines = jdapi_read_scanlines(&cinfo, dest->buffer, dest->buffer_height);

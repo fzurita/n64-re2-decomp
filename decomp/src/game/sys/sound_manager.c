@@ -304,9 +304,9 @@ extern void bgmseq_start_or_toggle(s8, s32, s32, s16);
 extern void bgmseq_stop_slot(s8);
 extern s8 se_bank_load_sample_slot(BgmSampleSlotReq, void *);
 extern s8 se_bank_push_group(u16, s32, s32);
-u8 sndmgr_check_ch_priority(u8 arg0, s32 arg1);
-s32 sndmgr_is_main_bgm_muted_init(s32 arg0);
-s32 sndmgr_is_sub_bgm_muted_init(s32 arg0);
+u8 sndmgr_check_ch_priority(u8 ch, s32 prio_bits);
+s32 sndmgr_is_main_bgm_muted_init(s32 track_id);
+s32 sndmgr_is_sub_bgm_muted_init(s32 track_id);
 
 s32 sndmgr_load_main_bgm(void) {
 
@@ -490,12 +490,12 @@ s32 sndmgr_load_sub_bgm(void) {
     return 0;
 }
 
-void sndmgr_fade_out_bgm(s32 arg0, s32 arg1) {
+void sndmgr_fade_out_bgm(s32 fade_frames, s32 fade_mode) {
 
     if (!(((SndFadeGameState *)g_game_state)->sys_flags & 0x2000)) {
-        g_snd_bgm_fade_mode = arg1;
+        g_snd_bgm_fade_mode = fade_mode;
         g_snd_bgm_fade_state = 1;
-        g_snd_bgm_fade_timer = arg0;
+        g_snd_bgm_fade_timer = fade_frames;
         if (g_snd_bgm_slot_states[0].play_state == 1) {
             bgmseq_fade_slot(g_snd_bgm_slot_states[0].seq_slot, 0x7F, g_snd_bgm_fade_timer);
         }
@@ -577,7 +577,7 @@ void sndmgr_update_bgm_fade(void) {
     }
 }
 
-void sndmgr_exec_bgm_cmd(u32 arg0) {
+void sndmgr_exec_bgm_cmd(u32 cmd_word) {
 
     u32 idx;
     u32 cmd;
@@ -587,10 +587,10 @@ void sndmgr_exec_bgm_cmd(u32 arg0) {
     if (((SndCmdGameState *)g_game_state)->sys_flags & 0x2000) {
         return;
     }
-    idx = arg0 >> 28;
-    cmd = (arg0 >> 24) & 0xF;
-    sub = arg0 >> 16;
-    val = arg0 >> 8;
+    idx = cmd_word >> 28;
+    cmd = (cmd_word >> 24) & 0xF;
+    sub = cmd_word >> 16;
+    val = cmd_word >> 8;
     if (g_snd_bgm_slot_states[idx].track_id == 0xFF || g_snd_bgm_slot_states[idx].seq_slot == -1) {
         return;
     }
@@ -646,15 +646,15 @@ void sndmgr_exec_bgm_cmd(u32 arg0) {
     }
 }
 
-void sndmgr_set_bank_param_be(u32 arg0) {
+void sndmgr_set_bank_param_be(u32 packed_param) {
     s16 *p;
-    u32 idx = k_bgm_stage_room_base_offsets[(arg0 >> 24) - 1];
+    u32 idx = k_bgm_stage_room_base_offsets[(packed_param >> 24) - 1];
     p = &g_room_bgm_table[idx];
-    p += (arg0 >> 16) & 0xFF;
-    *p = camutil_bswap16((s16)arg0);
+    p += (packed_param >> 16) & 0xFF;
+    *p = camutil_bswap16((s16)packed_param);
 }
 
-void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
+void sndmgr_queue_sfx_3d(u32 packed_sfx, s32 *pos_xyz) {
 
 
     u32 bank;
@@ -666,14 +666,14 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
     u32 pri;
     u32 flag;
     u32 extra;
-    u32 b0 = arg0 >> 24;
+    u32 b0 = packed_sfx >> 24;
 
     if (g_snd_se_group_handles[b0] != -1) {
         bank = b0;
         ent = g_snd_edh_bank_ptrs[bank];
-        idx = (arg0 >> 16) & 0xFF;
+        idx = (packed_sfx >> 16) & 0xFF;
         ent += idx;
-        vol = arg0 & 0xFF;
+        vol = packed_sfx & 0xFF;
         if (ent->w != -1) {
             if (ent->b[0] & 0x80) {
                 bank = ent->b[0] & 0x7F;
@@ -693,10 +693,10 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
                 sc->bank_id = bank;
                 sc->attr_flags = flag;
                 sc->extra_param = extra;
-                if (arg1 != 0) {
-                    sc->pos_x = (f32)arg1[0];
-                    sc->pos_y = (f32)arg1[1];
-                    sc->pos_z = (f32)arg1[2];
+                if (pos_xyz != 0) {
+                    sc->pos_x = (f32)pos_xyz[0];
+                    sc->pos_y = (f32)pos_xyz[1];
+                    sc->pos_z = (f32)pos_xyz[2];
                 }
                 sc->vol_flag = vol;
                 if (g_snd_room_reverb_amount != 0) {
@@ -720,10 +720,10 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
                     } else {
                         ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].reverb_on = 0;
                     }
-                    if (arg1 != 0) {
-                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)arg1[0];
-                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)arg1[1];
-                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)arg1[2];
+                    if (pos_xyz != 0) {
+                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)pos_xyz[0];
+                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)pos_xyz[1];
+                        ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)pos_xyz[2];
                     }
                     ((SndSfxQueueItemSigned *)g_snd_sfx_chan_queue)[ch].vol_flag = vol;
                 }
@@ -732,7 +732,7 @@ void sndmgr_queue_sfx_3d(u32 arg0, s32 *arg1) {
     }
 }
 
-void sndmgr_queue_actor_sfx(u8 arg0, SndActorWork *arg1) {
+void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
 
     SndEntry *p;
     s32 ch;
@@ -742,14 +742,14 @@ void sndmgr_queue_actor_sfx(u8 arg0, SndActorWork *arg1) {
     u32 cnt;
     u32 attr;
 
-    if (arg1->be_flg & 0x2000) {
-        arg0 += 0x10;
+    if (actor->be_flg & 0x2000) {
+        sfx_idx += 0x10;
     }
     vol = 3;
     if (g_snd_edh_bank_enemy_ptr == 0) {
         return;
     }
-    p = &g_snd_edh_bank_enemy_ptr[arg0];
+    p = &g_snd_edh_bank_enemy_ptr[sfx_idx];
     if (p->w == -1) {
         return;
     }
@@ -772,16 +772,16 @@ void sndmgr_queue_actor_sfx(u8 arg0, SndActorWork *arg1) {
     {
         SndSfxQueueItem *c = (SndSfxQueueItem *)((u32)(ch * 0x24) + (u32)g_snd_sfx_chan_queue);
         c->active = 1;
-        c->sfx_idx = arg0;
+        c->sfx_idx = sfx_idx;
         c->bank_id = vol;
         pan >>= 4;
         cnt >>= 5;
         attr &= 0x7F;
         c->attr_flags = attr;
         c->pan_param = pan;
-        c->pos_x = (f32)arg1->pos_x;
-        c->pos_y = (f32)arg1->pos_y;
-        c->pos_z = (f32)arg1->pos_z;
+        c->pos_x = (f32)actor->pos_x;
+        c->pos_y = (f32)actor->pos_y;
+        c->pos_z = (f32)actor->pos_z;
         c->is_3d = 1;
         if (g_snd_room_reverb_amount != 0) {
             c->reverb_on = 1;
@@ -800,27 +800,27 @@ void sndmgr_queue_actor_sfx(u8 arg0, SndActorWork *arg1) {
         } else {
             ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].reverb_on = 0;
         }
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].sfx_idx = arg0;
+        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].sfx_idx = sfx_idx;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].active = 1;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].bank_id = vol;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].attr_flags = attr;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pan_param = pan;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)arg1->pos_x;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)arg1->pos_y;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)arg1->pos_z;
+        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)actor->pos_x;
+        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)actor->pos_y;
+        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)actor->pos_z;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].is_3d = 1;
     }
-    if (((u32)arg1 << 1) & 1U) {
+    if (((u32)actor << 1) & 1U) {
         ((SndCheckChPriorityRawFn)sndmgr_check_ch_priority)(pan, cnt, attr);
-        pri = arg1->be_flg;
-        arg1->pos_x = pri;
+        pri = actor->be_flg;
+        actor->pos_x = pri;
     }
 }
 
-void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, SndFootstepActor *arg2) {
+void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *actor) {
 
-    SVECTOR sp10;
-    s16 sp1E;
+    SVECTOR splash_ofs;
+    s16 floor_type;
     SndActorPart *p;
     s32 ch;
     SndEdhBankEntry *tbl;
@@ -828,99 +828,99 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, SndFootstepActor *arg2) {
     s32 prio;
     SndFootstepQueueItem *slot;
 
-    if (arg2->actor_id == 0xD) {
+    if (actor->actor_id == 0xD) {
         tbl = g_snd_edh_bank_player_ptr;
         fp = 4;
-        ch = (arg1 != 4);
-        sp1E = 0xB;
+        ch = (foot_side != 4);
+        floor_type = 0xB;
     } else {
         fp = 2;
-        sp1E = flr_get_footstep_type_at(arg2->pos_x, arg2->pos_z, arg2->floor_no);
+        floor_type = flr_get_footstep_type_at(actor->pos_x, actor->pos_z, actor->floor_no);
         tbl = g_snd_edh_bank_room_ptr;
-        if (arg2->actor_id >= 0x10) {
-            ch = (arg1 == 4) ? 2 : 3;
+        if (actor->actor_id >= 0x10) {
+            ch = (foot_side == 4) ? 2 : 3;
         } else {
-            ch = (arg1 != 4);
+            ch = (foot_side != 4);
         }
     }
 
-    if (arg2->water_y != 0) {
+    if (actor->water_y != 0) {
         tbl = g_snd_edh_bank_room_ptr;
-        p = arg2->parts;
+        p = actor->parts;
         p++;
-        sp10.vy = arg2->water_y - p->pos_y;
+        splash_ofs.vy = actor->water_y - p->pos_y;
         fp = 2;
-        sp1E = 0x1A;
-        if (arg1 == 4) {
-            sp10.vz = -0xA0;
+        floor_type = 0x1A;
+        if (foot_side == 4) {
+            splash_ofs.vz = -0xA0;
         } else {
-            sp10.vz = 0xA0;
+            splash_ofs.vz = 0xA0;
         }
-        if (arg2->actor_id == 0xF) {
-            if (sp10.vy < 500) {
+        if (actor->actor_id == 0xF) {
+            if (splash_ofs.vy < 500) {
                 s32 one = 1;
-                if (arg0 == 0) {
+                if (step_type == 0) {
                     pad_rumble_add_ramp(one, 0x82, 0x64, 0);
                     pad_rumble_add_ramp(9, 0x55, 0xA, one);
                 }
-                if (arg0 == one) {
+                if (step_type == one) {
                     pad_rumble_add_ramp(3, 0x32, 0x64, 0);
                     pad_rumble_add_ramp(5, 0x55, 0, 3);
                 }
             }
-            sp10.vy += 0x64;
-            if (arg0 == 0) {
-                sp10.vx = 0x64;
-                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &sp10);
-                sp10.vx = 0;
-                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &sp10);
-                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &sp10);
+            splash_ofs.vy += 0x64;
+            if (step_type == 0) {
+                splash_ofs.vx = 0x64;
+                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                splash_ofs.vx = 0;
+                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &splash_ofs);
+                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &splash_ofs);
             }
-            if (arg0 == 1) {
-                sp10.vx = 0x12C;
-                esp_spawn_basic(0x1A001200, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &sp10);
-                sp10.vx = 0;
-                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &sp10);
-                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &sp10);
+            if (step_type == 1) {
+                splash_ofs.vx = 0x12C;
+                esp_spawn_basic(0x1A001200, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                splash_ofs.vx = 0;
+                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &splash_ofs);
+                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &splash_ofs);
             }
         } else {
-            if (sp10.vy < 1200 && arg2->actor_id < 0x10) {
-                if (arg0 == 0) {
+            if (splash_ofs.vy < 1200 && actor->actor_id < 0x10) {
+                if (step_type == 0) {
                     pad_rumble_add_ramp(1, 0x82, 0x64, 0);
                     pad_rumble_add_ramp(9, 0x55, 0xA, 1);
                 }
-                if (arg0 == 1) {
+                if (step_type == 1) {
                     pad_rumble_add_ramp(3, 0x32, 0x64, 0);
                     pad_rumble_add_ramp(5, 0x55, 0xA, 3);
                 }
             }
-            if (arg0 == 0) {
-                sp10.vx = 0xC8;
-                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &sp10);
-                sp10.vx = 0;
-                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &sp10);
-                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &sp10);
+            if (step_type == 0) {
+                splash_ofs.vx = 0xC8;
+                esp_spawn_basic(0x1A000E00, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                splash_ofs.vx = 0;
+                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &splash_ofs);
+                esp_spawn_basic(0x1A000C00, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &splash_ofs);
             }
-            if (arg0 == 1) {
-                sp10.vx = 0x258;
-                esp_spawn_basic(0x1A001600, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &sp10);
-                sp10.vx = 0;
-                esp_spawn_basic(0x1A001100, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &sp10);
-                esp_spawn_basic(0x1A001100, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &sp10);
+            if (step_type == 1) {
+                splash_ofs.vx = 0x258;
+                esp_spawn_basic(0x1A001600, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                splash_ofs.vx = 0;
+                esp_spawn_basic(0x1A001100, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0x400, p->world_mat, &splash_ofs);
+                esp_spawn_basic(0x1A001100, ((SndFootstepGameState *)g_game_state)->cam_yaw + 0xC00, p->world_mat, &splash_ofs);
             }
         }
     }
 
     {
-        s32 idx = sp1E & 0x7F;
-        if (arg2->footstep_override != 0) {
-            arg0 = 6;
+        s32 idx = floor_type & 0x7F;
+        if (actor->footstep_override != 0) {
+            step_type = 6;
         } else {
-            arg0 += idx;
+            step_type += idx;
         }
     }
 
-    tbl += arg0;
+    tbl += step_type;
     if (tbl->w == -1) {
         return;
     }
@@ -946,15 +946,15 @@ void sndmgr_play_footstep_sfx(u16 arg0, u16 arg1, SndFootstepActor *arg2) {
         } else {
             slot->reverb_on = 0;
         }
-        slot->sfx_idx = arg0;
+        slot->sfx_idx = step_type;
         slot->active = 1;
         slot->bank_id = fp;
         slot->attr_flags = v6;
         slot->pan_param = v8;
     }
-    slot->pos_x = (f32)arg2->pos_x;
-    slot->pos_y = (f32)arg2->pos_y;
-    slot->pos_z = (f32)arg2->pos_z;
+    slot->pos_x = (f32)actor->pos_x;
+    slot->pos_y = (f32)actor->pos_y;
+    slot->pos_z = (f32)actor->pos_z;
     slot->is_3d = 1;
 }
 
@@ -1027,22 +1027,22 @@ void sndmgr_flush_sfx_queue(void) {
     sndmgr_update_bgm_fade();
 }
 
-u8 sndmgr_check_ch_priority(u8 arg0, s32 arg1) {
+u8 sndmgr_check_ch_priority(u8 ch, s32 prio_bits) {
     SndPrioSlot *prios = (SndPrioSlot *)g_snd_sfx_chan_prios;
-    u8 val = prios[arg0].prio;
-    u32 bits = arg1 & 7;
+    u8 val = prios[ch].prio;
+    u32 bits = prio_bits & 7;
     if (bits < val) {
         return 1;
     }
-    if (val == bits && (arg1 & 8)) {
+    if (val == bits && (prio_bits & 8)) {
         return 1;
     }
     return 0;
 }
 
-s32 sndmgr_atan2_angle(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 dx = arg2 - arg0;
-    s32 dy = arg3 - arg1;
+s32 sndmgr_atan2_angle(s32 x0, s32 y0, s32 x1, s32 y1) {
+    s32 dx = x1 - x0;
+    s32 dy = y1 - y0;
     s32 ang;
 
     if (dx != 0) {
@@ -1058,13 +1058,13 @@ s32 sndmgr_atan2_angle(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0xC00;
 }
 
-void sndmgr_set_bgm_paused(s32 arg0) {
+void sndmgr_set_bgm_paused(s32 resume_flag) {
 
     s32 i = 3;
 
     do {
         i--;
-        if (arg0 != 0) {
+        if (resume_flag != 0) {
             if (g_snd_bgm_slot_states[i].play_state == 5) {
                 bgmseq_set_slot_volume(g_snd_bgm_slot_states[i].seq_slot, g_snd_bgm_slot_states[i].volume, g_snd_bgm_slot_states[i].volume);
                 if (k_bgm_playback_enabled != 0) {
@@ -1102,21 +1102,21 @@ void sndmgr_load_door_edh_bank(void) {
     g_snd_door_edh_loaded_flag = 1;
 }
 
-s32 sndmgr_is_main_bgm_muted_init(s32 arg0) {
+s32 sndmgr_is_main_bgm_muted_init(s32 track_id) {
     s32 i;
     for (i = 0; k_snd_main_bgm_muted_init_ids[i] != 0xFF; i++) {
-        if (k_snd_main_bgm_muted_init_ids[i] == arg0) {
+        if (k_snd_main_bgm_muted_init_ids[i] == track_id) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 sndmgr_is_sub_bgm_muted_init(s32 arg0) {
+s32 sndmgr_is_sub_bgm_muted_init(s32 track_id) {
     s32 i;
 
     for (i = 0; k_snd_sub_bgm_muted_init_ids[i] != 0xFF; i++) {
-        if (k_snd_sub_bgm_muted_init_ids[i] == arg0) {
+        if (k_snd_sub_bgm_muted_init_ids[i] == track_id) {
             return 1;
         }
     }

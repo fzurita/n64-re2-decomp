@@ -53,7 +53,7 @@ void auddma_service_queue_cb(void) {
     }
 }
 
-void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
+void auddma_enqueue_sync(s32 dram_addr, s32 rom_addr, s32 size) {
     hwDisableIrq();
     if (g_auddma_service_cb_ptr == NULL) {
         osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
@@ -61,11 +61,11 @@ void auddma_enqueue_sync(s32 arg0, s32 arg1, s32 arg2) {
         g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
     if (g_auddma_pending_count < 4U) {
-        g_auddma_pending_queue[g_auddma_pending_count].addr_or_size = arg0;
-        g_auddma_pending_queue[g_auddma_pending_count].rom_addr = arg1;
-        g_auddma_pending_queue[g_auddma_pending_count].size_or_addr = (arg2 + 0xF) & ~0xF;
+        g_auddma_pending_queue[g_auddma_pending_count].addr_or_size = dram_addr;
+        g_auddma_pending_queue[g_auddma_pending_count].rom_addr = rom_addr;
+        g_auddma_pending_queue[g_auddma_pending_count].size_or_addr = (size + 0xF) & ~0xF;
         g_auddma_pending_count++;
-        osInvalDCache(arg0, arg2);
+        osInvalDCache(dram_addr, size);
         hwEnableIrq();
         osRecvMesg(&g_auddma_sync_mesg_queue, 0, 1);
         osYieldThread();
@@ -86,7 +86,7 @@ void auddma_uninstall_callback(void) {
     g_auddma_service_cb_ptr = NULL;
 }
 
-void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
+void auddma_enqueue_async(s32 dram_addr, s32 rom_addr, s32 size) {
     hwDisableIrq();
     if (g_auddma_service_cb_ptr == NULL) {
         osCreateMesgQueue(&g_auddma_sync_mesg_queue, &g_auddma_sync_mesg_buf, 1);
@@ -94,11 +94,11 @@ void auddma_enqueue_async(s32 arg0, s32 arg1, s32 arg2) {
         g_auddma_service_cb_ptr = auddma_service_queue_cb;
     }
     if (g_auddma_pending_count < 4) {
-        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].dram_addr = arg0;
-        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].rom_addr = arg1;
-        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].size = (arg2 + 15) & ~15;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].dram_addr = dram_addr;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].rom_addr = rom_addr;
+        ((volatile DmaEntry *)g_auddma_pending_queue)[g_auddma_pending_count].size = (size + 15) & ~15;
         g_auddma_pending_count++;
-        osInvalDCache(arg0, arg2);
+        osInvalDCache(dram_addr, size);
     }
     hwEnableIrq();
 }

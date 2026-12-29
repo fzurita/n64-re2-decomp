@@ -684,11 +684,11 @@ extern u8 g_mapui_floor_desc_tbl[];
 extern u8 g_msg_work[];
 extern u8 g_stat_item_attr_tbl[];
 extern u8 g_stat_work[];
-void statsub_step_file_cursor(s32 arg0);
+void statsub_step_file_cursor(s32 move_up);
 void mapui_init_floor_sprites(void);
 void mapui_draw_current_floor(void);
-s32 mapui_room_to_area_index(u32 arg0, u32 arg1);
-s32 mapui_room_to_floor_slot(u32 arg0, u32 arg1);
+s32 mapui_room_to_area_index(u32 stage_no, u32 room_no);
+s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no);
 
 void statsub_handle_combine_item(void) {
 
@@ -1607,7 +1607,7 @@ void statsub_file_exit_task(void) {
     task_exit(p);
 }
 
-void statsub_step_file_cursor(s32 arg0) {
+void statsub_step_file_cursor(s32 move_up) {
 
     StatFileCursorWork *bf = ((StatFileCursorWork *)g_stat_work);
     s32 i = 8;
@@ -1622,7 +1622,7 @@ void statsub_step_file_cursor(s32 arg0) {
             }
         } while (i != 0);
         if (cnt != 0) {
-            if (arg0 != 0) {
+            if (move_up != 0) {
 loop_dec:
                 bf->file_idx--;
                 if (bf->file_idx < 0) {
@@ -1644,7 +1644,7 @@ loop_inc:
         }
     } else {
         if (((StatFileCursorGameState *)g_game_state)->ex_file_count != 0xFF) {
-            if (arg0 != 0) {
+            if (move_up != 0) {
                 bf->file_idx--;
                 if (bf->file_idx < 0) {
                     bf->file_idx = ((StatFileCursorGameState *)g_game_state)->ex_file_count - 1;
@@ -1898,8 +1898,8 @@ void mapui_draw_current_floor(void) {
 
 
     MapUiDrawStatWork *p;
-    s32 sp10;
-    s32 sp14;
+    s32 cur_room_slot;
+    s32 cur_area_idx;
     MapUiDrawSprt *spr;
     s32 cnt;
     u16 col;
@@ -1910,9 +1910,9 @@ void mapui_draw_current_floor(void) {
     cnt = 2;
     col = 0x40;
     p = ((MapUiDrawStatWork *)g_stat_work);
-    sp14 = mapui_room_to_area_index(((MapUiDrawGameState *)g_game_state)->stage_no, ((MapUiDrawGameState *)g_game_state)->room_no);
+    cur_area_idx = mapui_room_to_area_index(((MapUiDrawGameState *)g_game_state)->stage_no, ((MapUiDrawGameState *)g_game_state)->room_no);
     spr++;
-    sp10 = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
+    cur_room_slot = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
     base = ((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr;
 
     if (p->area_idx >= 2U) {
@@ -1993,7 +1993,7 @@ void mapui_draw_current_floor(void) {
                 }
             } else {
                 col = (bitflag_test(g_map_special_icon_flags, base[cnt].special_bit) != 0) ? 0x120 : 0x80;
-                if (p->area_idx == sp14 && cnt == sp10) {
+                if (p->area_idx == cur_area_idx && cnt == cur_room_slot) {
                     col += 0x20;
                 }
                 if (((u32)spr << 3) & 4U) { ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags; }
@@ -2024,9 +2024,9 @@ void mapui_draw_current_floor(void) {
     }
 
     spr = (MapUiDrawSprt *)(g_arena_asset_work_buf + 0x40800);
-    sp10 = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
+    cur_room_slot = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
     base = ((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr;
-    if (p->area_idx == sp14) {
+    if (p->area_idx == cur_area_idx) {
         cnt = ((((MapUiDrawGameState *)g_game_state)->pl_rot_y + 0x100) >> 9) & 7;
         p->pl_marker_x = (((MapUiDrawGameState *)g_game_state)->pl_pos_x + 0x6D60) / 450;
         p->pl_marker_y = -((((MapUiDrawGameState *)g_game_state)->pl_pos_z + 0x6D60) / 450);
@@ -2035,8 +2035,8 @@ void mapui_draw_current_floor(void) {
         prim_set_uv0(spr, cnt * 12, 0);
         cnt = p->blink_val + 0x28;
         prim_set_rgb0_ft4(spr, (u8)cnt, (u8)cnt, (u8)cnt);
-        prim_set_xy0(spr, (u16)(((MapUiDrawStatWork *)g_stat_work)->pl_marker_x + base[sp10].pl_ofs_x),
-                      (u16)(((MapUiDrawStatWork *)g_stat_work)->pl_marker_y + base[sp10].pl_ofs_y));
+        prim_set_xy0(spr, (u16)(((MapUiDrawStatWork *)g_stat_work)->pl_marker_x + base[cur_room_slot].pl_ofs_x),
+                      (u16)(((MapUiDrawStatWork *)g_stat_work)->pl_marker_y + base[cur_room_slot].pl_ofs_y));
         ((MapUiDrawGameState *)g_game_state)->dl_cursor = prim_draw_sprt(((MapUiDrawGameState *)g_game_state)->dl_cursor, spr, 0, 0);
     }
 
@@ -2045,25 +2045,25 @@ void mapui_draw_current_floor(void) {
     }
 }
 
-s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
+s32 mapui_room_to_area_index(u32 stage_no, u32 room_no) {
 
     u32 stage = ((MapUiAreaGameState *)g_game_state)->pl_floor_idx;
 
-    switch (arg0) {
+    switch (stage_no) {
     case MAPUI_STAGE_1:
-        if (arg1 == 0x11 || arg1 == 0x17 || (arg1 == 0x12 && stage == 3)) {
+        if (room_no == 0x11 || room_no == 0x17 || (room_no == 0x12 && stage == 3)) {
             return 4;
         }
-        if (arg1 < 4) {
+        if (room_no < 4) {
             return 0;
         }
-        if (arg1 < 8) {
+        if (room_no < 8) {
             return 1;
         }
-        if (arg1 < 0x16) {
+        if (room_no < 0x16) {
             return 3;
         }
-        if (arg1 == 0x16) {
+        if (room_no == 0x16) {
             if (stage == 4) {
                 return 3;
             }
@@ -2071,43 +2071,43 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
         }
         return 0;
     case MAPUI_STAGE_2:
-        if (arg1 == 0x1B) {
+        if (room_no == 0x1B) {
             return 3;
         }
-        if (arg1 >= 0x11) {
+        if (room_no >= 0x11) {
             return 5;
         }
         return 2;
     case MAPUI_STAGE_3:
-        if (arg1 < 2 || arg1 == 8) {
+        if (room_no < 2 || room_no == 8) {
             return 5;
         }
         return 6;
     case MAPUI_STAGE_4:
-        if (arg1 == 0 && stage >= 4) {
+        if (room_no == 0 && stage >= 4) {
             return 7;
         }
-        if (arg1 == 1 && stage >= 4) {
+        if (room_no == 1 && stage >= 4) {
             return 7;
         }
-        if (arg1 == 3 && stage >= 4) {
+        if (room_no == 3 && stage >= 4) {
             return 7;
         }
-        if (arg1 == 11 || arg1 == 2 || arg1 == 9) {
+        if (room_no == 11 || room_no == 2 || room_no == 9) {
             return 7;
         }
         return 8;
     case MAPUI_STAGE_5:
-        if (arg1 < 3 || arg1 == 8) {
+        if (room_no < 3 || room_no == 8) {
             return 9;
         }
-        if ((((MapUiAreaGameState *)g_game_state)->event_flags & 0x40000000) && arg1 == 3) {
+        if ((((MapUiAreaGameState *)g_game_state)->event_flags & 0x40000000) && room_no == 3) {
             if (bitflag_test(&g_common_flags, 0x62) != 0) {
                 return 0xA;
             }
             return 0xB;
         }
-        if (arg1 == 5) {
+        if (room_no == 5) {
             if (((MapUiAreaGameState *)g_game_state)->event_flags & 0x40000000) {
                 if (bitflag_test(&g_common_flags, 0xBE) != 0) {
                     return 0xD;
@@ -2121,33 +2121,33 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
                 return 0xC;
             }
         }
-        if (arg1 < 6) {
+        if (room_no < 6) {
             return 0xA;
         }
-        if (arg1 == 9) {
+        if (room_no == 9) {
             return 0xC;
         }
         return 0xB;
     case MAPUI_STAGE_6:
-        if (arg1 == 1) {
+        if (room_no == 1) {
             if (((MapUiAreaGameState *)g_game_state)->prev_stage_room == 0x602) {
                 return 0xD;
             }
             return 0x10;
         }
-        if (arg1 == 3 && stage < 3) {
+        if (room_no == 3 && stage < 3) {
             return 0xE;
         }
-        if (arg1 == 0xE && g_stat_saved_cam_cut == 1) {
+        if (room_no == 0xE && g_stat_saved_cam_cut == 1) {
             return 0x11;
         }
-        if (arg1 < 5) {
+        if (room_no < 5) {
             return 0xD;
         }
-        if (arg1 == 5) {
+        if (room_no == 5) {
             return 0xF;
         }
-        if (arg1 < 0x12) {
+        if (room_no < 0x12) {
             return 0x10;
         }
         return 0x11;
@@ -2161,112 +2161,112 @@ s32 mapui_room_to_area_index(u32 arg0, u32 arg1) {
     }
 }
 
-s32 mapui_room_to_floor_slot(u32 arg0, u32 arg1) {
-    switch (arg0) {
+s32 mapui_room_to_floor_slot(u32 area_idx, u32 room_no) {
+    switch (area_idx) {
     case MAPUI_AREA_STREET_A:
-        if (arg1 < 24) {
-            return arg1;
+        if (room_no < 24) {
+            return room_no;
         }
-        return arg1 - 20;
+        return room_no - 20;
     case MAPUI_AREA_RPD_1F:
-        if (arg1 == 22) {
+        if (room_no == 22) {
             return 17;
         }
-        return arg1;
+        return room_no;
     case MAPUI_AREA_RPD_2F:
-        if (arg1 == 27) {
+        if (room_no == 27) {
             return 14;
         }
-        if (arg1 >= 18) {
-            arg1--;
+        if (room_no >= 18) {
+            room_no--;
         }
-        return arg1 - 8;
+        return room_no - 8;
     case MAPUI_AREA_RPD_3F:
-        if (arg1 == 23) {
-            arg1 = 16;
+        if (room_no == 23) {
+            room_no = 16;
         }
-        return arg1 - 16;
+        return room_no - 16;
     case MAPUI_AREA_RPD_B1:
-        if (arg1 == 8) {
+        if (room_no == 8) {
             return 2;
         }
-        if (arg1 >= 25) {
-            return arg1 - 16;
+        if (room_no >= 25) {
+            return room_no - 16;
         }
-        if (arg1 < 17) {
-            return arg1;
+        if (room_no < 17) {
+            return room_no;
         }
-        return arg1 - 14;
+        return room_no - 14;
     case MAPUI_AREA_SEWER_UPPER:
-        if (arg1 >= 9) {
-            return arg1 - 3;
+        if (room_no >= 9) {
+            return room_no - 3;
         }
-        return arg1 - 2;
+        return room_no - 2;
     case MAPUI_AREA_SEWER_MID:
-        if (arg1 == 9) {
+        if (room_no == 9) {
             return 4;
         }
-        if (arg1 == 11) {
+        if (room_no == 11) {
             return 5;
         }
-        return arg1;
+        return room_no;
     case MAPUI_AREA_SEWER_LOWER:
-        if (arg1 < 2) {
-            return arg1;
+        if (room_no < 2) {
+            return room_no;
         }
-        if (arg1 < 6) {
-            return arg1 - 1;
+        if (room_no < 6) {
+            return room_no - 1;
         }
-        if (arg1 < 9) {
-            return arg1 - 2;
+        if (room_no < 9) {
+            return room_no - 2;
         }
-        if (arg1 < 11) {
-            return arg1 - 3;
+        if (room_no < 11) {
+            return room_no - 3;
         }
-        if (arg1 >= 17) {
-            return arg1;
+        if (room_no >= 17) {
+            return room_no;
         }
     case MAPUI_AREA_STREET_B:
-        return arg1 - 4;
+        return room_no - 4;
     case MAPUI_AREA_FACTORY_1F:
-        if (arg1 == 8) {
+        if (room_no == 8) {
             return 3;
         }
-        return arg1;
+        return room_no;
     case MAPUI_AREA_FACTORY_B1:
-        return arg1 - 3;
+        return room_no - 3;
     case MAPUI_AREA_FACTORY_B2:
-        if (arg1 == 3) {
+        if (room_no == 3) {
             return 0;
         }
-        return arg1 - 5;
+        return room_no - 5;
     case MAPUI_AREA_FACTORY_LIFT:
-        return arg1 != 9;
+        return room_no != 9;
     case MAPUI_AREA_LAB_B4:
-        return arg1;
+        return room_no;
     case MAPUI_AREA_LAB_B4_SHAFT:
     case MAPUI_AREA_LAB_B4_POWER:
         return 0;
     case MAPUI_AREA_LAB_B5:
-        if (arg1 == 5) {
+        if (room_no == 5) {
             return 12;
         }
-        if (arg1 == 1) {
+        if (room_no == 1) {
             return 11;
         }
-        if (arg1 == 17) {
+        if (room_no == 17) {
             return 2;
         }
-        return arg1 - 6;
+        return room_no - 6;
     case MAPUI_AREA_LAB_B6:
-        if (arg1 == 14) {
+        if (room_no == 14) {
             return 6;
         }
-        return arg1 - 18;
+        return room_no - 18;
     case MAPUI_AREA_TRAIN_PLATFORM:
-        return arg1;
+        return room_no;
     case MAPUI_AREA_TRAIN_CAR:
-        return arg1 != 3;
+        return room_no != 3;
     }
     return 0;
 }
@@ -2382,7 +2382,7 @@ void mapui_draw_highlight_floor(void) {
     MapUiHighlightSprt *spr = (MapUiHighlightSprt *)(g_arena_asset_work_buf + 0x40800);
     MapUiHighlightWork *m = ((MapUiHighlightWork *)g_stat_work);
     s16 col = 0x40;
-    s32 sp10;
+    s32 target_slot;
     MapUiHighlightRoomEntry *tbl;
     s32 i, x, y;
     u32 *p98;
@@ -2404,7 +2404,7 @@ void mapui_draw_highlight_floor(void) {
     i = 2;
     y = 0x1A;
     x = 0x1EA;
-    sp10 = mapui_room_to_floor_slot(m->area_idx, k_mapui_highlight_room_lut[m->objective_idx]);
+    target_slot = mapui_room_to_floor_slot(m->area_idx, k_mapui_highlight_room_lut[m->objective_idx]);
     tbl = ((MapUiHighlightFloorDesc *)g_mapui_floor_desc_tbl)[m->area_idx].entries;
     do {
         y -= 5;
@@ -2465,7 +2465,7 @@ void mapui_draw_highlight_floor(void) {
             } else {
                 col = 0x80;
             }
-            if (i == sp10) {
+            if (i == target_slot) {
                 if (m->blink_dir != 0) {
                     if (bitflag_test(g_map_special_icon_flags, tbl[i].special_bit) != 0) {
                         col = 0xC0;

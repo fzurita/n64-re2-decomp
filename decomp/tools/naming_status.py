@@ -23,7 +23,7 @@ UNK_TYPEDEF_RE = re.compile(
     r"^(?:Unk|M2cAuto|Struct|Sub|Arg|Sp|Entry|Pad|Global|Ctx|State|Obj|Rec|Tbl|Node|Elem|Item|Buf|Sys|S_)[0-9A-Fa-f_]|_u\d+$|_80[01][0-9a-fA-F]{5}$"
 )
 UNK_FIELD_RE = re.compile(r"\b(?!f32\b|f64\b)(?:unk_?[0-9a-fA-F]+|f_?0x[0-9a-fA-F]+|field_0x[0-9a-fA-F]+|f[0-9A-Fa-f]{0,4}[0-9][0-9A-Fa-f]{0,4}|f[A-F]{1,5})\b")
-M2C_LOCAL_RE = re.compile(r"\b(?:temp_[a-z0-9_]+|var_[a-z0-9_]+|sp[0-9A-Fa-f]{0,3}[0-9][0-9A-Fa-f]{0,3}|sp[A-F]{2,4}|phi_[a-z0-9_]+|arg[0-9]+)\b")
+M2C_LOCAL_RE = re.compile(r"\b(?!speed\d*\b)(?:temp_[a-z0-9_]+|var_[a-z0-9_]+|sp[0-9A-Fa-f]{0,3}[0-9][0-9A-Fa-f]{0,3}|sp[A-F]{2,4}|phi_[a-z0-9_]+|arg[0-9]+)\b")
 
 
 def _bucket(sec):

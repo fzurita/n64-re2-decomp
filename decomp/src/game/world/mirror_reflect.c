@@ -193,19 +193,19 @@ extern void gte_apply_matrix_lv_asm(MATRIX *, VECTOR *, VECTOR *);
 extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
 extern void skelanim_render_actor(MirrorRenderActor *, void *, u32, void *);
 extern void camutil_set_mirror_matrix(s32 *, s32 *);
-void mirror_cull_actor_parts(MirrorCullActor *arg0);
+void mirror_cull_actor_parts(MirrorCullActor *actor);
 
-s32 mirror_alloc_passthrough_a(s32 arg0, s32 arg1) {
-    return arg1;
+s32 mirror_alloc_passthrough_a(s32 unused, s32 val) {
+    return val;
 }
 
-s32 mirror_alloc_passthrough_b(s32 arg0, s32 arg1) {
-    return arg1;
+s32 mirror_alloc_passthrough_b(s32 unused, s32 val) {
+    return val;
 }
 
-void mirror_reloc_model_ptrs(MirrorModelHeader *arg0) {
-    s32 cnt = arg0->chunk_cnt;
-    MirrorModelChunk *p = arg0->arr;
+void mirror_reloc_model_ptrs(MirrorModelHeader *hdr) {
+    s32 cnt = hdr->chunk_cnt;
+    MirrorModelChunk *p = hdr->arr;
     u32 base = (u32)p;
 
     do {
@@ -218,29 +218,29 @@ void mirror_reloc_model_ptrs(MirrorModelHeader *arg0) {
     } while (cnt != 0);
 }
 
-void mirror_calc_rel_matrix(MATRIX *arg0, MATRIX *arg1, MATRIX *arg2) {
+void mirror_calc_rel_matrix(MATRIX *parent_mtx, MATRIX *child_mtx, MATRIX *out_mtx) {
     MATRIX mat;
     VECTOR v;
 
-    gte_mtx_transpose(arg0, &mat);
-    gte_mul_matrix0_asm(&mat, arg1, arg2);
-    v.vx = arg1->t[0] - arg0->t[0];
-    v.vy = arg1->t[1] - arg0->t[1];
-    v.vz = arg1->t[2] - arg0->t[2];
+    gte_mtx_transpose(parent_mtx, &mat);
+    gte_mul_matrix0_asm(&mat, child_mtx, out_mtx);
+    v.vx = child_mtx->t[0] - parent_mtx->t[0];
+    v.vy = child_mtx->t[1] - parent_mtx->t[1];
+    v.vz = child_mtx->t[2] - parent_mtx->t[2];
     gte_apply_matrix_lv_asm(&mat, &v, &v);
-    arg2->t[0] = v.vx;
-    arg2->t[1] = v.vy;
-    arg2->t[2] = v.vz;
+    out_mtx->t[0] = v.vx;
+    out_mtx->t[1] = v.vy;
+    out_mtx->t[2] = v.vz;
 }
 
 void mirror_pre_pass_noop(void) {
 
 }
 
-void mirror_clone_actor_parts(MirrorActorWork *arg0) {
-    MirrorActorPart *src = arg0->parts_src;
-    MirrorActorPart *dst = arg0->parts_mirror;
-    s32 cnt = arg0->part_count;
+void mirror_clone_actor_parts(MirrorActorWork *actor) {
+    MirrorActorPart *src = actor->parts_src;
+    MirrorActorPart *dst = actor->parts_mirror;
+    s32 cnt = actor->part_count;
 
     do {
         dst->part_flags = src->part_flags;
@@ -267,53 +267,53 @@ void mirror_clone_actor_parts(MirrorActorWork *arg0) {
     } while (cnt != 0);
 }
 
-void mirror_reflect_cam_matrix(MirrorCamCut *arg0, MirrorCamCut *arg1, u8 arg2, s16 arg3) {
-    *arg1 = *arg0;
-    if (arg2 == 1) {
-        arg1->cam_pos_x = arg0->cam_pos_x + (arg3 - arg0->cam_pos_x) * 2;
-        arg1->target_x = arg0->target_x + (arg3 - arg0->target_x) * 2;
-    } else if (arg2 == 0) {
-        arg1->cam_pos_z = arg0->cam_pos_z + (arg3 - arg0->cam_pos_z) * 2;
-        arg1->target_z = arg0->target_z + (arg3 - arg0->target_z) * 2;
+void mirror_reflect_cam_matrix(MirrorCamCut *src, MirrorCamCut *dst, u8 axis, s16 plane_coord) {
+    *dst = *src;
+    if (axis == 1) {
+        dst->cam_pos_x = src->cam_pos_x + (plane_coord - src->cam_pos_x) * 2;
+        dst->target_x = src->target_x + (plane_coord - src->target_x) * 2;
+    } else if (axis == 0) {
+        dst->cam_pos_z = src->cam_pos_z + (plane_coord - src->cam_pos_z) * 2;
+        dst->target_z = src->target_z + (plane_coord - src->target_z) * 2;
     } else {
-        arg1->cam_pos_y = arg0->cam_pos_y + (arg3 - arg0->cam_pos_y) * 2;
-        arg1->target_y = arg0->target_y + (arg3 - arg0->target_y) * 2;
+        dst->cam_pos_y = src->cam_pos_y + (plane_coord - src->cam_pos_y) * 2;
+        dst->target_y = src->target_y + (plane_coord - src->target_y) * 2;
     }
 }
 
-u8 mirror_is_point_visible(void *arg0_, u32 arg1, void *arg2_) {
-    s32 arg0 = (s32)arg0_;
-    s32 arg2 = (s32)arg2_;
+u8 mirror_is_point_visible(void *cam_cut_ptr, u32 axis, void *pos_ptr) {
+    s32 cam_addr = (s32)cam_cut_ptr;
+    s32 pos_addr = (s32)pos_ptr;
     MirrorPlaneGameState *g = (MirrorPlaneGameState *)g_game_state;
-    s32 off = (arg1 * 8) & 0x3F8;
-    s32 a = ((MirrorPlaneVec *)(arg2 - off))->c2 - g->mirror_plane_coord;
-    s32 b = ((MirrorPlaneVec *)(arg0 - off))->c3 - g->mirror_plane_coord;
+    s32 off = (axis * 8) & 0x3F8;
+    s32 a = ((MirrorPlaneVec *)(pos_addr - off))->c2 - g->mirror_plane_coord;
+    s32 b = ((MirrorPlaneVec *)(cam_addr - off))->c3 - g->mirror_plane_coord;
 
     if ((a ^ b) < 0) {
         return 0;
     }
     {
-        s32 v0 = ((MirrorPlaneVec *)(off + arg2))->c0;
-        s32 v1 = ((MirrorPlaneVec *)(off + arg0))->c1;
+        s32 v0 = ((MirrorPlaneVec *)(off + pos_addr))->c0;
+        s32 v1 = ((MirrorPlaneVec *)(off + cam_addr))->c1;
         return (u32)((((v0 - v1) * b) / (a + b) + v1) - g->mirror_span_min) < (u32)(g->mirror_span_max - g->mirror_span_min);
     }
 }
 
-void mirror_render_actor(MirrorRenderActor *arg0) {
+void mirror_render_actor(MirrorRenderActor *actor) {
     s32 pad[24];
     (void)pad;
 
-    if (((MirrorRenderGameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(((MirrorRenderGameState *)g_game_state)->room_data->cam_cuts + (((MirrorRenderGameState *)g_game_state)->cur_cam_cut << 5), ((MirrorRenderGameState *)g_game_state)->mirror_axis, &arg0->pos_x)) {
-        mirror_cull_actor_parts(arg0);
+    if (((MirrorRenderGameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(((MirrorRenderGameState *)g_game_state)->room_data->cam_cuts + (((MirrorRenderGameState *)g_game_state)->cur_cam_cut << 5), ((MirrorRenderGameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
+        mirror_cull_actor_parts(actor);
         g_t64rq_cur_draw_flags |= 1;
-        skelanim_render_actor(arg0, arg0->parts_ptr, arg0->actor_flags, &arg0->pos_x);
+        skelanim_render_actor(actor, actor->parts_ptr, actor->actor_flags, &actor->pos_x);
         g_t64rq_cur_draw_flags &= ~1;
     }
 }
 
-void mirror_cull_actor_parts(MirrorCullActor *arg0) {
-    MirrorCullPart *p = arg0->parts_ptr;
-    s32 count = arg0->part_count;
+void mirror_cull_actor_parts(MirrorCullActor *actor) {
+    MirrorCullPart *p = actor->parts_ptr;
+    s32 count = actor->part_count;
     u8 axis = ((MirrorCullGameState *)g_game_state)->mirror_axis;
     u8 *base = ((MirrorCullGameState *)g_game_state)->room_data->cam_cuts + (((MirrorCullGameState *)g_game_state)->cur_cam_cut << 5);
 
@@ -331,19 +331,19 @@ void mirror_cull_actor_parts(MirrorCullActor *arg0) {
 
 void mirror_setup_reflected_cam(void) {
     u8 pad[64];
-    MirrorCamParams sp50;
+    MirrorCamParams cam_params;
 
-    mirror_reflect_cam_matrix(((MirrorSetupGameState *)g_game_state)->room_data->cam_cuts_addr + (((MirrorSetupGameState *)g_game_state)->cur_cam_cut << 5), &sp50, ((MirrorSetupGameState *)g_game_state)->mirror_axis, ((MirrorSetupGameState *)g_game_state)->mirror_plane_coord);
-    camutil_set_mirror_matrix(sp50.cam_pos, sp50.cam_target);
+    mirror_reflect_cam_matrix(((MirrorSetupGameState *)g_game_state)->room_data->cam_cuts_addr + (((MirrorSetupGameState *)g_game_state)->cur_cam_cut << 5), &cam_params, ((MirrorSetupGameState *)g_game_state)->mirror_axis, ((MirrorSetupGameState *)g_game_state)->mirror_plane_coord);
+    camutil_set_mirror_matrix(cam_params.cam_pos, cam_params.cam_target);
 }
 
 void mirror_post_pass_noop(void) {
 
 }
 
-void mirror_displace_mesh_normals(MirrorDispDstMesh *arg0, MirrorDispSrcActor *arg1) {
-    MirrorDispHeader *hdr = arg1->disp_hdr;
-    MirrorDispVtx *dst_base = arg0->dst_vtx;
+void mirror_displace_mesh_normals(MirrorDispDstMesh *dst_mesh, MirrorDispSrcActor *src_actor) {
+    MirrorDispHeader *hdr = src_actor->disp_hdr;
+    MirrorDispVtx *dst_base = dst_mesh->dst_vtx;
     MirrorDispSpan *entry = hdr->entries;
     s32 scale;
     s32 cnt;
@@ -356,7 +356,7 @@ void mirror_displace_mesh_normals(MirrorDispDstMesh *arg0, MirrorDispSrcActor *a
         return;
     }
     {
-        u16 idx = arg1->disp_table_idx;
+        u16 idx = src_actor->disp_table_idx;
         s32 col = idx & 0x7FFF;
         s32 row = idx >> 15;
         scale = g_mirror_normal_disp_table[row][col];

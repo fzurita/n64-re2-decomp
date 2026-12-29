@@ -273,14 +273,14 @@ void boot_intro_main_entry(void) {
     } while (1);
 }
 
-s32 boot_intro_spin_delay_ptr(s32 arg0) {
-    s32 var_v1;
+s32 boot_intro_spin_delay_ptr(s32 ptr) {
+    s32 delay_cnt;
 
-    var_v1 = 0x1F;
+    delay_cnt = 0x1F;
     do {
-        var_v1 -= 1;
-    } while (var_v1 != -1);
-    return arg0;
+        delay_cnt -= 1;
+    } while (delay_cnt != -1);
+    return ptr;
 }
 
 void boot_intro_touch_global(void) {

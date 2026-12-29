@@ -292,9 +292,9 @@ extern u32 k_ending_tex_info_ptrs[];
 void ending_init(void);
 void ending_draw_result_labels(void);
 void ending_draw_clear_stats(void);
-void ending_set_label_flags(u32 arg0, s8 arg1, u8 arg2);
+void ending_set_label_flags(u32 label_mask, s8 flags, u8 clear_unmatched);
 void ending_calc_rank_and_unlocks(void);
-s32 ending_find_unlocked_weapon(u8 arg0);
+s32 ending_find_unlocked_weapon(u8 item_id);
 
 void ending_main(void) {
 
@@ -364,14 +364,14 @@ void ending_init(void) {
 
 void ending_exit_to_title(void) {
 
-    s32 var_s0;
+    s32 wait_frames;
 
-    var_s0 = 60;
+    wait_frames = 60;
     do {
-        var_s0 -= 1;
+        wait_frames -= 1;
         fade_set_bg_clear_mode(2, 1);
         task_sleep(1);
-    } while (var_s0 != 0);
+    } while (wait_frames != 0);
     main_reset_global_game_state();
     fade_set_bg_clear_mode(2, 1);
     mode_ovl_load_and_chain(1);
@@ -379,7 +379,7 @@ void ending_exit_to_title(void) {
 
 void ending_state_fade_in(void) {
 
-    u16 temp_v0;
+    u16 flags;
 
     if (*(u16 *)((s32)&g_ending_unlock_flags) & 1) {
         if (fade_is_channel_done(0) != 0) {
@@ -389,9 +389,9 @@ void ending_state_fade_in(void) {
     } else {
         fade_start_channel(0x200, -0x100, 7, 1);
         (*(s8 *)((void *)((s32)&g_ending_main_state))) = 0;
-        temp_v0 = *(u16 *)((s32)&g_ending_unlock_flags) | 1;
-        *(u16 *)((s32)&g_ending_unlock_flags) = temp_v0;
-        if (temp_v0 & 0x800) {
+        flags = *(u16 *)((s32)&g_ending_unlock_flags) | 1;
+        *(u16 *)((s32)&g_ending_unlock_flags) = flags;
+        if (flags & 0x800) {
             fade_set_bg_clear_mode(0, 0);
             *(u16 *)((s32)&g_ending_unlock_flags) ^= 0x800;
         } else {
@@ -407,27 +407,27 @@ void ending_state_fade_in(void) {
 
 void ending_state_fade_out(void) {
 
-    u16 temp_a0;
-    u16 temp_v1;
-    u16 temp_v1_2;
+    u16 flags;
+    u16 next_flags;
+    u16 cur_flags;
 
-    temp_a0 = *(u16 *)((s32)&g_ending_unlock_flags);
-    if (temp_a0 & 2) {
+    flags = *(u16 *)((s32)&g_ending_unlock_flags);
+    if (flags & 2) {
         if ((g_fade_channels < 0) || (g_fade_channels == 0x7FFF)) {
-            temp_v1 = temp_a0 ^ 2;
-            *(u16 *)((s32)&g_ending_unlock_flags) = temp_v1;
-            if (temp_v1 & 4) {
-                *(u16 *)((s32)&g_ending_unlock_flags) = temp_a0 ^ 6;
+            next_flags = flags ^ 2;
+            *(u16 *)((s32)&g_ending_unlock_flags) = next_flags;
+            if (next_flags & 4) {
+                *(u16 *)((s32)&g_ending_unlock_flags) = flags ^ 6;
                 *(s8 *)((s32)&g_ending_main_state) = 3;
-            } else if (temp_v1 & 8) {
-                *(u16 *)((s32)&g_ending_unlock_flags) = temp_a0 ^ 0xA;
+            } else if (next_flags & 8) {
+                *(u16 *)((s32)&g_ending_unlock_flags) = flags ^ 0xA;
                 (*(s8 *)((void *)((s32)&g_ending_main_state))) = 1;
             } else {
                 (*(s8 *)((void *)((s32)&g_ending_main_state))) = 0;
             }
-            temp_v1_2 = (*(u16 *)((void *)((s32)&g_ending_unlock_flags)));
-            if (temp_v1_2 & 0x2000) {
-                (*(u16 *)((void *)((s32)&g_ending_unlock_flags))) = (u16) (temp_v1_2 ^ 0x2000);
+            cur_flags = (*(u16 *)((void *)((s32)&g_ending_unlock_flags)));
+            if (cur_flags & 0x2000) {
+                (*(u16 *)((void *)((s32)&g_ending_unlock_flags))) = (u16) (cur_flags ^ 0x2000);
                 ending_set_label_flags(-1, 0, 1);
             }
             fade_set_bg_clear_mode(2, 1);
@@ -441,8 +441,8 @@ void ending_state_fade_out(void) {
 
 void ending_state_sequence(void) {
 
-    s16 sp10[2] = { 600, 1200 };
-    u16 sp18;
+    s16 phase_delays[2] = { 600, 1200 };
+    u16 bgm_track_pair;
 
     switch (g_ending_seq_phase) {
     case ENDING_SEQ_START_BGM:
@@ -450,8 +450,8 @@ void ending_state_sequence(void) {
             if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & 0x40000000) {
                 fmvplay_start_movie(0xE);
             }
-            sp18 = 0x26FF;
-            g_bgm_room_track_pair_ptr = &sp18;
+            bgm_track_pair = 0x26FF;
+            g_bgm_room_track_pair_ptr = &bgm_track_pair;
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = 100;
             g_snd_bgm_slot_states[0].vol_target = 100;
@@ -483,8 +483,8 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_SHOW_RESULTS:
         if (g_snd_bgm_fade_state == 0) {
             if (!(((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & 0x40000000)) {
-                sp18 = 0xFFFF;
-                g_bgm_room_track_pair_ptr = &sp18;
+                bgm_track_pair = 0xFFFF;
+                g_bgm_room_track_pair_ptr = &bgm_track_pair;
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = 100;
                 g_snd_bgm_slot_states[0].vol_target = 100;
@@ -498,8 +498,8 @@ void ending_state_sequence(void) {
             ending_set_fade_level(0, 0, 1, 0);
             g_ending_unlock_flags |= 0x800;
             ending_state_fade_in();
-            sp18 = 0x26FF;
-            g_bgm_room_track_pair_ptr = &sp18;
+            bgm_track_pair = 0x26FF;
+            g_bgm_room_track_pair_ptr = &bgm_track_pair;
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = 100;
             g_snd_bgm_slot_states[0].vol_target = 100;
@@ -599,14 +599,14 @@ void ending_state_sequence(void) {
                 ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags |= 0x80000000U;
             }
             if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & 0x40000000) {
-                sp18 = 0xFFFF;
-                g_bgm_room_track_pair_ptr = &sp18;
+                bgm_track_pair = 0xFFFF;
+                g_bgm_room_track_pair_ptr = &bgm_track_pair;
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = 100;
                 g_snd_bgm_slot_states[0].vol_target = 100;
                 sndmgr_load_main_bgm();
-                sp18 = 0xFF33;
-                g_bgm_room_track_pair_ptr = &sp18;
+                bgm_track_pair = 0xFF33;
+                g_bgm_room_track_pair_ptr = &bgm_track_pair;
                 g_snd_bgm_slot_states[1].play_state = 0;
                 g_snd_bgm_slot_states[1].vol_cur = 100;
                 g_snd_bgm_slot_states[1].vol_target = 100;
@@ -754,8 +754,8 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_EXTRA_START:
         if (g_snd_bgm_fade_state == 0) {
-            sp18 = 0x30FF;
-            g_bgm_room_track_pair_ptr = &sp18;
+            bgm_track_pair = 0x30FF;
+            g_bgm_room_track_pair_ptr = &bgm_track_pair;
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = 100;
             g_snd_bgm_slot_states[0].vol_target = 100;
@@ -967,25 +967,25 @@ void ending_draw_clear_stats(void) {
     } while (i != 0);
 }
 
-void ending_set_label_flags(u32 arg0, s8 arg1, u8 arg2) {
+void ending_set_label_flags(u32 label_mask, s8 flags, u8 clear_unmatched) {
 
-    u32 var_a3;
+    u32 idx;
     EndingLabelEntry *entry;
 
     entry = (EndingLabelEntry *)g_ending_label_entries;
-    var_a3 = 0;
+    idx = 0;
     do {
-        if ((arg0 >> var_a3) & 1) {
-            entry->flags = arg1;
-        } else if (arg2) {
+        if ((label_mask >> idx) & 1) {
+            entry->flags = flags;
+        } else if (clear_unmatched) {
             entry->flags = 0;
         }
         if (entry->attr & 0x20) {
             entry->flags = 0;
         }
-        var_a3 += 1;
+        idx += 1;
         entry++;
-    } while (var_a3 < 0x1FU);
+    } while (idx < 0x1FU);
 }
 
 void ending_calc_rank_and_unlocks(void) {
@@ -1143,7 +1143,7 @@ void ending_calc_rank_and_unlocks(void) {
     }
 }
 
-s32 ending_find_unlocked_weapon(u8 arg0) {
+s32 ending_find_unlocked_weapon(u8 item_id) {
 
     s32 i;
     u8 id;
@@ -1152,7 +1152,7 @@ s32 ending_find_unlocked_weapon(u8 arg0) {
     do {
         i--;
         id = ((Ovl07Dat *)g_ending_clear_data_snapshot)->inv[i].id;
-        if (id == arg0 && ((id != 17 && id != 15) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->inv[i].qty == 255)) {
+        if (id == item_id && ((id != 17 && id != 15) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->inv[i].qty == 255)) {
             return ++i;
         }
     } while (i != 0);
@@ -1160,7 +1160,7 @@ s32 ending_find_unlocked_weapon(u8 arg0) {
     do {
         i--;
         id = ((Ovl07Dat *)g_ending_clear_data_snapshot)->box[i].id;
-        if (id == arg0 && ((id != 17 && id != 15) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->box[i].qty == 255)) {
+        if (id == item_id && ((id != 17 && id != 15) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->box[i].qty == 255)) {
             return (++i) << 16;
         }
     } while (i != 0);

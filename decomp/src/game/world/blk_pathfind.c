@@ -112,57 +112,57 @@ extern s32 sca_raycast_los(void *, void *, s32, s32);
 extern s32 actor_rand_u8(void);
 extern s32 gte_sqrt_u32(s32);
 extern void gte_vec_cross(VECTOR *, VECTOR *, VECTOR *);
-s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1);
-void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3);
+s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z);
+void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal_z);
 
-s32 blk_path_update_enemy_route(BlkEnemyActor *arg0, VecS32 *arg1, u8 arg2, u8 arg3) {
+s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 forced_zone, u8 use_forced_zone) {
     u32 r1, r2;
     s32 tx, tz;
 
-    if ((arg0->los_timer & 0x7F) == 0) {
-        arg0->los_timer |= 7;
+    if ((actor->los_timer & 0x7F) == 0) {
+        actor->los_timer |= 7;
     }
-    arg0->los_timer--;
-    if (!(arg0->los_timer & 0x80)) {
-        arg0->state_flags &= ~0x800;
-        if (sca_raycast_los(arg0->parts[arg0->los_part_idx].world_mtx, ((BlkGameState *)g_game_state)->player_parts[((BlkGameState *)g_game_state)->player_los_part_idx].world_mtx, 0x2000, 1) == 0) {
-            arg0->state_flags |= 0x800;
+    actor->los_timer--;
+    if (!(actor->los_timer & 0x80)) {
+        actor->state_flags &= ~0x800;
+        if (sca_raycast_los(actor->parts[actor->los_part_idx].world_mtx, ((BlkGameState *)g_game_state)->player_parts[((BlkGameState *)g_game_state)->player_los_part_idx].world_mtx, 0x2000, 1) == 0) {
+            actor->state_flags |= 0x800;
         }
     }
-    if (arg0->path_flags & 0x1000) {
-        arg0->dest_x = arg1->x;
-        arg0->dest_z = arg1->z;
+    if (actor->path_flags & 0x1000) {
+        actor->dest_x = target_pos->x;
+        actor->dest_z = target_pos->z;
         return 2;
     }
-    if (arg0->path_flags & 0x4000) {
+    if (actor->path_flags & 0x4000) {
         return 2;
     }
-    if (arg0->los_timer & 0x80) {
+    if (actor->los_timer & 0x80) {
         return 2;
     }
-    r1 = (u8)blk_path_find_zone_at_pos(arg0->pos_x, arg0->pos_z);
-    if (arg1 != NULL) {
-        tx = arg1->x;
-        tz = arg1->z;
+    r1 = (u8)blk_path_find_zone_at_pos(actor->pos_x, actor->pos_z);
+    if (target_pos != NULL) {
+        tx = target_pos->x;
+        tz = target_pos->z;
     }
     r2 = (u8)blk_path_find_zone_at_pos(tx, tz);
     if (r1 == 0xFF || r2 == 0xFF) {
-        if (arg3 == 0) {
+        if (use_forced_zone == 0) {
             return 0;
         }
     }
-    if (arg3 != 0) {
+    if (use_forced_zone != 0) {
         BlkZoneArea *a;
         s16 *p;
-        r2 = arg2;
+        r2 = forced_zone;
         a = &((BlkGameState *)g_game_state)->room_data->zone_table[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
     }
     if (r1 == r2) {
-        arg0->dest_x = tx;
-        arg0->dest_z = tz;
+        actor->dest_x = tx;
+        actor->dest_z = tz;
         return 1;
     }
     if (((BlkGameState *)g_game_state)->cur_enemy->los_timer != 0) {
@@ -180,7 +180,7 @@ u32 blk_path_pick_random_zone(void) {
     return (u32)(actor_rand_u8() & 0xFF) % n;
 }
 
-s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
+s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
     SRect *tbl = ((BlkFindGameState *)g_game_state)->room_data->zone_table;
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
@@ -189,11 +189,11 @@ s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
         p--;
         i--;
         w = p->x1 - p->x0;
-        dx = (u16)(arg0 - p->x0);
+        dx = (u16)(pos_x - p->x0);
         do { do { do { ww = w; } while (0); } while (0); } while (0);
         if (dx < ww) {
             u16 h = p->y1 - p->y0;
-            u32 dy = (u16)(arg1 - p->y0);
+            u32 dy = (u16)(pos_z - p->y0);
             u32 hh;
             do { do { do { hh = h; } while (0); } while (0); } while (0);
             if (dy < hh) {
@@ -204,7 +204,7 @@ s32 blk_path_find_zone_at_pos(s16 arg0, s16 arg1) {
     return 0xFF;
 }
 
-void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
+void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal_z) {
     u16 stack_adj[16];
     u16 stack_vis[16];
     u16 stack_dist[16];
@@ -246,24 +246,24 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
 
     tbl = ((BlkSearchGameState *)g_game_state)->room_data->nodes_tbl;
     actor = ((BlkSearchGameState *)g_game_state)->cur_enemy;
-    target_mask = 1 << arg1;
+    target_mask = 1 << goal_zone;
     p_adj = stack_adj;
     p_vis = stack_vis;
     p_dist = stack_dist;
     p_pt = stack_pt;
     p_seg = stack_seg;
     p_axis = stack_axis;
-    cur = arg0;
+    cur = start_zone;
     best_dist = 0x7FFFFFFF;
     depth = 0;
-    init_adj = (&tbl[arg0 & 0xFF])[1].prev_adj;
+    init_adj = (&tbl[start_zone & 0xFF])[1].prev_adj;
     init_x = actor->x;
     init_z = actor->z;
-    stack_vis[0] = 1 << (arg0 & 0xFF);
+    stack_vis[0] = 1 << (start_zone & 0xFF);
     stack_dist[0] = 0;
     p_pt->x = init_x;
     p_pt->z = init_z;
-    stack_node[0] = arg0;
+    stack_node[0] = start_zone;
     stack_adj[0] = init_adj;
 
     while (1) {
@@ -281,7 +281,7 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             p_axis--;
         } else if (target_mask & *p_adj) {
             BlkZoneRawEntry *a_raw = &tbl[cur & 0xFF];
-            BlkZoneRawEntry *b_raw = &tbl[arg1];
+            BlkZoneRawEntry *b_raw = &tbl[goal_zone];
             s32 az0, az1, bz0, bz1, dz;
             s32 sx0, sz0, sx1, sz1;
             u8 axis;
@@ -338,15 +338,15 @@ void blk_path_search_shortest(s32 arg0, u8 arg1, s16 arg2, s16 arg3) {
             p_axis[1] = axis;
             p_pt[1].x = mx;
             p_pt[1].z = mz;
-            p_pt[2].x = arg2;
-            p_pt[2].z = arg3;
+            p_pt[2].x = goal_x;
+            p_pt[2].z = goal_z;
             dx1 = (p_pt[0].x - mx) >> 3;
             dz1 = (p_pt[0].z - mz) >> 3;
             d1 = gte_sqrt_u32(dx1 * dx1 + dz1 * dz1);
-            dx2 = (arg2 - mx) >> 3;
-            dz2 = (arg3 - mz) >> 3;
+            dx2 = (goal_x - mx) >> 3;
+            dz2 = (goal_z - mz) >> 3;
             total = *p_dist + d1 + gte_sqrt_u32(dx2 * dx2 + dz2 * dz2);
-            stack_node[(depth & 0xFF) + 1] = arg1;
+            stack_node[(depth & 0xFF) + 1] = goal_zone;
             if (total < best_dist) {
                 cur = stack_node[1];
                 best_x = stack_pt[1].x;

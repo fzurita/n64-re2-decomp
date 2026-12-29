@@ -48,36 +48,36 @@ extern void (*k_cutscene_ent_main_state_tbl[])(void *, s32, s32);
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
-void cutscene_ent_main(CutsceneEntWork *arg0) {
+void cutscene_ent_main(CutsceneEntWork *ent) {
     if (!(g_game_state.status_flags & 0x20000000)) {
-        k_cutscene_ent_main_state_tbl[arg0->state.b.routine_0](arg0, arg0->anim_data_ptr, arg0->skel_data_ptr);
+        k_cutscene_ent_main_state_tbl[ent->state.b.routine_0](ent, ent->anim_data_ptr, ent->skel_data_ptr);
     }
 }
 
-s32 cutscene_ent_init(CutsceneEntWork *arg0) {
-    s32 temp_v0;
+s32 cutscene_ent_init(CutsceneEntWork *ent) {
+    s32 be_flg;
 
-    arg0->state.word = 0x02000000;
-    arg0->anim_seq_cmd = 0;
-    skelanim_step_euler_keyframe(arg0, arg0->anim_data_ptr, arg0->skel_data_ptr, 0);
-    arg0->invuln_flag = 0;
-    arg0->hit_state = 0;
-    shadow_alloc_slot(&arg0->shadow_slot, 0, 0, 0, &arg0->pos_x);
-    arg0->shadow_slot->active = 0;
-    arg0->anim_slot_idx = 0;
-    arg0->next_anim_bank = 0;
-    arg0->work_ext[0] = 0;
-    arg0->work_ext[1] = 0;
-    arg0->work_ext[2] = 0;
-    arg0->work_ext[3] = 0;
-    arg0->work_ext[4] = 0;
-    arg0->work_ext[5] = 0;
-    arg0->work_ext[6] = 0;
-    arg0->work_ext[7] = 0;
-    temp_v0 = arg0->be_flg | 0xA;
-    arg0->be_flg = temp_v0;
-    arg0->status_flags |= 0x4000;
-    return temp_v0;
+    ent->state.word = 0x02000000;
+    ent->anim_seq_cmd = 0;
+    skelanim_step_euler_keyframe(ent, ent->anim_data_ptr, ent->skel_data_ptr, 0);
+    ent->invuln_flag = 0;
+    ent->hit_state = 0;
+    shadow_alloc_slot(&ent->shadow_slot, 0, 0, 0, &ent->pos_x);
+    ent->shadow_slot->active = 0;
+    ent->anim_slot_idx = 0;
+    ent->next_anim_bank = 0;
+    ent->work_ext[0] = 0;
+    ent->work_ext[1] = 0;
+    ent->work_ext[2] = 0;
+    ent->work_ext[3] = 0;
+    ent->work_ext[4] = 0;
+    ent->work_ext[5] = 0;
+    ent->work_ext[6] = 0;
+    ent->work_ext[7] = 0;
+    be_flg = ent->be_flg | 0xA;
+    ent->be_flg = be_flg;
+    ent->status_flags |= 0x4000;
+    return be_flg;
 }
 
 enum CutsceneAnimStep {
@@ -87,36 +87,36 @@ enum CutsceneAnimStep {
     CUTSCENE_ANIM_PLAY_FINAL         = 13
 };
 
-void cutscene_ent_play_anim(CutsceneEntWork *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->state.b.routine_1) {
+void cutscene_ent_play_anim(CutsceneEntWork *ent, s32 anim_data, s32 skel_data) {
+    switch (ent->state.b.routine_1) {
     case CUTSCENE_ANIM_START_BANK0_THEN_1:
-        arg0->next_anim_bank = 1;
-        arg0->anim_seq_cmd = 0x700;
-        arg0->anim_slot_idx = 0;
-        arg0->state.b.routine_1 = 12;
+        ent->next_anim_bank = 1;
+        ent->anim_seq_cmd = 0x700;
+        ent->anim_slot_idx = 0;
+        ent->state.b.routine_1 = 12;
         goto c12;
     case CUTSCENE_ANIM_START_BANK1_THEN_0:
-        arg0->anim_slot_idx = 1;
-        arg0->anim_seq_cmd = 0x01000700;
-        arg0->next_anim_bank = 0;
-        arg0->state.b.routine_1 = 12;
+        ent->anim_slot_idx = 1;
+        ent->anim_seq_cmd = 0x01000700;
+        ent->next_anim_bank = 0;
+        ent->state.b.routine_1 = 12;
     case CUTSCENE_ANIM_PLAY_FIRST:
     c12:
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) == 0) {
+        if (skelanim_step_euler_keyframe(ent, anim_data, skel_data, (ent->anim_slot_idx << 16) | 0x200) == 0) {
             break;
         }
-        arg0->state.b.routine_1 = 13;
-        arg0->anim_seq_cmd = (arg0->next_anim_bank << 24) + 0x700;
+        ent->state.b.routine_1 = 13;
+        ent->anim_seq_cmd = (ent->next_anim_bank << 24) + 0x700;
     case CUTSCENE_ANIM_PLAY_FINAL:
     c13:
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, (arg0->anim_slot_idx << 16) | 0x200) != 0) {
-            arg0->state.b.routine_0 = 2;
+        if (skelanim_step_euler_keyframe(ent, anim_data, skel_data, (ent->anim_slot_idx << 16) | 0x200) != 0) {
+            ent->state.b.routine_0 = 2;
         }
         break;
     default:
-        arg0->anim_slot_idx = arg0->state.b.routine_1 % 2;
-        arg0->anim_seq_cmd = ((arg0->state.b.routine_1 / 2) << 24) + 0x700;
-        arg0->state.b.routine_1 = 13;
+        ent->anim_slot_idx = ent->state.b.routine_1 % 2;
+        ent->anim_seq_cmd = ((ent->state.b.routine_1 / 2) << 24) + 0x700;
+        ent->state.b.routine_1 = 13;
         goto c13;
     }
 }

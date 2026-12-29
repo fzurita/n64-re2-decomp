@@ -112,20 +112,20 @@ s32 mpeg_get_i_macroblock_type(void) {
 }
 
 s32 mpeg_get_p_macroblock_type(void) {
-    s32 var_s0;
+    s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    var_s0 = mpeg_show_bits(6);
-    if (var_s0 >= 8) {
-        var_s0 = var_s0 >> 3;
+    code = mpeg_show_bits(6);
+    if (code >= 8) {
+        code = code >> 3;
         tbl = (s32)k_mpeg_vlc_pmb_tab0;
         goto decode_pmb_vlc;
     }
-    if (var_s0 != 0) {
+    if (code != 0) {
         tbl = (s32)k_mpeg_vlc_pmb_tab1;
 decode_pmb_vlc:
-        entry = (VLCtab *)((var_s0 * 2) + tbl);
+        entry = (VLCtab *)((code * 2) + tbl);
         mpeg_flush_buffer(entry->len);
         return entry->val;
     }
@@ -134,20 +134,20 @@ decode_pmb_vlc:
 }
 
 s32 mpeg_get_b_macroblock_type(void) {
-    s32 var_s0;
+    s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    var_s0 = mpeg_show_bits(6);
-    if (var_s0 >= 8) {
-        var_s0 = var_s0 >> 2;
+    code = mpeg_show_bits(6);
+    if (code >= 8) {
+        code = code >> 2;
         tbl = (s32)k_mpeg_vlc_bmb_tab0;
         goto decode_bmb_vlc;
     }
-    if (var_s0 != 0) {
+    if (code != 0) {
         tbl = (s32)k_mpeg_vlc_bmb_tab1;
 decode_bmb_vlc:
-        entry = (VLCtab *)((var_s0 * 2) + tbl);
+        entry = (VLCtab *)((code * 2) + tbl);
         mpeg_flush_buffer(entry->len);
         return entry->val;
     }
@@ -177,22 +177,22 @@ s32 mpeg_get_i_spatial_mb_type(void) {
 }
 
 s32 mpeg_get_p_spatial_mb_type(void) {
-    s32 var_s0;
+    s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    var_s0 = mpeg_show_bits(7);
-    if (var_s0 < 2) {
+    code = mpeg_show_bits(7);
+    if (code < 2) {
         g_mpeg_fault_flag = 1;
         return 0;
     }
-    if (var_s0 < 0x10) {
+    if (code < 0x10) {
         tbl = (s32)k_mpeg_vlc_sppmb_tab1;
     } else {
-        var_s0 = var_s0 >> 3;
+        code = code >> 3;
         tbl = (s32)k_mpeg_vlc_sppmb_tab0;
     }
-    entry = (VLCtab *)((var_s0 * 2) + tbl);
+    entry = (VLCtab *)((code * 2) + tbl);
     mpeg_flush_buffer(entry->len);
     return entry->val;
 }

@@ -63,14 +63,14 @@ extern void fmvrsp_dispatch_fb_blend(s32, s32);
 extern s32 mpeg_check_skip_button(void);
 extern void osSendMesg(void *, s32, s32);
 
-void fmvplay_start_movie(s32 arg0) {
+void fmvplay_start_movie(s32 movie_id) {
     s32 mask;
     s32 flag;
-    s32 da = arg0, db = mask;
+    s32 da = movie_id, db = mask;
 
     mask = (g_game_state.scenario_flags < 0) ? 0x2000 : 0x1000;
     g_fmvplay_movie_idx = 0;
-    while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].movie_id != arg0) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & mask)) {
+    while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].movie_id != movie_id) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & mask)) {
         g_fmvplay_movie_idx++;
         if (g_fmvplay_movie_idx >= k_fmvplay_movie_count) {
             break;

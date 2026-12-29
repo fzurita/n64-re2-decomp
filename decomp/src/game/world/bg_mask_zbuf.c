@@ -189,67 +189,67 @@ void bg_mask_draw_alpha_overlays(void) {
     }
 }
 
-u16 bg_mask_encode_rdp_z(u32 arg0) {
-    s32 var_v0;
-    s32 var_v1;
+u16 bg_mask_encode_rdp_z(u32 raw_z) {
+    s32 mantissa;
+    s32 exponent;
     s32 res;
 
-    var_v1 = 0;
-    if (arg0 <= 0x1FFFFU) {
-        var_v0 = (arg0 >> 6) & 0x7FF;
+    exponent = 0;
+    if (raw_z <= 0x1FFFFU) {
+        mantissa = (raw_z >> 6) & 0x7FF;
     } else {
-        var_v1 = 1;
-        if (arg0 <= 0x2FFFFU) {
-            var_v0 = (arg0 >> 5) & 0x7FF;
+        exponent = 1;
+        if (raw_z <= 0x2FFFFU) {
+            mantissa = (raw_z >> 5) & 0x7FF;
         } else {
-            var_v1 = 2;
-            if (arg0 <= 0x37FFFU) {
-                var_v0 = (arg0 >> 4) & 0x7FF;
+            exponent = 2;
+            if (raw_z <= 0x37FFFU) {
+                mantissa = (raw_z >> 4) & 0x7FF;
             } else {
-                var_v1 = 3;
-                if (arg0 <= 0x3BFFFU) {
-                    var_v0 = (arg0 >> 3) & 0x7FF;
+                exponent = 3;
+                if (raw_z <= 0x3BFFFU) {
+                    mantissa = (raw_z >> 3) & 0x7FF;
                 } else {
-                    var_v1 = 4;
-                    if (arg0 <= 0x3DFFFU) {
-                        var_v0 = (arg0 >> 2) & 0x7FF;
+                    exponent = 4;
+                    if (raw_z <= 0x3DFFFU) {
+                        mantissa = (raw_z >> 2) & 0x7FF;
                     } else {
-                        var_v1 = 5;
-                        if (arg0 <= 0x3EFFFU) {
-                            var_v0 = (arg0 >> 1) & 0x7FF;
+                        exponent = 5;
+                        if (raw_z <= 0x3EFFFU) {
+                            mantissa = (raw_z >> 1) & 0x7FF;
                         } else {
-                            var_v1 = 6;
-                            if (arg0 > 0x3F7FFU) {
-                                var_v1 = 7;
+                            exponent = 6;
+                            if (raw_z > 0x3F7FFU) {
+                                exponent = 7;
                             }
-                            var_v0 = arg0 & 0x7FF;
+                            mantissa = raw_z & 0x7FF;
                         }
                     }
                 }
             }
         }
     }
-    var_v1 <<= 0xD;
-    res = (var_v0 << 2) | var_v1;
-    if ((arg0 << 1) & 1U) {
-        res = (s32)arg0;
+    exponent <<= 0xD;
+    res = (mantissa << 2) | exponent;
+    if ((raw_z << 1) & 1U) {
+        res = (s32)raw_z;
     }
     return res;
 }
 
-u16 bg_mask_project_depth_to_z(f32 arg0) {
+u16 bg_mask_project_depth_to_z(f32 depth) {
     f32 z;
 
-    arg0 *= k_bg_mask_depth_scale;
-    if (arg0 < 512.0) {
-        arg0 = 512.0f;
+    depth *= k_bg_mask_depth_scale;
+    if (depth < 512.0) {
+        depth = 512.0f;
     }
-    arg0 = -arg0;
-    z = (((arg0 * g_gfx_cam_z_proj_a + g_gfx_cam_z_proj_b) / -arg0) * 16352.0f) + 16352.0f;
+    depth = -depth;
+    z = (((depth * g_gfx_cam_z_proj_a + g_gfx_cam_z_proj_b) / -depth) * 16352.0f) + 16352.0f;
     return bg_mask_encode_rdp_z(((s16)z) << 3);
 }
 
-void bg_mask_rasterize_zbuf(u8 arg0) {
+void bg_mask_rasterize_zbuf(u8 write_zbuf) {
     s16 cam;
     u16 x;
     u16 y;
@@ -285,7 +285,7 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
     g_bgmask_scale_x = (f32)g_n64_sched_vi_width / (f32)g_bgmask_src_width;
     g_bgmask_scale_y = (f32)g_n64_sched_vi_height / (f32)g_bgmask_src_height;
 
-    if (arg0 != 0) {
+    if (write_zbuf != 0) {
         while (1) {
             s32 active;
 
@@ -421,7 +421,7 @@ void bg_mask_rasterize_zbuf(u8 arg0) {
     }
 }
 
-s32 bg_mask_unpack_pr2(u8 *arg0, s32 arg1) {
+s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
     u8 *src;
     u8 *dst;
     u8 *dst_start;
@@ -434,8 +434,8 @@ s32 bg_mask_unpack_pr2(u8 *arg0, s32 arg1) {
     u16 x, y, x_end, y_end;
 
     has_pal = 0;
-    src = arg0;
-    dst = (u8 *)(((u32)(src + arg1 + 7)) & ~7);
+    src = buf;
+    dst = (u8 *)(((u32)(src + src_size + 7)) & ~7);
     dst_start = dst;
 
     *(u16 *)dst = *(u16 *)src;
@@ -526,7 +526,7 @@ s32 bg_mask_unpack_pr2(u8 *arg0, s32 arg1) {
 
     size = dst - dst_start;
     dst = dst_start;
-    src = arg0;
+    src = buf;
     {
         s32 n = size;
         while (--n != -1) {

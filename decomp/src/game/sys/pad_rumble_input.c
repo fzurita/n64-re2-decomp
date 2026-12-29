@@ -148,9 +148,9 @@ extern void *g_pad_rumble_large_cur_slot;
 extern void pad_ring_poll_all(s32);
 extern PadHandle *pad_ring_get_port(s32, u32);
 extern void n64_sched_reset_all_prof(void);
-u8 pad_rumble_step_queue(RumbleStepSlot *arg0);
-u8 *pad_rumble_alloc_slot(u8 *arg0);
-u32 pad_rumble_count_active(u8 *arg0);
+u8 pad_rumble_step_queue(RumbleStepSlot *slot);
+u8 *pad_rumble_alloc_slot(u8 *queue);
+u32 pad_rumble_count_active(u8 *queue);
 
 static __inline__ u32 ring_count(PadRing *r) {
     u32 t = r->tail;
@@ -467,92 +467,92 @@ void pad_ctrl_update_state(void) {
     ((GameStatePadUpdate *)g_game_state)->sys_flags |= 0x80000000;
 }
 
-void pad_ctrl_set_repeat_config(s32 arg0, s16 arg1) {
+void pad_ctrl_set_repeat_config(s32 repeat_mask, s16 repeat_cfg) {
     ScreenFadeRepeatCfg *p = (ScreenFadeRepeatCfg *)g_screen_fade_ctrl;
-    p->repeat_mask = arg0;
-    p->repeat_cfg = arg1;
+    p->repeat_mask = repeat_mask;
+    p->repeat_cfg = repeat_cfg;
 }
 
-void pad_rumble_add_small(s32 arg0, s32 arg1) {
+void pad_rumble_add_small(s32 duration, s32 delay) {
     RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < 0x20U) && (arg0 != 0)) {
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < 0x20U) && (duration != 0)) {
         g_pad_rumble_small_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue);
         ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->active = 1;
         p = (RumbleSmallSlot *)g_pad_rumble_small_cur_slot;
-        p->duty = (arg0 != 0);
-        p->duration = arg0;
-        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->delay = arg1;
+        p->duty = (duration != 0);
+        p->duration = duration;
+        ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->delay = delay;
         ((RumbleSmallSlot *)g_pad_rumble_small_cur_slot)->ramp_step = 0;
     }
 }
 
-void pad_rumble_add_large(s32 arg0, s32 arg1, s32 arg2) {
+void pad_rumble_add_large(s32 duration, s32 duty, s32 delay) {
     RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
-    if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U) && (arg0 != 0)) {
+    if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U) && (duration != 0)) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
         ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->active = 1;
         p = (RumbleLargeSlot *)g_pad_rumble_large_cur_slot;
-        p->duty = arg1;
-        p->duration = arg0;
-        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->delay = arg2;
+        p->duty = duty;
+        p->duration = duration;
+        ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->delay = delay;
         ((RumbleLargeSlot *)g_pad_rumble_large_cur_slot)->ramp_step = 0;
     }
 }
 
-void pad_rumble_add_ramp(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void pad_rumble_add_ramp(s32 duration, s32 start_duty, s32 end_duty, s32 delay) {
     g_pad_rumble_active_flag = 1;
-    if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U && arg0 != 0) {
+    if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < 0x20U && duration != 0) {
         g_pad_rumble_large_cur_slot = pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue);
         ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->active = 1;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->duration = arg0;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->delay = arg3;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = arg1 << 7;
-        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((arg2 - arg1) << 7) / arg0;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->duration = duration;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->delay = delay;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_accum = start_duty << 7;
+        ((RumbleRampSlot *)g_pad_rumble_large_cur_slot)->ramp_step = ((end_duty - start_duty) << 7) / duration;
     }
 }
 
 void pad_rumble_reset_all(void) {
-    RumbleResetSlot *var_a0;
-    RumbleResetSlot *var_v1;
-    u32 var_a1;
+    RumbleResetSlot *large_slot;
+    RumbleResetSlot *small_slot;
+    u32 idx;
 
-    var_a1 = 0;
-    var_a0 = g_pad_rumble_large_queue;
-    var_v1 = g_pad_rumble_small_queue;
+    idx = 0;
+    large_slot = g_pad_rumble_large_queue;
+    small_slot = g_pad_rumble_small_queue;
     do {
-        var_v1->active = 0;
-        var_a0->active = 0;
-        var_a0 += 1;
-        var_a1 += 1;
-        var_v1 += 1;
-    } while (var_a1 < 0x21U);
+        small_slot->active = 0;
+        large_slot->active = 0;
+        large_slot += 1;
+        idx += 1;
+        small_slot += 1;
+    } while (idx < 0x21U);
     g_pad_rumble_small_cur_slot = g_pad_rumble_small_queue;
     g_pad_rumble_large_cur_slot = g_pad_rumble_large_queue;
     g_n64_sched_rumble_duty[1] = 0;
     g_n64_sched_rumble_duty[0] = 0;
 }
 
-u8 pad_rumble_step_queue(RumbleStepSlot *arg0) {
+u8 pad_rumble_step_queue(RumbleStepSlot *slot) {
     u8 max_val = 0;
     u32 i;
 
-    for (i = 0; i < 32; i++, arg0++) {
-        if (arg0->active != 0) {
-            if (arg0->delay != 0) {
-                arg0->delay--;
+    for (i = 0; i < 32; i++, slot++) {
+        if (slot->active != 0) {
+            if (slot->delay != 0) {
+                slot->delay--;
             } else {
-                arg0->duration--;
-                if (arg0->duration == 0) {
-                    arg0->active = 0;
+                slot->duration--;
+                if (slot->duration == 0) {
+                    slot->active = 0;
                 }
-                if (arg0->ramp_step != 0) {
-                    arg0->ramp_accum += arg0->ramp_step;
-                    arg0->duty = arg0->ramp_accum >> 7;
+                if (slot->ramp_step != 0) {
+                    slot->ramp_accum += slot->ramp_step;
+                    slot->duty = slot->ramp_accum >> 7;
                 }
-                if (max_val < arg0->duty) {
-                    max_val = arg0->duty;
+                if (max_val < slot->duty) {
+                    max_val = slot->duty;
                 }
             }
         }
@@ -560,32 +560,32 @@ u8 pad_rumble_step_queue(RumbleStepSlot *arg0) {
     return max_val;
 }
 
-u8 *pad_rumble_alloc_slot(u8 *arg0) {
+u8 *pad_rumble_alloc_slot(u8 *queue) {
     u32 i;
 
     for (i = 0; i < 0x20U; i++) {
-        if (*arg0 == 0) {
+        if (*queue == 0) {
             break;
         }
-        arg0 += 0xA;
+        queue += 0xA;
     }
-    return arg0;
+    return queue;
 }
 
-u32 pad_rumble_count_active(u8 *arg0) {
-    u32 var_a1;
-    u32 var_v1;
-    u8 *var_a0;
+u32 pad_rumble_count_active(u8 *queue) {
+    u32 active_count;
+    u32 idx;
+    u8 *slot;
 
-    var_a0 = arg0;
-    var_a1 = 0;
-    var_v1 = 0;
+    slot = queue;
+    active_count = 0;
+    idx = 0;
     do {
-        if (*var_a0 != 0) {
-            var_a1 += 1;
+        if (*slot != 0) {
+            active_count += 1;
         }
-        var_v1 += 1;
-        var_a0 += 0xA;
-    } while (var_v1 < 0x20U);
-    return var_a1;
+        idx += 1;
+        slot += 0xA;
+    } while (idx < 0x20U);
+    return active_count;
 }

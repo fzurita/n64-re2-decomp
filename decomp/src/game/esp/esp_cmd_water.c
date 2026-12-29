@@ -162,11 +162,11 @@ void esp_cmd_water_geyser_sequence(void) {
 }
 
 void esp_cmd_water_hit_ring_kill(void) {
-    s32 temp_v0;
+    s32 water_y;
     EspWaterHitRingSlot *p;
 
-    temp_v0 = aot_get_water_height_at(((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_x, ((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_z);
-    if ((temp_v0 != 0) && (temp_v0 < ((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_y)) {
+    water_y = aot_get_water_height_at(((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_x, ((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_z);
+    if ((water_y != 0) && (water_y < ((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_y)) {
         esp_spawn_deferred(((EspWaterHitRingSlot *)g_esp_cur_slot)->scale | 0x1A050000, ((EspWaterHitRingSlot *)g_esp_cur_slot)->yaw_angle, &k_gte_identity_mtx, &((EspWaterHitRingSlot *)g_esp_cur_slot)->pos_x);
     }
     p = (EspWaterHitRingSlot *)g_esp_cur_slot;
@@ -217,11 +217,11 @@ void esp_cmd_spark_burst_sequence(void) {
 }
 
 void esp_cmd_droplet_floor_splash(void) {
-    s32 sp10[3];
-    s32 var_a1;
+    s32 query_pos[3];
+    s32 surface_y;
     u8 *tab;
-    var_a1 = aot_get_water_height_at(((EspDropletSplashSlot *)g_esp_cur_slot)->pos_x, ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_z);
-    if (var_a1 != 0 && var_a1 < ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y) {
+    surface_y = aot_get_water_height_at(((EspDropletSplashSlot *)g_esp_cur_slot)->pos_x, ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_z);
+    if (surface_y != 0 && surface_y < ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y) {
         EspDropletSplashSlot *p1, *p2;
         u32 off;
         ((EspDropletSplashSlot *)g_esp_cur_slot)->anim_frame = 8;
@@ -231,14 +231,14 @@ void esp_cmd_droplet_floor_splash(void) {
         ((EspDropletSplashSlot *)g_esp_cur_slot)->anim_timer = tab[2];
         p1 = (EspDropletSplashSlot *)g_esp_cur_slot; p1->cmd_id = 0; p1->active = 0;
         p2 = (EspDropletSplashSlot *)g_esp_cur_slot; p2->vel_flag = 0; p2->vel_y = 0;
-        ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y = var_a1;
+        ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y = surface_y;
         return;
     }
-    sp10[0] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_x;
-    sp10[1] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y;
-    sp10[2] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_z;
-    var_a1 = sca_query_floor_ceil_y(sp10, 2, 0x2000, 1);
-    if (var_a1 < ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y) {
+    query_pos[0] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_x;
+    query_pos[1] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y;
+    query_pos[2] = ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_z;
+    surface_y = sca_query_floor_ceil_y(query_pos, 2, 0x2000, 1);
+    if (surface_y < ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y) {
         EspDropletSplashSlot *p1, *p2;
         u32 off;
         ((EspDropletSplashSlot *)g_esp_cur_slot)->anim_frame = 8;
@@ -248,7 +248,7 @@ void esp_cmd_droplet_floor_splash(void) {
         ((EspDropletSplashSlot *)g_esp_cur_slot)->anim_timer = tab[2];
         p1 = (EspDropletSplashSlot *)g_esp_cur_slot; p1->cmd_id = 0; p1->active = 0;
         p2 = (EspDropletSplashSlot *)g_esp_cur_slot; p2->vel_flag = 0; p2->vel_y = 0;
-        ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y = var_a1;
+        ((EspDropletSplashSlot *)g_esp_cur_slot)->pos_y = surface_y;
     }
 }
 

@@ -44,7 +44,7 @@ extern u16 g_analog_steer_turn_vel_lo;
 extern f32 g_analog_cam_yaw;
 extern s32 g_analog_stick_mag;
 
-void analog_pl_steer_heading(PlayerSteerWork *arg0, u8 arg1)
+void analog_pl_steer_heading(PlayerSteerWork *player, u8 max_turn_rate)
 {
     if (g_game_state.control_mode < 2) {
         s32 x = g_game_state.stick_x;
@@ -52,14 +52,14 @@ void analog_pl_steer_heading(PlayerSteerWork *arg0, u8 arg1)
             x *= 3;
         }
         if (x > k_analog_steer_full_pos_x) {
-            g_analog_steer_turn_vel = (arg1 >> 3) ? (g_analog_steer_turn_vel + (arg1 >> 3)) : (g_analog_steer_turn_vel + 1);
-            if (g_analog_steer_turn_vel > arg1) {
-                g_analog_steer_turn_vel = arg1;
+            g_analog_steer_turn_vel = (max_turn_rate >> 3) ? (g_analog_steer_turn_vel + (max_turn_rate >> 3)) : (g_analog_steer_turn_vel + 1);
+            if (g_analog_steer_turn_vel > max_turn_rate) {
+                g_analog_steer_turn_vel = max_turn_rate;
             }
         } else if (x < k_analog_steer_full_neg_x) {
-            g_analog_steer_turn_vel = (arg1 >> 3) ? (g_analog_steer_turn_vel - (arg1 >> 3)) : (g_analog_steer_turn_vel - 1);
-            if (-g_analog_steer_turn_vel > arg1) {
-                g_analog_steer_turn_vel = -arg1;
+            g_analog_steer_turn_vel = (max_turn_rate >> 3) ? (g_analog_steer_turn_vel - (max_turn_rate >> 3)) : (g_analog_steer_turn_vel - 1);
+            if (-g_analog_steer_turn_vel > max_turn_rate) {
+                g_analog_steer_turn_vel = -max_turn_rate;
             }
         } else if (x > k_analog_stick_deadzone_pos_x || x < k_analog_stick_deadzone_neg_x) {
             s32 d;
@@ -73,14 +73,14 @@ void analog_pl_steer_heading(PlayerSteerWork *arg0, u8 arg1)
                 d = (0x80 - k_analog_stick_deadzone_pos_x) / 16;
             }
             x /= d;
-            x *= arg1;
+            x *= max_turn_rate;
             x /= k_analog_steer_turn_divisor;
             x >>= 8;
             g_analog_steer_turn_vel = x;
         } else {
             g_analog_steer_turn_vel = 0;
         }
-        arg0->yaw += g_analog_steer_turn_vel_lo;
+        player->yaw += g_analog_steer_turn_vel_lo;
     } else {
         s32 y = -g_game_state.stick_y;
         s32 x = g_game_state.stick_x;
@@ -89,6 +89,6 @@ void analog_pl_steer_heading(PlayerSteerWork *arg0, u8 arg1)
         f32 len = d2 * fmath_rsqrtf(d2);
         g_analog_steer_last_angle = ang;
         g_analog_stick_mag = (s32)len;
-        arg0->yaw = (s32)(((f32)((f64)(g_analog_cam_yaw + ang) + 1.57081) * 4096.0f) / 6.2831f);
+        player->yaw = (s32)(((f32)((f64)(g_analog_cam_yaw + ang) + 1.57081) * 4096.0f) / 6.2831f);
     }
 }

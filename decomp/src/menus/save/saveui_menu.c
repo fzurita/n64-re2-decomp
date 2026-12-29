@@ -240,7 +240,7 @@ extern void camutil_zero_words(void *, s32);
 extern s32 fade_stop_channel();
 void saveui_run_menu(void);
 void saveui_fade_in(void);
-void saveui_fade_out(s32 arg0);
+void saveui_fade_out(s32 is_load);
 
 void saveui_main(void) {
     g_pad_menu_mode_stack = (g_pad_menu_mode_stack * 2) | 1;
@@ -258,13 +258,13 @@ void saveui_main(void) {
     task_exit();
 }
 
-u32 saveui_get_text_center_x(s32 arg0) {
+u32 saveui_get_text_center_x(s32 msg_id) {
     s32 sum;
     u32 i;
     u8 *p;
 
     sum = 0;
-    p = k_saveui_msg_text_pool + k_saveui_msg_text_offsets[arg0];
+    p = k_saveui_msg_text_pool + k_saveui_msg_text_offsets[msg_id];
     while (1) {
         if (*p >= 0xEEU) {
             for (i = 0; i < 6U; i++) {
@@ -288,13 +288,13 @@ u32 saveui_get_text_center_x(s32 arg0) {
     }
 }
 
-s32 saveui_get_text_width(s32 arg0) {
+s32 saveui_get_text_width(s32 msg_id) {
     s32 sum;
     u8 *p;
     u32 i;
 
     sum = 0;
-    p = &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[arg0]];
+    p = &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[msg_id]];
     while (1) {
         if (*p >= 0xEE) {
             for (i = 0; i < 6; i++) {
@@ -1048,7 +1048,7 @@ void saveui_fade_in(void) {
     task_sleep(2);
 }
 
-void saveui_fade_out(s32 arg0) {
+void saveui_fade_out(s32 is_load) {
     fade_stop_channel(3);
     fade_start_channel(0x200, 0x1800, 7, 1);
     while (fade_is_channel_done(0) == 0) {
@@ -1058,7 +1058,7 @@ void saveui_fade_out(s32 arg0) {
     fade_start_channel(0x200, 0, 7, 1);
     fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
     task_sleep(1);
-    if (arg0 == 0 && !(((GameStateFadeOut *)&g_game_state)->sys_flags & 0x200000)) {
+    if (is_load == 0 && !(((GameStateFadeOut *)&g_game_state)->sys_flags & 0x200000)) {
         g_screen_fade_ctrl.chan0_mode = 2;
         g_screen_fade_ctrl.chan1_mode = 2;
     }

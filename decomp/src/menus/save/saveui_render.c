@@ -263,17 +263,17 @@ extern void re2_strcpy(void *, s32);
 extern void sipak_send_request_msg(void *);
 extern s32 sram_write_and_verify(void);
 extern s32 sram_calc_checksum(void *, s32);
-void saveui_draw_cursor(s32 arg0, s32 arg1);
+void saveui_draw_cursor(s32 x, s32 y);
 
-void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32 msg_idx) {
     u8 buf[0x48];
     SaveUiRect box;
     SaveUiWork *p = (SaveUiWork *)g_saveui_work_ptr;
     s32 fade_flag = 0;
 
-    switch (arg0) {
+    switch (screen_mode) {
     case SAVEUI_SCREEN_DEVICE_SELECT:
-        if (arg1 == 0) {
+        if (is_load_mode == 0) {
             font_draw_encoded_str(saveui_get_text_center_x(5), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[5]], 0x4002);
             font_draw_encoded_str(saveui_get_text_center_x(3), 0x90, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[0]], 0x4002);
         } else {
@@ -282,13 +282,13 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         font_draw_encoded_str(saveui_get_text_center_x(3), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(3), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
-        saveui_draw_cursor(saveui_get_text_center_x(3) - 0x10, arg2 * 0x18 + 0x60);
+        saveui_draw_cursor(saveui_get_text_center_x(3) - 0x10, cursor_row * 0x18 + 0x60);
         break;
     case SAVEUI_SCREEN_SLOT_CONFIRM_PROMPT:
         font_draw_encoded_str(saveui_get_text_center_x(8), 0xB2, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[8]], 0x4012);
         font_draw_encoded_str(0x8B, 0xC4, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
         font_draw_encoded_str(0x8B, 0xD6, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
-        saveui_draw_cursor(0x7B, arg2 * 0x12 + 0xC4);
+        saveui_draw_cursor(0x7B, cursor_row * 0x12 + 0xC4);
         msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->selected_row * 0x14 + 0x38, 3, 0, &k_saveui_cursor_glyph_str, 0);
     case SAVEUI_SCREEN_SLOT_LIST_INIT:
     case SAVEUI_SCREEN_SLOT_LIST_IDLE:
@@ -316,7 +316,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                 u32 slot;
                 s32 y;
                 s32 color = 0;
-                if (arg0 == 17) {
+                if (screen_mode == 17) {
                     slot = i + p->scroll_top - 1;
                 } else {
                     slot = i + p->scroll_top;
@@ -376,7 +376,7 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                     buf[k + 1] += s->save_count / 10;
                     buf[k + 2] += s->save_count % 10;
                     camutil_byte_copy(&buf[k + 4], &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[s->stage_id + 37]], 24);
-                    if (arg0 == 9 && i == (u32)arg2) {
+                    if (screen_mode == 9 && i == (u32)cursor_row) {
                         u8 done = 0;
                         if (p->typewriter_delay == 1) {
                             done = (buf[p->typewriter_pos + 1] == 0xFE);
@@ -440,14 +440,14 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             } else {
                 font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
             }
-            if (arg0 != 14 && arg0 != 15 && arg0 != 9) {
-                saveui_draw_cursor(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, arg2 * 20 + 0x38);
+            if (screen_mode != 14 && screen_mode != 15 && screen_mode != 9) {
+                saveui_draw_cursor(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, cursor_row * 20 + 0x38);
             }
-            if (arg0 == 14 && (arg3 == 2 || arg3 == 3 || arg3 == 7 || arg3 == 8)) {
+            if (screen_mode == 14 && (msg_idx == 2 || msg_idx == 3 || msg_idx == 7 || msg_idx == 8)) {
                 msg_printf_large(((0x68 - saveui_get_text_width(0x21)) / 2) - 7, p->selected_row * 20 + 0x38, 3, 0, &k_saveui_cursor_glyph_str, 0);
             }
             fade_flag = 1;
-            if (arg0 != 9) {
+            if (screen_mode != 9) {
                 buf[0] = 0xFE;
                 buf[1] = 0xFE;
                 p->arrow_blink_cnt++;
@@ -476,29 +476,29 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         font_draw_encoded_str(saveui_get_text_center_x(11), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[11]], 0x4012);
         font_draw_encoded_str(saveui_get_text_center_x(13), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[12]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(13), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[13]], 0x4002);
-        saveui_draw_cursor(saveui_get_text_center_x(13) - 0x10, arg2 * 0x18 + 0x60);
+        saveui_draw_cursor(saveui_get_text_center_x(13) - 0x10, cursor_row * 0x18 + 0x60);
         break;
     case SAVEUI_SCREEN_MODE_SELECT:
         font_draw_encoded_str(saveui_get_text_center_x(15), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[14]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(15), 0x78, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[15]], 0x4002);
-        saveui_draw_cursor(saveui_get_text_center_x(15) - 0x10, arg2 * 0x18 + 0x60);
+        saveui_draw_cursor(saveui_get_text_center_x(15) - 0x10, cursor_row * 0x18 + 0x60);
         break;
     case SAVEUI_SCREEN_STATUS_MSG:
-        if (arg3 != 4) {
+        if (msg_idx != 4) {
             if (((SaveUiWork *)g_saveui_work_ptr)->device_mode == 0) {
                 font_draw_encoded_str(saveui_get_text_center_x(2), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[2]], 0x4002);
             } else {
                 font_draw_encoded_str(saveui_get_text_center_x(3), 0x14, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[3]], 0x4002);
             }
         }
-        font_draw_encoded_str(saveui_get_text_center_x(arg3 + 20), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[arg3 + 20]], 0x4012);
+        font_draw_encoded_str(saveui_get_text_center_x(msg_idx + 20), 0x60, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[msg_idx + 20]], 0x4012);
         break;
     case SAVEUI_SCREEN_CANCEL_CONFIRM:
         font_draw_encoded_str(saveui_get_text_center_x(18), 0x40, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[18]], 0x4012);
         font_draw_encoded_str(saveui_get_text_center_x(18), 0x54, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[19]], 0x4012);
         font_draw_encoded_str(saveui_get_text_center_x(10), 0x74, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[9]], 0x4002);
         font_draw_encoded_str(saveui_get_text_center_x(10), 0x8C, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[10]], 0x4002);
-        saveui_draw_cursor(saveui_get_text_center_x(10) - 0x10, arg2 * 0x18 + 0x74);
+        saveui_draw_cursor(saveui_get_text_center_x(10) - 0x10, cursor_row * 0x18 + 0x74);
         break;
     case SAVEUI_SCREEN_IDLE:
     case SAVEUI_SCREEN_TRANSITION_A:
@@ -522,19 +522,19 @@ void saveui_render_screen(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fade_set_channel_rect(3, p->bg_alpha.h << 7, 0, &p->rect_x);
 }
 
-void saveui_draw_cursor(s32 arg0, s32 arg1) {
+void saveui_draw_cursor(s32 x, s32 y) {
     if (g_saveui_work_ptr[1] == 0) {
-        msg_printf_large(arg0, arg1, 0, 0, &k_saveui_cursor_glyph_str, 0);
+        msg_printf_large(x, y, 0, 0, &k_saveui_cursor_glyph_str, 0);
     }
 }
 
-void saveui_map_slot_indices(u8 *arg0) {
+void saveui_map_slot_indices(u8 *slot_map) {
     u32 i;
     u8 *base;
     u8 *ent;
 
     for (i = 0; i < 0xFU; i++) {
-        arg0[i] = 0xF;
+        slot_map[i] = 0xF;
     }
     for (i = 0; i < 0xFU; i++) {
         s32 y;
@@ -545,11 +545,11 @@ void saveui_map_slot_indices(u8 *arg0) {
         ent = base + i * 0x16;
         y = ent[0x3E];
         y -= 0x1A;
-        arg0[(y * 10 + ent[0x3F]) - 0x1A] = i;
+        slot_map[(y * 10 + ent[0x3F]) - 0x1A] = i;
     }
 }
 
-s32 saveui_load_slot_headers(u8 *arg0) {
+s32 saveui_load_slot_headers(u8 *slot_map) {
     u8 *s1;
     u32 i;
     s32 off;
@@ -559,15 +559,15 @@ s32 saveui_load_slot_headers(u8 *arg0) {
     g_saveui_io_progress_step = 6;
     saveui_filter_dir_entries(*s1, s1 + 0x2C, 0xFEED, 0xDEADBEEF);
     g_saveui_io_progress_step = 7;
-    saveui_map_slot_indices(arg0);
+    saveui_map_slot_indices(slot_map);
     g_saveui_io_progress_step = 8;
     if (s1[0x176] != 0) {
         g_saveui_io_progress_step = 9;
         i = 0;
         while (i < 0xFU) {
-            if (arg0[i] != 0xF) {
+            if (slot_map[i] != 0xF) {
                 g_saveui_io_progress_step = 0xA;
-                res = saveui_read_save_file(s1 + 0x3F4, s1 + (arg0[i] * 0x16 + 0x2C), 0xFEED, 0xDEADBEEF, 0x80, 0x200);
+                res = saveui_read_save_file(s1 + 0x3F4, s1 + (slot_map[i] * 0x16 + 0x2C), 0xFEED, 0xDEADBEEF, 0x80, 0x200);
                 g_saveui_io_progress_step = 0xB;
                 if (res != 0) {
                     goto fail;
@@ -593,7 +593,7 @@ fail:
     return 0;
 }
 
-s32 saveui_check_card_removed(s32 arg0) {
+s32 saveui_check_card_removed(s32 port) {
     return 0;
 }
 
@@ -608,46 +608,46 @@ s32 saveui_probe_devices(void) {
     return a | ((saveui_check_device_ready(1) & 1) << 1);
 }
 
-void saveui_format_slot_label(u8 *arg0, s32 arg1, u8 arg2) {
+void saveui_format_slot_label(u8 *dst_label, s32 unused_mode, u8 slot_idx) {
     SaveUiLabelGameState *g = (SaveUiLabelGameState *)g_game_state;
     u8 s2;
     u8 a0;
 
-    s2 = arg2 + 1;
+    s2 = slot_idx + 1;
     a0 = g->save_player_id;
     if (a0 != 0xC && a0 != 0xD) {
         if (g->save_status_flags & 0x40000000) {
             if (a0 & 1) {
-                camutil_byte_copy(arg0, k_saveui_label_claire_b, 0x2E);
+                camutil_byte_copy(dst_label, k_saveui_label_claire_b, 0x2E);
             } else {
-                camutil_byte_copy(arg0, k_saveui_label_leon_b, 0x2E);
+                camutil_byte_copy(dst_label, k_saveui_label_leon_b, 0x2E);
             }
         } else {
             if (a0 & 1) {
-                camutil_byte_copy(arg0, k_saveui_label_claire_a, 0x2E);
+                camutil_byte_copy(dst_label, k_saveui_label_claire_a, 0x2E);
             } else {
-                camutil_byte_copy(arg0, k_saveui_label_leon_a, 0x2E);
+                camutil_byte_copy(dst_label, k_saveui_label_leon_a, 0x2E);
             }
         }
     } else {
         if (a0 == 0xC) {
-            camutil_byte_copy(arg0, k_saveui_label_hunk, 0x2E);
+            camutil_byte_copy(dst_label, k_saveui_label_hunk, 0x2E);
         } else {
-            camutil_byte_copy(arg0, k_saveui_label_tofu, 0x2E);
+            camutil_byte_copy(dst_label, k_saveui_label_tofu, 0x2E);
         }
     }
     if (s2 >= 0xAU) {
-        arg0[0x13] += (u32)s2 / 10U;
+        dst_label[0x13] += (u32)s2 / 10U;
     } else {
-        camutil_byte_copy(arg0 + 0x12, k_saveui_label_pad_space, 2);
+        camutil_byte_copy(dst_label + 0x12, k_saveui_label_pad_space, 2);
     }
     if (g->save_status_flags & 0x04000000) {
-        camutil_byte_copy(arg0 + 0x10, k_saveui_label_arrange_tag, 2);
+        camutil_byte_copy(dst_label + 0x10, k_saveui_label_arrange_tag, 2);
     }
-    arg0[0x15] += (u32)s2 % 10U;
-    arg0[0x29] += (u32)g->save_count / 10U;
-    arg0[0x2B] += (u32)g->save_count % 10U;
-    camutil_byte_copy(arg0 + 0x2E, &k_saveui_stage_names[g->save_stage_id * 0x1D], 0x1B);
+    dst_label[0x15] += (u32)s2 % 10U;
+    dst_label[0x29] += (u32)g->save_count / 10U;
+    dst_label[0x2B] += (u32)g->save_count % 10U;
+    camutil_byte_copy(dst_label + 0x2E, &k_saveui_stage_names[g->save_stage_id * 0x1D], 0x1B);
 }
 
 void saveui_pack_game_state(void) {
@@ -709,33 +709,33 @@ void saveui_pak_stub_close(void) {
 
 }
 
-s32 saveui_write_save_file(u8 *arg0, u8 arg1, u8 *arg2, u16 arg3, s32 arg4, s32 arg5, u32 arg6) {
+s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_code, s32 company_code, s32 title_str, u32 data_size) {
     u8 pad[0x200];
     u8 buf[0x20];
     s32 idx;
 
     *(Str6 *)buf = k_saveui_note_name_prefix;
     re2_memset(buf + 6, 0, 0x1A);
-    arg0[3] = (arg6 / 0x2000) + ((arg6 % 0x2000) != 0);
-    re2_strcpy(arg0 + 4, arg5);
+    data_buf[3] = (data_size / 0x2000) + ((data_size % 0x2000) != 0);
+    re2_strcpy(data_buf + 4, title_str);
     g_saveui_sipak_req.cmd_type = 7;
     g_saveui_sipak_req.param_ptr = &g_saveui_fileio_param;
-    g_saveui_fileio_param.device_id = arg1;
+    g_saveui_fileio_param.device_id = device_id;
     g_saveui_fileio_param.result_ptr = (void *)&g_saveui_pak_io_result;
-    g_saveui_fileio_param.u.s.data_size = arg6;
-    g_saveui_fileio_param.u.s.company_code = arg4;
-    g_saveui_fileio_param.u.s.game_code = arg3;
-    re2_strncpy(g_saveui_fileio_param.u.s.note_name, arg2, 0x10);
-    re2_strncpy(g_saveui_fileio_param.u.s.ext_name, arg2 + 0x10, 4);
+    g_saveui_fileio_param.u.s.data_size = data_size;
+    g_saveui_fileio_param.u.s.company_code = company_code;
+    g_saveui_fileio_param.u.s.game_code = game_code;
+    re2_strncpy(g_saveui_fileio_param.u.s.note_name, note_name, 0x10);
+    re2_strncpy(g_saveui_fileio_param.u.s.ext_name, note_name + 0x10, 4);
     g_saveui_fileio_param.write_flag = 1;
     g_saveui_fileio_param.offset = 0;
-    g_saveui_fileio_param.data_buf = arg0;
+    g_saveui_fileio_param.data_buf = data_buf;
     g_saveui_fileio_param.reply_mq = &g_saveui_reply_mesg_queue;
     if (*g_saveui_work_ptr == 0) {
         Chunk32 *hdr;
         s32 csum;
         SaveUiSramSlot *b;
-        idx = (arg2[0x12] - 0x1A) * 10 + (arg2[0x13] - 0x1A);
+        idx = (note_name[0x12] - 0x1A) * 10 + (note_name[0x13] - 0x1A);
         {
             u8 *hbase = (u8 *)&g_saveui_sram_slots[0].hdr;
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveUiSramSlot));

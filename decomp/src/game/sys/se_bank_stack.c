@@ -52,18 +52,18 @@ extern void sndPopGroup(void);
 extern s32 gte_sqrt_u32(s32);
 extern f32 sndUpdateListener(void *, void *, void *, void *, void *, s32);
 
-void se_bank_apply_master_volume(u16 arg0) {
-    if (arg0 != 0) {
+void se_bank_apply_master_volume(u16 save_shadow) {
+    if (save_shadow != 0) {
         g_snd_se_master_vol_shadow = g_snd_se_master_vol;
     }
     sndMasterVolume(((s32)(g_snd_se_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 0, 1);
     sndMasterVolume(((s32)(g_snd_bgm_master_vol * g_snd_master_vol_lr) >> 7) & 0xFF, 0, 1, 0);
 }
 
-s32 se_bank_load_sample_slot(SeBankSampleDesc arg0, u32 arg1) {
+s32 se_bank_load_sample_slot(SeBankSampleDesc desc, u32 dst_addr) {
     s32 j = 0;
     s32 i = 0;
-    u32 cur = arg1;
+    u32 cur = dst_addr;
 
     while (g_bgmseq_slots[i].used != 0) {
         if (i >= 15) {
@@ -76,15 +76,15 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc arg0, u32 arg1) {
         }
     }
     g_bgmseq_slots[i].used = 1;
-    g_bgmseq_slots[i].info = arg0;
+    g_bgmseq_slots[i].info = desc;
     for (; j < 4; j++) {
-        if (arg1 & 0xF) {
-            arg1 = (arg1 + 15) & ~0xF;
+        if (dst_addr & 0xF) {
+            dst_addr = (dst_addr + 15) & ~0xF;
         }
-        if (arg0.entry_ids[j] != 0xFFFF) {
-            cur += rom_archive_load_entry(arg0.rom_ids[j], arg1, 0, &k_tag_song);
-            g_bgmseq_slots[i].ptrs[j] = arg1;
-            arg1 = cur;
+        if (desc.entry_ids[j] != 0xFFFF) {
+            cur += rom_archive_load_entry(desc.rom_ids[j], dst_addr, 0, &k_tag_song);
+            g_bgmseq_slots[i].ptrs[j] = dst_addr;
+            dst_addr = cur;
         } else {
             g_bgmseq_slots[i].ptrs[j] = 0;
         }
@@ -92,11 +92,11 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc arg0, u32 arg1) {
     return i;
 }
 
-u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
+u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
     SeBankGroupEntry stack[10];
     s32 saved = 0;
 
-    if (arg1 < 4) {
+    if (priority_id < 4) {
         u16 count = 0;
         while (g_sebank_group_stack_top != 0) {
             u16 id;
@@ -108,7 +108,7 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
             id = g_sebank_group_stack[g_sebank_group_stack_top].priority_id;
             stack[count].priority_id = id;
             if (id < 4 && saved == 0) {
-                if (arg2 != 0) {
+                if (yield_flag != 0) {
                     task_sleep(1);
                 }
                 saved = os_disable_interrupts();
@@ -116,10 +116,10 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
             count++;
             sndPopGroup();
         }
-        g_sebank_group_stack[g_sebank_group_stack_top].group_id = arg0;
-        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = arg1;
+        g_sebank_group_stack[g_sebank_group_stack_top].group_id = group_id;
+        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = priority_id;
         g_sebank_group_stack_top++;
-        sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
+        sndPushGroup(g_snd_musyx_proj_ptr, group_id, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         while (count != 0) {
             SeBankGroupEntry *src;
             SeBankGroupEntry *dst;
@@ -131,7 +131,7 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                 tmp = src->group_id;
                 dst = &g_sebank_group_stack[g_sebank_group_stack_top];
                 dst->group_id = tmp;
-                arg0 = tmp;
+                group_id = tmp;
             }
             id = src->priority_id;
             g_sebank_group_stack_top++;
@@ -140,24 +140,24 @@ u16 se_bank_push_group(u16 arg0, u16 arg1, u16 arg2) {
                 if (saved != 0) {
                     os_enable_interrupts(saved);
                     saved = 0;
-                    if (arg2 != 0) {
+                    if (yield_flag != 0) {
                         task_sleep(1);
                     }
                 }
             }
-            sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
+            sndPushGroup(g_snd_musyx_proj_ptr, group_id, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
-            if (arg2 != 0) {
+            if (yield_flag != 0) {
                 task_sleep(1);
             }
         }
     } else if (g_sebank_group_stack_top < 10) {
-        g_sebank_group_stack[g_sebank_group_stack_top].group_id = arg0;
-        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = arg1;
+        g_sebank_group_stack[g_sebank_group_stack_top].group_id = group_id;
+        g_sebank_group_stack[g_sebank_group_stack_top].priority_id = priority_id;
         g_sebank_group_stack_top++;
-        sndPushGroup(g_snd_musyx_proj_ptr, arg0, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
+        sndPushGroup(g_snd_musyx_proj_ptr, group_id, g_snd_musyx_samp_rom_addr, g_snd_musyx_sdir_ptr, g_snd_musyx_pool_ptr);
         return g_sebank_group_stack_top;
     } else {
         return 0;
@@ -173,7 +173,7 @@ void se_bank_pop_all_groups(void) {
     }
 }
 
-u16 se_bank_remove_group(u16 arg0, u16 arg1) {
+u16 se_bank_remove_group(u16 priority_id, u16 yield_flag) {
     SeBankGroupEntry stack[10];
     s32 saved = 0;
     u16 count = 0;
@@ -181,7 +181,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
     if (g_sebank_group_stack_top != 0) {
         while (g_sebank_group_stack_top != 0) {
             u16 id;
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == arg0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == priority_id) {
                 break;
             }
             g_sebank_group_stack_top--;
@@ -189,7 +189,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             id = g_sebank_group_stack[g_sebank_group_stack_top].priority_id;
             stack[count].priority_id = id;
             if (id < 4 && saved == 0) {
-                if (arg1 != 0) {
+                if (yield_flag != 0) {
                     task_sleep(1);
                 }
                 saved = os_disable_interrupts();
@@ -198,7 +198,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
             sndPopGroup();
         }
         if (g_sebank_group_stack_top != 0) {
-            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == arg0) {
+            if (g_sebank_group_stack[g_sebank_group_stack_top - 1].priority_id == priority_id) {
                 sndPopGroup();
                 g_sebank_group_stack_top--;
             }
@@ -222,7 +222,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
                 if (saved != 0) {
                     os_enable_interrupts(saved);
                     saved = 0;
-                    if (arg1 != 0) {
+                    if (yield_flag != 0) {
                         task_sleep(1);
                     }
                 }
@@ -231,7 +231,7 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
-            if (arg1 != 0) {
+            if (yield_flag != 0) {
                 task_sleep(1);
             }
         }
@@ -240,24 +240,24 @@ u16 se_bank_remove_group(u16 arg0, u16 arg1) {
     return 0;
 }
 
-f32 se_bank_update_3d_listener(s32 *arg0, s32 *arg1) {
-    f32 temp_f2;
-    s32 temp_s0;
-    s32 temp_s1;
-    s32 temp_s2;
+f32 se_bank_update_3d_listener(s32 *pos_vec, s32 *dir_vec) {
+    f32 inv_len;
+    s32 dx;
+    s32 dy;
+    s32 dz;
 
-    g_snd_listener_pos.x = (f32) arg0[0];
-    g_snd_listener_pos.y = (f32) arg0[1];
-    g_snd_listener_pos.z = (f32) arg0[2];
-    g_snd_listener_dir.x = (f32) arg1[0];
-    g_snd_listener_dir.y = (f32) arg1[1];
-    g_snd_listener_dir.z = (f32) arg1[2];
-    temp_s0 = arg1[0] - arg0[0];
-    temp_s1 = arg1[1] - arg0[1];
-    temp_s2 = arg1[2] - arg0[2];
-    temp_f2 = (f32)(1.0 / (f64)(f32)gte_sqrt_u32((temp_s0 * temp_s0) + (temp_s1 * temp_s1) + (temp_s2 * temp_s2)));
-    g_snd_listener_heading.x = temp_f2 * (f32)temp_s0;
-    g_snd_listener_heading.y = temp_f2 * (f32)temp_s1;
-    g_snd_listener_heading.z = temp_f2 * (f32)temp_s2;
+    g_snd_listener_pos.x = (f32) pos_vec[0];
+    g_snd_listener_pos.y = (f32) pos_vec[1];
+    g_snd_listener_pos.z = (f32) pos_vec[2];
+    g_snd_listener_dir.x = (f32) dir_vec[0];
+    g_snd_listener_dir.y = (f32) dir_vec[1];
+    g_snd_listener_dir.z = (f32) dir_vec[2];
+    dx = dir_vec[0] - pos_vec[0];
+    dy = dir_vec[1] - pos_vec[1];
+    dz = dir_vec[2] - pos_vec[2];
+    inv_len = (f32)(1.0 / (f64)(f32)gte_sqrt_u32((dx * dx) + (dy * dy) + (dz * dz)));
+    g_snd_listener_heading.x = inv_len * (f32)dx;
+    g_snd_listener_heading.y = inv_len * (f32)dy;
+    g_snd_listener_heading.z = inv_len * (f32)dz;
     return sndUpdateListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, 0x7F);
 }

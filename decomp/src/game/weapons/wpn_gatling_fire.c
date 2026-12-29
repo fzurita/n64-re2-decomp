@@ -93,79 +93,79 @@ enum GatlingFireStep {
     GATLING_FIRE_DONE           = 5
 };
 
-void wpn_action_fire_gatling(PlayerGatlingWork *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_data, s32 input_bits) {
     u8 mode = 2;
     s32 stick_x;
 
-    switch (arg0->state.b.b7) {
+    switch (player->state.b.b7) {
     case GATLING_FIRE_START:
-        arg0->anim_seq.w = 0x0A000700;
-        arg0->action_flags |= 0x4000;
-        k_wpn_fire_fx_handler_table[(arg0->equipped_weapon & 0xFFF) - 1](arg0);
-        wpn_reset_hit_seq(arg0, &k_wpn_hit_cone_params[arg0->equipped_weapon & 0xFFF][k_wpn_aim_pitch_to_cone_idx[mode]]);
-        arg0->state.b.b7 = 1;
-        sndmgr_queue_sfx_3d(0x010B0001, &arg0->pos_x);
-        pad_rumble_add_ramp(0xF, 0, k_wpn_fire_rumble_params[(arg0->equipped_weapon & 0xFFF) - 2].strength, 0);
+        player->anim_seq.w = 0x0A000700;
+        player->action_flags |= 0x4000;
+        k_wpn_fire_fx_handler_table[(player->equipped_weapon & 0xFFF) - 1](player);
+        wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->equipped_weapon & 0xFFF][k_wpn_aim_pitch_to_cone_idx[mode]]);
+        player->state.b.b7 = 1;
+        sndmgr_queue_sfx_3d(0x010B0001, &player->pos_x);
+        pad_rumble_add_ramp(0xF, 0, k_wpn_fire_rumble_params[(player->equipped_weapon & 0xFFF) - 2].strength, 0);
     case GATLING_FIRE_SPINUP:
-        wpn_trigger_gatling_spin(arg0);
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-            arg0->anim_seq.w = 0x0B000700;
-            arg0->state.b.b7 = 2;
+        wpn_trigger_gatling_spin(player);
+        if (skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200) != 0) {
+            player->anim_seq.w = 0x0B000700;
+            player->state.b.b7 = 2;
         }
         break;
     case GATLING_FIRE_LOOP:
-        wpn_trigger_gatling_spin(arg0);
+        wpn_trigger_gatling_spin(player);
         g_game_state.weapon_fire_flags |= 1;
         {
-            s32 w = arg0->equipped_weapon & 0xFFF;
-            wpn_check_hit_enemies(arg0, ((w - 1) << 16) | (mode & 0xFF), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & 0xFF]]);
+            s32 w = player->equipped_weapon & 0xFFF;
+            wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & 0xFF), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & 0xFF]]);
         }
-        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        k_wpn_fire_end_handler_table[(arg0->equipped_weapon & 0xFFF) - 1](arg0);
-        if (!(arg3 & 0x100)) {
-            arg0->state.h = 0x300;
-            sndmgr_queue_sfx_3d(0x010C0001, &arg0->pos_x);
+        skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200);
+        k_wpn_fire_end_handler_table[(player->equipped_weapon & 0xFFF) - 1](player);
+        if (!(input_bits & 0x100)) {
+            player->state.h = 0x300;
+            sndmgr_queue_sfx_3d(0x010C0001, &player->pos_x);
             return;
         }
-        if (!(arg3 & 0x40)) {
-            arg0->state.b.b7 = 3;
+        if (!(input_bits & 0x40)) {
+            player->state.b.b7 = 3;
             return;
         }
-        if (arg0->water_surface_y != 0 && arg0->water_surface_y < arg0->pos_y && !(arg0->anim_seq.b.b1 & 3)) {
-            wpn_spawn_water_splash_ring(arg0);
+        if (player->water_surface_y != 0 && player->water_surface_y < player->pos_y && !(player->anim_seq.b.b1 & 3)) {
+            wpn_spawn_water_splash_ring(player);
         }
         break;
     case GATLING_FIRE_WIND_DOWN_INIT:
-        arg0->anim_seq.w = 0x0D000700;
-        arg0->state.b.b7 = 4;
-        arg0->fire_timer = 0;
-        sndmgr_queue_sfx_3d(0x010C0001, &arg0->pos_x);
+        player->anim_seq.w = 0x0D000700;
+        player->state.b.b7 = 4;
+        player->fire_timer = 0;
+        sndmgr_queue_sfx_3d(0x010C0001, &player->pos_x);
     case GATLING_FIRE_WIND_DOWN:
-        arg0->state.b.b7 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        if (arg3 & 0x40) {
-            if (statmenu_has_weapon_ammo(arg0->equipped_weapon & 0xFFF) != 0) {
-                arg0->state.h = 0x201;
+        player->state.b.b7 += skelanim_step_euler_keyframe(player, anim_hdr, anim_data, 0x200);
+        if (input_bits & 0x40) {
+            if (statmenu_has_weapon_ammo(player->equipped_weapon & 0xFFF) != 0) {
+                player->state.h = 0x201;
                 return;
             }
             if (g_game_state.pad_trig & 0x40) {
                 if (statmenu_can_reload_equipped() != 0) {
-                    arg0->state.h = 0x400;
+                    player->state.h = 0x400;
                 } else {
-                    sndmgr_queue_sfx_3d(0x01010001, &arg0->pos_x);
+                    sndmgr_queue_sfx_3d(0x01010001, &player->pos_x);
                 }
             }
         }
         break;
     case GATLING_FIRE_DONE:
-        arg0->state.h = 0x100;
+        player->state.h = 0x100;
         break;
     }
 
     stick_x = g_game_state.stick_x;
-    if ((arg3 & 8) || stick_x < k_analog_stick_deadzone_neg_x) {
-        arg0->yaw -= 8;
+    if ((input_bits & 8) || stick_x < k_analog_stick_deadzone_neg_x) {
+        player->yaw -= 8;
     }
-    if ((arg3 & 2) || k_analog_stick_deadzone_pos_x < stick_x) {
-        arg0->yaw += 8;
+    if ((input_bits & 2) || k_analog_stick_deadzone_pos_x < stick_x) {
+        player->yaw += 8;
     }
 }

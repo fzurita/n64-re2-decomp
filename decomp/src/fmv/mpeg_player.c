@@ -71,7 +71,7 @@ extern void mpeg_clip_open(s32);
 extern void mpeg_audio_stop_all(void);
 extern void mpeg_decode_clip_loop(s32, s32, s32);
 
-void mpeg_setup_vi_mode(s32 arg0, s32 arg1) {
+void mpeg_setup_vi_mode(s32 width, s32 height) {
     Copy80 mode;
     Copy80 *src;
 

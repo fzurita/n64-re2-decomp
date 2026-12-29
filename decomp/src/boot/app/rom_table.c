@@ -13,6 +13,6 @@ typedef double f64;
 #endif
 
 extern s32 k_rom_overlay_table;
-void *rom_get_segment_entry(s32 arg0) {
-    return (s32 *)((unsigned char *)&k_rom_overlay_table + (arg0 * 0x10));
+void *rom_get_segment_entry(s32 segment_idx) {
+    return (s32 *)((unsigned char *)&k_rom_overlay_table + (segment_idx * 0x10));
 }

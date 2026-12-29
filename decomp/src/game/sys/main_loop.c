@@ -343,9 +343,9 @@ extern Gfx *prim_draw_tile(Gfx *, void *);
 extern void task_spawn(s32, void (*)(void));
 void main_boot_sequence_task(void);
 void main_submit_frame_and_swap(void);
-void fade_set_bg_clear_mode(s8 arg0, s16 arg1);
-void fade_set_channel_rect(s32 arg0, s16 arg1, s32 arg2, u16 *arg3);
-u32 fade_is_channel_done(s32 arg0);
+void fade_set_bg_clear_mode(s8 mode, s16 param);
+void fade_set_channel_rect(s32 ch_idx, s16 level, s32 color, u16 *rect);
+u32 fade_is_channel_done(s32 ch_idx);
 void fade_update_and_draw_all(void);
 void main_reset_global_game_state(void);
 
@@ -537,79 +537,79 @@ void main_boot_sequence_task(void) {
     mode_ovl_load_and_chain(1);
 }
 
-void main_run_rsp_stage_locked(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    u8 *temp_s0;
+void main_run_rsp_stage_locked(s32 stage_idx, s32 callback_fn, s32 done_state) {
+    s32 saved_mask;
+    s32 saved_mask2;
+    u8 *state_ptr;
 
-    temp_a0 = os_disable_interrupts();
-    g_main_rsp_stage_cur = (u8) arg0;
-    temp_s0 = &g_n64_sched_task_states[arg0];
-    *temp_s0 = 1;
-    os_enable_interrupts(temp_a0);
-    ((MainRspStageCallbackFn)arg1)();
-    temp_a0_2 = os_disable_interrupts();
-    *temp_s0 = (u8) arg2;
-    os_enable_interrupts(temp_a0_2);
+    saved_mask = os_disable_interrupts();
+    g_main_rsp_stage_cur = (u8) stage_idx;
+    state_ptr = &g_n64_sched_task_states[stage_idx];
+    *state_ptr = 1;
+    os_enable_interrupts(saved_mask);
+    ((MainRspStageCallbackFn)callback_fn)();
+    saved_mask2 = os_disable_interrupts();
+    *state_ptr = (u8) done_state;
+    os_enable_interrupts(saved_mask2);
 }
 
 void main_mark_rsp_stage_idle(void) {
     g_main_rsp_stage_cur = 0xA;
 }
 
-void main_set_rsp_stage_state(s32 arg0, u8 arg1) {
-    s32 temp_a0;
+void main_set_rsp_stage_state(s32 stage_idx, u8 state) {
+    s32 saved_mask;
 
-    temp_a0 = os_disable_interrupts();
-    g_n64_sched_task_states[arg0] = arg1;
-    os_enable_interrupts(temp_a0);
+    saved_mask = os_disable_interrupts();
+    g_n64_sched_task_states[stage_idx] = state;
+    os_enable_interrupts(saved_mask);
 }
 
 void main_present_active_fb(void) {
-    s32 var_a0;
+    s32 fb_addr;
 
     if (g_gfx_cur_fb_idx == 0) {
-        var_a0 = g_gfx_fb_addr_1;
+        fb_addr = g_gfx_fb_addr_1;
     } else {
-        var_a0 = g_gfx_fb_addr_0;
+        fb_addr = g_gfx_fb_addr_0;
     }
-    n64_sched_request_fb_swap(var_a0);
+    n64_sched_request_fb_swap(fb_addr);
 }
 
 void main_present_fb_if_ready(void) {
 
-    s32 var_a0;
+    s32 fb_addr;
 
     if (g_n64_sched_frame_submit_cnt == g_n64_sched_gfx_task1_done_cnt) {
         if (g_gfx_cur_fb_idx == 0) {
-            var_a0 = g_gfx_fb_addr_1;
+            fb_addr = g_gfx_fb_addr_1;
         } else {
-            var_a0 = g_gfx_fb_addr_0;
+            fb_addr = g_gfx_fb_addr_0;
         }
-        n64_sched_request_fb_swap(var_a0);
+        n64_sched_request_fb_swap(fb_addr);
     }
 }
 
-void main_queue_bg_image(s32 arg0) {
-    g_main_queued_bg_id = arg0;
+void main_queue_bg_image(s32 bg_id) {
+    g_main_queued_bg_id = bg_id;
 }
 
-void main_set_screen_scale_factors(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    g_main_screen_scale_x = (f32) ((f64) (f32) ((arg0 - arg2) - arg3) / 320.0);
-    g_main_screen_scale_y = (f32) ((f64) (f32) ((arg1 - arg4) - arg5) / 240.0);
+void main_set_screen_scale_factors(s32 width, s32 height, s32 crop_l, s32 crop_r, s32 crop_t, s32 crop_b) {
+    g_main_screen_scale_x = (f32) ((f64) (f32) ((width - crop_l) - crop_r) / 320.0);
+    g_main_screen_scale_y = (f32) ((f64) (f32) ((height - crop_t) - crop_b) / 240.0);
 }
 
-void main_queue_video_mode(s32 arg0) {
+void main_queue_video_mode(s32 mode_idx) {
     u32 area;
 
     area = g_gfx_fb_width * g_gfx_fb_height;
-    while (area < (u32)((g_gfx_video_mode_table[arg0].width - g_gfx_video_mode_table[arg0].crop_r - g_gfx_video_mode_table[arg0].crop_l) *
-                        (g_gfx_video_mode_table[arg0].height - g_gfx_video_mode_table[arg0].crop_b - g_gfx_video_mode_table[arg0].crop_t))) {
-        arg0--;
+    while (area < (u32)((g_gfx_video_mode_table[mode_idx].width - g_gfx_video_mode_table[mode_idx].crop_r - g_gfx_video_mode_table[mode_idx].crop_l) *
+                        (g_gfx_video_mode_table[mode_idx].height - g_gfx_video_mode_table[mode_idx].crop_b - g_gfx_video_mode_table[mode_idx].crop_t))) {
+        mode_idx--;
     }
-    g_main_queued_video_mode = arg0;
-    main_set_screen_scale_factors(g_gfx_video_mode_table[arg0].width, g_gfx_video_mode_table[arg0].height, g_gfx_video_mode_table[arg0].crop_l,
-                  g_gfx_video_mode_table[arg0].crop_r, g_gfx_video_mode_table[arg0].crop_t, g_gfx_video_mode_table[arg0].crop_b);
+    g_main_queued_video_mode = mode_idx;
+    main_set_screen_scale_factors(g_gfx_video_mode_table[mode_idx].width, g_gfx_video_mode_table[mode_idx].height, g_gfx_video_mode_table[mode_idx].crop_l,
+                  g_gfx_video_mode_table[mode_idx].crop_r, g_gfx_video_mode_table[mode_idx].crop_t, g_gfx_video_mode_table[mode_idx].crop_b);
 }
 
 void main_request_bg_zbuf_clear(void) {
@@ -760,24 +760,24 @@ void main_process_bg_and_mode_queue(void) {
 
 void main_kick_primary_rsp_task(void) {
 
-    s32 temp_s3;
+    s32 saved_mask;
 
     main_process_bg_and_mode_queue();
     gfx_build_main_3d_task();
-    temp_s3 = os_disable_interrupts();
+    saved_mask = os_disable_interrupts();
     g_n64_sched_task_states[0] = 4;
     n64_sched_prof_mark(0, 0, 2);
     g_main_rsp_stage_cur = 1;
     n64_sched_prof_mark(1, 0, 1);
     g_n64_sched_task_states[g_main_rsp_stage_cur] = 1;
-    os_enable_interrupts(temp_s3);
+    os_enable_interrupts(saved_mask);
     n64_sched_dispatch_rsp_task();
 }
 
-void main_set_room_camera_cut(s32 arg0) {
+void main_set_room_camera_cut(s32 cut_idx) {
     ((MainCamCutGameState *)g_game_state)->prev_cut = ((MainCamCutGameState *)g_game_state)->cut;
-    if (((MainCamCutGameState *)g_game_state)->cut != arg0) {
-        ((MainCamCutGameState *)g_game_state)->cut = arg0;
+    if (((MainCamCutGameState *)g_game_state)->cut != cut_idx) {
+        ((MainCamCutGameState *)g_game_state)->cut = cut_idx;
         g_cam_cut_pending_flag = 1;
         ((MainCamCutGameState *)g_game_state)->status_flags |= 0x100000;
     }
@@ -866,32 +866,32 @@ typedef struct {
     s16 bg_clear_param;
 } ScreenFadeBgCtrl;
 
-void fade_set_bg_clear_mode(s8 arg0, s16 arg1) {
+void fade_set_bg_clear_mode(s8 mode, s16 param) {
     ScreenFadeBgCtrl *ctrl = (ScreenFadeBgCtrl *)g_screen_fade_ctrl;
-    ctrl->bg_clear_param = arg1;
-    ctrl->bg_clear_mode = arg0;
+    ctrl->bg_clear_param = param;
+    ctrl->bg_clear_mode = mode;
 }
 
-void fade_start_channel(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fade_start_channel(s32 ch_and_mode, s32 step_speed, s32 color_mask, s32 priority) {
     FadeChannelWork *slot;
     u16 speed;
 
-    speed = arg1; if (((FadeStartGameState *)g_game_state)->sys_flags & 0x02000000) speed = arg1 * 2;
-    slot = &((FadeChannelWork *)g_fade_channels)[arg0 & 0xFF];
-    slot->blend_mode = (u32)arg0 >> 8;
+    speed = step_speed; if (((FadeStartGameState *)g_game_state)->sys_flags & 0x02000000) speed = step_speed * 2;
+    slot = &((FadeChannelWork *)g_fade_channels)[ch_and_mode & 0xFF];
+    slot->blend_mode = (u32)ch_and_mode >> 8;
     slot->step = speed;
-    slot->priority = arg3;
-    if (arg2 & 4) {
+    slot->priority = priority;
+    if (color_mask & 4) {
         slot->mask_r = 0xFF;
     } else {
         slot->mask_r = 0;
     }
-    if (arg2 & 2) {
+    if (color_mask & 2) {
         slot->mask_g = 0xFF;
     } else {
         slot->mask_g = 0;
     }
-    if (arg2 & 1) {
+    if (color_mask & 1) {
         slot->mask_b = 0xFF;
     } else {
         slot->mask_b = 0;
@@ -903,32 +903,32 @@ void fade_start_channel(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fade_set_channel_rect(s32 arg0, s16 arg1, s32 arg2, u16 *arg3) {
+void fade_set_channel_rect(s32 ch_idx, s16 level, s32 color, u16 *rect) {
     FadeRectSlot *p;
     s32 val;
     u32 idx;
-    p = &((FadeRectSlot *)g_fade_channels)[arg0];
-    val = ((unsigned int)(arg2 | (p->tiles[0].c.b.prim_code << 24)) | (((unsigned int)(arg2 | (p->tiles[0].c.b.prim_code << 24)) << 1) & 1U));
-    p->level = arg1;
+    p = &((FadeRectSlot *)g_fade_channels)[ch_idx];
+    val = ((unsigned int)(color | (p->tiles[0].c.b.prim_code << 24)) | (((unsigned int)(color | (p->tiles[0].c.b.prim_code << 24)) << 1) & 1U));
+    p->level = level;
     idx = ((FadeRectGameState *)g_game_state)->fb_toggle;
     do { idx[p->tiles].c.color_code = val; } while (0);
-    if (arg3 != NULL) {
-        p->tiles[0].rect.h[0] = arg3[0];
-        p->tiles[0].rect.h[1] = arg3[1];
-        p->tiles[0].rect.h[2] = arg3[2];
-        p->tiles[0].rect.h[3] = arg3[3];
+    if (rect != NULL) {
+        p->tiles[0].rect.h[0] = rect[0];
+        p->tiles[0].rect.h[1] = rect[1];
+        p->tiles[0].rect.h[2] = rect[2];
+        p->tiles[0].rect.h[3] = rect[3];
         return;
     }
     p->tiles[0].rect.w[0] = 0;
     p->tiles[0].rect.w[1] = 0x014000F0;
 }
 
-void fade_stop_channel(s32 arg0) {
-    ((FadeStopChannelElem *)g_screen_fade_ctrl)[arg0].level = -1;
+void fade_stop_channel(s32 ch_idx) {
+    ((FadeStopChannelElem *)g_screen_fade_ctrl)[ch_idx].level = -1;
 }
 
-u32 fade_is_channel_done(s32 arg0) {
-    return (u32) ((FadeQueryChannelElem *)g_screen_fade_ctrl)[arg0].level >> 0x1F;
+u32 fade_is_channel_done(s32 ch_idx) {
+    return (u32) ((FadeQueryChannelElem *)g_screen_fade_ctrl)[ch_idx].level >> 0x1F;
 }
 
 void fade_update_and_draw_all(void) {
@@ -1001,13 +1001,13 @@ void main_frame_hook_noop(void) {
 
 }
 
-void main_rotate_sprite_quad_2d(s16 *arg0, Pt16 *arg1, f32 arg2) {
+void main_rotate_sprite_quad_2d(s16 *dst_quad, Pt16 *src_pts, f32 angle) {
     f32 pt[2];
     s32 i;
     s16 *out;
 
     re2_memset(pt, 0, sizeof(pt));
-    out = arg0 + 2;
+    out = dst_quad + 2;
     i = 0;
     while (1) {
         u16 sx;
@@ -1018,18 +1018,18 @@ void main_rotate_sprite_quad_2d(s16 *arg0, Pt16 *arg1, f32 arg2) {
         if (i >= 4) {
             break;
         }
-        sx = arg1->x;
-        sy = arg1->y;
+        sx = src_pts->x;
+        sy = src_pts->y;
         pt[0] = (f32)(sx - 160);
         pt[1] = (f32)(sy - 120);
-        c = __cosf(arg2);
+        c = __cosf(angle);
         y = pt[0];
         y *= c;
-        x = y - pt[1] * __sinf(arg2);
-        c = __sinf(arg2);
+        x = y - pt[1] * __sinf(angle);
+        c = __sinf(angle);
         y = pt[0];
         y *= c;
-        y = y + pt[1] * __cosf(arg2);
+        y = y + pt[1] * __cosf(angle);
         if (x > 0.0f) {
             x += 0.5f;
         }
@@ -1039,7 +1039,7 @@ void main_rotate_sprite_quad_2d(s16 *arg0, Pt16 *arg1, f32 arg2) {
         out[0] = (s32)x + 160;
         out[1] = (s32)y + 120;
         out += 4;
-        arg1++;
+        src_pts++;
         i++;
     }
 }

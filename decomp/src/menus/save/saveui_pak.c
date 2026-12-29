@@ -91,20 +91,20 @@ s32 saveui_wait_pak_result(void) {
     return ret;
 }
 
-s32 saveui_format_pak_stub(char *arg0) {
+s32 saveui_format_pak_stub(char *device_name) {
 
 }
 
-s32 saveui_req_probe_device(s32 arg0) {
-    s32 temp_a0;
+s32 saveui_req_probe_device(s32 device_slot) {
+    s32 channel;
 
     g_saveui_sipak_req.cmd = 5;
-    temp_a0 = arg0 >> 4;
+    channel = device_slot >> 4;
     g_saveui_sipak_req.param = &g_saveui_probe_req_param;
-    g_saveui_probe_req_param.channel = temp_a0;
+    g_saveui_probe_req_param.channel = channel;
     g_saveui_probe_req_param.result_ptr = &g_saveui_pak_io_result;
     g_saveui_probe_req_param.reply_mq = &g_saveui_reply_mesg_queue;
-    if (temp_a0 == 0) {
+    if (channel == 0) {
         g_saveui_pak_io_result = 0;
         osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
     } else if (g_saveui_cpak_enable_flag != 0) {
@@ -117,16 +117,16 @@ s32 saveui_req_probe_device(s32 arg0) {
     return 1;
 }
 
-s32 saveui_req_read_dir(s32 arg0) {
+s32 saveui_req_read_dir(s32 device_slot) {
     s32 res;
     s32 i;
 
     g_saveui_sipak_req.cmd = 6;
     g_saveui_sipak_req.param = &g_saveui_pfs_dir_state;
-    g_saveui_pfs_dir_state.channel = arg0 >> 4;
+    g_saveui_pfs_dir_state.channel = device_slot >> 4;
     g_saveui_pfs_dir_state.result_ptr = &g_saveui_pak_io_result;
     g_saveui_pfs_dir_state.reply_mq = &g_saveui_reply_mesg_queue;
-    if ((arg0 >> 4) == 0) {
+    if ((device_slot >> 4) == 0) {
         if (g_save_sram_mode_flag != 0) {
             res = sram_read_or_format(g_saveui_sram_slots);
         } else {

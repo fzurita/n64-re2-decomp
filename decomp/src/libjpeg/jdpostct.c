@@ -60,38 +60,38 @@ post_process_1pass (j_decompress_ptr cinfo,
 		    JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 		    JDIMENSION out_rows_avail);
 extern s32 jcomapi_destroy();
-void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
+void jdpostct_process_1pass(JpegDecompPostView *cinfo, s32 input_buf, s32 in_row_group_ctr, s32 in_row_groups_avail, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail);
 
-void jdpostct_start_pass(j_decompress_ptr arg0, s32 arg1) {
+void jdpostct_start_pass(j_decompress_ptr cinfo, s32 pass_mode) {
     my_post_ptr post;
 
-    post = (my_post_ptr)arg0->post;
-    if (arg1 == 0) {
-        if (arg0->quantize_colors != 0) {
+    post = (my_post_ptr)cinfo->post;
+    if (pass_mode == 0) {
+        if (cinfo->quantize_colors != 0) {
             post->pub.post_process_data = (void *)jdpostct_process_1pass;
         } else {
-            post->pub.post_process_data = arg0->upsample->upsample;
+            post->pub.post_process_data = cinfo->upsample->upsample;
         }
     } else {
-        arg0->err->msg_code = 4;
-        ((void (*)(void))arg0->err->error_exit)();
+        cinfo->err->msg_code = 4;
+        ((void (*)(void))cinfo->err->error_exit)();
     }
     post->next_row = 0;
     post->starting_row = 0;
 }
 
-void jdpostct_process_1pass(JpegDecompPostView *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
-    JpegPostCtrlView *s = arg0->post;
+void jdpostct_process_1pass(JpegDecompPostView *cinfo, s32 input_buf, s32 in_row_group_ctr, s32 in_row_groups_avail, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail) {
+    JpegPostCtrlView *s = cinfo->post;
     u32 cnt;
     u32 done;
-    cnt = arg6 - *arg5;
+    cnt = out_rows_avail - *out_row_ctr;
     if (cnt > s->strip_height) {
         cnt = s->strip_height;
     }
     done = 0;
-    arg0->upsample->upsample(arg0, arg1, arg2, arg3, s->strip_buffer, &done, cnt);
-    arg0->cquantize->color_quantize(arg0, s->strip_buffer, arg4 + *arg5 * 4, done);
-    *arg5 += done;
+    cinfo->upsample->upsample(cinfo, input_buf, in_row_group_ctr, in_row_groups_avail, s->strip_buffer, &done, cnt);
+    cinfo->cquantize->color_quantize(cinfo, s->strip_buffer, output_buf + *out_row_ctr * 4, done);
+    *out_row_ctr += done;
 }
 
 #define JPEG_INTERNALS
@@ -178,8 +178,8 @@ void jdsample_fullsize_upsample(void) {
 
 }
 
-void jdsample_noop_upsample(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
-    *arg3 = 0;
+void jdsample_noop_upsample(s32 cinfo, s32 compptr, s32 input_data, s32 *output_data_ptr) {
+    *output_data_ptr = 0;
 }
 
 void jdsample_int_upsample(void) {
@@ -206,15 +206,15 @@ void jdsample_init_upsampler(void) {
 
 }
 
-void jerror_error_exit(j_common_ptr arg0) {
-    ((void (*)(void))arg0->err->output_message)();
-    jcomapi_destroy(arg0);
+void jerror_error_exit(j_common_ptr cinfo) {
+    ((void (*)(void))cinfo->err->output_message)();
+    jcomapi_destroy(cinfo);
 }
 
-void jerror_output_message(j_common_ptr arg0) {
+void jerror_output_message(j_common_ptr cinfo) {
     char buf[200];
 
-    arg0->err->format_message(arg0, buf);
+    cinfo->err->format_message(cinfo, buf);
 }
 
 void jerror_emit_message(void) {
@@ -225,26 +225,26 @@ void jerror_format_message(void) {
 
 }
 
-void jerror_reset_error_mgr(j_common_ptr arg0) {
-    arg0->err->num_warnings = 0;
-    arg0->err->msg_code = 0;
+void jerror_reset_error_mgr(j_common_ptr cinfo) {
+    cinfo->err->num_warnings = 0;
+    cinfo->err->msg_code = 0;
 }
 
-struct jpeg_error_mgr *jerror_std_error(struct jpeg_error_mgr *arg0) {
-    arg0->error_exit = (void *)jerror_error_exit;
-    arg0->emit_message = (void *)jerror_emit_message;
-    arg0->output_message = (void *)jerror_output_message;
-    arg0->format_message = (void *)jerror_format_message;
-    arg0->reset_error_mgr = (void *)jerror_reset_error_mgr;
-    arg0->jpeg_message_table = (const char * const *)&k_jpeg_std_message_table;
-    arg0->trace_level = 0;
-    arg0->num_warnings = 0;
-    arg0->msg_code = 0;
-    arg0->last_jpeg_message = 0x6D;
-    arg0->addon_message_table = NULL;
-    arg0->first_addon_message = 0;
-    arg0->last_addon_message = 0;
-    return arg0;
+struct jpeg_error_mgr *jerror_std_error(struct jpeg_error_mgr *err) {
+    err->error_exit = (void *)jerror_error_exit;
+    err->emit_message = (void *)jerror_emit_message;
+    err->output_message = (void *)jerror_output_message;
+    err->format_message = (void *)jerror_format_message;
+    err->reset_error_mgr = (void *)jerror_reset_error_mgr;
+    err->jpeg_message_table = (const char * const *)&k_jpeg_std_message_table;
+    err->trace_level = 0;
+    err->num_warnings = 0;
+    err->msg_code = 0;
+    err->last_jpeg_message = 0x6D;
+    err->addon_message_table = NULL;
+    err->first_addon_message = 0;
+    err->last_addon_message = 0;
+    return err;
 }
 
 #define DEQUANTIZE(coef,quantval)  (((FAST_FLOAT) (coef)) * (quantval))

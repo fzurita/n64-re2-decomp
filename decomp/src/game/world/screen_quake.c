@@ -21,7 +21,7 @@ extern u8 k_quake_offset_large[];
 extern ScreenQuakeState g_quake_state;
 
 extern void n64_sched_vi_configure_mode(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void screen_quake_apply_vi_offset(s32 arg0);
+void screen_quake_apply_vi_offset(s32 intensity);
 
 void screen_quake_update(void) {
     if (g_game_state.status_flags & 8) {
@@ -31,7 +31,7 @@ void screen_quake_update(void) {
     }
 }
 
-void screen_quake_apply_vi_offset(s32 arg0) {
+void screen_quake_apply_vi_offset(s32 intensity) {
     u8 idx;
     s32 off;
     s32 dx;
@@ -42,7 +42,7 @@ void screen_quake_apply_vi_offset(s32 arg0) {
     idx = (g_quake_state.step_idx + 1) & 0xF;
     g_quake_state.step_idx = idx;
     off = idx * 2;
-    if (arg0 == 1) {
+    if (intensity == 1) {
         dx = k_quake_offset_small[off];
         dy = k_quake_offset_small[off + 1];
     } else {

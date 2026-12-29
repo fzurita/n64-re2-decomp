@@ -132,8 +132,8 @@ extern void pc_term_unpack_sprite_entry(void *, void *);
 extern void sndmgr_queue_sfx_3d(s32, s32);
 extern void task_exit(void);
 extern void task_resume(s32);
-void pc_term_open_session(s32 arg0, s32 arg1);
-void pc_term_close_session(s32 arg0);
+void pc_term_open_session(s32 camera_cut, s32 play_open_anim);
+void pc_term_close_session(s32 play_close_anim);
 
 void pc_rodem_registry_task(void) {
     PcTermWorkRodemView *w;
@@ -283,7 +283,7 @@ void pc_rodem_registry_task(void) {
     pc_term_render_sprites(0x16C);
 }
 
-void pc_term_open_session(s32 arg0, s32 arg1) {
+void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
     PcTermWorkOpenView *p;
     u32 i;
 
@@ -303,9 +303,9 @@ void pc_term_open_session(s32 arg0, s32 arg1) {
     p->input_len = 0;
     p->scroll_offset = 0;
     p->saved_camera_cut = ((GameStateTermOpenView *)g_game_state)->cur_camera_cut_lo;
-    main_set_room_camera_cut(arg0);
+    main_set_room_camera_cut(camera_cut);
     task_sleep(1);
-    if (arg1 != 0) {
+    if (play_open_anim != 0) {
         sndmgr_queue_sfx_3d(0x02060000, 0);
         ((GameStateTermOpenView *)g_game_state)->border_anim_dir = 0;
         while (pc_term_step_border_anim(0xC, 0xA, 0xFC, 0x8B) != 0) {
@@ -315,10 +315,10 @@ void pc_term_open_session(s32 arg0, s32 arg1) {
     }
 }
 
-void pc_term_close_session(s32 arg0) {
+void pc_term_close_session(s32 play_close_anim) {
     PcTermWorkCloseView *p = (PcTermWorkCloseView *)g_pc_term_work_ptr;
 
-    if (arg0 != 0) {
+    if (play_close_anim != 0) {
         sndmgr_queue_sfx_3d(0x02070000, 0);
         ((GameStateTermCloseView *)g_game_state)->border_anim_dir = 1;
         while (pc_term_step_border_anim(0xC, 0xA, 0xFC, 0x8B) != 0) {

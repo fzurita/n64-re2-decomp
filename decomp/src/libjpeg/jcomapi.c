@@ -10,15 +10,15 @@ jpeg_destroy (j_common_ptr cinfo);
 
 void jcomapi_abort(j_common_ptr cinfo) {
     s32 pool;
-    s32 var_a1;
+    s32 cur_pool;
     s32 state;
 
     pool = JPOOL_NUMPOOLS - 1;
-    do { var_a1 = JPOOL_NUMPOOLS - 1; } while (0);
+    do { cur_pool = JPOOL_NUMPOOLS - 1; } while (0);
     do {
         pool -= 1;
-        (*cinfo->mem->free_pool)(cinfo, var_a1);
-        var_a1 = pool;
+        (*cinfo->mem->free_pool)(cinfo, cur_pool);
+        cur_pool = pool;
     } while (pool > 0);
     state = 100;
     if (cinfo->is_decompressor != 0) {

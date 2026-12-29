@@ -50,46 +50,46 @@ jpeg_abort_decompress (j_decompress_ptr cinfo);
 LOCAL void
 default_decompress_parms (j_decompress_ptr cinfo);
 
-void jdapi_create_decompress(JpegDecompressLayout *arg0) {
-    s32 temp_s0;
+void jdapi_create_decompress(JpegDecompressLayout *cinfo) {
+    s32 saved_err;
     s32 i;
 
-    temp_s0 = arg0->err;
-    jmemnobs_memset(arg0, 0, 0x190);
-    arg0->is_decompressor = 1;
-    arg0->err = temp_s0;
-    jmemmgr_init_memory_mgr(arg0);
-    arg0->progress = 0;
-    arg0->src = 0;
+    saved_err = cinfo->err;
+    jmemnobs_memset(cinfo, 0, 0x190);
+    cinfo->is_decompressor = 1;
+    cinfo->err = saved_err;
+    jmemmgr_init_memory_mgr(cinfo);
+    cinfo->progress = 0;
+    cinfo->src = 0;
     for (i = 3; i >= 0; i--) {
-        arg0->quant_tbl_ptrs[i] = 0;
+        cinfo->quant_tbl_ptrs[i] = 0;
     }
     for (i = 0; i < 4; i++) {
-        arg0->dc_huff_tbl_ptrs[i] = 0;
-        arg0->ac_huff_tbl_ptrs[i] = 0;
+        cinfo->dc_huff_tbl_ptrs[i] = 0;
+        cinfo->ac_huff_tbl_ptrs[i] = 0;
     }
-    arg0->sample_range_limit = 0;
-    arg0->marker = 0;
-    jinit_marker_reader(arg0);
-    arg0->global_state = 0xC8;
+    cinfo->sample_range_limit = 0;
+    cinfo->marker = 0;
+    jinit_marker_reader(cinfo);
+    cinfo->global_state = 0xC8;
 }
 
 void jdapi_destroy_decompress(void) {
     jcomapi_destroy();
 }
 
-void jdapi_set_marker_processor(JpegMarkerCtx *arg0, s32 arg1, s32 arg2) {
-    if (arg1 == 0xFE) {
-        arg0->marker->process_COM = arg2;
+void jdapi_set_marker_processor(JpegMarkerCtx *cinfo, s32 marker_code, s32 routine) {
+    if (marker_code == 0xFE) {
+        cinfo->marker->process_COM = routine;
         return;
     }
-    if ((u32)(arg1 - 0xE0) < 0x10U) {
-        arg0->marker->process_APPn[arg1 - 0xE0] = arg2;
+    if ((u32)(marker_code - 0xE0) < 0x10U) {
+        cinfo->marker->process_APPn[marker_code - 0xE0] = routine;
         return;
     }
-    arg0->err->msg_code = 0x3C;
-    arg0->err->msg_parm_i0 = arg1;
-    arg0->err->error_exit();
+    cinfo->err->msg_code = 0x3C;
+    cinfo->err->msg_parm_i0 = marker_code;
+    cinfo->err->error_exit();
 }
 
 typedef enum JpegComponentCount {

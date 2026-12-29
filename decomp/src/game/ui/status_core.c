@@ -476,7 +476,7 @@ extern StatInvSlot g_player_inventory_slots[];
 extern u8 g_stat_item_attr_tbl[];
 extern void *g_stat_saved_room_light_ptr;
 extern u8 g_stat_work[];
-void statcore_item_use_exit_noop(void *arg0);
+void statcore_item_use_exit_noop(void *actor);
 void statcore_compact_inventory(void);
 
 void statcore_load_ui_textures(void) {
@@ -859,20 +859,20 @@ void statcore_wait_fade_out(void) {
     }
 }
 
-void statcore_swap_partner_inventory(s32 arg0) {
+void statcore_swap_partner_inventory(s32 partner_id) {
 
     StatPartnerGameState *g = (StatPartnerGameState *)g_game_state;
     StatPartnerWork *m = (StatPartnerWork *)g_stat_work;
     u32 i = 0;
 
-    if ((u32)(arg0 - 14) < 2U) {
+    if ((u32)(partner_id - 14) < 2U) {
         u32 base;
         u32 cur;
         cur = m->equip_slot_idx;
         g->saved_equip_slot = cur;
         g->saved_max_slots = g->max_inv_slots;
         bitflag_set(&g_common_flags, 0x7F, cur);
-        if (arg0 == 14) {
+        if (partner_id == 14) {
             base = 0;
             m->equip_item_id = 3;
             m->equip_slot_idx = 0;
@@ -904,7 +904,7 @@ void statcore_swap_partner_inventory(s32 arg0) {
             } else {
                 m->equip_item_id = 0;
             }
-            if (arg0 & 1) {
+            if (partner_id & 1) {
                 g->inv_slots[10].a = 0x30;
                 g->inv_slots[10].b = 1;
                 g->inv_slots[10].c = 0;
@@ -918,15 +918,15 @@ void statcore_swap_partner_inventory(s32 arg0) {
     }
 }
 
-void statcore_item_use_exit_noop(void *arg0) {
+void statcore_item_use_exit_noop(void *actor) {
 
 }
 
-s32 statcore_add_collected_file(s32 arg0) {
+s32 statcore_add_collected_file(s32 file_id) {
 
     u32 i = 0;
 
-    if ((u32)(arg0 - 25) < 16U) {
+    if ((u32)(file_id - 25) < 16U) {
         u8 idx;
         u8 mod;
         if (((StatFileLogGameState *)g_game_state)->ex_file_count == 0xFF) {
@@ -941,17 +941,17 @@ s32 statcore_add_collected_file(s32 arg0) {
         idx = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) / 2;
         mod = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) % 2;
         if (mod == 0) {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0x0F) | ((arg0 - 25) << 4);
+            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0x0F) | ((file_id - 25) << 4);
             return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
         } else {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0xF0) | (arg0 - 25);
+            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & 0xF0) | (file_id - 25);
             return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
         }
     }
 
     for (; i < 24U; i++) {
         if (((StatFileLogGameState *)g_game_state)->file_log[i] == 0xFF) {
-            ((StatFileLogGameState *)g_game_state)->file_log[i] = arg0;
+            ((StatFileLogGameState *)g_game_state)->file_log[i] = file_id;
             return i;
         }
     }
@@ -960,68 +960,68 @@ s32 statcore_add_collected_file(s32 arg0) {
 void statcore_mark_room_visited(void) {
 
 
-    s32 var_a2;
+    s32 room_bit_idx;
 
-    var_a2 = 0;
+    room_bit_idx = 0;
     switch (((StatVisitedRoomGameState *)g_game_state)->stage_id) {
     case STAT_STAGE_1:
         break;
     case STAT_STAGE_2:
-        var_a2 = 0x1E;
+        room_bit_idx = 0x1E;
         break;
     case STAT_STAGE_3:
-        var_a2 = 0x3A;
+        room_bit_idx = 0x3A;
         break;
     case STAT_STAGE_4:
-        var_a2 = 0x48;
+        room_bit_idx = 0x48;
         break;
     case STAT_STAGE_5:
-        var_a2 = 0x59;
+        room_bit_idx = 0x59;
         break;
     case STAT_STAGE_6:
-        var_a2 = 0x63;
+        room_bit_idx = 0x63;
         break;
     case STAT_STAGE_7:
-        var_a2 = 0x7B;
+        room_bit_idx = 0x7B;
         break;
     }
-    var_a2 += ((StatVisitedRoomGameState *)g_game_state)->room_id;
-    bitflag_set(&g_map_visited_room_flags, var_a2);
+    room_bit_idx += ((StatVisitedRoomGameState *)g_game_state)->room_id;
+    bitflag_set(&g_map_visited_room_flags, room_bit_idx);
     bitflag_set(&g_map_visited_area_flags, mapui_room_to_area_index(((StatVisitedRoomGameState *)g_game_state)->stage_id, ((StatVisitedRoomGameState *)g_game_state)->room_id));
 }
 
-void statcore_draw_item_name(s32 arg0, s32 arg1, s32 arg2, u32 arg3) {
+void statcore_draw_item_name(s32 pos_x, s32 pos_y, s32 color_flags, u32 item_id) {
 
 
     s32 v = 0;
 
-    if (arg3 < 100U) {
-        v = ((StatItemNameAttr *)g_stat_item_attr_tbl)[arg3].examine_flag_idx & 0xF;
+    if (item_id < 100U) {
+        v = ((StatItemNameAttr *)g_stat_item_attr_tbl)[item_id].examine_flag_idx & 0xF;
     }
-    arg2 |= 0x4000;
+    color_flags |= 0x4000;
     if (v != 0 && bitflag_test(&g_item_examined_flags, v) != 0) {
-        font_draw_item_name(arg0, arg1, arg2, v + 0x91);
+        font_draw_item_name(pos_x, pos_y, color_flags, v + 0x91);
     } else {
-        font_draw_item_name(arg0, arg1, arg2, arg3);
+        font_draw_item_name(pos_x, pos_y, color_flags, item_id);
     }
 }
 
-void statcore_set_inv_slot(s32 arg0, s8 arg1, s8 arg2, s8 arg3) {
+void statcore_set_inv_slot(s32 slot_idx, s8 item_id, s8 quantity, s8 size_flag) {
 
-    ((StatSetSlotGameState *)g_game_state)->arr[arg0].a = arg1;
-    ((StatSetSlotGameState *)g_game_state)->arr[arg0].b = arg2;
-    ((StatSetSlotGameState *)g_game_state)->arr[arg0].c = arg3;
+    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].a = item_id;
+    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].b = quantity;
+    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].c = size_flag;
 }
 
-void statcore_set_inv_slot_qty(s32 arg0, s8 arg1) {
+void statcore_set_inv_slot_qty(s32 slot_idx, s8 quantity) {
 
-    if (((StatSetQtyGameState *)g_game_state)->arr[arg0].size_flag == 1) {
-        ((StatSetQtyGameState *)g_game_state)->arr[arg0 + 1].quantity = arg1;
+    if (((StatSetQtyGameState *)g_game_state)->arr[slot_idx].size_flag == 1) {
+        ((StatSetQtyGameState *)g_game_state)->arr[slot_idx + 1].quantity = quantity;
     }
-    if (((StatSetQtyGameState *)g_game_state)->arr[arg0].size_flag == 2) {
-        ((StatSetQtyGameState *)g_game_state)->arr[arg0 - 1].quantity = arg1;
+    if (((StatSetQtyGameState *)g_game_state)->arr[slot_idx].size_flag == 2) {
+        ((StatSetQtyGameState *)g_game_state)->arr[slot_idx - 1].quantity = quantity;
     }
-    ((StatSetQtyGameState *)g_game_state)->arr[arg0].quantity = arg1;
+    ((StatSetQtyGameState *)g_game_state)->arr[slot_idx].quantity = quantity;
 }
 
 s32 statcore_get_health_grade(void) {
@@ -1043,8 +1043,8 @@ s32 statcore_get_health_grade(void) {
     return 3;
 }
 
-s32 statcore_is_two_slot_item(s32 arg0) {
-    return (u32) (arg0 - 0xE) < 6U;
+s32 statcore_is_two_slot_item(s32 item_id) {
+    return (u32) (item_id - 0xE) < 6U;
 }
 
 u8 statcore_find_combine_recipe(void) {
@@ -1077,7 +1077,7 @@ found:
     return p->result_item_id;
 }
 
-s32 statcore_find_or_count_empty(s32 arg0) {
+s32 statcore_find_or_count_empty(s32 count_all) {
 
     u32 i = 0;
     u32 cnt = 0;
@@ -1085,21 +1085,21 @@ s32 statcore_find_or_count_empty(s32 arg0) {
     do {
         if (((StatEmptySlotGameState *)g_game_state)->arr[i].item_id == 0) {
             cnt++;
-            if (arg0 == 0) {
+            if (count_all == 0) {
                 return i;
             }
         }
         i++;
     } while (i < ((StatEmptySlotSaveHi *)g_game_state_save_hi)->max_inv_slots);
-    return arg0 ? (s32)cnt : -1;
+    return count_all ? (s32)cnt : -1;
 }
 
-u32 statcore_find_item_slot(s32 arg0) {
+u32 statcore_find_item_slot(s32 item_id) {
 
     u32 i = 0;
 
     do {
-        if (((StatFindItemGameState *)g_game_state)->arr[i].item_id == arg0) {
+        if (((StatFindItemGameState *)g_game_state)->arr[i].item_id == item_id) {
             return i;
         }
         i++;
@@ -1142,13 +1142,13 @@ void statcore_compact_inventory(void) {
     }
 }
 
-void statcore_shift_inv_two_slots(s32 arg0) {
+void statcore_shift_inv_two_slots(s32 shift_down) {
 
     StatShiftGameState *g = (StatShiftGameState *)g_game_state;
     StatShiftWork *m = (StatShiftWork *)g_stat_work;
     u32 i;
 
-    if (arg0 == 1) {
+    if (shift_down == 1) {
         i = g->max_inv_slots - 2;
         do {
             i--;

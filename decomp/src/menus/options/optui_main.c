@@ -343,8 +343,8 @@ void optui_dispatch_page(void);
 void optui_draw_keycfg_sprites(void);
 void optui_refresh_page_labels(void);
 void optui_draw_menu_text(void);
-void optui_draw_volume_digits(void *arg0);
-void optui_format_volume_digits(s32 arg0, u32 arg1, s32 arg2);
+void optui_draw_volume_digits(void *cursor_set);
+void optui_format_volume_digits(s32 digit_base_idx, u32 volume, s32 page_idx);
 
 void optui_update_keycfg_arrows(void) {
     g_optui_keycfg_arrows[3].left_v = 0;
@@ -405,29 +405,29 @@ void optui_state_active(void) {
 }
 
 s32 optui_state_fade_in(void) {
-    s32 var_v0;
+    s32 done;
     s32 pad[2];
 
-    var_v0 = fade_is_channel_done(0);
-    if (var_v0 != 0) {
+    done = fade_is_channel_done(0);
+    if (done != 0) {
         fade_start_channel(0x200, 0, 7, 1);
         g_optui_status_flags &= 0xF7;
         g_optui_main_state = 1;
-        var_v0 = n64_sched_set_audio_pause(1);
+        done = n64_sched_set_audio_pause(1);
     }
-    return var_v0;
+    return done;
 }
 
 void optui_state_start_fade_out(void) {
-    s32 sp10[2];
+    s32 fade_rect[2];
 
     n64_sched_set_audio_pause(0);
     if (g_optui_status_flags & 8) {
         fade_start_channel(0x200, 0xC00, 7, 1);
         if (g_optui_next_page != 3 && g_optui_cur_page != 3 && g_optui_next_page != 1 && g_optui_cur_page != 1) {
-            sp10[0] = 0x3000;
-            sp10[1] = 0x40018F00;
-            fade_set_channel_rect(0, 0, 0xFFFF, sp10);
+            fade_rect[0] = 0x3000;
+            fade_rect[1] = 0x40018F00;
+            fade_set_channel_rect(0, 0, 0xFFFF, fade_rect);
         } else {
             fade_set_channel_rect(0, 0, 0xFFFF, NULL);
         }
@@ -444,7 +444,7 @@ void optui_state_start_fade_out(void) {
 }
 
 void optui_state_finish_fade_out(void) {
-    s32 sp10[2];
+    s32 fade_rect[2];
 
     if (fade_is_channel_done(0) != 0) {
         g_optui_label_entries[k_optui_page_item_ranges[g_optui_cur_page].base_idx + g_optui_page_cursors[g_optui_cur_page]].flags = 5;
@@ -468,9 +468,9 @@ void optui_state_finish_fade_out(void) {
                 }
                 fade_set_channel_rect(0, 0x7FFF, 0xFFFF, 0);
             } else {
-                sp10[0] = 0x3000;
-                sp10[1] = 0x40018F00;
-                fade_set_channel_rect(0, 0x7FFF, 0xFFFF, sp10);
+                fade_rect[0] = 0x3000;
+                fade_rect[1] = 0x40018F00;
+                fade_set_channel_rect(0, 0x7FFF, 0xFFFF, fade_rect);
                 g_optui_main_state = 0;
             }
             g_optui_cur_page = g_optui_next_page;
@@ -1157,7 +1157,7 @@ void optui_draw_menu_text(void) {
     } while (item != g_optui_label_entries);
 }
 
-void optui_draw_volume_digits(void *arg0) {
+void optui_draw_volume_digits(void *cursor_set) {
     s32 i = 6;
     Arr6 x = k_optui_vol_digit_x;
     Arr6 y = k_optui_vol_digit_y;
@@ -1211,10 +1211,10 @@ void optui_draw_volume_digits(void *arg0) {
 }
 
 void optui_load_subpage_gfx(void) {
-    u16 sp10[2] = { 0x14CA, 0x14C9 };
+    u16 bg_img_ids[2] = { 0x14CA, 0x14C9 };
     s32 ret;
 
-    ret = rom_archive_load_entry(sp10[g_optui_subpage_bg_idx], g_gfx_bg_color_buf_0, 0x80000000, &g_optui_subpage_load_ctx);
+    ret = rom_archive_load_entry(bg_img_ids[g_optui_subpage_bg_idx], g_gfx_bg_color_buf_0, 0x80000000, &g_optui_subpage_load_ctx);
     gfx_set_active_bg_image(g_gfx_bg_color_buf_0);
     if (g_optui_subpage_bg_idx == 0) {
         ret = prim_load_rom_tex(g_optui_tex_heap_cursor, &g_optui_subpage_tex_info, 0x14CB, 1);
@@ -1225,37 +1225,37 @@ void optui_load_subpage_gfx(void) {
     g_optui_main_state = 0;
 }
 
-void optui_format_volume_digits(s32 arg0, u32 arg1, s32 arg2) {
+void optui_format_volume_digits(s32 digit_base_idx, u32 volume, s32 page_idx) {
     u32 tens;
 
-    if (arg1 != 0) {
-        if (arg1 >= 100) {
-            g_optui_vol_digit_glyphs[arg0] = 23;
-            g_optui_vol_digit_glyphs[arg0 + 1] = 23;
-            g_optui_vol_digit_glyphs[arg0 + 2] = 24;
+    if (volume != 0) {
+        if (volume >= 100) {
+            g_optui_vol_digit_glyphs[digit_base_idx] = 23;
+            g_optui_vol_digit_glyphs[digit_base_idx + 1] = 23;
+            g_optui_vol_digit_glyphs[digit_base_idx + 2] = 24;
         } else {
-            tens = arg1 / 10;
+            tens = volume / 10;
             if (tens != 0) {
-                g_optui_vol_digit_glyphs[arg0 + 1] = tens + 23;
+                g_optui_vol_digit_glyphs[digit_base_idx + 1] = tens + 23;
             } else {
-                g_optui_vol_digit_glyphs[arg0 + 1] = 55;
+                g_optui_vol_digit_glyphs[digit_base_idx + 1] = 55;
             }
-            g_optui_vol_digit_glyphs[arg0] = arg1 % 10 + 23;
-            g_optui_vol_digit_glyphs[arg0 + 2] = 55;
+            g_optui_vol_digit_glyphs[digit_base_idx] = volume % 10 + 23;
+            g_optui_vol_digit_glyphs[digit_base_idx + 2] = 55;
         }
-        if (arg0 != 0) {
-            g_optui_label_entries[k_optui_page_item_ranges[arg2].base_idx + 6].flags = 0;
+        if (digit_base_idx != 0) {
+            g_optui_label_entries[k_optui_page_item_ranges[page_idx].base_idx + 6].flags = 0;
         } else {
-            g_optui_label_entries[k_optui_page_item_ranges[arg2].base_idx + 5].flags = 0;
+            g_optui_label_entries[k_optui_page_item_ranges[page_idx].base_idx + 5].flags = 0;
         }
     } else {
-        g_optui_vol_digit_glyphs[arg0] = 0xFF;
-        g_optui_vol_digit_glyphs[arg0 + 1] = 0xFF;
-        g_optui_vol_digit_glyphs[arg0 + 2] = 0xFF;
-        if (arg0 != 0) {
-            g_optui_label_entries[k_optui_page_item_ranges[arg2].base_idx + 6].flags = 1;
+        g_optui_vol_digit_glyphs[digit_base_idx] = 0xFF;
+        g_optui_vol_digit_glyphs[digit_base_idx + 1] = 0xFF;
+        g_optui_vol_digit_glyphs[digit_base_idx + 2] = 0xFF;
+        if (digit_base_idx != 0) {
+            g_optui_label_entries[k_optui_page_item_ranges[page_idx].base_idx + 6].flags = 1;
         } else {
-            g_optui_label_entries[k_optui_page_item_ranges[arg2].base_idx + 5].flags = 1;
+            g_optui_label_entries[k_optui_page_item_ranges[page_idx].base_idx + 5].flags = 1;
         }
     }
 }

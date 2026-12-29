@@ -69,73 +69,73 @@ extern void (*k_event_ent_main_state_tbl[])();
 extern s32 shadow_alloc_slot();
 extern s32 skelanim_step_euler_keyframe();
 
-void event_ent_main(EventEntActor *arg0) {
+void event_ent_main(EventEntActor *actor) {
     if (!(g_game_state.status_flags & 0x20000000)) {
-        k_event_ent_main_state_tbl[arg0->state.bytes.main](arg0);
-        if (arg0->trigger_flag == 1) {
-            arg0->state.word = 0x03000000;
-            arg0->trigger_flag = 0;
+        k_event_ent_main_state_tbl[actor->state.bytes.main](actor);
+        if (actor->trigger_flag == 1) {
+            actor->state.word = 0x03000000;
+            actor->trigger_flag = 0;
         }
     }
 }
 
-s32 event_ent_init(EventEntActor *arg0) {
+s32 event_ent_init(EventEntActor *actor) {
     s32 flags;
 
-    arg0->state.word = 0x02000000;
-    arg0->anim.word = 0;
-    skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0);
-    arg0->shadow_mode = 0;
-    arg0->col_layer_mask = 0;
-    shadow_alloc_slot(&arg0->shadow, 0, 0, 0, &arg0->pos_x);
-    arg0->shadow->alpha_flag = 0;
-    flags = arg0->flags | 0xA;
-    arg0->flags = flags;
-    arg0->attr_flags |= 0x4000;
+    actor->state.word = 0x02000000;
+    actor->anim.word = 0;
+    skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0);
+    actor->shadow_mode = 0;
+    actor->col_layer_mask = 0;
+    shadow_alloc_slot(&actor->shadow, 0, 0, 0, &actor->pos_x);
+    actor->shadow->alpha_flag = 0;
+    flags = actor->flags | 0xA;
+    actor->flags = flags;
+    actor->attr_flags |= 0x4000;
     return flags;
 }
 
-void event_ent_animate_parts(EventEntActor *arg0) {
+void event_ent_animate_parts(EventEntActor *actor) {
     u8 sub_state;
     EventEntPart *parts;
 
-    sub_state = arg0->state.bytes.sub;
+    sub_state = actor->state.bytes.sub;
     switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        arg0->anim.word = 0;
-        arg0->state.bytes.sub++;
+        actor->anim.word = 0;
+        actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        parts = arg0->parts;
-        if (arg0->anim.bytes.frame < 0xAU) {
+        parts = actor->parts;
+        if (actor->anim.bytes.frame < 0xAU) {
             parts[1].local_pos_y += 0xB;
         }
-        if ((u32)(arg0->anim.bytes.frame - 0xA) < 0xDU) {
+        if ((u32)(actor->anim.bytes.frame - 0xA) < 0xDU) {
             parts[1].local_pos_y += 0xC;
         }
-        if ((u32)(arg0->anim.bytes.frame - 0x17) < 7U) {
+        if ((u32)(actor->anim.bytes.frame - 0x17) < 7U) {
             parts[1].local_pos_y += 0xB;
         }
-        if (arg0->anim.bytes.frame == 0x28) {
+        if (actor->anim.bytes.frame == 0x28) {
             parts[2].local_pos_y -= 0xC;
         }
-        if ((u32)(arg0->anim.bytes.frame - 0x29) < 7U) {
+        if ((u32)(actor->anim.bytes.frame - 0x29) < 7U) {
             parts[2].local_pos_y -= 0xD;
         }
-        if ((u32)(arg0->anim.bytes.frame - 0x2F) < 7U) {
+        if ((u32)(actor->anim.bytes.frame - 0x2F) < 7U) {
             parts[4].local_pos_y += 0xC;
             parts[6].local_pos_y += 0xC;
             parts[8].local_pos_y += 0xC;
             parts[10].local_pos_y += 0xC;
         }
-        if ((u32)(arg0->anim.bytes.frame - 0x36) < 6U) {
+        if ((u32)(actor->anim.bytes.frame - 0x36) < 6U) {
             parts[4].local_pos_y += 0xB;
             parts[6].local_pos_y += 0xB;
             parts[8].local_pos_y += 0xB;
             parts[10].local_pos_y += 0xB;
         }
-        if (skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0) != 0) {
-            arg0->state.word = 0x02000000;
+        if (skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0) != 0) {
+            actor->state.word = 0x02000000;
         }
         return;
     }
@@ -145,26 +145,26 @@ void event_ent_idle_noop(void) {
 
 }
 
-void event_ent_reset_pose(EventEntActor *arg0) {
+void event_ent_reset_pose(EventEntActor *actor) {
     u8 sub_state;
     EventEntPart *parts;
 
-    sub_state = arg0->state.bytes.sub;
+    sub_state = actor->state.bytes.sub;
     switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        parts = arg0->parts;
-        arg0->anim.word = 0x3B0000;
+        parts = actor->parts;
+        actor->anim.word = 0x3B0000;
         parts[1].local_pos_y = 0x5E;
         parts[2].local_pos_y = -0x67;
         parts[4].local_pos_y = 0x70;
         parts[6].local_pos_y = 0x70;
         parts[8].local_pos_y = 0x70;
         parts[10].local_pos_y = 0x70;
-        arg0->state.bytes.sub++;
+        actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        if (skelanim_step_euler_keyframe(arg0, arg0->anim_hdr, arg0->anim_data, 0) != 0) {
-            arg0->state.word = 0x02000000;
+        if (skelanim_step_euler_keyframe(actor, actor->anim_hdr, actor->anim_data, 0) != 0) {
+            actor->state.word = 0x02000000;
         }
         return;
     }

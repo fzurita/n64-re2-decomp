@@ -471,8 +471,8 @@ extern s32 wpn_check_box_hit_enemies(void *, s32, void *, s32);
 
 void esp_cmd_grenade_fly_check(void) {
 
-    s32 sp10[3];
-    EspHitbox8 sp20 = k_esp_grenade_fly_hitbox;
+    s32 query_pos[3];
+    EspHitbox8 hitbox = k_esp_grenade_fly_hitbox;
     s32 h;
     s32 hit;
 
@@ -490,15 +490,15 @@ hit_top:
 do_else:
     {
     ((EspGrenadeFlySlot *)g_esp_cur_slot)->life_cnt--;
-    sp10[0] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_x;
-    sp10[1] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_y;
-    sp10[2] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_z;
+    query_pos[0] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_x;
+    query_pos[1] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_y;
+    query_pos[2] = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_z;
     esp_emit_dynamic_light(0xA0, 0x82, 0x3C);
-    ((EspGrenadeFlySlot *)g_esp_cur_slot)->floor_y = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0) - 10;
-    sp10[1] += 1000;
-    hit = wpn_check_box_hit_enemies(sp10, ((EspGrenadeFlySlot *)g_esp_cur_slot)->rot_y, &sp20, ((EspGrenadeFlySlot *)g_esp_cur_slot)->phase + 0x30009);
-    sp10[1] -= 2000;
-    hit += wpn_check_box_hit_enemies(sp10, ((EspGrenadeFlySlot *)g_esp_cur_slot)->rot_y, &sp20, ((EspGrenadeFlySlot *)g_esp_cur_slot)->phase + 0x30009);
+    ((EspGrenadeFlySlot *)g_esp_cur_slot)->floor_y = sca_query_floor_ceil_y(query_pos, 2, 0x2000, 0) - 10;
+    query_pos[1] += 1000;
+    hit = wpn_check_box_hit_enemies(query_pos, ((EspGrenadeFlySlot *)g_esp_cur_slot)->rot_y, &hitbox, ((EspGrenadeFlySlot *)g_esp_cur_slot)->phase + 0x30009);
+    query_pos[1] -= 2000;
+    hit += wpn_check_box_hit_enemies(query_pos, ((EspGrenadeFlySlot *)g_esp_cur_slot)->rot_y, &hitbox, ((EspGrenadeFlySlot *)g_esp_cur_slot)->phase + 0x30009);
     if (hit != 0 || ((EspGrenadeFlySlot *)g_esp_cur_slot)->life_cnt == 0) {
         ((EspGrenadeFlySlot *)g_esp_cur_slot)->be_flg |= 0x80;
         ((EspGameStateHitPos *)g_game_state)->hit_pos_x = ((EspGrenadeFlySlot *)g_esp_cur_slot)->world_x;
@@ -526,11 +526,11 @@ do_else:
 
 void esp_cmd_init_floor_tracker(void) {
 
-    s32 sp10[3];
-    sp10[0] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_x;
-    sp10[1] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_y;
-    sp10[2] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_z;
-    ((EspProjFullSlot *)g_esp_cur_slot)->u14.floor_y = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
+    s32 query_pos[3];
+    query_pos[0] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_x;
+    query_pos[1] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_y;
+    query_pos[2] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_z;
+    ((EspProjFullSlot *)g_esp_cur_slot)->u14.floor_y = sca_query_floor_ceil_y(query_pos, 2, 0x2000, 0);
     ((EspProjFullSlot *)g_esp_cur_slot)->cmd_id = ((EspProjFullSlot *)g_esp_cur_slot)->life_cnt;
     ((EspProjFullSlot *)g_esp_cur_slot)->sub_cmd_id = 5;
 }
@@ -611,28 +611,28 @@ void esp_cmd_fire_flame_lifecycle(void) {
 
 s32 esp_cmd_kill_on_wall_hit(void) {
 
-    s32 sp10[3];
-    EspWallKillSlot *var_v0;
-    sp10[0] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_x;
-    sp10[1] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_y;
-    sp10[2] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_z;
-    sca_query_floor_ceil_y((s32) sp10, 2, 0x2000, 0);
-    var_v0 = g_sca_query_hit_flags;
-    if (var_v0 != 0) {
-        var_v0 = (s32) ((EspProjFullSlot *)g_esp_cur_slot);
-        var_v0->cmd_id = 0;
-        var_v0->be_flg = 0;
+    s32 query_pos[3];
+    EspWallKillSlot *hit_slot;
+    query_pos[0] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_x;
+    query_pos[1] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_y;
+    query_pos[2] = (s32) ((EspProjFullSlot *)g_esp_cur_slot)->world_z;
+    sca_query_floor_ceil_y((s32) query_pos, 2, 0x2000, 0);
+    hit_slot = g_sca_query_hit_flags;
+    if (hit_slot != 0) {
+        hit_slot = (s32) ((EspProjFullSlot *)g_esp_cur_slot);
+        hit_slot->cmd_id = 0;
+        hit_slot->be_flg = 0;
     }
-    return var_v0;
+    return hit_slot;
 }
 
 void esp_cmd_emit_smoke_trail(void) {
 
-    u8 temp_v0;
+    u8 smoke_timer;
 
-    temp_v0 = ((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd;
-    if (temp_v0 != 0) {
-        if (!(temp_v0 & 1)) {
+    smoke_timer = ((EspProjFullSlot *)g_esp_cur_slot)->on_hit_cmd;
+    if (smoke_timer != 0) {
+        if (!(smoke_timer & 1)) {
             if ((((EspProjFullSlot *)g_esp_cur_slot)->world_x + ((EspProjFullSlot *)g_esp_cur_slot)->world_y + ((EspProjFullSlot *)g_esp_cur_slot)->world_z) != 0) {
                 esp_spawn_deferred((((EspProjFullSlot *)g_esp_cur_slot)->base_scale + 0xB00) | 0x03090000, 0, &k_gte_identity_mtx, &((EspProjFullSlot *)g_esp_cur_slot)->world_x);
             }
@@ -653,9 +653,9 @@ void esp_cmd_spawn_hit_burst_b(void) {
 
 void esp_cmd_rocket_fly_check(void) {
 
-    s32 sp10[3];
-    s16 sp20[4] = { -800, 0, 400, 200 };
-    s32 temp_v0;
+    s32 query_pos[3];
+    s16 hitbox[4] = { -800, 0, 400, 200 };
+    s32 floor_y;
 
     {
         EspRocketFlySlot *p = ((EspRocketFlySlot *)g_esp_cur_slot);
@@ -671,21 +671,21 @@ void esp_cmd_rocket_fly_check(void) {
             p->be_flg = 0;
         }
     }
-    sp10[0] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_x;
-    sp10[1] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_y;
-    sp10[2] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_z;
+    query_pos[0] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_x;
+    query_pos[1] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_y;
+    query_pos[2] = ((EspRocketFlySlot *)g_esp_cur_slot)->world_z;
     esp_emit_dynamic_light(0xA0, 0x82, 0x3C);
-    if (wpn_check_box_hit_enemies(sp10, ((EspRocketFlySlot *)g_esp_cur_slot)->rot_y, sp20, 0x30011) != 0) {
+    if (wpn_check_box_hit_enemies(query_pos, ((EspRocketFlySlot *)g_esp_cur_slot)->rot_y, hitbox, 0x30011) != 0) {
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_x = ((EspRocketFlySlot *)g_esp_cur_slot)->world_x;
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_y = ((EspRocketFlySlot *)g_esp_cur_slot)->world_y;
         ((EspGameStateRocketHit *)g_game_state)->hit_pos_z = ((EspRocketFlySlot *)g_esp_cur_slot)->world_z;
         k_esp_cmd_dispatch_table[((EspRocketFlySlot *)g_esp_cur_slot)->on_hit_cmd]();
         return;
     }
-    temp_v0 = sca_query_floor_ceil_y(sp10, 2, 0x2000, 0);
-    sp10[1] = temp_v0;
-    ((EspRocketFlySlot *)g_esp_cur_slot)->floor_y = temp_v0 - 10;
-    if (wpn_check_box_hit_enemies(sp10, ((EspRocketFlySlot *)g_esp_cur_slot)->rot_y, sp20, 0x20011) != 0) {
+    floor_y = sca_query_floor_ceil_y(query_pos, 2, 0x2000, 0);
+    query_pos[1] = floor_y;
+    ((EspRocketFlySlot *)g_esp_cur_slot)->floor_y = floor_y - 10;
+    if (wpn_check_box_hit_enemies(query_pos, ((EspRocketFlySlot *)g_esp_cur_slot)->rot_y, hitbox, 0x20011) != 0) {
         k_esp_cmd_dispatch_table[((EspRocketFlySlot *)g_esp_cur_slot)->on_hit_cmd]();
         return;
     }
@@ -710,13 +710,13 @@ void esp_cmd_rocket_fly_check(void) {
 
 void esp_cmd_kill_below_water(void) {
 
-    s32 temp_v0;
+    s32 water_y;
     EspWaterKillSlot *p;
 
-    temp_v0 = aot_get_water_height_at(((EspWaterKillSlot *)g_esp_cur_slot)->world_x, ((EspWaterKillSlot *)g_esp_cur_slot)->world_z);
-    if (temp_v0 != 0) {
+    water_y = aot_get_water_height_at(((EspWaterKillSlot *)g_esp_cur_slot)->world_x, ((EspWaterKillSlot *)g_esp_cur_slot)->world_z);
+    if (water_y != 0) {
         p = ((EspWaterKillSlot *)g_esp_cur_slot);
-        if (temp_v0 < p->world_y) {
+        if (water_y < p->world_y) {
             p->cmd_id = 0;
             p->be_flg = 0;
         }
@@ -843,15 +843,15 @@ void esp_cmd_spawn_poison_chain(void) {
 
 void esp_cmd_poison_cloud_hit(void) {
 
-    s32 sp10[3];
+    s32 cloud_pos[3];
     s32 pad[1];
     EspHitActor *hit;
     (void)&pad;
 
-    sp10[0] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_x;
-    sp10[1] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_y;
-    sp10[2] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_z;
-    hit = wpn_check_radius_hit_players(sp10, 0x320, 0x14);
+    cloud_pos[0] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_x;
+    cloud_pos[1] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_y;
+    cloud_pos[2] = ((EspPoisonCloudSlot *)g_esp_cur_slot)->world_z;
+    hit = wpn_check_radius_hit_players(cloud_pos, 0x320, 0x14);
     if (hit != NULL) {
         if (hit->acc_x < 0x10U) {
             if (((EspPoisonCloudSlot *)g_esp_cur_slot)->effect_flg & 8) {
@@ -976,15 +976,15 @@ void esp_cmd_spawn_ripple_and_branch(void) {
 
 void esp_cmd_flame_pool_damage(void) {
 
-    s32 sp10[3];
-    EspFlamePoolHitbox sp20;
+    s32 pool_pos[3];
+    EspFlamePoolHitbox hitbox;
     EspFlameDamageSlot *p = ((EspFlameDamageSlot *)g_esp_cur_slot);
 
-    sp20 = k_esp_flame_pool_hitbox;
-    sp10[0] = p->world_x;
-    sp10[1] = p->world_y - 0x64;
-    sp10[2] = p->world_z;
-    if (wpn_check_box_hit_enemies(sp10, p->rot_y, &sp20, 0x2002000A) != 0) {
+    hitbox = k_esp_flame_pool_hitbox;
+    pool_pos[0] = p->world_x;
+    pool_pos[1] = p->world_y - 0x64;
+    pool_pos[2] = p->world_z;
+    if (wpn_check_box_hit_enemies(pool_pos, p->rot_y, &hitbox, 0x2002000A) != 0) {
         esp_cmd_stop_flame_pool_hit();
     }
 }
@@ -1036,7 +1036,7 @@ void esp_cmd_shell_bounce_floor(void) {
 
 void esp_cmd_shell_bounce_wall(void) {
 
-    s32 sp10[3];
+    s32 sfx_pos[3];
     EspProjFullSlot *p;
     u32 tmp;
 
@@ -1045,10 +1045,10 @@ void esp_cmd_shell_bounce_wall(void) {
     ((EspProjFullSlot *)g_esp_cur_slot)->vel_z = (actor_rand_u8() & 3) * 3;
     p = ((EspProjFullSlot *)g_esp_cur_slot);
     tmp = (p->sfx_or_flg << 16) | 1;
-    sp10[0] = p->world_x;
-    sp10[1] = p->world_y;
-    sp10[2] = p->world_z;
-    sndmgr_queue_sfx_3d(tmp, sp10);
+    sfx_pos[0] = p->world_x;
+    sfx_pos[1] = p->world_y;
+    sfx_pos[2] = p->world_z;
+    sndmgr_queue_sfx_3d(tmp, sfx_pos);
 }
 
 void esp_cmd_init_spark_arc(void) {
