@@ -296,17 +296,6 @@
       "wip": null,
       "note": "Non-C N64 RSP microcode (0 attempts): uses DMEM loads from +0x0..0x24, COP2 VU 0x4A000011, lwc2, mfc0 Reserved07."
     },
-    ".ovl19.text:0x80161de0": {
-      "vma": "0x80161de0",
-      "name": "ovl19_80161de0",
-      "seg": "ovl19_text",
-      "section": ".ovl19.text",
-      "size": 968,
-      "best_dw": 225,
-      "profile": "gcc281_o2_asn64",
-      "wip": "build/sub_w14_o0/wip_ovl19_80161de0.c",
-      "note": "10 attempts reached (960 vs 968 B). 100% bit-exact from 0x00EC to 0x03C4 (~180 words); only 0x00BC..0x00E8 where consecutive arg0->f00 |= 2; |= 0x04000000 need an interleaved unrelated store (discovered later on ovl32_80161fdc) to stop cse dead-store deletion."
-    },
     ".ovl01.text1:0x80042824": {
       "vma": "0x80042824",
       "name": "func_80042824",

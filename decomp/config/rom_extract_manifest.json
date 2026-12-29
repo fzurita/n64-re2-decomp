@@ -4128,16 +4128,6 @@
       "symbols": []
     },
     {
-      "id": "ovl19/ovl19_text_000",
-      "blob": "ovl19",
-      "kind": "text",
-      "section": ".ovl19.text",
-      "vma": "0x80161de0",
-      "blob_off": 240,
-      "size": 968,
-      "symbols": []
-    },
-    {
       "id": "ovl19/ovl19_data_000",
       "blob": "ovl19",
       "kind": "data",
@@ -4185,16 +4175,6 @@
       "vma": "0x8016546c",
       "blob_off": 14204,
       "size": 228,
-      "symbols": []
-    },
-    {
-      "id": "ovl19_slot2/ovl19_text_000",
-      "blob": "ovl19_slot2",
-      "kind": "text",
-      "section": ".ovl19.text",
-      "vma": "0x8016e970",
-      "blob_off": 240,
-      "size": 968,
       "symbols": []
     },
     {

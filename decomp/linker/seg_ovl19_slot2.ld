@@ -5,7 +5,7 @@ SECTIONS {
     . = 0x8016e880;
     .ovl19.text 0x8016e880 : {
         build/matching/ovl19/hard_h2_p1/ovl19_80161cf0.o(.ovl19.text)
-        build/res/ovl19_slot2/ovl19_text_000.o(.ovl19.text)
+        build/matching/ovl19/hard_h4_ovl19/ovl19_80161de0.o(.ovl19.text)
         build/matching/ovl19/auto/ovl19_801621a8.o(.ovl19.text)
         build/matching/ovl19/w2_o1/ovl19_801621c4.o(.ovl19.text)
         build/matching/ovl19/auto/ovl19_80162240.o(.ovl19.text)

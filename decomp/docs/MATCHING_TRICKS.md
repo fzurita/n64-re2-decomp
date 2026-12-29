@@ -195,3 +195,33 @@ GCC 2.95 allocates registers in descending order of:
 - **RS-5 — `sqrtf` vs `f5_sqrtf`**: MusyX `s_3d.c` uses GCC's built-in `extern float sqrtf(float);` (`sqrt.s` + NaN fallback call), whereas Factor 5 engine/game code that emits bare `sqrt.s`/`abs.s` uses `#include "f5_fpu_intrinsics.h"` (`f5_sqrtf`/`f5_fabsf`).
 - **RS-6 — Unmapped `.data`/`.bss`/`COMMON`**: Never define non-`extern` globals or `static` mutable buffers in partial TUs before full-segment consolidation; `promote_tus.py` rejects any `.data`/`.bss`/`COMMON` emission.
 
+---
+
+## RE2 N64 (NREE Rev A) — GCC 2.8.1 Hard Campaign Addendum
+
+### Additional GCC 2.8.1 Matching Tricks Proven in RE2 N64
+- **RE2-1 — Zero-Byte `combine`-Folded Stale `REG_N_REFS` Boost in `local-alloc` (`ovl19_80161de0`, `968 B`)**:
+  - In GCC 2.8.1 (`gcc2.8.1pm` and Win32 `gcc2.8.1sn/cc1n64.exe`), `REG_N_REFS` is computed by `flow` **before** `combine`, and `combine` does **not** decrement `REG_N_REFS` when it folds an opaque bit-identity `((x << 1) & 1U) -> 0` away.
+  - When a short-lived `REG_N_SETS == 1` local (`r_one`: `refs=2, len=2 -> pri=10000`) beats a longer-lived overlapping local (`c200`: `refs=6, len=14 -> pri=8571`) in `local-alloc`'s `qty_compare_1` (`floor_log2(refs) * refs * size * 10000 / (death - birth)`), stealing `$v0` and blocking a downstream `sched2` load hoist (`lw v0, 0(s2)` ahead of `li v1, 1; sw v1, 644(s2)`):
+    ```c
+    c200 = 0xC8 | (((u32)arg0 << 1) & 1U);     /* opaque through cse/cse2 */
+    arg0->f136 = c200;
+    arg0->f284 = 1;                             /* overlaps c200 -> gets $v1 */
+    arg0->f13A = c200 | (((u32)c200 << 1) & 1U); /* bumps flow REG_N_REFS(c200) 6 -> 7 */
+    arg0->f138 = c200;
+    arg0->f12C = c200;
+    arg0->f12E = c200;
+    ```
+  - `combine` folds both `((x << 1) & 1U)` masks away with **0 extra instructions** while leaving `REG_N_REFS(c200) == 7` intact (`pri = 2 * 7 * 10000 / 14 = 10000`), tying `r_one` and winning `$v0` on `qty_compare_1`'s deterministic `q1 - q2` birth-order tie-breaker. `r_one` receives `$v1` while keeping `REG_N_SETS == 1` (`sched1` `pri=0x7f000001`), zero `CODE_LABEL` barriers, and zero `reload_cse_regs` interference.
+- **RE2-2 — Eliminating `NOTE_INSN_LOOP_VTOP` / `mostly_true_jump` Delay-Slot Misprediction (`func_8004ed84`, `1,784 B`)**:
+  - In GCC 2.8.1's `reorg.c` (`mostly_true_jump`), a C `for (p = start; p < end; p++)` loop places `NOTE_INSN_LOOP_VTOP` immediately after the `continue` label, forcing `mostly_true_jump == 1` so `fill_eager_delay_slots` steals from the branch target (e.g. `lui`) instead of the fall-through.
+  - Rewriting the loop as `p = start; while (p < end) { ... goto next_p; ... next_p: p++; }` eliminates `NOTE_INSN_LOOP_VTOP` after `next_p:` and restores exact `reorg.c` delay-slot selection across all continue branches.
+- **RE2-3 — Zero-Byte `combine`-Eliminated Copy Coalescing Across Calls (`ovl25_801627d8`, `524 B`)**:
+  - When `local-alloc`'s `combine_regs` splits `lui $s2, %hi(sym); addiu $s0, $s2, %lo(sym)` instead of coalescing `HIGH`/`LO_SUM`/`ADDU` all into `$s0` because the base address does not cross a call in BB6, keep `&sym + off` live across the call via a `combine`-eliminated no-op copy `tmp = ((u32)&sym + off) + (((u32)arg0 << 2) & 1U);` consumed inside a distinct Lever 30 dead block `if (((u32)arg0 << 1) & 1U)`: `local-alloc` coalesces all three ops into `$s0`, then `reload`/`jump2` delete the no-op copy and dead block with 0 emitted bytes.
+- **RE2-4 — Multi-Function TU Grouping for `4 mod 8` `.rodata` `f32`+`f64` Packing (`func_80062cfc` + `func_800632d8`)**:
+  - When a function's `.rodata` begins at `4 mod 8` with an `f32` immediately followed by an `f64` at `0 mod 8` (`12 B` total with zero internal padding), compiling it as a standalone 1-function `.o` forces 8-byte `.rodata` section alignment (`.align 3` before `.double`) and inserts 4 B of internal zero padding (`16 B`). Grouping it with its immediate predecessor whose `.rodata` ends at `4 mod 8` restores exact 0-padding layout (`32/32 B` at `0x800b9218`).
+- **RE2-5 — KMC GAS 2.5/2.6 & Pre-Jul-11-1997 `libgcc.a` Provenance**:
+  - `osStartThread` (`0x8000db90`, `boot`) proved authentic KMC MIPS GAS 2.5/2.6 does not hoist a GPR load (`lw`/`lh`/`lb`) into a `.set reorder` `jal` delay slot (added to `apply_kmc_as_rules()` in `sn64_cc_wrap.py`).
+  - `__udivdi3`, `__divdi3`, and `__umoddi3` (`boot`) were compiled into prebuilt `libgcc.a` using pre-July-11-1997 GCC 2.8.x (`DELAY_SLOTS_FOR_EPILOGUE` + text `function_epilogue`, before Jeff Law's Jul 11 1997 RTL epilogue commit) + `binutils-2.8.1` GAS (`-O0 -mips3 -mcpu=4300`), reproduced byte-exact under profile `gcc280_pre97_libgcc` (`tools/compiler_patches/gcc280_pre97/`).
+
+

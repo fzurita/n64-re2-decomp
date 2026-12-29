@@ -18573,6 +18573,13 @@
       "text_size": 240
     },
     {
+      "id": "ovl19/hard_h4_ovl19/ovl19_80161de0",
+      "profile": "gcc281_o2_asn64",
+      "section": ".ovl19.text",
+      "text_vma": "0x80161de0",
+      "text_size": 968
+    },
+    {
       "id": "ovl19/auto/ovl19_801621a8",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl19.text",
