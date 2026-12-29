@@ -27,9 +27,13 @@ the USA Rev A N64 ROM of *Resident Evil 2* (`NREE`, `67,108,864 B`,
 | **`ovl02..38`** | `1,784 / 1,784` (**`100.00%`**) | `1,784 / 1,788` (`99.78%`) | `603,860 / 606,784 B` (`99.52%`) | `4` fns (`2,656 B`: `ovl02` MPEG-2 IDCT RSP microcode) |
 | **Total** | **`4,004 / 4,004` (`100.00%`)** | **`4,004 / 4,049` (`98.89%`)** | **`1,257,872 / 1,272,428 B` (`98.86%`)** | **`45` fns (`12,928 B`)** *(+ `1,628 B` inter-TU align pad)* |
 
-- **Consolidated TUs**: **`469`** verified C translation units (`+14,287 B` matched `.rodata`, `0` diffs across all 469 TUs via `check_all_dw.py`; 21 of 34 code overlays are single-file `.c` modules)
+- **Consolidated TUs**: **`313`** verified C translation units organized semantically under `decomp/src/` (`+14,631 B` matched `.rodata`, `0` diffs across all 313 TUs via `check_all_dw.py`; 21 of 34 code overlays are single-file `.c` modules)
 - **ROM Verification**: `VERIFY_ROM: GREEN` — **`0` differing bytes** vs `Resident Evil 2 (USA) (Rev A).z64`
-- **Pure-C Hygiene**: `asm_hygiene_check.py --strict src/matching` -> **`scanned=469 FAIL=0 legacy-baselined=0`**
+- **Pure-C Hygiene**: `asm_hygiene_check.py --strict src` -> **`scanned=313 FAIL=0 legacy-baselined=0`**
+- **Post-Match Cleanup & LP64 PC-Port Readiness (Waves 0–4)**:
+  - **100% named**: `3,854 / 3,854` C functions named, `4,206` named globals (`0` `D_*`, `0` `func_*`), `0` anonymous TUs
+  - **Zero decompiler artifacts**: `0` `Unk*` typedefs, `0` `unk*`/`fNN` fields, `0` `argN`/`temp_*`/`var_*`/`spXX` locals, `0` untyped pointer-offset casts, `0` TBAA casts, `0` pad accesses, `0` `goto block_N`, `0` mid-file externs in `decomp/src/`, `0/3,663` raw integer switch cases, `0` in-function magic hex/decimal constants across all 158 non-upstream TUs
+  - **64-bit LP64 ABI clean**: `0` cross-TU extern/def ABI conflicts, `0` K&R `()` externs, `0` raw global/struct pointer cells (`F5_PTR_CELL` / `F5_FPTR_CELL`), and **`158 / 158` non-upstream TUs pass host 64-bit GCC `-fsyntax-only -Werror`**
 
 ---
 
@@ -37,7 +41,7 @@ the USA Rev A N64 ROM of *Resident Evil 2* (`NREE`, `67,108,864 B`,
 
 | Directory | Purpose |
 |---|---|
-| [`decomp/`](decomp/README.md) | 100% byte-exact N64 C decompilation (`469` TUs across `boot`, `ovl01`, and `ovl02..38`), linker scripts, vendored `zlib 1.0.4` + `z104` packer, extraction/verification tooling, [overlay architecture map](decomp/docs/OVERLAY_MAP.md), and [GCC 2.8.1 matching tricks](decomp/docs/MATCHING_TRICKS.md) |
+| [`decomp/`](decomp/README.md) | 100% byte-exact N64 C decompilation (`313` TUs under `decomp/src/` across `boot`, `engine`, `audio`, `libjpeg`, `fmv`, `menus`, `game`, and `enemies`), linker scripts, vendored `zlib 1.0.4` + `z104` packer, extraction/verification/LP64-audit tooling, [overlay architecture map](decomp/docs/OVERLAY_MAP.md), [GCC 2.8.1 matching tricks](decomp/docs/MATCHING_TRICKS.md), and [post-match cleanup playbook](decomp/docs/POST_MATCH_CLEANUP_PLAYBOOK.md) |
 | [`tools/`](tools/README.md) | Reproducible toolchain installer ([`tools/setup_toolchain.sh`](tools/setup_toolchain.sh)), compiler patches ([`tools/compiler_patches/gcc280_pre97/`](tools/compiler_patches/gcc280_pre97/BUILD.md) for pre-July-11-1997 GCC 2.8.x + `binutils-2.8.1` `libgcc.a`), and permuter configuration |
 | [`Dockerfile`](Dockerfile) | Self-contained Debian container preinstalling all 4 authentic compilers, `binutils-mips-linux-gnu`, and Python deps |
 
@@ -53,19 +57,21 @@ cd decomp
 # 1. Extract non-C assets, tables, compressed overlays, and hand-written ASM stubs from your retail ROM:
 make extract
 
-# 2. Compile all 469 matched C TUs, link all 64 ELFs, recompress with z104, pack 64 MiB ROM, and verify byte-exactness:
+# 2. Compile all 313 matched C TUs, link all 64 ELFs, recompress with z104, pack 64 MiB ROM, and verify byte-exactness:
 make -j8 verify
 
-# 3. Run strict Pure-C hygiene and per-TU 0-diff verification:
+# 3. Run strict Pure-C hygiene, per-TU 0-diff verification, and cleanup/LP64 ABI audits:
 make hygiene
 python3 tools/check_all_dw.py
 python3 tools/progress_report.py
+python3 tools/naming_status.py
+python3 tools/audit_wave4_abi.py
 ```
 
 Expected output:
 ```text
 Byte diff  : 0 differing bytes vs ../Resident Evil 2 (USA) (Rev A).z64
 VERIFY_ROM: GREEN
-asm_hygiene_check: scanned=469 FAIL=0 legacy-baselined=0 (strict: baseline ignored)
-ALL 469 TUs: 0 diffs (100% exact match!)
+asm_hygiene_check: scanned=313 FAIL=0 legacy-baselined=0 (strict: baseline ignored)
+ALL 313 TUs: 0 diffs (100% exact match!)
 ```
