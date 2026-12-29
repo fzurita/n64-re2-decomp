@@ -494,7 +494,6 @@ typedef struct {
     u8 pad28C[0x28];
     s16 gator_flags;
     s8 gator_phase;
-    u8 pad2B7[1];
     s16 target_dist;
     s16 turn_target;
     s32 saved_routine_word;
@@ -708,7 +707,6 @@ typedef struct {
 } AlligatorSwallowActor;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -728,7 +726,6 @@ typedef struct {
     u8 grapple_flag;
     u8 pad25D[0x65];
     u8 canister_state;
-    u8 pad2C3;
     u16 jaw_angle;
     u16 jaw_target;
 } AlligatorCanisterActor;

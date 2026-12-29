@@ -67,7 +67,6 @@ typedef struct {
 } Vec3i;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     Vec3i t;
 } EspMatrix;
 typedef struct {

@@ -81,7 +81,6 @@ typedef struct {
     s8 slot_idx;
     u8 pad_0D[7];
     u16 mat[3][3];
-    u8 pad_26[2];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
@@ -92,7 +91,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u8 pad_3[2];
     s32 tint_rgb;
     s32 shadow_cfg;
     u8 pad_4[0x50];
@@ -107,7 +105,6 @@ typedef struct {
     u8 room_flag_a;
     u8 room_flag_b;
     u8 floor_idx;
-    u8 pad_8;
     s32 anim_seq_ptr_0;
     u8 pad_9[2];
     u16 spawn_params;
@@ -219,7 +216,6 @@ typedef struct {
 typedef struct {
     u16 off;
     u8 val;
-    u8 pad;
 } EmOvlRelocPatch;
 
 extern s32 k_tag_emd;

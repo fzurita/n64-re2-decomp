@@ -111,7 +111,6 @@ typedef struct {
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
-    u8 pad1E6[2];
     u32 anim_cmd;
     u8 pad1EC[1];
     s8 hit_react_0;
@@ -140,7 +139,6 @@ typedef struct {
     s16 col_body_radius;
     u8 pad28C[0x28];
     u16 home_rot_y;
-    u8 pad2B6[2];
     s32 home_pos_x;
     s32 home_pos_z;
     s16 emerged_flag;

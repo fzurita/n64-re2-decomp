@@ -25,14 +25,12 @@ typedef struct {
 } SVECTOR;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
     s16 r0[3];
     u16 r1[3];
     s16 r2[3];
-    s16 pad;
     s32 tx;
     s16 ty_hi;
     u16 ty_lo;

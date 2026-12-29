@@ -441,7 +441,6 @@ typedef struct {
     s32 main_anim_delta;
     u8 pad224[0x38];
     u8 shadow_flags;
-    u8 pad25D[1];
     s16 floor_y;
     u8 pad260[0x58];
     u16 ai_flags;
@@ -621,7 +620,6 @@ typedef struct {
 } PartnerDeathGameState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {

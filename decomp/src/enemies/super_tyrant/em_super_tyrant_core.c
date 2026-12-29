@@ -222,7 +222,6 @@ typedef struct {
 typedef struct { u8 p0[0x2A]; s16 x; u8 p2[6]; s16 z; u8 p3[0x32]; u16 rot_y; } SuperTyrantAngleWork;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -430,7 +429,6 @@ typedef struct {
     u8 pad28C[0x2C];
     s16 ai_flags;
     s8 heart_phase;
-    u8 pad2BB[1];
     s32 fx_cb_primary;
     s32 fx_cb_secondary;
     s8 fx_step_a;

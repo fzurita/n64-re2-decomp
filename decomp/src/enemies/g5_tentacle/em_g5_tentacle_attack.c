@@ -618,7 +618,6 @@ typedef struct {
 } G5DormantGameState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -1010,7 +1009,6 @@ typedef struct {
     s8 slot_idx;
     u8 pad0D[7];
     u16 m[3][3];
-    u8 pad26[2];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
@@ -1021,7 +1019,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u8 pad6A[2];
     u32 tint_color;
     s32 model_hdr;
     u8 pad74[0x50];
@@ -1038,7 +1035,6 @@ typedef struct {
     u8 tex_page_base;
     u8 clut_base;
     u8 floor_idx;
-    u8 pad1A3;
     s32 anim_ptr_a;
     u8 pad1A8[2];
     u16 attr_flags;

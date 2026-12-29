@@ -237,7 +237,6 @@ typedef struct SkinnedSubElem {
     u8 pad_00[8];
     MeshMatInfo *mat_ptr;
     s16 vtx_off_idx;
-    s16 pad_0e;
 } SkinnedSubElem;
 typedef struct T64BucketMgrSkinned {
     u8 pad_00[8];

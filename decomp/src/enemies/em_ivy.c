@@ -379,7 +379,6 @@ typedef struct {
     s8 walk_timer;
     u8 pad0C[2];
     u8 tendril_mask;
-    u8 pad0F[1];
     s16 half_hp;
     u8 pad12[0xA];
     void *partner_actor;
@@ -785,7 +784,6 @@ typedef struct {
     u32 *step_tbl_ptr;
     u8 pad218[0xA0];
     s8 petal_mode;
-    u8 pad2B9[1];
     s16 petal_angle;
 } IvyDecapBiteWork;
 typedef struct {
@@ -886,7 +884,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u8 pad5E[2];
     s32 tint_color;
     u8 pad64[0xCC];
     u16 dir_yaw;
@@ -1251,7 +1248,6 @@ typedef struct {
 } IvyGrabPosWork;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -1786,7 +1782,6 @@ typedef struct {
     u8 spit_cd;
     u8 pad0B[0xE];
     u8 flipped;
-    u8 pad1A[2];
     IvyAttackActor *partner;
     u16 burn_flags;
     u8 pad22[4];

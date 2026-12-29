@@ -428,7 +428,6 @@ typedef struct {
     s16 spd_x;
     s16 spd_y;
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_cmd;
     u8 pad1EC[6];
     s16 hp;

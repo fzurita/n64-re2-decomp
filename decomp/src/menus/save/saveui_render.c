@@ -280,7 +280,6 @@ typedef struct {
     u8 save_ctrl_scheme;
     u8 save_equip_weapon_id;
     u16 save_equip_item_id;
-    u8 pad7[2];
     s32 save_status_flags;
     u8 save_inv_cursor;
     u8 save_inv_mode;

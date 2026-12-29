@@ -46,7 +46,6 @@ typedef struct SramPiHandle {
     u8 rel_duration;
     u8 pulse;
     u8 domain;
-    u8 pad[2];
     s32 base_address;
     u8 pad2[4];
     u8 transfer_info[0x60];

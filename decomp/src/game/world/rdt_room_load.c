@@ -89,7 +89,6 @@ typedef struct {
     u8 nOmodel;
     u8 pad03[3];
     u8 reverb_preset;
-    u8 pad07;
     u8 *pEdt;
     u8 pad0C[4];
     u8 *pEndOverride;

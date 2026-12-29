@@ -29,7 +29,6 @@ typedef struct {
     s16 company_code;
     u8 ext_name[4];
     u8 game_name[0x10];
-    u8 pad32[2];
     void *data_buf;
     void *reply_mq;
 } Param;
@@ -42,7 +41,6 @@ typedef struct {
     u16 game_code;
     u8 ext_name[4];
     u8 game_name[16];
-    u8 pad1E[2];
 } OSPfsState;
 typedef struct {
     u8 pad0[8];
@@ -57,7 +55,6 @@ typedef struct {
 typedef struct {
     PfsEntry entries[15];
     u8 count;
-    u8 pad14B[1];
     s32 total_size;
     s32 sizes[16];
 } PfsList;

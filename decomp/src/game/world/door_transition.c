@@ -69,7 +69,6 @@ typedef struct {
     s16 frame_counter;
     u8 pad22C[0x18];
     s16 sfx_pending_flag;
-    u8 pad246[2];
     s32 tex_info_buf;
     u8 pad24C[0x3C];
     s32 tex_vram_start;

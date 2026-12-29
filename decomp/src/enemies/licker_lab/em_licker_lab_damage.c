@@ -314,7 +314,6 @@ typedef struct {
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
-    u8 pad1E6[2];
     s32 anim_state;
     u8 pad1EC[6];
     s16 hp;

@@ -353,7 +353,6 @@ typedef struct {
     u8 u0;
     u8 v0;
     u8 semi_trans;
-    u8 padB;
 } Entry;
 typedef struct {
     union {

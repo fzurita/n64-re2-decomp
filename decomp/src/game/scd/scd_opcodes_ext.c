@@ -549,7 +549,6 @@ typedef struct ScdEnemyWork {
     u8 part_cnt;
     u8 tex_cnt;
     u8 floor_no;
-    u8 pad1A3;
     u32 anim_chunk_ptr;
     s16 water_y;
     u16 type_flags;
@@ -576,7 +575,6 @@ typedef struct ScdEnemyWork {
     u8 pad22C[0x2C];
     u32 morph_data;
     u8 ik_flg;
-    u8 pad25D;
     s16 ground_y;
     u8 pad260[8];
     s16 plc_flags;

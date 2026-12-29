@@ -633,7 +633,6 @@ typedef struct {
 } SVECTOR;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -766,7 +765,6 @@ typedef struct {
     u8 charge_cooldown;
     u8 pad2CF[3];
     u8 prowl_timer;
-    u8 pad2D3[1];
     u16 jump_timer;
     u8 jump_stage;
     u8 leap_target_idx;

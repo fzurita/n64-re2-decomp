@@ -371,7 +371,6 @@ typedef struct {
     s32 be_flag;
     u8 pad04[4];
     u16 m[3][3];
-    u8 pad1A[2];
     s32 local_pos_x;
     s32 local_pos_y;
     s32 local_pos_z;

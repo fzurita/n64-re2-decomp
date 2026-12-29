@@ -67,7 +67,6 @@ typedef struct {
     s8 mode;
     s8 feedback;
     s8 damping;
-    u8 pad1D;
     s16 coeff0;
     s16 coeff1;
     s16 coeff2;
@@ -133,7 +132,6 @@ typedef struct {
 typedef struct {
     u8 pad0[6];
     u8 reverb_level;
-    u8 pad7;
     s32 room_edh_ptr;
 } RdtBgmHeader;
 typedef struct {

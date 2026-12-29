@@ -81,7 +81,6 @@ typedef struct {
     u8 pause_step;
     u8 padCD;
     u8 pause_req;
-    u8 padCF;
     u16 pause_pad_cur;
     u16 pause_pad_trg;
 } MainTickFadeCtrl;

@@ -61,7 +61,6 @@ typedef struct {
     s32 pos_z;
     u8 pad34[0x16E];
     s8 floor_idx;
-    u8 pad1A3;
     s32 anim_data_ptr;
     u8 pad1A8[0x70];
     s32 parts_ptr;

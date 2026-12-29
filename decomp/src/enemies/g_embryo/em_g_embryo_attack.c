@@ -491,7 +491,6 @@ typedef struct {
 } EmbryoStalkWork;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {

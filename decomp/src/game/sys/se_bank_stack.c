@@ -20,7 +20,6 @@ typedef struct {
     u32 ptrs[4];
     u8 pad24[4];
     s8 used;
-    u8 pad29;
     SeBankSampleDesc info;
 } SeBankSampleSlot;
 typedef struct {

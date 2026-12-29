@@ -139,7 +139,6 @@ typedef struct {
 } EspBasicBankHdr;
 typedef struct {
     s16 cmd_cnt;
-    s16 pad02;
     u32 cmd_state_word;
 } EspSeqChunk;
 typedef struct {
@@ -456,7 +455,6 @@ typedef struct {
 } EspStepSlot;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {

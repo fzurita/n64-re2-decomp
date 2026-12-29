@@ -126,7 +126,6 @@ typedef struct {
 } Vec3us;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 tx;
     s32 ty;
     s32 tz;
@@ -157,7 +156,6 @@ struct BowgunBoltPart {
     s16 scale_x;
     s16 scale_y;
     s16 scale_z;
-    u8 pad12A[2];
     void *parent_part;
     u8 state;
     u8 hit_bone_idx;

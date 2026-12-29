@@ -14,7 +14,6 @@ typedef struct {
     s32 track_data[4];
     u8 track_vols[4];
     s8 state;
-    u8 pad29;
     u16 group_id;
     u16 song_ids[4];
     u8 pad34[8];

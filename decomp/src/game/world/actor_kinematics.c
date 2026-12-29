@@ -110,7 +110,6 @@ typedef struct {
 } SVECTOR;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -165,7 +164,6 @@ typedef struct {
 } KinFacingActor;
 typedef struct {
     u16 frame_data_off;
-    u16 pad_02;
     u32 stride_word;
 } KinRootDeltaDataHdr;
 typedef struct {
@@ -389,9 +387,7 @@ typedef struct {
     s16 hdr_f;
     s16 hdr_g;
     u8 slot_flg;
-    u8 padF;
     s16 slot_param;
-    u16 pad12;
     ShadowAnchorBone *world_mtx;
 } ShadowUpdateSlot;
 typedef struct {
@@ -443,7 +439,6 @@ typedef struct {
     s16 y;
     s16 z;
     u8 flags;
-    u8 pad0F;
     s16 ry;
     u8 pad12[6];
     u8 r;
@@ -711,7 +706,6 @@ typedef struct {
 } IkPendulumVec;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 tx;
     s32 ty;
     s32 tz;
@@ -786,7 +780,6 @@ typedef struct {
 } DefeatedFlagGameState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } SkinCamMtx;
 typedef struct {
@@ -923,7 +916,6 @@ typedef struct {
 } SkinRootDlGameState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } SkinScaledMtx;
 typedef struct {

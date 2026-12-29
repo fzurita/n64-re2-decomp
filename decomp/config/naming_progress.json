@@ -29,7 +29,7 @@
     "tus_complete": 313,
     "tus_funcs_done": 0,
     "tus_pending": 0,
-    "source_files_scanned": 444,
+    "source_files_scanned": 445,
     "source_undefined_type_tokens": 0,
     "source_untyped_ptr_index": 0,
     "source_tbaa_field_cast": 0,
@@ -5091,7 +5091,7 @@
       }
     },
     "include": {
-      "files_scanned": 131,
+      "files_scanned": 132,
       "patterns": {
         "undefined_types": 0,
         "pad_field_access": 0,

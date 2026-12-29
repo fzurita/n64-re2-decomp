@@ -310,7 +310,6 @@ typedef struct {
 } VECTOR;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -554,7 +553,6 @@ typedef struct {
     u8 pad238[0x87];
     u8 acid_timer;
     s8 death_phase;
-    u8 pad2C1;
     s16 death_timer;
 } GAdultDeathActor;
 typedef struct {

@@ -541,7 +541,6 @@ typedef struct BirkinG1InitPart {
     s16 scale_x;
     s16 scale_y;
     s16 scale_z;
-    u8 pad12A[2];
     struct BirkinG1InitPart *parent_part;
     s16 col_ofs_x;
     s16 col_ofs_z;
@@ -675,7 +674,6 @@ typedef struct {
     u32 dist_to_player;
     u8 pad290[0x26];
     u8 attack_cooldown;
-    u8 pad2B7;
     u16 ai_flags;
 } BirkinG1WalkThinkActor;
 typedef struct {
@@ -695,7 +693,6 @@ typedef struct {
 } BirkinG1SwingVec3s;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -1079,7 +1076,6 @@ typedef struct {
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
-    u8 pad1E6[2];
     s32 anim_cmd;
     u8 pad1EC[8];
     s16 phase_timer;

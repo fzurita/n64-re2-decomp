@@ -207,7 +207,6 @@ typedef struct {
 typedef struct {
     u8 pad00[2];
     s8 slot_id;
-    u8 pad03[1];
     s16 vol_l;
     s16 vol_r;
 } OptuiBgmSlotState;
@@ -288,7 +287,6 @@ typedef struct {
     s16 y3;
     u8 u3;
     u8 v3;
-    s16 pad22;
     void *tex;
 } OptuiTextPoly;
 typedef struct {

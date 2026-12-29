@@ -598,7 +598,6 @@ typedef struct {
 } BirkinG3RangeWork;
 typedef struct {
     u8 combo_flag;
-    u8 pad1[1];
     s16 turn_val;
     u8 pad4[8];
     s8 stuck_timer;
@@ -1188,13 +1187,11 @@ typedef struct {
     u8 fall_phase;
     u8 pad0A[2];
     s8 turn_trigger_flag;
-    u8 pad0D;
     s16 flinch_meter;
     s8 blood_spray_state;
     s8 blood_spray_timer;
     u8 pad12[0xA];
     u8 hit_fx_type;
-    u8 pad1D;
     s16 saved_vel_x;
     s16 saved_vel_y;
     s16 saved_vel_z;
@@ -1226,7 +1223,6 @@ typedef struct {
 } BirkinG3DamageGameState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -1291,7 +1287,6 @@ typedef struct {
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
-    u8 pad1E6[2];
     s32 anim_state;
     u8 pad1EC[8];
     s16 timer_a;

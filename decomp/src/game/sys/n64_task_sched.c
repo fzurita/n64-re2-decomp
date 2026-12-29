@@ -68,14 +68,12 @@ typedef struct {
 } SchedProfSlot;
 typedef struct {
     u8 state;
-    u8 pad[7];
     u64 t_start;
     u64 t_end;
     u64 t_sum;
     u64 t_min;
     u64 t_max;
     u32 count;
-    u32 pad34;
 } TimerSlot;
 typedef struct {
     u8 raw[0x40];

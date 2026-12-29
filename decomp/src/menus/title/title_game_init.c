@@ -71,7 +71,6 @@ typedef struct {
     u8 pad19CE0[0x54];
     s16 pl_weapon_equip_flags;
     s8 pl_sub_state;
-    u8 pad19D37;
     void *player_actor_ptr;
     u8 pad19D3C[0x774C];
     s8 inv_slot_count;
@@ -109,7 +108,6 @@ typedef struct {
     u8 equip_slot_idx;
     u8 pad_config_mode;
     u8 pl_id;
-    u8 pad4F;
     Chunk44 inv_slots;
     u8 pad7C[2];
     s16 pos_x;

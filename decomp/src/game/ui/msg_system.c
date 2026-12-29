@@ -77,7 +77,6 @@ typedef struct {
     u16 pos_x;
     u16 pos_y;
     u16 draw_flags;
-    u8 padD02A[2];
     u32 saved_pause_flags;
     s32 lock_mask;
 } MsgOpenWork;
@@ -107,7 +106,6 @@ typedef struct {
     u16 pos_y;
     u16 draw_flags;
     u8 choice_lock_timer;
-    u8 padD02B;
     u32 saved_pause_flags;
     u32 lock_mask;
 } MsgWork;
@@ -136,14 +134,12 @@ typedef struct {
     u16 pos_y;
     u16 draw_flags;
     s8 lock_timer;
-    u8 pad4;
     s32 saved_pause_flags;
 } MsgChoiceWork;
 typedef struct {
     u8 count;
     u8 x;
     u8 step;
-    u8 pad3;
     u16 base_idx;
 } MenuDesc;
 typedef struct {

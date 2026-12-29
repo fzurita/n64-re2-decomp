@@ -85,7 +85,6 @@ typedef struct {
     s32 pos_y;
     u8 pad30[0x172];
     s8 floor_idx;
-    u8 pad1A3;
     s32 anim_bank_a;
     u8 pad1A8[0x70];
     s32 anim_bank_b;

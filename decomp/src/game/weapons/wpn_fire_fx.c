@@ -176,7 +176,6 @@ typedef struct {
 } Vec3s;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } WpnMatrix;
 typedef struct {
@@ -260,7 +259,6 @@ typedef struct WpnAimPlayer {
     struct WpnAimPlayer *aim_target;
     u8 pad254[0x8];
     u8 ik_flg;
-    u8 pad25D;
     s16 ground_y;
 } WpnAimPlayer;
 typedef struct {

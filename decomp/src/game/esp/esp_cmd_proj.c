@@ -126,7 +126,6 @@ typedef struct {
     s16 vel_x;
     s16 vel_y;
     s16 vel_z;
-    u8 pad_12[2];
     s32 floor_y;
     u16 be_flg;
     u8 pad_1A;
@@ -389,7 +388,6 @@ typedef struct {
 typedef struct {
     u8 pad0[2];
     u8 on_hit_cmd;
-    u8 pad03;
     u16 scale_x;
     u16 scale_y;
     u8 pad08[0x13];

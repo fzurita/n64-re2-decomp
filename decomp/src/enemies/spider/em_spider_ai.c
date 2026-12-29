@@ -413,7 +413,6 @@ typedef struct {
 } SpiderAttackWork;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -577,7 +576,6 @@ struct SpiderWallDropWork {
         struct {
             s32 w[5];
             s16 z_ofs;
-            s16 pad_16;
             s32 tail[2];
         } parts;
     } col_box;

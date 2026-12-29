@@ -263,7 +263,6 @@ typedef struct {
     u8 pad1AA[0x36];
     s32 spd_x;
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_ctrl;
     u8 pad1EC;
     s8 turn_dir;
@@ -517,7 +516,6 @@ typedef struct {
     s16 spd_x;
     u8 pad1E2[2];
     s16 spd_z;
-    u8 pad1E6[2];
     u32 anim_ctrl;
     u8 pad1EC[1];
     s8 turn_dir;
@@ -684,7 +682,6 @@ typedef struct {
     s16 spd_x;
     s16 spd_y;
     s16 spd_z;
-    u8 pad1E6[2];
     u32 anim_ctrl;
     u8 pad1EC[6];
     s16 max_hp;

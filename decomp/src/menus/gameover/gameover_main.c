@@ -290,7 +290,6 @@ typedef struct {
     u16 pad14;
     s16 target_type;
     s16 target_part_idx;
-    u16 pad1A;
 } GameOverCamCut;
 typedef struct {
     s32 hdr;
@@ -313,7 +312,6 @@ typedef struct {
     u16 orbit_ang_step;
     s32 orbit_rad_step;
     u8 partner_flag;
-    u8 pad35;
     s16 cam_y_accel;
     u8 pad38[4];
     GameOverCamCut *cam_cut;
@@ -551,7 +549,6 @@ typedef struct {
     u16 orbit_ang_step;
     s32 orbit_rad_step;
     u8 partner_flag;
-    u8 pad35;
     u16 cam_y_accel;
     u8 pad38[4];
     GameOverOrbitCamCut *cam_cut;
@@ -701,7 +698,6 @@ typedef struct {
     GameOverSplatterQuad elems[2][256];
     GameOverSplatterVec sv[17][17];
     s16 dist[17][17];
-    s16 pad7352;
     GameOverSplatterQuad elems2[3][256];
     s16 appear_delay;
     s16 mesh_ready_flag;

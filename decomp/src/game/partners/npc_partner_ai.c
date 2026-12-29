@@ -471,7 +471,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u16 pad5E;
     u8 pad60[4];
     void *parent_mtx;
     u8 pad68[0xC4];
@@ -1028,7 +1027,6 @@ typedef struct {
     u32 routine;
     u8 pad08[0x1A0];
     s16 floor_y;
-    u8 pad1AA[2];
     u32 combat_flags;
     u8 pad1B0[0x30];
     s16 move_speed;
@@ -1091,7 +1089,6 @@ typedef struct {
     s16 move_speed;
     u8 pad1E2[6];
     s32 anim_state;
-    u8 pad1EC[0];
     u8 pad1EC_x[0];
 } AdaRunStepDummyView;
 typedef struct {

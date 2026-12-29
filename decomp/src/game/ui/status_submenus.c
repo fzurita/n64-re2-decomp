@@ -358,7 +358,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u8 pad5A[2];
     s32 tint_rgb;
     Matrix32 *parent_mtx;
     u8 pad64[4];
@@ -544,7 +543,6 @@ typedef struct {
 typedef struct {
     MapUiRoomUvEntry *ptr;
     u8 cnt;
-    u8 pad[3];
 } MapUiFloorUvDesc;
 typedef struct {
     u8 pad_0[0x18208];
@@ -597,7 +595,6 @@ typedef struct {
     MapUiRoomEntry *ptr;
     u8 count;
     u8 map_flag_bit;
-    u8 pad[2];
 } MapUiFloorDesc;
 typedef struct {
     u8 pad_0[0xA];
@@ -675,7 +672,6 @@ typedef struct {
     MapUiHighlightRoomEntry *entries;
     u8 count;
     u8 flag;
-    u8 pad[2];
 } MapUiHighlightFloorDesc;
 typedef struct {
     u8 pad_0[0xA];

@@ -123,7 +123,6 @@ typedef struct {
     u8 play_state;
     u8 track_id;
     s8 seq_slot;
-    u8 pad3;
     s16 volume;
     u8 pad6[2];
 } BgmCmdSlotState;
@@ -165,7 +164,6 @@ typedef struct {
     f32 pos_y;
     f32 pos_z;
     s16 reverb_on;
-    u8 pad_22[2];
 } SndSfxQueueItemSigned;
 typedef struct {
     s32 be_flg;
@@ -191,7 +189,6 @@ typedef struct {
     f32 pos_y;
     f32 pos_z;
     s16 reverb_on;
-    u8 pad22[2];
 } SndSfxQueueItem;
 typedef struct {
     s16 vx, vy, vz, pad;
@@ -244,7 +241,6 @@ typedef struct {
     f32 pos_y;
     f32 pos_z;
     s16 reverb_on;
-    u8 pad22[2];
 } SndFootstepQueueItem;
 typedef struct {
     u8 pad00[0x19AE6];

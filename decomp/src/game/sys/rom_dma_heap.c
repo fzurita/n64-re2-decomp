@@ -29,7 +29,6 @@ typedef struct MemBlock {
 } MemBlock;
 typedef struct RomHeapFreeBlock {
     u16 flags;
-    u16 pad;
     s32 size;
     u8 pad_08[8];
 } RomHeapFreeBlock;
@@ -42,7 +41,6 @@ typedef struct {
     u16 active;
     u16 entry_count;
     u16 entry_idx;
-    u16 pad06;
     RomDmaBatchEntry *entries;
 } RomDmaBatchSubmitState;
 typedef struct {
@@ -52,10 +50,8 @@ typedef struct {
 } RomDmaThreadBatchState;
 typedef struct {
     u8 active;
-    u8 pad1;
     s16 entry_count;
     s16 entry_idx;
-    u16 pad6;
     s32 entries_addr;
     s32 done_mq_addr;
 } RomDmaStartBatchState;

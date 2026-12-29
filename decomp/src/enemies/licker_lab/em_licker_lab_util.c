@@ -252,7 +252,6 @@ typedef struct {
 } LickerAlertSenseState;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
@@ -291,7 +290,6 @@ typedef struct {
 typedef struct {
     u8 pad0[0x14];
     s16 m[3][3];
-    s16 pad26;
     s32 x;
     s32 y;
     s32 z;

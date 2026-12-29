@@ -136,7 +136,6 @@ typedef struct {
     s16 spd_x;
     u8 pad1E2[2];
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_ctrl;
     u8 pad1EC[0x30];
     s32 anim_tbl;
@@ -180,7 +179,6 @@ typedef struct {
     s16 spd_x;
     u8 pad1E2[2];
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_ctrl;
     u8 pad1EC[0x7B];
     u8 done_flag_bit;
@@ -200,7 +198,6 @@ typedef struct {
     s16 spd_x;
     s16 spd_y;
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_ctrl;
     u8 pad1EC[0x7B];
     u8 done_flag_bit;
@@ -229,7 +226,6 @@ typedef struct {
     s16 spd_x;
     u8 pad1E2[2];
     s16 spd_z;
-    u8 pad1E6[2];
     s32 anim_ctrl;
     u8 pad1EC[0x30];
     s32 anim_tbl;

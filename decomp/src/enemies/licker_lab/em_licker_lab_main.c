@@ -172,7 +172,6 @@ typedef struct {
 typedef struct {
     s32 xy;
     s16 vz;
-    s16 pad;
 } RotDeltaPair;
 typedef struct {
     s32 flags;

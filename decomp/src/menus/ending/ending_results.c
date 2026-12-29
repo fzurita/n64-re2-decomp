@@ -134,7 +134,6 @@ typedef struct {
 typedef struct {
     u8 pad0[6];
     s8 room_flags;
-    u8 pad7;
     s32 snd_bank_addr;
 } EndingRoomObj;
 typedef struct {

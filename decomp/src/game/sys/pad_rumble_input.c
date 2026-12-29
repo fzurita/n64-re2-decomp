@@ -142,7 +142,6 @@ typedef struct RumbleLargeSlot {
 } RumbleLargeSlot;
 typedef struct {
     s8 active;
-    u8 pad1;
     s16 delay;
     s16 duration;
     s16 ramp_step;

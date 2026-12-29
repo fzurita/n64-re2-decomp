@@ -347,7 +347,6 @@ typedef struct {
 typedef struct {
     u8 pad0[2];
     u8 sub_cmd_hit;
-    u8 pad3;
     u16 scale_x;
     u16 scale_y;
     u8 pad8[0x13];
@@ -485,7 +484,6 @@ typedef struct {
 typedef struct {
     u8 pad0[2];
     u8 sub_cmd_hit;
-    u8 pad3;
     u16 scale_x;
     u8 pad6[0xC];
     u16 phase_step;

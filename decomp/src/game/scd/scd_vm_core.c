@@ -246,7 +246,6 @@ typedef struct {
 } ScdPlayerEventBlock;
 typedef struct {
     u8 op;
-    u8 pad;
     u16 rel_ofs;
 } ScdIfCmd;
 typedef struct {
@@ -261,12 +260,10 @@ typedef struct {
 } ScdIfThread;
 typedef struct {
     u8 op;
-    u8 pad;
     u16 frames;
 } ScdSleepCmd;
 typedef struct {
     u8 op;
-    u8 pad;
     s16 end_ofs;
 } ScdDoCmd;
 typedef struct {
@@ -276,7 +273,6 @@ typedef struct {
 } ScdSwitchCmd;
 typedef struct {
     u8 op;
-    u8 pad;
     u16 next_ofs;
     s16 value;
 } ScdCaseCmd;
@@ -362,13 +358,11 @@ typedef struct {
 } ScdMemberSetThread;
 typedef struct {
     u8 op;
-    u8 pad;
     u16 op_and_member;
     s16 imm;
 } ScdMemberCalcCmd;
 typedef struct {
     u8 op;
-    u8 pad;
     s16 target_x;
     s16 target_z;
     s16 cone_half;
@@ -629,7 +623,6 @@ typedef struct {
     u8 op;
     u8 target_if_sp;
     u8 target_loop_sp;
-    u8 pad;
     s16 rel_ofs;
 } ScdGotoCmd;
 typedef struct {
@@ -1045,7 +1038,6 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     s16 rot_z;
-    u16 pad6A;
     u8 pad6C[4];
     void *parent_mtx;
 } ScdSuperTarget;
@@ -1061,7 +1053,6 @@ typedef struct {
 } ScdSuperSetThread;
 typedef struct {
     s16 m[3][3];
-    s16 pad;
     s32 t[3];
 } MATRIX;
 typedef struct {
