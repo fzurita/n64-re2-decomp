@@ -1,0 +1,683 @@
+{
+  "count": 67,
+  "functions": {
+    ".ovl01.text1:0x8004249c": {
+      "vma": "0x8004249c",
+      "name": "func_8004249c",
+      "section": ".ovl01.text1",
+      "size": 32,
+      "best_dw": 7,
+      "reason": "Hand-written MIPS assembly (PSX GTE-style vector copy using only t1 across 0x80042454..0x800424ec; confirmed in hard_functions.json).",
+      "wip": "build/sub_w7_p3/base_func_8004249c.c"
+    },
+    ".ovl01.text1:0x80042454": {
+      "vma": "0x80042454",
+      "name": "func_80042454",
+      "section": ".ovl01.text1",
+      "size": 72,
+      "best_dw": 17,
+      "reason": "Hand-written MIPS ASM: 8x lw/sw $t1 matrix copy ending with MIPS-III daddu $v0,$a1,$zero (0x00a0102d)",
+      "wip": ""
+    },
+    ".ovl01.text1:0x800424bc": {
+      "vma": "0x800424bc",
+      "name": "func_800424bc",
+      "section": ".ovl01.text1",
+      "size": 48,
+      "best_dw": 11,
+      "reason": "Hand-written MIPS3 ASM (GTE matrix copy): uses daddu (00a0102d) for move v0,a1 and raw lw/sw t1 loop",
+      "wip": ""
+    },
+    ".boot.text:0x80000480": {
+      "vma": "0x80000480",
+      "name": "func_80000480",
+      "section": ".boot.text",
+      "size": 112,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (boot EntryPoint crt0: explicit $sp/$gp setup, BSS clear loop with $at, break 1,2)",
+      "wip": null
+    },
+    ".boot.text:0x800004f0": {
+      "vma": "0x800004f0",
+      "name": "func_800004f0",
+      "section": ".boot.text",
+      "size": 16,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (CP0 mtc0 WatchLo/WatchHi)",
+      "wip": null
+    },
+    ".boot.text:0x80000500": {
+      "vma": "0x80000500",
+      "name": "func_80000500",
+      "section": ".boot.text",
+      "size": 12,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (CP0 mfc0 Count)",
+      "wip": null
+    },
+    ".boot.text:0x8000050c": {
+      "vma": "0x8000050c",
+      "name": "func_8000050c",
+      "section": ".boot.text",
+      "size": 12,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (CP0 mtc0 Count)",
+      "wip": null
+    },
+    ".boot.text:0x80000518": {
+      "vma": "0x80000518",
+      "name": "func_80000518",
+      "section": ".boot.text",
+      "size": 8,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (infinite spin loop b .; daddiu a0,a0,1)",
+      "wip": null
+    },
+    ".boot.text:0x800006c0": {
+      "vma": "0x800006c0",
+      "name": "func_800006c0",
+      "section": ".boot.text",
+      "size": 1572,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osExceptionPreamble/__osException: k0/k1, mfc0/mtc0, sd, daddiu)",
+      "wip": null
+    },
+    ".boot.text:0x80000ce4": {
+      "vma": "0x80000ce4",
+      "name": "func_80000ce4",
+      "section": ".boot.text",
+      "size": 240,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s send_mesg/cop1 handler: move s2,ra; jr s2)",
+      "wip": null
+    },
+    ".boot.text:0x80000dd4": {
+      "vma": "0x80000dd4",
+      "name": "func_80000dd4",
+      "section": ".boot.text",
+      "size": 308,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueAndYield: mfc0 Status, sd s0..ra, cfc1, sdc1)",
+      "wip": null
+    },
+    ".boot.text:0x80000f08": {
+      "vma": "0x80000f08",
+      "name": "func_80000f08",
+      "section": ".boot.text",
+      "size": 72,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osEnqueueThread: hand-written $t9/$t8/$t7/$t6/$at register ABI)",
+      "wip": null
+    },
+    ".boot.text:0x80000f50": {
+      "vma": "0x80000f50",
+      "name": "func_80000f50",
+      "section": ".boot.text",
+      "size": 16,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osPopThread: hand-written $t9 scratch register)",
+      "wip": null
+    },
+    ".boot.text:0x80000f60": {
+      "vma": "0x80000f60",
+      "name": "func_80000f60",
+      "section": ".boot.text",
+      "size": 544,
+      "best_dw": null,
+      "reason": "hand-written MIPS assembly (libultra exceptasm.s __osDispatchThread: mtc0 Status/EPC, eret, ld, ldc1)",
+      "wip": null
+    },
+    ".boot.text:0x800045dc": {
+      "vma": "0x800045dc",
+      "name": "func_800045dc",
+      "section": ".boot.text",
+      "size": 336,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80004cfc": {
+      "vma": "0x80004cfc",
+      "name": "func_80004cfc",
+      "section": ".boot.text",
+      "size": 456,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80004ee0": {
+      "vma": "0x80004ee0",
+      "name": "func_80004ee0",
+      "section": ".boot.text",
+      "size": 160,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x800051b8": {
+      "vma": "0x800051b8",
+      "name": "func_800051b8",
+      "section": ".boot.text",
+      "size": 100,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x8000521c": {
+      "vma": "0x8000521c",
+      "name": "func_8000521c",
+      "section": ".boot.text",
+      "size": 472,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80005438": {
+      "vma": "0x80005438",
+      "name": "func_80005438",
+      "section": ".boot.text",
+      "size": 2636,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80005e84": {
+      "vma": "0x80005e84",
+      "name": "func_80005e84",
+      "section": ".boot.text",
+      "size": 100,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80005ee8": {
+      "vma": "0x80005ee8",
+      "name": "func_80005ee8",
+      "section": ".boot.text",
+      "size": 100,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".boot.text:0x80005f4c": {
+      "vma": "0x80005f4c",
+      "name": "func_80005f4c",
+      "section": ".boot.text",
+      "size": 436,
+      "best_dw": null,
+      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
+      "wip": null
+    },
+    ".ovl02.text:0x8017ddb0": {
+      "vma": "0x8017ddb0",
+      "name": "ovl02_8017ddb0",
+      "section": ".ovl02.text",
+      "size": 412,
+      "best_dw": 46,
+      "reason": "10/10 attempts: exact size 412/412 (also al_dw=7 at 404/412), retail emits move v1,a0 + bne instead of bnel at 0xd0..0xe4",
+      "wip": "build/sub_w8_o2/wip_ovl02_8017ddb0.c"
+    },
+    ".ovl04.text:0x80180020": {
+      "vma": "0x80180020",
+      "name": "ovl04_80180020",
+      "section": ".ovl04.text",
+      "size": 464,
+      "best_dw": 67,
+      "reason": "Last function in .ovl04.text (452 B code + 12 B trailing section-end nop padding = 464 B). Body matches 100% (aligned_dw=6 vs 452B) except 1 delay-slot scheduling diff at 0x00bc..0x00c4 where retail refuses to move sw v0, 0xAD8(v1) into j 0x1801a0's delay slot (likely volatile ovl04_D_80180ad8). Hit 10-attempt cap.",
+      "wip": "/home/fzurita/git_repos/n64-re2-decomp/decomp/build/sub_w10_o0/wip_ovl04_80180020.c"
+    },
+    ".ovl01.text1:0x80048d90": {
+      "vma": "0x80048d90",
+      "name": "func_80048d90",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 860,
+      "best_dw": 198,
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "wip": "build/sub_w11_p1/wip_func_80048d90.c",
+      "note": "856/860 B (-4 B, +20 B rodata, nofix4300); 6/10 attempts used; identity block and all 4 quaternion branches match except f2/f4 swap at 9038 and missing mov.s f12,f2 at 8df0."
+    },
+    ".ovl01.text1:0x8008def4": {
+      "vma": "0x8008def4",
+      "name": "func_8008def4",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 900,
+      "best_dw": 124,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w11_p1/wip_func_8008def4.c",
+      "note": "904/900 B (+4 B, +72 B rodata); 7/10 attempts used; outer switch and cases 1..4 match 100%; inner switch cases 35..46 cross-jump/sched1 order of bf->f62=1 differs."
+    },
+    ".ovl01.text1:0x8004276c": {
+      "vma": "0x8004276c",
+      "name": "func_8004276c",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 184,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "0 attempts: hand-written MIPS III ASM using 64-bit dmult/dadd/dsra matrix-vector multiply (cannot be emitted by GCC 2.8.1 -mips2)."
+    },
+    ".ovl01.text1:0x80088388": {
+      "vma": "0x80088388",
+      "name": "func_80088388",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 272,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "0 attempts: contains bare MIPS 'break 1, 7' (0x000101cd) out-of-memory debug-assert trap at 0x8008846c; requires inline asm violating Pure-C hygiene."
+    },
+    ".ovl01.text2:0x800b63b4": {
+      "vma": "0x800b63b4",
+      "name": "func_800b63b4",
+      "seg": "ovl01_text2",
+      "section": ".ovl01.text2",
+      "size": 640,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "0 attempts: hand-written MIPS ASM (GSM DSP routine in .ovl01.text2 using direct $at arithmetic and bltzal $zero PC-relative lookup)."
+    },
+    ".ovl01.text1:0x80062930": {
+      "vma": "0x80062930",
+      "name": "func_80062930",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 592,
+      "best_dw": 95,
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "wip": "build/sub_w11_p3/wip_func_80062930.c",
+      "note": "sz=592/592, op_dw=50, ro_hit=0x800b9200; TGT has -0x50 frame with flags (&D_800e8db4[cam]) spilled to 0x10($sp) and lui $fp, 0x8011 hoisted for 00bc/01e0/01f0.",
+      "reason": "10_attempt_cap"
+    },
+    ".ovl01.text1:0x8008bb10": {
+      "vma": "0x8008bb10",
+      "name": "func_8008bb10",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 656,
+      "best_dw": 96,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w11_p3/wip_func_8008bb10.c",
+      "note": "sz=640/656 (-16 B); 0000..00bc exact; -fcse-skip-blocks carries D_800c76b0+0x18000 across 00e4..0120 (-20 B) and +4 B addu $a2,$a1,$zero at 0244.",
+      "reason": "10_attempt_cap"
+    },
+    ".ovl01.text2:0x800b3700": {
+      "vma": "0x800b3700",
+      "name": "func_800b3700",
+      "seg": "ovl01_text2",
+      "section": ".ovl01.text2",
+      "size": 4,
+      "best_dw": null,
+      "profile": "ovl01_text2",
+      "wip": "",
+      "note": "0 attempts: 4-byte single nop (0x00000000) alignment padding stub in .ovl01.text2."
+    },
+    ".ovl01.text2:0x800b62c0": {
+      "vma": "0x800b62c0",
+      "name": "func_800b62c0",
+      "seg": "ovl01_text2",
+      "section": ".ovl01.text2",
+      "size": 244,
+      "best_dw": null,
+      "profile": "ovl01_text2",
+      "wip": "",
+      "note": "0 attempts: hand-written MIPS ASM GSM DSP routine in .ovl01.text2 (bltzal $zero, 0x800b63ac + inline lookup table + direct $at/$t8/$t9 usage)."
+    },
+    ".ovl01.text1:0x8005f808": {
+      "vma": "0x8005f808",
+      "name": "func_8005f808",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 588,
+      "best_dw": 44,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p0/wip_func_8005f808.c",
+      "note": "10/10 attempts (588/588 B exact, op_dw=24): remaining diff is hoisting li $a0,255 and li $t1,-1 before the 6-slot search loop plus ori $v1,0x40 instead of li $v0,65 on p->f00 |= 0x40."
+    },
+    ".ovl01.text1:0x80084e04": {
+      "vma": "0x80084e04",
+      "name": "func_80084e04",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 672,
+      "best_dw": 66,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p0/wip_func_80084e04.c",
+      "note": "10/10 attempts (672/672 B exact, op_dw=40, aligned_op_dw=21): goto-loop + in-place tpage snapped frame (-0x98) and loop body (0x0e8..0x29c nearly 100% identical); remaining diff is pre-loop mul/load scheduling at 0x004..0x0e4 and 0x214..0x224."
+    },
+    ".ovl01.text1:0x80047d70": {
+      "vma": "0x80047d70",
+      "name": "func_80047d70",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 628,
+      "best_dw": 45,
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "wip": "build/sub_w11_p2/wip_func_80047d70.c",
+      "note": "10/10 attempts; best dw=45 op_dw=10 (628/628 on att 3, nofix4300); ptr-arith form matches 628/628 with bltz+merged lui v0 but allocates idx in v0 instead of a0; array/macro form gets a0 but flips bgez/+20B"
+    },
+    ".ovl01.text1:0x80066554": {
+      "vma": "0x80066554",
+      "name": "func_80066554",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 408,
+      "best_dw": 97,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w11_p2/wip_func_80066554.c",
+      "note": "10/10 attempts; best dw=97 (412/408 on att 5); top-tested inner loop matches, but retail emits lhu+sll16+sra16 instead of lh in Loop 2 and single dst ptr base234+412 (-8,-4,0) in both loops"
+    },
+    ".ovl01.text1:0x800421b4": {
+      "vma": "0x800421b4",
+      "name": "func_800421b4",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 184,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (dmult, dadd, daddu, dsra, lh $at, or-encoded move)."
+    },
+    ".ovl01.text1:0x800424ec": {
+      "vma": "0x800424ec",
+      "name": "func_800424ec",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 640,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "0 attempts: hand-written MIPS3 64-bit GTE matrix ASM (daddu, dmult, dsra, trapping add, lh $at, -8 frame saving $s1)."
+    },
+    ".ovl02.text:0x801847e0": {
+      "vma": "0x801847e0",
+      "name": "ovl02_801847e0",
+      "seg": "ovl02_text",
+      "section": ".ovl02.text",
+      "size": 400,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": null,
+      "note": "Non-C N64 RSP microcode (0 attempts): uses lwc2/swc2, COP2 VU opcodes 0x4A000011, mfc0/mtc0 Reserved07 SP_STATUS, DMEM loads from ."
+    },
+    ".ovl02.text:0x80184470": {
+      "vma": "0x80184470",
+      "name": "ovl02_80184470",
+      "seg": "ovl02_text",
+      "section": ".ovl02.text",
+      "size": 880,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": null,
+      "note": "Non-C N64 RSP microcode (0 attempts): uses DMEM loads from +0x0..0x24, COP2 VU 0x4A000011, lwc2, mfc0 Reserved07."
+    },
+    ".ovl02.text:0x80183b90": {
+      "vma": "0x80183b90",
+      "name": "ovl02_80183b90",
+      "seg": "ovl02_text",
+      "section": ".ovl02.text",
+      "size": 788,
+      "best_dw": 179,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o0/wip_ovl02_80183b90.c",
+      "note": "10 attempts reached. Exact 16-pixel MPEG-2 avg loop algorithm matched (792 vs 788 B); only extra move t2, a1 causes reg rotation because GCC copies d out of ."
+    },
+    ".ovl19.text:0x80161de0": {
+      "vma": "0x80161de0",
+      "name": "ovl19_80161de0",
+      "seg": "ovl19_text",
+      "section": ".ovl19.text",
+      "size": 968,
+      "best_dw": 225,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o0/wip_ovl19_80161de0.c",
+      "note": "10 attempts reached (960 vs 968 B). 100% bit-exact from 0x00EC to 0x03C4 (~180 words); only 0x00BC..0x00E8 where consecutive arg0->f00 |= 2; |= 0x04000000 need an interleaved unrelated store (discovered later on ovl32_80161fdc) to stop cse dead-store deletion."
+    },
+    ".ovl01.text1:0x80042824": {
+      "vma": "0x80042824",
+      "name": "func_80042824",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 188,
+      "best_dw": null,
+      "profile": "hand_asm",
+      "wip": null,
+      "note": "0 attempts: hand-written MIPS III ASM (GTE ApplyMatrixLV using dmult/dadd/dsra/daddu/lh $at)."
+    },
+    ".ovl01.text1:0x8008548c": {
+      "vma": "0x8008548c",
+      "name": "func_8008548c",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 332,
+      "best_dw": null,
+      "profile": "gcc281_o2_asn64",
+      "wip": null,
+      "note": "0 attempts: contains bare MIPS break 0 (0x0000000d) debug-assert at 0x80085534; requires inline asm which violates K1 Pure-C hygiene."
+    },
+    ".ovl01.text1:0x80041fe0": {
+      "vma": "0x80041fe0",
+      "name": "func_80041fe0",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 468,
+      "best_dw": null,
+      "profile": "hand_asm",
+      "wip": null,
+      "note": "0 attempts: hand-written MIPS III ASM (GTE matrix multiply using trapping add, daddu, lh $at, mult $at)."
+    },
+    ".ovl01.text1:0x8004226c": {
+      "vma": "0x8004226c",
+      "name": "func_8004226c",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 488,
+      "best_dw": null,
+      "profile": "hand_asm",
+      "wip": null,
+      "note": "0 attempts: hand-written MIPS III ASM (GTE MulMatrix0 using negative stack offset -0x8($sp), trapping add, daddu, lh $at, mult $at)."
+    },
+    ".ovl01.text2:0x800b6634": {
+      "vma": "0x800b6634",
+      "name": "func_800b6634",
+      "seg": "ovl01_text2",
+      "section": ".ovl01.text2",
+      "size": 652,
+      "best_dw": null,
+      "profile": "hand_asm",
+      "wip": null,
+      "note": "0 attempts: hand-written MIPS ASM in ovl01_text2 (GSM 06.10 DSP using -0x44($sp), bltzal/bal to 0x800b6470, direct $at loads/stores, $t5=$ra, jalr $t3)."
+    },
+    ".ovl01.text1:0x800632d8": {
+      "vma": "0x800632d8",
+      "name": "func_800632d8",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 728,
+      "best_dw": 176,
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "wip": "build/sub_w13_p3/wip_func_800632d8.c",
+      "note": "5/10 attempts: blocked by standalone .rodata alignment \u2014 retail has 12 B at 0x800b922c (f32 16352.0f at 4 mod 8 + f64 512.0 at 0 mod 8 with 0 gap), whereas standalone .o aligns .rodata to 8 and emits 16 B with 4 B internal padding (not present in ovl01 .rodata); needs multi-function TU grouping."
+    },
+    ".ovl02.text:0x80184970": {
+      "vma": "0x80184970",
+      "name": "ovl02_80184970",
+      "seg": "ovl02_text",
+      "section": ".ovl02.text",
+      "size": 336,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "",
+      "note": "Confirmed RSP microcode (COP2 vector ops lwc2/swc2, mtc0 , Reserved07); not C code (0 attempts)."
+    },
+    ".ovl20.text:0x80166220": {
+      "vma": "0x80166220",
+      "name": "ovl20_80166220",
+      "seg": "ovl20_text",
+      "section": ".ovl20.text",
+      "size": 1948,
+      "best_dw": 188,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o4/wip_ovl20_80166220.c",
+      "note": "Exact size (1948 B) and rodata (40 B, 10-entry jtbl at 0x80167ea0), exact prologue 0x000..0x068 and case 0/1; remaining diffs in case 2..6 backward Part* loops where retail emits addiu s2, v1, -376; ...; move v1, s2 instead of dual strength-reduced pointers."
+    },
+    ".ovl29.text:0x801683f4": {
+      "vma": "0x801683f4",
+      "name": "ovl29_801683f4",
+      "seg": "ovl29_text",
+      "section": ".ovl29.text",
+      "size": 1384,
+      "best_dw": 126,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o6/wip_ovl29_801683f4.c",
+      "note": "10-attempt cap: 0x00c0 li a1,100 vs li v0,100, 0x0154 move s1,s4 vs andi, and li s5,1 vs li a2,1 when Lever 30 splits cse path."
+    },
+    ".ovl01.text1:0x80062cfc": {
+      "vma": "0x80062cfc",
+      "name": "func_80062cfc",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1500,
+      "best_dw": 62,
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "wip": "build/sub_w13_p6/wip_func_80062cfc.c",
+      "note": "Exact 1500 B + 20 B rodata @ 0x800b9218 (ro_ok=True); 100% opcode-identical, pure s1/s2 + a0/a1 + a3/v0 reg swaps."
+    },
+    ".ovl01.text1:0x8008f458": {
+      "vma": "0x8008f458",
+      "name": "func_8008f458",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 4312,
+      "best_dw": 928,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p6/wip_func_8008f458.c",
+      "note": "Reached exact 4312 B (A6) and 92 B rodata @ 0x800b9fd0 (ro_ok=True); all 19 cases + has_ex_file + case 10/13 exact; remaining diff is case 0 outer loop GIV/spill ($sp-64 vs -80), -4 B case 4/5 sllv, +8 B case 14 0x44800 CSE."
+    },
+    ".ovl01.text1:0x800995fc": {
+      "vma": "0x800995fc",
+      "name": "func_800995fc",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 5872,
+      "best_dw": 1156,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p6/wip_func_800995fc.c",
+      "note": "5760/5872 B + exact 220 B rodata @ 0x800ba2f0 (ro_ok=True) + exact sp -112 frame + 0000..042c 0-byte diff; remaining -112 B is spill/rematerialization threshold for local GlobalC76B0 *g ($t4 vs $t8)."
+    },
+    ".ovl01.text1:0x80031460": {
+      "vma": "0x80031460",
+      "name": "func_80031460",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1472,
+      "best_dw": 368,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p4/wip_func_80031460.c",
+      "note": "Non-C hand-written N64 RSP/COP2 vector ASM (lwc2, swc2, cfc2, ctc2, mtc0, break 0)."
+    },
+    ".ovl01.text1:0x800856f0": {
+      "vma": "0x800856f0",
+      "name": "func_800856f0",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 7652,
+      "best_dw": 1371,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p4/wip_func_800856f0.c",
+      "note": "size=7644/7652 (-8 B), aligned_dw=112, aligned_op_dw=62 (1851/1913 opcodes), rodata=0 (no jump table; if/else-if chain); 0x0000..0x054c 0-diff and all 6 gDPLoadBlock formats opcode-exact; blocker is bit stealing $s8 from pass in nested while(1)."
+    },
+    ".ovl02.text:0x80184060": {
+      "vma": "0x80184060",
+      "name": "ovl02_80184060",
+      "seg": "ovl02_text",
+      "section": ".ovl02.text",
+      "size": 1040,
+      "best_dw": 9999,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o7/wip_ovl02_80184060.c",
+      "note": "RSP microcode (lwc2/swc2/mtc0/mfc0/break) in ovl02 tail >= 0x80184000; not MIPS C code."
+    },
+    ".ovl31.text:0x80169fb8": {
+      "vma": "0x80169fb8",
+      "name": "ovl31_80169fb8",
+      "seg": "ovl31_text",
+      "section": ".ovl31.text",
+      "size": 1104,
+      "best_dw": 65,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w14_o7/wip_ovl31_80169fb8.c",
+      "note": "sz=1104/1104, op_dw=2 (9 attempts). Pure $s1/$s2/$s3 callee-saved register rotation."
+    },
+    ".ovl01.text1:0x80067198": {
+      "vma": "0x80067198",
+      "name": "func_80067198",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 992,
+      "best_dw": 45,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p7/wip_func_80067198.c",
+      "note": "Exact 992 B; 0000..0060 and 01b0..03dc match opcodes; remaining diff is regalloc/sched of 6 signed /18 divisions (00d4..0180, s3/s4/s1 rotation + mflo a3 vs a1)."
+    },
+    ".ovl01.text1:0x8009202c": {
+      "vma": "0x8009202c",
+      "name": "func_8009202c",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1168,
+      "best_dw": 207,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p7/wip_func_8009202c.c",
+      "note": "Full control flow matches (D_8012fa24 2nd arg to func_80091a70 restored; aligned_dw=63, aligned_op_dw=33, size 1152 vs 1168 B); s8 keeps &D_800df6b0 and spills pcol (&spr->f_0xA) to 20(sp) instead of keeping pcol in s7."
+    },
+    ".ovl01.text1:0x8009109c": {
+      "vma": "0x8009109c",
+      "name": "func_8009109c",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1692,
+      "best_dw": 98,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p7/wip_func_8009109c.c",
+      "note": "Exact 1692 B (aligned_dw=72, aligned_op_dw=8); 0000..00a8, Loop 2 (0168..01b8), Loop 3 body (01ec..04d4), and epilogue (04d8..0698) match opcodes/sched; remaining diff is s3/s4 (col/cnt) swap + Loop 1 hoisting (D_8012f988 vs D_800e8d94) + pcol init placement (01bc vs 01e8)."
+    },
+    ".ovl01.text1:0x80037780": {
+      "vma": "0x80037780",
+      "name": "func_80037780",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1232,
+      "best_dw": 124,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p5/wip_func_80037780.c",
+      "note": "9/10 attempts: exact 1232/1232 B, op_dw=12, al_op=6; remaining diffs are reg-alloc swaps."
+    },
+    ".ovl01.text1:0x800635b0": {
+      "vma": "0x800635b0",
+      "name": "func_800635b0",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 6720,
+      "best_dw": 1442,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p5/wip_func_800635b0.c",
+      "note": "10/10 attempts: 6704/6720 B (-16 B), aligned=396, al_op=22 (98.7% opcode-exact), exact 64 B rodata string table @ 0x800b925c and exact -104 stack; only 4-insn dead lui v1,0x1 + STEP reload around 0x0400 (D_800e1124=0xD05) prevents exact size."
+    },
+    ".ovl01.text1:0x800667d4": {
+      "vma": "0x800667d4",
+      "name": "func_800667d4",
+      "seg": "ovl01_text1",
+      "section": ".ovl01.text1",
+      "size": 1132,
+      "best_dw": 126,
+      "profile": "gcc281_o2_asn64",
+      "wip": "build/sub_w13_p5/wip_func_800667d4.c",
+      "note": "10/10 attempts: 1116/1132 B (-16 B), al_op=37, exact 52 B rodata."
+    }
+  }
+}

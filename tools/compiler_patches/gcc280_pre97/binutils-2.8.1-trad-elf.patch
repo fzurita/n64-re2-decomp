@@ -1,0 +1,26 @@
+--- a/binutils-2.8.1/bfd/elf32-mips.c	1997-05-26 13:34:03.000000000 -0400
++++ b/binutils-2.8.1/bfd/elf32-mips.c	2026-12-29 09:46:35.334903014 -0500
+@@ -1762,7 +1762,11 @@
+      bfd *abfd;
+      asymbol *sym;
+ {
+-  return (sym->flags & BSF_SECTION_SYM) == 0 ? true : false;
++  /* Standard SVR4 / tradbigmips ELF split: only externally visible symbols
++     are global so modern GNU ld accepts .symtab sh_info.  */
++  return ((sym->flags & (BSF_GLOBAL | BSF_WEAK)) != 0
++	  || bfd_is_und_section (bfd_get_section (sym))
++	  || bfd_is_com_section (bfd_get_section (sym)));
+ }
+ 
+ /* Set the right machine number for a MIPS ELF file.  This is used for
+--- a/binutils-2.8.1/gas/config/tc-mips.c	1997-05-26 13:32:40.000000000 -0400
++++ b/binutils-2.8.1/gas/config/tc-mips.c	2026-12-29 09:46:35.350903011 -0500
+@@ -8134,7 +8134,7 @@
+       break;
+ 
+     case 'O':
+-      if (arg && arg[1] == '0')
++      if (arg && (arg[0] == '0' || arg[1] == '0'))
+ 	mips_optimize = 1;
+       else
+ 	mips_optimize = 2;

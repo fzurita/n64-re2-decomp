@@ -1,0 +1,234 @@
+typedef signed char s8;
+typedef unsigned char u8;
+typedef signed short s16;
+typedef unsigned short u16;
+typedef signed int s32;
+typedef unsigned int u32;
+typedef float f32;
+typedef double f64;
+
+typedef struct {
+    u8 pad00[0x1C];
+    u8 *f1C;
+} CamMaskEntry;
+
+typedef struct {
+    u8 pad00[0x24];
+    CamMaskEntry *f24;
+} Sub27C;
+
+typedef struct {
+    u8 pad00[0x1827C];
+    Sub27C *f1827C;
+    u8 pad18280[0x17BC];
+    u32 f19A3C;
+    u8 pad19A40[0x7BBC];
+    s16 f215FC;
+} GlobalC76B0;
+
+typedef struct {
+    s16 f00;
+    s16 f02;
+    s16 f04;
+    u16 f06;
+    u16 f08;
+    u16 f0A;
+} MaskHdr;
+
+typedef struct {
+    u32 f00;
+    u32 f04;
+    u32 f08;
+    u32 f0C;
+    u32 f10;
+    u32 f14;
+    u32 f18;
+} MaskState;
+
+extern GlobalC76B0 D_800c76b0;
+extern u8 D_800e8db4[][0x10];
+extern u16 *D_8010b6f8;
+extern u32 D_801137d8;
+extern u32 D_801137dc;
+extern u8 *D_80139bf0[];
+extern u16 D_80139df0;
+extern u16 D_80139df2;
+extern f32 D_80139df4;
+extern f32 D_80139df8;
+extern u32 D_80139dfc;
+extern MaskState D_80139e00;
+
+s32 func_800837ac(u8 *, u32);
+u32 func_80062c70(f32);
+
+void func_80062cfc(u8 arg0) {
+    s16 cam;
+    u16 x;
+    u16 y;
+    u16 x0;
+    u16 y0;
+    u16 x_end;
+    u16 y_end;
+    u8 *ptr;
+    u32 count;
+    u8 *flag_tbl;
+    MaskHdr *hdr;
+    u32 run;
+
+    if ((D_800c76b0.f19A3C & 0x40200000) != 0x40000000) {
+        return;
+    }
+
+    cam = D_800c76b0.f215FC;
+    ptr = D_800c76b0.f1827C->f24[cam].f1C;
+    if (ptr == (u8 *)-1) {
+        return;
+    }
+
+    D_80139df0 = *(u16 *)ptr;
+    ptr += 2;
+    D_80139df2 = *(u16 *)ptr;
+    ptr += 2;
+    count = *(u16 *)ptr;
+    ptr += 2;
+    D_80139dfc = count;
+
+    flag_tbl = D_800e8db4[cam];
+    D_80139df4 = (f32)D_801137d8 / (f32)D_80139df0;
+    D_80139df8 = (f32)D_801137dc / (f32)D_80139df2;
+
+    if (arg0 != 0) {
+        while (1) {
+            s32 active;
+
+            if (count-- == 0) {
+                break;
+            }
+            hdr = (MaskHdr *)ptr;
+            active = func_800837ac(flag_tbl, (*(u16 *)ptr) & 0x7FFF);
+            ptr += sizeof(MaskHdr);
+            if (hdr->f00 & 0x8000) {
+                ptr = (u8 *)(((u32)ptr + 7) & ~7);
+                ptr += (u32)hdr->f08 * (u32)hdr->f0A;
+            } else {
+                u16 z;
+
+                D_80139bf0[count] = 0;
+                x0 = hdr->f02;
+                if (hdr->f02 < 0) {
+                    x0 = 0;
+                }
+                y0 = hdr->f04;
+                x = x0;
+                if (hdr->f04 < 0) {
+                    y0 = 0;
+                }
+                y = y0;
+                z = func_80062c70((f32)hdr->f06) | 1;
+                x_end = hdr->f08 + x0;
+                y_end = hdr->f0A + y0;
+
+                while (1) {
+                    if (y >= y_end) {
+                        break;
+                    }
+                    while (1) {
+                        if (x == x_end) {
+                            break;
+                        }
+                        run = *ptr++;
+                        if (run & 0x80) {
+                            run &= 0x7F;
+                            x += run;
+                            continue;
+                        }
+                        if (active != 0) {
+                            u16 cy;
+                            u16 sx1;
+                            u16 sx0;
+                            u16 cx;
+                            u16 sy1;
+                            u16 sy0;
+                            cy = y;
+                            sx1 = x + run;
+                            sx0 = (u32)(x * D_80139df4);
+                            cx = sx0;
+                            sx1 = (u32)(sx1 * D_80139df4);
+                            sy1 = (u32)((cy + 1) * D_80139df8);
+                            sy0 = (u32)(cy * D_80139df8);
+                            cy = sy0;
+
+                            while (cy++ < sy1) {
+                                u16 *dst = D_8010b6f8 + cx + cy * D_801137d8;
+                                do {
+                                    if (z < *dst) {
+                                        *dst = z;
+                                    }
+                                    dst++;
+                                } while (cx++ < sx1);
+                                cx = sx0;
+                            }
+                        }
+                        x += run;
+                        if ((count << 1) & 1U) { u32 t = run; t ^= run + 1; do { t ^= x; } while (0); D_80139dfc = t; }
+                    }
+                    x = x0;
+                    y++;
+                }
+            }
+            if ((u32)ptr & 1) {
+                ptr++;
+            }
+        }
+    } else {
+        D_80139e00.f0C = 0x100;
+        D_80139e00.f18 = 0;
+        D_80139e00.f10 = 1;
+        D_80139e00.f00 = 1;
+
+        while (count-- != 0) {
+            hdr = (MaskHdr *)ptr;
+            D_80139bf0[count] = ptr;
+            ptr += sizeof(MaskHdr);
+            if (hdr->f00 & 0x8000) {
+                D_80139e00.f18 = 1;
+                ptr = (u8 *)(((u32)ptr + 7) & ~7);
+                ptr += (u32)hdr->f08 * (u32)hdr->f0A;
+            } else {
+                D_80139bf0[count] = 0;
+                x0 = hdr->f02;
+                if (hdr->f02 < 0) {
+                    x0 = 0;
+                }
+                y0 = hdr->f04;
+                x = x0;
+                if (hdr->f04 < 0) {
+                    y0 = 0;
+                }
+                y = y0;
+                x_end = hdr->f08 + x0;
+                y_end = hdr->f0A + y0;
+
+                while (y < y_end) {
+                    while (x != x_end) {
+                        run = *ptr++;
+                        if (run & 0x80) {
+                            run &= 0x7F;
+                        }
+                        x += run;
+                    }
+                    x = x0;
+                    y++;
+                }
+            }
+            if ((u32)ptr & 1) {
+                ptr++;
+            }
+        }
+
+        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+        if (D_80139e00.f18 != 0) {
+            D_80139e00.f18 = (u32)ptr;
+        }
+    }
+}

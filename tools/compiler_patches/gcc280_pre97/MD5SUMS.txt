@@ -1,0 +1,6 @@
+# Reference hashes (binaries intentionally NOT shipped — patches only)
+311829e9c36080fb54b0145285746a9e  gcc-2.8.1.tar.gz (pristine FSF upstream base)
+787229d600b8bb58fe7e75ea30445e44  binutils-2.8.1.tar.gz (pristine FSF upstream base)
+597df65db9c1c26d56547c0219462c2b  gcc-2.8.1-host-x86_64.patch
+29555ca5707383d51147dcd1ba8aec1a  gcc-2.8.1-revert-jul11-1997-mips-epilogue.patch
+8e4defe9328ab19d9208d486f8d040e8  binutils-2.8.1-trad-elf.patch

@@ -1,0 +1,26 @@
+typedef unsigned char u8;
+typedef signed char s8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
+typedef unsigned long long u64;
+typedef long long s64;
+typedef float f32;
+typedef double f64;
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+
+extern u8 ovl12_D_80166f78[];
+void ovl12_80166590(void *arg0, s16 arg1) {
+    u8 temp_v1;
+
+    temp_v1 = ovl12_D_80166f78[arg1 != 0 ? (arg1 > 0) * 2 : 1];
+    if ((*(u8 *)((s8 *)(arg0) + (0x1E8))) != temp_v1) {
+        (*(u8 *)((s8 *)(arg0) + (0x1E8))) = temp_v1;
+        if ((u8)(*(u8 *)((s8 *)(arg0) + (0x1EA))) < 7U) {
+            (*(u8 *)((s8 *)(arg0) + (0x1EA))) = 0xFU;
+        }
+    }
+}
