@@ -33,7 +33,7 @@ typedef struct {
     u8 pad30[0xA];
     u16 scale;
     u8 pad3C[0x30];
-    void *parent_mtx;
+    F5_PTR_CELL(void) parent_mtx;
 } EspWaterGeyserSlot;
 typedef struct {
     s8 active;
@@ -73,7 +73,7 @@ typedef struct {
     u8 pos_vec[0xE];
     u16 scale;
     u8 pad3C[0x30];
-    void *parent_mtx;
+    F5_PTR_CELL(void) parent_mtx;
 } EspSparkBurstSlot;
 typedef struct {
     u8 pad00[0x12];
@@ -89,7 +89,7 @@ typedef struct { u8 pad_0[2]; u8 frame_duration; u8 pad_end[5]; } EspAnimSeqEntr
 typedef struct {
     u8 active; u8 cmd_id; u8 pad2[7]; s8 vel_flag; u8 padA[4]; s16 vel_y;
     u8 pad10[0x10]; u8 anim_timer; u8 anim_frame; u8 pad22[0x12];
-    s16 pos_x; s16 pos_y; s16 pos_z; u8 pad3A[0x36]; EspAnimSeqEntry *anim_seq_tbl;
+    s16 pos_x; s16 pos_y; s16 pos_z; u8 pad3A[0x36]; F5_PTR_CELL(EspAnimSeqEntry) anim_seq_tbl;
 } EspDropletSplashSlot;
 
 extern s32 k_gte_identity_mtx;
@@ -132,39 +132,39 @@ void esp_cmd_water_geyser_sequence(void) {
             p->slot_flags = ESP_GEYSER_SLOT_FLAGS;
         }
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->saved_pos_y = (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 180) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 180) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y -= ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 300) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 150) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 150) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y -= ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 290) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 120) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 120) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         break;
     case ESP_GEYSER_STEP_RISE_MID:
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->step = ESP_GEYSER_STEP_PEAK;
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y -= ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 260) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 115) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 115) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y -= ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 230) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         break;
     case ESP_GEYSER_STEP_PEAK:
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->step = ESP_GEYSER_STEP_FALL_MID;
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y -= ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 190) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 90) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 90) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         break;
     case ESP_GEYSER_STEP_FALL_MID:
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->step = ESP_GEYSER_STEP_FALL_BASE_END;
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y += ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 190) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 90) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 90) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y += ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 230) / FX_ONE;
-        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 105) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags | 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 105) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         break;
     case ESP_GEYSER_STEP_FALL_BASE_END:
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y += ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 260) / FX_ONE;
-        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 110) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 110) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y += ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 290) / FX_ONE;
-        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 140) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 140) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_y += ((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 300) / FX_ONE;
-        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 170) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
-        esp_spawn_deferred(((flags + 4) << 16) | ESP_CMD_WATER_GEYSER_BASE | (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags + 1) << 16) | ESP_CMD_WATER_GEYSER_BASE | (((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale * 170) / ESP_SCALE_PCT_DIV), (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle + (actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
+        esp_spawn_deferred(((flags + 4) << 16) | ESP_CMD_WATER_GEYSER_BASE | (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->scale, (F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->yaw_angle, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot))->pos_x);
         {
             EspWaterGeyserSlot *p = F5_PTR_GET(g_esp_cur_slot, EspWaterGeyserSlot);
             p->cmd_id = 0;
@@ -208,19 +208,19 @@ void esp_cmd_spark_burst_sequence(void) {
     EspSparkBurstSlot *p;
     switch ((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->step) {
     case ESP_SPARK_STEP_INIT_SINGLE:
-        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
+        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
         break;
     case ESP_SPARK_STEP_DOUBLE_A:
     case ESP_SPARK_STEP_DOUBLE_B:
-        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
-        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
+        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
+        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
         break;
     case ESP_SPARK_STEP_WAIT_A:
     case ESP_SPARK_STEP_WAIT_B:
     case ESP_SPARK_STEP_WAIT_C:
         break;
     case ESP_SPARK_STEP_FINAL_END:
-        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
+        esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->scale | ESP_CMD_SPARK_BURST, (F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->yaw_angle + (u8)(actor_rand_u8() % ESP_RAND_YAW_MOD) * ESP_RAND_YAW_STEP, F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->parent_mtx, void), &(F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot))->pos_vec);
         p = F5_PTR_GET(g_esp_cur_slot, EspSparkBurstSlot);
         p->cmd_id = 0;
         p->active = 0;
@@ -240,7 +240,7 @@ void esp_cmd_droplet_floor_splash(void) {
         u32 off;
         (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_frame = ESP_DROPLET_SPLASH_FRAME;
         off = (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_frame * 8;
-        tab = (u8 *)(F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_seq_tbl;
+        tab = (u8 *)F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_seq_tbl, EspAnimSeqEntry);
         tab += off;
         (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_timer = tab[2];
         p1 = F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot); p1->cmd_id = 0; p1->active = 0;
@@ -257,7 +257,7 @@ void esp_cmd_droplet_floor_splash(void) {
         u32 off;
         (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_frame = ESP_DROPLET_SPLASH_FRAME;
         off = (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_frame * 8;
-        tab = (u8 *)(F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_seq_tbl;
+        tab = (u8 *)F5_PTR_GET((F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_seq_tbl, EspAnimSeqEntry);
         tab += off;
         (F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot))->anim_timer = tab[2];
         p1 = F5_PTR_GET(g_esp_cur_slot, EspDropletSplashSlot); p1->cmd_id = 0; p1->active = 0;

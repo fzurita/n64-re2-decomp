@@ -60,9 +60,9 @@ typedef struct {
     u8 pad0[0x10];
     Gfx gfx0[1];
     u8 pad18[0x181E8];
-    Gfx *dl_3d_cur;
-    Gfx *dl_ovl0_cur;
-    Gfx *dl_ovl1_cur;
+    F5_PTR_CELL(Gfx) dl_3d_cur;
+    F5_PTR_CELL(Gfx) dl_ovl0_cur;
+    F5_PTR_CELL(Gfx) dl_ovl1_cur;
     u8 pad1820C[2];
     u8 pad_hi;
     u8 pad_lo;
@@ -227,7 +227,7 @@ typedef struct {
 } FadeUpdateCtrl;
 typedef struct {
     u8 pad0[0x18208];
-    Gfx *dl_ovl1_cur;
+    F5_PTR_CELL(Gfx) dl_ovl1_cur;
     u8 pad1820C[0x1830];
     s32 sys_flags;
     u8 pad19A40[0x1C];
@@ -235,7 +235,7 @@ typedef struct {
 } FadeUpdateGameState;
 typedef struct {
     u8 pad0[0x208];
-    Gfx *dl_ovl1_cur;
+    F5_PTR_CELL(Gfx) dl_ovl1_cur;
 } MainGameStateHi;
 typedef struct {
     u8 pad0[7];
@@ -421,23 +421,23 @@ void main_frame_tick(void) {
     Gfx *p2;
     s32 n;
 
-    n = g->dl_3d_cur - p0;
+    n = F5_PTR_GET(g->dl_3d_cur, Gfx) - p0;
     if (g_main_dl_3d_peak_len < n) {
         g_main_dl_3d_peak_len = n;
     }
     p1 = g_gfx_overlay_dl_buf_a;
-    n = g->dl_ovl0_cur - p1;
+    n = F5_PTR_GET(g->dl_ovl0_cur, Gfx) - p1;
     if (g_main_dl_ovl0_peak_len < n) {
         g_main_dl_ovl0_peak_len = n;
     }
     p2 = g_gfx_overlay_dl_buf_b;
-    n = g->dl_ovl1_cur - p2;
+    n = F5_PTR_GET(g->dl_ovl1_cur, Gfx) - p2;
     if (g_main_dl_ovl1_peak_len < n) {
         g_main_dl_ovl1_peak_len = n;
     }
-    g->dl_3d_cur = p0;
-    g->dl_ovl0_cur = p1;
-    g->dl_ovl1_cur = p2;
+    F5_PTR_SET(g->dl_3d_cur, Gfx, p0);
+    F5_PTR_SET(g->dl_ovl0_cur, Gfx, p1);
+    F5_PTR_SET(g->dl_ovl1_cur, Gfx, p2);
 
     if (g->sys_flags & MAIN_SYS_FLAG_RESET_TITLE) {
         main_reset_to_title();
@@ -508,7 +508,7 @@ void main_frame_tick(void) {
             n64_sched_set_vi_swap_enable(0);
         }
         prim_reset_rdp_cache();
-        ((MainTickGameState *)g_game_state)->dl_ovl1_cur = prim_draw_tile(((MainTickGameState *)g_game_state)->dl_ovl1_cur, e->ch0_tile_buf);
+        F5_PTR_SET(((MainTickGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((MainTickGameState *)g_game_state)->dl_ovl1_cur, Gfx), e->ch0_tile_buf));
         e->ch0_level -= 2;
         if (e->ch0_level < 0) {
             ((MainTickGameState *)g_game_state)->sys_flags &= ~MAIN_SYS_FLAG_FLASH_FADE;
@@ -1004,7 +1004,7 @@ void fade_update_and_draw_all(void) {
             p->prim.a = p->level >> 7;
             p->level += p->step;
             if (p->prim.a != 0 && ((FadeUpdateCtrl *)g_screen_fade_ctrl)->bg_clear_mode != 5) {
-                g_game_state_hi.dl_ovl1_cur = prim_draw_tile(g_game_state_hi.dl_ovl1_cur, &p->prim);
+                F5_PTR_SET(g_game_state_hi.dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(g_game_state_hi.dl_ovl1_cur, Gfx), &p->prim));
             }
         }
         { s32 da = i, db = (s32)p; da ^= db; db ^= da; da ^= db; db ^= da; }
@@ -1022,8 +1022,8 @@ void fade_update_and_draw_all(void) {
     g_fade_letterbox_tiles[1].alpha = ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
     g_fade_letterbox_tiles[0].alpha = ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
     if (!(((FadeUpdateGameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_HIDE_LETTERBOX) && ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha != 0) {
-        ((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur = prim_draw_tile(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, &g_fade_letterbox_tiles[0]);
-        ((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur = prim_draw_tile(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, &g_fade_letterbox_tiles[1]);
+        F5_PTR_SET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx), &g_fade_letterbox_tiles[0]));
+        F5_PTR_SET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx), &g_fade_letterbox_tiles[1]));
     }
 }
 

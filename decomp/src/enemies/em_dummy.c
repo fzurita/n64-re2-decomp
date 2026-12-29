@@ -36,8 +36,8 @@ typedef struct {
 } DummyEmGameStatus;
 typedef struct {
     u8 pad0[0x18298];
-    void *pl_hit_cbs[0x40];
-    void *pl_dead_cbs[0x40];
+    F5_PTR_CELL(void) pl_hit_cbs[0x40];
+    F5_PTR_CELL(void) pl_dead_cbs[0x40];
 } DummyEmCallbackTable;
 typedef struct { u8 pad[5]; u8 routine_1; } DummyEmRoutineWork;
 typedef struct {
@@ -90,11 +90,11 @@ typedef struct {
     u8 pad1F0[2];
     s16 hp;
     u8 pad1F4[0x14];
-    void *shadow_slot;
+    F5_PTR_CELL(void) shadow_slot;
     u8 pad20C[0xC];
     s32 skel_data_ptr;
     u8 pad21C[0x18];
-    DummyEmPart *parts;
+    F5_PTR_CELL(DummyEmPart) parts;
     u8 pad238[0x24];
     u8 damage_state;
     u8 pad25D[7];
@@ -226,9 +226,9 @@ void dummy_em_init(DummyEmWork *em) {
     em->col_ofs_x = 0;
     em->col_ofs_z = 0;
     em->be_flg |= DUMMY_BE_FLAG_INIT;
-    shadow_alloc_slot(&em->shadow_slot, 0, DUMMY_SHADOW_SIZE_PACKED, 0, &em->parts->world_x);
-    ((DummyEmCallbackTable *)g_game_state)->pl_hit_cbs[em->actor_id - EM_ID_ZOMBIE_COP] = &dummy_em_player_hit_dispatch;
-    ((DummyEmCallbackTable *)g_game_state)->pl_dead_cbs[em->actor_id - EM_ID_ZOMBIE_COP] = &dummy_em_player_dead_dispatch;
+    shadow_alloc_slot(&em->shadow_slot, 0, DUMMY_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(em->parts, DummyEmPart)->world_x);
+    F5_PTR_SET(((DummyEmCallbackTable *)g_game_state)->pl_hit_cbs[em->actor_id - EM_ID_ZOMBIE_COP], void, &dummy_em_player_hit_dispatch);
+    F5_PTR_SET(((DummyEmCallbackTable *)g_game_state)->pl_dead_cbs[em->actor_id - EM_ID_ZOMBIE_COP], void, &dummy_em_player_dead_dispatch);
     em->be_flg |= BE_FLAG_COLLIDE;
 }
 
@@ -288,7 +288,7 @@ s32 dummy_em_idle_anim(DummyEmWork *em, s32 anim_data, s32 skel_data) {
     }
 }
 
-void dummy_em_turn_track(s32 em) {
+void dummy_em_turn_track(void *em) {
     s32 pad[14];
     actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_WIDE);
     actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_NEAR);

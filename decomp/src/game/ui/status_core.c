@@ -193,7 +193,7 @@ typedef struct {
     u8 room10_hidden;
 } MapFloorRoomDesc;
 typedef struct {
-    MapFloorRoomDesc *arr[1];
+    F5_PTR_CELL(MapFloorRoomDesc) arr[1];
     u8 pad04[4];
 } MapFloorDescEntry;
 typedef void (*StatModeHandlerFn)(void);
@@ -205,11 +205,11 @@ typedef struct {
 } StatMainInvSlot;
 typedef struct {
     u8 pad0[0x2C];
-    void *room_light_ptr;
+    F5_PTR_CELL(void) room_light_ptr;
 } StatMainRdtHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    StatMainRdtHeader *rdt_hdr;
+    F5_PTR_CELL(StatMainRdtHeader) rdt_hdr;
     u8 pad18280[0x17DC];
     s32 status_flg;
     u8 pad19A60[0x7A28];
@@ -280,13 +280,13 @@ typedef struct {
 } StatRdtCamEntry;
 typedef struct {
     u8 pad0[0x24];
-    StatRdtCamEntry *cam_list;
+    F5_PTR_CELL(StatRdtCamEntry) cam_list;
     u8 pad28[4];
-    void *room_light_ptr;
+    F5_PTR_CELL(void) room_light_ptr;
 } StatExitRdtHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    StatExitRdtHeader *rdt_hdr;
+    F5_PTR_CELL(StatExitRdtHeader) rdt_hdr;
     u8 pad18280[0x17DC];
     u32 status_flg;
     u8 pad19A60[0x1CA];
@@ -415,7 +415,7 @@ typedef struct {
 typedef struct {
     u8 pad0[3];
     u8 cnt;
-    StatCombineRecipePair *pairs;
+    F5_PTR_CELL(StatCombineRecipePair) pairs;
 } StatCombineAttrEntry;
 typedef struct {
     u8 pad0[0x21818];
@@ -706,7 +706,7 @@ void statcore_init_session_flags(void) {
     }
     if (((StatSessionGameState *)g_game_state)->status_flg >= 0) {
         if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_EXTRA_MAP) {
-            MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
+            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
             if ((((StatSessionGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
                 bitflag_set(&g_map_special_icon_flags, 4);
             }
@@ -714,24 +714,24 @@ void statcore_init_session_flags(void) {
             p->room1_hidden = 0;
             p->room2_hidden = 0;
             p->room9_hidden = 0;
-            p = g_mapui_floor_desc_tbl[5].arr[0];
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
             p->room1_hidden = 0;
             p->room9_hidden = 0;
             p->room10_hidden = 0;
         } else {
-            MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
+            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
             p->room0_hidden = 1;
             p->room1_hidden = 1;
             p->room2_hidden = 1;
             p->room9_hidden = 1;
-            p = g_mapui_floor_desc_tbl[5].arr[0];
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
             p->room1_hidden = 1;
             p->room9_hidden = 1;
             p->room10_hidden = 1;
         }
     } else {
         if (((StatSessionGameState *)g_game_state)->status_flg & (STAT_STATUS_FLAG_SCENARIO_B | STAT_STATUS_FLAG_EXTRA_MAP)) {
-            MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
+            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
             p->room8_x = STAT_MAP_ROOM8_CLAIRE_B_X;
             p->room8_y = STAT_MAP_ROOM8_CLAIRE_B_Y;
             p->room8_w = STAT_MAP_ROOM8_CLAIRE_B_W;
@@ -745,12 +745,12 @@ void statcore_init_session_flags(void) {
             p->room1_hidden = 0;
             p->room2_hidden = 0;
             p->room9_hidden = 0;
-            p = g_mapui_floor_desc_tbl[5].arr[0];
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
             p->room1_hidden = 0;
             p->room9_hidden = 0;
             p->room10_hidden = 0;
         } else {
-            MapFloorRoomDesc *p = g_mapui_floor_desc_tbl[6].arr[0];
+            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
             p->room8_x = STAT_MAP_ROOM8_CLAIRE_A_X;
             p->room8_y = STAT_MAP_ROOM8_CLAIRE_A_Y;
             p->room8_w = STAT_MAP_ROOM8_CLAIRE_A_W;
@@ -761,7 +761,7 @@ void statcore_init_session_flags(void) {
             p->room1_hidden = 1;
             p->room2_hidden = 1;
             p->room9_hidden = 1;
-            p = g_mapui_floor_desc_tbl[5].arr[0];
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
             p->room1_hidden = 1;
             p->room9_hidden = 1;
             p->room10_hidden = 1;
@@ -817,9 +817,9 @@ void statcore_main_entry(void) {
         }
     }
     g_stat_saved_cam_cut = ((StatMainGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
-    F5_PTR_SET(g_stat_saved_room_light_ptr, void, ((StatMainGameState *)g_game_state)->rdt_hdr->room_light_ptr);
+    F5_PTR_SET(g_stat_saved_room_light_ptr, void, F5_PTR_GET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatMainRdtHeader)->room_light_ptr, void));
     ((StatMainGameState *)g_game_state)->cam_cut_union.cam_cut_word = 0;
-    ((StatMainGameState *)g_game_state)->rdt_hdr->room_light_ptr = &k_stat_dummy_room_header;
+    F5_PTR_SET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatMainRdtHeader)->room_light_ptr, void, &k_stat_dummy_room_header);
     statdraw_init_inv_grid_frame();
     statdraw_init_qty_digit_sprites();
     statdraw_init_equip_box_sprites();
@@ -912,9 +912,9 @@ void statcore_exit_cleanup(void) {
     {
         s32 cam = g_stat_saved_cam_cut;
         ((StatExitGameState *)g_game_state)->cur_cam_cut = cam;
-        gfx_cam_set_projection(((StatExitGameState *)g_game_state)->rdt_hdr->cam_list[cam].fov_fixed >> 7);
+        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatExitRdtHeader)->cam_list, StatRdtCamEntry)[cam].fov_fixed >> 7);
     }
-    ((StatExitGameState *)g_game_state)->rdt_hdr->room_light_ptr = F5_PTR_GET(g_stat_saved_room_light_ptr, void);
+    F5_PTR_SET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatExitRdtHeader)->room_light_ptr, void, F5_PTR_GET(g_stat_saved_room_light_ptr, void));
     task_resume(0);
     g_main_cached_bg1_id = -1;
     g_main_cached_bg0_id = -1;
@@ -1139,7 +1139,7 @@ u8 statcore_find_combine_recipe(void) {
     if (d != c && vd != 0) {
         u32 cnt = ((StatCombineAttrEntry *)g_stat_item_attr_tbl)[vc].cnt;
         if (cnt != 0) {
-            p = ((StatCombineAttrEntry *)g_stat_item_attr_tbl)[vc].pairs;
+            p = F5_PTR_GET(((StatCombineAttrEntry *)g_stat_item_attr_tbl)[vc].pairs, StatCombineRecipePair);
             do {
                 i++;
                 if (p->partner_item_id == vd) {

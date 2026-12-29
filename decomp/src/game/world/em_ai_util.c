@@ -45,13 +45,13 @@ struct EmBonePart {
     u8 pad0[0x58];
     EmEulerU16 rot;
     u8 pad5E[0xCE];
-    EmBonePart *parent;
+    F5_PTR_CELL(EmBonePart) parent;
 };
 typedef struct {
     u8 pad0[0x64];
     EmEulerU16 rot;
     u8 pad6A[0x1CA];
-    EmBonePart *root_part;
+    F5_PTR_CELL(EmBonePart) root_part;
 } EmBoneChainActor;
 typedef struct {
     u8 pad0[0x1A4];
@@ -365,9 +365,9 @@ void em_util_sum_bone_chain_rot(EmBoneChainActor *actor, EmBonePart *start_part,
         out_rot->rx += cur->rot.rx;
         out_rot->ry += cur->rot.ry;
         out_rot->rz += cur->rot.rz;
-        if (cur == actor->root_part) {
+        if (cur == F5_PTR_GET(actor->root_part, EmBonePart)) {
             break;
         }
-        cur = cur->parent;
+        cur = F5_PTR_GET(cur->parent, EmBonePart);
     } while (1);
 }

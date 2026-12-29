@@ -54,7 +54,7 @@ typedef struct {
     u8 pad18260[4];
     u32 pad_press;
     u8 pad18268[0x1C];
-    u8 *work_heap_ptr;
+    F5_PTR_CELL(u8) work_heap_ptr;
     u8 pad18288[0x17B8];
     u8 char_slot_flags;
     u8 pad19A41[0x1B];
@@ -149,8 +149,8 @@ void pc_rpd_door_lock_task(void) {
         state = g_game_state.pc_sub_state;
         switch (state) {
         case PC_RPD_STATE_INIT:
-            F5_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, (PcTermWorkRpdView *)g_game_state.work_heap_ptr);
-            g_game_state.work_heap_ptr += PC_TERM_WORK_SIZE;
+            F5_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, (PcTermWorkRpdView *)F5_PTR_GET(g_game_state.work_heap_ptr, u8));
+            F5_PTR_ADD(g_game_state.work_heap_ptr, u8, PC_TERM_WORK_SIZE);
             work = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
             pc_term_open_session(g_game_state.char_slot_flags >> 4, 1);
             g_pc_rpd_keycard_slot = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);

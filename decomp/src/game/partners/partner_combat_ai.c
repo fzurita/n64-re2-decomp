@@ -71,7 +71,7 @@ struct PartnerDrawWork {
     u8 pad5[0x207 - 0x1EC];
     s8 shot_cooldown;
     u8 pad6[0x250 - 0x208];
-    PartnerDrawWork *target_actor;
+    F5_PTR_CELL(PartnerDrawWork) target_actor;
     u8 pad7[0x25C - 0x254];
     u8 combat_flags;
     u8 pad8[1];
@@ -91,7 +91,7 @@ struct PartnerTargetCheckWork {
     u8 pad3[0x207 - 0x1F4];
     s8 shot_cooldown;
     u8 pad4[0x250 - 0x208];
-    PartnerTargetCheckWork *target_actor;
+    F5_PTR_CELL(PartnerTargetCheckWork) target_actor;
     u8 pad5[0x26F - 0x254];
     u8 dead_flag;
 };
@@ -109,7 +109,7 @@ typedef struct {
     u8 pad1EB[5];
     u16 aim_flags;
     u8 pad1F2[0x5E];
-    PartnerTargetIdView *target_actor;
+    F5_PTR_CELL(PartnerTargetIdView) target_actor;
     u8 pad254[0x64];
     u16 ai_flags;
 } PartnerFireAngleWork;
@@ -186,7 +186,7 @@ typedef struct {
     u8 pad1EC[4];
     u16 aim_flags;
     u8 pad1F2[0x42];
-    PartnerWeaponPartsWork *parts_ptr;
+    F5_PTR_CELL(PartnerWeaponPartsWork) parts_ptr;
     u8 pad238[0x26];
     s16 foot_height;
     u8 pad260[0x58];
@@ -235,8 +235,8 @@ void partner_gun_draw_weapon(PartnerDrawWork *partner, s32 anim_data, s32 skel_d
             wpn_spawn_water_splash_ring(partner);
         }
     case PARTNER_DRAW_ANIMATE:
-        if (partner->target_actor != partner) {
-            actor_turn_toward_xz(partner, partner->target_actor->pos_x, partner->target_actor->pos_z, PARTNER_TURN_SPEED);
+        if (F5_PTR_GET(partner->target_actor, PartnerDrawWork) != partner) {
+            actor_turn_toward_xz(partner, F5_PTR_GET(partner->target_actor, PartnerDrawWork)->pos_x, F5_PTR_GET(partner->target_actor, PartnerDrawWork)->pos_z, PARTNER_TURN_SPEED);
         }
         partner->u06.b.sub_step += skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
         break;
@@ -248,7 +248,7 @@ void partner_gun_draw_weapon(PartnerDrawWork *partner, s32 anim_data, s32 skel_d
 }
 
 void partner_gun_check_target_alive(PartnerTargetCheckWork *partner) {
-    PartnerTargetCheckWork *p = partner->target_actor;
+    PartnerTargetCheckWork *p = F5_PTR_GET(partner->target_actor, PartnerTargetCheckWork);
 
     if (p->dead_flag == 0 && p->hp >= 0) {
         if (!(p->attr_flags & PARTNER_ATTR_TARGET_DOWN)) {
@@ -283,7 +283,7 @@ void partner_gun_check_fire_angle(PartnerFireAngleWork *partner) {
         return;
     }
     if (!(partner->aim_flags & PARTNER_AIM_FLAG_LOCKED_MASK) || (partner->anim_speed == 0)) {
-        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[partner->target_actor->actor_id - EM_ID_ZOMBIE_COP]](partner, partner->attr_flags);
+        k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, PartnerTargetIdView)->actor_id - EM_ID_ZOMBIE_COP]](partner, partner->attr_flags);
     }
 }
 
@@ -322,14 +322,14 @@ void partner_gun_fire_shot(PartnerFireShotWork *partner, s32 anim_data, s32 skel
         partner->sub_state.b.b1 = 1;
         partner->anim_state = (arr[partner->aim_flags >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
         partner->actor_id = 1;
-        wpn_update_aim_elevation(partner, partner->parts_ptr->aim_pivot_y, 3);
+        wpn_update_aim_elevation(partner, F5_PTR_GET(partner->parts_ptr, PartnerWeaponPartsWork)->aim_pivot_y, 3);
         partner->actor_id = saved;
         wpn_reset_hit_seq(partner, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[partner->actor_flags >> 29]]);
         partner->ai_flags &= PARTNER_AI_FLAG_CLEAR_CAN_FIRE;
         if (partner->water_depth != 0 && partner->water_depth < partner->foot_height) {
             wpn_spawn_water_splash_ring(partner);
         }
-        p = &partner->parts_ptr->muzzle_part_mtx;
+        p = &F5_PTR_GET(partner->parts_ptr, PartnerWeaponPartsWork)->muzzle_part_mtx;
         sv.vx = PARTNER_MUZZLE_OFS_X;
         sv.vy = PARTNER_MUZZLE_OFS_Y;
         sv.vz = PARTNER_MUZZLE_OFS_Z;
@@ -391,7 +391,7 @@ void partner_gun_track_target_yaw(PartnerDrawWork *partner) {
         partner->u1e8.anim_state = PARTNER_ANIM_TRACK_TURN;
 
     case PARTNER_TRACK_TURN:
-        target = partner->target_actor;
+        target = F5_PTR_GET(partner->target_actor, PartnerDrawWork);
         actor_turn_toward_xz(partner, target->pos_x, target->pos_z, PARTNER_TURN_SPEED);
         if (actor_calc_turn_step_xz(partner, target->pos_x, target->pos_z, PARTNER_TURN_TOLERANCE) == 0) {
             partner->u06.sub_state_word = PARTNER_SUB_STATE_AIM_READY;

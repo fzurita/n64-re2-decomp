@@ -181,9 +181,10 @@ typedef struct {
     u8 pad19A64[0x44];
     VECTOR pos;
 } CrowUpdateGameState;
+typedef s32 (*CrowPlPeckedCbFn)(void);
 typedef struct {
     u8 pad[0x182DC];
-    s32 (*em_pl_crow_cb)();
+    F5_FPTR_CELL(CrowPlPeckedCbFn) em_pl_crow_cb;
 } CrowInitGameState;
 typedef struct {
     u8 pad[0x19C72];
@@ -488,7 +489,7 @@ typedef struct {
         s32 player_grapple_anim_a;
         s32 player_grapple_anim_b;
         u8 pad1CAC[0x24];
-        void *player_grabber_actor;
+        F5_PTR_CELL(void) player_grabber_actor;
     } player_block;
 } CrowPeckGameState;
 typedef struct {
@@ -574,7 +575,7 @@ typedef struct {
 } CrowDamageFallActor;
 typedef struct {
     u8 pad0[0x18288];
-    CrowDamageFallActor *player_actor;
+    F5_PTR_CELL(CrowDamageFallActor) player_actor;
     u8 pad1828C[0x181C];
     s32 player_pos_x;
     s32 player_pos_y;
@@ -594,7 +595,7 @@ typedef struct {
     u8 pad34[0x1AE];
     s16 vel_y;
     u8 pad1E4[0x50];
-    CrowBodyPartSlot *parts;
+    F5_PTR_CELL(CrowBodyPartSlot) parts;
 } CrowGibBurstActor;
 typedef struct {
     u8 pad00[0x19AAA];
@@ -847,9 +848,9 @@ typedef struct {
     } phase_timer;
     s16 sub_timer;
     u8 pad1F8[0x10];
-    CrowShadowSlot *shadow_slot;
+    F5_PTR_CELL(CrowShadowSlot) shadow_slot;
     u8 pad20C[0x28];
-    CrowPart *parts;
+    F5_PTR_CELL(CrowPart) parts;
     u8 pad238[0x24];
     s8 col_flag;
     s8 sound_bank;
@@ -909,7 +910,7 @@ typedef struct {
     } phase_timer;
     s16 sub_timer;
     u8 pad1F8[0x10];
-    CrowShadowSlot *shadow_slot;
+    F5_PTR_CELL(CrowShadowSlot) shadow_slot;
     u8 pad20C[0x52];
     s16 ground_y;
     u8 pad260[0xF];
@@ -935,7 +936,7 @@ typedef struct {
     u8 pad34[0x30];
     s16 rot_x;
     u8 pad66[0x1CE];
-    CrowPartMtx *parts;
+    F5_PTR_CELL(CrowPartMtx) parts;
 } CrowPerchSyncActor;
 typedef struct {
     u8 pad00[0xD];
@@ -986,7 +987,7 @@ typedef struct {
     } phase_timer;
     s16 sub_timer;
     u8 pad1F8[0x10];
-    CrowShadowSlot *shadow_slot;
+    F5_PTR_CELL(CrowShadowSlot) shadow_slot;
     u8 pad20C[0x63];
     u8 invuln_timer;
     u8 pad270[0x45];
@@ -1148,10 +1149,10 @@ void crow_update_shadow_scale(CrowActor *actor) {
         height = actor->ground_y - actor->pos_y.full;
         if ((height - CROW_GROUND_CLEARANCE) > 0) {
             radius = CROW_SHADOW_SCALE_NUM / (s32) ((s32) (height + CROW_SHADOW_SCALE_BIAS) >> 1);
-            actor->shadow_slot->radius.size_word = (s32) (radius | (radius << 16));
+            F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.size_word = (s32) (radius | (radius << 16));
             return;
         }
-        actor->shadow_slot->radius.size_word = CROW_SHADOW_DEFAULT_PACK;
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.size_word = CROW_SHADOW_DEFAULT_PACK;
     }
 }
 
@@ -1183,7 +1184,7 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
     actor->sound_bank = 8;
     actor->col_flag = 0;
-    head_part = &actor->parts[2];
+    head_part = &F5_PTR_GET(actor->parts, CrowPart)[2];
     head_part->spring_vel_x = CROW_HEAD_IK_VEL;
     head_part->spring_vel_y = CROW_HEAD_IK_VEL;
     head_part->spring_limit_x = CROW_HEAD_IK_LIMIT_X;
@@ -1212,7 +1213,7 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->flags |= BE_FLAG_DAMAGEABLE;
     }
-    ((CrowInitGameState *)g_game_state)->em_pl_crow_cb = (s32 (*)())crow_pl_pecked_dispatch;
+    F5_FPTR_SET(((CrowInitGameState *)g_game_state)->em_pl_crow_cb, CrowPlPeckedCbFn, (CrowPlPeckedCbFn)crow_pl_pecked_dispatch);
 }
 
 void crow_ai_dispatch(CrowAiActor *actor, s32 anim_a, s32 anim_b) {
@@ -1499,7 +1500,7 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case CROW_PERCH_HOP_OUT:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_REV);
-        crow_sync_perch_pos(actor);
+        crow_sync_perch_pos((CrowPerchSyncActor *)actor);
         if (actor->anim_cmd.b.b1 == actor->action_timer) {
             actor->routine.b.r2 = 14;
             actor->anim_cmd.w = ((CROW_HOP_TOTAL_FRAMES - actor->action_timer) << 16) + CROW_ANIM_HOP_LAND;
@@ -1511,7 +1512,7 @@ void crow_perch_update(CrowPerchActor *actor, s32 anim_a, s32 anim_b) {
             actor->pos_x = actor->swoop_target_y;
             actor->pos_z = actor->saved_pos_z;
         } else {
-            crow_sync_perch_pos(actor);
+            crow_sync_perch_pos((CrowPerchSyncActor *)actor);
         }
         break;
     }
@@ -1553,7 +1554,7 @@ void crow_takeoff_up_update(CrowTakeoffUpActor *actor, s32 anim_a, s32 anim_b) {
             sndmgr_queue_actor_sfx(1, actor);
         }
         if (!(actor_rand_u8() & 7)) {
-            crow_spawn_feathers_fx(actor, 1);
+            crow_spawn_feathers_fx((CrowFeatherFxActor *)actor, 1);
         }
         actor->anim_cmd = (r << 16) + CROW_ANIM_TAKEOFF_UP;
         actor->wall_hit_cnt = 0;
@@ -1587,7 +1588,7 @@ void crow_takeoff_up_update(CrowTakeoffUpActor *actor, s32 anim_a, s32 anim_b) {
         goto case_5;
     case CROW_TAKEOFF_UP_CLIMB_FINAL:
         if (!(actor_rand_u8() & 7)) {
-            crow_spawn_feathers_fx(actor, 1);
+            crow_spawn_feathers_fx((CrowFeatherFxActor *)actor, 1);
         }
         actor->vel_y = -CROW_VEL_Y_CLIMB_1;
         actor->action_timer = INVALID_IDX_U8;
@@ -2242,7 +2243,7 @@ void crow_peck_attack_update(CrowPeckAttackActor *actor, s32 anim_a, s32 anim_b)
             crow_alert_flock(CROW_FLG_FLOCK_JOIN);
             crow_alert_flock(CROW_FLG_NO_ROAM);
             crow_set_state((CrowActor *)g_player_actor, RE2_ROUTINE_EVENT, 0);
-            ((CrowPeckGameState *)g_game_state)->player_block.player_grabber_actor = actor;
+            F5_PTR_SET(((CrowPeckGameState *)g_game_state)->player_block.player_grabber_actor, void, actor);
             ((CrowPeckGameState *)g_game_state)->player_block.player_grapple_anim_a = actor->grapple_anim_a;
             ((CrowPeckGameState *)g_game_state)->player_block.player_grapple_anim_b = actor->grapple_anim_b;
         }
@@ -2366,14 +2367,14 @@ void crow_damage_fall(CrowDamageFallActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.fall_vel_y = 0;
         tmp = (s16)actor_atan2_xz(((CrowDamageFallGameState *)g_game_state)->player_pos_x, ((CrowDamageFallGameState *)g_game_state)->player_pos_z, actor->pos_x, actor->pos_z);
         actor->sub.knock_yaw = tmp - actor->rot_y;
-        ((CrowDamageFallGameState *)g_game_state)->player_actor->vel_x = CROW_VEL_X_TAKEOFF_BASE;
+        F5_PTR_GET(((CrowDamageFallGameState *)g_game_state)->player_actor, CrowDamageFallActor)->vel_x = CROW_VEL_X_TAKEOFF_BASE;
         if (actor_rand_u8() & 1) {
             actor->sub.roll_vel = CROW_ROLL_VEL;
         } else {
             actor->sub.roll_vel = -CROW_ROLL_VEL;
         }
-        crow_spawn_blood_fx(actor);
-        crow_spawn_feathers_fx(actor, (actor_rand_u8() & 1) | 2);
+        crow_spawn_blood_fx((CrowBloodFxActor *)actor);
+        crow_spawn_feathers_fx((CrowFeatherFxActor *)actor, (actor_rand_u8() & 1) | 2);
         actor->sub.feather_cnt_a = 3;
         actor->sub.feather_cnt_b = 3;
         actor->step = 1;
@@ -2398,7 +2399,7 @@ void crow_damage_fall(CrowDamageFallActor *actor, s32 anim_a, s32 anim_b) {
         }
         actor->sub.fall_vel_y += CROW_VEL_Y_GRAVITY;
         actor->pos_y += actor->sub.fall_vel_y;
-        actor_apply_local_vel_xz(((CrowDamageFallGameState *)g_game_state)->player_actor, actor->sub.knock_yaw);
+        actor_apply_local_vel_xz(F5_PTR_GET(((CrowDamageFallGameState *)g_game_state)->player_actor, CrowDamageFallActor), actor->sub.knock_yaw);
         if (actor->sub.roll_vel < 0) {
             if (actor->rot_z >= -CROW_ROLL_MIN_NEG) {
                 actor->rot_z += actor->sub.roll_vel;
@@ -2461,43 +2462,43 @@ void crow_die_gib_burst(CrowGibBurstActor *actor) {
     actor->vel_y = 0;
     ang = actor_atan2_xz(((CrowGibBurstGameState *)g_game_state)->player_pos_x_lo, ((CrowGibBurstGameState *)g_game_state)->player_pos_z_lo, actor->pos_x_lo, actor->pos_z_lo);
     r = (u8)actor_rand_u8();
-    crow_detach_part_gib((CrowPart *)&actor->parts[0], ang);
+    crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[0], ang);
     if (r & 1) {
-        crow_detach_part_gib((CrowPart *)&actor->parts[1], ang);
-        crow_detach_part_gib((CrowPart *)&actor->parts[2], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[1], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[2], ang);
     } else {
-        crow_scatter_part_gib((CrowPart *)&actor->parts[1], ang);
-        crow_scatter_part_gib((CrowPart *)&actor->parts[2], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[1], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[2], ang);
     }
     if (r & 2) {
-        crow_detach_part_gib((CrowPart *)&actor->parts[3], ang);
-        crow_detach_part_gib((CrowPart *)&actor->parts[4], ang);
-        crow_detach_part_gib((CrowPart *)&actor->parts[5], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[3], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[4], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[5], ang);
     } else {
-        crow_scatter_part_gib((CrowPart *)&actor->parts[3], ang);
-        crow_scatter_part_gib((CrowPart *)&actor->parts[4], ang);
-        crow_scatter_part_gib((CrowPart *)&actor->parts[5], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[3], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[4], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[5], ang);
     }
     if (r & 4) {
-        crow_detach_part_gib((CrowPart *)&actor->parts[6], ang);
-        crow_detach_part_gib((CrowPart *)&actor->parts[7], ang);
-        crow_detach_part_gib((CrowPart *)&actor->parts[8], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[6], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[7], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[8], ang);
     } else {
-        crow_scatter_part_gib((CrowPart *)&actor->parts[6], ang);
-        crow_scatter_part_gib((CrowPart *)&actor->parts[7], ang);
-        crow_scatter_part_gib((CrowPart *)&actor->parts[8], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[6], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[7], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[8], ang);
     }
-    crow_detach_part_gib((CrowPart *)&actor->parts[9], ang);
-    crow_detach_part_gib((CrowPart *)&actor->parts[10], ang);
+    crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[9], ang);
+    crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[10], ang);
     if (r & 8) {
-        crow_detach_part_gib((CrowPart *)&actor->parts[11], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[11], ang);
     } else {
-        crow_scatter_part_gib((CrowPart *)&actor->parts[11], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[11], ang);
     }
     if (r & 16) {
-        crow_detach_part_gib((CrowPart *)&actor->parts[12], ang);
+        crow_detach_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[12], ang);
     } else {
-        crow_scatter_part_gib((CrowPart *)&actor->parts[12], ang);
+        crow_scatter_part_gib((CrowPart *)&F5_PTR_GET(actor->parts, CrowBodyPartSlot)[12], ang);
     }
     crow_spawn_blood_fx((CrowBloodFxActor *)actor);
     crow_spawn_blood_fx((CrowBloodFxActor *)actor);
@@ -2645,7 +2646,7 @@ void crow_die_blast_throw(CrowBlastThrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         if (actor->move_flags & 1) {
             sndmgr_queue_actor_sfx(3, actor);
-            crow_spawn_blood_fx(actor);
+            crow_spawn_blood_fx((CrowBloodFxActor *)actor);
             actor->vel_x = CROW_VEL_X_WALL_BOUNCE;
             actor->vel_y = 0;
             actor->step = 4;
@@ -2814,9 +2815,9 @@ void crow_dead_corpse_bleed(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
         actor->flags |= BE_FLAG_VISIBLE;
         actor->action_timer = (actor_rand_u8() & BIT_MASK_5) + CROW_CORPSE_DELAY_BASE;
         actor->phase_timer.h = actor->action_timer;
-        shadow_set_slot_color(actor->shadow_slot, ((CrowBloodColorGameState *)g_game_state)->blood_color);
-        actor->shadow_slot->radius.half.radius_x = CROW_SHADOW_BLOOD_BASE;
-        actor->shadow_slot->radius.half.radius_z = CROW_SHADOW_BLOOD_BASE;
+        shadow_set_slot_color(F5_PTR_GET(actor->shadow_slot, CrowShadowSlot), ((CrowBloodColorGameState *)g_game_state)->blood_color);
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_x = CROW_SHADOW_BLOOD_BASE;
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_z = CROW_SHADOW_BLOOD_BASE;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->step = 1U;
 
@@ -2839,10 +2840,10 @@ void crow_dead_corpse_bleed(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
             actor->step = 2U;
         }
         if (actor->sub_timer != 0) {
-            shadow_x = actor->shadow_slot;
+            shadow_x = F5_PTR_GET(actor->shadow_slot, CrowShadowSlot);
             actor->sub_timer -= 1;
             shadow_x->radius.half.radius_x += CROW_SHADOW_BLOOD_STEP;
-            shadow_z = actor->shadow_slot;
+            shadow_z = F5_PTR_GET(actor->shadow_slot, CrowShadowSlot);
             shadow_z->radius.half.radius_z += CROW_SHADOW_BLOOD_STEP;
             return;
         }
@@ -2881,7 +2882,7 @@ void crow_dead_gibbed(CrowActor *actor) {
     if (actor->routine.s.lo.b.r2 == 0) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->flags |= BE_FLAG_VISIBLE;
-        actor->shadow_slot->flags = 0;
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->flags = 0;
         actor->routine.s.lo.b.r2 = 1U;
     }
 }
@@ -2896,7 +2897,7 @@ void crow_dead_flutter(CrowDeadFlutterActor *actor, s32 anim_a, s32 anim_b) {
         actor->flags |= BE_FLAG_VISIBLE;
         actor->action_timer = (actor_rand_u8() & BIT_MASK_5) + CROW_CORPSE_DELAY_BASE;
         actor->phase_timer.h = actor->action_timer;
-        actor->shadow_slot->flags = 0;
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->flags = 0;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->step = 1;
     case CROW_FLUTTER_WAIT:
@@ -2968,9 +2969,9 @@ void crow_dead_pool_only(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->anim_cmd.word = CROW_ANIM_GROUND_DAZE;
         actor->flags |= BE_FLAG_VISIBLE;
-        shadow_set_slot_color(actor->shadow_slot, ((CrowBloodColorGameState *)g_game_state)->blood_color);
-        actor->shadow_slot->radius.half.radius_x = CROW_SHADOW_BLOOD_BASE;
-        actor->shadow_slot->radius.half.radius_z = CROW_SHADOW_BLOOD_BASE;
+        shadow_set_slot_color(F5_PTR_GET(actor->shadow_slot, CrowShadowSlot), ((CrowBloodColorGameState *)g_game_state)->blood_color);
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_x = CROW_SHADOW_BLOOD_BASE;
+        F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_z = CROW_SHADOW_BLOOD_BASE;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->action_timer = 11U;
         actor->step = 1U;
@@ -2981,8 +2982,8 @@ void crow_dead_pool_only(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
         }
         if (actor->sub_timer != 0) {
             actor->sub_timer--;
-            actor->shadow_slot->radius.half.radius_x += CROW_SHADOW_BLOOD_STEP;
-            actor->shadow_slot->radius.half.radius_z += CROW_SHADOW_BLOOD_STEP;
+            F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_x += CROW_SHADOW_BLOOD_STEP;
+            F5_PTR_GET(actor->shadow_slot, CrowShadowSlot)->radius.half.radius_z += CROW_SHADOW_BLOOD_STEP;
         } else {
             actor->step = 2U;
         }
@@ -2995,7 +2996,7 @@ void crow_dead_pool_only(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
 void crow_sync_perch_pos(CrowPerchSyncActor *actor) {
     MATRIX mat;
     MATRIX *m = &actor->actor_mtx;
-    CrowPartMtx *parts = actor->parts;
+    CrowPartMtx *parts = F5_PTR_GET(actor->parts, CrowPartMtx);
 
     gte_rot_matrix_yxz(&actor->rot_x, m);
     gte_comp_matrix_asm(m, &parts[0].local_mtx, &mat);

@@ -97,19 +97,19 @@ struct LickerWork {
     s16 hp;
     s16 hit_applied;
     u8 pad1F6[0x5A];
-    LickerWork *attacker;
+    F5_PTR_CELL(LickerWork) attacker;
     u8 pad254[0x1B];
     u8 invuln_flag;
     u8 pad270[0x1C];
     u32 dist_to_target;
     u8 pad290[0x34];
-    LickerWork *target;
+    F5_PTR_CELL(LickerWork) target;
     u16 status_flags;
     u8 pad2CA[4];
     s8 attack_kind;
     s8 blood_step;
     u8 pad2D0[8];
-    void *blood_cb;
+    F5_PTR_CELL(void) blood_cb;
     u8 pad2DC[1];
     s8 accel_x;
     s16 accel_y;
@@ -189,7 +189,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->routine.state.step++;
     case LICKER_LEAP_WINDUP_ANIM:
         work->routine.state.step += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_WINDUP, 0, 0);
-        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, LICKER_WINDUP_TURN_RATE);
+        actor_turn_toward_xz(work, F5_PTR_GET(work->target, LickerWork)->pos_x, F5_PTR_GET(work->target, LickerWork)->pos_z, LICKER_WINDUP_TURN_RATE);
         break;
     case LICKER_LEAP_LAUNCH:
         work->vel_x = LICKER_LAUNCH_VEL_X;
@@ -201,19 +201,19 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->routine.state.step++;
     case LICKER_LEAP_AIR_SLASH:
         work->routine.state.step += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_SLASH, 0, 0);
-        actor_turn_toward_xz(work, work->target->pos_x, work->target->pos_z, LICKER_AIR_TURN_RATE);
-        if (work->target->invuln_flag == 0 && (u32)(work->anim.parts.frame - LICKER_HIT_FRAME_START) < LICKER_HIT_FRAME_WINDOW) {
+        actor_turn_toward_xz(work, F5_PTR_GET(work->target, LickerWork)->pos_x, F5_PTR_GET(work->target, LickerWork)->pos_z, LICKER_AIR_TURN_RATE);
+        if (F5_PTR_GET(work->target, LickerWork)->invuln_flag == 0 && (u32)(work->anim.parts.frame - LICKER_HIT_FRAME_START) < LICKER_HIT_FRAME_WINDOW) {
             if ((u32)(licker_calc_signed_angle_to_player(work) + LICKER_HIT_ANGLE_OFFSET) < LICKER_HIT_ANGLE_RANGE && work->dist_to_target < LICKER_HIT_DIST_MAX && work->hit_applied == 0) {
-                work->blood_cb = licker_update_leap_slash_blood;
+                F5_PTR_SET(work->blood_cb, void, licker_update_leap_slash_blood);
                 work->blood_step = 0;
                 work->hit_applied = 1;
-                work->target->attacker = work;
+                F5_PTR_SET(F5_PTR_GET(work->target, LickerWork)->attacker, LickerWork, work);
                 pad_rumble_add_small(10, 0);
                 pad_rumble_add_ramp(22, 255, 50, 3);
                 pad_rumble_add_ramp(12, 55, 40, 22);
-                pl_apply_damage((work->target->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
+                pl_apply_damage((F5_PTR_GET(work->target, LickerWork)->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
                 sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_HIT, work);
-                p = work->target;
+                p = F5_PTR_GET(work->target, LickerWork);
                 if (p->hp < 0) {
                     p->hp = -1;
                     off18 = GAMESTATE_HIGH_OFFSET;
@@ -229,8 +229,8 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
                     if (p->hp < LICKER_SURVIVE_HP_MIN) {
                         p->hp = LICKER_SURVIVE_HP_MIN;
                     }
-                    work->target->routine.word = PL_RTN_DAMAGE_SLASH;
-                    work->target->routine.state.sub += actor_same_facing_hemi(work, &g_player_actor);
+                    F5_PTR_GET(work->target, LickerWork)->routine.word = PL_RTN_DAMAGE_SLASH;
+                    F5_PTR_GET(work->target, LickerWork)->routine.state.sub += actor_same_facing_hemi(work, &g_player_actor);
                 }
             }
         }

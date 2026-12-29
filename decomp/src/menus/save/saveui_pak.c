@@ -28,26 +28,26 @@ typedef enum SaveUiSramDirStatus {
 
 typedef struct {
     s32 cmd;
-    volatile s32 *param;
+    F5_PTR_CELL(volatile s32) param;
 } SipakProbeReq;
 typedef struct {
     s32 channel;
-    volatile s32 *result_ptr;
-    void *reply_mq;
+    F5_PTR_CELL(volatile s32) result_ptr;
+    F5_PTR_CELL(void) reply_mq;
 } SipakProbeParam;
 typedef struct {
     s32 w[8];
 } Header;
 typedef struct {
     s32 cmd;
-    void *param;
+    F5_PTR_CELL(void) param;
 } SipakDirReq;
 typedef struct {
     s32 channel;
-    volatile s32 *result_ptr;
+    F5_PTR_CELL(volatile s32) result_ptr;
     u8 pad08[0x40];
     Header headers[16];
-    void *reply_mq;
+    F5_PTR_CELL(void) reply_mq;
 } PfsDirListParam;
 typedef struct {
     u32 pad00[2];
@@ -107,10 +107,10 @@ s32 saveui_req_probe_device(s32 device_slot) {
 
     g_saveui_sipak_req.cmd = SIPAK_CMD_PROBE;
     channel = device_slot >> 4;
-    g_saveui_sipak_req.param = &g_saveui_probe_req_param;
+    F5_PTR_SET(g_saveui_sipak_req.param, void, &g_saveui_probe_req_param);
     g_saveui_probe_req_param.channel = channel;
-    g_saveui_probe_req_param.result_ptr = &g_saveui_pak_io_result;
-    g_saveui_probe_req_param.reply_mq = &g_saveui_reply_mesg_queue;
+    F5_PTR_SET(g_saveui_probe_req_param.result_ptr, volatile s32, &g_saveui_pak_io_result);
+    F5_PTR_SET(g_saveui_probe_req_param.reply_mq, void, &g_saveui_reply_mesg_queue);
     if (channel == 0) {
         g_saveui_pak_io_result = SAVEUI_PAK_RES_OK;
         osSendMesg(&g_saveui_reply_mesg_queue, 0, 0);
@@ -129,10 +129,10 @@ s32 saveui_req_read_dir(s32 device_slot) {
     s32 i;
 
     g_saveui_sipak_req.cmd = SIPAK_CMD_READ_DIR;
-    g_saveui_sipak_req.param = &g_saveui_pfs_dir_state;
+    F5_PTR_SET(g_saveui_sipak_req.param, void, &g_saveui_pfs_dir_state);
     g_saveui_pfs_dir_state.channel = device_slot >> 4;
-    g_saveui_pfs_dir_state.result_ptr = &g_saveui_pak_io_result;
-    g_saveui_pfs_dir_state.reply_mq = &g_saveui_reply_mesg_queue;
+    F5_PTR_SET(g_saveui_pfs_dir_state.result_ptr, volatile s32, &g_saveui_pak_io_result);
+    F5_PTR_SET(g_saveui_pfs_dir_state.reply_mq, void, &g_saveui_reply_mesg_queue);
     if ((device_slot >> 4) == 0) {
         if (g_save_sram_mode_flag != 0) {
             res = sram_read_or_format(g_saveui_sram_slots);
@@ -164,7 +164,7 @@ s32 saveui_req_read_dir(s32 device_slot) {
             g_saveui_pak_io_result = SAVEUI_PAK_RES_OK;
             break;
         }
-        osSendMesg(g_saveui_pfs_dir_state.reply_mq, 0, 0);
+        osSendMesg(F5_PTR_GET(g_saveui_pfs_dir_state.reply_mq, void), 0, 0);
         return 1;
     }
     sipak_send_request_msg(&g_saveui_sipak_req);

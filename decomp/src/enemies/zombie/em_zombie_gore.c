@@ -132,7 +132,7 @@ typedef struct {
     u8 pad1F6[0x11];
     s8 pause_timer;
     u8 pad208[0x2C];
-    ModelPart *parts;
+    F5_PTR_CELL(ModelPart) parts;
     u8 pad238[0x24];
     u8 status_flags;
 } ZombieEatenActor;
@@ -179,7 +179,7 @@ typedef struct {
     u8 pad1D8[0x40];
     s32 anim_data;
     u8 pad21C[0x18];
-    ZombieCrawlPart *parts;
+    F5_PTR_CELL(ZombieCrawlPart) parts;
     u8 pad238[0x26];
     s16 floor_y;
     u8 pad260[0x54];
@@ -220,7 +220,7 @@ typedef struct {
     u8 pad0[0x66];
     s16 yaw;
     u8 pad68[0x1CC];
-    ZombieHeadPart *parts;
+    F5_PTR_CELL(ZombieHeadPart) parts;
     u8 pad238[0x24];
     s8 status_flags;
     u8 pad25D[0x59];
@@ -244,7 +244,7 @@ typedef struct {
     u8 pad68[0x140];
     u16 water_y;
     u8 pad1AA[0x8A];
-    ZombieSplashPart *parts;
+    F5_PTR_CELL(ZombieSplashPart) parts;
 } ZombieSplashActor;
 
 extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
@@ -310,9 +310,9 @@ struct ZombieLegBiteActor {
     u8 pad1EC[8];
     u16 yaw_offset;
     u8 pad1F6[0x3E];
-    u8 *part_base;
+    F5_PTR_CELL(u8) part_base;
     u8 pad238[0x18];
-    ZombieLegBiteActor *target;
+    F5_PTR_CELL(ZombieLegBiteActor) target;
     u8 pad254[8];
     u8 status_flags;
 };
@@ -358,7 +358,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
     ZombieLegBiteActor *target;
 
     actor->flags |= 4;
-    target = actor->target;
+    target = F5_PTR_GET(actor->target, ZombieLegBiteActor);
 
     switch (actor->state.parts.sub_state) {
     case ZOMBIE_LEGBITE_START:
@@ -383,7 +383,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
         actor->state.parts.sub_state = ZOMBIE_LEGBITE_CHOMP_LOOP;
     case ZOMBIE_LEGBITE_CHOMP_LOOP:
         if (actor->anim.parts.frame == 0) {
-            u8 *p = actor->part_base;
+            u8 *p = F5_PTR_GET(actor->part_base, u8);
             s32 ang, off;
             fx_ofs.vx = bite_offsets.v[actor->state.parts.mode & 1][0];
             fx_ofs.vy = bite_offsets.v[actor->state.parts.mode & 1][1];
@@ -393,7 +393,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
             esp_spawn_basic(ZOMBIE_ESP_BITE_BLOOD_SM, (s16)(ang + off), p + ZOMBIE_PART_HEAD_MTX_OFS, &fx_ofs);
         }
         if (actor->anim.parts.frame == 3) {
-            u8 *p = actor->part_base;
+            u8 *p = F5_PTR_GET(actor->part_base, u8);
             s32 ang, off;
             fx_ofs.vx = bite_offsets.v[actor->state.parts.mode & 1][0];
             fx_ofs.vy = bite_offsets.v[actor->state.parts.mode & 1][1];
@@ -441,7 +441,7 @@ void zombie_pl_death_dispatch(ZombieEatenActor *actor) {
 
     k_zombie_pl_death_state_tbl[actor->rno.b.b1]();
     water_level = actor->water_level;
-    if ((water_level != 0) && ((actor->parts[0].pos_y - ZOMBIE_WATER_SPLASH_THRESH) < water_level) && ((actor->anim.b.b1 & BIT_MASK_4) == 1)) {
+    if ((water_level != 0) && ((F5_PTR_GET(actor->parts, ModelPart)[0].pos_y - ZOMBIE_WATER_SPLASH_THRESH) < water_level) && ((actor->anim.b.b1 & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash((ZombieSplashActor *)actor);
         sndmgr_queue_sfx_3d(ZOMBIE_SFX_WATER_SPLASH, &actor->pos_x);
     }
@@ -478,7 +478,7 @@ void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data)
         actor->yaw -= actor->yaw_offset;
         actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         if (actor->anim.b.b1 >= ZOMBIE_EATEN_BLOOD_FRAME_MIN && actor->anim.b.b1 < ZOMBIE_EATEN_BLOOD_FRAME_MAX && !(actor->anim.b.b1 & 1)) {
-            ModelPart *parts = actor->parts;
+            ModelPart *parts = F5_PTR_GET(actor->parts, ModelPart);
             s32 a0;
             vec.vx = 0;
             vec.vy = 0;
@@ -487,22 +487,22 @@ void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data)
             esp_spawn_basic(a0, (actor_rand_u8() & BYTE_MASK) << 4, parts[8].world_mtx, &vec);
         }
         if (actor->anim.b.b1 >= ZOMBIE_EATEN_GUSH_FRAME_MIN && actor->anim.b.b1 < ZOMBIE_EATEN_GUSH_FRAME_MAX) {
-            ModelPart *parts = actor->parts;
+            ModelPart *parts = F5_PTR_GET(actor->parts, ModelPart);
             ModelPart *mp;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
             esp_spawn_basic(ZOMBIE_ESP_BITE_BLOOD_LG, (actor_rand_u8() & BYTE_MASK) << 4, parts[8].world_mtx, &vec);
-            parts = actor->parts;
+            parts = F5_PTR_GET(actor->parts, ModelPart);
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
             esp_spawn_basic(ZOMBIE_ESP_EATEN_GUSH_LG, (actor_rand_u8() & BYTE_MASK) << 4, parts[8].world_mtx, &vec);
-            mp = &actor->parts[8];
+            mp = &F5_PTR_GET(actor->parts, ModelPart)[8];
             mp->flags |= ZOMBIE_PART_FLAG_BLOOD_STAIN;
             mp->blood_timer = ZOMBIE_BLOOD_TIMER_HEAD;
             mp->blood_color = ZOMBIE_BLOOD_COLOR_HEAD;
-            mp = actor->parts;
+            mp = F5_PTR_GET(actor->parts, ModelPart);
             mp->blood_timer = ZOMBIE_BLOOD_TIMER_BODY;
             mp->blood_color = ZOMBIE_BLOOD_COLOR_BODY;
             mp->flags |= ZOMBIE_PART_FLAG_BLOOD_STAIN;
@@ -551,7 +551,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
             actor->crawl_anim_frame = 0;
             actor->crawl_anim_flags = 7;
             actor->crawl_anim_id = actor->crawl_init_anim;
-            p = &actor->parts[1];
+            p = &F5_PTR_GET(actor->parts, ZombieCrawlPart)[1];
             actor->blood_pos_x = p->pos_x;
             actor->blood_pos_z = p->pos_z;
             actor->crawl_state = ZOMBIE_CRAWL_STAGGER;
@@ -604,7 +604,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         actor->blood_pos_z += sv1.vz;
         break;
     case ZOMBIE_CRAWL_TWITCH_INIT:
-        actor->parts[1].flags |= ZOMBIE_PART_FLAG_DETACHED;
+        F5_PTR_GET(actor->parts, ZombieCrawlPart)[1].flags |= ZOMBIE_PART_FLAG_DETACHED;
         actor->crawl_state = ZOMBIE_CRAWL_TWITCH_STEP;
         actor->crawl_anim_id = ZOMBIE_ANIM_CRAWL_TWITCH;
         actor->crawl_anim_frame = 0;
@@ -674,7 +674,7 @@ void zombie_update_severed_head(ZombieHeadActor *actor) {
     s16 floor_y;
 
     if (actor->gore_flags & (ZOMBIE_GORE_FLAG_HEAD_START | ZOMBIE_GORE_FLAG_HEAD_FLYING)) {
-        base = actor->parts;
+        base = F5_PTR_GET(actor->parts, ZombieHeadPart);
         p = &base[8];
         if (actor->gore_flags & ZOMBIE_GORE_FLAG_HEAD_START) {
             actor->status_flags = 1;
@@ -740,7 +740,7 @@ void zombie_spawn_water_splash(ZombieSplashActor *actor) {
     void *m;
 
     m = actor->actor_mtx;
-    p = actor->parts;
+    p = F5_PTR_GET(actor->parts, ZombieSplashPart);
     gte_comp_matrix_asm(m, p->local_mtx, p->world_mtx);
     base_pos.vx = p->pos_x_lo;
     base_pos.vy = actor->water_y;

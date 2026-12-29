@@ -47,7 +47,7 @@ typedef struct {
     u8 pad18260[4];
     s32 pad_press;
     u8 pad18268[0x1C];
-    void *work_heap_ptr;
+    F5_PTR_CELL(void) work_heap_ptr;
     u8 pad18288[0x17B8];
     u8 char_slot_flags;
     u8 pad19A41[0x1B];
@@ -184,9 +184,9 @@ void pc_rodem_registry_task(void) {
         state = ((GameStateRodemView *)g_game_state)->pc_sub_state;
         switch (state) {
         case RODEM_STEP_INIT:
-            F5_PTR_SET(g_pc_term_work_ptr, void, ((GameStateRodemView *)g_game_state)->work_heap_ptr);
+            F5_PTR_SET(g_pc_term_work_ptr, void, F5_PTR_GET(((GameStateRodemView *)g_game_state)->work_heap_ptr, void));
             w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRodemView);
-            ((GameStateRodemView *)g_game_state)->work_heap_ptr = w + 1;
+            F5_PTR_SET(((GameStateRodemView *)g_game_state)->work_heap_ptr, void, w + 1);
             if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
                 pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 0);
                 pc_term_print_stream(0, &k_str_rodem_reg_fingerprint_nl, &g_pc_rodem_stream_done_flag);

@@ -117,6 +117,13 @@ def audit_4b_4c(src_root):
         for ln in lines:
             s = ln.strip()
             if bd == 0 and re.match(r"^(?:typedef\s+)?(?:struct|union)\b", s) and "{" in s:
+                if "}" in s:
+                    body = s[s.index("{") + 1:s.rindex("}")]
+                    for stmt in body.split(";"):
+                        st = stmt.strip()
+                        if st and "*" in st and "F5_PTR_CELL" not in st and "F5_FPTR_CELL" not in st:
+                            sn += 1
+                    continue
                 in_st = True
             if in_st and bd >= 1 and s.endswith(";") and "F5_PTR_CELL" not in s and "F5_FPTR_CELL" not in s:
                 if "*" in s and not s.startswith(("typedef ", "extern ", "#")):

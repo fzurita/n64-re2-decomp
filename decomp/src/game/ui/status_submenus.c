@@ -359,13 +359,13 @@ typedef struct {
     s16 rot_y;
     s16 rot_z;
     s32 tint_rgb;
-    Matrix32 *parent_mtx;
+    F5_PTR_CELL(Matrix32) parent_mtx;
     u8 pad64[4];
     u8 tex_work[0x40];
     u32 tex_id;
     u32 tex_clut;
     u8 padB0[4];
-    u8 *model_data;
+    F5_PTR_CELL(u8) model_data;
     u8 padB8[0x14];
     s32 anim_frame;
     u8 padD0[0x40];
@@ -376,13 +376,15 @@ typedef struct {
 } FileModelGroup;
 typedef struct {
     u8 pad00[8];
-    struct {
-        u8 pad00[4];
-        struct {
-            u8 pad00[8];
-            u8 *rgba;
-        } *mat_hdr;
-    } *mesh_hdr;
+    F5_PTR_CELL(u8) rgba;
+} TagMatHdr;
+typedef struct {
+    u8 pad00[4];
+    F5_PTR_CELL(TagMatHdr) mat_hdr;
+} TagMeshHdr;
+typedef struct {
+    u8 pad00[8];
+    F5_PTR_CELL(TagMeshHdr) mesh_hdr;
 } TagObj;
 typedef struct {
     u8 pad00[0x1825C];
@@ -505,7 +507,7 @@ typedef struct {
     u8 flags;
     u8 pad4[6];
     s16 clut;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
     s32 extra;
 } MapUiMarkerSprt;
 typedef struct {
@@ -530,7 +532,7 @@ typedef struct {
 typedef struct {
     u8 pad00[0xA];
     s16 clut;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
     u8 pad10[4];
 } MapUiFloorSprt;
 typedef struct {
@@ -541,7 +543,7 @@ typedef struct {
     u8 pad[0xC];
 } MapUiRoomUvEntry;
 typedef struct {
-    MapUiRoomUvEntry *ptr;
+    F5_PTR_CELL(MapUiRoomUvEntry) ptr;
     u8 cnt;
 } MapUiFloorUvDesc;
 typedef struct {
@@ -592,7 +594,7 @@ typedef struct {
     u8 claire_mask;
 } MapUiRoomEntry;
 typedef struct {
-    MapUiRoomEntry *ptr;
+    F5_PTR_CELL(MapUiRoomEntry) ptr;
     u8 count;
     u8 map_flag_bit;
 } MapUiFloorDesc;
@@ -669,7 +671,7 @@ typedef struct {
     u8 claire_mask;
 } MapUiHighlightRoomEntry;
 typedef struct {
-    MapUiHighlightRoomEntry *entries;
+    F5_PTR_CELL(MapUiHighlightRoomEntry) entries;
     u8 count;
     u8 flag;
 } MapUiHighlightFloorDesc;
@@ -1319,10 +1321,10 @@ void statsub_handle_file_browser(void) {
                     i--;
                     p = (ModelSlot *)(i * STAT_FILE_MODEL_GROUP_STRIDE + base);
                     p->anim_frame = -1;
-                    p->model_data = buf;
+                    F5_PTR_SET(p->model_data, u8, buf);
                     p->tint_rgb = STAT_FILE_TINT_NEUTRAL;
                     p->rot_y = ANGLE_270;
-                    p->parent_mtx = &k_gte_identity_mtx;
+                    F5_PTR_SET(p->parent_mtx, Matrix32, &k_gte_identity_mtx);
                     p->mat.m[5] = 0;
                     p->scale_x = 0;
                     p->mat.m[6] = 0;
@@ -1348,7 +1350,7 @@ void statsub_handle_file_browser(void) {
                         p->mat.m[7] = 0;
                         p->scale_z = 0;
                         p->rot_z = 0;
-                        p->parent_mtx = (Matrix32 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE);
+                        F5_PTR_SET(p->parent_mtx, Matrix32, F5_PTR(Matrix32, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE));
                         p->mat = k_gte_identity_mtx;
                     } while (j != 0);
                     if (((u32)p << 1) & 1U) { *(u32 *)STAT_REGALLOC_DUMMY_ADDR = base; F5_PTR_STORE(288, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(292, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(296, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(300, u32, &k_stat_file_binder_tex_ids[i]); *(s32 *)304 = i * 10; *(s32 *)308 = i * STAT_FILE_MODEL_GROUP_STRIDE; F5_PTR_STORE(312, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(316, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(320, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); *(s32 *)324 = i; *(s32 *)328 = i; F5_PTR_STORE(332, u8, buf); F5_PTR_STORE(336, u8, buf); }
@@ -1358,18 +1360,18 @@ void statsub_handle_file_browser(void) {
             F5_PTR_SET(g_stat_file_tag_selected_mdl, TagObj, (TagObj *)F5_PTR_GET(g_stat_file_heap_cursor, u8));
             F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)F5_PTR_GET(g_stat_file_heap_cursor, u8) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
             mdlutil_fixup_model_ptrs(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj));
-            F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[0] = STAT_FILE_TAG_SEL_R;
-            F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[1] = STAT_FILE_TAG_SEL_G;
-            F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[2] = STAT_FILE_TAG_SEL_B;
-            F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[3] = 0;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[0] = STAT_FILE_TAG_SEL_R;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[1] = STAT_FILE_TAG_SEL_G;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[2] = STAT_FILE_TAG_SEL_B;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[3] = 0;
 
             F5_PTR_SET(g_stat_file_tag_unselected_mdl, TagObj, (TagObj *)F5_PTR_GET(g_stat_file_heap_cursor, u8));
             F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)F5_PTR_GET(g_stat_file_heap_cursor, u8) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
             mdlutil_fixup_model_ptrs(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj));
-            F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[0] = 0;
-            F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[1] = 0;
-            F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[2] = 0;
-            F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr->mat_hdr->rgba[3] = 0;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[0] = 0;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[1] = 0;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[2] = 0;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[3] = 0;
 
             statdraw_init_preview_frame(1);
             statdraw_init_file_arrows(F5_PTR_GET(g_stat_file_heap_cursor, u8));
@@ -1930,7 +1932,7 @@ void mapui_init_marker_sprites(void) {
             j--;
             prim_set_xy0(p, k_mapui_item_marker_defs[i].pos_x, k_mapui_item_marker_defs[i].pos_y);
             prim_set_sprt_wh(p, 8, 8);
-            p->tex_info = &g_mapui_marker_icons_tex;
+            F5_PTR_SET(p->tex_info, void, &g_mapui_marker_icons_tex);
             p->clut = 0;
             p->flags = 0;
             p++;
@@ -1986,7 +1988,7 @@ void mapui_init_floor_sprites(void) {
         prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
         prim_set_uv0(p, 0, 0);
         prim_set_sprt_wh(p, 12, 12);
-        p->tex_info = &g_stat_ui_cursor_tex;
+        F5_PTR_SET(p->tex_info, void, &g_stat_ui_cursor_tex);
         p->clut = MAPUI_CLUT_UNVISITED;
         p++;
     }
@@ -1997,7 +1999,7 @@ void mapui_init_floor_sprites(void) {
             prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
             prim_set_uv0(p, (u16)(i * 14), 12);
             prim_set_sprt_wh(p, 14, 12);
-            p->tex_info = &g_stat_ui_cursor_tex;
+            F5_PTR_SET(p->tex_info, void, &g_stat_ui_cursor_tex);
             p->clut = MAPUI_CLUT_DEFAULT;
             p++;
         }
@@ -2009,13 +2011,13 @@ void mapui_init_floor_sprites(void) {
             prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
             prim_set_uv0(p, k_mapui_floor_sprite_uvs[i].u, k_mapui_floor_sprite_uvs[i].v);
             prim_set_sprt_wh(p, k_mapui_floor_sprite_uvs[i].w, k_mapui_floor_sprite_uvs[i].h);
-            p->tex_info = &g_mapui_floor_bg_tex;
+            F5_PTR_SET(p->tex_info, void, &g_mapui_floor_bg_tex);
             p->clut = 0;
             p++;
         }
     }
     {
-        MapUiRoomUvEntry *tbl = ((MapUiFloorUvDesc *)g_mapui_floor_desc_tbl)[idx].ptr;
+        MapUiRoomUvEntry *tbl = F5_PTR_GET(((MapUiFloorUvDesc *)g_mapui_floor_desc_tbl)[idx].ptr, MapUiRoomUvEntry);
         s32 cnt = ((MapUiFloorUvDesc *)g_mapui_floor_desc_tbl)[idx].cnt;
         do {
             cnt--;
@@ -2024,7 +2026,7 @@ void mapui_init_floor_sprites(void) {
                 prim_set_rgb0_ft4(p, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT, MAPUI_RGB_BRIGHT);
                 prim_set_uv0(p, tbl[cnt].u, tbl[cnt].v);
                 prim_set_sprt_wh(p, tbl[cnt].w, tbl[cnt].h);
-                p->tex_info = &g_mapui_floor_bg_tex;
+                F5_PTR_SET(p->tex_info, void, &g_mapui_floor_bg_tex);
                 p->clut = MAPUI_CLUT_UNVISITED;
                 p++;
             }
@@ -2052,7 +2054,7 @@ void mapui_draw_current_floor(void) {
     cur_area_idx = mapui_room_to_area_index(((MapUiDrawGameState *)g_game_state)->stage_no, ((MapUiDrawGameState *)g_game_state)->room_no);
     spr++;
     cur_room_slot = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
-    base = ((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr;
+    base = F5_PTR_GET(((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr, MapUiRoomEntry);
 
     if (p->area_idx >= 2U) {
         do {
@@ -2164,7 +2166,7 @@ void mapui_draw_current_floor(void) {
 
     spr = (MapUiDrawSprt *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_MAP_FLOOR_SPR_OFS);
     cur_room_slot = mapui_room_to_floor_slot(p->area_idx, ((MapUiDrawGameState *)g_game_state)->room_no);
-    base = ((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr;
+    base = F5_PTR_GET(((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].ptr, MapUiRoomEntry);
     if (p->area_idx == cur_area_idx) {
         cnt = ((((MapUiDrawGameState *)g_game_state)->pl_rot_y + ANGLE_22_5) >> 9) & 7;
         p->pl_marker_x = (((MapUiDrawGameState *)g_game_state)->pl_pos_x + MAPUI_PL_POS_ORIGIN_OFS) / MAPUI_PL_POS_SCALE_DIV;
@@ -2544,7 +2546,7 @@ void mapui_draw_highlight_floor(void) {
     y = MAPUI_HL_HEADER_START_Y;
     x = MAPUI_HL_HEADER_START_X;
     target_slot = mapui_room_to_floor_slot(m->area_idx, k_mapui_highlight_room_lut[m->objective_idx]);
-    tbl = ((MapUiHighlightFloorDesc *)g_mapui_floor_desc_tbl)[m->area_idx].entries;
+    tbl = F5_PTR_GET(((MapUiHighlightFloorDesc *)g_mapui_floor_desc_tbl)[m->area_idx].entries, MapUiHighlightRoomEntry);
     do {
         y -= 5;
         x -= MAPUI_HEADER_X_STEP;

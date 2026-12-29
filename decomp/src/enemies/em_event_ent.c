@@ -76,11 +76,11 @@ typedef struct {
         } bytes;
     } anim;
     u8 pad_1EC[0x1C];
-    EventEntShadow *shadow;
+    F5_PTR_CELL(EventEntShadow) shadow;
     u8 pad_20C[0xC];
     s32 anim_data;
     u8 pad_21C[0x18];
-    EventEntPart *parts;
+    F5_PTR_CELL(EventEntPart) parts;
     u8 pad_238[0x25];
     s8 shadow_mode;
     u8 pad_25E[0x12];
@@ -114,7 +114,7 @@ s32 event_ent_init(EventEntActor *actor) {
     actor->shadow_mode = 0;
     actor->col_layer_mask = 0;
     shadow_alloc_slot(&actor->shadow, 0, 0, 0, &actor->pos_x);
-    actor->shadow->alpha_flag = 0;
+    F5_PTR_GET(actor->shadow, EventEntShadow)->alpha_flag = 0;
     flags = actor->flags | EVENT_ENT_INIT_FLAGS;
     actor->flags = flags;
     actor->attr_flags |= EVENT_ENT_ATTR_ACTIVE;
@@ -132,7 +132,7 @@ void event_ent_animate_parts(EventEntActor *actor) {
         actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        parts = actor->parts;
+        parts = F5_PTR_GET(actor->parts, EventEntPart);
         if (actor->anim.bytes.frame < EVENT_ENT_FRAME_P1_A_END) {
             parts[1].local_pos_y += EVENT_ENT_PART_DY_SLOW;
         }
@@ -178,7 +178,7 @@ void event_ent_reset_pose(EventEntActor *actor) {
     sub_state = actor->state.bytes.sub;
     switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        parts = actor->parts;
+        parts = F5_PTR_GET(actor->parts, EventEntPart);
         actor->anim.word = EVENT_ENT_RESET_ANIM_WORD;
         parts[1].local_pos_y = EVENT_ENT_RESET_P1_Y;
         parts[2].local_pos_y = EVENT_ENT_RESET_P2_Y;

@@ -109,7 +109,7 @@ typedef struct {
 } OptuiCamState;
 typedef struct {
     u8 pad0[0x1827C];
-    OptuiCamState *cam_state;
+    F5_PTR_CELL(OptuiCamState) cam_state;
     u8 pad1[0x18538 - 0x18280];
     u8 frame_parity;
     u8 pad2[0x215FD - 0x18539];
@@ -123,7 +123,7 @@ typedef struct {
 } OptuiInitFadeCtrl;
 typedef struct {
     u8 pad0[0x1827C];
-    OptuiCamState *cam_state;
+    F5_PTR_CELL(OptuiCamState) cam_state;
     u8 pad1[0x19A3C - 0x18280];
     s32 sys_flags;
     u8 pad2[0x215FC - 0x19A40];
@@ -287,11 +287,11 @@ typedef struct {
     s16 y3;
     u8 u3;
     u8 v3;
-    void *tex;
+    F5_PTR_CELL(void) tex;
 } OptuiTextPoly;
 typedef struct {
     u8 pad0[0x200];
-    void *ot_ptr;
+    F5_PTR_CELL(void) ot_ptr;
     u8 pad204[0x334];
     u8 frame_parity;
 } OptuiTextOtState;
@@ -315,7 +315,7 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad22;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
 } PolyFT4;
 typedef struct {
     u8 pad00[0x204];
@@ -575,8 +575,8 @@ void optui_init(void) {
     pad_ctrl_set_repeat_config(OPTUI_PAD_REPEAT_MASK, OPTUI_PAD_REPEAT_TIMING);
     ((OptuiInitFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 0;
     g_optui_saved_room_light_idx = ((OptuiInitGameState *)g_game_state)->room_light_idx;
-    if (((OptuiInitGameState *)g_game_state)->cam_state != NULL) {
-        g_optui_saved_cam_ptr = ((OptuiInitGameState *)g_game_state)->cam_state->cam_ptr;
+    if (F5_PTR_GET(((OptuiInitGameState *)g_game_state)->cam_state, OptuiCamState) != NULL) {
+        g_optui_saved_cam_ptr = F5_PTR_GET(((OptuiInitGameState *)g_game_state)->cam_state, OptuiCamState)->cam_ptr;
     }
     g_optui_main_state = 0;
     g_optui_highlight_phase = 0;
@@ -606,8 +606,8 @@ void optui_exit(void) {
         ((OptuiExitGameState *)g_game_state)->sys_flags |= OPTUI_SYS_FLAG_RESET_TITLE;
     }
     if (!(((OptuiExitGameState *)g_game_state)->sys_flags & OPTUI_SYS_FLAG_FROM_TITLE)) {
-        if (((OptuiExitGameState *)g_game_state)->cam_state != NULL) {
-            ((OptuiExitGameState *)g_game_state)->cam_state->cam_ptr = g_optui_saved_cam_ptr;
+        if (F5_PTR_GET(((OptuiExitGameState *)g_game_state)->cam_state, OptuiCamState) != NULL) {
+            F5_PTR_GET(((OptuiExitGameState *)g_game_state)->cam_state, OptuiCamState)->cam_ptr = g_optui_saved_cam_ptr;
         }
         ((OptuiExitFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 2;
         ((OptuiExitGameState *)g_game_state)->room_light_idx = g_optui_saved_room_light_idx;
@@ -1209,13 +1209,13 @@ void optui_draw_menu_text(void) {
                         ((u8 *)poly)[3] = 0;
                         poly->pad1A = 0;
                         if (item < &g_optui_label_entries[63]) {
-                            poly->tex = g_optui_font_tex_info;
+                            F5_PTR_SET(poly->tex, void, g_optui_font_tex_info);
                             str++;
                         } else {
-                            poly->tex = g_optui_font_tex_info;
+                            F5_PTR_SET(poly->tex, void, g_optui_font_tex_info);
                             str++;
                         }
-                        ((OptuiTextOtState *)g_game_state_hi)->ot_ptr = prim_draw_poly_ft4_quad(((OptuiTextOtState *)g_game_state_hi)->ot_ptr, poly, 0);
+                        F5_PTR_SET(((OptuiTextOtState *)g_game_state_hi)->ot_ptr, void, prim_draw_poly_ft4_quad(F5_PTR_GET(((OptuiTextOtState *)g_game_state_hi)->ot_ptr, void), poly, 0));
                         x += g->w;
                         F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
                     } while (*str != INVALID_IDX_U8);
@@ -1270,7 +1270,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             p->u3 = u1;
             p->v3 = v2;
             ((u8 *)p)[3] = 0;
-            p->tex_info = g_optui_font_tex_info;
+            F5_PTR_SET(p->tex_info, void, g_optui_font_tex_info);
             p->pad1A = 0;
             ((OptuiDigitOtState *)g_game_state_hi)->ot_ptr = (s32)prim_draw_poly_ft4_quad((void *)((OptuiDigitOtState *)g_game_state_hi)->ot_ptr, p, 0);
             F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);

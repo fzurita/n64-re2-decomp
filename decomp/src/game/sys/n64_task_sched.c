@@ -91,7 +91,7 @@ typedef struct {
 } OSThread;
 typedef struct {
     u32 f_0;
-    void *f_4;
+    F5_PTR_CELL(void) f_4;
 } Pair8;
 typedef struct {
     u8 pad[0x1C];
@@ -682,9 +682,9 @@ void n64_sched_main_thread_entry(void) {
     osCreateThread(&g_n64_sched_sipak_thread, 8, sipak_thread_main, 0, &g_sipak_thread_stack, N64_SCHED_PRIO_SIPAK);
     osStartThread(&g_n64_sched_sipak_thread);
     g_n64_sched_sipak_poll_req.f_0 = 1;
-    g_n64_sched_sipak_poll_req.f_4 = &g_n64_sched_sipak_poll_reply;
+    F5_PTR_SET(g_n64_sched_sipak_poll_req.f_4, void, &g_n64_sched_sipak_poll_reply);
     g_n64_sched_sipak_poll_reply.f_0 = 4;
-    g_n64_sched_sipak_poll_reply.f_4 = &g_n64sched_event_mq;
+    F5_PTR_SET(g_n64_sched_sipak_poll_reply.f_4, void, &g_n64sched_event_mq);
 
     while (1) {
         osRecvMesg(&g_n64sched_event_mq, &msg, 1);

@@ -143,7 +143,7 @@ struct BowgunBoltPart {
     u8 pad28[0x10];
     GteMatrix mat;
     u8 pad58[0xC];
-    void *parent_mtx;
+    F5_PTR_CELL(void) parent_mtx;
     u8 pad68[0xA9];
     s8 wobble_dir;
     s8 water_splash_done;
@@ -156,11 +156,11 @@ struct BowgunBoltPart {
     s16 scale_x;
     s16 scale_y;
     s16 scale_z;
-    void *parent_part;
+    F5_PTR_CELL(void) parent_part;
     u8 state;
     u8 hit_bone_idx;
     u16 flight_yaw;
-    BowgunActor *hit_enemy;
+    F5_PTR_CELL(BowgunActor) hit_enemy;
     u8 pad138[0x40];
 };
 struct BowgunActor {
@@ -172,9 +172,9 @@ struct BowgunActor {
     u16 hit_vel_y;
     u16 hit_vel_z;
     u8 pad1E6[0x4E];
-    BowgunBoltPart *parts_work;
+    F5_PTR_CELL(BowgunBoltPart) parts_work;
     u8 pad238[0x64];
-    BowgunBoltPart *stuck_bolt_part;
+    F5_PTR_CELL(BowgunBoltPart) stuck_bolt_part;
 };
 typedef struct {
     s16 a[4];
@@ -277,7 +277,7 @@ typedef struct {
     u8 pad0[0x19A5C];
     u32 status_flags;
     u8 pad19A60[0x2D8];
-    PlayerHitWork *player_ptrs[2];
+    F5_PTR_CELL(PlayerHitWork) player_ptrs[2];
     u8 pad19D40[0x7C20];
     u16 partner_hp;
 } GameStatePlayerHit;
@@ -378,7 +378,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
     s32 i = BOWGUN_BOLT_COUNT;
     u8 flag = 1;
     s16 scale = FX_ONE;
-    BowgunBoltPart *p = &player->parts_work[BOWGUN_BOLT_PART_START];
+    BowgunBoltPart *p = &F5_PTR_GET(player->parts_work, BowgunBoltPart)[BOWGUN_BOLT_PART_START];
     BowgunBoltPart *tp;
     BowgunBoltPart *tp2;
     u32 part_idx;
@@ -445,7 +445,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         tgt = wpn_find_homing_enemy(&p->mat.tx, (s16)v5.y, BOLT_HOMING_RANGE_SIDE, BOLT_HOMING_CONE_WIDTH);
                     }
                     part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
-                    tp2 = &tgt->parts_work[part_idx];
+                    tp2 = &F5_PTR_GET(tgt->parts_work, BowgunBoltPart)[part_idx];
                     v3.x = (tp2->mat.tx - p->mat.tx) >> 3;
                     v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
                     v3.z = (tp2->mat.tz - p->mat.tz) >> 3;
@@ -478,9 +478,9 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         p->state = BOWGUN_BOLT_HIT_WALL_INIT;
                         p->wobble_dir = 1;
                     }
-                    p->hit_enemy = (BowgunActor *)wpn_check_box_hit_enemies((PosVec *)&p->mat.tx, p->hitbox_yaw, (HitBox *)&bolt_hitbox, WPN_BOWGUN);
-                    if (p->hit_enemy != NULL) {
-                        part_idx = (u16)wpn_find_nearest_enemy_bone(p->hit_enemy, &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
+                    F5_PTR_SET(p->hit_enemy, BowgunActor, (BowgunActor *)wpn_check_box_hit_enemies((PosVec *)&p->mat.tx, p->hitbox_yaw, (HitBox *)&bolt_hitbox, WPN_BOWGUN));
+                    if (F5_PTR_GET(p->hit_enemy, BowgunActor) != NULL) {
+                        part_idx = (u16)wpn_find_nearest_enemy_bone(F5_PTR_GET(p->hit_enemy, BowgunActor), &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
                     }
                     water = aot_get_water_height_at(p->mat.tx, p->mat.tz);
                     if (water != 0) {
@@ -501,14 +501,14 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + BOLT_WATER_ESP_SCALE_BASE) | BOLT_WATER_SPLASH_ESP_ID, 0, &k_gte_identity_mtx, &v1);
                         }
                     }
-                    if (p->hit_enemy != NULL) {
+                    if (F5_PTR_GET(p->hit_enemy, BowgunActor) != NULL) {
                         p->state = BOWGUN_BOLT_STUCK_ENEMY_INIT;
                         p->hit_bone_idx = part_idx;
-                        p->hit_enemy->stuck_bolt_part = p;
-                        if (p->hit_enemy->actor_id == EM_ID_CROW) {
-                            p->hit_enemy->hit_vel_x = v2.x;
-                            p->hit_enemy->hit_vel_y = v2.y;
-                            p->hit_enemy->hit_vel_z = v2.z;
+                        F5_PTR_SET(F5_PTR_GET(p->hit_enemy, BowgunActor)->stuck_bolt_part, BowgunBoltPart, p);
+                        if (F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_CROW) {
+                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_x = v2.x;
+                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_y = v2.y;
+                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_z = v2.z;
                         }
                     }
                 }
@@ -550,9 +550,9 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                 p->flags = 0;
                 p[1].flags = 0;
                 p->state = INVALID_IDX_U8;
-                tp = &player->parts_work[BOWGUN_OWNER_PART_IDX];
-                p->parent_mtx = &tp->mat;
-                p->parent_part = tp;
+                tp = &F5_PTR_GET(player->parts_work, BowgunBoltPart)[BOWGUN_OWNER_PART_IDX];
+                F5_PTR_SET(p->parent_mtx, void, &tp->mat);
+                F5_PTR_SET(p->parent_part, void, tp);
                 p->flags |= BOLT_FLAG_DETACHED;
                 p->rel_tx = BOLT_QUIVER_REL_X;
                 p->rel_ty = BOLT_QUIVER_REL_Y;
@@ -565,14 +565,14 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->flags &= ~BOLT_FLAG_TRAIL;
                     p->timer = BOLT_STUCK_LIFETIME_DEFAULT;
                     p[1].flags &= ~BOLT_FLAG_TRAIL;
-                    if (p->hit_enemy->actor_id == EM_ID_BIRKIN_G5 || p->hit_enemy->actor_id == EM_ID_ALLIGATOR) {
+                    if (F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_BIRKIN_G5 || F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_ALLIGATOR) {
                         p->timer = BOLT_STUCK_LIFETIME_SHORT;
                     }
                     p->state = BOWGUN_BOLT_STUCK_ENEMY_BLEED;
                     p->wobble_dir = -1;
                     p->impact_y = p->mat.ty;
                     {
-                        tp2 = &p->hit_enemy->parts_work[p->hit_bone_idx];
+                        tp2 = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
                         v3.x = tp2->mat.tx - p->mat.tx;
                         v3.y = tp2->mat.ty - p->mat.ty;
                         v3.z = tp2->mat.tz - p->mat.tz;
@@ -589,17 +589,17 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->mat.ty += v2.y;
                     p->mat.tz += v2.z;
                     sndmgr_queue_sfx_3d(BOLT_SFX_ENEMY_HIT, &p->mat.tx);
-                    tp = &p->hit_enemy->parts_work[p->hit_bone_idx];
+                    tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
                     mirror_calc_rel_matrix(&tp->mat, &p->mat, &p->rel_mtx);
-                    p->parent_mtx = &tp->mat;
-                    p->parent_part = tp;
+                    F5_PTR_SET(p->parent_mtx, void, &tp->mat);
+                    F5_PTR_SET(p->parent_part, void, tp);
                     p->flags &= ~BOLT_FLAG_DETACHED;
-                    if (!(p->hit_enemy->flags & ENEMY_FLAG_NO_BLOOD)) {
-                        tp = &p->hit_enemy->parts_work[p->hit_bone_idx];
+                    if (!(F5_PTR_GET(p->hit_enemy, BowgunActor)->flags & ENEMY_FLAG_NO_BLOOD)) {
+                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
                         v1.x = p->rel_tx;
                         v1.y = p->rel_ty;
                         v1.z = p->rel_tz;
-                        esp_spawn_basic((((p->hit_enemy->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | BOLT_BLOOD_SPRAY_ESP_LOW, (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
+                        esp_spawn_basic((((F5_PTR_GET(p->hit_enemy, BowgunActor)->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | BOLT_BLOOD_SPRAY_ESP_LOW, (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
                     }
                 }
                 /* fallthrough */
@@ -608,12 +608,12 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->state = BOWGUN_BOLT_DESPAWN;
                 }
                 if (!(p->timer & 3)) {
-                    if (!(p->hit_enemy->flags & ENEMY_FLAG_NO_BLOOD)) {
-                        tp = &p->hit_enemy->parts_work[p->hit_bone_idx];
+                    if (!(F5_PTR_GET(p->hit_enemy, BowgunActor)->flags & ENEMY_FLAG_NO_BLOOD)) {
+                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
                         v1.x = p->rel_tx;
                         v1.y = p->rel_ty;
                         v1.z = p->rel_tz;
-                        esp_spawn_basic((((p->hit_enemy->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | (((actor_rand_u8() & BYTE_MASK) + BOLT_BLOOD_DRIP_SCALE_BASE) * 2), (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
+                        esp_spawn_basic((((F5_PTR_GET(p->hit_enemy, BowgunActor)->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | (((actor_rand_u8() & BYTE_MASK) + BOLT_BLOOD_DRIP_SCALE_BASE) * 2), (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
                     }
                 }
                 break;
@@ -817,7 +817,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
 
 PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg) {
     PlayerHitWork *pl;
-    PlayerHitWork **pp;
+    F5_PTR_CELL(PlayerHitWork) *pp;
     s32 i;
     PlayerHitWork *ret;
     s32 cnt;
@@ -831,7 +831,7 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
     }
     pp = ((GameStatePlayerHit *)g_game_state)->player_ptrs;
     do {
-        pl = *pp;
+        pl = F5_PTR_GET(*pp, PlayerHitWork);
         if (!(pl->flags & BE_FLAG_ALIVE) || pl->invuln_timer != 0 || pl->hp < 0 || (pl->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
             pp++;
             i++;
@@ -859,9 +859,9 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
         }
     } while (--cnt != 0);
     if (((u32)origin << 1) & 1U) {
-        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
-        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
-        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
+        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
+        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
+        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
         i += (s32)origin;
         i += (s32)origin;
         i += (s32)origin;
@@ -890,7 +890,7 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bon
     bone_ptr = &bone_mask[(enemy->actor_id * 8) - WPN_BONE_MASK_BASE_OFF];
     idx = 0;
     do {
-        part = &enemy->parts_work[*bone_ptr];
+        part = &F5_PTR_GET(enemy->parts_work, BowgunBoltPart)[*bone_ptr];
         dy = part->mat.ty - bolt_mtx->ty;
         if (dy < 0) {
             dy = -dy;

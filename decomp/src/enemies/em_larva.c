@@ -139,7 +139,7 @@ typedef struct {
     s16 hp;
     u8 pad1F4[0x14];
     u8 shadow_slot[0x48];
-    s32 *target_actor;
+    F5_PTR_CELL(s32) target_actor;
     u8 pad254[8];
     s8 col_flag_a;
     s8 col_flag_b;
@@ -171,7 +171,7 @@ typedef struct {
     u8 pad2C[6];
     s16 pos_z;
     u8 pad34[0x200];
-    LarvaSplatterPart *parts;
+    F5_PTR_CELL(LarvaSplatterPart) parts;
 } LarvaSplatterActor;
 typedef struct {
     u8 pad0[6];
@@ -282,7 +282,7 @@ typedef struct {
     u8 pad1EC[8];
     u16 spit_timer;
     u8 pad1F6[0x3E];
-    LarvaSpitPart *parts;
+    F5_PTR_CELL(LarvaSpitPart) parts;
 } LarvaSpitActor;
 typedef struct {
     u8 pad0[5];
@@ -438,9 +438,9 @@ typedef struct {
     u8 pad1EC[8];
     s16 squash_scale;
     u8 pad1F6[0x12];
-    LarvaSquashShadow *shadow_slot;
+    F5_PTR_CELL(LarvaSquashShadow) shadow_slot;
     u8 pad20C[0x28];
-    LarvaSquashPart *parts;
+    F5_PTR_CELL(LarvaSquashPart) parts;
     u8 pad238[0x88];
     u8 wall_mode;
 } LarvaSquashActor;
@@ -471,9 +471,9 @@ typedef struct {
     u8 pad7[0x1ED];
     s16 fade_timer;
     u8 pad1F6[0x12];
-    LarvaFadeShadow *shadow_slot;
+    F5_PTR_CELL(LarvaFadeShadow) shadow_slot;
     u8 pad20C[0x28];
-    LarvaFadePart *parts;
+    F5_PTR_CELL(LarvaFadePart) parts;
     u8 pad238[0x80];
     u8 spit_cooldown;
 } LarvaFadeActor;
@@ -491,7 +491,7 @@ typedef struct {
 } Ovl36Tbl;
 typedef struct {
     u8 pad[0x19D3C];
-    LarvaTargetActor *partner_actor;
+    F5_PTR_CELL(LarvaTargetActor) partner_actor;
 } LarvaTargetGameState;
 
 typedef s32 (*LarvaSpawnerStateFn)();
@@ -570,7 +570,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
     actor->hit_zone_c = LARVA_HIT_ZONE_DEFAULT;
     actor->flags |= LARVA_BE_FLAGS_INIT;
     shadow_alloc_slot(actor->shadow_slot, 0, LARVA_SHADOW_SIZE_PACKED, 0, &actor->pos_x);
-    actor->target_actor = (s32 *)g_player_actor;
+    F5_PTR_SET(actor->target_actor, s32, (s32 *)g_player_actor);
     actor->col_layer = 1;
     actor->col_y_min = -LARVA_COL_SIZE_DEFAULT;
     actor->col_rad_a = LARVA_COL_RAD_HALF;
@@ -769,7 +769,7 @@ void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data) {
         }
         return;
     case LARVA_SPIT_EMIT_PROJECTILE:
-        p = actor->parts;
+        p = F5_PTR_GET(actor->parts, LarvaSpitPart);
         actor->sub_state.bytes.step = 3U;
         sv1.vx = 0;
         sv1.vy = 0;
@@ -955,7 +955,7 @@ void larva_damage_noop(void) {
 }
 
 void larva_death_squash(LarvaSquashActor *actor, s32 anim_tbl, s32 anim_data) {
-    LarvaSquashShadow *p208 = actor->shadow_slot;
+    LarvaSquashShadow *p208 = F5_PTR_GET(actor->shadow_slot, LarvaSquashShadow);
     u32 i;
     LarvaSquashPart *p;
 
@@ -970,7 +970,7 @@ void larva_death_squash(LarvaSquashActor *actor, s32 anim_tbl, s32 anim_data) {
         }
         actor->squash_scale = FX_ONE;
         for (i = 0; i < 3; i++) {
-            p = &actor->parts[i];
+            p = &F5_PTR_GET(actor->parts, LarvaSquashPart)[i];
             p->scale_x = FX_ONE;
             p->scale_y = FX_ONE;
             p->scale_z = FX_ONE;
@@ -980,7 +980,7 @@ void larva_death_squash(LarvaSquashActor *actor, s32 anim_tbl, s32 anim_data) {
         }
     } else {
         for (i = 0; i < 3; i++) {
-            p = &actor->parts[i];
+            p = &F5_PTR_GET(actor->parts, LarvaSquashPart)[i];
             p->scale_y = actor->squash_scale;
         }
         actor->squash_scale -= LARVA_SQUASH_SCALE_STEP;
@@ -1004,7 +1004,7 @@ enum LarvaCorpseFadeStep {
 };
 
 void larva_corpse_fade(LarvaFadeActor *actor) {
-    LarvaFadeShadow *p208 = actor->shadow_slot;
+    LarvaFadeShadow *p208 = F5_PTR_GET(actor->shadow_slot, LarvaFadeShadow);
     u32 i;
 
     switch (actor->sub_state) {
@@ -1022,7 +1022,7 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
     case LARVA_FADE_SHRINK_FREE:
         if (((LarvaFadeGameState *)g_game_state)->system_flags >= 0) {
             for (i = 0; i < 3; i++) {
-                LarvaFadePart *p = &actor->parts[i];
+                LarvaFadePart *p = &F5_PTR_GET(actor->parts, LarvaFadePart)[i];
                 s16 v = actor->fade_timer;
                 p->scale_z = v;
                 p->scale_x = v;
@@ -1062,7 +1062,7 @@ void larva_spawn_splatter_fx(void *actor_ptr, u8 part_idx, u8 fx_idx) {
 
     tbl = &k_larva_splatter_esp_tbl[fx_idx];
     ang = actor_atan2_xz(actor->pos_x, actor->pos_z, ((PosWork *)g_player_actor)->x, ((PosWork *)g_player_actor)->z);
-    p = &actor->parts[part_idx];
+    p = &F5_PTR_GET(actor->parts, LarvaSplatterPart)[part_idx];
     id = (tbl->b0 & BIT_MASK_7) << 24;
     sv.vx = p->world_x;
     sv.vy = p->world_y;
@@ -1076,7 +1076,7 @@ void larva_set_target_damage(s32 is_partner, s32 dmg_sub) {
     LarvaTargetActor *target;
 
     if (is_partner != 0) {
-        target = ((LarvaTargetGameState *)g_game_state)->partner_actor;
+        target = F5_PTR_GET(((LarvaTargetGameState *)g_game_state)->partner_actor, LarvaTargetActor);
     } else {
         target = (LarvaTargetActor *)g_player_actor;
     }

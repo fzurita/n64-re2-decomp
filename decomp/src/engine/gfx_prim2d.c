@@ -201,7 +201,7 @@ typedef struct {
     u8 v0;
     u8 padA[0x18];
     u16 active;
-    PrimSortTex *tex;
+    F5_PTR_CELL(PrimSortTex) tex;
 } PrimSortFt4Item;
 typedef struct {
     s32 w0;
@@ -237,7 +237,7 @@ typedef struct {
     u8 u;
     u8 v;
     u16 tlut_off;
-    Tex43988 *tex;
+    F5_PTR_CELL(Tex43988) tex;
     u16 w;
     u16 h;
 } Spr43988;
@@ -275,7 +275,7 @@ typedef struct {
     u8 u1;            /* 0x20 */
     u8 v1;            /* 0x21 */
     u16 f_22;         /* 0x22 */
-    Tex44 *tex;       /* 0x24 */
+    F5_PTR_CELL(Tex44) tex;       /* 0x24 */
 } Spr44;
 typedef struct {
     u32 f_0;          /* 0x00 */
@@ -311,13 +311,13 @@ typedef struct {
     u8 u3;            /* 0x20 */
     u8 v3;            /* 0x21 */
     u16 f_22;         /* 0x22 */
-    PrimQuadTex *tex; /* 0x24 */
+    F5_PTR_CELL(PrimQuadTex) tex; /* 0x24 */
 } PrimQuadFt4;
 typedef struct {
     s32 fmt;
     u32 pitch;
     u8 pad8[0xC];
-    u8 *img;
+    F5_PTR_CELL(u8) img;
     u32 tlut;
 } Tex46208;
 typedef struct {
@@ -351,7 +351,7 @@ typedef struct {
     u8 u3;
     u8 v3;
     u16 pad2E;
-    Tex46208 *tex;
+    F5_PTR_CELL(Tex46208) tex;
 } Poly46208;
 typedef struct {
     u32 tag;
@@ -381,7 +381,7 @@ typedef struct {
     u8 pad0[4];
     s32 pitch;
     u8 pad8[0x10];
-    u8 *tlut_ptr;
+    F5_PTR_CELL(u8) tlut_ptr;
 } PrimClutDst;
 typedef struct {
     s16 x;
@@ -614,24 +614,24 @@ s16 gte_read_screen_z(void) {
 
 s16 gte_project_tri_packed(void *v0, void *v1, void *v2, s32 out_xy0, s32 out_xy1, s32 out_xy2, s32 *out_z) {
     gte_rot_trans_pers(v0);
-    gte_read_sxy_packed(out_xy0);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy0));
     gte_rot_trans_pers(v1);
-    gte_read_sxy_packed(out_xy1);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy1));
     gte_rot_trans_pers(v2);
-    gte_read_sxy_packed(out_xy2);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy2));
     *out_z = (s32) g_gte_screen_z;
     return g_gte_screen_z;
 }
 
 s16 gte_project_quad_packed(void *v0, void *v1, void *v2, void *v3, s32 out_xy0, s32 out_xy1, s32 out_xy2, s32 out_xy3, s32 *out_z) {
     gte_rot_trans_pers(v0);
-    gte_read_sxy_packed(out_xy0);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy0));
     gte_rot_trans_pers(v1);
-    gte_read_sxy_packed(out_xy1);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy1));
     gte_rot_trans_pers(v2);
-    gte_read_sxy_packed(out_xy2);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy2));
     gte_rot_trans_pers(v3);
-    gte_read_sxy_packed(out_xy3);
+    gte_read_sxy_packed(F5_PTR(s32, out_xy3));
     *out_z = (s32) g_gte_screen_z;
     return g_gte_screen_z;
 }
@@ -654,13 +654,13 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     g_prim2d_cached_tile_key = 0;
     saved = cur;
     for (q = cur; cur != end; cur++, q = cur) {
-        tex = cur->tex;
+        tex = F5_PTR_GET(cur->tex, PrimSortTex);
         if (tex != NULL && cur->active != 0 && cur->mode != 2) {
             key = tex->img_addr + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
-                tex = q->tex;
+                tex = F5_PTR_GET(q->tex, PrimSortTex);
                 if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
-                    gdl = prim_draw_poly_ft4_rect(gdl, q);
+                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
                 }
             }
         }
@@ -670,13 +670,13 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     g_prim2d_cached_tile_key = 0;
     cur = saved;
     for (q = cur; cur != end; cur++, q = cur) {
-        tex = cur->tex;
+        tex = F5_PTR_GET(cur->tex, PrimSortTex);
         if (tex != NULL && cur->active != 0) {
             key = tex->img_addr + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
-                tex = q->tex;
+                tex = F5_PTR_GET(q->tex, PrimSortTex);
                 if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
-                    gdl = prim_draw_poly_ft4_rect(gdl, q);
+                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
                 }
             }
         }
@@ -699,7 +699,7 @@ s32 prim_draw_sprt8_list(s32 gdl, s32 cur, s32 end) {
     g_prim2d_cached_rgba_tag = -1;
     g_prim2d_cached_tile_key = 0;
     while (cur != end) {
-        gdl = prim_draw_sprt8(gdl, cur);
+        gdl = prim_draw_sprt8(gdl, F5_PTR(PrimSprt8, cur));
         cur += PRIM2D_SPRT8_STRIDE;
     }
     return gdl;
@@ -711,7 +711,7 @@ s32 prim_draw_sprt8(s32 gdl, PrimSprt8 *spr) {
     tmp_spr = *spr;
     tmp_spr.h = 8;
     tmp_spr.w = 8;
-    return (s32)prim_draw_sprt((Gfx *)gdl, &tmp_spr, 0, 0);
+    return F5_PTR_ADDR(prim_draw_sprt(F5_PTR(Gfx, gdl), (Spr43988 *)&tmp_spr, 0, 0));
 }
 
 #define EMIT(gdl, a, b) { Gfx *_g = (gdl)++; _g->w0 = (a); _g->w1 = (b); }
@@ -755,7 +755,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
         } else {
             sy = 1.0f;
         }
-        tex = spr->tex;
+        tex = F5_PTR_GET(spr->tex, Tex43988);
         if ((s16)x < 0) {
             if (w <= -(s16)x) {
                 return gdl;
@@ -941,7 +941,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         return dl;
     }
 
-    tex = poly->tex;
+    tex = F5_PTR_GET(poly->tex, Tex44);
     g_prim2d_pipe_synced = 0;
     poly->f_22 = 0;
     slices = 1;
@@ -1201,7 +1201,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
         u3 = poly->u3;
         v0 = poly->v0;
         v3 = poly->v3;
-        tex = poly->tex;
+        tex = F5_PTR_GET(poly->tex, PrimQuadTex);
         tw = (u0 < u3) ? (u3 - u0) : (u0 - u3);
         if (tw == 0) {
             return dl;
@@ -1511,7 +1511,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     } else {
         h = poly->v0 - poly->v3;
     }
-    tex = poly->tex;
+    tex = F5_PTR_GET(poly->tex, Tex46208);
     x0 = poly->x0;
     if (poly->x0 < 0) {
         if (w <= -poly->x0) {
@@ -1603,7 +1603,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     }
 
     if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
-        u8 *addr = tex->img + (u & ~7) + tex->pitch * poly->v0;
+        u8 *addr = F5_PTR_GET(tex->img, u8) + (u & ~7) + tex->pitch * poly->v0;
         u32 tw = (w_aligned + (u & 7) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
@@ -1630,7 +1630,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
     } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
-        u8 *addr = tex->img + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
+        u8 *addr = F5_PTR_GET(tex->img, u8) + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
         u32 tw = (w_aligned + (u & BIT_MASK_4) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
@@ -2062,7 +2062,7 @@ void prim_load_clut_rect_swap(PrimClutDst *dst_buf, PrimClutRect *rect, s16 *src
     s16 *dst;
     s32 y;
     s32 x;
-    dst = (s16 *)(dst_buf->tlut_ptr + dst_buf->pitch * rect->y * 2 + rect->x);
+    dst = (s16 *)(F5_PTR_GET(dst_buf->tlut_ptr, u8) + dst_buf->pitch * rect->y * 2 + rect->x);
     for (y = 0; y < rect->h; y++) {
         for (x = 0; x < rect->w; x += 2) {
             *dst++ = camutil_bswap16(*src_pixels++);
@@ -2084,8 +2084,8 @@ void prim_move_image_rect(PrimImageBuf *img_buf, PrimClutRect *rect, u16 dst_x, 
     pitch = img_buf->pitch;
     row = 0;
     img_addr = img_buf->img_addr;
-    dst = img_addr + (pitch * dst_y) + dst_x;
-    src = img_addr + (pitch * rect->y) + rect->x;
+    dst = F5_PTR(u16, img_addr + (pitch * dst_y) + dst_x);
+    src = F5_PTR(u16, img_addr + (pitch * rect->y) + rect->x);
     if (rect->h > 0) {
         do {
             col_bytes = 0;

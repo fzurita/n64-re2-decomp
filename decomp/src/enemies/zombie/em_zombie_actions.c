@@ -179,7 +179,7 @@ typedef struct {
         } b;
     } anim_seq;
     u8 pad1EC[0x28];
-    u32 *anim_event_flags;
+    F5_PTR_CELL(u32) anim_event_flags;
     u8 pad218[0x1C];
     s32 parts_ptr;
     u8 pad238[0x37];
@@ -271,7 +271,7 @@ typedef struct {
     u8 pad1F6[0x10];
     s8 break_anim_group;
     u8 pad207[0xD];
-    u32 *anim_event_flags;
+    F5_PTR_CELL(u32) anim_event_flags;
     s32 skel_anim_bank;
     u8 pad21C[0x10];
     s32 extra_anim_hdr;
@@ -443,7 +443,7 @@ typedef struct {
         } bytes;
     } anim_seq;
     u8 pad1EC[0x48];
-    Part178 *parts;
+    F5_PTR_CELL(Part178) parts;
     u8 pad238[0xA2];
     s8 vomit_cooldown;
 } ZombieVomitWork;
@@ -531,7 +531,7 @@ typedef struct {
     u8 pad1F0[2];
     u16 hp;
     u8 pad1F4[0x40];
-    Part178 *parts;
+    F5_PTR_CELL(Part178) parts;
     u8 pad238[0x2C];
     s16 dmg_timer_a;
     u8 pad266[2];
@@ -578,7 +578,7 @@ struct ZombieDamageWork {
     u8 pad1EF[0x18];
     s8 down_hit_flag;
     u8 pad208[0x2C];
-    Part11 *parts;
+    F5_PTR_CELL(Part11) parts;
     u8 pad238[0x34];
     u16 dmg_flags;
     u8 hit_part_idx;
@@ -595,7 +595,7 @@ typedef struct {
     u32 player_flags;
     u8 player_main_state;
     u8 pad19A85[0x24B];
-    ZombieDamageWork *grab_enemy_ptr;
+    F5_PTR_CELL(ZombieDamageWork) grab_enemy_ptr;
     u8 pad19CD4[8];
     u8 player_status_flags;
     u8 pad19CDD[0x12];
@@ -649,7 +649,7 @@ void zombie_feast_update(Work11 *zombie, s32 anim_tbl, s32 anim_data) {
         if (zombie->anim_seq.b.b2 == 0) {
             actor_pin_foot_ik_anchor(zombie, 0, 1);
         }
-        if (*zombie->anim_event_flags & ZOMBIE_EVENT_FLAG_TRIGGER) {
+        if (*F5_PTR_GET(zombie->anim_event_flags, u32) & ZOMBIE_EVENT_FLAG_TRIGGER) {
             s32 p = zombie->parts_ptr;
             vec.vx = ZOMBIE_FEAST_BLOOD_VX;
             vec.vy = 0;
@@ -806,7 +806,7 @@ void zombie_window_break_update(ZombieWindowWork *zombie) {
             zombie->anim_seq = ((tbl[zombie->break_anim_group] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
         }
         zombie->window_flags &= ZOMBIE_WINDOW_CLEAR_HIT;
-        if (*zombie->anim_event_flags & ZOMBIE_EVENT_FLAG_TRIGGER) {
+        if (*F5_PTR_GET(zombie->anim_event_flags, u32) & ZOMBIE_EVENT_FLAG_TRIGGER) {
             zombie->window_flags |= ZOMBIE_WINDOW_FLAG_HIT;
         }
         if (--zombie->break_timer == -1) {
@@ -995,34 +995,34 @@ void zombie_respawn_reset_update(ZombieRespawnActor *actor, s32 anim_tbl, s32 an
         if (actor->tex_variant_cfg & BIT_MASK_6) {
             tex_variant = (actor->tex_variant_cfg & BIT_MASK_6) - 1;
         }
-        p = actor->parts;
+        p = F5_PTR_GET(actor->parts, Part178);
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 1;
+        p = F5_PTR_GET(actor->parts, Part178) + 1;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 2;
+        p = F5_PTR_GET(actor->parts, Part178) + 2;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 3;
+        p = F5_PTR_GET(actor->parts, Part178) + 3;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 4;
+        p = F5_PTR_GET(actor->parts, Part178) + 4;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 5;
+        p = F5_PTR_GET(actor->parts, Part178) + 5;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 6;
+        p = F5_PTR_GET(actor->parts, Part178) + 6;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 7;
+        p = F5_PTR_GET(actor->parts, Part178) + 7;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 9;
+        p = F5_PTR_GET(actor->parts, Part178) + 9;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 10;
+        p = F5_PTR_GET(actor->parts, Part178) + 10;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 12;
+        p = F5_PTR_GET(actor->parts, Part178) + 12;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 13;
+        p = F5_PTR_GET(actor->parts, Part178) + 13;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
-        p = actor->parts + 16;
+        p = F5_PTR_GET(actor->parts, Part178) + 16;
         t64rq_bind_secondary_tex_variant(actor, p, tex_variant);
     }
-    p = actor->parts;
+    p = F5_PTR_GET(actor->parts, Part178);
     cnt = actor->part_count;
     do {
         u16 *d;
@@ -1056,8 +1056,8 @@ void zombie_respawn_reset_update(ZombieRespawnActor *actor, s32 anim_tbl, s32 an
         p++;
         cnt--;
     } while (cnt != 0);
-    actor->parts[15].flags = 0;
-    actor->parts[16].flags = 0;
+    F5_PTR_GET(actor->parts, Part178)[15].flags = 0;
+    F5_PTR_GET(actor->parts, Part178)[16].flags = 0;
 }
 
 void zombie_vomit_check(void) {
@@ -1076,7 +1076,7 @@ void zombie_vomit_update(ZombieVomitWork *zombie, s32 anim_tbl, s32 anim_data) {
         /* fallthrough */
     case ZOMBIE_VOMIT_PLAY:
         if (zombie->anim_seq.bytes.frame == ZOMBIE_VOMIT_SPAWN_FRAME) {
-            esp_spawn_basic(ZOMBIE_VOMIT_ESP_CMD, zombie->yaw, &zombie->parts[8].mat, NULL);
+            esp_spawn_basic(ZOMBIE_VOMIT_ESP_CMD, zombie->yaw, &F5_PTR_GET(zombie->parts, Part178)[8].mat, NULL);
             sndmgr_queue_actor_sfx(ZOMBIE_SFX_VOMIT, zombie);
         }
         if (skelanim_step_euler_keyframe(zombie, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORM) != 0) {
@@ -1126,7 +1126,7 @@ void zombie_damage_dispatch(ZombieDamageWork *zombie, s32 anim_tbl, s32 anim_dat
     Part11 *p;
     Part11 *p15;
 
-    if (((GameStateDamage *)g_game_state)->player_main_state == RE2_ROUTINE_EVENT && ((GameStateDamage *)g_game_state)->grab_enemy_ptr == zombie) {
+    if (((GameStateDamage *)g_game_state)->player_main_state == RE2_ROUTINE_EVENT && F5_PTR_GET(((GameStateDamage *)g_game_state)->grab_enemy_ptr, ZombieDamageWork) == zombie) {
         ((GameStateDamage *)g_game_state)->grab_lock_flags &= ZOMBIE_GRAB_UNLOCK_MASK;
         ((GameStateDamage *)g_game_state)->player_status_flags &= ZOMBIE_PL_STATUS_CLEAR_GRAB;
         zombie->flags &= ~ZOMBIE_GRAB_ACTOR_FLAGS;
@@ -1151,18 +1151,18 @@ void zombie_damage_dispatch(ZombieDamageWork *zombie, s32 anim_tbl, s32 anim_dat
             zombie->state.word = ZOMBIE_RTN_CRAWL;
             zombie->stagger_thresh = (actor_rand_u8() & BIT_MASK_4) + ZOMBIE_STAGGER_BASE;
             if ((u8)(zombie->hit_part_idx % 3) == 0) {
-                p = &zombie->parts[1];
+                p = &F5_PTR_GET(zombie->parts, Part11)[1];
                 vec.vx = 0;
                 vec.vy = ZOMBIE_STAGGER_BLOOD_Y;
                 vec.vz = 0;
                 esp_spawn_basic(ZOMBIE_STAGGER_BLOOD_ESP, zombie->yaw, &p->world_mtx, &vec);
                 return;
             }
-            p = &zombie->parts[8];
+            p = &F5_PTR_GET(zombie->parts, Part11)[8];
             vec.vx = p->off_x;
             vec.vy = p->off_y + ZOMBIE_STAGGER_HEAD_BLOOD_Y;
             vec.vz = p->off_z;
-            p = zombie->parts;
+            p = F5_PTR_GET(zombie->parts, Part11);
             esp_spawn_basic(FX_ONE, zombie->yaw, &p->world_mtx, &vec);
             return;
         }
@@ -1196,14 +1196,14 @@ void zombie_damage_dispatch(ZombieDamageWork *zombie, s32 anim_tbl, s32 anim_dat
     if (!(zombie->status_bits & ZOMBIE_STATUS_NO_ARMS) && zombie->hit_zone_b < 0 && (zombie->dmg_flags & ZOMBIE_DMG_FLAG_ARMS)) {
         sndmgr_queue_actor_sfx(ZOMBIE_SFX_LIMB_LOSS, zombie);
         if (zombie->dmg_flags & ZOMBIE_DMG_FLAG_ARM_R) {
-            p = &zombie->parts[12];
+            p = &F5_PTR_GET(zombie->parts, Part11)[12];
             zombie->status_bits |= ZOMBIE_STATUS_NO_R_ARM;
         } else {
-            p = &zombie->parts[9];
+            p = &F5_PTR_GET(zombie->parts, Part11)[9];
             zombie->status_bits |= ZOMBIE_STATUS_NO_L_ARM;
         }
         if ((actor_rand_u8() & 1) && zombie->enemy_id != EM_ID_ZOMBIE_ARMS) {
-            p15 = &zombie->parts[15];
+            p15 = &F5_PTR_GET(zombie->parts, Part11)[15];
             p->mesh_vtx_a = p15->mesh_vtx_a;
             p->mesh_prim_a = p15->mesh_prim_a;
             p->mesh_vtx_b = p15->mesh_vtx_b;

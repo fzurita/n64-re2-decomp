@@ -167,7 +167,7 @@ typedef struct {
     u8 shadow_slot[0x10];
     s32 parts_ptr;
     u8 pad_21C[0x18];
-    SpiderLegPartsBuf *leg_parts;
+    F5_PTR_CELL(SpiderLegPartsBuf) leg_parts;
     u8 pad_238[0x24];
     s8 aim_flag_a;
     s8 aim_flag_b;
@@ -273,7 +273,7 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_INIT);
     actor->aim_flag_a = 0;
     actor->aim_flag_b = 8;
-    p = &actor->leg_parts->leg_part;
+    p = &F5_PTR_GET(actor->leg_parts, SpiderLegPartsBuf)->leg_part;
     p->col_size_x = SPIDER_LEG_COL_SIZE_XY;
     p->col_size_y = SPIDER_LEG_COL_SIZE_XY;
     p->col_size_z = SPIDER_LEG_COL_SIZE_Z;

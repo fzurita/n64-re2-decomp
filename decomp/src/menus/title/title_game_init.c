@@ -71,7 +71,7 @@ typedef struct {
     u8 pad19CE0[0x54];
     s16 pl_weapon_equip_flags;
     s8 pl_sub_state;
-    void *player_actor_ptr;
+    F5_PTR_CELL(void) player_actor_ptr;
     u8 pad19D3C[0x774C];
     s8 inv_slot_count;
     u8 pad21489;
@@ -326,7 +326,7 @@ void title_init_game_session(void) {
     esp_system_init();
     em_mgr_init_overlay_tables();
     rdt_room_reset_heap();
-    pG->player_actor_ptr = &pG->pl_be_flg;
+    F5_PTR_SET(pG->player_actor_ptr, void, &pG->pl_be_flg);
     pG->pl_be_flg = BE_FLAG_ALIVE;
     pG->session_start_frame = pG->frame_count;
     pl_init_model_and_state(&pG->pl_be_flg);

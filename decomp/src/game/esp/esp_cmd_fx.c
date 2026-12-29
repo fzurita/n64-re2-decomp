@@ -336,7 +336,7 @@ typedef struct {
     u8 pad22[0x18];
     u16 base_scale;
     u8 pad3C[0x34];
-    EspKeyframeEntry *keyframe_tbl;
+    F5_PTR_CELL(EspKeyframeEntry) keyframe_tbl;
 } EspDripCycleSlot;
 typedef struct {
     u8 pad0[0x19AAC];
@@ -382,6 +382,7 @@ typedef struct {
     u8 duration;
     u8 pad3[5];
 } EspWaterKeyframe;
+typedef u8 EspWaterKeyframeRow[8];
 typedef struct {
     u8 cmd_wait;
     u8 cmd_id;
@@ -401,7 +402,7 @@ typedef struct {
     s16 pos_z;
     u16 base_scale;
     u8 pad3C[0x34];
-    u8 (*keyframe_tbl)[8];
+    F5_PTR_CELL(EspWaterKeyframeRow) keyframe_tbl;
 } EspWaterDropSlot;
 typedef struct {
     u8 cmd_wait;
@@ -449,7 +450,7 @@ typedef struct {
     s16 pos_z;
     u16 base_scale;
     u8 pad3C[0x34];
-    EspFlameKeyframe *keyframe_tbl;
+    F5_PTR_CELL(EspFlameKeyframe) keyframe_tbl;
 } EspFlameJetSlot;
 typedef struct {
     u8 pad0[0x19A4C];
@@ -495,7 +496,7 @@ typedef struct {
     s16 rot_x;
     s16 rot_y;
     u8 pad48[0x28];
-    EspKeyframeEntry *keyframe_tbl;
+    F5_PTR_CELL(EspKeyframeEntry) keyframe_tbl;
 } EspJitterSlot;
 typedef struct {
     s8 cmd_wait;
@@ -575,7 +576,7 @@ typedef struct {
     u8 pad32[8];
     u16 base_scale;
     u8 pad3C[0x30];
-    void *parent_mtx;
+    F5_PTR_CELL(void) parent_mtx;
 } EspTieredBurstSlot;
 typedef struct {
     u8 pad0[8];
@@ -664,7 +665,7 @@ typedef struct {
     s16 rot_y;
     s16 rot_z;
     u8 pad4A[0x26];
-    EspKeyframeEntry *keyframe_tbl;
+    F5_PTR_CELL(EspKeyframeEntry) keyframe_tbl;
 } EspMothDustSettleSlot;
 typedef struct {
     u8 pad0[1];
@@ -1140,7 +1141,7 @@ void esp_cmd_periodic_drip_cycle(void) {
         }
     } else if (F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->anim_frame == F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->sub_cmd_hit) {
         F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->anim_frame = F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->mode_flag;
-        F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->frame_wait = ((EspKeyframeEntry *)((u32)F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->keyframe_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->anim_frame << 3)))->duration;
+        F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->frame_wait = F5_PTR(EspKeyframeEntry, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->keyframe_tbl, EspKeyframeEntry)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->anim_frame << 3))->duration;
         F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->be_flg &= ~ESP_BE_FLG_DRIP_VISIBLE;
         F5_PTR_GET(g_esp_cur_slot, EspDripCycleSlot)->sub_cmd_miss = (actor_rand_u8() % 50U) + 50;
     }
@@ -1188,7 +1189,7 @@ void esp_cmd_surface_splash_spawn(void) {
 
 #define SET_ANIM(id) \
     F5_PTR_GET(g_esp_cur_slot, EspWaterDropSlot)->anim_frame = (id); \
-    _t70 = (EspWaterKeyframe *)F5_PTR_GET(g_esp_cur_slot, EspWaterDropSlot)->keyframe_tbl; \
+    _t70 = (EspWaterKeyframe *)F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspWaterDropSlot)->keyframe_tbl, EspWaterKeyframeRow); \
     _t70 += F5_PTR_GET(g_esp_cur_slot, EspWaterDropSlot)->anim_frame; \
     F5_PTR_GET(g_esp_cur_slot, EspWaterDropSlot)->frame_wait = _t70->duration;
 static __inline__ s16 sub_s16(u16 a, s32 b) {
@@ -1343,7 +1344,7 @@ void esp_cmd_flamethrower_jet_hit(void) {
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->acc_x = F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->vel_x = 0;
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->acc_y = 0;
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->anim_frame = 12;
-        F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->frame_wait = ((EspFlameKeyframe *)((u32)F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->keyframe_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->anim_frame << 3)))->duration;
+        F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->frame_wait = F5_PTR(EspFlameKeyframe, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->keyframe_tbl, EspFlameKeyframe)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->anim_frame << 3))->duration;
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->vel_y = 20;
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->sub_cmd_hit = 6;
         F5_PTR_GET(g_esp_cur_slot, EspFlameJetSlot)->sub_cmd_miss = 1;
@@ -1425,7 +1426,7 @@ void esp_cmd_jitter_scale_and_rot(void) {
     esp_cmd_next_keyframe();
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->scale_x += (u8)(actor_rand_u8() % 5) << 9;
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_frame += actor_rand_u8() & 1;
-    F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->frame_wait = ((EspKeyframeEntry *)((u32)F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->keyframe_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_frame << 3)))->duration;
+    F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->frame_wait = F5_PTR(EspKeyframeEntry, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->keyframe_tbl, EspKeyframeEntry)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_frame << 3))->duration;
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->rot_x = F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->phase_step + (u8)(actor_rand_u8() % 5) * 3;
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->rot_y = F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->prev_floor_y + (u8)(actor_rand_u8() % 5) * 3;
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->sub_cmd_hit = 4;
@@ -1548,14 +1549,14 @@ void esp_cmd_tiered_splash_burst_6(void) {
         p = (((s32)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale * 60) / 100) + r) | ESP_FX_WATER_SPLASH_BASE;
         q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) - ESP_SPLASH_SPREAD_ANG_LO;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
     {
         s32 r = (actor_rand_u8() & 7) << 7;
         s32 p = (((s32)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale * 60) / 100) + r) | ESP_FX_WATER_SPLASH_BASE;
         s32 q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) + ESP_SPLASH_SPREAD_ANG_HI;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
 
     {
@@ -1568,14 +1569,14 @@ void esp_cmd_tiered_splash_burst_6(void) {
         s32 p = (((s32)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale * 80) / 100) + r) | ESP_FX_WATER_SPLASH_BASE;
         s32 q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) - ESP_SPLASH_SPREAD_ANG_LO;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
     {
         s32 r = (actor_rand_u8() & 7) << 7;
         s32 p = (((s32)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale * 80) / 100) + r) | ESP_FX_WATER_SPLASH_BASE;
         s32 q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) + ESP_SPLASH_SPREAD_ANG_HI;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
 
     {
@@ -1588,14 +1589,14 @@ void esp_cmd_tiered_splash_burst_6(void) {
         s32 p = (F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale + r) | ESP_FX_WATER_SPLASH_BASE;
         s32 q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) - ESP_SPLASH_SPREAD_ANG_LO;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y - off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
     {
         s32 r = (actor_rand_u8() & 7) << 7;
         s32 p = (F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->base_scale + r) | ESP_FX_WATER_SPLASH_BASE;
         s32 q = base_hi | p;
         off = ((u8)((u8)actor_rand_u8() % 10U) * 12) + ESP_SPLASH_SPREAD_ANG_HI;
-        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, pos);
+        esp_spawn_deferred(q, (s16)(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->dir_y + off), F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspTieredBurstSlot)->parent_mtx, void), pos);
     }
 
     {
@@ -1666,7 +1667,7 @@ void esp_cmd_moth_dust_settle(void) {
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->scale_x = FX_ONE;
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->scale_y = FX_ONE;
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->anim_frame = 10;
-    F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->frame_wait = ((EspKeyframeEntry *)((u32)F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->keyframe_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->anim_frame << 3)))->duration;
+    F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->frame_wait = F5_PTR(EspKeyframeEntry, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->keyframe_tbl, EspKeyframeEntry)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->anim_frame << 3))->duration;
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->vel_x = F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->acc_x = 0;
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->vel_y = F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->acc_y = 0;
     F5_PTR_GET(g_esp_cur_slot, EspMothDustSettleSlot)->cmd_id = 0;

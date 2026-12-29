@@ -107,12 +107,12 @@ typedef struct {
 } PadSample;
 typedef struct {
     u32 capacity;
-    PadSample *buf;
+    F5_PTR_CELL(PadSample) buf;
     u32 head;
     u32 tail;
 } PadRing;
 typedef struct {
-    PadRing *ring;
+    F5_PTR_CELL(PadRing) ring;
 } PadHandle;
 typedef struct {
     u8 pad0[0x18000];
@@ -403,17 +403,17 @@ static __inline__ PadSample *ring_get_back(PadRing *r, u32 back) {
         } else {
             pos = r->tail - idx;
         }
-        return &r->buf[pos];
+        return &F5_PTR_GET(r->buf, PadSample)[pos];
     }
 }
 
 static __inline__ u16 pad_btn_at_u16(PadHandle *p, u32 back, u16 mask) {
-    PadSample *s = ring_get_back(p->ring, back);
+    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 
 static __inline__ u32 pad_btn_at_u32(PadHandle *p, u32 back, u32 mask) {
-    PadSample *s = ring_get_back(p->ring, back);
+    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 

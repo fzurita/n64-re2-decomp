@@ -72,7 +72,7 @@ typedef struct {
 } Gfx;
 typedef struct {
     u8 pad0[0x18200];
-    Gfx *gfx_dl_ptr;
+    F5_PTR_CELL(Gfx) gfx_dl_ptr;
 } GfxCamGameState;
 typedef struct {
     u8 pad0[0x40];
@@ -172,7 +172,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     GfxCamDlState *s = (GfxCamDlState *)g_gfx_camera_state;
 
     if (gdl == NULL) {
-        gdl = g_game_state.gfx_dl_ptr;
+        gdl = F5_PTR_GET(g_game_state.gfx_dl_ptr, Gfx);
         saved = gdl;
     }
     {
@@ -260,7 +260,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
         _g->w1 = 0;
     }
     if (saved != NULL) {
-        g_game_state.gfx_dl_ptr = gdl;
+        F5_PTR_SET(g_game_state.gfx_dl_ptr, Gfx, gdl);
         t64rq_begin_frame_queues();
     }
     return gdl;

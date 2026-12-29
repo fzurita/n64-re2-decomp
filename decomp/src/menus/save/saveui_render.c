@@ -196,7 +196,7 @@ typedef struct {
 } SaveUiRect;
 typedef struct {
     u8 pad0[0x18204];
-    void *ot_gfx_ptr;
+    F5_PTR_CELL(void) ot_gfx_ptr;
 } SaveUiGfxGameState;
 typedef struct {
     u8 pad0[0x2148A];
@@ -299,11 +299,11 @@ typedef struct {
 } Chunk32;
 typedef struct {
     s32 cmd_type;
-    void *param_ptr;
+    F5_PTR_CELL(void) param_ptr;
 } SaveUiPakMsg;
 typedef struct {
     u32 device_id;
-    void *result_ptr;
+    F5_PTR_CELL(void) result_ptr;
     s32 offset;
     s32 write_flag;
     s32 reserved;
@@ -317,8 +317,8 @@ typedef struct {
             u8 note_name[0x12];
         } s;
     } u;
-    void *data_buf;
-    void *reply_mq;
+    F5_PTR_CELL(void) data_buf;
+    F5_PTR_CELL(void) reply_mq;
 } SaveUiFileIoReq;
 typedef struct {
     u8 pad00[8];
@@ -431,7 +431,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
             box.y = p->rect_y;
             box.w = p->rect_w;
             box.h = p->rect_h;
-            ((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr = prim_draw_tile(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, &box);
+            F5_PTR_SET(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, void, prim_draw_tile(F5_PTR_GET(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, void), &box));
             for (i = 0; i < (p->scroll_offset_y != 0 ? 6U : 5U); i++) {
                 u32 slot;
                 s32 y;
@@ -839,9 +839,9 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
     data_buf[3] = (data_size / SAVEUI_PAK_PAGE_SIZE) + ((data_size % SAVEUI_PAK_PAGE_SIZE) != 0);
     re2_strcpy(data_buf + 4, title_str);
     g_saveui_sipak_req.cmd_type = 7;
-    g_saveui_sipak_req.param_ptr = &g_saveui_fileio_param;
+    F5_PTR_SET(g_saveui_sipak_req.param_ptr, void, &g_saveui_fileio_param);
     g_saveui_fileio_param.device_id = device_id;
-    g_saveui_fileio_param.result_ptr = (void *)&g_saveui_pak_io_result;
+    F5_PTR_SET(g_saveui_fileio_param.result_ptr, void, (void *)&g_saveui_pak_io_result);
     g_saveui_fileio_param.u.s.data_size = data_size;
     g_saveui_fileio_param.u.s.company_code = company_code;
     g_saveui_fileio_param.u.s.game_code = game_code;
@@ -849,8 +849,8 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
     re2_strncpy(g_saveui_fileio_param.u.s.ext_name, note_name + SAVEUI_NOTE_NAME_LEN, 4);
     g_saveui_fileio_param.write_flag = 1;
     g_saveui_fileio_param.offset = 0;
-    g_saveui_fileio_param.data_buf = data_buf;
-    g_saveui_fileio_param.reply_mq = &g_saveui_reply_mesg_queue;
+    F5_PTR_SET(g_saveui_fileio_param.data_buf, void, data_buf);
+    F5_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
     if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
         Chunk32 *hdr;
         s32 csum;
@@ -861,7 +861,7 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveUiSramSlot));
         }
         *hdr = g_saveui_fileio_param.u.c;
-        memcpy(g_saveui_sram_slots[idx].body, g_saveui_fileio_param.data_buf, g_saveui_fileio_param.u.s.data_size);
+        memcpy(g_saveui_sram_slots[idx].body, F5_PTR_GET(g_saveui_fileio_param.data_buf, void), g_saveui_fileio_param.u.s.data_size);
         csum = sram_calc_checksum(hdr, SAVEUI_SRAM_CSUM_LEN);
         b = g_saveui_sram_slots;
         b[idx].checksum = csum;

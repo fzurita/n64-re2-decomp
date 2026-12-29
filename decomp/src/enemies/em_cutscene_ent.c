@@ -38,7 +38,7 @@ typedef struct {
     u8 pad1AC[0x3C];
     s32 anim_seq_cmd;
     u8 pad1EC[0x1C];
-    CutsceneShadowSlot *shadow_slot;
+    F5_PTR_CELL(CutsceneShadowSlot) shadow_slot;
     u8 pad20C[0xC];
     s32 skel_data_ptr;
     u8 pad21C[0x41];
@@ -72,7 +72,7 @@ s32 cutscene_ent_init(CutsceneEntWork *ent) {
     ent->invuln_flag = 0;
     ent->hit_state = 0;
     shadow_alloc_slot(&ent->shadow_slot, 0, 0, 0, &ent->pos_x);
-    ent->shadow_slot->active = 0;
+    F5_PTR_GET(ent->shadow_slot, CutsceneShadowSlot)->active = 0;
     ent->anim_slot_idx = 0;
     ent->next_anim_bank = 0;
     ent->work_ext[0] = 0;

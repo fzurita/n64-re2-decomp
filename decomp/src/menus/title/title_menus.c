@@ -366,7 +366,7 @@ typedef struct {
     u8 u0;
     u8 v0;
     s16 clut;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
     u16 width;
     u16 height;
 } Sprite;
@@ -434,7 +434,7 @@ typedef struct {
     u8 u0;
     u8 v0;
     s16 clut;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
     u16 width;
     u16 height;
 } TitleDiffSprite;
@@ -522,7 +522,7 @@ typedef struct {
 } Ovl03Menu;
 typedef struct {
     u8 pad0[0x204];
-    void *ot_cur;
+    F5_PTR_CELL(void) ot_cur;
     u8 pad208[0x330];
     u8 buf_idx;
 } TitleViolenceGameHiView;
@@ -537,7 +537,7 @@ typedef struct {
     u8 u0;
     u8 v0;
     s16 clut;
-    void *tex_info;
+    F5_PTR_CELL(void) tex_info;
     u16 width;
     u16 height;
 } TitleBloodSprite;
@@ -616,9 +616,9 @@ typedef struct {
     s8 b;
     u8 pad_1F[7];
     s16 depth;
-    s32 *tex_info;
+    F5_PTR_CELL(s32) tex_info;
 } TitleBannerSlot;
-typedef struct { u8 pad0[0x6E0]; PolyItem items[5]; s32 *banner_tex_info; } TitleBannerWorkView;
+typedef struct { u8 pad0[0x6E0]; PolyItem items[5]; F5_PTR_CELL(s32) banner_tex_info; } TitleBannerWorkView;
 typedef struct {
     u8 pad0[0x1C];
     u8 r;
@@ -1428,7 +1428,7 @@ void title_init_sprites(void) {
             Sprite *sp = &((Sprite (*)[2])g_title_menu_sprites)[j][i];
             sp->rgba.w = TITLE_RGB_NEUTRAL_PACKED;
             sp->rgba.b.b3 = 0;
-            sp->tex_info = &g_title_menu_tex_info;
+            F5_PTR_SET(sp->tex_info, void, &g_title_menu_tex_info);
             sp->pos_x = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].pos_x;
             sp->pos_y = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].pos_y;
             sp->width = F5_PTR_GET(g_title_sprite_def_ptr, Entry)[j].width;
@@ -1440,7 +1440,7 @@ void title_init_sprites(void) {
             } else if (j == TITLE_SPRITE_CLUT_SPEC_IDX) {
                 sp->clut = TITLE_CLUT_SPECIAL;
             } else if (j >= TITLE_SPRITE_EXTRA_START) {
-                sp->tex_info = &g_title_extra_tex_info;
+                F5_PTR_SET(sp->tex_info, void, &g_title_extra_tex_info);
                 sp->clut = 0;
             } else {
                 sp->clut = TITLE_CLUT_DIM;
@@ -1809,15 +1809,15 @@ void title_draw_violence_menu(s32 cursor_idx) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 1; j++) {
-            void *ot = ((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur;
+            void *ot = F5_PTR_GET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void);
             u32 da = (u32)&g_game_state_save_hi ^ (u32)((Ovl03Menu *)g_title_work);
             u32 db = da ^ (u32)((TitleViolenceGameHiView *)g_game_state_hi);
             da ^= db;
-            ((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur = prim_draw_sprt(ot, &((Sprt28 *)g_title_menu_sprites)[k_title_violence_spr_offsets[i] + j], 0, 0);
+            F5_PTR_SET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void, prim_draw_sprt(ot, &((Sprt28 *)g_title_menu_sprites)[k_title_violence_spr_offsets[i] + j], 0, 0));
         }
     }
     for (j = 0; j < 1; j++) {
-        ((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur = prim_draw_sprt(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, &((Sprt28 *)g_title_menu_sprites)[k_title_violence_spr_offsets[((g_game_state_save_hi.opt_flags >> 2) & 3) + 2] + j], 0, 0);
+        F5_PTR_SET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void, prim_draw_sprt(F5_PTR_GET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void), &((Sprt28 *)g_title_menu_sprites)[k_title_violence_spr_offsets[((g_game_state_save_hi.opt_flags >> 2) & 3) + 2] + j], 0, 0));
     }
 }
 
@@ -2025,7 +2025,7 @@ void title_draw_extra_banner(s32 label_rgb, s32 bg_rgb, s32 opaque_flag) {
     off = TITLE_BANNER_WORK_OFS;
     do {
         TitleBannerSlot *slot = (TitleBannerSlot *)((u32)off + (u32)base);
-        slot->tex_info = p1480;
+        F5_PTR_SET(slot->tex_info, s32, p1480);
         slot->depth = 0;
         slot->b = label_rgb;
         slot->g = label_rgb;
@@ -2040,7 +2040,7 @@ void title_draw_extra_banner(s32 label_rgb, s32 bg_rgb, s32 opaque_flag) {
         s0 += TITLE_BANNER_ITEM_STRIDE;
         i += 1;
     } while (i < 4U);
-    ((TitleBannerWorkView *)g_title_work)->banner_tex_info = &g_title_extra_tex_info;
+    F5_PTR_SET(((TitleBannerWorkView *)g_title_work)->banner_tex_info, s32, &g_title_extra_tex_info);
     ((TitleBannerWorkView *)g_title_work)->items[4].depth = TITLE_BANNER_BG_DEPTH;
     ((TitleBannerWorkView *)g_title_work)->items[4].b = bg_rgb;
     ((TitleBannerWorkView *)g_title_work)->items[4].g = bg_rgb;

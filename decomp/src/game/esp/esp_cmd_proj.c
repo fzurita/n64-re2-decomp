@@ -172,7 +172,7 @@ typedef struct {
     u8 pad22[8];
     u16 draw_flg;
     u8 pad2C[0x44];
-    EspKeyframeEntry *kf_tbl;
+    F5_PTR_CELL(EspKeyframeEntry) kf_tbl;
 } EspGrenadeInitSlot;
 typedef struct {
     s8 cmd_id;
@@ -321,7 +321,7 @@ typedef struct {
     u8 pad3A[8];
     s16 phase_timer;
     u8 pad44[0x2C];
-    EspEmberKeyframe *kf_tbl;
+    F5_PTR_CELL(EspEmberKeyframe) kf_tbl;
 } EspEmberInitSlot;
 typedef struct {
     s8 cmd_id;
@@ -413,7 +413,7 @@ typedef struct {
     u8 partner_poison_flg;
 } EspGameStatePoison;
 typedef struct {
-    u8 pad0[3]; u8 wall_or_blink; u8 pad4[0x14]; u16 be_flg; u8 pad1A[6]; u8 frame_wait; u8 frame_idx; u8 pad22[0x4E]; EspKeyframeEntry *kf_tbl;
+    u8 pad0[3]; u8 wall_or_blink; u8 pad4[0x14]; u16 be_flg; u8 pad1A[6]; u8 frame_wait; u8 frame_idx; u8 pad22[0x4E]; F5_PTR_CELL(EspKeyframeEntry) kf_tbl;
 } EspSparkBlinkSlot;
 typedef struct {
     u8 pad0[0xC];
@@ -471,7 +471,7 @@ typedef struct {
     u8 frame_wait;
     u8 frame_idx;
     u8 pad22[0x4E];
-    EspStopKeyframe *kf_tbl;
+    F5_PTR_CELL(EspStopKeyframe) kf_tbl;
 } EspStopFrame6Slot;
 typedef struct {
     u8 pad0[3];
@@ -509,7 +509,7 @@ typedef struct {
     u8 pad22[0x14];
     u16 world_y;
     u8 pad38[0x38];
-    EspStickKeyframe *kf_tbl;
+    F5_PTR_CELL(EspStickKeyframe) kf_tbl;
 } EspStickFloorSlot;
 typedef struct {
     s32 vx, vy, vz;
@@ -646,7 +646,7 @@ void esp_cmd_init_grenade_round(void) {
     F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->be_flg = ESP_BE_GRENADE_INIT;
     F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->draw_flg |= ESP_DRAW_FLAG_ACTIVE;
     F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->frame_idx = ESP_FRAME_GRENADE_START;
-    F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->frame_wait = ((EspKeyframeEntry *)((u32)F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->kf_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->frame_idx << 3)))->aux_byte;
+    F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->frame_wait = F5_PTR(EspKeyframeEntry, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->kf_tbl, EspKeyframeEntry)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->frame_idx << 3))->aux_byte;
     if ((((EspGameStateEquip *)g_game_state)->equip_wpn_id & BIT_MASK_5) == WPN_GRENADE_EXPL) {
         F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->life_cnt = (actor_rand_u8() % 3U) + ESP_GRENADE_LIFE_EXPL_BASE;
     } else {
@@ -837,7 +837,7 @@ void esp_cmd_init_burning_ember(void) {
     F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->be_flg = ESP_BE_EMBER_INIT;
     F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->draw_flg |= ESP_DRAW_FLAG_ACTIVE;
     F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->frame_idx = actor_rand_u8() % 3U;
-    F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->frame_wait = ((EspEmberKeyframe *)((u32)F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->kf_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->frame_idx << 3)))->aux_byte;
+    F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->frame_wait = F5_PTR(EspEmberKeyframe, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->kf_tbl, EspEmberKeyframe)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->frame_idx << 3))->aux_byte;
     vec.vx = F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->world_x;
     vec.vy = F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->world_y;
     vec.vz = F5_PTR_GET(g_esp_cur_slot, EspEmberInitSlot)->world_z;
@@ -993,7 +993,7 @@ void esp_cmd_periodic_spark_blink(void) {
             EspKeyframeEntry *kf;
             p->frame_idx = ESP_SPARK_BLINK_LOOP_FRAME;
             p->be_flg = ESP_BE_SPARK_HIDDEN;
-            kf = F5_PTR_GET(g_esp_cur_slot, EspSparkBlinkSlot)->kf_tbl + F5_PTR_GET(g_esp_cur_slot, EspSparkBlinkSlot)->frame_idx;
+            kf = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspSparkBlinkSlot)->kf_tbl, EspKeyframeEntry) + F5_PTR_GET(g_esp_cur_slot, EspSparkBlinkSlot)->frame_idx;
             F5_PTR_GET(g_esp_cur_slot, EspSparkBlinkSlot)->frame_wait = kf->aux_byte;
         }
     } else {
@@ -1056,7 +1056,7 @@ void esp_cmd_stop_and_set_frame6(void) {
     p2->frame_idx = 6;
     p2->vel_y = 0;
     p2->vel_x = 0;
-    F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_wait = ((EspStopKeyframe *)((u32)F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->kf_tbl + (u32)(F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_idx << 3)))->aux_byte;
+    F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_wait = F5_PTR(EspStopKeyframe, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->kf_tbl, EspStopKeyframe)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_idx << 3))->aux_byte;
     F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->be_flg &= ESP_BE_STOP_KEEP_MASK;
 }
 
@@ -1113,7 +1113,7 @@ void esp_cmd_stick_to_floor_frame30(void) {
     F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->sub_cmd_id = 0;
     F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->world_y = F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->burn_tick;
     F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->frame_idx = ESP_FRAME_STICK_FLOOR;
-    p = F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->kf_tbl;
+    p = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->kf_tbl, EspStickKeyframe);
     p += F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->frame_idx;
     F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->frame_wait = p->aux_byte;
     F5_PTR_GET(g_esp_cur_slot, EspStickFloorSlot)->be_flg &= ~2;

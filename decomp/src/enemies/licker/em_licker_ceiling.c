@@ -118,7 +118,7 @@ struct Work {
 };
 typedef struct {
     u8 pad00[0x18288];
-    Work *player_actor;
+    F5_PTR_CELL(Work) player_actor;
 } GState;
 typedef struct {
     s16 x, y, z, pad;
@@ -208,7 +208,7 @@ struct LickerCombatActor {
     u8 pad_h[0x25];
     u8 alert_level;
     u8 pad_i[0xE];
-    LickerCombatActor *target;
+    F5_PTR_CELL(LickerCombatActor) target;
     u16 combat_flags;
     u8 attack_cooldown;
 };
@@ -262,7 +262,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
             SVECTOR sv = k_licker_ceiling_drop_vec;
             actor->pos_y += LICKER_CEIL_DETACH_DROP_Y;
             camutil_rotate_vec_y_mtx(actor->yaw, F5_PTR(void, actor->local_rot_mtx), &sv, &sv);
-            g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
+            F5_PTR_GET(g_game_state.player_actor, Work)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.b.b2++;
         }
@@ -370,12 +370,12 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
     s32 a_zone;
     u32 d_zone;
 
-    if (actor->target->hp < 0 || actor->state.bytes.main_state == RE2_ROUTINE_SPECIAL) {
+    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp < 0 || actor->state.bytes.main_state == RE2_ROUTINE_SPECIAL) {
         actor->state.word = LICKER_RTN_SEARCH;
     } else if ((actor->actor_flags & LICKER_ACTOR_FLAG_FLEEABLE) && actor->hp < LICKER_HP_FLEE_THRESH && !(actor_rand_u8() & 3)) {
         actor->state.word = LICKER_RTN_RETREAT;
     } else {
-        LickerCombatActor *tgt = actor->target;
+        LickerCombatActor *tgt = F5_PTR_GET(actor->target, LickerCombatActor);
         s16 ang = (actor_atan2_xz(actor->pos_x.half.lo, actor->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - actor->yaw) & ANGLE_MASK;
 
         if (ang >= LICKER_ANG_WRAP_HALF_PLUS1) {
@@ -422,7 +422,7 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
                 if (actor->attack_cooldown != 0) {
                     actor->state.word = LICKER_RTN_STRAFE;
                 } else {
-                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 3U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else if (actor_rand_u8() & 2) {
@@ -431,7 +431,7 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
                             actor->state.word = LICKER_RTN_TONGUE_STAB;
                         }
                     }
-                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
@@ -461,14 +461,14 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
                 if (actor->combat_flags & LICKER_COMBAT_FLAG_LOCK) {
                     actor->state.word = LICKER_RTN_STRAFE;
                 } else {
-                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 5U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
                             actor->state.word = LICKER_RTN_STRAFE;
                         }
                     }
-                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
@@ -497,14 +497,14 @@ void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim
                 case LICKER_ANG_FRONT:
                 case LICKER_ANG_FRONT_SIDE:
                 case LICKER_ANG_SIDE:
-                    if (actor->target->hp >= LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp >= LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 5U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {
                             actor->state.word = LICKER_RTN_RUN_PURSUIT;
                         }
                     }
-                    if (actor->target->hp < LICKER_TARGET_HP_HIGH) {
+                    if (F5_PTR_GET(actor->target, LickerCombatActor)->hp < LICKER_TARGET_HP_HIGH) {
                         if ((actor_rand_u8() & 7) < 2U) {
                             actor->state.word = LICKER_RTN_LEAP_ATTACK;
                         } else {

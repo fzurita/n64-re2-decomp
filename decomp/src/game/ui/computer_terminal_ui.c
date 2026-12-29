@@ -176,8 +176,8 @@ typedef struct {
     u8 delay;               /* 0x2D6 */
     u8 color;               /* 0x2D7 */
     u8 pad2D8[0x20];        /* 0x2D8 */
-    u8 *str_start;          /* 0x2F8 */
-    u8 *str_ptr;            /* 0x2FC */
+    F5_PTR_CELL(u8) str_start;          /* 0x2F8 */
+    F5_PTR_CELL(u8) str_ptr;            /* 0x2FC */
 } PcTermStreamWork;
 typedef struct {
     u8 pad0[4];
@@ -238,7 +238,7 @@ typedef struct {
     } rgba_cmd;
     u32 xy_packed;
     u32 uv_clut;
-    void *tex_ptr;
+    F5_PTR_CELL(void) tex_ptr;
     u32 wh_packed;
 } PcTermSprtPrim;
 typedef struct {
@@ -418,7 +418,7 @@ s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
             switch (kbd->last_key_code) {
                 case PC_TERM_KEY_ENTER:
                 submit:
-                    pc_term_print_stream(0, &k_pc_term_newline_str, &print_done);
+                    pc_term_print_stream(0, (u8 *)&k_pc_term_newline_str, &print_done);
                     {
                         u32 i;
                         for (i = 0; i < kbd->input_len; i++) {
@@ -671,9 +671,9 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
         return 0;
     }
 
-    if (w->str_start != text) {
-        w->str_start = text;
-        w->str_ptr = text;
+    if (F5_PTR_GET(w->str_start, u8) != text) {
+        F5_PTR_SET(w->str_start, u8, text);
+        F5_PTR_SET(w->str_ptr, u8, text);
         w->delay = 1;
     }
 
@@ -684,36 +684,36 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
 
     w->delay = char_delay;
     printed = 0;
-    while (*w->str_ptr != 0) {
-        switch (*w->str_ptr) {
+    while (*F5_PTR_GET(w->str_ptr, u8) != 0) {
+        switch (*F5_PTR_GET(w->str_ptr, u8)) {
             case ']':
                 w->buf.grid.col = 0;
                 w->buf.grid.row++;
                 break;
             case '[':
-                w->delay = (*++w->str_ptr - '0') * 100;
-                w->delay += (*++w->str_ptr - '0') * 10;
-                w->delay += *++w->str_ptr - '0';
-                w->str_ptr++;
+                w->delay = (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * 100;
+                w->delay += (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * 10;
+                w->delay += *F5_PTR_ADD(w->str_ptr, u8, 1) - '0';
+                F5_PTR_POSTINC(w->str_ptr, u8);
                 return 0;
             case '^':
-                w->str_ptr++;
+                F5_PTR_POSTINC(w->str_ptr, u8);
                 {
-                    u8 n = (*w->str_ptr - '0') * 10;
-                    w->str_ptr++;
-                    n += *w->str_ptr - '0';
+                    u8 n = (*F5_PTR_GET(w->str_ptr, u8) - '0') * 10;
+                    F5_PTR_POSTINC(w->str_ptr, u8);
+                    n += *F5_PTR_GET(w->str_ptr, u8) - '0';
                     w->buf.grid.col -= n;
                 }
                 break;
             case '|':
-                w->str_ptr++;
-                w->color = *w->str_ptr - '0';
+                F5_PTR_POSTINC(w->str_ptr, u8);
+                w->color = *F5_PTR_GET(w->str_ptr, u8) - '0';
                 break;
             default:
                 printed = 1;
                 {
                     s32 off = w->buf.grid.row * PC_TERM_GRID_COLS + (s32)(w->buf.grid.chars[0] - w->buf.raw);
-                    (w->buf.raw + off)[w->buf.grid.col] = *w->str_ptr;
+                    (w->buf.raw + off)[w->buf.grid.col] = *F5_PTR_GET(w->str_ptr, u8);
                     off = w->buf.grid.row * PC_TERM_GRID_COLS + (s32)(w->buf.grid.colors[0] - w->buf.raw);
                     (w->buf.raw + off)[w->buf.grid.col] = w->color;
                 }
@@ -730,13 +730,13 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
             pc_term_scroll_text_up();
         }
         sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, NULL);
-        w->str_ptr++;
+        F5_PTR_POSTINC(w->str_ptr, u8);
         if (char_delay != 0 && printed != 0) {
             return 0;
         }
     }
 
-    w->str_start = 0;
+    F5_PTR_SET(w->str_start, u8, NULL);
     *done_flag = 1;
     return 1;
 }
@@ -852,7 +852,7 @@ void pc_term_render_sprites(s32 sprite_count) {
             } else {
                 dst->rgba_cmd.bytes.semi_flag = 0;
             }
-            dst->tex_ptr = &g_pc_term_font_tex;
+            F5_PTR_SET(dst->tex_ptr, void, &g_pc_term_font_tex);
             if (src == mid) {
                 saved = *dst;
             } else {

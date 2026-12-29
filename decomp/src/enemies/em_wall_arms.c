@@ -45,7 +45,7 @@ typedef struct {
     u8 shadow_slot[0x10];
     s32 model_ptr;
     u8 pad_21C[0x18];
-    WallArmsParts *parts_ptr;
+    F5_PTR_CELL(WallArmsParts) parts_ptr;
     u8 pad_238[0x37];
     u8 draw_flags;
     s16 trigger_active;
@@ -102,7 +102,7 @@ void wall_arms_move(WallArmsWork *work, s32 anim_ptr, s32 model_ptr) {
 
 void wall_arms_spawn_effects(WallArmsWork *work) {
     SVECTOR vec;
-    WallArmsParts *base = work->parts_ptr;
+    WallArmsParts *base = F5_PTR_GET(work->parts_ptr, WallArmsParts);
 
     vec.x = 0;
     vec.y = 0;

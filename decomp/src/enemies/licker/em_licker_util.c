@@ -212,7 +212,7 @@ typedef struct {
     s8 wall_dst_dir;
     u8 wall_src_dir;
     u8 pad_4[0xB4];
-    ScaData *wall_sca_box;
+    F5_PTR_CELL(ScaData) wall_sca_box;
 } Work14;
 typedef struct {
     s16 val;
@@ -221,12 +221,12 @@ typedef struct {
 typedef struct {
     s32 flags;
     u8 pad04[0x11C];
-    Val4 *morph_weights;
+    F5_PTR_CELL(Val4) morph_weights;
     u8 pad124[0x54];
 } Part;
 typedef struct {
     u8 pad00[0x234];
-    Part *parts;
+    F5_PTR_CELL(Part) parts;
     u8 pad238[0x7E];
     u8 tongue_state;
     u8 pad2B7[0x25];
@@ -250,7 +250,7 @@ typedef struct {
     u8 pad1[0x19C72 - 0x19A7C];
     s16 player_hp;
     u8 pad2[0x19D38 - 0x19C74];
-    s32 *partner_actors[2];
+    F5_PTR_CELL(s32) partner_actors[2];
 } GameStateFloorSense;
 typedef struct {
     u8 pad0[0x19A7A];
@@ -282,7 +282,7 @@ typedef struct {
     u8 pad19A86[0x1EC];
     s16 player_hp;
     u8 pad19C74[0xC4];
-    void *partner_actors[2];
+    F5_PTR_CELL(void) partner_actors[2];
 } GameStateAlertSense;
 typedef struct {
     s16 m[3][3];
@@ -303,7 +303,7 @@ typedef struct {
     u8 pad34[0x30];
     s16 rot[3];
     u8 pad6A[0x1CA];
-    LickerBonePart *parts;
+    F5_PTR_CELL(LickerBonePart) parts;
 } LickerFootWork;
 typedef struct {
     u8 b0;
@@ -343,7 +343,7 @@ typedef struct {
     u16 radius_x;
     u16 radius_z;
     u8 pad08[0xC];
-    void *follow_pos;
+    F5_PTR_CELL(void) follow_pos;
     u8 color_r;
     u8 color_g;
     u8 color_b;
@@ -363,9 +363,9 @@ typedef struct {
     u8 pad1F4[2];
     s16 blood_pool_timer;
     u8 pad1F8[0x10];
-    LickerShadowSlot *shadow_slot;
+    F5_PTR_CELL(LickerShadowSlot) shadow_slot;
     u8 pad20C[0x28];
-    LickerBloodPart *parts;
+    F5_PTR_CELL(LickerBloodPart) parts;
     u8 pad238[0x26];
     s16 floor_y;
     u8 pad260[0x57];
@@ -411,7 +411,7 @@ typedef struct LickerFxWork LickerFxWork;
 typedef void (*LickerSparkCb)(LickerFxWork *);
 struct LickerFxWork {
     u8 pad00[0x234];
-    LickerFxPart *parts;
+    F5_PTR_CELL(LickerFxPart) parts;
     u8 pad238[0x93];
     u8 hit_weapon_id;
     u8 pad2CC[3];
@@ -420,7 +420,7 @@ struct LickerFxWork {
         u8 u;
     } spark_fx_step;
     u8 pad2D0[8];
-    LickerSparkCb spark_fx_cb;
+    F5_FPTR_CELL(LickerSparkCb) spark_fx_cb;
 };
 typedef struct {
     u8 pad0[0x60];
@@ -429,7 +429,7 @@ typedef struct {
 } LickerBodyPart;
 typedef struct {
     u8 pad00[0x234];
-    LickerBodyPart *parts;
+    F5_PTR_CELL(LickerBodyPart) parts;
 } LickerTintWork;
 typedef struct {
     s16 x, y, z, pad;
@@ -634,10 +634,10 @@ u32 licker_check_wall_edge(Work14 *work, void *probe_ofs) {
     do {
         if (F5_PTR_GET(*p, ScaData)->attr & LICKER_PROBE_WALL_MASK) {
             dir = sca_get_box_edge_dir(&v, F5_PTR_GET(*p, ScaData));
-            if (F5_PTR_GET(*p, ScaData) != work->wall_sca_box) {
-                work->wall_sca_box = F5_PTR_GET(*p, ScaData);
+            if (F5_PTR_GET(*p, ScaData) != F5_PTR_GET(work->wall_sca_box, ScaData)) {
+                F5_PTR_SET(work->wall_sca_box, ScaData, F5_PTR_GET(*p, ScaData));
                 if ((dir ^ work->wall_src_dir) & 1) {
-                    work->wall_sca_box = F5_PTR_GET(*p, ScaData);
+                    F5_PTR_SET(work->wall_sca_box, ScaData, F5_PTR_GET(*p, ScaData));
                     return dir & BYTE_MASK;
                 }
             } else {
@@ -657,7 +657,7 @@ u32 licker_check_wall_edge(Work14 *work, void *probe_ofs) {
 }
 
 s32 licker_update_tongue_parts(LickerTongueWork *work) {
-    Part *p = &work->parts[LICKER_TONGUE_PART_IDX];
+    Part *p = &F5_PTR_GET(work->parts, Part)[LICKER_TONGUE_PART_IDX];
 
     switch (work->tongue_state) {
     case LICKER_TONGUE_IDLE:
@@ -672,41 +672,41 @@ s32 licker_update_tongue_parts(LickerTongueWork *work) {
         break;
     case LICKER_TONGUE_EXTEND_BASE:
         p->flags = 1;
-        p->morph_weights[3].val += FX_HALF;
+        F5_PTR_GET(p->morph_weights, Val4)[3].val += FX_HALF;
         morph_anim_eval_part_and_bones(work, p);
-        if (p->morph_weights[3].val >= FX_ONE) {
+        if (F5_PTR_GET(p->morph_weights, Val4)[3].val >= FX_ONE) {
             work->tongue_state++;
         }
         break;
     case LICKER_TONGUE_EXTEND_MID:
-        p->morph_weights[4].val += FX_QUARTER;
+        F5_PTR_GET(p->morph_weights, Val4)[4].val += FX_QUARTER;
         morph_anim_eval_part_and_bones(work, p);
-        if (p->morph_weights[4].val >= FX_ONE) {
+        if (F5_PTR_GET(p->morph_weights, Val4)[4].val >= FX_ONE) {
             work->tongue_step = 4;
             work->tongue_state++;
         }
         break;
     case LICKER_TONGUE_EXTEND_CHAIN:
-        p->morph_weights[work->tongue_step + 1].val += FX_ONE;
+        F5_PTR_GET(p->morph_weights, Val4)[work->tongue_step + 1].val += FX_ONE;
         morph_anim_eval_part_and_bones(work, p);
-        if (p->morph_weights[work->tongue_step + 1].val >= FX_ONE) {
+        if (F5_PTR_GET(p->morph_weights, Val4)[work->tongue_step + 1].val >= FX_ONE) {
             if (++work->tongue_step == LICKER_TONGUE_CHAIN_END) {
                 work->tongue_state++;
-                p->morph_weights[3].val = 0;
-                p->morph_weights[4].val = 0;
-                p->morph_weights[5].val = 0;
-                p->morph_weights[6].val = 0;
-                p->morph_weights[7].val = 0;
-                p->morph_weights[8].val = 0;
-                p->morph_weights[9].val = 0;
-                p->morph_weights[10].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[3].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[4].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[5].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[6].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[7].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[8].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[9].val = 0;
+                F5_PTR_GET(p->morph_weights, Val4)[10].val = 0;
             }
         }
         break;
     case LICKER_TONGUE_RETRACT:
-        p->morph_weights[11].val -= FX_ONE;
+        F5_PTR_GET(p->morph_weights, Val4)[11].val -= FX_ONE;
         morph_anim_eval_part_and_bones(work, p);
-        if (p->morph_weights[11].val <= 0) {
+        if (F5_PTR_GET(p->morph_weights, Val4)[11].val <= 0) {
             work->tongue_state = 0;
             g_licker_active_tongue_id = 0;
             p->flags = 0;
@@ -722,8 +722,8 @@ void licker_update_shadow_and_blood(LickerBloodWork *work) {
     LickerShadowSlot *s0;
     LickerBloodPart *s2;
 
-    s0 = work->shadow_slot;
-    s2 = work->parts;
+    s0 = F5_PTR_GET(work->shadow_slot, LickerShadowSlot);
+    s2 = F5_PTR_GET(work->parts, LickerBloodPart);
     re2_memset(&fx_ofs, 0, sizeof(fx_ofs));
     switch (work->blood_pool_state) {
     case LICKER_BLOOD_SHADOW_SCALE:
@@ -735,7 +735,7 @@ void licker_update_shadow_and_blood(LickerBloodWork *work) {
         s0->radius_z = (work->shadow_base_rz * a1) / LICKER_SHADOW_MAX_DIST;
         break;
     case LICKER_BLOOD_POOL_INIT:
-        s0->follow_pos = &s2[2].world_x;
+        F5_PTR_SET(s0->follow_pos, void, &s2[2].world_x);
         work->blood_pool_timer = 0;
         work->flags |= LICKER_BLOOD_POOL_FLAGS;
         work->blood_pool_state += 1;
@@ -770,7 +770,7 @@ s32 *licker_sense_target_floor(LickerAlertWork *work) {
     }
     if (work->target_slot < 2) {
         work->alert_level = 1;
-        return ((GameStateFloorSense *)g_game_state)->partner_actors[work->target_slot];
+        return F5_PTR_GET(((GameStateFloorSense *)g_game_state)->partner_actors[work->target_slot], s32);
     }
     switch (em_util_classify_range_4(work->target_dist, LICKER_SENSE_FLOOR_R0, LICKER_SENSE_FLOOR_R1, LICKER_SENSE_FLOOR_R2)) {
     case LICKER_RANGE_CLOSE:
@@ -810,7 +810,7 @@ void *licker_sense_target_alert(LickerAlertWork *work) {
         }
         if (work->target_slot < 2) {
             work->alert_level = 2;
-            return ((GameStateAlertSense *)g_game_state)->partner_actors[work->target_slot];
+            return F5_PTR_GET(((GameStateAlertSense *)g_game_state)->partner_actors[work->target_slot], void);
         }
         switch (em_util_classify_range_4(work->target_dist, LICKER_SENSE_ALERT_R0, LICKER_SENSE_ALERT_R1, LICKER_SENSE_ALERT_R2)) {
         case LICKER_RANGE_CLOSE:
@@ -888,7 +888,7 @@ void licker_sync_foot_anchor(LickerFootWork *work, s32 foot_idx) {
     MATRIX m;
     LickerBonePart *p;
 
-    p = work->parts;
+    p = F5_PTR_GET(work->parts, LickerBonePart);
     gte_rot_matrix_yxz(work->rot, &work->world_mtx);
     gte_comp_matrix_asm(&work->world_mtx, &p->local_mtx, &m);
     p += foot_idx * 4 + LICKER_FOOT_BONE_BASE;
@@ -907,7 +907,7 @@ s32 licker_spawn_damage_fx(LickerFxWork *work, LickerDamageFxDesc *desc, s32 use
     LickerDamageFxEntry *entry;
 
     spawn_cnt = desc->b0;
-    parts = work->parts;
+    parts = F5_PTR_GET(work->parts, LickerFxPart);
     rand_range = desc->b3;
     if (use_alt_tbl != 0) {
         base_idx = desc->b2;
@@ -950,10 +950,10 @@ void licker_update_spark_fx(LickerFxWork *work) {
     void *part_mtx;
     LickerFxPart *parts;
 
-    parts = work->parts;
+    parts = F5_PTR_GET(work->parts, LickerFxPart);
     if (work->spark_fx_step.u == 0) {
         F5_PTR_SET(g_licker_spark_fx_cursor, LickerSparkFxEntry, k_licker_spark_fx_tbl);
-        work->spark_fx_cb = licker_update_spark_fx;
+        F5_FPTR_SET(work->spark_fx_cb, LickerSparkCb, licker_update_spark_fx);
         work->spark_fx_step.u = (u8) (work->spark_fx_step.u + 1);
         return;
     }
@@ -964,7 +964,7 @@ void licker_update_spark_fx(LickerFxWork *work) {
         }
     } while (F5_PTR_POSTINC(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 1);
     if (work->spark_fx_step.u == LICKER_SPARK_FX_STEPS) {
-        work->spark_fx_cb = NULL;
+        F5_FPTR_SET(work->spark_fx_cb, LickerSparkCb, NULL);
     }
     work->spark_fx_step.u = (u8) (work->spark_fx_step.u + 1);
 }
@@ -998,7 +998,7 @@ void licker_set_height_aim_flags(u32 *flags, s32 height_zone) {
 
 void licker_tint_body_parts(LickerTintWork *work, u32 part_count, s32 r, s32 g, s32 b) {
     u32 i;
-    LickerBodyPart *p = work->parts;
+    LickerBodyPart *p = F5_PTR_GET(work->parts, LickerBodyPart);
     for (i = 0; i < part_count; i++) {
         p[i].tint_rgba = (p[i].tint_rgba & LICKER_TINT_ALPHA_MASK) | ((b << 16) | (g << 8) | r);
     }
@@ -1043,7 +1043,7 @@ void licker_disable_part_hitboxes(LickerFxWork *work) {
     u32 idx;
 
     idx = 0;
-    part = work->parts;
+    part = F5_PTR_GET(work->parts, LickerFxPart);
     do {
         idx += 1;
         part->flags |= LICKER_PART_NO_HITBOX;

@@ -41,12 +41,12 @@ typedef struct {
     u16 active;
     u16 entry_count;
     u16 entry_idx;
-    RomDmaBatchEntry *entries;
+    F5_PTR_CELL(RomDmaBatchEntry) entries;
 } RomDmaBatchSubmitState;
 typedef struct {
     u8 active;
     u8 pad1[0xB];
-    void *done_mq;
+    F5_PTR_CELL(void) done_mq;
 } RomDmaThreadBatchState;
 typedef struct {
     u8 active;
@@ -181,8 +181,8 @@ u8 romdma_submit_next_batch_entry(void) {
 
     if (g->entry_idx < g->entry_count) {
         idx = ++g->entry_idx;
-        e = (RomDmaBatchEntry *)(idx * sizeof(RomDmaBatchEntry) + (u32)g->entries) - 1;
-        osPiStartDma(&g_romdma_batch_io_mesg, 0, 0, e->rom_addr, F5_PTR(void, e->ram_addr), ((RomDmaBatchEntry *)(g->entry_idx * sizeof(RomDmaBatchEntry) + (u32)g->entries) - 1)->size, &g_romdma_pi_done_mq);
+        e = F5_PTR(RomDmaBatchEntry, idx * sizeof(RomDmaBatchEntry) + F5_PTR_ADDR(F5_PTR_GET(g->entries, RomDmaBatchEntry))) - 1;
+        osPiStartDma(&g_romdma_batch_io_mesg, 0, 0, e->rom_addr, F5_PTR(void, e->ram_addr), (F5_PTR(RomDmaBatchEntry, g->entry_idx * sizeof(RomDmaBatchEntry) + F5_PTR_ADDR(F5_PTR_GET(g->entries, RomDmaBatchEntry))) - 1)->size, &g_romdma_pi_done_mq);
         return 1;
     }
     return 0;
@@ -197,7 +197,7 @@ void romdma_thread_main(void) {
         if (((RomDmaThreadBatchState *)g_romdma_batch_state)->active != 0) {
             if (!romdma_submit_next_batch_entry()) {
                 ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
-                osSendMesg(((RomDmaThreadBatchState *)g_romdma_batch_state)->done_mq, 0, 1);
+                osSendMesg(F5_PTR_GET(((RomDmaThreadBatchState *)g_romdma_batch_state)->done_mq, void), 0, 1);
             }
         } else {
             osSendMesg(&g_romdma_sync_done_mq, 0, 1);

@@ -110,9 +110,9 @@ typedef struct {
     u8 pad_1F2[0x15];
     s8 muzzle_timer;
     u8 pad_208[0x0C];
-    s32 *anim_event_ptr;
+    F5_PTR_CELL(s32) anim_event_ptr;
     u8 pad_218[0x1C];
-    WpnAutoPartMtx *parts_ptr;
+    F5_PTR_CELL(WpnAutoPartMtx) parts_ptr;
     u8 pad_238[0x26];
     s16 ground_y;
 } WpnAutoPlayerWork;
@@ -217,7 +217,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
     Arr5S16 hold_anim_ids = k_wpn_auto_hold_anim_ids;
     u32 s3;
 
-    wpn_update_aim_elevation(pl, pl->parts_ptr->aim_part_mtx, pl->equip_wpn_id & WPN_ID_MASK);
+    wpn_update_aim_elevation(pl, F5_PTR_GET(pl->parts_ptr, WpnAutoPartMtx)->aim_part_mtx, pl->equip_wpn_id & WPN_ID_MASK);
     s3 = pl->status_flags >> 29;
     switch (pl->u6.b.routine_3) {
     case WPN_AUTO_FIRE_START:
@@ -345,15 +345,15 @@ void wpn_action_reload_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data)
     if (skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG) != 0) {
         pl->u6.routine_pair = WPN_STATE_AIM_READY;
     }
-    anim_event = *pl->anim_event_ptr;
+    anim_event = *F5_PTR_GET(pl->anim_event_ptr, s32);
     if (anim_event & WPN_ANIM_EVT_SFX) {
         sndmgr_queue_sfx_3d((anim_event & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_RELOAD_BASE, pl->pos_buf);
     }
-    if ((*pl->anim_event_ptr & WPN_ANIM_EVT_EJECT_MAG) && (pl->aim_pitch_flags & 1)) {
+    if ((*F5_PTR_GET(pl->anim_event_ptr, s32) & WPN_ANIM_EVT_EJECT_MAG) && (pl->aim_pitch_flags & 1)) {
         wpn_eject_magazine_part(pl);
         pl->aim_pitch_flags = (u16)(pl->aim_pitch_flags & WPN_PITCH_FLAG_MAG_CLEAR_MASK);
     }
-    if (*pl->anim_event_ptr & WPN_ANIM_EVT_RELOAD_AMMO) {
+    if (*F5_PTR_GET(pl->anim_event_ptr, s32) & WPN_ANIM_EVT_RELOAD_AMMO) {
         statmenu_reload_equipped_weapon();
         pl->aim_pitch_flags = (u16)(pl->aim_pitch_flags | 1);
     }

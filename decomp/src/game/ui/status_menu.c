@@ -152,11 +152,11 @@ typedef struct {
 } StatMenuCanReloadWorkView;
 typedef struct {
     s32 attr_word;
-    u8 *ammo_item_id_ptr;
+    F5_PTR_CELL(u8) ammo_item_id_ptr;
 } StatMenuItemAttrView;
 typedef struct { u8 id; u8 qty; u8 flag; u8 pad; } StatMenuReloadSlot;
 typedef struct { u8 pad0[0x21818]; StatMenuReloadSlot inv_slots[16]; } StatMenuReloadGameView;
-typedef struct { u8 clip_size; u8 pad1[3]; u8 *ammo_item_id_ptr; } StatMenuReloadAttrEntry;
+typedef struct { u8 clip_size; u8 pad1[3]; F5_PTR_CELL(u8) ammo_item_id_ptr; } StatMenuReloadAttrEntry;
 typedef struct {
     u8 id;
     u8 qty;
@@ -532,7 +532,7 @@ s32 statmenu_consume_weapon_ammo(s32 weapon_id, s32 burst_mode) {
 }
 
 u32 statmenu_can_reload_equipped(void) {
-    s32 res = statcore_find_item_slot(*g_stat_item_attr_tbl[((StatMenuCanReloadGameView *)g_game_state)->items[((StatMenuCanReloadWorkView *)g_stat_work)->equipped_slot].id].ammo_item_id_ptr);
+    s32 res = statcore_find_item_slot(*F5_PTR_GET(g_stat_item_attr_tbl[((StatMenuCanReloadGameView *)g_game_state)->items[((StatMenuCanReloadWorkView *)g_stat_work)->equipped_slot].id].ammo_item_id_ptr, u8));
     if (((StatMenuCanReloadWorkView *)g_stat_work)->equipped_weapon_id == WPN_ROCKET_LAUNCHER) {
         return 0;
     }
@@ -544,7 +544,7 @@ void statmenu_reload_equipped_weapon(void) {
     StatMenuReloadGameView *g = (StatMenuReloadGameView *)g_game_state;
     StatMenuReloadAttrEntry *item = &tbl[g->inv_slots[g_stat_work_equipped_slot].id];
     u32 amt = item->clip_size;
-    s32 slot = statcore_find_item_slot(*item->ammo_item_id_ptr);
+    s32 slot = statcore_find_item_slot(*F5_PTR_GET(item->ammo_item_id_ptr, u8));
     if (amt < g->inv_slots[slot].qty) {
         g->inv_slots[slot].qty -= amt;
     } else {

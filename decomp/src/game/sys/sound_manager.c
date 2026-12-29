@@ -211,7 +211,7 @@ typedef struct {
     u8 pad1A3[5];
     s16 water_y;
     u8 pad1AA[0x8A];
-    SndActorPart *parts;
+    F5_PTR_CELL(SndActorPart) parts;
     u8 pad238[0x48];
     u32 footstep_override;
 } SndFootstepActor;
@@ -276,7 +276,7 @@ typedef struct {
 } SndRoomDoorInfo;
 typedef struct {
     u8 pad0[0x184A8];
-    SndRoomDoorInfo *room_door_info;
+    F5_PTR_CELL(SndRoomDoorInfo) room_door_info;
 } SndDoorBankGameState;
 
 extern u16 k_snd_main_bgm_track_table[][7];
@@ -895,7 +895,7 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
 
     if (actor->water_y != 0) {
         tbl = F5_PTR_GET(g_snd_edh_bank_room_ptr, SndEdhBankEntry);
-        p = actor->parts;
+        p = F5_PTR_GET(actor->parts, SndActorPart);
         p++;
         splash_ofs.vy = actor->water_y - p->pos_y;
         fp = 2;
@@ -1137,7 +1137,7 @@ void sndmgr_load_door_edh_bank(void) {
     s32 idx;
 
     buf = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + SND_DOOR_EDH_BUF_ALIGN_OFS) & ~BIT_MASK_4;
-    idx = ((SndDoorBankGameState *)g_game_state)->room_door_info->door_se_bank_idx;
+    idx = F5_PTR_GET(((SndDoorBankGameState *)g_game_state)->room_door_info, SndRoomDoorInfo)->door_se_bank_idx;
     if (g_snd_se_group_handles[0] >= 0) {
         se_bank_remove_group(0, 1);
         g_snd_se_group_handles[0] = -1;

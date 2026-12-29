@@ -118,7 +118,7 @@ typedef enum EndingSeqPhase {
 
 typedef struct {
     u8 pad0[0x1827C];
-    void *room_data;
+    F5_PTR_CELL(void) room_data;
     u8 pad18280[4];
     s32 scratch_buf;
     u8 pad18288[0x17D4];
@@ -428,7 +428,7 @@ void ending_init(void) {
     }
     sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), 1, g_ending_room_snd_load_ctx);
     g_ending_room_obj.room_flags = 0;
-    ((EndingInitGameState *)g_game_state)->room_data = &g_ending_room_obj;
+    F5_PTR_SET(((EndingInitGameState *)g_game_state)->room_data, void, &g_ending_room_obj);
     {
         s32 cur = ((EndingInitGameState *)g_game_state)->scratch_buf;
         g_ending_room_obj.snd_bank_addr = cur;

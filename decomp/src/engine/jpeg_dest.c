@@ -3,23 +3,31 @@
 
 typedef struct JpegDecompState JpegDecompState;
 typedef struct JpegDestMgr JpegDestMgr;
+typedef F5_PTR_CELL(u8) JpegRowPtrCell;
+typedef void *(*JpegAllocSmallFn)(JpegDecompState *, s32, s32);
+typedef JpegRowPtrCell *(*JpegAllocSarrayFn)(JpegDecompState *, s32, s32, s32);
+typedef s32 (*JpegRequestVirtSarrayFn)(JpegDecompState *, s32, s32, s32, s32);
+typedef JpegRowPtrCell *(*JpegAccessVirtSarrayFn)(JpegDecompState *, s32, s32, s32);
+typedef void (*JpegStartOutputFn)(void);
+typedef void (*JpegPutPixelRowsFn)(JpegDecompState *, JpegDestMgr *);
+typedef void (*JpegFinishOutputFn)(void *, void *);
 typedef struct {
     u8 pad0[0x18];
     s32 total_passes;
 } JpegProgressMgr;
 typedef struct {
-    void *(*alloc_small)(JpegDecompState *, s32, s32);
+    F5_FPTR_CELL(JpegAllocSmallFn) alloc_small;
     u8 pad04[4];
-    u8 **(*alloc_sarray)(JpegDecompState *, s32, s32, s32);
+    F5_FPTR_CELL(JpegAllocSarrayFn) alloc_sarray;
     u8 pad0C[4];
-    s32 (*request_virt_sarray)(JpegDecompState *, s32, s32, s32, s32);
+    F5_FPTR_CELL(JpegRequestVirtSarrayFn) request_virt_sarray;
     u8 pad14[8];
-    u8 **(*access_virt_sarray)(JpegDecompState *, s32, s32, s32);
+    F5_FPTR_CELL(JpegAccessVirtSarrayFn) access_virt_sarray;
 } JpegMemMgr;
 struct JpegDecompState {
     u8 pad0[4];
-    JpegMemMgr *mem;
-    JpegProgressMgr *progress;
+    F5_PTR_CELL(JpegMemMgr) mem;
+    F5_PTR_CELL(JpegProgressMgr) progress;
     u8 pad1[0x5C - 0x0C];
     u32 output_width;
     s32 output_height;
@@ -27,11 +35,11 @@ struct JpegDecompState {
     s32 out_color_components;
 };
 struct JpegDestMgr {
-    void (*start_output)(void);
-    void (*put_pixel_rows)(JpegDecompState *, JpegDestMgr *);
-    void (*finish_output)(void *, void *);
+    F5_FPTR_CELL(JpegStartOutputFn) start_output;
+    F5_FPTR_CELL(JpegPutPixelRowsFn) put_pixel_rows;
+    F5_FPTR_CELL(JpegFinishOutputFn) finish_output;
     s32 dst_fb_addr;
-    u8 **row_buffer;
+    F5_PTR_CELL(JpegRowPtrCell) row_buffer;
     s32 buffer_height;
     s32 is_os2;
     s32 whole_image;
@@ -41,13 +49,14 @@ struct JpegDestMgr {
     s32 cur_output_row;
 };
 typedef struct JpegFinishDecompState JpegFinishDecompState;
+typedef s32 *(*JpegFinishAccessVirtSarrayFn)(JpegFinishDecompState *, s32, s32, s32);
 typedef struct {
     u8 pad0[0x1C];
-    s32 *(*access_virt_sarray)(JpegFinishDecompState *, s32, s32, s32);
+    F5_FPTR_CELL(JpegFinishAccessVirtSarrayFn) access_virt_sarray;
 } JpegFinishMemMgr;
 struct JpegFinishDecompState {
     u8 pad0[4];
-    JpegFinishMemMgr *mem;
+    F5_PTR_CELL(JpegFinishMemMgr) mem;
     u8 pad1[0x5C - 8];
     s32 output_width;
     s32 output_height;
@@ -67,16 +76,16 @@ extern void fmvrsp_dispatch_scale_blit(s32, s32, s32, s32, s32, s32, s32);
 extern void jpeg_calc_output_dimensions(JpegDecompState *);
 
 void jpeg_dest_put_pixel_rows(JpegDecompState *cinfo, JpegDestMgr *dest_mgr) {
-    u8 **buf;
+    JpegRowPtrCell *buf;
     u8 *src;
     u8 *dst;
     u32 cnt;
     s32 pad;
 
-    buf = cinfo->mem->access_virt_sarray(cinfo, dest_mgr->whole_image, dest_mgr->cur_output_row, 1);
+    buf = F5_FPTR_GET(F5_PTR_GET(cinfo->mem, JpegMemMgr)->access_virt_sarray, JpegAccessVirtSarrayFn)(cinfo, dest_mgr->whole_image, dest_mgr->cur_output_row, 1);
     dest_mgr->cur_output_row++;
-    src = *dest_mgr->row_buffer;
-    dst = *buf;
+    src = F5_PTR_GET(*F5_PTR_GET(dest_mgr->row_buffer, JpegRowPtrCell), u8);
+    dst = F5_PTR_GET(*buf, u8);
     for (cnt = cinfo->output_width; cnt > 0; cnt--) {
         dst[2] = *src++;
         dst[1] = *src++;
@@ -97,7 +106,7 @@ void jpeg_dest_finish_output(JpegFinishDecompState *cinfo, JpegFinishDestMgr *de
     s32 dst_fb_addr = dest_mgr->dst_fb_addr;
     s32 width = cinfo->output_width;
     s32 height = cinfo->output_height;
-    s32 *p = cinfo->mem->access_virt_sarray(cinfo, dest_mgr->whole_image, 0, 0);
+    s32 *p = F5_FPTR_GET(F5_PTR_GET(cinfo->mem, JpegFinishMemMgr)->access_virt_sarray, JpegFinishAccessVirtSarrayFn)(cinfo, dest_mgr->whole_image, 0, 0);
 
     if (g_jpeg_dest_scale_blit_enable != 0) {
         fmvrsp_dispatch_scale_blit(*p, dst_fb_addr, width, height, g_n64_sched_vi_width, g_n64_sched_vi_height, g_n64_sched_vi_width);
@@ -109,11 +118,11 @@ JpegDestMgr *jpeg_dest_init_buffer(JpegDecompState *cinfo, s32 is_os2) {
     JpegDestMgr *dest;
     JpegProgressMgr *progress;
 
-    dest = (JpegDestMgr *)cinfo->mem->alloc_small(cinfo, 1, sizeof(JpegDestMgr));
-    dest->start_output = jpeg_dest_start_output;
-    dest->finish_output = (void (*)(void *, void *))jpeg_dest_finish_output;
+    dest = (JpegDestMgr *)F5_FPTR_GET(F5_PTR_GET(cinfo->mem, JpegMemMgr)->alloc_small, JpegAllocSmallFn)(cinfo, 1, sizeof(JpegDestMgr));
+    F5_FPTR_SET(dest->start_output, JpegStartOutputFn, jpeg_dest_start_output);
+    F5_FPTR_SET(dest->finish_output, JpegFinishOutputFn, (JpegFinishOutputFn)jpeg_dest_finish_output);
     dest->is_os2 = is_os2;
-    dest->put_pixel_rows = jpeg_dest_put_pixel_rows;
+    F5_FPTR_SET(dest->put_pixel_rows, JpegPutPixelRowsFn, jpeg_dest_put_pixel_rows);
     jpeg_calc_output_dimensions(cinfo);
     row_width = cinfo->output_width * cinfo->out_color_components;
     dest->data_width = row_width;
@@ -124,13 +133,13 @@ JpegDestMgr *jpeg_dest_init_buffer(JpegDecompState *cinfo, s32 is_os2) {
     }
     dest->row_width = row_width;
     dest->pad_bytes = row_width - dest->data_width;
-    dest->whole_image = cinfo->mem->request_virt_sarray(cinfo, 1, row_width, cinfo->output_height, 1);
+    dest->whole_image = F5_FPTR_GET(F5_PTR_GET(cinfo->mem, JpegMemMgr)->request_virt_sarray, JpegRequestVirtSarrayFn)(cinfo, 1, row_width, cinfo->output_height, 1);
     dest->cur_output_row = 0;
-    progress = cinfo->progress;
+    progress = F5_PTR_GET(cinfo->progress, JpegProgressMgr);
     if (progress != NULL) {
         progress->total_passes += 1;
     }
-    dest->row_buffer = cinfo->mem->alloc_sarray(cinfo, 1, row_width, 1);
+    F5_PTR_SET(dest->row_buffer, JpegRowPtrCell, F5_FPTR_GET(F5_PTR_GET(cinfo->mem, JpegMemMgr)->alloc_sarray, JpegAllocSarrayFn)(cinfo, 1, row_width, 1));
     dest->buffer_height = 1;
     return dest;
 }

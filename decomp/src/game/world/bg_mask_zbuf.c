@@ -34,13 +34,13 @@ typedef struct {
 } RdtCamEntry;
 typedef struct {
     u8 pad0[0x24];
-    RdtCamEntry *cam_table;
+    F5_PTR_CELL(RdtCamEntry) cam_table;
 } RdtHeader;
 typedef struct {
     u8 pad0[0x18204];
     s32 gfx_dl_ptr;
     u8 pad18208[0x74];
-    RdtHeader *rdt_hdr;
+    F5_PTR_CELL(RdtHeader) rdt_hdr;
     u8 pad18280[0x17BC];
     u32 sys_flags;
     u8 pad19A40[0x7BBC];
@@ -87,15 +87,15 @@ typedef struct {
 } BgMaskFlagBits;
 typedef struct {
     u8 pad00[0x1C];
-    u8 *mask_data;
+    F5_PTR_CELL(u8) mask_data;
 } CamMaskEntry;
 typedef struct {
     u8 pad00[0x24];
-    CamMaskEntry *cam_entries;
+    F5_PTR_CELL(CamMaskEntry) cam_entries;
 } RdtCamHeader;
 typedef struct {
     u8 pad00[0x1827C];
-    RdtCamHeader *rdt_hdr;
+    F5_PTR_CELL(RdtCamHeader) rdt_hdr;
     u8 pad18280[0x17BC];
     u32 sys_flags;
     u8 pad19A40[0x7BBC];
@@ -171,7 +171,7 @@ void bg_mask_draw_alpha_overlays(void) {
     prim_reset_rdp_cache();
     if (g_bgmask_render_state.pal_addr != 0 && (((GameStateBgMask *)g_game_state)->sys_flags & BGMASK_SYS_FLAG_ENABLED)) {
         s16 cam = ((GameStateBgMask *)g_game_state)->cam_id;
-        aligned = ((GameStateBgMask *)g_game_state)->rdt_hdr->cam_table[cam].mask_ptr;
+        aligned = F5_PTR_GET(F5_PTR_GET(((GameStateBgMask *)g_game_state)->rdt_hdr, RdtHeader)->cam_table, RdtCamEntry)[cam].mask_ptr;
         if (aligned != (u32)-1) {
             flags = &g_bg_mask_cam_flags[cam];
             i = 0;
@@ -295,7 +295,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
     }
 
     cam = ((GameStateZbuf *)g_game_state)->cam_id;
-    ptr = ((GameStateZbuf *)g_game_state)->rdt_hdr->cam_entries[cam].mask_data;
+    ptr = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(((GameStateZbuf *)g_game_state)->rdt_hdr, RdtCamHeader)->cam_entries, CamMaskEntry)[cam].mask_data, u8);
     if (ptr == (u8 *)-1) {
         return;
     }

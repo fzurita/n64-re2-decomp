@@ -53,7 +53,7 @@ typedef struct {
     u8 pad1EC[4];
     u16 aim_pose_flags;
     u8 pad1F2[0x42];
-    WeaponPartsBuf *parts_work;
+    F5_PTR_CELL(WeaponPartsBuf) parts_work;
     u8 pad238[0x26];
     s16 foot_y;
 } PlayerWork;
@@ -109,7 +109,7 @@ void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 
         player->fire_timer = 0;
         player->fire_sub_timer = 0;
     }
-    wpn_update_aim_elevation(player, player->parts_work->aim_elevation_src, player->weapon_id_flags & WPN_ID_MASK);
+    wpn_update_aim_elevation(player, F5_PTR_GET(player->parts_work, WeaponPartsBuf)->aim_elevation_src, player->weapon_id_flags & WPN_ID_MASK);
     aim_pitch = player->flags >> 29;
     if (bitflag_test(&g_common_flags, WPN_BURST_COMMON_FLAG_LIMIT) != 0) {
         if (player->anim_seq_state.b.anim_frame == WPN_BURST_FRAME_SHOT2) {
@@ -129,7 +129,7 @@ void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 
 do_fire:
             wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->weapon_id_flags & WPN_ID_MASK][k_wpn_aim_pitch_to_cone_idx[aim_pitch]]);
             statmenu_consume_weapon_ammo(player->weapon_id_flags & WPN_ID_MASK, 0);
-            pl_check_muzzle_screen_flash(player, player->parts_work->muzzle_flash_anchor);
+            pl_check_muzzle_screen_flash(player, F5_PTR_GET(player->parts_work, WeaponPartsBuf)->muzzle_flash_anchor);
             wpn_trigger_fire_rumble(player);
         }
     }

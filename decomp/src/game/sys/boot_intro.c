@@ -53,7 +53,7 @@ typedef struct {
     u16 x3, y3;     /* 0x1C, 0x1E */
     u16 pad_20;
     u16 z3;         /* 0x22 */
-    TexInfo *tex;   /* 0x24 */
+    F5_PTR_CELL(TexInfo) tex;   /* 0x24 */
 } Sprite27;
 typedef struct {
     u16 v[8];
@@ -161,14 +161,14 @@ void boot_intro_logo_sequence(void) {
         spr->z3 = 0;
         spr->z2 = 0;
         pt = &tex;
-        spr->tex = pt;
+        F5_PTR_SET(spr->tex, TexInfo, pt);
         w = pt->w;
         h = pt->h;
         tex.cx = (u32)((f32)(RE2_SCREEN_WIDTH - w) * 0.5f);
         tex.cy = (u32)((f32)(RE2_SCREEN_HEIGHT - h) * 0.5f);
 
-        prim_set_uv4_ft4(spr, 0, 0, (u16)(spr->tex->w - 1), 0, 0, (u16)(spr->tex->h - 1),
-                      (u16)(spr->tex->w - 1), (u16)(spr->tex->h - 1));
+        prim_set_uv4_ft4(spr, 0, 0, (u16)(F5_PTR_GET(spr->tex, TexInfo)->w - 1), 0, 0, (u16)(F5_PTR_GET(spr->tex, TexInfo)->h - 1),
+                      (u16)(F5_PTR_GET(spr->tex, TexInfo)->w - 1), (u16)(F5_PTR_GET(spr->tex, TexInfo)->h - 1));
         prim_set_xy4(spr, tex.cx, tex.cy, (u16)(tex.cx + w), tex.cy, tex.cx, (u16)(tex.cy + h),
                       (u16)(tex.cx + w), (u16)(tex.cy + h));
 
@@ -312,5 +312,5 @@ s32 boot_intro_spin_delay_ptr(s32 ptr) {
 }
 
 void boot_intro_touch_global(void) {
-    boot_intro_spin_delay_ptr(&g_game_state);
+    boot_intro_spin_delay_ptr((s32)F5_PTR_ADDR(&g_game_state));
 }

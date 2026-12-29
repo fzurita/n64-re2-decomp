@@ -51,15 +51,15 @@
 
 typedef struct {
     u8 pad0[0xD008];
-    u8 *printf_cursor;
+    F5_PTR_CELL(u8) printf_cursor;
 } MsgPrintfWork;
 typedef struct {
     u8 pad0[0x3C];
-    u8 *msg_table;
+    F5_PTR_CELL(u8) msg_table;
 } RoomScriptHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    RoomScriptHeader *room_header;
+    F5_PTR_CELL(RoomScriptHeader) room_header;
     u8 pad18280[0x17BC];
     u32 sys_flags;
     u8 pad19A40[0x1C];
@@ -72,7 +72,7 @@ typedef struct {
     u8 script_state;
     u8 fast_skip_flag;
     u8 padD00F[5];
-    u8 *text_ptr;
+    F5_PTR_CELL(u8) text_ptr;
     u8 padD018[0xC];
     u16 pos_x;
     u16 pos_y;
@@ -83,10 +83,10 @@ typedef struct {
 typedef struct {
     u8 a[0x2800];
     u8 b[0xA000];
-    u8 *p0;
-    u8 *p1;
+    F5_PTR_CELL(u8) p0;
+    F5_PTR_CELL(u8) p1;
     u8 buf[0x800];
-    u8 *p2;
+    F5_PTR_CELL(u8) p2;
     u8 flags;
 } MsgQueueWork;
 typedef struct {
@@ -99,9 +99,9 @@ typedef struct {
     s8 char_timer;
     u8 base_color;
     u8 cur_color;
-    u8 *text_start;
-    u8 *text_cur;
-    u8 *item_ret_ptr;
+    F5_PTR_CELL(u8) text_start;
+    F5_PTR_CELL(u8) text_cur;
+    F5_PTR_CELL(u8) item_ret_ptr;
     u8 padD020[6];
     u16 pos_y;
     u16 draw_flags;
@@ -221,7 +221,7 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     if (*fmt == 0) {
         return 0;
     }
-    out = ((MsgPrintfWork *)g_msg_work)->printf_cursor;
+    out = F5_PTR_GET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8);
     if (out >= g_msg_printf_queue_end) {
         return 0;
     }
@@ -360,8 +360,8 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             *out = (u8)(width ^ t_w ^ t_ch ^ c ^ a2v);
         }
     *out++ = 0;
-    start = ((MsgPrintfWork *)g_msg_work)->printf_cursor;
-    ((MsgPrintfWork *)g_msg_work)->printf_cursor = (u8 *)(((u32)(out + 1) >> 1) << 1);
+    start = F5_PTR_GET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8);
+    F5_PTR_SET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8, (u8 *)(((u32)(out + 1) >> 1) << 1));
     return (s32)(out - start) - 7;
 }
 
@@ -439,9 +439,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         fe->draw_flags = MSG_DRAW_SYS_JP;
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags = MSG_DRAW_SYS_EN;
-            fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id];
+            F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
         } else {
-            fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id];
+            F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
         }
         break;
     case MSG_PRESET_COMMON:
@@ -451,9 +451,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         fe->draw_flags = MSG_DRAW_COMMON_JP;
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags = MSG_DRAW_COMMON_EN;
-            fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[msg_id];
+            F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
         } else {
-            fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id];
+            F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
         }
         break;
     case MSG_PRESET_ROOM:
@@ -466,9 +466,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         }
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags |= MSG_DRAW_FLAG_ENGLISH;
-            fe->text_ptr = g->room_header->msg_table;
+            F5_PTR_SET(fe->text_ptr, u8, F5_PTR_GET(F5_PTR_GET(g->room_header, RoomScriptHeader)->msg_table, u8));
         } else {
-            fe->text_ptr = g->room_header->msg_table;
+            F5_PTR_SET(fe->text_ptr, u8, F5_PTR_GET(F5_PTR_GET(g->room_header, RoomScriptHeader)->msg_table, u8));
         }
         goto do_sub;
     default:
@@ -480,17 +480,17 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         case MSG_BANK_SYS:
             if (((MsgOpenGameState *)g_game_state)->sys_flags & MSG_SYS_FLAG_ENGLISH) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
-                fe->text_ptr = k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id];
+                F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
             } else {
-                fe->text_ptr = k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id];
+                F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
             }
             break;
         case MSG_BANK_COMMON:
             if (((MsgOpenGameState *)g_game_state)->sys_flags & MSG_SYS_FLAG_ENGLISH) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
-                fe->text_ptr = k_msg_common_text_en + k_msg_common_offsets_en[msg_id];
+                F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
             } else {
-                fe->text_ptr = k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id];
+                F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
             }
             break;
         case MSG_BANK_ROOM:
@@ -498,17 +498,17 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
             }
             do {
-                fe->text_ptr = g->room_header->msg_table;
+                F5_PTR_SET(fe->text_ptr, u8, F5_PTR_GET(F5_PTR_GET(g->room_header, RoomScriptHeader)->msg_table, u8));
             } while (0);
 do_sub:
             {
                 u32 off = (u32)msg_id * 2;
-                u32 base = (u32)fe->text_ptr;
-                fe->text_ptr += camutil_bswap16(*(s16 *)(base + off));
+                u32 base = (u32)F5_PTR_GET(fe->text_ptr, u8);
+                F5_PTR_ADD(fe->text_ptr, u8, camutil_bswap16(*(s16 *)(base + off)));
             }
             break;
         case MSG_BANK_PTR:
-            fe->text_ptr = (u8 *)msg_id;
+            F5_PTR_SET(fe->text_ptr, u8, F5_PTR(u8, msg_id));
             break;
         }
         break;
@@ -525,24 +525,24 @@ void msg_update_all(void) {
     u32 sz;
 
     if (w->flags & MSG_STATUS_ACTIVE) {
-        msg_tick_script(w);
+        msg_tick_script((MsgWork *)w);
     }
     font_flush_printf_queue(w);
     sz = MSG_SPR_ENTRY_SIZE;
     p = w->a;
-    end = w->p0;
+    end = F5_PTR_GET(w->p0, u8);
     cnt = (u32)(end - p) / sz;
     if (g_msg_spr_pool_a_high_water < cnt) {
         g_msg_spr_pool_a_high_water = cnt;
     }
     p = w->b;
-    end = w->p1;
+    end = F5_PTR_GET(w->p1, u8);
     cnt = (u32)(end - p) / sz;
     if (g_msg_spr_pool_b_high_water < cnt) {
         g_msg_spr_pool_b_high_water = cnt;
     }
     p = w->buf;
-    end = w->p2;
+    end = F5_PTR_GET(w->p2, u8);
     cnt = (u32)(end - p);
     if (g_msg_printf_buf_high_water < cnt) {
         g_msg_printf_buf_high_water = cnt;
@@ -551,7 +551,7 @@ void msg_update_all(void) {
 }
 
 void msg_tick_script(MsgWork *msg) {
-    u8 *s0 = msg->text_cur;
+    u8 *s0 = F5_PTR_GET(msg->text_cur, u8);
     s32 s3 = (g_screen_overlay_mode == 0);
     s32 s2;
 
@@ -561,7 +561,7 @@ void msg_tick_script(MsgWork *msg) {
         msg->char_speed = msg->char_timer = 1 << s3;
         msg->base_color = 0;
         msg->cur_color = 0;
-        s0 = msg->text_start;
+        s0 = F5_PTR_GET(msg->text_start, u8);
         ((MsgTickGameState *)g_game_state)->scenario_flags &= ~MSG_SCENARIO_FLAG_OPEN;
         ((MsgTickGameState *)g_game_state)->pause_flags |= msg->lock_mask;
 
@@ -658,13 +658,13 @@ void msg_tick_script(MsgWork *msg) {
                     break;
 
                 case MSG_CTRL_ITEM_NAME:
-                    msg->item_ret_ptr = s0;
+                    F5_PTR_SET(msg->item_ret_ptr, u8, s0);
                     s0++;
                     s0 = msg_get_item_name_ptr((*s0 != 0) ? *s0 : msg->default_item_id);
                     break;
 
                 case MSG_CTRL_ITEM_END:
-                    s0 = msg->item_ret_ptr + 2;
+                    s0 = F5_PTR_GET(msg->item_ret_ptr, u8) + 2;
                     break;
 
                 case MSG_CTRL_SKIP_BYTE:
@@ -698,7 +698,7 @@ void msg_tick_script(MsgWork *msg) {
         if (((MsgTickGameState *)g_game_state)->pad_trig & MSG_PAD_CONFIRM) {
             ((MsgTickGameState *)g_game_state)->pad_held = HALFWORD_MASK;
             msg->script_state = MSG_STATE_PRINT;
-            msg->text_start = s0;
+            F5_PTR_SET(msg->text_start, u8, s0);
             msg->char_timer = 1 << s3;
             msg->base_color = msg->cur_color;
         } else {
@@ -716,7 +716,7 @@ void msg_tick_script(MsgWork *msg) {
     case MSG_STATE_WAIT_PAGE_TIME:
         if (--msg->char_timer == 0) {
             msg->script_state = MSG_STATE_PRINT;
-            msg->text_start = s0;
+            F5_PTR_SET(msg->text_start, u8, s0);
             msg->char_timer = msg->char_speed << s3;
             msg->base_color = msg->cur_color;
         }
@@ -726,9 +726,9 @@ void msg_tick_script(MsgWork *msg) {
         {
             u32 b = s0[1];
             if (((MsgTickGameState *)g_game_state)->sys_flags & MSG_SYS_FLAG_ENGLISH) {
-                msg_update_choice_menu(msg, &k_msg_choice_info_en[b & BIT_MASK_4], b, 1);
+                msg_update_choice_menu((MsgChoiceWork *)msg, (MenuDesc *)&k_msg_choice_info_en[b & BIT_MASK_4], b, 1);
             } else {
-                msg_update_choice_menu(msg, &k_msg_choice_info_jp[b & BIT_MASK_4], b, 0);
+                msg_update_choice_menu((MsgChoiceWork *)msg, (MenuDesc *)&k_msg_choice_info_jp[b & BIT_MASK_4], b, 0);
             }
         }
         break;
@@ -754,7 +754,7 @@ void msg_tick_script(MsgWork *msg) {
     }
 
 done:
-    msg->text_cur = s0;
+    F5_PTR_SET(msg->text_cur, u8, s0);
     font_draw_msg_body(msg);
 }
 

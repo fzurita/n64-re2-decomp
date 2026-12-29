@@ -1,4 +1,5 @@
 /* @rodata_f32 0x3f800000=k_filemdl_one_f32 0x42f00000=k_filemdl_scale_120_f32 */
+#include "types.h"
 #include "re2_constants.h"
 
 #define FILEMDL_BASE_X_OFS       0x17
@@ -18,17 +19,6 @@
 #define FILEMDL_MODE_MOVE_UP     12
 #define FILEMDL_LIGHT_DIR_SCALE  120.0f
 #define FILEMDL_AMBIENT_GRAY     0x7D
-
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
 
 typedef struct {
     s32 m[8];
@@ -69,7 +59,7 @@ typedef struct {
     u8 pad64[4];
     FileModelLights lights;
     u8 padA4[0x10];
-    s32 *model_data;
+    F5_PTR_CELL(s32) model_data;
     u8 padB8[0x10];
     s32 model_gfx;
     u8 padCC[4];
@@ -233,6 +223,6 @@ do_neg:
     }
     lights->num = 3;
     ((void (*)(void *))camutil_noop_d)(model_work->trans_buf);
-    model_work->model_gfx = model_work->model_data[2];
+    model_work->model_gfx = F5_PTR_GET(model_work->model_data, s32)[2];
     t64rq_enqueue_static_model(&model_work->lights);
 }

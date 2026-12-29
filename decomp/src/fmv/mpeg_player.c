@@ -33,7 +33,7 @@ typedef struct {
 } FmvMovieDims;
 typedef struct {
     u32 cap;
-    u32 *buf;
+    F5_PTR_CELL(u32) buf;
     u32 head;
     u32 tail;
 } RingBuf;
@@ -158,7 +158,7 @@ u32 mpeg_check_skip_button(void) {
             } else {
                 idx = a1 - a0;
             }
-            v1 = (u16 *)&rb->buf[idx];
+            v1 = (u16 *)&F5_PTR_GET(rb->buf, u32)[idx];
         }
         if (v1 != NULL) {
             flag = (u16)(v1[1] & mask);

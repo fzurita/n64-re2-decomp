@@ -261,7 +261,7 @@ typedef struct {
 } PrologueBgmSlotState;
 typedef struct {
     u8 pad_0[0x18284];
-    u8 *heap_cursor;
+    F5_PTR_CELL(u8) heap_cursor;
     u8 pad_18288[0x19A3C - 0x18288];
     s32 system_flags;
     u8 pad_19A40[0x19A5C - 0x19A40];
@@ -373,7 +373,7 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad34;
-    void *tex;
+    F5_PTR_CELL(void) tex;
 } PrologueTextPoly;
 typedef struct {
     u8 pad0[0x18204];
@@ -656,15 +656,15 @@ void prologue_init_sequence(void) {
     case PROLOGUE_SCEN_LEON_A:
     case PROLOGUE_SCEN_CLAIRE_A: {
         u16 *t14;
-        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
+        saved = F5_PTR_GET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_A;
         F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS;
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
         sndmgr_load_main_bgm();
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_SCEN_A;
         F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_scenario_a);
         prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[0], 0);
@@ -675,15 +675,15 @@ void prologue_init_sequence(void) {
         break;
     }
     case PROLOGUE_SCEN_LEON_B: {
-        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
+        saved = F5_PTR_GET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_B;
         F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = F5_PTR_GET(g_arena_room_scratch_buf, u8);
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8));
         sndmgr_load_main_bgm();
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_LEON_B;
         F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_leon_b);
         prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[8], 0);
@@ -694,15 +694,15 @@ void prologue_init_sequence(void) {
         ((PrologueInitGameState *)g_game_state)->bg_slide_dirty = -1;
         ((PrologueInitGameState *)g_game_state)->bg_slide_idx = slide_counts.b[4];
         task_sleep(1);
-        saved = ((PrologueInitGameState *)g_game_state)->heap_cursor;
+        saved = F5_PTR_GET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_B;
         F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS;
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
         sndmgr_load_main_bgm();
-        ((PrologueInitGameState *)g_game_state)->heap_cursor = saved;
+        F5_PTR_SET(((PrologueInitGameState *)g_game_state)->heap_cursor, u8, saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_CLAIRE_B;
         F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_claire_b);
         prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[7], 0);
@@ -1501,7 +1501,7 @@ void prologue_render_text_sprites(void) {
             poly->y3 = y2;
             poly->u3 = u2;
             poly->v3 = v2;
-            poly->tex = &g_prologue_active_text_tex;
+            F5_PTR_SET(poly->tex, void, &g_prologue_active_text_tex);
             poly->u0.c.code = 4;
             poly++;
             ((PrologueRenderGameState *)g_game_state)->ot_gfx_ptr = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((PrologueRenderGameState *)g_game_state)->ot_gfx_ptr), cur, 0));

@@ -25,16 +25,16 @@ typedef struct {
     u8 pad0[0x18284];
     s32 heap_cursor;
     u8 pad1[4];
-    s32 **em_list_end;
+    F5_PTR_CELL(F5_PTR_CELL(s32)) em_list_end;
     u8 pad2[0x19A76 - 0x18290];
     u8 em_active_cnt;
     u8 pad3[0x19D38 - 0x19A77];
-    s32 *em_work_ptrs[32];
+    F5_PTR_CELL(s32) em_work_ptrs[32];
 } EmPoolAllocGameState;
 typedef struct { u8 pad0[0xC]; s16 vtx_offset; s16 vtx_count; } MeshPartItem;
-typedef struct { s32 count; u8 pad4[4]; MeshPartItem *items; u8 padC[4]; } Group;
-typedef struct { u8 pad0[4]; s32 count; Group *groups; } Header;
-typedef struct { u8 pad0[0x48]; s32 vtx_buf_addr; Header *mesh_hdr; } EmMeshVtxAllocTarget;
+typedef struct { s32 count; u8 pad4[4]; F5_PTR_CELL(MeshPartItem) items; u8 padC[4]; } Group;
+typedef struct { u8 pad0[4]; s32 count; F5_PTR_CELL(Group) groups; } Header;
+typedef struct { u8 pad0[0x48]; s32 vtx_buf_addr; F5_PTR_CELL(Header) mesh_hdr; } EmMeshVtxAllocTarget;
 typedef struct {
     u8 pad0[0x19A5C];
     s32 scenario_flags;
@@ -158,13 +158,13 @@ typedef struct {
 } EmSpawnWork;
 typedef struct {
     u8 pad0[0x18284];
-    EmSpawnWork *heap_cursor;
+    F5_PTR_CELL(EmSpawnWork) heap_cursor;
     u8 pad1[4];
-    EmSpawnWork **em_list_end;
+    F5_PTR_CELL(F5_PTR_CELL(EmSpawnWork)) em_list_end;
     u8 pad2[0x19A76 - 0x18290];
     u8 em_active_cnt;
     u8 pad3[0x19D38 - 0x19A77];
-    EmSpawnWork *tbl[34];
+    F5_PTR_CELL(EmSpawnWork) tbl[34];
 } EmSpawnGameState;
 typedef struct {
     u8 pad[0x19A76];
@@ -172,8 +172,8 @@ typedef struct {
 } EmFreeGameState;
 typedef struct {
     u8 pad_0[0x19F40];
-    void *tbl1[0x60];
-    void *tbl2[0x60];
+    F5_PTR_CELL(void) tbl1[0x60];
+    F5_PTR_CELL(void) tbl2[0x60];
     s16 ovl_slot0_id;
     s16 pad_1A242;
     s16 ovl_slot1_id;
@@ -210,8 +210,8 @@ typedef struct {
 typedef struct {
     s32 rom_src;
     u32 data_size;
-    u8 *vram_start;
-    u8 *vram_end;
+    F5_PTR_CELL(u8) vram_start;
+    F5_PTR_CELL(u8) vram_end;
 } EmOvlSegEntry;
 typedef struct {
     u16 off;
@@ -320,12 +320,12 @@ void em_mgr_alloc_work_pool(void) {
     g->heap_cursor = cur + cnt * stride;
     do {
         cur = (cur + 8) & ~7;
-        g->em_work_ptrs[idx + 2] = (s32 *)cur;
+        F5_PTR_SET(g->em_work_ptrs[idx + 2], s32, F5_PTR(s32, cur));
         *(s32 *)cur = 0;
         cur += stride;
         idx++;
     } while (--cnt != 0);
-    g->em_list_end = &g->em_work_ptrs[idx + 2];
+    F5_PTR_SET(g->em_list_end, F5_PTR_CELL(s32), &g->em_work_ptrs[idx + 2]);
 }
 
 void em_mgr_post_init_noop(void) {
@@ -336,13 +336,13 @@ void *em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, void *heap_cursor)
     s32 total = 0;
     s16 off = 0;
     s32 cur = (s32)heap_cursor;
-    Header *hdr = target->mesh_hdr;
+    Header *hdr = F5_PTR_GET(target->mesh_hdr, Header);
     s32 n = hdr->count;
-    Group *g = hdr->groups;
+    Group *g = F5_PTR_GET(hdr->groups, Group);
     for (;;) {
         MeshPartItem *it;
         if (--n == -1) break;
-        it = g->items;
+        it = F5_PTR_GET(g->items, MeshPartItem);
         if (it != 0) {
             s32 m = g->count;
             m--;
@@ -461,7 +461,7 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
 EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
     EmSpawnGameState *g = (EmSpawnGameState *)g_game_state;
     EmSpawnWork *found = NULL;
-    EmSpawnWork **p = g->tbl;
+    F5_PTR_CELL(EmSpawnWork) *p = g->tbl;
     EmSpawnWork *obj;
     EmSpawnWork *cand;
     EmSpawnWork *tmp;
@@ -472,7 +472,7 @@ EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
     u16 (*srow)[3];
 
     do {
-        obj = *p;
+        obj = F5_PTR_GET(*p, EmSpawnWork);
         if (obj->em_id == enemy_id) {
             found = obj;
             if (!(obj->active_flags & 1)) {
@@ -480,14 +480,14 @@ EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
             }
         }
         p++;
-    } while (p != g->em_list_end);
+    } while (p != F5_PTR_GET(g->em_list_end, F5_PTR_CELL(EmSpawnWork)));
 
     if (found == NULL) {
         return NULL;
     }
 
     p = &g->tbl[2];
-    cand = *p;
+    cand = F5_PTR_GET(*p, EmSpawnWork);
     cnt = EM_MAX_ACTIVE_SLOTS;
     flags = cand->active_flags & 1;
     obj = NULL;
@@ -498,7 +498,7 @@ next_slot:
     if (cnt == 0) {
         goto done_slot;
     }
-    cand = *p;
+    cand = F5_PTR_GET(*p, EmSpawnWork);
     flags = cand->active_flags & 1;
 chk_slot:
     if (flags != 0) {
@@ -513,17 +513,17 @@ done_slot:
 
 reuse:
     obj->routine_word = 0;
-    ((void (*)(EmSpawnWork *, EmSpawnWork **))skelanim_reset_bone_poses)(obj, p);
+    ((void (*)(EmSpawnWork *, F5_PTR_CELL(EmSpawnWork) *))skelanim_reset_bone_poses)(obj, p);
     obj->active_flags |= 1;
     g->em_active_cnt++;
     return obj;
 
 alloc_new:
-    if (p >= g->em_list_end) {
-        g->em_list_end = p + 1;
+    if (p >= F5_PTR_GET(g->em_list_end, F5_PTR_CELL(EmSpawnWork))) {
+        F5_PTR_SET(g->em_list_end, F5_PTR_CELL(EmSpawnWork), p + 1);
     }
-    tmp = g->heap_cursor;
-    *p = tmp;
+    tmp = F5_PTR_GET(g->heap_cursor, EmSpawnWork);
+    F5_PTR_SET(*p, EmSpawnWork, tmp);
     g->em_active_cnt++;
     obj = tmp;
     obj->sabun_morph_ptr = found->sabun_morph_ptr;
@@ -599,7 +599,7 @@ alloc_new:
     obj->event_work_ptr = 0;
     tmp = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, tmp), F5_PTR(void, obj->anim_seq_ptr_0), 0);
     morph_anim_init_actor_data(obj, F5_PTR(void, obj->sabun_morph_ptr));
-    g->heap_cursor = tmp;
+    F5_PTR_SET(g->heap_cursor, EmSpawnWork, tmp);
     return obj;
 }
 
@@ -613,97 +613,97 @@ void em_mgr_init_overlay_tables(void) {
     ((EmOvlInitGameState *)g_game_state)->ovl_slot0_id = INVALID_IDX_U8;
     ((EmOvlInitGameState *)g_game_state)->ovl_slot1_id = INVALID_IDX_U8;
 
-    ((EmOvlInitGameState *)g_game_state)->tbl1[0] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[1] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[2] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[3] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[4] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[5] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[6] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[7] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[8] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[9] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[10] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[11] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[12] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[13] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[14] = &g_em_slot0_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[15] = &g_em_slot0_zombie_entry;
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[0], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[1], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[2], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[3], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[4], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[5], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[6], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[7], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[8], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[9], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[10], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[11], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[12], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[13], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[14], void, &g_em_slot0_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[15], void, &g_em_slot0_zombie_entry);
 
-    ((EmOvlInitGameState *)g_game_state)->tbl1[16] = &g_em_slot0_cerberus_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[17] = &g_em_slot0_crow_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[18] = &g_em_slot0_licker_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[19] = &g_em_slot0_alligator_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[20] = &g_em_slot0_licker_lab_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[21] = &g_em_slot0_spider_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[22] = &g_em_slot0_spiderling_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[23] = &g_em_slot0_g_embryo_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[24] = &g_em_slot0_g_adult_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[25] = &g_em_slot0_roach_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[26] = &g_em_slot0_tyrant_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[27] = &g_em_slot0_super_tyrant_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[28] = &g_em_slot0_wall_arms_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[29] = &g_em_slot0_ivy_vine_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[30] = &g_em_slot0_ivy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[31] = &g_em_slot0_ivy_tendril_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[32] = &g_em_slot0_birkin_g1_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[33] = &g_em_slot0_birkin_g2_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[35] = &g_em_slot0_birkin_g3_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[36] = &g_em_slot0_birkin_g4_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[38] = &g_em_slot0_birkin_g5_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[39] = &g_em_slot0_g5_tentacle_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[40] = &g_em_slot0_dummy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[42] = &g_em_slot0_moth_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[43] = &g_em_slot0_larva_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[46] = &g_em_slot0_cutscene_ent_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[47] = &g_em_slot0_event_ent_entry;
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[16], void, &g_em_slot0_cerberus_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[17], void, &g_em_slot0_crow_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[18], void, &g_em_slot0_licker_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[19], void, &g_em_slot0_alligator_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[20], void, &g_em_slot0_licker_lab_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[21], void, &g_em_slot0_spider_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[22], void, &g_em_slot0_spiderling_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[23], void, &g_em_slot0_g_embryo_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[24], void, &g_em_slot0_g_adult_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[25], void, &g_em_slot0_roach_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[26], void, &g_em_slot0_tyrant_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[27], void, &g_em_slot0_super_tyrant_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[28], void, &g_em_slot0_wall_arms_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[29], void, &g_em_slot0_ivy_vine_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[30], void, &g_em_slot0_ivy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[31], void, &g_em_slot0_ivy_tendril_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[32], void, &g_em_slot0_birkin_g1_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[33], void, &g_em_slot0_birkin_g2_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[35], void, &g_em_slot0_birkin_g3_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[36], void, &g_em_slot0_birkin_g4_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[38], void, &g_em_slot0_birkin_g5_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[39], void, &g_em_slot0_g5_tentacle_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[40], void, &g_em_slot0_dummy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[42], void, &g_em_slot0_moth_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[43], void, &g_em_slot0_larva_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[46], void, &g_em_slot0_cutscene_ent_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[47], void, &g_em_slot0_event_ent_entry);
 
-    ((EmOvlInitGameState *)g_game_state)->tbl2[0] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[1] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[2] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[3] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[4] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[5] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[6] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[7] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[8] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[9] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[10] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[11] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[12] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[13] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[14] = &g_em_slot1_zombie_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[15] = &g_em_slot1_zombie_entry;
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[0], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[1], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[2], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[3], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[4], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[5], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[6], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[7], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[8], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[9], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[10], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[11], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[12], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[13], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[14], void, &g_em_slot1_zombie_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[15], void, &g_em_slot1_zombie_entry);
 
-    ((EmOvlInitGameState *)g_game_state)->tbl2[16] = &g_em_slot1_cerberus_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[17] = &g_em_slot1_crow_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[18] = &g_em_slot1_licker_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[19] = &g_em_slot1_alligator_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[20] = &g_em_slot1_licker_lab_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl1[41] = &g_em_slot0_ivy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[21] = &g_em_slot1_spider_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[22] = &g_em_slot1_spiderling_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[23] = &g_em_slot1_g_embryo_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[24] = &g_em_slot1_g_adult_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[25] = &g_em_slot1_roach_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[26] = &g_em_slot1_tyrant_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[27] = &g_em_slot1_super_tyrant_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[28] = &g_em_slot1_wall_arms_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[29] = &g_em_slot1_ivy_vine_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[30] = &g_em_slot1_ivy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[31] = &g_em_slot1_ivy_tendril_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[32] = &g_em_slot1_birkin_g1_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[33] = &g_em_slot1_birkin_g2_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[35] = &g_em_slot1_birkin_g3_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[36] = &g_em_slot1_birkin_g4_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[38] = &g_em_slot1_birkin_g5_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[39] = &g_em_slot1_g5_tentacle_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[40] = &g_em_slot1_dummy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[42] = &g_em_slot1_moth_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[43] = &g_em_slot1_larva_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[46] = &g_em_slot1_cutscene_ent_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[41] = &g_em_slot1_ivy_entry;
-    ((EmOvlInitGameState *)g_game_state)->tbl2[47] = &g_em_slot1_event_ent_entry;
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[16], void, &g_em_slot1_cerberus_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[17], void, &g_em_slot1_crow_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[18], void, &g_em_slot1_licker_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[19], void, &g_em_slot1_alligator_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[20], void, &g_em_slot1_licker_lab_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl1[41], void, &g_em_slot0_ivy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[21], void, &g_em_slot1_spider_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[22], void, &g_em_slot1_spiderling_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[23], void, &g_em_slot1_g_embryo_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[24], void, &g_em_slot1_g_adult_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[25], void, &g_em_slot1_roach_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[26], void, &g_em_slot1_tyrant_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[27], void, &g_em_slot1_super_tyrant_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[28], void, &g_em_slot1_wall_arms_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[29], void, &g_em_slot1_ivy_vine_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[30], void, &g_em_slot1_ivy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[31], void, &g_em_slot1_ivy_tendril_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[32], void, &g_em_slot1_birkin_g1_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[33], void, &g_em_slot1_birkin_g2_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[35], void, &g_em_slot1_birkin_g3_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[36], void, &g_em_slot1_birkin_g4_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[38], void, &g_em_slot1_birkin_g5_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[39], void, &g_em_slot1_g5_tentacle_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[40], void, &g_em_slot1_dummy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[42], void, &g_em_slot1_moth_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[43], void, &g_em_slot1_larva_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[46], void, &g_em_slot1_cutscene_ent_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[41], void, &g_em_slot1_ivy_entry);
+    F5_PTR_SET(((EmOvlInitGameState *)g_game_state)->tbl2[47], void, &g_em_slot1_event_ent_entry);
 }
 
 s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
@@ -776,7 +776,7 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
         return;
     }
     r1 = rom_get_segment_entry(F5_PTR_GET(k_em_overlay_slot_tables[slot], u8)[id - EM_ID_ZOMBIE_COP]);
-    if (r1->vram_end != r1->vram_start) {
+    if (F5_PTR_GET(r1->vram_end, u8) != F5_PTR_GET(r1->vram_start, u8)) {
         s32 i, cnt, pos;
         EmOvlRelocPatch *pp;
         em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlDstSeg *)r1);
@@ -786,7 +786,7 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
         pp = F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch);
         for (i = 0; i < cnt; i++) {
             pos += pp[i].off;
-            r1->vram_start[pos] = pp[i].val;
+            F5_PTR_GET(r1->vram_start, u8)[pos] = pp[i].val;
         }
     }
 }

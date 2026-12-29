@@ -16,13 +16,13 @@
 
 typedef struct { F5_PTR_CELL(u8) p; } PtrBox;
 typedef struct {
-    u8 *Rdbfr;
+    F5_PTR_CELL(u8) Rdbfr;
     u8 pad04[4];
-    u8 *Rdptr;
+    F5_PTR_CELL(u8) Rdptr;
     u32 Bfr;
     s32 Incnt;
     u8 pad14[4];
-    u8 *Rdmax;
+    F5_PTR_CELL(u8) Rdmax;
     s32 intra_quantizer_matrix[64];
     s32 non_intra_quantizer_matrix[64];
     s32 chroma_intra_quantizer_matrix[64];

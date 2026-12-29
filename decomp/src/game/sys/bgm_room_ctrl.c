@@ -136,7 +136,7 @@ typedef struct {
 } RdtBgmHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    RdtBgmHeader *rdt_hdr;
+    F5_PTR_CELL(RdtBgmHeader) rdt_hdr;
     u8 pad1[0x17BC];
     u32 sys_flags;
     u8 pad2[0x7BB8];
@@ -533,7 +533,7 @@ void bgm_ctrl_select_stage_bgm_table(void) {
 
 void bgm_ctrl_load_room_se_bank(void) {
     bgm_ctrl_select_stage_bgm_table();
-    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = ((GameStateRoomSe *)g_game_state)->rdt_hdr->room_edh_ptr;
+    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = F5_PTR_GET(((GameStateRoomSe *)g_game_state)->rdt_hdr, RdtBgmHeader)->room_edh_ptr;
     bgm_ctrl_clear_non_looping_se();
     task_sleep(1);
     if (g_snd_se_group_handles[2] >= 0) {
@@ -551,7 +551,7 @@ void bgm_ctrl_load_room_se_bank(void) {
         g_snd_sfx_id_table_room_ptr[0] = F5_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], s32)[((GameStateRoomSe *)g_game_state)->room_id];
         g_snd_se_group_handles[2] = se_bank_push_group(F5_PTR_GET(k_bgm_room_se_group_id_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], u16)[((GameStateRoomSe *)g_game_state)->room_id], 6, 1);
     }
-    g_snd_room_reverb_amount = ((GameStateRoomSe *)g_game_state)->rdt_hdr->reverb_level << 2;
+    g_snd_room_reverb_amount = F5_PTR_GET(((GameStateRoomSe *)g_game_state)->rdt_hdr, RdtBgmHeader)->reverb_level << 2;
 }
 
 void bgm_ctrl_load_enemy_se_bank(void) {

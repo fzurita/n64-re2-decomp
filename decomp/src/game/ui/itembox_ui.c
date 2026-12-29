@@ -117,14 +117,14 @@ typedef struct {
 typedef struct {
     u8 pad0[0xA];
     s16 ot_z;
-    void *tex_ptr;
+    F5_PTR_CELL(void) tex_ptr;
     u8 pad10[4];
 } UiSpritePrim;
 typedef struct {
     u8 pad0[0xA];
     s16 ot_z;
     u8 padC[0x18];
-    void *tex_ptr;
+    F5_PTR_CELL(void) tex_ptr;
 } UiFt4Prim;
 typedef struct {
     u8 pad0[3];
@@ -653,17 +653,17 @@ void itembox_init_ui_primitives(void) {
         prim_set_uv0(p0, k_itembox_panel_sprite_uvs[i].u, k_itembox_panel_sprite_uvs[i].v);
         prim_set_sprt_wh(p0, k_itembox_panel_sprite_uvs[i].w, k_itembox_panel_sprite_uvs[i].h);
         p0->ot_z = z;
-        p0->tex_ptr = ref;
+        F5_PTR_SET(p0->tex_ptr, void, ref);
         p0++;
     } while (i != 0);
     if (((u32)p0 << 1) & 1U) {
-        p0->tex_ptr = ref;
+        F5_PTR_SET(p0->tex_ptr, void, ref);
     }
     i = 6;
     do {
         i--;
         prim_set_ft4_uv_wh(p4, ITEMBOX_SLOT_UV_U, (i + 1) * ITEMBOX_SLOT_UV_H, ITEMBOX_SLOT_UV_W, ITEMBOX_SLOT_UV_H);
-        p4->tex_ptr = &g_itembox_slot_atlas_tex;
+        F5_PTR_SET(p4->tex_ptr, void, &g_itembox_slot_atlas_tex);
         p4->ot_z = ITEMBOX_SLOT_OT_Z;
         prim_set_semi_trans_sprt(p4, 0);
         prim_set_rgb0_gt4(p4, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL, ITEMBOX_PRIM_RGB_NEUTRAL);

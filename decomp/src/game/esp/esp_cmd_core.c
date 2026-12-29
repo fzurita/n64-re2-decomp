@@ -104,15 +104,15 @@ typedef struct {
     u8 pad5[8];
     u16 attr_flags;
     u8 pad6[0x44];
-    EspAnimPattern *pattern_tbl;
+    F5_PTR_CELL(EspAnimPattern) pattern_tbl;
     u8 pad7[4];
-    EspScriptFrame *script_frames;
+    F5_PTR_CELL(EspScriptFrame) script_frames;
 } EspKeyframeSlot;
 typedef struct {
     u8 pad0[2]; u8 frame_start; u8 pad3[8]; u8 script_step; u8 padC[6];
     u16 next_flags; u16 next_attr; u16 rand_range; u16 status_flags; u8 pad1A[5];
     u8 script_idx; u8 anim_timer; u8 anim_idx; u8 pad22[8]; u16 attr_flags; u8 pad2C[0x44];
-    EspAnimPattern *pattern_tbl; u8 pad74[4]; EspScriptFrame *script_frames;
+    F5_PTR_CELL(EspAnimPattern) pattern_tbl; u8 pad74[4]; F5_PTR_CELL(EspScriptFrame) script_frames;
 } EspRandKeyframeSlot;
 typedef struct {
     s8 cmd_id;
@@ -177,7 +177,7 @@ typedef struct {
     s16 scale_x;
     s16 scale_y;
     u8 pad48[0x28];
-    EspJitterPattern *pattern_tbl;
+    F5_PTR_CELL(EspJitterPattern) pattern_tbl;
 } EspJitterSlot;
 typedef struct {
     u8 pad0[0xE];
@@ -193,7 +193,7 @@ typedef struct {
     u8 anim_timer;
     u8 anim_idx;
     u8 pad5[0x70 - 0x22];
-    u8 *pattern_tbl;
+    F5_PTR_CELL(u8) pattern_tbl;
 } EspRandVelSlot;
 typedef struct {
     u8 pad0[8];
@@ -330,11 +330,11 @@ void esp_cmd_next_keyframe(void) {
     F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->attr_flags |= F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->next_attr;
     F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->anim_idx = F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->frame_start;
     idx = F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->anim_idx;
-    base = F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->pattern_tbl;
+    base = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->pattern_tbl, EspAnimPattern);
     base += idx;
     F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->anim_timer = base->duration;
     F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx += F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_step;
-    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_frames[F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx]);
+    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_frames, EspScriptFrame)[F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx]);
 }
 
 void esp_cmd_next_keyframe_rand(void) {
@@ -344,11 +344,11 @@ void esp_cmd_next_keyframe_rand(void) {
     F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->attr_flags |= F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->next_attr;
     F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->anim_idx = F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->frame_start + ((s32)(actor_rand_u8() & BYTE_MASK) % (s32)(F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->rand_range + 1));
     idx = F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->anim_idx;
-    base = F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->pattern_tbl;
+    base = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->pattern_tbl, EspAnimPattern);
     base += idx;
     F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->anim_timer = base->duration;
     F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_idx += F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_step;
-    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_frames[F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_idx]);
+    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_frames, EspScriptFrame)[F5_PTR_GET(g_esp_cur_slot, EspRandKeyframeSlot)->script_idx]);
 }
 
 void esp_cmd_wait_then_advance(void) {
@@ -360,7 +360,7 @@ void esp_cmd_wait_then_advance(void) {
         return;
     }
     F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx += F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_step;
-    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_frames[F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx]);
+    esp_unpack_script_frame(F5_PTR_GET(g_esp_cur_slot, EspScriptFrame), &F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_frames, EspScriptFrame)[F5_PTR_GET(g_esp_cur_slot, EspKeyframeSlot)->script_idx]);
 }
 
 void esp_cmd_wait_then_keyframe(void) {
@@ -448,7 +448,7 @@ void esp_cmd_jitter_scale_and_pos(void) {
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->width += (u8)((u8)actor_rand_u8() % 5U) << 9;
     F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_idx += actor_rand_u8() & 1;
     {
-        u8 *q = (u8 *)F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->pattern_tbl;
+        u8 *q = (u8 *)F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->pattern_tbl, EspJitterPattern);
         q += F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_idx * 8;
         F5_PTR_GET(g_esp_cur_slot, EspJitterSlot)->anim_timer = q[2];
     }
@@ -469,7 +469,7 @@ void esp_cmd_set_anim_rand_vel(void) {
     u8 *q;
     p->anim_idx = p->init_anim_idx;
     p->status_flags = ESP_STATUS_ACTIVE_RAND_VEL;
-    q = F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->pattern_tbl;
+    q = F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->pattern_tbl, u8);
     q += F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->anim_idx * 8;
     F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->anim_timer = q[2];
     if (F5_PTR_GET(g_esp_cur_slot, EspRandVelSlot)->variant != 6) {

@@ -407,7 +407,7 @@ struct EnemyWork {
     u32 anim_bank_a;
     u32 anim_bank_b;
     u8 pad22C[0x24];
-    EnemyWork *grapple_actor;
+    F5_PTR_CELL(EnemyWork) grapple_actor;
     u8 pad254[0x64];
     u16 ai_flags;
     u8 pad2BA[0xC];
@@ -534,7 +534,7 @@ typedef struct {
         u8 pad1AB4[0x32];
         u16 player_rot_y;
         u8 pad1AE8[0x1CC];
-        u8 *player_parts_ptr;
+        F5_PTR_CELL(u8) player_parts_ptr;
     } s18000;
     u8 pad_gap[0x8000 - 0x1CB8];
     struct {
@@ -581,7 +581,7 @@ typedef struct {
     u8 pad1F8[0xE];
     s8 rocket_timer;
     u8 pad207[0x2D];
-    TyrantPartSlot *parts;
+    F5_PTR_CELL(TyrantPartSlot) parts;
     u8 pad238[0x37];
     u8 invuln_flags;
     u8 pad270[2];
@@ -612,7 +612,7 @@ typedef struct {
     s16 blood_side_toggle;
     s16 blood_tick_cnt;
     u8 pad1F8[0x3C];
-    TyrantImpaledPart *parts;
+    F5_PTR_CELL(TyrantImpaledPart) parts;
 } TyrantPlayerImpaledWork;
 typedef struct TyrantKnockbackFrontWork TyrantKnockbackFrontWork;
 struct TyrantKnockbackFrontWork {
@@ -650,7 +650,7 @@ struct TyrantKnockbackFrontWork {
     s32 anim_bank_a;
     s32 anim_bank_b;
     u8 pad22C[0x24];
-    TyrantKnockbackFrontWork *attacker;
+    F5_PTR_CELL(TyrantKnockbackFrontWork) attacker;
     u8 pad254[8];
     u8 move_flags;
     u8 pad25D[0x12];
@@ -687,7 +687,7 @@ struct TyrantKnockbackBackWork {
     s32 anim_bank_a;
     s32 anim_bank_b;
     u8 pad22C[0x24];
-    TyrantKnockbackBackWork *attacker;
+    F5_PTR_CELL(TyrantKnockbackBackWork) attacker;
     u8 pad254[8];
     u8 move_flags;
     u8 pad25D[0x12];
@@ -932,7 +932,7 @@ void super_tyrant_impale_exec(EnemyWork *work, s32 anim_bank_a, s32 anim_bank_b)
             pad_rumble_add_large(ST_RUMBLE_LIFT_DUR_B, ST_RUMBLE_LIFT_AMP_B, ST_RUMBLE_LIFT_DELAY_B);
             pad_rumble_add_ramp(ST_RUMBLE_LIFT_DUR_C, BYTE_MASK, ST_RUMBLE_LIFT_END_C, ST_RUMBLE_LIFT_DELAY_C);
             pad_rumble_add_ramp(ST_RUMBLE_LIFT_DUR_D, ST_RUMBLE_LIFT_AMP_D, ST_RUMBLE_LIFT_END_D, ST_RUMBLE_LIFT_DELAY_D);
-            pl->grapple_actor = work;
+            F5_PTR_SET(pl->grapple_actor, EnemyWork, work);
             pl->rot_y = work->rot_y + ANGLE_180;
             pl->anim_bank_a = work->anim_bank_a;
             pl->anim_bank_b = work->anim_bank_b;
@@ -1220,8 +1220,8 @@ void super_tyrant_die(void) {
 
 void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     SVECTOR fx_pos;
-    u8 *pl = ((GameState *)g_game_state)->s18000.player_parts_ptr;
-    TyrantPartSlot *parts = work->parts;
+    u8 *pl = F5_PTR_GET(((GameState *)g_game_state)->s18000.player_parts_ptr, u8);
+    TyrantPartSlot *parts = F5_PTR_GET(work->parts, TyrantPartSlot);
 
     switch (work->sub_state) {
     case ST_ROCKET_CUT_INIT: {
@@ -1445,7 +1445,7 @@ void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work) {
 }
 
 void super_tyrant_player_impaled(TyrantPlayerImpaledWork *work, s32 anim_bank_a, s32 anim_bank_b) {
-    TyrantImpaledPart *parts = work->parts;
+    TyrantImpaledPart *parts = F5_PTR_GET(work->parts, TyrantImpaledPart);
     TyrantImpaledVec16 sv;
 
     sv.vy = ST_PL_IMPALED_BLOOD_Y;
@@ -1496,7 +1496,7 @@ void super_tyrant_player_impaled(TyrantPlayerImpaledWork *work, s32 anim_bank_a,
 
 void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
     SVECTOR sv;
-    TyrantKnockbackFrontWork *tgt = work->attacker;
+    TyrantKnockbackFrontWork *tgt = F5_PTR_GET(work->attacker, TyrantKnockbackFrontWork);
     s16 rot = tgt->rot_y;
 
     switch (work->routine.b.b2) {
@@ -1612,7 +1612,7 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *work) {
     s32 r;
     u16 attacker_yaw;
 
-    attacker_yaw = work->attacker->rot_y;
+    attacker_yaw = F5_PTR_GET(work->attacker, TyrantKnockbackBackWork)->rot_y;
     switch (work->routine.b.b2) {
     case ST_PL_KBB_INIT:
         sndmgr_queue_sfx_3d(ST_SFX_PL_KB_IMPACT, work->pos);

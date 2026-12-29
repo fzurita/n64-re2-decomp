@@ -202,7 +202,7 @@ typedef struct {
     u8 pad1F8[0xE];
     s8 stair_dir;
     u8 pad207[0xD];
-    s32 *anim_ctrl_ptr;
+    F5_PTR_CELL(s32) anim_ctrl_ptr;
     u8 pad218[4];
     s32 main_anim_chunk;
     s32 main_anim_delta;
@@ -224,7 +224,7 @@ typedef struct {
     u8 pad19A60[0x1A];
     u16 player_action_flags;
     u8 pad19A7C[0x2C0];
-    void *partner_actor;
+    F5_PTR_CELL(void) partner_actor;
 } PartnerClimbGameState;
 typedef struct {
     u32 flags;          /* 0x000 */
@@ -260,7 +260,7 @@ typedef struct {
         } b;
     } anim_state;             /* 0x1E8 */
     u8 pad1EC[0x28];
-    u32 *anim_ctrl_ptr;          /* 0x214 */
+    F5_PTR_CELL(u32) anim_ctrl_ptr;          /* 0x214 */
     u8 pad218[4];
     s32 main_anim_chunk;           /* 0x21C */
     s32 main_anim_delta;           /* 0x220 */
@@ -329,7 +329,7 @@ typedef struct {
     u8 pad_19A60[0x1A];
     u16 player_action_flags;
     u8 pad_19A7C[0x2C0];
-    PartnerDropActor *partner_actor;
+    F5_PTR_CELL(PartnerDropActor) partner_actor;
 } PartnerDropGameState;
 typedef struct {
     u8 pad[0x19AE6];
@@ -636,7 +636,7 @@ typedef struct {
 } PartnerOffsetRefActor;
 typedef struct {
     u8 pad0[0x18288];
-    PartnerOffsetRefActor *active_partner_ref;
+    F5_PTR_CELL(PartnerOffsetRefActor) active_partner_ref;
     u8 pad1828C[0x181E];
     s16 player_pos_x_lo;
     u8 pad19AAC[6];
@@ -660,7 +660,7 @@ typedef struct {
     u8 pad1AC[0x46];
     s16 life;           /* 0x1F2 */
     u8 pad1F4[0x40];
-    PartnerScanPart *parts;      /* 0x234 */
+    F5_PTR_CELL(PartnerScanPart) parts;      /* 0x234 */
     u8 pad238[0x25];
     u8 aim_part_idx;            /* 0x25D */
     u8 pad25E[0x32];
@@ -669,7 +669,7 @@ typedef struct {
 } PartnerScanActor;
 typedef struct {
     u8 pad0[0x1828C];
-    PartnerScanActor **enemy_list_end;
+    F5_PTR_CELL(F5_PTR_CELL(PartnerScanActor)) enemy_list_end;
     u8 pad18290[0x17E6];
     u8 active_enemy_cnt;
 } PartnerScanGameState;
@@ -687,7 +687,7 @@ typedef struct {
 } PartnerFrontEnemy;
 typedef struct {
     u8 pad0[0x19CD0];
-    void *grabber_work;
+    F5_PTR_CELL(void) grabber_work;
 } PartnerAltEnemyGameState;
 typedef struct {
     u8 pad0[4];
@@ -702,7 +702,7 @@ typedef struct {
 } PartnerDamageActor;
 typedef struct {
     u8 pad0[0x19D3C];
-    PartnerDamageActor *partner_actor;
+    F5_PTR_CELL(PartnerDamageActor) partner_actor;
     u8 pad19D40[0x7C20];
     u16 partner_saved_hp;
 } PartnerDamageGameState;
@@ -869,7 +869,7 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     }
-    v1 = *actor->anim_ctrl_ptr;
+    v1 = *F5_PTR_GET(actor->anim_ctrl_ptr, s32);
     if (v1 & PARTNER_ANIM_CTRL_FOOTSTEP_HIT) {
         sndmgr_play_footstep_sfx(1, (((u32)(v1 & PARTNER_ANIM_CTRL_FOOTSTEP_SIDE) >> 13) * 3) + 4, actor);
         ((PartnerStairGameState *)g_game_state)->player_action_flags |= 4;
@@ -964,7 +964,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
             actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
             break;
         case PARTNER_CLIMB_DONE:
-            if (!(((PartnerClimbGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != ((PartnerClimbGameState *)g_game_state)->partner_actor)) {
+            if (!(((PartnerClimbGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((PartnerClimbGameState *)g_game_state)->partner_actor, void))) {
                 if (actor->sub_state == PARTNER_SUBSTATE_CLIMB_RUN) {
                     actor->sub_state = 4;
                 } else {
@@ -980,7 +980,7 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
             return;
     }
 
-    tmp = *actor->anim_ctrl_ptr;
+    tmp = *F5_PTR_GET(actor->anim_ctrl_ptr, u32);
     if (tmp & PARTNER_ANIM_CTRL_FOOTSTEP_HIT) {
         sndmgr_play_footstep_sfx(1, (((tmp & PARTNER_ANIM_CTRL_FOOTSTEP_SIDE) >> 13) * 3) + 4, actor);
         ((PartnerClimbGameState *)g_game_state)->player_action_flags |= 4;
@@ -1086,7 +1086,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DROP_DONE:
-        if (!(((PartnerDropGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != ((PartnerDropGameState *)g_game_state)->partner_actor)) {
+        if (!(((PartnerDropGameState *)g_game_state)->sys_flags_a & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((PartnerDropGameState *)g_game_state)->partner_actor, PartnerDropActor))) {
             if (actor->sub_state == PARTNER_SUBSTATE_DROP_RUN) {
                 actor->sub_state = 4;
             } else {
@@ -1802,15 +1802,15 @@ u32 partner_ai_pick_closer_offset(s16 radius, s32 yaw_ofs_a, s32 yaw_ofs_b, SVEC
     in.vz = 0;
     in.vy = 0;
     gte_apply_matrix_sv_asm(&mtx, &in, &out1);
-    dx = ((PartnerOffsetGameState *)g_game_state)->active_partner_ref->pos_x_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_x_lo + out1.vx);
-    dz = ((PartnerOffsetGameState *)g_game_state)->active_partner_ref->pos_z_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_z_lo + out1.vz);
+    dx = F5_PTR_GET(((PartnerOffsetGameState *)g_game_state)->active_partner_ref, PartnerOffsetRefActor)->pos_x_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_x_lo + out1.vx);
+    dz = F5_PTR_GET(((PartnerOffsetGameState *)g_game_state)->active_partner_ref, PartnerOffsetRefActor)->pos_z_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_z_lo + out1.vz);
     d1 = gte_sqrt_u32(dx * dx + dz * dz);
 
     rot.vy = ((PartnerOffsetGameState *)g_game_state)->player_yaw + yaw_ofs_b;
     gte_rot_matrix_yxz(&rot, &mtx);
     gte_apply_matrix_sv_asm(&mtx, &in, &out2);
-    dx = ((PartnerOffsetGameState *)g_game_state)->active_partner_ref->pos_x_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_x_lo + out2.vx);
-    dz = ((PartnerOffsetGameState *)g_game_state)->active_partner_ref->pos_z_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_z_lo + out2.vz);
+    dx = F5_PTR_GET(((PartnerOffsetGameState *)g_game_state)->active_partner_ref, PartnerOffsetRefActor)->pos_x_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_x_lo + out2.vx);
+    dz = F5_PTR_GET(((PartnerOffsetGameState *)g_game_state)->active_partner_ref, PartnerOffsetRefActor)->pos_z_lo - (((PartnerOffsetGameState *)g_game_state)->player_pos_z_lo + out2.vz);
     d2 = gte_sqrt_u32(dx * dx + dz * dz);
 
     out_pos->vx = ((PartnerOffsetGameState *)g_game_state)->player_pos_x_lo + out1.vx;
@@ -1859,7 +1859,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
             dz = obj->z - actor->z;
             dist = gte_sqrt_u32(dx * dx + dz * dz);
             obj->dist_to_partner = dist;
-            if (sca_raycast_los(&actor->parts[actor->aim_part_idx].world_x, &obj->parts[obj->aim_part_idx].world_x, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
+            if (sca_raycast_los(&F5_PTR_GET(actor->parts, PartnerScanPart)[actor->aim_part_idx].world_x, &F5_PTR_GET(obj->parts, PartnerScanPart)[obj->aim_part_idx].world_x, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
                 if (dist < d0) {
                     d2 = d1;
                     d1 = d0;
@@ -1887,7 +1887,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
             }
         }
         pp++;
-    } while (pp != (F5_PTR_CELL(PartnerScanActor) *)g->enemy_list_end);
+    } while (pp != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(PartnerScanActor)));
 
     g_partner_ai_nearest_dists[0] = d0;
     g_partner_ai_nearest_dists[1] = d1;
@@ -2010,7 +2010,7 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
             i++;
             continue;
         }
-        if (((PartnerAltEnemyGameState *)g_game_state)->grabber_work == v) {
+        if (F5_PTR_GET(((PartnerAltEnemyGameState *)g_game_state)->grabber_work, void) == v) {
             i++;
             found_cur = 1;
             continue;
@@ -2024,14 +2024,14 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
         return other;
     }
     if (found_cur != 0) {
-        return ((PartnerAltEnemyGameState *)g_game_state)->grabber_work;
+        return F5_PTR_GET(((PartnerAltEnemyGameState *)g_game_state)->grabber_work, void);
     }
     return NULL;
 }
 
 s32 partner_ai_apply_damage(void *attacker, s32 damage, s32 dmg_flags) {
 
-    PartnerDamageActor *p = ((PartnerDamageGameState *)g_game_state)->partner_actor;
+    PartnerDamageActor *p = F5_PTR_GET(((PartnerDamageGameState *)g_game_state)->partner_actor, PartnerDamageActor);
 
     if (p->damage_cnt != 0) {
         return 0;

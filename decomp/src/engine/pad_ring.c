@@ -29,12 +29,12 @@ typedef struct {
 } Frame4d030;
 typedef struct {
     u32 cap;
-    Evt4 *buf;
+    F5_PTR_CELL(Evt4) buf;
     u32 head;
     u32 tail;
 } Ring;
 typedef struct {
-    Ring *ring;
+    F5_PTR_CELL(Ring) ring;
 } RingWrap;
 
 extern Src6 g_n64_sched_cont_pad_data[4];
@@ -62,9 +62,9 @@ RingWrap *pad_ring_create(RingWrap *wrap) {
         i -= 1;
         cur++;
     } while (i != -1);
-    ring->buf = buf;
+    F5_PTR_SET(ring->buf, Evt4, buf);
     pad_ring_clear(ring);
-    wrap->ring = ring;
+    F5_PTR_SET(wrap->ring, Ring, ring);
     return wrap;
 }
 
@@ -98,14 +98,14 @@ void pad_ring_poll_all(void *mgr) {
         st.evt.stick_y = g_n64_sched_cont_pad_data[i].stick_y;
         st.tmp = g_n64_sched_cont_pad_data[i].buttons;
         st.evt.buttons = st.tmp;
-        r = w->ring;
+        r = F5_PTR_GET(w->ring, Ring);
         st.e = st.evt;
         {
             u32 next = (r->tail + 1) % r->cap;
             if (next == r->head) {
                 r->head = (next + 1) % r->cap;
             }
-            r->buf[r->tail] = st.e;
+            F5_PTR_GET(r->buf, Evt4)[r->tail] = st.e;
             r->tail = next;
         }
         i++;

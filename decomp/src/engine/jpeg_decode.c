@@ -11,16 +11,21 @@ typedef struct JpegDecomp JpegDecomp;
 typedef JpegDecomp *j_decompress_ptr;
 typedef void *JSAMPARRAY;
 typedef struct JpegErr JpegErr;
+typedef struct DjpegDest DjpegDest;
+typedef s32 (*JpegFillInputBufFn)(void);
+typedef s32 (*JpegErrorExitFn)(JpegDecomp *);
+typedef void (*JpegPutPixelRowsFn)(JpegDecomp *, DjpegDest *, u32);
+typedef void (*JpegFinishOutputFn)(JpegDecomp *, DjpegDest *);
 typedef struct {
-    u8 *next_input_byte;
+    F5_PTR_CELL(u8) next_input_byte;
     s32 bytes_in_buffer;
-    void *init_source;
-    s32 (*fill_input_buffer)(void);
+    F5_PTR_CELL(void) init_source;
+    F5_FPTR_CELL(JpegFillInputBufFn) fill_input_buffer;
 } JpegSrcMgr;
 struct JpegDecomp {
-    JpegErr *err;
+    F5_PTR_CELL(JpegErr) err;
     u8 pad04[0x10];
-    JpegSrcMgr *src;
+    F5_PTR_CELL(JpegSrcMgr) src;
     u8 pad18[0x48];
     u32 output_height;
     u8 pad64[0x14];
@@ -28,21 +33,20 @@ struct JpegDecomp {
     u8 pad7C[0x190 - 0x7C];
 };
 struct JpegErr {
-    s32 (*error_exit)(JpegDecomp *);
+    F5_FPTR_CELL(JpegErrorExitFn) error_exit;
     u8 pad04[0x10];
     s32 msg_code;
     u8 pad18[0x60];
-    void *addon_message_table;
+    F5_PTR_CELL(void) addon_message_table;
     s32 first_addon_message;
     s32 last_addon_message;
 };
-typedef struct DjpegDest DjpegDest;
 struct DjpegDest {
-    void *start_output;
-    void (*put_pixel_rows)(JpegDecomp *, DjpegDest *, u32);
-    void (*finish_output)(JpegDecomp *, DjpegDest *);
+    F5_PTR_CELL(void) start_output;
+    F5_FPTR_CELL(JpegPutPixelRowsFn) put_pixel_rows;
+    F5_FPTR_CELL(JpegFinishOutputFn) finish_output;
     s32 output_file;
-    void *buffer;
+    F5_PTR_CELL(void) buffer;
     u32 buffer_height;
 };
 
@@ -64,16 +68,16 @@ s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
     u8 *next_byte;
     JpegSrcMgr *src;
 
-    src = cinfo->src;
+    src = F5_PTR_GET(cinfo->src, JpegSrcMgr);
     if (src->bytes_in_buffer == 0) {
-        if (src->fill_input_buffer() == 0) {
-            cinfo->err->msg_code = JPEG_ERR_CANT_SUSPEND;
-            cinfo->err->error_exit(cinfo);
+        if (F5_FPTR_GET(src->fill_input_buffer, JpegFillInputBufFn)() == 0) {
+            F5_PTR_GET(cinfo->err, JpegErr)->msg_code = JPEG_ERR_CANT_SUSPEND;
+            F5_FPTR_GET(F5_PTR_GET(cinfo->err, JpegErr)->error_exit, JpegErrorExitFn)(cinfo);
         }
     }
-    next_byte = src->next_input_byte;
+    next_byte = F5_PTR_GET(src->next_input_byte, u8);
     src->bytes_in_buffer -= 1;
-    return *src->next_input_byte++;
+    return *F5_PTR_POSTINC(src->next_input_byte, u8);
 }
 
 s32 jpeg_skip_com_marker(JpegDecomp *cinfo) {
@@ -99,9 +103,9 @@ s32 jpeg_decode_rom_bg(s32 output_dst, s32 rom_entry_id) {
     if (rom_archive_get_unpacked_size(rom_entry_id) == 0) {
         return 1;
     }
-    cinfo.err = jerror_std_error(&jerr);
+    F5_PTR_SET(cinfo.err, JpegErr, (JpegErr *)jerror_std_error(&jerr));
     jdapi_create_decompress(&cinfo);
-    jerr.addon_message_table = &k_jpeg_addon_message_table;
+    F5_PTR_SET(jerr.addon_message_table, void, &k_jpeg_addon_message_table);
     jerr.first_addon_message = JPEG_ADDON_MSG_FIRST;
     jerr.last_addon_message = JPEG_ADDON_MSG_LAST;
     jdapi_set_marker_processor(&cinfo, JPEG_MARKER_COM, jpeg_skip_com_marker);
@@ -111,10 +115,10 @@ s32 jpeg_decode_rom_bg(s32 output_dst, s32 rom_entry_id) {
     dest->output_file = output_dst;
     jpeg_start_decompress(&cinfo);
     while (cinfo.output_scanline < cinfo.output_height) {
-        u32 num_scanlines = jdapi_read_scanlines(&cinfo, dest->buffer, dest->buffer_height);
-        dest->put_pixel_rows(&cinfo, dest, num_scanlines);
+        u32 num_scanlines = jdapi_read_scanlines(&cinfo, F5_PTR_GET(dest->buffer, void), dest->buffer_height);
+        F5_FPTR_GET(dest->put_pixel_rows, JpegPutPixelRowsFn)(&cinfo, dest, num_scanlines);
     }
-    dest->finish_output(&cinfo, dest);
+    F5_FPTR_GET(dest->finish_output, JpegFinishOutputFn)(&cinfo, dest);
     jdapi_finish_decompress(&cinfo);
     jdapi_destroy_decompress(&cinfo);
     return 0;
