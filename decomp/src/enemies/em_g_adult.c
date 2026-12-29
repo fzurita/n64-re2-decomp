@@ -1146,7 +1146,7 @@ void g_adult_update(GAdultWork *work) {
         g_g_adult_eye_uv_target_x = 3 - ((actor_rand_u8() & BYTE_MASK) % 6);
         g_g_adult_eye_uv_target_y = 7 - ((actor_rand_u8() & BYTE_MASK) % 14);
     }
-    g_adult_update_eyeball_uv((s32)work, (s32)&F5_PTR_GET(work->parts, GAdultPart)[1]);
+    g_adult_update_eyeball_uv((s32)F5_PTR_ADDR(work), (s32)F5_PTR_ADDR(&F5_PTR_GET(work->parts, GAdultPart)[1]));
     if (work->ai_flags & G_ADULT_AI_FLAG_PULSE) {
         s16 saved;
         part = &F5_PTR_GET(work->parts, GAdultPart)[1];
@@ -2806,7 +2806,11 @@ void g_adult_update_severed_arm(GAdultArmActor *work, GAdultArmPart *arm_part) {
         case G_ADULT_ARM_GIB_FADE_INIT:
             for (i = 4; i != 0; i--) {
                 p = &arm_part[i] - 1;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
                 ((void (*)(void *, s32))mirror_post_pass_noop)(&p->part_id, 1);
+#else
+                mirror_post_pass_noop();
+#endif
                 p->part_id |= 2;
                 p->tint_color.w -= G_ADULT_TINT_GREEN_INIT_DEC;
             }
@@ -3162,7 +3166,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + G_ADULT_ESP_SLIME_DRIP) | G_ADULT_ESP_BANK_9, (actor_rand_u8() & BYTE_MASK) * G_ADULT_ESP_RAND_YAW_STEP, p->world_mtx, &fx_ofs);
         }
         work->timer_a.s += 1;
-        if ((((u32)work) << 1) & 1U) {
+        if ((F5_PTR_ADDR(work) << 1) & 1U) {
             work->timer_a.s = 0;
         }
         if (!(work->anim_cmd.bytes.frame & 7)) {

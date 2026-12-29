@@ -603,7 +603,7 @@ void title_load_default_save(void) {
 
     raw = g_arena_room_scratch_buf;
     ((TitleSaveGameState *)g_game_state)->scratch_buf = raw;
-    buf = (SaveData *)((raw + 7) & ~7);
+    buf = F5_PTR(SaveData, (raw + 7) & ~7);
     rom_archive_load_entry(TITLE_ROM_ID_DEFAULT_SAVE, buf, 0, &g_title_default_save_load_ctx);
     saved = ((TitleSaveGameState *)g_game_state)->save_data.data[TITLE_SAVE_CONFIG_OFS];
     buf += ((TitleSaveGameState *)g_game_state)->char_slot;

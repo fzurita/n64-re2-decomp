@@ -713,11 +713,11 @@ void licker_state_tongue_attack(EnemyWork *actor, s32 anim_seq, s32 skel_data) {
         actor->attack_cooldown = LICKER_ATK_COOLDOWN;
         actor->hit_applied = 1;
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         c8 = actor->ai_flags;
         actor->ai_flags = c8;
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         e8 = actor->anim_state.w;
         actor->anim_state.w = e8;
     }

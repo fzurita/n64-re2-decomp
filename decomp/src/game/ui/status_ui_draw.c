@@ -1555,7 +1555,7 @@ void statdraw_open_pickup_viewer(void) {
         m->file_page = 0;
         m->pickup_is_file = 1;
         if ((u8)(((StatPickupOpenGameState *)g_game_state)->pickup_item_id - STATDRAW_EX_FILE_ITEM_BASE_ID) < STATDRAW_EX_FILE_MAX_COUNT) {
-            u8 one = 1 | (((u32)m << 1) & 1U);
+            u8 one = 1 | ((F5_PTR_ADDR(m) << 1) & 1U);
             m->file_row = 3;
             m->file_col = v;
             g_stat_file_is_ex_mode = one;
@@ -1863,8 +1863,8 @@ void statdraw_render_file_page(void) {
         ((StatFileRenderGameState *)g_game_state)->ot_top = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((StatFileRenderGameState *)g_game_state)->ot_top), s, 0, 0));
     }
 
-    if (((u32)s << 1) & 1U) { two_q = g_stat_file_is_ex_mode; g_stat_file_is_ex_mode = two_q; }
-    if (((u32)m << 1) & 1U) { s32 b0 = g_stat_file_is_ex_mode; st = (s32)m + 3; g_stat_file_is_ex_mode = b0 + st; }
+    if ((F5_PTR_ADDR(s) << 1) & 1U) { two_q = g_stat_file_is_ex_mode; g_stat_file_is_ex_mode = two_q; }
+    if ((F5_PTR_ADDR(m) << 1) & 1U) { s32 b0 = g_stat_file_is_ex_mode; st = (s32)F5_PTR_ADDR(m) + 3; g_stat_file_is_ex_mode = b0 + st; }
 }
 
 void statdraw_handle_file_pickup(void) {
@@ -2329,7 +2329,7 @@ void statdraw_render_combine_cursor(s32 cursor_style) {
         x += lo * STATDRAW_INV_SLOT_STEP_X;
         y += (d >> 1) * STATDRAW_INV_SLOT_STEP_Y;
     }
-    if (((u32)p << 1) & 1U) {
+    if ((F5_PTR_ADDR(p) << 1) & 1U) {
         bf->grid_x = 1;
         bf->grid_y = 2;
         bf->pulse_val = 3;
@@ -3313,7 +3313,7 @@ void statdraw_init_file_page_bg(s32 tex_buf_addr) {
         s32 twice = half << 1;
         vv = vv - twice;
         vv = vv & BYTE_MASK;
-        if (((u32)sp << 1) & 1U) {
+        if ((F5_PTR_ADDR(sp) << 1) & 1U) {
             sp->clut_ofs = twice;
         }
         if (vv == 0) {
@@ -3321,7 +3321,7 @@ void statdraw_init_file_page_bg(s32 tex_buf_addr) {
         } else {
             idx = ((StatFilePageBgGameState *)g_game_state)->ex_file_nibbles[(u8)half] & BIT_MASK_4;
         }
-        if (((u32)sp << 1) & 1U) {
+        if ((F5_PTR_ADDR(sp) << 1) & 1U) {
             sp->clut_ofs = vv;
         }
         h = k_stat_ex_file_meta_tbl[idx].bg_height;
@@ -3385,7 +3385,7 @@ void statdraw_render_file_carousel_3d(void) {
 
     do {
         i--;
-        gfx_cam_emit_setup_dl(F5_PTR(void, (((u32)&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y << 1) & 1U)));
+        gfx_cam_emit_setup_dl(F5_PTR(void, ((F5_PTR_ADDR(&((StatFileCarouselWork *)g_stat_work)->cam_scroll_y) << 1) & 1U)));
         filemdl_transform_and_submit(&((StatFileCarouselWork *)g_stat_work)->arr[i], 0, i);
         j = 16; if (i != 3) { j = 8; }
         do {

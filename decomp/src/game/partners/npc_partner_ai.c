@@ -1804,7 +1804,11 @@ void npcai_init_fade_npc(NpcFadeActor *actor) {
     }
     do {
         p = &F5_PTR_GET(actor->parts, NpcFadePart)[k_npcai_fade_part_pairs[i - 1].part_idx];
+#if defined(__mips__) || defined(_MIPS_SZPTR)
         ((void (*)(void *, s32))mirror_post_pass_noop)(&p->part_sub_flags, 1);
+#else
+        mirror_post_pass_noop();
+#endif
         p->part_alpha = 0;
         p->part_scale = 0;
         p->part_sub_flags |= 2;
@@ -1990,7 +1994,7 @@ void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *actor) {
         dst->clut_y = src->clut_y;
         dst->prim_ptr = src->prim_ptr;
         dst->vtx_ptr = src->vtx_ptr;
-        if (((u32)dst << 1) & 1U) { dst->be_flag = 0; }
+        if ((F5_PTR_ADDR(dst) << 1) & 1U) { dst->be_flag = 0; }
         arr[16].be_flag = 0;
         F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[2].be_flag = 0;
         F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[3].be_flag = 0;

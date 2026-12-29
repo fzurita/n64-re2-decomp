@@ -321,7 +321,7 @@ void em_mgr_alloc_work_pool(void) {
     do {
         cur = (cur + 8) & ~7;
         F5_PTR_SET(g->em_work_ptrs[idx + 2], s32, F5_PTR(s32, cur));
-        *(s32 *)cur = 0;
+        *F5_PTR(s32, cur) = 0;
         cur += stride;
         idx++;
     } while (--cnt != 0);
@@ -335,7 +335,7 @@ void em_mgr_post_init_noop(void) {
 void *em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, void *heap_cursor) {
     s32 total = 0;
     s16 off = 0;
-    s32 cur = (s32)heap_cursor;
+    s32 cur = (s32)F5_PTR_ADDR(heap_cursor);
     Header *hdr = F5_PTR_GET(target->mesh_hdr, Header);
     s32 n = hdr->count;
     Group *g = F5_PTR_GET(hdr->groups, Group);
@@ -365,7 +365,7 @@ void *em_mgr_alloc_mesh_vtx_buf(EmMeshVtxAllocTarget *target, void *heap_cursor)
     } else {
         target->vtx_buf_addr = 0;
     }
-    return (void *)cur;
+    return F5_PTR(void, cur);
 }
 
 s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
@@ -405,13 +405,13 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
         tbl = k_em_load_tbl_scen_b;
     }
     ptr = (heap_cursor + 7) & ~7;
-    entry = (u16 *)((u32)(idx * 2) + (u32)tbl);
+    entry = F5_PTR(u16, (u32)(idx * 2) + F5_PTR_ADDR(tbl));
     s1 = entry[0];
     s4 = entry[1];
     work->emd_model_ptr = ptr;
     ptr += rom_archive_load_entry(k_em_load_asset_rom_id_table[s4 + 7], F5_PTR(void, ptr), 0, &k_tag_emd);
     mdlutil_fixup_model_ptrs(F5_PTR(void, work->emd_model_ptr));
-    ptr = (s32)em_mgr_alloc_mesh_vtx_buf((EmMeshVtxAllocTarget *)work->mesh_desc, (void *)ptr);
+    ptr = (s32)F5_PTR_ADDR(em_mgr_alloc_mesh_vtx_buf((EmMeshVtxAllocTarget *)work->mesh_desc, F5_PTR(void, ptr)));
     t64rq_validate_mesh_tex_ids(work->mesh_desc, s1);
     if ((enemy_id == EM_ID_ZOMBIE_1C) || (enemy_id == EM_ID_ZOMBIE_1F) || (enemy_id == EM_ID_ZOMBIE_ARMS) || (enemy_id == EM_ID_CROW) || (enemy_id == EM_ID_LICKER_RED) || (enemy_id == EM_ID_LICKER_GREY)) {
         g_em_eyeball_tex_slot = -2;
@@ -513,7 +513,11 @@ done_slot:
 
 reuse:
     obj->routine_word = 0;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
     ((void (*)(EmSpawnWork *, F5_PTR_CELL(EmSpawnWork) *))skelanim_reset_bone_poses)(obj, p);
+#else
+    skelanim_reset_bone_poses(obj);
+#endif
     obj->active_flags |= 1;
     g->em_active_cnt++;
     return obj;
@@ -719,7 +723,7 @@ s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
             zlib_stream_close(&buf, 2);
             return ret;
         }
-        romdma_read_sync_swapped_args(src_seg->rom_src, (void *)src_seg->dst_start, comp_size);
+        romdma_read_sync_swapped_args(src_seg->rom_src, F5_PTR(void, src_seg->dst_start), comp_size);
     }
     return 0;
 }

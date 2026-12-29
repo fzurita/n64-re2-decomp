@@ -70,7 +70,7 @@ extern SipakDirReq g_saveui_sipak_req;
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, s32, s32);
 extern void sipak_send_request_msg(void *);
-extern void bzero(void *, s32);
+extern void bzero(void *, unsigned long);
 extern s32 sram_read_or_format(void *);
 extern u32 sram_calc_checksum(void *, s32);
 

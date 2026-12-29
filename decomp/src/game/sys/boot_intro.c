@@ -265,7 +265,7 @@ void boot_intro_logo_sequence(void) {
                 state = 0;
             }
         }
-        { u32 da = (u32)spr ^ 1U, db = da ^ (u32)state; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
+        { u32 da = F5_PTR_ADDR(spr) ^ 1U, db = da ^ (u32)state; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
         t += BOOT_LOGO_FRAME_DT_F;
         task_sleep(1);
     }

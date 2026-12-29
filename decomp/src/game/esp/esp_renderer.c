@@ -299,7 +299,7 @@ loop:
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
                         if (((EspBuildGameState *)g_game_state)->event_flags & ESP_EVENT_FLAG_MIRROR) {
-                            if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + (u32)dst < (u32)end_buf) {
+                            if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + F5_PTR_ADDR(dst) < F5_PTR_ADDR(end_buf)) {
                                 esprnd_emit_oriented_quads((EspOrientedWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
                                 pos2.x = p->world_x;
                                 pos2.y = p->world_y;
@@ -465,7 +465,7 @@ loop:
         m_hi = ESP_FIXED_HI16_MASK_U;
         t_scale &= m_hi;
         sub &= m_hi;
-        *(s32 *)((u32)&sp.b | (((u32)poly << 1) & 1U)) = sub;
+        *F5_PTR(s32, F5_PTR_ADDR(&sp.b) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = sub;
         ya = y0 + dy_g;
         tmp2 = ya + h_scaled;
         tmp2 >>= 16;
@@ -473,7 +473,7 @@ loop:
         ya >>= 16;
         {
             u32 c4 = sub | ya;
-            do { *(s32 *)((u32)&sp.a | (((u32)poly << 1) & 1U)) = ya; } while (0);
+            do { *F5_PTR(s32, F5_PTR_ADDR(&sp.a) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
             poly->xy1 = (u32)t_scale | ya;
             sub |= tmp2;
             poly->xy3 = (u32)t_scale | tmp2;
@@ -507,8 +507,8 @@ loop:
         }
     }
 
-    if (((u32)poly << 1) & 1U) {
-        s32 dm = (s32)tile_size * (s32)poly;
+    if ((F5_PTR_ADDR(poly) << 1) & 1U) {
+        s32 dm = (s32)tile_size * (s32)F5_PTR_ADDR(poly);
         if (poly->uv1) {
             poly->xy1 = x0 + (u32)dm;
         }
@@ -570,7 +570,7 @@ loop:
     d = c + (tile_size << 16);
 
     gte_rot_trans_pers(&v[0]);
-    if (((u32)p << 1) & 1U) { pp->uv2 = d; }
+    if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
     gte_read_sxy_packed(&pp->xy0);
     {
         s32 z = gte_read_screen_z();

@@ -264,7 +264,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->vel_x = 0;
     }
 
-    if (((u32)work << 1) & 1U) {
+    if ((F5_PTR_ADDR(work) << 1) & 1U) {
         u32 d0 = ((u32 *)work)[10];
         u32 d1 = ((u32 *)work)[11];
         u32 d2 = ((u32 *)work)[12];
@@ -287,7 +287,7 @@ void licker_update_leap_slash_blood(LickerBloodWork *work) {
     blood_vecs = k_licker_leap_blood_vec;
     if (!(work->blood_step & 1)) {
         s32 ang;
-        if ((((u32)work << 1) & 1U)) { work->blood_step = 0; }
+        if ((F5_PTR_ADDR(work) << 1) & 1U) { work->blood_step = 0; }
         ang = (s16)(g_game_state.damage_dir * ANGLE_180);
         camutil_rotate_vec_y(ang, &blood_vecs.v[work->blood_step >> 1], &blood_vecs.v[work->blood_step >> 1]);
         licker_spawn_esp_part(&g_player_actor, 0, 2, LICKER_BLOOD_ESP_PARAM, 0, 0, &blood_vecs.v[work->blood_step >> 1]);

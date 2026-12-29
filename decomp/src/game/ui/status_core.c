@@ -893,7 +893,11 @@ void statcore_exit_cleanup(void) {
         wpn_unload_parts(&g_player_actor);
         wpn_load_model_and_anim(&g_player_actor);
         if (((StatExitGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_MIRROR_ROOM) {
+#if defined(__mips__) || defined(_MIPS_SZPTR)
             ((void (*)(void *))mirror_pre_pass_noop)(&g_player_actor);
+#else
+            mirror_pre_pass_noop();
+#endif
         }
         bgm_ctrl_load_weapon_se_bank(((StatExitGameState *)g_game_state)->equip_wpn_word.b.lo);
     }

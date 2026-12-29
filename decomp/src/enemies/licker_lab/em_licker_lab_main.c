@@ -751,10 +751,10 @@ void licker_lab_state_leap_slash(LickerLeapSlashWork *work, s32 anim_a, s32 anim
                     GameStateSec18000 *gs;
                     u32 v;
                     s32 *p1134;
-                    if (((u32)work << 1) & 1U) { s32 u0 = *((s32 *)g_player_actor + 2); s32 u1 = *((s32 *)g_player_actor + 3); s32 u2 = *((s32 *)g_player_actor + 4); s32 u3 = *((s32 *)g_player_actor + 5); t = (TargetWork *)(off1 + mask1 + (u0 + u1 + u2 + u3) + (u0 ^ u3)); }
+                    if ((F5_PTR_ADDR(work) << 1) & 1U) { s32 u0 = *((s32 *)g_player_actor + 2); s32 u1 = *((s32 *)g_player_actor + 3); s32 u2 = *((s32 *)g_player_actor + 4); s32 u3 = *((s32 *)g_player_actor + 5); t = F5_PTR(TargetWork, off1 + mask1 + (u0 + u1 + u2 + u3) + (u0 ^ u3)); }
                     t->hp = -1;
                     p1134 = &g_player_state_word;
-                    base_g = (u8 *)((u32)g_game_state | (((u32)work << 2) & 1U));
+                    base_g = F5_PTR(u8, F5_PTR_ADDR(g_game_state) | ((F5_PTR_ADDR(work) << 2) & 1U));
                     gs = (GameStateSec18000 *)(base_g + off1);
                     v = gs->difficulty_flags;
                     *p1134 = RE2_RTN_DEAD_0;
@@ -803,7 +803,7 @@ void licker_lab_update_leap_slash_blood(LickerLeapBloodWork *work) {
     Sv4 buf = k_licker_lab_leap_blood_vec;
 
     if (!(work->blood_step & 1)) {
-        if (((u32)work << 1) & 1U) {
+        if ((F5_PTR_ADDR(work) << 1) & 1U) {
             work->blood_step = 0;
         }
         camutil_rotate_vec_y((((GameStateBloodAngleView *)g_game_state)->death_facing_hemi << 27) >> 16, &buf.v[work->blood_step >> 1], &buf.v[work->blood_step >> 1]);

@@ -183,7 +183,7 @@ void bg_mask_draw_alpha_overlays(void) {
                 }
                 p = F5_PTR_GET(g_bgmask_overlay_ptrs[i], BgMaskOverlayItem);
                 if (p != NULL) {
-                    aligned = ((u32)p + BGMASK_HDR_ALIGN_PAD) & ~7;
+                    aligned = (F5_PTR_ADDR(p) + BGMASK_HDR_ALIGN_PAD) & ~7;
                     if (bitflag_test(flags, p->id_flags & S16_MAX_VAL) != 0) {
                         r->tex_addr = aligned;
                         w = p->width;
@@ -323,7 +323,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
             active = bitflag_test(flag_tbl, (*(u16 *)ptr) & S16_MAX_VAL);
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
-                ptr = (u8 *)(((u32)ptr + 7) & ~7);
+                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
                 ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
                 u16 z;
@@ -391,7 +391,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                     y++;
                 }
             }
-            if ((u32)ptr & 1) {
+            if (F5_PTR_ADDR(ptr) & 1) {
                 ptr++;
             }
         }
@@ -407,7 +407,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
                 g_bgmask_render_state.pal_addr = 1;
-                ptr = (u8 *)(((u32)ptr + 7) & ~7);
+                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
                 ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
                 F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
@@ -436,14 +436,14 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                     y++;
                 }
             }
-            if ((u32)ptr & 1) {
+            if (F5_PTR_ADDR(ptr) & 1) {
                 ptr++;
             }
         }
 
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
         if (g_bgmask_render_state.pal_addr != 0) {
-            g_bgmask_render_state.pal_addr = (u32)ptr;
+            g_bgmask_render_state.pal_addr = F5_PTR_ADDR(ptr);
         }
     }
 }
@@ -462,7 +462,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
 
     has_pal = 0;
     src = buf;
-    dst = (u8 *)(((u32)(src + src_size + 7)) & ~7);
+    dst = F5_PTR(u8, (F5_PTR_ADDR(src + src_size + 7)) & ~7);
     dst_start = dst;
 
     *(u16 *)dst = *(u16 *)src;
@@ -512,7 +512,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
                 zv = BGMASK_DEPTH_NEAR_MIN;
             }
             zv = -zv;
-            dst = (u8 *)(((u32)(dst + 7)) & ~7);
+            dst = F5_PTR(u8, (F5_PTR_ADDR(dst + 7)) & ~7);
             out_hdr->depth = (s32)(((((f32)zv * g_gfx_cam_z_proj_a) + g_gfx_cam_z_proj_b) / (f32)(-zv)) * BGMASK_PROJ_Z_SCALE_F + BGMASK_PROJ_Z_SCALE_F);
             while (y < y_end) {
                 while (x != x_end) {
@@ -534,7 +534,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
                 x = x0;
             }
         }
-        if ((u32)src & 1) {
+        if (F5_PTR_ADDR(src) & 1) {
             src++;
             dst++;
         }
@@ -542,7 +542,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
 
     if (has_pal != 0) {
         has_pal = BGMASK_PALETTE_ENTRIES;
-        dst = (u8 *)(((u32)(dst + 7)) & ~7);
+        dst = F5_PTR(u8, (F5_PTR_ADDR(dst + 7)) & ~7);
         do {
             *(u16 *)dst = *(u16 *)src;
             src += 2;

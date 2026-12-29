@@ -1013,7 +1013,7 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
             sub->bolt_slot_idx = k;
             return 1;
         }
-        if (((u32)p << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, F5_PTR(void, INVALID_IDX_U8)); }
+        if ((F5_PTR_ADDR(p) << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, F5_PTR(void, INVALID_IDX_U8)); }
         p++;
         k++;
     } while (--cnt != 0);
@@ -1029,10 +1029,10 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
         u8 *mtx;
         u16 *dm;
         p = &F5_PTR_GET(actor->parts_ptr, WpnBowgunSpawnPartsBuf)->arr[sub->bolt_slot_idx];
-        if (((u32)p << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_200 = 0; }
+        if ((F5_PTR_ADDR(p) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_200 = 0; }
         one = 1;
         p->bolt_state = 0;
-        if (((u32)actor << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_204 = 0; }
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_204 = 0; }
         p->be_flag = one;
         p->bolt_active = one;
         p->bolt_yaw = actor->rot_y;
@@ -1043,7 +1043,7 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
         p->be_flag = one;
         t2 = &tmp->weapon_part;
         mtx = tmp->weapon_part.muzzle_mtx;
-        if (((u32)t2 << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, mtx); }
+        if ((F5_PTR_ADDR(t2) << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, mtx); }
         F5_PTR_SET(p->parent_mtx, void, mtx);
         F5_PTR_SET(p->owner_part_ptr, void, t2);
         if (((u32)bolt_slot << 1) & 1U) {

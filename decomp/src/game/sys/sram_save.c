@@ -57,7 +57,7 @@ extern s32 g_sram_dma_mesg_buf;
 extern s32 g_sram_pi_handle;
 extern F5_PTR_CELL(SramPiHandle) g_os_pi_handle_list;
 
-extern void bzero(void *, s32);
+extern void bzero(void *, unsigned long);
 extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
 extern void osInvalDCache(void *, s32);
 extern s32 osRecvMesg(void *, void *, s32);

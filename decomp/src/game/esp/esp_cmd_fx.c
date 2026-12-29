@@ -1490,7 +1490,7 @@ void esp_cmd_room_flag_steam_jet(void) {
             F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->scale_x = (F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->scale_x * 80) / 100;
             id = esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->base_scale, F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->dir_y, F5_PTR(void, F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->parent_mtx), &F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->local_x);
             if (id < INVALID_IDX_U8) {
-                e = (EspSteamJetSlot *)((u32)(id * sizeof(EspSteamJetSlot)) + (u32)g_esp_slot_pool);
+                e = F5_PTR(EspSteamJetSlot, (u32)(id * sizeof(EspSteamJetSlot)) + F5_PTR_ADDR(g_esp_slot_pool));
                 e->be_flg = ESP_BE_FLG_STEAM_JET;
                 e->scale_x = F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->scale_x;
             }
@@ -1500,7 +1500,7 @@ void esp_cmd_room_flag_steam_jet(void) {
         if ((u16)(F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->phase_step % 5) == 0) {
             u32 id2 = esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->esp_id << 24) | ESP_STEAM_SUB_ID_SHIFTED | F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->base_scale, F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->dir_y, F5_PTR(void, F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->parent_mtx), &F5_PTR_GET(g_esp_cur_slot, EspSteamJetSlot)->local_x);
             if (id2 < INVALID_IDX_U8) {
-                e = (EspSteamJetSlot *)((u32)(id2 * sizeof(EspSteamJetSlot)) + (u32)g_esp_slot_pool);
+                e = F5_PTR(EspSteamJetSlot, (u32)(id2 * sizeof(EspSteamJetSlot)) + F5_PTR_ADDR(g_esp_slot_pool));
                 e->be_flg = ESP_BE_FLG_STEAM_JET;
             }
         }

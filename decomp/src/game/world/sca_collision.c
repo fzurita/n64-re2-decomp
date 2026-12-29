@@ -612,7 +612,7 @@ s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32
     area_mask = sca_calc_quadrant_mask(px, pz, p->x, p->z);
     px += radius;
     pz += radius;
-    if (((u32)pos << 1) & 1U) { g_sca_actor_hit_bits[0] = 1; }
+    if ((F5_PTR_ADDR(pos) << 1) & 1U) { g_sca_actor_hit_bits[0] = 1; }
     g_sca_actor_hit_bits[0] = 0;
 
     goto loop_next;
@@ -692,9 +692,9 @@ loop_body:
                         or_ret:
                             {
                                 u32 v = (u16)g_sca_actor_hit_bits[0];
-                                if (((u32)actor << 1) & 1U) { actor->pos_x = 0; }
+                                if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->pos_x = 0; }
                                 v |= ret;
-                                if (((u32)pos << 1) & 1U) { actor->pos_z = 0; }
+                                if ((F5_PTR_ADDR(pos) << 1) & 1U) { actor->pos_z = 0; }
                                 g_sca_actor_hit_bits[0] = v;
                             }
                             break;
@@ -791,9 +791,9 @@ loop_cond:
     if (++p != end) {
         goto loop_body;
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         mask = (u32)actor->y;
-        actor->x = (s32)((u32)end + (u32)(end + 1) + (u32)(end + 2) + fbit + (fbit ^ 1) + mask);
+        actor->x = (s32)(F5_PTR_ADDR(end) + F5_PTR_ADDR(end + 1) + F5_PTR_ADDR(end + 2) + fbit + (fbit ^ 1) + mask);
     }
     return g_sca_object_hit_bits[0];
 }
@@ -824,7 +824,7 @@ s32 sca_resolve_box_overlap(ScaBoxPushActor *actor, s32 radius, ScaPushBox *box)
     if (-neg_push_z < push_z) {
         push_z = neg_push_z;
     }
-    sca_apply_pushout_clamp((ScaClampActor *)actor, (s32)&actor->prev_x, push_x, push_z);
+    sca_apply_pushout_clamp((ScaClampActor *)actor, (s32)F5_PTR_ADDR(&actor->prev_x), push_x, push_z);
 }
 
 s32 sca_pushout_box(ScaBoxPushActor *actor, s32 radius, ScaPushBox *box) {
@@ -1002,7 +1002,7 @@ s32 sca_pushout_diag_se(ScaDiagSeActor *actor, s32 radius, ScaDiagBox *box) {
         s32 sdx;
         if (((((sdz = sz1 - sz0) * (s16)((s16)actor->prev_x / 18)) - ((sdx = sx1 - sx0) * (s16)((s16)actor->prev_z / 18))) - (sx0 * sz1)) + (sx1 * sz0) < 0) {
             if (((u32)(px - (x0 - radius)) < (u32)(box->w + radius)) && ((u32)(pz - z0) < (u32)(box->d + radius))) {
-                if (((u32)actor << 1) & 1U) { s32 t = (s32)actor; t = (t ^ 1) + 3; if (t == 0) return t; }
+                if ((F5_PTR_ADDR(actor) << 1) & 1U) { s32 t = (s32)F5_PTR_ADDR(actor); t = (t ^ 1) + 3; if (t == 0) return t; }
                 return sca_pushout_box((ScaBoxPushActor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
@@ -1639,7 +1639,7 @@ s32 sca_pushout_curve_ramp(ScaCurveActor *actor, s32 radius, ScaCurveBox *curve)
     s32 dist;
     s32 adiff;
 
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         actor->pos_y = radius;
     }
     r = curve->h >> 1;
@@ -1765,7 +1765,7 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
                         goto set_min;
 check_bot:
                         if ((obj->col_y + obj->col_radius) >= pos->y) {
-                            if (((u32)obj << 1) & 1U) { obj->col_y = 0; }
+                            if ((F5_PTR_ADDR(obj) << 1) & 1U) { obj->col_y = 0; }
                             cy = obj->col_y - obj->col_radius;
                             do { g_sca_query_hit_flags |= 1;
                             if (cy < g_sca_query_ceil_y) {
@@ -1802,7 +1802,7 @@ set_min:
                 ceil_y = -(((sca->floor >> 6) & BIT_MASK_5) * SCA_FLOOR_STEP_Y);
                 switch (sca->attr & BIT_MASK_4) {
                     case SCA_COL_SHAPE_BOX:
-                        if (((u32)pos << 1) & 1U) { g_sca_query_floor_y = m; }
+                        if ((F5_PTR_ADDR(pos) << 1) & 1U) { g_sca_query_floor_y = m; }
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_SW:
                         if (!sca_test_diag_sw((ScaCheckPos3 *)pos, radius, (ScaPushBox *)sca)) goto next_sca;
@@ -2166,8 +2166,8 @@ loop:
         if ((u32)(start_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(start_pos->vz - p->z) < p->d) {
             goto yz_hit;
         }
-        if (((u32)end << 1) & 1U) { e = 0; goto yz_a1; }
-        if (((u32)end << 2) & 1U) { e = 1; goto yz_a1; }
+        if ((F5_PTR_ADDR(end) << 1) & 1U) { e = 0; goto yz_a1; }
+        if ((F5_PTR_ADDR(end) << 2) & 1U) { e = 1; goto yz_a1; }
     yz_a1:
         if ((u32)(end_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(end_pos->vz - p->z) < p->d) {
         yz_hit:
@@ -2198,8 +2198,8 @@ loop:
         if ((u32)(start_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(start_pos->vx - p->x) < p->w) {
             goto xy_hit;
         }
-        if (((u32)end << 3) & 1U) { e = 0; goto xy_a1; }
-        if (((u32)end << 4) & 1U) { e = 1; goto xy_a1; }
+        if ((F5_PTR_ADDR(end) << 3) & 1U) { e = 0; goto xy_a1; }
+        if ((F5_PTR_ADDR(end) << 4) & 1U) { e = 1; goto xy_a1; }
     xy_a1:
         if ((u32)(end_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(end_pos->vx - p->x) < p->w) {
         xy_hit:

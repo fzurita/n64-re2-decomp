@@ -305,16 +305,16 @@ void saveui_fade_out(s32 is_load);
 
 void saveui_main(void) {
     g_pad_menu_mode_stack = (g_pad_menu_mode_stack * 2) | 1;
-    *(s32 *)((s32)&g_saveui_saved_video_mode) = gfx_get_video_mode_idx();
-    *(s32 *)((s32)&g_saveui_saved_bg_image_main) = g_main_active_bg_id;
+    g_saveui_saved_video_mode = gfx_get_video_mode_idx();
+    g_saveui_saved_bg_image_main = g_main_active_bg_id;
     task_suspend(0);
     saveui_run_menu();
     task_resume(0);
     g_main_cached_bg1_id = -1;
     g_main_cached_bg0_id = -1;
     g_pad_menu_mode_stack = (s32) ((u32) g_pad_menu_mode_stack >> 1);
-    main_queue_video_mode(*(s32 *)((s32)&g_saveui_saved_video_mode));
-    main_queue_bg_image(*(s32 *)((s32)&g_saveui_saved_bg_image_main));
+    main_queue_video_mode(g_saveui_saved_video_mode);
+    main_queue_bg_image(g_saveui_saved_bg_image_main);
     main_request_bg_zbuf_clear();
     task_exit();
 }

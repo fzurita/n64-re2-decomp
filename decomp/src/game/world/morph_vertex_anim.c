@@ -330,32 +330,32 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
     }
     sub120 = F5_PTR_GET(target->blend_hdr, MorphEvalBlendHdr);
     p258 = F5_PTR_GET(actor->morph_data, MorphEvalDataHdr);
-    t = (u32)sub120->base_offset + (u32)p258;
-    base = (u16 *)(t | ((t << 1) & 1U));
-    morph_anim_apply_base_verts((MorphTargetObj *)target, (void *)t);
+    t = (u32)sub120->base_offset + F5_PTR_ADDR(p258);
+    base = F5_PTR(u16, t | ((t << 1) & 1U));
+    morph_anim_apply_base_verts((MorphTargetObj *)target, F5_PTR(void, t));
 
     p1a4 = F5_PTR_GET(actor->bone_table, MorphBoneTableHdr);
     idx = target->part_idx;
     tbl = (u8 *)p1a4 + (p1a4->tbl_offset & MORPH_BONE_TBL_ALIGN_MASK);
-    entry = *(u32 *)((u32)tbl + (idx << 2));
+    entry = *F5_PTR(u32, F5_PTR_ADDR(tbl) + (idx << 2));
     rem = ((u16 *)sub120)[5];
     stride = sub120->frame_stride >> 1;
     lp1 = tbl + (entry >> 16);
-    list_ptr = (u8 *)((u32)lp1 | (((u32)lp1 << 1) & 1U));
-    frames = (u8 *)((u32)p258->frames_offset + (u32)p258);
+    list_ptr = F5_PTR(u8, F5_PTR_ADDR(lp1) | ((F5_PTR_ADDR(lp1) << 1) & 1U));
+    frames = F5_PTR(u8, (u32)p258->frames_offset + F5_PTR_ADDR(p258));
     limit = p1a4->bone_count;
     bones = (Bone178 *)F5_PTR_GET(actor->bones, u8);
 
-    if (((u32)idx << 1) & 1U) { t = ((u32 *)idx)[26]; ((u32 *)idx)[27] = t; ((u32 *)idx)[0] = idx; ((u32 *)idx)[1] = idx; ((u32 *)idx)[2] = idx; ((u32 *)idx)[3] = idx; ((u32 *)idx)[4] = idx; ((u32 *)idx)[5] = idx; ((u32 *)idx)[6] = idx; ((u32 *)idx)[7] = idx; ((u32 *)idx)[8] = limit; ((u32 *)idx)[9] = limit; ((u32 *)idx)[10] = limit; ((u32 *)idx)[11] = limit; ((u32 *)idx)[12] = limit; ((u32 *)idx)[13] = limit; ((u32 *)idx)[14] = limit; ((u32 *)idx)[15] = limit; }
+    if (((u32)idx << 1) & 1U) { t = F5_PTR(u32, idx)[26]; F5_PTR(u32, idx)[27] = t; F5_PTR(u32, idx)[0] = idx; F5_PTR(u32, idx)[1] = idx; F5_PTR(u32, idx)[2] = idx; F5_PTR(u32, idx)[3] = idx; F5_PTR(u32, idx)[4] = idx; F5_PTR(u32, idx)[5] = idx; F5_PTR(u32, idx)[6] = idx; F5_PTR(u32, idx)[7] = idx; F5_PTR(u32, idx)[8] = limit; F5_PTR(u32, idx)[9] = limit; F5_PTR(u32, idx)[10] = limit; F5_PTR(u32, idx)[11] = limit; F5_PTR(u32, idx)[12] = limit; F5_PTR(u32, idx)[13] = limit; F5_PTR(u32, idx)[14] = limit; F5_PTR(u32, idx)[15] = limit; }
     if (idx < limit) {
         s32 n;
         n = entry & HALFWORD_MASK;
         count = n | ((n << 1) & 1);
         while (--n != -1) {
             Vec3s *v;
-            b = *(u8 *)((u32)lp1 ^ 3);
+            b = *F5_PTR(u8, F5_PTR_ADDR(lp1) ^ 3);
             bn = &bones[b];
-            v = (Vec3s *)((u32)(b * 6) + (u32)frames);
+            v = F5_PTR(Vec3s, (u32)(b * 6) + F5_PTR_ADDR(frames));
             bn->x = v->x;
             bn->y = v->y;
             bn->z = v->z;
@@ -367,7 +367,7 @@ void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *targ
     off = i * stride;
 outer_loop:
     {
-        MorphEvalBlendHdr *ep = (MorphEvalBlendHdr *)((u32)(i * 4) + (u32)sub120);
+        MorphEvalBlendHdr *ep = F5_PTR(MorphEvalBlendHdr, (u32)(i * 4) + F5_PTR_ADDR(sub120));
         BlendEntry *be;
         s32 w;
         s32 inv_w;
@@ -389,7 +389,7 @@ outer_loop:
                         s16 *vp;
                         s16 t0, t1, t2;
                         s32 x, y, z;
-                        b = *(u8 *)((u32)lp ^ 3);
+                        b = *F5_PTR(u8, F5_PTR_ADDR(lp) ^ 3);
                         bn = &bones[b];
                         vp = (s16 *)(fbase + b * 6);
                         t0 = *vp++;
@@ -405,7 +405,7 @@ outer_loop:
                     } while (0);
                     goto loop2;
                 }
-                if (((u32)w << 1) & 1U) { ((u32 *)w)[0] = (u32)lp; ((u32 *)w)[1] = (u32)lp; }
+                if (((u32)w << 1) & 1U) { F5_PTR(u32, w)[0] = F5_PTR_ADDR(lp); F5_PTR(u32, w)[1] = F5_PTR_ADDR(lp); }
             }
         }
         do { do { do { off += stride; } while (0); } while (0); } while (0);
@@ -415,14 +415,14 @@ outer_loop:
             goto outer_loop;
         }
     }
-    if (((u32)off << 1) & 1U) { *(u32 *)off = (u32)frames; }
+    if (((u32)off << 1) & 1U) { *F5_PTR(u32, off) = F5_PTR_ADDR(frames); }
 }
 
 void morph_anim_eval_bones_only(MorphBoneActor *actor, MorphBoneTarget *target) {
     MorphBoneDataHdr *s258 = F5_PTR_GET(actor->morph_data, MorphBoneDataHdr);
     Part178 *parts = F5_PTR_GET(actor->parts, Part178);
     u32 num = F5_PTR_GET(actor->bone_hdr, MorphBoneCountHdr)->bone_count;
-    u8 *anim = (u8 *)((u32)s258->frames_offset + (u32)s258);
+    u8 *anim = F5_PTR(u8, (u32)s258->frames_offset + F5_PTR_ADDR(s258));
     BlendHdr *hdr = F5_PTR_GET(target->blend_hdr, BlendHdr);
     s32 i;
     s32 cnt;
@@ -507,7 +507,7 @@ void morph_anim_eval_verts_only(MorphVertActor *actor, void *target_ptr, void *u
     u32 step, off;
     s32 k;
     base = (s32)((u32)t | (((u32)t << 1) & 1U));
-    morph_anim_apply_base_verts((MorphTargetObj *)target_ptr, (s16 *)t);
+    morph_anim_apply_base_verts((MorphTargetObj *)target_ptr, F5_PTR(s16, t));
     k = FX_ONE;
     cnt = blend_track->track.hdr.blend_count;
     step = blend_track->frame_stride >> i;
@@ -517,12 +517,12 @@ loop:
         s16 v = i[blend_track->track.entries].w;
         s32 d = k - v;
         if (v != 0) {
-            morph_anim_blend_target_verts((MorphBlendTarget *)target_ptr, (s16 *)(base + off * 2), d, v);
+            morph_anim_blend_target_verts((MorphBlendTarget *)target_ptr, F5_PTR(s16, base + off * 2), d, v);
         }
     }
     off += step;
     cnt--;
     i++;
     if (cnt != 0) goto loop;
-    if ((off << 1) & 1U) { s32 q = ((s32 *)off)[10]; a = ((s32 *)off)[11]; ((s32 *)off)[12] = q; ((s32 *)off)[13] = a; t = ((s32 *)off)[16]; ((s32 *)off)[17] = t; ((s32 *)off)[0] = i; ((s32 *)off)[1] = i; ((s32 *)off)[2] = i; ((s32 *)off)[3] = i; ((s32 *)off)[4] = (s32)target_ptr; ((s32 *)off)[5] = (s32)target_ptr; ((s32 *)off)[6] = (s32)step; }
+    if ((off << 1) & 1U) { s32 q = F5_PTR(s32, off)[10]; a = F5_PTR(s32, off)[11]; F5_PTR(s32, off)[12] = q; F5_PTR(s32, off)[13] = a; t = F5_PTR(s32, off)[16]; F5_PTR(s32, off)[17] = t; F5_PTR(s32, off)[0] = i; F5_PTR(s32, off)[1] = i; F5_PTR(s32, off)[2] = i; F5_PTR(s32, off)[3] = i; F5_PTR(s32, off)[4] = (s32)F5_PTR_ADDR(target_ptr); F5_PTR(s32, off)[5] = (s32)F5_PTR_ADDR(target_ptr); F5_PTR(s32, off)[6] = (s32)step; }
 }

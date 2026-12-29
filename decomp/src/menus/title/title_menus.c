@@ -1483,7 +1483,7 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     if (is_closing != 0) {
                         { u32 vt = val | ((val << 1) & 1U); if ((vt << 1) & 1U) { sp->s.pos_y = 0; } sp->s.pos_y = vt - ((u32)(slide_dist * t * t * t * t) >> 12); }
                     } else {
-                        if (((u32)sp << 1) & 1U) { sp->s.pos_y = 0; }
+                        if ((F5_PTR_ADDR(sp) << 1) & 1U) { sp->s.pos_y = 0; }
                         sp->s.pos_y -= slide_dist - ((u32)(slide_dist * t * t * t * t) >> 12);
                     }
                 } else {
@@ -1498,14 +1498,14 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     if (j == 0) {
                         ((Ovl03Dat *)g_title_work)->spr[i * 2 + 2].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0; }
+                        { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0; }
                     }
                 } else {
                     u8 col;
                     if (j == 0) {
                         ((Ovl03Dat *)g_title_work)->spr[i * 2 + 2].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0; }
+                        { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = 0; }
                     }
                     col = ((Ovl03Dat *)g_title_work)->pulse_val + TITLE_RGB_FULL;
                     sp->s.b = col;
@@ -1513,7 +1513,7 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     sp->s.r = col;
                 }
             } else {
-                { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | (((u32)sp << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = TITLE_CLUT_DIM; }
+                { u32 k = j + 2; ((Ovl03Dat *)g_title_work)->spr[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k].half[((TitleMainDrawGameHiView *)g_game_state_hi)->buf_idx].clut = TITLE_CLUT_DIM; }
             }
             ((TitleMainDrawGameHiView *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((TitleMainDrawGameHiView *)g_game_state_hi)->ot_cur), sp, 0, 0));
         }
@@ -1741,7 +1741,7 @@ void title_draw_randomizer_menu(s32 cursor_idx) {
         }
         i++;
         if (i < 3) goto loop3;
-        if (((u32)df << 1) & 1U) {
+        if ((F5_PTR_ADDR(df) << 1) & 1U) {
             s32 t = (s32)i;
             t = (t ^ 1) + (s32)k_title_rand_menu_spr_offsets[0];
             t = (t ^ 2) + (s32)k_title_rand_menu_spr_offsets[1];
@@ -1810,8 +1810,8 @@ void title_draw_violence_menu(s32 cursor_idx) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 1; j++) {
             void *ot = F5_PTR_GET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void);
-            u32 da = (u32)&g_game_state_save_hi ^ (u32)((Ovl03Menu *)g_title_work);
-            u32 db = da ^ (u32)((TitleViolenceGameHiView *)g_game_state_hi);
+            u32 da = F5_PTR_ADDR(&g_game_state_save_hi) ^ F5_PTR_ADDR((Ovl03Menu *)g_title_work);
+            u32 db = da ^ F5_PTR_ADDR((TitleViolenceGameHiView *)g_game_state_hi);
             da ^= db;
             F5_PTR_SET(((TitleViolenceGameHiView *)g_game_state_hi)->ot_cur, void, prim_draw_sprt(ot, &((Sprt28 *)g_title_menu_sprites)[k_title_violence_spr_offsets[i] + j], 0, 0));
         }
@@ -1951,7 +1951,7 @@ void title_draw_option_toggle_menu(s32 cursor_idx) {
         if (i < 3) {
             goto loop3;
         }
-        if (((u32)ot << 1) & 1U) {
+        if ((F5_PTR_ADDR(ot) << 1) & 1U) {
             s32 t = (s32)((TitleOptToggleWorkView *)g_title_work)->fade_in_rgb;
             t = (t ^ 1) + (s32)((TitleOptToggleWorkView *)g_title_work)->pulse_val;
             t = (t ^ 2) + (s32)((TitleOptToggleWorkView *)g_title_work)->pulse_val;
@@ -2024,7 +2024,7 @@ void title_draw_extra_banner(s32 label_rgb, s32 bg_rgb, s32 opaque_flag) {
     s0 = &((TitleBannerWorkView *)g_title_work)->items[0].r;
     off = TITLE_BANNER_WORK_OFS;
     do {
-        TitleBannerSlot *slot = (TitleBannerSlot *)((u32)off + (u32)base);
+        TitleBannerSlot *slot = F5_PTR(TitleBannerSlot, (u32)off + F5_PTR_ADDR(base));
         F5_PTR_SET(slot->tex_info, s32, p1480);
         slot->depth = 0;
         slot->b = label_rgb;

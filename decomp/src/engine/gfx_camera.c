@@ -183,13 +183,13 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_MOVEMEM_VP_W0;
-        _g->w1 = (u32)&s->viewport;
+        _g->w1 = F5_PTR_ADDR(&s->viewport);
     }
     guPerspective(&s->persp_mtx, &s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_MTX_PROJ_LOAD_W0;
-        _g->w1 = (u32)&s->persp_mtx;
+        _g->w1 = F5_PTR_ADDR(&s->persp_mtx);
     }
     {
         Gfx *_g = gdl++;
@@ -199,7 +199,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_MTX_MV_LOAD_W0;
-        _g->w1 = (u32)&s->view_mtx;
+        _g->w1 = F5_PTR_ADDR(&s->view_mtx);
     }
     {
         Gfx *_g = gdl++;
@@ -209,7 +209,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_MTX_MV_MUL_W0;
-        _g->w1 = (u32)&s->model_mtx;
+        _g->w1 = F5_PTR_ADDR(&s->model_mtx);
     }
     {
         Gfx *_g = gdl++;

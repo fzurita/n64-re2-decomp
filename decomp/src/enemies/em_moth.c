@@ -1647,7 +1647,7 @@ void moth_grab_release_fall(MothGrabFallWork *work, s32 anim_bank, s32 anim_data
         work->routine.b.b3 = 1;
         work->invuln_flags &= MOTH_INVULN_CLEAR_MASK;
         work->fall_timer = work->rot_y;
-        work->spin_dir = (actor_rand_u8() & 1) ? ANGLE_11_25 : -ANGLE_11_25;
+        work->spin_dir = (s8)((actor_rand_u8() & 1) ? ANGLE_11_25 : -ANGLE_11_25);
         work->anim_state = MOTH_ANIM_AIR_HOVER;
     case MOTH_GRAB_FALL_DESCEND:
         if (work->vel_y < MOTH_FALL_TERM_VEL_Y) {
@@ -3138,7 +3138,7 @@ void moth_spawn_part_fx(void *work_ptr, s32 part_idx, u8 fx_idx) {
 
     MothWork *p;
     s0 = &((MothPartFxEntry *)k_moth_esp_def_tbl)[fx_idx];
-    p = (MothWork *)((u32)work_ptr | (((u32)work_ptr << 1) & 1U));
+    p = F5_PTR(MothWork, F5_PTR_ADDR(work_ptr) | ((F5_PTR_ADDR(work_ptr) << 1) & 1U));
     if (p->extra.target_partner.u != 0) {
         v0 = (MothWork *)F5_PTR_GET(((MothPartnerGameState *)g_game_state)->partner_actor, void);
     } else {

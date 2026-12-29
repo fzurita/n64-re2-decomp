@@ -2846,8 +2846,8 @@ void birkin_g5_jaw_bite_lunge(BirkinG5Actor *actor, BirkinG5Part *jaw_part) {
              (actor->bite_blood_timer.s == 0 && ((BirkinG5GameStateJaw *)g_game_state)->s18000.pl_hp >= 0 &&
               ((BirkinG5GameStateJaw *)g_game_state)->s18000.pl_move_no == 5 && ((BirkinG5GameStateJaw *)g_game_state)->s18000.pl_move_cnt < 2))) {
             pl_apply_damage(G5_BITE_DAMAGE, 1);
-            if ((((u32)jaw_part) << 1) & 1U) {
-                pad_rumble_add_small(0, (s32)jaw_part);
+            if ((F5_PTR_ADDR(jaw_part) << 1) & 1U) {
+                pad_rumble_add_small(0, (s32)F5_PTR_ADDR(jaw_part));
             }
             g_player_state_word = G5_PL_RTN_DAMAGE_KB;
             F5_PTR_SET(((BirkinG5GameStateJaw *)g_game_state)->s18000.pl_target_ptr, void, actor);

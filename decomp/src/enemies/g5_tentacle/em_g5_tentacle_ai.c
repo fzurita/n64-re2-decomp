@@ -784,7 +784,7 @@ void g5_tentacle_init(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
 }
 
 void g5_tentacle_ai_dispatch(G5InitWork *tentacle) {
-    ((G5TentacleAiModeFn) (&k_g5_tentacle_ai_mode_tbl)[tentacle->form_flags & BIT_MASK_6])();
+    F5_FPTR_LOAD(&(&k_g5_tentacle_ai_mode_tbl)[tentacle->form_flags & BIT_MASK_6], G5TentacleAiModeFn)();
 }
 
 void g5_tentacle_mode_a_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {

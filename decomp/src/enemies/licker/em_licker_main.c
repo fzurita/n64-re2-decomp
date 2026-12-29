@@ -419,7 +419,7 @@ void licker_update(LickerUpdateActor *actor) {
         actor->surf_rot.vx = (actor->surf_rot.vx + LICKER_SURF_SNAP_HALF) & ~BIT_MASK_7;
         actor->surf_rot.vy = (actor->surf_rot.vy + LICKER_SURF_SNAP_HALF) & ~BIT_MASK_7;
         actor->surf_rot.vz = (actor->surf_rot.vz + LICKER_SURF_SNAP_HALF) & ~BIT_MASK_7;
-        gte_rot_matrix_yxz(&actor->surf_rot, (void *)actor->local_mtx);
+        gte_rot_matrix_yxz(&actor->surf_rot, F5_PTR(void, actor->local_mtx));
     }
 
     licker_update_tongue_parts(actor);

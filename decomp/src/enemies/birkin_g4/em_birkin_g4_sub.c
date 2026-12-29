@@ -1331,14 +1331,14 @@ s32 birkin_g4_calc_wall_kick_yaw(BirkinG4YawActor *actor, s16 wall_axis) {
     u32 h = actor->rot_y;
     s32 b = a;
 
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         a = 1;
         b = 2;
         actor->rot_z = h;
         actor->rot_pad = h;
         h = 3;
     }
-    if (((u32)actor << 2) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 2) & 1U) {
         return h;
     }
     a = a - h;
@@ -1783,10 +1783,10 @@ void birkin_g4_update_head_aim(BirkinG4HeadAimActor *actor) {
         }
     }
     base = F5_PTR_GET(actor->parts, BirkinG4ModelPart);
-    i = (s32)&base[G4_PART_HEAD];
-    vec.x = ((BirkinG4ModelPart *)i)->rot_x;
-    vec.y = ((BirkinG4ModelPart *)i)->rot_y + ang;
-    vec.z = ((BirkinG4ModelPart *)i)->rot_z + sum;
+    i = (s32)F5_PTR_ADDR(&base[G4_PART_HEAD]);
+    vec.x = F5_PTR(BirkinG4ModelPart, i)->rot_x;
+    vec.y = F5_PTR(BirkinG4ModelPart, i)->rot_y + ang;
+    vec.z = F5_PTR(BirkinG4ModelPart, i)->rot_z + sum;
     gte_rot_matrix_yxz(&vec, base[G4_PART_HEAD].local_mtx);
 }
 

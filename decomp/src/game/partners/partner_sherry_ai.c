@@ -832,7 +832,7 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
                 do { do { v = a0; } while (0); } while (0);
                 if (((u32)a0 << 1) & 1U) { v = 0; }
                 actor->floor_no = a1 - (v << 1);
-                if (((u32)actor << 1) & 1U) { tmp = actor->flags; actor->anim_state = tmp; }
+                if ((F5_PTR_ADDR(actor) << 1) & 1U) { tmp = actor->flags; actor->anim_state = tmp; }
             }
         }
     case PARTNER_STAIR_ENTER_ANIM:
@@ -1099,7 +1099,7 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         actor->sub_state = 0;
         actor->phase = 0;
         actor->step = 0;
-        if (((u32)actor << 1) & 1U) { y = actor->flags; actor->flags = y; }
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) { y = actor->flags; actor->flags = y; }
         break;
     }
 }
@@ -1620,7 +1620,7 @@ void sherryai_decide_run_or_flee(SherryRunActor *actor) {
     } else {
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, PARTNER_TURN_SPEED_RUN);
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         u32 t = actor->state;
         fl = actor->ai_flags;
         res = fl & PARTNER_AI_FLAG_EVADING_CLEAR;

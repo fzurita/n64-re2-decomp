@@ -1162,7 +1162,11 @@ void statsub_handle_check_item(void) {
     case STAT_CHECK_LOAD_PHOTO:
         prim_load_rom_tex(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS, &g_stat_examine_photo_tex, k_stat_item_examine_tex_ids[item], 1);
         g_vram_tex_page_id = STAT_VRAM_TPAGE_EXAMINE;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
         ((void (*)(void *))camutil_vram_sync_noop)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS);
+#else
+        camutil_vram_sync_noop();
+#endif
         statdraw_init_preview_frame(0);
         statdraw_init_examine_photo(0);
         m->photo_x = STAT_EXAMINE_PHOTO_START_X;
@@ -1286,7 +1290,7 @@ static inline u8 has_ex_file(FileMenuWork *work) {
     u8 ret = 0;
     if (((StatFileGameState *)g_game_state)->ex_file_count != INVALID_IDX_U8) {
         if (work->file_idx < ((StatFileGameState *)g_game_state)->ex_file_count) {
-            if (((u32)work << 1) & 1U) ret = 2;
+            if ((F5_PTR_ADDR(work) << 1) & 1U) ret = 2;
             ret = 1;
         }
     }
@@ -1309,17 +1313,17 @@ void statsub_handle_file_browser(void) {
 
             n64_sched_set_audio_pause(0);
             t64rq_unregister_tex_range(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS, F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_FILE_TEX_END_OFS, 0);
-            { u8 *p = F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS; F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)p + 7) & ~7)); buf = F5_PTR_GET(g_stat_file_heap_cursor, u8); }
-            F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)F5_PTR_GET(g_stat_file_heap_cursor, u8) + rom_archive_load_entry(STAT_ARC_FILE_BINDER_MDL, buf, 0, "FILEM") + 7) & ~7));
+            { u8 *p = F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS; F5_PTR_SET(g_stat_file_heap_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(p) + 7) & ~7)); buf = F5_PTR_GET(g_stat_file_heap_cursor, u8); }
+            F5_PTR_SET(g_stat_file_heap_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(F5_PTR_GET(g_stat_file_heap_cursor, u8)) + rom_archive_load_entry(STAT_ARC_FILE_BINDER_MDL, buf, 0, "FILEM") + 7) & ~7));
             mdlutil_fixup_model_ptrs(buf);
 
             {
-                u32 base = (u32)g_stat_file_binder_slots; u32 base4 = base + 4;
+                u32 base = F5_PTR_ADDR(g_stat_file_binder_slots); u32 base4 = base + 4;
                 i = 4;
                 do {
                     ModelSlot *p;
                     i--;
-                    p = (ModelSlot *)(i * STAT_FILE_MODEL_GROUP_STRIDE + base);
+                    p = F5_PTR(ModelSlot, i * STAT_FILE_MODEL_GROUP_STRIDE + base);
                     p->anim_frame = -1;
                     F5_PTR_SET(p->model_data, u8, buf);
                     p->tint_rgb = STAT_FILE_TINT_NEUTRAL;
@@ -1353,12 +1357,12 @@ void statsub_handle_file_browser(void) {
                         F5_PTR_SET(p->parent_mtx, Matrix32, F5_PTR(Matrix32, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE));
                         p->mat = k_gte_identity_mtx;
                     } while (j != 0);
-                    if (((u32)p << 1) & 1U) { *(u32 *)STAT_REGALLOC_DUMMY_ADDR = base; F5_PTR_STORE(288, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(292, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(296, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(300, u32, &k_stat_file_binder_tex_ids[i]); *(s32 *)304 = i * 10; *(s32 *)308 = i * STAT_FILE_MODEL_GROUP_STRIDE; F5_PTR_STORE(312, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(316, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(320, u8, (u8 *)(base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); *(s32 *)324 = i; *(s32 *)328 = i; F5_PTR_STORE(332, u8, buf); F5_PTR_STORE(336, u8, buf); }
+                    if ((F5_PTR_ADDR(p) << 1) & 1U) { *(u32 *)STAT_REGALLOC_DUMMY_ADDR = base; F5_PTR_STORE(288, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(292, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(296, u32, &k_stat_file_binder_tex_ids[i]); F5_PTR_STORE(300, u32, &k_stat_file_binder_tex_ids[i]); *(s32 *)304 = i * 10; *(s32 *)308 = i * STAT_FILE_MODEL_GROUP_STRIDE; F5_PTR_STORE(312, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(316, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); F5_PTR_STORE(320, u8, F5_PTR(u8, base4 + i * STAT_FILE_MODEL_GROUP_STRIDE)); *(s32 *)324 = i; *(s32 *)328 = i; F5_PTR_STORE(332, u8, buf); F5_PTR_STORE(336, u8, buf); }
                 } while (i != 0);
             }
 
             F5_PTR_SET(g_stat_file_tag_selected_mdl, TagObj, (TagObj *)F5_PTR_GET(g_stat_file_heap_cursor, u8));
-            F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)F5_PTR_GET(g_stat_file_heap_cursor, u8) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
+            F5_PTR_SET(g_stat_file_heap_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(F5_PTR_GET(g_stat_file_heap_cursor, u8)) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
             mdlutil_fixup_model_ptrs(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj));
             F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[0] = STAT_FILE_TAG_SEL_R;
             F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[1] = STAT_FILE_TAG_SEL_G;
@@ -1366,7 +1370,7 @@ void statsub_handle_file_browser(void) {
             F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_selected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[3] = 0;
 
             F5_PTR_SET(g_stat_file_tag_unselected_mdl, TagObj, (TagObj *)F5_PTR_GET(g_stat_file_heap_cursor, u8));
-            F5_PTR_SET(g_stat_file_heap_cursor, u8, (u8 *)(((u32)F5_PTR_GET(g_stat_file_heap_cursor, u8) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
+            F5_PTR_SET(g_stat_file_heap_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(F5_PTR_GET(g_stat_file_heap_cursor, u8)) + rom_archive_load_entry(STAT_ARC_FILE_TAG_MDL, F5_PTR_GET(g_stat_file_heap_cursor, u8), 0, "TAG") + 7) & ~7));
             mdlutil_fixup_model_ptrs(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj));
             F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[0] = 0;
             F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_stat_file_tag_unselected_mdl, TagObj)->mesh_hdr, TagMeshHdr)->mat_hdr, TagMatHdr)->rgba, u8)[1] = 0;
@@ -1673,7 +1677,11 @@ void statsub_handle_file_browser(void) {
     case STAT_FILE_END_OF_FILE:
         if (pad->pad_trigger & STAT_TRIG_CONFIRM_OR_CANCEL) {
             g_vram_tex_page_id = STAT_VRAM_TPAGE_FILE_END;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
             ((void (*)(void *))camutil_vram_sync_noop)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_OFS);
+#else
+            camutil_vram_sync_noop();
+#endif
             work->substate = STAT_FILE_EXIT_READER;
             sndmgr_queue_sfx_3d(STAT_SFX_CONFIRM, NULL);
             goto do_case12;
@@ -1741,7 +1749,7 @@ void statsub_file_exit_task(void) {
     StatFileExitWork *p = ((StatFileExitWork *)g_stat_work);
     if (p->binder_idx == 3) {
         s8 r = (s8)p->file_idx % 2;
-        if (((u32)p << 1) & 1U) {
+        if ((F5_PTR_ADDR(p) << 1) & 1U) {
             p->binder_idx = r;
         }
     }
@@ -1813,7 +1821,7 @@ s32 mapui_handle_status_map(void) {
         g_mapui_saved_audio_pause = g_n64_sched_audio_paused;
         n64_sched_set_audio_pause(0);
         m->area_idx = mapui_room_to_area_index(((MapUiStatusGameState *)g_game_state)->stage_no, ((MapUiStatusGameState *)g_game_state)->room_no);
-        { s32 a2 = k_mapui_floor_bg_tex_ids[((MapUiFloorBgDesc *)g_mapui_floor_desc_tbl)[m->area_idx].bg_tex_idx]; prim_load_rom_tex((void *)(((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, a2, 1); }
+        { s32 a2 = k_mapui_floor_bg_tex_ids[((MapUiFloorBgDesc *)g_mapui_floor_desc_tbl)[m->area_idx].bg_tex_idx]; prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, a2, 1); }
         rect.x = MAPUI_BG_RECT_X;
         rect.y = MAPUI_BG_RECT_Y;
         rect.w = MAPUI_BG_RECT_W;
@@ -1889,7 +1897,7 @@ s32 mapui_handle_status_map(void) {
         break;
 
     case MAPUI_STATUS_RELOAD_FLOOR:
-        { s32 a2 = k_mapui_floor_bg_tex_ids[((MapUiFloorBgDesc *)g_mapui_floor_desc_tbl)[m->area_idx].bg_tex_idx]; prim_load_rom_tex((void *)(((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, a2, 1); }
+        { s32 a2 = k_mapui_floor_bg_tex_ids[((MapUiFloorBgDesc *)g_mapui_floor_desc_tbl)[m->area_idx].bg_tex_idx]; prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, a2, 1); }
         rect.x = MAPUI_BG_RECT_X;
         rect.y = MAPUI_BG_RECT_Y;
         rect.w = MAPUI_BG_RECT_W;
@@ -1910,7 +1918,7 @@ void mapui_init_marker_sprites(void) {
     MapUiMarkerSprt *p;
     s32 i, j;
 
-    prim_load_rom_tex((void *)(((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_MAP_MARKER_TEX_OFS) & ~7), &g_mapui_marker_icons_tex, STAT_ARC_MAP_MARKER_ICONS, 1);
+    prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_MAP_MARKER_TEX_OFS) & ~7), &g_mapui_marker_icons_tex, STAT_ARC_MAP_MARKER_ICONS, 1);
     b = F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_MAP_MARKER_BASE_B;
     a = F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_MAP_MARKER_BASE_A;
     if (a < b) {
@@ -2059,7 +2067,7 @@ void mapui_draw_current_floor(void) {
     if (p->area_idx >= 2U) {
         do {
             u8 *q;
-            if (((u32)spr << 1) & 1U) { g_map_visited_area_flags[0] = 0; ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = 0; }
+            if ((F5_PTR_ADDR(spr) << 1) & 1U) { g_map_visited_area_flags[0] = 0; ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = 0; }
             cnt--;
             prim_set_xy0(spr, MAPUI_ARROW_X, (u16)(cnt * MAPUI_ARROW_Y_STEP + MAPUI_ARROW_Y_BASE));
             if (p->blink_dir != 0) {
@@ -2137,7 +2145,7 @@ void mapui_draw_current_floor(void) {
                 if (p->area_idx == cur_area_idx && cnt == cur_room_slot) {
                     col += MAPUI_CLUT_ACTIVE_STEP;
                 }
-                if (((u32)spr << 3) & 4U) { ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags; }
+                if ((F5_PTR_ADDR(spr) << 3) & 4U) { ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags; }
                 if (bitflag_test(g_map_owned_flags, ((MapUiFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].map_flag_bit) != 0) {
                     if (bitflag_test(g_map_owned_flags - MAPUI_FLAG_ARRAY_STRIDE, base[cnt].visited_bit) == 0) {
                         u8 mask = (((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id & 1) ? base[cnt].claire_mask : base[cnt].leon_mask;
@@ -2159,7 +2167,7 @@ void mapui_draw_current_floor(void) {
             spr->clut = col;
             ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor), spr, 0, 0));
         skip_spr:
-            if (((u32)spr << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id + ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id); ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = (s32)_t; spr->clut = (u16)_t; spr->clut = 2; spr->clut = 3; }
+            if ((F5_PTR_ADDR(spr) << 2) & 2U) { u32 _t = ((col ^ 1) + (col ^ 2)) + (((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id + ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor + ((MapUiDrawGameStateHi *)g_game_state_hi)->event_flags + ((MapUiDrawGameStateHi *)g_game_state_hi)->player_char_id); ((MapUiDrawGameStateHi *)g_game_state_hi)->dl_cursor = (s32)_t; spr->clut = (u16)_t; spr->clut = 2; spr->clut = 3; }
             spr++;
         } while (cnt != 0);
     }
@@ -2462,7 +2470,7 @@ void mapui_handle_quick_map_input(void) {
         case MAPUI_QUICK_RELOAD_FLOOR: {
             RECT r;
             prim_load_rom_tex(
-                (void *)((((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7)),
+                F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7),
                 &g_mapui_floor_bg_tex,
                 k_mapui_floor_bg_tex_ids[((MapUiQuickFloorDesc *)g_mapui_floor_desc_tbl)[bf->area_idx].bg_tex_idx],
                 1
@@ -2490,7 +2498,7 @@ void mapui_open_quick_map(void) {
     p->submode = 2;
     p->area_idx = mapui_room_to_area_index(((MapUiQuickOpenGameState *)g_game_state)->stage_no, ((MapUiQuickOpenGameState *)g_game_state)->room_no);
     idx = k_mapui_floor_bg_tex_ids[((MapUiQuickOpenFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].bg_tex_idx];
-    prim_load_rom_tex((void *)(((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, idx, 1);
+    prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, idx, 1);
     r.x = MAPUI_BG_RECT_X;
     r.y = MAPUI_BG_RECT_Y;
     r.w = MAPUI_BG_RECT_W;
@@ -2561,7 +2569,7 @@ void mapui_draw_highlight_floor(void) {
     do {
         i--;
         prim_set_xy0(spr, tbl[i].pos_x + m->scroll_x, tbl[i].pos_y + m->scroll_y);
-        if (((u32)spr << 2) & 2U) { ((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor = 0; }
+        if ((F5_PTR_ADDR(spr) << 2) & 2U) { ((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor = 0; }
         if (m->area_idx == MAPUI_AREA_RPD_1F && i == MAPUI_RPD_SHUTTER_SLOT) {
             if (((MapUiHighlightGameState *)g_game_state)->room_no == i) {
                 if (bitflag_test(g_map_special_icon_flags, MAPUI_SPEC_BIT_SHUTTER_A) != 0) {
@@ -2644,7 +2652,7 @@ void mapui_draw_highlight_floor(void) {
                 ((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor = F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((MapUiHighlightGameStateHi *)g_game_state_hi)->dl_cursor), spr, 0, 0));
             }
         }
-        if (((u32)spr << 1) & 1U) { spr->clut = (s16)(((u32)i ^ 1)); spr->clut = 2; spr->clut = 3; }
+        if ((F5_PTR_ADDR(spr) << 1) & 1U) { spr->clut = (s16)(((u32)i ^ 1)); spr->clut = 2; spr->clut = 3; }
         spr++;
     } while (i != 0);
 
@@ -2682,7 +2690,7 @@ void mapui_open_objective_map(void) {
         break;
     }
     idx = k_mapui_floor_bg_tex_ids[((MapUiObjectiveFloorDesc *)g_mapui_floor_desc_tbl)[p->area_idx].bg_tex_idx];
-    prim_load_rom_tex((void *)(((u32)F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, idx, 1);
+    prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + STAT_ARENA_WORK_ALIGN7_OFS) & ~7), &g_mapui_floor_bg_tex, idx, 1);
     rect.x = MAPUI_BG_RECT_X;
     rect.y = MAPUI_BG_RECT_Y;
     rect.w = MAPUI_BG_RECT_W;

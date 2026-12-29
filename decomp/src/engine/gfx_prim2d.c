@@ -795,7 +795,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                 EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                 g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+            EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_full));
             EMIT(gdl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
             g_prim2d_cached_draw_mode = 1;
         } else {
@@ -803,7 +803,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                 EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                 g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
+            EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
         }
 
         if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
@@ -1010,7 +1010,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
             GBI(dl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+        GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_full));
         GBI(dl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
     } else {
@@ -1018,7 +1018,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
             GBI(dl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
+        GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
     }
 
     if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {
@@ -1038,7 +1038,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
                 u32 a;
                 u16 *p;
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
-                p = (u16 *)(tex->f_18 + poly->f_A);
+                p = F5_PTR(u16, tex->f_18 + poly->f_A);
                 c = p[tex->f_0.b.b0];
                 a = tex->f_0.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
@@ -1071,7 +1071,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
                 GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_FT4_SEMI);
                 GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
             } else {
-                u16 *p = (u16 *)(tex->f_18 + poly->f_A);
+                u16 *p = F5_PTR(u16, tex->f_18 + poly->f_A);
                 u16 c = p[tex->f_0.b.b0];
                 u32 a = tex->f_0.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
@@ -1264,17 +1264,17 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
 
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         if (use_zbuf != 0) {
-            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_zbuf_full);
+            GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_zbuf_full));
         } else {
-            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+            GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_full));
         }
         GBI(dl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
     } else {
         if (use_zbuf != 0) {
-            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_zbuf_fast);
+            GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_zbuf_fast));
         } else {
-            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
+            GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
         }
     }
 
@@ -1324,7 +1324,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
             }
             if ((tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
                 u32 p = tex->f_18 + poly->f_A;
-                u16 c = *(u16 *)(((tex->f_0 >> 24) << 1) + p);
+                u16 c = *F5_PTR(u16, ((tex->f_0 >> 24) << 1) + p);
                 u32 a = (tex->f_0 >> 16) & BYTE_MASK;
                 poly->u.c.r = ((c & RGBA5551_R_MASK) >> 8) + 1;
                 poly->u.c.g = ((c & RGBA5551_G_MASK) >> 3) + 1;
@@ -1459,7 +1459,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                 }
             }
 
-            GBI(dl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
+            GBI(dl, GBI_CMD_VTX_QUAD, F5_PTR_ADDR(k_prim2d_quad_vtx_template));
             py0 <<= 2;
             py1 <<= 2;
             py2 <<= 2;
@@ -1570,7 +1570,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
 
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         PIPE_SYNC(gdl);
-        EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+        EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_full));
         EMIT(gdl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
         EMIT(gdl, GBI_CMD_CLEAR_ZBUFFER, 0);
@@ -1605,10 +1605,10 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
         u8 *addr = F5_PTR_GET(tex->img, u8) + (u & ~7) + tex->pitch * poly->v0;
         u32 tw = (w_aligned + (u & 7) + 3) & PRIM2D_ALIGN_4_MASK;
-        if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
+        if (g_prim2d_cached_tile_key != (F5_PTR_ADDR(addr) | (tw << 16))) {
             PIPE_SYNC(gdl);
-            g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
-            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), (u32)addr);
+            g_prim2d_cached_tile_key = F5_PTR_ADDR(addr) | (tw << 16);
+            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), F5_PTR_ADDR(addr));
             EMIT(gdl, ((((s32)(tw + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
             EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
             EMIT(gdl, RDP_CMD_LOAD_TILE,
@@ -1618,7 +1618,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
                  ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
-        if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
+        if ((F5_PTR_ADDR(addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)F5_PTR_ADDR(addr); g_prim2d_cached_rgba_tag = (s32)F5_PTR_ADDR(addr); g_prim2d_cached_draw_mode = (s32)F5_PTR_ADDR(addr); }
         if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
             EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
@@ -1632,10 +1632,10 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
         u8 *addr = F5_PTR_GET(tex->img, u8) + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
         u32 tw = (w_aligned + (u & BIT_MASK_4) + 3) & PRIM2D_ALIGN_4_MASK;
-        if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
+        if (g_prim2d_cached_tile_key != (F5_PTR_ADDR(addr) | (tw << 16))) {
             PIPE_SYNC(gdl);
-            g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
-            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), (u32)addr);
+            g_prim2d_cached_tile_key = F5_PTR_ADDR(addr) | (tw << 16);
+            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), F5_PTR_ADDR(addr));
             EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
             EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
             EMIT(gdl, RDP_CMD_LOAD_TILE,
@@ -1645,7 +1645,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
                  ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
-        if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
+        if ((F5_PTR_ADDR(addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)F5_PTR_ADDR(addr); g_prim2d_cached_rgba_tag = (s32)F5_PTR_ADDR(addr); g_prim2d_cached_draw_mode = (s32)F5_PTR_ADDR(addr); }
         if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
             EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
@@ -1658,7 +1658,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
         }
     }
 
-    EMIT(gdl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
+    EMIT(gdl, GBI_CMD_VTX_QUAD, F5_PTR_ADDR(k_prim2d_quad_vtx_template));
     EMIT(gdl, GBI_CMD_MODVTX_XY_V0, ((u32)sx0 << 18) | ((u32)sy0 << 2));
     EMIT(gdl, GBI_CMD_MODVTX_XY_V1, ((u32)sx1 << 18) | ((u32)sy1 << 2));
     EMIT(gdl, GBI_CMD_MODVTX_XY_V2, ((u32)sx2 << 18) | ((u32)sy2 << 2));
@@ -1677,7 +1677,7 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_CMD_DL;
-        _g->w1 = (u32)k_prim2d_dl_setup_full;
+        _g->w1 = F5_PTR_ADDR(k_prim2d_dl_setup_full);
     }
     {
         Gfx *_g = gdl++;
@@ -1697,7 +1697,7 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_CMD_DL;
-        _g->w1 = (u32)k_prim2d_dl_setup_fast;
+        _g->w1 = F5_PTR_ADDR(k_prim2d_dl_setup_fast);
     }
     g_prim2d_cur_z_depth = PRIM2D_DEFAULT_Z_DEPTH;
     {
@@ -1735,7 +1735,7 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *rect) {
         {
             Gfx *_g = gdl++;
             _g->w0 = GBI_CMD_DL;
-            _g->w1 = (u32)k_prim2d_dl_setup_full;
+            _g->w1 = F5_PTR_ADDR(k_prim2d_dl_setup_full);
         }
         {
             Gfx *_g = gdl++;
@@ -1747,7 +1747,7 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *rect) {
         {
             Gfx *_g = gdl++;
             _g->w0 = GBI_CMD_DL;
-            _g->w1 = (u32)k_prim2d_dl_setup_fast;
+            _g->w1 = F5_PTR_ADDR(k_prim2d_dl_setup_fast);
         }
     }
     {
@@ -1795,7 +1795,7 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *line) {
         g_prim2d_cached_draw_mode = 0;
     }
 
-    GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
+    GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
 
     if (line->u.rgba != (u32)g_prim2d_cached_rgba_tag) {
         switch (line->u.c.a) {
@@ -1821,9 +1821,9 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *line) {
                 u32 rgb;
                 _g->w0 = RDP_CMD_SET_PRIM_COLOR;
                 rgb = (line->u.c.r << 24) | (line->u.c.g << 16) | (line->u.c.b << 8);
-                if (((u32)line << 2) & 1U) rgb = 2;
+                if ((F5_PTR_ADDR(line) << 2) & 1U) rgb = 2;
                 a2 = alpha;
-                if (((u32)line << 1) & 1U) a2 = 1;
+                if ((F5_PTR_ADDR(line) << 1) & 1U) a2 = 1;
                 if ((u32)a2 >= PRIM2D_LINE_ALPHA_MIN_U) {
                     rgb |= (u8)a2;
                 }
@@ -1836,7 +1836,7 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *line) {
         g_prim2d_cached_rgba_tag = line->u.rgba;
     }
 
-    GBI(dl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
+    GBI(dl, GBI_CMD_VTX_QUAD, F5_PTR_ADDR(k_prim2d_quad_vtx_template));
     GBI(dl, GBI_CMD_MODVTX_XY_V0, (x0 << 18) | (y0 << 2));
     GBI(dl, GBI_CMD_MODVTX_XY_V1, (x1 << 18) | (y1 << 2));
     GBI(dl, GBI_CMD_MODVTX_XY_V2, (x2 << 18) | (y2 << 2));
@@ -1971,9 +1971,9 @@ void *prim_load_rom_tex(PrimRomTexHdr *raw_hdr, PrimRomTexHdr *out_hdr, u16 entr
     if (out_hdr->fmt == PRIM2D_TEX_FMT_CI4 || (out_hdr->fmt & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
         do { do { do { do { do { do { pix_sz >>= 1; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
     }
-    { u32 _p = (u32)raw_hdr; if ((_p << 1) & 1U) { do { do { do { do { do { do { do { do { do { do { do { do { do { do { out_hdr->img_addr = _p + (u32)src; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } }
-    dst = (u8 *)(((u32)src + 7) & ~7);
-    out_hdr->img_addr = (u32)dst;
+    { u32 _p = F5_PTR_ADDR(raw_hdr); if ((_p << 1) & 1U) { do { do { do { do { do { do { do { do { do { do { do { do { do { do { out_hdr->img_addr = _p + F5_PTR_ADDR(src); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } }
+    dst = F5_PTR(u8, (F5_PTR_ADDR(src) + 7) & ~7);
+    out_hdr->img_addr = F5_PTR_ADDR(dst);
     pal_sz = out_hdr->pal_w * out_hdr->pal_h * 2;
     if (src != dst) {
         n1 = pix_sz + pal_sz;
@@ -1984,9 +1984,9 @@ void *prim_load_rom_tex(PrimRomTexHdr *raw_hdr, PrimRomTexHdr *out_hdr, u16 entr
         if (n1 != 0) goto L1;
     }
 L1_done:
-    src2 = (u8 *)(out_hdr->img_addr + pix_sz);
-    dst = (u8 *)(((u32)src2 + 7) & ~7);
-    out_hdr->tlut_addr = (u32)dst;
+    src2 = F5_PTR(u8, out_hdr->img_addr + pix_sz);
+    dst = F5_PTR(u8, (F5_PTR_ADDR(src2) + 7) & ~7);
+    out_hdr->tlut_addr = F5_PTR_ADDR(dst);
     if (src2 != dst) {
         n2 = pal_sz;
         while (n2 != 0) {
@@ -1995,7 +1995,7 @@ L1_done:
         }
     }
     
-    return (void *)(out_hdr->tlut_addr + pal_sz);
+    return F5_PTR(void, out_hdr->tlut_addr + pal_sz);
 }
 
 void prim_set_semi_trans_ft4(PrimQuadFt4 *poly, u16 semi_trans) {
@@ -2039,7 +2039,7 @@ void prim_load_image_rect(PrimImageBuf *dst_buf, PrimClutRect *rect, u16 *src_pi
 
     src = src_pixels;
     row = 0;
-    dst = (u16 *)(dst_buf->img_addr + (dst_buf->pitch * rect->y) + rect->x);
+    dst = F5_PTR(u16, dst_buf->img_addr + (dst_buf->pitch * rect->y) + rect->x);
     if (rect->h > 0) {
         do {
             col_bytes = 0;

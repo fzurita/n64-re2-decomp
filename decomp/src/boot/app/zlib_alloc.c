@@ -35,7 +35,7 @@ void *zlib_alloc_block(u32 size) {
             if (i == g_zlib_alloc_count - 1) {
                 g_zlib_alloc_entries[i].size = size;
             }
-            return (void *)g_zlib_alloc_entries[i].ptr;
+            return F5_PTR(void, g_zlib_alloc_entries[i].ptr);
         }
     }
     base = g_zlib_alloc_entries;
@@ -46,13 +46,13 @@ void *zlib_alloc_block(u32 size) {
     g_zlib_alloc_count++;
     g_zlib_alloc_cursor += size;
     g_zlib_alloc_high_water = g_zlib_alloc_cursor;
-    return (void *)e->ptr;
+    return F5_PTR(void, e->ptr);
 }
 
 void zlib_free_block(void *ptr) {
     u32 i;
     for (i = 0; i < g_zlib_alloc_count; i++) {
-        if ((u32)ptr == g_zlib_alloc_entries[i].ptr) {
+        if (F5_PTR_ADDR(ptr) == g_zlib_alloc_entries[i].ptr) {
             g_zlib_alloc_entries[i].used = 0;
             if (i == g_zlib_alloc_count) {
                 g_zlib_alloc_count = i - 1;

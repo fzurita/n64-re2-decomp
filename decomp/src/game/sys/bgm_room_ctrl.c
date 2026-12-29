@@ -321,22 +321,22 @@ void bgm_ctrl_init_sound_engine(void) {
     g_bgm_studio_reverb_cfg.delay_l = BGM_REVERB_DELAY_DEFAULT;
     g_bgm_studio_reverb_cfg.delay_r = BGM_REVERB_DELAY_DEFAULT;
     sndAddStudioInput(&g_bgm_studio_reverb_cfg);
-    g_bgm_musyx_arena_cursor = (u32)arena_alloc_top_down(rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_PROJ) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_POOL) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_SDIR) + BGM_ARENA_ALIGN_PAD);
+    g_bgm_musyx_arena_cursor = F5_PTR_ADDR(arena_alloc_top_down(rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_PROJ) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_POOL) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_SDIR) + BGM_ARENA_ALIGN_PAD));
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_proj_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_PROJ, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_proj);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_PROJ, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_proj);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_pool_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_POOL, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_pool);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_POOL, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_pool);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_sdir_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_SDIR, (void *)g_bgm_musyx_arena_cursor, 0, &k_tag_snd_smpdir);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_SDIR, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_smpdir);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
@@ -425,8 +425,8 @@ void bgm_ctrl_reset_se_channels(void) {
     g_snd_edh_bank_ptrs.room_dup_ptr = 0;
     g_snd_edh_bank_ptrs.enemy_ptr = 0;
     g_snd_edh_bank_ptrs.room_ptr = 0;
-    g_snd_edh_bank_ptrs.core_ptr = (s32)(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_CORE_EDH_OFS);
-    g_snd_edh_bank_ptrs.weapon_ptr = (s32)(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS);
+    g_snd_edh_bank_ptrs.core_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_CORE_EDH_OFS);
+    g_snd_edh_bank_ptrs.weapon_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS);
 }
 
 void bgm_ctrl_clear_non_looping_se(void) {
@@ -502,10 +502,10 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
         se_bank_remove_group(4, 1);
         g_snd_se_group_handles[4] = -1;
     }
-    buf = ((s32)F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+    buf = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
     g_snd_edh_bank_player_ptr = buf;
     do {
-        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], (void *)buf, 1, &k_tag_core_edh);
+        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], F5_PTR(void, buf), 1, &k_tag_core_edh);
         g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[player_id], 4, 1);
         ((SndSfxIdTablePtrs *)g_snd_sfx_id_table_ptrs)->player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[player_id];
         task_sleep(1);
@@ -558,8 +558,8 @@ void bgm_ctrl_load_enemy_se_bank(void) {
     u8 idx = ((GameStateEnemySe *)g_game_state)->enemy_se_idx;
 
     if (idx != INVALID_IDX_U8) {
-        g_snd_edh_bank_enemy_ptr[0] = ((s32)F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
-        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], (void *)g_snd_edh_bank_enemy_ptr[0], 1, &k_tag_enem_edt);
+        g_snd_edh_bank_enemy_ptr[0] = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], F5_PTR(void, g_snd_edh_bank_enemy_ptr[0]), 1, &k_tag_enem_edt);
         task_sleep(1);
         if (g_snd_se_group_handles[3] >= 0) {
             se_bank_remove_group(7, 1);

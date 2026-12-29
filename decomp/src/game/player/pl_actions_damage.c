@@ -1140,7 +1140,7 @@ void pl_anim_climb_up(PlClimbUpWork *player) {
         player->anim.b.blend_flg = 3;
     case PL_CLIMB_UP_MANTLE_RUN:
         if (player->climb_target_ptr != 0) {
-            col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, 4);
+            col_pull_inside_omodel(g_player_actor, F5_PTR(void, player->climb_target_ptr), player->actor_type << 8, 4);
         }
         if (player->anim.b.move_cnt == PL_CLIMB_UP_GRAB_FRAME) {
             player->dmg_type_flg |= S8_SIGN_BIT;
@@ -1186,7 +1186,7 @@ void pl_anim_climb_up(PlClimbUpWork *player) {
         break;
     case PL_CLIMB_UP_DONE:
         if (player->climb_target_ptr != 0) {
-            col_pull_inside_omodel(g_player_actor, (void *)player->climb_target_ptr, player->actor_type << 8, PL_CLIMB_PULL_FINAL);
+            col_pull_inside_omodel(g_player_actor, F5_PTR(void, player->climb_target_ptr), player->actor_type << 8, PL_CLIMB_PULL_FINAL);
         }
         player->routine_1 = 0;
         player->routine_2 = 0;

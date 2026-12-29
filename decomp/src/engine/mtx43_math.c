@@ -389,12 +389,12 @@ void mtx33_rot_z(f32 (*mtx)[3], f32 angle) {
     mtx[2][1] = t * s + mtx[2][1] * c;
 }
 
-void mtx33_rot_axis(s32 mtx, f32 *axis, f32 angle) {
+void mtx33_rot_axis(S48994Mtx *mtx, f32 *axis, f32 angle) {
 
     f32 rot_mtx[12];
     f32 *p = rot_mtx;
     mtx33_from_axis_angle((f32 (*)[3])p, axis, angle);
-    mtx33_mul_inplace(mtx, p);
+    mtx33_mul_inplace(mtx, (S48994Mtx *)p);
 }
 
 void mtx33_make_rot_x(f32 *m, f32 angle) {
@@ -526,7 +526,7 @@ void mtx43_rot_z(f32 *mtx, f32 angle) {
     mtx[10] = a * s + mtx[10] * c;
 }
 
-void mtx43_rot_axis(s32 mtx, f32 *axis, f32 angle) {
+void mtx43_rot_axis(Mtx43 *mtx, f32 *axis, f32 angle) {
 
     S48 rot_mtx;
     S48 *p = &rot_mtx;
@@ -535,7 +535,7 @@ void mtx43_rot_axis(s32 mtx, f32 *axis, f32 angle) {
     rot_mtx.trans_y = 0;
     rot_mtx.trans_z = 0;
     mtx33_from_axis_angle((f32 (*)[3])p, axis, angle);
-    mtx43_mul_inplace(mtx, p);
+    mtx43_mul_inplace(mtx, (Mtx43 *)p);
 }
 
 void mtx33_from_euler_xyz(f32 *m, Vec3f *ang) {

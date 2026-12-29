@@ -2399,7 +2399,7 @@ s32 scd_op_cut_old(ScdCutOldThread *thread) {
     scd_set_active_cut(g_scd_prev_camera_cut);
     ((ScdCutOldGameState *)g_game_state)->event_flags = (((ScdCutOldGameState *)g_game_state)->event_flags | SCD_EVT_FLAG_CUT_CHANGED) & ~SCD_EVT_FLAG_CUT_LOCK;
     F5_PTR_POSTINC(thread->pc, u8);
-    if (((u32)thread << 1) & 1U) {
+    if ((F5_PTR_ADDR(thread) << 1) & 1U) {
         F5_PTR_SET(thread->pc, u8, (u8 *)thread);
     }
     return 1;
@@ -2727,9 +2727,9 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *thread) {
         F5_PTR_SET(om->parent_mtx, void, g->omodels[parent_flag & BIT_MASK_6].world_mtx);
         break;
     }
-    { RoomEntryB0 *base = F5_PTR_GET(F5_PTR_GET(g->room_hdr, RoomPtr)->omodel_table, RoomEntryB0); t0 = (s32)((u32)(id * SCD_ROOM_OMODEL_ENTRY_SIZE) + (u32)base); }
-    if (((RoomEntryB0 *)t0)->md1_valid != 0) {
-        omodel_init_slot(id, ((RoomEntryB0 *)t0)->md1_header);
+    { RoomEntryB0 *base = F5_PTR_GET(F5_PTR_GET(g->room_hdr, RoomPtr)->omodel_table, RoomEntryB0); t0 = (s32)((u32)(id * SCD_ROOM_OMODEL_ENTRY_SIZE) + F5_PTR_ADDR(base)); }
+    if (F5_PTR(RoomEntryB0, t0)->md1_valid != 0) {
+        omodel_init_slot(id, F5_PTR(RoomEntryB0, t0)->md1_header);
     } else {
         om->be_flg = 0;
     }
@@ -2878,13 +2878,13 @@ s32 scd_op_super_on(ScdSuperOnThread *thread) {
         ScdSuperOnCmd *npc;
         ent->rot_y = ry;
         z0 = sv.vz;
-        if (((u32)svp << 1) & 1U) { ent->rot_x = z0; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
+        if ((F5_PTR_ADDR(svp) << 1) & 1U) { ent->rot_x = z0; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
         rz = z0 + ANGLE_90;
         ent->rot_z = rz;
-        if (((u32)ent << 1) & 1U) { ent->rot_z = rz; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
+        if ((F5_PTR_ADDR(ent) << 1) & 1U) { ent->rot_z = rz; ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; }
         npc = cmd + 1;
         F5_PTR_SET(thread->pc, ScdSuperOnCmd, npc);
-        if (((u32)cmd << 1) & 1U) { ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; F5_PTR_SET(thread->pc, ScdSuperOnCmd, npc); }
+        if ((F5_PTR_ADDR(cmd) << 1) & 1U) { ent->rot_y = ry; ent->rot_x = ry; ent->rot_z = ry; F5_PTR_SET(thread->pc, ScdSuperOnCmd, npc); }
     }
     return 1;
 }
@@ -3069,7 +3069,7 @@ s32 scd_op_member_set(ScdMemberSetThread *thread) {
 s32 scd_op_member_set2(ScdMemberCalcThread *thread) {
 
     u8 *p = F5_PTR_GET(thread->pc, u8);
-    scd_write_actor_member((u8 *)thread->target_actor, p[1], g_scd_work_vars[p[2]]);
+    scd_write_actor_member(F5_PTR(u8, thread->target_actor), p[1], g_scd_work_vars[p[2]]);
     F5_PTR_ADD(thread->pc, u8, 3);
     return 1;
 }
@@ -3224,7 +3224,7 @@ s32 scd_op_member_copy(ScdMemberCalcThread *thread) {
     a1 = p[2];
     p += 3;
     F5_PTR_SET(thread->pc, u8, (u8 *)p);
-    g_scd_work_vars[idx] = scd_read_actor_member((u8 *)thread->target_actor, a1);
+    g_scd_work_vars[idx] = scd_read_actor_member(F5_PTR(u8, thread->target_actor), a1);
     return 1;
 }
 
@@ -3354,14 +3354,14 @@ s32 scd_op_member_calc(ScdMemberCalcThread *thread) {
     u32 v1 = cmd->op_and_member;
     s32 v2 = cmd->imm;
 
-    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr((u8 *)thread->target_actor, v1 & BYTE_MASK), v2);
+    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr(F5_PTR(u8, thread->target_actor), v1 & BYTE_MASK), v2);
     F5_PTR_ADD(thread->pc, u8, 6);
     return 1;
 }
 
 s32 scd_op_member_calc2(ScdMemberCalc2Thread *thread) {
 
-    u16 *tmp = (u16 *)scd_get_actor_member_ptr((u8 *)thread->target_actor, F5_PTR_GET(thread->pc, u8)[2]);
+    u16 *tmp = (u16 *)scd_get_actor_member_ptr(F5_PTR(u8, thread->target_actor), F5_PTR_GET(thread->pc, u8)[2]);
     scd_apply_alu_op(F5_PTR_GET(thread->pc, u8)[1], tmp, g_scd_work_vars[F5_PTR_GET(thread->pc, u8)[3]]);
     F5_PTR_ADD(thread->pc, u8, 4);
     return 1;
@@ -3565,7 +3565,7 @@ void scd_randomize_room_items(void) {
         case SCD_ITEM_GRENADE_ROUNDS:
             RAND_ROUND(item->item_qty, 6.0, 6.0);
         pick_ammo:
-            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)], RandTable)->ammo_tbl, u8) + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 9.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | ((F5_PTR_ADDR(item) << 1) & 1U)], RandTable)->ammo_tbl, u8) + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }
@@ -3577,7 +3577,7 @@ void scd_randomize_room_items(void) {
         case SCD_ITEM_GREEN_HERB:
         case SCD_ITEM_RED_HERB:
         case SCD_ITEM_BLUE_HERB:
-            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | (((u32)item << 1) & 1U)], RandTable)->herb_tbl, u8) + r_idx * 2; }
+            { f32 r; RAND_ROUND(r, 7.0, 0.0); r_idx = (s32)r; entry = F5_PTR_GET(F5_PTR_GET(k_scd_rand_item_table_ptrs[char_idx | ((F5_PTR_ADDR(item) << 1) & 1U)], RandTable)->herb_tbl, u8) + r_idx * 2; }
             if (entry == NULL) {
                 continue;
             }

@@ -184,8 +184,8 @@ void mpeg_error_noop(void) {
 }
 
 s32 mpeg_decode_next_frame(void) {
-    mpeg_decode_picture(*(s32 *)((s32)&g_mpeg_frame_num));
-    *(s32 *)((s32)&g_mpeg_frame_num) += 1;
+    mpeg_decode_picture(g_mpeg_frame_num);
+    g_mpeg_frame_num += 1;
     return mpeg_get_headers();
 }
 
@@ -983,8 +983,8 @@ void mpeg_mc_hv_avg_16(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h) {
         p1 += lx;
     }
     if (((u32)lx << 1) & 1U) {
-        u32 z = (u32)p1;
-        do { z = (z ^ (u32)p1) + 1; z = (z ^ (u32)p1) + 2; z = (z ^ (u32)p1) + 3; z = (z ^ (u32)p1) + 4; z = (z ^ (u32)p1) + 5; z = (z ^ (u32)p1) + 6; z = (z ^ (u32)p1) + 7; z = (z ^ (u32)p1) + 8; z = (z ^ (u32)p1) + 9; z = (z ^ (u32)p1) + 10; z = (z ^ (u32)p1) + 11; z = (z ^ (u32)p1) + 12; } while (0);
+        u32 z = F5_PTR_ADDR(p1);
+        do { z = (z ^ F5_PTR_ADDR(p1)) + 1; z = (z ^ F5_PTR_ADDR(p1)) + 2; z = (z ^ F5_PTR_ADDR(p1)) + 3; z = (z ^ F5_PTR_ADDR(p1)) + 4; z = (z ^ F5_PTR_ADDR(p1)) + 5; z = (z ^ F5_PTR_ADDR(p1)) + 6; z = (z ^ F5_PTR_ADDR(p1)) + 7; z = (z ^ F5_PTR_ADDR(p1)) + 8; z = (z ^ F5_PTR_ADDR(p1)) + 9; z = (z ^ F5_PTR_ADDR(p1)) + 10; z = (z ^ F5_PTR_ADDR(p1)) + 11; z = (z ^ F5_PTR_ADDR(p1)) + 12; } while (0);
         a = z; a = (a ^ 1) + (a | 2); a = (a ^ 2) + (a | 3); a = (a ^ 3) + (a | 4); a = (a ^ 4) + (a | 5); a = (a ^ 5) + (a | 6); a = (a ^ 6) + (a | 7); a = (a ^ 7) + (a | 8); a = (a ^ 8) + (a | 9); a = (a ^ 9) + (a | 10); a = (a ^ 10) + (a | 11); a = (a ^ 11) + (a | 12); a = (a ^ 12) + (a | 13); a = (a ^ 13) + (a | 14); a = (a ^ 14) + (a | 15); a = (a ^ 15) + (a | 16); a = (a ^ 16) + (a | 17); a = (a ^ 17) + (a | 18); a = (a ^ 18) + (a | 19); a = (a ^ 19) + (a | 20); a = (a ^ 20) + (a | 21); a = (a ^ 21) + (a | 22); a = (a ^ 22) + (a | 23); a = (a ^ 23) + (a | 24); a = (a ^ 24) + (a | 25); a = (a ^ 25) + (a | 26); a = (a ^ 26) + (a | 27); a = (a ^ 27) + (a | 28); a = (a ^ 28) + (a | 29); a = (a ^ 29) + (a | 30); a = (a ^ 30) + (a | 31); a = (a ^ 31) + (a | 32); a = (a ^ 32) + (a | 33); a = (a ^ 33) + (a | 34); a = (a ^ 34) + (a | 35); a = (a ^ 35) + (a | 36); a = (a ^ 36) + (a | 37); a = (a ^ 37) + (a | 38); a = (a ^ 38) + (a | 39); a = (a ^ 39) + (a | 40); a = (a ^ 40) + (a | 41); a = (a ^ 41) + (a | 42); a = (a ^ 42) + (a | 43); a = (a ^ 43) + (a | 44); a = (a ^ 44) + (a | 45); a = (a ^ 45) + (a | 46); a = (a ^ 46) + (a | 47); a = (a ^ 47) + (a | 48); a = (a ^ 48) + (a | 49); a = (a ^ 49) + (a | 50); a = (a ^ 50) + (a | 51); a = (a ^ 51) + (a | 52); a = (a ^ 52) + (a | 53); a = (a ^ 53) + (a | 54); a = (a ^ 54) + (a | 55); a = (a ^ 55) + (a | 56); a = (a ^ 56) + (a | 57); a = (a ^ 57) + (a | 58); a = (a ^ 58) + (a | 59); a = (a ^ 59) + (a | 60); a = (a ^ 60) + (a | 61); a = (a ^ 61) + (a | 62); a = (a ^ 62) + (a | 63); a = (a ^ 63) + (a | 64); a = (a ^ 64) + (a | 65); a = (a ^ 65) + (a | 66); a = (a ^ 66) + (a | 67); a = (a ^ 67) + (a | 68); a = (a ^ 68) + (a | 69); a = (a ^ 69) + (a | 70); a = (a ^ 70) + (a | 71); a = (a ^ 71) + (a | 72); a = (a ^ 72) + (a | 73); a = (a ^ 73) + (a | 74); a = (a ^ 74) + (a | 75); a = (a ^ 75) + (a | 76); a = (a ^ 76) + (a | 77); a = (a ^ 77) + (a | 78); a = (a ^ 78) + (a | 79); a = (a ^ 79) + (a | 80); a = (a ^ 80) + (a | 81); *p1 = (u8)a;
     }
 }
@@ -1032,8 +1032,8 @@ void mpeg_mc_hv_avg_8(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h) {
         p1 += lx;
     }
     if (((u32)lx << 1) & 1U) {
-        a = (u32)p1;
-        do { a = (a ^ (u32)p1) + 1; a = (a ^ (u32)p1) + 2; a = (a ^ (u32)p1) + 3; a = (a ^ (u32)p1) + 4; a = (a ^ (u32)p1) + 5; a = (a ^ (u32)p1) + 6; a = (a ^ (u32)p1) + 7; a = (a ^ (u32)p1) + 8; a = (a ^ (u32)p1) + 9; a = (a ^ (u32)p1) + 10; a = (a ^ (u32)p1) + 11; a = (a ^ (u32)p1) + 12; } while (0);
+        a = F5_PTR_ADDR(p1);
+        do { a = (a ^ F5_PTR_ADDR(p1)) + 1; a = (a ^ F5_PTR_ADDR(p1)) + 2; a = (a ^ F5_PTR_ADDR(p1)) + 3; a = (a ^ F5_PTR_ADDR(p1)) + 4; a = (a ^ F5_PTR_ADDR(p1)) + 5; a = (a ^ F5_PTR_ADDR(p1)) + 6; a = (a ^ F5_PTR_ADDR(p1)) + 7; a = (a ^ F5_PTR_ADDR(p1)) + 8; a = (a ^ F5_PTR_ADDR(p1)) + 9; a = (a ^ F5_PTR_ADDR(p1)) + 10; a = (a ^ F5_PTR_ADDR(p1)) + 11; a = (a ^ F5_PTR_ADDR(p1)) + 12; } while (0);
         *p1 = (u8)a;
     }
 }

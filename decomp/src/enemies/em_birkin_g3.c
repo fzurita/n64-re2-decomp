@@ -1522,7 +1522,7 @@ void birkin_g3_main(BirkinG3MainWork *work) {
         birkin_g3_spawn_part_fx((BirkinG3Work *)work, k_birkin_g3_fx_part_id_tbl[(actor_rand_u8() & 7) + 2], 7);
     }
     birkin_g3_eye_dispatch((BirkinG3Work *)work, sub);
-    birkin_g3_update_eye_uv((s32)work, (s32)&F5_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE]);
+    birkin_g3_update_eye_uv((s32)F5_PTR_ADDR(work), (s32)F5_PTR_ADDR(&F5_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE]));
     birkin_g3_update_chest_morph((BirkinG3Work *)work, sub);
     birkin_g3_update_blood_spray((BirkinG3BloodWork *)work);
     col_resolve_actor_all(work);
@@ -3569,7 +3569,7 @@ void birkin_g3_corpse_noop(void) {
 }
 
 void birkin_g3_eye_dispatch(BirkinG3Work *work, BirkinG3SubState *sub) {
-    k_birkin_g3_eye_state_tbl[sub->eye_mode]((s32)work, sub);
+    k_birkin_g3_eye_state_tbl[sub->eye_mode]((s32)F5_PTR_ADDR(work), sub);
 }
 
 void birkin_g3_eye_track_player(BirkinG3Work *work, BirkinG3SubState *sub) {

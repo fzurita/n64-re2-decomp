@@ -569,12 +569,12 @@ void prologue_init_sequence(void) {
     p = F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_OFS;
     task_sleep(1);
 
-    p = (u8 *)(((u32)p + BIT_MASK_4) & ~BIT_MASK_4);
+    p = F5_PTR(u8, (F5_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
     F5_PTR_SET(g_prologue_bg_scratch_buf, u8, p);
     while (p < F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_END_OFS) {
         *p++ = 0;
     }
-    p = (u8 *)(((u32)p + BIT_MASK_4) & ~BIT_MASK_4);
+    p = F5_PTR(u8, (F5_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
     F5_PTR_SET(g_prologue_pal_scratch_buf, u8, p);
     while (p < F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_PAL_SCRATCH_END_OFS) {
         *p++ = 0;
@@ -799,7 +799,7 @@ void prologue_step_fade_out(void) {
                 fade_set_bg_clear_mode(5, 0);
             }
         } else {
-            if ((((u32)e) << 1) & 1U) {
+            if ((F5_PTR_ADDR(e) << 1) & 1U) {
                 g_prologue_fade_channel = 0;
             }
             fade_start_channel(g_prologue_fade_channel | PROLOGUE_FADE_CHAN_FLAG, PROLOGUE_FADE_ALPHA_STEP, 7, 1);

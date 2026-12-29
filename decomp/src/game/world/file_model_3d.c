@@ -81,7 +81,7 @@ extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
 extern void gte_comp_matrix_asm(s32, void *, void *);
 extern void gte_apply_matrix_asm(void *, void *, void *);
-extern void camutil_noop_d(void);
+extern void camutil_noop_d(void *);
 extern void t64rq_enqueue_static_model(void *);
 
 extern Vec3s k_filemdl_default_rot;
@@ -222,7 +222,7 @@ do_neg:
         i++;
     }
     lights->num = 3;
-    ((void (*)(void *))camutil_noop_d)(model_work->trans_buf);
+    camutil_noop_d(model_work->trans_buf);
     model_work->model_gfx = F5_PTR_GET(model_work->model_data, s32)[2];
     t64rq_enqueue_static_model(&model_work->lights);
 }

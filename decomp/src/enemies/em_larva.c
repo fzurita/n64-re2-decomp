@@ -592,7 +592,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
     {
         u32 flags = actor->flags | LARVA_BE_FLAG_SPAWN_BASE;
         s32 sw_id;
-        if (((u32)actor << 1) & 1U) {
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) {
             s32 t0 = actor->mtx_words[0];
             s32 t1 = actor->mtx_words[1];
             s32 t2 = actor->mtx_words[2];
@@ -615,7 +615,7 @@ void larva_init(LarvaInitActor *actor, s32 anim_tbl, s32 anim_data) {
             actor->rot_x = 0;
             actor->rot_save_x = a;
             actor->rot_save_z = b;
-            if (((u32)actor << 2) & 1U) actor->rot_save_z = b;
+            if ((F5_PTR_ADDR(actor) << 2) & 1U) actor->rot_save_z = b;
         }
         goto set_y;
     case LARVA_SPAWN_CEILING_SPAWNER:

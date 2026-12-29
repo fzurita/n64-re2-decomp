@@ -1865,12 +1865,12 @@ void birkin_g1_init(BirkinG1InitActor *actor, s32 anim_hdr, s32 anim_data) {
 }
 
 void birkin_g1_move(BirkinG1Work *actor, s32 anim_hdr, s32 anim_data) {
-    ((BirkinG1VoidFn) (&k_birkin_g1_move_mode_tbl)[actor->attr_flags & BIT_MASK_6])();
+    F5_FPTR_LOAD(&(&k_birkin_g1_move_mode_tbl)[actor->attr_flags & BIT_MASK_6], BirkinG1VoidFn)();
 }
 
 void birkin_g1_move_normal(BirkinG1Work *actor, s32 anim_hdr, s32 anim_data) {
-    ((BirkinG1ThinkFn) (&k_birkin_g1_move_think_tbl)[actor->state.b.b1])(actor);
-    ((BirkinG1ExecFn) (&k_birkin_g1_move_exec_tbl)[actor->state.b.b1])(actor, anim_hdr, anim_data);
+    F5_FPTR_LOAD(&(&k_birkin_g1_move_think_tbl)[actor->state.b.b1], BirkinG1ThinkFn)(actor);
+    F5_FPTR_LOAD(&(&k_birkin_g1_move_exec_tbl)[actor->state.b.b1], BirkinG1ExecFn)(actor, anim_hdr, anim_data);
 }
 
 static __inline__ void barrier_cse(BirkinG1AltMoveActor *actor, s32 cond, s32 live) {
@@ -1883,7 +1883,7 @@ static __inline__ void barrier_cse(BirkinG1AltMoveActor *actor, s32 cond, s32 li
 
 void birkin_g1_move_alt(BirkinG1AltMoveActor *actor, s32 anim_hdr, s32 anim_data) {
     ((BirkinG1AltThinkFn)((BirkinG1AltExecFn *)k_birkin_g1_retreat_yaw_room_a)[actor->sub_routine])(actor);
-    barrier_cse(actor, 0, (s32)actor);
+    barrier_cse(actor, 0, (s32)F5_PTR_ADDR(actor));
     ((BirkinG1AltExecFn *)k_birkin_g1_retreat_yaw_room_a)[actor->sub_routine](actor, anim_hdr, anim_data);
 }
 
@@ -3902,7 +3902,7 @@ void birkin_g1_die_counter_retreat(BirkinG1CounterRetreatActor *actor, s32 anim_
 }
 
 void birkin_g1_event(BirkinG1Work *actor) {
-    ((BirkinG1VoidFn) (&k_birkin_g1_event_grab_tbl)[actor->state.b.b1])();
+    F5_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
 }
 
 void birkin_g1_stub_b(void) {
@@ -3912,7 +3912,7 @@ void birkin_g1_stub_c(void) {
 }
 
 void birkin_g1_player_grab_update(BirkinG1Work *actor) {
-    ((BirkinG1VoidFn) (&k_birkin_g1_event_grab_tbl)[actor->state.b.b1])();
+    F5_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
 }
 
 void birkin_g1_player_hit_knockback(BirkinG1Work *actor, s32 anim_hdr, s32 anim_data) {
@@ -3981,7 +3981,7 @@ void birkin_g1_player_slam_slide(BirkinG1Work *actor, s32 anim_hdr, s32 anim_dat
 }
 
 void birkin_g1_player_death_update(BirkinG1Work *actor) {
-    ((BirkinG1VoidFn) (&k_birkin_g1_pl_death_tbl)[actor->state.b.b1])();
+    F5_FPTR_LOAD(&(&k_birkin_g1_pl_death_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
 }
 
 void birkin_g1_player_smash_death(BirkinG1PlayerDeathActor *actor, s32 anim_hdr, s32 anim_data) {
@@ -4113,7 +4113,7 @@ void birkin_g1_step_face_anim(BirkinG1Work *actor, void *head_part, BirkinG1Face
     u8 duration;
     BirkinG1FaceAnimKey *key;
 
-    key = (BirkinG1FaceAnimKey *)((u32)(actor->face_anim_idx * sizeof(BirkinG1FaceAnimKey)) + (u32)anim_keys);
+    key = F5_PTR(BirkinG1FaceAnimKey, (u32)(actor->face_anim_idx * sizeof(BirkinG1FaceAnimKey)) + F5_PTR_ADDR(anim_keys));
     pose_id = key->pose;
     if (pose_id != INVALID_IDX_U8) {
         duration = key->duration;

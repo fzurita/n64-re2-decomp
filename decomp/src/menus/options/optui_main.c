@@ -1272,7 +1272,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             ((u8 *)p)[3] = 0;
             F5_PTR_SET(p->tex_info, void, g_optui_font_tex_info);
             p->pad1A = 0;
-            ((OptuiDigitOtState *)g_game_state_hi)->ot_ptr = (s32)prim_draw_poly_ft4_quad((void *)((OptuiDigitOtState *)g_game_state_hi)->ot_ptr, p, 0);
+            ((OptuiDigitOtState *)g_game_state_hi)->ot_ptr = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((OptuiDigitOtState *)g_game_state_hi)->ot_ptr), p, 0));
             F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
         }
     } while (i != 0);

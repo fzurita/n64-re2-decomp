@@ -1173,7 +1173,7 @@ s32 super_tyrant_damage(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 ani
         work->routine.b.routine_1 = BYTE_MASK_U;
         super_tyrant_select_damage_react((TyrantDamageWork *)work);
     }
-    return k_super_tyrant_damage_react_tbl[work->react_type]((s32)work, anim_bank_a, anim_bank_b);
+    return k_super_tyrant_damage_react_tbl[work->react_type]((s32)F5_PTR_ADDR(work), anim_bank_a, anim_bank_b);
 }
 
 void super_tyrant_damage_ignore(TyrantDamageDispatchWork *work) {

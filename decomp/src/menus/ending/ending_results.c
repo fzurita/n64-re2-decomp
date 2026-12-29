@@ -472,26 +472,26 @@ void ending_state_fade_in(void) {
 
     u16 flags;
 
-    if (*(u16 *)((s32)&g_ending_unlock_flags) & 1) {
+    if (g_ending_unlock_flags & 1) {
         if (fade_is_channel_done(0) != 0) {
-            *(s8 *)((s32)&g_ending_main_state) = 1;
-            *(u16 *)((s32)&g_ending_unlock_flags) ^= 1;
+            g_ending_main_state = 1;
+            g_ending_unlock_flags ^= 1;
         }
     } else {
         fade_start_channel(ENDING_FADE_CHAN_MODE, ENDING_FADE_RATE_IN, 7, 1);
-        (*(s8 *)((void *)((s32)&g_ending_main_state))) = 0;
-        flags = *(u16 *)((s32)&g_ending_unlock_flags) | 1;
-        *(u16 *)((s32)&g_ending_unlock_flags) = flags;
+        g_ending_main_state = 0;
+        flags = g_ending_unlock_flags | 1;
+        g_ending_unlock_flags = flags;
         if (flags & ENDING_FLAG_BG_KEEP) {
             fade_set_bg_clear_mode(0, 0);
-            *(u16 *)((s32)&g_ending_unlock_flags) ^= ENDING_FLAG_BG_KEEP;
+            g_ending_unlock_flags ^= ENDING_FLAG_BG_KEEP;
         } else {
             fade_set_bg_clear_mode(2, 1);
         }
-        if ((*(u16 *)((void *)((s32)&g_ending_unlock_flags))) & ENDING_FLAG_SHOW_LABEL) {
-            ending_set_label_flags(*(s32 *)((s32)&g_ending_fade_label_idx), 1, 0);
-            *(s32 *)((s32)&g_ending_fade_label_idx) = 0;
-            (*(u16 *)((void *)((s32)&g_ending_unlock_flags))) = (u16) ((*(u16 *)((void *)((s32)&g_ending_unlock_flags))) ^ ENDING_FLAG_SHOW_LABEL);
+        if (g_ending_unlock_flags & ENDING_FLAG_SHOW_LABEL) {
+            ending_set_label_flags((s32)g_ending_fade_label_idx, 1, 0);
+            g_ending_fade_label_idx = 0;
+            g_ending_unlock_flags = (u16)(g_ending_unlock_flags ^ ENDING_FLAG_SHOW_LABEL);
         }
     }
 }
@@ -502,31 +502,31 @@ void ending_state_fade_out(void) {
     u16 next_flags;
     u16 cur_flags;
 
-    flags = *(u16 *)((s32)&g_ending_unlock_flags);
+    flags = g_ending_unlock_flags;
     if (flags & 2) {
         if ((g_fade_channels < 0) || (g_fade_channels == S16_MAX_VAL)) {
             next_flags = flags ^ 2;
-            *(u16 *)((s32)&g_ending_unlock_flags) = next_flags;
+            g_ending_unlock_flags = next_flags;
             if (next_flags & 4) {
-                *(u16 *)((s32)&g_ending_unlock_flags) = flags ^ 6;
-                *(s8 *)((s32)&g_ending_main_state) = 3;
+                g_ending_unlock_flags = flags ^ 6;
+                g_ending_main_state = 3;
             } else if (next_flags & 8) {
-                *(u16 *)((s32)&g_ending_unlock_flags) = flags ^ ENDING_FLAG_FADE_TO_SEQ_XOR;
-                (*(s8 *)((void *)((s32)&g_ending_main_state))) = 1;
+                g_ending_unlock_flags = flags ^ ENDING_FLAG_FADE_TO_SEQ_XOR;
+                g_ending_main_state = 1;
             } else {
-                (*(s8 *)((void *)((s32)&g_ending_main_state))) = 0;
+                g_ending_main_state = 0;
             }
-            cur_flags = (*(u16 *)((void *)((s32)&g_ending_unlock_flags)));
+            cur_flags = g_ending_unlock_flags;
             if (cur_flags & ENDING_FLAG_CLEAR_LABELS) {
-                (*(u16 *)((void *)((s32)&g_ending_unlock_flags))) = (u16) (cur_flags ^ ENDING_FLAG_CLEAR_LABELS);
+                g_ending_unlock_flags = (u16)(cur_flags ^ ENDING_FLAG_CLEAR_LABELS);
                 ending_set_label_flags(-1, 0, 1);
             }
             fade_set_bg_clear_mode(2, 1);
         }
     } else {
         fade_start_channel(ENDING_FADE_CHAN_MODE, ENDING_FADE_RATE_OUT, 7, 1);
-        (*(s8 *)((void *)((s32)&g_ending_main_state))) = 2;
-        *(u16 *)((s32)&g_ending_unlock_flags) |= 2;
+        g_ending_main_state = 2;
+        g_ending_unlock_flags |= 2;
     }
 }
 

@@ -756,7 +756,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
             }
         }
         pp++;
-        if (((u32)ret << 1) & 1U) {
+        if ((F5_PTR_ADDR(ret) << 1) & 1U) {
             pp++;
         }
     } while (pp != F5_PTR_GET(g->enemy_list_end, EnemyHitObjPtrCell));
@@ -858,13 +858,13 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
             pp++;
         }
     } while (--cnt != 0);
-    if (((u32)origin << 1) & 1U) {
-        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
-        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
-        pp = (F5_PTR_CELL(PlayerHitWork) *)((u32)pp + (u32)origin);
-        i += (s32)origin;
-        i += (s32)origin;
-        i += (s32)origin;
+    if ((F5_PTR_ADDR(origin) << 1) & 1U) {
+        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        i += (s32)F5_PTR_ADDR(origin);
+        i += (s32)F5_PTR_ADDR(origin);
+        i += (s32)F5_PTR_ADDR(origin);
         if (pp && i) ret = NULL;
     }
     return ret;
@@ -918,7 +918,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
     u16 idx = player->aim_pose_flags.raw >> 13;
 
     if (player->state_sub.b.sub_state == 0) {
-        if (((u32)player << 1) & 1U) {
+        if ((F5_PTR_ADDR(player) << 1) & 1U) {
             idx = pad_input;
         }
         player->state_sub.b.sub_state = 1;

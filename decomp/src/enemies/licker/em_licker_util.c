@@ -1016,7 +1016,7 @@ s32 licker_avoid_wall_obstacle(LickerWallAvoidWork *work, s16 turn_step, s32 inv
     sca_check_actor_collision(&pos, LICKER_AVOID_COL_RADIUS, 1 << work->floor_level, LICKER_AVOID_COL_MASK);
     if (((GameStateAvoidSense *)g_game_state)->sca_hit_box != 0) {
         if (work->avoid_turn_dir == 0) {
-            s32 ang = ((((u16)sca_get_box_edge_dir(&work->pos_x, (void *)((GameStateAvoidSense *)g_game_state)->sca_hit_box)) << LICKER_CLIMB_DIR_SHIFT) + ANGLE_180) & ANGLE_MASK;
+            s32 ang = ((((u16)sca_get_box_edge_dir(&work->pos_x, F5_PTR(void, ((GameStateAvoidSense *)g_game_state)->sca_hit_box))) << LICKER_CLIMB_DIR_SHIFT) + ANGLE_180) & ANGLE_MASK;
             diff = (work->yaw & ANGLE_MASK) - ang;
             abs_diff = diff < 0 ? -diff : diff;
             if (abs_diff > ANGLE_180) {

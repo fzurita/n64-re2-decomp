@@ -1213,7 +1213,7 @@ void gameover_state_fade_out(void) {
         intensity -= GAMEOVER_LIGHT_FADE_STEP;
     }
     p->intensity = intensity;
-    if (((u32)p << 1) & 1U) {
+    if ((F5_PTR_ADDR(p) << 1) & 1U) {
         u32 d0 = p->header[0], d1 = p->header[1], d2 = p->header[2];
         off = p->header[3];
         p->header[0] = d0 + d1 + d2 + off;
@@ -1545,7 +1545,7 @@ void gameover_blood_phase_ripple(void) {
             p++;
         }
     }
-    if (((u32)p << 1) & 1U) {
+    if ((F5_PTR_ADDR(p) << 1) & 1U) {
         u8 *raw = (u8 *)p;
         if (raw[0] & 1) {
             s32 t1 = raw[0];

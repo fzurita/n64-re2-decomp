@@ -1459,7 +1459,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     actor->hp_thresh_b = IVY_HP_THRESH_DEFAULT;
     actor->hp_thresh_a = IVY_HP_THRESH_DEFAULT;
     s4->half_hp = (s16)actor->hp >> 1;
-    if (((u32)actor << 1) & 1U) { actor->vel_x = i; }
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->vel_x = i; }
     F5_PTR_SET(actor->target_actor, u8, &g_common_flags - IVY_TARGET_PTR_COMMON_OFS);
     actor->head_part_idx = IVY_PART_HEAD;
     i = 0;
@@ -1512,7 +1512,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
         if (!ok) {
             break;
         }
-        t = (IvyTendrilSpawnDef *)((u32)(*tbl++ * sizeof(IvyTendrilSpawnDef)) + (u32)tbase);
+        t = F5_PTR(IvyTendrilSpawnDef, (u32)(*tbl++ * sizeof(IvyTendrilSpawnDef)) + F5_PTR_ADDR(tbase));
         sub = (IvyTendrilActor *)em_mgr_spawn_enemy(EM_ID_IVY_TENDRIL);
         if (sub != 0) {
             s32 idx = i;
@@ -1526,7 +1526,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
             sub->floor_id = actor->floor_id;
             sub->is_primary = (idx == rnd);
             sub->slot_idx = i;
-            if ((((u32)sub) << 1) & 1U) {
+            if ((F5_PTR_ADDR(sub) << 1) & 1U) {
                 bit = 0;
             }
             s4->tendril_mask |= bit << idx;
@@ -3507,7 +3507,7 @@ void ivy_spawn_esp(IvySpawnEspWork *actor, u8 part_idx, u8 esp_idx) {
     u32 type;
 
     ent = &k_ivy_esp_def_tbl[esp_idx];
-    w = (IvySpawnEspWork *)((u32)actor | (((u32)actor << 1) & 1U));
+    w = F5_PTR(IvySpawnEspWork, F5_PTR_ADDR(actor) | ((F5_PTR_ADDR(actor) << 1) & 1U));
     if (w->target_partner != 0) {
         pl = F5_PTR_GET(((IvySpawnEspGameState *)g_game_state)->partner_actor, IvySpawnEspWork);
     } else {

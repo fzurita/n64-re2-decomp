@@ -1287,7 +1287,7 @@ s32 tyrant_check_punch_hit(TyrantActor *actor, s32 part_idx, s32 min_frame, s32 
     u8 frame;
     TyrantPart *part;
 
-    part = (TyrantPart *)((u32)(part_idx * sizeof(TyrantPart)) + (u32)F5_PTR_GET(actor->parts, TyrantPart));
+    part = F5_PTR(TyrantPart, (u32)(part_idx * sizeof(TyrantPart)) + F5_PTR_ADDR(F5_PTR_GET(actor->parts, TyrantPart)));
     dx = p58[0] - part->world_x.w;
     dz = p58[2] - part->world_z.w;
     dist = gte_sqrt_u32((dx * dx) + (dz * dz));
@@ -1310,7 +1310,7 @@ hit_miss:
 
 s32 tyrant_check_sweep_hit(TyrantSweepWork *actor, s32 part_idx, u16 min_frame, u16 max_frame, s32 arc_pad, s32 extra_reach) {
 
-    TyrantSweepPart *part = (TyrantSweepPart *)((u32)(part_idx * sizeof(TyrantSweepPart)) + (u32)F5_PTR_GET(actor->parts, TyrantSweepPart));
+    TyrantSweepPart *part = F5_PTR(TyrantSweepPart, (u32)(part_idx * sizeof(TyrantSweepPart)) + F5_PTR_ADDR(F5_PTR_GET(actor->parts, TyrantSweepPart)));
     TyrantSweepWork *pl = (TyrantSweepWork *)g_player_actor;
     s16 ox = actor->prev_hand_x;
     s16 oz = actor->prev_hand_z;

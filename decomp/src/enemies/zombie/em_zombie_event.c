@@ -541,7 +541,7 @@ void zombie_event_die(ZombieDieWork *actor, s32 anim_seq, s32 skel_data) {
         }
         break;
     case ZOMBIE_EVENT_DIE_DONE:
-        if (((u32)actor << 1) & 1U) {
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) {
             blood_pos_ptr = (SVECTOR *)actor;
             blood_pos_ptr->vx = 0;
         }

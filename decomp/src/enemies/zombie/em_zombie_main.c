@@ -762,7 +762,7 @@ extern void zombie_update_severed_head(ZombieUpdateActor *);
 extern void zombie_spawn_water_splash(ZombieUpdateActor *);
 extern void zombie_update_severed_arm(ZombieUpdateActor *);
 extern void shadow_alloc_slot(void **, s32, s32, s32, void *);
-extern void shadow_post_render_noop(void);
+extern void shadow_post_render_noop(void *, s32, s32, s32);
 extern void t64rq_bind_secondary_tex_variant(ZombieInitActor *, ZombieInitPart *, s32);
 extern void zombie_apply_burn_fx(ZombieInitActor *);
 extern void zombie_pl_bite_dispatch(void *);
@@ -1018,25 +1018,25 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
 
     if (actor->actor_id == EM_ID_ZOMBIE_GUY1) {
         if (actor_rand_u8() & 1) {
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[8].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[8].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
         }
         if (!(actor_rand_u8() & 1)) {
             p = F5_PTR_GET(actor->parts, ZombieInitPart);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&p->tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[16].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[1].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[2].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[3].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[4].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[5].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[6].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[7].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[9].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[10].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[11].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[12].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[13].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            ((void (*)(void *, s32, s32, s32))shadow_post_render_noop)(&F5_PTR_GET(actor->parts, ZombieInitPart)[14].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            shadow_post_render_noop(&p->tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[16].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[1].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[2].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[3].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[4].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[5].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[6].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[7].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[9].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[10].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[11].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[12].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[13].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[14].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
         }
     }
     if (actor->actor_id == EM_ID_ZOMBIE_1F) {

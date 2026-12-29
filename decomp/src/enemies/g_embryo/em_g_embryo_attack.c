@@ -876,7 +876,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         }
         if (!(((EmbryoLatchGameState *)g_game_state)->s18000.player_grab_flags & S8_SIGN_BIT)) {
             u8 st = ((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b0;
-            if ((st | (((u32)work << 1) & 1U)) == 5) {
+            if ((st | ((F5_PTR_ADDR(work) << 1) & 1U)) == 5) {
                 ((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b2 = 2;
                 if (st == 5) {
                     goto c9_done;
@@ -1471,7 +1471,7 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *work, s32 anim_bank_a, s32 anim_
 }
 
 void g_embryo_pl_latched_dispatch(void *actor) {
-    ((EmbryoStateFn)(&k_g_embryo_pl_latched_tbl)[((EmbryoStateHdr *)actor)->sub_state])();
+    F5_FPTR_LOAD(&(&k_g_embryo_pl_latched_tbl)[((EmbryoStateHdr *)actor)->sub_state], EmbryoStateFn)();
 }
 
 void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1544,5 +1544,5 @@ void g_embryo_pl_latched_update(EmbryoPlayerLatchedWork *work, s32 anim_bank_a, 
 }
 
 void g_embryo_pl_death_dispatch(void *actor) {
-    ((EmbryoStateFn)(&k_g_embryo_pl_death_tbl)[((EmbryoStateHdr *)actor)->sub_state])();
+    F5_FPTR_LOAD(&(&k_g_embryo_pl_death_tbl)[((EmbryoStateHdr *)actor)->sub_state], EmbryoStateFn)();
 }

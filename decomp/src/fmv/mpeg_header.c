@@ -116,7 +116,7 @@ s32 mpeg_get_headers(void) {
 
     F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_base_layer);
     ret = mpeg_get_hdr();
-    if (*(s32 *)((s32)&g_mpeg_two_streams) != 0) {
+    if (*(s32 *)&g_mpeg_two_streams != 0) {
         F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_enhan_layer);
         mpeg_get_hdr();
         F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_base_layer);

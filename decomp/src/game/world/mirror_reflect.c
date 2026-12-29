@@ -219,7 +219,7 @@ s32 mirror_alloc_passthrough_b(s32 unused, s32 val) {
 void mirror_reloc_model_ptrs(MirrorModelHeader *hdr) {
     s32 cnt = hdr->chunk_cnt;
     MirrorModelChunk *p = hdr->arr;
-    u32 base = (u32)p;
+    u32 base = F5_PTR_ADDR(p);
 
     do {
         p->vert_off += base;
@@ -295,19 +295,19 @@ void mirror_reflect_cam_matrix(MirrorCamCut *src, MirrorCamCut *dst, u8 axis, s1
 }
 
 u8 mirror_is_point_visible(void *cam_cut_ptr, u32 axis, void *pos_ptr) {
-    s32 cam_addr = (s32)cam_cut_ptr;
-    s32 pos_addr = (s32)pos_ptr;
+    s32 cam_addr = (s32)F5_PTR_ADDR(cam_cut_ptr);
+    s32 pos_addr = (s32)F5_PTR_ADDR(pos_ptr);
     MirrorPlaneGameState *g = (MirrorPlaneGameState *)g_game_state;
     s32 off = (axis * 8) & MIRROR_AXIS_VEC_MASK;
-    s32 a = ((MirrorPlaneVec *)(pos_addr - off))->c2 - g->mirror_plane_coord;
-    s32 b = ((MirrorPlaneVec *)(cam_addr - off))->c3 - g->mirror_plane_coord;
+    s32 a = F5_PTR(MirrorPlaneVec, pos_addr - off)->c2 - g->mirror_plane_coord;
+    s32 b = F5_PTR(MirrorPlaneVec, cam_addr - off)->c3 - g->mirror_plane_coord;
 
     if ((a ^ b) < 0) {
         return 0;
     }
     {
-        s32 v0 = ((MirrorPlaneVec *)(off + pos_addr))->c0;
-        s32 v1 = ((MirrorPlaneVec *)(off + cam_addr))->c1;
+        s32 v0 = F5_PTR(MirrorPlaneVec, off + pos_addr)->c0;
+        s32 v1 = F5_PTR(MirrorPlaneVec, off + cam_addr)->c1;
         return (u32)((((v0 - v1) * b) / (a + b) + v1) - g->mirror_span_min) < (u32)(g->mirror_span_max - g->mirror_span_min);
     }
 }

@@ -2465,12 +2465,12 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     dst->user_ptr_1 = 0;
     dst->ext_work_0 = 0;
     F5_PTR_SET(g->game_block.em_pool_cursor, G5TipHitboxCloneActor, skelanim_assign_part_buffer(dst, res));
-    if (((u32)dst << 1) & 1U) {
+    if ((F5_PTR_ADDR(dst) << 1) & 1U) {
         s32 a = dst->model_data_ptr;
         s32 b = dst->anim_ptr_b;
-        p = (G5TipHitboxCloneActor *)dst->anim_ptr_a;
+        p = F5_PTR(G5TipHitboxCloneActor, dst->anim_ptr_a);
         dst->model_data_ptr = a + b;
-        dst->anim_ptr_a = (s32)p;
+        dst->anim_ptr_a = (s32)F5_PTR_ADDR(p);
         dst->anim_ptr_b = a - b;
     }
     return dst;
@@ -2497,7 +2497,7 @@ void g5_tentacle_update_rumble(G5RumbleActor *actor) {
         pad_rumble_add_large(3, G5_RUMBLE_SHAKE_POWER, 0);
 #endif
         pad_rumble_add_ramp(G5_RUMBLE_SHAKE_RAMP_DUR, G5_RUMBLE_SHAKE_POWER, 0, 3);
-    } else if ((((u32)actor << 1) & 1U) != 0) {
+    } else if (((F5_PTR_ADDR(actor) << 1) & 1U) != 0) {
         f = actor->tentacle_idx;
         actor->rumble_mask = f;
     }

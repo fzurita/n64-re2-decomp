@@ -279,7 +279,7 @@ void fmvrsp_dispatch_scale_blit(u32 src_addr, u32 dst_addr, u32 src_width, u32 s
     g_fmvrsp_scale_blit_params.rsp_const_3 = FMVRSP_SCALE_CONST_3;
     g_fmvrsp_scale_blit_params.rsp_const_4 = FMVRSP_SCALE_CONST_4;
     g_fmvrsp_scale_blit_params.rsp_const_5 = FMVRSP_SCALE_CONST_5;
-    g_fmvrsp_scale_blit_params.lut_addr = (u32)&k_fmvrsp_scale_blit_lut & FMVRSP_PHYS_ADDR_MASK;
+    g_fmvrsp_scale_blit_params.lut_addr = F5_PTR_ADDR(&k_fmvrsp_scale_blit_lut) & FMVRSP_PHYS_ADDR_MASK;
     g_fmvrsp_scale_blit_params.x_step_8 = x_step * 8;
     g_fmvrsp_scale_blit_params.y_step_copy = y_step;
     g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * 16) + g_game_state.cut_no) | FMVRSP_ASSET_KEY_FLAG;

@@ -610,7 +610,7 @@ u32 esp_load_banks(u8 *bank_ids, u32 arena_ptr, s32 slot_base) {
         sz = rom_archive_load_entry(k_esp_bank_rom_ids[id], F5_PTR(void, arena_ptr), 1, &k_tag_eff);
         arena_ptr += sz;
         F5_PTR_SET(g_esp_bank_hdr_ptrs[id], void, F5_PTR(void, ptr));
-        hdr = camutil_bswap32(*(u32 *)ptr);
+        hdr = camutil_bswap32(*F5_PTR(u32, ptr));
         hi = hdr >> 16;
         F5_PTR_SET(g_esp_bank_data_ptrs[id], void, F5_PTR(void, ptr + ((((hdr & HALFWORD_MASK) * 2) + hi + 2) * 4)));
     } while (i < ESP_COMMON_BANK_MAX);
@@ -744,12 +744,12 @@ found1:
         EspBasicSlot *base_slot = (EspBasicSlot *)g_esp_slot_pool;
         s16 *cur;
         s32 k;
-        if (((u32)p << 1) & 1U) { g_esp_slot_body_pool[0] = 0; goto err2; }
+        if ((F5_PTR_ADDR(p) << 1) & 1U) { g_esp_slot_body_pool[0] = 0; goto err2; }
         do {
             if (idx == 0) {
                 goto err2;
             }
-            q = (EspBasicSlot *)((u32)(idx * sizeof(EspBasicSlot)) + (u32)base_slot);
+            q = F5_PTR(EspBasicSlot, (u32)(idx * sizeof(EspBasicSlot)) + F5_PTR_ADDR(base_slot));
             do {
                 q--;
                 idx--;
@@ -979,7 +979,7 @@ found1:
     p->size_param_b = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->size_param_b);
     p->rot_vel_x = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_x);
     p->rot_vel_y = camutil_bswap16(F5_PTR_GET(p->sub.seq_cmd_ptr, EspExtRotSeqHead)->rot_vel_y);
-    if (((u32)p << 1) & 1U) {
+    if ((F5_PTR_ADDR(p) << 1) & 1U) {
         p->cmd_state_word = (s32)spawn_desc;
     }
     p->sub.rot_xy = rot_arg->rot_xy;
@@ -993,7 +993,7 @@ found1:
             if (idx == 0) {
                 goto err2;
             }
-            q = (EspExtRotSlot *)((u32)(idx * sizeof(EspExtRotSlot)) + (u32)base_slot);
+            q = F5_PTR(EspExtRotSlot, (u32)(idx * sizeof(EspExtRotSlot)) + F5_PTR_ADDR(base_slot));
             do {
                 q--;
                 idx--;
@@ -1036,7 +1036,7 @@ found1:
             goto outer_loop;
         }
     }
-    if (((u32)p << 1) & 1U) {
+    if ((F5_PTR_ADDR(p) << 1) & 1U) {
         s32 s0_grab = (s32)first_idx + cnt;
         s32 r = camutil_bswap16(s0_grab + cnt);
         p->cmd_state_word = r + s0_grab;

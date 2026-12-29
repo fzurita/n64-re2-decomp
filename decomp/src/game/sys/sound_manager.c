@@ -736,7 +736,7 @@ void sndmgr_queue_sfx_3d(u32 packed_sfx, s32 *pos_xyz) {
                 SndSfxQueueItemSigned *sc;
                 ((SndChanPrioSigned *)g_snd_sfx_chan_prios)[ch].prio = pri & 7;
                 ((SndChanPrioSigned *)g_snd_sfx_chan_prios)[ch].chan_idx = ch;
-                sc = (SndSfxQueueItemSigned *)((u32)(ch * sizeof(SndSfxQueueItemSigned)) + (u32)g_snd_sfx_chan_queue);
+                sc = F5_PTR(SndSfxQueueItemSigned, (u32)(ch * sizeof(SndSfxQueueItemSigned)) + F5_PTR_ADDR(g_snd_sfx_chan_queue));
                 sc->sfx_idx = idx;
                 sc->active = 1;
                 sc->bank_id = bank;
@@ -819,7 +819,7 @@ void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
     ((SndChanPrio *)g_snd_sfx_chan_prios)[ch].prio = pri & 7;
     ((SndChanPrio *)g_snd_sfx_chan_prios)[ch].chan_idx = ch;
     {
-        SndSfxQueueItem *c = (SndSfxQueueItem *)((u32)(ch * SND_SFX_QUEUE_ITEM_SIZE) + (u32)g_snd_sfx_chan_queue);
+        SndSfxQueueItem *c = F5_PTR(SndSfxQueueItem, (u32)(ch * SND_SFX_QUEUE_ITEM_SIZE) + F5_PTR_ADDR(g_snd_sfx_chan_queue));
         c->active = 1;
         c->sfx_idx = sfx_idx;
         c->bank_id = vol;
@@ -859,8 +859,9 @@ void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)actor->pos_z;
         ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].is_3d = 1;
     }
-    if (((u32)actor << 1) & 1U) {
-        ((SndCheckChPriorityRawFn)sndmgr_check_ch_priority)(pan, cnt, attr);
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+        SndCheckChPriorityRawFn fn = (SndCheckChPriorityRawFn)(void *)sndmgr_check_ch_priority;
+        fn(pan, cnt, attr);
         pri = actor->be_flg;
         actor->pos_x = pri;
     }
@@ -1069,7 +1070,7 @@ void sndmgr_flush_sfx_queue(void) {
                 q->active = 0;
             }
         }
-        if (&((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i] < ((SndFlushChanPrio *)((u32)g_snd_sfx_chan_prios | (((u32)g_snd_sfx_chan_prios << 1) & 1U)) + 22) || sndFXCheck(g_snd_sfx_voice_handles[ch]) == -1) {
+        if (&((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i] < (F5_PTR(SndFlushChanPrio, F5_PTR_ADDR(g_snd_sfx_chan_prios) | ((F5_PTR_ADDR(g_snd_sfx_chan_prios) << 1) & 1U)) + 22) || sndFXCheck(g_snd_sfx_voice_handles[ch]) == -1) {
             ((SndFlushChanPrio *)g_snd_sfx_chan_prios)[i].prio = 0;
         }
     } while (i != 0);

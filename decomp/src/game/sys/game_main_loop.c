@@ -372,7 +372,7 @@ extern MainCtrl g_gameloop_ctrl;
 extern s32 bitflag_test(void *, s32);
 extern void camutil_rotate_vec_y(s16, void *, void *);
 
-void sprintf(char *, char *, ...);
+extern int sprintf(char *, const char *, ...);
 void main_kick_primary_rsp_task(void);
 void fade_set_bg_clear_mode(s32, s32);
 void fade_start_channel(s32, s32, s32, s32);
@@ -583,7 +583,7 @@ demo_end:
                 GameStateMainSub18000 *s18;
                 g->status_flags = 0;
                 g_gameloop_deferred_status_flags = 0;
-                s18 = (GameStateMainSub18000 *)((u32)g_game_state.sec_18000 | (((u32)g_game_state.sec_18000 << 1) & 1U));
+                s18 = F5_PTR(GameStateMainSub18000, F5_PTR_ADDR(g_game_state.sec_18000) | ((F5_PTR_ADDR(g_game_state.sec_18000) << 1) & 1U));
                 s18->engine_flags |= ENG_FLAG_TRANSITION_BUSY;
                 if (s18->system_flags & SYS_FLAG_OPEN_MENU_REQ) {
                     if (s18->engine_flags & ENG_FLAG_PAUSE_MENU_REQ) {
@@ -773,7 +773,7 @@ demo_end:
                     g->active_em_slot.s = g->active_em_slot.b[1];
                     for (ap = &g->actor_list[1]; ap != F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(Actor)); ap++) {
                         Actor *a = F5_PTR_GET(*ap, Actor);
-                        if (((u32)a << 1) & 1U) { a->rot_y = timer_frm; a->probe_x = timer_frm; }
+                        if ((F5_PTR_ADDR(a) << 1) & 1U) { a->rot_y = timer_frm; a->probe_x = timer_frm; }
                         F5_PTR_SET(g->cur_actor, Actor, a);
                         if ((a->flags & BE_FLAG_ALIVE) && !(a->attr_flags & S16_SIGN_BIT)) {
                             s32 dx = a->x - pl1->x;
@@ -833,7 +833,7 @@ demo_end:
             F5_PTR_SET(g->cur_actor, Actor, a);
             if (a->slot_idx != g_gameloop_skip_actor_id && (a->flags & BE_FLAG_ALIVE)) {
                 mi = F5_PTR_GET(a->shadow_info, ModelInfo);
-                if (((u32)a << 1) & 1U) { a->dist_to_player = (s32)&g->player; a->col_x = (s32)&g->player; }
+                if ((F5_PTR_ADDR(a) << 1) & 1U) { a->dist_to_player = (s32)F5_PTR_ADDR(&g->player); a->col_x = (s32)F5_PTR_ADDR(&g->player); }
                 if (a == &g->player) {
                     g_gameloop_pl_floor_probe_off.x = a->floor_probe_ofs;
                     g_gameloop_pl_floor_probe_off.z = 0;
@@ -906,7 +906,7 @@ exit_main:
         task_spawn(1, (void *)gameloop_wait_demo_exit);
     } else {
         g_title_return_mode = 1;
-        if (((u32)g << 1) & 1U) { g_cam_cut_pending_flag = g_title_return_mode; g_cam_cut_pending_flag = g_title_return_mode; }
+        if ((F5_PTR_ADDR(g) << 1) & 1U) { g_cam_cut_pending_flag = g_title_return_mode; g_cam_cut_pending_flag = g_title_return_mode; }
         main_reset_global_game_state();
     }
     task_chain(&g_title_ovl_base);

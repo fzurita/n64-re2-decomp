@@ -306,7 +306,7 @@ extern void task_exit(void);
 extern void task_sleep(s32);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void t64rq_unregister_tex_range(void *, void *, const void *);
-extern s32 sprintf(char *, const void *, ...);
+extern int sprintf(char *, const char *, ...);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
 extern void gte_comp_matrix_asm(s32, void *, void *);
@@ -498,7 +498,7 @@ void doortrans_render_objects(void) {
         g_doortrans_heap_peak_used = diff;
     }
     if (g_debug_hud_enable != 0) {
-        sprintf(buf, &k_fmt_doortrans_debug_stats, g_romdma_max_depth, g_rdt_load_step_counters[0], g_rdt_load_step_counters[1], g_rdt_load_step_counters[2], g_rdt_load_step_counters[3], g_rdt_load_step_counters[4]);
+        sprintf(buf, (const char *)&k_fmt_doortrans_debug_stats, g_romdma_max_depth, g_rdt_load_step_counters[0], g_rdt_load_step_counters[1], g_rdt_load_step_counters[2], g_rdt_load_step_counters[3], g_rdt_load_step_counters[4]);
         msg_printf_small(DOOR_DEBUG_HUD_X, DOOR_DEBUG_HUD_Y, 0, 0, buf);
     }
     six = 6; g_t64rq_render_pass_count = six;

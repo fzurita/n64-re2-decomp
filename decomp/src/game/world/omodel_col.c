@@ -934,7 +934,7 @@ extern s32 g_omodel_queue_entries;
 extern s32 gte_sqrt_u32(s32);
 extern MATRIX *gte_mtx_mul_inplace(void *, MATRIX *);
 extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, VECTOR *);
-extern void *memcpy(void *, const void *, u32);
+extern void *memcpy(void *, const void *, unsigned long);
 extern void *em_mgr_alloc_mesh_vtx_buf(void *, void *);
 extern s32 sca_check_object_collision(OmodelUpdateObj *, s32, s32);
 extern void gte_mtx_to_n64_mtx(void *, void *);
@@ -1398,7 +1398,7 @@ s32 col_omodel_vs_omodel(OmodelBoxObj *omodel_a, OmodelBoxObj *omodel_b) {
             ny += sy;
         }
         omodel_b->y = ny;
-        if (((u32)omodel_b << 1) & 1U) { omodel_b->x = ytmp + a0_134 + omodel_a->x + omodel_a->y + omodel_a->z + omodel_b->x; }
+        if ((F5_PTR_ADDR(omodel_b) << 1) & 1U) { omodel_b->x = ytmp + a0_134 + omodel_a->x + omodel_a->y + omodel_a->z + omodel_b->x; }
         return 1;
     }
     c1 = dx * (s32)sz;
@@ -1641,7 +1641,7 @@ s32 col_em_check_climb_drop(OmodelEnemyClimbObj *actor) {
             actor->phase = 2;
 ret1:
             actor->step = 0;
-            if (((u32)actor << 1) & 1U) {
+            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
                 actor->step = 1;
             }
             actor->climb_yaw = actor->yaw;

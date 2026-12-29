@@ -2074,7 +2074,7 @@ void crow_swoop_shove_update(CrowSwoopShoveActor *actor, s32 anim_a, s32 anim_b)
                 crow_set_substate((CrowActor *)actor, 8);
                 return;
             }
-            if ((((u32)actor) << 1) & 1U) {
+            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
                 c0 = actor->swoop_target_y;
                 actor->swoop_target_y = c0;
             }
@@ -2350,7 +2350,7 @@ void crow_peck_attack_update(CrowPeckAttackActor *actor, s32 anim_a, s32 anim_b)
 
 s32 crow_damage_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    return ((CrowStateExecFn) (&k_crow_damage_state_tbl)[actor->routine.s.r1.u])((s32)actor, anim_a, anim_b);
+    return F5_FPTR_LOAD(&(&k_crow_damage_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)F5_PTR_ADDR(actor), anim_a, anim_b);
 }
 
 void crow_damage_fall(CrowDamageFallActor *actor, s32 anim_a, s32 anim_b) {
@@ -2681,7 +2681,7 @@ void crow_unused_stub(void) {
 
 s32 crow_event_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    return ((CrowStateExecFn) (&k_crow_event_state_tbl)[actor->routine.s.r1.u])((s32)actor, anim_a, anim_b);
+    return F5_FPTR_LOAD(&(&k_crow_event_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)F5_PTR_ADDR(actor), anim_a, anim_b);
 }
 
 void crow_event_wait_trigger(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -2796,7 +2796,7 @@ void crow_event_fly_in(CrowActor *actor, s32 anim_a, s32 anim_b) {
 }
 
 void crow_dead_dispatch(CrowActor *actor) {
-    ((CrowVoidFn) (&k_crow_dead_state_tbl)[actor->routine.s.r1.u])();
+    F5_FPTR_LOAD(&(&k_crow_dead_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
 }
 
 void crow_dead_corpse_bleed(CrowDeadBleedActor *actor, s32 anim_a, s32 anim_b) {
@@ -3192,7 +3192,7 @@ void crow_set_collision_radius(CrowActor *actor, s16 radius) {
 }
 
 void crow_pl_pecked_dispatch(CrowActor *actor) {
-    ((CrowVoidFn) (&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u])();
+    F5_FPTR_LOAD(&(&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
 }
 
 void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {

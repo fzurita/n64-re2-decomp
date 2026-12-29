@@ -422,7 +422,7 @@ void n64_sched_update_thread_prios(void) {
 }
 
 void n64_sched_set_audio_cb(s32 audio_cb) {
-    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, (N64SchedAudioStepCb)audio_cb);
+    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, (N64SchedAudioStepCb)F5_PTR(void, audio_cb));
 }
 
 void n64_sched_clear_audio_cb(void) {

@@ -67,7 +67,7 @@ typedef union AudStreamU {
     AudStreamGsmBits g;
 } AudStreamU;
 
-extern void bzero(u8 *, s32);
+extern void bzero(void *, unsigned long);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf);
@@ -77,7 +77,7 @@ void audio_stream_slot_init(STREAM_SLOT_N64 *st, int gate_val_194, void *store_v
   bzero((u8 *)st, AUDIO_STREAM_SLOT_CLEAR_BYTES);
   st->frame_stride = GSM_FRAME_STRIDE_BYTES;
   st->gate_val_194 = gate_val_194;
-  st->stream_buf_ptr = (F5Ptr32)(u32)store_val_198;
+  st->stream_buf_ptr = (F5Ptr32)F5_PTR_ADDR(store_val_198);
   st->stream_buf_len = store_val_19c;
   st->decode_remaining = 0;
   st->gate_val_190 = (int)F5_PTR_ADDR(gate_val_190);

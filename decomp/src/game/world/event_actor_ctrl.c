@@ -398,7 +398,7 @@ extern void actor_turn_toward_yaw(EvtActRotateYawWork *, s32, s32);
 extern s32 actor_calc_turn_step_yaw(EvtActRotateYawWork *, s32, s32);
 extern void actor_apply_local_vel_yz(EvtActRootmotWork *, s32, s32);
 extern void actor_extract_anim_root_delta(EvtActRootmotWork *, void *, void *, s32);
-extern void *memcpy(void *, const void *, u32);
+extern void *memcpy(void *, const void *, unsigned long);
 extern u8 *arena_malloc_wrap(s32);
 void evtact_step_anim(EvtActStepAnimWork *actor, s32 anim_tbl, s32 anim_data);
 u8 evtact_turn_toward_point(EvtActTurnPointWork *actor, s32 anim_tbl, s32 anim_data);
@@ -972,7 +972,7 @@ u8 *re2_strncpy(u8 *dst, u8 *src, u32 max_len) {
 }
 
 s32 re2_memcpy_end(s32 dst_addr, s32 src_addr, s32 len) {
-    memcpy((void *)dst_addr, (void *)src_addr, len);
+    memcpy(F5_PTR(void, dst_addr), F5_PTR(void, src_addr), len);
     return dst_addr + len;
 }
 

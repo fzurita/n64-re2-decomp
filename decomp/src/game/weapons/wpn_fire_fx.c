@@ -782,7 +782,7 @@ void wpn_action_hold_aim(WpnHoldAimPlayer *player, s32 skel_data, s32 anim_data,
     s32 joy_x;
 
     if (((u8 *)player)[7] == 0) {
-        if (((u32)player << 1) & 1U) {
+        if ((F5_PTR_ADDR(player) << 1) & 1U) {
             idx = key_held;
         }
         ((u8 *)player)[7] = 1;
@@ -864,7 +864,7 @@ void wpn_action_fire_gun(WpnFirePlayer *player, s32 skel_data, s32 anim_data, s3
         {
             s32 a2;
             if ((player->actor_id == WPN_ACTOR_ID_ADA || player->actor_id == WPN_ACTOR_ID_SHERRY) && (a2 = player->wpn_id & WPN_ID_MASK) == WPN_HANDGUN_LEON) {
-                { u32 z = (u32)player; if ((z << 1) & 1U) { a2 = 0; } }
+                { u32 z = F5_PTR_ADDR(player); if ((z << 1) & 1U) { a2 = 0; } }
                 wpn_update_aim_elevation(player, F5_PTR_GET(player->parts, WpnFireParts)->rhand_pos_y, a2);
             } else {
                 wpn_update_aim_elevation(player, F5_PTR_GET(player->parts, WpnFireParts)->lhand_pos_y, player->wpn_id & WPN_ID_MASK);

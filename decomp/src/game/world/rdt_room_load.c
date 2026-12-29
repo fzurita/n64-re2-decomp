@@ -378,7 +378,7 @@ void rdt_room_load_all(void) {
     STEP();
     g_rdt_room_load_pad_flag = 0;
     task_sleep(1);
-    if ((i & RDT_HIGH_BIT_CHECK) || ((u32)pl & RDT_HIGH_BIT_CHECK)) {
+    if ((i & RDT_HIGH_BIT_CHECK) || (F5_PTR_ADDR(pl) & RDT_HIGH_BIT_CHECK)) {
         g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     } else {
         g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
@@ -392,7 +392,7 @@ void rdt_room_load_all(void) {
     F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].end_flag = 0;
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rid_rom_id_ptrs[g->stage], u16)[g->room], F5_PTR_GET(g->rdt, RdtHdr)->rid_buf, 1, "RID");
-    if (((u32)ptr << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
+    if ((F5_PTR_ADDR(ptr) << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
     if (sz <= 0) {
         RidEntry *rid = F5_PTR_GET(g->rdt, RdtHdr)->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
@@ -426,8 +426,8 @@ void rdt_room_load_all(void) {
             return;
         }
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_flr_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "FLR");
@@ -435,8 +435,8 @@ void rdt_room_load_all(void) {
     if (sz >= 0) {
         ptr += sz;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_sca_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCA");
@@ -449,8 +449,8 @@ void rdt_room_load_all(void) {
         ptr += 12;
     }
     STEP();
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rvd_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "RVD");
     F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRvd, u8, ptr);
@@ -514,8 +514,8 @@ void rdt_room_load_all(void) {
     } else {
         ptr += sz;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScdX, u8, ptr);
     STEP();
@@ -528,8 +528,8 @@ void rdt_room_load_all(void) {
         stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScd, u8, ptr);
@@ -550,8 +550,8 @@ void rdt_room_load_all(void) {
         stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     i = 0;
@@ -563,7 +563,7 @@ void rdt_room_load_all(void) {
             s32 len = rom_archive_load_entry(F5_PTR_GET(F5_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], F5_PTR_CELL(u16))[g->room], u16)[i], ptr, S32_SIGN_BIT, "PR2");
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, ptr);
             len = bg_mask_unpack_pr2(ptr, len) + 7;
-            ptr = (u8 *)(((u32)ptr + len) & ~7);
+            ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + len) & ~7);
         } else {
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, (u8 *)-1);
         }
@@ -576,8 +576,8 @@ void rdt_room_load_all(void) {
     if (sz > 0) {
         ptr += sz;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     if (F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8) != 0) {
         F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8));
@@ -586,8 +586,8 @@ void rdt_room_load_all(void) {
         F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, ptr);
         ptr += 8;
     }
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     i = 0;
@@ -602,7 +602,7 @@ void rdt_room_load_all(void) {
             s32 sz2;
             sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, S32_SIGN_BIT, "E64");
             g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-            dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
+            dst = F5_PTR(u8, (F5_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
             F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
             src = ptr + RDT_E64_HDR_SIZE;
             sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
@@ -615,13 +615,13 @@ void rdt_room_load_all(void) {
             }
             src = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
             src += sz1;
-            dst = (u8 *)(((u32)src + 7) & ~7);
+            dst = F5_PTR(u8, (F5_PTR_ADDR(src) + 7) & ~7);
             F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
             esp_copy_palette_with_blood_mode(dst, src, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i);
             ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
         }
-        if ((u32)ptr & 7) {
-            ptr = (u8 *)(((u32)ptr + 7) & ~7);
+        if (F5_PTR_ADDR(ptr) & 7) {
+            ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
         }
         i++;
     }
@@ -643,7 +643,7 @@ void rdt_room_load_all(void) {
                 u32 sz1;
             s32 sz2;
                 g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-                dst = (u8 *)(((u32)ptr + RDT_E64_HDR_ALIGN_OFF) & ~7);
+                dst = F5_PTR(u8, (F5_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
                 F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
                 src = ptr + RDT_E64_HDR_SIZE;
                 sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
@@ -656,13 +656,13 @@ void rdt_room_load_all(void) {
                 }
                 { u8 *s2 = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
                 s2 += sz1;
-                dst = (u8 *)(((u32)s2 + 7) & ~7);
+                dst = F5_PTR(u8, (F5_PTR_ADDR(s2) + 7) & ~7);
                 F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
                 esp_copy_palette_with_blood_mode(dst, s2, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i); }
                 ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
             }
-            if ((u32)ptr & 7) {
-                ptr = (u8 *)(((u32)ptr + 7) & ~7);
+            if (F5_PTR_ADDR(ptr) & 7) {
+                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
             }
             idx++;
         }
@@ -703,12 +703,12 @@ void rdt_room_load_all(void) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
-                        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                        omd->model_ptr = (s32)ptr;
+                        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+                        omd->model_ptr = (s32)F5_PTR_ADDR(ptr);
                         sz = rom_archive_load_entry(id1, ptr, 1, "OMD");
                         if (sz > 0) {
                             ptr += sz;
-                            mdlutil_fixup_model_ptrs((void *)omd->model_ptr);
+                            mdlutil_fixup_model_ptrs(F5_PTR(void, omd->model_ptr));
                             prev_id1 = id1;
                             prev_54 = omd->model_ptr;
                         } else {
@@ -778,12 +778,12 @@ void rdt_room_load_all(void) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
-                        ptr = (u8 *)(((u32)ptr + 7) & ~7);
-                        omd->model_ptr = (s32)ptr;
+                        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+                        omd->model_ptr = (s32)F5_PTR_ADDR(ptr);
                         sz = rom_archive_load_entry(id1, ptr, 1, "OMD");
                         if (sz > 0) {
                             ptr += sz;
-                            mdlutil_fixup_model_ptrs((void *)omd->model_ptr);
+                            mdlutil_fixup_model_ptrs(F5_PTR(void, omd->model_ptr));
                             prev_id1 = id1;
                             prev_54 = omd->model_ptr;
                         } else {
@@ -813,14 +813,14 @@ void rdt_room_load_all(void) {
                 omd++;
                 i++;
             }
-            if (((u32)ptr << 1) & 1U) { g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; g_scd_col_chg_anim_timer = (s32)omd; }
+            if ((F5_PTR_ADDR(ptr) << 1) & 1U) { g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); }
         } else {
             F5_PTR_SET(g_rdt_rand_item_omd_buf, OmdEntry, 0);
         }
     }
     STEP();
-    if ((u32)ptr & 7) {
-        ptr = (u8 *)(((u32)ptr + 7) & ~7);
+    if (F5_PTR_ADDR(ptr) & 7) {
+        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
     }
     F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEdt, u8, ptr);
     ptr += rom_archive_load_entry(F5_PTR_GET(k_rdt_edt_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "EDT");
@@ -926,8 +926,8 @@ void rdt_room_compact_models(void) {
                 camutil_byte_copy((u8 *)HDR + dst_off, (u8 *)HDR + src_off, len);
                 diff = src_off - dst_off;
                 ENT(HDR, dst_idx)->off0 = ENT(HDR, i)->off0 - diff;
-                ((RdtCompactEntry *)(HDR->table_off + (u32)((RdtCompactEntry *)HDR + dst_idx)))->off1 =
-                    ((RdtCompactEntry *)(HDR->table_off + (u32)((RdtCompactEntry *)HDR + i)))->off1 - diff;
+                F5_PTR(RdtCompactEntry, HDR->table_off + F5_PTR_ADDR((RdtCompactEntry *)HDR + dst_idx))->off1 =
+                    F5_PTR(RdtCompactEntry, HDR->table_off + F5_PTR_ADDR((RdtCompactEntry *)HDR + i))->off1 - diff;
             }
             if (i != cnt - 1) {
                 dst_off += ENT(HDR, i)[1].off0 - src_off;

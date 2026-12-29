@@ -434,7 +434,7 @@ void spiderling_init(SpiderlingInitActor *work) {
     work->ai_work.fields.wiggle_yaw = SPIDERLING_WIGGLE_YAW_INIT;
     work->flags |= SPIDERLING_BE_FLAGS_INIT;
     work->ai_work.fields.jump_cooldown = actor_rand_u8() & BIT_MASK_5;
-    work->ai_work.words[0] = (s32)g_player_actor;
+    work->ai_work.words[0] = (s32)F5_PTR_ADDR(g_player_actor);
     work->col_box_cnt = 1;
     work->hit_oy = -SPIDERLING_HIT_EXTENT;
     work->hit_rad = SPIDERLING_HIT_EXTENT;
@@ -843,7 +843,7 @@ s32 spiderling_check_floor_or_water(SpiderlingWork *work) {
     } else {
         return 1;
     }
-    if ((((u32)work) << 1) & 1U) {
+    if ((F5_PTR_ADDR(work) << 1) & 1U) {
         s32 k = work->pos_x;
         c = work->pos_z;
         y10 = work->pos_y;

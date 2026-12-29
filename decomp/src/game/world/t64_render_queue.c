@@ -518,7 +518,7 @@ void t64rq_unregister_tex_range(void *addr_start, void *addr_end, const void *ta
     do {
         if (g->used_mask[i >> 5] & (1 << (i & BIT_MASK_5))) {
             u32 v = p->tex0;
-            if (v >= (u32)addr_start && v < (u32)addr_end) {
+            if (v >= F5_PTR_ADDR(addr_start) && v < F5_PTR_ADDR(addr_end)) {
                 p->tex0 = head;
                 head = i;
                 p->key |= BYTE_MASK;
@@ -663,8 +663,8 @@ void t64rq_flush_display_lists(void) {
 
     node = F5_PTR_GET(mgr->buckets[0].head, T64DrawNode);
     EMIT(GBI_CMD_MW_NUMLIGHT_W0, T64RQ_NUMLIGHT_STRIDE);
-    EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, (u32)&k_t64rq_default_light_ambient[2]);
-    EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, (u32)&k_t64rq_default_light_ambient[0]);
+    EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[2]));
+    EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[0]));
     EMIT(GBI_CMD_MW_CLIP_RNX_W0, GBI_CLIP_RATIO_POS);
     EMIT(GBI_CMD_MW_CLIP_RNY_W0, GBI_CLIP_RATIO_POS);
     EMIT(GBI_CMD_MW_CLIP_RPX_W0, GBI_CLIP_RATIO_NEG);
@@ -702,12 +702,12 @@ void t64rq_flush_display_lists(void) {
                     if (i > n) {
                         break;
                     }
-                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), (u32)lp);
+                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), F5_PTR_ADDR(lp));
                     lp += T64RQ_LIGHT_STRUCT_SIZE;
                     off += 3;
                     i++;
                 }
-                EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
+                EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), F5_PTR_ADDR(lg));
                 cur_lights = F5_PTR_GET(node->lights, LightGroup);
                 EMIT(GBI_CMD_MW_NUMLIGHT_W0, n * T64RQ_NUMLIGHT_STRIDE);
             }
@@ -798,7 +798,7 @@ void t64rq_flush_display_lists(void) {
                     s32 tex_cnt;
                     if (rn->flags & T64RQ_DRAW_FLAG_WRAP_UV) {
                         clamp = 0;
-                        if (((u32)g13 << 1) & 1U) { g13->unlit_mode = 1; }
+                        if ((F5_PTR_ADDR(g13) << 1) & 1U) { g13->unlit_mode = 1; }
                     } else {
                         clamp = 2;
                     }
@@ -839,13 +839,13 @@ void t64rq_flush_display_lists(void) {
                                 EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
                                 if (tex->fmt == T64_FMT_CI4_OPAQUE || tex->fmt == T64_FMT_CI4_XLU) {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, GBI_TEXTLUT_RGBA16_W1);
-                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.ci4.tlut);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, F5_PTR_ADDR(tex->data.ci4.tlut));
                                     EMIT(GBI_CMD_RDPTILESYNC_W0, 0);
                                     EMIT(GBI_CMD_SETTILE_TLUT_W0 | ((t & BIT_MASK_4) << 4), GBI_TILE_LOAD_W1);
                                     EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
                                     EMIT(GBI_CMD_LOADTLUT_W0, GBI_LOADTLUT_CI4_W1);
                                     EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_CI_W0, (u32)tex->data.ci4.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_CI_W0, F5_PTR_ADDR(tex->data.ci4.pixels));
                                     EMIT(GBI_CMD_SETTILE_CI_LOAD_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -863,13 +863,13 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else if (tex->fmt == T64_FMT_CI8_OPAQUE || tex->fmt == T64_FMT_CI8_XLU) {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, GBI_TEXTLUT_RGBA16_W1);
-                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.ci8.tlut);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, F5_PTR_ADDR(tex->data.ci8.tlut));
                                     EMIT(GBI_CMD_RDPTILESYNC_W0, 0);
                                     EMIT(GBI_CMD_SETTILE_TLUT_W0, GBI_TILE_LOAD_W1);
                                     EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
                                     EMIT(GBI_CMD_LOADTLUT_W0, GBI_LOADTLUT_CI8_W1);
                                     EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_CI_W0, (u32)tex->data.ci8.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_CI_W0, F5_PTR_ADDR(tex->data.ci8.pixels));
                                     EMIT(GBI_CMD_SETTILE_CI_LOAD_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -887,7 +887,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else if (tex->fmt == T64_FMT_IA4) {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_IA_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_IA_W0, F5_PTR_ADDR(tex->data.pixels));
                                     EMIT(GBI_CMD_SETTILE_IA_LOAD_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -905,7 +905,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else if (tex->fmt == T64_FMT_IA8) {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_IA_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_IA_W0, F5_PTR_ADDR(tex->data.pixels));
                                     EMIT(GBI_CMD_SETTILE_IA_LOAD_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -923,7 +923,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else if (tex->fmt == T64_FMT_RGBA32) {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_RGBA32_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA32_W0, F5_PTR_ADDR(tex->data.pixels));
                                     EMIT(GBI_CMD_SETTILE_RGBA32_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -941,7 +941,7 @@ void t64rq_flush_display_lists(void) {
                                     EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else {
                                     EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
-                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, F5_PTR_ADDR(tex->data.pixels));
                                     EMIT(GBI_CMD_SETTILE_RGBA16_W0 | (tmem & GBI_TMEM_MASK),
                                          GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
                                          (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
@@ -979,15 +979,15 @@ void t64rq_flush_display_lists(void) {
                                 flip = rn->flags & T64RQ_DRAW_FLAG_MIRROR_FLIP;
                                 if (cur_flip != flip) {
                                     cur_flip = flip;
-                                    EMIT_DF(GBI_CMD_MTX_PROJ_LOAD_W0, (u32)g13->mtx_proj);
+                                    EMIT_DF(GBI_CMD_MTX_PROJ_LOAD_W0, F5_PTR_ADDR(g13->mtx_proj));
                                     if (cur_flip != 0) {
                                         EMIT_DF(GBI_CMD_GEOMODE_CLR_CULL_BACK_W0, 0);
                                         EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_CULL_FRONT_W1);
-                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, (u32)g_gfx_mirror_view_mtx);
+                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, F5_PTR_ADDR(g_gfx_mirror_view_mtx));
                                     } else {
                                         EMIT_DF(GBI_CMD_GEOMODE_CLR_CULL_FRONT_W0, 0);
                                         EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_CULL_BACK_W1);
-                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, (u32)g_gfx_mirror_view_mtx - T64RQ_VIEW_MTX_MIRROR_OFFSET);
+                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, F5_PTR_ADDR(g_gfx_mirror_view_mtx) - T64RQ_VIEW_MTX_MIRROR_OFFSET);
                                     }
                                 }
                             if (rn->flags & T64RQ_DRAW_FLAG_PRIM_COLOR) {
@@ -1032,12 +1032,12 @@ void t64rq_flush_display_lists(void) {
                                         if (i > n) {
                                             break;
                                         }
-                                        EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), (u32)lp);
+                                        EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), F5_PTR_ADDR(lp));
                                         lp += T64RQ_LIGHT_STRUCT_SIZE;
                                         off += 3;
                                         i++;
                                     }
-                                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
+                                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), F5_PTR_ADDR(lg));
                                     EMIT(cmd_numlight, n * T64RQ_NUMLIGHT_STRIDE);
                                     cur_lights = F5_PTR_GET(rn->lights, LightGroup);
                                 }
@@ -1085,11 +1085,11 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
     u16 cnt2;
     s32 i, j, k;
 
-    cur = ((u32)alloc_addr + 3) & ~3;
+    cur = (F5_PTR_ADDR(alloc_addr) + 3) & ~3;
     if (table_offset < 0) {
         *out_tex_addrs = 0;
         *out_tex_handles = NULL;
-        return (void *)cur;
+        return F5_PTR(void, cur);
     }
     p = &k_t64rq_tex_set_rom_id_table[table_offset];
     cnt1 = *p++;
@@ -1101,12 +1101,12 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
     if (cnt1 == 0) {
         *out_tex_addrs = 0;
         *out_tex_handles = NULL;
-        return (void *)cur;
+        return F5_PTR(void, cur);
     }
-    out1 = (u32 *)cur;
+    out1 = F5_PTR(u32, cur);
     *out_tex_addrs = cur;
     cur += cnt1 * cnt2 * 4;
-    out2 = (s32 *)cur;
+    out2 = F5_PTR(s32, cur);
     *out_tex_handles = out2;
     cur += cnt1 * cnt2 * 4;
     j = 0;
@@ -1153,7 +1153,7 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
         }
         j++;
     }
-    return (void *)((cur + 7) & ~7);
+    return F5_PTR(void, (cur + 7) & ~7);
 }
 
 u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
@@ -1176,7 +1176,7 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
     cnt = *p++;
     typ = *p++;
     if (typ != 2) {
-        return (u32)t64rq_load_texture_set((void *)cur, out_tex_addrs, out_tex_handles, table_offset, out_dims);
+        return F5_PTR_ADDR(t64rq_load_texture_set(F5_PTR(void, cur), out_tex_addrs, out_tex_handles, table_offset, out_dims));
     }
     if (out_dims != NULL) {
         out_dims->tex_count = cnt;
@@ -1187,10 +1187,10 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
         *out_tex_handles = NULL;
         return cur;
     }
-    out1 = (u32 *)cur;
+    out1 = F5_PTR(u32, cur);
     *out_tex_addrs = cur;
     cur += cnt * 4;
-    out2 = (s32 *)cur;
+    out2 = F5_PTR(s32, cur);
     *out_tex_handles = out2;
     cur += cnt * 4;
     p2 = p + cnt;

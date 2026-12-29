@@ -727,7 +727,7 @@ hit:
         } while (count < total);
     }
 
-    if (((u32)actor << 1) & 1U) { count += 1; g_aot_saved_hit_idx_a = count; g_aot_saved_hit_idx_b = count; }
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) { count += 1; g_aot_saved_hit_idx_a = count; g_aot_saved_hit_idx_b = count; }
 
     return 0;
 }

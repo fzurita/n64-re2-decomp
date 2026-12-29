@@ -1316,10 +1316,10 @@ void alligator_init(Work *work, s32 anim_table, s32 anim_data) {
 }
 
 void alligator_ai_dispatch(AlligatorWork *work, s32 anim_table, s32 anim_data) {
-    ((AlligatorExecFn) (&k_alligator_ai_think_tbl)[work->routine.parts.sub_state])(work, anim_table, anim_data);
+    F5_FPTR_LOAD(&(&k_alligator_ai_think_tbl)[work->routine.parts.sub_state], AlligatorExecFn)(work, anim_table, anim_data);
     em_util_reset_anim_on_state(work, work->saved_routine_word);
     work->saved_routine_word = work->routine.word;
-    ((AlligatorExecFn) (&k_alligator_ai_action_tbl)[work->routine.parts.sub_state])(work, anim_table, anim_data);
+    F5_FPTR_LOAD(&(&k_alligator_ai_action_tbl)[work->routine.parts.sub_state], AlligatorExecFn)(work, anim_table, anim_data);
 }
 
 void alligator_intro_check(void) {
@@ -1936,7 +1936,7 @@ s32 alligator_damage_dispatch(AlligatorWork *work, s32 anim_table, s32 anim_data
             work->anim_state.bytes.anim_frame = (u8) (anim_frame - 2);
         }
     }
-    return ((AlligatorExecFn) (&k_alligator_damage_state_tbl)[work->hit_reaction])((void *) work, anim_table, anim_data);
+    return F5_FPTR_LOAD(&(&k_alligator_damage_state_tbl)[work->hit_reaction], AlligatorExecFn)((void *) work, anim_table, anim_data);
 }
 
 void alligator_damage_hit_continue(AlligatorWork *work, s32 anim_table, s32 anim_data) {
@@ -1946,8 +1946,8 @@ void alligator_damage_hit_continue(AlligatorWork *work, s32 anim_table, s32 anim
     alligator_spawn_weapon_hit_fx(work);
     work->routine.word = work->prev_routine_word;
     if (work->routine.parts.main_state == RE2_ROUTINE_MOVE) {
-        ((AlligatorThinkFn) (&k_alligator_ai_think_tbl)[work->routine.parts.sub_state])(work);
-        ((AlligatorExecFn) (&k_alligator_ai_action_tbl)[work->routine.parts.sub_state])(work, anim_table, anim_data);
+        F5_FPTR_LOAD(&(&k_alligator_ai_think_tbl)[work->routine.parts.sub_state], AlligatorThinkFn)(work);
+        F5_FPTR_LOAD(&(&k_alligator_ai_action_tbl)[work->routine.parts.sub_state], AlligatorExecFn)(work, anim_table, anim_data);
     }
 }
 
@@ -2229,14 +2229,14 @@ s32 alligator_die_dispatch(AlligatorWork *work, s32 anim_table, s32 anim_data) {
         work->routine.parts.sub_state = BYTE_MASK_U;
         alligator_reset_death_idx(work);
     }
-    return ((AlligatorDieExecFn) (&k_alligator_die_state_tbl)[work->hit_reaction])(work, anim_table, anim_data);
+    return F5_FPTR_LOAD(&(&k_alligator_die_state_tbl)[work->hit_reaction], AlligatorDieExecFn)(work, anim_table, anim_data);
 }
 
 void alligator_unused_stub(void) {
 }
 
 void alligator_pl_attack_dispatch(AlligatorWork *pl) {
-    ((AlligatorVoidFn) (&k_alligator_die_state_tbl)[pl->routine.parts.sub_state])();
+    F5_FPTR_LOAD(&(&k_alligator_die_state_tbl)[pl->routine.parts.sub_state], AlligatorVoidFn)();
 }
 
 void alligator_pl_swallowed(AlligatorPlSwallowActor *pl, s32 anim_table, s32 anim_data) {
@@ -2370,7 +2370,7 @@ void alligator_pl_knockback_back(AlligatorPlKnockbackActor *pl) {
         actor_apply_local_vel_xz(pl, 0);
         pl->routine.b[2] += skelanim_step_euler_keyframe(pl, F5_PTR(void, pl->kb_vel_x), F5_PTR(void, pl->kb_vel_z), GATOR_PL_ANIM_SPEED_NORMAL);
         do { pl->vel_x -= GATOR_PL_KBB_DECEL; } while (0);
-        if (((u32)pl << 1) & 1U) { pl->vel_y = 0; }
+        if ((F5_PTR_ADDR(pl) << 1) & 1U) { pl->vel_y = 0; }
         if (pl->vel_x < 0) {
             pl->vel_x = 0;
         }

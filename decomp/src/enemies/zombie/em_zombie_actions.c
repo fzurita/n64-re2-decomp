@@ -654,7 +654,7 @@ void zombie_feast_update(Work11 *zombie, s32 anim_tbl, s32 anim_data) {
             vec.vx = ZOMBIE_FEAST_BLOOD_VX;
             vec.vy = 0;
             vec.vz = 0;
-            esp_spawn_basic(ZOMBIE_FEAST_BLOOD_ESP, (actor_rand_u8() & BYTE_MASK) << 4, (void *)(p + ZOMBIE_FEAST_BLOOD_PART_OFS), &vec);
+            esp_spawn_basic(ZOMBIE_FEAST_BLOOD_ESP, (actor_rand_u8() & BYTE_MASK) << 4, F5_PTR(void, p + ZOMBIE_FEAST_BLOOD_PART_OFS), &vec);
         }
         if (!(zombie->spawn_flags & ZOMBIE_SPAWN_FLAG_FEAST)) {
             zombie->rno.b.b2 = 3;

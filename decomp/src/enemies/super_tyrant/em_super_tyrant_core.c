@@ -953,7 +953,7 @@ void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp
     while (count--) {
         e = &k_super_tyrant_hit_blood_tbl[base + (u32)(actor_rand_u8() & BYTE_MASK) % n];
         if (flags & 4) {
-            super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
+            super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)F5_PTR_ADDR(e));
         } else {
             super_tyrant_spawn_world_esp((SuperTyrantEspWork *)work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, e);
         }

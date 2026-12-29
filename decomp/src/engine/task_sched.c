@@ -221,7 +221,7 @@ void task_sleep(s16 sleep_ticks) {
 void task_exit(void) {
     TaskSchedExitCtx *p = (TaskSchedExitCtx *)g_task_sched_ctx;
     *F5_PTR_GET(p->cur_state_ptr, s16) = TASK_STATE_IDLE;
-    osJamMesg(&g_tasksched_yield_mq, (((u32)p << 1) & 1U), 0);
+    osJamMesg(&g_tasksched_yield_mq, ((F5_PTR_ADDR(p) << 1) & 1U), 0);
     osStopThread(NULL);
 }
 
@@ -234,7 +234,7 @@ s32 task_chain(s32 entry_addr) {
     TaskSlot *cur = F5_PTR_GET(ctx->cur, TaskSlot);
 
     if (cur == NULL) {
-        return (s32)ctx;
+        return (s32)F5_PTR_ADDR(ctx);
     }
     F5_PTR_SET(cur->entry, void, F5_PTR(void, entry_addr));
     cur->state = TASK_STATE_SPAWNING;

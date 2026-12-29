@@ -495,7 +495,7 @@ void esp_cmd_trail_chain_spawn(void) {
             F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->chain_depth++;
             e = F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot);
             if (e->chain_depth >= ESP_TRAIL_SHRINK_DEPTH) {
-                u8 id = esp_spawn_deferred((e->esp_id << 24) | (e->variant << 16) | ((e->scale * ESP_TRAIL_CHILD_SCALE_RATIO) / ESP_TRAIL_SCALE_BASE), e->angle_y, (void *)e->parent_mtx, e->rel_pos);
+                u8 id = esp_spawn_deferred((e->esp_id << 24) | (e->variant << 16) | ((e->scale * ESP_TRAIL_CHILD_SCALE_RATIO) / ESP_TRAIL_SCALE_BASE), e->angle_y, F5_PTR(void, e->parent_mtx), e->rel_pos);
                 if (id < INVALID_IDX_U8) {
                     do {
                         u32 off = id * sizeof(EspTrailChainSlot);
@@ -506,7 +506,7 @@ void esp_cmd_trail_chain_spawn(void) {
                     } while (0);
                 }
             } else {
-                u8 id = esp_spawn_deferred((e->esp_id << 24) | (e->variant << 16) | e->scale, e->angle_y, (void *)e->parent_mtx, e->rel_pos);
+                u8 id = esp_spawn_deferred((e->esp_id << 24) | (e->variant << 16) | e->scale, e->angle_y, F5_PTR(void, e->parent_mtx), e->rel_pos);
                 if (id < INVALID_IDX_U8) {
                     do {
                         u32 off = id * sizeof(EspTrailChainSlot);
@@ -526,7 +526,7 @@ void esp_cmd_trail_chain_spawn(void) {
             F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->vel_y = 0;
         }
     } else if (F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->anim_idx == F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->spawn_anim_idx) {
-        u8 id = esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->esp_id << 24) | (F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->variant << 16) | F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->scale, F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->angle_y, (void *)F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->parent_mtx, F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->rel_pos);
+        u8 id = esp_spawn_deferred((F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->esp_id << 24) | (F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->variant << 16) | F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->scale, F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->angle_y, F5_PTR(void, F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->parent_mtx), F5_PTR_GET(g_esp_cur_slot, EspTrailChainSlot)->rel_pos);
         if (id < INVALID_IDX_U8) {
             do {
                 u32 off = id * sizeof(EspTrailChainSlot);

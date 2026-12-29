@@ -3719,7 +3719,7 @@ void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) 
             if ((u8)(actor->hit_part_idx % 3U) == 0) {
                 fx_pos.vy = G2_DMG_BLOOD_OFS_Y_LOW;
             }
-            if (((u32)actor << 1) & 1U) {
+            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
                 actor->pos_x.h.lo = vx;
             }
         }

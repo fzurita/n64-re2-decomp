@@ -1642,7 +1642,7 @@ void spider_ceiling_crawl(SpiderActor *actor, s32 anim_data, s32 anim_work) {
         } else if (actor->sub.wall_drop_cooldown == 0 && !(((SpiderGameStateCeilSfx *)g_game_state)->snd_evt_flg & SPIDER_SND_EVT_TRANSITION_FLG)) {
             actor->sub.wall_dir_idx = spider_find_adjacent_wall((SpiderWallNavWork *)actor);
             if (actor->sub.wall_dir_idx != 0) {
-                { u32 z = (u32)actor; if ((z << 1) & 1U) { actor->sub.wall_dir_idx = 0; } }
+                { u32 z = F5_PTR_ADDR(actor); if ((z << 1) & 1U) { actor->sub.wall_dir_idx = 0; } }
                 ok = 0;
                 actor->sub.wall_dir_idx -= 1;
                 if (spider_check_wall_margin(actor, ANGLE_90) == 0) {

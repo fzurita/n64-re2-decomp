@@ -376,7 +376,7 @@ extern void se_bank_apply_master_volume(u16);
 extern void bgm_ctrl_set_stereo_mode(u8);
 extern s32 osRecvMesg(void *, OSMesg *, s32);
 extern s32 osSendMesg(void *, OSMesg, s32);
-extern void *memcpy(void *, const void *, u32);
+extern void *memcpy(void *, const void *, unsigned long);
 extern void re2_memset(void *, s32, s32);
 extern u8 *re2_strncpy(void *, void *, u32);
 extern u8 *re2_strcpy(void *, void *);

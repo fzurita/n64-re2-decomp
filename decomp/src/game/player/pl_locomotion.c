@@ -1386,10 +1386,10 @@ void pl_anim_run(PlRunAnimWork *player) {
                 ang = actor_rand_u8() * 2 - PL_TOFU_CRUMB_ANG_BIAS;
                 esp_spawn_basic(PL_ESP_TOFU_CRUMB, (s16)(player->cdir_y - ang), sub2->world_mat, &sv);
                 {
-                    u32 p0 = (u32)player;
+                    u32 p0 = F5_PTR_ADDR(player);
                     if ((p0 << 1) & 1U) {
                         sub2 = (PlRunParts *)((u8 *)sub2 + p0);
-                        player->move_spd = (s16)(u32)sub2;
+                        player->move_spd = (s16)F5_PTR_ADDR(sub2);
                     }
                 }
             }

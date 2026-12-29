@@ -417,7 +417,7 @@ void ending_load_scenario_template(void) {
     Copy6EC *buf;
     EndingTemplateGameState *g = (EndingTemplateGameState *)g_game_state;
 
-    buf = (Copy6EC *)((g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
+    buf = F5_PTR(Copy6EC, (g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
     g->scratch_buf_ptr = g_arena_room_scratch_buf;
     rom_archive_load_entry(ENDING_TPL_ARCHIVE_ID, buf, 0, &g_ending_scenario_tpl_load_ctx);
 
@@ -532,7 +532,7 @@ u32 ending_credits_get_line_type(u32 line_idx) {
                     }
                     do { p = &g_ending_credits_chunk_buf; } while (0);
                     *p = dst;
-                    rom_archive_load_entry(k_ending_credits_chunks[i].rom_entry_id, (void *)g_ending_credits_chunk_buf, 0, 0);
+                    rom_archive_load_entry(k_ending_credits_chunks[i].rom_entry_id, F5_PTR(void, g_ending_credits_chunk_buf), 0, 0);
                     g_ending_credits_loaded_chunk = i;
                 }
             }

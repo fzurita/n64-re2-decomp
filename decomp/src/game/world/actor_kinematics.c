@@ -990,7 +990,7 @@ extern u32 *rom_load_paired_bundle(u16, u32 *);
 extern void bitflag_set(void *, u32);
 extern void mirror_clone_actor_parts(SkinMirrorActor *);
 extern u8 mirror_is_point_visible(void *, u32, void *);
-extern void camutil_noop_d(void);
+extern void camutil_noop_d(void *);
 extern void gte_mtx_scale(SkinScaledMtx *, SkinScaledVec *);
 extern void gte_mtx_transpose(SkinScaledMtx *, SkinScaledMtx *);
 extern u8 g_game_state[];
@@ -1294,8 +1294,8 @@ void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, Ki
     out_pos->hdr_a = ((KinRootSampleFrame *)fr_base)->hdr_c;
     out_pos->hdr_b = ((KinRootSampleFrame *)fr_base)->hdr_f;
     out_pos->hdr_c = ((KinRootSampleFrame *)fr_base)->hdr_e;
-    if (((u32)out_pos << 1) & 1U) {
-        do { do { do { out_pos->hdr_a = *(u16 *)((u8 *)anim_tbl + (u32)out_pos); } while (0); } while (0); } while (0);
+    if ((F5_PTR_ADDR(out_pos) << 1) & 1U) {
+        do { do { do { out_pos->hdr_a = *(u16 *)((u8 *)anim_tbl + F5_PTR_ADDR(out_pos)); } while (0); } while (0); } while (0);
     }
 }
 
@@ -1422,7 +1422,7 @@ void shadow_system_init(void) {
     {
         u32 p1 = g_shadow_tex_hdr.hdr_c * g_shadow_tex_hdr.hdr_e;
         u32 p2 = g_shadow_tex_hdr.hdr_g * g_shadow_tex_hdr.slot_param;
-        dst1 = (u8 *)(((u32)&g_shadow_tex_buf + 27) & ~7);
+        dst1 = F5_PTR(u8, (F5_PTR_ADDR(&g_shadow_tex_buf) + 27) & ~7);
         src1 = (u8 *)&g_shadow_tex_buf.world_mtx;
         F5_PTR_SET(g_shadow_tex_hdr.world_mtx, u8, dst1);
         sz1 = p1 >> 1;
@@ -1431,16 +1431,16 @@ void shadow_system_init(void) {
     if (dst1 != src1) {
         u32 n = sz1 + sz2;
         while (n-- != 0) {
-            *(u8 *)((u32)dst1 + n - 1) = *(u8 *)((u32)src1 + n - 1);
+            *(dst1 + n - 1) = *(src1 + n - 1);
         }
     }
     src2 = F5_PTR_GET(g_shadow_tex_hdr.world_mtx, u8) + sz1;
-    dst1 = (u8 *)(((u32)src2 + 7) & ~7);
+    dst1 = F5_PTR(u8, (F5_PTR_ADDR(src2) + 7) & ~7);
     F5_PTR_SET(g_shadow_tex_hdr.tex_or_mtx, u8, dst1);
     if (src2 != dst1) {
         u32 n = sz2;
         while (n-- != 0) {
-            *(u8 *)((u32)dst1 + n - 1) = *(u8 *)((u32)src2 + n - 1);
+            *(dst1 + n - 1) = *(src2 + n - 1);
         }
     }
     {
@@ -1661,8 +1661,8 @@ void shadow_render_all(void) {
                 pos = mat.t;
                 if (geom2d_point_in_quad(&pos, F5_PTR(void, room_light)) != 0) {
                     gte_mtx_to_n64_mtx(&mat, mtx);
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_MTX_PUSH_MODELVIEW, (u32)mtx);
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_VTX_QUAD_4, (u32)vtx);
+                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_MTX_PUSH_MODELVIEW, F5_PTR_ADDR(mtx));
+                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_VTX_QUAD_4, F5_PTR_ADDR(vtx));
                     GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_TRI2_QUAD_HI, GBI_TRI2_QUAD_LO);
                 }
                 e++;
@@ -1678,8 +1678,11 @@ void shadow_set_slot_color(ShadowAllocSlot *slot, s32 color_rgb) {
     slot->color.color_word = slot->color.rgba.mode | color_rgb;
 }
 
-void shadow_post_render_noop(void) {
-
+void shadow_post_render_noop(void *tex_slot, s32 tex_page, s32 flags, s32 clut_id) {
+    (void)tex_slot;
+    (void)tex_page;
+    (void)flags;
+    (void)clut_id;
 }
 
 void actor_scroll_part_tex_uv(TexScrollActor *actor, s32 du, s32 dv, s32 mat_id) {
@@ -2137,7 +2140,7 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
     s16 ang;
 
     p1 = F5_PTR_GET(actor->parts_ptr, IkHairAllPart);
-    p2 = (IkHairAllPart *)((u8 *)p1 + (IK_HAIR_PART_OFS | (((u32)p1 << 1) & 1U)));
+    p2 = (IkHairAllPart *)((u8 *)p1 + (IK_HAIR_PART_OFS | ((F5_PTR_ADDR(p1) << 1) & 1U)));
     if (!(actor->flags & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
         gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
     }
@@ -2489,7 +2492,7 @@ SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_
         i = cnt;
         out_cursor += i;
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
             SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
             dst->x = v->x + off->x;
@@ -2505,7 +2508,7 @@ SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_
         out_cursor += i;
         idxp = F5_PTR_GET(blend_buf->blend_idx_tbl, u16);
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
             SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
             dst->x = v->x + off->x;
@@ -2520,7 +2523,7 @@ SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_
         out_cursor += i;
         idxp = F5_PTR_GET(blend_buf->blend_idx_tbl, u16);
         do {
-            SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + (u32)p1);
+            SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
             SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
             dst->x = off->x + (v->param_c * SKIN_NORMAL_SHIFT_SCALE);
@@ -2619,7 +2622,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
             L_apply:
                 {
                     F5_PTR_CELL(u8) *bp = bufs;
-                    VtxGrp *g = (VtxGrp *)((u32)(ent->grp_idx * 4) + (u32)hdr);
+                    VtxGrp *g = F5_PTR(VtxGrp, (u32)(ent->grp_idx * 4) + F5_PTR_ADDR(hdr));
                     u16 n = g->count;
                     u16 *idxp = (u16 *)(base + g->off);
                 L_inner:
@@ -2647,7 +2650,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                 ent++;
                 src0 += 8;
             } while (i != 0);
-            if (((u32)hdr << 1) & 1U) { u32 a = hdr[1]; p1x = ((s16 *)hdr)[6]; m1tx = ((s16 *)hdr)[4]; base[1] = a; base[2] = p1x; *base = (u32)hdr + m1tx; }
+            if ((F5_PTR_ADDR(hdr) << 1) & 1U) { u32 a = hdr[1]; p1x = ((s16 *)hdr)[6]; m1tx = ((s16 *)hdr)[4]; base[1] = a; base[2] = p1x; *base = F5_PTR_ADDR(hdr) + m1tx; }
         }
     }
 }
@@ -2658,7 +2661,7 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
     s32 tmp_mtx[16];
     u8 *sub = F5_PTR_GET(actor->parts_ptr, u8);
 
-    ((void (*)(void *))camutil_noop_d)(sub + SKIN_SUB_LIGHT_OFS);
+    camutil_noop_d(sub + SKIN_SUB_LIGHT_OFS);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, tmp_mtx);
     if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((SkinRootDlGameState *)g_game_state)->room_light_ptr)) != 0) {
         if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
@@ -2679,7 +2682,7 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
     SkinScaledVec v;
 
     if (bone->flags & 1) {
-        ((void (*)(void *))camutil_noop_d)(&F5_PTR_GET(actor->parts_ptr, SkinScaledRootPart)->world_tx);
+        camutil_noop_d(&F5_PTR_GET(actor->parts_ptr, SkinScaledRootPart)->world_tx);
         gte_mul_matrix2_asm(&k_gte_identity_mtx, m0);
 
         if (bone->flags & SKIN_BONE_SCALE_LOCAL_FLAG) {

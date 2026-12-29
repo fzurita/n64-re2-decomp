@@ -421,7 +421,7 @@ void font_draw_encoded_str(s32 pos_x, s32 pos_y, u8 *str, s32 draw_flags) {
                     return;
                 default:
                     do { do { p->v = (u8)(*str / FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE + FONT_ATLAS_V_OFF_BASE; } while (0); } while (0);
-                    if (((u32)str << 1) & 1U) { prop = 1; }
+                    if ((F5_PTR_ADDR(str) << 1) & 1U) { prop = 1; }
                     if (prop != 0) {
                         raw = *str;
                         if (raw < FONT_KERN_TABLE_COUNT) {
@@ -529,7 +529,7 @@ u32 font_draw_ascii_8x8(u8 *entry_ptr, u32 packed_xy, FontPrintfQueue8 *queue) {
         g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), F5_PTR_GET(((FontGlyphSpritePool8 *)g_msg_work)->ptr, FontGlyphSprite8), p));
     }
     F5_PTR_SET(((FontGlyphSpritePool8 *)g_msg_work)->ptr, FontGlyphSprite8, p);
-    return ((u32)(s + 2) >> 1) * 2;
+    return (F5_PTR_ADDR(s + 2) >> 1) * 2;
 }
 
 u32 font_draw_ascii_14x14(u8 *entry_ptr, u32 packed_xy, FontPrintfQueue14 *queue) {
@@ -592,7 +592,7 @@ u32 font_draw_ascii_14x14(u8 *entry_ptr, u32 packed_xy, FontPrintfQueue14 *queue
         g_game_state.ovl0_dl_ptr = F5_PTR_ADDR(prim_draw_sprt_list(F5_PTR(void, g_game_state.ovl0_dl_ptr), F5_PTR_GET(((FontGlyphSpritePool14 *)g_msg_work)->ptr, FontGlyphSprite14), p));
     }
     F5_PTR_SET(((FontGlyphSpritePool14 *)g_msg_work)->ptr, FontGlyphSprite14, p);
-    return ((u32)(s + 2) >> 1) * 2;
+    return (F5_PTR_ADDR(s + 2) >> 1) * 2;
 }
 
 void font_clear_printf_queue(void) {

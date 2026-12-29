@@ -738,7 +738,7 @@ void licker_lab_state_combat_select(LickerCombatWork *actor, s32 anim_hdr, s32 a
 void licker_lab_damage_dispatch(LickerDamageDispatchWork *actor, s32 anim_hdr, s32 anim_data) {
 
     if (actor->routine_1 != INVALID_IDX_U8) {
-        if (((u32)actor << 1) & 1U) { actor->routine_1 = 0; }
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->routine_1 = 0; }
         actor->hit_weapon_id = actor->routine_1;
         F5_PTR_SET(actor->target, void, (s32 *)g_player_actor);
         if (g_licker_lab_active_tongue_id == actor->work_id) {

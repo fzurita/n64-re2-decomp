@@ -353,7 +353,7 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
 }
 
 void spider_floor_dispatch(SpiderActorWork *actor) {
-    ((SpiderFloorStateFn)(&k_spider_floor_state_tbl)[actor->routine.b.r1])();
+    F5_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.b.r1], SpiderFloorStateFn)();
 }
 
 void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {

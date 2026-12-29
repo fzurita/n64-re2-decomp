@@ -736,7 +736,7 @@ void main_process_bg_and_mode_queue(void) {
             g_main_cached_bg0_mode = g_main_active_video_mode;
             gfx_set_active_bg_image(g_gfx_bg_color_buf_0);
             if (g_os_mem_size <= MAIN_RAM_SIZE_8MB_LIMIT) {
-                u64 *p = (u64 *)(g_gfx_bg_color_buf_0 + g_n64_sched_vi_width * (g_n64_sched_vi_height - MAIN_BG_BOTTOM_STRIP_ROWS) * 2);
+                u64 *p = F5_PTR(u64, g_gfx_bg_color_buf_0 + g_n64_sched_vi_width * (g_n64_sched_vi_height - MAIN_BG_BOTTOM_STRIP_ROWS) * 2);
                 u32 cnt = (g_n64_sched_vi_width * MAIN_BG_BOTTOM_STRIP_ROWS * 2) >> 3;
                 while (cnt-- != 0) {
                     *p++ = MAIN_BG_BLACK_STRIP_PACKED;
@@ -799,7 +799,7 @@ void main_process_bg_and_mode_queue(void) {
         u64 *p;
         n64_sched_wait_gfx_task2(0);
         cnt = (g_gfx_fb_width * g_gfx_fb_height * 2) >> 3;
-        p = (u64 *)g_gfx_bg_zbuf_scratch_addr;
+        p = F5_PTR(u64, g_gfx_bg_zbuf_scratch_addr);
         while (cnt-- != 0) {
             *p++ = MAIN_ZBUF_CLEAR_PATTERN;
         }
@@ -1007,7 +1007,7 @@ void fade_update_and_draw_all(void) {
                 F5_PTR_SET(g_game_state_hi.dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(g_game_state_hi.dl_ovl1_cur, Gfx), &p->prim));
             }
         }
-        { s32 da = i, db = (s32)p; da ^= db; db ^= da; da ^= db; db ^= da; }
+        { s32 da = i, db = (s32)F5_PTR_ADDR(p); da ^= db; db ^= da; da ^= db; db ^= da; }
         p++;
     } while (--i > 0);
     if (((FadeUpdateGameState *)g_game_state)->status_flags & MAIN_STATUS_LETTERBOX_ACTIVE) {

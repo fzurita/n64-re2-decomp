@@ -60,7 +60,7 @@ extern void sndSilence(void);
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
 void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
 
-void mpeg_motion_vectors(Pair8 *PMV, s32 dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
+void mpeg_motion_vectors(Pair8 *PMV, s32 *dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
     s32 field_select;
 
     if (motion_vector_count == 1) {
@@ -69,15 +69,15 @@ void mpeg_motion_vectors(Pair8 *PMV, s32 dmvector, s32 *motion_vertical_field_se
             motion_vertical_field_select[s] = field_select;
             motion_vertical_field_select[s + 2] = field_select;
         }
-        mpeg_motion_vector(&PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+        mpeg_motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
         PMV[s + 2].a = PMV[s].a;
         PMV[s + 2].b = PMV[s].b;
         return;
     }
     motion_vertical_field_select[s] = mpeg_get_bits(1);
-    mpeg_motion_vector(&PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    mpeg_motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
     motion_vertical_field_select[s + 2] = mpeg_get_bits(1);
-    mpeg_motion_vector(&PMV[s + 2], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    mpeg_motion_vector(&PMV[s + 2].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
 }
 
 void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector) {

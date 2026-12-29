@@ -381,8 +381,8 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
             do {
                 u8 idx = stage_delays.v[i];
                 s32 off = (p->equip_wpn_id & WPN_ID_MASK) * WPN_HIT_CONE_ROW_STRIDE;
-                u32 base = (u32)&((Ent8 *)k_wpn_hit_cone_params)[k_wpn_aim_pitch_to_cone_idx[idx]];
-                void *ptr = (void *)(off + base);
+                u32 base = F5_PTR_ADDR(&((Ent8 *)k_wpn_hit_cone_params)[k_wpn_aim_pitch_to_cone_idx[idx]]);
+                void *ptr = F5_PTR(void, off + base);
                 wpn_reset_hit_seq(p, ptr);
                 p->hit_result = wpn_check_hit_enemies(p, (((p->equip_wpn_id & WPN_ID_MASK) - 1) << 16) | idx | WPN_HIT_FLAG_SPARK_PROBE, ptr);
                 if (p->hit_result != 0) {

@@ -348,7 +348,7 @@ extern u8 k_ivy_vine_segment_part_ids[];
 extern s32 g_player_pos;
 extern void (*k_ivy_vine_main_state_tbl[])(IvyVineUpdateWork *, s32, s32);
 extern u8 g_ivy_vine_hide_sfx_cooldown;
-extern s32 k_ivy_vine_move_type_tbl;
+extern F5_FPTR_CELL(IvyVineVoidFn) k_ivy_vine_move_type_tbl;
 extern void (*k_ivy_vine_type_a_think_tbl[])(void *);
 extern void (*k_ivy_vine_type_a_exec_tbl[])(void *, s32, s32);
 extern IvyVineThinkFn k_ivy_vine_type_b_think_tbl[];
@@ -469,7 +469,7 @@ void ivy_vine_init(IvyVineInitWork *actor, s32 anim_seq, s32 skel_data) {
 }
 
 void ivy_vine_move(IvyVineExecWork *actor) {
-    ((IvyVineVoidFn) (&k_ivy_vine_move_type_tbl)[actor->spawn_params.word & 1])();
+    F5_FPTR_GET((&k_ivy_vine_move_type_tbl)[actor->spawn_params.word & 1], IvyVineVoidFn)();
 }
 
 void ivy_vine_move_type_a(IvyVineExecWork *actor, s32 anim_seq, s32 skel_data) {
@@ -698,8 +698,8 @@ s32 ivy_vine_grab_exec(IvyVineGrabWork *actor, s32 anim_seq, s32 skel_data) {
         ((IvyVineGrabGameState *)g_game_state)->player_grab_delta_ptr = actor->grab_anim_delta_ptr;
         pad_rumble_add_small(4, 0);
         {
-            GameStatePage18000 *tmp = (GameStatePage18000 *)(((u32)g_game_state + GAMESTATE_PAGE_18000) + (((u32)actor << 2) & 1U));
-            if (((u32)actor << 1) & 1U) {
+            GameStatePage18000 *tmp = F5_PTR(GameStatePage18000, (F5_PTR_ADDR(g_game_state) + GAMESTATE_PAGE_18000) + ((F5_PTR_ADDR(actor) << 2) & 1U));
+            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
                 tmp->player_pos_x = 0;
             }
         }
@@ -858,7 +858,7 @@ void ivy_vine_set_segments_visible(IvyVineVisWork *actor, u8 vine_side, u8 visib
     tbl = k_ivy_vine_segment_part_ids;
     base = vine_side * 7 - 1;
     do {
-        p = &F5_PTR_GET(actor->parts, IvyVineVisPart)[*(u8 *)((u32)(i + base) + (u32)tbl)];
+        p = &F5_PTR_GET(actor->parts, IvyVineVisPart)[*F5_PTR(u8, (u32)(i + base) + F5_PTR_ADDR(tbl))];
         if (visible) {
             p->flags |= 1;
         } else {

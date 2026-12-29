@@ -666,7 +666,7 @@ void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 fla
             part++;
         } while (--cnt != 0);
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         actor->part_count = (u8)(actor->actor_work_buf[0] + actor->actor_work_buf[1] + actor->actor_work_buf[2] + actor->actor_work_buf[3] + actor->actor_work_buf[4] + actor->actor_work_buf[5] + actor->actor_work_buf[6]);
     }
 }
@@ -891,7 +891,7 @@ void *skelanim_init_skeleton_full(SkelInitActor *actor, void *ret_val, SkelHiera
             u8 *child_ptr = (u8 *)hier_base + (entry >> 16);
             k = entry & HALFWORD_MASK;
             for (k--; k != -1; k--) {
-                u8 *cp = (u8 *)((u32)child_ptr ^ 3);
+                u8 *cp = F5_PTR(u8, F5_PTR_ADDR(child_ptr) ^ 3);
                 child_ptr++;
                 F5_PTR_SET(base[*cp].parent_mtx, void, &p->m38);
                 F5_PTR_SET(base[*cp].child_part_ptr, void, p);
@@ -921,8 +921,8 @@ void skelanim_reset_bone_poses(SkelResetActor *actor) {
     cnt = actor->part_count;
     p = F5_PTR_GET(actor->parts, SkelResetBone);
     tbl = (s16 *)(F5_PTR_GET(actor->ext_anim_ptr, u8) + 8);
-    p->parent_mtx = (s32)&actor->world_mtx;
-    p->child_part_ptr = (s32)actor;
+    p->parent_mtx = (s32)F5_PTR_ADDR(&actor->world_mtx);
+    p->child_part_ptr = (s32)F5_PTR_ADDR(actor);
     actor->root_pos_y = 0;
     actor->root_rot_y = 0;
     actor->root_pose_mtx = *(Mat32 *)&k_gte_identity_mtx;
@@ -1033,7 +1033,7 @@ void skelanim_rebuild_hierarchy(SkelRebuildActor *actor, SkelRebuildHdr *hier_hd
             u8 *ch = (u8 *)tree_base + (entry >> 16);
             k = entry & HALFWORD_MASK;
             for (k--; k != -1; k--) {
-                u8 *p = (u8 *)((u32)ch ^ 3);
+                u8 *p = F5_PTR(u8, F5_PTR_ADDR(ch) ^ 3);
                 ch++;
                 F5_PTR_SET(base_part[*p].parent_mtx, void, &part->mat.m);
                 F5_PTR_SET(base_part[*p].child_part_ptr, void, part);
@@ -1227,7 +1227,7 @@ s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *an
     u32 cnt = v & HALFWORD_MASK;
     s32 idx;
     if (blend_param & SKEL_BLEND_REVERSE_MASK) {
-        v = (u32)(seq_tbl + (v >> 16));
+        v = F5_PTR_ADDR(seq_tbl + (v >> 16));
         idx = cnt - actor->move_cnt - 1;
         if (((u32)blend_param << 1) & 1U) {
             ptr = seq_tbl + blend_param; cnt = blend_param ^ 1; { u32 p0 = seq_tbl[0]; u32 p1 = seq_tbl[1]; seq_tbl[9] = p0 + p1 + *ptr + cnt; seq_tbl[8] = *ptr ^ cnt; }
@@ -1238,10 +1238,10 @@ s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *an
         v >>= 16;
         idx = actor->move_cnt;
         b = seq_tbl + v;
-        v = (u32)b;
+        v = F5_PTR_ADDR(b);
     }
     idx <<= 2;
-    F5_PTR_SET(actor->keyframe_flg_ptr, void, (void *)(v + idx));
+    F5_PTR_SET(actor->keyframe_flg_ptr, void, F5_PTR(void, v + idx));
     return skelanim_unpack_blend_euler(anim_hdr, seq_tbl, F5_PTR_GET(actor->keyframe_flg_ptr, void), blend_param);
 }
 

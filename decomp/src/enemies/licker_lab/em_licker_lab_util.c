@@ -448,7 +448,7 @@ s32 licker_lab_probe_surface_ahead(LickerProbeActor *actor, s32 probe_vec) {
     SVECTOR rotated_ofs;
     s16 y;
 
-    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), (void *)probe_vec, &rotated_ofs);
+    camutil_rotate_vec_y_mtx(actor->rot_y, F5_PTR(void, actor->surface_mtx), F5_PTR(void, probe_vec), &rotated_ofs);
     probe_pos.vx = actor->pos.vx + rotated_ofs.vx;
     probe_pos.vy = actor->pos.vy + rotated_ofs.vy;
     probe_pos.vz = actor->pos.vz + rotated_ofs.vz;
@@ -564,7 +564,7 @@ u32 licker_lab_check_wall_edge(LickerWallEdgeActor *actor, s32 probe_vec) {
     s32 floor;
     s32 dir;
 
-    camutil_rotate_vec_y_mtx(actor->cdir_y, F5_PTR(void, actor->surface_mtx), (void *)probe_vec, &sv);
+    camutil_rotate_vec_y_mtx(actor->cdir_y, F5_PTR(void, actor->surface_mtx), F5_PTR(void, probe_vec), &sv);
     actor->probe_dir = ((actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270) >> 10;
     v.vx = sv.vx + actor->x;
     v.vy = sv.vy;
@@ -914,7 +914,7 @@ s32 licker_lab_spawn_damage_fx(LickerFxActor *actor, LickerDamageFxDesc *fx_desc
         licker_lab_tint_body_parts(actor, LICKER_BODY_PART_COUNT, LICKER_TINT_CHARRED, LICKER_TINT_CHARRED, LICKER_TINT_CHARRED);
         break;
     }
-    if (((u32)actor << 1) & 1U) {
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         actor->spark_fx_step = actor->flags_b1 + actor->flags_b2 + actor->flags_b3;
     }
 }

@@ -650,7 +650,7 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
 
     hdr = (WpnModelHeader *)buf;
     buf += rom_archive_load_entry(F5_PTR_GET(k_wpn_model_rom_id_ptrs[kind], s32)[idx], buf, 0, &k_tag_wep_tm3);
-    buf = (u8 *)(((u32)buf + 7) & ~7);
+    buf = F5_PTR(u8, (F5_PTR_ADDR(buf) + 7) & ~7);
     mdlutil_fixup_model_ptrs(hdr);
     F5_PTR_SET(work.model_hdr, void, hdr);
     t64rq_validate_mesh_tex_ids(&work, id2);
@@ -658,12 +658,12 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     n_parts = hdr->part_count;
     model_off = hdr->mesh_table_ofs;
     part_no = actor->part_count;
-    actor->anim_delta_ptr = (u32)buf;
+    actor->anim_delta_ptr = F5_PTR_ADDR(buf);
     actor->part_count = part_no + n_parts;
     g_wpn_loaded_part_count = n_parts;
 
     buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_delta_stream((u16)F5_PTR_GET(k_wpn_anim_delta_id_ptrs[kind], u32)[idx], buf)) + 7) & ~7);
-    actor->anim_chunk_ptr = (u32)buf;
+    actor->anim_chunk_ptr = F5_PTR_ADDR(buf);
     buf = F5_PTR(u8, (F5_PTR_ADDR(rom_load_chunk_table((u16)F5_PTR_GET(k_wpn_anim_chunk_id_ptrs[kind], u32)[idx], buf)) + 7) & ~7);
 
     do {
@@ -721,9 +721,9 @@ void wpn_load_model_and_anim(WpnLoadActor *actor) {
     base->tex_handle_b = p->tex_handle_b;
 
     F5_FPTR_GET(k_wpn_post_load_init_table[actor->weapon_id & WPN_ID_MASK], WpnPostLoadInitFn)(actor);
-    if (g_arena_asset_work_buf + WPN_ARENA_EMD_LIMIT < (u32)buf) {
+    if (g_arena_asset_work_buf + WPN_ARENA_EMD_LIMIT < F5_PTR_ADDR(buf)) {
         u32 c = WPN_ARENA_EMD_LIMIT;
-        g_wpn_emd_area_overflow_bytes = ((u32)buf - c) - g_arena_asset_work_buf;
+        g_wpn_emd_area_overflow_bytes = (F5_PTR_ADDR(buf) - c) - g_arena_asset_work_buf;
     }
 }
 
@@ -955,7 +955,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
     best = NULL;
 
     if (g->active_enemy_cnt == 0) {
-        return (s32)best;
+        return (s32)F5_PTR_ADDR(best);
     }
 
     if (actor->atk_seq_timer == 0) {
@@ -1176,7 +1176,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
 
     actor->atk_seq_timer--;
     if (hit_param & WPN_HIT_PARAM_PROBE_ONLY) {
-        return (s32)best;
+        return (s32)F5_PTR_ADDR(best);
     }
     if (best != NULL) {
         u32 t = best_hit & 2;
@@ -1301,7 +1301,7 @@ s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnOb
     m0.t[0] = obb_box->ofs_x;
     m0.t[1] = 0;
     m0.t[2] = -obb_box->ofs_z - obb_box->depth * 4;
-    gte_comp_matrix_asm((void *)base, &m0, &m1);
+    gte_comp_matrix_asm(F5_PTR(void, base), &m0, &m1);
 
     p0.vy = 0;
     p0.vx = m1.t[0] >> 2;
@@ -1310,12 +1310,12 @@ s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnOb
     sv0.vec.vx = obb_box->width;
     sv0.pair.zp = 0;
     sv0.vec.vy = 0;
-    gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv1);
+    gte_apply_matrix_sv_asm(F5_PTR(void, base), &sv0.vec, &sv1);
 
     sv0.vec.vz = (u16)obb_box->depth * 2;
     sv0.pair.xy = 0;
     sv0.vec.pad = 0;
-    gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv2);
+    gte_apply_matrix_sv_asm(F5_PTR(void, base), &sv0.vec, &sv2);
 
     p1.vy = 0;
     p2.vy = 0;
@@ -1747,5 +1747,5 @@ void wpn_input_aim_noop(void) {
 }
 
 void wpn_dispatch_knife_state(WpnKnifeActor *actor) {
-    ((WpnKnifeStateFn)(&k_wpn_knife_state_table)[actor->knife_state])();
+    F5_FPTR_LOAD(&(&k_wpn_knife_state_table)[actor->knife_state], WpnKnifeStateFn)();
 }

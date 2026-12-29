@@ -103,7 +103,7 @@ s32 rom_archive_get_entry_addr(s32 entry_idx) {
 
 void rom_archive_init(void) {
     s32 buf[64];
-    s32 *p = (s32 *)((u32)buf | (((u32)buf << 1) & 1U));
+    s32 *p = F5_PTR(s32, F5_PTR_ADDR(buf) | ((F5_PTR_ADDR(buf) << 1) & 1U));
     s32 rom = *rom_get_segment_entry(ROM_ARCHIVE_SEG_ID);
     s32 count;
     s32 sz;
@@ -308,7 +308,7 @@ s32 rom_decompress_rle8(u8 *dst, u8 *src) {
             }
         }
     } while (n != 0);
-    return (s32)dst - (s32)start;
+    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
 }
 
 s32 rom_decompress_rle16(u16 *dst, u16 *src) {
@@ -327,7 +327,7 @@ s32 rom_decompress_rle16(u16 *dst, u16 *src) {
             }
         }
     } while (n != 0);
-    return (s32)dst - (s32)start;
+    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
 }
 
 s32 rom_decompress_rle32(s32 *dst, s32 *src) {
@@ -346,7 +346,7 @@ s32 rom_decompress_rle32(s32 *dst, s32 *src) {
             }
         }
     } while (n != 0);
-    return (s32)dst - (s32)start;
+    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
 }
 
 u32 rom_unpack_load_scratch(u16 entry_idx) {
@@ -397,7 +397,7 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
             u32 *start = dst;
             s32 len;
 
-            dst = (u32 *)(((u32)start + 7) & ~7U);
+            dst = F5_PTR(u32, (F5_PTR_ADDR(start) + 7) & ~7U);
             len = rom_archive_load_entry(idx, dst, 0, 0);
             if (dst != start) {
                 s32 n = len >> 2;
@@ -430,7 +430,7 @@ void rom_bitstream_init(u16 *stream_ptr) {
     g_rom_bitstream_bits_left = 32;
 }
 
-#define RE2_BOOST_PTR_1(p)  ((p) = (u32 *)((u32)(p) | (((u32)(p) << 1) & 1U)))
+#define RE2_BOOST_PTR_1(p)  ((p) = F5_PTR(u32, F5_PTR_ADDR(p) | ((F5_PTR_ADDR(p) << 1) & 1U)))
 #define RE2_BOOST_PTR_4(p)  RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p)
 #define RE2_BOOST_PTR_16(p) RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p)
 #define RE2_BOOST_PTR_52(p) RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_4(p)
@@ -577,7 +577,7 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
         }
         ptr--;
     }
-    *dst = (u32)dst - (u32)dst_buf;
+    *dst = F5_PTR_ADDR(dst) - F5_PTR_ADDR(dst_buf);
     dst++;
     if (F5_PTR_ADDR(F5_PTR_GET(g_rom_unpack_scratch_top, u8)) < F5_PTR_ADDR(dst)) {
         RE2_BREAK0();

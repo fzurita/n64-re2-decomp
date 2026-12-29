@@ -652,7 +652,7 @@ void esp_cmd_init_grenade_round(void) {
     } else {
         EspGrenadeInitSlot *p0 = F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot);
         p0->life_cnt = ESP_GRENADE_LIFE_DEFAULT;
-        if (((u32)p0 << 1) & 1U) {
+        if ((F5_PTR_ADDR(p0) << 1) & 1U) {
             F5_PTR_GET(g_esp_cur_slot, EspGrenadeInitSlot)->life_cnt = (u8)((EspGameStateEquip *)g_game_state)->equip_wpn_id;
         }
     }

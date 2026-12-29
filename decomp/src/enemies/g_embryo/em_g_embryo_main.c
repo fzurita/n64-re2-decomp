@@ -346,6 +346,7 @@ typedef struct {
     } player_block;
 } GEmbryoBurstGameState;
 
+typedef void (*GEmbryoMainStateFn)(GEmbryoActor *, s32, s32);
 typedef s32 (*GEmbryoAiThinkFn)(GEmbryoDispatchActor *);
 typedef s32 (*GEmbryoAiActionFn)(GEmbryoDispatchActor *, s32, s32);
 
@@ -384,7 +385,7 @@ void g_embryo_update(GEmbryoActor *actor) {
         if (actor->invuln_timer & BIT_MASK_7) {
             actor->invuln_timer--;
         }
-        { u32 i = actor->routine_0; (*(void (**)(GEmbryoActor *, s32, s32))((u32)(i << 2) + (u32)k_g_embryo_main_state_tbl))(actor, actor->anim_kan_ptr, actor->anim_seq_ptr); }
+        { u32 i = actor->routine_0; F5_FPTR_LOAD((u32)(i << 2) + (u8 *)k_g_embryo_main_state_tbl, GEmbryoMainStateFn)(actor, actor->anim_kan_ptr, actor->anim_seq_ptr); }
         t0 = actor->yaw_hist_1;
         actor->yaw_hist_0 = t0;
         t1 = actor->yaw_hist_2;
@@ -402,7 +403,7 @@ void g_embryo_update(GEmbryoActor *actor) {
         actor_trigger_anim_sfx(actor);
         col_update_actor_cylinders(actor, actor->col_origin_buf);
         col_check_actor_bg(actor, GEMBRYO_BG_CHECK_FLAG);
-        if (((u32)actor << 1) & 1U) {
+        if ((F5_PTR_ADDR(actor) << 1) & 1U) {
             t3 = actor->yaw_hist_4;
             t0 = actor->yaw_hist_1;
             t1 = actor->yaw_hist_2;
@@ -439,7 +440,7 @@ void g_embryo_init(GEmbryoInitActor *actor, s32 anim_hdr, s32 anim_data) {
     actor->ai_variant = r + 1;
     actor->spd_x = GEMBRYO_SLITHER_BASE_SPD;
     actor->sca_ofs_y = -GEMBRYO_COL_EXTENT;
-    c200 = GEMBRYO_COL_EXTENT | (((u32)actor << 1) & 1U);
+    c200 = GEMBRYO_COL_EXTENT | ((F5_PTR_ADDR(actor) << 1) & 1U);
     actor->sca_w = c200;
     actor->active_flg = 1;
     actor->sca_h = c200 | (((u32)c200 << 1) & 1U);

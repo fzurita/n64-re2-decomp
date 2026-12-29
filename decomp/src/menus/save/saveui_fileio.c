@@ -69,7 +69,7 @@ extern PfsMgr g_saveui_pfs_dir_state;
 
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, s32, s32);
-extern void *memcpy(void *, const void *, u32);
+extern void *memcpy(void *, const void *, unsigned long);
 extern void *re2_strncpy(void *, void *, u32);
 extern void sipak_send_request_msg(Req *);
 extern void saveui_clear_events_noop(void);
@@ -95,7 +95,7 @@ s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 ga
     if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
         s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * 10 + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
         u8 *base_p = (u8 *)g_saveui_sram_slot_bodies;
-        memcpy(dst_buf, (void *)((idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)base_p), g_saveui_fileio_param.nbytes);
+        memcpy(dst_buf, F5_PTR(void, (idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)F5_PTR_ADDR(base_p)), g_saveui_fileio_param.nbytes);
         osSendMesg(F5_PTR_GET(g_saveui_fileio_param.reply_mq, void), 0, 0);
         g_saveui_pak_io_result = 0;
         return g_saveui_pak_io_result;

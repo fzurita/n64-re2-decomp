@@ -294,7 +294,7 @@ void partner_gun_hold_aim_wait(PartnerHoldAimWork *partner, s32 anim_data, s32 s
     if (partner->u06.b.sub_step == 0) {
         s32 v;
         partner->u06.b.sub_step = 1;
-        if (((u32)partner << 1) & 1U) { idx = anim_data; }
+        if ((F5_PTR_ADDR(partner) << 1) & 1U) { idx = anim_data; }
         v = tbl.a[idx & HALFWORD_MASK];
         partner->hold_timer = PARTNER_HOLD_AIM_FRAMES;
         partner->anim_state = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;

@@ -56,7 +56,7 @@ void rdram_init_thread_entry(void) {
         g_gfx_bg_zbuf_scratch_addr = FB_HIRES_BG_ZBUF_SCRATCH;
         g_gfx_fb_addr_1 = FB_HIRES_ADDR_1;
         g_rdram_arena_top_addr = FB_HIRES_ADDR_1;
-        g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
+        g_gfx_zbuf_addr = F5_PTR_ADDR(g_rdram_post_ovl_base);
         if (g_gfx_zbuf_addr & RDRAM_ALIGN_64_MASK) {
             g_gfx_zbuf_addr = (g_gfx_zbuf_addr + RDRAM_ALIGN_64_MASK) & ~RDRAM_ALIGN_64_MASK;
         }
@@ -71,7 +71,7 @@ void rdram_init_thread_entry(void) {
         g_gfx_bg_zbuf_scratch_addr = FB_LORES_BG_ZBUF_SCRATCH;
         g_gfx_fb_addr_1 = FB_LORES_ADDR_1;
         g_rdram_arena_top_addr = FB_LORES_ADDR_1;
-        g_gfx_zbuf_addr = (u32)g_rdram_post_ovl_base;
+        g_gfx_zbuf_addr = F5_PTR_ADDR(g_rdram_post_ovl_base);
         if (g_gfx_zbuf_addr & RDRAM_ALIGN_64_MASK) {
             g_gfx_zbuf_addr = (g_gfx_zbuf_addr + RDRAM_ALIGN_64_MASK) & ~RDRAM_ALIGN_64_MASK;
         }

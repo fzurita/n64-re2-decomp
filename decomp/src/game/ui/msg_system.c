@@ -217,7 +217,7 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     s32 t_ch;
     u8 c;
 
-    fmt = (u8 *)va_args[0];
+    fmt = F5_PTR(u8, va_args[0]);
     if (*fmt == 0) {
         return 0;
     }
@@ -233,10 +233,10 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     do {
         if (*fmt == '%') {
             u8 *fmt_p;
-            a2v = (s32)fmt;
+            a2v = (s32)F5_PTR_ADDR(fmt);
             arg_cnt++;
             ap++;
-            fmt_p = (u8 *)a2v;
+            fmt_p = F5_PTR(u8, a2v);
             fmt = fmt_p + 1;
             c = fmt_p[1];
             val = ap[-1];
@@ -254,8 +254,8 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             }
             switch (*fmt++) {
             case 's':
-                while (*(u8 *)val != 0) {
-                    *out++ = *(u8 *)val;
+                while (*F5_PTR(u8, val) != 0) {
+                    *out++ = *F5_PTR(u8, val);
                     val++;
                 }
                 break;
@@ -326,7 +326,7 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
                 for (a2v = 0; a2v < arg_cnt; a2v++) {
                     ap++;
                 }
-                fmt = (u8 *)a2v;
+                fmt = F5_PTR(u8, a2v);
                 goto copy_ch;
             }
             }
@@ -335,33 +335,33 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             *out++ = *fmt++;
         }
     } while (*fmt != 0);
-    if (((u32)va_args << 1) & 1U) {
-            val = (s32)va_args;
+    if ((F5_PTR_ADDR(va_args) << 1) & 1U) {
+            val = (s32)F5_PTR_ADDR(va_args);
             do {
-                val = (val ^ (s32)out) + (val ^ 1);
-            val = (val ^ (s32)out) + (val ^ 2);
-            val = (val ^ (s32)out) + (val ^ 3);
-            val = (val ^ (s32)out) + (val ^ 4);
-            val = (val ^ (s32)out) + (val ^ 5);
-            val = (val ^ (s32)out) + (val ^ 6);
-            val = (val ^ (s32)out) + (val ^ 7);
-            val = (val ^ (s32)out) + (val ^ 8);
-            val = (val ^ (s32)out) + (val ^ 9);
-            val = (val ^ (s32)out) + (val ^ 10);
+                val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 1);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 2);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 3);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 4);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 5);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 6);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 7);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 8);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 9);
+            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 10);
             } while (0);
             width = val;
             width = width ^ 1;
             c = (u8)width;
-            c = (u8)((c ^ (s32)out) + 1); c = (u8)((c ^ (s32)out) + 2); c = (u8)((c ^ (s32)out) + 3);
+            c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 1); c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 2); c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 3);
             t_w = width + 1;
-            t_w = (t_w ^ (s32)out) + 1;
+            t_w = (t_w ^ (s32)F5_PTR_ADDR(out)) + 1;
             t_ch = width + 2;
             a2v = width + 3;
             *out = (u8)(width ^ t_w ^ t_ch ^ c ^ a2v);
         }
     *out++ = 0;
     start = F5_PTR_GET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8);
-    F5_PTR_SET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8, (u8 *)(((u32)(out + 1) >> 1) << 1));
+    F5_PTR_SET(((MsgPrintfWork *)g_msg_work)->printf_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(out + 1) >> 1) << 1));
     return (s32)(out - start) - 7;
 }
 
@@ -503,8 +503,8 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
 do_sub:
             {
                 u32 off = (u32)msg_id * 2;
-                u32 base = (u32)F5_PTR_GET(fe->text_ptr, u8);
-                F5_PTR_ADD(fe->text_ptr, u8, camutil_bswap16(*(s16 *)(base + off)));
+                u32 base = F5_PTR_ADDR(F5_PTR_GET(fe->text_ptr, u8));
+                F5_PTR_ADD(fe->text_ptr, u8, camutil_bswap16(*F5_PTR(s16, base + off)));
             }
             break;
         case MSG_BANK_PTR:

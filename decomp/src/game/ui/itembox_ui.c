@@ -643,7 +643,7 @@ void itembox_init_ui_primitives(void) {
     p5 = (UiTilePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_TILE_LINE_OFS);
     p4 = (UiFt4Prim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_FT4_SLOT_OFS);
     p0 = (UiSpritePrim *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + ITEMBOX_SPRT_PANEL_OFS);
-    z = (s16)(((u32)p4 << 1) & 1U);
+    z = (s16)((F5_PTR_ADDR(p4) << 1) & 1U);
     i = 25;
     ref = &g_itembox_icon_atlas_tex;
     do {
@@ -656,7 +656,7 @@ void itembox_init_ui_primitives(void) {
         F5_PTR_SET(p0->tex_ptr, void, ref);
         p0++;
     } while (i != 0);
-    if (((u32)p0 << 1) & 1U) {
+    if ((F5_PTR_ADDR(p0) << 1) & 1U) {
         F5_PTR_SET(p0->tex_ptr, void, ref);
     }
     i = 6;
