@@ -196,10 +196,10 @@ typedef struct {
     s32 f48;
 } Mem_30d68;
 
-extern void func_8002fcb8(S30b8cCinfo *, S30b8cPool *, s32);
-extern void *func_8002fc78(void *, s32);
-extern s32 func_8002fcd8(void);
-s32 func_80030edc(s32 arg0, s32 arg1);
+extern void jmemnobs_free_large(S30b8cCinfo *, S30b8cPool *, s32);
+extern void *jmemnobs_get_small(void *, s32);
+extern s32 jmemnobs_mem_init(void);
+s32 jutils_round_up(s32 arg0, s32 arg1);
 
 
 LOCAL void
@@ -402,7 +402,7 @@ alloc_barray (j_common_ptr cinfo, int pool_id,
 }
 
 
-void func_8003025c(Ctx_jmem *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void jmemmgr_request_virt_sarray(Ctx_jmem *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Mem_jmem *mem = arg0->mem;
     Node_jmem *node;
 
@@ -413,7 +413,7 @@ void func_8003025c(Ctx_jmem *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             arg0->err->fn();
         } while (0);
     }
-    arg3 = func_80030edc(arg3, arg4);
+    arg3 = jutils_round_up(arg3, arg4);
     node = (Node_jmem *) alloc_small((j_common_ptr) arg0, arg1, 0x74);
     node->f0 = 0;
     node->f4 = arg3;
@@ -425,7 +425,7 @@ void func_8003025c(Ctx_jmem *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 
-void func_80030324(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void jmemmgr_request_virt_barray(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void *temp_s3;
     void *temp_v0;
 
@@ -437,7 +437,7 @@ void func_80030324(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             (*(s32 (**)())((*(s32 **)(arg0))))();
         } while (0);
     }
-    arg3 = func_80030edc(arg3, arg4);
+    arg3 = jutils_round_up(arg3, arg4);
     temp_v0 = alloc_small((j_common_ptr) arg0, arg1, 0x74);
     (*(s32 *)(temp_v0)) = 0;
     (*(s32 *)((s8 *)(temp_v0) + (4))) = arg3;
@@ -592,7 +592,7 @@ do_barray_io (j_common_ptr cinfo, jvirt_barray_ptr ptr, boolean writing)
 }
 
 
-s32 func_800308ec(void **arg0, void *arg1, u32 arg2, s32 arg3) {
+s32 jmemmgr_access_virt_sarray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
     s32 var_v0;
     u32 temp_a0;
 
@@ -634,7 +634,7 @@ block_17:
 }
 
 
-s32 func_80030a3c(void **arg0, void *arg1, u32 arg2, s32 arg3) {
+s32 jmemmgr_access_virt_barray(void **arg0, void *arg1, u32 arg2, s32 arg3) {
     s32 var_v0;
     u32 temp_a0;
 
@@ -676,8 +676,8 @@ block_17:
 }
 
 
-void func_80030b8c(S30b8cCinfo *arg0, u32 arg1) {
-    extern void func_8002fc94(S30b8cCinfo *, S30b8cPool *, s32);
+void jmemmgr_free_pool(S30b8cCinfo *arg0, u32 arg1) {
+    extern void jmemnobs_free_small(S30b8cCinfo *, S30b8cPool *, s32);
 
     S30b8cMem *mem = arg0->mem;
     S30b8cPool *hdr;
@@ -711,7 +711,7 @@ loop1:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        func_8002fcb8(arg0, hdr, freed);
+        jmemnobs_free_large(arg0, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (S30b8cPool *)next;
         goto loop1;
@@ -722,7 +722,7 @@ loop2:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        func_8002fc94(arg0, hdr, freed);
+        jmemnobs_free_small(arg0, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (S30b8cPool *)next;
         goto loop2;
@@ -730,34 +730,34 @@ loop2:
 }
 
 
-void func_80030d0c(void *arg0) {
-    extern void func_8002fc94();
-    extern void func_8002fcec();
+void jmemmgr_self_destruct(void *arg0) {
+    extern void jmemnobs_free_small();
+    extern void jmemnobs_mem_term();
 
     s32 var_s0;
 
     var_s0 = 1;
     do {
-        func_80030b8c((S30b8cCinfo *)arg0, var_s0);
+        jmemmgr_free_pool((S30b8cCinfo *)arg0, var_s0);
         var_s0 -= 1;
     } while (var_s0 >= 0);
-    func_8002fc94(arg0, (*(s32 *)((s8 *)(arg0) + (4))), 0x50);
+    jmemnobs_free_small(arg0, (*(s32 *)((s8 *)(arg0) + (4))), 0x50);
     (*(s32 *)((s8 *)(arg0) + (4))) = 0;
-    func_8002fcec(arg0);
+    jmemnobs_mem_term(arg0);
 }
 
 
-void func_80030d68(Ctx_30d68 *arg0) {
-    extern void func_8002fcec(void *);
+void jmemmgr_init_memory_mgr(Ctx_30d68 *arg0) {
+    extern void jmemnobs_mem_term(void *);
 
     s32 max_mem;
     Mem_30d68 *mem;
     s32 i;
     arg0->f4 = NULL;
-    max_mem = func_8002fcd8();
-    mem = (Mem_30d68 *)func_8002fc78(arg0, 0x50);
+    max_mem = jmemnobs_mem_init();
+    mem = (Mem_30d68 *)jmemnobs_get_small(arg0, 0x50);
     if (mem == NULL) {
-        func_8002fcec(arg0);
+        jmemnobs_mem_term(arg0);
         arg0->err->f14 = 0x2E;
         arg0->err->f18 = 0;
         arg0->err->err(arg0);
@@ -766,13 +766,13 @@ void func_80030d68(Ctx_30d68 *arg0) {
     mem->f4 = (void *)alloc_large;
     mem->f8 = (void *)alloc_sarray;
     mem->fC = (void *)alloc_barray;
-    mem->f10 = (void *)func_8003025c;
-    mem->f14 = (void *)func_80030324;
+    mem->f10 = (void *)jmemmgr_request_virt_sarray;
+    mem->f14 = (void *)jmemmgr_request_virt_barray;
     mem->f18 = (void *)realize_virt_arrays;
-    mem->f1C = (void *)func_800308ec;
-    mem->f20 = (void *)func_80030a3c;
-    mem->f24 = (void *)func_80030b8c;
-    mem->f28 = (void *)func_80030d0c;
+    mem->f1C = (void *)jmemmgr_access_virt_sarray;
+    mem->f20 = (void *)jmemmgr_access_virt_barray;
+    mem->f24 = (void *)jmemmgr_free_pool;
+    mem->f28 = (void *)jmemmgr_self_destruct;
     mem->f2C = max_mem;
     for (i = 1; i >= 0; i--) {
         mem->f30[i] = 0;
@@ -785,19 +785,19 @@ void func_80030d68(Ctx_30d68 *arg0) {
 }
 
 
-s32 func_80030ea0(s32 arg0, s32 arg1) {
+s32 jutils_div_round_up(s32 arg0, s32 arg1) {
     return (s32) ((arg0 + arg1) - 1) / arg1;
 }
 
 
-s32 func_80030edc(s32 arg0, s32 arg1) {
+s32 jutils_round_up(s32 arg0, s32 arg1) {
     arg0 = arg0 - 1;
     arg0 += arg1;
     return arg0 - (arg0 % arg1);
 }
 
 
-void func_80030f18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void jutils_copy_sample_rows(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 var_t0;
     s32 var_v1;
     u8 **var_a0;
@@ -821,7 +821,7 @@ void func_80030f18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 }
 
 
-void func_80030f78(u16 *arg0, u16 *arg1, s32 arg2) {
+void jutils_copy_block_row(u16 *arg0, u16 *arg1, s32 arg2) {
     s32 var_a2;
     u16 *var_a0;
     u16 *var_a1;
@@ -842,7 +842,7 @@ void func_80030f78(u16 *arg0, u16 *arg1, s32 arg2) {
 }
 
 
-void func_80030fa4(s8 *arg0, s32 arg1) {
+void jutils_zero_far(s8 *arg0, s32 arg1) {
     s32 var_a1;
     s8 *var_a0;
 

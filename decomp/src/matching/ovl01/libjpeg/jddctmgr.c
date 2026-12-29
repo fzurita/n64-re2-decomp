@@ -47,7 +47,7 @@ extern const int D_800b6c00[DCTSIZE2];
 
 #define JPEG_INTERNALS
 METHODDEF void
-func_800293a0 (j_decompress_ptr cinfo)
+jddctmgr_start_input_pass (j_decompress_ptr cinfo)
 {
   my_idct_ptr idct = (my_idct_ptr) cinfo->idct;
   int ci, i;
@@ -126,7 +126,7 @@ func_800293a0 (j_decompress_ptr cinfo)
   }
 }
 
-void func_80029648(Obj_29648 *arg0) {
+void jddctmgr_start_output_pass(Obj_29648 *arg0) {
     s32 i;
     Item_29648 *p = arg0->items;
     for (i = 0; i < arg0->count; i++, p++) {
@@ -139,7 +139,7 @@ void func_80029648(Obj_29648 *arg0) {
 }
 
 GLOBAL void
-func_800296e8 (j_decompress_ptr cinfo)
+jddctmgr_init_inverse_dct (j_decompress_ptr cinfo)
 {
   my_idct_ptr idct;
   int ci;
@@ -149,8 +149,8 @@ func_800296e8 (j_decompress_ptr cinfo)
     (*cinfo->mem->alloc_small) ((j_common_ptr) cinfo, JPOOL_IMAGE,
 				SIZEOF(my_idct_controller));
   cinfo->idct = (struct jpeg_inverse_dct *) idct;
-  idct->pub.start_input_pass = func_800293a0;
-  idct->pub.start_output_pass = func_80029648;
+  idct->pub.start_input_pass = jddctmgr_start_input_pass;
+  idct->pub.start_output_pass = jddctmgr_start_output_pass;
 
   for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
        ci++, compptr++) {

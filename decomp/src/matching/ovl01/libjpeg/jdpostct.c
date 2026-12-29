@@ -59,16 +59,16 @@ post_process_1pass (j_decompress_ptr cinfo,
 		    JDIMENSION in_row_groups_avail,
 		    JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 		    JDIMENSION out_rows_avail);
-extern s32 func_800283b0();
-void func_8002e640(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
+extern s32 jcomapi_destroy();
+void jdpostct_process_1pass(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6);
 
-void func_8002e5d0(void *arg0, s32 arg1) {
+void jdpostct_start_pass(void *arg0, s32 arg1) {
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x170)));
     if (arg1 == 0) {
         if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-            (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002e640;
+            (*(s32 **)((s8 *)(temp_s0) + (4))) = &jdpostct_process_1pass;
         } else {
             (*(s32 **)((s8 *)(temp_s0) + (4))) = (s32 *) (*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (4)));
         }
@@ -80,7 +80,7 @@ void func_8002e5d0(void *arg0, s32 arg1) {
     (*(s32 *)((s8 *)(temp_s0) + (0x14))) = 0;
 }
 
-void func_8002e640(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
+void jdpostct_process_1pass(Ctx_2e640 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 *arg5, u32 arg6) {
     Sub170 *s = arg0->f170;
     u32 cnt;
     u32 done;
@@ -166,76 +166,76 @@ jinit_d_post_controller (j_decompress_ptr cinfo, boolean need_full_buffer)
   }
 }
 
-void func_8002e7c0(void) {
+void jdsample_start_pass(void) {
 
 }
 
-void func_8002e7c8(void) {
+void jdsample_sep_upsample(void) {
 
 }
 
-void func_8002e7d0(void) {
+void jdsample_fullsize_upsample(void) {
 
 }
 
-void func_8002e7d8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+void jdsample_noop_upsample(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     *arg3 = 0;
 }
 
-void func_8002e7e0(void) {
+void jdsample_int_upsample(void) {
 
 }
 
-void func_8002e7e8(void) {
+void jdsample_h2v1_upsample(void) {
 
 }
 
-void func_8002e7f0(void) {
+void jdsample_h2v2_upsample(void) {
 
 }
 
-void func_8002e7f8(void) {
+void jdsample_h2v1_fancy_upsample(void) {
 
 }
 
-void func_8002e800(void) {
+void jdsample_h2v2_fancy_upsample(void) {
 
 }
 
-void func_8002e808(void) {
+void jdsample_init_upsampler(void) {
 
 }
 
-void func_8002e810(void **arg0) {
+void jerror_error_exit(void **arg0) {
     (*(s32 (**)())((s8 *)(*arg0) + (8)))();
-    func_800283b0(arg0);
+    jcomapi_destroy(arg0);
 }
 
-void func_8002e848(void **arg0) {
+void jerror_output_message(void **arg0) {
     char buf[200];
 
     (*(void (**)(void **, char *))((s8 *)(*arg0) + (0xC)))(arg0, buf);
 }
 
-void func_8002e86c(void) {
+void jerror_emit_message(void) {
 
 }
 
-void func_8002e874(void) {
+void jerror_format_message(void) {
 
 }
 
-void func_8002e87c(void **arg0) {
+void jerror_reset_error_mgr(void **arg0) {
     (*(s32 *)((s8 *)(*arg0) + (0x6C))) = 0;
     (*(s32 *)((s8 *)(*arg0) + (0x14))) = 0;
 }
 
-s32 func_8002e890(s32 arg0) {
-    (*(s32 (**)(s32))(arg0)) = func_8002e810;
-    (*(void (**)())((s8 *)(arg0) + (4))) = func_8002e86c;
-    (*(s32 (**)(s32))((s8 *)(arg0) + (8))) = func_8002e848;
-    (*(void (**)())((s8 *)(arg0) + (0xC))) = func_8002e874;
-    (*(s32 (**)(s32))((s8 *)(arg0) + (0x10))) = func_8002e87c;
+s32 jerror_std_error(s32 arg0) {
+    (*(s32 (**)(s32))(arg0)) = jerror_error_exit;
+    (*(void (**)())((s8 *)(arg0) + (4))) = jerror_emit_message;
+    (*(s32 (**)(s32))((s8 *)(arg0) + (8))) = jerror_output_message;
+    (*(void (**)())((s8 *)(arg0) + (0xC))) = jerror_format_message;
+    (*(s32 (**)(s32))((s8 *)(arg0) + (0x10))) = jerror_reset_error_mgr;
     (*(s32 **)((s8 *)(arg0) + (0x70))) = &D_800b7e58;
     (*(s32 *)((s8 *)(arg0) + (0x68))) = 0;
     (*(s32 *)((s8 *)(arg0) + (0x6C))) = 0;
@@ -249,7 +249,7 @@ s32 func_8002e890(s32 arg0) {
 
 #define DEQUANTIZE(coef,quantval)  (((FAST_FLOAT) (coef)) * (quantval))
 GLOBAL void
-func_8002e900 (j_decompress_ptr cinfo, jpeg_component_info * compptr,
+jidctflt_idct_float (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 	       JCOEFPTR coef_block,
 	       JSAMPARRAY output_buf, JDIMENSION output_col)
 {
@@ -519,7 +519,7 @@ next_col:
  */
 
 GLOBAL void
-func_8002edd0 (j_decompress_ptr cinfo, jpeg_component_info * compptr,
+jidctfst_idct_ifast (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 		 JCOEFPTR coef_block,
 		 JSAMPARRAY output_buf, JDIMENSION output_col)
 {

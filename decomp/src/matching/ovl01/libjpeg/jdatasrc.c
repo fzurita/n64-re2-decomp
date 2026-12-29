@@ -24,19 +24,19 @@ typedef struct CInfo28f04 {
 
 extern s32 D_800b6b30;
 
-extern s32 func_80004cfc();
+extern s32 rom_archive_load_entry();
 extern void func_8002cfdc(void);
 
-void func_80028db0(void *arg0) {
+void jdatasrc_init_source(void *arg0) {
     (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (0x24))) = 1;
 }
 
-s32 func_80028dc0(void *arg0) {
+s32 jdatasrc_fill_input_buffer(void *arg0) {
     s32 var_a0;
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x14)));
-    var_a0 = func_80004cfc((*(s32 *)((s8 *)(temp_s0) + (0x1C))), (*(s32 **)((s8 *)(temp_s0) + (0x20))), 0, &D_800b6b30);
+    var_a0 = rom_archive_load_entry((*(s32 *)((s8 *)(temp_s0) + (0x1C))), (*(s32 **)((s8 *)(temp_s0) + (0x20))), 0, &D_800b6b30);
     if (var_a0 == 0) {
         if ((*(s32 *)((s8 *)(temp_s0) + (0x24))) != 0) {
             (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x24;
@@ -54,7 +54,7 @@ s32 func_80028dc0(void *arg0) {
     return 1;
 }
 
-void func_80028e84(void *arg0, s32 arg1) {
+void jdatasrc_skip_input_data(void *arg0, s32 arg1) {
     s32 temp_v1;
     s32 var_s0;
     void *temp_s1;
@@ -68,18 +68,18 @@ void func_80028e84(void *arg0, s32 arg1) {
                 break;
             }
             var_s0 -= temp_v1;
-            func_80028dc0(arg0);
+            jdatasrc_fill_input_buffer(arg0);
         } while (1);
         (*(s32 *)(temp_s1)) = (s32) ((*(s32 *)(temp_s1)) + var_s0);
         (*(s32 *)((s8 *)(temp_s1) + (4))) = (s32) ((*(s32 *)((s8 *)(temp_s1) + (4))) - var_s0);
     }
 }
 
-void func_80028efc(void) {
+void jdatasrc_term_source(void) {
 
 }
 
-void func_80028f04(CInfo28f04 *arg0, s32 arg1) {
+void jpeg_rom_src(CInfo28f04 *arg0, s32 arg1) {
     Sub28f04 *s0;
     if (arg0->f14 == NULL) {
         s0 = (Sub28f04 *)arg0->mem->alloc_small(arg0, 0, 0x28);
@@ -87,11 +87,11 @@ void func_80028f04(CInfo28f04 *arg0, s32 arg1) {
         s0->f20 = arg0->mem->alloc_small(arg0, 0, 0xA000);
     }
     s0 = arg0->f14;
-    s0->f08 = func_80028db0;
-    s0->f0C = func_80028dc0;
-    s0->f10 = func_80028e84;
+    s0->f08 = jdatasrc_init_source;
+    s0->f0C = jdatasrc_fill_input_buffer;
+    s0->f10 = jdatasrc_skip_input_data;
     s0->f14 = func_8002cfdc;
-    s0->f18 = func_80028efc;
+    s0->f18 = jdatasrc_term_source;
     s0->f1C = arg1;
     s0->f04 = 0;
     s0->f00 = 0;

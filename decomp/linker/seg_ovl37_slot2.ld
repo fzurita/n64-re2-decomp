@@ -4,7 +4,7 @@ INCLUDE linker/symbol_addrs_slot2.ld
 SECTIONS {
     . = 0x8016e880;
     .ovl37.text 0x8016e880 : {
-        build/matching/ovl37/ovl37.o(.ovl37.text)
+        build/matching/ovl37/em_cutscene_ent.o(.ovl37.text)
         build/res/ovl37_slot2/ovl37_text_000.o(.ovl37.text)
     }
     .ovl37.data 0x8016eae0 : {

@@ -29,8 +29,8 @@ master_selection (j_decompress_ptr cinfo);
 METHODDEF void
 finish_pass_master (j_decompress_ptr cinfo);
 extern s32 func_80029298();
-extern void func_80029390();
-extern s32 func_800296e8();
+extern void jdcolor_init_deconverter();
+extern s32 jddctmgr_init_inverse_dct();
 extern s32 func_8002a4f8();
 extern s32 func_8002ad5c();
 extern s32 func_8002d260();
@@ -38,7 +38,7 @@ extern s32 func_8002d330();
 extern s32 func_8002d918();
 extern s32 func_8002e4fc();
 extern s32 func_8002e6fc();
-extern void func_8002e808();
+extern void jdsample_init_upsampler();
 
 #define JPEG_INTERNALS
 GLOBAL boolean
@@ -294,7 +294,7 @@ prepare_range_limit_table (j_decompress_ptr cinfo)
 	  cinfo->sample_range_limit, CENTERJSAMPLE * SIZEOF(JSAMPLE));
 }
 
-void func_8002da50(void *arg0) {
+void jdmaster_selection(void *arg0) {
     void *temp_s1;
 
     temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x164)));
@@ -324,12 +324,12 @@ void func_8002da50(void *arg0) {
         if ((*(s32 *)((s8 *)(temp_s1) + (0x10))) != 0) {
             func_8002e4fc(arg0);
         } else {
-            func_80029390(arg0);
-            func_8002e808(arg0);
+            jdcolor_init_deconverter(arg0);
+            jdsample_init_upsampler(arg0);
         }
         func_8002e6fc(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x20))));
     }
-    func_800296e8(arg0);
+    jddctmgr_init_inverse_dct(arg0);
     if ((*(s32 *)((s8 *)(arg0) + (0xE4))) != 0) {
         (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 1;
         (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
@@ -413,7 +413,7 @@ prepare_for_pass (j_decompress_ptr cinfo)
   }
 }
 
-void func_8002dd34(void *arg0) {
+void jdmaster_finish_pass(void *arg0) {
     s32 temp_v1;
     void *temp_s0;
 

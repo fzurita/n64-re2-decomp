@@ -31,7 +31,7 @@ extern s32 func_8002904c();
 METHODDEF void
 start_pass_coef (j_decompress_ptr cinfo, J_BUF_MODE pass_mode);
 
-void func_80028fd0(void *arg0, s32 arg1) {
+void jdcoefct_start_pass(void *arg0, s32 arg1) {
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x16C)));

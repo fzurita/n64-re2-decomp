@@ -81,7 +81,7 @@ process_data_context_main (j_decompress_ptr cinfo,
 extern s32 func_8002a570();
 extern s32 func_8002aac8();
 extern s32 func_8002a900(Ctx *);
-void func_8002ab80(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3);
+void jdmainct_process_data_context(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3);
 
 #define JPEG_INTERNALS
 #define CTX_PREPARE_FOR_IMCU	0	/* need to prepare for MCU row */
@@ -167,7 +167,7 @@ process_data_crank_post (j_decompress_ptr cinfo,
 
 
 #endif /* QUANT_2PASS_SUPPORTED */
-void func_8002a7b4(Arg2a7b4 *arg0) {
+void jdmainct_set_wraparound_pointers(Arg2a7b4 *arg0) {
     Sub168 *temp_s0 = arg0->f168;
     s32 temp_v1 = arg0->f10C;
     Comp2a7b4 *p = arg0->fB0;
@@ -223,7 +223,7 @@ set_bottom_pointers (j_decompress_ptr cinfo)
   }
 }
 
-void func_8002aa30(void *arg0, s32 arg1) {
+void jdmainct_start_pass(void *arg0, s32 arg1) {
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x168)));
@@ -231,7 +231,7 @@ void func_8002aa30(void *arg0, s32 arg1) {
     if (arg1 == 0) {
         if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
             if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x180)))) + (8))) != 0) {
-                (*(s32 **)((s8 *)(temp_s0) + (4))) = &func_8002ab80;
+                (*(s32 **)((s8 *)(temp_s0) + (4))) = &jdmainct_process_data_context;
                 func_8002a570();
                 (*(s32 *)((s8 *)(temp_s0) + (0x44))) = 0;
                 (*(s32 *)((s8 *)(temp_s0) + (0x48))) = 0;
@@ -282,7 +282,7 @@ process_data_simple_main (j_decompress_ptr cinfo,
   }
 }
 
-void func_8002ab80(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3) {
+void jdmainct_process_data_context(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3) {
     Sub *s0 = arg0->f168;
     if (s0->f34 == 0) {
         if (arg0->f16c->f4(arg0, s0->f3c[s0->f44]) == 0) {
@@ -314,7 +314,7 @@ void func_8002ab80(Ctx *arg0, s32 arg1, u32 *arg2, u32 arg3) {
             return;
         }
         if (s0->f50 == 1) {
-            func_8002a7b4(arg0);
+            jdmainct_set_wraparound_pointers(arg0);
         }
         s0->f34 = 0;
         s0->f44 ^= 1;

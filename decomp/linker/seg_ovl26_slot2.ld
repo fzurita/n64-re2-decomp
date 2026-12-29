@@ -4,7 +4,7 @@ INCLUDE linker/symbol_addrs_slot2.ld
 SECTIONS {
     . = 0x8016e880;
     .ovl26.text 0x8016e880 : {
-        build/matching/ovl26/ovl26.o(.ovl26.text)
+        build/matching/ovl26/em_ivy.o(.ovl26.text)
         build/res/ovl26_slot2/ovl26_text_000.o(.ovl26.text)
     }
     .ovl26.data 0x80173cf0 : {

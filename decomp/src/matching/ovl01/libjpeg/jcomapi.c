@@ -8,7 +8,7 @@ jpeg_abort (j_common_ptr cinfo);
 GLOBAL void
 jpeg_destroy (j_common_ptr cinfo);
 
-void func_80028350(void *arg0) {
+void jcomapi_abort(void *arg0) {
     s32 var_a1;
     s32 var_s0;
     s32 var_v1;
@@ -27,7 +27,7 @@ void func_80028350(void *arg0) {
     (*(s32 *)((s8 *)(arg0) + (0x10))) = var_v1;
 }
 
-void func_800283b0(void *arg0) {
+void jcomapi_destroy(void *arg0) {
     void *temp_v0;
 
     temp_v0 = (*(s32 **)((s8 *)(arg0) + (4)));

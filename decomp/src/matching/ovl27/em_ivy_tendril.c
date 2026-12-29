@@ -1,0 +1,1274 @@
+/* Merged Pure-C TU: ovl27/ovl27_mod_01 (3 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 pad00[0x19A60];
+    s32 f19A60;
+} GState;
+typedef struct {
+    u8 pad00[0x20];
+    u16 f20;
+} Sub2B4;
+typedef struct {
+    u8 pad00[0x2B4];
+    Sub2B4 f2B4;
+} TargetWork;
+typedef struct {
+    u8 pad00[4];
+    u8 f04;
+    u8 pad05[0x19F];
+    s32 f1A4;
+    u8 pad1A8[0x70];
+    s32 f218;
+    u8 pad21C[0x34];
+    TargetWork *f250;
+    u8 pad254[0x1B];
+    u8 f26F;
+    u8 pad270[0x4E];
+    u8 f2BE;
+    u8 pad2BF[7];
+    u8 f2C6;
+    u8 pad2C7;
+    u8 f2C8;
+} Work;
+typedef struct {
+    u8 pad00[0x18284];
+    s32 f18284;
+} GState_u2;
+typedef struct {
+    u32 f00;
+    u8 pad04[0x48];
+    s32 f4C;
+    u8 pad50[0x128];
+} Part;
+typedef struct {
+    u32 f00;
+    union {
+        s32 w;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } f04;
+    u8 pad08[0x5C];
+    s16 f64;
+    s16 f66;
+    u8 pad68[0xC4];
+    s16 f12C;
+    s16 f12E;
+    s16 f130;
+    s16 f132;
+    s16 f134;
+    s16 f136;
+    s16 f138;
+    s16 f13A;
+    u8 pad13C[0x6E];
+    u16 f1AA;
+    u8 pad1AC[0x3C];
+    s32 f1E8;
+    u8 pad1EC[6];
+    s16 f1F2;
+    u8 pad1F4[0x14];
+    u8 f208[0x2C];
+    Part *f234;
+    u8 pad238[0x24];
+    s8 f25C;
+    s8 f25D;
+    u8 pad25E[6];
+    s16 f264;
+    u8 pad266[2];
+    s16 f268;
+    u8 pad26A[2];
+    s16 f26C;
+    u8 pad26E[0x16];
+    s32 f284;
+    u8 pad288[2];
+    s16 f28A;
+    u8 pad28C[0x18];
+    void (*f2A4)(void *);
+    u8 pad2A8[0x16];
+    s8 f2BE;
+    u8 pad2BF;
+    s16 f2C0;
+    s16 f2C2;
+    s8 f2C4;
+    s8 f2C5;
+    s8 f2C6;
+    s8 f2C7;
+    s8 f2C8;
+    u8 pad2C9[3];
+    s8 f2CC;
+} Work_u2;
+typedef struct {
+    u8 pad[0x19D3C];
+    u8 *f19D3C;
+} S_c76b0;
+typedef struct {
+    u8 pad[0x19D3C];
+    s32 *unk19D3C;
+} S_800c76b0;
+typedef struct {
+    u8 pad0[0x19D3C];
+    void *unk_19D3C;
+} GlobalC76B0;
+typedef struct {
+    u8 pad[0x19A78];
+    u16 unk19A78;
+} S_800c76b0_u13;
+typedef struct {
+    u8 pad00[0x340];
+    s32 f340;
+} Parts;
+typedef struct Work_u1 Work_u1;
+struct Work_u1 {
+    u8 pad00[4];
+    union {
+        s32 w;
+        struct {
+            u16 h0;
+            u16 h2;
+        } h;
+        struct {
+            u8 b0, b1, b2, b3;
+        } b;
+    } f04;
+    u8 pad08[0x1E0];
+    s32 f1E8;
+    u8 pad1EC[8];
+    s16 f1F4;
+    u8 pad1F6[0x3E];
+    Parts *f234;
+    u8 pad238[0x18];
+    Work_u1 *f250;
+    u8 pad254[0xA];
+    s16 f25E;
+    u8 pad260[0x54];
+    u8 f2B4;
+    u8 pad2B5[7];
+    s16 f2BC;
+    s8 f2BE;
+    u8 f2BF;
+    s16 f2C0;
+    s16 f2C2;
+    u8 pad2C4[2];
+    u8 f2C6;
+    u8 pad2C7[4];
+    s8 f2CB;
+};
+typedef struct {
+    u8 pad0[6];
+    u8 f6;
+    u8 pad7[0x25];
+    s32 f2C;
+    u8 pad30[0x1B2];
+    s16 f1E2;
+    u8 pad1E4[4];
+    s32 f1E8;
+    u8 pad1EC[0x72];
+    s16 f25E;
+    u8 pad260[0x5C];
+    s16 f2BC;
+    u8 pad2BE[2];
+    u16 f2C0;
+    s16 f2C2;
+} Work_u18;
+typedef struct {
+    u8 pad0[4];
+    s32 f4;
+    u8 pad8[0x1EA];
+    s16 f1F2;
+    u8 pad1F4[0xD5];
+    u8 f2C9;
+    u8 f2CA;
+} Ovl27Arg;
+typedef struct {
+    u8 pad0[0x19A78];
+    u16 unk_19A78;
+} GlobalC76B0_u27;
+typedef struct {
+    s16 x, y, z, pad;
+} SVECTOR;
+typedef struct {
+    s16 m[3][3];
+    s16 pad;
+    s32 t[3];
+} MATRIX;
+typedef struct {
+    u8 pad00[0x58];
+    u16 f58;
+    u16 f5A;
+    u16 f5C;
+} Part_u1;
+typedef struct Work_u31 Work_u31;
+struct Work_u31 {
+    u8 pad00[0x28];
+    s32 f28;
+    s32 f2C;
+    s32 f30;
+    u8 pad34[0x30];
+    u16 f64;
+    u16 f66;
+    u16 f68;
+    u8 pad6A[0x141];
+    u8 f1AB;
+    u8 pad1AC[0xA4];
+    Work_u31 *f250;
+    u8 pad254[0x62];
+    u16 f2B6;
+    u16 f2B8;
+    u16 f2BA;
+    u16 f2BC;
+    u8 pad2BE[4];
+    u16 f2C2;
+};
+typedef struct {
+    u8 pad0[0x19A78];
+    u16 unk_19A78;
+    u8 pad1[0x19D3C - 0x19A7A];
+    void *unk_19D3C;
+} GlobalC76B0_u32;
+typedef struct {
+    u8 pad[0x19A5C];
+    u32 f19A5C;
+} S_800c76b0_u33;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 pad2;
+    u16 f4;
+} Entry6;
+typedef struct {
+    u8 pad[0x38];
+    u8 f38;
+    u8 pad2[0x13F];
+} Elem178;
+typedef struct {
+    u8 pad0[0x66];
+    s16 f66;
+    u8 pad68[0x1CC];
+    Elem178 *f234;
+} Obj_ovl27_80163bb8;
+
+extern void (*ovl27_D_80163d54[])(Work *, s32, s32);
+extern s32 ovl27_D_80163d50;
+extern s32 ovl27_D_80163d74;
+extern void (*ovl27_D_80163d9c[])(void *);
+extern s32 ovl27_D_80163db0;
+extern void (*ovl27_D_80163dc8[])(void *, s32, s32);
+extern s32 ovl27_D_80163dd0[];
+extern s32 D_800e8d00;
+extern Entry6 ovl27_D_80163e1c[];
+extern s32 ovl27_D_80163e68;
+extern s32 ovl27_D_80163ed4;
+
+extern void col_resolve_actor_all(Work *);
+extern void col_check_actor_bg(Work *, s32);
+extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
+extern s32 actor_calc_turn_step_xz();
+extern s32 actor_trigger_anim_sfx();
+extern s32 actor_atan2_xz();
+extern s32 bitflag_set();
+extern s32 actor_set_defeated_flag();
+extern s32 sndmgr_queue_actor_sfx();
+extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
+extern void func_8004276c(MATRIX *, SVECTOR *, SVECTOR *);
+extern s32 actor_within_xz_dist();
+extern s32 actor_same_facing_hemi();
+extern s32 pl_apply_damage();
+extern s32 partner_ai_apply_damage();
+extern s32 pad_rumble_add_small();
+extern s32 pad_rumble_add_large();
+extern void esp_spawn_basic(s32, s32, void *, SVECTOR *);
+extern s32 skin_alloc_joint_blend_bufs();
+extern s32 skin_blend_joint_vertices();
+extern s32 skin_submit_root_part_dl();
+void ivy_tendril_master_noop(void);
+void ivy_tendril_move_dispatch(void *arg0);
+void ivy_tendril_return_to_idle(void *arg0);
+void ivy_tendril_shaft_idle(void *arg0, s32 arg1, s32 arg2);
+void ivy_tendril_shaft_attack(void *arg0, s32 arg1, s32 arg2);
+void ivy_tendril_attach_to_parent(Work_u31 *arg0, s32 arg1);
+s32 ivy_tendril_check_attack_hit(s32 arg0, s16 arg1);
+s32 ivy_tendril_apply_hit_stagger(s32 arg0, s32 arg1);
+void ivy_tendril_apply_kill(void *arg0);
+void ivy_tendril_set_command(void *arg0, s32 arg1, void *arg2);
+void ivy_tendril_fade_part_tint(void *arg0);
+void ivy_tendril_spawn_esp(Obj_ovl27_80163bb8 *arg0, u8 arg1, u8 arg2);
+s32 ivy_tendril_register_mesh(s32 arg0, s32 arg1);
+void ivy_tendril_draw_mesh(void *arg0);
+
+void ivy_tendril_update(Work *arg0) {
+    extern GState D_800c76b0;
+
+    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+        if (arg0->f26F & 0x7F) {
+            arg0->f26F--;
+        }
+        if (arg0->f2BE != 0) {
+            arg0->f2BE--;
+        }
+        ovl27_D_80163d54[arg0->f04](arg0, arg0->f1A4, arg0->f218);
+        if (arg0->f2C8 == 0) {
+            Sub2B4 *p = &arg0->f250->f2B4;
+            if (arg0->f2C6 != 0 && p->f20 != 0) {
+                ivy_tendril_fade_part_tint(arg0);
+            }
+        }
+        col_resolve_actor_all(arg0);
+        col_check_actor_bg(arg0, 0x400);
+    }
+}
+
+void ivy_tendril_render_cb(void *arg0) {
+    ivy_tendril_draw_mesh(arg0);
+}
+
+void ivy_tendril_init(Work_u2 *arg0) {
+    extern u32 actor_rand_u8(void);
+
+    extern GState_u2 D_800c76b0;
+
+    u32 i;
+    Part *p;
+
+    arg0->f04.w = 0x01000000;
+    arg0->f1F2 = -1;
+    arg0->f25C = 1;
+    arg0->f25D = 0;
+    arg0->f26C = 0;
+    arg0->f268 = 0;
+    arg0->f264 = 0;
+    arg0->f2BE = 0;
+    arg0->f2C2 = 0;
+    arg0->f2C4 = 0;
+    arg0->f2C5 = 0;
+    arg0->f2C6 = 0;
+    arg0->f2C7 = 0;
+    arg0->f00 |= 0x44A;
+    for (i = 1; i < 3; i++) {
+        p = &arg0->f234[i];
+        p->f00 |= 0x8000;
+    }
+    arg0->f284 = 1;
+    arg0->f134 = -0x1F4;
+    arg0->f136 = 0x1F4;
+    arg0->f138 = 0x1F4;
+    arg0->f13A = 0x1F4;
+    arg0->f12C = 0x1F4;
+    arg0->f12E = 0x1F4;
+    arg0->f130 = 0;
+    arg0->f132 = 0;
+    arg0->f28A = 0x4B0;
+    arg0->f1E8 = ((actor_rand_u8() & 0xF) << 16) + 0x700;
+    arg0->f1AA |= 0x2000;
+    if ((arg0->f1AA & 0xFF) == 0) {
+        shadow_alloc_slot(arg0->f208, 0, 0x320190, 0, &p->f4C);
+        D_800c76b0.f18284 = ivy_tendril_register_mesh(arg0, D_800c76b0.f18284);
+        ovl27_D_80163d50 = 0;
+        arg0->f00 |= 0x80400;
+        arg0->f1AA |= 0x4000;
+        return;
+    }
+    p = arg0->f234;
+    p->f00 |= 0x4000;
+    arg0->f2A4 = ivy_tendril_render_cb;
+    arg0->f2C8 = 0;
+    arg0->f2CC = 0;
+    if ((arg0->f1AA & 0xFF) < 0x20U) {
+        arg0->f1AA |= 0x4000;
+        arg0->f2C0 = arg0->f66 = (actor_rand_u8() & 0xFF) * 2;
+        ivy_tendril_attach_to_parent(arg0, 0);
+        return;
+    }
+    arg0->f64 = 0x400;
+    arg0->f04.b.b1 = 9;
+    arg0->f2C8 = 1;
+    arg0->f00 |= 0x18010000;
+    shadow_alloc_slot(arg0->f208, 0, 0x320190, 0, &p->f4C);
+    if (arg0->f1AA == 0x2021) {
+        arg0->f1F2 = -1;
+    } else {
+        arg0->f1F2 = 1;
+        arg0->f66 = 0x800;
+    }
+}
+
+void ivy_tendril_move(void *arg0) {
+    if ((*(u8 *)((s8 *)(arg0) + (0x1AB))) == 0) {
+        ivy_tendril_master_noop();
+        return;
+    }
+    ivy_tendril_move_dispatch(arg0);
+}
+
+void ivy_tendril_master_noop(void) {
+
+}
+
+void ivy_tendril_move_dispatch(void *arg0) {
+    s32 temp_a1;
+    u8 temp_a0;
+    void *temp_a2;
+
+    ((s32 (*)()) (&ovl27_D_80163d74)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+    if (((*(u8 *)((s8 *)(arg0) + (0x2C8))) == 0) && (temp_a2 = (*(s32 *)((s8 *)(arg0) + (0x250))) + 0x2B4, temp_a0 = (*(u8 *)((s8 *)(temp_a2) + (0xD))), (temp_a0 != 0)) && (temp_a1 = ((temp_a0 & 0x7F) - 1) & 0xFF, ((*(u8 *)((s8 *)(arg0) + (5))) != temp_a1))) {
+        if (temp_a0 & 0x80) {
+            if ((*(u8 *)((s8 *)(temp_a2) + (0xF))) != (*(u8 *)((s8 *)(arg0) + (0x2B4)))) {
+                return;
+            }
+            goto block_7;
+        }
+        if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) & (*(u8 *)((s8 *)(temp_a2) + (0xF)))) {
+block_7:
+            ivy_tendril_set_command(arg0, temp_a1, temp_a2);
+        }
+    }
+}
+
+void ivy_tendril_idle_sway(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    if ((*(u8 *)((u8 *)arg0 + 6)) == 0) {
+        (*(u8 *)((u8 *)arg0 + 6)) = 1;
+        (*(s16 *)((u8 *)arg0 + 0x2C2)) = 0;
+        (*(u16 *)((u8 *)arg0 + 0x2BC)) = (*(u16 *)((u8 *)arg0 + 0x2C0));
+        (*(s32 *)((u8 *)arg0 + 0x1E8)) = ((*(u8 *)((u8 *)arg0 + 5)) << 24) + (((*(u8 *)((u8 *)arg0 + 0x2B4)) << ((*(u8 *)((u8 *)arg0 + 5)) + 2)) << 16) + 0x700;
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_lash_attack(void *arg0) {
+    extern S_c76b0 D_800c76b0;
+    extern u8 D_800e1130[];
+
+    u8 *p;
+    ovl27_D_80163d9c[(*(u8 *)((u8 *)arg0 + 6))](arg0);
+    if ((*(u8 *)((*(u8 **)((u8 *)arg0 + 0x250)) + 0x2B4)) != 0) {
+        p = D_800c76b0.f19D3C;
+    } else {
+        p = D_800e1130;
+    }
+    if (p[0x26F] & 0x80) {
+        (*(s8 *)((u8 *)arg0 + 0x2C5)) = 1;
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_lash_delay(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    s32 r;
+    (*(u8 *)((s8 *)(arg0) + (6))) = (u8) ((*(u8 *)((s8 *)(arg0) + (6))) + 1);
+    r = (actor_rand_u8() & 3) + 1;
+    (*(s16 *)((s8 *)(arg0) + (0x1F4))) = (s16) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) * 2) + r);
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+}
+
+void ivy_tendril_lash_aim(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+    extern S_800c76b0 D_800c76b0;
+    extern s32 D_800e1130;
+
+    s32 *var_s1;
+    u16 temp_v0;
+    u16 temp_v1;
+    void *temp_a0;
+
+    temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
+    (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+    if ((temp_v0 << 0x10) == 0) {
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000700;
+        temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x250)));
+        (*(s8 *)((s8 *)(arg0) + (0x2C5))) = 0;
+        (*(u8 *)((s8 *)(arg0) + (6))) += 1;
+        if ((*(u8 *)((s8 *)(temp_a0) + (0x2B4))) != 0) {
+            var_s1 = D_800c76b0.unk19D3C;
+        } else {
+            var_s1 = &D_800e1130;
+        }
+        temp_v1 = (*(u16 *)((s8 *)(temp_a0) + (0x66)));
+        (*(u16 *)((s8 *)(arg0) + (0x1F6))) = temp_v1;
+        if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) == 3) {
+            s32 r = actor_rand_u8() & 1;
+            s32 cur = (*(u16 *)((s8 *)(arg0) + (0x1F6))) + 0x400;
+            (*(u16 *)((s8 *)(arg0) + (0x1F6))) = cur + (r << 0xB);
+        } else {
+            s32 ang = (s16) temp_v1;
+            if ((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 2) {
+                (*(s16 *)((s8 *)(arg0) + (0x1F6))) = ang + 0x400;
+            } else {
+                (*(s16 *)((s8 *)(arg0) + (0x1F6))) = ang - 0x400;
+            }
+        }
+        (*(u16 *)((s8 *)(arg0) + (0x1F6))) += actor_calc_turn_step_xz(arg0, (*(s32 *)((s8 *)(var_s1) + (0x28))), (*(s32 *)((s8 *)(var_s1) + (0x30))), 0x100);
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+}
+
+void ivy_tendril_lash_swing(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    s32 temp_s1;
+    s32 temp_s2;
+
+    (*(s16 *)((s8 *)(arg0) + (0x2BC))) = (s16) ((*(u16 *)((s8 *)(arg0) + (0x1F6))) - (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x250)))) + (0x66))));
+    temp_s2 = skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    actor_trigger_anim_sfx(arg0);
+    temp_s1 = *(*(s32 **)((s8 *)(arg0) + (0x214)));
+    if ((temp_s1 & 0x20000) && ((*(u8 *)((s8 *)(arg0) + (0x2C5))) == 0)) {
+        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = ivy_tendril_check_attack_hit(arg0, 5);
+    }
+    if (!(temp_s1 & 0x10000)) {
+        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = (*(s16 *)((s8 *)(arg0) + (0x2C2))) + (((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 1) ? -0x14 : 0x14);
+    } else {
+        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = (*(s16 *)((s8 *)(arg0) + (0x2C2))) + (((*(u8 *)((s8 *)(arg0) + (0x2B5))) & 1) ? 0x14 : -0x14);
+    }
+    if (temp_s2 != 0) {
+        ivy_tendril_return_to_idle(arg0);
+    }
+}
+
+void ivy_tendril_return_to_idle(void *arg0) {
+    if ((*(u8 *)((s8 *)(arg0) + (4))) == 1) {
+        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        (*(u8 *)((s8 *)(arg0) + (0x2BF))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x2BF))) & 0x7F);
+    }
+}
+
+void ivy_tendril_stub_noop(void) {
+
+}
+
+void ivy_tendril_curl_back(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8(void);
+    extern s32 skelanim_step_euler_keyframe();
+    extern GlobalC76B0 D_800c76b0;
+    extern s32 D_800e1130;
+
+    void *v0;
+    s32 s0;
+    void *s2;
+    u8 *s3;
+
+    s2 = *(void **)((s8 *)arg0 + 0x250);
+    s3 = (u8 *)s2 + 0x2B4;
+    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    case 4:
+        break;
+    case 0:
+        *(u8 *)((s8 *)arg0 + 6) = 1;
+        s0 = actor_rand_u8();
+        *(s32 *)((s8 *)arg0 + 0x1E8) = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
+        if (*s3 != 0) {
+            v0 = D_800c76b0.unk_19D3C;
+        } else {
+            v0 = &D_800e1130;
+        }
+        *(s16 *)((s8 *)arg0 + 0x1F4) = actor_atan2_xz(
+            *(s16 *)((s8 *)arg0 + 0x2A),
+            *(s16 *)((s8 *)arg0 + 0x32),
+            *(s16 *)((s8 *)v0 + 0x2A),
+            *(s16 *)((s8 *)v0 + 0x32));
+    case 1:
+        *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
+        *(s16 *)((s8 *)arg0 + 0x2C2) -= (actor_rand_u8() & 0x1F) | 0x100;
+        if (*(s16 *)((s8 *)arg0 + 0x2C2) < -0x3FF) {
+            *(u8 *)((s8 *)arg0 + 6) = 2;
+        }
+        break;
+    case 2:
+        if (s3[0xF] != 0) {
+            *(u8 *)((s8 *)arg0 + 6) = 3;
+            *(s32 *)((s8 *)arg0 + 0x1E8) = (*(u8 *)((s8 *)arg0 + 0x2B4) << 0x13) + 0x01000700;
+        }
+        break;
+    case 3:
+        *(s16 *)((s8 *)arg0 + 0x2BC) = *(u16 *)((s8 *)arg0 + 0x1F4) - *(u16 *)((s8 *)s2 + 0x66);
+        *(s16 *)((s8 *)arg0 + 0x2C2) += (actor_rand_u8() & 0x1F) | 0x100;
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        if (*(s16 *)((s8 *)arg0 + 0x2C2) >= 0) {
+            *(u8 *)((s8 *)arg0 + 6) = 4;
+        }
+        break;
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_flinch(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((actor_rand_u8() & 7) << 0x10) + 0x05000700);
+        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = 0;
+        (*(u16 *)((s8 *)(arg0) + (0x2BC))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x2C0)));
+    }
+    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
+        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_begin_fade(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    (*(s8 *)((s8 *)(arg0) + (0x2C6))) = 1;
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    (*(u8 *)((s8 *)(arg0) + (0x2BF))) &= 0x7F;
+    if ((*(u8 *)((s8 *)(arg0) + (0x2C7))) == 0) {
+        (*(s8 *)((s8 *)(arg0) + (5))) = 2;
+    } else {
+        (*(s8 *)((s8 *)(arg0) + (5))) = 8;
+    }
+    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+}
+
+void ivy_tendril_extend_upright(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    u8 *p = (u8 *)arg0 + 0x2B4;
+
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    (*(s16 *)(p + 0xE)) = 0x400;
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_downed(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    u8 temp_v1;
+
+    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+        (*(s8 *)((s8 *)(arg0) + (0x2C7))) = 1;
+        (*(s16 *)((s8 *)(arg0) + (0x2C2))) = 0x400;
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((actor_rand_u8() & 7) << 0x10);
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x2BF)));
+        if ((temp_v1 == 1) && ((*(u8 *)((s8 *)(arg0) + (0x2C6))) == 0)) {
+            (*(s32 *)((s8 *)(arg0) + (4))) = 0x02020000;
+            (*(s8 *)((s8 *)(arg0) + (0x2BE))) = 0;
+            (*(u8 *)((s8 *)(arg0) + (0x206))) = temp_v1;
+        }
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_shaft_update(void *arg0, s32 arg1, s32 arg2) {
+    extern S_800c76b0_u13 D_800c76b0;
+
+    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+        ivy_tendril_shaft_idle(arg0, arg1, arg2);
+    } else {
+        ivy_tendril_shaft_attack(arg0, arg1, arg2);
+    }
+    (*(u8 *)((s8 *)(arg0) + (0x2C9))) = (*(u8 *)((s8 *)(arg0) + (6)));
+    (*(u8 *)((s8 *)(arg0) + (0x2CA))) = (*(u8 *)((s8 *)(arg0) + (7)));
+    if (((*(s16 *)((s8 *)(arg0) + (0x270))) == 1) || (D_800c76b0.unk19A78 & 0x10)) {
+        (*(s16 *)((s8 *)(arg0) + (0x1F2))) = -1;
+        (*(s32 *)((s8 *)(arg0) + (4))) = 0x030A0000;
+    }
+}
+
+void ivy_tendril_shaft_idle(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    s32 temp_s0;
+
+    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
+        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
+        temp_s0 = actor_rand_u8();
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((((temp_s0 & 1) + 1) << 0x18) + ((actor_rand_u8() & 0xF) << 0x10) + 0x700);
+    }
+    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) ((((actor_rand_u8() & 1) + 1) << 0x18) + 0x700);
+    }
+    if (((*(u16 *)((s8 *)(arg0) + (0x1AA))) != 0x2021) && ((*(u8 *)((s8 *)(arg0) + (0x2BE))) == 0) && ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) < 0x7D0U)) {
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+    }
+}
+
+void ivy_tendril_shaft_attack(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    if ((*(u8 *)((s8 *)(arg0) + (7))) == 0) {
+        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x04000700;
+        (*(s16 *)((s8 *)(arg0) + (0x66))) = 0x400;
+        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = 0U;
+    }
+    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        (*(s8 *)((s8 *)(arg0) + (0x2BE))) = (s8) ((actor_rand_u8() & 0xF) + 0x1E);
+        (*(s16 *)((s8 *)(arg0) + (0x66))) = 0x800;
+    }
+    actor_trigger_anim_sfx(arg0);
+    if ((*(*(s32 **)((s8 *)(arg0) + (0x214))) & 0x20000) && ((*(u8 *)((s8 *)(arg0) + (0x2C5))) == 0)) {
+        (*(u8 *)((s8 *)(arg0) + (0x2C5))) = ivy_tendril_check_attack_hit(arg0, 1);
+    }
+}
+
+void ivy_tendril_parent_die(void *arg0) {
+    ((s32 (*)()) (&ovl27_D_80163db0)[(*(u8 *)((s8 *)(arg0) + (5)))])();
+}
+
+void ivy_tendril_collapse(Work_u1 *arg0, s32 arg1, s32 arg2) {
+    extern u32 actor_rand_u8(void);
+    extern s32 skelanim_step_euler_keyframe(Work_u1 *, s32, s32, s32);
+
+    s32 v;
+
+    switch (arg0->f04.b.b2) {
+    case 0:
+        arg0->f04.b.b2 = 1;
+        arg0->f1F4 = (actor_rand_u8() & 1) ? 0x18 : -0x18;
+        arg0->f2BC = arg0->f2C0;
+        arg0->f1E8 = (arg0->f2B4 << 19) + 0x01000F00;
+    case 1:
+        arg0->f2C2 += arg0->f1F4;
+        v = arg0->f2C2;
+        arg0->f2BC += 0x18;
+        if (v < 0) {
+            v = -v;
+        }
+        if (v >= 0x400) {
+            arg0->f04.b.b2 = 2;
+            arg0->f1F4 = (arg0->f1F4 > 0) ? 8 : -8;
+        }
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        break;
+    case 2:
+        arg0->f2BC -= 8;
+        arg0->f2C2 -= arg0->f1F4;
+        if (arg0->f234->f340 >= arg0->f250->f25E) {
+            arg0->f04.b.b2 = 3;
+            arg0->f1F4 = (actor_rand_u8() & 7) + 0xF;
+        }
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        break;
+    case 3:
+        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
+            arg0->f04.b.b2 = 4;
+            arg0->f1E8 = (arg0->f2B4 << 16) + 0x03000F00;
+        }
+        break;
+    case 4:
+        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100) != 0) {
+            if (arg0->f2BF == 1 && arg0->f2C6 == 0) {
+                arg0->f04.b.b1 = 2;
+                arg0->f04.h.h2 = 0;
+                arg0->f2BE = 0;
+                arg0->f2CB = 2;
+            } else {
+                arg0->f04.b.b2 = 5;
+            }
+        }
+        break;
+    case 5:
+        break;
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_drop_to_floor(Work_u18 *arg0, s32 arg1, s32 arg2) {
+    extern u32 actor_rand_u8(void);
+    extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
+
+    switch (arg0->f6) {
+    case 0:
+        arg0->f6 = 1;
+        arg0->f2BC = arg0->f2C0 + 0x400;
+        arg0->f2C2 = (actor_rand_u8() & 1) ? 0x400 : -0x400;
+        arg0->f1E2 = 40;
+        arg0->f1E8 = ((actor_rand_u8() & 7) << 16) + 0x05000700;
+        ivy_tendril_spawn_esp(arg0, 0, 1);
+    case 1:
+        arg0->f2C += arg0->f1E2;
+        arg0->f1E2 += 40;
+        if (arg0->f2C >= arg0->f25E) {
+            arg0->f6 = 2;
+            arg0->f2C = arg0->f25E;
+            arg0->f1E8 = ((actor_rand_u8() & 0x1F) << 16) + 0x02000700;
+        }
+        break;
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+}
+
+void ivy_tendril_corpse_ambush(void *arg0, s32 arg1, s32 arg2) {
+    u8 temp_v1;
+    void *temp_s3 = (u8 *)(*(s32 *)((u8 *)arg0 + 0x250)) + 0x2B4;
+    if ((*(u8 *)((u8 *)arg0 + 6)) < 2U) {
+        ovl27_D_80163dc8[(*(u8 *)((u8 *)arg0 + 6))](arg0, arg1, arg2);
+    }
+    if ((*(u8 *)((u8 *)arg0 + 0x2C7)) != 0) {
+        temp_v1 = (*(u8 *)((u8 *)temp_s3 + 0xD));
+        if (temp_v1 == 7) {
+            ivy_tendril_begin_fade(arg0, arg1, arg2);
+            (*(s8 *)((u8 *)arg0 + 4)) = 1;
+            return;
+        }
+        if (temp_v1 == 0x45) {
+            ivy_tendril_begin_fade(arg0, arg1, arg2);
+            (*(s8 *)((u8 *)arg0 + 5)) = 4;
+            (*(u16 *)((u8 *)arg0 + 6)) = 0;
+        }
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_corpse_wait(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8();
+    extern s32 skelanim_step_euler_keyframe();
+
+    u16 temp_v0;
+    u8 *temp_s1;
+    u8 temp_v1;
+
+    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
+    temp_s1 = (*(s32 *)((s8 *)(arg0) + (0x250))) + 0x2B4;
+    switch (temp_v1) {                              
+    case 0:
+        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
+        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = (u16) ((actor_rand_u8() & 0x1F) + 0x1E);
+        
+    case 1:
+        temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
+        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+        if ((temp_v0 << 0x10) == 0) {
+            (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
+            (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x033C0700;
+        }
+        break;
+    case 2:
+        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
+            (*(u8 *)((s8 *)(arg0) + (7))) = 0U;
+        }
+        break;
+    }
+    if (((*temp_s1 != 0) && ((u32) ((*(s32 *)((s8 *)(arg0) + (0x290))) & 0x3FFFFFFF) < 0x3E8U)) || ((*temp_s1 == 0) && ((u32) (*(u32 *)((s8 *)(arg0) + (0x28C))) < 0x3E8U))) {
+        if ((*(u8 *)((s8 *)(arg0) + (0x2BE))) == 0) {
+            (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+        }
+    }
+}
+
+void ivy_tendril_corpse_lash(u8 *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    s32 tmp;
+
+    switch (*(u8 *)(arg0 + 7)) {
+    case 0:
+        *(u8 *)(arg0 + 7) = 1;
+        *(s32 *)(arg0 + 0x1E8) = 0x04000700;
+        *(s8 *)(arg0 + 0x206) = 0;
+        *(s8 *)(arg0 + 0x207) = 0;
+        *(u8 *)(arg0 + 0x2C5) = 0;
+        *(u16 *)(arg0 + 0x1F4) = *(u16 *)(arg0 + 0x2BC);
+        *(s16 *)(arg0 + 0x1F6) = *(s16 *)(arg0 + 0x2C2);
+        *(s16 *)(arg0 + 0x2C2) &= 0xFFF;
+    case 1: {
+        s16 diff;
+        s32 abs_diff;
+        u16 cur = *(u16 *)(arg0 + 0x2C2);
+        diff = 0x800 - cur;
+        abs_diff = (diff < 0) ? -diff : diff;
+        if (abs_diff > 0x100) {
+            s32 val = (s16)cur;
+            s32 out;
+            if (diff > 0) {
+                out = val + 0x100;
+            } else {
+                out = val - 0x100;
+            }
+            *(s16 *)(arg0 + 0x2C2) = out;
+            *(s8 *)(arg0 + 0x206) += 1;
+        }
+    }
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        actor_trigger_anim_sfx(arg0);
+        tmp = *(*(s32 **)(arg0 + 0x214));
+        if ((tmp & 0x20000) && (*(u8 *)(arg0 + 0x2C5) == 0)) {
+            *(u8 *)(arg0 + 0x2C5) = ivy_tendril_check_attack_hit(arg0, 5);
+        }
+        if (tmp & 0x10000) {
+            *(u8 *)(arg0 + 7) = 2;
+        }
+        break;
+    case 2:
+        if ((*(s8 *)(arg0 + 0x207) == 0) && (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0)) {
+            *(s8 *)(arg0 + 0x207) = 1;
+        }
+        if (*(s8 *)(arg0 + 0x206) != 0) {
+            *(s16 *)(arg0 + 0x2C2) += (*(s16 *)(arg0 + 0x1F6) > 0) ? -0x100 : 0x100;
+            *(s8 *)(arg0 + 0x206) -= 1;
+        } else {
+            *(u8 *)(arg0 + 7) = 3;
+            *(s32 *)(arg0 + 0x1E8) = 0x033C0700;
+            *(s16 *)(arg0 + 0x2C2) = *(s16 *)(arg0 + 0x1F6);
+        }
+        break;
+    case 3:
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        if (*(u8 *)(arg0 + 0x1EA) == 0) {
+            u8 val = (*(u8 *)(arg0 + 0x2C5) != 0) ? 0 : (*(u8 *)(arg0 + 0x2CB) - 1);
+            *(u8 *)(arg0 + 0x2CB) = val;
+            if (val != 0) {
+                *(s16 *)(arg0 + 6) = 0;
+                *(s8 *)(arg0 + 0x2BE) = 0x3C;
+            } else {
+                *(s16 *)(arg0 + 6) = 0x200;
+            }
+        }
+        break;
+    }
+}
+
+void ivy_tendril_rise_up(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    s16 temp_v0;
+    u8 temp_v1;
+    void *temp_a0;
+
+    temp_v1 = (*(u8 *)((s8 *)(arg0) + (6)));
+    temp_a0 = (unsigned char *)(arg0) + 0x2B4;
+    switch (temp_v1) {
+    case 0:
+        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+        (*(u16 *)((s8 *)(temp_a0) + (0xE))) = 0x400U;
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = (s32) (((*(u8 *)((s8 *)(arg0) + (0x2B4))) << 0x13) + 0xF00);
+    case 1:
+        temp_v0 = (*(s16 *)((s8 *)(temp_a0) + (0xE))) - 0x20;
+        (*(s16 *)((s8 *)(temp_a0) + (0xE))) = temp_v0;
+        if (temp_v0 < 0) {
+            (*(u16 *)((s8 *)(temp_a0) + (0xE))) = 0U;
+            (*(s32 *)((s8 *)(arg0) + (4))) = 0x01000000;
+        }
+        break;
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_burn_shrink(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8(void);
+    extern s32 skelanim_step_euler_keyframe();
+
+    u32 i;
+    u8 *p;
+
+    switch (*(u8 *)((s8 *)arg0 + 6)) {
+    case 0:
+        *(u8 *)((s8 *)arg0 + 6) = 1;
+        *(s16 *)((s8 *)arg0 + 0x212) = 0x1000;
+        *(s32 *)arg0 |= 0x800;
+        for (i = 0; i < 3U; i++) {
+            p = *(u8 **)((s8 *)arg0 + 0x234) + i * 0x178;
+            *(s32 *)(p + 0x60) = 0x3F2F5F;
+        }
+        ivy_tendril_spawn_esp(arg0, 0, 2);
+        if (*(u8 *)((s8 *)arg0 + 0x2C7) == 0) {
+            *(s32 *)((s8 *)arg0 + 0x1E8) = ((actor_rand_u8() & 7) << 0x10) + 0x05000700;
+        }
+    case 1:
+        *(s16 *)((s8 *)arg0 + 0x212) -= 0x20;
+        if (*(s16 *)((s8 *)arg0 + 0x212) < 0xA00) {
+            *(u8 *)((s8 *)arg0 + 6) = 2;
+            *(s16 *)((s8 *)arg0 + 0x212) = 0xA00;
+            for (i = 0; i < 3U; i++) {
+                p = *(u8 **)((s8 *)arg0 + 0x234) + i * 0x178;
+                *(s16 *)(p + 0x130) = 0;
+                *(s16 *)(p + 0x132) = 0;
+                *(s16 *)(p + 0x136) = 0x1E;
+                *(s8 *)(p + 0x134) = 0x14;
+                *(s8 *)(p + 0x135) = 0x14;
+                *(s32 *)p |= 0x10;
+            }
+        }
+        if (*(u8 *)((s8 *)arg0 + 0x2C7) == 0) {
+            skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        }
+        break;
+    case 2:
+        break;
+    }
+    ivy_tendril_attach_to_parent(arg0, 0);
+}
+
+void ivy_tendril_dissolve(void *arg0) {
+
+    u32 var_s0;
+    u8 *p;
+
+    if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+        (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+        (*(s8 *)((s8 *)(arg0) + (0x2CC))) = 1;
+        for (var_s0 = 0; var_s0 < 3U; var_s0++) {
+            p = (*(u8 **)((s8 *)(arg0) + (0x234))) + var_s0 * 0x178;
+            (*(s32 *)(p + 0x60)) = 0x104010;
+            ivy_tendril_spawn_esp(arg0, var_s0 & 0xFF, 0);
+        }
+    }
+}
+
+void ivy_tendril_shaft_damage(void *arg0) {
+    if ((*(u8 *)((s8 *)(arg0) + (0x2C8))) != 0) {
+        ((s32 (*)()) (ovl27_D_80163dd0)[(*(u8 *)((s8 *)(arg0) + (5))) - 1])();
+    }
+}
+
+void ivy_tendril_shaft_hit_resist(Ovl27Arg *arg0, s32 arg1, s32 arg2) {
+    s32 a;
+    s32 b;
+
+    if ((u32)ovl27_D_80163d50 < 4U) {
+        ovl27_D_80163d50 += 1;
+    } else {
+        bitflag_set(&D_800e8d00, 0x14);
+    }
+    arg0->f1F2 = 1;
+    a = arg0->f2C9 << 8;
+    b = arg0->f2CA + 0x90000;
+    arg0->f4 = (a + b) + 0x01000000;
+    ivy_tendril_shaft_update(arg0, arg1, arg2);
+}
+
+void ivy_tendril_shaft_burn_die(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_rand_u8(void);
+    extern s32 skelanim_step_euler_keyframe();
+    extern GlobalC76B0_u27 D_800c76b0;
+
+    s32 s0;
+    u32 i;
+
+    if (*(u8 *)((s8 *)arg0 + 6) == 0) {
+        *(u8 *)((s8 *)arg0 + 6) = 1;
+        *(s16 *)((s8 *)arg0 + 0x212) = 0x1000;
+        *(s32 *)arg0 |= 0x800;
+        s0 = actor_rand_u8();
+        *(s32 *)((s8 *)arg0 + 0x1E8) = (((s0 & 1) + 5) << 0x18) + ((actor_rand_u8() & 7) << 0x10) + 0x700;
+        *(s16 *)((s8 *)arg0 + 0x1F4) = 1;
+        *(s16 *)((s8 *)arg0 + 0x66) = 0x800;
+        actor_set_defeated_flag(arg0);
+        if (!(D_800c76b0.unk_19A78 & 0x10)) {
+            sndmgr_queue_actor_sfx(8, arg0);
+        }
+        D_800c76b0.unk_19A78 |= 0x10;
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+    if (--(*(s16 *)((s8 *)arg0 + 0x1F4)) == 0) {
+        *(s32 *)arg0 &= ~0x800;
+        for (i = 0; i < 3U; i++) {
+            ivy_tendril_spawn_esp(arg0, i & 0xFF, (*(s16 *)((s8 *)arg0 + 0x212) >= 0x801) ? 4 : 5);
+        }
+        *(s16 *)((s8 *)arg0 + 0x1F4) = 0xC;
+        *(s32 *)arg0 |= 0x800;
+    }
+    ivy_tendril_fade_part_tint(arg0);
+    if ((*(s16 *)((s8 *)arg0 + 0x212) -= 0x20) < 0) {
+        *(s16 *)((s8 *)arg0 + 0x212) = 0;
+        *(s32 *)((s8 *)arg0 + 4) = 0x07000000;
+        *(u16 *)((s8 *)arg0 + 0x1AA) |= 0x4000;
+    }
+}
+
+void ivy_tendril_event_noop(void) {
+
+}
+
+void ivy_tendril_despawn(void *arg0) {
+    (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) | 0x4400);
+}
+
+s32 ivy_tendril_get_part_pos(s32 arg0, s32 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (*(s32 *)((s8 *)(arg0) + (0x234))) + (arg2 * 0x178);
+    (*(u16 *)(arg1)) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x4E)));
+    (*(u16 *)((s8 *)(arg1) + (2))) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x52)));
+    (*(u16 *)((s8 *)(arg1) + (4))) = (u16) (*(u16 *)((s8 *)(temp_v0) + (0x56)));
+    return (s32) temp_v0;
+}
+
+void ivy_tendril_attach_to_parent(Work_u31 *arg0, s32 arg1) {
+    SVECTOR v1;
+    SVECTOR v2;
+    MATRIX mat;
+    Work_u31 *parent;
+    Part_u1 *part;
+
+    parent = arg0->f250;
+    part = ivy_tendril_get_part_pos(parent, &v1, arg0->f1AB - 1);
+    arg0->f28 = v1.x;
+    arg0->f2C = v1.y;
+    arg0->f30 = v1.z;
+    v1.x = parent->f64 + part->f58;
+    v1.y = parent->f66 + part->f5A;
+    v1.z = parent->f68 + part->f5C;
+    gte_rot_matrix_yxz(&v1, &mat);
+    v2.x = arg0->f2B6;
+    v2.y = arg0->f2B8;
+    v2.z = arg0->f2BA;
+    func_8004276c(&mat, &v2, &v1);
+    arg0->f64 = parent->f64;
+    arg0->f66 = parent->f66 + arg0->f2BC;
+    arg0->f68 = parent->f68 + arg0->f2C2;
+    if (arg1 != 0) {
+        arg0->f64 += part->f58;
+        arg0->f66 += part->f5A;
+        arg0->f68 += part->f5C;
+    }
+}
+
+s32 ivy_tendril_hit_target(void *arg0, s32 arg1, s16 arg2) {
+    extern GlobalC76B0_u32 D_800c76b0;
+    extern s32 D_800e1130;
+
+    void *s0;
+    s32 i;
+    s32 v1;
+
+    if (arg1 != 0) {
+        s0 = D_800c76b0.unk_19D3C;
+    } else {
+        s0 = &D_800e1130;
+    }
+    for (i = 1; i < 3; i++) {
+        u8 *p = *(u8 **)((s8 *)arg0 + 0x234) + i * 0x178;
+        if (*(s16 *)((s8 *)s0 + 0x1F2) >= 0 &&
+            actor_within_xz_dist((s8 *)s0 + 0x28, p + 0x4C, 0x2BC) != 0 &&
+            *(u8 *)((s8 *)arg0 + 0x1A2) == *(u8 *)((s8 *)s0 + 0x1A2)) {
+            if (*(u8 *)((s8 *)s0 + 0x26F) & 0x80) {
+                return -1;
+            }
+            if (arg1 == 0) {
+                v1 = pl_apply_damage(arg2, 1);
+            } else {
+                v1 = partner_ai_apply_damage(arg0, arg2, 1);
+            }
+            switch (v1) {
+            case 1:
+                D_800c76b0.unk_19A78 |= 0x20;
+            case 0:
+                ivy_tendril_apply_hit_stagger(s0, actor_same_facing_hemi(arg0, s0) & 0xFF);
+                break;
+            case 2:
+                ivy_tendril_apply_kill(s0);
+                break;
+            }
+            sndmgr_queue_actor_sfx(0, arg0);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 ivy_tendril_check_attack_hit(s32 arg0, s16 arg1) {
+    extern S_800c76b0_u33 D_800c76b0;
+
+    s32 ret;
+
+    ret = ivy_tendril_hit_target(arg0, 0, arg1);
+    if (ret != 0) {
+        return ret;
+    }
+    if (D_800c76b0.f19A5C & 0x10000000) {
+        ret = ivy_tendril_hit_target(arg0, 1, arg1);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    return 0;
+}
+
+s32 ivy_tendril_apply_hit_stagger(s32 arg0, s32 arg1) {
+    (*(s8 *)((s8 *)(arg0) + (5))) = (s8) arg1;
+    (*(s8 *)((s8 *)(arg0) + (4))) = 2;
+    (*(s8 *)((s8 *)(arg0) + (6))) = 0;
+    (*(s8 *)((s8 *)(arg0) + (7))) = 0;
+    (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
+    pad_rumble_add_small(3, 0);
+    return pad_rumble_add_large(4, 0xC8, 3);
+}
+
+void ivy_tendril_apply_kill(void *arg0) {
+    (*(s8 *)((s8 *)(arg0) + (4))) = 3;
+    (*(s8 *)((s8 *)(arg0) + (5))) = 0;
+    (*(s8 *)((s8 *)(arg0) + (6))) = 0;
+    (*(s8 *)((s8 *)(arg0) + (7))) = 0;
+}
+
+void ivy_tendril_set_command(void *arg0, s32 arg1, void *arg2) {
+    if (!(arg1 & 0x40)) {
+        (*(s8 *)((s8 *)(arg0) + (5))) = arg1;
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        return;
+    }
+    (*(s32 *)((s8 *)(arg0) + (4))) = (s32) (((arg1 & 0xF) << 0x10) + 0x02000000);
+}
+
+void ivy_tendril_fade_part_tint(void *arg0) {
+    s32 temp_v0;
+    s32 var_a1;
+    s32 var_a2;
+    s32 var_t0;
+    s32 var_v1;
+    u32 var_t1;
+    void *temp_a3;
+
+    for (var_t1 = 0; var_t1 < 3U; var_t1++) {
+        temp_a3 = (*(u8 **)((s8 *)(arg0) + (0x234))) + var_t1 * 0x178;
+        temp_v0 = (*(s32 *)((s8 *)(temp_a3) + (0x60)));
+        var_a2 = temp_v0 & 0xFF;
+        if (var_a2 != 0) {
+            var_a2 -= 1;
+        }
+        var_a1 = temp_v0 & 0xFF00;
+        if (var_a1 != 0) {
+            var_a1 -= 0x100;
+        }
+        var_v1 = temp_v0 & 0xFF0000;
+        if (var_v1 & 0xFF0000) {
+            var_v1 += 0xFFFF0000;
+        }
+        (*(s32 *)((s8 *)(temp_a3) + (0x60))) = (s32) (var_v1 | var_a1 | var_a2);
+    }
+}
+
+void ivy_tendril_spawn_esp(Obj_ovl27_80163bb8 *arg0, u8 arg1, u8 arg2) {
+    SVECTOR vec;
+    Entry6 *e = &ovl27_D_80163e1c[arg2];
+    s32 rot = arg0->f66;
+    void *ptr = &arg0->f234[arg1].f38;
+
+    vec.x = 0;
+    vec.y = 0;
+    vec.z = 0;
+    esp_spawn_basic((e->f0 << 24) | (e->f1 << 16) | e->f4, rot, ptr, &vec);
+}
+
+s32 ivy_tendril_register_mesh(s32 arg0, s32 arg1) {
+    return skin_alloc_joint_blend_bufs(arg0, (*(s32 *)((s8 *)(arg0) + (0x234))), (s32) &ovl27_D_80163ed4, skin_alloc_joint_blend_bufs(arg0, (*(s32 *)((s8 *)(arg0) + (0x234))), (s32) &ovl27_D_80163e68, arg1));
+}
+
+void ivy_tendril_draw_mesh(void *arg0) {
+    s32 *temp_s0;
+
+    if ((*(u8 *)((s8 *)(arg0) + (0x2CC))) == 0) {
+        temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x234)));
+        skin_blend_joint_vertices(arg0, temp_s0, &ovl27_D_80163e68);
+        skin_blend_joint_vertices(arg0, temp_s0, &ovl27_D_80163ed4);
+        skin_submit_root_part_dl(arg0);
+    }
+}

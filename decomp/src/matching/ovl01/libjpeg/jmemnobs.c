@@ -6,7 +6,7 @@ extern s32 D_800ea270;
 extern s32 D_8010b6e4;
 extern s32 D_8010b6f8;
 
-void func_8002fc00(s32 arg0, s8 arg1, s32 arg2) {
+void jmemnobs_memset(s32 arg0, s8 arg1, s32 arg2) {
     s32 var_v1;
     s8 *temp_v0;
 
@@ -20,7 +20,7 @@ void func_8002fc00(s32 arg0, s8 arg1, s32 arg2) {
     }
 }
 
-s32 func_8002fc24(s32 arg0) {
+s32 jmemnobs_arena_alloc(s32 arg0) {
     s32 var_a0;
 
     if (D_800c56f4 != 0) {
@@ -32,35 +32,35 @@ s32 func_8002fc24(s32 arg0) {
     return var_a0;
 }
 
-void func_8002fc78(s32 arg0, s32 arg1) {
-    func_8002fc24(arg1);
+void jmemnobs_get_small(s32 arg0, s32 arg1) {
+    jmemnobs_arena_alloc(arg1);
 }
 
-void func_8002fc94(void) {
-
-}
-
-void func_8002fc9c(s32 arg0, s32 arg1) {
-    func_8002fc24(arg1);
-}
-
-void func_8002fcb8(void) {
+void jmemnobs_free_small(void) {
 
 }
 
-s32 func_8002fcc0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void jmemnobs_get_large(s32 arg0, s32 arg1) {
+    jmemnobs_arena_alloc(arg1);
+}
+
+void jmemnobs_free_large(void) {
+
+}
+
+s32 jmemnobs_mem_available(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x2C))) - arg3;
 }
 
-void func_8002fcd0(void) {
+void jmemnobs_open_backing_store(void) {
 
 }
 
-s32 func_8002fcd8(void) {
+s32 jmemnobs_mem_init(void) {
     D_800ea270 = 0;
     return 0xF4240;
 }
 
-void func_8002fcec(void) {
+void jmemnobs_mem_term(void) {
 
 }

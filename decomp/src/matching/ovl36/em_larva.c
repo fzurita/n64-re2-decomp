@@ -1,0 +1,842 @@
+/* Merged Pure-C TU: ovl36/ovl36_mod_01 (25 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 pad[0x19A60];
+    u32 f19A60;
+} S_800c76b0;
+typedef struct {
+    u8 pad[0x19AAC];
+    s32 f19AAC;
+} S_800c76b0_u2;
+typedef struct {
+    u8 pad[0x19A78];
+    u16 f19A78;
+} S_800c76b0_u3;
+typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} VECTOR;
+typedef struct {
+    u8 pad0[4];
+    u8 f4;
+} Sub2B4;
+typedef struct {
+    u8 pad0[6];
+    u8 f6;
+    u8 f7;
+    u8 pad8[0x20];
+    s32 f28;
+    u8 pad2C[4];
+    s32 f30;
+    u8 pad34[0x32];
+    s16 f66;
+    u8 pad68[0x178];
+    s16 f1E0;
+    u8 pad1E2[0x12];
+    s16 f1F4;
+    u8 pad1F6[0x10];
+    s8 f206;
+    u8 pad207[0x59];
+    s16 f260;
+    s16 f262;
+    u8 pad264[0x28];
+    u32 f28C;
+    u8 pad290[0x24];
+    Sub2B4 f2B4;
+} Work;
+typedef struct {
+    u8 pad0[0x19A78];
+    u16 f19A78;
+    u8 pad19A7A[0x2E];
+    s32 f19AA8;
+    u8 pad19AAC[4];
+    s32 f19AB0;
+} GlobalC76B0;
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} SVECTOR;
+typedef struct {
+    u8 pad0[5];
+    s8 f5;
+    u16 f6;
+    u16 f8;
+} SubWork;
+typedef struct {
+    u8 pad0[4];
+    u32 f4;
+    u8 pad8[0x22];
+    u16 f2A;
+    u8 pad2C[6];
+    u16 f32;
+    u8 pad34[0x1BE];
+    s16 f1F2;
+    s16 f1F4;
+    u8 pad1F6[0x7A];
+    s16 f270;
+    u8 pad272[0x42];
+    SubWork sub;
+} Work_u9;
+typedef struct {
+    u8 pad0[5];
+    u8 f5;
+    s16 f6;
+    s16 f8;
+} Sub2B4_u10;
+typedef struct {
+    u8 pad0[0x1E0];
+    u16 f1E0;
+    u16 pad1E2;
+    u16 f1E4;
+} SpawnedObj;
+typedef struct {
+    u8 pad0[6];
+    u8 f6;
+    u8 f7;
+    u8 pad8[0x1EC];
+    s16 f1F4;
+    u8 pad1F6[0xBE];
+    Sub2B4_u10 sub;
+} Obj_ovl36_801627c8;
+typedef struct {
+    u8 pad0[6];
+    s16 f6;
+} Sub2B4_u14;
+typedef struct {
+    u8 pad0[6];
+    u8 f6;
+    u8 pad7[0x27];
+    s16 f2E;
+    u8 pad30[0x36];
+    u16 f66;
+    u8 pad68[0xCC];
+    s16 f134;
+    u8 pad136[4];
+    s16 f13A;
+    u8 pad13C[0xA4];
+    s16 f1E0;
+    s16 f1E2;
+    s16 f1E4;
+    u8 pad1E6[0xE];
+    s16 f1F4;
+    u8 pad1F6[0xBE];
+    Sub2B4_u14 f2B4;
+} Work_u14;
+typedef struct {
+    u8 pad0[0x19C2A];
+    u16 f19C2A;
+} GlobalC76B0_u14;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x120];
+    s16 f124;
+    s16 f126;
+    s16 f128;
+    u8 pad12A[6];
+    s32 f130;
+    s32 f134;
+    u8 pad138[0x40];
+} Part;
+typedef struct {
+    u8 pad0[4];
+    u16 f4;
+    u16 f6;
+} Sub208;
+typedef struct {
+    u8 pad0[4];
+    s32 f4;
+    u8 pad8[0x1E0];
+    s32 f1E8;
+    u8 pad1EC[8];
+    s16 f1F4;
+    u8 pad1F6[0x12];
+    Sub208 *f208;
+    u8 pad20C[0x28];
+    Part *f234;
+    u8 pad238[0x88];
+    u8 f2C0;
+} Work_u19;
+typedef struct {
+    u8 pad0[0x19A60];
+    s32 f19A60;
+    u8 pad19A64[0x14];
+    u16 f19A78;
+} S_800c76b0_u21;
+typedef struct {
+    u8 pad0[0x124];
+    s16 f124;
+    s16 f126;
+    s16 f128;
+    u8 pad12A[0x4E];
+} Part_u21;
+typedef struct {
+    u8 pad0[4];
+    s16 f4;
+    s16 f6;
+    u8 pad8[6];
+    s8 fE;
+} Sub208_u21;
+typedef struct {
+    u8 pad0[5];
+    u8 f5;
+    u8 f6;
+    u8 pad7[0x1ED];
+    s16 f1F4;
+    u8 pad1F6[0x12];
+    Sub208_u21 *f208;
+    u8 pad20C[0x28];
+    u8 *f234;
+    u8 pad238[0x80];
+    u8 f2B8;
+} Work_u21;
+typedef struct {
+    u8 pad0[0x2A];
+    s16 x;
+    u8 pad1[6];
+    s16 z;
+} PosWork;
+typedef struct {
+    u8 b0;
+    u8 b1;
+    u16 h2;
+    u16 h4;
+} Ovl36Tbl;
+typedef struct {
+    u8 pad[0x19D3C];
+    s32 *unk19D3C;
+} S_800c76b0_u23;
+
+extern void (*ovl36_D_80163020[])();
+extern u8 ovl36_D_80163040[];
+extern u8 ovl36_D_8016304c[];
+extern void (*ovl36_D_80163050[])();
+extern s32 D_800e8d00;
+extern s32 ovl36_D_80163068;
+extern u8 ovl36_D_80163074[];
+extern s32 ovl36_D_8016307c;
+extern u8 ovl36_D_80163088[];
+extern u8 ovl36_D_8016309c[];
+extern s32 D_800e9028;
+extern Ovl36Tbl ovl36_D_801630b0[];
+
+extern void col_resolve_actor_all();
+extern void col_check_actor_bg();
+extern s32 shadow_alloc_slot();
+extern s32 em_util_find_active_by_type();
+extern s32 bitflag_test();
+extern void actor_apply_local_vel_xz(void *, s32);
+extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
+extern void blk_path_update_enemy_route(void *, void *, s32, s32);
+extern s32 esp_spawn_with_rot();
+extern f32 sndmgr_queue_actor_sfx();
+extern s32 actor_apply_local_vel_yz();
+extern void shadow_set_slot_color(void *, u32);
+extern void actor_set_defeated_flag(void *);
+extern void em_mgr_free_enemy(void *);
+extern s32 actor_atan2_xz();
+extern void esp_spawn_basic();
+extern s32 em_mgr_spawn_enemy();
+void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2);
+void larva_spit_acid(void *arg0, s32 arg1, s32 arg2);
+void larva_count_active(void *arg0);
+void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2);
+void *larva_spawn_child(void *arg0, s16 arg1, s32 arg2, s32 arg3);
+
+void larva_main(void *arg0) {
+    extern S_800c76b0 D_800c76b0;
+
+    u8 temp_v1;
+
+    if (!(D_800c76b0.f19A60 & 0x20000000)) {
+        temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x26F)));
+        if (temp_v1 & 0x7F) {
+            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) (temp_v1 - 1);
+        }
+        ovl36_D_80163020[(*(u8 *)((s8 *)(arg0) + (4)))](arg0, (*(s32 *)((s8 *)(arg0) + (0x1A4))), (*(s32 *)((s8 *)(arg0) + (0x218))));
+        col_resolve_actor_all(arg0);
+        col_check_actor_bg(arg0, 0x400);
+    }
+}
+
+void larva_init(u8 *arg0, s32 arg1, s32 arg2) {
+    extern u32 actor_rand_u8(void);
+    extern void skelanim_step_euler_keyframe();
+    extern s32 D_800e1130;
+
+    u32 i;
+    u8 *p;
+
+    p = arg0 + 0x2B4;
+    *(s32 *)(arg0 + 4) = (ovl36_D_80163040[*(u16 *)(arg0 + 0x1AA) & 0xF] << 16) + 0x01000000;
+    *(s16 *)(arg0 + 0x26C) = 0;
+    *(s16 *)(arg0 + 0x268) = 0;
+    *(s16 *)(arg0 + 0x264) = 0;
+    for (i = 0; i < 12; i++) {
+        *(s32 *)(arg0 + 0x2B4 + i * 4) = 0;
+    }
+    *(s16 *)(arg0 + 0x1F2) = 1;
+    *(s8 *)(arg0 + 0x1ED) = 0xD;
+    *(s8 *)(arg0 + 0x1EE) = 0xD;
+    *(s8 *)(arg0 + 0x1EF) = 0xD;
+    *(u32 *)arg0 |= 0x04400002;
+    shadow_alloc_slot(arg0 + 0x208, 0, 0xC801F4, 0, arg0 + 0x28);
+    *(s32 **)(arg0 + 0x250) = &D_800e1130;
+    *(s32 *)(arg0 + 0x284) = 1;
+    *(s16 *)(arg0 + 0x134) = -0xC8;
+    *(s16 *)(arg0 + 0x136) = 0x64;
+    *(s16 *)(arg0 + 0x138) = 0x64;
+    *(s16 *)(arg0 + 0x13A) = 0xC8;
+    *(s16 *)(arg0 + 0x12C) = 0xC8;
+    *(s16 *)(arg0 + 0x12E) = 0xC8;
+    *(s16 *)(arg0 + 0x28A) = 0xC8;
+    *(s8 *)(arg0 + 0x25C) = 1;
+    *(s8 *)(arg0 + 0x25D) = 0;
+    *(s16 *)(arg0 + 0x130) = 0;
+    *(s16 *)(arg0 + 0x132) = 0;
+    *(s8 *)(arg0 + 0x1A2) = 0;
+    *(s8 *)(p + 2) = 0;
+    *(s8 *)(p + 3) = 0xF;
+    *(s8 *)(p + 4) = 0;
+    *(s32 *)(arg0 + 0x1E8) = (actor_rand_u8() & 0xF) << 16;
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+    {
+        u32 flags = *(u32 *)arg0 | 0x400000;
+        s32 sw_id;
+        if (((u32)arg0 << 1) & 1U) {
+            s32 t0 = *(s32 *)(arg0 + 0x10);
+            s32 t1 = *(s32 *)(arg0 + 0x14);
+            s32 t2 = *(s32 *)(arg0 + 0x18);
+            s32 t3 = *(s32 *)(arg0 + 0x1C);
+            s32 t4 = *(s32 *)(arg0 + 0x20);
+            s32 t5 = *(s32 *)(arg0 + 0x24);
+            s32 t6 = *(s32 *)(arg0 + 0x28);
+            flags = t6;
+            *(s32 *)(arg0 + 0x2C) = t0 + t1 + t2 + t3 + t4 + t5;
+        }
+        sw_id = *(u16 *)(arg0 + 0x1AA);
+        *(u32 *)arg0 = flags;
+        switch (sw_id) {
+    case 0x6001:
+        {
+            u16 a = *(u16 *)(arg0 + 0x1E0);
+            u16 b = *(u16 *)(arg0 + 0x1E4);
+            *(u32 *)arg0 = flags | 0x400;
+            *(s16 *)(arg0 + 0x68) = 0;
+            *(s16 *)(arg0 + 0x64) = 0;
+            *(u16 *)(arg0 + 0x34) = a;
+            *(u16 *)(arg0 + 0x38) = b;
+            if (((u32)arg0 << 2) & 1U) *(u16 *)(arg0 + 0x38) = b;
+        }
+        goto set_y;
+    case 0x6002:
+        *(u32 *)arg0 = flags | 0x80400;
+        *(u8 *)(p + 0xA) = ovl36_D_8016304c[em_util_find_active_by_type(arg0, 0, 0x3A, 0)];
+        break;
+    case 0x2003:
+        larva_init_wall_pose(arg0, (actor_rand_u8() & 0xFF) * 0x10, 0, 0x400);
+        break;
+    case 0x2004:
+        larva_init_wall_pose(arg0, 0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
+        break;
+    case 0x2005:
+        larva_init_wall_pose(arg0, (actor_rand_u8() & 0xFF) * 0x10, 0, -0x400);
+        break;
+    case 0x2006:
+        larva_init_wall_pose(arg0, -0x400, ((actor_rand_u8() & 0xFF) * 0x10) + 0x400, 0);
+        break;
+    case 0x2008:
+        *(s8 *)(arg0 + 0x2C0) = 1;
+    default:
+    set_y:
+        *(s16 *)(arg0 + 0x66) = (actor_rand_u8() & 0xFF) * 0x10;
+        break;
+    }
+    }
+    *(u16 *)(arg0 + 0x1E0) = 0;
+    *(s16 *)(arg0 + 0x1E2) = 0;
+    *(u16 *)(arg0 + 0x1E4) = 0;
+}
+
+void larva_init_wall_pose(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern S_800c76b0_u2 D_800c76b0;
+
+    (*(s16 *)((s8 *)(arg0) + (0x28A))) = 0x190;
+    (*(s32 *)(arg0)) |= 0x0800040C;
+    (*(s16 *)((s8 *)(arg0) + (0x64))) = (s16) arg1;
+    (*(s16 *)((s8 *)(arg0) + (0x66))) = (s16) arg2;
+    (*(s16 *)((s8 *)(arg0) + (0x68))) = (s16) arg3;
+    (*(s16 *)((s8 *)(arg0) + (0x134))) = 0;
+    (*(s8 *)((s8 *)(arg0) + (0x2C0))) = 1;
+    if ((D_800c76b0.f19AAC - 0xE10) < (*(s32 *)((s8 *)(arg0) + (0x2C)))) {
+        (*(s32 *)(arg0)) |= 0x04000000;
+    }
+}
+
+void larva_ai_dispatch(void *arg0, s32 arg1, s32 arg2) {
+    extern S_800c76b0_u3 D_800c76b0;
+
+    u8 *p;
+
+    p = (u8 *)arg0 + 0x2B4;
+    if (p[4] != 0) {
+        p[4]--;
+        if (p[4] == 0) {
+            D_800c76b0.f19A78 &= 0xFFEF;
+        }
+    }
+    if (p[1] != 0) {
+        p[1]--;
+    }
+    ovl36_D_80163050[(*(u8 *)((s8 *)(arg0) + (5)))](arg0, arg1, arg2);
+}
+
+void larva_crawl_or_spit(void *arg0, s32 arg1, s32 arg2) {
+    if (bitflag_test(&D_800e8d00, 0x1F) == 0) {
+        if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+            larva_crawl_chase(arg0, arg1, arg2);
+            return;
+        }
+        larva_spit_acid(arg0, arg1, arg2);
+    }
+}
+
+void larva_crawl_chase(Work *arg0, s32 arg1, s32 arg2) {
+    extern u32 actor_rand_u8(void);
+    extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
+    extern GlobalC76B0 D_800c76b0;
+    extern Work D_800e1130;
+
+    VECTOR pos;
+    Sub2B4 *s2 = &arg0->f2B4;
+    s16 turn;
+
+    pos.vx = D_800e1130.f28;
+    pos.vz = D_800e1130.f30;
+    switch (arg0->f7) {
+    case 0:
+        arg0->f7 = 1;
+        arg0->f1E0 = 2;
+        arg0->f206 = (actor_rand_u8() + 1) & 7;
+    case 1:
+        if (arg0->f206 == 0) {
+            turn = actor_calc_turn_step_xz(arg0, pos.vx, pos.vz, 2);
+            arg0->f206 = 4;
+        } else {
+            turn = 0;
+        }
+        break;
+    case 2:
+        pos.vy = 0;
+        blk_path_update_enemy_route(arg0, &pos, 0, 0);
+        turn = actor_calc_turn_step_xz(arg0, arg0->f260, arg0->f262, 2);
+        if (--arg0->f1F4 == 0) {
+            arg0->f7 = 1;
+        }
+        break;
+    }
+    arg0->f206--;
+    arg0->f66 += (s2->f4 == 0) ? turn : -turn;
+    actor_apply_local_vel_xz(arg0, 0);
+    if (arg0->f2B4.f4 == 0) {
+        if (!(D_800c76b0.f19A78 & 0x10)) {
+            if (actor_calc_turn_step_xz(arg0, D_800c76b0.f19AA8, D_800c76b0.f19AB0, 0x100) == 0 && arg0->f28C < 1800) {
+                if ((0x27E4 >> (actor_rand_u8() & 0xF)) & 1) {
+                    D_800c76b0.f19A78 |= 0x10;
+                    s2->f4 = 90;
+                    *(u16 *)&arg0->f6 = 0x100;
+                }
+            }
+        }
+    }
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+}
+
+void larva_spit_acid(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    SVECTOR sv1;
+    SVECTOR sv2;
+    u16 temp_v0;
+    u8 temp_v1;
+    s32 p;
+
+    temp_v1 = (*(u8 *)((s8 *)(arg0) + (7)));
+    switch (temp_v1) {
+    case 0:
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x01003F00;
+        (*(u8 *)((s8 *)(arg0) + (7))) = 1U;
+        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = 0x1EU;
+
+    case 1:
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
+        temp_v0 = (*(u16 *)((s8 *)(arg0) + (0x1F4))) - 1;
+        (*(u16 *)((s8 *)(arg0) + (0x1F4))) = temp_v0;
+        if ((temp_v0 << 0x10) == 0) {
+            (*(u8 *)((s8 *)(arg0) + (7))) = 2U;
+            return;
+        }
+        return;
+    case 2:
+        p = (*(s32 *)((s8 *)(arg0) + (0x234)));
+        (*(u8 *)((s8 *)(arg0) + (7))) = 3U;
+        sv1.vx = 0;
+        sv1.vy = 0;
+        sv1.vz = 0;
+        sv2.vx = 0;
+        sv2.vy = 0;
+        sv2.vz = 0;
+        esp_spawn_with_rot(0x2B001000, (*(s16 *)((s8 *)(arg0) + (0x66))), p + 0x328, &sv1, &sv2);
+        (*(s32 *)((s8 *)(arg0) + (0x1E8))) = 0x3F00;
+        sndmgr_queue_actor_sfx(0, arg0);
+
+    case 3:
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x40);
+        if ((*(u8 *)((s8 *)(arg0) + (0x1EA))) == 0) {
+            (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+        }
+        break;
+    }
+}
+
+void larva_drop_from_ceiling(void *arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    s16 temp_v1;
+
+    if (bitflag_test(&D_800e8d00, 0x1F) == 0) {
+        if ((*(u8 *)((s8 *)(arg0) + (6))) == 0) {
+            (*(u8 *)((s8 *)(arg0) + (6))) = 1U;
+            (*(s16 *)((s8 *)(arg0) + (0x1E2))) = 0x28;
+            (*(s16 *)((s8 *)(arg0) + (0x68))) = 0x200;
+            (*(s16 *)((s8 *)(arg0) + (0x1E4))) = 0;
+            (*(s16 *)((s8 *)(arg0) + (0x1E0))) = 0;
+            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) | 0x80);
+            (*(u16 *)((s8 *)(arg0) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x1AA))) & 0xBFFF);
+        }
+        if ((*(s16 *)((s8 *)(arg0) + (0x1E2))) < 0x258) {
+            (*(s16 *)((s8 *)(arg0) + (0x1E2))) = (s16) ((u16) (*(s16 *)((s8 *)(arg0) + (0x1E2))) + 0x28);
+        }
+        actor_apply_local_vel_yz(arg0, 0, -(*(s16 *)((s8 *)(arg0) + (0x68))));
+        temp_v1 = (*(s16 *)((s8 *)(arg0) + (0x25E)));
+        if ((*(s32 *)((s8 *)(arg0) + (0x2C))) >= temp_v1) {
+            (*(s32 *)((s8 *)(arg0) + (0x2C))) = (s32) temp_v1;
+            (*(s16 *)((s8 *)(arg0) + (0x68))) = 0;
+            (*(s8 *)((s8 *)(arg0) + (5))) = 0;
+            (*(u16 *)((s8 *)(arg0) + (6))) = 0;
+            (*(u8 *)((s8 *)(arg0) + (0x26F))) = (u8) ((*(u8 *)((s8 *)(arg0) + (0x26F))) & 0x7F);
+            sndmgr_queue_actor_sfx(1, arg0);
+        }
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+    }
+}
+
+void larva_spawner_ceiling(void *arg0) {
+    ((s32 (*)()) (&ovl36_D_80163068)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    larva_count_active(arg0);
+}
+
+void larva_spawner_wait_player(Work_u9 *arg0) {
+    extern u32 actor_rand_u8(void);
+    extern Work_u9 D_800e1130;
+
+    Work_u9 *pl = &D_800e1130;
+    SubWork *sub = &arg0->sub;
+    u32 st;
+
+    if (*((u8 *)arg0 + 7) == 0) {
+        *((u8 *)arg0 + 7) = 1;
+        arg0->f1F4 = 300 - (actor_rand_u8() & 0x1F);
+    }
+    if (arg0->f270 != 0) {
+        st = pl->f4 & 0xFFFF0000;
+        if (st == 0x01010000 || st == 0x01030000) {
+            arg0->f1F4 -= 10;
+        } else if (st == 0x01020000) {
+            arg0->f1F4 -= 15;
+        }
+        if (--arg0->f1F4 <= 0 || pl->f1F2 < 0) {
+            if ((0x5335 >> (actor_rand_u8() & 0xF)) & 1) {
+                sub->f5 = ((0x990 >> (actor_rand_u8() & 0xF)) & 1) ? 5 : 2;
+                sub->f6 = pl->f2A;
+                sub->f8 = pl->f32;
+                *(s16 *)((u8 *)arg0 + 6) = 0x100;
+            }
+            arg0->f1F4 = 0;
+        }
+    }
+}
+
+void larva_spawner_emit(Obj_ovl36_801627c8 *arg0) {
+    extern s32 actor_rand_u8(void);
+
+    Sub2B4_u10 *sub = &arg0->sub;
+
+    if (arg0->f7 == 0) {
+        while (--sub->f5 != 0xFF) {
+            s32 x = sub->f6 + (((actor_rand_u8() & 0xF) - 7) * 0x10);
+            s32 z = sub->f8 + (((actor_rand_u8() & 0xF) - 7) * 0x10);
+            SpawnedObj *o = larva_spawn_child(arg0, 0x6001, x, z);
+            if (o == NULL) {
+                break;
+            }
+            o->f1E0 = sub->f6;
+            o->f1E4 = sub->f8;
+            if ((arg0->f1F4 = ovl36_D_80163074[actor_rand_u8() & 7]) != 0) {
+                arg0->f7 = 1;
+                return;
+            }
+        }
+        arg0->f7 = 0;
+        arg0->f6++;
+        return;
+    }
+    if (--arg0->f1F4 == 0) {
+        arg0->f7 = 0;
+    }
+}
+
+void larva_spawner_reset(void *arg0) {
+    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+}
+
+void larva_count_active(void *arg0) {
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x2B4;
+    if (temp_s0[3] == 0) {
+        temp_s0[2] = em_util_find_active_by_type(arg0, 0, 0x3B, 0);
+        temp_s0[3] = 0xF;
+    } else {
+        temp_s0[3]--;
+    }
+}
+
+void larva_idle_wriggle(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 skelanim_step_euler_keyframe();
+
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+}
+
+void larva_circle_patrol(Work_u14 *arg0, s32 arg1, s32 arg2) {
+    extern u32 actor_rand_u8(void);
+    extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
+    extern GlobalC76B0_u14 D_800c76b0;
+
+    Sub2B4_u14 *s1 = &arg0->f2B4;
+
+    if (arg0->f6 == 0) {
+        arg0->f6 = 1;
+        arg0->f1E0 = 2;
+        arg0->f1E4 = 0;
+        arg0->f1E2 = 0;
+        s1->f6 = (actor_rand_u8() & 1) ? 2 : -2;
+        arg0->f1F4 = 0x1000;
+    }
+    arg0->f66 += s1->f6;
+    actor_apply_local_vel_xz(arg0, 0);
+    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+    arg0->f1F4 -= 2;
+    if (arg0->f1F4 < 0) {
+        s1->f6 *= -1;
+        arg0->f1F4 = 0x1000;
+    }
+    if (D_800c76b0.f19C2A == 0x11) {
+        arg0->f134 = arg0->f2E;
+        arg0->f13A = -arg0->f2E;
+    } else {
+        arg0->f134 = -200;
+        arg0->f13A = 200;
+    }
+}
+
+void larva_spawner_trigger(void *arg0) {
+    ((s32 (*)()) (&ovl36_D_8016307c)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+    larva_count_active(arg0);
+}
+
+void larva_spawner_check_event(void *arg0) {
+    void *temp_v1;
+
+    temp_v1 = (unsigned char *)(arg0) + 0x2B4;
+    if ((*(s16 *)((s8 *)(arg0) + (0x270))) != 0) {
+        (*(s16 *)((s8 *)(arg0) + (0x270))) = 0;
+        (*(s8 *)((s8 *)(temp_v1) + (5))) = 5;
+        (*(u16 *)((s8 *)(temp_v1) + (6))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x2A)));
+        (*(u16 *)((s8 *)(temp_v1) + (8))) = (u16) (*(u16 *)((s8 *)(arg0) + (0x32)));
+        (*(s16 *)((s8 *)(arg0) + (6))) = 0x100;
+    }
+}
+
+void larva_spawner_trigger_reset(void *arg0) {
+    (*(s16 *)((s8 *)(arg0) + (6))) = 0;
+}
+
+void larva_damage_noop(void) {
+
+}
+
+void larva_death_squash(Work_u19 *arg0, s32 arg1, s32 arg2) {
+    extern void skelanim_step_euler_keyframe(void *, s32, s32, s32);
+
+    Sub208 *p208 = arg0->f208;
+    u32 i;
+    Part *p;
+
+    if (*((u8 *)arg0 + 6) == 0) {
+        *((u8 *)arg0 + 6) = 1;
+        arg0->f1E8 = 0;
+        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x80);
+        larva_spawn_splatter_fx(arg0, 0, ovl36_D_80163088[*((u8 *)arg0 + 5) - 1]);
+        shadow_set_slot_color(p208, 0xAF4FAF00);
+        if (arg0->f2C0 != 0) {
+            actor_set_defeated_flag(arg0);
+        }
+        arg0->f1F4 = 0x1000;
+        for (i = 0; i < 3; i++) {
+            p = &arg0->f234[i];
+            p->f124 = 0x1000;
+            p->f126 = 0x1000;
+            p->f128 = 0x1000;
+            p->f130 = 0x400000;
+            p->f134 = 0x10101000;
+            p->f0 |= 0x480;
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            p = &arg0->f234[i];
+            p->f126 = arg0->f1F4;
+        }
+        arg0->f1F4 -= 0x200;
+        p208->f6 += 0x20;
+        p208->f4 += 0x10;
+        if (arg0->f1F4 < 0x100) {
+            arg0->f1F4 = 0x1000;
+            arg0->f4 = (*((u8 *)arg0 + 5) << 16) + 0x07000000;
+        }
+    }
+}
+
+void larva_attack_noop(void) {
+
+}
+
+void larva_corpse_fade(Work_u21 *arg0) {
+    extern S_800c76b0_u21 D_800c76b0;
+
+    Sub208_u21 *p208 = arg0->f208;
+    u32 i;
+
+    switch (arg0->f6) {
+    case 0:
+        arg0->f6 = 1;
+        arg0->f1F4 = ovl36_D_8016309c[arg0->f5 - 1];
+    case 1:
+        if (D_800c76b0.f19A60 >= 0) {
+            if (--arg0->f1F4 == 0) {
+                arg0->f6 = 2;
+                arg0->f1F4 = 0x1000;
+            }
+        }
+        break;
+    case 2:
+        if (D_800c76b0.f19A60 >= 0) {
+            for (i = 0; i < 3; i++) {
+                Part_u21 *p = (Part_u21 *)(arg0->f234 + i * 0x178);
+                s16 v = arg0->f1F4;
+                p->f128 = v;
+                p->f124 = v;
+            }
+            arg0->f1F4 -= 0x80;
+            if (arg0->f1F4 < 0) {
+                arg0->f1F4 = 0;
+            }
+            if (p208->f6 != 0) {
+                p208->f6 -= 4;
+                if (p208->f6 <= 0) {
+                    p208->f6 = 0;
+                }
+            }
+            if (p208->f4 != 0) {
+                p208->f4 -= 12;
+                if (p208->f4 <= 0) {
+                    if (arg0->f2B8 != 0) {
+                        D_800c76b0.f19A78 &= 0xFFEF;
+                    }
+                    p208->fE = 0;
+                    em_mgr_free_enemy(arg0);
+                }
+            }
+        }
+        break;
+    }
+}
+
+void larva_spawn_splatter_fx(void *arg0, u8 arg1, u8 arg2) {
+    extern PosWork D_800e1130;
+
+    SVECTOR sv;
+    Ovl36Tbl *tbl;
+    s16 ang;
+    u8 *p;
+    u32 id;
+
+    tbl = &ovl36_D_801630b0[arg2];
+    ang = actor_atan2_xz(*(s16 *)((u8 *)arg0 + 0x2A), *(s16 *)((u8 *)arg0 + 0x32), D_800e1130.x, D_800e1130.z);
+    p = *(u8 **)((u8 *)arg0 + 0x234) + arg1 * 0x178;
+    id = (tbl->b0 & 0x7F) << 24;
+    sv.vx = *(s16 *)(p + 0x4E);
+    sv.vy = *(s16 *)(p + 0x52);
+    sv.vz = *(s16 *)(p + 0x56);
+    id |= (tbl->b1 + tbl->h2) << 16;
+    id |= tbl->h4;
+    esp_spawn_basic(id, ang, &D_800e9028, &sv);
+}
+
+void larva_set_target_damage(s32 arg0, s32 arg1) {
+    extern S_800c76b0_u23 D_800c76b0;
+    extern s32 D_800e1130;
+
+    s32 *var_a0;
+
+    if (arg0 != 0) {
+        var_a0 = D_800c76b0.unk19D3C;
+    } else {
+        var_a0 = &D_800e1130;
+    }
+    (*(s8 *)((s8 *)(var_a0) + (4))) = 2;
+    (*(s8 *)((s8 *)(var_a0) + (5))) = (s8) arg1;
+    (*(s8 *)((s8 *)(var_a0) + (6))) = 0;
+    (*(s8 *)((s8 *)(var_a0) + (7))) = 0;
+    (*(u8 *)((s8 *)(var_a0) + (0x26F))) |= 0x80;
+}
+
+void *larva_spawn_child(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
+    void *temp_s0;
+    void *temp_v0;
+
+    temp_s0 = (unsigned char *)(arg0) + 0x2B4;
+    if ((u8) (*(u8 *)((s8 *)(temp_s0) + (2))) < (u8) (*(u8 *)((s8 *)(temp_s0) + (0xA)))) {
+        temp_v0 = em_mgr_spawn_enemy(0x3B);
+        if (temp_v0 != NULL) {
+            if ((*(s32 *)(arg0)) & 0x2000) {
+                (*(s32 *)(temp_v0)) = (s32) ((*(s32 *)(temp_v0)) | 0x2000);
+            }
+            (*(s16 *)((s8 *)(temp_v0) + (0x1AA))) = arg1;
+            (*(s32 *)((s8 *)(temp_v0) + (0x28))) = arg2;
+            {
+                s32 t2c = (*(s32 *)((s8 *)(arg0) + (0x2C)));
+                (*(s32 *)((s8 *)(temp_v0) + (0x30))) = arg3;
+                (*(s32 *)((s8 *)(temp_v0) + (0x2C))) = t2c;
+            }
+            (*(u8 *)((s8 *)(temp_s0) + (2))) = (u8) ((*(u8 *)((s8 *)(temp_s0) + (2))) + 1);
+            return temp_v0;
+        }
+        return NULL;
+    }
+    return NULL;
+}

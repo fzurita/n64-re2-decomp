@@ -4,7 +4,7 @@ INCLUDE linker/symbol_addrs.ld
 SECTIONS {
     . = 0x80161cf0;
     .ovl12.text 0x80161cf0 : {
-        build/matching/ovl12/ovl12.o(.ovl12.text)
+        build/matching/ovl12/em_cerberus.o(.ovl12.text)
         build/res/ovl12/ovl12_text_000.o(.ovl12.text)
     }
     .ovl12.data 0x80166c80 : {

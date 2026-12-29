@@ -25,9 +25,9 @@ typedef struct { void (*fn)(void); u8 pad[0x10]; s32 f14; s32 f18; } Err;
 typedef struct { Err *err; u8 pad[0x170]; Sub174 *f174; } Ctx;
 
 extern s32 func_8002d188();
-extern s32 func_8002fc00();
-extern s32 func_80030d68();
-extern s32 func_800283b0();
+extern s32 jmemnobs_memset();
+extern s32 jmemmgr_init_memory_mgr();
+extern s32 jcomapi_destroy();
 GLOBAL void
 jpeg_create_decompress (j_decompress_ptr cinfo);
 GLOBAL void
@@ -49,15 +49,15 @@ GLOBAL void
 jpeg_abort_decompress (j_decompress_ptr cinfo);
 extern s32 func_8002857c();
 
-void func_80028450(S28450 *arg0) {
+void jdapi_create_decompress(S28450 *arg0) {
     s32 temp_s0;
     s32 i;
 
     temp_s0 = arg0->f00;
-    func_8002fc00(arg0, 0, 0x190);
+    jmemnobs_memset(arg0, 0, 0x190);
     arg0->f0c = 1;
     arg0->f00 = temp_s0;
-    func_80030d68(arg0);
+    jmemmgr_init_memory_mgr(arg0);
     arg0->f08 = 0;
     arg0->f14 = 0;
     for (i = 3; i >= 0; i--) {
@@ -73,11 +73,11 @@ void func_80028450(S28450 *arg0) {
     arg0->f10 = 0xC8;
 }
 
-void func_800284f4(void) {
-    func_800283b0();
+void jdapi_destroy_decompress(void) {
+    jcomapi_destroy();
 }
 
-void func_80028510(Ctx *arg0, s32 arg1, s32 arg2) {
+void jdapi_set_marker_processor(Ctx *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 0xFE) {
         arg0->f174->fc = arg2;
         return;
@@ -182,7 +182,7 @@ default_decompress_parms (j_decompress_ptr cinfo)
   cinfo->do_fancy_upsampling = FALSE;
 }
 
-s32 func_80028780(void *arg0, s32 arg1) {
+s32 jdapi_read_header(void *arg0, s32 arg1) {
     s32 temp_v0;
     s32 temp_v1;
     s32 var_v0;
@@ -259,7 +259,7 @@ jpeg_start_decompress (j_decompress_ptr cinfo)
   cinfo->global_state = (cinfo->raw_data_out ? DSTATE_RAW_OK : DSTATE_SCANNING);
 }
 
-s32 func_80028a20(s32 arg0, s32 arg1, s32 arg2) {
+s32 jdapi_read_scanlines(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp10;
     void *temp_v1;
 
@@ -284,7 +284,7 @@ s32 func_80028a20(s32 arg0, s32 arg1, s32 arg2) {
     return sp10;
 }
 
-u32 func_80028b1c(void *arg0, s32 arg1, u32 arg2) {
+u32 jdapi_read_raw_data(void *arg0, s32 arg1, u32 arg2) {
     u32 temp_lo;
     u32 temp_v1;
     void *temp_v0;
@@ -318,8 +318,8 @@ u32 func_80028b1c(void *arg0, s32 arg1, u32 arg2) {
     return temp_lo;
 }
 
-s32 func_80028c58(void *arg0) {
-    extern void func_80028350(void *);
+s32 jdapi_finish_decompress(void *arg0) {
+    extern void jcomapi_abort(void *);
 
     s32 state;
 
@@ -349,12 +349,12 @@ s32 func_80028c58(void *arg0) {
         }
     }
     (*(void (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x14)) + 0x18))(arg0);
-    func_80028350(arg0);
+    jcomapi_abort(arg0);
     return 1;
 }
 
-void func_80028d8c(void) {
-    extern s32 func_80028350();
+void jdapi_abort_decompress(void) {
+    extern s32 jcomapi_abort();
 
-    func_80028350();
+    jcomapi_abort();
 }

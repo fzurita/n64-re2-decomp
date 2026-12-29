@@ -125,7 +125,7 @@ METHODDEF void
 reset_marker_reader (j_decompress_ptr cinfo);
 extern s32 func_8002c9c0();
 
-void func_8002aee0(Obj2aee0 *arg0) {
+void jdmarker_get_soi(Obj2aee0 *arg0) {
     s32 i;
 
     arg0->vt->f14 = 0x5E;
@@ -178,7 +178,7 @@ void func_8002aee0(Obj2aee0 *arg0) {
 		  MAKE_BYTE_AVAIL(cinfo,action); \
 		  V += GETJOCTET(*next_input_byte++); )
 GLOBAL boolean
-func_8002afa4 (j_decompress_ptr cinfo)
+jdmarker_get_sof (j_decompress_ptr cinfo)
 {
   INT32 length;
   int c, ci;
@@ -250,7 +250,7 @@ func_8002afa4 (j_decompress_ptr cinfo)
 }
 
 GLOBAL boolean
-func_8002b490 (j_decompress_ptr cinfo)
+jdmarker_get_sos (j_decompress_ptr cinfo)
 {
   INT32 length;
   int i, ci, n, c, cc;
@@ -451,7 +451,7 @@ get_dac (j_decompress_ptr cinfo)
 }
 
 GLOBAL boolean
-func_8002bf74 (j_decompress_ptr cinfo)
+jdmarker_get_dht (j_decompress_ptr cinfo)
 {
   INT32 length;
   UINT8 bits[17];
@@ -516,7 +516,7 @@ func_8002bf74 (j_decompress_ptr cinfo)
 }
 
 GLOBAL boolean
-func_8002c3b4 (j_decompress_ptr cinfo)
+jdmarker_get_dqt (j_decompress_ptr cinfo)
 {
   INT32 length;
   int n, i, prec;
@@ -821,7 +821,7 @@ read_markers (j_decompress_ptr cinfo)
   } /* end loop */
 }
 
-s32 func_8002cf20(void *arg0) {
+s32 jdmarker_read_restart_marker(void *arg0) {
     s32 var_v0;
     void *temp_a0;
 
@@ -891,7 +891,7 @@ jpeg_resync_to_restart (j_decompress_ptr cinfo)
   } /* end loop */
 }
 
-void func_8002d164(void *arg0) {
+void jdmarker_reset_marker_reader(void *arg0) {
     (*(s32 *)((s8 *)(arg0) + (0x160))) = 0;
     (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x50))) = 0;
     (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x54))) = 0;
