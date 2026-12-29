@@ -328,74 +328,74 @@ void mtx33_from_axis_angle(f32 dst[3][3], f32 *axis, f32 angle) {
     }
 }
 
-void mtx33_rot_x(f32 *arg0, f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx33_rot_x(f32 *mtx, f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 a;
 
-    a = arg0[1];
-    arg0[1] = a * c - arg0[2] * s;
-    arg0[2] = a * s + arg0[2] * c;
+    a = mtx[1];
+    mtx[1] = a * c - mtx[2] * s;
+    mtx[2] = a * s + mtx[2] * c;
 
-    a = arg0[4];
-    arg0[4] = a * c - arg0[5] * s;
-    arg0[5] = a * s + arg0[5] * c;
+    a = mtx[4];
+    mtx[4] = a * c - mtx[5] * s;
+    mtx[5] = a * s + mtx[5] * c;
 
-    a = arg0[7];
-    arg0[7] = a * c - arg0[8] * s;
-    arg0[8] = a * s + arg0[8] * c;
+    a = mtx[7];
+    mtx[7] = a * c - mtx[8] * s;
+    mtx[8] = a * s + mtx[8] * c;
 }
 
-void mtx33_rot_y(f32 *arg0, f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx33_rot_y(f32 *mtx, f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 t;
 
-    t = arg0[0];
-    arg0[0] = t * c + arg0[2] * s;
-    arg0[2] = -t * s + arg0[2] * c;
-    t = arg0[3];
-    arg0[3] = t * c + arg0[5] * s;
-    arg0[5] = -t * s + arg0[5] * c;
-    t = arg0[6];
-    arg0[6] = t * c + arg0[8] * s;
-    arg0[8] = -t * s + arg0[8] * c;
+    t = mtx[0];
+    mtx[0] = t * c + mtx[2] * s;
+    mtx[2] = -t * s + mtx[2] * c;
+    t = mtx[3];
+    mtx[3] = t * c + mtx[5] * s;
+    mtx[5] = -t * s + mtx[5] * c;
+    t = mtx[6];
+    mtx[6] = t * c + mtx[8] * s;
+    mtx[8] = -t * s + mtx[8] * c;
 }
 
-void mtx33_rot_z(f32 (*arg0)[3], f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx33_rot_z(f32 (*mtx)[3], f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 t;
 
-    t = arg0[0][0];
-    arg0[0][0] = t * c - arg0[0][1] * s;
-    arg0[0][1] = t * s + arg0[0][1] * c;
+    t = mtx[0][0];
+    mtx[0][0] = t * c - mtx[0][1] * s;
+    mtx[0][1] = t * s + mtx[0][1] * c;
 
-    t = arg0[1][0];
-    arg0[1][0] = t * c - arg0[1][1] * s;
-    arg0[1][1] = t * s + arg0[1][1] * c;
+    t = mtx[1][0];
+    mtx[1][0] = t * c - mtx[1][1] * s;
+    mtx[1][1] = t * s + mtx[1][1] * c;
 
-    t = arg0[2][0];
-    arg0[2][0] = t * c - arg0[2][1] * s;
-    arg0[2][1] = t * s + arg0[2][1] * c;
+    t = mtx[2][0];
+    mtx[2][0] = t * c - mtx[2][1] * s;
+    mtx[2][1] = t * s + mtx[2][1] * c;
 }
 
-void mtx33_rot_axis(s32 arg0, f32 *arg1, f32 arg2) {
+void mtx33_rot_axis(s32 mtx, f32 *axis, f32 angle) {
 
-    f32 sp10[12];
-    f32 *p = sp10;
-    mtx33_from_axis_angle((f32 (*)[3])p, arg1, arg2);
-    mtx33_mul_inplace(arg0, p);
+    f32 rot_mtx[12];
+    f32 *p = rot_mtx;
+    mtx33_from_axis_angle((f32 (*)[3])p, axis, angle);
+    mtx33_mul_inplace(mtx, p);
 }
 
-void mtx33_make_rot_x(f32 *m, f32 arg1) {
+void mtx33_make_rot_x(f32 *m, f32 angle) {
     f32 c;
     f32 s;
     f32 *r2;
     f32 *r1;
 
-    s = __sinf(arg1);
-    c = __cosf(arg1);
+    s = __sinf(angle);
+    c = __cosf(angle);
     r1 = m + 3;
     m[1] = 0.0f;
     m[2] = 0.0f;
@@ -409,14 +409,14 @@ void mtx33_make_rot_x(f32 *m, f32 arg1) {
     r2[2] = c;
 }
 
-void mtx33_make_rot_y(f32 *m, f32 arg1) {
+void mtx33_make_rot_y(f32 *m, f32 angle) {
     f32 c;
     f32 s;
     f32 *r2;
     f32 *r1;
 
-    s = __sinf(arg1);
-    c = __cosf(arg1);
+    s = __sinf(angle);
+    c = __cosf(angle);
     m[2] = -s;
     r1 = m + 3;
     m[0] = c;
@@ -430,14 +430,14 @@ void mtx33_make_rot_y(f32 *m, f32 arg1) {
     r2[2] = c;
 }
 
-void mtx33_make_rot_z(f32 *m, f32 arg1) {
+void mtx33_make_rot_z(f32 *m, f32 angle) {
     f32 c;
     f32 s;
     f32 *r2;
     f32 *r1;
 
-    s = __sinf(arg1);
-    c = __cosf(arg1);
+    s = __sinf(angle);
+    c = __cosf(angle);
     r1 = m + 3;
     m[1] = s;
     m[0] = c;
@@ -451,9 +451,9 @@ void mtx33_make_rot_z(f32 *m, f32 arg1) {
     r2[2] = 1.0f;
 }
 
-void mtx43_rot_x(f32 (*m)[3], f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx43_rot_x(f32 (*m)[3], f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 t;
 
     t = m[0][1];
@@ -473,60 +473,60 @@ void mtx43_rot_x(f32 (*m)[3], f32 arg1) {
     m[3][2] = t * s + m[3][2] * c;
 }
 
-void mtx43_rot_y(f32 (*arg0)[3], f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx43_rot_y(f32 (*mtx)[3], f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 t;
 
-    t = arg0[0][0];
-    arg0[0][0] = t * c + arg0[0][2] * s;
-    arg0[0][2] = -t * s + arg0[0][2] * c;
+    t = mtx[0][0];
+    mtx[0][0] = t * c + mtx[0][2] * s;
+    mtx[0][2] = -t * s + mtx[0][2] * c;
 
-    t = arg0[1][0];
-    arg0[1][0] = t * c + arg0[1][2] * s;
-    arg0[1][2] = -t * s + arg0[1][2] * c;
+    t = mtx[1][0];
+    mtx[1][0] = t * c + mtx[1][2] * s;
+    mtx[1][2] = -t * s + mtx[1][2] * c;
 
-    t = arg0[2][0];
-    arg0[2][0] = t * c + arg0[2][2] * s;
-    arg0[2][2] = -t * s + arg0[2][2] * c;
+    t = mtx[2][0];
+    mtx[2][0] = t * c + mtx[2][2] * s;
+    mtx[2][2] = -t * s + mtx[2][2] * c;
 
-    t = arg0[3][0];
-    arg0[3][0] = t * c + arg0[3][2] * s;
-    arg0[3][2] = -t * s + arg0[3][2] * c;
+    t = mtx[3][0];
+    mtx[3][0] = t * c + mtx[3][2] * s;
+    mtx[3][2] = -t * s + mtx[3][2] * c;
 }
 
-void mtx43_rot_z(f32 *arg0, f32 arg1) {
-    f32 s = __sinf(arg1);
-    f32 c = __cosf(arg1);
+void mtx43_rot_z(f32 *mtx, f32 angle) {
+    f32 s = __sinf(angle);
+    f32 c = __cosf(angle);
     f32 a;
 
-    a = arg0[0];
-    arg0[0] = a * c - arg0[1] * s;
-    arg0[1] = a * s + arg0[1] * c;
+    a = mtx[0];
+    mtx[0] = a * c - mtx[1] * s;
+    mtx[1] = a * s + mtx[1] * c;
 
-    a = arg0[3];
-    arg0[3] = a * c - arg0[4] * s;
-    arg0[4] = a * s + arg0[4] * c;
+    a = mtx[3];
+    mtx[3] = a * c - mtx[4] * s;
+    mtx[4] = a * s + mtx[4] * c;
 
-    a = arg0[6];
-    arg0[6] = a * c - arg0[7] * s;
-    arg0[7] = a * s + arg0[7] * c;
+    a = mtx[6];
+    mtx[6] = a * c - mtx[7] * s;
+    mtx[7] = a * s + mtx[7] * c;
 
-    a = arg0[9];
-    arg0[9] = a * c - arg0[10] * s;
-    arg0[10] = a * s + arg0[10] * c;
+    a = mtx[9];
+    mtx[9] = a * c - mtx[10] * s;
+    mtx[10] = a * s + mtx[10] * c;
 }
 
-void mtx43_rot_axis(s32 arg0, f32 *arg1, f32 arg2) {
+void mtx43_rot_axis(s32 mtx, f32 *axis, f32 angle) {
 
-    S48 sp10;
-    S48 *p = &sp10;
+    S48 rot_mtx;
+    S48 *p = &rot_mtx;
 
-    sp10.trans_x = 0;
-    sp10.trans_y = 0;
-    sp10.trans_z = 0;
-    mtx33_from_axis_angle((f32 (*)[3])p, arg1, arg2);
-    mtx43_mul_inplace(arg0, p);
+    rot_mtx.trans_x = 0;
+    rot_mtx.trans_y = 0;
+    rot_mtx.trans_z = 0;
+    mtx33_from_axis_angle((f32 (*)[3])p, axis, angle);
+    mtx43_mul_inplace(mtx, p);
 }
 
 void mtx33_from_euler_xyz(f32 *m, Vec3f *ang) {
@@ -574,23 +574,23 @@ void mtx43_transform_point(f32 *m, f32 *v) {
     v[2] = rz;
 }
 
-void mtx33_transform_vec(f32 *arg0, f32 *arg1) {
-    f32 x = arg1[0];
-    f32 y = arg1[1];
-    f32 z = arg1[2];
-    f32 rx = x * arg0[0];
-    f32 ry = x * arg0[1];
-    f32 rz = x * arg0[2];
+void mtx33_transform_vec(f32 *mtx, f32 *vec) {
+    f32 x = vec[0];
+    f32 y = vec[1];
+    f32 z = vec[2];
+    f32 rx = x * mtx[0];
+    f32 ry = x * mtx[1];
+    f32 rz = x * mtx[2];
 
-    rx += y * arg0[3];
-    ry += y * arg0[4];
-    rz += y * arg0[5];
-    rx += z * arg0[6];
-    ry += z * arg0[7];
-    rz += z * arg0[8];
-    arg1[0] = rx;
-    arg1[1] = ry;
-    arg1[2] = rz;
+    rx += y * mtx[3];
+    ry += y * mtx[4];
+    rz += y * mtx[5];
+    rx += z * mtx[6];
+    ry += z * mtx[7];
+    rz += z * mtx[8];
+    vec[0] = rx;
+    vec[1] = ry;
+    vec[2] = rz;
 }
 
 #define FTOFIX32(x) ((s32)((x) * 65536.0f))
@@ -635,44 +635,44 @@ void mtx43_to_n64_scaled(Mtx43 *mf, MtxL *ml, s32 flag) {
     }
 }
 
-void mtx43_to_n64(f32 *arg0, Mtx32 *arg1, s32 arg2) {
+void mtx43_to_n64(f32 *src, Mtx32 *dst, s32 include_trans) {
     s32 e1, e2;
 
-    e1 = (s32)(arg0[0] * 65536.0f);
-    e2 = (s32)(arg0[1] * 65536.0f);
-    arg1->i[0] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = (s32)(src[0] * 65536.0f);
+    e2 = (s32)(src[1] * 65536.0f);
+    dst->i[0] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
+    dst->f[0] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
 
-    e1 = (s32)(arg0[2] * 65536.0f);
-    arg1->i[1] = (e1 & 0xFFFF0000);
-    arg1->f[1] = ((e1 << 16) & 0xFFFF0000);
+    e1 = (s32)(src[2] * 65536.0f);
+    dst->i[1] = (e1 & 0xFFFF0000);
+    dst->f[1] = ((e1 << 16) & 0xFFFF0000);
 
-    e1 = (s32)(arg0[3] * 65536.0f);
-    e2 = (s32)(arg0[4] * 65536.0f);
-    arg1->i[2] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[2] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = (s32)(src[3] * 65536.0f);
+    e2 = (s32)(src[4] * 65536.0f);
+    dst->i[2] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
+    dst->f[2] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
 
-    e1 = (s32)(arg0[5] * 65536.0f);
-    arg1->i[3] = (e1 & 0xFFFF0000);
-    arg1->f[3] = ((e1 << 16) & 0xFFFF0000);
+    e1 = (s32)(src[5] * 65536.0f);
+    dst->i[3] = (e1 & 0xFFFF0000);
+    dst->f[3] = ((e1 << 16) & 0xFFFF0000);
 
-    e1 = (s32)(arg0[6] * 65536.0f);
-    e2 = (s32)(arg0[7] * 65536.0f);
-    arg1->i[4] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-    arg1->f[4] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = (s32)(src[6] * 65536.0f);
+    e2 = (s32)(src[7] * 65536.0f);
+    dst->i[4] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
+    dst->f[4] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
 
-    e1 = (s32)(arg0[8] * 65536.0f);
-    arg1->i[5] = (e1 & 0xFFFF0000);
-    arg1->f[5] = ((e1 << 16) & 0xFFFF0000);
+    e1 = (s32)(src[8] * 65536.0f);
+    dst->i[5] = (e1 & 0xFFFF0000);
+    dst->f[5] = ((e1 << 16) & 0xFFFF0000);
 
-    if (arg2 != 0) {
-        e1 = (s32)(arg0[9] * 65536.0f);
-        e2 = (s32)(arg0[10] * 65536.0f);
-        arg1->i[6] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
-        arg1->f[6] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    if (include_trans != 0) {
+        e1 = (s32)(src[9] * 65536.0f);
+        e2 = (s32)(src[10] * 65536.0f);
+        dst->i[6] = (e1 & 0xFFFF0000) | ((u32)e2 >> 16);
+        dst->f[6] = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
 
-        e1 = (s32)(arg0[11] * 65536.0f);
-        arg1->i[7] = (e1 & 0xFFFF0000) | 1;
-        arg1->f[7] = ((e1 << 16) & 0xFFFF0000);
+        e1 = (s32)(src[11] * 65536.0f);
+        dst->i[7] = (e1 & 0xFFFF0000) | 1;
+        dst->f[7] = ((e1 << 16) & 0xFFFF0000);
     }
 }

@@ -309,9 +309,9 @@ extern void bg_mask_rasterize_zbuf(s32);
 extern void se_bank_update_3d_listener(void *, void *);
 extern void main_queue_bg_image(u16);
 extern void main_request_bg_zbuf_clear(void);
-void camutil_switch_camera_cut(s32 arg0);
-void *camutil_find_zone_list_for_cam(s32 arg0);
-s32 geom2d_point_in_quad(Vec32 *arg0, Quad16 *arg1);
+void camutil_switch_camera_cut(s32 cam_id);
+void *camutil_find_zone_list_for_cam(s32 cam_id);
+s32 geom2d_point_in_quad(Vec32 *pt, Quad16 *quad);
 s32 camutil_calc_lod_budget(void);
 
 void camutil_clear_framebuffers(void) {
@@ -332,78 +332,78 @@ void camutil_clear_framebuffers(void) {
     }
 }
 
-void camutil_byte_copy(u8 *arg0, u8 *arg1, s32 arg2) {
-    u32 temp_v1;
-    u8 *var_a0;
-    u8 *var_a1;
+void camutil_byte_copy(u8 *dst, u8 *src, s32 len) {
+    u32 end_addr;
+    u8 *dst_cur;
+    u8 *src_cur;
 
-    var_a0 = arg0;
-    var_a1 = arg1;
-    temp_v1 = var_a0 + arg2;
+    dst_cur = dst;
+    src_cur = src;
+    end_addr = dst_cur + len;
     do {
-        *var_a0 = *var_a1;
-        var_a0 += 1;
-        var_a1 += 1;
-    } while ((u32) var_a0 < temp_v1);
+        *dst_cur = *src_cur;
+        dst_cur += 1;
+        src_cur += 1;
+    } while ((u32) dst_cur < end_addr);
 }
 
-void camutil_zero_words(u32 *arg0, u32 arg1) {
+void camutil_zero_words(u32 *dst, u32 count) {
     do {
-        *arg0++ = 0;
-    } while (--arg1 != 0);
+        *dst++ = 0;
+    } while (--count != 0);
 }
 
 void camutil_vram_sync_noop(void) {
 
 }
 
-void mdlutil_fixup_model_ptrs(MdlFileHeader *arg0) {
+void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
     MdlObjectEntry *ent;
     MdlPrimGroup *sub;
     void **pp;
     s32 i, j;
 
-    if (arg0->flag == 0) {
-        arg0->entries = (MdlObjectEntry *)((u8 *)arg0 + (u32)arg0->entries);
-        if (arg0->ver >= 0x12D) {
-            arg0->extra_ptr = arg0->extra_ptr ? ((u8 *)arg0 + (u32)arg0->extra_ptr) : NULL;
-            arg0->tex_list = arg0->tex_list ? (void **)((u8 *)arg0 + (u32)arg0->tex_list) : NULL;
-            pp = arg0->tex_list;
-            i = arg0->tex_count;
+    if (hdr->flag == 0) {
+        hdr->entries = (MdlObjectEntry *)((u8 *)hdr + (u32)hdr->entries);
+        if (hdr->ver >= 0x12D) {
+            hdr->extra_ptr = hdr->extra_ptr ? ((u8 *)hdr + (u32)hdr->extra_ptr) : NULL;
+            hdr->tex_list = hdr->tex_list ? (void **)((u8 *)hdr + (u32)hdr->tex_list) : NULL;
+            pp = hdr->tex_list;
+            i = hdr->tex_count;
             if (pp != NULL) {
                 while (--i != -1) {
-                    *pp = (u8 *)arg0 + (u32)*pp;
+                    *pp = (u8 *)hdr + (u32)*pp;
                     pp++;
                 }
             }
         }
-        ent = arg0->entries;
-        i = arg0->count;
+        ent = hdr->entries;
+        i = hdr->count;
         for (;;) {
             i--;
             if (i == -1) {
                 goto done;
             }
-            if (arg0->ver >= 0x140) {
-                ent->extra_data = ent->extra_data ? ((u8 *)arg0 + (u32)ent->extra_data) : NULL;
+            if (hdr->ver >= 0x140) {
+                ent->extra_data = ent->extra_data ? ((u8 *)hdr + (u32)ent->extra_data) : NULL;
             }
-            ent->prim_groups = (MdlPrimGroup *)((u8 *)arg0 + (u32)ent->prim_groups);
+            ent->prim_groups = (MdlPrimGroup *)((u8 *)hdr + (u32)ent->prim_groups);
             sub = ent->prim_groups;
             j = ent->count;
             while (--j != -1) {
-                sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)arg0 + (u32)sub->vtx_ptr) : NULL;
-                sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)arg0 + (u32)sub->nrm_ptr) : NULL;
-                sub->prim_ptr = sub->prim_ptr ? ((u8 *)arg0 + (u32)sub->prim_ptr) : NULL;
+                sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)hdr + (u32)sub->vtx_ptr) : NULL;
+                sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)hdr + (u32)sub->nrm_ptr) : NULL;
+                sub->prim_ptr = sub->prim_ptr ? ((u8 *)hdr + (u32)sub->prim_ptr) : NULL;
                 sub++;
             }
             if (ent->alt_prim_groups != NULL) {
-                ent->alt_prim_groups = (MdlPrimGroup *)((u8 *)arg0 + (u32)ent->alt_prim_groups);
+                ent->alt_prim_groups = (MdlPrimGroup *)((u8 *)hdr + (u32)ent->alt_prim_groups);
                 sub = ent->alt_prim_groups;
                 j = ent->count;
                 while (--j != -1) {
-                    sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)arg0 + (u32)sub->vtx_ptr) : NULL;
-                    sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)arg0 + (u32)sub->nrm_ptr) : NULL;
-                    sub->prim_ptr = sub->prim_ptr ? ((u8 *)arg0 + (u32)sub->prim_ptr) : NULL;
+                    sub->vtx_ptr = sub->vtx_ptr ? ((u8 *)hdr + (u32)sub->vtx_ptr) : NULL;
+                    sub->nrm_ptr = sub->nrm_ptr ? ((u8 *)hdr + (u32)sub->nrm_ptr) : NULL;
+                    sub->prim_ptr = sub->prim_ptr ? ((u8 *)hdr + (u32)sub->prim_ptr) : NULL;
                     sub++;
                 }
             }
@@ -412,23 +412,23 @@ void mdlutil_fixup_model_ptrs(MdlFileHeader *arg0) {
     }
     return;
 done:
-    arg0->flag = 1;
+    hdr->flag = 1;
 }
 
-void *mdlutil_clone_model_instance(MdlCloneInstance *arg0, MdlCloneInstance *arg1, u32 arg2) {
+void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst, u32 buf_addr) {
     MdlCloneFileHdr *hdr;
     MdlCloneObjEntry *entry;
     s32 cnt;
     s32 found;
 
-    arg1->mesh_a = arg0->mesh_a;
-    arg1->mesh_b = arg0->mesh_b;
-    arg1->param_a = arg0->param_a;
-    arg1->param_b = arg0->param_b;
-    arg1->param_d = arg0->param_d;
-    arg1->param_c = arg0->param_c;
+    dst->mesh_a = src->mesh_a;
+    dst->mesh_b = src->mesh_b;
+    dst->param_a = src->param_a;
+    dst->param_b = src->param_b;
+    dst->param_d = src->param_d;
+    dst->param_c = src->param_c;
 
-    hdr = arg0->mdl_hdr;
+    hdr = src->mdl_hdr;
     cnt = hdr->cnt;
     entry = hdr->entries;
     found = 0;
@@ -439,23 +439,23 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *arg0, MdlCloneInstance *arg
         entry++;
     }
     if (found == 0) {
-        arg1->mdl_hdr = arg0->mdl_hdr;
-        return em_mgr_alloc_mesh_vtx_buf(arg1->vtx_work, (void *)arg2);
+        dst->mdl_hdr = src->mdl_hdr;
+        return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, (void *)buf_addr);
     } {
         MdlCloneFileHdr *new_hdr;
         MdlCloneObjEntry *new_entries;
         MdlCloneObjEntry *src_entries;
 
-        if (((u32)arg2 << 1) & 1U) { s32 t = (s32)arg2; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return (void *)(t + (s32)entry); }
-        arg2 = (arg2 + 7) & ~7;
-        new_hdr = (MdlCloneFileHdr *)arg2;
+        if (((u32)buf_addr << 1) & 1U) { s32 t = (s32)buf_addr; t = (t ^ 1) + 3; t = (t ^ 2) + 3; t = (t ^ 3) + 3; t = (t ^ 4) + 3; t = (t ^ 5) + 3; t = (t ^ 6) + 3; t = (t ^ 7) + 3; t = (t ^ 8) + 3; t = (t ^ 9) + 3; t = (t ^ 10) + 3; t = (t ^ 11) + 3; t = (t ^ 12) + 3; t = (t ^ 13) + 3; t = (t ^ 14) + 3; t = (t ^ 15) + 3; t = (t ^ 16) + 3; t = (t ^ 17) + 3; t = (t ^ 18) + 3; t = (t ^ 19) + 3; t = (t ^ 20) + 3; t = (t ^ 21) + 3; t = (t ^ 22) + 3; t = (t ^ 23) + 3; t = (t ^ 24) + 3; t = (t ^ 25) + 3; t = (t ^ 26) + 3; t = (t ^ 27) + 3; t = (t ^ 28) + 3; t = (t ^ 29) + 3; t = (t ^ 30) + 3; t = (t ^ 31) + 3; t = (t ^ 32) + 3; t = (t ^ 33) + 3; t = (t ^ 34) + 3; t = (t ^ 35) + 3; t = (t ^ 36) + 3; t = (t ^ 37) + 3; t = (t ^ 38) + 3; t = (t ^ 39) + 3; t = (t ^ 40) + 3; t = (t ^ 41) + 3; t = (t ^ 42) + 3; t = (t ^ 43) + 3; t = (t ^ 44) + 3; t = (t ^ 45) + 3; t = (t ^ 46) + 3; t = (t ^ 47) + 3; t = (t ^ 48) + 3; t = (t ^ 49) + 3; t = (t ^ 50) + 3; t = (t ^ 51) + 3; t = (t ^ 52) + 3; t = (t ^ 53) + 3; t = (t ^ 54) + 3; t = (t ^ 55) + 3; t = (t ^ 56) + 3; t = (t ^ 57) + 3; t = (t ^ 58) + 3; t = (t ^ 59) + 3; t = (t ^ 60) + 3; t = (t ^ 61) + 3; t = (t ^ 62) + 3; t = (t ^ 63) + 3; t = (t ^ 64) + 3; t = (t ^ 65) + 3; t = (t ^ 66) + 3; t = (t ^ 67) + 3; t = (t ^ 68) + 3; t = (t ^ 69) + 3; t = (t ^ 70) + 3; return (void *)(t + (s32)entry); }
+        buf_addr = (buf_addr + 7) & ~7;
+        new_hdr = (MdlCloneFileHdr *)buf_addr;
         src_entries = hdr->entries;
         *new_hdr = *hdr;
-        arg2 = ((u32)(new_hdr + 1) + 7) & ~7;
-        new_entries = (MdlCloneObjEntry *)arg2;
+        buf_addr = ((u32)(new_hdr + 1) + 7) & ~7;
+        new_entries = (MdlCloneObjEntry *)buf_addr;
         memcpy(new_entries, src_entries, hdr->cnt * 16);
         cnt = new_hdr->cnt;
-        arg2 += hdr->cnt * 16;
+        buf_addr += hdr->cnt * 16;
         new_hdr->entries = new_entries;
         while (1) {
             cnt--;
@@ -465,27 +465,27 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *arg0, MdlCloneInstance *arg
                 s32 sub_cnt;
                 void *src_sub;
 
-                arg2 = (arg2 + 7) & ~7;
-                sub = (MdlCloneMeshPart *)arg2;
+                buf_addr = (buf_addr + 7) & ~7;
+                sub = (MdlCloneMeshPart *)buf_addr;
                 sub_cnt = new_entries->sub_count;
                 src_sub = new_entries->subs;
                 new_entries->subs = sub;
-                arg2 += sub_cnt * 16;
+                buf_addr += sub_cnt * 16;
                 memcpy(sub, src_sub, sub_cnt * 16);
                 for (sub_cnt--; sub_cnt != -1; sub_cnt--) {
-                    arg2 = (arg2 + 7) & ~7;
-                    memcpy((void *)arg2, sub->vtx_data, sub->vtx_count * 16);
-                    sub->vtx_data = (void *)arg2;
-                    arg2 += sub->vtx_count * 16;
+                    buf_addr = (buf_addr + 7) & ~7;
+                    memcpy((void *)buf_addr, sub->vtx_data, sub->vtx_count * 16);
+                    sub->vtx_data = (void *)buf_addr;
+                    buf_addr += sub->vtx_count * 16;
                     sub++;
                 }
             }
             new_entries++;
-            if (((u32)arg2 << 1) & 1U) return (void *)(arg2 + (arg2 ^ 1));
+            if (((u32)buf_addr << 1) & 1U) return (void *)(buf_addr + (buf_addr ^ 1));
         }
-        arg1->mdl_hdr = new_hdr;
+        dst->mdl_hdr = new_hdr;
     }
-    return em_mgr_alloc_mesh_vtx_buf(arg1->vtx_work, (void *)arg2);
+    return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, (void *)buf_addr);
 }
 
 void camutil_noop_a(void) {
@@ -500,7 +500,7 @@ void camutil_noop_c(void) {
 
 }
 
-void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
+void camutil_set_lookat_matrix(VEC *eye, VEC *target) {
     f32 mf[12];
     MATRIX mat;
     VEC neg;
@@ -511,18 +511,18 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     s32 dx2, dy2, dz2;
     s32 sin_x, cos_x;
 
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.x = arg0->x;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.y = arg0->y;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.z = arg0->z;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.x = arg1->x;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.y = arg1->y;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.z = arg1->z;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.x = eye->x;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.y = eye->y;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.z = eye->z;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.x = target->x;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.y = target->y;
+    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.z = target->z;
 
     g_cam_view_mtx = k_gte_identity_mtx;
 
-    dx = arg1->x - arg0->x;
-    dy = arg1->y - arg0->y;
-    dz = arg1->z - arg0->z;
+    dx = target->x - eye->x;
+    dy = target->y - eye->y;
+    dz = target->z - eye->z;
     dx2 = dx * dx;
     dy2 = dy * dy;
     dz2 = dz * dz;
@@ -551,9 +551,9 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
         gte_mul_matrix_asm(&g_cam_view_mtx, &mat);
     }
 
-    neg.x = -arg0->x;
-    neg.y = -arg0->y;
-    neg.z = -arg0->z;
+    neg.x = -eye->x;
+    neg.y = -eye->y;
+    neg.z = -eye->z;
     gte_apply_matrix_lv_asm(&g_cam_view_mtx, &neg, g_cam_view_mtx.t);
 
     mf[0] = g_cam_view_mtx.m[0][0] * (1.0 / 4096.0);
@@ -572,16 +572,16 @@ void camutil_set_lookat_matrix(VEC *arg0, VEC *arg1) {
     mtx43_to_n64_scaled(mf_ptr, ((GfxCameraLookAtState *)g_gfx_camera_state)->n64_view_mtx, 1);
 }
 
-void camutil_get_eye_and_target(s32 *arg0, s32 *arg1) {
-    arg0[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[0];
-    arg0[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[1];
-    arg0[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[2];
-    arg1[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[0];
-    arg1[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[1];
-    arg1[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[2];
+void camutil_get_eye_and_target(s32 *out_eye, s32 *out_target) {
+    out_eye[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[0];
+    out_eye[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[1];
+    out_eye[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[2];
+    out_target[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[0];
+    out_target[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[1];
+    out_target[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[2];
 }
 
-void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
+void camutil_set_mirror_matrix(VECTOR *eye, VECTOR *target) {
     f32 mtxf[12];
     MATRIX m;
     VECTOR v;
@@ -592,10 +592,10 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     s32 sin_x, cos_x;
 
     g_cam_mirror_view_mtx = k_gte_identity_mtx;
-    dx = arg1->x - arg0->x;
+    dx = target->x - eye->x;
     dx2 = dx * dx;
-    dy = arg1->y - arg0->y;
-    dz = arg1->z - arg0->z;
+    dy = target->y - eye->y;
+    dz = target->z - eye->z;
     dz2 = dz * dz;
     dist = gte_sqrt_u32(dx2 + dy * dy + dz2);
     sin_x = (dy << 12) / dist;
@@ -621,9 +621,9 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
         gte_mul_matrix_asm(&g_cam_mirror_view_mtx, &m);
     }
 
-    v.x = -arg0->x;
-    v.y = -arg0->y;
-    v.z = -arg0->z;
+    v.x = -eye->x;
+    v.y = -eye->y;
+    v.z = -eye->z;
     gte_apply_matrix_lv_asm(&g_cam_mirror_view_mtx, &v, g_cam_mirror_view_mtx.t);
 
     if (((GameStateMirror *)g_game_state)->mirror_axis_mode != 2) {
@@ -653,7 +653,7 @@ void camutil_set_mirror_matrix(VECTOR *arg0, VECTOR *arg1) {
     mtx43_to_n64_scaled(mtxf, &g_gfx_mirror_view_mtx, 1);
 }
 
-void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
+void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
     s32 d[3];
     u8 tmpc[4];
     LightRoom *lr;
@@ -671,9 +671,9 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
         }
         if (lr->type[i] == 0) {
             s32 dist, rad, att;
-            d[0] = (arg1->x - lr->pos[i][0]) >> 4;
-            d[1] = (arg1->y - lr->pos[i][1]) >> 4;
-            d[2] = (arg1->z - lr->pos[i][2]) >> 4;
+            d[0] = (actor_pos->x - lr->pos[i][0]) >> 4;
+            d[1] = (actor_pos->y - lr->pos[i][1]) >> 4;
+            d[2] = (actor_pos->z - lr->pos[i][2]) >> 4;
             dist = gte_sqrt_u32(d[0] * d[0] + d[2] * d[2]);
             rad = lr->rad[i] >> 4;
             att = rad - dist;
@@ -685,12 +685,12 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
                 tmpc[1] = (lr->col[i][1] * att) / (lr->rad[i] >> 4);
                 tmpc[2] = (lr->col[i][2] * att) / (lr->rad[i] >> 4);
                 for (j = 0; j < 3; j++) {
-                    arg0->l[cnt].col1[j] = (lr->col[i][j] * att) / (lr->rad[i] >> 4);
-                    arg0->l[cnt].col2[j] = (lr->col[i][j] * att) / (lr->rad[i] >> 4);
+                    out_lights->l[cnt].col1[j] = (lr->col[i][j] * att) / (lr->rad[i] >> 4);
+                    out_lights->l[cnt].col2[j] = (lr->col[i][j] * att) / (lr->rad[i] >> 4);
                 }
-                arg0->l[cnt].dir[0] = (-d[0]) >> 4;
-                arg0->l[cnt].dir[1] = (-d[1]) >> 4;
-                arg0->l[cnt].dir[2] = (-d[2]) >> 4;
+                out_lights->l[cnt].dir[0] = (-d[0]) >> 4;
+                out_lights->l[cnt].dir[1] = (-d[1]) >> 4;
+                out_lights->l[cnt].dir[2] = (-d[2]) >> 4;
                 fx = (f32)(-d[0]);
                 fy = (f32)(-d[1]);
                 fz = (f32)(-d[2]);
@@ -700,17 +700,17 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
                 } else {
                     len = 0.0f;
                 }
-                arg0->l[cnt].dir[0] = (s8)(len * fx);
-                arg0->l[cnt].dir[1] = (s8)(len * fy);
-                arg0->l[cnt].dir[2] = (s8)(len * fz);
+                out_lights->l[cnt].dir[0] = (s8)(len * fx);
+                out_lights->l[cnt].dir[1] = (s8)(len * fy);
+                out_lights->l[cnt].dir[2] = (s8)(len * fz);
                 cnt++;
             } else {
                 *(u32 *)tmpc = 0;
             }
         } else {
             for (j = 0; j < 3; j++) {
-                arg0->l[cnt].col1[j] = lr->col[i][j];
-                arg0->l[cnt].col2[j] = lr->col[i][j];
+                out_lights->l[cnt].col1[j] = lr->col[i][j];
+                out_lights->l[cnt].col2[j] = lr->col[i][j];
             }
             fx = (f32)(-lr->pos[i][0]);
             fy = (f32)(-lr->pos[i][1]);
@@ -721,29 +721,29 @@ void camutil_calc_actor_lights(LightOut *arg0, VECTOR *arg1) {
             } else {
                 len = 0.0f;
             }
-            arg0->l[cnt].dir[0] = (s8)(len * fx);
-            arg0->l[cnt].dir[1] = (s8)(len * fy);
-            arg0->l[cnt].dir[2] = (s8)(len * fz);
+            out_lights->l[cnt].dir[0] = (s8)(len * fx);
+            out_lights->l[cnt].dir[1] = (s8)(len * fy);
+            out_lights->l[cnt].dir[2] = (s8)(len * fz);
             cnt++;
         }
         i++;
     }
 
     for (k = 0; k < 3; k++) {
-        arg0->amb1[k] = lr->amb[k];
-        arg0->amb2[k] = lr->amb[k];
+        out_lights->amb1[k] = lr->amb[k];
+        out_lights->amb2[k] = lr->amb[k];
     }
     if (cnt == 0) {
         for (j = 0; j < 3; j++) {
-            arg0->l[cnt].col1[j] = 0;
-            arg0->l[cnt].col2[j] = 0;
+            out_lights->l[cnt].col1[j] = 0;
+            out_lights->l[cnt].col2[j] = 0;
         }
-        arg0->l[cnt].dir[0] = 0;
-        arg0->l[cnt].dir[1] = 0;
-        arg0->l[cnt].dir[2] = 0;
+        out_lights->l[cnt].dir[0] = 0;
+        out_lights->l[cnt].dir[1] = 0;
+        out_lights->l[cnt].dir[2] = 0;
         cnt++;
     }
-    arg0->num = cnt;
+    out_lights->num = cnt;
 }
 
 void camutil_noop_d(void) {
@@ -754,46 +754,46 @@ void camutil_noop_e(void) {
 
 }
 
-void bitflag_set(s32 arg0, u32 arg1) {
-    s32 *temp_a2;
+void bitflag_set(s32 bitset_addr, u32 bit_idx) {
+    s32 *word_ptr;
 
-    temp_a2 = ((arg1 >> 5) * 4) + arg0;
-    *temp_a2 |= 0x80000000U >> (arg1 & 0x1F);
+    word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
+    *word_ptr |= 0x80000000U >> (bit_idx & 0x1F);
 }
 
-void bitflag_clear(s32 arg0, u32 arg1) {
-    s32 *temp_a2;
+void bitflag_clear(s32 bitset_addr, u32 bit_idx) {
+    s32 *word_ptr;
 
-    temp_a2 = ((arg1 >> 5) * 4) + arg0;
-    *temp_a2 &= ~(0x80000000U >> (arg1 & 0x1F));
+    word_ptr = ((bit_idx >> 5) * 4) + bitset_addr;
+    *word_ptr &= ~(0x80000000U >> (bit_idx & 0x1F));
 }
 
-s32 bitflag_test(s32 arg0, u32 arg1) {
-    return (*(s32 *)((((arg1 >> 5) * 4) + arg0))) & (0x80000000U >> (arg1 & 0x1F));
+s32 bitflag_test(s32 bitset_addr, u32 bit_idx) {
+    return (*(s32 *)((((bit_idx >> 5) * 4) + bitset_addr))) & (0x80000000U >> (bit_idx & 0x1F));
 }
 
-void camutil_rotate_vec_y(s16 arg0, s32 arg1, s32 arg2) {
-    RotYVec sp10;
-    u8 sp18[32];
+void camutil_rotate_vec_y(s16 yaw, s32 in_vec, s32 out_vec) {
+    RotYVec rot;
+    u8 rot_mtx[32];
 
-    re2_memset(&sp10, 0, 8);
-    sp10.ry = arg0;
-    gte_rot_matrix_yxz(&sp10, sp18);
-    gte_apply_matrix_sv_asm(sp18, arg1, arg2);
+    re2_memset(&rot, 0, 8);
+    rot.ry = yaw;
+    gte_rot_matrix_yxz(&rot, rot_mtx);
+    gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 
-void camutil_rotate_vec_y_mtx(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    RotYMtxVec sp10;
-    s32 sp18[8];
+void camutil_rotate_vec_y_mtx(s32 yaw, s32 base_mtx, s32 in_vec, s32 out_vec) {
+    RotYMtxVec rot;
+    s32 rot_mtx[8];
 
-    re2_memset(&sp10, 0, sizeof(sp10));
-    sp10.ry = arg0;
-    gte_rot_matrix_yxz(&sp10, sp18);
-    gte_mtx_mul_inplace((void *)arg1, sp18);
-    gte_apply_matrix_sv_asm(sp18, arg2, arg3);
+    re2_memset(&rot, 0, sizeof(rot));
+    rot.ry = yaw;
+    gte_rot_matrix_yxz(&rot, rot_mtx);
+    gte_mtx_mul_inplace((void *)base_mtx, rot_mtx);
+    gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 
-void camutil_extract_euler_angles(Vec3i *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
+void camutil_extract_euler_angles(Vec3i *origin, SVECTOR *out_euler, MATRIX *world_mtx, SVECTOR *rot_ofs) {
     MATRIX m1;
     MATRIX m2;
     SVECTOR sv;
@@ -801,42 +801,42 @@ void camutil_extract_euler_angles(Vec3i *arg0, SVECTOR *arg1, MATRIX *arg2, SVEC
     s16 a, b, c;
     s32 d;
 
-    m1.t[0] = arg0->vx;
-    m1.t[1] = arg0->vy;
-    m1.t[2] = arg0->vz;
-    gte_rot_matrix_yxz(arg3, &m1);
-    gte_mtx_mul_inplace(&m1, arg2);
-    gte_mtx_orthonormalize_y(arg2, arg2);
-    a = arg2->m[0][2];
-    b = arg2->m[1][2];
-    c = arg2->m[2][2];
+    m1.t[0] = origin->vx;
+    m1.t[1] = origin->vy;
+    m1.t[2] = origin->vz;
+    gte_rot_matrix_yxz(rot_ofs, &m1);
+    gte_mtx_mul_inplace(&m1, world_mtx);
+    gte_mtx_orthonormalize_y(world_mtx, world_mtx);
+    a = world_mtx->m[0][2];
+    b = world_mtx->m[1][2];
+    c = world_mtx->m[2][2];
     d = a * a;
     d += b * b;
     d += c * c;
     d = (a << 12) / (d / 4096);
-    arg1->vx = gte_ratan2(-b, c);
-    arg1->vy = gte_ratan2(d, gte_sqrt_q12(4096 - (d * d) / 4096));
-    arg1->vz = 0;
+    out_euler->vx = gte_ratan2(-b, c);
+    out_euler->vy = gte_ratan2(d, gte_sqrt_q12(4096 - (d * d) / 4096));
+    out_euler->vz = 0;
     m1.t[0] = 0;
     m1.t[1] = 0;
     m1.t[2] = 0;
-    gte_rot_matrix_yxz(arg1, &m1);
+    gte_rot_matrix_yxz(out_euler, &m1);
     gte_mtx_transpose(&m1, &m2);
-    sv.vx = arg2->m[0][0];
-    sv.vy = arg2->m[1][0];
-    sv.vz = arg2->m[2][0];
+    sv.vx = world_mtx->m[0][0];
+    sv.vy = world_mtx->m[1][0];
+    sv.vz = world_mtx->m[2][0];
     gte_apply_matrix_asm(&m2, &sv, &v);
-    arg1->vz = gte_ratan2(v.vy, v.vx);
+    out_euler->vz = gte_ratan2(v.vy, v.vx);
 }
 
-void camutil_calc_actor_probe_pos(ActorProbeWork *arg0) {
+void camutil_calc_actor_probe_pos(ActorProbeWork *actor) {
     Vec3s v;
 
-    v.x = (s32)(arg0->probe_radius * 0xB3) >> 7;
+    v.x = (s32)(actor->probe_radius * 0xB3) >> 7;
     v.z = 0;
-    camutil_rotate_vec_y(arg0->yaw, &v, &v);
-    arg0->probe_x = arg0->pos_x_lo + v.x;
-    arg0->probe_z = arg0->pos_z_lo + v.z;
+    camutil_rotate_vec_y(actor->yaw, &v, &v);
+    actor->probe_x = actor->pos_x_lo + v.x;
+    actor->probe_z = actor->pos_z_lo + v.z;
 }
 
 void camutil_prof_noop_a(void) {
@@ -867,7 +867,7 @@ void camutil_prof_noop_g(void) {
 
 }
 
-s32 camutil_check_camera_zones(s32 arg0) {
+s32 camutil_check_camera_zones(s32 force_switch) {
     GameStateCamZones *g = (GameStateCamZones *)g_game_state;
     CamEntry *p = g->cam_zone_ptr + 1;
 
@@ -882,18 +882,18 @@ s32 camutil_check_camera_zones(s32 arg0) {
         }
         p++;
     }
-    if (arg0 != 0) {
+    if (force_switch != 0) {
         camutil_switch_camera_cut(g->cam_id);
         return 1;
     }
     return 0;
 }
 
-void camutil_switch_camera_cut(s32 arg0) {
+void camutil_switch_camera_cut(s32 cam_id) {
     GameStateCamSwitch *g = (GameStateCamSwitch *)g_game_state;
 
-    main_set_room_camera_cut(arg0);
-    g->cam_zone_ptr = camutil_find_zone_list_for_cam(arg0);
+    main_set_room_camera_cut(cam_id);
+    g->cam_zone_ptr = camutil_find_zone_list_for_cam(cam_id);
     if (g->rdt_hdr != (void *)0) {
         camutil_set_lookat_matrix(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
         se_bank_update_3d_listener(g->rdt_hdr->cam_cuts[g->cam_id].eye_pos, g->rdt_hdr->cam_cuts[g->cam_id].target_pos);
@@ -903,32 +903,32 @@ void camutil_switch_camera_cut(s32 arg0) {
     bg_mask_rasterize_zbuf(0);
 }
 
-void *camutil_find_zone_list_for_cam(s32 arg0) {
-    u8 *var_v1;
+void *camutil_find_zone_list_for_cam(s32 cam_id) {
+    u8 *zone_ptr;
 
-    var_v1 = (u8 *)((GameStateZoneLookup *)g_game_state)->rdt_hdr->cam_zones;
-    while (var_v1[2] != arg0) {
-        var_v1 += 0x14;
+    zone_ptr = (u8 *)((GameStateZoneLookup *)g_game_state)->rdt_hdr->cam_zones;
+    while (zone_ptr[2] != cam_id) {
+        zone_ptr += 0x14;
     }
-    return var_v1;
+    return zone_ptr;
 }
 
-s32 geom2d_point_in_quad(Vec32 *arg0, Quad16 *arg1) {
+s32 geom2d_point_in_quad(Vec32 *pt, Quad16 *quad) {
     s32 x0, dz, e1x, dx, e1z, e3x, e3z, z0, e2z, e2x;
 
-    x0 = arg1->x0;
-    z0 = arg1->z0;
-    dz = arg0->z - z0;
-    e1x = arg1->x1 - x0;
-    dx = arg0->x - x0;
-    e1z = arg1->z1 - z0;
-    e3x = arg1->x3 - x0;
-    e3z = arg1->z3 - z0;
+    x0 = quad->x0;
+    z0 = quad->z0;
+    dz = pt->z - z0;
+    e1x = quad->x1 - x0;
+    dx = pt->x - x0;
+    e1z = quad->z1 - z0;
+    e3x = quad->x3 - x0;
+    e3z = quad->z3 - z0;
     if (e1x * dz > e1z * dx || e3x * dz < e3z * dx) {
         return 0;
     }
-    e2z = arg1->z2 - z0;
-    e2x = arg1->x2 - x0;
+    e2z = quad->z2 - z0;
+    e2x = quad->x2 - x0;
     dz -= e2z;
     e1x -= e2x;
     dx -= e2x;
@@ -941,20 +941,20 @@ s32 geom2d_point_in_quad(Vec32 *arg0, Quad16 *arg1) {
     return 1;
 }
 
-s32 geom2d_point_in_rect(Vec32 *arg0, Rect16 *arg1) {
-    if ((arg1->w < (u32)(arg0->x - arg1->x)) || (arg1->h < (u32)(arg0->z - arg1->z))) {
+s32 geom2d_point_in_rect(Vec32 *pt, Rect16 *rect) {
+    if ((rect->w < (u32)(pt->x - rect->x)) || (rect->h < (u32)(pt->z - rect->z))) {
         return 0;
     }
     return 1;
 }
 
-f32 geom2d_dist_sq(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    f32 temp_f0;
-    f32 temp_f12;
+f32 geom2d_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2) {
+    f32 dy;
+    f32 dx;
 
-    temp_f12 = arg2 - arg0;
-    temp_f0 = arg3 - arg1;
-    return (temp_f12 * temp_f12) + (temp_f0 * temp_f0);
+    dx = x2 - x1;
+    dy = y2 - y1;
+    return (dx * dx) + (dy * dy);
 }
 
 f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) {
@@ -1122,10 +1122,10 @@ void camutil_load_room_bg_image(void) {
     }
 }
 
-s32 camutil_bswap16(s32 arg0) {
-    return ((arg0 & 0xFF) << 8) | ((u32) (arg0 << 0x10) >> 0x18);
+s32 camutil_bswap16(s32 val) {
+    return ((val & 0xFF) << 8) | ((u32) (val << 0x10) >> 0x18);
 }
 
-s32 camutil_bswap32(u32 arg0) {
-    return (arg0 << 0x18) | ((arg0 & 0xFF00) << 8) | ((arg0 >> 8) & 0xFF00) | (arg0 >> 0x18);
+s32 camutil_bswap32(u32 val) {
+    return (val << 0x18) | ((val & 0xFF00) << 8) | ((val >> 8) & 0xFF00) | (val >> 0x18);
 }

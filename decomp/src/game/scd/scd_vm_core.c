@@ -218,7 +218,7 @@ typedef struct {
 } ScdDoCmd;
 typedef struct {
     u8 op;
-    u8 var_idx;
+    u8 work_var_idx;
     u16 end_ofs;
 } ScdSwitchCmd;
 typedef struct {
@@ -229,7 +229,7 @@ typedef struct {
 } ScdCaseCmd;
 typedef struct {
     u8 op;
-    u8 var_idx;
+    u8 work_var_idx;
     s16 imm;
 } ScdSaveCmd;
 typedef struct {
@@ -521,7 +521,7 @@ typedef struct {
     u8 *pc; u8 *loop_start[4][4]; u8 *loop_end[4][4]; u16 loop_cnt[4][4];
 } ScdForThread;
 typedef struct { u8 op, pad; s16 end_ofs; s16 count; } ScdForCmd;
-typedef struct { u8 op; u8 pad; s16 end_ofs; u8 unused; u8 var_idx; } ScriptOp;
+typedef struct { u8 op; u8 pad; s16 end_ofs; u8 unused; u8 work_var_idx; } ScriptOp;
 typedef struct { u8 pad0[2]; s8 gosub_depth; u8 pad3; u8 if_sp[4]; u8 loop_sp[4]; u8 saved_if_sp[4][4]; ScriptOp *pc; u8 *loop_start[4][4]; u8 *loop_end[4][4]; u16 loop_cnt[4][4]; } ScdFor2Thread;
 typedef struct {
     u8 pad0[2]; s8 idx; u8 pad3;
@@ -643,7 +643,7 @@ typedef struct {
     u8 *pc;
 } ScdSetFlagThread;
 typedef struct { u8 pad00[0x1C]; u8 *pc; } ScdWork;
-typedef struct { u8 op; u8 pad; u16 var_and_op; s16 imm; } ScdOp;
+typedef struct { u8 op; u8 pad; u16 work_var_and_op; s16 imm; } ScdOp;
 typedef struct { u8 pad00[0x1C]; ScdOp *pc; } ScdWork2;
 typedef struct {
     u8 pad[0x1C];
@@ -1271,9 +1271,9 @@ extern MATRIX k_gte_identity_mtx;
 extern ScdOpcodeHandlerFn k_scd_opcode_handler_table[];
 void scd_clear_aot_table(void);
 void scd_execute_all_threads(void);
-s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2);
-void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2);
-void scd_set_active_cut(s32 arg0);
+s32 scd_eval_cond_expr(ScdCondThread *thread, u8 *cond_pc, u8 cond_len);
+void scd_apply_alu_op(u32 alu_op, u16 *dst_ptr, s32 rhs_val);
+void scd_set_active_cut(s32 cut_id);
 typedef struct {
     u16 be_flag_hi;
     u16 be_flag_lo;
@@ -1359,9 +1359,9 @@ typedef struct {
     ScdActorWork *target_actor;
 } ScdSuperResetThread;
 
-void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2);
-s32 scd_read_actor_member(u8 *arg0, s32 arg1);
-void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1);
+void scd_write_actor_member(u8 *actor_raw, s32 member_id, s32 value);
+s32 scd_read_actor_member(u8 *actor_raw, s32 member_id);
+void *scd_get_actor_member_ptr(u8 *actor_raw, s32 member_id);
 
 void scd_init_all_threads(void) {
 
@@ -1385,12 +1385,12 @@ void scd_debug_init_noop(void) {
 
 }
 
-void scd_debug_trace_op_noop(u8 arg0) {
+void scd_debug_trace_op_noop(u8 opcode) {
 
 }
 
-s32 scd_get_enemy_motion_group(s32 arg0) {
-    if (arg0 == 0x10) {
+s32 scd_get_enemy_motion_group(s32 enemy_id) {
+    if (enemy_id == 0x10) {
         return 0x10;
     }
     return 0x80;
@@ -1441,13 +1441,13 @@ found:
 
 void scd_advance_prng(void) {
 
-    u32 temp_v1;
-    u32 temp_a0;
+    u32 next_state;
+    u32 shifted_state;
 
-    temp_a0 = ((ScdPrngVmWork *)g_scd_vm_work)->prng_state * 2;
-    temp_v1 = ((((ScdPrngVmWork *)g_scd_vm_work)->prng_state + (temp_a0 >> 16)) & 0xFFFF) + (temp_a0 & 0xFFFF0000);
-    ((ScdPrngVmWork *)g_scd_vm_work)->prng_state = temp_v1;
-    ((ScdPrngGameState *)g_game_state)->scd_prng_val = (s16)temp_v1;
+    shifted_state = ((ScdPrngVmWork *)g_scd_vm_work)->prng_state * 2;
+    next_state = ((((ScdPrngVmWork *)g_scd_vm_work)->prng_state + (shifted_state >> 16)) & 0xFFFF) + (shifted_state & 0xFFFF0000);
+    ((ScdPrngVmWork *)g_scd_vm_work)->prng_state = next_state;
+    ((ScdPrngGameState *)g_game_state)->scd_prng_val = (s16)next_state;
 }
 
 void scd_reset_room_objects(void) {
@@ -1553,63 +1553,63 @@ void scd_reset_room_vm_state(void) {
 
 void scd_clear_aot_table(void) {
 
-    s32 *var_v0;
-    s32 var_v1;
+    s32 *slot_ptr;
+    s32 remaining;
 
-    var_v0 = g_aot_trigger_table;
-    var_v1 = 0x20;
+    slot_ptr = g_aot_trigger_table;
+    remaining = 0x20;
     do {
-        *var_v0 = 0;
-        var_v1 -= 1;
-        var_v0 += 1;
-    } while (var_v1 != 0);
+        *slot_ptr = 0;
+        remaining -= 1;
+        slot_ptr += 1;
+    } while (remaining != 0);
     g_game_state[0x20F54] = 0;
 }
 
-void scd_load_thread_entry(ScdLoadThreadCtx *arg0, s32 arg1) {
+void scd_load_thread_entry(ScdLoadThreadCtx *thread, s32 entry_idx) {
 
     u8 *base = g_scd_event_script_base_ptr[0];
-    u32 off = ((u16 *)base)[arg1];
+    u32 off = ((u16 *)base)[entry_idx];
 
-    arg0->pc = base + off;
-    arg0->active = 1;
-    arg0->if_sp_ptr = arg0->if_stack[arg0->gosub_depth];
-    arg0->flags = 0;
-    arg0->if_sp = -1;
-    arg0->loop_sp = -1;
+    thread->pc = base + off;
+    thread->active = 1;
+    thread->if_sp_ptr = thread->if_stack[thread->gosub_depth];
+    thread->flags = 0;
+    thread->if_sp = -1;
+    thread->loop_sp = -1;
 }
 
-void scd_spawn_event_thread(u32 arg0, s32 arg1) {
+void scd_spawn_event_thread(u32 slot_idx, s32 entry_idx) {
 
     ScdSpawnVmWork *g = ((ScdSpawnVmWork *)g_scd_vm_work);
     ScdSpawnThreadSlot *p;
     s32 *q;
     s32 i;
     if (g->sub_mode == 0) {
-        if (arg0 >= 10) {
-            arg0 = 2;
-            while (g->slots[arg0].active != 0 && arg0 != 9) {
-                arg0++;
-                if (arg0 >= 10) return;
+        if (slot_idx >= 10) {
+            slot_idx = 2;
+            while (g->slots[slot_idx].active != 0 && slot_idx != 9) {
+                slot_idx++;
+                if (slot_idx >= 10) return;
             }
         }
     } else {
-        if (arg0 >= 14) {
-            arg0 = 10;
-            while (g->slots[arg0].active != 0 && arg0 != 13) {
-                arg0++;
-                if (arg0 >= 14) return;
+        if (slot_idx >= 14) {
+            slot_idx = 10;
+            while (g->slots[slot_idx].active != 0 && slot_idx != 13) {
+                slot_idx++;
+                if (slot_idx >= 14) return;
             }
         }
     }
-    p = &g->slots[arg0];
+    p = &g->slots[slot_idx];
     p->gosub_depth = 0;
     q = p->speed_regs;
     i = 6;
     do {
         *q++ = 0;
     } while (--i != 0);
-    if (((u32)arg1 << 1) & 1U) { g->slots[0].speed_regs[0] = i; scd_load_thread_entry(q, arg1); } else { scd_load_thread_entry(p, arg1); }
+    if (((u32)entry_idx << 1) & 1U) { g->slots[0].speed_regs[0] = i; scd_load_thread_entry(q, entry_idx); } else { scd_load_thread_entry(p, entry_idx); }
 }
 
 void scd_update_dynamic_col_anims(void) {
@@ -1727,122 +1727,122 @@ void scd_execute_all_threads(void) {
     scd_reset_actor_event_ids();
 }
 
-s32 scd_op_break_point(ScdWork *arg0) {
-    arg0->pc++;
+s32 scd_op_break_point(ScdWork *thread) {
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_nop(ScdWork *arg0) {
-    arg0->pc++;
+s32 scd_op_nop(ScdWork *thread) {
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_evt_end(ScdEvtEndThread *arg0) {
-    s32 idx = arg0->gosub_depth;
+s32 scd_op_evt_end(ScdEvtEndThread *thread) {
+    s32 idx = thread->gosub_depth;
 
     if (idx != 0) {
         s32 x;
         u8 *p;
         idx -= 1;
-        x = arg0->ret_pc[idx];
-        p = &arg0->if_stack[idx * 0x20] + (arg0->if_sp[idx] * 4 + 4);
-        arg0->gosub_depth = idx;
-        arg0->pc = x;
-        arg0->if_sp_ptr = p;
+        x = thread->ret_pc[idx];
+        p = &thread->if_stack[idx * 0x20] + (thread->if_sp[idx] * 4 + 4);
+        thread->gosub_depth = idx;
+        thread->pc = x;
+        thread->if_sp_ptr = p;
         return 1;
     }
-    arg0->active = 0;
+    thread->active = 0;
     return 2;
 }
 
-s32 scd_op_evt_next(ScdWork *arg0) {
-    arg0->pc++;
+s32 scd_op_evt_next(ScdWork *thread) {
+    thread->pc++;
     return 2;
 }
 
-s32 scd_op_evt_chain(ScdWork *arg0) {
-    scd_load_thread_entry((ScdLoadThreadCtx *)arg0, arg0->pc[3]);
+s32 scd_op_evt_chain(ScdWork *thread) {
+    scd_load_thread_entry((ScdLoadThreadCtx *)thread, thread->pc[3]);
     return 1;
 }
 
-s32 scd_op_evt_exec(ScdWork *arg0) {
-    u8 *p = arg0->pc;
+s32 scd_op_evt_exec(ScdWork *thread) {
+    u8 *p = thread->pc;
     u32 a = p[1];
     u32 b = p[3];
-    arg0->pc = p + 4;
+    thread->pc = p + 4;
     scd_spawn_event_thread(a, b);
     return 1;
 }
 
-s32 scd_op_evt_kill(ScdWork *arg0) {
-    ((ScdEvtKillThread *)g_scd_vm_work)[arg0->pc[1]].active = 0;
-    arg0->pc += 2;
+s32 scd_op_evt_kill(ScdWork *thread) {
+    ((ScdEvtKillThread *)g_scd_vm_work)[thread->pc[1]].active = 0;
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_if_start(ScdIfThread *arg0) {
-    u8 **temp_v0;
-    ScdIfCmd *cmd = (ScdIfCmd *)arg0->pc + 1;
+s32 scd_op_if_start(ScdIfThread *thread) {
+    u8 **sp_ptr;
+    ScdIfCmd *cmd = (ScdIfCmd *)thread->pc + 1;
     u8 c;
     u32 off;
 
-    arg0->pc = (u8 *)cmd;
-    c = arg0->if_sp[arg0->gosub_depth];
+    thread->pc = (u8 *)cmd;
+    c = thread->if_sp[thread->gosub_depth];
     off = cmd[-1].rel_ofs;
-    arg0->if_sp[arg0->gosub_depth] = c + 1;
-    temp_v0 = arg0->if_sp_ptr;
-    *temp_v0 = (u8 *)cmd + off;
-    arg0->if_sp_ptr = temp_v0 + 1;
+    thread->if_sp[thread->gosub_depth] = c + 1;
+    sp_ptr = thread->if_sp_ptr;
+    *sp_ptr = (u8 *)cmd + off;
+    thread->if_sp_ptr = sp_ptr + 1;
     return 1;
 }
 
-s32 scd_op_else_start(ScdIfThread *arg0) {
-    ScdIfCmd *cmd = (ScdIfCmd *)arg0->pc;
+s32 scd_op_else_start(ScdIfThread *thread) {
+    ScdIfCmd *cmd = (ScdIfCmd *)thread->pc;
 
-    arg0->if_sp_ptr--;
-    arg0->pc = (u8 *)cmd + cmd->rel_ofs;
-    arg0->if_sp[arg0->gosub_depth]--;
+    thread->if_sp_ptr--;
+    thread->pc = (u8 *)cmd + cmd->rel_ofs;
+    thread->if_sp[thread->gosub_depth]--;
     return 1;
 }
 
-s32 scd_op_endif(ScdIfThread *arg0) {
-    arg0->if_sp_ptr--;
-    arg0->pc += 2;
-    arg0->if_sp[arg0->gosub_depth]--;
+s32 scd_op_endif(ScdIfThread *thread) {
+    thread->if_sp_ptr--;
+    thread->pc += 2;
+    thread->if_sp[thread->gosub_depth]--;
     return 1;
 }
 
-s32 scd_op_sleep(ScdSleepThread *arg0) {
-    ScdSleepCmd *cmd = (ScdSleepCmd *)arg0->pc++;
-    s32 idx = arg0->gosub_depth;
+s32 scd_op_sleep(ScdSleepThread *thread) {
+    ScdSleepCmd *cmd = (ScdSleepCmd *)thread->pc++;
+    s32 idx = thread->gosub_depth;
     s8 sub;
 
-    sub = ++arg0->loop_sp[idx];
-    arg0->loop_cnt[idx][sub] = cmd->frames;
+    sub = ++thread->loop_sp[idx];
+    thread->loop_cnt[idx][sub] = cmd->frames;
     return 1;
 }
 
-s32 scd_op_sleeping(ScdSleepThread *arg0) {
+s32 scd_op_sleeping(ScdSleepThread *thread) {
     s8 idx;
     u16 cnt;
 
-    idx = arg0->gosub_depth;
-    cnt = arg0->loop_cnt[idx][arg0->loop_sp[idx]] - 1;
-    arg0->loop_cnt[idx][arg0->loop_sp[idx]] = cnt;
+    idx = thread->gosub_depth;
+    cnt = thread->loop_cnt[idx][thread->loop_sp[idx]] - 1;
+    thread->loop_cnt[idx][thread->loop_sp[idx]] = cnt;
     if ((cnt << 0x10) == 0) {
-        arg0->pc += 3;
-        arg0->loop_sp[idx]--;
+        thread->pc += 3;
+        thread->loop_sp[idx]--;
     }
     return 2;
 }
 
-s32 scd_op_wsleep(ScdWsleepThread *arg0) {
-    arg0->loop_sp[arg0->gosub_depth]++;
-    arg0->pc++;
+s32 scd_op_wsleep(ScdWsleepThread *thread) {
+    thread->loop_sp[thread->gosub_depth]++;
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_wsleeping(ScdWsleepThread *arg0) {
+s32 scd_op_wsleeping(ScdWsleepThread *thread) {
 
     if (((ScdEventFlagGameState *)g_game_state)->event_flags & 0x20) {
         return 2;
@@ -1850,150 +1850,150 @@ s32 scd_op_wsleeping(ScdWsleepThread *arg0) {
     if (g_msg_work.msg_flags & 0x80) {
         return 2;
     }
-    arg0->pc += 1;
-    arg0->loop_sp[arg0->gosub_depth]--;
+    thread->pc += 1;
+    thread->loop_sp[thread->gosub_depth]--;
     return 2;
 }
 
-s32 scd_op_for(ScdForThread *arg0) {
-    ScdForCmd *cmd = (ScdForCmd *)arg0->pc;
-    s32 idx = arg0->idx;
+s32 scd_op_for(ScdForThread *thread) {
+    ScdForCmd *cmd = (ScdForCmd *)thread->pc;
+    s32 idx = thread->idx;
     s32 off;
     if (cmd->count != 0) {
         s8 sp;
         u16 cnt;
-        arg0->loop_sp[idx]++;
-        sp = arg0->loop_sp[idx];
+        thread->loop_sp[idx]++;
+        sp = thread->loop_sp[idx];
         off = cmd->end_ofs;
         cnt = cmd->count;
         cmd++;
-        arg0->loop_cnt[idx][sp] = cnt;
-        arg0->pc = (u8 *)cmd;
-        arg0->loop_end[idx][sp] = (u8 *)cmd + off;
-        arg0->loop_start[idx][sp] = (u8 *)cmd;
-        arg0->saved_if_sp[idx][sp] = arg0->if_sp[idx];
+        thread->loop_cnt[idx][sp] = cnt;
+        thread->pc = (u8 *)cmd;
+        thread->loop_end[idx][sp] = (u8 *)cmd + off;
+        thread->loop_start[idx][sp] = (u8 *)cmd;
+        thread->saved_if_sp[idx][sp] = thread->if_sp[idx];
     } else {
         u8 *base;
         off = cmd->end_ofs;
         base = (u8 *)cmd + off;
-        arg0->pc = base + sizeof(*cmd);
+        thread->pc = base + sizeof(*cmd);
     }
     return 1;
 }
 
-s32 scd_op_for2(ScdFor2Thread *arg0) {
+s32 scd_op_for2(ScdFor2Thread *thread) {
 
-    ScriptOp *op = arg0->pc;
-    s32 idx = arg0->gosub_depth;
+    ScriptOp *op = thread->pc;
+    s32 idx = thread->gosub_depth;
     s32 off;
-    if (g_scd_work_vars[op->var_idx] != 0) {
-        s8 depth = ++arg0->loop_sp[idx];
-        s32 tbl_idx = op->var_idx;
+    if (g_scd_work_vars[op->work_var_idx] != 0) {
+        s8 depth = ++thread->loop_sp[idx];
+        s32 tbl_idx = op->work_var_idx;
         off = op->end_ofs;
         op++;
-        arg0->loop_cnt[idx][depth] = g_scd_work_vars[tbl_idx];
-        arg0->pc = op;
-        arg0->loop_end[idx][depth] = (u8 *)op + off;
-        arg0->loop_start[idx][depth] = (u8 *)op;
-        arg0->saved_if_sp[idx][depth] = arg0->if_sp[idx];
+        thread->loop_cnt[idx][depth] = g_scd_work_vars[tbl_idx];
+        thread->pc = op;
+        thread->loop_end[idx][depth] = (u8 *)op + off;
+        thread->loop_start[idx][depth] = (u8 *)op;
+        thread->saved_if_sp[idx][depth] = thread->if_sp[idx];
     } else {
         u8 *base;
         off = op->end_ofs;
         base = (u8 *)op + off;
-        arg0->pc = (ScriptOp *)(base + sizeof(*op));
+        thread->pc = (ScriptOp *)(base + sizeof(*op));
     }
     return 1;
 }
 
-s32 scd_op_next(ScdForThread *arg0) {
+s32 scd_op_next(ScdForThread *thread) {
     s8 idx;
     s8 sp;
     u16 cnt;
 
-    idx = arg0->idx;
-    sp = arg0->loop_sp[idx];
-    cnt = arg0->loop_cnt[idx][sp] - 1;
-    arg0->loop_cnt[idx][sp] = cnt;
+    idx = thread->idx;
+    sp = thread->loop_sp[idx];
+    cnt = thread->loop_cnt[idx][sp] - 1;
+    thread->loop_cnt[idx][sp] = cnt;
     if ((cnt << 0x10) != 0) {
-        arg0->pc = arg0->loop_start[idx][sp];
+        thread->pc = thread->loop_start[idx][sp];
     } else {
-        arg0->pc += 2;
-        arg0->loop_sp[idx]--;
+        thread->pc += 2;
+        thread->loop_sp[idx]--;
     }
     return 1;
 }
 
-s32 scd_op_while(ScdWhileThread *arg0) {
-    s32 idx = arg0->idx;
-    ScdWhileCmd *cmd = (ScdWhileCmd *)arg0->pc;
+s32 scd_op_while(ScdWhileThread *thread) {
+    s32 idx = thread->idx;
+    ScdWhileCmd *cmd = (ScdWhileCmd *)thread->pc;
     s8 sp;
     s32 off;
     u8 *next;
-    arg0->loop_sp[idx]++;
-    sp = arg0->loop_sp[idx];
+    thread->loop_sp[idx]++;
+    sp = thread->loop_sp[idx];
     off = cmd->end_ofs;
-    arg0->loop_start[idx][sp] = (u8 *)cmd;
+    thread->loop_start[idx][sp] = (u8 *)cmd;
     cmd++;
     next = (u8 *)cmd;
-    arg0->pc = next;
-    arg0->loop_end[idx][sp] = next + off;
-    arg0->saved_if_sp[idx][sp] = arg0->if_sp[idx];
-    if (scd_eval_cond_expr(arg0, next, next[-3]) != 0) {
+    thread->pc = next;
+    thread->loop_end[idx][sp] = next + off;
+    thread->saved_if_sp[idx][sp] = thread->if_sp[idx];
+    if (scd_eval_cond_expr(thread, next, next[-3]) != 0) {
         return 1;
     }
-    arg0->pc = arg0->loop_end[idx][sp];
-    arg0->loop_sp[idx]--;
+    thread->pc = thread->loop_end[idx][sp];
+    thread->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_op_ewhile(ScdEwhileThread *arg0) {
-    s8 idx = arg0->gosub_depth;
-    arg0->pc = arg0->loop_start[idx][arg0->loop_sp[idx]];
-    arg0->loop_sp[idx]--;
+s32 scd_op_ewhile(ScdEwhileThread *thread) {
+    s8 idx = thread->gosub_depth;
+    thread->pc = thread->loop_start[idx][thread->loop_sp[idx]];
+    thread->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_op_do(ScdDoThread *arg0) {
-    ScdDoCmd *cmd = (ScdDoCmd *)arg0->pc;
-    s8 idx = arg0->gosub_depth;
-    s8 cnt = ++arg0->loop_sp[idx];
+s32 scd_op_do(ScdDoThread *thread) {
+    ScdDoCmd *cmd = (ScdDoCmd *)thread->pc;
+    s8 idx = thread->gosub_depth;
+    s8 cnt = ++thread->loop_sp[idx];
     s32 off = cmd->end_ofs;
     u8 *p;
     cmd++;
     p = (u8 *)cmd;
-    arg0->pc = p;
-    arg0->loop_start[idx][cnt] = p;
-    arg0->loop_end[idx][cnt] = p + off;
-    arg0->saved_if_sp[idx][cnt] = arg0->if_sp[idx];
+    thread->pc = p;
+    thread->loop_start[idx][cnt] = p;
+    thread->loop_end[idx][cnt] = p + off;
+    thread->saved_if_sp[idx][cnt] = thread->if_sp[idx];
     return 1;
 }
 
-s32 scd_op_edwhile(ScdEdwhileThread *arg0) {
-    u8 *p = arg0->pc + 2;
+s32 scd_op_edwhile(ScdEdwhileThread *thread) {
+    u8 *p = thread->pc + 2;
     s32 idx;
-    arg0->pc = p;
-    idx = arg0->gosub_depth;
-    if (scd_eval_cond_expr(arg0, p, p[-1]) != 0) {
-        arg0->pc = arg0->loop_start[idx][arg0->loop_sp[idx]];
+    thread->pc = p;
+    idx = thread->gosub_depth;
+    if (scd_eval_cond_expr(thread, p, p[-1]) != 0) {
+        thread->pc = thread->loop_start[idx][thread->loop_sp[idx]];
         return 1;
     }
-    arg0->loop_sp[idx]--;
+    thread->loop_sp[idx]--;
     return 1;
 }
 
-s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2) {
+s32 scd_eval_cond_expr(ScdCondThread *thread, u8 *cond_pc, u8 cond_len) {
 
-    u8 *end = arg1 + arg2;
-    s32 res = k_scd_opcode_handler_table[*arg1](arg0);
+    u8 *end = cond_pc + cond_len;
+    s32 res = k_scd_opcode_handler_table[*cond_pc](thread);
 
-    arg1 = arg0->pc;
-    while (arg1 != end) {
-        u32 op = *(u16 *)arg1;
+    cond_pc = thread->pc;
+    while (cond_pc != end) {
+        u32 op = *(u16 *)cond_pc;
         s32 v;
-        arg1 += 2;
-        arg0->pc = arg1;
-        v = k_scd_opcode_handler_table[*arg1](arg0);
-        arg1 = arg0->pc;
+        cond_pc += 2;
+        thread->pc = cond_pc;
+        v = k_scd_opcode_handler_table[*cond_pc](thread);
+        cond_pc = thread->pc;
         if (op != 0) {
             res |= v;
         } else {
@@ -2003,7 +2003,7 @@ s32 scd_eval_cond_expr(ScdCondThread *arg0, u8 *arg1, u8 arg2) {
     return res;
 }
 
-s32 scd_op_switch(ScdSwitchThread *arg0) {
+s32 scd_op_switch(ScdSwitchThread *thread) {
 
     s32 idx;
     u8 *p;
@@ -2013,14 +2013,14 @@ s32 scd_op_switch(ScdSwitchThread *arg0) {
     s32 val;
     s32 target;
 
-    idx = arg0->gosub_depth;
-    p = arg0->pc;
+    idx = thread->gosub_depth;
+    p = thread->pc;
     off = ((ScdSwitchCmd *)p)->end_ofs;
     var = p[1];
     p += 4;
-    depth = ++arg0->loop_sp[idx];
-    arg0->loop_end[idx][depth] = p + off;
-    arg0->saved_if_sp[idx][depth] = arg0->if_sp[idx];
+    depth = ++thread->loop_sp[idx];
+    thread->loop_end[idx][depth] = p + off;
+    thread->saved_if_sp[idx][depth] = thread->if_sp[idx];
     val = g_scd_work_vars[var];
     while (1) {
         if (*p == 21) {
@@ -2028,7 +2028,7 @@ s32 scd_op_switch(ScdSwitchThread *arg0) {
             break;
         }
         if (*p == 22) {
-            arg0->loop_sp[idx]--;
+            thread->loop_sp[idx]--;
             p += 2;
             break;
         }
@@ -2040,96 +2040,96 @@ s32 scd_op_switch(ScdSwitchThread *arg0) {
         }
         p += off;
     }
-    arg0->pc = p;
+    thread->pc = p;
     return 1;
 }
 
-s32 scd_op_case(ScdWork *arg0) {
-    arg0->pc += 6;
+s32 scd_op_case(ScdWork *thread) {
+    thread->pc += 6;
     return 1;
 }
 
-s32 scd_op_default(ScdWork *arg0) {
-    arg0->pc += 2;
+s32 scd_op_default(ScdWork *thread) {
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_eswitch(ScdWsleepThread *arg0) {
-    arg0->loop_sp[arg0->gosub_depth]--;
-    arg0->pc += 2;
+s32 scd_op_eswitch(ScdWsleepThread *thread) {
+    thread->loop_sp[thread->gosub_depth]--;
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_goto(ScdGotoThread *arg0) {
-    s32 idx = arg0->gosub_depth;
-    ScdGotoCmd *cmd = arg0->pc;
+s32 scd_op_goto(ScdGotoThread *thread) {
+    s32 idx = thread->gosub_depth;
+    ScdGotoCmd *cmd = thread->pc;
     u32 val = cmd->target_if_sp;
     u32 v2 = cmd->target_loop_sp;
     s32 v4 = cmd->rel_ofs;
 
-    arg0->if_sp[idx] = val;
-    arg0->if_sp_ptr = &arg0->if_stack[idx][val + 1];
-    arg0->loop_sp[idx] = v2;
-    arg0->pc = (ScdGotoCmd *)((u8 *)cmd + v4);
+    thread->if_sp[idx] = val;
+    thread->if_sp_ptr = &thread->if_stack[idx][val + 1];
+    thread->loop_sp[idx] = v2;
+    thread->pc = (ScdGotoCmd *)((u8 *)cmd + v4);
     return 1;
 }
 
-s32 scd_op_gosub(ScdGosubThread *arg0) {
+s32 scd_op_gosub(ScdGosubThread *thread) {
 
     u8 *p;
     s32 idx;
     s32 b1;
     u32 off;
 
-    p = arg0->pc;
-    idx = arg0->gosub_depth;
+    p = thread->pc;
+    idx = thread->gosub_depth;
     b1 = p[1];
     p += 2;
-    arg0->ret_pc[idx] = p;
+    thread->ret_pc[idx] = p;
     idx++;
-    arg0->if_sp[idx] = -1;
-    arg0->loop_sp[idx] = -1;
-    arg0->if_sp_ptr = &arg0->if_stack[idx];
+    thread->if_sp[idx] = -1;
+    thread->loop_sp[idx] = -1;
+    thread->if_sp_ptr = &thread->if_stack[idx];
     p = g_scd_event_script_base_ptr[0];
     off = ((u16 *)p)[b1];
-    arg0->gosub_depth = idx;
-    arg0->pc = p + off;
+    thread->gosub_depth = idx;
+    thread->pc = p + off;
     return 1;
 }
 
-s32 scd_op_return(ScdReturnThread *arg0) {
-    u8 temp_v1;
+s32 scd_op_return(ScdReturnThread *thread) {
+    u8 prev_depth;
 
-    temp_v1 = arg0->gosub_depth - 1;
-    arg0->gosub_depth = temp_v1;
-    arg0->pc = arg0->ret_pc[(s8) temp_v1];
-    arg0->if_sp_ptr = &arg0->if_stack[(s8) temp_v1][arg0->if_sp[(s8) temp_v1] + 1];
+    prev_depth = thread->gosub_depth - 1;
+    thread->gosub_depth = prev_depth;
+    thread->pc = thread->ret_pc[(s8) prev_depth];
+    thread->if_sp_ptr = &thread->if_stack[(s8) prev_depth][thread->if_sp[(s8) prev_depth] + 1];
     return 1;
 }
 
-s32 scd_op_break(ScdBreakThread *arg0) {
-    s32 temp_v1;
-    s32 temp_a2;
+s32 scd_op_break(ScdBreakThread *thread) {
+    s32 depth;
+    s32 loop_idx;
     u8 val;
 
-    temp_v1 = arg0->gosub_depth;
-    temp_a2 = arg0->loop_sp[temp_v1];
-    arg0->pc = arg0->loop_end[temp_v1][temp_a2];
-    val = arg0->saved_if_sp[temp_v1][temp_a2];
-    arg0->loop_sp[temp_v1] = temp_a2 - 1;
-    arg0->if_sp[temp_v1] = val;
+    depth = thread->gosub_depth;
+    loop_idx = thread->loop_sp[depth];
+    thread->pc = thread->loop_end[depth][loop_idx];
+    val = thread->saved_if_sp[depth][loop_idx];
+    thread->loop_sp[depth] = loop_idx - 1;
+    thread->if_sp[depth] = val;
     return 1;
 }
 
-s32 scd_op_work_copy(ScdWorkCopyThread *arg0) {
+s32 scd_op_work_copy(ScdWorkCopyThread *thread) {
 
-    u8 *p = arg0->pc;
+    u8 *p = thread->pc;
     u32 idx = p[1];
     u32 off = p[2];
     u32 is16 = p[3];
 
     p += 4;
-    arg0->pc = p;
+    thread->pc = p;
     if (is16) {
         *(u16 *)(p + off) = ((ScdWorkVarWord *)g_scd_work_vars)[idx].h;
     } else {
@@ -2138,22 +2138,22 @@ s32 scd_op_work_copy(ScdWorkCopyThread *arg0) {
     return 1;
 }
 
-s32 scd_op_rbj_reset(ScdWork *arg0) {
+s32 scd_op_rbj_reset(ScdWork *thread) {
     rdt_room_compact_models();
     g_scd_rbj_reset_flag.val = 1;
-    arg0->pc++;
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_ck_flag(ScdCkFlagThread *arg0) {
-    u8 *p = arg0->pc;
+s32 scd_op_ck_flag(ScdCkFlagThread *thread) {
+    u8 *p = thread->pc;
     s32 b1 = p[1], b2 = p[2], b3 = p[3];
-    arg0->pc = p + 4;
+    thread->pc = p + 4;
     return (((*(u32 *)((u8 *)k_scd_flag_bank_ptrs[b1] + ((b2 >> 5) << 2))) & (0x80000000U >> (b2 & 0x1F))) != 0) ^ (b3 == 0);
 }
 
-s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
-    u8 *p = arg0->pc;
+s32 scd_op_set_flag(ScdSetFlagThread *thread) {
+    u8 *p = thread->pc;
     s32 a = p[1];
     s32 b = p[2];
     s32 c = p[3];
@@ -2161,7 +2161,7 @@ s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
     s32 bit;
     u32 mask = 0x80000000U;
 
-    arg0->pc = p + 4;
+    thread->pc = p + 4;
     dst = &k_scd_flag_bank_ptrs[a][b >> 5];
     bit = b & 0x1F;
     switch (c) {
@@ -2178,14 +2178,14 @@ s32 scd_op_set_flag(ScdSetFlagThread *arg0) {
     return 1;
 }
 
-s32 scd_op_cmp(ScdWork2 *arg0) {
+s32 scd_op_cmp(ScdWork2 *thread) {
 
-    ScdOp *p = arg0->pc;
-    u32 t = p->var_and_op;
+    ScdOp *p = thread->pc;
+    u32 t = p->work_var_and_op;
     s32 imm = p->imm;
     s32 idx;
     s32 val;
-    arg0->pc = p + 1;
+    thread->pc = p + 1;
     idx = t >> 8;
     val = g_scd_work_vars[idx];
 
@@ -2200,192 +2200,192 @@ s32 scd_op_cmp(ScdWork2 *arg0) {
     }
 }
 
-s32 scd_op_save(ScdSaveThread *arg0) {
+s32 scd_op_save(ScdSaveThread *thread) {
 
     ScdSaveCmd *cmd;
     u32 idx;
     s32 val;
 
-    cmd = arg0->pc;
-    idx = cmd->var_idx;
+    cmd = thread->pc;
+    idx = cmd->work_var_idx;
     val = cmd->imm;
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     g_scd_work_vars[idx] = val;
     return 1;
 }
 
-s32 scd_op_copy(ScdCopyThread *arg0) {
+s32 scd_op_copy(ScdCopyThread *thread) {
 
-    u8 *p = arg0->pc;
+    u8 *p = thread->pc;
     s32 dst = p[1];
     s32 src = p[2];
 
-    arg0->pc = p + 3;
+    thread->pc = p + 3;
     ((u16 *)g_scd_work_vars)[dst] = ((u16 *)g_scd_work_vars)[src];
     return 1;
 }
 
-s32 scd_op_calc(ScdCalcThread *arg0) {
+s32 scd_op_calc(ScdCalcThread *thread) {
 
-    ScdCalcCmd *cmd = arg0->pc;
+    ScdCalcCmd *cmd = thread->pc;
     s32 a = cmd->alu_op;
     s32 b = cmd->dst_var;
     s32 c = cmd->imm;
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     scd_apply_alu_op(a, &((u16 *)g_scd_work_vars)[b], c);
     return 1;
 }
 
-s32 scd_op_calc2(ScdCalc2Thread *arg0) {
+s32 scd_op_calc2(ScdCalc2Thread *thread) {
 
-    ScdCalc2Cmd *cmd = arg0->pc;
+    ScdCalc2Cmd *cmd = thread->pc;
     s32 val = g_scd_work_vars[cmd->src_var];
     s32 a = cmd->alu_op;
     s16 *p = &g_scd_work_vars[cmd->dst_var];
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     scd_apply_alu_op(a, p, val);
     return 1;
 }
 
-void scd_apply_alu_op(u32 arg0, u16 *arg1, s32 arg2) {
+void scd_apply_alu_op(u32 alu_op, u16 *dst_ptr, s32 rhs_val) {
 
     u16 val;
 
     if (g_scd_member_is_u8_flag == 0) {
-        switch (arg0) {
+        switch (alu_op) {
         case SCD_CALC_ADD:
-            *arg1 += arg2;
+            *dst_ptr += rhs_val;
             break;
         case SCD_CALC_SUB:
-            *arg1 -= arg2;
+            *dst_ptr -= rhs_val;
             break;
         case SCD_CALC_MUL:
-            *arg1 = (s16)*arg1 * arg2;
+            *dst_ptr = (s16)*dst_ptr * rhs_val;
             break;
         case SCD_CALC_DIV:
-            *arg1 = (s16)*arg1 / arg2;
+            *dst_ptr = (s16)*dst_ptr / rhs_val;
             break;
         case SCD_CALC_MOD:
-            *arg1 = (s16)*arg1 % arg2;
+            *dst_ptr = (s16)*dst_ptr % rhs_val;
             break;
         case SCD_CALC_OR:
-            *arg1 |= arg2;
+            *dst_ptr |= rhs_val;
             break;
         case SCD_CALC_AND:
-            *arg1 &= arg2;
+            *dst_ptr &= rhs_val;
             break;
         case SCD_CALC_XOR:
-            *arg1 ^= arg2;
+            *dst_ptr ^= rhs_val;
             break;
         case SCD_CALC_NOT:
-            *arg1 = ~*arg1;
+            *dst_ptr = ~*dst_ptr;
             break;
         case SCD_CALC_LSL:
-            *arg1 <<= arg2;
+            *dst_ptr <<= rhs_val;
             break;
         case SCD_CALC_LSR:
-            *arg1 = (s32)*arg1 >> arg2;
+            *dst_ptr = (s32)*dst_ptr >> rhs_val;
             break;
         case SCD_CALC_ASR:
-            *arg1 = (s16)*arg1 >> arg2;
+            *dst_ptr = (s16)*dst_ptr >> rhs_val;
             break;
         }
     } else {
-        val = camutil_bswap16((s16)*arg1);
-        switch (arg0) {
+        val = camutil_bswap16((s16)*dst_ptr);
+        switch (alu_op) {
         case SCD_CALC_ADD:
-            val += arg2;
+            val += rhs_val;
             break;
         case SCD_CALC_SUB:
-            val -= arg2;
+            val -= rhs_val;
             break;
         case SCD_CALC_MUL:
-            val = (s16)val * arg2;
+            val = (s16)val * rhs_val;
             break;
         case SCD_CALC_DIV:
-            val = (s16)val / arg2;
+            val = (s16)val / rhs_val;
             break;
         case SCD_CALC_MOD:
-            val = (s16)val % arg2;
+            val = (s16)val % rhs_val;
             break;
         case SCD_CALC_OR:
-            val |= arg2;
+            val |= rhs_val;
             break;
         case SCD_CALC_AND:
-            val &= arg2;
+            val &= rhs_val;
             break;
         case SCD_CALC_XOR:
-            val ^= arg2;
+            val ^= rhs_val;
             break;
         case SCD_CALC_NOT:
-            val = ~*arg1;
+            val = ~*dst_ptr;
             break;
         case SCD_CALC_LSL:
-            val <<= arg2;
+            val <<= rhs_val;
             break;
         case SCD_CALC_LSR:
-            val = (s32)val >> arg2;
+            val = (s32)val >> rhs_val;
             break;
         case SCD_CALC_ASR:
-            val = (s16)val >> arg2;
+            val = (s16)val >> rhs_val;
             break;
         }
-        *arg1 = camutil_bswap16((s16)val);
+        *dst_ptr = camutil_bswap16((s16)val);
         g_scd_member_is_u8_flag = 0;
     }
 }
 
-s32 scd_op_rnd(ScdWork *arg0) {
-    arg0->pc++;
+s32 scd_op_rnd(ScdWork *thread) {
+    thread->pc++;
     scd_advance_prng();
     return 1;
 }
 
-s32 scd_op_cut_chg(ScdCutChgThread *arg0) {
+s32 scd_op_cut_chg(ScdCutChgThread *thread) {
 
     ((ScdCutChgGameState *)g_game_state)->event_flags |= 0x100;
-    scd_set_active_cut(arg0->pc[1] & 0x7F);
+    scd_set_active_cut(thread->pc[1] & 0x7F);
     ((ScdCutChgGameState *)g_game_state)->event_flags |= 0x100000;
-    arg0->pc += 2;
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_cut_old(ScdCutOldThread *arg0) {
+s32 scd_op_cut_old(ScdCutOldThread *thread) {
 
     scd_set_active_cut(g_scd_prev_camera_cut);
     ((ScdCutOldGameState *)g_game_state)->event_flags = (((ScdCutOldGameState *)g_game_state)->event_flags | 0x100000) & ~0x100;
-    arg0->pc++;
-    if (((u32)arg0 << 1) & 1U) {
-        arg0->pc = (u8 *)arg0;
+    thread->pc++;
+    if (((u32)thread << 1) & 1U) {
+        thread->pc = (u8 *)thread;
     }
     return 1;
 }
 
-void scd_set_active_cut(s32 arg0) {
+void scd_set_active_cut(s32 cut_id) {
 
     u32 prev = ((ScdActiveCutGameState *)g_game_state)->cur_cut.b[1];
-    ((ScdActiveCutGameState *)g_game_state)->cur_cut.s = arg0;
+    ((ScdActiveCutGameState *)g_game_state)->cur_cut.s = cut_id;
     g_cam_cut_pending_flag = 1;
     g_scd_prev_camera_cut = prev;
     if (!(((ScdActiveCutGameState *)g_game_state)->game_flags & 0x02000000)) {
-        camutil_switch_camera_cut(arg0);
+        camutil_switch_camera_cut(cut_id);
     }
 }
 
-s32 scd_op_cut_auto(ScdCutAutoThread *arg0) {
+s32 scd_op_cut_auto(ScdCutAutoThread *thread) {
 
-    if (arg0->pc[1] == 1) {
+    if (thread->pc[1] == 1) {
         ((ScdEventFlagGameState *)g_game_state)->event_flags &= ~0x100;
     } else {
         ((ScdEventFlagGameState *)g_game_state)->event_flags |= 0x100;
     }
-    arg0->pc += 2;
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
+s32 scd_op_cut_replace(ScdCutReplaceThread *thread) {
 
-    u8 *cmd = arg0->pc;
+    u8 *cmd = thread->pc;
     ScdCamSwitchEntry *p = ((ScdCutReplaceGameState *)g_game_state)->room_hdr->cam_switches;
     s32 a2 = cmd[1];
     s32 a1 = cmd[2];
@@ -2406,95 +2406,95 @@ s32 scd_op_cut_replace(ScdCutReplaceThread *arg0) {
     if (!(((ScdCutReplaceGameState *)g_game_state)->game_flags & 0x02000000) && ((ScdCutReplaceGameState *)g_game_state)->cur_cut_info->cur_cut_id == a2) {
         camutil_switch_camera_cut(a1);
     }
-    arg0->pc += 3;
+    thread->pc += 3;
     return 1;
 }
 
-s32 scd_op_cut_be_set(ScdCutBeThread *arg0) {
+s32 scd_op_cut_be_set(ScdCutBeThread *thread) {
 
     ScdCamBeEntry *p = ((ScdCutBeGameState *)g_game_state)->room_hdr->cam_switches;
-    s32 id = arg0->pc[1];
+    s32 id = thread->pc[1];
 
     while (p->cut_id != id) {
         p++;
     }
-    id = arg0->pc[2];
+    id = thread->pc[2];
     p += id;
-    p->enable_flag = arg0->pc[3];
-    arg0->pc += 4;
+    p->enable_flag = thread->pc[3];
+    thread->pc += 4;
     return 1;
 }
 
-s32 scd_op_message_on(ScdMessageCmdThread *arg0) {
+s32 scd_op_message_on(ScdMessageCmdThread *thread) {
 
-    ScdMessageCmd *p = arg0->pc;
+    ScdMessageCmd *p = thread->pc;
     s32 a2 = p->param_a;
     s32 a1 = p->msg_id | 0x300;
     u32 s0 = p->flag_hi << 16;
 
-    arg0->pc = p + 1;
+    thread->pc = p + 1;
     msg_open_dialogue(0, a1, a2, s0);
     ((ScdMessageGameState *)g_game_state)->scenario_flags |= s0;
     return 1;
 }
 
-s32 scd_op_aot_set(ScdAotSetThread *arg0) {
+s32 scd_op_aot_set(ScdAotSetThread *thread) {
 
-    u8 idx = arg0->pc[1];
+    u8 idx = thread->pc[1];
     if (((ScdAotSetGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
         ((ScdAotSetGameState *)g_game_state)->aot_count += 1;
     }
-    ((ScdAotSetGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
-    arg0->pc += 0x14;
+    ((ScdAotSetGameState *)g_game_state)->aot_ptrs[idx] = thread->pc + 2;
+    thread->pc += 0x14;
     return 1;
 }
 
-s32 scd_op_aot_set_4p(ScdAotSet4pThread *arg0) {
+s32 scd_op_aot_set_4p(ScdAotSet4pThread *thread) {
 
-    u8 idx = arg0->pc[1];
+    u8 idx = thread->pc[1];
     if (((ScdAotSet4pGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
         ((ScdAotSet4pGameState *)g_game_state)->aot_count += 1;
     }
-    ((ScdAotSet4pGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
-    arg0->pc[3] |= 0x80;
-    arg0->pc += 0x1C;
+    ((ScdAotSet4pGameState *)g_game_state)->aot_ptrs[idx] = thread->pc + 2;
+    thread->pc[3] |= 0x80;
+    thread->pc += 0x1C;
     return 1;
 }
 
-s32 scd_op_door_aot_set(ScdDoorAotThread *arg0) {
+s32 scd_op_door_aot_set(ScdDoorAotThread *thread) {
 
-    u32 idx = arg0->pc[1];
+    u32 idx = thread->pc[1];
     if (((ScdDoorAotGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
         ((ScdDoorAotGameState *)g_game_state)->aot_count++;
     }
-    ((ScdDoorAotGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
-    arg0->pc += 0x20;
+    ((ScdDoorAotGameState *)g_game_state)->aot_ptrs[idx] = thread->pc + 2;
+    thread->pc += 0x20;
     return 1;
 }
 
-s32 scd_op_door_aot_set_4p(ScdDoorAot4pThread *arg0) {
+s32 scd_op_door_aot_set_4p(ScdDoorAot4pThread *thread) {
 
-    u32 idx = arg0->pc[1];
+    u32 idx = thread->pc[1];
     if (((ScdDoorAot4pGameState *)g_game_state)->aot_ptrs[idx] == NULL) {
         ((ScdDoorAot4pGameState *)g_game_state)->aot_count++;
     }
-    ((ScdDoorAot4pGameState *)g_game_state)->aot_ptrs[idx] = arg0->pc + 2;
-    arg0->pc[3] |= 0x80;
-    arg0->pc += 0x28;
+    ((ScdDoorAot4pGameState *)g_game_state)->aot_ptrs[idx] = thread->pc + 2;
+    thread->pc[3] |= 0x80;
+    thread->pc += 0x28;
     return 1;
 }
 
-s32 scd_op_item_aot_set(ScriptObj *arg0) {
+s32 scd_op_item_aot_set(ScriptObj *thread) {
 
     s32 pad[2];
     ScdItemAotGameState *g = ((ScdItemAotGameState *)g_game_state);
-    ScdItemAotCmd *cmd = arg0->pc;
+    ScdItemAotCmd *cmd = thread->pc;
     u32 item_flag_bit = cmd->item_flag_bit;
     u32 omodel_id = cmd->omodel_id;
     u32 aot_idx;
     s32 tbl;
 
-    arg0->pc++;
+    thread->pc++;
     aot_idx = cmd->aot_idx;
     if (g->aot_ptrs[aot_idx] == NULL) {
         g->aot_count++;
@@ -2523,7 +2523,7 @@ s32 scd_op_item_aot_set(ScriptObj *arg0) {
     return 1;
 }
 
-s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
+s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *thread) {
 
     ScdItemAot4pGameState *g = ((ScdItemAot4pGameState *)g_game_state);
     ScdItemAot4pCmd *p;
@@ -2533,11 +2533,11 @@ s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
     s32 pad[2];
     (void)&pad;
 
-    p = arg0->pc;
+    p = thread->pc;
     flg = p->item_flag_bit;
     id = p->omodel_id;
     p->aot_sat |= 0x80;
-    arg0->pc = p + 1;
+    thread->pc = p + 1;
     idx = p->aot_idx;
     if (g->aot_ptrs[idx] == NULL) {
         g->aot_count++;
@@ -2561,9 +2561,9 @@ s32 scd_op_item_aot_set_4p(ScdItemAot4pThread *arg0) {
     return 1;
 }
 
-s32 scd_op_aot_reset(ScdAotResetThread *arg0) {
+s32 scd_op_aot_reset(ScdAotResetThread *thread) {
 
-    ScdAotResetCmd *p = arg0->pc;
+    ScdAotResetCmd *p = thread->pc;
     s32 x = p->aot_idx;
     ScdAotResetEntry *obj = ((ScdAotResetGameState *)g_game_state)->aot_ptrs[x];
     if (obj != NULL) {
@@ -2586,13 +2586,13 @@ s32 scd_op_aot_reset(ScdAotResetThread *arg0) {
         ((Vec3s *)obj)->y = y;
         ((Vec3s *)obj)->z = z;
     }
-    arg0->pc = p + 1;
+    thread->pc = p + 1;
     return 1;
 }
 
-s32 scd_op_aot_on(ScdAotOnThread *arg0) {
+s32 scd_op_aot_on(ScdAotOnThread *thread) {
 
-    u8 *p = ((ScdAotOnGameState *)g_game_state)->aot_ptrs[arg0->pc[1]];
+    u8 *p = ((ScdAotOnGameState *)g_game_state)->aot_ptrs[thread->pc[1]];
     u8 *a0;
 
     g_aot_cur_entry_ptr = p;
@@ -2602,15 +2602,15 @@ s32 scd_op_aot_on(ScdAotOnThread *arg0) {
         a0 = p + 0xC;
     }
     k_aot_handler_table[p[0]](a0, p);
-    arg0->pc += 2;
+    thread->pc += 2;
     return 1;
 }
 
-s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
+s32 scd_op_obj_model_set(ScdOmodelSetThread *thread) {
 
 
 
-    ScriptCmd26 *cmd = arg0->pc;
+    ScriptCmd26 *cmd = thread->pc;
     ScdOmodelSetGameState *g = ((ScdOmodelSetGameState *)g_game_state);
     s32 t0, t1, t2;
     s32 id;
@@ -2707,14 +2707,14 @@ s32 scd_op_obj_model_set(ScdOmodelSetThread *arg0) {
         om->tex_anim_entry = NULL;
     }
     omodel_update_bounds(om);
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     return 1;
 }
 
-s32 scd_op_super_set(ScdSuperSetThread *arg0) {
+s32 scd_op_super_set(ScdSuperSetThread *thread) {
 
-    ScdSuperSetCmd *t0 = arg0->pc;
-    ScdSuperTarget *a3 = arg0->target_actor;
+    ScdSuperSetCmd *t0 = thread->pc;
+    ScdSuperTarget *a3 = thread->target_actor;
     ScdSuperSetGameState *g = ((ScdSuperSetGameState *)g_game_state);
     u32 a1 = t0->parent_spec;
     u32 a2 = t0->part_spec;
@@ -2757,11 +2757,11 @@ s32 scd_op_super_set(ScdSuperSetThread *arg0) {
     a3->rot_x = x;
     a3->rot_y = y;
     a3->rot_z = a1;
-    arg0->pc = t0 + 1;
+    thread->pc = t0 + 1;
     return 1;
 }
 
-s32 scd_op_super_on(ScdSuperOnThread *arg0) {
+s32 scd_op_super_on(ScdSuperOnThread *thread) {
 
     MATRIX m1;
     MATRIX m2;
@@ -2773,7 +2773,7 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
     ScdSuperVec *svp;
     u32 a1, a2;
 
-    cmd = arg0->pc;
+    cmd = thread->pc;
     a1 = cmd->parent_spec;
     a2 = cmd->part_spec;
     switch (a1 & 0xC0) {
@@ -2817,7 +2817,7 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
     }
     gte_rot_matrix_yxz(svp, &m1);
     gte_comp_matrix_asm(mp, &m1, &m2);
-    ent = arg0->target_actor;
+    ent = thread->target_actor;
     ent->local_mtx.t[0] = m2.t[0];
     ent->local_mtx.t[1] = m2.t[1];
     ent->local_mtx.t[2] = m2.t[2];
@@ -2829,18 +2829,18 @@ s32 scd_op_super_on(ScdSuperOnThread *arg0) {
     ent->rot_x = sv.vx;
     ent->rot_y = sv.vy;
     ent->rot_z = sv.vz + 0x400;
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     return 1;
 }
 
-s32 scd_op_super_reset(ScdSuperResetThread *arg0) {
+s32 scd_op_super_reset(ScdSuperResetThread *thread) {
 
     ScdSuperResetCmd *cmd;
     ScdActorWork *actor;
     s32 a, b, c;
 
-    actor = arg0->target_actor;
-    cmd = arg0->pc;
+    actor = thread->target_actor;
+    cmd = thread->pc;
     actor->super_mtx = (void *)&k_gte_identity_mtx;
     actor->pos_x = actor->old_pos_x;
     actor->pos_y = actor->old_pos_y;
@@ -2851,13 +2851,13 @@ s32 scd_op_super_reset(ScdSuperResetThread *arg0) {
     actor->cdir_x = a;
     actor->cdir_y = b;
     actor->cdir_z = c;
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     return 1;
 }
 
-s32 scd_op_work_set(ScdWorkSetThread *arg0) {
+s32 scd_op_work_set(ScdWorkSetThread *thread) {
 
-    s32 *z = arg0->speed_regs;
+    s32 *z = thread->speed_regs;
     u8 *p;
     s32 cmd;
     s32 id;
@@ -2869,42 +2869,42 @@ s32 scd_op_work_set(ScdWorkSetThread *arg0) {
     z[4] = 0;
     z[5] = 0;
 
-    p = arg0->pc;
+    p = thread->pc;
     cmd = p[1];
     id = ((s8 *)p)[2];
-    arg0->pc = p + 3;
+    thread->pc = p + 3;
 
     switch (cmd) {
     case SCD_WORK_PLAYER:
-        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[0];
+        thread->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[0];
         break;
     case SCD_WORK_PARTNER:
-        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[1];
+        thread->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[1];
         break;
     case SCD_WORK_ENEMY:
-        arg0->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[id + 2];
+        thread->target_actor = ((ScdWorkSetGameState *)g_game_state)->enemy_ptrs[id + 2];
         break;
     case SCD_WORK_OMODEL:
-        arg0->target_actor = &((ScdWorkSetOmodel *)g_omodel_array)[id];
+        thread->target_actor = &((ScdWorkSetOmodel *)g_omodel_array)[id];
         break;
     case SCD_WORK_DOORTRANS:
-        arg0->target_actor = g_doortrans_obj_ptrs[id];
+        thread->target_actor = g_doortrans_obj_ptrs[id];
         break;
     }
     return 1;
 }
 
-s32 scd_op_parts_set(ScdPartsSetThread *arg0) {
+s32 scd_op_parts_set(ScdPartsSetThread *thread) {
 
     s8 field_kind;
     u16 value;
     ScdPartsSetCmd *cmd;
     ScdPartSlot *part;
 
-    cmd = arg0->pc;
+    cmd = thread->pc;
     field_kind = cmd->field_kind;
     value = cmd->value;
-    part = &arg0->target_actor->parts[cmd->part_idx];
+    part = &thread->target_actor->parts[cmd->part_idx];
     switch (field_kind) {
     case SCD_PART_FIELD_BE_FLAG_LO:
         part->be_flag_lo = value;
@@ -2930,53 +2930,53 @@ s32 scd_op_parts_set(ScdPartsSetThread *arg0) {
         part->rot_z = value;
         break;
     }
-    arg0->pc++;
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_speed_set(ScdSpeedSetThread *arg0) {
-    ScdSpeedSetCmd *p = arg0->pc;
+s32 scd_op_speed_set(ScdSpeedSetThread *thread) {
+    ScdSpeedSetCmd *p = thread->pc;
     u32 idx = p->reg_idx;
     u16 val = p->value;
-    arg0->pc = p + 1;
-    idx[arg0->speed_words] = val;
+    thread->pc = p + 1;
+    idx[thread->speed_words] = val;
     return 1;
 }
 
-s32 scd_op_add_speed(ScdAddSpeedThread *arg0) {
-    s32 dx = arg0->spd_x;
-    ScdAddSpeedActor *sub = arg0->target_actor;
-    s32 dy = arg0->spd_y;
-    s32 dz = arg0->spd_z;
+s32 scd_op_add_speed(ScdAddSpeedThread *thread) {
+    s32 dx = thread->spd_x;
+    ScdAddSpeedActor *sub = thread->target_actor;
+    s32 dy = thread->spd_y;
+    s32 dz = thread->spd_z;
     s32 rx, ry, rz;
 
     sub->pos_x += dx;
     sub->pos_y += dy;
     sub->pos_z += dz;
-    rx = arg0->rot_spd_x;
-    ry = arg0->rot_spd_y;
-    rz = arg0->rot_spd_z;
+    rx = thread->rot_spd_x;
+    ry = thread->rot_spd_y;
+    rz = thread->rot_spd_z;
     sub->rot_x += rx;
     sub->rot_y += ry;
     sub->rot_z += rz;
-    arg0->pc++;
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_add_aspeed(ScdAddAspeedThread *arg0) {
-    arg0->spd_x += arg0->acc_x;
-    arg0->spd_y += arg0->acc_y;
-    arg0->spd_z += arg0->acc_z;
-    arg0->rot_spd_x += arg0->rot_acc_x;
-    arg0->rot_spd_y += arg0->rot_acc_y;
-    arg0->rot_spd_z += arg0->rot_acc_z;
-    arg0->pc++;
+s32 scd_op_add_aspeed(ScdAddAspeedThread *thread) {
+    thread->spd_x += thread->acc_x;
+    thread->spd_y += thread->acc_y;
+    thread->spd_z += thread->acc_z;
+    thread->rot_spd_x += thread->rot_acc_x;
+    thread->rot_spd_y += thread->rot_acc_y;
+    thread->rot_spd_z += thread->rot_acc_z;
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_pos_set(ScdPosSetThread *arg0) {
-    ScdPosSetCmd *a = arg0->pc;
-    ScdPosSetActor *b = arg0->target_actor;
+s32 scd_op_pos_set(ScdPosSetThread *thread) {
+    ScdPosSetCmd *a = thread->pc;
+    ScdPosSetActor *b = thread->target_actor;
     s32 x = a->pos_x;
     s32 y = a->pos_y;
     s32 z = a->pos_z;
@@ -2984,202 +2984,202 @@ s32 scd_op_pos_set(ScdPosSetThread *arg0) {
     b->pos_x = x;
     b->pos_y = y;
     b->pos_z = z;
-    arg0->pc = a + 1;
+    thread->pc = a + 1;
     return 1;
 }
 
-s32 scd_op_dir_set(ScdDirSetThread *arg0) {
-    ScdDirSetCmd *cmd = arg0->pc;
-    ScdDirSetActor *dst = arg0->target_actor;
+s32 scd_op_dir_set(ScdDirSetThread *thread) {
+    ScdDirSetCmd *cmd = thread->pc;
+    ScdDirSetActor *dst = thread->target_actor;
     s32 x = cmd->rot_x;
     s32 y = cmd->rot_y;
     s32 z = cmd->rot_z;
     dst->rot_x = x;
     dst->rot_y = y;
     dst->rot_z = z;
-    arg0->pc = cmd + 1;
+    thread->pc = cmd + 1;
     return 1;
 }
 
-s32 scd_op_member_set(ScdMemberSetThread *arg0) {
+s32 scd_op_member_set(ScdMemberSetThread *thread) {
     ScdMemberSetCmd *cmd;
 
-    cmd = arg0->pc;
-    scd_write_actor_member(arg0->target_actor, cmd->member_id, cmd->value);
-    arg0->pc++;
+    cmd = thread->pc;
+    scd_write_actor_member(thread->target_actor, cmd->member_id, cmd->value);
+    thread->pc++;
     return 1;
 }
 
-s32 scd_op_member_set2(ScdMemberCalcThread *arg0) {
+s32 scd_op_member_set2(ScdMemberCalcThread *thread) {
 
-    u8 *p = arg0->pc;
-    scd_write_actor_member((u8 *)arg0->target_actor, p[1], g_scd_work_vars[p[2]]);
-    arg0->pc += 3;
+    u8 *p = thread->pc;
+    scd_write_actor_member((u8 *)thread->target_actor, p[1], g_scd_work_vars[p[2]]);
+    thread->pc += 3;
     return 1;
 }
 
-void scd_write_actor_member(u8 *arg0, s32 arg1, s32 arg2) {
-    ScdActorWork *actor = (ScdActorWork *)arg0;
+void scd_write_actor_member(u8 *actor_raw, s32 member_id, s32 value) {
+    ScdActorWork *actor = (ScdActorWork *)actor_raw;
 
-    switch (arg1) {
+    switch (member_id) {
     case SCD_MEM_BE_FLAG_HI:
-        actor->be_flag_hi = arg2;
+        actor->be_flag_hi = value;
         break;
     case SCD_MEM_BE_FLAG_LO:
-        actor->be_flag_lo = arg2;
+        actor->be_flag_lo = value;
         break;
     case SCD_MEM_ROUTINE_0:
-        actor->routine_0 = arg2;
+        actor->routine_0 = value;
         break;
     case SCD_MEM_ROUTINE_1:
-        actor->routine_1 = arg2;
+        actor->routine_1 = value;
         break;
     case SCD_MEM_ROUTINE_2:
-        actor->routine_2 = arg2;
+        actor->routine_2 = value;
         break;
     case SCD_MEM_ROUTINE_3:
-        actor->routine_3 = arg2;
+        actor->routine_3 = value;
         break;
     case SCD_MEM_ID:
-        actor->id = arg2;
+        actor->id = value;
         break;
     case SCD_MEM_MODEL_TYPE:
-        actor->model_type = arg2;
+        actor->model_type = value;
         break;
     case SCD_MEM_TYPE:
-        actor->type = arg2;
+        actor->type = value;
         break;
     case SCD_MEM_OBJ_NO:
-        actor->obj_no = arg2;
+        actor->obj_no = value;
         break;
     case SCD_MEM_STATUS_FLG:
-        actor->status_flag = arg2;
+        actor->status_flag = value;
         break;
     case SCD_MEM_POS_X:
-        actor->pos_x = arg2;
+        actor->pos_x = value;
         break;
     case SCD_MEM_POS_Y:
-        actor->pos_y = arg2;
+        actor->pos_y = value;
         break;
     case SCD_MEM_POS_Z:
-        actor->pos_z = arg2;
+        actor->pos_z = value;
         break;
     case SCD_MEM_CDIR_X:
-        actor->cdir_x = arg2;
+        actor->cdir_x = value;
         break;
     case SCD_MEM_CDIR_Y:
-        actor->cdir_y = arg2;
+        actor->cdir_y = value;
         break;
     case SCD_MEM_CDIR_Z:
-        actor->cdir_z = arg2;
+        actor->cdir_z = value;
         break;
     case SCD_MEM_FLOOR_NO:
-        actor->floor_no = arg2;
+        actor->floor_no = value;
         break;
     case SCD_MEM_LIFE:
-        actor->life = arg2;
+        actor->life = value;
         break;
     case SCD_MEM_NECK_POS_Y:
-        actor->neck_pos_y = arg2;
+        actor->neck_pos_y = value;
         break;
     case SCD_MEM_TARGET_X:
-        actor->target_x = arg2;
+        actor->target_x = value;
         break;
     case SCD_MEM_TARGET_Z:
-        actor->target_z = arg2;
+        actor->target_z = value;
         break;
     case SCD_MEM_NECK_ANGLE:
-        actor->neck_angle = arg2;
+        actor->neck_angle = value;
         break;
     case SCD_MEM_FREE_0:
-        actor->free_0 = arg2;
+        actor->free_0 = value;
         break;
     case SCD_MEM_FREE_1:
-        actor->free_1 = arg2;
+        actor->free_1 = value;
         break;
     case SCD_MEM_FREE_2:
-        actor->free_2 = arg2;
+        actor->free_2 = value;
         break;
     case SCD_MEM_FREE_3:
-        actor->free_3 = arg2;
+        actor->free_3 = value;
         break;
     case SCD_MEM_SPEED_X_B:
-        actor->speed_x.byte_val = arg2;
+        actor->speed_x.byte_val = value;
         break;
     case SCD_MEM_SPEED_X_H:
-        actor->speed_x.half_val = arg2;
+        actor->speed_x.half_val = value;
         break;
     case SCD_MEM_SPEED_Y:
-        actor->speed_y = arg2;
+        actor->speed_y = value;
         break;
     case SCD_MEM_SPEED_Z:
-        actor->speed_z = arg2;
+        actor->speed_z = value;
         break;
     case SCD_MEM_MOVE_NO:
-        actor->move_no = arg2;
+        actor->move_no = value;
         break;
     case SCD_MEM_COL_OFS_X:
-        actor->col_ofs_x = arg2;
+        actor->col_ofs_x = value;
         break;
     case SCD_MEM_COL_OFS_Y:
-        actor->col_ofs_y = arg2;
+        actor->col_ofs_y = value;
         break;
     case SCD_MEM_COL_OFS_Z:
-        actor->col_ofs_z = arg2;
+        actor->col_ofs_z = value;
         break;
     case SCD_MEM_COL_SIZE_X:
-        actor->col_size_x = arg2;
+        actor->col_size_x = value;
         break;
     case SCD_MEM_COL_SIZE_Y:
-        actor->col_size_y = arg2;
+        actor->col_size_y = value;
         break;
     case SCD_MEM_COL_SIZE_Z:
-        actor->col_size_z = arg2;
+        actor->col_size_z = value;
         break;
     case SCD_MEM_WATER_LVL:
-        actor->water_level = arg2;
+        actor->water_level = value;
         break;
     case SCD_MEM_DEST_X:
-        actor->dest_x = arg2;
+        actor->dest_x = value;
         break;
     case SCD_MEM_DEST_Z:
-        actor->dest_z = arg2;
+        actor->dest_z = value;
         break;
     case SCD_MEM_EXTRA_0:
-        actor->extra_0 = arg2;
+        actor->extra_0 = value;
         break;
     case SCD_MEM_EXTRA_1:
-        actor->extra_1 = arg2;
+        actor->extra_1 = value;
         break;
     case SCD_MEM_DAMAGE_CNT:
-        actor->damage_cnt = arg2;
+        actor->damage_cnt = value;
         break;
     }
 }
 
-s32 scd_op_member_copy(ScdMemberCalcThread *arg0) {
+s32 scd_op_member_copy(ScdMemberCalcThread *thread) {
 
     s8 *p;
     s32 idx;
     s32 a1;
 
-    p = (s8 *)arg0->pc;
+    p = (s8 *)thread->pc;
     idx = p[1];
     a1 = p[2];
     p += 3;
-    arg0->pc = (u8 *)p;
-    g_scd_work_vars[idx] = scd_read_actor_member((u8 *)arg0->target_actor, a1);
+    thread->pc = (u8 *)p;
+    g_scd_work_vars[idx] = scd_read_actor_member((u8 *)thread->target_actor, a1);
     return 1;
 }
 
-s32 scd_op_member_cmp(ScdMemberCmpThread *arg0) {
-    ScdMemberCmpCmd *cmd = arg0->pc;
+s32 scd_op_member_cmp(ScdMemberCmpThread *thread) {
+    ScdMemberCmpCmd *cmd = thread->pc;
     u32 op = cmd->member_and_op;
     s32 val = cmd->imm;
     s32 lhs;
 
-    arg0->pc = cmd + 1;
-    lhs = scd_read_actor_member(arg0->target_actor, op >> 8);
+    thread->pc = cmd + 1;
+    lhs = scd_read_actor_member(thread->target_actor, op >> 8);
     switch (op & 0xFF) {
     case SCD_CMP_EQ:
         return lhs == val;
@@ -3198,10 +3198,10 @@ s32 scd_op_member_cmp(ScdMemberCmpThread *arg0) {
     }
 }
 
-s32 scd_read_actor_member(u8 *arg0, s32 arg1) {
-    ScdActorWork *actor = (ScdActorWork *)arg0;
+s32 scd_read_actor_member(u8 *actor_raw, s32 member_id) {
+    ScdActorWork *actor = (ScdActorWork *)actor_raw;
 
-    switch (arg1) {
+    switch (member_id) {
     case SCD_MEM_BE_FLAG_HI:
         return actor->be_flag_hi;
     case SCD_MEM_BE_FLAG_LO:
@@ -3293,28 +3293,28 @@ s32 scd_read_actor_member(u8 *arg0, s32 arg1) {
     }
 }
 
-s32 scd_op_member_calc(ScdMemberCalcThread *arg0) {
-    ScdMemberCalcCmd *cmd = (ScdMemberCalcCmd *)arg0->pc;
+s32 scd_op_member_calc(ScdMemberCalcThread *thread) {
+    ScdMemberCalcCmd *cmd = (ScdMemberCalcCmd *)thread->pc;
     u32 v1 = cmd->op_and_member;
     s32 v2 = cmd->imm;
 
-    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr((u8 *)arg0->target_actor, v1 & 0xFF), v2);
-    arg0->pc += 6;
+    scd_apply_alu_op(v1 >> 8, scd_get_actor_member_ptr((u8 *)thread->target_actor, v1 & 0xFF), v2);
+    thread->pc += 6;
     return 1;
 }
 
-s32 scd_op_member_calc2(ScdMemberCalc2Thread *arg0) {
+s32 scd_op_member_calc2(ScdMemberCalc2Thread *thread) {
 
-    s32 tmp = scd_get_actor_member_ptr((u8 *)arg0->target_actor, arg0->pc[2]);
-    scd_apply_alu_op(arg0->pc[1], tmp, g_scd_work_vars[arg0->pc[3]]);
-    arg0->pc += 4;
+    s32 tmp = scd_get_actor_member_ptr((u8 *)thread->target_actor, thread->pc[2]);
+    scd_apply_alu_op(thread->pc[1], tmp, g_scd_work_vars[thread->pc[3]]);
+    thread->pc += 4;
     return 1;
 }
 
-void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1) {
-    ScdActorWork *actor = (ScdActorWork *)arg0;
+void *scd_get_actor_member_ptr(u8 *actor_raw, s32 member_id) {
+    ScdActorWork *actor = (ScdActorWork *)actor_raw;
 
-    switch (arg1) {
+    switch (member_id) {
     case SCD_MEM_BE_FLAG_HI:
         return &actor->be_flag_hi;
     case SCD_MEM_BE_FLAG_LO:
@@ -3416,11 +3416,11 @@ void *scd_get_actor_member_ptr(u8 *arg0, s32 arg1) {
     }
 }
 
-s32 scd_op_dir_ck(ScdDirCkThread *arg0) {
+s32 scd_op_dir_ck(ScdDirCkThread *thread) {
     ScdDirCkCmd *cmd;
 
-    cmd = ++arg0->pc;
-    return actor_calc_turn_step_xz(arg0->target_actor, cmd[-1].target_x, cmd[-1].target_z, cmd[-1].cone_half) == 0;
+    cmd = ++thread->pc;
+    return actor_calc_turn_step_xz(thread->target_actor, cmd[-1].target_x, cmd[-1].target_z, cmd[-1].cone_half) == 0;
 }
 
 #define RAND_ROUND(out, scale, bias) \

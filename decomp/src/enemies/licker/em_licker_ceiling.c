@@ -184,187 +184,187 @@ extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern void em_util_reset_local_rot_mtx(void *);
 extern s32 skelanim_step_mtx_keyframe(void *, s32, s32, s32);
 
-void licker_state_ceiling_drop(Work *arg0, s32 arg1, s32 arg2) {
-    switch (arg0->state.b.b2) {
+void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
+    switch (actor->state.b.b2) {
     case LICKER_CEIL_INIT:
-        arg0->anim_seq = 0x03000000;
-        arg0->surface_mode = 0;
-        arg0->posture_mode = 0;
-        arg0->vel_y = 0;
-        arg0->combat_flags |= 2;
-        arg0->state.b.b2++;
+        actor->anim_seq = 0x03000000;
+        actor->surface_mode = 0;
+        actor->posture_mode = 0;
+        actor->vel_y = 0;
+        actor->combat_flags |= 2;
+        actor->state.b.b2++;
     case LICKER_CEIL_WAIT_ALERT:
-        skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        if (arg0->alert_level == 2 || (arg0->target_actor = licker_sense_target_floor(arg0)) != 0) {
-            arg0->posture_mode = 5;
-            arg0->anim_seq = 0x12000000;
-            arg0->frame_timer = -1;
-            arg0->state.b.b2++;
+        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000);
+        if (actor->alert_level == 2 || (actor->target_actor = licker_sense_target_floor(actor)) != 0) {
+            actor->posture_mode = 5;
+            actor->anim_seq = 0x12000000;
+            actor->frame_timer = -1;
+            actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_DETACH:
-        arg0->vel_y += 0x48;
-        arg0->pos_y += arg0->vel_y;
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
-            arg0->anim_seq = 0x13000000;
-            arg0->state.b.b2++;
+        actor->vel_y += 0x48;
+        actor->pos_y += actor->vel_y;
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000) != 0) {
+            actor->anim_seq = 0x13000000;
+            actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_ORIENT_FALL:
         {
             SVECTOR sv = k_licker_ceiling_drop_vec;
-            arg0->pos_y += 0xA8C;
-            camutil_rotate_vec_y_mtx(arg0->yaw, arg0->local_rot_mtx, &sv, &sv);
+            actor->pos_y += 0xA8C;
+            camutil_rotate_vec_y_mtx(actor->yaw, actor->local_rot_mtx, &sv, &sv);
             g_game_state.player_actor->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + 0x100) & 0xC00;
-            em_util_reset_local_rot_mtx(arg0);
-            arg0->state.b.b2++;
+            em_util_reset_local_rot_mtx(actor);
+            actor->state.b.b2++;
         }
     case LICKER_CEIL_FALLING:
-        arg0->anim_seq = 0x13000000;
-        arg0->vel_y += 0x48;
-        arg0->pos_y += arg0->vel_y;
-        skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000);
-        if (arg0->pos_y + arg0->vel_y + 0x48 >= 0) {
-            arg0->anim_seq = 0x13000000;
-            arg0->state.b.b2++;
+        actor->anim_seq = 0x13000000;
+        actor->vel_y += 0x48;
+        actor->pos_y += actor->vel_y;
+        skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000);
+        if (actor->pos_y + actor->vel_y + 0x48 >= 0) {
+            actor->anim_seq = 0x13000000;
+            actor->state.b.b2++;
         }
         break;
     case LICKER_CEIL_LANDING:
-        arg0->posture_mode = 4;
-        arg0->pos_y = 0;
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x1000) != 0) {
-            arg0->state.w = 0x01000000;
+        actor->posture_mode = 4;
+        actor->pos_y = 0;
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x1000) != 0) {
+            actor->state.w = 0x01000000;
         }
         break;
     }
-    arg0->frame_timer++;
+    actor->frame_timer++;
 }
 
-void licker_state_wall_descend(EnemyWork *arg0, s32 arg1, s32 arg2) {
+void licker_state_wall_descend(EnemyWork *actor, s32 anim_hdr, s32 anim_data) {
     s32 diff;
     s32 abs_diff;
 
-    switch (arg0->state.bytes.step) {
+    switch (actor->state.bytes.step) {
     case LICKER_WALL_DESC_INIT:
-        arg0->timer = 0;
-        arg0->height_delta = 0;
-        arg0->flags |= 0xC;
-        arg0->col_flags |= 0x80;
-        diff = arg0->wall_src_dir - arg0->wall_dst_dir;
+        actor->timer = 0;
+        actor->height_delta = 0;
+        actor->flags |= 0xC;
+        actor->col_flags |= 0x80;
+        diff = actor->wall_src_dir - actor->wall_dst_dir;
         abs_diff = diff < 0 ? -diff : diff;
         if (abs_diff >= 2) {
             diff /= -3;
         }
-        if (arg0->pos_y >= arg0->floor_y - 0x903) {
-            if (arg0->pos_y > arg0->floor_y - 0x631 || arg0->pos_y < arg0->floor_y - 0x66D) {
-                s32 tmp = (u16)arg0->pos_y + 0x64F;
-                arg0->height_delta = arg0->floor_y - tmp;
-                arg0->step_vel_y = arg0->height_delta / 22;
+        if (actor->pos_y >= actor->floor_y - 0x903) {
+            if (actor->pos_y > actor->floor_y - 0x631 || actor->pos_y < actor->floor_y - 0x66D) {
+                s32 tmp = (u16)actor->pos_y + 0x64F;
+                actor->height_delta = actor->floor_y - tmp;
+                actor->step_vel_y = actor->height_delta / 22;
             } else {
-                arg0->step_vel_y = 0;
-                arg0->pos_y = arg0->floor_y - 0x64F;
+                actor->step_vel_y = 0;
+                actor->pos_y = actor->floor_y - 0x64F;
             }
-            arg0->anim_seq.word = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
-            arg0->state.bytes.step += 1;
+            actor->anim_seq.word = (diff < 0 ? 0x1A000000 : 0x0C000000) | 0xF00;
+            actor->state.bytes.step += 1;
         } else {
-            arg0->anim_seq.word = 0x1B000F00;
+            actor->anim_seq.word = 0x1B000F00;
             if (diff < 0) {
-                arg0->height_delta = 1;
+                actor->height_delta = 1;
             }
-            arg0->state.bytes.step = 3;
-            licker_set_floor_hitboxes(arg0);
+            actor->state.bytes.step = 3;
+            licker_set_floor_hitboxes(actor);
             goto case_3;
         }
     case LICKER_WALL_DESC_DROP:
-        if ((u16)(arg0->height_delta + 0x14) >= 0x29U) {
-            arg0->height_delta -= arg0->step_vel_y;
-            arg0->pos_y += arg0->step_vel_y;
+        if ((u16)(actor->height_delta + 0x14) >= 0x29U) {
+            actor->height_delta -= actor->step_vel_y;
+            actor->pos_y += actor->step_vel_y;
         }
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, 0x100) != 0) {
-            SVec sp10 = k_licker_wall_descend_vec;
-            camutil_rotate_vec_y(arg0->wall_src_dir << 10, &sp10, &sp10);
-            arg0->pos_x += sp10.x;
-            arg0->pos_z += sp10.z;
-            arg0->pos_y = 0;
-            em_util_reset_local_rot_mtx(arg0);
-            arg0->surface_mode = 0;
-            arg0->yaw = arg0->wall_dst_dir << 10;
-            arg0->state.bytes.step += 1;
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, 0x100) != 0) {
+            SVec drop_ofs = k_licker_wall_descend_vec;
+            camutil_rotate_vec_y(actor->wall_src_dir << 10, &drop_ofs, &drop_ofs);
+            actor->pos_x += drop_ofs.x;
+            actor->pos_z += drop_ofs.z;
+            actor->pos_y = 0;
+            em_util_reset_local_rot_mtx(actor);
+            actor->surface_mode = 0;
+            actor->yaw = actor->wall_dst_dir << 10;
+            actor->state.bytes.step += 1;
         }
         break;
     case LICKER_WALL_DESC_SETTLE:
-        arg0->anim_seq.bytes.anim_frame = 0;
-        em_util_step_anim_sec_move_xz(arg0, 3, 3, 0);
-        arg0->posture_mode = 4;
-        arg0->combat_flags |= 2;
-        arg0->timer++;
-        arg0->flags &= ~0xC;
-        arg0->col_flags &= 0x7F;
-        if (arg0->timer >= 4) {
-            arg0->state.word = 0x010E0000;
+        actor->anim_seq.bytes.anim_frame = 0;
+        em_util_step_anim_sec_move_xz(actor, 3, 3, 0);
+        actor->posture_mode = 4;
+        actor->combat_flags |= 2;
+        actor->timer++;
+        actor->flags &= ~0xC;
+        actor->col_flags &= 0x7F;
+        if (actor->timer >= 4) {
+            actor->state.word = 0x010E0000;
         }
         break;
     case LICKER_WALL_DESC_CLIMB_STEP:
     case_3:
-        actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        if (skelanim_step_mtx_keyframe(arg0, arg1, arg2, (arg0->height_delta << 16) | 0x100) != 0) {
-            arg0->state.bytes.step = 0;
+        actor_extract_anim_root_delta(actor, anim_hdr, anim_data, 0);
+        if (skelanim_step_mtx_keyframe(actor, anim_hdr, anim_data, (actor->height_delta << 16) | 0x100) != 0) {
+            actor->state.bytes.step = 0;
         }
-        if (arg0->height_delta != 0) {
-            actor_apply_surface_vel(arg0, 0x800, 0);
+        if (actor->height_delta != 0) {
+            actor_apply_surface_vel(actor, 0x800, 0);
         } else {
-            actor_apply_surface_vel(arg0, 0, 0);
+            actor_apply_surface_vel(actor, 0, 0);
         }
         break;
     }
 }
 
-void licker_state_combat_select(LickerCombatActor *arg0, s32 arg1, s32 arg2) {
+void licker_state_combat_select(LickerCombatActor *actor, s32 anim_hdr, s32 anim_data) {
     s32 a_zone;
     u32 d_zone;
 
-    if (arg0->target->hp < 0 || arg0->state.bytes.main_state == 7) {
-        arg0->state.word = 0x010E0000;
-    } else if ((arg0->actor_flags & 0x10) && arg0->hp < 0x32 && !(actor_rand_u8() & 3)) {
-        arg0->state.word = 0x01010000;
+    if (actor->target->hp < 0 || actor->state.bytes.main_state == 7) {
+        actor->state.word = 0x010E0000;
+    } else if ((actor->actor_flags & 0x10) && actor->hp < 0x32 && !(actor_rand_u8() & 3)) {
+        actor->state.word = 0x01010000;
     } else {
-        LickerCombatActor *tgt = arg0->target;
-        s16 ang = (actor_atan2_xz(arg0->pos_x.half.lo, arg0->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - arg0->yaw) & 0xFFF;
+        LickerCombatActor *tgt = actor->target;
+        s16 ang = (actor_atan2_xz(actor->pos_x.half.lo, actor->pos_z.half.lo, tgt->pos_x.half.lo, tgt->pos_z.half.lo) - actor->yaw) & 0xFFF;
 
         if (ang >= 0x801) {
             ang = 0x1000 - ang;
         }
         a_zone = em_util_classify_range_4(ang, 0x100, 0x200, 0x600);
-        d_zone = em_util_classify_range_4(arg0->target_dist, 0x9C4, 0x1194, 0x1964);
+        d_zone = em_util_classify_range_4(actor->target_dist, 0x9C4, 0x1194, 0x1964);
         switch (d_zone) {
         case LICKER_DIST_POINT_BLANK:
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
-                if (arg0->attack_cooldown != 0) {
-                    arg0->state.word = 0x01060000;
+                if (actor->attack_cooldown != 0) {
+                    actor->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    arg0->state.word = 0x01060000;
+                    actor->state.word = 0x01060000;
                 } else {
-                    arg0->state.word = 0x01090000;
+                    actor->state.word = 0x01090000;
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
-                if (arg0->attack_cooldown != 0) {
-                    arg0->state.word = 0x01060000;
+                if (actor->attack_cooldown != 0) {
+                    actor->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    arg0->state.word = 0x01060000;
+                    actor->state.word = 0x01060000;
                 } else {
-                    arg0->state.word = 0x01090000;
+                    actor->state.word = 0x01090000;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
-                if (arg0->attack_cooldown != 0) {
-                    arg0->state.word = 0x01060000;
+                if (actor->attack_cooldown != 0) {
+                    actor->state.word = 0x01060000;
                 } else if (actor_rand_u8() & 3) {
-                    arg0->state.word = 0x01020000;
+                    actor->state.word = 0x01020000;
                 } else {
-                    arg0->state.word = 0x01090000;
+                    actor->state.word = 0x01090000;
                 }
                 break;
             }
@@ -372,111 +372,111 @@ void licker_state_combat_select(LickerCombatActor *arg0, s32 arg1, s32 arg2) {
         case LICKER_DIST_CLOSE:
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
-                if (arg0->attack_cooldown != 0) {
-                    arg0->state.word = 0x01130000;
+                if (actor->attack_cooldown != 0) {
+                    actor->state.word = 0x01130000;
                 } else {
-                    if (arg0->target->hp >= 0x64) {
+                    if (actor->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 3U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else if (actor_rand_u8() & 2) {
-                            arg0->state.word = 0x01130000;
+                            actor->state.word = 0x01130000;
                         } else {
-                            arg0->state.word = 0x01080000;
+                            actor->state.word = 0x01080000;
                         }
                     }
-                    if (arg0->target->hp < 0x64) {
+                    if (actor->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else {
-                            arg0->state.word = 0x01080000;
+                            actor->state.word = 0x01080000;
                         }
                     }
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
-                if (arg0->attack_cooldown == 0) {
-                    arg0->state.word = 0x01080000;
+                if (actor->attack_cooldown == 0) {
+                    actor->state.word = 0x01080000;
                 } else if (actor_rand_u8() & 1) {
-                    arg0->state.word = 0x01060000;
+                    actor->state.word = 0x01060000;
                 } else {
-                    arg0->state.word = 0x01130000;
+                    actor->state.word = 0x01130000;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
-                arg0->state.word = 0x01020000;
+                actor->state.word = 0x01020000;
                 break;
             }
             break;
         case LICKER_DIST_MID:
             switch ((s16)a_zone) {
             case LICKER_ANG_FRONT:
-                if (arg0->combat_flags & 1) {
-                    arg0->state.word = 0x01130000;
+                if (actor->combat_flags & 1) {
+                    actor->state.word = 0x01130000;
                 } else {
-                    if (arg0->target->hp >= 0x64) {
+                    if (actor->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else {
-                            arg0->state.word = 0x01130000;
+                            actor->state.word = 0x01130000;
                         }
                     }
-                    if (arg0->target->hp < 0x64) {
+                    if (actor->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else {
-                            arg0->state.word = 0x01130000;
+                            actor->state.word = 0x01130000;
                         }
                     }
                 }
                 break;
             case LICKER_ANG_FRONT_SIDE:
                 if (actor_rand_u8() & 3) {
-                    arg0->state.word = 0x01130000;
+                    actor->state.word = 0x01130000;
                 } else {
-                    arg0->state.word = 0x01020000;
+                    actor->state.word = 0x01020000;
                 }
                 break;
             case LICKER_ANG_SIDE:
             case LICKER_ANG_REAR:
-                arg0->state.word = 0x01140000;
+                actor->state.word = 0x01140000;
                 break;
             }
             break;
         case LICKER_DIST_FAR:
-            if (arg0->target_dist < 0x2710U || arg0->alert_level != 2) {
-                arg0->alert_level = 2;
+            if (actor->target_dist < 0x2710U || actor->alert_level != 2) {
+                actor->alert_level = 2;
                 switch ((s16)a_zone) {
                 case LICKER_ANG_FRONT:
                 case LICKER_ANG_FRONT_SIDE:
                 case LICKER_ANG_SIDE:
-                    if (arg0->target->hp >= 0x64) {
+                    if (actor->target->hp >= 0x64) {
                         if ((actor_rand_u8() & 7) < 5U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else {
-                            arg0->state.word = 0x01140000;
+                            actor->state.word = 0x01140000;
                         }
                     }
-                    if (arg0->target->hp < 0x64) {
+                    if (actor->target->hp < 0x64) {
                         if ((actor_rand_u8() & 7) < 2U) {
-                            arg0->state.word = 0x010A0000;
+                            actor->state.word = 0x010A0000;
                         } else {
-                            arg0->state.word = 0x01140000;
+                            actor->state.word = 0x01140000;
                         }
                     }
                     break;
                 case LICKER_ANG_REAR:
-                    arg0->state.word = 0x010C0000;
+                    actor->state.word = 0x010C0000;
                     break;
                 }
             } else {
-                arg0->state.word = 0x010C0000;
+                actor->state.word = 0x010C0000;
             }
             break;
         }
     }
-    if (arg0->state.bytes.sub_state != 0xF) {
-        k_licker_ai_state_tbl[arg0->state.bytes.sub_state](arg0, arg1, arg2);
+    if (actor->state.bytes.sub_state != 0xF) {
+        k_licker_ai_state_tbl[actor->state.bytes.sub_state](actor, anim_hdr, anim_data);
     }
-    arg0->combat_flags &= 0xFFFE;
+    actor->combat_flags &= 0xFFFE;
 }

@@ -245,15 +245,15 @@ extern void gte_apply_matrix_sv_asm(void *, void *, PartEspVec *);
 extern void esp_spawn_basic(s32, s32, void *, void *);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 actor_rand_u8(void);
-void alligator_spawn_blood_spray(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void alligator_spawn_shotgun_blood(AlligatorShotgunBloodWork *arg0);
-void alligator_spawn_elemental_fx(AlligatorElemFxWork *arg0, s32 arg1, s32 arg2);
-void alligator_update_heavy_bleed(AlligatorHeavyBleedWork *arg0, s32 arg1);
-void alligator_update_spark_fx(AlligatorSparkFxWork *arg0);
-void alligator_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void alligator_spawn_esp_part(AlligatorEspWork *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6);
+void alligator_spawn_blood_spray(s32 actor_ptr, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 use_full_table);
+void alligator_spawn_shotgun_blood(AlligatorShotgunBloodWork *actor);
+void alligator_spawn_elemental_fx(AlligatorElemFxWork *actor, s32 esp_bank, s32 esp_id);
+void alligator_update_heavy_bleed(AlligatorHeavyBleedWork *actor, s32 bleed_count);
+void alligator_update_spark_fx(AlligatorSparkFxWork *actor);
+void alligator_tint_body_parts(void *actor, u32 part_count, s32 red, s32 green, s32 blue);
+void alligator_spawn_esp_part(AlligatorEspWork *actor, s32 esp_bank, s32 esp_id, s32 esp_param, s32 rot_y, s32 part_idx, void *offset_vec);
 
-void alligator_spawn_canister_explosion(void *arg0, s32 arg1) {
+void alligator_spawn_canister_explosion(void *actor, s32 unused_param) {
     OmodelCanisterSlot *w = &g_omodel_slot1;
     Vec6 vecs = k_alligator_canister_exp_vecs;
 
@@ -265,9 +265,9 @@ void alligator_spawn_canister_explosion(void *arg0, s32 arg1) {
     esp_spawn_basic(0x030F3000, 0, w->world_mtx, &vecs.v[5]);
 }
 
-void alligator_spawn_chomp_blood(s32 arg0) {
+void alligator_spawn_chomp_blood(s32 chomp_idx) {
     AlligatorChompTable tbl = k_alligator_chomp_blood_tbl;
-    s32 off = arg0 * 0x24;
+    s32 off = chomp_idx * 0x24;
     s8 *p_tbl = (s8 *)&tbl;
     AlligatorChompEntry *e0 = (AlligatorChompEntry *)(p_tbl + off);
     AlligatorChompEntry *e1;
@@ -291,12 +291,12 @@ void alligator_spawn_chomp_blood(s32 arg0) {
     esp_spawn_basic(0x1000, (s16)(e0->rot + 0x400), p2, e2);
 }
 
-void alligator_update_detached_jaw(AlligatorJawWork *arg0) {
+void alligator_update_detached_jaw(AlligatorJawWork *actor) {
     JawVec3s vec;
     AlligatorJawPart *p;
 
-    p = (AlligatorJawPart *)(arg0->parts_ptr + 0xA48);
-    switch (arg0->jaw_detach_state) {
+    p = (AlligatorJawPart *)(actor->parts_ptr + 0xA48);
+    switch (actor->jaw_detach_state) {
     case ALLIGATOR_JAW_DETACH_IDLE:
         break;
     case ALLIGATOR_JAW_DETACH_LAUNCH:
@@ -313,7 +313,7 @@ void alligator_update_detached_jaw(AlligatorJawWork *arg0) {
         g_alligator_jaw_gravity = 0x46;
         g_alligator_jaw_spin_vel = -0xD2;
         g_alligator_jaw_spin_accel = 0xA;
-        arg0->jaw_detach_state++;
+        actor->jaw_detach_state++;
     case ALLIGATOR_JAW_DETACH_FALL:
         {
             s16 ang = actor_atan2_xz(p->local_pos.h.x_lo, p->local_pos.h.z_lo, ((GameStateJawTargetView *)g_game_state)->cam_target_x, ((GameStateJawTargetView *)g_game_state)->cam_target_z);
@@ -327,7 +327,7 @@ void alligator_update_detached_jaw(AlligatorJawWork *arg0) {
             g_alligator_jaw_vel_y += g_alligator_jaw_gravity;
             if (p->local_pos.v.y >= 0) {
                 p->local_pos.v.y = 0;
-                arg0->jaw_detach_state = 0;
+                actor->jaw_detach_state = 0;
             }
             g_alligator_jaw_spin_vel += g_alligator_jaw_spin_accel;
             if (g_alligator_jaw_spin_vel >= 0) {
@@ -355,12 +355,12 @@ void alligator_scale_table_down(void) {
     }
 }
 
-void alligator_damage_player(s32 arg0) {
+void alligator_damage_player(s32 damage) {
     s32 res;
 
     pad_rumble_add_small(3, 0);
     pad_rumble_add_ramp(0xE, 0xD2, 0x28, 2);
-    res = pl_apply_damage(arg0, 0);
+    res = pl_apply_damage(damage, 0);
     if (res & 1) {
         ((GameStateDamageView *)g_game_state)->damage_flash_timer = 4;
     }
@@ -369,88 +369,88 @@ void alligator_damage_player(s32 arg0) {
     }
 }
 
-u32 alligator_roll_bit_timer(s32 arg0, u32 *arg1, u32 *arg2) {
-    u32 temp_s0;
-    u32 temp_v0;
-    u32 temp_v1;
-    u32 temp_v1_2;
+u32 alligator_roll_bit_timer(s32 period, u32 *timer_ptr, u32 *bit_mask_ptr) {
+    u32 period_u8;
+    u32 next_timer;
+    u32 mask_val;
+    u32 cur_timer;
 
-    temp_v1_2 = *arg1;
-    if ((temp_v1_2 >= 0x21U) || (temp_v0 = temp_v1_2 - 1, *arg1 = temp_v0, (temp_v0 == 0))) {
-        temp_s0 = arg0 & 0xFF;
-        *arg1 = temp_s0;
-        *arg2 = 0x80000000U >> ((u32) (actor_rand_u8() & 0xFF) % temp_s0);
+    cur_timer = *timer_ptr;
+    if ((cur_timer >= 0x21U) || (next_timer = cur_timer - 1, *timer_ptr = next_timer, (next_timer == 0))) {
+        period_u8 = period & 0xFF;
+        *timer_ptr = period_u8;
+        *bit_mask_ptr = 0x80000000U >> ((u32) (actor_rand_u8() & 0xFF) % period_u8);
     }
-    temp_v1 = *arg2;
-    *arg2 = temp_v1 * 2;
-    return temp_v1 >> 0x1F;
+    mask_val = *bit_mask_ptr;
+    *bit_mask_ptr = mask_val * 2;
+    return mask_val >> 0x1F;
 }
 
-void alligator_spawn_weapon_hit_fx(AlligatorHitFxWork *arg0) {
-    arg0->fx_step = 0;
-    switch (arg0->hit_weapon_id) {
+void alligator_spawn_weapon_hit_fx(AlligatorHitFxWork *actor) {
+    actor->fx_step = 0;
+    switch (actor->hit_weapon_id) {
     case WPN_KNIFE:
         break;
     case WPN_HANDGUN_LEON:
     case WPN_HANDGUN_CLAIRE:
-        alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
+        alligator_spawn_blood_spray(actor, 1, 0, 6, 0x2800, 0);
         break;
     case WPN_HANDGUN_CUSTOM:
-        alligator_spawn_shotgun_blood(arg0);
+        alligator_spawn_shotgun_blood(actor);
         break;
     case WPN_MAGNUM:
     case WPN_MAGNUM_CUSTOM:
-        alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
+        alligator_spawn_blood_spray(actor, 1, 0, 6, 0x2800, 0);
         break;
     case WPN_SHOTGUN:
-        alligator_update_heavy_bleed(arg0, 4);
+        alligator_update_heavy_bleed(actor, 4);
         break;
     case WPN_SHOTGUN_CUSTOM:
-        alligator_update_heavy_bleed(arg0, 6);
+        alligator_update_heavy_bleed(actor, 6);
         break;
     case WPN_GRENADE_ACID:
-        alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
-        alligator_spawn_elemental_fx(arg0, 4, 9);
+        alligator_tint_body_parts(actor, 0x17, 0x60, 0x60, 0x60);
+        alligator_spawn_elemental_fx(actor, 4, 9);
         break;
     case WPN_BOWGUN:
         break;
     case WPN_COLT_SAA:
-        alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
+        alligator_spawn_blood_spray(actor, 1, 0, 6, 0x2800, 0);
         break;
     case WPN_SPARK_SHOT:
-        alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
-        alligator_update_spark_fx(arg0);
+        alligator_tint_body_parts(actor, 0x17, 0x60, 0x60, 0x60);
+        alligator_update_spark_fx(actor);
         break;
     case WPN_SMG:
-        alligator_spawn_blood_spray(arg0, 1, 0, 6, 0x2800, 0);
+        alligator_spawn_blood_spray(actor, 1, 0, 6, 0x2800, 0);
         break;
     case WPN_GATLING_GUN:
-        alligator_spawn_blood_spray(arg0, 4, 0, 6, 0x2800, 0);
+        alligator_spawn_blood_spray(actor, 4, 0, 6, 0x2800, 0);
         break;
     case WPN_GRENADE_EXPL:
     case WPN_GRENADE_FLAME:
     case WPN_FLAMETHROWER:
     case WPN_ROCKET_LAUNCHER:
     case WPN_BERETTA:
-        alligator_spawn_elemental_fx(arg0, 5, 4);
-        alligator_tint_body_parts(arg0, 0x17, 0x60, 0x60, 0x60);
+        alligator_spawn_elemental_fx(actor, 5, 4);
+        alligator_tint_body_parts(actor, 0x17, 0x60, 0x60, 0x60);
         break;
     }
 }
 
-void alligator_spawn_blood_spray(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void alligator_spawn_blood_spray(s32 actor_ptr, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 use_full_table) {
     s32 i;
     AlligatorBloodSprayEntry *tbl;
     u32 off;
-    for (i = arg1 - 1; i != -1; i--) {
+    for (i = count - 1; i != -1; i--) {
         u32 idx;
-        if (arg5 != 0) idx = (u8)((u32)(actor_rand_u8() & 0xFF) % 24U);
+        if (use_full_table != 0) idx = (u8)((u32)(actor_rand_u8() & 0xFF) % 24U);
         else idx = actor_rand_u8() & 7;
         do {
             off = idx * 2; off += idx; off <<= 2;
             tbl = (AlligatorBloodSprayEntry *)((u8 *)k_alligator_blood_spray_tbl + off);
         } while (0);
-        alligator_spawn_esp_part(arg0, arg2, arg3, arg4, tbl->rot_y + ((s8)actor_rand_u8() << 4), tbl->part_idx, tbl);
+        alligator_spawn_esp_part(actor_ptr, esp_bank, esp_id, esp_param, tbl->rot_y + ((s8)actor_rand_u8() << 4), tbl->part_idx, tbl);
     }
     if (((u32)i << 1) & 1U) {
         s32 t;
@@ -461,36 +461,36 @@ void alligator_spawn_blood_spray(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
     }
 }
 
-void alligator_spawn_shotgun_blood(AlligatorShotgunBloodWork *arg0) {
+void alligator_spawn_shotgun_blood(AlligatorShotgunBloodWork *actor) {
     ShotgunBloodVec sv;
     AlligatorShotgunBloodEntry *p;
 
-    if (arg0->shotgun_blood_timer == 0) {
+    if (actor->shotgun_blood_timer == 0) {
         g_alligator_shotgun_blood_idx = actor_rand_u8() & 7;
     }
-    arg0->shotgun_blood_timer = 4U;
+    actor->shotgun_blood_timer = 4U;
     p = &k_alligator_blood_spray_tbl[g_alligator_shotgun_blood_idx];
     sv.vx = p->x + ((actor_rand_u8() & 0xFF) * 2 - 0x7F);
     sv.vy = p->y + ((actor_rand_u8() & 0xFF) * 2 - 0x7F);
     sv.vz = p->z + ((actor_rand_u8() & 0xFF) * 2 - 0x7F);
-    alligator_spawn_esp_part((AlligatorEspWork *)arg0, 0, 6, 0x2800, p->rot_y, p->part_idx, &sv);
+    alligator_spawn_esp_part((AlligatorEspWork *)actor, 0, 6, 0x2800, p->rot_y, p->part_idx, &sv);
 }
 
-void alligator_update_player_bite_blood(AlligatorBiteBloodWork *arg0) {
+void alligator_update_player_bite_blood(AlligatorBiteBloodWork *actor) {
     AlligatorBiteBloodWork *pl;
     BiteBloodVec vec;
     s32 ang;
 
     pl = &g_player_actor;
-    switch (arg0->fx_step) {
+    switch (actor->fx_step) {
     case ALLIGATOR_BITE_BLOOD_INIT:
-        arg0->fx_update_cb = alligator_update_player_bite_blood;
-        arg0->fx_step++;
+        actor->fx_update_cb = alligator_update_player_bite_blood;
+        actor->fx_step++;
         break;
     case ALLIGATOR_BITE_BLOOD_BURST_1:
     case ALLIGATOR_BITE_BLOOD_BURST_2:
     case ALLIGATOR_BITE_BLOOD_BURST_3:
-        ang = actor_atan2_xz(pl->pos_x_lo, pl->pos_z_lo, arg0->pos_x_lo, arg0->pos_z_lo);
+        ang = actor_atan2_xz(pl->pos_x_lo, pl->pos_z_lo, actor->pos_x_lo, actor->pos_z_lo);
         vec.x = ((GameStateBitePosView *)g_game_state)->cam_target_x + (s8)actor_rand_u8();
         {
             s32 r = (s8)actor_rand_u8() - 0x320;
@@ -498,28 +498,28 @@ void alligator_update_player_bite_blood(AlligatorBiteBloodWork *arg0) {
         }
         vec.z = ((GameStateBitePosView *)g_game_state)->cam_target_z + (s8)actor_rand_u8();
         esp_spawn_basic(0x12000, (s16)(ang + ((s8)actor_rand_u8() << 4)), &k_gte_identity_mtx, &vec);
-        if (arg0->fx_step == 3) {
-            arg0->fx_update_cb = NULL;
+        if (actor->fx_step == 3) {
+            actor->fx_update_cb = NULL;
         }
-        arg0->fx_step++;
+        actor->fx_step++;
         break;
     }
 }
 
-void alligator_update_head_blast_gore(AlligatorGoreWork *arg0) {
-    HeadBlastVec sp10;
-    AlligatorGorePart *parts = arg0->parts_ptr;
+void alligator_update_head_blast_gore(AlligatorGoreWork *actor) {
+    HeadBlastVec offset_vec;
+    AlligatorGorePart *parts = actor->parts_ptr;
 
-    switch (arg0->fx_step) {
+    switch (actor->fx_step) {
     case ALLIGATOR_HEAD_BLAST_INIT:
-        arg0->fx_update_cb = alligator_update_head_blast_gore;
-        arg0->fx_step++;
+        actor->fx_update_cb = alligator_update_head_blast_gore;
+        actor->fx_step++;
         return;
     case ALLIGATOR_HEAD_BLAST_FLASH:
-        sp10.vx = ((s8)actor_rand_u8()) * 2 + 0x12C;
-        sp10.vy = ((s8)actor_rand_u8()) * 2;
-        sp10.vz = ((s8)actor_rand_u8()) * 4 + 0xC8;
-        esp_spawn_basic(0x26032000, 0, &parts[6].world_mtx, &sp10);
+        offset_vec.vx = ((s8)actor_rand_u8()) * 2 + 0x12C;
+        offset_vec.vy = ((s8)actor_rand_u8()) * 2;
+        offset_vec.vz = ((s8)actor_rand_u8()) * 4 + 0xC8;
+        esp_spawn_basic(0x26032000, 0, &parts[6].world_mtx, &offset_vec);
     case ALLIGATOR_HEAD_BLAST_SPRAY_1:
     case ALLIGATOR_HEAD_BLAST_SPRAY_2:
     case ALLIGATOR_HEAD_BLAST_SPRAY_3:
@@ -527,41 +527,41 @@ void alligator_update_head_blast_gore(AlligatorGoreWork *arg0) {
     case ALLIGATOR_HEAD_BLAST_SPRAY_5:
     case ALLIGATOR_HEAD_BLAST_SPRAY_6:
     case ALLIGATOR_HEAD_BLAST_SPRAY_7:
-        sp10.vx = ((s8)actor_rand_u8()) * 4 + 0x12C;
-        sp10.vy = ((s8)actor_rand_u8()) * 2;
-        sp10.vz = ((s8)actor_rand_u8()) * 2 + 0xC8;
-        esp_spawn_basic(0x64000, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &sp10);
-        sp10.vx = ((s8)actor_rand_u8()) * 4 + 0x12C;
-        sp10.vy = ((s8)actor_rand_u8()) * 2;
-        sp10.vz = ((s8)actor_rand_u8()) * 2 + 0xC8;
-        esp_spawn_basic(0x34000, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &sp10);
-        sp10.vx = ((s8)actor_rand_u8()) * 2 + 0x12C;
-        sp10.vy = ((s8)actor_rand_u8()) * 2;
-        sp10.vz = ((s8)actor_rand_u8()) * 4 + 0xC8;
-        esp_spawn_basic(0x08024000, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &sp10);
-        esp_spawn_basic(0x08024000, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &sp10);
+        offset_vec.vx = ((s8)actor_rand_u8()) * 4 + 0x12C;
+        offset_vec.vy = ((s8)actor_rand_u8()) * 2;
+        offset_vec.vz = ((s8)actor_rand_u8()) * 2 + 0xC8;
+        esp_spawn_basic(0x64000, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &offset_vec);
+        offset_vec.vx = ((s8)actor_rand_u8()) * 4 + 0x12C;
+        offset_vec.vy = ((s8)actor_rand_u8()) * 2;
+        offset_vec.vz = ((s8)actor_rand_u8()) * 2 + 0xC8;
+        esp_spawn_basic(0x34000, ((s8)actor_rand_u8()) * 16, &parts[7].world_mtx, &offset_vec);
+        offset_vec.vx = ((s8)actor_rand_u8()) * 2 + 0x12C;
+        offset_vec.vy = ((s8)actor_rand_u8()) * 2;
+        offset_vec.vz = ((s8)actor_rand_u8()) * 4 + 0xC8;
+        esp_spawn_basic(0x08024000, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &offset_vec);
+        esp_spawn_basic(0x08024000, ((s8)actor_rand_u8()) * 16, &parts[6].world_mtx, &offset_vec);
         break;
     }
-    if (arg0->fx_step == 0x40) {
-        arg0->fx_update_cb = NULL;
+    if (actor->fx_step == 0x40) {
+        actor->fx_update_cb = NULL;
     }
-    arg0->fx_step++;
+    actor->fx_step++;
 }
 
-void alligator_spawn_elemental_fx(AlligatorElemFxWork *arg0, s32 arg1, s32 arg2) {
+void alligator_spawn_elemental_fx(AlligatorElemFxWork *actor, s32 esp_bank, s32 esp_id) {
     AlligatorElemVec vec;
     u8 *p;
     s32 base;
     s32 id;
 
-    p = arg0->parts_ptr;
+    p = actor->parts_ptr;
     vec.x = (s8)actor_rand_u8() << 1;
     vec.y = -0x190;
     vec.z = 0;
     p += 0xA80;
     {
         s32 r = (s8)actor_rand_u8() << 4;
-        base = (arg1 << 24) | (arg2 << 16);
+        base = (esp_bank << 24) | (esp_id << 16);
         id = base | 0x2000;
         esp_spawn_basic(id, r, p, &vec);
     }
@@ -582,48 +582,48 @@ void alligator_spawn_elemental_fx(AlligatorElemFxWork *arg0, s32 arg1, s32 arg2)
     esp_spawn_basic(base | 0x2800, (s8)actor_rand_u8() << 4, p, &vec);
 }
 
-void alligator_update_heavy_bleed(AlligatorHeavyBleedWork *arg0, s32 arg1) {
-    if (arg0->fx_step == 0) {
-        arg0->fx_update_cb = (void (*)(void *, s32))alligator_update_heavy_bleed;
-        arg0->fx_step++;
-        g_alligator_bleed_part_idx = arg1;
+void alligator_update_heavy_bleed(AlligatorHeavyBleedWork *actor, s32 bleed_count) {
+    if (actor->fx_step == 0) {
+        actor->fx_update_cb = (void (*)(void *, s32))alligator_update_heavy_bleed;
+        actor->fx_step++;
+        g_alligator_bleed_part_idx = bleed_count;
         return;
     }
-    alligator_spawn_blood_spray((s32)arg0, 1, 0, 6, 0x3000, 1);
-    alligator_spawn_blood_spray((s32)arg0, 1, 0, 6, 0x3000, 1);
-    if (arg0->fx_step == g_alligator_bleed_part_idx) {
-        arg0->fx_update_cb = NULL;
+    alligator_spawn_blood_spray((s32)actor, 1, 0, 6, 0x3000, 1);
+    alligator_spawn_blood_spray((s32)actor, 1, 0, 6, 0x3000, 1);
+    if (actor->fx_step == g_alligator_bleed_part_idx) {
+        actor->fx_update_cb = NULL;
     }
-    arg0->fx_step++;
+    actor->fx_step++;
 }
 
-void alligator_detach_head_part(AlligatorHeadActorView *arg0, AlligatorHeadPart *arg1) {
-    s32 flags = arg1->flags;
+void alligator_detach_head_part(AlligatorHeadActorView *actor, AlligatorHeadPart *part) {
+    s32 flags = part->flags;
     u16 rot;
 
     if (((GameStateGoreFlagView *)g_game_state)->gore_flags & 8) {
         flags |= 0x4A;
     }
-    arg1->flags = flags;
-    rot = arg0->rot_y;
-    arg1->detach_flags = 0x8000;
-    arg1->vel_x = 0;
-    arg1->vel_y = -10;
-    arg1->vel_z = 0;
-    arg1->bounce_count = 0;
-    arg1->tint_color = 0x202038;
-    arg1->detach_rot_y = rot + 0x800;
+    part->flags = flags;
+    rot = actor->rot_y;
+    part->detach_flags = 0x8000;
+    part->vel_x = 0;
+    part->vel_y = -10;
+    part->vel_z = 0;
+    part->bounce_count = 0;
+    part->tint_color = 0x202038;
+    part->detach_rot_y = rot + 0x800;
 }
 
-void alligator_update_spark_fx(AlligatorSparkFxWork *arg0) {
+void alligator_update_spark_fx(AlligatorSparkFxWork *actor) {
     void *mtx;
     AlligatorGorePart *parts;
 
-    parts = arg0->parts_ptr;
-    if (arg0->fx_step == 0) {
+    parts = actor->parts_ptr;
+    if (actor->fx_step == 0) {
         g_alligator_spark_fx_cursor = k_alligator_spark_fx_tbl;
-        arg0->fx_update_cb = (void (*)(void *))alligator_update_spark_fx;
-        arg0->fx_step++;
+        actor->fx_update_cb = (void (*)(void *))alligator_update_spark_fx;
+        actor->fx_step++;
         return;
     }
     do {
@@ -632,10 +632,10 @@ void alligator_update_spark_fx(AlligatorSparkFxWork *arg0) {
             esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x1800) | 0x06000000, 0, mtx, g_alligator_spark_fx_cursor);
         }
     } while ((g_alligator_spark_fx_cursor++)->flags & 1);
-    if (arg0->fx_step == 0x18) {
-        arg0->fx_update_cb = NULL;
+    if (actor->fx_step == 0x18) {
+        actor->fx_update_cb = NULL;
     }
-    arg0->fx_step++;
+    actor->fx_step++;
 }
 
 typedef struct {
@@ -649,24 +649,24 @@ typedef struct {
     AlligatorTintPart *parts;
 } AlligatorTintActor;
 
-void alligator_tint_body_parts(void *arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    AlligatorTintPart *base = ((AlligatorTintActor *)arg0)->parts;
+void alligator_tint_body_parts(void *actor, u32 part_count, s32 red, s32 green, s32 blue) {
+    AlligatorTintPart *base = ((AlligatorTintActor *)actor)->parts;
     u32 i;
 
-    for (i = 0; i < arg1; i++) {
+    for (i = 0; i < part_count; i++) {
         AlligatorTintPart *p = &base[i];
-        p->tint_color = (p->tint_color & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
+        p->tint_color = (p->tint_color & 0xFF000000) | ((blue << 0x10) | (green << 8) | red);
     }
 }
 
-void alligator_spawn_esp_part(AlligatorEspWork *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6) {
-    PartEspVec sp10;
+void alligator_spawn_esp_part(AlligatorEspWork *actor, s32 esp_bank, s32 esp_id, s32 esp_param, s32 rot_y, s32 part_idx, void *offset_vec) {
+    PartEspVec world_pos;
     AlligatorEspPart *p;
 
-    p = &arg0->parts_ptr[arg5];
-    gte_apply_matrix_sv_asm(&p->mat, arg6, &sp10);
-    sp10.vx += p->world_x_lo;
-    sp10.vy += p->world_y_lo;
-    sp10.vz += p->world_z_lo;
-    esp_spawn_basic((arg1 << 24) | (arg2 << 16) | arg3, (s16)arg4, &k_gte_identity_mtx, &sp10);
+    p = &actor->parts_ptr[part_idx];
+    gte_apply_matrix_sv_asm(&p->mat, offset_vec, &world_pos);
+    world_pos.vx += p->world_x_lo;
+    world_pos.vy += p->world_y_lo;
+    world_pos.vz += p->world_z_lo;
+    esp_spawn_basic((esp_bank << 24) | (esp_id << 16) | esp_param, (s16)rot_y, &k_gte_identity_mtx, &world_pos);
 }

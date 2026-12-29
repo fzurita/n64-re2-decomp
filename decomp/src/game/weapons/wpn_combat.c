@@ -534,13 +534,13 @@ extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 extern s32 gte_rot_matrix_yxz();
 extern u32 actor_rand_u8(void);
-s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 *arg3);
-s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2);
+s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot);
+s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnObbBox *obb_box);
 
-void wpn_load_model_and_anim(WpnLoadActor *arg0) {
+void wpn_load_model_and_anim(WpnLoadActor *actor) {
     WpnTexValidateCtx work;
-    s32 spC0;
-    s32 spC4;
+    s32 tex_handle_a;
+    s32 tex_handle_b;
     u8 *buf_start;
     WpnLoadPart *p;
     WpnLoadPart *base;
@@ -557,23 +557,23 @@ void wpn_load_model_and_anim(WpnLoadActor *arg0) {
 
     u16 flg;
     p = ((WpnLoadGameState *)g_game_state)->wpn_parts_base;
-    flg = arg0->weapon_id;
+    flg = actor->weapon_id;
     base = p;
     buf_start = buf = ((WpnLoadArena *)base)->tex_buf;
     idx = flg & 0xFFF;
-    kind = arg0->char_id;
+    kind = actor->char_id;
     if (idx >= 0x14) {
         idx = 0;
-        arg0->weapon_id = flg & 0xF000;
+        actor->weapon_id = flg & 0xF000;
     }
     buf_alt = ((WpnLoadArena *)base)->model_buf;
     t64rq_unregister_tex_range(buf, buf_alt, &k_tag_weapon);
 
     id2 = k_wpn_tex_set_id_ptrs[kind][idx];
-    spC0 = 0;
-    spC4 = 0;
+    tex_handle_a = 0;
+    tex_handle_b = 0;
     if (id2 >= 0) {
-        buf = t64rq_load_texture_set(buf, &spC0, &spC4, id2, 0);
+        buf = t64rq_load_texture_set(buf, &tex_handle_a, &tex_handle_b, id2, 0);
     }
     if ((u32)(buf - buf_start) < 0x2000U) {
         buf = buf_alt;
@@ -588,13 +588,13 @@ void wpn_load_model_and_anim(WpnLoadActor *arg0) {
 
     n_parts = hdr->part_count;
     model_off = hdr->mesh_table_ofs;
-    part_no = arg0->part_count;
-    arg0->anim_delta_ptr = (u32)buf;
-    arg0->part_count = part_no + n_parts;
+    part_no = actor->part_count;
+    actor->anim_delta_ptr = (u32)buf;
+    actor->part_count = part_no + n_parts;
     g_wpn_loaded_part_count = n_parts;
 
     buf = (u8 *)((rom_load_delta_stream((u16)k_wpn_anim_delta_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
-    arg0->anim_chunk_ptr = (u32)buf;
+    actor->anim_chunk_ptr = (u32)buf;
     buf = (u8 *)((rom_load_chunk_table((u16)k_wpn_anim_chunk_id_ptrs[kind][idx], (u32)buf) + 7) & ~7);
 
     do {
@@ -637,13 +637,13 @@ void wpn_load_model_and_anim(WpnLoadActor *arg0) {
         p->m38.u.world_x_lo = 0;
         p->vtx_flags_a = 0;
         p->vtx_flags_b = 0;
-        p->tex_handle_a = spC0;
-        p->tex_handle_b = spC4;
+        p->tex_handle_a = tex_handle_a;
+        p->tex_handle_b = tex_handle_b;
         p++;
     } while (--n_parts != 0);
 
     p = base;
-    base = arg0->parts + 11;
+    base = actor->parts + 11;
     base->tex_handle_a = p->tex_handle_a;
     base->mesh_ofs = p->mesh_ofs;
     base->vtx_flags_a = p->vtx_flags_a;
@@ -651,7 +651,7 @@ void wpn_load_model_and_anim(WpnLoadActor *arg0) {
     base->tex_handle_a = p->tex_handle_a;
     base->tex_handle_b = p->tex_handle_b;
 
-    k_wpn_post_load_init_table[arg0->weapon_id & 0xFFF](arg0);
+    k_wpn_post_load_init_table[actor->weapon_id & 0xFFF](actor);
     if (g_arena_asset_work_buf + 0x3B800 < (u32)buf) {
         u32 c = 0x3B800;
         g_wpn_emd_area_overflow_bytes = ((u32)buf - c) - g_arena_asset_work_buf;
@@ -662,9 +662,9 @@ void wpn_init_default_noop(void) {
 
 }
 
-void wpn_init_handgun_mag(WpnHandgunActor *arg0) {
-    u8 *base = arg0->parts;
-    u8 id = arg0->char_id;
+void wpn_init_handgun_mag(WpnHandgunActor *actor) {
+    u8 *base = actor->parts;
+    u8 id = actor->char_id;
     void *p1028 = base + 0x1028;
     WpnHandgunMagPart *sub = (WpnHandgunMagPart *)(base + 0x1780);
 
@@ -680,19 +680,19 @@ void wpn_init_handgun_mag(WpnHandgunActor *arg0) {
     sub->trans_x = 0;
     sub->trans_y = 0x96;
     sub->trans_z = 0;
-    if ((arg0->weapon_id & 0xFFF) == 2) {
+    if ((actor->weapon_id & 0xFFF) == 2) {
         WpnAimFrameParams *g = &g_wpn_aim_frame_params;
         u8 id2;
         g->aim_flags |= 0x80;
-        id2 = arg0->char_id;
+        id2 = actor->char_id;
         if (id2 == 8 || id2 == 0xA) {
             g->aim_flags = 3;
         }
     }
 }
 
-void wpn_init_grenade_launcher(WpnGrenadeActor *arg0) {
-    WpnGrenadeModelBank *sub = arg0->parts;
+void wpn_init_grenade_launcher(WpnGrenadeActor *actor) {
+    WpnGrenadeModelBank *sub = actor->parts;
     WpnGrenadePart *e = &sub->elems[0];
 
     e->status = 1;
@@ -712,8 +712,8 @@ void wpn_init_grenade_launcher(WpnGrenadeActor *arg0) {
     e->trans_z = 0;
 }
 
-void wpn_init_bowgun_bolts(WpnBowgunActor *arg0) {
-    WpnBowgunModelBank *b = arg0->parts;
+void wpn_init_bowgun_bolts(WpnBowgunActor *actor) {
+    WpnBowgunModelBank *b = actor->parts;
     WpnBowgunBoltPair *e;
     void *p1060 = b->mesh_data;
     void *p1028 = b->base_part;
@@ -799,15 +799,15 @@ void wpn_init_bowgun_bolts(WpnBowgunActor *arg0) {
     e->tip_trans_z = 0;
 }
 
-void wpn_init_smg_or_flamethrower(WpnBankActor *arg0) {
+void wpn_init_smg_or_flamethrower(WpnBankActor *actor) {
     WpnModelBank *bank;
     WpnPartState *part;
     u8 *p1028;
 
-    bank = arg0->parts;
+    bank = actor->parts;
     part = &bank->left_part;
     p1028 = bank->base_part;
-    if (arg0->char_id & 1) {
+    if (actor->char_id & 1) {
         part = &bank->right_part;
     }
     part->mesh_ptr = bank->mesh_data;
@@ -816,22 +816,22 @@ void wpn_init_smg_or_flamethrower(WpnBankActor *arg0) {
     part->local.mtx.trans_x = 0;
     part->local.mtx.trans_y = 0x96;
     part->local.mtx.trans_z = 0;
-    if ((arg0->weapon_id & 0xFFF) == 0x10) {
+    if ((actor->weapon_id & 0xFFF) == 0x10) {
         part->local.mtx.trans_y = 0x190;
         part->local.mtx.trans_x = -0xC8;
     }
 }
 
-void wpn_init_gatling_barrel(WpnBankActor *arg0) {
+void wpn_init_gatling_barrel(WpnBankActor *actor) {
     WpnModelBank *bank;
     u8 *base_part;
     WpnPartState *part;
 
-    bank = arg0->parts;
+    bank = actor->parts;
     part = &bank->left_part;
     bank->left_part.local.raw = *(Mat32 *)&k_gte_identity_mtx;
     base_part = bank->base_part;
-    if (arg0->char_id & 1) {
+    if (actor->char_id & 1) {
         part = &bank->right_part;
         part->local.mtx.trans_x = -0xD6;
         part->local.mtx.trans_y = 0x188;
@@ -853,21 +853,21 @@ void wpn_init_gatling_barrel(WpnBankActor *arg0) {
     part->rot_z = 0;
 }
 
-void wpn_unload_parts(WpnLoadActor *arg0) {
-    arg0->part_count -= g_wpn_loaded_part_count_u8;
+void wpn_unload_parts(WpnLoadActor *actor) {
+    actor->part_count -= g_wpn_loaded_part_count_u8;
 }
 
-void wpn_reset_hit_seq(WpnHitActor *arg0, WpnAttackTable *arg1) {
+void wpn_reset_hit_seq(WpnHitActor *actor, WpnAttackTable *atk_tbl) {
     if (((WpnSeqGameState *)g_game_state)->active_enemy_cnt != 0) {
-        arg0->atk_seq_idx = 0;
-        arg0->atk_seq_timer = arg1->seq->duration;
+        actor->atk_seq_idx = 0;
+        actor->atk_seq_timer = atk_tbl->seq->duration;
     }
 }
 
-s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
+s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk_tbl) {
     WpnHitGameState *g = (WpnHitGameState *)g_game_state;
-    s32 sp10[3];
-    s32 sp20[3];
+    s32 ray_dst[3];
+    s32 saved_pos[3];
     s32 min_y;
     s32 max_y;
     s32 best_hit;
@@ -889,32 +889,32 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
         return (s32)best;
     }
 
-    if (arg0->atk_seq_timer == 0) {
-        arg0->atk_seq_idx++;
-        arg0->atk_seq_timer = arg2->seq[arg0->atk_seq_idx].duration;
+    if (actor->atk_seq_timer == 0) {
+        actor->atk_seq_idx++;
+        actor->atk_seq_timer = atk_tbl->seq[actor->atk_seq_idx].duration;
     }
     {
-        u32 idx = arg2->seq[arg0->atk_seq_idx].atk_idx;
+        u32 idx = atk_tbl->seq[actor->atk_seq_idx].atk_idx;
         if (idx == 0xFF) {
-            arg0->atk_seq_timer--;
+            actor->atk_seq_timer--;
             return 0;
         }
         if (idx == 0xFE) {
-            arg0->atk_seq_idx = 0;
-            arg0->atk_seq_timer = arg2->seq[0].duration;
-            idx = arg2->seq[arg0->atk_seq_idx].atk_idx;
+            actor->atk_seq_idx = 0;
+            actor->atk_seq_timer = atk_tbl->seq[0].duration;
+            idx = atk_tbl->seq[actor->atk_seq_idx].atk_idx;
             if (idx == 0xFF) {
                 return 0;
             }
         }
-        if (arg0->atk_seq_timer == 0xFF) {
+        if (actor->atk_seq_timer == 0xFF) {
             return 0;
         }
 
         ptr = (WpnHitActor **)g_enemy_ptr_list;
         {
-            WpnAttackBoxEntry *atk = &arg2->entries[idx];
-            src_pos = &arg0->parts[arg0->aim_part_idx].world_x;
+            WpnAttackBoxEntry *atk = &atk_tbl->entries[idx];
+            src_pos = &actor->parts[actor->aim_part_idx].world_x;
             do {
                 WpnHitActor *e = *ptr;
                 if (!(e->flags & 1) || e->damage_cnt != 0) {
@@ -936,10 +936,10 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                     u32 range;
 
                     if ((e->weapon_id & 0xC000) ||
-                        (sp10[0] = e->col_pos_x,
-                         sp10[1] = e->parts[e->aim_part_idx].world_y,
-                         sp10[2] = e->col_pos_z,
-                         sca_raycast_los(src_pos, sp10, 0x80, 1) != 0)) {
+                        (ray_dst[0] = e->col_pos_x,
+                         ray_dst[1] = e->parts[e->aim_part_idx].world_y,
+                         ray_dst[2] = e->col_pos_z,
+                         sca_raycast_los(src_pos, ray_dst, 0x80, 1) != 0)) {
                         ptr++;
                         continue;
                     }
@@ -952,15 +952,15 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                     atk->zone2_depth += off;
                     atk->zone0_width += e->hit_radius_bonus >> 2;
 
-                    sp20[0] = e->pos_x;
-                    sp20[2] = e->pos_z;
+                    saved_pos[0] = e->pos_x;
+                    saved_pos[2] = e->pos_z;
                     e->pos_x = e->col_pos_x;
                     e->pos_z = e->col_pos_z;
                     e->hit_dir_flags &= 0xFF00;
 
                     dmg = g_wpn_em_dmg_table_ptrs[e->enemy_id - 0x10];
-                    dmg += (arg1 >> 16);
-                    dy = e->pos_y - arg0->pos_y;
+                    dmg += (hit_param >> 16);
+                    dy = e->pos_y - actor->pos_y;
                     mask = (e->flags >> 26) & 7;
 
                     if (mask != 0) {
@@ -977,7 +977,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(arg0->world_mtx, e->world_mtx, atk->zone0_box) != 0) {
+                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone0_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1014,7 +1014,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(arg0->world_mtx, e->world_mtx, atk->zone1_box) != 0) {
+                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone1_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1052,7 +1052,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                                 if (dy >= max_y + step) {
                                     row = 0;
                                 }
-                                if (wpn_test_obb_hit_entity(arg0->world_mtx, e->world_mtx, atk->zone2_box) != 0) {
+                                if (wpn_test_obb_hit_entity(actor->world_mtx, e->world_mtx, atk->zone2_box) != 0) {
                                     s32 base = flag8 * 9;
                                     s32 k;
                                     u8 v;
@@ -1079,8 +1079,8 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                         }
                         e->hit_dir_flags |= hit;
                         if (hit != 0) {
-                            s32 dx = arg0->pos_x - e->pos_x;
-                            s32 dz = arg0->pos_z - e->pos_z;
+                            s32 dx = actor->pos_x - e->pos_x;
+                            s32 dz = actor->pos_z - e->pos_z;
                             u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                             if (dist < best_dist) {
                                 best = e;
@@ -1097,16 +1097,16 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                     atk->zone1_depth -= off;
                     atk->zone2_depth -= off;
                     atk->zone0_width -= e->hit_radius_bonus >> 2;
-                    e->pos_x = sp20[0];
+                    e->pos_x = saved_pos[0];
                     ptr++;
-                    e->pos_z = sp20[2];
+                    e->pos_z = saved_pos[2];
                 }
             } while (ptr != g->enemy_list_end);
         }
     }
 
-    arg0->atk_seq_timer--;
-    if (arg1 & 0x8000) {
+    actor->atk_seq_timer--;
+    if (hit_param & 0x8000) {
         return (s32)best;
     }
     if (best != NULL) {
@@ -1142,7 +1142,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
                 best->hit_cnt_high = -1;
             }
         }
-        ang = actor_atan2_xz((s16)arg0->pos_x, (s16)arg0->pos_z, (s16)best->pos_x, (s16)best->pos_z);
+        ang = actor_atan2_xz((s16)actor->pos_x, (s16)actor->pos_z, (s16)best->pos_x, (s16)best->pos_z);
         ang -= best->yaw;
         if (((ang + 0x400) & 0xFFF) < 0x800) {
             best->hit_dir_flags |= 0x20;
@@ -1154,7 +1154,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *arg0, u32 arg1, WpnAttackTable *arg2) {
             best->hit_dir_flags |= 0x80;
         }
         best->hit_zone = zone * 3 + best_part;
-        ((s8 *)&best->state)[1] = (arg1 >> 16) + 1;
+        ((s8 *)&best->state)[1] = (hit_param >> 16) + 1;
         best->damage_cnt &= 0x80;
         best->damage_cnt |= (best_dmg->flinch_packed >> (zone * 7 + 9)) & 0x7F;
         return part + 1;
@@ -1172,78 +1172,78 @@ enum WpnVerticalHitBand {
     WPN_VBAND_HIGH_ADD2 = 6
 };
 
-s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *arg0, u8 arg1, s32 *arg2, s32 *arg3) {
+s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot) {
     s32 i = 0;
     s32 ret;
 
-    while (!(arg1 & 1)) {
-        arg1 >>= 1;
+    while (!(band_mask & 1)) {
+        band_mask >>= 1;
         i++;
     }
     switch (i) {
     case WPN_VBAND_LOW_SUB2:
-        ret = (arg0->low_top - arg0->low_bot) / 3;
-        *arg2 = arg0->low_top - ret * 2;
-        *arg3 = arg0->low_bot - ret * 2;
+        ret = (band_entry->low_top - band_entry->low_bot) / 3;
+        *out_top = band_entry->low_top - ret * 2;
+        *out_bot = band_entry->low_bot - ret * 2;
         break;
     case WPN_VBAND_LOW_SUB1:
-        ret = (arg0->low_top - arg0->low_bot) / 3;
-        *arg2 = arg0->low_top - ret;
-        *arg3 = arg0->low_bot - ret;
+        ret = (band_entry->low_top - band_entry->low_bot) / 3;
+        *out_top = band_entry->low_top - ret;
+        *out_bot = band_entry->low_bot - ret;
         break;
     case WPN_VBAND_LOW:
-        ret = (arg0->low_top - arg0->low_bot) / 3;
-        *arg2 = arg0->low_top;
-        *arg3 = arg0->low_bot;
+        ret = (band_entry->low_top - band_entry->low_bot) / 3;
+        *out_top = band_entry->low_top;
+        *out_bot = band_entry->low_bot;
         break;
     case WPN_VBAND_MID:
-        ret = (arg0->mid_top - arg0->mid_bot) / 3;
-        *arg2 = arg0->mid_top;
-        *arg3 = arg0->mid_bot;
+        ret = (band_entry->mid_top - band_entry->mid_bot) / 3;
+        *out_top = band_entry->mid_top;
+        *out_bot = band_entry->mid_bot;
         break;
     case WPN_VBAND_HIGH:
-        ret = (arg0->high_top - arg0->high_bot) / 3;
-        *arg2 = arg0->high_top;
-        *arg3 = arg0->high_bot;
+        ret = (band_entry->high_top - band_entry->high_bot) / 3;
+        *out_top = band_entry->high_top;
+        *out_bot = band_entry->high_bot;
         break;
     case WPN_VBAND_HIGH_ADD1:
-        ret = (arg0->high_top - arg0->high_bot) / 3;
-        *arg2 = arg0->high_top + ret;
-        *arg3 = arg0->high_bot + ret;
+        ret = (band_entry->high_top - band_entry->high_bot) / 3;
+        *out_top = band_entry->high_top + ret;
+        *out_bot = band_entry->high_bot + ret;
         break;
     case WPN_VBAND_HIGH_ADD2:
-        ret = (arg0->high_top - arg0->high_bot) / 3;
-        *arg2 = arg0->high_top + ret * 2;
-        *arg3 = arg0->high_bot + ret * 2;
+        ret = (band_entry->high_top - band_entry->high_bot) / 3;
+        *out_top = band_entry->high_top + ret * 2;
+        *out_bot = band_entry->high_bot + ret * 2;
         break;
     }
     return ret;
 }
 
-s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
+s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnObbBox *obb_box) {
     SvecUnion sv0;
     SVECTOR sv1, sv2;
     SVECTOR p0, p1, p2;
     MATRIX m0, m1;
-    s32 base = arg0 + 4;
+    s32 base = src_mtx_addr + 4;
     u32 d;
 
     m0 = k_gte_identity_mtx;
-    m0.t[0] = arg2->ofs_x;
+    m0.t[0] = obb_box->ofs_x;
     m0.t[1] = 0;
-    m0.t[2] = -arg2->ofs_z - arg2->depth * 4;
+    m0.t[2] = -obb_box->ofs_z - obb_box->depth * 4;
     gte_comp_matrix_asm((void *)base, &m0, &m1);
 
     p0.vy = 0;
     p0.vx = m1.t[0] >> 2;
     p0.vz = m1.t[2] >> 2;
 
-    sv0.vec.vx = arg2->width;
+    sv0.vec.vx = obb_box->width;
     sv0.pair.zp = 0;
     sv0.vec.vy = 0;
     gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv1);
 
-    sv0.vec.vz = (u16)arg2->depth * 2;
+    sv0.vec.vz = (u16)obb_box->depth * 2;
     sv0.pair.xy = 0;
     sv0.vec.pad = 0;
     gte_apply_matrix_sv_asm((void *)base, &sv0.vec, &sv2);
@@ -1255,20 +1255,20 @@ s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
     p2.vx = p0.vx + sv2.vx;
     p2.vz = p0.vz + sv2.vz;
 
-    d = (arg1->x >> 2) - p0.vx;
+    d = (target_pos->x >> 2) - p0.vx;
     p0.vx = d;
     p0.vy = d >> 16;
-    p0.vz = (arg1->z >> 2) - p0.vz;
+    p0.vz = (target_pos->z >> 2) - p0.vz;
 
-    d = (arg1->x >> 2) - p1.vx;
+    d = (target_pos->x >> 2) - p1.vx;
     p1.vx = d;
     p1.vy = d >> 16;
-    p1.vz = (arg1->z >> 2) - p1.vz;
+    p1.vz = (target_pos->z >> 2) - p1.vz;
 
-    d = (arg1->x >> 2) - p2.vx;
+    d = (target_pos->x >> 2) - p2.vx;
     p2.vx = d;
     p2.vy = d >> 16;
-    p2.vz = (arg1->z >> 2) - p2.vz;
+    p2.vz = (target_pos->z >> 2) - p2.vz;
 
     m0.m[0][0] = sv1.vx;
     m0.m[0][1] = 0;
@@ -1296,7 +1296,7 @@ s32 wpn_test_obb_hit_entity(s32 arg0, WpnObbTargetPos *arg1, WpnObbBox *arg2) {
     return 0;
 }
 
-s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg3) {
+s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObbPosBox *obb_box) {
     SVECTOR tmp;
     SVECTOR u0;
     SVECTOR v0;
@@ -1310,23 +1310,23 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg
     s32 d;
 
     m1 = k_gte_identity_mtx;
-    m1.t[0] = arg3->x;
+    m1.t[0] = obb_box->x;
     m1.t[1] = 0;
-    m1.t[2] = -arg3->z - (arg3->d << 2);
+    m1.t[2] = -obb_box->z - (obb_box->d << 2);
     rot.vx = 0;
-    rot.vy = arg1;
+    rot.vy = yaw;
     rot.vz = 0;
     gte_rot_matrix_yxz(&rot, &m2);
-    m2.t[0] = arg0->x;
+    m2.t[0] = origin_pos->x;
     m2.t[1] = 0;
-    m2.t[2] = arg0->z;
+    m2.t[2] = origin_pos->z;
     gte_comp_matrix_asm(&m2, &m1, &m3);
 
     v1.vy = 0;
     v1.vx = m3.t[0] >> 2;
     v1.vz = m3.t[2] >> 2;
 
-    tmp.vx = arg3->w;
+    tmp.vx = obb_box->w;
     tmp.vy = 0;
     tmp.vz = 0;
     tmp.pad = 0;
@@ -1334,7 +1334,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg
 
     tmp.vx = 0;
     tmp.vy = 0;
-    tmp.vz = arg3->d << 1;
+    tmp.vz = obb_box->d << 1;
     tmp.pad = 0;
     gte_apply_matrix_sv_asm(&m2, &tmp, &v0);
 
@@ -1345,20 +1345,20 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg
     v3.vx = v1.vx + v0.vx;
     v3.vz = v1.vz + v0.vz;
 
-    d = (arg2->x >> 2) - v1.vx;
+    d = (target_pos->x >> 2) - v1.vx;
     v1.vx = d;
     v1.vy = (u32)d >> 16;
-    v1.vz = (arg2->z >> 2) - v1.vz;
+    v1.vz = (target_pos->z >> 2) - v1.vz;
 
-    d = (arg2->x >> 2) - v2.vx;
+    d = (target_pos->x >> 2) - v2.vx;
     v2.vx = d;
     v2.vy = (u32)d >> 16;
-    v2.vz = (arg2->z >> 2) - v2.vz;
+    v2.vz = (target_pos->z >> 2) - v2.vz;
 
-    d = (arg2->x >> 2) - v3.vx;
+    d = (target_pos->x >> 2) - v3.vx;
     v3.vx = d;
     v3.vy = (u32)d >> 16;
-    v3.vz = (arg2->z >> 2) - v3.vz;
+    v3.vz = (target_pos->z >> 2) - v3.vz;
 
     m1.m[0][0] = u0.vx;
     m1.m[0][1] = 0;
@@ -1387,7 +1387,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *arg0, s16 arg1, VECTOR *arg2, WpnObbPosBox *arg
     return 0;
 }
 
-s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
+s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
     WpnRayVec3 vec;
     WpnAutoAimActor **p;
     WpnAutoAimActor *best1;
@@ -1400,24 +1400,24 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
     min2 = 0x7FFFFFFF;
     best2 = NULL;
     if (((WpnAutoAimGameState *)g_game_state)->active_enemy_cnt == 0) {
-        arg0->autoaim_target = arg0;
+        actor->autoaim_target = actor;
         return 0;
     }
-    if (arg1 != 0) {
-        min1 = arg1;
+    if (max_dist != 0) {
+        min1 = max_dist;
     }
     p = (WpnAutoAimActor **)g_enemy_ptr_list;
     do {
         WpnAutoAimActor *cur = *p;
         if ((cur->flags & 1) && !(cur->weapon_id & 0xC000)) {
-            s32 dx = arg0->x - cur->x;
-            s32 dz = arg0->z - cur->z;
+            s32 dx = actor->x - cur->x;
+            s32 dz = actor->z - cur->z;
             u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
             vec.vx = cur->col_pos_x;
-            vec.vy = cur->parts[arg0->aim_part_idx].world_y;
+            vec.vy = cur->parts[actor->aim_part_idx].world_y;
             vec.vz = cur->col_pos_z;
             if (cur->life >= 0) {
-                if (sca_raycast_los(&arg0->parts[arg0->aim_part_idx].world_x, &vec, 0x80, 1) == 0) {
+                if (sca_raycast_los(&actor->parts[actor->aim_part_idx].world_x, &vec, 0x80, 1) == 0) {
                     if (!(cur->weapon_id & 0x2000)) {
                         if (dist < min1) {
                             min1 = dist;
@@ -1435,32 +1435,32 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *arg0, u32 arg1) {
         do { p++; } while (0);
     } while (p != ((WpnAutoAimGameState *)g_game_state)->end);
     if (best1 != NULL) {
-        arg0->autoaim_target = best1;
+        actor->autoaim_target = best1;
     } else if (best2 != NULL) {
-        arg0->autoaim_target = best2;
+        actor->autoaim_target = best2;
     } else {
-        arg0->autoaim_target = arg0;
+        actor->autoaim_target = actor;
         return 0;
     }
     return 1;
 }
 
-void wpn_update_aim_elevation(WpnElevationActor *arg0, s32 arg1, s16 arg2) {
+void wpn_update_aim_elevation(WpnElevationActor *actor, s32 target_y, s16 weapon_id) {
     s32 v;
-    arg0->flags &= 0x1FFFFFFF;
-    v = k_wpn_aim_elevation_limits[arg2 - 1][k_wpn_char_height_group_table[arg0->char_id] + 2] + arg0->pos_y;
-    v *= arg0->aim_scale;
+    actor->flags &= 0x1FFFFFFF;
+    v = k_wpn_aim_elevation_limits[weapon_id - 1][k_wpn_char_height_group_table[actor->char_id] + 2] + actor->pos_y;
+    v *= actor->aim_scale;
     v >>= 12;
-    if (arg1 < v + k_wpn_aim_elevation_limits[arg2 - 1][0]) {
-        arg0->flags |= 0x80000000;
-    } else if (arg1 > v + k_wpn_aim_elevation_limits[arg2 - 1][1]) {
-        arg0->flags |= 0x20000000;
+    if (target_y < v + k_wpn_aim_elevation_limits[weapon_id - 1][0]) {
+        actor->flags |= 0x80000000;
+    } else if (target_y > v + k_wpn_aim_elevation_limits[weapon_id - 1][1]) {
+        actor->flags |= 0x20000000;
     } else {
-        arg0->flags |= 0x40000000;
+        actor->flags |= 0x40000000;
     }
 }
 
-void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
+void wpn_eject_magazine_part(WpnEjectInitActor *actor) {
     MATRIX mtx;
     SVECTOR sv;
     WpnEjectVelOut out;
@@ -1471,13 +1471,13 @@ void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
     s16 *svptr;
     u8 char_id;
 
-    t = arg0->weapon_id & 0xFFF;
+    t = actor->weapon_id & 0xFFF;
     if (t != 0) {
         t = k_wpn_eject_part_type_table[t - 1];
         if (t != 0) {
             t--;
-            part = (WpnEjectInitPart *)(arg0->parts + k_wpn_eject_part_motion_table[t].part_idx * 0x178);
-            char_id = arg0->char_id;
+            part = (WpnEjectInitPart *)(actor->parts + k_wpn_eject_part_motion_table[t].part_idx * 0x178);
+            char_id = actor->char_id;
             if (char_id & 1) {
                 part += 4;
             }
@@ -1486,7 +1486,7 @@ void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
             }
             svptr = &part->rot_x;
             tbl = &k_wpn_eject_part_motion_table[t];
-            base = arg0->parts;
+            base = actor->parts;
             part->flags |= 0x41;
             part->vel_y = (s8)tbl->init_vel_y;
             part->bounce_cnt = 1;
@@ -1497,9 +1497,9 @@ void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
             part->rot_z = 0;
             gte_rot_matrix_yxz(svptr, part->local_mtx);
             gte_comp_matrix_asm(base + 0x1060, part->local_mtx, part->world_mtx);
-            part->floor_y = arg0->floor_y;
+            part->floor_y = actor->floor_y;
             sv.vx = 0;
-            sv.vy = tbl->yaw_ofs + arg0->yaw;
+            sv.vy = tbl->yaw_ofs + actor->yaw;
             sv.vz = 0;
             gte_rot_matrix_yxz(&sv, &mtx);
             sv.vx = tbl->horiz_speed;
@@ -1511,18 +1511,18 @@ void wpn_eject_magazine_part(WpnEjectInitActor *arg0) {
     }
 }
 
-void wpn_update_ejected_part(WpnEjectUpdateActor *arg0) {
+void wpn_update_ejected_part(WpnEjectUpdateActor *actor) {
     u32 t;
     u8 char_id;
     WpnEjectUpdatePart *p;
 
-    t = arg0->weapon_id & 0xFFF;
+    t = actor->weapon_id & 0xFFF;
     if (t != 0) {
         t = k_wpn_eject_part_type_table[t - 1];
         if (t != 0) {
             t--;
-            char_id = arg0->char_id;
-            p = (WpnEjectUpdatePart *)(arg0->parts + k_wpn_eject_part_motion_table[t].part_idx * 0x178);
+            char_id = actor->char_id;
+            p = (WpnEjectUpdatePart *)(actor->parts + k_wpn_eject_part_motion_table[t].part_idx * 0x178);
             if (char_id & 1) {
                 p += 4;
             }
@@ -1579,21 +1579,21 @@ void wpn_update_ejected_part(WpnEjectUpdateActor *arg0) {
     }
 }
 
-void wpn_reset_grenade_break_anim(WpnBankActor *arg0) {
+void wpn_reset_grenade_break_anim(WpnBankActor *actor) {
     WpnPartState *part;
 
-    part = &arg0->parts->right_part;
+    part = &actor->parts->right_part;
     part->spin_angle = 0;
     part->spin_active = 0;
     part->spin_speed.s = 0;
 }
 
-void wpn_update_grenade_break_anim(WpnBankActor *arg0) {
+void wpn_update_grenade_break_anim(WpnBankActor *actor) {
     WpnModelBank *bank;
     u16 angle;
     WpnPartState *part;
 
-    if (((u32)((arg0->weapon_id & 0xFFF) - 9) < 3U) && (bank = arg0->parts, part = &bank->right_part, part->spin_speed.s != 0xFF)) {
+    if (((u32)((actor->weapon_id & 0xFFF) - 9) < 3U) && (bank = actor->parts, part = &bank->right_part, part->spin_speed.s != 0xFF)) {
         angle = k_wpn_grenade_break_angles[part->spin_active];
         part->rot_z = angle;
         if (angle == 0x8000) {
@@ -1606,29 +1606,29 @@ void wpn_update_grenade_break_anim(WpnBankActor *arg0) {
     }
 }
 
-void wpn_trigger_gatling_spin(WpnBankActor *arg0) {
+void wpn_trigger_gatling_spin(WpnBankActor *actor) {
     WpnPartState *part;
     WpnModelBank *bank;
 
-    bank = arg0->parts;
+    bank = actor->parts;
     part = &bank->left_part;
-    if (arg0->char_id & 1) {
+    if (actor->char_id & 1) {
         part = &bank->right_part;
     }
     part->spin_active = 1;
 }
 
-void wpn_update_gatling_spin(WpnBankActor *arg0) {
+void wpn_update_gatling_spin(WpnBankActor *actor) {
     WpnModelBank *bank;
     u16 speed_dec;
     u16 speed_inc;
     s16 *rot_ptr;
     WpnPartState *part;
 
-    if ((arg0->weapon_id & 0xFFF) == 0x12) {
-        bank = arg0->parts;
+    if ((actor->weapon_id & 0xFFF) == 0x12) {
+        bank = actor->parts;
         part = &bank->left_part;
-        if (arg0->char_id & 1) {
+        if (actor->char_id & 1) {
             part = &bank->right_part;
         }
         if (part->spin_active == 0) {
@@ -1659,24 +1659,24 @@ static __inline__ s16 sub_ang(u16 a, s32 b) {
     return (s16)(a - b);
 }
 
-void wpn_spawn_water_splash_ring(WpnSplashActor *arg0) {
+void wpn_spawn_water_splash_ring(WpnSplashActor *actor) {
     WpnSplashPos16 sv;
-    WpnSplashPart *p = arg0->parts;
+    WpnSplashPart *p = actor->parts;
 
-    gte_comp_matrix_asm(arg0->world_mtx, p->local_mtx, p->world_mtx);
+    gte_comp_matrix_asm(actor->world_mtx, p->local_mtx, p->world_mtx);
     sv.vx = p->world_x_lo;
-    sv.vy = arg0->water_y;
+    sv.vy = actor->water_y;
     sv.vz = p->world_z_lo;
-    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0x400), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0x800), &k_gte_identity_mtx, &sv);
-    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(arg0->yaw, (u8)actor_rand_u8() * 4 - 0xC00), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(actor->yaw, (u8)actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0x818) | 0x1A000000, sub_ang(actor->yaw, (u8)actor_rand_u8() * 4 - 0x400), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(actor->yaw, (u8)actor_rand_u8() * 4 - 0x800), &k_gte_identity_mtx, &sv);
+    esp_spawn_basic(((u8)actor_rand_u8() * 4 + 0xC00) | 0x1A000000, sub_ang(actor->yaw, (u8)actor_rand_u8() * 4 - 0xC00), &k_gte_identity_mtx, &sv);
 }
 
 void wpn_input_aim_noop(void) {
 
 }
 
-void wpn_dispatch_knife_state(WpnKnifeActor *arg0) {
-    ((WpnKnifeStateFn)(&k_wpn_knife_state_table)[arg0->knife_state])();
+void wpn_dispatch_knife_state(WpnKnifeActor *actor) {
+    ((WpnKnifeStateFn)(&k_wpn_knife_state_table)[actor->knife_state])();
 }

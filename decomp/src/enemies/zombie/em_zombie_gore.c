@@ -212,7 +212,7 @@ extern void sndmgr_queue_sfx_3d(s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-void zombie_spawn_water_splash(ZombieSplashActor *arg0);
+void zombie_spawn_water_splash(ZombieSplashActor *actor);
 
 typedef struct ZombieLegBiteActor ZombieLegBiteActor;
 struct ZombieLegBiteActor {
@@ -286,120 +286,120 @@ enum ZombieCrawlBloodStep {
     ZOMBIE_CRAWL_STILL         = 8
 };
 
-void zombie_pl_bite_leg(ZombieLegBiteActor *arg0, s32 arg1, s32 arg2) {
-    SVECTOR sp10;
-    u8 sp18[2] = { 6, 10 };
-    ZombieBiteOffsetTbl sp20 = k_zombie_leg_bite_offsets;
+void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) {
+    SVECTOR fx_ofs;
+    u8 bite_anim_ids[2] = { 6, 10 };
+    ZombieBiteOffsetTbl bite_offsets = k_zombie_leg_bite_offsets;
     ZombieLegBiteActor *target;
 
-    arg0->flags |= 4;
-    target = arg0->target;
+    actor->flags |= 4;
+    target = actor->target;
 
-    switch (arg0->state.parts.sub_state) {
+    switch (actor->state.parts.sub_state) {
     case ZOMBIE_LEGBITE_START:
-        arg0->anim.word = (sp18[arg0->state.parts.mode - 2] << 24) + 0xF00;
-        arg0->state.parts.sub_state = 1;
-        arg0->yaw_offset = 0x800;
-        actor_turn_toward_xz(arg0, target->pos_x, target->pos_z, 0x800);
-        if (arg0->state.parts.mode & 1) {
-            arg0->yaw_offset = 0;
-            arg0->yaw += 0x800;
+        actor->anim.word = (bite_anim_ids[actor->state.parts.mode - 2] << 24) + 0xF00;
+        actor->state.parts.sub_state = 1;
+        actor->yaw_offset = 0x800;
+        actor_turn_toward_xz(actor, target->pos_x, target->pos_z, 0x800);
+        if (actor->state.parts.mode & 1) {
+            actor->yaw_offset = 0;
+            actor->yaw += 0x800;
         }
-        sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
-        arg0->status_flags |= 0x12;
+        sndmgr_queue_sfx_3d(0x04000001, &actor->pos_x);
+        actor->status_flags |= 0x12;
     case ZOMBIE_LEGBITE_PULL_DOWN:
-        arg0->yaw += arg0->yaw_offset;
-        actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        arg0->yaw -= arg0->yaw_offset;
-        arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        actor->yaw += actor->yaw_offset;
+        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor->yaw -= actor->yaw_offset;
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, 0x100);
         break;
     case ZOMBIE_LEGBITE_CHOMP_INIT:
-        arg0->anim.word = (sp18[arg0->state.parts.mode - 2] + 1) << 24;
-        arg0->state.parts.sub_state = 3;
+        actor->anim.word = (bite_anim_ids[actor->state.parts.mode - 2] + 1) << 24;
+        actor->state.parts.sub_state = 3;
     case ZOMBIE_LEGBITE_CHOMP_LOOP:
-        if (arg0->anim.parts.frame == 0) {
-            u8 *p = arg0->part_base;
+        if (actor->anim.parts.frame == 0) {
+            u8 *p = actor->part_base;
             s32 ang, off;
-            sp10.vx = sp20.v[arg0->state.parts.mode & 1][0];
-            sp10.vy = sp20.v[arg0->state.parts.mode & 1][1];
-            sp10.vz = sp20.v[arg0->state.parts.mode & 1][2];
-            ang = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
-            off = ((arg0->state.parts.mode & 1) * 0x800) - 0x100;
-            esp_spawn_basic(0xFD0, (s16)(ang + off), p + 0x4A0, &sp10);
+            fx_ofs.vx = bite_offsets.v[actor->state.parts.mode & 1][0];
+            fx_ofs.vy = bite_offsets.v[actor->state.parts.mode & 1][1];
+            fx_ofs.vz = bite_offsets.v[actor->state.parts.mode & 1][2];
+            ang = actor->yaw + ((actor_rand_u8() & 0xFF) * 2);
+            off = ((actor->state.parts.mode & 1) * 0x800) - 0x100;
+            esp_spawn_basic(0xFD0, (s16)(ang + off), p + 0x4A0, &fx_ofs);
         }
-        if (arg0->anim.parts.frame == 3) {
-            u8 *p = arg0->part_base;
+        if (actor->anim.parts.frame == 3) {
+            u8 *p = actor->part_base;
             s32 ang, off;
-            sp10.vx = sp20.v[arg0->state.parts.mode & 1][0];
-            sp10.vy = sp20.v[arg0->state.parts.mode & 1][1];
-            sp10.vz = sp20.v[arg0->state.parts.mode & 1][2];
-            ang = arg0->yaw + ((actor_rand_u8() & 0xFF) * 2);
-            off = ((arg0->state.parts.mode & 1) * 0x800) - 0x100;
-            esp_spawn_basic(0x17D0, (s16)(ang + off), p + 0x4A0, &sp10);
+            fx_ofs.vx = bite_offsets.v[actor->state.parts.mode & 1][0];
+            fx_ofs.vy = bite_offsets.v[actor->state.parts.mode & 1][1];
+            fx_ofs.vz = bite_offsets.v[actor->state.parts.mode & 1][2];
+            ang = actor->yaw + ((actor_rand_u8() & 0xFF) * 2);
+            off = ((actor->state.parts.mode & 1) * 0x800) - 0x100;
+            esp_spawn_basic(0x17D0, (s16)(ang + off), p + 0x4A0, &fx_ofs);
         }
-        arg0->yaw += arg0->yaw_offset;
-        actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        arg0->yaw -= arg0->yaw_offset;
-        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        actor->yaw += actor->yaw_offset;
+        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor->yaw -= actor->yaw_offset;
+        skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, 0x100);
         break;
     case ZOMBIE_LEGBITE_SHAKE_INIT:
-        arg0->anim.word = ((sp18[arg0->state.parts.mode - 2] + 2) << 24) + 0x700;
-        arg0->state.parts.sub_state = 5;
+        actor->anim.word = ((bite_anim_ids[actor->state.parts.mode - 2] + 2) << 24) + 0x700;
+        actor->state.parts.sub_state = 5;
         goto L_step;
     case ZOMBIE_LEGBITE_KICK_INIT:
-        arg0->anim.word = 0x09000000;
-        arg0->state.parts.sub_state = 7;
-        if (arg0->state.parts.mode & 1) {
-            arg0->yaw_offset = 0x800;
-            arg0->yaw += 0x800;
+        actor->anim.word = 0x09000000;
+        actor->state.parts.sub_state = 7;
+        if (actor->state.parts.mode & 1) {
+            actor->yaw_offset = 0x800;
+            actor->yaw += 0x800;
         }
     case ZOMBIE_LEGBITE_SHAKE_STEP:
     case ZOMBIE_LEGBITE_KICK_STEP:
     L_step:
-        arg0->yaw += arg0->yaw_offset;
-        actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        arg0->yaw -= arg0->yaw_offset;
-        arg0->state.parts.sub_state += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+        actor->yaw += actor->yaw_offset;
+        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor->yaw -= actor->yaw_offset;
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, 0x200);
         break;
     case ZOMBIE_LEGBITE_FINISH:
-        arg0->state.word = 0x01000000;
+        actor->state.word = 0x01000000;
         g_game_state.s18000.player_status_flags &= ~0x80;
-        arg0->status_flags &= ~0x12;
-        arg0->flags &= ~0x1004;
+        actor->status_flags &= ~0x12;
+        actor->flags &= ~0x1004;
         target->flags &= ~0x1004;
         break;
     }
 }
 
-void zombie_pl_death_dispatch(ZombieEatenActor *arg0) {
+void zombie_pl_death_dispatch(ZombieEatenActor *actor) {
     s16 water_level;
 
-    k_zombie_pl_death_state_tbl[arg0->rno.b.b1]();
-    water_level = arg0->water_level;
-    if ((water_level != 0) && ((arg0->parts[0].pos_y - 0x1F4) < water_level) && ((arg0->anim.b.b1 & 0xF) == 1)) {
-        zombie_spawn_water_splash((ZombieSplashActor *)arg0);
-        sndmgr_queue_sfx_3d(0x02020001, &arg0->pos_x);
+    k_zombie_pl_death_state_tbl[actor->rno.b.b1]();
+    water_level = actor->water_level;
+    if ((water_level != 0) && ((actor->parts[0].pos_y - 0x1F4) < water_level) && ((actor->anim.b.b1 & 0xF) == 1)) {
+        zombie_spawn_water_splash((ZombieSplashActor *)actor);
+        sndmgr_queue_sfx_3d(0x02020001, &actor->pos_x);
     }
 }
 
-void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
+void zombie_pl_death_eaten(ZombieEatenActor *actor, s32 anim_hdr, s32 anim_data) {
     SVECTOR6 vec;
     u8 tbl[2] = { 0xD, 0xF };
 
-    switch (arg0->rno.b.b2) {
+    switch (actor->rno.b.b2) {
     case ZOMBIE_EATEN_INIT:
         {
-            u8 t = tbl[arg0->rno.b.b1];
-            arg0->rno.b.b2 = 1;
-            arg0->yaw_offset = 0x800;
-            arg0->anim.w = (t << 24) + 0xF00;
+            u8 t = tbl[actor->rno.b.b1];
+            actor->rno.b.b2 = 1;
+            actor->yaw_offset = 0x800;
+            actor->anim.w = (t << 24) + 0xF00;
         }
-        if (arg0->rno.b.b1 & 1) {
-            arg0->yaw_offset = 0;
+        if (actor->rno.b.b1 & 1) {
+            actor->yaw_offset = 0;
         }
-        arg0->status_flags |= 1;
-        sndmgr_queue_sfx_3d(0x04030001, &arg0->pos_x);
-        arg0->status_flags |= 0x12;
+        actor->status_flags |= 1;
+        sndmgr_queue_sfx_3d(0x04030001, &actor->pos_x);
+        actor->status_flags |= 0x12;
         pad_rumble_add_ramp(0x21, 0x32, 0x96, 0);
         pad_rumble_add_large(8, 0xFA, 0x21);
         pad_rumble_add_small(0x32, 0x41);
@@ -408,12 +408,12 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
         pad_rumble_add_large(6, 0xFA, 0x73);
         pad_rumble_add_ramp(0x5A, 0xFA, 0, 0x79);
     case ZOMBIE_EATEN_PLAY:
-        arg0->yaw += arg0->yaw_offset;
-        actor_apply_grapple_offset(arg0, arg1, arg2, 0);
-        arg0->yaw -= arg0->yaw_offset;
-        arg0->rno.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
-        if (arg0->anim.b.b1 >= 0x29 && arg0->anim.b.b1 < 0x63 && !(arg0->anim.b.b1 & 1)) {
-            ModelPart *parts = arg0->parts;
+        actor->yaw += actor->yaw_offset;
+        actor_apply_grapple_offset(actor, anim_hdr, anim_data, 0);
+        actor->yaw -= actor->yaw_offset;
+        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, 0x100);
+        if (actor->anim.b.b1 >= 0x29 && actor->anim.b.b1 < 0x63 && !(actor->anim.b.b1 & 1)) {
+            ModelPart *parts = actor->parts;
             s32 a0;
             vec.vx = 0;
             vec.vy = 0;
@@ -421,53 +421,53 @@ void zombie_pl_death_eaten(ZombieEatenActor *arg0, s32 arg1, s32 arg2) {
             a0 = ((actor_rand_u8() & 0xFF) << 3) + 0xBD0;
             esp_spawn_basic(a0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
         }
-        if (arg0->anim.b.b1 >= 0x64 && arg0->anim.b.b1 < 0x69) {
-            ModelPart *parts = arg0->parts;
+        if (actor->anim.b.b1 >= 0x64 && actor->anim.b.b1 < 0x69) {
+            ModelPart *parts = actor->parts;
             ModelPart *mp;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
             esp_spawn_basic(0x17D0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
-            parts = arg0->parts;
+            parts = actor->parts;
             vec.vx = 0;
             vec.vy = 0;
             vec.vz = 0;
             esp_spawn_basic(0x1BD0, (actor_rand_u8() & 0xFF) << 4, parts[8].world_mtx, &vec);
-            mp = &arg0->parts[8];
+            mp = &actor->parts[8];
             mp->flags |= 0x80;
             mp->blood_timer = 0x40;
             mp->blood_color = 0x00202030;
-            mp = arg0->parts;
+            mp = actor->parts;
             mp->blood_timer = 0x80;
             mp->blood_color = 0x00101030;
             mp->flags |= 0x80;
         }
         break;
     case ZOMBIE_EATEN_LOOP_INIT:
-        arg0->rno.b.b2 = 3;
-        arg0->anim.b.b1 = 0;
-        arg0->anim_speed = -0x8000;
-        arg0->anim.b.b0++;
+        actor->rno.b.b2 = 3;
+        actor->anim.b.b1 = 0;
+        actor->anim_speed = -0x8000;
+        actor->anim.b.b0++;
     case ZOMBIE_EATEN_LOOP_STEP:
-        arg0->anim.b.b2 = 10;
-        arg0->rno.b.b2 += skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+        actor->anim.b.b2 = 10;
+        actor->rno.b.b2 += skelanim_step_euler_keyframe(actor, anim_hdr, anim_data, 0x100);
         break;
     case ZOMBIE_EATEN_PAUSE_INIT:
-        arg0->rno.b.b2 = 5;
-        arg0->pause_timer = (actor_rand_u8() & 0x1F) + 3;
+        actor->rno.b.b2 = 5;
+        actor->pause_timer = (actor_rand_u8() & 0x1F) + 3;
     case ZOMBIE_EATEN_PAUSE_WAIT:
-        arg0->pause_timer--;
-        if (arg0->pause_timer == -1) {
-            arg0->rno.b.b2 = 3;
+        actor->pause_timer--;
+        if (actor->pause_timer == -1) {
+            actor->rno.b.b2 = 3;
         }
         break;
     case ZOMBIE_EATEN_DONE:
-        arg0->rno.w = 0x07000000;
+        actor->rno.w = 0x07000000;
         break;
     }
 }
 
-void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
+void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_data) {
     ZombieCrawlAnimWork sub;
     ZombieSvec sv0;
     ZombieSvec sv1;
@@ -475,132 +475,132 @@ void zombie_update_crawl_blood(ZombieCrawlActor *arg0, s32 arg1, s32 arg2) {
 
     re2_memset(&sub, 0, sizeof(sub));
     sub.bone_mask = 0x7E;
-    if (!(arg0->gore_flags & 1)) {
+    if (!(actor->gore_flags & 1)) {
         return;
     }
 
-    switch (arg0->crawl_state) {
+    switch (actor->crawl_state) {
     case ZOMBIE_CRAWL_INIT:
         {
             ZombieCrawlPart *p;
-            arg0->crawl_anim_frame = 0;
-            arg0->crawl_anim_flags = 7;
-            arg0->crawl_anim_id = arg0->crawl_init_anim;
-            p = &arg0->parts[1];
-            arg0->blood_pos_x = p->pos_x;
-            arg0->blood_pos_z = p->pos_z;
-            arg0->crawl_state = 1;
-            arg0->crawl_yaw = arg0->rot.vy;
-            arg0->crawl_timer = (actor_rand_u8() & 0x1F) + 0xA;
-            shadow_alloc_slot(&arg0->shadow_slot, 0, 0x02BC01F4, 0, &arg0->blood_pos_x);
+            actor->crawl_anim_frame = 0;
+            actor->crawl_anim_flags = 7;
+            actor->crawl_anim_id = actor->crawl_init_anim;
+            p = &actor->parts[1];
+            actor->blood_pos_x = p->pos_x;
+            actor->blood_pos_z = p->pos_z;
+            actor->crawl_state = 1;
+            actor->crawl_yaw = actor->rot.vy;
+            actor->crawl_timer = (actor_rand_u8() & 0x1F) + 0xA;
+            shadow_alloc_slot(&actor->shadow_slot, 0, 0x02BC01F4, 0, &actor->blood_pos_x);
         }
     case ZOMBIE_CRAWL_STAGGER:
-        sub.anim_id = arg0->crawl_anim_id;
-        sub.frame = arg0->crawl_anim_frame;
-        sub.flags = arg0->crawl_anim_flags;
-        skelanim_unpack_masked_bones(&sub, arg0->anim_hdr, arg0->anim_data, 0x200);
-        arg0->crawl_anim_id = sub.anim_id;
-        arg0->crawl_anim_frame = sub.frame;
-        arg0->crawl_anim_flags = sub.flags;
+        sub.anim_id = actor->crawl_anim_id;
+        sub.frame = actor->crawl_anim_frame;
+        sub.flags = actor->crawl_anim_flags;
+        skelanim_unpack_masked_bones(&sub, actor->anim_hdr, actor->anim_data, 0x200);
+        actor->crawl_anim_id = sub.anim_id;
+        actor->crawl_anim_frame = sub.frame;
+        actor->crawl_anim_flags = sub.flags;
         sv0.vx = 0;
-        sv0.vy = arg0->crawl_yaw;
+        sv0.vy = actor->crawl_yaw;
         sv0.vz = 0;
         gte_rot_matrix_yxz(&sv0, &mat);
         sv0.vx = (actor_rand_u8() & 7) + 0xA;
         sv0.vy = 0;
         gte_apply_matrix_sv_asm(&mat, &sv0, &sv1);
-        arg0->blood_pos_x += sv1.vx;
-        arg0->blood_pos_z += sv1.vz;
-        if (--arg0->crawl_timer == 0xFF) {
-            arg0->crawl_state = 2;
+        actor->blood_pos_x += sv1.vx;
+        actor->blood_pos_z += sv1.vz;
+        if (--actor->crawl_timer == 0xFF) {
+            actor->crawl_state = 2;
         }
         break;
     case ZOMBIE_CRAWL_COLLAPSE_INIT:
-        arg0->crawl_anim_id = 1;
-        arg0->crawl_anim_flags = 7;
-        arg0->crawl_anim_frame = 0;
-        arg0->crawl_state = 3;
+        actor->crawl_anim_id = 1;
+        actor->crawl_anim_flags = 7;
+        actor->crawl_anim_frame = 0;
+        actor->crawl_state = 3;
     case ZOMBIE_CRAWL_COLLAPSE_STEP:
-        sub.anim_id = arg0->crawl_anim_id;
-        sub.frame = arg0->crawl_anim_frame;
-        sub.flags = arg0->crawl_anim_flags;
-        arg0->crawl_state += skelanim_unpack_masked_bones(&sub, arg1, arg2, 0x200);
-        arg0->crawl_anim_id = sub.anim_id;
-        arg0->crawl_anim_frame = sub.frame;
-        arg0->crawl_anim_flags = sub.flags;
+        sub.anim_id = actor->crawl_anim_id;
+        sub.frame = actor->crawl_anim_frame;
+        sub.flags = actor->crawl_anim_flags;
+        actor->crawl_state += skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, 0x200);
+        actor->crawl_anim_id = sub.anim_id;
+        actor->crawl_anim_frame = sub.frame;
+        actor->crawl_anim_flags = sub.flags;
         sv0.vx = 0;
-        sv0.vy = arg0->crawl_yaw;
+        sv0.vy = actor->crawl_yaw;
         sv0.vz = 0;
         gte_rot_matrix_yxz(&sv0, &mat);
         sv0.vx = 0x1E;
         sv0.vy = 0;
         gte_apply_matrix_sv_asm(&mat, &sv0, &sv1);
-        arg0->blood_pos_x += sv1.vx;
-        arg0->blood_pos_z += sv1.vz;
+        actor->blood_pos_x += sv1.vx;
+        actor->blood_pos_z += sv1.vz;
         break;
     case ZOMBIE_CRAWL_TWITCH_INIT:
-        arg0->parts[1].flags |= 0x40;
-        arg0->crawl_state = 5;
-        arg0->crawl_anim_id = 0x16;
-        arg0->crawl_anim_frame = 0;
-        arg0->crawl_anim_flags = 7;
-        arg0->crawl_timer = (actor_rand_u8() & 0x1F) + 0xA;
-        shadow_set_slot_color(arg0->shadow_slot, g_game_state.sys_word0);
+        actor->parts[1].flags |= 0x40;
+        actor->crawl_state = 5;
+        actor->crawl_anim_id = 0x16;
+        actor->crawl_anim_frame = 0;
+        actor->crawl_anim_flags = 7;
+        actor->crawl_timer = (actor_rand_u8() & 0x1F) + 0xA;
+        shadow_set_slot_color(actor->shadow_slot, g_game_state.sys_word0);
         if (actor_rand_u8() & 1) {
-            arg0->crawl_state = 8;
+            actor->crawl_state = 8;
             return;
         }
     case ZOMBIE_CRAWL_TWITCH_STEP:
-        sub.anim_id = arg0->crawl_anim_id;
-        sub.frame = arg0->crawl_anim_frame;
-        sub.flags = arg0->crawl_anim_flags;
-        arg0->crawl_state += skelanim_unpack_masked_bones(&sub, arg1, arg2, 0x200);
-        arg0->crawl_anim_id = sub.anim_id;
-        arg0->crawl_anim_frame = sub.frame;
-        arg0->crawl_anim_flags = sub.flags;
+        sub.anim_id = actor->crawl_anim_id;
+        sub.frame = actor->crawl_anim_frame;
+        sub.flags = actor->crawl_anim_flags;
+        actor->crawl_state += skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, 0x200);
+        actor->crawl_anim_id = sub.anim_id;
+        actor->crawl_anim_frame = sub.frame;
+        actor->crawl_anim_flags = sub.flags;
         break;
     case ZOMBIE_CRAWL_REST_INIT:
-        arg0->crawl_timer = (actor_rand_u8() & 0x1F) + 0x3C;
-        arg0->crawl_state = 7;
+        actor->crawl_timer = (actor_rand_u8() & 0x1F) + 0x3C;
+        actor->crawl_state = 7;
         if (!(actor_rand_u8() & 0xF)) {
-            arg0->crawl_state = 8;
+            actor->crawl_state = 8;
             return;
         }
     case ZOMBIE_CRAWL_REST_WAIT:
-        sub.anim_id = arg0->crawl_anim_id;
+        sub.anim_id = actor->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;
-        skelanim_unpack_masked_bones(&sub, arg1, arg2, 0x200);
-        if (--arg0->crawl_timer == 0xFF) {
-            arg0->crawl_state = 5;
+        skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, 0x200);
+        if (--actor->crawl_timer == 0xFF) {
+            actor->crawl_state = 5;
         }
         break;
     case ZOMBIE_CRAWL_STILL:
-        sub.anim_id = arg0->crawl_anim_id;
+        sub.anim_id = actor->crawl_anim_id;
         sub.frame = 0;
         sub.flags = 0;
-        skelanim_unpack_masked_bones(&sub, arg1, arg2, 0x200);
+        skelanim_unpack_masked_bones(&sub, anim_hdr, anim_data, 0x200);
         break;
     }
 
-    if (arg0->crawl_state < 4) {
-        s16 old_vy = arg0->rot.vy;
-        arg0->rot.vy = arg0->crawl_yaw;
-        gte_rot_matrix_yxz(&arg0->rot, &arg0->local_mtx);
-        arg0->rot.vy = old_vy;
-        gte_comp_matrix_asm(&arg0->local_mtx, &sub.root_mtx, &mat);
-        arg0->blood_rot.w[0] = mat.rot.w[0];
-        arg0->blood_rot.w[1] = mat.rot.w[1];
-        arg0->blood_rot.w[2] = mat.rot.w[2];
-        arg0->blood_rot.w[3] = mat.rot.w[3];
-        arg0->blood_rot.w[4] = mat.rot.w[4];
-        arg0->blood_pos_y = sub.root_mtx.t[1] + arg0->blood_y_offset;
+    if (actor->crawl_state < 4) {
+        s16 old_vy = actor->rot.vy;
+        actor->rot.vy = actor->crawl_yaw;
+        gte_rot_matrix_yxz(&actor->rot, &actor->local_mtx);
+        actor->rot.vy = old_vy;
+        gte_comp_matrix_asm(&actor->local_mtx, &sub.root_mtx, &mat);
+        actor->blood_rot.w[0] = mat.rot.w[0];
+        actor->blood_rot.w[1] = mat.rot.w[1];
+        actor->blood_rot.w[2] = mat.rot.w[2];
+        actor->blood_rot.w[3] = mat.rot.w[3];
+        actor->blood_rot.w[4] = mat.rot.w[4];
+        actor->blood_pos_y = sub.root_mtx.t[1] + actor->blood_y_offset;
     }
 
-    shadow_update_slot_pos(arg0->shadow_slot, arg0->floor_y, arg0->crawl_yaw, (arg0->flags & 0x400) >> 9);
+    shadow_update_slot_pos(actor->shadow_slot, actor->floor_y, actor->crawl_yaw, (actor->flags & 0x400) >> 9);
 }
 
-void zombie_update_severed_head(ZombieHeadActor *arg0) {
+void zombie_update_severed_head(ZombieHeadActor *actor) {
     ZombieHeadMtx mat;
     SVECTOR sv = k_zombie_severed_head_vel;
     VECTOR old_pos;
@@ -608,15 +608,15 @@ void zombie_update_severed_head(ZombieHeadActor *arg0) {
     ZombieHeadPart *p;
     s16 floor_y;
 
-    if (arg0->gore_flags & 0x180) {
-        base = arg0->parts;
+    if (actor->gore_flags & 0x180) {
+        base = actor->parts;
         p = &base[8];
-        if (arg0->gore_flags & 0x80) {
-            arg0->status_flags = 1;
+        if (actor->gore_flags & 0x80) {
+            actor->status_flags = 1;
             base[8].flags |= 0x8040;
-            arg0->gore_flags = (arg0->gore_flags & ~0x80) | 0x100;
+            actor->gore_flags = (actor->gore_flags & ~0x80) | 0x100;
             mat = k_gte_identity_mtx;
-            gte_rot_matrix_y(arg0->yaw + 0x800, &mat);
+            gte_rot_matrix_y(actor->yaw + 0x800, &mat);
             gte_apply_matrix_sv_asm(&mat, &sv, &base[8].vel);
             p->bounce_count = 2;
         }
@@ -636,13 +636,13 @@ void zombie_update_severed_head(ZombieHeadActor *arg0) {
             p->vel.vz *= -1;
             esp_spawn_basic(0x3E8, (actor_rand_u8() & 0xFF) << 4, &base[8].world_mtx, NULL);
             if (--p->bounce_count == -1) {
-                arg0->gore_flags &= ~0x100;
+                actor->gore_flags &= ~0x100;
                 base[8].flags = 0;
                 esp_kill_by_bank_id(5, 3, &base[8].world_mtx);
                 return;
             }
             if (sca_check_actor_collision(&base[8].pos, 100, 1 << (p->pos.vy / -1800), 0x2000) != 0) {
-                arg0->gore_flags &= ~0x100;
+                actor->gore_flags &= ~0x100;
                 base[8].flags = 0;
                 esp_kill_by_bank_id(5, 3, &base[8].world_mtx);
                 return;
@@ -658,9 +658,9 @@ void zombie_update_severed_head(ZombieHeadActor *arg0) {
             old_pos.vy = 0;
             old_pos.vx = 0;
             esp_spawn_basic(0x3E8, (actor_rand_u8() & 0xFF) << 4, &p->world_mtx, NULL);
-            sndmgr_queue_actor_sfx(7, arg0);
+            sndmgr_queue_actor_sfx(7, actor);
             if (--p->bounce_count == -1) {
-                arg0->gore_flags &= ~0x100;
+                actor->gore_flags &= ~0x100;
                 p->flags = 0;
                 esp_kill_by_bank_id(5, 3, &p->world_mtx);
             }
@@ -668,31 +668,31 @@ void zombie_update_severed_head(ZombieHeadActor *arg0) {
     }
 }
 
-void zombie_spawn_water_splash(ZombieSplashActor *arg0) {
-    ZombieSplashVec sp10;
-    ZombieSplashVec sp18;
+void zombie_spawn_water_splash(ZombieSplashActor *actor) {
+    ZombieSplashVec base_pos;
+    ZombieSplashVec fwd_pos;
     ZombieSplashPart *p;
     void *m;
 
-    m = arg0->actor_mtx;
-    p = arg0->parts;
+    m = actor->actor_mtx;
+    p = actor->parts;
     gte_comp_matrix_asm(m, p->local_mtx, p->world_mtx);
-    sp10.vx = p->pos_x_lo;
-    sp10.vy = arg0->water_y;
-    sp10.vz = p->pos_z_lo;
-    sp18.vx = 0x12C;
-    sp18.vy = 0;
-    sp18.vz = 0;
-    gte_apply_matrix_sv_asm(m, &sp18, &sp18);
-    sp18.vx += sp10.vx;
-    sp18.vy += sp10.vy;
-    sp18.vz += sp10.vz;
+    base_pos.vx = p->pos_x_lo;
+    base_pos.vy = actor->water_y;
+    base_pos.vz = p->pos_z_lo;
+    fwd_pos.vx = 0x12C;
+    fwd_pos.vy = 0;
+    fwd_pos.vz = 0;
+    gte_apply_matrix_sv_asm(m, &fwd_pos, &fwd_pos);
+    fwd_pos.vx += base_pos.vx;
+    fwd_pos.vy += base_pos.vy;
+    fwd_pos.vz += base_pos.vz;
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  (s16)(arg0->yaw - ((actor_rand_u8() & 0xFF) * 4)), &k_gte_identity_mtx, &sp18);
+                  (s16)(actor->yaw - ((actor_rand_u8() & 0xFF) * 4)), &k_gte_identity_mtx, &fwd_pos);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  (s16)(arg0->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0x400)), &k_gte_identity_mtx, &sp18);
+                  (s16)(actor->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0x400)), &k_gte_identity_mtx, &fwd_pos);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  (s16)(arg0->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0x800)), &k_gte_identity_mtx, &sp10);
+                  (s16)(actor->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0x800)), &k_gte_identity_mtx, &base_pos);
     esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0xC00) | 0x1A000000,
-                  (s16)(arg0->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0xC00)), &k_gte_identity_mtx, &sp10);
+                  (s16)(actor->yaw - (((actor_rand_u8() & 0xFF) * 4) - 0xC00)), &k_gte_identity_mtx, &base_pos);
 }

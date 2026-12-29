@@ -261,13 +261,13 @@ extern s32 pl_apply_damage(s32, s32);
 extern void skelanim_step_euler_keyframe(PlayerAimWork *, s32, s32, s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
-s32 wpn_step_angle_toward(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void wpn_vec_to_yaw_pitch(Vec3s *arg0, Vec3s *arg1);
-s32 wpn_atan2_12bit(s32 arg0, s32 arg1);
-EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3);
-s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2);
+s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, s32 out_ang_ptr);
+void wpn_vec_to_yaw_pitch(Vec3s *dir_vec, Vec3s *out_angles);
+s32 wpn_atan2_12bit(s32 dx, s32 dz);
+EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags);
+s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask);
 
-void wpn_bowgun_update_bolts(BowgunActor *arg0) {
+void wpn_bowgun_update_bolts(BowgunActor *player) {
     Vec3s v1;
     Vec3s v2;
     GteMatrix mat;
@@ -275,12 +275,12 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
     Vec3s pad_v3;
     Vec3s v4;
     Vec3us v5;
-    Arr4s sp60 = k_wpn_bowgun_bolt_hitbox;
-    u16 sp68;
+    Arr4s bolt_hitbox = k_wpn_bowgun_bolt_hitbox;
+    u16 stepped_ang;
     s32 i = 6;
     u8 flag = 1;
     s16 scale = 0x1000;
-    BowgunBoltPart *p = &arg0->parts_work[20];
+    BowgunBoltPart *p = &player->parts_work[20];
     BowgunBoltPart *tp;
     BowgunBoltPart *tp2;
     u32 part_idx;
@@ -352,12 +352,12 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                     v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
                     v3.z = (tp2->mat.tz - p->mat.tz) >> 3;
                     wpn_vec_to_yaw_pitch(&v3, &v4);
-                    if (tgt != arg0 && p->timer != 0) {
-                        u16 *p68 = &sp68;
-                        wpn_step_angle_toward(v4.y, (s16)v5.y, 0x18, p68);
-                        v5.y = sp68;
-                        wpn_step_angle_toward(v4.z, v5.z, 0x40, p68);
-                        v5.z = sp68;
+                    if (tgt != player && p->timer != 0) {
+                        u16 *ang_ptr = &stepped_ang;
+                        wpn_step_angle_toward(v4.y, (s16)v5.y, 0x18, ang_ptr);
+                        v5.y = stepped_ang;
+                        wpn_step_angle_toward(v4.z, v5.z, 0x40, ang_ptr);
+                        v5.z = stepped_ang;
                         gte_rot_matrix_yxz(&v5, &p->mat);
                         p->timer--;
                     }
@@ -380,7 +380,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                         p->state = 2;
                         p->wobble_dir = 1;
                     }
-                    p->hit_enemy = wpn_check_box_hit_enemies(&p->mat.tx, p->hitbox_yaw, &sp60, 0xC);
+                    p->hit_enemy = wpn_check_box_hit_enemies(&p->mat.tx, p->hitbox_yaw, &bolt_hitbox, 0xC);
                     if (p->hit_enemy != NULL) {
                         part_idx = (u16)wpn_find_nearest_enemy_bone(p->hit_enemy, &p->mat, &k_wpn_bowgun_bone_mask);
                     }
@@ -452,7 +452,7 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
                 p->flags = 0;
                 p[1].flags = 0;
                 p->state = 0xFF;
-                tp = &arg0->parts_work[11];
+                tp = &player->parts_work[11];
                 p->parent_mtx = &tp->mat;
                 p->parent_part = tp;
                 p->flags |= 0x40;
@@ -525,92 +525,92 @@ void wpn_bowgun_update_bolts(BowgunActor *arg0) {
     } while (--i != 0);
 }
 
-s32 wpn_step_angle_toward(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 temp_a1;
-    s16 var_v1;
-    s32 temp_t0;
+s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, s32 out_ang_ptr) {
+    s16 neg_step;
+    s16 next_ang;
+    s32 delta;
 
-    temp_t0 = (arg2 + (arg0 - arg1)) & 0xFFF;
-    temp_a1 = arg1 - arg2;
-    if (temp_t0 < ((s32) (arg2 << 0x10) >> 0xF)) {
-        (*(s16 *)(arg3)) = (s16) arg0;
+    delta = (step_ang + (target_ang - cur_ang)) & 0xFFF;
+    neg_step = cur_ang - step_ang;
+    if (delta < ((s32) (step_ang << 0x10) >> 0xF)) {
+        (*(s16 *)(out_ang_ptr)) = (s16) target_ang;
         return 0;
     }
-    var_v1 = temp_a1;
-    if ((u32) temp_t0 < 0x801U) {
-        var_v1 = temp_a1 + (arg2 * 2);
+    next_ang = neg_step;
+    if ((u32) delta < 0x801U) {
+        next_ang = neg_step + (step_ang * 2);
     }
-    (*(s16 *)(arg3)) = var_v1;
+    (*(s16 *)(out_ang_ptr)) = next_ang;
     return 1;
 }
 
-void wpn_vec_to_yaw_pitch(Vec3s *arg0, Vec3s *arg1) {
+void wpn_vec_to_yaw_pitch(Vec3s *dir_vec, Vec3s *out_angles) {
     s16 r1;
     s16 r2;
 
-    r1 = wpn_atan2_12bit(arg0->x, arg0->z);
-    r2 = (wpn_atan2_12bit(gte_sqrt_u32(arg0->x * arg0->x + arg0->z * arg0->z), -arg0->y) - 0x400) & 0xFFF;
-    arg1->x = 0;
-    arg1->y = r1;
-    arg1->z = r2;
+    r1 = wpn_atan2_12bit(dir_vec->x, dir_vec->z);
+    r2 = (wpn_atan2_12bit(gte_sqrt_u32(dir_vec->x * dir_vec->x + dir_vec->z * dir_vec->z), -dir_vec->y) - 0x400) & 0xFFF;
+    out_angles->x = 0;
+    out_angles->y = r1;
+    out_angles->z = r2;
 }
 
-s32 wpn_atan2_12bit(s32 arg0, s32 arg1) {
+s32 wpn_atan2_12bit(s32 dx, s32 dz) {
     s32 ret;
     s32 ang;
 
     ret = 0x400;
-    if (arg1 > 0) {
+    if (dz > 0) {
         ret = 0xC00;
     }
-    if (arg0 != 0) {
-        ang = gte_ratan((arg1 << 0xC) / arg0);
-        if (arg0 < 0) {
+    if (dx != 0) {
+        ang = gte_ratan((dz << 0xC) / dx);
+        if (dx < 0) {
             return (0x800 - ang) & 0xFFF;
         }
         return (0x1000 - ang) & 0xFFF;
     }
-    if ((((u32)arg1) << 1) & 1U) {
-        s32 d0 = arg1 ^ 3;
+    if ((((u32)dz) << 1) & 1U) {
+        s32 d0 = dz ^ 3;
         ret += d0;
     }
     return ret;
 }
 
-EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3) {
+EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags) {
     GameStateEnemyHit *g = (GameStateEnemyHit *)g_game_state;
     EnemyHitObj *ret = 0;
     EnemyHitObj **pp;
     u32 sh;
     u8 one = 1;
     u8 active;
-    s16 arg1;
+    s16 yaw;
 
     active = g->enemy_count;
-    arg1 = arg1_in;
+    yaw = yaw_in;
     if (active == 0) {
         return 0;
     }
 
     pp = g_enemy_ptr_list;
-    sh = arg3 >> 28;
+    sh = hit_flags >> 28;
     do {
         EnemyHitObj *o = *pp;
         if ((o->flags & 1) && o->invuln_timer == 0 && o->hp >= 0 && !(o->status_flags & 0xC000)) {
             s32 y0;
             o->hit_dir_flags &= 0xFF00;
             y0 = o->pos_y + o->center_y_off + 100;
-            if ((u32)(y0 + o->half_height - arg0->y) < (u32)((o->half_height + 100) * 2)) {
-                arg2->half_d += o->hit_radius_bonus >> 2;
-                arg2->half_w += o->hit_radius_bonus >> 2;
-                if (wpn_test_obb_hit_pos(arg0, arg1, o->world_mtx, arg2) != 0) {
+            if ((u32)(y0 + o->half_height - origin->y) < (u32)((o->half_height + 100) * 2)) {
+                hitbox->half_d += o->hit_radius_bonus >> 2;
+                hitbox->half_w += o->hit_radius_bonus >> 2;
+                if (wpn_test_obb_hit_pos(origin, yaw, o->world_mtx, hitbox) != 0) {
                     u16 flg = o->hit_dir_flags | 1;
                     ret = o;
                     ret->hit_dir_flags = flg;
-                    if (arg3 & 0x10000) {
+                    if (hit_flags & 0x10000) {
                         DmgEntry *dmg;
                         dmg = g_wpn_em_dmg_table_ptrs[ret->actor_id - 0x10];
-                        dmg += (arg3 & 0xFFFF) - 1;
+                        dmg += (hit_flags & 0xFFFF) - 1;
                         ret->hp -= (dmg->dmg_packed >> (sh * 10)) & 0x3FF;
                         if (ret->state.l != 0x020C0000) {
                             ret->prev_state = ret->state.l;
@@ -620,23 +620,23 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
                             ret->state.l = 0x03000000;
                         }
                         ret->hit_zone = one;
-                        if (arg3 & 0x20000) {
+                        if (hit_flags & 0x20000) {
                             s32 half = ret->center_y_off >> 1;
-                            if (ret->pos_y + half < arg0->y) {
+                            if (ret->pos_y + half < origin->y) {
                                 ret->hit_zone = 0;
                             }
                             if (ret->flags & 0x10000000) {
-                                if (arg0->y < ret->pos_y + half * 2 + half) {
+                                if (origin->y < ret->pos_y + half * 2 + half) {
                                     ret->hit_zone = 2;
                                 }
                             }
                         }
-                        ret->state.b.b1 = arg3;
+                        ret->state.b.b1 = hit_flags;
                         ret->hit_zone += sh * 3;
                         ret->invuln_timer &= 0x80;
                         ret->invuln_timer |= (dmg->stun_flags >> 9) & 0x7F;
                         {
-                            s32 ang = actor_atan2_xz(arg0->x.s.l, arg0->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
+                            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
                             ang -= ret->rot_y;
                             if (((ang + 0x400) & 0xFFF) < 0x800) {
                                 ret->hit_dir_flags |= 0x20;
@@ -652,8 +652,8 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
                         break;
                     }
                 } else {
-                    arg2->half_d -= o->hit_radius_bonus >> 2;
-                    arg2->half_w -= o->hit_radius_bonus >> 2;
+                    hitbox->half_d -= o->hit_radius_bonus >> 2;
+                    hitbox->half_w -= o->hit_radius_bonus >> 2;
                 }
             }
         }
@@ -663,13 +663,13 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
         }
     } while (pp != g->enemy_list_end);
 
-    if (arg3 & 0x10000) {
+    if (hit_flags & 0x10000) {
         return ret;
     }
     if (ret != 0) {
         DmgEntry *dmg;
         dmg = g_wpn_em_dmg_table_ptrs[ret->actor_id - 0x10];
-        dmg += (arg3 & 0xFFFF) - 1;
+        dmg += (hit_flags & 0xFFFF) - 1;
         ret->hp -= (dmg->dmg_packed >> (sh * 10)) & 0x3FF;
         if (ret->state.l != 0x020C0000 && ret->state.l != 0x30C00000) {
             ret->prev_state = ret->state.l;
@@ -679,28 +679,28 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
             ret->state.l = 0x03000000;
         }
         ret->hit_zone = 1;
-        if (arg3 & 0x20000) {
+        if (hit_flags & 0x20000) {
             s32 half = ret->center_y_off >> 1;
-            if (ret->pos_y + half < arg0->y) {
+            if (ret->pos_y + half < origin->y) {
                 ret->hit_zone = 0;
             }
             if (ret->flags & 0x10000000) {
-                if (arg0->y < ret->pos_y + half * 2 + half) {
+                if (origin->y < ret->pos_y + half * 2 + half) {
                     ret->hit_zone = 2;
                 }
             }
         }
-        if (arg3 & 0x40000) {
+        if (hit_flags & 0x40000) {
             if (ret->floor_no == ((GameStateEnemyHit *)g_game_state)->player_actor->floor_no) {
                 ret->hit_zone = 0;
             }
         }
-        ret->state.b.b1 = arg3;
+        ret->state.b.b1 = hit_flags;
         ret->hit_zone += sh * 3;
         ret->invuln_timer &= 0x80;
         ret->invuln_timer |= (dmg->stun_flags >> 9) & 0x7F;
         {
-            s32 ang = actor_atan2_xz(arg0->x.s.l, arg0->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
+            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
             ang -= ret->rot_y;
             if (((ang + 0x400) & 0xFFF) < 0x800) {
                 ret->hit_dir_flags |= 0x20;
@@ -717,7 +717,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *arg0, s32 arg1_in, HitBox *arg2, 
     return 0;
 }
 
-PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
+PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg) {
     PlayerHitWork *pl;
     PlayerHitWork **pp;
     s32 i;
@@ -739,19 +739,19 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
             i++;
         } else {
             pl->hit_dir_flags &= 0xFF00;
-            if ((u32)((pl->pos_y + pl->center_y_off + pl->half_height) - arg0->y) < (u32)(pl->half_height * 2)) {
-                dx = arg0->x - pl->pos_x;
-                dz = arg0->z - pl->pos_z;
-                if (gte_sqrt_u32(dx * dx + dz * dz) < arg1) {
+            if ((u32)((pl->pos_y + pl->center_y_off + pl->half_height) - origin->y) < (u32)(pl->half_height * 2)) {
+                dx = origin->x - pl->pos_x;
+                dz = origin->z - pl->pos_z;
+                if (gte_sqrt_u32(dx * dx + dz * dz) < radius) {
                     ret = pl;
                     ret->state = 0x02000000;
                     if (i != 0) {
-                        ret->hp -= arg2;
-                        ((GameStatePlayerHit *)g_game_state)->partner_hp -= arg2;
+                        ret->hp -= dmg;
+                        ((GameStatePlayerHit *)g_game_state)->partner_hp -= dmg;
                         if (ret->hp < 0) {
                             ret->state = 0x03000000;
                         }
-                    } else if (pl_apply_damage(arg2, 0) == 2) {
+                    } else if (pl_apply_damage(dmg, 0) == 2) {
                         ret->state = 0x03000000;
                     }
                 }
@@ -760,19 +760,19 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *arg0, u32 arg1, s32 arg2) {
             pp++;
         }
     } while (--cnt != 0);
-    if (((u32)arg0 << 1) & 1U) {
-        pp = (PlayerHitWork **)((u32)pp + (u32)arg0);
-        pp = (PlayerHitWork **)((u32)pp + (u32)arg0);
-        pp = (PlayerHitWork **)((u32)pp + (u32)arg0);
-        i += (s32)arg0;
-        i += (s32)arg0;
-        i += (s32)arg0;
+    if (((u32)origin << 1) & 1U) {
+        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
+        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
+        pp = (PlayerHitWork **)((u32)pp + (u32)origin);
+        i += (s32)origin;
+        i += (s32)origin;
+        i += (s32)origin;
         if (pp && i) ret = NULL;
     }
     return ret;
 }
 
-s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2) {
+s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask) {
     s32 dx;
     s32 dz;
     s32 dy;
@@ -785,20 +785,20 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2) {
     BowgunBoltPart *part;
 
     best_dist = 0x7FFFFFFF;
-    if (arg0->actor_id < 0x10U) {
+    if (enemy->actor_id < 0x10U) {
         return 0;
     }
     count = 4;
-    bone_ptr = &arg2[(arg0->actor_id * 8) - 0x80];
+    bone_ptr = &bone_mask[(enemy->actor_id * 8) - 0x80];
     idx = 0;
     do {
-        part = &arg0->parts_work[*bone_ptr];
-        dy = part->mat.ty - arg1->ty;
+        part = &enemy->parts_work[*bone_ptr];
+        dy = part->mat.ty - bolt_mtx->ty;
         if (dy < 0) {
             dy = -dy;
         }
-        dx = part->mat.tx - arg1->tx;
-        dz = part->mat.tz - arg1->tz;
+        dx = part->mat.tx - bolt_mtx->tx;
+        dz = part->mat.tz - bolt_mtx->tz;
         dist = dy + gte_sqrt_u32((dx * dx) + (dz * dz));
         if (dist < best_dist) {
             best_dist = dist;
@@ -811,81 +811,81 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *arg0, GteMatrix *arg1, u8 *arg2) {
     return best_packed;
 }
 
-void wpn_dispatch_auto_weapon_state(PlayerAimWork *arg0) {
-    k_wpn_auto_state_table[arg0->state_sub.b.state]();
+void wpn_dispatch_auto_weapon_state(PlayerAimWork *player) {
+    k_wpn_auto_state_table[player->state_sub.b.state]();
 }
 
-void wpn_action_hold_aim_heavy(PlayerAimWork *arg0, s32 arg1, s32 arg2, u32 arg3) {
+void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {
     s16 tbl[5] = { 0, 18, 12, 0, 15 };
-    u16 idx = arg0->aim_pose_flags.raw >> 13;
+    u16 idx = player->aim_pose_flags.raw >> 13;
 
-    if (arg0->state_sub.b.sub_state == 0) {
-        if (((u32)arg0 << 1) & 1U) {
-            idx = arg3;
+    if (player->state_sub.b.sub_state == 0) {
+        if (((u32)player << 1) & 1U) {
+            idx = pad_input;
         }
-        arg0->state_sub.b.sub_state = 1;
-        arg0->anim_seq_state = (tbl[idx] << 24) + 0x700;
+        player->state_sub.b.sub_state = 1;
+        player->anim_seq_state = (tbl[idx] << 24) + 0x700;
         ((GameStateAim *)g_game_state)->weapon_status_flags |= 0x18;
     }
 
-    if (!(arg3 & 0x100)) {
-        arg0->state_sub.h = 0x300;
+    if (!(pad_input & 0x100)) {
+        player->state_sub.h = 0x300;
         return;
     }
 
-    if ((arg0->weapon_id_flags & 0xFFF) != 0xE && (arg0->weapon_id_flags & 0xFFF) != 0x12) {
+    if ((player->weapon_id_flags & 0xFFF) != 0xE && (player->weapon_id_flags & 0xFFF) != 0x12) {
         s32 sy = ((GameStateAim *)g_game_state)->analog_stick_y;
-        if ((arg3 & 0x10) || k_analog_stick_deadzone_pos_y < sy) {
-            if (!(arg0->aim_pose_flags.raw & 0x8000)) {
-                arg0->state_sub.b.sub_state = 0;
-                idx = (arg0->aim_pose_flags.raw & 0x1FFF) | 0x8000;
-                arg0->aim_pose_flags.raw = idx;
+        if ((pad_input & 0x10) || k_analog_stick_deadzone_pos_y < sy) {
+            if (!(player->aim_pose_flags.raw & 0x8000)) {
+                player->state_sub.b.sub_state = 0;
+                idx = (player->aim_pose_flags.raw & 0x1FFF) | 0x8000;
+                player->aim_pose_flags.raw = idx;
                 return;
             }
         }
-        if ((arg3 & 0x20) || sy < k_analog_stick_deadzone_neg_y) {
-            if (!(arg0->aim_pose_flags.raw & 0x2000)) {
-                arg0->state_sub.b.sub_state = 0;
-                arg0->aim_pose_flags.raw = (arg0->aim_pose_flags.raw & 0x1FFF) | 0x2000;
+        if ((pad_input & 0x20) || sy < k_analog_stick_deadzone_neg_y) {
+            if (!(player->aim_pose_flags.raw & 0x2000)) {
+                player->state_sub.b.sub_state = 0;
+                player->aim_pose_flags.raw = (player->aim_pose_flags.raw & 0x1FFF) | 0x2000;
                 return;
             }
         }
-        if (!(arg3 & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(arg0->aim_pose_flags.raw & 0x4000)) {
-            arg0->state_sub.b.sub_state = 0;
-            arg0->aim_pose_flags.raw = (arg0->aim_pose_flags.raw & 0x1FFF) | 0x4000;
+        if (!(pad_input & 0x30) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(player->aim_pose_flags.raw & 0x4000)) {
+            player->state_sub.b.sub_state = 0;
+            player->aim_pose_flags.raw = (player->aim_pose_flags.raw & 0x1FFF) | 0x4000;
             return;
         }
     }
 
     if (!(((GameStateAim *)g_game_state)->config_flags & 1)) {
         if (((GameStateAim *)g_game_state)->pad_held & 4) {
-            arg0->state_sub.h = 0x500;
+            player->state_sub.h = 0x500;
         }
     }
 
-    if (arg3 & 0x40) {
-        if (statmenu_has_weapon_ammo(arg0->weapon_id_flags & 0xFFF) != 0) {
-            arg0->state_sub.h = 0x200;
+    if (pad_input & 0x40) {
+        if (statmenu_has_weapon_ammo(player->weapon_id_flags & 0xFFF) != 0) {
+            player->state_sub.h = 0x200;
             return;
         }
         if (((GameStateAim *)g_game_state)->pad_trigger & 0x40) {
             if (statmenu_can_reload_equipped()) {
-                arg0->state_sub.h = 0x400;
+                player->state_sub.h = 0x400;
             } else {
-                sndmgr_queue_sfx_3d(0x01010001, &arg0->pos_x);
+                sndmgr_queue_sfx_3d(0x01010001, &player->pos_x);
             }
         }
     }
 
     {
         s32 sx = ((GameStateAim *)g_game_state)->analog_stick_x;
-        if ((arg3 & 8) || sx < k_analog_stick_deadzone_neg_x) {
-            arg0->rot_y -= 0x40;
+        if ((pad_input & 8) || sx < k_analog_stick_deadzone_neg_x) {
+            player->rot_y -= 0x40;
         }
-        if ((arg3 & 2) || k_analog_stick_deadzone_pos_x < sx) {
-            arg0->rot_y += 0x40;
+        if ((pad_input & 2) || k_analog_stick_deadzone_pos_x < sx) {
+            player->rot_y += 0x40;
         }
     }
 
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
+    skelanim_step_euler_keyframe(player, anim_tbl, anim_data, 0x200);
 }

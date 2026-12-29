@@ -498,11 +498,11 @@ extern s32 gte_sqrt_u32(s32);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern s32 sndmgr_queue_sfx_3d();
 extern void re2_memset();
-void roach_player_grab_update(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void roach_snap_to_pipe(RoachCrawlWork *arg0);
+void roach_player_grab_update(void *player, s32 skel_data, s32 anim_data, s32 key_held);
+void roach_snap_to_pipe(RoachCrawlWork *roach);
 u32 roach_alloc_latch_slot(void);
-void roach_spawn_hit_effect(void *arg0, s32 arg1);
-void roach_spawn_esp(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void roach_spawn_hit_effect(void *actor, s32 weapon_id);
+void roach_spawn_esp(void *actor, s32 bank_id, s32 seq_id, s32 spawn_param);
 
 extern u8 g_game_state[];
 extern u8 k_roach_latch_point_tbl[];
@@ -526,10 +526,10 @@ extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void roach_update(RoachUpdateWork *arg0) {
-    RoachLatchPosEntry *ent = &((RoachLatchPosEntry *)k_roach_latch_point_tbl)[arg0->latch_slot];
+void roach_update(RoachUpdateWork *roach) {
+    RoachLatchPosEntry *ent = &((RoachLatchPosEntry *)k_roach_latch_point_tbl)[roach->latch_slot];
 
-    if (arg0 == ((GameState *)g_game_state)->s18000.lead_roach_ptr) {
+    if (roach == ((GameState *)g_game_state)->s18000.lead_roach_ptr) {
         if (g_roach_latched_count[0] != 0) {
             if (((GameState *)g_game_state)->s18000.pl_hp > 0 && !(((GameState *)g_game_state)->s18000.game_flags & 0x04000000)) {
                 pad_rumble_add_large(1, g_roach_rumble_power_tbl[g_roach_latched_count[0]], 0);
@@ -543,113 +543,113 @@ void roach_update(RoachUpdateWork *arg0) {
             }
         }
     }
-    if ((arg0->routine & ~0xFF) == 0x01030100) {
-        arg0->pos_x = ent->ofs_x;
-        arg0->pos_y = ent->ofs_y;
-        arg0->pos_z = ent->ofs_z;
+    if ((roach->routine & ~0xFF) == 0x01030100) {
+        roach->pos_x = ent->ofs_x;
+        roach->pos_y = ent->ofs_y;
+        roach->pos_z = ent->ofs_z;
     }
     if (!(((GameState *)g_game_state)->s18000.scenario_flags & 0x20000000)) {
-        if (arg0->hit_cooldown & 0x7F) {
-            arg0->hit_cooldown--;
+        if (roach->hit_cooldown & 0x7F) {
+            roach->hit_cooldown--;
         }
-        k_roach_main_state_tbl[((RoachRoutineBytes *)arg0)->routine_0](arg0, arg0->anim_data_ptr, arg0->bone_data_ptr);
-        actor_trigger_anim_sfx(arg0);
-        if (arg0->ai_flags & 8) {
-            if (arg0->pos_x >= -0x1C83) {
-                arg0->pos_x = -0x1C84;
+        k_roach_main_state_tbl[((RoachRoutineBytes *)roach)->routine_0](roach, roach->anim_data_ptr, roach->bone_data_ptr);
+        actor_trigger_anim_sfx(roach);
+        if (roach->ai_flags & 8) {
+            if (roach->pos_x >= -0x1C83) {
+                roach->pos_x = -0x1C84;
             }
-            if (arg0->pos_x < -0x6978) {
-                arg0->pos_x = -0x6978;
+            if (roach->pos_x < -0x6978) {
+                roach->pos_x = -0x6978;
             }
-            if (arg0->player_dist < 0x226U && (((GameState *)g_game_state)->s18000.pl_pos_y - 0x20) < arg0->pos_y && arg0->stomp_flag == 0) {
+            if (roach->player_dist < 0x226U && (((GameState *)g_game_state)->s18000.pl_pos_y - 0x20) < roach->pos_y && roach->stomp_flag == 0) {
                 if ((u32)(((GameState *)g_game_state)->s18000.pl_routine_1 - 1) < 4U) {
-                    arg0->stomp_flag = 1;
-                    arg0->hp = -1;
-                    arg0->ai_flags |= 4;
-                    arg0->be_flg |= 0xA;
+                    roach->stomp_flag = 1;
+                    roach->hp = -1;
+                    roach->ai_flags |= 4;
+                    roach->be_flg |= 0xA;
                     if (g_roach_rumble_decay_timer < 0xA0U) {
                         pad_rumble_add_small(2, 0);
                     }
-                    arg0->routine = 0x03000000;
+                    roach->routine = 0x03000000;
                 }
             }
         }
         if (g_roach_latched_count[0] < 3U) {
             g_roach_swarm_drain_timer = 0;
         }
-        if (g_roach_swarm_kill_flag != 0 && !(arg0->ai_flags & 1)) {
-            arg0->routine = 0x01020000;
+        if (g_roach_swarm_kill_flag != 0 && !(roach->ai_flags & 1)) {
+            roach->routine = 0x01020000;
         }
-        if (arg0->burn_fx_timer != 0) {
-            if (arg0->burn_fx_timer == 1) {
-                roach_spawn_esp(arg0, 6, 0, 0xC00);
+        if (roach->burn_fx_timer != 0) {
+            if (roach->burn_fx_timer == 1) {
+                roach_spawn_esp(roach, 6, 0, 0xC00);
             }
-            arg0->burn_fx_timer--;
+            roach->burn_fx_timer--;
         }
-        col_update_actor_cylinders(arg0, ((GameState *)g_game_state)->s18000.player_ptr + 0x28);
+        col_update_actor_cylinders(roach, ((GameState *)g_game_state)->s18000.player_ptr + 0x28);
     }
 }
 
-void roach_init(RoachInitWork *arg0, s32 arg1, s32 arg2) {
-    Parts *parts = arg0->parts;
+void roach_init(RoachInitWork *roach, s32 skel_data, s32 anim_data) {
+    Parts *parts = roach->parts;
     RoachPipeState *sub;
     u16 status;
 
     ((RoachInitGameState *)g_game_state)->pl_grab_cb = roach_player_grab_update;
-    status = arg0->status_flags;
-    arg0->routine = 0x01000000;
-    arg0->hp = 0xA;
-    arg0->floor_id = 0;
+    status = roach->status_flags;
+    roach->routine = 0x01000000;
+    roach->hp = 0xA;
+    roach->floor_id = 0;
     ((RoachLatchMask *)&g_roach_latch_slot_mask)->mask = 0;
     g_roach_latched_count[0] = 0;
     g_roach_swarm_drain_timer = 0;
     g_roach_swarm_kill_flag = 0;
-    arg0->ai_var_2 = 0;
-    arg0->ai_var_1 = 0;
-    arg0->ai_var_0 = 0;
-    arg0->pipe_state.pipe_angle = 0;
-    arg0->pipe_state.pipe_ang_step = 0;
-    arg0->pipe_state.target_yaw = 0;
-    arg0->pipe_state.ai_flags = 0;
-    arg0->pipe_state.latch_slot = 0;
-    arg0->status_flags = status | 0x2000;
-    arg0->be_flg |= 0x800000;
-    sub = &arg0->pipe_state;
+    roach->ai_var_2 = 0;
+    roach->ai_var_1 = 0;
+    roach->ai_var_0 = 0;
+    roach->pipe_state.pipe_angle = 0;
+    roach->pipe_state.pipe_ang_step = 0;
+    roach->pipe_state.target_yaw = 0;
+    roach->pipe_state.ai_flags = 0;
+    roach->pipe_state.latch_slot = 0;
+    roach->status_flags = status | 0x2000;
+    roach->be_flg |= 0x800000;
+    sub = &roach->pipe_state;
     sub->latch_pos_z = 0;
     sub->latch_pos_y = 0;
-    arg0->pipe_state.latch_pos_x = 0;
-    arg0->pipe_state.stomp_flag = 0;
-    arg0->pipe_state.burn_fx_timer = 0;
-    arg0->anim_state = 0x01000000;
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x100);
+    roach->pipe_state.latch_pos_x = 0;
+    roach->pipe_state.stomp_flag = 0;
+    roach->pipe_state.burn_fx_timer = 0;
+    roach->anim_state = 0x01000000;
+    skelanim_step_euler_keyframe(roach, skel_data, anim_data, 0x100);
     parts->wing_l_visible = 0;
     parts->wing_r_visible = 0;
-    arg0->local_rot_y = 0xC00;
-    arg0->local_rot_x = 0;
-    arg0->local_rot_z = 0;
-    arg0->be_flg |= 0x02000000;
-    arg0->local_mtx = k_gte_identity_mtx;
-    arg0->scale_param = 1;
-    arg0->col_ceil = 0x64;
-    arg0->col_ofs_z = 0;
-    arg0->col_rad_y = 0;
-    arg0->col_rad_x = 0;
-    arg0->col_ofs_x = 1;
-    arg0->col_rad_z = 1;
-    arg0->col_ofs_y = 1;
-    arg0->col_floor = 1;
-    arg0->sight_range = 0x320;
-    em_util_reset_local_rot_mtx(arg0);
-    arg0->rot_y = (actor_rand_u8() & 0xFF) * 0x10;
-    arg0->rot_z = 0;
-    roach_snap_to_pipe((RoachCrawlWork *)arg0);
-    arg0->be_flg |= 0x1C000002;
-    shadow_alloc_slot(arg0->shadow_work, 0, 0, 0, &arg0->pos_x);
+    roach->local_rot_y = 0xC00;
+    roach->local_rot_x = 0;
+    roach->local_rot_z = 0;
+    roach->be_flg |= 0x02000000;
+    roach->local_mtx = k_gte_identity_mtx;
+    roach->scale_param = 1;
+    roach->col_ceil = 0x64;
+    roach->col_ofs_z = 0;
+    roach->col_rad_y = 0;
+    roach->col_rad_x = 0;
+    roach->col_ofs_x = 1;
+    roach->col_rad_z = 1;
+    roach->col_ofs_y = 1;
+    roach->col_floor = 1;
+    roach->sight_range = 0x320;
+    em_util_reset_local_rot_mtx(roach);
+    roach->rot_y = (actor_rand_u8() & 0xFF) * 0x10;
+    roach->rot_z = 0;
+    roach_snap_to_pipe((RoachCrawlWork *)roach);
+    roach->be_flg |= 0x1C000002;
+    shadow_alloc_slot(roach->shadow_work, 0, 0, 0, &roach->pos_x);
 }
 
-void roach_move(RoachRoutineBytes *arg0, s32 arg1, s32 arg2) {
-    k_roach_move_think_tbl[arg0->routine_1](arg0);
-    k_roach_move_exec_tbl[arg0->routine_1](arg0, arg1, arg2);
+void roach_move(RoachRoutineBytes *roach, s32 skel_data, s32 anim_data) {
+    k_roach_move_think_tbl[roach->routine_1](roach);
+    k_roach_move_exec_tbl[roach->routine_1](roach, skel_data, anim_data);
 }
 
 void roach_idle_think(void) {
@@ -661,25 +661,25 @@ enum RoachIdleStep {
     ROACH_IDLE_ANIM_B = 1
 };
 
-void roach_idle_exec(RoachIdleWork *arg0) {
-    arg0->ai_flags |= 8;
-    switch (arg0->routine.bytes.step) {
+void roach_idle_exec(RoachIdleWork *roach) {
+    roach->ai_flags |= 8;
+    switch (roach->routine.bytes.step) {
     case ROACH_IDLE_ANIM_A:
-        if (em_util_step_anim_primary(arg0, 1, 0, 0) != 0) {
+        if (em_util_step_anim_primary(roach, 1, 0, 0) != 0) {
             if (!(actor_rand_u8() & 2)) {
-                arg0->routine.word = 0x01010000;
+                roach->routine.word = 0x01010000;
             } else {
-                arg0->routine.bytes.step += 1;
+                roach->routine.bytes.step += 1;
             }
         }
         break;
     case ROACH_IDLE_ANIM_B:
-        arg0->routine.bytes.step -= em_util_step_anim_primary(arg0, 0, 0, 0);
-        if (arg0->routine.bytes.step != 0) {
+        roach->routine.bytes.step -= em_util_step_anim_primary(roach, 0, 0, 0);
+        if (roach->routine.bytes.step != 0) {
             if (!(actor_rand_u8() & 2)) {
-                arg0->routine.word = 0x01010000;
+                roach->routine.word = 0x01010000;
             } else {
-                arg0->routine.bytes.step -= 1;
+                roach->routine.bytes.step -= 1;
             }
         }
         break;
@@ -696,51 +696,51 @@ enum RoachCrawlStep {
     ROACH_CRAWL_ADVANCE         = 2
 };
 
-void roach_crawl_exec(RoachCrawlWork *arg0) {
-    SVECTOR sp10;
+void roach_crawl_exec(RoachCrawlWork *roach) {
+    SVECTOR step_vec;
     s16 d;
 
-    arg0->ai_flags |= 8;
-    switch (arg0->state.b.b2) {
+    roach->ai_flags |= 8;
+    switch (roach->state.b.b2) {
     case ROACH_CRAWL_INIT_PIPE_ANGLE:
-        arg0->pipe_angle = actor_atan2_xz(-0x6270, -0x708, arg0->z.s.lo, arg0->y.s.lo);
-        arg0->vel_x = 0;
-        arg0->state.b.b2++;
+        roach->pipe_angle = actor_atan2_xz(-0x6270, -0x708, roach->z.s.lo, roach->y.s.lo);
+        roach->vel_x = 0;
+        roach->state.b.b2++;
     case ROACH_CRAWL_PICK_HEADING:
         if (!(actor_rand_u8() & 3)) {
-            if (arg0->y.l < -0x708 && !(actor_rand_u8() & 3)) {
-                arg0->state.w = 0x01020000;
+            if (roach->y.l < -0x708 && !(actor_rand_u8() & 3)) {
+                roach->state.w = 0x01020000;
             } else {
-                arg0->state.w = 0x01000000;
+                roach->state.w = 0x01000000;
             }
             return;
         }
         if ((actor_rand_u8() & 3) == 2) {
-            sndmgr_queue_actor_sfx(0, arg0);
+            sndmgr_queue_actor_sfx(0, roach);
         }
-        arg0->target_yaw = (s16)(arg0->rot_y - 0x400) + (actor_rand_u8() & 0xFF) * 8;
-        arg0->state.b.b2++;
+        roach->target_yaw = (s16)(roach->rot_y - 0x400) + (actor_rand_u8() & 0xFF) * 8;
+        roach->state.b.b2++;
     case ROACH_CRAWL_ADVANCE:
-        if (arg0->vel_x < 0x8C) {
-            arg0->vel_x += 0x14;
+        if (roach->vel_x < 0x8C) {
+            roach->vel_x += 0x14;
         }
-        sp10.vz = arg0->vel_x;
-        sp10.vx = 0;
-        sp10.vy = 0;
-        d = actor_calc_turn_step_yaw(arg0, arg0->target_yaw, 0x20);
+        step_vec.vz = roach->vel_x;
+        step_vec.vx = 0;
+        step_vec.vy = 0;
+        d = actor_calc_turn_step_yaw(roach, roach->target_yaw, 0x20);
         if (d == 0) {
-            arg0->state.b.b2 = 1;
+            roach->state.b.b2 = 1;
         }
-        arg0->rot_y += d;
-        camutil_rotate_vec_y(arg0->rot_y, &sp10, &sp10);
-        arg0->pipe_ang_step = (sp10.vz * 0x64000) / 1130400;
-        arg0->pipe_angle = (arg0->pipe_angle + arg0->pipe_ang_step) & 0xFFF;
-        arg0->pos_x += sp10.vx;
-        arg0->z.l = (gte_rcos(arg0->pipe_angle) * 0x708) / 4096 - 0x6270;
-        arg0->y.l = (-(gte_rsin(arg0->pipe_angle) * 0x708)) / 4096 - 0x708;
-        arg0->local_rot_y = 0xC00;
-        arg0->local_rot_z = 0xC00 - arg0->pipe_angle;
-        gte_rot_matrix_yxz(&arg0->local_rot_x, arg0->rot_mtx_ptr);
+        roach->rot_y += d;
+        camutil_rotate_vec_y(roach->rot_y, &step_vec, &step_vec);
+        roach->pipe_ang_step = (step_vec.vz * 0x64000) / 1130400;
+        roach->pipe_angle = (roach->pipe_angle + roach->pipe_ang_step) & 0xFFF;
+        roach->pos_x += step_vec.vx;
+        roach->z.l = (gte_rcos(roach->pipe_angle) * 0x708) / 4096 - 0x6270;
+        roach->y.l = (-(gte_rsin(roach->pipe_angle) * 0x708)) / 4096 - 0x708;
+        roach->local_rot_y = 0xC00;
+        roach->local_rot_z = 0xC00 - roach->pipe_angle;
+        gte_rot_matrix_yxz(&roach->local_rot_x, roach->rot_mtx_ptr);
         break;
     }
 }
@@ -755,35 +755,35 @@ enum RoachFlyStep {
     ROACH_FLY_HOMING       = 2
 };
 
-void roach_fly_attack_exec(RoachFlyWork *arg0) {
+void roach_fly_attack_exec(RoachFlyWork *roach) {
     MATRIX mat2;
     MATRIX mat1;
     s32 pad[4];
     Parts *parts;
 
-    parts = arg0->parts;
-    arg0->ai_flags |= 8;
-    switch (arg0->state.b.b2) {
+    parts = roach->parts;
+    roach->ai_flags |= 8;
+    switch (roach->state.b.b2) {
     case ROACH_FLY_TAKEOFF_INIT:
-        sndmgr_queue_actor_sfx(3, arg0);
+        sndmgr_queue_actor_sfx(3, roach);
         parts->wing_l_visible = 1;
         parts->wing_r_visible = 1;
-        arg0->state_timer = 0;
-        arg0->accel_step = 0;
-        arg0->sfx_timer = 0;
-        arg0->vel_x = 0;
-        arg0->vel_y = 0;
-        arg0->vel_z = 0;
-        arg0->latch_slot = roach_alloc_latch_slot();
-        arg0->ai_flags |= 1;
-        arg0->state.b.b2++;
+        roach->state_timer = 0;
+        roach->accel_step = 0;
+        roach->sfx_timer = 0;
+        roach->vel_x = 0;
+        roach->vel_y = 0;
+        roach->vel_z = 0;
+        roach->latch_slot = roach_alloc_latch_slot();
+        roach->ai_flags |= 1;
+        roach->state.b.b2++;
     case ROACH_FLY_TAKEOFF_ANIM:
-        if (em_util_step_anim_primary(arg0, 2, 0, 0) != 0) {
-            em_util_reset_local_rot_mtx(arg0);
-            actor_turn_toward_xz(arg0, ((RoachFlyGameState *)g_game_state)->s18000.pl_pos_x, ((RoachFlyGameState *)g_game_state)->s18000.pl_pos_z, 0x800);
-            arg0->state_timer = 0;
-            arg0->be_flg |= 0x2000;
-            arg0->state.b.b2++;
+        if (em_util_step_anim_primary(roach, 2, 0, 0) != 0) {
+            em_util_reset_local_rot_mtx(roach);
+            actor_turn_toward_xz(roach, ((RoachFlyGameState *)g_game_state)->s18000.pl_pos_x, ((RoachFlyGameState *)g_game_state)->s18000.pl_pos_z, 0x800);
+            roach->state_timer = 0;
+            roach->be_flg |= 0x2000;
+            roach->state.b.b2++;
         }
         break;
     case ROACH_FLY_HOMING:
@@ -794,51 +794,51 @@ void roach_fly_attack_exec(RoachFlyWork *arg0) {
             s32 dx, dz2;
             s32 hit;
 
-            em_util_step_anim_primary(arg0, 3, 0, 0);
-            dz = -0x6270 - arg0->pos_z;
-            dy = -0x708 - arg0->pos_y;
+            em_util_step_anim_primary(roach, 3, 0, 0);
+            dz = -0x6270 - roach->pos_z;
+            dy = -0x708 - roach->pos_y;
             dist = gte_sqrt_u32(dz * dz + dy * dy);
-            if (++arg0->sfx_timer == 0x10) {
-                arg0->sfx_timer = 0;
-                sndmgr_queue_actor_sfx(3, arg0);
+            if (++roach->sfx_timer == 0x10) {
+                roach->sfx_timer = 0;
+                sndmgr_queue_actor_sfx(3, roach);
             }
             if (dist >= 0x709) {
-                if ((arg0->ai_flags & 2) || arg0->state_timer >= 0x5A) {
-                    arg0->ai_flags &= ~2;
-                    roach_snap_to_pipe(arg0);
+                if ((roach->ai_flags & 2) || roach->state_timer >= 0x5A) {
+                    roach->ai_flags &= ~2;
+                    roach_snap_to_pipe(roach);
                     parts->wing_l_visible = 0;
                     parts->wing_r_visible = 0;
-                    arg0->ai_flags &= ~1;
-                    g_roach_latch_slot_mask &= ~(1 << arg0->latch_slot);
-                    arg0->be_flg &= ~0x2000;
+                    roach->ai_flags &= ~1;
+                    g_roach_latch_slot_mask &= ~(1 << roach->latch_slot);
+                    roach->be_flg &= ~0x2000;
                     {
-                        s32 *st = &arg0->state.w;
+                        s32 *st = &roach->state.w;
                         *st = 0x01000000;
                     }
                     return;
                 }
-                arg0->vel_y = 0;
-                arg0->pos_z = -0x6270 - (dz * 0x708) / dist;
-                arg0->pos_y = -0x708 - (dy * 0x708) / dist;
+                roach->vel_y = 0;
+                roach->pos_z = -0x6270 - (dz * 0x708) / dist;
+                roach->pos_y = -0x708 - (dy * 0x708) / dist;
             }
-            if (arg0->state_timer < 0x5A) {
-                arg0->state_timer++;
+            if (roach->state_timer < 0x5A) {
+                roach->state_timer++;
             }
-            ti = &((TargetInfo *)k_roach_latch_point_tbl)[arg0->latch_slot];
+            ti = &((TargetInfo *)k_roach_latch_point_tbl)[roach->latch_slot];
             p = ((RoachFlyGameState *)g_game_state)->s18000.pl_parts_ptr;
             gte_rot_matrix_yxz(&ti->rot, &mat1);
             mat1.t[0] = ti->x;
             mat1.t[1] = ti->y;
             mat1.t[2] = ti->z;
             gte_comp_matrix_asm(p + ti->idx * 0x178 + 0x38, &mat1, &mat2);
-            arg0->latch_pos_x = mat2.t[0];
-            arg0->latch_pos_y = mat2.t[1];
-            arg0->latch_pos_z = mat2.t[2];
-            dx = arg0->pos_x - mat2.t[0];
-            dz2 = arg0->pos_z - mat2.t[2];
+            roach->latch_pos_x = mat2.t[0];
+            roach->latch_pos_y = mat2.t[1];
+            roach->latch_pos_z = mat2.t[2];
+            dx = roach->pos_x - mat2.t[0];
+            dz2 = roach->pos_z - mat2.t[2];
             hit = 0;
             if (gte_sqrt_u32(dx * dx + dz2 * dz2) < 0xC8) {
-                s32 ady = arg0->pos_y - arg0->latch_pos_y;
+                s32 ady = roach->pos_y - roach->latch_pos_y;
                 if (ady < 0) {
                     ady = -ady;
                 }
@@ -847,15 +847,15 @@ void roach_fly_attack_exec(RoachFlyWork *arg0) {
                 }
             }
             if (hit != 0) {
-                arg0->ai_flags = (arg0->ai_flags | 2) & ~8;
+                roach->ai_flags = (roach->ai_flags | 2) & ~8;
                 g_roach_latched_count[0]++;
                 if (((RoachFlyGameState *)g_game_state)->s18000.pl_grab_state == 0) {
                     ((RoachFlyGameState *)g_game_state)->s18000.pl_routine_0 = 5;
                     ((RoachFlyGameState *)g_game_state)->s18000.pl_routine_1 = 0;
-                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grabber_ptr = arg0;
-                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grab_ofs_x = arg0->grab_ofs_x;
+                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grabber_ptr = roach;
+                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grab_ofs_x = roach->grab_ofs_x;
                     g_player_routine_sub = 0;
-                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grab_ofs_z = arg0->grab_ofs_z;
+                    ((RoachFlyGameState *)g_game_state)->s18000.pl_grab_ofs_z = roach->grab_ofs_z;
                     if (g_roach_swarm_drain_timer >= 0xE2U) {
                         g_player_state_word = 0x03000000;
                         ((RoachFlyGameState *)g_game_state)->s18000.pl_hp = -1;
@@ -864,31 +864,31 @@ void roach_fly_attack_exec(RoachFlyWork *arg0) {
                         ((RoachFlyGameState *)g_game_state)->s18000.game_flags |= 0x04000000;
                     }
                 }
-                arg0->state.w = 0x01030000;
-                arg0->be_flg &= ~0x2000;
+                roach->state.w = 0x01030000;
+                roach->be_flg &= ~0x2000;
                 if (g_roach_rumble_decay_timer < 0xA0U) {
                     pad_rumble_add_small(4, 0);
                     pad_rumble_add_ramp(0xC, 0x8C, 0x32, 1);
                 }
             } else {
-                if (!(arg0->ai_flags & 2) && arg0->state_timer < 0x5A) {
-                    actor_turn_toward_xz(arg0, arg0->latch_pos_x, arg0->latch_pos_z, 0x40);
-                    dy = arg0->latch_pos_y - (arg0->pos_y + arg0->vel_y);
+                if (!(roach->ai_flags & 2) && roach->state_timer < 0x5A) {
+                    actor_turn_toward_xz(roach, roach->latch_pos_x, roach->latch_pos_z, 0x40);
+                    dy = roach->latch_pos_y - (roach->pos_y + roach->vel_y);
                     if (dy >= 0x65) {
                         dy = 0x64;
                     }
                     if (dy < -0x64) {
                         dy = -0x64;
                     }
-                    arg0->vel_y = dy;
+                    roach->vel_y = dy;
                 } else {
-                    arg0->vel_y++;
+                    roach->vel_y++;
                 }
-                arg0->pos_y += arg0->vel_y;
-                if (arg0->vel_x < 0xC8) {
-                    arg0->vel_x += arg0->accel_step++;
+                roach->pos_y += roach->vel_y;
+                if (roach->vel_x < 0xC8) {
+                    roach->vel_x += roach->accel_step++;
                 }
-                actor_apply_local_vel_xz(arg0, 0);
+                actor_apply_local_vel_xz(roach, 0);
             }
         }
         break;
@@ -904,32 +904,32 @@ enum RoachLatchStep {
     ROACH_LATCH_CLING_DRAIN = 1
 };
 
-void roach_latch_exec(RoachLatchWork *arg0) {
+void roach_latch_exec(RoachLatchWork *roach) {
     RoachPlayerPart *base = ((RoachLatchGameState *)g_game_state)->pl_parts_ptr;
-    RoachLatchEntry *p = &((RoachLatchEntry *)k_roach_latch_point_tbl)[arg0->latch_slot];
+    RoachLatchEntry *p = &((RoachLatchEntry *)k_roach_latch_point_tbl)[roach->latch_slot];
 
-    switch (arg0->routine.b.b2) {
+    switch (roach->routine.b.b2) {
     case ROACH_LATCH_ATTACH_INIT:
-        sndmgr_queue_actor_sfx(3, arg0);
-        arg0->be_flg |= 0x03000000;
-        arg0->rot_x = p->rot_x;
-        arg0->rot_y = p->rot_y;
-        arg0->rot_z = p->rot_z;
-        arg0->rot_mtx_ptr = base[p->part_idx].world_mtx;
-        arg0->state_timer = ((u8)actor_rand_u8() >> 4) + 0x5A;
-        arg0->routine.b.b2++;
+        sndmgr_queue_actor_sfx(3, roach);
+        roach->be_flg |= 0x03000000;
+        roach->rot_x = p->rot_x;
+        roach->rot_y = p->rot_y;
+        roach->rot_z = p->rot_z;
+        roach->rot_mtx_ptr = base[p->part_idx].world_mtx;
+        roach->state_timer = ((u8)actor_rand_u8() >> 4) + 0x5A;
+        roach->routine.b.b2++;
     case ROACH_LATCH_CLING_DRAIN:
-        arg0->pos_x = p->ofs_x;
-        arg0->pos_y = p->ofs_y;
-        arg0->pos_z = p->ofs_z;
-        em_util_step_anim_primary(arg0, 2, 0, 0);
+        roach->pos_x = p->ofs_x;
+        roach->pos_y = p->ofs_y;
+        roach->pos_z = p->ofs_z;
+        em_util_step_anim_primary(roach, 2, 0, 0);
         if (((RoachLatchGameState *)g_game_state)->pad_pressed_mask != 0 || g_pad_stick_dir_pressed != 0) {
-            arg0->state_timer -= 8;
+            roach->state_timer -= 8;
         } else {
-            arg0->state_timer--;
+            roach->state_timer--;
         }
-        if (arg0->state_timer < 0 && g_roach_swarm_kill_flag == 0) {
-            arg0->routine.w = 0x01040000;
+        if (roach->state_timer < 0 && g_roach_swarm_kill_flag == 0) {
+            roach->routine.w = 0x01040000;
             if (--g_roach_latched_count[0] == 0) {
                 ((RoachLatchGameState *)g_game_state)->pl_routine_0 = 1;
                 ((RoachLatchGameState *)g_game_state)->pl_routine_1 = 0;
@@ -952,96 +952,96 @@ enum RoachDetachStep {
     ROACH_DETACH_FALLING = 1
 };
 
-void roach_detach_fall_exec(RoachDetachWork *arg0) {
+void roach_detach_fall_exec(RoachDetachWork *roach) {
     RoachFallVelVec sv;
     MATRIX m0;
     MATRIX m1;
     s32 pad[4];
     Parts *parts;
 
-    parts = arg0->parts;
+    parts = roach->parts;
     sv = k_roach_detach_fall_vel;
-    switch (arg0->state.b.sub) {
+    switch (roach->state.b.sub) {
     case ROACH_DETACH_LAUNCH: {
-        RoachDetachLatchEntry *tbl = &((RoachDetachLatchEntry *)k_roach_latch_point_tbl)[arg0->latch_slot];
+        RoachDetachLatchEntry *tbl = &((RoachDetachLatchEntry *)k_roach_latch_point_tbl)[roach->latch_slot];
         u8 *p;
         s16 ang;
-        arg0->flags &= 0xFEFFFFFF;
+        roach->flags &= 0xFEFFFFFF;
         p = ((RoachDetachGameState *)g_game_state)->pl_parts_ptr;
         gte_rot_matrix_yxz(tbl->rot, &m0);
         m0.t[0] = tbl->ofs_x;
         m0.t[1] = tbl->ofs_y;
         m0.t[2] = tbl->ofs_z;
         gte_comp_matrix_asm(p + tbl->part_idx * 0x178 + 0x38, &m0, &m1);
-        arg0->pos_x.l = m1.t[0];
-        arg0->pos_y = m1.t[1];
-        arg0->pos_z.l = m1.t[2];
-        ang = actor_atan2_xz(((RoachDetachGameState *)g_game_state)->pl_pos_x_lo, ((RoachDetachGameState *)g_game_state)->pl_pos_z_lo, arg0->pos_x.s.lo, arg0->pos_z.s.lo);
-        arg0->vel_x = 0x32;
-        arg0->vel_z = 0;
-        camutil_rotate_vec_y(ang, &arg0->vel_x, &arg0->vel_x);
-        arg0->rot_x = 0;
-        arg0->rot_y = 0;
-        arg0->rot_z = 0;
-        arg0->rot_mtx_ptr = arg0->local_mtx;
-        em_util_reset_local_rot_mtx(arg0);
-        arg0->fall_accel = 0;
-        arg0->vel_y = 0x14;
-        arg0->state.b.sub += 1;
+        roach->pos_x.l = m1.t[0];
+        roach->pos_y = m1.t[1];
+        roach->pos_z.l = m1.t[2];
+        ang = actor_atan2_xz(((RoachDetachGameState *)g_game_state)->pl_pos_x_lo, ((RoachDetachGameState *)g_game_state)->pl_pos_z_lo, roach->pos_x.s.lo, roach->pos_z.s.lo);
+        roach->vel_x = 0x32;
+        roach->vel_z = 0;
+        camutil_rotate_vec_y(ang, &roach->vel_x, &roach->vel_x);
+        roach->rot_x = 0;
+        roach->rot_y = 0;
+        roach->rot_z = 0;
+        roach->rot_mtx_ptr = roach->local_mtx;
+        em_util_reset_local_rot_mtx(roach);
+        roach->fall_accel = 0;
+        roach->vel_y = 0x14;
+        roach->state.b.sub += 1;
     }
     case ROACH_DETACH_FALLING: {
         s32 diff;
         s16 flr;
-        actor_apply_local_vel_xz(arg0, 0);
-        arg0->fall_accel += 2;
-        arg0->vel_y += arg0->fall_accel;
-        arg0->pos_y += arg0->vel_y;
-        diff = arg0->local_rot_z - 0xC00;
+        actor_apply_local_vel_xz(roach, 0);
+        roach->fall_accel += 2;
+        roach->vel_y += roach->fall_accel;
+        roach->pos_y += roach->vel_y;
+        diff = roach->local_rot_z - 0xC00;
         if (diff < 0) {
             diff = -diff;
         }
         if (diff > 0x10) {
-            if (arg0->local_rot_z >= 0xC00) {
-                arg0->local_rot_z += 0x10;
+            if (roach->local_rot_z >= 0xC00) {
+                roach->local_rot_z += 0x10;
             } else {
-                arg0->local_rot_z -= 0x10;
+                roach->local_rot_z -= 0x10;
             }
-            gte_rot_matrix_yxz(&arg0->local_rot_x, arg0->rot_mtx_ptr);
+            gte_rot_matrix_yxz(&roach->local_rot_x, roach->rot_mtx_ptr);
         }
-        flr = sca_query_floor_ceil_y(&arg0->pos_x, 1, 0x400, 0);
+        flr = sca_query_floor_ceil_y(&roach->pos_x, 1, 0x400, 0);
         if (g_sca_query_ceil_y < flr) {
             flr = g_sca_query_ceil_y;
         }
-        if (arg0->pos_y >= flr) {
-            sndmgr_queue_actor_sfx(1, arg0);
-            arg0->pos_y = flr;
-            roach_snap_to_pipe((RoachCrawlWork *)arg0);
+        if (roach->pos_y >= flr) {
+            sndmgr_queue_actor_sfx(1, roach);
+            roach->pos_y = flr;
+            roach_snap_to_pipe((RoachCrawlWork *)roach);
             parts->wing_l_visible = 0;
             parts->wing_r_visible = 0;
-            arg0->ai_flags &= 0xFFFE;
-            ((RoachLatchMask *)&g_roach_latch_slot_mask)->mask &= ~(1 << arg0->latch_slot);
-            arg0->state.w = 0x01000000;
+            roach->ai_flags &= 0xFFFE;
+            ((RoachLatchMask *)&g_roach_latch_slot_mask)->mask &= ~(1 << roach->latch_slot);
+            roach->state.w = 0x01000000;
         }
         break;
     }
     }
 }
 
-void roach_select_death_type(RoachDieDispatchWork *arg0) {
-    if (arg0->ai_flags & 4) {
-        arg0->death_type = 1;
+void roach_select_death_type(RoachDieDispatchWork *roach) {
+    if (roach->ai_flags & 4) {
+        roach->death_type = 1;
         return;
     }
-    arg0->death_type = 0;
+    roach->death_type = 0;
 }
 
-s32 roach_die(RoachDieDispatchWork *arg0, s32 arg1, s32 arg2) {
-    if (arg0->hit_weapon_id != 0xFF) {
-        roach_spawn_hit_effect(arg0, arg0->hit_weapon_id);
-        arg0->hit_weapon_id = 0xFFU;
-        roach_select_death_type(arg0);
+s32 roach_die(RoachDieDispatchWork *roach, s32 skel_data, s32 anim_data) {
+    if (roach->hit_weapon_id != 0xFF) {
+        roach_spawn_hit_effect(roach, roach->hit_weapon_id);
+        roach->hit_weapon_id = 0xFFU;
+        roach_select_death_type(roach);
     }
-    return k_roach_death_tbl[arg0->death_type](arg0, arg1, arg2);
+    return k_roach_death_tbl[roach->death_type](roach, skel_data, anim_data);
 }
 
 void roach_event_noop(void) {
@@ -1060,51 +1060,51 @@ enum RoachDieFallStep {
     ROACH_DIE_FALL_REST  = 4
 };
 
-void roach_die_fall(RoachDieFallWork *arg0) {
-    RoachDieParts *parts = arg0->parts;
+void roach_die_fall(RoachDieFallWork *roach) {
+    RoachDieParts *parts = roach->parts;
     s32 diff;
     s16 y;
 
-    switch (arg0->routine_2) {
+    switch (roach->routine_2) {
     case ROACH_DIE_FALL_INIT:
-        arg0->state_timer = 0;
-        arg0->vel_y = 0x32;
-        arg0->routine_2++;
+        roach->state_timer = 0;
+        roach->vel_y = 0x32;
+        roach->routine_2++;
     case ROACH_DIE_FALL_DROP:
-        arg0->state_timer += 2;
-        arg0->vel_y += arg0->state_timer;
-        arg0->pos_y += arg0->vel_y;
-        diff = arg0->local_rot_z - 0xC00;
+        roach->state_timer += 2;
+        roach->vel_y += roach->state_timer;
+        roach->pos_y += roach->vel_y;
+        diff = roach->local_rot_z - 0xC00;
         if (diff < 0) {
             diff = -diff;
         }
         if (diff >= 0x11) {
-            if (arg0->local_rot_z < 0xC00) {
-                arg0->local_rot_z -= 0x10;
+            if (roach->local_rot_z < 0xC00) {
+                roach->local_rot_z -= 0x10;
             } else {
-                arg0->local_rot_z += 0x10;
+                roach->local_rot_z += 0x10;
             }
-            gte_rot_matrix_yxz(&arg0->local_rot_x, arg0->rot_mtx_ptr);
+            gte_rot_matrix_yxz(&roach->local_rot_x, roach->rot_mtx_ptr);
         }
-        y = sca_query_floor_ceil_y(&arg0->pos_x, 1, 0x400, 0);
+        y = sca_query_floor_ceil_y(&roach->pos_x, 1, 0x400, 0);
         if (g_sca_query_ceil_y < y) {
             y = g_sca_query_ceil_y;
         }
-        if (y >= -0x1C1F && arg0->pos_y >= y) {
-            arg0->pos_y = y;
+        if (y >= -0x1C1F && roach->pos_y >= y) {
+            roach->pos_y = y;
             parts->wing_l_visible = 1;
             parts->wing_r_visible = 1;
-            arg0->vel_y = 0x14;
-            arg0->routine_2++;
+            roach->vel_y = 0x14;
+            roach->routine_2++;
         }
         break;
     case ROACH_DIE_FALL_FLAP:
-        arg0->routine_2 += em_util_step_anim_primary(arg0, 4, 0, 0);
+        roach->routine_2 += em_util_step_anim_primary(roach, 4, 0, 0);
     case ROACH_DIE_FALL_SLIDE:
-        arg0->pos_y += arg0->vel_y;
-        roach_snap_to_pipe((RoachCrawlWork *)arg0);
-        if (arg0->pos_z == arg0->pipe_limit_z) {
-            arg0->routine_2++;
+        roach->pos_y += roach->vel_y;
+        roach_snap_to_pipe((RoachCrawlWork *)roach);
+        if (roach->pos_z == roach->pipe_limit_z) {
+            roach->routine_2++;
         }
         break;
     case ROACH_DIE_FALL_REST:
@@ -1117,33 +1117,33 @@ enum RoachStompStep {
     ROACH_STOMP_SQUASH_HOLD = 1
 };
 
-void roach_die_stomp(RoachStompWork *arg0) {
-    u16 sp10[3];
+void roach_die_stomp(RoachStompWork *roach) {
+    u16 spawn_pos[3];
     u8 step;
     RoachDieParts *parts;
 
-    step = arg0->routine_2;
-    parts = arg0->parts;
+    step = roach->routine_2;
+    parts = roach->parts;
     switch (step) {
     case ROACH_STOMP_INIT_FX:
-        sndmgr_queue_actor_sfx(2, arg0);
-        sp10[0] = arg0->pos_x.u.lo;
-        sp10[1] = arg0->pos_y.u.lo;
-        sp10[2] = arg0->pos_z.u.lo;
+        sndmgr_queue_actor_sfx(2, roach);
+        spawn_pos[0] = roach->pos_x.u.lo;
+        spawn_pos[1] = roach->pos_y.u.lo;
+        spawn_pos[2] = roach->pos_z.u.lo;
         parts->wing_l_visible = 1;
         parts->wing_r_visible = 1;
-        esp_spawn_basic(0x100C00, 0, &k_gte_identity_mtx, sp10);
-        arg0->routine_2 += 1;
+        esp_spawn_basic(0x100C00, 0, &k_gte_identity_mtx, spawn_pos);
+        roach->routine_2 += 1;
     case ROACH_STOMP_SQUASH_HOLD:
-        arg0->anim_frame = 0;
-        em_util_step_anim_primary(arg0, 4, 0, 0);
+        roach->anim_frame = 0;
+        em_util_step_anim_primary(roach, 4, 0, 0);
         return;
     }
 }
 
-void roach_player_grab_update(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void roach_player_grab_update(void *player, s32 skel_data, s32 anim_data, s32 key_held) {
     s32 idx = (((RoachGrabGameState *)g_game_state)->player_char_id == 0xF);
-    k_roach_pl_grab_tbl[idx](arg0, arg1, arg2, arg3);
+    k_roach_pl_grab_tbl[idx](player, skel_data, anim_data, key_held);
 }
 
 enum RoachPlayerShakeStep {
@@ -1152,25 +1152,25 @@ enum RoachPlayerShakeStep {
     ROACH_PL_SHAKE_LOOP  = 2
 };
 
-void roach_player_shake_default(RoachPlayerShakeWork *arg0, s32 arg1, s32 arg2) {
+void roach_player_shake_default(RoachPlayerShakeWork *player, s32 skel_data, s32 anim_data) {
     u8 step;
 
-    step = arg0->routine_2;
+    step = player->routine_2;
     switch (step) {
     case ROACH_PL_SHAKE_INIT:
-        arg0->anim_state = 0;
-        sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
-        arg0->routine_2 = (u8)(arg0->routine_2 + 1);
+        player->anim_state = 0;
+        sndmgr_queue_sfx_3d(0x04000001, &player->pos_x);
+        player->routine_2 = (u8)(player->routine_2 + 1);
 
     case ROACH_PL_SHAKE_ENTER:
-        if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400) != 0) {
-            arg0->anim_state = 0x01000000;
-            arg0->routine_2 = (u8)(arg0->routine_2 + 1);
+        if (skelanim_step_euler_keyframe(player, skel_data, anim_data, 0x400) != 0) {
+            player->anim_state = 0x01000000;
+            player->routine_2 = (u8)(player->routine_2 + 1);
             return;
         }
         return;
     case ROACH_PL_SHAKE_LOOP:
-        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x400);
+        skelanim_step_euler_keyframe(player, skel_data, anim_data, 0x400);
         break;
     }
 }
@@ -1180,37 +1180,37 @@ enum RoachSherryShakeStep {
     ROACH_SHERRY_SHAKE_LOOP = 1
 };
 
-void roach_player_shake_sherry(RoachPlayerShakeWork *arg0) {
+void roach_player_shake_sherry(RoachPlayerShakeWork *player) {
     u8 step;
 
-    step = arg0->routine_2;
+    step = player->routine_2;
     switch (step) {
     case ROACH_SHERRY_SHAKE_INIT:
-        arg0->anim_state = 0x0F000000;
-        sndmgr_queue_sfx_3d(0x04000001, &arg0->pos_x);
-        arg0->routine_2 = (u8)(arg0->routine_2 + 1);
+        player->anim_state = 0x0F000000;
+        sndmgr_queue_sfx_3d(0x04000001, &player->pos_x);
+        player->routine_2 = (u8)(player->routine_2 + 1);
 
     case ROACH_SHERRY_SHAKE_LOOP:
-        skelanim_step_euler_keyframe(arg0, arg0->extra_anim_hdr, arg0->extra_anim_bank, 0x400);
+        skelanim_step_euler_keyframe(player, player->extra_anim_hdr, player->extra_anim_bank, 0x400);
         return;
     }
 }
 
-void roach_snap_to_pipe(RoachCrawlWork *arg0) {
+void roach_snap_to_pipe(RoachCrawlWork *roach) {
     s16 angle;
     s32 sin_val;
 
-    angle = actor_atan2_xz(-0x6270, -0x708, arg0->z.s.lo, arg0->y.s.lo);
-    arg0->pipe_angle = angle;
-    arg0->z.l = (s32)(((s32)(gte_rcos(angle) * 0x708) / 4096) - 0x6270);
-    sin_val = -(gte_rsin(arg0->pipe_angle) * 0x708);
+    angle = actor_atan2_xz(-0x6270, -0x708, roach->z.s.lo, roach->y.s.lo);
+    roach->pipe_angle = angle;
+    roach->z.l = (s32)(((s32)(gte_rcos(angle) * 0x708) / 4096) - 0x6270);
+    sin_val = -(gte_rsin(roach->pipe_angle) * 0x708);
     if (sin_val < 0) {
         sin_val += 0xFFF;
     }
-    arg0->y.l = (s32)((sin_val >> 0xC) - 0x708);
-    arg0->local_rot_y = 0xC00;
-    arg0->local_rot_z = (s16)(0xC00 - (u16)arg0->pipe_angle);
-    gte_rot_matrix_yxz(&arg0->local_rot_x, arg0->rot_mtx_ptr);
+    roach->y.l = (s32)((sin_val >> 0xC) - 0x708);
+    roach->local_rot_y = 0xC00;
+    roach->local_rot_z = (s16)(0xC00 - (u16)roach->pipe_angle);
+    gte_rot_matrix_yxz(&roach->local_rot_x, roach->rot_mtx_ptr);
 }
 
 u32 roach_alloc_latch_slot(void) {
@@ -1236,9 +1236,9 @@ u32 roach_alloc_latch_slot(void) {
     }
 }
 
-void roach_spawn_hit_effect(void *arg0, s32 arg1) {
-    RoachHitFxWork *work = (RoachHitFxWork *)arg0;
-    switch (arg1) {
+void roach_spawn_hit_effect(void *actor, s32 weapon_id) {
+    RoachHitFxWork *work = (RoachHitFxWork *)actor;
+    switch (weapon_id) {
     case WPN_KNIFE:
         break;
     case WPN_HANDGUN_LEON:
@@ -1275,28 +1275,28 @@ void roach_spawn_hit_effect(void *arg0, s32 arg1) {
     }
 }
 
-void roach_spawn_esp(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 sp10[4];
+void roach_spawn_esp(void *actor, s32 bank_id, s32 seq_id, s32 spawn_param) {
+    s16 ofs_vec[4];
     RoachPlayerPart *parts;
 
-    parts = ((RoachEspWork *)arg0)->parts;
-    re2_memset(sp10, 0, 8);
-    esp_spawn_basic((arg1 << 0x18) | (arg2 << 0x10) | arg3, (s32)(actor_rand_u8() << 0x18) >> 0x14, parts->world_mtx, sp10);
+    parts = ((RoachEspWork *)actor)->parts;
+    re2_memset(ofs_vec, 0, 8);
+    esp_spawn_basic((bank_id << 0x18) | (seq_id << 0x10) | spawn_param, (s32)(actor_rand_u8() << 0x18) >> 0x14, parts->world_mtx, ofs_vec);
 }
 
-void roach_update_part_flags(RoachPartFlagActor *arg0, RoachPartFlagPart *arg1) {
+void roach_update_part_flags(RoachPartFlagActor *actor, RoachPartFlagPart *part) {
     u16 rot;
 
     if (((RoachPartFlagGameState *)g_game_state)->fx_env_flags & 8) {
-        arg1->flags |= 0x4A;
+        part->flags |= 0x4A;
     } else {
-        arg1->flags = 0;
+        part->flags = 0;
     }
-    rot = arg0->rot_y;
-    arg1->ang_acc_y = 0;
-    arg1->rot_vel_z = 0;
-    arg1->rot_vel_y = -0xA;
-    arg1->ang_acc_x = 0;
-    arg1->ang_acc_z = 0;
-    arg1->rot_vel_x = (s16)(rot + 0x800);
+    rot = actor->rot_y;
+    part->ang_acc_y = 0;
+    part->rot_vel_z = 0;
+    part->rot_vel_y = -0xA;
+    part->ang_acc_x = 0;
+    part->ang_acc_z = 0;
+    part->rot_vel_x = (s16)(rot + 0x800);
 }

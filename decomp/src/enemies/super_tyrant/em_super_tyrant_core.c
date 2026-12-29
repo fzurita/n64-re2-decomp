@@ -517,9 +517,9 @@ extern u8 actor_same_facing_hemi(void *, void *);
 extern s32 skelanim_step_euler_keyframe(void *, s32, s32, s32);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 em_util_step_anim_move_xz(void *, s32, s32, s32);
-void super_tyrant_set_part_tint(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void super_tyrant_set_part_tint(void *actor, s32 part_idx, s32 tint_r, s32 tint_g, s32 tint_b);
 
-void super_tyrant_init_gibs(SuperTyrantGibWork *arg0) {
+void super_tyrant_init_gibs(SuperTyrantGibWork *work) {
     u32 i;
     SuperTyrantGibInitState *p;
     SuperTyrantGibPart *part;
@@ -528,7 +528,7 @@ void super_tyrant_init_gibs(SuperTyrantGibWork *arg0) {
     ((SuperTyrantGibGameState *)g_game_state)->gib_timer_flag = 0x2DE4;
     for (i = 0; i < 15; i++) {
         p = &((SuperTyrantGibInitState *)g_super_tyrant_gib_states)[i];
-        part = &arg0->parts[p->part_id];
+        part = &work->parts[p->part_id];
         part->be_flg |= 0x40;
         p->yaw_ofs = (actor_rand_u8() & 0xFF) * 0x10;
         p->horiz_vel += (u32)((s8)actor_rand_u8() / 2);
@@ -545,13 +545,13 @@ void super_tyrant_init_gibs(SuperTyrantGibWork *arg0) {
     }
 }
 
-void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *arg0) {
-    SVECTOR sp10;
+void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
+    SVECTOR step_vel;
     u32 i;
     SuperTyrantGibUpdatePart *p;
 
     for (i = 0; i < 15; i++) {
-        u8 *base = arg0->parts;
+        u8 *base = work->parts;
         SuperTyrantGibState *d = &g_super_tyrant_gib_states[i];
         s16 t = ++d->air_frames;
         s32 cur = ((t * 98) * t) / 20;
@@ -593,60 +593,60 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *arg0) {
             d->spin_vel = 0;
             d->spin_accel = 0;
         }
-        sp10.vx = d->horiz_vel;
-        sp10.vz = 0;
-        camutil_rotate_vec_y((s16)(arg0->rot_y + d->yaw_ofs), &sp10, &sp10);
-        p->world_x += sp10.vx;
+        step_vel.vx = d->horiz_vel;
+        step_vel.vz = 0;
+        camutil_rotate_vec_y((s16)(work->rot_y + d->yaw_ofs), &step_vel, &step_vel);
+        p->world_x += step_vel.vx;
         p->world_y += d->vert_vel;
-        p->world_z += sp10.vz;
+        p->world_z += step_vel.vz;
         gte_rot_matrix_yxz(&p->rot_x, p->world_mtx);
         d->horiz_vel += d->horiz_accel;
     }
 }
 
-void super_tyrant_spawn_gib_blood(void *arg0) {
-    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)arg0;
-    s16 sp10[3];
+void super_tyrant_spawn_gib_blood(void *actor) {
+    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
+    s16 ofs[3];
     SuperTyrantGibBloodEntry *p;
-    SuperTyrantPart *temp_s1;
+    SuperTyrantPart *part;
     u32 i;
 
     i = 0;
     p = (SuperTyrantGibBloodEntry *)g_super_tyrant_gib_states;
     for (; i < 15; i++, p++) {
-        temp_s1 = &work->parts[p->part_id];
+        part = &work->parts[p->part_id];
         if (p->blood_active != 0) {
-            sp10[2] = 0;
-            sp10[1] = 0;
-            sp10[0] = 0;
-            esp_spawn_basic(0x040E2000, (actor_rand_u8() & 0xFF) * 0x10, temp_s1->world_mtx, sp10);
+            ofs[2] = 0;
+            ofs[1] = 0;
+            ofs[0] = 0;
+            esp_spawn_basic(0x040E2000, (actor_rand_u8() & 0xFF) * 0x10, part->world_mtx, ofs);
         }
     }
 }
 
-void super_tyrant_place_gibs(SuperTyrantPlaceWork *arg0, s16 arg1, s16 arg2) {
+void super_tyrant_place_gibs(SuperTyrantPlaceWork *work, s16 base_x, s16 base_z) {
     s32 pad[2];
     VECTOR v;
     u32 i;
     SuperTyrantPlacePart *p;
 
     for (i = 0; i < 15; i++) {
-        s32 x = arg1 + 14547;
-        s32 z = arg2 + 14636;
-        p = &arg0->parts[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
+        s32 x = base_x + 14547;
+        s32 z = base_z + 14636;
+        p = &work->parts[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
         p->world_x = x + p->world_x;
         p->world_z = z + p->world_z;
         v.vx = p->world_x;
         v.vy = 0;
         v.vz = p->world_z;
-        if (sca_check_actor_collision(&v, 0, 1 << arg0->col_floor_idx, 0x400) != 0) {
+        if (sca_check_actor_collision(&v, 0, 1 << work->col_floor_idx, 0x400) != 0) {
             p->flags = 0;
         }
-        super_tyrant_set_part_tint(arg0, ((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id, 0x40, 0x40, 0x40);
+        super_tyrant_set_part_tint(work, ((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id, 0x40, 0x40, 0x40);
     }
 }
 
-s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *arg0, s32 arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5) {
+s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *work, s32 part_idx, u16 frame_start, u16 frame_end, s32 arc_margin, s32 radius_bonus) {
     SVec vec;
     SuperTyrantClawWork *pl = (SuperTyrantClawWork *)g_player_actor;
     SuperTyrantClawPart *part;
@@ -657,22 +657,22 @@ s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *arg0, s32 arg1, u16 arg2, u
     s32 pa;
     u32 half, d1;
 
-    old_x = arg0->prev_claw_x;
-    old_z = arg0->prev_claw_z;
-    part = (SuperTyrantClawPart *)((u32)(arg1 * 0x178) + (u32)arg0->parts);
-    arg0->prev_claw_x = part->world_x.h.lo;
-    arg0->prev_claw_z = part->world_z.h.lo;
-    if (arg0->anim_frame < arg2 || arg0->anim_frame > arg3) {
+    old_x = work->prev_claw_x;
+    old_z = work->prev_claw_z;
+    part = (SuperTyrantClawPart *)((u32)(part_idx * 0x178) + (u32)work->parts);
+    work->prev_claw_x = part->world_x.h.lo;
+    work->prev_claw_z = part->world_z.h.lo;
+    if (work->anim_frame < frame_start || work->anim_frame > frame_end) {
         return 0;
     }
-    dist = gte_sqrt_u32((arg0->pos_x.l - part->world_x.l) * (arg0->pos_x.l - part->world_x.l) + (arg0->pos_z.l - part->world_z.l) * (arg0->pos_z.l - part->world_z.l));
-    dist += gte_sqrt_u32((arg0->pos_x.l - old_x) * (arg0->pos_x.l - old_x) + (arg0->pos_z.l - old_z) * (arg0->pos_z.l - old_z));
+    dist = gte_sqrt_u32((work->pos_x.l - part->world_x.l) * (work->pos_x.l - part->world_x.l) + (work->pos_z.l - part->world_z.l) * (work->pos_z.l - part->world_z.l));
+    dist += gte_sqrt_u32((work->pos_x.l - old_x) * (work->pos_x.l - old_x) + (work->pos_z.l - old_z) * (work->pos_z.l - old_z));
     d1 = dist + 500;
-    dist = d1 + arg5;
+    dist = d1 + radius_bonus;
     half = dist >> 1;
-    if (arg0->hit_confirmed == 0 && arg0->player_dist < half) {
-        a0 = actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, old_x, old_z);
-        a1 = actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, part->world_x.h.lo, part->world_z.h.lo);
+    if (work->hit_confirmed == 0 && work->player_dist < half) {
+        a0 = actor_atan2_xz(work->pos_x.h.lo, work->pos_z.h.lo, old_x, old_z);
+        a1 = actor_atan2_xz(work->pos_x.h.lo, work->pos_z.h.lo, part->world_x.h.lo, part->world_z.h.lo);
         if (a1 < a0) {
             tmp = a0;
             a0 = a1;
@@ -683,23 +683,23 @@ s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *arg0, s32 arg1, u16 arg2, u
             a0 = a1 + a0 - 0x1000;
             a1 = 0x1000 - a1;
         }
-        a0 -= arg4;
-        a1 += arg4 * 2;
-        pa = (actor_atan2_xz(arg0->pos_x.h.lo, arg0->pos_z.h.lo, pl->pos_x.h.lo, pl->pos_z.h.lo) - a0) & 0xFFF;
+        a0 -= arc_margin;
+        a1 += arc_margin * 2;
+        pa = (actor_atan2_xz(work->pos_x.h.lo, work->pos_z.h.lo, pl->pos_x.h.lo, pl->pos_z.h.lo) - a0) & 0xFFF;
         if (pa > 0 && pa < a1) {
             vec.x = ((SuperTyrantClawGameState *)g_game_state)->pl_pos_x_lo;
             vec.y = part->world_y.h.lo;
             vec.z = ((SuperTyrantClawGameState *)g_game_state)->pl_pos_z_lo;
-            esp_spawn_basic(0x62800, arg0->rot_y, &k_gte_identity_mtx, &vec);
-            arg0->hit_confirmed = 1;
+            esp_spawn_basic(0x62800, work->rot_y, &k_gte_identity_mtx, &vec);
+            work->hit_confirmed = 1;
             return 1;
         }
     }
     return 0;
 }
 
-s32 super_tyrant_angle_to_player(SuperTyrantAngleWork *arg0) {
- s16 d; s16 r; d = (actor_atan2_xz(arg0->x, arg0->z, ((SuperTyrantAngleWork *)g_player_actor)->x, ((SuperTyrantAngleWork *)g_player_actor)->z) - arg0->rot_y) & 0xFFF; r = d; if (d > 0x800) r = d | 0xF000; { s32 t; do { t = (s16)r; } while (0); return (s16)t; } }
+s32 super_tyrant_angle_to_player(SuperTyrantAngleWork *work) {
+ s16 d; s16 r; d = (actor_atan2_xz(work->x, work->z, ((SuperTyrantAngleWork *)g_player_actor)->x, ((SuperTyrantAngleWork *)g_player_actor)->z) - work->rot_y) & 0xFFF; r = d; if (d > 0x800) r = d | 0xF000; { s32 t; do { t = (s16)r; } while (0); return (s16)t; } }
 
 void super_tyrant_unused_stub(void) {
 
@@ -726,25 +726,25 @@ typedef struct {
     SuperTyrantFootPart *parts;
 } SuperTyrantFootActor;
 
-void super_tyrant_anchor_foot_pos(SuperTyrantFootActor *arg0, s32 arg1) {
+void super_tyrant_anchor_foot_pos(SuperTyrantFootActor *actor, s32 foot_side) {
     MATRIX mtx;
     SuperTyrantFootPart *p;
     void *m;
 
-    m = arg0->root_mtx;
-    p = arg0->parts;
-    gte_rot_matrix_yxz(arg0->rot, m);
+    m = actor->root_mtx;
+    p = actor->parts;
+    gte_rot_matrix_yxz(actor->rot, m);
     gte_comp_matrix_asm(m, p->local_mtx, &mtx);
-    p = &p[arg1 * 17 + 3];
+    p = &p[foot_side * 17 + 3];
     gte_comp_matrix_asm(&mtx, p[-2].local_mtx, &mtx);
     gte_comp_matrix_asm(&mtx, p[-1].local_mtx, &mtx);
     gte_comp_matrix_asm(&mtx, p[0].local_mtx, &mtx);
-    arg0->pos_x -= mtx.t[0] - p->world_x;
-    arg0->pos_z -= mtx.t[2] - p->world_z;
+    actor->pos_x -= mtx.t[0] - p->world_x;
+    actor->pos_z -= mtx.t[2] - p->world_z;
 }
 
-void super_tyrant_damage_player(void *arg0) {
-    if (pl_apply_damage(arg0, 0) & 2) {
+void super_tyrant_damage_player(void *dmg_amount) {
+    if (pl_apply_damage(dmg_amount, 0) & 2) {
         g_player_state_word = 0x03000000;
     }
 }
@@ -770,139 +770,139 @@ enum SuperTyrantClawSwipeStep {
     STYR_SWIPE_FINISH = 2
 };
 
-void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *arg0) {
-    SuperTyrantHeartPart *part = &arg0->parts[5];
+void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
+    SuperTyrantHeartPart *part = &work->parts[5];
 
-    switch (arg0->heart_phase) {
+    switch (work->heart_phase) {
     case STYR_HEART_INIT:
         g_super_tyrant_heart_pulse_step = 0;
-        arg0->heart_phase++;
+        work->heart_phase++;
     case STYR_HEART_EXPAND_IN:
         part->morph_data->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
-        morph_anim_eval_part_and_bones(arg0, part);
+        morph_anim_eval_part_and_bones(work, part);
         if (++g_super_tyrant_heart_pulse_step == 10) {
-            arg0->heart_phase++;
+            work->heart_phase++;
         }
         break;
     case STYR_HEART_EXPAND_OUT:
         if (--g_super_tyrant_heart_pulse_step == 0) {
-            arg0->heart_phase++;
+            work->heart_phase++;
         }
         part->morph_data->morph_weight = 0x1000 - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
-        morph_anim_eval_part_and_bones(arg0, part);
+        morph_anim_eval_part_and_bones(work, part);
         break;
     case STYR_HEART_SHRINK_IN:
         part->morph_data->morph_weight = 0x1000 - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
-        morph_anim_eval_part_and_bones(arg0, part);
+        morph_anim_eval_part_and_bones(work, part);
         if (++g_super_tyrant_heart_pulse_step == 10) {
-            arg0->heart_phase++;
+            work->heart_phase++;
         }
         break;
     case STYR_HEART_SHRINK_OUT:
         if (--g_super_tyrant_heart_pulse_step == 0) {
-            arg0->heart_phase = 1;
+            work->heart_phase = 1;
         }
         part->morph_data->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / 100U;
-        morph_anim_eval_part_and_bones(arg0, part);
+        morph_anim_eval_part_and_bones(work, part);
         break;
     }
 }
 
-u32 super_tyrant_roll_flinch_bag(s32 arg0, u32 *arg1, u32 *arg2) {
-    u32 temp_s0;
-    u32 temp_v0;
-    u32 temp_v1;
-    u32 temp_v1_2;
+u32 super_tyrant_roll_flinch_bag(s32 bag_size, u32 *rem_ptr, u32 *bits_ptr) {
+    u32 size;
+    u32 next_rem;
+    u32 bits;
+    u32 rem;
 
-    temp_v1_2 = *arg1;
-    if ((temp_v1_2 >= 0x21U) || (temp_v0 = temp_v1_2 - 1, *arg1 = temp_v0, (temp_v0 == 0))) {
-        temp_s0 = arg0 & 0xFF;
-        *arg1 = temp_s0;
-        *arg2 = 0x80000000U >> ((u32) (actor_rand_u8() & 0xFF) % temp_s0);
+    rem = *rem_ptr;
+    if ((rem >= 0x21U) || (next_rem = rem - 1, *rem_ptr = next_rem, (next_rem == 0))) {
+        size = bag_size & 0xFF;
+        *rem_ptr = size;
+        *bits_ptr = 0x80000000U >> ((u32) (actor_rand_u8() & 0xFF) % size);
     }
-    temp_v1 = *arg2;
-    *arg2 = temp_v1 * 2;
-    return temp_v1 >> 0x1F;
+    bits = *bits_ptr;
+    *bits_ptr = bits * 2;
+    return bits >> 0x1F;
 }
 
-void super_tyrant_spawn_world_esp(SuperTyrantEspWork *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void super_tyrant_spawn_world_esp(SuperTyrantEspWork *work, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, s32 local_ofs_ptr) {
     SuperTyrantEspVec sv;
     SuperTyrantEspPart *p;
 
-    p = &arg0->parts[arg5];
-    gte_apply_matrix_sv_asm(p->world_mtx, (void *)arg6, &sv);
+    p = &work->parts[part_idx];
+    gte_apply_matrix_sv_asm(p->world_mtx, (void *)local_ofs_ptr, &sv);
     sv.vx += p->world_x_lo;
     sv.vy += p->world_y_lo;
     sv.vz += p->world_z_lo;
-    esp_spawn_basic((arg1 << 24) | (arg2 << 16) | arg3, (s16)arg4, &k_gte_identity_mtx, &sv);
+    esp_spawn_basic((esp_bank << 24) | (esp_id << 16) | esp_param, (s16)yaw, &k_gte_identity_mtx, &sv);
 }
 
-void super_tyrant_spawn_part_esp(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)arg0;
-    esp_spawn_basic((arg1 << 0x18) | (arg2 << 0x10) | arg3, (s16)arg4, work->parts[arg5].world_mtx, (void *)arg6);
+void super_tyrant_spawn_part_esp(void *actor, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, s32 local_ofs_ptr) {
+    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
+    esp_spawn_basic((esp_bank << 0x18) | (esp_id << 0x10) | esp_param, (s16)yaw, work->parts[part_idx].world_mtx, (void *)local_ofs_ptr);
 }
 
-void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 flags) {
     s32 base;
     u32 n;
     SuperTyrantHitBloodEntry *e;
 
     base = 0;
     n = 36;
-    if (arg5 & 2) {
-        if (actor_same_facing_hemi(arg0, g_player_actor)) {
+    if (flags & 2) {
+        if (actor_same_facing_hemi(work, g_player_actor)) {
             base = 18;
         }
         n = 18;
     }
-    if (arg5 & 1) {
+    if (flags & 1) {
         n = 6;
-        base += (u8)(arg0->hit_zone % 3) * 6;
+        base += (u8)(work->hit_zone % 3) * 6;
     }
-    while (arg1--) {
+    while (count--) {
         e = &k_super_tyrant_hit_blood_tbl[base + (u32)(actor_rand_u8() & 0xFF) % n];
-        if (arg5 & 4) {
-            super_tyrant_spawn_part_esp(arg0, arg2, arg3, arg4, arg0->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
+        if (flags & 4) {
+            super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
         } else {
-            super_tyrant_spawn_world_esp((SuperTyrantEspWork *)arg0, arg2, arg3, arg4, arg0->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
+            super_tyrant_spawn_world_esp((SuperTyrantEspWork *)work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)e);
         }
     }
 }
 
-void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *arg0) {
-    u8 temp_v1;
+void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
+    u8 step;
 
-    temp_v1 = arg0->fx_step_a;
-    switch (temp_v1) {
+    step = work->fx_step_a;
+    switch (step) {
     case STYR_BLEED_TICK_START:
-        g_super_tyrant_bleed_hit_zone_word = (s32) arg0->hit_zone;
-        super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)arg0, 1, 0, 6, 0x2000, 3);
-        arg0->fx_cb_primary = (void (*)(void *))super_tyrant_tick_bleed_fx;
-        arg0->fx_step_a++;
+        g_super_tyrant_bleed_hit_zone_word = (s32) work->hit_zone;
+        super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)work, 1, 0, 6, 0x2000, 3);
+        work->fx_cb_primary = (void (*)(void *))super_tyrant_tick_bleed_fx;
+        work->fx_step_a++;
         return;
     case STYR_BLEED_TICK_BURST1:
     case STYR_BLEED_TICK_BURST2:
     case STYR_BLEED_TICK_FINAL:
-        g_super_tyrant_bleed_saved_zone.word = (s32) arg0->hit_zone;
-        arg0->hit_zone = g_super_tyrant_bleed_hit_zone;
+        g_super_tyrant_bleed_saved_zone.word = (s32) work->hit_zone;
+        work->hit_zone = g_super_tyrant_bleed_hit_zone;
         if (((SuperTyrantBleedGameState *)g_game_state)->status_flags & 0x40) {
-            super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)arg0, 1, 0, 6, 0x1800, 3);
+            super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)work, 1, 0, 6, 0x1800, 3);
         }
-        arg0->hit_zone = g_super_tyrant_bleed_saved_zone.bytes.low;
-        if (arg0->fx_step_a == 0xA) {
-            arg0->fx_cb_primary = NULL;
+        work->hit_zone = g_super_tyrant_bleed_saved_zone.bytes.low;
+        if (work->fx_step_a == 0xA) {
+            work->fx_cb_primary = NULL;
         }
     default:
-        arg0->fx_step_a++;
+        work->fx_step_a++;
         return;
     }
 }
 
-void super_tyrant_stagger_player(s32 arg0) {
+void super_tyrant_stagger_player(s32 attacker_ptr) {
     SuperTyrantStaggerPlayer *p = (SuperTyrantStaggerPlayer *)g_player_actor;
-    p->attacker_ptr = arg0;
+    p->attacker_ptr = attacker_ptr;
     p->routine_word = 0x02000000;
-    ((u8 *)p)[5] += actor_same_facing_hemi((void *)arg0, p);
+    ((u8 *)p)[5] += actor_same_facing_hemi((void *)attacker_ptr, p);
 }
 
 typedef struct {
@@ -947,47 +947,47 @@ typedef struct {
     void *attacker;
 } SuperTyrantPlayerRef;
 
-void super_tyrant_knockback_player(SuperTyrantPlayerRef *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void super_tyrant_knockback_player(SuperTyrantPlayerRef *attacker, s32 hit_x, s32 hit_z, s32 part_idx) {
     SuperTyrantPlayerRef *pl;
 
     pl = (SuperTyrantPlayerRef *)g_player_actor;
     pl->state.state_word = 0x05010000;
-    if (actor_same_facing_hemi(arg0, pl) & 0xFF) {
-        actor_turn_toward_yaw(pl, arg0->rot_y, 0x200);
+    if (actor_same_facing_hemi(attacker, pl) & 0xFF) {
+        actor_turn_toward_yaw(pl, attacker->rot_y, 0x200);
         pl->state.bytes.sub_state++;
     } else {
-        actor_turn_toward_yaw(pl, (s16) ((u16) arg0->rot_y - 0x800), 0x200);
+        actor_turn_toward_yaw(pl, (s16) ((u16) attacker->rot_y - 0x800), 0x200);
     }
-    pl->attacker = arg0;
-    pl->hit_param_a = arg0->hit_param_a;
-    pl->hit_param_b = arg0->hit_param_b;
+    pl->attacker = attacker;
+    pl->hit_param_a = attacker->hit_param_a;
+    pl->hit_param_b = attacker->hit_param_b;
 }
 
-void super_tyrant_tick_spark_fx(SuperTyrantCoreWork *arg0) {
-    void *temp_s0;
-    SuperTyrantPart *temp_s3;
+void super_tyrant_tick_spark_fx(SuperTyrantCoreWork *work) {
+    void *part_mtx;
+    SuperTyrantPart *parts;
 
-    temp_s3 = arg0->parts;
-    if (arg0->fx_step_a == 0) {
+    parts = work->parts;
+    if (work->fx_step_a == 0) {
         g_super_tyrant_spark_fx_cursor = k_super_tyrant_spark_fx_tbl;
-        arg0->fx_cb_primary = (void (*)(void *))super_tyrant_tick_spark_fx;
-        arg0->fx_step_a = (u8) (arg0->fx_step_a + 1);
+        work->fx_cb_primary = (void (*)(void *))super_tyrant_tick_spark_fx;
+        work->fx_step_a = (u8) (work->fx_step_a + 1);
         return;
     }
     do {
         if (!(g_super_tyrant_spark_fx_cursor->flags & 2)) {
-            temp_s0 = temp_s3[g_super_tyrant_spark_fx_cursor->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x1400) | 0x06000000, 0, temp_s0, g_super_tyrant_spark_fx_cursor);
+            part_mtx = parts[g_super_tyrant_spark_fx_cursor->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 2) + 0x1400) | 0x06000000, 0, part_mtx, g_super_tyrant_spark_fx_cursor);
         }
     } while ((g_super_tyrant_spark_fx_cursor++)->flags & 1);
-    if (arg0->fx_step_a == 0x15) {
-        arg0->fx_cb_primary = NULL;
+    if (work->fx_step_a == 0x15) {
+        work->fx_cb_primary = NULL;
     }
-    arg0->fx_step_a = (u8) (arg0->fx_step_a + 1);
+    work->fx_step_a = (u8) (work->fx_step_a + 1);
 }
 
-void super_tyrant_spawn_body_flames(void *arg0) {
-    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)arg0;
+void super_tyrant_spawn_body_flames(void *actor) {
+    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
     u32 i;
     SuperTyrantPart *base = work->parts;
 
@@ -1001,12 +1001,12 @@ void super_tyrant_spawn_body_flames(void *arg0) {
     }
 }
 
-void super_tyrant_char_part(SuperTyrantCharWork *arg0, s32 arg1) {
-    SuperTyrantCharPart *p = &arg0->parts[arg1];
+void super_tyrant_char_part(SuperTyrantCharWork *work, s32 part_idx) {
+    SuperTyrantCharPart *p = &work->parts[part_idx];
     u16 rot;
 
     p->be_flg |= 0x4A;
-    rot = arg0->rot_y;
+    rot = work->rot_y;
     p->char_flags = 0x8000;
     p->char_ofs_z = 0;
     p->char_ofs_y = -10;
@@ -1030,44 +1030,44 @@ void super_tyrant_scale_sound_down(void) {
     }
 }
 
-void super_tyrant_set_part_tint(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    SuperTyrantPart *temp_v1;
+void super_tyrant_set_part_tint(void *actor, s32 part_idx, s32 tint_r, s32 tint_g, s32 tint_b) {
+    SuperTyrantPart *part;
 
-    temp_v1 = (SuperTyrantPart *)((arg1 * (s32)sizeof(SuperTyrantPart)) + (s32)((SuperTyrantCoreWork *)arg0)->parts);
-    temp_v1->tint_rgba = (temp_v1->tint_rgba & 0xFF000000) | ((arg4 << 0x10) | (arg3 << 8) | arg2);
+    part = (SuperTyrantPart *)((part_idx * (s32)sizeof(SuperTyrantPart)) + (s32)((SuperTyrantCoreWork *)actor)->parts);
+    part->tint_rgba = (part->tint_rgba & 0xFF000000) | ((tint_b << 0x10) | (tint_g << 8) | tint_r);
 }
 
-void super_tyrant_position_player_front(SuperTyrantPlayerRef *arg0, s32 arg1) {
+void super_tyrant_position_player_front(SuperTyrantPlayerRef *work, s32 dist) {
     SuperTyrantFrontPosVec sv;
     SuperTyrantPlayerRef *pl;
     s16 z;
     s16 az;
 
     pl = (SuperTyrantPlayerRef *)g_player_actor;
-    sv.vx = arg1;
+    sv.vx = dist;
     sv.vy = 0;
     sv.vz = 0;
-    camutil_rotate_vec_y(arg0->rot_y, &sv, &sv);
-    sv.vx += arg0->pos_x.half.lo;
-    az = arg0->pos_z.half.lo;
+    camutil_rotate_vec_y(work->rot_y, &sv, &sv);
+    sv.vx += work->pos_x.half.lo;
+    az = work->pos_z.half.lo;
     pl->pos_x.full = sv.vx;
     z = sv.vz + az;
     pl->pos_z.full = z;
     sv.vz = z;
-    pl->rot_y = actor_atan2_xz(pl->pos_x.half.lo, pl->pos_z.half.lo, arg0->pos_x.half.lo, arg0->pos_z.half.lo) - 0x32;
+    pl->rot_y = actor_atan2_xz(pl->pos_x.half.lo, pl->pos_z.half.lo, work->pos_x.half.lo, work->pos_z.half.lo) - 0x32;
 }
 
-void super_tyrant_apply_knockback_vel(SuperTyrantKnockbackWork *arg0, s16 arg1) {
+void super_tyrant_apply_knockback_vel(SuperTyrantKnockbackWork *work, s16 yaw) {
     SuperTyrantKnockbackVec vec;
     MATRIX mat;
 
-    vec.y = arg1;
+    vec.y = yaw;
     vec.x = 0;
     vec.z = 0;
     gte_rot_matrix_yxz(&vec, &mat);
-    gte_apply_matrix_sv_asm(&mat, &arg0->vel_x, &vec);
-    arg0->pos_x += vec.x;
-    arg0->pos_z += vec.z;
+    gte_apply_matrix_sv_asm(&mat, &work->vel_x, &vec);
+    work->pos_x += vec.x;
+    work->pos_z += vec.z;
 }
 
 typedef struct {
@@ -1090,7 +1090,7 @@ typedef struct {
     SuperTyrantAuraLight *lights;
 } SuperTyrantRoomLights;
 
-void super_tyrant_update_aura_light(SuperTyrantPlayerRef *arg0) {
+void super_tyrant_update_aura_light(SuperTyrantPlayerRef *work) {
     SuperTyrantAuraLight *light;
 
     light = ((SuperTyrantRoomLights *)((SuperTyrantAuraGameState *)g_game_state)->room_lights_ptr)->lights + ((SuperTyrantAuraGameState *)g_game_state)->light_slot_idx;
@@ -1106,28 +1106,28 @@ void super_tyrant_update_aura_light(SuperTyrantPlayerRef *arg0) {
         light->range = 0x1B58;
     }
     light->flags = 0;
-    light->pos_x = (u16)arg0->pos_x.half.lo;
-    light->pos_y = (u16)arg0->pos_y.half.lo - 0x1194;
-    light->pos_z = (u16)arg0->pos_z.half.lo;
+    light->pos_x = (u16)work->pos_x.half.lo;
+    light->pos_y = (u16)work->pos_y.half.lo - 0x1194;
+    light->pos_z = (u16)work->pos_z.half.lo;
 }
 
-void super_tyrant_update(SuperTyrantUpdateWork *arg0) {
-    blk_path_update_enemy_route(arg0, &g_player_pos, 0, 0);
+void super_tyrant_update(SuperTyrantUpdateWork *work) {
+    blk_path_update_enemy_route(work, &g_player_pos, 0, 0);
     if (((SuperTyrantUpdateGameState *)g_game_state)->scenario_flags & 0x20000000) {
         return;
     }
-    if (arg0->hit_cooldown & 0x7F) {
-        arg0->hit_cooldown--;
+    if (work->hit_cooldown & 0x7F) {
+        work->hit_cooldown--;
     }
     if (((SuperTyrantUpdateGameState *)g_game_state)->pl_weapon_id == 0x11) {
-        arg0->hit_cooldown |= 0x80;
+        work->hit_cooldown |= 0x80;
     } else {
-        arg0->hit_cooldown &= ~0x80;
+        work->hit_cooldown &= ~0x80;
     }
-    if ((arg0->ai_flags & 2) && (((SuperTyrantUpdateGameState *)g_game_state)->event_flags & 0x40000) && statmenu_has_weapon_ammo(((SuperTyrantUpdateGameState *)g_game_state)->pl_weapon_id & 0xFFF) != 0) {
+    if ((work->ai_flags & 2) && (((SuperTyrantUpdateGameState *)g_game_state)->event_flags & 0x40000) && statmenu_has_weapon_ammo(((SuperTyrantUpdateGameState *)g_game_state)->pl_weapon_id & 0xFFF) != 0) {
         ((SuperTyrantUpdateGameState *)g_game_state)->event_flags &= ~0x40000;
-        if (!(arg0->status_flags & 0x4000)) {
-            s16 ang = (actor_atan2_xz(((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_x_lo, ((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_z_lo, arg0->x.s.lo, arg0->z.s.lo) - ((SuperTyrantUpdateGameState *)g_game_state)->pl_rot_y) & 0xFFF;
+        if (!(work->status_flags & 0x4000)) {
+            s16 ang = (actor_atan2_xz(((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_x_lo, ((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_z_lo, work->x.s.lo, work->z.s.lo) - ((SuperTyrantUpdateGameState *)g_game_state)->pl_rot_y) & 0xFFF;
             if (ang > 0x800) {
                 ang |= 0xF000;
             }
@@ -1137,88 +1137,88 @@ void super_tyrant_update(SuperTyrantUpdateWork *arg0) {
                     d = -d;
                 }
                 if (d < 0x12C) {
-                    arg0->state.w = 0x03000000;
+                    work->state.w = 0x03000000;
                     ((SuperTyrantUpdateGameState *)g_game_state)->status_flags &= ~0x40;
                 }
             }
         }
     }
-    arg0->far_chase_flag = 0;
-    k_super_tyrant_main_state_tbl[arg0->state.b.b0](arg0, arg0->anim_data_ptr, arg0->bone_data_ptr);
-    if (!(arg0->ai_flags & 4)) {
-        super_tyrant_update_heart_pulse(arg0);
+    work->far_chase_flag = 0;
+    k_super_tyrant_main_state_tbl[work->state.b.b0](work, work->anim_data_ptr, work->bone_data_ptr);
+    if (!(work->ai_flags & 4)) {
+        super_tyrant_update_heart_pulse(work);
     }
-    if (arg0->aura_light_active != 0) {
-        super_tyrant_update_aura_light(arg0);
+    if (work->aura_light_active != 0) {
+        super_tyrant_update_aura_light(work);
     }
-    actor_trigger_anim_sfx(arg0);
-    if (arg0->fx_cb_primary != NULL) {
-        arg0->fx_cb_primary(arg0);
+    actor_trigger_anim_sfx(work);
+    if (work->fx_cb_primary != NULL) {
+        work->fx_cb_primary(work);
     }
-    if (arg0->fx_cb_secondary != NULL) {
-        arg0->fx_cb_secondary(arg0);
+    if (work->fx_cb_secondary != NULL) {
+        work->fx_cb_secondary(work);
     }
-    col_resolve_actor_all(arg0);
-    col_check_actor_bg(arg0, 0x400);
-    if (arg0->hp < 0x4E20) {
-        arg0->enraged_flag = 1;
+    col_resolve_actor_all(work);
+    col_check_actor_bg(work, 0x400);
+    if (work->hp < 0x4E20) {
+        work->enraged_flag = 1;
     }
-    if (arg0->hp < 0x2710) {
-        arg0->hp = 0x2710;
+    if (work->hp < 0x2710) {
+        work->hp = 0x2710;
     }
-    if (arg0->attack_cooldown > 0) {
-        arg0->attack_cooldown--;
+    if (work->attack_cooldown > 0) {
+        work->attack_cooldown--;
     }
-    arg0->dash_timer++;
+    work->dash_timer++;
 }
 
-void super_tyrant_init(SuperTyrantInitWork *arg0, s32 arg1, s32 arg2) {
+void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     ((SuperTyrantInitGameState *)g_game_state)->pl_grab_cb = (void *)super_tyrant_player_grab_update;
-    arg0->routine_word = 0x01080000;
-    arg0->anim_state = 0;
-    skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
-    arg0->floor_id = 5;
-    arg0->ai_var_2 = 0;
-    arg0->ai_var_1 = 0;
-    arg0->ai_var_0 = 0;
-    arg0->be_flg |= 0x1C000000;
+    work->routine_word = 0x01080000;
+    work->anim_state = 0;
+    skelanim_step_euler_keyframe(work, anim_bank_a, anim_bank_b, 0x1000);
+    work->floor_id = 5;
+    work->ai_var_2 = 0;
+    work->ai_var_1 = 0;
+    work->ai_var_0 = 0;
+    work->be_flg |= 0x1C000000;
     if (((SuperTyrantInitGameState *)g_game_state)->game_flags & 0x20) {
-        arg0->hp = k_super_tyrant_easy_hp_bonus + 20000;
+        work->hp = k_super_tyrant_easy_hp_bonus + 20000;
     } else {
-        arg0->hp = k_super_tyrant_normal_hp_bonus + 20000;
+        work->hp = k_super_tyrant_normal_hp_bonus + 20000;
     }
-    arg0->ai_flags = 2;
-    arg0->scale_param = 1;
-    arg0->heart_phase = 0;
-    arg0->col_rad_y = -1800;
-    arg0->fx_step_a = 0;
-    arg0->fx_step_b = 0;
-    arg0->fx_cb_primary = 0;
-    arg0->fx_cb_secondary = 0;
-    arg0->attack_cooldown = 0;
-    arg0->dash_timer = 0;
-    arg0->aura_light_active = 0;
-    arg0->ai_var_3 = 0;
-    arg0->ai_var_4 = 0;
-    arg0->enraged_flag = 0;
-    arg0->far_chase_flag = 0;
-    arg0->col_ofs_z = 0;
-    arg0->col_rad_x = 0;
-    arg0->col_ofs_x = 1000;
-    arg0->col_ceil = 1800;
-    arg0->col_rad_z = 1000;
-    arg0->col_ofs_y = 1000;
-    arg0->col_floor = 1000;
-    arg0->sight_range = 800;
-    super_tyrant_spawn_body_flames(arg0);
-    shadow_alloc_slot(arg0->shadow_work, 0, 0x02EE0226, 0, arg0->pos_x);
+    work->ai_flags = 2;
+    work->scale_param = 1;
+    work->heart_phase = 0;
+    work->col_rad_y = -1800;
+    work->fx_step_a = 0;
+    work->fx_step_b = 0;
+    work->fx_cb_primary = 0;
+    work->fx_cb_secondary = 0;
+    work->attack_cooldown = 0;
+    work->dash_timer = 0;
+    work->aura_light_active = 0;
+    work->ai_var_3 = 0;
+    work->ai_var_4 = 0;
+    work->enraged_flag = 0;
+    work->far_chase_flag = 0;
+    work->col_ofs_z = 0;
+    work->col_rad_x = 0;
+    work->col_ofs_x = 1000;
+    work->col_ceil = 1800;
+    work->col_rad_z = 1000;
+    work->col_ofs_y = 1000;
+    work->col_floor = 1000;
+    work->sight_range = 800;
+    super_tyrant_spawn_body_flames(work);
+    shadow_alloc_slot(work->shadow_work, 0, 0x02EE0226, 0, work->pos_x);
 }
 
-void super_tyrant_move(void *arg0, s32 arg1, s32 arg2) {
-    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)arg0;
-    k_super_tyrant_move_think_tbl[work->routine.b.sub_state](arg0, arg1, arg2);
-    k_super_tyrant_move_exec_tbl[work->routine.b.sub_state](arg0, arg1, arg2);
-    em_util_reset_anim_on_state(arg0, work->prev_routine_word);
+void super_tyrant_move(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
+    k_super_tyrant_move_think_tbl[work->routine.b.sub_state](actor, anim_bank_a, anim_bank_b);
+    k_super_tyrant_move_exec_tbl[work->routine.b.sub_state](actor, anim_bank_a, anim_bank_b);
+    em_util_reset_anim_on_state(actor, work->prev_routine_word);
     work->prev_routine_word = work->routine.word;
 }
 
@@ -1226,11 +1226,11 @@ void super_tyrant_idle_think(void) {
 
 }
 
-void super_tyrant_idle_exec(void *arg0, s32 arg1, s32 arg2) {
-    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)arg0;
+void super_tyrant_idle_exec(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
     if (work->routine.b.step == 0) {
         work->anim_state = 0x050A0000;
-        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x1000);
+        skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, 0x1000);
     }
 }
 
@@ -1242,20 +1242,20 @@ static inline s32 iabs(s32 x) {
     return x < 0 ? -x : x;
 }
 
-void super_tyrant_chase_exec(SuperTyrantChaseWork *arg0) {
-    s16 ang = super_tyrant_angle_to_player(arg0);
+void super_tyrant_chase_exec(SuperTyrantChaseWork *work) {
+    s16 ang = super_tyrant_angle_to_player(work);
 
-    if (arg0->player_dist >= 0xAF1U) {
-        arg0->far_chase_flag = 1;
+    if (work->player_dist >= 0xAF1U) {
+        work->far_chase_flag = 1;
     }
     if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp < 0) {
-        arg0->routine.w = 0x01060000;
+        work->routine.w = 0x01060000;
         return;
     }
-    if (arg0->dash_timer >= 0xDDU && iabs(ang) < 0x12C && arg0->player_dist >= 0xDADU) {
-        arg0->routine.w = 0x01040000;
-        arg0->dash_timer = 0;
-    } else if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp >= 0 && arg0->attack_cooldown == 0) {
+    if (work->dash_timer >= 0xDDU && iabs(ang) < 0x12C && work->player_dist >= 0xDADU) {
+        work->routine.w = 0x01040000;
+        work->dash_timer = 0;
+    } else if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp >= 0 && work->attack_cooldown == 0) {
         u32 dist = 0x8FC;
         if ((actor_rand_u8() & 0x3F) == 1) {
             dist = 0xA28;
@@ -1263,21 +1263,21 @@ void super_tyrant_chase_exec(SuperTyrantChaseWork *arg0) {
         if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp < 0x51) {
             dist = 0x76C;
         }
-        if (arg0->player_dist < dist) {
+        if (work->player_dist < dist) {
             if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp >= 0x29) {
                 if (iabs(ang) < 0x190) {
-                    if (arg0->prev_player_ang < ang && (u32)(actor_rand_u8() & 3) < 3U) {
-                        arg0->routine.w = 0x01030000;
+                    if (work->prev_player_ang < ang && (u32)(actor_rand_u8() & 3) < 3U) {
+                        work->routine.w = 0x01030000;
                     } else if (ang < 0x8C && (u32)(actor_rand_u8() & 3) < 3U) {
-                        arg0->routine.w = 0x01020000;
+                        work->routine.w = 0x01020000;
                     } else {
-                        arg0->routine.w = 0x01030000;
+                        work->routine.w = 0x01030000;
                     }
                 } else {
                     goto far_check;
                 }
             } else {
-                arg0->routine.w = 0x01030000;
+                work->routine.w = 0x01030000;
             }
         } else {
         far_check:
@@ -1285,70 +1285,70 @@ void super_tyrant_chase_exec(SuperTyrantChaseWork *arg0) {
             if ((actor_rand_u8() & 0x3F) == 0x17) {
                 dist = 0x157C;
             }
-            if (arg0->player_dist > dist && arg0->player_dist < 0x1D4CU && iabs(ang) < 0x12C && arg0->attack_cooldown == 0) {
-                arg0->routine.w = 0x01040000;
+            if (work->player_dist > dist && work->player_dist < 0x1D4CU && iabs(ang) < 0x12C && work->attack_cooldown == 0) {
+                work->routine.w = 0x01040000;
             } else {
-                actor_turn_toward_xz(arg0, arg0->route_target_x, arg0->route_target_z, 0x20);
+                actor_turn_toward_xz(work, work->route_target_x, work->route_target_z, 0x20);
             }
         }
     }
-    if (arg0->routine.b.b2 == 0) {
-        em_util_step_anim_move_xz(arg0, 1, 0xF, 0);
-        actor_turn_toward_xz(arg0, arg0->route_target_x, arg0->route_target_z, 0x20);
+    if (work->routine.b.b2 == 0) {
+        em_util_step_anim_move_xz(work, 1, 0xF, 0);
+        actor_turn_toward_xz(work, work->route_target_x, work->route_target_z, 0x20);
     }
-    arg0->prev_player_ang = ang;
+    work->prev_player_ang = ang;
 }
 
 void super_tyrant_claw_swipe_think(void) {
 
 }
 
-void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *arg0) {
+void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *work) {
     SuperTyrantSwipeOfsVec sv = k_super_tyrant_claw_swipe_ofs;
     SuperTyrantSwipeTargetPos pos;
     s32 ang;
 
-    ang = super_tyrant_angle_to_player((SuperTyrantAngleWork *)arg0);
-    switch (arg0->state.b.b2) {
+    ang = super_tyrant_angle_to_player((SuperTyrantAngleWork *)work);
+    switch (work->state.b.b2) {
     case STYR_SWIPE_INIT:
-        arg0->hit_confirmed = 0;
-        arg0->anim_frame = 0;
-        arg0->state.b.b2++;
+        work->hit_confirmed = 0;
+        work->anim_frame = 0;
+        work->state.b.b2++;
     case STYR_SWIPE_ACTIVE:
-        if (super_tyrant_check_claw_hit((SuperTyrantClawWork *)arg0, 0xA, 0xE, 0x13, 0xC8, ((SuperTyrantSwipeGameState *)g_game_state)->pl_hit_radius) != 0) {
+        if (super_tyrant_check_claw_hit((SuperTyrantClawWork *)work, 0xA, 0xE, 0x13, 0xC8, ((SuperTyrantSwipeGameState *)g_game_state)->pl_hit_radius) != 0) {
             pad_rumble_add_small(8, 0);
             pad_rumble_add_ramp(0xD, 0xC8, 0x28, 2);
-            super_tyrant_stagger_player((s32)arg0);
-            sndmgr_queue_actor_sfx(5, arg0);
-            arg0->attack_cooldown = 0x1E;
-            if (!(arg0->ai_flags & 8)) {
-                arg0->dash_timer = 0;
+            super_tyrant_stagger_player((s32)work);
+            sndmgr_queue_actor_sfx(5, work);
+            work->attack_cooldown = 0x1E;
+            if (!(work->ai_flags & 8)) {
+                work->dash_timer = 0;
                 super_tyrant_damage_player((void *)0xF);
             }
         }
-        arg0->state.b.b2 += em_util_step_anim_move_xz(arg0, 2, 0xF, 0);
-        actor_turn_toward_xz(arg0, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_x, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_z, 0x10);
-        if (arg0->ai_flags & 8) {
+        work->state.b.b2 += em_util_step_anim_move_xz(work, 2, 0xF, 0);
+        actor_turn_toward_xz(work, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_x, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_z, 0x10);
+        if (work->ai_flags & 8) {
             ((SuperTyrantSwipeGameState *)g_game_state)->scenario_flags |= 0x01000000;
-            if (arg0->hit_confirmed != 0 && (u16)(ang + 0x95) < 0x1C1U && arg0->player_dist < 0x708) {
-                actor_turn_toward_xz(g_player_actor, arg0->pos_x, arg0->pos_z, 0x80);
-                camutil_rotate_vec_y(arg0->rot_y, &sv, &sv);
-                pos.vx = arg0->pos_x + sv.vx;
-                pos.vz = arg0->pos_z + sv.vz;
+            if (work->hit_confirmed != 0 && (u16)(ang + 0x95) < 0x1C1U && work->player_dist < 0x708) {
+                actor_turn_toward_xz(g_player_actor, work->pos_x, work->pos_z, 0x80);
+                camutil_rotate_vec_y(work->rot_y, &sv, &sv);
+                pos.vx = work->pos_x + sv.vx;
+                pos.vz = work->pos_z + sv.vz;
                 em_util_move_toward_xz(&g_player_pos, &pos, 0x96);
             }
         }
-        if (arg0->anim_frame == 0x14) {
-            if (arg0->hit_confirmed != 0 && ((SuperTyrantSwipeGameState *)g_game_state)->pl_hp >= 0 && (u16)(ang + 0x95) < 0x1C1U && arg0->player_dist < 0x708) {
-                arg0->state.w = 0x01050000;
+        if (work->anim_frame == 0x14) {
+            if (work->hit_confirmed != 0 && ((SuperTyrantSwipeGameState *)g_game_state)->pl_hp >= 0 && (u16)(ang + 0x95) < 0x1C1U && work->player_dist < 0x708) {
+                work->state.w = 0x01050000;
             }
-            if (arg0->anim_frame == 0x14 && (arg0->ai_flags & 8)) {
-                arg0->state.w = 0x01050000;
+            if (work->anim_frame == 0x14 && (work->ai_flags & 8)) {
+                work->state.w = 0x01050000;
             }
         }
         break;
     case STYR_SWIPE_FINISH:
-        arg0->state.w = 0x01010000;
+        work->state.w = 0x01010000;
         break;
     }
 }

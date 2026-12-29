@@ -402,9 +402,9 @@ extern void gte_comp_matrix_asm(void *, void *, void *);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern u32 gte_sqrt_u32(s32);
 extern s32 wpn_step_angle_toward(s16, s16, s16, s32 *);
-void wpn_select_next_target(WpnTargetActor *arg0);
+void wpn_select_next_target(WpnTargetActor *actor);
 
-void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
+void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *actor) {
     SVECTOR sv;
     s16 tbl[2][3] = { { 0, -120, -240 }, { 250, 200, 150 } };
     u8 idx;
@@ -413,15 +413,15 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
     s32 end_frame;
     u32 flags;
 
-    if (arg0->anim_seq_frame == 1) {
-        part = arg0->parts_ptr->sub.world_mtx;
+    if (actor->anim_seq_frame == 1) {
+        part = actor->parts_ptr->sub.world_mtx;
         sv.vx = 0x78;
         mode = ((WpnFxStatusGameView *)g_game_state)->pl_status_flags >> 15;
         sv.vy = 0x4B0;
         sv.vz = 0;
         esp_spawn_basic(0x01002000, 0, part, &sv);
 
-        idx = esp_spawn_basic(0x020C0A00, arg0->rot_y, part, &sv);
+        idx = esp_spawn_basic(0x020C0A00, actor->rot_y, part, &sv);
         if (idx < 0xFF) {
             s16 v;
             g_esp_slot_pool[idx].esp_delay = -10;
@@ -430,7 +430,7 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
             g_esp_slot_pool[idx].esp_vel_z = 0;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
-        idx = esp_spawn_basic(0x020C0A00, arg0->rot_y, part, &sv);
+        idx = esp_spawn_basic(0x020C0A00, actor->rot_y, part, &sv);
         if (idx < 0xFF) {
             s16 v;
             g_esp_slot_pool[idx].esp_delay = -20;
@@ -439,7 +439,7 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
             g_esp_slot_pool[idx].esp_vel_z = 100;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
-        idx = esp_spawn_basic(0x020C0A00, arg0->rot_y, part, &sv);
+        idx = esp_spawn_basic(0x020C0A00, actor->rot_y, part, &sv);
         if (idx < 0xFF) {
             s16 v;
             g_esp_slot_pool[idx].esp_delay = -20;
@@ -448,7 +448,7 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
             g_esp_slot_pool[idx].esp_vel_z = -100;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
-        idx = esp_spawn_basic(0x020C0A00, arg0->rot_y, part, &sv);
+        idx = esp_spawn_basic(0x020C0A00, actor->rot_y, part, &sv);
         if (idx < 0xFF) {
             s16 v;
             g_esp_slot_pool[idx].esp_delay = -40;
@@ -457,7 +457,7 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
             g_esp_slot_pool[idx].esp_vel_z = 50;
             g_esp_slot_pool[idx].esp_vel_x = v;
         }
-        idx = esp_spawn_basic(0x020C0A00, arg0->rot_y, part, &sv);
+        idx = esp_spawn_basic(0x020C0A00, actor->rot_y, part, &sv);
         if (idx < 0xFF) {
             s16 v;
             g_esp_slot_pool[idx].esp_delay = -40;
@@ -468,123 +468,123 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *arg0) {
         }
     }
 
-    if (arg0->anim_seq_frame == 8 && statmenu_has_weapon_ammo(arg0->wpn_flags & 0xFFF) == 0) {
-        arg0->routine_sub = 0x100;
-        arg0->anim_timer = 0;
-        arg0->anim_frame_lo = 0;
+    if (actor->anim_seq_frame == 8 && statmenu_has_weapon_ammo(actor->wpn_flags & 0xFFF) == 0) {
+        actor->routine_sub = 0x100;
+        actor->anim_timer = 0;
+        actor->anim_frame_lo = 0;
     }
 
     end_frame = 10;
-    if (arg0->anim_state == 12) {
+    if (actor->anim_state == 12) {
         end_frame = 9;
     }
-    if (arg0->anim_seq_frame == end_frame) {
-        wpn_reset_grenade_break_anim(arg0);
+    if (actor->anim_seq_frame == end_frame) {
+        wpn_reset_grenade_break_anim(actor);
         pad_rumble_add_small(3, 0);
         pad_rumble_add_large(5, 150, 17);
     }
 
-    flags = *arg0->anim_event_ptr;
+    flags = *actor->anim_event_ptr;
     if (flags & 0x100000) {
-        sndmgr_queue_sfx_3d((flags & 0xF0000) | 0x01000001, arg0->pos_x);
+        sndmgr_queue_sfx_3d((flags & 0xF0000) | 0x01000001, actor->pos_x);
     }
 }
 
-void wpn_fx_grenade_flame(WpnGrenadeFlameActor *arg0) {
+void wpn_fx_grenade_flame(WpnGrenadeFlameActor *actor) {
     WpnFlameVec3s sv;
     u8 *p;
     u32 flags;
 
-    if (arg0->anim_seq_frame == 1) {
-        WpnSmgPartsBuf *parts = arg0->parts_ptr;
+    if (actor->anim_seq_frame == 1) {
+        WpnSmgPartsBuf *parts = actor->parts_ptr;
         sv.vx = 120;
         sv.vy = 1200;
         sv.vz = 0;
         p = parts->sub.world_mtx;
         esp_spawn_basic(0x01002000, 0, p, &sv);
-        esp_spawn_basic(0x020C1000, arg0->rot_y, p, &sv);
+        esp_spawn_basic(0x020C1000, actor->rot_y, p, &sv);
         esp_spawn_basic(0x03081200, 0, p, &sv);
     }
-    if (arg0->anim_seq_frame == 8 && statmenu_has_weapon_ammo(arg0->wpn_flags & 0xFFF) == 0) {
-        arg0->routine_sub = 0x100;
-        arg0->anim_timer = 0;
-        arg0->anim_frame_lo = 0;
+    if (actor->anim_seq_frame == 8 && statmenu_has_weapon_ammo(actor->wpn_flags & 0xFFF) == 0) {
+        actor->routine_sub = 0x100;
+        actor->anim_timer = 0;
+        actor->anim_frame_lo = 0;
     }
     {
         s32 target = 10;
-        if (arg0->anim_state == 12) {
+        if (actor->anim_state == 12) {
             target = 9;
         }
-        if (arg0->anim_seq_frame == target) {
-            wpn_reset_grenade_break_anim(arg0);
+        if (actor->anim_seq_frame == target) {
+            wpn_reset_grenade_break_anim(actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, 150, 17);
         }
     }
-    flags = *arg0->anim_event_ptr;
+    flags = *actor->anim_event_ptr;
     if (flags & 0x100000) {
-        sndmgr_queue_sfx_3d((flags & 0xF0000) | 0x01000001, arg0->pos_x);
+        sndmgr_queue_sfx_3d((flags & 0xF0000) | 0x01000001, actor->pos_x);
     }
 }
 
-void wpn_fx_grenade_acid(WpnGrenadeAcidActor *arg0) {
+void wpn_fx_grenade_acid(WpnGrenadeAcidActor *actor) {
     SVECTOR sv;
     u8 *p;
     s32 target;
     u32 v;
 
-    if (arg0->anim_seq_frame == 1) {
-        p = arg0->parts_ptr->sub.world_mtx;
+    if (actor->anim_seq_frame == 1) {
+        p = actor->parts_ptr->sub.world_mtx;
         sv.vx = 0x78;
         sv.vy = 0x4B0;
         sv.vz = 0;
         esp_spawn_basic(0x01002000, 0, p, &sv);
-        esp_spawn_basic(0x020C1000, arg0->rot_y, p, &sv);
+        esp_spawn_basic(0x020C1000, actor->rot_y, p, &sv);
         esp_spawn_basic(0x03081200, 0, p, &sv);
     }
-    if (arg0->anim_seq_frame == 8 && statmenu_has_weapon_ammo(arg0->wpn_flags & 0xFFF) == 0) {
-        arg0->routine_sub = 0x100;
-        arg0->anim_timer = 0;
-        arg0->anim_frame_lo = 0;
+    if (actor->anim_seq_frame == 8 && statmenu_has_weapon_ammo(actor->wpn_flags & 0xFFF) == 0) {
+        actor->routine_sub = 0x100;
+        actor->anim_timer = 0;
+        actor->anim_frame_lo = 0;
     }
     target = 0xA;
-    if (arg0->anim_state == 0xC) {
+    if (actor->anim_state == 0xC) {
         target = 9;
     }
-    if (arg0->anim_seq_frame == target) {
-        wpn_reset_grenade_break_anim(arg0);
+    if (actor->anim_seq_frame == target) {
+        wpn_reset_grenade_break_anim(actor);
         pad_rumble_add_small(3, 0);
         pad_rumble_add_large(5, 0x96, 0x11);
     }
-    v = *arg0->anim_event_ptr;
+    v = *actor->anim_event_ptr;
     if (v & 0x100000) {
-        sndmgr_queue_sfx_3d((v & 0xF0000) | 0x01000001, arg0->pos_x);
+        sndmgr_queue_sfx_3d((v & 0xF0000) | 0x01000001, actor->pos_x);
     }
 }
 
-void wpn_fx_bowgun(WpnBowgunFxActor *arg0) {
-    s32 temp_v1;
+void wpn_fx_bowgun(WpnBowgunFxActor *actor) {
+    s32 event_flags;
 
-    temp_v1 = *arg0->anim_event_ptr;
-    if (temp_v1 & 0x100000) {
-        sndmgr_queue_sfx_3d((temp_v1 & 0xF0000) | 0x01000001, arg0->pos_x);
+    event_flags = *actor->anim_event_ptr;
+    if (event_flags & 0x100000) {
+        sndmgr_queue_sfx_3d((event_flags & 0xF0000) | 0x01000001, actor->pos_x);
     }
 }
 
-void wpn_fx_colt_saa(WpnColtActor *arg0) {
+void wpn_fx_colt_saa(WpnColtActor *actor) {
     WpnColtVec3s sv1;
     WpnColtVec3s sv2;
     u8 *p;
 
-    if (arg0->anim_seq_frame == 2) {
-        p = arg0->parts_ptr->sub.world_mtx;
+    if (actor->anim_seq_frame == 2) {
+        p = actor->parts_ptr->sub.world_mtx;
         sv1.vx = 0x82;
         sv1.vy = 0x2DA;
         sv1.vz = 0;
         esp_spawn_basic(0x01001000, 0, p, &sv1);
         sv1.vy = 0x118;
         esp_spawn_basic(0x01041000, 0, p, &sv1);
-        esp_spawn_basic(0x01061000, (s16)(arg0->rot_y + 0x800), p, &sv1);
+        esp_spawn_basic(0x01061000, (s16)(actor->rot_y + 0x800), p, &sv1);
         esp_spawn_basic(0x030A0C00, 0, p, &sv1);
         sv1.vy = 0x33E;
         esp_spawn_basic(0x030C1000, 0, p, &sv1);
@@ -600,12 +600,12 @@ void wpn_fx_sparkshot_noop(void) {
 
 }
 
-void wpn_fx_smg(WpnSmgActor *arg0) {
+void wpn_fx_smg(WpnSmgActor *actor) {
     WpnSmgVec3s sv;
     WpnMuzzlePart *p;
 
-    if ((u8)(arg0->anim_seq_frame % 3) == 1) {
-        p = &arg0->parts_ptr->sub;
+    if ((u8)(actor->anim_seq_frame % 3) == 1) {
+        p = &actor->parts_ptr->sub;
         sv.vx = 70;
         sv.vy = 1000;
         if (((WpnSmgGameView *)g_game_state)->character_id >= 4) {
@@ -615,10 +615,10 @@ void wpn_fx_smg(WpnSmgActor *arg0) {
         }
         esp_spawn_basic(0x01011000, 0, &p->world_mtx, &sv);
         esp_spawn_basic(0x030C1000, 0, &p->world_mtx, &sv);
-        wpn_trigger_fire_rumble(arg0);
+        wpn_trigger_fire_rumble(actor);
     }
-    if ((u8)(arg0->anim_seq_frame % 6) == 1) {
-        WpnSmgPartsBuf *q = arg0->parts_ptr;
+    if ((u8)(actor->anim_seq_frame % 6) == 1) {
+        WpnSmgPartsBuf *q = actor->parts_ptr;
         sv.vx = 170;
         sv.vy = 280;
         sv.vz = 80;
@@ -626,39 +626,39 @@ void wpn_fx_smg(WpnSmgActor *arg0) {
     }
 }
 
-void wpn_fx_flamethrower(WpnFlamethrowerActor *arg0) {
-    SVec3 sp10;
+void wpn_fx_flamethrower(WpnFlamethrowerActor *actor) {
+    SVec3 muzzle_ofs;
     s32 a1;
 
-    if ((u8)(arg0->anim_seq_frame % 3U) == 1) {
-        u8 *a2 = arg0->parts_ptr->sub.world_mtx;
+    if ((u8)(actor->anim_seq_frame % 3U) == 1) {
+        u8 *a2 = actor->parts_ptr->sub.world_mtx;
         a1 = ((WpnFlameGameView *)g_game_state)->player_rot_y;
-        sp10.x = 0x96;
-        sp10.y = 0x4B0;
-        sp10.z = 0;
-        esp_spawn_basic(0x031D1200, a1, a2, &sp10);
+        muzzle_ofs.x = 0x96;
+        muzzle_ofs.y = 0x4B0;
+        muzzle_ofs.z = 0;
+        esp_spawn_basic(0x031D1200, a1, a2, &muzzle_ofs);
         g_gameloop_muzzle_flash_flag = 1;
     }
-    if (arg0->anim_seq_frame == 1) {
-        a1 = (s32)arg0->parts_ptr;
+    if (actor->anim_seq_frame == 1) {
+        a1 = (s32)actor->parts_ptr;
         sndmgr_queue_sfx_3d(0x01000001, ((WpnSmgPartsBuf *)a1)->sub.sfx_pos);
-        wpn_trigger_fire_rumble(arg0);
+        wpn_trigger_fire_rumble(actor);
     }
-    if (arg0->anim_seq_frame == 0xB) {
-        sndmgr_queue_sfx_3d(0x010B0001, arg0->parts_ptr->sub.sfx_pos);
+    if (actor->anim_seq_frame == 0xB) {
+        sndmgr_queue_sfx_3d(0x010B0001, actor->parts_ptr->sub.sfx_pos);
     }
 }
 
-void wpn_fx_rocket_launcher(WpnRocketActor *arg0) {
+void wpn_fx_rocket_launcher(WpnRocketActor *actor) {
     s16 vec[3];
 
-    if (arg0->anim_seq_frame == 1) {
-        u8 *base = arg0->parts_ptr->sub.world_mtx;
+    if (actor->anim_seq_frame == 1) {
+        u8 *base = actor->parts_ptr->sub.world_mtx;
         vec[0] = 0;
         vec[1] = 0x44C;
         vec[2] = 0;
         esp_spawn_basic(0x01002000, 0, base, vec);
-        esp_spawn_basic(0x020D1000, arg0->rot_y, base, vec);
+        esp_spawn_basic(0x020D1000, actor->rot_y, base, vec);
         esp_spawn_basic(0x030A1A00, 0, base, vec);
         vec[0] = 0x12C;
         vec[1] = -0x384;
@@ -666,116 +666,116 @@ void wpn_fx_rocket_launcher(WpnRocketActor *arg0) {
     }
 }
 
-void wpn_fx_gatling(WpnGatlingActor *arg0) {
-    SVEC sp18;
-    SVEC sp20;
+void wpn_fx_gatling(WpnGatlingActor *actor) {
+    SVEC muzzle_ofs;
+    SVEC muzzle_rot;
     u8 *p;
     u8 m;
 
-    if ((u8)(arg0->anim_seq_frame % 3) == 1) {
-        p = arg0->parts_ptr->sub.world_mtx;
-        sp18.x = -200;
-        sp18.y = 1230;
-        sp18.z = 0;
-        sp20.x = 0;
-        sp20.y = -200;
-        sp20.z = 1024;
-        esp_spawn_basic(0x01001000, 0, p, &sp18);
-        esp_spawn_basic(0x030C0A00, 0, p, &sp18);
-        sp18.x = -150;
-        sp18.y = 1490;
-        esp_spawn_with_rot(0x01075000, 0, p, &sp18, &sp20);
-        wpn_trigger_fire_rumble(arg0);
+    if ((u8)(actor->anim_seq_frame % 3) == 1) {
+        p = actor->parts_ptr->sub.world_mtx;
+        muzzle_ofs.x = -200;
+        muzzle_ofs.y = 1230;
+        muzzle_ofs.z = 0;
+        muzzle_rot.x = 0;
+        muzzle_rot.y = -200;
+        muzzle_rot.z = 1024;
+        esp_spawn_basic(0x01001000, 0, p, &muzzle_ofs);
+        esp_spawn_basic(0x030C0A00, 0, p, &muzzle_ofs);
+        muzzle_ofs.x = -150;
+        muzzle_ofs.y = 1490;
+        esp_spawn_with_rot(0x01075000, 0, p, &muzzle_ofs, &muzzle_rot);
+        wpn_trigger_fire_rumble(actor);
     }
-    m = arg0->anim_seq_frame % 6;
+    m = actor->anim_seq_frame % 6;
     if (m == 1) {
-        WpnSmgPartsBuf *p2 = arg0->parts_ptr;
-        sp18.x = -200;
-        sp18.y = 400;
-        sp18.z = 0;
-        esp_spawn_basic(0x030C1200, 0, p2->sub.world_mtx, &sp18);
-        if ((u8)(arg0->anim_seq_frame % 6) == m) {
+        WpnSmgPartsBuf *p2 = actor->parts_ptr;
+        muzzle_ofs.x = -200;
+        muzzle_ofs.y = 400;
+        muzzle_ofs.z = 0;
+        esp_spawn_basic(0x030C1200, 0, p2->sub.world_mtx, &muzzle_ofs);
+        if ((u8)(actor->anim_seq_frame % 6) == m) {
             WpnSmgPartsBuf *p3;
-            p3 = arg0->parts_ptr;
-            sp18.y = 130;
-            sp18.x = -200;
-            sp18.z = 20;
+            p3 = actor->parts_ptr;
+            muzzle_ofs.y = 130;
+            muzzle_ofs.x = -200;
+            muzzle_ofs.z = 20;
             {
                 u32 rnd = (u8)actor_rand_u8();
                 u16 v = ((WpnGatlingGameView *)g_game_state)->player_rot_y;
                 u32 off = (u8)(rnd % 10) * 20 + 0xA00;
-                esp_spawn_basic(0x02010A00, (s16)(v + off), p3->sub.world_mtx, &sp18);
+                esp_spawn_basic(0x02010A00, (s16)(v + off), p3->sub.world_mtx, &muzzle_ofs);
             }
         }
     }
 }
 
-void wpn_action_lower_aim(WpnLowerAimActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    SVEC3 sp10;
+void wpn_action_lower_aim(WpnLowerAimActor *actor, s32 anim_bank_a, s32 anim_bank_b, s32 input_mask) {
+    SVEC3 splash_ofs;
 
-    if (arg0->routine.b.r3 == 0) {
-        arg0->routine.b.r3 = 1;
-        arg0->anim_state = 0x09010F00;
+    if (actor->routine.b.r3 == 0) {
+        actor->routine.b.r3 = 1;
+        actor->anim_state = 0x09010F00;
     }
-    if (arg0->water_level_y != 0) {
-        WpnLowerAimPartsBuf *p = arg0->parts_ptr;
-        sp10.vx = 0;
-        sp10.vy = 200;
-        sp10.vz = 0;
-        if (arg0->water_level_y < p->part_a_pos_y + 300) {
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, arg0->rot_y, p->muzzle_mtx, &sp10);
+    if (actor->water_level_y != 0) {
+        WpnLowerAimPartsBuf *p = actor->parts_ptr;
+        splash_ofs.vx = 0;
+        splash_ofs.vy = 200;
+        splash_ofs.vz = 0;
+        if (actor->water_level_y < p->part_a_pos_y + 300) {
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, actor->rot_y, p->muzzle_mtx, &splash_ofs);
         }
-        p = arg0->parts_ptr;
-        if (arg0->water_level_y < p->part_b_pos_y + 300) {
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, arg0->rot_y, p->part_b_mtx, &sp10);
+        p = actor->parts_ptr;
+        if (actor->water_level_y < p->part_b_pos_y + 300) {
+            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, actor->rot_y, p->part_b_mtx, &splash_ofs);
         }
     }
     {
         s32 x = ((WpnLowerAimGameView *)g_game_state)->stick_x;
-        if ((arg3 & 8) || x < k_analog_stick_deadzone_neg_x) {
-            arg0->rot_y -= 0x40;
+        if ((input_mask & 8) || x < k_analog_stick_deadzone_neg_x) {
+            actor->rot_y -= 0x40;
         }
-        if ((arg3 & 2) || x > k_analog_stick_deadzone_pos_x) {
-            arg0->rot_y += 0x40;
+        if ((input_mask & 2) || x > k_analog_stick_deadzone_pos_x) {
+            actor->rot_y += 0x40;
         }
     }
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x10100) != 0) {
-        arg0->routine.word = 0x01000000;
-        arg0->action_flags &= ~0x12;
+    if (skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, 0x10100) != 0) {
+        actor->routine.word = 0x01000000;
+        actor->action_flags &= ~0x12;
         ((WpnLowerAimGameView *)g_game_state)->game_flags &= ~0x80;
     }
 }
 
-void wpn_action_reload(WpnReloadActor *arg0, s32 arg1, s32 arg2) {
-    Vec3s sp10;
+void wpn_action_reload(WpnReloadActor *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    Vec3s shell_ofs;
     s32 v;
 
-    if (arg0->routine.b.r3 == 0) {
-        arg0->routine.b.r3 = 1;
-        arg0->anim_state = 0x10000700;
+    if (actor->routine.b.r3 == 0) {
+        actor->routine.b.r3 = 1;
+        actor->anim_state = 0x10000700;
     }
-    if (skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200) != 0) {
-        arg0->routine.sub = 0x100;
+    if (skelanim_step_euler_keyframe(actor, anim_bank_a, anim_bank_b, 0x200) != 0) {
+        actor->routine.sub = 0x100;
     }
-    v = *arg0->anim_event_ptr;
+    v = *actor->anim_event_ptr;
     if (v & 0x100000) {
-        sndmgr_queue_sfx_3d((v & 0xF0000) | 0x01000001, arg0->pos_x);
+        sndmgr_queue_sfx_3d((v & 0xF0000) | 0x01000001, actor->pos_x);
     }
-    if ((*arg0->anim_event_ptr & 0x200000) && (arg0->reload_flags & 1)) {
-        if ((arg0->wpn_flags & 0xFFF) == 0xD) {
-            WpnSmgPartsBuf *p = arg0->parts_ptr;
-            sp10.x = 0x64;
-            sp10.y = 0xDC;
-            sp10.z = 0;
-            esp_spawn_basic(0x02070800, arg0->rot_y, p->sub.world_mtx, &sp10);
+    if ((*actor->anim_event_ptr & 0x200000) && (actor->reload_flags & 1)) {
+        if ((actor->wpn_flags & 0xFFF) == 0xD) {
+            WpnSmgPartsBuf *p = actor->parts_ptr;
+            shell_ofs.x = 0x64;
+            shell_ofs.y = 0xDC;
+            shell_ofs.z = 0;
+            esp_spawn_basic(0x02070800, actor->rot_y, p->sub.world_mtx, &shell_ofs);
         } else {
-            wpn_eject_magazine_part(arg0);
+            wpn_eject_magazine_part(actor);
         }
-        arg0->reload_flags &= ~1;
+        actor->reload_flags &= ~1;
     }
-    if (*arg0->anim_event_ptr & 0x400000) {
+    if (*actor->anim_event_ptr & 0x400000) {
         statmenu_reload_equipped_weapon();
-        arg0->reload_flags |= 1;
+        actor->reload_flags |= 1;
     }
 }
 
@@ -784,36 +784,36 @@ typedef enum WpnSwitchTargetStep {
     WPN_SWITCH_TARGET_TURN   = 1
 } WpnSwitchTargetStep;
 
-void wpn_action_switch_target(WpnSwitchTargetActor *arg0) {
-    u8 temp_v0;
-    u8 temp_v1;
-    WpnSwitchTargetActor *temp_s0;
+void wpn_action_switch_target(WpnSwitchTargetActor *actor) {
+    u8 next_timer;
+    u8 step;
+    WpnSwitchTargetActor *target;
 
-    temp_v1 = arg0->routine.b.r3;
-    switch (temp_v1) {                              
+    step = actor->routine.b.r3;
+    switch (step) {                              
     case WPN_SWITCH_TARGET_SELECT:
-        arg0->routine.b.r3 = 1U;
-        wpn_select_next_target((WpnTargetActor *)arg0);
-        temp_s0 = arg0->lock_target;
-        if (temp_s0 != arg0) {
-            arg0->anim_state = 0x09030F00;
-            arg0->switch_timer = 0xCU;
+        actor->routine.b.r3 = 1U;
+        wpn_select_next_target((WpnTargetActor *)actor);
+        target = actor->lock_target;
+        if (target != actor) {
+            actor->anim_state = 0x09030F00;
+            actor->switch_timer = 0xCU;
 turn_toward_target:
-            temp_s0 = arg0->lock_target;
-            if (temp_s0 != arg0) {
-                actor_turn_toward_xz(arg0, temp_s0->pos_x, temp_s0->pos_z, 0xD8);
+            target = actor->lock_target;
+            if (target != actor) {
+                actor_turn_toward_xz(actor, target->pos_x, target->pos_z, 0xD8);
             }
-            if (actor_calc_turn_step_xz(arg0, temp_s0->pos_x, temp_s0->pos_z, 0x10) == 0) {
-                arg0->routine.sub = 0x100;
+            if (actor_calc_turn_step_xz(actor, target->pos_x, target->pos_z, 0x10) == 0) {
+                actor->routine.sub = 0x100;
             }
-            temp_v0 = arg0->switch_timer - 1;
-            arg0->switch_timer = temp_v0;
-            if ((s8) temp_v0 == -1) {
+            next_timer = actor->switch_timer - 1;
+            actor->switch_timer = next_timer;
+            if ((s8) next_timer == -1) {
                 goto finish_switch;
             }
         } else {
 finish_switch:
-            arg0->routine.sub = 0x100;
+            actor->routine.sub = 0x100;
         }
         return;
     case WPN_SWITCH_TARGET_TURN:
@@ -821,8 +821,8 @@ finish_switch:
     }
 }
 
-void wpn_select_next_target(WpnTargetActor *arg0) {
-    s32 sp10[3];
+void wpn_select_next_target(WpnTargetActor *actor) {
+    s32 target_pos[3];
     s32 idx;
     s32 seen;
     s32 best;
@@ -839,10 +839,10 @@ void wpn_select_next_target(WpnTargetActor *arg0) {
     total = ((WpnTargetGameView *)g_game_state)->enemy_count;
     cnt = total;
     if (cnt == 0) {
-        arg0->lock_target = arg0;
+        actor->lock_target = actor;
         return;
     }
-    while (!((e = ((WpnTargetGameView *)g_game_state)->actor_ptrs[idx])->be_flag & 1) || (++seen, arg0->lock_target != e)) {
+    while (!((e = ((WpnTargetGameView *)g_game_state)->actor_ptrs[idx])->be_flag & 1) || (++seen, actor->lock_target != e)) {
         idx++;
         if (--cnt == 0) {
             break;
@@ -858,12 +858,12 @@ void wpn_select_next_target(WpnTargetActor *arg0) {
         e = ((WpnTargetGameView *)g_game_state)->actor_ptrs[idx];
         if (e->be_flag & 1) {
             s32 ok;
-            sp10[0] = e->center_x;
-            sp10[1] = e->parts_ptr[arg0->aim_part_idx].world_y;
-            sp10[2] = e->center_z;
+            target_pos[0] = e->center_x;
+            target_pos[1] = e->parts_ptr[actor->aim_part_idx].world_y;
+            target_pos[2] = e->center_z;
             ok = 0;
-            if (e->target_hp >= 0 && actor_calc_turn_step_xz(arg0, e->pos_x, e->pos_z, 0x400) == 0) {
-                ok = (sca_raycast_los(&arg0->parts_ptr[arg0->aim_part_idx].world_x, sp10, 0x80, 1) == 0);
+            if (e->target_hp >= 0 && actor_calc_turn_step_xz(actor, e->pos_x, e->pos_z, 0x400) == 0) {
+                ok = (sca_raycast_los(&actor->parts_ptr[actor->aim_part_idx].world_x, target_pos, 0x80, 1) == 0);
             }
             if (ok != 0 && !(e->wpn_flags & 0xC000)) {
                 prev = best;
@@ -879,22 +879,22 @@ void wpn_select_next_target(WpnTargetActor *arg0) {
     } while (cnt != 0);
 
     if (best == 0) {
-        arg0->lock_target = arg0;
+        actor->lock_target = actor;
         return;
     }
     if (start == best && prev != 0) {
         best = prev;
     }
-    arg0->lock_target = ((WpnTargetGameView *)g_game_state)->actor_ptrs[best];
+    actor->lock_target = ((WpnTargetGameView *)g_game_state)->actor_ptrs[best];
 }
 
-s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
+s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
     WpnBowgunBoltSlot *p;
     WpnBowgunHeaderPart *sub;
     s32 cnt;
     u16 k;
 
-    { WpnBowgunSpawnPartsBuf *b0 = arg0->parts_ptr; p = b0->arr; sub = &b0->weapon_part; }
+    { WpnBowgunSpawnPartsBuf *b0 = actor->parts_ptr; p = b0->arr; sub = &b0->weapon_part; }
     cnt = 6;
     k = 0;
     do {
@@ -905,8 +905,8 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
             p->bolt_active = 1;
             p->local_pos_y = 0x390;
             p->local_pos_z = 0;
-            if (arg1 == 1) { p->local_pos_z = 0x64; }
-            if (arg1 == 2) { p->local_pos_z = -0x64; }
+            if (bolt_slot == 1) { p->local_pos_z = 0x64; }
+            if (bolt_slot == 2) { p->local_pos_z = -0x64; }
             {
                 u16 *dm = &p->m[0][0];
                 s32 i = 2;
@@ -918,9 +918,9 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
                 } while (i != -1);
             }
             gte_comp_matrix_asm(p->parent_mtx, p->m, p->world_mtx);
-            p->bolt_yaw = arg0->rot_y;
+            p->bolt_yaw = actor->rot_y;
             {
-                void *tmp = arg0->parts_ptr;
+                void *tmp = actor->parts_ptr;
                 void *t2;
                 p->be_flag = 1;
                 t2 = &((WpnBowgunSpawnPartsBuf *)tmp)->weapon_part;
@@ -946,16 +946,16 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
         WpnBowgunHeaderPart *t2;
         u8 *mtx;
         u16 *dm;
-        p = &arg0->parts_ptr->arr[sub->bolt_slot_idx];
+        p = &actor->parts_ptr->arr[sub->bolt_slot_idx];
         if (((u32)p << 1) & 1U) { *(s32 *)0x200 = 0; }
         one = 1;
         p->bolt_state = 0;
-        if (((u32)arg0 << 1) & 1U) { *(s32 *)0x204 = 0; }
+        if (((u32)actor << 1) & 1U) { *(s32 *)0x204 = 0; }
         p->be_flag = one;
         p->bolt_active = one;
-        p->bolt_yaw = arg0->rot_y;
+        p->bolt_yaw = actor->rot_y;
         dm = &p->m[0][0];
-        tmp = arg0->parts_ptr;
+        tmp = actor->parts_ptr;
         one = p->be_flag;
         one |= 0x40;
         p->be_flag = one;
@@ -964,7 +964,7 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
         if (((u32)t2 << 1) & 1U) { p->owner_part_ptr = mtx; }
         p->parent_mtx = mtx;
         p->owner_part_ptr = t2;
-        if (((u32)arg1 << 1) & 1U) {
+        if (((u32)bolt_slot << 1) & 1U) {
             *(s32 *)0x100 = one; *(s32 *)0x104 = one; *(s32 *)0x108 = one;
             *(void **)0x10C = t2;
         }
@@ -977,14 +977,14 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *arg0, s32 arg1) {
     p->local_pos_x = 0xC8;
     p->local_pos_y = 0x390;
     p->local_pos_z = 0;
-    if (arg1 == 1) { p->local_pos_z = 0x64; }
-    if (arg1 == 2) { p->local_pos_z = -0x64; }
+    if (bolt_slot == 1) { p->local_pos_z = 0x64; }
+    if (bolt_slot == 2) { p->local_pos_z = -0x64; }
     gte_comp_matrix_asm(p->parent_mtx, p->m, p->world_mtx);
     return 0;
 }
 
-s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *arg0) {
-    WpnBowgunResetBoltSlot *p = arg0->parts_ptr->arr;
+s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *actor) {
+    WpnBowgunResetBoltSlot *p = actor->parts_ptr->arr;
     s32 k = 6;
     void *tmp;
 
@@ -1012,20 +1012,20 @@ s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *arg0) {
             i--;
         } while (i != -1);
         gte_comp_matrix_asm(p->parent_mtx, p->m, p->world_mtx);
-        p->bolt_yaw = arg0->rot_y;
-        tmp = arg0->parts_ptr;
+        p->bolt_yaw = actor->rot_y;
+        tmp = actor->parts_ptr;
         p->parent_mtx = ((WpnBowgunPartsBuf *)tmp)->muzzle_mtx;
         tmp = ((WpnBowgunPartsBuf *)tmp)->weapon_part_hdr;
         p->owner_part_ptr = tmp;
         p++;
         k--;
     } while (k != 0);
-    tmp = arg0->parts_ptr;
+    tmp = actor->parts_ptr;
     ((WpnBowgunPartsBuf *)tmp)->bolt_slot_idx = 0;
     return 0;
 }
 
-WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *arg0, s16 arg1, u32 arg2, s16 arg3) {
+WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_dist, s16 max_angle) {
     s32 dx;
     WpnHomingEnemyActor **ep;
     WpnHomingEnemyActor *best = NULL;
@@ -1034,7 +1034,7 @@ WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *arg0, s16 arg1, u32 arg2, s16 
     if (((WpnHomingGameView *)g_game_state)->enemy_count == 0) {
         return ((WpnHomingGameView *)g_game_state)->player_actor;
     }
-    best_dist = arg2;
+    best_dist = max_dist;
     ep = g_enemy_ptr_list;
     do {
         WpnHomingEnemyActor *e = *ep;
@@ -1046,12 +1046,12 @@ WpnHomingEnemyActor *wpn_find_homing_enemy(Vec32 *arg0, s16 arg1, u32 arg2, s16 
             s32 dz;
             u32 dist;
             s32 ang;
-            dx = arg0->x - e->x;
-            dz = arg0->z - e->z;
+            dx = origin->x - e->x;
+            dz = origin->z - e->z;
             dist = gte_sqrt_u32(dx * dx + dz * dz);
-            ang = (s16)actor_atan2_xz((s16)arg0->x, (s16)arg0->z, (s16)e->x, (s16)e->z);
+            ang = (s16)actor_atan2_xz((s16)origin->x, (s16)origin->z, (s16)e->x, (s16)e->z);
             if (e->target_hp >= 0) {
-                if (wpn_step_angle_toward(ang, arg1, arg3, &dx) == 0 && dist < best_dist) {
+                if (wpn_step_angle_toward(ang, aim_yaw, max_angle, &dx) == 0 && dist < best_dist) {
                     best_dist = dist;
                     best = e;
                 }
