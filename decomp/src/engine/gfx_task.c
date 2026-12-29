@@ -1,5 +1,74 @@
 /* engine/gfx_task.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+/* N64 F3DEX2 / S2DEX GBI display-list opcodes and render state words */
+#define GBI_CMD_S2DEX_LOAD_TXTR_W0       0x05000017
+#define GBI_CMD_S2DEX_BG_1CYC_W0         0x09000000
+#define GBI_CMD_S2DEX_BG_COPY_W0         0x0A000000
+#define GBI_CMD_MOVEWORD_SEG0_W0         0xDB060000
+#define GBI_CMD_LOAD_UCODE_W0            0xDD0007FF
+#define GBI_CMD_DL_PUSH_W0               0xDE000000
+#define GBI_CMD_DL_NOPUSH_W0             0xDE010000
+#define GBI_CMD_ENDDL_W0                 0xDF000000
+#define GBI_CMD_RDPHALF_1_W0             0xE1000000
+#define GBI_CMD_SETOTHERMODE_L_RM        0xE200001C
+#define GBI_CMD_SETOTHERMODE_H_CYCLETYPE 0xE3000A01
+#define GBI_CMD_SETOTHERMODE_H_TEXTLUT   0xE3001001
+#define GBI_CMD_RDPPIPESYNC_W0           0xE7000000
+#define GBI_CMD_RDPFULLSYNC_W0           0xE9000000
+#define GBI_CMD_SETSCISSOR_W0            0xED000000
+#define GBI_CMD_FILLRECT_W0              0xF6000000
+#define GBI_CMD_SETFILLCOLOR_W0          0xF7000000
+#define GBI_CMD_SETPRIMCOLOR_W0          0xFA000000
+#define GBI_CMD_SETCOMBINE_FILL_W0       0xFCFFFFFF
+#define GBI_CMD_SETCOMBINE_XFADE_W0      0xFCFF97FF
+#define GBI_CMD_SETZIMG_W0               0xFE000000
+#define GBI_CMD_SETCIMG_RGBA16_W0        0xFF100000
+#define GBI_CMD_SETCIMG_RGBA16_W320      0xFF10013F
+#define GBI_CMD_SETCIMG_RGBA16_W512      0xFF1001FF
+
+#define GBI_CYCLE_COPY_W1                0x00200000
+#define GBI_CYCLE_FILL_W1                0x00300000
+#define GBI_TEXTLUT_RGBA16_W1            0x00008000
+#define GBI_COMBINE_FILL_W1              0xFFFE793C
+#define GBI_COMBINE_XFADE_W1             0xFF2CFE7F
+#define GBI_RM_NOOP_FILL_W1              0x0F0A4000
+#define GBI_RM_XLU_SURF_W1               0x00504240
+#define GBI_ZBUF_CLEAR_INIT_COLOR        0xFFFDFFFD
+#define GBI_ZBUF_CLEAR_BG_COLOR          0xFFFCFFFC
+#define GBI_SCISSOR_320X240_W1           0x005003C0
+#define GBI_SCISSOR_W512_HI              0x00800000
+#define GBI_SCISSOR_COORD_MASK           0x0FFF
+#define GBI_FILLRECT_COORD_MASK          0x03FF
+
+/* Crossfade, image format, RSP OSTask, arena, S2DEX, and Controller Pak constants */
+#define GFX_FADE_MIN_LEVEL               (-32768)
+#define GFX_FADE_MAX_LEVEL               32767
+#define GFX_FADE_FULL_OPAQUE_LEVEL       (-256)
+#define GFX_FADE_MAX_ALPHA               0xFE
+#define GFX_IMG_FMT_RGBA                 0
+#define GFX_IMG_FMT_CI                   2
+#define GFX_IMG_SIZ_8B                   1
+#define GFX_IMG_SIZ_16B                  2
+
+#define GFX_OSTASK_TYPE_GFX              1
+#define GFX_OSTASK_FLAGS_DEFAULT         6
+#define RSP_UCODE_TEXT_SIZE              0x1000
+#define RSP_UCODE_DATA_SIZE              0x0800
+#define RSP_DRAM_STACK_SIZE              0x0400
+
+#define GFX_INIT_VIDEO_MODE_IDX          12
+#define GFX_RSP_FIFO_INIT_SIZE           0x3A98
+#define GFX_ARENA_ROOM_SCRATCH_SIZE      0xAF800
+#define GFX_ARENA_ASSET_WORK_SIZE        0x5C000
+#define S2DEX_BG_STRIP_WIDTH_Q10_2       0x0800
+#define S2DEX_BG_STRIP_ROUND_MASK        0x01FF
+#define S2DEX_SCALE_UNITY_Q5_10          0x0400
+#define S2DEX_SCREEN_W_Q10_2             0x0500
+#define S2DEX_SCREEN_H_Q10_2             0x03C0
+#define SIPAK_CMD_READ                   2
+#define SIPAK_CMD_WRITE                  3
 
 typedef enum GfxBgClearMode {
     GFX_BG_MODE_SPRITE_ZBUF       = 0,
@@ -322,62 +391,62 @@ void gfx_set_video_mode(s32 mode_idx);
 Gfx *gfx_clear_framebuffers(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFF100000 | ((g_gfx_fb_width - 1) & 0xFFF);
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_gfx_fb_width - 1) & GBI_SCISSOR_COORD_MASK);
         _g->w1 = g_gfx_fb_addr_0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_gfx_fb_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_gfx_fb_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_gfx_fb_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_gfx_fb_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE3000A01;
-        _g->w1 = 0x00300000;
+        _g->w0 = GBI_CMD_SETOTHERMODE_H_CYCLETYPE;
+        _g->w1 = GBI_CYCLE_FILL_W1;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFCFFFFFF;
-        _g->w1 = 0xFFFE793C;
+        _g->w0 = GBI_CMD_SETCOMBINE_FILL_W0;
+        _g->w1 = GBI_COMBINE_FILL_W1;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE200001C;
-        _g->w1 = 0x0F0A4000;
+        _g->w0 = GBI_CMD_SETOTHERMODE_L_RM;
+        _g->w1 = GBI_RM_NOOP_FILL_W1;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xF7000000;
+        _g->w0 = GBI_CMD_SETFILLCOLOR_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xF6000000 | (((g_gfx_fb_width - 1) & 0x3FF) << 14) | (((g_gfx_fb_height - 1) & 0x3FF) << 2);
+        _g->w0 = GBI_CMD_FILLRECT_W0 | (((g_gfx_fb_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) | (((g_gfx_fb_height - 1) & GBI_FILLRECT_COORD_MASK) << 2);
         _g->w1 = 0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFF100000 | ((g_gfx_fb_width - 1) & 0xFFF);
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_gfx_fb_width - 1) & GBI_SCISSOR_COORD_MASK);
         _g->w1 = g_gfx_fb_addr_1;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xF6000000 | (((g_gfx_fb_width - 1) & 0x3FF) << 14) | (((g_gfx_fb_height - 1) & 0x3FF) << 2);
+        _g->w0 = GBI_CMD_FILLRECT_W0 | (((g_gfx_fb_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) | (((g_gfx_fb_height - 1) & GBI_FILLRECT_COORD_MASK) << 2);
         _g->w1 = 0;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     return gdl;
@@ -386,42 +455,42 @@ Gfx *gfx_clear_framebuffers(Gfx *gdl) {
 Gfx *gfx_clear_zbuffer(Gfx *g) {
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF);
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_n64_sched_vi_width - 1) & GBI_SCISSOR_COORD_MASK);
         _g->w1 = g_gfx_bg_zbuf_img_ptr[0];
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE3000A01;
-        _g->w1 = 0x00300000;
+        _g->w0 = GBI_CMD_SETOTHERMODE_H_CYCLETYPE;
+        _g->w1 = GBI_CYCLE_FILL_W1;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFCFFFFFF;
-        _g->w1 = 0xFFFE793C;
+        _g->w0 = GBI_CMD_SETCOMBINE_FILL_W0;
+        _g->w1 = GBI_COMBINE_FILL_W1;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE200001C;
-        _g->w1 = 0x0F0A4000;
+        _g->w0 = GBI_CMD_SETOTHERMODE_L_RM;
+        _g->w1 = GBI_RM_NOOP_FILL_W1;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xF7000000;
-        _g->w1 = 0xFFFDFFFD;
+        _g->w0 = GBI_CMD_SETFILLCOLOR_W0;
+        _g->w1 = GBI_ZBUF_CLEAR_INIT_COLOR;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xF6000000 | (((g_n64_sched_vi_width - 1) & 0x3FF) << 14) | (((g_n64_sched_vi_height - 1) & 0x3FF) << 2);
+        _g->w0 = GBI_CMD_FILLRECT_W0 | (((g_n64_sched_vi_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) | (((g_n64_sched_vi_height - 1) & GBI_FILLRECT_COORD_MASK) << 2);
         _g->w1 = 0;
     }
     return g;
@@ -432,22 +501,22 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
         case GFX_BG_MODE_SPRITE_ZBUF:
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE3001001;
+                _g->w0 = GBI_CMD_SETOTHERMODE_H_TEXTLUT;
                 _g->w1 = 0;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE200001C;
+                _g->w0 = GBI_CMD_SETOTHERMODE_L_RM;
                 _g->w1 = 0;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE3000A01;
-                _g->w1 = 0x00200000;
+                _g->w0 = GBI_CMD_SETOTHERMODE_H_CYCLETYPE;
+                _g->w1 = GBI_CYCLE_COPY_W1;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0x0A000000;
+                _g->w0 = GBI_CMD_S2DEX_BG_COPY_W0;
                 _g->w1 = (u32)&g_gfx_bg_zbuf_sprite;
             }
             break;
@@ -455,44 +524,44 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
         case GFX_BG_MODE_CLEAR_ZBUF_FILL:
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE7000000;
+                _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
                 _g->w1 = 0;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF);
+                _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_n64_sched_vi_width - 1) & GBI_SCISSOR_COORD_MASK);
                 _g->w1 = g_gfx_zbuf_addr;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xED000000;
-                _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) |
-                         ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+                _g->w0 = GBI_CMD_SETSCISSOR_W0;
+                _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) |
+                         ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE3000A01;
-                _g->w1 = 0x00300000;
+                _g->w0 = GBI_CMD_SETOTHERMODE_H_CYCLETYPE;
+                _g->w1 = GBI_CYCLE_FILL_W1;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xFCFFFFFF;
-                _g->w1 = 0xFFFE793C;
+                _g->w0 = GBI_CMD_SETCOMBINE_FILL_W0;
+                _g->w1 = GBI_COMBINE_FILL_W1;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xE200001C;
-                _g->w1 = 0x0F0A4000;
+                _g->w0 = GBI_CMD_SETOTHERMODE_L_RM;
+                _g->w1 = GBI_RM_NOOP_FILL_W1;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xF7000000;
-                _g->w1 = 0xFFFCFFFC;
+                _g->w0 = GBI_CMD_SETFILLCOLOR_W0;
+                _g->w1 = GBI_ZBUF_CLEAR_BG_COLOR;
             }
             {
                 Gfx *_g = gdl++;
-                _g->w0 = 0xF6000000 | (((g_n64_sched_vi_width - 1) & 0x3FF) << 14) |
-                         (((g_n64_sched_vi_height - 1) & 0x3FF) << 2);
+                _g->w0 = GBI_CMD_FILLRECT_W0 | (((g_n64_sched_vi_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) |
+                         (((g_n64_sched_vi_height - 1) & GBI_FILLRECT_COORD_MASK) << 2);
                 _g->w1 = 0;
             }
             break;
@@ -510,62 +579,62 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
     switch (g_bg_clear_mode) {
     case GFX_BG_MODE_SOLID_FILL:
     case GFX_BG_MODE_CLEAR_ZBUF_FILL:
-        GBI(gdl++, 0xE7000000, 0);
-        GBI(gdl++, 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF), fb_addr);
-        GBI(gdl++, 0xED000000, (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF));
-        GBI(gdl++, 0xE3000A01, 0x300000);
-        GBI(gdl++, 0xFCFFFFFF, 0xFFFE793C);
-        GBI(gdl++, 0xE200001C, 0x0F0A4000);
-        GBI(gdl++, 0xF7000000, (g_bg_clear_color_rgba5551.v << 16) | g_bg_clear_color_rgba5551.v);
-        GBI(gdl++, 0xF6000000 | (((g_n64_sched_vi_width - 1) & 0x3FF) << 14) | (((g_n64_sched_vi_height - 1) & 0x3FF) << 2), 0);
+        GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
+        GBI(gdl++, GBI_CMD_SETCIMG_RGBA16_W0 | ((g_n64_sched_vi_width - 1) & GBI_SCISSOR_COORD_MASK), fb_addr);
+        GBI(gdl++, GBI_CMD_SETSCISSOR_W0, (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK));
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, GBI_CYCLE_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETCOMBINE_FILL_W0, GBI_COMBINE_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, GBI_RM_NOOP_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETFILLCOLOR_W0, (g_bg_clear_color_rgba5551.v << 16) | g_bg_clear_color_rgba5551.v);
+        GBI(gdl++, GBI_CMD_FILLRECT_W0 | (((g_n64_sched_vi_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) | (((g_n64_sched_vi_height - 1) & GBI_FILLRECT_COORD_MASK) << 2), 0);
         break;
     case GFX_BG_MODE_SPRITE_ZBUF:
     case GFX_BG_MODE_CLEAR_ZBUF_SPRITE:
-        GBI(gdl++, 0xE200001C, 0);
-        GBI(gdl++, 0xE3000A01, 0x200000);
-        GBI(gdl++, 0x0A000000, (u32)&g_gfx_bg_color_sprite);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, 0);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, GBI_CYCLE_COPY_W1);
+        GBI(gdl++, GBI_CMD_S2DEX_BG_COPY_W0, (u32)&g_gfx_bg_color_sprite);
         break;
     case GFX_BG_MODE_CROSSFADE:
-        GBI(gdl++, 0xED000000, 0x5003C0);
-        GBI(gdl++, 0xFF10013F, fb_addr);
-        GBI(gdl++, 0xE3000A01, 0x300000);
-        GBI(gdl++, 0xFCFFFFFF, 0xFFFE793C);
-        GBI(gdl++, 0xE200001C, 0x0F0A4000);
-        GBI(gdl++, 0xF7000000, 0);
-        GBI(gdl++, 0xF6000000 | (((g_n64_sched_vi_width - 1) & 0x3FF) << 14) | (((g_n64_sched_vi_height - 1) & 0x3FF) << 2), 0);
-        GBI(gdl++, 0xE7000000, 0);
-        GBI(gdl++, 0xE7000000, 0);
-        GBI(gdl++, 0xE200001C, 0x504240);
-        GBI(gdl++, 0xFCFF97FF, 0xFF2CFE7F);
-        GBI(gdl++, 0xE3000A01, 0);
-        if (g_screen_fade_ctrl.bg_ch0_level != -32768 && g_screen_fade_ctrl.bg_ch0_level != 32767) {
-            if (g_screen_fade_ctrl.bg_ch0_level == -256) {
-                GBI(gdl++, 0xFA000000, 0xFE);
+        GBI(gdl++, GBI_CMD_SETSCISSOR_W0, GBI_SCISSOR_320X240_W1);
+        GBI(gdl++, GBI_CMD_SETCIMG_RGBA16_W320, fb_addr);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, GBI_CYCLE_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETCOMBINE_FILL_W0, GBI_COMBINE_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, GBI_RM_NOOP_FILL_W1);
+        GBI(gdl++, GBI_CMD_SETFILLCOLOR_W0, 0);
+        GBI(gdl++, GBI_CMD_FILLRECT_W0 | (((g_n64_sched_vi_width - 1) & GBI_FILLRECT_COORD_MASK) << 14) | (((g_n64_sched_vi_height - 1) & GBI_FILLRECT_COORD_MASK) << 2), 0);
+        GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
+        GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, GBI_RM_XLU_SURF_W1);
+        GBI(gdl++, GBI_CMD_SETCOMBINE_XFADE_W0, GBI_COMBINE_XFADE_W1);
+        GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, 0);
+        if (g_screen_fade_ctrl.bg_ch0_level != GFX_FADE_MIN_LEVEL && g_screen_fade_ctrl.bg_ch0_level != GFX_FADE_MAX_LEVEL) {
+            if (g_screen_fade_ctrl.bg_ch0_level == GFX_FADE_FULL_OPAQUE_LEVEL) {
+                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, GFX_FADE_MAX_ALPHA);
             } else {
-                GBI(gdl++, 0xFA000000, (0xFE - (g_screen_fade_ctrl.bg_ch0_level >> 7)) & 0xFF);
+                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.bg_ch0_level >> 7)) & BYTE_MASK);
             }
-            if (((BgSpriteFormat *)&g_gfx_bg_color_sprite)->img_fmt == 2) {
-                GBI(gdl++, 0xE3001001, 0x8000);
-                GBI(gdl++, 0x05000017, (u32)&g_gfx_bg_color_tlut_cmd);
-                GBI(gdl++, 0xE7000000, 0);
+            if (((BgSpriteFormat *)&g_gfx_bg_color_sprite)->img_fmt == GFX_IMG_FMT_CI) {
+                GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
+                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, (u32)&g_gfx_bg_color_tlut_cmd);
+                GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
             }
-            GBI(gdl++, 0x09000000, (u32)&g_gfx_bg_color_sprite);
+            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, (u32)&g_gfx_bg_color_sprite);
         }
-        GBI(gdl++, 0xE7000000, 0);
-        if (g_screen_fade_ctrl.bg_ch3_level != -32768 && g_screen_fade_ctrl.bg_ch3_level != 32767) {
-            if (g_screen_fade_ctrl.bg_ch3_level == -256) {
-                GBI(gdl++, 0xFA000000, 0xFE);
+        GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
+        if (g_screen_fade_ctrl.bg_ch3_level != GFX_FADE_MIN_LEVEL && g_screen_fade_ctrl.bg_ch3_level != GFX_FADE_MAX_LEVEL) {
+            if (g_screen_fade_ctrl.bg_ch3_level == GFX_FADE_FULL_OPAQUE_LEVEL) {
+                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, GFX_FADE_MAX_ALPHA);
             } else {
-                GBI(gdl++, 0xFA000000, (0xFE - (g_screen_fade_ctrl.bg_ch3_level >> 7)) & 0xFF);
+                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.bg_ch3_level >> 7)) & BYTE_MASK);
             }
-            if (((BgSpriteFormat *)&g_gfx_bg_zbuf_sprite)->img_fmt == 2) {
-                GBI(gdl++, 0xE3001001, 0x8000);
-                GBI(gdl++, 0x05000017, (u32)&g_gfx_bg_alt_tlut_cmd);
-                GBI(gdl++, 0xE7000000, 0);
+            if (((BgSpriteFormat *)&g_gfx_bg_zbuf_sprite)->img_fmt == GFX_IMG_FMT_CI) {
+                GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
+                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, (u32)&g_gfx_bg_alt_tlut_cmd);
+                GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
             }
-            GBI(gdl++, 0x09000000, (u32)&g_gfx_bg_zbuf_sprite);
+            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, (u32)&g_gfx_bg_zbuf_sprite);
         }
-        GBI(gdl++, 0xE7000000, 0);
+        GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
         break;
     }
     return gdl;
@@ -580,48 +649,48 @@ void gfx_build_main_3d_task(void) {
     g = (Gfx *)g_gfx_main_3d_ostask_ptr->data_ptr;
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDB060000;
+        _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rsp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF1001FF;
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W512;
         _g->w1 = g_gfx_zbuf_addr;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = 0x00800000 | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = GBI_SCISSOR_W512_HI | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     if (g_gfx_bg_redraw_flag != 0) {
         g = gfx_draw_bg_zbuffer(g);
         {
             Gfx *_g = g++;
-            _g->w0 = 0xE7000000;
+            _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
             _g->w1 = 0;
         }
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF1001FF;
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W512;
         _g->w1 = g_gfx_cur_fb_idx ? g_gfx_fb_addr_0 : g_gfx_fb_addr_1;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = 0x00800000 | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = GBI_SCISSOR_W512_HI | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
-    if (g_gfx_bg_redraw_flag != 0 || g_bg_clear_mode == 2 || g_bg_clear_mode == 3) {
+    if (g_gfx_bg_redraw_flag != 0 || g_bg_clear_mode == GFX_BG_MODE_SOLID_FILL || g_bg_clear_mode == GFX_BG_MODE_CLEAR_ZBUF_SPRITE) {
         if (g_gfx_cur_fb_idx == 0) {
             fb = g_gfx_fb_addr_1;
         } else {
@@ -630,7 +699,7 @@ void gfx_build_main_3d_task(void) {
         g = gfx_draw_bg_color(g, fb);
         {
             Gfx *_g = g++;
-            _g->w0 = 0xE7000000;
+            _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
             _g->w1 = 0;
         }
         g_gfx_bg_redraw_flag = 0;
@@ -638,53 +707,53 @@ void gfx_build_main_3d_task(void) {
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF);
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_n64_sched_vi_width - 1) & GBI_SCISSOR_COORD_MASK);
         _g->w1 = g_gfx_cur_fb_idx ? g_gfx_fb_addr_0 : g_gfx_fb_addr_1;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE1000000;
+        _g->w0 = GBI_CMD_RDPHALF_1_W0;
         _g->w1 = (u32)&k_rsp_ucode_overlay2d_data_phys;
         _g = g++;
-        _g->w0 = 0xDD0007FF;
+        _g->w0 = GBI_CMD_LOAD_UCODE_W0;
         _g->w1 = (u32)&k_rsp_ucode_overlay2d_text_phys;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDB060000;
+        _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFE000000;
+        _g->w0 = GBI_CMD_SETZIMG_W0;
         _g->w1 = g_gfx_zbuf_addr;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE010000;
+        _g->w0 = GBI_CMD_DL_NOPUSH_W0;
         _g->w1 = (u32)((Main3dGameState *)g_game_state)->dl;
     }
     {
         Gfx *_g = ((Main3dGameState *)g_game_state)->dl_head++;
-        _g->w0 = 0xE9000000;
+        _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = ((Main3dGameState *)g_game_state)->dl_head++;
-        _g->w0 = 0xDF000000;
+        _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
-    g_gfx_main_3d_ostask_ptr->flags = 6;
+    g_gfx_main_3d_ostask_ptr->flags = GFX_OSTASK_FLAGS_DEFAULT;
     g_gfx_main_3d_ostask_ptr->data_size = 0;
 }
 
@@ -697,56 +766,56 @@ void gfx_build_overlay_2d_task(void) {
 
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDB060000;
+        _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)&k_gfx_dl_rdp_init_2d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFE000000;
+        _g->w0 = GBI_CMD_SETZIMG_W0;
         _g->w1 = g_gfx_zbuf_addr;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE010000;
+        _g->w0 = GBI_CMD_DL_NOPUSH_W0;
         _g->w1 = (u32)&g_gfx_overlay_dl_buf_a;
     }
     {
         Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_a_head++;
-        _g->w0 = 0xDE010000;
+        _g->w0 = GBI_CMD_DL_NOPUSH_W0;
         _g->w1 = (u32)&g_gfx_overlay_dl_buf_b;
     }
     {
         Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_b_head++;
-        _g->w0 = 0xE9000000;
+        _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = ((Overlay2dGameState *)g_game_state)->dl_ovl_b_head++;
-        _g->w0 = 0xDF000000;
+        _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
 
-    g_gfx_overlay_2d_ostask_ptr->flags = 6;
+    g_gfx_overlay_2d_ostask_ptr->flags = GFX_OSTASK_FLAGS_DEFAULT;
     g_gfx_overlay_2d_ostask_ptr->data_size = 0;
 }
 
@@ -755,28 +824,28 @@ void gfx_build_bg_zbuf_task(void) {
 
     {
         Gfx *_g = g;
-        _g->w0 = 0xDB060000;
+        _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rsp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF1001FF;
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W512;
         _g->w1 = g_gfx_zbuf_addr;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & 0xFFF) | 0x800000);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & GBI_SCISSOR_COORD_MASK) | GBI_SCISSOR_W512_HI);
     }
 
     if (g_fmvplay_display_mode == 0) {
@@ -785,33 +854,33 @@ void gfx_build_bg_zbuf_task(void) {
 
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE9000000;
+        _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDF000000;
+        _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
 
-    g_gfx_bg_zbuf_ostask_ptr->flags = 6;
+    g_gfx_bg_zbuf_ostask_ptr->flags = GFX_OSTASK_FLAGS_DEFAULT;
     g_gfx_bg_zbuf_ostask_ptr->data_size = 0;
 }
 
 void gfx_init_main_3d_ostask(GfxOsTask *task) {
     g_gfx_main_3d_ostask_ptr = task;
-    task->type = 1;
+    task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot = (u64 *)k_rsp_boot_ucode_start;
     task->ucode_boot_size = (u32)(k_rsp_boot_ucode_end - k_rsp_boot_ucode_start);
-    task->ucode_size = 0x1000;
-    task->ucode_data_size = 0x800;
+    task->ucode_size = RSP_UCODE_TEXT_SIZE;
+    task->ucode_data_size = RSP_UCODE_DATA_SIZE;
     task->dram_stack = g_gfx_rsp_dram_stack;
-    task->dram_stack_size = 0x400;
+    task->dram_stack_size = RSP_DRAM_STACK_SIZE;
     task->output_buff = (u64 *)g_gfx_rsp_fifo_base;
     task->output_buff_size = (u64 *)g_gfx_rsp_fifo_end;
     task->data_ptr = g_gfx_main_3d_dl_buf;
@@ -822,13 +891,13 @@ void gfx_init_main_3d_ostask(GfxOsTask *task) {
 void gfx_init_overlay_2d_ostask(Overlay2dTaskInit *task) {
     u8 *p = k_rsp_boot_ucode_start;
     g_gfx_overlay_2d_ostask_ptr = (GfxOsTask *)task;
-    task->type = 1;
+    task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot_size = k_rsp_boot_ucode_end - p;
-    task->ucode_size = 0x1000;
-    task->ucode_data_size = 0x800;
+    task->ucode_size = RSP_UCODE_TEXT_SIZE;
+    task->ucode_data_size = RSP_UCODE_DATA_SIZE;
     task->dram_stack = g_gfx_rsp_dram_stack;
     task->ucode_boot = p;
-    task->dram_stack_size = 0x400;
+    task->dram_stack_size = RSP_DRAM_STACK_SIZE;
     task->output_buff = g_gfx_rsp_fifo_base;
     task->output_buff_size = g_gfx_rsp_fifo_end;
     task->data_ptr = &g_gfx_overlay_2d_dl_buf;
@@ -838,11 +907,11 @@ void gfx_init_overlay_2d_ostask(Overlay2dTaskInit *task) {
 
 void gfx_init_bg_zbuf_ostask(GfxOsTask *task) {
     g_gfx_bg_zbuf_ostask_ptr = task;
-    task->type = 1;
+    task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot = (u64 *)k_rsp_boot_ucode_start;
     task->ucode_boot_size = (u32)(k_rsp_boot_ucode_end - k_rsp_boot_ucode_start);
-    task->ucode_size = 0x1000;
-    task->ucode_data_size = 0x800;
+    task->ucode_size = RSP_UCODE_TEXT_SIZE;
+    task->ucode_data_size = RSP_UCODE_DATA_SIZE;
     task->ucode = k_rsp_ucode_main3d_text;
     task->ucode_data = k_rsp_ucode_main3d_data;
     task->dram_stack = NULL;
@@ -860,28 +929,28 @@ void gfx_build_bg_color_task(void) {
 
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDB060000;
+        _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rdp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = (u32)k_gfx_dl_rsp_init_3d;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF1001FF;
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W512;
         _g->w1 = g_gfx_cur_fb_idx ? g_gfx_fb_addr_1 : g_gfx_fb_addr_0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = 0x00800000 | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = GBI_SCISSOR_W512_HI | ((s32)((f32)g_gfx_bg_strip_rows * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     if (g_fmvplay_display_mode == 0) {
         if (g_gfx_cur_fb_idx == 0) {
@@ -893,45 +962,45 @@ void gfx_build_bg_color_task(void) {
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xED000000;
-        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & 0xFFF);
+        _g->w0 = GBI_CMD_SETSCISSOR_W0;
+        _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xFF100000 | ((g_n64_sched_vi_width - 1) & 0xFFF);
+        _g->w0 = GBI_CMD_SETCIMG_RGBA16_W0 | ((g_n64_sched_vi_width - 1) & GBI_SCISSOR_COORD_MASK);
         _g->w1 = g_gfx_cur_fb_idx ? g_gfx_fb_addr_1 : g_gfx_fb_addr_0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = GBI_CMD_RDPPIPESYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xE9000000;
+        _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
         Gfx *_g = g++;
-        _g->w0 = 0xDF000000;
+        _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
-    g_gfx_bg_color_ostask_ptr->flags = 6;
+    g_gfx_bg_color_ostask_ptr->flags = GFX_OSTASK_FLAGS_DEFAULT;
     g_gfx_bg_color_ostask_ptr->data_size = 0;
 }
 
 void gfx_init_bg_color_ostask(BgColorTaskInit *task) {
     u8 *p = k_rsp_boot_ucode_start;
     g_gfx_bg_color_ostask_ptr = (GfxOsTask *)task;
-    task->type = 1;
+    task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot_size = k_rsp_boot_ucode_end - p;
-    task->ucode_size = 0x1000;
-    task->ucode_data_size = 0x800;
+    task->ucode_size = RSP_UCODE_TEXT_SIZE;
+    task->ucode_data_size = RSP_UCODE_DATA_SIZE;
     task->ucode = k_rsp_ucode_main3d_text;
     task->ucode_boot = p;
     task->ucode_data = k_rsp_ucode_main3d_data;
@@ -950,10 +1019,10 @@ void gfx_task_system_init(s32 main_3d_task, s32 overlay_2d_task, s32 bg_zbuf_tas
     s32 tmp;
 
     rom_archive_init();
-    main_queue_video_mode(0xC);
+    main_queue_video_mode(GFX_INIT_VIDEO_MODE_IDX);
     g_main_queued_video_mode = -1;
     g_gfx_active_bg_img_addr = g_gfx_bg_color_buf_0;
-    gfx_set_video_mode(0xC);
+    gfx_set_video_mode(GFX_INIT_VIDEO_MODE_IDX);
     n64_sched_apply_vi_features();
     osViBlack(1);
 
@@ -964,9 +1033,9 @@ void gfx_task_system_init(s32 main_3d_task, s32 overlay_2d_task, s32 bg_zbuf_tas
     }
 
     arena_set_align_mode(3);
-    tmp = arena_malloc_wrap(0x3A98);
+    tmp = arena_malloc_wrap(GFX_RSP_FIFO_INIT_SIZE);
     g_gfx_rsp_fifo_base = tmp;
-    g_gfx_rsp_fifo_end = tmp + 0x3A98;
+    g_gfx_rsp_fifo_end = tmp + GFX_RSP_FIFO_INIT_SIZE;
     arena_set_align_mode(1);
     gfx_init_main_3d_ostask((GfxOsTask *)main_3d_task);
     gfx_init_overlay_2d_ostask((Overlay2dTaskInit *)overlay_2d_task);
@@ -975,18 +1044,18 @@ void gfx_task_system_init(s32 main_3d_task, s32 overlay_2d_task, s32 bg_zbuf_tas
     t64rq_init_bucket_pool();
     g_pad_ring_mgr = pad_ring_init_all(arena_alloc_intsafe(1));
     arena_set_align_mode(3);
-    g_arena_room_scratch_buf = arena_alloc_top_down(0xAF800);
-    g_arena_asset_work_buf = arena_alloc_top_down(0x5C000);
+    g_arena_room_scratch_buf = arena_alloc_top_down(GFX_ARENA_ROOM_SCRATCH_SIZE);
+    g_arena_asset_work_buf = arena_alloc_top_down(GFX_ARENA_ASSET_WORK_SIZE);
     arena_set_align_mode(1);
 }
 
 void gfx_init_bg_sprites(void) {
     s16 v;
 
-    g_gfx_bg_color_sprite.image_w = 0x800;
-    g_gfx_bg_color_sprite.frame_w = 0x800;
-    g_gfx_bg_zbuf_sprite.image_w = 0x800;
-    g_gfx_bg_zbuf_sprite.frame_w = 0x800;
+    g_gfx_bg_color_sprite.image_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
+    g_gfx_bg_color_sprite.frame_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
+    g_gfx_bg_zbuf_sprite.image_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
+    g_gfx_bg_zbuf_sprite.frame_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
     g_gfx_bg_zbuf_sprite.image_ptr = g_gfx_bg_zbuf_scratch_addr;
     g_gfx_bg_color_sprite.image_ptr = g_gfx_active_bg_img_addr - (((BgSpriteGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     v = g_gfx_bg_strip_rows_u16 << 2;
@@ -1032,7 +1101,7 @@ void gfx_set_video_mode(s32 mode_idx) {
     gfx_apply_video_mode_entry(mode_idx);
     gfx_cam_update_viewport();
     g_gfx_bg_redraw_flag = 1;
-    g_gfx_bg_strip_rows = ((g_n64_sched_vi_width * g_n64_sched_vi_height) + 0x1FF) >> 9;
+    g_gfx_bg_strip_rows = ((g_n64_sched_vi_width * g_n64_sched_vi_height) + S2DEX_BG_STRIP_ROUND_MASK) >> 9;
     gfx_init_bg_sprites();
     g_gfx_saved_video_mode_idx = g_gfx_video_mode_idx;
     g_gfx_vidmode_width = g_gfx_video_mode_table[g_gfx_video_mode_idx].width;
@@ -1095,7 +1164,7 @@ void gfx_update_rsp_fifo_ptrs(void) {
 
 void gfx_submit_pak_cmd_read(void) {
     g_gfx_pak_read_cmd.status = 0;
-    g_gfx_pak_req_msg.cmd = 2;
+    g_gfx_pak_req_msg.cmd = SIPAK_CMD_READ;
     g_gfx_pak_req_msg.param = &g_gfx_pak_read_cmd;
     g_gfx_pak_read_cmd.port_idx = g_gfx_pak_port_idx;
     sipak_send_request_msg(&g_gfx_pak_req_msg);
@@ -1103,7 +1172,7 @@ void gfx_submit_pak_cmd_read(void) {
 
 void gfx_submit_pak_cmd_write(void) {
     g_gfx_pak_write_cmd.status = 0;
-    g_gfx_pak_req_msg.cmd = 3;
+    g_gfx_pak_req_msg.cmd = SIPAK_CMD_WRITE;
     g_gfx_pak_req_msg.param = &g_gfx_pak_write_cmd;
     g_gfx_pak_write_cmd.port_idx = g_gfx_pak_port_idx;
     sipak_send_request_msg(&g_gfx_pak_req_msg);
@@ -1122,32 +1191,32 @@ void gfx_config_bg_fade_slot(u16 use_alt_slot, u16 img_fmt, BgFadeTexDesc *tex_d
     }
     p->image_ptr = tex_desc->img_addr;
     p->image_fmt = img_fmt;
-    if (img_fmt == 0) {
-        p->image_siz = 2;
-    } else if (img_fmt == 2) {
-        p->image_siz = 1;
+    if (img_fmt == GFX_IMG_FMT_RGBA) {
+        p->image_siz = GFX_IMG_SIZ_16B;
+    } else if (img_fmt == GFX_IMG_FMT_CI) {
+        p->image_siz = GFX_IMG_SIZ_8B;
     }
-    g_gfx_bg_zbuf_sprite.scale_h = 0x400;
-    g_gfx_bg_color_sprite.scale_h = 0x400;
-    g_gfx_bg_zbuf_sprite.scale_w = 0x400;
-    g_gfx_bg_color_sprite.scale_w = 0x400;
+    g_gfx_bg_zbuf_sprite.scale_h = S2DEX_SCALE_UNITY_Q5_10;
+    g_gfx_bg_color_sprite.scale_h = S2DEX_SCALE_UNITY_Q5_10;
+    g_gfx_bg_zbuf_sprite.scale_w = S2DEX_SCALE_UNITY_Q5_10;
+    g_gfx_bg_color_sprite.scale_w = S2DEX_SCALE_UNITY_Q5_10;
     g_gfx_bg_zbuf_sprite.image_y_orig = 0;
     g_gfx_bg_color_sprite.image_y_orig = 0;
-    g_gfx_bg_zbuf_sprite.image_w = 0x500;
-    g_gfx_bg_color_sprite.image_w = 0x500;
-    g_gfx_bg_zbuf_sprite.frame_h = 0x3C0;
-    g_gfx_bg_color_sprite.frame_h = 0x3C0;
-    g_gfx_bg_zbuf_sprite.image_h = 0x3C0;
-    g_gfx_bg_color_sprite.image_h = 0x3C0;
-    g_gfx_bg_zbuf_sprite.frame_w = 0x500;
-    g_gfx_bg_color_sprite.frame_w = 0x500;
+    g_gfx_bg_zbuf_sprite.image_w = S2DEX_SCREEN_W_Q10_2;
+    g_gfx_bg_color_sprite.image_w = S2DEX_SCREEN_W_Q10_2;
+    g_gfx_bg_zbuf_sprite.frame_h = S2DEX_SCREEN_H_Q10_2;
+    g_gfx_bg_color_sprite.frame_h = S2DEX_SCREEN_H_Q10_2;
+    g_gfx_bg_zbuf_sprite.image_h = S2DEX_SCREEN_H_Q10_2;
+    g_gfx_bg_color_sprite.image_h = S2DEX_SCREEN_H_Q10_2;
+    g_gfx_bg_zbuf_sprite.frame_w = S2DEX_SCREEN_W_Q10_2;
+    g_gfx_bg_color_sprite.frame_w = S2DEX_SCREEN_W_Q10_2;
 }
 
 void gfx_reset_bg_sprite_format(void) {
-    g_gfx_bg_zbuf_sprite.image_siz = 2;
-    g_gfx_bg_color_sprite.image_siz = 2;
-    g_gfx_bg_zbuf_sprite.image_fmt = 0;
-    g_gfx_bg_color_sprite.image_fmt = 0;
+    g_gfx_bg_zbuf_sprite.image_siz = GFX_IMG_SIZ_16B;
+    g_gfx_bg_color_sprite.image_siz = GFX_IMG_SIZ_16B;
+    g_gfx_bg_zbuf_sprite.image_fmt = GFX_IMG_FMT_RGBA;
+    g_gfx_bg_color_sprite.image_fmt = GFX_IMG_FMT_RGBA;
     gfx_init_bg_sprites();
 }
 

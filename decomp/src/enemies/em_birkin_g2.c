@@ -1,6 +1,259 @@
 /* enemies/em_birkin_g2.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+/* Birkin G2 flags, routine states, animations, combat tuning, and VFX constants */
+#define G2_EVENT_FLAG_PAUSE             0x20000000
+#define G2_SYS_FLAG_HARD_MODE           0x0020
+#define G2_SYS_FLAG_IMPALE_LOCK         0x0100
+#define G2_STATUS_FLAG_SPARK_HIT        0x0008
+#define G2_STATUS_FLAG_GRAPPLE          0x0040
+#define G2_HUD_FLAG_AIMING              0x0004
+#define G2_PL_IK_FLAG_HIT               0x12
+#define G2_BE_FLAG_ROOF_HIDE_INIT       0x000A
+#define G2_BE_FLAG_GRAPPLE_LOCK         0x1000
+#define G2_BE_FLAG_INIT_MASK            0x0C000000
+
+#define G2_BOSS_FLAG_NO_FLINCH_ACCUM    0x0001
+#define G2_BOSS_FLAG_FLINCH_DECAY       0x0002
+#define G2_BOSS_FLAG_LOW_HP_STUN        0x0004
+#define G2_BOSS_FLAG_DEAD_LOCK          0x0011
+#define G2_BOSS_FLAG_BODY_PULSE         0x0020
+#define G2_BOSS_FLAG_CLAW_STAINED       0x0040
+#define G2_BOSS_FLAG_SUPER_ARMOR        0x0080
+#define G2_BOSS_FLAG_EVOLVED            0x0100
+#define G2_BOSS_FLAG_IN_FLINCH          0x0200
+#define G2_BOSS_FLAG_CLR_FLINCH_DECAY   0xFFFD
+#define G2_BOSS_FLAG_CLR_BODY_PULSE     0xFFDF
+#define G2_BOSS_FLAG_CLR_SUPER_ARMOR    0xFF7F
+#define G2_BOSS_FLAG_CLR_IN_FLINCH      0xFDFF
+
+#define G2_GRAPPLE_FLAG_LOCK            0x02
+#define G2_GRAPPLE_FLAG_CLR_LOCK        0xFD
+#define G2_MODE_ID_MASK                 0x0FFF
+#define G2_MODE_FLAG_ROOF_HIDDEN        0x4000
+#define G2_MODE_ROOF_AMBUSH             2
+#define G2_MODE_CEILING_SCENE           3
+
+#define G2_EVENT_MUTATE_START           0x01
+#define G2_EVENT_MUTATE_READY           0x02
+#define G2_EVENT_MUTATE_JUMP            0x04
+#define G2_EVENT_ROOF_TRIGGER           0x10
+#define G2_EVENT_ROOF_FINAL             0x20
+
+#define G2_PART_COUNT                   18
+#define G2_PART_WORLD_MTX_OFF           0x38
+#define G2_PART_FLAG_STAINED            0x0080
+#define G2_PART_FLAG_SCALED             0x0400
+#define G2_PART_FLAG_MORPH_LOCK         0x0800
+#define G2_PART_FLAG_SCALED_MORPH       0x0C00
+#define G2_PART_FLAG_HIDDEN             0x4000
+#define G2_PART_FLAG_HIDDEN_MORPH       0x4800
+#define G2_ANIM_EVT_ATTACK_HIT          0x00030000
+
+/* Packed 4-byte actor routine words */
+#define G2_RTN_ROOF_HIDE                0x01000200
+#define G2_RTN_STALK                    0x01030000
+#define G2_RTN_GRAB_IMPALE              0x01040000
+#define G2_RTN_BACKSTEP                 0x01050000
+#define G2_RTN_EVOLVE_RAGE              0x01060000
+#define G2_RTN_FAST_CLAW                0x01080000
+#define G2_PL_RTN_SLASH_KNOCKBACK       0x02020000
+#define G2_PL_RTN_GRABBED               0x05000000
+#define G2_PL_RTN_IMPALE_DEATH          0x06000000
+
+/* Animation sequence words and playback step speeds */
+#define G2_ANIM_IDLE                    0x00001F00
+#define G2_ANIM_WALK_P1                 0x01001F00
+#define G2_ANIM_WALK_P2                 0x02001F00
+#define G2_ANIM_GRAB_REACH              0x05000F00
+#define G2_ANIM_CLAW_COMBO_A            0x06000F00
+#define G2_ANIM_CLAW_COMBO_B            0x07000F00
+#define G2_ANIM_IMPALE                  0x09000700
+#define G2_ANIM_LUNGE_SLASH             0x09010700
+#define G2_ANIM_DIE_COLLAPSE            0x0A000300
+#define G2_ANIM_SLASH_RECOVER           0x0B000700
+#define G2_ANIM_FAST_CLAW_BASE          12
+#define G2_ANIM_BLEND_SHORT             0x0300
+#define G2_ANIM_BLEND_MED               0x0700
+#define G2_ANIM_BLEND_LONG              0x0F00
+#define G2_ANIM_BLEND_HOLD              0xFF00
+#define G2_ANIM_EVOLVE_RAGE             0x0E000F00
+#define G2_ANIM_MUTATE_JUMP             0x0F000000
+#define G2_ANIM_ROOF_DESCEND            0x10000000
+#define G2_ANIM_ROOF_RETRACT            0x11000000
+#define G2_ANIM_ROOF_SWEEP              0x12000000
+#define G2_ANIM_MUTATE_BODY             0x13000000
+#define G2_ANIM_MUTATE_HEAD             0x14000F00
+#define G2_ANIM_MUTATE_ROAR             0x15000F00
+#define G2_ANIM_MUTATE_EYE              0x16000F00
+#define G2_ANIM_STALK                   0x17000F00
+#define G2_ANIM_CEIL_INIT               0x00000700
+#define G2_ANIM_CEIL_HOLD               0x01000700
+#define G2_ANIM_PL_HELD                 0x00000300
+#define G2_ANIM_PL_IMPALE               0x00000700
+#define G2_ANIM_STEP_TINY               0x0010
+#define G2_ANIM_STEP_WALK               0x0080
+#define G2_ANIM_STEP_NORMAL             0x0100
+#define G2_ANIM_STEP_DOUBLE             0x0200
+#define G2_ANIM_STEP_FAST               0x0400
+#define G2_ANIM_STEP_BACKSTEP           0x00010080
+
+/* HP, timers, collision bounds, tint, and stain constants */
+#define G2_HP_NORMAL                    700
+#define G2_HP_HARD                      600
+#define G2_HP_ROOF_EVENT                5000
+#define G2_HP_EVOLVE_INVULN             9000
+#define G2_HP_EVOLVE_CAP                100
+#define G2_HP_SURVIVE_FLOOR             10
+#define G2_HP_REGEN_LIMIT               500
+#define G2_HP_LOW_STUN_THRESH           200
+#define G2_EVOLVE_TIMER_INIT            2000
+#define G2_COL_Y_HALF                   1500
+#define G2_COL_RADIUS_INIT              900
+#define G2_COL_RADIUS_EVOLVED_U         1100U
+#define G2_SHADOW_RADIUS_INIT           800
+#define G2_SHADOW_INIT_PACKED           0x03200384
+#define G2_BG_COL_RADIUS                0x0400
+#define G2_HEAD_YAW_HALF_PLUS_ONE       0x0801
+#define G2_PART_TINT_DEFAULT            0x00808080
+#define G2_PART_TINT_ROOF_ARM           0x00404040
+#define G2_PART_TINT_ROOF_HAND          0x00606060
+#define G2_STAIN_HEAD_A2                0x20
+#define G2_STAIN_HEAD_A4                0x0264
+#define G2_STAIN_HEAD_A5                0x0138
+#define G2_STAIN_CLAW_RATE              0x40
+#define G2_STAIN_CLAW_COLOR             0x30
+#define G2_STAIN_EVOLVE_P2_RATE         0x00101030
+#define G2_STAIN_EVOLVE_P1_RATE         0x00101040
+#define G2_STAIN_EVOLVE_COLOR           0x00101020
+#define G2_STAIN_PL_IMPALE_RATE_A       0x30
+#define G2_STAIN_PL_IMPALE_RATE_B       0x60
+#define G2_STAIN_PL_IMPALE_COLOR        0x00101030
+#define G2_SHADOW_BLOOD_POOL_INC        0x00010100
+#define G2_SHADOW_BLOOD_RED_MIN         0x10
+#define G2_BLOOD_POOL_GROW_FRAMES       210
+
+/* Turn cones, turn speeds, AI distances, hitbox and combat tuning */
+#define G2_TURN_CONE_NARROW             0x0270
+#define G2_TURN_CONE_IDLE               0x0320
+#define G2_TURN_CONE_WALK               0x0338
+#define G2_TURN_CONE_WIDE               0x04C8
+#define G2_TURN_CONE_SWING              0x0590
+#define G2_TURN_CONE_P2_WIDE            0x05F4
+#define G2_TURN_SPEED_SLOW              16
+#define G2_TURN_SPEED_WALK              32
+#define G2_TURN_SPEED_FAST_WALK         48
+#define G2_TURN_SPEED_GRAB              64
+#define G2_TURN_SPEED_TRACK             128
+#define G2_TURN_SPEED_PL_HELD           256
+#define G2_DIST_BACKSTEP_U              1500U
+#define G2_DIST_BACKSTEP_GRAB_U         2500U
+#define G2_DIST_RESUME_WALK_U           2501U
+#define G2_DIST_ATTACK_MID_U            3000U
+#define G2_DIST_COMBO_ABORT_U           3801U
+#define G2_CLAW_HIT_RADIUS_COMBO        1200
+#define G2_CLAW_HIT_RADIUS_SHORT        800
+#define G2_CLAW_HIT_OFS_Y_LOW           300
+#define G2_CLAW_HIT_OFS_Y_MID           400
+#define G2_CLAW_HIT_OFS_Y_HIGH          500
+#define G2_CLAW_WALL_CHECK_Y            1000
+#define G2_CLAW_WALL_CHECK_RAD          600
+#define G2_CLAW_WALL_CHECK_H            0x8000
+#define G2_CLAW_BLOOD_OFS_XZ            0x0100
+#define G2_CLAW_BLOOD_OFS_Y_LONG        0x04E8
+#define G2_CLAW_BLOOD_OFS_Y_SHORT       0x0274
+#define G2_CLAW_BLOOD_OFS_Y_IMPALE      0x0148
+#define G2_WALK_QUAD_VEL_BONUS          20
+#define G2_WALK_BLEND_SLOW_THRESH       16
+#define G2_BACKSTEP_BLEND_THRESH        21
+#define G2_BACKSTEP_TIMER_INIT          40
+#define G2_ROOF_INIT_TIMER              60
+#define G2_COMBO_SKIP_PL_HP             61
+#define G2_COMBO_SKIP_FRAME             15
+#define G2_COMBO_TRACK_LEN_U            13U
+#define G2_COMBO_CHAIN_FRAME            40
+#define G2_COMBO_COOLDOWN               20
+#define G2_COMBO_ABORT_COOLDOWN         10
+#define G2_DMG_COMBO_SLASH              20
+#define G2_DMG_IMPALE_KILL              500
+#define G2_RUMBLE_POWER_HIGH            250
+#define G2_RUMBLE_POWER_MED             150
+#define G2_FIRE_FX_COOLDOWN             45
+
+/* SFX, ESP VFX, mutation sequence, ceiling scene, and eyelid morph constants */
+#define G2_SFX_WALK_P2                  9
+#define G2_SFX_EVOLVE_ROAR              12
+#define G2_SFX_WALK_P1                  13
+#define G2_SFX_PL_HELD                  0x04000001
+#define G2_SFX_PL_IMPALE                0x04030001
+
+#define G2_ESP_WALL_SPARK               0x01061FA0
+#define G2_ESP_GRAB_DUST                0x030B17D0
+#define G2_ESP_BLOOD_ALT_BIT            0x00010000
+#define G2_ESP_BLOOD_SPRAY_A            0x000217D0
+#define G2_ESP_BLOOD_SPRAY_B            0x00020C18
+#define G2_ESP_EVOLVE_STEAM             0x000013D0
+#define G2_ESP_EVOLVE_BLOOD_A           0x000017B8
+#define G2_ESP_EVOLVE_BLOOD_B           0x000117B8
+#define G2_ESP_MUTATE_HEAD_BURST        0x00031FA0
+#define G2_ESP_MUTATE_CLAW_GROW         0x00140800
+#define G2_ESP_FIRE_TYPE                0x05040000
+#define G2_ESP_ACID_TYPE                0x040F0000
+#define G2_ESP_SPARK_TYPE               0x06000000
+#define G2_ESP_IMPALE_BLOOD_ALT         0x00011000
+#define G2_ESP_SCALE_448                0x0448
+#define G2_ESP_SCALE_830                0x0830
+#define G2_ESP_SCALE_C00                0x0C00
+#define G2_ESP_SCALE_C18                0x0C18
+#define G2_ESP_SCALE_1000               0x1000
+#define G2_ESP_SCALE_13E8               0x13E8
+#define G2_ESP_SCALE_17D0               0x17D0
+#define G2_ESP_SCALE_1BB8               0x1BB8
+#define G2_ESP_SCALE_1FA0               0x1FA0
+#define G2_ESP_SCALE_2770               0x2770
+#define G2_ESP_SCALE_3AF8               0x3AF8
+#define G2_ESP_SPRAY_BASE               0x065C
+#define G2_ESP_SPRAY_STEP_A             0x24
+#define G2_ESP_SPRAY_STEP_B             0x1E
+#define G2_SPARK_TORSO_Y_BASE           0xFE28
+#define G2_SPARK_JITTER_HALF            0x80
+#define G2_SPARK_JITTER_QUARTER         0x40
+#define G2_SPARK_JITTER_QUARTER_U       0x40U
+#define G2_SPARK_JITTER_HALF_U          0x80U
+#define G2_EVOLVE_BLOOD_OFS_X           400
+#define G2_EVOLVE_BLOOD_OFS_Y           44
+#define G2_EVOLVE_STEAM_OFS_X           300
+#define G2_EVOLVE_STEAM_OFS_Y           100
+#define G2_EVOLVE_DRIP_X_BASE           0x016C
+#define G2_EVOLVE_DRIP_Y_BASE           200
+#define G2_EVOLVE_DRIP_Z_NEG            0x00EC
+#define G2_DMG_BLOOD_OFS_X_HIGH         200
+#define G2_DMG_BLOOD_OFS_X2_HIGH        300
+#define G2_DMG_BLOOD_OFS_X_LOW          150
+#define G2_DMG_BLOOD_OFS_Y_LOW          700
+#define G2_DIE_BLOOD_OFS_X              100
+#define G2_DIE_TORSO_BLOOD_Y            0x00D4
+#define G2_DIE_PHASE2_START_FRAME       81
+#define G2_DIE_PHASE2_LEN_U             28U
+#define G2_PL_IMPALE_DROP_FRAME_A       89
+#define G2_PL_IMPALE_DROP_FRAME_B       98
+#define G2_MUTATE_INIT_TIMER            150
+#define G2_MUTATE_MORPH_JITTER          0x3C
+#define G2_MUTATE_HEAD_JITTER           0x78
+#define G2_MUTATE_CLAW_OFS              100
+#define G2_MUTATE_JUMP_VEL_X            200
+#define G2_MUTATE_FALL_ACCEL            30
+#define G2_MUTATE_LAND_START_Y          0x07CF
+#define G2_MUTATE_LAND_SNAP_Y           0x018F
+#define G2_CEIL_THRUST_VEL_ACCEL        70
+#define G2_CEIL_SHAKE_HALF              16
+#define G2_CEIL_HOLD_FRAMES_U           10U
+#define G2_EYELID_TWITCH_MAX            0x0C00
+#define G2_EYELID_TWITCH_STEP           500
+#define G2_EYELID_TIMER_STEP            100
 
 typedef enum BirkinG2IdleStep {
     G2_IDLE_INIT = 0,
@@ -1186,35 +1439,35 @@ void birkin_g2_update(BirkinG2MainActor *actor) {
 
     s32 pad[2];
     BirkinG2Vec4s32 vec;
-    s16 lim[2] = { 500, 0 };
+    s16 lim[2] = { G2_HP_REGEN_LIMIT, 0 };
     s16 head_yaw_ofs;
     BirkinG2MainPart *p;
     vec = g_player_pos;
     blk_path_update_enemy_route(actor, &vec, 0, 0);
-    if (!(((BirkinG2MainGameState *)g_game_state)->s18000.event_flg & 0x20000000)) {
-        if (actor->invuln_flags & 0x7F) {
+    if (!(((BirkinG2MainGameState *)g_game_state)->s18000.event_flg & G2_EVENT_FLAG_PAUSE)) {
+        if (actor->invuln_flags & BIT_MASK_7) {
             actor->invuln_flags--;
         }
-        if (actor->boss_flags & 2) {
+        if (actor->boss_flags & G2_BOSS_FLAG_FLINCH_DECAY) {
             actor->flinch_decay_timer--;
-            if (actor->flinch_decay_timer == 0xFF) {
+            if (actor->flinch_decay_timer == INVALID_IDX_U8) {
                 if (actor->flinch_accum != 0) {
                     actor->flinch_accum--;
                 }
                 actor->flinch_decay_timer = 15;
                 if (actor->flinch_accum == 0) {
-                    actor->boss_flags &= ~2;
+                    actor->boss_flags &= ~G2_BOSS_FLAG_FLINCH_DECAY;
                 }
             }
         }
-        if (actor->hp < 501) {
+        if (actor->hp < G2_HP_REGEN_LIMIT + 1) {
             if (actor->evolve_timer != 0) {
                 actor->evolve_timer--;
             }
         }
-        if (!(((BirkinG2MainGameState *)g_game_state)->s18000.sys_flags & 0x20)) {
+        if (!(((BirkinG2MainGameState *)g_game_state)->s18000.sys_flags & G2_SYS_FLAG_HARD_MODE)) {
             actor->regen_timer--;
-            if (actor->regen_timer == 0xFF && actor->evolve_timer != 0) {
+            if (actor->regen_timer == INVALID_IDX_U8 && actor->evolve_timer != 0) {
                 actor->regen_timer = 7;
                 if (actor->hp > 0 && actor->hp < lim[actor->mode_flags & 1]) {
                     actor->hp++;
@@ -1227,27 +1480,27 @@ void birkin_g2_update(BirkinG2MainActor *actor) {
         if (actor->fire_fx_cooldown != 0) {
             actor->fire_fx_cooldown--;
         }
-        if (actor->boss_flags & 0x20) {
+        if (actor->boss_flags & G2_BOSS_FLAG_BODY_PULSE) {
             p = &actor->parts[1];
-            p->morph_weights->weight_a = 0x1000 - (k_birkin_g2_body_pulse_curve[actor->pulse_phase] * 16);
+            p->morph_weights->weight_a = FX_ONE - (k_birkin_g2_body_pulse_curve[actor->pulse_phase] * 16);
             morph_anim_eval_part_and_bones(actor, p);
             p = &actor->parts[2];
             p->morph_weights->weight_a -= (1 - ((actor->pulse_phase & 1) * 2)) << 7;
             p->morph_weights->weight_b += (1 - ((actor->pulse_phase & 1) * 2)) << 7;
             morph_anim_eval_part_and_bones(actor, p);
-            actor->pulse_phase = (actor->pulse_phase + 1) & 0x3F;
-            if ((actor->pulse_phase) & 0x10) {
-                g_birkin_g2_eye_uv_target_x = 7 - ((actor_rand_u8() & 0xFF) % 15);
-                g_birkin_g2_eye_uv_target_y = 7 - ((actor_rand_u8() & 0xFF) % 15);
+            actor->pulse_phase = (actor->pulse_phase + 1) & BIT_MASK_6;
+            if ((actor->pulse_phase) & 16) {
+                g_birkin_g2_eye_uv_target_x = 7 - ((actor_rand_u8() & BYTE_MASK) % 15);
+                g_birkin_g2_eye_uv_target_y = 7 - ((actor_rand_u8() & BYTE_MASK) % 15);
             }
         }
         k_birkin_g2_main_state_tbl[actor->routine_state](actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
         birkin_g2_update_blood_spray(actor);
         actor->target_actor = &g_player_actor;
         ik_calc_head_yaw_offset(actor, actor->cdir_y, &head_yaw_ofs);
-        head_yaw_ofs &= 0xFFF;
-        if (head_yaw_ofs >= 0x801) {
-            head_yaw_ofs -= 0xFFF;
+        head_yaw_ofs &= ANGLE_MASK;
+        if (head_yaw_ofs >= G2_HEAD_YAW_HALF_PLUS_ONE) {
+            head_yaw_ofs -= ANGLE_MASK;
         }
         p = &actor->parts[3];
         p->rot_y += head_yaw_ofs;
@@ -1257,7 +1510,7 @@ void birkin_g2_update(BirkinG2MainActor *actor) {
         birkin_g2_update_eyelid_morph(actor, &actor->parts[4]);
         actor_trigger_anim_sfx(actor);
         col_resolve_actor_all(actor);
-        col_check_actor_bg(actor, 0x400);
+        col_check_actor_bg(actor, G2_BG_COL_RADIUS);
     }
 }
 
@@ -1272,14 +1525,14 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
     BirkinG2ModelPart *p;
     s32 i;
 
-    actor->state.s = 0x01000000;
-    actor->hp.s = 0x2BC;
+    actor->state.s = RE2_RTN_MOVE_0;
+    actor->hp.s = G2_HP_NORMAL;
     actor->rot_ofs_z = 0;
     actor->rot_ofs_y = 0;
     actor->rot_ofs_x = 0;
     actor->invuln_flags.s = 0;
-    if (((BirkinG2InitGameState *)g_game_state)->s18000.sys_flags & 0x20) {
-        actor->hp.s = 0x258;
+    if (((BirkinG2InitGameState *)g_game_state)->s18000.sys_flags & G2_SYS_FLAG_HARD_MODE) {
+        actor->hp.s = G2_HP_HARD;
     }
     actor->hit_zone_count = 3;
     actor->anim_aux_a = 0;
@@ -1288,15 +1541,15 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
     actor->grapple_flags.s = 0;
 
     p = &actor->parts[3];
-    p->stain.h.a2 = 0x20;
-    p->stain.h.a3 = 0x20;
-    p->stain.h.a4 = 0x264;
-    p->stain.h.a5 = 0x138;
+    p->stain.h.a2 = G2_STAIN_HEAD_A2;
+    p->stain.h.a3 = G2_STAIN_HEAD_A2;
+    p->stain.h.a4 = G2_STAIN_HEAD_A4;
+    p->stain.h.a5 = G2_STAIN_HEAD_A5;
     p->stain.h.a0 = 0;
     p->stain.h.a1 = 0;
 
     actor->regen_timer = 5;
-    actor->evolve_timer = 0x7D0;
+    actor->evolve_timer = G2_EVOLVE_TIMER_INIT;
     actor->flinch_decay_timer = 0;
     actor->flinch_accum.s = 0;
     actor->attack_cooldown = 0;
@@ -1317,25 +1570,25 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
     actor->ai_mode = 1;
     actor->boss_flags.s = 0;
     actor->col_cx = 0;
-    actor->col_ymin = -0x5DC;
-    actor->col_rx1.s = 0x384;
-    actor->col_ymax = 0x5DC;
-    actor->shadow_radius = 0x320;
-    actor->flags |= 0x0C000000;
-    actor->col_rz1.s = 0x384;
-    actor->col_rx0.s = 0x384;
-    actor->col_rz0.s = 0x384;
+    actor->col_ymin = -G2_COL_Y_HALF;
+    actor->col_rx1.s = G2_COL_RADIUS_INIT;
+    actor->col_ymax = G2_COL_Y_HALF;
+    actor->shadow_radius = G2_SHADOW_RADIUS_INIT;
+    actor->flags |= G2_BE_FLAG_INIT_MASK;
+    actor->col_rz1.s = G2_COL_RADIUS_INIT;
+    actor->col_rx0.s = G2_COL_RADIUS_INIT;
+    actor->col_rz0.s = G2_COL_RADIUS_INIT;
     actor->col_cz = 0;
     actor->anim.w = 0;
-    skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
-    shadow_alloc_slot(&actor->shadow, 0, 0x03200384, 0, &actor->parts[0].world.tr.tx);
-    i = 18;
-    ((BirkinG2InitGameState *)g_game_state)->s18000.em_init_tbl[actor->actor_id - 0x10] = birkin_g2_player_grab_update;
-    ((BirkinG2InitGameState *)g_game_state)->s18000.em_main_tbl[actor->actor_id - 0x10] = birkin_g2_player_death_update;
+    skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
+    shadow_alloc_slot(&actor->shadow, 0, G2_SHADOW_INIT_PACKED, 0, &actor->parts[0].world.tr.tx);
+    i = G2_PART_COUNT;
+    ((BirkinG2InitGameState *)g_game_state)->s18000.em_init_tbl[actor->actor_id - EM_ID_ZOMBIE_COP] = birkin_g2_player_grab_update;
+    ((BirkinG2InitGameState *)g_game_state)->s18000.em_main_tbl[actor->actor_id - EM_ID_ZOMBIE_COP] = birkin_g2_player_death_update;
     p = actor->parts;
-    actor->flags |= 4;
+    actor->flags |= BE_FLAG_COLLIDE;
     do {
-        p->color = 0x808080;
+        p->color = G2_PART_TINT_DEFAULT;
         p++;
         i--;
     } while (i != 0);
@@ -1350,83 +1603,83 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
     morph_anim_eval_part_and_bones(actor, p);
 
     actor->state.sb.ssub = 7;
-    actor->anim.w = 0x13000000;
-    skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+    actor->anim.w = G2_ANIM_MUTATE_BODY;
+    skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
 
     p = &actor->parts[2];
-    p->morph_weights->weight_a.s = 0x1000;
+    p->morph_weights->weight_a.s = FX_ONE;
     p->morph_weights->weight_b.s = 0;
     morph_anim_eval_part_and_bones(actor, p);
 
     p = &actor->parts[4];
-    p->morph_weights->weight_a.s = 0x1000;
+    p->morph_weights->weight_a.s = FX_ONE;
     morph_anim_eval_part_and_bones(actor, p);
 
     p = &actor->parts[6];
-    p->flags |= 0x400;
-    p->scale_x = 0x800;
-    p->scale_y = 0x200;
-    p->scale_z = 0x800;
+    p->flags |= G2_PART_FLAG_SCALED;
+    p->scale_x = FX_HALF;
+    p->scale_y = FX_EIGHTH;
+    p->scale_z = FX_HALF;
 
     p = &actor->parts[7];
-    p->flags |= 0x400;
-    p->scale_x = 0x800;
-    p->scale_y = 0x200;
-    p->scale_z = 0x800;
+    p->flags |= G2_PART_FLAG_SCALED;
+    p->scale_x = FX_HALF;
+    p->scale_y = FX_EIGHTH;
+    p->scale_z = FX_HALF;
 
     p = &actor->parts[8];
-    p->flags |= 0x400;
-    p->scale_x = 0x800;
-    p->scale_y = 0x200;
-    p->scale_z = 0x800;
+    p->flags |= G2_PART_FLAG_SCALED;
+    p->scale_x = FX_HALF;
+    p->scale_y = FX_EIGHTH;
+    p->scale_z = FX_HALF;
 
     p = &actor->parts[3];
-    p->flags |= 0x400;
-    p->scale_x = 0x1000;
-    p->scale_y = 0x200;
-    p->scale_z = 0x1000;
+    p->flags |= G2_PART_FLAG_SCALED;
+    p->scale_x = FX_ONE;
+    p->scale_y = FX_EIGHTH;
+    p->scale_z = FX_ONE;
 
-    if ((actor->mode_flags & 0xFFF) == 2) {
-        actor->timer = 0x3C;
-        actor->hp.s = 0x1388;
-        actor->flags |= 2;
-        actor->roof_pattern_flags |= (actor_rand_u8() & 1) * 0x10;
+    if ((actor->mode_flags & G2_MODE_ID_MASK) == G2_MODE_ROOF_AMBUSH) {
+        actor->timer = G2_ROOF_INIT_TIMER;
+        actor->hp.s = G2_HP_ROOF_EVENT;
+        actor->flags |= BE_FLAG_VISIBLE;
+        actor->roof_pattern_flags |= (actor_rand_u8() & 1) * 16;
         actor->shadow->active = 0;
-        i = 18;
+        i = G2_PART_COUNT;
         p = actor->parts;
         actor->state.sb.ssub = 0;
         actor->state.sb.sphase = 3;
         do {
             i--;
-            p->flags |= 0x4000;
+            p->flags |= G2_PART_FLAG_HIDDEN;
             p++;
         } while (i != 0);
-        actor->parts[6].flags &= ~0x400;
-        actor->parts[7].flags &= ~0x400;
-        actor->parts[8].flags &= ~0x400;
+        actor->parts[6].flags &= ~G2_PART_FLAG_SCALED;
+        actor->parts[7].flags &= ~G2_PART_FLAG_SCALED;
+        actor->parts[8].flags &= ~G2_PART_FLAG_SCALED;
     }
-    if ((actor->mode_flags & 0xFFF) == 3) {
-        actor->hp.s = 0x1388;
-        actor->flags |= 0xA;
+    if ((actor->mode_flags & G2_MODE_ID_MASK) == G2_MODE_CEILING_SCENE) {
+        actor->hp.s = G2_HP_ROOF_EVENT;
+        actor->flags |= G2_BE_FLAG_ROOF_HIDE_INIT;
         actor->shadow->active = 0;
-        i = 18;
+        i = G2_PART_COUNT;
         p = actor->parts;
         actor->state.sb.ssub = 9;
         actor->state.sb.sphase = 0;
         do {
             i--;
-            p->flags |= 0x4000;
+            p->flags |= G2_PART_FLAG_HIDDEN;
             p++;
         } while (i != 0);
-        actor->parts[6].flags &= ~0x400;
-        actor->parts[7].flags &= ~0x400;
-        actor->parts[8].flags &= ~0x400;
+        actor->parts[6].flags &= ~G2_PART_FLAG_SCALED;
+        actor->parts[7].flags &= ~G2_PART_FLAG_SCALED;
+        actor->parts[8].flags &= ~G2_PART_FLAG_SCALED;
     }
 }
 
 void birkin_g2_move(void *actor_ptr, s32 anim_bank, s32 anim_data) {
     BirkinG2AiWork *work = actor_ptr;
-    u32 idx = work->mode_flags.u & 0x3F;
+    u32 idx = work->mode_flags.u & BIT_MASK_6;
     k_birkin_g2_move_mode_tbl[idx]();
 }
 
@@ -1446,8 +1699,8 @@ void birkin_g2_move_roof_ambush(BirkinG2ThinkActor *actor, s32 anim_bank, s32 an
 }
 
 void birkin_g2_idle_think(BirkinG2AiWork *actor) {
-    actor_calc_turn_step_xz(actor, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_z, 0x400);
-    actor_calc_turn_step_xz(actor, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_z, 0x320);
+    actor_calc_turn_step_xz(actor, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_z, ANGLE_90);
+    actor_calc_turn_step_xz(actor, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2IdleGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_IDLE);
     actor->state.sb.ssub = 1;
 }
 
@@ -1457,14 +1710,14 @@ s32 birkin_g2_idle_exec(BirkinG2AiWork *actor, s32 anim_bank, s32 anim_data) {
     step = actor->state.b.step;
     switch (step) {                              
     case G2_IDLE_INIT:
-        actor->anim.w = 0x1F00;
+        actor->anim.w = G2_ANIM_IDLE;
         actor->state.b.step = 1U;
         actor->phase_flags = 1;
         actor->blood_timer = 1;
-        actor->grapple_flags.u &= 0xFD;
+        actor->grapple_flags.u &= G2_GRAPPLE_FLAG_CLR_LOCK;
         
     case G2_IDLE_ANIM:
-        return skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x80);
+        return skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_WALK);
     default:
         return 1;
     }
@@ -1476,37 +1729,37 @@ void birkin_g2_walk_phase1_think(BirkinG2ChaseActor *actor) {
     u32 dist = actor->target_dist;
     s16 r1, r2, r3;
 
-    r1 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, 0x4C8);
-    r2 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, 0x270);
-    r3 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, 0x400);
+    r1 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_WIDE);
+    r2 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_NARROW);
+    r3 = actor_calc_turn_step_xz(actor, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_x, ((BirkinG2ChaseGameState *)g_game_state)->pl_pos_z, ANGLE_90);
 
-    if (actor->evolve_timer == 0 || actor->hp < 100) {
+    if (actor->evolve_timer == 0 || actor->hp < G2_HP_EVOLVE_CAP) {
         actor->mode_flags = 1;
-        actor->routine_state = 0x01060000;
+        actor->routine_state = G2_RTN_EVOLVE_RAGE;
         return;
     }
     if (r3 == 0 && dist < 1500) {
-        actor->routine_state = 0x01050000;
-        actor->timer = 40;
+        actor->routine_state = G2_RTN_BACKSTEP;
+        actor->timer = G2_BACKSTEP_TIMER_INIT;
         return;
     }
     if (actor->attack_cooldown == 0 && ((BirkinG2ChaseGameState *)g_game_state)->pl_invuln_timer == 0 && r3 == 0 && dist < 3400 && dist > 2500) {
-        actor->routine_state = 0x01020000;
+        actor->routine_state = RE2_RTN_MOVE_2;
         flag = 1;
     }
     if (dist < 2500 && r1 == 0 && ((BirkinG2ChaseGameState *)g_game_state)->pl_invuln_timer == 0 && actor->attack_cooldown < 10) {
-        actor->routine_state = 0x01040000;
+        actor->routine_state = G2_RTN_GRAB_IMPALE;
         flag = 1;
     }
     if (actor->attack_cooldown != 0 && ((BirkinG2ChaseGameState *)g_game_state)->pl_invuln_timer == 0 && r2 == 0 && dist < 3400) {
-        if ((((BirkinG2ChaseGameState *)g_game_state)->hud_flg & 4) && !(actor_rand_u8() & 3)) {
-            actor->routine_state = 0x01080000;
+        if ((((BirkinG2ChaseGameState *)g_game_state)->hud_flg & G2_HUD_FLAG_AIMING) && !(actor_rand_u8() & 3)) {
+            actor->routine_state = G2_RTN_FAST_CLAW;
             flag = 1;
         }
     }
     if (((BirkinG2ChaseGameState *)g_game_state)->pl_hp != 0 && ((BirkinG2ChaseGameState *)g_game_state)->pl_hp < 60 && flag == 1) {
         if (++actor->rage_count < 3) {
-            actor->routine_state = 0x01030000;
+            actor->routine_state = G2_RTN_STALK;
         } else {
             actor->rage_count = 0;
         }
@@ -1519,15 +1772,15 @@ void birkin_g2_walk_phase2_think(BirkinG2AiWork *actor) {
     u32 dist;
 
     dist = actor->target_dist;
-    actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, 0x5F4);
-    turn_step_narrow = actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, 0x270);
-    if (((s16) actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, 0x400) == 0) && (dist < 0x5DCU)) {
-        actor->state.s = 0x01050000;
+    actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_P2_WIDE);
+    turn_step_narrow = actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_NARROW);
+    if (((s16) actor_calc_turn_step_xz(actor, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_x, ((BirkinG2ApproachGameState *)g_game_state)->pl_pos_z, ANGLE_90) == 0) && (dist < G2_DIST_BACKSTEP_U)) {
+        actor->state.s = G2_RTN_BACKSTEP;
     }
     if (actor->attack_cooldown == 0) {
         if (((BirkinG2ApproachGameState *)g_game_state)->pl_invuln_timer == 0) {
-            if ((turn_step_narrow == 0) && (dist < 0xBB8U)) {
-                actor->state.s = 0x01020000;
+            if ((turn_step_narrow == 0) && (dist < G2_DIST_ATTACK_MID_U)) {
+                actor->state.s = RE2_RTN_MOVE_2;
             }
         }
     }
@@ -1536,40 +1789,40 @@ void birkin_g2_walk_phase2_think(BirkinG2AiWork *actor) {
 void birkin_g2_walk_exec(BirkinG2WalkActor *actor, s32 anim_bank, s32 anim_data) {
     switch (actor->routine_state.b.step) {
     case G2_WALK_INIT:
-        actor->anim_state.w = 0x01001F00;
+        actor->anim_state.w = G2_ANIM_WALK_P1;
         if (actor->mode_flags & 1) {
-            actor->anim_state.w = 0x02001F00;
+            actor->anim_state.w = G2_ANIM_WALK_P2;
         }
-        actor->routine_state.b.step = 1;
+        actor->routine_state.b.step = G2_WALK_STEP;
         actor->timer = 0;
     case G2_WALK_STEP:
         if (!(actor->mode_flags & 1)) {
-            actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, 0x20);
-            if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, 0x338) != 0) {
-                actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, 0x30);
+            actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, G2_TURN_SPEED_WALK);
+            if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, G2_TURN_CONE_WALK) != 0) {
+                actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, G2_TURN_SPEED_FAST_WALK);
             }
         } else {
             actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, 8);
-            if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, 0x338) != 0) {
-                actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, 0x10);
+            if (actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, G2_TURN_CONE_WALK) != 0) {
+                actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, G2_TURN_SPEED_SLOW);
             }
         }
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (actor->anim_state.b.blend >= 0x10) {
+        if (actor->anim_state.b.blend >= G2_WALK_BLEND_SLOW_THRESH) {
             actor->vel_x >>= 1;
         }
         if (geom2d_point_in_quad(&actor->pos_x, ((BirkinG2RoomGameState *)g_game_state)->room_work_ptr) == 0) {
-            actor->vel_x += 0x14;
+            actor->vel_x += G2_WALK_QUAD_VEL_BONUS;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x80) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_WALK) != 0) {
             actor->timer++;
             if (actor->mode_flags & 1) {
                 if (actor_rand_u8() & 1) {
-                    sndmgr_queue_actor_sfx(9, actor);
+                    sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
                 }
             }
             if (!(actor->mode_flags & 1) && !(actor->timer & 1)) {
-                sndmgr_queue_actor_sfx(0xD, actor);
+                sndmgr_queue_actor_sfx(G2_SFX_WALK_P1, actor);
             }
         }
         actor_apply_local_vel_xz(actor, 0);
@@ -1590,14 +1843,14 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
 
     switch (actor->state.b.phase) {
     case G2_CLAW_COMBO_INIT:
-        actor->anim.w = 0x06000F00;
-        actor->state.b.phase = 1;
+        actor->anim.w = G2_ANIM_CLAW_COMBO_A;
+        actor->state.b.phase = G2_CLAW_COMBO_SWING;
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
         actor->phase_flags.s = 0;
         actor->blood_timer.s = 0;
         actor->aux_counter.s = 0;
-        if (((BirkinG2SlashGameState *)g_game_state)->s18000.pl_hp >= 0x3D) {
-            actor->anim.b.frame = 0xF;
+        if (((BirkinG2SlashGameState *)g_game_state)->s18000.pl_hp >= G2_COMBO_SKIP_PL_HP) {
+            actor->anim.b.frame = G2_COMBO_SKIP_FRAME;
             actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
         }
     case G2_CLAW_COMBO_SWING:
@@ -1606,44 +1859,44 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
             actor->vel_x.s >>= 1;
             actor->vel_z >>= 1;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->state.s = 0x01010000;
-            actor->attack_cooldown = 0x14;
-            actor->boss_flags.u &= 0xFF7F;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->state.s = RE2_RTN_MOVE_1;
+            actor->attack_cooldown = G2_COMBO_COOLDOWN;
+            actor->boss_flags.u &= G2_BOSS_FLAG_CLR_SUPER_ARMOR;
         }
         actor_apply_local_vel_xz(actor, 0);
-        if ((u32)(actor->anim.b.frame - 6) < 0xDU && actor->phase_flags.s == 0) {
+        if ((u32)(actor->anim.b.frame - 6) < G2_COMBO_TRACK_LEN_U && actor->phase_flags.s == 0) {
             actor_turn_toward_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, 8);
-            if (actor->target_dist >= 0xED9U || actor_calc_turn_step_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, 0x590) != 0) {
-                actor->state.s = 0x01010000;
-                actor->attack_cooldown = 0xA;
+            if (actor->target_dist >= G2_DIST_COMBO_ABORT_U || actor_calc_turn_step_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, G2_TURN_CONE_SWING) != 0) {
+                actor->state.s = RE2_RTN_MOVE_1;
+                actor->attack_cooldown = G2_COMBO_ABORT_COOLDOWN;
             }
         }
-        if (actor->anim.b.frame == 0x28 && actor->target_dist < 0xBB8U && actor->phase_flags.s == 0) {
-            actor->anim.w = 0x07000F00;
+        if (actor->anim.b.frame == G2_COMBO_CHAIN_FRAME && actor->target_dist < G2_DIST_ATTACK_MID_U && actor->phase_flags.s == 0) {
+            actor->anim.w = G2_ANIM_CLAW_COMBO_B;
             actor->phase_flags.s = 1;
-            if ((((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer & 0x80) && ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_hp > 0) {
+            if ((((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer & S8_SIGN_BIT) && ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_hp > 0) {
                 ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer = 0;
             }
         }
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             s32 hit;
-            actor->boss_flags.u |= 0x80;
-            actor_turn_toward_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, 0x20);
+            actor->boss_flags.u |= G2_BOSS_FLAG_SUPER_ARMOR;
+            actor_turn_toward_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, G2_TURN_SPEED_WALK);
             if (actor->phase_flags.s != 0) {
-                if (actor_calc_turn_step_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, 0x400) != 0) {
-                    actor->yaw.u += 0x80;
+                if (actor_calc_turn_step_xz(actor, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z, ANGLE_90) != 0) {
+                    actor->yaw.u += ANGLE_11_25;
                 }
             }
-            hit_ofs_a.vy = -0x12C;
+            hit_ofs_a.vy = -G2_CLAW_HIT_OFS_Y_LOW;
             hit_ofs_a.vx = 0;
             hit_ofs_a.vz = 0;
             hit_ofs_b.vx = 0;
-            hit_ofs_b.vy = 0x190;
+            hit_ofs_b.vy = G2_CLAW_HIT_OFS_Y_MID;
             hit_ofs_b.vz = 0;
             birkin_g2_get_right_claw_matrix(actor, &claw_mtx);
             hit = 0;
-            if (actor_offset_within_xz_dist(&claw_mtx, &g_player_pos, 0x4B0, &hit_ofs_a) != 0 || actor_offset_within_xz_dist(&claw_mtx, &g_player_pos, 0x4B0, &hit_ofs_b) != 0) {
+            if (actor_offset_within_xz_dist(&claw_mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_COMBO, &hit_ofs_a) != 0 || actor_offset_within_xz_dist(&claw_mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_COMBO, &hit_ofs_b) != 0) {
                 hit = 1;
             }
             if (hit != 0 && ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer == 0) {
@@ -1652,10 +1905,10 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
                 s32 side;
                 do {
                     do {
-                        ang = ((((BirkinG2SlashGameState *)g_game_state)->s18000.pl_cdir_y - (s16)(actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, (s16)((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, (s16)((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z) - 0x400)) + 0x400) & 0xFFF;
+                        ang = ((((BirkinG2SlashGameState *)g_game_state)->s18000.pl_cdir_y - (s16)(actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, (s16)((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_x, (s16)((BirkinG2SlashGameState *)g_game_state)->s18000.pl_pos_z) - ANGLE_90)) + ANGLE_90) & ANGLE_MASK;
                     } while (0);
                 } while (0);
-                cond = (ang < 0x800);
+                cond = (ang < ANGLE_180);
                 side = cond;
                 if ((((u32)side) << 1) & 1U) {
                     side = 0;
@@ -1663,52 +1916,52 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
                 if (actor->phase_flags.s != 0) {
                     side = cond ^ 1;
                 }
-                pl_apply_damage(0x14, 1);
+                pl_apply_damage(G2_DMG_COMBO_SLASH, 1);
                 ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_target = actor;
-                ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer |= 0x80;
+                ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_invuln_timer |= S8_SIGN_BIT;
                 ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_grapple_data_a = actor->grapple_data_a;
                 ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_grapple_data_b = actor->grapple_data_b;
-                g_player_state_word = ((side | 2) << 16) + 0x02000000;
+                g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
                 actor->blood_timer.s = 6;
-                actor->boss_flags.u &= ~1;
+                actor->boss_flags.u &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                 sndmgr_queue_actor_sfx(3, actor);
                 birkin_g2_stain_claws_blood(actor);
                 pad_rumble_add_small(8, 0);
-                pad_rumble_add_large(8, 0xFA, 4);
+                pad_rumble_add_large(8, G2_RUMBLE_POWER_HIGH, 4);
             }
             hit_ofs_a.vx = 0;
-            hit_ofs_a.vy = 0x3E8;
+            hit_ofs_a.vy = G2_CLAW_WALL_CHECK_Y;
             hit_ofs_a.vz = 0;
             gte_apply_matrix_sv_asm(&claw_mtx, &hit_ofs_a, &hit_ofs_a);
             claw_mtx.t[0] += hit_ofs_a.vx;
             claw_mtx.t[1] += hit_ofs_a.vy;
             claw_mtx.t[2] += hit_ofs_a.vz;
-            sca_query_floor_ceil_y(claw_mtx.t, 0x258, 0x8000, 1);
+            sca_query_floor_ceil_y(claw_mtx.t, G2_CLAW_WALL_CHECK_RAD, G2_CLAW_WALL_CHECK_H, 1);
             if (g_sca_query_hit_flags != 0) {
                 BirkinG2ModelPart *p0 = actor->parts;
                 MATRIX *p0b;
                 hit_ofs_a.vx = 0;
-                hit_ofs_a.vy = 0x3E8;
+                hit_ofs_a.vy = G2_CLAW_WALL_CHECK_Y;
                 hit_ofs_a.vz = 0;
                 p0[6].world.mtx = claw_mtx;
                 p0b = &p0[6].world.mtx;
-                esp_spawn_basic(0x01061FA0, actor->yaw.s, p0b, &hit_ofs_a);
-                hit_ofs_a.vx = (u16)hit_ofs_a.vx - ((actor_rand_u8() & 0x7F) - 0x40U);
-                esp_spawn_basic(0x01061FA0, actor->yaw.s, p0b, &hit_ofs_a);
-                hit_ofs_a.vy = (u16)hit_ofs_a.vy - ((actor_rand_u8() & 0xFF) - 0x80U);
-                esp_spawn_basic(0x01061FA0, actor->yaw.s, p0b, &hit_ofs_a);
-                hit_ofs_a.vz = (u16)hit_ofs_a.vz - ((actor_rand_u8() & 0x7F) - 0x40U);
-                esp_spawn_basic(0x01061FA0, actor->yaw.s, p0b, &hit_ofs_a);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->yaw.s, p0b, &hit_ofs_a);
+                hit_ofs_a.vx = (u16)hit_ofs_a.vx - ((actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER_U);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->yaw.s, p0b, &hit_ofs_a);
+                hit_ofs_a.vy = (u16)hit_ofs_a.vy - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF_U);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->yaw.s, p0b, &hit_ofs_a);
+                hit_ofs_a.vz = (u16)hit_ofs_a.vz - ((actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER_U);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->yaw.s, p0b, &hit_ofs_a);
                 if (actor->aux_counter.s == 0) {
                     sndmgr_queue_actor_sfx(7, actor);
                     actor->aux_counter.s = 7;
                 }
             }
         }
-        ((BirkinG2SlashGameState *)g_game_state)->s18000.status_flg &= ~8;
+        ((BirkinG2SlashGameState *)g_game_state)->s18000.status_flg &= ~G2_STATUS_FLAG_SPARK_HIT;
         if (actor->aux_counter.s != 0) {
             actor->aux_counter.s -= 1;
-            ((BirkinG2SlashGameState *)g_game_state)->s18000.status_flg |= 8;
+            ((BirkinG2SlashGameState *)g_game_state)->s18000.status_flg |= G2_STATUS_FLAG_SPARK_HIT;
         }
         if (actor->blood_timer.s != 0) {
             BirkinG2ModelPart *p1;
@@ -1716,18 +1969,18 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
             u8 *p2;
             actor->blood_timer.s -= 1;
             birkin_g2_get_right_claw_matrix(actor, &claw_mtx);
-            hit_ofs_a.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
-            hit_ofs_a.vy = 0x4E8 - ((actor_rand_u8() & 0xFF) * 2);
-            hit_ofs_a.vz = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
+            hit_ofs_a.vx = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
+            hit_ofs_a.vy = G2_CLAW_BLOOD_OFS_Y_LONG - ((actor_rand_u8() & BYTE_MASK) * 2);
+            hit_ofs_a.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
             p1 = actor->parts;
             p1[6].world.mtx = claw_mtx;
             p1b = &p1[6].world.mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, actor->yaw.s, p1b, &hit_ofs_a);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, actor->yaw.s, p1b, &hit_ofs_a);
             p2 = ((BirkinG2SlashGameState *)g_game_state)->s18000.pl_parts;
-            hit_ofs_a.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
+            hit_ofs_a.vx = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
             hit_ofs_a.vy = 0;
-            hit_ofs_a.vz = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, 0, p2 + 0x38, &hit_ofs_a);
+            hit_ofs_a.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, 0, p2 + G2_PART_WORLD_MTX_OFF, &hit_ofs_a);
         }
         break;
     }
@@ -1738,25 +1991,25 @@ void birkin_g2_stalk_think(BirkinG2SwingActor *actor) {
     u32 dist;
     s16 ang;
 
-    if (actor->evolve_timer == 0 || actor->hp < 100) {
+    if (actor->evolve_timer == 0 || actor->hp < G2_HP_EVOLVE_CAP) {
         actor->mode_flags = 1;
-        actor->routine_state = 0x01060000;
+        actor->routine_state = G2_RTN_EVOLVE_RAGE;
         return;
     }
     dist = actor->target_dist;
-    ang = actor_calc_turn_step_xz(actor, ((BirkinG2SwingGameState *)g_game_state)->pl_pos_x, ((BirkinG2SwingGameState *)g_game_state)->pl_pos_z, 0x400);
+    ang = actor_calc_turn_step_xz(actor, ((BirkinG2SwingGameState *)g_game_state)->pl_pos_x, ((BirkinG2SwingGameState *)g_game_state)->pl_pos_z, ANGLE_90);
     if (((BirkinG2SwingGameState *)g_game_state)->pl_invuln_timer == 0 && actor->anim_frame >= 11) {
         if (ang == 0) {
             if (dist < 1500) {
                 if (((BirkinG2SwingGameState *)g_game_state)->pl_move_spd > 0) {
                     if (!actor_same_facing_hemi(actor, &g_player_actor)) {
-                        actor->routine_state = 0x01040000;
+                        actor->routine_state = G2_RTN_GRAB_IMPALE;
                         actor->rage_count = 0;
                     }
                 }
                 if (((BirkinG2SwingGameState *)g_game_state)->pl_move_spd < 0) {
                     if (actor_same_facing_hemi(actor, &g_player_actor)) {
-                        actor->routine_state = 0x01040000;
+                        actor->routine_state = G2_RTN_GRAB_IMPALE;
                         actor->rage_count = 0;
                     }
                 }
@@ -1765,8 +2018,8 @@ void birkin_g2_stalk_think(BirkinG2SwingActor *actor) {
     }
     if (ang != 0 || dist > 5000) {
         if (actor->anim_frame >= 26) {
-            actor->routine_state = 0x01010000;
-            actor->attack_cooldown = 10;
+            actor->routine_state = RE2_RTN_MOVE_1;
+            actor->attack_cooldown = G2_COMBO_ABORT_COOLDOWN;
         }
     }
 }
@@ -1776,35 +2029,35 @@ void birkin_g2_stalk_exec(BirkinG2DashActor *actor, s32 anim_bank, s32 anim_data
 
     switch (actor->routine_state.b.step) {
     case G2_STALK_INIT:
-        actor->anim_state.w = 0x17000F00;
-        actor->routine_state.b.step = 1;
-        actor->timer = 60;
+        actor->anim_state.w = G2_ANIM_STALK;
+        actor->routine_state.b.step = G2_STALK_ADVANCE;
+        actor->timer = G2_ROOF_INIT_TIMER;
     case G2_STALK_ADVANCE:
         if (actor->anim_state.b.blend != 0) {
-            actor_turn_toward_xz(actor, ((BirkinG2DashGameState *)g_game_state)->pl_pos_x, ((BirkinG2DashGameState *)g_game_state)->pl_pos_z, 0x20);
+            actor_turn_toward_xz(actor, ((BirkinG2DashGameState *)g_game_state)->pl_pos_x, ((BirkinG2DashGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         }
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
             if (actor->target_dist < 3400) {
                 if (!(actor_rand_u8() & 3)) {
-                    actor->anim_state.w = 0x06000F00;
-                    actor->routine_state.b.step = 3;
+                    actor->anim_state.w = G2_ANIM_CLAW_COMBO_A;
+                    actor->routine_state.b.step = G2_STALK_FOLLOWUP;
                     return;
                 }
-                actor->routine_state.w = 0x01020000;
+                actor->routine_state.w = RE2_RTN_MOVE_2;
                 return;
             }
-            actor->routine_state.w = 0x01010000;
+            actor->routine_state.w = RE2_RTN_MOVE_1;
             actor->attack_cooldown = 15;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G2_STALK_FOLLOWUP:
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->anim_state.b.frame == 18) {
-            actor->routine_state.w = 0x01010000;
+            actor->routine_state.w = RE2_RTN_MOVE_1;
             actor->attack_cooldown = 15;
         }
         break;
@@ -1821,97 +2074,97 @@ void birkin_g2_grab_impale_exec(BirkinG2GrabActor *actor, s32 anim_bank, s32 ani
     SVECTOR sv2;
     MATRIX mtx;
 
-    actor->boss_flags |= 0x80;
+    actor->boss_flags |= G2_BOSS_FLAG_SUPER_ARMOR;
     switch (actor->routine_state.b.b2) {
     case G2_GRAB_INIT:
-        actor->anim_state.w = 0x05000F00;
+        actor->anim_state.w = G2_ANIM_GRAB_REACH;
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        actor->routine_state.b.b2 = 1;
-        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x20);
+        actor->routine_state.b.b2 = G2_GRAB_REACH;
+        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         actor->phase_flags = 0;
         actor->blood_timer = 0;
     case G2_GRAB_REACH:
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer &= 0x7F;
-            actor->routine_state.b.b2 = 2;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer &= BIT_MASK_7;
+            actor->routine_state.b.b2 = G2_GRAB_IMPALE_INIT;
             if (((BirkinG2GrabGameState *)g_game_state)->pl_hp >= 21) {
-                actor->routine_state.b.b2 = 5;
+                actor->routine_state.b.b2 = G2_GRAB_SLASH_INIT;
                 actor->blood_timer = 0;
-                if (!(((s32)(actor_rand_u8() & 0xFF) >> (actor_rand_u8() & 3)) & 3)) {
-                    actor->routine_state.w = 0x01020000;
+                if (!(((s32)(actor_rand_u8() & BYTE_MASK) >> (actor_rand_u8() & 3)) & 3)) {
+                    actor->routine_state.w = RE2_RTN_MOVE_2;
                 }
             }
             if (actor->phase_flags == 0) {
-                actor->routine_state.w = 0x01010000;
+                actor->routine_state.w = RE2_RTN_MOVE_1;
                 actor->attack_cooldown = 15;
             }
         }
         actor_apply_local_vel_xz(actor, 0);
         birkin_g2_get_left_hand_matrix(actor, &mtx);
         actor->parts[9].mtx = mtx;
-        if ((*actor->anim_event_flags & 0x30000) && actor->phase_flags == 0) {
-            actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x80);
+        if ((*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) && actor->phase_flags == 0) {
+            actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_TRACK);
             sv1.vx = 0;
             sv1.vy = 0;
             sv1.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv1) != 0 && ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer == 0) {
-                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv1) != 0 && ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer == 0) {
+                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 ((BirkinG2GrabGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2GrabGameState *)g_game_state)->pl_ik_flg |= 0x12;
+                ((BirkinG2GrabGameState *)g_game_state)->pl_ik_flg |= G2_PL_IK_FLAG_HIT;
                 ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
                 ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
-                g_player_state_word = 0x05000000;
+                g_player_state_word = G2_PL_RTN_GRABBED;
                 actor->phase_flags = 1;
-                actor->boss_flags &= ~1;
+                actor->boss_flags &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                 sndmgr_queue_actor_sfx(8, actor);
                 pad_rumble_add_small(2, 0);
                 pad_rumble_add_large(15, 120, 0);
             }
         }
-        if (actor->phase_flags != 0 && (*actor->anim_event_flags & 0x30000)) {
+        if (actor->phase_flags != 0 && (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT)) {
             ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x = mtx.t[0];
             ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z = mtx.t[2];
             if (!(actor->anim_state.b.b1 & 3)) {
-                esp_spawn_basic(0x030B17D0, actor->cdir_y, &((BirkinG2GrabGameState *)g_game_state)->pl_parts[4].mtx, NULL);
-                esp_spawn_basic(0x030B17D0, actor->cdir_y, &((BirkinG2GrabGameState *)g_game_state)->pl_parts[7].mtx, NULL);
+                esp_spawn_basic(G2_ESP_GRAB_DUST, actor->cdir_y, &((BirkinG2GrabGameState *)g_game_state)->pl_parts[4].mtx, NULL);
+                esp_spawn_basic(G2_ESP_GRAB_DUST, actor->cdir_y, &((BirkinG2GrabGameState *)g_game_state)->pl_parts[7].mtx, NULL);
             }
         }
-        if (!(*actor->anim_event_flags & 0x30000)) {
+        if (!(*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT)) {
             if (actor->phase_flags != 0 && actor->blood_timer == 0) {
-                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer &= 0x7F;
-                actor->be_flg &= ~0x1000;
-                g_player_state_word = 0x01000000;
-                ((BirkinG2GrabGameState *)g_game_state)->pl_be_flg &= ~0x1000;
+                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer &= BIT_MASK_7;
+                actor->be_flg &= ~G2_BE_FLAG_GRAPPLE_LOCK;
+                g_player_state_word = RE2_RTN_MOVE_0;
+                ((BirkinG2GrabGameState *)g_game_state)->pl_be_flg &= ~G2_BE_FLAG_GRAPPLE_LOCK;
             }
-            if (!(*actor->anim_event_flags & 0x30000) && actor->phase_flags != 0) {
-                actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x40);
+            if (!(*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) && actor->phase_flags != 0) {
+                actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_GRAB);
             }
         }
         break;
     case G2_GRAB_IMPALE_INIT:
-        actor->anim_state.w = 0x09000700;
-        actor->routine_state.b.b2 = 3;
-        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x800);
+        actor->anim_state.w = G2_ANIM_IMPALE;
+        actor->routine_state.b.b2 = G2_GRAB_IMPALE_ANIM;
+        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, ANGLE_180);
         ((BirkinG2GrabGameState *)g_game_state)->pl_target = actor;
         actor_sync_grapple_origin(&g_player_actor, anim_bank, anim_data, 0);
         ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
-        g_player_state_word = 0x06000000;
+        g_player_state_word = G2_PL_RTN_IMPALE_DEATH;
         ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
-        ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= 0x80;
-        actor->invuln_flags |= 0x80;
-        actor->be_flg |= 0x1000;
-        ((BirkinG2GrabGameState *)g_game_state)->pl_be_flg |= 0x1000;
-        ((BirkinG2GrabGameState *)g_game_state)->pl_cdir_y = actor->cdir_y + 0x800;
-        ((BirkinG2GrabGameState *)g_game_state)->sys_flags |= 0x100;
-        pl_apply_damage(500, 0);
+        ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
+        actor->invuln_flags |= S8_SIGN_BIT;
+        actor->be_flg |= G2_BE_FLAG_GRAPPLE_LOCK;
+        ((BirkinG2GrabGameState *)g_game_state)->pl_be_flg |= G2_BE_FLAG_GRAPPLE_LOCK;
+        ((BirkinG2GrabGameState *)g_game_state)->pl_cdir_y = actor->cdir_y + ANGLE_180;
+        ((BirkinG2GrabGameState *)g_game_state)->sys_flags |= G2_SYS_FLAG_IMPALE_LOCK;
+        pl_apply_damage(G2_DMG_IMPALE_KILL, 0);
     case G2_GRAB_IMPALE_ANIM:
         {
             BirkinG2GrabPart *p;
             actor_apply_grapple_offset(actor, anim_bank, anim_data, 0);
-            if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x200) != 0) {
-                actor->anim_state.w = 0x17000F00;
-                actor->routine_state.b.b2 = 4;
+            if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_DOUBLE) != 0) {
+                actor->anim_state.w = G2_ANIM_STALK;
+                actor->routine_state.b.b2 = G2_GRAB_IMPALE_HOLD;
             }
             if (actor->anim_state.b.b1 == 6) {
                 sndmgr_queue_actor_sfx(5, actor);
@@ -1921,119 +2174,119 @@ void birkin_g2_grab_impale_exec(BirkinG2GrabActor *actor, s32 anim_bank, s32 ani
             p = &actor->parts[6];
             p->mtx = mtx;
             if (actor->anim_state.b.b1 >= 7 && !(actor->anim_state.b.b1 & 3)) {
-                sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-                sv1.vy = 0x148 - (actor_rand_u8() & 0xFF);
-                sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+                sv1.vy = G2_CLAW_BLOOD_OFS_Y_IMPALE - (actor_rand_u8() & BYTE_MASK);
+                sv1.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, actor->cdir_y, &p->mtx, &sv1);
             }
         }
         break;
     case G2_GRAB_IMPALE_HOLD:
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
             actor->anim_state.b.b2 = 15;
         }
         break;
     case G2_GRAB_SLASH_INIT:
-        actor->anim_state.w = 0x09010700;
-        actor->routine_state.b.b2 = 6;
+        actor->anim_state.w = G2_ANIM_LUNGE_SLASH;
+        actor->routine_state.b.b2 = G2_GRAB_SLASH_SWING;
         actor->phase_flags = 0;
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x20);
+        actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         actor->blood_timer = 0;
         actor->aux_counter = 0;
     case G2_GRAB_SLASH_SWING:
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x200) != 0) {
-            actor->routine_state.w = 0x01010000;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_DOUBLE) != 0) {
+            actor->routine_state.w = RE2_RTN_MOVE_1;
             actor->attack_cooldown = 30;
-            actor->boss_flags &= ~0x80;
+            actor->boss_flags &= ~G2_BOSS_FLAG_SUPER_ARMOR;
             if (actor->phase_flags != 0) {
                 actor->attack_cooldown = (actor_rand_u8() & 7) + 10;
             }
-            actor->invuln_flags &= 0x7F;
+            actor->invuln_flags &= BIT_MASK_7;
         }
         actor_apply_local_vel_xz(actor, 0);
         birkin_g2_get_right_claw_matrix(actor, &mtx);
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             s32 hit;
-            actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, 0x20);
+            actor_turn_toward_xz(actor, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
             hit = 0;
             sv1.vx = 0;
             sv1.vy = 0;
             sv1.vz = 0;
             sv2.vx = 0;
-            sv2.vy = 500;
+            sv2.vy = G2_CLAW_HIT_OFS_Y_HIGH;
             sv2.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv1) != 0 ||
-                actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv2) != 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv1) != 0 ||
+                actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv2) != 0) {
                 hit = 1;
             }
             if (hit != 0 && ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer == 0) {
                 pl_apply_damage(15, 1);
                 ((BirkinG2GrabGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2GrabGameState *)g_game_state)->pl_ik_flg |= 0x12;
-                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+                ((BirkinG2GrabGameState *)g_game_state)->pl_ik_flg |= G2_PL_IK_FLAG_HIT;
+                ((BirkinG2GrabGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
                 ((BirkinG2GrabGameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
-                g_player_state_word = 0x02020000;
+                g_player_state_word = G2_PL_RTN_SLASH_KNOCKBACK;
                 actor->blood_timer = 5;
-                actor->boss_flags &= ~1;
+                actor->boss_flags &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                 sndmgr_queue_actor_sfx(4, actor);
                 birkin_g2_stain_claws_blood(actor);
                 actor->phase_flags = 1;
                 pad_rumble_add_small(8, 0);
-                pad_rumble_add_large(8, 250, 4);
+                pad_rumble_add_large(8, G2_RUMBLE_POWER_HIGH, 4);
             }
             sv1.vx = 0;
-            sv1.vy = 1000;
+            sv1.vy = G2_CLAW_WALL_CHECK_Y;
             sv1.vz = 0;
             gte_apply_matrix_sv_asm(&mtx, &sv1, &sv1);
             mtx.t[0] += sv1.vx;
             mtx.t[1] += sv1.vy;
             mtx.t[2] += sv1.vz;
-            sca_query_floor_ceil_y(mtx.t, 600, 0x8000, 1);
+            sca_query_floor_ceil_y(mtx.t, G2_CLAW_WALL_CHECK_RAD, G2_CLAW_WALL_CHECK_H, 1);
             if (g_sca_query_hit_flags != 0) {
                 BirkinG2GrabPart *p = &actor->parts[6];
                 sv1.vx = 0;
-                sv1.vy = 1000;
+                sv1.vy = G2_CLAW_WALL_CHECK_Y;
                 sv1.vz = 0;
                 p->mtx = mtx;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vx -= (actor_rand_u8() & 0x7F) - 0x40;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vy -= (actor_rand_u8() & 0xFF) - 0x80;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vz -= (actor_rand_u8() & 0x7F) - 0x40;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vx -= (actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vy -= (actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vz -= (actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
                 if (actor->aux_counter == 0) {
                     sndmgr_queue_actor_sfx(7, actor);
                     actor->aux_counter = 7;
                 }
             }
         }
-        ((BirkinG2GrabGameState *)g_game_state)->status_flg &= ~8;
+        ((BirkinG2GrabGameState *)g_game_state)->status_flg &= ~G2_STATUS_FLAG_SPARK_HIT;
         if (actor->aux_counter != 0) {
             actor->aux_counter--;
-            ((BirkinG2GrabGameState *)g_game_state)->status_flg |= 8;
+            ((BirkinG2GrabGameState *)g_game_state)->status_flg |= G2_STATUS_FLAG_SPARK_HIT;
         }
         if (actor->blood_timer != 0) {
             BirkinG2GrabPart *p;
             actor->blood_timer--;
             birkin_g2_get_right_claw_matrix(actor, &mtx);
-            sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            sv1.vy = 0x4E8 - (actor_rand_u8() & 0xFF) * 2;
-            sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv1.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv1.vy = G2_CLAW_BLOOD_OFS_Y_LONG - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv1.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             p = &actor->parts[6];
             p->mtx = mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, actor->cdir_y, &p->mtx, &sv1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, actor->cdir_y, &p->mtx, &sv1);
             p = ((BirkinG2GrabGameState *)g_game_state)->pl_parts;
-            sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv1.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             sv1.vy = 0;
-            sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, 0, &p->mtx, &sv1);
+            sv1.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, 0, &p->mtx, &sv1);
         }
         if (actor->anim_state.b.b1 == 10 && actor->phase_flags == 0) {
-            actor->anim_state.w = 0x0B000700;
+            actor->anim_state.w = G2_ANIM_SLASH_RECOVER;
             actor->phase_flags = 1;
         }
         break;
@@ -2046,22 +2299,22 @@ void birkin_g2_backstep_phase1_think(BirkinG2AiWork *actor) {
     s16 v1;
 
     s2 = actor->target_dist;
-    actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, 0x5F4);
-    actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, 0x338);
-    v1 = actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, 0x400);
+    actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_P2_WIDE);
+    actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, G2_TURN_CONE_WALK);
+    v1 = actor_calc_turn_step_xz(actor, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2ThinkGameState *)g_game_state)->pl_pos_z, ANGLE_90);
     if (actor->evolve_timer == 0) {
         actor->mode_flags.s = 1;
-        actor->state.s = 0x01060000;
-    } else if (actor->hp < 0x64) {
+        actor->state.s = G2_RTN_EVOLVE_RAGE;
+    } else if (actor->hp < G2_HP_EVOLVE_CAP) {
         actor->mode_flags.s = 1;
-        actor->state.s = 0x01060000;
+        actor->state.s = G2_RTN_EVOLVE_RAGE;
     } else {
-        if (v1 == 0 && s2 >= 0x9C5U) {
-            actor->state.s = 0x01010000;
+        if (v1 == 0 && s2 >= G2_DIST_RESUME_WALK_U) {
+            actor->state.s = RE2_RTN_MOVE_1;
         }
-        if (((BirkinG2P2ThinkGameState *)g_game_state)->pl_invuln_timer == 0 && actor->timer.s < 0xA && v1 == 0 && s2 < 0x9C4U) {
-            if (((BirkinG2P2ThinkGameState *)g_game_state)->hud_flg & 4) {
-                actor->state.s = 0x01040000;
+        if (((BirkinG2P2ThinkGameState *)g_game_state)->pl_invuln_timer == 0 && actor->timer.s < 10 && v1 == 0 && s2 < G2_DIST_BACKSTEP_GRAB_U) {
+            if (((BirkinG2P2ThinkGameState *)g_game_state)->hud_flg & G2_HUD_FLAG_AIMING) {
+                actor->state.s = G2_RTN_GRAB_IMPALE;
             }
         }
     }
@@ -2072,34 +2325,34 @@ void birkin_g2_backstep_phase2_think(BirkinG2AiWork *actor) {
     u32 dist;
 
     dist = actor->target_dist;
-    if (((s16)actor_calc_turn_step_xz(actor, ((BirkinG2P2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2IdleGameState *)g_game_state)->pl_pos_z, 0x400) == 0) && (dist >= 0x9C5U)) {
-        actor->state.s = 0x01010000;
+    if (((s16)actor_calc_turn_step_xz(actor, ((BirkinG2P2IdleGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2IdleGameState *)g_game_state)->pl_pos_z, ANGLE_90) == 0) && (dist >= G2_DIST_RESUME_WALK_U)) {
+        actor->state.s = RE2_RTN_MOVE_1;
     }
 }
 
 void birkin_g2_backstep_exec(BirkinG2P2WalkActor *actor, s32 anim_bank, s32 anim_data) {
     switch (actor->routine_state.b.b2) {
     case G2_BACKSTEP_INIT:
-        actor->anim_state.w = 0x01001F00;
+        actor->anim_state.w = G2_ANIM_WALK_P1;
         if (actor->mode_flags & 1) {
-            actor->anim_state.w = 0x02001F00;
+            actor->anim_state.w = G2_ANIM_WALK_P2;
         }
-        actor->routine_state.b.b2 = 1;
-        actor->timer = 0x28;
+        actor->routine_state.b.b2 = G2_BACKSTEP_STEP;
+        actor->timer = G2_BACKSTEP_TIMER_INIT;
     case G2_BACKSTEP_STEP:
-        actor_turn_toward_xz(actor, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_z, 0x20);
+        actor_turn_toward_xz(actor, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 1);
-        if (actor->anim_state.b.b2 >= 0x15) {
+        if (actor->anim_state.b.b2 >= G2_BACKSTEP_BLEND_THRESH) {
             actor->vel_x >>= 1;
         }
-        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x10080);
+        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_BACKSTEP);
         actor_apply_local_vel_xz(actor, 0);
         if (--actor->timer == -1) {
-            actor->routine_state.w = 0x01010000;
-            if (actor_calc_turn_step_xz(actor, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_z, 0x400) == 0 && actor->target_dist < 0xBB8U) {
-                actor->routine_state.w = 0x01020000;
+            actor->routine_state.w = RE2_RTN_MOVE_1;
+            if (actor_calc_turn_step_xz(actor, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2WalkGameState *)g_game_state)->pl_pos_z, ANGLE_90) == 0 && actor->target_dist < G2_DIST_ATTACK_MID_U) {
+                actor->routine_state.w = RE2_RTN_MOVE_2;
                 if ((actor_rand_u8() & 1) || ((BirkinG2P2WalkGameState *)g_game_state)->pl_hp <= 0) {
-                    actor->routine_state.w = 0x01040000;
+                    actor->routine_state.w = G2_RTN_GRAB_IMPALE;
                 }
             }
         }
@@ -2118,52 +2371,52 @@ void birkin_g2_fast_claw_exec(BirkinG2P2GrabActor *actor, s32 anim_bank, s32 ani
 
     switch (actor->st.b.routine_2) {
     case G2_FAST_CLAW_INIT:
-        actor->anim_state = (((actor_rand_u8() & 1) + 0xC) << 24) + 0xF00;
-        actor->st.b.routine_2 = 1;
+        actor->anim_state = (((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG;
+        actor->st.b.routine_2 = G2_FAST_CLAW_SWING;
         actor->blood_timer = 0;
     case G2_FAST_CLAW_SWING:
         actor_turn_toward_xz(actor, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_z, 8);
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100)) {
-            actor->st.w = 0x01010000;
-            actor->attack_cooldown = 0x14;
-            actor->boss_flags &= ~0x80;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL)) {
+            actor->st.w = RE2_RTN_MOVE_1;
+            actor->attack_cooldown = G2_COMBO_COOLDOWN;
+            actor->boss_flags &= ~G2_BOSS_FLAG_SUPER_ARMOR;
         }
         actor_apply_local_vel_xz(actor, 0);
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             s32 hit;
             BirkinG2GrabMatrix *pm;
-            actor->boss_flags |= 0x80;
-            actor_turn_toward_xz(actor, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_z, 0x10);
+            actor->boss_flags |= G2_BOSS_FLAG_SUPER_ARMOR;
+            actor_turn_toward_xz(actor, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2GrabGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_SLOW);
             hit = 0;
             v1.vx = 0;
             v1.vy = 0;
             v1.vz = 0;
             v2.vx = 0;
-            v2.vy = 0x1F4;
+            v2.vy = G2_CLAW_HIT_OFS_Y_HIGH;
             v2.vz = 0;
             pm = &actor->parts[6].mtx;
-            if (actor_offset_within_xz_dist(pm, &g_player_pos, 0x320, &v1)) {
+            if (actor_offset_within_xz_dist(pm, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &v1)) {
                 hit = 1;
-            } else if (actor_offset_within_xz_dist(pm, &g_player_pos, 0x320, &v2)) {
+            } else if (actor_offset_within_xz_dist(pm, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &v2)) {
                 hit = 1;
             }
             if (hit != 0 && ((BirkinG2P2GrabGameState *)g_game_state)->pl_invuln_timer == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(5, 0) == 2) {
-                    g_player_state_word = 0x03000000;
+                    g_player_state_word = RE2_RTN_DEAD_0;
                 } else {
-                    g_player_state_word = 0x02000000;
+                    g_player_state_word = RE2_RTN_DAMAGE_0;
                 }
                 ((BirkinG2P2GrabGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2P2GrabGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+                ((BirkinG2P2GrabGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 ((BirkinG2P2GrabGameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
                 ((BirkinG2P2GrabGameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
                 actor->blood_timer = 2;
                 sndmgr_queue_actor_sfx(6, actor);
                 birkin_g2_stain_claws_blood(actor);
                 pad_rumble_add_small(6, 0);
-                pad_rumble_add_large(8, 0x96, 4);
+                pad_rumble_add_large(8, G2_RUMBLE_POWER_MED, 4);
             }
         }
         if (actor->blood_timer != 0) {
@@ -2171,17 +2424,17 @@ void birkin_g2_fast_claw_exec(BirkinG2P2GrabActor *actor, s32 anim_bank, s32 ani
             u8 *p;
             actor->blood_timer--;
             birkin_g2_get_right_claw_matrix(actor, &mtx);
-            v1.vx = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
-            v1.vy = 0x274 - (actor_rand_u8() & 0xFF);
-            v1.vz = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
+            v1.vx = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) << 1);
+            v1.vy = G2_CLAW_BLOOD_OFS_Y_SHORT - (actor_rand_u8() & BYTE_MASK);
+            v1.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) << 1);
             pm = &actor->parts[6].mtx;
             *pm = mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) + 0xC18, actor->cdir_y, pm, &v1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 2) + G2_ESP_SCALE_C18, actor->cdir_y, pm, &v1);
             p = ((BirkinG2P2GrabGameState *)g_game_state)->pl_parts;
-            v1.vx = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
+            v1.vx = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) << 1);
             v1.vy = 0;
-            v1.vz = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) | 0x1000, 0, p + 0x38, &v1);
+            v1.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) << 1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 2) | G2_ESP_SCALE_1000, 0, p + G2_PART_WORLD_MTX_OFF, &v1);
         }
         break;
     }
@@ -2197,48 +2450,48 @@ void birkin_g2_evolve_rage_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
     BirkinG2ModelPart *p2;
 
     actor->flinch_accum.s = 0;
-    actor->boss_flags.u |= 0x80;
+    actor->boss_flags.u |= G2_BOSS_FLAG_SUPER_ARMOR;
     switch (actor->state.b.phase) {
     case G2_EVOLVE_INIT:
-        actor->anim.w = 0x0E000F00;
-        actor->state.b.phase = 1;
+        actor->anim.w = G2_ANIM_EVOLVE_RAGE;
+        actor->state.b.phase = G2_EVOLVE_ANIM;
         {
             BirkinG2ModelPart *q = actor->parts;
-            sv.vx = 0x190;
-            sv.vy = 0x64;
+            sv.vx = G2_EVOLVE_BLOOD_OFS_X;
+            sv.vy = G2_EVOLVE_STEAM_OFS_Y;
             sv.vz = 0;
-            esp_spawn_basic(0x13D0, actor->yaw.s, &q[3].world.mtx, &sv);
+            esp_spawn_basic(G2_ESP_EVOLVE_STEAM, actor->yaw.s, &q[3].world.mtx, &sv);
         }
-        actor->grapple_flags.u |= 2;
+        actor->grapple_flags.u |= G2_GRAPPLE_FLAG_LOCK;
         actor->aux_counter.u = actor->hp.u;
-        sndmgr_queue_actor_sfx(0xC, actor);
-        ((BirkinG2RoofGameState *)g_game_state)->s18000.status_flg &= ~8;
+        sndmgr_queue_actor_sfx(G2_SFX_EVOLVE_ROAR, actor);
+        ((BirkinG2RoofGameState *)g_game_state)->s18000.status_flg &= ~G2_STATUS_FLAG_SPARK_HIT;
         /* fallthrough */
     case G2_EVOLVE_ANIM:
-        if (actor->anim.b.frame == 0x1E || actor->anim.b.frame == 0x23 || actor->anim.b.frame == 0x32) {
+        if (actor->anim.b.frame == 30 || actor->anim.b.frame == 35 || actor->anim.b.frame == 50) {
             BirkinG2ModelPart *q = actor->parts;
-            sv.vx = 0x12C;
+            sv.vx = G2_EVOLVE_STEAM_OFS_X;
             sv.vy = 0;
             sv.vz = 0;
-            esp_spawn_basic(0x13D0, actor->yaw.s, &q[3].world.mtx, &sv);
+            esp_spawn_basic(G2_ESP_EVOLVE_STEAM, actor->yaw.s, &q[3].world.mtx, &sv);
         }
-        if (actor->anim.b.frame >= 6 && actor->anim.b.frame < 0x19) {
+        if (actor->anim.b.frame >= 6 && actor->anim.b.frame < 25) {
             p2 = actor->parts;
-            sv.vx = 0x190;
-            sv.vy = -0x2C - (s32)((actor_rand_u8() & 0xFF) * 2);
-            sv.vz = 0x80 - (actor_rand_u8() & 0xFF);
+            sv.vx = G2_EVOLVE_BLOOD_OFS_X;
+            sv.vy = -G2_EVOLVE_BLOOD_OFS_Y - (s32)((actor_rand_u8() & BYTE_MASK) * 2);
+            sv.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
             p = &p2[2];
-            esp_spawn_basic(0x17B8, (actor_rand_u8() & 0xFF) * 0x10, &p2[2].world.mtx, &sv);
-            sv.vy = -0x2C - (s32)((actor_rand_u8() & 0xFF) * 2);
-            sv.vz = 0x80 - (actor_rand_u8() & 0xFF);
-            esp_spawn_basic(0x117B8, (actor_rand_u8() & 0xFF) * 0x10, &p2[2].world.mtx, &sv);
-            if (actor->anim.b.frame == 0xF) {
-                p->flags |= 0x80;
-                p->stain.w.rate = 0x101030;
-                p->stain.w.color = 0x101020;
+            esp_spawn_basic(G2_ESP_EVOLVE_BLOOD_A, (actor_rand_u8() & BYTE_MASK) * 16, &p2[2].world.mtx, &sv);
+            sv.vy = -G2_EVOLVE_BLOOD_OFS_Y - (s32)((actor_rand_u8() & BYTE_MASK) * 2);
+            sv.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+            esp_spawn_basic(G2_ESP_EVOLVE_BLOOD_B, (actor_rand_u8() & BYTE_MASK) * 16, &p2[2].world.mtx, &sv);
+            if (actor->anim.b.frame == 15) {
+                p->flags |= G2_PART_FLAG_STAINED;
+                p->stain.w.rate = G2_STAIN_EVOLVE_P2_RATE;
+                p->stain.w.color = G2_STAIN_EVOLVE_COLOR;
             }
         }
-        if (actor->col_rx1.u < 0x44CU) {
+        if (actor->col_rx1.u < G2_COL_RADIUS_EVOLVED_U) {
             actor->col_rx1.u += 5;
             actor->col_rz1.u += 5;
             actor->col_rx0.u += 5;
@@ -2246,62 +2499,62 @@ void birkin_g2_evolve_rage_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
         }
         p = &actor->parts[2];
         p->morph_weights->weight_b.u -= (actor->anim.b.frame & 1) << 7;
-        if (actor->anim.b.frame >= 0x3D && actor->anim.b.frame < 0x5C) {
-            p->morph_weights->weight_b.u += 0x40;
-            p->morph_weights->weight_a.u += 0x80;
+        if (actor->anim.b.frame >= 61 && actor->anim.b.frame < 92) {
+            p->morph_weights->weight_b.u += 64;
+            p->morph_weights->weight_a.u += 128;
         }
         morph_anim_eval_part_and_bones(actor, p);
         p->morph_weights->weight_b.u += (actor->anim.b.frame & 1) << 7;
-        if (actor->anim.b.frame >= 0x15) {
+        if (actor->anim.b.frame >= 21) {
             p = &actor->parts[1];
-            p->morph_weights->weight_a.u += 0x40;
-            if (p->morph_weights->weight_a.s > 0x1000) {
-                p->morph_weights->weight_a.u = 0x1000;
-                actor->boss_flags.u |= 0x20;
+            p->morph_weights->weight_a.u += 64;
+            if (p->morph_weights->weight_a.s > FX_ONE) {
+                p->morph_weights->weight_a.u = FX_ONE;
+                actor->boss_flags.u |= G2_BOSS_FLAG_BODY_PULSE;
             }
             morph_anim_eval_part_and_bones(actor, p);
         }
-        if (actor->anim.b.frame >= 0x15 && actor->anim.b.frame < 0x3E && !(actor->anim.b.frame & 3)) {
+        if (actor->anim.b.frame >= 21 && actor->anim.b.frame < 62 && !(actor->anim.b.frame & 3)) {
             BirkinG2ModelPart *q = actor->parts;
             MATRIX *mtx;
-            sv.vx = 0x16C - (actor_rand_u8() & 0x7F);
-            sv.vy = 0xC8;
-            sv.vz = 0x16C - (actor_rand_u8() & 0x7F);
+            sv.vx = G2_EVOLVE_DRIP_X_BASE - (actor_rand_u8() & BIT_MASK_7);
+            sv.vy = G2_EVOLVE_DRIP_Y_BASE;
+            sv.vz = G2_EVOLVE_DRIP_X_BASE - (actor_rand_u8() & BIT_MASK_7);
             mtx = &q[2].world.mtx;
-            esp_spawn_basic(0x13D0, actor->yaw.s, mtx, &sv);
-            sv.vz = -0xEC - (actor_rand_u8() & 0x7F);
-            esp_spawn_basic(0x13D0, actor->yaw.s, mtx, &sv);
+            esp_spawn_basic(G2_ESP_EVOLVE_STEAM, actor->yaw.s, mtx, &sv);
+            sv.vz = -G2_EVOLVE_DRIP_Z_NEG - (actor_rand_u8() & BIT_MASK_7);
+            esp_spawn_basic(G2_ESP_EVOLVE_STEAM, actor->yaw.s, mtx, &sv);
         }
-        if (actor->anim.b.frame == 0x28) {
+        if (actor->anim.b.frame == 40) {
             p = &actor->parts[1];
-            p->flags |= 0x80;
-            p->stain.w.rate = 0x101040;
-            p->stain.w.color = 0x101020;
+            p->flags |= G2_PART_FLAG_STAINED;
+            p->stain.w.rate = G2_STAIN_EVOLVE_P1_RATE;
+            p->stain.w.color = G2_STAIN_EVOLVE_COLOR;
         }
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->state.s = 0x01010000;
-            actor->attack_cooldown = 0xA;
-            actor->grapple_flags.u &= 0xFD;
-            actor->boss_flags.u = (actor->boss_flags.u & 0xFF7F) | 0x100;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->state.s = RE2_RTN_MOVE_1;
+            actor->attack_cooldown = G2_COMBO_ABORT_COOLDOWN;
+            actor->grapple_flags.u &= G2_GRAPPLE_FLAG_CLR_LOCK;
+            actor->boss_flags.u = (actor->boss_flags.u & G2_BOSS_FLAG_CLR_SUPER_ARMOR) | G2_BOSS_FLAG_EVOLVED;
             actor->hp.u = actor->aux_counter.u;
-            if (actor->hp.s > 0x64) {
-                actor->hp.u = 0x64;
+            if (actor->hp.s > G2_HP_EVOLVE_CAP) {
+                actor->hp.u = G2_HP_EVOLVE_CAP;
             }
             return;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
-    actor->hp.u = 0x2328;
+    actor->hp.u = G2_HP_EVOLVE_INVULN;
 }
 
 void birkin_g2_roof_wait_think(BirkinG2AiWork *actor) {
-    if (actor->event_flags & 0x10) {
+    if (actor->event_flags & G2_EVENT_ROOF_TRIGGER) {
         BirkinG2Pos16 *tbl = (BirkinG2Pos16 *)k_birkin_g2_roof_ambush_pts;
         BirkinG2Pos16 *p;
-        actor->state.s = 0x01010000;
-        p = &tbl[actor->event_flags & 0xF];
+        actor->state.s = RE2_RTN_MOVE_1;
+        p = &tbl[actor->event_flags & BIT_MASK_4];
         actor->pos_x = p->a;
         actor->pos_z = p->b;
     }
@@ -2310,27 +2563,27 @@ void birkin_g2_roof_wait_think(BirkinG2AiWork *actor) {
 void birkin_g2_roof_wait_exec(BirkinG2RoofActor *actor, s32 anim_bank, s32 anim_data) {
     s32 idx;
 
-    actor->invuln_flags |= 0x80;
+    actor->invuln_flags |= S8_SIGN_BIT;
     switch (actor->routine_2) {
     case G2_ROOF_WAIT_INIT:
-        actor->anim_state = 0x10000000;
-        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        actor->anim_state = G2_ANIM_ROOF_DESCEND;
+        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         actor->aux_counter = 5;
-        actor->routine_2 = 1;
-        actor->boss_flags |= 1;
-        actor->mode_flags &= ~0x4000;
+        actor->routine_2 = G2_ROOF_WAIT_STALK;
+        actor->boss_flags |= G2_BOSS_FLAG_NO_FLINCH_ACCUM;
+        actor->mode_flags &= ~G2_MODE_FLAG_ROOF_HIDDEN;
     case G2_ROOF_WAIT_STALK:
         if (--actor->aux_counter == -1) {
-            idx = ((u8)actor_rand_u8() % 3) & 0xFF;
+            idx = ((u8)actor_rand_u8() % 3) & BYTE_MASK;
             actor->pos_x = ((BirkinG2XZPair *)k_birkin_g2_roof_ambush_pts)[idx].x;
             actor->pos_z = ((BirkinG2XZPair *)k_birkin_g2_roof_ambush_pts)[idx].z;
-            actor->aux_counter = (actor_rand_u8() & 0xF) + 0xF;
-            actor->cdir_y = (actor_rand_u8() & 0xFF) << 4;
+            actor->aux_counter = (actor_rand_u8() & BIT_MASK_4) + 15;
+            actor->cdir_y = (actor_rand_u8() & BYTE_MASK) << 4;
         }
         break;
     case G2_ROOF_WAIT_HIDE:
         actor->hp = -1;
-        actor->mode_flags |= 0x4000;
+        actor->mode_flags |= G2_MODE_FLAG_ROOF_HIDDEN;
         break;
     case G2_ROOF_WAIT_READY:
         actor->timer = 10;
@@ -2346,30 +2599,30 @@ void birkin_g2_roof_slash_exec(BirkinG2RoofDropActor *actor, s32 anim_bank, s32 
     SVECTOR sv;
     MATRIX mtx;
 
-    if ((actor->invuln_flags & 0x7F) && actor->routine_state.b.b2 < 4 && actor->routine_state.b.b2 >= 2) {
-        actor->routine_state.b.b2 = 4;
+    if ((actor->invuln_flags & BIT_MASK_7) && actor->routine_state.b.b2 < 4 && actor->routine_state.b.b2 >= 2) {
+        actor->routine_state.b.b2 = G2_ROOF_SLASH_RETRACT_INIT;
     }
 
     switch (actor->routine_state.b.b2) {
     case G2_ROOF_SLASH_INIT:
-        actor->anim_state.w = 0x10000000;
-        actor->routine_state.b.b2 = 1;
+        actor->anim_state.w = G2_ANIM_ROOF_DESCEND;
+        actor->routine_state.b.b2 = G2_ROOF_SLASH_DESCEND;
         actor->blood_timer = 0;
-        actor->invuln_flags &= 0x7F;
+        actor->invuln_flags &= BIT_MASK_7;
         sndmgr_queue_actor_sfx(3, actor);
-        actor->parts[4].tint_color = 0x404040;
-        actor->parts[5].tint_color = 0x606060;
+        actor->parts[4].tint_color = G2_PART_TINT_ROOF_ARM;
+        actor->parts[5].tint_color = G2_PART_TINT_ROOF_HAND;
     case G2_ROOF_SLASH_DESCEND:
-        actor->cdir_y -= 0x800;
-        actor_turn_toward_xz(actor, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_x, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_z, 0x80);
-        actor->cdir_y += 0x800;
-        actor->routine_state.b.b2 += skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        actor->cdir_y -= ANGLE_180;
+        actor_turn_toward_xz(actor, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_x, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_TRACK);
+        actor->cdir_y += ANGLE_180;
+        actor->routine_state.b.b2 += skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         if (actor->anim_state.b.b1 == 4) {
-            actor->parts[4].be_flg &= ~0x4000;
-            actor->parts[5].be_flg &= ~0x4000;
-            actor->parts[6].be_flg &= ~0x4000;
-            actor->parts[7].be_flg &= ~0x4000;
-            actor->parts[8].be_flg &= ~0x4000;
+            actor->parts[4].be_flg &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[5].be_flg &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[6].be_flg &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[7].be_flg &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[8].be_flg &= ~G2_PART_FLAG_HIDDEN;
         }
         if (actor->anim_state.b.b1 >= 5 && actor->anim_state.b.b1 < 10) {
             actor->pos_y += 300;
@@ -2378,135 +2631,135 @@ void birkin_g2_roof_slash_exec(BirkinG2RoofDropActor *actor, s32 anim_bank, s32 
             sndmgr_queue_actor_sfx(1, actor);
         }
         birkin_g2_get_right_claw_matrix(actor, &mtx);
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 800, &sv) != 0 && ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer == 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv) != 0 && ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(5, 0) == 2) {
-                    g_player_state_word = 0x03000000;
+                    g_player_state_word = RE2_RTN_DEAD_0;
                 } else {
-                    g_player_state_word = 0x02020000;
+                    g_player_state_word = G2_PL_RTN_SLASH_KNOCKBACK;
                 }
                 ((BirkinG2RoofDropGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+                ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 actor->blood_timer = 5;
                 birkin_g2_stain_claws_blood(actor);
                 sndmgr_queue_actor_sfx(2, actor);
                 pad_rumble_add_small(8, 0);
-                pad_rumble_add_large(6, 150, 4);
+                pad_rumble_add_large(6, G2_RUMBLE_POWER_MED, 4);
             }
         }
         if (actor->blood_timer != 0) {
             BirkinG2RoofDropPart *p;
             actor->blood_timer--;
             birkin_g2_get_right_claw_matrix(actor, &mtx);
-            sv.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            sv.vy = 0x274 - (actor_rand_u8() & 0xFF);
-            sv.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv.vy = G2_CLAW_BLOOD_OFS_Y_SHORT - (actor_rand_u8() & BYTE_MASK);
+            sv.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             p = &actor->parts[6];
             p->mtx = mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) + 0xC18, actor->cdir_y, &p->mtx, &sv);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_C18, actor->cdir_y, &p->mtx, &sv);
             p = ((BirkinG2RoofDropGameState *)g_game_state)->pl_parts;
-            sv.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            sv.vy = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            sv.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, 0, &p[8].mtx, &sv);
+            sv.vx = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            sv.vy = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            sv.vz = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, 0, &p[8].mtx, &sv);
         }
         break;
     case G2_ROOF_SLASH_SWEEP_INIT:
         actor->timer = 20;
-        actor->routine_state.b.b2 = 3;
-        actor->anim_state.w = 0x12000000;
+        actor->routine_state.b.b2 = G2_ROOF_SLASH_SWEEP_ANIM;
+        actor->anim_state.w = G2_ANIM_ROOF_SWEEP;
         actor->blood_timer = 0;
     case G2_ROOF_SLASH_SWEEP_ANIM:
-        if (actor->anim_state.b.b1 >= 0x15 && actor->anim_state.b.b1 < 0x22) {
-            actor->cdir_y -= 0x800;
+        if (actor->anim_state.b.b1 >= 21 && actor->anim_state.b.b1 < 34) {
+            actor->cdir_y -= ANGLE_180;
             actor_turn_toward_xz(actor, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_x, ((BirkinG2RoofDropGameState *)g_game_state)->pl_pos_z, 8);
-            actor->cdir_y += 0x800;
+            actor->cdir_y += ANGLE_180;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->routine_state.b.b2 = 4;
-            if (actor->event_flags & 0x20) {
-                actor->routine_state.b.b2 = 7;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->routine_state.b.b2 = G2_ROOF_SLASH_RETRACT_INIT;
+            if (actor->event_flags & G2_EVENT_ROOF_FINAL) {
+                actor->routine_state.b.b2 = G2_ROOF_SLASH_STUN_INIT;
             }
         }
         birkin_g2_get_right_claw_matrix(actor, &mtx);
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             sv.vx = 0;
             sv.vy = 0;
             sv.vz = 0;
             if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 500, &sv) != 0 && ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer == 0) {
                 pl_apply_damage(5, 0);
                 if (pl_apply_damage(2, 0) == 2) {
-                    g_player_state_word = 0x03000000;
+                    g_player_state_word = RE2_RTN_DEAD_0;
                 } else {
-                    g_player_state_word = 0x02020000;
+                    g_player_state_word = G2_PL_RTN_SLASH_KNOCKBACK;
                 }
                 ((BirkinG2RoofDropGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+                ((BirkinG2RoofDropGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 actor->blood_timer = 5;
                 birkin_g2_stain_claws_blood(actor);
                 sndmgr_queue_actor_sfx(2, actor);
                 pad_rumble_add_small(8, 0);
-                pad_rumble_add_large(6, 150, 4);
+                pad_rumble_add_large(6, G2_RUMBLE_POWER_MED, 4);
             }
         }
         if (actor->blood_timer != 0) {
             BirkinG2RoofDropPart *p;
             actor->blood_timer--;
             birkin_g2_get_right_claw_matrix(actor, &mtx);
-            sv.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            sv.vy = 0x274 - (actor_rand_u8() & 0xFF);
-            sv.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv.vy = G2_CLAW_BLOOD_OFS_Y_SHORT - (actor_rand_u8() & BYTE_MASK);
+            sv.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             p = &actor->parts[6];
             p->mtx = mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) + 0xC18, actor->cdir_y, &p->mtx, &sv);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_C18, actor->cdir_y, &p->mtx, &sv);
             p = ((BirkinG2RoofDropGameState *)g_game_state)->pl_parts;
-            sv.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            sv.vy = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            sv.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, 0, &p[8].mtx, &sv);
+            sv.vx = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            sv.vy = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            sv.vz = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, 0, &p[8].mtx, &sv);
         }
         break;
     case G2_ROOF_SLASH_RETRACT_INIT:
-        actor->anim_state.w = 0x11000000;
-        actor->routine_state.b.b2 = 5;
+        actor->anim_state.w = G2_ANIM_ROOF_RETRACT;
+        actor->routine_state.b.b2 = G2_ROOF_SLASH_RETRACT_ANIM;
         actor->phase_flags = 5;
-        actor->invuln_flags |= 0x80;
+        actor->invuln_flags |= S8_SIGN_BIT;
     case G2_ROOF_SLASH_RETRACT_ANIM:
         if (actor->phase_flags != 0) {
             actor->phase_flags--;
-            if (!(actor->event_flags & 0x20)) {
+            if (!(actor->event_flags & G2_EVENT_ROOF_FINAL)) {
                 actor->pos_y -= 300;
             }
         }
-        if (actor->event_flags & 0x20) {
+        if (actor->event_flags & G2_EVENT_ROOF_FINAL) {
             actor->pos_y -= 10;
         }
-        actor->routine_state.b.b2 += skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        actor->routine_state.b.b2 += skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         break;
     case G2_ROOF_SLASH_DONE:
-        actor->routine_state.w = 0x01000000;
-        actor->event_flags &= ~0x10;
-        if (actor->event_flags & 0x20) {
-            actor->routine_state.w = 0x01000200;
+        actor->routine_state.w = RE2_RTN_MOVE_0;
+        actor->event_flags &= ~G2_EVENT_ROOF_TRIGGER;
+        if (actor->event_flags & G2_EVENT_ROOF_FINAL) {
+            actor->routine_state.w = G2_RTN_ROOF_HIDE;
         }
-        actor->timer = 60;
-        actor->parts[4].be_flg |= 0x4000;
-        actor->parts[5].be_flg |= 0x4000;
-        actor->parts[6].be_flg |= 0x4000;
-        actor->parts[7].be_flg |= 0x4000;
-        actor->parts[8].be_flg |= 0x4000;
+        actor->timer = G2_ROOF_INIT_TIMER;
+        actor->parts[4].be_flg |= G2_PART_FLAG_HIDDEN;
+        actor->parts[5].be_flg |= G2_PART_FLAG_HIDDEN;
+        actor->parts[6].be_flg |= G2_PART_FLAG_HIDDEN;
+        actor->parts[7].be_flg |= G2_PART_FLAG_HIDDEN;
+        actor->parts[8].be_flg |= G2_PART_FLAG_HIDDEN;
         break;
     case G2_ROOF_SLASH_STUN_INIT:
-        actor->routine_state.b.b2 = 8;
+        actor->routine_state.b.b2 = G2_ROOF_SLASH_STUN_WAIT;
         actor->timer = 20;
     case G2_ROOF_SLASH_STUN_WAIT:
-        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         if (--actor->timer == -1) {
-            actor->routine_state.b.b2 = 4;
+            actor->routine_state.b.b2 = G2_ROOF_SLASH_RETRACT_INIT;
         }
         break;
     }
@@ -2523,63 +2776,63 @@ void birkin_g2_mutate_drop_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
 
     switch (actor->state.b.phase) {
     case G2_MUTATE_INIT:
-        actor->anim.w = 0x13000000;
-        actor->state.b.phase = 1;
+        actor->anim.w = G2_ANIM_MUTATE_BODY;
+        actor->state.b.phase = G2_MUTATE_WAIT_TRIGGER;
         actor->phase_flags.u = 0;
-        actor->grapple_flags.u |= 2;
+        actor->grapple_flags.u |= G2_GRAPPLE_FLAG_LOCK;
         {
             part = &actor->parts[2];
-            part->flags |= 0xC00;
-            part->scale_x = 0x1000;
-            part->scale_y = 0x1000;
-            part->scale_z = 0x1000;
-            actor->parts[4].flags |= 0x800;
-            actor->parts[3].flags |= 0x4800;
-            actor->parts[9].flags |= 0x800;
+            part->flags |= G2_PART_FLAG_SCALED_MORPH;
+            part->scale_x = FX_ONE;
+            part->scale_y = FX_ONE;
+            part->scale_z = FX_ONE;
+            actor->parts[4].flags |= G2_PART_FLAG_MORPH_LOCK;
+            actor->parts[3].flags |= G2_PART_FLAG_HIDDEN_MORPH;
+            actor->parts[9].flags |= G2_PART_FLAG_MORPH_LOCK;
             part = &actor->parts[1];
-            part->flags |= 0xC00;
-            part->scale_x = 0x1000;
-            part->scale_y = 0x1000;
-            part->scale_z = 0x1000;
+            part->flags |= G2_PART_FLAG_SCALED_MORPH;
+            part->scale_x = FX_ONE;
+            part->scale_y = FX_ONE;
+            part->scale_z = FX_ONE;
             part = &actor->parts[0];
-            part->scale_x = 0x1000;
-            part->scale_y = 0x1000;
-            part->scale_z = 0x1000;
-            part->flags |= 0x400;
+            part->scale_x = FX_ONE;
+            part->scale_y = FX_ONE;
+            part->scale_z = FX_ONE;
+            part->flags |= G2_PART_FLAG_SCALED;
         }
-        actor->timer = 0x96;
+        actor->timer = G2_MUTATE_INIT_TIMER;
         actor->blood_timer.s = 0;
         /* fallthrough */
     case G2_MUTATE_WAIT_TRIGGER:
-        if (actor->event_flags & 1) {
-            actor->state.b.phase = 2;
+        if (actor->event_flags & G2_EVENT_MUTATE_START) {
+            actor->state.b.phase = G2_MUTATE_MORPH_BODY;
         }
         break;
     case G2_MUTATE_MORPH_BODY:
         part = &actor->parts[2];
-        if (actor->anim.b.frame >= 6 && actor->anim.b.frame < 0x23) {
-            part->morph_weights->weight_a.u -= (actor->anim.b.frame - 0xA) * 8;
-            part->morph_weights->weight_b.u += (actor->anim.b.frame - 0xA) * 8;
+        if (actor->anim.b.frame >= 6 && actor->anim.b.frame < 35) {
+            part->morph_weights->weight_a.u -= (actor->anim.b.frame - 10) * 8;
+            part->morph_weights->weight_b.u += (actor->anim.b.frame - 10) * 8;
         }
-        if (actor->anim.b.frame >= 0x24 && actor->anim.b.frame < 0x3C) {
-            part->morph_weights->weight_a.u += (actor->anim.b.frame - 0x23) * 4;
-            part->morph_weights->weight_b.u -= (actor->anim.b.frame - 0x23) * 4;
+        if (actor->anim.b.frame >= 36 && actor->anim.b.frame < 60) {
+            part->morph_weights->weight_a.u += (actor->anim.b.frame - 35) * 4;
+            part->morph_weights->weight_b.u -= (actor->anim.b.frame - 35) * 4;
         }
-        if (actor->anim.b.frame >= 0x3D && actor->anim.b.frame < 0x4B) {
-            part->morph_weights->weight_a.u -= (actor->anim.b.frame - 0x3C) * 8;
-            part->morph_weights->weight_b.u += (actor->anim.b.frame - 0x3C) * 8;
+        if (actor->anim.b.frame >= 61 && actor->anim.b.frame < 75) {
+            part->morph_weights->weight_a.u -= (actor->anim.b.frame - 60) * 8;
+            part->morph_weights->weight_b.u += (actor->anim.b.frame - 60) * 8;
         }
-        if (actor->anim.b.frame >= 0x4C) {
-            part->morph_weights->weight_a.u += (actor->anim.b.frame - 0x4B) * 2;
-            part->morph_weights->weight_b.u -= (actor->anim.b.frame - 0x4B) * 2;
+        if (actor->anim.b.frame >= 76) {
+            part->morph_weights->weight_a.u += (actor->anim.b.frame - 75) * 2;
+            part->morph_weights->weight_b.u -= (actor->anim.b.frame - 75) * 2;
         }
-        part->morph_weights->weight_a.u -= (((actor->anim.b.frame & 1) * 2) - 1) * 0x3C;
-        part->morph_weights->weight_b.u += (((actor->anim.b.frame & 1) * 2) - 1) * 0x3C;
+        part->morph_weights->weight_a.u -= (((actor->anim.b.frame & 1) * 2) - 1) * G2_MUTATE_MORPH_JITTER;
+        part->morph_weights->weight_b.u += (((actor->anim.b.frame & 1) * 2) - 1) * G2_MUTATE_MORPH_JITTER;
         morph_anim_eval_part_and_bones(actor, part);
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->anim.w = 0x14000F00;
-            actor->state.b.phase = 3;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->anim.w = G2_ANIM_MUTATE_HEAD;
+            actor->state.b.phase = G2_MUTATE_GROW_HEAD;
             actor->phase_flags.u = 0;
             actor->timer = 0;
         }
@@ -2590,44 +2843,44 @@ void birkin_g2_mutate_drop_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
         if (actor->anim.b.frame == 0) {
             actor->anim.b.frame++;
             actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-            actor->anim.sb.sblend = 0xF;
+            actor->anim.sb.sblend = 15;
             actor->anim.b.frame--;
         }
-        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
+        skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         part = &actor->parts[2];
-        if (actor->timer >= 0x1F && !(actor->phase_flags.u & 1)) {
-            part->morph_weights->weight_a.u -= (actor->timer - 0x1E) * 4;
-            part->morph_weights->weight_b.u += (actor->timer - 0x1E) * 4;
-            if (part->morph_weights->weight_b.s > 0x1000) {
-                part->morph_weights->weight_b.u = 0x1000;
+        if (actor->timer >= 31 && !(actor->phase_flags.u & 1)) {
+            part->morph_weights->weight_a.u -= (actor->timer - 30) * 4;
+            part->morph_weights->weight_b.u += (actor->timer - 30) * 4;
+            if (part->morph_weights->weight_b.s > FX_ONE) {
+                part->morph_weights->weight_b.u = FX_ONE;
                 part->morph_weights->weight_a.u = 0;
                 actor->phase_flags.u |= 1;
             }
         }
         if ((actor->phase_flags.u & 1) && !(actor->phase_flags.u & 4)) {
-            part->morph_weights->weight_b.u -= 0x80;
+            part->morph_weights->weight_b.u -= 128;
             if (part->morph_weights->weight_b.s < 0) {
                 part->morph_weights->weight_b.u = 0;
                 actor->phase_flags.u |= 4;
             }
         }
-        part->morph_weights->weight_a.u += (((actor->anim.b.frame & 1) * 2) - 1) * 0x78;
-        part->morph_weights->weight_b.u -= (((actor->anim.b.frame & 1) * 2) - 1) * 0x78;
+        part->morph_weights->weight_a.u += (((actor->anim.b.frame & 1) * 2) - 1) * G2_MUTATE_HEAD_JITTER;
+        part->morph_weights->weight_b.u -= (((actor->anim.b.frame & 1) * 2) - 1) * G2_MUTATE_HEAD_JITTER;
         morph_anim_eval_part_and_bones(actor, part);
-        if (actor->timer == 0x29) {
-            esp_spawn_basic(0x31FA0, actor->yaw.s, &actor->parts[3].world.mtx, NULL);
+        if (actor->timer == 41) {
+            esp_spawn_basic(G2_ESP_MUTATE_HEAD_BURST, actor->yaw.s, &actor->parts[3].world.mtx, NULL);
         }
-        if (actor->timer >= 0x2E) {
+        if (actor->timer >= 46) {
             BirkinG2ModelPart *q = actor->parts;
             part = &q[3];
-            if (q[3].flags & 0x400) {
-                q[3].flags &= ~0x4000;
-                part->scale_y += (actor->timer - 0x2D) * 2;
-                if (part->scale_y >= 0x1000) {
-                    q[3].flags &= ~0x400;
-                    actor->anim.w = 0x15000F00;
-                    actor->state.b.phase = 4;
+            if (q[3].flags & G2_PART_FLAG_SCALED) {
+                q[3].flags &= ~G2_PART_FLAG_HIDDEN;
+                part->scale_y += (actor->timer - 45) * 2;
+                if (part->scale_y >= FX_ONE) {
+                    q[3].flags &= ~G2_PART_FLAG_SCALED;
+                    actor->anim.w = G2_ANIM_MUTATE_ROAR;
+                    actor->state.b.phase = G2_MUTATE_ROAR_ANIM;
                     actor->phase_flags.u = 0;
                 }
             }
@@ -2641,34 +2894,34 @@ void birkin_g2_mutate_drop_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
             actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
             actor->anim.b.frame--;
         }
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->anim.w = 0x16000F00;
-            actor->state.b.phase = 5;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->anim.w = G2_ANIM_MUTATE_EYE;
+            actor->state.b.phase = G2_MUTATE_OPEN_EYE;
             actor->phase_flags.u = 0;
             actor->timer = 0;
-            actor->grapple_flags.u &= ~2;
+            actor->grapple_flags.u &= ~G2_GRAPPLE_FLAG_LOCK;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G2_MUTATE_OPEN_EYE:
-        if (++actor->timer == 0x2E) {
+        if (++actor->timer == 46) {
             actor->phase_flags.u = 0;
-            actor->state.b.phase = 6;
-            actor->grapple_flags.u |= 2;
+            actor->state.b.phase = G2_MUTATE_GROW_CLAWS;
+            actor->grapple_flags.u |= G2_GRAPPLE_FLAG_LOCK;
             g_birkin_g2_eye_uv_target_x = 0;
             g_birkin_g2_eye_uv_target_y = 0;
         }
-        if (actor->timer == 0x14) {
+        if (actor->timer == 20) {
             g_birkin_g2_eye_uv_target_x = -7;
             g_birkin_g2_eye_uv_target_y = 0;
         }
-        if (actor->timer == 0x1E) {
+        if (actor->timer == 30) {
             g_birkin_g2_eye_uv_target_x = -7;
             g_birkin_g2_eye_uv_target_y = 7;
         }
         part = &actor->parts[4];
         if (actor->timer > 0 && !(actor->phase_flags.u & 1)) {
-            part->morph_weights->weight_a.u -= actor->timer * 0x10;
+            part->morph_weights->weight_a.u -= actor->timer * 16;
             if (part->morph_weights->weight_a.s < 0) {
                 part->morph_weights->weight_a.u = 0;
                 actor->phase_flags.u |= 1;
@@ -2677,133 +2930,133 @@ void birkin_g2_mutate_drop_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_da
         morph_anim_eval_part_and_bones(actor, part);
         break;
     case G2_MUTATE_GROW_CLAWS:
-        sv.vx = -0x64;
-        sv.vy = 0x64;
+        sv.vx = -G2_MUTATE_CLAW_OFS;
+        sv.vy = G2_MUTATE_CLAW_OFS;
         sv.vz = 0;
         p = actor->parts;
         part = &p[8];
-        if (actor->anim.b.frame >= 0x10 && (p[8].flags & 0x400)) {
-            part->scale_y += (actor->anim.b.frame - 0xF) << 5;
-            if (part->scale_y >= 0x1000) {
-                p[8].flags &= ~0x400;
+        if (actor->anim.b.frame >= 16 && (p[8].flags & G2_PART_FLAG_SCALED)) {
+            part->scale_y += (actor->anim.b.frame - 15) << 5;
+            if (part->scale_y >= FX_ONE) {
+                p[8].flags &= ~G2_PART_FLAG_SCALED;
             }
-            part->scale_x += (actor->anim.b.frame - 0xF) << 5;
-            part->scale_z += (actor->anim.b.frame - 0xF) << 5;
-            if (part->scale_y >= 0x1000) {
-                part->scale_x = 0x1000;
-                part->scale_z = 0x1000;
+            part->scale_x += (actor->anim.b.frame - 15) << 5;
+            part->scale_z += (actor->anim.b.frame - 15) << 5;
+            if (part->scale_y >= FX_ONE) {
+                part->scale_x = FX_ONE;
+                part->scale_z = FX_ONE;
             }
             if (actor->anim.b.frame & 1) {
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x140800, 0, &p[8].world.mtx, &sv);
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) | G2_ESP_MUTATE_CLAW_GROW, 0, &p[8].world.mtx, &sv);
             }
         }
         p = actor->parts;
         part = &p[6];
-        if (actor->anim.b.frame >= 0x15 && (p[6].flags & 0x400)) {
-            part->scale_y += (actor->anim.b.frame - 0x14) << 5;
-            if (part->scale_y >= 0x1000) {
-                p[6].flags &= ~0x400;
+        if (actor->anim.b.frame >= 21 && (p[6].flags & G2_PART_FLAG_SCALED)) {
+            part->scale_y += (actor->anim.b.frame - 20) << 5;
+            if (part->scale_y >= FX_ONE) {
+                p[6].flags &= ~G2_PART_FLAG_SCALED;
             }
-            part->scale_x += (actor->anim.b.frame - 0x14) << 5;
-            part->scale_z += (actor->anim.b.frame - 0x14) << 5;
-            if (part->scale_y >= 0x1000) {
-                part->scale_x = 0x1000;
-                part->scale_z = 0x1000;
+            part->scale_x += (actor->anim.b.frame - 20) << 5;
+            part->scale_z += (actor->anim.b.frame - 20) << 5;
+            if (part->scale_y >= FX_ONE) {
+                part->scale_x = FX_ONE;
+                part->scale_z = FX_ONE;
             }
             if (actor->anim.b.frame & 1) {
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x140800, 0, &p[6].world.mtx, &sv);
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) | G2_ESP_MUTATE_CLAW_GROW, 0, &p[6].world.mtx, &sv);
             }
         }
         p = actor->parts;
         part = &p[7];
-        if (actor->anim.b.frame >= 0x29 && (p[7].flags & 0x400)) {
-            part->scale_y += (actor->anim.b.frame - 0x28) << 5;
-            if (part->scale_y >= 0x1000) {
-                p[7].flags &= ~0x400;
+        if (actor->anim.b.frame >= 41 && (p[7].flags & G2_PART_FLAG_SCALED)) {
+            part->scale_y += (actor->anim.b.frame - 40) << 5;
+            if (part->scale_y >= FX_ONE) {
+                p[7].flags &= ~G2_PART_FLAG_SCALED;
             }
-            part->scale_x += (actor->anim.b.frame - 0x28) << 5;
-            part->scale_z += (actor->anim.b.frame - 0x28) << 5;
-            if (part->scale_y >= 0x1000) {
-                part->scale_x = 0x1000;
-                part->scale_z = 0x1000;
+            part->scale_x += (actor->anim.b.frame - 40) << 5;
+            part->scale_z += (actor->anim.b.frame - 40) << 5;
+            if (part->scale_y >= FX_ONE) {
+                part->scale_x = FX_ONE;
+                part->scale_z = FX_ONE;
             }
             if (actor->anim.b.frame & 1) {
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) | 0x140800, 0, &p[7].world.mtx, &sv);
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) | G2_ESP_MUTATE_CLAW_GROW, 0, &p[7].world.mtx, &sv);
             }
         }
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->state.b.phase = 7;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->state.b.phase = G2_MUTATE_WAIT_JUMP;
             actor->timer = 0;
-            actor->anim.w = 0xFF00;
-            actor->event_flags |= 2;
+            actor->anim.w = G2_ANIM_BLEND_HOLD;
+            actor->event_flags |= G2_EVENT_MUTATE_READY;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G2_MUTATE_WAIT_JUMP:
-        if (actor->timer >= 0x1F) {
-            skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x10);
+        if (actor->timer >= 31) {
+            skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_TINY);
         }
         actor->timer++;
-        if (actor->event_flags & 4) {
-            actor->state.b.phase = 8;
-            actor->vel_x.s = 0xC8;
+        if (actor->event_flags & G2_EVENT_MUTATE_JUMP) {
+            actor->state.b.phase = G2_MUTATE_FALL_AIR;
+            actor->vel_x.s = G2_MUTATE_JUMP_VEL_X;
             actor->vel_y = 0;
             actor->vel_z = 0;
             actor->timer = 0;
-            actor->anim.w = 0x0F000000;
-            skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100);
-            actor->parts[2].flags &= ~0xC00;
-            actor->parts[4].flags &= ~0x800;
-            actor->parts[3].flags &= ~0x4800;
-            actor->parts[9].flags &= ~0x800;
-            actor->parts[1].flags &= ~0xC00;
-            actor->parts[0].flags &= ~0x400;
-            sndmgr_queue_actor_sfx(9, actor);
+            actor->anim.w = G2_ANIM_MUTATE_JUMP;
+            skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL);
+            actor->parts[2].flags &= ~G2_PART_FLAG_SCALED_MORPH;
+            actor->parts[4].flags &= ~G2_PART_FLAG_MORPH_LOCK;
+            actor->parts[3].flags &= ~G2_PART_FLAG_HIDDEN_MORPH;
+            actor->parts[9].flags &= ~G2_PART_FLAG_MORPH_LOCK;
+            actor->parts[1].flags &= ~G2_PART_FLAG_SCALED_MORPH;
+            actor->parts[0].flags &= ~G2_PART_FLAG_SCALED;
+            sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
         }
         break;
     case G2_MUTATE_FALL_AIR:
-        actor->pos_y += actor->timer * 0x1E;
+        actor->pos_y += actor->timer * G2_MUTATE_FALL_ACCEL;
         actor->timer++;
-        if (actor->pos_y >= -0x7CF) {
-            actor->state.b.phase = 9;
+        if (actor->pos_y >= -G2_MUTATE_LAND_START_Y) {
+            actor->state.b.phase = G2_MUTATE_LAND_ANIM;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G2_MUTATE_LAND_ANIM:
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x100) != 0) {
-            actor->state.b.phase = 10;
-            actor->grapple_flags.u &= ~2;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_NORMAL) != 0) {
+            actor->state.b.phase = G2_MUTATE_DONE;
+            actor->grapple_flags.u &= ~G2_GRAPPLE_FLAG_LOCK;
         }
-        actor->pos_y += actor->timer * 0x1E;
+        actor->pos_y += actor->timer * G2_MUTATE_FALL_ACCEL;
         actor->timer++;
-        if (actor->pos_y >= -0x18F) {
+        if (actor->pos_y >= -G2_MUTATE_LAND_SNAP_Y) {
             actor->pos_y = 0;
         }
-        if (actor->anim.b.frame < 0xC) {
+        if (actor->anim.b.frame < 12) {
             actor_apply_local_vel_xz(actor, 0);
         }
         break;
     case G2_MUTATE_DONE:
-        actor->state.u = 0x01010000;
-        actor->attack_cooldown = 0xA;
-        actor->grapple_flags.u &= ~2;
+        actor->state.u = RE2_RTN_MOVE_1;
+        actor->attack_cooldown = G2_COMBO_ABORT_COOLDOWN;
+        actor->grapple_flags.u &= ~G2_GRAPPLE_FLAG_LOCK;
         break;
     }
 
     part = &actor->parts[2];
-    part->scale_x = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_y = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_z = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_x = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_y = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_z = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
     part = &actor->parts[1];
-    part->scale_x = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_y = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_z = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_x = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_y = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_z = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
     part = &actor->parts[0];
-    part->scale_x = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_y = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    part->scale_z = 0x1000 - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
-    actor->blood_timer.u = (actor->blood_timer.u + 1) & 0x3F;
+    part->scale_x = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_y = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    part->scale_z = FX_ONE - (s8)k_birkin_g2_body_pulse_curve[actor->blood_timer.s];
+    actor->blood_timer.u = (actor->blood_timer.u + 1) & BIT_MASK_6;
 }
 
 void birkin_g2_claw_lunge_think(void) {
@@ -2817,104 +3070,104 @@ void birkin_g2_claw_lunge_exec(BirkinG2P2RoofActor *actor, s32 anim_bank, s32 an
 
     switch (actor->routine_state.b.b2) {
     case G2_LUNGE_INIT:
-        actor->anim_state.w = 0x09010700;
-        actor->routine_state.b.b2 = 1;
+        actor->anim_state.w = G2_ANIM_LUNGE_SLASH;
+        actor->routine_state.b.b2 = G2_LUNGE_SWING;
         actor->phase_flags = 0;
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, 0x20);
+        actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         actor->blood_timer = 0;
         actor->aux_counter = 0;
     case G2_LUNGE_SWING:
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x200) != 0) {
-            actor->routine_state.w = 0x01010000;
-            actor->attack_cooldown = 10;
-            actor->boss_flags &= ~0x80;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_DOUBLE) != 0) {
+            actor->routine_state.w = RE2_RTN_MOVE_1;
+            actor->attack_cooldown = G2_COMBO_ABORT_COOLDOWN;
+            actor->boss_flags &= ~G2_BOSS_FLAG_SUPER_ARMOR;
         }
         actor_apply_local_vel_xz(actor, 0);
         if (actor->phase_flags == 0) {
-            actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, 0x20);
+            actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
         }
         birkin_g2_get_right_claw_matrix(actor, &mtx);
-        if (*actor->anim_event_flags & 0x30000) {
+        if (*actor->anim_event_flags & G2_ANIM_EVT_ATTACK_HIT) {
             s32 hit;
-            actor->boss_flags |= 0x80;
-            actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, 0x20);
+            actor->boss_flags |= G2_BOSS_FLAG_SUPER_ARMOR;
+            actor_turn_toward_xz(actor, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_x, ((BirkinG2P2RoofGameState *)g_game_state)->pl_pos_z, G2_TURN_SPEED_WALK);
             hit = 0;
             sv1.vx = 0;
             sv1.vy = 0;
             sv1.vz = 0;
             sv2.vx = 0;
-            sv2.vy = 500;
+            sv2.vy = G2_CLAW_HIT_OFS_Y_HIGH;
             sv2.vz = 0;
-            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, 0x320, &sv1) != 0 ||
-                actor_offset_within_xz_dist(&mtx, &g_player_pos, 0x320, &sv2) != 0) {
+            if (actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv1) != 0 ||
+                actor_offset_within_xz_dist(&mtx, &g_player_pos, G2_CLAW_HIT_RADIUS_SHORT, &sv2) != 0) {
                 hit = 1;
             }
             if (hit != 0 && ((BirkinG2P2RoofGameState *)g_game_state)->pl_invuln_timer == 0) {
                 pl_apply_damage(30, 1);
                 ((BirkinG2P2RoofGameState *)g_game_state)->pl_target = actor;
-                ((BirkinG2P2RoofGameState *)g_game_state)->pl_ik_flg |= 0x12;
-                ((BirkinG2P2RoofGameState *)g_game_state)->pl_invuln_timer |= 0x80;
+                ((BirkinG2P2RoofGameState *)g_game_state)->pl_ik_flg |= G2_PL_IK_FLAG_HIT;
+                ((BirkinG2P2RoofGameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
                 ((BirkinG2P2RoofGameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
-                g_player_state_word = 0x02020000;
+                g_player_state_word = G2_PL_RTN_SLASH_KNOCKBACK;
                 ((BirkinG2P2RoofGameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
                 actor->blood_timer = 5;
-                actor->boss_flags &= ~1;
+                actor->boss_flags &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                 sndmgr_queue_actor_sfx(4, actor);
                 pad_rumble_add_small(8, 0);
-                pad_rumble_add_large(8, 250, 4);
+                pad_rumble_add_large(8, G2_RUMBLE_POWER_HIGH, 4);
             }
             sv1.vx = 0;
-            sv1.vy = 1000;
+            sv1.vy = G2_CLAW_WALL_CHECK_Y;
             sv1.vz = 0;
             gte_apply_matrix_sv_asm(&mtx, &sv1, &sv1);
             mtx.t[0] += sv1.vx;
             mtx.t[1] += sv1.vy;
             mtx.t[2] += sv1.vz;
-            sca_query_floor_ceil_y(mtx.t, 600, 0x8000, 1);
+            sca_query_floor_ceil_y(mtx.t, G2_CLAW_WALL_CHECK_RAD, G2_CLAW_WALL_CHECK_H, 1);
             if (g_sca_query_hit_flags != 0) {
                 BirkinG2P2RoofPart *p = &actor->parts[6];
                 sv1.vx = 0;
-                sv1.vy = 1000;
+                sv1.vy = G2_CLAW_WALL_CHECK_Y;
                 sv1.vz = 0;
                 p->mtx = mtx;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vx -= (actor_rand_u8() & 0x7F) - 0x40;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vy -= (actor_rand_u8() & 0xFF) - 0x80;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
-                sv1.vz -= (actor_rand_u8() & 0x7F) - 0x40;
-                esp_spawn_basic(0x01061FA0, actor->cdir_y, &p->mtx, &sv1);
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vx -= (actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vy -= (actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
+                sv1.vz -= (actor_rand_u8() & BIT_MASK_7) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(G2_ESP_WALL_SPARK, actor->cdir_y, &p->mtx, &sv1);
                 if (actor->aux_counter == 0) {
                     sndmgr_queue_actor_sfx(7, actor);
                     actor->aux_counter = 7;
                 }
             }
         }
-        ((BirkinG2P2RoofGameState *)g_game_state)->status_flg &= ~8;
+        ((BirkinG2P2RoofGameState *)g_game_state)->status_flg &= ~G2_STATUS_FLAG_SPARK_HIT;
         if (actor->aux_counter != 0) {
             actor->aux_counter--;
-            ((BirkinG2P2RoofGameState *)g_game_state)->status_flg |= 8;
+            ((BirkinG2P2RoofGameState *)g_game_state)->status_flg |= G2_STATUS_FLAG_SPARK_HIT;
         }
         if (actor->blood_timer != 0) {
             BirkinG2P2RoofPart *p;
             actor->blood_timer--;
             birkin_g2_get_right_claw_matrix(actor, &mtx);
-            sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            sv1.vy = 0x4E8 - (actor_rand_u8() & 0xFF) * 2;
-            sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv1.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv1.vy = G2_CLAW_BLOOD_OFS_Y_LONG - (actor_rand_u8() & BYTE_MASK) * 2;
+            sv1.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             p = &actor->parts[6];
             p->mtx = mtx;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, actor->cdir_y, &p->mtx, &sv1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, actor->cdir_y, &p->mtx, &sv1);
             p = ((BirkinG2P2RoofGameState *)g_game_state)->pl_parts;
-            sv1.vx = 0x100 - (actor_rand_u8() & 0xFF) * 2;
+            sv1.vx = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
             sv1.vy = 0;
-            sv1.vz = 0x100 - (actor_rand_u8() & 0xFF) * 2;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 4) | 0x1000, 0, &p->mtx, &sv1);
+            sv1.vz = G2_CLAW_BLOOD_OFS_XZ - (actor_rand_u8() & BYTE_MASK) * 2;
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 4) | G2_ESP_SCALE_1000, 0, &p->mtx, &sv1);
         }
         if (actor->anim_state.b.b1 == 10 && actor->phase_flags == 0) {
-            actor->anim_state.w = 0x0B000700;
+            actor->anim_state.w = G2_ANIM_SLASH_RECOVER;
             actor->phase_flags = 1;
         }
         break;
@@ -2934,38 +3187,38 @@ void birkin_g2_ceiling_scene_exec(BirkinG2AiWork *actor) {
     step = actor->state.b.step;
     switch (step) {
     case G2_CEIL_WAIT_TRIGGER:
-        actor->anim.w = 0x700;
-        actor->parts[4].color = 0x404040;
-        actor->parts[5].color = 0x606060;
+        actor->anim.w = G2_ANIM_CEIL_INIT;
+        actor->parts[4].color = G2_PART_TINT_ROOF_ARM;
+        actor->parts[5].color = G2_PART_TINT_ROOF_HAND;
         actor->vel_x = 0U;
         actor->vel_z = 0;
         actor->aux_counter = 5;
-        if (actor->event_flags & 1) {
+        if (actor->event_flags & G2_EVENT_MUTATE_START) {
             actor->state.b.step = 1U;
             return;
         }
         return;
     case G2_CEIL_THRUST_IN:
-        if (actor->anim.b.frame == 0x11) {
-            actor->parts[4].flags &= ~0x4000;
+        if (actor->anim.b.frame == 17) {
+            actor->parts[4].flags &= ~G2_PART_FLAG_HIDDEN;
         }
-        if (actor->anim.b.frame == 0xE) {
-            actor->parts[5].flags &= ~0x4000;
+        if (actor->anim.b.frame == 14) {
+            actor->parts[5].flags &= ~G2_PART_FLAG_HIDDEN;
         }
-        if (actor->anim.b.frame == 0xB) {
-            actor->parts[6].flags &= ~0x4000;
-            actor->parts[7].flags &= ~0x4000;
-            actor->parts[8].flags &= ~0x4000;
+        if (actor->anim.b.frame == 11) {
+            actor->parts[6].flags &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[7].flags &= ~G2_PART_FLAG_HIDDEN;
+            actor->parts[8].flags &= ~G2_PART_FLAG_HIDDEN;
         }
-        if (skelanim_step_euler_keyframe(actor, actor->ceil_anim_a, actor->ceil_anim_b, 0x200) != 0) {
+        if (skelanim_step_euler_keyframe(actor, actor->ceil_anim_a, actor->ceil_anim_b, G2_ANIM_STEP_DOUBLE) != 0) {
             actor->state.b.step = 2U;
-            actor->timer.u = 0xAU;
-            actor->anim.w = 0x01000700;
+            actor->timer.u = G2_CEIL_HOLD_FRAMES_U;
+            actor->anim.w = G2_ANIM_CEIL_HOLD;
             actor->aux_counter = 5;
         }
         actor_apply_local_vel_xz(actor, 0);
-        if (actor->anim.b.frame >= 0xBU) {
-            actor->vel_x = (u16) (actor->vel_x + 0x46);
+        if (actor->anim.b.frame >= 11U) {
+            actor->vel_x = (u16) (actor->vel_x + G2_CEIL_THRUST_VEL_ACCEL);
             return;
         }
         break;
@@ -2976,33 +3229,33 @@ void birkin_g2_ceiling_scene_exec(BirkinG2AiWork *actor) {
             actor->state.b.step = 3U;
             actor->vel_x = 0U;
         }
-        r = actor_rand_u8() & 0x1F;
-        actor->pos_x = actor->pos_x + 0x10;
+        r = actor_rand_u8() & BIT_MASK_5;
+        actor->pos_x = actor->pos_x + G2_CEIL_SHAKE_HALF;
         actor->pos_x -= r;
-        r = actor_rand_u8() & 0x1F;
-        actor->pos_z = actor->pos_z + 0x10;
+        r = actor_rand_u8() & BIT_MASK_5;
+        actor->pos_z = actor->pos_z + G2_CEIL_SHAKE_HALF;
         actor->pos_z -= r;
         return;
     case G2_CEIL_PULL_OUT:
-        if (skelanim_step_euler_keyframe(actor, actor->ceil_anim_a, actor->ceil_anim_b, 0x200) != 0) {
+        if (skelanim_step_euler_keyframe(actor, actor->ceil_anim_a, actor->ceil_anim_b, G2_ANIM_STEP_DOUBLE) != 0) {
             actor->state.b.step = 4U;
-            actor->anim.w = 0x01000700;
+            actor->anim.w = G2_ANIM_CEIL_HOLD;
         }
         actor_apply_local_vel_xz(actor, 0);
         actor->vel_x = (u16) (actor->vel_x - 4);
-        if (actor->anim.b.frame == 0x19) {
-            actor->parts[4].flags |= 0x4000;
+        if (actor->anim.b.frame == 25) {
+            actor->parts[4].flags |= G2_PART_FLAG_HIDDEN;
         }
-        if (actor->anim.b.frame == 0x1E) {
-            actor->parts[5].flags |= 0x4000;
+        if (actor->anim.b.frame == 30) {
+            actor->parts[5].flags |= G2_PART_FLAG_HIDDEN;
             return;
         }
         break;
     case G2_CEIL_HIDE_RESET:
         actor->state.b.step = 0U;
-        actor->parts[6].flags |= 0x4000;
-        actor->parts[7].flags |= 0x4000;
-        actor->parts[8].flags |= 0x4000;
+        actor->parts[6].flags |= G2_PART_FLAG_HIDDEN;
+        actor->parts[7].flags |= G2_PART_FLAG_HIDDEN;
+        actor->parts[8].flags |= G2_PART_FLAG_HIDDEN;
         break;
     default:
         return;
@@ -3013,21 +3266,21 @@ s32 birkin_g2_stain_claws_blood(void *actor_ptr) {
     BirkinG2ModelPart *parts;
     BirkinG2ModelPart *p;
 
-    if (!(((BirkinG2Actor *)actor_ptr)->boss_flags.u & 0x40)) {
+    if (!(((BirkinG2Actor *)actor_ptr)->boss_flags.u & G2_BOSS_FLAG_CLAW_STAINED)) {
         parts = ((BirkinG2Actor *)actor_ptr)->parts;
         p = &parts[6];
-        p->flags |= 0x80;
-        p->stain.w.rate = 0x40;
-        p->stain.w.color = 0x30;
+        p->flags |= G2_PART_FLAG_STAINED;
+        p->stain.w.rate = G2_STAIN_CLAW_RATE;
+        p->stain.w.color = G2_STAIN_CLAW_COLOR;
         p = &parts[7];
-        p->flags |= 0x80;
-        p->stain.w.rate = 0x40;
-        p->stain.w.color = 0x30;
+        p->flags |= G2_PART_FLAG_STAINED;
+        p->stain.w.rate = G2_STAIN_CLAW_RATE;
+        p->stain.w.color = G2_STAIN_CLAW_COLOR;
         p = &parts[8];
-        p->flags |= 0x80;
-        p->stain.w.rate = 0x40;
-        p->stain.w.color = 0x30;
-        return ((BirkinG2Actor *)actor_ptr)->boss_flags.u |= 0x40;
+        p->flags |= G2_PART_FLAG_STAINED;
+        p->stain.w.rate = G2_STAIN_CLAW_RATE;
+        p->stain.w.color = G2_STAIN_CLAW_COLOR;
+        return ((BirkinG2Actor *)actor_ptr)->boss_flags.u |= G2_BOSS_FLAG_CLAW_STAINED;
     } else {
         return 0;
     }
@@ -3044,22 +3297,22 @@ void birkin_g2_damage(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
     if (actor->state.b.phase == 0) {
         p = &actor->parts[1];
         ang = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG2DmgGameState *)g_game_state)->s18000.pl_pos_x_lo, ((BirkinG2DmgGameState *)g_game_state)->s18000.pl_pos_z_lo);
-        if (actor->mode_flags != 2) {
+        if (actor->mode_flags != G2_MODE_ROOF_AMBUSH) {
             sv1.vx = 0;
             sv1.vy = ang;
             sv1.vz = 0;
             gte_rot_matrix_yxz(&sv1, &mat);
 
-            sv1.vx = 0xC8;
-            sv1.vy = -0xC8;
-            sv2.vx = (actor->vel_x.u * 4) + 0x12C;
+            sv1.vx = G2_DMG_BLOOD_OFS_X_HIGH;
+            sv1.vy = -G2_DMG_BLOOD_OFS_X_HIGH;
+            sv2.vx = (actor->vel_x.u * 4) + G2_DMG_BLOOD_OFS_X2_HIGH;
             sv2.vy = 0;
             sv2.vz = 0;
             if ((actor->hit_part_idx % 3) == 0) {
-                sv1.vx = 0x96;
-                sv1.vy = 0x2BC;
-                sv2.vx = (actor->vel_x.u * 2) + 0x96;
-                sv2.vy = 0x2BC;
+                sv1.vx = G2_DMG_BLOOD_OFS_X_LOW;
+                sv1.vy = G2_DMG_BLOOD_OFS_Y_LOW;
+                sv2.vx = (actor->vel_x.u * 2) + G2_DMG_BLOOD_OFS_X_LOW;
+                sv2.vy = G2_DMG_BLOOD_OFS_Y_LOW;
             }
             gte_apply_matrix_sv_asm(&mat, &sv1, &sv1);
             sv1.vx += p->world.tr.tx.h.lo;
@@ -3071,81 +3324,81 @@ void birkin_g2_damage(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
             sv2.vy += p->world.tr.ty.h.lo;
             sv2.vz += p->world.tr.tz.h.lo;
 
-            if (actor->state.b.sub != 0x10 && actor->state.b.sub != 0xC) {
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
-                sv1.vy -= (u8)(actor_rand_u8() & 0x3F) - 0x40;
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv1);
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
-                sv1.vy -= (u8)(actor_rand_u8() & 0x3F) - 0x40;
-                esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
-                if (actor->state.b.sub != 1) {
+            if (actor->state.b.sub != WPN_FLAMETHROWER && actor->state.b.sub != WPN_BOWGUN) {
+                esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, &k_gte_identity_mtx, &sv1);
+                sv1.vy -= (u8)(actor_rand_u8() & BIT_MASK_6) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, (s16)ang, &k_gte_identity_mtx, &sv1);
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
+                sv1.vy -= (u8)(actor_rand_u8() & BIT_MASK_6) - G2_SPARK_JITTER_QUARTER;
+                esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, (s16)ang, &k_gte_identity_mtx, &sv2);
+                if (actor->state.b.sub != WPN_KNIFE) {
                     sndmgr_queue_actor_sfx(2, actor);
                 }
             }
         } else {
             MATRIX *mtx_p;
             p = actor->parts;
-            sv1.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
+            sv1.vx = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
             sv1.vy = 0;
-            sv1.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
+            sv1.vz = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
             mtx_p = &p[5].world.mtx;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, (s16)ang, mtx_p, &sv1);
-            sv1.vy -= (u8)(actor_rand_u8() & 0x3F) - 0x40;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, mtx_p, &sv1);
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, mtx_p, &sv1);
+            sv1.vy -= (u8)(actor_rand_u8() & BIT_MASK_6) - G2_SPARK_JITTER_QUARTER;
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, (s16)ang, mtx_p, &sv1);
             p = actor->parts;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, (s16)ang, &p[6].world.mtx, &sv1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, (s16)ang, &p[6].world.mtx, &sv1);
             sndmgr_queue_actor_sfx(4, actor);
         }
         actor->eyelid_mode = 1;
         actor->eyelid_step = 0;
-        if (actor->state.b.sub == 5 || actor->state.b.sub == 6) {
+        if (actor->state.b.sub == WPN_MAGNUM || actor->state.b.sub == WPN_MAGNUM_CUSTOM) {
             actor->blood_spray_state = 1;
         }
         if (actor->hit_part_idx < 3) {
-            if (actor->state.b.sub == 9) {
+            if (actor->state.b.sub == WPN_GRENADE_EXPL) {
                 birkin_g2_spawn_grenade_fx(actor);
             }
-            if (actor->state.b.sub == 0x11) {
+            if (actor->state.b.sub == WPN_ROCKET_LAUNCHER) {
                 birkin_g2_spawn_rocket_fx(actor);
             }
-            if (actor->state.b.sub == 0xA) {
+            if (actor->state.b.sub == WPN_GRENADE_FLAME) {
                 birkin_g2_spawn_fire_fx(actor);
             }
-            if (actor->state.b.sub == 0xB) {
+            if (actor->state.b.sub == WPN_GRENADE_ACID) {
                 birkin_g2_spawn_acid_fx(actor);
             }
         }
-        if (actor->state.b.sub == 0xE) {
+        if (actor->state.b.sub == WPN_SPARK_SHOT) {
             birkin_g2_spawn_spark_fx((BirkinG2DmgActor *)actor);
         }
-        if (actor->state.b.sub == 0x10 && actor->fire_fx_cooldown == 0) {
+        if (actor->state.b.sub == WPN_FLAMETHROWER && actor->fire_fx_cooldown == 0) {
             birkin_g2_spawn_fire_fx(actor);
-            actor->fire_fx_cooldown = 0x2D;
+            actor->fire_fx_cooldown = G2_FIRE_FX_COOLDOWN;
         }
-        if (!(actor->boss_flags.u & 4) && actor->hp.s < 200) {
+        if (!(actor->boss_flags.u & G2_BOSS_FLAG_LOW_HP_STUN) && actor->hp.s < G2_HP_LOW_STUN_THRESH) {
             actor->flinch_accum.u = 50;
-            actor->boss_flags.u |= 4;
+            actor->boss_flags.u |= G2_BOSS_FLAG_LOW_HP_STUN;
         }
-        if (actor->boss_flags.u & 0x200) {
+        if (actor->boss_flags.u & G2_BOSS_FLAG_IN_FLINCH) {
             actor->state.s = actor->saved_state;
             birkin_g2_damage_flinch((BirkinG2AiWork *)actor, anim_bank, anim_data);
             return;
         }
-        if (!(actor->boss_flags.u & 1)) {
+        if (!(actor->boss_flags.u & G2_BOSS_FLAG_NO_FLINCH_ACCUM)) {
             actor->flinch_accum.u += k_birkin_g2_flinch_weight_tbl[actor->state.b.sub - 1];
-            if (!(actor->boss_flags.u & 2)) {
-                actor->boss_flags.u |= 2;
-                actor->flinch_decay_timer = 0xF;
+            if (!(actor->boss_flags.u & G2_BOSS_FLAG_FLINCH_DECAY)) {
+                actor->boss_flags.u |= G2_BOSS_FLAG_FLINCH_DECAY;
+                actor->flinch_decay_timer = 15;
             }
         }
-        if ((actor->boss_flags.u & 0x80) || actor->flinch_accum.u < 12) {
+        if ((actor->boss_flags.u & G2_BOSS_FLAG_SUPER_ARMOR) || actor->flinch_accum.u < 12) {
             actor->state.s = actor->saved_state;
             birkin_g2_move(actor, anim_bank, anim_data);
             return;
         }
         actor->flinch_accum.u = 0;
         actor->flinch_decay_timer = 0;
-        actor->boss_flags.u &= 0xFFFD;
+        actor->boss_flags.u &= G2_BOSS_FLAG_CLR_FLINCH_DECAY;
     }
     birkin_g2_damage_flinch(actor, anim_bank, anim_data);
 }
@@ -3156,19 +3409,19 @@ void birkin_g2_spawn_fire_fx(void *actor_ptr) {
     BirkinG2ModelPart *parts_last;
 
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3AF8) | 0x05040000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_3AF8) | G2_ESP_FIRE_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_2770) | G2_ESP_FIRE_TYPE, work->yaw, &parts[0].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, work->yaw, &parts[5].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_FIRE_TYPE, work->yaw, &parts[5].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, work->yaw, &parts[15].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[15].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, work->yaw, &parts[13].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[13].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, work->yaw, &parts[10].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_FIRE_TYPE, work->yaw, &parts[10].world.mtx, 0);
     parts_last = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, work->yaw, &parts_last[3].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_ACID_TYPE, work->yaw, &parts_last[3].world.mtx, 0);
 }
 
 void birkin_g2_spawn_acid_fx(void *actor_ptr) {
@@ -3176,17 +3429,17 @@ void birkin_g2_spawn_acid_fx(void *actor_ptr) {
     BirkinG2ModelPart *parts;
 
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_ACID_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x040F0000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_ACID_TYPE, work->yaw, &parts[0].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, work->yaw, &parts[5].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, work->yaw, &parts[5].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, work->yaw, &parts[15].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, work->yaw, &parts[15].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, work->yaw, &parts[4].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, work->yaw, &parts[4].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, work->yaw, &parts[10].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, work->yaw, &parts[10].world.mtx, 0);
 }
 
 void birkin_g2_spawn_grenade_fx(void *actor_ptr) {
@@ -3194,21 +3447,21 @@ void birkin_g2_spawn_grenade_fx(void *actor_ptr) {
     BirkinG2ModelPart *parts;
 
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x05040000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1BB8) | 0x05040000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1BB8) | G2_ESP_FIRE_TYPE, work->yaw, &parts[0].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, work->yaw, &parts[15].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_FIRE_TYPE, work->yaw, &parts[15].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x05040000, work->yaw, &parts[4].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_FIRE_TYPE, work->yaw, &parts[4].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1000) | 0x040F0000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x830) | 0x040F0000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_830) | G2_ESP_ACID_TYPE, work->yaw, &parts[0].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x448) | 0x040F0000, work->yaw, &parts[15].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_448) | G2_ESP_ACID_TYPE, work->yaw, &parts[15].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x448) | 0x040F0000, work->yaw, &parts[4].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_448) | G2_ESP_ACID_TYPE, work->yaw, &parts[4].world.mtx, 0);
 }
 
 void birkin_g2_spawn_rocket_fx(void *actor_ptr) {
@@ -3216,21 +3469,21 @@ void birkin_g2_spawn_rocket_fx(void *actor_ptr) {
     BirkinG2ModelPart *parts;
 
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x3AF8) | 0x05040000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_3AF8) | G2_ESP_FIRE_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x2770) | 0x05040000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_2770) | G2_ESP_FIRE_TYPE, work->yaw, &parts[0].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, work->yaw, &parts[1].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[1].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, work->yaw, &parts[3].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[3].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, work->yaw, &parts[5].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[5].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x1FA0) | 0x05040000, work->yaw, &parts[10].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_1FA0) | G2_ESP_FIRE_TYPE, work->yaw, &parts[10].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, work->yaw, &parts[2].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_ACID_TYPE, work->yaw, &parts[2].world.mtx, 0);
     parts = work->parts;
-    esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x17D0) | 0x040F0000, work->yaw, &parts[0].world.mtx, 0);
+    esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + G2_ESP_SCALE_17D0) | G2_ESP_ACID_TYPE, work->yaw, &parts[0].world.mtx, 0);
 }
 
 void birkin_g2_spawn_spark_fx(BirkinG2DmgActor *actor) {
@@ -3238,78 +3491,78 @@ void birkin_g2_spawn_spark_fx(BirkinG2DmgActor *actor) {
 
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0xFE28 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, actor->cdir_y, &p[2].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_TORSO_Y_BASE - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_17D0) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[2].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x17D0) | 0x06000000, actor->cdir_y, &p[2].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_17D0) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[2].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, actor->cdir_y, &p[0].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_1BB8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[0].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x1BB8) | 0x06000000, actor->cdir_y, &p[1].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_1BB8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[1].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, actor->cdir_y, &p[12].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_13E8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[12].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, actor->cdir_y, &p[13].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_13E8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[13].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, actor->cdir_y, &p[10].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_13E8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[10].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, actor->cdir_y, &p[4].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_13E8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[4].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vy = 0x80 - (actor_rand_u8() & 0xFF);
-        vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 3) + 0x13E8) | 0x06000000, actor->cdir_y, &p[16].world_mat, &vec);
+        vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vy = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 3) + G2_ESP_SCALE_13E8) | G2_ESP_SPARK_TYPE, actor->cdir_y, &p[16].world_mat, &vec);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x1000) | 0x040F0000, actor->cdir_y, &p[1].world_mat, NULL);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 2) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, actor->cdir_y, &p[1].world_mat, NULL);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x1000) | 0x040F0000, actor->cdir_y, &p[12].world_mat, NULL);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 2) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, actor->cdir_y, &p[12].world_mat, NULL);
     }
     {
         BirkinG2DmgPart *p = actor->parts;
-        esp_spawn_basic((((actor_rand_u8() & 0xFF) << 2) + 0x1000) | 0x040F0000, actor->cdir_y, &p[4].world_mat, NULL);
+        esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 2) + G2_ESP_SCALE_1000) | G2_ESP_ACID_TYPE, actor->cdir_y, &p[4].world_mat, NULL);
     }
 }
 
@@ -3325,7 +3578,7 @@ void birkin_g2_update_blood_spray(BirkinG2HitActor *actor) {
     case G2_SPRAY_IDLE:
         break;
     case G2_SPRAY_START:
-        actor->roof_pattern_flags = 2;
+        actor->roof_pattern_flags = G2_SPRAY_EMIT;
         actor->guard_count = 0;
         actor->blood_spray_state = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((BirkinG2DmgGameState *)g_game_state)->s18000.pl_pos_x_lo, ((BirkinG2DmgGameState *)g_game_state)->s18000.pl_pos_z_lo);
         /* fallthrough */
@@ -3354,47 +3607,47 @@ void birkin_g2_update_blood_spray(BirkinG2HitActor *actor) {
             sv1.vy = p[2].world.tr.ty.h.lo + sv2.vy;
             sv1.vz = actor->pos_z_lo + sv2.vz;
         }
-        esp_spawn_basic(((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
+        esp_spawn_basic(((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
-        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx) - ((actor_rand_u8() & 0xFF) - 0x80);
-        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
+        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         if (actor->guard_count == 1) {
-            esp_spawn_basic(0x217D0, (s16)(ang + 0x800), &k_gte_identity_mtx, &sv1);
-            esp_spawn_basic(0x20C18, (s16)(ang + 0x800), &k_gte_identity_mtx, &sv1);
+            esp_spawn_basic(G2_ESP_BLOOD_SPRAY_A, (s16)(ang + ANGLE_180), &k_gte_identity_mtx, &sv1);
+            esp_spawn_basic(G2_ESP_BLOOD_SPRAY_B, (s16)(ang + ANGLE_180), &k_gte_identity_mtx, &sv1);
         }
 
         actor->guard_count++;
         sv1.vx = actor->pos_x_lo + sv2.vx + ((u16)sv3.vx << 1);
         sv1.vz = actor->pos_z_lo + sv2.vz + ((u16)sv3.vz << 1);
-        esp_spawn_basic(((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
+        esp_spawn_basic(((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
-        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 3) - ((actor_rand_u8() & 0xFF) - 0x80);
-        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 3) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
+        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 3) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 3) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
         sv1.vx = actor->pos_x_lo + sv2.vx + ((u16)sv3.vx << 2);
         sv1.vz = actor->pos_z_lo + sv2.vz + ((u16)sv3.vz << 2);
-        esp_spawn_basic(((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
+        esp_spawn_basic(((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
-        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 5) - ((actor_rand_u8() & 0xFF) - 0x80);
-        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 5) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
+        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 5) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 5) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
         sv1.vx = actor->pos_x_lo + sv2.vx + sv3.vx * 6;
         sv1.vz = actor->pos_z_lo + sv2.vz + sv3.vz * 6;
-        esp_spawn_basic(((0x65C - (actor->guard_count * 0x24)) - (actor_rand_u8() & 0xFF)) | 0x10000, (s16)ang, &k_gte_identity_mtx, &sv1);
+        esp_spawn_basic(((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_A)) - (actor_rand_u8() & BYTE_MASK)) | G2_ESP_BLOOD_ALT_BIT, (s16)ang, &k_gte_identity_mtx, &sv1);
 
         actor->guard_count++;
-        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 7) - ((actor_rand_u8() & 0xFF) - 0x80);
-        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 7) - ((actor_rand_u8() & 0xFF) - 0x80);
-        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((0x65C - (actor->guard_count * 0x1E)) - (actor_rand_u8() & 0xFF)), (s16)ang, &k_gte_identity_mtx, &sv1);
+        sv1.vx = (actor->pos_x_lo + sv2.vx + sv3.vx * 7) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        sv1.vz = (actor->pos_z_lo + sv2.vz + sv3.vz * 7) - ((actor_rand_u8() & BYTE_MASK) - G2_SPARK_JITTER_HALF);
+        esp_spawn_basic(((1 - (actor_rand_u8() & 1)) << 16) | ((G2_ESP_SPRAY_BASE - (actor->guard_count * G2_ESP_SPRAY_STEP_B)) - (actor_rand_u8() & BYTE_MASK)), (s16)ang, &k_gte_identity_mtx, &sv1);
 
         if (actor->guard_count++ >= 17) {
             actor->roof_pattern_flags = 0;
@@ -3409,26 +3662,26 @@ void birkin_g2_damage_flinch(BirkinG2AiWork *actor, s32 anim_bank, s32 anim_data
     step = actor->state.b.step;
     switch (step) {                              
     case G2_FLINCH_INIT:
-        actor->anim.w = (s32) (((4 - (actor_same_facing_hemi(actor, &g_player_actor) & 0xFF)) << 0x18) + 0x300);
+        actor->anim.w = (s32) (((4 - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << 24) + G2_ANIM_BLEND_SHORT);
         actor->state.b.step = 1U;
-        sndmgr_queue_actor_sfx(9, actor);
+        sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
         actor->guard_count += 1;
-        actor->boss_flags |= 0x200;
+        actor->boss_flags |= G2_BOSS_FLAG_IN_FLINCH;
         
     case G2_FLINCH_ANIM:
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x400) != 0) {
-            actor->state.s = 0x01010000;
-            actor->invuln_flags &= 0x7F;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_FAST) != 0) {
+            actor->state.s = RE2_RTN_MOVE_1;
+            actor->invuln_flags &= BIT_MASK_7;
         }
         actor_apply_local_vel_xz(actor, 0);
-        if (actor->anim.b.frame == 0xF) {
-            if (actor->state.b.sub == 0xE) {
+        if (actor->anim.b.frame == 15) {
+            if (actor->state.b.sub == WPN_SPARK_SHOT) {
                 birkin_g2_spawn_spark_fx((BirkinG2DmgActor *)actor);
             }
-            actor->state.s = 0x01010000;
-            actor->invuln_flags &= 0x7F;
-            actor->boss_flags &= 0xFDFF;
+            actor->state.s = RE2_RTN_MOVE_1;
+            actor->invuln_flags &= BIT_MASK_7;
+            actor->boss_flags &= G2_BOSS_FLAG_CLR_IN_FLINCH;
         }
         return;
     }
@@ -3454,17 +3707,17 @@ void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) 
     switch (actor->state.b.phase) {
     case G2_DIE_INIT: {
         BirkinG2ModelPart *p = &actor->parts[1];
-        s16 ang = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG2FlinchGameState *)g_game_state)->s18000.pl_pos_x_lo, ((BirkinG2FlinchGameState *)g_game_state)->s18000.pl_pos_z_lo) & 0xFF;
+        s16 ang = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG2FlinchGameState *)g_game_state)->s18000.pl_pos_x_lo, ((BirkinG2FlinchGameState *)g_game_state)->s18000.pl_pos_z_lo) & BYTE_MASK;
         fx_pos.vx = 0;
         fx_pos.vy = ang;
         fx_pos.vz = 0;
         gte_rot_matrix_yxz(&fx_pos, &hit_mtx);
         {
-            s16 vx = 0x64;
+            s16 vx = G2_DIE_BLOOD_OFS_X;
             fx_pos.vx = vx;
             fx_pos.vy = 0;
             if ((u8)(actor->hit_part_idx % 3U) == 0) {
-                fx_pos.vy = 0x2BC;
+                fx_pos.vy = G2_DMG_BLOOD_OFS_Y_LOW;
             }
             if (((u32)actor << 1) & 1U) {
                 actor->pos_x.h.lo = vx;
@@ -3474,96 +3727,96 @@ void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) 
         fx_pos.vx += p->world.tr.tx.uh.ulo;
         fx_pos.vy += p->world.tr.ty.uh.ulo;
         fx_pos.vz += p->world.tr.tz.uh.ulo;
-        if (actor->state.b.sub != 0x10) {
+        if (actor->state.b.sub != WPN_FLAMETHROWER) {
             u8 r;
-            esp_spawn_basic((((actor_rand_u8() & 0xFF) * 8) + 0x17D0) | 0x10000, ang, &k_gte_identity_mtx, &fx_pos);
-            r = actor_rand_u8() & 0x3F;
-            fx_pos.vy -= (s32)r - 0x40;
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) * 8) + 0x17D0, ang, &k_gte_identity_mtx, &fx_pos);
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0) | G2_ESP_BLOOD_ALT_BIT, ang, &k_gte_identity_mtx, &fx_pos);
+            r = actor_rand_u8() & BIT_MASK_6;
+            fx_pos.vy -= (s32)r - G2_SPARK_JITTER_QUARTER;
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + G2_ESP_SCALE_17D0, ang, &k_gte_identity_mtx, &fx_pos);
         }
-        if ((u32)(actor->state.b.sub - 5) < 2U) {
+        if ((u32)(actor->state.b.sub - WPN_MAGNUM) < 2U) {
             actor->blood_spray_state = 1;
         }
         if (actor->hit_part_idx < 3U) {
-            if (actor->state.b.sub == 9) {
+            if (actor->state.b.sub == WPN_GRENADE_EXPL) {
                 birkin_g2_spawn_grenade_fx(actor);
             }
-            if (actor->state.b.sub == 0x11) {
+            if (actor->state.b.sub == WPN_ROCKET_LAUNCHER) {
                 birkin_g2_spawn_rocket_fx(actor);
             }
-            if (actor->state.b.sub == 0xA) {
+            if (actor->state.b.sub == WPN_GRENADE_FLAME) {
                 birkin_g2_spawn_fire_fx(actor);
             }
-            if (actor->state.b.sub == 0xB) {
+            if (actor->state.b.sub == WPN_GRENADE_ACID) {
                 birkin_g2_spawn_acid_fx(actor);
             }
         }
-        if (actor->state.b.sub == 0xE) {
+        if (actor->state.b.sub == WPN_SPARK_SHOT) {
             birkin_g2_spawn_spark_fx((BirkinG2DmgActor *)actor);
         }
-        if (actor->state.b.sub == 0x10) {
+        if (actor->state.b.sub == WPN_FLAMETHROWER) {
             birkin_g2_spawn_fire_fx(actor);
         }
-        if (!(actor->boss_flags.u & 0x100)) {
-            actor->hp.s = 0xA;
+        if (!(actor->boss_flags.u & G2_BOSS_FLAG_EVOLVED)) {
+            actor->hp.s = G2_HP_SURVIVE_FLOOR;
             actor->state.s = actor->saved_state;
             break;
         }
-        actor->anim.w = 0x0A000300;
-        actor->state.b.phase = 1;
+        actor->anim.w = G2_ANIM_DIE_COLLAPSE;
+        actor->state.b.phase = G2_DIE_COLLAPSE_ANIM;
         actor->eyelid_mode = 2;
         actor->eyelid_step = 0;
-        actor->invuln_flags.u |= 0x80;
-        actor->boss_flags.u |= 0x11;
+        actor->invuln_flags.u |= S8_SIGN_BIT;
+        actor->boss_flags.u |= G2_BOSS_FLAG_DEAD_LOCK;
         actor_set_defeated_flag(actor);
-        actor->grapple_flags.u |= 2;
+        actor->grapple_flags.u |= G2_GRAPPLE_FLAG_LOCK;
     }
     case G2_DIE_COLLAPSE_ANIM:
-        if (actor->anim.b.frame < 0xFU) {
+        if (actor->anim.b.frame < 15U) {
             BirkinG2ModelPart *p = actor->parts;
-            fx_pos.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
+            fx_pos.vx = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
             fx_pos.vy = 0;
-            fx_pos.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | 0xC00, (actor_rand_u8() & 0xFF) * 0x10, &p[3].world.mtx, &fx_pos);
+            fx_pos.vz = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | G2_ESP_SCALE_C00, (actor_rand_u8() & BYTE_MASK) * 16, &p[3].world.mtx, &fx_pos);
         }
-        if ((u32)(actor->anim.b.frame - 0x51) < 0x1CU) {
-            if (actor->anim.b.frame == 0x51) {
-                sndmgr_queue_actor_sfx(9, actor);
+        if ((u32)(actor->anim.b.frame - G2_DIE_PHASE2_START_FRAME) < G2_DIE_PHASE2_LEN_U) {
+            if (actor->anim.b.frame == G2_DIE_PHASE2_START_FRAME) {
+                sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
             }
             {
                 BirkinG2ModelPart *p1 = actor->parts;
-                fx_pos.vx = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-                fx_pos.vy = -0xC8;
-                fx_pos.vz = 0x40 - ((actor_rand_u8() & 0xFF) >> 1);
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | 0xC00, (actor_rand_u8() & 0xFF) * 0x10, &p1[3].world.mtx, &fx_pos);
+                fx_pos.vx = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+                fx_pos.vy = -G2_DMG_BLOOD_OFS_X_HIGH;
+                fx_pos.vz = G2_SPARK_JITTER_QUARTER - ((actor_rand_u8() & BYTE_MASK) >> 1);
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | G2_ESP_SCALE_C00, (actor_rand_u8() & BYTE_MASK) * 16, &p1[3].world.mtx, &fx_pos);
             }
             {
                 BirkinG2ModelPart *p2 = actor->parts;
-                fx_pos.vx = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
-                fx_pos.vy = 0xD4 - ((actor_rand_u8() & 0xFF) * 4);
-                fx_pos.vz = 0x100 - ((actor_rand_u8() & 0xFF) * 2);
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | 0x17B8, (actor_rand_u8() & 0xFF) * 0x10, &p2[2].world.mtx, &fx_pos);
+                fx_pos.vx = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
+                fx_pos.vy = G2_DIE_TORSO_BLOOD_Y - ((actor_rand_u8() & BYTE_MASK) * 4);
+                fx_pos.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | G2_ESP_EVOLVE_BLOOD_A, (actor_rand_u8() & BYTE_MASK) * 16, &p2[2].world.mtx, &fx_pos);
             }
         }
         actor_extract_anim_root_delta(actor, anim_bank, anim_data, 0);
-        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, 0x400) != 0) {
-            actor->state.b.phase = 2;
-            actor->timer = 0xD2;
+        if (skelanim_step_euler_keyframe(actor, anim_bank, anim_data, G2_ANIM_STEP_FAST) != 0) {
+            actor->state.b.phase = G2_DIE_BLOOD_POOL;
+            actor->timer = G2_BLOOD_POOL_GROW_FRAMES;
             actor->eyelid_mode = 0;
             actor->eyelid_step = 0;
-            actor->boss_flags.u &= 0xFFDF;
-            actor->flags |= 2;
+            actor->boss_flags.u &= G2_BOSS_FLAG_CLR_BODY_PULSE;
+            actor->flags |= BE_FLAG_VISIBLE;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case G2_DIE_BLOOD_POOL:
-        if (p208->color_a.bytes.r != 0x10) {
+        if (p208->color_a.bytes.r != G2_SHADOW_BLOOD_RED_MIN) {
             p208->color_a.bytes.r -= 1;
             p208->color_b.bytes.r -= 1;
         }
         if (p208->color_b.word & 1) {
-            p208->color_a.word += 0x10100;
-            p208->color_b.word += 0x10100;
+            p208->color_a.word += G2_SHADOW_BLOOD_POOL_INC;
+            p208->color_b.word += G2_SHADOW_BLOOD_POOL_INC;
             p208->color_a.bytes.mode = 1;
         }
         if (actor->timer != 0) {
@@ -3598,15 +3851,15 @@ void birkin_g2_player_held(BirkinG2AiWork *player, s32 anim_bank, s32 anim_data)
     step = player->state.b.step;
     switch (step) {
     case G2_PL_HELD_INIT:
-        player->anim.w = 0x300;
+        player->anim.w = G2_ANIM_PL_HELD;
         player->state.b.step = 1U;
-        ((BirkinG2DeathGameState *)g_game_state)->status_flg |= 0x40;
+        ((BirkinG2DeathGameState *)g_game_state)->status_flg |= G2_STATUS_FLAG_GRAPPLE;
         player->grapple_flags.s = 1;
-        sndmgr_queue_sfx_3d(0x04000001, &player->pos_x);
+        sndmgr_queue_sfx_3d(G2_SFX_PL_HELD, &player->pos_x);
     case G2_PL_HELD_LOOP:
         player->anim.sb.sframe = 0;
-        skelanim_step_euler_keyframe(player, anim_bank, anim_data, 0x400);
-        actor_turn_toward_xz(player, ((BirkinG2DeathGameState *)g_game_state)->actor_ptrs_2->pos_x, ((BirkinG2DeathGameState *)g_game_state)->actor_ptrs_2->pos_z, 0x100);
+        skelanim_step_euler_keyframe(player, anim_bank, anim_data, G2_ANIM_STEP_FAST);
+        actor_turn_toward_xz(player, ((BirkinG2DeathGameState *)g_game_state)->actor_ptrs_2->pos_x, ((BirkinG2DeathGameState *)g_game_state)->actor_ptrs_2->pos_z, G2_TURN_SPEED_PL_HELD);
         return;
     }
 }
@@ -3623,26 +3876,26 @@ void birkin_g2_player_impale_death(BirkinG2DeathActor *player, s32 anim_bank, s3
 
     switch (player->routine_2) {
     case G2_PL_IMPALE_INIT:
-        player->anim_state.w = 0x700;
-        ((BirkinG2FireGameState *)g_game_state)->s18000.status_flg |= 0x40;
+        player->anim_state.w = G2_ANIM_PL_IMPALE;
+        ((BirkinG2FireGameState *)g_game_state)->s18000.status_flg |= G2_STATUS_FLAG_GRAPPLE;
         player->grapple_flags = 1;
-        player->routine_2 = 1;
-        player->invuln_flags |= 0x80;
+        player->routine_2 = G2_PL_IMPALE_ANIM;
+        player->invuln_flags |= S8_SIGN_BIT;
         pad_rumble_add_small(30, 0);
         pad_rumble_add_large(15, 120, 15);
     case G2_PL_IMPALE_ANIM:
         if (player->anim_state.b.b1 == 10) {
-            sndmgr_queue_sfx_3d(0x04030001, &player->pos_x);
+            sndmgr_queue_sfx_3d(G2_SFX_PL_IMPALE, &player->pos_x);
             p = &player->parts[8];
-            p->be_flg |= 0x80;
-            p->stain_a0 = 0x30;
-            p->stain_a2 = 0x101030;
+            p->be_flg |= G2_PART_FLAG_STAINED;
+            p->stain_a0 = G2_STAIN_PL_IMPALE_RATE_A;
+            p->stain_a2 = G2_STAIN_PL_IMPALE_COLOR;
             p = player->parts;
-            p->stain_a0 = 0x60;
-            p->stain_a2 = 0x101030;
-            p->be_flg |= 0x80;
-            pad_rumble_add_large(10, 250, 0);
-            pad_rumble_add_ramp(30, 250, 110, 10);
+            p->stain_a0 = G2_STAIN_PL_IMPALE_RATE_B;
+            p->stain_a2 = G2_STAIN_PL_IMPALE_COLOR;
+            p->be_flg |= G2_PART_FLAG_STAINED;
+            pad_rumble_add_large(10, G2_RUMBLE_POWER_HIGH, 0);
+            pad_rumble_add_ramp(30, G2_RUMBLE_POWER_HIGH, 110, 10);
             pad_rumble_add_large(40, 110, 40);
             pad_rumble_add_small(8, 10);
             pad_rumble_add_small(3, 20);
@@ -3653,45 +3906,45 @@ void birkin_g2_player_impale_death(BirkinG2DeathActor *player, s32 anim_bank, s3
             pad_rumble_add_small(3, 55);
             pad_rumble_add_small(3, 70);
         }
-        ((BirkinG2FireGameState *)g_game_state)->s18000.pl_cdir_y += 0x800;
+        ((BirkinG2FireGameState *)g_game_state)->s18000.pl_cdir_y += ANGLE_180;
         actor_apply_grapple_offset(player, anim_bank, anim_data, 0);
-        ((BirkinG2FireGameState *)g_game_state)->s18000.pl_cdir_y -= 0x800;
-        player->routine_2 += skelanim_step_euler_keyframe(player, anim_bank, anim_data, 0x200);
+        ((BirkinG2FireGameState *)g_game_state)->s18000.pl_cdir_y -= ANGLE_180;
+        player->routine_2 += skelanim_step_euler_keyframe(player, anim_bank, anim_data, G2_ANIM_STEP_DOUBLE);
         if (player->anim_state.b.b1 >= 7 && !(player->anim_state.b.b1 & 3)) {
             p = player->parts;
             vec.vx = 200;
-            vec.vy = 0x148 - (actor_rand_u8() & 0xFF);
-            vec.vz = 0x100 - ((actor_rand_u8() & 0xFF) << 1);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) | 0x1000, player->cdir_y, &p->world_mat, &vec);
+            vec.vy = G2_CLAW_BLOOD_OFS_Y_IMPALE - (actor_rand_u8() & BYTE_MASK);
+            vec.vz = G2_CLAW_BLOOD_OFS_XZ - ((actor_rand_u8() & BYTE_MASK) << 1);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 2) | G2_ESP_SCALE_1000, player->cdir_y, &p->world_mat, &vec);
         }
-        if (player->anim_state.b.b1 == 0x59 || player->anim_state.b.b1 == 0x62) {
+        if (player->anim_state.b.b1 == G2_PL_IMPALE_DROP_FRAME_A || player->anim_state.b.b1 == G2_PL_IMPALE_DROP_FRAME_B) {
             sndmgr_play_footstep_sfx(2, 0, player);
             p = player->parts;
-            vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-            vec.vy = 0x148 - (actor_rand_u8() & 0xFF);
-            vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) + 0x1000,
-                          (actor_rand_u8() & 0xFF) << 4,
+            vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+            vec.vy = G2_CLAW_BLOOD_OFS_Y_IMPALE - (actor_rand_u8() & BYTE_MASK);
+            vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 2) + G2_ESP_SCALE_1000,
+                          (actor_rand_u8() & BYTE_MASK) << 4,
                           &p->world_mat, &vec);
-            vec.vx = 0x80 - (actor_rand_u8() & 0xFF);
-            vec.vy = 0x148 - (actor_rand_u8() & 0xFF);
-            vec.vz = 0x80 - (actor_rand_u8() & 0xFF);
-            esp_spawn_basic(((actor_rand_u8() & 0xFF) << 2) | 0x11000,
-                          (actor_rand_u8() & 0xFF) << 4,
+            vec.vx = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+            vec.vy = G2_CLAW_BLOOD_OFS_Y_IMPALE - (actor_rand_u8() & BYTE_MASK);
+            vec.vz = G2_SPARK_JITTER_HALF - (actor_rand_u8() & BYTE_MASK);
+            esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 2) | G2_ESP_IMPALE_BLOOD_ALT,
+                          (actor_rand_u8() & BYTE_MASK) << 4,
                           &p->world_mat, &vec);
             pad_rumble_add_small(3, 0);
-            pad_rumble_add_large(6, 250, 0);
-            if (player->anim_state.b.b1 == 0x62) {
-                pad_rumble_add_ramp(60, 250, 0, 6);
+            pad_rumble_add_large(6, G2_RUMBLE_POWER_HIGH, 0);
+            if (player->anim_state.b.b1 == G2_PL_IMPALE_DROP_FRAME_B) {
+                pad_rumble_add_ramp(60, G2_RUMBLE_POWER_HIGH, 0, 6);
             }
         }
         break;
     case G2_PL_IMPALE_WAIT_INIT:
         player->timer = 30;
-        player->routine_2 = 3;
+        player->routine_2 = G2_PL_IMPALE_WAIT;
     case G2_PL_IMPALE_WAIT:
         if (--player->timer == -1) {
-            player->routine_2 = 4;
+            player->routine_2 = G2_PL_IMPALE_DONE;
         }
         break;
     case G2_PL_IMPALE_DONE:
@@ -3781,18 +4034,18 @@ void birkin_g2_eyelid_idle(void) {
 void birkin_g2_eyelid_blink(BirkinG2EyelidActorA *actor, BirkinG2EyelidPartA *eye_part) {
     switch (actor->eyelid_step) {
     case G2_BLINK_CLOSE:
-        eye_part->morph_weights->weight_a += 0x400;
-        if (eye_part->morph_weights->weight_a > 0x1000) {
-            eye_part->morph_weights->weight_a = 0x1000;
-            actor->eyelid_step = 1;
+        eye_part->morph_weights->weight_a += FX_QUARTER;
+        if (eye_part->morph_weights->weight_a > FX_ONE) {
+            eye_part->morph_weights->weight_a = FX_ONE;
+            actor->eyelid_step = G2_BLINK_OPEN;
             actor->eyelid_timer = 0;
-            g_birkin_g2_eye_uv_target_y = 7 - (actor_rand_u8() & 0xFF) % 14U;
-            g_birkin_g2_eye_uv_target_x = 7 - (actor_rand_u8() & 0xFF) % 14U;
+            g_birkin_g2_eye_uv_target_y = 7 - (actor_rand_u8() & BYTE_MASK) % 14U;
+            g_birkin_g2_eye_uv_target_x = 7 - (actor_rand_u8() & BYTE_MASK) % 14U;
         }
         break;
     case G2_BLINK_OPEN:
         eye_part->morph_weights->weight_a -= actor->eyelid_timer;
-        actor->eyelid_timer += 100;
+        actor->eyelid_timer += G2_EYELID_TIMER_STEP;
         if (eye_part->morph_weights->weight_a < 0) {
             eye_part->morph_weights->weight_a = 0;
             actor->eyelid_mode = 0;
@@ -3808,28 +4061,28 @@ void birkin_g2_eyelid_blink(BirkinG2EyelidActorA *actor, BirkinG2EyelidPartA *ey
 void birkin_g2_eyelid_twitch(BirkinG2EyelidActorB *actor, BirkinG2EyelidPartB *eye_part) {
     switch (actor->eyelid_step) {
     case G2_TWITCH_CLOSE:
-        eye_part->morph_weights->weight_a += 0x400;
-        if (eye_part->morph_weights->weight_a > 0xC00) {
-            eye_part->morph_weights->weight_a = 0xC00;
-            actor->eyelid_step = 1;
+        eye_part->morph_weights->weight_a += FX_QUARTER;
+        if (eye_part->morph_weights->weight_a > G2_EYELID_TWITCH_MAX) {
+            eye_part->morph_weights->weight_a = G2_EYELID_TWITCH_MAX;
+            actor->eyelid_step = G2_TWITCH_OPEN_STEP;
             actor->eyelid_timer = 0;
             actor->eyelid_pad = 3;
         }
         break;
     case G2_TWITCH_OPEN_STEP:
-        eye_part->morph_weights->weight_a -= 0x1F4;
-        actor->eyelid_timer += 0x64;
+        eye_part->morph_weights->weight_a -= G2_EYELID_TWITCH_STEP;
+        actor->eyelid_timer += G2_EYELID_TIMER_STEP;
         if (--actor->eyelid_pad == -1) {
             actor->eyelid_pad = 3;
-            actor->eyelid_step = 2;
+            actor->eyelid_step = G2_TWITCH_CLOSE_STEP;
         }
         break;
     case G2_TWITCH_CLOSE_STEP:
-        eye_part->morph_weights->weight_a += 0x1F4;
-        actor->eyelid_timer -= 0x64;
+        eye_part->morph_weights->weight_a += G2_EYELID_TWITCH_STEP;
+        actor->eyelid_timer -= G2_EYELID_TIMER_STEP;
         if (--actor->eyelid_pad == -1) {
             actor->eyelid_pad = 3;
-            actor->eyelid_step = 1;
+            actor->eyelid_step = G2_TWITCH_OPEN_STEP;
         }
         break;
     }

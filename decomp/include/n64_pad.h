@@ -1,5 +1,5 @@
-#ifndef BFN_N64_PAD_H
-#define BFN_N64_PAD_H
+#ifndef RE2_N64_PAD_H
+#define RE2_N64_PAD_H
 
 /*
  * Standard N64 libultra controller button masks (OSContPad.button)
@@ -44,4 +44,4 @@
 #define F5_PAD_CONFIRM    (A_BUTTON | START_BUTTON)                  /* 0x00009000 */
 #define F5_PAD_ACCEPT_ANY (A_BUTTON | B_BUTTON | START_BUTTON)       /* 0x0000D000 */
 
-#endif /* BFN_N64_PAD_H */
+#endif /* RE2_N64_PAD_H */

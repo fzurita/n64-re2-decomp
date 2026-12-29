@@ -2,8 +2,9 @@
 #define RE2_CONSTANTS_H
 
 /*
- * Common sentinel values, IEEE-754 single-precision math/trig constants,
- * and fixed-point scale factors for RE2 N64 (NREE, USA Rev A).
+ * Common sentinel values, RE2 fixed-point angles & scale units, actor/routine
+ * packing helpers, bitmasks, N64 screen/buffer sizes, and IEEE-754 float
+ * constants for Resident Evil 2 (USA, Rev A, N64).
  */
 
 /* Common invalid-index / invalid-handle sentinels & index masks */
@@ -12,6 +13,72 @@
 #define INVALID_IDX_U16_U   0xFFFFU
 #define INVALID_HANDLE_U32  0xFFFFFFFFU
 #define MASK_14BIT          0x3FFF
+
+/* Standard integer bitmasks & sign bits */
+#define BIT_MASK_4          0x0F
+#define BIT_MASK_5          0x1F
+#define BIT_MASK_6          0x3F
+#define BIT_MASK_7          0x7F
+#define BYTE_MASK           0xFF
+#define BYTE_MASK_U         0xFFU
+#define HALFWORD_MASK       0xFFFF
+#define HALFWORD_MASK_U     0xFFFFU
+#define S8_SIGN_BIT         0x80
+#define S16_SIGN_BIT        0x8000
+#define S16_MAX_VAL         0x7FFF
+#define S32_SIGN_BIT        0x80000000
+#define S32_SIGN_BIT_U      0x80000000U
+#define S32_MAX_VAL         0x7FFFFFFF
+
+/* RE2 / PS1 GTE 12-bit fixed-point angles (4096 units = 360 deg) */
+#define ANGLE_360           0x1000
+#define ANGLE_270           0x0C00
+#define ANGLE_180           0x0800
+#define ANGLE_135           0x0600
+#define ANGLE_90            0x0400
+#define ANGLE_45            0x0200
+#define ANGLE_22_5          0x0100
+#define ANGLE_11_25         0x0080
+#define ANGLE_MASK          0x0FFF
+
+/* RE2 / PS1 GTE 1.3.12 fixed-point unit scale (4096 = 1.0) */
+#define FX_ONE              0x1000
+#define FX_HALF             0x0800
+#define FX_QUARTER          0x0400
+#define FX_EIGHTH           0x0200
+#define FX_SHIFT            12
+
+/* Packed 4-byte actor routine state word (routine_0..3, big-endian) */
+#define RE2_ROUTINE_PACK(r0, r1, r2, r3) \
+    ((((u32)(r0)) << 24) | (((u32)(r1)) << 16) | (((u32)(r2)) << 8) | ((u32)(r3)))
+#define RE2_ROUTINE_PACK_S32(r0, r1, r2, r3) \
+    ((s32)((((r0) & 0xFF) << 24) | (((r1) & 0xFF) << 16) | (((r2) & 0xFF) << 8) | ((r3) & 0xFF)))
+
+#define RE2_RTN_INIT_0      0x00000000
+#define RE2_RTN_MOVE_0      0x01000000
+#define RE2_RTN_MOVE_1      0x01010000
+#define RE2_RTN_MOVE_2      0x01020000
+#define RE2_RTN_DAMAGE_0    0x02000000
+#define RE2_RTN_DEAD_0      0x03000000
+
+/* Common RE2 actor be_flag bits */
+#define BE_FLAG_ALIVE       0x00000001
+#define BE_FLAG_VISIBLE     0x00000002
+#define BE_FLAG_COLLIDE     0x00000004
+#define BE_FLAG_DAMAGEABLE  0x00000008
+#define BE_FLAG_INVINCIBLE  0x00000010
+#define BE_FLAG_NO_SHADOW   0x00000020
+#define BE_FLAG_FLOOR_SNAP  0x00000040
+#define BE_FLAG_HIT_LOCK    0x00000080
+#define BE_FLAG_ACTIVE      0x80000000
+#define BE_FLAG_ACTIVE_U    0x80000000U
+
+/* Video, timing, and z104 streaming constants */
+#define RE2_SCREEN_WIDTH    320
+#define RE2_SCREEN_HEIGHT   240
+#define RE2_FPS             30
+#define Z104_BUF_SIZE       0x8000
+#define Z104_ZSTREAM_SIZE   0x38
 
 /* Exact IEEE-754 single-precision math & trigonometry constants */
 #define PI_F                3.1415927f

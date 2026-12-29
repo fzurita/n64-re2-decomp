@@ -1,6 +1,126 @@
 /* game/world/t64_render_queue.c (14 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_constants.h"
 #include "re2_debug.h"
+
+/* T64 render queue pool, bucket, draw-flag, and texture-format constants */
+#define T64RQ_MAX_BUCKETS                128
+#define T64RQ_LAST_BUCKET_IDX            127
+#define T64RQ_USED_MASK_WORDS            4
+#define T64RQ_ACTIVE_BUCKET_COUNT        126
+#define T64RQ_RENDER_PASS_COUNT          2
+#define T64RQ_PART_FLAG_SKINNED_VTX      8
+#define T64RQ_VTX_STRIDE                 16
+#define T64RQ_PRIM_COLOR_CUSTOM_MAX_U    0xFFFFFFFEU
+#define T64RQ_DRAW_FLAG_MIRROR_FLIP      0x01
+#define T64RQ_DRAW_FLAG_WRAP_UV          0x02
+#define T64RQ_DRAW_FLAG_POINT_FILTER     0x08
+#define T64RQ_DRAW_FLAG_PRIM_COLOR       0x10
+#define T64RQ_DRAW_FLAG_UNLIT_MASK       0x16
+#define T64RQ_EYEBALL_TEX_ROM_ID         0x1835
+#define T64RQ_VIEW_MTX_MIRROR_OFFSET     0x01A8
+#define T64RQ_LIGHT_STRUCT_SIZE          0x10
+#define T64RQ_NUMLIGHT_STRIDE            0x18
+#define T64RQ_LIGHT_DMEM_BASE_OFF        6
+
+#define T64_FMT_CI4_OPAQUE               1
+#define T64_FMT_CI8_OPAQUE               2
+#define T64_FMT_XLU_THRESHOLD            5
+#define T64_FMT_RGBA32                   5
+#define T64_FMT_IA4                      6
+#define T64_FMT_CI4_XLU                  7
+#define T64_FMT_CI8_XLU                  8
+#define T64_FMT_IA8                      9
+
+/* N64 F3DEX2 GBI opcodes and RDP/RSP state words */
+#define GBI_CMD_TEXTURE_OFF_W0               0xD7000000
+#define GBI_CMD_TEXTURE_T0_ON_W0             0xD7000002
+#define GBI_CMD_TEXTURE_T1_ON_W0             0xD7000802
+#define GBI_TEXTURE_SCALE_HALF_W1            0x80008000
+#define GBI_CMD_POPMTX_W0                    0xD8380002
+#define GBI_MTX_SIZE                         0x40
+#define GBI_CMD_GEOMODE_CLR_BASE_W0          0xD9D0F9FA
+#define GBI_CMD_GEOMODE_CLR_LIGHT_W0         0xD9FDFFFF
+#define GBI_CMD_GEOMODE_CLR_CULL_BACK_W0     0xD9FFFBFF
+#define GBI_CMD_GEOMODE_CLR_CULL_FRONT_W0    0xD9FFFDFF
+#define GBI_CMD_GEOMODE_SET_W0               0xD9FFFFFF
+#define GBI_GEOMODE_CULL_FRONT_W1            0x00000200
+#define GBI_GEOMODE_CULL_BACK_W1             0x00000400
+#define GBI_GEOMODE_LIGHTING_W1              0x00020000
+#define GBI_GEOMODE_SHADE_ZBUF_W1            0x00220404
+#define GBI_GEOMODE_SHADE_ZBUF_FOG_W1        0x00220405
+#define GBI_CMD_MTX_MODEL_PUSH_W0            0xDA380000
+#define GBI_CMD_MTX_PROJ_MUL_W0              0xDA380005
+#define GBI_CMD_MTX_PROJ_LOAD_W0             0xDA380007
+#define GBI_CMD_MW_NUMLIGHT_W0               0xDB020000
+#define GBI_CMD_MW_CLIP_RNX_W0               0xDB040004
+#define GBI_CMD_MW_CLIP_RNY_W0               0xDB04000C
+#define GBI_CMD_MW_CLIP_RPX_W0               0xDB040014
+#define GBI_CMD_MW_CLIP_RPY_W0               0xDB04001C
+#define GBI_CLIP_RATIO_POS                   6
+#define GBI_CLIP_RATIO_NEG                   0xFFFA
+#define GBI_CMD_MW_SEG2_W0                   0xDB060008
+#define GBI_CMD_MOVEMEM_LIGHT_BASE_W0        0xDC08000A
+#define GBI_CMD_MOVEMEM_LIGHT1_W0            0xDC08060A
+#define GBI_CMD_MOVEMEM_LIGHT2_W0            0xDC08090A
+#define GBI_CMD_DL_PUSH_W0                   0xDE000000
+#define GBI_CMD_SETOTHERMODE_L_RM_W0         0xE200001C
+#define GBI_CMD_SETOTHERMODE_L_ALPHACOMP_W0  0xE2001E01
+#define GBI_RM_OPA_SURF_W1                   0x0F0A4000
+#define GBI_RM_FOG_OPA_W1                    0x00552230
+#define GBI_RM_XLU_SURF_W1                   0x00404A70
+#define GBI_RM_2CYC_DUAL_TEX_W1              0x0C192230
+#define GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0  0xE3000A01
+#define GBI_CMD_SETOTHERMODE_H_TEXTPERSP_W0  0xE3000C00
+#define GBI_CMD_SETOTHERMODE_H_TEXTDETAIL_W0 0xE3000D01
+#define GBI_CMD_SETOTHERMODE_H_TEXTLOD_W0    0xE3000F00
+#define GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0    0xE3001001
+#define GBI_CMD_SETOTHERMODE_H_TEXTFILT_W0   0xE3001201
+#define GBI_CMD_SETOTHERMODE_H_TEXTCONV_W0   0xE3001402
+#define GBI_CYCLE_2CYCLE_W1                  0x00100000
+#define GBI_TEXTPERSP_ON_W1                  0x00080000
+#define GBI_TEXTLUT_RGBA16_W1                0x00008000
+#define GBI_TEXTFILT_BILERP_W1               0x00002000
+#define GBI_TEXTCONV_FILT_W1                 0x00000C00
+#define GBI_CMD_RDPLOADSYNC_W0               0xE6000000
+#define GBI_CMD_RDPPIPESYNC_W0               0xE7000000
+#define GBI_CMD_RDPTILESYNC_W0               0xE8000000
+#define GBI_CMD_LOADTLUT_W0                  0xF0000000
+#define GBI_LOADTLUT_CI4_W1                  0x0703C000
+#define GBI_LOADTLUT_CI8_W1                  0x073FC000
+#define GBI_CMD_SETTILESIZE_W0               0xF2000000
+#define GBI_CMD_LOADBLOCK_W0                 0xF3000000
+#define GBI_CMD_SETTILE_TLUT_W0              0xF5000100
+#define GBI_CMD_SETTILE_RGBA16_W0            0xF5100000
+#define GBI_CMD_SETTILE_RGBA32_W0            0xF5180000
+#define GBI_CMD_SETTILE_CI4_W0               0xF5400000
+#define GBI_CMD_SETTILE_CI8_W0               0xF5480000
+#define GBI_CMD_SETTILE_CI_LOAD_W0           0xF5500000
+#define GBI_CMD_SETTILE_IA4_W0               0xF5600000
+#define GBI_CMD_SETTILE_IA8_W0               0xF5680000
+#define GBI_CMD_SETTILE_IA_LOAD_W0           0xF5700000
+#define GBI_TILE_LOAD_W1                     0x07000000
+#define GBI_TMEM_MASK                        0x01FF
+#define GBI_LOADBLOCK_MAX_TEXELS             0x07FF
+#define GBI_LOADBLOCK_DXT_ONE                0x0800
+#define GBI_COORD_12BIT_MASK                 0x0FFF
+#define GBI_CMD_SETPRIMCOLOR_W0              0xFA000000
+#define GBI_CMD_SETPRIMCOLOR_MINLOD_W0       0xFA0000FF
+#define GBI_PRIMCOLOR_WHITE_W1               0xFFFFFFFF
+#define GBI_CMD_SETENVCOLOR_W0               0xFB000000
+#define GBI_CMD_SETCOMBINE_FLAT_W0           0xFC327E64
+#define GBI_COMBINE_FLAT_W1                  0x55FEFB7D
+#define GBI_CMD_SETCOMBINE_MODULATE_W0       0xFC127E24
+#define GBI_COMBINE_MODULATE_W1              0xFFFFF3F9
+#define GBI_CMD_SETCOMBINE_UNLIT_W0          0xFC6278C4
+#define GBI_COMBINE_UNLIT_W1                 0xFFF3FFFF
+#define GBI_CMD_SETCOMBINE_DUALTEX_W0        0xFC177E04
+#define GBI_COMBINE_DUALTEX_W1               0x2FFD7FF9
+#define GBI_CMD_SETCOMBINE_SHADEPRIM_W0      0xFC11FE23
+#define GBI_CMD_SETTIMG_RGBA16_W0            0xFD100000
+#define GBI_CMD_SETTIMG_RGBA32_W0            0xFD180000
+#define GBI_CMD_SETTIMG_CI_W0                0xFD500000
+#define GBI_CMD_SETTIMG_IA_W0                0xFD700000
 
 typedef struct {
     s32 key;
@@ -311,18 +431,18 @@ extern u32 rom_archive_load_entry(u32, u32, s32, void *);
 s32 t64rq_init_bucket_pool(void) {
     s32 i;
 
-    for (i = 0; i < 128; i++) {
+    for (i = 0; i < T64RQ_MAX_BUCKETS; i++) {
         ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].key = 0;
         ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].next_free = i + 1;
         ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[i].head = 0;
     }
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[0].next_free = 0;
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->used_mask[0] = 1;
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < T64RQ_USED_MASK_WORDS; i++) {
         ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->used_mask[i] = 0;
     }
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->active_count = 0;
-    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[127].next_free = 0;
+    ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->buckets[T64RQ_LAST_BUCKET_IDX].next_free = 0;
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->gen_counter = 0;
     ((T64BucketMgrInit *)g_t64rq_bucket_mgr)->free_head = 1;
     return 1;
@@ -339,7 +459,7 @@ s32 t64rq_register_tex_single(s32 tex_addr) {
         ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->free_head = ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & BIT_MASK_5);
     ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex0 = tex_addr;
     ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].tex1 = 0;
     ((T64BucketMgrSingle *)g_t64rq_bucket_mgr)->buckets[idx].head = 0;
@@ -358,7 +478,7 @@ s32 t64rq_register_tex_dual(s32 tex0_addr, s32 tex1_addr) {
         ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->free_head = ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex0;
     }
     os_enable_interrupts(mask);
-    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & 0x1F);
+    ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->used_mask[idx >> 5] |= 1 << (idx & BIT_MASK_5);
     ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex0 = tex0_addr;
     ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].tex1 = tex1_addr;
     ((T64BucketMgrDual *)g_t64rq_bucket_mgr)->buckets[idx].head = 0;
@@ -377,11 +497,11 @@ void t64rq_unregister_tex_handle(s32 tex_handle) {
     T64TexBucketUnreg *item;
     s32 sr;
 
-    idx = tex_handle & 0x7F;
+    idx = tex_handle & BIT_MASK_7;
     base = (T64BucketMgrUnreg *)g_t64rq_bucket_mgr;
     item = get_item(base, idx);
     if (item->key == tex_handle) {
-        base->used_mask[idx >> 5] &= ~(1 << (item->key & 0x1F));
+        base->used_mask[idx >> 5] &= ~(1 << (item->key & BIT_MASK_5));
         sr = os_disable_interrupts();
         item->tex0 = base->free_head;
         base->free_head = idx;
@@ -398,13 +518,13 @@ void t64rq_unregister_tex_range(u32 addr_start, u32 addr_end) {
     s32 i = 0;
 
     do {
-        if (g->used_mask[i >> 5] & (1 << (i & 31))) {
+        if (g->used_mask[i >> 5] & (1 << (i & BIT_MASK_5))) {
             u32 v = p->tex0;
             if (v >= addr_start && v < addr_end) {
                 p->tex0 = head;
                 head = i;
-                p->key |= 0xFF;
-                g->used_mask[i >> 5] &= ~(1 << (i & 31));
+                p->key |= BYTE_MASK;
+                g->used_mask[i >> 5] &= ~(1 << (i & BIT_MASK_5));
                 if (first == NULL) {
                     first = p;
                 }
@@ -413,7 +533,7 @@ void t64rq_unregister_tex_range(u32 addr_start, u32 addr_end) {
         }
         i++;
         p++;
-    } while (i < 128);
+    } while (i < T64RQ_MAX_BUCKETS);
     if (head >= 0) {
         s32 irq = os_disable_interrupts();
         first->tex0 = g->free_head;
@@ -430,7 +550,7 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
     T64SkinnedBucket *bucket;
     T64SkinnedNode *node;
 
-    if ((part_obj->flags & 8) && (sub->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
+    if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (sub->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
         elem = (SkinnedSubElem *)sub->list1;
     } else {
         elem = (SkinnedSubElem *)part_obj->part_list->list0;
@@ -446,7 +566,7 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
             s32 *tbl = part_obj->tex_handle_tbl;
             if (tbl != NULL) {
                 s32 key = tbl[idx];
-                bucket = &g->buckets[key & 0x7F];
+                bucket = &g->buckets[key & BIT_MASK_7];
                 if (key != bucket->key) {
                     RE2_BREAK0();
                 }
@@ -458,13 +578,13 @@ void t64rq_enqueue_skinned_part(SkinnedPartObj *part_obj, SkinnedRenderCtx *rend
         node->sub_elem = elem;
         node->light_ctx = render_ctx;
         node->mtx_ptr = part_obj->mtx_data;
-        if ((part_obj->flags & 8) && (part_obj->part_list->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
-            node->seg6_addr = render_ctx->vtx_seg_base + (elem->vtx_off_idx * 0x10);
+        if ((part_obj->flags & T64RQ_PART_FLAG_SKINNED_VTX) && (part_obj->part_list->list1 != NULL) && (render_ctx->vtx_seg_base != 0)) {
+            node->seg6_addr = render_ctx->vtx_seg_base + (elem->vtx_off_idx * T64RQ_VTX_STRIDE);
         } else {
             node->seg6_addr = 0;
         }
-        if ((u32)(part_obj->prim_color - 1) < 0xFFFFFFFEU) {
-            node->draw_flags = g_t64rq_cur_draw_flags | 0x10;
+        if ((u32)(part_obj->prim_color - 1) < T64RQ_PRIM_COLOR_CUSTOM_MAX_U) {
+            node->draw_flags = g_t64rq_cur_draw_flags | T64RQ_DRAW_FLAG_PRIM_COLOR;
         } else {
             node->draw_flags = g_t64rq_cur_draw_flags;
         }
@@ -477,7 +597,7 @@ void t64rq_enqueue_static_model(StaticModelObj *model_obj) {
     T64BucketMgrStatic *mgr = (T64BucketMgrStatic *)g_t64rq_bucket_mgr;
     s32 flag0 = g_t64rq_cur_draw_flags;
     MeshGroupHdr *hdr = model_obj->group_hdr;
-    s32 flag1 = flag0 | 0x10;
+    s32 flag1 = flag0 | T64RQ_DRAW_FLAG_PRIM_COLOR;
     s32 n = hdr->count;
     MeshSubElem *sub = hdr->items;
 
@@ -492,7 +612,7 @@ void t64rq_enqueue_static_model(StaticModelObj *model_obj) {
         idx = sub->mat_info->tex_idx;
         bkt = &mgr->buckets[0];
         if (idx >= 0 && model_obj->tex_handle_tbl != NULL) {
-            bkt = &mgr->buckets[model_obj->tex_handle_tbl[idx] & 0x7F];
+            bkt = &mgr->buckets[model_obj->tex_handle_tbl[idx] & BIT_MASK_7];
         }
         node = &((T64StaticNode *)g_t64rq_render_node_pool)[mgr->node_count++];
         node->next = bkt->head;
@@ -501,7 +621,7 @@ void t64rq_enqueue_static_model(StaticModelObj *model_obj) {
         node->light_ctx = model_obj;
         node->model_obj = model_obj;
         node->seg6_addr = 0;
-        if ((u32)(model_obj->prim_color - 1) < 0xFFFFFFFEU) {
+        if ((u32)(model_obj->prim_color - 1) < T64RQ_PRIM_COLOR_CUSTOM_MAX_U) {
             node->draw_flags = flag1;
         } else {
             node->draw_flags = flag0;
@@ -514,10 +634,10 @@ void t64rq_begin_frame_queues(void) {
     T64BucketHeadClear *bucket;
     s32 remaining;
 
-    g_t64rq_render_pass_count = 2;
+    g_t64rq_render_pass_count = T64RQ_RENDER_PASS_COUNT;
     ((T64BucketMgrClear *)g_t64rq_bucket_mgr)->node_count = 0;
     bucket = ((T64BucketMgrClear *)g_t64rq_bucket_mgr)->buckets;
-    remaining = 0x7F;
+    remaining = T64RQ_LAST_BUCKET_IDX;
     do {
         bucket->head = 0;
         remaining -= 1;
@@ -544,28 +664,28 @@ void t64rq_flush_display_lists(void) {
     s32 pass;
 
     node = mgr->buckets[0].head;
-    EMIT(0xDB020000, 0x18);
-    EMIT(0xDC08060A, (u32)&k_t64rq_default_light_ambient[2]);
-    EMIT(0xDC08090A, (u32)&k_t64rq_default_light_ambient[0]);
-    EMIT(0xDB040004, 6);
-    EMIT(0xDB04000C, 6);
-    EMIT(0xDB040014, 0xFFFA);
-    EMIT(0xDB04001C, 0xFFFA);
+    EMIT(GBI_CMD_MW_NUMLIGHT_W0, T64RQ_NUMLIGHT_STRIDE);
+    EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, (u32)&k_t64rq_default_light_ambient[2]);
+    EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, (u32)&k_t64rq_default_light_ambient[0]);
+    EMIT(GBI_CMD_MW_CLIP_RNX_W0, GBI_CLIP_RATIO_POS);
+    EMIT(GBI_CMD_MW_CLIP_RNY_W0, GBI_CLIP_RATIO_POS);
+    EMIT(GBI_CMD_MW_CLIP_RPX_W0, GBI_CLIP_RATIO_NEG);
+    EMIT(GBI_CMD_MW_CLIP_RPY_W0, GBI_CLIP_RATIO_NEG);
 
     if (node != NULL) {
-        EMIT(0xE7000000, 0);
-        EMIT(0xD9D0F9FA, 0);
-        EMIT(0xD7000000, 0);
-        EMIT(0xFC327E64, 0x55FEFB7D);
-        EMIT(0xD9D0F9FA, 0);
+        EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+        EMIT(GBI_CMD_GEOMODE_CLR_BASE_W0, 0);
+        EMIT(GBI_CMD_TEXTURE_OFF_W0, 0);
+        EMIT(GBI_CMD_SETCOMBINE_FLAT_W0, GBI_COMBINE_FLAT_W1);
+        EMIT(GBI_CMD_GEOMODE_CLR_BASE_W0, 0);
         if (g13->fog_enabled != 0) {
-            EMIT(0xD9FFFFFF, 0x00220405);
-            EMIT(0xE200001C, 0x00552230);
+            EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
+            EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_FOG_OPA_W1);
         } else {
-            EMIT(0xD9FFFFFF, 0x00220404);
-            EMIT(0xE200001C, 0x0F0A4000);
+            EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_W1);
+            EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_OPA_SURF_W1);
         }
-        EMIT(0xE3000A01, 0);
+        EMIT(GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0, 0);
 
         while (1) {
             MatColor *col;
@@ -573,81 +693,81 @@ void t64rq_flush_display_lists(void) {
                 break;
             }
             col = node->sub->col;
-            EMIT(0xE7000000, 0);
+            EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
             if (node->lights != NULL && cur_lights != node->lights) {
                 LightGroup *lg = node->lights;
                 s32 n = lg->num_lights;
                 s32 i = 1;
                 u8 *lp = lg->lights[0];
-                s32 off = 6;
+                s32 off = T64RQ_LIGHT_DMEM_BASE_OFF;
                 while (1) {
                     if (i > n) {
                         break;
                     }
-                    EMIT(0xDC08000A | ((off & 0xFF) << 8), (u32)lp);
-                    lp += 0x10;
+                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), (u32)lp);
+                    lp += T64RQ_LIGHT_STRUCT_SIZE;
                     off += 3;
                     i++;
                 }
-                EMIT(0xDC08000A | ((((n + 1) * 3 + 3) & 0xFF) << 8), (u32)lg);
+                EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
                 cur_lights = node->lights;
-                EMIT(0xDB020000, n * 0x18);
+                EMIT(GBI_CMD_MW_NUMLIGHT_W0, n * T64RQ_NUMLIGHT_STRIDE);
             }
-            EMIT(0xFA000000, (col->r << 24) | (col->g << 16) | (col->b << 8) | col->a);
-            EMIT(0xFB000000, (col->er << 24) | (col->eg << 16) | (col->eb << 8) | col->ea);
-            EMIT(0xDA380000, (u32)node->obj->mtx);
+            EMIT(GBI_CMD_SETPRIMCOLOR_W0, (col->r << 24) | (col->g << 16) | (col->b << 8) | col->a);
+            EMIT(GBI_CMD_SETENVCOLOR_W0, (col->er << 24) | (col->eg << 16) | (col->eb << 8) | col->ea);
+            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, (u32)node->obj->mtx);
             if (node->seg6 != 0) {
-                EMIT(0xDB060008, node->seg6);
+                EMIT(GBI_CMD_MW_SEG2_W0, node->seg6);
             } else {
-                EMIT(0xDB060008, node->sub->seg_addr);
+                EMIT(GBI_CMD_MW_SEG2_W0, node->sub->seg_addr);
             }
-            EMIT(0xDE000000, node->sub->dl_addr);
-            EMIT(0xD8380002, 0x40);
+            EMIT(GBI_CMD_DL_PUSH_W0, node->sub->dl_addr);
+            EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
             node = node->next;
         }
     }
 
-    EMIT(0xE7000000, 0);
-    EMIT(0xD7000002, 0x80008000);
-    EMIT(0xE3000C00, 0x00080000);
-    EMIT(0xE2001E01, 0);
-    EMIT(0xE3001201, 0x2000);
-    EMIT(0xE3000D01, 0);
-    EMIT(0xE3001402, 0xC00);
-    EMIT(0xE3000F00, 0);
-    EMIT(0xFC127E24, 0xFFFFF3F9);
-    EMIT(0xE3000A01, 0);
+    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+    EMIT(GBI_CMD_TEXTURE_T0_ON_W0, GBI_TEXTURE_SCALE_HALF_W1);
+    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTPERSP_W0, GBI_TEXTPERSP_ON_W1);
+    EMIT(GBI_CMD_SETOTHERMODE_L_ALPHACOMP_W0, 0);
+    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTFILT_W0, GBI_TEXTFILT_BILERP_W1);
+    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTDETAIL_W0, 0);
+    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTCONV_W0, GBI_TEXTCONV_FILT_W1);
+    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLOD_W0, 0);
+    EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
+    EMIT(GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0, 0);
 
     pass = 0;
     while (1) {
-        if (pass >= 2) {
+        if (pass >= T64RQ_RENDER_PASS_COUNT) {
             break;
         }
 
-        EMIT(0xD9D0F9FA, 0);
+        EMIT(GBI_CMD_GEOMODE_CLR_BASE_W0, 0);
         if (pass == 0) {
             if (g13->unlit_mode != 0) {
-                EMIT(0xFC6278C4, 0xFFF3FFFF);
+                EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
             } else {
-                EMIT(0xFC127E24, 0xFFFFF3F9);
+                EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
             }
             if (g13->fog_enabled != 0) {
-                EMIT(0xD9FFFFFF, 0x00220405);
-                EMIT(0xE200001C, 0x00552230);
+                EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
+                EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_FOG_OPA_W1);
             } else {
-                EMIT(0xD9FFFFFF, 0x00220404);
-                EMIT(0xE200001C, 0x0F0A4000);
+                EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_W1);
+                EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_OPA_SURF_W1);
             }
         } else {
             if (g13->unlit_mode != 0) {
-                EMIT(0xFC6278C4, 0xFFF3FFFF);
+                EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
             } else {
-                EMIT(0xFC127E24, 0xFFFFF3F9);
+                EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
             }
             if (g13->fog_enabled != 0) {
-                EMIT(0xD9FFFFFF, 0x00220405);
+                EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
             } else {
-                EMIT(0xD9FFFFFF, 0x00220404);
+                EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_W1);
             }
         }
 
@@ -657,7 +777,7 @@ void t64rq_flush_display_lists(void) {
             u32 cur_mask;
             u32 bit;
             T64DrawBucket *bkt;
-            count = 0x7E;
+            count = T64RQ_ACTIVE_BUCKET_COUNT;
             cur_mask = mgr->mask[0];
             mask_ptr = &mgr->mask[1];
             bit = 2;
@@ -675,26 +795,26 @@ void t64rq_flush_display_lists(void) {
                 T64DrawNode *rn = bkt->head;
                 if (rn != NULL) {
                     s32 clamp;
-                    u32 cmd_db02 = 0xDB020000;
+                    u32 cmd_numlight = GBI_CMD_MW_NUMLIGHT_W0;
                     T64TexHeader *tex;
                     s32 tex_cnt;
-                    if (rn->flags & 2) {
+                    if (rn->flags & T64RQ_DRAW_FLAG_WRAP_UV) {
                         clamp = 0;
                         if (((u32)g13 << 1) & 1U) { g13->unlit_mode = 1; }
                     } else {
                         clamp = 2;
                     }
                     if (pass == 1) {
-                        EMIT(0xE200001C, 0x00404A70);
+                        EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_XLU_SURF_W1);
                     }
-                    if (rn->flags & 8) {
-                        EMIT(0xE3001201, 0);
+                    if (rn->flags & T64RQ_DRAW_FLAG_POINT_FILTER) {
+                        EMIT(GBI_CMD_SETOTHERMODE_H_TEXTFILT_W0, 0);
                     } else {
-                        EMIT(0xE3001201, 0x2000);
+                        EMIT(GBI_CMD_SETOTHERMODE_H_TEXTFILT_W0, GBI_TEXTFILT_BILERP_W1);
                     }
                     tex = bkt->tex0;
                     tex_cnt = 0;
-                    if ((pass == 0 && tex->fmt < 5) || (pass == 1 && tex->fmt >= 5)) {
+                    if ((pass == 0 && tex->fmt < T64_FMT_XLU_THRESHOLD) || (pass == 1 && tex->fmt >= T64_FMT_XLU_THRESHOLD)) {
                         s32 t = 0;
                         while (1) {
                             s32 tmem;
@@ -718,137 +838,137 @@ void t64rq_flush_display_lists(void) {
                                 while ((tmp >>= 1) != 0) {
                                     mask_t++;
                                 }
-                                EMIT(0xE7000000, 0);
-                                if (tex->fmt == 1 || tex->fmt == 7) {
-                                    EMIT(0xE3001001, 0x8000);
-                                    EMIT(0xFD100000, (u32)tex->data.ci4.tlut);
-                                    EMIT(0xE8000000, 0);
-                                    EMIT(0xF5000100 | ((t & 0xF) << 4), 0x07000000);
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF0000000, 0x0703C000);
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xFD500000, (u32)tex->data.ci4.pixels);
-                                    EMIT(0xF5500000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5400000 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((t & 0xF) << 20) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
-                                } else if (tex->fmt == 2 || tex->fmt == 8) {
-                                    EMIT(0xE3001001, 0x8000);
-                                    EMIT(0xFD100000, (u32)tex->data.ci8.tlut);
-                                    EMIT(0xE8000000, 0);
-                                    EMIT(0xF5000100, 0x07000000);
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF0000000, 0x073FC000);
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xFD500000, (u32)tex->data.ci8.pixels);
-                                    EMIT(0xF5500000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((((s32)(tex->w * tex->h) + 1) >> 1) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, (s32)tex->w / 8) - 1) / MAX(1, (s32)tex->w / 8)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5480000 | ((((s32)((u32)tex->w + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
-                                } else if (tex->fmt == 6) {
-                                    EMIT(0xE3001001, 0);
-                                    EMIT(0xFD700000, (u32)tex->data.pixels);
-                                    EMIT(0xF5700000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5600000 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
-                                } else if (tex->fmt == 9) {
-                                    EMIT(0xE3001001, 0);
-                                    EMIT(0xFD700000, (u32)tex->data.pixels);
-                                    EMIT(0xF5700000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((((s32)(tex->w * tex->h) + 1) >> 1) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, (s32)tex->w / 8) - 1) / MAX(1, (s32)tex->w / 8)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5680000 | ((((s32)((u32)tex->w + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
-                                } else if (tex->fmt == 5) {
-                                    EMIT(0xE3001001, 0);
-                                    EMIT(0xFD180000, (u32)tex->data.pixels);
-                                    EMIT(0xF5180000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((s32)(tex->w * tex->h) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, ((s32)tex->w * 4) / 8) - 1) / MAX(1, ((s32)tex->w * 4) / 8)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5180000 | ((((tex->w * 2 + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
+                                EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                if (tex->fmt == T64_FMT_CI4_OPAQUE || tex->fmt == T64_FMT_CI4_XLU) {
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, GBI_TEXTLUT_RGBA16_W1);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.ci4.tlut);
+                                    EMIT(GBI_CMD_RDPTILESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_TLUT_W0 | ((t & BIT_MASK_4) << 4), GBI_TILE_LOAD_W1);
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADTLUT_W0, GBI_LOADTLUT_CI4_W1);
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_CI_W0, (u32)tex->data.ci4.pixels);
+                                    EMIT(GBI_CMD_SETTILE_CI_LOAD_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_CI4_W0 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((t & BIT_MASK_4) << 20) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
+                                } else if (tex->fmt == T64_FMT_CI8_OPAQUE || tex->fmt == T64_FMT_CI8_XLU) {
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, GBI_TEXTLUT_RGBA16_W1);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.ci8.tlut);
+                                    EMIT(GBI_CMD_RDPTILESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_TLUT_W0, GBI_TILE_LOAD_W1);
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADTLUT_W0, GBI_LOADTLUT_CI8_W1);
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_CI_W0, (u32)tex->data.ci8.pixels);
+                                    EMIT(GBI_CMD_SETTILE_CI_LOAD_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((((s32)(tex->w * tex->h) + 1) >> 1) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 8) - 1) / MAX(1, (s32)tex->w / 8)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_CI8_W0 | ((((s32)((u32)tex->w + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
+                                } else if (tex->fmt == T64_FMT_IA4) {
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_IA_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTILE_IA_LOAD_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((((s32)(tex->w * tex->h) + 3) >> 2) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 16) - 1) / MAX(1, (s32)tex->w / 16)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_IA4_W0 | ((((s32)(((u32)tex->w >> 1) + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
+                                } else if (tex->fmt == T64_FMT_IA8) {
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_IA_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTILE_IA_LOAD_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((((s32)(tex->w * tex->h) + 1) >> 1) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, (s32)tex->w / 8) - 1) / MAX(1, (s32)tex->w / 8)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_IA8_W0 | ((((s32)((u32)tex->w + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
+                                } else if (tex->fmt == T64_FMT_RGBA32) {
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA32_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTILE_RGBA32_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((s32)(tex->w * tex->h) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, ((s32)tex->w * 4) / 8) - 1) / MAX(1, ((s32)tex->w * 4) / 8)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_RGBA32_W0 | ((((tex->w * 2 + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 } else {
-                                    EMIT(0xE3001001, 0);
-                                    EMIT(0xFD100000, (u32)tex->data.pixels);
-                                    EMIT(0xF5100000 | (tmem & 0x1FF),
-                                         0x07000000 | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xE6000000, 0);
-                                    EMIT(0xF3000000,
-                                         ((MIN((s32)(tex->w * tex->h) - 1, 0x7FF) & 0xFFF) << 12) |
-                                         0x07000000 |
-                                         (((0x800 + MAX(1, ((s32)tex->w * 2) / 8) - 1) / MAX(1, ((s32)tex->w * 2) / 8)) & 0xFFF));
-                                    EMIT(0xE7000000, 0);
-                                    EMIT(0xF5100000 | ((((tex->w * 2 + 7) >> 3) & 0x1FF) << 9) | (tmem & 0x1FF),
-                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & 0xF) << 14) |
-                                         (((8 - mask_t) & 0xF) << 10) | ((clamp & 3) << 8) |
-                                         ((mask_s & 0xF) << 4) | ((8 - mask_s) & 0xF));
-                                    EMIT(0xF2000000, ((t & 7) << 24) | ((((tex->w - 1) * 4) & 0xFFF) << 12) | (((tex->h - 1) * 4) & 0xFFF));
+                                    EMIT(GBI_CMD_SETOTHERMODE_H_TEXTLUT_W0, 0);
+                                    EMIT(GBI_CMD_SETTIMG_RGBA16_W0, (u32)tex->data.pixels);
+                                    EMIT(GBI_CMD_SETTILE_RGBA16_W0 | (tmem & GBI_TMEM_MASK),
+                                         GBI_TILE_LOAD_W1 | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_RDPLOADSYNC_W0, 0);
+                                    EMIT(GBI_CMD_LOADBLOCK_W0,
+                                         ((MIN((s32)(tex->w * tex->h) - 1, GBI_LOADBLOCK_MAX_TEXELS) & GBI_COORD_12BIT_MASK) << 12) |
+                                         GBI_TILE_LOAD_W1 |
+                                         (((GBI_LOADBLOCK_DXT_ONE + MAX(1, ((s32)tex->w * 2) / 8) - 1) / MAX(1, ((s32)tex->w * 2) / 8)) & GBI_COORD_12BIT_MASK));
+                                    EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                                    EMIT(GBI_CMD_SETTILE_RGBA16_W0 | ((((tex->w * 2 + 7) >> 3) & GBI_TMEM_MASK) << 9) | (tmem & GBI_TMEM_MASK),
+                                         ((t & 7) << 24) | ((clamp & 3) << 18) | ((mask_t & BIT_MASK_4) << 14) |
+                                         (((8 - mask_t) & BIT_MASK_4) << 10) | ((clamp & 3) << 8) |
+                                         ((mask_s & BIT_MASK_4) << 4) | ((8 - mask_s) & BIT_MASK_4));
+                                    EMIT(GBI_CMD_SETTILESIZE_W0, ((t & 7) << 24) | ((((tex->w - 1) * 4) & GBI_COORD_12BIT_MASK) << 12) | (((tex->h - 1) * 4) & GBI_COORD_12BIT_MASK));
                                 }
                             }
                             t++;
                         }
 
                         if (tex_cnt == 2) {
-                            EMIT(0xE3000A01, 0x00100000);
-                            EMIT(0xFC177E04, 0x2FFD7FF9);
-                            EMIT(0xE200001C, 0x0C192230);
-                            EMIT(0xD7000802, 0x80008000);
+                            EMIT(GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0, GBI_CYCLE_2CYCLE_W1);
+                            EMIT(GBI_CMD_SETCOMBINE_DUALTEX_W0, GBI_COMBINE_DUALTEX_W1);
+                            EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_2CYC_DUAL_TEX_W1);
+                            EMIT(GBI_CMD_TEXTURE_T1_ON_W0, GBI_TEXTURE_SCALE_HALF_W1);
                         }
 
                         {
@@ -858,93 +978,93 @@ void t64rq_flush_display_lists(void) {
                                 if (rn == NULL) {
                                     break;
                                 }
-                                flip = rn->flags & 1;
+                                flip = rn->flags & T64RQ_DRAW_FLAG_MIRROR_FLIP;
                                 if (cur_flip != flip) {
                                     cur_flip = flip;
-                                    EMIT_DF(0xDA380007, (u32)g13->mtx_proj);
+                                    EMIT_DF(GBI_CMD_MTX_PROJ_LOAD_W0, (u32)g13->mtx_proj);
                                     if (cur_flip != 0) {
-                                        EMIT_DF(0xD9FFFBFF, 0);
-                                        EMIT(0xD9FFFFFF, 0x200);
-                                        EMIT_DF(0xDA380005, (u32)g_gfx_mirror_view_mtx);
+                                        EMIT_DF(GBI_CMD_GEOMODE_CLR_CULL_BACK_W0, 0);
+                                        EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_CULL_FRONT_W1);
+                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, (u32)g_gfx_mirror_view_mtx);
                                     } else {
-                                        EMIT_DF(0xD9FFFDFF, 0);
-                                        EMIT(0xD9FFFFFF, 0x400);
-                                        EMIT_DF(0xDA380005, (u32)g_gfx_mirror_view_mtx - 0x1A8);
+                                        EMIT_DF(GBI_CMD_GEOMODE_CLR_CULL_FRONT_W0, 0);
+                                        EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_CULL_BACK_W1);
+                                        EMIT_DF(GBI_CMD_MTX_PROJ_MUL_W0, (u32)g_gfx_mirror_view_mtx - T64RQ_VIEW_MTX_MIRROR_OFFSET);
                                     }
                                 }
-                            if (rn->flags & 0x10) {
+                            if (rn->flags & T64RQ_DRAW_FLAG_PRIM_COLOR) {
                                 if (prim_mode != 3) {
-                                    EMIT(0xFA0000FF, rn->obj->prim_col);
+                                    EMIT(GBI_CMD_SETPRIMCOLOR_MINLOD_W0, rn->obj->prim_col);
                                 }
                             } else if (tex_cnt == 2) {
                                 if (prim_mode != 2) {
-                                    EMIT(0xFA000000 | g_t64rq_dual_tex_prim_alpha,
+                                    EMIT(GBI_CMD_SETPRIMCOLOR_W0 | g_t64rq_dual_tex_prim_alpha,
                                          (g_t64rq_dual_tex_prim_alpha << 24) | (g_t64rq_dual_tex_prim_alpha << 16) | (g_t64rq_dual_tex_prim_alpha << 8) | g_t64rq_dual_tex_prim_alpha);
                                 }
                             } else {
                                 if (prim_mode != 1) {
-                                    EMIT(0xFA0000FF, 0xFFFFFFFF);
+                                    EMIT(GBI_CMD_SETPRIMCOLOR_MINLOD_W0, GBI_PRIMCOLOR_WHITE_W1);
                                 }
                             }
-                            lit = (rn->flags & 0x16) == 0;
+                            lit = (rn->flags & T64RQ_DRAW_FLAG_UNLIT_MASK) == 0;
                             if (lit_state != lit) {
                                 lit_state = lit;
                                 if (lit != 0) {
-                                    EMIT(0xD9FFFFFF, 0x20000);
+                                    EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_LIGHTING_W1);
                                     if (g13->unlit_mode != 0) {
-                                        EMIT(0xFC6278C4, 0xFFF3FFFF);
+                                        EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
                                     } else {
-                                        EMIT(0xFC127E24, 0xFFFFF3F9);
+                                        EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
                                     }
                                 } else {
-                                    EMIT(0xD9FDFFFF, 0);
-                                    EMIT(0xFC11FE23, 0xFFFFF3F9);
+                                    EMIT(GBI_CMD_GEOMODE_CLR_LIGHT_W0, 0);
+                                    EMIT(GBI_CMD_SETCOMBINE_SHADEPRIM_W0, GBI_COMBINE_MODULATE_W1);
                                 }
                             }
-                            EMIT(0xE7000000, 0);
+                            EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
                             if (rn->lights != NULL) {
                                 if (cur_lights != rn->lights) {
                                     LightGroup *lg = rn->lights;
                                     s32 n = lg->num_lights;
                                     s32 i = 1;
                                     u8 *lp = lg->lights[0];
-                                    s32 off = 6;
-                                    EMIT(cmd_db02, n * 0x18);
+                                    s32 off = T64RQ_LIGHT_DMEM_BASE_OFF;
+                                    EMIT(cmd_numlight, n * T64RQ_NUMLIGHT_STRIDE);
                                     while (1) {
                                         if (i > n) {
                                             break;
                                         }
-                                        EMIT(0xDC08000A | ((off & 0xFF) << 8), (u32)lp);
-                                        lp += 0x10;
+                                        EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((off & BYTE_MASK) << 8), (u32)lp);
+                                        lp += T64RQ_LIGHT_STRUCT_SIZE;
                                         off += 3;
                                         i++;
                                     }
-                                    EMIT(0xDC08000A | ((((n + 1) * 3 + 3) & 0xFF) << 8), (u32)lg);
-                                    EMIT(cmd_db02, n * 0x18);
+                                    EMIT(GBI_CMD_MOVEMEM_LIGHT_BASE_W0 | ((((n + 1) * 3 + 3) & BYTE_MASK) << 8), (u32)lg);
+                                    EMIT(cmd_numlight, n * T64RQ_NUMLIGHT_STRIDE);
                                     cur_lights = rn->lights;
                                 }
                             }
-                            EMIT(0xDA380000, (u32)rn->obj->mtx);
+                            EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, (u32)rn->obj->mtx);
                             if (rn->seg6 != 0) {
-                                EMIT(0xDB060008, rn->seg6);
+                                EMIT(GBI_CMD_MW_SEG2_W0, rn->seg6);
                             } else {
-                                EMIT(0xDB060008, rn->sub->seg_addr);
+                                EMIT(GBI_CMD_MW_SEG2_W0, rn->sub->seg_addr);
                             }
-                            EMIT(0xDE000000, rn->sub->dl_addr);
-                            EMIT(0xD8380002, 0x40);
+                            EMIT(GBI_CMD_DL_PUSH_W0, rn->sub->dl_addr);
+                            EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
                             rn = rn->next;
                             }
                         }
 
                         if (tex_cnt == 2) {
-                            EMIT(0xE7000000, 0);
-                            EMIT(0xE3000A01, 0);
+                            EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
+                            EMIT(GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0, 0);
                             if (g13->unlit_mode != 0) {
-                                EMIT(0xFC6278C4, 0xFFF3FFFF);
+                                EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
                             } else {
-                                EMIT(0xFC127E24, 0xFFFFF3F9);
+                                EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
                             }
-                            EMIT(0xD7000002, 0x80008000);
+                            EMIT(GBI_CMD_TEXTURE_T0_ON_W0, GBI_TEXTURE_SCALE_HALF_W1);
                         }
                     }
                 }
@@ -1003,7 +1123,7 @@ u32 t64rq_load_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_han
                 break;
             }
             id = *p;
-            if (id == 0x1835) {
+            if (id == T64RQ_EYEBALL_TEX_ROM_ID) {
                 g_em_eyeball_tex_slot = i;
             }
             if (j > 0) {

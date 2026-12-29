@@ -2,6 +2,161 @@
 #include "types.h"
 #include "common.h"
 #include "re2_enums.h"
+#include "re2_constants.h"
+
+/* Spider AI routine state words */
+#define SPIDER_RTN_FLOOR_WALK          0x01010000
+#define SPIDER_RTN_WALL_DROP           0x01040000
+#define SPIDER_RTN_TURN_TARGET         0x01050000
+#define SPIDER_RTN_MELEE_ATTACK        0x01070000
+#define SPIDER_RTN_SPIT_ATTACK         0x01080000
+#define SPIDER_RTN_EVADE               0x01090000
+#define SPIDER_RTN_CORPSE              0x07000000
+#define SPIDER_SUB_STEP_1              0x100
+
+/* Spider packed animation control words & playback speeds */
+#define SPIDER_ANIM_SPD_STD            0x400
+#define SPIDER_ANIM_SPD_DEATH          0x200
+#define SPIDER_ANIM_FLAGS_STD          0x300
+#define SPIDER_ANIM_FLINCH             0x01000300
+#define SPIDER_ANIM_WALL_DROP_START    0x01090000
+#define SPIDER_ANIM_WALK_TURN          0x02000300
+#define SPIDER_ANIM_TURN_RAND          0x03000300
+#define SPIDER_ANIM_REAR_UP            0x04000300
+#define SPIDER_ANIM_LUNGE              0x05000300
+#define SPIDER_ANIM_LUNGE_RECOVER      0x07000300
+#define SPIDER_ANIM_EVADE              0x08000300
+#define SPIDER_ANIM_DROP_LAND          0x09000300
+#define SPIDER_ANIM_SPIT_FIRE          0x0A000300
+#define SPIDER_ANIM_SPIT_WINDUP        0x0B000300
+#define SPIDER_ANIM_DIE_COLLAPSE       0x0C000700
+#define SPIDER_ANIM_DIE_CEIL_FALL      0x0C090000
+#define SPIDER_ANIM_DIE_TWITCH         0x0D000700
+#define SPIDER_ANIM_SURFACE_CLIMB      0x0E000300
+
+/* Spider be_flg, collision, keyframe, game-state, and part flags */
+#define SPIDER_GAME_PARTNER_ACTIVE_FLG 0x10000000
+#define SPIDER_SND_EVT_TRANSITION_FLG  0x20
+#define SPIDER_BE_FLG_AIM_CLEAR_MASK   0xE3FFFFFF
+#define SPIDER_BE_FLG_HIGH_CLEAR_MASK  0xE7FFFFFF
+#define SPIDER_BE_FLG_TOP_CLEAR_MASK   0xEFFFFFFF
+#define SPIDER_BE_FLG_AIM_LOW          0x04000000
+#define SPIDER_BE_FLG_AIM_MID          0x08000000
+#define SPIDER_BE_FLG_AIM_FLOOR        0x0C000000
+#define SPIDER_BE_FLG_AIM_HIGH         0x10000000
+#define SPIDER_BE_FLG_AIM_CEIL         0x18000000
+#define SPIDER_BE_FLG_CORPSE           0x42
+#define SPIDER_BE_FLG_BLOOD_SHADOW     0x400
+#define SPIDER_COL_FLG_INVULN          0x80
+#define SPIDER_COL_FLG_INVULN_CLR      0x7F
+#define SPIDER_KF_SPIT_FIRE_BIT        0x10000
+#define SPIDER_KF_BURST_DONE_BIT       0x40000
+#define SPIDER_KF_DIE_DONE_BIT         0x80000
+#define SPIDER_KF_FOOTSTEP_SE_BIT      0x100000
+#define SPIDER_SCA_CHECK_WALL_BIT      0x200
+#define SPIDER_SCA_CHECK_CEIL_BIT      0x400
+#define SPIDER_SCA_CHECK_RADIUS        0x320
+#define SPIDER_PART_ABDOMEN            0x13
+#define SPIDER_PART_ABDOMEN_U          0x13U
+#define SPIDER_PART_COUNT_U            0x14U
+#define SPIDER_PART_DETACH_FLG         0x4A
+#define SPIDER_PART_ATTACHED_MASK      0x4B
+#define SPIDER_PART_ACID_DETACH_FLG    0x1062
+#define SPIDER_PART_DISSOLVE_FLG       0x10
+#define SPIDER_LEG_STATE_DONE_IDX      0x24
+#define SPIDER_LEG_STATE_DONE_VAL      0x0E
+
+/* Spider distances, angle thresholds, speeds, timers, FX, and tints */
+#define SPIDER_DIST_MASK               0x3FFFFFFF
+#define SPIDER_DIST_FLAG_MASK          0xC0000000
+#define SPIDER_DIST_PARTNER_VALID      0x40000000
+#define SPIDER_DIST_FAR_TURN_U         0x1F40U
+#define SPIDER_DIST_MELEE_MAX_U        0x1D4CU
+#define SPIDER_DIST_AMBUSH_TRIG_U      0x1C20U
+#define SPIDER_DIST_SPIT_MAX_U         0x1770U
+#define SPIDER_DIST_MID_THRESH_U       0xBB8U
+#define SPIDER_DIST_MID_THRESH         0xBB8
+#define SPIDER_DIST_NEAR_MIN_U         0x3E8U
+#define SPIDER_DIST_SPIT_CLOSE         3000
+#define SPIDER_DIST_WALK_STOP          1500
+#define SPIDER_DIST_WALL_CLEAR_MIN     2500
+#define SPIDER_DIST_WALL_MARGIN        0x9C4
+#define SPIDER_DIST_INF                0x270F
+#define SPIDER_DIST_INF_DEC            9999
+#define SPIDER_FLOOR_HEIGHT_UNIT       1800
+#define SPIDER_AIM_HEIGHT_HIGH         0x1068
+#define SPIDER_AIM_HEIGHT_LOW          0x834
+#define SPIDER_MELEE_FLOOR_DIST        0x5DC
+#define SPIDER_MELEE_WALL_DIST         0x7D0
+#define SPIDER_MELEE_MAX_Y_DIFF        0x10CC
+#define SPIDER_MELEE_DAMAGE            0x14
+#define SPIDER_MELEE_RUMBLE_FORCE      0xC8
+#define SPIDER_ATTACK_PROB_MASK        0x340
+#define SPIDER_WALK_TIMER_MASK         0x2E
+#define SPIDER_TURN_STEP_SLOW          0x10
+#define SPIDER_TURN_STEP_RAND          0x18
+#define SPIDER_TURN_STEP_WALL          0x20
+#define SPIDER_TURN_STEP_MED           0x40
+#define SPIDER_TURN_STEP_EVADE         0x60
+#define SPIDER_SPD_WALK                0x64
+#define SPIDER_SPD_LUNGE               0x12C
+#define SPIDER_SPD_CLIMB_START         0x19
+#define SPIDER_SPD_CLIMB_EXIT          0x1C2
+#define SPIDER_SPD_WALL_DROP           0x1E0
+#define SPIDER_SPD_WATER_FLOAT         140
+#define SPIDER_SPD_W2F_EXIT            1225
+#define SPIDER_W2F_DROP_Y_OFS          475
+#define SPIDER_W2F_DROP_COOLDOWN       150
+#define SPIDER_C2W_DROP_Y_OFS          0x4E2
+#define SPIDER_DIE_CEIL_DROP_Y         0x320
+#define SPIDER_DIE_WATER_Y_OFS         0x46
+#define SPIDER_WALL_DESC_THRESH_Y      0xDAD
+#define SPIDER_WALL_DESC_BASE_Y        0xDAC
+#define SPIDER_WALL_DESC_ALT_OFS_Y     0x898
+#define SPIDER_WALL_DESC_STEP_DIV      100
+#define SPIDER_WALL_LAND_OFS_Y         0x190
+#define SPIDER_DROP_GRAV_STEP          0x28
+#define SPIDER_EVADE_BASE_ANGLE        0x380
+#define SPIDER_EVADE_BASE_SPEED        0x190
+#define SPIDER_TIMER_TURN_BASE         0x3C
+#define SPIDER_TIMER_AIM_BASE          0x14
+#define SPIDER_TIMER_CEIL_AIM_BASE     0x2D
+#define SPIDER_TIMER_WALL_IDLE_BASE    0x1E
+#define SPIDER_TIMER_SPIT_TURN         0x10
+#define SPIDER_TIMER_SPARK_HIT         0x14
+#define SPIDER_TIMER_SPARK_DIE         0x1E
+#define SPIDER_TIMER_FLAME_TICK        0x1E
+#define SPIDER_TIMER_DISSOLVE          0x5A
+#define SPIDER_TIMER_BLOOD_POOL        0x5A
+#define SPIDER_DISSOLVE_SCALE_INIT     0x64
+#define SPIDER_GIB_LEG_ROT_Z           0x258
+#define SPIDER_GIB_LEG_ROT_Y           0x78
+#define SPIDER_GIB_LEG_GRAV_Y          0x64
+#define SPIDER_GIB_ABDOMEN_ROT_Y       0xF0
+#define SPIDER_GIB_ACID_POS_Y          0x64
+#define SPIDER_GIB_ACID_POS_Z          0x400
+#define SPIDER_FX_POS_Y_WORLD          (-100)
+#define SPIDER_FX_CEIL_OFS_Y           0x320
+#define SPIDER_FX_WALL_OFS_X           0x190
+#define SPIDER_FX_WORLD_SPACE_FLG      0x80
+#define SPIDER_SPIT_CLOSE_ID           0x89
+#define SPIDER_SPIT_FAR_ID             0x88
+#define SPIDER_SPIT_CEIL_ID            0x8A
+#define SPIDER_SPIT_SCA_RAD            0x64
+#define SPIDER_SPIT_OFS_X              0x3E8
+#define SPIDER_SPIT_OFS_Z              0x64
+#define SPIDER_SPIT_ESP_BASE           0x1D001000
+#define SPIDER_WATER_SPLASH_ESP        0x1A002000
+#define SPIDER_BABY_SPAWN_GROUND_FLG   0x2002
+#define SPIDER_BABY_SPAWN_AIR_FLG      0x2004
+#define SPIDER_TINT_GIB_DARK           0x2F2F2F
+#define SPIDER_TINT_ACID_DARK          0x101F3F
+#define SPIDER_TINT_ACID_LIGHT         0x102F4F
+#define SPIDER_TINT_FIRE_CHAR          0x202F2F
+#define SPIDER_TINT_SPARK_CHAR         0x3F3F3F
+#define SPIDER_BLOOD_POOL_RGBA         0xBF10BF00
+#define SPIDER_TIMER_U16_SHIFT         16
+#define SPIDER_TIMER_U8_SHIFT          24
 
 typedef enum SpiderSurfaceMode {
     SPIDER_SURFACE_FLOOR       = 0,
@@ -1121,28 +1276,28 @@ void spider_floor_idle(SpiderIdleActor *actor) {
     } else {
         s1 = actor->dist_player_lo;
     }
-    s2 = spider_angle_diff_to_target(actor, 0x80);
-    spider_angle_diff_to_target(actor, 0x100);
-    if ((s16)spider_angle_diff_to_target(actor, 0x400) != 0 && s1 < 0x1F40U) {
-        actor->routine_word = 0x01050000;
+    s2 = spider_angle_diff_to_target(actor, ANGLE_11_25);
+    spider_angle_diff_to_target(actor, ANGLE_22_5);
+    if ((s16)spider_angle_diff_to_target(actor, ANGLE_90) != 0 && s1 < SPIDER_DIST_FAR_TURN_U) {
+        actor->routine_word = SPIDER_RTN_TURN_TARGET;
     }
     if (((SpiderGameStateFootstep *)g_game_state)->footstep_snd_flg & 1) {
-        actor->routine_word = 0x01090000;
+        actor->routine_word = SPIDER_RTN_EVADE;
         if (actor_rand_u8() & 1) {
-            actor->routine_word = 0x01050000;
+            actor->routine_word = SPIDER_RTN_TURN_TARGET;
         }
     }
     if (actor->attack_cooldown == 0) {
-        if (s1 < 0x1D4CU && s2 == 0 && s1 > 0xBB8U) {
-            actor->routine_word = 0x01070000;
+        if (s1 < SPIDER_DIST_MELEE_MAX_U && s2 == 0 && s1 > SPIDER_DIST_MID_THRESH_U) {
+            actor->routine_word = SPIDER_RTN_MELEE_ATTACK;
         }
-        if (s1 < 0x1770U && s2 == 0 && s1 > 0x3E8U) {
-            if ((0x340 >> (actor_rand_u8() & 0xF)) & 1) {
+        if (s1 < SPIDER_DIST_SPIT_MAX_U && s2 == 0 && s1 > SPIDER_DIST_NEAR_MIN_U) {
+            if ((SPIDER_ATTACK_PROB_MASK >> (actor_rand_u8() & 0xF)) & 1) {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01080000;
+                *rno = SPIDER_RTN_SPIT_ATTACK;
             } else {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01070000;
+                *rno = SPIDER_RTN_MELEE_ATTACK;
             }
         }
     }
@@ -1156,18 +1311,18 @@ void spider_floor_walk(SpiderFloorWalkWork *work, s32 anim_data, s32 anim_work) 
             s32 mot = k_spider_floor_walk_params[work->routine_word.b.b1 - 1].be_flg;
             work->routine_word.b.b2 = 1;
             work->spd_z = 0;
-            work->anim_ctrl = (mot << 24) + 0x300;
+            work->anim_ctrl = (mot << 24) + SPIDER_ANIM_FLAGS_STD;
         }
-        work->turn_timer = actor_rand_u8() & 0x2E;
+        work->turn_timer = actor_rand_u8() & SPIDER_WALK_TIMER_MASK;
     case SPIDER_WALK_STEP:
         work->rot_y += spider_angle_diff_to_target(work, k_spider_floor_walk_params[work->routine_word.b.b1 - 1].routine_2);
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         spider_play_footstep_se(work);
         spider_calc_leg_stride(work, 1);
         work->action_timer = work->spd_x;
         work->spd_x += k_spider_floor_walk_params[work->routine_word.b.b1 - 1].walk_flags;
-        if (--work->turn_timer == -1 || (work->spider_ai_state == 0 && (work->wall_edge_flg ? (work->ai_flags_b & 0x3FFFFFFF) < 1500 : work->ai_flags_a < 1500))) {
-            work->routine_word.w = 0x01000000;
+        if (--work->turn_timer == -1 || (work->spider_ai_state == 0 && (work->wall_edge_flg ? (work->ai_flags_b & SPIDER_DIST_MASK) < SPIDER_DIST_WALK_STOP : work->ai_flags_a < SPIDER_DIST_WALK_STOP))) {
+            work->routine_word.w = RE2_RTN_MOVE_0;
         }
         break;
     }
@@ -1180,12 +1335,12 @@ void spider_turn_random(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     switch (actor->routine.b.b2) {
     case SPIDER_TURN_RAND_INIT:
-        actor->anim_ctrl = 0x03000300;
+        actor->anim_ctrl = SPIDER_ANIM_TURN_RAND;
         actor->routine.b.b2 = 1;
-        actor->turn_timer = ((actor_rand_u8() & 0xFF) + 0xA) & 0x3F;
-        actor->action_timer = 0x18;
+        actor->turn_timer = ((actor_rand_u8() & BYTE_MASK) + 0xA) & BIT_MASK_6;
+        actor->action_timer = SPIDER_TURN_STEP_RAND;
         if (actor_rand_u8() & 1) {
-            actor->action_timer = -0x18;
+            actor->action_timer = -SPIDER_TURN_STEP_RAND;
         }
         if (actor->sub.surface_mode != 0) {
             actor->action_timer = -(u16)actor->action_timer;
@@ -1193,12 +1348,12 @@ void spider_turn_random(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     case SPIDER_TURN_RAND_STEP:
         actor->rot_y += actor->action_timer;
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         spider_play_footstep_se(actor);
         timer = (u16)actor->turn_timer - 1;
         actor->turn_timer = timer;
         if ((s16)timer == -1) {
-            actor->routine.w = 0x01000000;
+            actor->routine.w = RE2_RTN_MOVE_0;
         }
         return;
     }
@@ -1211,9 +1366,9 @@ void spider_turn_toward_target(SpiderTurnWork *work, s32 anim_data, s32 anim_wor
 
     switch (work->routine_word.b.b2) {
     case SPIDER_TURN_TGT_INIT:
-        work->anim_ctrl = (tbl.e[work->routine_word.b.b1 - 5].be_flg << 24) + 0x300;
+        work->anim_ctrl = (tbl.e[work->routine_word.b.b1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD;
         work->routine_word.b.b2 = 1;
-        work->action_timer = (actor_rand_u8() & 0x1F) + 0x3C;
+        work->action_timer = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_TURN_BASE;
     case SPIDER_TURN_TGT_STEP:
         d = spider_angle_diff_to_target(work, tbl.e[work->routine_word.b.b1 - 5].routine_2);
         work->rot_y += d;
@@ -1221,11 +1376,11 @@ void spider_turn_toward_target(SpiderTurnWork *work, s32 anim_data, s32 anim_wor
         if (work->action_timer == -1 || d == 0) {
             work->routine_word.b.b2 = 2;
         }
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         spider_play_footstep_se(work);
         break;
     case SPIDER_TURN_TGT_DONE:
-        work->routine_word.w = 0x01000000;
+        work->routine_word.w = RE2_RTN_MOVE_0;
         break;
     }
 }
@@ -1242,26 +1397,26 @@ void spider_floor_melee_attack(SpiderChaseWork *work, s32 anim_data, s32 anim_wo
     }
     switch (work->routine_word.b.b2) {
     case SPIDER_MELEE_INIT:
-        work->anim_ctrl = 0x04000300;
+        work->anim_ctrl = SPIDER_ANIM_REAR_UP;
         work->routine_word.b.b2 = 1;
         work->spd_z = 0;
     case SPIDER_MELEE_REAR_UP:
         {
-            s32 r = skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
-            work->spd_x = 0x64;
+            s32 r = skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+            work->spd_x = SPIDER_SPD_WALK;
             work->routine_word.b.b2 += r;
             actor_apply_local_vel_xz(work, 0);
         }
         break;
     case SPIDER_MELEE_AIM_INIT:
-        work->anim_ctrl = 0x05000300;
-        work->turn_timer = (actor_rand_u8() & 0x1F) + 0x14;
+        work->anim_ctrl = SPIDER_ANIM_LUNGE;
+        work->turn_timer = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_AIM_BASE;
         work->routine_word.b.b2 = 3;
     case SPIDER_MELEE_AIM_TURN:
         {
-            s16 d = actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, 0x40);
+            s16 d = actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, SPIDER_TURN_STEP_MED);
             work->rot_y += d;
-            skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+            skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
             if (d == 0) {
                 work->routine_word.b.b2 = 4;
             }
@@ -1271,38 +1426,38 @@ void spider_floor_melee_attack(SpiderChaseWork *work, s32 anim_data, s32 anim_wo
         }
         break;
     case SPIDER_MELEE_LUNGE_INIT:
-        work->anim_ctrl = 0x05000300;
+        work->anim_ctrl = SPIDER_ANIM_LUNGE;
         work->routine_word.b.b2 = 5;
-        work->turn_timer = (actor_rand_u8() & 0x1F) + 0xA;
-        work->spd_x = 0x12C;
+        work->turn_timer = (actor_rand_u8() & BIT_MASK_5) + 0xA;
+        work->spd_x = SPIDER_SPD_LUNGE;
     case SPIDER_MELEE_LUNGE_STEP:
         {
             s32 flag = 0;
-            actor_turn_toward_xz(work, target->pos_x, target->pos_z, 0x10);
+            actor_turn_toward_xz(work, target->pos_x, target->pos_z, SPIDER_TURN_STEP_SLOW);
             actor_apply_local_vel_xz(work, work->walk_mode_idx);
-            skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
-            if (--work->turn_timer == -1 || work->actor_slot_idx != 0xFF || (work->sca_flg & 1) ||
-                actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, 0x200) != 0) {
+            skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+            if (--work->turn_timer == -1 || work->actor_slot_idx != INVALID_IDX_U8 || (work->sca_flg & 1) ||
+                actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, ANGLE_45) != 0) {
                 flag = 1;
             }
             if (flag != 0) {
                 work->routine_word.b.b2 = 6;
             }
-            if (spider_check_melee_targets(work, 0x5DC, 0x10CC) != 0) {
+            if (spider_check_melee_targets(work, SPIDER_MELEE_FLOOR_DIST, SPIDER_MELEE_MAX_Y_DIFF) != 0) {
                 work->routine_word.b.b2 = 6;
             }
         }
         break;
     case SPIDER_MELEE_RECOVER_INIT:
-        work->anim_ctrl = 0x07000300;
-        work->spd_x = 0x64;
+        work->anim_ctrl = SPIDER_ANIM_LUNGE_RECOVER;
+        work->spd_x = SPIDER_SPD_WALK;
         work->routine_word.b.b2 = 7;
     case SPIDER_MELEE_RECOVER_ANIM:
         actor_apply_local_vel_xz(work, work->walk_mode_idx);
-        work->routine_word.b.b2 += skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        work->routine_word.b.b2 += skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_MELEE_DONE:
-        work->routine_word.w = 0x01000000;
+        work->routine_word.w = RE2_RTN_MOVE_0;
         work->leg_state_a = 0xF;
         break;
     }
@@ -1316,15 +1471,15 @@ void spider_spit_poison_state(SpiderActor *actor, s32 anim_data, s32 anim_work) 
     switch (actor->routine.b.b2) {
     case SPIDER_SPIT_STATE_INIT:
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x0B000300;
+        actor->anim_ctrl = SPIDER_ANIM_SPIT_WINDUP;
         spider_spawn_poison_spit((SpiderSpitWork *)actor, actor->sub.surface_mode + 8, (s16)(actor->rot_y + (u16)actor->sub.walk_mode_idx));
     case SPIDER_SPIT_STATE_ANIM:
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_SPIT_STATE_EXEC:
         if (spider_spit_poison_exec((SpiderAttackWork *)actor, anim_data, anim_work) != 0) {
 finish_spit:
-            actor->routine.w = 0x01000000;
+            actor->routine.w = RE2_RTN_MOVE_0;
             actor->sub.attack_cooldown = 0xF;
         }
         break;
@@ -1343,26 +1498,26 @@ s32 spider_spit_poison_exec(SpiderAttackWork *work, s32 anim_data, s32 anim_work
     switch (work->routine_3) {
     case SPIDER_SPIT_EXEC_INIT:
         work->routine_3 = 1;
-        work->anim_ctrl = 0x0A000300;
+        work->anim_ctrl = SPIDER_ANIM_SPIT_FIRE;
     case SPIDER_SPIT_EXEC_FIRE:
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
-        if (*work->keyframe_flg_ptr & 0x10000) {
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+        if (*work->keyframe_flg_ptr & SPIDER_KF_SPIT_FIRE_BIT) {
             work->routine_3 = 2;
             sndmgr_queue_actor_sfx(3, work);
             if (work->spider_ai_state < 2) {
                 spider_spawn_poison_spit(work, work->spider_ai_state + 8, (s16)(work->rot_y + work->walk_mode_idx));
             } else {
-                if ((work->wall_edge_flg != 0) ? ((work->ai_flags_b & 0x3FFFFFFF) < 3000) : (work->ai_flags_a < 3000)) {
-                    id = 0x89;
+                if ((work->wall_edge_flg != 0) ? ((work->ai_flags_b & SPIDER_DIST_MASK) < SPIDER_DIST_SPIT_CLOSE) : (work->ai_flags_a < SPIDER_DIST_SPIT_CLOSE)) {
+                    id = SPIDER_SPIT_CLOSE_ID;
                 } else {
-                    id = 0x88;
+                    id = SPIDER_SPIT_FAR_ID;
                 }
                 spider_spawn_poison_spit(work, id, spider_calc_wall_spit_angle(work));
             }
         }
         break;
     case SPIDER_SPIT_EXEC_FOLLOW:
-        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400) != 0) {
+        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
             work->routine_3 = 3;
         }
         break;
@@ -1385,7 +1540,7 @@ void spider_sidestep_evade(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     }
     switch (actor->routine.b.b2) {
     case SPIDER_EVADE_INIT:
-        actor->anim_ctrl = 0x08000300;
+        actor->anim_ctrl = SPIDER_ANIM_EVADE;
         actor->routine.b.b2 = 1;
         move_vec.vy = actor_atan2_xz(
             actor->pos.h.x_lo,
@@ -1393,21 +1548,21 @@ void spider_sidestep_evade(SpiderActor *actor, s32 anim_data, s32 anim_work) {
             a3->pos.h.x_lo,
             a3->pos.h.z_lo);
         move_vec.vx = 0;
-        { s32 r1 = actor_rand_u8(); s32 r2 = actor_rand_u8(); s32 t = (r1 & 0xFF) + 0x380; move_vec.vy += t + ((r2 & 1) << 0xB); }
+        { s32 r1 = actor_rand_u8(); s32 r2 = actor_rand_u8(); s32 t = (r1 & BYTE_MASK) + SPIDER_EVADE_BASE_ANGLE; move_vec.vy += t + ((r2 & 1) << 0xB); }
         move_vec.vz = 0;
         actor->turn_timer = move_vec.vy;
         gte_rot_matrix_yxz(&move_vec, &rot_mtx);
-        move_vec.vx = (actor_rand_u8() & 0x3F) + 0x190;
+        move_vec.vx = (actor_rand_u8() & BIT_MASK_6) + SPIDER_EVADE_BASE_SPEED;
         move_vec.vy = 0;
         move_vec.vz = 0;
         gte_apply_matrix_sv_asm(&rot_mtx, &move_vec, &actor->spd);
     case SPIDER_EVADE_STEP:
-        actor->rot_y += spider_angle_diff_to_target(actor, 0x60);
+        actor->rot_y += spider_angle_diff_to_target(actor, SPIDER_TURN_STEP_EVADE);
         actor_apply_local_vel_xz(actor, actor->sub.walk_mode_idx + actor->turn_timer, actor->sub.walk_mode_idx);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_EVADE_DONE:
-        actor->routine.w = 0x01000000;
+        actor->routine.w = RE2_RTN_MOVE_0;
         actor->sub.evade_flag = 0;
         break;
     }
@@ -1428,35 +1583,35 @@ void spider_ceiling_idle(SpiderIdleActor *actor) {
     } else {
         s1 = actor->dist_player_lo;
     }
-    s2 = spider_angle_diff_to_target(actor, 0x80);
-    spider_angle_diff_to_target(actor, 0x100);
-    spider_angle_diff_to_target(actor, 0x400);
+    s2 = spider_angle_diff_to_target(actor, ANGLE_11_25);
+    spider_angle_diff_to_target(actor, ANGLE_22_5);
+    spider_angle_diff_to_target(actor, ANGLE_90);
     if (((SpiderGameStateFootstep *)g_game_state)->footstep_snd_flg & 1) {
-        actor->routine_word = 0x01090000;
+        actor->routine_word = SPIDER_RTN_EVADE;
         if (actor_rand_u8() & 1) {
-            actor->routine_word = 0x01050000;
+            actor->routine_word = SPIDER_RTN_TURN_TARGET;
         }
     }
     if (actor->attack_cooldown == 0) {
-        if (s1 > 0xBB8U && s1 < 0x1D4CU) {
+        if (s1 > SPIDER_DIST_MID_THRESH_U && s1 < SPIDER_DIST_MELEE_MAX_U) {
             if (s2 != 0) {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01010000;
-            } else if ((0x340 >> (actor_rand_u8() & 0xF)) & 1) {
+                *rno = SPIDER_RTN_FLOOR_WALK;
+            } else if ((SPIDER_ATTACK_PROB_MASK >> (actor_rand_u8() & 0xF)) & 1) {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01070000;
+                *rno = SPIDER_RTN_MELEE_ATTACK;
             } else {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01010000;
+                *rno = SPIDER_RTN_FLOOR_WALK;
             }
         }
-        if (s1 < 0xBB8U && s2 == 0) {
-            if ((0x340 >> (actor_rand_u8() & 0xF)) & 1) {
+        if (s1 < SPIDER_DIST_MID_THRESH_U && s2 == 0) {
+            if ((SPIDER_ATTACK_PROB_MASK >> (actor_rand_u8() & 0xF)) & 1) {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01080000;
+                *rno = SPIDER_RTN_SPIT_ATTACK;
             } else {
                 s32 *rno = &actor->routine_word;
-                *rno = 0x01070000;
+                *rno = SPIDER_RTN_MELEE_ATTACK;
             }
         }
     }
@@ -1472,34 +1627,34 @@ void spider_ceiling_crawl(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     spider_floor_walk((SpiderFloorWalkWork *)actor, anim_data, anim_work);
     s1 = actor->sub.peer_spider;
-    s2 = 0x270F;
+    s2 = SPIDER_DIST_INF;
     if (s1 != NULL && s1->routine.b.b0 != 7) {
         dx = actor->pos.w.x - s1->pos.w.x;
         dz = actor->pos.w.z - s1->pos.w.z;
         s2 = gte_sqrt_u32(dx * dx + dz * dz);
         if (s1->sub.surface_mode < 2U) {
-            s2 = 0x270F;
+            s2 = SPIDER_DIST_INF;
         }
     }
-    if (sca_check_actor_collision(&actor->pos, 0x320, 1 << actor->floor_mask_idx, 0x200) == 0 &&
-        sca_check_actor_collision(&actor->pos, 0x320, 1 << actor->floor_mask_idx, 0x400) != 0) {
-        if (s2 < 0x9C4) {
+    if (sca_check_actor_collision(&actor->pos, SPIDER_SCA_CHECK_RADIUS, 1 << actor->floor_mask_idx, SPIDER_SCA_CHECK_WALL_BIT) == 0 &&
+        sca_check_actor_collision(&actor->pos, SPIDER_SCA_CHECK_RADIUS, 1 << actor->floor_mask_idx, SPIDER_SCA_CHECK_CEIL_BIT) != 0) {
+        if (s2 < SPIDER_DIST_WALL_MARGIN) {
             actor->routine.b.b1 = (s1 != NULL) ? 0xB : 4;
             actor->routine.hl.h2 = 0;
-        } else if (actor->sub.wall_drop_cooldown == 0 && !(((SpiderGameStateCeilSfx *)g_game_state)->snd_evt_flg & 0x20)) {
+        } else if (actor->sub.wall_drop_cooldown == 0 && !(((SpiderGameStateCeilSfx *)g_game_state)->snd_evt_flg & SPIDER_SND_EVT_TRANSITION_FLG)) {
             actor->sub.wall_dir_idx = spider_find_adjacent_wall((SpiderWallNavWork *)actor);
             if (actor->sub.wall_dir_idx != 0) {
                 { u32 z = (u32)actor; if ((z << 1) & 1U) { actor->sub.wall_dir_idx = 0; } }
                 ok = 0;
                 actor->sub.wall_dir_idx -= 1;
-                if (spider_check_wall_margin(actor, 0x400) == 0) {
-                    ok = spider_check_wall_margin(actor, -0x400) == 0;
+                if (spider_check_wall_margin(actor, ANGLE_90) == 0) {
+                    ok = spider_check_wall_margin(actor, -ANGLE_90) == 0;
                 }
                 if (ok != 0 && spider_check_target_near_wall((SpiderWallNearWork *)actor, actor->sub.cur_wall_hit, actor->sub.wall_dir_idx) != 0) {
                     actor->routine.b.b1 = 0xA;
                     actor->routine.hl.h2 = 0;
                     actor->sub.surface_active_flg = 1;
-                    ((SpiderGameStateCeilSfx *)g_game_state)->snd_evt_flg |= 0x20;
+                    ((SpiderGameStateCeilSfx *)g_game_state)->snd_evt_flg |= SPIDER_SND_EVT_TRANSITION_FLG;
                 }
             }
         } else {
@@ -1520,26 +1675,26 @@ void spider_ceiling_spit_attack(SpiderActor *actor, s32 anim_data, s32 anim_work
 
     switch (actor->routine.b.b2) {
     case SPIDER_CEIL_SPIT_INIT:
-        actor->anim_ctrl = 0x04000300;
+        actor->anim_ctrl = SPIDER_ANIM_REAR_UP;
         actor->routine.b.b2 = 1;
         actor->spd.vz = 0;
 
     case SPIDER_CEIL_SPIT_WINDUP:
-        anim_done = skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
-        actor->spd.vx = 0x64;
+        anim_done = skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+        actor->spd.vx = SPIDER_SPD_WALK;
         actor->routine.b.b2 += anim_done;
         actor_apply_local_vel_xz(actor, actor->sub.walk_mode_idx);
         break;
     case SPIDER_CEIL_SPIT_AIM_INIT:
-        actor->anim_ctrl = 0x05000300;
-        actor->turn_timer = (actor_rand_u8() & 0x1F) + 0x2D;
+        actor->anim_ctrl = SPIDER_ANIM_LUNGE;
+        actor->turn_timer = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_CEIL_AIM_BASE;
         actor->routine.b.b2 = 3;
 
     case SPIDER_CEIL_SPIT_AIM_TURN:
-        turn_step = spider_angle_diff_to_target(actor, 0x40);
+        turn_step = spider_angle_diff_to_target(actor, SPIDER_TURN_STEP_MED);
         actor->rot_y += turn_step;
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
-        if ((turn_step << 0x10) == 0) {
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+        if ((turn_step << SPIDER_TIMER_U16_SHIFT) == 0) {
             actor->routine.b.b2 = 4;
         }
         aim_timer = (u16)actor->turn_timer - 1;
@@ -1549,45 +1704,45 @@ void spider_ceiling_spit_attack(SpiderActor *actor, s32 anim_data, s32 anim_work
         }
         break;
     case SPIDER_CEIL_SPIT_FIRE_INIT:
-        actor->anim_ctrl = 0x05000300;
+        actor->anim_ctrl = SPIDER_ANIM_LUNGE;
         actor->routine.b.b2 = 5;
-        actor->turn_timer = (actor_rand_u8() & 0x1F) + 0xA;
+        actor->turn_timer = (actor_rand_u8() & BIT_MASK_5) + 0xA;
         actor->spit_cooldown = 1;
-        actor->spd.vx = 0x12C;
+        actor->spd.vx = SPIDER_SPD_LUNGE;
 
     case SPIDER_CEIL_SPIT_FIRE_LOOP:
-        actor->rot_y += spider_angle_diff_to_target(actor, 0x10);
+        actor->rot_y += spider_angle_diff_to_target(actor, SPIDER_TURN_STEP_SLOW);
         actor_apply_local_vel_xz(actor, actor->sub.walk_mode_idx);
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         spit_cd = actor->spit_cooldown - 1;
         actor->spit_cooldown = spit_cd;
-        if ((spit_cd << 0x18) == 0) {
+        if ((spit_cd << SPIDER_TIMER_U8_SHIFT) == 0) {
             sndmgr_queue_actor_sfx(3, actor);
-            spider_spawn_poison_spit((SpiderSpitWork *)actor, 0x8A, (s16)actor->rot_y);
+            spider_spawn_poison_spit((SpiderSpitWork *)actor, SPIDER_SPIT_CEIL_ID, (s16)actor->rot_y);
             actor->spit_cooldown = 0xC;
         }
         fire_timer = (u16)actor->turn_timer - 1;
         actor->turn_timer = fire_timer;
         should_stop = 0;
-        if (((s16)fire_timer == -1) || ((spider_angle_diff_to_target(actor, 0x200) << 0x10) != 0)) {
+        if (((s16)fire_timer == -1) || ((spider_angle_diff_to_target(actor, ANGLE_45) << SPIDER_TIMER_U16_SHIFT) != 0)) {
             should_stop = 1;
         }
-        if ((should_stop != 0) || (actor->sca_flg & 1) || (actor->actor_slot_idx != 0xFF)) {
+        if ((should_stop != 0) || (actor->sca_flg & 1) || (actor->actor_slot_idx != INVALID_IDX_U8)) {
             actor->routine.b.b2 = 6;
         }
         break;
     case SPIDER_CEIL_SPIT_RECOVER_INIT:
-        actor->anim_ctrl = 0x07000300;
-        actor->spd.vx = 0x64;
+        actor->anim_ctrl = SPIDER_ANIM_LUNGE_RECOVER;
+        actor->spd.vx = SPIDER_SPD_WALK;
         actor->routine.b.b2 = 7;
 
     case SPIDER_CEIL_SPIT_RECOVER_ANIM:
         actor_apply_local_vel_xz(actor, actor->sub.walk_mode_idx);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_CEIL_SPIT_DONE:
-        actor->routine.w = 0x01000000;
-        actor->sub.attack_cooldown = 0x3C;
+        actor->routine.w = RE2_RTN_MOVE_0;
+        actor->sub.attack_cooldown = SPIDER_TIMER_TURN_BASE;
         break;
     }
     spider_play_footstep_se(actor);
@@ -1598,41 +1753,41 @@ void spider_ceiling_to_wall(SpiderCeilCrawlWork *work, s32 anim_data, s32 anim_w
     switch (work->routine_word.b.b2) {
     case SPIDER_C2W_INIT:
         work->routine_word.b.b2 = 1;
-        work->rot_y &= 0xFFF;
-        work->turn_timer = (work->surface_timer - work->rot_y) & 0xFFF;
-        work->action_timer = 0x18;
-        if (work->turn_timer & 0x800) {
-            work->turn_timer = (work->rot_y - work->surface_timer) & 0xFFF;
+        work->rot_y &= ANGLE_MASK;
+        work->turn_timer = (work->surface_timer - work->rot_y) & ANGLE_MASK;
+        work->action_timer = SPIDER_TURN_STEP_RAND;
+        if (work->turn_timer & ANGLE_180) {
+            work->turn_timer = (work->rot_y - work->surface_timer) & ANGLE_MASK;
             work->action_timer = -work->action_timer;
         }
-        work->anim_ctrl = 0x03000300;
+        work->anim_ctrl = SPIDER_ANIM_TURN_RAND;
     case SPIDER_C2W_ALIGN_YAW:
         if (work->turn_timer > 0) {
             work->rot_y += work->action_timer;
-            work->turn_timer -= 0x18;
+            work->turn_timer -= SPIDER_TURN_STEP_RAND;
         } else {
             work->routine_word.b.b2 = 2;
             work->rot_y = work->surface_timer;
         }
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_C2W_CLIMB_INIT:
         work->routine_word.b.b2 = 3;
-        work->spd_x = 0x19;
+        work->spd_x = SPIDER_SPD_CLIMB_START;
         work->spd_z = 0;
         work->col_box = k_spider_surface_hitbox_tbl[1];
-        work->anim_ctrl = 0x0E000300;
+        work->anim_ctrl = SPIDER_ANIM_SURFACE_CLIMB;
     case SPIDER_C2W_CLIMB_ANIM:
         actor_apply_local_vel_xz(work, work->walk_mode_idx);
-        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400) != 0) {
-            work->routine_word.w = 0x01000000;
+        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
+            work->routine_word.w = RE2_RTN_MOVE_0;
             work->spider_ai_state = 2;
-            work->spd_x = 0x1C2;
+            work->spd_x = SPIDER_SPD_CLIMB_EXIT;
             actor_apply_local_vel_xz(work, work->walk_mode_idx);
             work->surface_active_flg = 0;
-            work->pos_y += 0x4E2;
+            work->pos_y += SPIDER_C2W_DROP_Y_OFS;
             work->ceil_target_y = work->pos_y;
-            ((SpiderGameStateCeilCrawl *)g_game_state)->snd_evt_flg &= ~0x20;
+            ((SpiderGameStateCeilCrawl *)g_game_state)->snd_evt_flg &= ~SPIDER_SND_EVT_TRANSITION_FLG;
             spider_wall_idle(work, anim_data, anim_work);
         }
         break;
@@ -1648,19 +1803,19 @@ void spider_ceiling_avoid_peer(SpiderActor *actor, s32 anim_data, s32 anim_work)
     peer = actor->sub.peer_spider;
     if (actor->routine.b.b2 == 0) {
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x02000300;
-        actor->turn_timer = 0x3C;
-        actor->action_timer = actor_calc_turn_step_xz(actor, peer->pos.w.x, peer->pos.w.z, 0x40);
+        actor->anim_ctrl = SPIDER_ANIM_WALK_TURN;
+        actor->turn_timer = SPIDER_TIMER_TURN_BASE;
+        actor->action_timer = actor_calc_turn_step_xz(actor, peer->pos.w.x, peer->pos.w.z, SPIDER_TURN_STEP_MED);
     }
     actor->rot_y += actor->action_timer;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     spider_play_footstep_se(actor);
     spider_calc_leg_stride((SpiderLegStrideWork *)actor, 1);
     actor->spd.vx += k_spider_ceil_avoid_speed;
     timer = (u16)actor->turn_timer - 1;
     actor->turn_timer = timer;
-    if ((timer << 0x10) == 0) {
-        actor->routine.w = 0x01000000;
+    if ((timer << SPIDER_TIMER_U16_SHIFT) == 0) {
+        actor->routine.w = RE2_RTN_MOVE_0;
     }
     if (!(actor->sca_flg & 1)) {
         actor_apply_local_vel_xz(actor, actor->sub.walk_mode_idx);
@@ -1678,13 +1833,13 @@ void spider_wall_init_pose(void *actor, s32 anim_data, s32 anim_work) {
         ((SpiderActor *)actor)->rot_x = ((SpiderActor *)actor)->rot_y;
     } else {
         ((SpiderActor *)actor)->rot_x = 0;
-        ((SpiderActor *)actor)->rot_z = 0x400;
+        ((SpiderActor *)actor)->rot_z = ANGLE_90;
     }
     ((SpiderActor *)actor)->col_box = k_spider_surface_hitbox_tbl[2];
     ((SpiderActor *)actor)->sub.surface_type = 1;
     ((SpiderActor *)actor)->sub.surface_timer = 0;
-    ((SpiderActor *)actor)->anim_ctrl = 0x300;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    ((SpiderActor *)actor)->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
 }
 
 void spider_wall_idle(SpiderWallDescendWork *work, s32 anim_data, s32 anim_work) {
@@ -1701,13 +1856,13 @@ void spider_wall_idle(SpiderWallDescendWork *work, s32 anim_data, s32 anim_work)
         target = (SpiderWallDescendWork *)g_player_actor;
     }
     dy = target->pos_y - work->pos_y;
-    if (dy >= 0xDAD) {
+    if (dy >= SPIDER_WALL_DESC_THRESH_Y) {
         h = aot_get_water_height_at(work->pos_x, work->pos_z);
         if (h >= work->surface_base_y) {
-            work->turn_timer = (dy - 0xDAC) / 100;
+            work->turn_timer = (dy - SPIDER_WALL_DESC_BASE_Y) / SPIDER_WALL_DESC_STEP_DIV;
         } else {
-            s32 base = work->pos_y + 0x898;
-            work->turn_timer = (h - base) / 100;
+            s32 base = work->pos_y + SPIDER_WALL_DESC_ALT_OFS_Y;
+            work->turn_timer = (h - base) / SPIDER_WALL_DESC_STEP_DIV;
             if (work->turn_timer < 0) {
                 work->turn_timer = 0;
             }
@@ -1722,24 +1877,24 @@ void spider_wall_idle(SpiderWallDescendWork *work, s32 anim_data, s32 anim_work)
         }
     }
     work->routine_1 = 2;
-    work->routine_2 = 0x100;
-    work->turn_timer = (actor_rand_u8() & 0xF) + 0x1E;
+    work->routine_2 = SPIDER_SUB_STEP_1;
+    work->turn_timer = (actor_rand_u8() & 0xF) + SPIDER_TIMER_WALL_IDLE_BASE;
 }
 
 void spider_wall_crawl_forward(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->routine.b.b2 == 0) {
         actor->routine.b.b2 = 1;
-        actor->spd.vx = 0x64;
+        actor->spd.vx = SPIDER_SPD_WALK;
         actor->spd.vy = 0;
         actor->spd.vz = 0;
-        actor->anim_ctrl = 0x02000300;
+        actor->anim_ctrl = SPIDER_ANIM_WALK_TURN;
     }
     if (actor->turn_timer != 0) {
         spider_move_along_surface(actor, 0, 0, 0);
         actor->turn_timer -= 1;
     }
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     spider_play_footstep_se(actor);
     if (actor->turn_timer == 0) {
         actor->routine.hl.h2 = 0;
@@ -1754,14 +1909,14 @@ void spider_wall_wait(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->routine.b.b2 == 0) {
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x300;
+        actor->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
     }
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     timer = (u16)actor->turn_timer - 1;
     actor->turn_timer = timer;
-    if ((timer << 0x10) == 0) {
-        if (actor->sub.target_is_partner != 0 ? ((actor->dist_partner.w & 0x3FFFFFFF) < 0xBB8U) : (actor->dist_player.w < 0xBB8U)) {
-            if ((0x340 >> (actor_rand_u8() & 0xF)) & 1) {
+    if ((timer << SPIDER_TIMER_U16_SHIFT) == 0) {
+        if (actor->sub.target_is_partner != 0 ? ((actor->dist_partner.w & SPIDER_DIST_MASK) < SPIDER_DIST_MID_THRESH_U) : (actor->dist_player.w < SPIDER_DIST_MID_THRESH_U)) {
+            if ((SPIDER_ATTACK_PROB_MASK >> (actor_rand_u8() & 0xF)) & 1) {
                 actor->routine.b.b1 = 7;
             } else {
                 actor->routine.b.b1 = 3;
@@ -1778,29 +1933,29 @@ void spider_wall_turn_to_target(SpiderWallClimbWork *work, s32 anim_data, s32 an
     switch (work->sub_state.bytes.sub) {
     case SPIDER_WALL_TURN_INIT:
         work->sub_state.bytes.sub = 1;
-        work->action_timer = spider_wall_angle_diff_to_target(work, 0x20);
+        work->action_timer = spider_wall_angle_diff_to_target(work, SPIDER_TURN_STEP_WALL);
         if (work->action_timer == 0) {
             work->routine_1 = 7;
             work->sub_state.pair = 0;
             break;
         }
-        work->turn_timer = (work->action_timer > 0) ? 0x400 : -0x400;
+        work->turn_timer = (work->action_timer > 0) ? ANGLE_90 : -ANGLE_90;
         if (work->wall_dir_idx == 0) {
             work->turn_timer = -work->turn_timer;
         }
     case SPIDER_WALL_TURN_STEP_INIT:
         work->sub_state.bytes.sub = 2;
         work->corpse_timer = (actor_rand_u8() & 0xF) + 0xF;
-        work->anim_ctrl = 0x02000300;
+        work->anim_ctrl = SPIDER_ANIM_WALK_TURN;
     case SPIDER_WALL_TURN_ROTATE:
         spider_rotate_on_wall(work, work->action_timer);
-        if ((work->surface_timer & 0xFFF) == (work->turn_timer & 0xFFF)) {
+        if ((work->surface_timer & ANGLE_MASK) == (work->turn_timer & ANGLE_MASK)) {
             work->routine_1 = 6;
             work->sub_state.pair = 0;
         } else if (--work->corpse_timer == 0) {
             work->sub_state.bytes.sub = 3;
             work->corpse_timer = (actor_rand_u8() & 0xF) + 1;
-            work->anim_ctrl = 0x300;
+            work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
         }
         break;
     case SPIDER_WALL_TURN_PAUSE:
@@ -1809,7 +1964,7 @@ void spider_wall_turn_to_target(SpiderWallClimbWork *work, s32 anim_data, s32 an
         }
         break;
     }
-    skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     spider_play_footstep_se(work);
 }
 
@@ -1825,7 +1980,7 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
             s16 *tbl = k_spider_wall_descent_angles;
             work->action_timer = tbl[actor_rand_u8() & 7];
         } else {
-            work->action_timer = 0x40;
+            work->action_timer = SPIDER_TURN_STEP_MED;
         }
         work->surface_active_flg = 1;
     case SPIDER_WALL_DESC_ROT_INIT:
@@ -1839,10 +1994,10 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
         if (v < 0) {
             v = -v;
         }
-        if (v == 0x20) {
-            work->anim_ctrl = 0x02000300;
+        if (v == SPIDER_TURN_STEP_WALL) {
+            work->anim_ctrl = SPIDER_ANIM_WALK_TURN;
         } else {
-            work->anim_ctrl = 0x01000300;
+            work->anim_ctrl = SPIDER_ANIM_FLINCH;
         }
     case SPIDER_WALL_DESC_ROTATE:
         spider_rotate_on_wall(work, work->action_timer);
@@ -1854,11 +2009,11 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
             u16 ang = work->surface_timer;
             s32 off;
             av = v;
-            off = av - 0x800;
-            if ((((ang & 0xFFF) + off) & 0xFFF) <= av * 2) {
-                if (((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg & 0x20) {
+            off = av - ANGLE_180;
+            if ((((ang & ANGLE_MASK) + off) & ANGLE_MASK) <= av * 2) {
+                if (((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg & SPIDER_SND_EVT_TRANSITION_FLG) {
                     work->routine_word.b.b2 = 4;
-                    work->anim_ctrl = 0x300;
+                    work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
                 } else {
                     work->routine_word.b.b2 = 5;
                 }
@@ -1867,7 +2022,7 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
         if (--work->corpse_timer == 0) {
             work->routine_word.b.b2 = 3;
             work->corpse_timer = (actor_rand_u8() & 0xF) + 0xF;
-            work->anim_ctrl = 0x300;
+            work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
         }
         break;
     case SPIDER_WALL_DESC_PAUSE:
@@ -1876,18 +2031,18 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
         }
         break;
     case SPIDER_WALL_DESC_WAIT_SLOT:
-        if (((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg & 0x20) {
+        if (((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg & SPIDER_SND_EVT_TRANSITION_FLG) {
             break;
         }
     case SPIDER_WALL_DESC_CRAWL_INIT:
         work->routine_word.b.b2 = 6;
-        work->surface_timer = 0x800;
+        work->surface_timer = ANGLE_180;
         work->surface_active_flg = 1;
-        ((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg |= 0x20;
-        work->spd_x = 0x64;
+        ((SpiderGameStateWallAmbush *)g_game_state)->snd_evt_flg |= SPIDER_SND_EVT_TRANSITION_FLG;
+        work->spd_x = SPIDER_SPD_WALK;
         work->spd_y = 0;
         work->spd_z = 0;
-        work->anim_ctrl = 0x02000300;
+        work->anim_ctrl = SPIDER_ANIM_WALK_TURN;
         break;
     case SPIDER_WALL_DESC_CRAWL:
         spider_move_along_surface(work, 0, 0, 0);
@@ -1898,7 +2053,7 @@ void spider_wall_turn_for_descent(SpiderWallAmbushWork *work, s32 anim_data, s32
         }
         break;
     }
-    skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     spider_play_footstep_se(work);
 }
 
@@ -1909,7 +2064,7 @@ void spider_wall_to_floor(SpiderWallDropWork *work, s32 anim_data, s32 anim_work
     s32 dx;
     s32 dz;
 
-    dist = 9999;
+    dist = SPIDER_DIST_INF_DEC;
     switch (work->routine_word.b.b2) {
     case SPIDER_W2F_INIT:
         work->routine_word.b.b2 = 1;
@@ -1922,7 +2077,7 @@ void spider_wall_to_floor(SpiderWallDropWork *work, s32 anim_data, s32 anim_work
         }
         work->spd_z = 0;
         work->col_box.box = k_spider_surface_hitbox_tbl[1];
-        work->anim_ctrl = 0x300;
+        work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
     case SPIDER_W2F_WAIT_CLEAR:
         s1 = work->wall_drop_link;
         if (s1 != NULL && s1->routine_word.b.b0 != 7) {
@@ -1930,36 +2085,36 @@ void spider_wall_to_floor(SpiderWallDropWork *work, s32 anim_data, s32 anim_work
             dz = work->pos_z - s1->pos_z;
             dist = gte_sqrt_u32(dx * dx + dz * dz);
             if (s1->spider_ai_state != 1) {
-                dist = 9999;
+                dist = SPIDER_DIST_INF_DEC;
             }
         }
-        if (dist > 2500) {
+        if (dist > SPIDER_DIST_WALL_CLEAR_MIN) {
             work->routine_word.b.b2 = 2;
-            work->anim_ctrl = 0x0E000300;
+            work->anim_ctrl = SPIDER_ANIM_SURFACE_CLIMB;
         }
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_W2F_CLIMB_DOWN:
         actor_apply_local_vel_yz(work, 0, work->surface_timer);
-        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400) != 0) {
+        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
             work->spider_ai_state = 1;
-            work->walk_mode_idx = 0x800;
+            work->walk_mode_idx = ANGLE_180;
             if (work->wall_dir_idx & 1) {
-                work->rot_y = work->rot_x + 0x800;
+                work->rot_y = work->rot_x + ANGLE_180;
             } else {
-                work->rot_y += 0x800;
+                work->rot_y += ANGLE_180;
             }
-            work->rot_z = 0x800;
-            work->wall_drop_flg = 150;
+            work->rot_z = ANGLE_180;
+            work->wall_drop_flg = SPIDER_W2F_DROP_COOLDOWN;
             work->rot_x = 0;
-            work->spd_x = 1225;
-            work->pos_y -= 475;
+            work->spd_x = SPIDER_SPD_W2F_EXIT;
+            work->pos_y -= SPIDER_W2F_DROP_Y_OFS;
             actor_apply_local_vel_xz(work, work->walk_mode_idx);
             work->col_box.box = k_spider_surface_hitbox_tbl[0];
             work->col_box.parts.z_ofs = 0;
-            work->routine_word.w = 0x01000000;
+            work->routine_word.w = RE2_RTN_MOVE_0;
             work->surface_active_flg = 0;
-            ((SpiderGameStateWallDrop *)g_game_state)->snd_evt_flg &= ~0x20;
+            ((SpiderGameStateWallDrop *)g_game_state)->snd_evt_flg &= ~SPIDER_SND_EVT_TRANSITION_FLG;
             work->surface_type = 0;
         }
         break;
@@ -1972,33 +2127,33 @@ void spider_wall_rush_attack(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     switch (actor->routine.b.b2) {
     case SPIDER_WALL_RUSH_INIT:
         actor->routine.b.b2 = 1;
-        actor->turn_timer = (actor_rand_u8() & 0xF) + 0x1E;
-        actor->spd.vx = 0x12C;
+        actor->turn_timer = (actor_rand_u8() & 0xF) + SPIDER_TIMER_WALL_IDLE_BASE;
+        actor->spd.vx = SPIDER_SPD_LUNGE;
         actor->spd.vy = 0;
         actor->spd.vz = 0;
-        actor->anim_ctrl = 0x04000300;
+        actor->anim_ctrl = SPIDER_ANIM_REAR_UP;
     case SPIDER_WALL_RUSH_WINDUP:
-        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
             actor->routine.b.b2 = 2;
-            actor->anim_ctrl = 0x05000300;
+            actor->anim_ctrl = SPIDER_ANIM_LUNGE;
         }
         break;
     case SPIDER_WALL_RUSH_CHARGE:
         spider_move_along_surface(actor, 0, 0, 0);
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         if ((spider_check_wall_margin(actor, actor->sub.surface_timer) != 0)
-            || (actor->actor_slot_idx != 0xFF)
+            || (actor->actor_slot_idx != INVALID_IDX_U8)
             || (actor->sca_flg & 1)) {
             actor->routine.b.b2 = 3;
-            actor->anim_ctrl = 0x07000300;
+            actor->anim_ctrl = SPIDER_ANIM_LUNGE_RECOVER;
         }
-        if (spider_check_melee_targets((SpiderPosActor *)actor, 0x7D0, 0x10CC) != 0) {
+        if (spider_check_melee_targets((SpiderPosActor *)actor, SPIDER_MELEE_WALL_DIST, SPIDER_MELEE_MAX_Y_DIFF) != 0) {
             actor->routine.b.b2 = 3;
-            actor->anim_ctrl = 0x07000300;
+            actor->anim_ctrl = SPIDER_ANIM_LUNGE_RECOVER;
         }
         break;
     case SPIDER_WALL_RUSH_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
             actor->routine.b.b1 = 4;
             actor->routine.hl.h2 = 0;
             actor->sub.wall_next_state = 0;
@@ -2015,25 +2170,25 @@ void spider_wall_spit_attack(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     switch (actor->routine.b.b2) {
     case SPIDER_WALL_SPIT_INIT:
         actor->routine.b.b2 = 1;
-        actor->turn_timer = 0x10;
-        actor->anim_ctrl = 0x01000300;
+        actor->turn_timer = SPIDER_TIMER_SPIT_TURN;
+        actor->anim_ctrl = SPIDER_ANIM_FLINCH;
     case SPIDER_WALL_SPIT_AIM_FIRE:
-        turn_step = spider_wall_angle_diff_to_target((SpiderWallAngleWork *)actor, 0x40);
+        turn_step = spider_wall_angle_diff_to_target((SpiderWallAngleWork *)actor, SPIDER_TURN_STEP_MED);
         spider_rotate_on_wall(actor, turn_step);
         if (turn_step == 0 || --actor->turn_timer == 0) {
             actor->routine.b.b2 = 2;
-            actor->anim_ctrl = 0x0B000300;
-            if ((actor->sub.target_is_partner != 0 ? (actor->dist_partner.w & 0x3FFFFFFF) : actor->dist_player.w) < 0xBB8U) {
-                spit_type = 0x89;
+            actor->anim_ctrl = SPIDER_ANIM_SPIT_WINDUP;
+            if ((actor->sub.target_is_partner != 0 ? (actor->dist_partner.w & SPIDER_DIST_MASK) : actor->dist_player.w) < SPIDER_DIST_MID_THRESH_U) {
+                spit_type = SPIDER_SPIT_CLOSE_ID;
             } else {
-                spit_type = 0x88;
+                spit_type = SPIDER_SPIT_FAR_ID;
             }
             spider_spawn_poison_spit((SpiderSpitWork *)actor, spit_type, spider_calc_wall_spit_angle(actor));
         }
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         break;
     case SPIDER_WALL_SPIT_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400) != 0) {
+        if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
             actor->routine.b.b1 = 4;
             actor->routine.hl.h2 = 0;
             actor->sub.wall_next_state = 0;
@@ -2057,7 +2212,7 @@ s32 spider_calc_wall_spit_angle(void *actor) {
     if (((SpiderActor *)actor)->sub.wall_dir_idx == 0) {
         wall_yaw = -wall_yaw;
     }
-    return ((((SpiderActor *)actor)->sub.wall_dir_idx << 0xA) + (wall_yaw - (wall_yaw >> 2))) & 0xFFF;
+    return ((((SpiderActor *)actor)->sub.wall_dir_idx << 0xA) + (wall_yaw - (wall_yaw >> 2))) & ANGLE_MASK;
 }
 
 void spider_wall_ambush_dispatch(SpiderActor *actor) {
@@ -2074,21 +2229,21 @@ void spider_wall_ambush_wait(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     u32 target_dist;
 
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     if (actor->sub.target_is_partner != 0) {
-        target_dist = actor->dist_partner.w & 0x3FFFFFFF;
+        target_dist = actor->dist_partner.w & SPIDER_DIST_MASK;
     } else {
         target_dist = actor->dist_player.w;
     }
-    if ((target_dist < 0x1C20U) || (spider_check_target_near_wall((SpiderWallNearWork *)actor, actor->sub.cur_wall_hit, actor->sub.wall_dir_idx) != 0)) {
+    if ((target_dist < SPIDER_DIST_AMBUSH_TRIG_U) || (spider_check_target_near_wall((SpiderWallNearWork *)actor, actor->sub.cur_wall_hit, actor->sub.wall_dir_idx) != 0)) {
         if (actor->sub.target_is_partner != 0) {
-            if ((actor->dist_partner.w & 0x3FFFFFFF) >= 0xBB8U) {
+            if ((actor->dist_partner.w & SPIDER_DIST_MASK) >= SPIDER_DIST_MID_THRESH_U) {
                 actor->routine.b.b1 = 3;
             } else {
                 actor->routine.b.b1 = 7;
             }
         } else {
-            if (actor->dist_player.w >= 0xBB8U) {
+            if (actor->dist_player.w >= SPIDER_DIST_MID_THRESH_U) {
                 actor->routine.b.b1 = 3;
             } else {
                 actor->routine.b.b1 = 7;
@@ -2118,18 +2273,18 @@ void spider_damage_floor_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work
     switch (actor->routine.b.b2) {
     case SPIDER_FLINCH_INIT:
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x01000300;
+        actor->anim_ctrl = SPIDER_ANIM_FLINCH;
         if (actor->sub.hit_weapon_id != 1) {
             spider_spawn_fx((SpiderFxWork *)actor, 0, 0);
         }
     case SPIDER_FLINCH_ANIM:
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         return;
     case SPIDER_FLINCH_RECOVER:
-        if (actor->routine.b.b1 == 1 || ((actor->damage_tier / 3) & 0xFF) == 0) {
-            actor->routine.w = 0x01090000;
+        if (actor->routine.b.b1 == 1 || ((actor->damage_tier / 3) & BYTE_MASK) == 0) {
+            actor->routine.w = SPIDER_RTN_EVADE;
         } else {
-            actor->routine.w = (k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << 0x10) + 0x01000000;
+            actor->routine.w = (k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT) + RE2_RTN_MOVE_0;
         }
         return;
     }
@@ -2140,7 +2295,7 @@ void spider_damage_ceiling_flinch(SpiderActor *actor, s32 anim_data, s32 anim_wo
 
     sub = &actor->sub;
     if (sub->surface_active_flg != 0) {
-        actor->routine.w = (sub->saved_rno_1 << 0x10) + (sub->saved_rno_2 << 8) + sub->saved_rno_3 + 0x01000000;
+        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3 + RE2_RTN_MOVE_0;
         if (actor->sub.hit_weapon_id != 1) {
             spider_spawn_fx((SpiderFxWork *)actor, 0, 0);
         }
@@ -2160,12 +2315,12 @@ void spider_damage_wall_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work)
     }
     if (sub->surface_active_flg != 0) {
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.w = (sub->saved_rno_1 << 0x10) + (sub->saved_rno_2 << 8) + saved_rno_3 + 0x01000000;
+        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
         spider_ai_dispatch(actor, anim_data, anim_work, saved_rno_3);
         return;
     }
     sub->wall_next_state = 1;
-    actor->routine.w = 0x01040000;
+    actor->routine.w = SPIDER_RTN_WALL_DROP;
 }
 
 void spider_damage_heavy_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2177,13 +2332,13 @@ void spider_damage_floor_heavy(SpiderActor *actor, s32 anim_data, s32 anim_work)
     switch (actor->routine.b.b2) {
     case SPIDER_FLINCH_INIT:
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x01000300;
+        actor->anim_ctrl = SPIDER_ANIM_FLINCH;
         spider_sever_random_leg((SpiderSeverLegWork *)actor);
     case SPIDER_FLINCH_ANIM:
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         return;
     case SPIDER_FLINCH_RECOVER:
-        actor->routine.w = 0x01090000;
+        actor->routine.w = SPIDER_RTN_EVADE;
         return;
     }
 }
@@ -2196,7 +2351,7 @@ void spider_damage_ceiling_knock_dispatch(SpiderActor *actor, s32 anim_data, s32
     if (sub->surface_active_flg != 0) {
         spider_sever_random_leg((SpiderSeverLegWork *)actor);
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.w = (sub->saved_rno_1 << 0x10) + (sub->saved_rno_2 << 8) + saved_rno_3 + 0x01000000;
+        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
         spider_ai_dispatch(actor, anim_data, anim_work, saved_rno_3);
         return;
     }
@@ -2214,16 +2369,16 @@ void spider_damage_ceiling_drop_init(SpiderActor *actor) {
     sub = &actor->sub;
     actor->routine.b.b2 = 1;
     actor->spd.vx = 0;
-    actor->spd.vy = 0x28;
+    actor->spd.vy = SPIDER_DROP_GRAV_STEP;
     actor->spd.vz = 0;
-    actor->turn_timer = 0x800;
-    actor->anim_ctrl = 0x01000300;
+    actor->turn_timer = ANGLE_180;
+    actor->anim_ctrl = SPIDER_ANIM_FLINCH;
     sub->knock_drop_flg = 1;
     sub->walk_mode_idx = 0;
-    actor->be_flg &= 0xE3FFFFFF;
-    actor->col_flags |= 0x80;
+    actor->be_flg &= SPIDER_BE_FLG_AIM_CLEAR_MASK;
+    actor->col_flags |= SPIDER_COL_FLG_INVULN;
     spider_sever_random_leg((SpiderSeverLegWork *)actor);
-    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2004, (actor_rand_u8() & 1) + 1);
+    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_AIR_FLG, (actor_rand_u8() & 1) + 1);
 }
 
 s32 spider_damage_ceiling_drop_fall(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2232,18 +2387,18 @@ s32 spider_damage_ceiling_drop_fall(SpiderActor *actor, s32 anim_data, s32 anim_
     s32 sfx_id;
 
     actor_apply_local_vel_yz(actor, 0, actor->turn_timer);
-    actor->spd.vy += 0x28;
+    actor->spd.vy += SPIDER_DROP_GRAV_STEP;
     if (actor->turn_timer != 0) {
-        actor->rot_z += 0x200;
-        actor->turn_timer -= 0x200;
+        actor->rot_z += ANGLE_45;
+        actor->turn_timer -= ANGLE_45;
     }
     ground_y = actor->surface_base_y;
     if (actor->pos.w.y >= ground_y) {
         actor->pos.w.y = ground_y;
-        actor->be_flg = (actor->be_flg & 0xEFFFFFFF) | 0x0C000000;
+        actor->be_flg = (actor->be_flg & SPIDER_BE_FLG_TOP_CLEAR_MASK) | SPIDER_BE_FLG_AIM_FLOOR;
         if (actor->turn_timer == 0) {
             actor->routine.b.b2 = 2;
-            actor->anim_ctrl = 0x09000300;
+            actor->anim_ctrl = SPIDER_ANIM_DROP_LAND;
         }
         sfx_id = 5;
         if (actor->sub.corpse_water_flg < 0) {
@@ -2251,7 +2406,7 @@ s32 spider_damage_ceiling_drop_fall(SpiderActor *actor, s32 anim_data, s32 anim_
         }
         sndmgr_queue_actor_sfx(sfx_id, actor);
     }
-    return skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    return skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
 }
 
 void spider_damage_drop_recover(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2259,19 +2414,19 @@ void spider_damage_drop_recover(SpiderActor *actor, s32 anim_data, s32 anim_work
     SpiderAiSub *sub;
 
     sub = &actor->sub;
-    if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400) != 0) {
+    if (skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD) != 0) {
         sub->knock_drop_flg = 0;
         sub->surface_mode = 0;
-        actor->routine.w = 0x01000000;
-        actor->be_flg |= 0x0C000000;
-        actor->col_flags &= 0x7F;
+        actor->routine.w = RE2_RTN_MOVE_0;
+        actor->be_flg |= SPIDER_BE_FLG_AIM_FLOOR;
+        actor->col_flags &= SPIDER_COL_FLG_INVULN_CLR;
     }
 }
 
 void spider_damage_ceiling_heavy_spawn(void *actor, s32 anim_data, s32 anim_work) {
 
     if (((SpiderActor *)actor)->routine.b.b2 == 0) {
-        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2004, (actor_rand_u8() & 1) + 1);
+        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_AIR_FLG, (actor_rand_u8() & 1) + 1);
     }
     spider_damage_floor_heavy(actor, anim_data, anim_work);
 }
@@ -2285,7 +2440,7 @@ void spider_damage_wall_knock_dispatch(SpiderActor *actor, s32 anim_data, s32 an
     if (sub->surface_active_flg != 0) {
         spider_sever_random_leg((SpiderSeverLegWork *)actor);
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.w = (sub->saved_rno_1 << 0x10) + (sub->saved_rno_2 << 8) + saved_rno_3 + 0x01000000;
+        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
         spider_ai_dispatch(actor, anim_data, anim_work, saved_rno_3);
         return;
     }
@@ -2294,16 +2449,16 @@ void spider_damage_wall_knock_dispatch(SpiderActor *actor, s32 anim_data, s32 an
         return;
     }
     spider_sever_random_leg((SpiderSeverLegWork *)actor);
-    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2004, (actor_rand_u8() & 1) + 1);
+    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_AIR_FLG, (actor_rand_u8() & 1) + 1);
     sub->wall_next_state = 1;
-    actor->routine.w = 0x01040000;
+    actor->routine.w = SPIDER_RTN_WALL_DROP;
 }
 
 void spider_damage_wall_drop_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     spider_damage_ceiling_drop_init(actor);
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
-    actor->spd.vx = 0x1E0;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+    actor->spd.vx = SPIDER_SPD_WALL_DROP;
     actor->spd.vy = 0;
     actor->spd.vz = 0;
     if (actor->sub.wall_dir_idx & 1) {
@@ -2313,7 +2468,7 @@ void spider_damage_wall_drop_init(SpiderActor *actor, s32 anim_data, s32 anim_wo
         actor->action_timer = 0;
         actor->turn_timer = -(s16)actor->rot_x;
     }
-    actor->be_flg &= 0xE3FFFFFF;
+    actor->be_flg &= SPIDER_BE_FLG_AIM_CLEAR_MASK;
 }
 
 void spider_damage_wall_drop_fall(SpiderWallFallWork *work, s32 anim_data, s32 anim_work) {
@@ -2324,17 +2479,17 @@ void spider_damage_wall_drop_fall(SpiderWallFallWork *work, s32 anim_data, s32 a
     s32 wall_dir;
 
     spider_move_along_surface(work, work->turn_timer, work->action_timer, 0);
-    work->spd_x += 0x28;
-    if ((work->pos_y + 0x190) >= work->surface_base_y) {
+    work->spd_x += SPIDER_DROP_GRAV_STEP;
+    if ((work->pos_y + SPIDER_WALL_LAND_OFS_Y) >= work->surface_base_y) {
         wall_dir = work->wall_dir_idx;
         work->rot_y = (s16) -(work->surface_timer + ((wall_dir << 0xA) * (wall_dir & 1)));
         work->pos_y = work->surface_base_y;
-        work->be_flg = (work->be_flg & 0xEFFFFFFF) | 0x0C000000;
+        work->be_flg = (work->be_flg & SPIDER_BE_FLG_TOP_CLEAR_MASK) | SPIDER_BE_FLG_AIM_FLOOR;
         work->rot_x = 0;
         work->rot_z = 0;
         work->routine_2 = 2;
-        work->anim_ctrl = 0x09000300;
-        skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x400);
+        work->anim_ctrl = SPIDER_ANIM_DROP_LAND;
+        skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
         work->col_box = *(SpiderDropCol32 *)k_spider_surface_hitbox_tbl;
         sfx_id = 5;
         work->surface_type = 0;
@@ -2372,12 +2527,12 @@ void spider_damage_blast_hit(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     actor->routine.b.b1 = 7;
     spider_damage_heavy_dispatch(actor, anim_data, anim_work);
-    for (idx = 0; idx < (u32)(2 - ((actor->damage_tier / 3) & 0xFF)); idx++) {
+    for (idx = 0; idx < (u32)(2 - ((actor->damage_tier / 3) & BYTE_MASK)); idx++) {
         part_idx = (actor_rand_u8() & 0xF) + 3;
         {
             SpiderPart *p = actor->parts_ptr;
             p += part_idx;
-            if ((p->be_flg & 0x4B) == 1) {
+            if ((p->be_flg & SPIDER_PART_ATTACHED_MASK) == 1) {
                 spider_spawn_fx((SpiderFxWork *)actor, part_idx, 5);
             }
         }
@@ -2394,7 +2549,7 @@ void spider_damage_fire_hit(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     do {
         part_idx = (actor_rand_u8() & 0xF) + 3;
         p = &actor->parts_ptr[part_idx];
-        if ((p->be_flg & 0x4B) == 1) {
+        if ((p->be_flg & SPIDER_PART_ATTACHED_MASK) == 1) {
             spider_spawn_fx((SpiderFxWork *)actor, part_idx, 5);
         }
         idx += 1;
@@ -2427,33 +2582,33 @@ void spider_damage_acid_limb_hit(SpiderAcidLimbWork *work, s32 anim_data, s32 an
             part_flags = leg_part[1].be_flg;
             tip_part = leg_part + 1;
             if (((SpiderGameStateAcidLimb *)g_game_state)->detach_fx_flg & 8) {
-                part_flags |= 0x1062;
+                part_flags |= SPIDER_PART_ACID_DETACH_FLG;
             }
             leg_part[1].be_flg = part_flags;
-            tip_part->part_world_ofs = 0x101F3F;
+            tip_part->part_world_ofs = SPIDER_TINT_ACID_DARK;
             ang = work->rot_y;
-            tip_part->pos_y = 0x64;
+            tip_part->pos_y = SPIDER_GIB_ACID_POS_Y;
             tip_part->detach_state = 0;
             tip_part->pos_x_lo = 0;
-            tip_part->detach_timer = 0x1E;
+            tip_part->detach_timer = SPIDER_TIMER_FLAME_TICK;
             tip_part->rot_x_2e = 0;
-            ang += 0x800;
+            ang += ANGLE_180;
             tip_part->pos_x = ang;
             ang = work->rot_y;
-            tip_part->pos_z_lo = 0x400;
+            tip_part->pos_z_lo = SPIDER_GIB_ACID_POS_Z;
             tip_part->pos_z = ang;
         }
     }
     spider_spawn_fx(work, part_idx, 7);
     tip_part = &work->parts_ptr[part_idx];
-    tip_part->part_world_ofs = 0x102F4F;
+    tip_part->part_world_ofs = SPIDER_TINT_ACID_LIGHT;
     work->routine_1 = 2;
     spider_damage_light_dispatch(work, anim_data, anim_work);
 }
 
 void spider_damage_spark_hit(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
-    actor->sub.spark_fx_timer = 0x14;
+    actor->sub.spark_fx_timer = SPIDER_TIMER_SPARK_HIT;
     spider_spawn_fx((SpiderFxWork *)actor, 0, 0xA);
     actor->routine.b.b1 = 7;
     spider_damage_heavy_dispatch(actor, anim_data, anim_work);
@@ -2473,15 +2628,15 @@ void spider_damage_flame_tick(SpiderActor *actor, s32 anim_data, s32 anim_work) 
         do {
             part_idx = (actor_rand_u8() & 0xF) + 3;
             p = &actor->parts_ptr[part_idx];
-            if ((p->be_flg & 0x4B) == 1) {
+            if ((p->be_flg & SPIDER_PART_ATTACHED_MASK) == 1) {
                 spider_spawn_fx((SpiderFxWork *)actor, part_idx, 5);
             }
             idx += 1;
         } while (idx < 5U);
-        sub->flame_tick_timer = 0x1E;
+        sub->flame_tick_timer = SPIDER_TIMER_FLAME_TICK;
     }
     saved_rno_3 = sub->saved_rno_3;
-    actor->routine.w = (sub->saved_rno_1 << 0x10) + (sub->saved_rno_2 << 8) + saved_rno_3 + 0x01000000;
+    actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
     spider_ai_dispatch(actor, anim_data, anim_work, saved_rno_3);
 }
 
@@ -2514,18 +2669,18 @@ void spider_die_floor_collapse(SpiderActor *actor, s32 anim_data, s32 anim_work)
     sub = &actor->sub;
     if (actor->routine.b.b2 == 0) {
         actor->routine.b.b2 = 1;
-        actor->anim_ctrl = 0x0C000700;
+        actor->anim_ctrl = SPIDER_ANIM_DIE_COLLAPSE;
         if (actor->sub.hit_weapon_id != 1) {
             spider_spawn_fx((SpiderFxWork *)actor, 0, 0);
         }
-        actor->be_flg |= 0x42;
+        actor->be_flg |= SPIDER_BE_FLG_CORPSE;
     }
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
-    if (*actor->keyframe_flg_ptr & 0x80000) {
-        actor->be_flg &= 0xE3FFFFFF;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
+    if (*actor->keyframe_flg_ptr & SPIDER_KF_DIE_DONE_BIT) {
+        actor->be_flg &= SPIDER_BE_FLG_AIM_CLEAR_MASK;
         if (actor->water_y != 0) {
             weapon_id = actor->sub.hit_weapon_id;
-            if ((weapon_id >= 9) && ((weapon_id < 0xB) || (weapon_id == 0x10))) {
+            if ((weapon_id >= WPN_GRENADE_EXPL) && ((weapon_id < WPN_GRENADE_ACID) || (weapon_id == WPN_FLAMETHROWER))) {
                 spider_spawn_fx((SpiderFxWork *)actor, 0, 7);
             }
             actor->sub.corpse_water_flg = -1;
@@ -2534,7 +2689,7 @@ void spider_die_floor_collapse(SpiderActor *actor, s32 anim_data, s32 anim_work)
                 actor->sub.float_dir = 1;
             }
         }
-        actor->routine.w = 0x07000000;
+        actor->routine.w = SPIDER_RTN_CORPSE;
         if (sub->acid_dissolve_flg == 0) {
             actor->hp = 1;
             sub->dying_stage = 1;
@@ -2549,12 +2704,12 @@ void spider_die_ceiling_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_wor
 void spider_die_ceiling_init(SpiderActor *actor) {
 
     actor->routine.b.b2 = 1;
-    actor->spd.vy = 0x28;
+    actor->spd.vy = SPIDER_DROP_GRAV_STEP;
     actor->spd.vx = 0;
     actor->spd.vz = 0;
     actor->rot_z = 0;
-    actor->anim_ctrl = 0x0C090000;
-    actor->pos.w.y += 0x320;
+    actor->anim_ctrl = SPIDER_ANIM_DIE_CEIL_FALL;
+    actor->pos.w.y += SPIDER_DIE_CEIL_DROP_Y;
     if (actor->sub.hit_weapon_id != 1) { spider_spawn_fx((SpiderFxWork *)actor, 0, 0); }
 }
 
@@ -2564,14 +2719,14 @@ void spider_die_ceiling_fall(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     SpiderAiSub *sub;
 
     sub = &actor->sub;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
     actor_apply_local_vel_yz(actor, 0, 0);
-    actor->spd.vy += 0x28;
+    actor->spd.vy += SPIDER_DROP_GRAV_STEP;
     if (spider_check_surface_landing(actor, 0, 0, 0) != 0) {
         actor->routine.b.b2 = 2;
-        actor->be_flg = (actor->be_flg & 0xE7FFFFFF) | 0x04000000;
+        actor->be_flg = (actor->be_flg & SPIDER_BE_FLG_HIGH_CLEAR_MASK) | SPIDER_BE_FLG_AIM_LOW;
         sub->surface_mode = 0;
-        actor->be_flg |= 0x42;
+        actor->be_flg |= SPIDER_BE_FLG_CORPSE;
         sfx_id = 5;
         if (actor->sub.corpse_water_flg < 0) {
             sfx_id = 6;
@@ -2598,7 +2753,7 @@ void spider_spawn_water_splash_ring(SpiderSplashActor *actor) {
     SpiderSplashPart *p;
 
     if (actor->active_flag != 0) {
-        ((SpiderGameStateDieSfx *)g_game_state)->snd_evt_flg &= ~0x20;
+        ((SpiderGameStateDieSfx *)g_game_state)->snd_evt_flg &= ~SPIDER_SND_EVT_TRANSITION_FLG;
     }
     if (actor->splash_cooldown <= 0) {
         p = actor->parts;
@@ -2606,7 +2761,7 @@ void spider_spawn_water_splash_ring(SpiderSplashActor *actor) {
             sv.vx = p->world_x + k_spider_water_splash_offsets[i].x;
             sv.vy = actor->ground_y;
             sv.vz = p->world_z + k_spider_water_splash_offsets[i].z;
-            esp_spawn_basic(0x1A002000, actor->yaw, &k_gte_identity_mtx, &sv);
+            esp_spawn_basic(SPIDER_WATER_SPLASH_ESP, actor->yaw, &k_gte_identity_mtx, &sv);
         }
         actor->splash_flag_a = 1;
         actor->splash_flag_b = 1;
@@ -2615,10 +2770,10 @@ void spider_spawn_water_splash_ring(SpiderSplashActor *actor) {
 
 void spider_die_land_finish(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
-    if (*actor->keyframe_flg_ptr & 0x80000) {
-        actor->routine.w = 0x07000000;
-        actor->be_flg &= 0xE3FFFFFF;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
+    if (*actor->keyframe_flg_ptr & SPIDER_KF_DIE_DONE_BIT) {
+        actor->routine.w = SPIDER_RTN_CORPSE;
+        actor->be_flg &= SPIDER_BE_FLG_AIM_CLEAR_MASK;
         if (actor->sub.acid_dissolve_flg == 0) {
             actor->hp = 1;
             actor->sub.dying_stage = 1;
@@ -2633,12 +2788,12 @@ void spider_die_wall_dispatch(SpiderActor *actor) {
 void spider_die_wall_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     actor->routine.b.b2 = 1;
-    actor->turn_timer = 0x800;
-    actor->anim_ctrl = 0x01090000;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    actor->turn_timer = ANGLE_180;
+    actor->anim_ctrl = SPIDER_RTN_EVADE;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     actor->sub.knock_drop_flg = 1;
     actor->sub.walk_mode_idx = 0;
-    actor->spd.vx = 0x1E0;
+    actor->spd.vx = SPIDER_SPD_WALL_DROP;
     actor->spd.vy = 0;
     actor->spd.vz = 0;
     if (actor->sub.wall_dir_idx & 1) {
@@ -2661,24 +2816,24 @@ void spider_die_wall_fall(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     sub = &actor->sub;
     spider_move_along_surface(actor, actor->turn_timer, actor->action_timer, 0);
-    actor->spd.vx += 0x28;
-    if (spider_check_surface_landing(actor, 0x190, 0, 0) != 0) {
+    actor->spd.vx += SPIDER_DROP_GRAV_STEP;
+    if (spider_check_surface_landing(actor, SPIDER_WALL_LAND_OFS_Y, 0, 0) != 0) {
         v0 = actor->sub.wall_dir_idx;
         actor->rot_x = 0;
         actor->rot_z = 0;
         actor->routine.b.b2 = 2;
         actor->rot_y = -((u16)actor->sub.surface_timer + ((v0 << 10) * (v0 & 1)));
         sub->surface_mode = 0;
-        actor->anim_ctrl = 0x0C090000;
-        actor->be_flg |= 0x42;
-        skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
+        actor->anim_ctrl = SPIDER_ANIM_DIE_CEIL_FALL;
+        actor->be_flg |= SPIDER_BE_FLG_CORPSE;
+        skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
         actor->col_box = k_spider_surface_hitbox_tbl[0];
         sub->surface_type = 0;
         sndmgr_queue_actor_sfx((actor->sub.corpse_water_flg < 0) ? 6 : 5, actor);
         spider_spawn_water_splash_ring((SpiderSplashActor *)actor);
         if (sub->corpse_water_flg < 0) {
             v1 = sub->hit_weapon_id;
-            if (v1 >= 9 && (v1 < 0xB || v1 == 0x10)) {
+            if (v1 >= WPN_GRENADE_EXPL && (v1 < WPN_GRENADE_ACID || v1 == WPN_FLAMETHROWER)) {
                 spider_spawn_fx((SpiderFxWork *)actor, 0, 7);
             }
         }
@@ -2689,15 +2844,15 @@ s32 spider_die_burst_spawn_babies(void *actor, s32 anim_data, s32 anim_work) {
 
     s32 ret_val;
 
-    ((SpiderActor *)actor)->anim_ctrl = 0x0D000700;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
-    spider_spawn_spiderlings(actor, 0x2002, (actor_rand_u8() & 3) + 1);
+    ((SpiderActor *)actor)->anim_ctrl = SPIDER_ANIM_DIE_TWITCH;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
+    spider_spawn_spiderlings(actor, SPIDER_BABY_SPAWN_GROUND_FLG, (actor_rand_u8() & 3) + 1);
     spider_spawn_fx(actor, 0, 0);
-    ((SpiderActor *)actor)->routine.w = 0x07000000;
-    ret_val = ((SpiderActor *)actor)->be_flg | 0x42;
+    ((SpiderActor *)actor)->routine.w = SPIDER_RTN_CORPSE;
+    ret_val = ((SpiderActor *)actor)->be_flg | SPIDER_BE_FLG_CORPSE;
     ((SpiderActor *)actor)->be_flg = ret_val;
     if (((SpiderActor *)actor)->sub.corpse_water_flg < 0) {
-        ret_val = ((SpiderActor *)actor)->water_y + 0x46;
+        ret_val = ((SpiderActor *)actor)->water_y + SPIDER_DIE_WATER_Y_OFS;
         ((SpiderActor *)actor)->pos.w.y = ret_val;
     }
     return ret_val;
@@ -2718,17 +2873,17 @@ void spider_die_floor_abdomen_burst(SpiderActor *actor, s32 anim_data, s32 anim_
     if (actor->routine.b.b2 == 0) {
         actor->routine.b.b2 = 1;
         actor->sub.corpse_water_flg = 1;
-        actor->anim_ctrl = 0x0C000700;
+        actor->anim_ctrl = SPIDER_ANIM_DIE_COLLAPSE;
         actor->be_flg |= 2;
-        spider_spawn_fx((SpiderFxWork *)actor, 0x13, 1);
+        spider_spawn_fx((SpiderFxWork *)actor, SPIDER_PART_ABDOMEN, 1);
         spider_burst_abdomen_part((SpiderAbdomenWork *)actor);
-        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2002, (actor_rand_u8() & 3) + 6);
+        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_GROUND_FLG, (actor_rand_u8() & 3) + 6);
     }
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
-    if (*actor->keyframe_flg_ptr & 0x40000) {
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
+    if (*actor->keyframe_flg_ptr & SPIDER_KF_BURST_DONE_BIT) {
         if (actor->water_y != 0) {
             weapon_id = actor->sub.hit_weapon_id;
-            if ((weapon_id >= 9) && ((weapon_id < 0xB) || (weapon_id == 0x10))) {
+            if ((weapon_id >= WPN_GRENADE_EXPL) && ((weapon_id < WPN_GRENADE_ACID) || (weapon_id == WPN_FLAMETHROWER))) {
                 spider_spawn_fx((SpiderFxWork *)actor, 0, 7);
             }
             actor->sub.corpse_water_flg = -1;
@@ -2737,16 +2892,16 @@ void spider_die_floor_abdomen_burst(SpiderActor *actor, s32 anim_data, s32 anim_
                 actor->sub.float_dir = 1;
             }
         }
-        actor->routine.w = 0x07000000;
+        actor->routine.w = SPIDER_RTN_CORPSE;
     }
 }
 
 void spider_die_ceiling_abdomen_burst(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->routine.b.b2 == 0) {
-        spider_spawn_fx((SpiderFxWork *)actor, 0x13, 1);
+        spider_spawn_fx((SpiderFxWork *)actor, SPIDER_PART_ABDOMEN, 1);
         spider_burst_abdomen_part((SpiderAbdomenWork *)actor);
-        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2004, (actor_rand_u8() & 3) + 6);
+        spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_AIR_FLG, (actor_rand_u8() & 3) + 6);
     }
     spider_die_ceiling_dispatch(actor, anim_data, anim_work);
 }
@@ -2758,12 +2913,12 @@ void spider_die_wall_abdomen_dispatch(SpiderActor *actor) {
 void spider_die_wall_abdomen_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     actor->routine.b.b2 = 1;
-    actor->turn_timer = 0x800;
-    actor->anim_ctrl = 0x01090000;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x400);
+    actor->turn_timer = ANGLE_180;
+    actor->anim_ctrl = SPIDER_RTN_EVADE;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_STD);
     actor->sub.knock_drop_flg = 1;
     actor->sub.walk_mode_idx = 0;
-    actor->spd.vx = 0x1E0;
+    actor->spd.vx = SPIDER_SPD_WALL_DROP;
     actor->spd.vy = 0;
     actor->spd.vz = 0;
     if (actor->sub.wall_dir_idx & 1) {
@@ -2774,24 +2929,24 @@ void spider_die_wall_abdomen_init(SpiderActor *actor, s32 anim_data, s32 anim_wo
         actor->turn_timer = -(s16)actor->rot_x;
     }
     spider_burst_abdomen_part((SpiderAbdomenWork *)actor);
-    spider_spawn_fx((SpiderFxWork *)actor, 0x13, 1);
-    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, 0x2004, (actor_rand_u8() & 3) + 6);
+    spider_spawn_fx((SpiderFxWork *)actor, SPIDER_PART_ABDOMEN, 1);
+    spider_spawn_spiderlings((SpiderSpawnBabyWork *)actor, SPIDER_BABY_SPAWN_AIR_FLG, (actor_rand_u8() & 3) + 6);
 }
 
 s32 spider_die_abdomen_finish(void *actor, s32 anim_data, s32 anim_work) {
 
     s32 ret_val;
 
-    ((SpiderActor *)actor)->anim_ctrl = 0x0D000700;
-    skelanim_step_euler_keyframe(actor, anim_data, anim_work, 0x200);
-    spider_spawn_spiderlings(actor, 0x2002, (actor_rand_u8() & 3) + 6);
-    spider_spawn_fx(actor, 0x13, 1);
+    ((SpiderActor *)actor)->anim_ctrl = SPIDER_ANIM_DIE_TWITCH;
+    skelanim_step_euler_keyframe(actor, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH);
+    spider_spawn_spiderlings(actor, SPIDER_BABY_SPAWN_GROUND_FLG, (actor_rand_u8() & 3) + 6);
+    spider_spawn_fx(actor, SPIDER_PART_ABDOMEN, 1);
     spider_burst_abdomen_part(actor);
-    ((SpiderActor *)actor)->routine.w = 0x07000000;
-    ret_val = ((SpiderActor *)actor)->be_flg | 0x42;
+    ((SpiderActor *)actor)->routine.w = SPIDER_RTN_CORPSE;
+    ret_val = ((SpiderActor *)actor)->be_flg | SPIDER_BE_FLG_CORPSE;
     ((SpiderActor *)actor)->be_flg = ret_val;
     if (((SpiderActor *)actor)->sub.corpse_water_flg < 0) {
-        ret_val = ((SpiderActor *)actor)->water_y + 0x46;
+        ret_val = ((SpiderActor *)actor)->water_y + SPIDER_DIE_WATER_Y_OFS;
         ((SpiderActor *)actor)->pos.w.y = ret_val;
     }
     return ret_val;
@@ -2803,22 +2958,22 @@ void spider_burst_abdomen_part(SpiderAbdomenWork *work) {
     u32 flags;
     u32 i;
     work->abdomen_flg |= 1;
-    p = &work->parts_ptr[0x13];
+    p = &work->parts_ptr[SPIDER_PART_ABDOMEN];
     flags = *(u32 *)p;
     if (((SpiderGameStateAbdomen *)g_game_state)->detach_fx_flg & 8) {
-        flags |= 0x4A;
+        flags |= SPIDER_PART_DETACH_FLG;
     }
     *(u32 *)p = flags;
-    p->cur_rot_x = work->rot_y + 0x800;
-    p->cur_rot_y = -0xF0;
+    p->cur_rot_x = work->rot_y + ANGLE_180;
+    p->cur_rot_y = -SPIDER_GIB_ABDOMEN_ROT_Y;
     p->ang_vel_y = 0;
     p->cur_rot_z = 0;
     p->ang_vel_x = 0xF;
     p->gravity_y = 0;
-    p->part_world_ofs = 0x2F2F2F;
-    spider_spawn_fx(work, 0x13, 1);
+    p->part_world_ofs = SPIDER_TINT_GIB_DARK;
+    spider_spawn_fx(work, SPIDER_PART_ABDOMEN, 1);
     for (i = 0; i < 4U; i++) {
-        spider_spawn_fx(work, 0x13, 2);
+        spider_spawn_fx(work, SPIDER_PART_ABDOMEN, 2);
     }
 }
 
@@ -2840,7 +2995,7 @@ void spider_die_explosive_burn(SpiderActor *actor, s32 anim_data, s32 anim_work)
             do {
                 part_idx = (actor_rand_u8() & 0xF) + 3;
                 p = &actor->parts_ptr[part_idx];
-                if ((p->be_flg & 0x4B) == 1) {
+                if ((p->be_flg & SPIDER_PART_ATTACHED_MASK) == 1) {
                     spider_spawn_fx((SpiderFxWork *)actor, part_idx, fx_id);
                     spider_spawn_fx((SpiderFxWork *)actor, part_idx, 5);
                 }
@@ -2872,12 +3027,12 @@ void spider_die_fire_char(SpiderFireCharWork *work, s32 anim_data, s32 anim_work
                 p = work->parts;
                 p += id;
                 flags = p->flags;
-                if ((flags & 1) && (!(((SpiderGameStateCorpseFx *)g_game_state_save_hi)->detach_fx_flg & 8) || !(flags & 0x4A))) {
+                if ((flags & 1) && (!(((SpiderGameStateCorpseFx *)g_game_state_save_hi)->detach_fx_flg & 8) || !(flags & SPIDER_PART_DETACH_FLG))) {
                     spider_spawn_fx(work, id, kind);
                     spider_spawn_fx(work, id, 5);
                 }
             }
-            spider_tint_body_parts(work, 0x202F2F);
+            spider_tint_body_parts(work, SPIDER_TINT_FIRE_CHAR);
         }
     }
     spider_die_std_dispatch(work, anim_data, anim_work);
@@ -2888,15 +3043,15 @@ void spider_die_acid_dissolve(SpiderActor *actor, s32 anim_data, s32 anim_work) 
     SpiderPart *abdomen;
 
     if ((actor->routine.b.b2 == 0) && (actor->sub.dying_stage == 0)) {
-        abdomen = &actor->parts_ptr[0x13];
-        abdomen->be_flg |= 0x10;
-        abdomen->dissolve_timer = 0x5A;
+        abdomen = &actor->parts_ptr[SPIDER_PART_ABDOMEN];
+        abdomen->be_flg |= SPIDER_PART_DISSOLVE_FLG;
+        abdomen->dissolve_timer = SPIDER_TIMER_DISSOLVE;
         abdomen->dissolve_rot_x = 0;
         abdomen->dissolve_rot_y = 0;
-        abdomen->dissolve_scale_x = 0x64;
-        abdomen->dissolve_scale_y = 0x64;
-        spider_tint_body_parts(actor, 0x101F3F);
-        spider_spawn_fx((SpiderFxWork *)actor, 0x13, 7);
+        abdomen->dissolve_scale_x = SPIDER_DISSOLVE_SCALE_INIT;
+        abdomen->dissolve_scale_y = SPIDER_DISSOLVE_SCALE_INIT;
+        spider_tint_body_parts(actor, SPIDER_TINT_ACID_DARK);
+        spider_spawn_fx((SpiderFxWork *)actor, SPIDER_PART_ABDOMEN, 7);
         spider_spawn_fx((SpiderFxWork *)actor, 0, 6);
         spider_spawn_fx((SpiderFxWork *)actor, 1, 6);
         actor->sub.acid_dissolve_flg = 1;
@@ -2907,9 +3062,9 @@ void spider_die_acid_dissolve(SpiderActor *actor, s32 anim_data, s32 anim_work) 
 void spider_die_spark_electrocute(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->sub.dying_stage == 0) {
-        spider_tint_body_parts(actor, 0x3F3F3F);
-        actor->sub.spark_fx_timer = 0x1E;
-        spider_spawn_fx((SpiderFxWork *)actor, 0x13, 0xA);
+        spider_tint_body_parts(actor, SPIDER_TINT_SPARK_CHAR);
+        actor->sub.spark_fx_timer = SPIDER_TIMER_SPARK_DIE;
+        spider_spawn_fx((SpiderFxWork *)actor, SPIDER_PART_ABDOMEN, 0xA);
         spider_spawn_fx((SpiderFxWork *)actor, 0, 0xA);
     }
     actor->routine.b.b1 = 2;
@@ -2926,15 +3081,15 @@ void spider_dead_corpse(SpiderCorpseWork *work, s32 anim_data, s32 anim_work) {
     u8 timer;
 
     if (work->routine_1 == 0) {
-        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, 0x200) != 0) {
+        if (skelanim_step_euler_keyframe(work, anim_data, anim_work, SPIDER_ANIM_SPD_DEATH) != 0) {
             work->routine_1 = 1U;
-            work->corpse_timer = (u8) ((actor_rand_u8() & 0x1F) + 0x1E);
+            work->corpse_timer = (u8) ((actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_WALL_IDLE_BASE);
         }
     } else {
         timer = work->corpse_timer - 1;
         work->corpse_timer = timer;
-        if ((timer << 0x18) == 0) {
-            work->anim_ctrl = 0x0D000700;
+        if ((timer << SPIDER_TIMER_U8_SHIFT) == 0) {
+            work->anim_ctrl = SPIDER_ANIM_DIE_TWITCH;
             work->routine_1 = 0U;
         }
     }
@@ -2946,9 +3101,9 @@ void spider_dead_corpse(SpiderCorpseWork *work, s32 anim_data, s32 anim_work) {
     if (work->corpse_flg < 0) {
         spider_update_water_float(work);
     }
-    work->be_flg |= 0x04000000;
+    work->be_flg |= SPIDER_BE_FLG_AIM_LOW;
     if (work->pos_y < ((SpiderGameStateBloodPool *)g_game_state)->pl_pos_y) {
-        work->be_flg |= 0x08000000;
+        work->be_flg |= SPIDER_BE_FLG_AIM_MID;
     }
 }
 
@@ -2959,20 +3114,20 @@ void spider_update_blood_pool(SpiderBloodPoolWork *work) {
     switch (work->surface_type) {
     case SPIDER_BLOOD_CHECK_WATER:
         if (aot_get_water_height_at(work->pos_x, work->pos_z) == 0) {
-            work->be_flg &= ~0x400;
+            work->be_flg &= ~SPIDER_BE_FLG_BLOOD_SHADOW;
             break;
         }
     case SPIDER_BLOOD_HIDE_SHADOW:
-        work->be_flg |= 0x400;
+        work->be_flg |= SPIDER_BE_FLG_BLOOD_SHADOW;
         break;
     case SPIDER_BLOOD_POOL_INIT:
         if (aot_get_water_height_at(work->pos_x, work->pos_z) != 0) {
             break;
         }
         work->surface_type = 3;
-        shadow_set_slot_color(sub, 0xBF10BF00);
-        work->blood_pool_cnt = 0x5A;
-        work->be_flg &= ~0x400;
+        shadow_set_slot_color(sub, SPIDER_BLOOD_POOL_RGBA);
+        work->blood_pool_cnt = SPIDER_TIMER_BLOOD_POOL;
+        work->be_flg &= ~SPIDER_BE_FLG_BLOOD_SHADOW;
     case SPIDER_BLOOD_POOL_EXPAND:
         sub->routine_word += 8;
         sub->routine_2 += 8;
@@ -3000,7 +3155,7 @@ void spider_update_water_float(SpiderWaterFloatWork *work) {
         switch (sub->float_step) {
         case SPIDER_FLOAT_SPLASH_INIT:
             sub->float_step = 2;
-            work->spd_y = 140;
+            work->spd_y = SPIDER_SPD_WATER_FLOAT;
             sub->pos_y = 0;
         case SPIDER_FLOAT_SINK_RISE:
             sub->pos_y += work->spd_y;
@@ -3026,7 +3181,7 @@ void spider_update_water_float(SpiderWaterFloatWork *work) {
             break;
         case SPIDER_FLOAT_BOB_LOOP:
             {
-                s32 y = k_spider_water_bob_offsets[(work->action_timer++ & 0x3F) >> 3] + 70;
+                s32 y = k_spider_water_bob_offsets[(work->action_timer++ & BIT_MASK_6) >> 3] + 70;
                 work->pos_y = h + y;
             }
             break;
@@ -3098,8 +3253,8 @@ s32 spider_find_adjacent_wall(SpiderWallNavWork *work) {
         r = sca_get_box_edge_dir(&work->pos_x, *p);
         s->cur_wall_hit = *p++;
         s->wall_dir_yaw = r << 10;
-        ry = (work->rot_y + 0x200) & 0xC00;
-        if (s->wall_dir_yaw == ry && s->cur_wall_hit->wall_height_limit >= (u32)(-work->pos_y / 1800)) {
+        ry = (work->rot_y + ANGLE_45) & ANGLE_270;
+        if (s->wall_dir_yaw == ry && s->cur_wall_hit->wall_height_limit >= (u32)(-work->pos_y / SPIDER_FLOOR_HEIGHT_UNIT)) {
             return (u16)r + 1;
         }
     }
@@ -3144,17 +3299,17 @@ s32 spider_check_wall_margin(void *actor, s16 dir_angle) {
     wall_dir = ((SpiderActor *)actor)->sub.wall_dir_idx;
     wall_hit = ((SpiderActor *)actor)->sub.cur_wall_hit;
     if (wall_dir & 1) {
-        dir_angle -= 0x400;
-        if ((s16)(dir_angle + (wall_dir << 0xA)) == 0x400) {
-            return sca_get_box_side_coord(2, wall_hit) + 0x9C4 > ((SpiderActor *)actor)->pos.w.x;
+        dir_angle -= ANGLE_90;
+        if ((s16)(dir_angle + (wall_dir << 0xA)) == ANGLE_90) {
+            return sca_get_box_side_coord(2, wall_hit) + SPIDER_DIST_WALL_MARGIN > ((SpiderActor *)actor)->pos.w.x;
         } else {
-            return sca_get_box_side_coord(0, wall_hit) - 0x9C4 < ((SpiderActor *)actor)->pos.w.x;
+            return sca_get_box_side_coord(0, wall_hit) - SPIDER_DIST_WALL_MARGIN < ((SpiderActor *)actor)->pos.w.x;
         }
     } else {
-        if (dir_angle == 0x400) {
-            return sca_get_box_side_coord(3, wall_hit) - 0x9C4 < ((SpiderActor *)actor)->pos.w.z;
+        if (dir_angle == ANGLE_90) {
+            return sca_get_box_side_coord(3, wall_hit) - SPIDER_DIST_WALL_MARGIN < ((SpiderActor *)actor)->pos.w.z;
         } else {
-            return sca_get_box_side_coord(1, wall_hit) + 0x9C4 > ((SpiderActor *)actor)->pos.w.z;
+            return sca_get_box_side_coord(1, wall_hit) + SPIDER_DIST_WALL_MARGIN > ((SpiderActor *)actor)->pos.w.z;
         }
     }
 }
@@ -3175,7 +3330,7 @@ s32 spider_check_target_near_wall(SpiderWallNearWork *work, s32 wall_hit, s32 wa
         if (d < 0) {
             d = -d;
         }
-        if (d < 0xBB8) {
+        if (d < SPIDER_DIST_MID_THRESH) {
             return 1;
         }
     } else {
@@ -3183,7 +3338,7 @@ s32 spider_check_target_near_wall(SpiderWallNearWork *work, s32 wall_hit, s32 wa
         if (d < 0) {
             d = -d;
         }
-        if (d < 0xBB8) {
+        if (d < SPIDER_DIST_MID_THRESH) {
             return 1;
         }
     }
@@ -3193,10 +3348,10 @@ s32 spider_check_target_near_wall(SpiderWallNearWork *work, s32 wall_hit, s32 wa
 s32 spider_check_other_wall_hit(SpiderWallActor *actor, s16 check_radius) {
 
     SpiderWallHit **p;
-    if (sca_check_actor_collision(&actor->pos_x, check_radius, 1 << actor->floor_mask_idx, 0x400) != 0) {
+    if (sca_check_actor_collision(&actor->pos_x, check_radius, 1 << actor->floor_mask_idx, SPIDER_SCA_CHECK_CEIL_BIT) != 0) {
         for (p = (SpiderWallHit **)g_sca_hit_list; *p != NULL; p++) {
             if (*p != actor->cur_wall_hit) {
-                if ((*p)->height_limit >= (u32)(-actor->pos_y / 1800)) {
+                if ((*p)->height_limit >= (u32)(-actor->pos_y / SPIDER_FLOOR_HEIGHT_UNIT)) {
                     return 1;
                 }
             }
@@ -3221,7 +3376,7 @@ s16 spider_wall_angle_diff_to_target(SpiderWallAngleWork *work, s16 max_step) {
     s66 = work->rot_y;
     work->rot_x = 0;
     work->rot_z = 0;
-    work->rot_y = (work->wall_dir_idx << 10) & 0xFFF;
+    work->rot_y = (work->wall_dir_idx << 10) & ANGLE_MASK;
     ret = actor_calc_turn_step_xz(work, target->pos_x, target->pos_z, max_step);
     work->rot_x = s64;
     work->rot_y = s66;
@@ -3241,15 +3396,15 @@ void spider_spawn_fx(SpiderFxWork *work, u8 part_idx, u8 fx_id) {
     SpiderFxDesc *e;
     s32 id;
 
-    e = &k_spider_fx_desc_tbl[fx_id & 0x7F];
+    e = &k_spider_fx_desc_tbl[fx_id & BIT_MASK_7];
     tmp = actor_atan2_xz(work->pos_x_lo, work->pos_z_lo, work->pos_x_lo, work->pos_z_lo);
     p = work->parts_ptr;
     p += part_idx;
     dir = (s16)tmp;
-    id = e->be_flg & 0x7F;
-    if (e->be_flg & 0x80) {
+    id = e->be_flg & BIT_MASK_7;
+    if (e->be_flg & SPIDER_FX_WORLD_SPACE_FLG) {
         fx_pos.vx = 0;
-        fx_pos.vy = -100;
+        fx_pos.vy = SPIDER_FX_POS_Y_WORLD;
         fx_pos.vz = 0;
         esp_spawn_basic((id << 24) | (e->fx_part_idx << 16) | e->routine_word, dir, &p->xform.mat, &fx_pos);
     } else {
@@ -3262,18 +3417,18 @@ void spider_spawn_fx(SpiderFxWork *work, u8 part_idx, u8 fx_id) {
         surface_ofs.vx = 0;
         switch ((s32)work->spider_ai_state) {
         case SPIDER_SURFACE_CEILING:
-            surface_ofs.vy = 0x320;
+            surface_ofs.vy = SPIDER_FX_CEIL_OFS_Y;
             break;
         case SPIDER_SURFACE_WALL:
         case SPIDER_SURFACE_WALL_AMBUSH:
-            surface_ofs.vx = 0x190;
+            surface_ofs.vx = SPIDER_FX_WALL_OFS_X;
             break;
         }
         gte_apply_matrix_sv_asm(&rot_mtx, &surface_ofs, &fx_pos);
         fx_pos.vx += p->xform.pos.tx_lo;
         fx_pos.vy += p->xform.pos.ty_lo;
         fx_pos.vz += p->xform.pos.tz_lo;
-        if (fx_id & 0x80) {
+        if (fx_id & SPIDER_FX_WORLD_SPACE_FLG) {
             fx_pos.vy = work->ground_y;
         }
         esp_spawn_basic((id << 24) | (e->fx_part_idx << 16) | e->routine_word, dir, &k_gte_identity_mtx, &fx_pos);
@@ -3288,25 +3443,25 @@ void spider_spawn_poison_spit(SpiderSpitWork *work, s32 spit_type, s16 yaw) {
     SpiderSpitPart *p;
 
     p = work->parts_ptr;
-    sca_query_floor_ceil_y(work->pos_x, 0x64, 0x400, 0);
-    if (!(spit_type & 0x80)) {
-        v1.x = 0x3E8;
+    sca_query_floor_ceil_y(work->pos_x, SPIDER_SPIT_SCA_RAD, SPIDER_SCA_CHECK_CEIL_BIT, 0);
+    if (!(spit_type & SPIDER_FX_WORLD_SPACE_FLG)) {
+        v1.x = SPIDER_SPIT_OFS_X;
         v1.y = 0;
-        v1.z = -0x64;
-        esp_spawn_basic((spit_type << 16) | 0x1D001000, yaw, p->world_mtx, &v1);
+        v1.z = -SPIDER_SPIT_OFS_Z;
+        esp_spawn_basic((spit_type << 16) | SPIDER_SPIT_ESP_BASE, yaw, p->world_mtx, &v1);
     } else {
         v1.x = work->rot_x;
         v1.y = work->rot_y;
         v1.z = work->rot_z;
         gte_rot_matrix_yxz(&v1, &mat);
-        v2.x = 0x3E8;
+        v2.x = SPIDER_SPIT_OFS_X;
         v2.y = 0;
-        v2.z = -0x64;
+        v2.z = -SPIDER_SPIT_OFS_Z;
         gte_apply_matrix_sv_asm(&mat, &v2, &v1);
         v1.x += p->world_tx_lo;
         v1.y += p->world_ty_lo;
         v1.z += p->world_tz_lo;
-        esp_spawn_basic(((spit_type & 0x7F) << 16) | 0x1D001000, yaw, &k_gte_identity_mtx, &v1);
+        esp_spawn_basic(((spit_type & BIT_MASK_7) << 16) | SPIDER_SPIT_ESP_BASE, yaw, &k_gte_identity_mtx, &v1);
     }
 }
 
@@ -3319,7 +3474,7 @@ s32 spider_apply_melee_hit(void *actor, s32 is_partner, s32 max_xz_dist) {
 
     if (is_partner != 0) {
         target = (SpiderActor *)((SpiderGameStateSpit *)g_game_state)->cur_target_ptr;
-        target_dist = ((SpiderActor *)actor)->dist_partner.w & 0x3FFFFFFF;
+        target_dist = ((SpiderActor *)actor)->dist_partner.w & SPIDER_DIST_MASK;
     } else {
         target = (SpiderActor *)g_player_actor;
         target_dist = ((SpiderActor *)actor)->dist_player.w;
@@ -3327,14 +3482,14 @@ s32 spider_apply_melee_hit(void *actor, s32 is_partner, s32 max_xz_dist) {
     hit_ok = 0;
     if (target_dist < max_xz_dist) {
         hit_ok = 0;
-        if (!(target->col_flags & 0x80)) {
+        if (!(target->col_flags & SPIDER_COL_FLG_INVULN)) {
             if (is_partner != 0) {
-                dmg_res = partner_ai_apply_damage(actor, 0x14, 0);
+                dmg_res = partner_ai_apply_damage(actor, SPIDER_MELEE_DAMAGE, 0);
             } else {
-                dmg_res = pl_apply_damage(0x14, 0);
+                dmg_res = pl_apply_damage(SPIDER_MELEE_DAMAGE, 0);
             }
             if (dmg_res != 2) {
-                spider_set_target_damage_state(is_partner, actor_same_facing_hemi(actor, target) & 0xFF);
+                spider_set_target_damage_state(is_partner, actor_same_facing_hemi(actor, target) & BYTE_MASK);
                 return 1;
             }
             spider_set_target_death_state(is_partner);
@@ -3357,10 +3512,10 @@ s32 spider_check_melee_targets(SpiderPosActor *actor, s32 max_xz_dist, s32 max_y
     if ((pl_dy < max_y_diff) && (spider_apply_melee_hit(actor, 0, max_xz_dist) != 0)) {
         sndmgr_queue_actor_sfx(1, actor);
         pad_rumble_add_small(2, 0);
-        pad_rumble_add_large(8, 0xC8, 0);
+        pad_rumble_add_large(8, SPIDER_MELEE_RUMBLE_FORCE, 0);
         return 1;
     }
-    if (((SpiderGameStateMelee *)g_game_state)->game_status_flg & 0x10000000) {
+    if (((SpiderGameStateMelee *)g_game_state)->game_status_flg & SPIDER_GAME_PARTNER_ACTIVE_FLG) {
         partner_dy = actor->pos_y - ((SpiderGameStateMelee *)g_game_state)->cur_target_ptr->pos_y;
         if (partner_dy < 0) {
             partner_dy = -partner_dy;
@@ -3387,7 +3542,7 @@ s32 spider_sever_random_leg(SpiderSeverLegWork *work) {
     SpiderSeverLegPart *leg_part;
 
     leg_state = work->leg_state_a;
-    if (leg_state[0x24] != 0xE) {
+    if (leg_state[SPIDER_LEG_STATE_DONE_IDX] != SPIDER_LEG_STATE_DONE_VAL) {
         leg_idx = actor_rand_u8() & 7;
         if (leg_state[9] >= 3U) {
             b8 = leg_state[8];
@@ -3402,24 +3557,24 @@ s32 spider_sever_random_leg(SpiderSeverLegWork *work) {
                     leg_part = &work->parts_ptr[part_idx];
                     part_flags = leg_part->be_flg;
                     if (((SpiderGameStateSeverFx *)g_game_state_save_hi)->detach_fx_flg & 8) {
-                        part_flags |= 0x4A;
+                        part_flags |= SPIDER_PART_DETACH_FLG;
                     }
                     leg_part->be_flg = part_flags;
                     ang = work->rot_y;
                     part_idx++;
                     leg_part->ang_vel_y = 0;
-                    leg_part->cur_rot_z = 0x258;
-                    leg_part->cur_rot_y = -0x78;
+                    leg_part->cur_rot_z = SPIDER_GIB_LEG_ROT_Z;
+                    leg_part->cur_rot_y = -SPIDER_GIB_LEG_ROT_Y;
                     leg_part->ang_vel_x = 0xA;
-                    leg_part->gravity_y = -0x64;
-                    leg_part->part_world_ofs = 0x2F2F2F;
-                    leg_part->cur_rot_x = ang + 0x800;
+                    leg_part->gravity_y = -SPIDER_GIB_LEG_GRAV_Y;
+                    leg_part->part_world_ofs = SPIDER_TINT_GIB_DARK;
+                    leg_part->cur_rot_x = ang + ANGLE_180;
                 }
                 spider_spawn_fx(work, start_part_idx, 1);
                 return 0;
             }
         }
-        spider_spawn_fx(work, 0x13U, 1);
+        spider_spawn_fx(work, SPIDER_PART_ABDOMEN_U, 1);
         return 1;
     }
     return 1;
@@ -3449,10 +3604,10 @@ void spider_spawn_spiderlings(SpiderSpawnBabyWork *work, u16 status_flags, u8 co
         em->pos_y = work->pos_y;
         em->pos_z = work->pos_z;
         if (work->spider_ai_state < 2) {
-            em->rot_y = (actor_rand_u8() & 0xFF) << 4;
+            em->rot_y = (actor_rand_u8() & BYTE_MASK) << 4;
         } else {
-            s32 r = (actor_rand_u8() & 0xFF) << 2;
-            s32 base = (work->wall_dir_idx << 10) - 0x200;
+            s32 r = (actor_rand_u8() & BYTE_MASK) << 2;
+            s32 base = (work->wall_dir_idx << 10) - ANGLE_45;
             em->rot_y = base + r;
         }
         em->baby_spawn_param = 1;
@@ -3472,7 +3627,7 @@ void spider_set_target_damage_state(s32 is_partner, s32 hit_dir) {
     p->routine.b.b1 = hit_dir + 2;
     p->routine.b.b2 = 0;
     p->routine.b.b3 = 0;
-    p->col_flags |= 0x80;
+    p->col_flags |= SPIDER_COL_FLG_INVULN;
 }
 
 void spider_set_target_death_state(s32 is_partner) {
@@ -3497,9 +3652,9 @@ s32 *spider_select_target(SpiderActor *actor) {
 
     target = (void *)g_player_actor;
     actor->sub.target_is_partner = 0;
-    if (((SpiderGameStateSelectTgt *)g_game_state)->game_status_flg & 0x10000000) {
+    if (((SpiderGameStateSelectTgt *)g_game_state)->game_status_flg & SPIDER_GAME_PARTNER_ACTIVE_FLG) {
         partner_dist = actor->dist_partner.w;
-        if (((partner_dist & 0xC0000000) == 0x40000000) && ((u32)(partner_dist & 0x3FFFFFFF) < actor->dist_player.w)) {
+        if (((partner_dist & SPIDER_DIST_FLAG_MASK) == SPIDER_DIST_PARTNER_VALID) && ((u32)(partner_dist & SPIDER_DIST_MASK) < actor->dist_player.w)) {
             target = ((SpiderGameStateSelectTgt *)g_game_state)->cur_target_ptr;
             actor->sub.target_is_partner = 1;
         }
@@ -3511,7 +3666,7 @@ void spider_play_footstep_se(void *actor) {
 
     s32 sfx_id;
 
-    if (*((SpiderActor *)actor)->keyframe_flg_ptr & 0x100000) {
+    if (*((SpiderActor *)actor)->keyframe_flg_ptr & SPIDER_KF_FOOTSTEP_SE_BIT) {
         sfx_id = 0xA;
         if (((SpiderActor *)actor)->water_y == 0) {
             sfx_id = k_spider_footstep_se_tbl[((SpiderActor *)actor)->sub.footstep_se_idx];
@@ -3530,7 +3685,7 @@ void spider_tint_body_parts(void *actor, s32 tint_rgb) {
         p += i;
         i += 1;
         p->tint_color = tint_rgb;
-    } while (i < 0x14U);
+    } while (i < SPIDER_PART_COUNT_U);
 }
 
 s32 spider_check_surface_landing(void *actor, s32 y_check_ofs, s32 floor_y_ofs, s32 water_y_ofs) {
@@ -3565,7 +3720,7 @@ void spider_update_spark_fx(SpiderActor *actor) {
             for (idx = 0; idx < 3U; idx++) {
                 part_idx = k_spider_spark_part_ids[actor_rand_u8() & 7];
                 p = &actor->parts_ptr[part_idx];
-                if ((p->be_flg & 0x4B) == 1) {
+                if ((p->be_flg & SPIDER_PART_ATTACHED_MASK) == 1) {
                     spider_spawn_fx((SpiderFxWork *)actor, part_idx, 9);
                 }
             }
@@ -3578,23 +3733,23 @@ void spider_set_height_aim_flags(SpiderActor *actor) {
     SpiderActor *p = (SpiderActor *)g_player_actor;
     s32 diff;
 
-    actor->be_flg &= 0xE3FFFFFF;
+    actor->be_flg &= SPIDER_BE_FLG_AIM_CLEAR_MASK;
     switch (actor->sub.surface_mode) {
     case SPIDER_SURFACE_FLOOR:
-        actor->be_flg |= 0x0C000000;
+        actor->be_flg |= SPIDER_BE_FLG_AIM_FLOOR;
         break;
     case SPIDER_SURFACE_CEILING:
-        actor->be_flg |= 0x10000000;
+        actor->be_flg |= SPIDER_BE_FLG_AIM_HIGH;
         break;
     case SPIDER_SURFACE_WALL:
     case SPIDER_SURFACE_WALL_AMBUSH:
         diff = p->pos.w.y - actor->pos.w.y;
-        if (diff > 0x1068) {
-            actor->be_flg |= 0x10000000;
+        if (diff > SPIDER_AIM_HEIGHT_HIGH) {
+            actor->be_flg |= SPIDER_BE_FLG_AIM_HIGH;
         } else {
-            actor->be_flg |= 0x18000000;
-            if (diff < 0x834) {
-                actor->be_flg |= 0x04000000;
+            actor->be_flg |= SPIDER_BE_FLG_AIM_CEIL;
+            if (diff < SPIDER_AIM_HEIGHT_LOW) {
+                actor->be_flg |= SPIDER_BE_FLG_AIM_LOW;
             }
         }
         break;

@@ -1,5 +1,127 @@
 /* game/player/pl_locomotion.c (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+#include "re2_enums.h"
+
+/* Player arena, actor IDs, stats, and collision/shadow geometry */
+#define PL_ARENA_START_OFF          0x17800
+#define PL_ARENA_END_OFF            0x3B800
+#define PL_ADA_SKIN_BUF_SIZE        0x2800
+#define PL_ARENA_MAGIC              0xD2706CA4
+
+#define PL_ACTOR_TOFU               0xD
+#define PL_ACTOR_ADA                0xE
+#define PL_ACTOR_SHERRY             0xF
+#define PL_TYPE_PLAYER              0x80
+#define PL_EQUIP_SLOT_NONE          0x80
+#define PL_WPN_ID_MASK              0xFFF
+
+#define PL_MAX_HP_STD               200
+#define PL_MAX_HP_TOFU              400
+#define PL_CHEAT_HEAL_HP            1000
+#define PL_HP_CAUTION_MAX           100
+#define PL_HP_CAUTION_THRESH        101
+#define PL_HP_DANGER_MAX            20
+#define PL_HP_DANGER_THRESH         21
+
+#define PL_COL_HALF_W_STD           450
+#define PL_COL_HEIGHT_STD           1530
+#define PL_COL_HALF_W_FEMALE        350
+#define PL_COL_HEIGHT_FEMALE        1350
+#define PL_COL_HALF_W_SHERRY        250
+#define PL_COL_HEIGHT_SHERRY        810
+
+#define PL_SHADOW_W_STD             500
+#define PL_SHADOW_H_STD             600
+#define PL_SHADOW_W_FEMALE          420
+#define PL_SHADOW_H_FEMALE          520
+#define PL_SHADOW_W_SHERRY          370
+#define PL_SHADOW_H_SHERRY          460
+
+/* Part / IK / hair / coat constants */
+#define PL_PART_BE_SKIN_OVERLAY     0x4000
+#define PL_PART_BE_COAT_TAIL        0x40
+#define PL_PART_BE_HAIR_CHAIN       0x41
+#define PL_HEAD_IK_PITCH_LIMIT      0x60
+#define PL_HEAD_IK_YAW_MAX          0x200
+#define PL_HEAD_IK_YAW_LIMIT        0x138
+#define PL_ADA_HOLSTER_OFS_X        0x42
+#define PL_ADA_HOLSTER_OFS_Y        0x28E
+#define PL_SHERRY_JACKET_OFS_Y      0x1AD
+#define PL_HAIR_SEG0_OFS_X          0x28
+#define PL_HAIR_SEG0_OFS_Y          0x170
+#define PL_HAIR_SEG1_OFS_X          0x30
+#define PL_HAIR_SEG1_OFS_Y          0x20
+#define PL_HAIR_SEG2_OFS_X          0x5B
+#define PL_HAIR_SEG2_OFS_Y          0x61
+#define PL_HAIR_SEG3_OFS_Y          0x7F
+
+/* Common / scenario / status / HUD / input flags */
+#define PL_COMMON_FLAG_BANDAGE      0x3E
+#define PL_COMMON_FLAG_SHERRY_COAT  0xFF
+#define PL_SCENARIO_FLAG_ADA_HOLST  0x50
+
+#define PL_STATUS_AIM_BIT           0x40
+#define PL_STATUS_RECOIL_BIT        0x80
+#define PL_STATUS_SLOW_ZONE         0x2000
+#define PL_STATUS_ACTION_REQ        0x200000
+#define PL_STATUS_NPC_PRESENT       0x10000000
+#define PL_HUD_CLEAR_LOWER_BITS     0xFFE0
+#define PL_COL_FLG_STAIRS           0x10
+
+#define PL_KEY_FWD                  0x001
+#define PL_KEY_RIGHT                0x002
+#define PL_KEY_BACK                 0x004
+#define PL_KEY_LEFT                 0x008
+#define PL_KEY_TURN_LR              0x00A
+#define PL_KEY_ACTION               0x080
+#define PL_KEY_AIM                  0x100
+#define PL_KEY_RUN                  0x200
+
+/* Packed player routine words (r0=1, r1=substate) */
+#define PL_RTN_IDLE                 RE2_RTN_MOVE_0
+#define PL_RTN_WALK                 RE2_RTN_MOVE_1
+#define PL_RTN_RUN                  RE2_RTN_MOVE_2
+#define PL_RTN_WALK_BACK            0x01030000
+#define PL_RTN_TURN                 0x01040000
+#define PL_RTN_AIM                  0x01050000
+#define PL_RTN_WALK_SLOW            0x010A0000
+
+/* Animation, sound, water, tofu, and AI targeting constants */
+#define PL_ANIM_INIT_POSE           0x02000000
+#define PL_ANIM_STEP_INIT           0x100
+#define PL_ANIM_STEP_NORMAL         0x200
+#define PL_ANIM_STATE_FLAGS_STD     0x700
+#define PL_ANIM_SND_FOOTSTEP_BIT    0x4000
+#define PL_ANIM_SND_FOOT_SIDE_BIT   0x2000
+
+#define PL_TOFU_BASE_BLUE           0x80
+#define PL_TOFU_SPEC_MASK           0x800000FF
+#define PL_TOFU_POISON_TINT_MAX     0x40
+#define PL_TOFU_POISON_TINT_CAP     0x41
+#define PL_POISON_TICK_FRAMES       30
+#define PL_WATER_SPLASH_HAND_Y      300
+#define PL_WATER_DEEP_THRESH        500
+#define PL_RUN_SPD_DAMP             17
+#define PL_RUN_TURN_MIN_SPD         51
+
+#define PL_ESP_SPLASH_BASE          0x1A000000
+#define PL_ESP_SPLASH_MIN_SCALE     0x60C
+#define PL_ESP_TOFU_CRUMB           0x01262000
+#define PL_TOFU_CRUMB_XY_BIAS       0x100
+#define PL_TOFU_CRUMB_Y_BIAS        0x2E8
+#define PL_TOFU_CRUMB_ANG_BIAS      0x900
+
+#define PL_HEAD_LOOK_DIST           7000
+#define PL_HEAD_LOOK_HALF_ANG       1500
+#define PL_HEAD_LOOK_PERIOD         45
+#define PL_BACK_SCAN_DIST           5000
+#define PL_BACK_SCAN_HALF_ANG       800
+#define PL_BACK_SCAN_COOLDOWN       15
+#define PL_ENEMY_UNTARGETABLE_MASK  0xE000
+#define PL_LOOK_IGNORE_MASK         0xC000
+#define PL_LOOK_LOW_PRIO_BIT        0x2000
+#define PL_LOS_SCA_MASK             0x2080
 
 typedef enum PlAnimSubStep {
     PL_ANIM_STEP_ENTER = 0,
@@ -646,8 +768,8 @@ void pl_init_model_and_state(PlInitWork *player) {
     PlInitPart *p;
     s32 a, b, c, d;
 
-    buf = g_arena_asset_work_buf + 0x17800;
-    t64rq_unregister_tex_range(buf, g_arena_asset_work_buf + 0x3B800, &k_tag_pl);
+    buf = g_arena_asset_work_buf + PL_ARENA_START_OFF;
+    t64rq_unregister_tex_range(buf, g_arena_asset_work_buf + PL_ARENA_END_OFF, &k_tag_pl);
     buf = (buf + 7) & ~7;
     arena_set_align_mode(2);
     player->anim_delta_ptr = buf;
@@ -666,62 +788,62 @@ void pl_init_model_and_state(PlInitWork *player) {
     t64rq_validate_mesh_tex_ids(player->tex_info, id_val);
     buf = t64rq_load_texture_set(buf, player->tex_page_a, player->tex_page_b, id_val, player->tex_info);
     player->tex_slot = -1;
-    if (player->actor_id == 0xE) {
+    if (player->actor_id == PL_ACTOR_ADA) {
         saved_buf = buf;
-        buf += 0x2800;
+        buf += PL_ADA_SKIN_BUF_SIZE;
     }
     buf = skelanim_assign_part_buffer(player, buf);
     ((PlInitGameState *)g_game_state)->pl_parts_end = buf;
     buf = skelanim_init_skeleton_full(player, buf, player->anim_chunk_ptr, 1);
-    if (player->actor_id == 0xE) {
+    if (player->actor_id == PL_ACTOR_ADA) {
         skin_init_torso_limb_joints(player, saved_buf);
     }
     ((PlInitGameState *)g_game_state)->pl_skel_end = buf;
-    ((PlInitGameState *)g_game_state)->pl_arena_magic = 0xD2706CA4;
+    ((PlInitGameState *)g_game_state)->pl_arena_magic = PL_ARENA_MAGIC;
     p = &player->parts[11];
     a = p->mesh_b4;
     b = p->mesh_bc;
     c = p->mesh_b8;
     d = p->mesh_c0;
-    player->max_hp = 0xC8;
+    player->max_hp = PL_MAX_HP_STD;
     g_pl_hand_part_saved_b4 = a;
     g_pl_hand_part_saved_bc = b;
     g_pl_hand_part_saved_b8 = c;
     g_pl_hand_part_saved_c0 = d;
-    if (player->actor_id == 0xD) {
-        player->max_hp = 0x190;
+    if (player->actor_id == PL_ACTOR_TOFU) {
+        player->max_hp = PL_MAX_HP_TOFU;
     }
-    player->scale = 0x1000;
+    player->scale = FX_ONE;
     player->pl_flg = 0;
-    if (g_stat_work.equip_slot != 0x80) {
+    if (g_stat_work.equip_slot != PL_EQUIP_SLOT_NONE) {
         player->wpn_id.id = g_stat_work.equip_wpn_id;
     } else {
         player->wpn_id.id = 0;
     }
     wpn_load_model_and_anim(player);
-    player->actor_type = 0x80;
+    player->actor_type = PL_TYPE_PLAYER;
     ((PlInitGameState *)g_game_state)->cur_pl_id = player->actor_id;
     ((PlInitGameState *)g_game_state)->pl_poison_cnt = 0;
     bgm_ctrl_load_weapon_se_bank(player->wpn_id.b.lo);
     player->shadow_enabled = 1;
-    player->col_y_min = -0x5FA;
-    player->col_half_w = 0x1C2;
-    player->col_half_d = 0x1C2;
-    player->col_y_max = 0x5FA;
-    player->col_radius_x = 0x1C2;
-    player->col_radius_z = 0x1C2;
+    player->col_y_min = -PL_COL_HEIGHT_STD;
+    player->col_half_w = PL_COL_HALF_W_STD;
+    player->col_half_d = PL_COL_HALF_W_STD;
+    player->col_y_max = PL_COL_HEIGHT_STD;
+    player->col_radius_x = PL_COL_HALF_W_STD;
+    player->col_radius_z = PL_COL_HALF_W_STD;
     player->pre_draw_cb = pl_update_hair_and_skirt;
     player->post_draw_cb = pl_post_draw_noop;
     player->col_center_x = 0;
     player->col_center_z = 0;
-    if (player->actor_id == 0xE) {
-        player->parts->be_flg |= 0x4000;
+    if (player->actor_id == PL_ACTOR_ADA) {
+        player->parts->be_flg |= PL_PART_BE_SKIN_OVERLAY;
     }
     g_pl_poison_tint_level = 0;
-    if ((player->actor_id == 0 || player->actor_id == 2) && bitflag_test(&g_common_flags, 0x3E) != 0) {
+    if ((player->actor_id == 0 || player->actor_id == 2) && bitflag_test(&g_common_flags, PL_COMMON_FLAG_BANDAGE) != 0) {
         t64rq_bind_secondary_tex_variant(player, player->parts, 1);
     }
-    if (statmenu_has_weapon_ammo(player->wpn_id.id & 0xFFF) != 0) {
+    if (statmenu_has_weapon_ammo(player->wpn_id.id & PL_WPN_ID_MASK) != 0) {
         player->pl_flg |= 1;
     }
 }
@@ -734,11 +856,11 @@ void pl_update_hair_and_skirt(PlHairSkirtActor *player) {
             return;
         }
     }
-    if (player->actor_id == 14) {
+    if (player->actor_id == PL_ACTOR_ADA) {
         skin_update_and_draw_torso(player);
     }
-    if (player->actor_id == 15) {
-        if (bitflag_test(&g_common_flags, 0xFF) != 0) {
+    if (player->actor_id == PL_ACTOR_SHERRY) {
+        if (bitflag_test(&g_common_flags, PL_COMMON_FLAG_SHERRY_COAT) != 0) {
             ik_update_coat_tail_part(player);
         }
     }
@@ -752,30 +874,30 @@ void pl_main_update(PlMainWork *player) {
     s32 pad[2];
     (void)&pad;
     if (g_pl_cheat_invincible_flag != 0) {
-        pl_heal_hp(1000);
+        pl_heal_hp(PL_CHEAT_HEAL_HP);
     }
     if (((PlMainGameState *)g_game_state)->event_flg >= 0) {
-        ((PlMainGameState *)g_game_state)->status_flg &= ~0x80;
-        ((PlMainGameState *)g_game_state)->hud_flg &= 0xFFE0;
-        if (player->invuln_timer & 0x7F) {
+        ((PlMainGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((PlMainGameState *)g_game_state)->hud_flg &= PL_HUD_CLEAR_LOWER_BITS;
+        if (player->invuln_timer & BIT_MASK_7) {
             player->invuln_timer--;
         }
-        if (player->actor_id == 0xD) {
+        if (player->actor_id == PL_ACTOR_TOFU) {
             PlTofuParts *p = player->parts;
             u32 v = (u32)((player->hp << 15) / player->max_hp) >> 8;
             u32 rgb = (v << 16) | (v << 8);
-            p->tint_rgb = rgb + 0x80;
-            p->spec_rgba = rgb | 0x800000FF;
+            p->tint_rgb = rgb + PL_TOFU_BASE_BLUE;
+            p->spec_rgba = rgb | PL_TOFU_SPEC_MASK;
             if (player->hp < 0) {
-                p->tint_rgb = 0x80;
-                p->spec_rgba = 0x800000FF;
+                p->tint_rgb = PL_TOFU_BASE_BLUE;
+                p->spec_rgba = PL_TOFU_SPEC_MASK;
             }
             if (((PlMainGameState *)g_game_state)->poison_flg != 0) {
                 if (!(player->anim_frame & 1)) {
                     g_pl_poison_tint_level++;
                 }
-                if (g_pl_poison_tint_level >= 0x41) {
-                    g_pl_poison_tint_level = 0x40;
+                if (g_pl_poison_tint_level >= PL_TOFU_POISON_TINT_CAP) {
+                    g_pl_poison_tint_level = PL_TOFU_POISON_TINT_MAX;
                 }
             } else if (g_pl_poison_tint_level != 0 && !(player->anim_frame & 1)) {
                 g_pl_poison_tint_level--;
@@ -783,17 +905,17 @@ void pl_main_update(PlMainWork *player) {
             p->tint_rgb += g_pl_poison_tint_level << 16;
         }
         if (((PlMainGameState *)g_game_state)->poison_flg != 0) {
-            if (--((PlMainGameState *)g_game_state)->poison_timer == 0xFF) {
-                ((PlMainGameState *)g_game_state)->poison_timer = 0x1E;
+            if (--((PlMainGameState *)g_game_state)->poison_timer == INVALID_IDX_U8) {
+                ((PlMainGameState *)g_game_state)->poison_timer = PL_POISON_TICK_FRAMES;
                 if (player->hp >= 2) {
                     player->hp--;
                 }
             }
         }
         k_pl_main_state_table[player->routine_0](player, player->anim_chunk_ptr, player->anim_delta_ptr);
-        pl_update_head_look_target(player, 0x1B58, 0x5DC);
+        pl_update_head_look_target(player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
         ik_update_head_look_at(player, player->cdir_y);
-        if ((player->wpn_id & 0xFFF) == 0xC) {
+        if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
             wpn_bowgun_update_bolts(player);
         }
         wpn_update_grenade_break_anim(player);
@@ -809,56 +931,56 @@ void pl_state_init_setup(PlSetupWork *player) {
     PlPartWork *base;
     u8 id;
 
-    player->routine_0 = 1;
+    player->routine_0 = RE2_ROUTINE_MOVE;
     player->neck_rot_z = 0;
     player->neck_rot_y = 0;
     player->neck_rot_x = 0;
     player->invuln_timer = 0;
     player->aim_target = player;
     player->look_target = player;
-    player->anim_state = 0x02000000;
-    skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, 0x100);
-    shadow_w = 0x1F4;
+    player->anim_state = PL_ANIM_INIT_POSE;
+    skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_INIT);
+    shadow_w = PL_SHADOW_W_STD;
     player->head_part_idx = 8;
     player->ik_flg = 0;
     b = &player->parts[8];
-    b->ik_min_x = 0x60;
-    b->ik_max_x = 0x60;
-    b->ik_max_y = 0x200;
+    b->ik_min_x = PL_HEAD_IK_PITCH_LIMIT;
+    b->ik_max_x = PL_HEAD_IK_PITCH_LIMIT;
+    b->ik_max_y = PL_HEAD_IK_YAW_MAX;
     b->ik_angle_x = 0;
     b->ik_angle_y = 0;
-    b->ik_limit_y = 0x138;
+    b->ik_limit_y = PL_HEAD_IK_YAW_LIMIT;
     id = player->actor_id;
-    shadow_h = 0x258;
+    shadow_h = PL_SHADOW_H_STD;
     if (id == 1 || id == 3 || id == 5 || id == 7 || id == 9) {
-        shadow_w = 0x1A4;
-        shadow_h = 0x208;
-        player->col_y_min = -0x546;
-        player->col_half_w = 0x15E;
-        player->col_y_max = 0x546;
-        player->col_half_d = 0x15E;
-        player->col_radius_x = 0x15E;
-        player->col_radius_z = 0x15E;
+        shadow_w = PL_SHADOW_W_FEMALE;
+        shadow_h = PL_SHADOW_H_FEMALE;
+        player->col_y_min = -PL_COL_HEIGHT_FEMALE;
+        player->col_half_w = PL_COL_HALF_W_FEMALE;
+        player->col_y_max = PL_COL_HEIGHT_FEMALE;
+        player->col_half_d = PL_COL_HALF_W_FEMALE;
+        player->col_radius_x = PL_COL_HALF_W_FEMALE;
+        player->col_radius_z = PL_COL_HALF_W_FEMALE;
     }
-    if (player->actor_id == 0xE) {
-        player->col_y_min = -0x546;
-        player->col_half_w = 0x15E;
-        player->col_y_max = 0x546;
-        player->col_half_d = 0x15E;
-        player->col_radius_x = 0x15E;
-        player->col_radius_z = 0x15E;
+    if (player->actor_id == PL_ACTOR_ADA) {
+        player->col_y_min = -PL_COL_HEIGHT_FEMALE;
+        player->col_half_w = PL_COL_HALF_W_FEMALE;
+        player->col_y_max = PL_COL_HEIGHT_FEMALE;
+        player->col_half_d = PL_COL_HALF_W_FEMALE;
+        player->col_radius_x = PL_COL_HALF_W_FEMALE;
+        player->col_radius_z = PL_COL_HALF_W_FEMALE;
         b = &player->parts[15];
         base = player->parts;
         base[15].be_flg = 0;
-        if (bitflag_test(&g_scenario_flags, 0x50) != 0) {
+        if (bitflag_test(&g_scenario_flags, PL_SCENARIO_FLAG_ADA_HOLST) != 0) {
             base[15].be_flg = 1;
         }
-        shadow_w = 0x1A4;
-        shadow_h = 0x208;
+        shadow_w = PL_SHADOW_W_FEMALE;
+        shadow_h = PL_SHADOW_H_FEMALE;
         b->parent_mat = base->world_mat;
-        b->ofs_x = 0x42;
+        b->ofs_x = PL_ADA_HOLSTER_OFS_X;
         b->parent_part = base;
-        b->ofs_y = -0x28E;
+        b->ofs_y = -PL_ADA_HOLSTER_OFS_Y;
         b->ofs_z = 0;
         b->rot_x = 0;
         b->rot_y = 0;
@@ -866,50 +988,50 @@ void pl_state_init_setup(PlSetupWork *player) {
         b->ik_angle_x = 0;
         b->ik_angle_y = 0;
     }
-    if (player->actor_id == 0xF) {
-        player->col_y_min = -0x32A;
-        player->col_half_w = 0xFA;
-        player->col_y_max = 0x32A;
-        player->col_half_d = 0xFA;
-        player->col_radius_x = 0xFA;
-        player->col_radius_z = 0xFA;
+    if (player->actor_id == PL_ACTOR_SHERRY) {
+        player->col_y_min = -PL_COL_HEIGHT_SHERRY;
+        player->col_half_w = PL_COL_HALF_W_SHERRY;
+        player->col_y_max = PL_COL_HEIGHT_SHERRY;
+        player->col_half_d = PL_COL_HALF_W_SHERRY;
+        player->col_radius_x = PL_COL_HALF_W_SHERRY;
+        player->col_radius_z = PL_COL_HALF_W_SHERRY;
         b = &player->parts[15];
         base = player->parts;
         base[15].be_flg = 0;
         b->parent_mat = base->world_mat;
         b->ofs_x = 8;
         b->parent_part = base;
-        b->ofs_y = -0x1AD;
+        b->ofs_y = -PL_SHERRY_JACKET_OFS_Y;
         b->ofs_z = 0;
         b->rot_x = 0;
         b->rot_y = 0;
         b->rot_z = 0;
         b->ik_angle_x = 0;
         b->ik_angle_y = 0;
-        base[15].be_flg |= 0x40;
-        if (bitflag_test(&g_common_flags, 0xFF) != 0) {
+        base[15].be_flg |= PL_PART_BE_COAT_TAIL;
+        if (bitflag_test(&g_common_flags, PL_COMMON_FLAG_SHERRY_COAT) != 0) {
             base[15].be_flg |= 1;
         }
-        shadow_w = 0x172;
-        shadow_h = 0x1CC;
+        shadow_w = PL_SHADOW_W_SHERRY;
+        shadow_h = PL_SHADOW_H_SHERRY;
     }
     if (player->actor_id == 1 || player->actor_id == 3 || player->actor_id == 5 || player->actor_id == 7 || player->actor_id == 9) {
         PlPartWork *base = player->parts;
         b = &player->parts[15];
         base = player->parts;
-        b[0].ofs_x = -0x28;
-        b[0].ofs_y = -0x170;
+        b[0].ofs_x = -PL_HAIR_SEG0_OFS_X;
+        b[0].ofs_y = -PL_HAIR_SEG0_OFS_Y;
         b[0].ofs_z = 0;
         b[0].ik_angle_x = 0;
         b[0].ik_angle_y = 0;
         b[0].rot_y = 0;
-        b[0].be_flg |= 0x41;
-        b[1].ofs_x = -0x30;
-        b[1].ofs_y = -0x20;
-        b[2].ofs_x = -0x5B;
-        b[2].ofs_y = 0x61;
+        b[0].be_flg |= PL_PART_BE_HAIR_CHAIN;
+        b[1].ofs_x = -PL_HAIR_SEG1_OFS_X;
+        b[1].ofs_y = -PL_HAIR_SEG1_OFS_Y;
+        b[2].ofs_x = -PL_HAIR_SEG2_OFS_X;
+        b[2].ofs_y = PL_HAIR_SEG2_OFS_Y;
         b[3].ofs_x = -1;
-        b[3].ofs_y = 0x7F;
+        b[3].ofs_y = PL_HAIR_SEG3_OFS_Y;
         b[1].ofs_z = 0;
         b[1].ik_angle_x = 0;
         b[1].ik_angle_y = 0;
@@ -922,14 +1044,14 @@ void pl_state_init_setup(PlSetupWork *player) {
         b[3].ik_angle_x = 0;
         b[3].ik_angle_y = 0;
         b[3].rot_y = 0;
-        b[1].be_flg |= 0x41;
-        b[2].be_flg |= 0x41;
-        b[3].be_flg |= 0x41;
+        b[1].be_flg |= PL_PART_BE_HAIR_CHAIN;
+        b[2].be_flg |= PL_PART_BE_HAIR_CHAIN;
+        b[3].be_flg |= PL_PART_BE_HAIR_CHAIN;
     }
     if (!(((PlSetupGameState *)g_game_state)->room_shadow_flg & 1)) {
         shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, player->parts->world_pos);
     }
-    if ((player->wpn_id & 0xFFF) == 0xC) {
+    if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
         wpn_bowgun_reset_bolts(player);
     }
 }
@@ -946,21 +1068,21 @@ void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
         s32 hp = player->hp;
         s32 prev = player->health_tier;
         player->health_tier = 0;
-        if (hp < 101) {
+        if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
         if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
-        if (hp < 21) {
+        if (hp < PL_HP_DANGER_THRESH) {
             player->health_tier = 2;
         }
         if (prev != player->health_tier) {
             ((PlIdleSubWork *)player)->routine_2 = 0;
         }
     }
-    { s32 sx = ((PlInputGameState *)g_game_state)->stick_x; if ((key_held & 0xA) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
-        player->routine_word = 0x01040000;
+    { s32 sx = ((PlInputGameState *)g_game_state)->stick_x; if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
+        player->routine_word = PL_RTN_TURN;
     } }
     if (((PlInputGameState *)g_game_state)->analog_mode < 2) {
         stick_y = ((PlInputGameState *)g_game_state)->stick_y;
@@ -973,31 +1095,31 @@ void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         stick_y = g_analog_stick_mag;
     }
-    if ((key_held & 4) || stick_y < k_analog_stick_deadzone_neg_y) {
-        player->routine_word = 0x01030000;
+    if ((key_held & PL_KEY_BACK) || stick_y < k_analog_stick_deadzone_neg_y) {
+        player->routine_word = PL_RTN_WALK_BACK;
     }
-    if ((key_held & 1) || k_analog_stick_deadzone_pos_y < stick_y) {
-        player->routine_word = 0x01010000;
-        if ((key_held & 0x200) || k_analog_stick_run_thresh_y < stick_y) {
-            if (!(((PlInputGameState *)g_game_state)->status_flg & 0x2000)) {
-                player->routine_word = 0x01020000;
+    if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < stick_y) {
+        player->routine_word = PL_RTN_WALK;
+        if ((key_held & PL_KEY_RUN) || k_analog_stick_run_thresh_y < stick_y) {
+            if (!(((PlInputGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
+                player->routine_word = PL_RTN_RUN;
             }
         }
     }
-    if ((key_held & 0x80) || (key_trg & 0x80)) {
-        if (player->col_flg & 0x10) {
-            sca_trigger_stairs(player, 0x1C2, g_sca_last_hit_col_ptr);
+    if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
+        if (player->col_flg & PL_COL_FLG_STAIRS) {
+            sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
             return;
         }
         if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
             return;
         }
-        if (key_trg & 0x80) {
-            ((PlInputGameState *)g_game_state)->status_flg |= 0x200000;
+        if (key_trg & PL_KEY_ACTION) {
+            ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
         }
     }
-    if ((key_held & 0x100) && (player->wpn_id & 0xFFF)) {
-        player->routine_word = 0x01050000;
+    if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
+        player->routine_word = PL_RTN_AIM;
     }
 }
 
@@ -1008,12 +1130,12 @@ void pl_anim_idle(PlAnimIdleWork *player) {
     case PL_ANIM_STEP_ENTER:
         v = k_pl_idle_anim_ids[player->health_tier];
         player->routine_2 = 1;
-        player->anim_state.w = (v << 24) + 0x700;
+        player->anim_state.w = (v << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->anim_state.b.hokan_flg = 7;
-        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~0x80;
-        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~0x40;
+        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
     case PL_ANIM_STEP_LOOP:
-        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, 0x200);
+        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
         break;
     }
 }
@@ -1026,13 +1148,13 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
         s32 hp = player->hp;
         s32 prev = player->health_tier;
         player->health_tier = 0;
-        if (hp <= 100) {
+        if (hp <= PL_HP_CAUTION_MAX) {
             player->health_tier = 1;
         }
         if (((PlWalkGameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
-        if (hp <= 20) {
+        if (hp <= PL_HP_DANGER_MAX) {
             player->health_tier = 2;
         }
         if (prev != player->health_tier) {
@@ -1050,48 +1172,48 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         joy_y = g_analog_stick_mag;
     }
-    if (!(key_held & 1) && !(k_analog_stick_deadzone_pos_y < joy_y)) {
+    if (!(key_held & PL_KEY_FWD) && !(k_analog_stick_deadzone_pos_y < joy_y)) {
         s32 joy_x;
         analog_cam_update_yaw();
-        player->routine.word = 0x01000000;
+        player->routine.word = PL_RTN_IDLE;
         joy_x = ((PlWalkGameState *)g_game_state)->stick_x;
-        if ((key_held & 0xA) || (joy_x < k_analog_stick_deadzone_neg_x) || (k_analog_stick_deadzone_pos_x < joy_x)) {
-            player->routine.word = 0x01040000;
+        if ((key_held & PL_KEY_TURN_LR) || (joy_x < k_analog_stick_deadzone_neg_x) || (k_analog_stick_deadzone_pos_x < joy_x)) {
+            player->routine.word = PL_RTN_TURN;
         }
-        if ((key_held & 4) || (joy_y < k_analog_stick_deadzone_neg_y)) {
-            player->routine.word = 0x01030000;
+        if ((key_held & PL_KEY_BACK) || (joy_y < k_analog_stick_deadzone_neg_y)) {
+            player->routine.word = PL_RTN_WALK_BACK;
         }
     } else {
-        if (key_held & 2) {
+        if (key_held & PL_KEY_RIGHT) {
             player->cdir_y += tbl.v[player->health_tier];
-        } else if (key_held & 8) {
+        } else if (key_held & PL_KEY_LEFT) {
             player->cdir_y -= tbl.v[player->health_tier];
         } else {
             analog_pl_steer_heading(player, tbl.v[player->health_tier]);
         }
-        if ((key_held & 0x200) || (k_analog_stick_run_thresh_y < joy_y)) {
-            if (!(((PlWalkGameState *)g_game_state)->status_flg & 0x2000)) {
-                player->routine.word = 0x01020000;
+        if ((key_held & PL_KEY_RUN) || (k_analog_stick_run_thresh_y < joy_y)) {
+            if (!(((PlWalkGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
+                player->routine.word = PL_RTN_RUN;
             }
         }
-        if (((PlWalkGameState *)g_game_state)->status_flg & 0x2000) {
-            player->routine.word = 0x010A0000;
+        if (((PlWalkGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
+            player->routine.word = PL_RTN_WALK_SLOW;
         }
-        if ((key_held & 0x80) || (key_trg & 0x80)) {
-            if (player->col_flg & 0x10) {
-                sca_trigger_stairs(player, 0x1C2, g_sca_last_hit_col_ptr);
+        if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
+            if (player->col_flg & PL_COL_FLG_STAIRS) {
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
                 return;
             }
-            if (key_trg & 0x80) {
-                ((PlWalkGameState *)g_game_state)->status_flg |= 0x200000;
+            if (key_trg & PL_KEY_ACTION) {
+                ((PlWalkGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
             }
         }
-        if (key_held & 0x100) {
-            if (player->wpn_id & 0xFFF) {
-                player->routine.word = 0x01050000;
+        if (key_held & PL_KEY_AIM) {
+            if (player->wpn_id & PL_WPN_ID_MASK) {
+                player->routine.word = PL_RTN_AIM;
             }
         }
     }
@@ -1104,36 +1226,36 @@ void pl_anim_walk(PlWalkAnimWork *player) {
 
     switch (player->routine_2) {
     case PL_ANIM_STEP_ENTER:
-        player->anim_state.w = (k_pl_walk_anim_ids[player->health_tier] << 24) + 0x700;
+        player->anim_state.w = (k_pl_walk_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->routine_2 = 1;
         player->anim_state.b.b2 = 7;
-        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~0x80;
-        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~0x40;
+        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
         ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
         actor_extract_anim_root_delta(player, player->wpn_anim_a, player->wpn_anim_b, 0);
-        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, 0x200);
+        skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
         flags = *player->anim_snd_flags;
-        if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((flags & 0x2000) >> 13) * 3) + 4, player);
+        if (flags & PL_ANIM_SND_FOOTSTEP_BIT) {
+            sndmgr_play_footstep_sfx(0, (((flags & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
         }
         if (player->water_y != 0 && (player->anim_state.b.b1 & 1)) {
             p = player->parts;
             sv.vx = 0;
-            sv.vy = 300;
+            sv.vy = PL_WATER_SPLASH_HAND_Y;
             sv.vz = 0;
-            if (player->water_y < p[11].pos_y + 300) {
-                esp_spawn_basic(((actor_rand_u8() * 4) + 0x60C) | 0x1A000000, player->cdir_y, p[11].world_mat, &sv);
+            if (player->water_y < p[11].pos_y + PL_WATER_SPLASH_HAND_Y) {
+                esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p[11].world_mat, &sv);
             }
             p = player->parts;
-            if (player->water_y < p[14].pos_y + 300) {
-                esp_spawn_basic(((actor_rand_u8() * 4) + 0x60C) | 0x1A000000, player->cdir_y, p[14].world_mat, &sv);
+            if (player->water_y < p[14].pos_y + PL_WATER_SPLASH_HAND_Y) {
+                esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p[14].world_mat, &sv);
             }
         }
         break;
     }
-    if (player->water_y < player->ground_y - 500) {
+    if (player->water_y < player->ground_y - PL_WATER_DEEP_THRESH) {
         player->move_spd -= player->move_spd / 3;
     }
     actor_apply_local_vel_xz(player, 0);
@@ -1147,13 +1269,13 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         s32 hp = player->hp;
         s32 prev = player->health_tier;
         player->health_tier = 0;
-        if (hp < 101) {
+        if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
         if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
-        if (hp < 21) {
+        if (hp < PL_HP_DANGER_THRESH) {
             player->health_tier = 2;
         }
         if (prev != player->health_tier) {
@@ -1172,46 +1294,46 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         mag = g_analog_stick_mag;
     }
 
-    if ((!(key_held & 0x200) && !(k_analog_stick_run_thresh_y < mag)) || (!(key_held & 1) && k_analog_stick_deadzone_pos_y >= mag)) {
+    if ((!(key_held & PL_KEY_RUN) && !(k_analog_stick_run_thresh_y < mag)) || (!(key_held & PL_KEY_FWD) && k_analog_stick_deadzone_pos_y >= mag)) {
         s32 sx;
         analog_cam_update_yaw();
-        player->routine.word = 0x01000000;
+        player->routine.word = PL_RTN_IDLE;
         sx = ((PlInputGameState *)g_game_state)->stick_x;
-        if ((key_held & 0xA) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
-            player->routine.word = 0x01040000;
+        if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
+            player->routine.word = PL_RTN_TURN;
         }
-        if ((key_held & 4) || mag < k_analog_stick_deadzone_neg_y) {
-            player->routine.word = 0x01030000;
+        if ((key_held & PL_KEY_BACK) || mag < k_analog_stick_deadzone_neg_y) {
+            player->routine.word = PL_RTN_WALK_BACK;
         }
-        if ((key_held & 1) || k_analog_stick_deadzone_pos_y < mag) {
-            player->routine.word = 0x01010000;
+        if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < mag) {
+            player->routine.word = PL_RTN_WALK;
         }
-    } else if (((PlInputGameState *)g_game_state)->status_flg & 0x2000) {
-        player->routine.word = 0x010A0000;
+    } else if (((PlInputGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
+        player->routine.word = PL_RTN_WALK_SLOW;
     } else {
-        if (player->move_spd >= 51) {
-            if (key_held & 2) {
+        if (player->move_spd >= PL_RUN_TURN_MIN_SPD) {
+            if (key_held & PL_KEY_RIGHT) {
                 player->cdir_y += sp[player->health_tier];
-            } else if (key_held & 8) {
+            } else if (key_held & PL_KEY_LEFT) {
                 player->cdir_y -= sp[player->health_tier];
             } else {
                 analog_pl_steer_heading(player, sp[player->health_tier]);
             }
         }
-        if ((key_held & 0x80) || (key_trg & 0x80)) {
-            if (player->col_flg & 0x10) {
-                sca_trigger_stairs(player, 0x1C2, g_sca_last_hit_col_ptr);
+        if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
+            if (player->col_flg & PL_COL_FLG_STAIRS) {
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, g_sca_last_hit_col_ptr);
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
                 return;
             }
-            if (key_trg & 0x80) {
-                ((PlInputGameState *)g_game_state)->status_flg |= 0x200000;
+            if (key_trg & PL_KEY_ACTION) {
+                ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
             }
         }
-        if ((key_held & 0x100) && (player->wpn_id & 0xFFF)) {
-            player->routine.word = 0x01050000;
+        if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
+            player->routine.word = PL_RTN_AIM;
         }
     }
 }
@@ -1226,41 +1348,41 @@ void pl_anim_run(PlRunAnimWork *player) {
             {
                 u8 b = k_pl_run_anim_ids[player->health_tier];
                 player->routine_2 = 1;
-                player->anim_state.w = (b << 24) + 0x700;
+                player->anim_state.w = (b << 24) + PL_ANIM_STATE_FLAGS_STD;
             }
             player->anim_state.b.hokan_flg = 7;
-            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~0x80;
-            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~0x40;
+            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
             ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
         case PL_ANIM_STEP_LOOP:
             actor_extract_anim_root_delta(player, player->wpn_anim_a, player->wpn_anim_b, 0);
-            skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, 0x200);
+            skelanim_step_euler_keyframe(player, player->wpn_anim_a, player->wpn_anim_b, PL_ANIM_STEP_NORMAL);
             tmp = *player->anim_snd_flags;
-            if (tmp & 0x4000) {
-                sndmgr_play_footstep_sfx(1, (((tmp & 0x2000) >> 13) * 3) + 4, player);
+            if (tmp & PL_ANIM_SND_FOOTSTEP_BIT) {
+                sndmgr_play_footstep_sfx(1, (((tmp & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
                 ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
             }
             if (player->water_y != 0 && (player->anim_state.b.anim_frame & 1)) {
                 PlRunParts *sub = player->parts;
                 sv.vx = 0;
-                sv.vy = 0x12C;
+                sv.vy = PL_WATER_SPLASH_HAND_Y;
                 sv.vz = 0;
-                if (player->water_y < sub->rhand_pos_y + 0x12C) {
-                    esp_spawn_basic(((actor_rand_u8() * 4) + 0x60C) | 0x1A000000, player->cdir_y, sub->rhand_world, &sv);
+                if (player->water_y < sub->rhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
+                    esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, sub->rhand_world, &sv);
                 }
                 sub = player->parts;
-                if (player->water_y < sub->lhand_pos_y + 0x12C) {
-                    esp_spawn_basic(((actor_rand_u8() * 4) + 0x60C) | 0x1A000000, player->cdir_y, sub->lhand_world, &sv);
+                if (player->water_y < sub->lhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
+                    esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, sub->lhand_world, &sv);
                 }
             }
-            if (player->actor_id == 0xD && (player->anim_state.b.anim_frame & 7) == 7) {
+            if (player->actor_id == PL_ACTOR_TOFU && (player->anim_state.b.anim_frame & 7) == 7) {
                 s32 ang;
                 sub2 = player->parts;
-                sv.vx = 0x100 - actor_rand_u8() * 2;
-                sv.vy = -0x2E8 - actor_rand_u8() * 2;
-                sv.vz = 0x100 - actor_rand_u8() * 2;
-                ang = actor_rand_u8() * 2 - 0x900;
-                esp_spawn_basic(0x01262000, (s16)(player->cdir_y - ang), sub2->world_mat, &sv);
+                sv.vx = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
+                sv.vy = -PL_TOFU_CRUMB_Y_BIAS - actor_rand_u8() * 2;
+                sv.vz = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
+                ang = actor_rand_u8() * 2 - PL_TOFU_CRUMB_ANG_BIAS;
+                esp_spawn_basic(PL_ESP_TOFU_CRUMB, (s16)(player->cdir_y - ang), sub2->world_mat, &sv);
                 {
                     u32 p0 = (u32)player;
                     if ((p0 << 1) & 1U) {
@@ -1273,9 +1395,9 @@ void pl_anim_run(PlRunAnimWork *player) {
     }
 
     if (player->health_tier < 2) {
-        player->move_spd -= 0x11;
+        player->move_spd -= PL_RUN_SPD_DAMP;
     }
-    if (player->water_y < player->ground_y - 0x1F4) {
+    if (player->water_y < player->ground_y - PL_WATER_DEEP_THRESH) {
         player->move_spd -= player->move_spd / 3;
     }
     actor_apply_local_vel_xz(player, 0);
@@ -1290,13 +1412,13 @@ void pl_input_walk_back(PlWalkBackInputWork *player, u32 key_held, u32 key_trg) 
         s32 hp = player->hp;
         s32 prev = player->health_tier;
         player->health_tier = 0;
-        if (hp < 101) {
+        if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
         if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
-        if (hp < 21) {
+        if (hp < PL_HP_DANGER_THRESH) {
             player->health_tier = 2;
         }
         if (prev != player->health_tier) {
@@ -1314,31 +1436,31 @@ void pl_input_walk_back(PlWalkBackInputWork *player, u32 key_held, u32 key_trg) 
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         stick_y = g_analog_stick_mag;
     }
-    if (!(key_held & 4) && !(stick_y < k_analog_stick_deadzone_neg_y)) {
+    if (!(key_held & PL_KEY_BACK) && !(stick_y < k_analog_stick_deadzone_neg_y)) {
         analog_cam_update_yaw();
-        player->routine_word = 0x01000000;
+        player->routine_word = PL_RTN_IDLE;
         {
             s32 sx = ((PlInputGameState *)g_game_state)->stick_x;
-            if ((key_held & 0xA) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
-                player->routine_word = 0x01040000;
+            if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
+                player->routine_word = PL_RTN_TURN;
             }
         }
-        if ((key_held & 1) || k_analog_stick_deadzone_pos_y < stick_y) {
-            player->routine_word = 0x01010000;
+        if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < stick_y) {
+            player->routine_word = PL_RTN_WALK;
         }
     } else {
-        if (key_held & 2) {
+        if (key_held & PL_KEY_RIGHT) {
             player->cdir_y += tbl.a[player->health_tier];
-        } else if (key_held & 8) {
+        } else if (key_held & PL_KEY_LEFT) {
             player->cdir_y -= tbl.a[player->health_tier];
         } else {
             analog_pl_steer_heading(player, tbl.a[player->health_tier]);
         }
-        if (key_trg & 0x80) {
-            ((PlInputGameState *)g_game_state)->status_flg |= 0x200000;
+        if (key_trg & PL_KEY_ACTION) {
+            ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
         }
-        if ((key_held & 0x100) && (player->wpn_id & 0xFFF)) {
-            player->routine_word = 0x01050000;
+        if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
+            player->routine_word = PL_RTN_AIM;
         }
     }
 }
@@ -1349,17 +1471,17 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
 
     switch (player->routine_2) {
     case PL_ANIM_STEP_ENTER:
-        player->u1E8.word = (k_pl_walk_back_anim_ids[player->health_tier] << 24) + 0x700;
+        player->u1E8.word = (k_pl_walk_back_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->routine_2 = 1;
-        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~0x80;
-        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~0x40;
+        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
         player->enemy_near_flg = 0;
         player->scan_cooldown = 0;
         ((PlWalkBackGameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
         if (player->scan_cooldown == 0) {
             if (player->health_tier == 0) {
-                if (pl_find_nearest_enemy_in_cone(player, 0x1388, 0x320) != 0) {
+                if (pl_find_nearest_enemy_in_cone(player, PL_BACK_SCAN_DIST, PL_BACK_SCAN_HALF_ANG) != 0) {
                     if (player->enemy_near_flg == 0) {
                         s0 = player->u1E8.b.anim_frame;
                         player->u1E8.b.anim_id = 1;
@@ -1381,15 +1503,15 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
                     player->u1E8.b.anim_frame = s0;
                     actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
                 }
-                player->scan_cooldown = 0xF;
+                player->scan_cooldown = PL_BACK_SCAN_COOLDOWN;
             }
         }
         player->scan_cooldown--;
         actor_extract_anim_root_delta(player, anim_chunk, anim_delta, 0);
-        skelanim_step_euler_keyframe(player, anim_chunk, anim_delta, 0x200);
+        skelanim_step_euler_keyframe(player, anim_chunk, anim_delta, PL_ANIM_STEP_NORMAL);
         v1 = *player->anim_snd_flags;
-        if (v1 & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((u32)(v1 & 0x2000) >> 13) * 3) + 4, player);
+        if (v1 & PL_ANIM_SND_FOOTSTEP_BIT) {
+            sndmgr_play_footstep_sfx(0, (((u32)(v1 & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((PlWalkBackGameState *)g_game_state)->hud_flg |= 2;
         }
         if ((player->water_y != 0) && (player->u1E8.b.anim_frame & 1)) {
@@ -1397,19 +1519,19 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
             PlWalkBackParts *p;
             p = player->parts;
             sv.x = 0;
-            sv.y = 0x12C;
+            sv.y = PL_WATER_SPLASH_HAND_Y;
             sv.z = 0;
-            if (player->water_y < p->rhand_pos_y + 0x12C) {
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, player->cdir_y, p->rhand_world, &sv);
+            if (player->water_y < p->rhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
+                esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p->rhand_world, &sv);
             }
             p = player->parts;
-            if (player->water_y < p->lhand_pos_y + 0x12C) {
-                esp_spawn_basic((((actor_rand_u8() & 0xFF) * 4) + 0x60C) | 0x1A000000, player->cdir_y, p->lhand_world, &sv);
+            if (player->water_y < p->lhand_pos_y + PL_WATER_SPLASH_HAND_Y) {
+                esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->cdir_y, p->lhand_world, &sv);
             }
         }
         break;
     }
-    if (player->water_y < player->ground_y - 0x1F4) {
+    if (player->water_y < player->ground_y - PL_WATER_DEEP_THRESH) {
         player->move_spd -= player->move_spd / 3;
     }
     actor_apply_local_vel_xz(player, 0);
@@ -1423,13 +1545,13 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
         PlConeActor **pp = g_enemy_ptr_list;
         do {
             PlConeActor *ent = *pp;
-            if ((ent->be_flg & 1) && !(ent->wpn_id & 0xE000)) {
+            if ((ent->be_flg & 1) && !(ent->wpn_id & PL_ENEMY_UNTARGETABLE_MASK)) {
                 s32 dx = player->x - ent->x;
                 s32 dz = player->z - ent->z;
                 u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                 s32 ok = 0;
                 if (ent->hp >= 0) {
-                    if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, ent->parts[ent->head_part_idx].world_pos, 0x2080, 1) == 0 &&
+                    if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, ent->parts[ent->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0 &&
                         actor_calc_turn_step_xz(player, ent->x, ent->z, half_angle) == 0) {
                         ok = (actor_same_facing_hemi(player, ent) == 0);
                     }
@@ -1456,7 +1578,7 @@ L_found:
 void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angle) {
     PlLookGameState *g = (PlLookGameState *)g_game_state;
     PlLookActor *best1 = NULL;
-    u32 best2_dist = 0x7FFFFFFF;
+    u32 best2_dist = S32_MAX_VAL;
     PlLookActor *best2 = NULL;
     PlLookActor **ep;
     u32 best1_dist;
@@ -1464,11 +1586,11 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     if (player->ik_flg & 1) {
         return;
     }
-    if (--g_pl_head_look_timer != 0xFF) {
+    if (--g_pl_head_look_timer != INVALID_IDX_U8) {
         return;
     }
-    g_pl_head_look_timer = 45;
-    if (g->enemy_count == 0 && !(g->status_flg & 0x10000000)) {
+    g_pl_head_look_timer = PL_HEAD_LOOK_PERIOD;
+    if (g->enemy_count == 0 && !(g->status_flg & PL_STATUS_NPC_PRESENT)) {
         player->look_target = player;
         return;
     }
@@ -1480,14 +1602,14 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
             ep++;
             continue;
         }
-        if (!(e->wpn_id & 0xC000)) {
+        if (!(e->wpn_id & PL_LOOK_IGNORE_MASK)) {
             s32 ok = 0;
             u32 d = e->dist_to_pl;
-            if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, e->parts[e->head_part_idx].world_pos, 0x2080, 1) == 0) {
+            if (sca_raycast_los(player->parts[player->head_part_idx].world_pos, e->parts[e->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0) {
                 ok = (actor_calc_turn_step_xz(player, e->x, e->z, half_angle) == 0);
             }
             if (ok != 0) {
-                if (!(e->wpn_id & 0x2000)) {
+                if (!(e->wpn_id & PL_LOOK_LOW_PRIO_BIT)) {
                     if (d < best1_dist) {
                         best1_dist = d;
                         best1 = e;

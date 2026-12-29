@@ -1,5 +1,96 @@
 /* game/world/actor_kinematics.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+/* Kinematics / angle / animation / struggle constants */
+#define ANGLE_HALF_TURN_EXCL_U        0x801U
+#define STRUGGLE_PAD_BTN_MASK         0x34F
+#define STRUGGLE_STICK_DIR_MASK       0xF000
+#define ANIM_SEQ_SKIP_FLAG            0x8000
+#define ANIM_FRAME_IDX_MASK           0xFFF
+#define ANIM_SFX_TRIGGER_FLAG         0x08000000
+#define ANIM_SFX_ID_SHIFT             28
+#define RAD_TO_ANGLE_SCALE_F          651.89862060546875f
+
+/* Shadow pool, color banding, and F3DEX2/RDP GBI command constants */
+#define SHADOW_ROM_TEX_ID             0x1EC2
+#define SHADOW_DEFAULT_RGBA           0x80808000
+#define SHADOW_SLOT_COUNT             50
+#define SHADOW_PACKED_HI_SHIFT        16
+#define N64_MTX_BYTES                 0x40
+#define GAME_FLG_SHADOW_SKIP          0x80000
+#define SYS_FLG0_SHADOW_FORCE         0x100
+#define SHADOW_COL_BAND_HI            0xC0
+#define SHADOW_COL_BAND_LO            0x80
+#define SHADOW_COL_MAX                0xFF
+#define SHADOW_COL_ALT_BASE           0xC8
+#define SHADOW_ALPHA_HALF             0x80
+#define SHADOW_ALPHA_OPAQUE           0xFF
+#define GBI_RDPPIPESYNC_HI            0xE7000000
+#define GBI_RDPLOADSYNC_HI            0xE6000000
+#define GBI_GEOMMODE_CLEAR_SHADOW     0xD9FDFFFF
+#define GBI_SETOTHERMODE_L_SHADOW_CLR 0xE2001D00
+#define GBI_TEXTURE_SCALE_HALF_HI     0xD7000002
+#define GBI_TEXTURE_SCALE_HALF_LO     0x80008000
+#define GBI_SETOTHERMODE_L_RM_HI      0xE200001C
+#define GBI_SETOTHERMODE_L_RM_SHADOW  0x504A50
+#define GBI_SETCOMBINE_SHADOW_HI      0xFC119623
+#define GBI_SETCOMBINE_SHADOW_LO      0xFF2FFFFF
+#define GBI_SETOTHERMODE_H_SHADOW_HI  0xE3001001
+#define GBI_SETTIMG_I4_HI             0xFD900000
+#define GBI_SETTILE_LOAD_HI           0xF5900000
+#define GBI_SETTILE_LOAD_LO           0x07080200
+#define GBI_LOADBLOCK_HI              0xF3000000
+#define GBI_LOADBLOCK_TILE_MASK       0x07000000
+#define GBI_LOADBLOCK_TEXEL_MAX       0x7FF
+#define GBI_LOADBLOCK_TEXEL_LIMIT     0x800
+#define GBI_LOADBLOCK_FIELD_MASK      0xFFF
+#define GBI_SETTILE_RENDER_HI         0xF5880000
+#define GBI_SETTILE_LINE_MASK         0x1FF
+#define GBI_SETTILE_RENDER_LO         0x80200
+#define GBI_SETTILESIZE_HI            0xF2000000
+#define GBI_SETTILESIZE_COORD_MASK    0xFFF
+#define GBI_SETPRIMCOLOR_HI           0xFA000000
+#define GBI_MTX_PUSH_MODELVIEW        0xDA380003
+#define GBI_VTX_QUAD_4                0x01004008
+#define GBI_TRI2_QUAD_HI              0x07000204
+#define GBI_TRI2_QUAD_LO              0x406
+
+/* Head / hair / pendulum IK flags and part byte offsets */
+#define IK_FLAG_DISABLED              0x01
+#define IK_FLAG_LOCK_YAW              0x02
+#define IK_FLAG_CUSTOM_TARGET         0x04
+#define IK_FLAG_DIRECT_ANGLE          0x08
+#define IK_FLAG_LOCK_PITCH            0x10
+#define IK_FLAG_NOD_PITCH             0x20
+#define IK_FLAG_SHAKE_YAW             0x40
+#define IK_FLAG_FAST_STEP             0x80
+#define IK_FLAG_LOCK_BOTH             (IK_FLAG_LOCK_YAW | IK_FLAG_LOCK_PITCH)
+#define IK_TARGET_ACTOR_SENTINEL      0x8000
+#define IK_TARGET_SELF_IDX            0x15
+#define IK_PONYTAIL_LEN               0x190
+#define IK_PONYTAIL_STIFF_A           0x28
+#define IK_PONYTAIL_STIFF_B           0x18
+#define IK_COAT_LEN_A                 400
+#define IK_COAT_GRAV_A                100
+#define IK_HAIR_PART_OFS              0xBC0
+#define IK_COAT_PART_OFS              0x1608
+#define IK_PENDULUM_LOCAL_MTX_OFS     0xBC8
+#define IK_PENDULUM_WORLD_MTX_OFS     0xBF8
+#define IK_ACTOR_SKIP_ROOT_MTX_FLAG   0x40000
+
+/* Event animation, mirror, and joint skinning constants */
+#define GAME_STATUS_ALT_FLAG          0x02000000
+#define GAME_STATUS_MIRROR_ROOM_FLAG  0x10000
+#define SKIN_PART_STRIDE              0x178
+#define SKIN_PART_WORLD_MTX_OFS       0x38
+#define SKIN_VTX_STRIDE               0x10
+#define SKIN_SUB_LIGHT_OFS            0x4C
+#define SKIN_SUB_MTX_OFS              0xD0
+#define SKIN_ACTOR_HIDE_FLAG          0x80000
+#define SKIN_BONE_SCALE_LOCAL_FLAG    0x400
+#define SKIN_BONE_SCALE_WORLD_FLAG    0x2000
+#define SKIN_NORMAL_SHIFT_SCALE       256
 
 typedef struct {
     u8 pad0[0x28];
@@ -997,15 +1088,15 @@ s32 actor_atan2_xz(s16 src_x, s16 src_z, s16 dst_x, s16 dst_z) {
     s32 dx;
     s32 angle;
 
-    angle = 0x400;
+    angle = ANGLE_90;
     dx = dst_x - src_x;
     dz = dst_z - src_z;
     if (dz > 0) {
-        angle = 0xC00;
+        angle = ANGLE_270;
     }
     if (dx != 0) {
-        atan_val = (s16)gte_ratan((s32)(dz << 0xC) / dx);
-        angle = ((dx < 0 ? 0x800 : 0x1000) - atan_val) & 0xFFF;
+        atan_val = (s16)gte_ratan((s32)(dz << FX_SHIFT) / dx);
+        angle = ((dx < 0 ? ANGLE_180 : ANGLE_360) - atan_val) & ANGLE_MASK;
     }
     return angle;
 }
@@ -1020,18 +1111,18 @@ void actor_turn_toward_xz(KinTurnXzActor *actor, s16 dst_x, s16 dst_z, s32 turn_
     tgt = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, dst_x, dst_z);
     turn_spd <<= 16;
     turn_spd >>= 16;
-    if (turn_spd & 0x8000) {
+    if (turn_spd & S16_SIGN_BIT) {
         step = -turn_spd;
-        tgt = (tgt + 0x800) & 0xFFF;
+        tgt = (tgt + ANGLE_180) & ANGLE_MASK;
     }
     cur = actor->rot_y;
-    diff = (u16)(step + (u16)(tgt - cur)) & 0xFFF;
+    diff = (u16)(step + (u16)(tgt - cur)) & ANGLE_MASK;
     if (diff < ((s32)((s16)step) * 2)) {
         actor->rot_y = tgt;
     } else {
         u16 nv = cur - step;
         actor->rot_y = nv;
-        if ((u32)diff < 0x801U) {
+        if ((u32)diff < ANGLE_HALF_TURN_EXCL_U) {
             actor->rot_y = (u16)(nv + (u16)(step << 1));
         }
     }
@@ -1041,12 +1132,12 @@ s32 actor_calc_turn_step_xz(KinTurnXzActor *actor, s16 dst_x, s16 dst_z, s32 tur
     s32 diff;
     s32 step_s16;
 
-    diff = (turn_spd + (actor_atan2_xz((s32)actor->pos_x_lo, (s32)actor->pos_z_lo, (s32)dst_x, (s32)dst_z) - actor->rot_y)) & 0xFFF;
+    diff = (turn_spd + (actor_atan2_xz((s32)actor->pos_x_lo, (s32)actor->pos_z_lo, (s32)dst_x, (s32)dst_z) - actor->rot_y)) & ANGLE_MASK;
     step_s16 = (s16)turn_spd;
     if (diff < (step_s16 * 2)) {
         return 0;
     }
-    if ((u32)diff < 0x801U) {
+    if ((u32)diff < ANGLE_HALF_TURN_EXCL_U) {
         return step_s16;
     }
     return -step_s16;
@@ -1060,18 +1151,18 @@ void actor_turn_toward_yaw(KinTurnYawActor *actor, s32 target_yaw, s32 turn_spd)
 
     turn_spd <<= 16;
     turn_spd >>= 16;
-    if (turn_spd & 0x8000) {
+    if (turn_spd & S16_SIGN_BIT) {
         spd = -turn_spd;
-        target = (target_yaw + 0x800) & 0xFFF;
+        target = (target_yaw + ANGLE_180) & ANGLE_MASK;
     }
     cur = actor->rot_y;
-    diff = (spd + (target - cur)) & 0xFFF;
+    diff = (spd + (target - cur)) & ANGLE_MASK;
     if (diff < ((s16)spd * 2)) {
         actor->rot_y = target;
         return;
     }
     actor->rot_y = cur - spd;
-    if ((u32)diff < 0x801U) {
+    if ((u32)diff < ANGLE_HALF_TURN_EXCL_U) {
         actor->rot_y = (cur - spd) + (spd * 2);
     }
 }
@@ -1079,18 +1170,18 @@ void actor_turn_toward_yaw(KinTurnYawActor *actor, s32 target_yaw, s32 turn_spd)
 s32 actor_calc_turn_step_yaw(KinTurnYawActor *actor, s32 target_yaw, s32 turn_spd) {
     s32 diff;
 
-    diff = (turn_spd + (target_yaw - actor->rot_y)) & 0xFFF;
+    diff = (turn_spd + (target_yaw - actor->rot_y)) & ANGLE_MASK;
     if (diff < ((s16)turn_spd * 2)) {
         return 0;
     }
-    if ((u32)diff < 0x801U) {
+    if ((u32)diff < ANGLE_HALF_TURN_EXCL_U) {
         return (s16)turn_spd;
     }
     return (s32)-(s16)turn_spd;
 }
 
 s32 actor_is_outside_yaw_cone(KinPosHalfPair *src, KinPosHalfPair *dst, s16 base_yaw, s16 half_cone) {
-    return (u32)((((s16)actor_atan2_xz(src->x_lo, src->z_lo, dst->x_lo, dst->z_lo) - base_yaw) + half_cone) & 0xFFF) >= (u32)(half_cone * 2);
+    return (u32)((((s16)actor_atan2_xz(src->x_lo, src->z_lo, dst->x_lo, dst->z_lo) - base_yaw) + half_cone) & ANGLE_MASK) >= (u32)(half_cone * 2);
 }
 
 s32 actor_within_xz_dist(KinDistTarget *pos_a, KinDistTarget *pos_b, s32 max_dist) {
@@ -1130,16 +1221,16 @@ s32 actor_offset_within_xz_dist(KinDistOrigin *origin, KinDistTarget *target, u3
 }
 
 s32 actor_same_facing_hemi(KinFacingActor *actor_a, KinFacingActor *actor_b) {
-    return (((actor_b->rot_y - actor_a->rot_y) + 0x400) & 0xFFF) < 0x800;
+    return (((actor_b->rot_y - actor_a->rot_y) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
 }
 
 s32 actor_is_target_in_front(KinFacingActor *actor, KinFacingActor *target) {
-    return (((target->rot_y - (s16)actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, target->pos_x_lo, target->pos_z_lo)) + 0x400) & 0xFFF) < 0x800;
+    return (((target->rot_y - (s16)actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, target->pos_x_lo, target->pos_z_lo)) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
 }
 
 s32 actor_check_struggle_input(void) {
 
-    if ((((KinGameStateStruggle *)g_game_state)->pad_trigger_flg & 0x34F) || (g_pad_stick_dir_pressed & 0xF000)) {
+    if ((((KinGameStateStruggle *)g_game_state)->pad_trigger_flg & STRUGGLE_PAD_BTN_MASK) || (g_pad_stick_dir_pressed & STRUGGLE_STICK_DIR_MASK)) {
         return 1;
     }
     return 0;
@@ -1189,7 +1280,7 @@ void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, Ki
     u32 off;
     p = &anim_tbl[((KinGameStateRootSample *)g_game_state)->cur_actor_ptr->move_no];
     entry = *p;
-    cnt = entry & 0xFFFF;
+    cnt = entry & HALFWORD_MASK;
     if (reverse_flg != 0) {
         off = entry >> 16;
         idx = cnt - ((KinGameStateRootSample *)g_game_state)->cur_actor_ptr->move_cnt - 1;
@@ -1202,12 +1293,12 @@ void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, Ki
     p = (u32 *)(base + idx * 4);
     fr_base = (u8 *)anim_data + anim_data->hdr_a;
     hdr_c = anim_data->hdr_c;
-    if (*p & 0x8000) {
+    if (*p & ANIM_SEQ_SKIP_FLAG) {
         do {
             p++;
-        } while (*p & 0x8000);
+        } while (*p & ANIM_SEQ_SKIP_FLAG);
     }
-    fr_base += (hdr_c >> 2) * (*p & 0xFFF) * 4;
+    fr_base += (hdr_c >> 2) * (*p & ANIM_FRAME_IDX_MASK) * 4;
     out_pos->hdr_a = ((KinRootSampleFrame *)fr_base)->hdr_c;
     out_pos->hdr_b = ((KinRootSampleFrame *)fr_base)->hdr_f;
     out_pos->hdr_c = ((KinRootSampleFrame *)fr_base)->hdr_e;
@@ -1244,7 +1335,7 @@ void actor_extract_anim_root_delta(KinRootDeltaActor *actor, u8 *anim_data, u8 *
     stride = ((KinRootDeltaDataHdr *)anim_data)->stride_word >> 18;
     {
         u32 off1 = idx * 4;
-        mul = stride * (*(u32 *)(base + off1) & 0xFFF);
+        mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
         frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
         frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
     }
@@ -1262,7 +1353,7 @@ void actor_extract_anim_root_delta(KinRootDeltaActor *actor, u8 *anim_data, u8 *
             actor->root_prev.xy.y = y;
             actor->root_prev_z = z;
             off2 = actor->move_no * 4;
-            mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & 0xFFF);
+            mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
             frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
             frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
             actor->root_prev.xy.x += frame->hdr_c;
@@ -1285,22 +1376,22 @@ s32 actor_rand_u8(void) {
 
     u8 pad[4];
     u32 v0 = ((KinGameStateRand *)g_game_state)->rng_seed.h.lo;
-    u32 v1 = (v0 >> 7) & 0xFF;
+    u32 v1 = (v0 >> 7) & BYTE_MASK;
 
     (void)pad;
     do {
-        v0 = ((v0 + v1) & 0xFF) | (v1 << 8);
+        v0 = ((v0 + v1) & BYTE_MASK) | (v1 << 8);
     } while (0);
     ((KinGameStateRand *)g_game_state)->rng_seed.w = v0;
-    return v0 & 0xFF;
+    return v0 & BYTE_MASK;
 }
 
 void actor_trigger_anim_sfx(KinAnimSfxActor *actor) {
     u32 sfx_word;
 
     sfx_word = *actor->anim_sfx_ptr;
-    if (sfx_word & 0x08000000) {
-        sndmgr_queue_actor_sfx(sfx_word >> 0x1C, actor);
+    if (sfx_word & ANIM_SFX_TRIGGER_FLAG) {
+        sndmgr_queue_actor_sfx(sfx_word >> ANIM_SFX_ID_SHIFT, actor);
     }
 }
 
@@ -1334,7 +1425,7 @@ void shadow_system_init(void) {
     u8 *src2;
     s32 i;
 
-    rom_archive_load_entry(0x1EC2, &g_shadow_tex_buf, 1, &k_tag_e64);
+    rom_archive_load_entry(SHADOW_ROM_TEX_ID, &g_shadow_tex_buf, 1, &k_tag_e64);
     g_shadow_tex_hdr = g_shadow_tex_buf;
     {
         u32 p1 = g_shadow_tex_hdr.hdr_c * g_shadow_tex_hdr.hdr_e;
@@ -1363,10 +1454,10 @@ void shadow_system_init(void) {
     {
         ShadowSlotEntry *ep = g_shadow_slot_pool;
         ShadowInitVtx *vp = g_shadow_vtx_pool[0];
-        i = 50;
+        i = SHADOW_SLOT_COUNT;
         do {
             ep->slot_flg = 0;
-            ep->tex_or_mtx = 0x80808000;
+            ep->tex_or_mtx = SHADOW_DEFAULT_RGBA;
             vp[0].tc[0] = (g_shadow_tex_hdr.hdr_c - 1) << 6;
             vp[0].tc[1] = (g_shadow_tex_hdr.hdr_e - 1) << 6;
             vp[1].tc[0] = 0;
@@ -1393,7 +1484,7 @@ void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_si
     s32 color_word;
 
     slot = (ShadowAllocSlot *)g_shadow_slots;
-    rem = 0x32;
+    rem = SHADOW_SLOT_COUNT;
     if (((ShadowAllocSlot *)g_shadow_slots)->flags != 0) {
         do {
             rem -= 1;
@@ -1414,13 +1505,13 @@ void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_si
     if (color_rgb != 0) {
         color_word = slot->color.rgba.mode | color_rgb;
     } else {
-        color_word = 0x80808000;
+        color_word = SHADOW_DEFAULT_RGBA;
     }
     slot->color.color_word = color_word;
-    slot->ofs_z = (s16)(packed_ofs >> 0x10);
+    slot->ofs_z = (s16)(packed_ofs >> SHADOW_PACKED_HI_SHIFT);
     slot->ofs_x = packed_ofs;
     slot->half_w = packed_size;
-    slot->half_h = (s16)(packed_size >> 0x10);
+    slot->half_h = (s16)(packed_size >> SHADOW_PACKED_HI_SHIFT);
 }
 
 void shadow_update_slot_pos(ShadowUpdateSlot *slot, s16 floor_y, s16 rot_y, s32 hide_flg) {
@@ -1460,47 +1551,47 @@ void shadow_render_all(void) {
     s32 room_light;
     s32 i;
     ShadowRenderSlot *e;
-    u8 (*mtx)[0x40];
+    u8 (*mtx)[N64_MTX_BYTES];
     ShadowQuadVtx (*vtx)[4];
 
-    if (!(((ShadowGameState *)g_game_state)->shadow_render_flg & 0x80000) || (((ShadowGameState *)g_game_state)->sys_flg_0 & 0x100)) {
+    if (!(((ShadowGameState *)g_game_state)->shadow_render_flg & GAME_FLG_SHADOW_SKIP) || (((ShadowGameState *)g_game_state)->sys_flg_0 & SYS_FLG0_SHADOW_FORCE)) {
         mtx = g_shadow_mtx_pool;
         vtx = (ShadowQuadVtx (*)[4])g_shadow_vtx_pool;
         room_light = ((ShadowGameState *)g_game_state)->room_light_ptr;
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE7000000, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_RDPPIPESYNC_HI, 0);
         e = g_shadow_slots;
         ((ShadowGameState *)g_game_state)->gdl = gfx_cam_emit_setup_dl(((ShadowGameState *)g_game_state)->gdl);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xD9FDFFFF, 0);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE2001D00, 0);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xD7000002, 0x80008000);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE200001C, 0x504A50);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xFC119623, 0xFF2FFFFF);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE3001001, 0);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xFD900000, ((ShadowTexDesc *)&g_shadow_tex_hdr)->img);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xF5900000, 0x07080200);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE6000000, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_GEOMMODE_CLEAR_SHADOW, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETOTHERMODE_L_SHADOW_CLR, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_TEXTURE_SCALE_HALF_HI, GBI_TEXTURE_SCALE_HALF_LO);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETOTHERMODE_L_RM_HI, GBI_SETOTHERMODE_L_RM_SHADOW);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETCOMBINE_SHADOW_HI, GBI_SETCOMBINE_SHADOW_LO);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETOTHERMODE_H_SHADOW_HI, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETTIMG_I4_HI, ((ShadowTexDesc *)&g_shadow_tex_hdr)->img);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETTILE_LOAD_HI, GBI_SETTILE_LOAD_LO);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_RDPLOADSYNC_HI, 0);
         {
             Gfx *_g = ((ShadowGameState *)g_game_state)->gdl++;
             u32 _l;
             u32 _n;
             u32 _t;
-            i = 50;
-            _g->w0 = 0xF3000000;
+            i = SHADOW_SLOT_COUNT;
+            _g->w0 = GBI_LOADBLOCK_HI;
             _l = ((ShadowTexDesc *)&g_shadow_tex_hdr)->w >> 3;
-            _n = _l ? (_l + 0x7FF) : 0x800;
+            _n = _l ? (_l + GBI_LOADBLOCK_TEXEL_MAX) : GBI_LOADBLOCK_TEXEL_LIMIT;
             _t = ((((ShadowTexDesc *)&g_shadow_tex_hdr)->w * ((ShadowTexDesc *)&g_shadow_tex_hdr)->h + 1) >> 1) - 1;
-            if (_t >= 0x800) {
-                _t = 0x7FF;
+            if (_t >= GBI_LOADBLOCK_TEXEL_LIMIT) {
+                _t = GBI_LOADBLOCK_TEXEL_MAX;
             }
             {
-                u32 _w1 = 0x07000000 | ((_t & 0xFFF) << 12);
-                u32 _w2 = _l ? (_w1 | ((_n / _l) & 0xFFF)) : (_w1 | (_n & 0xFFF));
+                u32 _w1 = GBI_LOADBLOCK_TILE_MASK | ((_t & GBI_LOADBLOCK_FIELD_MASK) << 12);
+                u32 _w2 = _l ? (_w1 | ((_n / _l) & GBI_LOADBLOCK_FIELD_MASK)) : (_w1 | (_n & GBI_LOADBLOCK_FIELD_MASK));
                 _g->w1 = _w2;
             }
         }
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xE7000000, 0);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xF5880000 | ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w + 7) >> 3) & 0x1FF) << 9), 0x80200);
-        GBI(((ShadowGameState *)g_game_state)->gdl++, 0xF2000000, ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w - 1) * 4) & 0xFFF) << 12) | (((((ShadowTexDesc *)&g_shadow_tex_hdr)->h - 1) * 4) & 0xFFF));
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_RDPPIPESYNC_HI, 0);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETTILE_RENDER_HI | ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w + 7) >> 3) & GBI_SETTILE_LINE_MASK) << 9), GBI_SETTILE_RENDER_LO);
+        GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETTILESIZE_HI, ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w - 1) * 4) & GBI_SETTILESIZE_COORD_MASK) << 12) | (((((ShadowTexDesc *)&g_shadow_tex_hdr)->h - 1) * 4) & GBI_SETTILESIZE_COORD_MASK));
 
         do {
             u8 fl = e->flags;
@@ -1536,40 +1627,40 @@ void shadow_render_all(void) {
                 if (e->mode == 0) {
                     s32 c;
                     c = e->r;
-                    if ((u8)c > 0xC0) {
-                        r = 0xFF - c;
-                    } else if ((u8)c > 0x80) {
-                        r = 0xC0 - c;
+                    if ((u8)c > SHADOW_COL_BAND_HI) {
+                        r = SHADOW_COL_MAX - c;
+                    } else if ((u8)c > SHADOW_COL_BAND_LO) {
+                        r = SHADOW_COL_BAND_HI - c;
                     } else {
-                        r = 0x80 - c;
+                        r = SHADOW_COL_BAND_LO - c;
                     }
                     c = e->g;
-                    if ((u8)c > 0xC0) {
-                        gv = 0xFF - c;
-                    } else if ((u8)c > 0x80) {
-                        gv = 0xC0 - c;
+                    if ((u8)c > SHADOW_COL_BAND_HI) {
+                        gv = SHADOW_COL_MAX - c;
+                    } else if ((u8)c > SHADOW_COL_BAND_LO) {
+                        gv = SHADOW_COL_BAND_HI - c;
                     } else {
-                        gv = 0x80 - c;
+                        gv = SHADOW_COL_BAND_LO - c;
                     }
                     c = e->b;
-                    if ((u8)c > 0xC0) {
-                        b = 0xFF - c;
-                    } else if ((u8)c > 0x80) {
-                        b = 0xC0 - c;
+                    if ((u8)c > SHADOW_COL_BAND_HI) {
+                        b = SHADOW_COL_MAX - c;
+                    } else if ((u8)c > SHADOW_COL_BAND_LO) {
+                        b = SHADOW_COL_BAND_HI - c;
                     } else {
-                        b = 0x80 - c;
+                        b = SHADOW_COL_BAND_LO - c;
                     }
                 } else {
-                    r = 0xC8 - e->r;
-                    gv = 0xC8 - e->g;
-                    b = 0xC8 - e->b;
+                    r = SHADOW_COL_ALT_BASE - e->r;
+                    gv = SHADOW_COL_ALT_BASE - e->g;
+                    b = SHADOW_COL_ALT_BASE - e->b;
                 }
-                col = (r << 24) | ((gv & 0xFF) << 16) | ((b & 0xFF) << 8);
-                col2 = col | 0xFF;
+                col = (r << 24) | ((gv & BYTE_MASK) << 16) | ((b & BYTE_MASK) << 8);
+                col2 = col | SHADOW_ALPHA_OPAQUE;
                 if (e->mode == 0) {
-                    GBI(((ShadowGameState *)g_game_state)->gdl++, 0xFA000000, col | 0x80);
+                    GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETPRIMCOLOR_HI, col | SHADOW_ALPHA_HALF);
                 } else {
-                    GBI(((ShadowGameState *)g_game_state)->gdl++, 0xFA000000, col | e->r);
+                    GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_SETPRIMCOLOR_HI, col | e->r);
                 }
                 (*vtx)[0].col = col2;
                 (*vtx)[1].col = col2;
@@ -1578,9 +1669,9 @@ void shadow_render_all(void) {
                 pos = mat.t;
                 if (geom2d_point_in_quad(&pos, room_light) != 0) {
                     gte_mtx_to_n64_mtx(&mat, mtx);
-                    GBI(((ShadowGameState *)g_game_state)->gdl++, 0xDA380003, (u32)mtx);
-                    GBI(((ShadowGameState *)g_game_state)->gdl++, 0x01004008, (u32)vtx);
-                    GBI(((ShadowGameState *)g_game_state)->gdl++, 0x07000204, 0x406);
+                    GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_MTX_PUSH_MODELVIEW, (u32)mtx);
+                    GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_VTX_QUAD_4, (u32)vtx);
+                    GBI(((ShadowGameState *)g_game_state)->gdl++, GBI_TRI2_QUAD_HI, GBI_TRI2_QUAD_LO);
                 }
                 e++;
                 mtx++;
@@ -1634,7 +1725,7 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
     s16 step;
     s16 *cur;
 
-    if (actor->ik_flags & 1) {
+    if (actor->ik_flags & IK_FLAG_DISABLED) {
         return;
     }
 
@@ -1647,17 +1738,17 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
         target_pos = tp->u4C.v;
     }
 
-    if (actor->ik_flags & 4) {
+    if (actor->ik_flags & IK_FLAG_CUSTOM_TARGET) {
         s32 vx, vy;
         vy = actor->look_ofs_y;
         target_pos.vy = vy;
         vx = actor->look_ofs_x;
         target_pos.vx = vx;
         target_pos.vz = actor->look_ofs_z;
-        if ((u16)vy == 0x8000) {
+        if ((u16)vy == IK_TARGET_ACTOR_SENTINEL) {
             IkHeadLookActor *o = ((IkGameStateHeadLook *)g_game_state)->enemy_work_ptrs[vx];
             IkHeadLookPart *tp = &o->parts_ptr[o->ik_target_idx];
-            if (vx == 0x15) {
+            if (vx == IK_TARGET_SELF_IDX) {
                 tp = &actor->parts_ptr[actor->ik_target_idx];
             }
             target_pos = tp->u4C.v;
@@ -1666,44 +1757,44 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
 
     ik_calc_aim_yaw_pitch(&p->u4C.v, &target_pos, &aim_rot, actor_yaw + s2);
 
-    if (actor->ik_flags & 8) {
+    if (actor->ik_flags & IK_FLAG_DIRECT_ANGLE) {
         aim_rot.vx = 0;
         aim_rot.vy = s2 + (actor->look_ofs_y + actor_yaw);
         aim_rot.vz = actor->look_ofs_z;
     }
 
-    if (actor->ik_flags & 0x40) {
+    if (actor->ik_flags & IK_FLAG_SHAKE_YAW) {
         if (actor->look_ofs_z == 0) {
-            s16 tmp = actor_yaw - 0x80;
+            s16 tmp = actor_yaw - ANGLE_11_25;
             actor->look_ofs_z = 1;
             actor->look_ofs_y = s2 + (p->ik_vel_y + tmp);
         }
         aim_rot.vy = actor->look_ofs_y;
     }
 
-    if (actor->ik_flags & 2) {
+    if (actor->ik_flags & IK_FLAG_LOCK_YAW) {
         aim_rot.vy = s2 + (actor_yaw + p->u4C.s.rot.vy);
     }
 
-    if (actor->ik_flags & 0x10) {
+    if (actor->ik_flags & IK_FLAG_LOCK_PITCH) {
         aim_rot.vz = p->u4C.s.rot.vz;
     }
 
-    if (actor == target && !(actor->ik_flags & 0x80)) {
+    if (actor == target && !(actor->ik_flags & IK_FLAG_FAST_STEP)) {
         aim_rot.vy = s2 + (actor_yaw + p->u4C.s.rot.vy);
         aim_rot.vz = p->u4C.s.rot.vz;
     }
 
     step = p->ik_rot_z;
     lim = p->ik_vel_y;
-    if (actor->ik_flags & 0x80) {
+    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
         step = p->ik_state;
     }
 
     {
         s32 diff = aim_rot.vy - actor_yaw - s2;
-        if (((diff + lim) & 0xFFF) > (lim * 2)) {
-            if (diff & 0x800) {
+        if (((diff + lim) & ANGLE_MASK) > (lim * 2)) {
+            if (diff & ANGLE_180) {
                 aim_rot.vy = (actor_yaw + s2) - lim;
             } else {
                 aim_rot.vy = lim + (actor_yaw + s2);
@@ -1713,20 +1804,20 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
 
     cur = &p->ik_rot_x;
     {
-        s16 d = ((aim_rot.vy - (p->ik_rot_x + (s2 + (actor_yaw + p->u4C.s.rot.vy)))) + step) & 0xFFF;
+        s16 d = ((aim_rot.vy - (p->ik_rot_x + (s2 + (actor_yaw + p->u4C.s.rot.vy)))) + step) & ANGLE_MASK;
         p->ik_rot_x -= step;
-        if (!(d & 0x800)) {
+        if (!(d & ANGLE_180)) {
             p->ik_rot_x += (u16)(step << 1);
         }
         if (d < (step * 2)) {
             p->ik_rot_x = aim_rot.vy - (s2 + (actor_yaw + p->u4C.s.rot.vy));
-            if (actor->ik_flags & 0x40) {
+            if (actor->ik_flags & IK_FLAG_SHAKE_YAW) {
                 s32 t, u, r;
                 actor->look_ofs_x--;
                 if (actor->look_ofs_x == 0) {
-                    actor->ik_flags = 0x12;
+                    actor->ik_flags = IK_FLAG_LOCK_BOTH;
                 }
-                t = actor_yaw + 0x80;
+                t = actor_yaw + ANGLE_11_25;
                 u = actor->look_ofs_y - t;
                 r = s2 - u;
                 actor->look_ofs_y = s2 + (actor_yaw + r);
@@ -1735,7 +1826,7 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
     }
     p->u4C.s.rot.vy += *cur;
 
-    if (actor->ik_flags & 0x20) {
+    if (actor->ik_flags & IK_FLAG_NOD_PITCH) {
         if (actor->look_ofs_z == 0) {
             actor->look_ofs_z = 1;
             actor->look_ofs_y = p->ik_vel_z;
@@ -1745,12 +1836,12 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
 
     step = p->ik_vel_x;
     lim = p->ik_vel_z;
-    if (actor->ik_flags & 0x80) {
+    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
         step = p->ik_sub_state;
     }
 
-    if (((aim_rot.vz + lim) & 0xFFF) > (lim * 2)) {
-        if (aim_rot.vz & 0x800) {
+    if (((aim_rot.vz + lim) & ANGLE_MASK) > (lim * 2)) {
+        if (aim_rot.vz & ANGLE_180) {
             aim_rot.vz = -lim;
         } else {
             aim_rot.vz = lim;
@@ -1759,22 +1850,22 @@ void ik_update_head_look_at(IkHeadLookActor *actor, s16 actor_yaw) {
 
     cur = &p->ik_rot_y;
     {
-        s16 d = ((aim_rot.vz - (p->u4C.s.rot.vz + p->ik_rot_y)) + step) & 0xFFF;
+        s16 d = ((aim_rot.vz - (p->u4C.s.rot.vz + p->ik_rot_y)) + step) & ANGLE_MASK;
         p->ik_rot_y -= step;
-        if (!(d & 0x800)) {
+        if (!(d & ANGLE_180)) {
             p->ik_rot_y += (u16)(step << 1);
         }
         if (d < (step * 2)) {
             p->ik_rot_y = aim_rot.vz - p->u4C.s.rot.vz;
-            if (actor->ik_flags & 0x20) {
+            if (actor->ik_flags & IK_FLAG_NOD_PITCH) {
                 if (aim_rot.vz != 0) {
                     actor->look_ofs_x--;
                     if (actor->look_ofs_x == 0) {
-                        actor->ik_flags = 0x12;
+                        actor->ik_flags = IK_FLAG_LOCK_BOTH;
                     }
                     actor->look_ofs_y = 0;
                 }
-                if ((actor->ik_flags & 0x20) && aim_rot.vz == 0) {
+                if ((actor->ik_flags & IK_FLAG_NOD_PITCH) && aim_rot.vz == 0) {
                     actor->look_ofs_y = p->ik_vel_z;
                 }
             }
@@ -1805,7 +1896,7 @@ void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
     s16 delta;
     s32 delta_mod;
 
-    if (actor->ik_flags & 1) {
+    if (actor->ik_flags & IK_FLAG_DISABLED) {
         return;
     }
     base = actor->parts_ptr;
@@ -1816,7 +1907,7 @@ void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
     op = &other->parts_ptr[other->ik_target_idx];
     target_pos = op->u4C.v;
     ik_calc_aim_yaw_pitch(&p->u4C.s.vx, &target_pos, &aim_rot, sum_y);
-    if (actor->ik_flags & 2) {
+    if (actor->ik_flags & IK_FLAG_LOCK_YAW) {
         aim_rot.y = base_y + (actor_yaw + p->u4C.s.rot.y);
     }
     if (actor == other) {
@@ -1826,12 +1917,12 @@ void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
     }
     spd = p->ik_rot_z;
     lim = p->ik_vel_y;
-    if (actor->ik_flags & 0x80) {
+    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
         spd = p->ik_state;
     }
     diff = (aim_rot.y - actor_yaw) - base_y;
-    if (((diff + lim) & 0xFFF) > lim * 2) {
-        if (diff & 0x800) {
+    if (((diff + lim) & ANGLE_MASK) > lim * 2) {
+        if (diff & ANGLE_180) {
             aim_rot.y = sum_y - lim;
         } else {
             aim_rot.y = lim + sum_y;
@@ -1842,9 +1933,9 @@ void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
         cur = p->ik_rot_x;
         next_cur = cur - spd;
         delta = spd + (aim_rot.y - (cur + (base_y + (actor_yaw + py))));
-        delta_mod = delta & 0xFFF;
+        delta_mod = delta & ANGLE_MASK;
         p->ik_rot_x = next_cur;
-        if (!(delta & 0x800)) {
+        if (!(delta & ANGLE_180)) {
             p->ik_rot_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
@@ -1874,7 +1965,7 @@ void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_
     s32 delta_mod;
     u32 idx;
 
-    if (actor->ik_flags & 1) {
+    if (actor->ik_flags & IK_FLAG_DISABLED) {
         return;
     }
     other = actor->target_actor;
@@ -1885,7 +1976,7 @@ void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_
     p = &base[idx];
     target_pos = op->u4C.v;
     ik_calc_aim_yaw_pitch(&p->u4C.s.vx, &target_pos, &aim_rot, (s16)(actor_yaw + base_y));
-    if (actor->ik_flags & 2) {
+    if (actor->ik_flags & IK_FLAG_LOCK_YAW) {
         aim_rot.y = base_y + (actor_yaw + p->u4C.s.rot.y);
     }
     if (actor == other) {
@@ -1895,12 +1986,12 @@ void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_
     }
     spd = p->ik_rot_z;
     lim = p->ik_vel_y;
-    if (actor->ik_flags & 0x80) {
+    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
         spd = p->ik_state;
     }
     diff = (aim_rot.y - actor_yaw) - base_y;
-    if (((diff + lim) & 0xFFF) > lim * 2) {
-        if (diff & 0x800) {
+    if (((diff + lim) & ANGLE_MASK) > lim * 2) {
+        if (diff & ANGLE_180) {
             aim_rot.y = (actor_yaw + base_y) - lim;
         } else {
             aim_rot.y = lim + (actor_yaw + base_y);
@@ -1911,9 +2002,9 @@ void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_
         cur = p->ik_rot_x;
         next_cur = cur - spd;
         delta = spd + (aim_rot.y - (cur + (base_y + (actor_yaw + py))));
-        delta_mod = delta & 0xFFF;
+        delta_mod = delta & ANGLE_MASK;
         p->ik_rot_x = next_cur;
-        if (!(delta & 0x800)) {
+        if (!(delta & ANGLE_180)) {
             p->ik_rot_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
@@ -1934,21 +2025,21 @@ void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base
     s32 dist = gte_sqrt_u32(dx * dx + dz * dz);
 
     if (dz != 0) {
-        u32 m = dz & 0x80000000;
+        u32 m = dz & S32_SIGN_BIT;
         s32 b = (m == 0);
-        out_rot->vy = (b << 11) + 0x400;
+        out_rot->vy = (b << 11) + ANGLE_90;
     }
     if (dx != 0) {
-        s32 a = 0x1000 - gte_ratan((dz << 12) / dx);
-        out_rot->vy = (a - (((u32)dx >> 20) & 0x800)) & 0xFFF;
+        s32 a = ANGLE_360 - gte_ratan((dz << FX_SHIFT) / dx);
+        out_rot->vy = (a - (((u32)dx >> 20) & ANGLE_180)) & ANGLE_MASK;
     }
     if (dy != 0) {
-        u32 m = dy & 0x80000000;
+        u32 m = dy & S32_SIGN_BIT;
         s32 b = (m == 0);
-        out_rot->vz = (b << 11) + 0xC00;
+        out_rot->vz = (b << 11) + ANGLE_270;
     }
     if (dist != 0) {
-        out_rot->vz = (0x1000 - gte_ratan((dy << 12) / dist)) & 0xFFF;
+        out_rot->vz = (ANGLE_360 - gte_ratan((dy << FX_SHIFT) / dist)) & ANGLE_MASK;
     }
 }
 
@@ -1965,8 +2056,8 @@ void ik_update_ponytail_part9(IkPonytailActor *actor) {
     p += 9;
     gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
     ang = actor->rot_y + p1->rot_y_5a;
-    p1->rot_z_5c &= 0xFFF;
-    ik_step_pendulum_spring(p, st.mat, 0x190, 0, 0x28, 4, 0, 0x190, 0, 0x18, 4, 0, ang);
+    p1->rot_z_5c &= ANGLE_MASK;
+    ik_step_pendulum_spring(p, st.mat, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
 }
 
 void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_yaw) {
@@ -2028,11 +2119,11 @@ void ik_step_hair_chain_segment(IkHairChainActor *actor, s32 seg_idx, s16 base_y
     gte_apply_matrix_asm(&mat, &sv2, &v2);
 
     {
-        s32 tmp = (s32)(fmath_atan2f((f32)v2.vy, (f32)v2.vx) * 651.89862060546875f);
-        ang = ((tbl->field_c + (s16)base_rot) - tmp) & 0xFFF;
+        s32 tmp = (s32)(fmath_atan2f((f32)v2.vy, (f32)v2.vx) * RAD_TO_ANGLE_SCALE_F);
+        ang = ((tbl->field_c + (s16)base_rot) - tmp) & ANGLE_MASK;
     }
-    if (ang > 0x800) {
-        ang -= 0x1000;
+    if (ang > ANGLE_180) {
+        ang -= ANGLE_360;
     }
     if (ang > tbl->field_d) {
         ang = tbl->field_d;
@@ -2054,8 +2145,8 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
     s16 ang;
 
     p1 = actor->parts_ptr;
-    p2 = (IkHairAllPart *)((u8 *)p1 + (0xBC0 | (((u32)p1 << 1) & 1U)));
-    if (!(actor->field_a & 0x40000)) {
+    p2 = (IkHairAllPart *)((u8 *)p1 + (IK_HAIR_PART_OFS | (((u32)p1 << 1) & 1U)));
+    if (!(actor->field_a & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
         gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
     }
     gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
@@ -2063,8 +2154,8 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
         gte_comp_matrix_asm(st.mat, p2->local_mtx, p2->world_mtx_38);
     } while (0);
     ang = p2->rot_y_5a + (actor->rot_y + p1->rot_y_5a);
-    p1->rot_z_5c &= 0xFFF;
-    if (!(actor->ik_flags & 1)) {
+    p1->rot_z_5c &= ANGLE_MASK;
+    if (!(actor->ik_flags & IK_FLAG_DISABLED)) {
         ang += p2->ik_rot_x;
     }
     ik_step_hair_chain_segment(actor, 0, ang);
@@ -2083,15 +2174,15 @@ void ik_update_coat_tail_part(IkCoatTailActor *actor) {
 
     s2 = actor->parts_ptr;
     s1 = (u8 *)s2;
-    s1 += 0x1608;
-    if (!(actor->flags & 0x40000)) {
+    s1 += IK_COAT_PART_OFS;
+    if (!(actor->flags & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
         gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
     }
     s0 = s2->world_mtx_38;
     gte_comp_matrix_asm(actor->world_mtx, s2->hdr_e, s0);
     ang = actor->rot_y + s2->rot_y_5a;
-    s2->rot_z_5c &= 0xFFF;
-    ik_step_pendulum_spring(s1, s0, 400, 100, 48, 4, 0, 50, 0, 48, 6, 0, ang);
+    s2->rot_z_5c &= ANGLE_MASK;
+    ik_step_pendulum_spring(s1, s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, 48, 4, 0, 50, 0, 48, 6, 0, ang);
 }
 
 void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw) {
@@ -2131,12 +2222,12 @@ void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s1
     sv.u.s.y = len_b;
     base = ((IkGameStatePendulum *)g_game_state)->pendulum_cfg_ptr;
     gte_comp_matrix_asm(&g_player_world_mtx, base + 8, &m2);
-    gte_comp_matrix_asm(&m2, base + 0xBC8, base + 0xBF8);
+    gte_comp_matrix_asm(&m2, base + IK_PENDULUM_LOCAL_MTX_OFS, base + IK_PENDULUM_WORLD_MTX_OFS);
     m2 = *(IkPendulumMtx *)&k_gte_identity_mtx;
     m2.tx = v1.x;
     m2.ty = v1.y;
     m2.tz = v1.z;
-    mirror_calc_rel_matrix(base + 0xBF8, &m2, &m3);
+    mirror_calc_rel_matrix(base + IK_PENDULUM_WORLD_MTX_OFS, &m2, &m3);
     sv.u.s.x = bone->prev_tx * 16;
     sv.u.s.y = bone->prev_ty * 16;
     sv.z = bone->prev_tz * 16;
@@ -2160,17 +2251,17 @@ void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s1
     {
         s32 s = gte_rsin(ang1 - rest_a);
         s32 q = (s16)bone->ik_rot_x / damp_a;
-        s32 d1 = (stiff_a * s) >> 12;
+        s32 d1 = (stiff_a * s) >> FX_SHIFT;
         tmp = bone->ik_rot_x - q - d1;
     }
-    bone->ik_rot_x = tmp & 0xFFF;
-    if (tmp & 0x800) {
-        bone->ik_rot_x -= 0x1000;
+    bone->ik_rot_x = tmp & ANGLE_MASK;
+    if (tmp & ANGLE_180) {
+        bone->ik_rot_x -= ANGLE_360;
     }
-    tmp = (bone->ik_rot_y - ((s16)bone->ik_rot_y / damp_b)) - ((stiff_b * gte_rsin(ang2 - rest_b)) >> 12);
-    bone->ik_rot_y = tmp & 0xFFF;
-    if (tmp & 0x800) {
-        bone->ik_rot_y -= 0x1000;
+    tmp = (bone->ik_rot_y - ((s16)bone->ik_rot_y / damp_b)) - ((stiff_b * gte_rsin(ang2 - rest_b)) >> FX_SHIFT);
+    bone->ik_rot_y = tmp & ANGLE_MASK;
+    if (tmp & ANGLE_180) {
+        bone->ik_rot_y -= ANGLE_360;
     }
     bone->rot.z = ang1;
     bone->rot.u.xy = (s32)ang2 << 16;
@@ -2182,18 +2273,18 @@ void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s1
 
 s16 ik_atan2_pitch(s16 dx, s16 dy) {
     s32 x = dx;
-    s32 bit = x & 0x80000000;
+    s32 bit = x & S32_SIGN_BIT;
     s32 is_pos = (bit == 0);
-    s32 ret = (is_pos << 11) + 0xC00;
+    s32 ret = (is_pos << 11) + ANGLE_270;
     s32 y = -dy;
 
     if (y != 0) {
-        s32 v = gte_ratan((x << 12) / y);
+        s32 v = gte_ratan((x << FX_SHIFT) / y);
         if (y < 0) {
             if (((u32)y << 1) & 1U) {
                 v = 1;
             }
-            ret = v + 0x800;
+            ret = v + ANGLE_180;
         } else {
             if (((u32)y << 2) & 1U) {
                 v = 2;
@@ -2211,11 +2302,11 @@ static inline s32 sext16(s32 a) { return (s16)a; }
 
 s16 ik_atan2_roll(s16 dz, s16 dy) {
     s32 x = dz;
-    s32 t = (((u32)x & (0x80000000U | (((u32)x << 1) & 1U))) == 0);
-    s16 r = (t << 11) | 0x400;
+    s32 t = (((u32)x & (S32_SIGN_BIT_U | (((u32)x << 1) & 1U))) == 0);
+    s16 r = (t << 11) | ANGLE_90;
     s32 s0 = -dy;
     if (s0 != 0) {
-        s32 v = gte_ratan((x << 12) / s0);
+        s32 v = gte_ratan((x << FX_SHIFT) / s0);
         r = v;
         if (s0 < 0) {
             r = -sext16(v);
@@ -2233,7 +2324,7 @@ void actor_load_room_event_anim(void) {
     } else {
         tbl = k_actor_room_event_anim_scen_a;
     }
-    if (tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id] != 0xFFFF) {
+    if (tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id] != INVALID_IDX_U16) {
         ((EvtAnimGameStateLoad *)g_game_state)->stage_info->room_anim_ptr = ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf;
         ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf = rom_load_paired_bundle(tbl[((EvtAnimGameStateLoad *)g_game_state)->room_id][((EvtAnimGameStateLoad *)g_game_state)->stage_id], ((EvtAnimGameStateLoad *)g_game_state)->event_anim_buf);
     }
@@ -2251,8 +2342,8 @@ void actor_bind_room_event_anim(void) {
             u32 *entry = (u32 *)(base + tbl->a);
             u32 mask = *entry;
 
-            if (((EvtAnimGameStateBind *)g_game_state)->game_status_flg & 0x02000000) {
-                if (mask & 0x80000000U) {
+            if (((EvtAnimGameStateBind *)g_game_state)->game_status_flg & GAME_STATUS_ALT_FLAG) {
+                if (mask & S32_SIGN_BIT_U) {
                     ((EvtAnimGameStateBind *)g_game_state)->evt_anim_tbl = entry + 1;
                     ((EvtAnimGameStateBind *)g_game_state)->evt_anim_data = base + tbl->b;
                 }
@@ -2283,7 +2374,7 @@ void actor_set_defeated_flag(DefeatedFlagActor *actor) {
 
     if (((DefeatedFlagGameState *)g_game_state)->room_id >= 3) {
         bitflag_set(&g_enemy_defeated_flags_b, actor->defeated_bit_idx);
-    } else if (((DefeatedFlagGameState *)g_game_state)->game_status_flg & 0x02000000) {
+    } else if (((DefeatedFlagGameState *)g_game_state)->game_status_flg & GAME_STATUS_ALT_FLAG) {
         bitflag_set(&g_enemy_defeated_flags_b, actor->defeated_bit_idx);
     } else {
         bitflag_set(&g_enemy_defeated_flags_a, actor->defeated_bit_idx);
@@ -2347,7 +2438,7 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
 
     skin_blend_joint_vertices(actor, p, &k_skin_joint_mirror_torso);
     skin_submit_scaled_part_dl(actor, p);
-    if ((((SkinGameStateMirror *)g_game_state)->game_status_flg & 0x10000) &&
+    if ((((SkinGameStateMirror *)g_game_state)->game_status_flg & GAME_STATUS_MIRROR_ROOM_FLAG) &&
         (((SkinGameStateMirror *)g_game_state)->mirror_room_flg == 2 || mirror_is_point_visible(((SkinGameStateMirror *)g_game_state)->stage_info->trans_z + (((SkinGameStateMirror *)g_game_state)->cur_cam_idx << 5), ((SkinGameStateMirror *)g_game_state)->mirror_room_flg, actor->pos_x))) {
         SkinCamMtx saved;
         void *old_p;
@@ -2440,9 +2531,9 @@ SkinVec16 *skin_alloc_joint_blend_bufs(s32 actor_unused, SkinAllocActor *part_ac
             SkinGroupPair *e2 = (SkinGroupPair *)((u32)(((SkinGroupPair *)p2)[*idxp].field_b * 4) + (u32)p1);
             SkinSrcVtx *v = &sp[e2->field_a][e2->field_b];
             idxp += 2;
-            dst->x = off->x + (v->param_c * 256);
-            dst->y = off->y + (v->nrm_y * 256);
-            dst->z = off->z + (v->nrm_z * 256);
+            dst->x = off->x + (v->param_c * SKIN_NORMAL_SHIFT_SCALE);
+            dst->y = off->y + (v->nrm_y * SKIN_NORMAL_SHIFT_SCALE);
+            dst->z = off->z + (v->nrm_z * SKIN_NORMAL_SHIFT_SCALE);
             dst++;
         } while (--i != 0);
     }
@@ -2497,8 +2588,8 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
             src1 = blend_cfg->slot_param;
             base += i + 1;
             parts = actor->parts;
-            m0 = (SkinBoneTransMtx *)(parts + blend_cfg->hdr_a * 0x178 + 0x38);
-            m1 = (SkinBoneTransMtx *)(parts + blend_cfg->buf_b1 * 0x178 + 0x38);
+            m0 = (SkinBoneTransMtx *)(parts + blend_cfg->hdr_a * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
+            m1 = (SkinBoneTransMtx *)(parts + blend_cfg->buf_b1 * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
             i = blend_cfg->hdr_b;
             do {
                 u16 w = ent->weight;
@@ -2516,22 +2607,22 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                     pos0.x += m1->tx;
                     pos0.y += m1->ty;
                     pos0.z += m1->tz;
-                } else if (w32 < 0x1000) {
+                } else if (w32 < FX_ONE) {
                     s32 iw;
                     gte_apply_matrix_sv_asm(m1, src2, &pos1);
                     gte_apply_matrix_sv_asm(m1, src1, &norm1);
-                    iw = (u16)(0x1000 - w);
+                    iw = (u16)(FX_ONE - w);
                     p1x = pos1.x;
                     m1tx = m1->tx;
                     pos1.x = p1x + m1tx;
                     pos1.y += m1->ty;
                     pos1.z += m1->tz;
-                    pos0.x = (pos0.x * (s32)w32 + pos1.x * iw) >> 12;
-                    pos0.y = (pos0.y * (s32)w32 + pos1.y * iw) >> 12;
-                    pos0.z = (pos0.z * (s32)w32 + pos1.z * iw) >> 12;
-                    norm0.x = (norm0.x * (s32)w32 + norm1.x * iw) >> 12;
-                    norm0.y = (norm0.y * (s32)w32 + norm1.y * iw) >> 12;
-                    norm0.z = (norm0.z * (s32)w32 + norm1.z * iw) >> 12;
+                    pos0.x = (pos0.x * (s32)w32 + pos1.x * iw) >> FX_SHIFT;
+                    pos0.y = (pos0.y * (s32)w32 + pos1.y * iw) >> FX_SHIFT;
+                    pos0.z = (pos0.z * (s32)w32 + pos1.z * iw) >> FX_SHIFT;
+                    norm0.x = (norm0.x * (s32)w32 + norm1.x * iw) >> FX_SHIFT;
+                    norm0.y = (norm0.y * (s32)w32 + norm1.y * iw) >> FX_SHIFT;
+                    norm0.z = (norm0.z * (s32)w32 + norm1.z * iw) >> FX_SHIFT;
                 }
             L_apply:
                 {
@@ -2546,7 +2637,7 @@ void skin_blend_joint_vertices(SkinBlendPartsActor *actor, SkinBlendModelActor *
                         VtxOut *vo;
                         bi = *idxp++;
                         vi = *idxp;
-                        vo = (VtxOut *)(*(u8 **)((u32)bp + ((u32)bi << 2)) + vi * 0x10);
+                        vo = (VtxOut *)(*(u8 **)((u32)bp + ((u32)bi << 2)) + vi * SKIN_VTX_STRIDE);
                         vo->x = pos0.x;
                         vo->y = pos0.y;
                         vo->z = pos0.z;
@@ -2575,11 +2666,11 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
     s32 tmp_mtx[16];
     u8 *sub = actor->parts_ptr;
 
-    camutil_noop_d(sub + 0x4C);
+    camutil_noop_d(sub + SKIN_SUB_LIGHT_OFS);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, tmp_mtx);
     if (geom2d_point_in_quad(&actor->pos_x, ((SkinRootDlGameState *)g_game_state)->room_light_ptr) != 0) {
-        if (!(actor->field_a & 0x80000)) {
-            gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + 0xD0);
+        if (!(actor->field_a & SKIN_ACTOR_HIDE_FLAG)) {
+            gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + SKIN_SUB_MTX_OFS);
             t64rq_enqueue_skinned_part(sub, &actor->actor_work_buf, 0);
         }
     }
@@ -2588,18 +2679,18 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
 void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
 
 
-    u8 m0[0x40];
+    u8 m0[N64_MTX_BYTES];
     SkinScaledMtx m1;
     SkinScaledMtx m2;
     SkinScaledMtx m3;
-    u8 pad_b0[0x40];
+    u8 pad_b0[N64_MTX_BYTES];
     SkinScaledVec v;
 
     if (bone->flags & 1) {
         camutil_noop_d(&actor->parts_ptr->world_tx);
         gte_mul_matrix2_asm(&k_gte_identity_mtx, m0);
 
-        if (bone->flags & 0x400) {
+        if (bone->flags & SKIN_BONE_SCALE_LOCAL_FLAG) {
             m1 = bone->mat;
             v.vx = bone->scale_x;
             v.vy = bone->scale_y;
@@ -2618,7 +2709,7 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
             gte_mul_matrix2_asm(&m1, m0);
         }
 
-        if (bone->flags & 0x2000) {
+        if (bone->flags & SKIN_BONE_SCALE_WORLD_FLAG) {
             m1 = *(SkinScaledMtx *)&k_gte_identity_mtx;
             m1.t[0] = bone->mat.t[0];
             m1.t[1] = bone->mat.t[1];
@@ -2636,7 +2727,7 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
         }
 
         if (geom2d_point_in_quad(&actor->pos_x, ((SkinScaledGameState *)g_game_state)->room_light_ptr) != 0) {
-            if (!(actor->flags & 0x80000)) {
+            if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
                 gte_mtx_to_n64_mtx(m0, &bone->light_mtx_buf);
                 t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf, 0);
             }

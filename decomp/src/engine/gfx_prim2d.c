@@ -1,5 +1,150 @@
 /* engine/gfx_prim2d.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_constants.h"
+
+/* 2D primitive projection, buffer, and stride constants */
+#define PRIM2D_SCREEN_HALF_W            (RE2_SCREEN_WIDTH / 2)
+#define PRIM2D_SCREEN_HALF_H            (RE2_SCREEN_HEIGHT / 2)
+#define PRIM2D_GTE_NEAR_CLIP_Z          (-250.0f)
+#define PRIM2D_GTE_ZBUF_HALF_SCALE      16352.0f
+#define PRIM2D_SXY_X_SHIFT              16
+#define PRIM2D_SPRT_STRIDE              0x14
+#define PRIM2D_SPRT8_STRIDE             0x10
+#define PRIM2D_DEFAULT_Z_DEPTH          100
+
+/* Texture format & mode flags */
+#define PRIM2D_TEX_FMT_CI4              0
+#define PRIM2D_TEX_FMT_CI8              1
+#define PRIM2D_TEX_FMT_IA4              0xFF
+#define PRIM2D_MODE_FLAG_NO_PAL_COLOR   0x10
+#define PRIM2D_MODE_FLAG_FORCE_IA       0x20
+
+/* TMEM half-capacity pixel counts (upper 2KB reserved for TLUT) */
+#define PRIM2D_TMEM_CI8_PIXELS          0x800
+#define PRIM2D_TMEM_CI4_PIXELS          0x1000
+
+/* Alignment and coordinate masks */
+#define PRIM2D_ALIGN_16_MASK            0xFFF0
+#define PRIM2D_ALIGN_8_MASK             0xFFF8
+#define PRIM2D_TILE_W_ALIGN8_MASK       0xFF8
+#define PRIM2D_ALIGN_4_MASK             0xFFFC
+#define RDP_COORD_12BIT_MASK            0xFFF
+#define RDP_TILE_LINE_MASK              0x1FF
+#define RDP_TEXRECT_COORD_MASK          0xFFC
+#define RDP_FILLRECT_COORD_MASK         0x3FF
+#define RDP_TEXRECT_DSDX_UNIT           1024.0
+
+/* RGBA5551 palette color channel extraction masks */
+#define RGBA5551_R_MASK                 0xF800
+#define RGBA5551_G_MASK                 0x07C0
+#define RGBA5551_B_MASK                 0x003E
+
+/* Line primitive alpha clamping constants */
+#define PRIM2D_LINE_ALPHA_SUM_MAX       0x1FF
+#define PRIM2D_LINE_ALPHA_SUM_MAX_U     0x1FFU
+#define PRIM2D_LINE_ALPHA_MIN_U         0x30U
+
+/* FT4 raw byte offsets for UV writes */
+#define FT4_OFF_U0                      0x08
+#define FT4_OFF_V0                      0x09
+#define FT4_OFF_U1                      0x10
+#define FT4_OFF_V1                      0x11
+#define FT4_OFF_U2                      0x18
+#define FT4_OFF_V2                      0x19
+#define FT4_OFF_U3                      0x20
+#define FT4_OFF_V3                      0x21
+
+/* N64 F3DEX2 / RDP GBI command opcodes */
+#define RDP_CMD_PIPE_SYNC               0xE7000000
+#define RDP_CMD_LOAD_SYNC               0xE6000000
+#define RDP_CMD_TILE_SYNC               0xE8000000
+#define GBI_CMD_DL                      0xDE000000
+#define GBI_CMD_TEXTURE_ON              0xD7000002
+#define GBI_CMD_TEXTURE_OFF             0xD7000000
+#define GBI_TEX_SCALE_HALF              0x80008000
+#define GBI_CMD_CLEAR_ZBUFFER           0xD9FFFFFE
+#define GBI_CMD_GEOM_2D_INIT            0xD9C0F9FA
+#define GBI_CMD_GEOM_2D_LINE            0xD9C0F9FB
+#define RDP_CMD_SET_OTHERMODE_L         0xE200001C
+#define RDP_CMD_SET_TEXTLUT_NONE        0xE3001001
+#define RDP_CMD_SET_TEXTFILT            0xE3001201
+#define RDP_TEXTFILT_BILERP             0x2000
+#define RDP_CMD_SET_RGBDITHER           0xE3001801
+#define RDP_RGBDITHER_DISABLE           0xC0
+#define RDP_CMD_SET_PRIM_COLOR          0xFA000000
+#define RDP_CMD_SET_PRIM_DEPTH          0xEE000000
+#define RDP_CMD_SET_TIMG_CI8            0xFD480000
+#define RDP_CMD_SET_TIMG_IA8            0xFD880000
+#define RDP_CMD_SET_TIMG_RGBA16         0xFD100000
+#define RDP_CMD_SET_TILE_CI8            0xF5480000
+#define RDP_CMD_SET_TILE_CI4            0xF5400000
+#define RDP_CMD_SET_TILE_IA8            0xF5880000
+#define RDP_CMD_SET_TILE_IA4            0xF5800000
+#define RDP_CMD_SET_TILE_TLUT_256       0xF5000100
+#define RDP_CMD_SET_TILE_TLUT_16        0xF50001F0
+#define RDP_CMD_LOAD_TILE               0xF4000000
+#define RDP_CMD_SET_TILE_SIZE           0xF2000000
+#define RDP_CMD_LOAD_TLUT               0xF0000000
+#define RDP_CMD_TEX_RECT                0xE4000000
+#define RDP_CMD_RDPHALF_1               0xE1000000
+#define RDP_CMD_RDPHALF_2               0xF1000000
+#define RDP_CMD_FILL_RECT               0xF6000000
+#define GBI_CMD_VTX_QUAD                0x01004008
+#define GBI_CMD_MODVTX_XY_V0            0x02180000
+#define GBI_CMD_MODVTX_XY_V1            0x02180002
+#define GBI_CMD_MODVTX_XY_V2            0x02180004
+#define GBI_CMD_MODVTX_XY_V3            0x02180006
+#define GBI_CMD_MODVTX_ST_V0            0x02140000
+#define GBI_CMD_MODVTX_ST_V1            0x02140002
+#define GBI_CMD_MODVTX_ST_V2            0x02140004
+#define GBI_CMD_MODVTX_ST_V3            0x02140006
+#define GBI_CMD_QUAD_2TRI_HI            0x07000406
+#define GBI_CMD_QUAD_2TRI_LO            0x00000602
+#define GBI_CMD_TRI2_LINE_HI            0x06000204
+#define GBI_CMD_TRI2_LINE_LO            0x00040600
+
+/* RDP tile descriptor words and TLUT load counts */
+#define RDP_TILE_LOAD_CLAMP_T7          0x07080200
+#define RDP_TILE_RENDER_CLAMP_T0        0x00080200
+#define RDP_TILE_RENDER_CLAMP_CI4_P15   0x00F80200
+#define RDP_TILE_DESC_LOADTILE          0x07000000
+#define RDP_LOAD_TLUT_256_T7            0x073FC000
+#define RDP_LOAD_TLUT_16_T7             0x0703C000
+
+/* RDP render mode presets (G_SETOTHERMODE_L w1) */
+#define RDP_RM_SOLID_CLAMP              0x0F0A4000
+#define RDP_RM_XLU_TEX_EDGE             0x005041C8
+#define RDP_RM_XLU_SURF                 0x00504240
+#define RDP_RM_AA_XLU_TEX_EDGE          0x005049D8
+#define RDP_RM_XLU_Z_CMP                0x005048D0
+#define RDP_RM_XLU_Z_CMP_UPD            0x00504A70
+#define RDP_RM_XLU_SURF_DECAL           0x00504A50
+
+/* RDP color combiner presets (G_SETCOMBINE w0/w1) */
+#define RDP_CC_MODULATE_PRIM_HI         0xFC11FE23
+#define RDP_CC_MODULATE_PRIM_LO         0xFFFFF3F9
+#define RDP_CC_SEMI_DARK_HI             0xFCF197E3
+#define RDP_CC_SEMI_DARK_LO             0x112FFFFF
+#define RDP_CC_SEMI_ALPHA_HI            0xFCFF97FF
+#define RDP_CC_SEMI_ALPHA_LO            0xFF2CFE7F
+#define RDP_CC_DECAL_TEX_HI             0xFCFFFFFF
+#define RDP_CC_DECAL_TEX_LO             0xFFFCF279
+#define RDP_CC_MODULATE_IA_PRIM_HI      0xFC119623
+#define RDP_CC_MODULATE_IA_PRIM_LO      0xFF2FFFFF
+#define RDP_CC_QUAD_SEMI_DARK_HI        0xFC6196C3
+#define RDP_CC_QUAD_SEMI_DARK_LO        0x112FFFFF
+#define RDP_CC_PRIMITIVE_SOLID_HI       0xFCFFFFFF
+#define RDP_CC_PRIMITIVE_SOLID_LO       0xFFFDF6FB
+
+/* Primitive color RGBA presets */
+#define PRIM2D_PRIM_COLOR_SEMI_DARK     0x3E3E3E5C
+#define PRIM2D_PRIM_RGB_SEMI_ALPHA      0xBCBCBC00
+#define PRIM2D_PRIM_COLOR_SEMI_ALPHA_MX 0xBCBCBCFF
+#define PRIM2D_PRIM_COLOR_FT4_SEMI      0x80808058
+#define PRIM2D_PRIM_COLOR_QUAD_DARK     0xFFFFFF5C
+#define PRIM2D_PRIM_COLOR_WHITE_TRANSP  0xFFFFFF00
+#define PRIM2D_ALPHA_DARK_IA            0x9E
+#define PRIM2D_ALPHA_QUAD_SEMI          0x8A
 
 typedef enum Prim2dBlendMode {
     PRIM2D_BLEND_OPAQUE      = 0,
@@ -365,9 +510,11 @@ void gte_rot_trans_pers(void *in_vec_ptr) {
     g_gte_sxy0.vz = sv.vz;
     fz = (f32)(-sv.vz);
     z = (fz * g_gfx_cam_z_proj_a + g_gfx_cam_z_proj_b) / -fz;
-    g_gte_sxy0.vx = sx + 160;
-    g_gte_sxy0.vy = sy + 120;
-    g_gte_screen_z = (fz < -250.0f) ? (s16)(z * 16352.0f + 16352.0f) : -1;
+    g_gte_sxy0.vx = sx + PRIM2D_SCREEN_HALF_W;
+    g_gte_sxy0.vy = sy + PRIM2D_SCREEN_HALF_H;
+    g_gte_screen_z = (fz < PRIM2D_GTE_NEAR_CLIP_Z)
+        ? (s16)(z * PRIM2D_GTE_ZBUF_HALF_SCALE + PRIM2D_GTE_ZBUF_HALF_SCALE)
+        : -1;
 }
 
 void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
@@ -386,9 +533,9 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
         qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
         qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
         g_gte_sxy2.vz = trans_vec.z;
-        qx += 0xA0;
+        qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy2.vx = qx;
-        qy += 0x78;
+        qy += PRIM2D_SCREEN_HALF_H;
         g_gte_sxy2.vy = qy;
     }
 
@@ -405,9 +552,9 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
         qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
         qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
         g_gte_sxy1.vz = trans_vec.z;
-        qx += 0xA0;
+        qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy1.vx = qx;
-        qy += 0x78;
+        qy += PRIM2D_SCREEN_HALF_H;
         g_gte_sxy1.vy = qy;
     }
 
@@ -424,9 +571,9 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
         qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
         qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
         g_gte_sxy0.vz = trans_vec.z;
-        qx += 0xA0;
+        qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy0.vx = qx;
-        qy += 0x78;
+        qy += PRIM2D_SCREEN_HALF_H;
         g_gte_sxy0.vy = qy;
     }
 }
@@ -447,7 +594,7 @@ s32 gte_calc_cam_dist(s32 *out_dist) {
 }
 
 void gte_read_sxy_packed(s32 *out_xy) {
-    *out_xy = ((s32)g_gte_sxy0.vx << 0x10) | (u16)g_gte_sxy0.vy;
+    *out_xy = ((s32)g_gte_sxy0.vx << PRIM2D_SXY_X_SHIFT) | (u16)g_gte_sxy0.vy;
 }
 
 void gte_read_sxy_vector(VECTOR *out_vec) {
@@ -457,9 +604,9 @@ void gte_read_sxy_vector(VECTOR *out_vec) {
 }
 
 void gte_read_sxy3_packed(s32 *out_xy0, s32 *out_xy1, s32 *out_xy2) {
-    *out_xy0 = ((s32)g_gte_sxy0.vx << 0x10) | (u16)g_gte_sxy0.vy;
-    *out_xy1 = ((s32)g_gte_sxy1.vx << 0x10) | (u16)g_gte_sxy1.vy;
-    *out_xy2 = ((s32)g_gte_sxy2.vx << 0x10) | (u16)g_gte_sxy2.vy;
+    *out_xy0 = ((s32)g_gte_sxy0.vx << PRIM2D_SXY_X_SHIFT) | (u16)g_gte_sxy0.vy;
+    *out_xy1 = ((s32)g_gte_sxy1.vx << PRIM2D_SXY_X_SHIFT) | (u16)g_gte_sxy1.vy;
+    *out_xy2 = ((s32)g_gte_sxy2.vx << PRIM2D_SXY_X_SHIFT) | (u16)g_gte_sxy2.vy;
 }
 
 s16 gte_read_screen_z(void) {
@@ -544,7 +691,7 @@ s32 prim_draw_sprt_list(s32 gdl, s32 cur, s32 end) {
     g_prim2d_cached_tile_key = 0;
     while (cur != end) {
         gdl = prim_draw_sprt(gdl, cur, 0, 0);
-        cur += 0x14;
+        cur += PRIM2D_SPRT_STRIDE;
     }
     return gdl;
 }
@@ -554,7 +701,7 @@ s32 prim_draw_sprt8_list(s32 gdl, s32 cur, s32 end) {
     g_prim2d_cached_tile_key = 0;
     while (cur != end) {
         gdl = prim_draw_sprt8(gdl, cur);
-        cur += 0x10;
+        cur += PRIM2D_SPRT8_STRIDE;
     }
     return gdl;
 }
@@ -621,22 +768,22 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             u = spr->u;
         }
 
-        if (tex->fmt == 1) {
+        if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
             u_rem = u & 7;
             tile_w = (u_rem + w + 7) & ~7;
             u &= ~7;
-            if (tile_w * h > 0x800) {
-                tile_h = 0x800 / tile_w;
+            if (tile_w * h > PRIM2D_TMEM_CI8_PIXELS) {
+                tile_h = PRIM2D_TMEM_CI8_PIXELS / tile_w;
                 dst_h = (u32)((f32)tile_h / sy);
             } else {
                 tile_h = dst_h = h;
             }
-        } else if (tex->fmt == 0 || (tex->fmt & 0xFF) == 0xFF) {
-            u_rem = u & 0xF;
-            tile_w = (u_rem + w + 0xF) & ~0xF;
-            u &= ~0xF;
-            if (tile_w * h > 0x1000) {
-                tile_h = (0x1000 / tile_w) & ~0xF;
+        } else if (tex->fmt == PRIM2D_TEX_FMT_CI4 || (tex->fmt & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+            u_rem = u & BIT_MASK_4;
+            tile_w = (u_rem + w + BIT_MASK_4) & ~BIT_MASK_4;
+            u &= ~BIT_MASK_4;
+            if (tile_w * h > PRIM2D_TMEM_CI4_PIXELS) {
+                tile_h = (PRIM2D_TMEM_CI4_PIXELS / tile_w) & ~BIT_MASK_4;
                 dst_h = (u32)((f32)tile_h / sy);
             } else {
                 tile_h = dst_h = h;
@@ -646,50 +793,51 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
         x1 = x + spr->w;
         if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
             if (g_prim2d_pipe_synced == 0) {
-                EMIT(gdl, 0xE7000000, 0);
+                EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                 g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
-            EMIT(gdl, 0xD7000002, 0x80008000);
+            EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+            EMIT(gdl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
             g_prim2d_cached_draw_mode = 1;
         } else {
             if (g_prim2d_pipe_synced == 0) {
-                EMIT(gdl, 0xE7000000, 0);
+                EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                 g_prim2d_pipe_synced = 1;
             }
-            EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
+            EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
         }
 
         if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
             switch (spr->tag.c.mode) {
                 case PRIM2D_BLEND_SOLID_CLAMP:
-                    EMIT(gdl, 0xE200001C, 0x0F0A4000);
-                    EMIT(gdl, 0xFA000000,
-                         (((spr->tag.c.r * 2 - 1) & 0xFF) << 24) |
-                         (((spr->tag.c.g * 2 - 1) & 0xFF) << 16) |
-                         (((spr->tag.c.b * 2 - 1) & 0xFF) << 8));
-                    EMIT(gdl, 0xFC11FE23, 0xFFFFF3F9);
+                    EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_SOLID_CLAMP);
+                    EMIT(gdl, RDP_CMD_SET_PRIM_COLOR,
+                         (((spr->tag.c.r * 2 - 1) & BYTE_MASK) << 24) |
+                         (((spr->tag.c.g * 2 - 1) & BYTE_MASK) << 16) |
+                         (((spr->tag.c.b * 2 - 1) & BYTE_MASK) << 8));
+                    EMIT(gdl, RDP_CC_MODULATE_PRIM_HI, RDP_CC_MODULATE_PRIM_LO);
                     break;
                 case PRIM2D_BLEND_OPAQUE:
-                    EMIT(gdl, 0xE200001C, 0x005041C8);
-                    EMIT(gdl, 0xFA000000,
-                         (((spr->tag.c.r * 2 - 1) & 0xFF) << 24) |
-                         (((spr->tag.c.g * 2 - 1) & 0xFF) << 16) |
-                         (((spr->tag.c.b * 2 - 1) & 0xFF) << 8));
-                    EMIT(gdl, 0xFC11FE23, 0xFFFFF3F9);
+                    EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_TEX_EDGE);
+                    EMIT(gdl, RDP_CMD_SET_PRIM_COLOR,
+                         (((spr->tag.c.r * 2 - 1) & BYTE_MASK) << 24) |
+                         (((spr->tag.c.g * 2 - 1) & BYTE_MASK) << 16) |
+                         (((spr->tag.c.b * 2 - 1) & BYTE_MASK) << 8));
+                    EMIT(gdl, RDP_CC_MODULATE_PRIM_HI, RDP_CC_MODULATE_PRIM_LO);
                     break;
                 case PRIM2D_BLEND_SEMI_DARK:
-                    EMIT(gdl, 0xE200001C, 0x00504240);
-                    EMIT(gdl, 0xFA000000, 0x3E3E3E5C);
-                    EMIT(gdl, 0xFCF197E3, 0x112FFFFF);
+                    EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
+                    EMIT(gdl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_SEMI_DARK);
+                    EMIT(gdl, RDP_CC_SEMI_DARK_HI, RDP_CC_SEMI_DARK_LO);
                     break;
                 case PRIM2D_BLEND_SEMI_ALPHA:
                 default: {
                     u32 alpha;
-                    EMIT(gdl, 0xE200001C, 0x00504240);
+                    EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
                     alpha = spr->tag.c.r + (spr->tag.c.r >> 1);
-                    EMIT(gdl, 0xFA000000, (alpha < 0xFFU) ? ((alpha & 0xFF) | 0xBCBCBC00) : 0xBCBCBCFF);
-                    EMIT(gdl, 0xFCFF97FF, 0xFF2CFE7F);
+                    EMIT(gdl, RDP_CMD_SET_PRIM_COLOR,
+                         (alpha < BYTE_MASK_U) ? ((alpha & BYTE_MASK) | PRIM2D_PRIM_RGB_SEMI_ALPHA) : PRIM2D_PRIM_COLOR_SEMI_ALPHA_MX);
+                    EMIT(gdl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
                     break;
                 }
             }
@@ -713,44 +861,48 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             }
             y1 = y + dst_h;
 
-            if (tex->fmt == 1) {
+            if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
                 u32 addr = tex->img + u + tex->pitch * v;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
-                    EMIT(gdl, 0xFD480000 | ((tex->pitch - 1) & 0xFFF), addr);
-                    EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
-                    EMIT(gdl, 0xE6000000, 0);
-                    EMIT(gdl, 0xF4000000, 0x07000000 | ((((tile_w - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
-                    EMIT(gdl, 0xE7000000, 0);
-                    EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x00080200);
-                    EMIT(gdl, 0xF2000000, ((((tile_w - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
+                    EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), addr);
+                    EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
+                    EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_LOAD_TILE,
+                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                    EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
+                    EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_RENDER_CLAMP_T0);
+                    EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
+                         ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
                 if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
-                    EMIT(gdl, 0xFD100000, tex->tlut + spr->tlut_off);
-                    EMIT(gdl, 0xE8000000, 0);
-                    EMIT(gdl, 0xF5000100, 0x07000000);
-                    EMIT(gdl, 0xE6000000, 0);
-                    EMIT(gdl, 0xF0000000, 0x073FC000);
-                    EMIT(gdl, 0xE7000000, 0);
+                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + spr->tlut_off);
+                    EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
+                    EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
+                    EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                     g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
                 }
-            } else if (tex->fmt == 0) {
+            } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
                 u32 addr = tex->img + ((u32)u >> 1) + (tex->pitch >> 1) * v;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
-                    EMIT(gdl, 0xFD480000 | (((tex->pitch >> 1) - 1) & 0xFFF), addr);
-                    EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
-                    EMIT(gdl, 0xE6000000, 0);
-                    EMIT(gdl, 0xF4000000, 0x07000000 | ((((tile_w - 1) * 2) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
-                    EMIT(gdl, 0xE7000000, 0);
-                    EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5400000, 0x00F80200);
-                    EMIT(gdl, 0xF2000000, ((((tile_w - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
+                    EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
+                    EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
+                    EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_LOAD_TILE,
+                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 2) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                    EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
+                    EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI4, RDP_TILE_RENDER_CLAMP_CI4_P15);
+                    EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
+                         ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
                 if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
-                    EMIT(gdl, 0xFD100000, tex->tlut + spr->tlut_off);
-                    EMIT(gdl, 0xE8000000, 0);
-                    EMIT(gdl, 0xF50001F0, 0x07000000);
-                    EMIT(gdl, 0xE6000000, 0);
-                    EMIT(gdl, 0xF0000000, 0x0703C000);
-                    EMIT(gdl, 0xE7000000, 0);
+                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + spr->tlut_off);
+                    EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
+                    EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+                    EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
+                    EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                     g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
                 }
             }
@@ -761,12 +913,12 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             sy1 = (u32)((f32)y1 * g_main_screen_scale_y);
 
             if (spr->w != 0 && spr->h != 0 && sy0 != sy1) {
-                EMIT(gdl, 0xE4000000 | (((sx1 * 4) & 0xFFC) << 12) | ((sy1 * 4) & 0xFFF),
-                          (((sx0 * 4) & 0xFFC) << 12) | ((sy0 * 4) & 0xFFF));
-                EMIT(gdl, 0xE1000000, (u32)u_rem << 21);
-                EMIT(gdl, 0xF1000000,
-                     ((u32)(((f64)sx * 1024.0) / (f64)g_main_screen_scale_x) << 16) |
-                     ((u32)((f64)((f32)tile_h / (f32)(sy1 - sy0)) * 1024.0) & 0xFFFF));
+                EMIT(gdl, RDP_CMD_TEX_RECT | (((sx1 * 4) & RDP_TEXRECT_COORD_MASK) << 12) | ((sy1 * 4) & RDP_COORD_12BIT_MASK),
+                          (((sx0 * 4) & RDP_TEXRECT_COORD_MASK) << 12) | ((sy0 * 4) & RDP_COORD_12BIT_MASK));
+                EMIT(gdl, RDP_CMD_RDPHALF_1, (u32)u_rem << 21);
+                EMIT(gdl, RDP_CMD_RDPHALF_2,
+                     ((u32)(((f64)sx * RDP_TEXRECT_DSDX_UNIT) / (f64)g_main_screen_scale_x) << 16) |
+                     ((u32)((f64)((f32)tile_h / (f32)(sy1 - sy0)) * RDP_TEXRECT_DSDX_UNIT) & HALFWORD_MASK));
             }
             v += tile_h;
             y += dst_h;
@@ -811,7 +963,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         sy1 = poly->y1;
     }
 
-    if (sx1 < 0 || sy1 < 0 || sx0 >= 320 || sy0 >= 240) {
+    if (sx1 < 0 || sy1 < 0 || sx0 >= RE2_SCREEN_WIDTH || sy0 >= RE2_SCREEN_HEIGHT) {
         return dl;
     }
 
@@ -843,11 +995,11 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         sy0 = 0;
     }
 
-    u_rem = tu & 0xF;
+    u_rem = tu & BIT_MASK_4;
     load_w = tw;
-    load_w = (load_w + u_rem + 0xF) & 0xFFF0;
-    tu &= 0xFFF0;
-    if (load_w * th > 0x1000) {
+    load_w = (load_w + u_rem + BIT_MASK_4) & PRIM2D_ALIGN_16_MASK;
+    tu &= PRIM2D_ALIGN_16_MASK;
+    if (load_w * th > PRIM2D_TMEM_CI4_PIXELS) {
         th >>= 1;
         sh >>= 1;
         sy1 = sy0 + sh;
@@ -856,79 +1008,79 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
 
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         if (g_prim2d_pipe_synced == 0) {
-            GBI(dl, 0xE7000000, 0);
+            GBI(dl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
-        GBI(dl, 0xD7000002, 0x80008000);
+        GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+        GBI(dl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
     } else {
         if (g_prim2d_pipe_synced == 0) {
-            GBI(dl, 0xE7000000, 0);
+            GBI(dl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_pipe_synced = 1;
         }
-        GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
+        GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
     }
 
     if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {
         u8 mode;
         if (g_prim2d_pipe_synced == 0) {
-            GBI(dl, 0xE7000000, 0);
+            GBI(dl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_pipe_synced = 1;
         }
         mode = poly->u.c.a;
-        switch (mode & 0xF) {
+        switch (mode & BIT_MASK_4) {
         case PRIM2D_BLEND_OPAQUE:
-            if (!((tex->f_0.w != 0 && !(mode & 0x10)) || (mode & 0x20))) {
-                GBI(dl, 0xE200001C, 0x005049D8);
-                GBI(dl, 0xFCFFFFFF, 0xFFFCF279);
+            if (!((tex->f_0.w != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_AA_XLU_TEX_EDGE);
+                GBI(dl, RDP_CC_DECAL_TEX_HI, RDP_CC_DECAL_TEX_LO);
             } else {
                 u16 c;
                 u32 a;
                 u16 *p;
-                GBI(dl, 0xE200001C, 0x005048D0);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
                 p = (u16 *)(tex->f_18 + poly->f_A);
                 c = p[tex->f_0.b.b0];
                 a = tex->f_0.b.b1;
-                poly->u.c.r = (c & 0xF800) >> 8;
-                poly->u.c.g = (c & 0x07C0) >> 3;
-                poly->u.c.b = (c & 0x003E) << 2;
-                GBI(dl, 0xFA000000,
+                poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
+                poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
+                poly->u.c.b = (c & RGBA5551_B_MASK) << 2;
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR,
                     (poly->u.c.r << 24) | (poly->u.c.g << 16) | (poly->u.c.b << 8) | a);
-                GBI(dl, 0xFC119623, 0xFF2FFFFF);
+                GBI(dl, RDP_CC_MODULATE_IA_PRIM_HI, RDP_CC_MODULATE_IA_PRIM_LO);
             }
             break;
         case PRIM2D_BLEND_SEMI_DARK:
-            if (!((tex->f_0.w != 0 && !(mode & 0x10)) || (mode & 0x20))) {
-                GBI(dl, 0xE200001C, 0x005049D8);
-                GBI(dl, 0xFA000000, 0x3E3E3E5C);
-                GBI(dl, 0xFCF197E3, 0x112FFFFF);
+            if (!((tex->f_0.w != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_AA_XLU_TEX_EDGE);
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_SEMI_DARK);
+                GBI(dl, RDP_CC_SEMI_DARK_HI, RDP_CC_SEMI_DARK_LO);
             } else {
-                GBI(dl, 0xE200001C, 0x005048D0);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
                 poly->u.c.b = 0;
                 poly->u.c.g = 0;
                 poly->u.c.r = 0;
-                GBI(dl, 0xFA000000,
-                    (poly->u.c.r << 24) | (poly->u.c.g << 16) | (poly->u.c.b << 8) | 0x9E);
-                GBI(dl, 0xFC119623, 0xFF2FFFFF);
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR,
+                    (poly->u.c.r << 24) | (poly->u.c.g << 16) | (poly->u.c.b << 8) | PRIM2D_ALPHA_DARK_IA);
+                GBI(dl, RDP_CC_MODULATE_IA_PRIM_HI, RDP_CC_MODULATE_IA_PRIM_LO);
             }
             break;
         case PRIM2D_BLEND_SEMI_ALPHA:
         default:
-            GBI(dl, 0xE200001C, 0x005048D0);
-            if (!((tex->f_0.w != 0 && !(poly->u.c.a & 0x10)) || (poly->u.c.a & 0x20))) {
-                GBI(dl, 0xFA000000, 0x80808058);
-                GBI(dl, 0xFCFF97FF, 0xFF2CFE7F);
+            GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
+            if (!((tex->f_0.w != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_FT4_SEMI);
+                GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
             } else {
                 u16 *p = (u16 *)(tex->f_18 + poly->f_A);
                 u16 c = p[tex->f_0.b.b0];
                 u32 a = tex->f_0.b.b1;
-                poly->u.c.r = (c & 0xF800) >> 8;
-                poly->u.c.g = (c & 0x07C0) >> 3;
-                poly->u.c.b = (c & 0x003E) << 2;
-                GBI(dl, 0xFA000000,
+                poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
+                poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
+                poly->u.c.b = (c & RGBA5551_B_MASK) << 2;
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR,
                     (poly->u.c.r << 24) | (poly->u.c.g << 16) | (poly->u.c.b << 8) | a);
-                GBI(dl, 0xFC119623, 0xFF2FFFFF);
+                GBI(dl, RDP_CC_MODULATE_IA_PRIM_HI, RDP_CC_MODULATE_IA_PRIM_LO);
             }
             break;
         }
@@ -936,20 +1088,20 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         g_prim2d_cached_tex_fmt = tex->f_0.w;
     }
 
-    if (!((tex->f_0.w != 0 && !(poly->u.c.a & 0x10)) || (poly->u.c.a & 0x20))) {
+    if (!((tex->f_0.w != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
         u32 pal = tex->f_18 + poly->f_A;
         if (g_prim2d_cached_tlut_addr != pal) {
             g_prim2d_cached_tlut_addr = pal;
-            GBI(dl, 0xFD100000, pal);
-            GBI(dl, 0xE8000000, 0);
-            GBI(dl, 0xF5000100, 0x07000000);
-            GBI(dl, 0xE6000000, 0);
-            GBI(dl, 0xF0000000, 0x0703C000);
-            GBI(dl, 0xE7000000, 0);
+            GBI(dl, RDP_CMD_SET_TIMG_RGBA16, pal);
+            GBI(dl, RDP_CMD_TILE_SYNC, 0);
+            GBI(dl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
+            GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+            GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
+            GBI(dl, RDP_CMD_PIPE_SYNC, 0);
         }
     } else {
         g_prim2d_cached_tlut_addr = (u32)-1;
-        GBI(dl, 0xE3001001, 0);
+        GBI(dl, RDP_CMD_SET_TEXTLUT_NONE, 0);
     }
 
     {
@@ -962,35 +1114,35 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
                 return dl;
             }
             img = tex->f_14 + (tu >> 1) + (tex->f_4 >> 1) * tv;
-            if (tex->f_0.w == 0 && !(poly->u.c.a & 0x20)) {
-                GBI(dl, 0xFD480000 | (((tex->f_4 >> 1) - 1) & 0xFFF), img);
-                GBI(dl, 0xF5480000 | (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9), 0x07080200);
-                GBI(dl, 0xE6000000, 0);
-                GBI(dl, 0xF4000000,
-                    0x07000000 | ((((load_w - 1) << 1) & 0xFFF) << 12) | (((th - 1) << 2) & 0xFFF));
-                GBI(dl, 0xE7000000, 0);
-                GBI(dl, 0xF5400000 | (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9), 0x00080200);
-                GBI(dl, 0xF2000000, ((((load_w - 1) << 2) & 0xFFF) << 12) | (((th - 1) << 2) & 0xFFF));
+            if (tex->f_0.w == 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA)) {
+                GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
+                GBI(dl, RDP_CMD_SET_TILE_CI8 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_LOAD_CLAMP_T7);
+                GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                GBI(dl, RDP_CMD_LOAD_TILE,
+                    RDP_TILE_DESC_LOADTILE | ((((load_w - 1) << 1) & RDP_COORD_12BIT_MASK) << 12) | (((th - 1) << 2) & RDP_COORD_12BIT_MASK));
+                GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+                GBI(dl, RDP_CMD_SET_TILE_CI4 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_RENDER_CLAMP_T0);
+                GBI(dl, RDP_CMD_SET_TILE_SIZE, ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | (((th - 1) << 2) & RDP_COORD_12BIT_MASK));
             } else {
-                GBI(dl, 0xFD880000 | (((tex->f_4 >> 1) - 1) & 0xFFF), img);
-                GBI(dl, 0xF5880000 | (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9), 0x07080200);
-                GBI(dl, 0xE6000000, 0);
-                GBI(dl, 0xF4000000,
-                    0x07000000 | ((((load_w - 1) << 1) & 0xFFF) << 12) | (((th - 1) << 2) & 0xFFF));
-                GBI(dl, 0xE7000000, 0);
-                GBI(dl, 0xF5800000 | (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9), 0x00080200);
-                GBI(dl, 0xF2000000, ((((load_w - 1) << 2) & 0xFFF) << 12) | (((th - 1) << 2) & 0xFFF));
+                GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
+                GBI(dl, RDP_CMD_SET_TILE_IA8 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_LOAD_CLAMP_T7);
+                GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                GBI(dl, RDP_CMD_LOAD_TILE,
+                    RDP_TILE_DESC_LOADTILE | ((((load_w - 1) << 1) & RDP_COORD_12BIT_MASK) << 12) | (((th - 1) << 2) & RDP_COORD_12BIT_MASK));
+                GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+                GBI(dl, RDP_CMD_SET_TILE_IA4 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_RENDER_CLAMP_T0);
+                GBI(dl, RDP_CMD_SET_TILE_SIZE, ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | (((th - 1) << 2) & RDP_COORD_12BIT_MASK));
             }
             g_prim2d_cached_tile_key = img;
             if (sw != 0 && sh != 0) {
-                f64 k1024 = 1024.0;
-                GBI(dl, 0xEE000000, (poly->f_1A << 16) | 1);
-                GBI(dl, 0xE4000000 | (((sx1 << 2) & 0xFFC) << 12) | ((sy1 << 2) & 0xFFC),
-                    (((sx0 << 2) & 0xFFC) << 12) | ((sy0 << 2) & 0xFFC));
-                GBI(dl, 0xE1000000, u_rem << 21);
-                GBI(dl, 0xF1000000,
+                f64 k1024 = RDP_TEXRECT_DSDX_UNIT;
+                GBI(dl, RDP_CMD_SET_PRIM_DEPTH, (poly->f_1A << 16) | 1);
+                GBI(dl, RDP_CMD_TEX_RECT | (((sx1 << 2) & RDP_TEXRECT_COORD_MASK) << 12) | ((sy1 << 2) & RDP_TEXRECT_COORD_MASK),
+                    (((sx0 << 2) & RDP_TEXRECT_COORD_MASK) << 12) | ((sy0 << 2) & RDP_TEXRECT_COORD_MASK));
+                GBI(dl, RDP_CMD_RDPHALF_1, u_rem << 21);
+                GBI(dl, RDP_CMD_RDPHALF_2,
                     ((s32)(((f64)tw * k1024) / (f64)sw) << 16) |
-                        ((s32)(((f64)th * k1024) / (f64)sh) & 0xFFFF));
+                        ((s32)(((f64)th * k1024) / (f64)sh) & HALFWORD_MASK));
             }
             slices--;
             sy0 += sh;
@@ -1031,10 +1183,10 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
     y2 = poly->y2;
     y3 = poly->y3;
 
-    if (x0 >= 320 && x1 >= 320 && x2 >= 320 && x3 >= 320) {
+    if (x0 >= RE2_SCREEN_WIDTH && x1 >= RE2_SCREEN_WIDTH && x2 >= RE2_SCREEN_WIDTH && x3 >= RE2_SCREEN_WIDTH) {
         return dl;
     }
-    if (y0 >= 240 && y1 >= 240 && y2 >= 240 && y3 >= 240) {
+    if (y0 >= RE2_SCREEN_HEIGHT && y1 >= RE2_SCREEN_HEIGHT && y2 >= RE2_SCREEN_HEIGHT && y3 >= RE2_SCREEN_HEIGHT) {
         return dl;
     }
     if (x0 < 0 && x1 < 0 && x2 < 0 && x3 < 0) {
@@ -1073,21 +1225,21 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
 
     scale_y = (g_main_screen_scale_y * (f32)dy) / (f32)th;
 
-    if (tex->f_0 == 1) {
+    if (tex->f_0 == PRIM2D_TEX_FMT_CI8) {
         u_rem = u0 & 7;
         u0 &= ~7;
-        load_w = (tw + (u_rem + 15)) & ~7;
-        if (load_w * th > 0x800) {
-            strip_h = 0x800 / load_w;
+        load_w = (tw + (u_rem + BIT_MASK_4)) & ~7;
+        if (load_w * th > PRIM2D_TMEM_CI8_PIXELS) {
+            strip_h = PRIM2D_TMEM_CI8_PIXELS / load_w;
         } else {
             strip_h = th;
         }
-    } else if (tex->f_0 == 0 || (tex->f_0 & 0xFF) == 0xFF) {
-        u_rem = u0 & 0xF;
-        u0 &= ~0xF;
-        load_w = (tw + (u_rem + 15)) & ~0xF;
-        if (load_w * th > 0x1000) {
-            strip_h = 0x1000 / load_w;
+    } else if (tex->f_0 == PRIM2D_TEX_FMT_CI4 || (tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+        u_rem = u0 & BIT_MASK_4;
+        u0 &= ~BIT_MASK_4;
+        load_w = (tw + (u_rem + BIT_MASK_4)) & ~BIT_MASK_4;
+        if (load_w * th > PRIM2D_TMEM_CI4_PIXELS) {
+            strip_h = PRIM2D_TMEM_CI4_PIXELS / load_w;
         } else {
             strip_h = th;
         }
@@ -1107,86 +1259,86 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
     v_off1 = strip_h;
 
     if (g_prim2d_pipe_synced == 0) {
-        GBI(dl, 0xE7000000, 0);
+        GBI(dl, RDP_CMD_PIPE_SYNC, 0);
         g_prim2d_pipe_synced = 1;
     }
 
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         if (use_zbuf != 0) {
-            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_zbuf_full);
+            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_zbuf_full);
         } else {
-            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
+            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
         }
-        GBI(dl, 0xD7000002, 0x80008000);
+        GBI(dl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
     } else {
         if (use_zbuf != 0) {
-            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_zbuf_fast);
+            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_zbuf_fast);
         } else {
-            GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
+            GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
         }
     }
 
     if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0) {
-        GBI(dl, 0xE7000000, 0);
+        GBI(dl, RDP_CMD_PIPE_SYNC, 0);
         switch (poly->u.c.a) {
         case PRIM2D_BLEND_OPAQUE:
             if (poly->f_1A != 0) {
                 if (use_zbuf != 0) {
-                    GBI(dl, 0xE200001C, 0x00504A70);
+                    GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP_UPD);
                 } else {
-                    GBI(dl, 0xE200001C, 0x00504A50);
+                    GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF_DECAL);
                 }
             } else {
-                GBI(dl, 0xE200001C, 0x00504240);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
             }
-            GBI(dl, 0xFA000000,
-                (((poly->u.c.r * 2 - 1) & 0xFF) << 24) |
-                (((poly->u.c.g * 2 - 1) & 0xFF) << 16) |
-                (((poly->u.c.b * 2 - 1) & 0xFF) << 8));
-            GBI(dl, 0xFC11FE23, 0xFFFFF3F9);
+            GBI(dl, RDP_CMD_SET_PRIM_COLOR,
+                (((poly->u.c.r * 2 - 1) & BYTE_MASK) << 24) |
+                (((poly->u.c.g * 2 - 1) & BYTE_MASK) << 16) |
+                (((poly->u.c.b * 2 - 1) & BYTE_MASK) << 8));
+            GBI(dl, RDP_CC_MODULATE_PRIM_HI, RDP_CC_MODULATE_PRIM_LO);
             break;
         case PRIM2D_BLEND_SEMI_DARK:
             if (poly->f_1A != 0) {
-                GBI(dl, 0xE200001C, 0x00504A50);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF_DECAL);
             } else {
-                GBI(dl, 0xE200001C, 0x00504240);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
             }
-            GBI(dl, 0xFA000000, 0xFFFFFF5C);
-            GBI(dl, 0xFC6196C3, 0x112FFFFF);
+            GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_QUAD_DARK);
+            GBI(dl, RDP_CC_QUAD_SEMI_DARK_HI, RDP_CC_QUAD_SEMI_DARK_LO);
             break;
         case PRIM2D_BLEND_PRIM_ALPHA:
             if (poly->f_1A != 0) {
-                GBI(dl, 0xE200001C, 0x00504A50);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF_DECAL);
             } else {
-                GBI(dl, 0xE200001C, 0x00504240);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
             }
-            GBI(dl, 0xFA000000, poly->u.c.b);
-            GBI(dl, 0xFCFF97FF, 0xFF2CFE7F);
+            GBI(dl, RDP_CMD_SET_PRIM_COLOR, poly->u.c.b);
+            GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
             break;
         case PRIM2D_BLEND_SEMI_ALPHA:
         default:
             if (use_zbuf != 0) {
-                GBI(dl, 0xE200001C, 0x00504A70);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP_UPD);
             } else {
-                GBI(dl, 0xE200001C, 0x005048D0);
+                GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
             }
-            if ((tex->f_0 & 0xFF) == 0xFF) {
+            if ((tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
                 u32 p = tex->f_18 + poly->f_A;
                 u16 c = *(u16 *)(((tex->f_0 >> 24) << 1) + p);
-                u32 a = (tex->f_0 >> 16) & 0xFF;
-                poly->u.c.r = ((c & 0xF800) >> 8) + 1;
-                poly->u.c.g = ((c & 0x07C0) >> 3) + 1;
-                poly->u.c.b = ((c & 0x003E) << 2) + 1;
-                GBI(dl, 0xFA000000,
+                u32 a = (tex->f_0 >> 16) & BYTE_MASK;
+                poly->u.c.r = ((c & RGBA5551_R_MASK) >> 8) + 1;
+                poly->u.c.g = ((c & RGBA5551_G_MASK) >> 3) + 1;
+                poly->u.c.b = ((c & RGBA5551_B_MASK) << 2) + 1;
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR,
                     (poly->u.c.r << 24) | (poly->u.c.g << 16) | (poly->u.c.b << 8) | a);
             } else {
-                GBI(dl, 0xFA000000,
-                    (((poly->u.c.r * 2 - 1) & 0xFF) << 24) |
-                    (((poly->u.c.g * 2 - 1) & 0xFF) << 16) |
-                    (((poly->u.c.b * 2 - 1) & 0xFF) << 8) | 0x8A);
+                GBI(dl, RDP_CMD_SET_PRIM_COLOR,
+                    (((poly->u.c.r * 2 - 1) & BYTE_MASK) << 24) |
+                    (((poly->u.c.g * 2 - 1) & BYTE_MASK) << 16) |
+                    (((poly->u.c.b * 2 - 1) & BYTE_MASK) << 8) | PRIM2D_ALPHA_QUAD_SEMI);
             }
-            GBI(dl, 0xFC119623, 0xFF2FFFFF);
+            GBI(dl, RDP_CC_MODULATE_IA_PRIM_HI, RDP_CC_MODULATE_IA_PRIM_LO);
             break;
         }
         g_prim2d_cached_rgba_tag = poly->u.rgba;
@@ -1225,104 +1377,104 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                 py3 = sy3;
             }
 
-            if (tex->f_0 == 1) {
+            if (tex->f_0 == PRIM2D_TEX_FMT_CI8) {
                 u32 addr = tex->f_14 + u0 + tex->f_4 * v0;
                 u_shift = (u_rem + addr) & 7;
                 addr &= ~7;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
-                    u32 line = ((((load_w) + 7) >> 3) & 0x1FF) << 9;
+                    u32 line = ((((load_w) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9;
                     u32 lrs, lrt, lrt7;
-                    GBI(dl, 0xFD480000 | ((tex->f_4 - 1) & 0xFFF), addr);
-                    GBI(dl, 0xF5480000 | line, 0x07080200);
+                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | ((tex->f_4 - 1) & RDP_COORD_12BIT_MASK), addr);
+                    GBI(dl, RDP_CMD_SET_TILE_CI8 | line, RDP_TILE_LOAD_CLAMP_T7);
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
-                    GBI(dl, 0xE6000000, 0);
-                    lrs = (((load_w - 1) << 2) & 0xFFF) << 12;
-                    lrt = ((strip_h - 1) << 2) & 0xFFF;
-                    lrt7 = lrt | 0x07000000;
-                    GBI(dl, 0xF4000000, lrs | lrt7);
-                    GBI(dl, 0xE7000000, 0);
-                    GBI(dl, 0xF5480000 | line, 0x00080200);
-                    GBI(dl, 0xF2000000,
-                        ((((load_w - 1) << 2) & 0xFFF) << 12) | lrt);
+                    GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                    lrs = (((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12;
+                    lrt = ((strip_h - 1) << 2) & RDP_COORD_12BIT_MASK;
+                    lrt7 = lrt | RDP_TILE_DESC_LOADTILE;
+                    GBI(dl, RDP_CMD_LOAD_TILE, lrs | lrt7);
+                    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+                    GBI(dl, RDP_CMD_SET_TILE_CI8 | line, RDP_TILE_RENDER_CLAMP_T0);
+                    GBI(dl, RDP_CMD_SET_TILE_SIZE,
+                        ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
                 if (g_prim2d_cached_tlut_addr != tex->f_18 + poly->f_A) {
-                    GBI(dl, 0xFD100000, tex->f_18 + poly->f_A);
-                    GBI(dl, 0xE8000000, 0);
-                    GBI(dl, 0xF5000100, 0x07000000);
-                    GBI(dl, 0xE6000000, 0);
-                    GBI(dl, 0xF0000000, 0x073FC000);
-                    GBI(dl, 0xE7000000, 0);
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->f_18 + poly->f_A);
+                    GBI(dl, RDP_CMD_TILE_SYNC, 0);
+                    GBI(dl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
+                    GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                    GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
+                    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
                     g_prim2d_cached_tlut_addr = tex->f_18 + poly->f_A;
                 }
-            } else if (tex->f_0 == 0) {
+            } else if (tex->f_0 == PRIM2D_TEX_FMT_CI4) {
                 u32 addr = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
                 u_shift = u_rem + ((addr & 7) << 1);
                 addr &= ~7;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
-                    u32 line = (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9);
+                    u32 line = (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9);
                     u32 lrs, lrt, lrt7;
-                    GBI(dl, 0xFD480000 | (((tex->f_4 >> 1) - 1) & 0xFFF), addr);
-                    GBI(dl, 0xF5480000 | line, 0x07080200);
+                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
+                    GBI(dl, RDP_CMD_SET_TILE_CI8 | line, RDP_TILE_LOAD_CLAMP_T7);
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
-                    GBI(dl, 0xE6000000, 0);
-                    lrs = (((load_w - 1) << 1) & 0xFFF) << 12;
-                    lrt = ((strip_h - 1) << 2) & 0xFFF;
-                    lrt7 = lrt | 0x07000000;
-                    GBI(dl, 0xF4000000, lrs | lrt7);
-                    GBI(dl, 0xE7000000, 0);
-                    GBI(dl, 0xF5400000 | line, 0x00F80200);
-                    GBI(dl, 0xF2000000,
-                        ((((load_w - 1) << 2) & 0xFFF) << 12) | lrt);
+                    GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                    lrs = (((load_w - 1) << 1) & RDP_COORD_12BIT_MASK) << 12;
+                    lrt = ((strip_h - 1) << 2) & RDP_COORD_12BIT_MASK;
+                    lrt7 = lrt | RDP_TILE_DESC_LOADTILE;
+                    GBI(dl, RDP_CMD_LOAD_TILE, lrs | lrt7);
+                    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+                    GBI(dl, RDP_CMD_SET_TILE_CI4 | line, RDP_TILE_RENDER_CLAMP_CI4_P15);
+                    GBI(dl, RDP_CMD_SET_TILE_SIZE,
+                        ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
                 if (g_prim2d_cached_tlut_addr != tex->f_18 + poly->f_A) {
-                    GBI(dl, 0xFD100000, tex->f_18 + poly->f_A);
-                    GBI(dl, 0xE8000000, 0);
-                    GBI(dl, 0xF50001F0, 0x07000000);
-                    GBI(dl, 0xE6000000, 0);
-                    GBI(dl, 0xF0000000, 0x0703C000);
-                    GBI(dl, 0xE7000000, 0);
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->f_18 + poly->f_A);
+                    GBI(dl, RDP_CMD_TILE_SYNC, 0);
+                    GBI(dl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
+                    GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                    GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
+                    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
                     g_prim2d_cached_tlut_addr = tex->f_18 + poly->f_A;
                 }
-            } else if ((tex->f_0 & 0xFF) == 0xFF) {
+            } else if ((tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
                 u32 raw = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
                 u32 addr;
-                GBI(dl, 0xE3001001, 0);
+                GBI(dl, RDP_CMD_SET_TEXTLUT_NONE, 0);
                 g_prim2d_cached_tlut_addr = (u32)-1;
                 u_shift = u_rem + ((raw & 7) << 1);
                 addr = raw & ~7;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
-                    u32 line = (((((load_w >> 1) + 7) >> 3) & 0x1FF) << 9);
+                    u32 line = (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9);
                     u32 lrs, lrt, lrt7;
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
-                    GBI(dl, 0xFD880000 | (((tex->f_4 >> 1) - 1) & 0xFFF), addr);
-                    lrs = (((load_w - 1) << 1) & 0xFFF) << 12;
-                    lrt = ((strip_h - 1) << 2) & 0xFFF;
-                    GBI(dl, 0xF5880000 | line, 0x07080200);
-                    GBI(dl, 0xE6000000, 0);
-                    lrt7 = lrt | 0x07000000;
-                    GBI(dl, 0xF4000000, lrs | lrt7);
-                    GBI(dl, 0xE7000000, 0);
-                    GBI(dl, 0xF5800000 | line, 0x00F80200);
-                    GBI(dl, 0xF2000000,
-                        ((((load_w - 1) << 2) & 0xFFF) << 12) | lrt);
+                    GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
+                    lrs = (((load_w - 1) << 1) & RDP_COORD_12BIT_MASK) << 12;
+                    lrt = ((strip_h - 1) << 2) & RDP_COORD_12BIT_MASK;
+                    GBI(dl, RDP_CMD_SET_TILE_IA8 | line, RDP_TILE_LOAD_CLAMP_T7);
+                    GBI(dl, RDP_CMD_LOAD_SYNC, 0);
+                    lrt7 = lrt | RDP_TILE_DESC_LOADTILE;
+                    GBI(dl, RDP_CMD_LOAD_TILE, lrs | lrt7);
+                    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+                    GBI(dl, RDP_CMD_SET_TILE_IA4 | line, RDP_TILE_RENDER_CLAMP_CI4_P15);
+                    GBI(dl, RDP_CMD_SET_TILE_SIZE,
+                        ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
             }
 
-            GBI(dl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
+            GBI(dl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
             py0 <<= 2;
             py1 <<= 2;
             py2 <<= 2;
             py3 <<= 2;
-            GBI(dl, 0x02180000, ((u32)sx0 << 18) | py0);
-            GBI(dl, 0x02180002, ((u32)sx1 << 18) | py1);
-            GBI(dl, 0x02180004, ((u32)sx2 << 18) | py2);
-            GBI(dl, 0x02180006, ((u32)sx3 << 18) | py3);
-            GBI(dl, 0xEE000000, (poly->f_1A << 16) | 1);
-            GBI(dl, 0x02140000, (u32)u_shift << 22);
-            GBI(dl, 0x02140002, (u32)(u_shift + tw) << 22);
-            GBI(dl, 0x02140004, ((u32)u_shift << 22) | ((s32)strip_h << 6));
-            GBI(dl, 0x02140006, ((u32)(u_shift + tw) << 22) | ((s32)strip_h << 6));
-            GBI(dl, 0x07000406, 0x00000602);
+            GBI(dl, GBI_CMD_MODVTX_XY_V0, ((u32)sx0 << 18) | py0);
+            GBI(dl, GBI_CMD_MODVTX_XY_V1, ((u32)sx1 << 18) | py1);
+            GBI(dl, GBI_CMD_MODVTX_XY_V2, ((u32)sx2 << 18) | py2);
+            GBI(dl, GBI_CMD_MODVTX_XY_V3, ((u32)sx3 << 18) | py3);
+            GBI(dl, RDP_CMD_SET_PRIM_DEPTH, (poly->f_1A << 16) | 1);
+            GBI(dl, GBI_CMD_MODVTX_ST_V0, (u32)u_shift << 22);
+            GBI(dl, GBI_CMD_MODVTX_ST_V1, (u32)(u_shift + tw) << 22);
+            GBI(dl, GBI_CMD_MODVTX_ST_V2, ((u32)u_shift << 22) | ((s32)strip_h << 6));
+            GBI(dl, GBI_CMD_MODVTX_ST_V3, ((u32)(u_shift + tw) << 22) | ((s32)strip_h << 6));
+            GBI(dl, GBI_CMD_QUAD_2TRI_HI, GBI_CMD_QUAD_2TRI_LO);
 
             v0 += strip_h;
             v_off0 += strip_h;
@@ -1330,15 +1482,15 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
         }
     }
 
-    GBI(dl, 0xE7000000, 0);
+    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
     if (use_zbuf != 0) {
-        GBI(dl, 0xE3001201, 0x2000);
-        GBI(dl, 0xE3001801, 0xC0);
+        GBI(dl, RDP_CMD_SET_TEXTFILT, RDP_TEXTFILT_BILERP);
+        GBI(dl, RDP_CMD_SET_RGBDITHER, RDP_RGBDITHER_DISABLE);
     }
     return dl;
 }
 
-#define PIPE_SYNC(gdl) { if (g_prim2d_pipe_synced == 0) { EMIT(gdl, 0xE7000000, 0); g_prim2d_pipe_synced = 1; } }
+#define PIPE_SYNC(gdl) { if (g_prim2d_pipe_synced == 0) { EMIT(gdl, RDP_CMD_PIPE_SYNC, 0); g_prim2d_pipe_synced = 1; } }
 Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     u16 w;
     u16 h;
@@ -1372,10 +1524,10 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
         u = poly->u0;
     }
 
-    if (((w + 7) & 0xFFF8) * h > 0x800) {
-        tile_w = (0x800 / h) & 0xFF8;
+    if (((w + 7) & PRIM2D_ALIGN_8_MASK) * h > PRIM2D_TMEM_CI8_PIXELS) {
+        tile_w = (PRIM2D_TMEM_CI8_PIXELS / h) & PRIM2D_TILE_W_ALIGN8_MASK;
     } else {
-        tile_w = (w + 7) & 0xFFF8;
+        tile_w = (w + 7) & PRIM2D_ALIGN_8_MASK;
     }
     tile_h = h;
 
@@ -1415,105 +1567,109 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     if (cur_x + tile_w >= w) {
         tile_w = w - cur_x;
     }
-    w_aligned = (u16)(tile_w + 3) & 0xFFFC;
+    w_aligned = (u16)(tile_w + 3) & PRIM2D_ALIGN_4_MASK;
 
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 1) {
         PIPE_SYNC(gdl);
-        EMIT(gdl, 0xDE000000, (u32)k_prim2d_dl_setup_full);
-        EMIT(gdl, 0xD7000002, 0x80008000);
+        EMIT(gdl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_full);
+        EMIT(gdl, GBI_CMD_TEXTURE_ON, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 1;
-        EMIT(gdl, 0xD9FFFFFE, 0);
+        EMIT(gdl, GBI_CMD_CLEAR_ZBUFFER, 0);
     }
 
     if (poly->tag.word != g_prim2d_cached_rgba_tag) {
         PIPE_SYNC(gdl);
         switch (poly->tag.c.mode) {
             case PRIM2D_BLEND_OPAQUE:
-                EMIT(gdl, 0xE200001C, 0x00504240);
-                EMIT(gdl, 0xFA000000,
-                     (((poly->tag.c.r * 2 - 1) & 0xFF) << 24) |
-                     (((poly->tag.c.g * 2 - 1) & 0xFF) << 16) |
-                     (((poly->tag.c.b * 2 - 1) & 0xFF) << 8));
-                EMIT(gdl, 0xFCFFFFFF, 0xFFFCF279);
+                EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
+                EMIT(gdl, RDP_CMD_SET_PRIM_COLOR,
+                     (((poly->tag.c.r * 2 - 1) & BYTE_MASK) << 24) |
+                     (((poly->tag.c.g * 2 - 1) & BYTE_MASK) << 16) |
+                     (((poly->tag.c.b * 2 - 1) & BYTE_MASK) << 8));
+                EMIT(gdl, RDP_CC_DECAL_TEX_HI, RDP_CC_DECAL_TEX_LO);
                 break;
             case PRIM2D_BLEND_SEMI_DARK:
-                EMIT(gdl, 0xE200001C, 0x00504240);
-                EMIT(gdl, 0xFA000000, 0x3E3E3E5C);
-                EMIT(gdl, 0xFCF197E3, 0x112FFFFF);
+                EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
+                EMIT(gdl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_SEMI_DARK);
+                EMIT(gdl, RDP_CC_SEMI_DARK_HI, RDP_CC_SEMI_DARK_LO);
                 break;
             case PRIM2D_BLEND_SEMI_ALPHA:
             default:
-                EMIT(gdl, 0xE200001C, 0x00504240);
-                EMIT(gdl, 0xFA000000, poly->tag.c.r | 0xBCBCBC00);
-                EMIT(gdl, 0xFCFF97FF, 0xFF2CFE7F);
+                EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
+                EMIT(gdl, RDP_CMD_SET_PRIM_COLOR, poly->tag.c.r | PRIM2D_PRIM_RGB_SEMI_ALPHA);
+                EMIT(gdl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
                 break;
         }
         g_prim2d_cached_rgba_tag = poly->tag.word;
     }
 
-    if (tex->fmt == 1) {
+    if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
         u8 *addr = tex->img + (u & ~7) + tex->pitch * poly->v0;
-        u32 tw = (w_aligned + (u & 7) + 3) & 0xFFFC;
+        u32 tw = (w_aligned + (u & 7) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
             g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
-            EMIT(gdl, 0xFD480000 | ((tex->pitch - 1) & 0xFFF), (u32)addr);
-            EMIT(gdl, ((((s32)(tw + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
-            EMIT(gdl, 0xE6000000, 0);
-            EMIT(gdl, 0xF4000000, 0x07000000 | ((((tw - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
-            EMIT(gdl, 0xE7000000, 0);
-            EMIT(gdl, ((((s32)(tw + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x00080200);
-            EMIT(gdl, 0xF2000000, ((((tw - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
+            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), (u32)addr);
+            EMIT(gdl, ((((s32)(tw + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
+            EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+            EMIT(gdl, RDP_CMD_LOAD_TILE,
+                 RDP_TILE_DESC_LOADTILE | ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+            EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
+            EMIT(gdl, ((((s32)(tw + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_RENDER_CLAMP_T0);
+            EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
+                 ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
         if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
         if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
-            EMIT(gdl, 0xFD100000, tex->tlut + poly->tlut_off);
-            EMIT(gdl, 0xE8000000, 0);
-            EMIT(gdl, 0xF5000100, 0x07000000);
-            EMIT(gdl, 0xE6000000, 0);
-            EMIT(gdl, 0xF0000000, 0x073FC000);
-            EMIT(gdl, 0xE7000000, 0);
+            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
+            EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
+            EMIT(gdl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
+            EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+            EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
+            EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
-    } else if (tex->fmt == 0) {
-        u8 *addr = tex->img + ((u32)(u & ~0xF) >> 1) + (tex->pitch >> 1) * poly->v0;
-        u32 tw = (w_aligned + (u & 0xF) + 3) & 0xFFFC;
+    } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
+        u8 *addr = tex->img + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
+        u32 tw = (w_aligned + (u & BIT_MASK_4) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != ((u32)addr | (tw << 16))) {
             PIPE_SYNC(gdl);
             g_prim2d_cached_tile_key = (u32)addr | (tw << 16);
-            EMIT(gdl, 0xFD480000 | (((tex->pitch >> 1) - 1) & 0xFFF), (u32)addr);
-            EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5480000, 0x07080200);
-            EMIT(gdl, 0xE6000000, 0);
-            EMIT(gdl, 0xF4000000, 0x07000000 | ((((tw - 1) * 2) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
-            EMIT(gdl, 0xE7000000, 0);
-            EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & 0x1FF) << 9) | 0xF5400000, 0x00F80200);
-            EMIT(gdl, 0xF2000000, ((((tw - 1) * 4) & 0xFFF) << 12) | (((tile_h - 1) * 4) & 0xFFF));
+            EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), (u32)addr);
+            EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
+            EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+            EMIT(gdl, RDP_CMD_LOAD_TILE,
+                 RDP_TILE_DESC_LOADTILE | ((((tw - 1) * 2) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+            EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
+            EMIT(gdl, ((((s32)((tw >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI4, RDP_TILE_RENDER_CLAMP_CI4_P15);
+            EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
+                 ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
         if ((((u32)addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)(u32)addr; g_prim2d_cached_rgba_tag = (s32)addr; g_prim2d_cached_draw_mode = (s32)addr; }
         if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
             PIPE_SYNC(gdl);
-            EMIT(gdl, 0xFD100000, tex->tlut + poly->tlut_off);
-            EMIT(gdl, 0xE8000000, 0);
-            EMIT(gdl, 0xF50001F0, 0x07000000);
-            EMIT(gdl, 0xE6000000, 0);
-            EMIT(gdl, 0xF0000000, 0x0703C000);
-            EMIT(gdl, 0xE7000000, 0);
+            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
+            EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
+            EMIT(gdl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
+            EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
+            EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
+            EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
     }
 
-    EMIT(gdl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
-    EMIT(gdl, 0x02180000, ((u32)sx0 << 18) | ((u32)sy0 << 2));
-    EMIT(gdl, 0x02180002, ((u32)sx1 << 18) | ((u32)sy1 << 2));
-    EMIT(gdl, 0x02180004, ((u32)sx2 << 18) | ((u32)sy2 << 2));
-    EMIT(gdl, 0x02180006, ((u32)sx3 << 18) | ((u32)sy3 << 2));
-    EMIT(gdl, 0x02140000, 0);
-    EMIT(gdl, 0x02140002, (u32)(poly->u3 - poly->u0) << 22);
-    EMIT(gdl, 0x02140004, (u32)(poly->v3 - poly->v0) << 6);
-    EMIT(gdl, 0x02140006, ((u32)(poly->u3 - poly->u0) << 22) | ((u32)(poly->v3 - poly->v0) << 6));
-    EMIT(gdl, 0x07000406, 0x00000602);
-    EMIT(gdl, 0xE7000000, 0);
+    EMIT(gdl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
+    EMIT(gdl, GBI_CMD_MODVTX_XY_V0, ((u32)sx0 << 18) | ((u32)sy0 << 2));
+    EMIT(gdl, GBI_CMD_MODVTX_XY_V1, ((u32)sx1 << 18) | ((u32)sy1 << 2));
+    EMIT(gdl, GBI_CMD_MODVTX_XY_V2, ((u32)sx2 << 18) | ((u32)sy2 << 2));
+    EMIT(gdl, GBI_CMD_MODVTX_XY_V3, ((u32)sx3 << 18) | ((u32)sy3 << 2));
+    EMIT(gdl, GBI_CMD_MODVTX_ST_V0, 0);
+    EMIT(gdl, GBI_CMD_MODVTX_ST_V1, (u32)(poly->u3 - poly->u0) << 22);
+    EMIT(gdl, GBI_CMD_MODVTX_ST_V2, (u32)(poly->v3 - poly->v0) << 6);
+    EMIT(gdl, GBI_CMD_MODVTX_ST_V3, ((u32)(poly->u3 - poly->u0) << 22) | ((u32)(poly->v3 - poly->v0) << 6));
+    EMIT(gdl, GBI_CMD_QUAD_2TRI_HI, GBI_CMD_QUAD_2TRI_LO);
+    EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
     return gdl;
 }
 
@@ -1521,33 +1677,33 @@ Gfx *prim_begin_2d_dl(Gfx *gdl) {
     guMtxIdent(&g_prim2d_ident_mtx);
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL;
         _g->w1 = (u32)k_prim2d_dl_setup_full;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE200001C;
-        _g->w1 = 0x005049D8;
+        _g->w0 = RDP_CMD_SET_OTHERMODE_L;
+        _g->w1 = RDP_RM_AA_XLU_TEX_EDGE;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFA000000;
-        _g->w1 = 0xFFFFFF00;
+        _g->w0 = RDP_CMD_SET_PRIM_COLOR;
+        _g->w1 = PRIM2D_PRIM_COLOR_WHITE_TRANSP;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFC11FE23;
-        _g->w1 = 0xFFFFF3F9;
+        _g->w0 = RDP_CC_MODULATE_PRIM_HI;
+        _g->w1 = RDP_CC_MODULATE_PRIM_LO;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xDE000000;
+        _g->w0 = GBI_CMD_DL;
         _g->w1 = (u32)k_prim2d_dl_setup_fast;
     }
-    g_prim2d_cur_z_depth = 100;
+    g_prim2d_cur_z_depth = PRIM2D_DEFAULT_Z_DEPTH;
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xD9C0F9FA;
+        _g->w0 = GBI_CMD_GEOM_2D_INIT;
         _g->w1 = 0;
     }
     return gdl;
@@ -1573,42 +1729,42 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *rect) {
     y1 = rect->y + rect->h;
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE7000000;
+        _g->w0 = RDP_CMD_PIPE_SYNC;
         _g->w1 = 0;
     }
     if (g_prim2d_cached_rgba_tag == -1 || g_prim2d_cached_draw_mode != 0) {
         {
             Gfx *_g = gdl++;
-            _g->w0 = 0xDE000000;
+            _g->w0 = GBI_CMD_DL;
             _g->w1 = (u32)k_prim2d_dl_setup_full;
         }
         {
             Gfx *_g = gdl++;
-            _g->w0 = 0xD7000000;
-            _g->w1 = 0x80008000;
+            _g->w0 = GBI_CMD_TEXTURE_OFF;
+            _g->w1 = GBI_TEX_SCALE_HALF;
         }
         g_prim2d_cached_draw_mode = 0;
     } else {
         {
             Gfx *_g = gdl++;
-            _g->w0 = 0xDE000000;
+            _g->w0 = GBI_CMD_DL;
             _g->w1 = (u32)k_prim2d_dl_setup_fast;
         }
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xE200001C;
-        _g->w1 = 0x00504240;
+        _g->w0 = RDP_CMD_SET_OTHERMODE_L;
+        _g->w1 = RDP_RM_XLU_SURF;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFA000000;
+        _g->w0 = RDP_CMD_SET_PRIM_COLOR;
         _g->w1 = (rect->r << 24) | (rect->g << 16) | (rect->b << 8) | rect->a;
     }
     {
         Gfx *_g = gdl++;
-        _g->w0 = 0xFCFFFFFF;
-        _g->w1 = 0xFFFDF6FB;
+        _g->w0 = RDP_CC_PRIMITIVE_SOLID_HI;
+        _g->w1 = RDP_CC_PRIMITIVE_SOLID_LO;
     }
     x0 = (u32)((f32)(u16)x0 * g_main_screen_scale_x);
     x1 = (u32)((f32)x1 * g_main_screen_scale_x);
@@ -1616,8 +1772,8 @@ Gfx *prim_draw_tile(Gfx *gdl, Rect46f98 *rect) {
     y1 = (u32)((f32)y1 * g_main_screen_scale_y);
     if (rect->w != 0 && rect->h != 0) {
         Gfx *_g = gdl++;
-        _g->w0 = 0xF6000000 | ((x1 & 0x3FF) << 14) | ((y1 & 0x3FF) << 2);
-        _g->w1 = ((x0 & 0x3FF) << 14) | ((y0 & 0x3FF) << 2);
+        _g->w0 = RDP_CMD_FILL_RECT | ((x1 & RDP_FILLRECT_COORD_MASK) << 14) | ((y1 & RDP_FILLRECT_COORD_MASK) << 2);
+        _g->w1 = ((x0 & RDP_FILLRECT_COORD_MASK) << 14) | ((y0 & RDP_FILLRECT_COORD_MASK) << 2);
     }
     return gdl;
 }
@@ -1632,61 +1788,61 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *line) {
     u16 x3 = (u32)(line->x1 * g_main_screen_scale_x);
     u16 y3 = (u32)(line->y1 * g_main_screen_scale_y);
 
-    GBI(dl, 0xE7000000, 0);
+    GBI(dl, RDP_CMD_PIPE_SYNC, 0);
 
     if (g_prim2d_cached_draw_mode != 0) {
-        GBI(dl, 0xD9C0F9FB, 0);
-        GBI(dl, 0xD7000000, 0x80008000);
+        GBI(dl, GBI_CMD_GEOM_2D_LINE, 0);
+        GBI(dl, GBI_CMD_TEXTURE_OFF, GBI_TEX_SCALE_HALF);
         g_prim2d_cached_draw_mode = 0;
     }
 
-    GBI(dl, 0xDE000000, (u32)k_prim2d_dl_setup_fast);
+    GBI(dl, GBI_CMD_DL, (u32)k_prim2d_dl_setup_fast);
 
     if (line->u.rgba != (u32)g_prim2d_cached_rgba_tag) {
         switch (line->u.c.a) {
         case PRIM2D_BLEND_OPAQUE:
-            GBI(dl, 0xE200001C, 0x00504240);
-            GBI(dl, 0xFA000000,
-                (line->u.c.r << 24) | (line->u.c.g << 16) | (line->u.c.b << 8) | 0xFF);
-            GBI(dl, 0xFCFFFFFF, 0xFFFDF6FB);
+            GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
+            GBI(dl, RDP_CMD_SET_PRIM_COLOR,
+                (line->u.c.r << 24) | (line->u.c.g << 16) | (line->u.c.b << 8) | BYTE_MASK);
+            GBI(dl, RDP_CC_PRIMITIVE_SOLID_HI, RDP_CC_PRIMITIVE_SOLID_LO);
             break;
         case PRIM2D_BLEND_PRIM_ALPHA: {
             s32 sum;
             s16 alpha;
             s32 a2;
-            GBI(dl, 0xE200001C, 0x00504240);
+            GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_SURF);
             sum = line->u.c.b + (line->u.c.r + line->u.c.g);
-            if ((u32)sum < 0x1FFU) {
+            if ((u32)sum < PRIM2D_LINE_ALPHA_SUM_MAX_U) {
                 alpha = (u32)sum >> 1;
             } else {
-                alpha = 0x1FF;
+                alpha = PRIM2D_LINE_ALPHA_SUM_MAX;
             }
             {
                 Gfx *_g = dl++;
                 u32 rgb;
-                _g->w0 = 0xFA000000;
+                _g->w0 = RDP_CMD_SET_PRIM_COLOR;
                 rgb = (line->u.c.r << 24) | (line->u.c.g << 16) | (line->u.c.b << 8);
                 if (((u32)line << 2) & 1U) rgb = 2;
                 a2 = alpha;
                 if (((u32)line << 1) & 1U) a2 = 1;
-                if ((u32)a2 >= 0x30U) {
+                if ((u32)a2 >= PRIM2D_LINE_ALPHA_MIN_U) {
                     rgb |= (u8)a2;
                 }
                 _g->w1 = rgb;
             }
-            GBI(dl, 0xFCFFFFFF, 0xFFFDF6FB);
+            GBI(dl, RDP_CC_PRIMITIVE_SOLID_HI, RDP_CC_PRIMITIVE_SOLID_LO);
             break;
         }
         }
         g_prim2d_cached_rgba_tag = line->u.rgba;
     }
 
-    GBI(dl, 0x01004008, (u32)k_prim2d_quad_vtx_template);
-    GBI(dl, 0x02180000, (x0 << 18) | (y0 << 2));
-    GBI(dl, 0x02180002, (x1 << 18) | (y1 << 2));
-    GBI(dl, 0x02180004, (x2 << 18) | (y2 << 2));
-    GBI(dl, 0x02180006, (x3 << 18) | (y3 << 2));
-    GBI(dl, 0x06000204, 0x00040600);
+    GBI(dl, GBI_CMD_VTX_QUAD, (u32)k_prim2d_quad_vtx_template);
+    GBI(dl, GBI_CMD_MODVTX_XY_V0, (x0 << 18) | (y0 << 2));
+    GBI(dl, GBI_CMD_MODVTX_XY_V1, (x1 << 18) | (y1 << 2));
+    GBI(dl, GBI_CMD_MODVTX_XY_V2, (x2 << 18) | (y2 << 2));
+    GBI(dl, GBI_CMD_MODVTX_XY_V3, (x3 << 18) | (y3 << 2));
+    GBI(dl, GBI_CMD_TRI2_LINE_HI, GBI_CMD_TRI2_LINE_LO);
 
     return dl;
 }
@@ -1694,14 +1850,14 @@ Gfx *prim_draw_line_f2(Gfx *dl, Rect47 *line) {
 void prim_set_ft4_uv_wh(u8 *poly, s32 u, s32 v, s32 w, u16 h) {
     s32 t1 = u + w;
     s32 t2 = v + h;
-    poly[0x10] = u;
-    poly[0x08] = u;
-    poly[0x20] = t1;
-    poly[0x18] = t1;
-    poly[0x19] = v;
-    poly[0x09] = v;
-    poly[0x21] = t2;
-    poly[0x11] = t2;
+    poly[FT4_OFF_U1] = u;
+    poly[FT4_OFF_U0] = u;
+    poly[FT4_OFF_U3] = t1;
+    poly[FT4_OFF_U2] = t1;
+    poly[FT4_OFF_V2] = v;
+    poly[FT4_OFF_V0] = v;
+    poly[FT4_OFF_V3] = t2;
+    poly[FT4_OFF_V1] = t2;
 }
 
 void prim_set_sprt_uv_wh(Spr43988 *spr, s8 u, s8 v, s16 w, s32 h) {
@@ -1813,7 +1969,7 @@ u32 prim_load_rom_tex(PrimRomTexHdr *raw_hdr, PrimRomTexHdr *out_hdr, u16 entry_
     *out_hdr = *raw_hdr;
     pix_sz = out_hdr->pitch * out_hdr->height;
     src = (u8 *)&raw_hdr->img_addr;
-    if (out_hdr->fmt == 0 || (out_hdr->fmt & 0xFF) == 0xFF) {
+    if (out_hdr->fmt == PRIM2D_TEX_FMT_CI4 || (out_hdr->fmt & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
         do { do { do { do { do { do { pix_sz >>= 1; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
     }
     { u32 _p = (u32)raw_hdr; if ((_p << 1) & 1U) { do { do { do { do { do { do { do { do { do { do { do { do { do { do { out_hdr->img_addr = _p + (u32)src; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } }
@@ -1845,34 +2001,34 @@ L1_done:
 
 void prim_set_semi_trans_ft4(PrimQuadFt4 *poly, u16 semi_trans) {
     if (semi_trans) {
-        poly->u.c.a = 2;
+        poly->u.c.a = PRIM2D_BLEND_SEMI_ALPHA;
         return;
     }
-    poly->u.c.a = 0;
+    poly->u.c.a = PRIM2D_BLEND_OPAQUE;
 }
 
 void prim_set_semi_trans_tile(Rect46f98 *rect, u16 semi_trans) {
     if (semi_trans) {
-        rect->a = 2;
+        rect->a = PRIM2D_BLEND_SEMI_ALPHA;
         return;
     }
-    rect->a = 0;
+    rect->a = PRIM2D_BLEND_OPAQUE;
 }
 
 void prim_set_semi_trans_sprt(Spr43988 *spr, u16 semi_trans) {
     if (semi_trans) {
-        spr->tag.c.mode = 2;
+        spr->tag.c.mode = PRIM2D_BLEND_SEMI_ALPHA;
         return;
     }
-    spr->tag.c.mode = 0;
+    spr->tag.c.mode = PRIM2D_BLEND_OPAQUE;
 }
 
 void prim_set_semi_trans_line(Rect47 *line, u16 semi_trans) {
     if (semi_trans) {
-        line->u.c.a = 2;
+        line->u.c.a = PRIM2D_BLEND_SEMI_ALPHA;
         return;
     }
-    line->u.c.a = 0;
+    line->u.c.a = PRIM2D_BLEND_OPAQUE;
 }
 
 void prim_load_image_rect(PrimImageBuf *dst_buf, PrimClutRect *rect, u16 *src_pixels) {
