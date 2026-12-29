@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/musyx/runtime/synth (22 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 typedef struct SYNTH_VOICE_RS {
     /* 0x000 */ u32 addr;

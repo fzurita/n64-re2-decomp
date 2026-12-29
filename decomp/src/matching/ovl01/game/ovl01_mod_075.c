@@ -1,275 +1,886 @@
-/*
- * jidctred.c
- *
- * Copyright (C) 1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains inverse-DCT routines that produce reduced-size output:
- * either 4x4, 2x2, or 1x1 pixels from an 8x8 DCT block.
- *
- * The implementation is based on the Loeffler, Ligtenberg and Moschytz (LL&M)
- * algorithm used in jidctint.c.  We simply replace each 8-to-8 1-D IDCT step
- * with an 8-to-4 step that produces the four averages of two adjacent outputs
- * (or an 8-to-2 step producing two averages of four outputs, for 2x2 output).
- * These steps were derived by computing the corresponding values at the end
- * of the normal LL&M code, then simplifying as much as possible.
- *
- * 1x1 is trivial: just take the DC coefficient divided by 8.
- *
- * See jidctint.c for additional comments.
- */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_174 (9 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-#define JPEG_INTERNALS
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
-#include "ijg_v5/jdct.h"		/* Private declarations for DCT subsystem */
+typedef struct {
+    u8 pad0[0x215F8];
+    s32 f215F8;
+} Sys5FCE0;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+} Vec3s;
+typedef struct {
+    u16 x;
+    u16 y;
+    s16 z;
+} Vec3us;
+typedef struct {
+    s16 m[3][3];
+    s16 pad;
+    s32 tx;
+    s32 ty;
+    s32 tz;
+} Mat5FCE0;
+typedef struct Actor5FCE0 Actor5FCE0;
+typedef struct Part5FCE0 Part5FCE0;
+struct Part5FCE0 {
+    s32 f00;
+    s32 f04;
+    s32 f08;
+    u8 pad0C[0x10];
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    u8 pad28[0x10];
+    Mat5FCE0 mat;
+    u8 pad58[0xC];
+    void *f64;
+    u8 pad68[0xA9];
+    s8 f111;
+    s8 f112;
+    u8 pad113[3];
+    s16 f116;
+    u8 pad118[4];
+    s16 f11C;
+    u16 f11E;
+    u8 pad120[4];
+    s16 f124;
+    s16 f126;
+    s16 f128;
+    u8 pad12A[2];
+    void *f12C;
+    u8 state;
+    u8 f131;
+    u16 f132;
+    Actor5FCE0 *f134;
+    u8 pad138[0x40];
+};
+struct Actor5FCE0 {
+    u32 flags;
+    u8 pad04[4];
+    u8 f08;
+    u8 pad09[0x1D7];
+    u16 f1E0;
+    u16 f1E2;
+    u16 f1E4;
+    u8 pad1E6[0x4E];
+    Part5FCE0 *f234;
+    u8 pad238[0x64];
+    Part5FCE0 *f29C;
+};
+typedef struct {
+    s16 a[4];
+} Arr4s;
+typedef union {
+    s32 l;
+    struct {
+        s16 h;
+        s16 l;
+    } s;
+} S32Split;
+typedef struct {
+    S32Split x;
+    s32 y;
+    S32Split z;
+} PosVec;
+typedef struct {
+    s16 f00;
+    s16 f02;
+    s16 f04;
+    s16 f06;
+} HitBox;
+typedef struct {
+    u32 f00;
+    u32 f04;
+    u8 pad08[0x0C];
+} DmgEntry;
+typedef struct Obj {
+    u32 f00;
+    union {
+        u32 l;
+        struct {
+            u8 b0;
+            u8 b1;
+            u8 b2;
+            u8 b3;
+        } b;
+    } f04;
+    u8 f08;
+    u8 pad09[0x1F];
+    S32Split f28;
+    s32 f2C;
+    S32Split f30;
+    u8 pad34[0x32];
+    s16 f66;
+    u8 pad68[0xB8];
+    u8 f120[0x14];
+    s16 f134;
+    u8 pad136[4];
+    u16 f13A;
+    u8 pad13C[0x66];
+    u8 f1A2;
+    u8 pad1A3[7];
+    u16 f1AA;
+    u8 pad1AC[0x46];
+    s16 f1F2;
+    u8 pad1F4[0x78];
+    u16 f26C;
+    u8 f26E;
+    u8 f26F;
+    u8 pad270[0x1A];
+    s16 f28A;
+    u8 pad28C[0x0C];
+    u32 f298;
+} Obj;
+typedef struct {
+    u8 pad00[0x18288];
+    Obj *f18288;
+    Obj **f1828C;
+    u8 pad18290[0x17E6];
+    u8 f19A76;
+} GlobalC76B0;
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} VECTOR;
+typedef struct {
+    u32 f0;
+    s32 f4;
+    u8 pad8[0x20];
+    s32 f28;
+    s32 f2C;
+    s32 f30;
+    u8 pad34[0x100];
+    s16 f134;
+    u8 pad136[4];
+    u16 f13A;
+    u8 pad13C[0x6E];
+    u16 f1AA;
+    u8 pad1AC[0x46];
+    s16 f1F2;
+    u8 pad1F4[0x78];
+    u16 f26C;
+    u8 pad26E;
+    u8 f26F;
+} S_pl;
+typedef struct {
+    u8 pad0[0x19A5C];
+    u32 f19A5C;
+    u8 pad19A60[0x2D8];
+    S_pl *arr[2];
+    u8 pad19D40[0x7C20];
+    u16 f21960;
+} S_800c76b0;
+typedef struct {
+    u8 pad0[0x18210];
+    s8 f18210;
+    s8 f18211;
+    u8 pad18212[0x4C];
+    u16 f1825E;
+    u8 pad18260[0x8];
+    u32 f18268;
+    u8 pad1826C[0x180E];
+    u16 f19A7A;
+    u8 pad19A7C[0x7A2C];
+    u32 f214A8;
+} GlobalC76B0_u8;
+typedef struct {
+    u8 pad0[6];
+    u8 f06;
+    u8 f07;
+    u8 pad08[0x20];
+    s16 f28;
+    u8 pad2A[0x3C];
+    u16 f66;
+    u8 pad68[0x142];
+    u16 f1AA;
+    u8 pad1AC[0x3C];
+    s32 f1E8;
+    u8 pad1EC[4];
+    union {
+        u16 raw;
+        struct {
+            u16 top : 3;
+            u16 rest : 13;
+        } bf;
+    } f1F0;
+} Obj612a8;
 
-#ifdef IDCT_SCALING_SUPPORTED
+extern Arr4s D_800b90d8;
+extern Mat5FCE0 D_800e9028;
+extern s32 D_801105f8;
+extern s32 D_801110f8;
+extern s32 D_80112708;
+extern s32 D_8011270c;
+extern Obj *D_800e13f0[];
+extern DmgEntry *D_80110538[];
+extern s32 D_80111100;
+extern s8 D_8010dc05;
+extern s8 D_8010dc06;
+extern s8 D_8010dc07;
+extern s8 D_8010dc08;
 
+extern s32 func_80032b10(s32 *, void *);
+extern u32 func_80033604(void);
+extern void func_80037780(u32, s16, void *, Vec3s *);
+extern void func_80040e58(void *, Mat5FCE0 *);
+extern void func_80041fe0(Mat5FCE0 *, Mat5FCE0 *);
+extern void func_8004226c(Mat5FCE0 *, Mat5FCE0 *, Mat5FCE0 *);
+extern void func_8004276c(Mat5FCE0 *, Vec3s *, Vec3s *);
+extern void func_80049ff8(void *, Mat5FCE0 *, void *);
+extern Actor5FCE0 *func_8005fb54(s32 *, s16, s32, s32);
+extern void func_80069f1c(s32 *, s32, s32, s32);
+extern s16 func_80074d64(s32, s32);
+extern s32 func_80040a14(s32);
+s32 func_8005b930(PosVec *, s16, void *, HitBox *);
+s16 func_80032d14(s16, s16, s16, s16);
+extern s32 func_80059e00(s32, s32);
+extern void func_80089d54(Obj612a8 *, s32, s32, s32);
+extern s32 func_8008cce4(s32);
+extern u8 func_8008d00c(void);
+s32 func_8006087c(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_800608c8(Vec3s *arg0, Vec3s *arg1);
+s32 func_80060958(s32 arg0, s32 arg1);
+Obj *func_800609e0(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3);
+s32 func_8006114c(s32 arg0, s32 arg1, u8 *arg2);
 
-/*
- * This module is specialized to the case DCTSIZE = 8.
- */
+void func_8005fce0(Actor5FCE0 *arg0) {
+    extern u32 func_80040bb4(s32);
+    extern void func_80077adc(s32, s32 *);
+    extern Sys5FCE0 D_800c76b0;
 
-#if DCTSIZE != 8
-  Sorry, this code only copes with 8x8 DCTs. /* deliberate syntax err */
-#endif
+    Vec3s v1;
+    Vec3s v2;
+    Mat5FCE0 mat;
+    Vec3s v3;
+    Vec3s pad_v3;
+    Vec3s v4;
+    Vec3us v5;
+    Arr4s sp60 = D_800b90d8;
+    u16 sp68;
+    s32 i = 6;
+    u8 flag = 1;
+    s16 scale = 0x1000;
+    Part5FCE0 *p = &arg0->f234[20];
+    Part5FCE0 *tp;
+    Part5FCE0 *tp2;
+    u32 part_idx;
 
-
-/* Scaling is the same as in jidctint.c. */
-
-#if BITS_IN_JSAMPLE == 8
-#define CONST_BITS  13
-#define PASS1_BITS  2
-#else
-#define CONST_BITS  13
-#define PASS1_BITS  1		/* lose a little precision to avoid overflow */
-#endif
-
-/* Some C compilers fail to reduce "FIX(constant)" at compile time, thus
- * causing a lot of useless floating-point operations at run time.
- * To get around this we use the following pre-calculated constants.
- * If you change CONST_BITS you may want to add appropriate values.
- * (With a reasonable C compiler, you can just rely on the FIX() macro...)
- */
-
-#if CONST_BITS == 13
-#define FIX_0_211164243  ((INT32)  1730)	/* FIX(0.211164243) */
-#define FIX_0_509795579  ((INT32)  4176)	/* FIX(0.509795579) */
-#define FIX_0_601344887  ((INT32)  4926)	/* FIX(0.601344887) */
-#define FIX_0_720959822  ((INT32)  5906)	/* FIX(0.720959822) */
-#define FIX_0_765366865  ((INT32)  6270)	/* FIX(0.765366865) */
-#define FIX_0_850430095  ((INT32)  6967)	/* FIX(0.850430095) */
-#define FIX_0_899976223  ((INT32)  7373)	/* FIX(0.899976223) */
-#define FIX_1_061594337  ((INT32)  8697)	/* FIX(1.061594337) */
-#define FIX_1_272758580  ((INT32)  10426)	/* FIX(1.272758580) */
-#define FIX_1_451774981  ((INT32)  11893)	/* FIX(1.451774981) */
-#define FIX_1_847759065  ((INT32)  15137)	/* FIX(1.847759065) */
-#define FIX_2_172734803  ((INT32)  17799)	/* FIX(2.172734803) */
-#define FIX_2_562915447  ((INT32)  20995)	/* FIX(2.562915447) */
-#define FIX_3_624509785  ((INT32)  29692)	/* FIX(3.624509785) */
-#else
-#define FIX_0_211164243  FIX(0.211164243)
-#define FIX_0_509795579  FIX(0.509795579)
-#define FIX_0_601344887  FIX(0.601344887)
-#define FIX_0_720959822  FIX(0.720959822)
-#define FIX_0_765366865  FIX(0.765366865)
-#define FIX_0_850430095  FIX(0.850430095)
-#define FIX_0_899976223  FIX(0.899976223)
-#define FIX_1_061594337  FIX(1.061594337)
-#define FIX_1_272758580  FIX(1.272758580)
-#define FIX_1_451774981  FIX(1.451774981)
-#define FIX_1_847759065  FIX(1.847759065)
-#define FIX_2_172734803  FIX(2.172734803)
-#define FIX_2_562915447  FIX(2.562915447)
-#define FIX_3_624509785  FIX(3.624509785)
-#endif
-
-
-/* Multiply an INT32 variable by an INT32 constant to yield an INT32 result.
- * For 8-bit samples with the recommended scaling, all the variable
- * and constant values involved are no more than 16 bits wide, so a
- * 16x16->32 bit multiply can be used instead of a full 32x32 multiply.
- * For 12-bit samples, a full 32-bit multiplication will be needed.
- */
-
-#if BITS_IN_JSAMPLE == 8
-#define MULTIPLY(var,const)  MULTIPLY16C16(var,const)
-#else
-#define MULTIPLY(var,const)  ((var) * (const))
-#endif
-
-
-/* Dequantize a coefficient by multiplying it by the multiplier-table
- * entry; produce an int result.  In this module, both inputs and result
- * are 16 bits or less, so either int or short multiply will work.
- */
-
-#define DEQUANTIZE(coef,quantval)  (((ISLOW_MULT_TYPE) (coef)) * (quantval))
-
-
-/*
- * Perform dequantization and inverse DCT on one block of coefficients,
- * producing a reduced-size 4x4 output block.
- */
-
-GLOBAL void
-func_8002f320 (j_decompress_ptr cinfo, jpeg_component_info * compptr,
-	       JCOEFPTR coef_block,
-	       JSAMPARRAY output_buf, JDIMENSION output_col)
-{
-  INT32 tmp0, tmp2, tmp10, tmp12;
-  INT32 z1, z2, z3, z4;
-  JCOEFPTR inptr;
-  ISLOW_MULT_TYPE * quantptr;
-  int * wsptr;
-  JSAMPROW outptr;
-  JSAMPLE *range_limit = IDCT_range_limit(cinfo);
-  int ctr;
-  int workspace[DCTSIZE*4];	/* buffers data between passes */
-  SHIFT_TEMPS
-
-  /* Pass 1: process columns from input, store into work array. */
-
-  inptr = coef_block;
-  quantptr = (ISLOW_MULT_TYPE *) compptr->dct_table;
-  wsptr = workspace;
-  ctr = DCTSIZE;
-  while (1) {
-    if (ctr <= 0) break;
-    /* Don't bother to process column 4, because second pass won't use it */
-    if (ctr != DCTSIZE-4) {
-    if ((inptr[DCTSIZE*1] | inptr[DCTSIZE*2] | inptr[DCTSIZE*3] |
-	 inptr[DCTSIZE*5] | inptr[DCTSIZE*6] | inptr[DCTSIZE*7]) == 0) {
-      /* AC terms all zero; we need not examine term 4 for 4x4 output */
-      int dcval = DEQUANTIZE(inptr[DCTSIZE*0], quantptr[DCTSIZE*0]) << PASS1_BITS;
-      
-      wsptr[DCTSIZE*0] = dcval;
-      wsptr[DCTSIZE*1] = dcval;
-      wsptr[DCTSIZE*2] = dcval;
-      wsptr[DCTSIZE*3] = dcval;
-    } else {
-    
-    /* Even part */
-    
-    tmp0 = DEQUANTIZE(inptr[DCTSIZE*0], quantptr[DCTSIZE*0]);
-    tmp0 <<= (CONST_BITS+1);
-    
-    z2 = DEQUANTIZE(inptr[DCTSIZE*2], quantptr[DCTSIZE*2]);
-    z3 = DEQUANTIZE(inptr[DCTSIZE*6], quantptr[DCTSIZE*6]);
-
-    tmp2 = MULTIPLY(z2, FIX_1_847759065) + MULTIPLY(z3, - FIX_0_765366865);
-    
-    tmp10 = tmp0 + tmp2;
-    tmp12 = tmp0 - tmp2;
-    
-    /* Odd part */
-    
-    z1 = DEQUANTIZE(inptr[DCTSIZE*7], quantptr[DCTSIZE*7]);
-    z2 = DEQUANTIZE(inptr[DCTSIZE*5], quantptr[DCTSIZE*5]);
-    z3 = DEQUANTIZE(inptr[DCTSIZE*3], quantptr[DCTSIZE*3]);
-    z4 = DEQUANTIZE(inptr[DCTSIZE*1], quantptr[DCTSIZE*1]);
-    
-    tmp0 = MULTIPLY(z1, - FIX_0_211164243) /* sqrt(2) * (c3-c1) */
-	 + MULTIPLY(z2, FIX_1_451774981) /* sqrt(2) * (c3+c7) */
-	 + MULTIPLY(z3, - FIX_2_172734803) /* sqrt(2) * (-c1-c5) */
-	 + MULTIPLY(z4, FIX_1_061594337); /* sqrt(2) * (c5+c7) */
-    
-    tmp2 = MULTIPLY(z1, - FIX_0_509795579) /* sqrt(2) * (c7-c5) */
-	 + MULTIPLY(z2, - FIX_0_601344887) /* sqrt(2) * (c5-c1) */
-	 + MULTIPLY(z3, FIX_0_899976223) /* sqrt(2) * (c3-c7) */
-	 + MULTIPLY(z4, FIX_2_562915447); /* sqrt(2) * (c1+c3) */
-
-    /* Final output stage */
-    
-    wsptr[DCTSIZE*0] = (int) DESCALE(tmp10 + tmp2, CONST_BITS-PASS1_BITS+1);
-    wsptr[DCTSIZE*3] = (int) DESCALE(tmp10 - tmp2, CONST_BITS-PASS1_BITS+1);
-    wsptr[DCTSIZE*1] = (int) DESCALE(tmp12 + tmp0, CONST_BITS-PASS1_BITS+1);
-    wsptr[DCTSIZE*2] = (int) DESCALE(tmp12 - tmp0, CONST_BITS-PASS1_BITS+1);
-    }
-    }
-    inptr++; quantptr++; wsptr++; ctr--;
-  }
-  
-  /* Pass 2: process 4 rows from work array, store into output array. */
-
-  wsptr = workspace;
-  ctr = 0;
-  while (1) {
-    if (ctr >= 4) break;
-    outptr = output_buf[ctr] + output_col;
-    /* It's not clear whether a zero row test is worthwhile here ... */
-
-#ifndef NO_ZERO_ROW_TEST
-    if ((wsptr[1] | wsptr[2] | wsptr[3] | wsptr[5] | wsptr[6] |
-	 wsptr[7]) == 0) {
-      /* AC terms all zero */
-      JSAMPLE dcval = range_limit[(int) DESCALE((INT32) wsptr[0], PASS1_BITS+3)
-				  & RANGE_MASK];
-      
-      outptr[0] = dcval;
-      outptr[1] = dcval;
-      outptr[2] = dcval;
-      outptr[3] = dcval;
-      
-      wsptr += DCTSIZE;
-    } else {
-#endif
-    
-    /* Even part */
-    
-    tmp0 = ((INT32) wsptr[0]) << (CONST_BITS+1);
-    
-    tmp2 = MULTIPLY((INT32) wsptr[2], FIX_1_847759065)
-	 + MULTIPLY((INT32) wsptr[6], - FIX_0_765366865);
-    
-    tmp10 = tmp0 + tmp2;
-    tmp12 = tmp0 - tmp2;
-    
-    /* Odd part */
-    
-    z1 = (INT32) wsptr[7];
-    z2 = (INT32) wsptr[5];
-    z3 = (INT32) wsptr[3];
-    z4 = (INT32) wsptr[1];
-    
-    tmp0 = MULTIPLY(z1, - FIX_0_211164243) /* sqrt(2) * (c3-c1) */
-	 + MULTIPLY(z2, FIX_1_451774981) /* sqrt(2) * (c3+c7) */
-	 + MULTIPLY(z3, - FIX_2_172734803) /* sqrt(2) * (-c1-c5) */
-	 + MULTIPLY(z4, FIX_1_061594337); /* sqrt(2) * (c5+c7) */
-    
-    tmp2 = MULTIPLY(z1, - FIX_0_509795579) /* sqrt(2) * (c7-c5) */
-	 + MULTIPLY(z2, - FIX_0_601344887) /* sqrt(2) * (c5-c1) */
-	 + MULTIPLY(z3, FIX_0_899976223) /* sqrt(2) * (c3-c7) */
-	 + MULTIPLY(z4, FIX_2_562915447); /* sqrt(2) * (c1+c3) */
-
-    /* Final output stage */
-    
-    outptr[0] = range_limit[(int) DESCALE(tmp10 + tmp2,
-					  CONST_BITS+PASS1_BITS+3+1)
-			    & RANGE_MASK];
-    outptr[3] = range_limit[(int) DESCALE(tmp10 - tmp2,
-					  CONST_BITS+PASS1_BITS+3+1)
-			    & RANGE_MASK];
-    outptr[1] = range_limit[(int) DESCALE(tmp12 + tmp0,
-					  CONST_BITS+PASS1_BITS+3+1)
-			    & RANGE_MASK];
-    outptr[2] = range_limit[(int) DESCALE(tmp12 - tmp0,
-					  CONST_BITS+PASS1_BITS+3+1)
-			    & RANGE_MASK];
-    
-    wsptr += DCTSIZE;
-    }
-    ctr++;
-  }
+    do {
+        if (p->state != 0xFF) {
+            switch (p->state) {
+            case 0:
+                p->f00 |= 0x8040;
+                p->state = 1;
+                p[1].f00 |= 0x8000;
+                p->f00 |= 0x400;
+                p->f124 = scale;
+                p->f126 = 0x2000;
+                p[1].f126 = 0x2000;
+                p->f128 = scale;
+                p[1].f124 = scale;
+                p[1].f128 = scale;
+                p->f11C = 0xA;
+                p->f111 = 0;
+                p->f112 = 0;
+                p[1].f00 |= 0x400;
+                v1.x = 0;
+                v1.z = 0x14 - ((func_80033604() & 1) * 0x28);
+                if (p->f24 == -0x64) {
+                    v1.x = 0x64;
+                    v1.z = 0x1E - ((func_80033604() & 1) * 0x3C);
+                }
+                if (p->f24 == 0x64) {
+                    v1.x = -0x64;
+                    v1.z = 0x1E - ((func_80033604() & 1) * 0x3C);
+                }
+                v1.y = 0;
+                func_80040e58(&v1, &mat);
+                func_80041fe0(&p->mat, &mat);
+                func_80069f1c(&p->mat.tx, 0xC8, 0x2000, 0);
+                if (D_8011270c != 0) {
+                    p->state = 2;
+                    return;
+                }
+                flag = 0;
+                /* fallthrough */
+            case 1:
+                {
+                    Actor5FCE0 *tgt;
+                    s16 water;
+                    v1.x = 0;
+                    v1.y = 0x320;
+                    v1.z = 0;
+                    func_8004276c(&p->mat, &v1, &v2);
+                    p->mat.tx += v2.x;
+                    p->mat.ty += v2.y;
+                    p->mat.tz += v2.z;
+                    if (flag == 0) {
+                        p->mat.tx -= v2.x;
+                        p->mat.ty -= v2.y;
+                        p->mat.tz -= v2.z;
+                    }
+                    func_800608c8(&v2, &v5);
+                    p->f132 = v5.y;
+                    if (p->f24 == 0) {
+                        tgt = func_8005fb54(&p->mat.tx, (s16)v5.y, 0x2710, 0x320);
+                    } else {
+                        tgt = func_8005fb54(&p->mat.tx, (s16)v5.y, 0xBB8, 0x320);
+                    }
+                    part_idx = (u16)func_8006114c(tgt, &p->mat, &D_801105f8);
+                    tp2 = &tgt->f234[part_idx];
+                    v3.x = (tp2->mat.tx - p->mat.tx) >> 3;
+                    v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
+                    v3.z = (tp2->mat.tz - p->mat.tz) >> 3;
+                    func_800608c8(&v3, &v4);
+                    if (tgt != arg0 && p->f11C != 0) {
+                        u16 *p68 = &sp68;
+                        func_8006087c(v4.y, (s16)v5.y, 0x18, p68);
+                        v5.y = sp68;
+                        func_8006087c(v4.z, v5.z, 0x40, p68);
+                        v5.z = sp68;
+                        func_80040e58(&v5, &p->mat);
+                        p->f11C--;
+                    }
+                    func_80069f1c(&p->mat.tx, 0x64, 0x2000, 0);
+                    if (D_8011270c != 0) {
+                        p->state = 2;
+                    }
+                    if (p->mat.ty < D_80112708) {
+                        p->state = 2;
+                    }
+                    if ((u32)(p->mat.tx + 0x7530) > 0xEA60U) {
+                        p->state = 2;
+                        p->f111 = 1;
+                    }
+                    if ((u32)(p->mat.ty + 0x7530) > 0xEA60U) {
+                        p->state = 2;
+                        p->f111 = 1;
+                    }
+                    if ((u32)(p->mat.tz + 0x7530) > 0xEA60U) {
+                        p->state = 2;
+                        p->f111 = 1;
+                    }
+                    p->f134 = func_800609e0(&p->mat.tx, p->f116, &sp60, 0xC);
+                    if (p->f134 != NULL) {
+                        part_idx = (u16)func_8006114c(p->f134, &p->mat, &D_801105f8);
+                    }
+                    water = func_80074d64(p->mat.tx, p->mat.tz);
+                    if (water != 0) {
+                        if (water < p->mat.ty) {
+                            func_80037780((((func_80033604() & 0xFF) * 2) + 0x418) | 0x1A000000, (s16)(v5.y + 0x800), &p->mat, NULL);
+                            v1.y = 0xC8;
+                            func_80037780((((func_80033604() & 0xFF) * 2) + 0x418) | 0x1A000000, (s16)(v5.y + 0x800), &p->mat, &v1);
+                            v1.y = 0x190;
+                            func_80037780((((func_80033604() & 0xFF) * 2) + 0x418) | 0x1A000000, (s16)(v5.y + 0x800), &p->mat, &v1);
+                            v1.y = 0x258;
+                            func_80037780((((func_80033604() & 0xFF) * 2) + 0x418) | 0x1A000000, (s16)(v5.y + 0x800), &p->mat, &v1);
+                        }
+                        if (p->f112 == 0 && water < p->mat.ty) {
+                            p->f112 = 1;
+                            v1.x = p->mat.tx;
+                            v1.y = water;
+                            v1.z = p->mat.tz;
+                            func_80037780((((func_80033604() & 0xFF) * 2) + 0x418) | 0x1A050000, 0, &D_800e9028, &v1);
+                        }
+                    }
+                    if (p->f134 != NULL) {
+                        p->state = 5;
+                        p->f131 = part_idx;
+                        p->f134->f29C = p;
+                        if (p->f134->f08 == 0x21) {
+                            p->f134->f1E0 = v2.x;
+                            p->f134->f1E2 = v2.y;
+                            p->f134->f1E4 = v2.z;
+                        }
+                    }
+                }
+                break;
+            case 2:
+                p->f00 &= ~0x400;
+                p[1].f00 &= ~0x400;
+                if (p->f111 == 0) {
+                    func_80077adc(0x010A0001, &p->mat.tx);
+                }
+                p->f11C = 0x14;
+                p->state = 3;
+                p->f111 = -1;
+                p[1].f00 = 0;
+                p->f11E = p->mat.ty;
+                v1.x = 0;
+                v1.y = 0x190;
+                v1.z = 0;
+                func_8004276c(&p->mat, &v1, &v2);
+                v1.x = p->mat.tx += v2.x;
+                v1.y = p->mat.ty += v2.y;
+                v1.z = p->mat.tz += v2.z;
+                /* fallthrough */
+            case 3:
+                v1.x = 0;
+                v1.y = p->f11C * (p->f111 << 3);
+                v1.z = p->f11C * (p->f111 << 3);
+                func_80040e58(&v1, &mat);
+                func_8004226c(&p->mat, &mat, &p->mat);
+                p->f111 *= -1;
+                if (--p->f11C == -1) {
+                    p->state = 4;
+                }
+                if (D_800c76b0.f215F8 == 0x40009 && func_80032b10(&p->mat.tx, &D_801110f8) == 0) {
+                    p->mat.ty -= 0xB4;
+                }
+                break;
+            case 4:
+                p->f00 = 0;
+                p[1].f00 = 0;
+                p->state = 0xFF;
+                tp = &arg0->f234[11];
+                p->f64 = &tp->mat;
+                p->f12C = tp;
+                p->f00 |= 0x40;
+                p->f1C = 0xC8;
+                p->f20 = 0x390;
+                p->f24 = 0;
+                break;
+            case 5:
+                {
+                    u32 dist;
+                    u32 dist2;
+                    p->f00 &= ~0x400;
+                    p->f11C = 0x4B;
+                    p[1].f00 &= ~0x400;
+                    if (p->f134->f08 == 0x36 || p->f134->f08 == 0x23) {
+                        p->f11C = 0xA;
+                    }
+                    p->state = 6;
+                    p->f111 = -1;
+                    p->f11E = p->mat.ty;
+                    {
+                        tp2 = &p->f134->f234[p->f131];
+                        v3.x = tp2->mat.tx - p->mat.tx;
+                        v3.y = tp2->mat.ty - p->mat.ty;
+                        v3.z = tp2->mat.tz - p->mat.tz;
+                    }
+                    func_800608c8(&v3, &v4);
+                    func_80040e58(&v4, &p->mat);
+                    dist = func_80040bb4(v3.x * v3.x + v3.z * v3.z);
+                    dist2 = func_80040bb4(dist * dist + v3.y * v3.y);
+                    v1.x = 0;
+                    v1.y = (dist2 >> 2) * 3;
+                    v1.z = 0;
+                    func_8004276c(&p->mat, &v1, &v2);
+                    p->mat.tx += v2.x;
+                    p->mat.ty += v2.y;
+                    p->mat.tz += v2.z;
+                    func_80077adc(0x010F0001, &p->mat.tx);
+                    tp = &p->f134->f234[p->f131];
+                    func_80049ff8(&tp->mat, &p->mat, &p->f08);
+                    p->f64 = &tp->mat;
+                    p->f12C = tp;
+                    p->f00 &= ~0x40;
+                    if (!(p->f134->flags & 0x10000)) {
+                        tp = &p->f134->f234[p->f131];
+                        v1.x = p->f1C;
+                        v1.y = p->f20;
+                        v1.z = p->f24;
+                        func_80037780((((p->f134->flags >> 19) & 0x18) << 16) | 0x1BB8, (s16)(p->f132 - 0x800), &tp->mat, &v1);
+                    }
+                }
+                /* fallthrough */
+            case 6:
+                if (--p->f11C == -1) {
+                    p->state = 4;
+                }
+                if (!(p->f11C & 3)) {
+                    if (!(p->f134->flags & 0x10000)) {
+                        tp = &p->f134->f234[p->f131];
+                        v1.x = p->f1C;
+                        v1.y = p->f20;
+                        v1.z = p->f24;
+                        func_80037780((((p->f134->flags >> 19) & 0x18) << 16) | (((func_80033604() & 0xFF) + 0x200) * 2), (s16)(p->f132 - 0x800), &tp->mat, &v1);
+                    }
+                }
+                break;
+            }
+        }
+        do { p += 2; } while (0);
+    } while (--i != 0);
 }
 
+s32 func_8006087c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 temp_a1;
+    s16 var_v1;
+    s32 temp_t0;
 
-/*
- * Perform dequantization and inverse DCT on one block of coefficients,
- * producing a reduced-size 2x2 output block.
- */
+    temp_t0 = (arg2 + (arg0 - arg1)) & 0xFFF;
+    temp_a1 = arg1 - arg2;
+    if (temp_t0 < ((s32) (arg2 << 0x10) >> 0xF)) {
+        (*(s16 *)(arg3)) = (s16) arg0;
+        return 0;
+    }
+    var_v1 = temp_a1;
+    if ((u32) temp_t0 < 0x801U) {
+        var_v1 = temp_a1 + (arg2 * 2);
+    }
+    (*(s16 *)(arg3)) = var_v1;
+    return 1;
+}
 
+void func_800608c8(Vec3s *arg0, Vec3s *arg1) {
+    extern s32 func_80040bb4(s32);
 
-#endif
+    s16 r1;
+    s16 r2;
+
+    r1 = func_80060958(arg0->x, arg0->z);
+    r2 = (func_80060958(func_80040bb4(arg0->x * arg0->x + arg0->z * arg0->z), -arg0->y) - 0x400) & 0xFFF;
+    arg1->x = 0;
+    arg1->y = r1;
+    arg1->z = r2;
+}
+
+s32 func_80060958(s32 arg0, s32 arg1) {
+    s32 ret;
+    s32 ang;
+
+    ret = 0x400;
+    if (arg1 > 0) {
+        ret = 0xC00;
+    }
+    if (arg0 != 0) {
+        ang = func_80040a14((arg1 << 0xC) / arg0);
+        if (arg0 < 0) {
+            return (0x800 - ang) & 0xFFF;
+        }
+        return (0x1000 - ang) & 0xFFF;
+    }
+    if ((((u32)arg1) << 1) & 1U) {
+        s32 d0 = arg1 ^ 3;
+        ret += d0;
+    }
+    return ret;
+}
+
+Obj *func_800609e0(PosVec *arg0, s32 arg1_in, HitBox *arg2, u32 arg3) {
+    extern GlobalC76B0 D_800c76b0;
+
+    GlobalC76B0 *g = &D_800c76b0;
+    Obj *ret = 0;
+    Obj **pp;
+    u32 sh;
+    u8 one = 1;
+    u8 active;
+    s16 arg1;
+
+    active = g->f19A76;
+    arg1 = arg1_in;
+    if (active == 0) {
+        return 0;
+    }
+
+    pp = D_800e13f0;
+    sh = arg3 >> 28;
+    do {
+        Obj *o = *pp;
+        if ((o->f00 & 1) && o->f26F == 0 && o->f1F2 >= 0 && !(o->f1AA & 0xC000)) {
+            s32 y0;
+            o->f26C &= 0xFF00;
+            y0 = o->f2C + o->f134 + 100;
+            if ((u32)(y0 + o->f13A - arg0->y) < (u32)((o->f13A + 100) * 2)) {
+                arg2->f06 += o->f28A >> 2;
+                arg2->f04 += o->f28A >> 2;
+                if (func_8005b930(arg0, arg1, o->f120, arg2) != 0) {
+                    u16 flg = o->f26C | 1;
+                    ret = o;
+                    ret->f26C = flg;
+                    if (arg3 & 0x10000) {
+                        DmgEntry *dmg;
+                        dmg = D_80110538[ret->f08 - 0x10];
+                        dmg += (arg3 & 0xFFFF) - 1;
+                        ret->f1F2 -= (dmg->f00 >> (sh * 10)) & 0x3FF;
+                        if (ret->f04.l != 0x020C0000) {
+                            ret->f298 = ret->f04.l;
+                        }
+                        ret->f04.l = 0x02000000;
+                        if (ret->f1F2 < 0) {
+                            ret->f04.l = 0x03000000;
+                        }
+                        ret->f26E = one;
+                        if (arg3 & 0x20000) {
+                            s32 half = ret->f134 >> 1;
+                            if (ret->f2C + half < arg0->y) {
+                                ret->f26E = 0;
+                            }
+                            if (ret->f00 & 0x10000000) {
+                                if (arg0->y < ret->f2C + half * 2 + half) {
+                                    ret->f26E = 2;
+                                }
+                            }
+                        }
+                        ret->f04.b.b1 = arg3;
+                        ret->f26E += sh * 3;
+                        ret->f26F &= 0x80;
+                        ret->f26F |= (dmg->f04 >> 9) & 0x7F;
+                        {
+                            s32 ang = func_80032d14(arg0->x.s.l, arg0->z.s.l, ret->f28.s.l, ret->f30.s.l);
+                            ang -= ret->f66;
+                            if (((ang + 0x400) & 0xFFF) < 0x800) {
+                                ret->f26C |= 0x20;
+                            }
+                            if (((ang + 0x600) & 0xFFF) < 0x400) {
+                                ret->f26C |= 0x40;
+                            }
+                            if (((ang - 0x200) & 0xFFF) < 0x400) {
+                                ret->f26C |= 0x80;
+                            }
+                        }
+                    } else {
+                        break;
+                    }
+                } else {
+                    arg2->f06 -= o->f28A >> 2;
+                    arg2->f04 -= o->f28A >> 2;
+                }
+            }
+        }
+        pp++;
+        if (((u32)ret << 1) & 1U) {
+            pp++;
+        }
+    } while (pp != g->f1828C);
+
+    if (arg3 & 0x10000) {
+        return ret;
+    }
+    if (ret != 0) {
+        DmgEntry *dmg;
+        dmg = D_80110538[ret->f08 - 0x10];
+        dmg += (arg3 & 0xFFFF) - 1;
+        ret->f1F2 -= (dmg->f00 >> (sh * 10)) & 0x3FF;
+        if (ret->f04.l != 0x020C0000 && ret->f04.l != 0x30C00000) {
+            ret->f298 = ret->f04.l;
+        }
+        ret->f04.l = 0x02000000;
+        if (ret->f1F2 < 0) {
+            ret->f04.l = 0x03000000;
+        }
+        ret->f26E = 1;
+        if (arg3 & 0x20000) {
+            s32 half = ret->f134 >> 1;
+            if (ret->f2C + half < arg0->y) {
+                ret->f26E = 0;
+            }
+            if (ret->f00 & 0x10000000) {
+                if (arg0->y < ret->f2C + half * 2 + half) {
+                    ret->f26E = 2;
+                }
+            }
+        }
+        if (arg3 & 0x40000) {
+            if (ret->f1A2 == D_800c76b0.f18288->f1A2) {
+                ret->f26E = 0;
+            }
+        }
+        ret->f04.b.b1 = arg3;
+        ret->f26E += sh * 3;
+        ret->f26F &= 0x80;
+        ret->f26F |= (dmg->f04 >> 9) & 0x7F;
+        {
+            s32 ang = func_80032d14(arg0->x.s.l, arg0->z.s.l, ret->f28.s.l, ret->f30.s.l);
+            ang -= ret->f66;
+            if (((ang + 0x400) & 0xFFF) < 0x800) {
+                ret->f26C |= 0x20;
+            }
+            if (((ang + 0x600) & 0xFFF) < 0x400) {
+                ret->f26C |= 0x40;
+            }
+            if (((ang - 0x200) & 0xFFF) < 0x400) {
+                ret->f26C |= 0x80;
+            }
+        }
+        return ret;
+    }
+    return 0;
+}
+
+S_pl *func_80060f78(VECTOR *arg0, u32 arg1, s32 arg2) {
+    extern u32 func_80040bb4(s32);
+    extern S_800c76b0 D_800c76b0;
+
+    S_pl *pl;
+    S_pl **pp;
+    s32 i;
+    S_pl *ret;
+    s32 cnt;
+    s32 dx, dz;
+
+    ret = NULL;
+    i = 0;
+    cnt = 1;
+    if (D_800c76b0.f19A5C & 0x10000000) {
+        cnt = 2;
+    }
+    pp = D_800c76b0.arr;
+    do {
+        pl = *pp;
+        if (!(pl->f0 & 1) || pl->f26F != 0 || pl->f1F2 < 0 || (pl->f1AA & 0xC000)) {
+            pp++;
+            i++;
+        } else {
+            pl->f26C &= 0xFF00;
+            if ((u32)((pl->f2C + pl->f134 + pl->f13A) - arg0->y) < (u32)(pl->f13A * 2)) {
+                dx = arg0->x - pl->f28;
+                dz = arg0->z - pl->f30;
+                if (func_80040bb4(dx * dx + dz * dz) < arg1) {
+                    ret = pl;
+                    ret->f4 = 0x02000000;
+                    if (i != 0) {
+                        ret->f1F2 -= arg2;
+                        D_800c76b0.f21960 -= arg2;
+                        if (ret->f1F2 < 0) {
+                            ret->f4 = 0x03000000;
+                        }
+                    } else if (func_80059e00(arg2, 0) == 2) {
+                        ret->f4 = 0x03000000;
+                    }
+                }
+            }
+            i++;
+            pp++;
+        }
+    } while (--cnt != 0);
+    if (((u32)arg0 << 1) & 1U) {
+        pp = (S_pl **)((u32)pp + (u32)arg0);
+        pp = (S_pl **)((u32)pp + (u32)arg0);
+        pp = (S_pl **)((u32)pp + (u32)arg0);
+        i += (s32)arg0;
+        i += (s32)arg0;
+        i += (s32)arg0;
+        if (pp && i) ret = NULL;
+    }
+    return ret;
+}
+
+s32 func_8006114c(s32 arg0, s32 arg1, u8 *arg2) {
+    extern s32 func_80040bb4();
+
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 var_s0;
+    s32 var_s2;
+    s32 var_s3;
+    s32 var_s7;
+    u32 temp_v1;
+    u32 var_s4;
+    u8 *var_s1;
+    void *temp_a0;
+
+    var_s4 = 0x7FFFFFFF;
+    if ((u8) (*(u8 *)((s8 *)(arg0) + (8))) < 0x10U) {
+        return 0;
+    }
+    var_s3 = 4;
+    var_s1 = &arg2[((*(u8 *)((s8 *)(arg0) + (8))) * 8) - 0x80];
+    var_s2 = 0;
+    do {
+        temp_a0 = (void *)(*(s32 *)((s8 *)(arg0) + (0x234)) + (*var_s1 * 0x178));
+        var_s0 = (*(s32 *)((s8 *)(temp_a0) + (0x50))) - (*(s32 *)((s8 *)(arg1) + (0x18)));
+        if (var_s0 < 0) {
+            var_s0 = -var_s0;
+        }
+        temp_v0 = (*(s32 *)((s8 *)(temp_a0) + (0x4C))) - (*(s32 *)((s8 *)(arg1) + (0x14)));
+        temp_v0_2 = (*(s32 *)((s8 *)(temp_a0) + (0x54))) - (*(s32 *)((s8 *)(arg1) + (0x1C)));
+        temp_v1 = var_s0 + func_80040bb4((temp_v0 * temp_v0) + (temp_v0_2 * temp_v0_2));
+        if (temp_v1 < var_s4) {
+            var_s4 = temp_v1;
+            var_s7 = *var_s1 | (var_s2 << 0x10);
+        }
+        var_s1 += 2;
+        var_s3 -= 1;
+        var_s2 += 1;
+    } while (var_s3 != 0);
+    return var_s7;
+}
+
+void func_80061274(void *arg0) {
+    ((s32 (*)()) (&D_80111100)[(*(u8 *)((s8 *)(arg0) + (6)))])();
+}
+
+void func_800612a8(Obj612a8 *arg0, s32 arg1, s32 arg2, u32 arg3) {
+    extern void func_80077adc(u32, void *);
+    extern GlobalC76B0_u8 D_800c76b0;
+
+    s16 tbl[5] = { 0, 18, 12, 0, 15 };
+    u16 idx = arg0->f1F0.raw >> 13;
+
+    if (arg0->f07 == 0) {
+        if (((u32)arg0 << 1) & 1U) {
+            idx = arg3;
+        }
+        arg0->f07 = 1;
+        arg0->f1E8 = (tbl[idx] << 24) + 0x700;
+        D_800c76b0.f19A7A |= 0x18;
+    }
+
+    if (!(arg3 & 0x100)) {
+        *(s16 *)&arg0->f06 = 0x300;
+        return;
+    }
+
+    if ((arg0->f1AA & 0xFFF) != 0xE && (arg0->f1AA & 0xFFF) != 0x12) {
+        s32 sy = D_800c76b0.f18211;
+        if ((arg3 & 0x10) || D_8010dc07 < sy) {
+            if (!(arg0->f1F0.raw & 0x8000)) {
+                arg0->f07 = 0;
+                idx = (arg0->f1F0.raw & 0x1FFF) | 0x8000;
+                arg0->f1F0.raw = idx;
+                return;
+            }
+        }
+        if ((arg3 & 0x20) || sy < D_8010dc08) {
+            if (!(arg0->f1F0.raw & 0x2000)) {
+                arg0->f07 = 0;
+                arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x2000;
+                return;
+            }
+        }
+        if (!(arg3 & 0x30) && D_8010dc07 >= sy && sy >= D_8010dc08 && !(arg0->f1F0.raw & 0x4000)) {
+            arg0->f07 = 0;
+            arg0->f1F0.raw = (arg0->f1F0.raw & 0x1FFF) | 0x4000;
+            return;
+        }
+    }
+
+    if (!(D_800c76b0.f214A8 & 1)) {
+        if (D_800c76b0.f1825E & 4) {
+            *(s16 *)&arg0->f06 = 0x500;
+        }
+    }
+
+    if (arg3 & 0x40) {
+        if (func_8008cce4(arg0->f1AA & 0xFFF) != 0) {
+            *(s16 *)&arg0->f06 = 0x200;
+            return;
+        }
+        if (D_800c76b0.f18268 & 0x40) {
+            if (func_8008d00c()) {
+                *(s16 *)&arg0->f06 = 0x400;
+            } else {
+                func_80077adc(0x01010001, &arg0->f28);
+            }
+        }
+    }
+
+    {
+        s32 sx = D_800c76b0.f18210;
+        if ((arg3 & 8) || sx < D_8010dc06) {
+            arg0->f66 -= 0x40;
+        }
+        if ((arg3 & 2) || D_8010dc05 < sx) {
+            arg0->f66 += 0x40;
+        }
+    }
+
+    func_80089d54(arg0, arg1, arg2, 0x200);
+}

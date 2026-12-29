@@ -1,71 +1,131 @@
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_146 (6 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-extern s32 func_80029298();
-extern void func_80029390();
-extern s32 func_800296e8();
-extern s32 func_8002a4f8();
-extern s32 func_8002ad5c();
-extern s32 func_8002d260();
-extern s32 func_8002d330();
-extern s32 func_8002d918();
-extern s32 func_8002e4fc();
-extern s32 func_8002e6fc();
-extern void func_8002e808();
-void func_8002da50(void *arg0) {
-    void *temp_s1;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+} Evt4;
+typedef struct {
+    u16 f0;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} Src6;
+typedef struct {
+    Evt4 evt;
+    u16 pad1[4];
+    Evt4 e;
+    u16 pad2[4];
+    u16 tmp;
+    u16 pad3[2];
+} Frame4d030;
+typedef struct {
+    u32 cap;
+    Evt4 *buf;
+    u32 head;
+    u32 tail;
+} Ring;
+typedef struct {
+    Ring *ring;
+} RingWrap;
 
-    temp_s1 = (*(s32 **)((s8 *)(arg0) + (0x164)));
-    func_8002d330();
-    func_8002d918(arg0);
-    (*(s32 *)((s8 *)(temp_s1) + (0xC))) = 0;
-    (*(s32 *)((s8 *)(temp_s1) + (0x18))) = 0;
-    (*(s32 *)((s8 *)(temp_s1) + (0x20))) = 0;
-    if ((*(s32 *)((s8 *)(arg0) + (0x118))) == (*(s32 *)((s8 *)(arg0) + (0x20)))) {
-        (*(s32 *)((s8 *)(temp_s1) + (0x14))) = 0;
-        (*(s32 *)((s8 *)(temp_s1) + (0x1C))) = 1;
-    } else {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
-    }
-    (*(s32 *)((s8 *)(temp_s1) + (0x10))) = func_8002d260(arg0);
-    if ((*(s32 *)((s8 *)(arg0) + (0x44))) != 0) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x40))) != 0) {
-            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x27;
-            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+extern Src6 D_80113460[4];
+extern u8 D_80129e90;
+
+extern s32 func_8008b048();
+extern s32 func_8008b0ec();
+void func_8004d178(void *arg0);
+void func_8004d184(s16 *arg0);
+
+s32 func_8004cf30(s32 arg0) {
+    s32 temp_v0_2;
+    s32 var_s0;
+    s32 var_s1;
+    void *temp_v0;
+
+    temp_v0 = func_8008b048(0x10);
+    (*(s32 *)(temp_v0)) = 0x12C;
+    temp_v0_2 = func_8008b0ec(0x4B0);
+    var_s1 = temp_v0_2;
+    var_s0 = 0x12B;
+    do {
+        func_8004d184(var_s1 + 2);
+        var_s0 -= 1;
+        var_s1 += 4;
+    } while (var_s0 != -1);
+    (*(s32 *)((s8 *)(temp_v0) + (4))) = temp_v0_2;
+    func_8004d178((s32) temp_v0);
+    (*(s32 **)(arg0)) = temp_v0;
+    return arg0;
+}
+
+s32 func_8004cfcc(s32 arg0) {
+    extern s32 D_8010b6c0;
+
+    s32 *var_s0;
+    s32 var_s1;
+
+    var_s1 = 0;
+    var_s0 = &D_8010b6c0;
+    do {
+        *var_s0 = func_8004cf30(func_8008b048(4));
+        var_s1 += 1;
+        var_s0 += 1;
+    } while (var_s1 < 4);
+    return arg0;
+}
+
+void func_8004d030(void) {
+    extern RingWrap *D_8010b6c0[4];
+
+    s32 i = 0;
+
+    while (1) {
+        Frame4d030 st;
+        Ring *r;
+        RingWrap *w;
+        if (i >= 4) {
+            break;
         }
-        (*(s32 *)((s8 *)(arg0) + (0x48))) = 0;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x28;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
-    }
-    if ((*(s32 *)((s8 *)(arg0) + (0x40))) == 0) {
-        if ((*(s32 *)((s8 *)(temp_s1) + (0x10))) != 0) {
-            func_8002e4fc(arg0);
-        } else {
-            func_80029390(arg0);
-            func_8002e808(arg0);
+        w = D_8010b6c0[i];
+        func_8004d184(&st.evt.f2);
+        st.evt.f0 = D_80113460[i].f2;
+        st.evt.f1 = D_80113460[i].f3;
+        st.tmp = D_80113460[i].f0;
+        st.evt.f2 = st.tmp;
+        r = w->ring;
+        st.e = st.evt;
+        {
+            u32 next = (r->tail + 1) % r->cap;
+            if (next == r->head) {
+                r->head = (next + 1) % r->cap;
+            }
+            r->buf[r->tail] = st.e;
+            r->tail = next;
         }
-        func_8002e6fc(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x20))));
+        i++;
     }
-    func_800296e8(arg0);
-    if ((*(s32 *)((s8 *)(arg0) + (0xE4))) != 0) {
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 1;
-        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
-    } else {
-        func_8002a4f8(arg0);
+}
+
+s32 func_8004d138(s32 arg0, u32 arg1) {
+    extern s32 D_8010b6c0[];
+
+    if (arg1 >= 5U) {
+ret0:
+        return 0;
     }
-    func_80029298(arg0, (*(s32 *)((s8 *)(temp_s1) + (0x14))) == 1);
-    func_8002ad5c(arg0, 0);
-    (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x18)))(arg0);
+    if (!(((s32)D_80129e90 >> arg1) & 1)) {
+        goto ret0;
+    }
+    return D_8010b6c0[arg1];
+}
+
+void func_8004d178(void *arg0) {
+    (*(s32 *)((s8 *)(arg0) + (8))) = 0;
+    (*(s32 *)((s8 *)(arg0) + (0xC))) = 0;
+}
+
+void func_8004d184(s16 *arg0) {
+    *arg0 = 0;
 }

@@ -1,6 +1,6 @@
 /* Merged Pure-C TU: main/musyx/runtime/snd_synthapi_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 extern u8 sndActive;
 extern SYNTH_VOICE synthVoice[32];

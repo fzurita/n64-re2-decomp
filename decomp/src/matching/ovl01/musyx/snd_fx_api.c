@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/musyx/runtime/snd_fx_api (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 extern u8 sndActive;
 extern volatile u8 synthIdleWaitActive;

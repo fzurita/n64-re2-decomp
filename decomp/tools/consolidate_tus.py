@@ -26,6 +26,7 @@ PRESERVE_PREFIXES = (
     "boot/libultra/",
     "boot/zlib/",
     "boot/libgcc/",
+    "ovl01/libjpeg/",
     "ovl01/musyx/",
     "ovl01/audio/",
 )

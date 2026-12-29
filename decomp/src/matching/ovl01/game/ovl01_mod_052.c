@@ -1,38 +1,242 @@
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_100 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
 
-extern s32 func_8002c9c0();
-s32 func_8002cf20(void *arg0) {
-    s32 var_v0;
-    void *temp_a0;
+typedef struct {
+    u8 pad0[0x98]; s32 f98; u8 pad9C[0x14]; u8 fB0[0x100];
+    f32 f1B0; f32 f1B4; f32 f1B8; f32 f1BC; u8 f1C0[0x10];
+} S_80131550;
+typedef struct {
+    u8 pad0[0xF0];
+    s32 f0f0;
+    u8 padf4[0xD0];
+    s32 f1c4;
+    s32 f1c8;
+    s32 f1cc;
+    f32 f1d0;
+    s32 f1d4;
+    s32 f1d8;
+    f32 f1dc;
+    s32 f1e0;
+    s32 f1e4;
+    u8 pad1e8[0x40];
+    s32 f228;
+} S42a24;
+typedef struct {
+    u8 pad[0xA0];
+    s16 a0;
+    s16 a2;
+    s16 a4;
+    s16 a6;
+    s16 a8;
+    s16 aa;
+    s16 ac;
+    s16 ae;
+} S_80131550_u1;
+typedef struct {
+    u32 w0;
+    u32 w1;
+} Gfx;
+typedef struct {
+    u8 pad0[0x18200];
+    Gfx *f18200;
+} G800c76b0;
+typedef struct {
+    u8 pad0[0x40];
+    u8 f40[0x60];
+    u8 fA0[0x10];
+    u8 fB0[0x40];
+    u8 fF0[0xC0];
+    s32 f1B0;
+    f32 f1B4;
+    f32 f1B8;
+    s32 f1BC;
+    u16 f1C0;
+    u8 pad1C2[0x1E];
+    s32 f1E0;
+} S80131550;
 
-    if (((*(s32 *)((s8 *)(arg0) + (0x160))) != 0) || (var_v0 = 0, (func_8002c9c0() != 0))) {
-        if ((*(s32 *)((s8 *)(arg0) + (0x160))) != ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x58))) + 0xD0)) {
-            if ((*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (0x14)))(arg0) == 0) {
-                return 0;
-            }
-            goto block_6;
-        }
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x5A;
-        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x58)));
-        (*(s32 (**)(void *, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, 2);
-        (*(s32 *)((s8 *)(arg0) + (0x160))) = 0;
-block_6:
-        temp_a0 = (*(s32 **)((s8 *)(arg0) + (0x174)));
-        var_v0 = 1;
-        (*(s32 *)((s8 *)(temp_a0) + (0x58))) = (s32) (((*(s32 *)((s8 *)(temp_a0) + (0x58))) + 1) & 7);
-        return var_v0;
+extern f32 D_800efc44;
+extern f32 D_800efc48;
+extern f32 D_800efc4c;
+extern u16 D_800efc50;
+extern u16 D_800efc52;
+extern f32 D_800efc54;
+extern f32 D_800efc58;
+extern u16 D_801137da;
+extern u16 D_801137de;
+extern G800c76b0 D_800c76b0;
+
+extern f32 func_80047d70(f32, f32);
+extern f32 func_80009170();
+extern s32 func_800856f0();
+extern void func_800856a4(void);
+void func_80042a90(void);
+
+void func_800428e0(s32 arg0) {
+    extern void func_80009470(void *, void *, f32, f32, f32, f32, f32);
+    extern S_80131550 D_80131550;
+
+    S_80131550 *s = &D_80131550;
+    s32 v = arg0 << 7;
+    f64 d = (f64)v;
+    f32 fov;
+    s->f98 = v;
+    D_800efc50 = arg0;
+    D_800efc54 = (f32)((d + 512.0) / (512.0 - d));
+    D_800efc52 = (arg0 * 240) / 224;
+    D_800efc58 = (f32)((d * 1024.0) / (512.0 - d));
+    fov = func_80047d70(D_800efc4c / (f32)arg0, 1.0f);
+    s->f1B8 = (f32)s->f98 * 0.25f;
+    s->f1BC = D_800efc48 / 384.0f;
+    s->f1B4 = 128.0f;
+    s->f1B0 = fov * 114.59155f;
+    func_80009470(s->fB0, s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+}
+
+static __inline__ s32 *get_f0f0(S42a24 *p) {
+    return &p->f0f0;
+}
+
+void func_80042a24(void) {
+    extern S42a24 D_80131550;
+
+    S42a24 *p = &D_80131550;
+    func_80042a90();
+    func_80009170(get_f0f0(p));
+    p->f1c4 = 0;
+    p->f1c8 = 0;
+    p->f1cc = 0;
+    p->f1d4 = 0;
+    p->f1d8 = 0;
+    p->f228 = 0;
+    p->f1e4 = 0;
+    p->f1e0 = 1;
+    p->f1d0 = 1.0f;
+    p->f1dc = -300.0f;
+}
+
+void func_80042a90(void) {
+    extern S_80131550_u1 D_80131550;
+
+    S_80131550_u1 *p = &D_80131550;
+    s16 temp_v1;
+    s16 temp_a0;
+
+    p->a4 = 0x1FF;
+    p->ac = 0x1FF;
+    p->a6 = 0;
+    p->ae = 0;
+    temp_v1 = D_801137da * 2;
+    temp_a0 = D_801137de * 2;
+    p->a0 = temp_v1;
+    p->a2 = temp_a0;
+    p->a8 = temp_v1;
+    p->aa = temp_a0;
+}
+
+void func_80042ad8(void) {
+    func_800856f0();
+}
+
+Gfx *func_80042af4(Gfx *gdl) {
+    extern void func_80009470(void *, u16 *, s32, s32, f32, f32, f32);
+
+    extern S80131550 D_80131550;
+
+    Gfx *saved = NULL;
+    S80131550 *s = &D_80131550;
+
+    if (gdl == NULL) {
+        gdl = D_800c76b0.f18200;
+        saved = gdl;
     }
-    return var_v0;
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xE7000000;
+        _g->w1 = 0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDC080008;
+        _g->w1 = (u32)&s->fA0;
+    }
+    func_80009470(&s->fB0, &s->f1C0, s->f1B0, s->f1BC, s->f1B4, s->f1B8, D_800efc44);
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDA380007;
+        _g->w1 = (u32)&s->fB0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDB0E0000;
+        _g->w1 = s->f1C0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDA380003;
+        _g->w1 = (u32)&s->fF0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xFCFFFFFF;
+        _g->w1 = 0xFFFE793C;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xDA380005;
+        _g->w1 = (u32)&s->f40;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xD7000000;
+        _g->w1 = 0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xE3000C00;
+        _g->w1 = 0x00080000;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xD9D0F9FA;
+        _g->w1 = 0;
+    }
+    if (s->f1E0 != 0) {
+        {
+            Gfx *_g = gdl++;
+            _g->w0 = 0xD9FFFFFF;
+            _g->w1 = 0x00220405;
+        }
+        {
+            Gfx *_g = gdl++;
+            _g->w0 = 0xE200001C;
+            _g->w1 = 0x00552230;
+        }
+    } else {
+        {
+            Gfx *_g = gdl++;
+            _g->w0 = 0xD9FFFFFF;
+            _g->w1 = 0x00220404;
+        }
+        {
+            Gfx *_g = gdl++;
+            _g->w0 = 0xE200001C;
+            _g->w1 = 0x0F0A4000;
+        }
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xE2001D00;
+        _g->w1 = 0;
+    }
+    {
+        Gfx *_g = gdl++;
+        _g->w0 = 0xE3000A01;
+        _g->w1 = 0;
+    }
+    if (saved != NULL) {
+        D_800c76b0.f18200 = gdl;
+        func_800856a4();
+    }
+    return gdl;
 }

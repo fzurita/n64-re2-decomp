@@ -1,6 +1,6 @@
 /* Merged Pure-C TU: main/musyx/runtime/hw_pitch (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 extern f32 msx_hw_pitch_tab[];
 extern f32 audio_pan_gain_lookup_table[];

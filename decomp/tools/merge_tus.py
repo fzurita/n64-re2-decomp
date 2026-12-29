@@ -741,6 +741,13 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
                 if d not in seen_dir:
                     seen_dir.add(d)
                     out_lines.append(d)
+    # If any TU defines JPEG_INTERNALS before including ijg_v5 headers, emit it before #includes!
+    need_jpeg_internals = any(
+        kind == "define" and meta.get("name") == "JPEG_INTERNALS"
+        for p in renamed_parsed for kind, meta, _ in p["items"]
+    )
+    if need_jpeg_internals:
+        out_lines.append("#define JPEG_INTERNALS")
     for hdr in includes:
         out_lines.append(f"#include {hdr}")
     out_lines.append("")

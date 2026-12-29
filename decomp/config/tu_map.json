@@ -97,17 +97,10 @@
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
       "text_vma": "0x80004930",
-      "text_size": 1428,
+      "text_size": 6092,
       "rodata_vma": "0x80011910",
       "rodata_size": 64,
       "rodata_seg": "boot_data"
-    },
-    {
-      "id": "boot/app/boot_app_06",
-      "profile": "gcc281_o2_asn64",
-      "section": ".boot.text",
-      "text_vma": "0x80004ec4",
-      "text_size": 4664
     },
     {
       "id": "boot/libgcc/udivdi3",
@@ -682,7 +675,7 @@
       "text_size": 16
     },
     {
-      "id": "boot/app/boot_app_07",
+      "id": "boot/app/boot_app_06",
       "profile": "kmc_o3_libultra_as",
       "section": ".boot.text",
       "text_vma": "0x8000db90",
@@ -955,714 +948,192 @@
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800241e0",
-      "text_size": 4756,
+      "text_size": 7916,
       "rodata_vma": "0x800b6980",
-      "rodata_size": 220,
+      "rodata_size": 248,
       "rodata_seg": "ovl01_data"
     },
     {
       "id": "ovl01/game/ovl01_mod_002",
-      "profile": "gcc281_o2_asn64",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x80025474",
-      "text_size": 396
+      "text_vma": "0x800260d0",
+      "text_size": 6576,
+      "rodata_vma": "0x800b6a98",
+      "rodata_size": 20,
+      "rodata_seg": "ovl01_data"
     },
     {
       "id": "ovl01/game/ovl01_mod_003",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x80025600",
-      "text_size": 588
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_004",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002584c",
-      "text_size": 1392
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_005",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80025dbc",
-      "text_size": 784
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_006",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800260d0",
-      "text_size": 6240,
-      "rodata_vma": "0x800b6a98",
-      "rodata_size": 16,
+      "text_vma": "0x80027a80",
+      "text_size": 2248,
+      "rodata_vma": "0x800b6abc",
+      "rodata_size": 100,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_007",
+      "id": "ovl01/libjpeg/jcomapi",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80027930",
-      "text_size": 336
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_008",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80027a80",
-      "text_size": 2152,
-      "rodata_seg": "ovl01_data",
-      "rodata_vma": "0x800b6abc",
-      "rodata_size": 100
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_009",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800282e8",
-      "text_size": 96
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_010",
-      "profile": "gcc281_o2_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80028350",
-      "text_size": 160
+      "text_size": 248
     },
     {
-      "id": "ovl01/game/ovl01_mod_011",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800283f0",
-      "text_size": 88
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_012",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jdapi",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80028450",
-      "text_size": 300
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_013",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002857c",
-      "text_size": 516,
-      "rodata_seg": "ovl01_data",
+      "text_size": 2392,
       "rodata_vma": "0x800b6b20",
-      "rodata_size": 8
+      "rodata_size": 8,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_014",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80028780",
-      "text_size": 320
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_015",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800288c0",
-      "text_size": 352
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_016",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80028a20",
-      "text_size": 904
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_017",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jdatasrc",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80028db0",
       "text_size": 532
     },
     {
-      "id": "ovl01/game/ovl01_mod_018",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jdcoefct",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80028fd0",
-      "text_size": 124
+      "text_size": 904
     },
     {
-      "id": "ovl01/game/ovl01_mod_019",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002904c",
-      "text_size": 588
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_020",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029298",
-      "text_size": 192
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_021",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jdcolor",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80029360",
       "text_size": 56
     },
     {
-      "id": "ovl01/game/ovl01_mod_022",
+      "id": "ovl01/libjpeg/jddctmgr",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800293a0",
-      "text_size": 680
+      "text_size": 1276
     },
     {
-      "id": "ovl01/game/ovl01_mod_023",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029648",
-      "text_size": 160
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_024",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800296e8",
-      "text_size": 436
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_025",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800298a0",
-      "text_size": 348
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_026",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800299fc",
-      "text_size": 548,
-      "rodata_seg": "ovl01_data",
-      "rodata_vma": "0x800b6d00",
-      "rodata_size": 448
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_027",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029c20",
-      "text_size": 404
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_028",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029db4",
-      "text_size": 340
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_029",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029f08",
-      "text_size": 160
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_030",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80029fa8",
-      "text_size": 1360
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_031",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002a4f8",
-      "text_size": 112
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_032",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002a570",
-      "text_size": 580
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_033",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002a7b4",
-      "text_size": 332
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_034",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002a900",
-      "text_size": 304
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_035",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002aa30",
-      "text_size": 152
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_036",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002aac8",
-      "text_size": 184
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_037",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002ab80",
-      "text_size": 476
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_038",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002ad5c",
-      "text_size": 384
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_039",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002aee0",
-      "text_size": 196
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_040",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002afa4",
-      "text_size": 1260
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_041",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002b490",
-      "text_size": 896
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_042",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002b810",
-      "text_size": 816
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_043",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002bb40",
-      "text_size": 576
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_044",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002bd80",
-      "text_size": 500
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_045",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002bf74",
-      "text_size": 1088
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_046",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002c3b4",
-      "text_size": 920
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_047",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002c74c",
-      "text_size": 368
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_048",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002c8bc",
-      "text_size": 260
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_049",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002c9c0",
-      "text_size": 404
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_050",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002cb54",
-      "text_size": 256
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_051",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002cc54",
-      "text_size": 716
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_052",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002cf20",
-      "text_size": 188
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_053",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002cfdc",
-      "text_size": 392
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_054",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d164",
-      "text_size": 36
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_055",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d188",
-      "text_size": 208
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_056",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d260",
-      "text_size": 208
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_057",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d330",
-      "text_size": 992,
-      "rodata_seg": "ovl01_data",
-      "rodata_vma": "0x800b6ec0",
-      "rodata_size": 20
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_058",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d710",
-      "text_size": 520
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_059",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002d918",
-      "text_size": 312
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_060",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002da50",
-      "text_size": 396
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_061",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002dbdc",
-      "text_size": 344
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_062",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002dd34",
-      "text_size": 128
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_063",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002ddb4",
-      "text_size": 88
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_064",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002de10",
-      "text_size": 260
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_065",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002df14",
-      "text_size": 304
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_066",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e044",
-      "text_size": 100
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_067",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e0a8",
-      "text_size": 444
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_068",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e264",
-      "text_size": 664
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_069",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e4fc",
-      "text_size": 200
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_070",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e5d0",
-      "text_size": 300
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_071",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e6fc",
-      "text_size": 196
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_072",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002e7c0",
-      "text_size": 320
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_073",
+      "id": "ovl01/libjpeg/jdhuff",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x8002e900",
-      "text_size": 1232
+      "text_vma": "0x800298a0",
+      "text_size": 3272,
+      "rodata_vma": "0x800b6d00",
+      "rodata_size": 448,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_074",
-      "profile": "gcc281_o2_uchar_asn64",
+      "id": "ovl01/libjpeg/jdmainct",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x8002edd0",
-      "text_size": 1348
+      "text_vma": "0x8002a570",
+      "text_size": 2412
     },
     {
-      "id": "ovl01/game/ovl01_mod_075",
-      "profile": "gcc281_o2_uchar_asn64",
+      "id": "ovl01/libjpeg/jdmarker",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x8002aee0",
+      "text_size": 9080
+    },
+    {
+      "id": "ovl01/libjpeg/jdmaster",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x8002d260",
+      "text_size": 2988,
+      "rodata_vma": "0x800b6ec0",
+      "rodata_size": 20,
+      "rodata_seg": "ovl01_data"
+    },
+    {
+      "id": "ovl01/libjpeg/jdmerge",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x8002de10",
+      "text_size": 1972
+    },
+    {
+      "id": "ovl01/libjpeg/jdpostct",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x8002e5d0",
+      "text_size": 3396,
+      "rodata_vma": "0x800b8020",
+      "rodata_size": 32,
+      "rodata_seg": "ovl01_data"
+    },
+    {
+      "id": "ovl01/libjpeg/jidctint",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8002f320",
-      "text_size": 1380
+      "text_size": 2268
     },
     {
-      "id": "ovl01/game/ovl01_mod_076",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002f884",
-      "text_size": 824
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_077",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002fbbc",
-      "text_size": 64
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_078",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jmemnobs",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8002fc00",
       "text_size": 244
     },
     {
-      "id": "ovl01/game/ovl01_mod_079",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/libjpeg/jmemmgr",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8002fd00",
-      "text_size": 56
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_080",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002fd38",
-      "text_size": 444,
-      "rodata_seg": "ovl01_data",
+      "text_size": 4804,
       "rodata_vma": "0x800b8040",
-      "rodata_size": 16
+      "rodata_size": 16,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_081",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002fef4",
-      "text_size": 248
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_082",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8002ffec",
-      "text_size": 304
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_083",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8003011c",
-      "text_size": 320
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_084",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8003025c",
-      "text_size": 400
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_085",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800303ec",
-      "text_size": 700
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_086",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800306a8",
-      "text_size": 288
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_087",
-      "profile": "gcc281_o2_uchar_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800307c8",
-      "text_size": 292
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_088",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800308ec",
-      "text_size": 1752
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_089",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_039",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80030fd0",
-      "text_size": 128
+      "text_size": 500
     },
     {
-      "id": "ovl01/game/ovl01_mod_090",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80031050",
-      "text_size": 372
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_091",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_040",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800311d0",
       "text_size": 644
     },
     {
-      "id": "ovl01/game/ovl01_mod_092",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_041",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80031a20",
       "text_size": 188
     },
     {
-      "id": "ovl01/game/ovl01_mod_093",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_042",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80031ae0",
       "text_size": 4136
     },
     {
-      "id": "ovl01/game/ovl01_mod_094",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80032b10",
-      "text_size": 1180
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_095",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80032fac",
-      "text_size": 7216
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_096",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80034bdc",
-      "text_size": 560
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_097",
+      "id": "ovl01/game/ovl01_mod_043",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x80034e0c",
-      "text_size": 732,
-      "rodata_seg": "ovl01_data",
+      "text_vma": "0x80032b10",
+      "text_size": 16156,
       "rodata_vma": "0x800b86b0",
-      "rodata_size": 4
+      "rodata_size": 4,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_098",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800350e8",
-      "text_size": 6468
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_099",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_044",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80036a30",
       "text_size": 2372,
@@ -1671,22 +1142,15 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_100",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_045",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80037380",
-      "text_size": 732
+      "text_size": 10008
     },
     {
-      "id": "ovl01/game/ovl01_mod_101",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8003765c",
-      "text_size": 9276
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_102",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_046",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80039aa0",
       "text_size": 3996,
@@ -1695,8 +1159,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_103",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_047",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8003aa3c",
       "text_size": 7136,
@@ -1705,8 +1169,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_104",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_048",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8003c61c",
       "text_size": 2028,
@@ -1715,8 +1179,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_105",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_049",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8003ce08",
       "text_size": 11416,
@@ -1725,8 +1189,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_106",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_050",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8003faa0",
       "text_size": 3608,
@@ -1735,298 +1199,75 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_107",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_051",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800408c0",
-      "text_size": 340
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_108",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80040a14",
-      "text_size": 148,
+      "text_size": 5912,
       "rodata_vma": "0x800b87e0",
-      "rodata_size": 16,
+      "rodata_size": 76,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_109",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80040aa8",
-      "text_size": 268
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_110",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80040bb4",
-      "text_size": 184,
-      "rodata_vma": "0x800b87f0",
-      "rodata_size": 24,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_111",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80040c6c",
-      "text_size": 2716
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_112",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80041708",
-      "text_size": 1608,
-      "rodata_vma": "0x800b8808",
-      "rodata_size": 24,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_113",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80041d50",
-      "text_size": 28
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_114",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80041d6c",
-      "text_size": 592,
-      "rodata_vma": "0x800b8820",
-      "rodata_size": 12,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_115",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80041fbc",
-      "text_size": 28
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_116",
+      "id": "ovl01/game/ovl01_mod_052",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800428e0",
-      "text_size": 324
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_117",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80042a24",
-      "text_size": 824,
-      "rodata_vma": "0x800b8874",
-      "rodata_size": 8,
+      "text_size": 1148,
+      "rodata_vma": "0x800b8850",
+      "rodata_size": 44,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_118",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_053",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80042d60",
-      "text_size": 128
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_119",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80042de0",
-      "text_size": 444,
-      "rodata_seg": "ovl01_data",
+      "text_size": 20488,
       "rodata_vma": "0x800b8880",
-      "rodata_size": 8
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_120",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80042f9c",
-      "text_size": 2452
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_121",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80043930",
-      "text_size": 88
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_122",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80043988",
-      "text_size": 13628,
-      "rodata_vma": "0x800b8888",
-      "rodata_size": 124,
+      "rodata_size": 180,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_123",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80046ec4",
-      "text_size": 212
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_124",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80046f98",
-      "text_size": 2188,
-      "rodata_vma": "0x800b8904",
-      "rodata_size": 48,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_125",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80047824",
-      "text_size": 1348
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_126",
+      "id": "ovl01/game/ovl01_mod_054",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80047d70",
-      "text_size": 628
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_127",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80047fe4",
-      "text_size": 124
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_128",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80048060",
-      "text_size": 348,
-      "rodata_vma": "0x800b8964",
-      "rodata_size": 28,
+      "text_size": 2076,
+      "rodata_vma": "0x800b8940",
+      "rodata_size": 160,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_129",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800481bc",
-      "text_size": 216
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_130",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80048294",
-      "text_size": 76
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_131",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800482e0",
-      "text_size": 332,
-      "rodata_vma": "0x800b89b0",
-      "rodata_size": 24,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_132",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8004842c",
-      "text_size": 352,
-      "rodata_vma": "0x800b89c8",
-      "rodata_size": 24,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_133",
+      "id": "ovl01/game/ovl01_mod_055",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80048590",
-      "text_size": 3588,
+      "text_size": 6652,
       "rodata_vma": "0x800b89e0",
-      "rodata_size": 36,
+      "rodata_size": 60,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_134",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80049394",
-      "text_size": 424,
-      "rodata_vma": "0x800b8a04",
-      "rodata_size": 12,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_135",
+      "id": "ovl01/game/ovl01_mod_056",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8004953c",
-      "text_size": 944
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_136",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800498ec",
-      "text_size": 76
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_137",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80049938",
-      "text_size": 1620,
-      "rodata_vma": "0x800b8a10",
-      "rodata_size": 12,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_138",
-      "profile": "gcc281_o2_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80049f90",
-      "text_size": 1104
+      "text_size": 2052
     },
     {
-      "id": "ovl01/game/ovl01_mod_139",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8004a3e0",
-      "text_size": 948
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_140",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_057",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004a7a0",
-      "text_size": 84
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_141",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8004a7f4",
-      "text_size": 5120,
+      "text_size": 5204,
       "rodata_vma": "0x800b8a40",
       "rodata_size": 36,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_142",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_058",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004bbf4",
       "text_size": 3600,
@@ -2035,80 +1276,56 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_143",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_059",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004ca10",
       "text_size": 1300
     },
     {
-      "id": "ovl01/game/ovl01_mod_144",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_060",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004cf30",
       "text_size": 604
     },
     {
-      "id": "ovl01/game/ovl01_mod_145",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_061",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004d190",
       "text_size": 520
     },
     {
-      "id": "ovl01/game/ovl01_mod_146",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_062",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8004d3a0",
-      "text_size": 11012,
+      "text_size": 15768,
       "rodata_vma": "0x800b8bd0",
-      "rodata_size": 20,
+      "rodata_size": 44,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_147",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8004fea4",
-      "text_size": 4756,
-      "rodata_vma": "0x800b8be8",
-      "rodata_size": 20,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_148",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_063",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80051140",
       "text_size": 7676
     },
     {
-      "id": "ovl01/game/ovl01_mod_149",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_064",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80052f40",
-      "text_size": 884
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_150",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800532b4",
-      "text_size": 1424,
+      "text_size": 4524,
       "rodata_vma": "0x800b8c08",
       "rodata_size": 32,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_151",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80053844",
-      "text_size": 2216
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_152",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_065",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800540f0",
       "text_size": 2188,
@@ -2117,8 +1334,8 @@
       "rodata_size": 48
     },
     {
-      "id": "ovl01/game/ovl01_mod_153",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_066",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005497c",
       "text_size": 2136,
@@ -2127,87 +1344,31 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_154",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_067",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800551e0",
       "text_size": 84
     },
     {
-      "id": "ovl01/game/ovl01_mod_155",
+      "id": "ovl01/game/ovl01_mod_068",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80055234",
       "text_size": 832
     },
     {
-      "id": "ovl01/game/ovl01_mod_156",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_069",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80055574",
-      "text_size": 2740
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_157",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80056028",
-      "text_size": 688
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_158",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800562d8",
-      "text_size": 168
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_159",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80056380",
-      "text_size": 876
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_160",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800566ec",
-      "text_size": 556
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_161",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80056918",
-      "text_size": 880,
-      "rodata_seg": "ovl01_data",
+      "text_size": 9128,
       "rodata_vma": "0x800b8f6c",
-      "rodata_size": 3
+      "rodata_size": 3,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_162",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80056c88",
-      "text_size": 744
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_163",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80056f70",
-      "text_size": 688
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_164",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80057220",
-      "text_size": 1788
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_165",
+      "id": "ovl01/game/ovl01_mod_070",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005791c",
@@ -2217,35 +1378,18 @@
       "rodata_size": 3
     },
     {
-      "id": "ovl01/game/ovl01_mod_166",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80057c54",
-      "text_size": 4236,
-      "rodata_vma": "0x800b8f78",
-      "rodata_size": 116,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_167",
+      "id": "ovl01/game/ovl01_mod_071",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x80058ce0",
-      "text_size": 312
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_168",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80058e18",
-      "text_size": 5552,
-      "rodata_vma": "0x800b8ff0",
-      "rodata_size": 108,
+      "text_vma": "0x80057c54",
+      "text_size": 10100,
+      "rodata_vma": "0x800b8f78",
+      "rodata_size": 228,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_169",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_072",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005a3d0",
       "text_size": 8668,
@@ -2254,8 +1398,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_170",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_073",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005c5ac",
       "text_size": 8068,
@@ -2264,8 +1408,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_171",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_074",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005e530",
       "text_size": 6064,
@@ -2274,8 +1418,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_172",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_075",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8005fce0",
       "text_size": 6376,
@@ -2284,8 +1428,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_173",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_076",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800615c8",
       "text_size": 3004,
@@ -2294,8 +1438,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_174",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_077",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80062184",
       "text_size": 976,
@@ -2304,8 +1448,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_175",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_078",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80062554",
       "text_size": 984,
@@ -2314,35 +1458,18 @@
       "rodata_size": 24
     },
     {
-      "id": "ovl01/game/ovl01_mod_176",
+      "id": "ovl01/game/ovl01_mod_079",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80062930",
-      "text_size": 592,
-      "rodata_seg": "ovl01_data",
+      "text_size": 3200,
       "rodata_vma": "0x800b9200",
-      "rodata_size": 8
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_177",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80062b80",
-      "text_size": 240
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_178",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80062c70",
-      "text_size": 2368,
-      "rodata_vma": "0x800b9208",
-      "rodata_size": 48,
+      "rodata_size": 56,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_179",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_080",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800635b0",
       "text_size": 7700,
@@ -2351,107 +1478,52 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_180",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_081",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800653d0",
-      "text_size": 700
+      "text_size": 2932
     },
     {
-      "id": "ovl01/game/ovl01_mod_181",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8006568c",
-      "text_size": 2232
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_182",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_082",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80065f50",
       "text_size": 2140
     },
     {
-      "id": "ovl01/game/ovl01_mod_183",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_083",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800667b0",
-      "text_size": 1816,
+      "text_size": 19316,
       "rodata_vma": "0x800b92a0",
-      "rodata_size": 52,
+      "rodata_size": 136,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_184",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80066ec8",
-      "text_size": 14336,
-      "rodata_vma": "0x800b92d8",
-      "rodata_size": 80,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_185",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8006a6c8",
-      "text_size": 556
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_186",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8006a8f4",
-      "text_size": 2608
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_187",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_084",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8006b330",
-      "text_size": 172
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_188",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8006b3dc",
-      "text_size": 7376,
+      "text_size": 7548,
       "rodata_vma": "0x800b94c8",
       "rodata_size": 116,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_189",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_085",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8006d0b0",
-      "text_size": 2404
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_190",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8006da14",
-      "text_size": 11508,
+      "text_size": 16584,
       "rodata_vma": "0x800b9540",
-      "rodata_size": 744,
+      "rodata_size": 928,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_191",
+      "id": "ovl01/game/ovl01_mod_086",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80070708",
-      "text_size": 2672,
-      "rodata_seg": "ovl01_data",
-      "rodata_vma": "0x800b9840",
-      "rodata_size": 84
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_192",
-      "profile": "gcc281_o2_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80071180",
       "text_size": 9508,
@@ -2460,8 +1532,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_193",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_087",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800736b0",
       "text_size": 6324,
@@ -2470,94 +1542,62 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_194",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_088",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80074f70",
       "text_size": 316
     },
     {
-      "id": "ovl01/game/ovl01_mod_195",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800750b0",
-      "text_size": 1992
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_196",
+      "id": "ovl01/game/ovl01_mod_089",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x80075878",
-      "text_size": 352
+      "text_vma": "0x800750b0",
+      "text_size": 2344,
+      "rodata_vma": "0x800b99f8",
+      "rodata_size": 8,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_197",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_090",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800759d8",
-      "text_size": 1644,
+      "text_size": 4780,
       "rodata_vma": "0x800b9a24",
       "rodata_size": 8,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_198",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80076044",
-      "text_size": 3136
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_199",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_091",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80076c84",
-      "text_size": 7000,
+      "text_size": 7860,
       "rodata_vma": "0x800b9a50",
       "rodata_size": 24,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_200",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800787dc",
-      "text_size": 860
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_201",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_092",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80078b40",
       "text_size": 2344
     },
     {
-      "id": "ovl01/game/ovl01_mod_202",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_093",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80079470",
-      "text_size": 4980
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_203",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8007a7e4",
-      "text_size": 5304,
+      "text_size": 18120,
       "rodata_vma": "0x800b9be0",
       "rodata_size": 44,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_204",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8007bc9c",
-      "text_size": 7836
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_205",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_094",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8007db38",
       "text_size": 1744,
@@ -2566,115 +1606,49 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_206",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_095",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8007e208",
-      "text_size": 9668,
+      "text_size": 11484,
       "rodata_vma": "0x800b9c40",
       "rodata_size": 172,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_207",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800807cc",
-      "text_size": 1816
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_208",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_096",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80080ef0",
-      "text_size": 3328
+      "text_size": 5352
     },
     {
-      "id": "ovl01/game/ovl01_mod_209",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80081bf0",
-      "text_size": 2024
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_210",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_097",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800823e0",
-      "text_size": 1228
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_211",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800828ac",
-      "text_size": 1124
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_212",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80082d10",
-      "text_size": 60
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_213",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80082d4c",
-      "text_size": 2556,
-      "rodata_vma": "0x800b9d18",
-      "rodata_size": 16,
+      "text_size": 8492,
+      "rodata_vma": "0x800b9d10",
+      "rodata_size": 148,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_214",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80083748",
-      "text_size": 1816
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_215",
+      "id": "ovl01/game/ovl01_mod_098",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80083e60",
-      "text_size": 1472,
-      "rodata_vma": "0x800b9d28",
-      "rodata_size": 124,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_216",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80084420",
-      "text_size": 236
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_217",
-      "profile": "gcc281_o2_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80084510",
-      "text_size": 1396
+      "text_size": 3020
     },
     {
-      "id": "ovl01/game/ovl01_mod_218",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80084a84",
-      "text_size": 1624
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_219",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_099",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800850e0",
       "text_size": 10428
     },
     {
-      "id": "ovl01/game/ovl01_mod_220",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_100",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800879a0",
       "text_size": 2508,
@@ -2683,88 +1657,39 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_221",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_101",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80088370",
-      "text_size": 760
+      "text_size": 1556
     },
     {
-      "id": "ovl01/game/ovl01_mod_222",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80088668",
-      "text_size": 644
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_223",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x800888ec",
-      "text_size": 152
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_224",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_102",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80088990",
-      "text_size": 5176
+      "text_size": 9656
     },
     {
-      "id": "ovl01/game/ovl01_mod_225",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80089dc8",
-      "text_size": 3136
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_226",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8008aa08",
-      "text_size": 1344
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_227",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_103",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8008af50",
-      "text_size": 340
+      "text_size": 476
     },
     {
-      "id": "ovl01/game/ovl01_mod_228",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8008b0a4",
-      "text_size": 100
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_229",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8008b108",
-      "text_size": 36
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_230",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_104",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8008b130",
-      "text_size": 3876
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_231",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8008c054",
-      "text_size": 2132,
+      "text_size": 6008,
       "rodata_vma": "0x800b9eb0",
       "rodata_size": 28,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_232",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_105",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8008c8a8",
       "text_size": 6608,
@@ -2773,35 +1698,18 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_233",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_106",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8008e278",
-      "text_size": 15700,
+      "text_size": 17440,
       "rodata_vma": "0x800b9f68",
-      "rodata_size": 336,
+      "rodata_size": 356,
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_234",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80091fcc",
-      "text_size": 1668,
-      "rodata_vma": "0x800ba0b8",
-      "rodata_size": 20,
-      "rodata_seg": "ovl01_data"
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_235",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x80092650",
-      "text_size": 72
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_236",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_107",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800926a0",
       "text_size": 5948,
@@ -2810,8 +1718,8 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_237",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_108",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x80093ddc",
       "text_size": 21240,
@@ -2820,15 +1728,15 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_238",
+      "id": "ovl01/game/ovl01_mod_109",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800990d4",
       "text_size": 1284
     },
     {
-      "id": "ovl01/game/ovl01_mod_239",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_110",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800995e0",
       "text_size": 7276,
@@ -2837,46 +1745,25 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_240",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8009b250",
-      "text_size": 2336
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_241",
+      "id": "ovl01/game/ovl01_mod_111",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x8009bb70",
-      "text_size": 532,
-      "rodata_seg": "ovl01_data",
+      "text_vma": "0x8009b250",
+      "text_size": 3112,
       "rodata_vma": "0x800ba440",
-      "rodata_size": 8
+      "rodata_size": 8,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_242",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8009bd84",
-      "text_size": 244
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_243",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_112",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8009be80",
-      "text_size": 132
+      "text_size": 1260
     },
     {
-      "id": "ovl01/game/ovl01_mod_244",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8009bf04",
-      "text_size": 1128
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_245",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_113",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8009c370",
       "text_size": 9788,
@@ -2885,25 +1772,18 @@
       "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_246",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl01.text1",
-      "text_vma": "0x8009e9b0",
-      "text_size": 1440
-    },
-    {
-      "id": "ovl01/game/ovl01_mod_247",
+      "id": "ovl01/game/ovl01_mod_114",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
-      "text_vma": "0x8009ef50",
-      "text_size": 964,
-      "rodata_seg": "ovl01_data",
+      "text_vma": "0x8009e9b0",
+      "text_size": 2404,
       "rodata_vma": "0x800ba500",
-      "rodata_size": 120
+      "rodata_size": 120,
+      "rodata_seg": "ovl01_data"
     },
     {
-      "id": "ovl01/game/ovl01_mod_248",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_115",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x8009f320",
       "text_size": 1412,
@@ -2939,8 +1819,8 @@
       "rodata_size": 16
     },
     {
-      "id": "ovl01/game/ovl01_mod_249",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl01/game/ovl01_mod_116",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800a5d90",
       "text_size": 12
@@ -2963,7 +1843,7 @@
       "text_size": 2372
     },
     {
-      "id": "ovl01/game/ovl01_mod_250",
+      "id": "ovl01/game/ovl01_mod_117",
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl01.text1",
       "text_vma": "0x800a6c04",
@@ -3191,7 +2071,7 @@
     },
     {
       "id": "ovl03/ovl03_mod_01",
-      "profile": "gcc281_o2_asn64",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl03.text",
       "text_vma": "0x8015b030",
       "text_size": 5596,
@@ -3204,21 +2084,14 @@
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl03.text",
       "text_vma": "0x8015c60c",
-      "text_size": 1236
-    },
-    {
-      "id": "ovl03/ovl03_mod_03",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl03.text",
-      "text_vma": "0x8015cae0",
-      "text_size": 13056,
-      "rodata_vma": "0x80160470",
-      "rodata_size": 28,
+      "text_size": 14292,
+      "rodata_vma": "0x80160450",
+      "rodata_size": 60,
       "rodata_seg": "ovl03_data"
     },
     {
-      "id": "ovl03/ovl03_mod_04",
-      "profile": "gcc281_o2_asn64",
+      "id": "ovl03/ovl03_mod_03",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl03.text",
       "text_vma": "0x8015fde0",
       "text_size": 1584,
@@ -3278,7 +2151,7 @@
     },
     {
       "id": "ovl07/ovl07_mod_01",
-      "profile": "gcc281_o2_asn64",
+      "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl07.text",
       "text_vma": "0x8016e880",
       "text_size": 8228,
@@ -3291,17 +2164,10 @@
       "profile": "gcc281_o2_nofix4300_asn64",
       "section": ".ovl07.text",
       "text_vma": "0x801708a4",
-      "text_size": 1884,
-      "rodata_seg": "ovl07_data",
+      "text_size": 3788,
       "rodata_vma": "0x80171800",
-      "rodata_size": 72
-    },
-    {
-      "id": "ovl07/ovl07_mod_03",
-      "profile": "gcc281_o2_asn64",
-      "section": ".ovl07.text",
-      "text_vma": "0x80171000",
-      "text_size": 1904
+      "rodata_size": 72,
+      "rodata_seg": "ovl07_data"
     },
     {
       "id": "ovl10/ovl10",

@@ -1,424 +1,2166 @@
-/*
- * jmemmgr.c
- *
- * Copyright (C) 1991-1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains the JPEG system-independent memory management
- * routines.  This code is usable across a wide variety of machines; most
- * of the system dependencies have been isolated in a separate file.
- * The major functions provided here are:
- *   * pool-based allocation and freeing of memory;
- *   * policy decisions about how to divide available memory among the
- *     virtual arrays;
- *   * control logic for swapping virtual arrays between main memory and
- *     backing storage.
- * The separate system-dependent file provides the actual backing-storage
- * access code, and it contains the policy decision about how much total
- * main memory to use.
- * This file is system-dependent in the sense that some of its functions
- * are unnecessary in some systems.  For example, if there is enough virtual
- * memory so that backing storage will never be used, much of the virtual
- * array control logic could be removed.  (Of course, if you have that much
- * memory then you shouldn't care about a little bit of unused code...)
- */
-
-#define JPEG_INTERNALS
-#define AM_MEMORY_MANAGER	/* we define jvirt_Xarray_control structs */
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
-#include "ijg_v5/jmemsys.h"		/* import the system-dependent declarations */
-
-#ifndef NO_GETENV
-#ifndef HAVE_STDLIB_H		/* <stdlib.h> should declare getenv() */
-extern char * getenv JPP((const char * name));
-#endif
-#endif
-
-
-/*
- * Some important notes:
- *   The allocation routines provided here must never return NULL.
- *   They should exit to error_exit if unsuccessful.
- *
- *   It's not a good idea to try to merge the sarray and barray routines,
- *   even though they are textually almost the same, because samples are
- *   usually stored as bytes while coefficients are shorts or ints.  Thus,
- *   in machines where byte pointers have a different representation from
- *   word pointers, the resulting machine code could not be the same.
- */
-
-
-/*
- * Many machines require storage alignment: longs must start on 4-byte
- * boundaries, doubles on 8-byte boundaries, etc.  On such machines, malloc()
- * always returns pointers that are multiples of the worst-case alignment
- * requirement, and we had better do so too.
- * There isn't any really portable way to determine the worst-case alignment
- * requirement.  This module assumes that the alignment requirement is
- * multiples of sizeof(ALIGN_TYPE).
- * By default, we define ALIGN_TYPE as double.  This is necessary on some
- * workstations (where doubles really do need 8-byte alignment) and will work
- * fine on nearly everything.  If your machine has lesser alignment needs,
- * you can save a few bytes by making ALIGN_TYPE smaller.
- * The only place I know of where this will NOT work is certain Macintosh
- * 680x0 compilers that define double as a 10-byte IEEE extended float.
- * Doing 10-byte alignment is counterproductive because longwords won't be
- * aligned well.  Put "#define ALIGN_TYPE long" in jconfig.h if you have
- * such a compiler.
- */
-
-#ifndef ALIGN_TYPE		/* so can override from jconfig.h */
-#define ALIGN_TYPE  double
-#endif
-
-
-/*
- * We allocate objects from "pools", where each pool is gotten with a single
- * request to jpeg_get_small() or jpeg_get_large().  There is no per-object
- * overhead within a pool, except for alignment padding.  Each pool has a
- * header with a link to the next pool of the same class.
- * Small and large pool headers are identical except that the latter's
- * link pointer must be FAR on 80x86 machines.
- * Notice that the "real" header fields are union'ed with a dummy ALIGN_TYPE
- * field.  This forces the compiler to make SIZEOF(small_pool_hdr) a multiple
- * of the alignment requirement of ALIGN_TYPE.
- */
-
-typedef union small_pool_struct * small_pool_ptr;
-
-typedef union small_pool_struct {
-  struct {
-    small_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} small_pool_hdr;
-
-typedef union large_pool_struct FAR * large_pool_ptr;
-
-typedef union large_pool_struct {
-  struct {
-    large_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} large_pool_hdr;
-
-
-/*
- * Here is the full definition of a memory manager object.
- */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_197 (67 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
 typedef struct {
-  struct jpeg_memory_mgr pub;	/* public fields */
-
-  /* Each pool identifier (lifetime class) names a linked list of pools. */
-  small_pool_ptr small_list[JPOOL_NUMPOOLS];
-  large_pool_ptr large_list[JPOOL_NUMPOOLS];
-
-  /* Since we only have one lifetime class of virtual arrays, only one
-   * linked list is necessary (for each datatype).  Note that the virtual
-   * array control blocks being linked together are actually stored somewhere
-   * in the small-pool list.
-   */
-  jvirt_sarray_ptr virt_sarray_list;
-  jvirt_barray_ptr virt_barray_list;
-
-  /* This counts total space obtained from jpeg_get_small/large */
-  long total_space_allocated;
-
-  /* alloc_sarray and alloc_barray set this value for use by virtual
-   * array routines.
-   */
-  JDIMENSION last_rowsperchunk;	/* from most recent alloc_sarray/barray */
-} my_memory_mgr;
-
-typedef my_memory_mgr * my_mem_ptr;
-
-
-/*
- * The control blocks for virtual arrays.
- * Note that these blocks are allocated in the "small" pool area.
- * System-dependent info for the associated backing store (if any) is hidden
- * inside the backing_store_info struct.
- */
-
-struct jvirt_sarray_control {
-  JSAMPARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION samplesperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_sarray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_sarray_ptr next;	/* link to next virtual sarray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
+    u8 f00;
+    u8 f01;
+    s16 f02;
+    s16 f04;
+    s16 f06;
+    s16 f08;
+    s16 f0A;
+} Cmd71180;
+typedef struct {
+    u8 pad0[0x1C];
+    Cmd71180 *cmd;
+} Scr71180;
+typedef struct {
+    u8 pad0[0x28];
+    s32 x;
+    s32 y;
+    s32 z;
+    u8 pad34[0x334];
+} Ent71180;
+typedef struct {
+    u8 pad0[0x19D38];
+    Ent71180 *ptrs[34];
+} Global71180;
+typedef struct {
+    u8 pad[8];
+    u16 f8;
+    u8 padA[6];
+} Elem712e8;
+typedef struct {
+    u8 pad[0x20];
+    Elem712e8 *f20;
+} Sub1827C;
+typedef struct {
+    u8 pad[0x1827C];
+    Sub1827C *f1827C;
+} S_800c76b0;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+} Cmd712e8;
+typedef struct {
+    u8 pad[0x1C];
+    Cmd712e8 *f1C;
+} Arg712e8;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+    u16 f4;
+    u16 f6;
+    u16 f8[3];
+    s16 fe;
+} Cmd71340;
+typedef struct {
+    u8 pad[0x1C];
+    Cmd71340 *f1c;
+} Arg71340;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+    u16 f4;
+    u16 f6;
+    u16 f8;
+    u16 fA;
+    u16 fC;
+    u16 fE;
+} Cmd713e0;
+typedef struct {
+    u8 pad[0x1C];
+    Cmd713e0 *f1C;
+} Arg713e0;
+typedef struct {
+    u16 x;
+    u16 y;
+    u16 z;
+} Vec16_713e0;
+typedef struct {
+    u16 x;
+    u16 y;
+    u16 z;
+} S7148cVec;
+typedef struct {
+    u16 f00;
+    u16 f02;
+    u16 f04;
+    u16 f06;
+    u16 f08;
+    u16 f0a;
+    u16 f0c;
+    u16 f0e;
+    u16 f10;
+    u16 f12;
+    s16 f14;
+} S7148cCmd;
+typedef struct {
+    u8 pad[0x1C];
+    S7148cCmd *f1c;
+} S7148cObj;
+typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
+typedef struct { u8 f0, f1; u16 f2; u16 f4; u16 f6, f8, fA, fC, fE, f10, f12, f14; } ScriptOp;
+typedef struct { u8 pad0[0x1C]; ScriptOp *f1C; } ScriptCtx;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} S71618;
+typedef struct {
+    u8 pad0[0x1C];
+    u8 *f1c;
+} S716b0Arg;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    u8 pad0[0x18 - 2];
+    s16 f18;
+    u8 pad1[0x6C - 0x1A];
+    s32 f6c;
+    u8 pad2[0x7C - 0x70];
+} S716b0Ent;
+typedef struct {
+    u8 pad00[0x38];
+    u8 f38[0x178 - 0x38];
+} Part178;
+typedef struct {
+    u8 pad00[0x14];
+    u8 f14[0x234 - 0x14];
+    Part178 *f234;
+} Work;
+typedef struct {
+    u8 pad00[0x19D38];
+    Work *f19D38[18];
+} GState;
+typedef struct {
+    u8 data[0x368];
+} Entry368;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} S71950A;
+typedef struct {
+    u8 pad0[4];
+    s32 f04;
+    u8 pad8[0x1E0];
+    u8 f1e8;
+    s8 f1e9;
+    u8 pad1ea[0x7E];
+    s16 f268;
+    u8 pad26a[6];
+    s16 f270;
+    s16 f272;
+} S71950B;
+typedef struct {
+    u8 pad0[0x1C];
+    S71950A *f1c;
+    u8 pad20[0x134];
+    S71950B *f154;
+} S71950Arg;
+typedef struct {
+    u8 a;
+    u8 b;
+} Pair2;
+typedef struct {
+    u8 pad0[4];
+    u32 f4;
+    u8 f8;
+    u8 pad9[0x257];
+    u16 f260;
+    u16 f262;
+    u8 pad264[3];
+    u8 f267;
+    u16 f268;
+    u8 pad26A[6];
+    s16 f270;
+    s16 f272;
+    u16 f274;
+    u16 f276;
+} Sub_154;
+typedef struct {
+    u8 pad0[2];
+    u8 f2;
+    u8 f3;
+    u16 f4;
+    u16 f6;
+} Cmd8;
+typedef struct {
+    u8 pad0[0x1C];
+    Cmd8 *f1C;
+    u8 pad20[0x134];
+    Sub_154 *f154;
+} Arg_7199c;
+typedef struct { u8 pad[0x1C]; u8 *f1C; } Arg;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    s16 f2;
+    s16 f4;
+    s16 f6;
+    s16 f8;
+} CmdA;
+typedef struct {
+    u8 pad0[0x13C];
+    u8 f13C;
+    u8 f13D;
+} SubBC0;
+typedef struct {
+    u8 pad0[0x20C];
+    s16 f20C;
+    s16 f20E;
+    s16 f210;
+    u8 pad212[0x22];
+    u8 *f234;
+    u8 pad238[0x24];
+    u8 f25C;
+} TargetObj;
+typedef struct {
+    u8 pad0[0x1C];
+    CmdA *f1C;
+    u8 pad20[0x134];
+    TargetObj *f154;
+} ScriptObj;
+typedef struct {
+    u8 pad[0x268];
+    u16 f268;
+} Sub71d28;
+typedef struct {
+    u8 pad0[0x1C];
+    u8 *f1c;
+    u8 pad1[0x134];
+    Sub71d28 *f154;
+} Arg71d28;
+typedef struct {
+    u8 pad00[0x1C];
+    u8 *f1C;
+} ScriptCtx_u21;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    s8 f02;
+    u8 f03;
+    u16 f04;
+    u8 f06;
+    u8 f07;
+    u8 f08;
+    u8 f09;
+    s16 f0A;
+    s16 f0C;
+    s16 f0E;
+    s16 f10;
+    u16 f12;
+    u16 f14;
+} SpawnCmd;
+typedef struct {
+    u8 pad00[0x4C];
+    u32 f4C;
+} Sub27C;
+typedef struct Obj {
+    u32 f00;
+    u32 f04;
+    u8 f08;
+    u8 f09;
+    u8 pad0A[2];
+    u8 f0C;
+    u8 pad0D[0x1B];
+    s32 f28;
+    s32 f2C;
+    s32 f30;
+    s16 f34;
+    s16 f36;
+    s16 f38;
+    u8 pad3A[0x2A];
+    s16 f64;
+    s16 f66;
+    s16 f68;
+    u8 pad6A[0xC2];
+    s16 f12C;
+    s16 f12E;
+    s16 f130;
+    s16 f132;
+    s16 f134;
+    s16 f136;
+    s16 f138;
+    s16 f13A;
+    u8 pad13C[0x64];
+    u8 f1A0;
+    u8 f1A1;
+    u8 f1A2;
+    u8 pad1A3;
+    u32 f1A4;
+    s16 f1A8;
+    u16 f1AA;
+    u8 pad1AC[8];
+    s16 f1B4;
+    s16 f1B6;
+    u8 pad1B8[0x2E];
+    u8 f1E6;
+    u8 pad1E7;
+    u8 f1E8;
+    u8 pad1E9[3];
+    u8 f1EC;
+    u8 pad1ED[3];
+    s16 f1F0;
+    u8 pad1F2[2];
+    u16 f1F4;
+    u16 f1F6;
+    u8 pad1F8[0x20];
+    u32 f218;
+    u32 f21C;
+    u32 f220;
+    u32 f224;
+    u32 f228;
+    u8 pad22C[0x2C];
+    u32 f258;
+    u8 f25C;
+    u8 pad25D;
+    s16 f25E;
+    u8 pad260[8];
+    s16 f268;
+    u8 f26A;
+    u8 f26B;
+    s16 f26C;
+    u8 pad26E;
+    u8 f26F;
+    s16 f270;
+    s16 f272;
+    s16 f274;
+    s16 f276;
+    u8 pad278[2];
+    s16 f27A;
+    u8 pad27C[4];
+    u32 f280;
+    u32 f284;
+    u8 pad288[4];
+    u32 f28C;
+    u32 f290;
+    u8 pad294[2];
+    u8 f296;
+    u8 pad297[9];
+    u32 f2A0;
+    u32 f2A4;
+    u8 pad2A8[6];
+    s16 f2AE;
+} Obj;
+typedef struct {
+    u8 pad00[0x1827C];
+    Sub27C *f1827C;
+    u8 pad18280[4];
+    u32 f18284;
+    u8 pad18288[4];
+    Obj **f1828C;
+    u8 pad18290[0x17CC];
+    u32 f19A5C;
+    u8 pad19A60[0x16];
+    u8 f19A76;
+    u8 pad19A77[0x2C1];
+    Obj *f19D38[32];
+    u8 pad19DB8[0x7840];
+    s16 f215F8;
+} GlobalC76B0;
+typedef struct {
+    u8 pad00[0x145C];
+    u32 f145C;
+    Obj *f1460;
+    u8 f1464;
+    u8 pad1465;
+    u8 f1466;
+    u8 f1467;
+    u8 f1468;
+    u8 pad1469[3];
+    u8 f146C;
+    u8 f146D;
+} Global113AD0;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+} S722ccCmd;
+typedef struct {
+    u8 pad[0x1C];
+    S722ccCmd *f1c;
+} S722ccArg;
+typedef struct {
+    u8 pad[0x18264];
+    s32 f18264;
+} S722cc;
+typedef struct {
+    u8 pad[0x18268];
+    u32 f18268;
+} S_800c76b0_u23;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+} Cmd72314;
+typedef struct {
+    u8 pad[0x1C];
+    Cmd72314 *f1C;
+} Arg72314;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} ScriptOp_u26;
+typedef struct {
+    u8 pad0[0x1C];
+    ScriptOp_u26 *f1C;
+} ScriptCtx_u26;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} RECT;
+typedef struct {
+    s16 f0;
+    u8 pad2[0x2A];
+} FadeSlot;
+typedef struct {
+    u8 pad[0x19A5C];
+    u32 unk19A5C;
+} S_800c76b0_u28;
+typedef struct {
+    u8 pad[0x146E];
+    u8 f146E;
+} S_80113ad0;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1C;
+} Arg725dc;
+typedef struct {
+    s32 f[10];
+} Light72670;
+typedef struct {
+    u8 pad0[0x1C];
+    s8 *f1C;
+} Arg72670;
+typedef struct {
+    u8 pad00[0x1C];
+    u8 *f1C;
+} ScdWork;
+typedef struct {
+    u8 pad00[8];
+    u8 f08;
+} UnkBF98;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    u8 f02;
+    u8 f03;
+} Item4;
+typedef struct {
+    u8 pad00[0x21818];
+    Item4 f21818[16];
+} GState_u37;
+typedef struct {
+    s8 a;
+    s8 b;
+    s8 c;
+    s8 d;
+} S4;
+typedef struct {
+    u8 pad[0x21818];
+    S4 unk21818[64];
+} S_800c76b0_u38;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} Item728ec;
+typedef struct {
+    u8 pad[0x21818];
+    Item728ec items[16];
+} G800c76b0;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} Arg728ec;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} S72978Arg;
+typedef struct {
+    u8 pad[0x1AA];
+    u16 f1aa;
+} S72978E1130;
+typedef struct {
+    u8 pad[8];
+    u8 f8;
+    u8 f9;
+    u8 fa;
+} S72978BF98;
+typedef struct {
+    u8 pad0[0x18284];
+    u32 f18284;
+} S_800c76b0_u41;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1C;
+} Arg72a24;
+typedef struct {
+    u16 f0;
+    u16 f2;
+    u16 f4;
+    u16 f6;
+} Sub_208;
+typedef struct {
+    u8 pad0[0x208];
+    Sub_208 *f208;
+} Obj_72acc;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x19D34];
+    Obj_72acc *f19D38[16];
+} S_800c76b0_u42;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    s8 f2;
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    u16 f8;
+    u16 fA;
+    u16 fC;
+} Cmd_14;
+typedef struct {
+    u8 pad0[0x1C];
+    Cmd_14 *f1C;
+} Arg_72acc;
+typedef struct {
+    u8 pad0[0x2C];
+    u8 *f2C;
+} Sub_72c3c;
+typedef struct {
+    u8 pad0[0x1827C];
+    Sub_72c3c *f1827C;
+    u8 pad1[0x937C];
+    s16 f215FC;
+} S_800c76b0_u43;
+typedef struct {
+    u8 pad0[0x1C];
+    u8 *f1C;
+} Obj_72c3c;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} Cmd_72c3c;
+typedef struct {
+    u16 f0;
+    u16 f2;
+    u16 f4;
+} Entry6;
+typedef struct {
+    u8 pad0[0x10];
+    Entry6 e[4];
+} Room28;
+typedef struct {
+    u8 pad[0x22];
+    u16 f22[3];
+} Elem72d04;
+typedef struct {
+    u8 pad[0x2C];
+    Elem72d04 *f2C;
+} Sub72d04;
+typedef struct {
+    u8 pad0[0x1827C];
+    Sub72d04 *f1827C;
+    u8 pad1[0x937C];
+    s16 f215FC;
+} S_800c76b0_u44;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1C;
+} Arg72d04;
+typedef struct {
+    u8 pad[0x2C];
+    u8 *f2c;
+} S72d64Inner;
+typedef struct {
+    u8 pad0[0x1827C];
+    S72d64Inner *f1827c;
+    u8 pad1[0x215FC - 0x18280];
+    s16 f215fc;
+} S72d64G;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} S72d64Arg;
+typedef struct {
+    u16 f00;
+    u16 f02;
+    u16 f04;
+} S72ddcTri;
+typedef struct {
+    u8 pad[0x10];
+    S72ddcTri tris[4];
+} S72ddcEntry;
+typedef struct {
+    u8 pad[0x2C];
+    S72ddcEntry *f2c;
+} S72ddcRoom;
+typedef struct {
+    u8 pad[0x1827C];
+    S72ddcRoom *f1827c;
+} S72ddcGlob;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    u8 f02;
+    u8 f03;
+    u16 f04;
+} S72ddcCmd;
+typedef struct {
+    u8 pad[0x1C];
+    S72ddcCmd *f1c;
+} S72ddcObj;
+typedef struct {
+    u8 pad[0x22];
+    u16 f22[3];
+} Elem72e9c;
+typedef struct {
+    u8 pad[0x2C];
+    Elem72e9c *f2c;
+} Sub72e9c;
+typedef struct {
+    u8 pad[0x1827C];
+    Sub72e9c *f1827c;
+} G800c76b0_u47;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} Arg72e9c;
+typedef struct {
+    u8 pad0[0x1C];
+    u8 *f1c;
+} S72ef4Arg;
+typedef struct {
+    u8 pad0[0x2C];
+    u8 *f2c;
+} S72ef4Sub;
+typedef struct {
+    u8 pad0[0x1827C];
+    S72ef4Sub *f1827c;
+} S72ef4Glob;
+typedef struct {
+    u8 pad[0x21270];
+    u16 unk21270;
+} S_800c76b0_u49;
+typedef struct {
+    u16 f00;
+    u8 pad[0xA];
+} Elem72f94;
+typedef struct {
+    u8 pad[0x34];
+    Elem72f94 *f34;
+} Sub72f94;
+typedef struct {
+    u8 pad[0x1827C];
+    Sub72f94 *f1827c;
+} G800c76b0_u50;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1c;
+} Arg72f94;
+typedef struct {
+    u8 pad0[0x19A5C];
+    s32 f19A5C;
+    u8 pad1[0x7F00];
+    u16 f21960;
+} S_800c76b0_u52;
+typedef struct {
+    u8 pad0[4];
+    s32 f4;
+    u8 f8;
+    u8 pad1[0x1A1];
+    u16 f1AA;
+    u8 pad2[0x46];
+    u16 f1F2;
+    u8 pad3[0xA];
+    s16 f1FE;
+    u8 pad4[0x54];
+    s32 *f254;
+    u8 pad5[4];
+    s8 f25C;
+    u8 pad6[0x5B];
+    u16 f2B8;
+} Sub73058;
+typedef struct {
+    u8 pad0[0x1C];
+    s32 f1C;
+    u8 pad1[0x134];
+    Sub73058 *f154;
+} Arg73058;
+typedef struct S73100Sub S73100Sub;
+struct S73100Sub {
+    u8 pad0[4];
+    u32 f04;
+    u8 pad1[0x1AA - 8];
+    u16 f1aa;
+    u8 pad2[0x1F2 - 0x1AC];
+    s16 f1f2;
+    u8 pad3[0x1FE - 0x1F4];
+    s16 f1fe;
+    u8 pad4[0x254 - 0x200];
+    S73100Sub *f254;
+    u8 pad5[0x25C - 0x258];
+    u8 f25c;
 };
+typedef struct {
+    u8 pad0[0x1C];
+    s32 f1c;
+    u8 pad1[0x154 - 0x20];
+    S73100Sub *f154;
+} S73100Arg;
+typedef struct {
+    u8 pad0[0x19A5C];
+    u32 f19a5c;
+} S73100Glob;
+typedef struct {
+    u8 pad0[0x1F2];
+    s16 unk1F2;
+    u8 pad1[0xA];
+    s16 unk1FE;
+} S_Sub;
+typedef struct {
+    u8 pad0[0x19D3C];
+    S_Sub *unk19D3C;
+    u8 pad1[0x2195F - 0x19D40];
+    s8 unk2195F;
+    s16 unk21960;
+} S_800c76b0_u54;
+typedef struct {
+    u8 pad0[0x19A41];
+    u8 f19A41;
+    u16 f19A42;
+    u16 f19A44;
+    u16 f19A46;
+    u8 pad1[0x14];
+    s32 f19A5C;
+} S_800c76b0_u55;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1C;
+} Arg0;
+typedef struct {
+    u8 pad0[0x21962];
+    u8 f21962;
+} S_800c76b0_u56;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x5C];
+    u32 f60;
+    u8 pad64[0xCC];
+    u16 f130;
+    u16 f132;
+    u16 f134;
+    u16 f136;
+    s16 f138;
+    u8 pad13A[2];
+    u16 f13C;
+    u8 pad13E[0x3A];
+} Elem73224;
+typedef struct {
+    u8 pad0[0x234];
+    Elem73224 *f234;
+} Sub73224;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    u16 f8;
+    u16 fA;
+    u16 fC;
+    u16 fE;
+} Cmd73224;
+typedef struct {
+    u8 pad0[0x1C];
+    Cmd73224 *f1C;
+    u8 pad20[0x134];
+    Sub73224 *f154;
+} Arg73224;
+typedef struct {
+    u8 pad[0x21962];
+    u8 f21962;
+} G800c76b0_u57;
+typedef struct { u8 f0, f1, f2, f3; u8 pad4[0x14]; s32 f18; } Entry_bc34;
+typedef struct { Entry_bc34 entries[30]; u8 pad348[2]; u8 count; } Table_bc34;
+typedef struct { u8 pad0[0x1C]; u8 *f1C; u8 pad20[0x134]; s32 f154; } Obj_7337c;
+typedef struct {
+    u8 pad0[0x19C72];
+    u16 unk19C72;
+    u8 pad1[0xA];
+    u16 unk19C7E;
+    u8 pad2[0xB4];
+    s16 unk19D34;
+    s8 unk19D36;
+} S_800c76b0_u59;
+typedef struct {
+    u8 pad[0x19A5C];
+    u32 f19A5C;
+    u32 f19A60;
+} S_800c76b0_u60;
+typedef struct {
+    u8 pad0[0x10];
+    s8 f10;
+    u8 pad1[0x3579];
+    u8 f358A;
+} S_8012bf98;
+typedef struct {
+    u8 f0;
+    u8 pad[0x43];
+    u32 f44;
+} S_80131780;
+typedef struct {
+    u8 pad[0x1C];
+    u8 *f1C;
+} Arg73448;
+typedef struct {
+    u8 pad[0x28];
+    s32 x;
+    s32 y;
+    s32 z;
+} Ent734b0;
+typedef struct {
+    u8 pad[0x19D38];
+    Ent734b0 *ents[16];
+} G800c76b0_u61;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} Cmd734b0;
+typedef struct {
+    u8 pad[0x1C];
+    Cmd734b0 *f1c;
+} Arg734b0;
+typedef struct {
+    u8 pad[0x19D34];
+    u16 unk19D34;
+} S_800c76b0_u62;
+typedef struct {
+    u8 pad[0x19D34];
+    s16 f19D34;
+    s8 f19D36;
+} S_800c76b0_u63;
 
-struct jvirt_barray_control {
-  JBLOCKARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION blocksperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_barray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_barray_ptr next;	/* link to next virtual barray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
-};
+extern Ent71180 D_800e18f8[];
+extern S716b0Ent D_800ebda8[96];
+extern Entry368 D_800e193c[];
+extern u8 D_800e9028[];
+extern Pair2 D_80115130[];
+extern Pair2 D_80115170[];
+extern Pair2 D_801151b0[];
+extern Pair2 D_801151f0[];
+extern Pair2 D_80115230[];
+extern SpawnCmd *D_80115284;
+extern u8 D_800e8d08[];
+extern u8 D_800e8d28[];
+extern FadeSlot D_800e9184[];
+extern u8 D_80012888;
+extern u8 D_80119e73;
+extern Light72670 D_800c4f80[];
+extern s32 D_800e9250;
+extern s32 D_800b99cc;
+extern u16 D_8012bec0[];
+extern Table_bc34 D_8010bc34;
+extern s32 D_80115280;
+extern S_80131780 D_80131780;
+extern s32 D_800e1134;
 
+extern void func_80077adc(u32, s32 *);
+extern void func_80037780(u32, s32, s32, u16 *);
+extern void func_800385a4(u32, u32, s32, Vec16_713e0 *);
+extern void func_80037c50(u32, s32, s32, S7148cVec *, S7148cVec *);
+extern void func_800380f0(u32, u32, s32, SVECTOR *, SVECTOR *);
+extern void func_80038e98(u8, u8, s32);
+extern s32 func_80038f40();
+extern void func_80038ff0(void);
+extern s32 func_80039020();
+s32 func_800837ac(u8 *, u32);
+void func_8003287c(u32);
+u32 func_8006d108(u32);
+u32 func_80031c14(u32, Obj *, u32);
+u32 func_80082674(Obj *, Obj *, u32);
+u32 func_80088eec(Obj *, u32);
+u32 func_80088f1c(Obj *, u32, u32, u32);
+void func_800661e4(Obj *, u32);
+extern s32 func_800777d8();
+extern void func_80077a80();
+extern void func_800274f8(s32, s32, s32, s32);
+extern void func_80004a6c(u8, u16);
+extern void func_800750b0(s32);
+extern void func_8006cdf0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void func_8008c568(void);
+extern void func_80026a88(void);
+extern void func_8005a3d0(S72978E1130 *);
+extern void func_8005aaf8(S72978E1130 *);
+extern void func_80004cfc(u16, u32, s32, void *);
+extern s32 func_8008c8a8(u32, u8, u32);
+extern void func_800341dc(void *, u32);
+extern void func_8009f320();
+extern s32 func_8006ab40(s32 *, s32 *, u32, u32);
+extern void func_80052bd0();
+extern void func_80052c6c();
+extern void func_80052d10();
+void *func_800717a0(s8 arg0, s8 arg1);
 
-#ifdef MEM_STATS		/* optional extra stuff for statistics */
+s32 func_80071180(Scr71180 *arg0) {
+    extern Global71180 D_800c76b0;
 
-LOCAL void
-print_mem_stats (j_common_ptr cinfo, int pool_id);
+    s32 pos[3];
+    Cmd71180 *cmd;
+    Ent71180 *ent;
+    s32 x, y, z;
+    u8 a3;
+    s32 a2;
+    s32 a1;
 
-
-#endif /* MEM_STATS */
-
-
-LOCAL void
-out_of_memory (j_common_ptr cinfo, int which)
-/* Report an out-of-memory error and stop execution */
-/* If we compiled MEM_STATS support, report alloc requests before dying */;
-
-
-
-/*
- * Allocation of "small" objects.
- *
- * For these, we use pooled storage.  When a new pool must be created,
- * we try to get enough space for the current request plus a "slop" factor,
- * where the slop will be the amount of leftover space in the new pool.
- * The speed vs. space tradeoff is largely determined by the slop values.
- * A different slop value is provided for each pool class (lifetime),
- * and we also distinguish the first pool of a class from later ones.
- * NOTE: the values given work fairly well on both 16- and 32-bit-int
- * machines, but may be too small if longs are 64 bits or more.
- */
-
-extern const size_t first_pool_slop[JPOOL_NUMPOOLS];
-
-extern const size_t extra_pool_slop[JPOOL_NUMPOOLS];
-
-#define MIN_SLOP  50		/* greater than 0 to avoid futile looping */
-
-
-METHODDEF void *
-alloc_small (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "small" object */;
-
-
-
-/*
- * Allocation of "large" objects.
- *
- * The external semantics of these are the same as "small" objects,
- * except that FAR pointers are used on 80x86.  However the pool
- * management heuristics are quite different.  We assume that each
- * request is large enough that it may as well be passed directly to
- * jpeg_get_large; the pool management just links everything together
- * so that we can free it all on demand.
- * Note: the major use of "large" objects is in JSAMPARRAY and JBLOCKARRAY
- * structures.  The routines that create these structures (see below)
- * deliberately bunch rows together to ensure a large request size.
- */
-
-METHODDEF void FAR *
-alloc_large (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "large" object */;
-
-
-
-/*
- * Creation of 2-D sample arrays.
- * The pointers are in near heap, the samples themselves in FAR heap.
- *
- * To minimize allocation overhead and to allow I/O of large contiguous
- * blocks, we allocate the sample rows in groups of as many rows as possible
- * without exceeding MAX_ALLOC_CHUNK total bytes per allocation request.
- * NB: the virtual array control routines, later in this file, know about
- * this chunking of rows.  The rowsperchunk value is left in the mem manager
- * object so that it can be saved away if this sarray is the workspace for
- * a virtual array.
- */
-
-METHODDEF JSAMPARRAY
-alloc_sarray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION samplesperrow, JDIMENSION numrows)
-/* Allocate a 2-D sample array */;
-
-
-
-/*
- * Creation of 2-D coefficient-block arrays.
- * This is essentially the same as the code for sample arrays, above.
- */
-
-METHODDEF JBLOCKARRAY
-alloc_barray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION blocksperrow, JDIMENSION numrows)
-/* Allocate a 2-D coefficient-block array */;
-
-
-
-/*
- * About virtual array management:
- *
- * To allow machines with limited memory to handle large images, all
- * processing in the JPEG system is done a few pixel or block rows at a time.
- * The above "normal" array routines are only used to allocate strip buffers
- * (as wide as the image, but just a few rows high).
- * In some cases multiple passes must be made over the data.  In these
- * cases the virtual array routines are used.  The array is still accessed
- * a strip at a time, but the memory manager must save the whole array
- * for repeated accesses.  The intended implementation is that there is
- * a strip buffer in memory (as high as is possible given the desired memory
- * limit), plus a backing file that holds the rest of the array.
- *
- * The request_virt_array routines are told the total size of the image and
- * the unit height, which is the number of rows that will be accessed at once;
- * the in-memory buffer should be made a multiple of this height for best
- * efficiency.
- *
- * The request routines create control blocks but not the in-memory buffers.
- * That is postponed until realize_virt_arrays is called.  At that time the
- * total amount of space needed is known (approximately, anyway), so free
- * memory can be divided up fairly.
- *
- * The access_virt_array routines are responsible for making a specific strip
- * area accessible (after reading or writing the backing file, if necessary).
- * Note that the access routines are told whether the caller intends to modify
- * the accessed strip; during a read-only pass this saves having to rewrite
- * data to disk.
- *
- * The typical access pattern is one top-to-bottom pass to write the data,
- * followed by one or more read-only top-to-bottom passes.  However, other
- * access patterns may occur while reading.  For example, translation of image
- * formats that use bottom-to-top scan order will require bottom-to-top read
- * passes.  The memory manager need not support multiple write passes nor
- * funny write orders (meaning that rearranging rows must be handled while
- * reading data out of the virtual array, not while putting it in).  THIS WILL
- * PROBABLY NEED TO CHANGE ... will need multiple write passes for progressive
- * JPEG decoding.
- *
- * In current usage, the access requests are always for nonoverlapping strips;
- * that is, successive access start_row numbers always differ by exactly the
- * unitheight.  This allows fairly simple buffer dump/reload logic if the
- * in-memory buffer is made a multiple of the unitheight.  The code below
- * would work with overlapping access requests, but not very efficiently.
- */
-
-
-METHODDEF jvirt_sarray_ptr
-request_virt_sarray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION samplesperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D sample array */;
-
-
-
-METHODDEF jvirt_barray_ptr
-request_virt_barray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION blocksperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D coefficient-block array */;
-
-
-
-METHODDEF void
-realize_virt_arrays (j_common_ptr cinfo)
-/* Allocate the in-memory buffers for any unrealized virtual arrays */;
-
-
-
-GLOBAL void
-do_sarray_io (j_common_ptr cinfo, jvirt_sarray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual sample array */
-{
-  long bytesperrow, file_offset, byte_count, rows, i;
-
-  bytesperrow = (long) ptr->samplesperrow * SIZEOF(JSAMPLE);
-  file_offset = ptr->cur_start_row * bytesperrow;
-  /* Loop to read or write each allocation chunk in mem_buffer */
-  for (i = 0; i < (long) ptr->rows_in_mem; i += ptr->rowsperchunk) {
-    /* One chunk, but check for short chunk at end of buffer */
-    rows = MIN((long) ptr->rowsperchunk, (long) ptr->rows_in_mem - i);
-    /* Transfer no more than fits in file */
-    rows = MIN(rows, (long) ptr->rows_in_array -
-		    ((long) ptr->cur_start_row + i));
-    if (rows <= 0)		/* this chunk might be past end of file! */
-      break;
-    byte_count = rows * bytesperrow;
-    if (writing)
-      (*ptr->b_s_info.write_backing_store) (cinfo, & ptr->b_s_info,
-					    (void FAR *) ptr->mem_buffer[i],
-					    file_offset, byte_count);
-    else
-      (*ptr->b_s_info.read_backing_store) (cinfo, & ptr->b_s_info,
-					   (void FAR *) ptr->mem_buffer[i],
-					   file_offset, byte_count);
-    file_offset += byte_count;
-  }
+    cmd = arg0->cmd;
+    a1 = cmd->f04;
+    a3 = cmd->f01;
+    a2 = cmd->f02;
+    switch ((u32)a1 >> 8) {
+    case 0:
+        z = y = x = 0;
+        goto set_pos;
+    case 1:
+        ent = D_800c76b0.ptrs[0];
+        break;
+    case 2:
+        ent = D_800c76b0.ptrs[1];
+        break;
+    case 3:
+        ent = D_800c76b0.ptrs[(a1 & 0xFF) + 2];
+        break;
+    case 4:
+        ent = &D_800e18f8[a1 & 0xFF];
+        break;
+    }
+    x = ent->x;
+    y = ent->y;
+    z = ent->z;
+set_pos:
+    pos[0] = cmd->f06 + x;
+    pos[1] = cmd->f08 + y;
+    pos[2] = cmd->f0A + z;
+    func_80077adc(((u32)a3 << 24) | (((u32)a2 >> 8) << 16) | (a2 & 0xFF), pos);
+    arg0->cmd = cmd + 1;
+    return 1;
 }
 
+s32 func_800712e8(Arg712e8 *arg0) {
+    extern S_800c76b0 D_800c76b0;
 
-LOCAL void
-do_barray_io (j_common_ptr cinfo, jvirt_barray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual coefficient-block array */;
+    Cmd712e8 *cmd = arg0->f1C;
+    u32 idx = cmd->f1 + 1;
+    Elem712e8 *elem = &D_800c76b0.f1827C->f20[idx];
+    elem->f8 = (elem->f8 & 0x7F) | (cmd->f2 & 0xFF80);
+    arg0->f1C = cmd + 1;
+    return 1;
+}
 
+s32 func_80071340(Arg71340 *arg0) {
+    u16 sp10[3];
+    u32 f2;
+    Cmd71340 *p = arg0->f1c;
+    u32 f4 = p->f4;
+    s32 tmp;
+    u32 a0;
 
+    f2 = p->f2;
+    tmp = func_800717a0((s32)(f4 << 16) >> 24, (s8)f4);
+    f4 = p->f6;
+    a0 = ((f2 >> 8) << 24) | ((f2 & 0xFF) << 16) | f4;
+    sp10[0] = p->f8[0];
+    sp10[1] = p->f8[1];
+    sp10[2] = p->f8[2];
+    func_80037780(a0, p->fe, tmp, sp10);
+    arg0->f1c = p + 1;
+    return 1;
+}
 
-METHODDEF JSAMPARRAY
-access_virt_sarray (j_common_ptr cinfo, jvirt_sarray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual sample array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+s32 func_800713e0(Arg713e0 *arg0) {
+    Vec16_713e0 sp10;
+    u32 temp_s0;
+    Cmd713e0 *p;
+    u32 temp_a1;
+    s32 temp_a2;
+    u32 a0;
 
+    p = arg0->f1C;
+    temp_a1 = p->f4;
+    temp_s0 = p->f2;
+    temp_a2 = func_800717a0((s32)(temp_a1 << 16) >> 24, (s8)temp_a1);
+    temp_a1 = p->f6;
+    a0 = ((temp_s0 >> 8) << 24) | ((temp_s0 & 0xFF) << 16);
+    sp10.x = p->f8;
+    sp10.y = p->fA;
+    sp10.z = p->fC;
+    func_800385a4(a0 | temp_a1, (p->fE << 16) | p->f1, temp_a2, &sp10);
+    arg0->f1C = p + 1;
+    return 1;
+}
 
+s32 func_8007148c(S7148cObj *arg0) {
+    S7148cCmd *cmd = arg0->f1c;
+    u32 f02 = cmd->f02;
+    s32 f04 = cmd->f04;
+    s32 res;
+    u32 id;
+    S7148cVec v1;
+    S7148cVec v2;
 
-METHODDEF JBLOCKARRAY
-access_virt_barray (j_common_ptr cinfo, jvirt_barray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual block array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+    f04 <<= 16;
+    res = func_800717a0(f04 >> 24, (f04 << 8) >> 24);
+    id = ((f02 >> 8) << 24) | ((f02 & 0xFF) << 16) | cmd->f06;
+    v1.x = cmd->f08;
+    v1.y = cmd->f0a;
+    v1.z = cmd->f0c;
+    v2.x = cmd->f0e;
+    v2.y = cmd->f10;
+    v2.z = cmd->f12;
+    func_80037c50(id, cmd->f14, res, &v1, &v2);
+    arg0->f1c = cmd + 1;
+    return 1;
+}
 
+s32 func_8007154c(ScriptCtx *arg0) {
+    SVECTOR v1, v2;
+    ScriptOp *op = arg0->f1C;
+    s32 f2 = op->f2;
+    s32 f4 = (s16)op->f4; s32 res = func_800717a0(f4 >> 8, (s8)f4);
+    u32 a0 = (((u32)f2 >> 8) << 24) | ((f2 & 0xFF) << 16) | op->f6;
+    v1.vx = op->f8; v1.vy = op->fA; v1.vz = op->fC;
+    v2.vx = op->fE; v2.vy = op->f10; v2.vz = op->f12;
+    func_800380f0(a0, (op->f14 << 16) | op->f1, res, &v1, &v2);
+    arg0->f1C = (ScriptOp *)((u8 *)op + 0x16);
+    return 1;
+}
 
+s32 func_80071618(S71618 *arg0) {
+    s32 ret = func_800717a0((s8)arg0->f1c[3], (s8)arg0->f1c[4]);
+    func_80038e98(arg0->f1c[1], arg0->f1c[2], ret);
+    arg0->f1c += 5;
+    return 1;
+}
 
-/*
- * Release all objects belonging to a specified pool.
- */
+s32 func_80071670(void *arg0) {
+    func_80038f40((*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
+    return 1;
+}
 
-METHODDEF void
-free_pool (j_common_ptr cinfo, int pool_id);
+s32 func_800716b0(S716b0Arg *arg0) {
+    u8 *cmd = arg0->f1c;
+    u8 type = cmd[1];
 
+    if (type != 6) {
+        s32 id = func_800717a0((s8)type, (s8)cmd[2]);
+        u32 i;
+        for (i = 0; i < 96; i++) {
+            if (D_800ebda8[i].f6c == id) {
+                D_800ebda8[i].f01 = 0;
+                D_800ebda8[i].f00 = 0;
+                D_800ebda8[i].f18 = 0;
+            }
+        }
+    } else {
+        func_80038ff0();
+    }
+    arg0->f1c += 3;
+    return 1;
+}
 
+s32 func_80071744(void *arg0) {
+    void *temp_s0;
 
-/*
- * Close up shop entirely.
- * Note that this cannot be called unless cinfo->mem is non-NULL.
- */
+    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_80039020((*(u8 *)((s8 *)(temp_s0) + (1))), (*(u8 *)((s8 *)(temp_s0) + (2))), (*(u8 *)((s8 *)(temp_s0) + (3))), func_800717a0((*(s8 *)((s8 *)(temp_s0) + (4))), (*(s8 *)((s8 *)(temp_s0) + (5)))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)(temp_s0) + 6);
+    return 1;
+}
 
-METHODDEF void
-self_destruct (j_common_ptr cinfo);
+void *func_800717a0(s8 arg0, s8 arg1) {
+    extern GState D_800c76b0;
 
+    Work *w;
 
+    if ((arg0 & 0x80) == 0) {
+        switch (arg0) {
+        case 0:
+            return D_800e9028;
+        case 1:
+            return D_800c76b0.f19D38[0]->f14;
+        case 2:
+            return D_800c76b0.f19D38[1]->f14;
+        case 3:
+            return D_800c76b0.f19D38[arg1 + 2]->f14;
+        case 4:
+            return &D_800e193c[arg1];
+        }
+    } else {
+        switch ((arg0 & 0x60) >> 5) {
+        case 0:
+            w = D_800c76b0.f19D38[0];
+            break;
+        case 1:
+            w = D_800c76b0.f19D38[1];
+            break;
+        case 2:
+            w = D_800c76b0.f19D38[arg1 + 2];
+            break;
+        }
+        return w->f234[arg0 & 0x1F].f38;
+    }
+}
 
-/*
- * Memory manager initialization.
- * When this is called, only the error manager pointer is valid in cinfo!
- */
+s32 func_80071950(S71950Arg *arg0) {
+    S71950A *a = arg0->f1c;
+    S71950B *b = arg0->f154;
+    s32 b2 = a->f2;
+    s32 b3 = a->f3;
+    s32 b1 = a->f1;
 
-GLOBAL void
-jinit_memory_mgr (j_common_ptr cinfo);
+    b->f1e9 = 0;
+    b->f270 = 0;
+    b->f272 = 0;
+    b->f04 = (b1 << 0x10) | 0x04000000;
+    b->f1e8 = b2;
+    b->f268 = b3;
+    arg0->f1c += 1;
+    return 1;
+}
 
+s32 func_8007199c(Arg_7199c *arg0) {
+    Sub_154 *a2 = arg0->f154;
+    Cmd8 *t0 = arg0->f1C;
+    u32 a3 = a2->f8;
+    u32 a1 = t0->f2;
+    u8 b3;
+
+    if (!(a2->f268 & 4) || ((u8 *)a2)[5] != a1) {
+        a2->f4 = (a1 << 16) | 0x04000000;
+    }
+    if (a3 < 16) {
+        switch (a1) {
+        case 4:
+        case 18:
+            a2->f270 = D_80115130[a3 + 16].b;
+            break;
+        case 5:
+            a2->f270 = D_80115230[a3 + 16].b;
+            break;
+        case 7:
+            a2->f270 = D_80115170[a3 + 16].b;
+            break;
+        case 8:
+            a2->f270 = D_801151f0[a3 + 16].b;
+            break;
+        case 9:
+            a2->f270 = D_801151b0[a3 + 16].b;
+            break;
+        }
+    } else {
+        switch (a1) {
+        case 4:
+        case 18:
+            a2->f270 = D_80115130[a3 - 64].b;
+            break;
+        case 5:
+            a2->f270 = D_80115230[a3 - 64].b;
+            break;
+        case 7:
+            a2->f270 = D_80115170[a3 - 64].b;
+            break;
+        case 8:
+            a2->f270 = D_801151f0[a3 - 64].b;
+            break;
+        case 9:
+            a2->f270 = D_801151b0[a3 - 64].b;
+            break;
+        }
+    }
+    b3 = t0->f3;
+    a2->f268 = 0;
+    a2->f272 = 0;
+    a2->f267 = b3;
+    a2->f260 = t0->f4;
+    a2->f262 = t0->f6;
+    a2->f274 = a2->f260;
+    a2->f276 = a2->f262;
+    arg0->f1C = t0 + 1;
+    return 1;
+}
+
+s32 func_80071b04(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x154)));
+    (*(s32 *)((s8 *)(temp_a1) + (4))) = (s32) (((*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1))) << 0x10) | 0x04000000);
+    (*(s16 *)((s8 *)(temp_a1) + (0x270))) = 0;
+    (*(s16 *)((s8 *)(temp_a1) + (0x272))) = 0;
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
+    return 1;
+}
+
+s32 func_80071b3c(Arg *arg0) {
+    s32 sp[3];
+    sp[0] = 140; sp[1] = 605; sp[2] = 0;
+    sp[0] = 145; sp[1] = 500; sp[2] = -25;
+    sp[0] = 145; sp[1] = 265; sp[2] = -50;
+    arg0->f1C++;
+    return 1;
+}
+
+s32 func_80071b94(ScriptObj *arg0) {
+    TargetObj *obj = arg0->f154;
+    s32 mode = arg0->f1C->f1;
+    CmdA *cmd;
+    SubBC0 *sub;
+    s32 f8, f2, f4, f6;
+
+    obj->f25C = 0x80;
+    cmd = arg0->f1C;
+    sub = (SubBC0 *)(obj->f234 + 0xBC0);
+    f2 = cmd->f2;
+    f4 = cmd->f4;
+    f6 = cmd->f6;
+    f8 = cmd->f8;
+    switch (mode) {
+    case 0:
+        obj->f25C |= 0x12;
+        break;
+    case 2:
+        obj->f25C |= 8;
+        break;
+    case 3:
+        obj->f25C |= 0x2A;
+        break;
+    case 4:
+        obj->f25C |= 0x58;
+        break;
+    case 1:
+    case 5:
+        obj->f25C |= 4;
+        break;
+    case 6:
+        obj->f25C = 0;
+        break;
+    }
+    obj->f20C = f2;
+    obj->f20E = f4;
+    obj->f210 = f6;
+    if (mode == 5) {
+        switch (obj->f20C) {
+        case 1:
+            obj->f20C = 0;
+            break;
+        case 2:
+            obj->f20C = 1;
+            break;
+        default:
+            obj->f20C = obj->f20E + 2;
+            break;
+        }
+        obj->f20E = -0x8000;
+    }
+    {
+        u32 hi;
+        do {
+            hi = (u32)f8 >> 8;
+        } while (0);
+        sub->f13C = hi;
+    }
+    sub->f13D = f8;
+    arg0->f1C++;
+    return 1;
+}
+
+s32 func_80071ca0(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x154)));
+    (*(s32 *)((s8 *)(temp_a1) + (4))) = 0x01000000;
+    if ((u8) (*(u8 *)((s8 *)(temp_a1) + (8))) < 0x10U) {
+        (*(u16 *)((s8 *)(temp_a1) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(temp_a1) + (0x1AA))) & 0xFFF);
+    }
+    (*(s8 *)((s8 *)(temp_a1) + (0x25C))) = 0;
+    (*(u16 *)((s8 *)(temp_a1) + (0x1AA))) = (u16) ((*(u16 *)((s8 *)(temp_a1) + (0x1AA))) & 0xAFFF);
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 1);
+    return 1;
+}
+
+s32 func_80071ce8(void *arg0) {
+    s32 temp_v1;
+    void *temp_a1;
+
+    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x154)));
+    temp_v1 = (*(s32 *)((s8 *)(temp_a1) + (4)));
+    if (temp_v1 == 0x04140000) {
+        (*(s32 *)((s8 *)(temp_a1) + (4))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x170)));
+    } else {
+        (*(s32 *)((s8 *)(arg0) + (0x170))) = temp_v1;
+        (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (4))) = 0x04140000;
+    }
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 1);
+    return 1;
+}
+
+s32 func_80071d28(Arg71d28 *arg0) {
+    u8 *p = arg0->f1c;
+    u32 op = p[1];
+    u16 val = *(u16 *)(p + 2);
+
+    switch (op) {
+    case 0:
+        arg0->f154->f268 |= val;
+        break;
+    case 1:
+        arg0->f154->f268 = val;
+        break;
+    case 2:
+        arg0->f154->f268 ^= val;
+        break;
+    }
+    arg0->f1c += 4;
+    return 1;
+}
+
+s32 func_80071d9c(void *arg0) {
+    u8 temp_v1;
+    void *temp_a1;
+
+    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    temp_v1 = (*(u8 *)((s8 *)(temp_a1) + (1)));
+    switch (temp_v1) {                              
+    case 0:
+        (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x270))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (2)));
+        break;
+    case 1:
+        (*(u16 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x272))) = (u16) (*(u16 *)((s8 *)(temp_a1) + (2)));
+        break;
+    }
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 4);
+    return 1;
+}
+
+s32 func_80071df0(void *arg0) {
+    (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x1E9))) = (u8) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
+    return 1;
+}
+
+s32 func_80071e14(ScriptCtx_u21 *arg0) {
+    extern GlobalC76B0 D_800c76b0;
+    extern Global113AD0 D_80113ad0;
+
+    GlobalC76B0 *g = &D_800c76b0;
+    u8 *tbl;
+    s32 idx;
+    Obj *obj;
+    u32 mem;
+
+    D_80115284 = (SpawnCmd *)arg0->f1C;
+    if (g->f215F8 >= 3 || (g->f19A5C & 0x02000000)) {
+        tbl = D_800e8d28;
+    } else {
+        tbl = D_800e8d08;
+    }
+
+    if (D_80115284->f09 == 0xFF || func_800837ac(tbl, D_80115284->f09) == 0) {
+
+    func_8003287c(D_80115284->f03);
+    idx = D_80115284->f02 + 2;
+    if (idx != 1) {
+        g->f19A76++;
+    }
+
+    obj = g->f19D38[idx] = (Obj *)(g->f18284 = (g->f18284 + 7) & ~7);
+    obj->f0C = idx;
+    g->f18284 += 0x300;
+    if (g->f1828C < &g->f19D38[idx + 1]) {
+        g->f1828C = &g->f19D38[idx + 1];
+    }
+    mem = g->f18284;
+
+    obj->f00 = 1;
+    obj->f296 = D_80115284->f07;
+    if (D_80113ad0.f146C != D_80115284->f07) {
+        if (D_80113ad0.f146C != 0) {
+            D_80113ad0.f146D = D_80115284->f07;
+        } else {
+            D_80113ad0.f146C = D_80115284->f07;
+        }
+    }
+
+    obj->f28 = obj->f34 = D_80115284->f0A;
+    obj->f2C = obj->f36 = D_80115284->f0C;
+    obj->f30 = obj->f38 = D_80115284->f0E;
+    obj->f1B4 = D_80115284->f0A;
+    obj->f1B6 = D_80115284->f0E;
+    obj->f64 = 0;
+    obj->f66 = D_80115284->f10;
+    obj->f68 = 0;
+    obj->f08 = D_80115284->f03;
+    obj->f1AA = D_80115284->f04;
+    obj->f26A = D_80115284->f09;
+    obj->f26B = D_80115284->f08;
+    obj->f1A2 = D_80115284->f06;
+    obj->f25E = D_80115284->f06 * -1800;
+
+    obj->f04 = 0;
+    obj->f26C = 0;
+    obj->f26F = 0;
+    obj->f1F0 = 0;
+    obj->f1E6 = 0;
+    obj->f268 = 0;
+    obj->f27A = 0x1000;
+    obj->f270 = 0;
+    obj->f272 = 0;
+    obj->f274 = 0;
+    obj->f276 = 0;
+    obj->f2A0 = 0;
+    obj->f2A4 = 0;
+    obj->f280 = 0;
+    obj->f2AE = 0;
+    obj->f1A8 = 0;
+    obj->f28C = 0;
+    obj->f290 = 0;
+    if (obj->f08 < 0x40) {
+        obj->f09 = 4;
+    } else {
+        obj->f09 = 0x80;
+    }
+
+    obj->f134 = -0x5FA;
+    obj->f136 = 0x1C2;
+    obj->f138 = 0x1C2;
+    obj->f13A = 0x5FA;
+    obj->f12C = 0x1C2;
+    obj->f12E = 0x1C2;
+    obj->f1EC = idx & 7;
+    obj->f284 = 0;
+    obj->f130 = 0;
+    obj->f132 = 0;
+
+    if (obj->f08 != D_80113ad0.f1466) {
+        Obj *prev;
+        u32 v;
+
+        D_80113ad0.f1466 = obj->f08;
+        D_80113ad0.f1467 = obj->f26B;
+        prev = D_80113ad0.f1460;
+        D_80113ad0.f1460 = obj;
+        v = func_8006d108(obj->f08);
+        if (v != D_80113ad0.f1468) {
+            obj->f26B &= 0x7F;
+        }
+        D_80113ad0.f1468 = v;
+        mem = func_80031c14(D_80113ad0.f1466, obj, mem);
+        D_80113ad0.f1464 = 0;
+        D_80113ad0.f145C = D_800c76b0.f1827C->f4C;
+        if (obj->f26B & 0x80) {
+            obj->f21C = prev->f21C;
+            obj->f220 = prev->f220;
+            obj->f224 = prev->f224;
+            obj->f228 = prev->f228;
+        }
+    } else {
+        obj->f1A4 = D_80113ad0.f1460->f1A4;
+        obj->f218 = D_80113ad0.f1460->f218;
+        obj->f21C = D_80113ad0.f1460->f21C;
+        obj->f220 = D_80113ad0.f1460->f220;
+        obj->f224 = D_80113ad0.f1460->f224;
+        obj->f228 = D_80113ad0.f1460->f228;
+        obj->f258 = D_80113ad0.f1460->f258;
+        mem = func_80082674(D_80113ad0.f1460, obj, mem);
+        obj->f1A0 = D_80113ad0.f1460->f1A0;
+        obj->f1A1 = D_80113ad0.f1460->f1A1;
+    }
+
+    mem = func_80088f1c(obj, func_80088eec(obj, mem), obj->f1A4, 0);
+    func_800661e4(obj, obj->f258);
+    g->f18284 = mem;
+    obj->f1E8 = 0;
+    obj->f1F4 = D_80115284->f12;
+    obj->f1F6 = D_80115284->f14;
+    if (obj->f1AA & 0x4000) {
+        obj->f25C = 0x92;
+    }
+    }
+
+    arg0->f1C += 0x16;
+    return 1;
+}
+
+s32 func_800722cc(S722ccArg *arg0) {
+    extern S722cc D_800c76b0;
+
+    S722ccCmd *cmd = arg0->f1c;
+    s32 a2 = cmd->f1;
+    s32 mask = cmd->f2;
+
+    arg0->f1c = cmd + 1;
+    if (D_800c76b0.f18264 & mask) {
+        return a2;
+    }
+    return a2 ^ 1;
+}
+
+s32 func_80072314(Arg72314 *arg0) {
+    extern S_800c76b0_u23 D_800c76b0;
+
+    Cmd72314 *cmd = arg0->f1C;
+    u32 a2 = cmd->f1;
+    u32 mask = cmd->f2;
+    arg0->f1C = cmd + 1;
+    if (D_800c76b0.f18268 & mask) {
+        return a2;
+    }
+    return a2 ^ 1;
+}
+
+s32 func_8007235c(void *arg0) {
+    void *temp_s0;
+
+    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_800777d8(((*(u8 *)((s8 *)(temp_s0) + (1))) << 0x1C) | ((*(u8 *)((s8 *)(temp_s0) + (2))) << 0x18) | ((*(u8 *)((s8 *)(temp_s0) + (3))) << 0x10) | ((*(u8 *)((s8 *)(temp_s0) + (4))) << 8) | (*(u8 *)((s8 *)(temp_s0) + (5))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)(temp_s0) + 6);
+    return 1;
+}
+
+s32 func_800723cc(void *arg0) {
+    void *temp_v0;
+
+    temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_80077a80(((*(u16 *)((s8 *)(temp_v0) + (2))) << 0x10) | (*(u16 *)((s8 *)(temp_v0) + (4))) | (*(u16 *)((s8 *)(temp_v0) + (6))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 8);
+    return 1;
+}
+
+s32 func_8007241c(ScriptCtx_u26 *arg0) {
+    extern void func_800275c0(s32, s32, s32, RECT *);
+
+    RECT rect;
+    ScriptOp_u26 *op = arg0->f1C;
+    s32 id = op->f1;
+    s32 a0 = id | (op->f2 << 8);
+    s32 a2 = op->f3;
+    u16 val = op->f4;
+    s16 sval = val;
+    FadeSlot *slot;
+
+    rect.w = 0x140;
+    rect.x = 0;
+    rect.y = 0;
+    rect.h = 0xF0;
+    func_800274f8(a0, sval, a2, 7);
+    func_800275c0(id, 0, 0, &rect);
+    slot = &D_800e9184[id];
+    if (sval != 0) {
+        if (sval <= 0) {
+            slot->f0 = val + 0x8000;
+        } else {
+            slot->f0 = 0;
+        }
+    }
+    arg0->f1C = (ScriptOp_u26 *)((u8 *)op + 6);
+    return 1;
+}
+
+s32 func_800724fc(void *arg0) {
+    extern s32 func_800275c0();
+
+    void *temp_s0;
+
+    temp_s0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_800275c0((*(u8 *)((s8 *)(temp_s0) + (1))), (*(s16 *)((s8 *)(temp_s0) + (2))), 0, 0);
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)(temp_s0) + 4);
+    return 1;
+}
+
+s32 func_80072548(void *arg0) {
+    extern S_800c76b0_u28 D_800c76b0;
+
+    void *temp_v0;
+
+    temp_v0 = (*(void **)((s8 *)(arg0) + (0x1C)));
+    func_80004a6c((*(u8 *)((s8 *)(temp_v0) + (1))), (*(u16 *)((s8 *)(temp_v0) + (2))));
+    D_800c76b0.unk19A5C |= 0x20;
+    (*(void **)((s8 *)(arg0) + (0x1C))) = (void *)((u8 *)(*(void **)((s8 *)(arg0) + (0x1C))) + 4);
+    return 1;
+}
+
+s32 func_800725ac(void *arg0) {
+    u32 temp_v1;
+
+    temp_v1 = (*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1)));
+    if (temp_v1 < 0x80U) {
+        D_80012888 = temp_v1;
+    }
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
+    return 1;
+}
+
+s32 func_800725dc(Arg725dc *arg0) {
+    extern S_80113ad0 D_80113ad0;
+
+    if (D_80113ad0.f146E == 0xFF) {
+        D_80113ad0.f146E = D_80119e73;
+        D_80119e73 = (D_80119e73 * arg0->f1C[1]) / 100;
+    } else {
+        D_80119e73 = D_80113ad0.f146E;
+        D_80113ad0.f146E = 0xFF;
+    }
+    func_800750b0(0);
+    arg0->f1C += 2;
+    return 1;
+}
+
+s32 func_80072670(Arg72670 *arg0) {
+    Light72670 *base = D_800c4f80;
+    Light72670 *l = &base[D_800e9250];
+    s8 *p = arg0->f1C;
+    s32 dx = p[1];
+    s32 dy = p[2];
+
+    func_8006cdf0(l->f[0], l->f[1], l->f[2], l->f[3], l->f[4], l->f[5],
+                  l->f[6] - dx, l->f[7] - dx, l->f[8] - dy, l->f[9] - dy, 0, 0);
+    arg0->f1C += 3;
+    return 1;
+}
+
+s32 func_8007272c(void *arg0) {
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 4);
+    return 1;
+}
+
+s32 func_80072740(void *arg0) {
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 6);
+    return 1;
+}
+
+s32 func_80072754(void *arg0) {
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 1);
+    return 1;
+}
+
+s32 func_80072768(void *arg0) {
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x1C))) + 2);
+    return 1;
+}
+
+u32 func_8007277c(void *arg0) {
+    extern s32 func_8008c51c(s32);
+
+    u8 *temp_v0;
+    s32 val;
+
+    temp_v0 = (*(u8 **)((s8 *)(arg0) + (0x1C)));
+    val = temp_v0[1];
+    (*(u8 **)((s8 *)(arg0) + (0x1C))) = temp_v0 + 2;
+    return (u32) ~func_8008c51c(val) >> 0x1F;
+}
+
+s32 func_800727b0(ScdWork *arg0) {
+    extern GState_u37 D_800c76b0;
+    extern UnkBF98 D_8012bf98;
+
+    u8 *p = arg0->f1C;
+    u32 val;
+    u8 op;
+    u32 imm;
+
+    if (D_8012bf98.f08 & 0x80) {
+        val = 0;
+    } else {
+        val = D_800c76b0.f21818[D_8012bf98.f08].f01;
+    }
+    arg0->f1C += 3;
+    op = p[1];
+    imm = p[2];
+    switch (op) {
+    case 0:
+        return val == imm;
+    case 1:
+        return val > imm;
+    case 2:
+        return val >= imm;
+    case 3:
+        return val < imm;
+    case 4:
+        return val <= imm;
+    case 5:
+        return val != imm;
+    case 6:
+        return (val & imm) != 0;
+    }
+    return 1;
+}
+
+s32 func_80072878(void *arg0) {
+    extern s32 func_8008c51c(u32);
+    extern S_800c76b0_u38 D_800c76b0;
+
+    s32 temp_v0;
+
+    temp_v0 = func_8008c51c(*(u8 *)((s8 *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + (1)));
+    if (temp_v0 >= 0) {
+        D_800c76b0.unk21818[temp_v0].a = 0;
+        D_800c76b0.unk21818[temp_v0].b = 0;
+        D_800c76b0.unk21818[temp_v0].c = 0;
+    }
+    func_8008c568();
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *)((unsigned char *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + 2);
+    return 1;
+}
+
+s32 func_800728ec(Arg728ec *arg0) {
+    extern s32 func_8008c51c(s32);
+    extern G800c76b0 D_800c76b0;
+
+    u8 *p = arg0->f1c;
+    s32 idx;
+
+    arg0->f1c = p + 3;
+    idx = func_8008c51c(p[1]);
+    if (idx < 0) {
+        return 1;
+    }
+    D_800c76b0.items[idx].f1 -= p[2];
+    if (D_800c76b0.items[idx].f1 == 0) {
+        D_800c76b0.items[idx].f0 = 0;
+        D_800c76b0.items[idx].f1 = 0;
+        D_800c76b0.items[idx].f2 = 0;
+    }
+    func_8008c568();
+    return 1;
+}
+
+s32 func_80072978(S72978Arg *arg0) {
+    extern s32 func_8008c51c(s32);
+    extern S72978E1130 D_800e1130;
+    extern S72978BF98 D_8012bf98;
+
+    s32 val;
+    S72978E1130 *p = &D_800e1130;
+
+    val = arg0->f1c[1];
+    p->f1aa = (p->f1aa & 0xF000) | val;
+    if (val != 0) {
+        D_8012bf98.f8 = func_8008c51c(val);
+        D_8012bf98.fa = val;
+    } else {
+        D_8012bf98.f8 = 0x80;
+        D_8012bf98.fa = 0;
+    }
+    func_8005aaf8(p);
+    func_8005a3d0(p);
+    func_80026a88();
+    arg0->f1c += 2;
+    return 1;
+}
+
+s32 func_80072a24(Arg72a24 *arg0) {
+    extern S_800c76b0_u41 D_800c76b0;
+
+    u32 a1 = (D_800c76b0.f18284 + 7) & ~7;
+    u32 idx = arg0->f1C[1];
+
+    D_800c76b0.f18284 = a1;
+    func_80004cfc(D_8012bec0[idx], a1, 0, &D_800b99cc);
+    func_8008c8a8(idx, arg0->f1C[2], D_800c76b0.f18284);
+    arg0->f1C += 3;
+    return 1;
+}
+
+s32 func_80072acc(Arg_72acc *arg0) {
+    extern S_800c76b0_u42 D_800c76b0;
+
+    Sub_208 *s0;
+    u32 a1, a3, a2;
+
+    switch (arg0->f1C->f1) {
+    case 1:
+        s0 = D_800c76b0.f19D38[0]->f208;
+        break;
+    case 2:
+        s0 = D_800c76b0.f19D38[1]->f208;
+        break;
+    case 3:
+        s0 = D_800c76b0.f19D38[arg0->f1C->f2 + 2]->f208;
+        break;
+    }
+    a3 = arg0->f1C->f4;
+    a1 = arg0->f1C->f3;
+    a2 = arg0->f1C->f5;
+    if ((a1 | (a3 << 8) | (a2 << 16)) == 0xBFBF10) {
+        func_800341dc(s0, D_800c76b0.f0);
+    } else {
+        func_800341dc(s0, (a1 << 24) | (a3 << 16) | (a2 << 8));
+    }
+    s0->f4 = arg0->f1C->f6;
+    s0->f6 = arg0->f1C->f8;
+    s0->f0 = arg0->f1C->fA;
+    s0->f2 = arg0->f1C->fC;
+    arg0->f1C = (Cmd_14 *)((u8 *)arg0->f1C + 14);
+    return 1;
+}
+
+s32 func_80072c3c(Obj_72c3c *arg0) {
+    extern S_800c76b0_u43 D_800c76b0;
+
+    Cmd_72c3c *cmd = (Cmd_72c3c *)arg0->f1C;
+    Room28 *r = (Room28 *)D_800c76b0.f1827C->f2C;
+    Entry6 *dst = &r[D_800c76b0.f215FC].e[cmd->f2];
+    switch (cmd->f3) {
+    case 11:
+        dst->f0 = cmd->f4;
+        break;
+    case 12:
+        dst->f2 = cmd->f4;
+        break;
+    case 13:
+        dst->f4 = cmd->f4;
+        break;
+    }
+    arg0->f1C = (u8 *)cmd + 6;
+    return 1;
+}
+
+s32 func_80072d04(Arg72d04 *arg0) {
+    extern S_800c76b0_u44 D_800c76b0;
+
+    u8 *p = arg0->f1C;
+    D_800c76b0.f1827C->f2C[D_800c76b0.f215FC].f22[p[1]] = *(u16 *)(p + 2);
+    arg0->f1C = p + 4;
+    return 1;
+}
+
+s32 func_80072d64(S72d64Arg *arg0) {
+    extern S72d64G D_800c76b0;
+
+    u8 *p = arg0->f1c;
+    u8 *dst = D_800c76b0.f1827c->f2c + D_800c76b0.f215fc * 0x28 + (p[1] * 3 + 4);
+
+    dst[0] = p[2];
+    dst[1] = p[3];
+    dst[2] = p[4];
+    arg0->f1c = p + 6;
+    return 1;
+}
+
+s32 func_80072ddc(S72ddcObj *arg0) {
+    extern S72ddcGlob D_800c76b0;
+
+    S72ddcCmd *cmd = arg0->f1c;
+    S72ddcTri *tri = &D_800c76b0.f1827c->f2c[cmd->f01].tris[cmd->f02];
+
+    switch (cmd->f03) {
+    case 11:
+        tri->f00 = cmd->f04;
+        break;
+    case 12:
+        tri->f02 = cmd->f04;
+        break;
+    case 13:
+        tri->f04 = cmd->f04;
+        break;
+    }
+    arg0->f1c = cmd + 1;
+    return 1;
+}
+
+s32 func_80072e9c(Arg72e9c *arg0) {
+    extern G800c76b0_u47 D_800c76b0;
+
+    u8 *p = arg0->f1c;
+    D_800c76b0.f1827c->f2c[p[2]].f22[p[3]] = *(u16 *)(p + 4);
+    arg0->f1c = p + 6;
+    return 1;
+}
+
+s32 func_80072ef4(S72ef4Arg *arg0) {
+    extern S72ef4Glob D_800c76b0;
+
+    u8 *cmd = arg0->f1c;
+    u8 *dst = D_800c76b0.f1827c->f2c + cmd[1] * 0x28 + (cmd[2] * 3 + 4);
+
+    dst[0] = cmd[3];
+    dst[1] = cmd[4];
+    dst[2] = cmd[5];
+    arg0->f1c = cmd + 6;
+    return 1;
+}
+
+s32 func_80072f64(void *arg0) {
+    extern S_800c76b0_u49 D_800c76b0;
+
+    D_800c76b0.unk21270 = *(u16 *)((s8 *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + (2));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *)((unsigned char *)(*(s32 **)((s8 *)(arg0) + (0x1C))) + 4);
+    return 1;
+}
+
+s32 func_80072f94(Arg72f94 *arg0) {
+    extern G800c76b0_u50 D_800c76b0;
+
+    u8 *p = arg0->f1c;
+    Elem72f94 *arr = D_800c76b0.f1827c->f34;
+    u32 idx = p[1];
+
+    if (idx < arr[0].f00) {
+        Elem72f94 *e = (Elem72f94 *)((u8 *)&arr[idx] + (12 | (((u32)idx << 1) & 1U)));
+        if (p[2] == 1) {
+            e->f00 &= ~0x80;
+        } else {
+            e->f00 |= 0x80;
+        }
+    }
+    arg0->f1c += 3;
+    return 1;
+}
+
+s32 func_80073018(void *arg0) {
+    func_8009f320((*(u8 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + (1))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 2);
+    return 1;
+}
+
+s32 func_80073058(Arg73058 *arg0) {
+    extern S_800c76b0_u52 D_800c76b0;
+    extern s32 D_800e1130;
+
+    Sub73058 *p = arg0->f154;
+    p->f4 = 0x01000000;
+    p->f254 = &D_800e1130;
+    p->f25C = 0;
+    p->f1AA = (p->f1AA & 0xAFFF) | 0x400;
+    D_800c76b0.f19A5C |= 0x10000000;
+    p->f1F2 = D_800c76b0.f21960;
+    p->f1FE = 0xC8;
+    if (p->f8 == 0x45 || p->f8 == 0x4F) {
+        p->f2B8 &= 0xDFFF;
+    }
+    arg0->f1C++;
+    return 1;
+}
+
+s32 func_80073100(S73100Arg *arg0) {
+    extern S73100Glob D_800c76b0;
+
+    S73100Sub *sub = arg0->f154;
+
+    sub->f04 = 0x04060000;
+    sub->f25c = 0x92;
+    sub->f254 = sub;
+    sub->f1aa = (sub->f1aa | 0x5000) & 0xFBFF;
+    D_800c76b0.f19a5c &= 0xEFFFFFFF;
+    sub->f1f2 = -1;
+    sub->f1fe = -1;
+    arg0->f1c++;
+    return 1;
+}
+
+s32 func_80073170(void *arg0) {
+    extern S_800c76b0_u54 D_800c76b0;
+
+    D_800c76b0.unk2195F = 0;
+    D_800c76b0.unk21960 = 0xC8;
+    D_800c76b0.unk19D3C->unk1F2 = 0xC8;
+    D_800c76b0.unk19D3C->unk1FE = 0xC8;
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) = (*(s32 *)((s8 *)(arg0) + (0x1C))) + 1;
+    return 1;
+}
+
+s32 func_800731bc(Arg0 *arg0) {
+    extern S_800c76b0_u55 D_800c76b0;
+
+    D_800c76b0.f19A5C |= 0x10000;
+    D_800c76b0.f19A41 = arg0->f1C[1];
+    D_800c76b0.f19A42 = *(u16 *)(arg0->f1C + 2);
+    D_800c76b0.f19A46 = *(u16 *)(arg0->f1C + 4);
+    D_800c76b0.f19A44 = *(u16 *)(arg0->f1C + 6);
+    arg0->f1C += 8;
+    return 1;
+}
+
+s32 func_80073224(Arg73224 *arg0) {
+    extern S_800c76b0_u56 D_800c76b0;
+
+    Cmd73224 *p = arg0->f1C;
+    Elem73224 *e = &arg0->f154->f234[p->f2];
+    u32 flags = e->f0;
+    u32 col;
+
+    if (D_800c76b0.f21962 & 8) {
+        flags |= 0x4A;
+    }
+    e->f0 = flags;
+    col = p->f3 | (p->f4 << 8) | (p->f5 << 16);
+    e->f138 = 0;
+    e->f60 = col;
+    e->f130 = p->f6;
+    e->f134 = p->f8;
+    e->f13C = p->fA;
+    e->f132 = p->fC;
+    e->f136 = p->fE;
+    arg0->f1C++;
+    return 1;
+}
+
+s32 func_800732d8(void *arg0) {
+    extern G800c76b0_u57 D_800c76b0;
+
+    s32 var_v1;
+    void *temp_a0;
+    void *temp_a1;
+
+    temp_a1 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    temp_a0 = (u8 *)(*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x154)))) + (0x234))) + ((*(u8 *)((s8 *)(temp_a1) + (1))) * 0x178);
+    var_v1 = (*(s32 *)(temp_a0));
+    if (D_800c76b0.f21962 & 8) {
+        var_v1 |= 0x1062;
+    }
+    (*(s32 *)(temp_a0)) = var_v1;
+    (*(s16 *)((s8 *)(temp_a0) + (0x11E))) = 0;
+    (*(u16 *)((s8 *)(temp_a0) + (0x28))) = (*(u16 *)((s8 *)(temp_a1) + (2)));
+    (*(u16 *)((s8 *)(temp_a0) + (0x2C))) = (*(u16 *)((s8 *)(temp_a1) + (4)));
+    (*(u16 *)((s8 *)(temp_a0) + (0x2A))) = (*(u16 *)((s8 *)(temp_a1) + (6)));
+    (*(u8 *)((s8 *)(temp_a0) + (0x111))) = (*(u8 *)((s8 *)(temp_a1) + (9)));
+    (*(u16 *)((s8 *)(temp_a0) + (0x2E))) = (*(u16 *)((s8 *)(temp_a1) + (0xA)));
+    (*(u16 *)((s8 *)(temp_a0) + (0x30))) = (*(u16 *)((s8 *)(temp_a1) + (0xC)));
+    (*(u16 *)((s8 *)(temp_a0) + (0x32))) = (*(u16 *)((s8 *)(temp_a1) + (0xE)));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 0x10);
+    return 1;
+}
+
+s32 func_8007337c(Obj_7337c *arg0) {
+    u32 i;
+    u32 cnt = D_8010bc34.count;
+    Entry_bc34 *p;
+    for (i = 0; i < cnt; i++) {
+        p = &D_8010bc34.entries[i];
+        if (p->f18 == arg0->f154) {
+            goto found;
+        }
+    }
+    goto done;
+found:
+    {
+        u8 *src = arg0->f1C;
+        p->f0 = (p->f0 & 0xC0) | src[1];
+        p->f1 = src[2];
+        p->f2 = src[3];
+        p->f3 = src[4];
+    }
+done:
+    D_80115280 = 1;
+    arg0->f1C += 5;
+    return 1;
+}
+
+s32 func_80073410(void *arg0) {
+    extern S_800c76b0_u59 D_800c76b0;
+
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) += 1;
+    D_800c76b0.unk19D34 = 0;
+    D_800c76b0.unk19D36 = 0;
+    D_800c76b0.unk19C72 = D_800c76b0.unk19C7E;
+    return 1;
+}
+
+s32 func_80073448(Arg73448 *arg0) {
+    extern S_800c76b0_u60 D_800c76b0;
+    extern S_8012bf98 D_8012bf98;
+
+    D_8012bf98.f10 = 4;
+    D_80131780.f0 = 1;
+    D_80131780.f44 = D_800c76b0.f19A60;
+    D_800c76b0.f19A5C |= 0x8000;
+    D_8012bf98.f358A = arg0->f1C[1];
+    arg0->f1C += 2;
+    return 1;
+}
+
+s32 func_800734b0(Arg734b0 *arg0) {
+    extern G800c76b0_u61 D_800c76b0;
+
+    s32 sp10[3];
+    s32 sp20[3];
+    Cmd734b0 *cmd = arg0->f1c;
+    s32 i1 = cmd->f1;
+    s32 i2 = cmd->f2;
+
+    sp10[0] = D_800c76b0.ents[i1]->x;
+    sp10[1] = D_800c76b0.ents[i1]->y;
+    sp10[2] = D_800c76b0.ents[i1]->z;
+    sp20[0] = D_800c76b0.ents[i2]->x;
+    sp20[1] = D_800c76b0.ents[i2]->y;
+    sp20[2] = D_800c76b0.ents[i2]->z;
+    arg0->f1c = (Cmd734b0 *)((u8 *)arg0->f1c + 6);
+    return func_8006ab40(sp10, sp20, cmd->f4, cmd->f3) == 0;
+}
+
+s32 func_80073564(void *arg0) {
+    extern S_800c76b0_u62 D_800c76b0;
+
+    (*(s32 *)((s8 *)(arg0) + (0x1C))) += 1;
+    return D_800c76b0.unk19D34 != 0;
+}
+
+s32 func_80073590(Arg0 *arg0) {
+    extern S_800c76b0_u63 D_800c76b0;
+
+    D_800e1134 = 0x01000000;
+    arg0->f1C += 1;
+    D_800c76b0.f19D34 = 0;
+    D_800c76b0.f19D36 = 0;
+    return 1;
+}
+
+s32 func_800735cc(void *arg0) {
+    void *temp_v0;
+
+    temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_80052bd0((*(u16 *)((s8 *)(temp_v0) + (2))), (*(u16 *)((s8 *)(temp_v0) + (4))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 6);
+    return 1;
+}
+
+s32 func_80073610(void *arg0) {
+    void *temp_v0;
+
+    temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_80052c6c((*(u16 *)((s8 *)(temp_v0) + (2))), (*(u8 *)((s8 *)(temp_v0) + (1))), (*(u16 *)((s8 *)(temp_v0) + (4))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 6);
+    return 1;
+}
+
+s32 func_80073658(void *arg0) {
+    void *temp_v0;
+
+    temp_v0 = (*(s32 **)((s8 *)(arg0) + (0x1C)));
+    func_80052d10((*(u16 *)((s8 *)(temp_v0) + (4))), (*(u8 *)((s8 *)(temp_v0) + (2))), (*(u8 *)((s8 *)(temp_v0) + (3))), (*(u16 *)((s8 *)(temp_v0) + (6))));
+    (*(s32 **)((s8 *)(arg0) + (0x1C))) = (void *) ((unsigned char *)((*(s32 **)((s8 *)(arg0) + (0x1C)))) + 8);
+    return 1;
+}

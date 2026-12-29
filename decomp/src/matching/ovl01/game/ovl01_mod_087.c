@@ -1,424 +1,1203 @@
-/*
- * jmemmgr.c
- *
- * Copyright (C) 1991-1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains the JPEG system-independent memory management
- * routines.  This code is usable across a wide variety of machines; most
- * of the system dependencies have been isolated in a separate file.
- * The major functions provided here are:
- *   * pool-based allocation and freeing of memory;
- *   * policy decisions about how to divide available memory among the
- *     virtual arrays;
- *   * control logic for swapping virtual arrays between main memory and
- *     backing storage.
- * The separate system-dependent file provides the actual backing-storage
- * access code, and it contains the policy decision about how much total
- * main memory to use.
- * This file is system-dependent in the sense that some of its functions
- * are unnecessary in some systems.  For example, if there is enough virtual
- * memory so that backing storage will never be used, much of the virtual
- * array control logic could be removed.  (Of course, if you have that much
- * memory then you shouldn't care about a little bit of unused code...)
- */
-
-#define JPEG_INTERNALS
-#define AM_MEMORY_MANAGER	/* we define jvirt_Xarray_control structs */
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
-#include "ijg_v5/jmemsys.h"		/* import the system-dependent declarations */
-
-#ifndef NO_GETENV
-#ifndef HAVE_STDLIB_H		/* <stdlib.h> should declare getenv() */
-extern char * getenv JPP((const char * name));
-#endif
-#endif
-
-
-/*
- * Some important notes:
- *   The allocation routines provided here must never return NULL.
- *   They should exit to error_exit if unsuccessful.
- *
- *   It's not a good idea to try to merge the sarray and barray routines,
- *   even though they are textually almost the same, because samples are
- *   usually stored as bytes while coefficients are shorts or ints.  Thus,
- *   in machines where byte pointers have a different representation from
- *   word pointers, the resulting machine code could not be the same.
- */
-
-
-/*
- * Many machines require storage alignment: longs must start on 4-byte
- * boundaries, doubles on 8-byte boundaries, etc.  On such machines, malloc()
- * always returns pointers that are multiples of the worst-case alignment
- * requirement, and we had better do so too.
- * There isn't any really portable way to determine the worst-case alignment
- * requirement.  This module assumes that the alignment requirement is
- * multiples of sizeof(ALIGN_TYPE).
- * By default, we define ALIGN_TYPE as double.  This is necessary on some
- * workstations (where doubles really do need 8-byte alignment) and will work
- * fine on nearly everything.  If your machine has lesser alignment needs,
- * you can save a few bytes by making ALIGN_TYPE smaller.
- * The only place I know of where this will NOT work is certain Macintosh
- * 680x0 compilers that define double as a 10-byte IEEE extended float.
- * Doing 10-byte alignment is counterproductive because longwords won't be
- * aligned well.  Put "#define ALIGN_TYPE long" in jconfig.h if you have
- * such a compiler.
- */
-
-#ifndef ALIGN_TYPE		/* so can override from jconfig.h */
-#define ALIGN_TYPE  double
-#endif
-
-
-/*
- * We allocate objects from "pools", where each pool is gotten with a single
- * request to jpeg_get_small() or jpeg_get_large().  There is no per-object
- * overhead within a pool, except for alignment padding.  Each pool has a
- * header with a link to the next pool of the same class.
- * Small and large pool headers are identical except that the latter's
- * link pointer must be FAR on 80x86 machines.
- * Notice that the "real" header fields are union'ed with a dummy ALIGN_TYPE
- * field.  This forces the compiler to make SIZEOF(small_pool_hdr) a multiple
- * of the alignment requirement of ALIGN_TYPE.
- */
-
-typedef union small_pool_struct * small_pool_ptr;
-
-typedef union small_pool_struct {
-  struct {
-    small_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} small_pool_hdr;
-
-typedef union large_pool_struct FAR * large_pool_ptr;
-
-typedef union large_pool_struct {
-  struct {
-    large_pool_ptr next;	/* next in list of pools */
-    size_t bytes_used;		/* how many bytes already used within pool */
-    size_t bytes_left;		/* bytes still available in this pool */
-  } hdr;
-  ALIGN_TYPE dummy;		/* included in union to ensure alignment */
-} large_pool_hdr;
-
-
-/*
- * Here is the full definition of a memory manager object.
- */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_198 (23 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
 typedef struct {
-  struct jpeg_memory_mgr pub;	/* public fields */
+    s16 x;
+    s16 y;
+    s16 z;
+} SVEC;
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} VEC;
+typedef struct {
+    union {
+        u32 w;
+        struct {
+            u16 x;
+            u16 z;
+        } s;
+    } off;
+    u16 p[8];
+} AotBox;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    u8 f02;
+    u8 f03;
+    u16 f04;
+    u16 f06;
+    u16 f08;
+    u16 f0A;
+    u16 f0C;
+    u16 f0E;
+    u16 f10;
+    u16 f12;
+} AotEntry;
+typedef struct {
+    u8 pad00[0xB];
+    s8 f0B;
+    u8 pad0C[0x1C];
+    s32 f28;
+    u8 pad2C[4];
+    s32 f30;
+    u8 pad34[0x32];
+    s16 f66;
+    u8 pad68[0x13A];
+    u8 f1A2;
+} Obj736B0;
+typedef struct {
+    u8 pad00[0x2A];
+    u16 f2A;
+    u8 pad2C[6];
+    u16 f32;
+    u8 pad34[0x334];
+} Elem368;
+typedef struct {
+    u8 pad0[0x18288];
+    Obj736B0 *f18288;
+    u8 pad1828C[0x224];
+    AotEntry *f184B0[32];
+    u8 pad18530[0x1808];
+    Elem368 *f19D38[64];
+    u8 pad19E38[0x410];
+    Elem368 f1A248[32];
+    u8 pad20F48[0xC];
+    u8 f20F54;
+    u8 pad20F55[0x673];
+    s16 f215C8;
+    s16 f215CA;
+} GlobalC76B0;
+typedef struct {
+    u8 pad[0x215C8];
+    u16 unk215C8;
+    u16 unk215CA;
+} S_800c76b0;
+typedef struct {
+    u8 pad0[0xF];
+    u8 fF;
+    u8 f10;
+} S_arg0;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x2B4];
+    u16 f2B8;
+} S_pl;
+typedef struct {
+    u8 pad0[0x184A8];
+    S_arg0 *f184A8;
+    u8 pad184AC[0x15B0];
+    u32 f19A5C;
+    u32 f19A60;
+    u8 pad19A64[0x29C];
+    s32 f19D00;
+    u8 pad19D04[0x38];
+    S_pl *f19D3C;
+    u8 pad19D40[0x722D];
+    s8 f20F6D;
+    u8 pad20F6E[0x306];
+    void *f21274;
+    u8 pad21278[0x598];
+    u32 f21810;
+} S_800c76b0_u2;
+typedef struct {
+    u8 pad0[0xD00F];
+    u8 fD00F;
+} S_800fe288;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} Slot4;
+typedef struct {
+    u8 pad0[0x19A60];
+    u32 f19A60;
+    u8 pad19A64[0x659C];
+    u8 f20000[0xF6D];
+    u8 f20F6D;
+    u8 pad20F6E[0x306];
+    s32 f21274;
+    u8 pad21278[0x5A0];
+    Slot4 f21818[4];
+} S_800c76b0_u3;
+typedef struct {
+    u8 pad0[0xD00C];
+    u8 fD00C;
+} S_800fe288_u3;
+typedef struct {
+    u8 pad0[0x18530];
+    s32 f18530;
+    u8 pad1[0x19A3C - 0x18534];
+    s32 f19a3c;
+    u8 pad2[0x19A5C - 0x19A40];
+    s32 f19a5c;
+    s32 f19a60;
+    u8 pad3[0x19A85 - 0x19A64];
+    s8 f19a85;
+    s8 f19a86;
+    u8 pad4[0x20F55 - 0x19A87];
+    u8 f20f55;
+} S73e38C76b0;
+typedef struct {
+    u8 pad[0xD00F];
+    u8 fd00f;
+} S73e38Fe288;
+typedef struct {
+    u8 f00;
+    u8 pad[0x43];
+    s32 f44;
+} S73e38131780;
+typedef struct {
+    u8 f00;
+    u8 f01;
+    s16 f02;
+    u8 pad[3];
+    u8 f07;
+} S73e38Arg;
+typedef struct {
+    u8 pad[0x19A60];
+    s32 f19a60;
+} S73f64;
+typedef struct {
+    u8 pad[0x18288];
+    void *ptr;
+} Unk74024;
+typedef struct {
+    s32 f00;
+    u8 pad[0x24];
+    s32 pos[3];
+} Ent7404c;
+typedef struct {
+    u8 pad[0x18288];
+    Ent7404c *f18288;
+} G800c76b0;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+} Vec16;
+typedef struct {
+    u8 pad0[0x19A60];
+    u32 f19A60;
+    u8 pad1[0x750A];
+    u8 f20F6E;
+    u8 pad2[0x309];
+    void *f21278;
+    u8 pad3[0x20F];
+    u8 f2148B;
+} S_800c76b0_u11;
+typedef struct {
+    u8 pad[0xD];
+    u8 fD;
+} S_801152cc;
+typedef struct {
+    u8 pad0[0x19A3C];
+    u32 f_19a3c;
+    u8 pad1[0x20];
+    s32 f_19a60;
+    u8 pad2[0x750A];
+    u8 f_20f6e;
+    u8 pad3[0x309];
+    s32 f_21278;
+} S_800c76b0_u12;
+typedef struct {
+    u8 pad0[0xD00C];
+    u8 f_d00c;
+} S_800fe288_u12;
+typedef struct {
+    u8 pad0[0x20F5F];
+    u8 f20F5F;
+    u8 pad1[0xE];
+    s8 f20F6E;
+    u8 pad2[0x21278 - 0x20F6F];
+    void *f21278;
+} Unk74230;
+typedef struct {
+    u8 pad[0xD];
+    u8 fD;
+    u8 fE;
+    u8 fF;
+} Sub74230;
+typedef struct {
+    u8 pad0[0x68];
+    s16 f68;
+    u8 pad6A[0x368 - 0x6A];
+} Ent368;
+typedef struct {
+    u8 pad0[0x19A5C];
+    u32 f19A5C;
+    u32 f19A60;
+    u8 pad19A64[0x1A248 - 0x19A64];
+    Ent368 f1A248[32];
+    u8 pad20F48[0x20F5F - 0x20F48];
+    u8 f20F5F;
+    u8 pad20F60[0x20F6E - 0x20F60];
+    u8 f20F6E;
+    u8 pad20F6F[0x21278 - 0x20F6F];
+    u32 f21278;
+} GlobalC76B0_u14;
+typedef struct {
+    u8 pad0[4];
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    u8 pad8[0x22];
+    s16 f2A;
+    u8 pad2C[6];
+    s16 f32;
+    u8 pad34[0x32];
+    s16 f66;
+    u8 pad68[0x178];
+    s16 f1E0;
+    u8 pad1E2[0xE];
+    u16 f1F0;
+    s16 f1F2;
+    u8 pad1F4[0x7B];
+    u8 f26F;
+} Sub_18288;
+typedef struct {
+    u8 pad0[0x18288];
+    Sub_18288 *f18288;
+} S_800c76b0_u15;
+typedef struct {
+    u8 pad0[4];
+    u16 f4;
+    u16 f6;
+    u16 f8;
+    u16 fA;
+} Sub_1152cc;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u16 f2;
+} Arg_74464;
+typedef struct {
+    u8 pad[0x19A5C];
+    s32 f19A5C;
+    s32 f19A60;
+} S_800c76b0_u16;
+typedef struct {
+    u8 f0;
+    u8 pad[0x43];
+    s32 f44;
+} S_80131780;
+typedef struct {
+    u16 f0;
+    u16 f2;
+    u16 f4;
+} S_arg0_u17;
+typedef struct {
+    u8 pad0[0x10];
+    u16 f10;
+    u8 f12;
+} S_184B0;
+typedef struct {
+    u8 pad0[4];
+    s16 f4;
+    s16 f6;
+    s16 f8;
+    s16 fA;
+    s16 fC;
+    s16 fE;
+    s16 f10;
+    s16 f12;
+} S_18294;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x364];
+} S_en;
+typedef struct {
+    u8 pad0[0x18294];
+    S_18294 *f18294;
+    u8 pad18298[0x218];
+    S_184B0 *f184B0[32];
+    s32 f18530;
+    u8 pad18534[0x1528];
+    u32 f19A5C;
+    u32 f19A60;
+    u8 pad19A64[0x28B];
+    u8 f19CEF;
+    u8 pad19CF0[0x558];
+    S_en f1A248[1];
+    u8 pad1A5B0[0x69BD];
+    s8 f20F6D;
+    u8 pad20F6E[0x306];
+    void *f21274;
+    u8 pad21278[0x380];
+    s16 f215F8;
+    u8 pad215FA[0x9E];
+    u32 f21698[8];
+    u32 f216B8[8];
+    u8 pad216D8[0x138];
+    u32 f21810;
+    u8 pad21814[0x2C];
+    u8 f21840;
+} S_800c76b0_u17;
+typedef struct {
+    u32 f0;
+} S_801317c4;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} Slot74860;
+typedef struct {
+    u16 f0;
+    u16 f2;
+    u8 pad4[2];
+    u8 f6;
+} Cmd74860;
+typedef struct {
+    u8 pad0[0xC];
+    u16 fC;
+    u16 fE;
+} Script74860;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x364];
+} Ent74860;
+typedef struct {
+    u8 pad0[0x184B0];
+    u8 *f184B0[32];
+    u8 *f18530;
+    u8 pad18534[0x1528];
+    u32 f19A5C;
+    u8 pad19A60[0x7E8];
+    Ent74860 f1A248[16];
+    u8 pad1D8C8[0x368D];
+    u8 f20F55;
+    u8 pad20F56[0x17];
+    u8 f20F6D;
+    u8 pad20F6E[0x306];
+    u32 f21274;
+    u8 pad21278[0x388];
+    s16 f21600;
+    u8 pad21602[0x20E];
+    u8 f21810[8];
+    Slot74860 slots[10];
+    u8 f21840;
+} S_c76b0;
+typedef struct {
+    u8 pad0[0xD00C];
+    u8 fD00C;
+    u8 padD00D[2];
+    u8 fD00F;
+} S_fe288;
+typedef struct {
+    u8 f0;
+} S_12bfa8;
+typedef struct {
+    u8 f0;
+} S_131780;
+typedef struct {
+    u8 pad[0x19A40];
+    u8 f19a40;
+} S74bac;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} S74bacArg;
+typedef struct {
+    u32 f0;
+    u8 pad4[0x1A4];
+    s16 f1A8;
+    u8 pad1AA[0x1BE];
+} S_obj;
+typedef struct {
+    u8 pad0[2];
+    u8 f2;
+} S_rdt;
+typedef struct {
+    u8 pad0[0x1827C];
+    S_rdt *f1827C;
+    u8 pad18280[0xC];
+    S_obj **f1828C;
+    u8 pad18290[0x17CC];
+    u32 f19A5C;
+    u8 pad19A60[0x1C8];
+    s16 f19C28;
+    u8 pad19C2A[0x48];
+    s16 f19C72;
+    u8 pad19C74[0xC8];
+    S_obj *f19D3C;
+} S_800c76b0_u20;
+typedef struct {
+    u8 pad0[0x2C0];
+    S_obj *f2C0[1];
+} S_800e1130;
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} Vec32;
+typedef struct {
+    s32 pad;
+    s16 x0, z0;
+    s16 x1, z1;
+    s16 x2, z2;
+    s16 x3, z3;
+} Quad16;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 pad2[2];
+    s16 f4;
+    s16 f6;
+    s16 f8;
+    s16 fA;
+    s16 fC;
+    s16 fE;
+    s16 f10;
+    s16 f12;
+    s16 f14;
+} Entry_74d64;
+typedef struct {
+    u8 pad0[0x184B0];
+    Entry_74d64 *f184B0[64];
+    u8 pad185B0[0x89A4];
+    u8 f20F54;
+} S_800c76b0_u21;
+typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} VECTOR;
+typedef struct {
+    u8 pad0[9];
+    u8 f9;
+    s16 fA;
+} Entry12;
+typedef struct {
+    u8 pad0[0x34];
+    void *f34;
+} RoomObj;
+typedef struct {
+    u8 pad0[0x1827C];
+    RoomObj *f1827C;
+} S_800c76b0_u22;
 
-  /* Each pool identifier (lifetime class) names a linked list of pools. */
-  small_pool_ptr small_list[JPOOL_NUMPOOLS];
-  large_pool_ptr large_list[JPOOL_NUMPOOLS];
+extern s32 (*D_80115290[])(void *);
+extern s32 D_801152d0;
+extern s32 D_801152d4;
+extern u16 D_801152d2;
+extern u16 D_801152d6;
+extern s32 D_8013a120;
+extern s32 D_80115090;
+extern u8 D_8012bfac;
+extern s16 D_8013a124;
+extern s16 D_8013a126;
+extern Ent368 *D_8013a128;
+extern s32 D_8013a12c;
+extern Cmd74860 *D_8013a130;
+extern u8 *D_8013a134;
+extern S_800e1130 D_800e1130;
+extern S_obj D_800e18f8[];
 
-  /* Since we only have one lifetime class of virtual arrays, only one
-   * linked list is necessary (for each datatype).  Note that the virtual
-   * array control blocks being linked together are actually stored somewhere
-   * in the small-pool list.
-   */
-  jvirt_sarray_ptr virt_sarray_list;
-  jvirt_barray_ptr virt_barray_list;
+extern void func_800837d0(s16, SVEC *, SVEC *);
+extern s32 func_8008c51c(s32);
+extern void func_8008c568(void);
+extern s32 func_8006d628();
+extern void func_80032b5c(void *, s32);
+extern s16 func_80032d14(s32, s32, s32, s32);
+extern void func_80052bd0(s32, s32);
+extern void func_80052c6c(s32, s32, s32);
+void func_80073cf8(void);
+void func_80074110(void);
+void func_80074274(void);
+void func_80074860(void);
 
-  /* This counts total space obtained from jpeg_get_small/large */
-  long total_space_allocated;
+s32 func_800736b0(Obj736B0 *arg0, s32 arg1, s32 arg2) {
+    extern s32 func_80083d2c(void *, void *);
+    extern s32 func_80083e14(void *, void *);
+    extern GlobalC76B0 D_800c76b0;
+    extern AotEntry *D_801152cc;
 
-  /* alloc_sarray and alloc_barray set this value for use by virtual
-   * array routines.
-   */
-  JDIMENSION last_rowsperchunk;	/* from most recent alloc_sarray/barray */
-} my_memory_mgr;
+    SVEC sv;
+    VEC v;
+    AotBox box;
+    u32 count;
+    u32 total;
+    s32 idx;
+    AotEntry *aot;
 
-typedef my_memory_mgr * my_mem_ptr;
+    sv.x = 0x26C;
+    sv.z = 0;
+    func_800837d0(arg0->f66, &sv, &sv);
+    count = 0;
+    v.x = sv.x + arg0->f28;
+    v.z = sv.z + arg0->f30;
+    D_800c76b0.f18288 = arg0;
+    total = D_800c76b0.f20F54;
 
+    if (total != 0) {
+        idx = 0;
+        do {
+            D_801152cc = aot = D_800c76b0.f184B0[idx++];
+            if (aot != NULL) {
+                D_801152d0 = D_800c76b0.f215C8;
+                D_801152d4 = D_800c76b0.f215CA;
+                count++;
+                if ((aot->f01 & arg1) && (aot->f01 & 0x10) == arg2 && ((aot->f02 & 0x80) || arg0->f1A2 == aot->f02)) {
+                    if (aot->f03 & 0x80) {
+                        if (aot->f03 & 0x40) {
+                            box.off.s.x = D_800c76b0.f19D38[aot->f03 & 0x3F]->f2A;
+                            box.off.s.z = D_800c76b0.f19D38[aot->f03 & 0x3F]->f32;
+                        } else {
+                            box.off.s.x = D_800c76b0.f1A248[aot->f03 & 0x3F].f2A;
+                            box.off.s.z = D_800c76b0.f1A248[aot->f03 & 0x3F].f32;
+                        }
+                    } else {
+                        box.off.w = 0;
+                    }
 
-/*
- * The control blocks for virtual arrays.
- * Note that these blocks are allocated in the "small" pool area.
- * System-dependent info for the associated backing store (if any) is hidden
- * inside the backing_store_info struct.
- */
+                    if (aot->f01 & 0x80) {
+                        box.p[0] = box.off.s.x + aot->f04;
+                        box.p[1] = box.off.s.z + aot->f06;
+                        box.p[2] = box.off.s.x + aot->f08;
+                        box.p[3] = box.off.s.z + aot->f0A;
+                        box.p[4] = box.off.s.x + aot->f0C;
+                        box.p[5] = box.off.s.z + aot->f0E;
+                        box.p[6] = box.off.s.x + aot->f10;
+                        box.p[7] = box.off.s.z + aot->f12;
+                    } else {
+                        box.p[0] = box.off.s.x + aot->f04;
+                        box.p[1] = box.off.s.z + aot->f06;
+                        box.p[2] = aot->f08;
+                        box.p[3] = aot->f0A;
+                    }
 
-struct jvirt_sarray_control {
-  JSAMPARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION samplesperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_sarray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_sarray_ptr next;	/* link to next virtual sarray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
-};
+                    if (aot->f01 & 0x40) {
+                        s32 res;
+                        if (aot->f01 & 0x80) {
+                            res = func_80083d2c(&arg0->f28, &box);
+                        } else {
+                            res = func_80083e14(&arg0->f28, box.p);
+                        }
+                        if (res != 0) {
+                            D_800c76b0.f215CA = idx - 1;
+                            goto hit;
+                        }
+                    }
+                    if (aot->f01 & 0x20) {
+                        s32 res;
+                        if (aot->f01 & 0x80) {
+                            res = func_80083d2c(&v, &box);
+                        } else {
+                            res = func_80083e14(&v, box.p);
+                        }
+                        if (res != 0) {
+                            D_800c76b0.f215C8 = idx - 1;
+hit:
+                            if (arg2 != 0) {
+                                if (aot->f00 != 0) {
+                                    arg0->f0B = idx - 1;
+                                    if (aot->f01 & 0x80) {
+                                        return D_80115290[aot->f00]((u8 *)aot + 0x14);
+                                    } else {
+                                        return D_80115290[aot->f00]((u8 *)aot + 0xC);
+                                    }
+                                }
+                            } else {
+                                arg0->f0B = idx - 1;
+                                if (aot->f01 & 0x80) {
+                                    D_80115290[aot->f00]((u8 *)aot + 0x14);
+                                } else {
+                                    D_80115290[aot->f00]((u8 *)aot + 0xC);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } while (count < total);
+    }
 
-struct jvirt_barray_control {
-  JBLOCKARRAY mem_buffer;	/* => the in-memory buffer */
-  JDIMENSION rows_in_array;	/* total virtual array height */
-  JDIMENSION blocksperrow;	/* width of array (and of memory buffer) */
-  JDIMENSION unitheight;	/* # of rows accessed by access_virt_barray */
-  JDIMENSION rows_in_mem;	/* height of memory buffer */
-  JDIMENSION rowsperchunk;	/* allocation chunk size in mem_buffer */
-  JDIMENSION cur_start_row;	/* first logical row # in the buffer */
-  boolean dirty;		/* do current buffer contents need written? */
-  boolean b_s_open;		/* is backing-store data valid? */
-  jvirt_barray_ptr next;	/* link to next virtual barray control block */
-  backing_store_info b_s_info;	/* System-dependent control info */
-};
+    if (((u32)arg0 << 1) & 1U) { count += 1; D_801152d0 = count; D_801152d4 = count; }
 
-
-#ifdef MEM_STATS		/* optional extra stuff for statistics */
-
-LOCAL void
-print_mem_stats (j_common_ptr cinfo, int pool_id);
-
-
-#endif /* MEM_STATS */
-
-
-LOCAL void
-out_of_memory (j_common_ptr cinfo, int which)
-/* Report an out-of-memory error and stop execution */
-/* If we compiled MEM_STATS support, report alloc requests before dying */;
-
-
-
-/*
- * Allocation of "small" objects.
- *
- * For these, we use pooled storage.  When a new pool must be created,
- * we try to get enough space for the current request plus a "slop" factor,
- * where the slop will be the amount of leftover space in the new pool.
- * The speed vs. space tradeoff is largely determined by the slop values.
- * A different slop value is provided for each pool class (lifetime),
- * and we also distinguish the first pool of a class from later ones.
- * NOTE: the values given work fairly well on both 16- and 32-bit-int
- * machines, but may be too small if longs are 64 bits or more.
- */
-
-extern const size_t first_pool_slop[JPOOL_NUMPOOLS];
-
-extern const size_t extra_pool_slop[JPOOL_NUMPOOLS];
-
-#define MIN_SLOP  50		/* greater than 0 to avoid futile looping */
-
-
-METHODDEF void *
-alloc_small (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "small" object */;
-
-
-
-/*
- * Allocation of "large" objects.
- *
- * The external semantics of these are the same as "small" objects,
- * except that FAR pointers are used on 80x86.  However the pool
- * management heuristics are quite different.  We assume that each
- * request is large enough that it may as well be passed directly to
- * jpeg_get_large; the pool management just links everything together
- * so that we can free it all on demand.
- * Note: the major use of "large" objects is in JSAMPARRAY and JBLOCKARRAY
- * structures.  The routines that create these structures (see below)
- * deliberately bunch rows together to ensure a large request size.
- */
-
-METHODDEF void FAR *
-alloc_large (j_common_ptr cinfo, int pool_id, size_t sizeofobject)
-/* Allocate a "large" object */;
-
-
-
-/*
- * Creation of 2-D sample arrays.
- * The pointers are in near heap, the samples themselves in FAR heap.
- *
- * To minimize allocation overhead and to allow I/O of large contiguous
- * blocks, we allocate the sample rows in groups of as many rows as possible
- * without exceeding MAX_ALLOC_CHUNK total bytes per allocation request.
- * NB: the virtual array control routines, later in this file, know about
- * this chunking of rows.  The rowsperchunk value is left in the mem manager
- * object so that it can be saved away if this sarray is the workspace for
- * a virtual array.
- */
-
-METHODDEF JSAMPARRAY
-alloc_sarray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION samplesperrow, JDIMENSION numrows)
-/* Allocate a 2-D sample array */;
-
-
-
-/*
- * Creation of 2-D coefficient-block arrays.
- * This is essentially the same as the code for sample arrays, above.
- */
-
-METHODDEF JBLOCKARRAY
-alloc_barray (j_common_ptr cinfo, int pool_id,
-	      JDIMENSION blocksperrow, JDIMENSION numrows)
-/* Allocate a 2-D coefficient-block array */;
-
-
-
-/*
- * About virtual array management:
- *
- * To allow machines with limited memory to handle large images, all
- * processing in the JPEG system is done a few pixel or block rows at a time.
- * The above "normal" array routines are only used to allocate strip buffers
- * (as wide as the image, but just a few rows high).
- * In some cases multiple passes must be made over the data.  In these
- * cases the virtual array routines are used.  The array is still accessed
- * a strip at a time, but the memory manager must save the whole array
- * for repeated accesses.  The intended implementation is that there is
- * a strip buffer in memory (as high as is possible given the desired memory
- * limit), plus a backing file that holds the rest of the array.
- *
- * The request_virt_array routines are told the total size of the image and
- * the unit height, which is the number of rows that will be accessed at once;
- * the in-memory buffer should be made a multiple of this height for best
- * efficiency.
- *
- * The request routines create control blocks but not the in-memory buffers.
- * That is postponed until realize_virt_arrays is called.  At that time the
- * total amount of space needed is known (approximately, anyway), so free
- * memory can be divided up fairly.
- *
- * The access_virt_array routines are responsible for making a specific strip
- * area accessible (after reading or writing the backing file, if necessary).
- * Note that the access routines are told whether the caller intends to modify
- * the accessed strip; during a read-only pass this saves having to rewrite
- * data to disk.
- *
- * The typical access pattern is one top-to-bottom pass to write the data,
- * followed by one or more read-only top-to-bottom passes.  However, other
- * access patterns may occur while reading.  For example, translation of image
- * formats that use bottom-to-top scan order will require bottom-to-top read
- * passes.  The memory manager need not support multiple write passes nor
- * funny write orders (meaning that rearranging rows must be handled while
- * reading data out of the virtual array, not while putting it in).  THIS WILL
- * PROBABLY NEED TO CHANGE ... will need multiple write passes for progressive
- * JPEG decoding.
- *
- * In current usage, the access requests are always for nonoverlapping strips;
- * that is, successive access start_row numbers always differ by exactly the
- * unitheight.  This allows fairly simple buffer dump/reload logic if the
- * in-memory buffer is made a multiple of the unitheight.  The code below
- * would work with overlapping access requests, but not very efficiently.
- */
-
-
-METHODDEF jvirt_sarray_ptr
-request_virt_sarray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION samplesperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D sample array */;
-
-
-
-METHODDEF jvirt_barray_ptr
-request_virt_barray (j_common_ptr cinfo, int pool_id,
-		     JDIMENSION blocksperrow, JDIMENSION numrows,
-		     JDIMENSION unitheight)
-/* Request a virtual 2-D coefficient-block array */;
-
-
-
-METHODDEF void
-realize_virt_arrays (j_common_ptr cinfo)
-/* Allocate the in-memory buffers for any unrealized virtual arrays */;
-
-
-
-LOCAL void
-do_sarray_io (j_common_ptr cinfo, jvirt_sarray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual sample array */;
-
-
-
-GLOBAL void
-do_barray_io (j_common_ptr cinfo, jvirt_barray_ptr ptr, boolean writing)
-/* Do backing store read or write of a virtual coefficient-block array */
-{
-  long bytesperrow, file_offset, byte_count, rows, i;
-
-  bytesperrow = (long) ptr->blocksperrow * SIZEOF(JBLOCK);
-  file_offset = ptr->cur_start_row * bytesperrow;
-  /* Loop to read or write each allocation chunk in mem_buffer */
-  for (i = 0; i < (long) ptr->rows_in_mem; i += ptr->rowsperchunk) {
-    /* One chunk, but check for short chunk at end of buffer */
-    rows = MIN((long) ptr->rowsperchunk, (long) ptr->rows_in_mem - i);
-    /* Transfer no more than fits in file */
-    rows = MIN(rows, (long) ptr->rows_in_array -
-		    ((long) ptr->cur_start_row + i));
-    if (rows <= 0)		/* this chunk might be past end of file! */
-      break;
-    byte_count = rows * bytesperrow;
-    if (writing)
-      (*ptr->b_s_info.write_backing_store) (cinfo, & ptr->b_s_info,
-					    (void FAR *) ptr->mem_buffer[i],
-					    file_offset, byte_count);
-    else
-      (*ptr->b_s_info.read_backing_store) (cinfo, & ptr->b_s_info,
-					   (void FAR *) ptr->mem_buffer[i],
-					   file_offset, byte_count);
-    file_offset += byte_count;
-  }
+    return 0;
 }
 
+s32 func_80073ac4(void) {
+    extern S_800c76b0 D_800c76b0;
 
-METHODDEF JSAMPARRAY
-access_virt_sarray (j_common_ptr cinfo, jvirt_sarray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual sample array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+    D_800c76b0.unk215C8 = D_801152d2;
+    D_800c76b0.unk215CA = D_801152d6;
+    return 0;
+}
 
+s32 func_80073af4(void *arg0) {
+    extern void func_8004ac04(s32, s32, s32, s32);
+    extern void func_80077adc(s32, s32);
+    extern void func_80083758(void *, s32);
+    extern s32 func_800837ac(void *, s32);
+    extern S_800c76b0_u2 D_800c76b0;
+    extern S_800fe288 D_800fe288;
+    extern u8 D_80131780;
 
+    S_800c76b0_u2 *g = &D_800c76b0;
+    S_arg0 *p;
+    s32 key;
+    s32 slot;
 
-METHODDEF JBLOCKARRAY
-access_virt_barray (j_common_ptr cinfo, jvirt_barray_ptr ptr,
-		    JDIMENSION start_row, boolean writable)
-/* Access the part of a virtual block array starting at start_row */
-/* and extending for ptr->unitheight rows.  writable is true if  */
-/* caller intends to modify the accessed area. */;
+    p = (S_arg0 *)arg0;
+    if (g->f19D00 != 0) {
+        return 0;
+    }
+    if ((g->f19A5C & 0x90000000) == 0x90000000 && (g->f19D3C->f0 & 1) && (g->f19D3C->f2B8 & 0x2000)) {
+        func_8004ac04(0, 0x100, 8, 0xFF000000);
+        return 0;
+    }
+    if ((p->fF & 0x80) && func_800837ac(&g->f21810, p->fF & 0x3F) == 0) {
+        key = p->f10;
+        if (key == 0xFE) {
+            func_8004ac04(0, 0x100, 0xA, 0xFF000000);
+            func_80077adc(0x02260000, 0);
+            goto set_flag;
+        }
+        if (key == 0xFF) {
+            func_80077adc(0x02160000, 0);
+            func_8004ac04(0, 0x100, 0xB, 0xFF000000);
+            return 0;
+        }
+        slot = func_8008c51c(key);
+        if (slot >= 0) {
+            D_800fe288.fD00F = key;
+            func_8004ac04(0, 0x100, 5, 0xFF000000);
+            func_80077adc(0x02250000, 0);
+            g->f21274 = &func_80073cf8;
+            g->f20F6D = slot + 1;
+        set_flag:
+            func_80083758(&g->f21810, p->fF & 0x3F);
+            return 0;
+        }
+        func_80077adc(0x02160000, 0);
+        func_8004ac04(0, 0x100, key - 0x4C, 0xFF000000);
+        return 0;
+    }
+    D_80131780 = 1;
+    D_800c76b0.f184A8 = (S_arg0 *)arg0;
+    D_800c76b0.f19A60 |= 0xFF000000;
+    return 0;
+}
 
+void func_80073cf8(void) {
+    extern void func_8004ac04(s32, s32, s32, s32);
+    extern S_800c76b0_u3 D_800c76b0;
+    extern S_800fe288_u3 D_800fe288;
 
+    S_800c76b0_u3 *p = &D_800c76b0;
+    s32 mode = p->f20F6D;
 
-/*
- * Release all objects belonging to a specified pool.
- */
+    if (mode == 0) {
+        u8 st = D_800fe288.fD00C;
+        if (!(st & 0x80)) {
+            if (!(st & 1)) {
+                p->f21818[D_8013a120].f0 = 0;
+                p->f21818[D_8013a120].f2 = 0;
+                func_8008c568();
+            } else {
+                p->f21818[D_8013a120].f1 = 1;
+            }
+            p->f21274 = 0;
+        }
+    } else {
+        D_8013a120 = mode - 1;
+        if (!(D_800fe288.fD00C & 0x80)) {
+            if (--p->f21818[D_8013a120].f1 == 0) {
+                func_8004ac04(0, 0x100, 9, 0xFF000000);
+                p->f19A60 |= 0xFF000000;
+            } else {
+                p->f21274 = 0;
+            }
+            p->f20F6D = 0;
+        }
+    }
+}
 
-METHODDEF void
-free_pool (j_common_ptr cinfo, int pool_id);
+s32 func_80073e38(S73e38Arg *arg0) {
+    extern S73e38C76b0 D_800c76b0;
+    extern S73e38Fe288 D_800fe288;
+    extern s32 D_801152cc;
+    extern u8 D_8012bfa8;
+    extern S73e38131780 D_80131780;
 
+    u8 val = arg0->f01;
+    s32 t;
 
+    D_800fe288.fd00f = val;
+    t = D_801152cc;
+    D_800c76b0.f20f55 = val;
+    D_800c76b0.f18530 = t;
+    if ((D_800c76b0.f19a3c & 0x40) && val == 0x1E) {
+        arg0->f02 = 2;
+    }
+    if (arg0->f07 & 1) {
+        D_800c76b0.f19a85 = 6;
+        D_800c76b0.f19a86 = 0;
+        return 1;
+    } else {
+        D_8012bfa8 = 2;
+        D_80131780.f00 = 1;
+        D_80131780.f44 = D_800c76b0.f19a60;
+        D_800c76b0.f19a5c |= 0x8000;
+        return 0;
+    }
+}
 
-/*
- * Close up shop entirely.
- * Note that this cannot be called unless cinfo->mem is non-NULL.
- */
+s32 func_80073f20(void) {
+    return 0;
+}
 
-METHODDEF void
-self_destruct (j_common_ptr cinfo);
+s32 func_80073f28(void *arg0) {
+    extern s32 func_8004ac04();
 
+    func_8004ac04(0, ((*(u16 *)((s8 *)(arg0) + (2))) + 0x300) & 0xFFFF, (*(u16 *)(arg0)), (*(u16 *)((s8 *)(arg0) + (4))) << 0x10);
+    return 0;
+}
 
+s32 func_80073f64(void *arg0) {
+    extern S73f64 D_800c76b0;
 
-/*
- * Memory manager initialization.
- * When this is called, only the error manager pointer is valid in cinfo!
- */
+    if (!(D_800c76b0.f19a60 & 0x02000000)) {
+        func_8006d628((*(u16 *)(arg0)), (*(u8 *)((s8 *)(arg0) + (3))));
+    }
+    return 0;
+}
 
-GLOBAL void
-jinit_memory_mgr (j_common_ptr cinfo);
+s32 func_80073fb4(void *arg0) {
+    s32 *temp_a2;
+    u16 temp_a1;
 
+    temp_a1 = (*(u16 *)((s8 *)(arg0) + (2)));
+    temp_a2 = (&D_80115090)[(*(u16 *)(arg0))] + ((temp_a1 >> 3) & 0x1C);
+    if ((*(u16 *)((s8 *)(arg0) + (4))) != 0) {
+        *temp_a2 |= 0x80000000U >> (temp_a1 & 0x1F);
+    } else {
+        *temp_a2 &= ~(0x80000000U >> (temp_a1 & 0x1F));
+    }
+    return 0;
+}
+
+s32 func_80074024(u16 *arg0) {
+    extern Unk74024 D_800c76b0;
+
+    (*(u16 *)((s8 *)D_800c76b0.ptr + 0x1A8)) = *arg0;
+    return 0;
+}
+
+s32 func_8007404c(Vec16 *arg0) {
+    extern G800c76b0 D_800c76b0;
+
+    s32 *pos = D_800c76b0.f18288->pos;
+    pos[0] += arg0->x;
+    pos[1] += arg0->y;
+    pos[2] += arg0->z;
+    D_800c76b0.f18288->f00 |= 0x20000;
+    return 0;
+}
+
+s32 func_800740b4(void) {
+    extern S_800c76b0_u11 D_800c76b0;
+    extern S_801152cc *D_801152cc;
+    extern u32 D_801317c4;
+
+    D_800c76b0.f21278 = &func_80074110;
+    D_800c76b0.f20F6E = 0;
+    D_800c76b0.f2148B = D_801152cc->fD;
+    D_801317c4 = D_800c76b0.f19A60;
+    D_800c76b0.f19A60 |= 0xFF000000;
+    return 0;
+}
+
+void func_80074110(void) {
+    extern void func_8004ac04(s32, s32, s32, s32);
+    extern S_800c76b0_u12 D_800c76b0;
+    extern S_800fe288_u12 D_800fe288;
+    extern u8 D_80131780;
+    extern s32 D_801317c4;
+
+    S_800c76b0_u12 *g = &D_800c76b0;
+
+    switch (g->f_20f6e) {
+    case 0:
+        if (func_8008c51c(0x1E) >= 0) {
+            func_8004ac04(0, 0x100, 1, -0x01000000);
+            g->f_20f6e = 1;
+        } else {
+            g->f_19a60 = D_801317c4;
+            func_8004ac04(0, 0x100, 0, -0x01000000);
+            g->f_21278 = 0;
+            g->f_20f6e = 0;
+        }
+        break;
+    case 1:
+        if (!(D_800fe288.f_d00c & 0x80)) {
+            if (!(D_800fe288.f_d00c & 1)) {
+                D_80131780 = 1;
+                g->f_19a3c |= 0x40000;
+            } else {
+                g->f_19a60 = D_801317c4;
+            }
+            g->f_21278 = 0;
+            g->f_20f6e = 0;
+        }
+        break;
+    }
+}
+
+s32 func_80074230(void) {
+    extern Unk74230 D_800c76b0;
+    extern Sub74230 *D_801152cc;
+
+    D_800c76b0.f20F5F = D_801152cc->fD;
+    D_8012bfac = D_801152cc->fF;
+    D_800c76b0.f21278 = &func_80074274;
+    D_800c76b0.f20F6E = 0;
+    return 0;
+}
+
+void func_80074274(void) {
+    extern void func_80077adc(s32, s32);
+    extern GlobalC76B0_u14 D_800c76b0;
+    extern u8 D_8012bfa8;
+    extern u8 D_80131780;
+    extern u32 D_801317c4;
+
+    GlobalC76B0_u14 *g = &D_800c76b0;
+
+    switch (g->f20F6E) {
+    case 0:
+        D_8013a124 = 1;
+        D_8013a126 = 3;
+        D_801317c4 = g->f19A60;
+        g->f19A60 |= 0x7F000000;
+        func_80077adc(0x02150000, 0);
+        g->f20F6E = 1;
+        D_8013a128 = &g->f1A248[g->f20F5F];
+    case 1:
+        D_8013a128->f68 -= D_8013a124;
+        D_8013a124 += D_8013a126;
+        if (D_8013a128->f68 < -399) {
+            g->f20F6E = 2;
+            D_8013a126 *= -1;
+        }
+        break;
+    case 2:
+        D_8013a128->f68 -= D_8013a124;
+        D_8013a124 += D_8013a126;
+        if (D_8013a124 <= 0) {
+            D_8012bfa8 = 1;
+            D_80131780 = 1;
+            D_8013a124 = 0;
+            g->f20F6E = 3;
+            g->f19A5C |= 0x8000;
+        } else {
+            break;
+        }
+    case 3:
+        D_8013a124++;
+        if (D_8013a124 >= 7) {
+            D_8013a128->f68 = 0;
+            g->f20F6E = 0;
+            g->f21278 = 0;
+        }
+        break;
+    }
+}
+
+s32 func_80074464(Arg_74464 *arg0) {
+    extern S_800c76b0_u15 D_800c76b0;
+    extern Sub_1152cc *D_801152cc;
+
+    if (!(D_800c76b0.f18288->f26F & 0x80)) {
+        if (D_800c76b0.f18288->f1F0 & 2) {
+            D_800c76b0.f18288->f1F0 &= ~2;
+        } else {
+            D_800c76b0.f18288->f26F |= 0x80;
+            D_800c76b0.f18288->f1F2 -= arg0->f2;
+            if (D_800c76b0.f18288->f1F2 < 0) {
+                if (D_800c76b0.f18288->f4 != 3) {
+                    D_800c76b0.f18288->f4 = 3;
+                    D_800c76b0.f18288->f5 = 0;
+                    D_800c76b0.f18288->f6 = 0;
+                    D_800c76b0.f18288->f7 = 0;
+                }
+            } else {
+                s32 ang;
+                D_800c76b0.f18288->f4 = 2;
+                D_800c76b0.f18288->f5 = arg0->f1;
+                D_800c76b0.f18288->f6 = 0;
+                D_800c76b0.f18288->f7 = 0;
+                ang = func_80032d14(
+                    (s16)(D_801152cc->f4 + (D_801152cc->f8 >> 1)),
+                    (s16)(D_801152cc->f6 + (D_801152cc->fA >> 1)),
+                    D_800c76b0.f18288->f2A,
+                    D_800c76b0.f18288->f32
+                );
+                ang -= D_800c76b0.f18288->f66;
+                D_800c76b0.f18288->f1E0 = 0xC8;
+                func_80032b5c(D_800c76b0.f18288, ang);
+                func_80052bd0(4, 0);
+                func_80052c6c(0xA, 0x96, 0);
+            }
+        }
+    }
+    return 1;
+}
+
+s32 func_800745c8(void) {
+    extern S_800c76b0_u16 D_800c76b0;
+    extern u8 D_8012bfa8;
+    extern S_80131780 D_80131780;
+
+    D_8012bfa8 = 0;
+    D_80131780.f0 = 1;
+    D_80131780.f44 = D_800c76b0.f19A60;
+    D_800c76b0.f19A5C |= 0x8000;
+    return 0;
+}
+
+s32 func_80074610(S_arg0_u17 *arg0) {
+    extern void func_8004ac04(s32, s32, s32, s32);
+    extern void func_80077adc(s32, s32);
+    extern s32 func_800837ac(void *, u16);
+    extern void func_80083c14(u16);
+    extern S_800c76b0_u17 D_800c76b0;
+    extern s32 D_801152cc;
+    extern S_801317c4 D_801317c4;
+
+    S_800c76b0_u17 *g = &D_800c76b0;
+
+    if (g->f21274 == NULL && g->f19CEF == 0 && !(g->f19A5C & 0x8040)) {
+        if (((u32)arg0 << 1) & 1U) { s32 t0 = arg0->f0; s32 t1 = arg0->f2; D_801152cc = t0 + t1; }
+        if (func_800837ac((g->f215F8 >= 4) ? g->f216B8 : g->f21698, g->f184B0[arg0->f2]->f10) == 0) {
+            if (func_800837ac(&g->f21810, arg0->f0) == 0) {
+                if (func_8008c51c(0x1F) >= 0 || g->f21840 == 0x30) {
+                    g->f18530 = D_801152cc;
+                    g->f20F6D = 1;
+                    g->f21274 = &func_80074860;
+                } else {
+                    func_8004ac04(0, 0x100, 2, 0xFF000000);
+                }
+            } else {
+                g->f18530 = D_801152cc;
+                func_80077adc(0x02280000, 0);
+                g->f1A248[g->f184B0[arg0->f2]->f12].f0 |= 0x11;
+                func_80083c14(arg0->f4);
+                D_801317c4.f0 = D_800c76b0.f19A60;
+                D_800c76b0.f19A60 |= 0xFF000000;
+                D_800c76b0.f19A5C |= 0x40;
+                g->f18294->f4 = -0x7FBC;
+                g->f18294->f8 = -0x7FBC;
+                g->f18294->fC = -0x7F58;
+                g->f18294->f10 = -0x7F58;
+                g->f18294->f6 = -0x7FBC;
+                g->f18294->fA = -0x7F58;
+                g->f18294->fE = -0x7F58;
+                g->f18294->f12 = -0x7FBC;
+                g->f20F6D = 0x23;
+                g->f21274 = &func_80074860;
+            }
+        } else {
+            func_8004ac04(0, 0x100, 4, 0xFF000000);
+        }
+    }
+    return 0;
+}
+
+void func_80074860(void) {
+    extern void func_8004ac04(s32, s32, s32, u32);
+    extern void func_80077adc(u32, s32);
+    extern void func_80083758(void *, u32);
+    extern void func_80083c14(s32);
+    extern S_c76b0 D_800c76b0;
+    extern S_fe288 D_800fe288;
+    extern S_12bfa8 D_8012bfa8;
+    extern S_131780 D_80131780;
+
+    S_c76b0 *g = &D_800c76b0;
+    u8 *cmd = g->f18530 + 12;
+
+    switch (g->f20F6D) {
+        case 0:
+            break;
+        case 1:
+            if (g->f21840 == 48) {
+                D_800fe288.fD00F = 48;
+            } else {
+                D_8013a12c = func_8008c51c(31);
+                D_800fe288.fD00F = 31;
+            }
+            func_8004ac04(0, 0x100, 3, 0xFF000000);
+            g->f20F6D = 2;
+            break;
+        case 2:
+            if (D_800fe288.fD00C & 0x80) {
+                break;
+            }
+            if (!(D_800fe288.fD00C & 1)) {
+                func_80083758(g->f21810, *(u16 *)cmd);
+                func_80077adc(0x02270000, 0);
+                if (g->f21840 == 48) {
+                    D_800fe288.fD00F = 48;
+                } else {
+                    D_800fe288.fD00F = 31;
+                    g->slots[D_8013a12c].f1--;
+                    if (g->slots[D_8013a12c].f1 == 0) {
+                        g->slots[D_8013a12c].f2 = 0;
+                        g->slots[D_8013a12c].f0 = 0;
+                    }
+                    func_8008c568();
+                }
+                func_8004ac04(0, 0x100, 5, 0xFF000000);
+            }
+            g->f21274 = 0;
+            g->f20F6D = 0;
+            break;
+        case 4:
+            if (D_800c76b0.f19A5C & 0x8000) {
+                break;
+            }
+            func_80083c14(g->f21600);
+            D_800c76b0.f19A5C &= ~0x100;
+            g->f1A248[D_8013a130->f6].f0 &= ~0x11;
+            g->f21274 = 0;
+            g->f20F6D = 0;
+            break;
+        case 5:
+            D_8013a134 = g->f18530;
+            D_8013a130 = (Cmd74860 *)(g->f184B0[((u16 *)cmd)[1]] + 12);
+            g->f18530 = g->f184B0[((u16 *)cmd)[1]];
+            D_8012bfa8.f0 = 2;
+            D_800c76b0.f19A5C = (D_800c76b0.f19A5C & ~0x40) | 0x8000;
+            D_80131780.f0 = 1;
+            D_800c76b0.f19A5C |= 0x100;
+            g->f20F55 = D_800fe288.fD00F = ((u8 *)D_8013a130)[1];
+            g->f20F6D--;
+            break;
+        default:
+            g->f20F6D--;
+            break;
+    }
+}
+
+s32 func_80074bac(S74bacArg *arg0) {
+    extern S74bac D_800c76b0;
+    extern u8 D_80131780;
+
+    u8 b3 = arg0->f3;
+    u8 b1 = arg0->f1;
+    D_80131780 = 7;
+    D_800c76b0.f19a40 = b1 + (b3 << 4);
+    return 0;
+}
+
+void func_80074be8(void) {
+    extern S_800c76b0_u20 D_800c76b0;
+
+    S_obj **pp;
+    S_obj *p;
+    S_obj *end;
+
+    if (D_800c76b0.f19C72 >= 0) {
+        D_800c76b0.f19C28 = 0;
+        if (D_800c76b0.f19A5C & 0x200000) {
+            func_800736b0(&D_800e1130, 1, 0x10);
+        }
+        func_800736b0(&D_800e1130, 1, 0);
+        for (pp = D_800e1130.f2C0; pp != D_800c76b0.f1828C; pp++) {
+            p = *pp;
+            if (p->f0 & 1) {
+                p->f1A8 = 0;
+                func_800736b0(p, 2, 0);
+            }
+        }
+        p = D_800e18f8;
+        end = &p[D_800c76b0.f1827C->f2];
+        while (p < end) {
+            if (p->f0 & 1) {
+                p->f1A8 = 0;
+                func_800736b0(p, 4, 0);
+            }
+            p++;
+        }
+        if (D_800c76b0.f19D3C->f0 & 1) {
+            D_800c76b0.f19D3C->f1A8 = 0;
+            func_800736b0(D_800c76b0.f19D3C, 8, 0);
+        }
+    }
+}
+
+s16 func_80074d64(s32 arg0, s32 arg1) {
+    extern s32 func_80083d2c(Vec32 *, Quad16 *);
+    extern s32 func_80083e14(Vec32 *, s16 *);
+    extern S_800c76b0_u21 D_800c76b0;
+
+    Vec32 pt;
+    Quad16 q;
+    u32 count = D_800c76b0.f20F54;
+    u32 found = 0;
+    s32 idx = 0;
+
+    pt.x = arg0;
+    pt.y = 0;
+    pt.z = arg1;
+
+    while (found < count) {
+        Entry_74d64 *e = D_800c76b0.f184B0[idx++];
+        if (e != NULL) {
+            found++;
+            if (e->f0 == 7) {
+                if (e->f1 & 0x80) {
+                    q.x0 = e->f4;
+                    q.z0 = e->f6;
+                    q.x1 = e->f8;
+                    q.z1 = e->fA;
+                    q.x2 = e->fC;
+                    q.z2 = e->fE;
+                    q.x3 = e->f10;
+                    q.z3 = e->f12;
+                    if (func_80083d2c(&pt, &q) != 0) {
+                        return e->f14;
+                    }
+                } else {
+                    if (func_80083e14(&pt, &e->f4) != 0) {
+                        return e->fC;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+u8 func_80074e84(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 func_80083e14(VECTOR *, void *);
+    extern S_800c76b0_u22 D_800c76b0;
+
+    VECTOR v;
+    u8 *p = D_800c76b0.f1827C->f34;
+    s32 cnt = *(s16 *)p;
+
+    p += 2;
+    p += cnt * 12;
+    v.vx = arg0;
+    v.vz = arg1;
+    while (--cnt != -1) {
+        s32 val;
+        p -= 12;
+        val = ((Entry12 *)p)->fA;
+        if (!(val & 0x80) && arg2 == (val & 0x7F)) {
+            if (func_80083e14(&v, p) != 0) {
+                return ((Entry12 *)p)->f9;
+            }
+        }
+    }
+    return 29;
+}

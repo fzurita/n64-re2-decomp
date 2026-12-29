@@ -1,361 +1,216 @@
-/*
- * jdmarker.c
- *
- * Copyright (C) 1991-1994, Thomas G. Lane.
- * This file is part of the Independent JPEG Group's software.
- * For conditions of distribution and use, see the accompanying README file.
- *
- * This file contains routines to decode JPEG datastream markers.
- * Most of the complexity arises from our desire to support input
- * suspension: if not all of the data for a marker is available,
- * we must exit back to the application.  On resumption, we reprocess
- * the marker.
- */
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_106 (2 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-#define JPEG_INTERNALS
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
+typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} VECTOR;
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} SVECTOR;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 pad2[9];
+    u8 fB;
+    u8 padC[6];
+    u16 f12;
+    u8 pad14[4];
+    u16 f18;
+    u8 pad1A[4];
+    u8 f1E;
+    u8 pad1F[3];
+    s16 f22;
+    u8 pad24[0x10];
+    s16 f34;
+    s16 f36;
+    s16 f38;
+} Ent3c61c;
+typedef struct {
+    s32 x, y, z;
+} Vec32;
+typedef struct {
+    u8 b[16];
+} Blk16U;
+typedef struct {
+    s8 f_0x0;
+    s8 f_0x1;
+    u8 pad_2[0x10];
+    u16 f_0x12;
+    u8 pad_14[4];
+    u16 f_0x18;
+    u8 pad_1A[8];
+    s16 f_0x22;
+    u8 pad_24[0x10];
+    s16 f_0x34;
+    s16 f_0x36;
+    s16 f_0x38;
+    u8 pad_3A[0x12];
+    u8 f_0x4C[0x14];
+    Vec32 f_0x60;
+} Obj3C;
+typedef struct {
+    u8 pad_0[9];
+    u8 f_0x9;
+    u8 pad_A[2];
+    u16 f_0xC;
+    u8 pad_E[0x3C];
+    s16 f_0x4A;
+    u8 pad_4C[0x30];
+} Ent3C;
 
+extern s32 D_800e9028;
+extern Blk16U D_800b8774;
+extern Ent3C D_800ebda8[];
 
-typedef enum {			/* JPEG marker codes */
-  M_SOF0  = 0xc0,
-  M_SOF1  = 0xc1,
-  M_SOF2  = 0xc2,
-  M_SOF3  = 0xc3,
-  
-  M_SOF5  = 0xc5,
-  M_SOF6  = 0xc6,
-  M_SOF7  = 0xc7,
-  
-  M_JPG   = 0xc8,
-  M_SOF9  = 0xc9,
-  M_SOF10 = 0xca,
-  M_SOF11 = 0xcb,
-  
-  M_SOF13 = 0xcd,
-  M_SOF14 = 0xce,
-  M_SOF15 = 0xcf,
-  
-  M_DHT   = 0xc4,
-  
-  M_DAC   = 0xcc,
-  
-  M_RST0  = 0xd0,
-  M_RST1  = 0xd1,
-  M_RST2  = 0xd2,
-  M_RST3  = 0xd3,
-  M_RST4  = 0xd4,
-  M_RST5  = 0xd5,
-  M_RST6  = 0xd6,
-  M_RST7  = 0xd7,
-  
-  M_SOI   = 0xd8,
-  M_EOI   = 0xd9,
-  M_SOS   = 0xda,
-  M_DQT   = 0xdb,
-  M_DNL   = 0xdc,
-  M_DRI   = 0xdd,
-  M_DHP   = 0xde,
-  M_EXP   = 0xdf,
-  
-  M_APP0  = 0xe0,
-  M_APP1  = 0xe1,
-  M_APP2  = 0xe2,
-  M_APP3  = 0xe3,
-  M_APP4  = 0xe4,
-  M_APP5  = 0xe5,
-  M_APP6  = 0xe6,
-  M_APP7  = 0xe7,
-  M_APP8  = 0xe8,
-  M_APP9  = 0xe9,
-  M_APP10 = 0xea,
-  M_APP11 = 0xeb,
-  M_APP12 = 0xec,
-  M_APP13 = 0xed,
-  M_APP14 = 0xee,
-  M_APP15 = 0xef,
-  
-  M_JPG0  = 0xf0,
-  M_JPG13 = 0xfd,
-  M_COM   = 0xfe,
-  
-  M_TEM   = 0x01,
-  
-  M_ERROR = 0x100
-} JPEG_MARKER;
+extern u32 func_80033604(void);
 
+void func_8003c61c(void) {
+    extern void func_80038a20(u32, s32, void *, s16 *);
+    extern void func_800609e0(VECTOR *, s16, SVECTOR *, u32);
+    extern void func_80077adc(u32, VECTOR *);
+    extern Ent3c61c *D_800ebb94;
 
-/*
- * Macros for fetching data from the data source module.
- *
- * At all times, cinfo->src->next_input_byte and ->bytes_in_buffer reflect
- * the current restart point; we update them only when we have reached a
- * suitable place to restart if a suspension occurs.
- */
+    VECTOR pos;
+    SVECTOR tbl[2] = {
+        { -2000, 0, 1000, 500 },
+        { -1000, 0, 500, 250 },
+    };
+    u16 off;
 
-/* Declare and initialize local copies of input pointer/count */
-#define INPUT_VARS(cinfo)  \
-	struct jpeg_source_mgr * datasrc = (cinfo)->src;  \
-	const JOCTET * next_input_byte = datasrc->next_input_byte;  \
-	size_t bytes_in_buffer = datasrc->bytes_in_buffer
-
-/* Unload the local copies --- do this only at a restart boundary */
-#define INPUT_SYNC(cinfo)  \
-	( datasrc->next_input_byte = next_input_byte,  \
-	  datasrc->bytes_in_buffer = bytes_in_buffer )
-
-/* Reload the local copies --- seldom used except in MAKE_BYTE_AVAIL */
-#define INPUT_RELOAD(cinfo)  \
-	( next_input_byte = datasrc->next_input_byte,  \
-	  bytes_in_buffer = datasrc->bytes_in_buffer )
-
-/* Internal macro for INPUT_BYTE and INPUT_2BYTES: make a byte available.
- * Note we do *not* do INPUT_SYNC before calling fill_input_buffer,
- * but we must reload the local copies after a successful fill.
- */
-#define MAKE_BYTE_AVAIL(cinfo,action)  \
-	if (bytes_in_buffer == 0) {  \
-	  if (! (*datasrc->fill_input_buffer) (cinfo))  \
-	    { action; }  \
-	  INPUT_RELOAD(cinfo);  \
-	}  \
-	bytes_in_buffer--
-
-/* Read a byte into variable V.
- * If must suspend, take the specified action (typically "return FALSE").
- */
-#define INPUT_BYTE(cinfo,V,action)  \
-	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
-		  V = GETJOCTET(*next_input_byte++); )
-
-/* As above, but read two bytes interpreted as an unsigned 16-bit integer.
- * V should be declared unsigned int or perhaps INT32.
- */
-#define INPUT_2BYTES(cinfo,V,action)  \
-	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
-		  V = ((unsigned int) GETJOCTET(*next_input_byte++)) << 8; \
-		  MAKE_BYTE_AVAIL(cinfo,action); \
-		  V += GETJOCTET(*next_input_byte++); )
-
-
-/*
- * Routines to process JPEG markers.
- *
- * Entry condition: JPEG marker itself has been read and its code saved
- *   in cinfo->unread_marker; input restart point is just after the marker.
- *
- * Exit: if return TRUE, have read and processed any parameters, and have
- *   updated the restart point to point after the parameters.
- *   If return FALSE, was forced to suspend before reaching end of
- *   marker parameters; restart point has not been moved.  Same routine
- *   will be called again after application supplies more input data.
- *
- * This approach to suspension assumes that all of a marker's parameters can
- * fit into a single input bufferload.  This should hold for "normal"
- * markers.  Some COM/APPn markers might have large parameter segments,
- * but we use skip_input_data to get past those, and thereby put the problem
- * on the source manager's shoulders.
- *
- * Note that we don't bother to avoid duplicate trace messages if a
- * suspension occurs within marker parameters.  Other side effects
- * require more care.
- */
-
-
-LOCAL boolean
-get_soi (j_decompress_ptr cinfo)
-/* Process an SOI marker */;
-
-
-
-LOCAL boolean
-get_sof (j_decompress_ptr cinfo)
-/* Process a SOFn marker */;
-
-
-
-LOCAL boolean
-get_sos (j_decompress_ptr cinfo)
-/* Process a SOS marker */;
-
-
-
-METHODDEF boolean
-get_app0 (j_decompress_ptr cinfo)
-/* Process an APP0 marker */;
-
-
-
-METHODDEF boolean
-get_app14 (j_decompress_ptr cinfo)
-/* Process an APP14 marker */;
-
-
-
-LOCAL boolean
-get_dac (j_decompress_ptr cinfo)
-/* Process a DAC marker */;
-
-
-
-LOCAL boolean
-get_dht (j_decompress_ptr cinfo)
-/* Process a DHT marker */;
-
-
-
-LOCAL boolean
-get_dqt (j_decompress_ptr cinfo)
-/* Process a DQT marker */;
-
-
-
-LOCAL boolean
-get_dri (j_decompress_ptr cinfo)
-/* Process a DRI marker */;
-
-
-
-GLOBAL boolean
-skip_variable (j_decompress_ptr cinfo)
-/* Skip over an unknown or uninteresting variable-length marker */
-{
-  INT32 length;
-  INPUT_VARS(cinfo);
-
-  INPUT_2BYTES(cinfo, length, return FALSE);
-  
-  TRACEMS2(cinfo, 1, JTRC_MISC_MARKER, cinfo->unread_marker, (int) length);
-
-  INPUT_SYNC(cinfo);		/* do before skip_input_data */
-  (*cinfo->src->skip_input_data) (cinfo, (long) length - 2L);
-
-  return TRUE;
+    switch (D_800ebb94->f12) {
+        case 0:
+            {
+                s32 idx;
+                idx = D_800ebb94->f1E - 12;
+                pos.vx = D_800ebb94->f34;
+                pos.vy = D_800ebb94->f36;
+                pos.vz = D_800ebb94->f38;
+                D_800ebb94->f18 = 0x8400;
+                D_800ebb94->f0 = 0;
+                D_800ebb94->f1 = 47;
+                off = idx * 0xA00;
+            }
+            if (D_800ebb94->f1E == 12) {
+                func_80077adc(0x01110001, &pos);
+                func_800609e0(&pos, D_800ebb94->f22, &tbl[D_800ebb94->f1E - 12], 0x10020009);
+                pos.vy += 900;
+                func_800609e0(&pos, D_800ebb94->f22, &tbl[D_800ebb94->f1E - 12], 0x10020009);
+            } else {
+                func_80077adc(0x01140001, &pos);
+            }
+            if (D_800ebb94->fB == 0xFF) {
+                D_800ebb94->f36 -= 470;
+            }
+            func_80038a20((off + 0x1700) | 0x031F0000, 0, &D_800e9028, &D_800ebb94->f34);
+            func_80038a20((off + 0x1F00) | 0x040C0000, 0, &D_800e9028, &D_800ebb94->f34);
+            func_80038a20((off + 0x1700) | 0x041D0000, 0, &D_800e9028, &D_800ebb94->f34);
+            D_800ebb94->f12 = 1;
+            break;
+        case 1:
+            D_800ebb94->f12 = 2;
+            break;
+        case 2:
+            D_800ebb94->f12 = 3;
+            break;
+        case 3:
+            D_800ebb94->f12 = 4;
+            break;
+        case 4:
+            if (D_800ebb94->fB == 0xFF) {
+                D_800ebb94->f36 -= 600;
+            }
+            func_80038a20(0x04152700, 0, &D_800e9028, &D_800ebb94->f34);
+            {
+                Ent3c61c *p = D_800ebb94;
+                p->f1 = 0;
+                p->f0 = 0;
+                p->f18 = 0;
+            }
+            break;
+    }
 }
 
+void func_8003c8d4(void) {
+    extern u32 func_80038a20(s32, s16, void *, s32);
+    extern void func_800609e0(Vec32 *, s16, void *, s32);
+    extern void func_80077adc(s32, Vec32 *);
+    extern Obj3C *D_800ebb94;
 
-/*
- * Find the next JPEG marker, save it in cinfo->unread_marker.
- * Returns FALSE if had to suspend before reaching a marker;
- * in that case cinfo->unread_marker is unchanged.
- *
- * Note that the result might not be a valid marker code,
- * but it will never be 0 or FF.
- */
+    Vec32 saved;
+    Blk16U blk;
+    Obj3C *obj;
+    u32 idx;
 
-LOCAL boolean
-next_marker (j_decompress_ptr cinfo);
+    blk = D_800b8774;
+    obj = D_800ebb94;
+    switch (obj->f_0x12) {
+    case 0:
+        saved.x = obj->f_0x60.x;
+        saved.y = obj->f_0x60.y;
+        saved.z = obj->f_0x60.z;
+        obj->f_0x12 = 1;
+        obj->f_0x18 = 0x8000;
+        obj->f_0x60.x = obj->f_0x34;
+        obj->f_0x60.y = obj->f_0x36;
+        obj->f_0x60.z = obj->f_0x38;
+        obj->f_0x0 = 0;
+        D_800ebb94->f_0x1 = 0x30;
+        func_80077adc(0x01120001, &D_800ebb94->f_0x60);
+        if (!(D_800ebb94->f_0x18 & 0x80)) {
+            func_800609e0(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[0], 0x2000A);
+            saved.y += 0x708;
+            func_800609e0(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[0], 0x2000A);
+            saved.y += 0x708;
+            func_80038a20(0x040C2800, 0, D_800ebb94->f_0x4C, 0);
+            func_80038a20(0x041D2700, 0, D_800ebb94->f_0x4C, 0);
 
+            idx = (u8)func_80038a20((((func_80033604() & 7) * 0x300) + 0x1C00) | 0x05050000,
+                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)func_80033604() % 40)),
+                                    D_800ebb94->f_0x4C, 0);
+            if (idx < 0xFFU) {
+                D_800ebda8[idx].f_0xC += (u8)((u8)func_80033604() % 25);
+                D_800ebda8[idx].f_0x9 += func_80033604() & 7;
+                D_800ebda8[idx].f_0x4A = 1;
+            }
 
+            idx = (u8)func_80038a20((((func_80033604() & 7) * 0x300) + 0x1C00) | 0x05050000,
+                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)func_80033604() % 80) + 0x190),
+                                    D_800ebb94->f_0x4C, 0);
+            if (idx < 0xFFU) {
+                D_800ebda8[idx].f_0xC += (u8)((u8)func_80033604() % 25);
+                D_800ebda8[idx].f_0x9 += func_80033604() & 7;
+                D_800ebda8[idx].f_0x4A = 1;
+            }
 
-LOCAL boolean
-first_marker (j_decompress_ptr cinfo)
-/* Like next_marker, but used to obtain the initial SOI marker. */
-/* For this marker, we do not allow preceding garbage or fill; otherwise,
- * we might well scan an entire input file before realizing it ain't JPEG.
- * If an application wants to process non-JFIF files, it must seek to the
- * SOI before calling the JPEG library.
- */;
-
-
-
-/*
- * Read markers until SOS or EOI.
- *
- * Returns same codes as are defined for jpeg_read_header,
- * but HEADER_OK and HEADER_TABLES_ONLY merely indicate which marker type
- * stopped the scan --- they do not necessarily mean the file is valid.
- */
-
-METHODDEF int
-read_markers (j_decompress_ptr cinfo);
-
-
-
-/*
- * Read a restart marker, which is expected to appear next in the datastream;
- * if the marker is not there, take appropriate recovery action.
- * Returns FALSE if suspension is required.
- *
- * This is called by the entropy decoder after it has read an appropriate
- * number of MCUs.  cinfo->unread_marker may be nonzero if the entropy decoder
- * has already read a marker from the data source.  Under normal conditions
- * cinfo->unread_marker will be reset to 0 before returning; if not reset,
- * it holds a marker which the decoder will be unable to read past.
- */
-
-METHODDEF boolean
-read_restart_marker (j_decompress_ptr cinfo);
-
-
-
-/*
- * This is the default resync_to_restart method for data source managers
- * to use if they don't have any better approach.  Some data source managers
- * may be able to back up, or may have additional knowledge about the data
- * which permits a more intelligent recovery strategy; such managers would
- * presumably supply their own resync method.
- *
- * read_restart_marker calls resync_to_restart if it finds a marker other than
- * the restart marker it was expecting.  (This code is *not* used unless
- * a nonzero restart interval has been declared.)  cinfo->unread_marker is
- * the marker code actually found (might be anything, except 0 or FF).
- * The desired restart marker is indicated by cinfo->marker->next_restart_num.
- * This routine is supposed to apply whatever error recovery strategy seems
- * appropriate in order to position the input stream to the next data segment.
- * Note that cinfo->unread_marker is treated as a marker appearing before
- * the current data-source input point; usually it should be reset to zero
- * before returning.
- * Returns FALSE if suspension is required.
- *
- * This implementation is substantially constrained by wanting to treat the
- * input as a data stream; this means we can't back up.  Therefore, we have
- * only the following actions to work with:
- *   1. Simply discard the marker and let the entropy decoder resume at next
- *      byte of file.
- *   2. Read forward until we find another marker, discarding intervening
- *      data.  (In theory we could look ahead within the current bufferload,
- *      without having to discard data if we don't find the desired marker.
- *      This idea is not implemented here, in part because it makes behavior
- *      dependent on buffer size and chance buffer-boundary positions.)
- *   3. Leave the marker unread (by failing to zero cinfo->unread_marker).
- *      This will cause the entropy decoder to process an empty data segment,
- *      inserting dummy zeroes, and then we will reprocess the marker.
- *
- * #2 is appropriate if we think the desired marker lies ahead, while #3 is
- * appropriate if the found marker is a future restart marker (indicating
- * that we have missed the desired restart marker, probably because it got
- * corrupted).
- * We apply #2 or #3 if the found marker is a restart marker no more than
- * two counts behind or ahead of the expected one.  We also apply #2 if the
- * found marker is not a legal JPEG marker code (it's certainly bogus data).
- * If the found marker is a restart marker more than 2 counts away, we do #1
- * (too much risk that the marker is erroneous; with luck we will be able to
- * resync at some future point).
- * For any valid non-restart JPEG marker, we apply #3.  This keeps us from
- * overrunning the end of a scan.  An implementation limited to single-scan
- * files might find it better to apply #2 for markers other than EOI, since
- * any other marker would have to be bogus data in that case.
- */
-
-GLOBAL boolean
-jpeg_resync_to_restart (j_decompress_ptr cinfo);
-
-
-
-/*
- * Reset marker processing state to begin a fresh datastream.
- */
-
-METHODDEF void
-reset_marker_reader (j_decompress_ptr cinfo);
-
-
-
-/*
- * Initialize the marker reader module.
- */
-
-GLOBAL void
-jinit_marker_reader (j_decompress_ptr cinfo);
-
+            idx = (u8)func_80038a20((((func_80033604() & 7) * 0x300) + 0x1C00) | 0x05050000,
+                                    (s16)(D_800ebb94->f_0x22 + (u8)((u8)func_80033604() % 80) - 0x190),
+                                    D_800ebb94->f_0x4C, 0);
+            if (idx < 0xFFU) {
+                D_800ebda8[idx].f_0xC += (u8)((u8)func_80033604() % 25);
+                D_800ebda8[idx].f_0x9 += func_80033604() & 7;
+                D_800ebda8[idx].f_0x4A = 1;
+            }
+        } else {
+            func_800609e0(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[8], 0x2000A);
+            saved.y -= 0x708;
+            func_800609e0(&D_800ebb94->f_0x60, D_800ebb94->f_0x22, &blk.b[8], 0x2000A);
+            saved.y += 0x708;
+            func_80038a20(0x040C2800, 0, D_800ebb94->f_0x4C, 0);
+            func_80038a20(0x041D2700, 0, D_800ebb94->f_0x4C, 0);
+        }
+        D_800ebb94->f_0x60.x = saved.x;
+        D_800ebb94->f_0x60.y = saved.y;
+        D_800ebb94->f_0x60.z = saved.z;
+        break;
+    case 1:
+        obj->f_0x1 = 0;
+        obj->f_0x0 = 0;
+        obj->f_0x18 = 0;
+        break;
+    }
+}

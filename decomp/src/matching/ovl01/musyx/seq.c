@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/musyx/runtime/seq (31 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 typedef struct RS_PAGE_N64 {
   u16 macro;

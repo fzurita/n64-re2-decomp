@@ -1,6 +1,6 @@
 /* Merged Pure-C TU: main/musyx/runtime/synthmacros (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 #include "types.h"
 
 typedef struct SYNTH_VOICE_RS {

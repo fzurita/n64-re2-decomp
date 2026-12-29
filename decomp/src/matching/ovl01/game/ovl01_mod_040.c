@@ -1,106 +1,117 @@
-#define JPEG_INTERNALS
-#include "ijg_v5/jinclude.h"
-#include "ijg_v5/jpeglib.h"
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_093 (4 TUs, profile=gcc281_o2_asn64) */
+#include "types.h"
 
-#define INPUT_VARS(cinfo)  \
-	struct jpeg_source_mgr * datasrc = (cinfo)->src;  \
-	const JOCTET * next_input_byte = datasrc->next_input_byte;  \
-	size_t bytes_in_buffer = datasrc->bytes_in_buffer
+typedef struct S311d0A S311d0A;
+typedef struct {
+    u8 pad0[0x1C];
+    u8 **(*f1c)(S311d0A *, s32, s32, s32);
+} S311d0Mem;
+struct S311d0A {
+    u8 pad0[4];
+    S311d0Mem *f04;
+    u8 pad1[0x5C - 8];
+    u32 f5c;
+};
+typedef struct {
+    u8 pad0[0x10];
+    u8 **f10;
+    u8 pad1[0x1C - 0x14];
+    s32 f1c;
+    u8 pad2[0x28 - 0x20];
+    s32 f28;
+    s32 f2c;
+} S311d0B;
+typedef struct S31298A S31298A;
+typedef struct {
+    u8 pad0[0x1C];
+    s32 *(*f1c)(S31298A *, s32, s32, s32);
+} S31298Mem;
+struct S31298A {
+    u8 pad0[4];
+    S31298Mem *f04;
+    u8 pad1[0x5C - 8];
+    s32 f5c;
+    s32 f60;
+};
+typedef struct {
+    u8 pad0[0xC];
+    s32 f0c;
+    u8 pad1[0x1C - 0x10];
+    s32 f1c;
+} S31298B;
 
-#define INPUT_SYNC(cinfo)  \
-	( datasrc->next_input_byte = next_input_byte,  \
-	  datasrc->bytes_in_buffer = bytes_in_buffer )
+extern s32 D_800ea280;
+extern s32 D_801137d8;
+extern s32 D_801137dc;
 
-#define INPUT_RELOAD(cinfo)  \
-	( next_input_byte = datasrc->next_input_byte,  \
-	  bytes_in_buffer = datasrc->bytes_in_buffer )
+extern void func_8009ef50(s32, s32, s32, s32, s32, s32, s32);
+extern s32 func_8002d330();
 
-#define MAKE_BYTE_AVAIL(cinfo,action)  \
-	if (bytes_in_buffer == 0) {  \
-	  if (! (*datasrc->fill_input_buffer) (cinfo))  \
-	    { action; }  \
-	  INPUT_RELOAD(cinfo);  \
-	}  \
-	bytes_in_buffer--
+void func_800311d0(S311d0A *arg0, S311d0B *arg1) {
+    u8 **buf;
+    u8 *src;
+    u8 *dst;
+    u32 cnt;
+    s32 pad;
 
-#define INPUT_BYTE(cinfo,V,action)  \
-	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
-		  V = GETJOCTET(*next_input_byte++); )
+    buf = arg0->f04->f1c(arg0, arg1->f1c, arg1->f2c, 1);
+    arg1->f2c++;
+    src = *arg1->f10;
+    dst = *buf;
+    for (cnt = arg0->f5c; cnt > 0; cnt--) {
+        dst[2] = *src++;
+        dst[1] = *src++;
+        dst[0] = *src++;
+        dst += 3;
+    }
+    pad = arg1->f28;
+    while (--pad >= 0) {
+        *dst++ = 0;
+    }
+}
 
-#define INPUT_2BYTES(cinfo,V,action)  \
-	MAKESTMT( MAKE_BYTE_AVAIL(cinfo,action); \
-		  V = ((unsigned int) GETJOCTET(*next_input_byte++)) << 8; \
-		  MAKE_BYTE_AVAIL(cinfo,action); \
-		  V += GETJOCTET(*next_input_byte++); )
+void func_80031290(void) {
 
-GLOBAL boolean
-func_8002afa4 (j_decompress_ptr cinfo)
-{
-  INT32 length;
-  int c, ci;
-  jpeg_component_info * compptr;
-  INPUT_VARS(cinfo);
+}
 
-  INPUT_2BYTES(cinfo, length, return FALSE);
+void func_80031298(S31298A *arg0, S31298B *arg1) {
+    s32 f0c = arg1->f0c;
+    s32 f5c = arg0->f5c;
+    s32 f60 = arg0->f60;
+    s32 *p = arg0->f04->f1c(arg0, arg1->f1c, 0, 0);
 
-  INPUT_BYTE(cinfo, cinfo->data_precision, return FALSE);
-  INPUT_2BYTES(cinfo, cinfo->image_height, return FALSE);
-  INPUT_2BYTES(cinfo, cinfo->image_width, return FALSE);
-  INPUT_BYTE(cinfo, cinfo->num_components, return FALSE);
+    if (D_800ea280 != 0) {
+        func_8009ef50(*p, f0c, f5c, f60, D_801137d8, D_801137dc, D_801137d8);
+    }
+}
 
-  length -= 8;
+s32 func_8003132c(s32 arg0, s32 arg1) {
+    s32 var_s0;
+    void *temp_v0;
+    void *temp_v1;
 
-  TRACEMS4(cinfo, 1, JTRC_SOF, cinfo->unread_marker,
-	   (int) cinfo->image_width, (int) cinfo->image_height,
-	   cinfo->num_components);
-
-  if (cinfo->marker->saw_SOF)
-    ERREXIT(cinfo, JERR_SOF_DUPLICATE);
-
-  if (cinfo->image_height <= 0 || cinfo->image_width <= 0
-      || cinfo->num_components <= 0)
-    ERREXIT(cinfo, JERR_EMPTY_IMAGE);
-
-  if ((long) cinfo->image_height > (long) JPEG_MAX_DIMENSION ||
-      (long) cinfo->image_width > (long) JPEG_MAX_DIMENSION)
-    ERREXIT1(cinfo, JERR_IMAGE_TOO_BIG, (unsigned int) JPEG_MAX_DIMENSION);
-
-  if (cinfo->data_precision != BITS_IN_JSAMPLE)
-    ERREXIT1(cinfo, JERR_BAD_PRECISION, cinfo->data_precision);
-
-  if (cinfo->num_components > MAX_COMPONENTS)
-    ERREXIT2(cinfo, JERR_COMPONENT_COUNT, cinfo->num_components,
-	     MAX_COMPONENTS);
-
-  if (length != (cinfo->num_components * 3))
-    ERREXIT(cinfo, JERR_BAD_LENGTH);
-
-  if (cinfo->comp_info == NULL)
-    cinfo->comp_info = (jpeg_component_info *) (*cinfo->mem->alloc_small)
-			((j_common_ptr) cinfo, JPOOL_IMAGE,
-			 cinfo->num_components * SIZEOF(jpeg_component_info));
-
-  ci = 0;
-  compptr = cinfo->comp_info;
-  while (1) {
-    if (ci >= cinfo->num_components)
-      break;
-    compptr->component_index = ci;
-    INPUT_BYTE(cinfo, compptr->component_id, return FALSE);
-    INPUT_BYTE(cinfo, c, return FALSE);
-    compptr->h_samp_factor = (c >> 4) & 15;
-    compptr->v_samp_factor = (c     ) & 15;
-    INPUT_BYTE(cinfo, compptr->quant_tbl_no, return FALSE);
-
-    TRACEMS4(cinfo, 1, JTRC_SOF_COMPONENT,
-	     compptr->component_id, compptr->h_samp_factor,
-	     compptr->v_samp_factor, compptr->quant_tbl_no);
-    ci++;
-    compptr++;
-  }
-
-  cinfo->marker->saw_SOF = TRUE;
-
-  INPUT_SYNC(cinfo);
-  return TRUE;
+    temp_v0 = (*(void *(**)(s32, s32, s32))((*(s32 **)((s8 *)(arg0) + (4)))))(arg0, 1, 0x30);
+    (*(void (**)())(temp_v0)) = func_80031290;
+    (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (8))) = func_80031298;
+    (*(s32 *)((s8 *)(temp_v0) + (0x18))) = arg1;
+    (*(s32 (**)(s32, s32))((s8 *)(temp_v0) + (4))) = func_800311d0;
+    func_8002d330(arg0);
+    var_s0 = (*(s32 *)((s8 *)(arg0) + (0x5C))) * (*(s32 *)((s8 *)(arg0) + (0x68)));
+    (*(s32 *)((s8 *)(temp_v0) + (0x20))) = var_s0;
+    if (var_s0 & 3) {
+        do {
+            var_s0 += 1;
+        } while (var_s0 & 3);
+    }
+    (*(s32 *)((s8 *)(temp_v0) + (0x24))) = var_s0;
+    (*(s32 *)((s8 *)(temp_v0) + (0x28))) = (s32) (var_s0 - (*(s32 *)((s8 *)(temp_v0) + (0x20))));
+    (*(s32 *)((s8 *)(temp_v0) + (0x1C))) = (*(s32 (**)(s32, s32, s32, s32, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (0x10)))(arg0, 1, var_s0, (*(s32 *)((s8 *)(arg0) + (0x60))), 1);
+    (*(s32 *)((s8 *)(temp_v0) + (0x2C))) = 0;
+    temp_v1 = (*(s32 **)((s8 *)(arg0) + (8)));
+    if (temp_v1 != NULL) {
+        (*(s32 *)((s8 *)(temp_v1) + (0x18))) = (s32) ((*(s32 *)((s8 *)(temp_v1) + (0x18))) + 1);
+    }
+    (*(s32 *)((s8 *)(temp_v0) + (0x10))) = (*(s32 (**)(s32, s32, s32, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (4)))) + (8)))(arg0, 1, var_s0, 1);
+    (*(s32 *)((s8 *)(temp_v0) + (0x14))) = 1;
+    return (s32) temp_v0;
 }

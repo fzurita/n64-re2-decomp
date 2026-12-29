@@ -1,7 +1,16 @@
-/* MATCHING TIER-1 C FUNCTION: osCreateMesgQueue (legacy: osCreateMesgQueue) @ 0x4003c430 (44 B, profile=ido53_o1_mul) */
 /* libultra: src/os/createmesgqueue.c (osCreateMesgQueue) */
 
-#include "f5_main_types.h"
+#include "types.h"
+
+typedef struct {
+    F5Ptr32 mtqueue;
+    F5Ptr32 fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    F5Ptr32 msg;
+} MsgQ;
+
 extern s32 msgq_ptr_slot;
 void osCreateMesgQueue(MsgQ *mq, void *msg, s32 count) {
     mq->mtqueue = (F5Ptr32)(u32)&msgq_ptr_slot;

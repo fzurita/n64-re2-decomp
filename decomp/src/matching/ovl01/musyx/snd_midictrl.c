@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/musyx/runtime/snd_midictrl (29 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
-#include "bfn_constants.h"
+#include "re2_constants.h"
 
 extern u8 g_musyx_snd_active;
 extern u8 msx_synthInfo_voiceNum;

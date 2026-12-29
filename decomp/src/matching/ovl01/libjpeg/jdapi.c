@@ -1,0 +1,360 @@
+/* Merged Pure-C TU: ovl01/game/ovl01_mod_006 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#define JPEG_INTERNALS
+#include "types.h"
+#include "ijg_v5/jinclude.h"
+#include "ijg_v5/jpeglib.h"
+
+typedef struct {
+    s32 f00;
+    s32 f04;
+    s32 f08;
+    s32 f0c;
+    s32 f10;
+    s32 f14;
+    u8 pad18[0x64];
+    s32 f7c[4];
+    s32 f8c[4];
+    s32 f9c[4];
+    u8 padac[0x68];
+    s32 f114;
+    u8 pad118[0x5c];
+    s32 f174;
+} S28450;
+typedef struct { s32 f0, f4, f8, fc; s32 arr[16]; } Sub174;
+typedef struct { void (*fn)(void); u8 pad[0x10]; s32 f14; s32 f18; } Err;
+typedef struct { Err *err; u8 pad[0x170]; Sub174 *f174; } Ctx;
+
+extern s32 func_8002d188();
+extern s32 func_8002fc00();
+extern s32 func_80030d68();
+extern s32 func_800283b0();
+GLOBAL void
+jpeg_create_decompress (j_decompress_ptr cinfo);
+GLOBAL void
+jpeg_destroy_decompress (j_decompress_ptr cinfo);
+GLOBAL void
+jpeg_set_marker_processor (j_decompress_ptr cinfo, int marker_code,
+			   jpeg_marker_parser_method routine);
+GLOBAL int
+jpeg_read_header (j_decompress_ptr cinfo, boolean require_image);
+GLOBAL JDIMENSION
+jpeg_read_scanlines (j_decompress_ptr cinfo, JSAMPARRAY scanlines,
+		     JDIMENSION max_lines);
+GLOBAL JDIMENSION
+jpeg_read_raw_data (j_decompress_ptr cinfo, JSAMPIMAGE data,
+		    JDIMENSION max_lines);
+GLOBAL boolean
+jpeg_finish_decompress (j_decompress_ptr cinfo);
+GLOBAL void
+jpeg_abort_decompress (j_decompress_ptr cinfo);
+extern s32 func_8002857c();
+
+void func_80028450(S28450 *arg0) {
+    s32 temp_s0;
+    s32 i;
+
+    temp_s0 = arg0->f00;
+    func_8002fc00(arg0, 0, 0x190);
+    arg0->f0c = 1;
+    arg0->f00 = temp_s0;
+    func_80030d68(arg0);
+    arg0->f08 = 0;
+    arg0->f14 = 0;
+    for (i = 3; i >= 0; i--) {
+        arg0->f7c[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        arg0->f8c[i] = 0;
+        arg0->f9c[i] = 0;
+    }
+    arg0->f114 = 0;
+    arg0->f174 = 0;
+    func_8002d188(arg0);
+    arg0->f10 = 0xC8;
+}
+
+void func_800284f4(void) {
+    func_800283b0();
+}
+
+void func_80028510(Ctx *arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0xFE) {
+        arg0->f174->fc = arg2;
+        return;
+    }
+    if ((u32)(arg1 - 0xE0) < 0x10U) {
+        arg0->f174->arr[arg1 - 0xE0] = arg2;
+        return;
+    }
+    arg0->err->f14 = 0x3C;
+    arg0->err->f18 = arg1;
+    arg0->err->fn();
+}
+
+#define JPEG_INTERNALS
+GLOBAL void
+default_decompress_parms (j_decompress_ptr cinfo)
+{
+  /* Guess the input colorspace, and set output colorspace accordingly. */
+  /* (Wish JPEG committee had provided a real way to specify this...) */
+  /* Note application may override our guesses. */
+  switch (cinfo->num_components) {
+  case 1:
+    cinfo->jpeg_color_space = JCS_GRAYSCALE;
+    cinfo->out_color_space = JCS_GRAYSCALE;
+    break;
+    
+  case 3:
+    if (cinfo->saw_JFIF_marker) {
+      cinfo->jpeg_color_space = JCS_YCbCr; /* JFIF implies YCbCr */
+    } else if (cinfo->saw_Adobe_marker) {
+      switch (cinfo->Adobe_transform) {
+      case 0:
+	cinfo->jpeg_color_space = JCS_RGB;
+	break;
+      case 1:
+	cinfo->jpeg_color_space = JCS_YCbCr;
+	break;
+      default:
+	WARNMS1(cinfo, JWRN_ADOBE_XFORM, cinfo->Adobe_transform);
+	cinfo->jpeg_color_space = JCS_YCbCr; /* assume it's YCbCr */
+	break;
+      }
+    } else {
+      /* Saw no special markers, try to guess from the component IDs */
+      int cid0 = cinfo->comp_info[0].component_id;
+      int cid1 = cinfo->comp_info[1].component_id;
+      int cid2 = cinfo->comp_info[2].component_id;
+
+      if (cid0 == 1 && cid1 == 2 && cid2 == 3)
+	cinfo->jpeg_color_space = JCS_YCbCr; /* assume JFIF w/out marker */
+      else if (cid0 == 82 && cid1 == 71 && cid2 == 66)
+	cinfo->jpeg_color_space = JCS_RGB; /* ASCII 'R', 'G', 'B' */
+      else {
+	TRACEMS3(cinfo, 1, JTRC_UNKNOWN_IDS, cid0, cid1, cid2);
+	cinfo->jpeg_color_space = JCS_YCbCr; /* assume it's YCbCr */
+      }
+    }
+    /* Always guess RGB is proper output colorspace. */
+    cinfo->out_color_space = JCS_RGB;
+    break;
+    
+  case 4:
+    if (cinfo->saw_Adobe_marker) {
+      switch (cinfo->Adobe_transform) {
+      case 0:
+	cinfo->jpeg_color_space = JCS_CMYK;
+	break;
+      case 2:
+	cinfo->jpeg_color_space = JCS_YCCK;
+	break;
+      default:
+	WARNMS1(cinfo, JWRN_ADOBE_XFORM, cinfo->Adobe_transform);
+	cinfo->jpeg_color_space = JCS_YCCK; /* assume it's YCCK */
+	break;
+      }
+    } else {
+      /* No special markers, assume straight CMYK. */
+      cinfo->jpeg_color_space = JCS_CMYK;
+    }
+    cinfo->out_color_space = JCS_CMYK;
+    break;
+    
+  default:
+    cinfo->jpeg_color_space = JCS_UNKNOWN;
+    cinfo->out_color_space = JCS_UNKNOWN;
+    break;
+  }
+
+  /* Set defaults for other decompression parameters. */
+  cinfo->scale_num = 1;		/* 1:1 scaling */
+  cinfo->scale_denom = 1;
+  cinfo->output_gamma = 1.0;
+  cinfo->raw_data_out = FALSE;
+  cinfo->quantize_colors = FALSE;
+  /* We set these in case application only sets quantize_colors. */
+  cinfo->two_pass_quantize = TRUE;
+  cinfo->dither_mode = JDITHER_FS;
+  cinfo->desired_number_of_colors = 256;
+  cinfo->colormap = NULL;
+  /* DCT algorithm preference */
+  cinfo->dct_method = JDCT_IFAST;
+  cinfo->do_fancy_upsampling = FALSE;
+}
+
+s32 func_80028780(void *arg0, s32 arg1) {
+    s32 temp_v0;
+    s32 temp_v1;
+    s32 var_v0;
+
+    temp_v1 = (*(s32 *)((s8 *)(arg0) + (0x10)));
+    if (temp_v1 == 0xC8) {
+        (*(s32 (**)())((s8 *)((*(s32 **)(arg0))) + (0x10)))();
+        (*(s32 (**)(void *))((*(s32 **)((s8 *)(arg0) + (0x174)))))(arg0);
+        (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x14)))) + (8)))(arg0);
+        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xC9;
+    } else if (temp_v1 != 0xC9) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
+        (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+    }
+    temp_v0 = (*(s32 (**)(void *))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (4)))(arg0);
+    switch (temp_v0) {
+    case 0:
+        func_8002857c(arg0);
+        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xCA;
+        break;
+    case 1:
+        if ((*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x174)))) + (0x54))) != 0) {
+            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x33;
+            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        }
+        if (arg1 != 0) {
+            (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x2B;
+            (*(s32 (**)(void *))((*(s32 **)(arg0))))(arg0);
+        }
+        (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xC8;
+        break;
+    case 2:
+        break;
+    }
+    return temp_v0;
+}
+
+GLOBAL void
+jpeg_start_decompress (j_decompress_ptr cinfo)
+{
+  JDIMENSION chunk_ctr, last_chunk_ctr;
+
+  if (cinfo->global_state != DSTATE_READY)
+    ERREXIT1(cinfo, JERR_BAD_STATE, cinfo->global_state);
+  /* Perform master selection of active modules */
+  jinit_master_decompress(cinfo);
+  /* Do all but the final (output) pass, and set up for that one. */
+  for (;;) {
+    (*cinfo->master->prepare_for_pass) (cinfo);
+    if (cinfo->master->is_last_pass)
+      break;
+    chunk_ctr = 0;
+    while (chunk_ctr < cinfo->main->num_chunks) {
+      /* Call progress monitor hook if present */
+      if (cinfo->progress != NULL) {
+	cinfo->progress->pass_counter = (long) chunk_ctr;
+	cinfo->progress->pass_limit = (long) cinfo->main->num_chunks;
+	(*cinfo->progress->progress_monitor) ((j_common_ptr) cinfo);
+      }
+      /* Process some data */
+      last_chunk_ctr = chunk_ctr;
+      (*cinfo->main->process_data) (cinfo, (JSAMPARRAY) NULL,
+				    &chunk_ctr, (JDIMENSION) 0);
+      if (chunk_ctr == last_chunk_ctr) /* check for failure to make progress */
+	ERREXIT(cinfo, JERR_CANT_SUSPEND);
+    }
+    (*cinfo->master->finish_pass) (cinfo);
+  }
+  /* Ready for application to drive last pass through jpeg_read_scanlines
+   * or jpeg_read_raw_data.
+   */
+  cinfo->output_scanline = 0;
+  cinfo->global_state = (cinfo->raw_data_out ? DSTATE_RAW_OK : DSTATE_SCANNING);
+}
+
+s32 func_80028a20(s32 arg0, s32 arg1, s32 arg2) {
+    s32 sp10;
+    void *temp_v1;
+
+    if ((*(s32 *)((s8 *)(arg0) + (0x10))) != 0xCB) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
+        (*(s32 (**)())((*(s32 **)(arg0))))();
+    }
+    if ((u32) (*(u32 *)((s8 *)(arg0) + (0x78))) >= (u32) (*(u32 *)((s8 *)(arg0) + (0x60)))) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x6D;
+        (*(s32 (**)(s32, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, -1);
+    }
+    temp_v1 = (*(s32 **)((s8 *)(arg0) + (8)));
+    if (temp_v1 != NULL) {
+        (*(u32 *)((s8 *)(temp_v1) + (4))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x78)));
+        (*(u32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (8)))) + (8))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x60)));
+        (*(s32 (**)(s32))((*(s32 **)((s8 *)(arg0) + (8)))))(arg0);
+    }
+    sp10 = 0;
+    (*(s32 (**)(s32, s32, s32 *, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x168)))) + (4)))(arg0, arg1, &sp10, arg2);
+    do { (*(u32 *)((s8 *)(arg0) + (0x78))) = (u32) ((*(u32 *)((s8 *)(arg0) + (0x78))) + sp10); } while (0);
+    return sp10;
+}
+
+u32 func_80028b1c(void *arg0, s32 arg1, u32 arg2) {
+    u32 temp_lo;
+    u32 temp_v1;
+    void *temp_v0;
+
+    if ((*(s32 *)((s8 *)(arg0) + (0x10))) != 0xCC) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0xE;
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x18))) = (s32) (*(s32 *)((s8 *)(arg0) + (0x10)));
+        (*(s32 (**)())((*(s32 **)(arg0))))();
+    }
+    temp_v1 = (*(u32 *)((s8 *)(arg0) + (0x78)));
+    if (temp_v1 >= (u32) (*(u32 *)((s8 *)(arg0) + (0x60)))) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x6D;
+        (*(s32 (**)(void *, s32))((s8 *)((*(s32 **)(arg0))) + (4)))(arg0, -1);
+        return 0U;
+    }
+    temp_v0 = (*(s32 **)((s8 *)(arg0) + (8)));
+    if (temp_v0 != NULL) {
+        (*(u32 *)((s8 *)(temp_v0) + (4))) = temp_v1;
+        (*(u32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (8)))) + (8))) = (u32) (*(u32 *)((s8 *)(arg0) + (0x60)));
+        (*(s32 (**)(void *))((*(s32 **)((s8 *)(arg0) + (8)))))(arg0);
+    }
+    temp_lo = (*(s32 *)((s8 *)(arg0) + (0x108))) * (*(s32 *)((s8 *)(arg0) + (0x10C)));
+    if (arg2 < temp_lo) {
+        (*(s32 *)((s8 *)((*(s32 **)(arg0))) + (0x14))) = 0x10;
+        (*(s32 (**)())((*(s32 **)(arg0))))(arg0);
+    }
+    if ((*(s32 (**)(void *, s32))((s8 *)((*(s32 **)((s8 *)(arg0) + (0x16C)))) + (4)))(arg0, arg1) == 0) {
+        return 0U;
+    }
+    (*(u32 *)((s8 *)(arg0) + (0x78))) = (u32) ((*(u32 *)((s8 *)(arg0) + (0x78))) + temp_lo);
+    return temp_lo;
+}
+
+s32 func_80028c58(void *arg0) {
+    extern void func_80028350(void *);
+
+    s32 state;
+
+    state = *(s32 *)((s8 *)arg0 + 0x10);
+    if (state == 0xCB || state == 0xCC) {
+        if (*(u32 *)((s8 *)arg0 + 0x78) < *(u32 *)((s8 *)arg0 + 0x60)) {
+            *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0x3B;
+            (*(void (**)())(*(s32 **)arg0))();
+        }
+        (*(void (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x164)) + 4))(arg0);
+        *(s32 *)((s8 *)arg0 + 0x10) = 0xCD;
+    } else if (state != 0xCD) {
+        *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0xE;
+        *(s32 *)((s8 *)(*(s32 **)arg0) + 0x18) = *(s32 *)((s8 *)arg0 + 0x10);
+        (*(void (**)(void *))(*(s32 **)arg0))(arg0);
+    }
+    if (*(s32 *)((s8 *)(*(s32 **)((s8 *)arg0 + 0x164)) + 0xC) == 0) {
+        switch ((*(s32 (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x174)) + 4))(arg0)) {
+        case 0:
+            *(s32 *)((s8 *)(*(s32 **)arg0) + 0x14) = 0x1D;
+            (*(void (**)(void *))(*(s32 **)arg0))(arg0);
+            break;
+        case 1:
+            break;
+        case 2:
+            return 0;
+        }
+    }
+    (*(void (**)(void *))((s8 *)(*(s32 **)((s8 *)arg0 + 0x14)) + 0x18))(arg0);
+    func_80028350(arg0);
+    return 1;
+}
+
+void func_80028d8c(void) {
+    extern s32 func_80028350();
+
+    func_80028350();
+}

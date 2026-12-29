@@ -1,30 +1,218 @@
+/* @rodata_f32 0x3f800000=D_800ba244 0x42f00000=D_800ba248 */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
 typedef short s16;
 typedef unsigned int u32;
 typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
 typedef float f32;
-typedef double f64;
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
 
-extern s32 func_80040bb4();
-s32 func_80040aa8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
+typedef struct {
+    s32 m[8];
+} Mat32;
 
-    temp_v0_2 = (*(s32 *)(arg0));
-    temp_v0_3 = (*(s32 *)((s8 *)(arg0) + (4)));
-    temp_v0_4 = (*(s32 *)((s8 *)(arg0) + (8)));
-    temp_v0 = func_80040bb4((temp_v0_2 * temp_v0_2) + (temp_v0_3 * temp_v0_3) + (temp_v0_4 * temp_v0_4));
-    (*(s32 *)(arg1)) = (s32) ((s32) ((*(s32 *)(arg0)) << 0xC) / temp_v0);
-    (*(s32 *)((s8 *)(arg1) + (4))) = (s32) ((s32) ((*(s32 *)((s8 *)(arg0) + (4))) << 0xC) / temp_v0);
-    (*(s32 *)((s8 *)(arg1) + (8))) = (s32) ((s32) ((*(s32 *)((s8 *)(arg0) + (8))) << 0xC) / temp_v0);
-    return temp_v0;
+typedef struct {
+    s16 x, y, z;
+} Vec3s;
+
+typedef struct {
+    u8 col[4];
+    u8 colc[4];
+    s8 dir[3];
+    u8 pad;
+    u8 pad2[4];
+} Light16;
+
+typedef struct {
+    u8 amb_c[4];
+    u8 amb_c2[4];
+    Light16 l[3];
+    s32 num;
+} Lights3_99;
+
+typedef struct {
+    u8 pad0[4];
+    u8 mat4[0x14];
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+    u8 pad24[0x10];
+    u8 mat34[0x14];
+    u8 f48[0xC];
+    s16 f54;
+    u16 f56;
+    u8 pad58[8];
+    s32 f60;
+    u8 pad64[4];
+    Lights3_99 lights;
+    u8 padA4[0x10];
+    s32 *fB4;
+    u8 padB8[0x10];
+    s32 fC8;
+    u8 padCC[4];
+    u8 fD0[4];
+} Obj990D4;
+
+typedef struct {
+    u8 pad0[2];
+    u8 f2;
+    u8 pad3[0xE];
+    s8 f11;
+    u8 pad12[0x1C];
+    s16 f2E;
+    u16 f30;
+} Menu99;
+
+extern f32 sqrtf(f32);
+extern void func_80040e58(void *, void *);
+extern void func_800411b8(void *, void *);
+extern void func_800424ec(s32, void *, void *);
+extern void func_80042824(void *, void *, void *);
+extern void func_80083748(void *);
+extern void func_800855d8(void *);
+
+extern Vec3s D_800ba23c;
+extern Mat32 D_800e9028;
+extern s16 D_800e905c[3][3];
+extern s16 D_800e907c[3][3];
+extern Menu99 D_8012bf98;
+
+void func_800990d4(Obj990D4 *arg0, s32 arg1, s32 arg2) {
+    Mat32 sp10 = D_800e9028;
+    Mat32 sp30;
+    Vec3s sp50;
+    Vec3s sp58;
+    s32 sp60[3];
+    Vec3s sp70;
+    s32 i, j;
+    Lights3_99 *lights;
+    (void)sp30;
+
+    if (arg1 == 1) {
+        sp50.x = 0;
+        sp58.x = 0;
+        sp50.y = 0;
+        sp58.y = 0;
+        sp50.z = 0;
+        sp58.z = 0;
+        func_80040e58(&sp58, &sp10);
+        func_80042824(&sp10, &sp50, sp60);
+        {
+            s32 x = sp50.x - 0x17;
+            arg0->f18 = x - arg2;
+        }
+        arg0->f1C = (sp50.y + arg2 * 0x3E) - 0xDE;
+        arg0->f20 = sp50.z + 0xE9;
+    } else if (arg1 == 2) {
+        s32 idx;
+        sp50.x = 0;
+        sp58.x = 0;
+        sp50.y = 0;
+        sp58.y = 0;
+        sp50.z = 0;
+        sp58.z = 0;
+        func_80040e58(&sp58, &sp10);
+        func_80042824(&sp10, &sp50, sp60);
+        sp70 = D_800ba23c;
+        idx = arg2;
+        if ((u32)arg2 >= 8U) {
+            idx = arg2 - 8;
+            sp70.x = -0xA;
+            sp70.y = 0xC;
+            sp70.z = 0xFF;
+        }
+        {
+            s32 x = sp50.x - 0x17;
+            s32 y, y2;
+            arg0->f18 = (x - (s16)idx) + sp70.x;
+            y = sp50.y + ((s16)idx * 0x3E);
+            y2 = sp70.y - 0xDE;
+            arg0->f1C = y + y2;
+        }
+        arg0->f20 = sp50.z + sp70.z;
+    } else {
+        Menu99 *m = &D_8012bf98;
+        s32 ang;
+        sp58.x = 0;
+        sp58.y = 0;
+        sp58.z = 0;
+        ang = m->f30 + ((m->f11 - arg2) << 10);
+        sp58.y = -ang;
+        func_80040e58(&sp58, &sp10);
+        sp50.x = 0x1AE;
+        sp50.y = 0;
+        sp50.z = 0;
+        func_80042824(&sp10, &sp50, sp60);
+        arg0->f18 = sp60[0];
+        arg0->f1C = sp60[1];
+        arg0->f20 = sp60[2];
+        if (m->f2 == 8) {
+            arg0->f56 += 0x26;
+        }
+        if (m->f2 == 9) {
+            arg0->f56 -= 0x26;
+        }
+        if (m->f2 == 0xB) {
+            arg0->f1C += 0x26;
+        }
+        if (m->f2 == 0xC) {
+            arg0->f1C -= 0x26;
+        }
+        if (m->f2 < 9U) {
+            if (arg0->f18 >= 0) {
+                arg0->f18 -= (m->f2E + 2) * 2;
+                if (arg0->f18 <= 0) {
+                    arg0->f18 = 0;
+                    goto do_neg;
+                }
+            } else {
+do_neg:
+                arg0->f18 += (m->f2E + 2) * 2;
+                if (arg0->f18 >= 0) {
+                    arg0->f18 = 0;
+                }
+            }
+        } else {
+            arg0->f18 = 0;
+        }
+    }
+
+    func_80040e58(&arg0->f54, arg0->mat4);
+    func_800424ec(arg0->f60, arg0->mat4, arg0->mat34);
+    func_800411b8(arg0->mat34, arg0->fD0);
+    lights = &arg0->lights;
+    i = 0;
+    while (1) {
+        f32 fx, fy, fz, scale;
+        if (i >= 3) {
+            break;
+        }
+        for (j = 0; j < 3; j++) {
+            lights->l[i].dir[j] = (u16)D_800e905c[j][i] >> 8;
+            lights->l[i].col[j] = (u16)D_800e907c[j][i] >> 4;
+            lights->l[i].colc[j] = (u16)D_800e907c[j][i] >> 4;
+        }
+        fx = (f32)D_800e905c[0][i];
+        fy = (f32)D_800e905c[1][i];
+        fz = (f32)D_800e905c[2][i];
+        scale = sqrtf(fx * fx + fy * fy + fz * fz);
+        if (scale > 1.0f) {
+            scale = 120.0f / scale;
+        } else {
+            scale = 0.0f;
+        }
+        lights->l[i].dir[0] = (s8)(s32)(scale * fx);
+        lights->l[i].dir[1] = (s8)(s32)(scale * fy);
+        lights->l[i].dir[2] = (s8)(s32)(scale * fz);
+        lights->amb_c[i] = 0x7D;
+        lights->amb_c2[i] = 0x7D;
+        i++;
+    }
+    lights->num = 3;
+    func_80083748(arg0->f48);
+    arg0->fC8 = arg0->fB4[2];
+    func_800855d8(&arg0->lights);
 }
