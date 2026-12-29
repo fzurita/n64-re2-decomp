@@ -66,9 +66,9 @@ extern u8 *arena_alloc_top_down(s32);
 extern s32 speech_player_play(u32, s32, s32, u8, s32, s32, s32);
 extern s32 speech_player_stop();
 extern s32 speech_player_is_playing();
-extern void z104_stream_open_default(void *);
-extern void z104_stream_close(void *, s32);
-extern s32 z104_inflate_buffer(void *, u32, void *, s32);
+extern void zlib_stream_open_default(void *);
+extern void zlib_stream_close(void *, s32);
+extern s32 zlib_inflate_buffer(void *, u32, void *, s32);
 void rom_voice_dispatch_state(void);
 s32 rom_decompress_rle8(u8 *dst, u8 *src);
 s32 rom_decompress_rle16(u16 *dst, u16 *src);
@@ -180,9 +180,9 @@ s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, s32 tag) {
     s32 off;
     u32 base;
 
-    z104_stream_open_default(ctx);
+    zlib_stream_open_default(ctx);
     if (entry_idx == 0xFFFF || entry_idx == -1 || (size = g_rom_archive_entries[entry_idx].size) == 0) {
-        z104_stream_close(ctx, 2);
+        zlib_stream_close(ctx, 2);
         return 0;
     }
     off = g_rom_archive_entries[entry_idx].off;
@@ -213,10 +213,10 @@ s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, s32 tag) {
             size = rom_decompress_rle32(dst_buf, g_gfx_bg_zbuf_scratch_addr);
             break;
         case ROM_CODEC_ZLIB:
-            size = z104_inflate_buffer(ctx, base, dst_buf, g_rom_archive_entries[entry_idx].size);
+            size = zlib_inflate_buffer(ctx, base, dst_buf, g_rom_archive_entries[entry_idx].size);
             break;
     }
-    z104_stream_close(ctx, 2);
+    zlib_stream_close(ctx, 2);
     return size;
 }
 

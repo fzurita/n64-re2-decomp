@@ -99,9 +99,9 @@ extern s32 osJamMesg(void *, s32, s32);
 extern void osStartThread(void *);
 extern s32 osStopThread(s32);
 extern s32 rom_get_segment_entry(u8);
-extern void z104_stream_open_at(ZlibInflateCtx *, s32);
-extern void z104_stream_close(ZlibInflateCtx *, s32);
-extern void z104_inflate_buffer(ZlibInflateCtx *, s32, s32, s32);
+extern void zlib_stream_open_at(ZlibInflateCtx *, s32);
+extern void zlib_stream_close(ZlibInflateCtx *, s32);
+extern void zlib_inflate_buffer(ZlibInflateCtx *, s32, s32, s32);
 TaskSpawnSlot *task_spawn(s32 slot_idx, s32 entry_addr);
 s32 task_chain(s32 entry_addr);
 
@@ -172,10 +172,10 @@ s32 mode_ovl_decompress(RomSegmentDesc *seg) {
     s32 ret;
 
     if (seg->comp_size != 0) {
-        z104_stream_open_at(&inflate_ctx, g_gfx_zbuf_addr);
-        z104_inflate_buffer(&inflate_ctx, seg->rom_offset, seg->dst_addr, seg->comp_size);
+        zlib_stream_open_at(&inflate_ctx, g_gfx_zbuf_addr);
+        zlib_inflate_buffer(&inflate_ctx, seg->rom_offset, seg->dst_addr, seg->comp_size);
         ret = inflate_ctx.out_size;
-        z104_stream_close(&inflate_ctx, 2);
+        zlib_stream_close(&inflate_ctx, 2);
         return ret;
     }
     return 0;

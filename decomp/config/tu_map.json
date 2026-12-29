@@ -25,12 +25,12 @@
       "src": "src/boot/zlib/adler32.c"
     },
     {
-      "id": "boot/app/z104_alloc",
+      "id": "boot/app/zlib_alloc",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
       "text_vma": "0x800013b0",
       "text_size": 352,
-      "src": "src/boot/app/z104_alloc.c"
+      "src": "src/boot/app/zlib_alloc.c"
     },
     {
       "id": "boot/zlib/infblock",
@@ -96,12 +96,12 @@
       "src": "src/boot/zlib/infutil.c"
     },
     {
-      "id": "boot/app/z104_stream",
+      "id": "boot/app/zlib_stream",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
       "text_vma": "0x800044f0",
       "text_size": 1080,
-      "src": "src/boot/app/z104_stream.c"
+      "src": "src/boot/app/zlib_stream.c"
     },
     {
       "id": "boot/app/rom_archive",

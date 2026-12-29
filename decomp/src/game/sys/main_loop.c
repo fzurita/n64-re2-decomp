@@ -209,7 +209,7 @@ typedef struct {
     u16 y;
 } Pt16;
 
-extern volatile s32 g_z104_heap_base;
+extern volatile s32 g_zlib_heap_base;
 extern u8 g_letterbox_bar_height;
 extern s32 k_str_paused;
 extern Gfx g_gfx_overlay_dl_buf_a[];
@@ -362,7 +362,7 @@ void main_reset_to_title(void) {
     g_letterbox_bar_height = 0;
     font_reset_sprite_pools();
     esprnd_reset_quad_cursor();
-    g_z104_heap_base = 0;
+    g_zlib_heap_base = 0;
     mode_ovl_load_and_spawn(0, 1);
 }
 

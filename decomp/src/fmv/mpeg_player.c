@@ -38,7 +38,7 @@ extern Copy80 g_n64_sched_vi_mode_pending;
 extern Copy80 g_n64_sched_vi_mode_active;
 extern volatile s32 g_fmvplay_movie_idx;
 extern s32 g_pad_ring_mgr;
-extern volatile s32 g_z104_heap_base;
+extern volatile s32 g_zlib_heap_base;
 extern s32 g_gfx_cur_fb_idx;
 extern GameState g_game_state;
 extern s32 g_mpeg_last_fb_addr;
@@ -159,7 +159,7 @@ void mpeg_play_movie(void) {
     g_mpeg_saved_video_mode = gfx_get_video_mode_idx();
     g_mpeg_fb_pillarbox_cleared[1] = 0;
     g_mpeg_fb_pillarbox_cleared[0] = 0;
-    g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
+    g_zlib_heap_base = g_gfx_bg_zbuf_scratch_addr;
     g_mpeg_clip_segment_idx = 0;
     g_mpeg_speech_cue_idx = 0;
     g_mpeg_bgm_cue_idx = 0;

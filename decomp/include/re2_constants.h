@@ -77,8 +77,8 @@
 #define RE2_SCREEN_WIDTH    320
 #define RE2_SCREEN_HEIGHT   240
 #define RE2_FPS             30
-#define Z104_BUF_SIZE       0x8000
-#define Z104_ZSTREAM_SIZE   0x38
+#define ZLIB_IN_BUF_SIZE       0x8000
+#define ZLIB_ZSTREAM_SIZE   0x38
 
 /* Exact IEEE-754 single-precision math & trigonometry constants */
 #define PI_F                3.1415927f

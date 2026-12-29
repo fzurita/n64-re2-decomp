@@ -384,7 +384,7 @@ typedef struct {
 
 extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
-extern volatile s32 g_z104_heap_base;
+extern volatile s32 g_zlib_heap_base;
 extern u8 *g_arena_room_scratch_buf;
 extern void *g_bgm_room_track_pair_ptr;
 extern u32 g_prologue_total_frames;
@@ -563,7 +563,7 @@ void prologue_init_sequence(void) {
     u8 *saved;
 
     (void)pad10;
-    g_z104_heap_base = g_gfx_zbuf_addr;
+    g_zlib_heap_base = g_gfx_zbuf_addr;
     p = g_arena_asset_work_buf + PROLOGUE_BG_SCRATCH_OFS;
     task_sleep(1);
 
@@ -711,7 +711,7 @@ void prologue_init_sequence(void) {
 
     prim_load_rom_tex((void *)((prim_load_rom_tex(g_arena_asset_work_buf + PROLOGUE_BG_SCRATCH_OFS, &g_prologue_text_sheet_a_tex, PROLOGUE_TEX_ID_TEXT_A, 1) + 7) & ~7), &g_prologue_text_sheet_b_tex, PROLOGUE_TEX_ID_TEXT_B, 1);
     g_prologue_active_text_tex = g_prologue_text_sheet_a_tex;
-    g_z104_heap_base = 0;
+    g_zlib_heap_base = 0;
     g_prologue_slide0_tex.pixel_data_addr -= PROLOGUE_SLIDE_PIXEL_Y_BIAS;
     g_prologue_slide1_tex.pixel_data_addr -= PROLOGUE_SLIDE_PIXEL_Y_BIAS;
     g_prologue_slide2_tex.pixel_data_addr -= PROLOGUE_SLIDE_PIXEL_Y_BIAS;
@@ -723,7 +723,7 @@ void prologue_cleanup_and_exit(void) {
     u16 empty_bgm_pair;
     s32 flag;
 
-    g_z104_heap_base = g_gfx_bg_zbuf_scratch_addr;
+    g_zlib_heap_base = g_gfx_bg_zbuf_scratch_addr;
     while (1) {
         flag = 0;
         if (fade_is_channel_done(0) == 0 && ((PrologueCleanupFadeCtrl *)g_screen_fade_ctrl)->chan0_alpha != S16_MAX_VAL) {

@@ -288,9 +288,9 @@ extern EmSpawnWork *mdlutil_clone_model_instance(EmSpawnWork *, EmSpawnWork *, v
 extern s32 skelanim_assign_part_buffer(EmSpawnWork *, EmSpawnWork *);
 extern EmSpawnWork *skelanim_init_skeleton_full(EmSpawnWork *, s32, s32, s32);
 extern void skelanim_reset_bone_poses(EmSpawnWork *, EmSpawnWork **);
-extern void z104_stream_open_at(EmOvlInflateStream *, s32, s32);
-extern void z104_stream_close(EmOvlInflateStream *, s32);
-extern void z104_inflate_buffer(EmOvlInflateStream *, s32, s32, s32);
+extern void zlib_stream_open_at(EmOvlInflateStream *, s32, s32);
+extern void zlib_stream_close(EmOvlInflateStream *, s32);
+extern void zlib_inflate_buffer(EmOvlInflateStream *, s32, s32, s32);
 extern EmOvlSegEntry *rom_get_segment_entry(s32);
 extern void romdma_read_sync_swapped_args(s32, void *, u32);
 
@@ -696,10 +696,10 @@ s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
     if (comp_size != 0) {
         if (comp_size != src_seg->dst_end - src_seg->dst_start) {
             s32 ret;
-            z104_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr, comp_size);
-            z104_inflate_buffer(&buf, src_seg->rom_src, dst_seg->dst_start, src_seg->comp_size);
+            zlib_stream_open_at(&buf, (s32)g_gfx_bg_zbuf_scratch_addr, comp_size);
+            zlib_inflate_buffer(&buf, src_seg->rom_src, dst_seg->dst_start, src_seg->comp_size);
             ret = buf.out_size;
-            z104_stream_close(&buf, 2);
+            zlib_stream_close(&buf, 2);
             return ret;
         }
         romdma_read_sync_swapped_args(src_seg->rom_src, (void *)src_seg->dst_start, comp_size);
