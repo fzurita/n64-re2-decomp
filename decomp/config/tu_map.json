@@ -135,6 +135,13 @@
       "text_size": 72
     },
     {
+      "id": "boot/hard_h4_break/func_800045dc",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x800045dc",
+      "text_size": 336
+    },
+    {
       "id": "boot/b0/func_8000472c",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
@@ -268,11 +275,28 @@
       "text_size": 96
     },
     {
+      "id": "boot/hard_h4_break/func_80004cfc",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80004cfc",
+      "text_size": 456,
+      "rodata_seg": "boot_data",
+      "rodata_vma": "0x80011910",
+      "rodata_size": 64
+    },
+    {
       "id": "boot/auto/func_80004ec4",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
       "text_vma": "0x80004ec4",
       "text_size": 28
+    },
+    {
+      "id": "boot/hard_h4_break/func_80004ee0",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80004ee0",
+      "text_size": 160
     },
     {
       "id": "boot/auto/func_80004f80",
@@ -338,11 +362,46 @@
       "text_size": 132
     },
     {
+      "id": "boot/hard_h4_break/func_800051b8",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x800051b8",
+      "text_size": 100
+    },
+    {
+      "id": "boot/hard_h4_break/func_8000521c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x8000521c",
+      "text_size": 472
+    },
+    {
       "id": "boot/b0/func_800053f4",
       "profile": "gcc281_o2_asn64",
       "section": ".boot.text",
       "text_vma": "0x800053f4",
       "text_size": 68
+    },
+    {
+      "id": "boot/hard_h4_break/func_80005e84",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80005e84",
+      "text_size": 100
+    },
+    {
+      "id": "boot/hard_h4_break/func_80005ee8",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80005ee8",
+      "text_size": 100
+    },
+    {
+      "id": "boot/hard_h4_break/func_80005f4c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".boot.text",
+      "text_vma": "0x80005f4c",
+      "text_size": 432
     },
     {
       "id": "boot/libgcc/udivdi3",
@@ -10831,6 +10890,13 @@
       "text_size": 244
     },
     {
+      "id": "ovl01/hard_h4_break/func_8008548c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x8008548c",
+      "text_size": 332
+    },
+    {
       "id": "ovl01/w7_p3/func_800855d8",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl01.text1",
@@ -10986,6 +11052,13 @@
       "section": ".ovl01.text1",
       "text_vma": "0x80088370",
       "text_size": 24
+    },
+    {
+      "id": "ovl01/hard_h4_break/func_80088388",
+      "profile": "gcc281_o2_asn64",
+      "section": ".ovl01.text1",
+      "text_vma": "0x80088388",
+      "text_size": 272
     },
     {
       "id": "ovl01/w3_p1/func_80088498",

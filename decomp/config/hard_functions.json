@@ -1,5 +1,5 @@
 {
-  "count": 42,
+  "count": 29,
   "functions": {
     ".ovl01.text1:0x8004249c": {
       "vma": "0x8004249c",
@@ -127,83 +127,11 @@
       "reason": "hand-written MIPS assembly (libultra exceptasm.s __osDispatchThread: mtc0 Status/EPC, eret, ld, ldc1)",
       "wip": null
     },
-    ".boot.text:0x800045dc": {
-      "vma": "0x800045dc",
-      "name": "func_800045dc",
-      "section": ".boot.text",
-      "size": 336,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x80004cfc": {
-      "vma": "0x80004cfc",
-      "name": "func_80004cfc",
-      "section": ".boot.text",
-      "size": 456,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x80004ee0": {
-      "vma": "0x80004ee0",
-      "name": "func_80004ee0",
-      "section": ".boot.text",
-      "size": 160,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x800051b8": {
-      "vma": "0x800051b8",
-      "name": "func_800051b8",
-      "section": ".boot.text",
-      "size": 100,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x8000521c": {
-      "vma": "0x8000521c",
-      "name": "func_8000521c",
-      "section": ".boot.text",
-      "size": 472,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
     ".boot.text:0x80005438": {
       "vma": "0x80005438",
       "name": "func_80005438",
       "section": ".boot.text",
       "size": 2636,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x80005e84": {
-      "vma": "0x80005e84",
-      "name": "func_80005e84",
-      "section": ".boot.text",
-      "size": 100,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x80005ee8": {
-      "vma": "0x80005ee8",
-      "name": "func_80005ee8",
-      "section": ".boot.text",
-      "size": 100,
-      "best_dw": null,
-      "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
-      "wip": null
-    },
-    ".boot.text:0x80005f4c": {
-      "vma": "0x80005f4c",
-      "name": "func_80005f4c",
-      "section": ".boot.text",
-      "size": 436,
       "best_dw": null,
       "reason": "contains bare MIPS break (0x0000000d) debug-assert instruction; requires inline asm which violates K1 Pure-C hygiene",
       "wip": null
@@ -218,17 +146,6 @@
       "profile": "gcc281_o2_asn64",
       "wip": "",
       "note": "0 attempts: hand-written MIPS III ASM using 64-bit dmult/dadd/dsra matrix-vector multiply (cannot be emitted by GCC 2.8.1 -mips2)."
-    },
-    ".ovl01.text1:0x80088388": {
-      "vma": "0x80088388",
-      "name": "func_80088388",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 272,
-      "best_dw": 9999,
-      "profile": "gcc281_o2_asn64",
-      "wip": "",
-      "note": "0 attempts: contains bare MIPS 'break 1, 7' (0x000101cd) out-of-memory debug-assert trap at 0x8008846c; requires inline asm violating Pure-C hygiene."
     },
     ".ovl01.text2:0x800b63b4": {
       "vma": "0x800b63b4",
@@ -306,17 +223,6 @@
       "profile": "hand_asm",
       "wip": null,
       "note": "0 attempts: hand-written MIPS III ASM (GTE ApplyMatrixLV using dmult/dadd/dsra/daddu/lh $at)."
-    },
-    ".ovl01.text1:0x8008548c": {
-      "vma": "0x8008548c",
-      "name": "func_8008548c",
-      "seg": "ovl01_text1",
-      "section": ".ovl01.text1",
-      "size": 332,
-      "best_dw": null,
-      "profile": "gcc281_o2_asn64",
-      "wip": null,
-      "note": "0 attempts: contains bare MIPS break 0 (0x0000000d) debug-assert at 0x80085534; requires inline asm which violates K1 Pure-C hygiene."
     },
     ".ovl01.text1:0x80041fe0": {
       "vma": "0x80041fe0",
