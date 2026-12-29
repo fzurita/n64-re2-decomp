@@ -1120,17 +1120,17 @@ extern u32 partner_ai_classify_threat_state(void *, s32);
 extern s32 actor_calc_turn_step_yaw();
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void partner_gun_dispatch_state(void *, s32, s32);
-void npcai_update_fade_parts(NpcFadeActor *arg0);
-void npcai_kendo_clear_flag(NpcIronsInitActor *arg0);
-void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *arg0);
-void npcai_ben_bloody_tex_swap(NpcIronsInitActor *arg0);
-void npcai_annette_bloody_tex_swap(NpcIronsInitActor *arg0);
-void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *arg0);
-void npcai_irons_gore_tex_swap(NpcGoreSwapActor *arg0);
-void npcai_ada_tex_swap_flag100(NpcIronsInitActor *arg0);
-void npcai_ada_tex_swap_flag200(NpcIronsInitActor *arg0);
-void npcai_update_follow_goal(NpcFollowActor *arg0);
-void adaai_eval_tactics_and_run(AdaTacticEvalActor *arg0, s32 arg1, s32 arg2);
+void npcai_update_fade_parts(NpcFadeActor *actor);
+void npcai_kendo_clear_flag(NpcIronsInitActor *actor);
+void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *actor);
+void npcai_ben_bloody_tex_swap(NpcIronsInitActor *actor);
+void npcai_annette_bloody_tex_swap(NpcIronsInitActor *actor);
+void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *actor);
+void npcai_irons_gore_tex_swap(NpcGoreSwapActor *actor);
+void npcai_ada_tex_swap_flag100(NpcIronsInitActor *actor);
+void npcai_ada_tex_swap_flag200(NpcIronsInitActor *actor);
+void npcai_update_follow_goal(NpcFollowActor *actor);
+void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 anim_data);
 
 extern Fn3 k_partner_ai_anim_state_table[];
 extern void actor_apply_local_vel_xz(void *, s32);
@@ -1155,11 +1155,11 @@ extern void *g_partner_ai_nearest_enemies;
 extern void *g_partner_ai_second_enemy_ptr;
 extern const u8 k_partner_walk_anim_ids[];
 
-void npcai_update_actor(NpcUpdateActor *arg0) {
+void npcai_update_actor(NpcUpdateActor *actor) {
 
     u8 pad[24];
-    npcai_update_follow_goal(arg0);
-    if (arg0 == ((NpcUpdateGameView *)g_game_state)->partner_actor) {
+    npcai_update_follow_goal(actor);
+    if (actor == ((NpcUpdateGameView *)g_game_state)->partner_actor) {
         if (((NpcUpdateGameView *)g_game_state)->room_flags & 0x40000000) {
             return;
         }
@@ -1168,37 +1168,37 @@ void npcai_update_actor(NpcUpdateActor *arg0) {
             return;
         }
     }
-    k_npcai_main_state_table[arg0->routine](arg0, arg0->anim_table, arg0->anim_data);
-    ik_update_head_look_at(arg0, arg0->rot_y);
-    k_npcai_post_update_table[arg0->em_id - 0x40](arg0);
-    col_resolve_actor_all(arg0);
-    if (arg0->em_id == 0x45 || arg0->em_id == 0x4F) {
-        col_check_actor_bg(arg0, 0x800);
+    k_npcai_main_state_table[actor->routine](actor, actor->anim_table, actor->anim_data);
+    ik_update_head_look_at(actor, actor->rot_y);
+    k_npcai_post_update_table[actor->em_id - 0x40](actor);
+    col_resolve_actor_all(actor);
+    if (actor->em_id == 0x45 || actor->em_id == 0x4F) {
+        col_check_actor_bg(actor, 0x800);
     } else {
-        col_check_actor_bg(arg0, 0x1000);
+        col_check_actor_bg(actor, 0x1000);
     }
 }
 
-void npcai_post_irons_copy_part(NpcIronsCopyActor *arg0) {
-    NpcIronsCopyParts *p = arg0->parts;
+void npcai_post_irons_copy_part(NpcIronsCopyActor *actor) {
+    NpcIronsCopyParts *p = actor->parts;
     p->dst = p->src;
 }
 
-void npcai_post_irons_alt(void *arg0) {
-    npcai_irons_alt_bloody_swap(arg0);
+void npcai_post_irons_alt(void *actor) {
+    npcai_irons_alt_bloody_swap(actor);
 }
 
-void npcai_post_ada_swap_part(NpcAdaInitActor *arg0, void *arg1) {
+void npcai_post_ada_swap_part(NpcAdaInitActor *actor, void *unused_ctx) {
     u16 status_flags;
     PartCopy *src;
     PartCopy *dst;
     NpcAdaPartsBuf *parts;
 
-    (void)arg1;
-    status_flags = arg0->status_flags;
+    (void)unused_ctx;
+    status_flags = actor->status_flags;
     if (status_flags & 0x800) {
-        parts = arg0->parts;
-        arg0->status_flags = (u16)(status_flags & 0xF7FF);
+        parts = actor->parts;
+        actor->status_flags = (u16)(status_flags & 0xF7FF);
         src = &parts->part_weapon;
         dst = &parts->part_hand_r;
         dst->tex_param_0 = src->tex_param_0;
@@ -1212,52 +1212,52 @@ void npcai_post_ada_swap_part(NpcAdaInitActor *arg0, void *arg1) {
         parts->part_hand_r.be_flag = 1;
         parts->part_weapon.be_flag = 0;
     }
-    npcai_ada_tex_swap_flag100((NpcIronsInitActor *)arg0);
-    npcai_ada_tex_swap_flag200((NpcIronsInitActor *)arg0);
+    npcai_ada_tex_swap_flag100((NpcIronsInitActor *)actor);
+    npcai_ada_tex_swap_flag200((NpcIronsInitActor *)actor);
 }
 
-void npcai_post_ben_copy_part(NpcBenCopyActor *arg0) {
-    NpcBenCopyParts *p = arg0->parts;
+void npcai_post_ben_copy_part(NpcBenCopyActor *actor) {
+    NpcBenCopyParts *p = actor->parts;
     p->dst = p->src;
-    npcai_ben_bloody_tex_swap(arg0);
+    npcai_ben_bloody_tex_swap(actor);
 }
 
-void npcai_post_sherry_pendant(s32 arg0) {
+void npcai_post_sherry_pendant(s32 actor) {
 
     if (bitflag_test(&g_common_flags, 0xFF) != 0) {
-        ik_update_coat_tail_part(arg0);
+        ik_update_coat_tail_part(actor);
     }
 }
 
-void npcai_post_annette(void *arg0) {
-    npcai_annette_bloody_tex_swap(arg0);
+void npcai_post_annette(void *actor) {
+    npcai_annette_bloody_tex_swap(actor);
 }
 
-void npcai_post_marvin(void *arg0) {
-    npcai_marvin_bloody_tex_swap(arg0);
+void npcai_post_marvin(void *actor) {
+    npcai_marvin_bloody_tex_swap(actor);
 }
 
-void npcai_post_kendo(void *arg0) {
-    npcai_kendo_clear_flag(arg0);
+void npcai_post_kendo(void *actor) {
+    npcai_kendo_clear_flag(actor);
 }
 
-void npcai_post_fade_npc(void *arg0) {
-    npcai_update_fade_parts(arg0);
+void npcai_post_fade_npc(void *actor) {
+    npcai_update_fade_parts(actor);
 }
 
 void npcai_post_prop_noop(void) {
 
 }
 
-void npcai_post_leon_tex_swap(NpcIronsInitActor *arg0) {
+void npcai_post_leon_tex_swap(NpcIronsInitActor *actor) {
 
     u16 status_flags;
 
     if ((bitflag_test(&g_ex_costume_event_flags, 5) == 0) && (bitflag_test(&g_ex_costume_event_flags, 0xF) == 0)) {
-        status_flags = arg0->status_flags;
+        status_flags = actor->status_flags;
         if (status_flags & 0x100) {
-            arg0->status_flags = (u16)(status_flags & 0xFEFF);
-            t64rq_bind_secondary_tex_variant(arg0, arg0->parts, 1);
+            actor->status_flags = (u16)(status_flags & 0xFEFF);
+            t64rq_bind_secondary_tex_variant(actor, actor->parts, 1);
         }
     }
 }
@@ -1270,7 +1270,7 @@ void npcai_post_static_noop(void) {
 
 }
 
-void npcai_init_actor(NpcInitActor *e, s32 arg1, s32 arg2) {
+void npcai_init_actor(NpcInitActor *e, s32 anim_table, s32 anim_data) {
 
 
     Arr28 t1 = k_npc_init_scale_table;
@@ -1289,7 +1289,7 @@ void npcai_init_actor(NpcInitActor *e, s32 arg1, s32 arg2) {
     e->hit_col_ptr = e;
     e->anim_state = 0;
     e->init_scale = hp;
-    skelanim_step_euler_keyframe(e, arg1, arg2, 0x100);
+    skelanim_step_euler_keyframe(e, anim_table, anim_data, 0x100);
     if (e->em_id != 0x4B) {
         NpcInitColPart *sub;
         e->aim_part_idx = 8;
@@ -1335,13 +1335,13 @@ void npcai_init_actor(NpcInitActor *e, s32 arg1, s32 arg2) {
     k_npcai_init_actor_table[e->em_id - 0x40](e);
 }
 
-void npcai_init_irons(NpcIronsInitActor *arg0) {
+void npcai_init_irons(NpcIronsInitActor *actor) {
 
     NpcIronsPart *p;
 
-    arg0->parts[15].be_flag = 0;
-    if (arg0->status_flags & 0x800) {
-        NpcIronsPart *base = arg0->parts;
+    actor->parts[15].be_flag = 0;
+    if (actor->status_flags & 0x800) {
+        NpcIronsPart *base = actor->parts;
         NpcIronsPart *src = &base[15];
         p = &base[11];
         p->tex_param_0 = src->tex_param_0;
@@ -1356,7 +1356,7 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
         base[11].be_flag = 1;
     }
     {
-        NpcIronsPart *base = arg0->parts;
+        NpcIronsPart *base = actor->parts;
         p = &base[16];
         base[16].be_flag = 0;
         p->parent_mtx = base->parent_mtx;
@@ -1369,42 +1369,42 @@ void npcai_init_irons(NpcIronsInitActor *arg0) {
         p->rot_z = 0;
         gte_rot_matrix_yxz(&base[16].rot_x, &base[16].local_mtx);
     }
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 0);
-    p = &arg0->parts[0];
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[10], 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[13], 0);
+    p = &actor->parts[0];
     p->morph_data->morph_weight = 0;
-    morph_anim_eval_part_and_bones(arg0, p);
-    p = &arg0->parts[16];
+    morph_anim_eval_part_and_bones(actor, p);
+    p = &actor->parts[16];
     p->morph_data->morph_weight = 0;
-    morph_anim_eval_part_and_bones(arg0, p);
-    if (arg0->status_flags & 0x200) {
+    morph_anim_eval_part_and_bones(actor, p);
+    if (actor->status_flags & 0x200) {
         if (((NpcIronsInitGameView *)g_game_state)->opt_flags & 8) {
-            p = &arg0->parts[0];
+            p = &actor->parts[0];
             p->morph_data->morph_weight = 0x1000;
-            morph_anim_eval_part_and_bones(arg0, p);
+            morph_anim_eval_part_and_bones(actor, p);
             {
-                NpcIronsPart *base = arg0->parts;
+                NpcIronsPart *base = actor->parts;
                 base[16].be_flag |= 1;
                 p = &base[16];
                 p->morph_data->morph_weight = 0x1000;
-                morph_anim_eval_part_and_bones(arg0, p);
+                morph_anim_eval_part_and_bones(actor, p);
             }
         }
-        npcai_irons_gore_tex_swap(arg0);
+        npcai_irons_gore_tex_swap(actor);
     }
 }
 
-void npcai_init_irons_alt(NpcAdaInitActor *arg0) {
+void npcai_init_irons_alt(NpcAdaInitActor *actor) {
     PartCopy *src;
     NpcAdaPartsBuf *parts;
     PartCopy *dst;
 
-    arg0->parts->part_weapon.be_flag = 0;
-    if (arg0->status_flags & 0x800) {
-        parts = arg0->parts;
+    actor->parts->part_weapon.be_flag = 0;
+    if (actor->status_flags & 0x800) {
+        parts = actor->parts;
         src = &parts->part_weapon;
         dst = &parts->part_hand_r;
         dst->tex_param_0 = src->tex_param_0;
@@ -1420,18 +1420,18 @@ void npcai_init_irons_alt(NpcAdaInitActor *arg0) {
     }
 }
 
-void npcai_init_ada(NpcAdaInitActor *arg0) {
+void npcai_init_ada(NpcAdaInitActor *actor) {
 
     u8 *s;
     u8 *p;
 
-    if (arg0->status_flags & 0x400) {
-        arg0->status_flags |= 0x800;
+    if (actor->status_flags & 0x400) {
+        actor->status_flags |= 0x800;
     }
-    arg0->parts->part_weapon.be_flag = 0;
-    if (arg0->status_flags & 0x800) {
-        NpcAdaPartsBuf *v = arg0->parts;
-        arg0->status_flags &= ~0x800;
+    actor->parts->part_weapon.be_flag = 0;
+    if (actor->status_flags & 0x800) {
+        NpcAdaPartsBuf *v = actor->parts;
+        actor->status_flags &= ~0x800;
         s = (u8 *)&v->part_weapon;
         p = (u8 *)&v->part_hand_r;
         ((PartCopy *)p)->tex_param_0 = ((PartCopy *)s)->tex_param_0;
@@ -1445,8 +1445,8 @@ void npcai_init_ada(NpcAdaInitActor *arg0) {
         v->part_hand_r.be_flag = 1;
         v->part_weapon.be_flag = 0;
     }
-    p = (u8 *)&arg0->parts->part_extra;
-    s = (u8 *)arg0->parts;
+    p = (u8 *)&actor->parts->part_extra;
+    s = (u8 *)actor->parts;
     ((NpcAdaPartsBuf *)s)->part_extra.be_flag = 0;
     ((NpcAdaExtraPart *)p)->parent_mtx = ((NpcAdaPartsBuf *)s)->world_mtx;
     ((NpcAdaExtraPart *)p)->local_tx = 0x42;
@@ -1461,32 +1461,32 @@ void npcai_init_ada(NpcAdaInitActor *arg0) {
     if (bitflag_test(&g_scenario_flags, 0x50) != 0) {
         ((NpcAdaPartsBuf *)s)->part_extra.be_flag = 1;
     }
-    arg0->parts->be_flag |= 0x4000;
-    arg0->pre_render_cb = partner_ai_pre_render_hook;
-    arg0->post_render_cb = partner_ai_post_render_noop;
-    if (!(arg0->status_flags & 0x80)) {
-        ((NpcAdaInitGameView *)g_game_state)->heap_cur = skin_init_torso_limb_joints(arg0, ((NpcAdaInitGameView *)g_game_state)->heap_cur);
+    actor->parts->be_flag |= 0x4000;
+    actor->pre_render_cb = partner_ai_pre_render_hook;
+    actor->post_render_cb = partner_ai_post_render_noop;
+    if (!(actor->status_flags & 0x80)) {
+        ((NpcAdaInitGameView *)g_game_state)->heap_cur = skin_init_torso_limb_joints(actor, ((NpcAdaInitGameView *)g_game_state)->heap_cur);
     }
-    arg0->status_flags |= 0x80;
+    actor->status_flags |= 0x80;
     if (((NpcAdaInitGameView *)g_game_state)->game_flags & 0x10000000) {
-        arg0->hit_col_ptr = &g_player_actor;
-        arg0->routine = 1;
-        arg0->action_flags = 0;
-        arg0->r_no_1 = 0;
-        arg0->hp = ((NpcAdaInitGameView *)g_game_state)->extra_flags;
-        arg0->max_hp = 200;
+        actor->hit_col_ptr = &g_player_actor;
+        actor->routine = 1;
+        actor->action_flags = 0;
+        actor->r_no_1 = 0;
+        actor->hp = ((NpcAdaInitGameView *)g_game_state)->extra_flags;
+        actor->max_hp = 200;
     }
-    arg0->partner_flags = 0;
-    arg0->combat_timer = 0;
-    arg0->evade_angle = 0;
-    arg0->ai_sub_id = 0;
-    arg0->shoot_cooldown = 0;
-    arg0->anim_slot = 0;
+    actor->partner_flags = 0;
+    actor->combat_timer = 0;
+    actor->evade_angle = 0;
+    actor->ai_sub_id = 0;
+    actor->shoot_cooldown = 0;
+    actor->anim_slot = 0;
 }
 
-void npcai_init_ben(NpcBenInitActor *arg0) {
+void npcai_init_ben(NpcBenInitActor *actor) {
 
-    NpcBenPart *base = arg0->parts;
+    NpcBenPart *base = actor->parts;
     NpcBenPart *p = &base[15];
     NpcBenMorphData *sub;
 
@@ -1500,55 +1500,55 @@ void npcai_init_ben(NpcBenInitActor *arg0) {
     p->rot_y = 0;
     p->rot_z = 0;
     gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
-    t64rq_bind_secondary_tex_variant(arg0, arg0->parts, 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 0);
-    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 0);
-    p = arg0->parts;
+    t64rq_bind_secondary_tex_variant(actor, actor->parts, 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 0);
+    t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 0);
+    p = actor->parts;
     sub = p->morph_data;
     sub->morph_weight = 0;
-    morph_anim_eval_part_and_bones(arg0, p);
-    p = &arg0->parts[15];
+    morph_anim_eval_part_and_bones(actor, p);
+    p = &actor->parts[15];
     sub = p->morph_data;
     sub->morph_weight = 0;
-    morph_anim_eval_part_and_bones(arg0, p);
-    if (arg0->status_flags & 0x200) {
+    morph_anim_eval_part_and_bones(actor, p);
+    if (actor->status_flags & 0x200) {
         if (((NpcBenInitGameView *)g_game_state)->opt_flags & 8) {
-            p = arg0->parts;
+            p = actor->parts;
             sub = p->morph_data;
             sub->morph_weight = 0x1000;
-            morph_anim_eval_part_and_bones(arg0, p);
-            p = &arg0->parts[15];
+            morph_anim_eval_part_and_bones(actor, p);
+            p = &actor->parts[15];
             p->be_flag |= 1;
             sub = p->morph_data;
             sub->morph_weight = 0x1000;
-            morph_anim_eval_part_and_bones(arg0, p);
+            morph_anim_eval_part_and_bones(actor, p);
         }
-        arg0->status_flags |= 0x100;
+        actor->status_flags |= 0x100;
     }
 }
 
-void npcai_init_sherry(NpcSherryInitActor *arg0) {
+void npcai_init_sherry(NpcSherryInitActor *actor) {
 
     NpcSherryPartsBuf *s1;
     NpcSherryExtraPart *s0;
 
     if (((NpcSherryInitGameView *)g_game_state)->game_flags & 0x10000000) {
         u16 hp;
-        arg0->hit_col_ptr = &g_player_actor;
-        arg0->routine = 1;
-        arg0->action_flags = 0;
-        arg0->r_no_1 = 0;
+        actor->hit_col_ptr = &g_player_actor;
+        actor->routine = 1;
+        actor->action_flags = 0;
+        actor->r_no_1 = 0;
         hp = ((NpcSherryInitGameView *)g_game_state)->extra_flags;
-        arg0->max_hp = 0xC8;
-        arg0->hp = hp;
+        actor->max_hp = 0xC8;
+        actor->hp = hp;
     }
-    s1 = arg0->parts;
-    arg0->partner_flags = 0;
-    arg0->combat_timer = 0;
-    arg0->evade_angle = 0;
-    arg0->ai_sub_id = 0;
-    arg0->shoot_cooldown = 0;
-    arg0->anim_slot = 0;
+    s1 = actor->parts;
+    actor->partner_flags = 0;
+    actor->combat_timer = 0;
+    actor->evade_angle = 0;
+    actor->ai_sub_id = 0;
+    actor->shoot_cooldown = 0;
+    actor->anim_slot = 0;
     s0 = &s1->part_weapon;
     s1->part_weapon.be_flag = 0;
     s0->parent_mtx = s1->world_mtx;
@@ -1568,14 +1568,14 @@ void npcai_init_sherry(NpcSherryInitActor *arg0) {
     }
 }
 
-void npcai_init_annette_marvin(NpcAdaInitActor *arg0) {
+void npcai_init_annette_marvin(NpcAdaInitActor *actor) {
     PartCopy *src;
     NpcAdaPartsBuf *parts;
     PartCopy *dst;
 
-    arg0->parts->part_weapon.be_flag = 0;
-    if (arg0->status_flags & 0x800) {
-        parts = arg0->parts;
+    actor->parts->part_weapon.be_flag = 0;
+    if (actor->status_flags & 0x800) {
+        parts = actor->parts;
         src = &parts->part_weapon;
         dst = &parts->part_hand_r;
         dst->tex_param_0 = src->tex_param_0;
@@ -1595,14 +1595,14 @@ void npcai_init_kendo_noop(void) {
 
 }
 
-void npcai_init_fade_npc(NpcFadeActor *arg0) {
+void npcai_init_fade_npc(NpcFadeActor *actor) {
     s32 i;
     NpcFadePart *p;
 
     g_npcai_fade_prim_alpha = 0xFF;
-    arg0->shadow_slot->shadow_alpha = 0;
-    if (arg0->status.fields.status_flags & 0x800) {
-        NpcFadePart *base = arg0->parts;
+    actor->shadow_slot->shadow_alpha = 0;
+    if (actor->status.fields.status_flags & 0x800) {
+        NpcFadePart *base = actor->parts;
         NpcFadePart *src = &base[15];
         p = &base[11];
         p->tex_param_0 = src->tex_param_0;
@@ -1617,13 +1617,13 @@ void npcai_init_fade_npc(NpcFadeActor *arg0) {
         p->be_flag = 1;
     }
     i = 7;
-    if (arg0->status.status_word & 0x300) {
+    if (actor->status.status_word & 0x300) {
         g_npcai_fade_prim_alpha = 0;
-        arg0->status.fields.status_flags &= 0xFCFF;
+        actor->status.fields.status_flags &= 0xFCFF;
         return;
     }
     do {
-        p = &arg0->parts[k_npcai_fade_part_pairs[i - 1].part_idx];
+        p = &actor->parts[k_npcai_fade_part_pairs[i - 1].part_idx];
         mirror_post_pass_noop(&p->part_sub_flags, 1);
         p->part_alpha = 0;
         p->part_scale = 0;
@@ -1632,37 +1632,37 @@ void npcai_init_fade_npc(NpcFadeActor *arg0) {
     } while (i != 0);
 }
 
-void npcai_init_prop_actor(NpcPropInitActor *arg0) {
-    arg0->parts->local_ty = 0;
-    arg0->action_flags = 1;
-    arg0->routine = 4;
-    arg0->aim_part_idx = 0;
-    arg0->r_no_1 = 0x14;
-    arg0->be_flag |= 0xA;
+void npcai_init_prop_actor(NpcPropInitActor *actor) {
+    actor->parts->local_ty = 0;
+    actor->action_flags = 1;
+    actor->routine = 4;
+    actor->aim_part_idx = 0;
+    actor->r_no_1 = 0x14;
+    actor->be_flag |= 0xA;
 }
 
 void npcai_init_leon_noop(void) {
 
 }
 
-void npcai_init_leon_special(NpcAdaInitActor *arg0) {
+void npcai_init_leon_special(NpcAdaInitActor *actor) {
 
-    arg0->parts->be_flag |= 0x4000;
-    arg0->pre_render_cb = (void (*)(void))skin_draw_with_mirror_check;
-    arg0->post_render_cb = partner_ai_post_render_noop;
-    if (!(arg0->status_flags & 0x80)) {
-        ((NpcPropInitGameView *)g_game_state)->heap_cur = skin_init_passthrough(arg0, ((NpcPropInitGameView *)g_game_state)->heap_cur);
+    actor->parts->be_flag |= 0x4000;
+    actor->pre_render_cb = (void (*)(void))skin_draw_with_mirror_check;
+    actor->post_render_cb = partner_ai_post_render_noop;
+    if (!(actor->status_flags & 0x80)) {
+        ((NpcPropInitGameView *)g_game_state)->heap_cur = skin_init_passthrough(actor, ((NpcPropInitGameView *)g_game_state)->heap_cur);
     }
-    arg0->partner_flags = 0;
-    arg0->combat_timer = 0;
-    arg0->evade_angle = 0;
-    arg0->ai_sub_id = 0;
-    arg0->anim_slot = 0;
-    arg0->status_flags |= 0x80;
+    actor->partner_flags = 0;
+    actor->combat_timer = 0;
+    actor->evade_angle = 0;
+    actor->ai_sub_id = 0;
+    actor->anim_slot = 0;
+    actor->status_flags |= 0x80;
 }
 
-void npcai_init_claire_ponytail(NpcClaireInitActor *arg0) {
-    NpcPonytailPart *base = arg0->parts;
+void npcai_init_claire_ponytail(NpcClaireInitActor *actor) {
+    NpcPonytailPart *base = actor->parts;
     NpcPonytailPart *tail = &base[15];
 
     tail[0].local_tx = -0x28;
@@ -1699,16 +1699,16 @@ void npcai_init_static_noop(void) {
 
 }
 
-void npcai_dispatch_damage_state(NpcRoutineView *arg0) {
-    k_npcai_damage_state_table[arg0->r_no_1]();
+void npcai_dispatch_damage_state(NpcRoutineView *actor) {
+    k_npcai_damage_state_table[actor->r_no_1]();
 }
 
-void npcai_dispatch_death_state(NpcRoutineView *arg0) {
-    k_npcai_death_state_table[arg0->r_no_1]();
+void npcai_dispatch_death_state(NpcRoutineView *actor) {
+    k_npcai_death_state_table[actor->r_no_1]();
 }
 
-void npcai_dispatch_dead_loop_state(NpcRoutineView *arg0) {
-    k_npcai_dead_loop_state_table[arg0->r_no_1]();
+void npcai_dispatch_dead_loop_state(NpcRoutineView *actor) {
+    k_npcai_dead_loop_state_table[actor->r_no_1]();
 }
 
 void npcai_unused_stub_a(void) {
@@ -1747,16 +1747,16 @@ void npcai_register_all_handlers(void) {
     ((NpcRegisterGameView *)g_game_state)->npc_handler_ptrs[27] = npcai_update_actor;
 }
 
-void npcai_update_fade_parts(NpcFadeActor *arg0) {
+void npcai_update_fade_parts(NpcFadeActor *actor) {
     s32 fade_val;
     s32 alpha_val;
     s32 idx;
     NpcFadePart *part;
 
     idx = 7;
-    if (arg0->status.fields.status_flags & 0x200) {
+    if (actor->status.fields.status_flags & 0x200) {
         do {
-            part = &arg0->parts[k_npcai_fade_part_pairs[idx - 1].part_idx];
+            part = &actor->parts[k_npcai_fade_part_pairs[idx - 1].part_idx];
             if (part->part_alpha == 0) {
                 fade_val = part->part_scale + 0x10101;
                 part->part_scale = fade_val;
@@ -1769,7 +1769,7 @@ void npcai_update_fade_parts(NpcFadeActor *arg0) {
                 part->part_scale = fade_val;
                 if (!(fade_val & 0xFFFFFF)) {
                     part->part_alpha = 2;
-                    arg0->status.fields.status_flags &= 0xFDFF;
+                    actor->status.fields.status_flags &= 0xFDFF;
                     part->part_sub_flags &= ~2;
                 }
             }
@@ -1787,21 +1787,21 @@ void npcai_unused_stub_b(void) {
 
 }
 
-void npcai_kendo_clear_flag(NpcIronsInitActor *arg0) {
-    u16 status_flags = arg0->status_flags;
+void npcai_kendo_clear_flag(NpcIronsInitActor *actor) {
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x100) {
-        arg0->status_flags = (u16)(status_flags & 0xFEFF);
+        actor->status_flags = (u16)(status_flags & 0xFEFF);
     }
 }
 
-void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *arg0) {
+void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *actor) {
 
-    if (arg0->status_flags & 0x100) {
-        NpcIronsBloodyPart *arr = arg0->parts;
+    if (actor->status_flags & 0x100) {
+        NpcIronsBloodyPart *arr = actor->parts;
         NpcIronsBloodyPart *src = &arr[16];
         NpcIronsBloodyPart *dst = &arr[1];
-        arg0->status_flags &= 0xFEFF;
+        actor->status_flags &= 0xFEFF;
         dst->tex_param_0 = src->tex_param_0;
         dst->tex_param_1 = src->tex_param_1;
         dst->tex_param_2 = src->tex_param_2;
@@ -1812,98 +1812,98 @@ void npcai_irons_alt_bloody_swap(NpcIronsBloodyActor *arg0) {
         dst->vtx_ptr = src->vtx_ptr;
         if (((u32)dst << 1) & 1U) { dst->be_flag = 0; }
         arr[16].be_flag = 0;
-        arg0->parts[2].be_flag = 0;
-        arg0->parts[3].be_flag = 0;
-        arg0->parts[4].be_flag = 0;
-        arg0->parts[5].be_flag = 0;
-        do { arg0->parts[6].be_flag = 0; } while (0);
-        arg0->parts[7].be_flag = 0;
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
+        actor->parts[2].be_flag = 0;
+        actor->parts[3].be_flag = 0;
+        actor->parts[4].be_flag = 0;
+        actor->parts[5].be_flag = 0;
+        do { actor->parts[6].be_flag = 0; } while (0);
+        actor->parts[7].be_flag = 0;
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[10], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[13], 1);
     }
 }
 
-void npcai_ben_bloody_tex_swap(NpcIronsInitActor *arg0) {
+void npcai_ben_bloody_tex_swap(NpcIronsInitActor *actor) {
 
-    u16 status_flags = arg0->status_flags;
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x100) {
-        arg0->status_flags = (u16)(status_flags & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
+        actor->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
     }
 }
 
-void npcai_annette_bloody_tex_swap(NpcIronsInitActor *arg0) {
+void npcai_annette_bloody_tex_swap(NpcIronsInitActor *actor) {
 
-    u16 status_flags = arg0->status_flags;
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x100) {
-        arg0->status_flags = (u16)(status_flags & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        actor->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
     }
 }
 
-void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *arg0) {
+void npcai_marvin_bloody_tex_swap(NpcIronsInitActor *actor) {
 
-    u16 status_flags = arg0->status_flags;
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x100) {
-        arg0->status_flags = (u16)(status_flags & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[1], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[2], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[5], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+        actor->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[1], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[2], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[5], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[10], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[13], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
     }
 }
 
-void npcai_irons_gore_tex_swap(NpcGoreSwapActor *arg0) {
+void npcai_irons_gore_tex_swap(NpcGoreSwapActor *actor) {
 
 
     if (((NpcGoreSwapGameView *)g_game_state)->opt_flags & 0xC) {
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[10], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[13], 1);
     }
 }
 
-void npcai_ada_tex_swap_flag100(NpcIronsInitActor *arg0) {
+void npcai_ada_tex_swap_flag100(NpcIronsInitActor *actor) {
 
-    u16 status_flags = arg0->status_flags;
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x100) {
-        arg0->status_flags = (u16)(status_flags & 0xFEFF);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        actor->status_flags = (u16)(status_flags & 0xFEFF);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
     }
 }
 
-void npcai_ada_tex_swap_flag200(NpcIronsInitActor *arg0) {
+void npcai_ada_tex_swap_flag200(NpcIronsInitActor *actor) {
 
-    u16 status_flags = arg0->status_flags;
+    u16 status_flags = actor->status_flags;
 
     if (status_flags & 0x200) {
-        arg0->status_flags = (u16)(status_flags & 0xFDFF);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
-        t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
+        actor->status_flags = (u16)(status_flags & 0xFDFF);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
     }
 }
 
@@ -1911,12 +1911,12 @@ void npcai_unused_stub_c(void) {
 
 }
 
-s32 npcai_dispatch_special_event(NpcSpecialEventActor *arg0, s32 arg1, s32 arg2) {
-    return k_npcai_special_event_table[arg0->em_id - 0x40][arg0->r_no_1](arg0, arg1, arg2);
+s32 npcai_dispatch_special_event(NpcSpecialEventActor *actor, s32 anim_table, s32 anim_data) {
+    return k_npcai_special_event_table[actor->em_id - 0x40][actor->r_no_1](actor, anim_table, anim_data);
 }
 
-extern __inline__ void call_66288(NpcIronsBurstActor *arg0, Part178 *p) {
-    call_66288(arg0, p);
+extern __inline__ void call_66288(NpcIronsBurstActor *actor, Part178 *p) {
+    call_66288(actor, p);
 }
 
 enum NpcChestburstStep {
@@ -1927,167 +1927,167 @@ enum NpcChestburstStep {
     NPC_CHESTBURST_DONE      = 4
 };
 
-void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
+void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
 
-    Vec3s sp10;
-    s32 s3 = arg0->saved_pos_x;
-    s32 s4 = arg0->saved_pos_z;
+    Vec3s fx_ofs;
+    s32 s3 = actor->saved_pos_x;
+    s32 s4 = actor->saved_pos_z;
     Part178 *p;
 
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
         case NPC_CHESTBURST_INIT:
-            arg0->anim_state.w = 0xF00;
-            arg0->r_no_2 = 1;
+            actor->anim_state.w = 0xF00;
+            actor->r_no_2 = 1;
             if (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 8) {
-                arg0->parts[16].be_flag |= 1;
-                p = &arg0->parts[0];
+                actor->parts[16].be_flag |= 1;
+                p = &actor->parts[0];
                 p->morph_data->morph_weight = 0x200;
-                call_66288(arg0, p);
-                p = &arg0->parts[16];
+                call_66288(actor, p);
+                p = &actor->parts[16];
                 p->morph_data->morph_weight = 0x200;
-                call_66288(arg0, p);
+                call_66288(actor, p);
             }
             {
                 void *pos;
-                p = arg0->parts;
-                sp10.x = 0xC8;
-                sp10.y = -0x190;
-                sp10.z = -0xC8;
+                p = actor->parts;
+                fx_ofs.x = 0xC8;
+                fx_ofs.y = -0x190;
+                fx_ofs.z = -0xC8;
                 pos = p->world_mtx;
-                esp_spawn_basic(0x1770, arg0->rot_y, pos, &sp10);
-                sp10.x = 0x96;
-                sp10.y = -0x15E;
-                sp10.z = -0xC8;
-                esp_spawn_basic(0x1770, arg0->rot_y + 0x800, pos, &sp10);
+                esp_spawn_basic(0x1770, actor->rot_y, pos, &fx_ofs);
+                fx_ofs.x = 0x96;
+                fx_ofs.y = -0x15E;
+                fx_ofs.z = -0xC8;
+                esp_spawn_basic(0x1770, actor->rot_y + 0x800, pos, &fx_ofs);
             }
-            arg0->target_yaw = 0;
-            arg0->step_cnt = 5;
-            arg0->step_timer = 0;
-            arg0->parts[9].be_flag |= 0x8000;
-            arg0->parts[10].be_flag |= 0x8000;
-            arg0->parts[11].be_flag |= 0x8000;
+            actor->target_yaw = 0;
+            actor->step_cnt = 5;
+            actor->step_timer = 0;
+            actor->parts[9].be_flag |= 0x8000;
+            actor->parts[10].be_flag |= 0x8000;
+            actor->parts[11].be_flag |= 0x8000;
         case NPC_CHESTBURST_PLAY_ANIM:
-            if (arg0->anim_state.b[1] < 0x2AU) {
-                if (!(arg0->anim_state.b[1] & 3)) {
+            if (actor->anim_state.b[1] < 0x2AU) {
+                if (!(actor->anim_state.b[1] & 3)) {
                     void *pos;
-                    p = arg0->parts;
-                    sp10.x = 0xC8;
-                    sp10.y = arg0->target_yaw * 0x1E - 0x190;
-                    sp10.z = arg0->target_yaw * 0xF - 0xC8;
+                    p = actor->parts;
+                    fx_ofs.x = 0xC8;
+                    fx_ofs.y = actor->target_yaw * 0x1E - 0x190;
+                    fx_ofs.z = actor->target_yaw * 0xF - 0xC8;
                     pos = p->world_mtx;
-                    esp_spawn_basic(0x10BB8, arg0->rot_y, pos, &sp10);
-                    sp10.x = 0x64;
-                    sp10.y = arg0->target_yaw * 0x19 - 0x15E;
-                    sp10.z = arg0->target_yaw * 0xF - 0xC8;
-                    esp_spawn_basic(0x1388, arg0->rot_y + 0x800, pos, &sp10);
-                    arg0->target_yaw++;
+                    esp_spawn_basic(0x10BB8, actor->rot_y, pos, &fx_ofs);
+                    fx_ofs.x = 0x64;
+                    fx_ofs.y = actor->target_yaw * 0x19 - 0x15E;
+                    fx_ofs.z = actor->target_yaw * 0xF - 0xC8;
+                    esp_spawn_basic(0x1388, actor->rot_y + 0x800, pos, &fx_ofs);
+                    actor->target_yaw++;
                 }
-                if (arg0->anim_state.b[1] < 0x2AU) {
+                if (actor->anim_state.b[1] < 0x2AU) {
                     if (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 8) {
-                        if (arg0->step_cnt >= 4) {
-                            p = &arg0->parts[0];
+                        if (actor->step_cnt >= 4) {
+                            p = &actor->parts[0];
                             p->morph_data->morph_weight += 0xC8;
-                            call_66288(arg0, p);
-                            p = &arg0->parts[16];
+                            call_66288(actor, p);
+                            p = &actor->parts[16];
                             p->morph_data->morph_weight += 0xC8;
-                            call_66288(arg0, p);
+                            call_66288(actor, p);
                         } else {
-                            p = &arg0->parts[0];
+                            p = &actor->parts[0];
                             p->morph_data->morph_weight -= 0x50;
-                            call_66288(arg0, p);
-                            p = &arg0->parts[16];
+                            call_66288(actor, p);
+                            p = &actor->parts[16];
                             p->morph_data->morph_weight -= 0x50;
-                            call_66288(arg0, p);
+                            call_66288(actor, p);
                         }
                     }
-                    arg0->step_cnt--;
-                    if (arg0->step_cnt == -1) {
-                        arg0->step_cnt = 5;
+                    actor->step_cnt--;
+                    if (actor->step_cnt == -1) {
+                        actor->step_cnt = 5;
                     }
                 }
             }
-            if (arg0->anim_state.b[1] == 0x28) {
+            if (actor->anim_state.b[1] == 0x28) {
                 if (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 0xC) {
-                    t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+                    t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
                 }
             }
-            if (arg0->anim_state.b[1] == 0x32 && (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 0xC)) {
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[10], 1);
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[13], 1);
+            if (actor->anim_state.b[1] == 0x32 && (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 0xC)) {
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[10], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[13], 1);
             }
-            if (arg0->anim_state.b[1] >= 0x33U && arg0->step_timer == 0 && (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 8)) {
-                p = &arg0->parts[0];
+            if (actor->anim_state.b[1] >= 0x33U && actor->step_timer == 0 && (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 8)) {
+                p = &actor->parts[0];
                 p->morph_data->morph_weight += 0xC8;
                 if (p->morph_data->morph_weight >= 0x1001) {
                     p->morph_data->morph_weight = 0x1000;
-                    arg0->step_timer = 1;
+                    actor->step_timer = 1;
                 }
-                call_66288(arg0, p);
-                p = &arg0->parts[16];
+                call_66288(actor, p);
+                p = &actor->parts[16];
                 p->morph_data->morph_weight += 0xC8;
                 if (p->morph_data->morph_weight >= 0x1001) {
                     p->morph_data->morph_weight = 0x1000;
                 }
-                call_66288(arg0, p);
+                call_66288(actor, p);
             }
-            if (arg0->anim_state.b[1] >= 0x24U && arg0->anim_state.b[1] < 0x37U && !(arg0->anim_state.b[1] & 3)) {
-                esp_spawn_basic(0x21770, arg0->rot_y, arg0->parts[0].world_mtx, NULL);
+            if (actor->anim_state.b[1] >= 0x24U && actor->anim_state.b[1] < 0x37U && !(actor->anim_state.b[1] & 3)) {
+                esp_spawn_basic(0x21770, actor->rot_y, actor->parts[0].world_mtx, NULL);
             }
-            if (arg0->anim_state.b[1] == 0x46) {
+            if (actor->anim_state.b[1] == 0x46) {
                 ((NpcIronsBurstGameView *)g_game_state)->event_actor->r_no_2 = 5;
             }
-            arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
+            actor->r_no_2 += skelanim_step_euler_keyframe(actor, s3, s4, 0x100);
             break;
         case NPC_CHESTBURST_HOLD_INIT:
-            arg0->target_yaw = 0x96;
-            arg0->r_no_2 = 3;
+            actor->target_yaw = 0x96;
+            actor->r_no_2 = 3;
         case NPC_CHESTBURST_HOLD_WAIT:
-            if (arg0->target_yaw == 0x82) {
+            if (actor->target_yaw == 0x82) {
                 ((NpcIronsBurstGameView *)g_game_state)->event_actor->r_no_2++;
             }
             if (((NpcIronsBurstGameView *)g_game_state)->opt_flags & 8) {
-                if (arg0->target_yaw >= 0x78 && arg0->target_yaw < 0x82) {
-                    p = &arg0->parts[0];
+                if (actor->target_yaw >= 0x78 && actor->target_yaw < 0x82) {
+                    p = &actor->parts[0];
                     p->morph_data->morph_weight += 0x64;
-                    call_66288(arg0, p);
-                    p = &arg0->parts[16];
+                    call_66288(actor, p);
+                    p = &actor->parts[16];
                     p->morph_data->morph_weight += 0x64;
-                    call_66288(arg0, p);
+                    call_66288(actor, p);
                 }
-                if (arg0->target_yaw >= 0x72 && arg0->target_yaw < 0x77) {
-                    p = &arg0->parts[0];
+                if (actor->target_yaw >= 0x72 && actor->target_yaw < 0x77) {
+                    p = &actor->parts[0];
                     p->morph_data->morph_weight -= 0xC8;
-                    call_66288(arg0, p);
-                    p = &arg0->parts[16];
+                    call_66288(actor, p);
+                    p = &actor->parts[16];
                     p->morph_data->morph_weight -= 0xC8;
-                    call_66288(arg0, p);
+                    call_66288(actor, p);
                 }
-                if (arg0->target_yaw >= 0x67 && arg0->target_yaw < 0x71) {
-                    p = &arg0->parts[0];
+                if (actor->target_yaw >= 0x67 && actor->target_yaw < 0x71) {
+                    p = &actor->parts[0];
                     p->morph_data->morph_weight += 0x50;
-                    call_66288(arg0, p);
-                    p = &arg0->parts[16];
+                    call_66288(actor, p);
+                    p = &actor->parts[16];
                     p->morph_data->morph_weight += 0x50;
-                    call_66288(arg0, p);
+                    call_66288(actor, p);
                 }
-                if (arg0->target_yaw >= 0x61 && arg0->target_yaw < 0x66) {
-                    p = &arg0->parts[0];
+                if (actor->target_yaw >= 0x61 && actor->target_yaw < 0x66) {
+                    p = &actor->parts[0];
                     p->morph_data->morph_weight -= 0xA0;
-                    call_66288(arg0, p);
-                    p = &arg0->parts[16];
+                    call_66288(actor, p);
+                    p = &actor->parts[16];
                     p->morph_data->morph_weight -= 0xA0;
-                    call_66288(arg0, p);
+                    call_66288(actor, p);
                 }
             }
-            if ((u16)arg0->target_yaw >= 0x74U && (u16)arg0->target_yaw < 0x8CU && !(arg0->target_yaw & 7)) {
-                esp_spawn_basic(0x20FA0, arg0->rot_y, arg0->parts[0].world_mtx, NULL);
+            if ((u16)actor->target_yaw >= 0x74U && (u16)actor->target_yaw < 0x8CU && !(actor->target_yaw & 7)) {
+                esp_spawn_basic(0x20FA0, actor->rot_y, actor->parts[0].world_mtx, NULL);
             }
-            arg0->target_yaw--;
-            if (arg0->target_yaw == -1) {
-                arg0->r_no_2 = 4;
+            actor->target_yaw--;
+            if (actor->target_yaw == -1) {
+                actor->r_no_2 = 4;
                 ((NpcIronsBurstGameView *)g_game_state)->event_actor->r_no_2++;
             }
             break;
@@ -2096,120 +2096,120 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *arg0) {
     }
 }
 
-void npcai_ben_chestburst_seq(NpcBenBurstActor *arg0) {
+void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
 
     Vec16 v;
-    s32 s3 = arg0->saved_pos_x;
-    s32 s4 = arg0->saved_pos_z;
+    s32 s3 = actor->saved_pos_x;
+    s32 s4 = actor->saved_pos_z;
     NpcBenBurstPart *p;
 
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
     case NPC_CHESTBURST_INIT: {
         void *p38;
-        arg0->u1E8.w = 0xF00;
-        arg0->r_no_2 = 1;
+        actor->u1E8.w = 0xF00;
+        actor->r_no_2 = 1;
         if (((NpcBenBurstGameView *)g_game_state)->opt_flags & 8) {
-            arg0->parts[15].be_flag |= 1;
-            p = &arg0->parts[0];
+            actor->parts[15].be_flag |= 1;
+            p = &actor->parts[0];
             p->morph_data->morph_weight = 0x200;
-            morph_anim_eval_part_and_bones(arg0, p);
-            p = &arg0->parts[15];
+            morph_anim_eval_part_and_bones(actor, p);
+            p = &actor->parts[15];
             p->morph_data->morph_weight = 0x200;
-            morph_anim_eval_part_and_bones(arg0, p);
+            morph_anim_eval_part_and_bones(actor, p);
         }
-        p = arg0->parts;
+        p = actor->parts;
         p38 = p->world_mtx;
         v.x = 0xC8;
         v.y = -0x190;
         v.z = -0xC8;
-        esp_spawn_basic(0x1770, arg0->rot_y, p38, &v);
+        esp_spawn_basic(0x1770, actor->rot_y, p38, &v);
         v.x = 0x96;
         v.y = -0x15E;
         v.z = -0xC8;
-        esp_spawn_basic(0x1770, arg0->rot_y + 0x800, p38, &v);
-        arg0->target_yaw = 0;
-        arg0->step_cnt = 5;
-        arg0->step_timer = 0;
+        esp_spawn_basic(0x1770, actor->rot_y + 0x800, p38, &v);
+        actor->target_yaw = 0;
+        actor->step_cnt = 5;
+        actor->step_timer = 0;
     }
     case NPC_CHESTBURST_PLAY_ANIM:
-        if (arg0->u1E8.b.anim_frame < 0x2A) {
-            if (!(arg0->u1E8.b.anim_frame & 3)) {
+        if (actor->u1E8.b.anim_frame < 0x2A) {
+            if (!(actor->u1E8.b.anim_frame & 3)) {
                 void *p38;
-                p = arg0->parts;
+                p = actor->parts;
                 p38 = p->world_mtx;
                 v.x = 0xC8;
-                v.y = arg0->target_yaw * 0x1E - 0x190;
-                v.z = arg0->target_yaw * 0xF - 0xC8;
-                esp_spawn_basic(0x10BB8, arg0->rot_y, p38, &v);
+                v.y = actor->target_yaw * 0x1E - 0x190;
+                v.z = actor->target_yaw * 0xF - 0xC8;
+                esp_spawn_basic(0x10BB8, actor->rot_y, p38, &v);
                 v.x = 0x64;
-                v.y = arg0->target_yaw * 0x19 - 0x15E;
-                v.z = arg0->target_yaw * 0xF - 0xC8;
-                esp_spawn_basic(0x1388, arg0->rot_y + 0x800, p38, &v);
-                arg0->target_yaw++;
+                v.y = actor->target_yaw * 0x19 - 0x15E;
+                v.z = actor->target_yaw * 0xF - 0xC8;
+                esp_spawn_basic(0x1388, actor->rot_y + 0x800, p38, &v);
+                actor->target_yaw++;
             }
-            if (arg0->u1E8.b.anim_frame < 0x2A) {
+            if (actor->u1E8.b.anim_frame < 0x2A) {
                 if (((NpcBenBurstGameView *)g_game_state)->opt_flags & 8) {
-                    if (arg0->step_cnt >= 4) {
+                    if (actor->step_cnt >= 4) {
                         NpcBenBurstMorph *s;
-                        p = &arg0->parts[0];
+                        p = &actor->parts[0];
                         p->morph_data->morph_weight += 0xC8;
-                        morph_anim_eval_part_and_bones(arg0, p);
-                        p = &arg0->parts[15];
+                        morph_anim_eval_part_and_bones(actor, p);
+                        p = &actor->parts[15];
                         s = p->morph_data;
                         s->morph_weight += 0xC8;
-                        morph_anim_eval_part_and_bones(arg0, p);
+                        morph_anim_eval_part_and_bones(actor, p);
                     } else {
                         NpcBenBurstMorph *s;
-                        p = &arg0->parts[0];
+                        p = &actor->parts[0];
                         p->morph_data->morph_weight -= 0x50;
-                        morph_anim_eval_part_and_bones(arg0, p);
-                        p = &arg0->parts[15];
+                        morph_anim_eval_part_and_bones(actor, p);
+                        p = &actor->parts[15];
                         s = p->morph_data;
                         s->morph_weight -= 0x50;
-                        morph_anim_eval_part_and_bones(arg0, p);
+                        morph_anim_eval_part_and_bones(actor, p);
                     }
                 }
-                if (--arg0->step_cnt == -1) {
-                    arg0->step_cnt = 5;
+                if (--actor->step_cnt == -1) {
+                    actor->step_cnt = 5;
                 }
             }
         }
-        if (arg0->u1E8.b.anim_frame == 0x28) {
+        if (actor->u1E8.b.anim_frame == 0x28) {
             if (((NpcBenBurstGameView *)g_game_state)->opt_flags & 0xC) {
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[9], 1);
-                t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[0], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[9], 1);
+                t64rq_bind_secondary_tex_variant(actor, &actor->parts[0], 1);
             }
         }
-        if (arg0->u1E8.b.anim_frame == 0x32 && (((NpcBenBurstGameView *)g_game_state)->opt_flags & 0xC)) {
-            t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[8], 1);
-            t64rq_bind_secondary_tex_variant(arg0, &arg0->parts[12], 1);
+        if (actor->u1E8.b.anim_frame == 0x32 && (((NpcBenBurstGameView *)g_game_state)->opt_flags & 0xC)) {
+            t64rq_bind_secondary_tex_variant(actor, &actor->parts[8], 1);
+            t64rq_bind_secondary_tex_variant(actor, &actor->parts[12], 1);
         }
-        if (arg0->u1E8.b.anim_frame >= 0x33 && arg0->step_timer == 0 && (((NpcBenBurstGameView *)g_game_state)->opt_flags & 8)) {
-            p = &arg0->parts[0];
+        if (actor->u1E8.b.anim_frame >= 0x33 && actor->step_timer == 0 && (((NpcBenBurstGameView *)g_game_state)->opt_flags & 8)) {
+            p = &actor->parts[0];
             p->morph_data->morph_weight += 0xC8;
             if (p->morph_data->morph_weight > 0x1000) {
                 p->morph_data->morph_weight = 0x1000;
-                arg0->step_timer = 1;
+                actor->step_timer = 1;
             }
-            morph_anim_eval_part_and_bones(arg0, p);
-            p = &arg0->parts[15];
+            morph_anim_eval_part_and_bones(actor, p);
+            p = &actor->parts[15];
             p->morph_data->morph_weight += 0xC8;
             if (p->morph_data->morph_weight > 0x1000) {
                 p->morph_data->morph_weight = 0x1000;
             }
-            morph_anim_eval_part_and_bones(arg0, p);
+            morph_anim_eval_part_and_bones(actor, p);
         }
-        if (arg0->u1E8.b.anim_frame >= 0x24 && arg0->u1E8.b.anim_frame <= 0x36 && !(arg0->u1E8.b.anim_frame & 3)) {
-            esp_spawn_basic(0x21770, arg0->rot_y, arg0->parts[0].world_mtx, NULL);
+        if (actor->u1E8.b.anim_frame >= 0x24 && actor->u1E8.b.anim_frame <= 0x36 && !(actor->u1E8.b.anim_frame & 3)) {
+            esp_spawn_basic(0x21770, actor->rot_y, actor->parts[0].world_mtx, NULL);
         }
-        if (arg0->u1E8.b.anim_frame == 0x46) {
+        if (actor->u1E8.b.anim_frame == 0x46) {
             ((NpcBenBurstGameView *)g_game_state)->event_actor->r_no_2 = 5;
         }
-        arg0->r_no_2 += skelanim_step_euler_keyframe(arg0, s3, s4, 0x100);
+        actor->r_no_2 += skelanim_step_euler_keyframe(actor, s3, s4, 0x100);
         break;
     case NPC_CHESTBURST_HOLD_INIT:
-        arg0->target_yaw = 0x96;
-        arg0->r_no_2 = 3;
+        actor->target_yaw = 0x96;
+        actor->r_no_2 = 3;
     case NPC_CHESTBURST_HOLD_WAIT:
     case NPC_CHESTBURST_DONE:
         break;
@@ -2222,217 +2222,217 @@ enum NpcFollowGoalMode {
     NPC_FOLLOW_GOAL_ALT_OFFSET  = 2
 };
 
-void npcai_update_follow_goal(NpcFollowActor *arg0) {
+void npcai_update_follow_goal(NpcFollowActor *actor) {
 
-    Vec32 sp10;
-    SVec4 sp20;
+    Vec32 route_goal;
+    SVec4 offset_pos;
     s32 idx;
     s32 dx, dz;
 
     idx = 0;
-    if (arg0->em_id == 0x45 || arg0->em_id == 0x4F) {
+    if (actor->em_id == 0x45 || actor->em_id == 0x4F) {
         idx = 1;
     }
-    if (!(((NpcFollowGameView *)g_game_state)->game_flags & 0x10000000) || arg0 != ((NpcFollowGameView *)g_game_state)->partner_actor) {
-        sp10.x = arg0->follow_x;
-        sp10.z = arg0->follow_z;
-        sp10.y = 0;
-        blk_path_update_enemy_route(arg0, &sp10, 0, 0);
+    if (!(((NpcFollowGameView *)g_game_state)->game_flags & 0x10000000) || actor != ((NpcFollowGameView *)g_game_state)->partner_actor) {
+        route_goal.x = actor->follow_x;
+        route_goal.z = actor->follow_z;
+        route_goal.y = 0;
+        blk_path_update_enemy_route(actor, &route_goal, 0, 0);
         return;
     }
-    switch (arg0->partner_flags & 3) {
+    switch (actor->partner_flags & 3) {
     case NPC_FOLLOW_GOAL_NEAR_OFFSET:
-        partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].a0, k_npcai_follow_goal_offsets[idx].a1, k_npcai_follow_goal_offsets[idx].a2, &sp20);
-        arg0->follow_goal_x = sp10.x = sp20.x;
-        sp10.y = sp20.y;
-        arg0->follow_goal_z = sp10.z = sp20.z;
+        partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].a0, k_npcai_follow_goal_offsets[idx].a1, k_npcai_follow_goal_offsets[idx].a2, &offset_pos);
+        actor->follow_goal_x = route_goal.x = offset_pos.x;
+        route_goal.y = offset_pos.y;
+        actor->follow_goal_z = route_goal.z = offset_pos.z;
         break;
     case NPC_FOLLOW_GOAL_KEEP_SAVED:
-        sp10.x = arg0->follow_goal_x;
-        sp10.y = 0;
-        sp10.z = arg0->follow_goal_z;
+        route_goal.x = actor->follow_goal_x;
+        route_goal.y = 0;
+        route_goal.z = actor->follow_goal_z;
         break;
     case NPC_FOLLOW_GOAL_ALT_OFFSET:
-        partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].b0, k_npcai_follow_goal_offsets[idx].b1, k_npcai_follow_goal_offsets[idx].b2, &sp20);
-        arg0->follow_goal_x = sp10.x = sp20.x;
-        sp10.y = sp20.y;
-        arg0->follow_goal_z = sp10.z = sp20.z;
+        partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].b0, k_npcai_follow_goal_offsets[idx].b1, k_npcai_follow_goal_offsets[idx].b2, &offset_pos);
+        actor->follow_goal_x = route_goal.x = offset_pos.x;
+        route_goal.y = offset_pos.y;
+        actor->follow_goal_z = route_goal.z = offset_pos.z;
         break;
     }
-    if (blk_path_find_zone_at_pos((s16)sp10.x, (s16)sp10.z) == 0xFF) {
-        arg0->follow_goal_x = ((NpcFollowGameView *)g_game_state)->pl_pos_x;
-        arg0->follow_goal_z = ((NpcFollowGameView *)g_game_state)->pl_pos_z;
-        sp10.x = ((NpcFollowGameView *)g_game_state)->pl_pos_x;
-        sp10.z = ((NpcFollowGameView *)g_game_state)->pl_pos_z;
+    if (blk_path_find_zone_at_pos((s16)route_goal.x, (s16)route_goal.z) == 0xFF) {
+        actor->follow_goal_x = ((NpcFollowGameView *)g_game_state)->pl_pos_x;
+        actor->follow_goal_z = ((NpcFollowGameView *)g_game_state)->pl_pos_z;
+        route_goal.x = ((NpcFollowGameView *)g_game_state)->pl_pos_x;
+        route_goal.z = ((NpcFollowGameView *)g_game_state)->pl_pos_z;
     }
-    blk_path_update_enemy_route(arg0, &sp10, 0, 0);
-    dx = arg0->x - arg0->follow_goal_x;
-    dz = arg0->z - arg0->follow_goal_z;
-    arg0->hit_col_ptr = &g_player_actor;
-    arg0->tactic_state = gte_sqrt_u32(dx * dx + dz * dz);
+    blk_path_update_enemy_route(actor, &route_goal, 0, 0);
+    dx = actor->x - actor->follow_goal_x;
+    dz = actor->z - actor->follow_goal_z;
+    actor->hit_col_ptr = &g_player_actor;
+    actor->tactic_state = gte_sqrt_u32(dx * dx + dz * dz);
 }
 
-void npcai_dispatch_partner_ai(NpcPartnerDispatchActor *arg0, s32 arg1, s32 arg2) {
+void npcai_dispatch_partner_ai(NpcPartnerDispatchActor *actor, s32 anim_table, s32 anim_data) {
     u8 cooldown;
     u8 sub_id;
     u8 em_id;
 
-    if (arg0->move_flags & 0x8000) {
-        sub_id = (arg0->ai_sub_id + 1) & 0x7F;
-        arg0->ai_sub_id = sub_id;
+    if (actor->move_flags & 0x8000) {
+        sub_id = (actor->ai_sub_id + 1) & 0x7F;
+        actor->ai_sub_id = sub_id;
         if (sub_id >= 0x3DU) {
-            arg0->ai_sub_id = (u8)(sub_id | 0x80);
+            actor->ai_sub_id = (u8)(sub_id | 0x80);
         }
     } else {
-        arg0->ai_sub_id = 0U;
+        actor->ai_sub_id = 0U;
     }
-    cooldown = arg0->shoot_cooldown;
+    cooldown = actor->shoot_cooldown;
     if (cooldown != 0) {
-        arg0->shoot_cooldown = (u8)(cooldown - 1);
+        actor->shoot_cooldown = (u8)(cooldown - 1);
     }
-    em_id = arg0->em_id;
+    em_id = actor->em_id;
     if ((em_id == 0x45) || (em_id == 0x4F)) {
-        sherryai_eval_tactics_and_run((s32)arg0, arg1, arg2);
+        sherryai_eval_tactics_and_run((s32)actor, anim_table, anim_data);
         return;
     }
-    adaai_eval_tactics_and_run((AdaTacticEvalActor *)arg0, arg1, arg2);
+    adaai_eval_tactics_and_run((AdaTacticEvalActor *)actor, anim_table, anim_data);
 }
 
 void npcai_unused_stub_d(void) {
 
 }
 
-void adaai_eval_tactics_and_run(AdaTacticEvalActor *arg0, s32 arg1, s32 arg2) {
+void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 anim_data) {
     u8 prev;
-    partner_ai_scan_nearest_enemies(arg0);
+    partner_ai_scan_nearest_enemies(actor);
     if (g_partner_ai_tactic_eval_timer == 0) {
-        prev = arg0->status_flags.b.lo & 0xF;
-        arg0->status_flags.h &= 0xFF00;
-        arg0->status_flags.h |= partner_ai_classify_threat_state(arg0, 0xBB8);
-        arg0->partner_flags &= 0x7FFF;
-        if (prev != (arg0->status_flags.h & 0xF)) {
-            arg0->partner_flags &= 0x7FFC;
-            arg0->partner_flags = (arg0->partner_flags | k_adaai_tactic_flags_table[arg0->status_flags.h & 0xF]) | 0x8000;
+        prev = actor->status_flags.b.lo & 0xF;
+        actor->status_flags.h &= 0xFF00;
+        actor->status_flags.h |= partner_ai_classify_threat_state(actor, 0xBB8);
+        actor->partner_flags &= 0x7FFF;
+        if (prev != (actor->status_flags.h & 0xF)) {
+            actor->partner_flags &= 0x7FFC;
+            actor->partner_flags = (actor->partner_flags | k_adaai_tactic_flags_table[actor->status_flags.h & 0xF]) | 0x8000;
         }
         g_partner_ai_tactic_eval_timer = 0xF;
     } else {
         g_partner_ai_tactic_eval_timer--;
     }
-    k_adaai_tactic_dispatch_table[arg0->status_flags.h & 0xF](arg0, arg1, arg2);
+    k_adaai_tactic_dispatch_table[actor->status_flags.h & 0xF](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_no_enemy(AdaNoEnemyActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_no_enemy(AdaNoEnemyActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_no_enemy_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_no_enemy_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_one_near_front(AdaOneNearFrontActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_near_front(AdaOneNearFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_near_front_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_one_near_front_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_one_far_pl_front(AdaOneFarFrontActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_far_pl_front(AdaOneFarFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_far_pl_front_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_one_far_pl_front_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_one_near_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_near_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_near_back_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_one_near_back_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_one_far_pl_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_one_far_pl_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_one_far_pl_back_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_one_far_pl_back_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_near_front(AdaMultiNearFrontActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_near_front(AdaMultiNearFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_front_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_near_front_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_far_pl_front(AdaMultiFarFrontActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_far_pl_front(AdaMultiFarFrontActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_front_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_front_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_near_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_near_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_back_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_near_back_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_far_pl_back(NpcRoutineView *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_far_pl_back(NpcRoutineView *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_back_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_back_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_near_both(AdaMultiNearBothActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_near_both(AdaMultiNearBothActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_near_both_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_near_both_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_tactic_multi_far_pl_both(AdaMultiFarBothActor *arg0, s32 arg1, s32 arg2) {
+void adaai_tactic_multi_far_pl_both(AdaMultiFarBothActor *actor, s32 anim_table, s32 anim_data) {
 
-    k_adaai_act_multi_far_pl_both_table[arg0->r_no_1](arg0);
-    k_partner_ai_anim_state_table[arg0->r_no_1](arg0, arg1, arg2);
+    k_adaai_act_multi_far_pl_both_table[actor->r_no_1](actor);
+    k_partner_ai_anim_state_table[actor->r_no_1](actor, anim_table, anim_data);
 }
 
-void adaai_try_aim_ground_target(AdaCloseTargetActor *arg0, s32 arg1) {
+void adaai_try_aim_ground_target(AdaCloseTargetActor *actor, s32 tactic_flags) {
 
     AdaCloseTargetActor *target;
     u16 status_flags;
 
     target = g_partner_ai_nearest_enemies;
-    if (arg0->shoot_cooldown == 0) {
-        if ((arg1 & 0xF) == 0xA) {
-            target = partner_ai_pick_best_front_enemy(arg0);
+    if (actor->shoot_cooldown == 0) {
+        if ((tactic_flags & 0xF) == 0xA) {
+            target = partner_ai_pick_best_front_enemy(actor);
             if (target == NULL) {
                 return;
             }
             if ((target->hp < 0) || (target->status_flags & 0x2000)) {
-                target = partner_ai_pick_alternate_enemy(arg0, target);
+                target = partner_ai_pick_alternate_enemy(actor, target);
             }
         }
         if ((target != NULL) && (target->hp >= 0)) {
             status_flags = target->status_flags;
             if (!(status_flags & 0x2000)) {
-                arg0->routine = 0x01050000;
-                arg0->lock_target = target;
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+                actor->routine = 0x01050000;
+                actor->lock_target = target;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
             } else if ((status_flags & 1) && (target->be_flag & 0x04000000)) {
-                arg0->routine = 0x01050000;
-                arg0->lock_target = target;
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+                actor->routine = 0x01050000;
+                actor->lock_target = target;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
             }
         }
     }
 }
 
-void adaai_try_aim_primary_or_second(AdaCloseTargetActor *arg0) {
+void adaai_try_aim_primary_or_second(AdaCloseTargetActor *actor) {
 
     AdaCloseTargetActor *target;
     u16 status_flags;
     u16 dist;
 
     target = g_partner_ai_nearest_enemies;
-    if (arg0->shoot_cooldown == 0) {
+    if (actor->shoot_cooldown == 0) {
         if ((target != NULL) && (target->hp >= 0)) {
             status_flags = target->status_flags;
             if (status_flags & 0x2000) {
                 if ((status_flags & 1) && (target->be_flag & 0x04000000)) {
-                    arg0->routine = 0x01050000;
-                    arg0->lock_target = target;
-                    arg0->target_dist = (u16)((arg0->target_dist & 0x1FFF) | 0x2000);
+                    actor->routine = 0x01050000;
+                    actor->lock_target = target;
+                    actor->target_dist = (u16)((actor->target_dist & 0x1FFF) | 0x2000);
                 }
                 goto check_second_enemy;
             }
@@ -2443,37 +2443,37 @@ check_second_enemy:
         dist = g_partner_ai_second_enemy_dist;
         if ((target != NULL) && (target->hp >= 0) && !(target->status_flags & 0x2000) && (dist < 0xBB8U)) {
 engage_enemy:
-            arg0->routine = 0x01050000;
-            arg0->lock_target = target;
-            arg0->target_dist = (u16)((arg0->target_dist & 0x1FFF) | 0x4000);
+            actor->routine = 0x01050000;
+            actor->lock_target = target;
+            actor->target_dist = (u16)((actor->target_dist & 0x1FFF) | 0x4000);
         }
     }
 }
 
-void adaai_try_aim_elevated_target(AdaElevatedTargetActor *arg0, s32 arg1) {
+void adaai_try_aim_elevated_target(AdaElevatedTargetActor *actor, s32 tactic_flags) {
 
     AdaElevatedTargetActor *target = g_partner_ai_nearest_enemies;
     u32 dist = g_partner_ai_nearest_dists;
 
-    if ((arg1 & 0xF) == 10) {
-        target = partner_ai_pick_best_front_enemy(arg0);
+    if ((tactic_flags & 0xF) == 10) {
+        target = partner_ai_pick_best_front_enemy(actor);
         if (target != NULL && target->hp < 0) {
-            target = partner_ai_pick_alternate_enemy(arg0, target);
+            target = partner_ai_pick_alternate_enemy(actor, target);
         }
     }
     if (target != NULL) {
-        s16 dy = target->pos_y_lo - arg0->pos_y_lo;
+        s16 dy = target->pos_y_lo - actor->pos_y_lo;
         if (target->hp >= 0 && dist < 1500) {
             if (dy > -5000) {
                 if (dy < 2000) {
-                    arg0->routine = 0x01050000;
-                    arg0->lock_target = target;
-                    arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+                    actor->routine = 0x01050000;
+                    actor->lock_target = target;
+                    actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
                     if (dy < -2000 && dy > -5000) {
-                        arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x8000;
+                        actor->target_dist = (actor->target_dist & 0x1FFF) | 0x8000;
                     }
                     if (dy > -500 && dy < 2000) {
-                        arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+                        actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
                     }
                 }
             }
@@ -2481,7 +2481,7 @@ void adaai_try_aim_elevated_target(AdaElevatedTargetActor *arg0, s32 arg1) {
     }
 }
 
-void adaai_try_aim_elevated_pair(AdaElevatedPairActor *arg0) {
+void adaai_try_aim_elevated_pair(AdaElevatedPairActor *actor) {
 
     AdaElevatedPairActor *p;
     s16 dy;
@@ -2489,17 +2489,17 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *arg0) {
 
     p = g_partner_ai_nearest_enemies;
     if (p != (void *)0) {
-        dy = p->pos_y_lo - arg0->pos_y_lo;
+        dy = p->pos_y_lo - actor->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dy > -5000 && dy < 2000) {
-            arg0->routine = 0x01050000;
-            arg0->lock_target = p;
-            arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
-            dy = p->pos_y_lo - arg0->pos_y_lo;
+            actor->routine = 0x01050000;
+            actor->lock_target = p;
+            actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
+            dy = p->pos_y_lo - actor->pos_y_lo;
             if (dy < -2000 && dy > -5000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x8000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x8000;
             }
             if (dy > -500 && dy < 2000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
             }
             return;
         }
@@ -2507,16 +2507,16 @@ void adaai_try_aim_elevated_pair(AdaElevatedPairActor *arg0) {
     p = g_partner_ai_second_enemy_ptr;
     dist = g_partner_ai_second_enemy_dist;
     if (p != (void *)0) {
-        dy = p->pos_y_lo - arg0->pos_y_lo;
+        dy = p->pos_y_lo - actor->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2000 && dy > -5000 && dy < 2000) {
-            arg0->routine = 0x01050000;
-            arg0->lock_target = p;
-            arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+            actor->routine = 0x01050000;
+            actor->lock_target = p;
+            actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
             if (dy < -2000 && dy > -5000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x8000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x8000;
             }
             if (dy > -500 && dy < 2000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
             }
         }
     }
@@ -2530,108 +2530,108 @@ void adaai_target_noop_b(void) {
 
 }
 
-void adaai_decide_idle_cautious(AdaIdleCautiousActor *arg0) {
+void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
 
     s32 res;
     s32 ok;
 
-    if (((AdaIdleCautiousStepView *)arg0)->r_no_2 == 0) {
+    if (((AdaIdleCautiousStepView *)actor)->r_no_2 == 0) {
         s32 ratio;
-        arg0->anim_slot = 0;
-        ratio = (arg0->hp << 12) / arg0->max_hp;
+        actor->anim_slot = 0;
+        ratio = (actor->hp << 12) / actor->max_hp;
         if (((AdaIdleCautiousGameView *)g_game_state)->partner_ai_mode & 1) {
-            arg0->anim_slot = 1;
+            actor->anim_slot = 1;
         }
         if (ratio < 2000) {
-            arg0->anim_slot = 1;
+            actor->anim_slot = 1;
         }
         if (ratio < 800) {
-            arg0->anim_slot = 2;
+            actor->anim_slot = 2;
         }
     }
     if (g_partner_ai_nearest_enemies != NULL && (((AdaIdleCautiousGameView *)g_game_state)->partner_ctrl_flags & 1)) {
-        k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)g_partner_ai_nearest_enemies)->em_id - 16]](arg0, arg0->status_flags);
+        k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)g_partner_ai_nearest_enemies)->em_id - 16]](actor, actor->status_flags);
     }
-    res = actor_calc_turn_step_xz(arg0, arg0->follow_goal_x, arg0->follow_goal_z, 0x400);
-    if (arg0->partner_flags & 0x8000) {
+    res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, 0x400);
+    if (actor->partner_flags & 0x8000) {
         u32 cmd = 0x01010000;
         if (res != 0) cmd = 0x010C0000;
-        arg0->routine = cmd;
+        actor->routine = cmd;
         return;
     }
-    if ((arg0->status_flags & 0xF) == 10 && arg0->tactic_state > 500) {
+    if ((actor->status_flags & 0xF) == 10 && actor->tactic_state > 500) {
         u32 cmd = 0x01010000;
         if (res != 0) cmd = 0x010C0000;
-        arg0->routine = cmd;
+        actor->routine = cmd;
         return;
     }
-    if (arg0->tactic_state > 3000) {
+    if (actor->tactic_state > 3000) {
         u32 cmd = 0x01010000;
         if (res != 0) cmd = 0x010C0000;
-        arg0->routine = cmd;
+        actor->routine = cmd;
         return;
     }
-    if (arg0->tactic_state > 6000) {
+    if (actor->tactic_state > 6000) {
         u32 cmd = 0x01020000;
         if (res != 0) cmd = 0x010D0000;
-        arg0->routine = cmd;
+        actor->routine = cmd;
         return;
     }
     ok = 0;
-    if (arg0->tactic_timer < 4000 && ((AdaIdleCautiousGameView *)g_game_state)->pl_r_no_1 == 2 && !(actor_is_target_in_front(arg0, &g_player_actor) & 0xFF)) {
-        ok = actor_calc_turn_step_xz(arg0, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_x, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_z, 0x200) == 0;
+    if (actor->tactic_timer < 4000 && ((AdaIdleCautiousGameView *)g_game_state)->pl_r_no_1 == 2 && !(actor_is_target_in_front(actor, &g_player_actor) & 0xFF)) {
+        ok = actor_calc_turn_step_xz(actor, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_x, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_z, 0x200) == 0;
     }
     if (ok) {
-        arg0->routine = 0x01030000;
+        actor->routine = 0x01030000;
         return;
     }
     {
         s32 ok2 = 0;
-        if (arg0->tactic_timer < 1000 && ((AdaIdleCautiousGameView *)g_game_state)->pl_r_no_1 == 1 && !(actor_is_target_in_front(arg0, &g_player_actor) & 0xFF)) {
-            ok2 = actor_calc_turn_step_xz(arg0, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_x, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_z, 0x200) == 0;
+        if (actor->tactic_timer < 1000 && ((AdaIdleCautiousGameView *)g_game_state)->pl_r_no_1 == 1 && !(actor_is_target_in_front(actor, &g_player_actor) & 0xFF)) {
+            ok2 = actor_calc_turn_step_xz(actor, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_x, ((AdaIdleCautiousGameView *)g_game_state)->pl_pos_z, 0x200) == 0;
         }
         if (ok2) {
-            arg0->routine = 0x01030000;
+            actor->routine = 0x01030000;
         }
     }
 }
 
-void adaai_decide_idle_alert(AdaIdleAlertActor *arg0) {
+void adaai_decide_idle_alert(AdaIdleAlertActor *actor) {
 
     AdaAlertEnemyIdView *p = g_partner_ai_nearest_enemies;
     s32 res;
     u16 d;
 
-    if (((u8 *)arg0)[6] == 0) {
+    if (((u8 *)actor)[6] == 0) {
         s32 val;
-        arg0->anim_slot = 0;
-        val = (arg0->hp << 12) / arg0->max_hp;
+        actor->anim_slot = 0;
+        val = (actor->hp << 12) / actor->max_hp;
         if (((AdaIdleAlertGameView *)g_game_state)->partner_ai_mode & 1) {
-            arg0->anim_slot = 1;
+            actor->anim_slot = 1;
         }
         if (val < 2000) {
-            arg0->anim_slot = 1;
+            actor->anim_slot = 1;
         }
         if (val < 800) {
-            arg0->anim_slot = 2;
+            actor->anim_slot = 2;
         }
     }
     if (p != NULL) {
-        k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
+        k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](actor, actor->status_flags);
     }
-    res = actor_calc_turn_step_xz(arg0, arg0->follow_goal_x, arg0->follow_goal_z, 0x400);
-    d = arg0->tactic_state;
+    res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, 0x400);
+    d = actor->tactic_state;
     if (d > 3000) {
         u32 val = 0x01010000;
         if (res != 0) {
             val = 0x010C0000;
         }
-        arg0->routine = val;
+        actor->routine = val;
     } else if (d > 6000) {
         if (res != 0) {
-            arg0->routine = 0x010D0000;
+            actor->routine = 0x010D0000;
         } else {
-            arg0->routine = 0x01020000;
+            actor->routine = 0x01020000;
         }
     }
 }
@@ -2641,62 +2641,62 @@ enum PartnerAnimStep {
     PARTNER_ANIM_STEP = 1
 };
 
-void adaai_anim_idle_stance(AdaIdleAnimActor *arg0) {
+void adaai_anim_idle_stance(AdaIdleAnimActor *actor) {
 
-    AdaIdleAnimIdTbl sp10 = k_partner_idle_anim_ids;
+    AdaIdleAnimIdTbl anim_ids = k_partner_idle_anim_ids;
     u32 v;
 
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
     case PARTNER_ANIM_INIT:
-        v = sp10.a[arg0->anim_slot];
-        arg0->r_no_2 = 1;
-        arg0->anim_state = (v << 24) + 0x700;
+        v = anim_ids.a[actor->anim_slot];
+        actor->r_no_2 = 1;
+        actor->anim_state = (v << 24) + 0x700;
     case PARTNER_ANIM_STEP:
-        skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
+        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, 0x200);
         break;
     }
 }
 
-void adaai_try_aim_close_target(AdaCloseTargetActor *arg0) {
+void adaai_try_aim_close_target(AdaCloseTargetActor *actor) {
 
     AdaCloseTargetActor *p = g_partner_ai_nearest_enemies;
     u16 dist = g_partner_ai_nearest_dists;
-    if (arg0->shoot_cooldown != 0) {
+    if (actor->shoot_cooldown != 0) {
         return;
     }
     if (p == NULL) {
         return;
     }
     if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2500) {
-        arg0->routine = 0x01050000;
-        arg0->lock_target = p;
-        arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+        actor->routine = 0x01050000;
+        actor->lock_target = p;
+        actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
         return;
     }
     if (p->hp >= 0 && (p->status_flags & 1) && (p->be_flag & 0x04000000)) {
-        arg0->routine = 0x01050000;
-        arg0->lock_target = p;
-        arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+        actor->routine = 0x01050000;
+        actor->lock_target = p;
+        actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
     }
 }
 
-void adaai_try_aim_close_elevated(AdaCloseElevatedActor *arg0) {
+void adaai_try_aim_close_elevated(AdaCloseElevatedActor *actor) {
 
     AdaCloseElevatedActor *p = g_partner_ai_nearest_enemies;
     u16 dist = g_partner_ai_nearest_dists;
     s16 dy;
 
     if (p != (void *)0) {
-        dy = p->pos_y_lo - arg0->pos_y_lo;
+        dy = p->pos_y_lo - actor->pos_y_lo;
         if (p->hp >= 0 && !(p->status_flags & 0x2000) && dist < 2500 && dy > -5000 && dy < 2000) {
-            arg0->routine = 0x01050000;
-            arg0->lock_target = p;
-            arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x4000;
+            actor->routine = 0x01050000;
+            actor->lock_target = p;
+            actor->target_dist = (actor->target_dist & 0x1FFF) | 0x4000;
             if (dy < -2000 && dy > -5000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x8000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x8000;
             }
             if (dy > -500 && dy < 2000) {
-                arg0->target_dist = (arg0->target_dist & 0x1FFF) | 0x2000;
+                actor->target_dist = (actor->target_dist & 0x1FFF) | 0x2000;
             }
         }
     }
@@ -2706,387 +2706,387 @@ void adaai_unused_stub_e(void) {
 
 }
 
-void adaai_decide_walk_evade(AdaWalkEvadeActor *arg0) {
+void adaai_decide_walk_evade(AdaWalkEvadeActor *actor) {
 
     AdaEvadeEnemyPosView *p = g_partner_ai_nearest_enemies;
     u32 dist = g_partner_ai_nearest_dists;
 
-    if (arg0->combat_flags & 1) {
-        if (!(arg0->partner_flags & 0x1000)) {
-            if (++arg0->combat_timer > 60) {
+    if (actor->combat_flags & 1) {
+        if (!(actor->partner_flags & 0x1000)) {
+            if (++actor->combat_timer > 60) {
                 s32 r1;
                 s32 r2;
                 s32 off;
-                arg0->partner_flags |= 0x1000;
+                actor->partner_flags |= 0x1000;
                 r1 = actor_rand_u8();
                 r2 = actor_rand_u8();
                 off = ((((s32)(r1 & 0xFF) >> (r2 & 3)) & 1) << 8) - 0x880;
-                arg0->combat_timer = 30;
-                arg0->evade_angle = arg0->rot_y - off;
+                actor->combat_timer = 30;
+                actor->evade_angle = actor->rot_y - off;
                 return;
             }
         }
     }
-    if (!(arg0->combat_flags & 1) && !(arg0->partner_flags & 0x1000)) {
-        arg0->combat_timer = 0;
+    if (!(actor->combat_flags & 1) && !(actor->partner_flags & 0x1000)) {
+        actor->combat_timer = 0;
     }
-    if ((arg0->partner_flags & 0x1000) && arg0->combat_timer != 0) {
-        actor_turn_toward_yaw(arg0, arg0->evade_angle, 40);
-        if (--arg0->combat_timer == 0) {
-            arg0->partner_flags &= ~0x1000;
+    if ((actor->partner_flags & 0x1000) && actor->combat_timer != 0) {
+        actor_turn_toward_yaw(actor, actor->evade_angle, 40);
+        if (--actor->combat_timer == 0) {
+            actor->partner_flags &= ~0x1000;
         }
         return;
     }
     if (p != NULL) {
-        if (arg0->anim_slot != 0) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
+        if (actor->anim_slot != 0) {
+            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](actor, actor->status_flags);
         }
-        if (dist < 2000 && dist < arg0->tactic_timer) {
-            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](arg0, arg0->status_flags);
+        if (dist < 2000 && dist < actor->tactic_timer) {
+            k_adaai_walk_evade_aim_table[k_adaai_enemy_class_table[p->em_id - 16]](actor, actor->status_flags);
         }
     }
-    if (arg0->tactic_state < 300) {
-        arg0->routine = 0x010B0000;
+    if (actor->tactic_state < 300) {
+        actor->routine = 0x010B0000;
         return;
     }
-    if (arg0->tactic_state > 5000) {
-        arg0->routine = 0x01020000;
+    if (actor->tactic_state > 5000) {
+        actor->routine = 0x01020000;
         return;
     }
-    if (arg0->tactic_state < 2000 && ((AdaWalkEvadeGameView *)g_game_state)->pl_r_no_1 == 2 && !actor_is_target_in_front(arg0, &g_player_actor)) {
-        arg0->routine = 0x01030000;
+    if (actor->tactic_state < 2000 && ((AdaWalkEvadeGameView *)g_game_state)->pl_r_no_1 == 2 && !actor_is_target_in_front(actor, &g_player_actor)) {
+        actor->routine = 0x01030000;
         return;
     }
-    if (dist < 1500 && actor_calc_turn_step_xz(arg0, p->pos_x, p->pos_z, 1200) == 0 && !(arg0->combat_flags & 1)) {
-        actor_turn_toward_xz(arg0, p->pos_x, p->pos_z, -40);
+    if (dist < 1500 && actor_calc_turn_step_xz(actor, p->pos_x, p->pos_z, 1200) == 0 && !(actor->combat_flags & 1)) {
+        actor_turn_toward_xz(actor, p->pos_x, p->pos_z, -40);
     } else {
-        actor_turn_toward_xz(arg0, arg0->aim_yaw_lo, arg0->aim_yaw_hi, 40);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, 40);
     }
-    col_em_check_climb_drop(arg0);
+    col_em_check_climb_drop(actor);
 }
 
-void adaai_decide_walk_follow(AdaWalkFollowActor *arg0) {
+void adaai_decide_walk_follow(AdaWalkFollowActor *actor) {
 
-    s32 temp_s0;
-    s32 temp_s0_2;
-    u16 temp_v0;
-    u16 temp_v0_2;
-    u16 temp_v1;
+    s32 rand_val;
+    s32 evade_ofs;
+    u16 stuck_timer;
+    u16 evade_timer;
+    u16 goal_dist;
 
-    if (arg0->combat_flags & 1) {
-        if (!(arg0->partner_flags & 0x1000)) {
-            temp_v0 = arg0->combat_timer + 1;
-            arg0->combat_timer = temp_v0;
-            if ((s16) temp_v0 >= 0x3D) {
-                arg0->partner_flags = (u16) (arg0->partner_flags | 0x1000);
-                temp_s0 = actor_rand_u8();
-                temp_s0_2 = ((((s32) (temp_s0 & 0xFF) >> (actor_rand_u8() & 3)) & 1) << 8) - 0x880;
-                arg0->combat_timer = 0x1EU;
-                arg0->evade_angle = (s16) (arg0->rot_y - temp_s0_2);
+    if (actor->combat_flags & 1) {
+        if (!(actor->partner_flags & 0x1000)) {
+            stuck_timer = actor->combat_timer + 1;
+            actor->combat_timer = stuck_timer;
+            if ((s16) stuck_timer >= 0x3D) {
+                actor->partner_flags = (u16) (actor->partner_flags | 0x1000);
+                rand_val = actor_rand_u8();
+                evade_ofs = ((((s32) (rand_val & 0xFF) >> (actor_rand_u8() & 3)) & 1) << 8) - 0x880;
+                actor->combat_timer = 0x1EU;
+                actor->evade_angle = (s16) (actor->rot_y - evade_ofs);
                 return;
             }
         }
-        if (!(arg0->combat_flags & 1)) {
+        if (!(actor->combat_flags & 1)) {
             goto reset_stuck_timer;
         }
         goto check_evade_mode;
     }
 reset_stuck_timer:
-    if (!(arg0->partner_flags & 0x1000)) {
-        arg0->combat_timer = 0U;
+    if (!(actor->partner_flags & 0x1000)) {
+        actor->combat_timer = 0U;
 check_evade_mode:
-        if (arg0->partner_flags & 0x1000) {
+        if (actor->partner_flags & 0x1000) {
             goto step_evade_turn;
         }
         goto follow_player;
     }
 step_evade_turn:
-    if ((s16) arg0->combat_timer != 0) {
-        actor_turn_toward_yaw(arg0, arg0->evade_angle, 0x28);
-        temp_v0_2 = arg0->combat_timer - 1;
-        arg0->combat_timer = temp_v0_2;
-        if ((temp_v0_2 << 0x10) == 0) {
-            arg0->partner_flags = (u16) (arg0->partner_flags & 0xEFFF);
+    if ((s16) actor->combat_timer != 0) {
+        actor_turn_toward_yaw(actor, actor->evade_angle, 0x28);
+        evade_timer = actor->combat_timer - 1;
+        actor->combat_timer = evade_timer;
+        if ((evade_timer << 0x10) == 0) {
+            actor->partner_flags = (u16) (actor->partner_flags & 0xEFFF);
         }
     } else {
 follow_player:
-        temp_v1 = arg0->tactic_state;
-        if (temp_v1 < 0x12CU) {
-            arg0->routine = 0x010B0000;
+        goal_dist = actor->tactic_state;
+        if (goal_dist < 0x12CU) {
+            actor->routine = 0x010B0000;
             return;
         }
-        if (temp_v1 >= 0x1389U) {
-            arg0->routine = 0x01020000;
+        if (goal_dist >= 0x1389U) {
+            actor->routine = 0x01020000;
             return;
         }
-        if (temp_v1 < 0x7D0U) {
-            if ((((AdaWalkStepGameView *)g_game_state)->pl_r_no_1 == 2) && !(actor_is_target_in_front(arg0, &g_player_actor) & 0xFF)) {
-                arg0->routine = 0x01030000;
+        if (goal_dist < 0x7D0U) {
+            if ((((AdaWalkStepGameView *)g_game_state)->pl_r_no_1 == 2) && !(actor_is_target_in_front(actor, &g_player_actor) & 0xFF)) {
+                actor->routine = 0x01030000;
                 return;
             }
         }
-        actor_turn_toward_xz(arg0, arg0->aim_yaw_lo, arg0->aim_yaw_hi, 0x28);
-        col_em_check_climb_drop(arg0);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, 0x28);
+        col_em_check_climb_drop(actor);
     }
 }
 
-void adaai_anim_walk_step(AdaWalkStepActor *arg0) {
+void adaai_anim_walk_step(AdaWalkStepActor *actor) {
 
     S16x3 tbl;
     s32 flags;
 
     tbl = *(const S16x3 *)k_partner_walk_anim_ids;
-    switch (((AdaWalkStepSubView *)arg0)->r_no_2) {
+    switch (((AdaWalkStepSubView *)actor)->r_no_2) {
     case PARTNER_ANIM_INIT:
-        arg0->anim_state = (tbl.a[arg0->anim_slot] << 24) + 0x700;
-        ((AdaWalkStepSubView *)arg0)->r_no_2 = 1;
-        arg0->target_yaw = 60;
-        arg0->turn_step = 60;
+        actor->anim_state = (tbl.a[actor->anim_slot] << 24) + 0x700;
+        ((AdaWalkStepSubView *)actor)->r_no_2 = 1;
+        actor->target_yaw = 60;
+        actor->turn_step = 60;
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(arg0, arg0->goal_x, arg0->goal_z, 0);
-        skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
-        flags = *arg0->anim_event_ptr;
+        actor_extract_anim_root_delta(actor, actor->goal_x, actor->goal_z, 0);
+        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, 0x200);
+        flags = *actor->anim_event_ptr;
         if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
+            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, actor);
         }
-        if (arg0->tactic_state < 1500 && (arg0->combat_flags & 1)) {
-            if (--arg0->target_yaw == 0) {
-                arg0->routine = 0x01040000;
+        if (actor->tactic_state < 1500 && (actor->combat_flags & 1)) {
+            if (--actor->target_yaw == 0) {
+                actor->routine = 0x01040000;
             }
         } else {
-            arg0->target_yaw = 60;
+            actor->target_yaw = 60;
         }
-        if (arg0->tactic_timer < 1500) {
-            if (--arg0->turn_step == 0) {
-                arg0->routine = 0x01040000;
+        if (actor->tactic_timer < 1500) {
+            if (--actor->turn_step == 0) {
+                actor->routine = 0x01040000;
             }
         } else {
-            arg0->turn_step = 60;
+            actor->turn_step = 60;
         }
         break;
     }
-    if (arg0->floor_y < arg0->move_timer - 500) {
-        arg0->move_speed -= arg0->move_speed / 3;
+    if (actor->floor_y < actor->move_timer - 500) {
+        actor->move_speed -= actor->move_speed / 3;
     }
-    actor_apply_local_vel_xz(arg0, 0);
+    actor_apply_local_vel_xz(actor, 0);
 }
 
-void adaai_decide_run_evade(AdaRunEvadeActor *arg0) {
+void adaai_decide_run_evade(AdaRunEvadeActor *actor) {
 
     TargetObj *tgt = g_partner_ai_nearest_enemies;
     u32 dist = g_partner_ai_nearest_dists;
 
-    if ((arg0->combat_flags & 1) && !(arg0->partner_flags & 0x1000)) {
-        arg0->combat_timer++;
-        if (arg0->combat_timer >= 61) {
+    if ((actor->combat_flags & 1) && !(actor->partner_flags & 0x1000)) {
+        actor->combat_timer++;
+        if (actor->combat_timer >= 61) {
             s32 r1, r2, d;
-            arg0->partner_flags |= 0x1000;
+            actor->partner_flags |= 0x1000;
             r1 = actor_rand_u8();
             r2 = actor_rand_u8();
             d = ((((r1 & 0xFF) >> (r2 & 3)) & 1) << 8) - 0x880;
-            arg0->combat_timer = 15;
-            arg0->evade_angle = arg0->rot_y - d;
+            actor->combat_timer = 15;
+            actor->evade_angle = actor->rot_y - d;
             return;
         }
     }
-    if (!(arg0->combat_flags & 1) && !(arg0->partner_flags & 0x1000)) {
-        arg0->combat_timer = 0;
+    if (!(actor->combat_flags & 1) && !(actor->partner_flags & 0x1000)) {
+        actor->combat_timer = 0;
     }
-    if ((arg0->partner_flags & 0x1000) && arg0->combat_timer != 0) {
-        actor_turn_toward_yaw(arg0, arg0->evade_angle, 80);
-        if (--arg0->combat_timer == 0) {
-            arg0->partner_flags &= ~0x1000;
+    if ((actor->partner_flags & 0x1000) && actor->combat_timer != 0) {
+        actor_turn_toward_yaw(actor, actor->evade_angle, 80);
+        if (--actor->combat_timer == 0) {
+            actor->partner_flags &= ~0x1000;
         }
         return;
     }
-    if (arg0->tactic_state < 3000) {
-        arg0->routine = 0x01010000;
+    if (actor->tactic_state < 3000) {
+        actor->routine = 0x01010000;
         return;
     }
-    if (dist < 2000 && actor_calc_turn_step_xz(arg0, tgt->pos_x, tgt->pos_z, 0x400) == 0 && !(arg0->combat_flags & 1)) {
-        actor_turn_toward_xz(arg0, tgt->pos_x, tgt->pos_z, -56);
+    if (dist < 2000 && actor_calc_turn_step_xz(actor, tgt->pos_x, tgt->pos_z, 0x400) == 0 && !(actor->combat_flags & 1)) {
+        actor_turn_toward_xz(actor, tgt->pos_x, tgt->pos_z, -56);
     } else {
-        actor_turn_toward_xz(arg0, arg0->aim_yaw_lo, arg0->aim_yaw_hi, 56);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, 56);
     }
-    col_em_check_climb_drop(arg0);
+    col_em_check_climb_drop(actor);
 }
 
-void adaai_decide_run_follow(AdaRunFollowActor *arg0) {
+void adaai_decide_run_follow(AdaRunFollowActor *actor) {
 
-    s32 temp_s0;
-    s32 temp_s0_2;
-    u16 temp_v0;
-    u16 temp_v0_2;
+    s32 rand_val;
+    s32 evade_ofs;
+    u16 stuck_timer;
+    u16 evade_timer;
 
-    if (arg0->combat_flags & 1) {
-        if (!(arg0->partner_flags & 0x1000)) {
-            temp_v0 = arg0->combat_timer + 1;
-            arg0->combat_timer = temp_v0;
-            if ((s16) temp_v0 >= 0x3D) {
-                arg0->partner_flags = (u16) (arg0->partner_flags | 0x1000);
-                temp_s0 = actor_rand_u8();
-                temp_s0_2 = ((((s32) (temp_s0 & 0xFF) >> (actor_rand_u8() & 3)) & 1) << 8) - 0x880;
-                arg0->combat_timer = 0xFU;
-                arg0->evade_angle = (s16) (arg0->rot_y - temp_s0_2);
+    if (actor->combat_flags & 1) {
+        if (!(actor->partner_flags & 0x1000)) {
+            stuck_timer = actor->combat_timer + 1;
+            actor->combat_timer = stuck_timer;
+            if ((s16) stuck_timer >= 0x3D) {
+                actor->partner_flags = (u16) (actor->partner_flags | 0x1000);
+                rand_val = actor_rand_u8();
+                evade_ofs = ((((s32) (rand_val & 0xFF) >> (actor_rand_u8() & 3)) & 1) << 8) - 0x880;
+                actor->combat_timer = 0xFU;
+                actor->evade_angle = (s16) (actor->rot_y - evade_ofs);
                 return;
             }
         }
-        if (!(arg0->combat_flags & 1)) {
+        if (!(actor->combat_flags & 1)) {
             goto reset_stuck_timer;
         }
         goto check_evade_mode;
     }
 reset_stuck_timer:
-    if (!(arg0->partner_flags & 0x1000)) {
-        arg0->combat_timer = 0U;
+    if (!(actor->partner_flags & 0x1000)) {
+        actor->combat_timer = 0U;
 check_evade_mode:
-        if (arg0->partner_flags & 0x1000) {
+        if (actor->partner_flags & 0x1000) {
             goto step_evade_turn;
         }
         goto follow_player;
     }
 step_evade_turn:
-    if ((s16) arg0->combat_timer != 0) {
-        actor_turn_toward_yaw(arg0, arg0->evade_angle, 0x50);
-        temp_v0_2 = arg0->combat_timer - 1;
-        arg0->combat_timer = temp_v0_2;
-        if ((temp_v0_2 << 0x10) == 0) {
-            arg0->partner_flags = (u16) (arg0->partner_flags & 0xEFFF);
+    if ((s16) actor->combat_timer != 0) {
+        actor_turn_toward_yaw(actor, actor->evade_angle, 0x50);
+        evade_timer = actor->combat_timer - 1;
+        actor->combat_timer = evade_timer;
+        if ((evade_timer << 0x10) == 0) {
+            actor->partner_flags = (u16) (actor->partner_flags & 0xEFFF);
         }
     } else {
 follow_player:
-        if ((u16) arg0->tactic_state < 0xBB8U) {
-            arg0->routine = 0x01010000;
+        if ((u16) actor->tactic_state < 0xBB8U) {
+            actor->routine = 0x01010000;
             return;
         }
-        actor_turn_toward_xz(arg0, arg0->aim_yaw_lo, arg0->aim_yaw_hi, 0x38);
-        col_em_check_climb_drop(arg0);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, 0x38);
+        col_em_check_climb_drop(actor);
     }
 }
 
-void adaai_anim_run_step(AdaRunStepActor *arg0) {
+void adaai_anim_run_step(AdaRunStepActor *actor) {
 
     AdaRunAnimIdTbl tab = k_partner_run_anim_ids;
     u32 flags;
 
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
     case PARTNER_ANIM_INIT: {
-        u8 b = tab.a[arg0->anim_slot];
-        arg0->r_no_2 = 1;
-        arg0->u1E8.anim_state = (b << 24) + 0x700;
+        u8 b = tab.a[actor->anim_slot];
+        actor->r_no_2 = 1;
+        actor->u1E8.anim_state = (b << 24) + 0x700;
     }
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(arg0, arg0->goal_x, arg0->goal_z, 0);
-        skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
-        flags = *arg0->anim_event_ptr;
+        actor_extract_anim_root_delta(actor, actor->goal_x, actor->goal_z, 0);
+        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, 0x200);
+        flags = *actor->anim_event_ptr;
         if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(1, (((flags & 0x2000) >> 13) * 3) + 4, arg0);
+            sndmgr_play_footstep_sfx(1, (((flags & 0x2000) >> 13) * 3) + 4, actor);
         }
         break;
     }
-    if (arg0->u1E8.bytes.anim_blend != 0) {
-        arg0->move_speed >>= 1;
+    if (actor->u1E8.bytes.anim_blend != 0) {
+        actor->move_speed >>= 1;
     }
-    if (arg0->floor_y < arg0->move_timer - 500) {
-        arg0->move_speed -= arg0->move_speed / 3;
+    if (actor->floor_y < actor->move_timer - 500) {
+        actor->move_speed -= actor->move_speed / 3;
     }
-    actor_apply_local_vel_xz(arg0, 0);
+    actor_apply_local_vel_xz(actor, 0);
 }
 
-void adaai_decide_sidestep_turn(AdaSidestepTurnActor *arg0) {
+void adaai_decide_sidestep_turn(AdaSidestepTurnActor *actor) {
 
     s32 turn_dir;
 
-    if (arg0->routine.b.r_no_2 == 0) {
-        turn_dir = actor_calc_turn_step_xz(&g_player_actor, arg0->pos_x, arg0->pos_z, 1);
-        arg0->turn_step = (u16)(turn_dir * 0x60);
+    if (actor->routine.b.r_no_2 == 0) {
+        turn_dir = actor_calc_turn_step_xz(&g_player_actor, actor->pos_x, actor->pos_z, 1);
+        actor->turn_step = (u16)(turn_dir * 0x60);
         if ((turn_dir * 0x600000) == 0) {
-            arg0->turn_step = 0x60U;
+            actor->turn_step = 0x60U;
         }
-        arg0->step_cnt = 0;
+        actor->step_cnt = 0;
     }
-    if ((actor_calc_turn_step_yaw(arg0, (s32)((AdaSidestepGameView *)g_game_state)->pl_rot_y, 0x200) == 0) && (arg0->step_cnt >= 6)) {
-        arg0->routine.w = 0x01000000;
+    if ((actor_calc_turn_step_yaw(actor, (s32)((AdaSidestepGameView *)g_game_state)->pl_rot_y, 0x200) == 0) && (actor->step_cnt >= 6)) {
+        actor->routine.w = 0x01000000;
     }
-    if (arg0->step_cnt >= 0x79) {
-        arg0->routine.w = 0x01000000;
+    if (actor->step_cnt >= 0x79) {
+        actor->routine.w = 0x01000000;
     }
-    arg0->rot_y += arg0->turn_step;
+    actor->rot_y += actor->turn_step;
 }
 
-void adaai_anim_sidestep_step(AdaSidestepActor *arg0, s32 arg1, s32 arg2) {
+void adaai_anim_sidestep_step(AdaSidestepActor *actor, s32 anim_table, s32 anim_data) {
 
     Byte3 tbl;
     s32 v;
     s32 flags;
 
     tbl = k_partner_sidestep_anim_ids;
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
     case PARTNER_ANIM_INIT:
-        arg0->anim_state = ((u32)tbl.a[arg0->anim_slot] << 24) + 0x700;
-        arg0->r_no_2 = 1;
-        arg0->step_cnt = 0;
-        v = actor_calc_turn_step_xz(&g_player_actor, arg0->pos_x, arg0->pos_z, 1);
-        arg0->turn_step = (s16)(v << 7);
-        if (arg0->turn_step == 0) {
-            arg0->turn_step = 0x80;
+        actor->anim_state = ((u32)tbl.a[actor->anim_slot] << 24) + 0x700;
+        actor->r_no_2 = 1;
+        actor->step_cnt = 0;
+        v = actor_calc_turn_step_xz(&g_player_actor, actor->pos_x, actor->pos_z, 1);
+        actor->turn_step = (s16)(v << 7);
+        if (actor->turn_step == 0) {
+            actor->turn_step = 0x80;
         }
-        arg0->target_yaw = 0x3C;
+        actor->target_yaw = 0x3C;
     case PARTNER_ANIM_STEP:
-        actor_extract_anim_root_delta(arg0, arg1, arg2, 0);
-        skelanim_step_euler_keyframe(arg0, arg1, arg2, 0x200);
-        flags = *arg0->anim_event_ptr;
+        actor_extract_anim_root_delta(actor, anim_table, anim_data, 0);
+        skelanim_step_euler_keyframe(actor, anim_table, anim_data, 0x200);
+        flags = *actor->anim_event_ptr;
         if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
+            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, actor);
         }
-        arg0->step_cnt++;
+        actor->step_cnt++;
         break;
     }
-    if (((AdaSidestepBlendView *)arg0)->anim_blend != 0) {
-        arg0->move_speed >>= 1;
+    if (((AdaSidestepBlendView *)actor)->anim_blend != 0) {
+        actor->move_speed >>= 1;
     }
-    actor_apply_local_vel_xz(arg0, 0);
+    actor_apply_local_vel_xz(actor, 0);
 }
 
-void adaai_decide_face_player(AdaFacePlayerActor *arg0) {
+void adaai_decide_face_player(AdaFacePlayerActor *actor) {
 
-    if (actor_calc_turn_step_xz(arg0, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50) == 0) {
-        arg0->routine = 0x01000000;
+    if (actor_calc_turn_step_xz(actor, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50) == 0) {
+        actor->routine = 0x01000000;
     } else {
-        actor_turn_toward_xz(arg0, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50);
+        actor_turn_toward_xz(actor, ((AdaTurnGameView *)g_game_state)->pl_pos_x, ((AdaTurnGameView *)g_game_state)->pl_pos_z, 0x50);
     }
 }
 
-void adaai_anim_turn_in_place(AdaTurnActor *arg0) {
+void adaai_anim_turn_in_place(AdaTurnActor *actor) {
 
     AdaTurnAnimIdTbl tbl = *(const AdaTurnAnimIdTbl *)k_partner_walk_anim_ids;
     s32 flags;
     s32 v;
 
-    switch (arg0->r_no_2) {
+    switch (actor->r_no_2) {
     case PARTNER_ANIM_INIT:
-        v = tbl.a[arg0->anim_slot];
-        arg0->r_no_2 = 1;
-        arg0->move_speed = 0;
-        arg0->turn_speed = 0;
-        arg0->anim_state = (v << 24) + 0x700;
+        v = tbl.a[actor->anim_slot];
+        actor->r_no_2 = 1;
+        actor->move_speed = 0;
+        actor->turn_speed = 0;
+        actor->anim_state = (v << 24) + 0x700;
     case PARTNER_ANIM_STEP:
-        skelanim_step_euler_keyframe(arg0, arg0->goal_x, arg0->goal_z, 0x200);
-        flags = *arg0->anim_event_ptr;
+        skelanim_step_euler_keyframe(actor, actor->goal_x, actor->goal_z, 0x200);
+        flags = *actor->anim_event_ptr;
         if (flags & 0x4000) {
-            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, arg0);
+            sndmgr_play_footstep_sfx(0, (((u32)(flags & 0x2000) >> 13) * 3) + 4, actor);
         }
         break;
     }
 }
 
-void adaai_dispatch_aim_substate(NpcRoutineView *arg0) {
-    k_adaai_aim_substate_table[arg0->r_no_2](arg0);
+void adaai_dispatch_aim_substate(NpcRoutineView *actor) {
+    k_adaai_aim_substate_table[actor->r_no_2](actor);
 }
 
-void adaai_run_gun_combat(AdaGunCombatActor *arg0) {
-    partner_gun_dispatch_state(arg0, arg0->goal_x, arg0->goal_z);
-    if ((arg0->r_no_2 != 0) || (arg0->anim_blend == 0)) {
-        actor_pin_foot_ik_anchor(arg0, 0, 1);
+void adaai_run_gun_combat(AdaGunCombatActor *actor) {
+    partner_gun_dispatch_state(actor, actor->goal_x, actor->goal_z);
+    if ((actor->r_no_2 != 0) || (actor->anim_blend == 0)) {
+        actor_pin_foot_ik_anchor(actor, 0, 1);
     }
 }

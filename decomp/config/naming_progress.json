@@ -24,7 +24,7 @@
     "inline_g_ro_unnamed": 0,
     "unk_typedefs_total": 0,
     "unk_field_tokens_total": 0,
-    "m2c_local_tokens_total": 48032,
+    "m2c_local_tokens_total": 21217,
     "anon_tu_filenames": 0,
     "tus_complete": 313,
     "tus_funcs_done": 0,
@@ -2397,7 +2397,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 746,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -3037,7 +3037,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1112,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -3197,7 +3197,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1079,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -3229,7 +3229,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 821,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4301,7 +4301,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 953,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4413,7 +4413,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1790,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4429,7 +4429,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1529,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4525,7 +4525,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 771,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4541,7 +4541,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 852,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4653,7 +4653,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1986,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4717,7 +4717,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1317,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4749,7 +4749,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1225,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4829,7 +4829,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1709,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4845,7 +4845,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 770,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4861,7 +4861,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1795,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4877,7 +4877,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1596,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4893,7 +4893,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1655,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4909,7 +4909,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1581,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4941,7 +4941,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1195,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -4973,7 +4973,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 944,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
@@ -5005,7 +5005,7 @@
       "g_ro": 0,
       "unk_typedefs": 0,
       "unk_fields": 0,
-      "m2c_locals": 1389,
+      "m2c_locals": 0,
       "anon_filename": false,
       "status": "complete"
     },
