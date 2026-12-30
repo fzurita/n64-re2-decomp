@@ -747,14 +747,41 @@ void osContGetQuery(void *data_in)
 
 void __osPackReadData(void) {}
 
+/* ---------------- Motor / Rumble Pak HLE (wired to SDL3 gamepad) --------- */
+extern int  pc_interactive_has_gamepad(int channel) __attribute__((weak));
+extern void pc_interactive_set_rumble(int channel, int on) __attribute__((weak));
+
 int32_t osMotorInit(void *mq, void *pfs, int32_t channel)
 {
-    (void)mq; (void)pfs; (void)channel;
-    return 11; /* PFS_ERR_DEVICE: rumble pak stubbed until SDL3 haptic wired */
+    (void)mq;
+    if (pfs) {
+        /* OSPfs layout: +0x04 s32 channel, +0x00 s32 status */
+        ((int32_t *)pfs)[0] = 1;
+        ((int32_t *)pfs)[1] = channel;
+    }
+    if (channel == 0 && pc_interactive_has_gamepad && pc_interactive_has_gamepad(channel)) {
+        return 0; /* PFS_OK — SDL3 gamepad rumble available */
+    }
+    return 11; /* PFS_ERR_DEVICE */
 }
-int32_t osMotorStart(void *pfs) { (void)pfs; return 0; }
-int32_t osMotorStop(void *pfs) { (void)pfs; return 0; }
-int32_t __osMotorAccess(void *pfs, int32_t flag) { (void)pfs; (void)flag; return 0; }
+int32_t osMotorStart(void *pfs)
+{
+    int ch = pfs ? ((int32_t *)pfs)[1] : 0;
+    if (pc_interactive_set_rumble) pc_interactive_set_rumble(ch, 1);
+    return 0;
+}
+int32_t osMotorStop(void *pfs)
+{
+    int ch = pfs ? ((int32_t *)pfs)[1] : 0;
+    if (pc_interactive_set_rumble) pc_interactive_set_rumble(ch, 0);
+    return 0;
+}
+int32_t __osMotorAccess(void *pfs, int32_t flag)
+{
+    int ch = pfs ? ((int32_t *)pfs)[1] : 0;
+    if (pc_interactive_set_rumble) pc_interactive_set_rumble(ch, flag != 0);
+    return 0;
+}
 
 int32_t __osContRamRead(void *mq, int32_t ch, uint16_t addr, uint8_t *buf)
 { (void)mq; (void)ch; (void)addr; if (buf) memset(buf, 0, 32); return 0; }

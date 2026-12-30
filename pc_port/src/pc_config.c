@@ -49,40 +49,56 @@ static pthread_once_t g_once = PTHREAD_ONCE_INIT;
 static void cfg_defaults(pc_config_t *c)
 {
     memset(c, 0, sizeof(*c));
-    c->widescreen = 1;
+    c->widescreen = 0; /* 4:3 default preserves RE2 pre-rendered room BG framing */
     c->ram_mb = 8;
     c->volume = 100;
+    c->saves_on = 1;
     c->show_stats = 1;
     c->physics_fps = 60;
-    c->max_fps = 120;
-    c->bind[PC_BIND_A] = 44;             /* SPACE (alt J=13) */
-    c->bind[PC_BIND_B] = 14;             /* K (alt LCTRL=224) */
-    c->bind[PC_BIND_Z] = 225;            /* LSHIFT (alt Z=29) */
-    c->bind[PC_BIND_START] = 40;         /* RETURN */
-    c->bind[PC_BIND_L] = 20;             /* Q */
-    c->bind[PC_BIND_R] = 8;              /* E */
-    c->bind[PC_BIND_DUP] = 82;           /* UP */
-    c->bind[PC_BIND_DDOWN] = 81;         /* DOWN */
-    c->bind[PC_BIND_DLEFT] = 80;         /* LEFT */
-    c->bind[PC_BIND_DRIGHT] = 79;        /* RIGHT */
-    c->bind[PC_BIND_CU] = 51;            /* SEMICOLON */
-    c->bind[PC_BIND_CD] = 55;            /* PERIOD */
-    c->bind[PC_BIND_CL] = 54;            /* COMMA */
-    c->bind[PC_BIND_CR] = 56;            /* SLASH */
-    c->pad_bind[PC_BIND_A] = 0;          /* SOUTH */
-    c->pad_bind[PC_BIND_B] = 1;          /* EAST (+WEST alias in latch) */
-    c->pad_bind[PC_BIND_Z] = 3;          /* NORTH */
-    c->pad_bind[PC_BIND_START] = 6;      /* START */
-    c->pad_bind[PC_BIND_L] = 9;          /* LEFTSHOULDER */
-    c->pad_bind[PC_BIND_R] = 10;         /* RIGHTSHOULDER */
-    c->pad_bind[PC_BIND_DUP] = 11;       /* DPAD_UP */
-    c->pad_bind[PC_BIND_DDOWN] = 12;     /* DPAD_DOWN */
-    c->pad_bind[PC_BIND_DLEFT] = 13;     /* DPAD_LEFT */
-    c->pad_bind[PC_BIND_DRIGHT] = 14;    /* DPAD_RIGHT */
-    c->pad_bind[PC_BIND_CU] = PC_PAD_RSTICK_U;
-    c->pad_bind[PC_BIND_CD] = PC_PAD_RSTICK_D;
-    c->pad_bind[PC_BIND_CL] = PC_PAD_RSTICK_L;
-    c->pad_bind[PC_BIND_CR] = PC_PAD_RSTICK_R;
+    c->max_fps = 60;
+    /* Resident Evil 2 N64 tuned PC keyboard defaults (SDL3 scancodes):
+     *   WASD / Arrow Keys = Move (Tank Controls)
+     *   SPACE / J         = A (Action / Fire / Confirm)
+     *   LSHIFT / K        = B (Run / Cancel)
+     *   E                 = R (Aim)
+     *   TAB / RETURN      = START (Inventory / Status / Skip)
+     *   M                 = C-LEFT (Map)
+     *   P                 = C-UP (Pause / Options)
+     *   Q                 = C-DOWN (Quick Target Switch)
+     *   Z                 = Z (Alt Action / Fire)
+     *   X                 = L (L Trigger) */
+    c->bind[PC_BIND_A]      = 44;  /* SPACE */
+    c->bind[PC_BIND_B]      = 225; /* LSHIFT */
+    c->bind[PC_BIND_Z]      = 29;  /* Z */
+    c->bind[PC_BIND_START]  = 43;  /* TAB */
+    c->bind[PC_BIND_L]      = 27;  /* X */
+    c->bind[PC_BIND_R]      = 8;   /* E */
+    c->bind[PC_BIND_DUP]    = 82;  /* UP */
+    c->bind[PC_BIND_DDOWN]  = 81;  /* DOWN */
+    c->bind[PC_BIND_DLEFT]  = 80;  /* LEFT */
+    c->bind[PC_BIND_DRIGHT] = 79;  /* RIGHT */
+    c->bind[PC_BIND_CU]     = 19;  /* P (Pause/Options) */
+    c->bind[PC_BIND_CD]     = 20;  /* Q (Target Switch) */
+    c->bind[PC_BIND_CL]     = 16;  /* M (Map) */
+    c->bind[PC_BIND_CR]     = 56;  /* SLASH */
+    /* Gamepad defaults:
+     *   A (South) = Action/Fire, B/X (East/West) = Run/Cancel,
+     *   RT/RB = Aim (R), Start/Y = Inventory (START),
+     *   LB = Map (C-LEFT), Back = Pause (C-UP), LT = Target (C-DOWN) */
+    c->pad_bind[PC_BIND_A]      = 0;               /* SOUTH */
+    c->pad_bind[PC_BIND_B]      = 1;               /* EAST (+WEST alias) */
+    c->pad_bind[PC_BIND_Z]      = 3;               /* NORTH */
+    c->pad_bind[PC_BIND_START]  = 6;               /* START */
+    c->pad_bind[PC_BIND_L]      = PC_PAD_RSTICK_R; /* L */
+    c->pad_bind[PC_BIND_R]      = PC_PAD_RTRIGGER; /* R (Aim; +RIGHTSHOULDER alias) */
+    c->pad_bind[PC_BIND_DUP]    = 11;              /* DPAD_UP */
+    c->pad_bind[PC_BIND_DDOWN]  = 12;              /* DPAD_DOWN */
+    c->pad_bind[PC_BIND_DLEFT]  = 13;              /* DPAD_LEFT */
+    c->pad_bind[PC_BIND_DRIGHT] = 14;              /* DPAD_RIGHT */
+    c->pad_bind[PC_BIND_CU]     = 4;               /* BACK (Pause/Options) */
+    c->pad_bind[PC_BIND_CD]     = PC_PAD_LTRIGGER; /* LT (Target Switch) */
+    c->pad_bind[PC_BIND_CL]     = 9;               /* LEFTSHOULDER (Map) */
+    c->pad_bind[PC_BIND_CR]     = 10;              /* RIGHTSHOULDER */
 }
 
 void pc_config_exe_dir(char *out, unsigned out_sz)
@@ -121,16 +137,16 @@ static void user_config_path(char *out, unsigned sz)
 #ifdef _WIN32
     const char *la = getenv("LOCALAPPDATA");
     if (la && la[0])
-        snprintf(out, sz, "%s\\rs\\re2_pc.cfg", la);
+        snprintf(out, sz, "%s\\re2\\re2_pc.cfg", la);
 #else
     const char *x = getenv("XDG_CONFIG_HOME");
     if (x && x[0]) {
-        snprintf(out, sz, "%s/rs/re2_pc.cfg", x);
+        snprintf(out, sz, "%s/re2/re2_pc.cfg", x);
         return;
     }
     const char *h = getenv("HOME");
     if (h && h[0])
-        snprintf(out, sz, "%s/.config/rs/re2_pc.cfg", h);
+        snprintf(out, sz, "%s/.config/re2/re2_pc.cfg", h);
 #endif
 }
 
@@ -231,7 +247,8 @@ static void cfg_load_file(pc_config_t *c, const char *path)
 static void cfg_init(void)
 {
     cfg_defaults(&g_cfg);
-    const char *env = getenv("IJIM_PC_CONFIG");
+    const char *env = getenv("RE2_PC_CONFIG");
+    if (!env) env = getenv("IJIM_PC_CONFIG");
     if (env && (!strcmp(env, "off") || !strcmp(env, "none") ||
                 !strcmp(env, "0"))) {
         g_cfg.disabled = 1;

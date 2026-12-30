@@ -631,15 +631,9 @@ void pc_state_request_load(const char *path, int slot)
     size_t got = fread(magic, 1, 8, f);
     fclose(f);
     if (got == 8 && memcmp(magic, PC_WORLDSNAP_MAGIC, 8) == 0) {
-        char err[192] = "";
-        if (pc_worldsnap_request_load(path, slot, err, sizeof(err)) != 0) {
-            char msg[256];
-            if (slot >= 0)
-                snprintf(msg, sizeof(msg), "Load Slot %d failed: %s", slot, err);
-            else
-                snprintf(msg, sizeof(msg), "Load failed: %s", err);
-            pc_savestate_post_result(1, msg);
-        }
+        char msg[256];
+        snprintf(msg, sizeof(msg), "Load failed: legacy snapshot format unsupported");
+        pc_savestate_post_result(1, msg);
         return;
     }
     if (got == 8 && memcmp(magic, PC_STATE_MAGIC, 8) == 0) {

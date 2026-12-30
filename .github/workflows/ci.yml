@@ -16,6 +16,14 @@ jobs:
       - name: Check decomp ASM hygiene (--strict)
         run: python3 decomp/tools/asm_hygiene_check.py --strict decomp/src
 
+      - name: Verify decomp PC-port patches apply with zero fuzz
+        run: |
+          python3 pc_port/tools/apply_decomp_patches.py \
+            --src-dir decomp/src \
+            --patch-dir pc_port/patches/decomp \
+            --out-dir /tmp/re2_patched_decomp_check \
+            --check
+
       - name: Verify zero retail ROMs, oversized binaries, or host path leaks
         run: |
           set -euo pipefail
@@ -35,6 +43,21 @@ jobs:
           python3 -c 'import json; [json.load(open(p)) for p in ("decomp/config/segments.json", "decomp/config/tu_map.json", "decomp/config/functions.json", "decomp/config/hard_functions.json")]'
           # Verify progress report runs cleanly
           python3 decomp/tools/progress_report.py
+
+  pc-port-substrate:
+    name: PC Port Substrate & Matched TUs Build (ROM-free)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - name: Build pc_port stub with committed ROM-free metadata table
+        run: |
+          cmake -S pc_port -B pc_port/build_stub -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPC_PORT_MATCHED_SOURCES=ON \
+            -DPC_PORT_HLE_THREADS=ON
+          cmake --build pc_port/build_stub -j2 --target pc_port_boot
 
   toolchain-docker:
     name: Docker Toolchain Image Build

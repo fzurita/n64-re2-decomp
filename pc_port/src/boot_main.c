@@ -27,8 +27,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 #include "pc_config.h"
 #include "pc_gfx.h"
@@ -127,6 +130,60 @@ static int post_os_event(uint32_t ev)
 }
 
 /* ---------------- SRAM persistence (32 KiB @ 0x08000000) ----------------- */
+static void ensure_parent_dir(const char *path)
+{
+    char buf[1024];
+    size_t len = strlen(path);
+    if (len == 0 || len >= sizeof(buf)) return;
+    memcpy(buf, path, len + 1);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p == '/' || *p == '\\') {
+#ifdef _WIN32
+            if (p == buf + 2 && buf[1] == ':') continue;
+            char sep = *p; *p = 0;
+            CreateDirectoryA(buf, NULL);
+            *p = sep;
+#else
+            char sep = *p; *p = 0;
+            mkdir(buf, 0755);
+            *p = sep;
+#endif
+        }
+    }
+}
+
+static void resolve_default_sram_path(void)
+{
+    if (g_sram_path[0]) return;
+    const pc_config_t *cfg = pc_config_get();
+    if (cfg && cfg->eeprom_path[0]) {
+        snprintf(g_sram_path, sizeof(g_sram_path), "%s", cfg->eeprom_path);
+        return;
+    }
+#ifdef _WIN32
+    const char *la = getenv("LOCALAPPDATA");
+    if (la && la[0]) {
+        snprintf(g_sram_path, sizeof(g_sram_path), "%s\\re2\\re2_sram.sav", la);
+        return;
+    }
+#else
+    const char *xdg = getenv("XDG_CONFIG_HOME");
+    if (xdg && xdg[0]) {
+        snprintf(g_sram_path, sizeof(g_sram_path), "%s/re2/re2_sram.sav", xdg);
+        return;
+    }
+    const char *home = getenv("HOME");
+    if (home && home[0]) {
+        snprintf(g_sram_path, sizeof(g_sram_path), "%s/.config/re2/re2_sram.sav", home);
+        return;
+    }
+#endif
+    char exedir[512];
+    pc_config_exe_dir(exedir, sizeof(exedir));
+    if (exedir[0])
+        snprintf(g_sram_path, sizeof(g_sram_path), "%s/re2_sram.sav", exedir);
+}
+
 static void sram_load_file(void)
 {
     memset(g_sram_buf, 0, sizeof(g_sram_buf));
@@ -142,11 +199,13 @@ static void sram_load_file(void)
 static void sram_save_file(void)
 {
     if (!g_sram_path[0]) return;
+    ensure_parent_dir(g_sram_path);
     char tmp[1040];
     snprintf(tmp, sizeof(tmp), "%s.tmp", g_sram_path);
     FILE *f = fopen(tmp, "wb");
     if (!f) return;
     fwrite(g_sram_buf, 1, sizeof(g_sram_buf), f);
+    fflush(f);
     fclose(f);
 #ifdef _WIN32
     MoveFileExA(tmp, g_sram_path, MOVEFILE_REPLACE_EXISTING);
@@ -328,10 +387,13 @@ void pc_re2_get_live_pad(int port, uint16_t *buttons, int8_t *sx, int8_t *sy)
 #ifdef PC_PORT_INTERACTIVE
         uint16_t lb = 0;
         int8_t lsx = 0, lsy = 0;
-        pc_interactive_poll_pad(&lb, &lsx, &lsy);
-        *buttons |= lb;
-        if (lsx) *sx = lsx;
-        if (lsy) *sy = lsy;
+        int lhave = 0;
+        pc_interactive_pad_state(&lb, &lsx, &lsy, &lhave);
+        if (lhave) {
+            *buttons |= lb;
+            if (!*sx && lsx) *sx = lsx;
+            if (!*sy && lsy) *sy = lsy;
+        }
 #endif
     }
 }
@@ -511,23 +573,83 @@ static void re2_device_poller_step(void)
         fprintf(stderr, "[re2_boot] reached target vi=%u — clean exit!\n", g_vi_ticks);
         fflush(stderr);
         g_stop_poller = 1;
+#ifdef PC_PORT_INTERACTIVE
+        pc_interactive_shutdown();
+#endif
         pc_gfx_shutdown();
         exit(0);
     }
+}
+
+static void re2_sleep_us(unsigned us)
+{
+#ifdef _WIN32
+    DWORD ms = (us + 500u) / 1000u;
+    Sleep(ms > 0 ? ms : 1u);
+#else
+    usleep(us);
+#endif
 }
 
 static void *poller_thread_fn(void *arg)
 {
     (void)arg;
     const char *env_us = getenv("RE2_VI_USLEEP");
-    unsigned vi_us = 16667u;
+    unsigned base_us = 16667u;
     if (env_us && env_us[0]) {
         int v = atoi(env_us);
-        if (v >= 200 && v <= 100000) vi_us = (unsigned)v;
+        if (v >= 200 && v <= 100000) base_us = (unsigned)v;
     }
     while (!g_stop_poller) {
+#ifdef PC_PORT_INTERACTIVE
+        if (pc_interactive_armed()) {
+            if (pc_interactive_poll(g_vi_ticks, g_sp_gfx)) {
+                g_stop_poller = 1;
+                pc_interactive_shutdown();
+                pc_gfx_shutdown();
+                exit(0);
+            }
+            /* Drain pending F5/F9 savestate actions */
+            int st_slot = 0;
+            int st_act = pc_interactive_pop_state_action(&st_slot);
+            if (st_act != 0) {
+                char dir[512], spath[1024];
+                dir[0] = 0;
+                const char *cfgp = pc_config_path();
+                if (cfgp && cfgp[0]) {
+                    snprintf(dir, sizeof(dir), "%s", cfgp);
+                    char *sl = strrchr(dir, '/');
+                    char *bs = strrchr(dir, '\\');
+                    if (bs && (!sl || bs > sl)) sl = bs;
+                    if (sl) *sl = 0;
+                }
+                if (!dir[0]) pc_config_exe_dir(dir, sizeof(dir));
+                pc_state_slot_path(dir[0] ? dir : ".", st_slot, spath, sizeof(spath));
+                ensure_parent_dir(spath);
+                if (st_act == 1) pc_state_request_save(spath, st_slot);
+                else if (st_act == 2) pc_state_request_load(spath, st_slot);
+            }
+            char smsg[160];
+            int serr = 0;
+            if (pc_state_poll_result(smsg, sizeof(smsg), &serr)) {
+                pc_interactive_notify_state_result(strstr(smsg, "Load") != NULL,
+                                                   pc_config_get()->state_slot,
+                                                   serr == 0, smsg);
+            }
+            if (pc_interactive_paused()) {
+                re2_sleep_us(16000u);
+                continue;
+            }
+            int spd = pc_interactive_speed();
+            unsigned vi_us = (spd == 0) ? 500u : (spd >= 4) ? (base_us / 4u)
+                             : (spd == 2) ? (base_us / 2u) : base_us;
+            re2_device_poller_step();
+            re2_sleep_us(vi_us);
+            continue;
+        }
+#endif
         re2_device_poller_step();
-        usleep(vi_us);
+        re2_sleep_us(base_us);
     }
     return NULL;
 }
@@ -547,7 +669,76 @@ static void crash_handler(int sig, siginfo_t *si, void *uctx)
     backtrace_symbols_fd(bt, n, 2);
     _exit(128 + sig);
 }
+#else
+static LONG CALLBACK win_crash_veh(EXCEPTION_POINTERS *ep)
+{
+    DWORD code = ep && ep->ExceptionRecord ? ep->ExceptionRecord->ExceptionCode : 0;
+    if (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_ILLEGAL_INSTRUCTION ||
+        code == EXCEPTION_INT_DIVIDE_BY_ZERO || code == EXCEPTION_STACK_OVERFLOW) {
+        void *addr = ep->ExceptionRecord->ExceptionAddress;
+        HMODULE mod = NULL;
+        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)addr, &mod);
+        uintptr_t rva = mod ? ((uintptr_t)addr - (uintptr_t)mod) : (uintptr_t)addr;
+        fprintf(stderr, "\n[re2_crash] win32 exc=0x%08lx addr=%p rva=0x%llx vi=%u\n",
+                (unsigned long)code, addr, (unsigned long long)rva, g_vi_ticks);
+        fflush(stderr);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 #endif
+
+/* Savestate host hooks */
+static int re2_boot_state_save(uint8_t **out_buf, size_t *out_len)
+{
+    uint32_t *p = (uint32_t *)malloc(8 * sizeof(uint32_t));
+    if (!p) return -1;
+    p[0] = g_vi_ticks; p[1] = g_vi_posts; p[2] = g_ai_buf_len; p[3] = g_pending_sp_dp_mask;
+    p[4] = (uint32_t)(g_ai_accum_us & 0xFFFFFFFFu);
+    p[5] = (uint32_t)(g_ai_accum_us >> 32);
+    p[6] = g_sp_gfx; p[7] = g_sp_aud;
+    *out_buf = (uint8_t *)p;
+    *out_len = 8 * sizeof(uint32_t);
+    return 0;
+}
+static int re2_boot_state_load(const uint8_t *buf, size_t len)
+{
+    if (!buf || len < 8 * sizeof(uint32_t)) return -1;
+    const uint32_t *p = (const uint32_t *)buf;
+    g_vi_ticks = p[0]; g_vi_posts = p[1]; g_ai_buf_len = p[2]; g_pending_sp_dp_mask = p[3];
+    g_ai_accum_us = (uint64_t)p[4] | ((uint64_t)p[5] << 32);
+    g_sp_gfx = p[6]; g_sp_aud = p[7];
+    return 0;
+}
+static uint32_t re2_get_ram_bytes(void) { return 0x00800000u; }
+static uint32_t re2_get_vi_ticks(void)  { return g_vi_ticks; }
+static void re2_get_elf_sha256(char out[65]) {
+    snprintf(out, 65, "%s", "1add2c0217662b307cdfd876b35fbf7a1add2c0217662b307cdfd876b35fbf7a");
+}
+static void re2_post_load_hook(void) {
+#ifdef PC_PORT_INTERACTIVE
+    pc_interactive_audio_clear();
+#endif
+}
+
+/* Normalize .v64 (byte-swapped 16-bit) or .n64 (little-endian 32-bit) to .z64 (BE) */
+static void normalize_rom_endian(uint8_t *buf, size_t sz)
+{
+    if (sz < 4) return;
+    if (buf[0] == 0x80 && buf[1] == 0x37 && buf[2] == 0x12 && buf[3] == 0x40)
+        return; /* already .z64 (BE) */
+    if (buf[0] == 0x37 && buf[1] == 0x80 && buf[2] == 0x40 && buf[3] == 0x12) {
+        fprintf(stderr, "[re2_boot] byte-swapping .v64 ROM -> .z64 in memory\n");
+        for (size_t i = 0; i + 1 < sz; i += 2) {
+            uint8_t t = buf[i]; buf[i] = buf[i + 1]; buf[i + 1] = t;
+        }
+    } else if (buf[0] == 0x40 && buf[1] == 0x12 && buf[2] == 0x37 && buf[3] == 0x80) {
+        fprintf(stderr, "[re2_boot] word-swapping .n64 ROM -> .z64 in memory\n");
+        for (size_t i = 0; i + 3 < sz; i += 4) {
+            uint8_t a = buf[i], b = buf[i+1], c = buf[i+2], d = buf[i+3];
+            buf[i] = d; buf[i+1] = c; buf[i+2] = b; buf[i+3] = a;
+        }
+    }
+}
 
 static void boot_trampoline(void)
 {
@@ -559,6 +750,7 @@ static void boot_trampoline(void)
 int main(int argc, char **argv)
 {
     pc_guestmem_ensure_low_brk(argv);
+    pc_config_init_once();
 
 #ifndef _WIN32
     struct sigaction sa;
@@ -568,10 +760,17 @@ int main(int argc, char **argv)
     sigaction(SIGSEGV, &sa, NULL);
     sigaction(SIGABRT, &sa, NULL);
     sigaction(SIGBUS, &sa, NULL);
+#else
+    timeBeginPeriod(1);
+    AddVectoredExceptionHandler(1, win_crash_veh);
 #endif
 
-    const char *rom_path = "../Resident Evil 2 (USA) (Rev A).z64";
+    const char *rom_path = NULL;
+#ifdef PC_PORT_INTERACTIVE
+    double seconds = 0.0; /* run interactively until user closes window / File->Quit */
+#else
     double seconds = 3.0;
+#endif
     for (int i = 1; i < argc; i++) {
         if (strncmp(argv[i], "--rom=", 6) == 0) {
             rom_path = argv[i] + 6;
@@ -611,6 +810,31 @@ int main(int argc, char **argv)
     }
     g_target_vi = (seconds > 0.0) ? (unsigned)(seconds * 60.0) : 0u;
 
+    /* Auto-discover ROM if not explicitly given on CLI */
+    char rom_cand[1024];
+    if (!rom_path || !rom_path[0]) {
+        const pc_config_t *cfg = pc_config_get();
+        if (cfg && cfg->rom_path[0]) {
+            rom_path = cfg->rom_path;
+        } else {
+            char exedir[512];
+            pc_config_exe_dir(exedir, sizeof(exedir));
+            const char *cands[4];
+            int nc = 0;
+            if (exedir[0]) {
+                snprintf(rom_cand, sizeof(rom_cand), "%s/Resident Evil 2 (USA) (Rev A).z64", exedir);
+                cands[nc++] = rom_cand;
+            }
+            cands[nc++] = "Resident Evil 2 (USA) (Rev A).z64";
+            cands[nc++] = "../Resident Evil 2 (USA) (Rev A).z64";
+            rom_path = "../Resident Evil 2 (USA) (Rev A).z64";
+            for (int ci = 0; ci < nc; ci++) {
+                FILE *tf = fopen(cands[ci], "rb");
+                if (tf) { fclose(tf); rom_path = cands[ci]; break; }
+            }
+        }
+    }
+
     if (pc_guestmem_init() != 0) {
         fprintf(stderr, "[re2_boot] FATAL: pc_guestmem_init failed\n");
         return 1;
@@ -634,10 +858,24 @@ int main(int argc, char **argv)
         return 1;
     }
     fclose(rf);
+    normalize_rom_endian(g_rom_buf, g_rom_size);
     fprintf(stderr, "[re2_boot] loaded retail ROM '%s' (%zu bytes)\n", rom_path, g_rom_size);
     pc_re2_asset_endian_init(g_rom_buf, g_rom_size);
 
+#ifdef PC_PORT_INTERACTIVE
+    resolve_default_sram_path();
+#endif
     sram_load_file();
+
+    /* Register savestate hooks */
+    {
+        pc_savestate_hooks_t sh = {
+            re2_boot_state_save, re2_boot_state_load,
+            re2_get_ram_bytes, re2_get_vi_ticks,
+            re2_get_elf_sha256, re2_post_load_hook
+        };
+        pc_savestate_register_hooks(&sh);
+    }
 
     /* Load & convert boot + ovl01 + all 34 overlays into guest VA mirror */
     pc_loader_stats_t lstats;
@@ -650,6 +888,12 @@ int main(int argc, char **argv)
     REG32(PC_IPL3_TV_TYPE_VA)    = 1u;          /* OS_TV_NTSC */
     REG32(PC_IPL3_RESET_TYPE_VA) = 0u;          /* cold reset */
     REG32(PC_IPL3_MEMSIZE_VA)    = 0x00800000u; /* 8 MiB Expansion Pak */
+
+#ifdef PC_PORT_INTERACTIVE
+    if (pc_interactive_init()) {
+        pc_spdma_set_audio_sink(pc_interactive_audio_feed);
+    }
+#endif
 
     if (pc_gfx_init() != 0) {
         fprintf(stderr, "[re2_boot] FATAL: pc_gfx_init failed\n");
@@ -667,7 +911,7 @@ int main(int argc, char **argv)
     pc_hle_run_on_low_stack(boot_trampoline);
 
     while (!g_stop_poller) {
-        usleep(10000);
+        re2_sleep_us(10000);
     }
     pthread_join(poller_thr, NULL);
     pc_gfx_shutdown();

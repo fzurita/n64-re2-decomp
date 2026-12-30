@@ -355,6 +355,7 @@ if(PC_PORT_MATCHED_SOURCES)
     target_link_options(pc_port_boot PRIVATE "${_FN_ALIASES_LD}")
   endif()
   if(WIN32)
+    target_link_libraries(pc_port_boot PRIVATE winmm)
     target_link_options(pc_port_boot PRIVATE
       -Wl,--image-base,0x00400000
       -Wl,--disable-dynamicbase
@@ -362,6 +363,30 @@ if(PC_PORT_MATCHED_SOURCES)
   endif()
   if(PC_PORT_RT64 AND NOT WIN32)
     find_package(X11 REQUIRED)
-    target_link_libraries(pc_gfx PRIVATE X11)
+    target_link_libraries(pc_gfx PRIVATE X11 z)
+  endif()
+endif()
+
+# --- Unified GUI launcher --------------------------------------------------
+if(PC_PORT_INTERACTIVE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launcher/re2_launcher.cpp")
+  set(_LAUNCHER_IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/rt64/src/contrib/imgui")
+  add_executable(re2_launcher
+    "${CMAKE_CURRENT_SOURCE_DIR}/launcher/re2_launcher.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_draw.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_tables.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_widgets.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/backends/imgui_impl_sdl3.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/backends/imgui_impl_sdlrenderer3.cpp"
+  )
+  target_include_directories(re2_launcher PRIVATE
+    "${_LAUNCHER_IMGUI_DIR}"
+    "${_LAUNCHER_IMGUI_DIR}/backends")
+  target_compile_features(re2_launcher PRIVATE cxx_std_17)
+  target_link_libraries(re2_launcher PRIVATE SDL3::SDL3)
+  if(WIN32)
+    set_target_properties(re2_launcher PROPERTIES WIN32_EXECUTABLE TRUE)
+  else()
+    target_link_libraries(re2_launcher PRIVATE pthread)
   endif()
 endif()

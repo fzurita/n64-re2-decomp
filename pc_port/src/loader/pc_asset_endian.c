@@ -108,16 +108,20 @@ static void swap_sound_sdir(uint8_t *buf, size_t sz)
     size_t off = 0;
     while (off + 2 <= sz) {
         uint16_t id = rd16be(buf + off);
-        if (id == 0xFFFFu) break;
-        if (off + 24 > sz) break;
-        swap16_at(buf, sz, off + 0x00); /* sampleId */
-        swap16_at(buf, sz, off + 0x02); /* pad02 */
+        if (id == 0xFFFFu) {
+            swap16_at(buf, sz, off);
+            break;
+        }
+        if (off + 28 > sz) break;
+        swap16_at(buf, sz, off + 0x00); /* id */
+        swap16_at(buf, sz, off + 0x02); /* ref_cnt */
         swap32_at(buf, sz, off + 0x04); /* offset */
-        swap32_at(buf, sz, off + 0x08); /* rateKey */
-        swap32_at(buf, sz, off + 0x0C); /* lenFormat */
-        swap32_at(buf, sz, off + 0x10); /* loopStart */
-        swap32_at(buf, sz, off + 0x14); /* loopLength */
-        off += 24;
+        swap32_at(buf, sz, off + 0x08); /* addr */
+        swap32_at(buf, sz, off + 0x0C); /* header.info */
+        swap32_at(buf, sz, off + 0x10); /* header.length */
+        swap32_at(buf, sz, off + 0x14); /* header.loopOffset */
+        swap32_at(buf, sz, off + 0x18); /* header.loopLength */
+        off += 28;
     }
 }
 

@@ -43,6 +43,17 @@ constexpr uint32_t KSEG_PHYS_MASK          = 0x1FFFFFFFu;
 constexpr uint32_t RDRAM_ADDR_MASK         = 0x00FFFFFFu;
 constexpr uint32_t RDRAM_8MB_LIMIT         = 0x00800000u;
 
+#ifdef _WIN32
+static inline int re2_setenv(const char *k, const char *v, int overwrite)
+{
+    if (!overwrite && std::getenv(k) != nullptr) return 0;
+    char buf[512];
+    std::snprintf(buf, sizeof(buf), "%s=%s", k, v);
+    return _putenv(buf);
+}
+#define setenv re2_setenv
+#endif
+
 constexpr uint32_t SP_DMEM_VA              = 0xA4000000u;
 constexpr uint32_t SP_IMEM_VA              = 0xA4001000u;
 constexpr uint32_t SP_DMEM_OSTASK_VA       = 0xA4000FC0u;
@@ -352,7 +363,7 @@ int pc_gfx_init(void)
     g_vi_seen_n = 0;
     g_vi_last_mode_w = g_vi_last_mode_s = g_vi_last_mode_h = g_vi_last_mode_v = 0;
 #else
-    pc_gfx_apply_fps_config(pc_config_get()->fps_mode ? 60 : 30, pc_config_get()->max_fps);
+    pc_gfx_apply_fps_config(pc_config_get()->physics_fps, pc_config_get()->max_fps);
     pc_gfx_apply_widescreen_config(pc_config_get()->widescreen);
     g_app->processDeveloperShortcut(RT64::Application::DeveloperShortcut::Inspector);
 #endif
