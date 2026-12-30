@@ -1,0 +1,126 @@
+--- a/boot/app/rom_archive.c
++++ b/boot/app/rom_archive.c
+@@ -66,8 +66,8 @@
+ } FileEntry;
+ typedef struct {
+     u32 header_word;
+-    u16 chunk_stride;
+     u16 header_pad;
++    u16 chunk_stride;
+ } RomChunkTableHeader;
+ 
+ typedef void (*RomVoiceStateFn)(void);
+@@ -326,7 +326,7 @@
+     u16 *start = dst;
+     s16 n;
+     do {
+-        n = *src++;
++        n = (s16)__builtin_bswap16(*src++);
+         if (n > 0) {
+             while (--n != -1) {
+                 *dst++ = *src++;
+@@ -345,7 +345,7 @@
+     s32 *start = dst;
+     s32 n;
+     do {
+-        n = *src++;
++        n = (s32)__builtin_bswap32((u32)*src++);
+         if (n > 0) {
+             while (--n != -1) {
+                 *dst++ = *src++;
+@@ -379,14 +379,16 @@
+     dst = dst_buf;
+     {
+         u16 *p = F5_PTR_GET(g_rom_unpack_scratch_top, u16);
+-        u32 a = p[0] | (p[1] << 16);
+-        p += 2;
+-        *dst++ = a;
+-        *dst++ = p[0] | (p[1] << 16);
+-        p += 2;
+-        src = p;
++        u16 p0 = __builtin_bswap16(p[0]);
++        u16 p1 = __builtin_bswap16(p[1]);
++        u16 p2 = __builtin_bswap16(p[2]);
++        u16 p3 = __builtin_bswap16(p[3]);
++        /* Preserve exact 32-bit word values: p0/p2 in bits 15..0 (+0/+4), p1/p3 in bits 31..16 (+2/+6) */
++        *dst++ = ((u32)p0) | ((u32)p1 << 16);
++        *dst++ = ((u32)p2) | ((u32)p3 << 16);
++        src = p + 4;
+     }
+-    count = *src++;
++    count = __builtin_bswap16(*src++);
+     stride = ((RomChunkTableHeader *)dst_buf)->chunk_stride;
+ 
+     while (1) {
+@@ -395,7 +397,7 @@
+         if (--count == -1) {
+             break;
+         }
+-        idx = *src++;
++        idx = __builtin_bswap16(*src++);
+         rep = (idx >> 12) + 1;
+         idx &= ROM_CHUNK_ENTRY_MASK;
+ 
+@@ -410,6 +412,13 @@
+ 
+             dst = F5_PTR(u32, (F5_PTR_ADDR(start) + 7) & ~7U);
+             len = rom_archive_load_entry(idx, dst, 0, 0);
++            /* Convert N64 BE u32 words back to host-LE (matching PS1 word order) */
++            {
++                s32 w;
++                for (w = 0; w < (len >> 2); w++) {
++                    dst[w] = __builtin_bswap32(dst[w]);
++                }
++            }
+             if (dst != start) {
+                 s32 n = len >> 2;
+                 u32 *q = start;
+@@ -436,8 +445,8 @@
+ 
+ void rom_bitstream_init(u16 *stream_ptr) {
+     F5_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
+-    g_rom_bitstream_buf = *F5_PTR_POSTINC(g_rom_bitstream_ptr, u16);
+-    g_rom_bitstream_buf |= (*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
++    g_rom_bitstream_buf = __builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16));
++    g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << 16;
+     g_rom_bitstream_bits_left = ROM_BITSTREAM_INIT_BITS;
+ }
+ 
+@@ -450,7 +459,7 @@
+     g_rom_bitstream_buf >>= n;
+     g_rom_bitstream_bits_left -= n;
+     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
+-        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
++        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
+     }
+     return val;
+@@ -460,7 +469,7 @@
+     g_rom_bitstream_buf >>= n;
+     g_rom_bitstream_bits_left -= n;
+     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
+-        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
++        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
+     }
+ }
+@@ -645,7 +654,7 @@
+     saved = F5_PTR_GET(g_rom_unpack_scratch_top, u32);
+     dst++;
+     src = saved;
+-    total = *src++;
++    total = (s32)__builtin_bswap32(*src++);
+     *dst++ = total;
+     k = 0;
+     i = total;
+@@ -657,8 +666,8 @@
+             break;
+         }
+         F5_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
+-        pair = *src++;
+-        val = *src++;
++        pair = __builtin_bswap32(*src++);
++        val = __builtin_bswap32(*src++);
+         ptrs0[k] = dst;
+         *dst++ = val;
+         lo = pair & HALFWORD_MASK;

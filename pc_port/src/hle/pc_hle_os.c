@@ -416,6 +416,17 @@ int32_t osRecvMesg(void *mq_in, void *msg_out, int32_t flags)
                 pc_hle_token_on_noblock_miss();
             return -1;
         }
+        /* Flush deferred SP/DP completion events right before parking (on N64
+         * hardware, blocking switches to a thread with IE=1 and fires pending
+         * SP/DP interrupts immediately even if the blocker kept IE=0). */
+        if (pc_re2_flush_pending_sp_dp) {
+            pc_queue_unlock();
+            if (pc_queue_depth == 0)
+                pc_re2_flush_pending_sp_dp();
+            pc_queue_lock();
+            if (mq->validCount != 0)
+                break;
+        }
         {
             uint32_t rt = pc_hle_running_thread();
             if (rt != 0)

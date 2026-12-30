@@ -1,0 +1,11 @@
+--- a/game/world/actor_kinematics.c
++++ b/game/world/actor_kinematics.c
+@@ -2341,7 +2341,7 @@
+ 
+     if (base != NULL) {
+         Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
+-        u8 cnt = base[7];
++        u8 cnt = (u8)((u32 *)base)[1];
+         u8 idx = 0;
+         do {
+             u32 *entry = (u32 *)(base + tbl->a);

@@ -28,6 +28,7 @@
 #define RE2_TAG_SND_PROJ_VA   0x800b9a00u
 #define RE2_TAG_SND_POOL_VA   0x800b9a0cu
 #define RE2_TAG_SND_SMPDIR_VA 0x800b9a18u
+#define RE2_TAG_T64_VA        0x800b9dccu
 
 static uint32_t  g_asset_swaps;
 static uint32_t  g_archive_dir_end;
@@ -457,21 +458,275 @@ static void swap_sound_song(uint8_t *buf, size_t sz)
     free(vis);
 }
 
+/* ---------------- RE2 Room (RDT) & SCD Bytecode Swappers ----------------- */
+typedef struct {
+    uint8_t  size;
+    uint32_t u16_mask; /* bit (off/2) => big-endian u16/s16 at byte offset `off` */
+} ScdOpDesc;
+
+#define SM1(a) (1u<<((a)/2))
+#define SM2(a,b) (SM1(a)|SM1(b))
+#define SM3(a,b,c) (SM2(a,b)|SM1(c))
+#define SM4(a,b,c,d) (SM2(a,b)|SM2(c,d))
+#define SM_RANGE(lo,hi) (((1u<<(((hi)/2)+1))-1u) & ~((1u<<((lo)/2))-1u))
+
+static const ScdOpDesc k_scd_op_table[0x8D] = {
+    [0x00] = {  1, 0 },
+    [0x01] = {  2, 0 },
+    [0x02] = {  1, 0 },
+    [0x03] = {  4, 0 },
+    [0x04] = {  4, 0 },
+    [0x05] = {  2, 0 },
+    [0x06] = {  4, SM1(2) },                     /* if_start: rel_ofs */
+    [0x07] = {  4, SM1(2) },                     /* else_start: rel_ofs */
+    [0x08] = {  2, 0 },
+    [0x09] = {  4, SM1(2) },                     /* sleep: frames */
+    [0x0A] = {  3, 0 },
+    [0x0B] = {  1, 0 },
+    [0x0C] = {  1, 0 },
+    [0x0D] = {  6, SM2(2, 4) },                  /* for: end_ofs, count */
+    [0x0E] = {  2, 0 },
+    [0x0F] = {  4, SM1(2) },                     /* while: end_ofs */
+    [0x10] = {  2, 0 },
+    [0x11] = {  4, SM1(2) },                     /* do: end_ofs */
+    [0x12] = {  2, 0 },
+    [0x13] = {  4, SM1(2) },                     /* switch: end_ofs */
+    [0x14] = {  6, SM2(2, 4) },                  /* case: next_ofs, value */
+    [0x15] = {  2, 0 },
+    [0x16] = {  2, 0 },
+    [0x17] = {  6, SM1(4) },                     /* goto: rel_ofs */
+    [0x18] = {  2, 0 },
+    [0x19] = {  2, 0 },
+    [0x1A] = {  2, 0 },
+    [0x1B] = {  6, SM1(2) },                     /* for2: end_ofs */
+    [0x1C] = {  1, 0 },
+    [0x1D] = {  4, 0 },
+    [0x1E] = {  1, 0 }, [0x1F] = { 1, 0 }, [0x20] = { 1, 0 },
+    [0x21] = {  4, 0 },                          /* ck_flag */
+    [0x22] = {  4, 0 },                          /* set_flag */
+    [0x23] = {  6, SM2(2, 4) },                  /* cmp: var_op, imm */
+    [0x24] = {  4, SM1(2) },                     /* save: imm */
+    [0x25] = {  3, 0 },                          /* copy */
+    [0x26] = {  6, SM1(4) },                     /* calc: imm */
+    [0x27] = {  4, 0 },                          /* calc2 */
+    [0x28] = {  1, 0 },
+    [0x29] = {  2, 0 },
+    [0x2A] = {  1, 0 },
+    [0x2B] = {  6, SM1(4) },                     /* message_on */
+    [0x2C] = { 20, SM_RANGE(6, 18) },            /* aot_set */
+    [0x2D] = { 38, SM_RANGE(8, 36) },            /* obj_model_set */
+    [0x2E] = {  3, 0 },
+    [0x2F] = {  4, SM1(2) },                     /* speed_set */
+    [0x30] = {  1, 0 },
+    [0x31] = {  1, 0 },
+    [0x32] = {  8, SM3(2, 4, 6) },               /* pos_set */
+    [0x33] = {  8, SM3(2, 4, 6) },               /* dir_set */
+    [0x34] = {  4, SM1(2) },                     /* member_set */
+    [0x35] = {  3, 0 },
+    [0x36] = { 12, SM_RANGE(2, 10) },            /* se_on */
+    [0x37] = {  4, SM1(2) },                     /* sca_id_set */
+    [0x38] = {  3, 0 },
+    [0x39] = {  8, SM3(2, 4, 6) },               /* dir_ck */
+    [0x3A] = { 16, SM_RANGE(2, 14) },            /* espr_on */
+    [0x3B] = { 32, SM_RANGE(6, 20) },            /* door_aot_set */
+    [0x3C] = {  2, 0 },
+    [0x3D] = {  3, 0 },
+    [0x3E] = {  6, SM2(2, 4) },                  /* member_cmp */
+    [0x3F] = {  4, 0 },
+    [0x40] = {  8, SM2(4, 6) },                  /* plc_dest */
+    [0x41] = { 10, SM_RANGE(2, 8) },             /* plc_neck */
+    [0x42] = {  1, 0 },
+    [0x43] = {  4, SM1(2) },                     /* plc_flg */
+    [0x44] = { 22, SM1(4) | SM_RANGE(10, 20) },  /* em_set */
+    [0x45] = {  5, 0 },
+    [0x46] = { 10, SM3(4, 6, 8) },               /* aot_reset */
+    [0x47] = {  2, 0 },
+    [0x48] = { 16, SM_RANGE(4, 14) },            /* super_set */
+    [0x49] = {  8, SM3(2, 4, 6) },               /* super_reset */
+    [0x4A] = {  2, 0 },
+    [0x4B] = {  3, 0 },
+    [0x4C] = {  5, 0 },
+    [0x4D] = { 22, SM_RANGE(6, 20) },            /* doortrans_scd_spawn_obj */
+    [0x4E] = { 22, SM_RANGE(6, 18) },            /* item_aot_set */
+    [0x4F] = {  4, SM1(2) },                     /* sce_key_ck */
+    [0x50] = {  4, SM1(2) },                     /* sce_trg_ck */
+    [0x51] = {  6, 0 },
+    [0x52] = {  6, 0 },
+    [0x53] = {  6, SM1(4) },                     /* fade_set */
+    [0x54] = { 22, SM_RANGE(2, 20) },            /* espr3d_on */
+    [0x55] = {  6, SM2(2, 4) },                  /* member_calc */
+    [0x56] = {  4, 0 },
+    [0x57] = {  8, SM3(2, 4, 6) },               /* sce_bgmtbl_set */
+    [0x58] = {  4, SM1(2) },                     /* plc_rot */
+    [0x59] = {  4, SM1(2) },                     /* xa_on */
+    [0x5A] = {  2, 0 },
+    [0x5B] = {  2, 0 },
+    [0x5C] = {  3, 0 },
+    [0x5D] = {  2, 0 },
+    [0x5E] = {  2, 0 },
+    [0x5F] = {  2, 0 },
+    [0x60] = { 14, SM_RANGE(6, 12) },            /* kage_set */
+    [0x61] = {  4, 0 },
+    [0x62] = {  2, 0 },
+    [0x63] = {  1, 0 },
+    [0x64] = { 16, SM_RANGE(2, 14) },            /* espr_on2 */
+    [0x65] = {  2, 0 },
+    [0x66] = {  1, 0 },
+    [0x67] = { 28, SM_RANGE(6, 26) },            /* aot_set_4p */
+    [0x68] = { 40, SM_RANGE(6, 28) },            /* door_aot_set_4p */
+    [0x69] = { 30, SM_RANGE(6, 26) },            /* item_aot_set_4p */
+    [0x6A] = {  6, SM1(4) },                     /* light_pos_set */
+    [0x6B] = {  4, SM1(2) },                     /* light_kido_set */
+    [0x6C] = {  1, 0 },
+    [0x6D] = {  4, SM1(2) },                     /* sce_scr_move */
+    [0x6E] = {  6, SM1(4) },                     /* parts_set */
+    [0x6F] = {  2, 0 },
+    [0x70] = {  1, 0 },
+    [0x71] = {  1, 0 },
+    [0x72] = { 16, SM_RANGE(4, 14) },            /* super_on */
+    [0x73] = {  8, SM3(2, 4, 6) },               /* mirror_set */
+    [0x74] = {  4, SM1(2) },                     /* fade_adjust */
+    [0x75] = { 22, SM_RANGE(2, 20) },            /* espr3d_on2 */
+    [0x76] = {  3, 0 },
+    [0x77] = {  4, 0 },
+    [0x78] = {  6, 0 },
+    [0x79] = {  1, 0 },
+    [0x7A] = { 16, SM_RANGE(6, 14) },            /* sce_parts_bomb */
+    [0x7B] = { 16, SM3(2, 4, 6) | SM3(10, 12, 14) }, /* sce_parts_down */
+    [0x7C] = {  6, 0 },
+    [0x7D] = {  6, SM1(4) },                     /* light_pos_set2 */
+    [0x7E] = {  6, SM1(4) },                     /* light_kido_set2 */
+    [0x7F] = {  6, 0 },
+    [0x80] = {  2, 0 },
+    [0x81] = {  3, 0 },
+    [0x82] = {  3, 0 },
+    [0x83] = {  1, 0 },
+    [0x84] = {  2, 0 },
+    [0x85] = {  6, SM1(4) },                     /* los_ck */
+    [0x86] = {  1, 0 },
+    [0x87] = {  1, 0 },
+    [0x88] = {  3, 0 },
+    [0x89] = {  1, 0 },
+    [0x8A] = {  6, SM2(2, 4) },                  /* rumble_small */
+    [0x8B] = {  6, SM2(2, 4) },                  /* rumble_large */
+    [0x8C] = {  8, SM2(4, 6) },                  /* rumble_ramp */
+};
+
+static void swap_scd_bytecode(uint8_t *buf, size_t sz)
+{
+    if (sz < 4) return;
+    uint16_t first_off = rd16be(buf);
+    if (first_off < 2 || first_off > sz || (first_off & 1u))
+        return;
+    swap16_span(buf, sz, 0, first_off / 2u);
+    size_t pos = first_off;
+    while (pos < sz) {
+        uint8_t op = buf[pos];
+        if (op >= 0x8Du) break;
+        uint8_t isz = k_scd_op_table[op].size;
+        uint32_t m  = k_scd_op_table[op].u16_mask;
+        if (isz == 0 || pos + isz > sz) break;
+        for (uint32_t bit = 1; m != 0; bit++) {
+            if (m & (1u << bit)) {
+                swap16_at(buf, sz, pos + (size_t)bit * 2u);
+                m &= ~(1u << bit);
+            }
+        }
+        pos += isz;
+    }
+}
+
+static void swap_rdt_rid(uint8_t *buf, size_t sz)
+{
+    if (sz < 36) return;
+    /* Entries are 32 B each; leave final 4-byte nCut tail raw so byte[sz-1] stays nCut! */
+    size_t n = (sz - 4u) / 32u;
+    for (size_t i = 0; i < n; i++) {
+        size_t o = i * 32u;
+        swap16_at(buf, sz, o + 0);   /* end_flag */
+        swap16_at(buf, sz, o + 2);   /* fov */
+        swap32_span(buf, sz, o + 4, 7); /* v1[3], v2[3], pPri */
+    }
+}
+
+static void swap_rdt_flr(uint8_t *buf, size_t sz)
+{
+    if (sz < 2) return;
+    uint16_t cnt = rd16be(buf);
+    swap16_at(buf, sz, 0);
+    for (uint32_t i = 0; i < cnt; i++) {
+        size_t o = 2u + (size_t)i * 12u;
+        if (o + 12u > sz) break;
+        swap16_span(buf, sz, o, 4);      /* x, z, w, h */
+        /* o+8 pad, o+9 sound_type are u8 bytes */
+        swap16_at(buf, sz, o + 10u);     /* floor_flags */
+    }
+}
+
+static void swap_rdt_sca(uint8_t *buf, size_t sz)
+{
+    if (sz < 16) return;
+    uint32_t cnt = rd32be(buf + 4);
+    swap16_span(buf, sz, 0, 2);   /* cx, cz */
+    swap32_span(buf, sz, 4, 3);   /* count, ceil, pad */
+    if (cnt == 0) return;
+    for (uint32_t i = 1; i < cnt; i++) {
+        size_t o = (size_t)i * 16u;
+        if (o + 16u > sz) break;
+        swap16_span(buf, sz, o, 6);     /* x, z, w, h, attr, floor_info */
+        swap32_at(buf, sz, o + 12u);    /* floor_mask */
+    }
+}
+
+static void swap_rdt_rvd(uint8_t *buf, size_t sz)
+{
+    for (size_t o = 0; o + 4u <= sz; o += 20u) {
+        if (rd32be(buf + o) == 0xFFFFFFFFu) break;
+        if (o + 20u > sz) break;
+        /* o+0..3: be_flg, floor_id, from_cut, to_cut are raw u8 */
+        swap16_span(buf, sz, o + 4u, 8); /* x1,z1,x2,z2,x3,z3,x4,z4 */
+    }
+}
+
+static void swap_rdt_lit(uint8_t *buf, size_t sz)
+{
+    for (size_t o = 0; o + 40u <= sz; o += 40u) {
+        /* o+0..15: ambient_mode, light_types[3], rgb[3][3], light_bright[3] are u8 */
+        swap16_span(buf, sz, o + 16u, 12); /* pos[3][3], light_radius[3] */
+    }
+}
+
+static void swap_rdt_blk(uint8_t *buf, size_t sz)
+{
+    if (sz < 4) return;
+    uint16_t cnt = rd16be(buf);
+    swap16_span(buf, sz, 0, 2);
+    for (uint32_t i = 0; i < cnt; i++) {
+        size_t o = 4u + (size_t)i * 12u;
+        if (o + 12u > sz) break;
+        swap16_span(buf, sz, o, 6);
+    }
+}
+
 /* Hook called after rom_archive_load_entry / rom_archive_load_entry_sync
  * completes decompression into dst_buf. */
 void pc_re2_on_archive_asset_loaded(int32_t entry_id, void *dst_buf, int32_t out_size, const void *tag)
 {
+    static int s_verbose = -1;
     static uint32_t s_log_n = 0;
     uint32_t tag_va = (uint32_t)(uintptr_t)tag;
-    const char *tag_str = (tag_va >= 0x80000000u && tag_va < 0x81000000u) ? (const char *)tag : "";
-    s_log_n++;
-    if (s_log_n <= 60) {
-        const uint8_t *b = (const uint8_t *)dst_buf;
-        uint32_t w0 = 0, w1 = 0;
-        if (out_size >= 4) memcpy(&w0, b, 4);
-        if (out_size >= 8) memcpy(&w1, b + 4, 4);
-        fprintf(stderr, "[re2_asset] load #%u entry=%d(0x%x) tag='%s'(0x%x) dst=%p sz=%d w0=0x%08x w1=0x%08x\n",
-                s_log_n, entry_id, entry_id, tag_str, tag_va, dst_buf, out_size, w0, w1);
+    const char *tag_str = (tag != NULL && (uintptr_t)tag >= 0x10000u) ? (const char *)tag : "";
+    if (s_verbose < 0) s_verbose = (getenv("RE2_VERBOSE") != NULL);
+    if (s_verbose && strcmp(tag_str, "ITPS") != 0) {
+        s_log_n++;
+        if (s_log_n <= 150) {
+            const uint8_t *b = (const uint8_t *)dst_buf;
+            uint32_t w0 = 0, w1 = 0;
+            if (out_size >= 4) memcpy(&w0, b, 4);
+            if (out_size >= 8) memcpy(&w1, b + 4, 4);
+            fprintf(stderr, "[re2_asset] load #%u entry=%d(0x%x) tag='%s'(0x%x) dst=%p sz=%d w0=0x%08x w1=0x%08x\n",
+                    s_log_n, entry_id, entry_id, tag_str, tag_va, dst_buf, out_size, w0, w1);
+        }
     }
 
     uint8_t *buf = (uint8_t *)dst_buf;
@@ -485,15 +740,137 @@ void pc_re2_on_archive_asset_loaded(int32_t entry_id, void *dst_buf, int32_t out
         swap_sound_sdir(buf, sz);
     } else if (tag_va == RE2_TAG_SONG_VA) {
         swap_sound_song(buf, sz);
-    } else if (tag_va == RE2_TAG_TIM_VA) {
-        /* PrimRomTexHdr: 5 x s32 (fmt, pitch, height, pal_w, pal_h); texels/TLUT stay raw BE for RDP! */
+    } else if (tag_va == 0 && entry_id != RE2_ENTRY_ASSET_TAG && sz >= 24 &&
+               rd32be(buf + 0) == 0x18u && rd32be(buf + 4) >= 0x18u && rd32be(buf + 4) < sz &&
+               rd32be(buf + 12) < sz) {
+        /* Untagged MusyX .sng loaded by FMV mpeg_motion.c */
+        swap_sound_song(buf, sz);
+    } else if (tag_va == RE2_TAG_TIM_VA || strcmp(tag_str, "E64") == 0) {
+        /* PrimRomTexHdr / E64Hdr: 5 x s32; texels/TLUT stay raw BE for RDP! */
         swap32_span(buf, sz, 0, 5);
+    } else if (tag_va == RE2_TAG_T64_VA) {
+        /* T64TexHeader: 6 x u16 (magic, w, h, flags, fmt, pal_id) + u32 data_size; TLUT/pixels stay BE for RDP */
+        swap16_span(buf, sz, 0, 6);
+        swap32_at(buf, sz, 12);
+    } else if (strcmp(tag_str, "RID") == 0) {
+        swap_rdt_rid(buf, sz);
+    } else if (strcmp(tag_str, "FLR") == 0) {
+        swap_rdt_flr(buf, sz);
+    } else if (strcmp(tag_str, "SCA") == 0) {
+        swap_rdt_sca(buf, sz);
+    } else if (strcmp(tag_str, "RVD") == 0) {
+        swap_rdt_rvd(buf, sz);
+    } else if (strcmp(tag_str, "LIT") == 0) {
+        swap_rdt_lit(buf, sz);
+    } else if (strcmp(tag_str, "BLK") == 0) {
+        swap_rdt_blk(buf, sz);
+    } else if (strcmp(tag_str, "SCD") == 0 || strcmp(tag_str, "SCD (X)") == 0) {
+        swap_scd_bytecode(buf, sz);
     } else if (entry_id == RE2_ENTRY_ASSET_TAG) {
-        /* AssetTagLut: Entry { u32 tag : 3; u32 key : 29; } -> MIPS BE [31:29|28:0] to x86 LE [2:0|31:3] */
-        for (size_t off = 0; off + 4u <= sz; off += 4u) {
-            uint32_t v = rd32be(buf + off);
-            uint32_t le_bf = ((v >> 29) & 7u) | ((v & 0x1FFFFFFFu) << 3);
-            memcpy(buf + off, &le_bf, 4);
+        /* AssetTagLut: Entry { u32 key : 29; u32 tag : 3; } (swapped bitfield in patch) */
+        swap32_span(buf, sz, 0, sz / 4u);
+    }
+    g_asset_swaps++;
+}
+
+static int seen_u32(uint32_t *arr, uint32_t *cnt, uint32_t cap, uint32_t val)
+{
+    for (uint32_t i = 0; i < *cnt; i++) {
+        if (arr[i] == val) return 1;
+    }
+    if (*cnt < cap) arr[(*cnt)++] = val;
+    return 0;
+}
+
+/* Swap big-endian N64 TM3 3D model (headers, prim groups, Vtx s16s, F3DEX2
+ * display lists, and material tex_idx/flags) in place before mdlutil_fixup_model_ptrs
+ * relocates relative offsets to pointers. */
+void pc_re2_swap_tm3_model(void *hdr_in)
+{
+    uint8_t *base = (uint8_t *)hdr_in;
+    if (!base) return;
+    uint16_t raw_ver, raw_flag;
+    memcpy(&raw_ver, base + 0, 2);
+    memcpy(&raw_flag, base + 2, 2);
+    uint16_t ver = bswap16(raw_ver);
+    if (raw_flag != 0 || ver < 0x100u || ver >= 0x200u)
+        return;
+
+    const size_t BIG = 0x1000000u; /* bounds handled by structure traversal */
+    swap16_at(base, BIG, 0);
+    swap16_at(base, BIG, 2);
+    swap32_span(base, BIG, 4, 2); /* count, entries */
+    int32_t count;
+    uint32_t ent_off;
+    memcpy(&count, base + 4, 4);
+    memcpy(&ent_off, base + 8, 4);
+
+    if (ver >= 0x12Du) {
+        swap32_span(base, BIG, 12, 3); /* extra_ptr, tex_list, tex_count */
+        uint32_t tex_off;
+        int32_t tex_cnt;
+        memcpy(&tex_off, base + 16, 4);
+        memcpy(&tex_cnt, base + 20, 4);
+        if (tex_off != 0 && tex_cnt > 0 && tex_cnt < 1024) {
+            swap32_span(base, BIG, tex_off, (size_t)tex_cnt);
+        }
+    }
+
+    uint32_t seen_vtx[512], seen_dl[512], seen_mat[512], seen_grp[512];
+    uint32_t nv = 0, nd = 0, nm = 0, ng = 0;
+
+    if (ent_off == 0 || count <= 0 || count > 256)
+        return;
+
+    for (int32_t i = 0; i < count; i++) {
+        size_t eo = (size_t)ent_off + (size_t)i * 16u;
+        swap32_span(base, BIG, eo, 4);
+        int32_t pcnt;
+        uint32_t grps[2];
+        memcpy(&pcnt, base + eo + 0, 4);
+        memcpy(&grps[0], base + eo + 4, 4);
+        memcpy(&grps[1], base + eo + 8, 4);
+        if (pcnt <= 0 || pcnt > 256)
+            continue;
+        for (int g = 0; g < 2; g++) {
+            uint32_t go = grps[g];
+            if (go == 0 || seen_u32(seen_grp, &ng, 512, go))
+                continue;
+            for (int32_t j = 0; j < pcnt; j++) {
+                size_t so = (size_t)go + (size_t)j * 16u;
+                swap32_span(base, BIG, so, 3);      /* vtx_ptr, dl_ptr, mat_ptr */
+                swap16_span(base, BIG, so + 12u, 2); /* u16 vtx_offset (+12), u16 vtx_count (+14) */
+                uint32_t vp, dp, mp;
+                uint16_t vcnt;
+                memcpy(&vp, base + so + 0, 4);
+                memcpy(&dp, base + so + 4, 4);
+                memcpy(&mp, base + so + 8, 4);
+                memcpy(&vcnt, base + so + 14, 2);
+
+                /* Vtx[vcnt]: 6 x s16 (x,y,z,flag,s,t) + 4 x u8 (nx,ny,nz,a) */
+                if (vp != 0 && vcnt > 0 && vcnt < 4096 && !seen_u32(seen_vtx, &nv, 512, vp)) {
+                    for (uint32_t v = 0; v < vcnt; v++) {
+                        swap16_span(base, BIG, (size_t)vp + (size_t)v * 16u, 6);
+                    }
+                }
+                /* F3DEX2 Gfx DL: bswap32 each w0/w1 until G_ENDDL (0xDF......) */
+                if (dp != 0 && !seen_u32(seen_dl, &nd, 512, dp)) {
+                    for (uint32_t c = 0; c < 4096; c++) {
+                        size_t co = (size_t)dp + (size_t)c * 8u;
+                        uint32_t w0 = rd32be(base + co + 0);
+                        uint32_t w1 = rd32be(base + co + 4);
+                        memcpy(base + co + 0, &w0, 4);
+                        memcpy(base + co + 4, &w1, 4);
+                        if ((w0 >> 24) == 0xDFu)
+                            break;
+                    }
+                }
+                /* Material: 8 raw RGBA/env bytes + s32 tex_idx + u32 flags */
+                if (mp != 0 && !seen_u32(seen_mat, &nm, 512, mp)) {
+                    swap32_at(base, BIG, (size_t)mp + 8u);
+                    swap32_at(base, BIG, (size_t)mp + 12u);
+                }
+            }
         }
     }
     g_asset_swaps++;

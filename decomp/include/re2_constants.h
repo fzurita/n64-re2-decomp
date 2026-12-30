@@ -48,7 +48,25 @@
 #define FX_EIGHTH           0x0200
 #define FX_SHIFT            12
 
-/* Packed 4-byte actor routine state word (routine_0..3, big-endian) */
+/* Packed 4-byte actor routine state word (routine_0..3) */
+#ifdef PC_PORT
+#define RE2_BE4(w) (__builtin_bswap32((u32)(w)))
+#define RE2_BE2(h) (__builtin_bswap16((u16)(h)))
+#define RE2_ROUTINE_PACK(r0, r1, r2, r3) \
+    ((((u32)(r0)) & 0xFFU) | ((((u32)(r1)) & 0xFFU) << 8) | \
+     ((((u32)(r2)) & 0xFFU) << 16) | ((((u32)(r3)) & 0xFFU) << 24))
+#define RE2_ROUTINE_PACK_S32(r0, r1, r2, r3) \
+    ((s32)RE2_ROUTINE_PACK((r0), (r1), (r2), (r3)))
+
+#define RE2_RTN_INIT_0      0x00000000
+#define RE2_RTN_MOVE_0      0x00000001
+#define RE2_RTN_MOVE_1      0x00000101
+#define RE2_RTN_MOVE_2      0x00000201
+#define RE2_RTN_DAMAGE_0    0x00000002
+#define RE2_RTN_DEAD_0      0x00000003
+#else
+#define RE2_BE4(w) (w)
+#define RE2_BE2(h) (h)
 #define RE2_ROUTINE_PACK(r0, r1, r2, r3) \
     ((((u32)(r0)) << 24) | (((u32)(r1)) << 16) | (((u32)(r2)) << 8) | ((u32)(r3)))
 #define RE2_ROUTINE_PACK_S32(r0, r1, r2, r3) \
@@ -60,6 +78,7 @@
 #define RE2_RTN_MOVE_2      0x01020000
 #define RE2_RTN_DAMAGE_0    0x02000000
 #define RE2_RTN_DEAD_0      0x03000000
+#endif
 
 /* Common RE2 actor be_flag bits */
 #define BE_FLAG_ALIVE       0x00000001

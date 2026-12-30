@@ -52,6 +52,8 @@ void pc_gfx_submit_dl(uint32_t dram_phys, size_t dram_len)
     g_submitted++;
 }
 
+void pc_gfx_on_vi_swap(void) {}
+
 
 unsigned pc_gfx_submitted_count(void) {
     return g_submitted;

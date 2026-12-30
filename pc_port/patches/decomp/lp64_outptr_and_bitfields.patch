@@ -1,0 +1,250 @@
+--- a/game/world/actor_kinematics.c
++++ b/game/world/actor_kinematics.c
+@@ -284,8 +284,8 @@
+     s16 oz;
+ } KinGrappleOfsActor;
+ typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
+-typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
+-typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
++typedef struct { u16 hdr_b; u16 hdr_a; u16 hdr_d; u16 hdr_c; } KinRootSampleIn;
++typedef struct { u8 pad0[6]; u16 hdr_c; u16 hdr_f; u16 hdr_e; } KinRootSampleFrame;
+ typedef struct { u8 pad0[0x1E8]; u8 move_no; u8 move_cnt; } KinRootSamplePlayer;
+ typedef struct { u8 pad0[0x18288]; F5_PTR_CELL(KinRootSamplePlayer) cur_actor_ptr; } KinGameStateRootSample;
+ typedef struct {
+@@ -307,24 +307,24 @@
+     s16 root_prev_z;
+ } KinRootDeltaActor;
+ typedef struct {
+-    u32 off : 16;
+     u32 cnt : 16;
++    u32 off : 16;
+ } KinRootDeltaHdr;
+ typedef struct {
+-    u16 hdr_a;
+     u16 hdr_b;
+-    u16 hdr_c;
++    u16 hdr_a;
+     u16 hdr_d;
+-    u16 hdr_e;
++    u16 hdr_c;
+     u16 hdr_f;
++    u16 hdr_e;
+ } KinRootDeltaFrame;
+ typedef struct {
+     u8 pad[0x18270];
+     union {
+         s32 w;
+         struct {
+-            u16 hi;
+             u16 lo;
++            u16 hi;
+         } h;
+     } rng_seed;
+ } KinGameStateRand;
+@@ -1338,7 +1338,7 @@
+     {
+         u32 off1 = idx * 4;
+         mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
+-        frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
++        frame = (KinRootDeltaFrame *)(anim_data + ((u16 *)anim_data)[1]);
+         frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
+     }
+     x = frame->hdr_c;
+@@ -1356,7 +1356,7 @@
+             actor->root_prev_z = z;
+             off2 = actor->move_no * 4;
+             mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
+-            frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
++            frame = (KinRootDeltaFrame *)(anim_data + ((u16 *)anim_data)[1]);
+             frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
+             actor->root_prev.xy.x += frame->hdr_c;
+             actor->root_prev.xy.y += frame->hdr_f;
+@@ -1479,7 +1479,7 @@
+     }
+ }
+ 
+-void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
++void shadow_alloc_slot(F5_PTR_CELL(ShadowAllocSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
+ 
+     ShadowAllocSlot *slot;
+     s32 rem;
+@@ -1492,16 +1492,16 @@
+             rem -= 1;
+             slot++;
+             if (rem == 0) {
+-                *out_slot = NULL;
++                F5_PTR_SET(*out_slot, ShadowAllocSlot, NULL);
+                 return;
+             }
+         } while (slot->flags != 0);
+     }
+     if (rem == 0) {
+-        *out_slot = NULL;
++        F5_PTR_SET(*out_slot, ShadowAllocSlot, NULL);
+         return;
+     }
+-    *out_slot = slot;
++    F5_PTR_SET(*out_slot, ShadowAllocSlot, slot);
+     slot->flags = 5;
+     F5_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
+     if (color_rgb != 0) {
+--- a/game/world/t64_render_queue.c
++++ b/game/world/t64_render_queue.c
+@@ -1077,7 +1077,7 @@
+     if (((u32)pass << 1) & 1U) { g13->unlit_mode = pass; }
+ }
+ 
+-void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
++void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
+     u32 cur;
+     u16 *p;
+     u32 *out1;
+@@ -1089,7 +1089,7 @@
+     cur = (F5_PTR_ADDR(alloc_addr) + 3) & ~3;
+     if (table_offset < 0) {
+         *out_tex_addrs = 0;
+-        *out_tex_handles = NULL;
++        F5_PTR_SET(*out_tex_handles, s32, NULL);
+         return F5_PTR(void, cur);
+     }
+     p = &k_t64rq_tex_set_rom_id_table[table_offset];
+@@ -1101,14 +1101,14 @@
+     }
+     if (cnt1 == 0) {
+         *out_tex_addrs = 0;
+-        *out_tex_handles = NULL;
++        F5_PTR_SET(*out_tex_handles, s32, NULL);
+         return F5_PTR(void, cur);
+     }
+     out1 = F5_PTR(u32, cur);
+     *out_tex_addrs = cur;
+     cur += cnt1 * cnt2 * 4;
+     out2 = F5_PTR(s32, cur);
+-    *out_tex_handles = out2;
++    F5_PTR_SET(*out_tex_handles, s32, out2);
+     cur += cnt1 * cnt2 * 4;
+     j = 0;
+     while (1) {
+@@ -1157,7 +1157,7 @@
+     return F5_PTR(void, (cur + 7) & ~7);
+ }
+ 
+-u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
++u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
+     u32 cur;
+     u16 *p;
+     u16 *p2;
+@@ -1170,7 +1170,7 @@
+     cur = (alloc_addr + 3) & ~3;
+     if (table_offset < 0) {
+         *out_tex_addrs = 0;
+-        *out_tex_handles = NULL;
++        F5_PTR_SET(*out_tex_handles, s32, NULL);
+         return cur;
+     }
+     p = &k_t64rq_tex_set_rom_id_table[table_offset];
+@@ -1185,14 +1185,14 @@
+     }
+     if (cnt == 0) {
+         *out_tex_addrs = 0;
+-        *out_tex_handles = NULL;
++        F5_PTR_SET(*out_tex_handles, s32, NULL);
+         return cur;
+     }
+     out1 = F5_PTR(u32, cur);
+     *out_tex_addrs = cur;
+     cur += cnt * 4;
+     out2 = F5_PTR(s32, cur);
+-    *out_tex_handles = out2;
++    F5_PTR_SET(*out_tex_handles, s32, out2);
+     cur += cnt * 4;
+     p2 = p + cnt;
+     i = 0;
+--- a/game/world/em_ai_util.c
++++ b/game/world/em_ai_util.c
+@@ -258,7 +258,7 @@
+     return 3;
+ }
+ 
+-s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_list, s32 target_id, s32 max_count) {
++s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, F5_PTR_CELL(EmActorEntry) *out_list, s32 target_id, s32 max_count) {
+     EmActorPtrCell *p;
+     s32 count = 0;
+ 
+@@ -267,7 +267,8 @@
+         if ((e->flags & BE_FLAG_ALIVE) && e->actor_id == target_id && e != exclude_actor) {
+             count++;
+             if (out_list != NULL && max_count != 0) {
+-                *out_list++ = e;
++                F5_PTR_SET(*out_list, EmActorEntry, e);
++                out_list++;
+                 max_count--;
+             }
+         }
+--- a/game/weapons/wpn_projectile.c
++++ b/game/weapons/wpn_projectile.c
+@@ -319,8 +319,8 @@
+     union {
+         u16 raw;
+         struct {
+-            u16 top : 3;
+             u16 rest : 13;
++            u16 top : 3;
+         } bf;
+     } aim_pose_flags;
+ } PlayerAimWork;
+--- a/menus/title/title_menus.c
++++ b/menus/title/title_menus.c
+@@ -342,7 +342,7 @@
+     u8 pad2[0x8];
+     u32 pad_trg;
+     u8 pad3[0x19A3C - 0x1826C];
+-    union { u32 w; struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b; } sys_flags;
++    union { u32 w; struct { u32 b0:1; u32 b21:2; u32 b3:1; u32 hi:28; } b; } sys_flags;
+     u8 pad4[0x21962 - 0x19A40];
+     u8 opt_flags;
+ } TitleExtraLoopGameView;
+--- a/engine/asset_tag_lut.c
++++ b/engine/asset_tag_lut.c
+@@ -7,8 +7,8 @@
+ #define ASSET_TAG_LUT_ROM_ID  0xFD6
+ 
+ typedef struct {
+-    u32 tag : 3;
+     u32 key : 29;
++    u32 tag : 3;
+ } Entry;
+ 
+ extern Entry g_asset_tag_lut[];
+--- a/enemies/licker/em_licker_util.c
++++ b/enemies/licker/em_licker_util.c
+@@ -239,10 +239,10 @@
+     s16 pad;
+ } LickerFxVec;
+ typedef struct {
+-    u32 r : 8;
+-    u32 g : 8;
+-    u32 b : 8;
+     u32 a : 8;
++    u32 b : 8;
++    u32 g : 8;
++    u32 r : 8;
+ } GameStateBloodColor;
+ typedef struct {
+     u8 pad0[0x19A78];
+--- a/enemies/licker_lab/em_licker_lab_util.c
++++ b/enemies/licker_lab/em_licker_lab_util.c
+@@ -224,10 +224,10 @@
+     u16 shadow_base_z;
+ } LickerShadowActor;
+ typedef struct {
+-    u32 r : 8;
+-    u32 g : 8;
+-    u32 b : 8;
+     u32 a : 8;
++    u32 b : 8;
++    u32 g : 8;
++    u32 r : 8;
+ } LickerBloodColorState;
+ typedef struct {
+     u8 pad0[0x19A78];

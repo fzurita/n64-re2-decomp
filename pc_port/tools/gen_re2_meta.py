@@ -117,16 +117,80 @@ EXPLICIT_WIDTH_OVERRIDES = {
     "k_rdt_msg_rom_id_ptrs": 4,
 }
 
+# Big-endian sub-word aliases of 32-bit globals: on N64 BE, the low u16 of an
+# s32 at addr lives at addr+2 and the low u8 at addr+3; on x86-64 LE, both live
+# at addr (addr & ~3). Rebind these symbols in data_symbols.S!
+LE_SUBWORD_LOW_ALIASES = {
+    "g_gfx_bg_strip_rows_u16",        # 0x800c4eb6 -> 0x800c4eb4 (g_gfx_bg_strip_rows)
+    "g_analog_steer_turn_vel_lo",     # 0x8010dd6a -> 0x8010dd68 (g_analog_steer_turn_vel)
+    "g_wpn_loaded_part_count_u8",     # 0x80111163 -> 0x80111160 (g_wpn_loaded_part_count)
+    "g_sca_query_ceil_y_s16",         # 0x80112712 -> 0x80112710 (g_sca_query_ceil_y)
+    "g_gfx_cam_vi_width_lo",          # 0x801137da -> 0x801137d8 (g_n64_sched_vi_width)
+    "g_gfx_cam_vi_height_lo",         # 0x801137de -> 0x801137dc (g_n64_sched_vi_height)
+    "g_aot_saved_hit_idx_a_lo",       # 0x801152d2 -> 0x801152d0 (g_aot_saved_hit_idx_a)
+    "g_aot_saved_hit_idx_b_lo",       # 0x801152d6 -> 0x801152d4 (g_aot_saved_hit_idx_b)
+    "g_t64rq_dual_tex_prim_alpha",    # 0x8012483b -> 0x80124838 (g_npcai_fade_prim_alpha)
+    "g_alligator_blast_yaw_lo",       # 0x80166352 -> 0x80166350 (g_alligator_blast_target_yaw)
+    "g_super_tyrant_bleed_hit_zone",  # 0x80166657 -> 0x80166654 (g_super_tyrant_bleed_hit_zone_word)
+    "g_tyrant_bleed_hit_zone",        # 0x80166903 -> 0x80166900 (g_tyrant_bleed_hit_zone_word)
+}
+
 # Explicit (va_start, size, width) spans for unnamed nested sub-tables & raw blobs
 EXPLICIT_SPANS = {
     1: [
-        (0x800bb680, 0x0800, 1),  # k_rsp_ucode_main3d data (S2DEX2 2.06)
-        (0x800bc630, 0x0800, 1),  # k_rsp_ucode_overlay2d data (F3DEX2.Rej 2.06)
+        (0x800b8740, 0x0008, 2),  # k_esp_gas_hit_box (SVECTOR)
+        (0x800ba23c, 0x0008, 2),  # k_filemdl_default_rot (Vec3s)
+        (0x800bb680, 0x0800, 4),  # k_rsp_ucode_main3d data (S2DEX2 2.06, swap32 for RT64 GBI hash)
+        (0x800bc630, 0x0800, 4),  # k_rsp_ucode_overlay2d data (F3DEX2.Rej 2.06, swap32 for RT64 GBI hash)
+        # g_gfx_bg_color_sprite (0x800c4eb8) & g_gfx_bg_zbuf_sprite (0x800c4f08): native-LE uObjBg
+        (0x800c4eb8, 0x0010, 2), (0x800c4ec8, 0x0004, 4), (0x800c4ecc, 0x0002, 2),
+        (0x800c4ece, 0x0002, 1), (0x800c4ed0, 0x0008, 2), (0x800c4ed8, 0x0008, 4),
+        (0x800c4f08, 0x0010, 2), (0x800c4f18, 0x0004, 4), (0x800c4f1c, 0x0002, 2),
+        (0x800c4f1e, 0x0002, 1), (0x800c4f20, 0x0008, 2), (0x800c4f28, 0x0008, 4),
+        # k_gte_identity_mtx (0x800e9028) & g_cam_mirror_view_mtx (0x800e9154): MATRIX (s16[10] + s32[3])
+        (0x800e9028, 0x0014, 2), (0x800e903c, 0x000c, 4),
+        (0x800e9154, 0x0014, 2), (0x800e9168, 0x000c, 4),
+        (0x800eb204, 0x0060, 1),  # enemy overlay seg_id u8[48] x 2 tables (pointed to by k_em_overlay_slot_tables)
+        # k_prim2d_quad_vtx_template (4 x Vtx: s16[6] + u8[4])
+        (0x800efda8, 0x000c, 2), (0x800efdb4, 0x0004, 1),
+        (0x800efdb8, 0x000c, 2), (0x800efdc4, 0x0004, 1),
+        (0x800efdc8, 0x000c, 2), (0x800efdd4, 0x0004, 1),
+        (0x800efdd8, 0x000c, 2), (0x800efde4, 0x0004, 1),
+        (0x8010dbe0, 0x0020, 2),  # k_pl_tex_set_ids (16 x u16)
+        (0x80111684, 0x0a38, 2),  # per-room u16 PR2 depth-mask ROM ID arrays
+        (0x801120bc, 0x0244, 4),  # PR2 L1/L2 pointer tables + k_rdt_pr2_rom_id_ptrs
+        (0x80112300, 0x0108, 2),  # per-room u16 EDT ROM ID arrays
+        (0x80112408, 0x0020, 4),  # k_rdt_edt_rom_id_ptrs
         (0x8011b750, 0x0a38, 2),  # per-room u16 BG ROM ID arrays (pointed to by 0x8011c188..)
         (0x8011c188, 0x0244, 4),  # L2 room BG pointer arrays + k_camutil_room_bg_rom_id_ptrs
-        (0x80129a68, 0x0104, 2),  # per-room u16 RDT msg ROM ID arrays
-        (0x80129b6c, 0x001c, 4),  # k_rdt_msg_rom_id_ptrs[7]
+        (0x80124840, 0x0038, 1),  # k_t64rq_default_light_ambient (Light bytes)
+        (0x801275c0, 0x11f0, 2),  # k_t64rq_tex_set_rom_id_table (u16[] texture set descriptors)
+        # RDT room sub-file ROM ID tables (RID, RVD, BLK, FLR, LIT, SCA, SCDX, SCD_A, SCD_B, MSG)
+        (0x80129040, 0x0104, 2), (0x80129144, 0x001c, 4),  # RID
+        (0x80129160, 0x0104, 2), (0x80129264, 0x001c, 4),  # RVD
+        (0x80129280, 0x0104, 2), (0x80129384, 0x001c, 4),  # BLK
+        (0x801293a0, 0x0104, 2), (0x801294a4, 0x001c, 4),  # FLR
+        (0x801294c0, 0x0104, 2), (0x801295c4, 0x001c, 4),  # LIT
+        (0x801295e0, 0x0104, 2), (0x801296e4, 0x001c, 4),  # SCA
+        (0x80129700, 0x0104, 2), (0x80129804, 0x001c, 4),  # SCD (X)
+        (0x80129820, 0x0104, 2), (0x80129924, 0x001c, 4),  # SCD scen A
+        (0x80129940, 0x0104, 2), (0x80129a44, 0x0024, 4),  # SCD scen B
+        (0x80129a68, 0x0104, 2), (0x80129b6c, 0x001c, 4),  # MSG
+        (0x80129b88, 0x0104, 2), (0x80129c8c, 0x001c, 4),  # Room event anim scen A
+        (0x80129ca8, 0x0104, 2), (0x80129dac, 0x0024, 4),  # Room event anim scen B + ptrs
+        (0x8012a040, 0x160c, 2),  # per-room u16 OMD model/tex lists
+        (0x8012b64c, 0x0440, 4),  # OMD L1/L2 pointer tables + k_rdt_omd_list_ptrs
+        (0x8012ba8c, 0x0034, 2),  # k_rdt_rand_item_omd_list (u16 count + pairs)
+        (0x80130724, 0x0590, 1),  # k_mapui_floor_rooms_leon/claire (MapUiRoomUvEntry byte structs)
         (0x80136b50, 0x0250, 1),  # msx_hw_ucode_data (RSP mixer V1.1 ucode data only)
+    ] + [
+        span
+        for k in range(24)
+        for base in (0x80130cb4 + k * 8,)
+        for span in (
+            (base + 0x00, 4, 4),  # MapUiFloorDesc.ptr
+            (base + 0x04, 4, 2),  # MapUiFloorDesc.cnt, bg_tex_idx
+        )
     ] + [
         span
         for k in range(22)
@@ -135,6 +199,24 @@ EXPLICIT_SPANS = {
             (base + 0x00, 0x5C, 2),  # hdr + dims + s16 clip_ids[40]
             (base + 0x5C, 0x50, 1),  # u8 clip_flags[40] + u8 clip_frame_rates[40]
             (base + 0xAC, 0x66, 2),  # s16 speech/bgm cue tables
+        )
+    ],
+    2: [
+        (0x80184b50, 0x0910, 1),  # ovl02 MPEG stw / VLCtab / Pair / DCTtab (u8/s8 struct arrays)
+        (0x801854a0, 0x0160, 1),  # ovl02 MPEG zigzag / alternate / qmat / nonlinear_qscale (u8[])
+    ],
+    3: [
+        # k_title_blood_menu_sprite_init (TitleBloodSprite @0x8016048c, 20 B)
+        (0x8016048c, 0x0004, 1), (0x80160490, 0x0004, 2), (0x80160494, 0x0002, 1),
+        (0x80160496, 0x0002, 2), (0x80160498, 0x0004, 4), (0x8016049c, 0x0004, 2),
+    ] + [
+        # k_title_sprite_defs (52 x Entry @0x801608c8..0x80160b38, 12 B each: u16[4] + u8[4])
+        span
+        for k in range(52)
+        for base in (0x801608c8 + k * 12,)
+        for span in (
+            (base + 0x00, 8, 2),
+            (base + 0x08, 4, 1),
         )
     ],
 }
@@ -172,9 +254,67 @@ def is_ieee_float_or_double_prefix(raw: bytes, pos: int) -> bool:
     return False
 
 
+def _parse_struct_byte_pattern(body: str, prim_w: dict, known_structs: dict):
+    """Parse a simple flat C struct body into a per-byte width tuple (with alignment)."""
+    # Strip comments
+    body = re.sub(r"/\*.*?\*/", " ", body, flags=re.S)
+    body = re.sub(r"//[^\n]*", " ", body)
+    # Skip nested unions/bitfields for safety
+    if "union" in body or ":" in body or "{" in body:
+        return None
+    pat = []
+    max_align = 1
+    for stmt in body.split(";"):
+        stmt = stmt.strip()
+        if not stmt:
+            continue
+        # Handle F5_PTR_CELL(...) / F5_FPTR_CELL(...)
+        mf = re.match(r"F5_F?PTR_CELL\s*\([^)]*\)\s+(.+)$", stmt)
+        if mf:
+            ty_pat, align = (4, 4, 4, 4), 4
+            decls_str = mf.group(1)
+        else:
+            m = re.match(r"(?:const\s+|volatile\s+)*([A-Za-z_]\w*)\s+(.+)$", stmt)
+            if not m:
+                return None
+            ty, decls_str = m.group(1), m.group(2)
+            if ty in prim_w:
+                w = prim_w[ty]
+                ty_pat, align = (w,) * w, w
+            elif ty in known_structs:
+                ty_pat, align = known_structs[ty]
+            else:
+                return None
+        for decl in decls_str.split(","):
+            decl = decl.strip()
+            if not decl:
+                continue
+            if decl.startswith("*"):
+                f_pat, f_align = (4, 4, 4, 4), 4
+                decl = decl.lstrip("*").strip()
+            else:
+                f_pat, f_align = ty_pat, align
+            # Array dimensions e.g. a[3][3]
+            dims = [int(d, 0) for d in re.findall(r"\[\s*(0x[0-9A-Fa-f]+|\d+)\s*\]", decl)]
+            count = 1
+            for d in dims:
+                count *= d
+            # Align offset
+            while len(pat) % f_align != 0:
+                pat.append(1)
+            max_align = max(max_align, f_align)
+            for _ in range(count):
+                pat.extend(f_pat)
+    if not pat:
+        return None
+    while len(pat) % max_align != 0:
+        pat.append(1)
+    return (tuple(pat), max_align)
+
+
 def scan_c_extern_widths():
-    """Scan all decomp/src/**/*.c extern declarations to infer (width, is_array)."""
-    widths = {}  # sym_name -> (width, is_array)
+    """Scan all decomp/src/**/*.c extern declarations (including typedef structs) to infer (pattern_tuple, is_array)."""
+    widths = {}  # sym_name -> (tuple_of_byte_widths, is_array)
     ext_re = re.compile(
         r"^\s*extern\s+(?:const\s+|volatile\s+)*"
         r"([A-Za-z_]\w*(?:\s*\*+)?)\s+([A-Za-z_]\w*)(\s*(?:\[[^\]]*\])*)\s*;"
@@ -183,21 +323,50 @@ def scan_c_extern_widths():
         r"^\s*extern\s+(?:const\s+|volatile\s+)*"
         r"F5_F?PTR_CELL\s*\(.*\)\s+([A-Za-z_]\w*)(\s*(?:\[[^\]]*\])*)\s*;"
     )
+    struct_re = re.compile(r"typedef\s+struct(?:\s+[A-Za-z_]\w*)?\s*\{([^{}]*)\}\s*([A-Za-z_]\w*)\s*;", re.S)
     type_w = {
         "u8": 1, "s8": 1, "char": 1,
         "u16": 2, "s16": 2, "short": 2,
         "u32": 4, "s32": 4, "f32": 4, "int": 4, "float": 4, "F5Ptr32": 4,
         "u64": 8, "s64": 8, "f64": 8, "double": 8, "OSTime": 8,
     }
+    global_structs = {
+        "SVECTOR": ((2, 2, 2, 2, 2, 2, 2, 2), 2),
+        "Vec3s": ((2, 2, 2, 2, 2, 2), 2),
+        "VECTOR": ((4,) * 16, 4),
+        "MATRIX": ((2,) * 20 + (4,) * 12, 4),
+        "GteMatrix": ((2,) * 20 + (4,) * 12, 4),
+    }
+
+    # Also scan decomp/include/**/*.h for shared typedef structs
+    for hp in sorted((DECOMP / "include").rglob("*.h")):
+        htext = hp.read_text(errors="replace")
+        for ms in struct_re.finditer(htext):
+            nm_s = ms.group(2)
+            if nm_s in global_structs:
+                continue
+            parsed = _parse_struct_byte_pattern(ms.group(1), type_w, global_structs)
+            if parsed is not None:
+                global_structs[nm_s] = parsed
+
+    def is_default_w4(pat):
+        return all(x == 4 for x in pat)
+
     for p in sorted((DECOMP / "src").rglob("*.c")):
-        for ln in p.read_text(errors="replace").splitlines():
+        text = p.read_text(errors="replace")
+        local_structs = dict(global_structs)
+        for ms in struct_re.finditer(text):
+            parsed = _parse_struct_byte_pattern(ms.group(1), type_w, local_structs)
+            if parsed is not None:
+                local_structs[ms.group(2)] = parsed
+        for ln in text.splitlines():
             s = ln.lstrip()
             if not s.startswith("extern "):
                 continue
             mf = f5ptr_re.match(ln)
             if mf:
                 nm, arr = mf.group(1), ("[" in mf.group(2))
-                widths[nm] = (4, arr)
+                widths[nm] = ((4, 4, 4, 4), arr)
                 continue
             if "(" in ln:
                 continue
@@ -208,16 +377,24 @@ def scan_c_extern_widths():
             nm = m.group(2)
             arr = "[" in m.group(3)
             if "*" in ty:
-                w = 4
+                pat = (4, 4, 4, 4)
             elif ty in type_w:
                 w = type_w[ty]
+                pat = (w,) * w
+            elif ty in local_structs:
+                pat = local_structs[ty][0]
             else:
                 continue
             prev = widths.get(nm)
-            if prev is None or (prev[0] == 4 and w in (1, 2, 8)):
-                widths[nm] = (w, arr)
-            elif prev[0] == w and arr and not prev[1]:
-                widths[nm] = (w, True)
+            if prev is None:
+                widths[nm] = (pat, arr)
+            elif is_default_w4(prev[0]) and not is_default_w4(pat):
+                widths[nm] = (pat, arr)
+            elif prev[0] == pat and arr and not prev[1]:
+                widths[nm] = (pat, True)
+            elif len(pat) > len(prev[0]) and not is_default_w4(pat) and all(x == 1 for x in prev[0]):
+                # Prefer a typed struct over an opaque `extern u8 g_foo[]` view
+                widths[nm] = (pat, arr)
     return widths
 
 
@@ -231,6 +408,7 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
     locked = bytearray(n)
 
     # 1. Explicit exact spans (raw microcode blobs, nested room u16/ptr tables, etc.)
+    explicit_locked = bytearray(n)
     for va_s, sz, w in EXPLICIT_SPANS.get(entry_idx, []):
         off = va_s - data_va
         if 0 <= off < n:
@@ -238,8 +416,9 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
             for i in range(off, end):
                 wmap[i] = w
                 locked[i] = 1
+                explicit_locked[i] = 1
 
-    # 2. Symbol-bounded extern type widths
+    # 2. Symbol-bounded extern type widths (including per-field struct patterns)
     sorted_syms = sorted(sym_list, key=lambda x: x[0])
     for idx, (sva, snm) in enumerate(sorted_syms):
         off = sva - data_va
@@ -248,30 +427,35 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
         next_off = (sorted_syms[idx + 1][0] - data_va) if idx + 1 < len(sorted_syms) else n
         next_off = min(n, max(off, next_off))
 
-        is_str_name = (
+        is_hard_str_name = (
             snm.startswith("k_tag_")
             or snm.startswith("k_str_")
             or snm.startswith("k_fmt_")
-            or any(k in snm for k in ("_str", "_fmt", "_text", "_msg", "_name", "_ucode", "_tex", "_clut", "_img", "_bmp", "_pal"))
+            or any(k in snm for k in ("_str", "_fmt", "_ucode", "_clut", "_bmp", "_pal"))
         )
+        is_soft_str_name = any(k in snm for k in ("_text", "_msg", "_name", "_tex", "_img"))
         if snm in EXPLICIT_WIDTH_OVERRIDES:
-            w, is_arr = EXPLICIT_WIDTH_OVERRIDES[snm], True
-        elif is_str_name and snm not in ("k_rdt_msg_rom_id_ptrs", "k_msg_choice_cursor_str"):
-            w, is_arr = 1, True
+            w = EXPLICIT_WIDTH_OVERRIDES[snm]
+            pat, is_arr = (w,) * w, True
+        elif is_hard_str_name and snm not in ("k_rdt_msg_rom_id_ptrs", "k_msg_choice_cursor_str"):
+            pat, is_arr = (1,), True
         elif snm in ext_widths:
-            w, is_arr = ext_widths[snm]
-        elif is_str_name:
-            w, is_arr = 1, True
+            pat, is_arr = ext_widths[snm]
+            # Keep raw byte buffers like k_msg_*_text_* as width=1
+            if is_soft_str_name and all(x == 4 for x in pat) and not snm.endswith("_ids") and not snm.endswith("_ptrs"):
+                pat, is_arr = (1,), True
+        elif is_hard_str_name or is_soft_str_name:
+            pat, is_arr = (1,), True
         else:
             continue
 
-        # Never let a scalar u8/u16/u32/u64 smear across unnamed tables after it!
+        # Never let a scalar smear across unnamed tables after it!
         if not is_arr:
-            span_end = min(next_off, off + w)
+            span_end = min(next_off, off + len(pat))
         else:
             span_end = next_off
             # If it's a single C string label (k_tag_*, k_str_*, k_fmt_*), stop after its NUL + 4B pad
-            if (snm.startswith("k_tag_") or snm.startswith("k_str_") or snm.startswith("k_fmt_")) and w == 1:
+            if (snm.startswith("k_tag_") or snm.startswith("k_str_") or snm.startswith("k_fmt_")) and pat == (1,):
                 z = off
                 while z < next_off and raw[z] != 0:
                     z += 1
@@ -282,13 +466,42 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                     span_end = z
 
         span_len = span_end - off
-        if w > 1 and (off % w != 0 or span_len % w != 0):
-            w = 1
-        for i in range(off, span_end):
-            if not locked[i]:
-                wmap[i] = w
-                if w in (1, 2, 8):
-                    locked[i] = 1
+        if len(set(pat)) == 1:
+            w = pat[0]
+            if w > 1 and (off % w != 0 or span_len % w != 0):
+                w = 1
+            for i in range(off, span_end):
+                if not locked[i]:
+                    wmap[i] = w
+                    if w in (1, 2, 8):
+                        locked[i] = 1
+        else:
+            plen = len(pat)
+            # Only apply tiled struct pattern if span covers whole struct instances (or trailing pad)
+            full_end = off + (span_len // plen) * plen
+            # Walk field-by-field within each struct instance so multi-byte fields
+            # check alignment at field start, NOT per-byte!
+            inst = off
+            while inst < full_end:
+                pos = 0
+                while pos < plen:
+                    fw = pat[pos]
+                    # Verify full field fits inside pattern
+                    if fw > 1 and pos + fw <= plen and all(pat[pos + k] == fw for k in range(fw)):
+                        abs_p = inst + pos
+                        eff_w = fw if (abs_p % fw == 0) else 1
+                        for k in range(fw):
+                            if not locked[abs_p + k]:
+                                wmap[abs_p + k] = eff_w
+                                locked[abs_p + k] = 1
+                        pos += fw
+                    else:
+                        abs_p = inst + pos
+                        if not locked[abs_p]:
+                            wmap[abs_p] = 1
+                            locked[abs_p] = 1
+                        pos += 1
+                inst += plen
 
     # 3. Null-terminated ASCII string detector on unlocked 4-byte-aligned spans
     # (with RS64 IEEE-754 float-prefix rejection!)
@@ -319,6 +532,16 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                     i = k
                     continue
         i += 1
+
+    # 3.5 Protect 4-byte aligned N64 KSEG0 pointers from being left unswapped
+    # by opaque `extern u8 foo[]` struct declarations.
+    for pos in range(0, n - 3, 4):
+        if explicit_locked[pos]:
+            continue
+        if wmap[pos] != 4:
+            be32 = int.from_bytes(raw[pos : pos + 4], "big")
+            if 0x80018000 <= be32 < 0x80190000 and (be32 & 3) == 0:
+                wmap[pos] = wmap[pos + 1] = wmap[pos + 2] = wmap[pos + 3] = 4
 
     # 4. Enforce alignment legality for every run (e.g. w=4 requires off%4==0 and len%4==0)
     # Walk byte-by-byte and coalesce into valid (va, size, width) spans
@@ -694,6 +917,9 @@ def main():
             b_obj = next((bb for bb in blobs if bb["entry_idx"] == owner_eid), None)
             if b_obj and b_obj["orig_data_va"] and b_obj["orig_data_va"] <= va < b_obj["orig_data_va"] + b_obj["data_size"]:
                 blob_data_syms[owner_eid].append((va, nm))
+
+        if nm in LE_SUBWORD_LOW_ALIASES:
+            bind_va = bind_va & ~3
 
         data_binds.append((nm, bind_va))
 

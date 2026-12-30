@@ -479,7 +479,7 @@
 .globl g_gfx_bg_strip_rows
 .set g_gfx_bg_strip_rows, 0x800c4eb4
 .globl g_gfx_bg_strip_rows_u16
-.set g_gfx_bg_strip_rows_u16, 0x800c4eb6
+.set g_gfx_bg_strip_rows_u16, 0x800c4eb4
 .globl g_gfx_bg_color_sprite
 .set g_gfx_bg_color_sprite, 0x800c4eb8
 .globl g_gfx_bg_color_img_ptr
@@ -1113,7 +1113,7 @@
 .globl g_analog_steer_turn_vel
 .set g_analog_steer_turn_vel, 0x8010dd68
 .globl g_analog_steer_turn_vel_lo
-.set g_analog_steer_turn_vel_lo, 0x8010dd6a
+.set g_analog_steer_turn_vel_lo, 0x8010dd68
 .globl g_analog_cam_yaw
 .set g_analog_cam_yaw, 0x8010dd6c
 .globl g_analog_stick_mag
@@ -1183,7 +1183,7 @@
 .globl g_wpn_loaded_part_count
 .set g_wpn_loaded_part_count, 0x80111160
 .globl g_wpn_loaded_part_count_u8
-.set g_wpn_loaded_part_count_u8, 0x80111163
+.set g_wpn_loaded_part_count_u8, 0x80111160
 .globl g_bg_mask_overlay_quad
 .set g_bg_mask_overlay_quad, 0x80111170
 .globl k_bg_mask_depth_scale
@@ -1221,7 +1221,7 @@
 .globl g_sca_query_ceil_y
 .set g_sca_query_ceil_y, 0x80112710
 .globl g_sca_query_ceil_y_s16
-.set g_sca_query_ceil_y_s16, 0x80112712
+.set g_sca_query_ceil_y_s16, 0x80112710
 .globl g_sca_query_slope_floor_y
 .set g_sca_query_slope_floor_y, 0x80112714
 .globl g_sca_last_hit_col_ptr
@@ -1328,14 +1328,14 @@
 .set g_n64_sched_prof_sample_limit, 0x801137d0
 .globl g_n64_sched_audio_task_submitted
 .set g_n64_sched_audio_task_submitted, 0x801137d4
+.globl g_gfx_cam_vi_width_lo
+.set g_gfx_cam_vi_width_lo, 0x801137d8
 .globl g_n64_sched_vi_width
 .set g_n64_sched_vi_width, 0x801137d8
-.globl g_gfx_cam_vi_width_lo
-.set g_gfx_cam_vi_width_lo, 0x801137da
+.globl g_gfx_cam_vi_height_lo
+.set g_gfx_cam_vi_height_lo, 0x801137dc
 .globl g_n64_sched_vi_height
 .set g_n64_sched_vi_height, 0x801137dc
-.globl g_gfx_cam_vi_height_lo
-.set g_gfx_cam_vi_height_lo, 0x801137de
 .globl g_n64_sched_vi_crop_left
 .set g_n64_sched_vi_crop_left, 0x801137e0
 .globl g_n64_sched_vi_crop_top
@@ -1397,11 +1397,11 @@
 .globl g_aot_saved_hit_idx_a
 .set g_aot_saved_hit_idx_a, 0x801152d0
 .globl g_aot_saved_hit_idx_a_lo
-.set g_aot_saved_hit_idx_a_lo, 0x801152d2
+.set g_aot_saved_hit_idx_a_lo, 0x801152d0
 .globl g_aot_saved_hit_idx_b
 .set g_aot_saved_hit_idx_b, 0x801152d4
 .globl g_aot_saved_hit_idx_b_lo
-.set g_aot_saved_hit_idx_b_lo, 0x801152d6
+.set g_aot_saved_hit_idx_b_lo, 0x801152d4
 .globl k_quake_offset_small
 .set k_quake_offset_small, 0x801153e0
 .globl k_quake_offset_large
@@ -1703,7 +1703,7 @@
 .globl g_npcai_fade_prim_alpha
 .set g_npcai_fade_prim_alpha, 0x80124838
 .globl g_t64rq_dual_tex_prim_alpha
-.set g_t64rq_dual_tex_prim_alpha, 0x8012483b
+.set g_t64rq_dual_tex_prim_alpha, 0x80124838
 .globl g_t64rq_render_pass_count
 .set g_t64rq_render_pass_count, 0x8012483c
 .globl k_t64rq_default_light_ambient
@@ -3631,7 +3631,7 @@
 .globl g_alligator_blast_target_yaw
 .set g_alligator_blast_target_yaw, 0x808118d0
 .globl g_alligator_blast_yaw_lo
-.set g_alligator_blast_yaw_lo, 0x808118d2
+.set g_alligator_blast_yaw_lo, 0x808118d0
 .globl g_alligator_blast_slide_speed
 .set g_alligator_blast_slide_speed, 0x808118d4
 .globl g_alligator_jaw_vel_x
@@ -3874,10 +3874,10 @@
 .set k_tyrant_damage_react_tbl, 0x8081364c
 .globl k_tyrant_death_grab_tbl
 .set k_tyrant_death_grab_tbl, 0x80813660
+.globl g_tyrant_bleed_hit_zone
+.set g_tyrant_bleed_hit_zone, 0x80813670
 .globl g_tyrant_bleed_hit_zone_word
 .set g_tyrant_bleed_hit_zone_word, 0x80813670
-.globl g_tyrant_bleed_hit_zone
-.set g_tyrant_bleed_hit_zone, 0x80813673
 .globl g_tyrant_bleed_saved_zone
 .set g_tyrant_bleed_saved_zone, 0x80813674
 .globl g_tyrant_spark_fx_cursor
@@ -3918,10 +3918,10 @@
 .set k_super_tyrant_pl_grab_tbl, 0x80813cdc
 .globl g_super_tyrant_heart_pulse_step
 .set g_super_tyrant_heart_pulse_step, 0x80813cf0
+.globl g_super_tyrant_bleed_hit_zone
+.set g_super_tyrant_bleed_hit_zone, 0x80813cf4
 .globl g_super_tyrant_bleed_hit_zone_word
 .set g_super_tyrant_bleed_hit_zone_word, 0x80813cf4
-.globl g_super_tyrant_bleed_hit_zone
-.set g_super_tyrant_bleed_hit_zone, 0x80813cf7
 .globl g_super_tyrant_bleed_saved_zone
 .set g_super_tyrant_bleed_saved_zone, 0x80813cf8
 .globl g_super_tyrant_spark_fx_cursor

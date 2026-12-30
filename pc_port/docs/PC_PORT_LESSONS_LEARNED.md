@@ -155,3 +155,26 @@ Applying the lessons above to RE2 N64's verified runtime architecture yields maj
 | **Saves & Expansion Pak** | 32 KiB Cartridge SRAM (`0x08000000`, `'BIO2'`, default enabled) + optional Controller Pak (`osPfs*`); 4 MiB or 8 MiB Expansion Pak (`g_os_mem_size`) | Back `osEPiStartDma` at `0x08000000` with atomic `.sra` persistence (`MoveFileExA`/`rename`), plus `osPfs*` HLE for Controller Pak; default `osMemSize = 8 MiB` (`0x00800000`) for 640×480 hi-res + dual BG cache. |
 | **64 MiB ROM Archive (`rom_archive.c`)** | 8,091 entries (`zlib 1.0.4`, `RAW`, `RLE8`, `RLE16`, `RLE32`) | PI DMA reads raw BE bytes from the 64 MiB `.z64`; guest `zlib 1.0.4` + `rom_archive.c` + `libjpeg` + `ovl02` MPEG-2 decode natively; `pc_asset_endian.c` swaps structured game assets (RDT/SCD/SCA/EMD/TIM/MusyX) at load boundaries. |
 | **LP64 / LLP64 Readiness** | Waves 0–4 already finished: `0` Wave 4A/4B/4C issues, **`158/158` non-upstream TUs compile `-Werror` clean on 64-bit GCC 14** | Ready for immediate compilation against `pc_port/` substrate on Day 1! |
+
+---
+
+## 8. PS1 → N64 Port Endianness & Data-Layout Pitfalls (RE2 Milestone 2 Discoveries)
+
+Because *Resident Evil 2* N64 was ported from a little-endian PS1 codebase to big-endian MIPS (Angel Studios + Factor 5), it exhibits a unique hybrid of PS1 little-endian binary formats and N64 big-endian C codegen idioms that must be handled systematically on little-endian x86-64/ARM64 PCs:
+
+1. **In-Memory 4-Byte Actor State Quads (`routine_0..3`, `move_no/move_cnt/blend_flg/step`)**:
+   - Do **not** reverse the byte order of `{ u8 r0, r1, r2, r3 }` structs — hundreds of engine/animation/SCD functions read them as individual `u8` fields without unions.
+   - Instead, keep memory layout natural `[b0, b1, b2, b3]` and wrap every packed 32-bit/16-bit constant or shift expression (`0x01010000`, `(r0 << 24) | (r1 << 16)`) with `RE2_BE4(...)` (`__builtin_bswap32`) / `RE2_BE2(...)` (`__builtin_bswap16`). **Critical**: use `__builtin_bswap32/16` rather than multi-evaluation shift macros so expressions like `actor_rand_u8()` inside packed writes are evaluated exactly once!
+   - By contrast, genuine arithmetic `s32`/`u32`↔`{hi, lo}` and `u16`/`s16`↔`{hi, lo}` split-word unions (e.g., fixed-point 16.16 positions, `MATRIX` `tx_lo`/`tz_lo`) **must** flip to `{lo, hi}` on little-endian hosts (`z1_le_hilo_unions.patch`).
+2. **N64 `.data`/`.rodata` Struct Layout Table (`gen_re2_meta.py`)**:
+   - Scanning only primitive `u8`/`u16`/`u32` externs causes every `typedef struct` table (e.g., `StatUvRectU8`, `StatPosU16`, `MATRIX`, `SVECTOR`, `Vtx`, `uObjBg`) to default to `width=4`, corrupting UI coordinates, UVs, and identity matrices (`k_gte_identity_mtx` `0x1000` becoming `0x0010`).
+   - Parse flat `typedef struct` definitions from both `decomp/include/**/*.h` and `decomp/src/**/*.c` into per-byte width patterns and walk **field-by-field** (checking alignment at each field's start offset, never per-byte!).
+   - Verify whether each `u16[]` offset table is read via `camutil_bswap16` (PS1 LE, keep `width=1`) or indexed directly (N64 BE, swap at `width=2` — e.g., `k_msg_item_name_offsets_en` is native BE!).
+3. **Avoid Double-Swapping Archive-Loaded Structures**:
+   - When `rom_unpack_chunk_table` unpacks RLE/LZ chunks via `p0 | (p1 << 16)`, preserve the exact 32-bit word values rather than halfword-swapping twice between `rom_archive.c` and `skel_anim_engine.c` (`SkelAnimTableHdr`, `SkelHierarchyHdr`, `SkelRebuildHdr`).
+   - Keep `E64`/`TIM` CLUT palettes in N64 BE RGBA5551 order so `G_LOADTLUT` feeds RT64 directly; `bswap16` only on CPU-side palette reads (`prim_draw_poly_ft4_rect`, `esp_swizzle_blood_clut`) and in `prim_load_clut_rect_swap`.
+4. **Packed 2D Sprite / Quad Coordinates (`SPRT`, `POLY_FT4`, `POLY_GT4`)**:
+   - `gfx_prim2d.c` reads natural `{ s16 x, y; u8 u, v; u16 tpage; }` structs, while PS1-origin callers (`esp_renderer.c`, `font_render.c`, `gameover_main.c`) packed BE `(x << 16) | y` words or called `gte_read_sxy_packed` into `{s16 x, y}` pairs. Always pack `(x & 0xFFFF) | (y << 16)` on LE (and beware `esprnd_emit_billboard_quads`, which reads `gte_read_sxy_packed` as an integer `(vx << 16) | vy`, so swap only at the struct-address call sites).
+5. **LP64 `**` Out-Pointers into `F5_PTR_CELL` & Big-Endian Bitfields**:
+   - Never pass `&actor->shadow_info` (a 4-byte `F5_PTR_CELL`) to a `void **` parameter on 64-bit PC (writes 8 bytes and clobbers the adjacent field!). Always type out-parameters as `F5_PTR_CELL(T) *` (`lp64_outptr_and_bitfields.patch`).
+   - Reverse GCC big-endian bitfield member order inside packed `u32`/`u16` structs on LE (`actor_kinematics.c`, `wpn_projectile.c`, `title_menus.c`, `asset_tag_lut.c`, `em_licker_*`).

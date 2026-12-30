@@ -27,6 +27,7 @@ extern "C" {
 
 int pc_gfx_init(void);
 void pc_gfx_submit_dl(uint32_t dram_phys, size_t dram_len);
+void pc_gfx_on_vi_swap(void);
 unsigned pc_gfx_submitted_count(void);
 void pc_gfx_shutdown(void);
 /* Present one frame (RT64 updateScreen) and capture the window via an

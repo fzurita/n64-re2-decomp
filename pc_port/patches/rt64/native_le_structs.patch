@@ -1,0 +1,217 @@
+--- a/src/gbi/rt64_gbi_s2dex.h
++++ b/src/gbi/rt64_gbi_s2dex.h
+@@ -31,6 +31,69 @@
+     namespace GBI_S2DEX {
+         // Structures are already endian-swapped.
+ #pragma pack(push,1)
++#ifdef RT64_NATIVE_LE_STRUCTS
++        struct uObjBg_t {
++            uint16_t imageX;
++            uint16_t imageW;
++            int16_t frameX;
++            uint16_t frameW;
++            uint16_t imageY;
++            uint16_t imageH;
++            int16_t frameY;
++            uint16_t frameH;
++            uint32_t imageAddress;
++            uint16_t imageLoad;
++            uint8_t imageFmt;
++            uint8_t imageSiz;
++            uint16_t imagePal;
++            uint16_t imageFlip;
++            uint16_t tmemW;
++            uint16_t tmemH;
++            uint16_t tmemLoadSH;
++            uint16_t tmemLoadTH;
++            uint16_t tmemSizeW;
++            uint16_t tmemSize;
++        };
++
++        struct uObjScaleBg_t {
++            uint16_t imageX;
++            uint16_t imageW;
++            int16_t frameX;
++            uint16_t frameW;
++            uint16_t imageY;
++            uint16_t imageH;
++            int16_t frameY;
++            uint16_t frameH;
++            uint32_t imageAddress;
++            uint16_t imageLoad;
++            uint8_t imageFmt;
++            uint8_t imageSiz;
++            uint16_t imagePal;
++            uint16_t imageFlip;
++            uint16_t scaleW;
++            uint16_t scaleH;
++            int32_t imageYorig;
++            uint8_t padding[4];
++        };
++
++        struct uObjBg {
++            union {
++                uObjBg_t bg;
++                uObjScaleBg_t scaleBg;
++            };
++        };
++
++        struct uObjTxtr {
++            uint32_t type;
++            uint32_t image; // Segmented address
++            uint16_t tmem;
++            uint16_t val1;
++            uint16_t val2;
++            uint16_t sid;
++            uint32_t flag;
++            uint32_t mask;
++        };
++#else
+         struct uObjBg_t {
+             uint16_t imageW;
+             uint16_t imageX;
+@@ -92,6 +155,7 @@
+             uint32_t flag;
+             uint32_t mask;
+         };
++#endif
+ 
+         struct uObjTxSprite {
+             uObjTxtr txtr;
+--- a/src/gbi/rt64_gbi_s2dex.cpp
++++ b/src/gbi/rt64_gbi_s2dex.cpp
+@@ -412,7 +412,7 @@
+             // TODO load this into the S2D struct buffer for a more accurate implementation in case there's ever command state bleed.
+             const uObjBg *bgObject = reinterpret_cast<const uObjBg *>(state->fromRDRAM(rdramAddress));
+             const uObjBg_t &bg = bgObject->bg;
+-            assert(bg.imageLoad == S2DEX_G_BGLT_LOADTILE); // TODO: Only the load tile version is implemented.
++            assert((bg.imageLoad == S2DEX_G_BGLT_LOADTILE) || (bg.imageLoad == S2DEX_G_BGLT_LOADBLOCK));
+             
+             const uint16_t TMEMAddress = 0;
+             const uint8_t lineShiftOffset = (bg.imageSiz == G_IM_SIZ_32b) ? 1 : 0;
+--- a/src/hle/rt64_rsp.h
++++ b/src/hle/rt64_rsp.h
+@@ -33,6 +33,34 @@
+     struct GBI;
+ 
+     struct RSP {
++#ifdef RT64_NATIVE_LE_STRUCTS
++        struct Vertex {
++            int16_t x;
++            int16_t y;
++
++            int16_t z;
++            uint16_t flag;
++
++            int16_t s;
++            int16_t t;
++
++            union {
++                struct {
++                    uint8_t r;
++                    uint8_t g;
++                    uint8_t b;
++                    uint8_t a;
++                } color;
++
++                struct {
++                    int8_t x;
++                    int8_t y;
++                    int8_t z;
++                    int8_t a;
++                } normal;
++            };
++        };
++#else
+         struct Vertex {
+             int16_t y;
+             int16_t x;
+@@ -59,6 +87,7 @@
+                 } normal;
+             };
+         };
++#endif
+ 
+         struct VertexPD {
+             int16_t y, x;
+@@ -79,6 +108,38 @@
+             uint32_t words[4];
+         };
+ 
++#ifdef RT64_NATIVE_LE_STRUCTS
++        struct PosLight {
++            uint8_t colr;
++            uint8_t colg;
++            uint8_t colb;
++            uint8_t kc;
++            uint8_t colcr;
++            uint8_t colcg;
++            uint8_t colcb;
++            uint8_t kl;
++            int16_t posx;
++            int16_t posy;
++            int16_t posz;
++            uint8_t kq;
++            uint8_t reserved1;
++        };
++
++        struct DirLight {
++            uint8_t colr;
++            uint8_t colg;
++            uint8_t colb;
++            uint8_t pad1;
++            uint8_t colcr;
++            uint8_t colcg;
++            uint8_t colcb;
++            uint8_t pad2;
++            int8_t dirx;
++            int8_t diry;
++            int8_t dirz;
++            uint8_t pad3;
++        };
++#else
+         struct PosLight {
+             uint8_t kc;
+             uint8_t colb;
+@@ -109,6 +170,7 @@
+             int8_t diry;
+             int8_t dirx;
+         };
++#endif
+ 
+         union Light {
+             RawLight raw;
+--- a/src/hle/rt64_rsp.cpp
++++ b/src/hle/rt64_rsp.cpp
+@@ -903,12 +903,21 @@
+         const uint32_t rdramAddress = fromSegmentedMasked(address);
+         const Vp_t *vp = reinterpret_cast<const Vp_t *>(state->fromRDRAM(rdramAddress));
+         interop::RSPViewport &viewport = viewportStack[viewportStackSize - 1];
++#ifdef RT64_NATIVE_LE_STRUCTS
++        viewport.scale.x = float(vp->vscale[0]) / 4.0f;
++        viewport.scale.y = float(vp->vscale[1]) / 4.0f;
++        viewport.scale.z = float(vp->vscale[2]) / DepthRange;
++        viewport.translate.x = float(state->rdp->movedFromOrigin(vp->vtrans[0], ori) + offx) / 4.0f;
++        viewport.translate.y = float(vp->vtrans[1] + offy) / 4.0f;
++        viewport.translate.z = float(vp->vtrans[2]) / DepthRange;
++#else
+         viewport.scale.x = float(vp->vscale[1]) / 4.0f;
+         viewport.scale.y = float(vp->vscale[0]) / 4.0f;
+         viewport.scale.z = float(vp->vscale[3]) / DepthRange;
+         viewport.translate.x = float(state->rdp->movedFromOrigin(vp->vtrans[1], ori) + offx) / 4.0f;
+         viewport.translate.y = float(vp->vtrans[0] + offy) / 4.0f;
+         viewport.translate.z = float(vp->vtrans[3]) / DepthRange;
++#endif
+         extended.viewportOriginStack[viewportStackSize - 1] = ori;
+         viewportChanged = true;
+     }
+@@ -939,6 +948,9 @@
+     void RSP::setLightColor(uint8_t index, uint32_t value) {
+         assert((index >= 0) && (index <= RSP_MAX_LIGHTS));
+         auto &rawLight = lights[index].raw;
++#ifdef RT64_NATIVE_LE_STRUCTS
++        value = __builtin_bswap32(value);
++#endif
+         rawLight.words[0] = value;
+         rawLight.words[1] = value;
+         lightsChanged = true;

@@ -79,6 +79,7 @@ extern void osInitialize(void);
 extern void boot_set_cp0_sr_asm(int32_t);
 extern void rdram_start_init_thread(void);
 extern int32_t osSendMesg(void *mq, void *msg, int32_t flags);
+extern int32_t osJamMesg(void *mq, void *msg, int32_t flags);
 extern void __osViSwapContext(void);
 extern void *__osViGetCurrentContext(void);
 extern void pc_spdma_service_pending_with_host(void *host_dram_ptr);
@@ -162,13 +163,26 @@ int32_t pc_re2_pi_dma(int32_t dir, uint32_t devAddr, void *dramAddr, uint32_t si
     uint32_t dram_va = (uint32_t)(uintptr_t)dramAddr;
     if (dram_va < 0x20000000u)
         dram_va = 0x80000000u | (dram_va & 0x1FFFFFFFu);
+    if ((devAddr & 0x1FFFFFFFu) >= 0x08000000u && (devAddr & 0x1FFFFFFFu) < 0x08010000u) {
+        uint32_t off = (devAddr & 0x1FFFFFFFu) - 0x08000000u;
+        if (off + size <= sizeof(g_sram_buf)) {
+            if (dir == 0) {
+                memcpy((void *)(uintptr_t)dram_va, g_sram_buf + off, size);
+            } else {
+                memcpy(g_sram_buf + off, (const void *)(uintptr_t)dram_va, size);
+                sram_save_file();
+            }
+        }
+        post_os_event(OS_EVENT_PI);
+        return 0;
+    }
     if (dir == 0 /* OS_READ */ && g_rom_buf) {
         uint32_t rom_off = devAddr & 0x0FFFFFFFu;
         if ((uint64_t)rom_off + size <= g_rom_size) {
             memcpy((void *)(uintptr_t)dram_va, g_rom_buf + rom_off, size);
             g_pi_dmas++;
             pc_re2_on_pi_dma_complete(devAddr, dram_va, size);
-            if (g_pi_dmas <= 10 || (g_pi_dmas % 250) == 0) {
+            if (getenv("RE2_VERBOSE") && (g_pi_dmas <= 10 || (g_pi_dmas % 250) == 0)) {
                 fprintf(stderr, "[re2_pi] #%u ROM 0x%08x -> RAM 0x%08x (%u B)\n",
                         g_pi_dmas, rom_off, dram_va, size);
             }
@@ -289,17 +303,37 @@ int32_t pc_re2_on_ai_next_buf(void *vaddr, uint32_t nbytes)
 }
 
 /* ---------------- Pad input (scripted + live interactive) ---------------- */
+typedef struct {
+    uint32_t vi_start;
+    uint32_t vi_end;
+    uint16_t buttons;
+    int8_t   sx, sy;
+} ScriptInput;
+static ScriptInput g_script_inputs[64];
+static unsigned    g_script_input_n;
+
 void pc_re2_get_live_pad(int port, uint16_t *buttons, int8_t *sx, int8_t *sy)
 {
-    (void)port;
     *buttons = 0;
     *sx = 0;
     *sy = 0;
-#ifdef PC_PORT_INTERACTIVE
     if (port == 0) {
-        pc_interactive_poll_pad(buttons, sx, sy);
-    }
+        for (unsigned i = 0; i < g_script_input_n; i++) {
+            if (g_vi_ticks >= g_script_inputs[i].vi_start && g_vi_ticks <= g_script_inputs[i].vi_end) {
+                *buttons |= g_script_inputs[i].buttons;
+                if (g_script_inputs[i].sx) *sx = g_script_inputs[i].sx;
+                if (g_script_inputs[i].sy) *sy = g_script_inputs[i].sy;
+            }
+        }
+#ifdef PC_PORT_INTERACTIVE
+        uint16_t lb = 0;
+        int8_t lsx = 0, lsy = 0;
+        pc_interactive_poll_pad(&lb, &lsx, &lsy);
+        *buttons |= lb;
+        if (lsx) *sx = lsx;
+        if (lsy) *sy = lsy;
 #endif
+    }
 }
 
 /* ---------------- Linker --wrap hooks for RE2 boot & overlays ------------ */
@@ -418,16 +452,20 @@ typedef struct {
 static void re2_device_poller_step(void)
 {
     g_vi_ticks++;
+    /* Flush any deferred SP/DP completion events BEFORE posting VI retrace so
+     * SP_DONE is always processed ahead of the next retrace (prevents FMV
+     * fmvplay_step_vblank_pipeline spinning on g_fmvplay_rsp_job_kind != 0). */
+    pc_re2_flush_pending_sp_dp();
     /* Swap VI context & deliver VI retrace message to n64_task_sched BEFORE
      * ticking sub-field timers so the 742,140-count retrace watchdog is reset
      * by N64_SCHED_MSG_RETRACE rather than falsely firing every field! */
     __osViSwapContext();
+    pc_gfx_on_vi_swap();
     ViCtxHead *vc = (ViCtxHead *)__osViGetCurrentContext();
     if (vc && vc->msgq >= 0x80000000u && vc->msgq < 0x81000000u) {
         osSendMesg((void *)(uintptr_t)vc->msgq, (void *)(uintptr_t)vc->msg, 0);
         g_vi_posts++;
     }
-    pc_re2_flush_pending_sp_dp();
     /* Advance COP0/osGetTime & OS timers by 1 NTSC 60 Hz field (781,250 counts) */
     pc_hle_timers_tick(781250ull);
 
@@ -548,6 +586,26 @@ int main(int argc, char **argv)
             while (*p && g_shot_n < 32) {
                 g_shot_vi[g_shot_n++] = (unsigned)strtoul(p, (char **)&p, 10);
                 if (*p == ',') p++;
+            }
+        } else if (strncmp(argv[i], "--input=", 8) == 0) {
+            /* Format: start-end:hexmask[,start-end:hexmask...] e.g. 1400-1415:1000 */
+            const char *p = argv[i] + 8;
+            while (*p && g_script_input_n < 64) {
+                unsigned a = 0, b = 0, m = 0;
+                int sx = 0, sy = 0;
+                int n = sscanf(p, "%u-%u:%x:%d:%d", &a, &b, &m, &sx, &sy);
+                if (n < 3) n = sscanf(p, "%u-%u:%x", &a, &b, &m);
+                if (n >= 3) {
+                    g_script_inputs[g_script_input_n].vi_start = a;
+                    g_script_inputs[g_script_input_n].vi_end   = b;
+                    g_script_inputs[g_script_input_n].buttons  = (uint16_t)m;
+                    g_script_inputs[g_script_input_n].sx       = (int8_t)sx;
+                    g_script_inputs[g_script_input_n].sy       = (int8_t)sy;
+                    g_script_input_n++;
+                }
+                const char *comma = strchr(p, ',');
+                if (!comma) break;
+                p = comma + 1;
             }
         }
     }

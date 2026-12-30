@@ -1,0 +1,37 @@
+--- a/fmv/mpeg_recon.c
++++ b/fmv/mpeg_recon.c
+@@ -122,6 +122,7 @@
+ extern void mpeg_init_fast_idct(void);
+ extern s32 mpeg_get_headers(void);
+ extern void mpeg_decode_picture(s32);
++extern void osYieldThread(void);
+ extern s32 osRecvMesg(void *, void *, s32);
+ extern void osViSwapBuffer(void *);
+ extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
+@@ -274,6 +275,7 @@
+                 if (stop) {
+                     g_mpeg_skip_requested = 1;
+                     while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
++                        osYieldThread();
+                     }
+                     goto exit_movie;
+                 }
+@@ -295,15 +297,18 @@
+         osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
+         if (clip_mode == 4 && hold_frames == 0) {
+             while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
++                osYieldThread();
+             }
+         }
+ after_loop:
+         if (hold_frames != 0) {
+             g_fmvplay_hold_fields_rem = hold_frames * 2;
+             while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
++                osYieldThread();
+             }
+             while (g_fmvplay_vblank_state == FMV_VBLANK_STATE_DONE) {
+                 mpeg_audio_sync_frame();
++                osYieldThread();
+             }
+         }
+     }

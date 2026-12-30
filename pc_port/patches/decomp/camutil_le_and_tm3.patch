@@ -1,0 +1,28 @@
+--- a/game/world/camera_light_util.c
++++ b/game/world/camera_light_util.c
+@@ -380,9 +380,11 @@
+ void mdlutil_fixup_model_ptrs(MdlFileHeader *hdr) {
+     MdlObjectEntry *ent;
+     MdlPrimGroup *sub;
+     F5_PTR_CELL(void) *pp;
+     s32 i, j;
++    extern void pc_re2_swap_tm3_model(void *);
+ 
+     if (hdr->flag == 0) {
++        pc_re2_swap_tm3_model(hdr);
+         F5_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->entries, MdlObjectEntry))));
+         if (hdr->ver >= MDL_VER_EXT_TEX) {
+@@ -1138,9 +1140,11 @@
+ }
+ 
+ s32 camutil_bswap16(s32 val) {
+-    return ((val & BYTE_MASK) << 8) | ((u32) (val << BSWAP_SHIFT_16) >> BSWAP_SHIFT_24);
++    /* On N64 BE this converted PS1 LE <-> host BE; on host LE it is identity. */
++    return val & 0xFFFF;
+ }
+ 
+ s32 camutil_bswap32(u32 val) {
+-    return (val << BSWAP_SHIFT_24) | ((val & BSWAP_MID_BYTE_MASK) << 8) | ((val >> 8) & BSWAP_MID_BYTE_MASK) | (val >> BSWAP_SHIFT_24);
++    /* On N64 BE this converted PS1 LE <-> host BE; on host LE it is identity. */
++    return (s32)val;
+ }

@@ -61,6 +61,7 @@ if(PC_PORT_RT64)
   set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
   set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   add_subdirectory(third_party/rt64 EXCLUDE_FROM_ALL)
+  target_compile_definitions(rt64 PRIVATE RT64_NATIVE_LE_STRUCTS=1)
 endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)

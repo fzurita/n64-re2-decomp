@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define STB_IMAGE_STATIC
 #define STBI_ONLY_JPEG
 #define STBI_NO_STDIO
 #define STB_IMAGE_IMPLEMENTATION

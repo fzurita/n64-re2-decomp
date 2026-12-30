@@ -578,8 +578,17 @@ void __osViSwapContext(void)
         uint32_t ctrl = vn->control ? vn->control : mode[1];
         uint32_t width = mode[2];
         uint32_t yScale = mode[11];
-        if (origin != 0)
-            origin += mode[10];
+        if (origin != 0) {
+            uint32_t off = mode[10];
+            uint32_t bpp = ((ctrl & 3u) == 3u) ? 4u : 2u;
+            uint32_t row_bytes = width * bpp;
+            /* RE2 subtracts 8 bytes from fldRegs.origin (width*2 - 8) for N64
+             * VI burst timing; undo that -8 so RT64 VI::fbAddress() aligns
+             * cleanly onto the exact G_SETCIMG framebuffer address! */
+            if (row_bytes > 8u && (off == row_bytes - 8u || off == row_bytes * 2u - 8u))
+                off += 8u;
+            origin += off;
+        }
         REG32(0xA4400000u) = ctrl;
         if (width != 0) REG32(0xA4400008u) = width;
         REG32(0xA4400014u) = mode[3];

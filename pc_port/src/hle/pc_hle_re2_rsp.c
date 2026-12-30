@@ -15,6 +15,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define RE2_UCODE_SCALE_BLIT_PHYS   0x00031460u
@@ -44,17 +45,25 @@ static inline void store_be16(uint8_t *p, uint16_t v)
     p[1] = (uint8_t)(v & 0xFFu);
 }
 
-static inline uint16_t load_be16(const uint8_t *p)
+/* Direct VI framebuffer pixel accessors (RT64 Framebuffer::copyRAMToNativeAndChanges
+ * applies _byteswap_ulong to every 32-bit RDRAM word before decoding RGBA16/RGBA32). */
+static inline void store_vi16(uint8_t *row, uint32_t x, uint16_t v)
 {
-    return (uint16_t)(((uint16_t)p[0] << 8) | (uint16_t)p[1]);
+    uint32_t off = (x ^ 1u) * 2u;
+    memcpy(row + off, &v, 2);
 }
 
-static inline void store_be32(uint8_t *p, uint32_t v)
+static inline uint16_t load_vi16(const uint8_t *row, uint32_t x)
 {
-    p[0] = (uint8_t)(v >> 24);
-    p[1] = (uint8_t)((v >> 16) & 0xFFu);
-    p[2] = (uint8_t)((v >> 8) & 0xFFu);
-    p[3] = (uint8_t)(v & 0xFFu);
+    uint32_t off = (x ^ 1u) * 2u;
+    uint16_t v;
+    memcpy(&v, row + off, 2);
+    return v;
+}
+
+static inline void store_vi32(uint8_t *row, uint32_t x, uint32_t v)
+{
+    memcpy(row + x * 4u, &v, 4);
 }
 
 /* 1. scale_blit (0x00031460): BGR24 JPEG -> scaled RGBA5551 background buffer */
@@ -155,6 +164,19 @@ static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
     if (fb_w == 0) fb_w = w;
     uint32_t uv_w = w >> 1;
     uint32_t row_bytes = fb_w * (is_32bpp ? 4u : 2u);
+    static int s_verbose = -1;
+    static unsigned s_yuv_cnt = 0;
+    if (s_verbose < 0) s_verbose = (getenv("RE2_VERBOSE") != NULL);
+    s_yuv_cnt++;
+    if (s_verbose && (s_yuv_cnt <= 5 || (s_yuv_cnt % 20) == 0)) {
+        uint8_t ymin = 255, ymax = 0;
+        for (uint32_t k = 0; k < w * h; k += 17) {
+            if (yp[k] < ymin) ymin = yp[k];
+            if (yp[k] > ymax) ymax = yp[k];
+        }
+        fprintf(stderr, "[re2_rsp] yuv2rgb #%u %ux%u fb_w=%u 32b=%d fb=0x%08x Y=[%u..%u] U0=%u V0=%u\n",
+                s_yuv_cnt, w, h, fb_w, is_32bpp, p->fb_addr, ymin, ymax, up[0], vp[0]);
+    }
 
     for (uint32_t y = 0; y < h; y++) {
         const uint8_t *yrow = yp + (size_t)y * w;
@@ -170,9 +192,9 @@ static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
             uint8_t g = clamp_u8((c298 - 100 * cu - 208 * cv) >> 8);
             uint8_t b = clamp_u8((c298 + 516 * cu) >> 8);
             if (is_32bpp) {
-                store_be32(dst + x * 4u, ((uint32_t)r << 24) | ((uint32_t)g << 16) | ((uint32_t)b << 8) | 0xFFu);
+                store_vi32(dst, x, ((uint32_t)r << 24) | ((uint32_t)g << 16) | ((uint32_t)b << 8) | 0xFFu);
             } else {
-                store_be16(dst + x * 2u, pack_rgba5551(r, g, b));
+                store_vi16(dst, x, pack_rgba5551(r, g, b));
             }
         }
     }
@@ -213,12 +235,12 @@ static void exec_fb_blend(uint32_t params_phys, int is_32bpp)
             }
         } else {
             for (uint32_t x = 0; x < w; x++) {
-                uint16_t a = load_be16(srow + x * 2u);
-                uint16_t b = load_be16(drow + x * 2u);
+                uint16_t a = load_vi16(srow, x);
+                uint16_t b = load_vi16(drow, x);
                 uint16_t r = (uint16_t)((((a >> 11) & 31u) + ((b >> 11) & 31u)) >> 1);
                 uint16_t g = (uint16_t)((((a >> 6)  & 31u) + ((b >> 6)  & 31u)) >> 1);
                 uint16_t bl = (uint16_t)((((a >> 1) & 31u) + ((b >> 1)  & 31u)) >> 1);
-                store_be16(drow + x * 2u, (uint16_t)((r << 11) | (g << 6) | (bl << 1) | 1u));
+                store_vi16(drow, x, (uint16_t)((r << 11) | (g << 6) | (bl << 1) | 1u));
             }
         }
     }

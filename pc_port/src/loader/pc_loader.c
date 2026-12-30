@@ -351,12 +351,15 @@ static void patch_mode_ovl_table(const hostsym_t *hsyms, uint32_t nhsyms, pc_loa
         uint32_t fn_va;
     } ModeEntry;
     static const struct { uint8_t seg_id; const char *sym; } k_mode_map[] = {
-        { 2,  "mpeg_play_movie" },
-        { 3,  "title_main"      },
-        { 4,  "saveui_main"     },
-        { 5,  "optui_main"      },
-        { 7,  "ending_main"     },
-        { 10, "gameover_main"   },
+        { 2,  "mpeg_play_movie"     },
+        { 3,  "title_main"          },
+        { 4,  "saveui_main"         },
+        { 5,  "optui_main"          },
+        { 6,  "gameloop_main_entry" },
+        { 7,  "ending_main"         },
+        { 8,  "prologue_main_entry" },
+        { 9,  "statcore_main_entry" },
+        { 10, "gameover_main"       },
     };
     ModeEntry *tbl = (ModeEntry *)pc_guest_ptr(0x8010b2e0u);
     for (int i = 0; i < 9; i++) {
@@ -457,11 +460,19 @@ int pc_loader_init_from_rom(const uint8_t *rom, size_t rom_size,
             }
         }
 
-        /* For boot and ovl01, copy raw .text/RSP microcode verbatim into native N64 VA
-         * (RT64 hashes RSP ucode at 0x8001b740/0x8001f7c0 and MusyX at 0x800b2700!) */
+        /* For boot and ovl01, mirror .text/RSP microcode into native N64 VA in
+         * 32-bit word-swapped order (matching RT64's Mupen64Plus RDRAM layout so
+         * RT64 hashes S2DEX2 2.06 @0x8001b740 and F3DEX2.Rej 2.06 @0x8001f7c0!). */
         if (b->entry_idx == 0 || b->entry_idx == 1) {
             uint32_t text_sz = b->orig_data_va ? (b->orig_data_va - b->orig_vma) : b->raw_size;
-            memcpy(pc_guest_ptr(b->orig_vma), raw, text_sz);
+            uint8_t *tdst = (uint8_t *)pc_guest_ptr(b->orig_vma);
+            memcpy(tdst, raw, text_sz);
+            for (uint32_t k = 0; k + 4u <= text_sz; k += 4u) {
+                uint32_t w;
+                memcpy(&w, tdst + k, 4);
+                w = __builtin_bswap32(w);
+                memcpy(tdst + k, &w, 4);
+            }
         }
 
         /* Convert & load .data into pc_data_va */
