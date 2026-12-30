@@ -410,7 +410,7 @@ void draw_about_window() {
     ImGui::TextUnformatted("RE2-N64 — Unofficial Native PC Port");
     ImGui::Separator();
     ImGui::TextWrapped(
-        "Unofficial open-source PC port engine built from the 100%-matching N64 decompilation "
+        "Unofficial open-source PC port engine built from the 100%%-matching N64 decompilation "
         "using RT64 (S2DEX2 + F3DEX2.Rej), MusyX v1.1 + GSM 06.10 HLE audio, SDL3 gamepad + "
         "rumble, and automatic 32 KiB SRAM saves. Not affiliated with or endorsed by Capcom Co., "
         "Ltd. or Nintendo Co., Ltd.");

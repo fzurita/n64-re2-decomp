@@ -664,7 +664,7 @@ static void SDLCALL on_rom_dialog_done(void *userdata, const char *const *fileli
 }
 
 static constexpr float kBaseWinW = 680.0f;
-static constexpr float kBaseWinH = 445.0f;
+static constexpr float kBaseWinH = 490.0f;
 
 static float compute_ui_scale(SDL_Window *window) {
     float ds = SDL_GetWindowDisplayScale(window);
@@ -1005,7 +1005,7 @@ int main(int argc, char **argv) {
         ImGui::BeginChild("##CardPCPort", ImVec2(0.0f, card_h), ImGuiChildFlags_Borders, card_flags);
         {
             ImGui::TextWrapped(
-                "Unofficial native PC port built from the 100%-matching N64 decompilation with RT64 "
+                "Unofficial native PC port built from the 100%%-matching N64 decompilation with RT64 "
                 "S2DEX2/F3DEX2 rendering, MusyX + GSM audio, gamepad + rumble, automatic 32 KiB SRAM "
                 "saves, and deterministic save states.");
             ImGui::Spacing();
