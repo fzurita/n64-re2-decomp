@@ -601,8 +601,8 @@ static void re2_device_poller_step(void)
 static void re2_sleep_us(unsigned us)
 {
 #ifdef _WIN32
-    DWORD ms = (us + 500u) / 1000u;
-    Sleep(ms > 0 ? ms : 1u);
+    DWORD ms = us / 1000u;
+    if (ms > 0) Sleep(ms);
 #else
     usleep(us);
 #endif
@@ -622,6 +622,32 @@ static uint64_t re2_now_ns(void)
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 #endif
+}
+
+static void re2_wait_until_ns(uint64_t target_ns)
+{
+    for (;;) {
+        uint64_t now = re2_now_ns();
+        if (now >= target_ns) break;
+        uint64_t rem_ns = target_ns - now;
+        if (rem_ns > 2000000ull) {
+            re2_sleep_us((unsigned)((rem_ns - 1500000ull) / 1000ull));
+        } else {
+#ifdef _WIN32
+            YieldProcessor();
+#else
+            struct timespec ts = {0, 50000};
+            nanosleep(&ts, NULL);
+#endif
+        }
+    }
+}
+
+/* Retail n64_sched completed frame counter (30 Hz gameplay cadence, unlike
+ * g_sp_gfx which counts all 4 RSP display-list tasks per RE2 frame). */
+static uint32_t re2_sim_frame_count(void)
+{
+    return REG32(0x801127e0u);
 }
 
 int pc_virtual_target_reached(void)
@@ -652,7 +678,7 @@ int pc_virtual_advance_next_event(void)
 #ifdef PC_PORT_INTERACTIVE
     if (pc_interactive_armed()) {
         for (;;) {
-            if (pc_interactive_poll(g_vi_ticks, g_sp_gfx)) {
+            if (pc_interactive_poll(g_vi_ticks, re2_sim_frame_count())) {
                 g_stop_poller = 1;
                 return 0;
             }
@@ -663,17 +689,22 @@ int pc_virtual_advance_next_event(void)
             if (!pc_interactive_paused()) break;
             pc_gfx_on_vi_swap();
             re2_sleep_us(16000u);
-            g_last_field_ns = re2_now_ns();
+            g_last_field_ns = 0;
         }
         int spd = pc_interactive_speed();
         if (spd > 0) {
             uint64_t period_ns = 16683333ull / (uint64_t)spd;
             uint64_t now = re2_now_ns();
-            if (g_last_field_ns != 0 && now < g_last_field_ns + period_ns) {
-                uint64_t rem_us = (g_last_field_ns + period_ns - now) / 1000ull;
-                if (rem_us > 0 && rem_us < 50000ull) re2_sleep_us((unsigned)rem_us);
+            if (g_last_field_ns == 0 || now > g_last_field_ns + 100000000ull) {
+                g_last_field_ns = now;
+            } else {
+                g_last_field_ns += period_ns;
+                if (now < g_last_field_ns) {
+                    re2_wait_until_ns(g_last_field_ns);
+                }
             }
-            g_last_field_ns = re2_now_ns();
+        } else {
+            g_last_field_ns = 0;
         }
     }
 #endif
@@ -694,7 +725,7 @@ static void *poller_thread_fn(void *arg)
     while (!g_stop_poller) {
 #ifdef PC_PORT_INTERACTIVE
         if (pc_interactive_armed()) {
-            if (pc_interactive_poll(g_vi_ticks, g_sp_gfx)) {
+            if (pc_interactive_poll(g_vi_ticks, re2_sim_frame_count())) {
                 g_stop_poller = 1;
                 pc_interactive_shutdown();
                 pc_gfx_shutdown();
@@ -779,6 +810,7 @@ static void re2_get_elf_sha256(char out[65]) {
     snprintf(out, 65, "%s", "1add2c0217662b307cdfd876b35fbf7a1add2c0217662b307cdfd876b35fbf7a");
 }
 static void re2_post_load_hook(void) {
+    g_last_field_ns = 0;
 #ifdef PC_PORT_INTERACTIVE
     pc_interactive_audio_clear();
 #endif
