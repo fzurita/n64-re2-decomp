@@ -53,15 +53,15 @@ struct DjpegDest {
 extern s32 k_jpeg_addon_message_table;
 
 extern s32 rom_archive_get_unpacked_size(s32);
-extern void jdapi_create_decompress(JpegDecomp *);
-extern void jdapi_destroy_decompress(JpegDecomp *);
-extern void jdapi_set_marker_processor(JpegDecomp *, s32, s32 (*)(JpegDecomp *));
-extern s32 jdapi_read_header(j_decompress_ptr, s32);
+extern void jpeg_create_decompress(JpegDecomp *);
+extern void jpeg_destroy_decompress(JpegDecomp *);
+extern void jpeg_set_marker_processor(JpegDecomp *, s32, s32 (*)(JpegDecomp *));
+extern s32 jpeg_read_header(j_decompress_ptr, s32);
 extern void jpeg_start_decompress(JpegDecomp *);
-extern u32 jdapi_read_scanlines(j_decompress_ptr, JSAMPARRAY, u32);
-extern s32 jdapi_finish_decompress(j_decompress_ptr);
+extern u32 jpeg_read_scanlines(j_decompress_ptr, JSAMPARRAY, u32);
+extern s32 jpeg_finish_decompress(j_decompress_ptr);
 extern void jpeg_rom_src(JpegDecomp *, s32);
-extern void *jerror_std_error(JpegErr *);
+extern void *jpeg_std_error(JpegErr *);
 extern DjpegDest *jpeg_dest_init_buffer(JpegDecomp *, s32);
 
 s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
@@ -103,23 +103,23 @@ s32 jpeg_decode_rom_bg(s32 output_dst, s32 rom_entry_id) {
     if (rom_archive_get_unpacked_size(rom_entry_id) == 0) {
         return 1;
     }
-    F5_PTR_SET(cinfo.err, JpegErr, (JpegErr *)jerror_std_error(&jerr));
-    jdapi_create_decompress(&cinfo);
+    F5_PTR_SET(cinfo.err, JpegErr, (JpegErr *)jpeg_std_error(&jerr));
+    jpeg_create_decompress(&cinfo);
     F5_PTR_SET(jerr.addon_message_table, void, &k_jpeg_addon_message_table);
     jerr.first_addon_message = JPEG_ADDON_MSG_FIRST;
     jerr.last_addon_message = JPEG_ADDON_MSG_LAST;
-    jdapi_set_marker_processor(&cinfo, JPEG_MARKER_COM, jpeg_skip_com_marker);
+    jpeg_set_marker_processor(&cinfo, JPEG_MARKER_COM, jpeg_skip_com_marker);
     jpeg_rom_src(&cinfo, rom_entry_id);
-    jdapi_read_header(&cinfo, 1);
+    jpeg_read_header(&cinfo, 1);
     dest = jpeg_dest_init_buffer(&cinfo, 0);
     dest->output_file = output_dst;
     jpeg_start_decompress(&cinfo);
     while (cinfo.output_scanline < cinfo.output_height) {
-        u32 num_scanlines = jdapi_read_scanlines(&cinfo, F5_PTR_GET(dest->buffer, void), dest->buffer_height);
+        u32 num_scanlines = jpeg_read_scanlines(&cinfo, F5_PTR_GET(dest->buffer, void), dest->buffer_height);
         F5_FPTR_GET(dest->put_pixel_rows, JpegPutPixelRowsFn)(&cinfo, dest, num_scanlines);
     }
     F5_FPTR_GET(dest->finish_output, JpegFinishOutputFn)(&cinfo, dest);
-    jdapi_finish_decompress(&cinfo);
-    jdapi_destroy_decompress(&cinfo);
+    jpeg_finish_decompress(&cinfo);
+    jpeg_destroy_decompress(&cinfo);
     return 0;
 }

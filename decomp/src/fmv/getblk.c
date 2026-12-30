@@ -1,4 +1,4 @@
-/* fmv/mpeg_block.c (4 TUs, profile=gcc281_o2_asn64) */
+/* fmv/getblk.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 
 /* MPEG-1/2 DCT Huffman VLC 16-bit lookahead table thresholds */
@@ -81,14 +81,14 @@ extern LayerData g_mpeg_base_layer;
 extern LayerData g_mpeg_enhan_layer;
 extern F5_PTR_CELL(LayerData) g_mpeg_cur_layer;
 
-extern void mpeg_fill_buffer(void);
-extern s32 mpeg_get_byte(void);
-extern void mpeg_next_packet(void);
-extern s32 mpeg_get_bits(s32);
-extern s32 mpeg_get_luma_dc_diff(void);
-extern s32 mpeg_get_chroma_dc_diff(void);
+extern void Fill_Buffer(void);
+extern s32 Get_Byte(void);
+extern void Next_Packet(void);
+extern s32 Get_Bits(s32);
+extern s32 Get_Luma_DC_dct_diff(void);
+extern s32 Get_Chroma_DC_dct_diff(void);
 
-void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
+void Decode_MPEG1_Intra_Block(s32 comp, s32 dc_dct_pred[]) {
     s32 val, i, j, sign;
     u32 code;
     DCTtab *tab;
@@ -99,11 +99,11 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
     bp = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp];
 
     if (comp < 4) {
-        bp[0] = (dc_dct_pred[0] += mpeg_get_luma_dc_diff()) << 3;
+        bp[0] = (dc_dct_pred[0] += Get_Luma_DC_dct_diff()) << 3;
     } else if (comp == 4) {
-        bp[0] = (dc_dct_pred[1] += mpeg_get_chroma_dc_diff()) << 3;
+        bp[0] = (dc_dct_pred[1] += Get_Chroma_DC_dct_diff()) << 3;
     } else {
-        bp[0] = (dc_dct_pred[2] += mpeg_get_chroma_dc_diff()) << 3;
+        bp[0] = (dc_dct_pred[2] += Get_Chroma_DC_dct_diff()) << 3;
     }
 
     if (g_mpeg_fault_flag) {
@@ -143,9 +143,9 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
             if (g_mpeg_system_stream_flag && (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax, u8) - 4)) {
                 do {
                     if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax, u8)) {
-                        mpeg_next_packet();
+                        Next_Packet();
                     }
-                    Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
+                    Bfr |= Get_Byte() << (MPEG_BFR_REFILL_BITS - Incnt);
                     Incnt += 8;
                 } while (Incnt <= MPEG_BFR_REFILL_BITS);
             } else if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) < F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr, u8) + MPEG_RDBFR_FAST_LIMIT) {
@@ -156,7 +156,7 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
             } else {
                 do {
                     if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                        mpeg_fill_buffer();
+                        Fill_Buffer();
                     }
                     Bfr |= *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) << (MPEG_BFR_REFILL_BITS - Incnt);
                     Incnt += 8;
@@ -174,13 +174,13 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
-            i += mpeg_get_bits(6);
+            i += Get_Bits(6);
 
-            val = mpeg_get_bits(8);
+            val = Get_Bits(8);
             if (val == 0) {
-                val = mpeg_get_bits(8);
+                val = Get_Bits(8);
             } else if (val == MPEG1_ESC_LEVEL_HALF) {
-                val = mpeg_get_bits(8) - MPEG1_ESC_LEVEL_RANGE;
+                val = Get_Bits(8) - MPEG1_ESC_LEVEL_RANGE;
             } else if (val > MPEG1_ESC_LEVEL_HALF) {
                 val -= MPEG1_ESC_LEVEL_RANGE;
             }
@@ -206,7 +206,7 @@ void mpeg_decode_mpeg1_intra_block(s32 comp, s32 dc_dct_pred[]) {
     }
 }
 
-void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
+void Decode_MPEG1_Non_Intra_Block(s32 comp) {
     s32 val, i, j, sign;
     u32 code;
     DCTtab *tab;
@@ -255,9 +255,9 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
                 F5_PTR_SET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8, Rdptr);
                 do {
                     if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdmax, u8)) {
-                        mpeg_next_packet();
+                        Next_Packet();
                     }
-                    Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
+                    Bfr |= Get_Byte() << (MPEG_BFR_REFILL_BITS - Incnt);
                     Incnt += 8;
                 } while (Incnt <= MPEG_BFR_REFILL_BITS);
                 Rdptr = F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8);
@@ -269,7 +269,7 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
             } else {
                 do {
                     if (Rdptr >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                        mpeg_fill_buffer();
+                        Fill_Buffer();
                         Rdptr = F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8);
                     }
                     Bfr |= *Rdptr++ << (MPEG_BFR_REFILL_BITS - Incnt);
@@ -290,13 +290,13 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
             F5_PTR_SET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8, Rdptr);
 
-            i += mpeg_get_bits(6);
+            i += Get_Bits(6);
 
-            val = mpeg_get_bits(8);
+            val = Get_Bits(8);
             if (val == 0) {
-                val = mpeg_get_bits(8);
+                val = Get_Bits(8);
             } else if (val == MPEG1_ESC_LEVEL_HALF) {
-                val = mpeg_get_bits(8) - MPEG1_ESC_LEVEL_RANGE;
+                val = Get_Bits(8) - MPEG1_ESC_LEVEL_RANGE;
             } else if (val > MPEG1_ESC_LEVEL_HALF) {
                 val -= MPEG1_ESC_LEVEL_RANGE;
             }
@@ -323,7 +323,7 @@ void mpeg_decode_mpeg1_non_intra_block(s32 comp) {
     }
 }
 
-void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
+void Decode_MPEG2_Intra_Block(s32 comp, s32 dc_dct_pred[]) {
     s32 val, i, j, sign, ncoeff, run;
     u32 code;
     DCTtab *tab;
@@ -347,11 +347,11 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
     qmat = (comp < 4 || g_mpeg_chroma_format == 1) ? ld1->intra_quantizer_matrix : ld1->chroma_intra_quantizer_matrix;
 
     if (comp < 4) {
-        val = (dc_dct_pred[0] += mpeg_get_luma_dc_diff());
+        val = (dc_dct_pred[0] += Get_Luma_DC_dct_diff());
     } else if ((comp & 1) == 0) {
-        val = (dc_dct_pred[1] += mpeg_get_chroma_dc_diff());
+        val = (dc_dct_pred[1] += Get_Chroma_DC_dct_diff());
     } else {
-        val = (dc_dct_pred[2] += mpeg_get_chroma_dc_diff());
+        val = (dc_dct_pred[2] += Get_Chroma_DC_dct_diff());
     }
 
     if (g_mpeg_fault_flag) {
@@ -407,7 +407,7 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
             } else {
                 do {
                     if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                        mpeg_fill_buffer();
+                        Fill_Buffer();
                     }
                     Bfr |= *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) << (MPEG_BFR_REFILL_BITS - Incnt);
                     Incnt += 8;
@@ -425,9 +425,9 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
-            i += mpeg_get_bits(6);
+            i += Get_Bits(6);
 
-            val = mpeg_get_bits(MPEG2_ESC_LEVEL_BITS);
+            val = Get_Bits(MPEG2_ESC_LEVEL_BITS);
             if ((val & MPEG2_ESC_LEVEL_MASK) == 0) {
                 g_mpeg_fault_flag = 1;
                 return;
@@ -462,7 +462,7 @@ void mpeg_decode_mpeg2_intra_block(s32 comp, s32 dc_dct_pred[]) {
     }
 }
 
-void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
+void Decode_MPEG2_Non_Intra_Block(s32 comp) {
     s32 val, i, j, sign, ncoeff, run;
     u32 code;
     DCTtab *tab;
@@ -528,7 +528,7 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
             } else {
                 do {
                     if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                        mpeg_fill_buffer();
+                        Fill_Buffer();
                     }
                     Bfr |= *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Rdptr, u8) << (MPEG_BFR_REFILL_BITS - Incnt);
                     Incnt += 8;
@@ -546,9 +546,9 @@ void mpeg_decode_mpeg2_non_intra_block(s32 comp) {
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Incnt = Incnt;
             F5_PTR_GET(g_mpeg_cur_layer, LayerData)->Bfr = Bfr;
 
-            i += mpeg_get_bits(6);
+            i += Get_Bits(6);
 
-            val = mpeg_get_bits(MPEG2_ESC_LEVEL_BITS);
+            val = Get_Bits(MPEG2_ESC_LEVEL_BITS);
             if ((val & MPEG2_ESC_LEVEL_MASK) == 0) {
                 g_mpeg_fault_flag = 1;
                 return;

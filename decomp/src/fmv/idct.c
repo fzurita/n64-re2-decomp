@@ -1,4 +1,4 @@
-/* fmv/mpeg_idct.c (2 TUs, profile=gcc281_o2_asn64) */
+/* fmv/idct.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "common.h"
 #include "types.h"
 #include "re2_constants.h"
@@ -23,7 +23,7 @@ extern F5_PTR_CELL(s16) g_mpeg_idct_clip_ptr;
 #define IDCT_CLIP_MIN         (-256)
 #define IDCT_CLIP_MAX_EXCL    256
 #define IDCT_CLIP_MAX         255
-void mpeg_idct_row(s16 *blk) {
+void idctrow(s16 *blk) {
     s32 x0, x1, x2, x3, x4, x5, x6, x7, x8;
 
     if (!((x1 = blk[4] << 11) | (x2 = blk[6]) | (x3 = blk[2]) |
@@ -68,7 +68,7 @@ void mpeg_idct_row(s16 *blk) {
     blk[7] = (x7 - x1) >> 8;
 }
 
-void mpeg_idct_col(s16 *blk) {
+void idctcol(s16 *blk) {
     s32 x0, x1, x2, x3, x4, x5, x6, x7, x8;
 
     if (!((x1 = (blk[8 * 4] << 8)) | (x2 = blk[8 * 6]) | (x3 = blk[8 * 2]) |
@@ -113,26 +113,26 @@ void mpeg_idct_col(s16 *blk) {
     blk[8 * 7] = (x7 - x1) >> 14;
 }
 
-void mpeg_fast_idct(s16 *block) {
-    mpeg_idct_row(block);
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 1));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 2));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 3));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 4));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 5));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 6));
-    mpeg_idct_row((s16 *)((u8 *)block + IDCT_ROW_BYTES * 7));
-    mpeg_idct_col(block);
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 1));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 2));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 3));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 4));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 5));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 6));
-    mpeg_idct_col((s16 *)((u8 *)block + IDCT_COL_BYTES * 7));
+void Fast_IDCT(s16 *block) {
+    idctrow(block);
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 1));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 2));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 3));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 4));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 5));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 6));
+    idctrow((s16 *)((u8 *)block + IDCT_ROW_BYTES * 7));
+    idctcol(block);
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 1));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 2));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 3));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 4));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 5));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 6));
+    idctcol((s16 *)((u8 *)block + IDCT_COL_BYTES * 7));
 }
 
-void mpeg_init_fast_idct(void) {
+void Initialize_Fast_IDCT(void) {
     s32 i;
 
     F5_PTR_SET(g_mpeg_idct_clip_ptr, s16, g_mpeg_idct_clip_buf);

@@ -197,12 +197,8 @@ typedef struct {
     s32 total_space_allocated;
 } JmemInitMemMgr;
 
-extern void jmemnobs_free_large(JmemPoolCinfo *, JmemPoolHdr *, s32);
-extern void jmemnobs_free_small(void *, void *, s32);
-extern void *jmemnobs_get_small(void *, s32);
-extern s32 jmemnobs_mem_init(void);
-extern void jmemnobs_mem_term(void *);
-s32 jutils_round_up(s32 value, s32 multiple);
+/* libjpeg/jmemmgr.c calls jpeg_get_small/free_small/free_large/mem_init/mem_term
+ * and jround_up via ijg_v5/jmemsys.h and ijg_v5/jpegint.h */
 
 
 LOCAL void
@@ -416,7 +412,7 @@ void jmemmgr_request_virt_sarray(JmemCommonCtx *cinfo, s32 pool_id, s32 samplesp
             cinfo->err->fn();
         } while (0);
     }
-    numrows = jutils_round_up(numrows, maxaccess);
+    numrows = jround_up(numrows, maxaccess);
     node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
     node->mem_buffer = 0;
     node->rows_in_array = numrows;
@@ -439,7 +435,7 @@ void jmemmgr_request_virt_barray(JmemCommonCtx *cinfo, s32 pool_id, s32 blockspe
             cinfo->err->fn();
         } while (0);
     }
-    numrows = jutils_round_up(numrows, maxaccess);
+    numrows = jround_up(numrows, maxaccess);
     node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
     node->mem_buffer = 0;
     node->rows_in_array = numrows;
@@ -711,7 +707,7 @@ loop1:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jmemnobs_free_large(cinfo, hdr, freed);
+        jpeg_free_large((j_common_ptr)cinfo, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (JmemPoolHdr *)next;
         goto loop1;
@@ -722,7 +718,7 @@ loop2:
     if (hdr != NULL) {
         next = hdr->next;
         freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jmemnobs_free_small(cinfo, hdr, freed);
+        jpeg_free_small((j_common_ptr)cinfo, hdr, freed);
         mem->total_space_allocated -= freed;
         hdr = (JmemPoolHdr *)next;
         goto loop2;
@@ -738,21 +734,22 @@ void jmemmgr_self_destruct(JmemPoolCinfo *cinfo) {
         jmemmgr_free_pool(cinfo, pool);
         pool -= 1;
     } while (pool >= 0);
-    jmemnobs_free_small(cinfo, cinfo->mem, 0x50);
+    jpeg_free_small((j_common_ptr)cinfo, cinfo->mem, 0x50);
     cinfo->mem = NULL;
-    jmemnobs_mem_term(cinfo);
+    jpeg_mem_term((j_common_ptr)cinfo);
 }
 
 
-void jmemmgr_init_memory_mgr(JmemInitCinfo *cinfo) {
+void jinit_memory_mgr(j_common_ptr cinfo_ptr) {
+    JmemInitCinfo *cinfo = (JmemInitCinfo *)cinfo_ptr;
     s32 max_mem;
     JmemInitMemMgr *mem;
     s32 i;
     cinfo->mem = NULL;
-    max_mem = jmemnobs_mem_init();
-    mem = (JmemInitMemMgr *)jmemnobs_get_small(cinfo, 0x50);
+    max_mem = jpeg_mem_init((j_common_ptr)cinfo);
+    mem = (JmemInitMemMgr *)jpeg_get_small((j_common_ptr)cinfo, 0x50);
     if (mem == NULL) {
-        jmemnobs_mem_term(cinfo);
+        jpeg_mem_term((j_common_ptr)cinfo);
         cinfo->err->msg_code = 0x2E;
         cinfo->err->msg_parm = 0;
         cinfo->err->err(cinfo);
@@ -780,19 +777,19 @@ void jmemmgr_init_memory_mgr(JmemInitCinfo *cinfo) {
 }
 
 
-s32 jutils_div_round_up(s32 numerator, s32 denominator) {
+long jdiv_round_up(long numerator, long denominator) {
     return (s32) ((numerator + denominator) - 1) / denominator;
 }
 
 
-s32 jutils_round_up(s32 value, s32 multiple) {
+long jround_up(long value, long multiple) {
     value = value - 1;
     value += multiple;
     return value - (value % multiple);
 }
 
 
-void jutils_copy_sample_rows(s32 input_array, s32 source_row, s32 output_array, s32 dest_row, s32 num_rows, s32 num_cols) {
+void jcopy_sample_rows(JSAMPARRAY input_array, int source_row, JSAMPARRAY output_array, int dest_row, int num_rows, JDIMENSION num_cols) {
     s32 row;
     s32 col;
     u8 **in_row_ptr;
@@ -800,9 +797,9 @@ void jutils_copy_sample_rows(s32 input_array, s32 source_row, s32 output_array, 
     u8 *out_ptr;
     u8 *in_ptr;
 
-    in_row_ptr = (u8 **)(input_array + (source_row * 4));
+    in_row_ptr = (u8 **)((s32)input_array + (source_row * 4));
     row = num_rows;
-    out_row_ptr = (u8 **)(output_array + (dest_row * 4));
+    out_row_ptr = (u8 **)((s32)output_array + (dest_row * 4));
     if (row > 0) {
         do {
             in_ptr = *in_row_ptr++;
@@ -816,14 +813,14 @@ void jutils_copy_sample_rows(s32 input_array, s32 source_row, s32 output_array, 
 }
 
 
-void jutils_copy_block_row(u16 *input_row, u16 *output_row, s32 num_blocks) {
+void jcopy_block_row(JBLOCKROW input_row, JBLOCKROW output_row, JDIMENSION num_blocks) {
     s32 count;
     u16 *src;
     u16 *dst;
     u16 coeff;
 
-    src = input_row;
-    dst = output_row;
+    src = (u16 *)input_row;
+    dst = (u16 *)output_row;
     count = num_blocks << 6;
     if (count > 0) {
         do {
@@ -837,11 +834,11 @@ void jutils_copy_block_row(u16 *input_row, u16 *output_row, s32 num_blocks) {
 }
 
 
-void jutils_zero_far(s8 *target, s32 bytestozero) {
+void jzero_far(void *target, size_t bytestozero) {
     s32 count;
     s8 *dst;
 
-    dst = target;
+    dst = (s8 *)target;
     count = bytestozero;
     if (count != 0) {
         do {

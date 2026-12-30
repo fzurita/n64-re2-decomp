@@ -1,9 +1,9 @@
---- a/fmv/mpeg_recon.c
-+++ b/fmv/mpeg_recon.c
+--- a/fmv/recon.c
++++ b/fmv/recon.c
 @@ -122,6 +122,7 @@
- extern void mpeg_init_fast_idct(void);
+ extern void Initialize_Fast_IDCT(void);
  extern s32 mpeg_get_headers(void);
- extern void mpeg_decode_picture(s32);
+ extern void Decode_Picture(s32);
 +extern void pc_hle_spin_yield(void);
  extern s32 osRecvMesg(void *, void *, s32);
  extern void osViSwapBuffer(void *);

@@ -8,7 +8,7 @@ jpeg_abort (j_common_ptr cinfo);
 GLOBAL void
 jpeg_destroy (j_common_ptr cinfo);
 
-void jcomapi_abort(j_common_ptr cinfo) {
+void jpeg_abort(j_common_ptr cinfo) {
     s32 pool;
     s32 cur_pool;
     s32 state;
@@ -27,7 +27,7 @@ void jcomapi_abort(j_common_ptr cinfo) {
     cinfo->global_state = state;
 }
 
-void jcomapi_destroy(j_common_ptr cinfo) {
+void jpeg_destroy(j_common_ptr cinfo) {
     if (cinfo->mem != NULL) {
         (*cinfo->mem->self_destruct)(cinfo);
     }

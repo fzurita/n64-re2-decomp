@@ -59,7 +59,6 @@ post_process_1pass (j_decompress_ptr cinfo,
 		    JDIMENSION in_row_groups_avail,
 		    JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 		    JDIMENSION out_rows_avail);
-extern s32 jcomapi_destroy();
 void jdpostct_process_1pass(JpegDecompPostView *cinfo, s32 input_buf, s32 in_row_group_ctr, s32 in_row_groups_avail, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail);
 
 void jdpostct_start_pass(j_decompress_ptr cinfo, s32 pass_mode) {
@@ -202,13 +201,13 @@ void jdsample_h2v2_fancy_upsample(void) {
 
 }
 
-void jdsample_init_upsampler(void) {
+void jinit_upsampler(j_decompress_ptr cinfo) {
 
 }
 
 void jerror_error_exit(j_common_ptr cinfo) {
     ((void (*)(void))cinfo->err->output_message)();
-    jcomapi_destroy(cinfo);
+    jpeg_destroy(cinfo);
 }
 
 void jerror_output_message(j_common_ptr cinfo) {
@@ -230,7 +229,7 @@ void jerror_reset_error_mgr(j_common_ptr cinfo) {
     cinfo->err->msg_code = 0;
 }
 
-struct jpeg_error_mgr *jerror_std_error(struct jpeg_error_mgr *err) {
+struct jpeg_error_mgr *jpeg_std_error(struct jpeg_error_mgr *err) {
     err->error_exit = (void *)jerror_error_exit;
     err->emit_message = (void *)jerror_emit_message;
     err->output_message = (void *)jerror_output_message;
@@ -249,7 +248,7 @@ struct jpeg_error_mgr *jerror_std_error(struct jpeg_error_mgr *err) {
 
 #define DEQUANTIZE(coef,quantval)  (((FAST_FLOAT) (coef)) * (quantval))
 GLOBAL void
-jidctflt_idct_float (j_decompress_ptr cinfo, jpeg_component_info * compptr,
+jpeg_idct_float (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 	       JCOEFPTR coef_block,
 	       JSAMPARRAY output_buf, JDIMENSION output_col)
 {
@@ -519,7 +518,7 @@ next_col:
  */
 
 GLOBAL void
-jidctfst_idct_ifast (j_decompress_ptr cinfo, jpeg_component_info * compptr,
+jpeg_idct_ifast (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 		 JCOEFPTR coef_block,
 		 JSAMPARRAY output_buf, JDIMENSION output_col)
 {

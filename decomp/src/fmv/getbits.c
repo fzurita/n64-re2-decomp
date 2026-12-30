@@ -1,4 +1,4 @@
-/* fmv/mpeg_bitstream.c (3 TUs, profile=gcc281_o2_asn64) */
+/* fmv/getbits.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 #include "re2_constants.h"
@@ -65,8 +65,8 @@ extern void osWritebackDCacheAll(void);
 extern void fmvrsp_config_yuv2rgb(u16, u16, u16, u16, s32);
 extern s32 fmvrsp_config_fb_blend(u32, u32, u32, s32, s32);
 extern void mpeg_arena_init(void);
-void mpeg_flush_buffer(s32 N);
-s32 mpeg_get_bits(s32 num_bits);
+void Flush_Buffer(s32 N);
+s32 Get_Bits(s32 num_bits);
 
 void mpeg_rom_stream_init(void) {
     g_mpeg_rom_stream_offset = 0;
@@ -155,7 +155,7 @@ void mpeg_clip_close_noop(void) {
 
 }
 
-void mpeg_init_buffer(void) {
+void Initialize_Buffer(void) {
     u8 *buf_end;
     MpegLayer *ld;
 
@@ -166,10 +166,10 @@ void mpeg_init_buffer(void) {
     buf_end = F5_PTR_GET(ld->Rdbfr, u8) + MPEG_RDBFR_SIZE;
     F5_PTR_SET(ld->Rdptr, u8, buf_end);
     F5_PTR_SET(ld->Rdmax, u8, buf_end);
-    mpeg_flush_buffer(0);
+    Flush_Buffer(0);
 }
 
-void mpeg_fill_buffer(void) {
+void Fill_Buffer(void) {
     s32 Buffer_Level;
 
     Buffer_Level = mpeg_rom_stream_read(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Infile, (s32 *)F5_PTR_GET(g_mpeg_cur_layer, MpegLayer), MPEG_RDBFR_SIZE);
@@ -195,7 +195,7 @@ void mpeg_fill_buffer(void) {
     }
 }
 
-s32 mpeg_get_byte(void) {
+s32 Get_Byte(void) {
     while (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
         mpeg_rom_stream_read(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Infile, (s32 *)F5_PTR_GET(g_mpeg_cur_layer, MpegLayer), MPEG_RDBFR_SIZE);
         F5_PTR_ADD(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8, -MPEG_RDBFR_SIZE);
@@ -204,19 +204,19 @@ s32 mpeg_get_byte(void) {
     return *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8);
 }
 
-s32 mpeg_get_word(void) {
+s32 Get_Word(void) {
 
     s32 hi_byte;
 
-    hi_byte = mpeg_get_byte();
-    return (hi_byte << 8) | mpeg_get_byte();
+    hi_byte = Get_Byte();
+    return (hi_byte << 8) | Get_Byte();
 }
 
-s32 mpeg_get_long(void) {
+s32 Get_Long(void) {
     s32 hi_word;
 
-    hi_word = mpeg_get_word();
-    return (hi_word << MPEG_WORD_BITS) | mpeg_get_word();
+    hi_word = Get_Word();
+    return (hi_word << MPEG_WORD_BITS) | Get_Word();
 }
 
 enum MpegStartCode {
@@ -226,24 +226,24 @@ enum MpegStartCode {
     MPEG_START_CODE_VIDEO_STREAM_0 = 0x1E0
 };
 
-void mpeg_next_packet(void) {
+void Next_Packet(void) {
     u32 code;
     s32 l;
 
     for (;;) {
-        code = mpeg_get_long();
+        code = Get_Long();
         switch (code) {
         case MPEG_START_CODE_PACK:
             F5_PTR_ADD(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8, 8);
             break;
         case MPEG_START_CODE_VIDEO_STREAM_0:
-            l = mpeg_get_word();
+            l = Get_Word();
             F5_PTR_SET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdmax, u8, F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) + l);
-            while ((code = mpeg_get_byte()) == MPEG_PACK_STUFFING_BYTE) {
+            while ((code = Get_Byte()) == MPEG_PACK_STUFFING_BYTE) {
             }
             if (code >= MPEG_STD_BUF_SCALE_PREFIX) {
                 F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8);
-                code = mpeg_get_byte();
+                code = Get_Byte();
             }
             if (code >= MPEG_PTS_DTS_PREFIX) {
                 F5_PTR_ADD(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8, 9);
@@ -263,7 +263,7 @@ void mpeg_next_packet(void) {
             return;
         default:
             if (code >= MPEG_START_CODE_SYSTEM_HEADER) {
-                l = mpeg_get_word();
+                l = Get_Word();
                 F5_PTR_ADD(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8, l);
             }
             break;
@@ -271,15 +271,15 @@ void mpeg_next_packet(void) {
     }
 }
 
-u32 mpeg_show_bits(s32 num_bits) {
+u32 Show_Bits(s32 num_bits) {
     return F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr >> (MPEG_BFR_BITS - num_bits);
 }
 
-s32 mpeg_get_bits1(void) {
-    return mpeg_get_bits(1);
+s32 Get_Bits1(void) {
+    return Get_Bits(1);
 }
 
-void mpeg_flush_buffer(s32 N) {
+void Flush_Buffer(s32 N) {
     s32 Incnt;
 
     F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr <<= N;
@@ -289,9 +289,9 @@ void mpeg_flush_buffer(s32 N) {
         if (g_mpeg_system_stream_flag && (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdmax, u8) - 4)) {
             do {
                 if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdmax, u8)) {
-                    mpeg_next_packet();
+                    Next_Packet();
                 }
-                F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
+                F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= Get_Byte() << (MPEG_BFR_REFILL_BITS - Incnt);
                 Incnt += 8;
             } while (Incnt <= MPEG_BFR_REFILL_BITS);
         } else if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) < F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdbfr, u8) + MPEG_RDBFR_REFILL_GUARD) {
@@ -302,7 +302,7 @@ void mpeg_flush_buffer(s32 N) {
         } else {
             do {
                 if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                    mpeg_fill_buffer();
+                    Fill_Buffer();
                 }
                 F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) << (MPEG_BFR_REFILL_BITS - Incnt);
                 Incnt += 8;
@@ -312,7 +312,7 @@ void mpeg_flush_buffer(s32 N) {
     }
 }
 
-void mpeg_flush_buffer32(void) {
+void Flush_Buffer32(void) {
     s32 Incnt;
 
     F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr = 0;
@@ -321,15 +321,15 @@ void mpeg_flush_buffer32(void) {
     if (g_mpeg_system_stream_flag && (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdmax, u8) - 4)) {
         while (Incnt <= MPEG_BFR_REFILL_BITS) {
             if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdmax, u8)) {
-                mpeg_next_packet();
+                Next_Packet();
             }
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= mpeg_get_byte() << (MPEG_BFR_REFILL_BITS - Incnt);
+            F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= Get_Byte() << (MPEG_BFR_REFILL_BITS - Incnt);
             Incnt += 8;
         }
     } else {
         while (Incnt <= MPEG_BFR_REFILL_BITS) {
             if (F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) >= F5_PTR_GET(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdbfr, u8) + MPEG_RDBFR_SIZE) {
-                mpeg_fill_buffer();
+                Fill_Buffer();
             }
             F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Bfr |= *F5_PTR_POSTINC(F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Rdptr, u8) << (MPEG_BFR_REFILL_BITS - Incnt);
             Incnt += 8;
@@ -338,18 +338,18 @@ void mpeg_flush_buffer32(void) {
     F5_PTR_GET(g_mpeg_cur_layer, MpegLayer)->Incnt = Incnt;
 }
 
-s32 mpeg_get_bits(s32 num_bits) {
+s32 Get_Bits(s32 num_bits) {
     s32 val;
 
-    val = mpeg_show_bits(num_bits);
-    mpeg_flush_buffer(num_bits);
+    val = Show_Bits(num_bits);
+    Flush_Buffer(num_bits);
     return val;
 }
 
-s32 mpeg_get_bits32(void) {
+s32 Get_Bits32(void) {
     s32 val;
 
-    val = mpeg_show_bits(MPEG_BFR_BITS);
-    mpeg_flush_buffer32();
+    val = Show_Bits(MPEG_BFR_BITS);
+    Flush_Buffer32();
     return val;
 }

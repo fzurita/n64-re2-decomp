@@ -25,6 +25,6 @@ void jdcolor_start_pass(void) {
 
 }
 
-void jdcolor_init_deconverter(void) {
+void jinit_color_deconverter(void) {
 
 }

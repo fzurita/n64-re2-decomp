@@ -89,11 +89,11 @@ typedef struct GsmLarParamSrc {
 } GsmLarParamSrc;
 
 extern void bzero(void *, unsigned long);
-extern void gsm_subframe_synthesis_decode(GsmSynthCtx *, s32, s32);
-extern void gsm_lpc_weighting_filter(s16, s16, s16 *, void *);
-extern void gsm_synthesis_filter_add(void *, s16, s16, void *);
+extern void Short_term_synthesis_filtering(GsmSynthCtx *, s32, s32);
+extern void Gsm_RPE_Decoding(s16, s16, s16 *, void *);
+extern void Gsm_Long_Term_Synthesis_Filtering(void *, s16, s16, void *);
 
-void gsm_param_block_rescale_stage(GsmSynthCtx *pCtx, const GsmLarParamSrc *pSrcBlock, s32 stageWordA, s32 stageWordB) {
+void Gsm_Short_Term_Synthesis_Filter(GsmSynthCtx *pCtx, const GsmLarParamSrc *pSrcBlock, s32 stageWordA, s32 stageWordB) {
     GsmLarParamDst *dst = &pCtx->entries[pCtx->idx];
 
     dst->larp_0 = (s16)(((((pSrcBlock->larc_0 - GSM_LAR0_BIAS) << 10) * GSM_LAR0_INVA + GSM_ROUND_HALF_Q15) >> 15) * 2);
@@ -104,27 +104,27 @@ void gsm_param_block_rescale_stage(GsmSynthCtx *pCtx, const GsmLarParamSrc *pSrc
     dst->larp_5 = (s16)(((((pSrcBlock->larc_5 << 10) - GSM_LAR5_BIAS) * GSM_LAR5_INVA + GSM_ROUND_HALF_Q15) >> 15) * 2);
     dst->larp_6 = (s16)((((((pSrcBlock->larc_6 - GSM_LAR6_BIAS) << 10) + GSM_LAR6_ADD) * GSM_LAR6_INVA + GSM_ROUND_HALF_Q15) >> 15) * 2);
     dst->larp_7 = (s16)(((((pSrcBlock->larc_7 << 10) - GSM_LAR7_BIAS) * GSM_LAR7_INVA + GSM_ROUND_HALF_Q15) >> 15) * 2);
-    gsm_subframe_synthesis_decode(pCtx, stageWordA, stageWordB);
+    Short_term_synthesis_filtering(pCtx, stageWordA, stageWordB);
     pCtx->idx ^= 1;
 }
 
-void gsm_subframes_accumulate_stage(s32 gsmHandleArg, s32 paramBlockArg1, s16 *samplePtrA, s16 *samplePtrB, s16 *samplePtrC, s16 *samplePtrD, s32 sampleOffsetArg, s32 rescaleArg7) {
+void Gsm_Decoder(s32 gsmHandleArg, s32 paramBlockArg1, s16 *samplePtrA, s16 *samplePtrB, s16 *samplePtrC, s16 *samplePtrD, s32 sampleOffsetArg, s32 rescaleArg7) {
     u8 buf[80];
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        gsm_lpc_weighting_filter(*samplePtrD, *samplePtrC, F5_PTR(s16, sampleOffsetArg), buf);
-        gsm_synthesis_filter_add(F5_PTR(void, gsmHandleArg), *samplePtrA, *samplePtrB, buf);
+        Gsm_RPE_Decoding(*samplePtrD, *samplePtrC, F5_PTR(s16, sampleOffsetArg), buf);
+        Gsm_Long_Term_Synthesis_Filtering(F5_PTR(void, gsmHandleArg), *samplePtrA, *samplePtrB, buf);
         samplePtrD++;
         samplePtrB++;
         samplePtrA++;
         samplePtrC++;
         sampleOffsetArg += GSM_SUBFRAME_XMC_BYTES;
     }
-    gsm_param_block_rescale_stage(F5_PTR(GsmSynthCtx, gsmHandleArg), F5_PTR(const GsmLarParamSrc, paramBlockArg1), gsmHandleArg, rescaleArg7);
+    Gsm_Short_Term_Synthesis_Filter(F5_PTR(GsmSynthCtx, gsmHandleArg), F5_PTR(const GsmLarParamSrc, paramBlockArg1), gsmHandleArg, rescaleArg7);
 }
 
-static inline void Gsm_Decoder(
+static inline void Gsm_Decoder_inline(
     void *S,
     s16 *LARcr,
     s16 *Ncr,
@@ -138,11 +138,11 @@ static inline void Gsm_Decoder(
     s16 erp[40];
 
     for (j = 0; j <= 3; j++, xmaxcr++, bcr++, Ncr++, Mcr++, xMcr += GSM_SUBFRAME_PULSES) {
-        gsm_lpc_weighting_filter(*xmaxcr, *Mcr, xMcr, erp);
-        gsm_synthesis_filter_add(S, *Ncr, *bcr, erp);
+        Gsm_RPE_Decoding(*xmaxcr, *Mcr, xMcr, erp);
+        Gsm_Long_Term_Synthesis_Filtering(S, *Ncr, *bcr, erp);
     }
 
-    gsm_param_block_rescale_stage((GsmSynthCtx *)S, (const GsmLarParamSrc *)LARcr, (s32)F5_PTR_ADDR(S), (s32)F5_PTR_ADDR(s));
+    Gsm_Short_Term_Synthesis_Filter((GsmSynthCtx *)S, (const GsmLarParamSrc *)LARcr, (s32)F5_PTR_ADDR(S), (s32)F5_PTR_ADDR(s));
 }
 
 s32 gsm_decode(void *pGsmState, u8 *c, void *pOutFrameWord) {
@@ -178,7 +178,7 @@ s32 gsm_decode(void *pGsmState, u8 *c, void *pOutFrameWord) {
         xmc[i * GSM_SUBFRAME_PULSES + GSM_PULSE_IDX_12] = c[GSM_PACKED_SUB_BYTE6_OFS + i * 7] & 7;
     }
 
-    Gsm_Decoder(pGsmState, LARc, Nc, bc, Mc, xmaxc, xmc, pOutFrameWord);
+    Gsm_Decoder_inline(pGsmState, LARc, Nc, bc, Mc, xmaxc, xmc, pOutFrameWord);
     return 0;
 }
 
@@ -187,8 +187,8 @@ static __inline__ void decode_subframes(AudStreamU *pStream, s16 *hdrArr, s16 *a
     s32 i;
 
     for (i = 0; i < 4; ) {
-        gsm_lpc_weighting_filter(*dArr, *bArr, eArr, buf);
-        gsm_synthesis_filter_add(pStream, *aArr, *cArr, buf);
+        Gsm_RPE_Decoding(*dArr, *bArr, eArr, buf);
+        Gsm_Long_Term_Synthesis_Filtering(pStream, *aArr, *cArr, buf);
         i++;
         cArr++;
         aArr++;
@@ -196,7 +196,7 @@ static __inline__ void decode_subframes(AudStreamU *pStream, s16 *hdrArr, s16 *a
         bArr++;
         eArr += GSM_SUBFRAME_PULSES;
     }
-    gsm_param_block_rescale_stage((GsmSynthCtx *)pStream, (const GsmLarParamSrc *)hdrArr, (s32)F5_PTR_ADDR(pStream), (s32)F5_PTR_ADDR(pcmOutBuf));
+    Gsm_Short_Term_Synthesis_Filter((GsmSynthCtx *)pStream, (const GsmLarParamSrc *)hdrArr, (s32)F5_PTR_ADDR(pStream), (s32)F5_PTR_ADDR(pcmOutBuf));
 }
 
 #define GSM_RING_WORD(w) F5_BE32(w)

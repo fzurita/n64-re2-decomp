@@ -25,9 +25,9 @@ typedef struct { void (*error_exit)(void); u8 pad[0x10]; s32 msg_code; s32 msg_p
 typedef struct { JpegErrorMgr *err; u8 pad[0x170]; JpegMarkerReader *marker; } JpegMarkerCtx;
 
 extern s32 jmemnobs_memset();
-extern s32 jmemmgr_init_memory_mgr();
-extern void jcomapi_destroy(void *);
-extern void jcomapi_abort();
+void jinit_memory_mgr(j_common_ptr cinfo);
+void jpeg_destroy(j_common_ptr cinfo);
+void jpeg_abort(j_common_ptr cinfo);
 GLOBAL void
 jpeg_create_decompress (j_decompress_ptr cinfo);
 GLOBAL void
@@ -50,7 +50,8 @@ jpeg_abort_decompress (j_decompress_ptr cinfo);
 LOCAL void
 default_decompress_parms (j_decompress_ptr cinfo);
 
-void jdapi_create_decompress(JpegDecompressLayout *cinfo) {
+void jpeg_create_decompress(j_decompress_ptr cinfo_ptr) {
+    JpegDecompressLayout *cinfo = (JpegDecompressLayout *)cinfo_ptr;
     s32 saved_err;
     s32 i;
 
@@ -58,7 +59,7 @@ void jdapi_create_decompress(JpegDecompressLayout *cinfo) {
     jmemnobs_memset(cinfo, 0, 0x190);
     cinfo->is_decompressor = 1;
     cinfo->err = saved_err;
-    jmemmgr_init_memory_mgr(cinfo);
+    jinit_memory_mgr((j_common_ptr)cinfo);
     cinfo->progress = 0;
     cinfo->src = 0;
     for (i = 3; i >= 0; i--) {
@@ -74,17 +75,18 @@ void jdapi_create_decompress(JpegDecompressLayout *cinfo) {
     cinfo->global_state = 0xC8;
 }
 
-void jdapi_destroy_decompress(void *cinfo) {
-    jcomapi_destroy(cinfo);
+void jpeg_destroy_decompress(j_decompress_ptr cinfo) {
+    jpeg_destroy((j_common_ptr)cinfo);
 }
 
-void jdapi_set_marker_processor(JpegMarkerCtx *cinfo, s32 marker_code, s32 routine) {
+void jpeg_set_marker_processor(j_decompress_ptr cinfo_ptr, int marker_code, jpeg_marker_parser_method routine) {
+    JpegMarkerCtx *cinfo = (JpegMarkerCtx *)cinfo_ptr;
     if (marker_code == 0xFE) {
-        cinfo->marker->process_COM = routine;
+        cinfo->marker->process_COM = (s32)routine;
         return;
     }
     if ((u32)(marker_code - 0xE0) < 0x10U) {
-        cinfo->marker->process_APPn[marker_code - 0xE0] = routine;
+        cinfo->marker->process_APPn[marker_code - 0xE0] = (s32)routine;
         return;
     }
     cinfo->err->msg_code = 0x3C;
@@ -195,7 +197,7 @@ default_decompress_parms (j_decompress_ptr cinfo)
   cinfo->do_fancy_upsampling = FALSE;
 }
 
-s32 jdapi_read_header(j_decompress_ptr cinfo, boolean require_image) {
+int jpeg_read_header(j_decompress_ptr cinfo, boolean require_image) {
     s32 retcode;
     s32 state;
 
@@ -271,7 +273,7 @@ jpeg_start_decompress (j_decompress_ptr cinfo)
   cinfo->global_state = (cinfo->raw_data_out ? DSTATE_RAW_OK : DSTATE_SCANNING);
 }
 
-JDIMENSION jdapi_read_scanlines(j_decompress_ptr cinfo, JSAMPARRAY scanlines, JDIMENSION max_lines) {
+JDIMENSION jpeg_read_scanlines(j_decompress_ptr cinfo, JSAMPARRAY scanlines, JDIMENSION max_lines) {
     JDIMENSION row_ctr;
 
     if (cinfo->global_state != DSTATE_SCANNING) {
@@ -294,7 +296,7 @@ JDIMENSION jdapi_read_scanlines(j_decompress_ptr cinfo, JSAMPARRAY scanlines, JD
     return row_ctr;
 }
 
-JDIMENSION jdapi_read_raw_data(j_decompress_ptr cinfo, JSAMPIMAGE data, JDIMENSION max_lines) {
+JDIMENSION jpeg_read_raw_data(j_decompress_ptr cinfo, JSAMPIMAGE data, JDIMENSION max_lines) {
     JDIMENSION lines_per_iMCU_row;
 
     if (cinfo->global_state != DSTATE_RAW_OK) {
@@ -324,7 +326,7 @@ JDIMENSION jdapi_read_raw_data(j_decompress_ptr cinfo, JSAMPIMAGE data, JDIMENSI
     return lines_per_iMCU_row;
 }
 
-boolean jdapi_finish_decompress(j_decompress_ptr cinfo) {
+boolean jpeg_finish_decompress(j_decompress_ptr cinfo) {
     s32 state;
 
     state = cinfo->global_state;
@@ -353,10 +355,10 @@ boolean jdapi_finish_decompress(j_decompress_ptr cinfo) {
         }
     }
     (*cinfo->src->term_source)(cinfo);
-    jcomapi_abort(cinfo);
+    jpeg_abort((j_common_ptr)cinfo);
     return TRUE;
 }
 
-void jdapi_abort_decompress(void) {
-    jcomapi_abort();
+void jpeg_abort_decompress(j_decompress_ptr cinfo) {
+    jpeg_abort((j_common_ptr)cinfo);
 }

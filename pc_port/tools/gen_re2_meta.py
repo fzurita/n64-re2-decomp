@@ -731,8 +731,8 @@ def main():
         (1, "gte_mul_matrix0_asm"), (1, "gte_mul_matrix2_asm"),
         (1, "gte_transpose_matrix_asm"), (1, "gte_comp_matrix_asm"),
         (1, "gte_apply_matrix_sv_asm"), (1, "gte_apply_matrix_asm"),
-        (1, "gsm_lpc_weighting_filter"), (1, "gsm_synthesis_filter_add"),
-        (1, "gsm_subframe_synthesis_decode"),
+        (1, "Gsm_RPE_Decoding"), (1, "Gsm_Long_Term_Synthesis_Filtering"),
+        (1, "Short_term_synthesis_filtering"),
     ]
     for eid, nm in extra_asm_fns:
         va = ld_syms.get(nm)
@@ -855,7 +855,7 @@ def main():
         "gte_mul_matrix_asm", "gte_apply_matrix_lv_asm", "gte_mul_matrix0_asm",
         "gte_mul_matrix2_asm", "func_8004249c", "gte_transpose_matrix_asm",
         "gte_comp_matrix_asm", "gte_apply_matrix_sv_asm", "gte_apply_matrix_asm",
-        "gsm_lpc_weighting_filter", "gsm_synthesis_filter_add", "gsm_subframe_synthesis_decode",
+        "Gsm_RPE_Decoding", "Gsm_Long_Term_Synthesis_Filtering", "Short_term_synthesis_filtering",
         "speech_player_assign_id",
         "dcache_create_dirty_range", "auddma_callback_fn", "msx_hw_ucode",
     }

@@ -145,7 +145,7 @@ enum JddctScaledSize {
 };
 
 GLOBAL void
-jddctmgr_init_inverse_dct (j_decompress_ptr cinfo)
+jinit_inverse_dct (j_decompress_ptr cinfo)
 {
   my_idct_ptr idct;
   int ci;

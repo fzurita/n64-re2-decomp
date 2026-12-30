@@ -2241,23 +2241,23 @@
       "src": "src/audio/gsm_audio_decode.c"
     },
     {
-      "id": "fmv/mpeg_bitstream",
+      "id": "fmv/getbits",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017b410",
       "text_size": 2844,
-      "src": "src/fmv/mpeg_bitstream.c"
+      "src": "src/fmv/getbits.c"
     },
     {
-      "id": "fmv/mpeg_block",
+      "id": "fmv/getblk",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017bf30",
       "text_size": 4532,
-      "src": "src/fmv/mpeg_block.c"
+      "src": "src/fmv/getblk.c"
     },
     {
-      "id": "fmv/mpeg_header",
+      "id": "fmv/gethdr",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017d0f0",
@@ -2265,31 +2265,31 @@
       "rodata_vma": "0x80184af0",
       "rodata_size": 40,
       "rodata_seg": "ovl02_data",
-      "src": "src/fmv/mpeg_header.c"
+      "src": "src/fmv/gethdr.c"
     },
     {
-      "id": "fmv/mpeg_picture",
+      "id": "fmv/getpic",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017ddb0",
       "text_size": 5284,
-      "src": "src/fmv/mpeg_picture.c"
+      "src": "src/fmv/getpic.c"
     },
     {
-      "id": "fmv/mpeg_vlc",
+      "id": "fmv/getvlc",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017f260",
       "text_size": 2092,
-      "src": "src/fmv/mpeg_vlc.c"
+      "src": "src/fmv/getvlc.c"
     },
     {
-      "id": "fmv/mpeg_idct",
+      "id": "fmv/idct",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x8017fa90",
       "text_size": 1496,
-      "src": "src/fmv/mpeg_idct.c"
+      "src": "src/fmv/idct.c"
     },
     {
       "id": "fmv/mpeg_mem",
@@ -2300,12 +2300,12 @@
       "src": "src/fmv/mpeg_mem.c"
     },
     {
-      "id": "fmv/mpeg_motion",
+      "id": "fmv/motion",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x80180150",
       "text_size": 2252,
-      "src": "src/fmv/mpeg_motion.c"
+      "src": "src/fmv/motion.c"
     },
     {
       "id": "fmv/mpeg_player",
@@ -2316,12 +2316,12 @@
       "src": "src/fmv/mpeg_player.c"
     },
     {
-      "id": "fmv/mpeg_recon",
+      "id": "fmv/recon",
       "profile": "gcc281_o2_asn64",
       "section": ".ovl02.text",
       "text_vma": "0x80181020",
       "text_size": 12344,
-      "src": "src/fmv/mpeg_recon.c"
+      "src": "src/fmv/recon.c"
     },
     {
       "id": "menus/title/title_main",

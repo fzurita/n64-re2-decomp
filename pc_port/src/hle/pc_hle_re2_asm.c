@@ -231,7 +231,7 @@ static int32_t re2_gsm_mulhi15(int32_t a, int32_t b)
     return (int32_t)(p + 0x4000u) >> 15;
 }
 
-void gsm_lpc_weighting_filter(int16_t xmaxc, int16_t Mc, int16_t *xMcr, void *erpv)
+void Gsm_RPE_Decoding(int16_t xmaxc, int16_t Mc, int16_t *xMcr, void *erpv)
 {
     static const int8_t wt[8] = {
         (int8_t)0xc7, (int8_t)0xd7, (int8_t)0xe3, (int8_t)0xe7,
@@ -265,7 +265,7 @@ void gsm_lpc_weighting_filter(int16_t xmaxc, int16_t Mc, int16_t *xMcr, void *er
     for (i = 0; i < 13; i++) erp[Mc + 3 * i] = xMcr[i];
 }
 
-void gsm_synthesis_filter_add(void *Sv, int16_t Ncr, int16_t bcr, void *erpv)
+void Gsm_Long_Term_Synthesis_Filtering(void *Sv, int16_t Ncr, int16_t bcr, void *erpv)
 {
     static const uint16_t gain_tab[4] = {0x0ccd, 0x2ccd, 0x5333, 0x7fff};
     uint8_t *S = (uint8_t *)re2_ptr(Sv);
@@ -312,7 +312,7 @@ static uint16_t re2_gsm_variant(int sf, int32_t a, int32_t b)
     return re2_gsm_clip(a);
 }
 
-void gsm_subframe_synthesis_decode(void *Sv, int32_t srcWord, int32_t dstWord)
+void Short_term_synthesis_filtering(void *Sv, int32_t srcWord, int32_t dstWord)
 {
     static const unsigned off_bytes[4] = {0x00, 0x1A, 0x36, 0x50};
     static const int32_t cnt_m11[4] = {0xC, 0xD, 0xC, 0x77};

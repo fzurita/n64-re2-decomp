@@ -3954,7 +3954,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_bitstream",
+      "id": "fmv/getbits",
       "section": ".ovl02.text",
       "vma": "0x8017b410",
       "size": 2844,
@@ -3970,7 +3970,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_block",
+      "id": "fmv/getblk",
       "section": ".ovl02.text",
       "vma": "0x8017bf30",
       "size": 4532,
@@ -3986,7 +3986,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_header",
+      "id": "fmv/gethdr",
       "section": ".ovl02.text",
       "vma": "0x8017d0f0",
       "size": 3260,
@@ -4002,7 +4002,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_picture",
+      "id": "fmv/getpic",
       "section": ".ovl02.text",
       "vma": "0x8017ddb0",
       "size": 5284,
@@ -4018,7 +4018,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_vlc",
+      "id": "fmv/getvlc",
       "section": ".ovl02.text",
       "vma": "0x8017f260",
       "size": 2092,
@@ -4034,7 +4034,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_idct",
+      "id": "fmv/idct",
       "section": ".ovl02.text",
       "vma": "0x8017fa90",
       "size": 1496,
@@ -4066,7 +4066,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_motion",
+      "id": "fmv/motion",
       "section": ".ovl02.text",
       "vma": "0x80180150",
       "size": 2252,
@@ -4098,7 +4098,7 @@
       "status": "complete"
     },
     {
-      "id": "fmv/mpeg_recon",
+      "id": "fmv/recon",
       "section": ".ovl02.text",
       "vma": "0x80181020",
       "size": 12344,

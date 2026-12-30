@@ -777,34 +777,34 @@ build/matching/audio/audio_stream_decode.o: src/audio/audio_stream_decode.c
 build/matching/audio/gsm_audio_decode.o: src/audio/gsm_audio_decode.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=kmc_o2_schar_asn64 --section=.ovl01.text2 $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_bitstream.o: src/fmv/mpeg_bitstream.c
+build/matching/fmv/getbits.o: src/fmv/getbits.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_block.o: src/fmv/mpeg_block.c
+build/matching/fmv/getblk.o: src/fmv/getblk.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_header.o: src/fmv/mpeg_header.c
+build/matching/fmv/gethdr.o: src/fmv/gethdr.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_picture.o: src/fmv/mpeg_picture.c
+build/matching/fmv/getpic.o: src/fmv/getpic.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_vlc.o: src/fmv/mpeg_vlc.c
+build/matching/fmv/getvlc.o: src/fmv/getvlc.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_idct.o: src/fmv/mpeg_idct.c
+build/matching/fmv/idct.o: src/fmv/idct.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
 build/matching/fmv/mpeg_mem.o: src/fmv/mpeg_mem.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_motion.o: src/fmv/mpeg_motion.c
+build/matching/fmv/motion.o: src/fmv/motion.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
 build/matching/fmv/mpeg_player.o: src/fmv/mpeg_player.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
-build/matching/fmv/mpeg_recon.o: src/fmv/mpeg_recon.c
+build/matching/fmv/recon.o: src/fmv/recon.c
 	@mkdir -p $(dir $@)
 	IJIM_TOOLCHAIN_DIR=$(TOOLCHAIN_DIR) $(PYTHON) tools/sn64_cc_wrap.py --profile=gcc281_o2_asn64 --section=.ovl02.text $(INC_FLAGS)  $< -o $@
 build/matching/menus/title/title_main.o: src/menus/title/title_main.c
@@ -1001,7 +1001,7 @@ build/elf/ovl01.elf: build/res/ovl01/ovl01_rsp_gfx_000.o build/matching/engine/g
 build/bin/ovl01.bin: build/elf/ovl01.elf
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -O binary $< $@
-build/elf/ovl02.elf: build/matching/fmv/mpeg_bitstream.o build/res/ovl02/ovl02_text_000.o build/matching/fmv/mpeg_block.o build/res/ovl02/ovl02_text_001.o build/matching/fmv/mpeg_header.o build/res/ovl02/ovl02_text_002.o build/matching/fmv/mpeg_picture.o build/res/ovl02/ovl02_text_003.o build/matching/fmv/mpeg_vlc.o build/res/ovl02/ovl02_text_004.o build/matching/fmv/mpeg_idct.o build/res/ovl02/ovl02_text_005.o build/matching/fmv/mpeg_mem.o build/res/ovl02/ovl02_text_006.o build/matching/fmv/mpeg_motion.o build/res/ovl02/ovl02_text_007.o build/matching/fmv/mpeg_player.o build/res/ovl02/ovl02_text_008.o build/matching/fmv/mpeg_recon.o build/res/ovl02/ovl02_text_009.o build/res/ovl02/ovl02_data_000.o build/res/ovl02/ovl02_data_001.o linker/seg_ovl02.ld linker/symbol_addrs.ld
+build/elf/ovl02.elf: build/matching/fmv/getbits.o build/res/ovl02/ovl02_text_000.o build/matching/fmv/getblk.o build/res/ovl02/ovl02_text_001.o build/matching/fmv/gethdr.o build/res/ovl02/ovl02_text_002.o build/matching/fmv/getpic.o build/res/ovl02/ovl02_text_003.o build/matching/fmv/getvlc.o build/res/ovl02/ovl02_text_004.o build/matching/fmv/idct.o build/res/ovl02/ovl02_text_005.o build/matching/fmv/mpeg_mem.o build/res/ovl02/ovl02_text_006.o build/matching/fmv/motion.o build/res/ovl02/ovl02_text_007.o build/matching/fmv/mpeg_player.o build/res/ovl02/ovl02_text_008.o build/matching/fmv/recon.o build/res/ovl02/ovl02_text_009.o build/res/ovl02/ovl02_data_000.o build/res/ovl02/ovl02_data_001.o linker/seg_ovl02.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
 	$(LD) -EB -T linker/seg_ovl02.ld --no-check-sections -o $@
 build/bin/ovl02.bin: build/elf/ovl02.elf

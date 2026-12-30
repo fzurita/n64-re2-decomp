@@ -1,4 +1,4 @@
-/* fmv/mpeg_recon.c (2 TUs, profile=gcc281_o2_asn64) */
+/* fmv/recon.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 #include "re2_constants.h"
@@ -119,21 +119,21 @@ extern s32 g_mpeg_picture_coding_type;
 extern s32 g_mpeg_second_field;
 
 extern void *mpeg_arena_alloc(s32);
-extern void mpeg_init_fast_idct(void);
+extern void Initialize_Fast_IDCT(void);
 extern s32 mpeg_get_headers(void);
-extern void mpeg_decode_picture(s32);
+extern void Decode_Picture(s32);
 extern s32 osRecvMesg(void *, void *, s32);
 extern void osViSwapBuffer(void *);
 extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
 extern s32 mpeg_rom_stream_close(s32);
 extern void mpeg_submit_yuv_planes(void *);
-extern void mpeg_init_buffer(void);
+extern void Initialize_Buffer(void);
 extern void mpeg_audio_sync_frame(void);
 extern void mpeg_apply_vi_mode(void);
 extern s32 mpeg_check_skip_button(void);
-extern void mpeg_dual_prime_arithmetic(s32 (*)[2], s32 *, s32, s32);
-void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
-void mpeg_form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
+extern void Dual_Prime_Arithmetic(s32 (*)[2], s32 *, s32, s32);
+void form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
+void form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag);
 void mpeg_mc_copy_16(u8 *src, u8 *dst, s32 lx, s32 h);
 void mpeg_mc_copy_8(u8 *src, u8 *dst, s32 lx, s32 h);
 void mpeg_mc_avg_16(u8 *s, u8 *d, s32 lx, s32 h);
@@ -151,7 +151,7 @@ void mpeg_mc_hv_copy_8(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h);
 void mpeg_mc_hv_avg_16(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h);
 void mpeg_mc_hv_avg_8(u8 *s, u8 *d, s32 lx2, s32 lx, s32 h);
 
-void mpeg_init_sequence_buffers(void) {
+void Initialize_Sequence(void) {
     s32 i;
     s32 cc;
     s32 size;
@@ -209,19 +209,19 @@ void mpeg_init_sequence_buffers(void) {
             g_mpeg_lower_layer_pred_width * ((g_mpeg_lower_layer_pred_height * g_mpeg_vert_subsampling_n) / g_mpeg_vert_subsampling_m) * 2));
     }
 
-    mpeg_init_fast_idct();
+    Initialize_Fast_IDCT();
 }
 
-void mpeg_deinit_sequence_noop(void) {
+void Deinitialize_Sequence(void) {
 
 }
 
-void mpeg_error_noop(void) {
+void Error(void) {
 
 }
 
 s32 mpeg_decode_next_frame(void) {
-    mpeg_decode_picture(g_mpeg_frame_num);
+    Decode_Picture(g_mpeg_frame_num);
     g_mpeg_frame_num += 1;
     return mpeg_get_headers();
 }
@@ -245,9 +245,9 @@ void mpeg_clear_pillarbox_borders(u32 *fb_row) {
 }
 
 void mpeg_decode_clip_loop(s32 clip_mode, s32 hold_frames, u8 max_fields) {
-    mpeg_init_buffer();
+    Initialize_Buffer();
     if (mpeg_get_headers() != 0) {
-        mpeg_init_sequence_buffers();
+        Initialize_Sequence();
         g_mpeg_frame_num = 0;
         mpeg_decode_next_frame();
         if (clip_mode == 1) {
@@ -311,7 +311,7 @@ exit_movie:
     mpeg_rom_stream_close(g_mpeg_base_layer_infile);
 }
 
-void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
+void form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                     s32 PMV[2][2][2], s32 motion_vertical_field_select[2][2],
                     s32 dmvector[2], s32 stwtype) {
     s32 currentfield;
@@ -326,42 +326,42 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
         if (g_mpeg_picture_structure == 3) {
             if ((motion_type == 2) || !(macroblock_type & 8)) {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
+                    form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
                                    g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
                 }
                 if (stwbot < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
+                    form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
                                    g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][0][0], PMV[0][0][1], stwbot);
                 }
             } else if (motion_type == 1) {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[0][0],
+                    form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, stwtop);
                 }
                 if (stwbot < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[1][0],
+                    form_prediction(g_mpeg_forward_ref_frame, motion_vertical_field_select[1][0],
                                    g_mpeg_current_frame, 1, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by >> 1, PMV[1][0][0], PMV[1][0][1] >> 1, stwbot);
                 }
             } else if (motion_type == 3) {
-                mpeg_dual_prime_arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1] >> 1);
+                Dual_Prime_Arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1] >> 1);
 
                 if (stwtop < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
+                    form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 0,
                                    g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, 0);
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 0,
+                    form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 0,
                                    g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, DMV[0][0], DMV[0][1], 1);
                 }
                 if (stwbot < 2) {
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
+                    form_prediction(g_mpeg_forward_ref_frame, 1, g_mpeg_current_frame, 1,
                                    g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, PMV[0][0][0], PMV[0][0][1] >> 1, 0);
-                    mpeg_form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 1,
+                    form_prediction(g_mpeg_forward_ref_frame, 0, g_mpeg_current_frame, 1,
                                    g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by >> 1, DMV[1][0], DMV[1][1], 1);
                 }
@@ -377,13 +377,13 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
 
             if ((motion_type == 1) || !(macroblock_type & 8)) {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(predframe, motion_vertical_field_select[0][0],
+                    form_prediction(predframe, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, MPEG_MB_SIZE, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
                 }
             } else if (motion_type == 2) {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(predframe, motion_vertical_field_select[0][0],
+                    form_prediction(predframe, motion_vertical_field_select[0][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by, PMV[0][0][0], PMV[0][0][1], stwtop);
 
@@ -393,7 +393,7 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                         predframe = g_mpeg_forward_ref_frame;
                     }
 
-                    mpeg_form_prediction(predframe, motion_vertical_field_select[1][0],
+                    form_prediction(predframe, motion_vertical_field_select[1][0],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by + 8, PMV[1][0][0], PMV[1][0][1], stwtop);
                 }
@@ -404,13 +404,13 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
                     predframe = g_mpeg_forward_ref_frame;
                 }
 
-                mpeg_dual_prime_arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1]);
+                Dual_Prime_Arithmetic(DMV, dmvector, PMV[0][0][0], PMV[0][0][1]);
 
-                mpeg_form_prediction(g_mpeg_forward_ref_frame, currentfield, g_mpeg_current_frame, 0,
+                form_prediction(g_mpeg_forward_ref_frame, currentfield, g_mpeg_current_frame, 0,
                                g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, MPEG_MB_SIZE,
                                bx, by, PMV[0][0][0], PMV[0][0][1], 0);
 
-                mpeg_form_prediction(predframe, !currentfield, g_mpeg_current_frame, 0,
+                form_prediction(predframe, !currentfield, g_mpeg_current_frame, 0,
                                g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, MPEG_MB_SIZE,
                                bx, by, DMV[0][0], DMV[0][1], 1);
             }
@@ -422,37 +422,37 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
         if (g_mpeg_picture_structure == 3) {
             if (motion_type == 2) {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(g_mpeg_backward_ref_frame, 0, g_mpeg_current_frame, 0,
+                    form_prediction(g_mpeg_backward_ref_frame, 0, g_mpeg_current_frame, 0,
                                    g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
                 }
                 if (stwbot < 2) {
-                    mpeg_form_prediction(g_mpeg_backward_ref_frame, 1, g_mpeg_current_frame, 1,
+                    form_prediction(g_mpeg_backward_ref_frame, 1, g_mpeg_current_frame, 1,
                                    g_mpeg_coded_picture_width, g_mpeg_coded_picture_width << 1, MPEG_MB_SIZE, 8,
                                    bx, by, PMV[0][1][0], PMV[0][1][1], stwbot);
                 }
             } else {
                 if (stwtop < 2) {
-                    mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
+                    form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                    g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by >> 1, PMV[0][1][0], PMV[0][1][1] >> 1, stwtop);
                 }
                 if (stwbot < 2) {
-                    mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
+                    form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
                                    g_mpeg_current_frame, 1, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                    MPEG_MB_SIZE, 8, bx, by >> 1, PMV[1][1][0], PMV[1][1][1] >> 1, stwbot);
                 }
             }
         } else {
             if (motion_type == 1) {
-                mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
+                form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                MPEG_MB_SIZE, MPEG_MB_SIZE, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
             } else if (motion_type == 2) {
-                mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
+                form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[0][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                MPEG_MB_SIZE, 8, bx, by, PMV[0][1][0], PMV[0][1][1], stwtop);
-                mpeg_form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
+                form_prediction(g_mpeg_backward_ref_frame, motion_vertical_field_select[1][1],
                                g_mpeg_current_frame, 0, g_mpeg_coded_picture_width << 1, g_mpeg_coded_picture_width << 1,
                                MPEG_MB_SIZE, 8, bx, by + 8, PMV[1][1][0], PMV[1][1][1], stwtop);
             }
@@ -460,7 +460,7 @@ void mpeg_form_predictions(s32 bx, s32 by, s32 macroblock_type, s32 motion_type,
     }
 }
 
-void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
+void form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u8) *dst_planes, s32 dfield, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
     u8 *src_ptr;
     u8 *dst_ptr;
 
@@ -472,7 +472,7 @@ void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
+    form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
     if (g_mpeg_chroma_format != 3) {
         lx >>= 1;
         lx2 >>= 1;
@@ -493,7 +493,7 @@ void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
+    form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
     src_ptr = F5_PTR_GET(src_planes[2], u8);
     if (sfield != 0) {
         src_ptr += lx2 >> 1;
@@ -502,10 +502,10 @@ void mpeg_form_prediction(F5_PTR_CELL(u8) *src_planes, s32 sfield, F5_PTR_CELL(u
     if (dfield != 0) {
         dst_ptr += lx2 >> 1;
     }
-    mpeg_form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
+    form_component_prediction(src_ptr, dst_ptr, lx, lx2, w, h, x, y, dx, dy, average_flag);
 }
 
-void mpeg_form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
+void form_component_prediction(u8 *src, u8 *dst, s32 lx, s32 lx2, s32 w, s32 h, s32 x, s32 y, s32 dx, s32 dy, s32 average_flag) {
     s32 xint, xh, yint, yh;
     u8 *s, *d;
 

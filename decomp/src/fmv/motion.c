@@ -1,4 +1,4 @@
-/* fmv/mpeg_motion.c (2 TUs, profile=gcc281_o2_asn64) */
+/* fmv/motion.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "common.h"
 #include "re2_constants.h"
@@ -45,9 +45,9 @@ extern volatile s32 g_mpeg_cur_speech_handle;
 extern volatile s32 g_mpeg_prev_speech_handle;
 extern volatile s32 g_mpeg_cur_bgm_handle;
 
-extern s32 mpeg_get_bits(s32);
-extern s32 mpeg_get_motion_code(void);
-extern s32 mpeg_get_dmvector(void);
+extern s32 Get_Bits(s32);
+extern s32 Get_motion_code(void);
+extern s32 Get_dmvector(void);
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern u16 se_bank_push_group(u16, u16, u16);
 extern void sndSeqVolume(u8, u16, s32, s32);
@@ -57,55 +57,55 @@ extern void sndSeqStop(s32);
 extern s32 speech_player_play(s32, s32, s32, s32, s32, s32, s32);
 extern u8 speech_player_stop(s32);
 extern void sndSilence(void);
-void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
-void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
+void motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
+void decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
 
-void mpeg_motion_vectors(Pair8 *PMV, s32 *dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
+void motion_vectors(Pair8 *PMV, s32 *dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
     s32 field_select;
 
     if (motion_vector_count == 1) {
         if ((mv_format == 0) && (dmv == 0)) {
-            field_select = mpeg_get_bits(1);
+            field_select = Get_Bits(1);
             motion_vertical_field_select[s] = field_select;
             motion_vertical_field_select[s + 2] = field_select;
         }
-        mpeg_motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+        motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
         PMV[s + 2].a = PMV[s].a;
         PMV[s + 2].b = PMV[s].b;
         return;
     }
-    motion_vertical_field_select[s] = mpeg_get_bits(1);
-    mpeg_motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
-    motion_vertical_field_select[s + 2] = mpeg_get_bits(1);
-    mpeg_motion_vector(&PMV[s + 2].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    motion_vertical_field_select[s] = Get_Bits(1);
+    motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    motion_vertical_field_select[s + 2] = Get_Bits(1);
+    motion_vector(&PMV[s + 2].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
 }
 
-void mpeg_motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector) {
+void motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector) {
     s32 motion_code;
     s32 motion_residual;
 
-    motion_code = mpeg_get_motion_code();
-    motion_residual = (h_r_size != 0 && motion_code != 0) ? mpeg_get_bits(h_r_size) : 0;
-    mpeg_decode_motion_vector(&PMV[0], h_r_size, motion_code, motion_residual, full_pel_vector);
+    motion_code = Get_motion_code();
+    motion_residual = (h_r_size != 0 && motion_code != 0) ? Get_Bits(h_r_size) : 0;
+    decode_motion_vector(&PMV[0], h_r_size, motion_code, motion_residual, full_pel_vector);
     if (dmv) {
-        dmvector[0] = mpeg_get_dmvector();
+        dmvector[0] = Get_dmvector();
     }
 
-    motion_code = mpeg_get_motion_code();
-    motion_residual = (v_r_size != 0 && motion_code != 0) ? mpeg_get_bits(v_r_size) : 0;
+    motion_code = Get_motion_code();
+    motion_residual = (v_r_size != 0 && motion_code != 0) ? Get_Bits(v_r_size) : 0;
     if (mvscale) {
         PMV[1] >>= 1;
     }
-    mpeg_decode_motion_vector(&PMV[1], v_r_size, motion_code, motion_residual, full_pel_vector);
+    decode_motion_vector(&PMV[1], v_r_size, motion_code, motion_residual, full_pel_vector);
     if (mvscale) {
         PMV[1] <<= 1;
     }
     if (dmv) {
-        dmvector[1] = mpeg_get_dmvector();
+        dmvector[1] = Get_dmvector();
     }
 }
 
-void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector) {
+void decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector) {
     s32 vec;
     s32 lim;
 
@@ -133,7 +133,7 @@ void mpeg_decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motio
     }
 }
 
-void mpeg_dual_prime_arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
+void Dual_Prime_Arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
     if (g_mpeg_picture_structure == MPEG_PIC_STRUCT_FRAME) {
         if (g_mpeg_top_field_first) {
             DMV[0][0] = (mvx > 0 ? (mvx + 1) >> 1 : mvx >> 1) + dmvector[0];

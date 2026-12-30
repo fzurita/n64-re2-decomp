@@ -28,11 +28,8 @@ LOCAL void
 master_selection (j_decompress_ptr cinfo);
 METHODDEF void
 finish_pass_master (j_decompress_ptr cinfo);
-extern void jdcolor_init_deconverter();
-extern s32 jddctmgr_init_inverse_dct();
 GLOBAL boolean use_merged_upsample (j_decompress_ptr cinfo);
 GLOBAL void prepare_range_limit_table (j_decompress_ptr cinfo);
-extern void jdsample_init_upsampler();
 
 #define JPEG_INTERNALS
 GLOBAL boolean
@@ -317,12 +314,12 @@ void jdmaster_selection(j_decompress_ptr cinfo) {
         if (master->using_merged_upsample) {
             jinit_merged_upsampler(cinfo);
         } else {
-            jdcolor_init_deconverter(cinfo);
-            jdsample_init_upsampler(cinfo);
+            jinit_color_deconverter(cinfo);
+            jinit_upsampler(cinfo);
         }
         jinit_d_post_controller(cinfo, master->need_post_pass);
     }
-    jddctmgr_init_inverse_dct(cinfo);
+    jinit_inverse_dct(cinfo);
     if (cinfo->arith_code) {
         cinfo->err->msg_code = 1;
         (*cinfo->err->error_exit)((j_common_ptr)cinfo);

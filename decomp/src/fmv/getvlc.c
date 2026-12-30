@@ -1,4 +1,4 @@
-/* fmv/mpeg_vlc.c (2 TUs, profile=gcc281_o2_asn64) */
+/* fmv/getvlc.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "re2_constants.h"
 
@@ -73,72 +73,72 @@ extern VLCtab k_mpeg_vlc_dc_lum_tab1[];
 extern VLCtab k_mpeg_vlc_dc_chrom_tab0[];
 extern VLCtab k_mpeg_vlc_dc_chrom_tab1[];
 
-extern s32 mpeg_get_bits1(void);
-extern s32 mpeg_get_bits(s32);
-extern s32 mpeg_show_bits(s32);
-extern void mpeg_flush_buffer(s32);
-s32 mpeg_get_i_macroblock_type(void);
-s32 mpeg_get_p_macroblock_type(void);
-s32 mpeg_get_b_macroblock_type(void);
-s32 mpeg_get_d_macroblock_type(void);
-s32 mpeg_get_i_spatial_mb_type(void);
-s32 mpeg_get_p_spatial_mb_type(void);
-s32 mpeg_get_b_spatial_mb_type(void);
-s32 mpeg_get_snr_mb_type(void);
+extern s32 Get_Bits1(void);
+extern s32 Get_Bits(s32);
+extern s32 Show_Bits(s32);
+extern void Flush_Buffer(s32);
+s32 Get_I_macroblock_type(void);
+s32 Get_P_macroblock_type(void);
+s32 Get_B_macroblock_type(void);
+s32 Get_D_macroblock_type(void);
+s32 Get_I_Spatial_macroblock_type(void);
+s32 Get_P_Spatial_macroblock_type(void);
+s32 Get_B_Spatial_macroblock_type(void);
+s32 Get_SNR_macroblock_type(void);
 
-s32 mpeg_get_macroblock_type(void) {
+s32 Get_macroblock_type(void) {
     s32 ret;
 
     if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->scalable_mode == MPEG_SCALABLE_SNR) {
-        ret = mpeg_get_snr_mb_type();
+        ret = Get_SNR_macroblock_type();
     } else {
         switch (g_mpeg_picture_coding_type) {
         case MPEG_PIC_TYPE_I:
             if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
-                ret = mpeg_get_i_spatial_mb_type();
+                ret = Get_I_Spatial_macroblock_type();
             } else {
-                ret = mpeg_get_i_macroblock_type();
+                ret = Get_I_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_P:
             if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
-                ret = mpeg_get_p_spatial_mb_type();
+                ret = Get_P_Spatial_macroblock_type();
             } else {
-                ret = mpeg_get_p_macroblock_type();
+                ret = Get_P_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_B:
             if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerState)->spatial_scalable_ext != 0) {
-                ret = mpeg_get_b_spatial_mb_type();
+                ret = Get_B_Spatial_macroblock_type();
             } else {
-                ret = mpeg_get_b_macroblock_type();
+                ret = Get_B_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_D:
-            ret = mpeg_get_d_macroblock_type();
+            ret = Get_D_macroblock_type();
             break;
         }
     }
     return ret;
 }
 
-s32 mpeg_get_i_macroblock_type(void) {
-    if (mpeg_get_bits1() != 0) {
+s32 Get_I_macroblock_type(void) {
+    if (Get_Bits1() != 0) {
         return MPEG_MB_INTRA;
     }
-    if (mpeg_get_bits1() != 0) {
+    if (Get_Bits1() != 0) {
         return MPEG_MB_INTRA_QUANT;
     }
     g_mpeg_fault_flag = 1;
     return MPEG_MB_INTRA_QUANT;
 }
 
-s32 mpeg_get_p_macroblock_type(void) {
+s32 Get_P_macroblock_type(void) {
     s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    code = mpeg_show_bits(6);
+    code = Show_Bits(6);
     if (code >= 8) {
         code = code >> 3;
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_pmb_tab0);
@@ -148,19 +148,19 @@ s32 mpeg_get_p_macroblock_type(void) {
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_pmb_tab1);
 decode_pmb_vlc:
         entry = F5_PTR(VLCtab, (code * 2) + tbl);
-        mpeg_flush_buffer(entry->len);
+        Flush_Buffer(entry->len);
         return entry->val;
     }
     g_mpeg_fault_flag = 1;
     return 0;
 }
 
-s32 mpeg_get_b_macroblock_type(void) {
+s32 Get_B_macroblock_type(void) {
     s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    code = mpeg_show_bits(6);
+    code = Show_Bits(6);
     if (code >= 8) {
         code = code >> 2;
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_bmb_tab0);
@@ -170,26 +170,26 @@ s32 mpeg_get_b_macroblock_type(void) {
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_bmb_tab1);
 decode_bmb_vlc:
         entry = F5_PTR(VLCtab, (code * 2) + tbl);
-        mpeg_flush_buffer(entry->len);
+        Flush_Buffer(entry->len);
         return entry->val;
     }
     g_mpeg_fault_flag = 1;
     return 0;
 }
 
-s32 mpeg_get_d_macroblock_type(void) {
-    if (mpeg_get_bits1() == 0) {
+s32 Get_D_macroblock_type(void) {
+    if (Get_Bits1() == 0) {
         *(s32 *)&g_mpeg_fault_flag = 1;
     }
     return 1;
 }
 
-s32 mpeg_get_i_spatial_mb_type(void) {
+s32 Get_I_Spatial_macroblock_type(void) {
     s32 idx;
     s32 ret;
-    idx = mpeg_show_bits(4);
+    idx = Show_Bits(4);
     if (idx != 0) {
-        mpeg_flush_buffer(k_mpeg_vlc_spimb_tab[idx].b);
+        Flush_Buffer(k_mpeg_vlc_spimb_tab[idx].b);
         ret = k_mpeg_vlc_spimb_tab[idx].a;
     } else {
         g_mpeg_fault_flag = 1;
@@ -198,12 +198,12 @@ s32 mpeg_get_i_spatial_mb_type(void) {
     return ret;
 }
 
-s32 mpeg_get_p_spatial_mb_type(void) {
+s32 Get_P_Spatial_macroblock_type(void) {
     s32 code;
     s32 tbl;
     VLCtab *entry;
 
-    code = mpeg_show_bits(7);
+    code = Show_Bits(7);
     if (code < 2) {
         g_mpeg_fault_flag = 1;
         return 0;
@@ -215,15 +215,15 @@ s32 mpeg_get_p_spatial_mb_type(void) {
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_sppmb_tab0);
     }
     entry = F5_PTR(VLCtab, (code * 2) + tbl);
-    mpeg_flush_buffer(entry->len);
+    Flush_Buffer(entry->len);
     return entry->val;
 }
 
-s32 mpeg_get_b_spatial_mb_type(void) {
+s32 Get_B_Spatial_macroblock_type(void) {
     s32 v;
     Pair *p;
 
-    v = mpeg_show_bits(9);
+    v = Show_Bits(9);
     if (v >= MPEG_VLC_SPBMB_TAB0_THRESH) {
         p = &k_mpeg_vlc_spbmb_tab0[v >> 5];
     } else if (v >= MPEG_VLC_SPBMB_TAB1_THRESH) {
@@ -234,37 +234,37 @@ s32 mpeg_get_b_spatial_mb_type(void) {
     } else {
         p = &k_mpeg_vlc_spbmb_tab2[v];
     }
-    mpeg_flush_buffer(p->b);
+    Flush_Buffer(p->b);
     return p->a;
 }
 
-s32 mpeg_get_snr_mb_type(void) {
+s32 Get_SNR_macroblock_type(void) {
     s32 v;
-    if ((v = mpeg_show_bits(3)) == 0) {
+    if ((v = Show_Bits(3)) == 0) {
         g_mpeg_fault_flag = 1;
         return 0;
     }
-    mpeg_flush_buffer(k_mpeg_vlc_snrmb_tab[v].b);
+    Flush_Buffer(k_mpeg_vlc_snrmb_tab[v].b);
     return k_mpeg_vlc_snrmb_tab[v].a;
 }
 
-s32 mpeg_get_motion_code(void) {
+s32 Get_motion_code(void) {
     s32 v;
     s32 tbl;
     Pair *p;
 
-    if (mpeg_get_bits1() != 0) {
+    if (Get_Bits1() != 0) {
         return 0;
     }
-    v = mpeg_show_bits(9);
+    v = Show_Bits(9);
     if (v >= MPEG_VLC_MV_TAB0_THRESH) {
         v >>= 6;
         tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_mv_tab0);
     common:
         v <<= 1;
         p = F5_PTR(Pair, v + tbl);
-        mpeg_flush_buffer(p->b);
-        if (mpeg_get_bits1() != 0) {
+        Flush_Buffer(p->b);
+        if (Get_Bits1() != 0) {
             goto neg;
         }
         goto pos;
@@ -282,8 +282,8 @@ s32 mpeg_get_motion_code(void) {
     tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_mv_tab2);
     v <<= 1;
     p = F5_PTR(Pair, v + tbl);
-    mpeg_flush_buffer(p->b);
-    if (mpeg_get_bits1() != 0) {
+    Flush_Buffer(p->b);
+    if (Get_Bits1() != 0) {
     neg:
         return -p->a;
     }
@@ -291,15 +291,15 @@ pos:
     return p->a;
 }
 
-s32 mpeg_get_dmvector(void) {
-    if (mpeg_get_bits(1) == 0) {
+s32 Get_dmvector(void) {
+    if (Get_Bits(1) == 0) {
         return 0;
     }
-    return mpeg_get_bits(1) ? -1 : 1;
+    return Get_Bits(1) ? -1 : 1;
 }
 
-s8 mpeg_get_coded_block_pattern(void) {
-    s32 v = mpeg_show_bits(9);
+s8 Get_coded_block_pattern(void) {
+    s32 v = Show_Bits(9);
     Pair2 *tbl;
     Pair2 *p;
 
@@ -315,19 +315,19 @@ s8 mpeg_get_coded_block_pattern(void) {
         tbl = k_mpeg_vlc_cbp_tab2;
     }
     p = F5_PTR(Pair2, (u32)(v * 2) + F5_PTR_ADDR(tbl));
-    mpeg_flush_buffer(p->b);
+    Flush_Buffer(p->b);
     return p->a;
 err:
     g_mpeg_fault_flag = 1;
     return 0;
 }
 
-s32 mpeg_get_mb_addr_increment(void) {
+s32 Get_macroblock_address_increment(void) {
     s32 code;
     s32 val;
 
     val = 0;
-    while ((code = mpeg_show_bits(MPEG_VLC_MBA_PEEK_BITS)) < MPEG_VLC_MBA_MIN_CODE) {
+    while ((code = Show_Bits(MPEG_VLC_MBA_PEEK_BITS)) < MPEG_VLC_MBA_MIN_CODE) {
         if (code != MPEG_VLC_MBA_STUFFING) {
             if (code == MPEG_VLC_MBA_ESCAPE) {
                 val += MPEG_VLC_MBA_ESCAPE_INC;
@@ -336,41 +336,41 @@ s32 mpeg_get_mb_addr_increment(void) {
                 return 1;
             }
         }
-        mpeg_flush_buffer(MPEG_VLC_MBA_PEEK_BITS);
+        Flush_Buffer(MPEG_VLC_MBA_PEEK_BITS);
     }
 
     if (code >= MPEG_VLC_MBA_ONE_THRESH) {
-        mpeg_flush_buffer(1);
+        Flush_Buffer(1);
         return val + 1;
     }
 
     if (code >= MPEG_VLC_MBA_TAB1_THRESH) {
         code >>= 6;
-        mpeg_flush_buffer(k_mpeg_vlc_mba_tab1[code].len);
+        Flush_Buffer(k_mpeg_vlc_mba_tab1[code].len);
         return val + k_mpeg_vlc_mba_tab1[code].val;
     } else {
         code -= MPEG_VLC_MBA_MIN_CODE;
-        mpeg_flush_buffer(k_mpeg_vlc_mba_tab2[code].len);
+        Flush_Buffer(k_mpeg_vlc_mba_tab2[code].len);
         return val + k_mpeg_vlc_mba_tab2[code].val;
     }
 }
 
-s32 mpeg_get_luma_dc_diff(void) {
+s32 Get_Luma_DC_dct_diff(void) {
     s32 code, size, dct_diff;
 
-    code = mpeg_show_bits(5);
+    code = Show_Bits(5);
     if (code < BIT_MASK_5) {
         size = k_mpeg_vlc_dc_lum_tab0[code].val;
-        mpeg_flush_buffer(k_mpeg_vlc_dc_lum_tab0[code].len);
+        Flush_Buffer(k_mpeg_vlc_dc_lum_tab0[code].len);
     } else {
-        code = mpeg_show_bits(9) - MPEG_VLC_DC_LUM_EXT_BASE;
+        code = Show_Bits(9) - MPEG_VLC_DC_LUM_EXT_BASE;
         size = k_mpeg_vlc_dc_lum_tab1[code].val;
-        mpeg_flush_buffer(k_mpeg_vlc_dc_lum_tab1[code].len);
+        Flush_Buffer(k_mpeg_vlc_dc_lum_tab1[code].len);
     }
     if (size == 0) {
         dct_diff = 0;
     } else {
-        dct_diff = mpeg_get_bits(size);
+        dct_diff = Get_Bits(size);
         if (!((dct_diff >> (size - 1)) & 1)) {
             dct_diff += 1;
             dct_diff -= (1 << size);
@@ -379,22 +379,22 @@ s32 mpeg_get_luma_dc_diff(void) {
     return dct_diff;
 }
 
-s32 mpeg_get_chroma_dc_diff(void) {
+s32 Get_Chroma_DC_dct_diff(void) {
     s32 code, size, dct_diff;
 
-    code = mpeg_show_bits(5);
+    code = Show_Bits(5);
     if (code < BIT_MASK_5) {
         size = k_mpeg_vlc_dc_chrom_tab0[code].val;
-        mpeg_flush_buffer(k_mpeg_vlc_dc_chrom_tab0[code].len);
+        Flush_Buffer(k_mpeg_vlc_dc_chrom_tab0[code].len);
     } else {
-        code = mpeg_show_bits(MPEG_VLC_DC_CHROM_EXT_BITS) - MPEG_VLC_DC_CHROM_EXT_BASE;
+        code = Show_Bits(MPEG_VLC_DC_CHROM_EXT_BITS) - MPEG_VLC_DC_CHROM_EXT_BASE;
         size = k_mpeg_vlc_dc_chrom_tab1[code].val;
-        mpeg_flush_buffer(k_mpeg_vlc_dc_chrom_tab1[code].len);
+        Flush_Buffer(k_mpeg_vlc_dc_chrom_tab1[code].len);
     }
     if (size == 0) {
         dct_diff = 0;
     } else {
-        dct_diff = mpeg_get_bits(size);
+        dct_diff = Get_Bits(size);
         if (!((dct_diff >> (size - 1)) & 1)) {
             dct_diff += 1;
             dct_diff -= (1 << size);
