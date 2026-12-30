@@ -5,7 +5,7 @@
 #include "re2_enums.h"
 
 /* Player state, flag, and actor ID constants */
-#define PL_RTN_DEAD_POOL                0x07000000
+#define PL_RTN_DEAD_POOL                RE2_BE4(0x07000000)
 #define PL_ACTOR_ID_SHERRY              0x0F
 #define PL_ENEMY_ID_BASE                0x10
 
@@ -38,21 +38,21 @@
 
 #define PL_ANIM_BLEND_3                 0x300
 #define PL_ANIM_BLEND_7                 0x700
-#define PL_ANIM_PICKUP                  0x06000700
-#define PL_ANIM_CLIMB_UP_ALT_SKIP       0x06560500
-#define PL_ANIM_CLIMB_DN_STEP           0x07000700
-#define PL_ANIM_CLIMB_DN_FALL           0x08000000
-#define PL_ANIM_PUSH_BRACE              0x07000700
-#define PL_ANIM_PUSH_SHOVE              0x08000700
-#define PL_ANIM_FLINCH_LIGHT            0x05000300
-#define PL_ANIM_KDBACK_LAUNCH           0x02000300
-#define PL_ANIM_KDBACK_RECOVER          0x03000300
-#define PL_ANIM_KDBACK_WALL_HIT         0x00000300
-#define PL_ANIM_KD_DOWN                 0x04000300
-#define PL_ANIM_KD_RISE_ROLL            0x01000300
-#define PL_ANIM_KD_RISE_STAND           0x06000300
-#define PL_ANIM_KDFRONT_FALL            0x05000300
-#define PL_ANIM_DEATH_COLLAPSE          0x02000700
+#define PL_ANIM_PICKUP                  RE2_BE4(0x06000700)
+#define PL_ANIM_CLIMB_UP_ALT_SKIP       RE2_BE4(0x06560500)
+#define PL_ANIM_CLIMB_DN_STEP           RE2_BE4(0x07000700)
+#define PL_ANIM_CLIMB_DN_FALL           RE2_BE4(0x08000000)
+#define PL_ANIM_PUSH_BRACE              RE2_BE4(0x07000700)
+#define PL_ANIM_PUSH_SHOVE              RE2_BE4(0x08000700)
+#define PL_ANIM_FLINCH_LIGHT            RE2_BE4(0x05000300)
+#define PL_ANIM_KDBACK_LAUNCH           RE2_BE4(0x02000300)
+#define PL_ANIM_KDBACK_RECOVER          RE2_BE4(0x03000300)
+#define PL_ANIM_KDBACK_WALL_HIT         RE2_BE4(0x00000300)
+#define PL_ANIM_KD_DOWN                 RE2_BE4(0x04000300)
+#define PL_ANIM_KD_RISE_ROLL            RE2_BE4(0x01000300)
+#define PL_ANIM_KD_RISE_STAND           RE2_BE4(0x06000300)
+#define PL_ANIM_KDFRONT_FALL            RE2_BE4(0x05000300)
+#define PL_ANIM_DEATH_COLLAPSE          RE2_BE4(0x02000700)
 
 /* Sound effect IDs and ESP effect codes */
 #define PL_SFX_PUSH_STOP                0x02000001
@@ -250,16 +250,14 @@ typedef struct PlActionsDamageActor {
     union {
         s32 l;
         struct {
-            u16 h;
-            u16 l;
+            RE2_BE_PAIR(u16 h, u16 l);
         } w;
     } pos_x;
     s32 pos_y;
     union {
         s32 l;
         struct {
-            u16 h;
-            u16 l;
+            RE2_BE_PAIR(u16 h, u16 l);
         } w;
     } pos_z;
     u8 pad_34[0x32];
@@ -289,8 +287,7 @@ typedef struct PlActionsDamageActor {
     union {
         s16 h;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } step_cnt_u;
     u8 pad_1f8[0x6];
@@ -331,22 +328,19 @@ typedef struct {
     union {
         s32 l;
         struct {
-            u16 h;
-            u16 l;
+            RE2_BE_PAIR(u16 h, u16 l);
         } w;
     } routine_word;
     union {
         s32 l;
         struct {
-            u16 h;
-            u16 l;
+            RE2_BE_PAIR(u16 h, u16 l);
         } w;
     } actor_id;
     union {
         s32 l;
         struct {
-            u16 h;
-            u16 l;
+            RE2_BE_PAIR(u16 h, u16 l);
         } w;
     } cam_eye_z;
     s32 cam_at_x;
@@ -416,7 +410,7 @@ void pl_anim_turn(PlActionsDamageActor *player) {
             player->routine_word.bytes.routine_2 = PL_TURN_STEP;
             player->spd_x.w = 0;
             player->spd_z.s.hi = 0;
-            player->anim_ctrl.s_word = (v << 24) + PL_ANIM_BLEND_7;
+            player->anim_ctrl.s_word = RE2_BE4((v << 24) + PL_ANIM_BLEND_7);
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_ACTION_BUSY;
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_LOCK_INPUT;
         }
@@ -508,7 +502,7 @@ void pl_anim_stairs(PlActionsDamageActor *player) {
             skelanim_step_euler_keyframe(player, RE2_PTR(void, player->prim_anim_tbl), RE2_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
             break;
         case PL_STAIRS_ENTRY_INIT:
-            player->anim_ctrl.s_word = (tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3;
+            player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3);
             player->routine_word.bytes.routine_2 = PL_STAIRS_ENTRY_STEP;
             player->step_flg += player->step_cnt_u.b.lo;
             if (player->step_phase != 0) {
@@ -520,10 +514,10 @@ void pl_anim_stairs(PlActionsDamageActor *player) {
             actor_extract_anim_root_delta(player, RE2_PTR(void, player->wpn_anim_tbl), RE2_PTR(void, player->wpn_anim_data), 0);
             if (skelanim_step_euler_keyframe(player, RE2_PTR(void, player->wpn_anim_tbl), RE2_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_FAST) != 0) {
                 player->routine_word.bytes.routine_2 = PL_STAIRS_MID_STEPS;
-                player->anim_ctrl.s_word = (tbl[player->step_phase] + 1) << 24;
+                player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 1) << 24);
                 if (--player->step_cnt_u.h == 0) {
                     player->routine_word.bytes.routine_2 = PL_STAIRS_EXIT_STEP;
-                    player->anim_ctrl.s_word = (tbl[player->step_phase] + 2) << 24;
+                    player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 2) << 24);
                 }
             }
             actor_apply_local_vel_yz(player, 0, 0);
@@ -549,7 +543,7 @@ void pl_anim_stairs(PlActionsDamageActor *player) {
             if (skelanim_step_euler_keyframe(player, RE2_PTR(void, player->wpn_anim_tbl), RE2_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL) != 0) {
                 if (--player->step_cnt_u.h == 0) {
                     player->routine_word.bytes.routine_2 = PL_STAIRS_EXIT_STEP;
-                    player->anim_ctrl.s_word = (tbl[player->step_phase] + 2) << 24;
+                    player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 2) << 24);
                 }
             }
             goto case45_tail;
@@ -866,7 +860,7 @@ void pl_anim_push_object(PlActionsDamageActor *player, s32 anim_tbl, s32 anim_da
     switch (((Re2Actor *)player)->routine.bytes.routine_2) {
     case PL_PUSH_INIT:
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_ALIGN_YAW;
-        player->anim_ctrl.word = (k_pl_walk_anim_ids[player->turn_dir] << 24) + PL_ANIM_BLEND_7;
+        player->anim_ctrl.word = RE2_BE4((k_pl_walk_anim_ids[player->turn_dir] << 24) + PL_ANIM_BLEND_7);
     case PL_PUSH_ALIGN_YAW:
         flags = *RE2_PTR_GET(player->keyframe_flg_ptr, u32);
         if (flags & PL_KEYFRAME_FOOTSTEP_FLG) {
@@ -1014,7 +1008,7 @@ void pl_dmg_flinch_knockback(PlActionsDamageActor *player, s32 anim_tbl, s32 ani
     case PL_FLINCH_INIT:
         player->routine_word.bytes.routine_2 = PL_FLINCH_PLAY;
         player->spd_z.s.hi = 0;
-        player->anim_ctrl.s_word = (((player->routine_word.bytes.routine_1 & 1) + 3) << 24) + PL_ANIM_BLEND_3;
+        player->anim_ctrl.s_word = RE2_BE4((((player->routine_word.bytes.routine_1 & 1) + 3) << 24) + PL_ANIM_BLEND_3);
         player->spd_x.w = ((player->routine_word.bytes.routine_1 & 1) * PL_FLINCH_KB_VEL_STEP) - PL_FLINCH_KB_VEL_BASE;
         player->dmg_type_flg |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d((((player->routine_word.bytes.routine_1 & 1) + 1) << 16) | PL_SFX_DMG_VOICE_0, &player->pos_x.l);

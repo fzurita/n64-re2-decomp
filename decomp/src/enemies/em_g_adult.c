@@ -6,11 +6,11 @@
 #include "re2_enums.h"
 
 /* Packed G-Adult routine and player reaction state words */
-#define G_ADULT_RTN_SWIPE               0x01030000
-#define G_ADULT_RTN_STEP_END            0x01050000
-#define G_ADULT_RTN_SPIT                0x01060000
-#define G_ADULT_RTN_BACKSTEP            0x01090000
-#define G_ADULT_PL_RTN_GRAB             0x05000000
+#define G_ADULT_RTN_SWIPE               RE2_BE4(0x01030000)
+#define G_ADULT_RTN_STEP_END            RE2_BE4(0x01050000)
+#define G_ADULT_RTN_SPIT                RE2_BE4(0x01060000)
+#define G_ADULT_RTN_BACKSTEP            RE2_BE4(0x01090000)
+#define G_ADULT_PL_RTN_GRAB             RE2_BE4(0x05000000)
 
 /* Packed animation command words, blend flags, and step speeds */
 #define G_ADULT_ANIM_ID_SHIFT           24
@@ -18,28 +18,28 @@
 #define G_ADULT_ANIM_BLEND_63           0x3F
 #define G_ADULT_ANIM_FLAGS_BLEND_3      0x0300
 #define G_ADULT_ANIM_FLAGS_SMOOTH_63    0x3F00
-#define G_ADULT_ANIM_IDLE               0x01000000
-#define G_ADULT_ANIM_WALK               0x01003F00
-#define G_ADULT_ANIM_SEVER_RECOIL       0x02001F00
-#define G_ADULT_ANIM_STEP_START         0x02003F00
-#define G_ADULT_ANIM_SEVER_RECOVER      0x03001F00
-#define G_ADULT_ANIM_STEP_END           0x03003F00
-#define G_ADULT_ANIM_SWIPE              0x04003F00
-#define G_ADULT_ANIM_SPIT               0x05003F00
-#define G_ADULT_ANIM_FLINCH             0x06000700
-#define G_ADULT_ANIM_DIE_FALL           0x07003F00
-#define G_ADULT_ANIM_TURN_AROUND        0x08001F00
-#define G_ADULT_ANIM_SEVER_THRASH       0x09001F00
-#define G_ADULT_ANIM_ROAR               0x0A003F00
-#define G_ADULT_ANIM_SEVER_REGROW       0x0B001F00
-#define G_ADULT_ANIM_EMERGE_COCOON      0x0C000000
-#define G_ADULT_ANIM_EMERGE_WAIT        0x0C000700
-#define G_ADULT_ANIM_EMERGE_BURST       0x0D003F00
-#define G_ADULT_ANIM_DIE_MELT_A         0x0E003F00
-#define G_ADULT_ANIM_DIE_MELT_B         0x0F003F00
-#define G_ADULT_ANIM_DIE_MELT_C         0x10003F00
-#define G_ADULT_PL_ANIM_SLAM_FLY        0x01060300
-#define G_ADULT_PL_ANIM_SLAM_LAND       0x02000300
+#define G_ADULT_ANIM_IDLE               RE2_BE4(0x01000000)
+#define G_ADULT_ANIM_WALK               RE2_BE4(0x01003F00)
+#define G_ADULT_ANIM_SEVER_RECOIL       RE2_BE4(0x02001F00)
+#define G_ADULT_ANIM_STEP_START         RE2_BE4(0x02003F00)
+#define G_ADULT_ANIM_SEVER_RECOVER      RE2_BE4(0x03001F00)
+#define G_ADULT_ANIM_STEP_END           RE2_BE4(0x03003F00)
+#define G_ADULT_ANIM_SWIPE              RE2_BE4(0x04003F00)
+#define G_ADULT_ANIM_SPIT               RE2_BE4(0x05003F00)
+#define G_ADULT_ANIM_FLINCH             RE2_BE4(0x06000700)
+#define G_ADULT_ANIM_DIE_FALL           RE2_BE4(0x07003F00)
+#define G_ADULT_ANIM_TURN_AROUND        RE2_BE4(0x08001F00)
+#define G_ADULT_ANIM_SEVER_THRASH       RE2_BE4(0x09001F00)
+#define G_ADULT_ANIM_ROAR               RE2_BE4(0x0A003F00)
+#define G_ADULT_ANIM_SEVER_REGROW       RE2_BE4(0x0B001F00)
+#define G_ADULT_ANIM_EMERGE_COCOON      RE2_BE4(0x0C000000)
+#define G_ADULT_ANIM_EMERGE_WAIT        RE2_BE4(0x0C000700)
+#define G_ADULT_ANIM_EMERGE_BURST       RE2_BE4(0x0D003F00)
+#define G_ADULT_ANIM_DIE_MELT_A         RE2_BE4(0x0E003F00)
+#define G_ADULT_ANIM_DIE_MELT_B         RE2_BE4(0x0F003F00)
+#define G_ADULT_ANIM_DIE_MELT_C         RE2_BE4(0x10003F00)
+#define G_ADULT_PL_ANIM_SLAM_FLY        RE2_BE4(0x01060300)
+#define G_ADULT_PL_ANIM_SLAM_LAND       RE2_BE4(0x02000300)
 #define G_ADULT_SKEL_STEP_SLOW          0x0040
 #define G_ADULT_SKEL_STEP_MED           0x0080
 #define G_ADULT_SKEL_STEP_INIT          0x0100
@@ -271,12 +271,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        s16 hi;
-        u16 lo;
+        RE2_BE_PAIR(s16 hi, u16 lo);
     } u;
 } GAdultSplit32;
 typedef struct {
@@ -352,8 +350,7 @@ extern s8 g_g_adult_eye_uv_y;
 typedef union {
     s16 val;
     struct {
-        s8 hi;
-        s8 lo;
+        RE2_BE_PAIR(s8 hi, s8 lo);
     } bytes;
 } GAdultEyeUvVel;
 extern GAdultEyeUvVel g_g_adult_eye_uv_vel_x;
@@ -1049,7 +1046,7 @@ void g_adult_idle_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     step = work->state.bytes.step;
     switch (step) {
     case G_ADULT_ANIM_INIT:
-        work->anim_cmd.word = (s32) (((actor_rand_u8() & BIT_MASK_5) << 16) + G_ADULT_ANIM_FLAGS_SMOOTH_63);
+        work->anim_cmd.word = (s32)RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16) + G_ADULT_ANIM_FLAGS_SMOOTH_63);
         work->state.bytes.step = 1U;
         work->col_flags.u = (u8) (work->col_flags.u & G_ADULT_COL_FLAG_CLEAR_LOCK);
 
@@ -2761,7 +2758,7 @@ void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank
     switch (step) {
     case G_ADULT_ANIM_INIT:
         pl->state.bytes.step = 1U;
-        pl->anim_cmd.word = (s32) ((pl->state.bytes.sub.u << G_ADULT_ANIM_ID_SHIFT) + G_ADULT_ANIM_FLAGS_BLEND_3);
+        pl->anim_cmd.word = (s32)RE2_BE4((pl->state.bytes.sub.u << G_ADULT_ANIM_ID_SHIFT) + G_ADULT_ANIM_FLAGS_BLEND_3);
         ((Re2GameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
         pl->col_flags.u = 1;
         pl->invuln_timer.u |= S8_SIGN_BIT;

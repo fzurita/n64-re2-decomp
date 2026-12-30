@@ -199,8 +199,7 @@ typedef struct {
     union {
         s16 h;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } bg_alpha;
     s16 scroll_offset_y;

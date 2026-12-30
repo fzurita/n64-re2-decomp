@@ -159,8 +159,7 @@ typedef struct {
 typedef union {
     s16 s;
     struct {
-        u8 hi;
-        u8 lo;
+        RE2_BE_PAIR(u8 hi, u8 lo);
     } b;
 } CursorPulseVal;
 

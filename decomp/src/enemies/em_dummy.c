@@ -24,8 +24,8 @@
 #define DUMMY_EVENT_FLAG_PLAYER_HIT      0x40
 #define DUMMY_SFX_STAGGER_A              0x04000001
 #define DUMMY_SFX_STAGGER_B              0x04010001
-#define DUMMY_ANIM_CMD_KNOCKBACK_LAUNCH  0x01060300
-#define DUMMY_ANIM_CMD_KNOCKBACK_RECOVER 0x02000300
+#define DUMMY_ANIM_CMD_KNOCKBACK_LAUNCH  RE2_BE4(0x01060300)
+#define DUMMY_ANIM_CMD_KNOCKBACK_RECOVER RE2_BE4(0x02000300)
 #define DUMMY_KB_LAUNCH_SPEED            0x320
 #define DUMMY_KB_LAUNCH_DECEL            0x96
 #define DUMMY_KB_LAUNCH_MIN_SPEED        0x12C
@@ -382,7 +382,7 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel
     switch (em->routine.b.step) {
     case DUMMY_STAGGER_INIT:
         em->routine.b.step = DUMMY_STAGGER_PLAY;
-        em->anim_cmd = (em->routine.b.sub_state << 24) + DUMMY_ANIM_CMD_STAGGER_BASE;
+        em->anim_cmd = RE2_BE4((em->routine.b.sub_state << 24) + DUMMY_ANIM_CMD_STAGGER_BASE);
         ((Re2GameState *)g_game_state)->status_flg |= DUMMY_EVENT_FLAG_PLAYER_HIT;
         em->damage_state = 1;
         em->invuln_flags |= S8_SIGN_BIT;

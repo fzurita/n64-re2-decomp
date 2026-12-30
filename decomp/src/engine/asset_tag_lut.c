@@ -7,8 +7,7 @@
 #define ASSET_TAG_LUT_ROM_ID  0xFD6
 
 typedef struct {
-    u32 tag : 3;
-    u32 key : 29;
+    RE2_BE_PAIR(u32 tag : 3, u32 key : 29);
 } Entry;
 
 extern Entry g_asset_tag_lut[];

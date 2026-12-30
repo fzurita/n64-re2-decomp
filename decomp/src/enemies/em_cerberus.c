@@ -8,14 +8,14 @@
 /* Cerberus routine words, substate pairs, and animation commands */
 #define CERB_RTN_IDLE               RE2_RTN_MOVE_0
 #define CERB_RTN_RUN                RE2_RTN_MOVE_2
-#define CERB_RTN_BARK               0x01050000
-#define CERB_RTN_BACKSTEP           0x01060000
-#define CERB_RTN_TAUNT_CIRCLE       0x010D0100
-#define CERB_RTN_CORPSE             0x07000000
-#define CERB_PL_RTN_GRAPPLED        0x06000000
+#define CERB_RTN_BARK               RE2_BE4(0x01050000)
+#define CERB_RTN_BACKSTEP           RE2_BE4(0x01060000)
+#define CERB_RTN_TAUNT_CIRCLE       RE2_BE4(0x010D0100)
+#define CERB_RTN_CORPSE             RE2_BE4(0x07000000)
+#define CERB_PL_RTN_GRAPPLED        RE2_BE4(0x06000000)
 #define CERB_ROUTINE_HI_MASK        0xFFFF0000
 
-#define CERB_SUB_1                  0x100
+#define CERB_SUB_1                  RE2_BE2(0x100)
 #define CERB_SUB_2                  0x200
 #define CERB_SUB_3                  0x300
 #define CERB_SUB_3_1                0x301
@@ -28,24 +28,24 @@
 #define CERB_ANIM_FLAGS_NORM        0xF00
 #define CERB_ANIM_IDLE_NORM         0xF00
 #define CERB_ANIM_IDLE_SLOW         0x1F00
-#define CERB_ANIM_WALK              0x01000F00
-#define CERB_ANIM_RUN               0x02000F00
-#define CERB_ANIM_BARK              0x03000300
-#define CERB_ANIM_LYING             0x06000F00
-#define CERB_ANIM_STANDUP_DMG       0x07000F00
-#define CERB_ANIM_STANDUP_REST      0x08000F00
-#define CERB_ANIM_BACKSTEP          0x09000300
-#define CERB_ANIM_FEAST_INIT        0x0B000F00
-#define CERB_ANIM_FEAST_EAT         0x0E001F00
-#define CERB_ANIM_DMG_HIT           0x11000700
-#define CERB_ANIM_DMG_SLIDE_BASE    0x12000000
-#define CERB_ANIM_LUNGE_JUMP        0x14000700
-#define CERB_ANIM_LUNGE_LAND        0x15000F00
-#define CERB_ANIM_BOUNCE_RECOIL     0x16000F00
-#define CERB_ANIM_FLIP_RECOVER      0x160F0300
+#define CERB_ANIM_WALK              RE2_BE4(0x01000F00)
+#define CERB_ANIM_RUN               RE2_BE4(0x02000F00)
+#define CERB_ANIM_BARK              RE2_BE4(0x03000300)
+#define CERB_ANIM_LYING             RE2_BE4(0x06000F00)
+#define CERB_ANIM_STANDUP_DMG       RE2_BE4(0x07000F00)
+#define CERB_ANIM_STANDUP_REST      RE2_BE4(0x08000F00)
+#define CERB_ANIM_BACKSTEP          RE2_BE4(0x09000300)
+#define CERB_ANIM_FEAST_INIT        RE2_BE4(0x0B000F00)
+#define CERB_ANIM_FEAST_EAT         RE2_BE4(0x0E001F00)
+#define CERB_ANIM_DMG_HIT           RE2_BE4(0x11000700)
+#define CERB_ANIM_DMG_SLIDE_BASE    RE2_BE4(0x12000000)
+#define CERB_ANIM_LUNGE_JUMP        RE2_BE4(0x14000700)
+#define CERB_ANIM_LUNGE_LAND        RE2_BE4(0x15000F00)
+#define CERB_ANIM_BOUNCE_RECOIL     RE2_BE4(0x16000F00)
+#define CERB_ANIM_FLIP_RECOVER      RE2_BE4(0x160F0300)
 #define CERB_ANIM_MAUL_BITE         0x17001F00
-#define CERB_ANIM_MAUL_FINISH_A     0x18001F00
-#define CERB_ANIM_MAUL_FINISH_B     0x19001F00
+#define CERB_ANIM_MAUL_FINISH_A     RE2_BE4(0x18001F00)
+#define CERB_ANIM_MAUL_FINISH_B     RE2_BE4(0x19001F00)
 
 /* Event, status, system, actor, and part flags */
 #define CERB_EVENT_FLG_PAUSE        0x20000000
@@ -587,12 +587,12 @@ void cerberus_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
     case CERB_SPAWN_IDLE_A:
     case CERB_SPAWN_IDLE_B:
     case CERB_SPAWN_IDLE_C:
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_6) << 16) + CERB_ANIM_WALK;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_6) << 16)) + CERB_ANIM_WALK);
         actor->be_flg |= CERB_BE_FLG_STAND;
         break;
     case CERB_SPAWN_RUN_A:
     case CERB_SPAWN_RUN_B:
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_4) << 16) + CERB_ANIM_RUN;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 16)) + CERB_ANIM_RUN);
         actor->be_flg |= CERB_BE_FLG_STAND;
         break;
     case CERB_SPAWN_LYING_WAIT:
@@ -600,7 +600,7 @@ void cerberus_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
         actor->be_flg |= CERB_BE_FLG_GROUND;
         break;
     case CERB_SPAWN_FEAST:
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_5) << 16) + CERB_ANIM_FEAST_INIT;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16)) + CERB_ANIM_FEAST_INIT);
         actor->se_flg.u = (actor_rand_u8() & 3) + 1;
         actor->ik_flg &= ~CERB_IK_FLG_HEAD_TRACK;
         s2->no_howl_flag = 1;
@@ -611,7 +611,7 @@ void cerberus_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
         actor->be_flg |= CERB_BE_FLG_MID;
         break;
     case CERB_SPAWN_PATROL:
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_6) << 16) + CERB_ANIM_WALK;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_6) << 16)) + CERB_ANIM_WALK);
         s2->patrol_flag = 1;
         actor->be_flg |= CERB_BE_FLG_STAND;
         break;
@@ -1203,7 +1203,7 @@ void cerberus_state_bark(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
     if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), CERB_ANIM_STEP_RAPID) != 0) {
         anim_id = actor->anim_state.bytes.routine_0;
         if (anim_id != 4) {
-            actor->anim_state.s_word = (s32) (((anim_id + 1) << 24) + CERB_ANIM_FLAGS_RAPID);
+            actor->anim_state.s_word = (s32)RE2_BE4(((anim_id + 1) << 24) + CERB_ANIM_FLAGS_RAPID);
             if (actor->anim_state.bytes.routine_0 == 4) {
                 sndmgr_queue_actor_sfx(4, actor);
             }
@@ -1447,7 +1447,7 @@ void cerberus_state_approach_corpse(CerberusActor *actor, s32 anim_chunk, s32 an
         actor->sub.air_flag = 0;
         actor->sub.no_howl_flag = 0;
         actor->ik_flg &= CERB_IK_FLG_CLEAR_TRACK;
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_6) << 16) + CERB_ANIM_WALK;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_6) << 16)) + CERB_ANIM_WALK);
     case CERB_CORPSE_WALK:
         blk_path_update_enemy_route(actor, &s0->pos_x, 0, 0);
         actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, CERB_TURN_WALK);
@@ -1483,7 +1483,7 @@ void cerberus_feast_eat(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
         actor->state.bytes.routine_3 = 1;
         actor->sub.air_flag = 0;
         actor->sub.no_howl_flag = 0;
-        actor->anim_state.s_word = ((actor_rand_u8() & BIT_MASK_6) << 16) + CERB_ANIM_FEAST_EAT;
+        actor->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_6) << 16)) + CERB_ANIM_FEAST_EAT);
         actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), CERB_ANIM_STEP_SLOW);
         break;
@@ -1549,7 +1549,7 @@ void cerberus_taunt_snarl(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) 
     case CERB_SNARL_INIT:
         actor->state.bytes.routine_3 = 1U;
         actor->ik_flg = (u8) (actor->ik_flg & CERB_IK_FLG_CLEAR_TRACK);
-        actor->anim_state.s_word = (s32) ((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 24) + CERB_ANIM_FLAGS_NORM);
+        actor->anim_state.s_word = (s32)RE2_BE4((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 24) + CERB_ANIM_FLAGS_NORM);
         actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
         actor->se_flg.u = (u8) ((actor_rand_u8() & 3) + 1);
@@ -1562,7 +1562,7 @@ void cerberus_taunt_snarl(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) 
             if ((snarl_left << 24) == 0) {
                 actor->state.s16s.lo = CERB_SUB_1;
             } else {
-                actor->anim_state.s_word = (s32) ((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 24) + CERB_ANIM_FLAGS_NORM);
+                actor->anim_state.s_word = (s32)RE2_BE4((k_cerberus_snarl_anim_tbl[actor_rand_u8() & 7] << 24) + CERB_ANIM_FLAGS_NORM);
             }
         }
         if (actor->anim_state.bytes.routine_0 == CERB_ANIM_ID_FEAST_INIT) {
@@ -1892,7 +1892,7 @@ void cerberus_damage_ground_slide(CerberusActor *actor, s32 anim_chunk, s32 anim
         case CERB_SLIDE_DOWN:
             actor->state.bytes.routine_3 = 1;
             actor->sub.status_bits = (actor->sub.status_bits & CERB_KNOCKDOWN_TOP_MASK) | 2;
-            actor->anim_state.s_word = (actor->anim_state.bytes.routine_2 << 8) + CERB_ANIM_DMG_SLIDE_BASE;
+            actor->anim_state.s_word = (RE2_BE4((actor->anim_state.bytes.routine_2 << 8)) + CERB_ANIM_DMG_SLIDE_BASE);
             break;
         case CERB_SLIDE_STANDUP:
             actor->state.bytes.routine_3 = 2;
@@ -1992,7 +1992,7 @@ void cerberus_damage_combo_init(CerberusActor *actor, s32 anim_chunk, s32 anim_d
     } else {
         actor->state.s16s.lo = CERB_SUB_3_1;
         if (!(sub->status_bits & CERB_KNOCKDOWN_COMBO_BIT)) {
-            actor->anim_state.s_word = (s32) ((actor->anim_state.bytes.routine_2 << 8) + CERB_ANIM_DMG_SLIDE_BASE);
+            actor->anim_state.s_word = (s32)(RE2_BE4((actor->anim_state.bytes.routine_2 << 8)) + CERB_ANIM_DMG_SLIDE_BASE);
             sndmgr_queue_actor_sfx(1, actor);
             sub->status_bits = (u8) (sub->status_bits | CERB_KNOCKDOWN_COMBO_BIT);
         }
@@ -2033,7 +2033,7 @@ void cerberus_damage_combo_slide(CerberusActor *actor, s32 anim_chunk, s32 anim_
         actor->state.s16s.lo = CERB_SUB_3;
         p->status_bits = (p->status_bits & CERB_KNOCKDOWN_TOP_MASK) | 2;
         actor->se_flg.u = 0;
-        actor->anim_state.s_word = (actor->anim_state.bytes.routine_2 << 8) + CERB_ANIM_DMG_SLIDE_BASE;
+        actor->anim_state.s_word = (RE2_BE4((actor->anim_state.bytes.routine_2 << 8)) + CERB_ANIM_DMG_SLIDE_BASE);
     }
 }
 
@@ -2183,7 +2183,7 @@ void cerberus_die_collapse(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
     if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), actor->aux_counter.s) != 0) {
         if (actor->state.bytes.routine_3 == 0) {
             actor->state.bytes.routine_3 = 1U;
-            actor->anim_state.s_word = (s32) ((actor->anim_state.bytes.routine_2 << 8) + CERB_ANIM_DMG_SLIDE_BASE);
+            actor->anim_state.s_word = (s32)(RE2_BE4((actor->anim_state.bytes.routine_2 << 8)) + CERB_ANIM_DMG_SLIDE_BASE);
             return;
         }
         actor->state.s_word = CERB_RTN_CORPSE;
@@ -2271,7 +2271,7 @@ void cerberus_die_midair_fall(CerberusActor *actor, s32 anim_chunk, s32 anim_del
     } else if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), CERB_ANIM_STEP_FAST) != 0) {
         if (actor->state.bytes.routine_3 == 0) {
             actor->state.bytes.routine_3 = 1;
-            actor->anim_state.s_word = (actor->anim_state.bytes.routine_2 << 8) + CERB_ANIM_DMG_SLIDE_BASE;
+            actor->anim_state.s_word = (RE2_BE4((actor->anim_state.bytes.routine_2 << 8)) + CERB_ANIM_DMG_SLIDE_BASE);
             return;
         }
         actor->state.s_word = CERB_RTN_CORPSE;

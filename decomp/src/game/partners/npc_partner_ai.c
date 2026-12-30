@@ -133,12 +133,12 @@
 #define ADA_PFLAG_GOAL_AND_CHG_CLR  0x7FFC
 #define ADA_PFLAG_CHANGED_CLR       0x7FFF
 #define ADA_PFLAG_TACTIC_CHANGED    0x8000
-#define ADA_RTN_SIDESTEP            0x01030000
-#define ADA_RTN_FACE_PLAYER         0x01040000
-#define ADA_RTN_AIM_SHOOT           0x01050000
-#define ADA_RTN_STOP_IDLE           0x010B0000
-#define ADA_RTN_TURN_WALK           0x010C0000
-#define ADA_RTN_TURN_RUN            0x010D0000
+#define ADA_RTN_SIDESTEP            RE2_BE4(0x01030000)
+#define ADA_RTN_FACE_PLAYER         RE2_BE4(0x01040000)
+#define ADA_RTN_AIM_SHOOT           RE2_BE4(0x01050000)
+#define ADA_RTN_STOP_IDLE           RE2_BE4(0x010B0000)
+#define ADA_RTN_TURN_WALK           RE2_BE4(0x010C0000)
+#define ADA_RTN_TURN_RUN            RE2_BE4(0x010D0000)
 #define ADA_AIM_PITCH_MASK_CLR      0x1FFF
 #define ADA_AIM_PITCH_DOWN          0x2000
 #define ADA_AIM_PITCH_LEVEL         0x4000
@@ -238,7 +238,7 @@ typedef struct NpcPartnerAiActor {
         s32 status_word;
         struct {
             u16 floor_y;
-            union { u16 h; struct { u8 hi; u8 lo; } b; } status_flags;
+            union { u16 h; struct { RE2_BE_PAIR(u8 hi, u8 lo); } b; } status_flags;
         } fields;
     } status;
     u8 pad_1ac[0x34];
@@ -1924,7 +1924,7 @@ void adaai_anim_idle_stance(Re2Actor *actor) {
     case PARTNER_ANIM_INIT:
         v = anim_ids.a[actor->anim_slot];
         actor->routine.bytes.routine_2 = 1;
-        actor->anim_state.s_word = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
+        actor->anim_state.s_word = RE2_BE4((v << 24) + NPC_ANIM_FLAGS_NORMAL);
     case PARTNER_ANIM_STEP:
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_tbl), RE2_PTR(void, actor->anim_data), NPC_ANIM_SPEED_PARTNER);
         break;
@@ -2112,7 +2112,7 @@ void adaai_anim_walk_step(Re2Actor *actor) {
     tbl = *(const S16x3 *)k_partner_walk_anim_ids;
     switch (((Re2Actor *)actor)->routine.bytes.routine_2) {
     case PARTNER_ANIM_INIT:
-        actor->anim_state.s_word = (tbl.a[actor->anim_slot] << 24) + NPC_ANIM_FLAGS_NORMAL;
+        actor->anim_state.s_word = RE2_BE4((tbl.a[actor->anim_slot] << 24) + NPC_ANIM_FLAGS_NORMAL);
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
         actor->timer = ADA_WALK_STOP_TIMEOUT;
         actor->turn_step = ADA_WALK_STOP_TIMEOUT;
@@ -2247,7 +2247,7 @@ void adaai_anim_run_step(Re2Actor *actor) {
     case PARTNER_ANIM_INIT: {
         u8 b = tab.a[actor->anim_slot];
         actor->routine.bytes.routine_2 = 1;
-        actor->anim_state.s_word = (b << 24) + NPC_ANIM_FLAGS_NORMAL;
+        actor->anim_state.s_word = RE2_BE4((b << 24) + NPC_ANIM_FLAGS_NORMAL);
     }
     case PARTNER_ANIM_STEP:
         actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->anim_tbl), RE2_PTR(void, actor->anim_data), 0);
@@ -2297,7 +2297,7 @@ void adaai_anim_sidestep_step(Re2Actor *actor, s32 anim_table, s32 anim_data) {
     tbl = k_partner_sidestep_anim_ids;
     switch (actor->routine.bytes.routine_2) {
     case PARTNER_ANIM_INIT:
-        actor->anim_state.s_word = ((u32)tbl.a[actor->anim_slot] << 24) + NPC_ANIM_FLAGS_NORMAL;
+        actor->anim_state.s_word = RE2_BE4(((u32)tbl.a[actor->anim_slot] << 24) + NPC_ANIM_FLAGS_NORMAL);
         actor->routine.bytes.routine_2 = 1;
         actor->swing_mode = 0;
         v = actor_calc_turn_step_xz(&g_player_actor, actor->pos_x.w, actor->pos_z.w, 1);
@@ -2343,7 +2343,7 @@ void adaai_anim_turn_in_place(NpcPartnerAiActor *actor) {
         actor->routine.bytes.routine_2 = 1;
         actor->move_speed = 0;
         actor->turn_speed = 0;
-        actor->anim_state.s_word = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
+        actor->anim_state.s_word = RE2_BE4((v << 24) + NPC_ANIM_FLAGS_NORMAL);
     case PARTNER_ANIM_STEP:
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->goal_x), RE2_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
         flags = *RE2_PTR_GET(actor->anim_event_ptr, s32);

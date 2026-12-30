@@ -35,18 +35,18 @@
 #define CROW_ANIM_STEP_NORMAL       0x200
 #define CROW_ANIM_STEP_REV          0x10200
 #define CROW_ANIM_FLAGS_STD         0x700
-#define CROW_ANIM_PERCH_LOOK        0x01000700
-#define CROW_ANIM_PERCH_RUFFLE      0x02000700
-#define CROW_ANIM_FLY_GLIDE         0x03000700
-#define CROW_ANIM_FLY_FLAP          0x04000700
-#define CROW_ANIM_PECK              0x05000700
-#define CROW_ANIM_TAKEOFF_DROP      0x06000700
-#define CROW_ANIM_TAKEOFF_UP        0x07000700
-#define CROW_ANIM_LAND_SETTLE       0x08000700
-#define CROW_ANIM_STUN_AIR          0x09000700
-#define CROW_ANIM_HOP_LAND          0x0A000700
-#define CROW_ANIM_GROUND_DAZE       0x0B000700
-#define CROW_ANIM_WALL_DIE          0x04000000
+#define CROW_ANIM_PERCH_LOOK        RE2_BE4(0x01000700)
+#define CROW_ANIM_PERCH_RUFFLE      RE2_BE4(0x02000700)
+#define CROW_ANIM_FLY_GLIDE         RE2_BE4(0x03000700)
+#define CROW_ANIM_FLY_FLAP          RE2_BE4(0x04000700)
+#define CROW_ANIM_PECK              RE2_BE4(0x05000700)
+#define CROW_ANIM_TAKEOFF_DROP      RE2_BE4(0x06000700)
+#define CROW_ANIM_TAKEOFF_UP        RE2_BE4(0x07000700)
+#define CROW_ANIM_LAND_SETTLE       RE2_BE4(0x08000700)
+#define CROW_ANIM_STUN_AIR          RE2_BE4(0x09000700)
+#define CROW_ANIM_HOP_LAND          RE2_BE4(0x0A000700)
+#define CROW_ANIM_GROUND_DAZE       RE2_BE4(0x0B000700)
+#define CROW_ANIM_WALL_DIE          RE2_BE4(0x04000000)
 #define CROW_HOP_TOTAL_FRAMES       39
 
 /* Collision, shadow, and head-spring geometry */
@@ -191,8 +191,7 @@ typedef struct {
 typedef union {
     s32 full;
     struct {
-        s16 hi;
-        Re2I16 lo;
+        RE2_BE_PAIR(s16 hi, Re2I16 lo);
     } half;
 } CrowSplit32;
 typedef s32 (*CrowPlPeckedCbFn)(void);
@@ -258,8 +257,7 @@ typedef struct CrowActor {
     union {
         u16 flags;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } bytes;
     } attr; /* 0x1aa */
     s32 move_flags; /* 0x1ac */
@@ -285,8 +283,7 @@ typedef struct CrowActor {
         s16 s;
         u16 u;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } bytes;
     } phase_timer; /* 0x1f4 */
     s16 sub_timer; /* 0x1f6 */
@@ -725,7 +722,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->routine.s.lo.b.r2 = 7;
         break;
     case CROW_PERCH_CAW_INIT:
-        actor->anim_cmd.uword = (((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD;
+        actor->anim_cmd.uword = RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD);
         actor->sub.f.action_timer.u = 5;
         actor->routine.s.lo.b.r2 = CROW_PERCH_CAW_DELAY;
         break;
@@ -742,7 +739,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->routine.s.lo.b.r2 = CROW_PERCH_LOOK_OPEN;
         break;
     case CROW_PERCH_RUFFLE_INIT:
-        actor->anim_cmd.uword = (((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16) + CROW_ANIM_PERCH_RUFFLE;
+        actor->anim_cmd.uword = (RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16)) + CROW_ANIM_PERCH_RUFFLE);
         actor->routine.s.lo.b.r2 = 8;
         break;
     case CROW_PERCH_HOP_INIT:
@@ -798,7 +795,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         crow_sync_perch_pos(actor);
         if (actor->anim_cmd.bytes.frame == actor->sub.f.action_timer.u) {
             actor->routine.s.lo.b.r2 = CROW_PERCH_HOP_RETURN;
-            actor->anim_cmd.uword = ((CROW_HOP_TOTAL_FRAMES - actor->sub.f.action_timer.u) << 16) + CROW_ANIM_HOP_LAND;
+            actor->anim_cmd.uword = (RE2_BE4(((CROW_HOP_TOTAL_FRAMES - actor->sub.f.action_timer.u) << 16)) + CROW_ANIM_HOP_LAND);
         }
         break;
     case CROW_PERCH_HOP_RETURN:
@@ -851,7 +848,7 @@ void crow_takeoff_up_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (!(actor_rand_u8() & 7)) {
             crow_spawn_feathers_fx((Re2Actor *)actor, 1);
         }
-        actor->anim_cmd.word = (r << 16) + CROW_ANIM_TAKEOFF_UP;
+        actor->anim_cmd.word = (RE2_BE4((r << 16)) + CROW_ANIM_TAKEOFF_UP);
         actor->sub.f.wall_hit_cnt.s = 0;
         actor->vel_x.s = (actor_rand_u8() & BIT_MASK_5) + CROW_VEL_X_TAKEOFF_BASE;
         actor->vel_y = -CROW_VEL_Y_TAKEOFF_INIT;
@@ -922,7 +919,7 @@ void crow_takeoff_drop_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor_rand_u8() & 1) {
             sndmgr_queue_actor_sfx(1, actor);
         }
-        actor->anim_cmd.word = ((actor_rand_u8() & 7) << 16) + CROW_ANIM_TAKEOFF_DROP;
+        actor->anim_cmd.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + CROW_ANIM_TAKEOFF_DROP);
         actor->sub.f.wall_hit_cnt.s = 0;
         actor->vel_x.s = (actor_rand_u8() & 7) + CROW_VEL_X_DROP_BASE;
         actor->sub.f.action_timer.u = CROW_TAKEOFF_DROP_FRAMES;

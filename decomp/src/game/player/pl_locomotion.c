@@ -87,13 +87,13 @@
 #define PL_RTN_IDLE                 RE2_RTN_MOVE_0
 #define PL_RTN_WALK                 RE2_RTN_MOVE_1
 #define PL_RTN_RUN                  RE2_RTN_MOVE_2
-#define PL_RTN_WALK_BACK            0x01030000
-#define PL_RTN_TURN                 0x01040000
-#define PL_RTN_AIM                  0x01050000
-#define PL_RTN_WALK_SLOW            0x010A0000
+#define PL_RTN_WALK_BACK            RE2_BE4(0x01030000)
+#define PL_RTN_TURN                 RE2_BE4(0x01040000)
+#define PL_RTN_AIM                  RE2_BE4(0x01050000)
+#define PL_RTN_WALK_SLOW            RE2_BE4(0x010A0000)
 
 /* Animation, sound, water, tofu, and AI targeting constants */
-#define PL_ANIM_INIT_POSE           0x02000000
+#define PL_ANIM_INIT_POSE           RE2_BE4(0x02000000)
 #define PL_ANIM_STEP_INIT           0x100
 #define PL_ANIM_STEP_NORMAL         0x200
 #define PL_ANIM_STATE_FLAGS_STD     0x700
@@ -163,8 +163,7 @@ typedef struct PlLocomotionActor {
     union {
         u16 id;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } wpn_id;
     u16 col_flg;
@@ -677,7 +676,7 @@ void pl_anim_idle(Re2Actor *player) {
     case PL_ANIM_STEP_ENTER:
         v = k_pl_idle_anim_ids[player->anim_slot];
         player->routine.bytes.routine_2 = 1;
-        player->anim_state.s_word = (v << 24) + PL_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((v << 24) + PL_ANIM_STATE_FLAGS_STD);
         player->anim_state.sbytes.routine_2 = 7;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
@@ -773,7 +772,7 @@ void pl_anim_walk(Re2Actor *player) {
 
     switch (player->routine.bytes.routine_2) {
     case PL_ANIM_STEP_ENTER:
-        player->anim_state.s_word = (k_pl_walk_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((k_pl_walk_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD);
         player->routine.bytes.routine_2 = 1;
         player->anim_state.sbytes.routine_2 = 7;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
@@ -895,7 +894,7 @@ void pl_anim_run(Re2Actor *player) {
             {
                 u8 b = k_pl_run_anim_ids[player->anim_slot];
                 player->routine.bytes.routine_2 = 1;
-                player->anim_state.s_word = (b << 24) + PL_ANIM_STATE_FLAGS_STD;
+                player->anim_state.s_word = RE2_BE4((b << 24) + PL_ANIM_STATE_FLAGS_STD);
             }
             player->anim_state.sbytes.routine_2 = 7;
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
@@ -1018,7 +1017,7 @@ void pl_anim_walk_back(Re2Actor *player, s32 anim_chunk, s32 anim_delta) {
 
     switch (player->routine.bytes.routine_2) {
     case PL_ANIM_STEP_ENTER:
-        player->anim_state.s_word = (k_pl_walk_back_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((k_pl_walk_back_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD);
         player->routine.bytes.routine_2 = 1;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;

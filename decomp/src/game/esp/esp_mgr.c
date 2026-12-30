@@ -149,8 +149,7 @@ typedef struct {
     union {
         s32 w;
         struct {
-            s16 hi;
-            s16 lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } h;
     } offset_z_clut;
     s32 world_pos_xy;
@@ -258,8 +257,7 @@ typedef struct {
     union {
         s32 w;
         struct {
-            s16 hi;
-            s16 lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } h;
     } offset_z_clut;
     s32 world_pos_xy;
@@ -292,8 +290,7 @@ typedef struct {
     union {
         s32 w;
         struct {
-            s16 hi;
-            s16 lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } h;
     } offset_z_clut;
     s32 world_pos_xy;
@@ -351,8 +348,7 @@ typedef struct {
     union {
         u16 h;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } flags;
     u8 parent_idx;
@@ -1454,17 +1450,17 @@ void esp_swizzle_blood_clut(u16 *dst_end, u16 *src_end, s32 count) {
         while (count != 0) {
             src_end--;
             dst_end--;
-            v = *src_end;
+            v = RE2_BE16(*src_end);
             count--;
-            *dst_end = (v >> 10) | ((v << 10) & ~ESP_CLUT_GREEN_HI_CLEAR) | (v & ESP_CLUT_GREEN_KEEP_MASK);
+            *dst_end = RE2_BE16((v >> 10) | ((v << 10) & ~ESP_CLUT_GREEN_HI_CLEAR) | (v & ESP_CLUT_GREEN_KEEP_MASK));
         }
     } else if (*(s32 *)g_game_state == g_esp_blood_clut_modes[1]) {
         while (count != 0) {
             src_end--;
             dst_end--;
-            v = *src_end;
+            v = RE2_BE16(*src_end);
             count--;
-            *dst_end = (v >> 5) | ((v << 5) & ESP_CLUT_BLUE_MID_MASK) | (v & BIT_MASK_6);
+            *dst_end = RE2_BE16((v >> 5) | ((v << 5) & ESP_CLUT_BLUE_MID_MASK) | (v & BIT_MASK_6));
         }
     } else {
         while (count != 0) {

@@ -62,12 +62,10 @@ typedef union Re2Split32 {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } Re2Split32;
 

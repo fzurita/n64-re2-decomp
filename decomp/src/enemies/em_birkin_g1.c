@@ -163,19 +163,19 @@
 #define G1_PL_SLIDE_VEL_STOP_DEC       0x14
 
 /* Birkin G1 AI routine words & packed animation command words */
-#define G1_RTN_WALK                    0x01010000
-#define G1_RTN_PIPE_SWING              0x01020000
-#define G1_RTN_PIPE_JAB                0x01030000
-#define G1_RTN_BACKSTEP                0x01040000
-#define G1_RTN_BACKSTEP_ALT            0x01040200
-#define G1_RTN_OVERHEAD_SMASH          0x01050000
-#define G1_RTN_PIPE_CLANG              0x01060000
-#define G1_RTN_SMASH_START             0x01070000
-#define G1_RTN_RAGE_ROAR               0x01080000
-#define G1_RTN_RETREAT_JUMP            0x01090000
+#define G1_RTN_WALK                    RE2_BE4(0x01010000)
+#define G1_RTN_PIPE_SWING              RE2_BE4(0x01020000)
+#define G1_RTN_PIPE_JAB                RE2_BE4(0x01030000)
+#define G1_RTN_BACKSTEP                RE2_BE4(0x01040000)
+#define G1_RTN_BACKSTEP_ALT            RE2_BE4(0x01040200)
+#define G1_RTN_OVERHEAD_SMASH          RE2_BE4(0x01050000)
+#define G1_RTN_PIPE_CLANG              RE2_BE4(0x01060000)
+#define G1_RTN_SMASH_START             RE2_BE4(0x01070000)
+#define G1_RTN_RAGE_ROAR               RE2_BE4(0x01080000)
+#define G1_RTN_RETREAT_JUMP            RE2_BE4(0x01090000)
 #define G1_RTN_PAIR_RETREAT_JUMP       0x109
-#define G1_PL_RTN_KNOCKBACK_SLIDE      0x02050100
-#define G1_PL_RTN_SMASH_DEATH          0x06000000
+#define G1_PL_RTN_KNOCKBACK_SLIDE      RE2_BE4(0x02050100)
+#define G1_PL_RTN_SMASH_DEATH          RE2_BE4(0x06000000)
 
 #define G1_ANIM_SPD_HALF               0x80
 #define G1_ANIM_SPD_1X                 0x100
@@ -185,27 +185,27 @@
 
 #define G1_ANIM_FLAGS_STD              0x300
 #define G1_ANIM_IDLE                   0x1F00
-#define G1_ANIM_WALK_NORM              0x01001F00
-#define G1_ANIM_PL_SLIDE_A             0x01060300
-#define G1_ANIM_PL_SLIDE_B             0x02000300
-#define G1_ANIM_JAB_A                  0x02000F00
-#define G1_ANIM_JAB_B                  0x020A0F00
-#define G1_ANIM_SWING_BASE             0x04000000
-#define G1_ANIM_COUNTER_SWING          0x04210300
-#define G1_ANIM_SMASH                  0x06000F00
-#define G1_ANIM_CLANG_RECOIL           0x07000200
-#define G1_ANIM_PL_SMASH_DEATH         0x07000300
-#define G1_ANIM_SWING_FOLLOW_BASE      0x08000000
-#define G1_ANIM_COUNTER_FOLLOW         0x08000300
-#define G1_ANIM_SWING_RAGE_BASE        0x0B000000
-#define G1_ANIM_WALK_RAGE              0x0C001F00
-#define G1_ANIM_RETREAT_WALK           0x0E001F00
-#define G1_ANIM_MUTATE_TRANSFORM       0x0F001F00
-#define G1_ANIM_RETREAT_JUMP           0x10001F00
-#define G1_ANIM_ROAR_RAGE              0x11000700
-#define G1_ANIM_MUTATE_PIPE_GRAB       0x12001F00
-#define G1_ANIM_MUTATE_ROAR            0x13001F00
-#define G1_ANIM_IMPLANT_POSE           0x14000000
+#define G1_ANIM_WALK_NORM              RE2_BE4(0x01001F00)
+#define G1_ANIM_PL_SLIDE_A             RE2_BE4(0x01060300)
+#define G1_ANIM_PL_SLIDE_B             RE2_BE4(0x02000300)
+#define G1_ANIM_JAB_A                  RE2_BE4(0x02000F00)
+#define G1_ANIM_JAB_B                  RE2_BE4(0x020A0F00)
+#define G1_ANIM_SWING_BASE             RE2_BE4(0x04000000)
+#define G1_ANIM_COUNTER_SWING          RE2_BE4(0x04210300)
+#define G1_ANIM_SMASH                  RE2_BE4(0x06000F00)
+#define G1_ANIM_CLANG_RECOIL           RE2_BE4(0x07000200)
+#define G1_ANIM_PL_SMASH_DEATH         RE2_BE4(0x07000300)
+#define G1_ANIM_SWING_FOLLOW_BASE      RE2_BE4(0x08000000)
+#define G1_ANIM_COUNTER_FOLLOW         RE2_BE4(0x08000300)
+#define G1_ANIM_SWING_RAGE_BASE        RE2_BE4(0x0B000000)
+#define G1_ANIM_WALK_RAGE              RE2_BE4(0x0C001F00)
+#define G1_ANIM_RETREAT_WALK           RE2_BE4(0x0E001F00)
+#define G1_ANIM_MUTATE_TRANSFORM       RE2_BE4(0x0F001F00)
+#define G1_ANIM_RETREAT_JUMP           RE2_BE4(0x10001F00)
+#define G1_ANIM_ROAR_RAGE              RE2_BE4(0x11000700)
+#define G1_ANIM_MUTATE_PIPE_GRAB       RE2_BE4(0x12001F00)
+#define G1_ANIM_MUTATE_ROAR            RE2_BE4(0x13001F00)
+#define G1_ANIM_IMPLANT_POSE           RE2_BE4(0x14000000)
 
 /* Birkin G1 movement, timers, morph weights, FX, SFX, and rumble */
 #define G1_TURN_SPD_SLOW               0x10
@@ -510,12 +510,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } BirkinG1Split32;
 typedef struct {
@@ -583,8 +581,7 @@ typedef struct {
 typedef union {
     s16 s;
     struct {
-        s8 hi;
-        s8 lo;
+        RE2_BE_PAIR(s8 hi, s8 lo);
     } b;
 } BirkinG1S16Split;
 typedef struct { u8 b[5]; } BirkinG1FacePolyGrpA;
@@ -1400,13 +1397,13 @@ void birkin_g1_pipe_swing_exec(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data
         if (actor->swing_mode == 0) {
             if (actor->anim_cmd.b.b1 == G1_SWING_FOLLOW_FRAME_A) {
                 if (actor->swing_hit_flg == 0 || !(actor_rand_u8() & 3)) {
-                    actor->anim_cmd.w = (tbl.e[actor->ai_flags.u & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
+                    actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags.u & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
                     actor->swing_hit_flg = 1;
                 }
             }
         } else {
             if (actor->anim_cmd.b.b1 == G1_SWING_FOLLOW_FRAME_B && actor->swing_hit_flg == 0) {
-                actor->anim_cmd.w = (tbl.e[actor->ai_flags.u & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
+                actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags.u & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
                 actor->swing_hit_flg = 1;
             }
         }
@@ -1441,12 +1438,12 @@ void birkin_g1_pipe_swing_exec(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data
                     }
                     pl_apply_damage(G1_SWING_DAMAGE, 1);
                     if (actor->swing_mode == 0) {
-                        g_player_state_word = ((back + 4) << 16) + RE2_RTN_DAMAGE_0;
+                        g_player_state_word = (RE2_BE4(((back + 4) << 16)) + RE2_RTN_DAMAGE_0);
                         if (back == 0) {
                             ((Re2GameState *)g_game_state)->pl_rot_y = dir + ANGLE_180;
                         }
                     } else {
-                        g_player_state_word = ((back + 4) << 16) + RE2_RTN_DAMAGE_0;
+                        g_player_state_word = (RE2_BE4(((back + 4) << 16)) + RE2_RTN_DAMAGE_0);
                         if (back == 0 && actor->swing_hit_flg == 0) {
                             g_player_state_word = G1_PL_RTN_KNOCKBACK_SLIDE;
                             ((Re2GameState *)g_game_state)->player_anim_id = 5;
@@ -2781,7 +2778,7 @@ void birkin_g1_damage_flinch(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) 
     step = actor->state.b.b2;
     switch (step) {
     case G1_FLINCH_INIT:
-        actor->anim_cmd.w = (s32)(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
+        actor->anim_cmd.w = (s32)RE2_BE4(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
         actor->state.b.b2 = 1U;
         actor->ai_flags.u |= G1_AI_FLG_IN_FLINCH;
         if (actor->state.b.b1 == WPN_GRENADE_ACID) {
@@ -3117,7 +3114,7 @@ void birkin_g1_die_counter_retreat(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_
     actor->hp = 0;
     switch (actor->state.b.b2) {
     case G1_DIE_COUNTER_INIT:
-        actor->anim_cmd.w = ((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD;
+        actor->anim_cmd.w = RE2_BE4(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
         actor->eyelid_state.s = 2;
         actor->state.b.b2 = 1;
         actor->eyelid_step.s = 0;
@@ -3205,7 +3202,7 @@ void birkin_g1_die_counter_retreat(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_
                     dir = ang - ANGLE_270;
                 }
                 pl_apply_damage(G1_SWING_DAMAGE, 1);
-                g_player_state_word = ((back + 4) << G1_STATE_SUB_SHIFT) + RE2_RTN_DAMAGE_0;
+                g_player_state_word = (RE2_BE4(((back + 4) << G1_STATE_SUB_SHIFT)) + RE2_RTN_DAMAGE_0);
                 if (back == 0) {
                     ((Re2GameState *)g_game_state)->pl_rot_y = dir + ANGLE_180;
                 }
@@ -3238,7 +3235,7 @@ void birkin_g1_player_hit_knockback(BirkinG1Actor *actor, s32 anim_hdr, s32 anim
     switch (actor->state.b.b2) {
     case G1_PL_KNOCKBACK_INIT:
         actor->state.b.b2 = 1;
-        actor->anim_cmd.w = (actor->state.b.b1 << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD;
+        actor->anim_cmd.w = RE2_BE4((actor->state.b.b1 << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
         ((Re2GameState *)g_game_state)->status_flg |= G1_GAME_EVENT_LOCK_FLG;
         actor->room_flags.s = 1;
         actor->invuln_timer.u |= G1_INVULN_FLG;

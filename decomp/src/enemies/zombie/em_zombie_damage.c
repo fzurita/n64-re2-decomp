@@ -7,12 +7,12 @@
 
 /* Packed zombie routine state words */
 #define ZOMBIE_RTN_MAIN_MASK            0xFF000000
-#define ZOMBIE_RTN_WALK_RESUME          0x01010100
-#define ZOMBIE_RTN_LUNGE_GRAB           0x01030000
-#define ZOMBIE_RTN_CHARGE               0x010B0000
-#define ZOMBIE_RTN_TURN_CHASE           0x010C0000
-#define ZOMBIE_RTN_CORPSE               0x07000000
-#define ZOMBIE_RTN_CORPSE_INSTANT       0x07090000
+#define ZOMBIE_RTN_WALK_RESUME          RE2_BE4(0x01010100)
+#define ZOMBIE_RTN_LUNGE_GRAB           RE2_BE4(0x01030000)
+#define ZOMBIE_RTN_CHARGE               RE2_BE4(0x010B0000)
+#define ZOMBIE_RTN_TURN_CHASE           RE2_BE4(0x010C0000)
+#define ZOMBIE_RTN_CORPSE               RE2_BE4(0x07000000)
+#define ZOMBIE_RTN_CORPSE_INSTANT       RE2_BE4(0x07090000)
 
 /* Packed animation command words, blend flags, and step speeds */
 #define ZOMBIE_ANIM_ID_SHIFT            24
@@ -20,9 +20,9 @@
 #define ZOMBIE_ANIM_FLAGS_BLEND_3       0x0300
 #define ZOMBIE_ANIM_FLAGS_BLEND_7       0x0700
 #define ZOMBIE_ANIM_FLAGS_BLEND_15      0x0F00
-#define ZOMBIE_ANIM_HEADSHOT_FALL       0x01000F00
-#define ZOMBIE_ANIM_CRAWL_IDLE          0x05000F00
-#define ZOMBIE_ANIM_CRAWL_HIT           0x06000300
+#define ZOMBIE_ANIM_HEADSHOT_FALL       RE2_BE4(0x01000F00)
+#define ZOMBIE_ANIM_CRAWL_IDLE          RE2_BE4(0x05000F00)
+#define ZOMBIE_ANIM_CRAWL_HIT           RE2_BE4(0x06000300)
 #define ZOMBIE_SKEL_STEP_SLOW           0x0100
 #define ZOMBIE_SKEL_STEP_NORMAL         0x0200
 #define ZOMBIE_SKEL_STEP_ONCE           0x0400
@@ -1283,7 +1283,7 @@ void zombie_crawl_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
     case ZOMBIE_CRAWL_DMG_INIT:
         {
             Re2PartsWork *p;
-            actor->anim.s_word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_CRAWL_HIT;
+            actor->anim.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_CRAWL_HIT);
             p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             actor->state.bytes.routine_2 = 1;
             sv.vx = 0;

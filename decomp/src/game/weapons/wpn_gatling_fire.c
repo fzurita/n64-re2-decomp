@@ -2,9 +2,9 @@
 #include "re2_types.h"
 #include "re2_constants.h"
 
-#define GATLING_ANIM_SPINUP      0x0A000700
-#define GATLING_ANIM_FIRE_LOOP   0x0B000700
-#define GATLING_ANIM_WIND_DOWN   0x0D000700
+#define GATLING_ANIM_SPINUP      RE2_BE4(0x0A000700)
+#define GATLING_ANIM_FIRE_LOOP   RE2_BE4(0x0B000700)
+#define GATLING_ANIM_WIND_DOWN   RE2_BE4(0x0D000700)
 #define PL_ACTION_FIRING         0x4000
 #define WPN_ID_MASK              0xFFF
 #define SFX_GATLING_FIRE_START   0x010B0001
@@ -16,10 +16,10 @@
 #define PL_INPUT_FIRE            0x40
 #define PL_INPUT_TURN_LEFT       8
 #define PL_INPUT_TURN_RIGHT      2
-#define PL_WPN_STATE_AIM_IDLE    0x100
-#define PL_WPN_STATE_REFIRE      0x201
-#define PL_WPN_STATE_LOWER       0x300
-#define PL_WPN_STATE_RELOAD      0x400
+#define PL_WPN_STATE_AIM_IDLE    RE2_BE2(0x100)
+#define PL_WPN_STATE_REFIRE      RE2_BE2(0x201)
+#define PL_WPN_STATE_LOWER       RE2_BE2(0x300)
+#define PL_WPN_STATE_RELOAD      RE2_BE2(0x400)
 #define GATLING_TURN_SPEED       8
 
 typedef struct {

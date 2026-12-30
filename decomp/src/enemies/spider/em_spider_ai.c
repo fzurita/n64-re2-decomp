@@ -6,34 +6,34 @@
 #include "re2_constants.h"
 
 /* Spider AI routine state words */
-#define SPIDER_RTN_FLOOR_WALK          0x01010000
-#define SPIDER_RTN_WALL_DROP           0x01040000
-#define SPIDER_RTN_TURN_TARGET         0x01050000
-#define SPIDER_RTN_MELEE_ATTACK        0x01070000
-#define SPIDER_RTN_SPIT_ATTACK         0x01080000
-#define SPIDER_RTN_EVADE               0x01090000
-#define SPIDER_RTN_CORPSE              0x07000000
+#define SPIDER_RTN_FLOOR_WALK          RE2_BE4(0x01010000)
+#define SPIDER_RTN_WALL_DROP           RE2_BE4(0x01040000)
+#define SPIDER_RTN_TURN_TARGET         RE2_BE4(0x01050000)
+#define SPIDER_RTN_MELEE_ATTACK        RE2_BE4(0x01070000)
+#define SPIDER_RTN_SPIT_ATTACK         RE2_BE4(0x01080000)
+#define SPIDER_RTN_EVADE               RE2_BE4(0x01090000)
+#define SPIDER_RTN_CORPSE              RE2_BE4(0x07000000)
 #define SPIDER_SUB_STEP_1              0x100
 
 /* Spider packed animation control words & playback speeds */
 #define SPIDER_ANIM_SPD_STD            0x400
 #define SPIDER_ANIM_SPD_DEATH          0x200
 #define SPIDER_ANIM_FLAGS_STD          0x300
-#define SPIDER_ANIM_FLINCH             0x01000300
+#define SPIDER_ANIM_FLINCH             RE2_BE4(0x01000300)
 #define SPIDER_ANIM_WALL_DROP_START    0x01090000
-#define SPIDER_ANIM_WALK_TURN          0x02000300
-#define SPIDER_ANIM_TURN_RAND          0x03000300
-#define SPIDER_ANIM_REAR_UP            0x04000300
-#define SPIDER_ANIM_LUNGE              0x05000300
-#define SPIDER_ANIM_LUNGE_RECOVER      0x07000300
-#define SPIDER_ANIM_EVADE              0x08000300
-#define SPIDER_ANIM_DROP_LAND          0x09000300
-#define SPIDER_ANIM_SPIT_FIRE          0x0A000300
-#define SPIDER_ANIM_SPIT_WINDUP        0x0B000300
-#define SPIDER_ANIM_DIE_COLLAPSE       0x0C000700
-#define SPIDER_ANIM_DIE_CEIL_FALL      0x0C090000
-#define SPIDER_ANIM_DIE_TWITCH         0x0D000700
-#define SPIDER_ANIM_SURFACE_CLIMB      0x0E000300
+#define SPIDER_ANIM_WALK_TURN          RE2_BE4(0x02000300)
+#define SPIDER_ANIM_TURN_RAND          RE2_BE4(0x03000300)
+#define SPIDER_ANIM_REAR_UP            RE2_BE4(0x04000300)
+#define SPIDER_ANIM_LUNGE              RE2_BE4(0x05000300)
+#define SPIDER_ANIM_LUNGE_RECOVER      RE2_BE4(0x07000300)
+#define SPIDER_ANIM_EVADE              RE2_BE4(0x08000300)
+#define SPIDER_ANIM_DROP_LAND          RE2_BE4(0x09000300)
+#define SPIDER_ANIM_SPIT_FIRE          RE2_BE4(0x0A000300)
+#define SPIDER_ANIM_SPIT_WINDUP        RE2_BE4(0x0B000300)
+#define SPIDER_ANIM_DIE_COLLAPSE       RE2_BE4(0x0C000700)
+#define SPIDER_ANIM_DIE_CEIL_FALL      RE2_BE4(0x0C090000)
+#define SPIDER_ANIM_DIE_TWITCH         RE2_BE4(0x0D000700)
+#define SPIDER_ANIM_SURFACE_CLIMB      RE2_BE4(0x0E000300)
 
 /* Spider be_flg, collision, keyframe, game-state, and part flags */
 #define SPIDER_GAME_PARTNER_ACTIVE_FLG 0x10000000
@@ -358,20 +358,16 @@ typedef union {
         s32 z;
     } w;
     struct {
-        s16 x_hi;
-        s16 x_lo;
-        s16 y_hi;
-        s16 y_lo;
-        s16 z_hi;
-        s16 z_lo;
+        RE2_BE_PAIR(s16 x_hi, s16 x_lo);
+        RE2_BE_PAIR(s16 y_hi, s16 y_lo);
+        RE2_BE_PAIR(s16 z_hi, s16 z_lo);
     } h;
 } SpiderPos3;
 
 typedef union {
     u32 w;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
 } SpiderU32Split;
 
@@ -622,7 +618,7 @@ void spider_floor_walk(SpiderActor *work, s32 anim_data, s32 anim_work) {
             s32 mot = k_spider_floor_walk_params[work->routine.bytes.routine_1 - 1].be_flg;
             work->routine.bytes.routine_2 = 1;
             work->spd.s.z = 0;
-            work->anim_ctrl = (mot << 24) + SPIDER_ANIM_FLAGS_STD;
+            work->anim_ctrl = RE2_BE4((mot << 24) + SPIDER_ANIM_FLAGS_STD);
         }
         work->turn_timer = actor_rand_u8() & SPIDER_WALK_TIMER_MASK;
     case SPIDER_WALK_STEP:
@@ -677,7 +673,7 @@ void spider_turn_toward_target(SpiderActor *work, s32 anim_data, s32 anim_work) 
 
     switch (work->routine.bytes.routine_2) {
     case SPIDER_TURN_TGT_INIT:
-        work->anim_ctrl = (tbl.e[work->routine.bytes.routine_1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD;
+        work->anim_ctrl = RE2_BE4((tbl.e[work->routine.bytes.routine_1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD);
         work->routine.bytes.routine_2 = 1;
         work->action_timer.s = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_TURN_BASE;
     case SPIDER_TURN_TGT_STEP:
@@ -1595,7 +1591,7 @@ void spider_damage_floor_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work
         if (actor->routine.bytes.routine_1 == 1 || ((actor->damage_tier / 3) & BYTE_MASK) == 0) {
             actor->routine.s_word = SPIDER_RTN_EVADE;
         } else {
-            actor->routine.s_word = (k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT) + RE2_RTN_MOVE_0;
+            actor->routine.s_word = (RE2_BE4((k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT)) + RE2_RTN_MOVE_0);
         }
         return;
     }
@@ -1606,7 +1602,7 @@ void spider_damage_ceiling_flinch(SpiderActor *actor, s32 anim_data, s32 anim_wo
 
     sub = &actor->ai.sub;
     if (sub->surface_active_flg.u != 0) {
-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3 + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3) + RE2_RTN_MOVE_0);
         if (actor->ai.sub.hit_weapon_id != 1) {
             spider_spawn_fx((Re2Actor *)actor, 0, 0);
         }
@@ -1626,7 +1622,7 @@ void spider_damage_wall_flinch(SpiderActor *actor, s32 anim_data, s32 anim_work)
     }
     if (sub->surface_active_flg.u != 0) {
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
         spider_ai_dispatch(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work));
         return;
     }
@@ -1662,7 +1658,7 @@ void spider_damage_ceiling_knock_dispatch(SpiderActor *actor, s32 anim_data, s32
     if (sub->surface_active_flg.u != 0) {
         spider_sever_random_leg(actor);
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
         spider_ai_dispatch(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work));
         return;
     }
@@ -1751,7 +1747,7 @@ void spider_damage_wall_knock_dispatch(SpiderActor *actor, s32 anim_data, s32 an
     if (sub->surface_active_flg.u != 0) {
         spider_sever_random_leg(actor);
         saved_rno_3 = sub->saved_rno_3;
-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
         spider_ai_dispatch(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work));
         return;
     }
@@ -1947,7 +1943,7 @@ void spider_damage_flame_tick(SpiderActor *actor, s32 anim_data, s32 anim_work) 
         sub->flame_tick_timer = SPIDER_TIMER_FLAME_TICK;
     }
     saved_rno_3 = sub->saved_rno_3;
-    actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
+    actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
     spider_ai_dispatch(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work));
 }
 

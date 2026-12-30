@@ -7,15 +7,15 @@
 
 #define ZOMBIE_ANIM_BLEND_7         0x0700
 #define ZOMBIE_ANIM_BLEND_15        0x0F00
-#define ZOMBIE_ANIM_FRAME_3         0x00030000
+#define ZOMBIE_ANIM_FRAME_3         RE2_BE4(0x00030000)
 #define ZOMBIE_ANIM_STEP_NORM       0x0100
 #define ZOMBIE_ANIM_STEP_FAST       0x0200
-#define ZOMBIE_ANIM_STEP_REV        0x00010100
-#define ZOMBIE_ANIM_FEAST_STAND     0x15000F00
-#define ZOMBIE_ANIM_FALL_DOWN       0x0A000F00
-#define ZOMBIE_ANIM_QTURN_TURN      0x19000700
-#define ZOMBIE_ANIM_QTURN_LUNGE     0x1B000700
-#define ZOMBIE_ANIM_VOMIT           0x11000F00
+#define ZOMBIE_ANIM_STEP_REV        RE2_BE4(0x00010100)
+#define ZOMBIE_ANIM_FEAST_STAND     RE2_BE4(0x15000F00)
+#define ZOMBIE_ANIM_FALL_DOWN       RE2_BE4(0x0A000F00)
+#define ZOMBIE_ANIM_QTURN_TURN      RE2_BE4(0x19000700)
+#define ZOMBIE_ANIM_QTURN_LUNGE     RE2_BE4(0x1B000700)
+#define ZOMBIE_ANIM_VOMIT           RE2_BE4(0x11000F00)
 #define ZOMBIE_ANIM_RESPAWN_IDLE    0x01000000
 #define ZOMBIE_EVENT_FLAG_TRIGGER   0x10000
 #define ZOMBIE_FEAST_BLOOD_ESP      0x13D0
@@ -60,10 +60,10 @@
 #define ZOMBIE_LOW_AIM_KEEP_MASK    0xF3FFFFFF
 #define ZOMBIE_LOW_AIM_SET_BIT      0x04000000
 #define ZOMBIE_RTN_CHASE            RE2_RTN_MOVE_1
-#define ZOMBIE_RTN_GRAB             0x01030000
-#define ZOMBIE_RTN_CRAWL            0x01050000
-#define ZOMBIE_RTN_CRAWL_DOWN       0x01050200
-#define ZOMBIE_RTN_CRAWL_HIT        0x01050600
+#define ZOMBIE_RTN_GRAB             RE2_BE4(0x01030000)
+#define ZOMBIE_RTN_CRAWL            RE2_BE4(0x01050000)
+#define ZOMBIE_RTN_CRAWL_DOWN       RE2_BE4(0x01050200)
+#define ZOMBIE_RTN_CRAWL_HIT        RE2_BE4(0x01050600)
 #define ZOMBIE_WINDOW_FLAG_ACTIVE   0x4000
 #define ZOMBIE_WINDOW_FLAG_HIT      0x8000
 #define ZOMBIE_WINDOW_CLEAR_HIT     0x7FFF
@@ -294,7 +294,7 @@ void zombie_feast_update(ZombieActionActor *zombie, s32 anim_tbl, s32 anim_data)
     switch (zombie->state.bytes.step) {
     case ZOMBIE_FEAST_INIT:
         zombie->state.bytes.step = 1;
-        zombie->anim_seq.word = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7;
+        zombie->anim_seq.word = RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7);
         zombie->col_flags |= ZOMBIE_COL_LOCK_BIT;
     case ZOMBIE_FEAST_CHEW:
         zombie->state.bytes.step += skelanim_step_euler_keyframe(zombie, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
@@ -313,7 +313,7 @@ void zombie_feast_update(ZombieActionActor *zombie, s32 anim_tbl, s32 anim_data)
         }
         break;
     case ZOMBIE_FEAST_LOOP:
-        zombie->anim_seq.word = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_FRAME_3;
+        zombie->anim_seq.word = (RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24)) + ZOMBIE_ANIM_FRAME_3);
         zombie->state.bytes.step = 1;
         break;
     case ZOMBIE_FEAST_STAND_INIT:
@@ -345,7 +345,7 @@ void zombie_feast_update(ZombieActionActor *zombie, s32 anim_tbl, s32 anim_data)
         break;
     case ZOMBIE_FEAST_TURN_INIT:
         zombie->state.bytes.step = 7;
-        zombie->anim_seq.word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_FEAST_STAND;
+        zombie->anim_seq.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_FEAST_STAND);
     case ZOMBIE_FEAST_TURN:
         actor_turn_toward_xz(zombie, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZOMBIE_TURN_SLOW);
         zombie->state.bytes.step += skelanim_step_euler_keyframe(zombie, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ZOMBIE_ANIM_STEP_REV);
@@ -367,7 +367,7 @@ void zombie_shove_back_update(ZombieActionActor *zombie, s32 anim_tbl, s32 anim_
     switch (zombie->state.bytes.step) {
     case ZOMBIE_SHOVE_INIT:
         zombie->variant = actor_rand_u8() & 1;
-        zombie->anim_seq.word = (tbl1[zombie->dir][zombie->variant] << 24) + ((actor_rand_u8() & 3) << 16);
+        zombie->anim_seq.word = RE2_BE4((tbl1[zombie->dir][zombie->variant] << 24) + ((actor_rand_u8() & 3) << 16));
         if (zombie->dir != 0 && zombie->variant != 0) {
             zombie->anim_seq.bytes.frame = (actor_rand_u8() & 3) + ZOMBIE_SHOVE_ALT_FRAME_BASE;
         }
@@ -399,7 +399,7 @@ void zombie_shove_back_update(ZombieActionActor *zombie, s32 anim_tbl, s32 anim_
                 if (zombie->variant != 0) {
                     zombie->status_bits |= ZOMBIE_STATUS_BACK_DOWN;
                 }
-                zombie->anim_seq.word = (tbl2.b[zombie->variant] << 24) + ((zombie->variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15;
+                zombie->anim_seq.word = RE2_BE4((tbl2.b[zombie->variant] << 24) + ((zombie->variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15);
                 zombie->state.bytes.step = 1;
                 zombie->posture_mode.u = 0;
                 zombie->dir = 0;
@@ -435,7 +435,7 @@ void zombie_window_break_update(ZombieActionActor *zombie) {
     zombie->window_flags |= ZOMBIE_WINDOW_FLAG_ACTIVE;
     switch (zombie->state.bytes.step) {
     case ZOMBIE_WINDOW_TURN_INIT:
-        zombie->anim_seq.word = (zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15;
+        zombie->anim_seq.word = RE2_BE4((zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15);
         zombie->state.bytes.step = 1;
         zombie->variant = 0;
         if (zombie->window_yaw_cfg & ZOMBIE_WINDOW_YAW_ALT_BIT) {
@@ -450,12 +450,12 @@ void zombie_window_break_update(ZombieActionActor *zombie) {
         }
         break;
     case ZOMBIE_WINDOW_POUND_INIT:
-        zombie->anim_seq.word = ((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
+        zombie->anim_seq.word = RE2_BE4(((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
         zombie->state.bytes.step = 3;
         zombie->timer_a.s = (actor_rand_u8() & BIT_MASK_7) + ZOMBIE_WINDOW_POUND_BASE;
     case ZOMBIE_WINDOW_POUND:
         if (skelanim_step_euler_keyframe(zombie, RE2_PTR(void, zombie->extra_anim_hdr), RE2_PTR(void, zombie->extra_anim_bank), ZOMBIE_ANIM_STEP_NORM)) {
-            zombie->anim_seq.word = ((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
+            zombie->anim_seq.word = RE2_BE4(((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
         }
         zombie->window_flags &= ZOMBIE_WINDOW_CLEAR_HIT;
         if (*RE2_PTR_GET(zombie->anim_event_flags, u32) & ZOMBIE_EVENT_FLAG_TRIGGER) {

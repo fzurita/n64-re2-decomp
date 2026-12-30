@@ -5,12 +5,12 @@
 #include "re2_constants.h"
 #include "re2_enums.h"
 
-#define LICKER_ANIM_CEIL_IDLE       0x03000000
-#define LICKER_ANIM_CEIL_DETACH     0x12000000
-#define LICKER_ANIM_CEIL_FALL       0x13000000
-#define LICKER_ANIM_WALL_DROP_L     0x1A000000
-#define LICKER_ANIM_WALL_DROP_R     0x0C000000
-#define LICKER_ANIM_WALL_CLIMB_STEP 0x1B000F00
+#define LICKER_ANIM_CEIL_IDLE       RE2_BE4(0x03000000)
+#define LICKER_ANIM_CEIL_DETACH     RE2_BE4(0x12000000)
+#define LICKER_ANIM_CEIL_FALL       RE2_BE4(0x13000000)
+#define LICKER_ANIM_WALL_DROP_L     RE2_BE4(0x1A000000)
+#define LICKER_ANIM_WALL_DROP_R     RE2_BE4(0x0C000000)
+#define LICKER_ANIM_WALL_CLIMB_STEP RE2_BE4(0x1B000F00)
 #define LICKER_ANIM_BLEND_15        0x0F00
 #define LICKER_ANIM_STEP_FAST       0x0100
 #define LICKER_CEIL_GRAVITY         0x48
@@ -41,14 +41,14 @@
 #define LICKER_RTN_FLOOR_IDLE       RE2_RTN_MOVE_0
 #define LICKER_RTN_RETREAT          RE2_RTN_MOVE_1
 #define LICKER_RTN_TURN             RE2_RTN_MOVE_2
-#define LICKER_RTN_CLAW_SLASH       0x01060000
-#define LICKER_RTN_TONGUE_STAB      0x01080000
-#define LICKER_RTN_BACKSTEP         0x01090000
-#define LICKER_RTN_LEAP_ATTACK      0x010A0000
-#define LICKER_RTN_STALK            0x010C0000
-#define LICKER_RTN_SEARCH           0x010E0000
-#define LICKER_RTN_STRAFE           0x01130000
-#define LICKER_RTN_RUN_PURSUIT      0x01140000
+#define LICKER_RTN_CLAW_SLASH       RE2_BE4(0x01060000)
+#define LICKER_RTN_TONGUE_STAB      RE2_BE4(0x01080000)
+#define LICKER_RTN_BACKSTEP         RE2_BE4(0x01090000)
+#define LICKER_RTN_LEAP_ATTACK      RE2_BE4(0x010A0000)
+#define LICKER_RTN_STALK            RE2_BE4(0x010C0000)
+#define LICKER_RTN_SEARCH           RE2_BE4(0x010E0000)
+#define LICKER_RTN_STRAFE           RE2_BE4(0x01130000)
+#define LICKER_RTN_RUN_PURSUIT      RE2_BE4(0x01140000)
 
 typedef enum LickerCeilingDropStep {
     LICKER_CEIL_INIT        = 0,
@@ -182,16 +182,14 @@ struct LickerCombatActor {
     union {
         s32 word;
         struct {
-            s16 hi;
-            s16 lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } half;
     } pos_x;
     u8 pad_c[4];
     union {
         s32 word;
         struct {
-            s16 hi;
-            s16 lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } half;
     } pos_z;
     u8 pad_d[0x32];

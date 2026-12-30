@@ -91,12 +91,10 @@
 typedef union {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        s16 hi;
-        u16 lo;
+        RE2_BE_PAIR(s16 hi, u16 lo);
     } u;
 } OmodelSplit32;
 typedef struct {
@@ -163,8 +161,7 @@ typedef struct {
     union {
         s32 l;
         struct {
-            s16 h;
-            s16 l;
+            RE2_BE_PAIR(s16 h, s16 l);
         } w;
     } y;
     s32 z;

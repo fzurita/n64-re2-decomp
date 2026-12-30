@@ -37,8 +37,8 @@ enum LarvaSpawnType {
 #define LARVA_SPIT_DIST_MAX         1800
 #define LARVA_SPIT_PROB_MASK        0x27E4
 #define LARVA_SPIT_COOLDOWN_FRAMES  90
-#define LARVA_SUBSTATE_ENTER_ACTION 0x100
-#define LARVA_ANIM_SPIT_WINDUP      0x01003F00
+#define LARVA_SUBSTATE_ENTER_ACTION RE2_BE2(0x100)
+#define LARVA_ANIM_SPIT_WINDUP      RE2_BE4(0x01003F00)
 #define LARVA_SPIT_WINDUP_FRAMES    0x1EU
 #define LARVA_ANIM_STEP_SPIT        0x40
 #define LARVA_ESP_ACID_SPIT         0x2B001000
@@ -47,7 +47,7 @@ enum LarvaSpawnType {
 #define LARVA_SPAWN_TYPE_CLEAR_14   0xBFFF
 #define LARVA_DROP_MAX_VEL_Y        0x258
 #define LARVA_PL_RTN_HI_MASK        0xFFFF0000
-#define LARVA_PL_RTN_MOVE_3         0x01030000
+#define LARVA_PL_RTN_MOVE_3         RE2_BE4(0x01030000)
 #define LARVA_SUB_WORD_COUNT        12
 #define LARVA_SPAWN_WAIT_BASE       300
 #define LARVA_SPAWN_TIMER_STEP_WALK 10
@@ -65,7 +65,7 @@ enum LarvaSpawnType {
 #define LARVA_SQUASH_SHADOW_DZ      0x20
 #define LARVA_SQUASH_SHADOW_DX      0x10
 #define LARVA_SQUASH_SCALE_MIN      0x100
-#define LARVA_RTN_CORPSE_FADE_BASE  0x07000000
+#define LARVA_RTN_CORPSE_FADE_BASE  RE2_BE4(0x07000000)
 #define LARVA_BE_FLAG_CHILD_COPY    0x2000
 
 typedef struct {
@@ -238,7 +238,7 @@ void larva_init(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     LarvaSub *p;
 
     p = &actor->sub;
-    actor->routine.s_word = (k_larva_init_substate_tbl[actor->spawn_type.u & BIT_MASK_4] << 16) + RE2_RTN_MOVE_0;
+    actor->routine.s_word = (RE2_BE4((k_larva_init_substate_tbl[actor->spawn_type.u & BIT_MASK_4] << 16)) + RE2_RTN_MOVE_0);
     actor->dmg_flags = 0;
     actor->dmg_timer_b = 0;
     actor->dmg_timer_a = 0;
@@ -268,7 +268,7 @@ void larva_init(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     p->fields.active_count.s = 0;
     p->fields.recount_timer.s = LARVA_RECOUNT_INTERVAL;
     p->fields.spit_cooldown.s = 0;
-    actor->anim_state.s_word = (actor_rand_u8() & BIT_MASK_4) << 16;
+    actor->anim_state.s_word = RE2_BE4((actor_rand_u8() & BIT_MASK_4) << 16);
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     {
         u32 flags = actor->flags | LARVA_BE_FLAG_SPAWN_BASE;
@@ -669,7 +669,7 @@ void larva_death_squash(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         p208->radius_x += LARVA_SQUASH_SHADOW_DX;
         if (actor->timer.s < LARVA_SQUASH_SCALE_MIN) {
             actor->timer.s = FX_ONE;
-            actor->routine.s_word = (actor->routine.bytes.routine_1 << 16) + LARVA_RTN_CORPSE_FADE_BASE;
+            actor->routine.s_word = (RE2_BE4((actor->routine.bytes.routine_1 << 16)) + LARVA_RTN_CORPSE_FADE_BASE);
         }
     }
 }

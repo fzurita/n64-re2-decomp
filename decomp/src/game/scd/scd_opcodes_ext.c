@@ -7,9 +7,9 @@
 #define SCD_SCA_FLAGS_HIGH_MASK      0xFF80
 #define SCD_ESP_POOL_COUNT           96
 #define SCD_PART_OWNER_MASK          0x60
-#define SCD_RTN_EVENT_BASE           0x04000000
-#define SCD_RTN_EVENT_STOP           0x04140000
-#define SCD_RTN_PARTNER_EVENT        0x04060000
+#define SCD_RTN_EVENT_BASE           RE2_BE4(0x04000000)
+#define SCD_RTN_EVENT_STOP           RE2_BE4(0x04140000)
+#define SCD_RTN_PARTNER_EVENT        RE2_BE4(0x04060000)
 #define SCD_IK_ACTIVE                0x80
 #define SCD_IK_TRACK_POS             0x12
 #define SCD_IK_LOOK_POS              0x2A
@@ -710,7 +710,7 @@ s32 scd_op_plc_motion(Re2ScdThread *ctx) {
     b->anim_state.sbytes.routine_1 = 0;
     b->path_flags = 0;
     b->move_spd_y = 0;
-    b->routine.s_word = (b1 << 16) | SCD_RTN_EVENT_BASE;
+    b->routine.s_word = (RE2_BE4((b1 << 16)) | SCD_RTN_EVENT_BASE);
     b->anim_state.bytes.routine_0 = b2;
     b->ctrl_flg = b3;
     RE2_PTR_ADD(ctx->pc, u8, sizeof(ScdPlcMotionCmd));
@@ -725,7 +725,7 @@ s32 scd_op_plc_dest(Re2ScdThread *ctx) {
     u8 b3;
 
     if (!(a2->ctrl_flg & 4) || ((u8 *)a2)[5] != a1) {
-        a2->routine.word = (a1 << 16) | SCD_RTN_EVENT_BASE;
+        a2->routine.word = (RE2_BE4((a1 << 16)) | SCD_RTN_EVENT_BASE);
     }
     if (a3 < SCD_PLC_PLAYER_ID_MAX) {
         switch (a1) {
@@ -781,7 +781,7 @@ s32 scd_op_plc_dest(Re2ScdThread *ctx) {
 s32 scd_op_plc_gun(Re2ScdThread *ctx) {
     Re2Actor *target = RE2_PTR_GET(ctx->target_actor, Re2Actor);
 
-    target->routine.s_word = (RE2_PTR_GET(ctx->pc, u8)[1] << 16) | SCD_RTN_EVENT_BASE;
+    target->routine.s_word = (RE2_BE4((RE2_PTR_GET(ctx->pc, u8)[1] << 16)) | SCD_RTN_EVENT_BASE);
     target->path_flags = 0;
     target->move_spd_y = 0;
     RE2_PTR_ADD(ctx->pc, u8, 2);

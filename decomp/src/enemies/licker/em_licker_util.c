@@ -105,7 +105,7 @@ typedef enum LickerAimHeightZone {
 
 typedef union {
     s32 l;
-    struct { s16 hi, lo; } s;
+    struct { RE2_BE_PAIR(s16 hi, s16 lo); } s;
 } LickerSplit32;
 typedef struct {
     s32 vx, vy, vz;
@@ -128,10 +128,7 @@ typedef struct {
     s16 param;
 } LickerMorphWeight;
 typedef struct {
-    u32 r : 8;
-    u32 g : 8;
-    u32 b : 8;
-    u32 a : 8;
+    RE2_BE_QUAD(u32 r : 8, u32 g : 8, u32 b : 8, u32 a : 8);
 } GameStateBloodColor;
 typedef union {
     Re2GameState gs;

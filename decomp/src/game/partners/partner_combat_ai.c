@@ -4,13 +4,13 @@
 #include "re2_constants.h"
 #include "re2_enums.h"
 
-#define PARTNER_SUB_STATE_AIM_READY    0x0100
+#define PARTNER_SUB_STATE_AIM_READY    RE2_BE2(0x0100)
 #define PARTNER_SUB_STATE_FIRE_CHECK   0x0200
-#define PARTNER_SUB_STATE_HOLSTER      0x0300
-#define PARTNER_ANIM_DRAW_GUN          0x09000700
-#define PARTNER_ANIM_HOLSTER_GUN       0x09010F00
-#define PARTNER_ANIM_TRACK_TURN        0x09030F00
-#define PARTNER_ANIM_RECOIL_RECOVER    0x10000700
+#define PARTNER_SUB_STATE_HOLSTER      RE2_BE2(0x0300)
+#define PARTNER_ANIM_DRAW_GUN          RE2_BE4(0x09000700)
+#define PARTNER_ANIM_HOLSTER_GUN       RE2_BE4(0x09010F00)
+#define PARTNER_ANIM_TRACK_TURN        RE2_BE4(0x09030F00)
+#define PARTNER_ANIM_RECOIL_RECOVER    RE2_BE4(0x10000700)
 #define PARTNER_ANIM_AIM_BASE_FLAGS    0x0700
 #define PARTNER_ANIM_STEP_NORMAL       0x0200
 #define PARTNER_ANIM_STEP_HOLSTER      0x10100
@@ -157,7 +157,7 @@ void partner_gun_hold_aim_wait(Re2Actor *partner, s32 anim_data, s32 skel_data) 
         if ((RE2_PTR_ADDR(partner) << 1) & 1U) { idx = anim_data; }
         v = tbl.a[idx & HALFWORD_MASK];
         partner->timer = PARTNER_HOLD_AIM_FRAMES;
-        partner->anim_state.s_word = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
+        partner->anim_state.s_word = RE2_BE4((v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
     }
     skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
     if (--partner->timer == 0) {
@@ -180,7 +180,7 @@ void partner_gun_fire_shot(Re2Actor *partner, s32 anim_data, s32 skel_data) {
     if (partner->routine.bytes.routine_3 == 0) {
         saved = partner->id;
         partner->routine.bytes.routine_3 = 1;
-        partner->anim_state.s_word = (arr[partner->target_dist >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
+        partner->anim_state.s_word = RE2_BE4((arr[partner->target_dist >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
         partner->id = 1;
         wpn_update_aim_elevation(partner, RE2_PTR_GET(partner->parts, Re2PartsWork)[14].world_y.w, 3);
         partner->id = saved;

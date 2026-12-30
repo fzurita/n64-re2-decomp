@@ -58,22 +58,22 @@
 #define ZMB_PART_FLAG_HEAD_LOCK     0x4000
 
 /* Packed routine state words */
-#define ZMB_RTN_GRAB_ATTACK         0x01030000
-#define ZMB_RTN_KNOCKDOWN           0x01050000
-#define ZMB_RTN_BITE_RELEASE        0x01060000
-#define ZMB_RTN_PLAY_DEAD           0x01070000
-#define ZMB_RTN_FEAST               0x01080000
-#define ZMB_RTN_FEAST_WATER         0x01080600
-#define ZMB_RTN_CHAIN_STAGGER       0x01090000
-#define ZMB_RTN_STAIR_CLIMB         0x010A0000
-#define ZMB_RTN_TURN_ALERT          0x010C0000
-#define ZMB_RTN_VOMIT_ATTACK        0x010E0000
-#define ZMB_RTN_CRAWL_AMBUSH        0x010F0000
-#define ZMB_RTN_DIE_BURN            0x030A0000
-#define ZMB_RTN_DIE_CONFUSE         0x030B0000
-#define ZMB_RTN_HEAD_STOMP_DEAD     0x07000000
-#define ZMB_PL_RTN_GRABBED          0x05000000
-#define ZMB_PL_RTN_BITE_DEATH       0x06000000
+#define ZMB_RTN_GRAB_ATTACK         RE2_BE4(0x01030000)
+#define ZMB_RTN_KNOCKDOWN           RE2_BE4(0x01050000)
+#define ZMB_RTN_BITE_RELEASE        RE2_BE4(0x01060000)
+#define ZMB_RTN_PLAY_DEAD           RE2_BE4(0x01070000)
+#define ZMB_RTN_FEAST               RE2_BE4(0x01080000)
+#define ZMB_RTN_FEAST_WATER         RE2_BE4(0x01080600)
+#define ZMB_RTN_CHAIN_STAGGER       RE2_BE4(0x01090000)
+#define ZMB_RTN_STAIR_CLIMB         RE2_BE4(0x010A0000)
+#define ZMB_RTN_TURN_ALERT          RE2_BE4(0x010C0000)
+#define ZMB_RTN_VOMIT_ATTACK        RE2_BE4(0x010E0000)
+#define ZMB_RTN_CRAWL_AMBUSH        RE2_BE4(0x010F0000)
+#define ZMB_RTN_DIE_BURN            RE2_BE4(0x030A0000)
+#define ZMB_RTN_DIE_CONFUSE         RE2_BE4(0x030B0000)
+#define ZMB_RTN_HEAD_STOMP_DEAD     RE2_BE4(0x07000000)
+#define ZMB_PL_RTN_GRABBED          RE2_BE4(0x05000000)
+#define ZMB_PL_RTN_BITE_DEATH       RE2_BE4(0x06000000)
 
 /* Animation commands, event codes, speeds, and frame cues */
 #define ZMB_ANIM_EVT_CODE_MASK      0xF8000000
@@ -83,14 +83,14 @@
 #define ZMB_ANIM_FLAGS_BLEND        0xF00
 #define ZMB_ANIM_SPEED_NORMAL       0x100
 #define ZMB_ANIM_SPEED_DOUBLE       0x200
-#define ZMB_ANIM_IDLE_STAND         0x01000000
-#define ZMB_ANIM_SHOVE_FALL_BASE    0x02000A00
-#define ZMB_ANIM_CRAWL_LOOP         0x05000F00
-#define ZMB_ANIM_RISE_PRONE         0x08000F00
-#define ZMB_ANIM_RISE_SUPINE        0x09000F00
-#define ZMB_ANIM_FEAST_LOOP         0x12000000
-#define ZMB_ANIM_LYING_FACE_UP      0x16000000
-#define ZMB_ANIM_LYING_FACE_DOWN    0x17000000
+#define ZMB_ANIM_IDLE_STAND         RE2_BE4(0x01000000)
+#define ZMB_ANIM_SHOVE_FALL_BASE    RE2_BE4(0x02000A00)
+#define ZMB_ANIM_CRAWL_LOOP         RE2_BE4(0x05000F00)
+#define ZMB_ANIM_RISE_PRONE         RE2_BE4(0x08000F00)
+#define ZMB_ANIM_RISE_SUPINE        RE2_BE4(0x09000F00)
+#define ZMB_ANIM_FEAST_LOOP         RE2_BE4(0x12000000)
+#define ZMB_ANIM_LYING_FACE_UP      RE2_BE4(0x16000000)
+#define ZMB_ANIM_LYING_FACE_DOWN    RE2_BE4(0x17000000)
 #define ZMB_ANIM_ID_DOWN_SUPINE     22
 #define ZMB_ANIM_ID_DOWN_PRONE      23
 #define ZMB_SHOVE_FALL_FRM_STEP     10
@@ -112,7 +112,7 @@
 #define ZMB_DOWN_WAIT_EXT_LOW       160
 #define ZMB_DOWN_WAIT_EXT           170
 #define ZMB_DOWN_WAIT_MAX           180
-#define ZMB_ANIM_BITE_RELEASE       0x18000F00
+#define ZMB_ANIM_BITE_RELEASE       RE2_BE4(0x18000F00)
 #define ZMB_FRAME_HEAD_STOMP        0x16
 #define ZMB_FRAME_BLOOD_START       0x17
 #define ZMB_FRAME_SHOVE_HIT_END     0x19
@@ -197,12 +197,9 @@
 #define ZMB_ESP_HEAD_CRUSH          0x08001000
 
 typedef struct {
-    s16 pos_x_hi;
-    s16 pos_x_lo;
-    s16 pos_y_hi;
-    s16 pos_y_lo;
-    s16 pos_z_hi;
-    s16 pos_z_lo;
+    RE2_BE_PAIR(s16 pos_x_hi, s16 pos_x_lo);
+    RE2_BE_PAIR(s16 pos_y_hi, s16 pos_y_lo);
+    RE2_BE_PAIR(s16 pos_z_hi, s16 pos_z_lo);
 } ZombiePosBox;
 typedef struct {
     u8 b[8];
@@ -730,7 +727,7 @@ void zombie_idle_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
     sub_step = actor->routine.b.r2;
     switch (sub_step) {
     case ZOMBIE_IDLE_STAND_INIT:
-        actor->anim_state.sw = ((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND);
         actor->routine.b.r2 = 1U;
         actor->timer_a = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_IDLE_BASE);
         actor->timer_b = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_MOAN_BASE);
@@ -766,7 +763,7 @@ dec_idle_timer:
         return;
     case ZOMBIE_IDLE_WANDER_INIT:
         actor->routine.b.r2 = 3U;
-        actor->anim_state.sw = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
         actor->timer_a = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_IDLE_BASE);
         actor->path_zone_id = blk_path_pick_random_zone();
         actor->ai_flags |= ZMB_AI_FLAG_WANDER;
@@ -872,7 +869,7 @@ void zombie_walk_update(ZombieMainActor *actor) {
     switch (actor->routine.b.r2) {
     case ZOMBIE_WALK_INIT:
         actor->routine.b.r2 = 1;
-        actor->anim_state.sw = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
         actor->sway_idx = (actor_rand_u8() & BIT_MASK_4) * 2;
         actor->timer_a = (actor_rand_u8() & BYTE_MASK) + (k_zombie_walk_sway_tbl[actor->sway_idx] & S16_MAX_VAL);
         actor->sway_timer = (actor_rand_u8() & BIT_MASK_5) + ZMB_SWAY_TIMER_BASE;
@@ -1018,7 +1015,7 @@ void zombie_lunge_walk_update(ZombieMainActor *actor) {
     switch (actor->routine.b.r2) {
     case ZOMBIE_LUNGE_INIT:
         actor->routine.b.r2 = 1;
-        actor->anim_state.sw = ((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4(((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND);
         actor->timer_a = (actor_rand_u8() & BIT_MASK_6) + ZMB_LUNGE_DURATION_BASE;
         if (actor->voice_cooldown == 0) {
             sndmgr_queue_actor_sfx(!(actor_rand_u8() & 1) ? ZMB_SFX_MOAN_A : ZMB_SFX_MOAN_B, actor);
@@ -1110,12 +1107,12 @@ void zombie_grab_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
 
     switch (actor->routine.b.r2) {
     case ZOMBIE_GRAB_LATCH_INIT:
-        actor->anim_state.sw = (tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND);
         actor->routine.b.r2 = 1;
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_180);
         RE2_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
         actor_sync_grapple_origin((Re2Actor *)g_player_actor, anim_hdr, anim_data, 0);
-        g_player_state_word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 16) | ZMB_PL_RTN_GRABBED;
+        g_player_state_word = RE2_BE_B1_SHIFT(actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor)) | ZMB_PL_RTN_GRABBED;
         if (idx & 1) {
             ((Re2GameState *)g_game_state)->pl_r_no_1 += 2;
         }
@@ -1136,7 +1133,7 @@ void zombie_grab_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->routine.b.r2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
         break;
     case ZOMBIE_GRAB_BITE_INIT:
-        actor->anim_state.sw = (tbl1.v[idx][0] + 1) << 24;
+        actor->anim_state.sw = RE2_BE4((tbl1.v[idx][0] + 1) << 24);
         actor->routine.b.r2 = 3;
         actor->timer_a = ZMB_BITE_STRUGGLE_INIT;
         /* fallthrough */
@@ -1166,13 +1163,13 @@ void zombie_grab_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
             }
             if (res & 2) {
                 actor->routine.w = ZMB_RTN_BITE_RELEASE;
-                ((Re2Actor *)g_player_actor)->routine.word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 16) | ZMB_PL_RTN_BITE_DEATH;
+                ((Re2Actor *)g_player_actor)->routine.word = RE2_BE_B1_SHIFT(actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor)) | ZMB_PL_RTN_BITE_DEATH;
                 ((Re2GameState *)g_game_state)->sys_flags |= ZMB_GAME_FLAG_KILL_LOCK;
             }
         }
         break;
     case ZOMBIE_GRAB_RELEASE_INIT:
-        actor->anim_state.sw = ((tbl1.v[idx][0] + 2) << 24) + ZMB_ANIM_FLAGS_FAST_BLEND;
+        actor->anim_state.sw = RE2_BE4(((tbl1.v[idx][0] + 2) << 24) + ZMB_ANIM_FLAGS_FAST_BLEND);
         actor->routine.b.r2 = 5;
         actor->timer_a = 0;
         actor->sway_timer = 0;
@@ -1263,7 +1260,7 @@ void zombie_grab_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
             actor->sway_timer = 1;
             actor->routine.b.r2 = 1;
             actor->ai_flags &= ~8;
-            actor->anim_state.sw = (((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16) + ZMB_ANIM_SHOVE_FALL_BASE;
+            actor->anim_state.sw = (RE2_BE4((((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16)) + ZMB_ANIM_SHOVE_FALL_BASE);
             actor->flags = (actor->flags & ZMB_BE_FLAG_TARGET_CLR) | ZMB_BE_FLAG_LOW_TARGET;
             actor->fall_sub_a = 0;
             actor->sway_idx = 0;
@@ -1391,7 +1388,7 @@ void zombie_knockdown_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data
         if (actor->sway_timer != 0) {
             actor->ai_flags |= 4;
         }
-        actor->anim_state.sw = (anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND);
         actor->routine.b.r2 = 1;
         actor->fall_sub_a = 0;
         actor->sway_idx = 0;
@@ -1421,7 +1418,7 @@ void zombie_knockdown_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data
         break;
     case ZOMBIE_KNOCKDOWN_DOWN_INIT:
         actor->routine.b.r2 = 3;
-        actor->anim_state.sw = (anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
         {
             u32 r0 = actor_rand_u8();
             u32 r1 = actor_rand_u8();
@@ -1464,7 +1461,7 @@ void zombie_knockdown_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data
         }
         break;
     case ZOMBIE_KNOCKDOWN_RISE_INIT:
-        actor->anim_state.sw = (anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
+        actor->anim_state.sw = RE2_BE4((anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
         actor->routine.b.r2 = 7;
         actor->ai_flags |= ZMB_AI_FLAG_RISING;
         actor->stand_side = 1;
@@ -1551,9 +1548,9 @@ void zombie_play_dead_update(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data
         }
         break;
     case ZOMBIE_PLAY_DEAD_RISE_INIT:
-        actor->anim_state.w = ((actor_rand_u8() & BIT_MASK_4) << 16) + ZMB_ANIM_RISE_PRONE;
+        actor->anim_state.w = RE2_BE_B1_SHIFT(actor_rand_u8() & BIT_MASK_4) + ZMB_ANIM_RISE_PRONE;
         if (actor->ai_flags & 4) {
-            actor->anim_state.w = ((actor_rand_u8() & BIT_MASK_4) << 16) + ZMB_ANIM_RISE_SUPINE;
+            actor->anim_state.w = RE2_BE_B1_SHIFT(actor_rand_u8() & BIT_MASK_4) + ZMB_ANIM_RISE_SUPINE;
         }
         actor->routine.b.r2 = 3;
         if (actor->voice_cooldown == 0) {

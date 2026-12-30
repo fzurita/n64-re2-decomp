@@ -146,22 +146,18 @@ typedef struct {
     u16 vz;
 } KinGrappleSvec;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
-typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
+typedef struct { RE2_BE_PAIR(u16 hdr_a, u16 hdr_b); RE2_BE_PAIR(u16 hdr_c, u16 hdr_d); } KinRootSampleIn;
 typedef struct {
     u16 frame_data_off;
     u32 stride_word;
 } KinRootDeltaDataHdr;
 typedef struct {
-    u32 off : 16;
-    u32 cnt : 16;
+    RE2_BE_PAIR(u32 off : 16, u32 cnt : 16);
 } KinRootDeltaHdr;
 typedef struct {
-    u16 hdr_a;
-    u16 hdr_b;
-    u16 hdr_c;
-    u16 hdr_d;
-    u16 hdr_e;
-    u16 hdr_f;
+    RE2_BE_PAIR(u16 hdr_a, u16 hdr_b);
+    RE2_BE_PAIR(u16 hdr_c, u16 hdr_d);
+    RE2_BE_PAIR(u16 hdr_e, u16 hdr_f);
 } KinRootDeltaFrame;
 typedef struct {
     union {
@@ -176,8 +172,7 @@ typedef struct {
 typedef union {
     s32 w;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
 } KinRngSeed;
 typedef union {
@@ -713,7 +708,7 @@ void actor_extract_anim_root_delta(Re2Actor *actor, u8 *anim_data, u8 *anim_tbl,
     {
         u32 off1 = idx * 4;
         mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
-        frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
+        frame = (KinRootDeltaFrame *)(anim_data + ((u16 *)anim_data)[RE2_BE_XOR1(1)]);
         frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
     }
     x = frame->hdr_c;
@@ -731,7 +726,7 @@ void actor_extract_anim_root_delta(Re2Actor *actor, u8 *anim_data, u8 *anim_tbl,
             ((KinRootPrev *)actor->pad_2a8)->z = z;
             off2 = actor->anim_state.bytes.routine_0 * 4;
             mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
-            frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
+            frame = (KinRootDeltaFrame *)(anim_data + ((u16 *)anim_data)[RE2_BE_XOR1(1)]);
             frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
             ((KinRootPrev *)actor->pad_2a8)->u.xy.x += frame->hdr_c;
             ((KinRootPrev *)actor->pad_2a8)->u.xy.y += frame->hdr_f;
@@ -854,7 +849,7 @@ void shadow_system_init(void) {
     }
 }
 
-void shadow_alloc_slot(ShadowSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
+void shadow_alloc_slot(RE2_PTR_CELL(ShadowSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
 
     ShadowSlot *slot;
     s32 rem;
@@ -867,16 +862,16 @@ void shadow_alloc_slot(ShadowSlot **out_slot, u32 packed_ofs, u32 packed_size, s
             rem -= 1;
             slot++;
             if (rem == 0) {
-                *out_slot = NULL;
+                RE2_PTR_SET(*out_slot, ShadowSlot, NULL);
                 return;
             }
         } while (slot->flags != 0);
     }
     if (rem == 0) {
-        *out_slot = NULL;
+        RE2_PTR_SET(*out_slot, ShadowSlot, NULL);
         return;
     }
-    *out_slot = slot;
+    RE2_PTR_SET(*out_slot, ShadowSlot, slot);
     slot->flags = 5;
     RE2_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
     if (color_rgb != 0) {
@@ -1583,12 +1578,13 @@ void ik_step_pendulum_spring(Re2PartsWork *bone, Re2Matrix *parent_mtx, s16 len_
     s16 ang2;
     s32 tmp;
 
-    sv.u.xy = (s32)((u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y) << 16;
+    RE2_BE_SET_SXY(sv.u, (s32)((u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y) << 16,
+                   (u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y, 0);
     sv.z = (u16)((IkPendulumSvec *)&bone->rot_x)->z + (u16)bone->col_ofs_x;
     gte_rot_matrix_zyx(&sv, &m1);
     gte_rot_matrix_y(((IkPendulumSvec *)&bone->rot_x)->u.s.y, &m1);
     mat = (Re2Matrix *)bone->world_mtx;
-    sv.u.xy = (u16)len_a;
+    RE2_BE_SET_SXY(sv.u, (u16)len_a, 0, len_a);
     sv.z = 0;
     gte_apply_matrix_asm(&m1, &sv, &v1);
     d = len_b - len_a;
@@ -1644,7 +1640,7 @@ void ik_step_pendulum_spring(Re2PartsWork *bone, Re2Matrix *parent_mtx, s16 len_
         bone->vel_y -= ANGLE_360;
     }
     ((IkPendulumSvec *)&bone->rot_x)->z = ang1;
-    ((IkPendulumSvec *)&bone->rot_x)->u.xy = (s32)ang2 << 16;
+    RE2_BE_SET_SXY(((IkPendulumSvec *)&bone->rot_x)->u, (s32)ang2 << 16, ang2, 0);
     m1 = k_gte_identity_mtx;
     gte_rot_matrix_zyx(&bone->rot_x, mat);
     ((IkPendulumSvec *)&bone->rot_x)->u.s.y = base_yaw;
@@ -1716,7 +1712,7 @@ void actor_bind_room_event_anim(void) {
 
     if (base != NULL) {
         Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
-        u8 cnt = base[7];
+        u8 cnt = RE2_U32_B3(base + 4);
         u8 idx = 0;
         do {
             u32 *entry = (u32 *)(base + tbl->a);

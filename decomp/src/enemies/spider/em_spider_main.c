@@ -13,7 +13,7 @@
 #define SPIDER_FLAG_ON_FLOOR         0x0C000000
 #define SPIDER_FLAG_ON_CEILING       0x10000000
 #define SPIDER_AI_CLEAR_WORDS_U      12U
-#define SPIDER_ANIM_IDLE_CTRL        0x01000000
+#define SPIDER_ANIM_IDLE_CTRL        RE2_BE4(0x01000000)
 #define SPIDER_ANIM_IDLE_LOOP        0x0300
 #define SPIDER_ANIM_STEP_INIT        0x0100
 #define SPIDER_ANIM_STEP_IDLE        0x0400
@@ -28,7 +28,7 @@
 #define SPIDER_SPAWN_FLOOR_MASK      0xF0
 #define SPIDER_DEFAULT_WALL_TARGET_Y (-3960)
 #define SPIDER_IDLE_TIMER_BIAS       10
-#define SPIDER_RTN_MOVE_ALT          0x01040000
+#define SPIDER_RTN_MOVE_ALT          RE2_BE4(0x01040000)
 
 typedef enum SpiderSpawnPlacement {
     SPIDER_SPAWN_FLOOR = 0,
@@ -121,8 +121,7 @@ typedef struct {
     union {
         u16 word;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } spawn_type;
     u8 pad_1AC[0x3C];

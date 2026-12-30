@@ -6,9 +6,9 @@
 #include "re2_constants.h"
 
 /* Super Tyrant packed actor routine states */
-#define ST_RTN_VICTORY_WALK        0x01060000
-#define ST_RTN_FINISHER_ALIGN      0x01070000
-#define ST_PL_RTN_IMPALED          0x05000000
+#define ST_RTN_VICTORY_WALK        RE2_BE4(0x01060000)
+#define ST_RTN_FINISHER_ALIGN      RE2_BE4(0x01070000)
+#define ST_PL_RTN_IMPALED          RE2_BE4(0x05000000)
 
 /* Super Tyrant AI / actor / game-state bitflags */
 #define ST_AI_FLG_CHARGING         0x0001
@@ -128,7 +128,7 @@
 #define ST_ROCKET_TYRANT_X         (-0x38D3)
 #define ST_ROCKET_TYRANT_Z         (-0x392C)
 #define ST_ROCKET_TYRANT_YAW       0x0598
-#define ST_ROCKET_TYRANT_ANIM      0x050A0000
+#define ST_ROCKET_TYRANT_ANIM      RE2_BE4(0x050A0000)
 #define ST_ROCKET_PLAYER_X         (-0x4A51)
 #define ST_ROCKET_PLAYER_Y         200
 #define ST_ROCKET_PLAYER_Z         (-0x517D)
@@ -187,12 +187,12 @@
 #define ST_ESP_IMPALE_DRIP_A       0x00032000
 #define ST_ESP_IMPALE_DRIP_B       0x00062000
 
-#define ST_PL_ANIM_WALL_SLAM       0x01000300
-#define ST_PL_ANIM_GETUP           0x02000300
-#define ST_PL_ANIM_KB_LAUNCH       0x03000300
-#define ST_PL_ANIM_KB_SLIDE        0x04000300
-#define ST_PL_ANIM_DOWN_LOOP       0x05000300
-#define ST_PL_ANIM_STAND_BLEND     0x06000300
+#define ST_PL_ANIM_WALL_SLAM       RE2_BE4(0x01000300)
+#define ST_PL_ANIM_GETUP           RE2_BE4(0x02000300)
+#define ST_PL_ANIM_KB_LAUNCH       RE2_BE4(0x03000300)
+#define ST_PL_ANIM_KB_SLIDE        RE2_BE4(0x04000300)
+#define ST_PL_ANIM_DOWN_LOOP       RE2_BE4(0x05000300)
+#define ST_PL_ANIM_STAND_BLEND     RE2_BE4(0x06000300)
 #define ST_PL_KBF_INIT_VEL         700
 #define ST_PL_KBF_LAUNCH_DECEL     100
 #define ST_PL_KBF_SLIDE_DECEL      10
@@ -479,14 +479,14 @@ typedef struct {
     union {
         s32 l;
         struct {
-            u16 hi, lo;
+            RE2_BE_PAIR(u16 hi, u16 lo);
         } u;
     } pos_x;
     s32 pos_y;
     union {
         s32 l;
         struct {
-            u16 hi, lo;
+            RE2_BE_PAIR(u16 hi, u16 lo);
         } u;
     } pos_z;
     u8 pad34[0x32];

@@ -20,7 +20,7 @@
 #define FONT_KERN_TABLE_COUNT       87
 #define FONT_ASCII_KERN_BASE        36
 #define FONT_SPRT_TAG_14            0x64808080
-#define FONT_SPRT_TAG_ASCII         0x80808000
+#define FONT_SPRT_TAG_ASCII         RE2_BE4(0x80808000)
 #define FONT_SPRT_TAG_8             0x74808080
 #define FONT_SPRT_WH_14X14          0x000E000E
 #define FONT_ASCII8_ROW_MASK        0xE0
@@ -206,7 +206,7 @@ draw_char:
                     adv = k_font_glyph_kern_width_table[c + 1] + x;
                 }
             }
-            s4->xy = (s2 << 16) | (s2 >> 16);
+            s4->xy = RE2_IF_BE((s2 << 16) | (s2 >> 16), s2);
             s4->tag.word = FONT_SPRT_TAG_14;
             s4->u = (*p % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
             s4->clut = clut;
@@ -291,7 +291,7 @@ void font_draw_item_name(s32 pos_x, s32 pos_y, s32 draw_flags, u8 item_id) {
             break;
         }
         p->tag.word = FONT_SPRT_TAG_14;
-        p->xy = (pos_y & HALFWORD_MASK) | (pos_x << 16);
+        p->xy = RE2_IF_BE((pos_y & HALFWORD_MASK) | (pos_x << 16), (pos_x & HALFWORD_MASK) | (pos_y << 16));
         p->wh = FONT_SPRT_WH_14X14;
         p->u = (*str % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
         p->tag.bytes.code = 0;
@@ -366,7 +366,7 @@ void font_draw_encoded_str(s32 pos_x, s32 pos_y, u8 *str, s32 draw_flags) {
                     u8 u;
                     p->tag.word = FONT_SPRT_TAG_14;
                     p->wh = FONT_SPRT_WH_14X14;
-                    p->xy = pos_y | (pos_x << 16);
+                    p->xy = RE2_IF_BE(pos_y | (pos_x << 16), (pos_x & HALFWORD_MASK) | (pos_y << 16));
                     u = (u8)(*str % FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE;
                     p->tag.bytes.code = 0;
                     p->clut = clut;
@@ -436,7 +436,7 @@ u32 font_draw_ascii_8x8(u8 *entry_ptr, u32 packed_xy, FontMsgWork *queue) {
             s32 ch;
             p->tag.word = FONT_SPRT_TAG_ASCII;
             p->tag.bytes.code = 0;
-            p->xy = (packed_xy << 16) | (packed_xy >> 16);
+            p->xy = RE2_IF_BE((packed_xy << 16) | (packed_xy >> 16), packed_xy);
             ch = *s - ' ';
             p->uv.half = camutil_bswap16(((ch & BIT_MASK_5) * FONT_ASCII8_CHAR_W) | ((ch & FONT_ASCII8_ROW_MASK) << 6));
             if (p->uv.bytes.v == FONT_ASCII8_TALL_V) {
@@ -499,7 +499,7 @@ u32 font_draw_ascii_14x14(u8 *entry_ptr, u32 packed_xy, FontMsgWork *queue) {
             }
             p->tag.word = FONT_SPRT_TAG_ASCII;
             p->tag.bytes.code = 0;
-            p->xy = (packed_xy << 16) | (packed_xy >> 16);
+            p->xy = RE2_IF_BE((packed_xy << 16) | (packed_xy >> 16), packed_xy);
             p->u = (u8)(*s % FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE;
             p->v = (u8)(*s / FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE;
             p->clut = clut;

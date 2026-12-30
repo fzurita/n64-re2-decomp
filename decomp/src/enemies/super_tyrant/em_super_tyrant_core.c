@@ -21,7 +21,7 @@
 #define STYR_BLEED_SCALE_INIT        0x2000
 #define STYR_BLEED_SCALE_TICK        0x1800
 #define STYR_STATUS_FLAG_HIT_WINDOW  0x40
-#define STYR_PL_RTN_KNOCKBACK        0x05010000
+#define STYR_PL_RTN_KNOCKBACK        RE2_BE4(0x05010000)
 #define STYR_SPARK_SCALE_BASE        0x1400
 #define STYR_ESP_SPARK_BANK          0x06000000
 #define STYR_SPARK_MAX_STEP          0x15
@@ -45,16 +45,16 @@
 #define STYR_BG_COL_RADIUS           0x400
 #define STYR_HP_ENRAGE_THRESH        0x4E20
 #define STYR_HP_MIN_FLOOR            0x2710
-#define STYR_RTN_INTRO               0x01080000
+#define STYR_RTN_INTRO               RE2_BE4(0x01080000)
 #define STYR_BE_FLAGS_INIT           0x1C000000
 #define STYR_GAME_FLAG_EASY          0x20
 #define STYR_SHADOW_SIZE_PACKED      0x02EE0226
-#define STYR_ANIM_IDLE_POSE          0x050A0000
+#define STYR_ANIM_IDLE_POSE          RE2_BE4(0x050A0000)
 #define STYR_DIST_FAR_CHASE          0xAF1U
-#define STYR_RTN_VICTORY             0x01060000
+#define STYR_RTN_VICTORY             RE2_BE4(0x01060000)
 #define STYR_DASH_COOLDOWN           0xDDU
 #define STYR_DIST_DASH_MIN           0xDADU
-#define STYR_RTN_DASH_CHARGE         0x01040000
+#define STYR_RTN_DASH_CHARGE         RE2_BE4(0x01040000)
 #define STYR_DIST_SWIPE_NORM         0x8FC
 #define STYR_DIST_SWIPE_WIDE         0xA28
 #define STYR_PL_HP_CAUTION           0x51
@@ -62,7 +62,7 @@
 #define STYR_PL_HP_DANGER            0x29
 #define STYR_SWIPE_CONE_MAX          0x190
 #define STYR_SWIPE_SINGLE_ANG_MAX    0x8C
-#define STYR_RTN_DOUBLE_SLASH        0x01030000
+#define STYR_RTN_DOUBLE_SLASH        RE2_BE4(0x01030000)
 #define STYR_DIST_CHARGE_NORM        0x1964
 #define STYR_CHARGE_RAND_TAG         0x17
 #define STYR_DIST_CHARGE_SHORT       0x157C
@@ -87,7 +87,7 @@
 #define STYR_GRAB_PULL_TURN          0x80
 #define STYR_GRAB_PULL_STEP          0x96
 #define STYR_GRAB_CHECK_FRM          0x14
-#define STYR_RTN_GRAB_FOLLOWUP       0x01050000
+#define STYR_RTN_GRAB_FOLLOWUP       RE2_BE4(0x01050000)
 #define STYR_GIB_PART_COUNT          15
 #define STYR_GIB_GRAVITY_NUM         98
 #define STYR_GIB_GRAVITY_DENOM       20
@@ -115,8 +115,7 @@
 typedef union {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
 } SuperTyrantSplit32;
 

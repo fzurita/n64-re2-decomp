@@ -30,8 +30,8 @@
 #define WPN_KEY_AIM                 0x100
 
 #define WPN_ANIM_STATE_FLAGS_STD    0x700
-#define WPN_ANIM_RAISE_AIM          0x09000700
-#define WPN_ANIM_KNIFE_RECOIL       0x10000300
+#define WPN_ANIM_RAISE_AIM          RE2_BE4(0x09000700)
+#define WPN_ANIM_KNIFE_RECOIL       RE2_BE4(0x10000300)
 #define WPN_ANIM_STEP_NORMAL        0x200
 #define WPN_ANIM_STEP_FAST          0x400
 #define WPN_PLAYER_ANIM_FRAME_OFF   0x1E9
@@ -195,8 +195,7 @@ typedef struct {
     union {
         s16 s;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } routine_23;
     u8 actor_id;
@@ -213,8 +212,7 @@ typedef struct {
     union {
         u16 id;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } wpn_id;
     u8 pad1AC[0x34];
@@ -346,7 +344,7 @@ void wpn_action_knife_slash(WpnFirePlayer *player, s32 skel_data, s32 anim_data,
 
     if (((u8 *)player)[7] == 0) {
         ((u8 *)player)[7] = 1;
-        player->anim_state.s_word = (arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
         RE2_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id.id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
         player->fx_state_flg = 0;
         player->splash_se_flg = 0;
@@ -553,7 +551,7 @@ void wpn_action_hold_aim(Re2Actor *player, s32 skel_data, s32 anim_data, u32 key
             idx = key_held;
         }
         ((u8 *)player)[7] = 1;
-        player->anim_state.s_word = (tbl.v[idx] << 24) + WPN_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((tbl.v[idx] << 24) + WPN_ANIM_STATE_FLAGS_STD);
         ((Re2GameState *)g_game_state)->hud_flg |= WPN_HUD_FLG_AIM_SET;
         if ((player->status_flags & WPN_ID_MASK) == WPN_KNIFE) {
             ((Re2GameState *)g_game_state)->hud_flg &= ~WPN_HUD_FLG_AMMO_DISP;
@@ -625,7 +623,7 @@ void wpn_action_fire_gun(WpnFirePlayer *player, s32 skel_data, s32 anim_data, s3
 
     if (player->routine_23.b.lo == 0) {
         player->routine_23.b.lo = 1;
-        player->anim_state.s_word = (anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
+        player->anim_state.s_word = RE2_BE4((anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
         ((Re2GameState *)g_game_state)->hud_flg |= 1;
         RE2_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id.id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
         {

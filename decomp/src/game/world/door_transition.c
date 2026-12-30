@@ -140,8 +140,7 @@ typedef struct {
 typedef union {
     s32 word;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } half;
 } DoorOverrideId;
 typedef struct {

@@ -5,21 +5,21 @@
 #include "re2_enums.h"
 
 /* Packed partner actor routine state words */
-#define PARTNER_RTN_IDLE_TURN           0x01000200
-#define PARTNER_RTN_FOLLOW_RUN          0x01030000
-#define PARTNER_RTN_EVADE_NEAR          0x010B0000
-#define PARTNER_RTN_TURN_WALK           0x010C0000
-#define PARTNER_RTN_TURN_RUN            0x010D0000
-#define PARTNER_RTN_DEAD_DONE           0x07000000
+#define PARTNER_RTN_IDLE_TURN           RE2_BE4(0x01000200)
+#define PARTNER_RTN_FOLLOW_RUN          RE2_BE4(0x01030000)
+#define PARTNER_RTN_EVADE_NEAR          RE2_BE4(0x010B0000)
+#define PARTNER_RTN_TURN_WALK           RE2_BE4(0x010C0000)
+#define PARTNER_RTN_TURN_RUN            RE2_BE4(0x010D0000)
+#define PARTNER_RTN_DEAD_DONE           RE2_BE4(0x07000000)
 
 /* Packed partner animation state words & flag nibbles */
 #define PARTNER_ANIM_FLAGS_BLEND        0x0300
 #define PARTNER_ANIM_FLAGS_LOOP_BLEND   0x0700
-#define PARTNER_ANIM_DEATH              0x02000700
-#define PARTNER_ANIM_STAGGER            0x05000300
-#define PARTNER_ANIM_CROUCH             0x06000700
-#define PARTNER_ANIM_TURN_RIGHT         0x09000700
-#define PARTNER_ANIM_TURN_LEFT          0x0B000700
+#define PARTNER_ANIM_DEATH              RE2_BE4(0x02000700)
+#define PARTNER_ANIM_STAGGER            RE2_BE4(0x05000300)
+#define PARTNER_ANIM_CROUCH             RE2_BE4(0x06000700)
+#define PARTNER_ANIM_TURN_RIGHT         RE2_BE4(0x09000700)
+#define PARTNER_ANIM_TURN_LEFT          RE2_BE4(0x0B000700)
 
 /* Skeletal animation playback step flags */
 #define PARTNER_SKEL_STEP_LOOP          0x0200
@@ -194,12 +194,9 @@ typedef struct PartnerSherryAiActor {
             s32 z;
         } w;
         struct {
-            u16 x_hi;
-            u16 x_lo;
-            u16 y_hi;
-            u16 y_lo;
-            u16 z_hi;
-            u16 z_lo;
+            RE2_BE_PAIR(u16 x_hi, u16 x_lo);
+            RE2_BE_PAIR(u16 y_hi, u16 y_lo);
+            RE2_BE_PAIR(u16 z_hi, u16 z_lo);
         } h;
     } pos;
     u16 prev_x;
@@ -214,8 +211,7 @@ typedef struct PartnerSherryAiActor {
     union {
         u16 h;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } tactic_flags;
     u8 pad_1ac[0x8];
@@ -234,8 +230,7 @@ typedef struct PartnerSherryAiActor {
     union {
         s16 step_cnt;
         struct {
-            u8 step_cnt_hi;
-            u8 step_cnt_lo;
+            RE2_BE_PAIR(u8 step_cnt_hi, u8 step_cnt_lo);
         } b;
     } u1F6;
     u8 pad_1f8[0x6];
@@ -398,7 +393,7 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
             a1 = tmp + a0;
             actor->state.bytes.routine_2 = 3;
             actor->floor_no = a1;
-            actor->anim_state.s_word = (t << 24) + PARTNER_ANIM_FLAGS_BLEND;
+            actor->anim_state.s_word = RE2_BE4((t << 24) + PARTNER_ANIM_FLAGS_BLEND);
             if (actor->stair_dir != 0) {
                 s32 v;
                 do { do { v = a0; } while (0); } while (0);
@@ -411,10 +406,10 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
         actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), 0);
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
             actor->state.bytes.routine_2 = 4;
-            actor->anim_state.s_word = (tbl[actor->stair_dir] + 1) << 24;
+            actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 1) << 24);
             if (--actor->u1F6.step_cnt == 0) {
                 actor->state.bytes.routine_2 = 5;
-                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
+                actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
             }
         }
         actor_apply_local_vel_yz(actor, 0, 0);
@@ -424,7 +419,7 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (--actor->u1F6.step_cnt == 0) {
                 actor->state.bytes.routine_2 = 5;
-                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
+                actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
             }
         }
         actor_apply_local_vel_yz(actor, 0, 0);
@@ -982,7 +977,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
     tbl = k_partner_idle_anim_ids;
     switch (((Re2Actor *)actor)->routine.bytes.routine_2) {
     case SHERRY_IDLE_INIT:
-        actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
+        actor->anim_state.word = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
         actor->shadow_flags &= PARTNER_SHADOW_CROUCH_CLEAR;
         if (actor->ai_flags & PARTNER_AI_FLAG_HIDING) {
@@ -991,7 +986,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
             actor->vel_x.w = 0;
             actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
             if (actor->water_y != 0 && actor->water_y < actor->floor_y - PARTNER_WATER_CROUCH_DEPTH) {
-                actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
+                actor->anim_state.word = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
                 ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
             }
             break;
@@ -1304,7 +1299,7 @@ void partner_ai_damage_knockback(Re2Actor *actor, s32 anim_chunk, s32 anim_delta
         actor->routine.bytes.routine_2 = 1;
         actor->vel_y = 0;
         actor->spd_z = 0;
-        actor->anim_state.s_word = (((actor->routine.bytes.routine_1 & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND;
+        actor->anim_state.s_word = RE2_BE4((((actor->routine.bytes.routine_1 & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND);
         actor->vel_x = ((actor->routine.bytes.routine_1 & 1) * PARTNER_KNOCKBACK_VEL_RANGE) - PARTNER_KNOCKBACK_VEL_HALF;
         actor->invuln_timer |= S8_SIGN_BIT;
         actor->ik_flg |= PARTNER_SHADOW_CROUCH_BITS;

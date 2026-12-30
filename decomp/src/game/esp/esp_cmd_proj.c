@@ -164,8 +164,7 @@ typedef struct EspCmdProjSlot {
     union {
         s16 phase_timer;
         struct {
-            s8 hi_byte;
-            s8 drift_dir;
+            RE2_BE_PAIR(s8 hi_byte, s8 drift_dir);
         } b;
     } u42;
     s16 rot_x;

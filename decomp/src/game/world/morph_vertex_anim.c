@@ -295,7 +295,7 @@ void morph_anim_eval_part_and_bones(Re2Actor *actor, Re2Actor *target) {
         count = n | ((n << 1) & 1);
         while (--n != -1) {
             Vec3s *v;
-            b = *RE2_PTR(u8, RE2_PTR_ADDR(lp1) ^ 3);
+            b = *RE2_BE_PTR_XOR3(lp1);
             bn = &bones[b];
             v = RE2_PTR(Vec3s, (u32)(b * 6) + RE2_PTR_ADDR(frames));
             bn->local_tx = v->x;
@@ -331,7 +331,7 @@ outer_loop:
                         s16 *vp;
                         s16 t0, t1, t2;
                         s32 x, y, z;
-                        b = *RE2_PTR(u8, RE2_PTR_ADDR(lp) ^ 3);
+                        b = *RE2_BE_PTR_XOR3(lp);
                         bn = &bones[b];
                         vp = (s16 *)(fbase + b * 6);
                         t0 = *vp++;

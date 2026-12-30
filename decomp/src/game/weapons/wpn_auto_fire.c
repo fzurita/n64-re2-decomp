@@ -20,10 +20,10 @@
 #define WPN_BTN_FIRE                    0x40
 #define WPN_BTN_AIM                     0x100
 
-#define WPN_STATE_AIM_READY             0x100
-#define WPN_STATE_RESUME_FIRE           0x201
-#define WPN_STATE_AIM_RELEASE           0x300
-#define WPN_STATE_RELOAD                0x400
+#define WPN_STATE_AIM_READY             RE2_BE2(0x100)
+#define WPN_STATE_RESUME_FIRE           RE2_BE2(0x201)
+#define WPN_STATE_AIM_RELEASE           RE2_BE2(0x300)
+#define WPN_STATE_RELOAD                RE2_BE2(0x400)
 
 #define WPN_PITCH_FLAG_UP               0x8000
 #define WPN_PITCH_FLAG_LEVEL            0x4000
@@ -37,14 +37,14 @@
 
 #define WPN_AUTO_TURN_SPEED             0x20
 #define WPN_SPARK_TURN_SPEED            8
-#define WPN_ANIM_CMD_AUTO_RELOAD        0x13000700
+#define WPN_ANIM_CMD_AUTO_RELOAD        RE2_BE4(0x13000700)
 #define WPN_ANIM_EVT_SFX_ID_MASK        0xF0000
 #define WPN_ANIM_EVT_SFX                0x100000
 #define WPN_ANIM_EVT_EJECT_MAG          0x200000
 #define WPN_ANIM_EVT_RELOAD_AMMO        0x400000
 
-#define WPN_ANIM_CMD_SPARK_CHARGE       0x0A000700
-#define WPN_ANIM_CMD_SPARK_DISCHARGE    0x0B000000
+#define WPN_ANIM_CMD_SPARK_CHARGE       RE2_BE4(0x0A000700)
+#define WPN_ANIM_CMD_SPARK_DISCHARGE    RE2_BE4(0x0B000000)
 #define WPN_HIT_FLAG_SPARK_PROBE        0x8000
 #define WPN_SPARK_MUZZLE_OFS_X          0x82
 #define WPN_SPARK_MUZZLE_OFS_Y_CHARGE   0x514
@@ -207,7 +207,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
     s3 = pl->status_flags >> 29;
     switch (pl->u6.b.routine_3) {
     case WPN_AUTO_FIRE_START:
-        pl->u1E8.w = (fire_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE;
+        pl->u1E8.w = RE2_BE4((fire_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE);
         RE2_FPTR_GET(k_wpn_fire_fx_handler_table[(pl->equip_wpn_id & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(pl);
         pad_rumble_add_ramp(WPN_RUMBLE_RAMP_DURATION, 0, k_wpn_fire_rumble_params[(pl->equip_wpn_id & WPN_ID_MASK) - 2].c, 0);
     case WPN_AUTO_FIRE_RESET_CONE: {
@@ -287,7 +287,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
         }
     }
     case WPN_AUTO_FIRE_STOP_INIT:
-        pl->u1E8.w = (hold_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE;
+        pl->u1E8.w = RE2_BE4((hold_anim_ids.a[pl->aim_pitch_flags >> 13] << 24) + WPN_ANIM_CMD_BASE);
         pl->u6.b.routine_3 = WPN_AUTO_FIRE_STOP_ANIM;
     case WPN_AUTO_FIRE_STOP_ANIM:
         pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), WPN_ANIM_STEP_FLAG);

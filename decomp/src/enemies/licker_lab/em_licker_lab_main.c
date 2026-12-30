@@ -4,14 +4,14 @@
 #include "common.h"
 #include "re2_constants.h"
 
-#define LICKER_ANIM_AMBUSH_IDLE         0x03000000
-#define LICKER_ANIM_AMBUSH_DETACH       0x0C000000
-#define LICKER_ANIM_AMBUSH_FALL         0x0D000000
-#define LICKER_ANIM_INIT_POSE           0x01000000
-#define LICKER_ANIM_LEAP_STAND          0x06000300
-#define LICKER_ANIM_LEAP_FALL           0x181C0000
-#define LICKER_RTN_LEAP_DONE            0x010F0000
-#define LICKER_PL_RTN_SLASH_HIT         0x02020000
+#define LICKER_ANIM_AMBUSH_IDLE         RE2_BE4(0x03000000)
+#define LICKER_ANIM_AMBUSH_DETACH       RE2_BE4(0x0C000000)
+#define LICKER_ANIM_AMBUSH_FALL         RE2_BE4(0x0D000000)
+#define LICKER_ANIM_INIT_POSE           RE2_BE4(0x01000000)
+#define LICKER_ANIM_LEAP_STAND          RE2_BE4(0x06000300)
+#define LICKER_ANIM_LEAP_FALL           RE2_BE4(0x181C0000)
+#define LICKER_RTN_LEAP_DONE            RE2_BE4(0x010F0000)
+#define LICKER_PL_RTN_SLASH_HIT         RE2_BE4(0x02020000)
 #define LICKER_ATTR_CEILING_WAIT        0x4000
 #define LICKER_CEILING_GRAVITY          0x48
 #define LICKER_CEILING_FLIP_DROP_Y      0xA8C
@@ -113,7 +113,7 @@ typedef struct {
 typedef union {
     s32 l;
     struct {
-        u16 hi, lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } LickerLabSplit32;
 typedef struct {

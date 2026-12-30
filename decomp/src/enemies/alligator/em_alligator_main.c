@@ -39,13 +39,12 @@
 #define GATOR_PL_KB_GRAPPLE_MASK        0xED
 
 /* Packed routine state words */
-#define GATOR_RTN_TURN_CORNER           0x01030000
-#define GATOR_RTN_EAT_PLAYER            0x01040000
-#define GATOR_RTN_DEAD_IDLE             0x01060000
-#define GATOR_RTN_CANISTER_APPROACH     0x01070000
-#define GATOR_PL_RTN_CHOMP_DEATH        0x05010000
-#define GATOR_PL_RTN_KNOCKBACK          0x05020000
-
+#define GATOR_RTN_TURN_CORNER           RE2_BE4(0x01030000)
+#define GATOR_RTN_EAT_PLAYER            RE2_BE4(0x01040000)
+#define GATOR_RTN_DEAD_IDLE             RE2_BE4(0x01060000)
+#define GATOR_RTN_CANISTER_APPROACH     RE2_BE4(0x01070000)
+#define GATOR_PL_RTN_CHOMP_DEATH        RE2_BE4(0x05010000)
+#define GATOR_PL_RTN_KNOCKBACK          RE2_BE4(0x05020000)
 /* Animation event codes, states, and speeds */
 #define GATOR_ANIM_EVT_CODE_MASK        0xF8000000
 #define GATOR_ANIM_EVT_RUMBLE           0x28000000
@@ -57,14 +56,13 @@
 #define GATOR_PL_ANIM_SPEED_NORMAL      0x400
 #define GATOR_PL_ANIM_SPEED_GETUP       0x10400
 #define GATOR_PL_ANIM_CHOMPED           0x30000
-#define GATOR_PL_ANIM_SWALLOW_CHOMP     0x01000000
-#define GATOR_PL_ANIM_SWALLOW_WAIT      0x02000300
-#define GATOR_PL_ANIM_GETUP_DONE        0x06000300
-#define GATOR_PL_ANIM_KB_BACK_LAND      0x11000300
-#define GATOR_PL_ANIM_KB_FRONT_SLIDE    0x12000300
-#define GATOR_PL_ANIM_KB_FRONT_RECOVER  0x13000300
-#define GATOR_PL_ANIM_KB_BACK_LAUNCH    0x14000300
-
+#define GATOR_PL_ANIM_SWALLOW_CHOMP     RE2_BE4(0x01000000)
+#define GATOR_PL_ANIM_SWALLOW_WAIT      RE2_BE4(0x02000300)
+#define GATOR_PL_ANIM_GETUP_DONE        RE2_BE4(0x06000300)
+#define GATOR_PL_ANIM_KB_BACK_LAND      RE2_BE4(0x11000300)
+#define GATOR_PL_ANIM_KB_FRONT_SLIDE    RE2_BE4(0x12000300)
+#define GATOR_PL_ANIM_KB_FRONT_RECOVER  RE2_BE4(0x13000300)
+#define GATOR_PL_ANIM_KB_BACK_LAUNCH    RE2_BE4(0x14000300)
 /* Boss stats, parts, collision cylinders, and movement tuning */
 #define GATOR_HP_BASE_BONUS             25000
 #define GATOR_PART_COUNT                0x16
@@ -335,8 +333,7 @@ typedef struct {
 typedef union {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } h;
 } AlligatorSplit32;
 
@@ -474,8 +471,7 @@ struct AlligatorActor {
     union {
         u16 word;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } bytes;
         struct {
             u8 aux_e;

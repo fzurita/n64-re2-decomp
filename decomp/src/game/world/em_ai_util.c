@@ -173,7 +173,7 @@ s32 em_util_classify_range_4(u32 value, u32 thresh0, u32 thresh1, u32 thresh2) {
     return 3;
 }
 
-s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s32 target_id, s32 max_count) {
+s32 em_util_find_active_by_type(Re2Actor *exclude_actor, RE2_PTR_CELL(Re2Actor) *out_list, s32 target_id, s32 max_count) {
     EmActorPtrCell *p;
     s32 count = 0;
 
@@ -182,7 +182,8 @@ s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s3
         if ((e->be_flg & BE_FLAG_ALIVE) && e->id == target_id && e != exclude_actor) {
             count++;
             if (out_list != NULL && max_count != 0) {
-                *out_list++ = e;
+                RE2_PTR_SET(*out_list, Re2Actor, e);
+                out_list++;
                 max_count--;
             }
         }

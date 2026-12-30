@@ -49,9 +49,13 @@
 #define FX_SHIFT            12
 
 /* Packed 4-byte actor routine state word (routine_0..3) */
-#ifdef PC_PORT
+#if !defined(__mips__) && !defined(_MIPS_SZPTR)
+#ifndef RE2_BE4
 #define RE2_BE4(w) (__builtin_bswap32((u32)(w)))
+#endif
+#ifndef RE2_BE2
 #define RE2_BE2(h) (__builtin_bswap16((u16)(h)))
+#endif
 #define RE2_ROUTINE_PACK(r0, r1, r2, r3) \
     ((((u32)(r0)) & 0xFFU) | ((((u32)(r1)) & 0xFFU) << 8) | \
      ((((u32)(r2)) & 0xFFU) << 16) | ((((u32)(r3)) & 0xFFU) << 24))
@@ -65,8 +69,12 @@
 #define RE2_RTN_DAMAGE_0    0x00000002
 #define RE2_RTN_DEAD_0      0x00000003
 #else
+#ifndef RE2_BE4
 #define RE2_BE4(w) (w)
+#endif
+#ifndef RE2_BE2
 #define RE2_BE2(h) (h)
+#endif
 #define RE2_ROUTINE_PACK(r0, r1, r2, r3) \
     ((((u32)(r0)) << 24) | (((u32)(r1)) << 16) | (((u32)(r2)) << 8) | ((u32)(r3)))
 #define RE2_ROUTINE_PACK_S32(r0, r1, r2, r3) \

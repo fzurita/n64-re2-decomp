@@ -6,7 +6,7 @@
 
 #define ZOMBIE_ANIM_FLAG_BITE_START   0x0F00
 #define ZOMBIE_ANIM_FLAG_SHAKE        0x0700
-#define ZOMBIE_ANIM_KICK_OFF          0x09000000
+#define ZOMBIE_ANIM_KICK_OFF          RE2_BE4(0x09000000)
 #define ZOMBIE_ANIM_STEP_NORMAL       0x0100
 #define ZOMBIE_ANIM_STEP_FAST         0x0200
 #define ZOMBIE_SFX_LEG_BITE           0x04000001
@@ -48,7 +48,7 @@
 #define ZOMBIE_BLOOD_TIMER_BODY       0x80
 #define ZOMBIE_BLOOD_COLOR_BODY       0x00101030
 #define ZOMBIE_ANIM_SPEED_LOOP_FLAG   (-0x8000)
-#define ZOMBIE_RTN_DEATH_DONE         0x07000000
+#define ZOMBIE_RTN_DEATH_DONE         RE2_BE4(0x07000000)
 #define ZOMBIE_CRAWL_BONE_MASK        0x7E
 #define ZOMBIE_CRAWL_TIMER_MIN        10
 #define ZOMBIE_CRAWL_SHADOW_SIZE      0x02BC01F4
@@ -331,7 +331,7 @@ void zombie_pl_death_eaten(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) 
             u8 t = tbl[actor->state.bytes.routine_1];
             actor->state.bytes.routine_2 = ZOMBIE_EATEN_PLAY;
             actor->yaw_offset = ANGLE_180;
-            actor->anim.word = (t << 24) + ZOMBIE_ANIM_FLAG_BITE_START;
+            actor->anim.word = RE2_BE4((t << 24) + ZOMBIE_ANIM_FLAG_BITE_START);
         }
         if (actor->state.bytes.routine_1 & 1) {
             actor->yaw_offset = 0;

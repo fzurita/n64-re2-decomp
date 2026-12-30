@@ -8,15 +8,14 @@
 /* Birkin G5 routine words, animation IDs, and step rates */
 #define G5_RTN_IDLE                 RE2_RTN_MOVE_0
 #define G5_RTN_ADVANCE              RE2_RTN_MOVE_1
-#define G5_RTN_RETREAT              0x01030000
-#define G5_RTN_DEVOUR               0x01040000
+#define G5_RTN_RETREAT              RE2_BE4(0x01030000)
+#define G5_RTN_DEVOUR               RE2_BE4(0x01040000)
 #define G5_RTN_DEAD                 RE2_RTN_DEAD_0
-#define G5_PL_RTN_DAMAGE_KB         0x02020000
-#define G5_PL_RTN_GRAPPLED          0x06000000
-
-#define G5_TENT_RTN_SLAM            0x01090000
-#define G5_TENT_RTN_SWAY            0x010A0000
-#define G5_TENT_RTN_FLICK           0x010A0400
+#define G5_PL_RTN_DAMAGE_KB         RE2_BE4(0x02020000)
+#define G5_PL_RTN_GRAPPLED          RE2_BE4(0x06000000)
+#define G5_TENT_RTN_SLAM            RE2_BE4(0x01090000)
+#define G5_TENT_RTN_SWAY            RE2_BE4(0x010A0000)
+#define G5_TENT_RTN_FLICK           RE2_BE4(0x010A0400)
 #define G5_TENT_CMD_READY           0x601
 #define G5_TENT_CMD_PULL            0xB01
 #define G5_TENT_CMD_DEATH_THRASH    0xE01
@@ -24,17 +23,17 @@
 #define G5_TENT_CMD_RELEASE         0x90B01
 
 #define G5_ANIM_IDLE                0x1F00
-#define G5_ANIM_INTRO_EMERGE_A      0x01001F00
-#define G5_ANIM_CRAWL_RECOVER       0x02001F00
-#define G5_ANIM_INTRO_ROAR          0x03001F00
-#define G5_ANIM_INTRO_EMERGE_B      0x04001F00
-#define G5_ANIM_CRAWL_PULL          0x05001F00
-#define G5_ANIM_DEATH_A             0x06001F00
-#define G5_ANIM_DEATH_B             0x07001F00
-#define G5_ANIM_FLINCH              0x08001F00
-#define G5_ANIM_DEATH_SLUMP         0x0A001F00
-#define G5_ANIM_DEVOUR_GRAB         0x09000700
-#define G5_ANIM_DEVOUR_CHEW         0x02000700
+#define G5_ANIM_INTRO_EMERGE_A      RE2_BE4(0x01001F00)
+#define G5_ANIM_CRAWL_RECOVER       RE2_BE4(0x02001F00)
+#define G5_ANIM_INTRO_ROAR          RE2_BE4(0x03001F00)
+#define G5_ANIM_INTRO_EMERGE_B      RE2_BE4(0x04001F00)
+#define G5_ANIM_CRAWL_PULL          RE2_BE4(0x05001F00)
+#define G5_ANIM_DEATH_A             RE2_BE4(0x06001F00)
+#define G5_ANIM_DEATH_B             RE2_BE4(0x07001F00)
+#define G5_ANIM_FLINCH              RE2_BE4(0x08001F00)
+#define G5_ANIM_DEATH_SLUMP         RE2_BE4(0x0A001F00)
+#define G5_ANIM_DEVOUR_GRAB         RE2_BE4(0x09000700)
+#define G5_ANIM_DEVOUR_CHEW         RE2_BE4(0x02000700)
 #define G5_ANIM_PL_DEVOUR_START     0x700
 
 #define G5_ANIM_STEP_SLOW           0x80
@@ -427,12 +426,10 @@ typedef void (*BirkinG5ActorCbFn)(void *);
 typedef union BirkinG5Split32 {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } BirkinG5Split32;
 

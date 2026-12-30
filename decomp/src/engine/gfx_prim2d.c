@@ -179,10 +179,7 @@ typedef struct GfxPrim2dTex {
         s32 s;
         u32 u;
         struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
+            RE2_BE_QUAD(u8 b0, u8 b1, u8 b2, u8 b3);
         } b;
     } fmt;
     u32 pitch;
@@ -950,7 +947,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, PrimQuadFt4 *poly) {
                 u16 *p;
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
                 p = RE2_PTR(u16, tex->tlut.u + poly->f_A);
-                c = p[tex->fmt.b.b0];
+                c = RE2_BE16(p[tex->fmt.b.b0]);
                 a = tex->fmt.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                 poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
@@ -983,7 +980,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, PrimQuadFt4 *poly) {
                 GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
             } else {
                 u16 *p = RE2_PTR(u16, tex->tlut.u + poly->f_A);
-                u16 c = p[tex->fmt.b.b0];
+                u16 c = RE2_BE16(p[tex->fmt.b.b0]);
                 u32 a = tex->fmt.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                 poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
@@ -1976,7 +1973,7 @@ void prim_load_clut_rect_swap(GfxPrim2dTex *dst_buf, PrimClutRect *rect, s16 *sr
     dst = (s16 *)(RE2_PTR_GET(dst_buf->tlut.p, u8) + (s32)dst_buf->pitch * rect->y * 2 + rect->x);
     for (y = 0; y < rect->h; y++) {
         for (x = 0; x < rect->w; x += 2) {
-            *dst++ = camutil_bswap16(*src_pixels++);
+            *dst++ = RE2_IF_BE(camutil_bswap16(*src_pixels++), (s16)RE2_BE16(*src_pixels++));
         }
         dst = (s16 *)((u8 *)dst + ((s32)dst_buf->pitch - rect->w));
     }

@@ -68,8 +68,8 @@
 #define WPN_HIT_FLAG_FLOOR_LOW_ZONE     0x00040000
 #define WPN_DMG_VALUE_MASK              0x03FF
 #define WPN_DMG_FIELD_BITS              10
-#define RE2_RTN_DAMAGE_SPECIAL          0x020C0000
-#define RE2_RTN_DEAD_SPECIAL            0x30C00000
+#define RE2_RTN_DAMAGE_SPECIAL          RE2_BE4(0x020C0000)
+#define RE2_RTN_DEAD_SPECIAL            RE2_BE4(0x30C00000)
 #define ENEMY_FLAG_NO_BLOOD             0x00010000
 #define ENEMY_FLAG_HAS_UPPER_ZONE       0x10000000
 #define ENEMY_BLOOD_TYPE_SHIFT          19
@@ -173,8 +173,7 @@ typedef struct {
 typedef union {
     s32 l;
     struct {
-        s16 h;
-        s16 l;
+        RE2_BE_PAIR(s16 h, s16 l);
     } s;
 } S32Split;
 typedef struct {
@@ -207,8 +206,7 @@ typedef struct {
 typedef union {
     u16 raw;
     struct {
-        u16 top : 3;
-        u16 rest : 13;
+        RE2_BE_PAIR(u16 top : 3, u16 rest : 13);
     } bf;
 } WpnAimPoseFlags;
 
@@ -813,7 +811,7 @@ void wpn_action_hold_aim_heavy(Re2Actor *player, s32 anim_tbl, s32 anim_data, u3
             idx = pad_input;
         }
         player->routine.bytes.routine_3 = 1;
-        player->anim_state.s_word = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
+        player->anim_state.s_word = RE2_BE4((tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS);
         ((Re2GameState *)g_game_state)->hud_flg |= WPN_STATUS_AIMING_HEAVY;
     }
 

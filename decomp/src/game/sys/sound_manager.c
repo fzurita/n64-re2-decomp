@@ -85,8 +85,7 @@ typedef struct {
 typedef union {
     s32 w;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
 } SndMasterVolLR;
 typedef struct {

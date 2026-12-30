@@ -8,7 +8,7 @@
 #define CUTSCENE_BE_FLAG_INIT       (BE_FLAG_VISIBLE | BE_FLAG_DAMAGEABLE)
 #define CUTSCENE_STATUS_READY       0x4000
 #define CUTSCENE_ANIM_CMD_BASE      0x700
-#define CUTSCENE_ANIM_CMD_BANK1     0x01000700
+#define CUTSCENE_ANIM_CMD_BANK1     RE2_BE4(0x01000700)
 #define CUTSCENE_ANIM_STEP_FLAG     0x200
 
 typedef struct {
@@ -109,7 +109,7 @@ void cutscene_ent_play_anim(CutsceneEntWork *ent, s32 anim_data, s32 skel_data) 
             break;
         }
         ent->state.b.routine_1 = CUTSCENE_ANIM_PLAY_FINAL;
-        ent->anim_seq_cmd = (ent->next_anim_bank << 24) + CUTSCENE_ANIM_CMD_BASE;
+        ent->anim_seq_cmd = RE2_BE4((ent->next_anim_bank << 24) + CUTSCENE_ANIM_CMD_BASE);
     case CUTSCENE_ANIM_PLAY_FINAL:
     c13:
         if (skelanim_step_euler_keyframe(ent, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), (ent->anim_slot_idx << 16) | CUTSCENE_ANIM_STEP_FLAG) != 0) {
@@ -118,7 +118,7 @@ void cutscene_ent_play_anim(CutsceneEntWork *ent, s32 anim_data, s32 skel_data) 
         break;
     default:
         ent->anim_slot_idx = ent->state.b.routine_1 % 2;
-        ent->anim_seq_cmd = ((ent->state.b.routine_1 / 2) << 24) + CUTSCENE_ANIM_CMD_BASE;
+        ent->anim_seq_cmd = RE2_BE4(((ent->state.b.routine_1 / 2) << 24) + CUTSCENE_ANIM_CMD_BASE);
         ent->state.b.routine_1 = CUTSCENE_ANIM_PLAY_FINAL;
         goto c13;
     }

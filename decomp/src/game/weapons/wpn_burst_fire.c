@@ -6,7 +6,7 @@
 #define WPN_ID_MASK                 0xFFF
 #define WPN_BURST_ANIM_CMD_BASE     0x700
 #define WPN_BURST_ANIM_STEP_FLAG    0x200
-#define WPN_BURST_STATE_AIM_READY   0x100
+#define WPN_BURST_STATE_AIM_READY   RE2_BE2(0x100)
 #define WPN_BURST_COMMON_FLAG_LIMIT 0x7E
 #define WPN_BURST_BTN_FIRE          0x40
 #define WPN_BURST_BTN_AIM           0x100
@@ -64,7 +64,7 @@ void wpn_action_fire_burst(Re2Actor *player, s32 anim_hdr, s32 skel_data, s32 bt
 
     if (player->routine.bytes.routine_3 == 0) {
         player->routine.bytes.routine_3 = 1;
-        player->anim_state.s_word = (aim_anim_ids[player->target_dist >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
+        player->anim_state.s_word = RE2_BE4((aim_anim_ids[player->target_dist >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE);
         g_game_state.hud_flg |= 1;
         RE2_FPTR_GET(k_wpn_fire_fx_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player, aim_anim_ids);
         *(s32 *)&player->vel_x = 0;

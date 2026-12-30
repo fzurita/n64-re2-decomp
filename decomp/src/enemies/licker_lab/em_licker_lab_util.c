@@ -100,10 +100,7 @@ typedef union {
     s32 words[0x7000];
 } LickerGameStateWords;
 typedef struct {
-    u32 r : 8;
-    u32 g : 8;
-    u32 b : 8;
-    u32 a : 8;
+    RE2_BE_QUAD(u32 r : 8, u32 g : 8, u32 b : 8, u32 a : 8);
 } LickerBloodColorState;
 typedef struct { u8 count, base_a, base_b, rand_cnt, fx_id, fx_sub; u16 fx_param; } LickerDamageFxDesc;
 typedef struct { s16 x, y, z, part; } LickerDamageFxEntry;

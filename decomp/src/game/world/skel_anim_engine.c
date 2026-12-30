@@ -71,8 +71,7 @@ typedef struct {
 typedef union {
     u32 w;
     struct {
-        s16 x;
-        s16 y;
+        RE2_BE_PAIR(s16 x, s16 y);
     } s;
 } SkelRotXY;
 
@@ -96,10 +95,7 @@ typedef union {
 
 typedef struct {
     u32 hdr0;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 bone_count;
+    RE2_BE_QUAD(u8 b4, u8 b5, u8 b6, u8 bone_count);
 } SkelMeshHeader;
 
 typedef struct {
@@ -108,35 +104,29 @@ typedef struct {
 } SkelMeshPartBuf;
 
 typedef struct {
-    u16 be_flg;
-    u16 frame_count;
-    u16 bone_param;
-    u16 hdr_flags;
+    RE2_BE_PAIR(u16 be_flg, u16 frame_count);
+    RE2_BE_PAIR(u16 bone_param, u16 hdr_flags);
     s16 bone_tree[1];
 } SkelHierarchyHdr;
 
 typedef struct {
-    u16 be_flg;
-    u16 frame_count;
+    RE2_BE_PAIR(u16 be_flg, u16 frame_count);
     union {
         u32 bone_param;
         struct {
-            u16 frame_stride_hi;
-            u16 bone_count;
+            RE2_BE_PAIR(u16 frame_stride_hi, u16 bone_count);
         } parts;
     } info;
 } SkelAnimTableHdr;
 
 typedef struct {
-    u16 frame_table_off;
-    u16 frame_count;
+    RE2_BE_PAIR(u16 frame_table_off, u16 frame_count);
 } SkelSeqDirEntry;
 
 typedef union {
     u32 w;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
     struct {
         u8 b0;
@@ -543,9 +533,9 @@ void *skelanim_init_skeleton_full(SkelActor *actor, void *ret_val, SkelHierarchy
         RE2_PTR_SET(p->mesh_buf_a, void, NULL);
         RE2_PTR_SET(p->mesh_buf_b, void, NULL);
 
-        p->ofs_x = p->local_mtx.m.t[0] = pos_tbl[pos_idx ^ 1];
-        p->ofs_y = p->local_mtx.m.t[1] = pos_tbl[(pos_idx + 1) ^ 1];
-        p->ofs_z = p->local_mtx.m.t[2] = pos_tbl[(pos_idx + 2) ^ 1];
+        p->ofs_x = p->local_mtx.m.t[0] = pos_tbl[RE2_BE_XOR1(pos_idx)];
+        p->ofs_y = p->local_mtx.m.t[1] = pos_tbl[RE2_BE_XOR1(pos_idx + 1)];
+        p->ofs_z = p->local_mtx.m.t[2] = pos_tbl[RE2_BE_XOR1(pos_idx + 2)];
         model_off += SKEL_MODEL_PART_HEADER_STEP;
         pos_idx += 3;
 
@@ -554,7 +544,7 @@ void *skelanim_init_skeleton_full(SkelActor *actor, void *ret_val, SkelHierarchy
             u8 *child_ptr = (u8 *)hier_base + (entry >> 16);
             k = entry & HALFWORD_MASK;
             for (k--; k != -1; k--) {
-                u8 *cp = RE2_PTR(u8, RE2_PTR_ADDR(child_ptr) ^ 3);
+                u8 *cp = RE2_BE_PTR_XOR3(child_ptr);
                 child_ptr++;
                 RE2_PTR_SET(base[*cp].parent_mtx, void, &p->world_mtx);
                 RE2_PTR_SET(base[*cp].parent, SkelBone, p);
@@ -621,9 +611,9 @@ void skelanim_reset_bone_poses(SkelActor *actor) {
         p->ang_vel_x.s = 0;
         p->ang_vel_y.s = 0;
         p->ang_vel_z = 0;
-        p->ofs_x = p->local_mtx.m.t[0] = tbl[k ^ 1];
-        p->ofs_y = p->local_mtx.m.t[1] = tbl[(k + 1) ^ 1];
-        p->ofs_z = p->local_mtx.m.t[2] = tbl[(k + 2) ^ 1];
+        p->ofs_x = p->local_mtx.m.t[0] = tbl[RE2_BE_XOR1(k)];
+        p->ofs_y = p->local_mtx.m.t[1] = tbl[RE2_BE_XOR1(k + 1)];
+        p->ofs_z = p->local_mtx.m.t[2] = tbl[RE2_BE_XOR1(k + 2)];
         k += 3;
         p++;
     }
@@ -687,16 +677,16 @@ void skelanim_rebuild_hierarchy(SkelActor *actor, SkelHierarchyHdr *hier_hdr) {
         part->be_flg = SKEL_BONE_FLAG_ACTIVE;
         part->world_mtx.raw.tx_hi = 0;
         part->child_cnt = part_id;
-        part->ofs_x = part->local_mtx.m.t[0] = pos[idx ^ 1];
-        part->ofs_y = part->local_mtx.m.t[1] = pos[(idx + 1) ^ 1];
-        part->ofs_z = part->local_mtx.m.t[2] = pos[(idx + 2) ^ 1];
+        part->ofs_x = part->local_mtx.m.t[0] = pos[RE2_BE_XOR1(idx)];
+        part->ofs_y = part->local_mtx.m.t[1] = pos[RE2_BE_XOR1(idx + 1)];
+        part->ofs_z = part->local_mtx.m.t[2] = pos[RE2_BE_XOR1(idx + 2)];
         idx += 3;
         if (n_tree != 0) {
             u32 entry = *tree;
             u8 *ch = (u8 *)tree_base + (entry >> 16);
             k = entry & HALFWORD_MASK;
             for (k--; k != -1; k--) {
-                u8 *p = RE2_PTR(u8, RE2_PTR_ADDR(ch) ^ 3);
+                u8 *p = RE2_BE_PTR_XOR3(ch);
                 ch++;
                 RE2_PTR_SET(base_part[*p].parent_mtx, void, &part->world_mtx.m);
                 RE2_PTR_SET(base_part[*p].parent, SkelBone, part);
@@ -930,12 +920,12 @@ s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fr
         part = (SkelBone *)RE2_PTR_GET(actor->parts, void);
         p += off;
     }
-    part->local_mtx.m.t[0] = ((s16 *)p)[1];
-    weight = ((s16 *)p)[0];
+    part->local_mtx.m.t[0] = ((s16 *)p)[RE2_BE_XOR1(0)];
+    weight = ((s16 *)p)[RE2_BE_XOR1(1)];
     weight *= actor->anim_mask_flg;
     part->local_mtx.m.t[1] = weight >> FX_SHIFT;
     part0 = part;
-    part->local_mtx.m.t[2] = ((s16 *)p)[3];
+    part->local_mtx.m.t[2] = ((s16 *)p)[RE2_BE_XOR1(2)];
     count = anim_hdr->info.parts.bone_count;
     lerp_cnt = actor->anim_state.bytes.routine_2;
     count2 = count;
@@ -1360,12 +1350,12 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
         part0 = (SkelBone *)RE2_PTR_GET(actor->parts, void);
         p += off;
     }
-    weight = ((s16 *)p)[0];
+    weight = ((s16 *)p)[RE2_BE_XOR1(1)];
     max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->anim_state.bytes.routine_0].frame_count;
     weight *= actor->anim_mask_flg;
-    part0->local_mtx.m.t[0] = ((s16 *)p)[1];
+    part0->local_mtx.m.t[0] = ((s16 *)p)[RE2_BE_XOR1(0)];
     part0->local_mtx.m.t[1] = weight >> FX_SHIFT;
-    part0->local_mtx.m.t[2] = ((s16 *)p)[3];
+    part0->local_mtx.m.t[2] = ((s16 *)p)[RE2_BE_XOR1(2)];
     lerp_cnt = actor->anim_state.bytes.routine_2;
     count2 = anim_hdr->info.parts.bone_count;
     if (lerp_cnt != 0) {

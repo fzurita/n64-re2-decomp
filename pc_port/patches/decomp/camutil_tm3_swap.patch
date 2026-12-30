@@ -11,18 +11,3 @@
          RE2_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + RE2_PTR_ADDR(RE2_PTR_GET(hdr->entries, MdlObjectEntry))));
          if (hdr->ver >= MDL_VER_EXT_TEX) {
              RE2_PTR_SET(hdr->extra_ptr, void, RE2_PTR_GET(hdr->extra_ptr, void) ? ((u8 *)hdr + RE2_PTR_ADDR(RE2_PTR_GET(hdr->extra_ptr, void))) : NULL);
-@@ -999,9 +1001,11 @@
- }
- 
- s32 camutil_bswap16(s32 val) {
--    return ((val & BYTE_MASK) << 8) | ((u32) (val << BSWAP_SHIFT_16) >> BSWAP_SHIFT_24);
-+    /* On N64 BE this converted PS1 LE <-> host BE; on host LE it is identity. */
-+    return val & 0xFFFF;
- }
- 
- s32 camutil_bswap32(u32 val) {
--    return (val << BSWAP_SHIFT_24) | ((val & BSWAP_MID_BYTE_MASK) << 8) | ((val >> 8) & BSWAP_MID_BYTE_MASK) | (val >> BSWAP_SHIFT_24);
--}
-+    /* On N64 BE this converted PS1 LE <-> host BE; on host LE it is identity. */
-+    return (s32)val;
-+}

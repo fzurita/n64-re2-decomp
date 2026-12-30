@@ -127,8 +127,7 @@ struct SpiderlingActor {
     union {
         u16 word;
         struct {
-            u8 flags_hi;
-            u8 spawn_mode;
+            RE2_BE_PAIR(u8 flags_hi, u8 spawn_mode);
         } bytes;
     } spawn_flags;
     u8 pad_1AC[0x34];
@@ -254,7 +253,7 @@ void spiderling_init(SpiderlingActor *work) {
     work->rot_x = 0;
     work->rot_z.s = 0;
     work->action_timer.s = 0;
-    work->state.word = (k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16) + RE2_RTN_MOVE_0;
+    work->state.word = (RE2_BE4((k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16)) + RE2_RTN_MOVE_0);
     switch (work->spawn_flags.bytes.spawn_mode) {
     case SPIDERLING_SPAWN_HIDDEN:
         work->hp = -1;

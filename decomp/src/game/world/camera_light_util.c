@@ -999,9 +999,9 @@ void camutil_load_room_bg_image(void) {
 }
 
 s32 camutil_bswap16(s32 val) {
-    return ((val & BYTE_MASK) << 8) | ((u32) (val << BSWAP_SHIFT_16) >> BSWAP_SHIFT_24);
+    return RE2_IF_BE(((val & BYTE_MASK) << 8) | ((u32) (val << BSWAP_SHIFT_16) >> BSWAP_SHIFT_24), val & 0xFFFF);
 }
 
 s32 camutil_bswap32(u32 val) {
-    return (val << BSWAP_SHIFT_24) | ((val & BSWAP_MID_BYTE_MASK) << 8) | ((val >> 8) & BSWAP_MID_BYTE_MASK) | (val >> BSWAP_SHIFT_24);
+    return RE2_IF_BE((val << BSWAP_SHIFT_24) | ((val & BSWAP_MID_BYTE_MASK) << 8) | ((val >> 8) & BSWAP_MID_BYTE_MASK) | (val >> BSWAP_SHIFT_24), (s32)val);
 }

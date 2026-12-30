@@ -32,8 +32,7 @@ typedef struct {
     u16 r1[3];
     s16 r2[3];
     s32 tx;
-    s16 ty_hi;
-    u16 ty_lo;
+    RE2_BE_PAIR(s16 ty_hi, u16 ty_lo);
     s32 tz;
 } GteMatrixN64Src;
 typedef struct {

@@ -5,7 +5,7 @@
 #include "re2_enums.h"
 
 #define WPN_ID_MASK                   0xFFF
-#define WPN_RTN_SUB_NEXT              0x100
+#define WPN_RTN_SUB_NEXT              RE2_BE2(0x100)
 #define WPN_GRENADE_MUZZLE_X          0x78
 #define WPN_GRENADE_MUZZLE_Y          0x4B0
 #define WPN_GRENADE_END_FRAME         10
@@ -89,9 +89,9 @@
 #define WPN_WATER_SPLASH_OFS_Y        200
 #define WPN_WATER_SPLASH_MARGIN_Y     300
 
-#define WPN_ANIM_LOWER_AIM            0x09010F00
-#define WPN_ANIM_RELOAD               0x10000700
-#define WPN_ANIM_SWITCH_TARGET        0x09030F00
+#define WPN_ANIM_LOWER_AIM            RE2_BE4(0x09010F00)
+#define WPN_ANIM_RELOAD               RE2_BE4(0x10000700)
+#define WPN_ANIM_SWITCH_TARGET        RE2_BE4(0x09030F00)
 #define WPN_LOWER_AIM_TURN_STEP       0x40
 #define WPN_ANIM_RATE_LOWER_AIM       0x10100
 #define WPN_ANIM_RATE_RELOAD          0x200

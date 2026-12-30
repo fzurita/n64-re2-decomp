@@ -1059,8 +1059,10 @@ void gameover_blood_phase_appear(void) {
                 gte_rot_trans_pers3(&v0, &v1, &v2);
                 t = RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->frame_cnt - RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->appear_delay;
                 gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+                RE2_LE_SWAP_XY_PAIR(p->xy0); RE2_LE_SWAP_XY_PAIR(p->xy1); RE2_LE_SWAP_XY_PAIR(p->xy2);
                 gte_rot_trans_pers(&v3);
                 gte_read_sxy_packed(p->xy3);
+                RE2_LE_SWAP_XY_PAIR(p->xy3);
                 v0.vz += (t * i) >> 1;
                 v1.vz += (t * i) >> 1;
                 v2.vz += (t * (i + 1)) >> 1;
@@ -1115,8 +1117,10 @@ void gameover_blood_phase_drip(void) {
             v3 = (&RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[j][18])[i];
             gte_rot_trans_pers3(&v0, &v1, &v2);
             gte_read_sxy3_packed(poly->xy0, poly->xy1, poly->xy2);
+            RE2_LE_SWAP_XY_PAIR(poly->xy0); RE2_LE_SWAP_XY_PAIR(poly->xy1); RE2_LE_SWAP_XY_PAIR(poly->xy2);
             gte_rot_trans_pers(&v3);
             gte_read_sxy_packed(poly->xy3);
+            RE2_LE_SWAP_XY_PAIR(poly->xy3);
             RE2_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(RE2_PTR_GET(g_gameover_gfx_cursor, Gfx), poly++));
         }
     }
@@ -1162,8 +1166,10 @@ void gameover_blood_phase_ripple(void) {
             v3 = (&RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[y][18])[x];
             gte_rot_trans_pers3(&v0, &v1, &v2);
             gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+            RE2_LE_SWAP_XY_PAIR(p->xy0); RE2_LE_SWAP_XY_PAIR(p->xy1); RE2_LE_SWAP_XY_PAIR(p->xy2);
             gte_rot_trans_pers(&v3);
             gte_read_sxy_packed(p->xy3);
+            RE2_LE_SWAP_XY_PAIR(p->xy3);
             c = p->hdr.b.alpha;
             v = c - ((BYTE_MASK - RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->dist[y][x]) >> 5);
             if (v < GAMEOVER_RIPPLE_ALPHA_MIN) { out_c = GAMEOVER_RIPPLE_ALPHA_MIN; } else { out_c = v; }
@@ -1339,6 +1345,7 @@ void gameover_draw_blood_splatters(void) {
                         }
                         gte_rot_trans_pers3(&v0, &v1, &v2);
                         gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
+                        RE2_LE_SWAP_XY_PAIR(p->xy0); RE2_LE_SWAP_XY_PAIR(p->xy1); RE2_LE_SWAP_XY_PAIR(p->xy2);
                         gte_rot_trans_pers(&v3);
                         if (rem < GAMEOVER_SPLATTER_FADE_START_REM) {
                             p->hdr.b.alpha = rem * 6;
@@ -1349,6 +1356,7 @@ void gameover_draw_blood_splatters(void) {
                             }
                         }
                         gte_read_sxy_packed(p->xy3);
+                        RE2_LE_SWAP_XY_PAIR(p->xy3);
                         RE2_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(RE2_PTR_GET(g_gameover_gfx_cursor, Gfx), p));
                     }
                     p++;

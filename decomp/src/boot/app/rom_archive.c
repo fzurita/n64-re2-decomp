@@ -50,8 +50,7 @@ typedef struct FileEntry {
 } FileEntry;
 typedef struct {
     u32 header_word;
-    u16 chunk_stride;
-    u16 header_pad;
+    RE2_BE_PAIR(u16 chunk_stride, u16 header_pad);
 } RomChunkTableHeader;
 
 typedef void (*RomVoiceStateFn)(void);
@@ -310,7 +309,7 @@ s32 rom_decompress_rle16(u16 *dst, u16 *src) {
     u16 *start = dst;
     s16 n;
     do {
-        n = *src++;
+        n = (s16)RE2_BE16(*src++);
         if (n > 0) {
             while (--n != -1) {
                 *dst++ = *src++;
@@ -329,7 +328,7 @@ s32 rom_decompress_rle32(s32 *dst, s32 *src) {
     s32 *start = dst;
     s32 n;
     do {
-        n = *src++;
+        n = (s32)RE2_BE32(*src++);
         if (n > 0) {
             while (--n != -1) {
                 *dst++ = *src++;
@@ -363,14 +362,14 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
     dst = dst_buf;
     {
         u16 *p = RE2_PTR_GET(g_rom_unpack_scratch_top, u16);
-        u32 a = p[0] | (p[1] << 16);
+        u32 a = RE2_BE16(p[0]) | ((u32)RE2_BE16(p[1]) << 16);
         p += 2;
         *dst++ = a;
-        *dst++ = p[0] | (p[1] << 16);
+        *dst++ = RE2_BE16(p[0]) | ((u32)RE2_BE16(p[1]) << 16);
         p += 2;
         src = p;
     }
-    count = *src++;
+    count = RE2_BE16(*src++);
     stride = ((RomChunkTableHeader *)dst_buf)->chunk_stride;
 
     while (1) {
@@ -379,7 +378,7 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
         if (--count == -1) {
             break;
         }
-        idx = *src++;
+        idx = RE2_BE16(*src++);
         rep = (idx >> 12) + 1;
         idx &= ROM_CHUNK_ENTRY_MASK;
 
@@ -394,6 +393,7 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
 
             dst = RE2_PTR(u32, (RE2_PTR_ADDR(start) + 7) & ~7U);
             len = rom_archive_load_entry(idx, dst, 0, 0);
+            RE2_BE32_ARRAY_SWAP(dst, len >> 2);
             if (dst != start) {
                 s32 n = len >> 2;
                 u32 *q = start;
@@ -420,8 +420,8 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
 
 void rom_bitstream_init(u16 *stream_ptr) {
     RE2_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
-    g_rom_bitstream_buf = *RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16);
-    g_rom_bitstream_buf |= (*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
+    g_rom_bitstream_buf = RE2_BE16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16));
+    g_rom_bitstream_buf |= ((u32)RE2_BE16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << 16;
     g_rom_bitstream_bits_left = ROM_BITSTREAM_INIT_BITS;
 }
 
@@ -434,7 +434,7 @@ static inline u32 get_bits(s32 n) {
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
-        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+        g_rom_bitstream_buf |= ((u32)RE2_BE16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
     return val;
@@ -444,7 +444,7 @@ static inline void skip_bits(s32 n) {
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
-        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+        g_rom_bitstream_buf |= ((u32)RE2_BE16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
 }
@@ -629,7 +629,7 @@ u32 *rom_load_paired_bundle(u16 entry_idx, u32 *dst_buf) {
     saved = RE2_PTR_GET(g_rom_unpack_scratch_top, u32);
     dst++;
     src = saved;
-    total = *src++;
+    total = (s32)RE2_BE32(*src++);
     *dst++ = total;
     k = 0;
     i = total;
@@ -641,8 +641,8 @@ u32 *rom_load_paired_bundle(u16 entry_idx, u32 *dst_buf) {
             break;
         }
         RE2_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
-        pair = *src++;
-        val = *src++;
+        pair = RE2_BE32(*src++);
+        val = RE2_BE32(*src++);
         ptrs0[k] = dst;
         *dst++ = val;
         lo = pair & HALFWORD_MASK;

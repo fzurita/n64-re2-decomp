@@ -446,13 +446,13 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
     dst = RE2_PTR(u8, (RE2_PTR_ADDR(src + src_size + 7)) & ~7);
     dst_start = dst;
 
-    *(u16 *)dst = *(u16 *)src;
+    *(u16 *)dst = RE2_BE16(*(u16 *)src);
     src += 2;
     dst += 2;
-    *(u16 *)dst = *(u16 *)src;
+    *(u16 *)dst = RE2_BE16(*(u16 *)src);
     src += 2;
     dst += 2;
-    cnt = *(u16 *)src;
+    cnt = RE2_BE16(*(u16 *)src);
     src += 2;
     *(u16 *)dst = cnt;
     dst += 2;
@@ -468,7 +468,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
         dst += PR2_MASK_OUT_HDR_SIZE;
 
         {
-            u16 tmp = in_hdr->packed_xyz;
+            u16 tmp = RE2_BE16(in_hdr->packed_xyz);
             u16 ww = in_hdr->width;
             u16 hh = in_hdr->height;
             x0 = in_hdr->x_lo | ((tmp & PR2_MASK_X_HI_MASK) >> 6);
@@ -477,7 +477,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
             y = y0;
             z = tmp & PR2_MASK_DEPTH_MASK;
             x_end = ww + x0;
-            out_hdr->id_flags = in_hdr->id_flags;
+            out_hdr->id_flags = RE2_BE16(in_hdr->id_flags);
             out_hdr->x = x0;
             out_hdr->y = y0;
             out_hdr->depth = z;
@@ -486,7 +486,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
             y_end = hh + y0;
         }
 
-        if ((s16)in_hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
+        if ((s16)RE2_BE16(in_hdr->id_flags) & BGMASK_FLAG_ALPHA_OVERLAY) {
             s32 zv = (s32)out_hdr->depth << 5;
             has_pal = 1;
             if ((f64)zv < BGMASK_DEPTH_NEAR_MIN_D) {
@@ -506,7 +506,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
         } else {
             while (y < y_end) {
                 while (x != x_end) {
-                    u32 run = *(u32 *)src >> 24;
+                    u32 run = RE2_IF_BE(*(u32 *)src >> 24, *src);
                     run &= BIT_MASK_7;
                     *dst++ = *src++;
                     x += run;

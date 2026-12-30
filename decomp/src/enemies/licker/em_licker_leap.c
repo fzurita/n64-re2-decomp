@@ -6,7 +6,7 @@
 
 #define LICKER_FLAG_CROUCHED       0x0002
 #define LICKER_FLAG_AIRBORNE       0x0200
-#define LICKER_ANIM_UNCROUCH       0x06000300
+#define LICKER_ANIM_UNCROUCH       RE2_BE4(0x06000300)
 #define LICKER_UNCROUCH_ANIM_SPEED 0x10400
 #define LICKER_ATTACK_LEAP_SLASH   3
 #define LICKER_WINDUP_ACCEL_X      (-10)
@@ -32,12 +32,12 @@
 #define LICKER_SURVIVE_HP_MIN      40
 #define GAMESTATE_HIGH_OFFSET      0x18000
 #define SYS_FLAG_PLAYER_LEAP_KILL  0x04000100
-#define PL_RTN_DAMAGE_SLASH        0x02020000
-#define LICKER_ANIM_FALL_POSE      0x201C0000
+#define PL_RTN_DAMAGE_SLASH        RE2_BE4(0x02020000)
+#define LICKER_ANIM_FALL_POSE      RE2_BE4(0x201C0000)
 #define LICKER_LAND_Y_THRESH       0x60F
 #define LICKER_LAND_DECEL_X        (-60)
 #define LICKER_ANIM_LEAP_RECOVER   0x21
-#define LICKER_RTN_POST_LEAP       0x010F0000
+#define LICKER_RTN_POST_LEAP       RE2_BE4(0x010F0000)
 #define LICKER_BLOOD_ESP_PARAM     0x2400
 #define LICKER_BLOOD_STEPS_MAX     7
 #define LICKER_RUMBLE_SMALL_DUR    10
@@ -69,8 +69,7 @@ struct LickerWork {
     union {
         s32 w;
         struct {
-            s16 hi;
-            u16 lo;
+            RE2_BE_PAIR(s16 hi, u16 lo);
         } h;
     } pos_y;
     s32 pos_z;

@@ -6,25 +6,25 @@
 #include "re2_enums.h"
 
 /* Birkin G4 packed actor routine states & sub-state indices */
-#define G4_RTN_BEAST_PROWL           0x01030000
-#define G4_RTN_BEAST_CHARGE          0x01040000
-#define G4_RTN_LEAP_POUNCE           0x01050000
-#define G4_RTN_LEAP_POUNCE_WINDUP    0x01050100
-#define G4_RTN_LEAP_LAND             0x01060000
-#define G4_RTN_WALL_KICK             0x01070000
-#define G4_RTN_BIPED_RETREAT         0x01080000
-#define G4_RTN_HOWL                  0x010A0000
-#define G4_RTN_EVADE_HOP             0x010B0000
-#define G4_RTN_CROUCH_LEAP           0x010C0000
+#define G4_RTN_BEAST_PROWL           RE2_BE4(0x01030000)
+#define G4_RTN_BEAST_CHARGE          RE2_BE4(0x01040000)
+#define G4_RTN_LEAP_POUNCE           RE2_BE4(0x01050000)
+#define G4_RTN_LEAP_POUNCE_WINDUP    RE2_BE4(0x01050100)
+#define G4_RTN_LEAP_LAND             RE2_BE4(0x01060000)
+#define G4_RTN_WALL_KICK             RE2_BE4(0x01070000)
+#define G4_RTN_BIPED_RETREAT         RE2_BE4(0x01080000)
+#define G4_RTN_HOWL                  RE2_BE4(0x010A0000)
+#define G4_RTN_EVADE_HOP             RE2_BE4(0x010B0000)
+#define G4_RTN_CROUCH_LEAP           RE2_BE4(0x010C0000)
 #define G4_RTN_BITE_LUNGE            0x010E0000
-#define G4_RTN_MAUL_GRAB             0x010F0000
-#define G4_RTN_CRATE_JUMP_UP         0x01100000
-#define G4_RTN_CRATE_JUMP_NEXT       0x01110000
+#define G4_RTN_MAUL_GRAB             RE2_BE4(0x010F0000)
+#define G4_RTN_CRATE_JUMP_UP         RE2_BE4(0x01100000)
+#define G4_RTN_CRATE_JUMP_NEXT       RE2_BE4(0x01110000)
 #define G4_SUB_INTRO_DROP            13
 #define G4_SUB_CRATE_JUMP_NEXT       17
-#define G4_PL_RTN_GRABBED            0x05000000
-#define G4_PL_RTN_DEATH_BASE         0x06000000
-#define G4_PL_RTN_MAUL_DEATH         0x06020000
+#define G4_PL_RTN_GRABBED            RE2_BE4(0x05000000)
+#define G4_PL_RTN_DEATH_BASE         RE2_BE4(0x06000000)
+#define G4_PL_RTN_MAUL_DEATH         RE2_BE4(0x06020000)
 
 /* Birkin G4 system, player, actor, form & AI bitflags */
 #define G4_SYS_FLG_FREEZE            0x20000000
@@ -68,33 +68,33 @@
 
 /* Birkin G4 packed animation state words & step flags */
 #define G4_ANIM_BLEND_0F             0x0F00
-#define G4_ANIM_CHARGE               0x00000700
-#define G4_ANIM_BIPED_WALK           0x02001F00
-#define G4_ANIM_BEAST_PROWL          0x05000F00
-#define G4_ANIM_LEAP_WINDUP          0x06000700
-#define G4_ANIM_CROUCH_LAUNCH        0x06080700
-#define G4_ANIM_WALL_KICK_R          0x07000F00
-#define G4_ANIM_BIPED_FLINCH         0x08050700
-#define G4_ANIM_ROAR_SHORT           0x09000700
-#define G4_ANIM_SLASH_FOLLOWUP       0x09000F00
-#define G4_ANIM_XFORM_ROAR           0x0A000700
-#define G4_ANIM_ROAR_FULL            0x0A000F00
-#define G4_ANIM_XFORM_KNEEL          0x0B000F00
-#define G4_ANIM_XFORM_MORPH          0x0C000F00
-#define G4_ANIM_LEAP_APEX            0x0D000F00
-#define G4_ANIM_LEAP_FALL            0x0E000F00
-#define G4_ANIM_WALL_KICK_FALL       0x0E000300
-#define G4_ANIM_LEAP_LAND            0x0F020300
-#define G4_ANIM_WALL_KICK_L          0x10000F00
-#define G4_ANIM_HOWL                 0x12000F00
-#define G4_ANIM_EVADE_HOP            0x13000F00
-#define G4_ANIM_EVADE_LAND           0x14060800
-#define G4_ANIM_CROUCH_DOWN          0x15000F00
-#define G4_ANIM_CROUCH_HOLD          0x16000F00
-#define G4_ANIM_INTRO_HANG           0x17000000
-#define G4_ANIM_INTRO_LAND           0x19050300
+#define G4_ANIM_CHARGE               RE2_BE4(0x00000700)
+#define G4_ANIM_BIPED_WALK           RE2_BE4(0x02001F00)
+#define G4_ANIM_BEAST_PROWL          RE2_BE4(0x05000F00)
+#define G4_ANIM_LEAP_WINDUP          RE2_BE4(0x06000700)
+#define G4_ANIM_CROUCH_LAUNCH        RE2_BE4(0x06080700)
+#define G4_ANIM_WALL_KICK_R          RE2_BE4(0x07000F00)
+#define G4_ANIM_BIPED_FLINCH         RE2_BE4(0x08050700)
+#define G4_ANIM_ROAR_SHORT           RE2_BE4(0x09000700)
+#define G4_ANIM_SLASH_FOLLOWUP       RE2_BE4(0x09000F00)
+#define G4_ANIM_XFORM_ROAR           RE2_BE4(0x0A000700)
+#define G4_ANIM_ROAR_FULL            RE2_BE4(0x0A000F00)
+#define G4_ANIM_XFORM_KNEEL          RE2_BE4(0x0B000F00)
+#define G4_ANIM_XFORM_MORPH          RE2_BE4(0x0C000F00)
+#define G4_ANIM_LEAP_APEX            RE2_BE4(0x0D000F00)
+#define G4_ANIM_LEAP_FALL            RE2_BE4(0x0E000F00)
+#define G4_ANIM_WALL_KICK_FALL       RE2_BE4(0x0E000300)
+#define G4_ANIM_LEAP_LAND            RE2_BE4(0x0F020300)
+#define G4_ANIM_WALL_KICK_L          RE2_BE4(0x10000F00)
+#define G4_ANIM_HOWL                 RE2_BE4(0x12000F00)
+#define G4_ANIM_EVADE_HOP            RE2_BE4(0x13000F00)
+#define G4_ANIM_EVADE_LAND           RE2_BE4(0x14060800)
+#define G4_ANIM_CROUCH_DOWN          RE2_BE4(0x15000F00)
+#define G4_ANIM_CROUCH_HOLD          RE2_BE4(0x16000F00)
+#define G4_ANIM_INTRO_HANG           RE2_BE4(0x17000000)
+#define G4_ANIM_INTRO_LAND           RE2_BE4(0x19050300)
 #define G4_ANIM_BITE_LUNGE           0x1A000F00
-#define G4_ANIM_MAUL_GRAB            0x1B000700
+#define G4_ANIM_MAUL_GRAB            RE2_BE4(0x1B000700)
 #define G4_ANIM_FLG_HIT_WINDOW       0x00010000
 #define G4_SKEL_STEP_RETREAT_BLEND   0x00010080
 
@@ -464,12 +464,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        s16 hi;
-        u16 lo;
+        RE2_BE_PAIR(s16 hi, u16 lo);
     } u;
 } BirkinG4Split32;
 typedef struct {
@@ -1334,7 +1332,7 @@ void birkin_g4_biped_claw_slash(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
         }
         actor->phase_b.s = 0;
         actor->routine.state.step = G4_SLASH_SWING;
-        actor->anim.uword = ((actor->phase_a.s + 3) << 24) + G4_ANIM_BLEND_0F;
+        actor->anim.uword = RE2_BE4(((actor->phase_a.s + 3) << 24) + G4_ANIM_BLEND_0F);
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
         actor->timer_b.s = 0;
         actor->timer_a.s = 0;
@@ -1357,7 +1355,7 @@ void birkin_g4_biped_claw_slash(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
             ((Re2GameState *)g_game_state)->pl_hp >= 0) {
             actor->timer_b.s = 1;
             actor->phase_a.s = ~actor->phase_a.s & 1;
-            actor->anim.uword = ((actor->phase_a.s + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a.s ^ 1][1] << 16) + G4_ANIM_BLEND_0F;
+            actor->anim.uword = RE2_BE4(((actor->phase_a.s + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a.s ^ 1][1] << 16) + G4_ANIM_BLEND_0F);
             actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), 0);
             actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), 0);
             actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
@@ -1393,9 +1391,9 @@ void birkin_g4_biped_claw_slash(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                     dir ^= 1;
                 }
                 if (pl_apply_damage(G4_SLASH_DMG, 0) != 2) {
-                    g_player_state_word = ((dir | 2) << 16) + RE2_RTN_DAMAGE_0;
+                    g_player_state_word = (RE2_BE4(((dir | 2) << 16)) + RE2_RTN_DAMAGE_0);
                 } else {
-                    g_player_state_word = (actor->phase_a.s << 16) + G4_PL_RTN_DEATH_BASE;
+                    g_player_state_word = (RE2_BE4((actor->phase_a.s << 16)) + G4_PL_RTN_DEATH_BASE);
                     actor->damage_cnt.u |= S8_SIGN_BIT;
                     ((Re2GameState *)g_game_state)->sys_flags |= G4_PL_FLG_DEATH_CAM;
                 }
@@ -1747,7 +1745,7 @@ void birkin_g4_beast_charge(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
                 actor->timer_b.s = 6;
                 actor->ai_flags |= G4_AI_FLG_HIT_LANDED;
-                g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
+                g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
                 actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, -ANGLE_11_25);
                 sndmgr_queue_actor_sfx(7, actor);
                 pad_rumble_add_small(3, 0);
@@ -1845,7 +1843,7 @@ void birkin_g4_leap_pounce(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                 s32 dir;
                 dir = (((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                 pl_apply_damage(G4_SLASH_DMG, 1);
-                g_player_state_word = (dir << 16) + RE2_RTN_DAMAGE_0;
+                g_player_state_word = (RE2_BE4((dir << 16)) + RE2_RTN_DAMAGE_0);
                 RE2_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, BirkinG4Work, actor);
                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
                 actor->phase_a.s = 6;
@@ -1913,7 +1911,7 @@ void birkin_g4_leap_pounce(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                 s32 dir;
                 dir = (((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                 if (pl_apply_damage(G4_COOLDOWN_MED, 0) != 2) {
-                    g_player_state_word = ((dir | 2) << 16) + RE2_RTN_DAMAGE_0;
+                    g_player_state_word = (RE2_BE4(((dir | 2) << 16)) + RE2_RTN_DAMAGE_0);
                 } else {
                     g_player_state_word = RE2_RTN_DEAD_0;
                     actor->damage_cnt.u |= S8_SIGN_BIT;
@@ -2078,7 +2076,7 @@ void birkin_g4_wall_kick_leap(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
             if (actor_offset_within_xz_dist(&p->world_mtx, &g_player_pos, G4_COL_Y_BIPED, &vec) != 0 && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
                 s32 back = ((((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo)) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                 if (pl_apply_damage(G4_COOLDOWN_MED, 0) != 2) {
-                    g_player_state_word = ((back | 2) << 16) + RE2_RTN_DAMAGE_0;
+                    g_player_state_word = (RE2_BE4(((back | 2) << 16)) + RE2_RTN_DAMAGE_0);
                 } else {
                     g_player_state_word = RE2_RTN_DEAD_0;
                     actor->damage_cnt.u |= S8_SIGN_BIT;
@@ -2502,7 +2500,7 @@ void birkin_g4_bite_lunge(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
                         side ^= 1;
                     }
                     if (pl_apply_damage(G4_CHARGE_DMG, 0) != 2) {
-                        g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
+                        g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
                     } else {
                         g_player_state_word = RE2_RTN_DEAD_0;
                         actor->damage_cnt.u |= S8_SIGN_BIT;

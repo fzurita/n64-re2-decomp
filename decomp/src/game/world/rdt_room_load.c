@@ -28,7 +28,7 @@
 #define RDT_SYS_FLAG_ENEMY_FREEZE     0x20000000
 #define RDT_ENEMY_INIT_SUB_MASK       0xFF00
 #define RDT_ENEMY_INIT_SUB_BIAS       0x100
-#define RDT_ENEMY_INIT_RTN_BASE       0x04000000
+#define RDT_ENEMY_INIT_RTN_BASE       RE2_BE4(0x04000000)
 #define RDT_ACTOR_PTR_SLOT_COUNT      33
 #define RDT_OBJ_WORK_SLOT_COUNT       32
 #define RDT_PL_ID_SPECIAL_MIN         12
@@ -658,7 +658,7 @@ void rdt_room_load_all(void) {
     }
     {
         u16 *p_id = (u16 *)RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], RE2_PTR_CELL(RE2_PTR_CELL(u8)))[g->stage], RE2_PTR_CELL(u8))[g->room], u8);
-        RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
+        RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel = RE2_U16_LO8(p_id);
         STEP();
         p_id++;
         if (RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
@@ -728,7 +728,7 @@ void rdt_room_load_all(void) {
         u8 cnt;
         STEP();
         p_id = (u16 *)k_rdt_rand_item_omd_list;
-        cnt = ((u8 *)p_id)[1];
+        cnt = RE2_U16_LO8(p_id);
         p_id++;
         if (cnt != 0) {
             OmdEntry *omd;
@@ -948,7 +948,7 @@ void rdt_room_init_enemies(void) {
                 saved = (u16)(tmp & S16_SIGN_BIT);
                 RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 if (init_anim != 0) {
-                    ent->routine.word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
+                    ent->routine.word = RE2_BE4((((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE);
                     ent->anim_state.sbytes.routine_0 = init_anim;
                     ent->ctrl_flg = (u16)ent->turn_step;
                     RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);

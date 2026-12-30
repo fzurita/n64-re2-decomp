@@ -20,8 +20,8 @@
 #define PL_EQUIP_WEAPON_MASK    0xFFF
 #define GS_STATUS_NO_RUN        0x2000
 #define GS_STATUS_ACTION_TRIG   0x200000
-#define PL_RTN_WALK_BACK        0x01030000
-#define PL_RTN_AIM              0x01050000
+#define PL_RTN_WALK_BACK        RE2_BE4(0x01030000)
+#define PL_RTN_AIM              RE2_BE4(0x01050000)
 
 typedef struct {
     u8 pad0[4];

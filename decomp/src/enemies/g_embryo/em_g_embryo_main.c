@@ -38,18 +38,18 @@
 #define GEMBRYO_ESP_DROP_A            0x10FA0
 #define GEMBRYO_ESP_DROP_B            0x1388
 
-#define GEMBRYO_RTN_LATCH             0x01040000
-#define GEMBRYO_RTN_IDLE_TURN         0x01050000
-#define GEMBRYO_RTN_WAIT              0x01070000
-#define GEMBRYO_RTN_STOMP_DIE         0x03010100
+#define GEMBRYO_RTN_LATCH             RE2_BE4(0x01040000)
+#define GEMBRYO_RTN_IDLE_TURN         RE2_BE4(0x01050000)
+#define GEMBRYO_RTN_WAIT              RE2_BE4(0x01070000)
+#define GEMBRYO_RTN_STOMP_DIE         RE2_BE4(0x03010100)
 
 #define GEMBRYO_ANIM_CMD_SLITHER      0xF00
-#define GEMBRYO_ANIM_CMD_STOMP_BASE   0x09000000
-#define GEMBRYO_ANIM_CMD_LEAP_UP      0x02000300
-#define GEMBRYO_ANIM_CMD_LEAP_FALL    0x03000700
-#define GEMBRYO_ANIM_CMD_BURST_WAIT   0x04000700
-#define GEMBRYO_ANIM_CMD_BURST_EMERGE 0x06000700
-#define GEMBRYO_ANIM_CMD_BURST_DROP   0x0E000700
+#define GEMBRYO_ANIM_CMD_STOMP_BASE   RE2_BE4(0x09000000)
+#define GEMBRYO_ANIM_CMD_LEAP_UP      RE2_BE4(0x02000300)
+#define GEMBRYO_ANIM_CMD_LEAP_FALL    RE2_BE4(0x03000700)
+#define GEMBRYO_ANIM_CMD_BURST_WAIT   RE2_BE4(0x04000700)
+#define GEMBRYO_ANIM_CMD_BURST_EMERGE RE2_BE4(0x06000700)
+#define GEMBRYO_ANIM_CMD_BURST_DROP   RE2_BE4(0x0E000700)
 
 #define GEMBRYO_PHASE_TIMER_MIN       0x14
 #define GEMBRYO_SLITHER_DECEL         0xA
@@ -403,7 +403,7 @@ void g_embryo_slither_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
         esp_spawn_basic(GEMBRYO_ESP_STOMP_A, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
         esp_spawn_basic(GEMBRYO_ESP_STOMP_B, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
         esp_spawn_basic(GEMBRYO_ESP_STOMP_B, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
-        actor->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + GEMBRYO_ANIM_CMD_STOMP_BASE;
+        actor->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + GEMBRYO_ANIM_CMD_STOMP_BASE);
         actor->phase_timer = 0;
         pad_rumble_add_small(1, 0);
         pad_rumble_add_large(5, GEMBRYO_STOMP_RUMBLE_POWER, 0);

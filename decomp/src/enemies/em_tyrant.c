@@ -14,15 +14,14 @@
 #define TYRANT_HALFWORD_SHIFT          16
 
 /* Packed routine state words */
-#define TYRANT_RTN_HEAVY_SMASH         0x01030000
-#define TYRANT_RTN_RIGHT_HOOK          0x01040000
-#define TYRANT_RTN_LEFT_HOOK           0x01050000
-#define TYRANT_RTN_CORNER_SLAM         0x01060000
-#define TYRANT_RTN_LUNGE_PUNCH         0x01080000
-#define TYRANT_RTN_FINISHER            0x01100000
-#define PL_RTN_EVENT_0                 0x05000000
-#define PL_RTN_EVENT_FINISHER          0x05020000
-
+#define TYRANT_RTN_HEAVY_SMASH         RE2_BE4(0x01030000)
+#define TYRANT_RTN_RIGHT_HOOK          RE2_BE4(0x01040000)
+#define TYRANT_RTN_LEFT_HOOK           RE2_BE4(0x01050000)
+#define TYRANT_RTN_CORNER_SLAM         RE2_BE4(0x01060000)
+#define TYRANT_RTN_LUNGE_PUNCH         RE2_BE4(0x01080000)
+#define TYRANT_RTN_FINISHER            RE2_BE4(0x01100000)
+#define PL_RTN_EVENT_0                 RE2_BE4(0x05000000)
+#define PL_RTN_EVENT_FINISHER          RE2_BE4(0x05020000)
 /* Skeleton part indices & geometry bounds */
 #define TYRANT_PART_TORSO              9
 #define TYRANT_PART_RIGHT_HAND         12
@@ -229,25 +228,24 @@
 #define TYRANT_ANIM_ID_KNEEL_FALL      0x0A
 #define TYRANT_ANIM_ID_KNEEL_RISE      0x0B
 
-#define TYRANT_ANIM_STATE_UNSET        0xFF000000
-#define TYRANT_ANIM_STATE_INIT         0x01000000
-#define TYRANT_ANIM_STATE_DROP_HOLD    0x0E330000
+#define TYRANT_ANIM_STATE_UNSET        RE2_BE4(0xFF000000)
+#define TYRANT_ANIM_STATE_INIT         RE2_BE4(0x01000000)
+#define TYRANT_ANIM_STATE_DROP_HOLD    RE2_BE4(0x0E330000)
 #define TYRANT_ANIM_STATE_SWALK_POSE   0x1F00
-#define TYRANT_ANIM_STATE_FA_RISE      0x01000F00
-#define TYRANT_ANIM_STATE_FA_GRAB      0x02000300
-#define TYRANT_ANIM_STATE_FA_THROW     0x03000300
-#define TYRANT_ANIM_STATE_FA_FALL      0x04000000
+#define TYRANT_ANIM_STATE_FA_RISE      RE2_BE4(0x01000F00)
+#define TYRANT_ANIM_STATE_FA_GRAB      RE2_BE4(0x02000300)
+#define TYRANT_ANIM_STATE_FA_THROW     RE2_BE4(0x03000300)
+#define TYRANT_ANIM_STATE_FA_FALL      RE2_BE4(0x04000000)
 #define TYRANT_ANIM_STATE_FA_END       0x300
-#define TYRANT_ANIM_STATE_FB_GRAB      0x01000700
-#define TYRANT_ANIM_STATE_FB_END       0x000A0000
-#define TYRANT_ANIM_STATE_PL_LIFT      0x00100300
-#define TYRANT_ANIM_STATE_PL_DROP      0x05000300
-#define TYRANT_ANIM_STATE_KB_FRONT     0x02000300
-#define TYRANT_ANIM_STATE_KB_SLIDE     0x03000300
-#define TYRANT_ANIM_STATE_KB_BACK      0x04000300
-#define TYRANT_ANIM_STATE_KB_ROLL      0x01000300
-#define TYRANT_ANIM_STATE_KB_GETUP     0x06000300
-
+#define TYRANT_ANIM_STATE_FB_GRAB      RE2_BE4(0x01000700)
+#define TYRANT_ANIM_STATE_FB_END       RE2_BE4(0x000A0000)
+#define TYRANT_ANIM_STATE_PL_LIFT      RE2_BE4(0x00100300)
+#define TYRANT_ANIM_STATE_PL_DROP      RE2_BE4(0x05000300)
+#define TYRANT_ANIM_STATE_KB_FRONT     RE2_BE4(0x02000300)
+#define TYRANT_ANIM_STATE_KB_SLIDE     RE2_BE4(0x03000300)
+#define TYRANT_ANIM_STATE_KB_BACK      RE2_BE4(0x04000300)
+#define TYRANT_ANIM_STATE_KB_ROLL      RE2_BE4(0x01000300)
+#define TYRANT_ANIM_STATE_KB_GETUP     RE2_BE4(0x06000300)
 #define TYRANT_SKEL_FLAG_POSE          0x80
 #define TYRANT_SKEL_FLAG_INIT          0x100
 #define TYRANT_SKEL_FLAG_FB_GRAB       0x200
@@ -448,12 +446,10 @@ enum TyrantKnockbackBackStep {
 typedef union {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } h;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } WordHalf;
 
@@ -2313,7 +2309,7 @@ void tyrant_player_finisher_death(TyrantActor *player, s32 anim_data, s32 bone_d
     case TYRANT_PLDEATH_INIT:
         player->routine.bytes.routine_2 = 1;
         player->state_timer = 0;
-        player->anim_state.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END;
+        player->anim_state.s_word = RE2_BE4((((player->routine.bytes.routine_1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END);
         player->be_flg.u |= TYRANT_BE_FLAG_CUTSCENE;
         sndmgr_queue_sfx_3d(((flag + 1) << 16) | TYRANT_PL_SFX_DEATH_BASE, &player->pos_x);
         player->sub_flags.u |= TYRANT_PL_SUB_FLAG_GRABBED;

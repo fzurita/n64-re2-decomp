@@ -894,7 +894,7 @@ void t64rq_flush_display_lists(void) {
     if (((u32)pass << 1) & 1U) { g13->cam_state_word = pass; }
 }
 
-void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
+void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, RE2_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
     u32 cur;
     u16 *p;
     u32 *out1;
@@ -906,7 +906,7 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
     cur = (RE2_PTR_ADDR(alloc_addr) + 3) & ~3;
     if (table_offset < 0) {
         *out_tex_addrs = 0;
-        *out_tex_handles = NULL;
+        RE2_PTR_SET(*out_tex_handles, s32, NULL);
         return RE2_PTR(void, cur);
     }
     p = &k_t64rq_tex_set_rom_id_table[table_offset];
@@ -918,14 +918,14 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
     }
     if (cnt1 == 0) {
         *out_tex_addrs = 0;
-        *out_tex_handles = NULL;
+        RE2_PTR_SET(*out_tex_handles, s32, NULL);
         return RE2_PTR(void, cur);
     }
     out1 = RE2_PTR(u32, cur);
     *out_tex_addrs = cur;
     cur += cnt1 * cnt2 * 4;
     out2 = RE2_PTR(s32, cur);
-    *out_tex_handles = out2;
+    RE2_PTR_SET(*out_tex_handles, s32, out2);
     cur += cnt1 * cnt2 * 4;
     j = 0;
     while (1) {
@@ -974,7 +974,7 @@ void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex
     return RE2_PTR(void, (cur + 7) & ~7);
 }
 
-u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
+u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, RE2_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
     u32 cur;
     u16 *p;
     u16 *p2;
@@ -987,7 +987,7 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
     cur = (alloc_addr + 3) & ~3;
     if (table_offset < 0) {
         *out_tex_addrs = 0;
-        *out_tex_handles = NULL;
+        RE2_PTR_SET(*out_tex_handles, s32, NULL);
         return cur;
     }
     p = &k_t64rq_tex_set_rom_id_table[table_offset];
@@ -1002,14 +1002,14 @@ u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_te
     }
     if (cnt == 0) {
         *out_tex_addrs = 0;
-        *out_tex_handles = NULL;
+        RE2_PTR_SET(*out_tex_handles, s32, NULL);
         return cur;
     }
     out1 = RE2_PTR(u32, cur);
     *out_tex_addrs = cur;
     cur += cnt * 4;
     out2 = RE2_PTR(s32, cur);
-    *out_tex_handles = out2;
+    RE2_PTR_SET(*out_tex_handles, s32, out2);
     cur += cnt * 4;
     p2 = p + cnt;
     i = 0;

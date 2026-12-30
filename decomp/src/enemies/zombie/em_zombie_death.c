@@ -5,7 +5,7 @@
 #include "re2_constants.h"
 #include "re2_enums.h"
 
-#define ZMB_RTN_CORPSE               0x07000000
+#define ZMB_RTN_CORPSE               RE2_BE4(0x07000000)
 #define ZMB_FLG_FALL_BACK            0x0004
 #define ZMB_FLG_CLEAR_FALL_BACK      0xFFFB
 #define ZMB_FLG_NO_LEFT_ARM          0x0020
@@ -24,12 +24,12 @@
 #define ZMB_ANIM_BLEND_7             0x0700
 #define ZMB_ANIM_BLEND_15            0x0F00
 #define ZMB_ANIM_BLEND_31            0x1F00
-#define ZMB_ANIM_SIDE_FRAME_OFS      0x000A0000
-#define ZMB_ANIM_CRAWL_DIE           0x07000F00
-#define ZMB_ANIM_STUMBLE_FALL        0x01000700
-#define ZMB_ANIM_BLAST_FALL          0x01000F00
-#define ZMB_ANIM_BACKFALL_CTRL       0x000F0F00
-#define ZMB_ANIM_DOWN_ALT_CTRL       0x001E1F00
+#define ZMB_ANIM_SIDE_FRAME_OFS      RE2_BE4(0x000A0000)
+#define ZMB_ANIM_CRAWL_DIE           RE2_BE4(0x07000F00)
+#define ZMB_ANIM_STUMBLE_FALL        RE2_BE4(0x01000700)
+#define ZMB_ANIM_BLAST_FALL          RE2_BE4(0x01000F00)
+#define ZMB_ANIM_BACKFALL_CTRL       RE2_BE4(0x000F0F00)
+#define ZMB_ANIM_DOWN_ALT_CTRL       RE2_BE4(0x001E1F00)
 
 #define ZMB_SKEL_STEP_SLOW           0x0080
 #define ZMB_SKEL_STEP_NORMAL         0x0100
@@ -153,7 +153,7 @@ typedef struct {
 
 typedef union {
     s32 w;
-    struct { s16 hi, lo; } h;
+    struct { RE2_BE_PAIR(s16 hi, s16 lo); } h;
 } WordHalf;
 
 typedef union {
@@ -298,7 +298,7 @@ void zombie_die_fall(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
             actor->status_flags |= 1;
             actor->state.parts.sub_state = 1;
             actor->invuln_flags |= S8_SIGN_BIT;
-            actor->anim.word = (t << 24) + (side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_15;
+            actor->anim.word = RE2_BE4((t << 24) + (side * RE2_BE4(ZMB_ANIM_SIDE_FRAME_OFS)) + ZMB_ANIM_BLEND_15);
         }
         if ((u8)(actor->blood_var % 3) != 0) {
             p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[8];
@@ -747,7 +747,7 @@ void zombie_die_back_fall(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) 
         if (actor->fall_side != 0) {
             actor->zombie_flags |= ZMB_FLG_FALL_BACK;
         }
-        actor->anim.word = (tbl[actor->fall_side] << 24) + ZMB_ANIM_BACKFALL_CTRL;
+        actor->anim.word = (RE2_BE4((tbl[actor->fall_side] << 24)) + ZMB_ANIM_BACKFALL_CTRL);
         actor->state.parts.sub_state = 1;
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
         actor_set_defeated_flag(actor);
@@ -797,11 +797,11 @@ void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
             actor->ai_flags &= ~ZMB_FLG_FALL_BACK;
         }
         if (((Re2Actor *)actor)->anim_state.bytes.routine_1 < tbl.a[actor->jaw_bone_a][0]) {
-            actor->anim_state.s_word = (tbl.a[actor->jaw_bone_a][1] << 24) + ZMB_ANIM_BLEND_31;
+            actor->anim_state.s_word = RE2_BE4((tbl.a[actor->jaw_bone_a][1] << 24) + ZMB_ANIM_BLEND_31);
             actor->swing_hit_flg = 0;
         } else {
             actor->ai_flags &= ~ZMB_FLG_FALL_BACK;
-            actor->anim_state.s_word = (tbl.a[actor->jaw_bone_a][2] << 24) + ZMB_ANIM_DOWN_ALT_CTRL;
+            actor->anim_state.s_word = (RE2_BE4((tbl.a[actor->jaw_bone_a][2] << 24)) + ZMB_ANIM_DOWN_ALT_CTRL);
             actor->swing_hit_flg = 1;
         }
         actor->routine.bytes.routine_2 = 1;

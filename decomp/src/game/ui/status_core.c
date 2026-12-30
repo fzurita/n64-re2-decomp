@@ -129,8 +129,7 @@ typedef struct StatusCoreGameState {
     union {
         u16 h;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } equip_wpn_word;
     u8 pad19C2C[0x19C70 - 0x19C2C];
@@ -151,8 +150,7 @@ typedef struct StatusCoreGameState {
     union {
         u16 cam_cut_word;
         struct {
-            u8 cam_cut_hi;
-            u8 cam_cut_lo;
+            RE2_BE_PAIR(u8 cam_cut_hi, u8 cam_cut_lo);
         } b;
     } cam_cut_union;
     u8 pad215FE[0x21818 - 0x215FE];

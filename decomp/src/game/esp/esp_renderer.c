@@ -384,6 +384,7 @@ loop:
         tmp2 >>= ESP_PACKED_HALFWORD_SHIFT;
         sp.a = ya;
         ya >>= ESP_PACKED_HALFWORD_SHIFT;
+#if defined(__mips__) || defined(_MIPS_SZPTR)
         {
             u32 c4 = sub | ya;
             do { *RE2_PTR(s32, RE2_PTR_ADDR(&sp.a) | ((RE2_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
@@ -412,6 +413,27 @@ loop:
             poly->uv1 = c10;
             poly->uv2 = c18;
         }
+#else
+        {
+            u32 x0_lo = (u32)sub >> 16;
+            u32 x1_lo = (u32)t_scale >> 16;
+            poly->xy0 = ((u32)ya << 16) | x0_lo;
+            poly->xy1 = ((u32)ya << 16) | x1_lo;
+            poly->xy2 = ((u32)tmp2 << 16) | x0_lo;
+            poly->xy3 = ((u32)tmp2 << 16) | x1_lo;
+        }
+        u0 = p[0];
+        t_scale = (u0 + tile_size) & BYTE_MASK;
+        sp.b = u0;
+        v0 = p[1];
+        p += 4;
+        RE2_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
+        tmp2 = (v0 + (tile_v_step >> 8)) & BYTE_MASK;
+        poly->uv0 = u0 | (v0 << 8) | ((u32)flags << 16);
+        poly->uv1 = u0 | (tmp2 << 8);
+        poly->uv2 = (u32)t_scale | (v0 << 8);
+        poly->uv3 = (u32)t_scale | (tmp2 << 8);
+#endif
         ((s16 *)poly)[ESP_POLY_S16_FLAG_IDX] = 1;
         ((s16 *)poly)[ESP_POLY_S16_DEPTH_IDX] = gte_read_screen_z();
         poly++;
@@ -477,10 +499,10 @@ loop:
     v[2].vy = d;
     v[3].vy = d;
 
-    a = p->u << 24;
-    c = p->v << 16;
-    b = a + (tile_size << 24);
-    d = c + (tile_size << 16);
+    a = RE2_IF_BE(p->u << 24, p->u);
+    c = RE2_IF_BE(p->v << 16, (u32)p->v << 8);
+    b = RE2_IF_BE(a + (tile_size << 24), (p->u + tile_size) & BYTE_MASK);
+    d = RE2_IF_BE(c + (tile_size << 16), ((u32)(p->v + tile_size) & BYTE_MASK) << 8);
 
     gte_rot_trans_pers(&v[0]);
     if ((RE2_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
@@ -497,16 +519,20 @@ loop:
         if ((u32)z > ESP_SCREEN_Z_MAX_U) {
             return;
         }
-        pp->uv0 = a | c | tpage;
+        RE2_LE_SWAP_XY32(pp->xy0);
+        pp->uv0 = a | c | RE2_IF_BE(tpage, (u32)tpage << 16);
         pp->uv1 = b | c;
         pp->uv2 = a | d;
         pp->uv3 = b | d;
-        pp->tag = prim_mode | ~BYTE_MASK;
+        pp->tag = RE2_IF_BE(prim_mode | ~BYTE_MASK, 0x00FFFFFFU | ((u32)(prim_mode & BYTE_MASK) << 24));
         ((s16 *)&pp->uv2)[1] = z;
         gte_read_sxy3_packed(&pp->xy1, &pp->xy2, &pp->xy3);
+        RE2_LE_SWAP_XY32(pp->xy1);
+        RE2_LE_SWAP_XY32(pp->xy2);
+        RE2_LE_SWAP_XY32(pp->xy3);
         RE2_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
         ((s16 *)&pp->uv3)[1] = 1;
-        ((u8 *)&pp->tag)[3] = clut.b[1];
+        ((u8 *)&pp->tag)[3] = RE2_IF_BE(clut.b[1], (u8)(clut.s & BYTE_MASK));
         ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
         p++;
         if (--quad_count != 0) {

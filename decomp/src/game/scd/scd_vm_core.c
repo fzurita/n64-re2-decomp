@@ -214,8 +214,7 @@ typedef struct {
     u16 value;
 } ScdPartsSetCmd;
 typedef struct {
-    u16 be_flag_hi;
-    u16 be_flag_lo;
+    RE2_BE_PAIR(u16 be_flag_hi, u16 be_flag_lo);
     u8 pad04[0x54];
     u16 rot_x;
     u16 rot_y;
@@ -646,8 +645,7 @@ s32 scd_eval_cond_expr(Re2ScdThread *thread, u8 *cond_pc, u8 cond_len);
 void scd_apply_alu_op(u32 alu_op, u16 *dst_ptr, s32 rhs_val);
 void scd_set_active_cut(s32 cut_id);
 typedef struct {
-    u16 be_flag_hi;
-    u16 be_flag_lo;
+    RE2_BE_PAIR(u16 be_flag_hi, u16 be_flag_lo);
     u8 routine_0;
     u8 routine_1;
     u8 routine_2;

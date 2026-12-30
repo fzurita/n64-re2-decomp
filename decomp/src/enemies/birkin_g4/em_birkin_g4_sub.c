@@ -22,17 +22,17 @@
 #define G4_PART_FLAG_SCALED            0x0400
 #define G4_PART_FLAG_DETACHED          0x4000
 
-#define G4_ANIM_DEAD_SLASH             0x00000700
-#define G4_ANIM_MAUL_GRAB              0x01000700
-#define G4_ANIM_MAUL_THROW             0x02000000
-#define G4_ANIM_DEAD_MAUL_SETTLE       0x02550F00
-#define G4_ANIM_MAUL_RECOVER           0x06000700
-#define G4_ANIM_DEATH_COLLAPSE         0x11000700
-#define G4_ANIM_DEATH_MELT             0x1C000700
+#define G4_ANIM_DEAD_SLASH             RE2_BE4(0x00000700)
+#define G4_ANIM_MAUL_GRAB              RE2_BE4(0x01000700)
+#define G4_ANIM_MAUL_THROW             RE2_BE4(0x02000000)
+#define G4_ANIM_DEAD_MAUL_SETTLE       RE2_BE4(0x02550F00)
+#define G4_ANIM_MAUL_RECOVER           RE2_BE4(0x06000700)
+#define G4_ANIM_DEATH_COLLAPSE         RE2_BE4(0x11000700)
+#define G4_ANIM_DEATH_MELT             RE2_BE4(0x1C000700)
 #define G4_ANIM_STEP_SLOW              0x0100
 #define G4_ANIM_STEP_NORMAL            0x0200
 #define G4_ANIM_STEP_FAST              0x0400
-#define G4_ANIM_STEP_RECOVER           0x00010200
+#define G4_ANIM_STEP_RECOVER           RE2_BE4(0x00010200)
 #define G4_ANIM_EVT_FOOTSTEP           0x00010000
 
 #define G4_SFX_DEATH_ROAR              13
@@ -240,12 +240,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        s16 hi;
-        u16 lo;
+        RE2_BE_PAIR(s16 hi, u16 lo);
     } u;
 } BirkinG4Split32;
 typedef struct {
@@ -323,15 +321,13 @@ typedef struct {
     union {
         s16 w;
         struct {
-            s8 hi;
-            u8 lo;
+            RE2_BE_PAIR(s8 hi, u8 lo);
         } b;
     } vel_x;
     union {
         s16 w;
         struct {
-            s8 hi;
-            u8 lo;
+            RE2_BE_PAIR(s8 hi, u8 lo);
         } b;
     } vel_y;
     s16 accel_x;

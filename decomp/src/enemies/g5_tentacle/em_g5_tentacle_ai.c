@@ -30,11 +30,11 @@
 #define G5_ANIM_IDLE_BLEND          0x3F00
 #define G5_ANIM_SHORT_BLEND         0xF00
 #define G5_ANIM_MED_BLEND           0x1F00
-#define G5_ANIM_PROBE_INIT          0x09000000
-#define G5_ANIM_WHIP_STRIKE         0x01003F00
-#define G5_ANIM_WHIP_MID            0x09003F00
-#define G5_ANIM_EXTEND_FULL         0x09001F00
-#define G5_ANIM_SWING_TRACK         0x07001F00
+#define G5_ANIM_PROBE_INIT          RE2_BE4(0x09000000)
+#define G5_ANIM_WHIP_STRIKE         RE2_BE4(0x01003F00)
+#define G5_ANIM_WHIP_MID            RE2_BE4(0x09003F00)
+#define G5_ANIM_EXTEND_FULL         RE2_BE4(0x09001F00)
+#define G5_ANIM_SWING_TRACK         RE2_BE4(0x07001F00)
 #define G5_ANIM_RATE_SLOW           0x40
 #define G5_ANIM_RATE_RETRACT        0x7D
 #define G5_ANIM_RATE_MED            0x80
@@ -61,9 +61,9 @@
 #define G5_WHIP_WALL_Z_MIN          (-0x6978)
 #define G5_WHIP_WALL_Z_MAX          (-0x4D58)
 #define G5_WHIP_WALL_TURN_STEP      0x20
-#define G5_PL_STATE_WHIP_HIT        0x02020000
-#define G5_PL_STATE_GRAPPLE_BASE    0x05000000
-#define G5_PL_STATE_GRAPPLE_FAR     0x05020000
+#define G5_PL_STATE_WHIP_HIT        RE2_BE4(0x02020000)
+#define G5_PL_STATE_GRAPPLE_BASE    RE2_BE4(0x05000000)
+#define G5_PL_STATE_GRAPPLE_FAR     RE2_BE4(0x05020000)
 #define G5_PL_GRAB_FLAG             0x80
 #define G5_PL_GRAPPLE_YAW_RIGHT     0xD80
 #define G5_PL_GRAPPLE_YAW_LEFT      0x280
@@ -75,7 +75,7 @@
 #define G5_LASH_ROTZ_MAX            0x20
 #define G5_LASH_DAMAGE              15
 #define G5_EXTEND_INIT_ROTZ         (-0x20)
-#define G5_RTN_WRIGGLE_IDLE         0x01040000
+#define G5_RTN_WRIGGLE_IDLE         RE2_BE4(0x01040000)
 #define G5_SWING_TARGET_Y_OFS       0x1F4
 #define G5_SWING_PITCH_STEP         0x40
 #define G5_WRIGGLE_FRAME_MOD        90
@@ -187,13 +187,13 @@ typedef struct {
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } world_y;
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } world_z;
     s16 rot_x;
@@ -305,13 +305,13 @@ typedef struct {
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } world_y;
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } world_z;
 } G5PlayerRootPart;
@@ -328,13 +328,13 @@ typedef struct {
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } pos_y;
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } pos_z;
     u8 pad34[0x30];
@@ -362,13 +362,13 @@ typedef struct {
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } pos_y;
     union {
         s32 l;
         struct {
-            s16 hi, lo;
+            RE2_BE_PAIR(s16 hi, s16 lo);
         } s;
     } pos_z;
     u8 pad34[0x30];
@@ -966,7 +966,7 @@ void g5_tentacle_lash_attack(G5LashWork *tentacle, s32 anim_tbl, s32 anim_data) 
         if (p->scale_x > G5_SCALE_LASH_WINDUP) {
             tentacle->state.b.phase = 2;
             tentacle->lash_variant = actor_rand_u8() & 1;
-            tentacle->anim_state.w = ((tentacle->lash_variant + 7) << 24) + G5_ANIM_MED_BLEND;
+            tentacle->anim_state.w = RE2_BE4(((tentacle->lash_variant + 7) << 24) + G5_ANIM_MED_BLEND);
         }
         if (p->scale_x >= G5_SCALE_LASH_ROT_START) {
             tentacle->rot_z += G5_LASH_ROTZ_STEP;
@@ -1005,7 +1005,7 @@ void g5_tentacle_lash_attack(G5LashWork *tentacle, s32 anim_tbl, s32 anim_data) 
                     g_player_state_word = RE2_RTN_DEAD_0;
                 } else {
                     s32 t = actor_same_facing_hemi(tentacle, &g_player_actor);
-                    g_player_state_word = ((~t & 1) << 16) + G5_PL_STATE_GRAPPLE_BASE;
+                    g_player_state_word = (RE2_BE4(((~t & 1) << 16)) + G5_PL_STATE_GRAPPLE_BASE);
                     if (tentacle->dist_to_player > G5_PL_GRAPPLE_FAR_DIST) {
                         g_player_state_word = G5_PL_STATE_GRAPPLE_FAR;
                         ((Re2GameState *)g_game_state)->pl_rot_y = G5_PL_GRAPPLE_YAW_RIGHT;
@@ -1045,7 +1045,7 @@ void g5_tentacle_wriggle_track(Re2Actor *tentacle, s32 anim_tbl, s32 anim_data) 
 
     switch (tentacle->routine.bytes.routine_2) {
     case G5_WRIGGLE_INIT:
-        tentacle->anim_state.s_word = (((actor_rand_u8() & 3) + 9) << 24) + ((((actor_rand_u8() & BYTE_MASK) % G5_WRIGGLE_FRAME_MOD) & BYTE_MASK) << 16) + G5_ANIM_IDLE_BLEND;
+        tentacle->anim_state.s_word = RE2_BE4((((actor_rand_u8() & 3) + 9) << 24) + ((((actor_rand_u8() & BYTE_MASK) % G5_WRIGGLE_FRAME_MOD) & BYTE_MASK) << 16) + G5_ANIM_IDLE_BLEND);
         tentacle->routine.bytes.routine_2 = 1;
         tentacle->turn_step = (actor_rand_u8() & BIT_MASK_4) + G5_WRIGGLE_TIMER_BASE;
         tentacle->swing_mode = 3;
@@ -1053,7 +1053,7 @@ void g5_tentacle_wriggle_track(Re2Actor *tentacle, s32 anim_tbl, s32 anim_data) 
         g5_tentacle_turn_pitch(tentacle, RE2_PTR_GET(((Re2GameState *)g_game_state)->player_parts, Re2PartsWork)->world_y.w, RE2_PTR_GET(((Re2GameState *)g_game_state)->player_parts, Re2PartsWork)->world_z.w, 8);
         skelanim_step_euler_keyframe(tentacle, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), G5_ANIM_RATE_SLOW);
         if (--tentacle->turn_step == -1) {
-            tentacle->anim_state.s_word = (((((actor_rand_u8() & BYTE_MASK) % 3) & BYTE_MASK) + 9) << 24) + ((((actor_rand_u8() & BYTE_MASK) % G5_WRIGGLE_FRAME_MOD) & BYTE_MASK) << 16) + G5_ANIM_IDLE_BLEND;
+            tentacle->anim_state.s_word = RE2_BE4((((((actor_rand_u8() & BYTE_MASK) % 3) & BYTE_MASK) + 9) << 24) + ((((actor_rand_u8() & BYTE_MASK) % G5_WRIGGLE_FRAME_MOD) & BYTE_MASK) << 16) + G5_ANIM_IDLE_BLEND);
             tentacle->timer = (actor_rand_u8() & BIT_MASK_4) + G5_WRIGGLE_TIMER_BASE;
         }
         break;

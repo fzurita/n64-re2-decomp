@@ -6,11 +6,11 @@
 #include "re2_enums.h"
 
 /* Packed routine state words */
-#define EMBRYO_RTN_DIE_FALL             0x03010000
-#define EMBRYO_RTN_DIE_STOMP            0x03010100
-#define EMBRYO_RTN_DISSOLVE             0x07000000
-#define EMBRYO_PL_RTN_BURST             0x05000800
-#define EMBRYO_PL_RTN_DEAD              0x07000000
+#define EMBRYO_RTN_DIE_FALL             RE2_BE4(0x03010000)
+#define EMBRYO_RTN_DIE_STOMP            RE2_BE4(0x03010100)
+#define EMBRYO_RTN_DISSOLVE             RE2_BE4(0x07000000)
+#define EMBRYO_PL_RTN_BURST             RE2_BE4(0x05000800)
+#define EMBRYO_PL_RTN_DEAD              RE2_BE4(0x07000000)
 
 /* Flags, bitmasks, and skeletal playback speeds */
 #define EMBRYO_LATCH_FLAG_CLEAR         0xFFFE
@@ -28,24 +28,24 @@
 #define EMBRYO_SKEL_SPEED_FAST          0x400
 
 /* Animation state words */
-#define EMBRYO_ANIM_SLITHER             0x00000F00
-#define EMBRYO_ANIM_WRITHE              0x01000F00
-#define EMBRYO_ANIM_DETACH              0x03000000
-#define EMBRYO_ANIM_LATCH_CLIMB         0x07000300
+#define EMBRYO_ANIM_SLITHER             RE2_BE4(0x00000F00)
+#define EMBRYO_ANIM_WRITHE              RE2_BE4(0x01000F00)
+#define EMBRYO_ANIM_DETACH              RE2_BE4(0x03000000)
+#define EMBRYO_ANIM_LATCH_CLIMB         RE2_BE4(0x07000300)
 #define EMBRYO_ANIM_LATCH_BITE          0x08000700
-#define EMBRYO_ANIM_SPLAT_BASE          0x09000000
-#define EMBRYO_ANIM_GROW_MID            0x09000300
-#define EMBRYO_ANIM_SPLAT_INIT          0x09000F00
-#define EMBRYO_ANIM_GROW_START          0x0B000300
-#define EMBRYO_ANIM_EMERGE              0x0C000000
-#define EMBRYO_ANIM_STALK_LUNGE         0x0D000700
-#define EMBRYO_ANIM_KILL_BURROW         0x0F000F00
+#define EMBRYO_ANIM_SPLAT_BASE          RE2_BE4(0x09000000)
+#define EMBRYO_ANIM_GROW_MID            RE2_BE4(0x09000300)
+#define EMBRYO_ANIM_SPLAT_INIT          RE2_BE4(0x09000F00)
+#define EMBRYO_ANIM_GROW_START          RE2_BE4(0x0B000300)
+#define EMBRYO_ANIM_EMERGE              RE2_BE4(0x0C000000)
+#define EMBRYO_ANIM_STALK_LUNGE         RE2_BE4(0x0D000700)
+#define EMBRYO_ANIM_KILL_BURROW         RE2_BE4(0x0F000F00)
 
-#define EMBRYO_PL_ANIM_STRUGGLE         0x00000700
-#define EMBRYO_PL_ANIM_AGONY            0x01000F00
-#define EMBRYO_PL_ANIM_HEAD             0x02000F00
-#define EMBRYO_PL_ANIM_BURST            0x03000F00
-#define EMBRYO_PL_ANIM_SHAKEOFF         0x04000700
+#define EMBRYO_PL_ANIM_STRUGGLE         RE2_BE4(0x00000700)
+#define EMBRYO_PL_ANIM_AGONY            RE2_BE4(0x01000F00)
+#define EMBRYO_PL_ANIM_HEAD             RE2_BE4(0x02000F00)
+#define EMBRYO_PL_ANIM_BURST            RE2_BE4(0x03000F00)
+#define EMBRYO_PL_ANIM_SHAKEOFF         RE2_BE4(0x04000700)
 
 /* Latch / climb / bite / kill parameters */
 #define EMBRYO_LATCH_ORBIT_SPIN_BASE    0x40
@@ -271,7 +271,7 @@ typedef struct {
 } EmbryoSfxTable;
 typedef union {
     s32 w;
-    struct { s16 hi, lo; } h;
+    struct { RE2_BE_PAIR(s16 hi, s16 lo); } h;
 } EmbryoSplit32;
 typedef struct {
     s16 ofs_x;
@@ -738,7 +738,7 @@ void g_embryo_writhe_update(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
-        work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
+        work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
         work->timer_a = 0;
         pad_rumble_add_small(1, 0);
         pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
@@ -907,7 +907,7 @@ void g_embryo_emerge_update(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_
             esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
             esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
             esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
-            work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
+            work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
             work->timer_a = 0;
             pad_rumble_add_small(1, 0);
             pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
@@ -928,7 +928,7 @@ void g_embryo_stalk_update(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_b
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
         esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
-        work->anim_state.s_word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
+        work->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
         work->timer_a = 0;
         pad_rumble_add_small(1, 0);
         pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
@@ -1010,7 +1010,7 @@ void g_embryo_die_splat(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_bank
 
     switch (work->state.bytes.routine_2) {
     case EMBRYO_SPLAT_INIT:
-        work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_INIT;
+        work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_INIT);
         work->state.bytes.routine_2 = EMBRYO_SPLAT_SLIDE;
         work->timer_a = 0;
         p = RE2_PTR_GET(work->parts, Re2PartsWork);

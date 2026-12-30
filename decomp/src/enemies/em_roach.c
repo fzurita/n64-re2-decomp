@@ -9,9 +9,9 @@
 #define ROACH_SCENARIO_FLAG_PAUSED     0x20000000
 #define ROACH_RUMBLE_POWER_INIT        0xBE
 #define ROACH_RUMBLE_DECAY_LIMIT_U     160U
-#define ROACH_RTN_LATCH_CLING          0x01030100
-#define ROACH_RTN_MOVE_LATCH           0x01030000
-#define ROACH_RTN_MOVE_DETACH          0x01040000
+#define ROACH_RTN_LATCH_CLING          RE2_BE4(0x01030100)
+#define ROACH_RTN_MOVE_LATCH           RE2_BE4(0x01030000)
+#define ROACH_RTN_MOVE_DETACH          RE2_BE4(0x01040000)
 #define ROACH_PIPE_X_MAX_EXCL          (-0x1C83)
 #define ROACH_PIPE_X_MAX               (-0x1C84)
 #define ROACH_PIPE_X_MIN               (-0x6978)
@@ -33,7 +33,7 @@
 #define ROACH_ACTOR_POS_OFFSET         0x28
 #define ROACH_INIT_HP                  10
 #define ROACH_STATUS_INIT_FLAG         0x2000
-#define ROACH_ANIM_INIT_STATE          0x01000000
+#define ROACH_ANIM_INIT_STATE          RE2_BE4(0x01000000)
 #define ROACH_ANIM_STEP_INIT           0x0100
 #define ROACH_ANIM_STEP_SHAKE          0x0400
 #define ROACH_COL_CEIL_HEIGHT          100
@@ -66,8 +66,8 @@
 #define ROACH_ESP_STOMP_SPLAT          0x00100C00
 #define ROACH_PLAYER_ID_SHERRY         15
 #define ROACH_SFX_PL_SHAKE             0x04000001
-#define ROACH_PL_ANIM_SHAKE_LOOP       0x01000000
-#define ROACH_SHERRY_ANIM_SHAKE        0x0F000000
+#define ROACH_PL_ANIM_SHAKE_LOOP       RE2_BE4(0x01000000)
+#define ROACH_SHERRY_ANIM_SHAKE        RE2_BE4(0x0F000000)
 #define ROACH_LATCH_SLOT_COUNT_U       32U
 #define ROACH_ESP_HIT_BLOOD_SEQ        16
 #define ROACH_ESP_HIT_BLOOD_SCALE      0x1000
@@ -81,12 +81,10 @@ typedef union {
     s32 l;
     u32 ul;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } RoachSplit32;
 typedef struct {

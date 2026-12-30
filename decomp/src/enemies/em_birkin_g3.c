@@ -64,12 +64,12 @@
 #define G3_PL_HEAD_EXTRA_PART_END_U 19U
 
 /* Packed routine state words and step values */
-#define G3_RTN_LEAP_ATTACK          0x01070000
-#define G3_RTN_STAGGER_FLINCH       0x01080000
-#define G3_RTN_ENRAGE_ROAR          0x01090000
-#define G3_RTN_EVENT_PERCH          0x04000000
-#define G3_PL_RTN_SPECIAL_HIT       0x05000000
-#define G3_PL_RTN_GRAB_DEATH        0x06000000
+#define G3_RTN_LEAP_ATTACK          RE2_BE4(0x01070000)
+#define G3_RTN_STAGGER_FLINCH       RE2_BE4(0x01080000)
+#define G3_RTN_ENRAGE_ROAR          RE2_BE4(0x01090000)
+#define G3_RTN_EVENT_PERCH          RE2_BE4(0x04000000)
+#define G3_PL_RTN_SPECIAL_HIT       RE2_BE4(0x05000000)
+#define G3_PL_RTN_GRAB_DEATH        RE2_BE4(0x06000000)
 #define G3_STEP_PACK_1              0x100
 #define G3_STEP_PACK_2              0x200
 #define G3_STEP_PACK_3              0x300
@@ -78,27 +78,27 @@
 #define G3_ANIM_FLAGS_BLEND         0xF00
 #define G3_ANIM_CMD_COMBO_PAUSE     0x3F00
 #define G3_ANIM_CMD_GRAB_IDLE       0xFF00
-#define G3_ANIM_WALK_PERCH          0x01000F00
-#define G3_ANIM_DEATH_WALK          0x02000F00
-#define G3_ANIM_STAGGER             0x04000F00
-#define G3_ANIM_MUTATE_TRANSFORM    0x05000F00
-#define G3_ANIM_ROAR                0x06000F00
-#define G3_ANIM_SLASH_RIGHT         0x07000F00
-#define G3_ANIM_SLASH_R_RECOVER     0x072E0F00
-#define G3_ANIM_SLASH_L_RECOVER     0x08260F00
-#define G3_ANIM_COMBO_LUNGE         0x09000F00
-#define G3_ANIM_MUTATE_WALK_IN      0x0A000F00
-#define G3_ANIM_GRAB_REACH          0x0B000F00
-#define G3_ANIM_ATTACK_MISS         0x0C000F00
-#define G3_ANIM_LEAP_TAKEOFF        0x0D000F00
+#define G3_ANIM_WALK_PERCH          RE2_BE4(0x01000F00)
+#define G3_ANIM_DEATH_WALK          RE2_BE4(0x02000F00)
+#define G3_ANIM_STAGGER             RE2_BE4(0x04000F00)
+#define G3_ANIM_MUTATE_TRANSFORM    RE2_BE4(0x05000F00)
+#define G3_ANIM_ROAR                RE2_BE4(0x06000F00)
+#define G3_ANIM_SLASH_RIGHT         RE2_BE4(0x07000F00)
+#define G3_ANIM_SLASH_R_RECOVER     RE2_BE4(0x072E0F00)
+#define G3_ANIM_SLASH_L_RECOVER     RE2_BE4(0x08260F00)
+#define G3_ANIM_COMBO_LUNGE         RE2_BE4(0x09000F00)
+#define G3_ANIM_MUTATE_WALK_IN      RE2_BE4(0x0A000F00)
+#define G3_ANIM_GRAB_REACH          RE2_BE4(0x0B000F00)
+#define G3_ANIM_ATTACK_MISS         RE2_BE4(0x0C000F00)
+#define G3_ANIM_LEAP_TAKEOFF        RE2_BE4(0x0D000F00)
 #define G3_ANIM_EVT_DROP_LAND       0x0E000000
-#define G3_ANIM_DROP_SLAM_LAND      0x0E000300
-#define G3_ANIM_DEATH_LEDGE_LAND    0x0F000100
+#define G3_ANIM_DROP_SLAM_LAND      RE2_BE4(0x0E000300)
+#define G3_ANIM_DEATH_LEDGE_LAND    RE2_BE4(0x0F000100)
 #define G3_ANIM_EVT_PERCH_POSE      0x10130F00
-#define G3_ANIM_DEATH_EDGE_ALIGN    0x11000F00
-#define G3_ANIM_DEATH_THRASH        0x12000F00
-#define G3_ANIM_DEATH_LEAP_START    0x13000F00
-#define G3_ANIM_DEATH_JUMP_OFF      0x14000300
+#define G3_ANIM_DEATH_EDGE_ALIGN    RE2_BE4(0x11000F00)
+#define G3_ANIM_DEATH_THRASH        RE2_BE4(0x12000F00)
+#define G3_ANIM_DEATH_LEAP_START    RE2_BE4(0x13000F00)
+#define G3_ANIM_DEATH_JUMP_OFF      RE2_BE4(0x14000300)
 #define G3_ANIM_SPEED_IDLE_HOLD     0xF
 #define G3_ANIM_SPEED_SLOW          0x40
 #define G3_ANIM_SPEED_NORMAL        0x100
@@ -393,12 +393,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } BirkinG3Split32;
 typedef struct {
@@ -485,8 +483,7 @@ typedef struct {
 typedef union {
     u32 w;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
 } BirkinG3AnimFlags;
 typedef struct BirkinG3BodyPart {
@@ -566,8 +563,7 @@ typedef struct BirkinG3Work {
         s16 s;
         u16 u;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } form_flags;
     Re2Word32 bg_hit_flags;
@@ -1177,7 +1173,7 @@ void birkin_g3_walk_chase(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
         work->vel_x = 0;
         work->sub.s.turn_trigger_flag.s = 0;
         work->sub.s.stuck_timer = 0U;
-        work->anim.word = (s32)((((u8)work->sub.s.combo_flag.s + 1) << 24) + G3_ANIM_FLAGS_BLEND);
+        work->anim.word = (s32)RE2_BE4((((u8)work->sub.s.combo_flag.s + 1) << 24) + G3_ANIM_FLAGS_BLEND);
         work->render_flags.u &= G3_RENDER_FLAG_LOCK_CLR;
     case BIRKIN_G3_WALK_PURSUE:
         blk_path_update_enemy_route(work, &p->pos_x.w, 0, 0);
@@ -1285,7 +1281,7 @@ void birkin_g3_turn_in_place(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
 
     if (work->state.b.step == 0) {
         work->state.b.step = 1;
-        work->anim.word = ((work->sub.s.combo_flag.u + 1) << 24) + G3_ANIM_FLAGS_BLEND;
+        work->anim.word = RE2_BE4(((work->sub.s.combo_flag.u + 1) << 24) + G3_ANIM_FLAGS_BLEND);
         s0->turn_val.s = actor_calc_turn_step_xz(work, p->pos_x.w, p->pos_z.w, G3_TURN_RATE_PIVOT);
         dir = (s0->turn_val.s > 0) ? 1 : -1;
         if (s0->grapple_flag_a == dir) {
@@ -1359,7 +1355,7 @@ void birkin_g3_claw_slash_start(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
         }
         work->timer_b = (1 << (actor_rand_u8() & BIT_MASK_4)) & G3_RAND_MASK_SLASH_CHAIN;
     }
-    work->anim.word = ((s->turn_val.s + 7) << 24) + G3_ANIM_FLAGS_BLEND;
+    work->anim.word = RE2_BE4(((s->turn_val.s + 7) << 24) + G3_ANIM_FLAGS_BLEND);
     actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
     skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     work->side_flag.s = 0;
@@ -2085,17 +2081,17 @@ void birkin_g3_damage_process(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         birkin_g3_spawn_part_fx_offset((Re2Actor *)work, a, b, &sv);
     }
     if (((Re2GameState *)g_game_state)->pl_hp < G3_PL_DANGER_HP) {
-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
+        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
         birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
         return;
     }
     if (sub->fall_phase.u != 0) {
-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
+        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
         birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
         return;
     }
     if (sub->hit_fx_type != 0) {
-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
+        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
         birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
         return;
     }
@@ -2116,7 +2112,7 @@ void birkin_g3_damage_process(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
                 sub->saved_step = work->state.b.sub_step;
                 return;
             }
-            work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
+            work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
             birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
             return;
         } else {
@@ -2136,7 +2132,7 @@ void birkin_g3_damage_process(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
                     return;
                 }
             }
-            work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
+            work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
             birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
             return;
         }
@@ -2695,7 +2691,7 @@ void birkin_g3_player_hit_knockback(Re2Actor *pl) {
         pl->spd_z = 0;
         pl->vel_y = 0;
         pl->ik_flg |= 1;
-        pl->anim_state.s_word = ((a0 + 3) << 24) + G3_ANIM_FLAGS_BLEND;
+        pl->anim_state.s_word = RE2_BE4(((a0 + 3) << 24) + G3_ANIM_FLAGS_BLEND);
         if (a0 == 0) {
             pl->timer = ANGLE_180;
         } else {
@@ -2736,7 +2732,7 @@ void birkin_g3_player_hit_pinned(BirkinG3Work *pl) {
     } else {
         pl->state.b.step = 1U;
         pl->render_flags.u |= 1;
-        pl->anim.word = ((pl->state.h.sub_u + 1) << 24) + G3_ANIM_FLAGS_BLEND;
+        pl->anim.word = RE2_BE4(((pl->state.h.sub_u + 1) << 24) + G3_ANIM_FLAGS_BLEND);
         skelanim_step_euler_keyframe(pl, RE2_PTR(void, bank_a), RE2_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_sfx_3d(((pl->timer.s + 1) << 16) | G3_SFX_PL_HIT_BASE, &pl->pos_x.w);
     }
@@ -2762,7 +2758,7 @@ void birkin_g3_player_dead_exec(BirkinG3Work *pl, s32 anim_bank_a, s32 anim_bank
         pl->state.h.sub_u = 1;
         pl->life = -1;
         pl->render_flags.u |= 1;
-        pl->anim.word = ((owner->anim_state.bytes.routine_1 - 1) << 16) + G3_ANIM_ROAR;
+        pl->anim.word = (RE2_BE4(((owner->anim_state.bytes.routine_1 - 1) << 16)) + G3_ANIM_ROAR);
         pad_rumble_add_small(8, 0);
         pad_rumble_add_large(G3_RUMBLE_KILL_L1_DUR, G3_RUMBLE_HIT_POWER, 4);
         pad_rumble_add_ramp(G3_RUMBLE_KILL_R1_DUR, G3_RUMBLE_HIT_POWER, G3_RUMBLE_KILL_R1_END, G3_RUMBLE_KILL_R1_DELAY);

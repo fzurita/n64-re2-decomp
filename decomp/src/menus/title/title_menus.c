@@ -154,7 +154,7 @@ enum TitleRandMenuChoice {
 
 typedef union {
     u32 w;
-    struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b;
+    struct { RE2_BE_QUAD(u32 hi:28, u32 b3:1, u32 b21:2, u32 b0:1); } b;
 } TitleSysFlagsBits;
 
 typedef struct {

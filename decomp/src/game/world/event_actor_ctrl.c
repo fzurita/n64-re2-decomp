@@ -223,7 +223,7 @@ void evtact_walk_to_waypoint(Re2Actor *actor) {
         {
             s32 v = s.a[0];
             actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
-            actor->anim_state.s_word = (v << 24) + EVTACT_ANIM_BLEND_INIT;
+            actor->anim_state.s_word = RE2_BE4((v << 24) + EVTACT_ANIM_BLEND_INIT);
         }
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
@@ -258,11 +258,11 @@ void evtact_run_to_waypoint(Re2Actor *actor) {
             actor->vel_x = k_evtact_run_speed_table[actor->id - EVTACT_SPEED_TBL_NPC_OFS].a;
         }
         actor->spd_z = 0;
-        actor->anim_state.s_word = (walk_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4((walk_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
         actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
-            actor->anim_state.s_word = (run_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+            actor->anim_state.s_word = RE2_BE4((run_ids.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
             actor->routine.bytes.routine_2 = EVTACT_WP_MOVE;
         }
         break;
@@ -286,7 +286,7 @@ void evtact_loop_idle_anim(Re2Actor *actor) {
 
     switch (actor->routine.bytes.routine_2) {
     case EVTACT_ANIM_INIT:
-        actor->anim_state.s_word = (idle_ids.v[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4((idle_ids.v[0] << 24) + EVTACT_ANIM_BLEND_INIT);
         actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_tbl), RE2_PTR(void, actor->anim_data), EVTACT_SKEL_STEP_DEFAULT);
@@ -350,7 +350,7 @@ void evtact_turn_to_waypoint(Re2Actor *actor) {
     EvtWalkAnimIds s = k_evtact_walk_anim_ids;
     switch (actor->routine.bytes.routine_2) {
     case EVTACT_WP_INIT:
-        actor->anim_state.s_word = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4((s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
         actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
@@ -410,7 +410,7 @@ void evtact_walk_avoid_obstacle(Re2Actor *actor) {
             actor->vel_x = k_evtact_walk_speed_table[actor->id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
         }
         actor->spd_z = 0;
-        actor->anim_state.s_word = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4((s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
         actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
     case EVTACT_WP_TURN:
         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
@@ -447,7 +447,7 @@ void evtact_turn_to_angle(Re2Actor *actor) {
     case EVTACT_WP_INIT: {
         s32 v = tbl.a[0];
         actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
-        actor->anim_state.s_word = (v << 24) + EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4((v << 24) + EVTACT_ANIM_BLEND_INIT);
     }
     case EVTACT_WP_TURN:
         if (evtact_rotate_toward_yaw((Re2Actor *)actor, actor->anim_tbl, actor->anim_data) != 0) {
@@ -549,7 +549,7 @@ void evtact_step_anim(Re2Actor *actor, s32 anim_tbl, s32 anim_data) {
             actor->anim_state.sbytes.routine_2 = 0;
         }
     case EVTACT_ANIM_ACTIVE:
-        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((RE2_U16_LO8(&actor->ctrl_flg) >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
             actor->routine.bytes.routine_2 = EVTACT_ANIM_DONE;
             if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
                 actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
@@ -651,8 +651,8 @@ void evtact_step_rootmot_anim(Re2Actor *actor, s32 anim_tbl, s32 anim_data) {
             sndmgr_play_footstep_sfx(0, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.hud_flg |= 2;
         }
-        actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7);
-        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), RE2_U16_LO8(&actor->ctrl_flg) >> 7);
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((RE2_U16_LO8(&actor->ctrl_flg) >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
             actor->routine.bytes.routine_2 = EVTACT_ANIM_DONE;
             if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
                 actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;

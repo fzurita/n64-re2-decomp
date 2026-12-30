@@ -6,11 +6,10 @@
 #include "re2_enums.h"
 
 /* Packed routine & player reaction state words */
-#define G5_TENT_RTN_DORMANT_EXIT        0x01080000
-#define G5_PL_RTN_GRAPPLE_BASE          0x05000000
-#define G5_PL_RTN_SMASH_HIT             0x05030000
-#define G5_PL_RTN_SMASH_KNOCK           0x05040000
-
+#define G5_TENT_RTN_DORMANT_EXIT        RE2_BE4(0x01080000)
+#define G5_PL_RTN_GRAPPLE_BASE          RE2_BE4(0x05000000)
+#define G5_PL_RTN_SMASH_HIT             RE2_BE4(0x05030000)
+#define G5_PL_RTN_SMASH_KNOCK           RE2_BE4(0x05040000)
 /* Packed animation command words, blend flags, and animation IDs */
 #define G5_ANIM_ID_SHIFT                24
 #define G5_ANIM_FLAGS_BLEND             0x0300
@@ -18,19 +17,18 @@
 #define G5_ANIM_FLAGS_SMOOTH_31         0x1F00
 #define G5_ANIM_FLAGS_SMOOTH_63         0x3F00
 #define G5_ANIM_FLAGS_SMOOTH_127        0x7F00
-#define G5_ANIM_BRACE_SWING             0x02001F00
-#define G5_ANIM_DORMANT_POSE            0x0D000000
-#define G5_ANIM_LOW_SWEEP               0x16001F00
+#define G5_ANIM_BRACE_SWING             RE2_BE4(0x02001F00)
+#define G5_ANIM_DORMANT_POSE            RE2_BE4(0x0D000000)
+#define G5_ANIM_LOW_SWEEP               RE2_BE4(0x16001F00)
 #define G5_ANIM_ID_DEATH_THRASH_BASE    0x11
 #define G5_ANIM_ID_DEATH_WRITHE_BASE    0x13
 #define G5_ANIM_SHRIVEL_END_BLEND       0x40
-#define G5_PL_ANIM_RECOVER              0x01000300
-#define G5_PL_ANIM_LAUNCH               0x02060300
-#define G5_PL_ANIM_DOWN                 0x03000300
-#define G5_PL_ANIM_SLAM_A               0x04070700
-#define G5_PL_ANIM_SLAM_B               0x05000700
-#define G5_PL_ANIM_STAND_UP             0x06000700
-
+#define G5_PL_ANIM_RECOVER              RE2_BE4(0x01000300)
+#define G5_PL_ANIM_LAUNCH               RE2_BE4(0x02060300)
+#define G5_PL_ANIM_DOWN                 RE2_BE4(0x03000300)
+#define G5_PL_ANIM_SLAM_A               RE2_BE4(0x04070700)
+#define G5_PL_ANIM_SLAM_B               RE2_BE4(0x05000700)
+#define G5_PL_ANIM_STAND_UP             RE2_BE4(0x06000700)
 /* Skeletal animation playback step speeds */
 #define G5_SKEL_STEP_VERY_SLOW          0x0020
 #define G5_SKEL_STEP_SLOW               0x0040
@@ -259,12 +257,10 @@ typedef enum G5TentacleTipVisStep {
 typedef union {
     s32 w;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        u16 hi;
-        u16 lo;
+        RE2_BE_PAIR(u16 hi, u16 lo);
     } u;
 } G5Split32;
 
@@ -490,7 +486,7 @@ void g5_tentacle_anchor_thrust(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
     switch (actor->routine.bytes.routine_2) {
     case G5_TENT_ANCHOR_INIT:
-        actor->anim.word = tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT;
+        actor->anim.word = RE2_BE4(tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT);
         p->flags |= BE_FLAG_ALIVE;
         if (actor->tentacle_idx == 1) {
             p->flags |= G5_PART_FLAG_HIDDEN;
@@ -748,7 +744,7 @@ void g5_tentacle_sway_flick(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             p->scale_x += G5_SCALE_STEP_SLOW;
             if (p->scale_x > FX_HALF) {
                 actor->routine.bytes.routine_2 = 2;
-                actor->anim_state.word = (((u8)(actor->target_partner % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+                actor->anim_state.word = RE2_BE4((((u8)(actor->target_partner % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
             }
             break;
         case G5_TENT_SWAY_GROW_B:
@@ -766,17 +762,17 @@ void g5_tentacle_sway_flick(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             if (actor->timer == -1) {
                 r1 = actor_rand_u8();
                 r2 = actor_rand_u8();
-                actor->anim_state.word = (((u8)(r1 % 3) + 9) << G5_ANIM_ID_SHIFT) + ((u8)(r2 % G5_SWAY_ANIM_FRAME_MOD) << 16) + G5_ANIM_FLAGS_SMOOTH_63;
+                actor->anim_state.word = RE2_BE4((((u8)(r1 % 3) + 9) << G5_ANIM_ID_SHIFT) + ((u8)(r2 % G5_SWAY_ANIM_FRAME_MOD) << 16) + G5_ANIM_FLAGS_SMOOTH_63);
                 actor->timer = (actor_rand_u8() & BIT_MASK_4) + G5_SWAY_IDLE_LONG_TIME;
             }
             break;
         case G5_TENT_SWAY_FLICK_INIT:
             actor->routine.bytes.routine_2 = 5;
-            actor->anim_state.word = (((actor_rand_u8() & 1) + 7) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim_state.word = RE2_BE4((((actor_rand_u8() & 1) + 7) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
         case G5_TENT_SWAY_FLICK:
             if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), G5_SKEL_STEP_MED) != 0) {
                 actor->routine.bytes.routine_2 = 3;
-                actor->anim_state.word = (((u8)((u8)actor_rand_u8() % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
+                actor->anim_state.word = RE2_BE4((((u8)((u8)actor_rand_u8() % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63);
                 actor->timer = (actor_rand_u8() & BIT_MASK_4) + G5_SWAY_IDLE_SHORT_TIME;
             }
             break;
@@ -867,7 +863,7 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
             ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
             ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->motion_ptr_a;
             ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->motion_ptr_b;
-            g_player_state_word = ((~side & 1) << 16) + G5_PL_RTN_GRAPPLE_BASE;
+            g_player_state_word = (RE2_BE4(((~side & 1) << 16)) + G5_PL_RTN_GRAPPLE_BASE);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, G5_RUMBLE_HEAVY_POWER, 0);
         }
@@ -1346,7 +1342,7 @@ void g5_tentacle_player_hit_knockback(G5TentacleActor *player) {
     switch (player->routine.bytes.routine_2) {
     case G5_PL_KNOCKBACK_INIT:
         player->routine.bytes.routine_2 = 1;
-        player->anim.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND;
+        player->anim.s_word = RE2_BE4((((player->routine.bytes.routine_1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND);
         player->invuln_timer.u |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d((((player->routine.bytes.routine_1 & 1) + 1) << 16) | G5_SFX3D_PL_HIT_BASE, &player->pos_x.w);
         player->room_flags.u |= G5_PL_ROOM_HIT_BITS;

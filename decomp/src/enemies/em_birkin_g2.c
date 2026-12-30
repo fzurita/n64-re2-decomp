@@ -55,52 +55,52 @@
 #define G2_ANIM_EVT_ATTACK_HIT          0x00030000
 
 /* Packed 4-byte actor routine words */
-#define G2_RTN_ROOF_HIDE                0x01000200
-#define G2_RTN_STALK                    0x01030000
-#define G2_RTN_GRAB_IMPALE              0x01040000
-#define G2_RTN_BACKSTEP                 0x01050000
-#define G2_RTN_EVOLVE_RAGE              0x01060000
-#define G2_RTN_FAST_CLAW                0x01080000
-#define G2_PL_RTN_SLASH_KNOCKBACK       0x02020000
-#define G2_PL_RTN_GRABBED               0x05000000
-#define G2_PL_RTN_IMPALE_DEATH          0x06000000
+#define G2_RTN_ROOF_HIDE                RE2_BE4(0x01000200)
+#define G2_RTN_STALK                    RE2_BE4(0x01030000)
+#define G2_RTN_GRAB_IMPALE              RE2_BE4(0x01040000)
+#define G2_RTN_BACKSTEP                 RE2_BE4(0x01050000)
+#define G2_RTN_EVOLVE_RAGE              RE2_BE4(0x01060000)
+#define G2_RTN_FAST_CLAW                RE2_BE4(0x01080000)
+#define G2_PL_RTN_SLASH_KNOCKBACK       RE2_BE4(0x02020000)
+#define G2_PL_RTN_GRABBED               RE2_BE4(0x05000000)
+#define G2_PL_RTN_IMPALE_DEATH          RE2_BE4(0x06000000)
 
 /* Animation sequence words and playback step speeds */
-#define G2_ANIM_IDLE                    0x00001F00
-#define G2_ANIM_WALK_P1                 0x01001F00
-#define G2_ANIM_WALK_P2                 0x02001F00
-#define G2_ANIM_GRAB_REACH              0x05000F00
-#define G2_ANIM_CLAW_COMBO_A            0x06000F00
-#define G2_ANIM_CLAW_COMBO_B            0x07000F00
-#define G2_ANIM_IMPALE                  0x09000700
-#define G2_ANIM_LUNGE_SLASH             0x09010700
-#define G2_ANIM_DIE_COLLAPSE            0x0A000300
-#define G2_ANIM_SLASH_RECOVER           0x0B000700
+#define G2_ANIM_IDLE                    RE2_BE4(0x00001F00)
+#define G2_ANIM_WALK_P1                 RE2_BE4(0x01001F00)
+#define G2_ANIM_WALK_P2                 RE2_BE4(0x02001F00)
+#define G2_ANIM_GRAB_REACH              RE2_BE4(0x05000F00)
+#define G2_ANIM_CLAW_COMBO_A            RE2_BE4(0x06000F00)
+#define G2_ANIM_CLAW_COMBO_B            RE2_BE4(0x07000F00)
+#define G2_ANIM_IMPALE                  RE2_BE4(0x09000700)
+#define G2_ANIM_LUNGE_SLASH             RE2_BE4(0x09010700)
+#define G2_ANIM_DIE_COLLAPSE            RE2_BE4(0x0A000300)
+#define G2_ANIM_SLASH_RECOVER           RE2_BE4(0x0B000700)
 #define G2_ANIM_FAST_CLAW_BASE          12
 #define G2_ANIM_BLEND_SHORT             0x0300
 #define G2_ANIM_BLEND_MED               0x0700
 #define G2_ANIM_BLEND_LONG              0x0F00
 #define G2_ANIM_BLEND_HOLD              0xFF00
-#define G2_ANIM_EVOLVE_RAGE             0x0E000F00
-#define G2_ANIM_MUTATE_JUMP             0x0F000000
-#define G2_ANIM_ROOF_DESCEND            0x10000000
-#define G2_ANIM_ROOF_RETRACT            0x11000000
-#define G2_ANIM_ROOF_SWEEP              0x12000000
-#define G2_ANIM_MUTATE_BODY             0x13000000
-#define G2_ANIM_MUTATE_HEAD             0x14000F00
-#define G2_ANIM_MUTATE_ROAR             0x15000F00
-#define G2_ANIM_MUTATE_EYE              0x16000F00
-#define G2_ANIM_STALK                   0x17000F00
-#define G2_ANIM_CEIL_INIT               0x00000700
-#define G2_ANIM_CEIL_HOLD               0x01000700
-#define G2_ANIM_PL_HELD                 0x00000300
-#define G2_ANIM_PL_IMPALE               0x00000700
+#define G2_ANIM_EVOLVE_RAGE             RE2_BE4(0x0E000F00)
+#define G2_ANIM_MUTATE_JUMP             RE2_BE4(0x0F000000)
+#define G2_ANIM_ROOF_DESCEND            RE2_BE4(0x10000000)
+#define G2_ANIM_ROOF_RETRACT            RE2_BE4(0x11000000)
+#define G2_ANIM_ROOF_SWEEP              RE2_BE4(0x12000000)
+#define G2_ANIM_MUTATE_BODY             RE2_BE4(0x13000000)
+#define G2_ANIM_MUTATE_HEAD             RE2_BE4(0x14000F00)
+#define G2_ANIM_MUTATE_ROAR             RE2_BE4(0x15000F00)
+#define G2_ANIM_MUTATE_EYE              RE2_BE4(0x16000F00)
+#define G2_ANIM_STALK                   RE2_BE4(0x17000F00)
+#define G2_ANIM_CEIL_INIT               RE2_BE4(0x00000700)
+#define G2_ANIM_CEIL_HOLD               RE2_BE4(0x01000700)
+#define G2_ANIM_PL_HELD                 RE2_BE4(0x00000300)
+#define G2_ANIM_PL_IMPALE               RE2_BE4(0x00000700)
 #define G2_ANIM_STEP_TINY               0x0010
 #define G2_ANIM_STEP_WALK               0x0080
 #define G2_ANIM_STEP_NORMAL             0x0100
 #define G2_ANIM_STEP_DOUBLE             0x0200
 #define G2_ANIM_STEP_FAST               0x0400
-#define G2_ANIM_STEP_BACKSTEP           0x00010080
+#define G2_ANIM_STEP_BACKSTEP           RE2_BE4(0x00010080)
 
 /* HP, timers, collision bounds, tint, and stain constants */
 #define G2_HP_NORMAL                    700
@@ -539,12 +539,10 @@ typedef union {
     s32 w;
     u32 uw;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } s;
     struct {
-        s16 hi;
-        u16 lo;
+        RE2_BE_PAIR(s16 hi, u16 lo);
     } u;
 } BirkinG2Split32;
 typedef void (*BirkinG2PlayerCbFn)(void *);
@@ -569,8 +567,7 @@ typedef struct {
 typedef union {
     s16 full;
     struct {
-        s8 hi;
-        s8 lo;
+        RE2_BE_PAIR(s8 hi, s8 lo);
     } bytes;
 } BirkinG2EyeUvVel;
 typedef struct {
@@ -1332,7 +1329,7 @@ void birkin_g2_claw_combo_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_dat
                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
                 ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->grapple_data_a;
                 ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->grapple_data_b;
-                g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
+                g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
                 actor->blood_timer.s = 6;
                 actor->boss_flags.u &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                 sndmgr_queue_actor_sfx(3, actor);
@@ -1782,7 +1779,7 @@ void birkin_g2_fast_claw_exec(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data
 
     switch (actor->state.b.phase) {
     case G2_FAST_CLAW_INIT:
-        actor->anim.uw = (((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG;
+        actor->anim.uw = RE2_BE4((((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG);
         actor->state.b.phase = G2_FAST_CLAW_SWING;
         actor->blood_timer.s = 0;
     case G2_FAST_CLAW_SWING:
@@ -3073,7 +3070,7 @@ void birkin_g2_damage_flinch(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data)
     step = actor->state.b.phase;
     switch (step) {                              
     case G2_FLINCH_INIT:
-        actor->anim.w = (s32) (((4 - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << 24) + G2_ANIM_BLEND_SHORT);
+        actor->anim.w = (s32)RE2_BE4(((4 - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << 24) + G2_ANIM_BLEND_SHORT);
         actor->state.b.phase = 1U;
         sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
         actor->rage_count.u += 1;

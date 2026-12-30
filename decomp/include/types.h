@@ -87,6 +87,17 @@ typedef unsigned long long ulonglong;
 #define RE2_COPY_TEX_HDR8(dst, src)      __builtin_memcpy((dst), (src), 8)
 #define RE2_BE16(x)                      (x)
 #define RE2_BE32(x)                      (x)
+#define RE2_BE2(v)                       (v)
+#define RE2_BE4(v)                       (v)
+#define RE2_BE_PAIR(a, b)                a; b
+#define RE2_BE_QUAD(a, b, c, d)          a; b; c; d
+#define RE2_IF_BE(be_expr, le_expr)      (be_expr)
+#define RE2_BE_XOR1(idx)                 ((idx) ^ 1)
+#define RE2_BE_PTR_XOR3(p)               RE2_PTR(u8, RE2_PTR_ADDR(p) ^ 3)
+#define RE2_BE_B1_SHIFT(v)               ((v) << 16)
+#define RE2_LE_SWAP_XY32(v)              ((void)0)
+#define RE2_LE_SWAP_XY_PAIR(a)           ((void)0)
+#define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) ((sv_u).xy = (be_expr))
 #define RE2_BE32_ARRAY_SWAP(ptr, n)      do {} while (0)
 #define RE2_PHYS0_PTR(T, p)              ((T *)(p))
 #define RE2_PHYS0_GUARD(T, var)          do {} while (0)
@@ -174,6 +185,17 @@ static __inline__ void _re2_copy_tex_hdr8(void *dst, const void *src) {
 #define RE2_COPY_TEX_HDR8(dst, src)      _re2_copy_tex_hdr8((dst), (src))
 #define RE2_BE16(x)                      __builtin_bswap16((u16)(x))
 #define RE2_BE32(x)                      __builtin_bswap32((u32)(x))
+#define RE2_BE2(v)                       (__builtin_bswap16((u16)(v)))
+#define RE2_BE4(v)                       (__builtin_bswap32((u32)(v)))
+#define RE2_BE_PAIR(a, b)                b; a
+#define RE2_BE_QUAD(a, b, c, d)          d; c; b; a
+#define RE2_IF_BE(be_expr, le_expr)      (le_expr)
+#define RE2_BE_XOR1(idx)                 (idx)
+#define RE2_BE_PTR_XOR3(p)               (p)
+#define RE2_BE_B1_SHIFT(v)               ((v) << 8)
+#define RE2_LE_SWAP_XY32(v)              do { (v) = ((u32)(v) >> 16) | ((u32)(v) << 16); } while (0)
+#define RE2_LE_SWAP_XY_PAIR(a)           do { s16 _re2_t = ((s16 *)(a))[0]; ((s16 *)(a))[0] = ((s16 *)(a))[1]; ((s16 *)(a))[1] = _re2_t; } while (0)
+#define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) do { (sv_u).s.x = (s16)(x_val); (sv_u).s.y = (s16)(y_val); } while (0)
 static __inline__ void _re2_be32_array_swap(u32 *p, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {

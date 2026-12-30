@@ -27,12 +27,12 @@
 #define IVY_SHAFT_TYPE_MIN          0x20U
 
 /* Routine / sub-state / command encodings */
-#define IVY_RTN_CORPSE_AMBUSH       0x02020000
-#define IVY_RTN_SHAFT_BURN_DIE      0x030A0000
+#define IVY_RTN_CORPSE_AMBUSH       RE2_BE4(0x02020000)
+#define IVY_RTN_SHAFT_BURN_DIE      RE2_BE4(0x030A0000)
 #define IVY_RTN_DESPAWN             0x07000000
 #define IVY_SUB_SHAFT_PACKED        0x90000
 #define IVY_SUB_STATE_ATTACK_PACKED 0x100
-#define IVY_SUB_STATE_DONE_PACKED   0x200
+#define IVY_SUB_STATE_DONE_PACKED   RE2_BE2(0x200)
 #define IVY_CMD_PARENT_DIE_BIT      0x40
 #define IVY_CMD_FORCE_BURN          0x45
 #define IVY_CMD_TARGET_SINGLE_BIT   0x80
@@ -40,13 +40,13 @@
 /* Animation commands, event flags, and speeds */
 #define IVY_ANIM_FLAGS_NORMAL       0x700
 #define IVY_ANIM_FLAGS_SLOW_BLEND   0xF00
-#define IVY_ANIM_CMD_SWAY_A         0x01000700
-#define IVY_ANIM_CMD_SWAY_SLOW      0x01000F00
-#define IVY_ANIM_CMD_FLOOR_WRITHE   0x02000700
-#define IVY_ANIM_CMD_SETTLE_SLOW    0x03000F00
-#define IVY_ANIM_CMD_CORPSE_TWITCH  0x033C0700
-#define IVY_ANIM_CMD_LASH           0x04000700
-#define IVY_ANIM_CMD_FLINCH         0x05000700
+#define IVY_ANIM_CMD_SWAY_A         RE2_BE4(0x01000700)
+#define IVY_ANIM_CMD_SWAY_SLOW      RE2_BE4(0x01000F00)
+#define IVY_ANIM_CMD_FLOOR_WRITHE   RE2_BE4(0x02000700)
+#define IVY_ANIM_CMD_SETTLE_SLOW    RE2_BE4(0x03000F00)
+#define IVY_ANIM_CMD_CORPSE_TWITCH  RE2_BE4(0x033C0700)
+#define IVY_ANIM_CMD_LASH           RE2_BE4(0x04000700)
+#define IVY_ANIM_CMD_FLINCH         RE2_BE4(0x05000700)
 #define IVY_ANIM_EVT_REVERSE_PITCH  0x10000
 #define IVY_ANIM_EVT_HITBOX         0x20000
 #define IVY_ANIM_SPEED_HALF         0x100
@@ -140,8 +140,7 @@ typedef enum IvyHitResult {
 typedef union {
     s32 full;
     struct {
-        s16 hi;
-        s16 lo;
+        RE2_BE_PAIR(s16 hi, s16 lo);
     } half;
 } IvySplit32;
 typedef struct {
@@ -214,8 +213,7 @@ struct IvyTendrilActor {
     union {
         u16 flags;
         struct {
-            u8 hi;
-            u8 lo;
+            RE2_BE_PAIR(u8 hi, u8 lo);
         } bytes;
     } type_info; /* 0x1aa */
     u8 pad_1ac[0x36];
@@ -387,7 +385,7 @@ void ivy_tendril_init(IvyTendrilActor *work) {
     work->col_radius_x = 0;
     work->col_radius_z = 0;
     work->hit_radius_bonus = IVY_HIT_RADIUS_BONUS;
-    work->anim_cmd.s_word = ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL;
+    work->anim_cmd.s_word = RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
     work->type_info.flags |= IVY_TYPE_FLAG_INIT;
     if ((work->type_info.flags & BYTE_MASK) == 0) {
         shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_x.w);
@@ -459,7 +457,7 @@ void ivy_tendril_idle_sway(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
         actor->state.bytes.routine_2 = 1;
         actor->ext.sub.pitch_offset.s = 0;
         actor->ext.sub.yaw_offset.u = actor->ext.sub.base_yaw_offset.u;
-        actor->anim_cmd.s_word = (actor->state.bytes.routine_1 << 24) + ((actor->ext.sub.tendril_idx << (actor->state.bytes.routine_1 + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL;
+        actor->anim_cmd.s_word = RE2_BE4((actor->state.bytes.routine_1 << 24) + ((actor->ext.sub.tendril_idx << (actor->state.bytes.routine_1 + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL);
     }
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
     ivy_tendril_attach_to_parent(actor, 0);
@@ -576,7 +574,7 @@ void ivy_tendril_curl_back(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
     case IVY_CURL_INIT:
         actor->state.bytes.routine_2 = 1;
         s0 = actor_rand_u8();
-        actor->anim_cmd.s_word = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
+        actor->anim_cmd.s_word = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
         if (s3->target_partner != 0) {
             v0 = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
         } else {
@@ -597,7 +595,7 @@ void ivy_tendril_curl_back(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
     case IVY_CURL_WAIT_PARENT:
         if (s3->command_mask != 0) {
             actor->state.bytes.routine_2 = 3;
-            actor->anim_cmd.s_word = (actor->ext.sub.tendril_idx << 19) + IVY_ANIM_CMD_SWAY_A;
+            actor->anim_cmd.s_word = (RE2_BE4((actor->ext.sub.tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_A);
         }
         break;
     case IVY_CURL_UNFURL:
@@ -617,7 +615,7 @@ void ivy_tendril_flinch(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->state.bytes.routine_2 == 0) {
         actor->state.bytes.routine_2 = 1U;
-        actor->anim_cmd.s_word = (s32) (((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH);
+        actor->anim_cmd.s_word = (s32)(RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
         actor->ext.sub.pitch_offset.s = 0;
         actor->ext.sub.yaw_offset.u = actor->ext.sub.base_yaw_offset.u;
     }
@@ -658,7 +656,7 @@ void ivy_tendril_downed(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
         actor->state.bytes.routine_2 = 1U;
         actor->ext.sub.is_downed.s = 1;
         actor->ext.sub.pitch_offset.s = ANGLE_90;
-        actor->anim_cmd.s_word = (s32) ((actor_rand_u8() & 7) << 16);
+        actor->anim_cmd.s_word = (s32)RE2_BE4((actor_rand_u8() & 7) << 16);
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
         ambush_flag = actor->ext.sub.ambush_flag;
         if ((ambush_flag == 1) && (actor->ext.sub.fade_active.u == 0)) {
@@ -692,10 +690,10 @@ void ivy_tendril_shaft_idle(IvyTendrilActor *actor, s32 anim_data, s32 anim_work
     if (actor->state.bytes.routine_3 == 0) {
         actor->state.bytes.routine_3 = 1U;
         rand_val = actor_rand_u8();
-        actor->anim_cmd.s_word = (s32) ((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
+        actor->anim_cmd.s_word = (s32)RE2_BE4((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
     }
     if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL) != 0) {
-        actor->anim_cmd.s_word = (s32) ((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
+        actor->anim_cmd.s_word = (s32)RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
     }
     if ((actor->type_info.flags != IVY_TYPE_SHAFT_INVINCIBLE) && (actor->ext.sub.attack_cooldown.u == 0) && (actor->dist_to_player < IVY_SHAFT_ATTACK_RANGE_U)) {
         actor->state.s16s.lo = IVY_SUB_STATE_ATTACK_PACKED;
@@ -734,7 +732,7 @@ void ivy_tendril_collapse(IvyTendrilActor *work, s32 anim_data, s32 anim_work) {
         work->state.bytes.routine_2 = 1;
         work->timer_a.s = (actor_rand_u8() & 1) ? IVY_COLLAPSE_ANG_STEP : -IVY_COLLAPSE_ANG_STEP;
         work->ext.sub.yaw_offset.s = work->ext.sub.base_yaw_offset.s;
-        work->anim_cmd.s_word = (work->ext.sub.tendril_idx << 19) + IVY_ANIM_CMD_SWAY_SLOW;
+        work->anim_cmd.s_word = (RE2_BE4((work->ext.sub.tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_SLOW);
     case IVY_COLLAPSE_SWING_OUT:
         work->ext.sub.pitch_offset.s += work->timer_a.s;
         v = work->ext.sub.pitch_offset.s;
@@ -760,7 +758,7 @@ void ivy_tendril_collapse(IvyTendrilActor *work, s32 anim_data, s32 anim_work) {
     case IVY_COLLAPSE_SETTLE_ANIM:
         if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), IVY_ANIM_SPEED_HALF) != 0) {
             work->state.bytes.routine_2 = 4;
-            work->anim_cmd.s_word = (work->ext.sub.tendril_idx << 16) + IVY_ANIM_CMD_SETTLE_SLOW;
+            work->anim_cmd.s_word = (RE2_BE4((work->ext.sub.tendril_idx << 16)) + IVY_ANIM_CMD_SETTLE_SLOW);
         }
         break;
     case IVY_COLLAPSE_END_CHECK:
@@ -789,7 +787,7 @@ void ivy_tendril_drop_to_floor(IvyTendrilActor *work, s32 anim_data, s32 anim_wo
         work->ext.sub.yaw_offset.s = work->ext.sub.base_yaw_offset.u + ANGLE_90;
         work->ext.sub.pitch_offset.s = (actor_rand_u8() & 1) ? ANGLE_90 : -ANGLE_90;
         work->vel_y = IVY_DROP_GRAVITY;
-        work->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
+        work->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
         ivy_tendril_spawn_esp((Re2Actor *)work, 0, 1);
     case IVY_DROP_FALL:
         work->pos_y += work->vel_y;
@@ -797,7 +795,7 @@ void ivy_tendril_drop_to_floor(IvyTendrilActor *work, s32 anim_data, s32 anim_wo
         if (work->pos_y >= work->floor_y) {
             work->state.bytes.routine_2 = 2;
             work->pos_y = work->floor_y;
-            work->anim_cmd.s_word = ((actor_rand_u8() & BIT_MASK_5) << 16) + IVY_ANIM_CMD_FLOOR_WRITHE;
+            work->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16)) + IVY_ANIM_CMD_FLOOR_WRITHE);
         }
         break;
     }
@@ -943,7 +941,7 @@ void ivy_tendril_rise_up(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
     case IVY_RISE_INIT:
         actor->state.bytes.routine_2 = 1U;
         sub->pitch_offset.u = IVY_ANGLE_90_U;
-        actor->anim_cmd.s_word = (s32) ((actor->ext.sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
+        actor->anim_cmd.s_word = (s32)RE2_BE4((actor->ext.sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
     case IVY_RISE_UNPITCH:
         pitch = sub->pitch_offset.s - IVY_RISE_PITCH_STEP;
         sub->pitch_offset.s = pitch;
@@ -973,7 +971,7 @@ void ivy_tendril_burn_shrink(IvyTendrilActor *actor, s32 anim_data, s32 anim_wor
         }
         ivy_tendril_spawn_esp((Re2Actor *)actor, 0, 2);
         if (actor->ext.sub.is_downed.u == 0) {
-            actor->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
+            actor->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
         }
     case IVY_BURN_SHRINK:
         actor->burn_scale -= IVY_BURN_SCALE_STEP;
@@ -1048,7 +1046,7 @@ void ivy_tendril_shaft_burn_die(IvyTendrilActor *actor, s32 anim_data, s32 anim_
         actor->burn_scale = FX_ONE;
         actor->flags.s |= IVY_BE_FLAG_BURN_SCALE;
         s0 = actor_rand_u8();
-        actor->anim_cmd.s_word = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
+        actor->anim_cmd.s_word = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
         actor->timer_a.s = 1;
         actor->rot_y.s = ANGLE_180;
         actor_set_defeated_flag(actor);
@@ -1203,7 +1201,7 @@ void ivy_tendril_set_command(IvyTendrilActor *actor, s32 cmd, void *parent_ctrl)
         actor->state.s16s.lo = 0;
         return;
     }
-    actor->state.s_word = (s32) (((cmd & BIT_MASK_4) << 16) + RE2_RTN_DAMAGE_0);
+    actor->state.s_word = (s32)(RE2_BE4(((cmd & BIT_MASK_4) << 16)) + RE2_RTN_DAMAGE_0);
 }
 
 void ivy_tendril_fade_part_tint(IvyTendrilActor *actor) {

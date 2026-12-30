@@ -637,8 +637,7 @@ void statdraw_file_pickup_fade_noop(void);
 typedef union {
     s16 s;
     struct {
-        u8 hi;
-        u8 lo;
+        RE2_BE_PAIR(u8 hi, u8 lo);
     } b;
 } StatItemboxPulseVal;
 

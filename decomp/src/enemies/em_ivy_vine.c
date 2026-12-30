@@ -34,17 +34,17 @@
 #define IVY_SWAY_YAW_CLAMP            0x180
 #define IVY_LUNGE_GRAB_DIST           0x258
 #define IVY_GRAB_ACTIVE_FLAG          0x80
-#define IVY_RTN_LUNGE                 0x01030000
-#define IVY_RTN_GRAB                  0x01040000
-#define IVY_RTN_RETRACT               0x01050000
-#define IVY_RTN_HOLD                  0x01060000
-#define IVY_RTN_DORMANT               0x01070000
-#define IVY_ANIM_LUNGE                0x03000F00
-#define IVY_ANIM_RETRACT              0x04000F00
-#define IVY_ANIM_GRAB_HOLD            0x05000F00
-#define IVY_ANIM_PL_BREAK_FREE        0x01000700
+#define IVY_RTN_LUNGE                 RE2_BE4(0x01030000)
+#define IVY_RTN_GRAB                  RE2_BE4(0x01040000)
+#define IVY_RTN_RETRACT               RE2_BE4(0x01050000)
+#define IVY_RTN_HOLD                  RE2_BE4(0x01060000)
+#define IVY_RTN_DORMANT               RE2_BE4(0x01070000)
+#define IVY_ANIM_LUNGE                RE2_BE4(0x03000F00)
+#define IVY_ANIM_RETRACT              RE2_BE4(0x04000F00)
+#define IVY_ANIM_GRAB_HOLD            RE2_BE4(0x05000F00)
+#define IVY_ANIM_PL_BREAK_FREE        RE2_BE4(0x01000700)
 #define IVY_LUNGE_TURN_RATE           0x30
-#define PL_RTN_EVENT_GRABBED          0x05000000
+#define PL_RTN_EVENT_GRABBED          RE2_BE4(0x05000000)
 #define GAMESTATE_PAGE_18000          0x18000
 #define IVY_RUMBLE_STRONG             0xFA
 #define IVY_RUMBLE_MED                0xB4
@@ -80,8 +80,7 @@ struct IvyVineActor {
     union {
         u16 word;
         struct {
-            u8 flags_hi;
-            u8 subtype;
+            RE2_BE_PAIR(u8 flags_hi, u8 subtype);
         } bytes;
     } spawn_params; /* 0x1aa */
     u8 pad_1ac[0x34];
@@ -406,7 +405,7 @@ void ivy_vine_sway_think(IvyVineActor *actor) {
 void ivy_vine_sway_exec(IvyVineActor *actor, s32 anim_seq, s32 skel_data) {
     switch (actor->routine.bytes.routine_2) {
     case IVY_VINE_SWAY_INIT:
-        actor->anim_cmd.s_word = (((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW;
+        actor->anim_cmd.s_word = RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW);
         actor->routine.bytes.routine_2 = 1;
         actor->ai_timer = (actor_rand_u8() & BIT_MASK_5) + IVY_SWAY_TIMER_BASE;
         if (actor_rand_u8() & 1) {

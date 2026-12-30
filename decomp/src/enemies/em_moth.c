@@ -64,32 +64,32 @@
 #define MOTH_SWOOP_DAMAGE              0x14
 
 /* Moth routine words, sub-steps, and packed animation states */
-#define MOTH_RTN_WALL_FLEE             0x01060000
-#define MOTH_RTN_RECOVER               0x01090000
-#define MOTH_RTN_LAND_IDLE             0x010C0000
-#define MOTH_RTN_PLAYER_GRAB           0x05000000
-#define MOTH_RTN_CORPSE                0x07000000
-#define MOTH_SUB_STEP_1                0x100
-#define MOTH_SUB_STEP_2                0x200
+#define MOTH_RTN_WALL_FLEE             RE2_BE4(0x01060000)
+#define MOTH_RTN_RECOVER               RE2_BE4(0x01090000)
+#define MOTH_RTN_LAND_IDLE             RE2_BE4(0x010C0000)
+#define MOTH_RTN_PLAYER_GRAB           RE2_BE4(0x05000000)
+#define MOTH_RTN_CORPSE                RE2_BE4(0x07000000)
+#define MOTH_SUB_STEP_1                RE2_BE2(0x100)
+#define MOTH_SUB_STEP_2                RE2_BE2(0x200)
 #define MOTH_SUB_STEP_3                0x300
 #define MOTH_ANIM_SPD_1X               0x100
 #define MOTH_ANIM_SPD_2X               0x200
 #define MOTH_ANIM_IDLE                 0xF00
 #define MOTH_ANIM_LAND_RESET           0x700
-#define MOTH_ANIM_PL_GRAB_START        0x01000F00
-#define MOTH_ANIM_TAKEOFF              0x01000700
-#define MOTH_ANIM_CRAWL_APPROACH       0x02000F00
-#define MOTH_ANIM_KNOCKDOWN            0x03000000
-#define MOTH_ANIM_ARC_RECOVER          0x03000700
-#define MOTH_ANIM_TURN_CRAWL           0x03000F00
-#define MOTH_ANIM_FALL_RECOVERY        0x04000000
-#define MOTH_ANIM_SWOOP_GLIDE          0x04000700
-#define MOTH_ANIM_AIR_HOVER            0x04000F00
-#define MOTH_ANIM_WALL_CLING           0x05000F00
-#define MOTH_ANIM_DEATH_COLLAPSE       0x07000F00
-#define MOTH_ANIM_PERCHED_IDLE         0x08000000
-#define MOTH_ANIM_GRAB_LATCH           0x09000F00
-#define MOTH_ANIM_GRAB_DRAIN           0x0A000000
+#define MOTH_ANIM_PL_GRAB_START        RE2_BE4(0x01000F00)
+#define MOTH_ANIM_TAKEOFF              RE2_BE4(0x01000700)
+#define MOTH_ANIM_CRAWL_APPROACH       RE2_BE4(0x02000F00)
+#define MOTH_ANIM_KNOCKDOWN            RE2_BE4(0x03000000)
+#define MOTH_ANIM_ARC_RECOVER          RE2_BE4(0x03000700)
+#define MOTH_ANIM_TURN_CRAWL           RE2_BE4(0x03000F00)
+#define MOTH_ANIM_FALL_RECOVERY        RE2_BE4(0x04000000)
+#define MOTH_ANIM_SWOOP_GLIDE          RE2_BE4(0x04000700)
+#define MOTH_ANIM_AIR_HOVER            RE2_BE4(0x04000F00)
+#define MOTH_ANIM_WALL_CLING           RE2_BE4(0x05000F00)
+#define MOTH_ANIM_DEATH_COLLAPSE       RE2_BE4(0x07000F00)
+#define MOTH_ANIM_PERCHED_IDLE         RE2_BE4(0x08000000)
+#define MOTH_ANIM_GRAB_LATCH           RE2_BE4(0x09000F00)
+#define MOTH_ANIM_GRAB_DRAIN           RE2_BE4(0x0A000000)
 
 /* Moth motion, timers, wings, FX, tints, and rumble */
 #define MOTH_FLOOR_CLEARANCE_Y         0x30F
@@ -263,8 +263,8 @@ typedef enum MothWingFlapStep {
 
 typedef union {
     s32 w;
-    struct { s16 hi; s16 lo; } h;
-    struct { u16 uhi; u16 ulo; } uh;
+    struct { RE2_BE_PAIR(s16 hi, s16 lo); } h;
+    struct { RE2_BE_PAIR(u16 uhi, u16 ulo); } uh;
 } MothSplit32;
 typedef struct {
     u8 world_space_flg;
@@ -1597,7 +1597,7 @@ void moth_damage_light(void *work_ptr, s32 anim_bank, s32 anim_data) {
     p->sfx_suppress = 0;
     moth_check_flee_threshold(work_ptr);
     ((MothWork *)work_ptr)->extra.prev_weapon_id = ((MothWork *)work_ptr)->state.b.sub;
-    ((MothWork *)work_ptr)->state.w = (p->saved_r1 << MOTH_TIMER_U16_SHIFT) + (p->saved_r2 << 8) + p->saved_r3 + RE2_RTN_MOVE_0;
+    ((MothWork *)work_ptr)->state.w = (RE2_BE4((p->saved_r1 << MOTH_TIMER_U16_SHIFT) + (p->saved_r2 << 8) + p->saved_r3) + RE2_RTN_MOVE_0);
     ((MothWork *)work_ptr)->vel_x.u = p->saved_vel_x.u;
     ((MothWork *)work_ptr)->vel_y.u = p->saved_vel_y.u;
     ((MothWork *)work_ptr)->vel_z.u = p->saved_vel_z;
