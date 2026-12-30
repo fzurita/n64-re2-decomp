@@ -444,9 +444,8 @@ void pc_gfx_on_vi_swap(void)
 #ifdef PC_PORT_RT64_OFFLINE
     maybe_sync_offline_vi();
 #else
-    const char *ip = std::getenv("RE2_PCINTERACTIVE_PRESENT");
     const char *ep = std::getenv("RE2_RT64_PRESENT");
-    if ((ip && ip[0] == '1') || (ep && ep[0] == '1')) {
+    if (!ep || ep[0] != '0') {
         g_app->updateScreen();
     }
 #endif
