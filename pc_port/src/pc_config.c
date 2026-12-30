@@ -54,8 +54,10 @@ static void cfg_defaults(pc_config_t *c)
     c->volume = 100;
     c->saves_on = 1;
     c->show_stats = 1;
-    c->physics_fps = 60;
+    c->physics_fps = 30;
     c->max_fps = 60;
+    c->hires_lock = 1;
+    c->hd_ui = 1;
     /* Resident Evil 2 N64 tuned PC keyboard defaults (SDL3 scancodes):
      *   WASD / Arrow Keys = Move (Tank Controls)
      *   SPACE / J         = A (Action / Fire / Confirm)
@@ -195,6 +197,10 @@ static void cfg_apply_kv(pc_config_t *c, const char *k, const char *v)
         c->physics_fps = (iv <= 30) ? 30 : 60;
     else if (!strcmp(k, "max_fps"))
         c->max_fps = (iv < 30) ? 30 : (iv > 120) ? 120 : iv;
+    else if (!strcmp(k, "hires_lock"))
+        c->hires_lock = iv != 0;
+    else if (!strcmp(k, "hd_ui"))
+        c->hd_ui = iv != 0;
     else if (!strcmp(k, "eeprom_path"))
         snprintf(c->eeprom_path, sizeof(c->eeprom_path), "%s", v);
     else if (!strcmp(k, "pak_path"))
@@ -388,6 +394,45 @@ void pc_set_max_fps_cap(int fps)
     g_cfg.max_fps = v;
 }
 
+int pc_hires_lock_enabled(void)
+{
+    const char *e = getenv("RE2_HIRES_LOCK");
+    if (e && e[0]) return e[0] != '0';
+    pc_config_init_once();
+    return g_cfg.hires_lock != 0;
+}
+
+void pc_set_hires_lock_enabled(int on)
+{
+    pc_config_init_once();
+    g_cfg.hires_lock = on ? 1 : 0;
+}
+
+int pc_hd_ui_enabled(void)
+{
+    const char *e = getenv("RE2_HD_UI");
+    if (e && e[0]) return e[0] != '0';
+    pc_config_init_once();
+    return g_cfg.hd_ui != 0;
+}
+
+void pc_set_hd_ui_enabled(int on)
+{
+    pc_config_init_once();
+    g_cfg.hd_ui = on ? 1 : 0;
+}
+
+int pc_widescreen_mode(void)
+{
+    const char *e = getenv("RE2_WIDESCREEN");
+    if (e && e[0]) {
+        int v = atoi(e);
+        return (v < 0) ? 0 : (v > 2) ? 2 : v;
+    }
+    pc_config_init_once();
+    return g_cfg.widescreen;
+}
+
 const char *pc_config_path(void)
 {
     pc_config_init_once();
@@ -416,13 +461,14 @@ int pc_config_save(void)
     fprintf(f, "fullscreen=%d\n"
             "widescreen=%d\nram_mb=%d\naudio_volume=%d\naudio_mute=%d\n"
             "saves_enabled=%d\nverbose=%d\nshow_stats=%d\ndevice_mode=%d\n"
-            "state_slot=%d\nphysics_fps=%d\nmax_fps=%d\n",
+            "state_slot=%d\nphysics_fps=%d\nmax_fps=%d\nhires_lock=%d\nhd_ui=%d\n",
             g_cfg.fullscreen, g_cfg.widescreen,
             g_cfg.ram_mb, g_cfg.volume, g_cfg.mute, g_cfg.saves_on,
             g_cfg.verbose, g_cfg.show_stats, g_cfg.device_mode,
             (g_cfg.state_slot < 0) ? 0 : (g_cfg.state_slot > 9) ? 9 : g_cfg.state_slot,
             (g_cfg.physics_fps <= 30) ? 30 : 60,
-            (g_cfg.max_fps < 30) ? 30 : (g_cfg.max_fps > 120) ? 120 : g_cfg.max_fps);
+            (g_cfg.max_fps < 30) ? 30 : (g_cfg.max_fps > 120) ? 120 : g_cfg.max_fps,
+            g_cfg.hires_lock ? 1 : 0, g_cfg.hd_ui ? 1 : 0);
     if (g_cfg.eeprom_path[0])
         fprintf(f, "eeprom_path=%s\n", g_cfg.eeprom_path);
     if (g_cfg.pak_path[0])

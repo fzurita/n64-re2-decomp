@@ -67,10 +67,8 @@ typedef struct {
 
 /* All fixed guest memory regions outside RDRAM (0x80000000). */
 static const pc_mem_region_t kFixedRegions[] = {
-    /* Main KUSEG .main.data + .main.bss (0x4004B6D0..0x400A74DC + headroom) */
-    { 0x8002E4E0u, 0x00007000u }, /* .main.data1 */
-    /* Overlay KUSEG .ovl.data + headroom */
-    { 0x80091EA0u, 0x000B4000u }, /* .main.data2 + active ovl + .main.bss */
+    /* RE2 dedicated per-overlay mutable .data slots (0x80800000..0x80816880 + headroom) */
+    { 0x80800000u, 0x00020000u },
     /* SP DMEM/IMEM (KUSEG shadow used by pc_hle_spdma.c + KSEG1 view) */
     { 0x44000000u, 0x00001000u },
     { 0x44100000u, 0x00001000u },

@@ -56,6 +56,7 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps);
 /* [widescreen] Apply RT64 aspect ratio mode (0=Original 4:3, 1=Expand, 2=16:9)
  * and query live horizontal frustum expansion factor for IJIM's culler. */
 void pc_gfx_apply_widescreen_config(int mode);
+void pc_gfx_set_prerendered_room_hint(int in_room);
 int pc_widescreen_enabled(void);
 float pc_widescreen_aspect_scale(void);
 float pc_widescreen_rt64_aspect_scale(void);

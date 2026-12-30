@@ -392,5 +392,5 @@ uint32_t speech_player_assign_id(uint32_t slot)
     return id;
 }
 
-extern void osYieldThread(void);
-void pc_hle_spin_yield(void) { osYieldThread(); }
+extern void pc_hle_token_yield_for_event(void);
+void pc_hle_spin_yield(void) { pc_hle_token_yield_for_event(); }

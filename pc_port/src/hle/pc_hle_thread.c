@@ -1318,7 +1318,7 @@ static int tok_acquire_locked(reg_t *self)
                     self->park_mq = NULL;
                     self->park_kind = 0;
                 }
-                *(volatile uint32_t *)(uintptr_t)0x80030140u =
+                *(volatile uint32_t *)(uintptr_t)0x80012950u =
                     (uint32_t)(uintptr_t)self->thread;
                 self->tr_grants++;
                 if (self->tr_last_release == 1 || self->tr_last_release == 0)
@@ -1434,7 +1434,7 @@ static void fiber_dispatch_from(reg_t *from)
         }
         winner->park_mq = NULL;
         winner->park_kind = 0;
-        *(volatile uint32_t *)(uintptr_t)0x80030140u =
+        *(volatile uint32_t *)(uintptr_t)0x80012950u =
             (uint32_t)(uintptr_t)winner->thread;
         winner->tr_grants++;
         if (winner->tr_last_release == 1 || winner->tr_last_release == 0)
@@ -1533,7 +1533,7 @@ void pc_hle_fiber_run(void)
         }
         winner->park_mq = NULL;
         winner->park_kind = 0;
-        *(volatile uint32_t *)(uintptr_t)0x80030140u =
+        *(volatile uint32_t *)(uintptr_t)0x80012950u =
             (uint32_t)(uintptr_t)winner->thread;
         winner->tr_grants++;
         if (winner->tr_last_release == 1 || winner->tr_last_release == 0)
@@ -2696,7 +2696,7 @@ static void *thread_main(void *p)
      * writes the running thread's state through it before yielding.
      * Host threads race on the single guest cell (the guest was
      * cooperative single-CPU); last-writer-wins is benign here. */
-    *(volatile uint32_t *)(uintptr_t)0x80030140u = (uint32_t)(uintptr_t)r->thread;
+    *(volatile uint32_t *)(uintptr_t)0x80012950u = (uint32_t)(uintptr_t)r->thread;
     /* Per-thread TLS identity for engine_task_self (phase2d T29):
      * the single guest cell above cannot name the caller once
      * several host threads exist. */

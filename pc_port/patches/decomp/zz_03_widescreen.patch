@@ -1,0 +1,30 @@
+--- a/engine/gfx_task.c
++++ b/engine/gfx_task.c
+@@ -643,6 +643,13 @@
+ void gfx_build_main_3d_task(void) {
+     Gfx *g;
+     u32 fb;
++    extern void pc_gfx_set_prerendered_room_hint(s32);
++    pc_gfx_set_prerendered_room_hint(
++        (g_fmvplay_display_mode != 0) ||
++        (g_bg_clear_mode == GFX_BG_MODE_SPRITE_ZBUF) ||
++        (g_bg_clear_mode == GFX_BG_MODE_CLEAR_ZBUF_SPRITE) ||
++        (g_bg_clear_mode == GFX_BG_MODE_CROSSFADE)
++    );
+ 
+     F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode, u64, k_rsp_ucode_main3d_text);
+     F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode_data, u64, k_rsp_ucode_main3d_data);
+@@ -926,6 +933,13 @@
+ void gfx_build_bg_color_task(void) {
+     Gfx *g = (Gfx *)F5_PTR_GET(F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->data_ptr, u64);
+     u32 fb;
++    extern void pc_gfx_set_prerendered_room_hint(s32);
++    pc_gfx_set_prerendered_room_hint(
++        (g_fmvplay_display_mode != 0) ||
++        (g_bg_clear_mode == GFX_BG_MODE_SPRITE_ZBUF) ||
++        (g_bg_clear_mode == GFX_BG_MODE_CLEAR_ZBUF_SPRITE) ||
++        (g_bg_clear_mode == GFX_BG_MODE_CROSSFADE)
++    );
+ 
+     {
+         Gfx *_g = g++;

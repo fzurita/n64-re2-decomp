@@ -219,6 +219,20 @@ EXPLICIT_SPANS = {
             (base + 0x08, 4, 1),
         )
     ],
+    5: [
+        # g_optui_keycfg_arrows (28 x Spr43988 @0x8017e300..0x8017e530, 20 B each)
+        span
+        for k in range(28)
+        for base in (0x8017e300 + k * 20,)
+        for span in (
+            (base + 0x00, 4, 1),  # tag (r, g, b, mode)
+            (base + 0x04, 4, 2),  # x, y
+            (base + 0x08, 2, 1),  # u, v
+            (base + 0x0a, 2, 2),  # tlut_off
+            (base + 0x0c, 4, 4),  # tex ptr
+            (base + 0x10, 4, 2),  # w, h
+        )
+    ],
 }
 
 

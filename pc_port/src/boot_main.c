@@ -96,6 +96,8 @@ extern void pc_hle_timers_tick(uint64_t delta_counts);
 extern unsigned pc_hle_threads_created(void);
 extern unsigned pc_hle_threads_started(void);
 extern void pc_hle_run_on_low_stack(void (*fn)(void));
+extern int  pc_hle_fiber_mode_active(void);
+extern void pc_hle_fiber_run(void);
 
 extern void pc_hle_token_on_vi_field(int driver_pass) __attribute__((weak));
 extern void pc_hle_token_note_io(void) __attribute__((weak));
@@ -117,6 +119,11 @@ static unsigned g_target_vi = 180; /* default 3.0s stub smoke */
 static unsigned g_shot_vi[32];
 static unsigned g_shot_n;
 static char     g_shot_prefix[512];
+static unsigned g_cli_save_vi;
+static char     g_cli_save_path[512];
+static unsigned g_cli_load_vi;
+static char     g_cli_load_path[512];
+static int      g_cli_load_done;
 
 static int post_os_event(uint32_t ev)
 {
@@ -569,15 +576,25 @@ static void re2_device_poller_step(void)
     if (pc_hle_token_on_vi_field)
         pc_hle_token_on_vi_field(1);
 
+    if (g_cli_save_vi > 0 && g_vi_ticks == g_cli_save_vi && g_cli_save_path[0]) {
+        pc_state_request_save(g_cli_save_path, -1);
+    }
+    if (g_cli_load_vi > 0 && !g_cli_load_done && g_vi_ticks == g_cli_load_vi && g_cli_load_path[0]) {
+        g_cli_load_done = 1;
+        pc_state_request_load(g_cli_load_path, -1);
+    }
+
     if (g_target_vi > 0 && g_vi_ticks >= g_target_vi) {
         fprintf(stderr, "[re2_boot] reached target vi=%u — clean exit!\n", g_vi_ticks);
         fflush(stderr);
         g_stop_poller = 1;
+        if (!pc_hle_fiber_mode_active()) {
 #ifdef PC_PORT_INTERACTIVE
-        pc_interactive_shutdown();
+            pc_interactive_shutdown();
 #endif
-        pc_gfx_shutdown();
-        exit(0);
+            pc_gfx_shutdown();
+            exit(0);
+        }
     }
 }
 
@@ -589,6 +606,101 @@ static void re2_sleep_us(unsigned us)
 #else
     usleep(us);
 #endif
+}
+
+/* ---------------- Fiber-mode virtual event callbacks --------------------- */
+static uint64_t g_last_field_ns;
+static uint64_t re2_now_ns(void)
+{
+#ifdef _WIN32
+    LARGE_INTEGER freq, ctr;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&ctr);
+    return (uint64_t)((ctr.QuadPart * 1000000000.0) / (double)freq.QuadPart);
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+#endif
+}
+
+int pc_virtual_target_reached(void)
+{
+    if (g_stop_poller) return 1;
+    if (g_target_vi > 0 && g_vi_ticks >= g_target_vi) return 1;
+    return 0;
+}
+
+int pc_virtual_service_due(void)
+{
+    /* Never preempt runnable high-priority threads with a synthetic VI tick;
+     * pc_hle_token_yield_for_event() / fiber quiescence advances VI only when
+     * no higher-priority thread (such as n64_sched draining OS_EVENT_SP) can run. */
+    return 0;
+}
+
+int pc_virtual_advance_next_event(void);
+void pc_virtual_service_if_due(void)
+{
+    pc_virtual_advance_next_event();
+}
+
+int pc_virtual_advance_next_event(void)
+{
+    if (pc_virtual_target_reached()) return 0;
+
+#ifdef PC_PORT_INTERACTIVE
+    if (pc_interactive_armed()) {
+        for (;;) {
+            if (pc_interactive_poll(g_vi_ticks, g_sp_gfx)) {
+                g_stop_poller = 1;
+                return 0;
+            }
+            int st_slot = 0;
+            int st_act = pc_interactive_pop_state_action(&st_slot);
+            if (st_act != 0) {
+                char dir[512], spath[1024];
+                dir[0] = 0;
+                const char *cfgp = pc_config_path();
+                if (cfgp && cfgp[0]) {
+                    snprintf(dir, sizeof(dir), "%s", cfgp);
+                    char *sl = strrchr(dir, '/');
+                    char *bs = strrchr(dir, '\\');
+                    if (bs && (!sl || bs > sl)) sl = bs;
+                    if (sl) *sl = 0;
+                }
+                if (!dir[0]) pc_config_exe_dir(dir, sizeof(dir));
+                pc_state_slot_path(dir[0] ? dir : ".", st_slot, spath, sizeof(spath));
+                ensure_parent_dir(spath);
+                if (st_act == 1) pc_state_request_save(spath, st_slot);
+                else if (st_act == 2) pc_state_request_load(spath, st_slot);
+            }
+            char smsg[160];
+            int serr = 0;
+            if (pc_state_poll_result(smsg, sizeof(smsg), &serr)) {
+                pc_interactive_notify_state_result(strstr(smsg, "Load") != NULL,
+                                                   pc_config_get()->state_slot,
+                                                   serr == 0, smsg);
+            }
+            if (!pc_interactive_paused()) break;
+            re2_sleep_us(16000u);
+            g_last_field_ns = re2_now_ns();
+        }
+        int spd = pc_interactive_speed();
+        if (spd > 0) {
+            uint64_t period_ns = 16683333ull / (uint64_t)spd;
+            uint64_t now = re2_now_ns();
+            if (g_last_field_ns != 0 && now < g_last_field_ns + period_ns) {
+                uint64_t rem_us = (g_last_field_ns + period_ns - now) / 1000ull;
+                if (rem_us > 0 && rem_us < 50000ull) re2_sleep_us((unsigned)rem_us);
+            }
+            g_last_field_ns = re2_now_ns();
+        }
+    }
+#endif
+
+    re2_device_poller_step();
+    return pc_virtual_target_reached() ? 0 : 1;
 }
 
 static void *poller_thread_fn(void *arg)
@@ -786,6 +898,18 @@ int main(int argc, char **argv)
                 g_shot_vi[g_shot_n++] = (unsigned)strtoul(p, (char **)&p, 10);
                 if (*p == ',') p++;
             }
+        } else if (strncmp(argv[i], "--save-state-vi=", 16) == 0) {
+            const char *colon = strchr(argv[i] + 16, ':');
+            if (colon) {
+                g_cli_save_vi = (unsigned)strtoul(argv[i] + 16, NULL, 10);
+                snprintf(g_cli_save_path, sizeof(g_cli_save_path), "%s", colon + 1);
+            }
+        } else if (strncmp(argv[i], "--load-state-vi=", 16) == 0) {
+            const char *colon = strchr(argv[i] + 16, ':');
+            if (colon) {
+                g_cli_load_vi = (unsigned)strtoul(argv[i] + 16, NULL, 10);
+                snprintf(g_cli_load_path, sizeof(g_cli_load_path), "%s", colon + 1);
+            }
         } else if (strncmp(argv[i], "--input=", 8) == 0) {
             /* Format: start-end:hexmask[,start-end:hexmask...] e.g. 1400-1415:1000 */
             const char *p = argv[i] + 8;
@@ -900,6 +1024,18 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    if (pc_hle_fiber_mode_active()) {
+        fprintf(stderr, "[re2_boot] launching RE2 in fiber mode (target_vi=%u)...\n", g_target_vi);
+        fflush(stderr);
+        pc_hle_run_on_low_stack(boot_trampoline);
+        pc_hle_fiber_run();
+#ifdef PC_PORT_INTERACTIVE
+        pc_interactive_shutdown();
+#endif
+        pc_gfx_shutdown();
+        return 0;
+    }
+
     if (pc_hle_token_set_poller_cb)
         pc_hle_token_set_poller_cb(re2_device_poller_step);
 
@@ -914,6 +1050,9 @@ int main(int argc, char **argv)
         re2_sleep_us(10000);
     }
     pthread_join(poller_thr, NULL);
+#ifdef PC_PORT_INTERACTIVE
+    pc_interactive_shutdown();
+#endif
     pc_gfx_shutdown();
     return 0;
 }

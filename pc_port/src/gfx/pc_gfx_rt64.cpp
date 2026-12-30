@@ -656,18 +656,21 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps)
 #endif
 }
 
-void pc_gfx_apply_widescreen_config(int mode)
+static std::atomic<int> g_in_prerendered_room{0};
+static int g_applied_aspect_mode = -1;
+
+static void apply_effective_aspect_locked(int mode, int in_room)
 {
-    if (mode < 0) mode = 0;
-    if (mode > 2) mode = 2;
-    g_widescreen_mode.store(mode, std::memory_order_relaxed);
-    if (g_gfx_closing.load()) return;
-    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
-    if (g_gfx_closing.load() || !g_app) return;
-    if (mode == 1) {
+    /* Mode 0 = Original 4:3
+     * Mode 1 = Smart Widescreen (Menus/3D Expand, Pre-rendered rooms 4:3 so PR2 Z-masks stay aligned!)
+     * Mode 2 = 16:9 Full Widescreen */
+    int eff = (mode == 1 && in_room) ? 0 : mode;
+    if (eff == g_applied_aspect_mode) return;
+    g_applied_aspect_mode = eff;
+    if (eff == 1) {
         g_app->userConfig.aspectRatio = RT64::UserConfiguration::AspectRatio::Expand;
         g_app->userConfig.extAspectRatio = RT64::UserConfiguration::AspectRatio::Expand;
-    } else if (mode == 2) {
+    } else if (eff == 2) {
         g_app->userConfig.aspectRatio = RT64::UserConfiguration::AspectRatio::Manual;
         g_app->userConfig.aspectTarget = 16.0 / 9.0;
         g_app->userConfig.extAspectRatio = RT64::UserConfiguration::AspectRatio::Expand;
@@ -676,6 +679,31 @@ void pc_gfx_apply_widescreen_config(int mode)
         g_app->userConfig.extAspectRatio = RT64::UserConfiguration::AspectRatio::Original;
     }
     g_app->updateUserConfig(true);
+}
+
+void pc_gfx_apply_widescreen_config(int mode)
+{
+    if (mode < 0) mode = 0;
+    if (mode > 2) mode = 2;
+    g_widescreen_mode.store(mode, std::memory_order_relaxed);
+    if (g_gfx_closing.load()) return;
+    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    if (g_gfx_closing.load() || !g_app) return;
+    g_applied_aspect_mode = -1;
+    apply_effective_aspect_locked(mode, g_in_prerendered_room.load(std::memory_order_relaxed));
+}
+
+void pc_gfx_set_prerendered_room_hint(int in_room)
+{
+    int nr = in_room ? 1 : 0;
+    int prev = g_in_prerendered_room.exchange(nr, std::memory_order_relaxed);
+    if (prev == nr) return;
+    int mode = g_widescreen_mode.load(std::memory_order_relaxed);
+    if (mode != 1) return; /* only Smart Widescreen switches dynamically */
+    if (g_gfx_closing.load()) return;
+    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    if (g_gfx_closing.load() || !g_app) return;
+    apply_effective_aspect_locked(mode, nr);
 }
 
 int pc_widescreen_enabled(void) { return g_widescreen_mode.load(std::memory_order_relaxed) != 0 ? 1 : 0; }

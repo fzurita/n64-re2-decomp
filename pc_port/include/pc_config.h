@@ -60,8 +60,10 @@ typedef struct {
     int show_stats;           /* [menuParity] status-bar visibility (default 1) */
     int device_mode;          /* [menuParity] 0=gamepad+keyboard, 1=keyboard only */
     int state_slot;           /* [menuParity] active quick save/load slot 0..9 */
-    int physics_fps;          /* 60 (default) or 30 (retail cadence) */
-    int max_fps;              /* variable render FPS cap: 30..120 (default 120) */
+    int physics_fps;          /* 30 (RE2 retail cadence) or 60 */
+    int max_fps;              /* RT64 render interpolation cap: 30, 60, or 120 */
+    int hires_lock;           /* 1 = lock Hi-Res 640x480 (disable dynamic downscale) */
+    int hd_ui;                /* 1 = crisp HD 2D UI/text (gEXForceUpscale2D + point filter) */
     char eeprom_path[512];    /* IJIM_EEPROM_PATH tier; "" = none */
     char pak_path[512];       /* IJIM_PAK_PATH tier; "" = none */
     char rom_path[512];       /* retail ROM override; "" = auto-discover */
@@ -94,6 +96,11 @@ int pc_physics_fps_mode(void);
 void pc_set_physics_fps_mode(int fps);
 int pc_max_fps_cap(void);
 void pc_set_max_fps_cap(int fps);
+int pc_hires_lock_enabled(void);
+void pc_set_hires_lock_enabled(int on);
+int pc_hd_ui_enabled(void);
+void pc_set_hd_ui_enabled(int on);
+int pc_widescreen_mode(void);
 
 #ifdef __cplusplus
 }

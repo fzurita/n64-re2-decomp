@@ -684,13 +684,41 @@ void pc_interactive_draw_overlay(void) {
                 if (ImGui::MenuItem("4:3 (Original)", nullptr, ws == 0)) {
                     pc_config_mut()->widescreen = 0; pc_config_save(); pc_gfx_apply_widescreen_config(0);
                 }
-                if (ImGui::MenuItem("Expand to Window", nullptr, ws == 1)) {
+                if (ImGui::MenuItem("Smart Widescreen (Menus 16:9, Rooms 4:3)", nullptr, ws == 1)) {
                     pc_config_mut()->widescreen = 1; pc_config_save(); pc_gfx_apply_widescreen_config(1);
                 }
-                if (ImGui::MenuItem("16:9", nullptr, ws == 2)) {
+                if (ImGui::MenuItem("16:9 Full Widescreen", nullptr, ws == 2)) {
                     pc_config_mut()->widescreen = 2; pc_config_save(); pc_gfx_apply_widescreen_config(2);
                 }
                 ImGui::EndMenu();
+            }
+            int mfps = pc_max_fps_cap();
+            if (ImGui::BeginMenu("Framerate (RT64 Interpolation)")) {
+                const struct { const char *name; int v; } caps[] = {
+                    {"30 FPS (Original)", 30},
+                    {"60 FPS (Smooth)", 60},
+                    {"120 FPS (Ultra Smooth)", 120}
+                };
+                for (auto &c : caps) {
+                    if (ImGui::MenuItem(c.name, nullptr, mfps == c.v)) {
+                        pc_set_max_fps_cap(c.v);
+                        pc_config_save();
+                        pc_gfx_apply_fps_config(30, c.v);
+                    }
+                }
+                ImGui::EndMenu();
+            }
+            bool hires = pc_hires_lock_enabled() != 0;
+            if (ImGui::MenuItem("Lock Hi-Res 640x480 (No Downscale)", nullptr, hires)) {
+                pc_set_hires_lock_enabled(!hires ? 1 : 0);
+                pc_config_save();
+                post_toast(!hires ? "Hi-Res 640x480 Lock ON (takes effect on next room/cut)" : "Dynamic Resolution Restored");
+            }
+            bool hdui = pc_hd_ui_enabled() != 0;
+            if (ImGui::MenuItem("HD Crisp Text & 2D UI", nullptr, hdui)) {
+                pc_set_hd_ui_enabled(!hdui ? 1 : 0);
+                pc_config_save();
+                post_toast(!hdui ? "HD Crisp Text & UI ON" : "Original N64 Bilinear UI");
             }
             int spd = g_speed_mult.load();
             if (ImGui::BeginMenu("Emulation Speed")) {

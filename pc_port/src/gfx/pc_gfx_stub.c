@@ -53,6 +53,7 @@ void pc_gfx_submit_dl(uint32_t dram_phys, size_t dram_len)
 }
 
 void pc_gfx_on_vi_swap(void) {}
+void pc_gfx_set_prerendered_room_hint(int in_room) { (void)in_room; }
 
 
 unsigned pc_gfx_submitted_count(void) {
