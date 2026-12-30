@@ -1147,7 +1147,7 @@ void draw_frame_overlay() {
                         apply_widescreen_to_rt64(0, false);
                         pc_config_save();
                     }
-                    if (ImGui::MenuItem("Smart Widescreen (Menus 16:9, Rooms 4:3)", nullptr, wmode == 1)) {
+                    if (ImGui::MenuItem("Widescreen 16:9 (Zoom / Crop)", nullptr, wmode == 1)) {
                         const int curW = g_res_w.load();
                         const int curH = g_res_h.load();
                         const bool narrow = (wmode == 0) && (curW > 0 && curH > 0) && (curW * 10 < curH * 15);
@@ -1155,7 +1155,7 @@ void draw_frame_overlay() {
                         apply_widescreen_to_rt64(1, narrow);
                         pc_config_save();
                     }
-                    if (ImGui::MenuItem("Widescreen (16:9)", nullptr, wmode == 2)) {
+                    if (ImGui::MenuItem("Widescreen 16:9 (Stretch)", nullptr, wmode == 2)) {
                         const int curW = g_res_w.load();
                         const int curH = g_res_h.load();
                         const bool narrow = (wmode == 0) && (curW > 0 && curH > 0) && (curW * 10 < curH * 15);

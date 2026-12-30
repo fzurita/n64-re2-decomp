@@ -2780,10 +2780,17 @@ static void *thread_main(void *p)
 void os_create_thread(void *t, int id, pc_thread_entry_t entry, void *arg,
                       void *sp, int pri)
 {
+    extern void *pc_fnptr_lookup_any(uint32_t guest_va);
     (void)id;
     (void)sp;
     t = (void *)(uintptr_t)(uint32_t)(uintptr_t)t;
-    entry = (pc_thread_entry_t)(uintptr_t)(uint32_t)(uintptr_t)entry;
+    uint32_t entry_u32 = (uint32_t)(uintptr_t)entry;
+    if (entry_u32 >= 0x80000000u && entry_u32 < 0x81000000u) {
+        void *resolved = pc_fnptr_lookup_any(entry_u32);
+        if (resolved)
+            entry_u32 = (uint32_t)(uintptr_t)resolved;
+    }
+    entry = (pc_thread_entry_t)(uintptr_t)entry_u32;
     arg = (void *)(uintptr_t)(uint32_t)(uintptr_t)arg;
     pc_hle_token_maybe_quantum(); /* [tick-token] create is a switch point */
     pthread_t prev_host = 0;

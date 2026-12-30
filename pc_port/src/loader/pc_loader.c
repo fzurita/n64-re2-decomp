@@ -260,6 +260,23 @@ void *pc_fnptr_lookup(uint32_t guest_va)
     return pc_fnptr_lookup_blob(guest_va, 1);
 }
 
+void *pc_fnptr_lookup_any(uint32_t guest_va)
+{
+    if (guest_va < 0x80018a80u)
+        return fnrow_bsearch(g_fnrows[0], g_fncount[0], guest_va);
+    if (guest_va < 0x8015b030u)
+        return fnrow_bsearch(g_fnrows[1], g_fncount[1], guest_va);
+    /* Check resident ovl03 (title_main @ 0x8015b030) first, then all overlays. */
+    void *h = fnrow_bsearch(g_fnrows[3], g_fncount[3], guest_va);
+    if (h) return h;
+    for (int32_t i = 2; i < MAX_ENTRY_IDX; i++) {
+        if (i == 3 || g_fncount[i] == 0) continue;
+        h = fnrow_bsearch(g_fnrows[i], g_fncount[i], guest_va);
+        if (h) return h;
+    }
+    return NULL;
+}
+
 uint32_t pc_fnptr_table_resolved(void) { return g_fn_resolved; }
 uint32_t pc_fnptr_table_total(void)    { return g_fn_total; }
 

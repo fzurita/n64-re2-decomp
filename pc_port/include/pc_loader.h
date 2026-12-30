@@ -86,6 +86,7 @@ int32_t pc_loader_find_entry_by_rom_off(uint32_t rom_off);
 /* Guest-VA -> host fnptr lookup (for resident boot/ovl01 or specific entry_idx). */
 void *pc_fnptr_lookup(uint32_t guest_va);
 void *pc_fnptr_lookup_blob(uint32_t guest_va, int32_t entry_idx);
+void *pc_fnptr_lookup_any(uint32_t guest_va);
 uint32_t pc_fnptr_table_resolved(void);
 uint32_t pc_fnptr_table_total(void);
 

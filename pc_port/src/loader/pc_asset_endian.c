@@ -773,6 +773,11 @@ void pc_re2_on_archive_asset_loaded(int32_t entry_id, void *dst_buf, int32_t out
     } else if (entry_id == RE2_ENTRY_ASSET_TAG) {
         /* AssetTagLut: Entry { u32 key : 29; u32 tag : 3; } (swapped bitfield in patch) */
         swap32_span(buf, sz, 0, sz / 4u);
+    } else if (entry_id >= 0x1F95 && entry_id <= 0x1F9A && sz >= 0x3Eu) {
+        /* Attract demo buffer (g_title_attract_demo_buf / g_gameloop_ctrl+0x48):
+         * +0x00..+0x33 are byte fields (stage/room/cut/equip/pad/pl/inv_slots),
+         * +0x34..end are u16/s16 (demo_max_frames, pos_x/y/z, rot_y, demo_inputs[900]). */
+        swap16_span(buf, sz, 0x34u, (sz - 0x34u) / 2u);
     }
     g_asset_swaps++;
 }

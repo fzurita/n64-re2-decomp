@@ -52,7 +52,7 @@
 #define PROLOGUE_TEX_ID_TEXT_B          0x15BD
 #define PROLOGUE_CAM_PROJ_DIST          0xD0
 #define PROLOGUE_VIDEO_MODE_EXIT        12
-#define PROLOGUE_SCREEN_WH_PACKED       0x014000F0
+#define PROLOGUE_SCREEN_WH_PACKED       RE2_PACK_BE_U16_PAIR(320, 240)
 #define PROLOGUE_TEXT_TPAGE_BASE        0xA0
 
 /* Fade channel flags and step constants */
