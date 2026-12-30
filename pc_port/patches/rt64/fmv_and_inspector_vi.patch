@@ -1,0 +1,54 @@
+--- a/src/render/rt64_render_target.h
++++ b/src/render/rt64_render_target.h
+@@ -44,6 +44,7 @@
+         int32_t invMisalignX = 0;
+         bool resolvedTextureDirty = false;
+         bool usesHDR = false;
++        bool scratchRamUploaded = false;
+ 
+         RenderTarget(uint32_t addressForName, Framebuffer::Type type, const RenderMultisampling &multisampling, bool usesHDR);
+         ~RenderTarget();
+--- a/src/render/rt64_render_target.cpp
++++ b/src/render/rt64_render_target.cpp
+@@ -61,6 +61,7 @@
+     }
+ 
+     bool RenderTarget::resize(RenderWorker *worker, uint32_t newWidth, uint32_t newHeight) {
++        scratchRamUploaded = false;
+         // IJIM fbResize lane: env-gated resize census (IJIM_FBRESIZE_TRACE=1).
+         static const bool ijimFbzTrace = (std::getenv("IJIM_FBRESIZE_TRACE") != nullptr);
+         const bool insufficientSize = (width < newWidth) || (height < newHeight);
+--- a/src/hle/rt64_present_queue.cpp
++++ b/src/hle/rt64_present_queue.cpp
+@@ -351,6 +351,7 @@
+                 // The scratch path below keys the same target, so
+                 // resize+clear would destroy the rendered frame.
+                 bool haveRenderedTarget = !colorTarget->isEmpty() &&
++                    !colorTarget->scratchRamUploaded &&
+                     (uint32_t(colorTarget->width) == uint32_t(scratchFb.width));
+                 // [IJIM fbLifecycle fix] Scratch-seed suppression: this
+                 // VI buffer's RAM range lies inside an already-rendered
+@@ -429,6 +430,7 @@
+                     if (colorFbChange != nullptr) {
+                         colorTarget->copyFromChanges(ext.presentGraphicsWorker, *colorFbChange, scratchFb.width, scratchFb.height, 0, ext.shaderLibrary);
+                     }
++                    colorTarget->scratchRamUploaded = true;
+                 }
+ 
+                 scratchFbChangePool.reset();
+--- a/src/hle/rt64_state.cpp
++++ b/src/hle/rt64_state.cpp
+@@ -2414,7 +2414,12 @@
+         const bool offlineCaptureReq = (ext.sharedQueueResources != nullptr) &&
+             ext.sharedQueueResources->offlineMode &&
+             ext.sharedQueueResources->offlineCapturePending;
+-        if (fromEarlyPresent || viDifferent || fbChangesMade || screenChangesMade || workloadChanged || offlineCaptureReq) {
++        const bool presentForInspector = (!fromEarlyPresent && !workloadChanged &&
++            ext.userConfig->developerMode && (ext.presentQueue->inspector != nullptr));
++        if (presentForInspector) {
++            inspect();
++        }
++        if (fromEarlyPresent || viDifferent || fbChangesMade || screenChangesMade || workloadChanged || offlineCaptureReq || presentForInspector) {
+             if (offlineCaptureReq) {
+                 ext.sharedQueueResources->offlineCapturePending = false;
+             }

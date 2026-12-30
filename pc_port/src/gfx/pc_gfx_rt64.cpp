@@ -331,6 +331,11 @@ int pc_gfx_init(void)
 
     RT64::ApplicationConfiguration appConfig{};
     appConfig.appId = "re2_pc_port";
+    /* RE2's FMV player (ovl02) decodes 32-bpp YUV frames directly into RDRAM
+     * reusing the same framebuffer addresses previously held by 16-bpp title/
+     * game buffers; keep scratch-RAM uploads enabled so FMV buffers aren't
+     * suppressed as stale IJIM geometry. */
+    setenv("IJIM_FBLC_KEEP_STALE_RAM", "1", 0);
 #ifdef PC_PORT_RT64_OFFLINE
     appConfig.developerMode = false;
     appConfig.offlineMode = true;

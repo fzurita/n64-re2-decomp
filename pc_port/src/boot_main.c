@@ -661,6 +661,7 @@ int pc_virtual_advance_next_event(void)
                 return 1;
             }
             if (!pc_interactive_paused()) break;
+            pc_gfx_on_vi_swap();
             re2_sleep_us(16000u);
             g_last_field_ns = re2_now_ns();
         }
