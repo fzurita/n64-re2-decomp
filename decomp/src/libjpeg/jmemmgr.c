@@ -100,103 +100,6 @@ struct jvirt_barray_control {
   backing_store_info b_s_info;	/* System-dependent control info */
 };
 
-
-/* Local struct views matching original decompiled helper routines */
-typedef struct {
-    void (*fn)(void);
-    u8 pad[0x10];
-    s32 msg_code;
-    s32 msg_parm;
-} JmemErrMgr;
-
-typedef struct {
-    u8 pad[0x40];
-    void *virt_sarray_list;
-    void *virt_barray_list;
-} JmemMgrView;
-
-typedef struct {
-    JmemErrMgr *err;
-    JmemMgrView *mem;
-} JmemCommonCtx;
-
-typedef struct {
-    s32 mem_buffer;
-    s32 rows_in_array;
-    s32 samplesperrow;
-    s32 unitheight;
-    u8 pad[0x10];
-    s32 b_s_open;
-    void *next;
-} JmemVirtSarrayNode;
-
-typedef struct JmemPoolErrMgr {
-    void (*error_exit)(void);
-    u8 pad0[0x10];
-    s32 msg_code;
-    u32 msg_parm;
-} JmemPoolErrMgr;
-
-typedef struct JmemPoolHdr {
-    struct JmemPoolHdr *next;
-    s32 bytes_used;
-    s32 bytes_left;
-} JmemPoolHdr;
-
-typedef struct JmemVirtArrayHdr {
-    u8 pad0[0x20];
-    s32 open;
-    struct JmemVirtArrayHdr *next;
-    u8 info[8];
-    void (*close_backing_store)(void *, void *);
-} JmemVirtArrayHdr;
-
-typedef struct JmemPoolMemMgr {
-    u8 pad0[0x30];
-    JmemPoolHdr *small_list[2];
-    JmemPoolHdr *large_list[2];
-    JmemVirtArrayHdr *virt_sarray_list;
-    JmemVirtArrayHdr *virt_barray_list;
-    s32 total_space_allocated;
-} JmemPoolMemMgr;
-
-typedef struct {
-    JmemPoolErrMgr *err;
-    JmemPoolMemMgr *mem;
-} JmemPoolCinfo;
-
-typedef struct {
-    void (*err)(void *);
-    u8 pad4[0x10];
-    s32 msg_code;
-    s32 msg_parm;
-} JmemInitErrMgr;
-
-typedef struct {
-    JmemInitErrMgr *err;
-    void *mem;
-} JmemInitCinfo;
-
-typedef struct {
-    void *alloc_small_fn;
-    void *alloc_large_fn;
-    void *alloc_sarray_fn;
-    void *alloc_barray_fn;
-    void *request_virt_sarray_fn;
-    void *request_virt_barray_fn;
-    void *realize_virt_arrays_fn;
-    void *access_virt_sarray_fn;
-    void *access_virt_barray_fn;
-    void *free_pool_fn;
-    void *self_destruct_fn;
-    s32 max_memory_to_use;
-    s32 small_list[2];
-    s32 large_list[2];
-    s32 virt_sarray_list;
-    s32 virt_barray_list;
-    s32 total_space_allocated;
-} JmemInitMemMgr;
-
 /* libjpeg/jmemmgr.c calls jpeg_get_small/free_small/free_large/mem_init/mem_term
  * and jround_up via ijg_v5/jmemsys.h and ijg_v5/jpegint.h */
 
@@ -204,10 +107,7 @@ typedef struct {
 LOCAL void
 out_of_memory (j_common_ptr cinfo, int which)
 {
-    JmemCommonCtx *ctx = (JmemCommonCtx *) cinfo;
-    ctx->err->msg_code = 0x2E;
-    ctx->err->msg_parm = which;
-    ctx->err->fn();
+    ERREXIT1(cinfo, JERR_OUT_OF_MEMORY, which);
 }
 
 
@@ -401,49 +301,43 @@ alloc_barray (j_common_ptr cinfo, int pool_id,
 }
 
 
-void jmemmgr_request_virt_sarray(JmemCommonCtx *cinfo, s32 pool_id, s32 samplesperrow, s32 numrows, s32 maxaccess) {
-    JmemMgrView *mem = cinfo->mem;
-    JmemVirtSarrayNode *node;
+jvirt_sarray_ptr jmemmgr_request_virt_sarray(j_common_ptr cinfo, int pool_id, JDIMENSION samplesperrow, JDIMENSION numrows, JDIMENSION maxaccess) {
+    my_mem_ptr mem = (my_mem_ptr) cinfo->mem;
+    jvirt_sarray_ptr result;
 
-    if (pool_id != 1) {
-        do {
-            cinfo->err->msg_code = 0xB;
-            cinfo->err->msg_parm = pool_id;
-            cinfo->err->fn();
-        } while (0);
+    if (pool_id != JPOOL_IMAGE) {
+        ERREXIT1(cinfo, JERR_BAD_POOL_ID, pool_id);
     }
-    numrows = jround_up(numrows, maxaccess);
-    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
-    node->mem_buffer = 0;
-    node->rows_in_array = numrows;
-    node->samplesperrow = samplesperrow;
-    node->unitheight = maxaccess;
-    node->b_s_open = 0;
-    node->next = mem->virt_sarray_list;
-    mem->virt_sarray_list = node;
+    numrows = (JDIMENSION) jround_up((long) numrows, (long) maxaccess);
+    result = (jvirt_sarray_ptr) alloc_small(cinfo, pool_id, SIZEOF(struct jvirt_sarray_control));
+    result->mem_buffer = NULL;
+    result->rows_in_array = numrows;
+    result->samplesperrow = samplesperrow;
+    result->unitheight = maxaccess;
+    result->b_s_open = FALSE;
+    result->next = mem->virt_sarray_list;
+    mem->virt_sarray_list = result;
+    return result;
 }
 
 
-void jmemmgr_request_virt_barray(JmemCommonCtx *cinfo, s32 pool_id, s32 blocksperrow, s32 numrows, s32 maxaccess) {
-    JmemMgrView *mem = cinfo->mem;
-    JmemVirtSarrayNode *node;
+jvirt_barray_ptr jmemmgr_request_virt_barray(j_common_ptr cinfo, int pool_id, JDIMENSION blocksperrow, JDIMENSION numrows, JDIMENSION maxaccess) {
+    my_mem_ptr mem = (my_mem_ptr) cinfo->mem;
+    jvirt_barray_ptr result;
 
-    if (pool_id != 1) {
-        do {
-            cinfo->err->msg_code = 0xB;
-            cinfo->err->msg_parm = pool_id;
-            cinfo->err->fn();
-        } while (0);
+    if (pool_id != JPOOL_IMAGE) {
+        ERREXIT1(cinfo, JERR_BAD_POOL_ID, pool_id);
     }
-    numrows = jround_up(numrows, maxaccess);
-    node = (JmemVirtSarrayNode *) alloc_small((j_common_ptr) cinfo, pool_id, 0x74);
-    node->mem_buffer = 0;
-    node->rows_in_array = numrows;
-    node->samplesperrow = blocksperrow;
-    node->unitheight = maxaccess;
-    node->b_s_open = 0;
-    node->next = mem->virt_barray_list;
-    mem->virt_barray_list = node;
+    numrows = (JDIMENSION) jround_up((long) numrows, (long) maxaccess);
+    result = (jvirt_barray_ptr) alloc_small(cinfo, pool_id, SIZEOF(struct jvirt_barray_control));
+    result->mem_buffer = NULL;
+    result->rows_in_array = numrows;
+    result->blocksperrow = blocksperrow;
+    result->unitheight = maxaccess;
+    result->b_s_open = FALSE;
+    result->next = mem->virt_barray_list;
+    mem->virt_barray_list = result;
+    return result;
 }
 
 
@@ -674,106 +568,103 @@ mark_dirty:
 }
 
 
-void jmemmgr_free_pool(JmemPoolCinfo *cinfo, u32 pool_id) {
-    JmemPoolMemMgr *mem = cinfo->mem;
-    JmemPoolHdr *hdr;
-    void *next;
-    s32 freed;
+void jmemmgr_free_pool(j_common_ptr cinfo, int pool_id) {
+    my_mem_ptr mem = (my_mem_ptr) cinfo->mem;
+    small_pool_ptr shdr_ptr, next_s;
+    large_pool_ptr lhdr_ptr, next_l;
+    size_t space_freed;
 
-    if (pool_id >= 2U) {
-        cinfo->err->msg_code = 11;
-        cinfo->err->msg_parm = pool_id;
-        cinfo->err->error_exit();
+    if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS) {
+        ERREXIT1(cinfo, JERR_BAD_POOL_ID, pool_id);
     }
-    if (pool_id == 1) {
-        for (next = mem->virt_sarray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
-            if (((JmemVirtArrayHdr *)next)->open) {
-                ((JmemVirtArrayHdr *)next)->open = 0;
-                ((JmemVirtArrayHdr *)next)->close_backing_store(cinfo, ((JmemVirtArrayHdr *)next)->info);
+    if (pool_id == JPOOL_IMAGE) {
+        jvirt_sarray_ptr sptr;
+        jvirt_barray_ptr bptr;
+
+        for (sptr = mem->virt_sarray_list; sptr != NULL; sptr = sptr->next) {
+            if (sptr->b_s_open) {
+                sptr->b_s_open = FALSE;
+                (*sptr->b_s_info.close_backing_store)(cinfo, &sptr->b_s_info);
             }
         }
         mem->virt_sarray_list = NULL;
-        for (next = mem->virt_barray_list; next != NULL; next = ((JmemVirtArrayHdr *)next)->next) {
-            if (((JmemVirtArrayHdr *)next)->open) {
-                ((JmemVirtArrayHdr *)next)->open = 0;
-                ((JmemVirtArrayHdr *)next)->close_backing_store(cinfo, ((JmemVirtArrayHdr *)next)->info);
+        for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+            if (bptr->b_s_open) {
+                bptr->b_s_open = FALSE;
+                (*bptr->b_s_info.close_backing_store)(cinfo, &bptr->b_s_info);
             }
         }
         mem->virt_barray_list = NULL;
     }
-    hdr = mem->large_list[pool_id];
+    lhdr_ptr = mem->large_list[pool_id];
     mem->large_list[pool_id] = NULL;
-loop1:
-    if (hdr != NULL) {
-        next = hdr->next;
-        freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jpeg_free_large((j_common_ptr)cinfo, hdr, freed);
-        mem->total_space_allocated -= freed;
-        hdr = (JmemPoolHdr *)next;
-        goto loop1;
+loop_large:
+    if (lhdr_ptr != NULL) {
+        next_l = lhdr_ptr->hdr.next;
+        space_freed = lhdr_ptr->hdr.bytes_used + lhdr_ptr->hdr.bytes_left + SIZEOF(large_pool_hdr);
+        jpeg_free_large(cinfo, (void FAR *) lhdr_ptr, space_freed);
+        mem->total_space_allocated -= space_freed;
+        lhdr_ptr = next_l;
+        goto loop_large;
     }
-    hdr = mem->small_list[pool_id];
+    shdr_ptr = mem->small_list[pool_id];
     mem->small_list[pool_id] = NULL;
-loop2:
-    if (hdr != NULL) {
-        next = hdr->next;
-        freed = hdr->bytes_used + hdr->bytes_left + 0x10;
-        jpeg_free_small((j_common_ptr)cinfo, hdr, freed);
-        mem->total_space_allocated -= freed;
-        hdr = (JmemPoolHdr *)next;
-        goto loop2;
+loop_small:
+    if (shdr_ptr != NULL) {
+        next_s = shdr_ptr->hdr.next;
+        space_freed = shdr_ptr->hdr.bytes_used + shdr_ptr->hdr.bytes_left + SIZEOF(small_pool_hdr);
+        jpeg_free_small(cinfo, (void *) shdr_ptr, space_freed);
+        mem->total_space_allocated -= space_freed;
+        shdr_ptr = next_s;
+        goto loop_small;
     }
 }
 
 
-void jmemmgr_self_destruct(JmemPoolCinfo *cinfo) {
-    s32 pool;
+void jmemmgr_self_destruct(j_common_ptr cinfo) {
+    int pool;
 
-    pool = 1;
-    do {
+    for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
         jmemmgr_free_pool(cinfo, pool);
-        pool -= 1;
-    } while (pool >= 0);
-    jpeg_free_small((j_common_ptr)cinfo, cinfo->mem, 0x50);
+    }
+    jpeg_free_small(cinfo, (void *) cinfo->mem, SIZEOF(my_memory_mgr));
     cinfo->mem = NULL;
-    jpeg_mem_term((j_common_ptr)cinfo);
+    jpeg_mem_term(cinfo);
 }
 
 
-void jinit_memory_mgr(j_common_ptr cinfo_ptr) {
-    JmemInitCinfo *cinfo = (JmemInitCinfo *)cinfo_ptr;
-    s32 max_mem;
-    JmemInitMemMgr *mem;
-    s32 i;
+void jinit_memory_mgr(j_common_ptr cinfo) {
+    my_mem_ptr mem;
+    long max_to_use;
+    int pool;
+
     cinfo->mem = NULL;
-    max_mem = jpeg_mem_init((j_common_ptr)cinfo);
-    mem = (JmemInitMemMgr *)jpeg_get_small((j_common_ptr)cinfo, 0x50);
+    max_to_use = jpeg_mem_init(cinfo);
+    mem = (my_mem_ptr) jpeg_get_small(cinfo, SIZEOF(my_memory_mgr));
     if (mem == NULL) {
-        jpeg_mem_term((j_common_ptr)cinfo);
-        cinfo->err->msg_code = 0x2E;
-        cinfo->err->msg_parm = 0;
-        cinfo->err->err(cinfo);
+        jpeg_mem_term(cinfo);
+        ERREXIT1(cinfo, JERR_OUT_OF_MEMORY, 0);
     }
-    mem->alloc_small_fn = (void *)alloc_small;
-    mem->alloc_large_fn = (void *)alloc_large;
-    mem->alloc_sarray_fn = (void *)alloc_sarray;
-    mem->alloc_barray_fn = (void *)alloc_barray;
-    mem->request_virt_sarray_fn = (void *)jmemmgr_request_virt_sarray;
-    mem->request_virt_barray_fn = (void *)jmemmgr_request_virt_barray;
-    mem->realize_virt_arrays_fn = (void *)realize_virt_arrays;
-    mem->access_virt_sarray_fn = (void *)jmemmgr_access_virt_sarray;
-    mem->access_virt_barray_fn = (void *)jmemmgr_access_virt_barray;
-    mem->free_pool_fn = (void *)jmemmgr_free_pool;
-    mem->self_destruct_fn = (void *)jmemmgr_self_destruct;
-    mem->max_memory_to_use = max_mem;
-    for (i = 1; i >= 0; i--) {
-        mem->small_list[i] = 0;
-        mem->large_list[i] = 0;
+    mem->pub.alloc_small = alloc_small;
+    mem->pub.alloc_large = alloc_large;
+    mem->pub.alloc_sarray = alloc_sarray;
+    mem->pub.alloc_barray = alloc_barray;
+    mem->pub.request_virt_sarray = jmemmgr_request_virt_sarray;
+    mem->pub.request_virt_barray = jmemmgr_request_virt_barray;
+    mem->pub.realize_virt_arrays = realize_virt_arrays;
+    mem->pub.access_virt_sarray = jmemmgr_access_virt_sarray;
+    mem->pub.access_virt_barray = jmemmgr_access_virt_barray;
+    mem->pub.free_pool = jmemmgr_free_pool;
+    mem->pub.self_destruct = jmemmgr_self_destruct;
+    mem->pub.max_memory_to_use = max_to_use;
+    for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+        mem->small_list[pool] = NULL;
+        mem->large_list[pool] = NULL;
     }
-    mem->virt_sarray_list = 0;
-    mem->virt_barray_list = 0;
-    mem->total_space_allocated = 0x50;
-    cinfo->mem = mem;
+    mem->virt_sarray_list = NULL;
+    mem->virt_barray_list = NULL;
+    mem->total_space_allocated = SIZEOF(my_memory_mgr);
+    cinfo->mem = &mem->pub;
 }
 
 

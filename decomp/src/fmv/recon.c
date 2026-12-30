@@ -2,6 +2,7 @@
 #include "types.h"
 #include "common.h"
 #include "re2_constants.h"
+#include "mpeg2dec.h"
 
 #define MPEG_CLIP_TABLE_SIZE        1024
 #define MPEG_CLIP_TABLE_OFFSET      384
@@ -58,11 +59,6 @@
     } while (0)
 
 typedef struct {
-    u8 pad0[0x41C];
-    s32 MPEG2_Flag;
-    s32 scalable_mode;
-} LayerBase;
-typedef struct {
     u16 clip_id;
     u16 flags;
     u16 src_width;
@@ -99,7 +95,7 @@ extern F5_PTR_CELL(u8) g_mpeg_lower_layer_frame0[3];
 extern F5_PTR_CELL(u8) g_mpeg_lower_layer_frame1[3];
 extern F5_PTR_CELL(s16) g_mpeg_lower_layer_tmp_buf;
 extern s32 g_mpeg_matrix_coefficients;
-extern LayerBase g_mpeg_base_layer;
+extern struct layer_data g_mpeg_base_layer;
 extern s32 g_mpeg_frame_num;
 extern volatile s32 g_fmvplay_movie_idx;
 extern volatile s32 g_fmvplay_vblank_state;

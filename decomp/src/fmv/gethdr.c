@@ -2,6 +2,7 @@
 #include "types.h"
 #include "common.h"
 #include "re2_constants.h"
+#include "mpeg2dec.h"
 
 typedef enum MpegStartCode {
     MPEG_SC_PICTURE_START   = 0x100,
@@ -42,22 +43,6 @@ typedef enum MpegExtensionId {
     MPEG_EXT_PICTURE_TEMPORAL_SCALABLE = 10
 } MpegExtensionId;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 incnt;
-    u8 pad14[8];
-    s32 intra_quantizer_matrix[64];
-    s32 non_intra_quantizer_matrix[64];
-    s32 chroma_intra_quantizer_matrix[64];
-    s32 chroma_non_intra_quantizer_matrix[64];
-    s32 mpeg2_flag;
-    s32 scalable_mode;
-    s32 q_scale_type;
-    s32 alternate_scan;
-    s32 pict_scal;
-    s32 priority_breakpoint;
-    s32 quantizer_scale;
-} MpegLayerData;
 
 extern s32 g_mpeg_two_streams;
 extern s32 g_mpeg_base_layer;
@@ -99,7 +84,7 @@ extern s32 g_mpeg_lower_layer_horiz_off;
 extern s32 g_mpeg_lower_layer_vert_off;
 extern s32 g_mpeg_lower_layer_prog_frame;
 extern s32 g_mpeg_lower_layer_deint_field;
-extern F5_PTR_CELL(MpegLayerData) g_mpeg_cur_layer;
+extern F5_PTR_CELL(struct layer_data) g_mpeg_cur_layer;
 
 extern s32 Get_Bits32(void);
 extern void Flush_Buffer32(void);
@@ -126,12 +111,12 @@ void extra_bit_information(void);
 s32 mpeg_get_headers(void) {
     s32 ret;
 
-    F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_base_layer);
+    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
     ret = Get_Hdr();
     if (*(s32 *)&g_mpeg_two_streams != 0) {
-        F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_enhan_layer);
+        F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
         Get_Hdr();
-        F5_PTR_SET(g_mpeg_cur_layer, MpegLayerData, &g_mpeg_base_layer);
+        F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
     }
     return ret;
 }
@@ -164,7 +149,7 @@ void next_start_code(void) {
     s32 start_code;
     s32 flush_bits;
 
-    flush_bits = F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->incnt;
+    flush_bits = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->Incnt;
     flush_bits &= 7;
     do {
         Flush_Buffer(flush_bits);
@@ -186,25 +171,25 @@ void sequence_header(void) {
     Get_Bits(1);
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     } else {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->intra_quantizer_matrix[i] = k_mpeg_default_intra_qmat[i];
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->intra_quantizer_matrix[i] = k_mpeg_default_intra_qmat[i];
         }
     }
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     } else {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->non_intra_quantizer_matrix[i] = MPEG_DEFAULT_NON_INTRA_QVAL;
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->non_intra_quantizer_matrix[i] = MPEG_DEFAULT_NON_INTRA_QVAL;
         }
     }
     for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-        F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_intra_quantizer_matrix[i] = F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->intra_quantizer_matrix[i];
-        F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_non_intra_quantizer_matrix[i] = F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->non_intra_quantizer_matrix[i];
+        F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_intra_quantizer_matrix[i] = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->intra_quantizer_matrix[i];
+        F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_non_intra_quantizer_matrix[i] = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->non_intra_quantizer_matrix[i];
     }
     extension_and_user_data();
 }
@@ -222,7 +207,7 @@ void group_of_pictures_header(void) {
 }
 
 void picture_header(void) {
-    F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->pict_scal = 0;
+    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal = 0;
     Get_Bits(MPEG_BITS_TEMPORAL_REF);
     g_mpeg_picture_coding_type = Get_Bits(3);
     Get_Bits(MPEG_BITS_VBV_DELAY);
@@ -242,7 +227,7 @@ s32 slice_header(void) {
     s32 q_scale_code;
     s32 slice_vert_pos_ext;
 
-    if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->mpeg2_flag != 0) {
+    if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag != 0) {
         slice_vert_pos_ext = 0;
         if (g_mpeg_vertical_size >= MPEG_VERT_SIZE_SLICE_EXT_MIN) {
             slice_vert_pos_ext = Get_Bits(3);
@@ -250,14 +235,14 @@ s32 slice_header(void) {
     } else {
         slice_vert_pos_ext = 0;
     }
-    if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->scalable_mode == 1) {
-        F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->priority_breakpoint = Get_Bits(7);
+    if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->scalable_mode == 1) {
+        F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->priority_breakpoint = Get_Bits(7);
     }
     q_scale_code = Get_Bits(5);
     {
-        MpegLayerData *p = F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData);
+        struct layer_data *p = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data);
         s32 v;
-        if (p->mpeg2_flag != 0) {
+        if (p->MPEG2_Flag != 0) {
             if (p->q_scale_type != 0) {
                 v = k_mpeg_nonlinear_qscale[q_scale_code];
             } else {
@@ -323,10 +308,10 @@ void extension_and_user_data(void) {
 void sequence_extension(void) {
     s32 horiz_size_ext;
     s32 vert_size_ext;
-    MpegLayerData *layer;
+    struct layer_data *layer;
 
-    layer = F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData);
-    layer->mpeg2_flag = 1;
+    layer = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data);
+    layer->MPEG2_Flag = 1;
     layer->scalable_mode = 0;
     Get_Bits(8);
     g_mpeg_progressive_sequence = Get_Bits(1);
@@ -360,32 +345,32 @@ void quant_matrix_extension(void) {
 
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
-                F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
+                F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     }
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
-                F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] =
+                F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     }
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     }
     if (Get_Bits(1)) {
         for (i = 0; i < MPEG_QMAT_SIZE; i++) {
-            F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
+            F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->chroma_non_intra_quantizer_matrix[k_mpeg_zigzag_scan[i]] = Get_Bits(8);
         }
     }
 }
 
 void sequence_scalable_extension(void) {
-    F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->scalable_mode = Get_Bits(2) + 1;
+    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->scalable_mode = Get_Bits(2) + 1;
     Get_Bits(4);
-    if (F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->scalable_mode == 2) {
+    if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->scalable_mode == 2) {
         g_mpeg_lower_layer_pred_width = Get_Bits(MPEG_BITS_LOWER_LAYER_SIZE);
         Flush_Buffer(1);
         g_mpeg_lower_layer_pred_height = Get_Bits(MPEG_BITS_LOWER_LAYER_SIZE);
@@ -428,9 +413,9 @@ void picture_coding_extension(void) {
     g_mpeg_top_field_first = Get_Bits(1);
     g_mpeg_frame_pred_frame_dct = Get_Bits(1);
     g_mpeg_concealment_mvs = Get_Bits(1);
-    F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->q_scale_type = Get_Bits(1);
+    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->q_scale_type = Get_Bits(1);
     g_mpeg_intra_vlc_format = Get_Bits(1);
-    F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->alternate_scan = Get_Bits(1);
+    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->alternate_scan = Get_Bits(1);
     g_mpeg_repeat_first_field = Get_Bits(1);
     Get_Bits(1);
     g_mpeg_progressive_frame = Get_Bits(1);
@@ -446,7 +431,7 @@ void picture_coding_extension(void) {
 void picture_spatial_scalable_extension(void) {
     s32 *p;
 
-    F5_PTR_GET(g_mpeg_cur_layer, MpegLayerData)->pict_scal = 1;
+    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal = 1;
     g_mpeg_lower_layer_temp_ref = Get_Bits(MPEG_BITS_TEMPORAL_REF);
     Flush_Buffer(1);
     p = &g_mpeg_lower_layer_horiz_off;

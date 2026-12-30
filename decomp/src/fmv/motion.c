@@ -15,10 +15,6 @@
 #define MPEG_AUDIO_MODE_SILENCE     3
 
 typedef struct {
-    s32 a;
-    s32 b;
-} Pair8;
-typedef struct {
     u16 audio_mode;
     u8 pad02[0xAA];
     u16 speech_bank_id;
@@ -60,7 +56,7 @@ extern void sndSilence(void);
 void motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector);
 void decode_motion_vector(s32 *pred, s32 r_size, s32 motion_code, s32 motion_residual, s32 full_pel_vector);
 
-void motion_vectors(Pair8 *PMV, s32 *dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
+void motion_vectors(s32 PMV[][2], s32 *dmvector, s32 *motion_vertical_field_select, s32 s, s32 motion_vector_count, s32 mv_format, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale) {
     s32 field_select;
 
     if (motion_vector_count == 1) {
@@ -69,15 +65,15 @@ void motion_vectors(Pair8 *PMV, s32 *dmvector, s32 *motion_vertical_field_select
             motion_vertical_field_select[s] = field_select;
             motion_vertical_field_select[s + 2] = field_select;
         }
-        motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
-        PMV[s + 2].a = PMV[s].a;
-        PMV[s + 2].b = PMV[s].b;
+        motion_vector(PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+        PMV[s + 2][0] = PMV[s][0];
+        PMV[s + 2][1] = PMV[s][1];
         return;
     }
     motion_vertical_field_select[s] = Get_Bits(1);
-    motion_vector(&PMV[s].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    motion_vector(PMV[s], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
     motion_vertical_field_select[s + 2] = Get_Bits(1);
-    motion_vector(&PMV[s + 2].a, dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
+    motion_vector(PMV[s + 2], dmvector, h_r_size, v_r_size, dmv, mvscale, 0);
 }
 
 void motion_vector(s32 *PMV, s32 *dmvector, s32 h_r_size, s32 v_r_size, s32 dmv, s32 mvscale, s32 full_pel_vector) {

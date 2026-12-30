@@ -19,27 +19,6 @@ typedef union {
   FLOAT_MULT_TYPE float_array[DCTSIZE2];
 #endif
 } multiplier_table;
-typedef struct {
-    void (*error_exit)(void *);
-    u8 pad4[0x10];
-    s32 msg_code;
-    s32 msg_parm_i0;
-} JpegErrMgrView;
-typedef struct {
-    u8 pad0[0x10];
-    s32 quant_tbl_no;
-    u8 pad14[0x1C];
-    s32 component_needed;
-    u8 pad34[0x18];
-    s32 dct_table;
-} JpegCompInfoView;
-typedef struct {
-    JpegErrMgrView *err;
-    u8 pad4[0x1C];
-    s32 count;
-    u8 pad24[0x8C];
-    JpegCompInfoView *comp_info;
-} JpegDecompView;
 
 extern const INT16 k_jpeg_ifast_aan_scale_factors[DCTSIZE2];
 extern const double k_jpeg_float_aan_scale_factors[DCTSIZE];
@@ -126,14 +105,12 @@ jddctmgr_start_input_pass (j_decompress_ptr cinfo)
   }
 }
 
-void jddctmgr_start_output_pass(JpegDecompView *cinfo) {
-    s32 i;
-    JpegCompInfoView *p = cinfo->comp_info;
-    for (i = 0; i < cinfo->count; i++, p++) {
-        if (p->component_needed != 0 && p->dct_table == 0) {
-            cinfo->err->msg_code = 0x2C;
-            cinfo->err->msg_parm_i0 = p->quant_tbl_no;
-            cinfo->err->error_exit(cinfo);
+void jddctmgr_start_output_pass(j_decompress_ptr cinfo) {
+    int ci;
+    jpeg_component_info *compptr = cinfo->comp_info;
+    for (ci = 0; ci < cinfo->num_components; ci++, compptr++) {
+        if (compptr->component_needed && compptr->dct_table == NULL) {
+            ERREXIT1(cinfo, JERR_NO_QUANT_TABLE, compptr->quant_tbl_no);
         }
     }
 }

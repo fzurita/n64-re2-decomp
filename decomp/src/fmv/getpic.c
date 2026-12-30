@@ -1,6 +1,7 @@
 /* fmv/getpic.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
 #include "re2_constants.h"
+#include "mpeg2dec.h"
 
 #define MPEG_SLICE_START_CODE_MIN   0x101
 #define MPEG_SLICE_START_CODE_MAX   0x1AF
@@ -18,27 +19,6 @@
 #define MPEG_MACROBLOCK_SIZE        16
 
 typedef struct { F5_PTR_CELL(u8) p; } PtrBox;
-typedef struct {
-    F5_PTR_CELL(u8) Rdbfr;
-    u8 pad04[4];
-    F5_PTR_CELL(u8) Rdptr;
-    u32 Bfr;
-    s32 Incnt;
-    u8 pad14[4];
-    F5_PTR_CELL(u8) Rdmax;
-    s32 intra_quantizer_matrix[64];
-    s32 non_intra_quantizer_matrix[64];
-    s32 chroma_intra_quantizer_matrix[64];
-    s32 chroma_non_intra_quantizer_matrix[64];
-    s32 MPEG2_Flag;
-    s32 scalable_mode;
-    s32 q_scale_type;
-    s32 alternate_scan;
-    s32 intra_vlc_format;
-    s32 priority_breakpoint;
-    s32 quantizer_scale;
-    s16 block[12][64];
-} LayerData;
 
 extern F5_PTR_CELL(u8) g_mpeg_current_frame[3];
 extern F5_PTR_CELL(u8) g_mpeg_backward_ref_frame[3];
@@ -66,9 +46,9 @@ extern s32 g_mpeg_f_code_bwd_h;
 extern s32 g_mpeg_f_code_bwd_v;
 extern s32 g_mpeg_concealment_mvs;
 extern s32 g_mpeg_two_streams;
-extern LayerData g_mpeg_base_layer;
-extern LayerData g_mpeg_enhan_layer;
-extern F5_PTR_CELL(LayerData) g_mpeg_cur_layer;
+extern struct layer_data g_mpeg_base_layer;
+extern struct layer_data g_mpeg_enhan_layer;
+extern F5_PTR_CELL(struct layer_data) g_mpeg_cur_layer;
 extern u8 k_mpeg_stw_type_table[3][4];
 extern u8 k_mpeg_stw_class_table[9];
 extern s32 g_mpeg_frame_pred_frame_dct;
@@ -182,17 +162,17 @@ void picture_data(s32 framenum) {
     g_mpeg_fault_flag = 0;
 
     for (;;) {
-        F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+        F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
 
         if (MBAinc == 0) {
             if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 1) {
-                F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+                F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
             }
 
             if (!Show_Bits(MPEG_START_CODE_PREFIX_BITS) || g_mpeg_fault_flag) {
 resync:
                 g_mpeg_fault_flag = 0;
-                F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+                F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
 
                 if (MBA >= MBAmax) {
                     return;
@@ -209,7 +189,7 @@ resync:
                 slice_vert_pos_ext = slice_header();
 
                 if (g_mpeg_base_layer.scalable_mode == 1) {
-                    F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+                    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
                     next_start_code();
                     code = Show_Bits(MPEG_START_CODE_BITS);
                     if (code < MPEG_SLICE_START_CODE_MIN || code > MPEG_SLICE_START_CODE_MAX) {
@@ -218,7 +198,7 @@ resync:
                     Flush_Buffer32();
                     slice_vert_pos_ext = slice_header();
                     if (g_mpeg_base_layer.priority_breakpoint != 1) {
-                        F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+                        F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
                     }
                 }
 
@@ -239,7 +219,7 @@ resync:
                 }
 
                 if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 1) {
-                    F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+                    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
                 }
 
                 MBAinc = Get_macroblock_address_increment();
@@ -256,9 +236,9 @@ resync:
         if (MBAinc == 1) {
             if (g_mpeg_base_layer.scalable_mode == 1) {
                 if (g_mpeg_base_layer.priority_breakpoint < 3) {
-                    F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+                    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
                 } else {
-                    F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+                    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
                 }
             }
 
@@ -272,19 +252,19 @@ resync:
 
             if (macroblock_type & MPEG_MB_QUANT) {
                 quantizer_scale_code = Get_Bits(5);
-                if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->MPEG2_Flag) {
-                    F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
+                if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag) {
+                    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
                 } else {
-                    F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale = quantizer_scale_code;
+                    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->quantizer_scale = quantizer_scale_code;
                 }
 
                 if (g_mpeg_base_layer.scalable_mode == 1) {
-                    g_mpeg_base_layer.quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale;
+                    g_mpeg_base_layer.quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->quantizer_scale;
                 }
             }
 
             if ((macroblock_type & 8) || ((macroblock_type & 1) && g_mpeg_concealment_mvs)) {
-                if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->MPEG2_Flag) {
+                if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag) {
                     motion_vectors(PMV, dmvector, motion_vertical_field_select,
                                    0, mv_count, mv_format, g_mpeg_f_code_fwd_h, g_mpeg_f_code_fwd_v,
                                    dmv, mvscale);
@@ -298,7 +278,7 @@ resync:
             }
 
             if (macroblock_type & 4) {
-                if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->MPEG2_Flag) {
+                if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag) {
                     motion_vectors(PMV, dmvector, motion_vertical_field_select,
                                    1, mv_count, mv_format, g_mpeg_f_code_bwd_h, g_mpeg_f_code_bwd_v,
                                    0, mvscale);
@@ -316,7 +296,7 @@ resync:
             }
 
             if (g_mpeg_base_layer.scalable_mode == 1 && g_mpeg_base_layer.priority_breakpoint == 3) {
-                F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+                F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
             }
 
             if (macroblock_type & 2) {
@@ -336,20 +316,20 @@ resync:
 
             for (comp = 0; comp < g_mpeg_block_count; comp++) {
                 if (g_mpeg_base_layer.scalable_mode == 1) {
-                    F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+                    F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
                 }
 
                 Clear_Block(comp);
 
                 if (cbp & (1 << (g_mpeg_block_count - 1 - comp))) {
                     if (macroblock_type & 1) {
-                        if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->MPEG2_Flag) {
+                        if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag) {
                             Decode_MPEG2_Intra_Block(comp, dc_dct_pred);
                         } else {
                             Decode_MPEG1_Intra_Block(comp, dc_dct_pred);
                         }
                     } else {
-                        if (F5_PTR_GET(g_mpeg_cur_layer, LayerData)->MPEG2_Flag) {
+                        if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->MPEG2_Flag) {
                             Decode_MPEG2_Non_Intra_Block(comp);
                         } else {
                             Decode_MPEG1_Non_Intra_Block(comp);
@@ -386,7 +366,7 @@ resync:
             }
         } else {
             if (g_mpeg_base_layer.scalable_mode == 1) {
-                F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+                F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
             }
 
             for (comp = 0; comp < g_mpeg_block_count; comp++) {
@@ -414,7 +394,7 @@ resync:
         snr_cbp = 0;
 
         if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3) {
-            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_enhan_layer);
+            F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_enhan_layer);
 
             if (snr_MBAinc == 0) {
                 if (!Show_Bits(MPEG_START_CODE_PREFIX_BITS)) {
@@ -451,7 +431,7 @@ resync:
 
                 if (snr_macroblock_type & MPEG_MB_QUANT) {
                     quantizer_scale_code = Get_Bits(5);
-                    F5_PTR_GET(g_mpeg_cur_layer, LayerData)->quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
+                    F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->quantizer_scale = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->q_scale_type ? k_mpeg_nonlinear_qscale[quantizer_scale_code] : (quantizer_scale_code << 1);
                 }
 
                 if (snr_macroblock_type & 2) {
@@ -477,7 +457,7 @@ resync:
                 }
             }
 
-            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+            F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
         }
 
         bx = MPEG_MACROBLOCK_SIZE * (MBA % g_mpeg_mb_width);
@@ -489,7 +469,7 @@ resync:
         }
 
         if (g_mpeg_base_layer.scalable_mode == 1) {
-            F5_PTR_SET(g_mpeg_cur_layer, LayerData, &g_mpeg_base_layer);
+            F5_PTR_SET(g_mpeg_cur_layer, struct layer_data, &g_mpeg_base_layer);
         }
 
         comp = 0;
@@ -498,7 +478,7 @@ resync:
                 if (g_mpeg_two_streams && g_mpeg_enhan_layer.scalable_mode == 3 && ((snr_cbp >> (g_mpeg_block_count - 1 - comp)) & 1)) {
                     Sum_Block(comp);
                 }
-                Fast_IDCT(F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp]);
+                Fast_IDCT(F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->block[comp]);
                 Add_Block(comp, bx, by, dct_type, (macroblock_type & 1) == 0);
             }
             comp++;
@@ -579,7 +559,7 @@ void macroblock_modes(s32 *pmacroblock_type, s32 *pstype, s32 *pstwtype,
 }
 
 void Clear_Block(s32 comp) {
-    s64 *p = (s64 *)F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp];
+    s64 *p = (s64 *)F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->block[comp];
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -662,7 +642,7 @@ void Add_Block(s32 comp, s32 bx, s32 by, s32 dct_type, s32 addflag) {
         }
     }
 
-    bp = F5_PTR_GET(g_mpeg_cur_layer, LayerData)->block[comp];
+    bp = F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->block[comp];
 
     if (addflag) {
         for (i = 0; i < 8; i++) {

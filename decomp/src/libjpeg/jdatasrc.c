@@ -1,105 +1,81 @@
 /* libjpeg/jdatasrc.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "ijg_v5/jinclude.h"
+#include "ijg_v5/jpeglib.h"
+#include "ijg_v5/jerror.h"
 
-typedef struct JpegErrorMgr {
-    void (*error_exit)(void *);
-    void (*emit_message)(void *, s32);
-    u8 pad08[0xC];
-    s32 msg_code;
-} JpegErrorMgr;
-typedef struct JpegMemMgr {
-    void *(*alloc_small)(void *, s32, u32);
-} JpegMemMgr;
-typedef struct JpegRomSourceMgr {
-    u8 *next_input_byte;
-    s32 bytes_in_buffer;
-    void *init_source;
-    void *fill_input_buffer;
-    void *skip_input_data;
-    void *resync_to_restart;
-    void *term_source;
+typedef struct {
+    struct jpeg_source_mgr pub;
     s32 rom_entry_id;
-    u8 *buffer;
-    s32 start_of_file;
-} JpegRomSourceMgr;
-typedef struct JpegDecompressInfo {
-    JpegErrorMgr *err;
-    JpegMemMgr *mem;
-    u8 pad8[0xC];
-    JpegRomSourceMgr *src;
-} JpegDecompressInfo;
+    JOCTET *buffer;
+    boolean start_of_file;
+} my_source_mgr;
+typedef my_source_mgr * my_src_ptr;
 
 extern s32 k_str_jpeg_src_empty_tag;
 
 extern s32 rom_archive_load_entry();
-extern void jpeg_resync_to_restart(void);
 
-void jdatasrc_init_source(JpegDecompressInfo *cinfo) {
-    cinfo->src->start_of_file = 1;
+void jdatasrc_init_source(j_decompress_ptr cinfo) {
+    my_src_ptr src = (my_src_ptr) cinfo->src;
+    src->start_of_file = TRUE;
 }
 
-s32 jdatasrc_fill_input_buffer(JpegDecompressInfo *cinfo) {
+boolean jdatasrc_fill_input_buffer(j_decompress_ptr cinfo) {
+    my_src_ptr src = (my_src_ptr) cinfo->src;
     s32 nbytes;
-    JpegRomSourceMgr *src;
 
-    src = cinfo->src;
     nbytes = rom_archive_load_entry(src->rom_entry_id, src->buffer, 0, &k_str_jpeg_src_empty_tag);
     if (nbytes == 0) {
-        if (src->start_of_file != 0) {
-            cinfo->err->msg_code = 0x24;
-            cinfo->err->error_exit(cinfo);
+        if (src->start_of_file) {
+            ERREXIT(cinfo, JERR_INPUT_EMPTY);
         }
-        cinfo->err->msg_code = 0x6A;
-        cinfo->err->emit_message(cinfo, -1);
+        WARNMS(cinfo, JWRN_JPEG_EOF);
+        src->buffer[0] = (JOCTET) 0xFF;
+        src->buffer[1] = (JOCTET) JPEG_EOI;
         nbytes = 2;
-        src->buffer[0] = 0xFF;
-        src->buffer[1] = 0xD9;
     }
-    src->bytes_in_buffer = nbytes;
-    src->start_of_file = 0;
-    src->next_input_byte = src->buffer;
-    return 1;
+    src->pub.bytes_in_buffer = nbytes;
+    src->start_of_file = FALSE;
+    src->pub.next_input_byte = src->buffer;
+    return TRUE;
 }
 
-void jdatasrc_skip_input_data(JpegDecompressInfo *cinfo, s32 skip_bytes) {
-    s32 avail;
-    s32 num_bytes;
-    JpegRomSourceMgr *src;
+void jdatasrc_skip_input_data(j_decompress_ptr cinfo, long num_bytes) {
+    my_src_ptr src = (my_src_ptr) cinfo->src;
 
-    num_bytes = skip_bytes;
-    src = cinfo->src;
     if (num_bytes > 0) {
-        do {
-            avail = src->bytes_in_buffer;
-            if (avail >= num_bytes) {
-                break;
-            }
-            num_bytes -= avail;
+        while (num_bytes > (long) src->pub.bytes_in_buffer) {
+            num_bytes -= (long) src->pub.bytes_in_buffer;
             jdatasrc_fill_input_buffer(cinfo);
-        } while (1);
-        src->next_input_byte += num_bytes;
-        src->bytes_in_buffer -= num_bytes;
+        }
+        src->pub.next_input_byte += (size_t) num_bytes;
+        src->pub.bytes_in_buffer -= (size_t) num_bytes;
     }
 }
 
-void jdatasrc_term_source(void) {
+void jdatasrc_term_source(j_decompress_ptr cinfo) {
 
 }
 
-void jpeg_rom_src(JpegDecompressInfo *cinfo, s32 rom_entry_id) {
-    JpegRomSourceMgr *s0;
+void jpeg_rom_src(j_decompress_ptr cinfo, s32 rom_entry_id) {
+    my_src_ptr src;
     if (cinfo->src == NULL) {
-        s0 = (JpegRomSourceMgr *)cinfo->mem->alloc_small(cinfo, 0, 0x28);
-        cinfo->src = s0;
-        s0->buffer = cinfo->mem->alloc_small(cinfo, 0, 0xA000);
+        cinfo->src = (struct jpeg_source_mgr *)
+            (*cinfo->mem->alloc_small) ((j_common_ptr) cinfo, JPOOL_PERMANENT,
+                                        SIZEOF(my_source_mgr));
+        src = (my_src_ptr) cinfo->src;
+        src->buffer = (JOCTET *)
+            (*cinfo->mem->alloc_small) ((j_common_ptr) cinfo, JPOOL_PERMANENT,
+                                        0xA000 * SIZEOF(JOCTET));
     }
-    s0 = cinfo->src;
-    s0->init_source = jdatasrc_init_source;
-    s0->fill_input_buffer = jdatasrc_fill_input_buffer;
-    s0->skip_input_data = jdatasrc_skip_input_data;
-    s0->resync_to_restart = jpeg_resync_to_restart;
-    s0->term_source = jdatasrc_term_source;
-    s0->rom_entry_id = rom_entry_id;
-    s0->bytes_in_buffer = 0;
-    s0->next_input_byte = NULL;
+    src = (my_src_ptr) cinfo->src;
+    src->pub.init_source = jdatasrc_init_source;
+    src->pub.fill_input_buffer = jdatasrc_fill_input_buffer;
+    src->pub.skip_input_data = jdatasrc_skip_input_data;
+    src->pub.resync_to_restart = jpeg_resync_to_restart;
+    src->pub.term_source = jdatasrc_term_source;
+    src->rom_entry_id = rom_entry_id;
+    src->pub.bytes_in_buffer = 0;
+    src->pub.next_input_byte = NULL;
 }

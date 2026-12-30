@@ -1,6 +1,6 @@
 --- a/fmv/recon.c
 +++ b/fmv/recon.c
-@@ -122,6 +122,7 @@
+@@ -118,6 +118,7 @@
  extern void Initialize_Fast_IDCT(void);
  extern s32 mpeg_get_headers(void);
  extern void Decode_Picture(s32);
@@ -8,7 +8,7 @@
  extern s32 osRecvMesg(void *, void *, s32);
  extern void osViSwapBuffer(void *);
  extern void fmvrsp_dispatch_yuv2rgb(void *, s32);
-@@ -274,6 +275,7 @@
+@@ -270,6 +271,7 @@
                  if (stop) {
                      g_mpeg_skip_requested = 1;
                      while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {
@@ -16,7 +16,7 @@
                      }
                      goto exit_movie;
                  }
-@@ -295,15 +297,18 @@
+@@ -291,15 +293,18 @@
          osRecvMesg(&g_fmvplay_rsp_done_mq, NULL, 1);
          if (clip_mode == 4 && hold_frames == 0) {
              while (g_fmvplay_vblank_state != FMV_VBLANK_STATE_DONE) {

@@ -24,48 +24,6 @@ typedef struct {
   JDIMENSION iMCU_row_ctr;	/* counts iMCU rows to detect image top/bot */
 } my_main_controller;
 typedef my_main_controller * my_main_ptr;
-typedef struct {
-    u8 pad0[0xC];
-    s32 v_samp_factor;
-    u8 pad10[0x14];
-    s32 dct_scaled_size;
-    u8 pad28[0x28];
-} JpegCompWrapInfo;
-typedef struct {
-    u8 pad0[0x3C];
-    s32 **xbuffer_0;
-    s32 **xbuffer_1;
-} JpegMainWrapView;
-typedef struct {
-    u8 pad0[0x20];
-    s32 num_components;
-    u8 pad24[0x8C];
-    JpegCompWrapInfo *comp_info;
-    u8 padB4[0x58];
-    s32 min_dct_scaled_size;
-    u8 pad110[0x58];
-    JpegMainWrapView *main_ctrl;
-} JpegDecompWrapView;
-typedef struct {
-    u8 pad0[0x34];
-    s32 buffer_full;
-    u32 rowgroup_ctr;
-    s32 xbuffer[2];
-    s32 whichptr;
-    s32 context_state;
-    u32 rowgroups_avail;
-    s32 imcu_row_ctr;
-} JpegMainCtxView;
-typedef struct { s32 start_pass_fn; s32 (*process_fn)(); } JpegControllerVtable;
-typedef struct {
-    u8 pad0[0x10C];
-    s32 min_dct_scaled_size;
-    s32 total_imcu_rows;
-    u8 pad114[0x54];
-    JpegMainCtxView *main_ctrl;
-    JpegControllerVtable *coef_ctrl;
-    JpegControllerVtable *post_ctrl;
-} JpegDecompCtxView;
 
 LOCAL void
 set_wraparound_pointers (j_decompress_ptr cinfo)
@@ -81,7 +39,7 @@ process_data_context_main (j_decompress_ptr cinfo,
 GLOBAL void make_funny_pointers (j_decompress_ptr cinfo);
 GLOBAL void process_data_simple_main (j_decompress_ptr cinfo, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail);
 GLOBAL void set_bottom_pointers (j_decompress_ptr cinfo);
-void jdmainct_process_data_context(JpegDecompCtxView *cinfo, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail);
+void jdmainct_process_data_context(j_decompress_ptr cinfo, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail);
 
 #define JPEG_INTERNALS
 #define CTX_PREPARE_FOR_IMCU	0	/* need to prepare for MCU row */
@@ -167,22 +125,22 @@ process_data_crank_post (j_decompress_ptr cinfo,
 
 
 #endif /* QUANT_2PASS_SUPPORTED */
-void jdmainct_set_wraparound_pointers(JpegDecompWrapView *cinfo) {
-    JpegMainWrapView *main_ctrl = cinfo->main_ctrl;
-    s32 min_dct_size = cinfo->min_dct_scaled_size;
-    JpegCompWrapInfo *p = cinfo->comp_info;
-    s32 i;
+void jdmainct_set_wraparound_pointers(j_decompress_ptr cinfo) {
+    my_main_ptr main = (my_main_ptr) cinfo->main;
+    int ci, i, rgroup;
+    int M = cinfo->min_DCT_scaled_size;
+    jpeg_component_info *compptr;
+    JSAMPARRAY xbuf0, xbuf1;
 
-    for (i = 0; i < cinfo->num_components; i++, p++) {
-        s32 rgroup = (p->v_samp_factor * p->dct_scaled_size) / cinfo->min_dct_scaled_size;
-        s32 *t2 = main_ctrl->xbuffer_0[i];
-        s32 *t0 = main_ctrl->xbuffer_1[i];
-        s32 j;
-        for (j = 0; j < rgroup; j++) {
-            t2[j - rgroup] = t2[rgroup * (min_dct_size + 1) + j];
-            t0[j - rgroup] = t0[rgroup * (min_dct_size + 1) + j];
-            t2[rgroup * (min_dct_size + 2) + j] = t2[j];
-            t0[rgroup * (min_dct_size + 2) + j] = t0[j];
+    for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components; ci++, compptr++) {
+        rgroup = (compptr->v_samp_factor * compptr->DCT_scaled_size) / cinfo->min_DCT_scaled_size;
+        xbuf0 = main->xbuffer[0][ci];
+        xbuf1 = main->xbuffer[1][ci];
+        for (i = 0; i < rgroup; i++) {
+            xbuf0[i - rgroup] = xbuf0[rgroup * (M + 1) + i];
+            xbuf1[i - rgroup] = xbuf1[rgroup * (M + 1) + i];
+            xbuf0[rgroup * (M + 2) + i] = xbuf0[i];
+            xbuf1[rgroup * (M + 2) + i] = xbuf1[i];
         }
     }
 }
@@ -230,7 +188,7 @@ void jdmainct_start_pass(j_decompress_ptr cinfo, J_BUF_MODE pass_mode) {
     if (pass_mode == JBUF_PASS_THRU) {
         if (!cinfo->raw_data_out) {
             if (cinfo->upsample->need_context_rows) {
-                main->pub.process_data = (void (*)(j_decompress_ptr, JSAMPARRAY, JDIMENSION *, JDIMENSION))jdmainct_process_data_context;
+                main->pub.process_data = jdmainct_process_data_context;
                 make_funny_pointers(cinfo);
                 main->whichptr = 0;
                 main->context_state = CTX_PREPARE_FOR_IMCU;
@@ -281,45 +239,46 @@ process_data_simple_main (j_decompress_ptr cinfo,
   }
 }
 
-void jdmainct_process_data_context(JpegDecompCtxView *cinfo, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail) {
-    JpegMainCtxView *s0 = cinfo->main_ctrl;
-    if (s0->buffer_full == 0) {
-        if (cinfo->coef_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr]) == 0) {
+void jdmainct_process_data_context(j_decompress_ptr cinfo, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail) {
+    my_main_ptr main = (my_main_ptr) cinfo->main;
+
+    if (!main->buffer_full) {
+        if (!(*cinfo->coef->decompress_data)(cinfo, main->xbuffer[main->whichptr])) {
             return;
         }
-        s0->buffer_full = 1;
-        s0->imcu_row_ctr += 1;
+        main->buffer_full = TRUE;
+        main->iMCU_row_ctr++;
     }
-    switch (s0->context_state) {
+    switch (main->context_state) {
     case CTX_POSTPONED_ROW:
-        cinfo->post_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
-        if (s0->rowgroup_ctr < s0->rowgroups_avail) {
+        (*cinfo->post->post_process_data)(cinfo, main->xbuffer[main->whichptr], &main->rowgroup_ctr, main->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
+        if (main->rowgroup_ctr < main->rowgroups_avail) {
             return;
         }
-        s0->context_state = 0;
+        main->context_state = CTX_PREPARE_FOR_IMCU;
         if (*out_row_ctr >= out_rows_avail) {
             return;
         }
     case CTX_PREPARE_FOR_IMCU:
-        s0->rowgroup_ctr = 0;
-        s0->rowgroups_avail = cinfo->min_dct_scaled_size - 1;
-        if (s0->imcu_row_ctr == cinfo->total_imcu_rows) {
+        main->rowgroup_ctr = 0;
+        main->rowgroups_avail = (JDIMENSION) (cinfo->min_DCT_scaled_size - 1);
+        if (main->iMCU_row_ctr == cinfo->total_iMCU_rows) {
             set_bottom_pointers(cinfo);
         }
-        s0->context_state = 1;
+        main->context_state = CTX_PROCESS_IMCU;
     case CTX_PROCESS_IMCU:
-        cinfo->post_ctrl->process_fn(cinfo, s0->xbuffer[s0->whichptr], &s0->rowgroup_ctr, s0->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
-        if (s0->rowgroup_ctr < s0->rowgroups_avail) {
+        (*cinfo->post->post_process_data)(cinfo, main->xbuffer[main->whichptr], &main->rowgroup_ctr, main->rowgroups_avail, output_buf, out_row_ctr, out_rows_avail);
+        if (main->rowgroup_ctr < main->rowgroups_avail) {
             return;
         }
-        if (s0->imcu_row_ctr == 1) {
+        if (main->iMCU_row_ctr == 1) {
             jdmainct_set_wraparound_pointers(cinfo);
         }
-        s0->buffer_full = 0;
-        s0->whichptr ^= 1;
-        s0->rowgroup_ctr = cinfo->min_dct_scaled_size + 1;
-        s0->rowgroups_avail = cinfo->min_dct_scaled_size + 2;
-        s0->context_state = 2;
+        main->buffer_full = FALSE;
+        main->whichptr ^= 1;
+        main->rowgroup_ctr = (JDIMENSION) (cinfo->min_DCT_scaled_size + 1);
+        main->rowgroups_avail = (JDIMENSION) (cinfo->min_DCT_scaled_size + 2);
+        main->context_state = CTX_POSTPONED_ROW;
         break;
     }
 }

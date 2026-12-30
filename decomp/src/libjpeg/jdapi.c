@@ -4,26 +4,6 @@
 #include "ijg_v5/jinclude.h"
 #include "ijg_v5/jpeglib.h"
 
-typedef struct {
-    s32 err;
-    s32 mem;
-    s32 progress;
-    s32 is_decompressor;
-    s32 global_state;
-    s32 src;
-    u8 pad18[0x64];
-    s32 quant_tbl_ptrs[4];
-    s32 dc_huff_tbl_ptrs[4];
-    s32 ac_huff_tbl_ptrs[4];
-    u8 padac[0x68];
-    s32 sample_range_limit;
-    u8 pad118[0x5c];
-    s32 marker;
-} JpegDecompressLayout;
-typedef struct { s32 reset_marker_reader, read_markers, read_restart_marker, process_COM; s32 process_APPn[16]; } JpegMarkerReader;
-typedef struct { void (*error_exit)(void); u8 pad[0x10]; s32 msg_code; s32 msg_parm_i0; } JpegErrorMgr;
-typedef struct { JpegErrorMgr *err; u8 pad[0x170]; JpegMarkerReader *marker; } JpegMarkerCtx;
-
 extern s32 jmemnobs_memset();
 void jinit_memory_mgr(j_common_ptr cinfo);
 void jpeg_destroy(j_common_ptr cinfo);
@@ -50,48 +30,41 @@ jpeg_abort_decompress (j_decompress_ptr cinfo);
 LOCAL void
 default_decompress_parms (j_decompress_ptr cinfo);
 
-void jpeg_create_decompress(j_decompress_ptr cinfo_ptr) {
-    JpegDecompressLayout *cinfo = (JpegDecompressLayout *)cinfo_ptr;
-    s32 saved_err;
-    s32 i;
+void jpeg_create_decompress(j_decompress_ptr cinfo) {
+    struct jpeg_error_mgr *err = cinfo->err;
+    int i;
 
-    saved_err = cinfo->err;
-    jmemnobs_memset(cinfo, 0, 0x190);
-    cinfo->is_decompressor = 1;
-    cinfo->err = saved_err;
-    jinit_memory_mgr((j_common_ptr)cinfo);
-    cinfo->progress = 0;
-    cinfo->src = 0;
-    for (i = 3; i >= 0; i--) {
-        cinfo->quant_tbl_ptrs[i] = 0;
+    jmemnobs_memset(cinfo, 0, SIZEOF(struct jpeg_decompress_struct));
+    cinfo->is_decompressor = TRUE;
+    cinfo->err = err;
+    jinit_memory_mgr((j_common_ptr) cinfo);
+    cinfo->progress = NULL;
+    cinfo->src = NULL;
+    for (i = NUM_QUANT_TBLS - 1; i >= 0; i--) {
+        cinfo->quant_tbl_ptrs[i] = NULL;
     }
-    for (i = 0; i < 4; i++) {
-        cinfo->dc_huff_tbl_ptrs[i] = 0;
-        cinfo->ac_huff_tbl_ptrs[i] = 0;
+    for (i = 0; i < NUM_HUFF_TBLS; i++) {
+        cinfo->dc_huff_tbl_ptrs[i] = NULL;
+        cinfo->ac_huff_tbl_ptrs[i] = NULL;
     }
-    cinfo->sample_range_limit = 0;
-    cinfo->marker = 0;
+    cinfo->sample_range_limit = NULL;
+    cinfo->marker = NULL;
     jinit_marker_reader(cinfo);
-    cinfo->global_state = 0xC8;
+    cinfo->global_state = DSTATE_START;
 }
 
 void jpeg_destroy_decompress(j_decompress_ptr cinfo) {
     jpeg_destroy((j_common_ptr)cinfo);
 }
 
-void jpeg_set_marker_processor(j_decompress_ptr cinfo_ptr, int marker_code, jpeg_marker_parser_method routine) {
-    JpegMarkerCtx *cinfo = (JpegMarkerCtx *)cinfo_ptr;
-    if (marker_code == 0xFE) {
-        cinfo->marker->process_COM = (s32)routine;
-        return;
+void jpeg_set_marker_processor(j_decompress_ptr cinfo, int marker_code, jpeg_marker_parser_method routine) {
+    if (marker_code == JPEG_COM) {
+        cinfo->marker->process_COM = routine;
+    } else if (marker_code >= JPEG_APP0 && marker_code <= JPEG_APP0 + 15) {
+        cinfo->marker->process_APPn[marker_code - JPEG_APP0] = routine;
+    } else {
+        ERREXIT1(cinfo, JERR_UNKNOWN_MARKER, marker_code);
     }
-    if ((u32)(marker_code - 0xE0) < 0x10U) {
-        cinfo->marker->process_APPn[marker_code - 0xE0] = (s32)routine;
-        return;
-    }
-    cinfo->err->msg_code = 0x3C;
-    cinfo->err->msg_parm_i0 = marker_code;
-    cinfo->err->error_exit();
 }
 
 typedef enum JpegComponentCount {

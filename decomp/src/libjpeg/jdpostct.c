@@ -6,27 +6,6 @@
 #include "ijg_v5/jdct.h"
 
 typedef struct {
-    u8 pad0[0xC];
-    s32 strip_buffer;
-    u32 strip_height;
-} JpegPostCtrlView;
-typedef struct {
-    s32 start_pass;
-    void (*upsample)(void *, s32, s32, s32, s32, u32 *, u32);
-} JpegUpsampleView;
-typedef struct {
-    s32 start_pass;
-    void (*color_quantize)(void *, s32, s32, u32);
-} JpegQuantView;
-typedef struct {
-    u8 pad0[0x170];
-    JpegPostCtrlView *post;
-    u8 pad174[0xC];
-    JpegUpsampleView *upsample;
-    u8 pad184[4];
-    JpegQuantView *cquantize;
-} JpegDecompPostView;
-typedef struct {
   struct jpeg_d_post_controller pub; /* public fields */
 
   /* Color quantization source buffer: this holds output data from
@@ -59,7 +38,7 @@ post_process_1pass (j_decompress_ptr cinfo,
 		    JDIMENSION in_row_groups_avail,
 		    JSAMPARRAY output_buf, JDIMENSION *out_row_ctr,
 		    JDIMENSION out_rows_avail);
-void jdpostct_process_1pass(JpegDecompPostView *cinfo, s32 input_buf, s32 in_row_group_ctr, s32 in_row_groups_avail, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail);
+void jdpostct_process_1pass(j_decompress_ptr cinfo, JSAMPIMAGE input_buf, JDIMENSION *in_row_group_ctr, JDIMENSION in_row_groups_avail, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail);
 
 void jdpostct_start_pass(j_decompress_ptr cinfo, s32 pass_mode) {
     my_post_ptr post;
@@ -67,7 +46,7 @@ void jdpostct_start_pass(j_decompress_ptr cinfo, s32 pass_mode) {
     post = (my_post_ptr)cinfo->post;
     if (pass_mode == 0) {
         if (cinfo->quantize_colors != 0) {
-            post->pub.post_process_data = (void *)jdpostct_process_1pass;
+            post->pub.post_process_data = jdpostct_process_1pass;
         } else {
             post->pub.post_process_data = cinfo->upsample->upsample;
         }
@@ -79,18 +58,18 @@ void jdpostct_start_pass(j_decompress_ptr cinfo, s32 pass_mode) {
     post->starting_row = 0;
 }
 
-void jdpostct_process_1pass(JpegDecompPostView *cinfo, s32 input_buf, s32 in_row_group_ctr, s32 in_row_groups_avail, s32 output_buf, u32 *out_row_ctr, u32 out_rows_avail) {
-    JpegPostCtrlView *s = cinfo->post;
-    u32 cnt;
-    u32 done;
-    cnt = out_rows_avail - *out_row_ctr;
-    if (cnt > s->strip_height) {
-        cnt = s->strip_height;
+void jdpostct_process_1pass(j_decompress_ptr cinfo, JSAMPIMAGE input_buf, JDIMENSION *in_row_group_ctr, JDIMENSION in_row_groups_avail, JSAMPARRAY output_buf, JDIMENSION *out_row_ctr, JDIMENSION out_rows_avail) {
+    my_post_ptr post = (my_post_ptr) cinfo->post;
+    JDIMENSION num_rows, max_rows;
+
+    max_rows = out_rows_avail - *out_row_ctr;
+    if (max_rows > post->strip_height) {
+        max_rows = post->strip_height;
     }
-    done = 0;
-    cinfo->upsample->upsample(cinfo, input_buf, in_row_group_ctr, in_row_groups_avail, s->strip_buffer, &done, cnt);
-    cinfo->cquantize->color_quantize(cinfo, s->strip_buffer, output_buf + *out_row_ctr * 4, done);
-    *out_row_ctr += done;
+    num_rows = 0;
+    (*cinfo->upsample->upsample)(cinfo, input_buf, in_row_group_ctr, in_row_groups_avail, post->buffer, &num_rows, max_rows);
+    (*cinfo->cquantize->color_quantize)(cinfo, post->buffer, output_buf + *out_row_ctr, (int) num_rows);
+    *out_row_ctr += num_rows;
 }
 
 #define JPEG_INTERNALS

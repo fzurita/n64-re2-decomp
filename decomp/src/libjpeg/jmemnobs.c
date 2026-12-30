@@ -1,15 +1,9 @@
 /* libjpeg/jmemnobs.c (10 TUs, profile=gcc281_o2_asn64) */
+#define JPEG_INTERNALS
 #include "types.h"
-
-typedef struct {
-    u8 pad_00[0x2C];
-    s32 max_memory_to_use;
-} JpegMemMgr;
-
-typedef struct {
-    u8 pad_00[4];
-    JpegMemMgr *mem;
-} JpegCommonStruct;
+#include "ijg_v5/jinclude.h"
+#include "ijg_v5/jpeglib.h"
+#include "ijg_v5/jmemsys.h"
 
 extern u8 g_gfx_cur_fb_idx;
 extern s32 g_jpeg_mem_arena_offset;
@@ -42,35 +36,35 @@ s32 jmemnobs_arena_alloc(s32 size) {
     return alloc_addr;
 }
 
-void jpeg_get_small(s32 cinfo, s32 size) {
-    jmemnobs_arena_alloc(size);
+void *jpeg_get_small(j_common_ptr cinfo, size_t sizeofobject) {
+    return (void *)jmemnobs_arena_alloc((s32)sizeofobject);
 }
 
-void jpeg_free_small(void) {
-
-}
-
-void jpeg_get_large(s32 cinfo, s32 size) {
-    jmemnobs_arena_alloc(size);
-}
-
-void jpeg_free_large(void) {
+void jpeg_free_small(j_common_ptr cinfo, void *object, size_t sizeofobject) {
 
 }
 
-s32 jpeg_mem_available(JpegCommonStruct *cinfo, s32 min_bytes_needed, s32 max_bytes_needed, s32 already_allocated) {
+void *jpeg_get_large(j_common_ptr cinfo, size_t sizeofobject) {
+    return (void *)jmemnobs_arena_alloc((s32)sizeofobject);
+}
+
+void jpeg_free_large(j_common_ptr cinfo, void *object, size_t sizeofobject) {
+
+}
+
+long jpeg_mem_available(j_common_ptr cinfo, long min_bytes_needed, long max_bytes_needed, long already_allocated) {
     return cinfo->mem->max_memory_to_use - already_allocated;
 }
 
-void jpeg_open_backing_store(void) {
+void jpeg_open_backing_store(j_common_ptr cinfo, backing_store_ptr info, long total_bytes_needed) {
 
 }
 
-s32 jpeg_mem_init(void) {
+long jpeg_mem_init(j_common_ptr cinfo) {
     g_jpeg_mem_arena_offset = 0;
     return 0xF4240;
 }
 
-void jpeg_mem_term(void) {
+void jpeg_mem_term(j_common_ptr cinfo) {
 
 }

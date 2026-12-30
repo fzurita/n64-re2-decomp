@@ -92,53 +92,6 @@ typedef struct {
 } working_state;
 
 
-/* Local layout views for exact codegen in start_pass_huff_decoder & process_restart */
-typedef struct JpegErr_huff {
-    void (*error_exit)(void *);
-    u8 pad4[0x10];
-    s32 msg_code;
-    s32 msg_parm;
-} JpegErr_huff;
-
-typedef struct {
-    u8 pad0[0x14];
-    s32 dc_tbl_no;
-    s32 ac_tbl_no;
-} CompInfo_huff;
-
-typedef struct {
-    u8 pad0[8];
-    s32 (*read_restart_marker)(void *);
-    u8 padC[0x50];
-    s32 discarded_bytes;
-} JpegMarker_huff;
-
-typedef struct {
-    u8 pad0[0xC];
-    s32 bits_left;
-    s32 last_dc_val[4];
-    s32 restarts_to_go;
-    s32 next_restart_num;
-    void *dc_derived_tbls[4];
-    void *ac_derived_tbls[4];
-} HuffEntropy_huff;
-
-typedef struct {
-    JpegErr_huff *err;
-    u8 pad4[0x88];
-    void *dc_huff_tbl_ptrs[4];
-    void *ac_huff_tbl_ptrs[4];
-    u8 padAC[0x3C];
-    s32 restart_interval;
-    u8 padEC[0x2C];
-    s32 comps_in_scan;
-    CompInfo_huff *cur_comp_info[4];
-    u8 pad12C[0x48];
-    JpegMarker_huff *marker;
-    HuffEntropy_huff *entropy;
-} JpegDecomp_huff;
-
-
 /* Forward declarations */
 GLOBAL void fix_huff_tbl JPP((j_decompress_ptr cinfo, JHUFF_TBL * htbl,
 			     D_DERIVED_TBL ** pdtbl));
@@ -149,37 +102,28 @@ GLOBAL void fix_huff_tbl JPP((j_decompress_ptr cinfo, JHUFF_TBL * htbl,
  */
 
 METHODDEF void
-start_pass_huff_decoder (j_decompress_ptr cinfo_arg)
+start_pass_huff_decoder (j_decompress_ptr cinfo)
 {
-    JpegDecomp_huff *cinfo = (JpegDecomp_huff *) cinfo_arg;
-    HuffEntropy_huff *entropy = cinfo->entropy;
-    s32 ci;
-    s32 dctbl;
-    s32 actbl;
-    CompInfo_huff *compptr;
+    huff_entropy_ptr entropy = (huff_entropy_ptr) cinfo->entropy;
+    int ci, dctbl, actbl;
+    jpeg_component_info *compptr;
 
     for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
         compptr = cinfo->cur_comp_info[ci];
         dctbl = compptr->dc_tbl_no;
         actbl = compptr->ac_tbl_no;
-        if (dctbl < 0 || dctbl >= 4 || cinfo->dc_huff_tbl_ptrs[dctbl] == NULL) {
-            cinfo->err->msg_code = 0x2A;
-            cinfo->err->msg_parm = dctbl;
-            cinfo->err->error_exit(cinfo);
+        if (dctbl < 0 || dctbl >= NUM_HUFF_TBLS || cinfo->dc_huff_tbl_ptrs[dctbl] == NULL) {
+            ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, dctbl);
         }
-        if (actbl < 0 || actbl >= 4 || cinfo->ac_huff_tbl_ptrs[actbl] == NULL) {
-            cinfo->err->msg_code = 0x2A;
-            cinfo->err->msg_parm = actbl;
-            cinfo->err->error_exit(cinfo);
+        if (actbl < 0 || actbl >= NUM_HUFF_TBLS || cinfo->ac_huff_tbl_ptrs[actbl] == NULL) {
+            ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, actbl);
         }
-        fix_huff_tbl((j_decompress_ptr) cinfo, (JHUFF_TBL *) cinfo->dc_huff_tbl_ptrs[dctbl],
-                     (D_DERIVED_TBL **) &entropy->dc_derived_tbls[dctbl]);
-        fix_huff_tbl((j_decompress_ptr) cinfo, (JHUFF_TBL *) cinfo->ac_huff_tbl_ptrs[actbl],
-                     (D_DERIVED_TBL **) &entropy->ac_derived_tbls[actbl]);
-        entropy->last_dc_val[ci] = 0;
+        fix_huff_tbl(cinfo, cinfo->dc_huff_tbl_ptrs[dctbl], &entropy->dc_derived_tbls[dctbl]);
+        fix_huff_tbl(cinfo, cinfo->ac_huff_tbl_ptrs[actbl], &entropy->ac_derived_tbls[actbl]);
+        entropy->saved.last_dc_val[ci] = 0;
     }
-    entropy->bits_left = 0;
-    entropy->next_restart_num = 0;
+    entropy->saved.bits_left = 0;
+    entropy->printed_eod = FALSE;
     entropy->restarts_to_go = cinfo->restart_interval;
 }
 
@@ -429,26 +373,25 @@ static const int extend_offset[16] = /* entry n is (-1 << n) + 1 */
  */
 
 LOCAL boolean
-process_restart (j_decompress_ptr cinfo_arg)
+process_restart (j_decompress_ptr cinfo)
 {
-    JpegDecomp_huff *cinfo = (JpegDecomp_huff *) cinfo_arg;
-    HuffEntropy_huff *entropy = cinfo->entropy;
-    s32 ci;
+    huff_entropy_ptr entropy = (huff_entropy_ptr) cinfo->entropy;
+    int ci;
 
-    cinfo->marker->discarded_bytes += entropy->bits_left / 8;
-    entropy->bits_left = 0;
+    cinfo->marker->discarded_bytes += entropy->saved.bits_left / 8;
+    entropy->saved.bits_left = 0;
 
-    if (!cinfo->marker->read_restart_marker(cinfo)) {
-        return 0;
+    if (!(*cinfo->marker->read_restart_marker) (cinfo)) {
+        return FALSE;
     }
 
     for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
-        entropy->last_dc_val[ci] = 0;
+        entropy->saved.last_dc_val[ci] = 0;
     }
 
     entropy->restarts_to_go = cinfo->restart_interval;
-    entropy->next_restart_num = 0;
-    return 1;
+    entropy->printed_eod = FALSE;
+    return TRUE;
 }
 
 

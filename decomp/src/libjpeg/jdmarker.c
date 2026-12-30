@@ -4,39 +4,6 @@
 #include "ijg_v5/jinclude.h"
 #include "ijg_v5/jpeglib.h"
 
-typedef struct {
-    void (*error_exit)(void *);
-    void (*emit_message)(void *, s32);
-    u8 pad8[0xC];
-    s32 msg_code;
-} JpegErrVtable;
-typedef struct {
-    u8 pad0[0x50];
-    s32 saw_SOI;
-} JpegMarkerState;
-typedef struct {
-    JpegErrVtable *err;
-    u8 pad4[0x20];
-    s32 jpeg_color_space;
-    u8 pad28[0x8C];
-    u8 arith_dc_L[0x10];
-    u8 arith_dc_U[0x10];
-    u8 arith_ac_K[0x10];
-    u8 padE4[0x4];
-    s32 restart_interval;
-    s32 saw_JFIF_marker;
-    u8 density_unit;
-    u8 padF1;
-    s16 X_density;
-    s16 Y_density;
-    u8 padF6[0x2];
-    s32 saw_Adobe_marker;
-    u8 Adobe_transform;
-    u8 padFD[0x3];
-    s32 CCIR601_sampling;
-    u8 pad104[0x70];
-    JpegMarkerState *marker;
-} JpegDecompSoi;
 typedef enum {			/* JPEG marker codes */
   M_SOF0  = 0xc0,
   M_SOF1  = 0xc1,
@@ -124,16 +91,14 @@ read_restart_marker (j_decompress_ptr cinfo);
 METHODDEF void
 reset_marker_reader (j_decompress_ptr cinfo);
 
-void jdmarker_get_soi(JpegDecompSoi *cinfo) {
-    s32 i;
+void jdmarker_get_soi(j_decompress_ptr cinfo) {
+    int i;
 
-    cinfo->err->msg_code = 0x5E;
-    cinfo->err->emit_message(cinfo, 1);
-    if (cinfo->marker->saw_SOI != 0) {
-        cinfo->err->msg_code = 0x35;
-        cinfo->err->error_exit(cinfo);
+    TRACEMS(cinfo, 1, JTRC_SOI);
+    if (cinfo->marker->saw_SOI) {
+        ERREXIT(cinfo, JERR_SOI_DUPLICATE);
     }
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < NUM_ARITH_TBLS; i++) {
         cinfo->arith_dc_L[i] = 0;
         cinfo->arith_dc_U[i] = 1;
         cinfo->arith_ac_K[i] = 5;
@@ -141,13 +106,13 @@ void jdmarker_get_soi(JpegDecompSoi *cinfo) {
     cinfo->X_density = 1;
     cinfo->Y_density = 1;
     cinfo->restart_interval = 0;
-    cinfo->jpeg_color_space = 0;
-    cinfo->CCIR601_sampling = 0;
-    cinfo->saw_JFIF_marker = 0;
+    cinfo->jpeg_color_space = JCS_UNKNOWN;
+    cinfo->CCIR601_sampling = FALSE;
+    cinfo->saw_JFIF_marker = FALSE;
     cinfo->density_unit = 0;
-    cinfo->saw_Adobe_marker = 0;
+    cinfo->saw_Adobe_marker = FALSE;
     cinfo->Adobe_transform = 0;
-    cinfo->marker->saw_SOI = 1;
+    cinfo->marker->saw_SOI = TRUE;
 }
 
 #define JPEG_INTERNALS
