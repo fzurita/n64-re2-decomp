@@ -26,32 +26,55 @@ typedef struct VoiceBankHeader {
 } VoiceBankHeader;
 
 typedef struct VoiceMesgQueue {
-    u8 pad[0x18];
+    F5_PTR_CELL(void) mtqueue;
+    F5_PTR_CELL(void) fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    F5_PTR_CELL(void) msg;
 } VoiceMesgQueue;
 
 typedef struct VoiceStreamSlot {
-    u8 dec_pad0[0x11A0];
+    s16 dp0[160];
+    s32 v[9];
+    s16 msr;
+    s16 nrp;
+    s16 LARpp[2][8];
+    s16 j;
+    s16 runActive;
+    s16 runSilence;
+    F5_PTR_CELL(void) decodeSubmitFn;
+    s32 srcBufPtr;
+    u32 frameBufPtr;
+    u32 bufSize;
+    u32 gsmRingBuf[1024];
     u16 framesLeft;
     u16 headerRate;
-    u8 dec_pad1[0x39];
+    u32 bytesLeft;
+    u32 reloadSize;
+    VoiceMesgQueue decodeMq;
+    F5_PTR_CELL(void) decodeMsgSlot;
+    u32 bitsTotal;
+    u32 decodedBytes;
+    u32 recvPos;
+    u32 decodeBasePos;
+    u32 writePos;
+    u8 msgPending;
     u8 decState;
     u8 pumpFrameCount;
-    u8 dec_pad2[0x1];
-    u8 dmaQueue[0x18];
+    VoiceMesgQueue dmaQueue;
     F5_PTR_CELL(void) dmaMesgBuf[2];
     volatile u8 state;
     u8 vol;
     u8 pan;
     u8 span;
     u8 prio;
-    u8 pad_1205[3];
     u32 rate;
     s32 streamId;
     F5_PTR_CELL(s16) buffer;
     u32 bufferSamples;
     u8 stopCountdown;
     u8 auxVol;
-    u8 pad_121A[2];
     u32 samplesPlayed;
     f32 durationSec;
     u32 id;
@@ -62,7 +85,11 @@ typedef void *(*VoiceSalAllocFn)(u32, u32);
 typedef void (*VoiceSalFreeFn)(void *);
 
 typedef struct VoiceSalHooks {
-    u8 pad0[0x14];
+    F5_PTR_CELL(void) startTask;
+    F5_PTR_CELL(void) waitTask;
+    F5_PTR_CELL(void) registerMixer;
+    F5_PTR_CELL(void) frameCb;
+    F5_PTR_CELL(void) dmaCb;
     F5_FPTR_CELL(VoiceSalMapRomFn) mapRom;
     F5_FPTR_CELL(VoiceSalAllocFn) alloc;
     F5_FPTR_CELL(VoiceSalFreeFn) free;
@@ -132,7 +159,7 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
             }
             if (i != 2) {
                 VoiceStreamSlot *s = &g_speechSlots[i];
-                osCreateMesgQueue(s->dmaQueue, s->dmaMesgBuf, 2);
+                osCreateMesgQueue(&s->dmaQueue, s->dmaMesgBuf, 2);
                 if (rate == 0) {
                     if ((F5_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
                         rate = SPEECH_RATE_8KHZ;

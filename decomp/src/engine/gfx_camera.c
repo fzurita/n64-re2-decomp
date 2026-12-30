@@ -37,27 +37,9 @@
 #define GBI_OTHERMODE_H_TC_W0        0xE3000A01
 
 typedef struct {
-    u8 pad0[0x98]; s32 proj_depth; u8 pad9C[0x14]; u8 persp_mtx[0x100];
-    f32 fov_y; f32 near_plane; f32 far_plane; f32 aspect_ratio; u8 persp_norm[0x10];
-} GfxCamProjState;
-typedef struct {
     u32 w0;
     u32 w1;
 } Gfx;
-typedef struct {
-    u8 pad0[0x40];
-    u8 model_mtx[0x60];
-    u8 viewport[0x10];
-    u8 persp_mtx[0x40];
-    u8 view_mtx[0xC0];
-    f32 fov_y;
-    f32 near_plane;
-    f32 far_plane;
-    f32 aspect_ratio;
-    u16 persp_norm;
-    u8 pad1C2[0x1E];
-    s32 zbuffer_enabled;
-} GfxCamDlState;
 
 extern f32 k_gfx_cam_persp_scale;
 extern f32 k_gfx_cam_aspect_num;
@@ -79,7 +61,7 @@ extern void t64rq_begin_frame_queues(void);
 void gfx_cam_update_viewport(void);
 
 void gfx_cam_set_projection(s32 proj_height) {
-    GfxCamProjState *s = (GfxCamProjState *)g_gfx_camera_state;
+    Re2GfxCameraState *s = (Re2GfxCameraState *)g_gfx_camera_state;
     s32 v = proj_height << 7;
     f64 d = (f64)v;
     f32 fov;
@@ -93,7 +75,7 @@ void gfx_cam_set_projection(s32 proj_height) {
     s->aspect_ratio = k_gfx_cam_aspect_num / GFX_CAM_ASPECT_DENOM;
     s->near_plane = GFX_CAM_NEAR_PLANE;
     s->fov_y = fov * GFX_CAM_RAD_TO_FULL_DEG;
-    guPerspective(s->persp_mtx, s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
+    guPerspective(s->persp_mtx, &s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
 }
 
 static __inline__ s32 *get_view_mtx(Re2GfxCameraState *p) {
@@ -139,7 +121,7 @@ void gfx_cam_flush_state(void) {
 
 Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     Gfx *saved = NULL;
-    GfxCamDlState *s = (GfxCamDlState *)g_gfx_camera_state;
+    Re2GfxCameraState *s = (Re2GfxCameraState *)g_gfx_camera_state;
 
     if (gdl == NULL) {
         gdl = F5_PTR_GET(g_game_state.gfx_dl_ptr, Gfx);
@@ -153,7 +135,7 @@ Gfx *gfx_cam_emit_setup_dl(Gfx *gdl) {
     {
         Gfx *_g = gdl++;
         _g->w0 = GBI_MOVEMEM_VP_W0;
-        _g->w1 = F5_PTR_ADDR(&s->viewport);
+        _g->w1 = F5_PTR_ADDR(&s->vp_scale_x);
     }
     guPerspective(&s->persp_mtx, &s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
     {

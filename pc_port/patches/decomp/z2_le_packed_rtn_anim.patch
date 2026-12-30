@@ -1699,12 +1699,12 @@
  #define ROACH_ESP_HIT_BLOOD_SCALE      0x1000
 --- a/enemies/em_spiderling.c
 +++ b/enemies/em_spiderling.c
-@@ -398,7 +398,7 @@
+@@ -254,7 +254,7 @@
      work->rot_x = 0;
-     work->rot_z = 0;
-     work->action_timer = 0;
--    work->state_word = (k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16) + RE2_RTN_MOVE_0;
-+    work->state_word = (RE2_BE4((k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16)) + RE2_RTN_MOVE_0);
+     work->rot_z.s = 0;
+     work->action_timer.s = 0;
+-    work->state.word = (k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16) + RE2_RTN_MOVE_0;
++    work->state.word = (RE2_BE4((k_spiderling_init_state_tbl[work->spawn_flags.bytes.spawn_mode] << 16)) + RE2_RTN_MOVE_0);
      switch (work->spawn_flags.bytes.spawn_mode) {
      case SPIDERLING_SPAWN_HIDDEN:
          work->hp = -1;
@@ -2027,42 +2027,42 @@
  
  /* Latch / climb / bite / kill parameters */
  #define EMBRYO_LATCH_ORBIT_SPIN_BASE    0x40
-@@ -973,7 +973,7 @@
+@@ -738,7 +738,7 @@
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, work->world_mtx, 0);
--        work->anim_state = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
-+        work->anim_state = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
+-        work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
++        work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
          work->timer_a = 0;
          pad_rumble_add_small(1, 0);
          pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
-@@ -1142,7 +1142,7 @@
+@@ -907,7 +907,7 @@
              esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
              esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
              esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) << 4, &work->world_mtx, NULL);
--            work->anim_state = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
-+            work->anim_state = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
+-            work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
++            work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
              work->timer_a = 0;
              pad_rumble_add_small(1, 0);
              pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
-@@ -1163,7 +1163,7 @@
+@@ -928,7 +928,7 @@
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_A, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
          esp_spawn_basic(EMBRYO_ESP_STOMP_SPLAT_B, (actor_rand_u8() & BYTE_MASK) * EMBRYO_RAND_YAW_STEP, work->world_mtx, 0);
--        work->anim_state = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
-+        work->anim_state = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
+-        work->anim_state.s_word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_BASE;
++        work->anim_state.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_BASE);
          work->timer_a = 0;
          pad_rumble_add_small(1, 0);
          pad_rumble_add_large(5, EMBRYO_RUMBLE_LATCH_MAG, 0);
-@@ -1245,7 +1245,7 @@
+@@ -1010,7 +1010,7 @@
  
-     switch (work->state.b.b2) {
+     switch (work->state.bytes.routine_2) {
      case EMBRYO_SPLAT_INIT:
--        work->anim_state.w = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_INIT;
-+        work->anim_state.w = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_INIT);
-         work->state.b.b2 = EMBRYO_SPLAT_SLIDE;
+-        work->anim_state.word = ((actor_rand_u8() & 7) << 16) + EMBRYO_ANIM_SPLAT_INIT;
++        work->anim_state.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + EMBRYO_ANIM_SPLAT_INIT);
+         work->state.bytes.routine_2 = EMBRYO_SPLAT_SLIDE;
          work->timer_a = 0;
-         p = F5_PTR_GET(work->parts, EmbryoSplatPart);
+         p = F5_PTR_GET(work->parts, Re2PartsWork);
 --- a/enemies/g_embryo/em_g_embryo_main.c
 +++ b/enemies/g_embryo/em_g_embryo_main.c
 @@ -38,18 +38,18 @@
@@ -2094,12 +2094,12 @@
  
  #define GEMBRYO_PHASE_TIMER_MIN       0x14
  #define GEMBRYO_SLITHER_DECEL         0xA
-@@ -528,7 +528,7 @@
+@@ -403,7 +403,7 @@
          esp_spawn_basic(GEMBRYO_ESP_STOMP_A, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
          esp_spawn_basic(GEMBRYO_ESP_STOMP_B, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
          esp_spawn_basic(GEMBRYO_ESP_STOMP_B, (actor_rand_u8() & BYTE_MASK) * GEMBRYO_ESP_ANGLE_SCALE, actor->rot_mtx_raw, NULL);
--        actor->anim_cmd = ((actor_rand_u8() & 7) << 16) + GEMBRYO_ANIM_CMD_STOMP_BASE;
-+        actor->anim_cmd = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + GEMBRYO_ANIM_CMD_STOMP_BASE);
+-        actor->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + GEMBRYO_ANIM_CMD_STOMP_BASE;
++        actor->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + GEMBRYO_ANIM_CMD_STOMP_BASE);
          actor->phase_timer = 0;
          pad_rumble_add_small(1, 0);
          pad_rumble_add_large(5, GEMBRYO_STOMP_RUMBLE_POWER, 0);
@@ -2718,72 +2718,72 @@
  #define ZOMBIE_WINDOW_FLAG_ACTIVE   0x4000
  #define ZOMBIE_WINDOW_FLAG_HIT      0x8000
  #define ZOMBIE_WINDOW_CLEAR_HIT     0x7FFF
-@@ -566,7 +566,7 @@
-     switch (zombie->rno.b.b2) {
+@@ -294,7 +294,7 @@
+     switch (zombie->state.bytes.step) {
      case ZOMBIE_FEAST_INIT:
-         zombie->rno.b.b2 = 1;
--        zombie->anim_seq.w = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7;
-+        zombie->anim_seq.w = RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7);
+         zombie->state.bytes.step = 1;
+-        zombie->anim_seq.word = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7;
++        zombie->anim_seq.word = RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_7);
          zombie->col_flags |= ZOMBIE_COL_LOCK_BIT;
      case ZOMBIE_FEAST_CHEW:
-         zombie->rno.b.b2 += skelanim_step_euler_keyframe(zombie, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
-@@ -585,7 +585,7 @@
+         zombie->state.bytes.step += skelanim_step_euler_keyframe(zombie, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_FAST);
+@@ -313,7 +313,7 @@
          }
          break;
      case ZOMBIE_FEAST_LOOP:
--        zombie->anim_seq.w = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_FRAME_3;
-+        zombie->anim_seq.w = (RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24)) + ZOMBIE_ANIM_FRAME_3);
-         zombie->rno.b.b2 = 1;
+-        zombie->anim_seq.word = (tbl.a[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_FRAME_3;
++        zombie->anim_seq.word = (RE2_BE4((tbl.a[actor_rand_u8() & 7] << 24)) + ZOMBIE_ANIM_FRAME_3);
+         zombie->state.bytes.step = 1;
          break;
      case ZOMBIE_FEAST_STAND_INIT:
-@@ -617,7 +617,7 @@
+@@ -345,7 +345,7 @@
          break;
      case ZOMBIE_FEAST_TURN_INIT:
-         zombie->rno.b.b2 = 7;
--        zombie->anim_seq.w = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_FEAST_STAND;
-+        zombie->anim_seq.w = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_FEAST_STAND);
+         zombie->state.bytes.step = 7;
+-        zombie->anim_seq.word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_FEAST_STAND;
++        zombie->anim_seq.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_FEAST_STAND);
      case ZOMBIE_FEAST_TURN:
          actor_turn_toward_xz(zombie, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZOMBIE_TURN_SLOW);
-         zombie->rno.b.b2 += skelanim_step_euler_keyframe(zombie, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_REV);
-@@ -639,7 +639,7 @@
-     switch (zombie->st.b.step) {
+         zombie->state.bytes.step += skelanim_step_euler_keyframe(zombie, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ZOMBIE_ANIM_STEP_REV);
+@@ -367,7 +367,7 @@
+     switch (zombie->state.bytes.step) {
      case ZOMBIE_SHOVE_INIT:
-         zombie->shove_variant = actor_rand_u8() & 1;
--        zombie->anim_seq.w = (tbl1[zombie->shove_dir][zombie->shove_variant] << 24) + ((actor_rand_u8() & 3) << 16);
-+        zombie->anim_seq.w = RE2_BE4((tbl1[zombie->shove_dir][zombie->shove_variant] << 24) + ((actor_rand_u8() & 3) << 16));
-         if (zombie->shove_dir != 0 && zombie->shove_variant != 0) {
-             zombie->anim_seq.b.b1 = (actor_rand_u8() & 3) + ZOMBIE_SHOVE_ALT_FRAME_BASE;
+         zombie->variant = actor_rand_u8() & 1;
+-        zombie->anim_seq.word = (tbl1[zombie->dir][zombie->variant] << 24) + ((actor_rand_u8() & 3) << 16);
++        zombie->anim_seq.word = RE2_BE4((tbl1[zombie->dir][zombie->variant] << 24) + ((actor_rand_u8() & 3) << 16));
+         if (zombie->dir != 0 && zombie->variant != 0) {
+             zombie->anim_seq.bytes.frame = (actor_rand_u8() & 3) + ZOMBIE_SHOVE_ALT_FRAME_BASE;
          }
-@@ -671,7 +671,7 @@
-                 if (zombie->shove_variant != 0) {
+@@ -399,7 +399,7 @@
+                 if (zombie->variant != 0) {
                      zombie->status_bits |= ZOMBIE_STATUS_BACK_DOWN;
                  }
--                zombie->anim_seq.w = (tbl2.b[zombie->shove_variant] << 24) + ((zombie->shove_variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15;
-+                zombie->anim_seq.w = RE2_BE4((tbl2.b[zombie->shove_variant] << 24) + ((zombie->shove_variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15);
-                 zombie->st.b.step = 1;
-                 zombie->posture_mode = 0;
-                 zombie->shove_dir = 0;
-@@ -707,7 +707,7 @@
+-                zombie->anim_seq.word = (tbl2.b[zombie->variant] << 24) + ((zombie->variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15;
++                zombie->anim_seq.word = RE2_BE4((tbl2.b[zombie->variant] << 24) + ((zombie->variant * 5 + ZOMBIE_CRAWL_FALL_FRAME_BASE) << 16) + ZOMBIE_ANIM_BLEND_15);
+                 zombie->state.bytes.step = 1;
+                 zombie->posture_mode.u = 0;
+                 zombie->dir = 0;
+@@ -435,7 +435,7 @@
      zombie->window_flags |= ZOMBIE_WINDOW_FLAG_ACTIVE;
-     switch (zombie->st.b.step) {
+     switch (zombie->state.bytes.step) {
      case ZOMBIE_WINDOW_TURN_INIT:
--        zombie->anim_seq = (zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15;
-+        zombie->anim_seq = RE2_BE4((zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15);
-         zombie->st.b.step = 1;
-         zombie->break_anim_group = 0;
+-        zombie->anim_seq.word = (zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15;
++        zombie->anim_seq.word = RE2_BE4((zombie->gait_anim_id << 24) + ((actor_rand_u8() & 3) << 16) + ZOMBIE_ANIM_BLEND_15);
+         zombie->state.bytes.step = 1;
+         zombie->variant = 0;
          if (zombie->window_yaw_cfg & ZOMBIE_WINDOW_YAW_ALT_BIT) {
-@@ -722,12 +722,12 @@
+@@ -450,12 +450,12 @@
          }
          break;
      case ZOMBIE_WINDOW_POUND_INIT:
--        zombie->anim_seq = ((tbl[zombie->break_anim_group] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
-+        zombie->anim_seq = RE2_BE4(((tbl[zombie->break_anim_group] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
-         zombie->st.b.step = 3;
-         zombie->break_timer = (actor_rand_u8() & BIT_MASK_7) + ZOMBIE_WINDOW_POUND_BASE;
+-        zombie->anim_seq.word = ((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
++        zombie->anim_seq.word = RE2_BE4(((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
+         zombie->state.bytes.step = 3;
+         zombie->timer_a.s = (actor_rand_u8() & BIT_MASK_7) + ZOMBIE_WINDOW_POUND_BASE;
      case ZOMBIE_WINDOW_POUND:
          if (skelanim_step_euler_keyframe(zombie, F5_PTR(void, zombie->extra_anim_hdr), F5_PTR(void, zombie->extra_anim_bank), ZOMBIE_ANIM_STEP_NORM)) {
--            zombie->anim_seq = ((tbl[zombie->break_anim_group] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
-+            zombie->anim_seq = RE2_BE4(((tbl[zombie->break_anim_group] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
+-            zombie->anim_seq.word = ((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15;
++            zombie->anim_seq.word = RE2_BE4(((tbl[zombie->variant] + (actor_rand_u8() & 1)) << 24) + ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_BLEND_15);
          }
          zombie->window_flags &= ZOMBIE_WINDOW_CLEAR_HIT;
          if (*F5_PTR_GET(zombie->anim_event_flags, u32) & ZOMBIE_EVENT_FLAG_TRIGGER) {
@@ -2821,14 +2821,14 @@
  #define ZOMBIE_SKEL_STEP_SLOW           0x0100
  #define ZOMBIE_SKEL_STEP_NORMAL         0x0200
  #define ZOMBIE_SKEL_STEP_ONCE           0x0400
-@@ -1409,7 +1409,7 @@
+@@ -1283,7 +1283,7 @@
      case ZOMBIE_CRAWL_DMG_INIT:
          {
-             ZombieCrawlPart *p;
--            actor->anim_word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_CRAWL_HIT;
-+            actor->anim_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_CRAWL_HIT);
-             p = F5_PTR_GET(actor->parts, ZombieCrawlPart);
-             actor->state.b.b2 = 1;
+             Re2PartsWork *p;
+-            actor->anim.s_word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_CRAWL_HIT;
++            actor->anim.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + ZOMBIE_ANIM_CRAWL_HIT);
+             p = F5_PTR_GET(actor->parts, Re2PartsWork);
+             actor->state.bytes.routine_2 = 1;
              sv.vx = 0;
 --- a/enemies/zombie/em_zombie_death.c
 +++ b/enemies/zombie/em_zombie_death.c
@@ -2860,25 +2860,25 @@
  
  #define ZMB_SKEL_STEP_SLOW           0x0080
  #define ZMB_SKEL_STEP_NORMAL         0x0100
-@@ -390,7 +390,7 @@
+@@ -298,7 +298,7 @@
              actor->status_flags |= 1;
              actor->state.parts.sub_state = 1;
              actor->invuln_flags |= S8_SIGN_BIT;
--            actor->anim.w = (t << 24) + (side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_15;
-+            actor->anim.w = RE2_BE4((t << 24) + (side * RE2_BE4(ZMB_ANIM_SIDE_FRAME_OFS)) + ZMB_ANIM_BLEND_15);
+-            actor->anim.word = (t << 24) + (side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_15;
++            actor->anim.word = RE2_BE4((t << 24) + (side * RE2_BE4(ZMB_ANIM_SIDE_FRAME_OFS)) + ZMB_ANIM_BLEND_15);
          }
          if ((u8)(actor->blood_var % 3) != 0) {
-             p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[8];
-@@ -957,7 +957,7 @@
+             p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+@@ -747,7 +747,7 @@
          if (actor->fall_side != 0) {
              actor->zombie_flags |= ZMB_FLG_FALL_BACK;
          }
--        actor->anim.w = (tbl[actor->fall_side] << 24) + ZMB_ANIM_BACKFALL_CTRL;
-+        actor->anim.w = (RE2_BE4((tbl[actor->fall_side] << 24)) + ZMB_ANIM_BACKFALL_CTRL);
-         actor->state.b.b2 = 1;
+-        actor->anim.word = (tbl[actor->fall_side] << 24) + ZMB_ANIM_BACKFALL_CTRL;
++        actor->anim.word = (RE2_BE4((tbl[actor->fall_side] << 24)) + ZMB_ANIM_BACKFALL_CTRL);
+         actor->state.parts.sub_state = 1;
          sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
          actor_set_defeated_flag(actor);
-@@ -1007,11 +1007,11 @@
+@@ -797,11 +797,11 @@
              actor->ai_flags &= ~ZMB_FLG_FALL_BACK;
          }
          if (((Re2Actor *)actor)->anim_state.bytes.routine_1 < tbl.a[actor->jaw_bone_a][0]) {
@@ -2950,116 +2950,116 @@
  #define ZOMBIE_CRAWL_BONE_MASK        0x7E
  #define ZOMBIE_CRAWL_TIMER_MIN        10
  #define ZOMBIE_CRAWL_SHADOW_SIZE      0x02BC01F4
-@@ -419,7 +419,7 @@
-             u8 t = tbl[actor->rno.b.b1];
-             actor->rno.b.b2 = ZOMBIE_EATEN_PLAY;
+@@ -331,7 +331,7 @@
+             u8 t = tbl[actor->state.bytes.routine_1];
+             actor->state.bytes.routine_2 = ZOMBIE_EATEN_PLAY;
              actor->yaw_offset = ANGLE_180;
--            actor->anim.w = (t << 24) + ZOMBIE_ANIM_FLAG_BITE_START;
-+            actor->anim.w = RE2_BE4((t << 24) + ZOMBIE_ANIM_FLAG_BITE_START);
+-            actor->anim.word = (t << 24) + ZOMBIE_ANIM_FLAG_BITE_START;
++            actor->anim.word = RE2_BE4((t << 24) + ZOMBIE_ANIM_FLAG_BITE_START);
          }
-         if (actor->rno.b.b1 & 1) {
+         if (actor->state.bytes.routine_1 & 1) {
              actor->yaw_offset = 0;
 --- a/enemies/zombie/em_zombie_main.c
 +++ b/enemies/zombie/em_zombie_main.c
-@@ -936,7 +936,7 @@
-     sub_step = actor->state.b.sub;
+@@ -730,7 +730,7 @@
+     sub_step = actor->routine.b.r2;
      switch (sub_step) {
      case ZOMBIE_IDLE_STAND_INIT:
--        actor->anim_state.w = ((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND);
-         actor->state.b.sub = 1U;
+-        actor->anim_state.sw = ((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 1U;
          actor->timer_a = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_IDLE_BASE);
          actor->timer_b = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_MOAN_BASE);
-@@ -972,7 +972,7 @@
+@@ -766,7 +766,7 @@
          return;
      case ZOMBIE_IDLE_WANDER_INIT:
-         actor->state.b.sub = 3U;
--        actor->anim_state.w = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 3U;
+-        actor->anim_state.sw = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
          actor->timer_a = (u16) ((actor_rand_u8() & BYTE_MASK) + ZMB_TIMER_IDLE_BASE);
          actor->path_zone_id = blk_path_pick_random_zone();
          actor->ai_flags |= ZMB_AI_FLAG_WANDER;
-@@ -1078,7 +1078,7 @@
-     switch (actor->state.b.r2) {
+@@ -872,7 +872,7 @@
+     switch (actor->routine.b.r2) {
      case ZOMBIE_WALK_INIT:
-         actor->state.b.r2 = 1;
--        actor->anim_state.w = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 1;
+-        actor->anim_state.sw = (actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4((actor->walk_anim_base << 24) + ZMB_ANIM_FLAGS_BLEND);
          actor->sway_idx = (actor_rand_u8() & BIT_MASK_4) * 2;
          actor->timer_a = (actor_rand_u8() & BYTE_MASK) + (k_zombie_walk_sway_tbl[actor->sway_idx] & S16_MAX_VAL);
          actor->sway_timer = (actor_rand_u8() & BIT_MASK_5) + ZMB_SWAY_TIMER_BASE;
-@@ -1224,7 +1224,7 @@
-     switch (actor->state.b.sub) {
+@@ -1018,7 +1018,7 @@
+     switch (actor->routine.b.r2) {
      case ZOMBIE_LUNGE_INIT:
-         actor->state.b.sub = 1;
--        actor->anim_state.w = ((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4(((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 1;
+-        actor->anim_state.sw = ((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4(((actor->walk_anim_base + 4) << 24) + ZMB_ANIM_FLAGS_BLEND);
          actor->timer_a = (actor_rand_u8() & BIT_MASK_6) + ZMB_LUNGE_DURATION_BASE;
          if (actor->voice_cooldown == 0) {
              sndmgr_queue_actor_sfx(!(actor_rand_u8() & 1) ? ZMB_SFX_MOAN_A : ZMB_SFX_MOAN_B, actor);
-@@ -1321,7 +1321,7 @@
-         actor_turn_toward_xz(actor, ((ZombieMainGameState *)g_game_state)->player_pos_x, ((ZombieMainGameState *)g_game_state)->player_pos_z, ANGLE_180);
-         F5_PTR_SET(((ZombieMainGameState *)g_game_state)->player_grabber_actor, void, actor);
-         actor_sync_grapple_origin((ZombiePlayerActorRef *)g_player_actor, anim_hdr, anim_data, 0);
--        g_player_state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8) | ZMB_PL_RTN_GRABBED;
-+        g_player_state_word = (RE2_BE4((actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8)) | ZMB_PL_RTN_GRABBED);
+@@ -1115,7 +1115,7 @@
+         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_180);
+         F5_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
+         actor_sync_grapple_origin((Re2Actor *)g_player_actor, anim_hdr, anim_data, 0);
+-        g_player_state_word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 8) | ZMB_PL_RTN_GRABBED;
++        g_player_state_word = (RE2_BE4((actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 8)) | ZMB_PL_RTN_GRABBED);
          if (idx & 1) {
-             ((ZombieMainGameState *)g_game_state)->player_routine_1 += 2;
+             ((Re2GameState *)g_game_state)->pl_r_no_1 += 2;
          }
-@@ -1372,7 +1372,7 @@
+@@ -1166,7 +1166,7 @@
              }
              if (res & 2) {
-                 actor->state.u = ZMB_RTN_BITE_RELEASE;
--                ((ZombiePlayerActorRef *)g_player_actor)->state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8) | ZMB_PL_RTN_BITE_DEATH;
-+                ((ZombiePlayerActorRef *)g_player_actor)->state_word = (RE2_BE4((actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8)) | ZMB_PL_RTN_BITE_DEATH);
-                 ((ZombieMainGameState *)g_game_state)->difficulty_flg |= ZMB_GAME_FLAG_KILL_LOCK;
+                 actor->routine.w = ZMB_RTN_BITE_RELEASE;
+-                ((Re2Actor *)g_player_actor)->routine.word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 8) | ZMB_PL_RTN_BITE_DEATH;
++                ((Re2Actor *)g_player_actor)->routine.word = (RE2_BE4((actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 8)) | ZMB_PL_RTN_BITE_DEATH);
+                 ((Re2GameState *)g_game_state)->sys_flags |= ZMB_GAME_FLAG_KILL_LOCK;
              }
          }
-@@ -1469,7 +1469,7 @@
+@@ -1263,7 +1263,7 @@
              actor->sway_timer = 1;
-             actor->state.b.sub = 1;
+             actor->routine.b.r2 = 1;
              actor->ai_flags &= ~8;
--            actor->anim_state.w = (((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16) + ZMB_ANIM_SHOVE_FALL_BASE;
-+            actor->anim_state.w = (RE2_BE4((((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16)) + ZMB_ANIM_SHOVE_FALL_BASE);
+-            actor->anim_state.sw = (((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16) + ZMB_ANIM_SHOVE_FALL_BASE;
++            actor->anim_state.sw = (RE2_BE4((((actor->sway_timer * ZMB_SHOVE_FALL_FRM_STEP) + ZMB_SHOVE_FALL_FRM_BASE) << 16)) + ZMB_ANIM_SHOVE_FALL_BASE);
              actor->flags = (actor->flags & ZMB_BE_FLAG_TARGET_CLR) | ZMB_BE_FLAG_LOW_TARGET;
              actor->fall_sub_a = 0;
-             actor->knock_dir = 0;
-@@ -1597,7 +1597,7 @@
+             actor->sway_idx = 0;
+@@ -1391,7 +1391,7 @@
          if (actor->sway_timer != 0) {
              actor->ai_flags |= 4;
          }
--        actor->anim_state.w = (anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND);
-         actor->state.b.sub = 1;
+-        actor->anim_state.sw = (anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4((anim_ids[0][actor->sway_timer] << 24) + ((actor->sway_timer * 5 + ZMB_KNOCKDOWN_FRM_BASE) << 16) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 1;
          actor->fall_sub_a = 0;
-         actor->knock_dir = 0;
-@@ -1627,7 +1627,7 @@
+         actor->sway_idx = 0;
+@@ -1421,7 +1421,7 @@
          break;
      case ZOMBIE_KNOCKDOWN_DOWN_INIT:
-         actor->state.b.sub = 3;
--        actor->anim_state.w = (anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 3;
+-        actor->anim_state.sw = (anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4((anim_ids[1][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
          {
              u32 r0 = actor_rand_u8();
              u32 r1 = actor_rand_u8();
-@@ -1670,7 +1670,7 @@
+@@ -1464,7 +1464,7 @@
          }
          break;
      case ZOMBIE_KNOCKDOWN_RISE_INIT:
--        actor->anim_state.w = (anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
-         actor->state.b.sub = 7;
+-        actor->anim_state.sw = (anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND;
++        actor->anim_state.sw = RE2_BE4((anim_ids[2][actor->sway_timer] << 24) + ZMB_ANIM_FLAGS_BLEND);
+         actor->routine.b.r2 = 7;
          actor->ai_flags |= ZMB_AI_FLAG_RISING;
          actor->stand_side = 1;
-@@ -1757,9 +1757,9 @@
+@@ -1551,9 +1551,9 @@
          }
          break;
      case ZOMBIE_PLAY_DEAD_RISE_INIT:
--        actor->anim_state = ((actor_rand_u8() & BIT_MASK_4) << 8) + ZMB_ANIM_RISE_PRONE;
-+        actor->anim_state = (RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 8)) + ZMB_ANIM_RISE_PRONE);
+-        actor->anim_state.w = ((actor_rand_u8() & BIT_MASK_4) << 8) + ZMB_ANIM_RISE_PRONE;
++        actor->anim_state.w = (RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 8)) + ZMB_ANIM_RISE_PRONE);
          if (actor->ai_flags & 4) {
--            actor->anim_state = ((actor_rand_u8() & BIT_MASK_4) << 8) + ZMB_ANIM_RISE_SUPINE;
-+            actor->anim_state = (RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 8)) + ZMB_ANIM_RISE_SUPINE);
+-            actor->anim_state.w = ((actor_rand_u8() & BIT_MASK_4) << 8) + ZMB_ANIM_RISE_SUPINE;
++            actor->anim_state.w = (RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 8)) + ZMB_ANIM_RISE_SUPINE);
          }
          actor->routine.b.r2 = 3;
          if (actor->voice_cooldown == 0) {
@@ -3146,24 +3146,24 @@
  #define PARTNER_ANIM_AIM_BASE_FLAGS    0x0700
  #define PARTNER_ANIM_STEP_NORMAL       0x0200
  #define PARTNER_ANIM_STEP_HOLSTER      0x10100
-@@ -297,7 +297,7 @@
+@@ -157,7 +157,7 @@
          if ((F5_PTR_ADDR(partner) << 1) & 1U) { idx = anim_data; }
          v = tbl.a[idx & HALFWORD_MASK];
-         partner->hold_timer = PARTNER_HOLD_AIM_FRAMES;
--        partner->anim_state = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
-+        partner->anim_state = RE2_BE4((v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
+         partner->timer = PARTNER_HOLD_AIM_FRAMES;
+-        partner->anim_state.s_word = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
++        partner->anim_state.s_word = RE2_BE4((v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
      }
      skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
-     if (--partner->hold_timer == 0) {
-@@ -320,7 +320,7 @@
-     if (partner->sub_state.b.b1 == 0) {
-         saved = partner->actor_id;
-         partner->sub_state.b.b1 = 1;
--        partner->anim_state = (arr[partner->aim_flags >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
-+        partner->anim_state = RE2_BE4((arr[partner->aim_flags >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
-         partner->actor_id = 1;
-         wpn_update_aim_elevation(partner, F5_PTR_GET(partner->parts_ptr, PartnerWeaponPartsWork)->aim_pivot_y, 3);
-         partner->actor_id = saved;
+     if (--partner->timer == 0) {
+@@ -180,7 +180,7 @@
+     if (partner->routine.bytes.routine_3 == 0) {
+         saved = partner->id;
+         partner->routine.bytes.routine_3 = 1;
+-        partner->anim_state.s_word = (arr[partner->target_dist >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
++        partner->anim_state.s_word = RE2_BE4((arr[partner->target_dist >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS);
+         partner->id = 1;
+         wpn_update_aim_elevation(partner, F5_PTR_GET(partner->parts, Re2PartsWork)[14].world_y.w, 3);
+         partner->id = saved;
 --- a/game/partners/partner_sherry_ai.c
 +++ b/game/partners/partner_sherry_ai.c
 @@ -5,21 +5,21 @@
@@ -3496,15 +3496,15 @@
          pl->u6.b.routine_3 += skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG);
 --- a/game/weapons/wpn_burst_fire.c
 +++ b/game/weapons/wpn_burst_fire.c
-@@ -103,7 +103,7 @@
+@@ -64,7 +64,7 @@
  
-     if (player->state.sub.routine_3 == 0) {
-         player->state.sub.routine_3 = 1;
--        player->anim_seq_state.word = (aim_anim_ids[player->aim_pose_flags >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
-+        player->anim_seq_state.word = RE2_BE4((aim_anim_ids[player->aim_pose_flags >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE);
+     if (player->routine.bytes.routine_3 == 0) {
+         player->routine.bytes.routine_3 = 1;
+-        player->anim_state.s_word = (aim_anim_ids[player->target_dist >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
++        player->anim_state.s_word = RE2_BE4((aim_anim_ids[player->target_dist >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE);
          g_game_state.hud_flg |= 1;
-         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player, aim_anim_ids);
-         player->fire_timer = 0;
+         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player, aim_anim_ids);
+         *(s32 *)&player->vel_x = 0;
 --- a/game/weapons/wpn_fire_fx.c
 +++ b/game/weapons/wpn_fire_fx.c
 @@ -30,8 +30,8 @@
@@ -3588,18 +3588,18 @@
  #define ENEMY_FLAG_NO_BLOOD             0x00010000
  #define ENEMY_FLAG_HAS_UPPER_ZONE       0x10000000
  #define ENEMY_BLOOD_TYPE_SHIFT          19
-@@ -899,7 +899,7 @@
+@@ -813,7 +813,7 @@
              idx = pad_input;
          }
-         player->state_sub.b.sub_state = 1;
--        player->anim_seq_state = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
-+        player->anim_seq_state = RE2_BE4((tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS);
+         player->routine.bytes.routine_3 = 1;
+-        player->anim_state.s_word = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
++        player->anim_state.s_word = RE2_BE4((tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS);
          ((Re2GameState *)g_game_state)->hud_flg |= WPN_STATUS_AIMING_HEAVY;
      }
  
 --- a/game/world/event_actor_ctrl.c
 +++ b/game/world/event_actor_ctrl.c
-@@ -320,7 +320,7 @@
+@@ -223,7 +223,7 @@
          {
              s32 v = s.a[0];
              actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
@@ -3608,7 +3608,7 @@
          }
      case EVTACT_WP_TURN:
          if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
-@@ -355,11 +355,11 @@
+@@ -258,11 +258,11 @@
              actor->vel_x = k_evtact_run_speed_table[actor->id - EVTACT_SPEED_TBL_NPC_OFS].a;
          }
          actor->spd_z = 0;
@@ -3622,7 +3622,7 @@
              actor->routine.bytes.routine_2 = EVTACT_WP_MOVE;
          }
          break;
-@@ -383,7 +383,7 @@
+@@ -286,7 +286,7 @@
  
      switch (actor->routine.bytes.routine_2) {
      case EVTACT_ANIM_INIT:
@@ -3631,7 +3631,7 @@
          actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
      case EVTACT_ANIM_ACTIVE:
          skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_tbl), F5_PTR(void, actor->anim_data), EVTACT_SKEL_STEP_DEFAULT);
-@@ -447,7 +447,7 @@
+@@ -350,7 +350,7 @@
      EvtWalkAnimIds s = k_evtact_walk_anim_ids;
      switch (actor->routine.bytes.routine_2) {
      case EVTACT_WP_INIT:
@@ -3640,16 +3640,16 @@
          actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
      case EVTACT_WP_TURN:
          if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
-@@ -507,7 +507,7 @@
-             actor->spd_x.s = k_evtact_walk_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
+@@ -410,7 +410,7 @@
+             actor->vel_x = k_evtact_walk_speed_table[actor->id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
          }
          actor->spd_z = 0;
--        actor->anim_ctrl = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
-+        actor->anim_ctrl = RE2_BE4((s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
-         actor->routine_2 = EVTACT_WP_TURN;
+-        actor->anim_state.s_word = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
++        actor->anim_state.s_word = RE2_BE4((s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT);
+         actor->routine.bytes.routine_2 = EVTACT_WP_TURN;
      case EVTACT_WP_TURN:
-         if (evtact_turn_toward_point((Re2Actor *)actor, actor->anim_tbl, actor->anim_data)) {
-@@ -544,7 +544,7 @@
+         if (evtact_turn_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
+@@ -447,7 +447,7 @@
      case EVTACT_WP_INIT: {
          s32 v = tbl.a[0];
          actor->routine.bytes.routine_2 = EVTACT_WP_TURN;

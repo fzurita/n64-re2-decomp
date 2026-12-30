@@ -159,37 +159,37 @@
      i = 0;
 --- a/game/world/em_ai_util.c
 +++ b/game/world/em_ai_util.c
-@@ -211,7 +211,7 @@
+@@ -173,7 +173,7 @@
      return 3;
  }
  
--s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_list, s32 target_id, s32 max_count) {
-+s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, F5_PTR_CELL(EmActorEntry) *out_list, s32 target_id, s32 max_count) {
+-s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s32 target_id, s32 max_count) {
++s32 em_util_find_active_by_type(Re2Actor *exclude_actor, F5_PTR_CELL(Re2Actor) *out_list, s32 target_id, s32 max_count) {
      EmActorPtrCell *p;
      s32 count = 0;
  
-@@ -220,7 +220,8 @@
-         if ((e->flags & BE_FLAG_ALIVE) && e->actor_id == target_id && e != exclude_actor) {
+@@ -182,7 +182,8 @@
+         if ((e->be_flg & BE_FLAG_ALIVE) && e->id == target_id && e != exclude_actor) {
              count++;
              if (out_list != NULL && max_count != 0) {
 -                *out_list++ = e;
-+                F5_PTR_SET(*out_list, EmActorEntry, e);
++                F5_PTR_SET(*out_list, Re2Actor, e);
 +                out_list++;
                  max_count--;
              }
          }
 --- a/game/weapons/wpn_projectile.c
 +++ b/game/weapons/wpn_projectile.c
-@@ -292,8 +292,8 @@
-     union {
-         u16 raw;
-         struct {
-+            u16 rest : 13;
-             u16 top : 3;
--            u16 rest : 13;
-         } bf;
-     } aim_pose_flags;
- } PlayerAimWork;
+@@ -207,8 +207,8 @@
+ typedef union {
+     u16 raw;
+     struct {
++        u16 rest : 13;
+         u16 top : 3;
+-        u16 rest : 13;
+     } bf;
+ } WpnAimPoseFlags;
+ 
 --- a/menus/title/title_menus.c
 +++ b/menus/title/title_menus.c
 @@ -154,7 +154,7 @@

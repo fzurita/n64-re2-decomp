@@ -162,14 +162,30 @@ typedef enum SaveUiScreenMode {
 } SaveUiScreenMode;
 
 typedef struct {
-    u8 pad0[0xA];
+    s32 accum_frames;
+    s32 reserved_04;
+    u8 max_inv_slots;
+    u8 stereo_mode;
     u8 player_id;
     u8 stage_id;
-    u8 padC[8];
+    u8 se_vol;
+    u8 bgm_vol;
+    u8 control_mode;
+    u8 equip_weapon_id;
+    u16 equip_item_id;
+    u16 reserved_12;
     u32 status_flags;
-    u8 pad18[8];
+    u8 inv_cursor;
+    u8 inv_mode;
+    u16 player_hp;
+    u16 kill_count;
+    u16 reserved_1e;
     u16 save_count;
-    u8 pad22[0x5E];
+    u16 pos_x;
+    u16 pos_y;
+    u16 pos_z;
+    s32 ctrl_flg;
+    u16 room_flags[0x2A];
 } SaveSlotHeader;
 typedef struct {
     u8 device_mode;
@@ -179,7 +195,7 @@ typedef struct {
     u8 slot_dir_map[0x11];
     u8 scroll_top;
     u8 arrow_blink_cnt;
-    u8 pad_17;
+    u8 input_locked;
     union {
         s16 h;
         struct {
@@ -188,18 +204,28 @@ typedef struct {
         } b;
     } bg_alpha;
     s16 scroll_offset_y;
-    u8 pad1C[3];
+    u8 silent_cancel;
+    u8 frame_dirty;
+    u8 redraw_flag;
     u8 selected_row;
     u32 ui_state_flags;
     s16 rect_x;
     s16 rect_y;
     s16 rect_w;
     s16 rect_h;
-    u8 pad2C[0x9C8];
+    u8 dir_entries[15 * 0x16];
+    u8 dir_count;
+    u8 dir_reserved;
+    s32 dir_total_size;
+    s32 dir_entry_sizes[16];
+    u8 io_scratch[0x38];
+    u8 save_hdr_buf[0x200];
+    u8 save_data_buf[0x4EC];
+    u8 work_tail_buf[0x114];
     SaveSlotHeader slots[15];
 } SaveUiWork;
 typedef struct {
-    u8 pad0[4];
+    u32 tag;
     u8 r;
     u8 g;
     u8 b;
@@ -209,10 +235,6 @@ typedef struct {
     s16 w;
     s16 h;
 } SaveUiRect;
-typedef struct {
-    u8 pad0[0x18204];
-    F5_PTR_CELL(void) ot_gfx_ptr;
-} SaveUiGfxGameState;
 typedef struct {
     u8 b[6];
 } Str6;
@@ -243,7 +265,8 @@ typedef struct {
     F5_PTR_CELL(void) reply_mq;
 } SaveUiFileIoReq;
 typedef struct {
-    u8 pad00[8];
+    s32 magic;
+    s32 header_word;
     s32 checksum;
     Chunk32 hdr;
     u8 body[0x7F8];
@@ -353,7 +376,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
             box.y = p->rect_y;
             box.w = p->rect_w;
             box.h = p->rect_h;
-            F5_PTR_SET(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, void, prim_draw_tile(F5_PTR_GET(((SaveUiGfxGameState *)g_game_state)->ot_gfx_ptr, void), &box));
+            ((Re2GameState *)g_game_state)->ot_cur = F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &box));
             for (i = 0; i < (p->scroll_offset_y != 0 ? 6U : 5U); i++) {
                 u32 slot;
                 s32 y;

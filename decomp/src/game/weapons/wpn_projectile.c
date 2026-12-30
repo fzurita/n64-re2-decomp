@@ -115,10 +115,10 @@ typedef enum BowgunBoltState {
     BOWGUN_BOLT_STUCK_ENEMY_BLEED = 6
 } BowgunBoltState;
 
-typedef struct {
-    u8 pad0[0x215F8];
-    s32 stage_room_packed;
-} GameStateStage;
+typedef union {
+    Re2GameState gs;
+    s32 words[0x215FC / 4];
+} WpnGameStateWords;
 typedef struct {
     s16 x;
     s16 y;
@@ -135,7 +135,6 @@ typedef struct {
     s32 ty;
     s32 tz;
 } GteMatrix;
-typedef struct BowgunActor BowgunActor;
 typedef struct BowgunBoltPart BowgunBoltPart;
 struct BowgunBoltPart {
     s32 flags;
@@ -165,21 +164,8 @@ struct BowgunBoltPart {
     u8 state;
     u8 hit_bone_idx;
     u16 flight_yaw;
-    F5_PTR_CELL(BowgunActor) hit_enemy;
+    F5_PTR_CELL(Re2Actor) hit_enemy;
     u8 pad138[0x40];
-};
-struct BowgunActor {
-    u32 flags;
-    u8 pad04[4];
-    u8 actor_id;
-    u8 pad09[0x1D7];
-    u16 hit_vel_x;
-    u16 hit_vel_y;
-    u16 hit_vel_z;
-    u8 pad1E6[0x4E];
-    F5_PTR_CELL(BowgunBoltPart) parts_work;
-    u8 pad238[0x64];
-    F5_PTR_CELL(BowgunBoltPart) stuck_bolt_part;
 };
 typedef struct {
     s16 a[4];
@@ -205,98 +191,26 @@ typedef struct {
 typedef struct {
     u32 dmg_packed;
     u32 stun_flags;
-    u8 pad08[0x0C];
+    s16 high_top;
+    s16 high_bot;
+    s16 mid_top;
+    s16 mid_bot;
+    s16 low_top;
+    s16 low_bot;
 } DmgEntry;
-typedef struct EnemyHitObj {
-    u32 flags;
-    union {
-        u32 l;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } state;
-    u8 actor_id;
-    u8 pad09[0x1F];
-    S32Split pos_x;
-    s32 pos_y;
-    S32Split pos_z;
-    u8 pad34[0x32];
-    s16 rot_y;
-    u8 pad68[0xB8];
-    u8 world_mtx[0x14];
-    s16 center_y_off;
-    u8 pad136[4];
-    u16 half_height;
-    u8 pad13C[0x66];
-    u8 floor_no;
-    u8 pad1A3[7];
-    u16 status_flags;
-    u8 pad1AC[0x46];
-    s16 hp;
-    u8 pad1F4[0x78];
-    u16 hit_dir_flags;
-    u8 hit_zone;
-    u8 invuln_timer;
-    u8 pad270[0x1A];
-    s16 hit_radius_bonus;
-    u8 pad28C[0x0C];
-    u32 prev_state;
-} EnemyHitObj;
-typedef F5_PTR_CELL(EnemyHitObj) EnemyHitObjPtrCell;
+typedef F5_PTR_CELL(Re2Actor) Re2ActorPtrCell;
 typedef struct {
     s32 x;
     s32 y;
     s32 z;
 } VECTOR;
-typedef struct {
-    u32 flags;
-    s32 state;
-    u8 pad8[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x100];
-    s16 center_y_off;
-    u8 pad136[4];
-    u16 half_height;
-    u8 pad13C[0x6E];
-    u16 status_flags;
-    u8 pad1AC[0x46];
-    s16 hp;
-    u8 pad1F4[0x78];
-    u16 hit_dir_flags;
-    u8 pad26E;
-    u8 invuln_timer;
-} PlayerHitWork;
-typedef struct {
-    u8 pad0[6];
-    union {
-        s16 h;
-        struct {
-            u8 state;
-            u8 sub_state;
-        } b;
-    } state_sub;
-    u8 pad08[0x20];
-    s16 pos_x;
-    u8 pad2A[0x3C];
-    u16 rot_y;
-    u8 pad68[0x142];
-    u16 weapon_id_flags;
-    u8 pad1AC[0x3C];
-    s32 anim_seq_state;
-    u8 pad1EC[4];
-    union {
-        u16 raw;
-        struct {
-            u16 top : 3;
-            u16 rest : 13;
-        } bf;
-    } aim_pose_flags;
-} PlayerAimWork;
+typedef union {
+    u16 raw;
+    struct {
+        u16 top : 3;
+        u16 rest : 13;
+    } bf;
+} WpnAimPoseFlags;
 
 typedef s32 (*WpnAutoStateFn)();
 
@@ -306,7 +220,7 @@ extern s32 k_wpn_bowgun_bone_mask;
 extern s32 k_wpn_bowgun_room409_bounds;
 extern s32 g_sca_query_floor_y;
 extern s32 g_sca_query_hit_flags;
-extern F5_PTR_CELL(EnemyHitObj) g_enemy_ptr_list[];
+extern F5_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
 extern F5_PTR_CELL(DmgEntry) g_wpn_em_dmg_table_ptrs[];
 extern F5_FPTR_CELL(WpnAutoStateFn) k_wpn_auto_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
@@ -326,23 +240,23 @@ extern void gte_mul_matrix_asm(GteMatrix *, GteMatrix *);
 extern void gte_mul_matrix0_asm(GteMatrix *, GteMatrix *, GteMatrix *);
 extern void gte_apply_matrix_sv_asm(GteMatrix *, Vec3s *, Vec3s *);
 extern void mirror_calc_rel_matrix(void *, GteMatrix *, void *);
-extern BowgunActor *wpn_find_homing_enemy(s32 *, s16, s32, s32);
+extern Re2Actor *wpn_find_homing_enemy(s32 *, s16, s32, s32);
 extern s16 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern s16 aot_get_water_height_at(s32, s32);
 extern s32 gte_ratan(s32);
 s32 wpn_test_obb_hit_pos(PosVec *, s16, void *, HitBox *);
 s16 actor_atan2_xz(s16, s16, s16, s16);
 extern s32 pl_apply_damage(s32, s32);
-extern s32 skelanim_step_euler_keyframe(PlayerAimWork *, void *, void *, u32);
+extern s32 skelanim_step_euler_keyframe(Re2Actor *, void *, void *, u32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
 s32 wpn_step_angle_toward(s32 target_ang, s32 cur_ang, s32 step_ang, void *out_ang_ptr);
 void wpn_vec_to_yaw_pitch(Vec3s *dir_vec, Vec3s *out_angles);
 s32 wpn_atan2_12bit(s32 dx, s32 dz);
-EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags);
-s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask);
+Re2Actor *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags);
+s32 wpn_find_nearest_enemy_bone(Re2Actor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask);
 
-void wpn_bowgun_update_bolts(BowgunActor *player) {
+void wpn_bowgun_update_bolts(Re2Actor *player) {
     Vec3s v1;
     Vec3s v2;
     GteMatrix mat;
@@ -355,7 +269,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
     s32 i = BOWGUN_BOLT_COUNT;
     u8 flag = 1;
     s16 scale = FX_ONE;
-    BowgunBoltPart *p = &F5_PTR_GET(player->parts_work, BowgunBoltPart)[BOWGUN_BOLT_PART_START];
+    BowgunBoltPart *p = &F5_PTR_GET(player->parts, BowgunBoltPart)[BOWGUN_BOLT_PART_START];
     BowgunBoltPart *tp;
     BowgunBoltPart *tp2;
     u32 part_idx;
@@ -400,7 +314,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                 /* fallthrough */
             case BOWGUN_BOLT_FLY:
                 {
-                    BowgunActor *tgt;
+                    Re2Actor *tgt;
                     s16 water;
                     v1.x = 0;
                     v1.y = BOLT_FLIGHT_SPEED;
@@ -422,7 +336,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         tgt = wpn_find_homing_enemy(&p->mat.tx, (s16)v5.y, BOLT_HOMING_RANGE_SIDE, BOLT_HOMING_CONE_WIDTH);
                     }
                     part_idx = (u16)wpn_find_nearest_enemy_bone(tgt, &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
-                    tp2 = &F5_PTR_GET(tgt->parts_work, BowgunBoltPart)[part_idx];
+                    tp2 = &F5_PTR_GET(tgt->parts, BowgunBoltPart)[part_idx];
                     v3.x = (tp2->mat.tx - p->mat.tx) >> 3;
                     v3.y = (tp2->mat.ty - p->mat.ty) >> 3;
                     v3.z = (tp2->mat.tz - p->mat.tz) >> 3;
@@ -455,9 +369,9 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                         p->state = BOWGUN_BOLT_HIT_WALL_INIT;
                         p->wobble_dir = 1;
                     }
-                    F5_PTR_SET(p->hit_enemy, BowgunActor, (BowgunActor *)wpn_check_box_hit_enemies((PosVec *)&p->mat.tx, p->hitbox_yaw, (HitBox *)&bolt_hitbox, WPN_BOWGUN));
-                    if (F5_PTR_GET(p->hit_enemy, BowgunActor) != NULL) {
-                        part_idx = (u16)wpn_find_nearest_enemy_bone(F5_PTR_GET(p->hit_enemy, BowgunActor), &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
+                    F5_PTR_SET(p->hit_enemy, Re2Actor, wpn_check_box_hit_enemies((PosVec *)&p->mat.tx, p->hitbox_yaw, (HitBox *)&bolt_hitbox, WPN_BOWGUN));
+                    if (F5_PTR_GET(p->hit_enemy, Re2Actor) != NULL) {
+                        part_idx = (u16)wpn_find_nearest_enemy_bone(F5_PTR_GET(p->hit_enemy, Re2Actor), &p->mat, (u8 *)&k_wpn_bowgun_bone_mask);
                     }
                     water = aot_get_water_height_at(p->mat.tx, p->mat.tz);
                     if (water != 0) {
@@ -478,14 +392,14 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + BOLT_WATER_ESP_SCALE_BASE) | BOLT_WATER_SPLASH_ESP_ID, 0, &k_gte_identity_mtx, &v1);
                         }
                     }
-                    if (F5_PTR_GET(p->hit_enemy, BowgunActor) != NULL) {
+                    if (F5_PTR_GET(p->hit_enemy, Re2Actor) != NULL) {
                         p->state = BOWGUN_BOLT_STUCK_ENEMY_INIT;
                         p->hit_bone_idx = part_idx;
-                        F5_PTR_SET(F5_PTR_GET(p->hit_enemy, BowgunActor)->stuck_bolt_part, BowgunBoltPart, p);
-                        if (F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_CROW) {
-                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_x = v2.x;
-                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_y = v2.y;
-                            F5_PTR_GET(p->hit_enemy, BowgunActor)->hit_vel_z = v2.z;
+                        F5_PTR_STORE(F5_PTR_GET(p->hit_enemy, Re2Actor)->pad_29c, BowgunBoltPart, p);
+                        if (F5_PTR_GET(p->hit_enemy, Re2Actor)->id == EM_ID_CROW) {
+                            F5_PTR_GET(p->hit_enemy, Re2Actor)->vel_x = v2.x;
+                            F5_PTR_GET(p->hit_enemy, Re2Actor)->vel_y = v2.y;
+                            F5_PTR_GET(p->hit_enemy, Re2Actor)->spd_z = v2.z;
                         }
                     }
                 }
@@ -519,7 +433,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                 if (--p->timer == -1) {
                     p->state = BOWGUN_BOLT_DESPAWN;
                 }
-                if (((GameStateStage *)g_game_state)->stage_room_packed == BOLT_STAGE4_ROOM09_ID && actor_point_in_xz_rect(&p->mat.tx, &k_wpn_bowgun_room409_bounds) == 0) {
+                if (((WpnGameStateWords *)g_game_state)->words[0x215F8 / 4] == BOLT_STAGE4_ROOM09_ID && actor_point_in_xz_rect(&p->mat.tx, &k_wpn_bowgun_room409_bounds) == 0) {
                     p->mat.ty -= BOLT_ROOM409_SINK_STEP;
                 }
                 break;
@@ -527,7 +441,7 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                 p->flags = 0;
                 p[1].flags = 0;
                 p->state = INVALID_IDX_U8;
-                tp = &F5_PTR_GET(player->parts_work, BowgunBoltPart)[BOWGUN_OWNER_PART_IDX];
+                tp = &F5_PTR_GET(player->parts, BowgunBoltPart)[BOWGUN_OWNER_PART_IDX];
                 F5_PTR_SET(p->parent_mtx, void, &tp->mat);
                 F5_PTR_SET(p->parent_part, void, tp);
                 p->flags |= BOLT_FLAG_DETACHED;
@@ -542,14 +456,14 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->flags &= ~BOLT_FLAG_TRAIL;
                     p->timer = BOLT_STUCK_LIFETIME_DEFAULT;
                     p[1].flags &= ~BOLT_FLAG_TRAIL;
-                    if (F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_BIRKIN_G5 || F5_PTR_GET(p->hit_enemy, BowgunActor)->actor_id == EM_ID_ALLIGATOR) {
+                    if (F5_PTR_GET(p->hit_enemy, Re2Actor)->id == EM_ID_BIRKIN_G5 || F5_PTR_GET(p->hit_enemy, Re2Actor)->id == EM_ID_ALLIGATOR) {
                         p->timer = BOLT_STUCK_LIFETIME_SHORT;
                     }
                     p->state = BOWGUN_BOLT_STUCK_ENEMY_BLEED;
                     p->wobble_dir = -1;
                     p->impact_y = p->mat.ty;
                     {
-                        tp2 = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
+                        tp2 = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, Re2Actor)->parts, BowgunBoltPart)[p->hit_bone_idx];
                         v3.x = tp2->mat.tx - p->mat.tx;
                         v3.y = tp2->mat.ty - p->mat.ty;
                         v3.z = tp2->mat.tz - p->mat.tz;
@@ -566,17 +480,17 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->mat.ty += v2.y;
                     p->mat.tz += v2.z;
                     sndmgr_queue_sfx_3d(BOLT_SFX_ENEMY_HIT, &p->mat.tx);
-                    tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
+                    tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, Re2Actor)->parts, BowgunBoltPart)[p->hit_bone_idx];
                     mirror_calc_rel_matrix(&tp->mat, &p->mat, &p->rel_mtx);
                     F5_PTR_SET(p->parent_mtx, void, &tp->mat);
                     F5_PTR_SET(p->parent_part, void, tp);
                     p->flags &= ~BOLT_FLAG_DETACHED;
-                    if (!(F5_PTR_GET(p->hit_enemy, BowgunActor)->flags & ENEMY_FLAG_NO_BLOOD)) {
-                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
+                    if (!((u32)F5_PTR_GET(p->hit_enemy, Re2Actor)->be_flg & ENEMY_FLAG_NO_BLOOD)) {
+                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, Re2Actor)->parts, BowgunBoltPart)[p->hit_bone_idx];
                         v1.x = p->rel_tx;
                         v1.y = p->rel_ty;
                         v1.z = p->rel_tz;
-                        esp_spawn_basic((((F5_PTR_GET(p->hit_enemy, BowgunActor)->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | BOLT_BLOOD_SPRAY_ESP_LOW, (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
+                        esp_spawn_basic(((((u32)F5_PTR_GET(p->hit_enemy, Re2Actor)->be_flg >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | BOLT_BLOOD_SPRAY_ESP_LOW, (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
                     }
                 }
                 /* fallthrough */
@@ -585,12 +499,12 @@ void wpn_bowgun_update_bolts(BowgunActor *player) {
                     p->state = BOWGUN_BOLT_DESPAWN;
                 }
                 if (!(p->timer & 3)) {
-                    if (!(F5_PTR_GET(p->hit_enemy, BowgunActor)->flags & ENEMY_FLAG_NO_BLOOD)) {
-                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, BowgunActor)->parts_work, BowgunBoltPart)[p->hit_bone_idx];
+                    if (!((u32)F5_PTR_GET(p->hit_enemy, Re2Actor)->be_flg & ENEMY_FLAG_NO_BLOOD)) {
+                        tp = &F5_PTR_GET(F5_PTR_GET(p->hit_enemy, Re2Actor)->parts, BowgunBoltPart)[p->hit_bone_idx];
                         v1.x = p->rel_tx;
                         v1.y = p->rel_ty;
                         v1.z = p->rel_tz;
-                        esp_spawn_basic((((F5_PTR_GET(p->hit_enemy, BowgunActor)->flags >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | (((actor_rand_u8() & BYTE_MASK) + BOLT_BLOOD_DRIP_SCALE_BASE) * 2), (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
+                        esp_spawn_basic(((((u32)F5_PTR_GET(p->hit_enemy, Re2Actor)->be_flg >> ENEMY_BLOOD_TYPE_SHIFT) & ENEMY_BLOOD_TYPE_MASK) << 16) | (((actor_rand_u8() & BYTE_MASK) + BOLT_BLOOD_DRIP_SCALE_BASE) * 2), (s16)(p->flight_yaw - ANGLE_180), &tp->mat, &v1);
                     }
                 }
                 break;
@@ -652,10 +566,10 @@ s32 wpn_atan2_12bit(s32 dx, s32 dz) {
     return ret;
 }
 
-EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags) {
+Re2Actor *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags) {
     Re2GameState *g = (Re2GameState *)g_game_state;
-    EnemyHitObj *ret = 0;
-    EnemyHitObjPtrCell *pp;
+    Re2Actor *ret = 0;
+    Re2ActorPtrCell *pp;
     u32 sh;
     u8 one = 1;
     u8 active;
@@ -670,65 +584,65 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
     pp = g_enemy_ptr_list;
     sh = hit_flags >> 28;
     do {
-        EnemyHitObj *o = F5_PTR_GET(*pp, EnemyHitObj);
-        if ((o->flags & BE_FLAG_ALIVE) && o->invuln_timer == 0 && o->hp >= 0 && !(o->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
+        Re2Actor *o = F5_PTR_GET(*pp, Re2Actor);
+        if ((o->be_flg & BE_FLAG_ALIVE) && o->invuln_timer == 0 && o->hp >= 0 && !(o->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
             s32 y0;
-            o->hit_dir_flags &= HIT_DIR_KEEP_HIGH_MASK;
-            y0 = o->pos_y + o->center_y_off + WPN_HIT_Y_MARGIN;
-            if ((u32)(y0 + o->half_height - origin->y) < (u32)((o->half_height + WPN_HIT_Y_MARGIN) * 2)) {
-                hitbox->half_d += o->hit_radius_bonus >> 2;
-                hitbox->half_w += o->hit_radius_bonus >> 2;
-                if (wpn_test_obb_hit_pos(origin, yaw, o->world_mtx, hitbox) != 0) {
-                    u16 flg = o->hit_dir_flags | 1;
+            o->init_param_c &= HIT_DIR_KEEP_HIGH_MASK;
+            y0 = o->pos_y.w + o->col_y_min + WPN_HIT_Y_MARGIN;
+            if ((u32)(y0 + (u16)o->col_y_max - origin->y) < (u32)(((u16)o->col_y_max + WPN_HIT_Y_MARGIN) * 2)) {
+                hitbox->half_d += o->ai_dist_val >> 2;
+                hitbox->half_w += o->ai_dist_val >> 2;
+                if (wpn_test_obb_hit_pos(origin, yaw, &o->col_x, hitbox) != 0) {
+                    u16 flg = (u16)o->init_param_c | 1;
                     ret = o;
-                    ret->hit_dir_flags = flg;
+                    ret->init_param_c = flg;
                     if (hit_flags & WPN_HIT_FLAG_PIERCE) {
                         DmgEntry *dmg;
-                        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
+                        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->id - EM_ID_ZOMBIE_COP], DmgEntry);
                         dmg += (hit_flags & HALFWORD_MASK) - 1;
                         ret->hp -= (dmg->dmg_packed >> (sh * WPN_DMG_FIELD_BITS)) & WPN_DMG_VALUE_MASK;
-                        if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL) {
-                            ret->prev_state = ret->state.l;
+                        if (ret->routine.word != RE2_RTN_DAMAGE_SPECIAL) {
+                            ret->saved_state = ret->routine.word;
                         }
-                        ret->state.l = RE2_RTN_DAMAGE_0;
+                        ret->routine.word = RE2_RTN_DAMAGE_0;
                         if (ret->hp < 0) {
-                            ret->state.l = RE2_RTN_DEAD_0;
+                            ret->routine.word = RE2_RTN_DEAD_0;
                         }
                         ret->hit_zone = one;
                         if (hit_flags & WPN_HIT_FLAG_CHECK_HEIGHT) {
-                            s32 half = ret->center_y_off >> 1;
-                            if (ret->pos_y + half < origin->y) {
+                            s32 half = ret->col_y_min >> 1;
+                            if (ret->pos_y.w + half < origin->y) {
                                 ret->hit_zone = 0;
                             }
-                            if (ret->flags & ENEMY_FLAG_HAS_UPPER_ZONE) {
-                                if (origin->y < ret->pos_y + half * 2 + half) {
+                            if (ret->be_flg & ENEMY_FLAG_HAS_UPPER_ZONE) {
+                                if (origin->y < ret->pos_y.w + half * 2 + half) {
                                     ret->hit_zone = 2;
                                 }
                             }
                         }
-                        ret->state.b.b1 = hit_flags;
+                        ret->routine.bytes.routine_1 = hit_flags;
                         ret->hit_zone += sh * 3;
                         ret->invuln_timer &= S8_SIGN_BIT;
                         ret->invuln_timer |= (dmg->stun_flags >> 9) & BIT_MASK_7;
                         {
-                            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
-                            ang -= ret->rot_y;
+                            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.lo, ret->pos_z.s.lo);
+                            ang -= ret->rot_y.s;
                             if (((ang + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
-                                ret->hit_dir_flags |= HIT_DIR_FLAG_FRONT;
+                                ret->init_param_c |= HIT_DIR_FLAG_FRONT;
                             }
                             if (((ang + ANGLE_135) & ANGLE_MASK) < ANGLE_90) {
-                                ret->hit_dir_flags |= HIT_DIR_FLAG_RIGHT;
+                                ret->init_param_c |= HIT_DIR_FLAG_RIGHT;
                             }
                             if (((ang - ANGLE_45) & ANGLE_MASK) < ANGLE_90) {
-                                ret->hit_dir_flags |= HIT_DIR_FLAG_LEFT;
+                                ret->init_param_c |= HIT_DIR_FLAG_LEFT;
                             }
                         }
                     } else {
                         break;
                     }
                 } else {
-                    hitbox->half_d -= o->hit_radius_bonus >> 2;
-                    hitbox->half_w -= o->hit_radius_bonus >> 2;
+                    hitbox->half_d -= o->ai_dist_val >> 2;
+                    hitbox->half_w -= o->ai_dist_val >> 2;
                 }
             }
         }
@@ -736,55 +650,55 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
         if ((F5_PTR_ADDR(ret) << 1) & 1U) {
             pp++;
         }
-    } while (pp != F5_PTR_GET(g->enemy_list_end, EnemyHitObjPtrCell));
+    } while (pp != F5_PTR_GET(g->enemy_list_end, Re2ActorPtrCell));
 
     if (hit_flags & WPN_HIT_FLAG_PIERCE) {
         return ret;
     }
     if (ret != 0) {
         DmgEntry *dmg;
-        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->actor_id - EM_ID_ZOMBIE_COP], DmgEntry);
+        dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[ret->id - EM_ID_ZOMBIE_COP], DmgEntry);
         dmg += (hit_flags & HALFWORD_MASK) - 1;
         ret->hp -= (dmg->dmg_packed >> (sh * WPN_DMG_FIELD_BITS)) & WPN_DMG_VALUE_MASK;
-        if (ret->state.l != RE2_RTN_DAMAGE_SPECIAL && ret->state.l != RE2_RTN_DEAD_SPECIAL) {
-            ret->prev_state = ret->state.l;
+        if (ret->routine.word != RE2_RTN_DAMAGE_SPECIAL && ret->routine.word != RE2_RTN_DEAD_SPECIAL) {
+            ret->saved_state = ret->routine.word;
         }
-        ret->state.l = RE2_RTN_DAMAGE_0;
+        ret->routine.word = RE2_RTN_DAMAGE_0;
         if (ret->hp < 0) {
-            ret->state.l = RE2_RTN_DEAD_0;
+            ret->routine.word = RE2_RTN_DEAD_0;
         }
         ret->hit_zone = 1;
         if (hit_flags & WPN_HIT_FLAG_CHECK_HEIGHT) {
-            s32 half = ret->center_y_off >> 1;
-            if (ret->pos_y + half < origin->y) {
+            s32 half = ret->col_y_min >> 1;
+            if (ret->pos_y.w + half < origin->y) {
                 ret->hit_zone = 0;
             }
-            if (ret->flags & ENEMY_FLAG_HAS_UPPER_ZONE) {
-                if (origin->y < ret->pos_y + half * 2 + half) {
+            if (ret->be_flg & ENEMY_FLAG_HAS_UPPER_ZONE) {
+                if (origin->y < ret->pos_y.w + half * 2 + half) {
                     ret->hit_zone = 2;
                 }
             }
         }
         if (hit_flags & WPN_HIT_FLAG_FLOOR_LOW_ZONE) {
-            if (ret->floor_no == F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, EnemyHitObj)->floor_no) {
+            if (ret->floor_no == F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->floor_no) {
                 ret->hit_zone = 0;
             }
         }
-        ret->state.b.b1 = hit_flags;
+        ret->routine.bytes.routine_1 = hit_flags;
         ret->hit_zone += sh * 3;
         ret->invuln_timer &= S8_SIGN_BIT;
         ret->invuln_timer |= (dmg->stun_flags >> 9) & BIT_MASK_7;
         {
-            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.l, ret->pos_z.s.l);
-            ang -= ret->rot_y;
+            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.lo, ret->pos_z.s.lo);
+            ang -= ret->rot_y.s;
             if (((ang + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
-                ret->hit_dir_flags |= HIT_DIR_FLAG_FRONT;
+                ret->init_param_c |= HIT_DIR_FLAG_FRONT;
             }
             if (((ang + ANGLE_135) & ANGLE_MASK) < ANGLE_90) {
-                ret->hit_dir_flags |= HIT_DIR_FLAG_RIGHT;
+                ret->init_param_c |= HIT_DIR_FLAG_RIGHT;
             }
             if (((ang - ANGLE_45) & ANGLE_MASK) < ANGLE_90) {
-                ret->hit_dir_flags |= HIT_DIR_FLAG_LEFT;
+                ret->init_param_c |= HIT_DIR_FLAG_LEFT;
             }
         }
         return ret;
@@ -792,11 +706,11 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
     return 0;
 }
 
-PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg) {
-    PlayerHitWork *pl;
-    F5_PTR_CELL(PlayerHitWork) *pp;
+Re2Actor *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg) {
+    Re2Actor *pl;
+    F5_PTR_CELL(Re2Actor) *pp;
     s32 i;
-    PlayerHitWork *ret;
+    Re2Actor *ret;
     s32 cnt;
     s32 dx, dz;
 
@@ -806,28 +720,28 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
     if (((Re2GameState *)g_game_state)->status_flg & GAME_STATUS_PARTNER_ACTIVE) {
         cnt = 2;
     }
-    pp = ((Re2GameState *)g_game_state)->target_actor_ptrs;
+    pp = (F5_PTR_CELL(Re2Actor) *)((Re2GameState *)g_game_state)->target_actor_ptrs;
     do {
-        pl = F5_PTR_GET(*pp, PlayerHitWork);
-        if (!(pl->flags & BE_FLAG_ALIVE) || pl->invuln_timer != 0 || pl->hp < 0 || (pl->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
+        pl = F5_PTR_GET(*pp, Re2Actor);
+        if (!(pl->be_flg & BE_FLAG_ALIVE) || pl->invuln_timer != 0 || pl->hp < 0 || (pl->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
             pp++;
             i++;
         } else {
-            pl->hit_dir_flags &= HIT_DIR_KEEP_HIGH_MASK;
-            if ((u32)((pl->pos_y + pl->center_y_off + pl->half_height) - origin->y) < (u32)(pl->half_height * 2)) {
-                dx = origin->x - pl->pos_x;
-                dz = origin->z - pl->pos_z;
+            pl->init_param_c &= HIT_DIR_KEEP_HIGH_MASK;
+            if ((u32)((pl->pos_y.w + pl->col_y_min + (u16)pl->col_y_max) - origin->y) < (u32)((u16)pl->col_y_max * 2)) {
+                dx = origin->x - pl->pos_x.w;
+                dz = origin->z - pl->pos_z.w;
                 if (gte_sqrt_u32(dx * dx + dz * dz) < radius) {
                     ret = pl;
-                    ret->state = RE2_RTN_DAMAGE_0;
+                    ret->routine.s_word = RE2_RTN_DAMAGE_0;
                     if (i != 0) {
                         ret->hp -= dmg;
                         ((Re2GameState *)g_game_state)->extra_flags -= dmg;
                         if (ret->hp < 0) {
-                            ret->state = RE2_RTN_DEAD_0;
+                            ret->routine.s_word = RE2_RTN_DEAD_0;
                         }
                     } else if (pl_apply_damage(dmg, 0) == 2) {
-                        ret->state = RE2_RTN_DEAD_0;
+                        ret->routine.s_word = RE2_RTN_DEAD_0;
                     }
                 }
             }
@@ -836,9 +750,9 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
         }
     } while (--cnt != 0);
     if ((F5_PTR_ADDR(origin) << 1) & 1U) {
-        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
-        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
-        pp = F5_PTR(F5_PTR_CELL(PlayerHitWork), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        pp = F5_PTR(F5_PTR_CELL(Re2Actor), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        pp = F5_PTR(F5_PTR_CELL(Re2Actor), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
+        pp = F5_PTR(F5_PTR_CELL(Re2Actor), F5_PTR_ADDR(pp) + F5_PTR_ADDR(origin));
         i += (s32)F5_PTR_ADDR(origin);
         i += (s32)F5_PTR_ADDR(origin);
         i += (s32)F5_PTR_ADDR(origin);
@@ -847,7 +761,7 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
     return ret;
 }
 
-s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask) {
+s32 wpn_find_nearest_enemy_bone(Re2Actor *enemy, GteMatrix *bolt_mtx, u8 *bone_mask) {
     s32 dx;
     s32 dz;
     s32 dy;
@@ -860,14 +774,14 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bon
     BowgunBoltPart *part;
 
     best_dist = S32_MAX_VAL;
-    if (enemy->actor_id < EM_ID_MIN_U) {
+    if (enemy->id < EM_ID_MIN_U) {
         return 0;
     }
     count = 4;
-    bone_ptr = &bone_mask[(enemy->actor_id * 8) - WPN_BONE_MASK_BASE_OFF];
+    bone_ptr = &bone_mask[(enemy->id * 8) - WPN_BONE_MASK_BASE_OFF];
     idx = 0;
     do {
-        part = &F5_PTR_GET(enemy->parts_work, BowgunBoltPart)[*bone_ptr];
+        part = &F5_PTR_GET(enemy->parts, BowgunBoltPart)[*bone_ptr];
         dy = part->mat.ty - bolt_mtx->ty;
         if (dy < 0) {
             dy = -dy;
@@ -886,66 +800,66 @@ s32 wpn_find_nearest_enemy_bone(BowgunActor *enemy, GteMatrix *bolt_mtx, u8 *bon
     return best_packed;
 }
 
-void wpn_dispatch_auto_weapon_state(PlayerAimWork *player) {
-    F5_FPTR_GET(k_wpn_auto_state_table[player->state_sub.b.state], WpnAutoStateFn)();
+void wpn_dispatch_auto_weapon_state(Re2Actor *player) {
+    F5_FPTR_GET(k_wpn_auto_state_table[player->routine.bytes.routine_2], WpnAutoStateFn)();
 }
 
-void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {
+void wpn_action_hold_aim_heavy(Re2Actor *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {
     s16 tbl[5] = { 0, WPN_AIM_ANIM_DOWN, WPN_AIM_ANIM_MID, 0, WPN_AIM_ANIM_UP };
-    u16 idx = player->aim_pose_flags.raw >> 13;
+    u16 idx = ((WpnAimPoseFlags *)&player->target_dist)->raw >> 13;
 
-    if (player->state_sub.b.sub_state == 0) {
+    if (player->routine.bytes.routine_3 == 0) {
         if ((F5_PTR_ADDR(player) << 1) & 1U) {
             idx = pad_input;
         }
-        player->state_sub.b.sub_state = 1;
-        player->anim_seq_state = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
+        player->routine.bytes.routine_3 = 1;
+        player->anim_state.s_word = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
         ((Re2GameState *)g_game_state)->hud_flg |= WPN_STATUS_AIMING_HEAVY;
     }
 
     if (!(pad_input & WPN_PAD_AIM)) {
-        player->state_sub.h = WPN_STATE_LOWER_AIM;
+        player->routine.s16s.lo = WPN_STATE_LOWER_AIM;
         return;
     }
 
-    if ((player->weapon_id_flags & WPN_ID_MASK) != WPN_SPARK_SHOT && (player->weapon_id_flags & WPN_ID_MASK) != WPN_GATLING_GUN) {
+    if ((player->status_flags & WPN_ID_MASK) != WPN_SPARK_SHOT && (player->status_flags & WPN_ID_MASK) != WPN_GATLING_GUN) {
         s32 sy = ((Re2GameState *)g_game_state)->stick_y;
         if ((pad_input & WPN_PAD_UP) || k_analog_stick_deadzone_pos_y < sy) {
-            if (!(player->aim_pose_flags.raw & AIM_POSE_UP_BIT)) {
-                player->state_sub.b.sub_state = 0;
-                idx = (player->aim_pose_flags.raw & AIM_POSE_KEEP_MASK) | AIM_POSE_UP_BIT;
-                player->aim_pose_flags.raw = idx;
+            if (!(((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_UP_BIT)) {
+                player->routine.bytes.routine_3 = 0;
+                idx = (((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_KEEP_MASK) | AIM_POSE_UP_BIT;
+                ((WpnAimPoseFlags *)&player->target_dist)->raw = idx;
                 return;
             }
         }
         if ((pad_input & WPN_PAD_DOWN) || sy < k_analog_stick_deadzone_neg_y) {
-            if (!(player->aim_pose_flags.raw & AIM_POSE_DOWN_BIT)) {
-                player->state_sub.b.sub_state = 0;
-                player->aim_pose_flags.raw = (player->aim_pose_flags.raw & AIM_POSE_KEEP_MASK) | AIM_POSE_DOWN_BIT;
+            if (!(((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_DOWN_BIT)) {
+                player->routine.bytes.routine_3 = 0;
+                ((WpnAimPoseFlags *)&player->target_dist)->raw = (((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_KEEP_MASK) | AIM_POSE_DOWN_BIT;
                 return;
             }
         }
-        if (!(pad_input & WPN_PAD_VERT_MASK) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(player->aim_pose_flags.raw & AIM_POSE_MID_BIT)) {
-            player->state_sub.b.sub_state = 0;
-            player->aim_pose_flags.raw = (player->aim_pose_flags.raw & AIM_POSE_KEEP_MASK) | AIM_POSE_MID_BIT;
+        if (!(pad_input & WPN_PAD_VERT_MASK) && k_analog_stick_deadzone_pos_y >= sy && sy >= k_analog_stick_deadzone_neg_y && !(((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_MID_BIT)) {
+            player->routine.bytes.routine_3 = 0;
+            ((WpnAimPoseFlags *)&player->target_dist)->raw = (((WpnAimPoseFlags *)&player->target_dist)->raw & AIM_POSE_KEEP_MASK) | AIM_POSE_MID_BIT;
             return;
         }
     }
 
     if (!(((Re2GameState *)g_game_state)->ctrl_flg & 1)) {
         if (((Re2GameState *)g_game_state)->pad_trig & WPN_PAD_QUICK_TURN) {
-            player->state_sub.h = WPN_STATE_QUICK_TURN;
+            player->routine.s16s.lo = WPN_STATE_QUICK_TURN;
         }
     }
 
     if (pad_input & WPN_PAD_FIRE) {
-        if (statmenu_has_weapon_ammo(player->weapon_id_flags & WPN_ID_MASK) != 0) {
-            player->state_sub.h = WPN_STATE_FIRE;
+        if (statmenu_has_weapon_ammo(player->status_flags & WPN_ID_MASK) != 0) {
+            player->routine.s16s.lo = WPN_STATE_FIRE;
             return;
         }
         if (((Re2GameState *)g_game_state)->pad_trig_18268 & WPN_PAD_FIRE) {
             if (statmenu_can_reload_equipped()) {
-                player->state_sub.h = WPN_STATE_RELOAD;
+                player->routine.s16s.lo = WPN_STATE_RELOAD;
             } else {
                 sndmgr_queue_sfx_3d(WPN_SFX_DRY_FIRE, &player->pos_x);
             }
@@ -955,10 +869,10 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
     {
         s32 sx = ((Re2GameState *)g_game_state)->stick_x;
         if ((pad_input & WPN_PAD_LEFT) || sx < k_analog_stick_deadzone_neg_x) {
-            player->rot_y -= WPN_HEAVY_AIM_TURN_STEP;
+            player->rot_y.u -= WPN_HEAVY_AIM_TURN_STEP;
         }
         if ((pad_input & WPN_PAD_RIGHT) || k_analog_stick_deadzone_pos_x < sx) {
-            player->rot_y += WPN_HEAVY_AIM_TURN_STEP;
+            player->rot_y.u += WPN_HEAVY_AIM_TURN_STEP;
         }
     }
 

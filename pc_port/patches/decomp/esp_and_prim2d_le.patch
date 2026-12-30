@@ -132,7 +132,7 @@
          if (--quad_count != 0) {
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
-@@ -1473,17 +1473,17 @@
+@@ -1454,17 +1454,17 @@
          while (count != 0) {
              src_end--;
              dst_end--;

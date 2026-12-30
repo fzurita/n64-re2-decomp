@@ -27,21 +27,42 @@ typedef enum AudioStreamDecodeState {
 
 typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
 
-typedef struct AudStream {
-    u8 pad0[0x190];
+typedef struct AudioStreamMesgQueue {
+    F5_PTR_CELL(void) mtqueue;
+    F5_PTR_CELL(void) fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    F5_PTR_CELL(void) msg;
+} AudioStreamMesgQueue;
+
+typedef struct AudioStreamWork {
+    s16 dp0[160];
+    s32 v[9];
+    s16 msr;
+    s16 nrp;
+    s16 LARpp[2][8];
+    s16 j;
+    s16 frame_bits_a_s16;
+    s16 frame_bits_b_s16;
     F5_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
     s32 src_buf_ptr_s32;
     u32 frame_buf_ptr_u32;
     u32 buf_size_u32;
-    u8 dst_buf_ptr_u8[4];
-    u32 stream_pos_packed_u32;
-    u32 stream_len_packed_u32;
-    u8 pad1AC[0xFF4];
+    union {
+        u32 bit_ring_u32[1024];
+        struct {
+            u8 dst_buf_ptr_u8[4];
+            u32 stream_pos_packed_u32;
+            u32 stream_len_packed_u32;
+        } hdr;
+    } ring;
     u16 stream_frames_hi_u16;
     u16 stream_bytes_lo_u16;
     u32 bytes_left_u32;
     u32 reload_size_u32;
-    u8 mesg_queue_id_u8[0x1C];
+    AudioStreamMesgQueue mesg_queue;
+    F5_PTR_CELL(void) mesg_slot;
     u32 bits_total_u32;
     u32 decoded_bytes_u32;
     u32 recv_pos_u32;
@@ -50,27 +71,12 @@ typedef struct AudStream {
     u8 msg_pending_u8;
     u8 stream_state_u8;
     u8 pump_frame_count_u8;
-} AudStream;
-
-typedef struct AudStreamGsmBits {
-    u8 pad0[0x18A];
-    s16 frame_bits_a_s16;
-    s16 frame_bits_b_s16;
-    u8 pad18E[0x12];
-    u32 bit_ring_ptr_u32[1024];
-    u8 pad11A0[0x28];
-    s32 bit_pos_s32;
-} AudStreamGsmBits;
-
-typedef union AudStreamU {
-    AudStream a;
-    AudStreamGsmBits g;
-} AudStreamU;
+} AudioStreamWork;
 
 extern void bzero(void *, unsigned long);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 osRecvMesg(void *, void *, s32);
-extern s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf);
+extern s32 gsm_frame_bits_decode(AudioStreamWork *pStream, u8 *pcmOutBuf);
 
 void audio_stream_slot_init(STREAM_SLOT_N64 *st, int gate_val_194, void *store_val_198,
                  u32 store_val_19c, F5_RET_ABI(void *, int) gate_val_190) {
@@ -100,70 +106,70 @@ void audio_stream_slot_init(STREAM_SLOT_N64 *st, int gate_val_194, void *store_v
   return;
 }
 
-void audio_stream_decode_pump(AudStreamU *pAudStream) {
-    s32 cnt = pAudStream->a.pump_frame_count_u8;
-    if (pAudStream->a.msg_pending_u8 != 0) {
-        if (osRecvMesg(pAudStream->a.mesg_queue_id_u8, 0, 0) >= 0) {
-            if (pAudStream->a.recv_pos_u32 == 0) {
-                pAudStream->a.bits_total_u32 = GSM_HEADER_BITS;
-                pAudStream->a.stream_frames_hi_u16 = F5_BE32(pAudStream->a.stream_pos_packed_u32) >> 16;
-                pAudStream->a.stream_bytes_lo_u16 = F5_BE32(pAudStream->a.stream_pos_packed_u32);
-                pAudStream->a.bytes_left_u32 = F5_BE32(pAudStream->a.stream_len_packed_u32) & GSM_STREAM_LEN_MASK_U;
+void audio_stream_decode_pump(AudioStreamWork *pAudStream) {
+    s32 cnt = pAudStream->pump_frame_count_u8;
+    if (pAudStream->msg_pending_u8 != 0) {
+        if (osRecvMesg(&pAudStream->mesg_queue, 0, 0) >= 0) {
+            if (pAudStream->recv_pos_u32 == 0) {
+                pAudStream->bits_total_u32 = GSM_HEADER_BITS;
+                pAudStream->stream_frames_hi_u16 = F5_BE32(pAudStream->ring.hdr.stream_pos_packed_u32) >> 16;
+                pAudStream->stream_bytes_lo_u16 = F5_BE32(pAudStream->ring.hdr.stream_pos_packed_u32);
+                pAudStream->bytes_left_u32 = F5_BE32(pAudStream->ring.hdr.stream_len_packed_u32) & GSM_STREAM_LEN_MASK_U;
             }
-            pAudStream->a.recv_pos_u32 += GSM_DMA_CHUNK_BYTES;
-            if (pAudStream->a.bytes_left_u32 > GSM_DMA_CHUNK_WORDS_U) {
-                pAudStream->a.bytes_left_u32 -= GSM_DMA_CHUNK_WORDS;
+            pAudStream->recv_pos_u32 += GSM_DMA_CHUNK_BYTES;
+            if (pAudStream->bytes_left_u32 > GSM_DMA_CHUNK_WORDS_U) {
+                pAudStream->bytes_left_u32 -= GSM_DMA_CHUNK_WORDS;
             } else {
-                pAudStream->a.bytes_left_u32 = 0;
+                pAudStream->bytes_left_u32 = 0;
             }
-            pAudStream->a.msg_pending_u8 = 0;
+            pAudStream->msg_pending_u8 = 0;
         }
     }
-    if (pAudStream->a.msg_pending_u8 == 0) {
-        if (pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_PRIMING || pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_READY || pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_PLAYING) {
-            if (pAudStream->a.recv_pos_u32 - pAudStream->a.decoded_bytes_u32 <= GSM_RING_LOW_WATER_BYTES_U) {
+    if (pAudStream->msg_pending_u8 == 0) {
+        if (pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_PRIMING || pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_READY || pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_PLAYING) {
+            if (pAudStream->recv_pos_u32 - pAudStream->decoded_bytes_u32 <= GSM_RING_LOW_WATER_BYTES_U) {
                 s32 n;
-                if (pAudStream->a.recv_pos_u32 == 0) {
+                if (pAudStream->recv_pos_u32 == 0) {
                     n = GSM_DMA_CHUNK_BYTES;
-                } else if (pAudStream->a.bytes_left_u32 <= GSM_DMA_CHUNK_WORDS_U) {
-                    n = pAudStream->a.bytes_left_u32 * 4;
+                } else if (pAudStream->bytes_left_u32 <= GSM_DMA_CHUNK_WORDS_U) {
+                    n = pAudStream->bytes_left_u32 * 4;
                 } else {
                     n = GSM_DMA_CHUNK_BYTES;
                 }
                 if (n > 0) {
-                    pAudStream->a.msg_pending_u8 = 1;
-                    F5_FPTR_GET(pAudStream->a.decode_submit_fn, GsmDecodeSubmitFn)(pAudStream->a.src_buf_ptr_s32 + pAudStream->a.recv_pos_u32, F5_PTR_ADDR(pAudStream->a.dst_buf_ptr_u8) + (pAudStream->a.recv_pos_u32 & GSM_RING_OFFSET_MASK), n, pAudStream->a.mesg_queue_id_u8);
+                    pAudStream->msg_pending_u8 = 1;
+                    F5_FPTR_GET(pAudStream->decode_submit_fn, GsmDecodeSubmitFn)(pAudStream->src_buf_ptr_s32 + pAudStream->recv_pos_u32, F5_PTR_ADDR(pAudStream->ring.hdr.dst_buf_ptr_u8) + (pAudStream->recv_pos_u32 & GSM_RING_OFFSET_MASK), n, &pAudStream->mesg_queue);
                 }
             }
         }
     }
-    while (pAudStream->a.write_pos_u32 - pAudStream->a.decode_base_pos_u32 < pAudStream->a.buf_size_u32 - GSM_PCM_FRAME_SAMPLES) {
-        if (pAudStream->a.stream_state_u8 != AUDIO_STREAM_STATE_PRIMING && pAudStream->a.stream_frames_hi_u16 == 0) {
+    while (pAudStream->write_pos_u32 - pAudStream->decode_base_pos_u32 < pAudStream->buf_size_u32 - GSM_PCM_FRAME_SAMPLES) {
+        if (pAudStream->stream_state_u8 != AUDIO_STREAM_STATE_PRIMING && pAudStream->stream_frames_hi_u16 == 0) {
             break;
         }
-        if ((pAudStream->a.recv_pos_u32 == 0 || pAudStream->a.bytes_left_u32 != 0) && (pAudStream->a.recv_pos_u32 - pAudStream->a.decoded_bytes_u32 < GSM_MIN_FRAME_BYTES_U)) {
+        if ((pAudStream->recv_pos_u32 == 0 || pAudStream->bytes_left_u32 != 0) && (pAudStream->recv_pos_u32 - pAudStream->decoded_bytes_u32 < GSM_MIN_FRAME_BYTES_U)) {
             break;
         }
         if (cnt <= 0) {
             break;
         }
-        gsm_frame_bits_decode(pAudStream, F5_PTR(u8, pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8));
-        pAudStream->a.decoded_bytes_u32 = (pAudStream->a.bits_total_u32 >> 3) & ~3;
-        pAudStream->a.write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
-        if (--pAudStream->a.stream_frames_hi_u16 == 0) {
-            pAudStream->a.reload_size_u32 = pAudStream->a.buf_size_u32;
+        gsm_frame_bits_decode(pAudStream, F5_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8));
+        pAudStream->decoded_bytes_u32 = (pAudStream->bits_total_u32 >> 3) & ~3;
+        pAudStream->write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
+        if (--pAudStream->stream_frames_hi_u16 == 0) {
+            pAudStream->reload_size_u32 = pAudStream->buf_size_u32;
         }
         cnt--;
     }
-    if ((pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_PLAYING || pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_DRAINING) && (pAudStream->a.stream_frames_hi_u16 == 0)) {
-        while (pAudStream->a.write_pos_u32 - pAudStream->a.decode_base_pos_u32 < pAudStream->a.buf_size_u32 - GSM_PCM_FRAME_SAMPLES && cnt > 0) {
-            bzero(F5_PTR(u8, pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8), GSM_PCM_FRAME_BYTES);
-            pAudStream->a.write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
+    if ((pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_PLAYING || pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_DRAINING) && (pAudStream->stream_frames_hi_u16 == 0)) {
+        while (pAudStream->write_pos_u32 - pAudStream->decode_base_pos_u32 < pAudStream->buf_size_u32 - GSM_PCM_FRAME_SAMPLES && cnt > 0) {
+            bzero(F5_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8), GSM_PCM_FRAME_BYTES);
+            pAudStream->write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
             cnt--;
         }
     }
-    if (pAudStream->a.stream_state_u8 == AUDIO_STREAM_STATE_PRIMING && pAudStream->a.write_pos_u32 - pAudStream->a.decode_base_pos_u32 >= pAudStream->a.buf_size_u32 - GSM_PCM_FRAME_BYTES) {
-        pAudStream->a.stream_state_u8 = AUDIO_STREAM_STATE_READY;
+    if (pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_PRIMING && pAudStream->write_pos_u32 - pAudStream->decode_base_pos_u32 >= pAudStream->buf_size_u32 - GSM_PCM_FRAME_BYTES) {
+        pAudStream->stream_state_u8 = AUDIO_STREAM_STATE_READY;
     }
 }
 

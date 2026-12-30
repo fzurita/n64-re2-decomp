@@ -34,22 +34,36 @@
 
 typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
 
-typedef struct AudStream {
-    u8 pad0[0x190];
+typedef struct GsmMesgQueue {
+    F5_PTR_CELL(void) mtqueue;
+    F5_PTR_CELL(void) fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    F5_PTR_CELL(void) msg;
+} GsmMesgQueue;
+
+typedef struct GsmAudioStream {
+    s16 dp0[160];
+    s32 v[9];
+    s16 msr;
+    s16 nrp;
+    s16 LARpp[2][8];
+    s16 j;
+    s16 frame_bits_a_s16;
+    s16 frame_bits_b_s16;
     F5_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
     s32 src_buf_ptr_s32;
     u32 frame_buf_ptr_u32;
     u32 buf_size_u32;
-    u8 dst_buf_ptr_u8[4];
-    u32 stream_pos_packed_u32;
-    u32 stream_len_packed_u32;
-    u8 pad1AC[0xFF4];
+    u32 bit_ring_ptr_u32[1024];
     u16 stream_frames_hi_u16;
     u16 stream_bytes_lo_u16;
     u32 bytes_left_u32;
     u32 reload_size_u32;
-    u8 mesg_queue_id_u8[0x1C];
-    u32 bits_total_u32;
+    GsmMesgQueue mesg_queue;
+    F5_PTR_CELL(void) mesg_slot;
+    s32 bit_pos_s32;
     u32 decoded_bytes_u32;
     u32 recv_pos_u32;
     u32 decode_base_pos_u32;
@@ -57,25 +71,13 @@ typedef struct AudStream {
     u8 msg_pending_u8;
     u8 stream_state_u8;
     u8 pump_frame_count_u8;
-} AudStream;
-
-typedef struct AudStreamGsmBits {
-    u8 pad0[0x18A];
-    s16 frame_bits_a_s16;
-    s16 frame_bits_b_s16;
-    u8 pad18E[0x12];
-    u32 bit_ring_ptr_u32[1024];
-    u8 pad11A0[0x28];
-    s32 bit_pos_s32;
-} AudStreamGsmBits;
-
-typedef union AudStreamU {
-    AudStream a;
-    AudStreamGsmBits g;
-} AudStreamU;
+} GsmAudioStream;
 
 struct gsm_state {
-    u8 pad0[0x168];
+    s16 dp0[160];
+    s32 v[9];
+    s16 msr;
+    s16 nrp;
     s16 LARpp[2][8];
     s16 j;
 };
@@ -174,7 +176,7 @@ s32 gsm_decode(void *S, u8 *c, void *target) {
     return 0;
 }
 
-static __inline__ void decode_subframes(AudStreamU *S, s16 *LARcr, s16 *Ncr, s16 *bcr, s16 *Mcr, s16 *xmaxcr, s16 *xMcr, u8 *s) {
+static __inline__ void decode_subframes(GsmAudioStream *S, s16 *LARcr, s16 *Ncr, s16 *bcr, s16 *Mcr, s16 *xmaxcr, s16 *xMcr, u8 *s) {
     u8 erp[80];
     s32 j;
 
@@ -210,7 +212,7 @@ static __inline__ void decode_subframes(AudStreamU *S, s16 *LARcr, s16 *Ncr, s16
         rem = _r + (GSM_WORD_BITS - (n)); \
     }
 
-s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf) {
+s32 gsm_frame_bits_decode(GsmAudioStream *pStream, u8 *pcmOutBuf) {
     s16 LARc[8];
     s16 Nc[4];
     s16 Mc[4];
@@ -224,12 +226,12 @@ s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf) {
     s32 i;
     s32 mask = GSM_RING_WORD_MASK;
 
-    bit_pos = pStream->g.bit_pos_s32;
-    ring = pStream->g.bit_ring_ptr_u32;
+    bit_pos = pStream->bit_pos_s32;
+    ring = pStream->bit_ring_ptr_u32;
     cur = GSM_RING_WORD(ring[(bit_pos >> 5) & GSM_RING_WORD_MASK]) >> (bit_pos & BIT_MASK_5);
     rem = GSM_WORD_BITS - (bit_pos & BIT_MASK_5);
 
-    if (pStream->g.frame_bits_a_s16 == 0 && pStream->g.frame_bits_b_s16 == 0) {
+    if (pStream->frame_bits_a_s16 == 0 && pStream->frame_bits_b_s16 == 0) {
         s32 flag;
         if (rem > 1) {
             flag = cur & 1;
@@ -246,17 +248,17 @@ s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf) {
             rem += BIT_MASK_5;
         }
         if (flag != 0) {
-            READ_BITS(pStream->g.frame_bits_b_s16, 4);
-            pStream->g.frame_bits_b_s16++;
+            READ_BITS(pStream->frame_bits_b_s16, 4);
+            pStream->frame_bits_b_s16++;
         } else {
-            READ_BITS(pStream->g.frame_bits_a_s16, 7);
-            pStream->g.frame_bits_a_s16++;
+            READ_BITS(pStream->frame_bits_a_s16, 7);
+            pStream->frame_bits_a_s16++;
         }
     }
 
-    if (pStream->g.frame_bits_b_s16 != 0) {
+    if (pStream->frame_bits_b_s16 != 0) {
         bzero(pcmOutBuf, GSM_FRAME_PCM_BYTES);
-        pStream->g.frame_bits_b_s16--;
+        pStream->frame_bits_b_s16--;
     } else {
         READ_BITS(LARc[0], 6);
         READ_BITS(LARc[1], 6);
@@ -287,10 +289,10 @@ s32 gsm_frame_bits_decode(AudStreamU *pStream, u8 *pcmOutBuf) {
             READ_BITS(xmc[i * GSM_SUBFRAME_PULSES + GSM_PULSE_IDX_12], 3);
         }
 
-        pStream->g.frame_bits_a_s16--;
+        pStream->frame_bits_a_s16--;
         decode_subframes(pStream, LARc, Nc, bc, Mc, xmaxc, xmc, pcmOutBuf);
     }
 
-    pStream->g.bit_pos_s32 = (bit_pos & ~BIT_MASK_5) + (GSM_WORD_BITS - rem);
+    pStream->bit_pos_s32 = (bit_pos & ~BIT_MASK_5) + (GSM_WORD_BITS - rem);
     return 0;
 }

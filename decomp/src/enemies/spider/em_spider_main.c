@@ -53,51 +53,40 @@ typedef struct {
     s32 w[8];
 } Copy32;
 typedef struct {
-    u8 reserved_a[0x130];
-    s16 col_offset_x;
-    s16 col_offset_y;
-    s16 col_size_x;
-    s16 col_size_y;
-    s16 col_size_z;
-    s16 col_height;
-} SpiderLegPart;
-typedef struct {
-    u8 pad_000[0xBC0];
-    SpiderLegPart leg_part;
-} SpiderLegPartsBuf;
-typedef struct {
     s16 timer;
     s16 target_rot_z;
     s16 stuck_flag;
     u16 stuck_timer;
-    u8 reserved_a;
+    u8 severed_leg_mask;
     u8 leg_count;
     u8 surface_mode;
-    u8 reserved_b;
-    u8 reserved_c;
+    s8 knock_drop_flg;
+    u8 dying_stage;
     u8 wall_flag;
-    u8 reserved_d[6];
+    s16 surface_timer;
+    F5_PTR_CELL(void) cur_wall_hit;
     s32 target_y;
     u8 wall_dir;
-    u8 pad_19;
+    u8 wall_next_state;
     u8 action_timer;
     u8 saved_r1;
     u8 saved_r2;
     u8 saved_r3;
-    u8 pad_1E[0xA];
+    s8 surface_active_flg;
+    u8 target_is_partner;
+    u8 footstep_se_idx;
+    u8 acid_dissolve_flg;
+    s8 corpse_water_flg;
+    u8 spark_fx_timer;
+    u8 hit_weapon_id;
+    u8 flame_tick_timer;
+    s8 float_step;
+    s8 float_dir;
     s32 buddy_actor;
 } SpiderAiState;
 typedef struct {
     s32 flags;
-    union {
-        s32 word;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
+    Re2RoutineState routine;
     u8 pad_08[0x20];
     s32 pos_x;
     s32 pos_y;
@@ -109,9 +98,19 @@ typedef struct {
     union {
         Copy32 raw;
         struct {
-            u8 pad_00[0x14];
+            s32 col_x;
+            s32 col_y;
+            s32 col_z;
+            u16 col_half_x;
+            u16 col_half_z;
+            s16 col_ofs_x;
+            s16 col_ofs_z;
             s16 col_offset_y;
-            u8 pad_16[0xA];
+            s16 col_size_x;
+            s16 col_size_z;
+            s16 col_height;
+            s16 ox;
+            s16 oz;
         } fields;
     } hitbox;
     u8 pad_140[0x62];
@@ -139,7 +138,7 @@ typedef struct {
     u8 shadow_slot[0x10];
     s32 parts_ptr;
     u8 pad_21C[0x18];
-    F5_PTR_CELL(SpiderLegPartsBuf) leg_parts;
+    F5_PTR_CELL(Re2PartsWork) leg_parts;
     u8 pad_238[0x24];
     s8 aim_flag_a;
     s8 aim_flag_b;
@@ -216,11 +215,11 @@ void spider_update(Re2Actor *actor) {
 void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     s32 s0;
     u32 i;
-    SpiderLegPart *p;
+    Re2PartsWork *p;
     SpiderAiState *s2;
     u32 flags;
 
-    actor->routine.word = RE2_RTN_MOVE_0;
+    actor->routine.s_word = RE2_RTN_MOVE_0;
     actor->flags |= SPIDER_FLAG_INIT_COLLISION;
     s0 = actor_rand_u8() & 3;
     {
@@ -247,13 +246,13 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_INIT);
     actor->aim_flag_a = 0;
     actor->aim_flag_b = 8;
-    p = &F5_PTR_GET(actor->leg_parts, SpiderLegPartsBuf)->leg_part;
-    p->col_size_x = SPIDER_LEG_COL_SIZE_XY;
-    p->col_size_y = SPIDER_LEG_COL_SIZE_XY;
-    p->col_size_z = SPIDER_LEG_COL_SIZE_Z;
-    p->col_offset_x = 0;
-    p->col_offset_y = 0;
-    p->col_height = SPIDER_LEG_COL_HEIGHT;
+    p = &F5_PTR_GET(actor->leg_parts, Re2PartsWork)[8];
+    p->cur_rot_z = SPIDER_LEG_COL_SIZE_XY;
+    p->ang_vel_x = SPIDER_LEG_COL_SIZE_XY;
+    p->ik_limit_c = SPIDER_LEG_COL_SIZE_Z;
+    p->col_ofs_x = 0;
+    p->vel_y = 0;
+    p->ik_limit_d = SPIDER_LEG_COL_HEIGHT;
     shadow_alloc_slot(actor->shadow_slot, 0, SPIDER_SHADOW_RADIUS_XY, 0, &actor->pos_x);
     s2 = &actor->ai.state;
     s2->leg_count = 8;
@@ -320,25 +319,25 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
         p->stuck_timer += 1;
     } else {
         p->stuck_timer = 0;
-        p->saved_r1 = actor->routine.b.r1;
-        p->saved_r2 = actor->routine.b.r2;
-        p->saved_r3 = actor->routine.b.r3;
+        p->saved_r1 = actor->routine.bytes.routine_1;
+        p->saved_r2 = actor->routine.bytes.routine_2;
+        p->saved_r3 = actor->routine.bytes.routine_3;
     }
 }
 
 void spider_floor_dispatch(SpiderActorWork *actor) {
-    F5_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.b.r1], SpiderFloorStateFn)();
+    F5_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.bytes.routine_1], SpiderFloorStateFn)();
 }
 
 void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     u16 next_timer;
     u8 sub_step;
 
-    sub_step = actor->routine.b.r2;
+    sub_step = actor->routine.bytes.routine_2;
     switch (sub_step) {                              
     case SPIDER_IDLE_INIT:
         actor->anim_ctrl = SPIDER_ANIM_IDLE_LOOP;
-        actor->routine.b.r2 = 1U;
+        actor->routine.bytes.routine_2 = 1U;
         actor->idle_timer = (u16)(((actor_rand_u8() & BYTE_MASK) + SPIDER_IDLE_TIMER_BIAS) & BIT_MASK_5);
         
     case SPIDER_IDLE_WAIT:
@@ -346,9 +345,9 @@ void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_
         next_timer = actor->idle_timer - 1;
         actor->idle_timer = next_timer;
         if ((s16) next_timer == -1) {
-            actor->routine.word = RE2_RTN_MOVE_1;
+            actor->routine.s_word = RE2_RTN_MOVE_1;
             if (actor_rand_u8() & 1) {
-                actor->routine.word = SPIDER_RTN_MOVE_ALT;
+                actor->routine.s_word = SPIDER_RTN_MOVE_ALT;
             }
         }
         return;

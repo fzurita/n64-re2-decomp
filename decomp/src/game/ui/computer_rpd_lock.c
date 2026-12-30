@@ -46,28 +46,8 @@ typedef struct {
     u8 id;
     u8 qty;
     u8 flag;
-    u8 pad;
+    u8 reserved;
 } ItemSlot;
-
-typedef struct {
-    u8 pad00[0x1825E];
-    u16 pad_trig;
-    u8 pad18260[4];
-    u32 pad_press;
-    u8 pad18268[0x1C];
-    F5_PTR_CELL(u8) work_heap_ptr;
-    u8 pad18288[0x17B8];
-    u8 char_slot_flags;
-    u8 pad19A41[0x1B];
-    u32 system_flags;
-    u8 pad19A60[0x74F9];
-    u8 pc_sub_state;
-    u8 pc_exit_mode;
-    u8 pad20F5B[0x6A1];
-    s16 cur_camera_cut;
-    u8 pad215FE[0x21A];
-    ItemSlot inventory_slots[12];
-} GameStateRpdLockView;
 
 typedef struct {
     u8 pad00[0x2D9];
@@ -83,7 +63,7 @@ extern u8 k_str_rpd_newline[];
 extern u8 k_str_rpd_checking_id_card[];
 extern u8 k_str_rpd_lock_released_ok[];
 extern u8 k_str_rpd_press_any_key[];
-extern GameStateRpdLockView g_game_state;
+extern Re2GameState g_game_state;
 extern u32 g_common_flags;
 extern u32 g_zapping_event_flags;
 extern Re2MsgWork g_msg_work;
@@ -122,7 +102,7 @@ void pc_rpd_door_lock_task(void) {
     if (pc_term_update_window_anim() == 0) {
         switch (g_pc_rpd_task_state) {
         case PC_RPD_INPUT_CONFIRM:
-            if (g_pc_rpd_stream_done_flag != 0 && (g_game_state.pad_press & PC_RPD_PAD_CONFIRM)) {
+            if (g_pc_rpd_stream_done_flag != 0 && (g_game_state.key_held & PC_RPD_PAD_CONFIRM)) {
                 g_pc_rpd_stream_advance_flag = 1;
             }
             break;
@@ -144,8 +124,8 @@ void pc_rpd_door_lock_task(void) {
         state = g_game_state.pc_sub_state;
         switch (state) {
         case PC_RPD_STATE_INIT:
-            F5_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, (PcTermWorkRpdView *)F5_PTR_GET(g_game_state.work_heap_ptr, u8));
-            F5_PTR_ADD(g_game_state.work_heap_ptr, u8, PC_TERM_WORK_SIZE);
+            F5_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, F5_PTR(PcTermWorkRpdView, g_game_state.morph_pool_ptr));
+            g_game_state.morph_pool_ptr += PC_TERM_WORK_SIZE;
             work = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
             pc_term_open_session(g_game_state.char_slot_flags >> 4, 1);
             g_pc_rpd_keycard_slot = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
@@ -212,9 +192,9 @@ void pc_rpd_door_lock_task(void) {
                         s32 idx;
                         bitflag_set(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN);
                         idx = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
-                        g_game_state.inventory_slots[idx].id = 0;
-                        g_game_state.inventory_slots[idx].qty = 0;
-                        g_game_state.inventory_slots[idx].flag = 0;
+                        ((Re2GameState *)&((ItemSlot *)&g_game_state)[idx])->pad_21814[4] = 0;
+                        ((Re2GameState *)&((ItemSlot *)&g_game_state)[idx])->pad_21814[5] = 0;
+                        ((Re2GameState *)&((ItemSlot *)&g_game_state)[idx])->pad_21814[6] = 0;
                         statcore_compact_inventory();
                         g_game_state.pc_sub_state = PC_RPD_STATE_CHECK_ID_CARD;
                     } else {
@@ -239,8 +219,8 @@ void pc_rpd_door_lock_task(void) {
 
         case PC_RPD_STATE_UNLOCK_CUTSCENE:
             {
-                s32 saved = g_game_state.cur_camera_cut;
-                if (!(g_game_state.system_flags & SYS_FLAG_SCENARIO_B) || bitflag_test(&g_zapping_event_flags, ZAPPING_FLAG_RPD_SHUTTER) == 0) {
+                s32 saved = g_game_state.cam_id;
+                if (!(g_game_state.status_flg & SYS_FLAG_SCENARIO_B) || bitflag_test(&g_zapping_event_flags, ZAPPING_FLAG_RPD_SHUTTER) == 0) {
                     main_set_room_camera_cut(PC_RPD_CAM_CUT_SHUTTER_1);
                     for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
@@ -258,7 +238,7 @@ void pc_rpd_door_lock_task(void) {
                 for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                     task_sleep(1);
                 }
-                if (g_game_state.system_flags & SYS_FLAG_SCENARIO_B) {
+                if (g_game_state.status_flg & SYS_FLAG_SCENARIO_B) {
                     main_set_room_camera_cut(PC_RPD_CAM_CUT_SCENARIO_B);
                     for (i = 0; i < PC_RPD_CUTSCENE_WAIT_FRAMES; i++) {
                         task_sleep(1);
@@ -295,7 +275,7 @@ void pc_rpd_door_lock_task(void) {
         case PC_RPD_STATE_READ_INPUT:
             if (pc_term_read_input_line(0, 2) != 0) {
                 pc_term_clear_screen_buf();
-                g_game_state.pc_exit_mode = 2;
+                g_game_state.pc_input_mode = 2;
                 g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
             }
             break;

@@ -25,36 +25,22 @@ typedef struct MemBlock {
     u16 flags;
     u16 tag;
     u32 size;
-    u8 pad_08[8];
+    u32 reserved[2];
 } MemBlock;
-typedef struct RomHeapFreeBlock {
-    u16 flags;
-    s32 size;
-    u8 pad_08[8];
-} RomHeapFreeBlock;
 typedef struct {
     s32 size;
     s32 rom_addr;
     s32 ram_addr;
 } RomDmaBatchEntry;
 typedef struct {
-    u16 active;
+    u8 active;
+    u8 reserved;
     u16 entry_count;
     u16 entry_idx;
+    u16 reserved2;
     F5_PTR_CELL(RomDmaBatchEntry) entries;
-} RomDmaBatchSubmitState;
-typedef struct {
-    u8 active;
-    u8 pad1[0xB];
     F5_PTR_CELL(void) done_mq;
-} RomDmaThreadBatchState;
-typedef struct {
-    u8 active;
-    s16 entry_count;
-    s16 entry_idx;
-    s32 entries_addr;
-    s32 done_mq_addr;
-} RomDmaStartBatchState;
+} RomDmaBatchState;
 
 extern F5_PTR_CELL(void) g_romheap_audio_pool_ptr;
 extern s32 k_romheap_musyx_hooks;
@@ -129,15 +115,15 @@ void *romheap_alloc_tagged(u32 size, u16 tag) {
     return ret;
 }
 
-void romheap_free_block(RomHeapFreeBlock *block) {
-    RomHeapFreeBlock *cur;
-    RomHeapFreeBlock *prev;
-    RomHeapFreeBlock *next;
+void romheap_free_block(MemBlock *block) {
+    MemBlock *cur;
+    MemBlock *prev;
+    MemBlock *next;
 
     cur = F5_PTR_GET(g_romheap_head_block, void);
     prev = NULL;
     while (!(cur->flags & ROMHEAP_FLAG_END)) {
-        next = (RomHeapFreeBlock *)((u8 *)cur + cur->size) + 1;
+        next = (MemBlock *)((u8 *)cur + cur->size) + 1;
         if ((cur->flags & ROMHEAP_FLAG_USED) && (block == cur)) {
             cur->flags = ROMHEAP_FLAG_FREE;
             if (next->flags & ROMHEAP_FLAG_FREE) {
@@ -175,7 +161,7 @@ void romheap_init_audio_pool(void) {
 }
 
 u8 romdma_submit_next_batch_entry(void) {
-    RomDmaBatchSubmitState *g = (RomDmaBatchSubmitState *)g_romdma_batch_state;
+    RomDmaBatchState *g = (RomDmaBatchState *)g_romdma_batch_state;
     u16 idx;
     RomDmaBatchEntry *e;
 
@@ -191,13 +177,13 @@ u8 romdma_submit_next_batch_entry(void) {
 void romdma_thread_main(void) {
     osCreateMesgQueue(&g_romdma_sync_done_mq, &g_romdma_sync_done_mq_buf, ROMDMA_SYNC_MQ_LEN);
     osCreateMesgQueue(&g_romdma_pi_done_mq, &g_romdma_pi_done_mq_buf, ROMDMA_PI_DONE_MQ_LEN);
-    ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
+    ((RomDmaBatchState *)g_romdma_batch_state)->active = 0;
     while (1) {
         osRecvMesg(&g_romdma_pi_done_mq, NULL, 1);
-        if (((RomDmaThreadBatchState *)g_romdma_batch_state)->active != 0) {
+        if (((RomDmaBatchState *)g_romdma_batch_state)->active != 0) {
             if (!romdma_submit_next_batch_entry()) {
-                ((RomDmaThreadBatchState *)g_romdma_batch_state)->active = 0;
-                osSendMesg(F5_PTR_GET(((RomDmaThreadBatchState *)g_romdma_batch_state)->done_mq, void), 0, 1);
+                ((RomDmaBatchState *)g_romdma_batch_state)->active = 0;
+                osSendMesg(F5_PTR_GET(((RomDmaBatchState *)g_romdma_batch_state)->done_mq, void), 0, 1);
             }
         } else {
             osSendMesg(&g_romdma_sync_done_mq, 0, 1);
@@ -207,11 +193,11 @@ void romdma_thread_main(void) {
 
 s32 romdma_start_batch_async(s32 entries_addr, s32 entry_count, s32 done_mq_addr) {
     if (entry_count != 0) {
-        ((RomDmaStartBatchState *)g_romdma_batch_state)->entries_addr = entries_addr;
-        ((RomDmaStartBatchState *)g_romdma_batch_state)->entry_count = entry_count;
-        ((RomDmaStartBatchState *)g_romdma_batch_state)->done_mq_addr = done_mq_addr;
-        ((RomDmaStartBatchState *)g_romdma_batch_state)->entry_idx = 0;
-        ((RomDmaStartBatchState *)g_romdma_batch_state)->active = 1;
+        F5_PTR_SET(((RomDmaBatchState *)g_romdma_batch_state)->entries, RomDmaBatchEntry, F5_PTR(RomDmaBatchEntry, entries_addr));
+        ((RomDmaBatchState *)g_romdma_batch_state)->entry_count = entry_count;
+        F5_PTR_SET(((RomDmaBatchState *)g_romdma_batch_state)->done_mq, void, F5_PTR(void, done_mq_addr));
+        ((RomDmaBatchState *)g_romdma_batch_state)->entry_idx = 0;
+        ((RomDmaBatchState *)g_romdma_batch_state)->active = 1;
         romdma_submit_next_batch_entry();
     }
     return 1;

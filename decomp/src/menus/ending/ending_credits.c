@@ -1,5 +1,6 @@
 /* menus/ending/ending_credits.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -48,68 +49,8 @@ typedef struct {
     u8 id;
     u8 qty;
     u8 part_id;
-    u8 pad;
+    u8 reserved;
 } Slot;
-typedef struct {
-    u8 pad0[0x18539];
-    u8 sound_mode;
-    u8 pad1853A[0x19A3C - 0x1853A];
-    u32 sys_flags;
-    u8 pad19A40[0x19A4A - 0x19A40];
-    u8 scenario_slot;
-    u8 pad19A4B[0x19A5C - 0x19A4B];
-    s32 scenario_flags;
-    u8 pad19A60[0x19A88 - 0x19A60];
-    u8 player_char_id;
-    u8 pad19A89[0x19AA8 - 0x19A89];
-    s32 player_pos_x;
-    s32 player_pos_y;
-    s32 player_pos_z;
-    u8 pad19AB4[0x19AE6 - 0x19AB4];
-    s16 player_rot_y;
-    u8 pad19AE8[0x19C72 - 0x19AE8];
-    s16 player_hp;
-    u8 pad19C74[0x19D34 - 0x19C74];
-    s16 active_em_count;
-    u8 room_em_flag;
-    u8 pad19D37[0x21480 - 0x19D37];
-    s32 play_time;
-    s32 save_count;
-    u8 inv_slot_count;
-    u8 saved_sound_mode;
-    u8 saved_char_id;
-    u8 saved_costume_id;
-    u8 saved_se_vol;
-    u8 saved_bgm_vol;
-    u8 saved_ctrl_scheme;
-    u8 saved_extra_flag;
-    s16 saved_ink_ribbons;
-    u16 saved_clear_count;
-    s32 saved_scenario_flags;
-    u8 pad21498[2];
-    s16 saved_max_hp;
-    u16 saved_rank_flags;
-    s16 saved_equip_slot;
-    u16 saved_partner_id;
-    u8 pad214A2[6];
-    s32 saved_unlock_flags;
-    u8 pad214AC[0x215F8 - 0x214AC];
-    s16 stage_id;
-    s16 room_id;
-    s16 cut_id;
-    u8 pad215FE[6];
-    s16 player_max_hp;
-    u8 pad21606[0x21808 - 0x21606];
-    s32 zapping_flags;
-    s32 zapping_flags2;
-    u8 pad21810[0x21844 - 0x21810];
-    Slot inv[16];
-    u8 pad21884[0x2195E - 0x21884];
-    u8 clear_scenario_num;
-    u8 clear_sub_flag;
-    s16 saved_hp;
-    u8 randomizer_seed;
-} GameState;
 typedef struct {
     u8 pad0[0x1C];
     u16 rank_flags;
@@ -124,24 +65,6 @@ typedef struct {
 typedef struct {
     u8 data[0x6EC];
 } Copy6EC;
-typedef struct {
-    u8 pad00[0x18284];
-    s32 scratch_buf_ptr;
-    u8 pad18288[0x17C2];
-    u8 scenario_slot;
-    u8 pad19A4B[0x11];
-    u32 scenario_flags;
-    u8 pad19A60[0x7820];
-    union {
-        Copy6EC block;
-        struct {
-            u8 pad00[0x6E2];
-            u8 randomizer_seed;
-            u8 scenario_carry[8];
-            u8 scenario_carry_end;
-        } s;
-    } u;
-} EndingTemplateGameState;
 typedef enum CreditsLineType {
     CREDITS_LINE_1BPP  = 0,
     CREDITS_LINE_RGB   = 1,
@@ -169,13 +92,6 @@ typedef struct {
     s16 level;
     u8 pad02[0x2A];
 } EndingFadeChannel;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad[0x200];
-        s32 fb_clear_arg;
-    } s18000;
-} CreditsClearGameState;
 
 extern u8 g_pad_control_scheme;
 extern s32 g_lcg_rng_seed;
@@ -246,29 +162,29 @@ void ending_prep_next_scenario_save(void) {
         ENDING_COSTUME_LEON_A, ENDING_COSTUME_CLAIRE_A,
         ENDING_COSTUME_EXTRA
     };
-    GameState *g = (GameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     s32 idx;
 
     if (g->sys_flags & ENDING_SYS_FLAG_EXTRA) {
-        g->scenario_slot = 4;
-    } else if (g->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
-        g->scenario_slot = 1;
-        if (g->scenario_flags < 0) {
-            g->scenario_slot = 3;
+        g->scenario_idx = 4;
+    } else if (g->status_flg & ENDING_SCEN_FLAG_B_SIDE) {
+        g->scenario_idx = 1;
+        if (g->status_flg < 0) {
+            g->scenario_idx = 3;
         }
     } else {
-        g->scenario_slot = 0;
-        if (g->scenario_flags < 0) {
-            g->scenario_slot = 2;
+        g->scenario_idx = 0;
+        if (g->status_flg < 0) {
+            g->scenario_idx = 2;
         }
     }
 
-    if (g->randomizer_seed & ENDING_RAND_SEED_HI_MASK) {
+    if (g->opt_flags & ENDING_RAND_SEED_HI_MASK) {
         u8 prev;
         s32 val;
 
         g_lcg_rng_seed = osGetCount();
-        prev = g->randomizer_seed >> 4;
+        prev = g->opt_flags >> 4;
         val = rand_1_15();
         while (1) {
             if (prev != (u8)val) {
@@ -276,63 +192,63 @@ void ending_prep_next_scenario_save(void) {
             }
             val = rand_1_15();
         }
-        g->randomizer_seed = (g->randomizer_seed & BIT_MASK_4) | (val << 4);
+        g->opt_flags = (g->opt_flags & BIT_MASK_4) | (val << 4);
     }
 
     ending_load_scenario_template();
 
-    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
-        g->stage_id = 2;
-        g->room_id = 4;
-        g->cut_id = 3;
-        g->player_pos_x = ENDING_EXTRA_START_X;
-        g->player_pos_z = ENDING_EXTRA_START_Z;
-        g->player_pos_y = 0;
-        g->player_rot_y = ANGLE_180;
-        if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
+    if (((Re2GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
+        g->stage_no = 2;
+        g->room_no = 4;
+        g->cam_id = 3;
+        g->player_pos_x.w = ENDING_EXTRA_START_X;
+        g->player_pos_z.w = ENDING_EXTRA_START_Z;
+        g->player_pos_y.w = 0;
+        g->pl_rot_y = ANGLE_180;
+        if (((Re2GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
             g->player_char_id = ENDING_CHAR_TOFU;
-            g->saved_char_id = ENDING_CHAR_TOFU;
-            g->player_max_hp = ENDING_HP_TOFU;
-            g->saved_max_hp = ENDING_HP_TOFU;
-            g->player_hp = ENDING_HP_TOFU;
-            g->saved_hp = ENDING_HP_TOFU;
+            g->save_player_id = ENDING_CHAR_TOFU;
+            *(s16 *)g->pad_21604 = ENDING_HP_TOFU;
+            g->save_player_hp = ENDING_HP_TOFU;
+            g->pl_hp = ENDING_HP_TOFU;
+            g->extra_flags = ENDING_HP_TOFU;
         } else {
             g->player_char_id = ENDING_CHAR_HUNK;
-            g->saved_char_id = ENDING_CHAR_HUNK;
-            g->player_max_hp = ENDING_HP_NORMAL;
-            g->saved_max_hp = ENDING_HP_NORMAL;
-            g->player_hp = ENDING_HP_NORMAL;
-            g->saved_hp = ENDING_HP_NORMAL;
+            g->save_player_id = ENDING_CHAR_HUNK;
+            *(s16 *)g->pad_21604 = ENDING_HP_NORMAL;
+            g->save_player_hp = ENDING_HP_NORMAL;
+            g->pl_hp = ENDING_HP_NORMAL;
+            g->extra_flags = ENDING_HP_NORMAL;
         }
     } else {
-        if (((GameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
-            g->room_id = 4;
-            g->stage_id = 0;
-            g->cut_id = 0;
-            g->player_pos_x = ENDING_SCEN_B_START_X;
-            g->player_pos_z = ENDING_SCEN_B_START_Z;
-            g->player_pos_y = 0;
-            g->player_rot_y = ENDING_SCEN_B_START_ROT;
+        if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_B_SIDE) {
+            g->room_no = 4;
+            g->stage_no = 0;
+            g->cam_id = 0;
+            g->player_pos_x.w = ENDING_SCEN_B_START_X;
+            g->player_pos_z.w = ENDING_SCEN_B_START_Z;
+            g->player_pos_y.w = 0;
+            g->pl_rot_y = ENDING_SCEN_B_START_ROT;
         } else {
-            g->stage_id = 0;
-            g->room_id = 0;
-            g->cut_id = 0;
-            g->player_pos_x = ENDING_SCEN_A_START_X;
-            g->player_pos_z = ENDING_SCEN_A_START_Z;
-            g->player_pos_y = 0;
-            g->player_rot_y = ANGLE_180;
+            g->stage_no = 0;
+            g->room_no = 0;
+            g->cam_id = 0;
+            g->player_pos_x.w = ENDING_SCEN_A_START_X;
+            g->player_pos_z.w = ENDING_SCEN_A_START_Z;
+            g->player_pos_y.w = 0;
+            g->pl_rot_y = ANGLE_180;
         }
         g->player_char_id = PL_CHAR_LEON;
-        g->saved_char_id = PL_CHAR_LEON;
-        if (((GameState *)g_game_state)->scenario_flags < 0) {
+        g->save_player_id = PL_CHAR_LEON;
+        if (((Re2GameState *)g_game_state)->status_flg < 0) {
             g->player_char_id = PL_CHAR_CLAIRE;
-            g->saved_char_id = PL_CHAR_CLAIRE;
+            g->save_player_id = PL_CHAR_CLAIRE;
         }
-        g->player_max_hp = ENDING_HP_NORMAL;
-        g->saved_max_hp = ENDING_HP_NORMAL;
-        g->player_hp = ENDING_HP_NORMAL;
-        g->saved_hp = ENDING_HP_NORMAL;
-        g->clear_sub_flag = 0;
+        *(s16 *)g->pad_21604 = ENDING_HP_NORMAL;
+        g->save_player_hp = ENDING_HP_NORMAL;
+        g->pl_hp = ENDING_HP_NORMAL;
+        g->extra_flags = ENDING_HP_NORMAL;
+        g->partner_poison_flg = 0;
     }
 
     g_ending_keep_files_flag = 1;
@@ -340,72 +256,80 @@ void ending_prep_next_scenario_save(void) {
     statcore_init_session_flags();
     g_ending_keep_files_flag = 0;
 
-    g->play_time = 0;
-    g->inv_slot_count = 8;
-    g->saved_sound_mode = g->sound_mode;
-    g->saved_costume_id = tab[((GameState *)g_game_state)->scenario_slot];
-    g->saved_se_vol = g_snd_se_master_vol;
-    g->saved_bgm_vol = g_snd_bgm_master_vol;
-    g->saved_ctrl_scheme = g_pad_control_scheme;
-    g->saved_extra_flag = 0;
-    g->room_em_flag = 0;
-    g->saved_ink_ribbons = 0;
-    g->active_em_count = 0;
-    g->saved_clear_count = g_ending_clear_data_snapshot.clear_count;
+    g->accum_frames = 0;
+    g->max_inv_slots = 8;
+    g->save_stereo_mode = g->sound_mode;
+    g->stage_id = tab[((Re2GameState *)g_game_state)->scenario_idx];
+    g->save_se_vol = g_snd_se_master_vol;
+    g->save_bgm_vol = g_snd_bgm_master_vol;
+    g->control_mode = g_pad_control_scheme;
+    g->save_equip_weapon_id = 0;
+    g->player_poison_tick = 0;
+    g->save_equip_item_id = 0;
+    g->poison_flg = 0;
+    (&g->save_equip_item_id)[1] = g_ending_clear_data_snapshot.clear_count;
     {
-        s32 mask = g->scenario_flags & ENDING_SCEN_FLAG_CARRY_MASK;
-        g->saved_scenario_flags = mask;
-        g->scenario_flags = mask;
+        s32 mask = g->status_flg & ENDING_SCEN_FLAG_CARRY_MASK;
+        g->save_status_flags = mask;
+        g->status_flg = mask;
     }
 
-    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
-        bitflag_set(&g->scenario_flags, ENDING_SCEN_BIT_EXTRA);
-        bitflag_set(&g->saved_scenario_flags, ENDING_SCEN_BIT_EXTRA);
+    if (((Re2GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA) {
+        bitflag_set(&g->status_flg, ENDING_SCEN_BIT_EXTRA);
+        bitflag_set(&g->save_status_flags, ENDING_SCEN_BIT_EXTRA);
     }
-    if (((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
-        bitflag_set(&g->scenario_flags, ENDING_SCEN_BIT_EXTRA);
-        bitflag_set(&g->saved_scenario_flags, ENDING_SCEN_BIT_EXTRA);
+    if (((Re2GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_TOFU) {
+        bitflag_set(&g->status_flg, ENDING_SCEN_BIT_EXTRA);
+        bitflag_set(&g->save_status_flags, ENDING_SCEN_BIT_EXTRA);
     }
 
-    g->saved_equip_slot = 0;
-    g->saved_partner_id = INVALID_IDX_U16;
+    *(s16 *)g->pad_2149e = 0;
+    g->save_count = INVALID_IDX_U16;
 
-    if (!(((GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA)) {
-        g->saved_rank_flags = g_ending_clear_data_snapshot.rank_flags;
-        if (((GameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
-            g->save_count = 0;
-            g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num;
-            g->zapping_flags = g_ending_clear_data_snapshot.zapping_flags;
-            g->zapping_flags2 = g_ending_clear_data_snapshot.zapping_flags2;
+    if (!(((Re2GameState *)g_game_state)->sys_flags & ENDING_SYS_FLAG_EXTRA)) {
+        g->kill_count = g_ending_clear_data_snapshot.rank_flags;
+        if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_B_SIDE) {
+            *(s32 *)g->pad_21484 = 0;
+            g->pad_2195e[0] = g_ending_clear_data_snapshot.clear_scenario_num;
+            *(s32 *)&g->pad_21658[0x1B0] = g_ending_clear_data_snapshot.zapping_flags;
+            *(s32 *)&g->pad_21658[0x1B4] = g_ending_clear_data_snapshot.zapping_flags2;
         } else {
-            g->save_count = 0;
-            g->clear_scenario_num = g_ending_clear_data_snapshot.clear_scenario_num + 1;
+            *(s32 *)g->pad_21484 = 0;
+            g->pad_2195e[0] = g_ending_clear_data_snapshot.clear_scenario_num + 1;
             if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, ENDING_ZAP_BIT_14) != 0) {
-                bitflag_set(&g->zapping_flags, ENDING_ZAP_BIT_14);
+                bitflag_set(&g->pad_21658[0x1B0], ENDING_ZAP_BIT_14);
             }
             if (bitflag_test(&g_ending_clear_data_snapshot.zapping_flags, ENDING_ZAP_BIT_13) != 0) {
-                bitflag_set(&g->zapping_flags, ENDING_ZAP_BIT_13);
+                bitflag_set(&g->pad_21658[0x1B0], ENDING_ZAP_BIT_13);
             }
         }
         idx = 2;
-        g->saved_unlock_flags = g_ending_snapshot_clear_flags & 1;
+        g->ctrl_flg = g_ending_snapshot_clear_flags & 1;
         if (g_ending_unlock_flags & ENDING_UNLOCK_SMG) {
-            g->inv[idx].id = WPN_SMG;
-            g->inv[idx].qty = INVALID_IDX_U8;
-            g->inv[idx].part_id = 1;
+            s32 ofs = idx * 4;
+            Re2GameState *slot = (Re2GameState *)((u8 *)g + ofs);
+            slot->pad_21841[3] = WPN_SMG;
+            slot->pad_21841[4] = INVALID_IDX_U8;
+            slot->pad_21841[5] = 1;
             idx++;
         }
         if (g_ending_unlock_flags & ENDING_UNLOCK_ROCKET) {
-            g->inv[idx].id = WPN_ROCKET_LAUNCHER;
-            g->inv[idx].qty = INVALID_IDX_U8;
-            g->inv[idx].part_id = 1;
+            s32 ofs = idx * 4;
+            Re2GameState *slot = (Re2GameState *)((u8 *)g + ofs);
+            slot->pad_21841[3] = WPN_ROCKET_LAUNCHER;
+            slot->pad_21841[4] = INVALID_IDX_U8;
+            slot->pad_21841[5] = 1;
             idx++;
         }
         if (g_ending_unlock_flags & ENDING_UNLOCK_GATLING) {
-            bitflag_set(&g->saved_unlock_flags, ENDING_UNLOCK_BIT_GATLING);
-            g->inv[idx].id = WPN_GATLING_GUN;
-            g->inv[idx].qty = 1;
-            g->inv[idx].part_id = 1;
+            s32 ofs;
+            Re2GameState *slot;
+            bitflag_set(&g->ctrl_flg, ENDING_UNLOCK_BIT_GATLING);
+            ofs = idx * 4;
+            slot = (Re2GameState *)((u8 *)g + ofs);
+            slot->pad_21841[3] = WPN_GATLING_GUN;
+            slot->pad_21841[4] = 1;
+            slot->pad_21841[5] = 1;
         }
     }
 }
@@ -415,29 +339,29 @@ void ending_load_scenario_template(void) {
     u8 saved_62;
     s32 i;
     Copy6EC *buf;
-    EndingTemplateGameState *g = (EndingTemplateGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
 
     buf = F5_PTR(Copy6EC, (g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
-    g->scratch_buf_ptr = g_arena_room_scratch_buf;
+    g->morph_pool_ptr = g_arena_room_scratch_buf;
     rom_archive_load_entry(ENDING_TPL_ARCHIVE_ID, buf, 0, &g_ending_scenario_tpl_load_ctx);
 
-    buf = &buf[g->scenario_slot];
-    saved_62 = g->u.s.randomizer_seed;
+    buf = &buf[g->scenario_idx];
+    saved_62 = g->opt_flags;
     for (i = 0; i < 8; i++) {
-        saved_arr[i] = ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry[i];
+        saved_arr[i] = ((Re2GameState *)g_game_state)->ex_file_nibbles[i];
     }
-    saved_arr[8] = ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end;
+    saved_arr[8] = ((Re2GameState *)g_game_state)->ex_file_count;
 
-    g->u.block = *buf;
+    *(Copy6EC *)&g->pad_2127c[4] = *buf;
 
-    ((EndingTemplateGameState *)g_game_state)->u.s.randomizer_seed = saved_62;
-    if (((EndingTemplateGameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_B_SIDE) {
+    ((Re2GameState *)g_game_state)->opt_flags = saved_62;
+    if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_B_SIDE) {
         for (i = 0; i < 8; i++) {
-            ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry[i] = saved_arr[i];
+            ((Re2GameState *)g_game_state)->ex_file_nibbles[i] = saved_arr[i];
         }
-        ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end = saved_arr[8];
+        ((Re2GameState *)g_game_state)->ex_file_count = saved_arr[8];
     } else {
-        ((EndingTemplateGameState *)g_game_state)->u.s.scenario_carry_end = INVALID_IDX_U8;
+        ((Re2GameState *)g_game_state)->ex_file_count = INVALID_IDX_U8;
     }
 }
 
@@ -626,6 +550,6 @@ void ending_run_credits_scroll(void) {
             break;
         }
     }
-    ((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg = (s32)F5_PTR_ADDR(gfx_clear_framebuffers(F5_PTR(void, ((CreditsClearGameState *)g_game_state)->s18000.fb_clear_arg)));
+    F5_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, gfx_clear_framebuffers(F5_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void)));
     task_sleep(1);
 }

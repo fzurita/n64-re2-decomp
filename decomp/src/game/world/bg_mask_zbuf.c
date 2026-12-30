@@ -31,8 +31,11 @@
 #define PR2_MASK_OUT_HDR_SIZE       12
 
 typedef struct {
-    u8 pad0[0x1C];
-    s32 mask_ptr;
+    u16 end_flg;
+    u16 cam_proj_h;
+    s32 view_p[3];
+    s32 view_r[3];
+    Re2Word32 mask_ptr;
 } RdtCamEntry;
 typedef struct {
     u16 id_flags;
@@ -43,17 +46,23 @@ typedef struct {
     u16 height;
 } BgMaskOverlayItem;
 typedef struct {
-    u8 pad0[4];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
     u16 x0;
     s16 y0;
-    u8 pad8[4];
+    u8 u0;
+    u8 v0;
+    u16 clut_z0;
     s16 x1;
     s16 y1;
     u8 u1;
-    u8 pad11[3];
+    u8 v1;
+    u16 tpage_z1;
     u16 x2;
     s16 y2;
-    u8 pad18;
+    u8 u2;
     u8 v2;
     u16 depth_z;
     s16 x3;
@@ -73,10 +82,6 @@ typedef struct {
 typedef struct {
     u32 w[4];
 } BgMaskFlagBits;
-typedef struct {
-    u8 pad00[0x1C];
-    F5_PTR_CELL(u8) mask_data;
-} CamMaskEntry;
 typedef struct {
     s16 id_flags;
     s16 x;
@@ -147,7 +152,7 @@ void bg_mask_draw_alpha_overlays(void) {
     prim_reset_rdp_cache();
     if (g_bgmask_render_state.pal_addr != 0 && (((Re2GameState *)g_game_state)->sys_flags & BGMASK_SYS_FLAG_ENABLED)) {
         s16 cam = ((Re2GameState *)g_game_state)->cam_id;
-        aligned = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr;
+        aligned = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.s;
         if (aligned != (u32)-1) {
             flags = &g_bg_mask_cam_flags[cam];
             i = 0;
@@ -271,7 +276,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
     }
 
     cam = ((Re2GameState *)g_game_state)->cam_id;
-    ptr = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, CamMaskEntry)[cam].mask_data, u8);
+    ptr = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.p, u8);
     if (ptr == (u8 *)-1) {
         return;
     }

@@ -15,7 +15,7 @@
      if (F5_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
 --- a/engine/gfx_camera.c
 +++ b/engine/gfx_camera.c
-@@ -152,6 +152,21 @@
+@@ -134,6 +134,21 @@
      }
      {
          Gfx *_g = gdl++;
@@ -35,7 +35,7 @@
 +    {
 +        Gfx *_g = gdl++;
          _g->w0 = GBI_MOVEMEM_VP_W0;
-         _g->w1 = F5_PTR_ADDR(&s->viewport);
+         _g->w1 = F5_PTR_ADDR(&s->vp_scale_x);
      }
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c

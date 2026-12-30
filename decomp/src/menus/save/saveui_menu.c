@@ -123,14 +123,13 @@ typedef union {
     struct {
         u8 name[16];
         u8 ext[4];
-        u8 pad[2];
+        u8 reserved[2];
     } info;
     Name21 full_name;
 } PfsEntry;
 typedef struct {
     PfsEntry entries[15];
     u8 count;
-    u8 pad14B[1];
     s32 total_size;
     s32 sizes[16];
 } PfsList;
@@ -138,7 +137,7 @@ typedef struct {
     u32 w[0x6EC / 4];
 } SaveData;
 typedef struct {
-    u8 pad0[0x80];
+    u8 data[0x80];
 } SaveSlot;
 typedef struct {
     u8 device_idx;
@@ -166,46 +165,13 @@ typedef struct {
     SaveData save_data;
     u8 pad8E0[0x114];
     SaveSlot slots[15];
-} Work04;
+} SaveUiWork;
 typedef struct {
     u8 b0;
     u8 b1;
     u8 b2;
     u8 b3;
 } InvSlot;
-typedef struct {
-    u8 pad0[0x18258];
-    u32 pad_raw_trig;
-    u16 pad_p1_held;
-    u16 pad_p1_trig;
-    u8 pad18260[8];
-    u32 pad_mapped_trig;
-    u8 pad1826C[0x17D0];
-    u32 sys_flags;
-    u8 pad19A40[8];
-    u8 last_save_cursor;
-    u8 pad19A49[0x7A41];
-    u8 special_mode_id;
-    u8 pad2148B[0xE];
-    u8 ink_ribbon_state;
-    u8 pad2149A[6];
-    u16 save_count;
-    u8 pad214A2[0x376];
-    InvSlot inv_slots[16];
-} GameStateSaveUi;
-typedef struct {
-    u8 pad00[0x15];
-    s8 scroll_top;
-    s8 scroll_dir;
-    s8 input_locked;
-    s16 scroll_x;
-    s16 scroll_y_off;
-    u8 pad1C[8];
-    s16 box_x;
-    s16 box_y;
-    s16 box_w;
-    s16 box_h;
-} Work;
 typedef struct {
     s16 x, y, w, h;
 } Rect;
@@ -247,8 +213,8 @@ extern u8 g_saveui_reply_mesg_queue[];
 extern s32 g_saveui_saved_bg_image_menu;
 extern u8 g_screen_overlay_mode;
 extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
-extern GameStateSaveUi g_game_state;
-extern F5_PTR_CELL(Work04) g_saveui_work_ptr;
+extern Re2GameState g_game_state;
+extern F5_PTR_CELL(SaveUiWork) g_saveui_work_ptr;
 
 extern s32 gfx_get_video_mode_idx(void);
 extern void main_queue_video_mode(s32);
@@ -458,7 +424,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos])) {
         g_saveui_cheat_invuln_pos++;
         if (k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos] == 0) {
-            ((Re2GameState *)&g_game_state)->sys_flags |= SAVEUI_SYS_FLAG_TOFU_EXTRA;
+            g_game_state.sys_flags |= SAVEUI_SYS_FLAG_TOFU_EXTRA;
             return 1;
         }
     } else if (any) {
@@ -468,7 +434,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos])) {
         g_saveui_cheat_ammo_pos++;
         if (k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos] == 0) {
-            ((Re2GameState *)&g_game_state)->sys_flags = (((Re2GameState *)&g_game_state)->sys_flags | SAVEUI_SYS_FLAG_EXTRA) & ~SAVEUI_SYS_FLAG_TOFU;
+            g_game_state.sys_flags = (g_game_state.sys_flags | SAVEUI_SYS_FLAG_EXTRA) & ~SAVEUI_SYS_FLAG_TOFU;
             return 1;
         }
     } else if (any) {
@@ -537,7 +503,7 @@ void saveui_run_menu(void) {
     u8 cur = 0;
     u8 max_cur;
     u8 err;
-    Work04 *p = F5_PTR_GET(g_saveui_work_ptr, Work04);
+    SaveUiWork *p = F5_PTR_GET(g_saveui_work_ptr, SaveUiWork);
 
     blink_cnt = 0;
     osCreateMesgQueue(g_saveui_reply_mesg_queue, g_saveui_reply_mesg_buf, SAVEUI_REPLY_MQ_LEN);
@@ -565,7 +531,7 @@ void saveui_run_menu(void) {
         }
         p->frame_dirty = 0;
         if (p->input_locked == 0) {
-            if (g_game_state.pad_p1_trig & SAVEUI_PAD_VERT) {
+            if (g_game_state.pad_trig & SAVEUI_PAD_VERT) {
                 rep_timer = 6;
                 goto do_input;
             }
@@ -573,12 +539,12 @@ void saveui_run_menu(void) {
                 rep_timer = 2;
             do_input:
                 if (state == SAVEUI_STATE_SELECT_DEVICE) {
-                    if (g_game_state.pad_p1_held & SAVEUI_PAD_UP) {
+                    if (g_game_state.pad_repeat & SAVEUI_PAD_UP) {
                         blink_cnt = 0;
                         cur--;
                         sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
                     }
-                    if (g_game_state.pad_p1_held & SAVEUI_PAD_DOWN) {
+                    if (g_game_state.pad_repeat & SAVEUI_PAD_DOWN) {
                         blink_cnt = 0;
                         cur++;
                         sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
@@ -591,7 +557,7 @@ void saveui_run_menu(void) {
                     }
                 } else {
                     if (state == SAVEUI_STATE_SELECT_SLOT) {
-                        if ((g_game_state.pad_p1_held & SAVEUI_PAD_UP) && cur == 0) {
+                        if ((g_game_state.pad_repeat & SAVEUI_PAD_UP) && cur == 0) {
                             if (p->scroll_top != 0) {
                                 state = SAVEUI_STATE_SCROLL_UP;
                                 p->scroll_top--;
@@ -600,7 +566,7 @@ void saveui_run_menu(void) {
                                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
                                 goto clamp_cur;
                             }
-                            if (g_game_state.pad_p1_trig & SAVEUI_PAD_UP) {
+                            if (g_game_state.pad_trig & SAVEUI_PAD_UP) {
                                 state = SAVEUI_STATE_SCROLL_WRAP;
                                 cur = 4;
                                 blink_cnt = 0;
@@ -610,7 +576,7 @@ void saveui_run_menu(void) {
                                 goto clamp_cur;
                             }
                         }
-                        if ((g_game_state.pad_p1_held & SAVEUI_PAD_DOWN) && cur == 4) {
+                        if ((g_game_state.pad_repeat & SAVEUI_PAD_DOWN) && cur == 4) {
                             if (p->scroll_top < SAVEUI_SCROLL_MAX_TOP) {
                                 state = SAVEUI_STATE_SCROLL_DOWN;
                                 p->scroll_top++;
@@ -618,7 +584,7 @@ void saveui_run_menu(void) {
                                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
                                 goto clamp_cur;
                             }
-                            if (g_game_state.pad_p1_trig & SAVEUI_PAD_DOWN) {
+                            if (g_game_state.pad_trig & SAVEUI_PAD_DOWN) {
                                 state = SAVEUI_STATE_SCROLL_WRAP;
                                 cur = 0;
                                 blink_cnt = 0;
@@ -629,12 +595,12 @@ void saveui_run_menu(void) {
                             }
                         }
                     }
-                    if ((g_game_state.pad_p1_held & SAVEUI_PAD_UP) && cur != 0) {
+                    if ((g_game_state.pad_repeat & SAVEUI_PAD_UP) && cur != 0) {
                         blink_cnt = 0;
                         cur--;
                         sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
                     }
-                    if ((g_game_state.pad_p1_held & SAVEUI_PAD_DOWN) && cur < max_cur) {
+                    if ((g_game_state.pad_repeat & SAVEUI_PAD_DOWN) && cur < max_cur) {
                         blink_cnt = 0;
                         cur++;
                         sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
@@ -677,7 +643,7 @@ void saveui_run_menu(void) {
             break;
         case SAVEUI_STATE_RETRY_PROMPT:
             max_cur = 1;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 if (cur == 1) {
                     goto cancel_exit;
                 }
@@ -685,13 +651,13 @@ void saveui_run_menu(void) {
                 state = SAVEUI_STATE_PROBE_DEVICES;
                 p->input_locked = 1;
                 cur = 0;
-            } else if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            } else if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 goto cancel_exit;
             }
             break;
         case SAVEUI_STATE_SELECT_DEVICE:
             max_cur = 2;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 if (cur == 2) {
                     goto cancel_exit;
                 }
@@ -699,14 +665,14 @@ void saveui_run_menu(void) {
                 state = SAVEUI_STATE_SHOW_CHECKING;
                 p->device_idx = cur;
                 p->input_locked = 1;
-            } else if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            } else if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 goto cancel_exit;
             }
             break;
         case SAVEUI_STATE_SHOW_ERROR:
             max_cur = 0;
             cur = 0;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_ANY_ACT) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_ANY_ACT) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                 state = SAVEUI_STATE_RETRY_PROMPT;
                 p->input_locked = 0;
@@ -760,8 +726,8 @@ void saveui_run_menu(void) {
                     state = SAVEUI_STATE_SHOW_ERROR;
                 } else {
                     state = SAVEUI_STATE_SELECT_SLOT;
-                    cur = g_game_state.last_save_cursor & BIT_MASK_4;
-                    p->scroll_top = g_game_state.last_save_cursor >> 4;
+                    cur = g_game_state.pad_19a48[0] & BIT_MASK_4;
+                    p->scroll_top = g_game_state.pad_19a48[0] >> 4;
                 }
                 break;
             case SAVEUI_DIR_ERR_REMOVED:
@@ -785,8 +751,8 @@ void saveui_run_menu(void) {
             break;
         case SAVEUI_STATE_SELECT_SLOT:
             max_cur = 4;
-            g_game_state.last_save_cursor = (p->scroll_top << 4) | cur;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            g_game_state.pad_19a48[0] = (p->scroll_top << 4) | cur;
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_DECIDE, NULL);
                 saveui_filter_dir_entries(p->device_idx, &pfs, SAVEUI_PFS_COMPANY_CODE, SAVEUI_PFS_GAME_CODE);
                 saved_cur = cur;
@@ -800,7 +766,7 @@ void saveui_run_menu(void) {
                 }
                 p->input_locked = 1;
                 state = SAVEUI_STATE_PREPARE_SLOT_IO;
-            } else if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            } else if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                 state = SAVEUI_STATE_CANCEL_OR_SWITCH;
             } else {
@@ -818,7 +784,7 @@ void saveui_run_menu(void) {
                 (&pfs.entries[cur + p->scroll_top])->full_name = default_name;
                 pfs.entries[cur + p->scroll_top].info.ext[2] += (cur + p->scroll_top) / SAVEUI_SLOT_DIGIT_BASE;
                 pfs.entries[cur + p->scroll_top].info.ext[3] += (cur + p->scroll_top) % SAVEUI_SLOT_DIGIT_BASE;
-                pfs.entries[cur + p->scroll_top].info.pad[0] = 0;
+                pfs.entries[cur + p->scroll_top].info.reserved[0] = 0;
                 if (p->slot_map[cur + p->scroll_top] < SAVEUI_SLOT_COUNT_U) {
                     state = SAVEUI_STATE_OVERWRITE_PROMPT;
                     p->saved_slot_cur = cur;
@@ -845,14 +811,14 @@ void saveui_run_menu(void) {
             break;
         case SAVEUI_STATE_WRITE_SAVE:
             camutil_byte_copy(item_bak, g_player_inventory_slots, SAVEUI_INV_BAK_SIZE);
-            f1499_bak = g_game_state.ink_ribbon_state;
+            f1499_bak = g_game_state.save_inv_mode;
             {
                 s32 slot_idx = statcore_find_item_slot(SAVEUI_ITEM_INK_RIBBON);
                 cur = saved_cur;
-                g_game_state.inv_slots[slot_idx].b1--;
-                if (g_game_state.inv_slots[slot_idx].b1 == 0) {
-                    g_game_state.inv_slots[slot_idx].b0 = 0;
-                    g_game_state.inv_slots[slot_idx].b2 = 0;
+                ((Re2GameState *)&((InvSlot *)&g_game_state)[slot_idx])->pad_21814[5]--;
+                if (((Re2GameState *)&((InvSlot *)&g_game_state)[slot_idx])->pad_21814[5] == 0) {
+                    ((Re2GameState *)&((InvSlot *)&g_game_state)[slot_idx])->pad_21814[4] = 0;
+                    ((Re2GameState *)&((InvSlot *)&g_game_state)[slot_idx])->pad_21814[6] = 0;
                     statcore_compact_inventory();
                 }
             }
@@ -868,7 +834,7 @@ void saveui_run_menu(void) {
                 g_game_state.save_count--;
                 camutil_byte_copy(g_player_inventory_slots, item_bak, SAVEUI_INV_BAK_SIZE);
                 err = 5;
-                g_game_state.ink_ribbon_state = f1499_bak;
+                g_game_state.save_inv_mode = f1499_bak;
                 state = SAVEUI_STATE_SHOW_ERROR;
                 p->input_locked = 0;
                 break;
@@ -902,9 +868,9 @@ void saveui_run_menu(void) {
                 break;
             }
             g_save_data_buf = p->save_data;
-            if (g_game_state.special_mode_id == SAVEUI_SPECIAL_HUNK || g_game_state.special_mode_id == SAVEUI_SPECIAL_TOFU) {
+            if (g_game_state.save_player_id == SAVEUI_SPECIAL_HUNK || g_game_state.save_player_id == SAVEUI_SPECIAL_TOFU) {
                 g_game_state.sys_flags = (g_game_state.sys_flags & ~SAVEUI_SYS_FLAG_TOFU) | SAVEUI_SYS_FLAG_EXTRA;
-                if (g_game_state.special_mode_id == SAVEUI_SPECIAL_TOFU) {
+                if (g_game_state.save_player_id == SAVEUI_SPECIAL_TOFU) {
                     g_game_state.sys_flags |= SAVEUI_SYS_FLAG_TOFU;
                 }
                 err = 1;
@@ -914,7 +880,7 @@ void saveui_run_menu(void) {
             goto finish_exit;
         case SAVEUI_STATE_FORMAT_PROMPT:
             max_cur = 1;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 if (cur != 0) {
                     sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                     cur = 0;
@@ -924,7 +890,7 @@ void saveui_run_menu(void) {
                     state = SAVEUI_STATE_FORMAT_DEVICE;
                 }
                 break;
-            } else if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            } else if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                 state = SAVEUI_STATE_PROBE_DEVICES;
                 p->input_locked = 1;
@@ -938,7 +904,7 @@ void saveui_run_menu(void) {
                     err = saveui_read_device_dir(p->device_idx);
                     if (err == SAVEUI_DIR_ERR_UNFORMATTED && saveui_format_device(p->device_idx) == 0) {
                         state = SAVEUI_STATE_SHOW_CHECKING;
-                        g_game_state.last_save_cursor = 0;
+                        g_game_state.pad_19a48[0] = 0;
                         p->input_locked = 1;
                     } else {
                         err = 0;
@@ -954,7 +920,7 @@ void saveui_run_menu(void) {
         case SAVEUI_STATE_SLOT_ERROR:
             max_cur = 0;
             cur = 0;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_ANY_ACT) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_ANY_ACT) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 p->input_locked = 0;
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CURSOR, NULL);
                 if (err == 2) {
@@ -978,7 +944,7 @@ void saveui_run_menu(void) {
             goto check_card_removed;
         case SAVEUI_STATE_OVERWRITE_PROMPT:
             max_cur = 1;
-            if ((g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_raw_trig & SAVEUI_PAD_RAW_START)) {
+            if ((g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) || (g_game_state.pad_held & SAVEUI_PAD_RAW_START)) {
                 if (cur == 0) {
                     sndmgr_queue_sfx_3d(SAVEUI_SFX_DECIDE, NULL);
                     state = SAVEUI_STATE_WRITE_SAVE;
@@ -991,7 +957,7 @@ void saveui_run_menu(void) {
                 cur = p->saved_slot_cur;
                 max_cur = cur;
                 break;
-            } else if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            } else if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                 cur = p->saved_slot_cur;
                 state = SAVEUI_STATE_SELECT_SLOT;
@@ -1031,7 +997,7 @@ void saveui_run_menu(void) {
             break;
         case SAVEUI_STATE_QUIT_SAVE_PROMPT:
             max_cur = 1;
-            if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CONFIRM) {
+            if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CONFIRM) {
                 if (cur == 0) {
                     sndmgr_queue_sfx_3d(SAVEUI_SFX_CANCEL, NULL);
                     goto finish_exit;
@@ -1040,7 +1006,7 @@ void saveui_run_menu(void) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_DECIDE, NULL);
                 state = cur;
             }
-            if (g_game_state.pad_mapped_trig & SAVEUI_PAD_CANCEL) {
+            if (g_game_state.pad_trig_18268 & SAVEUI_PAD_CANCEL) {
                 sndmgr_queue_sfx_3d(SAVEUI_SFX_DECIDE, NULL);
                 state = SAVEUI_STATE_PROBE_DEVICES;
             }
@@ -1074,7 +1040,7 @@ void saveui_fade_in(void) {
 
     fade_start_channel(SAVEUI_FADE_INIT_CH3, 0, 7, 1);
     fade_set_channel_rect(3, 0, 0, NULL);
-    camutil_zero_words(F5_PTR_GET(g_saveui_work_ptr, Work04), SAVEUI_WORK_CLEAR_WORDS);
+    camutil_zero_words(F5_PTR_GET(g_saveui_work_ptr, SaveUiWork), SAVEUI_WORK_CLEAR_WORDS);
     g_screen_overlay_mode = 2;
     fade_set_bg_clear_mode(0, 1);
     fade_start_channel(SAVEUI_FADE_TARGET, SAVEUI_FADE_RATE_IN, 7, 1);
@@ -1083,15 +1049,15 @@ void saveui_fade_in(void) {
     }
     r.x = (SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2;
     r.w = RE2_SCREEN_WIDTH - ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) * 2;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->scroll_x = 0;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->box_x = ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) - 4;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->box_y = SAVEUI_BOX_Y;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->box_w = (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID) + SAVEUI_BOX_W_PAD;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->box_h = SAVEUI_BOX_H;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->scroll_top = 0;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->scroll_y_off = 0;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->scroll_dir = 0;
-    F5_PTR_GET(g_saveui_work_ptr, Work)->input_locked = 0;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_x = 0;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_x = ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) - 4;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_y = SAVEUI_BOX_Y;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_w = (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID) + SAVEUI_BOX_W_PAD;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_h = SAVEUI_BOX_H;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_top = 0;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_y_off = 0;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_dir = 0;
+    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->input_locked = 0;
     task_sleep(2);
 }
 
@@ -1105,7 +1071,7 @@ void saveui_fade_out(s32 is_load) {
     fade_start_channel(SAVEUI_FADE_TARGET, 0, 7, 1);
     fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, NULL);
     task_sleep(1);
-    if (is_load == 0 && !(((Re2GameState *)&g_game_state)->sys_flags & SAVEUI_SYS_FLAG_QUIT_PROMPT)) {
+    if (is_load == 0 && !(g_game_state.sys_flags & SAVEUI_SYS_FLAG_QUIT_PROMPT)) {
         g_screen_fade_ctrl.fade_mode = 2;
         g_screen_fade_ctrl.vi_hold_flag = 2;
     }

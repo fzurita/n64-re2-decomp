@@ -1,6 +1,6 @@
 --- a/game/sys/pad_rumble_input.c
 +++ b/game/sys/pad_rumble_input.c
-@@ -69,8 +69,8 @@
+@@ -55,8 +55,8 @@
  typedef union {
      u32 l;
      struct {
@@ -10,7 +10,7 @@
      } w;
  } U32Split;
  typedef struct {
-@@ -466,6 +466,9 @@
+@@ -445,6 +445,9 @@
      ((GameStatePadUpdate *)g_game_state)->p2_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.l >> 16;
      ((GameStatePadUpdate *)g_game_state)->p2_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.l >> 16;
      ((GameStatePadUpdate *)g_game_state)->p1_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;

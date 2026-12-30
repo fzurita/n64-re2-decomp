@@ -52,20 +52,6 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(PadRing) ring;
 } PadHandle;
-typedef struct {
-    u8 pad_0[0x1820E];
-    u8 p1_btn_hi;
-    u8 p1_btn_lo;
-    u8 p1_stick_x;
-    u8 p1_stick_y;
-    u8 pad_18212[0x18232 - 0x18212];
-    u8 p2_btn_hi;
-    u8 p2_btn_lo;
-    u8 p2_stick_x;
-    u8 p2_stick_y;
-    u8 pad_18236[0x2148E - 0x18236];
-    u8 control_mode;
-} GameStatePadPoll;
 typedef union {
     u32 l;
     struct {
@@ -77,12 +63,14 @@ typedef struct {
     u8 pad0[0x1820E];
     u8 p1_btn_hi;
     u8 p1_btn_lo;
-    s8 p1_stick_x;
-    s8 p1_stick_y;
+    u8 p1_stick_x;
+    u8 p1_stick_y;
     u8 pad18212[0x20];
     u8 p2_btn_hi;
     u8 p2_btn_lo;
-    u8 pad18234[0x20];
+    u8 p2_stick_x;
+    u8 p2_stick_y;
+    u8 pad18236[0x1E];
     U32Split raw_held;
     U32Split raw_trig;
     u16 p1_raw_held;
@@ -100,11 +88,6 @@ typedef struct {
     u8 pad19A64[0x74F2];
     u16 demo_frame_idx;
 } GameStatePadUpdate;
-typedef struct {
-    u8 pad[8];
-    s32 repeat_mask;
-    s16 repeat_cfg;
-} ScreenFadeRepeatCfg;
 typedef struct {
     s8 active;
     s8 duty;
@@ -129,10 +112,6 @@ typedef struct {
 } RumbleRampSlot;
 typedef struct {
     u8 active;
-    u8 pad[9];
-} RumbleResetSlot;
-typedef struct {
-    u8 active;
     u8 duty;
     u16 delay;
     u16 duration;
@@ -155,8 +134,8 @@ extern Re2GameLoopCtrl g_gameloop_ctrl;
 extern s32 g_pad_rumble_active_flag;
 extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
-extern RumbleResetSlot g_pad_rumble_small_queue[];
-extern RumbleResetSlot g_pad_rumble_large_queue[];
+extern RumbleStepSlot g_pad_rumble_small_queue[];
+extern RumbleStepSlot g_pad_rumble_large_queue[];
 extern F5_PTR_CELL(void) g_pad_rumble_small_cur_slot;
 extern F5_PTR_CELL(void) g_pad_rumble_large_cur_slot;
 
@@ -285,20 +264,20 @@ void pad_ctrl_poll_ring_samples(void) {
         }
         g_msg_choice_input_active = 0;
     } else {
-        ((GameStatePadPoll *)g_game_state)->p1_stick_x = get_stick_x(pad);
-        ((GameStatePadPoll *)g_game_state)->p1_stick_y = get_stick_y(pad);
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_x = get_stick_x(pad);
+        ((GameStatePadUpdate *)g_game_state)->p1_stick_y = get_stick_y(pad);
         if (k_pad_dpad_emulate_enabled != 0) {
             if (btn_held(pad, L_JPAD) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? -PAD_P1_DPAD_EMU_FAST : -PAD_P1_DPAD_EMU_SLOW;
+                ((GameStatePadUpdate *)g_game_state)->p1_stick_x = (((Re2GameState *)g_game_state)->control_mode < 2U) ? -PAD_P1_DPAD_EMU_FAST : -PAD_P1_DPAD_EMU_SLOW;
             }
             if (btn_held(pad, R_JPAD) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_x = (((GameStatePadPoll *)g_game_state)->control_mode < 2U) ? PAD_P1_DPAD_EMU_FAST : PAD_P1_DPAD_EMU_SLOW;
+                ((GameStatePadUpdate *)g_game_state)->p1_stick_x = (((Re2GameState *)g_game_state)->control_mode < 2U) ? PAD_P1_DPAD_EMU_FAST : PAD_P1_DPAD_EMU_SLOW;
             }
             if (btn_held(pad, U_JPAD) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_y = PAD_P1_DPAD_EMU_SLOW;
+                ((GameStatePadUpdate *)g_game_state)->p1_stick_y = PAD_P1_DPAD_EMU_SLOW;
             }
             if (btn_held(pad, D_JPAD) != 0) {
-                ((GameStatePadPoll *)g_game_state)->p1_stick_y = -PAD_P1_DPAD_EMU_SLOW;
+                ((GameStatePadUpdate *)g_game_state)->p1_stick_y = -PAD_P1_DPAD_EMU_SLOW;
             }
         }
     }
@@ -350,8 +329,8 @@ void pad_ctrl_poll_ring_samples(void) {
         bits |= PS1_BTN_CROSS;
     }
 
-    ((GameStatePadPoll *)g_game_state)->p1_btn_lo = ~bits;
-    ((GameStatePadPoll *)g_game_state)->p1_btn_hi = ~(bits >> 8);
+    ((GameStatePadUpdate *)g_game_state)->p1_btn_lo = ~bits;
+    ((GameStatePadUpdate *)g_game_state)->p1_btn_hi = ~(bits >> 8);
 
     pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 1);
     if (pad != NULL) {
@@ -389,10 +368,10 @@ void pad_ctrl_poll_ring_samples(void) {
         if (btn_held(pad, R_TRIG) != 0) {
             bits |= PS1_BTN_R1;
         }
-        ((GameStatePadPoll *)g_game_state)->p2_btn_lo = ~bits;
-        ((GameStatePadPoll *)g_game_state)->p2_btn_hi = ~(bits >> 8);
-        ((GameStatePadPoll *)g_game_state)->p2_stick_x = get_stick_x(pad);
-        ((GameStatePadPoll *)g_game_state)->p2_stick_y = get_stick_y(pad);
+        ((GameStatePadUpdate *)g_game_state)->p2_btn_lo = ~bits;
+        ((GameStatePadUpdate *)g_game_state)->p2_btn_hi = ~(bits >> 8);
+        ((GameStatePadUpdate *)g_game_state)->p2_stick_x = get_stick_x(pad);
+        ((GameStatePadUpdate *)g_game_state)->p2_stick_y = get_stick_y(pad);
     }
 }
 
@@ -483,9 +462,9 @@ void pad_ctrl_update_state(void) {
 }
 
 void pad_ctrl_set_repeat_config(s32 repeat_mask, s16 repeat_cfg) {
-    ScreenFadeRepeatCfg *p = (ScreenFadeRepeatCfg *)g_screen_fade_ctrl;
+    Re2ScreenFadeCtrl *p = (Re2ScreenFadeCtrl *)g_screen_fade_ctrl;
     p->repeat_mask = repeat_mask;
-    p->repeat_cfg = repeat_cfg;
+    *(s16 *)&p->repeat_delay = repeat_cfg;
 }
 
 void pad_rumble_add_small(s32 duration, s32 delay) {
@@ -529,8 +508,8 @@ void pad_rumble_add_ramp(s32 duration, s32 start_duty, s32 end_duty, s32 delay) 
 }
 
 void pad_rumble_reset_all(void) {
-    RumbleResetSlot *large_slot;
-    RumbleResetSlot *small_slot;
+    RumbleStepSlot *large_slot;
+    RumbleStepSlot *small_slot;
     u32 idx;
 
     idx = 0;

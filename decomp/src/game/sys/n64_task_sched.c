@@ -81,23 +81,29 @@ typedef struct {
     u32 d[20];
 } SchedViModeBlock;
 typedef struct {
-    u8 pad[0x12C];
-    u32 f_12C;
+    F5_PTR_CELL(void) next;
+    s32 priority;
+    F5_PTR_CELL(void) queue;
+    F5_PTR_CELL(void) tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    s32 fp;
+    F5_PTR_CELL(void) thprof;
+    u64 gpr[29];
+    u64 lo;
+    u64 hi;
+    u32 sr;
+    u32 pc;
+    u32 cause;
+    u32 badvaddr;
+    u32 rcp;
+    u32 fpcsr;
 } OSThread;
 typedef struct {
     u32 f_0;
     F5_PTR_CELL(void) f_4;
 } Pair8;
-typedef struct {
-    u8 pad[0x1C];
-    u32 h_start;
-} ViModeHStart;
-typedef struct {
-    u8 pad0[0x30];
-    u32 fld0_v_start;
-    u8 pad34[0x10];
-    u32 fld1_v_start;
-} ViModeVStart;
 typedef struct {
     u32 ctrl;
     u32 width;
@@ -661,7 +667,7 @@ void n64_sched_main_thread_entry(void) {
     osCreateMesgQueue(&g_n64sched_gfx_task1_done_mq, &g_n64sched_gfx_task1_msg_buf, 1);
     osCreateMesgQueue(&g_n64sched_gfx_task3_done_mq, &g_n64sched_gfx_task3_msg_buf, 1);
     osCreateMesgQueue(&g_n64sched_gfx_task2_done_mq, &g_n64sched_gfx_task2_msg_buf, 1);
-    g_n64_sched_game_thread.f_12C |= N64_THREAD_FLAG_FPU;
+    g_n64_sched_game_thread.fpcsr |= N64_THREAD_FLAG_FPU;
     osCreateThread(&g_n64_sched_game_thread, 2, boot_intro_main_entry, 0, &g_boot_intro_thread_stack, N64_SCHED_PRIO_HIGH);
     osStartThread(&g_n64_sched_game_thread);
     osSetTimer(&g_n64sched_retrace_watchdog_timer, (s64)k_n64_sched_timer15_cycles, 0, &g_n64sched_event_mq, N64_SCHED_MSG_WATCHDOG);
@@ -901,27 +907,27 @@ void n64_sched_noop_stub(void) {
 
 }
 
-void n64_sched_vi_adjust_hstart(ViModeHStart *vi_mode, s32 delta_x) {
-    u32 v = vi_mode->h_start;
+void n64_sched_vi_adjust_hstart(OSViMode *vi_mode, s32 delta_x) {
+    u32 v = vi_mode->comRegs.hStart;
 
-    vi_mode->h_start = ((((s32)(v >> 16) + delta_x) % N64_VI_REG_MOD) << 16) | (((s32)(v & HALFWORD_MASK) + delta_x) % N64_VI_REG_MOD);
+    vi_mode->comRegs.hStart = ((((s32)(v >> 16) + delta_x) % N64_VI_REG_MOD) << 16) | (((s32)(v & HALFWORD_MASK) + delta_x) % N64_VI_REG_MOD);
 }
 
-void n64_sched_vi_adjust_vstart(ViModeVStart *vi_mode, s32 delta_y) {
+void n64_sched_vi_adjust_vstart(OSViMode *vi_mode, s32 delta_y) {
     u32 tmp;
 
-    tmp = vi_mode->fld0_v_start;
-    vi_mode->fld0_v_start = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
-    tmp = vi_mode->fld1_v_start;
-    vi_mode->fld1_v_start = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
+    tmp = vi_mode->fldRegs[0].vStart;
+    vi_mode->fldRegs[0].vStart = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
+    tmp = vi_mode->fldRegs[1].vStart;
+    vi_mode->fldRegs[1].vStart = ((((s32)(tmp >> 16) + delta_y) % N64_VI_REG_MOD) << 16) | (((s32)(tmp & HALFWORD_MASK) + delta_y) % N64_VI_REG_MOD);
 }
 
 void n64_sched_vi_shift_screen(s32 vi_mode, s32 delta_x, s32 delta_y) {
     if (delta_x != 0) {
-        n64_sched_vi_adjust_hstart(F5_PTR(ViModeHStart, vi_mode), delta_x);
+        n64_sched_vi_adjust_hstart(F5_PTR(OSViMode, vi_mode), delta_x);
     }
     if (delta_y != 0) {
-        n64_sched_vi_adjust_vstart(F5_PTR(ViModeVStart, vi_mode), delta_y);
+        n64_sched_vi_adjust_vstart(F5_PTR(OSViMode, vi_mode), delta_y);
     }
 }
 

@@ -1,5 +1,6 @@
 /* @rodata_f32 0x3f800000=k_filemdl_one_f32 0x42f00000=k_filemdl_scale_120_f32 */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define FILEMDL_BASE_X_OFS       0x17
@@ -31,9 +32,8 @@ typedef struct {
 typedef struct {
     u8 col[4];
     u8 colc[4];
-    s8 dir[3];
-    u8 pad;
-    u8 pad2[4];
+    s8 dir[4];
+    u32 align_word;
 } Light16;
 
 typedef struct {
@@ -66,16 +66,6 @@ typedef struct {
     u8 n64_mtx[4];
 } FileModelWork;
 
-typedef struct {
-    u8 pad0[2];
-    u8 menu_mode;
-    u8 pad3[0xE];
-    s8 selected_idx;
-    u8 pad12[0x1C];
-    s16 slide_step;
-    u16 carousel_angle;
-} StatFileMenuWork;
-
 extern f32 sqrtf(f32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void gte_mtx_to_n64_mtx(void *, void *);
@@ -88,7 +78,7 @@ extern Vec3s k_filemdl_default_rot;
 extern Mat32 k_gte_identity_mtx;
 extern s16 g_gte_light_dir_mtx[3][3];
 extern s16 g_gte_light_col_mtx[3][3];
-extern StatFileMenuWork g_stat_work;
+extern Re2StatusWork g_stat_work;
 
 void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s32 slot_idx) {
     Mat32 rot_mtx = k_gte_identity_mtx;
@@ -144,12 +134,12 @@ void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s3
         }
         model_work->pos_z = base_pos.z + offset_vec.z;
     } else {
-        StatFileMenuWork *m = &g_stat_work;
+        Re2StatusWork *m = &g_stat_work;
         s32 ang;
         rot_vec.x = 0;
         rot_vec.y = 0;
         rot_vec.z = 0;
-        ang = m->carousel_angle + ((m->selected_idx - slot_idx) << 10);
+        ang = m->carousel_angle + ((m->file_row - slot_idx) << 10);
         rot_vec.y = -ang;
         gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
         base_pos.x = FILEMDL_CAROUSEL_RADIUS;
@@ -159,28 +149,28 @@ void filemdl_transform_and_submit(FileModelWork *model_work, s32 layout_mode, s3
         model_work->pos_x = trans_pos[0];
         model_work->pos_y = trans_pos[1];
         model_work->pos_z = trans_pos[2];
-        if (m->menu_mode == FILEMDL_MODE_ROT_CW) {
+        if (m->routine_2 == FILEMDL_MODE_ROT_CW) {
             model_work->rot_y += FILEMDL_ROT_Y_STEP;
         }
-        if (m->menu_mode == FILEMDL_MODE_ROT_CCW) {
+        if (m->routine_2 == FILEMDL_MODE_ROT_CCW) {
             model_work->rot_y -= FILEMDL_ROT_Y_STEP;
         }
-        if (m->menu_mode == FILEMDL_MODE_MOVE_DOWN) {
+        if (m->routine_2 == FILEMDL_MODE_MOVE_DOWN) {
             model_work->pos_y += FILEMDL_POS_Y_STEP;
         }
-        if (m->menu_mode == FILEMDL_MODE_MOVE_UP) {
+        if (m->routine_2 == FILEMDL_MODE_MOVE_UP) {
             model_work->pos_y -= FILEMDL_POS_Y_STEP;
         }
-        if (m->menu_mode < 9U) {
+        if (m->routine_2 < 9U) {
             if (model_work->pos_x >= 0) {
-                model_work->pos_x -= (m->slide_step + 2) * 2;
+                model_work->pos_x -= ((s16)m->open_angle + 2) * 2;
                 if (model_work->pos_x <= 0) {
                     model_work->pos_x = 0;
                     goto do_neg;
                 }
             } else {
 do_neg:
-                model_work->pos_x += (m->slide_step + 2) * 2;
+                model_work->pos_x += ((s16)m->open_angle + 2) * 2;
                 if (model_work->pos_x >= 0) {
                     model_work->pos_x = 0;
                 }

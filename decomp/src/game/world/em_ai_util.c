@@ -26,58 +26,20 @@ typedef struct {
     s32 z;
 } VECTOR;
 typedef struct {
-    u8 pad0[0x1B8];
-    u8 local_rot_mtx[0x20];
-    SVECTOR local_rot;
-} EmLocalRotActor;
-typedef struct {
     u16 rx;
     u16 ry;
     u16 rz;
 } EmEulerU16;
-typedef struct EmBonePart EmBonePart;
-struct EmBonePart {
-    u8 pad0[0x58];
-    EmEulerU16 rot;
-    u8 pad5E[0xCE];
-    F5_PTR_CELL(EmBonePart) parent;
-};
+typedef F5_PTR_CELL(Re2Actor) EmActorPtrCell;
 typedef struct {
-    u8 pad0[0x64];
-    EmEulerU16 rot;
-    u8 pad6A[0x1CA];
-    F5_PTR_CELL(EmBonePart) root_part;
-} EmBoneChainActor;
-typedef struct {
-    s32 flags;
-    u8 pad4[4];
-    u8 actor_id;
-} EmActorEntry;
-typedef F5_PTR_CELL(EmActorEntry) EmActorPtrCell;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} EmVec3sPadded;
-typedef struct {
-    u8 pad0[2];
-    s16 pos_x_lo;
-    u8 pad04[2];
-    s16 pos_y_lo;
-    u8 pad08[2];
-    s16 pos_z_lo;
+    Re2Split32 pos_x;
+    Re2Split32 pos_y;
+    Re2Split32 pos_z;
 } EmTargetPosLo;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} EmYawVec3sPadded;
 
 extern Re2GameState g_game_state;
-extern F5_PTR_CELL(EmActorEntry) g_actor_ptr_list[];
-extern EmVec3sPadded k_em_util_forward_vec;
+extern F5_PTR_CELL(Re2Actor) g_actor_ptr_list[];
+extern Re2SVec k_em_util_forward_vec;
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
 extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
@@ -191,11 +153,11 @@ s32 em_util_step_anim_sec_move_xz(Re2Actor *actor, s32 anim_idx, s32 blend_frame
     return 0;
 }
 
-void em_util_reset_local_rot_mtx(EmLocalRotActor *actor) {
-    actor->local_rot.vx = 0;
-    actor->local_rot.vy = 0;
-    actor->local_rot.vz = 0;
-    gte_rot_matrix_yxz(&actor->local_rot, actor->local_rot_mtx);
+void em_util_reset_local_rot_mtx(Re2Actor *actor) {
+    actor->local_rot_x = 0;
+    actor->local_rot_y = 0;
+    actor->local_rot_z = 0;
+    gte_rot_matrix_yxz(&actor->local_rot_x, actor->pad_1b8);
 }
 
 s32 em_util_classify_range_4(u32 value, u32 thresh0, u32 thresh1, u32 thresh2) {
@@ -211,13 +173,13 @@ s32 em_util_classify_range_4(u32 value, u32 thresh0, u32 thresh1, u32 thresh2) {
     return 3;
 }
 
-s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_list, s32 target_id, s32 max_count) {
+s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s32 target_id, s32 max_count) {
     EmActorPtrCell *p;
     s32 count = 0;
 
     for (p = g_actor_ptr_list; p != F5_PTR_GET(g_game_state.enemy_list_end, EmActorPtrCell); p++) {
-        EmActorEntry *e = F5_PTR_GET(*p, EmActorEntry);
-        if ((e->flags & BE_FLAG_ALIVE) && e->actor_id == target_id && e != exclude_actor) {
+        Re2Actor *e = F5_PTR_GET(*p, Re2Actor);
+        if ((e->be_flg & BE_FLAG_ALIVE) && e->id == target_id && e != exclude_actor) {
             count++;
             if (out_list != NULL && max_count != 0) {
                 *out_list++ = e;
@@ -229,7 +191,7 @@ s32 em_util_find_active_by_type(EmActorEntry *exclude_actor, EmActorEntry **out_
 }
 
 void em_util_turn_surface_to_pos(Re2Actor *actor, EmTargetPosLo *target_pos, s16 turn_step) {
-    EmVec3sPadded sv;
+    Re2SVec sv;
     s32 diff;
     s32 ang;
 
@@ -237,27 +199,27 @@ void em_util_turn_surface_to_pos(Re2Actor *actor, EmTargetPosLo *target_pos, s16
     camutil_rotate_vec_y_mtx(actor->rot_y.s, F5_PTR(void, actor->surface_mtx), &sv, &sv);
     switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
     case SCA_FACE_FLOOR_POS_Y:
-        diff = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, target_pos->pos_x_lo, target_pos->pos_z_lo);
+        diff = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, target_pos->pos_x.s.lo, target_pos->pos_z.s.lo);
         diff -= actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
     case SCA_FACE_CEIL_NEG_Y:
-        diff = -actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, target_pos->pos_x_lo, target_pos->pos_z_lo);
+        diff = -actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, target_pos->pos_x.s.lo, target_pos->pos_z.s.lo);
         diff += actor_atan2_xz(0, 0, sv.vx, sv.vz);
         break;
     case SCA_FACE_WALL_POS_X:
-        diff = actor_atan2_xz(actor->pos_z.s.lo, actor->pos_y.s.lo, target_pos->pos_z_lo, target_pos->pos_y_lo);
+        diff = actor_atan2_xz(actor->pos_z.s.lo, actor->pos_y.s.lo, target_pos->pos_z.s.lo, target_pos->pos_y.s.lo);
         diff -= actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
     case SCA_FACE_WALL_NEG_X:
-        diff = -actor_atan2_xz(actor->pos_z.s.lo, actor->pos_y.s.lo, target_pos->pos_z_lo, target_pos->pos_y_lo);
+        diff = -actor_atan2_xz(actor->pos_z.s.lo, actor->pos_y.s.lo, target_pos->pos_z.s.lo, target_pos->pos_y.s.lo);
         diff += actor_atan2_xz(0, 0, sv.vz, sv.vy);
         break;
     case SCA_FACE_WALL_POS_Z:
-        diff = actor_atan2_xz(actor->pos_y.s.lo, actor->pos_x.s.lo, target_pos->pos_y_lo, target_pos->pos_x_lo);
+        diff = actor_atan2_xz(actor->pos_y.s.lo, actor->pos_x.s.lo, target_pos->pos_y.s.lo, target_pos->pos_x.s.lo);
         diff -= actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
     case SCA_FACE_WALL_NEG_Z:
-        diff = -actor_atan2_xz(actor->pos_y.s.lo, actor->pos_x.s.lo, target_pos->pos_y_lo, target_pos->pos_x_lo);
+        diff = -actor_atan2_xz(actor->pos_y.s.lo, actor->pos_x.s.lo, target_pos->pos_y.s.lo, target_pos->pos_x.s.lo);
         diff += actor_atan2_xz(0, 0, sv.vy, sv.vx);
         break;
     }
@@ -272,7 +234,7 @@ void em_util_turn_surface_to_pos(Re2Actor *actor, EmTargetPosLo *target_pos, s16
 }
 
 void em_util_turn_surface_to_yaw(Re2Actor *actor, s32 target_yaw, s16 turn_step) {
-    EmVec3sPadded vec;
+    Re2SVec vec;
     s32 diff;
 
     vec = k_em_util_forward_vec;
@@ -307,20 +269,20 @@ void em_util_turn_surface_to_yaw(Re2Actor *actor, s32 target_yaw, s16 turn_step)
     }
 }
 
-void em_util_sum_bone_chain_rot(EmBoneChainActor *actor, EmBonePart *start_part, EmEulerU16 *out_rot) {
-    EmBonePart *cur;
+void em_util_sum_bone_chain_rot(Re2Actor *actor, Re2PartsWork *start_part, EmEulerU16 *out_rot) {
+    Re2PartsWork *cur;
 
     cur = start_part;
-    out_rot->rx = actor->rot.rx;
-    out_rot->ry = actor->rot.ry;
-    out_rot->rz = actor->rot.rz;
+    out_rot->rx = (u16)actor->rot_x;
+    out_rot->ry = actor->rot_y.u;
+    out_rot->rz = (u16)actor->rot_z;
     do {
-        out_rot->rx += cur->rot.rx;
-        out_rot->ry += cur->rot.ry;
-        out_rot->rz += cur->rot.rz;
-        if (cur == F5_PTR_GET(actor->root_part, EmBonePart)) {
+        out_rot->rx += (u16)cur->rot_x;
+        out_rot->ry += (u16)cur->rot_y_5a;
+        out_rot->rz += (u16)cur->rot_z;
+        if (cur == F5_PTR_GET(actor->parts, Re2PartsWork)) {
             break;
         }
-        cur = F5_PTR_GET(cur->parent, EmBonePart);
+        cur = F5_PTR_GET(cur->parent_part, Re2PartsWork);
     } while (1);
 }

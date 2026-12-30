@@ -149,31 +149,40 @@ typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
-    s16 pad;
-} SVECTOR;
-typedef struct ZombieDeathPartView2 {
-    u32 flags;
-    u8 pad_4[0x1a];
-    u16 joint_x;
-    u8 pad_20[0x2];
-    u16 joint_y;
-    u8 pad_24[0x2];
-    u16 joint_z;
-    u8 pad_28[0x10];
-    u8 world_mtx[40];
-    u32 tint_color;
-    u8 pad_64[0xcc];
-    s16 acid_rx;
-    s16 acid_rz;
-    s8 acid_vx;
-    s8 acid_vz;
-    s16 acid_param;
-    u8 pad_tail[0x40];
-} ZombieDeathPartView2;
+} ZombieCrawlVec3s;
+
+typedef union {
+    s32 w;
+    struct { s16 hi, lo; } h;
+} WordHalf;
+
+typedef union {
+    struct {
+        s16 rx;
+        s16 rz;
+        s8 vx;
+        s8 vz;
+        s16 param;
+    } acid;
+    struct {
+        s32 fade_rate;
+        s32 fade_color;
+    } dissolve;
+    struct {
+        u8 unused_lo;
+        u8 hit_part_idx;
+    } slam;
+} ZombiePartFx;
+
+typedef struct {
+    u8 a[3][3];
+} ZombieDownAnimTbl;
+
 typedef struct {
     u32 flags;
     union {
         u32 word;
+        s32 s_word;
         struct {
             u8 main_state;
             u8 death_type;
@@ -181,8 +190,12 @@ typedef struct {
             u8 sub_timer;
         } parts;
     } state;
-    u8 pad08[0x5E];
-    s16 rot_y;
+    u8 pad08[0x22];
+    s16 pos_x_lo;
+    u8 pad2C[6];
+    s16 pos_z_lo;
+    u8 pad34[0x32];
+    Re2I16 yaw;
     u8 pad68[0xC4];
     s16 hit_rx;
     s16 hit_rz;
@@ -191,159 +204,54 @@ typedef struct {
     s16 hit_rad;
     s16 hit_w;
     s16 hit_h;
-    u8 pad13C[0x6C];
+    u8 pad13C[0x68];
+    s32 anim_bank_a;
     s16 water_y;
     u16 spawn_flags;
     u8 pad1AC[0x34];
     s16 vel_x;
-    u8 pad1E2[6];
+    s16 vel_y;
+    s16 vel_z;
+    s16 vel_pad;
     union {
-        u32 w;
+        u32 word;
+        s32 s_word;
         struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
+            u8 anim_id;
+            u8 frame;
+            u8 blend_step;
+            u8 flags;
+        } parts;
     } anim;
     u8 pad1EC[6];
     s16 hp;
-    u8 pad1F4[0x12];
+    s16 wait_timer;
+    Re2I16 blood_timer;
+    u8 pad1F8[0xE];
     s8 fall_side;
-    s8 acid_melt_flag;
-    u8 pad208[0x2C];
-    F5_PTR_CELL(ZombieDeathPartView2) parts;
+    s8 blow_side;
+    u8 pad208[0x10];
+    s32 anim_bank_b;
+    u8 pad21C[0x18];
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     u8 status_flags;
-    u8 pad25D[0x11];
+    u8 pad25D[3];
+    s16 nav_x;
+    s16 nav_z;
+    u8 pad264[8];
+    u16 hit_flags;
     u8 blood_var;
     u8 invuln_flags;
-    u8 pad270[0x46];
-    u16 zombie_flags;
-} ZombieFallActor;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-} ZombieCrawlVec3s;
-typedef struct {
-    u32 flags;
-    union { s32 w; struct { u8 b0, b1, b2, b3; } b; } state;
-    u8 pad08[0x5E];
-    s16 rot_y;
-    u8 pad68[0x142];
-    u16 spawn_flags;
-    u8 pad1AC[0x3C];
-    s32 anim_word;
-    u8 pad1EC[0x48];
-    F5_PTR_CELL(u8) parts_base;
-    u8 pad238[0x24];
-    u8 status_flags;
-    u8 pad25D[0x12];
-    u8 invuln_flags;
-    u8 pad270[0x46];
-    u16 zombie_flags;
-} ZombieCrawlActor;
-typedef struct {
-    s16 vx, vy, vz, pad;
-} ZombieBlastVec3s;
-typedef union {
-    s32 w;
-    struct { s16 hi, lo; } h;
-} WordHalf;
-typedef struct {
-    u8 pad0[0x19AA8];
-    WordHalf player_pos_x;
-    s32 player_pos_y;
-    WordHalf player_pos_z;
-    u8 pad19AB4[0x7EAE];
-    u8 game_config_flags;
-} ZombieBlastGameState;
-typedef struct {
-    u8 pad0[0x1E];
-    u16 joint_x;
-    u8 pad20[2];
-    u16 joint_y;
-    u8 pad24[2];
-    u16 joint_z;
-    u8 pad28[0x10];
-    u8 world_mtx[0xF9];
-    u8 hit_part_idx;
-    u8 pad132[0x46];
-} ZombieBackFallPart;
-typedef struct {
-    u8 pad0[4];
-    union {
-        u32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } state;
-    u8 pad08[0x22];
-    s16 pos_x_lo;
-    u8 pad2C[6];
-    s16 pos_z_lo;
-    u8 pad34[0x1AC];
-    s16 vel_x;
-    u8 pad1E2[2];
-    s16 vel_z;
-    u8 pad1E6[2];
-    union {
-        u32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } anim;
-    u8 pad1EC[8];
-    s16 hit_dir;
-    u8 pad1F6[0x10];
-    s8 fall_side;
-    u8 pad207[0x2D];
-    F5_PTR_CELL(ZombieBackFallPart) parts;
-    u8 pad238[0x24];
-    u8 status_flags;
-    u8 pad25D[0x12];
-    u8 invuln_flags;
     u8 pad270[0x2C];
-    F5_PTR_CELL(ZombieBackFallPart) hit_part_ref;
-    u8 pad2A0[0x16];
+    F5_PTR_CELL(Re2PartsWork) hit_part_ref;
+    u8 pad2A0[0x14];
+    u8 walk_anim_id;
+    u8 pad2B5[1];
     u16 zombie_flags;
-} ZombieBackFallActor;
-typedef struct {
-    u8 a[3][3];
-} ZombieDownAnimTbl;
-
-typedef struct {
-    u8 pad0[4];
-    u8 main_state;
-    u8 sub_state;
-    u8 step;
-    u8 pad07[0x19D];
-    s32 anim_data_ptr;
-    u8 pad1A8[0x40];
-    union {
-        s32 word;
-        struct {
-            u8 idx;
-            u8 frame;
-            u8 blend;
-            u8 flag;
-        } b;
-    } anim;
-    u8 pad1EC[0x2C];
-    s32 skel_data_ptr;
-    u8 pad21C[0x44];
-    s16 target_x;
-    s16 target_z;
-    u8 pad264[0x50];
-    u8 event_anim_idx;
-} ZombieEventActor;
+    u8 pad2B8[0x15];
+    u8 back_fall_flag;
+} ZombieDeathActor;
 
 extern s32 g_player_actor;
 extern u8 g_game_state[];
@@ -351,7 +259,7 @@ extern ZombieDownAnimTbl k_zombie_down_die_anim_tbl;
 typedef void (*k_zombie_event_state_tbl_PcFn)();
 extern F5_FPTR_CELL(k_zombie_event_state_tbl_PcFn) k_zombie_event_state_tbl[];
 
-extern s32 actor_same_facing_hemi(ZombieBackFallActor *, void *);
+extern s32 actor_same_facing_hemi(ZombieDeathActor *, void *);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
@@ -367,12 +275,12 @@ extern void zombie_apply_burn_fx(void *);
 extern void zombie_apply_acid_fx(void *);
 extern void zombie_apply_char_fx(void *);
 extern void zombie_spawn_spark_fx(void *);
-void zombie_die_back_fall(ZombieBackFallActor *actor, s32 anim_seq, s32 skel_data);
+void zombie_die_back_fall(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data);
 
-void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
+void zombie_die_fall(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     u8 tbl[2] = { 1, 2 };
-    SVECTOR vec;
-    ZombieDeathPartView2 *p;
+    Re2SVec vec;
+    Re2PartsWork *p;
 
     switch (actor->state.parts.sub_state) {
     case ZOMBIE_FALL_INIT:
@@ -390,42 +298,42 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
             actor->status_flags |= 1;
             actor->state.parts.sub_state = 1;
             actor->invuln_flags |= S8_SIGN_BIT;
-            actor->anim.w = (t << 24) + (side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_15;
+            actor->anim.word = (t << 24) + (side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_15;
         }
         if ((u8)(actor->blood_var % 3) != 0) {
-            p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[8];
-            vec.vx = p->joint_x;
-            vec.vy = p->joint_y + ZMB_BLOOD_OFS_Y_300;
-            vec.vz = p->joint_z;
-            p = F5_PTR_GET(actor->parts, ZombieDeathPartView2);
-            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->rot_y, &p->world_mtx, &vec);
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+            vec.vx = ((Re2Split32 *)&p->local_tx)->u.lo;
+            vec.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZMB_BLOOD_OFS_Y_300;
+            vec.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
+            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->yaw.s, &p->world_mtx, &vec);
         } else {
-            p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[1];
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[1];
             vec.vx = 0;
             vec.vy = ZMB_BLOOD_OFS_Y_800;
             vec.vz = 0;
-            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->rot_y, &p->world_mtx, &vec);
+            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->yaw.s, &p->world_mtx, &vec);
         }
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
         actor_set_defeated_flag(actor);
         if (actor->state.parts.death_type == WPN_GRENADE_FLAME && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
             zombie_apply_burn_fx(actor);
         }
-        actor->acid_melt_flag = 0;
+        actor->blow_side = 0;
         if (actor->state.parts.death_type == WPN_GRENADE_ACID) {
             zombie_apply_acid_fx(actor);
             if (actor_rand_u8() & 1) {
-                ZombieDeathPartView2 *base = F5_PTR_GET(actor->parts, ZombieDeathPartView2);
+                Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
                 p = &base[8];
                 base[8].flags |= ZMB_PART_FLG_ACID;
-                p->acid_param = ZMB_ACID_MELT_PARAM;
-                p->acid_rx = 0;
-                p->acid_rz = 0;
-                p->acid_vx = ZMB_ACID_PART_VEL_XZ;
-                p->acid_vz = ZMB_ACID_PART_VEL_XZ;
+                p->ang_vel_x = ZMB_ACID_MELT_PARAM;
+                p->col_ofs_x = 0;
+                p->vel_y = 0;
+                ((s8 *)&p->cur_rot_z)[0] = ZMB_ACID_PART_VEL_XZ;
+                ((s8 *)&p->cur_rot_z)[1] = ZMB_ACID_PART_VEL_XZ;
                 p->tint_color = ZMB_ACID_TINT_RGB;
-                esp_spawn_basic(ZMB_ESP_ACID_SMOKE, actor->rot_y, &base[8].world_mtx, NULL);
-                actor->acid_melt_flag = 1;
+                esp_spawn_basic(ZMB_ESP_ACID_SMOKE, actor->yaw.s, &base[8].world_mtx, NULL);
+                actor->blow_side = 1;
             }
         }
         if ((actor->state.parts.death_type == WPN_GRENADE_EXPL || actor->state.parts.death_type == WPN_ROCKET_LAUNCHER) && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
@@ -440,13 +348,13 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
         actor->vel_x = ZMB_FALL_INIT_VEL_X;
     case ZOMBIE_FALL_PLAY_ANIM:
         if ((u8)(actor->blood_var % 3) != 0) {
-            if (actor->anim.b.b1 >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.b.b1 <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
-                if (actor->anim.b.b1 & 1) {
-                    p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[8];
-                    vec.vx = p->joint_x;
-                    vec.vy = p->joint_y + ZMB_BLOOD_OFS_Y_500;
-                    vec.vz = p->joint_z;
-                    p = F5_PTR_GET(actor->parts, ZombieDeathPartView2);
+            if (actor->anim.parts.frame >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.parts.frame <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
+                if (actor->anim.parts.frame & 1) {
+                    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+                    vec.vx = ((Re2Split32 *)&p->local_tx)->u.lo;
+                    vec.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZMB_BLOOD_OFS_Y_500;
+                    vec.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
+                    p = F5_PTR_GET(actor->parts, Re2PartsWork);
                     esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 3) + ZMB_ESP_BLOOD_DRIP_BASE,
                                   (actor_rand_u8() & BYTE_MASK) << 4,
                                   &p->world_mtx, &vec);
@@ -454,13 +362,13 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
             }
         }
         actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
-        if (actor->anim.b.b2 == 0) {
+        if (actor->anim.parts.blend_step == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
         break;
     case ZOMBIE_FALL_FINISH:
         actor->state.word = ZMB_RTN_CORPSE;
-        if (!(actor_rand_u8() & 3) && !(actor->zombie_flags & ZMB_FLG_FALL_BACK) && actor->water_y == 0 && actor->acid_melt_flag == 0 &&
+        if (!(actor_rand_u8() & 3) && !(actor->zombie_flags & ZMB_FLG_FALL_BACK) && actor->water_y == 0 && actor->blow_side == 0 &&
             !(((Re2GameState *)g_game_state)->status_flg & ZMB_GS_FLG_NO_REVIVE)) {
             actor->hit_rad = ZMB_REVIVE_HIT_RAD;
             actor->hit_w = ZMB_REVIVE_HIT_RAD;
@@ -482,182 +390,64 @@ void zombie_die_fall(ZombieFallActor *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_crawl_die(ZombieCrawlActor *actor, s32 anim_seq, s32 skel_data) {
+void zombie_crawl_die(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     u8 tbl[2] = { 1, 2 };
     ZombieCrawlVec3s blood_pos;
 
-    switch (actor->state.b.b2) {
+    switch (actor->state.parts.sub_state) {
     case ZOMBIE_CRAWL_DIE_INIT:
         {
             u8 *p234;
-            actor->anim_word = ZMB_ANIM_CRAWL_DIE;
-            actor->state.b.b2 = 1;
+            actor->anim.s_word = ZMB_ANIM_CRAWL_DIE;
+            actor->state.parts.sub_state = 1;
             actor->zombie_flags &= ~ZMB_FLG_FALL_BACK;
-            p234 = F5_PTR_GET(actor->parts_base, u8);
+            p234 = (u8 *)F5_PTR_GET(actor->parts, Re2PartsWork);
             actor->status_flags |= 1;
             actor->invuln_flags |= S8_SIGN_BIT;
             blood_pos.vx = 0;
             blood_pos.vy = ZMB_BLOOD_OFS_Y_300;
             blood_pos.vz = 0;
-            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->rot_y, p234 + ZMB_PART_WORLD_MTX_OFS, &blood_pos);
+            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->yaw.s, p234 + ZMB_PART_WORLD_MTX_OFS, &blood_pos);
         }
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
         actor_set_defeated_flag(actor);
-        if (actor->state.b.b1 == WPN_GRENADE_FLAME && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
+        if (actor->state.parts.death_type == WPN_GRENADE_FLAME && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
             zombie_apply_burn_fx(actor);
         }
-        if (actor->state.b.b1 == WPN_GRENADE_ACID && !(actor->zombie_flags & ZMB_FLG_ACID_APPLIED)) {
+        if (actor->state.parts.death_type == WPN_GRENADE_ACID && !(actor->zombie_flags & ZMB_FLG_ACID_APPLIED)) {
             zombie_apply_acid_fx(actor);
         }
-        if ((actor->state.b.b1 == WPN_GRENADE_EXPL || actor->state.b.b1 == WPN_ROCKET_LAUNCHER) && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
+        if ((actor->state.parts.death_type == WPN_GRENADE_EXPL || actor->state.parts.death_type == WPN_ROCKET_LAUNCHER) && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
             zombie_apply_char_fx(actor);
         }
-        if (actor->state.b.b1 == WPN_SPARK_SHOT) {
+        if (actor->state.parts.death_type == WPN_SPARK_SHOT) {
             zombie_spawn_spark_fx(actor);
         }
     case ZOMBIE_CRAWL_DIE_PLAY_ANIM:
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         break;
     case ZOMBIE_CRAWL_DIE_FINISH:
-        actor->state.w = ZMB_RTN_CORPSE;
+        actor->state.s_word = ZMB_RTN_CORPSE;
         break;
     }
 }
 
-typedef struct {
-    u32 flags;
-    u8 pad04[0x1A];
-    s16 joint_x;
-    u8 pad20[2];
-    s16 joint_y;
-    u8 pad24[2];
-    s16 joint_z;
-    u16 fly_yaw;
-    s16 fly_pitch;
-    s16 fly_speed;
-    s16 fly_roll;
-    u16 spin_yaw;
-    s16 spin_rate;
-    u8 pad34[4];
-    u8 world_mtx[0x28];
-    s32 blood_color;
-    u8 pad64[0x44];
-    s32 mesh_a;
-    s32 mesh_b;
-    s32 mesh_c;
-    s32 mesh_d;
-    u8 padB8[0xC];
-    u16 mesh_h0;
-    u16 mesh_h1;
-    s32 mesh_e;
-    s32 mesh_f;
-    u8 padD0[0x41];
-    u8 detach_timer;
-    u8 pad112[0xC];
-    s16 detach_vel;
-    u8 pad120[0x10];
-    union {
-        struct {
-            s32 fade_rate;
-            s32 fade_color;
-        } dissolve;
-        struct {
-            s16 dir_yaw;
-            s16 vel_y;
-            s16 vel_xz;
-            s16 step_a;
-            s16 step_b;
-            s16 pad_13a;
-            s16 gravity;
-        } gib;
-    } fx;
-    u8 pad140[0x38];
-} ZombieDeathPart;
-
-typedef struct {
-    u8 pad00[4];
-    union {
-        s32 word;
-        struct {
-            u8 main_state;
-            u8 death_type;
-            u8 sub_state;
-            u8 sub_timer;
-        } parts;
-    } state;
-    u8 pad08[0x22];
-    s16 pos_x_lo;
-    u8 pad2C[6];
-    s16 pos_z_lo;
-    u8 pad34[0x32];
-    union {
-        s16 s;
-        u16 u;
-    } yaw;
-    u8 pad68[0x13C];
-    s32 anim_bank_a;
-    u8 pad1A8[2];
-    u16 spawn_flags;
-    u8 pad1AC[0x34];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 vel_pad;
-    union {
-        s32 word;
-        struct {
-            u8 anim_id;
-            u8 frame;
-            u8 blend_step;
-            u8 flags;
-        } parts;
-    } anim;
-    u8 pad1EC[8];
-    s16 wait_timer;
-    union {
-        s16 s;
-        u16 u;
-    } blood_timer;
-    u8 pad1F8[0xE];
-    s8 fall_side;
-    s8 blow_side;
-    u8 pad208[0x10];
-    s32 anim_bank_b;
-    u8 pad21C[0x18];
-    F5_PTR_CELL(ZombieDeathPart) parts;
-    u8 pad238[0x24];
-    u8 status_flags;
-    u8 pad25D[3];
-    s16 nav_x;
-    s16 nav_z;
-    u8 pad264[8];
-    u16 hit_flags;
-    u8 pad26E[1];
-    u8 invuln_flags;
-    u8 pad270[0x44];
-    u8 walk_anim_id;
-    u8 pad2B5[1];
-    u16 zombie_flags;
-    u8 pad2B8[0x15];
-    u8 back_fall_flag;
-} ZombieDeathActor;
-
 void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     s16 recoil_vel_tbl[2] = { -ZMB_HEADBLOW_RECOIL_BACK_VEL, ZMB_HEADBLOW_RECOIL_FWD_VEL };
-    SVECTOR blood_pos;
+    Re2SVec blood_pos;
     u8 fall_anim_tbl[2] = { 2, 1 };
 
     if (actor->back_fall_flag == 1) {
-        zombie_die_back_fall((ZombieBackFallActor *)actor, anim_seq, skel_data);
+        zombie_die_back_fall(actor, anim_seq, skel_data);
         return;
     }
 
     switch (actor->state.parts.sub_state) {
     case ZOMBIE_HEADBLOW_INIT: {
-        ZombieDeathPart *p;
+        Re2PartsWork *p;
         if ((actor_rand_u8() & 3) != 0 && ((Re2GameState *)g_game_state)->pl_be_flag >= 0 && actor->state.parts.death_type != WPN_GRENADE_EXPL && actor->state.parts.death_type != WPN_ROCKET_LAUNCHER) {
             actor->back_fall_flag = 1;
-            zombie_die_back_fall((ZombieBackFallActor *)actor, anim_seq, skel_data);
+            zombie_die_back_fall(actor, anim_seq, skel_data);
             return;
         }
         if ((actor->state.parts.death_type == WPN_GRENADE_EXPL || actor->state.parts.death_type == WPN_ROCKET_LAUNCHER) && !(actor->spawn_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
@@ -665,7 +455,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         }
         if ((((s32)(actor_rand_u8() & BYTE_MASK) >> (actor_rand_u8() & 7)) & 3) != 0 && actor->state.parts.death_type == WPN_GRENADE_EXPL) {
             actor->back_fall_flag = 1;
-            zombie_die_back_fall((ZombieBackFallActor *)actor, anim_seq, skel_data);
+            zombie_die_back_fall(actor, anim_seq, skel_data);
             return;
         }
         actor->blow_side = (actor->hit_flags & ZMB_HIT_FLG_FRONT) >> 5;
@@ -675,46 +465,46 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         }
         actor->state.parts.sub_state = 1;
         actor->blood_timer.s = ZMB_HEADBLOW_BLOOD_FRAMES;
-        actor->anim.word = ((4 - actor->blow_side) << 24) + ZMB_ANIM_BLEND_3;
+        actor->anim.s_word = ((4 - actor->blow_side) << 24) + ZMB_ANIM_BLEND_3;
         actor->vel_x = recoil_vel_tbl[actor->blow_side];
         actor->vel_z = 0;
         actor_apply_local_vel_xz(actor, 0);
         actor->status_flags = 1;
         {
-            ZombieDeathPart *base = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
             actor->invuln_flags |= S8_SIGN_BIT;
             p = &base[8];
             p->flags |= (((Re2GameState *)g_game_state)->opt_flags & ZMB_GORE_CONFIG_BIT) ? ZMB_PART_FLG_GIB_HEAD : 0;
-            p->fx.gib.dir_yaw = actor->yaw.u + ANGLE_180;
-            p->fx.gib.vel_xz = ZMB_GIB_VEL_XZ;
-            p->fx.gib.vel_y = ZMB_GIB_VEL_Y;
-            p->fx.gib.step_b = 0;
-            p->fx.gib.step_a = ZMB_GIB_STEP_A;
-            p->fx.gib.gravity = ZMB_GIB_GRAVITY;
-            p->blood_color = ZMB_HEAD_BLOOD_RGB;
+            p->col_ofs_x = actor->yaw.u + ANGLE_180;
+            p->cur_rot_z = ZMB_GIB_VEL_XZ;
+            p->vel_y = ZMB_GIB_VEL_Y;
+            p->ik_limit_c = 0;
+            p->ang_vel_x = ZMB_GIB_STEP_A;
+            p->gravity_y = ZMB_GIB_GRAVITY;
+            p->tint_color = ZMB_HEAD_BLOOD_RGB;
             esp_spawn_basic(ZMB_ESP_HEAD_BURST, (actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP, base[8].world_mtx, NULL);
             esp_kill_by_bank_id(5, 3, base[8].world_mtx);
         }
 
         {
-            ZombieDeathPart *base = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
             p = &base[9];
             if (!(actor->zombie_flags & ZMB_FLG_NO_LEFT_ARM)) {
-                ZombieDeathPart *b2;
+                Re2PartsWork *b2;
                 p->flags |= (((Re2GameState *)g_game_state)->opt_flags & ZMB_GORE_CONFIG_BIT) ? ZMB_PART_FLG_GIB_LIMB : 0;
-                p->fly_yaw = actor->yaw.u + ANGLE_180;
-                p->fly_speed = ZMB_LIMB_FLY_SPEED;
-                p->detach_vel = 0;
-                p->fly_pitch = 0;
+                p->scatter_yaw = actor->yaw.u + ANGLE_180;
+                p->scatter_vel_y = ZMB_LIMB_FLY_SPEED;
+                p->detach_state = 0;
+                p->scatter_pitch = 0;
                 p->detach_timer = ZMB_LIMB_DETACH_TIMER;
-                p->fly_roll = 0;
-                p->spin_yaw = actor->yaw.u;
-                p->spin_rate = ANGLE_90;
-                b2 = F5_PTR_GET(actor->parts, ZombieDeathPart);
+                p->scatter_vel_z = 0;
+                p->rot_y = actor->yaw.u;
+                p->scatter_roll = ANGLE_90;
+                b2 = F5_PTR_GET(actor->parts, Re2PartsWork);
                 b2[10].flags |= ZMB_PART_FLG_DISSOLVE;
                 p = &b2[10];
-                p->fx.dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
-                p->fx.dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
+                ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
+                ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
             } else {
                 p->flags = 0;
                 p[1].flags = 0;
@@ -725,50 +515,50 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         }
 
         {
-            ZombieDeathPart *base = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
             p = &base[12];
             if (!(actor->zombie_flags & ZMB_FLG_NO_RIGHT_ARM) && !(actor_rand_u8() & 1)) {
                 p->flags |= (((Re2GameState *)g_game_state)->opt_flags & ZMB_GORE_CONFIG_BIT) ? ZMB_PART_FLG_GIB_LIMB : 0;
-                p->fly_yaw = actor->yaw.u + ANGLE_180;
-                p->fly_speed = ZMB_LIMB_FLY_SPEED;
-                p->detach_vel = 0;
-                p->fly_pitch = 0;
+                p->scatter_yaw = actor->yaw.u + ANGLE_180;
+                p->scatter_vel_y = ZMB_LIMB_FLY_SPEED;
+                p->detach_state = 0;
+                p->scatter_pitch = 0;
                 p->detach_timer = ZMB_LIMB_DETACH_TIMER;
-                p->fly_roll = 0;
-                p->spin_yaw = actor->yaw.u;
-                p->spin_rate = ANGLE_90;
+                p->scatter_vel_z = 0;
+                p->rot_y = actor->yaw.u;
+                p->scatter_roll = ANGLE_90;
                 base[13].flags |= ZMB_PART_FLG_DISSOLVE;
                 p = &base[13];
-                p->fx.dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
-                p->fx.dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
+                ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
+                ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
             }
         }
         {
-            ZombieDeathPart *b2 = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *b2 = F5_PTR_GET(actor->parts, Re2PartsWork);
             b2[11].flags |= ZMB_PART_FLG_DISSOLVE;
             p = &b2[11];
-            p->fx.dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
-            p->fx.dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
+            ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
+            ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
         }
 
-        p = F5_PTR_GET(actor->parts, ZombieDeathPart);
-        p->fx.dissolve.fade_rate = ZMB_DISSOLVE_RATE_BODY;
-        p->fx.dissolve.fade_color = ZMB_DISSOLVE_COLOR_BODY;
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_rate = ZMB_DISSOLVE_RATE_BODY;
+        ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_color = ZMB_DISSOLVE_COLOR_BODY;
         p->flags |= ZMB_PART_FLG_DISSOLVE;
         if (((Re2GameState *)g_game_state)->opt_flags & ZMB_GORE_CONFIG_BIT) {
-            ZombieDeathPart *b2 = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *b2 = F5_PTR_GET(actor->parts, Re2PartsWork);
             p = &b2[16];
-            b2->mesh_a = p->mesh_a;
-            b2->mesh_b = p->mesh_b;
-            b2->mesh_c = p->mesh_c;
-            b2->mesh_d = p->mesh_d;
-            b2->mesh_h0 = p->mesh_h0;
-            b2->mesh_h1 = p->mesh_h1;
-            b2->mesh_f = p->mesh_f;
-            b2->mesh_e = p->mesh_e;
+            b2->tex_param_0 = p->tex_param_0;
+            b2->tex_param_1 = p->tex_param_1;
+            b2->tex_param_2 = p->tex_param_2;
+            b2->tex_param_3 = p->tex_param_3;
+            b2->clut_x = p->clut_x;
+            b2->clut_y = p->clut_y;
+            b2->prim_ptr = p->prim_ptr;
+            b2->vtx_ptr = p->vtx_ptr;
         }
 
-        p = F5_PTR_GET(actor->parts, ZombieDeathPart);
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
         blood_pos.vx = 0;
         blood_pos.vy = -ZMB_BLOOD_OFS_Y_500;
         blood_pos.vz = 0;
@@ -784,7 +574,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         actor_apply_local_vel_xz(actor, 0);
         if (actor->blood_timer.s != 0) {
             if (!(actor->blood_timer.u & 1)) {
-                ZombieDeathPart *p = F5_PTR_GET(actor->parts, ZombieDeathPart);
+                Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
                 esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP) - ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP)), p->world_mtx, &actor->vel_x);
                 esp_spawn_basic(ZMB_ESP_BLOOD_JET, (s16)(actor->yaw.u + ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP) - ((actor_rand_u8() & BYTE_MASK) * ZMB_ESP_RAND_YAW_STEP)), p->world_mtx, &actor->vel_x);
             }
@@ -796,7 +586,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             actor->state.parts.sub_state = 5;
             return;
         }
-        actor->anim.word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * ZMB_HEADBLOW_FALL_SIDE_FRAME + ZMB_HEADBLOW_FALL_BASE_FRAME) << 16) + ZMB_ANIM_BLEND_7;
+        actor->anim.s_word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * ZMB_HEADBLOW_FALL_SIDE_FRAME + ZMB_HEADBLOW_FALL_BASE_FRAME) << 16) + ZMB_ANIM_BLEND_7;
         actor->state.parts.sub_state = 3;
     case ZOMBIE_HEADBLOW_COLLAPSE:
         actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_FAST);
@@ -805,17 +595,17 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         }
         break;
     case ZOMBIE_HEADBLOW_FINISH:
-        actor->state.word = ZMB_RTN_CORPSE;
+        actor->state.s_word = ZMB_RTN_CORPSE;
         break;
     case ZOMBIE_HEADBLOW_STUMBLE_INIT:
         actor->state.parts.sub_state = 6;
-        actor->anim.word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
         actor->wait_timer = (actor_rand_u8() & BIT_MASK_5) + ZMB_STUMBLE_MIN_WAIT_HEAD;
     case ZOMBIE_HEADBLOW_STUMBLE_WALK:
         actor->wait_timer -= 1;
         if (actor->wait_timer == -1) {
             actor->state.parts.sub_state = 3;
-            actor->anim.word = ZMB_ANIM_STUMBLE_FALL;
+            actor->anim.s_word = ZMB_ANIM_STUMBLE_FALL;
             actor->zombie_flags &= ~ZMB_FLG_FALL_BACK;
         }
         actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, 8);
@@ -828,9 +618,9 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
 
 void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     u8 fall_anim_tbl[2] = { 1, 2 };
-    ZombieDeathPart *p;
-    ZombieBlastVec3s blood_pos;
-    ZombieBlastVec3s *blood_pos_ptr;
+    Re2PartsWork *p;
+    Re2SVec blood_pos;
+    Re2SVec *blood_pos_ptr;
     u8 one;
 
     switch (actor->state.parts.sub_state) {
@@ -843,42 +633,42 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
         if (actor->fall_side != 0) {
             actor->zombie_flags |= ZMB_FLG_FALL_BACK;
         }
-        p = &F5_PTR_GET(actor->parts, ZombieDeathPart)[8];
-        actor->anim.word = (fall_anim_tbl[actor->fall_side] << 24) + (actor->fall_side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_3;
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+        actor->anim.s_word = (fall_anim_tbl[actor->fall_side] << 24) + (actor->fall_side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_3;
         one = 1;
         actor->state.parts.sub_state = one;
         actor->invuln_flags |= S8_SIGN_BIT;
-        blood_pos.vx = p->joint_x;
-        blood_pos.vy = p->joint_y + ZMB_BLOOD_OFS_Y_300;
-        blood_pos.vz = p->joint_z;
-        mtx = F5_PTR_GET(actor->parts, ZombieDeathPart)->world_mtx;
+        blood_pos.vx = ((Re2Split32 *)&p->local_tx)->s.lo;
+        blood_pos.vy = ((Re2Split32 *)&p->local_ty)->s.lo + ZMB_BLOOD_OFS_Y_300;
+        blood_pos.vz = ((Re2Split32 *)&p->local_tz)->s.lo;
+        mtx = F5_PTR_GET(actor->parts, Re2PartsWork)->world_mtx;
         blood_pos_ptr = &blood_pos;
         esp_spawn_basic(ZMB_ESP_BLOOD_JET, actor->yaw.s, mtx, blood_pos_ptr);
-        dir = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((ZombieBlastGameState *)g_game_state)->player_pos_x.h.lo, ((ZombieBlastGameState *)g_game_state)->player_pos_z.h.lo);
+        dir = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
         blood_pos.vy -= ZMB_BLAST_BLOOD_DY;
         esp_spawn_basic(ZMB_ESP_BLAST_BLOOD_A, dir, mtx, blood_pos_ptr);
         esp_spawn_basic(ZMB_ESP_BLAST_BLOOD_B, actor->yaw.s, mtx, blood_pos_ptr);
         actor->status_flags = one;
         {
-            ZombieDeathPart *base = F5_PTR_GET(actor->parts, ZombieDeathPart);
+            Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
             u32 flags = base[8].flags;
             p = &base[8];
-            if (((ZombieBlastGameState *)g_game_state)->game_config_flags & ZMB_GORE_CONFIG_BIT) {
+            if (((Re2GameState *)g_game_state)->opt_flags & ZMB_GORE_CONFIG_BIT) {
                 flags |= ZMB_PART_FLG_GIB_HEAD;
             }
             p->flags = flags;
-            p->fx.gib.dir_yaw = dir + ANGLE_180;
-            p->fx.gib.vel_xz = ZMB_GIB_VEL_XZ;
-            p->fx.gib.vel_y = ZMB_GIB_VEL_Y;
-            p->fx.gib.step_a = ZMB_GIB_STEP_A;
-            p->fx.gib.step_b = 0;
-            p->fx.gib.gravity = ZMB_GIB_GRAVITY;
-            p->blood_color = ZMB_BLAST_BLOOD_RGB;
+            p->col_ofs_x = dir + ANGLE_180;
+            p->cur_rot_z = ZMB_GIB_VEL_XZ;
+            p->vel_y = ZMB_GIB_VEL_Y;
+            p->ang_vel_x = ZMB_GIB_STEP_A;
+            p->ik_limit_c = 0;
+            p->gravity_y = ZMB_GIB_GRAVITY;
+            p->tint_color = ZMB_BLAST_BLOOD_RGB;
             esp_kill_by_bank_id(5, 3, base[8].world_mtx);
         }
-        p = F5_PTR_GET(actor->parts, ZombieDeathPart);
-        p->fx.dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
-        p->fx.dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_rate = ZMB_DISSOLVE_RATE_LIMB;
+        ((ZombiePartFx *)&p->col_ofs_x)->dissolve.fade_color = ZMB_DISSOLVE_DARK_RGB;
         p->flags |= ZMB_PART_FLG_DISSOLVE;
         sndmgr_queue_actor_sfx(ZMB_SFX_DIE_HEADBLOW, actor);
         actor_set_defeated_flag(actor);
@@ -896,16 +686,16 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
         }
         break;
     case ZOMBIE_BLAST_FINISH:
-        actor->state.word = ZMB_RTN_CORPSE;
+        actor->state.s_word = ZMB_RTN_CORPSE;
         break;
     case ZOMBIE_BLAST_STUMBLE_INIT:
         actor->state.parts.sub_state = 4;
-        actor->anim.word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
         actor->wait_timer = (actor_rand_u8() & BIT_MASK_6) + ZMB_STUMBLE_MIN_WAIT_BLAST;
     case ZOMBIE_BLAST_STUMBLE_WALK:
         if (--actor->wait_timer == -1) {
             actor->state.parts.sub_state = 1;
-            actor->anim.word = ZMB_ANIM_BLAST_FALL;
+            actor->anim.s_word = ZMB_ANIM_BLAST_FALL;
             actor->zombie_flags &= ZMB_FLG_CLEAR_FALL_BACK;
         }
         actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, 8);
@@ -916,69 +706,69 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_die_back_fall(ZombieBackFallActor *actor, s32 anim_seq, s32 skel_data) {
+void zombie_die_back_fall(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     u8 tbl[2] = { 1, 2 };
-    SVECTOR vec;
+    Re2SVec vec;
     s32 i;
-    ZombieBackFallPart *p;
+    Re2PartsWork *p;
 
-    switch (actor->state.b.b2) {
+    switch (actor->state.parts.sub_state) {
     case ZOMBIE_BACKFALL_INIT:
         actor->status_flags |= 1;
         actor->invuln_flags |= S8_SIGN_BIT;
-        actor->hit_dir = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
+        actor->wait_timer = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
         i = (actor_rand_u8() & 3) + 1;
-        if (actor->state.b.b1 != WPN_BOWGUN) {
-            p = F5_PTR_GET(actor->parts, ZombieBackFallPart);
+        if (actor->state.parts.death_type != WPN_BOWGUN) {
+            p = F5_PTR_GET(actor->parts, Re2PartsWork);
             vec.vx = 0;
             vec.vy = -ZMB_BLOOD_OFS_Y_300;
             vec.vz = 0;
-            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->hit_dir, &p->world_mtx, &vec);
+            esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->wait_timer, &p->world_mtx, &vec);
             vec.vx = 0;
             vec.vy = ZMB_GIB_VEL_Y;
             vec.vz = 0;
-            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->hit_dir, &p->world_mtx, &vec);
+            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->wait_timer, &p->world_mtx, &vec);
             do {
                 vec.vx = ZMB_GIB_SPRAY_XZ_BIAS - ((actor_rand_u8() & BYTE_MASK) << 1);
                 vec.vy = ZMB_GIB_SPRAY_Y_BIAS - ((actor_rand_u8() & BYTE_MASK) << 1);
                 vec.vz = ZMB_GIB_SPRAY_XZ_BIAS - ((actor_rand_u8() & BYTE_MASK) << 1);
                 esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) << 2) + ZMB_ESP_GIB_SPRAY_BASE) | ZMB_ESP_GIB_SPRAY_BANK,
-                              (s16)(actor->hit_dir - (((actor_rand_u8() & BYTE_MASK) << 2) - ANGLE_45)),
+                              (s16)(actor->wait_timer - (((actor_rand_u8() & BYTE_MASK) << 2) - ANGLE_45)),
                               &p->world_mtx, &vec);
             } while (--i);
         } else {
-            p = F5_PTR_GET(actor->hit_part_ref, ZombieBackFallPart);
-            actor->fall_side = p->hit_part_idx;
-            p = &F5_PTR_GET(actor->parts, ZombieBackFallPart)[actor->fall_side];
-            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->hit_dir, &p->world_mtx, NULL);
+            p = F5_PTR_GET(actor->hit_part_ref, Re2PartsWork);
+            actor->fall_side = ((ZombiePartFx *)&p->col_ofs_x)->slam.hit_part_idx;
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->fall_side];
+            esp_spawn_basic(ZMB_ESP_BLOOD_SPRAY, actor->wait_timer, &p->world_mtx, NULL);
         }
         actor->fall_side = ~actor_same_facing_hemi(actor, &g_player_actor) & 1;
         actor->zombie_flags &= ~ZMB_FLG_FALL_BACK;
         if (actor->fall_side != 0) {
             actor->zombie_flags |= ZMB_FLG_FALL_BACK;
         }
-        actor->anim.w = (tbl[actor->fall_side] << 24) + ZMB_ANIM_BACKFALL_CTRL;
-        actor->state.b.b2 = 1;
+        actor->anim.word = (tbl[actor->fall_side] << 24) + ZMB_ANIM_BACKFALL_CTRL;
+        actor->state.parts.sub_state = 1;
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
         actor_set_defeated_flag(actor);
         actor->vel_x = ZMB_BACKFALL_VEL_X;
         actor->vel_z = 0;
     case ZOMBIE_BACKFALL_PLAY_ANIM:
-        if (actor->state.b.b1 != WPN_BOWGUN) {
-            if (actor->anim.b.b1 >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.b.b1 <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
-                if (actor->anim.b.b1 & 1) {
-                    p = &F5_PTR_GET(actor->parts, ZombieBackFallPart)[8];
-                    vec.vx = p->joint_x;
-                    vec.vy = p->joint_y + ZMB_BLOOD_OFS_Y_500;
-                    vec.vz = p->joint_z;
-                    p = F5_PTR_GET(actor->parts, ZombieBackFallPart);
+        if (actor->state.parts.death_type != WPN_BOWGUN) {
+            if (actor->anim.parts.frame >= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + 4 && actor->anim.parts.frame <= actor->fall_side * ZMB_FALL_BLOOD_SIDE_FRAME_OFS + ZMB_FALL_BLOOD_FRAME_END) {
+                if (actor->anim.parts.frame & 1) {
+                    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+                    vec.vx = ((Re2Split32 *)&p->local_tx)->u.lo;
+                    vec.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZMB_BLOOD_OFS_Y_500;
+                    vec.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
+                    p = F5_PTR_GET(actor->parts, Re2PartsWork);
                     esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) << 3) + ZMB_ESP_BLOOD_DRIP_BASE,
                                   (actor_rand_u8() & BYTE_MASK) << 4,
                                   &p->world_mtx, &vec);
                 }
             }
         }
-        actor->state.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
+        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, actor->fall_side << 11);
         actor->vel_x -= ZMB_BACKFALL_DECEL;
         if (actor->vel_x < 0) {
@@ -989,15 +779,15 @@ void zombie_die_back_fall(ZombieBackFallActor *actor, s32 anim_seq, s32 skel_dat
         }
         break;
     case ZOMBIE_BACKFALL_FINISH:
-        actor->state.w = ZMB_RTN_CORPSE;
+        actor->state.word = ZMB_RTN_CORPSE;
         break;
     }
 }
 
 void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
     ZombieDownAnimTbl tbl;
-    SVECTOR sv;
-    ZombieDeathPartView2 *p;
+    Re2SVec sv;
+    Re2PartsWork *p;
 
     tbl = k_zombie_down_die_anim_tbl;
     switch (actor->routine.bytes.routine_2) {
@@ -1015,13 +805,13 @@ void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
             actor->swing_hit_flg = 1;
         }
         actor->routine.bytes.routine_2 = 1;
-        p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[8];
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
         actor->ik_flg |= 1;
         actor->invuln_timer |= S8_SIGN_BIT;
-        sv.vx = p->joint_x;
-        sv.vy = p->joint_y + ZMB_BLOOD_OFS_Y_300;
-        sv.vz = p->joint_z;
-        p = F5_PTR_GET(actor->parts, ZombieDeathPartView2);
+        sv.vx = ((Re2Split32 *)&p->local_tx)->u.lo;
+        sv.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZMB_BLOOD_OFS_Y_300;
+        sv.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic(ZMB_ESP_BLOOD_POOL, actor->rot_y.s, p->world_mtx, &sv);
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZMB_SFX_DIE_ALT : ZMB_SFX_DIE_MAIN, actor);
         actor_set_defeated_flag(actor);
@@ -1030,15 +820,15 @@ void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
         }
         if (actor->routine.bytes.routine_1 == WPN_GRENADE_ACID) {
             zombie_apply_acid_fx(actor);
-            p = &F5_PTR_GET(actor->parts, ZombieDeathPartView2)[8];
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
             p->flags |= ZMB_PART_FLG_ACID;
-            p->acid_param = ZMB_ACID_MELT_PARAM;
-            p->acid_rx = 0;
-            p->acid_rz = 0;
-            p->acid_vx = ZMB_GIB_STEP_A;
-            p->acid_vz = ZMB_GIB_STEP_A;
+            p->ang_vel_x = ZMB_ACID_MELT_PARAM;
+            p->col_ofs_x = 0;
+            p->vel_y = 0;
+            ((s8 *)&p->cur_rot_z)[0] = ZMB_GIB_STEP_A;
+            ((s8 *)&p->cur_rot_z)[1] = ZMB_GIB_STEP_A;
             p->tint_color = ZMB_ACID_TINT_RGB;
-            esp_spawn_basic(ZMB_ESP_ACID_SMOKE, actor->rot_y.s, p->world_mtx, (SVECTOR *)0);
+            esp_spawn_basic(ZMB_ESP_ACID_SMOKE, actor->rot_y.s, p->world_mtx, (Re2SVec *)0);
         }
         if (actor->routine.bytes.routine_1 == WPN_GRENADE_EXPL || actor->routine.bytes.routine_1 == WPN_ROCKET_LAUNCHER) {
             if (!(actor->status_flags & ZMB_SPAWN_FLG_NO_BURN_FX)) {
@@ -1070,41 +860,41 @@ void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_event_dispatch(ZombieEventActor *actor) {
-    F5_FPTR_GET(k_zombie_event_state_tbl[actor->sub_state], k_zombie_event_state_tbl_PcFn)();
+void zombie_event_dispatch(ZombieDeathActor *actor) {
+    F5_FPTR_GET(k_zombie_event_state_tbl[actor->state.parts.death_type], k_zombie_event_state_tbl_PcFn)();
 }
 
-void zombie_event_idle(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
+void zombie_event_idle(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     u8 step;
 
-    step = actor->step;
+    step = actor->state.parts.sub_state;
     switch (step) {                              
     case ZOMBIE_EVT_SUB_INIT:
-        actor->anim.word = ZMB_ANIM_BLEND_15;
-        actor->step = 1U;
+        actor->anim.s_word = ZMB_ANIM_BLEND_15;
+        actor->state.parts.sub_state = 1U;
         
     case ZOMBIE_EVT_SUB_LOOP:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZMB_SKEL_STEP_NORMAL);
-        if (actor->anim.b.blend == 0) {
+        if (actor->anim.parts.blend_step == 0) {
             actor_pin_foot_ik_anchor(actor, 0, 1);
         }
         return;
     }
 }
 
-void zombie_event_walk(ZombieEventActor *actor) {
+void zombie_event_walk(ZombieDeathActor *actor) {
     u8 step;
 
-    step = actor->step;
+    step = actor->state.parts.sub_state;
     switch (step) {                              
     case ZOMBIE_EVT_SUB_INIT:
-        actor->step = 1U;
-        actor->anim.word = (actor->event_anim_idx << 24) + ZMB_ANIM_BLEND_15;
+        actor->state.parts.sub_state = 1U;
+        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
         
     case ZOMBIE_EVT_SUB_LOOP:
-        actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZMB_EVENT_WALK_TURN_SPD);
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_data_ptr), F5_PTR(void, actor->skel_data_ptr), 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_data_ptr), F5_PTR(void, actor->skel_data_ptr), ZMB_SKEL_STEP_NORMAL);
+        actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, ZMB_EVENT_WALK_TURN_SPD);
+        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), 0);
+        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_bank_a), F5_PTR(void, actor->anim_bank_b), ZMB_SKEL_STEP_NORMAL);
         actor_apply_local_vel_xz(actor, 0);
         return;
     }

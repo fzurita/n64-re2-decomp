@@ -384,7 +384,7 @@
  typedef struct {
 --- a/enemies/em_spiderling.c
 +++ b/enemies/em_spiderling.c
-@@ -104,8 +104,8 @@
+@@ -127,8 +127,8 @@
      union {
          u16 word;
          struct {
@@ -393,7 +393,7 @@
 -            u8 spawn_mode;
          } bytes;
      } spawn_flags;
-     u8 pad1AC[0x34];
+     u8 pad_1AC[0x34];
 --- a/enemies/em_tyrant.c
 +++ b/enemies/em_tyrant.c
 @@ -448,12 +448,12 @@
@@ -505,36 +505,15 @@
  
 --- a/enemies/g_embryo/em_g_embryo_attack.c
 +++ b/enemies/g_embryo/em_g_embryo_attack.c
-@@ -289,12 +289,12 @@
-     u8 pad08[0x20];
-     union {
-         s32 w;
--        struct { s16 hi, lo; } h;
-+        struct { s16 lo, hi; } h;
-     } pos_x;
-     s32 pos_y;
-     union {
-         s32 w;
--        struct { s16 hi, lo; } h;
-+        struct { s16 lo, hi; } h;
-     } pos_z;
-     u8 pad34[0x32];
-     s16 yaw;
-@@ -346,12 +346,12 @@
-         u8 pad1A88[0x20];
-         union {
-             s32 w;
--            struct { s16 hi, lo; } h;
-+            struct { s16 lo, hi; } h;
-         } player_pos_x;
-         u8 pad1AAC[4];
-         union {
-             s32 w;
--            struct { s16 hi, lo; } h;
-+            struct { s16 lo, hi; } h;
-         } player_pos_z;
-         u8 pad1AB4[0x32];
-         s16 player_yaw;
+@@ -271,7 +271,7 @@
+ } EmbryoSfxTable;
+ typedef union {
+     s32 w;
+-    struct { s16 hi, lo; } h;
++    struct { s16 lo, hi; } h;
+ } EmbryoSplit32;
+ typedef struct {
+     s16 ofs_x;
 --- a/enemies/licker/em_licker_ceiling.c
 +++ b/enemies/licker/em_licker_ceiling.c
 @@ -182,16 +182,16 @@
@@ -558,7 +537,7 @@
      u8 pad_d[0x32];
 --- a/enemies/licker/em_licker_leap.c
 +++ b/enemies/licker/em_licker_leap.c
-@@ -83,8 +83,8 @@
+@@ -69,8 +69,8 @@
      union {
          s32 w;
          struct {
@@ -581,15 +560,15 @@
      s32 vx, vy, vz;
 --- a/enemies/licker_lab/em_licker_lab_main.c
 +++ b/enemies/licker_lab/em_licker_lab_main.c
-@@ -269,7 +269,7 @@
-     union {
-         s32 l;
-         struct {
--            u16 hi, lo;
-+            u16 lo, hi;
-         } u;
-     } pos_y;
-     u8 pad30[0x1B0];
+@@ -113,7 +113,7 @@
+ typedef union {
+     s32 l;
+     struct {
+-        u16 hi, lo;
++        u16 lo, hi;
+     } u;
+ } LickerLabSplit32;
+ typedef struct {
 --- a/enemies/spider/em_spider_ai.c
 +++ b/enemies/spider/em_spider_ai.c
 @@ -358,20 +358,20 @@
@@ -632,7 +611,7 @@
          }
 --- a/enemies/spider/em_spider_main.c
 +++ b/enemies/spider/em_spider_main.c
-@@ -122,8 +122,8 @@
+@@ -121,8 +121,8 @@
      union {
          u16 word;
          struct {
@@ -675,15 +654,15 @@
  
 --- a/enemies/zombie/em_zombie_death.c
 +++ b/enemies/zombie/em_zombie_death.c
-@@ -249,7 +249,7 @@
- } ZombieBlastVec3s;
+@@ -153,7 +153,7 @@
+ 
  typedef union {
      s32 w;
 -    struct { s16 hi, lo; } h;
 +    struct { s16 lo, hi; } h;
  } WordHalf;
- typedef struct {
-     u8 pad0[0x19AA8];
+ 
+ typedef union {
 --- a/game/esp/esp_cmd_proj.c
 +++ b/game/esp/esp_cmd_proj.c
 @@ -164,8 +164,8 @@
@@ -698,7 +677,7 @@
      s16 rot_x;
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
-@@ -147,8 +147,8 @@
+@@ -149,8 +149,8 @@
      union {
          s32 w;
          struct {
@@ -708,7 +687,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -256,8 +256,8 @@
+@@ -258,8 +258,8 @@
      union {
          s32 w;
          struct {
@@ -718,7 +697,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -290,8 +290,8 @@
+@@ -292,8 +292,8 @@
      union {
          s32 w;
          struct {
@@ -728,7 +707,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -349,8 +349,8 @@
+@@ -351,8 +351,8 @@
      union {
          u16 h;
          struct {
@@ -737,7 +716,7 @@
 -            u8 lo;
          } b;
      } flags;
-     u8 pad1A[2];
+     u8 parent_idx;
 --- a/game/partners/npc_partner_ai.c
 +++ b/game/partners/npc_partner_ai.c
 @@ -238,7 +238,7 @@
@@ -960,7 +939,7 @@
      u8 pad1AC[0x34];
 --- a/game/weapons/wpn_projectile.c
 +++ b/game/weapons/wpn_projectile.c
-@@ -187,8 +187,8 @@
+@@ -173,8 +173,8 @@
  typedef union {
      s32 l;
      struct {
@@ -970,6 +949,24 @@
      } s;
  } S32Split;
  typedef struct {
+@@ -625,7 +625,7 @@
+                         ret->invuln_timer &= S8_SIGN_BIT;
+                         ret->invuln_timer |= (dmg->stun_flags >> 9) & BIT_MASK_7;
+                         {
+-                            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.lo, ret->pos_z.s.lo);
++                            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, (s16)ret->pos_x.w, (s16)ret->pos_z.w);
+                             ang -= ret->rot_y.s;
+                             if (((ang + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
+                                 ret->init_param_c |= HIT_DIR_FLAG_FRONT;
+@@ -689,7 +689,7 @@
+         ret->invuln_timer &= S8_SIGN_BIT;
+         ret->invuln_timer |= (dmg->stun_flags >> 9) & BIT_MASK_7;
+         {
+-            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, ret->pos_x.s.lo, ret->pos_z.s.lo);
++            s32 ang = actor_atan2_xz(origin->x.s.l, origin->z.s.l, (s16)ret->pos_x.w, (s16)ret->pos_z.w);
+             ang -= ret->rot_y.s;
+             if (((ang + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
+                 ret->init_param_c |= HIT_DIR_FLAG_FRONT;
 --- a/game/world/door_transition.c
 +++ b/game/world/door_transition.c
 @@ -140,8 +140,8 @@
@@ -984,16 +981,17 @@
  typedef struct {
 --- a/game/world/event_actor_ctrl.c
 +++ b/game/world/event_actor_ctrl.c
-@@ -201,8 +201,8 @@
-     union {
-         u16 h;
-         struct {
-+            u8 lo;
-             u8 hi;
--            u8 lo;
-         } b;
-     } ctrl_flg;
-     u8 pad26A[6];
+@@ -651,8 +651,8 @@
+             sndmgr_play_footstep_sfx(0, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
+             g_game_state.hud_flg |= 2;
+         }
+-        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7);
+-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
++        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((u8)(actor->ctrl_flg) >> 7));
++        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((((u8)(actor->ctrl_flg) >> 7)) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+             actor->routine.bytes.routine_2 = EVTACT_ANIM_DONE;
+             if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
+                 actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
 --- a/game/world/omodel_col.c
 +++ b/game/world/omodel_col.c
 @@ -91,11 +91,11 @@
@@ -1022,7 +1020,7 @@
      s32 z;
 --- a/menus/save/saveui_render.c
 +++ b/menus/save/saveui_render.c
-@@ -183,8 +183,8 @@
+@@ -199,8 +199,8 @@
      union {
          s16 h;
          struct {
