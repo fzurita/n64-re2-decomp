@@ -1,6 +1,6 @@
 --- a/game/world/rdt_room_load.c
 +++ b/game/world/rdt_room_load.c
-@@ -685,7 +685,7 @@
+@@ -658,7 +658,7 @@
      }
      {
          u16 *p_id = (u16 *)F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], F5_PTR_CELL(F5_PTR_CELL(u8)))[g->stage], F5_PTR_CELL(u8))[g->room], u8);
@@ -9,7 +9,7 @@
          STEP();
          p_id++;
          if (F5_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
-@@ -755,7 +755,7 @@
+@@ -728,7 +728,7 @@
          u8 cnt;
          STEP();
          p_id = (u16 *)k_rdt_rand_item_omd_list;
@@ -18,15 +18,15 @@
          p_id++;
          if (cnt != 0) {
              OmdEntry *omd;
-@@ -975,7 +975,7 @@
+@@ -948,7 +948,7 @@
                  saved = (u16)(tmp & S16_SIGN_BIT);
-                 F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                 F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                  if (init_anim != 0) {
--                    ent->state_word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
-+                    ent->state_word = RE2_BE4((((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE);
-                     ent->anim_id = init_anim;
-                     ent->pose_param = ent->init_pose_param;
-                     F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+-                    ent->routine.word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
++                    ent->routine.word = RE2_BE4((((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE);
+                     ent->anim_state.sbytes.routine_0 = init_anim;
+                     ent->ctrl_flg = (u16)ent->turn_step;
+                     F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
 --- a/game/world/bg_mask_zbuf.c
 +++ b/game/world/bg_mask_zbuf.c
 @@ -441,13 +441,13 @@

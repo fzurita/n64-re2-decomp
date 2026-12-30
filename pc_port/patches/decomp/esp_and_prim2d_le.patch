@@ -1,8 +1,8 @@
 --- a/engine/gfx_prim2d.c
 +++ b/engine/gfx_prim2d.c
-@@ -240,10 +240,10 @@
-     union {
-         u32 w;
+@@ -179,10 +179,10 @@
+         s32 s;
+         u32 u;
          struct {
 +            u8 b3;
 +            u8 b2;
@@ -12,38 +12,38 @@
 -            u8 b2;
 -            u8 b3;
          } b;
-     } f_0;
-     u32 f_4;          /* 0x04 */
-@@ -1020,7 +1020,7 @@
+     } fmt;
+     u32 pitch;
+@@ -950,7 +950,7 @@
                  u16 *p;
                  GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
-                 p = F5_PTR(u16, tex->f_18 + poly->f_A);
--                c = p[tex->f_0.b.b0];
-+                c = __builtin_bswap16(p[tex->f_0.b.b0]);
-                 a = tex->f_0.b.b1;
+                 p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+-                c = p[tex->fmt.b.b0];
++                c = __builtin_bswap16(p[tex->fmt.b.b0]);
+                 a = tex->fmt.b.b1;
                  poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                  poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
-@@ -1053,7 +1053,7 @@
+@@ -983,7 +983,7 @@
                  GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
              } else {
-                 u16 *p = F5_PTR(u16, tex->f_18 + poly->f_A);
--                u16 c = p[tex->f_0.b.b0];
-+                u16 c = __builtin_bswap16(p[tex->f_0.b.b0]);
-                 u32 a = tex->f_0.b.b1;
+                 u16 *p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+-                u16 c = p[tex->fmt.b.b0];
++                u16 c = __builtin_bswap16(p[tex->fmt.b.b0]);
+                 u32 a = tex->fmt.b.b1;
                  poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                  poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
-@@ -2046,7 +2046,7 @@
-     dst = (s16 *)(F5_PTR_GET(dst_buf->tlut_ptr, u8) + dst_buf->pitch * rect->y * 2 + rect->x);
+@@ -1976,7 +1976,7 @@
+     dst = (s16 *)(F5_PTR_GET(dst_buf->tlut.p, u8) + (s32)dst_buf->pitch * rect->y * 2 + rect->x);
      for (y = 0; y < rect->h; y++) {
          for (x = 0; x < rect->w; x += 2) {
 -            *dst++ = camutil_bswap16(*src_pixels++);
 +            *dst++ = (s16)__builtin_bswap16((u16)*src_pixels++);
          }
-         dst = (s16 *)((u8 *)dst + (dst_buf->pitch - rect->w));
+         dst = (s16 *)((u8 *)dst + ((s32)dst_buf->pitch - rect->w));
      }
 --- a/game/esp/esp_renderer.c
 +++ b/game/esp/esp_renderer.c
-@@ -435,32 +435,27 @@
+@@ -385,32 +385,27 @@
          sp.a = ya;
          ya >>= ESP_PACKED_HALFWORD_SHIFT;
          {
@@ -91,7 +91,7 @@
          }
          ((s16 *)poly)[ESP_POLY_S16_FLAG_IDX] = 1;
          ((s16 *)poly)[ESP_POLY_S16_DEPTH_IDX] = gte_read_screen_z();
-@@ -527,10 +522,10 @@
+@@ -477,10 +472,10 @@
      v[2].vy = d;
      v[3].vy = d;
  
@@ -106,7 +106,7 @@
  
      gte_rot_trans_pers(&v[0]);
      if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
-@@ -547,16 +542,20 @@
+@@ -497,16 +492,20 @@
          if ((u32)z > ESP_SCREEN_Z_MAX_U) {
              return;
          }

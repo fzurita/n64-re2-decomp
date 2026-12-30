@@ -55,6 +55,16 @@
 #define FT4_OFF_U3                      0x20
 #define FT4_OFF_V3                      0x21
 
+/* Packed UV4 raw byte offsets */
+#define PACKED_UV4_OFF_U0               0x48
+#define PACKED_UV4_OFF_V0               0x49
+#define PACKED_UV4_OFF_U1               0x4A
+#define PACKED_UV4_OFF_V1               0x4B
+#define PACKED_UV4_OFF_U2               0x4C
+#define PACKED_UV4_OFF_V2               0x4D
+#define PACKED_UV4_OFF_U3               0x4E
+#define PACKED_UV4_OFF_V3               0x4F
+
 /* N64 F3DEX2 / RDP GBI command opcodes */
 #define RDP_CMD_PIPE_SYNC               0xE7000000
 #define RDP_CMD_LOAD_SYNC               0xE6000000
@@ -156,55 +166,32 @@ typedef enum Prim2dBlendMode {
 } Prim2dBlendMode;
 
 typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
-typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
 } VECTOR;
 typedef struct {
     s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-typedef struct {
-    s16 x, y, z, pad;
-} SVec4;
-typedef struct {
-    u8 pad0[0x16];
-    s16 tx;
-    u8 pad18[2];
-    s16 ty;
-    u8 pad1C[2];
-    s16 tz;
-} Mat42;
-typedef struct {
-    u8 pad[0x80];
-    s32 x, y, z;
-} GfxCameraPosState;
-typedef struct {
-    s16 x, y, z;
-} GteInputVec16;
+    Re2Split32 t[3];
+} GteRotMatrix;
 typedef struct GfxPrim2dTex {
-    Re2Word32 fmt;
+    union {
+        s32 s;
+        u32 u;
+        struct {
+            u8 b0;
+            u8 b1;
+            u8 b2;
+            u8 b3;
+        } b;
+    } fmt;
     u32 pitch;
-    u8 pad_8[0xc];
+    s32 height;
+    s32 pal_w;
+    s32 pal_h;
     Re2Word32 img;
-    u32 tlut;
+    Re2Word32 tlut;
 } GfxPrim2dTex;
-typedef struct {
-    u8 pad0[3];
-    u8 mode;
-    u8 pad4[4];
-    u8 u0;
-    u8 v0;
-    u8 padA[0x18];
-    u16 active;
-    F5_PTR_CELL(GfxPrim2dTex) tex;
-} PrimSortFt4Item;
 typedef struct {
     s32 w0;
     s32 w1;
@@ -236,42 +223,6 @@ typedef struct {
     u16 w;
     u16 h;
 } Spr43988;
-typedef struct {
-    union {
-        u32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } f_0;
-    u32 f_4;          /* 0x04 */
-    u8 pad_8[0xC];
-    u32 f_14;         /* 0x14 */
-    u32 f_18;         /* 0x18 */
-} Tex44;
-typedef struct {
-    union {
-        u32 rgba;
-        struct {
-            u8 r, g, b, a;
-        } c;
-    } u;
-    s16 x0;           /* 0x04 */
-    s16 y0;           /* 0x06 */
-    u8 u0;            /* 0x08 */
-    u8 v0;            /* 0x09 */
-    u16 f_A;          /* 0x0A */
-    u8 pad_C[0xE];
-    u16 f_1A;         /* 0x1A */
-    s16 x1;           /* 0x1C */
-    s16 y1;           /* 0x1E */
-    u8 u1;            /* 0x20 */
-    u8 v1;            /* 0x21 */
-    u16 f_22;         /* 0x22 */
-    F5_PTR_CELL(Tex44) tex;       /* 0x24 */
-} Spr44;
 typedef struct {
     union {
         u32 rgba;
@@ -316,22 +267,24 @@ typedef struct {
     u8 u0;
     u8 v0;
     u16 tlut_off;
-    u8 padC[4];
+    u32 rgb1;
     s16 x1;
     u16 y1;
     u8 u1;
     u8 v1;
-    u8 pad16[6];
+    u16 tpage;
+    u32 rgb2;
     s16 x2;
     u16 y2;
     u8 u2;
     u8 v2;
-    u8 pad22[6];
+    u16 depth2;
+    u32 rgb3;
     s16 x3;
     u16 y3;
     u8 u3;
     u8 v3;
-    u16 pad2E;
+    u16 depth3;
     F5_PTR_CELL(GfxPrim2dTex) tex;
 } Poly46208;
 typedef struct {
@@ -359,12 +312,6 @@ typedef struct {
 } Rect47;
 typedef struct { s32 fmt, pitch, height, pal_w, pal_h; u32 img_addr, tlut_addr; } PrimRomTexHdr;
 typedef struct {
-    u8 pad0[4];
-    s32 pitch;
-    u8 pad8[0x10];
-    F5_PTR_CELL(u8) tlut_ptr;
-} PrimClutDst;
-typedef struct {
     s16 x;
     s16 y;
     s16 w;
@@ -377,36 +324,19 @@ typedef struct {
     s16 w;
     s16 h;
 } PrimTileRect;
-typedef struct {
-    u8 pad_00[0x48];
-    s8 u0;
-    s8 v0;
-    s8 u1;
-    s8 v1;
-    s8 u2;
-    s8 v2;
-    s8 u3;
-    s8 v3;
-} PrimPackedUv4;
-typedef struct {
-    u8 pad_00[4];
-    s32 pitch;
-    u8 pad_08[0xC];
-    s32 img_addr;
-} PrimImageBuf;
 
-extern SVECTOR g_gte_input_vec;
-extern MATRIX g_gte_rot_matrix;
-extern SVECTOR g_gte_sxy0;
-extern SVECTOR g_gte_sxy1;
-extern SVECTOR g_gte_sxy2;
+extern Re2SVec g_gte_input_vec;
+extern GteRotMatrix g_gte_rot_matrix;
+extern Re2SVec g_gte_sxy0;
+extern Re2SVec g_gte_sxy1;
+extern Re2SVec g_gte_sxy2;
 extern s32 g_gte_trans_vec;
 extern s16 g_gte_screen_z;
 extern u16 g_gfx_cam_proj_h_x;
 extern u16 g_gfx_cam_proj_h_y;
 extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
-extern GfxCameraPosState g_gfx_camera_state;
+extern Re2GfxCameraState g_gfx_camera_state;
 extern s32 g_prim2d_cached_rgba_tag;
 extern s32 g_prim2d_cached_draw_mode;
 extern u32 g_prim2d_cached_tile_key;
@@ -432,7 +362,7 @@ extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern u16 camutil_bswap16(s32);
 s32 prim_draw_sprt8(s32 gdl, PrimSprt8 *spr);
 Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h);
-Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly);
+Gfx *prim_draw_poly_ft4_rect(Gfx *dl, PrimQuadFt4 *poly);
 
 void gte_set_rot_matrix(u16 *rot_mtx) {
     u16 *dst = (u16 *)&g_gte_rot_matrix;
@@ -450,7 +380,7 @@ void gte_set_rot_matrix(u16 *rot_mtx) {
     }
 }
 
-void gte_set_trans_matrix(MATRIX *mtx) {
+void gte_set_trans_matrix(Re2Matrix *mtx) {
     s32 *src;
     s32 *dst;
     s32 val;
@@ -469,9 +399,9 @@ void gte_set_trans_matrix(MATRIX *mtx) {
 }
 
 void gte_rot_trans_pers(void *in_vec_ptr) {
-    SVECTOR *in_vec = in_vec_ptr;
+    Re2SVec *in_vec = in_vec_ptr;
 
-    SVECTOR sv;
+    Re2SVec sv;
     s32 sx;
     s32 sy;
     f32 fz;
@@ -479,9 +409,9 @@ void gte_rot_trans_pers(void *in_vec_ptr) {
 
     g_gte_input_vec = *in_vec;
     gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &sv);
-    sv.vx += g_gte_rot_matrix.t[0];
-    sv.vy += g_gte_rot_matrix.t[1];
-    sv.vz += g_gte_rot_matrix.t[2];
+    sv.vx += g_gte_rot_matrix.t[0].w;
+    sv.vy += g_gte_rot_matrix.t[1].w;
+    sv.vz += g_gte_rot_matrix.t[2].w;
     if (sv.vz == 0) {
         sv.vz++;
     }
@@ -497,22 +427,22 @@ void gte_rot_trans_pers(void *in_vec_ptr) {
         : -1;
 }
 
-void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
-    SVec4 trans_vec;
+void gte_rot_trans_pers3(Re2SVec *v0, Re2SVec *v1, Re2SVec *v2) {
+    Re2SVec trans_vec;
 
     {
         s32 qx, qy;
-        *(SVec4 *)&g_gte_input_vec = *v2;
+        g_gte_input_vec = *v2;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &trans_vec);
-        trans_vec.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
-        trans_vec.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
-        trans_vec.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
-        if (trans_vec.z == 0) {
-            trans_vec.z += 1;
+        trans_vec.vx += g_gte_rot_matrix.t[0].s.lo;
+        trans_vec.vy += g_gte_rot_matrix.t[1].s.lo;
+        trans_vec.vz += g_gte_rot_matrix.t[2].s.lo;
+        if (trans_vec.vz == 0) {
+            trans_vec.vz += 1;
         }
-        qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
-        qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
-        g_gte_sxy2.vz = trans_vec.z;
+        qx = (s32)(trans_vec.vx * g_gfx_cam_proj_h_x) / trans_vec.vz;
+        qy = (s32)(trans_vec.vy * g_gfx_cam_proj_h_y) / trans_vec.vz;
+        g_gte_sxy2.vz = trans_vec.vz;
         qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy2.vx = qx;
         qy += PRIM2D_SCREEN_HALF_H;
@@ -521,17 +451,17 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
 
     {
         s32 qx, qy;
-        *(SVec4 *)&g_gte_input_vec = *v1;
+        g_gte_input_vec = *v1;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &trans_vec);
-        trans_vec.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
-        trans_vec.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
-        trans_vec.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
-        if (trans_vec.z == 0) {
-            trans_vec.z += 1;
+        trans_vec.vx += g_gte_rot_matrix.t[0].s.lo;
+        trans_vec.vy += g_gte_rot_matrix.t[1].s.lo;
+        trans_vec.vz += g_gte_rot_matrix.t[2].s.lo;
+        if (trans_vec.vz == 0) {
+            trans_vec.vz += 1;
         }
-        qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
-        qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
-        g_gte_sxy1.vz = trans_vec.z;
+        qx = (s32)(trans_vec.vx * g_gfx_cam_proj_h_x) / trans_vec.vz;
+        qy = (s32)(trans_vec.vy * g_gfx_cam_proj_h_y) / trans_vec.vz;
+        g_gte_sxy1.vz = trans_vec.vz;
         qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy1.vx = qx;
         qy += PRIM2D_SCREEN_HALF_H;
@@ -540,17 +470,17 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
 
     {
         s32 qx, qy;
-        *(SVec4 *)&g_gte_input_vec = *v0;
+        g_gte_input_vec = *v0;
         gte_apply_matrix_sv_asm(&g_gte_rot_matrix, &g_gte_input_vec, &trans_vec);
-        trans_vec.x += ((Mat42 *)&g_gte_rot_matrix)->tx;
-        trans_vec.y += ((Mat42 *)&g_gte_rot_matrix)->ty;
-        trans_vec.z += ((Mat42 *)&g_gte_rot_matrix)->tz;
-        if (trans_vec.z == 0) {
-            trans_vec.z += 1;
+        trans_vec.vx += g_gte_rot_matrix.t[0].s.lo;
+        trans_vec.vy += g_gte_rot_matrix.t[1].s.lo;
+        trans_vec.vz += g_gte_rot_matrix.t[2].s.lo;
+        if (trans_vec.vz == 0) {
+            trans_vec.vz += 1;
         }
-        qx = (s32)(trans_vec.x * g_gfx_cam_proj_h_x) / trans_vec.z;
-        qy = (s32)(trans_vec.y * g_gfx_cam_proj_h_y) / trans_vec.z;
-        g_gte_sxy0.vz = trans_vec.z;
+        qx = (s32)(trans_vec.vx * g_gfx_cam_proj_h_x) / trans_vec.vz;
+        qy = (s32)(trans_vec.vy * g_gfx_cam_proj_h_y) / trans_vec.vz;
+        g_gte_sxy0.vz = trans_vec.vz;
         qx += PRIM2D_SCREEN_HALF_W;
         g_gte_sxy0.vx = qx;
         qy += PRIM2D_SCREEN_HALF_H;
@@ -558,16 +488,16 @@ void gte_rot_trans_pers3(SVec4 *v0, SVec4 *v1, SVec4 *v2) {
     }
 }
 
-void gte_read_sxy_svector(SVECTOR *out_vec) {
+void gte_read_sxy_svector(Re2SVec *out_vec) {
     out_vec->vx = g_gte_sxy0.vx;
     out_vec->vy = (u16)g_gte_sxy0.vy;
     out_vec->vz = (u16)g_gte_sxy0.vz;
 }
 
 s32 gte_calc_cam_dist(s32 *out_dist) {
-    s32 dx = g_gte_input_vec.vx - g_gfx_camera_state.x;
-    s32 dy = g_gte_input_vec.vy - g_gfx_camera_state.y;
-    s32 dz = g_gte_input_vec.vz - g_gfx_camera_state.z;
+    s32 dx = g_gte_input_vec.vx - g_gfx_camera_state.eye_x;
+    s32 dy = g_gte_input_vec.vy - g_gfx_camera_state.eye_y;
+    s32 dz = g_gte_input_vec.vz - g_gfx_camera_state.eye_z;
     s32 r = gte_sqrt_u32(dx * dx + dy * dy + dz * dz);
     *out_dist = r;
     return r;
@@ -624,9 +554,9 @@ void prim_reset_rdp_cache(void) {
     g_prim2d_cached_draw_mode = -1;
 }
 
-s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *end) {
-    PrimSortFt4Item *q;
-    PrimSortFt4Item *saved;
+s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimQuadFt4 *cur, PrimQuadFt4 *end) {
+    PrimQuadFt4 *q;
+    PrimQuadFt4 *saved;
     GfxPrim2dTex *tex;
     s32 key;
 
@@ -636,12 +566,12 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     saved = cur;
     for (q = cur; cur != end; cur++, q = cur) {
         tex = F5_PTR_GET(cur->tex, GfxPrim2dTex);
-        if (tex != NULL && cur->active != 0 && cur->mode != 2) {
+        if (tex != NULL && cur->f_22 != 0 && cur->u.c.a != 2) {
             key = tex->img.s + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
                 tex = F5_PTR_GET(q->tex, GfxPrim2dTex);
                 if (tex != NULL && (tex->img.s + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
-                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
+                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), q));
                 }
             }
         }
@@ -652,12 +582,12 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     cur = saved;
     for (q = cur; cur != end; cur++, q = cur) {
         tex = F5_PTR_GET(cur->tex, GfxPrim2dTex);
-        if (tex != NULL && cur->active != 0) {
+        if (tex != NULL && cur->f_22 != 0) {
             key = tex->img.s + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
                 tex = F5_PTR_GET(q->tex, GfxPrim2dTex);
                 if (tex != NULL && (tex->img.s + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
-                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
+                    gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), q));
                 }
             }
         }
@@ -854,14 +784,14 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                     EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
                          ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
-                if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
-                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + spr->tlut_off);
+                if (g_prim2d_cached_tlut_addr != tex->tlut.u + spr->tlut_off) {
+                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + spr->tlut_off);
                     EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
                     EMIT(gdl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
                     EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
                     EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
                     EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
+                    g_prim2d_cached_tlut_addr = tex->tlut.u + spr->tlut_off;
                 }
             } else if (tex->fmt.s == PRIM2D_TEX_FMT_CI4) {
                 u32 addr = tex->img.u + ((u32)u >> 1) + (tex->pitch >> 1) * v;
@@ -876,14 +806,14 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                     EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
                          ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
-                if (g_prim2d_cached_tlut_addr != tex->tlut + spr->tlut_off) {
-                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + spr->tlut_off);
+                if (g_prim2d_cached_tlut_addr != tex->tlut.u + spr->tlut_off) {
+                    EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + spr->tlut_off);
                     EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
                     EMIT(gdl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
                     EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
                     EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
                     EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
+                    g_prim2d_cached_tlut_addr = tex->tlut.u + spr->tlut_off;
                 }
             }
 
@@ -908,8 +838,8 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
 }
 
 #define GBI(dl, a, b) { Gfx *_g = (dl)++; _g->w0 = (a); _g->w1 = (b); }
-Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
-    Tex44 *tex;
+Gfx *prim_draw_poly_ft4_rect(Gfx *dl, PrimQuadFt4 *poly) {
+    GfxPrim2dTex *tex;
     s16 sx0, sx1, sy0, sy1;
     u16 sw, sh;
     u16 tu, tv, tw, th;
@@ -922,25 +852,25 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         return dl;
     }
 
-    tex = F5_PTR_GET(poly->tex, Tex44);
+    tex = F5_PTR_GET(poly->tex, GfxPrim2dTex);
     g_prim2d_pipe_synced = 0;
     poly->f_22 = 0;
     slices = 1;
 
-    if (poly->x0 > poly->x1) {
+    if (poly->x0 > poly->x3) {
         sx1 = poly->x0;
-        sx0 = poly->x1;
+        sx0 = poly->x3;
     } else {
         sx0 = poly->x0;
-        sx1 = poly->x1;
+        sx1 = poly->x3;
     }
 
-    if (poly->y0 > poly->y1) {
+    if (poly->y0 > poly->y3) {
         sy1 = poly->y0;
-        sy0 = poly->y1;
+        sy0 = poly->y3;
     } else {
         sy0 = poly->y0;
-        sy1 = poly->y1;
+        sy1 = poly->y3;
     }
 
     if (sx1 < 0 || sy1 < 0 || sx0 >= RE2_SCREEN_WIDTH || sy0 >= RE2_SCREEN_HEIGHT) {
@@ -954,9 +884,9 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
     sw = sx1 - sx0;
     sh = sy1 - sy0;
     tu = poly->u0;
-    tw = poly->u1 - tu;
+    tw = poly->u3 - tu;
     tv = poly->v0;
-    th = poly->v1 - tv;
+    th = poly->v3 - tv;
     scale_x = (f32)tw / (f32)sw;
     if (sx0 < 0) {
         s16 cut = (s32)(sx0 * scale_x);
@@ -1002,7 +932,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
     }
 
-    if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {
+    if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->fmt.u) {
         u8 mode;
         if (g_prim2d_pipe_synced == 0) {
             GBI(dl, RDP_CMD_PIPE_SYNC, 0);
@@ -1011,7 +941,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         mode = poly->u.c.a;
         switch (mode & BIT_MASK_4) {
         case PRIM2D_BLEND_OPAQUE:
-            if (!((tex->f_0.w != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
+            if (!((tex->fmt.u != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_AA_XLU_TEX_EDGE);
                 GBI(dl, RDP_CC_DECAL_TEX_HI, RDP_CC_DECAL_TEX_LO);
             } else {
@@ -1019,9 +949,9 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
                 u32 a;
                 u16 *p;
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
-                p = F5_PTR(u16, tex->f_18 + poly->f_A);
-                c = p[tex->f_0.b.b0];
-                a = tex->f_0.b.b1;
+                p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+                c = p[tex->fmt.b.b0];
+                a = tex->fmt.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                 poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
                 poly->u.c.b = (c & RGBA5551_B_MASK) << 2;
@@ -1031,7 +961,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
             }
             break;
         case PRIM2D_BLEND_SEMI_DARK:
-            if (!((tex->f_0.w != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
+            if (!((tex->fmt.u != 0 && !(mode & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (mode & PRIM2D_MODE_FLAG_FORCE_IA))) {
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_AA_XLU_TEX_EDGE);
                 GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_SEMI_DARK);
                 GBI(dl, RDP_CC_SEMI_DARK_HI, RDP_CC_SEMI_DARK_LO);
@@ -1048,13 +978,13 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
         case PRIM2D_BLEND_SEMI_ALPHA:
         default:
             GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
-            if (!((tex->f_0.w != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
+            if (!((tex->fmt.u != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
                 GBI(dl, RDP_CMD_SET_PRIM_COLOR, PRIM2D_PRIM_COLOR_FT4_SEMI);
                 GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
             } else {
-                u16 *p = F5_PTR(u16, tex->f_18 + poly->f_A);
-                u16 c = p[tex->f_0.b.b0];
-                u32 a = tex->f_0.b.b1;
+                u16 *p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+                u16 c = p[tex->fmt.b.b0];
+                u32 a = tex->fmt.b.b1;
                 poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                 poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
                 poly->u.c.b = (c & RGBA5551_B_MASK) << 2;
@@ -1065,11 +995,11 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
             break;
         }
         g_prim2d_cached_rgba_tag = poly->u.rgba;
-        g_prim2d_cached_tex_fmt = tex->f_0.w;
+        g_prim2d_cached_tex_fmt = tex->fmt.u;
     }
 
-    if (!((tex->f_0.w != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
-        u32 pal = tex->f_18 + poly->f_A;
+    if (!((tex->fmt.u != 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_NO_PAL_COLOR)) || (poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA))) {
+        u32 pal = tex->tlut.u + poly->f_A;
         if (g_prim2d_cached_tlut_addr != pal) {
             g_prim2d_cached_tlut_addr = pal;
             GBI(dl, RDP_CMD_SET_TIMG_RGBA16, pal);
@@ -1093,9 +1023,9 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
             if (dl > g_gfx_prim2d_dl_limit) {
                 return dl;
             }
-            img = tex->f_14 + (tu >> 1) + (tex->f_4 >> 1) * tv;
-            if (tex->f_0.w == 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA)) {
-                GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
+            img = tex->img.u + (tu >> 1) + (tex->pitch >> 1) * tv;
+            if (tex->fmt.u == 0 && !(poly->u.c.a & PRIM2D_MODE_FLAG_FORCE_IA)) {
+                GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
                 GBI(dl, RDP_CMD_SET_TILE_CI8 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_LOAD_CLAMP_T7);
                 GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                 GBI(dl, RDP_CMD_LOAD_TILE,
@@ -1104,7 +1034,7 @@ Gfx *prim_draw_poly_ft4_rect(Gfx *dl, Spr44 *poly) {
                 GBI(dl, RDP_CMD_SET_TILE_CI4 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_RENDER_CLAMP_T0);
                 GBI(dl, RDP_CMD_SET_TILE_SIZE, ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | (((th - 1) << 2) & RDP_COORD_12BIT_MASK));
             } else {
-                GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
+                GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), img);
                 GBI(dl, RDP_CMD_SET_TILE_IA8 | (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9), RDP_TILE_LOAD_CLAMP_T7);
                 GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                 GBI(dl, RDP_CMD_LOAD_TILE,
@@ -1304,7 +1234,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
             }
             if ((tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
-                u32 p = tex->tlut + poly->f_A;
+                u32 p = tex->tlut.u + poly->f_A;
                 u16 c = *F5_PTR(u16, ((tex->fmt.u >> 24) << 1) + p);
                 u32 a = (tex->fmt.u >> 16) & BYTE_MASK;
                 poly->u.c.r = ((c & RGBA5551_R_MASK) >> 8) + 1;
@@ -1377,14 +1307,14 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                     GBI(dl, RDP_CMD_SET_TILE_SIZE,
                         ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
-                if (g_prim2d_cached_tlut_addr != tex->tlut + poly->f_A) {
-                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->f_A);
+                if (g_prim2d_cached_tlut_addr != tex->tlut.u + poly->f_A) {
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + poly->f_A);
                     GBI(dl, RDP_CMD_TILE_SYNC, 0);
                     GBI(dl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                     GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
                     GBI(dl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->tlut + poly->f_A;
+                    g_prim2d_cached_tlut_addr = tex->tlut.u + poly->f_A;
                 }
             } else if (tex->fmt.u == PRIM2D_TEX_FMT_CI4) {
                 u32 addr = tex->img.u + (u0 >> 1) + (tex->pitch >> 1) * v0;
@@ -1406,14 +1336,14 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                     GBI(dl, RDP_CMD_SET_TILE_SIZE,
                         ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
-                if (g_prim2d_cached_tlut_addr != tex->tlut + poly->f_A) {
-                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->f_A);
+                if (g_prim2d_cached_tlut_addr != tex->tlut.u + poly->f_A) {
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + poly->f_A);
                     GBI(dl, RDP_CMD_TILE_SYNC, 0);
                     GBI(dl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                     GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
                     GBI(dl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->tlut + poly->f_A;
+                    g_prim2d_cached_tlut_addr = tex->tlut.u + poly->f_A;
                 }
             } else if ((tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
                 u32 raw = tex->img.u + (u0 >> 1) + (tex->pitch >> 1) * v0;
@@ -1600,15 +1530,15 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
                  ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
         if ((F5_PTR_ADDR(addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)F5_PTR_ADDR(addr); g_prim2d_cached_rgba_tag = (s32)F5_PTR_ADDR(addr); g_prim2d_cached_draw_mode = (s32)F5_PTR_ADDR(addr); }
-        if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
+        if (g_prim2d_cached_tlut_addr != tex->tlut.u + poly->tlut_off) {
             PIPE_SYNC(gdl);
-            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
+            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + poly->tlut_off);
             EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
             EMIT(gdl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
             EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
             EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
             EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
-            g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
+            g_prim2d_cached_tlut_addr = tex->tlut.u + poly->tlut_off;
         }
     } else if (tex->fmt.s == PRIM2D_TEX_FMT_CI4) {
         u8 *addr = F5_PTR_GET(tex->img.p, u8) + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
@@ -1627,15 +1557,15 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
                  ((((tw - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
         }
         if ((F5_PTR_ADDR(addr) << 1) & 1U) { g_prim2d_pipe_synced = (u16)F5_PTR_ADDR(addr); g_prim2d_cached_rgba_tag = (s32)F5_PTR_ADDR(addr); g_prim2d_cached_draw_mode = (s32)F5_PTR_ADDR(addr); }
-        if (g_prim2d_cached_tlut_addr != tex->tlut + poly->tlut_off) {
+        if (g_prim2d_cached_tlut_addr != tex->tlut.u + poly->tlut_off) {
             PIPE_SYNC(gdl);
-            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->tlut_off);
+            EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + poly->tlut_off);
             EMIT(gdl, RDP_CMD_TILE_SYNC, 0);
             EMIT(gdl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
             EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
             EMIT(gdl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
             EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
-            g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
+            g_prim2d_cached_tlut_addr = tex->tlut.u + poly->tlut_off;
         }
     }
 
@@ -1921,15 +1851,15 @@ void prim_set_uv4_ft4(PrimQuadFt4 *poly, s8 u0, s8 v0, s8 u1, u16 v1, u16 u2, u1
     poly->v3 = (s8)v3;
 }
 
-void prim_set_uv4_packed(PrimPackedUv4 *poly, s8 u0, s8 v0, s8 u1, u16 v1, u16 u2, u16 v2, u16 u3, u16 v3) {
-    poly->u0 = u0;
-    poly->v0 = v0;
-    poly->u1 = u1;
-    poly->v1 = (s8)v1;
-    poly->u2 = (s8)u2;
-    poly->v2 = (s8)v2;
-    poly->u3 = (s8)u3;
-    poly->v3 = (s8)v3;
+void prim_set_uv4_packed(s8 *poly, s8 u0, s8 v0, s8 u1, u16 v1, u16 u2, u16 v2, u16 u3, u16 v3) {
+    poly[PACKED_UV4_OFF_U0] = u0;
+    poly[PACKED_UV4_OFF_V0] = v0;
+    poly[PACKED_UV4_OFF_U1] = u1;
+    poly[PACKED_UV4_OFF_V1] = (s8)v1;
+    poly[PACKED_UV4_OFF_U2] = (s8)u2;
+    poly[PACKED_UV4_OFF_V2] = (s8)v2;
+    poly[PACKED_UV4_OFF_U3] = (s8)u3;
+    poly[PACKED_UV4_OFF_V3] = (s8)v3;
 }
 
 void prim_set_sprt_wh(Spr43988 *spr, s16 w, s16 h) {
@@ -2011,7 +1941,7 @@ void prim_set_semi_trans_line(Rect47 *line, u16 semi_trans) {
     line->u.c.a = PRIM2D_BLEND_OPAQUE;
 }
 
-void prim_load_image_rect(PrimImageBuf *dst_buf, PrimClutRect *rect, u16 *src_pixels) {
+void prim_load_image_rect(GfxPrim2dTex *dst_buf, PrimClutRect *rect, u16 *src_pixels) {
     s32 row;
     s32 col_bytes;
     u16 *src;
@@ -2020,7 +1950,7 @@ void prim_load_image_rect(PrimImageBuf *dst_buf, PrimClutRect *rect, u16 *src_pi
 
     src = src_pixels;
     row = 0;
-    dst = F5_PTR(u16, dst_buf->img_addr + (dst_buf->pitch * rect->y) + rect->x);
+    dst = F5_PTR(u16, dst_buf->img.s + ((s32)dst_buf->pitch * rect->y) + rect->x);
     if (rect->h > 0) {
         do {
             col_bytes = 0;
@@ -2034,25 +1964,25 @@ void prim_load_image_rect(PrimImageBuf *dst_buf, PrimClutRect *rect, u16 *src_pi
                 } while (col_bytes < rect->w);
             }
             row += 1;
-            dst = (u16 *)((unsigned char *)dst + (dst_buf->pitch - rect->w));
+            dst = (u16 *)((unsigned char *)dst + ((s32)dst_buf->pitch - rect->w));
         } while (row < rect->h);
     }
 }
 
-void prim_load_clut_rect_swap(PrimClutDst *dst_buf, PrimClutRect *rect, s16 *src_pixels) {
+void prim_load_clut_rect_swap(GfxPrim2dTex *dst_buf, PrimClutRect *rect, s16 *src_pixels) {
     s16 *dst;
     s32 y;
     s32 x;
-    dst = (s16 *)(F5_PTR_GET(dst_buf->tlut_ptr, u8) + dst_buf->pitch * rect->y * 2 + rect->x);
+    dst = (s16 *)(F5_PTR_GET(dst_buf->tlut.p, u8) + (s32)dst_buf->pitch * rect->y * 2 + rect->x);
     for (y = 0; y < rect->h; y++) {
         for (x = 0; x < rect->w; x += 2) {
             *dst++ = camutil_bswap16(*src_pixels++);
         }
-        dst = (s16 *)((u8 *)dst + (dst_buf->pitch - rect->w));
+        dst = (s16 *)((u8 *)dst + ((s32)dst_buf->pitch - rect->w));
     }
 }
 
-void prim_move_image_rect(PrimImageBuf *img_buf, PrimClutRect *rect, u16 dst_x, u16 dst_y) {
+void prim_move_image_rect(GfxPrim2dTex *img_buf, PrimClutRect *rect, u16 dst_x, u16 dst_y) {
     s32 img_addr;
     s32 pitch;
     s32 row_stride;
@@ -2062,9 +1992,9 @@ void prim_move_image_rect(PrimImageBuf *img_buf, PrimClutRect *rect, u16 dst_x, 
     u16 *dst;
     u16 pixel;
 
-    pitch = img_buf->pitch;
+    pitch = (s32)img_buf->pitch;
     row = 0;
-    img_addr = img_buf->img_addr;
+    img_addr = img_buf->img.s;
     dst = F5_PTR(u16, img_addr + (pitch * dst_y) + dst_x);
     src = F5_PTR(u16, img_addr + (pitch * rect->y) + rect->x);
     if (rect->h > 0) {
@@ -2080,7 +2010,7 @@ void prim_move_image_rect(PrimImageBuf *img_buf, PrimClutRect *rect, u16 dst_x, 
                 } while (col_bytes < rect->w);
             }
             row += 1;
-            row_stride = img_buf->pitch - rect->w;
+            row_stride = (s32)img_buf->pitch - rect->w;
             dst = (u16 *)((unsigned char *)dst + row_stride);
             src = (u16 *)((unsigned char *)src + row_stride);
         } while (row < rect->h);

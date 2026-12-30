@@ -103,71 +103,28 @@
 #define SKIN_NORMAL_SHIFT_SCALE       256
 #define SKIN_BLEND_SCHED_GUARD(dst_ptr, idx) if (((u32)(idx) << 1) & 1U) { *(dst_ptr) = ((idx) ^ 5) + ((idx) ^ 7) + ((idx) ^ 9) + ((idx) ^ 11) + ((idx) ^ 13) + ((idx) ^ 15) + ((idx) ^ 17) + ((idx) ^ 19) + ((idx) ^ 21) + ((idx) ^ 23) + ((idx) ^ 25) + ((idx) ^ 27) + ((idx) ^ 29) + ((idx) ^ 31) + ((idx) ^ 33) + ((idx) ^ 35); }
 
-typedef struct ActorKinematicsActor {
-    u32 flags;
-    u8 pad_4[0x10];
-    s32 world_mtx[8];
-    u8 pad_34[0x30];
-    s16 rot_x;
-    Re2I16 rot_y;
-    u16 rot_z;
-    u8 pad_6a[0x6];
-    s32 root_mtx_ptr;
-    u8 pad_74[0x4];
-    Re2RoutineState actor_work_buf;
-    u8 pad_7c[0x164];
-    s32 spd_vec[3];
-    u8 pad_1ec[0x14];
-    s16 ox;
-    s16 oy;
-    s16 oz;
-    u8 pad_206[0x2e];
-    F5_PTR_CELL(void) parts_ptr;
-    u8 pad_238[0x8];
-    F5_PTR_CELL(void) skin_buf_ptr;
-    u8 pad_244[0x18];
-    u8 ik_flags;
-} ActorKinematicsActor;
 typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
+    u32 w0;
+    u32 w1;
+} Gfx;
 typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
+    s16 x;
+    s16 y;
+    s16 z;
+} KinSVec3;
 typedef struct {
-    u8 pad0[0x28];
     s32 x;
     s32 y;
     s32 z;
-    u8 pad34[0x32];
-    u16 ry;
-    u16 rz;
-    u8 pad6A[0x176];
-    SVECTOR spd_x;
-} KinVelYzActor;
-typedef struct {
-    s16 x, y, z;
-} SVec;
+} KinVec3i;
 typedef struct {
     s32 m[8];
 } Mat32;
 typedef struct {
-    u8 pad0[0x28];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u16 rot_z;
-    u8 pad6A[6];
-    s32 root_mtx_ptr;
-    u8 pad74[0x16C];
-    u8 spd_x[0x10];
-} KinSurfaceVelActor;
+    s16 m[3][3];
+    s16 pad;
+    Re2Split32 t[3];
+} KinSplitMatrix;
 typedef struct {
     s16 x;
     s16 z;
@@ -175,57 +132,10 @@ typedef struct {
     s16 depth;
 } KinXzRect;
 typedef struct {
-    u8 pad_00[2];
-    s16 x_lo;
-    u8 pad_04[6];
-    s16 z_lo;
-} KinPosHalfPair;
-typedef struct {
-    u16 frame_data_off;
-    u32 stride_word;
-} KinRootDeltaDataHdr;
-typedef struct {
-    u16 ofs_x;
-    s16 ofs_z;
-    u16 half_w;
-    s16 half_h;
-    u8 pad_08[6];
-    u8 flags;
-    u8 pad_0F[5];
-    F5_PTR_CELL(void) anchor_ptr;
-    union {
-        s32 color_word;
-        struct {
-            u8 r;
-            u8 g;
-            u8 b;
-            u8 mode;
-        } rgba;
-    } color;
-    u8 pad_1C[0x4C];
-} ShadowAllocSlot;
-typedef struct {
-    u8 pad_00[8];
-    u8 local_mtx[0x30];
-    u8 world_mtx[0x140];
-} SkinTorsoPart;
-typedef struct {
-    u8 pad_00[0x14];
-    u8 world_mtx[0x50];
-    u8 rot[0x1D0];
-    F5_PTR_CELL(SkinTorsoPart) parts_ptr;
-} SkinTorsoActor;
-typedef struct {
-    u8 pad[0x14];
-    s32 x;
-    s32 y;
-    s32 z;
-} KinDistOrigin;
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} KinDistTarget;
+    Re2Split32 x;
+    Re2Split32 y;
+    Re2Split32 z;
+} KinSplitPos3;
 typedef struct {
     s32 xy_packed;
     s16 z;
@@ -235,33 +145,12 @@ typedef struct {
     u16 vy;
     u16 vz;
 } KinGrappleSvec;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} KinGrappleOfsSvec;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
-typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
 typedef struct {
-    u8 pad0[0x1E0];
-    s16 spd_x;
-    s16 spd_y;
-    s16 spd_z;
-    u8 pad1E6[2];
-    u8 move_no;
-    u8 move_cnt;
-    u8 pad1EA[0xBE];
-    union {
-        s32 xy_word;
-        struct {
-            s16 x;
-            s16 y;
-        } xy;
-    } root_prev;
-    s16 root_prev_z;
-} KinRootDeltaActor;
+    u16 frame_data_off;
+    u32 stride_word;
+} KinRootDeltaDataHdr;
 typedef struct {
     u32 off : 16;
     u32 cnt : 16;
@@ -275,63 +164,82 @@ typedef struct {
     u16 hdr_f;
 } KinRootDeltaFrame;
 typedef struct {
-    u8 pad[0x18270];
     union {
-        s32 w;
+        s32 xy_word;
         struct {
-            u16 hi;
-            u16 lo;
-        } h;
-    } rng_seed;
-} KinGameStateRand;
+            s16 x;
+            s16 y;
+        } xy;
+    } u;
+    s16 z;
+} KinRootPrev;
+typedef union {
+    s32 w;
+    struct {
+        u16 hi;
+        u16 lo;
+    } h;
+} KinRngSeed;
+typedef union {
+    Re2GameState gs;
+    F5_PTR_CELL(Gfx) gdl_cells[0x18208 / 4];
+    KinRngSeed rng_cells[0x18274 / 4];
+} KinGameStateView;
 typedef struct {
-    u8 pad0[8];
-    MATRIX mat;
-    u8 pad28[0x24];
-    s32 world_tx;
-    s32 world_ty;
-    s32 world_tz;
-    u8 pad58[0x120];
-} KinFootIkPart;
-typedef struct {
-    u8 pad0[0x14];
-    MATRIX world_mtx;
-    u8 pad34[0x30];
-    s16 rot_x[3];
-    u8 pad6A[0x176];
-    s16 spd_x;
-    u8 pad1E2[0x52];
-    F5_PTR_CELL(KinFootIkPart) parts_ptr;
-} KinFootIkActor;
+    Re2RdtHeader hdr;
+    Re2Word32 room_anim_ptr;
+} KinRdtHeader;
 typedef struct {
     u32 hdr_a;
     u32 hdr_c;
-    u32 hdr_e;
+    s32 hdr_e;
     u32 hdr_g;
     u32 slot_param;
-    F5_PTR_CELL(u8) world_mtx;
+    Re2Word32 world_mtx;
     F5_PTR_CELL(u8) tex_or_mtx;
 } ShadowTexHeader;
-typedef struct {
-    u8 pad0[0xE];
-    u8 slot_flg;
-    u8 padF[9];
-    u32 tex_or_mtx;
-    u8 pad1C[0x24];
+typedef struct ShadowSlot {
+    s16 ofs_x;
+    s16 ofs_z;
+    u16 half_w;
+    u16 half_h;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 flags;
+    u8 pad_0f;
+    s16 ry;
+    u16 pad_12;
+    F5_PTR_CELL(void) anchor_ptr;
+    union {
+        s32 color_word;
+        struct {
+            u8 r;
+            u8 g;
+            u8 b;
+            u8 mode;
+        } rgba;
+    } color;
+    u8 extra_data[0x24];
     u8 mtx_buf[0x28];
-} ShadowSlotEntry;
+} ShadowSlot;
 typedef struct {
-    s16 ob[3];
-    s16 flag;
-    s16 tc[2];
-    u8 cn[4];
-} ShadowInitVtx;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} ShadowPosSvec;
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 flag;
+    s16 tc0;
+    s16 tc1;
+    union {
+        u32 col;
+        struct {
+            s8 nx;
+            s8 ny;
+            s8 nz;
+            s8 pad;
+        } n;
+    } cn;
+} KinN64Vtx;
 typedef struct {
     s32 hdr_a;
     s16 hdr_c;
@@ -346,85 +254,16 @@ typedef struct {
     u16 hdr_f;
 } ShadowAnchorBone;
 typedef struct {
-    s16 hdr_a;
-    u16 hdr_b;
-    u8 pad4[4];
-    s16 hdr_e;
-    s16 hdr_f;
-    s16 hdr_g;
-    u8 slot_flg;
-    s16 slot_param;
-    F5_PTR_CELL(ShadowAnchorBone) world_mtx;
-} ShadowUpdateSlot;
-typedef struct {
-    u32 w0;
-    u32 w1;
-} Gfx;
-typedef struct {
-    u8 pad0[0x18204];
-    F5_PTR_CELL(Gfx) gdl;
-    u8 pad18208[0x88];
-    s32 room_light_ptr;
-    u8 pad18294[0x17A8];
-    s32 sys_flg_0;
-    u8 pad19A40[0x40];
-    s32 shadow_render_flg;
-} ShadowGameState;
-typedef struct {
-    u32 tex_type;
-    u32 w;
-    s32 h;
-    u32 param_c;
-    u32 slot_param;
-    u32 img;
-} ShadowTexDesc;
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 w;
-} Vec4i;
-typedef struct {
     s32 m[5];
-    Vec4i t;
+    Re2Vec t;
 } ShadowMtxSlot;
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u16 flag;
-    s16 tc0;
-    s16 tc1;
-    u32 col;
-} ShadowQuadVtx;
-typedef struct {
-    s32 ofs_xz;
-    u16 w;
-    u16 h;
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 flags;
-    s16 ry;
-    u8 pad12[6];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 mode;
-    u8 pad1C[0x4C];
-} ShadowRenderSlot;
-typedef struct {
-    u8 pad0[8];
-    u16 hdr_e;
-    u16 hdr_f;
-    u8 padC[4];
-} TexScrollVtx;
-typedef struct {
-    u8 pad0[8];
+    u8 prim_rgba[4];
+    u8 env_rgba[4];
     s32 hdr_e;
 } TexScrollMat;
 typedef struct {
-    F5_PTR_CELL(TexScrollVtx) hdr_a;
+    F5_PTR_CELL(KinN64Vtx) hdr_a;
     s32 hdr_c;
     F5_PTR_CELL(TexScrollMat) hdr_e;
     s16 hdr_g;
@@ -435,154 +274,6 @@ typedef struct {
     F5_PTR_CELL(TexScrollPart) hdr_c;
 } TexScrollModel;
 typedef struct {
-    s16 vx, vy, vz, pad;
-} IkHeadSvec;
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-typedef struct {
-    u8 pad00[0x08];
-    u8 local_mtx[0x44];
-    union {
-        VECTOR v;
-        struct {
-            s32 vx, vy, vz;
-            IkHeadSvec rot;
-        } s;
-    } u4C;
-    u8 pad60[0xD0];
-    s16 ik_rot_x;
-    s16 ik_rot_y;
-    s16 ik_rot_z;
-    s16 ik_vel_x;
-    s16 ik_vel_y;
-    s16 ik_vel_z;
-    u8 ik_state;
-    u8 ik_sub_state;
-    u8 pad13E[0x3A];
-} IkHeadLookPart;
-typedef struct ActorKinematicsGameState {
-    u8 pad_0[0x18204];
-    F5_PTR_CELL(void) gdl;
-    u8 pad_18208[0x74];
-    F5_PTR_CELL(void) stage_info;
-    u8 pad_18280[0x10];
-    s32 room_light_ptr;
-    u8 pad_18294[0x17a8];
-    s32 sys_flg_0;
-    u8 pad_19a40[0x1c];
-    u32 game_status_flg;
-    u8 pad_19a60[0x20];
-    s32 shadow_render_flg;
-    u8 pad_19a84[0x228];
-    F5_PTR_CELL(void) evt_anim_tbl;
-    F5_PTR_CELL(void) evt_anim_data;
-    u8 pad_19cb4[0x84];
-    F5_PTR_CELL(void) enemy_work_ptrs[32];
-} ActorKinematicsGameState;
-typedef struct {
-    s16 x, y, z, pad;
-} SVEC;
-typedef struct {
-    s32 w[4];
-} IkYawVec4;
-typedef struct {
-    u16 x, y, z, pad;
-} IkYawRot;
-typedef struct {
-    u8 pad00[0x08];
-    u8 local_mtx[0x44];
-    union {
-        IkYawVec4 v;
-        struct {
-            s32 vx, vy, vz;
-            IkYawRot rot;
-        } s;
-    } u4C;
-    u8 pad60[0xD0];
-    u16 ik_rot_x;
-    u8 pad132[2];
-    u16 ik_rot_z;
-    u8 pad136[2];
-    u16 ik_vel_y;
-    u8 pad13A[2];
-    u8 ik_state;
-    u8 pad13D[0x3B];
-} IkHeadYawPart;
-typedef struct IkHeadYawActor IkHeadYawActor;
-struct IkHeadYawActor {
-    u8 pad00[0x234];
-    F5_PTR_CELL(IkHeadYawPart) parts_ptr;
-    u8 pad238[0x18];
-    F5_PTR_CELL(IkHeadYawActor) target_actor;
-    u8 pad254[8];
-    u8 ik_flags;
-    u8 ik_target_idx;
-};
-typedef struct {
-    u8 pad00[0x4C];
-    union {
-        IkYawVec4 v;
-        struct {
-            s32 vx, vy, vz;
-            IkYawRot rot;
-        } s;
-    } u4C;
-    u8 pad60[0xD0];
-    u16 ik_rot_x;
-    u8 pad132[2];
-    u16 ik_rot_z;
-    u8 pad136[2];
-    u16 ik_vel_y;
-    u8 pad13A[2];
-    u8 ik_state;
-    u8 pad13D[0x3B];
-} IkHeadOfsPart;
-typedef struct IkHeadOfsActor IkHeadOfsActor;
-struct IkHeadOfsActor {
-    u8 pad00[0x234];
-    F5_PTR_CELL(IkHeadOfsPart) parts_ptr;
-    u8 pad238[0x18];
-    F5_PTR_CELL(IkHeadOfsActor) target_actor;
-    u8 pad254[8];
-    u8 ik_flags;
-    u8 ik_target_idx;
-};
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-} IkPonytailVec3;
-typedef struct {
-    u8 pad0[8];
-    s32 local_mtx[8];
-    u8 pad1[0x32];
-    u16 rot_y_5a;
-    u16 rot_z_5c;
-    u8 pad2[0x11A];
-} IkPonytailPart;
-typedef struct {
-    s32 pad0[8];
-    s32 mat[8];
-    s32 pad1[16];
-} IkPonytailMtxBuf;
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-    s32 pad;
-} IkHairChainVec3;
-typedef struct {
-    u8 pad0[0x1C];
-    s32 trans_x;
-    s32 trans_y;
-    s32 trans_z;
-    u8 pad28[0x10];
-    MATRIX mat;
-    SVECTOR rot;
-    u8 pad60[0x118];
-} IkHairChainPart;
-typedef struct {
     u16 seg_len_x;
     u16 seg_len_y;
     s16 rest_ang;
@@ -591,23 +282,6 @@ typedef struct {
     s16 param_a;
     s16 param_c;
 } IkHairChainParam;
-typedef struct {
-    u8 pad0[8];
-    s32 local_mtx[8];
-    u8 pad1[0x10];
-    s32 world_mtx_38[8];
-    u16 pad2;
-    u16 rot_y_5a;
-    u16 rot_z_5c;
-    u8 pad3[0xD2];
-    u16 ik_rot_x;
-    u8 pad4[0x46];
-} IkHairAllPart;
-typedef struct {
-    s32 pad0[8];
-    s32 mat[8];
-    s32 pad1[16];
-} IkHairAllMtxBuf;
 typedef struct {
     union {
         s32 xy;
@@ -620,77 +294,11 @@ typedef struct {
     s16 pad;
 } IkPendulumSvec;
 typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 pad;
-} IkPendulumVec;
-typedef struct {
-    s16 m[3][3];
-    s32 tx;
-    s32 ty;
-    s32 tz;
-} IkPendulumMtx;
-typedef struct {
-    u8 pad0[0x1E];
-    u16 prev_tx;
-    u8 pad20[2];
-    u16 prev_ty;
-    u8 pad24[2];
-    u16 prev_tz;
-    u8 pad28[0x10];
-    IkPendulumMtx mat;
-    IkPendulumSvec rot;
-    u8 pad60[0xD0];
-    u16 ik_rot_x;
-    u16 ik_rot_y;
-} IkPendulumBone;
-typedef struct ActorKinematicsRdtHeader {
-    u8 pad_0[0x24];
-    F5_PTR_CELL(u8) trans_z;
-    u8 pad_28[0x38];
-    s32 room_anim_ptr;
-} ActorKinematicsRdtHeader;
-typedef struct {
-    u32 flags;
-    u8 pad4[0x228];
-    F5_PTR_CELL(void) wpn_anim_tbl;
-    F5_PTR_CELL(void) wpn_anim_data;
-} EntObj;
-typedef struct {
-    u8 pad0[0x60];
-    F5_PTR_CELL(u8) room_anim_ptr;
-} RoomObj;
-typedef struct {
     s32 a;
     s32 b;
 } Pair8;
 typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} SkinCamMtx;
-typedef struct {
-    u8 pad0[0x28];
-    u8 pos_x[0x20C];
-    F5_PTR_CELL(void) parts_ptr;
-    u8 pad238[8];
-    F5_PTR_CELL(void) skin_buf_ptr;
-} SkinMirrorActor;
-typedef struct {
-    s16 x, y, z, pad;
-} SkinVec16;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad06[6];
-    s8 param_c;
-    s8 nrm_y;
-    s8 nrm_z;
-    s8 nrm_pad;
-} SkinSrcVtx;
-typedef struct {
-    F5_PTR_CELL(SkinSrcVtx) verts;
+    F5_PTR_CELL(KinN64Vtx) verts;
     s32 vert_cnt;
     s32 local_mtx;
     s32 param_c;
@@ -698,62 +306,29 @@ typedef struct {
 typedef struct {
     u32 count;
     F5_PTR_CELL(SkinSrcPart) parts;
-    s32 local_mtx;
-    F5_PTR_CELL(s32) morph;
+    u32 local_mtx;
+    F5_PTR_CELL(u32) morph;
 } SkinSrcModel;
 typedef struct {
-    u8 pad0[0xC8];
-    F5_PTR_CELL(SkinSrcModel) model;
-} SkinAllocActor;
-typedef struct {
-    u16 bone_idx;
+    u8 bone_a;
+    u8 bone_b;
     u16 count;
-    F5_PTR_CELL(SkinVec16) pos_buf_a;
-    F5_PTR_CELL(SkinVec16) local_mtx;
-    F5_PTR_CELL(SkinVec16) param_c;
-    F5_PTR_CELL(SkinVec16) slot_param;
-    SkinVec16 world_mtx;
-    F5_PTR_CELL(SkinVec16) trans_x;
-    F5_PTR_CELL(SkinVec16) trans_y;
-    F5_PTR_CELL(SkinVec16) trans_z;
+    F5_PTR_CELL(Re2SVec) pos_buf_a;
+    F5_PTR_CELL(Re2SVec) local_mtx;
+    F5_PTR_CELL(Re2SVec) param_c;
+    F5_PTR_CELL(Re2SVec) slot_param;
+    Re2SVec world_mtx;
+    F5_PTR_CELL(Re2SVec) trans_x;
+    F5_PTR_CELL(Re2SVec) trans_y;
+    F5_PTR_CELL(Re2SVec) trans_z;
     s32 pos_x;
-    SkinVec16 pos_y;
+    Re2SVec pos_y;
     F5_PTR_CELL(u16) blend_idx_tbl;
 } SkinJointBlendBuf;
 typedef struct {
     s16 part_idx;
     s16 vtx_idx;
 } SkinGroupPair;
-typedef struct {
-    u8 hdr_a;
-    u8 buf_b1;
-    u16 hdr_b;
-    u8 pad4[8];
-    F5_PTR_CELL(u8) hdr_g;
-    F5_PTR_CELL(u8) slot_param;
-    u8 pad14[0x10];
-    F5_PTR_CELL(u8) trans_z;
-    u8 pad28[0xC];
-    F5_PTR_CELL(void) blend_idx_tbl;
-} SkinBlendBufArg;
-typedef struct {
-    u32 count;
-    F5_PTR_CELL(u32) ptrs;
-    u32 model_flags;
-    F5_PTR_CELL(u32) hdr;
-} ModelInfo;
-typedef struct {
-    u8 pad0[0xC8];
-    F5_PTR_CELL(ModelInfo) info;
-} SkinBlendModelActor;
-typedef struct {
-    u8 pad0[0x16];
-    s16 tx;
-    u8 pad18[2];
-    s16 ty;
-    u8 pad1C[2];
-    s16 tz;
-} SkinBoneTransMtx;
 typedef struct {
     u16 count;
     s16 off;
@@ -762,55 +337,17 @@ typedef struct {
     u16 grp_idx;
     u16 weight;
 } BlendEntry;
-typedef struct {
-    s16 x, y, z, pad;
-} SVec3;
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[6];
-    s8 nx, ny, nz, padF;
-} VtxOut;
-typedef struct {
-    u32 flags;
-    u8 pad0[0x28 - 4];
-    u8 pos_x;
-    u8 pad1[0x78 - 0x29];
-    u8 actor_work_buf;
-    u8 pad2[0x234 - 0x79];
-    F5_PTR_CELL(u8) parts_ptr;
-} SkinRootDlActor;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} SkinScaledMtx;
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-    s32 pad;
-} SkinScaledVec;
-typedef struct {
-    u32 flags;          /* 0x000 */
-    u8 pad04[0x34];
-    SkinScaledMtx mat;         /* 0x038 */
-    u8 pad58[0x78];
-    s32 light_mtx_buf;            /* 0x0D0 */
-    u8 padD4[0x50];
-    s16 scale_x;           /* 0x124 */
-    s16 scale_y;           /* 0x126 */
-    s16 scale_z;           /* 0x128 */
-} SkinScaledBone;
 
 extern s32 g_pad_stick_dir_pressed;
 extern s32 k_tag_e64;
-extern ShadowSlotEntry g_shadow_slot_pool[50];
+extern ShadowSlot g_shadow_slot_pool[50];
 extern ShadowTexHeader g_shadow_tex_buf;
 extern s32 g_shadow_rot_x;
 extern s32 g_shadow_rot_y;
 extern s32 g_shadow_rot_z;
 extern u8 g_shadow_mtx_pool[50][0x40];
 extern F5_PTR_CELL(IkHairChainParam) k_ik_hair_chain_tables[];
-extern IkPendulumMtx g_player_world_mtx;
+extern Re2Matrix g_player_world_mtx;
 extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_actor_room_event_anim_scen_a;
 extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_actor_room_event_anim_scen_b;
 extern s32 g_enemy_defeated_flags_a;
@@ -821,8 +358,8 @@ extern s32 k_skin_joint_torso_l_arm;
 extern s32 k_skin_joint_pelvis_r_leg;
 extern s32 k_skin_joint_pelvis_l_leg;
 extern s32 k_skin_joint_r_elbow;
-extern SkinCamMtx g_cam_view_mtx;
-extern SkinCamMtx g_cam_mirror_view_mtx;
+extern Re2Matrix g_cam_view_mtx;
+extern Re2Matrix g_cam_mirror_view_mtx;
 extern s32 k_skin_joint_mirror_torso;
 
 extern s32 gte_ratan(s32);
@@ -833,19 +370,19 @@ extern void gte_rot_matrix_x(s32, ShadowMtxSlot *);
 extern Gfx *gfx_cam_emit_setup_dl(Gfx *);
 extern f32 fmath_atan2f(f32, f32);
 extern s32 gte_rsin(s32);
-extern void mirror_calc_rel_matrix(void *, IkPendulumMtx *, IkPendulumMtx *);
+extern void mirror_calc_rel_matrix(void *, Re2Matrix *, Re2Matrix *);
 extern u32 *rom_load_paired_bundle(u16, u32 *);
 extern void bitflag_set(void *, u32);
-extern void mirror_clone_actor_parts(SkinMirrorActor *);
+extern void mirror_clone_actor_parts(Re2Actor *);
 extern u8 mirror_is_point_visible(void *, u32, void *);
 extern void camutil_noop_d(void *);
-extern void gte_mtx_scale(SkinScaledMtx *, SkinScaledVec *);
-extern void gte_mtx_transpose(SkinScaledMtx *, SkinScaledMtx *);
+extern void gte_mtx_scale(Re2Matrix *, Re2Vec *);
+extern void gte_mtx_transpose(Re2Matrix *, Re2Matrix *);
 extern u8 g_game_state[];
-extern ShadowRenderSlot g_shadow_slots[50];
+extern ShadowSlot g_shadow_slots[50];
 extern ShadowTexHeader g_shadow_tex_hdr;
-extern ShadowInitVtx g_shadow_vtx_pool[50][4];
-extern MATRIX k_gte_identity_mtx;
+extern KinN64Vtx g_shadow_vtx_pool[50][4];
+extern Re2Matrix k_gte_identity_mtx;
 
 extern s32 geom2d_point_in_quad(void *, void *);
 extern void gte_apply_matrix_asm(void *, void *, void *);
@@ -861,22 +398,22 @@ extern u32 gte_sqrt_u32(s32);
 extern void t64rq_enqueue_skinned_part(void *, void *, void *);
 void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, KinRootSampleIn *anim_data, u32 *anim_tbl);
 void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base_yaw);
-void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw);
+void ik_step_pendulum_spring(Re2PartsWork *bone, Re2Matrix *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw);
 s16 ik_atan2_pitch(s16 dx, s16 dy);
 s16 ik_atan2_roll(s16 dz, s16 dy);
-SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor);
-void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor, SkinBlendBufArg *blend_cfg);
-void skin_submit_root_part_dl(SkinRootDlActor *actor);
-void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bone);
+Re2SVec *skin_alloc_joint_blend_bufs(void *actor_unused, Re2PartsWork *part_actor, SkinJointBlendBuf *blend_buf, Re2SVec *out_cursor);
+void skin_blend_joint_vertices(Re2Actor *actor, Re2PartsWork *model_actor, SkinJointBlendBuf *blend_cfg);
+void skin_submit_root_part_dl(Re2Actor *actor);
+void skin_submit_scaled_part_dl(Re2Actor *actor, Re2PartsWork *bone);
 
-s32 actor_point_in_xz_rect(KinDistTarget *pos, KinXzRect *rect) {
+s32 actor_point_in_xz_rect(KinVec3i *pos, KinXzRect *rect) {
     if (((u32)rect->width < (u32)(pos->x - rect->x)) || ((u32)rect->depth < (u32)(pos->z - rect->z))) {
         return 0;
     }
     return 1;
 }
 
-void actor_apply_local_vel_xz(ActorKinematicsActor *actor, s32 yaw_ofs) {
+void actor_apply_local_vel_xz(Re2Actor *actor, s32 yaw_ofs) {
 
     s16 rot_vec[4];
     s32 rot_mtx[8];
@@ -885,41 +422,41 @@ void actor_apply_local_vel_xz(ActorKinematicsActor *actor, s32 yaw_ofs) {
     rot_vec[1] = actor->rot_y.u + yaw_ofs;
     rot_vec[2] = 0;
     gte_rot_matrix_yxz(rot_vec, rot_mtx);
-    gte_apply_matrix_sv_asm(rot_mtx, actor->spd_vec, rot_vec);
-    actor->world_mtx[5] += rot_vec[0];
-    actor->world_mtx[7] += rot_vec[2];
+    gte_apply_matrix_sv_asm(rot_mtx, &actor->vel_x, rot_vec);
+    actor->pos_x.w += rot_vec[0];
+    actor->pos_z.w += rot_vec[2];
 }
 
-void actor_apply_local_vel_yz(KinVelYzActor *actor, s32 yaw_ofs, s32 roll_ofs) {
+void actor_apply_local_vel_yz(Re2Actor *actor, s32 yaw_ofs, s32 roll_ofs) {
 
-    SVECTOR rot;
-    MATRIX mat;
+    Re2SVec rot;
+    Re2Matrix mat;
 
     rot.vx = 0;
-    rot.vy = actor->ry + yaw_ofs;
-    rot.vz = actor->rz + roll_ofs;
+    rot.vy = actor->rot_y.u + yaw_ofs;
+    rot.vz = (u16)actor->rot_z + roll_ofs;
     gte_rot_matrix_yxz(&rot, &mat);
-    gte_apply_matrix_sv_asm(&mat, &actor->spd_x, &rot);
-    actor->x += rot.vx;
-    actor->y += rot.vy;
-    actor->z += rot.vz;
+    gte_apply_matrix_sv_asm(&mat, &actor->vel_x, &rot);
+    actor->pos_x.w += rot.vx;
+    actor->pos_y.w += rot.vy;
+    actor->pos_z.w += rot.vz;
 }
 
-void actor_apply_surface_vel(KinSurfaceVelActor *actor, s32 yaw_ofs, s32 roll_ofs) {
+void actor_apply_surface_vel(Re2Actor *actor, s32 yaw_ofs, s32 roll_ofs) {
 
 
-    SVec v;
+    KinSVec3 v;
     Mat32 m1;
     Mat32 m2;
     v.x = 0;
-    v.y = actor->rot_y + yaw_ofs;
-    v.z = actor->rot_z + roll_ofs;
+    v.y = actor->rot_y.u + yaw_ofs;
+    v.z = (u16)actor->rot_z + roll_ofs;
     gte_rot_matrix_yxz(&v, &m1);
-    gte_comp_matrix_asm(F5_PTR(void, actor->root_mtx_ptr), &m1, &m2);
-    gte_apply_matrix_sv_asm(&m2, actor->spd_x, &v);
-    actor->x += v.x;
-    actor->y += v.y;
-    actor->z += v.z;
+    gte_comp_matrix_asm(F5_PTR(void, actor->surface_mtx), &m1, &m2);
+    gte_apply_matrix_sv_asm(&m2, &actor->vel_x, &v);
+    actor->pos_x.w += v.x;
+    actor->pos_y.w += v.y;
+    actor->pos_z.w += v.z;
 }
 
 s32 actor_atan2_xz(s16 src_x, s16 src_z, s16 dst_x, s16 dst_z) {
@@ -1020,11 +557,11 @@ s32 actor_calc_turn_step_yaw(Re2Actor *actor, s32 target_yaw, s32 turn_spd) {
     return (s32)-(s16)turn_spd;
 }
 
-s32 actor_is_outside_yaw_cone(KinPosHalfPair *src, KinPosHalfPair *dst, s16 base_yaw, s16 half_cone) {
-    return (u32)((((s16)actor_atan2_xz(src->x_lo, src->z_lo, dst->x_lo, dst->z_lo) - base_yaw) + half_cone) & ANGLE_MASK) >= (u32)(half_cone * 2);
+s32 actor_is_outside_yaw_cone(KinSplitPos3 *src, KinSplitPos3 *dst, s16 base_yaw, s16 half_cone) {
+    return (u32)((((s16)actor_atan2_xz(src->x.s.lo, src->z.s.lo, dst->x.s.lo, dst->z.s.lo) - base_yaw) + half_cone) & ANGLE_MASK) >= (u32)(half_cone * 2);
 }
 
-s32 actor_within_xz_dist(KinDistTarget *pos_a, KinDistTarget *pos_b, s32 max_dist) {
+s32 actor_within_xz_dist(KinVec3i *pos_a, KinVec3i *pos_b, s32 max_dist) {
 
     s32 dx;
     s32 dz;
@@ -1034,11 +571,11 @@ s32 actor_within_xz_dist(KinDistTarget *pos_a, KinDistTarget *pos_b, s32 max_dis
     return gte_sqrt_u32((dx * dx) + (dz * dz)) < (u32)max_dist;
 }
 
-s32 actor_offset_within_xz_dist(KinDistOrigin *origin, KinDistTarget *target, u32 max_dist, KinDistOffset *ofs) {
+s32 actor_offset_within_xz_dist(Re2Matrix *origin, KinVec3i *target, u32 max_dist, KinDistOffset *ofs) {
 
 
     KinDistOffset off;
-    KinDistTarget pos;
+    KinVec3i pos;
     s32 dx;
     s32 dz;
 
@@ -1052,9 +589,9 @@ s32 actor_offset_within_xz_dist(KinDistOrigin *origin, KinDistTarget *target, u3
         off.z = t1;
     }
     gte_apply_matrix_asm(origin, &off, &pos);
-    pos.x += origin->x;
-    pos.y += origin->y;
-    pos.z += origin->z;
+    pos.x += origin->t[0];
+    pos.y += origin->t[1];
+    pos.z += origin->t[2];
     dx = pos.x - target->x;
     dz = pos.z - target->z;
     return gte_sqrt_u32(dx * dx + dz * dz) < max_dist;
@@ -1078,7 +615,7 @@ s32 actor_check_struggle_input(void) {
 
 void actor_sync_grapple_origin(Re2Actor *actor, s32 anim_data, s32 anim_tbl, s32 reverse_flg) {
 
-    MATRIX mat;
+    Re2Matrix mat;
     KinGrappleSvec sv;
     Re2Actor *p = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
 
@@ -1094,18 +631,18 @@ void actor_sync_grapple_origin(Re2Actor *actor, s32 anim_data, s32 anim_tbl, s32
     actor->grapple_ofs_z = p->grapple_ofs_z;
 }
 
-void actor_apply_grapple_offset(ActorKinematicsActor *actor, KinRootSampleIn *anim_data, u32 *anim_tbl, s32 reverse_flg) {
+void actor_apply_grapple_offset(Re2Actor *actor, KinRootSampleIn *anim_data, u32 *anim_tbl, s32 reverse_flg) {
 
-    MATRIX mat;
-    KinGrappleOfsSvec vec;
+    Re2Matrix mat;
+    Re2SVec vec;
 
     actor_sample_player_root_pos((KinRootSampleOut *)&vec, reverse_flg, anim_data, anim_tbl);
     mat = k_gte_identity_mtx;
     gte_rot_matrix_y(actor->rot_y.s, &mat);
     gte_apply_matrix_sv_asm(&mat, &vec, &vec);
-    actor->world_mtx[5] = actor->ox + vec.vx;
-    actor->world_mtx[6] = actor->oy + vec.vy;
-    actor->world_mtx[7] = actor->oz + vec.vz;
+    actor->pos_x.w = (s16)actor->grapple_ofs_x + vec.vx;
+    actor->pos_y.w = (s16)actor->grapple_ofs_y + vec.vy;
+    actor->pos_z.w = (s16)actor->grapple_ofs_z + vec.vz;
 }
 
 void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, KinRootSampleIn *anim_data, u32 *anim_tbl) {
@@ -1139,16 +676,16 @@ void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, Ki
         } while (*p & ANIM_SEQ_SKIP_FLAG);
     }
     fr_base += (hdr_c >> 2) * (*p & ANIM_FRAME_IDX_MASK) * 4;
-    out_pos->hdr_a = ((KinRootSampleFrame *)fr_base)->hdr_c;
-    out_pos->hdr_b = ((KinRootSampleFrame *)fr_base)->hdr_f;
-    out_pos->hdr_c = ((KinRootSampleFrame *)fr_base)->hdr_e;
+    out_pos->hdr_a = ((KinRootDeltaFrame *)fr_base)->hdr_c;
+    out_pos->hdr_b = ((KinRootDeltaFrame *)fr_base)->hdr_f;
+    out_pos->hdr_c = ((KinRootDeltaFrame *)fr_base)->hdr_e;
     if ((F5_PTR_ADDR(out_pos) << 1) & 1U) {
         do { do { do { out_pos->hdr_a = *(u16 *)((u8 *)anim_tbl + F5_PTR_ADDR(out_pos)); } while (0); } while (0); } while (0);
     }
 }
 
-void actor_extract_anim_root_delta(KinRootDeltaActor *actor, u8 *anim_data, u8 *anim_tbl, s32 reverse_flg) {
-    u32 off0 = actor->move_no * 4;
+void actor_extract_anim_root_delta(Re2Actor *actor, u8 *anim_data, u8 *anim_tbl, s32 reverse_flg) {
+    u32 off0 = actor->anim_state.bytes.routine_0 * 4;
     KinRootDeltaHdr hdr = *(KinRootDeltaHdr *)(anim_tbl + off0);
     u8 *base;
     u32 cnt;
@@ -1165,11 +702,11 @@ void actor_extract_anim_root_delta(KinRootDeltaActor *actor, u8 *anim_data, u8 *
     cnt = hdr.cnt;
     if (reverse_flg != 0) {
         off = hdr.off;
-        idx = cnt - actor->move_cnt - 1;
+        idx = cnt - actor->anim_state.bytes.routine_1 - 1;
         base = anim_tbl + off;
     } else {
         off = hdr.off;
-        idx = actor->move_cnt;
+        idx = actor->anim_state.bytes.routine_1;
         base = anim_tbl + off;
     }
     stride = ((KinRootDeltaDataHdr *)anim_data)->stride_word >> 18;
@@ -1184,45 +721,45 @@ void actor_extract_anim_root_delta(KinRootDeltaActor *actor, u8 *anim_data, u8 *
     y = frame->hdr_f;
     vx = x;
     vz = z;
-    if (actor->move_cnt == 0) {
-        actor->root_prev.xy_word = 0;
-        actor->root_prev_z = 0;
+    if (actor->anim_state.bytes.routine_1 == 0) {
+        ((KinRootPrev *)actor->pad_2a8)->u.xy_word = 0;
+        ((KinRootPrev *)actor->pad_2a8)->z = 0;
         if (reverse_flg != 0) {
             u32 off2;
-            actor->root_prev.xy.x = x;
-            actor->root_prev.xy.y = y;
-            actor->root_prev_z = z;
-            off2 = actor->move_no * 4;
+            ((KinRootPrev *)actor->pad_2a8)->u.xy.x = x;
+            ((KinRootPrev *)actor->pad_2a8)->u.xy.y = y;
+            ((KinRootPrev *)actor->pad_2a8)->z = z;
+            off2 = actor->anim_state.bytes.routine_0 * 4;
             mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
             frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
             frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
-            actor->root_prev.xy.x += frame->hdr_c;
-            actor->root_prev.xy.y += frame->hdr_f;
-            actor->root_prev_z += frame->hdr_e;
+            ((KinRootPrev *)actor->pad_2a8)->u.xy.x += frame->hdr_c;
+            ((KinRootPrev *)actor->pad_2a8)->u.xy.y += frame->hdr_f;
+            ((KinRootPrev *)actor->pad_2a8)->z += frame->hdr_e;
         }
     }
-    old0 = actor->root_prev.xy.x;
-    old1 = actor->root_prev.xy.y;
-    old2 = actor->root_prev_z;
-    actor->root_prev.xy.x = vx;
-    actor->root_prev.xy.y = y;
-    actor->root_prev_z = vz;
-    actor->spd_x = vx - old0;
-    actor->spd_y = y - old1;
+    old0 = ((KinRootPrev *)actor->pad_2a8)->u.xy.x;
+    old1 = ((KinRootPrev *)actor->pad_2a8)->u.xy.y;
+    old2 = ((KinRootPrev *)actor->pad_2a8)->z;
+    ((KinRootPrev *)actor->pad_2a8)->u.xy.x = vx;
+    ((KinRootPrev *)actor->pad_2a8)->u.xy.y = y;
+    ((KinRootPrev *)actor->pad_2a8)->z = vz;
+    actor->vel_x = vx - old0;
+    actor->vel_y = y - old1;
     actor->spd_z = vz - old2;
 }
 
 s32 actor_rand_u8(void) {
 
     u8 pad[4];
-    u32 v0 = ((KinGameStateRand *)g_game_state)->rng_seed.h.lo;
+    u32 v0 = ((KinGameStateView *)g_game_state)->rng_cells[0x18270 / 4].h.lo;
     u32 v1 = (v0 >> 7) & BYTE_MASK;
 
     (void)pad;
     do {
         v0 = ((v0 + v1) & BYTE_MASK) | (v1 << 8);
     } while (0);
-    ((KinGameStateRand *)g_game_state)->rng_seed.w = v0;
+    ((KinGameStateView *)g_game_state)->rng_cells[0x18270 / 4].w = v0;
     return v0 & BYTE_MASK;
 }
 
@@ -1235,26 +772,26 @@ void actor_trigger_anim_sfx(Re2Actor *actor) {
     }
 }
 
-void actor_pin_foot_ik_anchor(KinFootIkActor *actor, s32 mode, s32 side_idx) {
+void actor_pin_foot_ik_anchor(Re2Actor *actor, s32 mode, s32 side_idx) {
 
 
-    MATRIX mat;
-    KinFootIkPart *parts = F5_PTR_GET(actor->parts_ptr, KinFootIkPart);
+    Re2Matrix mat;
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
 
-    gte_rot_matrix_yxz(actor->rot_x, &actor->world_mtx);
-    gte_comp_matrix_asm(&actor->world_mtx, &parts[0].mat, &mat);
-    gte_comp_matrix_asm(&mat, &parts[1].mat, &mat);
+    gte_rot_matrix_yxz(&actor->rot_x, actor->root_mtx);
+    gte_comp_matrix_asm(actor->root_mtx, parts[0].local_mtx, &mat);
+    gte_comp_matrix_asm(&mat, parts[1].local_mtx, &mat);
     parts = &parts[side_idx * 3 + 4];
-    gte_comp_matrix_asm(&mat, &parts[-2].mat, &mat);
-    gte_comp_matrix_asm(&mat, &parts[-1].mat, &mat);
-    gte_comp_matrix_asm(&mat, &parts[0].mat, &mat);
+    gte_comp_matrix_asm(&mat, parts[-2].local_mtx, &mat);
+    gte_comp_matrix_asm(&mat, parts[-1].local_mtx, &mat);
+    gte_comp_matrix_asm(&mat, parts[0].local_mtx, &mat);
     if (mode == 0) {
-        actor->world_mtx.t[0] -= mat.t[0] - parts->world_tx;
-        actor->world_mtx.t[2] -= mat.t[2] - parts->world_tz;
+        actor->pos_x.w -= mat.t[0] - parts->world_x.w;
+        actor->pos_z.w -= mat.t[2] - parts->world_z.w;
     } else {
-        s32 dx = mat.t[0] - parts->world_tx;
-        s32 dz = mat.t[2] - parts->world_tz;
-        actor->spd_x = gte_sqrt_u32(dx * dx + dz * dz);
+        s32 dx = mat.t[0] - parts->world_x.w;
+        s32 dz = mat.t[2] - parts->world_z.w;
+        actor->vel_x = gte_sqrt_u32(dx * dx + dz * dz);
     }
 }
 
@@ -1272,7 +809,7 @@ void shadow_system_init(void) {
         u32 p2 = g_shadow_tex_hdr.hdr_g * g_shadow_tex_hdr.slot_param;
         dst1 = F5_PTR(u8, (F5_PTR_ADDR(&g_shadow_tex_buf) + SHADOW_TEX_DATA_ALIGN_OFS) & ~7);
         src1 = (u8 *)&g_shadow_tex_buf.world_mtx;
-        F5_PTR_SET(g_shadow_tex_hdr.world_mtx, u8, dst1);
+        F5_PTR_SET(g_shadow_tex_hdr.world_mtx.p, void, dst1);
         sz1 = p1 >> 1;
         sz2 = p2 << 1;
     }
@@ -1282,7 +819,7 @@ void shadow_system_init(void) {
             *(dst1 + n - 1) = *(src1 + n - 1);
         }
     }
-    src2 = F5_PTR_GET(g_shadow_tex_hdr.world_mtx, u8) + sz1;
+    src2 = F5_PTR_GET(g_shadow_tex_hdr.world_mtx.p, u8) + sz1;
     dst1 = F5_PTR(u8, (F5_PTR_ADDR(src2) + 7) & ~7);
     F5_PTR_SET(g_shadow_tex_hdr.tex_or_mtx, u8, dst1);
     if (src2 != dst1) {
@@ -1292,40 +829,40 @@ void shadow_system_init(void) {
         }
     }
     {
-        ShadowSlotEntry *ep = g_shadow_slot_pool;
-        ShadowInitVtx *vp = g_shadow_vtx_pool[0];
+        ShadowSlot *ep = g_shadow_slot_pool;
+        KinN64Vtx *vp = g_shadow_vtx_pool[0];
         i = SHADOW_SLOT_COUNT;
         do {
-            ep->slot_flg = 0;
-            ep->tex_or_mtx = SHADOW_DEFAULT_RGBA;
-            vp[0].tc[0] = (g_shadow_tex_hdr.hdr_c - 1) << 6;
-            vp[0].tc[1] = (g_shadow_tex_hdr.hdr_e - 1) << 6;
-            vp[1].tc[0] = 0;
-            vp[1].tc[1] = (g_shadow_tex_hdr.hdr_e - 1) << 6;
-            vp[2].tc[0] = 0;
-            vp[2].tc[1] = 0;
-            vp[3].tc[0] = (g_shadow_tex_hdr.hdr_c - 1) << 6;
-            vp[3].tc[1] = 0;
-            vp[0].ob[1] = 0;
-            vp[1].ob[1] = 0;
-            vp[2].ob[1] = 0;
-            vp[3].ob[1] = 0;
-            camutil_byte_copy(ep->mtx_buf, &ep->tex_or_mtx, SHADOW_SLOT_MTX_BYTES);
+            ep->flags = 0;
+            ep->color.color_word = SHADOW_DEFAULT_RGBA;
+            vp[0].tc0 = (g_shadow_tex_hdr.hdr_c - 1) << 6;
+            vp[0].tc1 = (g_shadow_tex_hdr.hdr_e - 1) << 6;
+            vp[1].tc0 = 0;
+            vp[1].tc1 = (g_shadow_tex_hdr.hdr_e - 1) << 6;
+            vp[2].tc0 = 0;
+            vp[2].tc1 = 0;
+            vp[3].tc0 = (g_shadow_tex_hdr.hdr_c - 1) << 6;
+            vp[3].tc1 = 0;
+            vp[0].y = 0;
+            vp[1].y = 0;
+            vp[2].y = 0;
+            vp[3].y = 0;
+            camutil_byte_copy(ep->mtx_buf, &ep->color.color_word, SHADOW_SLOT_MTX_BYTES);
             vp += 4;
             ep++;
         } while (--i != 0);
     }
 }
 
-void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
+void shadow_alloc_slot(ShadowSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
 
-    ShadowAllocSlot *slot;
+    ShadowSlot *slot;
     s32 rem;
     s32 color_word;
 
-    slot = (ShadowAllocSlot *)g_shadow_slots;
+    slot = g_shadow_slots;
     rem = SHADOW_SLOT_COUNT;
-    if (((ShadowAllocSlot *)g_shadow_slots)->flags != 0) {
+    if (g_shadow_slots[0].flags != 0) {
         do {
             rem -= 1;
             slot++;
@@ -1354,29 +891,29 @@ void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_si
     slot->half_h = (s16)(packed_size >> SHADOW_PACKED_HI_SHIFT);
 }
 
-void shadow_update_slot_pos(ShadowUpdateSlot *slot, s16 floor_y, s16 rot_y, s32 hide_flg) {
+void shadow_update_slot_pos(ShadowSlot *slot, s16 floor_y, s16 rot_y, s32 hide_flg) {
 
-    MATRIX mtx;
+    Re2Matrix mtx;
     ShadowLocalOfs v1;
-    ShadowPosSvec v2;
+    Re2SVec v2;
 
-    if (slot != NULL && slot->slot_flg != 0) {
+    if (slot != NULL && slot->flags != 0) {
         mtx = k_gte_identity_mtx;
         gte_rot_matrix_y(rot_y, &mtx);
         {
-            s32 x = slot->hdr_a;
-            u16 y = slot->hdr_b;
+            s32 x = slot->ofs_x;
+            u16 y = (u16)slot->ofs_z;
             v1.hdr_a = x;
             v1.hdr_c = y;
         }
         gte_apply_matrix_sv_asm(&mtx, &v1, &v2);
-        slot->slot_param = rot_y;
-        slot->hdr_e = v2.vx + F5_PTR_GET(slot->world_mtx, ShadowAnchorBone)->hdr_b;
-        slot->hdr_f = floor_y;
-        slot->hdr_g = v2.vz + F5_PTR_GET(slot->world_mtx, ShadowAnchorBone)->hdr_f;
-        slot->slot_flg |= 4;
+        slot->ry = rot_y;
+        slot->x = v2.vx + F5_PTR_GET(slot->anchor_ptr, ShadowAnchorBone)->hdr_b;
+        slot->y = floor_y;
+        slot->z = v2.vz + F5_PTR_GET(slot->anchor_ptr, ShadowAnchorBone)->hdr_f;
+        slot->flags |= 4;
         if (hide_flg != 0) {
-            slot->slot_flg &= ~4;
+            slot->flags &= ~4;
         }
     }
 }
@@ -1387,39 +924,39 @@ void shadow_render_all(void) {
 
     ShadowMtxSlot mat;
     s32 pad_stack[5];
-    Vec4i pos;
+    Re2Vec pos;
     s32 room_light;
     s32 i;
-    ShadowRenderSlot *e;
+    ShadowSlot *e;
     u8 (*mtx)[N64_MTX_BYTES];
-    ShadowQuadVtx (*vtx)[4];
+    KinN64Vtx (*vtx)[4];
 
-    if (!(((ShadowGameState *)g_game_state)->shadow_render_flg & GAME_FLG_SHADOW_SKIP) || (((ShadowGameState *)g_game_state)->sys_flg_0 & SYS_FLG0_SHADOW_FORCE)) {
+    if (!(((Re2GameState *)g_game_state)->pl_be_flag & GAME_FLG_SHADOW_SKIP) || (((Re2GameState *)g_game_state)->sys_flags & SYS_FLG0_SHADOW_FORCE)) {
         mtx = g_shadow_mtx_pool;
-        vtx = (ShadowQuadVtx (*)[4])g_shadow_vtx_pool;
-        room_light = ((ShadowGameState *)g_game_state)->room_light_ptr;
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_RDPPIPESYNC_HI, 0);
+        vtx = g_shadow_vtx_pool;
+        room_light = ((Re2GameState *)g_game_state)->room_light_ptr;
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_RDPPIPESYNC_HI, 0);
         e = g_shadow_slots;
-        F5_PTR_SET(((ShadowGameState *)g_game_state)->gdl, Gfx, gfx_cam_emit_setup_dl(F5_PTR_GET(((ShadowGameState *)g_game_state)->gdl, Gfx)));
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_GEOMMODE_CLEAR_SHADOW, 0);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETOTHERMODE_L_SHADOW_CLR, 0);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_TEXTURE_SCALE_HALF_HI, GBI_TEXTURE_SCALE_HALF_LO);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETOTHERMODE_L_RM_HI, GBI_SETOTHERMODE_L_RM_SHADOW);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETCOMBINE_SHADOW_HI, GBI_SETCOMBINE_SHADOW_LO);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETOTHERMODE_H_SHADOW_HI, 0);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETTIMG_I4_HI, ((ShadowTexDesc *)&g_shadow_tex_hdr)->img);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETTILE_LOAD_HI, GBI_SETTILE_LOAD_LO);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_RDPLOADSYNC_HI, 0);
+        F5_PTR_SET(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx, gfx_cam_emit_setup_dl(F5_PTR_GET(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx)));
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_GEOMMODE_CLEAR_SHADOW, 0);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETOTHERMODE_L_SHADOW_CLR, 0);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_TEXTURE_SCALE_HALF_HI, GBI_TEXTURE_SCALE_HALF_LO);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETOTHERMODE_L_RM_HI, GBI_SETOTHERMODE_L_RM_SHADOW);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETCOMBINE_SHADOW_HI, GBI_SETCOMBINE_SHADOW_LO);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETOTHERMODE_H_SHADOW_HI, 0);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETTIMG_I4_HI, g_shadow_tex_hdr.world_mtx.u);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETTILE_LOAD_HI, GBI_SETTILE_LOAD_LO);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_RDPLOADSYNC_HI, 0);
         {
-            Gfx *_g = F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx);
+            Gfx *_g = F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx);
             u32 _l;
             u32 _n;
             u32 _t;
             i = SHADOW_SLOT_COUNT;
             _g->w0 = GBI_LOADBLOCK_HI;
-            _l = ((ShadowTexDesc *)&g_shadow_tex_hdr)->w >> 3;
+            _l = g_shadow_tex_hdr.hdr_c >> 3;
             _n = _l ? (_l + GBI_LOADBLOCK_TEXEL_MAX) : GBI_LOADBLOCK_TEXEL_LIMIT;
-            _t = ((((ShadowTexDesc *)&g_shadow_tex_hdr)->w * ((ShadowTexDesc *)&g_shadow_tex_hdr)->h + 1) >> 1) - 1;
+            _t = ((g_shadow_tex_hdr.hdr_c * g_shadow_tex_hdr.hdr_e + 1) >> 1) - 1;
             if (_t >= GBI_LOADBLOCK_TEXEL_LIMIT) {
                 _t = GBI_LOADBLOCK_TEXEL_MAX;
             }
@@ -1429,9 +966,9 @@ void shadow_render_all(void) {
                 _g->w1 = _w2;
             }
         }
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_RDPPIPESYNC_HI, 0);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETTILE_RENDER_HI | ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w + 7) >> 3) & GBI_SETTILE_LINE_MASK) << 9), GBI_SETTILE_RENDER_LO);
-        GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETTILESIZE_HI, ((((((ShadowTexDesc *)&g_shadow_tex_hdr)->w - 1) * 4) & GBI_SETTILESIZE_COORD_MASK) << 12) | (((((ShadowTexDesc *)&g_shadow_tex_hdr)->h - 1) * 4) & GBI_SETTILESIZE_COORD_MASK));
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_RDPPIPESYNC_HI, 0);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETTILE_RENDER_HI | ((((g_shadow_tex_hdr.hdr_c + 7) >> 3) & GBI_SETTILE_LINE_MASK) << 9), GBI_SETTILE_RENDER_LO);
+        GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETTILESIZE_HI, ((((g_shadow_tex_hdr.hdr_c - 1) * 4) & GBI_SETTILESIZE_COORD_MASK) << 12) | ((((g_shadow_tex_hdr.hdr_e - 1) * 4) & GBI_SETTILESIZE_COORD_MASK)));
 
         do {
             u8 fl = e->flags;
@@ -1452,21 +989,21 @@ void shadow_render_all(void) {
                 gte_rot_matrix_y(g_shadow_rot_y, &mat);
                 gte_rot_matrix_z(g_shadow_rot_z, &mat);
                 gte_rot_matrix_y(e->ry, &mat);
-                mat.t.x = e->x;
-                mat.t.y = e->y - 6;
-                mat.t.z = e->z;
-                hw = e->w;
+                mat.t.vx = e->x;
+                mat.t.vy = e->y - 6;
+                mat.t.vz = e->z;
+                hw = e->half_w;
                 do { (*vtx)[0].x = -hw; } while (0);
                 (*vtx)[1].x = hw;
                 (*vtx)[2].x = hw;
                 (*vtx)[3].x = -hw;
-                (*vtx)[0].z = -e->h;
-                (*vtx)[1].z = -e->h;
-                (*vtx)[2].z = e->h;
-                (*vtx)[3].z = e->h;
-                if (e->mode == 0) {
+                (*vtx)[0].z = -e->half_h;
+                (*vtx)[1].z = -e->half_h;
+                (*vtx)[2].z = e->half_h;
+                (*vtx)[3].z = e->half_h;
+                if (e->color.rgba.mode == 0) {
                     s32 c;
-                    c = e->r;
+                    c = e->color.rgba.r;
                     if ((u8)c > SHADOW_COL_BAND_HI) {
                         r = SHADOW_COL_MAX - c;
                     } else if ((u8)c > SHADOW_COL_BAND_LO) {
@@ -1474,7 +1011,7 @@ void shadow_render_all(void) {
                     } else {
                         r = SHADOW_COL_BAND_LO - c;
                     }
-                    c = e->g;
+                    c = e->color.rgba.g;
                     if ((u8)c > SHADOW_COL_BAND_HI) {
                         gv = SHADOW_COL_MAX - c;
                     } else if ((u8)c > SHADOW_COL_BAND_LO) {
@@ -1482,7 +1019,7 @@ void shadow_render_all(void) {
                     } else {
                         gv = SHADOW_COL_BAND_LO - c;
                     }
-                    c = e->b;
+                    c = e->color.rgba.b;
                     if ((u8)c > SHADOW_COL_BAND_HI) {
                         b = SHADOW_COL_MAX - c;
                     } else if ((u8)c > SHADOW_COL_BAND_LO) {
@@ -1491,27 +1028,27 @@ void shadow_render_all(void) {
                         b = SHADOW_COL_BAND_LO - c;
                     }
                 } else {
-                    r = SHADOW_COL_ALT_BASE - e->r;
-                    gv = SHADOW_COL_ALT_BASE - e->g;
-                    b = SHADOW_COL_ALT_BASE - e->b;
+                    r = SHADOW_COL_ALT_BASE - e->color.rgba.r;
+                    gv = SHADOW_COL_ALT_BASE - e->color.rgba.g;
+                    b = SHADOW_COL_ALT_BASE - e->color.rgba.b;
                 }
                 col = (r << 24) | ((gv & BYTE_MASK) << 16) | ((b & BYTE_MASK) << 8);
                 col2 = col | SHADOW_ALPHA_OPAQUE;
-                if (e->mode == 0) {
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETPRIMCOLOR_HI, col | SHADOW_ALPHA_HALF);
+                if (e->color.rgba.mode == 0) {
+                    GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETPRIMCOLOR_HI, col | SHADOW_ALPHA_HALF);
                 } else {
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_SETPRIMCOLOR_HI, col | e->r);
+                    GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_SETPRIMCOLOR_HI, col | e->color.rgba.r);
                 }
-                (*vtx)[0].col = col2;
-                (*vtx)[1].col = col2;
-                (*vtx)[2].col = col2;
-                (*vtx)[3].col = col2;
+                (*vtx)[0].cn.col = col2;
+                (*vtx)[1].cn.col = col2;
+                (*vtx)[2].cn.col = col2;
+                (*vtx)[3].cn.col = col2;
                 pos = mat.t;
                 if (geom2d_point_in_quad(&pos, F5_PTR(void, room_light)) != 0) {
                     gte_mtx_to_n64_mtx(&mat, mtx);
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_MTX_PUSH_MODELVIEW, F5_PTR_ADDR(mtx));
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_VTX_QUAD_4, F5_PTR_ADDR(vtx));
-                    GBI(F5_PTR_POSTINC(((ShadowGameState *)g_game_state)->gdl, Gfx), GBI_TRI2_QUAD_HI, GBI_TRI2_QUAD_LO);
+                    GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_MTX_PUSH_MODELVIEW, F5_PTR_ADDR(mtx));
+                    GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_VTX_QUAD_4, F5_PTR_ADDR(vtx));
+                    GBI(F5_PTR_POSTINC(((KinGameStateView *)g_game_state)->gdl_cells[0x18204 / 4], Gfx), GBI_TRI2_QUAD_HI, GBI_TRI2_QUAD_LO);
                 }
                 e++;
                 mtx++;
@@ -1522,7 +1059,7 @@ void shadow_render_all(void) {
     }
 }
 
-void shadow_set_slot_color(ShadowAllocSlot *slot, s32 color_rgb) {
+void shadow_set_slot_color(ShadowSlot *slot, s32 color_rgb) {
     slot->color.color_word = slot->color.rgba.mode | color_rgb;
 }
 
@@ -1545,10 +1082,10 @@ void actor_scroll_part_tex_uv(Re2Actor *actor, s32 du, s32 dv, s32 mat_id) {
             }
             if (F5_PTR_GET(e->hdr_e, TexScrollMat)->hdr_e == mat_id) {
                 s32 n = e->slot_flg;
-                TexScrollVtx *v = F5_PTR_GET(e->hdr_a, TexScrollVtx);
+                KinN64Vtx *v = F5_PTR_GET(e->hdr_a, KinN64Vtx);
                 while (--n != -1) {
-                    v->hdr_e += du << 8;
-                    v->hdr_f += dv << 8;
+                    v->tc0 += du << 8;
+                    v->tc1 += dv << 8;
                     v++;
                 }
             }
@@ -1559,10 +1096,10 @@ void actor_scroll_part_tex_uv(Re2Actor *actor, s32 du, s32 dv, s32 mat_id) {
 
 void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
 
-    IkHeadSvec aim_rot;
-    VECTOR target_pos;
+    Re2SVec aim_rot;
+    Re2Vec target_pos;
     Re2Actor *target;
-    IkHeadLookPart *p;
+    Re2PartsWork *p;
     s16 s2;
     s16 lim;
     s16 step;
@@ -1574,11 +1111,11 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
 
     target = F5_PTR_GET(actor->hit_col_ptr, Re2Actor);
     {
-        IkHeadLookPart *tp;
-        p = &F5_PTR_GET(actor->parts, IkHeadLookPart)[actor->head_part_idx];
-        s2 = F5_PTR_GET(actor->parts, IkHeadLookPart)[0].u4C.s.rot.vy;
-        tp = &F5_PTR_GET(target->parts, IkHeadLookPart)[target->head_part_idx];
-        target_pos = tp->u4C.v;
+        Re2PartsWork *tp;
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx];
+        s2 = F5_PTR_GET(actor->parts, Re2PartsWork)[0].rot_y_5a;
+        tp = &F5_PTR_GET(target->parts, Re2PartsWork)[target->head_part_idx];
+        target_pos = *(Re2Vec *)&tp->world_x;
     }
 
     if (actor->ik_flg & IK_FLAG_CUSTOM_TARGET) {
@@ -1589,16 +1126,16 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
         target_pos.vx = vx;
         target_pos.vz = actor->neck_z;
         if ((u16)vy == IK_TARGET_ACTOR_SENTINEL) {
-            Re2Actor *o = F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[vx], Re2Actor);
-            IkHeadLookPart *tp = &F5_PTR_GET(o->parts, IkHeadLookPart)[o->head_part_idx];
+            Re2Actor *o = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[vx], Re2Actor);
+            Re2PartsWork *tp = &F5_PTR_GET(o->parts, Re2PartsWork)[o->head_part_idx];
             if (vx == IK_TARGET_SELF_IDX) {
-                tp = &F5_PTR_GET(actor->parts, IkHeadLookPart)[actor->head_part_idx];
+                tp = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx];
             }
-            target_pos = tp->u4C.v;
+            target_pos = *(Re2Vec *)&tp->world_x;
         }
     }
 
-    ik_calc_aim_yaw_pitch(&p->u4C.v, &target_pos, &aim_rot, actor_yaw + s2);
+    ik_calc_aim_yaw_pitch(&p->world_x, &target_pos, &aim_rot, actor_yaw + s2);
 
     if (actor->ik_flg & IK_FLAG_DIRECT_ANGLE) {
         aim_rot.vx = 0;
@@ -1610,28 +1147,28 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
         if (actor->neck_z == 0) {
             s16 tmp = actor_yaw - ANGLE_11_25;
             actor->neck_z = 1;
-            actor->neck_y = s2 + (p->ik_vel_y + tmp);
+            actor->neck_y = s2 + (p->ik_limit_c + tmp);
         }
         aim_rot.vy = actor->neck_y;
     }
 
     if (actor->ik_flg & IK_FLAG_LOCK_YAW) {
-        aim_rot.vy = s2 + (actor_yaw + p->u4C.s.rot.vy);
+        aim_rot.vy = s2 + (actor_yaw + p->rot_y_5a);
     }
 
     if (actor->ik_flg & IK_FLAG_LOCK_PITCH) {
-        aim_rot.vz = p->u4C.s.rot.vz;
+        aim_rot.vz = p->rot_z;
     }
 
     if (actor == target && !(actor->ik_flg & IK_FLAG_FAST_STEP)) {
-        aim_rot.vy = s2 + (actor_yaw + p->u4C.s.rot.vy);
-        aim_rot.vz = p->u4C.s.rot.vz;
+        aim_rot.vy = s2 + (actor_yaw + p->rot_y_5a);
+        aim_rot.vz = p->rot_z;
     }
 
-    step = p->ik_rot_z;
-    lim = p->ik_vel_y;
+    step = p->cur_rot_z;
+    lim = p->ik_limit_c;
     if (actor->ik_flg & IK_FLAG_FAST_STEP) {
-        step = p->ik_state;
+        step = ((u8 *)&p->gravity_y)[0];
     }
 
     {
@@ -1645,15 +1182,15 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
         }
     }
 
-    cur = &p->ik_rot_x;
+    cur = &p->col_ofs_x;
     {
-        s16 d = ((aim_rot.vy - (p->ik_rot_x + (s2 + (actor_yaw + p->u4C.s.rot.vy)))) + step) & ANGLE_MASK;
-        p->ik_rot_x -= step;
+        s16 d = ((aim_rot.vy - (p->col_ofs_x + (s2 + (actor_yaw + p->rot_y_5a)))) + step) & ANGLE_MASK;
+        p->col_ofs_x -= step;
         if (!(d & ANGLE_180)) {
-            p->ik_rot_x += (u16)(step << 1);
+            p->col_ofs_x += (u16)(step << 1);
         }
         if (d < (step * 2)) {
-            p->ik_rot_x = aim_rot.vy - (s2 + (actor_yaw + p->u4C.s.rot.vy));
+            p->col_ofs_x = aim_rot.vy - (s2 + (actor_yaw + p->rot_y_5a));
             if (actor->ik_flg & IK_FLAG_SHAKE_YAW) {
                 s32 t, u, r;
                 actor->neck_x--;
@@ -1667,20 +1204,20 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
             }
         }
     }
-    p->u4C.s.rot.vy += *cur;
+    p->rot_y_5a += *cur;
 
     if (actor->ik_flg & IK_FLAG_NOD_PITCH) {
         if (actor->neck_z == 0) {
             actor->neck_z = 1;
-            actor->neck_y = p->ik_vel_z;
+            actor->neck_y = p->ik_limit_d;
         }
         aim_rot.vz = actor->neck_y;
     }
 
-    step = p->ik_vel_x;
-    lim = p->ik_vel_z;
+    step = p->ang_vel_x;
+    lim = p->ik_limit_d;
     if (actor->ik_flg & IK_FLAG_FAST_STEP) {
-        step = p->ik_sub_state;
+        step = ((u8 *)&p->gravity_y)[1];
     }
 
     if (((aim_rot.vz + lim) & ANGLE_MASK) > (lim * 2)) {
@@ -1691,15 +1228,15 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
         }
     }
 
-    cur = &p->ik_rot_y;
+    cur = &p->vel_y;
     {
-        s16 d = ((aim_rot.vz - (p->u4C.s.rot.vz + p->ik_rot_y)) + step) & ANGLE_MASK;
-        p->ik_rot_y -= step;
+        s16 d = ((aim_rot.vz - (p->rot_z + p->vel_y)) + step) & ANGLE_MASK;
+        p->vel_y -= step;
         if (!(d & ANGLE_180)) {
-            p->ik_rot_y += (u16)(step << 1);
+            p->vel_y += (u16)(step << 1);
         }
         if (d < (step * 2)) {
-            p->ik_rot_y = aim_rot.vz - p->u4C.s.rot.vz;
+            p->vel_y = aim_rot.vz - p->rot_z;
             if (actor->ik_flg & IK_FLAG_NOD_PITCH) {
                 if (aim_rot.vz != 0) {
                     actor->neck_x--;
@@ -1709,26 +1246,26 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
                     actor->neck_y = 0;
                 }
                 if ((actor->ik_flg & IK_FLAG_NOD_PITCH) && aim_rot.vz == 0) {
-                    actor->neck_y = p->ik_vel_z;
+                    actor->neck_y = p->ik_limit_d;
                 }
             }
         }
     }
 
-    p->u4C.s.rot.vz += *cur;
-    gte_rot_matrix_yxz(&p->u4C.s.rot, p->local_mtx);
-    p->u4C.s.rot.vy -= p->ik_rot_x;
-    p->u4C.s.rot.vz -= *cur;
+    p->rot_z += *cur;
+    gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
+    p->rot_y_5a -= p->col_ofs_x;
+    p->rot_z -= *cur;
 }
 
-void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
+void ik_update_head_yaw_only(Re2Actor *actor, s16 actor_yaw) {
 
-    SVEC aim_rot;
-    IkYawVec4 target_pos;
-    IkHeadYawActor *other;
-    IkHeadYawPart *base;
-    IkHeadYawPart *p;
-    IkHeadYawPart *op;
+    Re2SVec aim_rot;
+    Re2Vec target_pos;
+    Re2Actor *other;
+    Re2PartsWork *base;
+    Re2PartsWork *p;
+    Re2PartsWork *op;
     s16 base_y;
     s16 sum_y;
     u16 spd;
@@ -1739,65 +1276,65 @@ void ik_update_head_yaw_only(IkHeadYawActor *actor, s16 actor_yaw) {
     s16 delta;
     s32 delta_mod;
 
-    if (actor->ik_flags & IK_FLAG_DISABLED) {
+    if (actor->ik_flg & IK_FLAG_DISABLED) {
         return;
     }
-    base = F5_PTR_GET(actor->parts_ptr, IkHeadYawPart);
-    p = &base[actor->ik_target_idx];
-    other = F5_PTR_GET(actor->target_actor, IkHeadYawActor);
-    base_y = base->u4C.s.rot.y;
+    base = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = &base[actor->head_part_idx];
+    other = F5_PTR_GET(actor->target_actor, Re2Actor);
+    base_y = (u16)base->rot_y_5a;
     sum_y = actor_yaw + base_y;
-    op = &F5_PTR_GET(other->parts_ptr, IkHeadYawPart)[other->ik_target_idx];
-    target_pos = op->u4C.v;
-    ik_calc_aim_yaw_pitch(&p->u4C.s.vx, &target_pos, &aim_rot, sum_y);
-    if (actor->ik_flags & IK_FLAG_LOCK_YAW) {
-        aim_rot.y = base_y + (actor_yaw + p->u4C.s.rot.y);
+    op = &F5_PTR_GET(other->parts, Re2PartsWork)[other->head_part_idx];
+    target_pos = *(Re2Vec *)&op->world_x;
+    ik_calc_aim_yaw_pitch(&p->world_x, &target_pos, &aim_rot, sum_y);
+    if (actor->ik_flg & IK_FLAG_LOCK_YAW) {
+        aim_rot.vy = base_y + (actor_yaw + (u16)p->rot_y_5a);
     }
     if (actor == other) {
-        s16 y = base_y + (actor_yaw + p->u4C.s.rot.y);
-        aim_rot.z = 0;
-        aim_rot.y = y;
+        s16 y = base_y + (actor_yaw + (u16)p->rot_y_5a);
+        aim_rot.vz = 0;
+        aim_rot.vy = y;
     }
-    spd = p->ik_rot_z;
-    lim = p->ik_vel_y;
-    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
-        spd = p->ik_state;
+    spd = (u16)p->cur_rot_z;
+    lim = (u16)p->ik_limit_c;
+    if (actor->ik_flg & IK_FLAG_FAST_STEP) {
+        spd = ((u8 *)&p->gravity_y)[0];
     }
-    diff = (aim_rot.y - actor_yaw) - base_y;
+    diff = (aim_rot.vy - actor_yaw) - base_y;
     if (((diff + lim) & ANGLE_MASK) > lim * 2) {
         if (diff & ANGLE_180) {
-            aim_rot.y = sum_y - lim;
+            aim_rot.vy = sum_y - lim;
         } else {
-            aim_rot.y = lim + sum_y;
+            aim_rot.vy = lim + sum_y;
         }
     }
     {
-        u16 py = p->u4C.s.rot.y;
-        cur = p->ik_rot_x;
+        u16 py = (u16)p->rot_y_5a;
+        cur = (u16)p->col_ofs_x;
         next_cur = cur - spd;
-        delta = spd + (aim_rot.y - (cur + (base_y + (actor_yaw + py))));
+        delta = spd + (aim_rot.vy - (cur + (base_y + (actor_yaw + py))));
         delta_mod = delta & ANGLE_MASK;
-        p->ik_rot_x = next_cur;
+        p->col_ofs_x = next_cur;
         if (!(delta & ANGLE_180)) {
-            p->ik_rot_x = next_cur + spd * 2;
+            p->col_ofs_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
-            p->ik_rot_x = aim_rot.y - (base_y + (actor_yaw + p->u4C.s.rot.y));
+            p->col_ofs_x = aim_rot.vy - (base_y + (actor_yaw + (u16)p->rot_y_5a));
         }
     }
-    p->u4C.s.rot.y += p->ik_rot_x;
-    gte_rot_matrix_yxz(&p->u4C.s.rot, p->local_mtx);
-    p->u4C.s.rot.y -= p->ik_rot_x;
+    p->rot_y_5a += (u16)p->col_ofs_x;
+    gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
+    p->rot_y_5a -= (u16)p->col_ofs_x;
 }
 
-void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_ofs) {
+void ik_calc_head_yaw_offset(Re2Actor *actor, s16 actor_yaw, u16 *out_yaw_ofs) {
 
-    SVEC aim_rot;
-    IkYawVec4 target_pos;
-    IkHeadOfsActor *other;
-    IkHeadOfsPart *base;
-    IkHeadOfsPart *p;
-    IkHeadOfsPart *op;
+    Re2SVec aim_rot;
+    Re2Vec target_pos;
+    Re2Actor *other;
+    Re2PartsWork *base;
+    Re2PartsWork *p;
+    Re2PartsWork *op;
     s16 base_y;
     u16 spd;
     s16 lim;
@@ -1808,63 +1345,63 @@ void ik_calc_head_yaw_offset(IkHeadOfsActor *actor, s16 actor_yaw, u16 *out_yaw_
     s32 delta_mod;
     u32 idx;
 
-    if (actor->ik_flags & IK_FLAG_DISABLED) {
+    if (actor->ik_flg & IK_FLAG_DISABLED) {
         return;
     }
-    other = F5_PTR_GET(actor->target_actor, IkHeadOfsActor);
-    idx = actor->ik_target_idx;
-    base = F5_PTR_GET(actor->parts_ptr, IkHeadOfsPart);
-    base_y = base->u4C.s.rot.y;
-    op = &F5_PTR_GET(other->parts_ptr, IkHeadOfsPart)[other->ik_target_idx];
+    other = F5_PTR_GET(actor->target_actor, Re2Actor);
+    idx = actor->head_part_idx;
+    base = F5_PTR_GET(actor->parts, Re2PartsWork);
+    base_y = (u16)base->rot_y_5a;
+    op = &F5_PTR_GET(other->parts, Re2PartsWork)[other->head_part_idx];
     p = &base[idx];
-    target_pos = op->u4C.v;
-    ik_calc_aim_yaw_pitch(&p->u4C.s.vx, &target_pos, &aim_rot, (s16)(actor_yaw + base_y));
-    if (actor->ik_flags & IK_FLAG_LOCK_YAW) {
-        aim_rot.y = base_y + (actor_yaw + p->u4C.s.rot.y);
+    target_pos = *(Re2Vec *)&op->world_x;
+    ik_calc_aim_yaw_pitch(&p->world_x, &target_pos, &aim_rot, (s16)(actor_yaw + base_y));
+    if (actor->ik_flg & IK_FLAG_LOCK_YAW) {
+        aim_rot.vy = base_y + (actor_yaw + (u16)p->rot_y_5a);
     }
     if (actor == other) {
-        s16 y = base_y + (actor_yaw + p->u4C.s.rot.y);
-        aim_rot.z = 0;
-        aim_rot.y = y;
+        s16 y = base_y + (actor_yaw + (u16)p->rot_y_5a);
+        aim_rot.vz = 0;
+        aim_rot.vy = y;
     }
-    spd = p->ik_rot_z;
-    lim = p->ik_vel_y;
-    if (actor->ik_flags & IK_FLAG_FAST_STEP) {
-        spd = p->ik_state;
+    spd = (u16)p->cur_rot_z;
+    lim = (u16)p->ik_limit_c;
+    if (actor->ik_flg & IK_FLAG_FAST_STEP) {
+        spd = ((u8 *)&p->gravity_y)[0];
     }
-    diff = (aim_rot.y - actor_yaw) - base_y;
+    diff = (aim_rot.vy - actor_yaw) - base_y;
     if (((diff + lim) & ANGLE_MASK) > lim * 2) {
         if (diff & ANGLE_180) {
-            aim_rot.y = (actor_yaw + base_y) - lim;
+            aim_rot.vy = (actor_yaw + base_y) - lim;
         } else {
-            aim_rot.y = lim + (actor_yaw + base_y);
+            aim_rot.vy = lim + (actor_yaw + base_y);
         }
     }
     {
-        u16 py = p->u4C.s.rot.y;
-        cur = p->ik_rot_x;
+        u16 py = (u16)p->rot_y_5a;
+        cur = (u16)p->col_ofs_x;
         next_cur = cur - spd;
-        delta = spd + (aim_rot.y - (cur + (base_y + (actor_yaw + py))));
+        delta = spd + (aim_rot.vy - (cur + (base_y + (actor_yaw + py))));
         delta_mod = delta & ANGLE_MASK;
-        p->ik_rot_x = next_cur;
+        p->col_ofs_x = next_cur;
         if (!(delta & ANGLE_180)) {
-            p->ik_rot_x = next_cur + spd * 2;
+            p->col_ofs_x = next_cur + spd * 2;
         }
         if (delta_mod < ((s16)spd * 2)) {
-            p->ik_rot_x = aim_rot.y - (base_y + (actor_yaw + p->u4C.s.rot.y));
+            p->col_ofs_x = aim_rot.vy - (base_y + (actor_yaw + (u16)p->rot_y_5a));
         }
     }
-    *out_yaw_ofs = p->ik_rot_x;
+    *out_yaw_ofs = (u16)p->col_ofs_x;
 }
 
 void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base_yaw) {
 
-    IkPonytailVec3 *src = src_ptr;
-    IkPonytailVec3 *dst = dst_ptr;
-    SVECTOR *out_rot = out_ptr;
-    s32 dx = dst->vx - src->vx;
-    s32 dz = dst->vz - src->vz;
-    s32 dy = src->vy - dst->vy;
+    KinVec3i *src = src_ptr;
+    KinVec3i *dst = dst_ptr;
+    Re2SVec *out_rot = out_ptr;
+    s32 dx = dst->x - src->x;
+    s32 dz = dst->z - src->z;
+    s32 dy = src->y - dst->y;
     s32 dist = gte_sqrt_u32(dx * dx + dz * dz);
 
     if (dz != 0) {
@@ -1886,69 +1423,69 @@ void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base
     }
 }
 
-void ik_update_ponytail_part9(ActorKinematicsActor *actor) {
+void ik_update_ponytail_part9(Re2Actor *actor) {
 
-    IkPonytailMtxBuf st;
-    IkPonytailPart *p;
-    IkPonytailPart *p1;
+    Re2Matrix st[4];
+    Re2PartsWork *p;
+    Re2PartsWork *p1;
     s16 ang;
 
-    p = F5_PTR_GET(actor->parts_ptr, IkPonytailPart);
-    gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    gte_rot_matrix_yxz(&actor->rot_x, actor->root_mtx);
     p1 = p;
     p += 9;
-    gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
-    ang = actor->rot_y.u + p1->rot_y_5a;
-    p1->rot_z_5c &= ANGLE_MASK;
-    ik_step_pendulum_spring((IkPendulumBone *)p, (IkPendulumMtx *)st.mat, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
+    gte_comp_matrix_asm(actor->root_mtx, p1->local_mtx, &st[1]);
+    ang = actor->rot_y.u + (u16)p1->rot_y_5a;
+    p1->rot_z &= ANGLE_MASK;
+    ik_step_pendulum_spring(p, &st[1], IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
 }
 
 void ik_step_hair_chain_segment(Re2Actor *actor, s32 seg_idx, s16 base_yaw) {
 
-    IkHairChainVec3 pad_v;
-    IkHairChainVec3 v0;
-    SVECTOR sv0;
-    SVECTOR pad_sv;
-    MATRIX mat;
-    SVECTOR sv1;
-    IkHairChainVec3 v1;
-    SVECTOR sv2;
-    IkHairChainVec3 v2;
+    Re2Vec pad_v;
+    Re2Vec v0;
+    Re2SVec sv0;
+    Re2SVec pad_sv;
+    Re2Matrix mat;
+    Re2SVec sv1;
+    Re2Vec v1;
+    Re2SVec sv2;
+    Re2Vec v2;
     IkHairChainParam *tbl;
-    IkHairChainPart *parts;
-    IkHairChainPart *cur;
-    IkHairChainPart *prev;
-    MATRIX *m_cur;
-    MATRIX *m_prev;
+    Re2PartsWork *parts;
+    Re2PartsWork *cur;
+    Re2PartsWork *prev;
+    Re2Matrix *m_cur;
+    Re2Matrix *m_prev;
     s32 *t_cur;
     u16 base_rot;
     s32 ang;
 
     tbl = F5_PTR_GET(k_ik_hair_chain_tables[seg_idx], IkHairChainParam);
-    parts = F5_PTR_GET(actor->parts, IkHairChainPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     cur = &parts[seg_idx + IK_HAIR_CHAIN_BASE_PART];
     if (tbl->param_c == 0) {
         prev = &parts[8];
-        base_rot = parts[0].rot.vz + prev->rot.vz;
+        base_rot = parts[0].rot_z + prev->rot_z;
     } else {
         prev = &parts[seg_idx + IK_HAIR_CHAIN_PREV_PART];
-        base_rot = prev->rot.vz;
+        base_rot = prev->rot_z;
     }
 
-    m_cur = &cur->mat;
-    m_prev = &prev->mat;
+    m_cur = (Re2Matrix *)cur->world_mtx;
+    m_prev = (Re2Matrix *)prev->world_mtx;
     sv1.vx = tbl->seg_len_x * IK_GTE_VEC_PRESCALE;
     sv1.vy = tbl->seg_len_y * IK_GTE_VEC_PRESCALE;
     sv1.vz = 0;
     gte_apply_matrix_asm(m_cur, &sv1, &v1);
-    t_cur = cur->mat.t;
+    t_cur = m_cur->t;
     v1.vx = (v1.vx >> 4) + t_cur[0];
     v1.vy = (v1.vy >> 4) + t_cur[1];
     v1.vz = (v1.vz >> 4) + t_cur[2];
 
-    sv0.vx = (u16)cur->trans_x * IK_GTE_VEC_PRESCALE;
-    sv0.vy = (u16)cur->trans_y * IK_GTE_VEC_PRESCALE;
-    sv0.vz = (u16)cur->trans_z * IK_GTE_VEC_PRESCALE;
+    sv0.vx = (u16)cur->local_tx * IK_GTE_VEC_PRESCALE;
+    sv0.vy = (u16)cur->local_ty * IK_GTE_VEC_PRESCALE;
+    sv0.vz = (u16)cur->local_tz * IK_GTE_VEC_PRESCALE;
     gte_apply_matrix_asm(m_prev, &sv0, &v0);
     t_cur[0] = v0.vx = (v0.vx >> 4) + m_prev->t[0];
     t_cur[1] = v0.vy = (v0.vy >> 4) + m_prev->t[1];
@@ -1974,37 +1511,37 @@ void ik_step_hair_chain_segment(Re2Actor *actor, s32 seg_idx, s16 base_yaw) {
     if (ang < tbl->local_mtx) {
         ang = tbl->local_mtx;
     }
-    cur->rot.vz = (base_rot - ang) + (ang >> 4);
-    cur->rot.vx = 0;
-    cur->rot.vy = base_yaw;
-    gte_rot_matrix_zyx(&cur->rot, m_cur);
+    cur->rot_z = (base_rot - ang) + (ang >> 4);
+    cur->rot_x = 0;
+    cur->rot_y_5a = base_yaw;
+    gte_rot_matrix_zyx(&cur->rot_x, m_cur);
 }
 
-void ik_update_hair_chain_all(ActorKinematicsActor *actor) {
+void ik_update_hair_chain_all(Re2Actor *actor) {
 
-    IkHairAllMtxBuf st;
-    IkHairAllPart *p1;
-    IkHairAllPart *p2;
+    Re2Matrix st[4];
+    Re2PartsWork *p1;
+    Re2PartsWork *p2;
     s16 ang;
 
-    p1 = F5_PTR_GET(actor->parts_ptr, IkHairAllPart);
-    p2 = (IkHairAllPart *)((u8 *)p1 + (IK_HAIR_PART_OFS | ((F5_PTR_ADDR(p1) << 1) & 1U)));
-    if (!(actor->flags & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
-        gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
+    p1 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p2 = (Re2PartsWork *)((u8 *)p1 + (IK_HAIR_PART_OFS | ((F5_PTR_ADDR(p1) << 1) & 1U)));
+    if (!(actor->be_flg & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
+        gte_rot_matrix_yxz(&actor->rot_x, actor->root_mtx);
     }
-    gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
+    gte_comp_matrix_asm(actor->root_mtx, p1->local_mtx, &st[1]);
     do {
-        gte_comp_matrix_asm(st.mat, p2->local_mtx, p2->world_mtx_38);
+        gte_comp_matrix_asm(&st[1], p2->local_mtx, p2->world_mtx);
     } while (0);
-    ang = p2->rot_y_5a + (actor->rot_y.u + p1->rot_y_5a);
-    p1->rot_z_5c &= ANGLE_MASK;
-    if (!(actor->ik_flags & IK_FLAG_DISABLED)) {
-        ang += p2->ik_rot_x;
+    ang = (u16)p2->rot_y_5a + (actor->rot_y.u + (u16)p1->rot_y_5a);
+    p1->rot_z &= ANGLE_MASK;
+    if (!(actor->ik_flg & IK_FLAG_DISABLED)) {
+        ang += (u16)p2->col_ofs_x;
     }
-    ik_step_hair_chain_segment((Re2Actor *)actor, 0, ang);
-    ik_step_hair_chain_segment((Re2Actor *)actor, 1, ang);
-    ik_step_hair_chain_segment((Re2Actor *)actor, 2, ang);
-    ik_step_hair_chain_segment((Re2Actor *)actor, 3, ang);
+    ik_step_hair_chain_segment(actor, 0, ang);
+    ik_step_hair_chain_segment(actor, 1, ang);
+    ik_step_hair_chain_segment(actor, 2, ang);
+    ik_step_hair_chain_segment(actor, 3, ang);
 }
 
 void ik_update_coat_tail_part(Re2Actor *actor) {
@@ -2025,92 +1562,92 @@ void ik_update_coat_tail_part(Re2Actor *actor) {
     gte_comp_matrix_asm(actor->root_mtx, s2->local_mtx, s0);
     ang = actor->rot_y.u + s2->rot_y_5a;
     s2->rot_z &= ANGLE_MASK;
-    ik_step_pendulum_spring((IkPendulumBone *)s1, (IkPendulumMtx *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, IK_COAT_STIFF_A, 4, 0, IK_COAT_LEN_B, 0, IK_COAT_STIFF_B, 6, 0, ang);
+    ik_step_pendulum_spring((Re2PartsWork *)s1, (Re2Matrix *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, IK_COAT_STIFF_A, 4, 0, IK_COAT_LEN_B, 0, IK_COAT_STIFF_B, 6, 0, ang);
 }
 
-void ik_step_pendulum_spring(IkPendulumBone *bone, IkPendulumMtx *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw) {
+void ik_step_pendulum_spring(Re2PartsWork *bone, Re2Matrix *parent_mtx, s16 len_a, s16 grav_a, s16 stiff_a, s16 damp_a, s16 rest_a, s16 len_b, s16 grav_b, s16 stiff_b, s16 damp_b, s16 rest_b, s16 base_yaw) {
 
 
 
-    IkPendulumMtx m1;
+    Re2Matrix m1;
     IkPendulumSvec sv;
-    IkPendulumVec v1;
-    IkPendulumVec v2;
-    IkPendulumVec v3;
-    IkPendulumMtx m2;
-    IkPendulumMtx m3;
-    IkPendulumMtx *mat;
+    Re2Vec v1;
+    Re2Vec v2;
+    Re2Vec v3;
+    Re2Matrix m2;
+    Re2Matrix m3;
+    Re2Matrix *mat;
     s16 d;
     u8 *base;
     s16 ang1;
     s16 ang2;
     s32 tmp;
 
-    sv.u.xy = (s32)((u16)bone->rot.u.s.x + bone->ik_rot_y) << 16;
-    sv.z = (u16)bone->rot.z + bone->ik_rot_x;
+    sv.u.xy = (s32)((u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y) << 16;
+    sv.z = (u16)((IkPendulumSvec *)&bone->rot_x)->z + (u16)bone->col_ofs_x;
     gte_rot_matrix_zyx(&sv, &m1);
-    gte_rot_matrix_y(bone->rot.u.s.y, &m1);
-    mat = &bone->mat;
+    gte_rot_matrix_y(((IkPendulumSvec *)&bone->rot_x)->u.s.y, &m1);
+    mat = (Re2Matrix *)bone->world_mtx;
     sv.u.xy = (u16)len_a;
     sv.z = 0;
     gte_apply_matrix_asm(&m1, &sv, &v1);
     d = len_b - len_a;
-    v1.x += mat->tx;
-    v2.x = v1.x + ((d * m1.m[0][1]) >> 12);
-    v1.y += mat->ty;
-    v2.y = v1.y + grav_b + ((d * m1.m[1][1]) >> 12);
-    v1.y += grav_a;
-    v1.z += mat->tz;
-    v2.z = v1.z + ((d * m1.m[2][1]) >> 12);
+    v1.vx += mat->t[0];
+    v2.vx = v1.vx + ((d * m1.m[0][1]) >> 12);
+    v1.vy += mat->t[1];
+    v2.vy = v1.vy + grav_b + ((d * m1.m[1][1]) >> 12);
+    v1.vy += grav_a;
+    v1.vz += mat->t[2];
+    v2.vz = v1.vz + ((d * m1.m[2][1]) >> 12);
     sv.u.s.y = len_b;
     base = F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, u8);
     gte_comp_matrix_asm(&g_player_world_mtx, base + 8, &m2);
     gte_comp_matrix_asm(&m2, base + IK_PENDULUM_LOCAL_MTX_OFS, base + IK_PENDULUM_WORLD_MTX_OFS);
-    m2 = *(IkPendulumMtx *)&k_gte_identity_mtx;
-    m2.tx = v1.x;
-    m2.ty = v1.y;
-    m2.tz = v1.z;
+    m2 = k_gte_identity_mtx;
+    m2.t[0] = v1.vx;
+    m2.t[1] = v1.vy;
+    m2.t[2] = v1.vz;
     mirror_calc_rel_matrix(base + IK_PENDULUM_WORLD_MTX_OFS, &m2, &m3);
-    sv.u.s.x = bone->prev_tx * IK_GTE_VEC_PRESCALE;
-    sv.u.s.y = bone->prev_ty * IK_GTE_VEC_PRESCALE;
-    sv.z = bone->prev_tz * IK_GTE_VEC_PRESCALE;
+    sv.u.s.x = ((u16 *)&bone->local_tx)[1] * IK_GTE_VEC_PRESCALE;
+    sv.u.s.y = ((u16 *)&bone->local_ty)[1] * IK_GTE_VEC_PRESCALE;
+    sv.z = ((u16 *)&bone->local_tz)[1] * IK_GTE_VEC_PRESCALE;
     gte_apply_matrix_asm(parent_mtx, &sv, &v3);
-    mat->tx = (v3.x >> 4) + parent_mtx->tx;
-    mat->ty = (v3.y >> 4) + parent_mtx->ty;
-    mat->tz = (v3.z >> 4) + parent_mtx->tz;
-    m1 = *(IkPendulumMtx *)&k_gte_identity_mtx;
-    gte_rot_matrix_y(-bone->rot.u.s.y, &m1);
-    sv.u.s.x = ((u16)mat->tx - (u16)v1.x) * 4;
-    sv.u.s.y = ((u16)mat->ty - (u16)v1.y) * 4;
-    sv.z = ((u16)mat->tz - (u16)v1.z) * 4;
+    mat->t[0] = (v3.vx >> 4) + parent_mtx->t[0];
+    mat->t[1] = (v3.vy >> 4) + parent_mtx->t[1];
+    mat->t[2] = (v3.vz >> 4) + parent_mtx->t[2];
+    m1 = k_gte_identity_mtx;
+    gte_rot_matrix_y(-((IkPendulumSvec *)&bone->rot_x)->u.s.y, &m1);
+    sv.u.s.x = ((u16)mat->t[0] - (u16)v1.vx) * 4;
+    sv.u.s.y = ((u16)mat->t[1] - (u16)v1.vy) * 4;
+    sv.z = ((u16)mat->t[2] - (u16)v1.vz) * 4;
     gte_apply_matrix_asm(&m1, &sv, &v3);
-    ang1 = ik_atan2_pitch(v3.x, v3.y);
-    sv.u.s.x = ((u16)mat->tx - (u16)v2.x) * 4;
-    sv.u.s.x = ((u16)mat->ty - (u16)v2.y) * 4;
-    sv.z = ((u16)mat->tz - (u16)v2.z) * 4;
-    gte_rot_matrix_z(-(bone->rot.z + (s16)bone->ik_rot_x), &m1);
+    ang1 = ik_atan2_pitch(v3.vx, v3.vy);
+    sv.u.s.x = ((u16)mat->t[0] - (u16)v2.vx) * 4;
+    sv.u.s.x = ((u16)mat->t[1] - (u16)v2.vy) * 4;
+    sv.z = ((u16)mat->t[2] - (u16)v2.vz) * 4;
+    gte_rot_matrix_z(-(((IkPendulumSvec *)&bone->rot_x)->z + bone->col_ofs_x), &m1);
     gte_apply_matrix_asm(&m1, &sv, &v3);
-    ang2 = ik_atan2_roll(v3.z * -1, v3.y);
+    ang2 = ik_atan2_roll(v3.vz * -1, v3.vy);
     {
         s32 s = gte_rsin(ang1 - rest_a);
-        s32 q = (s16)bone->ik_rot_x / damp_a;
+        s32 q = bone->col_ofs_x / damp_a;
         s32 d1 = (stiff_a * s) >> FX_SHIFT;
-        tmp = bone->ik_rot_x - q - d1;
+        tmp = (u16)bone->col_ofs_x - q - d1;
     }
-    bone->ik_rot_x = tmp & ANGLE_MASK;
+    bone->col_ofs_x = tmp & ANGLE_MASK;
     if (tmp & ANGLE_180) {
-        bone->ik_rot_x -= ANGLE_360;
+        bone->col_ofs_x -= ANGLE_360;
     }
-    tmp = (bone->ik_rot_y - ((s16)bone->ik_rot_y / damp_b)) - ((stiff_b * gte_rsin(ang2 - rest_b)) >> FX_SHIFT);
-    bone->ik_rot_y = tmp & ANGLE_MASK;
+    tmp = ((u16)bone->vel_y - (bone->vel_y / damp_b)) - ((stiff_b * gte_rsin(ang2 - rest_b)) >> FX_SHIFT);
+    bone->vel_y = tmp & ANGLE_MASK;
     if (tmp & ANGLE_180) {
-        bone->ik_rot_y -= ANGLE_360;
+        bone->vel_y -= ANGLE_360;
     }
-    bone->rot.z = ang1;
-    bone->rot.u.xy = (s32)ang2 << 16;
-    m1 = *(IkPendulumMtx *)&k_gte_identity_mtx;
-    gte_rot_matrix_zyx(&bone->rot, mat);
-    bone->rot.u.s.y = base_yaw;
+    ((IkPendulumSvec *)&bone->rot_x)->z = ang1;
+    ((IkPendulumSvec *)&bone->rot_x)->u.xy = (s32)ang2 << 16;
+    m1 = k_gte_identity_mtx;
+    gte_rot_matrix_zyx(&bone->rot_x, mat);
+    ((IkPendulumSvec *)&bone->rot_x)->u.s.y = base_yaw;
     gte_rot_matrix_y(base_yaw, mat);
 }
 
@@ -2168,14 +1705,14 @@ void actor_load_room_event_anim(void) {
         tbl = F5_PTR_GET(k_actor_room_event_anim_scen_a, F5_PTR_CELL(u16));
     }
     if (F5_PTR_GET(tbl[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no] != INVALID_IDX_U16) {
-        F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ActorKinematicsRdtHeader)->room_anim_ptr = ((Re2GameState *)g_game_state)->morph_pool_ptr;
+        F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, KinRdtHeader)->room_anim_ptr.s = ((Re2GameState *)g_game_state)->morph_pool_ptr;
         ((Re2GameState *)g_game_state)->morph_pool_ptr = F5_PTR_ADDR(rom_load_paired_bundle(F5_PTR_GET(tbl[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no], F5_PTR(u32, ((Re2GameState *)g_game_state)->morph_pool_ptr)));
     }
 }
 
 void actor_bind_room_event_anim(void) {
 
-    u8 *base = F5_PTR_GET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->stage_info, RoomObj)->room_anim_ptr, u8);
+    u8 *base = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, KinRdtHeader)->room_anim_ptr.p, u8);
 
     if (base != NULL) {
         Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
@@ -2185,23 +1722,23 @@ void actor_bind_room_event_anim(void) {
             u32 *entry = (u32 *)(base + tbl->a);
             u32 mask = *entry;
 
-            if (((ActorKinematicsGameState *)g_game_state)->game_status_flg & GAME_STATUS_ALT_FLAG) {
+            if (((Re2GameState *)g_game_state)->status_flg & GAME_STATUS_ALT_FLAG) {
                 if (mask & S32_SIGN_BIT_U) {
-                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
-                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
+                    F5_PTR_SET(((Re2GameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
+                    F5_PTR_SET(((Re2GameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
                 }
             } else {
                 if (mask & 1) {
-                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
-                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
+                    F5_PTR_SET(((Re2GameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
+                    F5_PTR_SET(((Re2GameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
                 }
             }
             mask >>= 1;
             while (mask != 0) {
                 if (mask & 1) {
-                    if (F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->flags & 1) {
-                        F5_PTR_SET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_tbl, void, entry + 1);
-                        F5_PTR_SET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_data, void, base + tbl->b);
+                    if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx + 1], Re2Actor)->be_flg & 1) {
+                        F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx + 1], Re2Actor)->extra_anim_hdr = F5_PTR_ADDR(entry + 1);
+                        F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx + 1], Re2Actor)->extra_anim_bank = F5_PTR_ADDR(base + tbl->b);
                     }
                 }
                 mask >>= 1;
@@ -2224,25 +1761,25 @@ void actor_set_defeated_flag(Re2Actor *actor) {
     }
 }
 
-SkinVec16 *skin_init_torso_limb_joints(SkinTorsoActor *actor, SkinVec16 *buf_cursor) {
-    return skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)F5_PTR_GET(actor->parts_ptr, SkinTorsoPart), (SkinJointBlendBuf *)&k_skin_joint_pelvis_l_leg,
-        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)F5_PTR_GET(actor->parts_ptr, SkinTorsoPart), (SkinJointBlendBuf *)&k_skin_joint_pelvis_r_leg,
-        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)F5_PTR_GET(actor->parts_ptr, SkinTorsoPart), (SkinJointBlendBuf *)&k_skin_joint_torso_l_arm,
-        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)F5_PTR_GET(actor->parts_ptr, SkinTorsoPart), (SkinJointBlendBuf *)&k_skin_joint_torso_r_arm,
-        skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)F5_PTR_GET(actor->parts_ptr, SkinTorsoPart), (SkinJointBlendBuf *)&k_skin_joint_pelvis_torso, buf_cursor)))));
+Re2SVec *skin_init_torso_limb_joints(Re2Actor *actor, Re2SVec *buf_cursor) {
+    return skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), (SkinJointBlendBuf *)&k_skin_joint_pelvis_l_leg,
+        skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), (SkinJointBlendBuf *)&k_skin_joint_pelvis_r_leg,
+        skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), (SkinJointBlendBuf *)&k_skin_joint_torso_l_arm,
+        skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), (SkinJointBlendBuf *)&k_skin_joint_torso_r_arm,
+        skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), (SkinJointBlendBuf *)&k_skin_joint_pelvis_torso, buf_cursor)))));
 }
 
-void skin_update_and_draw_torso(SkinTorsoActor *actor) {
+void skin_update_and_draw_torso(Re2Actor *actor) {
 
     u8 pad[32];
-    SkinTorsoPart *parts;
+    Re2PartsWork *parts;
     u8 *actor_mtx;
     u8 *torso_mtx;
     u8 *root_mtx;
 
-    actor_mtx = actor->world_mtx;
-    parts = F5_PTR_GET(actor->parts_ptr, SkinTorsoPart);
-    gte_rot_matrix_yxz(actor->rot, actor_mtx);
+    actor_mtx = actor->root_mtx;
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    gte_rot_matrix_yxz(&actor->rot_x, actor_mtx);
     root_mtx = parts[0].world_mtx;
     gte_comp_matrix_asm(actor_mtx, parts[0].local_mtx, root_mtx);
     torso_mtx = parts[1].world_mtx;
@@ -2251,81 +1788,81 @@ void skin_update_and_draw_torso(SkinTorsoActor *actor) {
     gte_comp_matrix_asm(torso_mtx, parts[5].local_mtx, parts[5].world_mtx);
     gte_comp_matrix_asm(root_mtx, parts[9].local_mtx, parts[9].world_mtx);
     gte_comp_matrix_asm(root_mtx, parts[12].local_mtx, parts[12].world_mtx);
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)parts, (SkinBlendBufArg *)&k_skin_joint_pelvis_torso);
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)parts, (SkinBlendBufArg *)&k_skin_joint_torso_r_arm);
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)parts, (SkinBlendBufArg *)&k_skin_joint_torso_l_arm);
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)parts, (SkinBlendBufArg *)&k_skin_joint_pelvis_r_leg);
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)parts, (SkinBlendBufArg *)&k_skin_joint_pelvis_l_leg);
-    skin_submit_root_part_dl((SkinRootDlActor *)actor);
+    skin_blend_joint_vertices(actor, parts, (SkinJointBlendBuf *)&k_skin_joint_pelvis_torso);
+    skin_blend_joint_vertices(actor, parts, (SkinJointBlendBuf *)&k_skin_joint_torso_r_arm);
+    skin_blend_joint_vertices(actor, parts, (SkinJointBlendBuf *)&k_skin_joint_torso_l_arm);
+    skin_blend_joint_vertices(actor, parts, (SkinJointBlendBuf *)&k_skin_joint_pelvis_r_leg);
+    skin_blend_joint_vertices(actor, parts, (SkinJointBlendBuf *)&k_skin_joint_pelvis_l_leg);
+    skin_submit_root_part_dl(actor);
 }
 
-SkinVec16 *skin_init_single_joint_part(SkinTorsoActor *actor, SkinVec16 *buf_cursor) {
-    return skin_alloc_joint_blend_bufs(actor, (SkinAllocActor *)&F5_PTR_GET(actor->parts_ptr, SkinTorsoPart)[2], (SkinJointBlendBuf *)&k_skin_joint_r_elbow, buf_cursor);
+Re2SVec *skin_init_single_joint_part(Re2Actor *actor, Re2SVec *buf_cursor) {
+    return skin_alloc_joint_blend_bufs(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[2], (SkinJointBlendBuf *)&k_skin_joint_r_elbow, buf_cursor);
 }
 
-void skin_update_and_draw_part(SkinTorsoActor *actor) {
-    SkinTorsoPart *part;
+void skin_update_and_draw_part(Re2Actor *actor) {
+    Re2PartsWork *part;
 
-    part = &F5_PTR_GET(actor->parts_ptr, SkinTorsoPart)[2];
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)part, (SkinBlendBufArg *)&k_skin_joint_r_elbow);
-    skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)part);
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[2];
+    skin_blend_joint_vertices(actor, part, (SkinJointBlendBuf *)&k_skin_joint_r_elbow);
+    skin_submit_scaled_part_dl(actor, part);
 }
 
 s32 skin_init_passthrough(s32 actor_unused, s32 buf_cursor) {
     return buf_cursor;
 }
 
-void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
+void skin_draw_with_mirror_check(Re2Actor *actor) {
 
-    void *p = F5_PTR_GET(actor->parts_ptr, void);
+    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
 
-    skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
-    skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)p);
+    skin_blend_joint_vertices(actor, p, (SkinJointBlendBuf *)&k_skin_joint_mirror_torso);
+    skin_submit_scaled_part_dl(actor, p);
     if ((((Re2GameState *)g_game_state)->status_flg & GAME_STATUS_MIRROR_ROOM_FLAG) &&
-        (((Re2GameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ActorKinematicsRdtHeader)->trans_z, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, actor->pos_x))) {
-        SkinCamMtx saved;
+        (((Re2GameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, &actor->pos_x))) {
+        Re2Matrix saved;
         void *old_p;
 
         mirror_clone_actor_parts(actor);
-        old_p = F5_PTR_GET(actor->parts_ptr, void);
-        F5_PTR_SET(actor->parts_ptr, void, F5_PTR_GET(actor->skin_buf_ptr, void));
-        skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
+        old_p = F5_PTR_GET(actor->parts, void);
+        F5_PTR_SET(actor->parts, void, F5_PTR_GET(actor->skin_buf_ptr, void));
+        skin_blend_joint_vertices(actor, p, (SkinJointBlendBuf *)&k_skin_joint_mirror_torso);
         saved = g_cam_view_mtx;
         g_cam_view_mtx = g_cam_mirror_view_mtx;
-        skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)F5_PTR_GET(actor->parts_ptr, void));
+        skin_submit_scaled_part_dl(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         g_cam_view_mtx = saved;
-        F5_PTR_SET(actor->parts_ptr, void, old_p);
+        F5_PTR_SET(actor->parts, void, old_p);
     }
 }
 
-SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor) {
-    SkinSrcVtx *sp[8];
+Re2SVec *skin_alloc_joint_blend_bufs(void *actor_unused, Re2PartsWork *part_actor, SkinJointBlendBuf *blend_buf, Re2SVec *out_cursor) {
+    KinN64Vtx *sp[8];
     u32 cnt;
     SkinSrcModel *mdl;
     SkinSrcPart *p;
     u32 i;
     s32 *p1;
     s32 *p2;
-    SkinVec16 *dst;
-    SkinVec16 *off;
+    Re2SVec *dst;
+    Re2SVec *off;
     u16 *idxp;
 
     cnt = blend_buf->count;
-    F5_PTR_SET(blend_buf->pos_buf_a, SkinVec16, out_cursor);
+    F5_PTR_SET(blend_buf->pos_buf_a, Re2SVec, out_cursor);
     out_cursor += cnt;
-    F5_PTR_SET(blend_buf->local_mtx, SkinVec16, out_cursor);
+    F5_PTR_SET(blend_buf->local_mtx, Re2SVec, out_cursor);
     out_cursor += cnt;
-    F5_PTR_SET(blend_buf->trans_x, SkinVec16, out_cursor);
+    F5_PTR_SET(blend_buf->trans_x, Re2SVec, out_cursor);
     out_cursor += cnt;
-    F5_PTR_SET(blend_buf->trans_y, SkinVec16, out_cursor);
+    F5_PTR_SET(blend_buf->trans_y, Re2SVec, out_cursor);
     out_cursor += cnt;
-    mdl = F5_PTR_GET(part_actor->model, SkinSrcModel);
+    mdl = F5_PTR(SkinSrcModel, part_actor->vtx_ptr);
     if (F5_PTR_GET(mdl->morph, s32) != NULL) {
         p1 = F5_PTR_GET(mdl->morph, s32);
         p2 = p1;
         p = F5_PTR_GET(mdl->parts, SkinSrcPart);
         for (i = 0; i < mdl->count; i++) {
-            sp[i] = F5_PTR_GET(p->verts, SkinSrcVtx);
+            sp[i] = F5_PTR_GET(p->verts, KinN64Vtx);
             p++;
         }
         for (; i < 8; i++) {
@@ -2335,72 +1872,72 @@ SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_
         dst = out_cursor;
         off = &blend_buf->world_mtx;
         idxp = F5_PTR_GET(blend_buf->blend_idx_tbl, u16);
-        F5_PTR_SET(blend_buf->param_c, SkinVec16, out_cursor);
+        F5_PTR_SET(blend_buf->param_c, Re2SVec, out_cursor);
         p1 += i + 1;
         i = cnt;
         out_cursor += i;
         do {
             SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
-            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
+            KinN64Vtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
-            dst->x = v->x + off->x;
-            dst->y = v->y + off->y;
-            dst->z = v->z + off->z;
+            dst->vx = v->x + off->vx;
+            dst->vy = v->y + off->vy;
+            dst->vz = v->z + off->vz;
             dst++;
         } while (--i != 0);
 
         i = cnt;
         dst = out_cursor;
         off = &blend_buf->pos_y;
-        F5_PTR_SET(blend_buf->trans_z, SkinVec16, out_cursor);
+        F5_PTR_SET(blend_buf->trans_z, Re2SVec, out_cursor);
         out_cursor += i;
         idxp = F5_PTR_GET(blend_buf->blend_idx_tbl, u16);
         do {
             SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
-            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
+            KinN64Vtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
-            dst->x = v->x + off->x;
-            dst->y = v->y + off->y;
-            dst->z = v->z + off->z;
+            dst->vx = v->x + off->vx;
+            dst->vy = v->y + off->vy;
+            dst->vz = v->z + off->vz;
             dst++;
         } while (--i != 0);
 
         i = cnt;
         dst = out_cursor;
-        F5_PTR_SET(blend_buf->slot_param, SkinVec16, out_cursor);
+        F5_PTR_SET(blend_buf->slot_param, Re2SVec, out_cursor);
         out_cursor += i;
         idxp = F5_PTR_GET(blend_buf->blend_idx_tbl, u16);
         do {
             SkinGroupPair *e2 = F5_PTR(SkinGroupPair, (u32)(((SkinGroupPair *)p2)[*idxp].vtx_idx * 4) + F5_PTR_ADDR(p1));
-            SkinSrcVtx *v = &sp[e2->part_idx][e2->vtx_idx];
+            KinN64Vtx *v = &sp[e2->part_idx][e2->vtx_idx];
             idxp += 2;
-            dst->x = off->x + (v->param_c * SKIN_NORMAL_SHIFT_SCALE);
-            dst->y = off->y + (v->nrm_y * SKIN_NORMAL_SHIFT_SCALE);
-            dst->z = off->z + (v->nrm_z * SKIN_NORMAL_SHIFT_SCALE);
+            dst->vx = off->vx + (v->cn.n.nx * SKIN_NORMAL_SHIFT_SCALE);
+            dst->vy = off->vy + (v->cn.n.ny * SKIN_NORMAL_SHIFT_SCALE);
+            dst->vz = off->vz + (v->cn.n.nz * SKIN_NORMAL_SHIFT_SCALE);
             dst++;
         } while (--i != 0);
     }
     return out_cursor;
 }
 
-void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor, SkinBlendBufArg *blend_cfg) {
+void skin_blend_joint_vertices(Re2Actor *actor, Re2PartsWork *model_actor, SkinJointBlendBuf *blend_cfg) {
 
     F5_PTR_CELL(u8) bufs[8];
-    SVec3 pos0;
-    SVec3 norm0;
-    SVec3 pos1;
-    SVec3 norm1;
+    Re2SVec pos0;
+    Re2SVec norm0;
+    Re2SVec pos1;
+    Re2SVec norm1;
     u32 *base;
     u8 *src0;
-    ModelInfo *info;
+    SkinSrcModel *info;
     u32 *hdr;
     u32 i;
 
-    info = F5_PTR_GET(model_actor->info, ModelInfo);
-    if (F5_PTR_GET(info->hdr, u32) != NULL) {
-        u32 *src_ptrs = F5_PTR_GET(info->ptrs, u32);
-        base = F5_PTR_GET(info->hdr, u32);
-        hdr = F5_PTR_GET(info->hdr, u32);
+    info = F5_PTR(SkinSrcModel, model_actor->vtx_ptr);
+    if (F5_PTR_GET(info->morph, u32) != NULL) {
+        u32 *src_ptrs = (u32 *)F5_PTR_GET(info->parts, SkinSrcPart);
+        base = F5_PTR_GET(info->morph, u32);
+        hdr = F5_PTR_GET(info->morph, u32);
         i = 0;
         if (info->count != 0) {
             do {
@@ -2418,54 +1955,54 @@ void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor
             BlendEntry *ent;
             u8 *src2;
             u8 *src1;
-            SkinBoneTransMtx *m0;
-            SkinBoneTransMtx *m1;
+            KinSplitMatrix *m0;
+            KinSplitMatrix *m1;
             u8 *parts;
             s16 p1x;
             s16 m1tx;
 
             i = *hdr++;
-            ent = (BlendEntry *)F5_PTR_GET(blend_cfg->blend_idx_tbl, void);
-            src0 = F5_PTR_GET(blend_cfg->hdr_g, u8);
-            src2 = F5_PTR_GET(blend_cfg->trans_z, u8);
-            src1 = F5_PTR_GET(blend_cfg->slot_param, u8);
+            ent = (BlendEntry *)F5_PTR_GET(blend_cfg->blend_idx_tbl, u16);
+            src0 = (u8 *)F5_PTR_GET(blend_cfg->param_c, Re2SVec);
+            src2 = (u8 *)F5_PTR_GET(blend_cfg->trans_z, Re2SVec);
+            src1 = (u8 *)F5_PTR_GET(blend_cfg->slot_param, Re2SVec);
             base += i + 1;
             parts = F5_PTR_GET(actor->parts, u8);
-            m0 = (SkinBoneTransMtx *)(parts + blend_cfg->hdr_a * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
-            m1 = (SkinBoneTransMtx *)(parts + blend_cfg->buf_b1 * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
-            i = blend_cfg->hdr_b;
+            m0 = (KinSplitMatrix *)(parts + blend_cfg->bone_a * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
+            m1 = (KinSplitMatrix *)(parts + blend_cfg->bone_b * SKIN_PART_STRIDE + SKIN_PART_WORLD_MTX_OFS);
+            i = blend_cfg->count;
             do {
                 u16 w = ent->weight;
                 u32 w32 = w;
                 if (w32 != 0) {
                     gte_apply_matrix_sv_asm(m0, src0, &pos0);
                     gte_apply_matrix_sv_asm(m0, src1, &norm0);
-                    pos0.x += m0->tx;
-                    pos0.y += m0->ty;
-                    pos0.z += m0->tz;
+                    pos0.vx += m0->t[0].s.lo;
+                    pos0.vy += m0->t[1].s.lo;
+                    pos0.vz += m0->t[2].s.lo;
                 }
                 if (w32 == 0) {
                     gte_apply_matrix_sv_asm(m1, src2, &pos0);
                     gte_apply_matrix_sv_asm(m1, src1, &norm0);
-                    pos0.x += m1->tx;
-                    pos0.y += m1->ty;
-                    pos0.z += m1->tz;
+                    pos0.vx += m1->t[0].s.lo;
+                    pos0.vy += m1->t[1].s.lo;
+                    pos0.vz += m1->t[2].s.lo;
                 } else if (w32 < FX_ONE) {
                     s32 iw;
                     gte_apply_matrix_sv_asm(m1, src2, &pos1);
                     gte_apply_matrix_sv_asm(m1, src1, &norm1);
                     iw = (u16)(FX_ONE - w);
-                    p1x = pos1.x;
-                    m1tx = m1->tx;
-                    pos1.x = p1x + m1tx;
-                    pos1.y += m1->ty;
-                    pos1.z += m1->tz;
-                    pos0.x = (pos0.x * (s32)w32 + pos1.x * iw) >> FX_SHIFT;
-                    pos0.y = (pos0.y * (s32)w32 + pos1.y * iw) >> FX_SHIFT;
-                    pos0.z = (pos0.z * (s32)w32 + pos1.z * iw) >> FX_SHIFT;
-                    norm0.x = (norm0.x * (s32)w32 + norm1.x * iw) >> FX_SHIFT;
-                    norm0.y = (norm0.y * (s32)w32 + norm1.y * iw) >> FX_SHIFT;
-                    norm0.z = (norm0.z * (s32)w32 + norm1.z * iw) >> FX_SHIFT;
+                    p1x = pos1.vx;
+                    m1tx = m1->t[0].s.lo;
+                    pos1.vx = p1x + m1tx;
+                    pos1.vy += m1->t[1].s.lo;
+                    pos1.vz += m1->t[2].s.lo;
+                    pos0.vx = (pos0.vx * (s32)w32 + pos1.vx * iw) >> FX_SHIFT;
+                    pos0.vy = (pos0.vy * (s32)w32 + pos1.vy * iw) >> FX_SHIFT;
+                    pos0.vz = (pos0.vz * (s32)w32 + pos1.vz * iw) >> FX_SHIFT;
+                    norm0.vx = (norm0.vx * (s32)w32 + norm1.vx * iw) >> FX_SHIFT;
+                    norm0.vy = (norm0.vy * (s32)w32 + norm1.vy * iw) >> FX_SHIFT;
+                    norm0.vz = (norm0.vz * (s32)w32 + norm1.vz * iw) >> FX_SHIFT;
                 }
             L_apply:
                 {
@@ -2477,17 +2014,17 @@ void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor
                     if (n != 0) {
                         u16 bi;
                         u16 vi;
-                        VtxOut *vo;
+                        KinN64Vtx *vo;
                         bi = *idxp++;
                         vi = *idxp;
-                        vo = (VtxOut *)(F5_PTR_LOAD((u8 *)bp + ((u32)bi << 2), u8) + vi * SKIN_VTX_STRIDE);
-                        vo->x = pos0.x;
-                        vo->y = pos0.y;
-                        vo->z = pos0.z;
+                        vo = (KinN64Vtx *)(F5_PTR_LOAD((u8 *)bp + ((u32)bi << 2), u8) + vi * SKIN_VTX_STRIDE);
+                        vo->x = pos0.vx;
+                        vo->y = pos0.vy;
+                        vo->z = pos0.vz;
                         idxp++;
-                        vo->nx = (s8)((u16)norm0.x >> 8);
-                        vo->ny = (s8)((u16)norm0.y >> 8);
-                        vo->nz = (s8)((u16)norm0.z >> 8);
+                        vo->cn.n.nx = (s8)((u16)norm0.vx >> 8);
+                        vo->cn.n.ny = (s8)((u16)norm0.vy >> 8);
+                        vo->cn.n.nz = (s8)((u16)norm0.vz >> 8);
                         n--;
                         goto L_inner;
                     }
@@ -2503,47 +2040,47 @@ void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor
     }
 }
 
-void skin_submit_root_part_dl(SkinRootDlActor *actor) {
+void skin_submit_root_part_dl(Re2Actor *actor) {
 
 
     s32 tmp_mtx[16];
-    u8 *sub = F5_PTR_GET(actor->parts_ptr, u8);
+    u8 *sub = F5_PTR_GET(actor->parts, u8);
 
     camutil_noop_d(sub + SKIN_SUB_LIGHT_OFS);
     gte_mul_matrix2_asm(&k_gte_identity_mtx, tmp_mtx);
     if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0) {
-        if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
+        if (!(actor->be_flg & SKIN_ACTOR_HIDE_FLAG)) {
             gte_mtx_to_n64_mtx(&k_gte_identity_mtx, sub + SKIN_SUB_MTX_OFS);
             t64rq_enqueue_skinned_part(sub, &actor->actor_work_buf, NULL);
         }
     }
 }
 
-void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bone) {
+void skin_submit_scaled_part_dl(Re2Actor *actor, Re2PartsWork *bone) {
 
 
     u8 m0[N64_MTX_BYTES];
-    SkinScaledMtx m1;
-    SkinScaledMtx m2;
-    SkinScaledMtx m3;
+    Re2Matrix m1;
+    Re2Matrix m2;
+    Re2Matrix m3;
     u8 pad_b0[N64_MTX_BYTES];
-    SkinScaledVec v;
+    Re2Vec v;
 
     if (bone->flags & 1) {
-        camutil_noop_d(&F5_PTR_GET(actor->parts_ptr, Re2PartsWork)->world_x.w);
+        camutil_noop_d(&F5_PTR_GET(actor->parts, Re2PartsWork)->world_x.w);
         gte_mul_matrix2_asm(&k_gte_identity_mtx, m0);
 
         if (bone->flags & SKIN_BONE_SCALE_LOCAL_FLAG) {
-            m1 = bone->mat;
+            m1 = *(Re2Matrix *)bone->world_mtx;
             v.vx = bone->scale_x;
             v.vy = bone->scale_y;
             v.vz = bone->scale_z;
             gte_mtx_scale(&m1, &v);
-            gte_mtx_transpose(&bone->mat, &m2);
+            gte_mtx_transpose((Re2Matrix *)bone->world_mtx, &m2);
             m2.t[0] = 0;
             m2.t[1] = 0;
             m2.t[2] = 0;
-            m3 = *(SkinScaledMtx *)&k_gte_identity_mtx;
+            m3 = k_gte_identity_mtx;
             m3.t[0] = -m1.t[0];
             m3.t[1] = -m1.t[1];
             m3.t[2] = -m1.t[2];
@@ -2553,15 +2090,15 @@ void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bon
         }
 
         if (bone->flags & SKIN_BONE_SCALE_WORLD_FLAG) {
-            m1 = *(SkinScaledMtx *)&k_gte_identity_mtx;
-            m1.t[0] = bone->mat.t[0];
-            m1.t[1] = bone->mat.t[1];
-            m1.t[2] = bone->mat.t[2];
+            m1 = k_gte_identity_mtx;
+            m1.t[0] = ((Re2Matrix *)bone->world_mtx)->t[0];
+            m1.t[1] = ((Re2Matrix *)bone->world_mtx)->t[1];
+            m1.t[2] = ((Re2Matrix *)bone->world_mtx)->t[2];
             v.vx = bone->scale_x;
             v.vy = bone->scale_y;
             v.vz = bone->scale_z;
             gte_mtx_scale(&m1, &v);
-            m2 = *(SkinScaledMtx *)&k_gte_identity_mtx;
+            m2 = k_gte_identity_mtx;
             m2.t[0] = -m1.t[0];
             m2.t[1] = -m1.t[1];
             m2.t[2] = -m1.t[2];
@@ -2569,10 +2106,10 @@ void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bon
             gte_mul_matrix2_asm(&m1, m0);
         }
 
-        if (geom2d_point_in_quad(&actor->world_mtx[5], F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0) {
-            if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
-                gte_mtx_to_n64_mtx(m0, &bone->light_mtx_buf);
-                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf.s_word, NULL);
+        if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0) {
+            if (!(actor->be_flg & SKIN_ACTOR_HIDE_FLAG)) {
+                gte_mtx_to_n64_mtx(m0, bone->pad_d0);
+                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf, NULL);
             }
         }
     }

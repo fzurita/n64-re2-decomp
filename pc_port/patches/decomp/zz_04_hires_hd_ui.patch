@@ -15,7 +15,7 @@
          score -= sub;
 --- a/engine/gfx_task.c
 +++ b/engine/gfx_task.c
-@@ -723,6 +723,15 @@
+@@ -724,6 +724,15 @@
          _g->w1 = F5_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
      }
      {
@@ -33,7 +33,7 @@
          _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
 --- a/engine/gfx_prim2d.c
 +++ b/engine/gfx_prim2d.c
-@@ -786,6 +786,12 @@
+@@ -715,6 +715,12 @@
              }
              EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
          }
@@ -46,7 +46,7 @@
  
          if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt.s) {
              switch (spr->tag.c.mode) {
-@@ -1000,6 +1006,12 @@
+@@ -930,6 +936,12 @@
              g_prim2d_pipe_synced = 1;
          }
          GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
@@ -58,4 +58,4 @@
 +        }
      }
  
-     if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {
+     if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->fmt.u) {

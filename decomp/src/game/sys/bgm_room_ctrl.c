@@ -61,18 +61,13 @@ typedef enum BgmRoomLoadStep {
 } BgmRoomLoadStep;
 
 typedef struct {
-    u8 pad0[0x28];
-    s8 active;
-    u8 pad29[0x13];
-} BgmSeqSlotInit;
-typedef struct {
     u16 mix_vol;
     s16 dry_vol;
     s16 wet_vol;
-    u8 pad6[0xC];
+    s16 aux_params[6];
     s8 delay_l;
     s8 delay_r;
-    u8 pad14[6];
+    u8 aux_flags[6];
     s8 mode;
     s8 feedback;
     s8 damping;
@@ -85,17 +80,6 @@ typedef struct {
     u8 a;
     u8 b;
 } Pair2;
-typedef struct {
-    s32 w0;
-    s32 w1;
-    s32 w2;
-    s32 w3;
-    s32 w4;
-    s32 w5;
-    s32 w6;
-    s32 w7;
-    s32 w8;
-} SfxChanRawEntry;
 typedef struct {
     s32 core_ptr;
     s32 weapon_ptr;
@@ -111,12 +95,11 @@ typedef struct {
     s32 voice_vols[4];
     u8 voice_states[4];
     u8 active;
-    u8 pad[0x13];
+    u16 group_id;
+    u16 song_ids[4];
+    u32 fade_state_a;
+    u32 fade_state_b;
 } BgmSeqSlot;
-typedef struct {
-    u8 pad0[0x10];
-    s32 player_sfx_table;
-} SndSfxIdTablePtrs;
 typedef struct {
     u8 main_track;
     u8 sub_track;
@@ -129,14 +112,6 @@ typedef struct {
     s16 target_vol;
     u16 cur_vol;
 } SoundSlot;
-typedef struct {
-    u8 play_state;
-    u8 pending_mode;
-    s8 seq_slot;
-    u8 flags;
-    s16 target_vol;
-    s16 cur_vol;
-} BgmFadeSlotState;
 
 extern u8 g_game_state[];
 extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
@@ -243,7 +218,7 @@ void bgm_ctrl_init_sound_engine(void) {
     g_bgm_init_flag_1 = 0;
     g_sebank_group_stack_top = 0;
     for (i = BGM_SEQ_SLOT_MAX_IDX; i >= 0; i--) {
-        ((BgmSeqSlotInit *)g_bgmseq_slots)[i].active = 0;
+        g_bgmseq_slots[i].active = 0;
     }
     if (sndInit(BGM_SND_SAMPLE_RATE, BGM_SND_NUM_VOICES, BGM_SND_NUM_SFX, BGM_SND_NUM_SEQ, BGM_SND_ARAM_SIZE, BGM_SND_POOL_BYTES) != 0) {
         while (1) {
@@ -449,7 +424,7 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
     do {
         rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], F5_PTR(void, buf), 1, &k_tag_core_edh);
         g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[player_id], 4, 1);
-        ((SndSfxIdTablePtrs *)g_snd_sfx_id_table_ptrs)->player_sfx_table = k_bgm_pl_se_sfx_table_ptrs[player_id];
+        g_snd_sfx_id_table_ptrs[4] = k_bgm_pl_se_sfx_table_ptrs[player_id];
         task_sleep(1);
     } while (g_snd_se_group_handles[4] == -1);
 }

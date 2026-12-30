@@ -22,44 +22,9 @@
 #define EM_EMD_BODY_OFFSET          0x1C
 #define EM_ZOMBIE_VARIANT_COUNT_U   0x10U
 
-typedef struct {
-    u8 pad0[0x18284];
-    s32 heap_cursor;
-    u8 pad1[4];
-    F5_PTR_CELL(F5_PTR_CELL(s32)) em_list_end;
-    u8 pad2[0x19A76 - 0x18290];
-    u8 em_active_cnt;
-    u8 pad3[0x19D38 - 0x19A77];
-    F5_PTR_CELL(s32) em_work_ptrs[32];
-} EmPoolAllocGameState;
-typedef struct { u8 pad0[0xC]; s16 vtx_offset; s16 vtx_count; } MeshPartItem;
-typedef struct { s32 count; u8 pad4[4]; F5_PTR_CELL(MeshPartItem) items; u8 padC[4]; } Group;
-typedef struct { u8 pad0[4]; s32 count; F5_PTR_CELL(Group) groups; } Header;
-typedef struct {
-    u8 pad0[0x8];
-    u8 em_id;
-    u8 pad09[0x6F];
-    u8 mesh_desc[0x40];
-    s32 tex_tlut_ptr;
-    s32 tex_data_ptr;
-    u8 padC0[0x4];
-    s32 emd_model_ptr;
-    u8 padC8[0xC];
-    s16 tex_id_a;
-    s16 tex_id_b;
-    u8 padD8[0x4];
-    s32 tex_slot_idx;
-    u8 padE0[0xC4];
-    s32 anim_seq_ptr_0;
-    u8 pad1A8[0x70];
-    s32 anim_delta_ptr_0;
-    s32 anim_seq_ptr_1;
-    s32 anim_delta_ptr_1;
-    s32 anim_seq_ptr_2;
-    s32 anim_delta_ptr_2;
-    u8 pad22C[0x2C];
-    s32 sabun_morph_ptr;
-} EmAssetWork;
+typedef struct { u32 src_ptr; u32 meta_4; u32 meta_8; s16 vtx_offset; s16 vtx_count; } MeshPartItem;
+typedef struct { s32 count; u32 meta_4; F5_PTR_CELL(MeshPartItem) items; u32 meta_C; } Group;
+typedef struct { u32 flags; s32 count; F5_PTR_CELL(Group) groups; } Header;
 typedef struct {
     s32 w[8];
 } Blk32;
@@ -87,11 +52,20 @@ typedef struct {
     s16 rot_z;
     s32 tint_rgb;
     s32 shadow_cfg;
-    u8 pad_4[0x50];
+    u8 pad_4[0x4];
+    u8 mesh_desc[0x40];
+    s32 tex_tlut_ptr;
+    s32 tex_data_ptr;
+    u8 pad_C0[4];
     s32 emd_model_ptr;
     u8 pad_5[4];
     s32 emd_body_ptr;
-    u8 pad_6[0x50];
+    u8 pad_D0[4];
+    s16 tex_id_a;
+    s16 tex_id_b;
+    u8 pad_D8[4];
+    s32 tex_slot_idx;
+    u8 pad_6[0x40];
     Blk32 blk120;
     Blk32 blk140;
     Blk32 blk160;
@@ -151,34 +125,11 @@ typedef struct {
     u8 model_instance_buf[4];
 } EmSpawnWork;
 typedef struct {
-    u8 pad0[0x18284];
-    F5_PTR_CELL(EmSpawnWork) heap_cursor;
-    u8 pad1[4];
-    F5_PTR_CELL(F5_PTR_CELL(EmSpawnWork)) em_list_end;
-    u8 pad2[0x19A76 - 0x18290];
-    u8 em_active_cnt;
-    u8 pad3[0x19D38 - 0x19A77];
-    F5_PTR_CELL(EmSpawnWork) tbl[34];
-} EmSpawnGameState;
-typedef struct {
     s32 rom_src;
     s32 comp_size;
     s32 dst_start;
     s32 dst_end;
 } EmOvlRomSeg;
-typedef struct {
-    u8 pad0[8];
-    s32 dst_start;
-} EmOvlDstSeg;
-typedef struct {
-    s32 hdr_w0;
-    s32 hdr_w1;
-    s32 hdr_w2;
-    s32 hdr_w3;
-    s32 hdr_w4;
-    s32 out_size;
-    s32 pad[16];
-} EmOvlInflateStream;
 typedef struct {
     u16 loaded_em_id;
     u16 in_use_flag;
@@ -286,28 +237,28 @@ extern EmSpawnWork *mdlutil_clone_model_instance(EmSpawnWork *, EmSpawnWork *, v
 extern void *skelanim_assign_part_buffer(EmSpawnWork *, EmSpawnWork *);
 extern EmSpawnWork *skelanim_init_skeleton_full(EmSpawnWork *, void *, void *, s32);
 extern void skelanim_reset_bone_poses(EmSpawnWork *);
-extern void *zlib_stream_open_at(EmOvlInflateStream *, s32);
-extern void zlib_stream_close(EmOvlInflateStream *, s32);
-extern s32 zlib_inflate_buffer(EmOvlInflateStream *, u32, u8 *, s32);
+extern void *zlib_stream_open_at(Re2ZlibStream *, s32);
+extern void zlib_stream_close(Re2ZlibStream *, s32);
+extern s32 zlib_inflate_buffer(Re2ZlibStream *, u32, u8 *, s32);
 extern EmOvlSegEntry *rom_get_segment_entry(s32);
 extern void romdma_read_sync_swapped_args(s32, void *, u32);
 
 void em_mgr_alloc_work_pool(void) {
-    EmPoolAllocGameState *g = (EmPoolAllocGameState *)g_game_state;
-    s32 cnt = g->em_active_cnt;
-    s32 cur = g->heap_cursor;
+    Re2GameState *g = (Re2GameState *)g_game_state;
+    s32 cnt = g->enemy_count;
+    s32 cur = g->morph_pool_ptr;
     s32 idx = -1;
     s32 stride = EM_WORK_STRUCT_STRIDE;
 
-    g->heap_cursor = cur + cnt * stride;
+    g->morph_pool_ptr = cur + cnt * stride;
     do {
         cur = (cur + 8) & ~7;
-        F5_PTR_SET(g->em_work_ptrs[idx + 2], s32, F5_PTR(s32, cur));
+        F5_PTR_SET(g->target_actor_ptrs[idx + 2], void, F5_PTR(void, cur));
         *F5_PTR(s32, cur) = 0;
         cur += stride;
         idx++;
     } while (--cnt != 0);
-    F5_PTR_SET(g->em_list_end, F5_PTR_CELL(s32), &g->em_work_ptrs[idx + 2]);
+    F5_PTR_SET(g->enemy_list_end, void, &g->target_actor_ptrs[idx + 2]);
 }
 
 void em_mgr_post_init_noop(void) {
@@ -350,7 +301,7 @@ void *em_mgr_alloc_mesh_vtx_buf(Re2Actor *target, void *heap_cursor) {
     return F5_PTR(void, cur);
 }
 
-s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
+s32 em_mgr_load_enemy_assets(s32 enemy_id, EmSpawnWork *work, s32 heap_cursor) {
     u8 id;
     u16 *tbl;
     s32 idx;
@@ -441,9 +392,9 @@ s32 em_mgr_load_enemy_assets(s32 enemy_id, EmAssetWork *work, s32 heap_cursor) {
 }
 
 EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
-    EmSpawnGameState *g = (EmSpawnGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     EmSpawnWork *found = NULL;
-    F5_PTR_CELL(EmSpawnWork) *p = g->tbl;
+    F5_PTR_CELL(EmSpawnWork) *p = (F5_PTR_CELL(EmSpawnWork) *)g->target_actor_ptrs;
     EmSpawnWork *obj;
     EmSpawnWork *cand;
     EmSpawnWork *tmp;
@@ -462,13 +413,13 @@ EmSpawnWork *em_mgr_spawn_enemy(u8 enemy_id) {
             }
         }
         p++;
-    } while (p != F5_PTR_GET(g->em_list_end, F5_PTR_CELL(EmSpawnWork)));
+    } while (p != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(EmSpawnWork)));
 
     if (found == NULL) {
         return NULL;
     }
 
-    p = &g->tbl[2];
+    p = &((F5_PTR_CELL(EmSpawnWork) *)g->target_actor_ptrs)[2];
     cand = F5_PTR_GET(*p, EmSpawnWork);
     cnt = EM_MAX_ACTIVE_SLOTS;
     flags = cand->active_flags & 1;
@@ -501,16 +452,16 @@ reuse:
     skelanim_reset_bone_poses(obj);
 #endif
     obj->active_flags |= 1;
-    g->em_active_cnt++;
+    g->enemy_count++;
     return obj;
 
 alloc_new:
-    if (p >= F5_PTR_GET(g->em_list_end, F5_PTR_CELL(EmSpawnWork))) {
-        F5_PTR_SET(g->em_list_end, F5_PTR_CELL(EmSpawnWork), p + 1);
+    if (p >= F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(EmSpawnWork))) {
+        F5_PTR_SET(g->enemy_list_end, void, p + 1);
     }
-    tmp = F5_PTR_GET(g->heap_cursor, EmSpawnWork);
+    tmp = F5_PTR(EmSpawnWork, g->morph_pool_ptr);
     F5_PTR_SET(*p, EmSpawnWork, tmp);
-    g->em_active_cnt++;
+    g->enemy_count++;
     obj = tmp;
     obj->sabun_morph_ptr = found->sabun_morph_ptr;
     obj->anim_delta_ptr_0 = found->anim_delta_ptr_0;
@@ -579,13 +530,13 @@ alloc_new:
     obj->dmg_accum_3 = 0;
     obj->ai_timer_0 = 0;
     obj->ai_timer_1 = 0;
-    obj->update_phase = g->em_active_cnt & 7;
+    obj->update_phase = g->enemy_count & 7;
     obj->extra_state_0 = 0;
     obj->extra_state_1 = 0;
     obj->event_work_ptr = 0;
     tmp = skelanim_init_skeleton_full(obj, skelanim_assign_part_buffer(obj, tmp), F5_PTR(void, obj->anim_seq_ptr_0), 0);
     morph_anim_init_actor_data(obj, F5_PTR(void, obj->sabun_morph_ptr));
-    F5_PTR_SET(g->heap_cursor, EmSpawnWork, tmp);
+    g->morph_pool_ptr = (s32)F5_PTR_ADDR(tmp);
     return obj;
 }
 
@@ -692,8 +643,8 @@ void em_mgr_init_overlay_tables(void) {
     F5_PTR_SET(((Re2GameState *)g_game_state)->tbl2[47], void, &g_em_slot1_event_ent_entry);
 }
 
-s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
-    EmOvlInflateStream buf;
+s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlRomSeg *dst_seg) {
+    Re2ZlibStream buf;
     s32 comp_size = src_seg->comp_size;
 
     if (comp_size != 0) {
@@ -701,7 +652,7 @@ s32 em_mgr_load_overlay_bin(EmOvlRomSeg *src_seg, EmOvlDstSeg *dst_seg) {
             s32 ret;
             zlib_stream_open_at(&buf, (s32)F5_PTR_ADDR(F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch)));
             zlib_inflate_buffer(&buf, src_seg->rom_src, F5_PTR(u8, dst_seg->dst_start), src_seg->comp_size);
-            ret = buf.out_size;
+            ret = buf.total_out;
             zlib_stream_close(&buf, 2);
             return ret;
         }
@@ -758,14 +709,14 @@ void em_mgr_load_enemy_overlay(s32 enemy_id) {
     }
     r0 = rom_get_segment_entry(F5_PTR_GET(k_em_overlay_slot_tables[0], u8)[id - EM_ID_ZOMBIE_COP]);
     if (slot == 0) {
-        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlDstSeg *)r0);
+        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlRomSeg *)r0);
         return;
     }
     r1 = rom_get_segment_entry(F5_PTR_GET(k_em_overlay_slot_tables[slot], u8)[id - EM_ID_ZOMBIE_COP]);
     if (F5_PTR_GET(r1->vram_end, u8) != F5_PTR_GET(r1->vram_start, u8)) {
         s32 i, cnt, pos;
         EmOvlRelocPatch *pp;
-        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlDstSeg *)r1);
+        em_mgr_load_overlay_bin((EmOvlRomSeg *)r0, (EmOvlRomSeg *)r1);
         romdma_read_sync_swapped_args(r1->rom_src, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, EmOvlRelocPatch), r1->data_size);
         pos = 0;
         cnt = r1->data_size >> 2;

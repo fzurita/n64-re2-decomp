@@ -150,31 +150,20 @@ typedef enum EndingSeqPhase {
 } EndingSeqPhase;
 
 typedef struct {
-    u8 pad0[0x18];
+    s32 w[6];
     s32 tlut_addr;
 } ImgInfo;
-typedef struct {
-    u8 pad0[6];
-    s8 room_flags;
-    s32 snd_bank_addr;
-} EndingRoomObj;
 typedef struct {
     s32 w[0x13B];
 } Copy4EC;
 typedef struct {
     u8 track_id;
     u8 play_state;
-    u8 pad2[2];
+    s8 seq_slot;
+    u8 flags;
     s16 vol_cur;
     s16 vol_target;
 } EndingBgmSlotState;
-typedef struct {
-    u8 flags;
-    u8 pad[11];
-} EndingLabelFlagSlot;
-typedef struct {
-    s32 w[315];
-} Copy1260;
 typedef struct {
     u8 flags;
     u8 attr;
@@ -230,22 +219,6 @@ typedef struct {
     u16 v[10];
 } Arr10;
 typedef struct {
-    u16 tpage;
-    u16 clut;
-    u8 u;
-    u8 v;
-    u8 uw;
-    u8 vh;
-    u8 w;
-    u8 h;
-} EndingGlyphEntry;
-typedef struct {
-    u8 pad00[0x9C];
-    u8 rank_flags;
-    u8 pad9D[7];
-    u32 rank_color;
-} EndingRankLabelState;
-typedef struct {
     union {
         u32 w;
         struct { u8 r, g, b, code; } c;
@@ -268,27 +241,19 @@ typedef struct {
     u16 a[5];
 } RankTable;
 typedef struct {
+    u8 id;
+    u8 qty;
+    u8 size;
+    u8 flags;
+} Slot;
+typedef struct {
     u8 pad00[0x1E];
     u16 spray_count;
     u16 save_count;
-} Ovl07Stat;
-typedef struct {
-    u8 pad00[0x170];
-    struct {
-        u8 pad00[0x156];
-        u8 clear_count;
-    } extra_flags;
-} Ovl07Save;
-typedef struct {
-    u8 id;
-    u8 qty;
-    u8 pad[2];
-} Slot;
-typedef struct {
-    u8 pad00[0x398];
+    u8 pad22[0x398 - 0x22];
     Slot inv[11];
     Slot box[64];
-} Ovl07Dat;
+} EndingClearSnapshot;
 
 typedef void (*k_ending_state_tbl_PcFn)(void);
 extern F5_FPTR_CELL(k_ending_state_tbl_PcFn) k_ending_state_tbl[];
@@ -303,7 +268,7 @@ extern ImgInfo g_ending_tex_info_2;
 extern ImgInfo g_ending_tex_info_3;
 extern s8 g_ending_backdrop_loaded_flag;
 extern u16 g_ending_unlock_flags;
-extern EndingRoomObj g_ending_room_obj;
+extern Re2RdtHeader g_ending_room_obj;
 extern s16 g_fade_channels;
 extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern u8 g_snd_bgm_fade_state;
@@ -324,7 +289,7 @@ extern u8 g_ending_clear_minutes;
 extern u8 g_ending_clear_seconds;
 extern u8 g_ending_clear_saves;
 extern u8 g_ending_snapshot_save_count;
-extern Ovl07Save g_ending_next_scenario_save;
+extern u8 g_ending_next_scenario_save[];
 
 extern s32 rom_archive_load_entry(s32, void *, s32, void *);
 extern void main_queue_video_mode(s32);
@@ -358,7 +323,7 @@ extern void task_sleep(s32);
 extern u8 g_ending_clear_data_snapshot[];
 extern u16 g_ending_clear_rank;
 extern u32 g_ending_fade_label_idx;
-extern EndingLabelFlagSlot g_ending_label_entries[];
+extern EndingLabelEntry g_ending_label_entries[];
 extern u32 g_ending_phase_timer;
 extern u8 g_ending_score_saves;
 extern u8 g_ending_score_sprays;
@@ -417,11 +382,11 @@ void ending_init(void) {
         g_ending_tex_info_1.tlut_addr = p;
     }
     sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), 1, g_ending_room_snd_load_ctx);
-    g_ending_room_obj.room_flags = 0;
+    g_ending_room_obj.reverb_level = 0;
     F5_PTR_SET(((Re2GameState *)g_game_state)->rdt_hdr, void, &g_ending_room_obj);
     {
         s32 cur = ((Re2GameState *)g_game_state)->morph_pool_ptr;
-        g_ending_room_obj.snd_bank_addr = cur;
+        g_ending_room_obj.room_edh_ptr = cur;
         cur += sz;
         ((Re2GameState *)g_game_state)->morph_pool_ptr = cur;
         bgm_ctrl_load_room_se_bank();
@@ -735,7 +700,7 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_HUNK_UNLOCK_SAVE:
         if (g_ending_phase_timer == ENDING_FRAMES_PER_SEC) {
-            *(Copy1260 *)g_save_slot_summary_buf = *(Copy1260 *)g_ending_clear_data_snapshot;
+            *(Copy4EC *)g_save_slot_summary_buf = *(Copy4EC *)g_ending_clear_data_snapshot;
             ((Re2GameState *)g_game_state)->sys_flags |= 8;
             ending_prep_next_scenario_save();
             ((Re2GameState *)g_game_state)->sys_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
@@ -779,7 +744,7 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_TOFU_UNLOCK_SAVE:
         if (g_ending_phase_timer == ENDING_FRAMES_PER_SEC) {
-            *(Copy1260 *)g_save_slot_summary_buf = *(Copy1260 *)g_ending_clear_data_snapshot;
+            *(Copy4EC *)g_save_slot_summary_buf = *(Copy4EC *)g_ending_clear_data_snapshot;
             ((Re2GameState *)g_game_state)->sys_flags |= 9;
             ending_prep_next_scenario_save();
             ((Re2GameState *)g_game_state)->sys_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
@@ -985,10 +950,10 @@ void ending_draw_clear_stats(void) {
     Arr10 x_arr = k_ending_stat_digit_x;
     Arr10 y_arr = k_ending_stat_digit_y;
     EndingStatPolyFT4 *p = &poly;
-    u32 color = ((EndingRankLabelState *)g_ending_label_entries)->rank_color;
+    u32 color = g_ending_label_entries[13].color_rgb;
     s32 i;
 
-    if (((EndingRankLabelState *)g_ending_label_entries)->rank_flags & ENDING_LABEL_FADE_BITS) {
+    if (g_ending_label_entries[13].flags & ENDING_LABEL_FADE_BITS) {
         color |= ENDING_POLY_CODE_TRANS;
     } else {
         color |= ENDING_POLY_CODE_OPAQUE;
@@ -997,14 +962,14 @@ void ending_draw_clear_stats(void) {
     i = ENDING_STAT_DIGIT_COUNT;
     p->pad1A = 0;
     do {
-        EndingGlyphEntry *e;
+        GlyphA *e;
         u8 u1, v1;
         s16 x1, y1;
         s32 b;
 
         i--;
         prim_reset_rdp_cache();
-        e = &((EndingGlyphEntry *)k_ending_glyph_uv_table)[g_ending_stat_digit_glyphs[i]];
+        e = &((GlyphA *)k_ending_glyph_uv_table)[g_ending_stat_digit_glyphs[i]];
         {
         u32 gw = e->w;
         u32 tx = x_arr.v[i];
@@ -1127,16 +1092,16 @@ void ending_calc_rank_and_unlocks(void) {
     }
     g_ending_score_time = ENDING_RANK_SCORE_MAX - i * ENDING_RANK_TIME_PENALTY_STEP;
 
-    if (((Ovl07Stat *)g_ending_clear_data_snapshot)->save_count >= ENDING_RANK_SAVES_ZERO_THRESH) {
+    if (((EndingClearSnapshot *)g_ending_clear_data_snapshot)->save_count >= ENDING_RANK_SAVES_ZERO_THRESH) {
         g_ending_score_saves = 0;
     } else {
-        g_ending_score_saves = ENDING_RANK_SCORE_MAX - ((Ovl07Stat *)g_ending_clear_data_snapshot)->save_count * 5;
+        g_ending_score_saves = ENDING_RANK_SCORE_MAX - ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->save_count * 5;
     }
 
-    if (((Ovl07Stat *)g_ending_clear_data_snapshot)->spray_count >= 6) {
+    if (((EndingClearSnapshot *)g_ending_clear_data_snapshot)->spray_count >= 6) {
         g_ending_score_sprays = 0;
     } else {
-        g_ending_score_sprays = ENDING_RANK_SCORE_MAX - ((Ovl07Stat *)g_ending_clear_data_snapshot)->spray_count * ENDING_RANK_SPRAY_PENALTY_STEP;
+        g_ending_score_sprays = ENDING_RANK_SCORE_MAX - ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->spray_count * ENDING_RANK_SPRAY_PENALTY_STEP;
     }
 
     g_ending_clear_rank = g_ending_score_time + g_ending_score_saves + g_ending_score_sprays;
@@ -1195,17 +1160,17 @@ void ending_calc_rank_and_unlocks(void) {
                 g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_GATLING;
             }
 
-            if (bitflag_test(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_HUNK) != 0) {
-                if (bitflag_test(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_TOFU) == 0 && g_ending_next_scenario_save.extra_flags.clear_count >= 2) {
-                    bitflag_set(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_TOFU);
+            if (bitflag_test(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_HUNK) != 0) {
+                if (bitflag_test(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_TOFU) == 0 && g_ending_next_scenario_save[0x2C6] >= 2) {
+                    bitflag_set(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_TOFU);
                     g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_TOFU;
                 }
             } else if (g_ending_clear_rank == 0) {
-                bitflag_set(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_HUNK);
+                bitflag_set(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_HUNK);
                 g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_HUNK;
             }
 
-            if (bitflag_test(&g_ending_next_scenario_save, ENDING_SAVE_FLAG_EX_SEEN) == 0 && bitflag_test(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_EX_READY) != 0) {
+            if (bitflag_test(g_ending_next_scenario_save, ENDING_SAVE_FLAG_EX_SEEN) == 0 && bitflag_test(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_EX_READY) != 0) {
                 g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_EX;
             }
         } else {
@@ -1217,8 +1182,8 @@ void ending_calc_rank_and_unlocks(void) {
                 g_ending_unlock_gatling_color = 0;
                 g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_GATLING;
             }
-            if (bitflag_test(&g_ending_next_scenario_save, ENDING_SAVE_FLAG_EX_SEEN) == 0) {
-                bitflag_set(&g_ending_next_scenario_save.extra_flags, ENDING_EXTRA_FLAG_EX_READY);
+            if (bitflag_test(g_ending_next_scenario_save, ENDING_SAVE_FLAG_EX_SEEN) == 0) {
+                bitflag_set(g_ending_next_scenario_save + 0x170, ENDING_EXTRA_FLAG_EX_READY);
             }
         }
     }
@@ -1232,16 +1197,16 @@ s32 ending_find_unlocked_weapon(u8 item_id) {
     i = ENDING_INV_SLOT_COUNT;
     do {
         i--;
-        id = ((Ovl07Dat *)g_ending_clear_data_snapshot)->inv[i].id;
-        if (id == item_id && ((id != WPN_ROCKET_LAUNCHER && id != WPN_SMG) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->inv[i].qty == BYTE_MASK)) {
+        id = ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->inv[i].id;
+        if (id == item_id && ((id != WPN_ROCKET_LAUNCHER && id != WPN_SMG) || ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->inv[i].qty == BYTE_MASK)) {
             return ++i;
         }
     } while (i != 0);
     i = ENDING_BOX_SLOT_COUNT;
     do {
         i--;
-        id = ((Ovl07Dat *)g_ending_clear_data_snapshot)->box[i].id;
-        if (id == item_id && ((id != WPN_ROCKET_LAUNCHER && id != WPN_SMG) || ((Ovl07Dat *)g_ending_clear_data_snapshot)->box[i].qty == BYTE_MASK)) {
+        id = ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->box[i].id;
+        if (id == item_id && ((id != WPN_ROCKET_LAUNCHER && id != WPN_SMG) || ((EndingClearSnapshot *)g_ending_clear_data_snapshot)->box[i].qty == BYTE_MASK)) {
             return (++i) << 16;
         }
     } while (i != 0);

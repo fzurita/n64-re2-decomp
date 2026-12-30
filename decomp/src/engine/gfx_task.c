@@ -85,23 +85,17 @@ typedef struct {
     u32 w1;
 } Gfx;
 typedef struct {
-    u8 pad0[0x16];
-    u8 img_fmt;
-} BgSpriteFormat;
+    s32 blood_mode_hi;
+    s32 blood_mode_lo;
+    Gfx dl_header;
+    Gfx dl[0x303E];
+    F5_PTR_CELL(Gfx) dl_head;
+    F5_PTR_CELL(Gfx) dl_ovl_a_head;
+    F5_PTR_CELL(Gfx) dl_ovl_b_head;
+} GfxDlWork;
 typedef struct {
     u16 v;
 } WrapU16;
-typedef struct {
-    u8 pad0[0x10];
-    Gfx dl[0x2FFE];
-    u8 pad18000[0x200];
-    F5_PTR_CELL(Gfx) dl_head;
-} Main3dGameState;
-typedef struct {
-    u8 pad0[0x18204];
-    F5_PTR_CELL(Gfx) dl_ovl_a_head;
-    F5_PTR_CELL(Gfx) dl_ovl_b_head;
-} Overlay2dGameState;
 typedef struct {
     u32 type;
     u32 flags;
@@ -200,11 +194,13 @@ typedef struct {
     s32 status;
 } PakReadCmdParam;
 typedef struct {
-    s32 cmd;
-    F5_PTR_CELL(PakReadCmdParam) param;
-} PakReadReqMsg;
-typedef struct { s32 port_idx; u8 pad[0x10]; s32 status; } PakWriteCmdParam;
-typedef struct { s32 cmd; F5_PTR_CELL(PakWriteCmdParam) param; } PakWriteReqMsg;
+    s32 port_idx;
+    s32 init_delay;
+    u32 on_time;
+    u32 off_time;
+    s32 remaining_steps;
+    s32 status;
+} PakWriteCmdParam;
 typedef struct { s32 cmd; F5_PTR_CELL(void) param; } PakReqMsg;
 typedef struct {
     s16 image_x;
@@ -216,16 +212,21 @@ typedef struct {
     s16 frame_y;
     s16 frame_h;
     s32 image_ptr;
-    u8 pad0[2];
-    s8 image_fmt;
+    u16 image_load;
+    u8 image_fmt;
     s8 image_siz;
-    u8 pad1[4];
+    u16 image_pal;
+    u16 image_flip;
     s16 scale_w;
     s16 scale_h;
     s32 image_y_orig;
 } BgFadeSpriteObj;
 typedef struct {
-    u8 pad[0x14];
+    s32 fmt;
+    s32 pitch;
+    s32 height;
+    s32 pal_w;
+    s32 pal_h;
     s32 img_addr;
     s32 tlut_addr;
 } BgFadeTexDesc;
@@ -554,7 +555,7 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
             } else {
                 GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.level >> 7)) & BYTE_MASK);
             }
-            if (((BgSpriteFormat *)&g_gfx_bg_color_sprite)->img_fmt == GFX_IMG_FMT_CI) {
+            if (g_gfx_bg_color_sprite.image_fmt == GFX_IMG_FMT_CI) {
                 GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
                 GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, F5_PTR_ADDR(&g_gfx_bg_color_tlut_cmd));
                 GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
@@ -568,7 +569,7 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
             } else {
                 GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.bg_ch3_level >> 7)) & BYTE_MASK);
             }
-            if (((BgSpriteFormat *)&g_gfx_bg_zbuf_sprite)->img_fmt == GFX_IMG_FMT_CI) {
+            if (g_gfx_bg_zbuf_sprite.image_fmt == GFX_IMG_FMT_CI) {
                 GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
                 GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, F5_PTR_ADDR(&g_gfx_bg_alt_tlut_cmd));
                 GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
@@ -682,15 +683,15 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_NOPUSH_W0;
-        _g->w1 = F5_PTR_ADDR(((Main3dGameState *)g_game_state)->dl);
+        _g->w1 = F5_PTR_ADDR(((GfxDlWork *)g_game_state)->dl);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Main3dGameState *)g_game_state)->dl_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
         _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Main3dGameState *)g_game_state)->dl_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
         _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
@@ -731,27 +732,27 @@ void gfx_build_overlay_2d_task(void) {
         _g->w1 = F5_PTR_ADDR(&g_gfx_overlay_dl_buf_a);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Overlay2dGameState *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_DL_PUSH_W0;
         _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Overlay2dGameState *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_SETSCISSOR_W0;
         _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Overlay2dGameState *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_DL_NOPUSH_W0;
         _g->w1 = F5_PTR_ADDR(&g_gfx_overlay_dl_buf_b);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Overlay2dGameState *)g_game_state)->dl_ovl_b_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
         _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((Overlay2dGameState *)g_game_state)->dl_ovl_b_head, Gfx);
+        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
         _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }

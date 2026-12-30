@@ -151,7 +151,7 @@
      if (lerp_cnt != 0) {
 --- a/game/world/morph_vertex_anim.c
 +++ b/game/world/morph_vertex_anim.c
-@@ -332,7 +332,7 @@
+@@ -295,7 +295,7 @@
          count = n | ((n << 1) & 1);
          while (--n != -1) {
              Vec3s *v;
@@ -159,8 +159,8 @@
 +            b = *lp1;
              bn = &bones[b];
              v = F5_PTR(Vec3s, (u32)(b * 6) + F5_PTR_ADDR(frames));
-             bn->x = v->x;
-@@ -368,7 +368,7 @@
+             bn->local_tx = v->x;
+@@ -331,7 +331,7 @@
                          s16 *vp;
                          s16 t0, t1, t2;
                          s32 x, y, z;

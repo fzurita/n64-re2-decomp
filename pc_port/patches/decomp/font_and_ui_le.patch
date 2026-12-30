@@ -9,25 +9,25 @@
  #define FONT_SPRT_TAG_8             0x74808080
  #define FONT_SPRT_WH_14X14          0x000E000E
  #define FONT_ASCII8_ROW_MASK        0xE0
-@@ -261,7 +261,7 @@
+@@ -206,7 +206,7 @@
                      adv = k_font_glyph_kern_width_table[c + 1] + x;
                  }
              }
 -            s4->xy = (s2 << 16) | (s2 >> 16);
 +            s4->xy = s2;
-             s4->tag = FONT_SPRT_TAG_14;
+             s4->tag.word = FONT_SPRT_TAG_14;
              s4->u = (*p % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
              s4->clut = clut;
-@@ -346,7 +346,7 @@
+@@ -291,7 +291,7 @@
              break;
          }
-         p->tag.w = FONT_SPRT_TAG_14;
+         p->tag.word = FONT_SPRT_TAG_14;
 -        p->xy = (pos_y & HALFWORD_MASK) | (pos_x << 16);
 +        p->xy = (pos_x & HALFWORD_MASK) | (pos_y << 16);
          p->wh = FONT_SPRT_WH_14X14;
          p->u = (*str % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
-         p->tag.b.b3 = 0;
-@@ -421,7 +421,7 @@
+         p->tag.bytes.code = 0;
+@@ -366,7 +366,7 @@
                      u8 u;
                      p->tag.word = FONT_SPRT_TAG_14;
                      p->wh = FONT_SPRT_WH_14X14;
@@ -36,7 +36,7 @@
                      u = (u8)(*str % FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE;
                      p->tag.bytes.code = 0;
                      p->clut = clut;
-@@ -491,7 +491,7 @@
+@@ -436,7 +436,7 @@
              s32 ch;
              p->tag.word = FONT_SPRT_TAG_ASCII;
              p->tag.bytes.code = 0;
@@ -45,7 +45,7 @@
              ch = *s - ' ';
              p->uv.half = camutil_bswap16(((ch & BIT_MASK_5) * FONT_ASCII8_CHAR_W) | ((ch & FONT_ASCII8_ROW_MASK) << 6));
              if (p->uv.bytes.v == FONT_ASCII8_TALL_V) {
-@@ -554,7 +554,7 @@
+@@ -499,7 +499,7 @@
              }
              p->tag.word = FONT_SPRT_TAG_ASCII;
              p->tag.bytes.code = 0;
@@ -115,30 +115,30 @@
                      p++;
 --- a/game/world/actor_kinematics.c
 +++ b/game/world/actor_kinematics.c
-@@ -2046,12 +2046,14 @@
+@@ -1583,12 +1583,14 @@
      s16 ang2;
      s32 tmp;
  
--    sv.u.xy = (s32)((u16)bone->rot.u.s.x + bone->ik_rot_y) << 16;
-+    sv.u.s.x = (s16)((u16)bone->rot.u.s.x + bone->ik_rot_y);
+-    sv.u.xy = (s32)((u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y) << 16;
++    sv.u.s.x = (s16)((u16)((IkPendulumSvec *)&bone->rot_x)->u.s.x + (u16)bone->vel_y);
 +    sv.u.s.y = 0;
-     sv.z = (u16)bone->rot.z + bone->ik_rot_x;
+     sv.z = (u16)((IkPendulumSvec *)&bone->rot_x)->z + (u16)bone->col_ofs_x;
      gte_rot_matrix_zyx(&sv, &m1);
-     gte_rot_matrix_y(bone->rot.u.s.y, &m1);
-     mat = &bone->mat;
+     gte_rot_matrix_y(((IkPendulumSvec *)&bone->rot_x)->u.s.y, &m1);
+     mat = (Re2Matrix *)bone->world_mtx;
 -    sv.u.xy = (u16)len_a;
 +    sv.u.s.x = 0;
 +    sv.u.s.y = len_a;
      sv.z = 0;
      gte_apply_matrix_asm(&m1, &sv, &v1);
      d = len_b - len_a;
-@@ -2107,7 +2109,8 @@
-         bone->ik_rot_y -= ANGLE_360;
+@@ -1644,7 +1646,8 @@
+         bone->vel_y -= ANGLE_360;
      }
-     bone->rot.z = ang1;
--    bone->rot.u.xy = (s32)ang2 << 16;
-+    bone->rot.u.s.x = ang2;
-+    bone->rot.u.s.y = 0;
-     m1 = *(IkPendulumMtx *)&k_gte_identity_mtx;
-     gte_rot_matrix_zyx(&bone->rot, mat);
-     bone->rot.u.s.y = base_yaw;
+     ((IkPendulumSvec *)&bone->rot_x)->z = ang1;
+-    ((IkPendulumSvec *)&bone->rot_x)->u.xy = (s32)ang2 << 16;
++    ((IkPendulumSvec *)&bone->rot_x)->u.s.x = ang2;
++    ((IkPendulumSvec *)&bone->rot_x)->u.s.y = 0;
+     m1 = k_gte_identity_mtx;
+     gte_rot_matrix_zyx(&bone->rot_x, mat);
+     ((IkPendulumSvec *)&bone->rot_x)->u.s.y = base_yaw;

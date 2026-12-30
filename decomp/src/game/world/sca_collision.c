@@ -109,18 +109,6 @@ typedef struct {
     u16 mask;
     u32 flags;
 } ScaCollEntry;
-typedef struct ScaCollisionRoom {
-    u8 pad_0[0x20];
-    F5_PTR_CELL(void) coll;
-} ScaCollisionRoom;
-typedef struct ScaCollisionGameState {
-    u8 pad_0[0x1827c];
-    F5_PTR_CELL(void) room;
-    u8 pad_18280[0x8];
-    F5_PTR_CELL(void) actor;
-    u8 pad_1828c[0x172c];
-    F5_PTR_CELL(void) hit_list[64];
-} ScaCollisionGameState;
 typedef struct {
     s32 x;
     s32 y;
@@ -282,16 +270,6 @@ typedef struct {
     s32 padC;
 } ScaHead;
 typedef struct {
-    u32 flags;
-    u8 pad4[0x24];
-    Vec3i pos;
-    u8 pad34[0xF0];
-    s32 col_y;
-    u8 pad128[0x12];
-    u16 col_radius;
-    u8 pad13C[0x22C];
-} ScaOmodelObj;
-typedef struct {
     s16 x;
     s16 z;
     u16 w;
@@ -355,13 +333,6 @@ typedef struct {
     u32 base_y;
     u32 flags;
 } ColHeader;
-typedef struct {
-    u8 pad0[4];
-    s32 count;
-    u16 attr;
-    u16 floor_info;
-    s32 floor_mask;
-} CollElem;
 
 typedef s32 (*ScaPushoutHandlerFn)(Re2Actor *, s32, ScaCollEntry *);
 
@@ -372,7 +343,7 @@ extern F5_PTR_CELL(F5_PTR_CELL(ScaCollEntry)) g_sca_hit_list_cursor;
 extern s32 g_sca_saved_actor_x;
 extern s32 g_sca_saved_actor_z;
 extern s16 g_sca_object_hit_bits[];
-extern ScaOmodelObj g_omodel_array[];
+extern Re2OmodelWork g_omodel_array[];
 extern Re2GameStateSaveHi g_game_state_save_hi;
 extern s32 g_sca_query_floor_y;
 extern s32 g_sca_query_hit_flags;
@@ -392,8 +363,8 @@ extern s32 gte_rsin(s16);
 extern s32 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_u32(s32);
 extern void camutil_rotate_vec_y_mtx(s32, void *, void *, void *);
-extern s32 col_point_vs_omodel(Vec3i *, ScaOmodelObj *, s32, s32);
-extern void omodel_update_bounds(ScaOmodelObj *);
+extern s32 col_point_vs_omodel(Vec3i *, Re2OmodelWork *, s32, s32);
+extern void omodel_update_bounds(Re2OmodelWork *);
 s32 sca_pushout_box(Re2Actor *actor, s32 radius, ScaPushBox *box);
 s32 sca_apply_pushout_clamp(Re2Actor *actor, s32 prev_pos_ptr, s32 push_x, s32 push_z);
 s32 sca_test_diag_sw(ScaCheckPos3 *pos, s32 radius, ScaPushBox *box);
@@ -421,16 +392,16 @@ s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32
     s32 px, pz;
     u32 lo_mask;
     s32 area_mask;
-    ScaCollisionGameState *sys;
+    Re2GameState *sys;
 
-    sys = (ScaCollisionGameState *)g_game_state;
-    F5_PTR_SET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry), sys->hit_list);
+    sys = (Re2GameState *)g_game_state;
+    F5_PTR_SET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry), (F5_PTR_CELL(ScaCollEntry) *)&sys->sca_hit_box);
     F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
     px = pos->x;
     pz = pos->z;
-    p = F5_PTR_GET(F5_PTR_GET(sys->room, ScaCollisionRoom)->coll, ScaCollEntry);
+    p = F5_PTR_GET(F5_PTR_GET(sys->rdt_hdr, Re2RdtHeader)->sca_table, ScaCollEntry);
     end = p + ((ColHdr *)p)->count;
-    actor = F5_PTR_GET(sys->actor, Re2Actor);
+    actor = F5_PTR_GET(sys->cur_actor_ptr, Re2Actor);
     lo_mask = attr_mask & HALFWORD_MASK;
     attr_mask >>= SCA_ATTR_MASK_HI_SHIFT;
     area_mask = sca_calc_quadrant_mask(px, pz, p->x, p->z);
@@ -1576,21 +1547,21 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
     }
 
     if (skip_omodel == 0) {
-        ScaOmodelObj *obj;
-        for (obj = g_omodel_array; obj != F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, ScaOmodelObj); obj++) {
-                do { if ((obj->flags & 1) && pos != &obj->pos) {
+        Re2OmodelWork *obj;
+        for (obj = g_omodel_array; obj != F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); obj++) {
+                do { if ((obj->flags & 1) && pos != (Vec3i *)&obj->pos_x) {
                     omodel_update_bounds(obj);
                     if (col_point_vs_omodel(pos, obj, radius, 0) != 0) {
                         s32 cy;
-                        if ((obj->col_y - obj->col_radius) < pos->y) {
+                        if ((obj->col_pos_y - obj->col_size_y) < pos->y) {
                             goto check_bot;
                         }
-                        cy = obj->col_y - obj->col_radius;
+                        cy = obj->col_pos_y - obj->col_size_y;
                         goto set_min;
 check_bot:
-                        if ((obj->col_y + obj->col_radius) >= pos->y) {
-                            if ((F5_PTR_ADDR(obj) << 1) & 1U) { obj->col_y = 0; }
-                            cy = obj->col_y - obj->col_radius;
+                        if ((obj->col_pos_y + obj->col_size_y) >= pos->y) {
+                            if ((F5_PTR_ADDR(obj) << 1) & 1U) { obj->col_pos_y = 0; }
+                            cy = obj->col_pos_y - obj->col_size_y;
                             do { g_sca_query_hit_flags |= 1;
                             if (cy < g_sca_query_ceil_y) {
                                 g_sca_query_ceil_y = cy;
@@ -2085,22 +2056,22 @@ s32 sca_get_entry_bottom_y(ScaCollEntry *entry) {
 }
 
 void sca_collect_entries(s32 area_mask, s32 attr_mask, s32 floor_mask) {
-    ScaCollisionGameState *g = (ScaCollisionGameState *)g_game_state;
-    F5_PTR_CELL(CollElem) *dst = g->hit_list;
-    CollElem *p;
-    CollElem *end;
+    Re2GameState *g = (Re2GameState *)g_game_state;
+    F5_PTR_CELL(ColBox) *dst = (F5_PTR_CELL(ColBox) *)&g->sca_hit_box;
+    ColBox *p;
+    ColBox *end;
     s32 cnt;
 
-    F5_PTR_SET(*dst, CollElem, NULL);
-    p = F5_PTR_GET(F5_PTR_GET(g->room, ScaCollisionRoom)->coll, CollElem);
+    F5_PTR_SET(*dst, ColBox, NULL);
+    p = F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->sca_table, ColBox);
     cnt = 0;
-    end = p + p->count;
+    end = p + ((ColHdr *)p)->count;
     goto next;
 loop:
     if ((p->floor_info & area_mask) && (p->attr & attr_mask) && (p->floor_mask & floor_mask)) {
-        F5_PTR_SET(*dst++, CollElem, p);
+        F5_PTR_SET(*dst++, ColBox, p);
         cnt++;
-        F5_PTR_SET(*dst, CollElem, NULL);
+        F5_PTR_SET(*dst, ColBox, NULL);
         if (cnt == SCA_COLLECT_MAX_ENTRIES) {
             return;
         }

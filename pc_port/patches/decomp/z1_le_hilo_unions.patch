@@ -1569,16 +1569,16 @@
      u8 pad0[0x19AA8];
 --- a/game/esp/esp_cmd_proj.c
 +++ b/game/esp/esp_cmd_proj.c
-@@ -255,8 +255,8 @@
+@@ -164,8 +164,8 @@
      union {
          s16 phase_timer;
          struct {
 +            s8 drift_dir;
-             s8 pad42;
+             s8 hi_byte;
 -            s8 drift_dir;
          } b;
      } u42;
-     u8 pad44[6];
+     s16 rot_x;
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
 @@ -147,8 +147,8 @@
@@ -1741,7 +1741,7 @@
      u8 pad1AC[0x44];
 --- a/game/scd/scd_vm_core.c
 +++ b/game/scd/scd_vm_core.c
-@@ -267,8 +267,8 @@
+@@ -214,8 +214,8 @@
      u16 value;
  } ScdPartsSetCmd;
  typedef struct {
@@ -1751,7 +1751,7 @@
      u8 pad04[0x54];
      u16 rot_x;
      u16 rot_y;
-@@ -965,8 +965,8 @@
+@@ -646,8 +646,8 @@
  void scd_apply_alu_op(u32 alu_op, u16 *dst_ptr, s32 rhs_val);
  void scd_set_active_cut(s32 cut_id);
  typedef struct {
@@ -1763,7 +1763,7 @@
      u8 routine_2;
 --- a/game/sys/sound_manager.c
 +++ b/game/sys/sound_manager.c
-@@ -104,8 +104,8 @@
+@@ -85,8 +85,8 @@
  typedef union {
      s32 w;
      struct {

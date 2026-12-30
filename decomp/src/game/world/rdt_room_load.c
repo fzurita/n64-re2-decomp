@@ -122,7 +122,9 @@ typedef struct {
     F5_PTR_CELL(u8) pScdX;
     F5_PTR_CELL(u8) pScd;
     F5_PTR_CELL(u8) pEspIds;
-    u8 pad54[0x14];
+    u8 pad54[0x0C];
+    F5_PTR_CELL(struct RdtCompactHdr) compact_hdr;
+    u8 pad64[4];
     RidEntry rid_buf[1];
 } RdtHdr;
 typedef struct {
@@ -141,17 +143,14 @@ typedef struct {
     u8 equip_slot;
     u8 pad2B7[5];
 } RdtPlayerWork;
-typedef struct {
-    s32 flags;
-    u8 pad04[0x364];
-} RdtObjectWork;
+typedef void (*RdtEnemyInitFn)(Re2Actor *);
 typedef u16 RdtCamCutRow[16];
 typedef struct {
     u8 pad0[0x1827C];
     F5_PTR_CELL(RdtHdr) rdt;
     F5_PTR_CELL(u8) rdt_base;
     F5_PTR_CELL(u8) rdt_end;
-    F5_PTR_CELL(RdtPlayerWork) pPlayer;
+    F5_PTR_CELL(void) pPlayer;
     F5_PTR_CELL(F5_PTR_CELL(void)) actor_list_end;
     u8 pad18290[0x1724];
     F5_PTR_CELL(RdtCamCutRow) cam_cut_flags;
@@ -160,17 +159,19 @@ typedef struct {
     u32 sys_flags;
     u8 pad19A40[0x1C];
     s32 status_flags;
-    u8 pad19A60[0x16];
+    u32 sys_flags_b;
+    u8 pad19A64[0x12];
     u8 active_em_count;
     u8 pad19A77[9];
     RdtPlayerWork player;
     F5_PTR_CELL(void) actor_ptrs[33];
-    u8 pad19DC0[0x482];
+    F5_FPTR_CELL(RdtEnemyInitFn) fn_tbl[1];
+    u8 pad19DC4[0x47E];
     s16 item_work_cnt;
     s16 pad1A244;
     s16 obj_work_cnt;
-    RdtObjectWork obj_works[32];
-    F5_PTR_CELL(RdtObjectWork) obj_work_cur;
+    Re2OmodelWork obj_works[32];
+    F5_PTR_CELL(Re2OmodelWork) obj_work_cur;
     u8 pad20F4C[0x24];
     u8 dummy_actor_buf[0x51F];
     u8 saved_equip_slot;
@@ -192,38 +193,10 @@ typedef struct {
     u32 off0;
     u32 off1;
 } RdtCompactEntry;
-typedef struct {
+typedef struct RdtCompactHdr {
     u32 table_off;
     u32 entry_cnt;
 } RdtCompactHdr;
-typedef struct {
-    u8 pad0[0x60];
-    F5_PTR_CELL(RdtCompactHdr) compact_hdr;
-} RdtCompactRoot;
-typedef struct {
-    u32 flags;
-    u32 state_word;
-    u8 actor_id;
-    u8 pad9[0x1A1];
-    u16 spawn_flags;
-    u8 pad1AC[0x3C];
-    s8 anim_id;
-    u8 pad1E9[0xB];
-    s16 init_anim_state;
-    u16 init_pose_param;
-    u8 pad1F8[0x70];
-    u16 pose_param;
-} RdtEnemyInitActor;
-typedef void (*RdtEnemyInitFn)(RdtEnemyInitActor *);
-typedef struct {
-    u8 pad0[0x18288];
-    F5_PTR_CELL(RdtEnemyInitActor) cur;
-    F5_PTR_CELL(F5_PTR_CELL(RdtEnemyInitActor)) end;
-    u8 pad18290[0x17D0];
-    u32 sys_flags_b;
-    u8 pad19A64[0x35C];
-    F5_FPTR_CELL(RdtEnemyInitFn) fn_tbl[1];
-} RdtEnemyInitGameState;
 
 extern u16 g_vram_tex_page_id;
 extern F5_PTR_CELL(F5_PTR_CELL(u8)) k_rdt_esp_id_list_ptrs[];
@@ -254,7 +227,7 @@ extern u8 k_rdt_rand_item_omd_list[];
 extern u8 g_stat_work_room_entered_flag;
 extern u8 g_gameloop_ctrl[];
 extern u8 g_rdt_room_load_pad_flag;
-extern F5_PTR_CELL(RdtEnemyInitActor) g_npc_enemy_ptr_list[];
+extern F5_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
 extern F5_PTR_CELL(u8) g_arena_room_scratch_buf;
 extern RdtLoadGameState g_game_state;
 
@@ -338,7 +311,7 @@ void rdt_room_load_all(void) {
     } while (i != 0);
     g->item_work_cnt = 0;
     g->obj_work_cnt = 0;
-    F5_PTR_SET(g->obj_work_cur, RdtObjectWork, &g->obj_works[0]);
+    F5_PTR_SET(g->obj_work_cur, Re2OmodelWork, &g->obj_works[0]);
     do {
         g->obj_works[i].flags = 0;
         i++;
@@ -853,7 +826,7 @@ void rdt_room_load_all(void) {
         F5_PTR_SET(g->rdt_end, u8, F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8));
     }
     STEP();
-    F5_PTR_SET(g->pPlayer, RdtPlayerWork, &g->player);
+    F5_PTR_SET(g->pPlayer, void, &g->player);
     g->player.state_word = 0;
     pl_main_update(&g->player);
     STEP();
@@ -898,7 +871,7 @@ void rdt_room_reset_heap(void) {
     task_sleep(1);
 }
 
-#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCompactRoot)->compact_hdr, RdtCompactHdr)
+#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtHdr)->compact_hdr, RdtCompactHdr)
 #define ENT(h, idx) ((RdtCompactEntry *)((u8 *)((RdtCompactEntry *)(h) + (idx)) + (h)->table_off))
 void rdt_room_compact_models(void) {
     Re2GameState *g = (Re2GameState *)&g_game_state;
@@ -953,39 +926,39 @@ void rdt_room_compact_models(void) {
 }
 
 void rdt_room_init_enemies(void) {
-    F5_PTR_CELL(RdtEnemyInitActor) *pp;
+    F5_PTR_CELL(Re2Actor) *pp;
     s32 flag;
 
-    if (((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b & RDT_SYS_FLAG_ENEMY_FREEZE) {
-        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b &= ~RDT_SYS_FLAG_ENEMY_FREEZE;
+    if (g_game_state.sys_flags_b & RDT_SYS_FLAG_ENEMY_FREEZE) {
+        g_game_state.sys_flags_b &= ~RDT_SYS_FLAG_ENEMY_FREEZE;
         flag = 1;
     } else {
         flag = 0;
     }
     pp = g_npc_enemy_ptr_list;
-    if (pp != F5_PTR_GET(((RdtEnemyInitGameState *)&g_game_state)->end, F5_PTR_CELL(RdtEnemyInitActor))) {
+    if (pp != F5_PTR_GET(g_game_state.actor_list_end, F5_PTR_CELL(Re2Actor))) {
         do {
-            RdtEnemyInitActor *ent = F5_PTR_GET(*pp, RdtEnemyInitActor);
-            F5_PTR_SET(((RdtEnemyInitGameState *)&g_game_state)->cur, RdtEnemyInitActor, ent);
-            if (ent->flags & BE_FLAG_ALIVE) {
-                u16 tmp = ent->spawn_flags;
-                s32 init_anim = ent->init_anim_state;
+            Re2Actor *ent = F5_PTR_GET(*pp, Re2Actor);
+            F5_PTR_SET(g_game_state.pPlayer, void, ent);
+            if (ent->be_flg & BE_FLAG_ALIVE) {
+                u16 tmp = ent->status_flags;
+                s32 init_anim = ent->timer;
                 u32 saved;
-                ent->spawn_flags = tmp & S16_MAX_VAL;
+                ent->status_flags = tmp & S16_MAX_VAL;
                 saved = (u16)(tmp & S16_SIGN_BIT);
-                F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 if (init_anim != 0) {
-                    ent->state_word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
-                    ent->anim_id = init_anim;
-                    ent->pose_param = ent->init_pose_param;
-                    F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                    ent->routine.word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
+                    ent->anim_state.sbytes.routine_0 = init_anim;
+                    ent->ctrl_flg = (u16)ent->turn_step;
+                    F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 }
-                ent->spawn_flags |= saved;
+                ent->status_flags |= saved;
             }
             pp++;
-        } while (pp != F5_PTR_GET(((RdtEnemyInitGameState *)&g_game_state)->end, F5_PTR_CELL(RdtEnemyInitActor)));
+        } while (pp != F5_PTR_GET(g_game_state.actor_list_end, F5_PTR_CELL(Re2Actor)));
     }
     if (flag) {
-        ((RdtEnemyInitGameState *)&g_game_state)->sys_flags_b |= RDT_SYS_FLAG_ENEMY_FREEZE;
+        g_game_state.sys_flags_b |= RDT_SYS_FLAG_ENEMY_FREEZE;
     }
 }

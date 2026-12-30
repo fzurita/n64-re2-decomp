@@ -32,18 +32,6 @@
 #define ESP_QUAD_POOL_SLOT_COUNT    0x300
 #define ESP_PACKED_HALFWORD_SHIFT   16
 
-typedef struct EspRendererEsprndQuadPoolBuf {
-    u8 pad_0[0x22];
-    s16 active_flag;
-    u8 pad_24[0x77dc];
-    F5_PTR_CELL(void) ptr;
-} EspRendererEsprndQuadPoolBuf;
-typedef struct {
-    u8 pad0[0x24];
-    F5_PTR_CELL(u8) cam_cuts;
-    u8 pad28[0x42];
-    u16 cam_proj_h;
-} EspRoomCamData;
 typedef struct {
     s32 x;
     s32 y;
@@ -54,39 +42,24 @@ typedef struct {
     Vec3i t;
 } EspMatrix;
 typedef struct {
+    u16 end_flg;
+    u16 cam_proj_h;
+    s32 view_p[3];
+    s32 view_r[3];
+    F5_PTR_CELL(u8) pri_ptr;
+} EspCamCutEntry;
+typedef struct {
     u8 uv_start_idx;
     u8 quad_count;
     u8 frame_flags;
     u8 tile_size;
-    u8 pad04[4];
-} EspSpriteFrameInfo;
-typedef struct {
-    u8 pad0[0x18];
-    u16 slot_flags;
-    u8 pad1A[7];
-    u8 cur_frame_idx;
-    u8 pad22[2];
     s16 ofs_x;
     s16 ofs_y;
-    s16 ofs_z;
-    u8 pad2A[2];
-    s16 base_x;
-    s16 base_y;
-    s16 base_z;
-    u8 pad32[2];
-    s16 world_x;
-    s16 world_y;
-    s16 world_z;
-    u8 pad3A[0xA];
-    s32 rot_vec_xy;
-    s32 rot_vec_z;
-    EspMatrix parent_mtx;
-    u8 pad6C[4];
-    F5_PTR_CELL(EspSpriteFrameInfo) frame_info_tbl;
-    u8 pad74[8];
-} EspWorkSlot;
+} EspSpriteFrameInfo;
 typedef struct {
-    u8 pad_0[3];
+    u8 r;
+    u8 g;
+    u8 b;
     u8 clut_code;
     u32 xy0;
     u32 uv0;
@@ -99,38 +72,22 @@ typedef struct {
     F5_PTR_CELL(void) tex_desc;
 } EspQuadPoly;
 typedef struct {
-    u8 pad_00[0x22];
-    s16 active_flag;
-    u8 pad_24[4];
-} EspQuadPoolSlot;
-typedef struct {
-    u8 pad_0[4];
-    u16 scale_x;
-    u16 scale_y;
-    u8 pad_8[0x14];
-    u8 tex_id;
-    u8 pad_1D;
-    u8 sub_id;
-    u8 pad_1F[0x13];
-    u16 blend_mode;
-    u8 world_pos_bytes[6];
-    u16 size_scale;
-    u8 pad_3C[0x38];
-    F5_PTR_CELL(u8) uv_table;
-} EspBillboardWork;
+    EspQuadPoly slots[ESP_QUAD_POOL_SLOT_COUNT];
+    F5_PTR_CELL(void) ptr;
+} EspQuadPoolBuf;
 typedef struct {
     u16 tpage;
     u16 clut_id;
 } EspTexClutEntry;
 typedef struct {
-    u8 pad[0x1C];
+    s32 flags;
+    s32 width;
+    s32 height;
+    s32 clut_w;
+    s32 clut_h;
+    F5_PTR_CELL(u8) pixel_ptr;
+    F5_PTR_CELL(u8) clut_ptr;
 } EspTexDescriptor;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
 typedef struct {
     u32 tag;
     u32 xy0;
@@ -149,18 +106,11 @@ typedef struct {
     s8 x;
     s8 y;
 } EspSpriteUvEntry;
-typedef struct {
-    u16 tpage;
-    u16 clut_id;
-} EspOrientedClutEntry;
-typedef struct {
-    u8 raw[0x1C];
-} EspOrientedTexDesc;
 
 extern EspMatrix g_cam_view_mtx;
 extern EspMatrix g_cam_mirror_view_mtx;
-extern EspWorkSlot g_esp_slot_pool[96];
-extern EspWorkSlot g_esprnd_work_slots_base[];
+extern Re2EspWork g_esp_slot_pool[96];
+extern Re2EspWork g_esprnd_work_slots_base[];
 extern u8 g_esprnd_quad_pool_half_end[];
 extern u8 g_game_state[];
 extern u8 g_esprnd_quad_pool_buf[];
@@ -179,11 +129,11 @@ extern s32 gte_calc_cam_dist(s32 *);
 extern s16 gte_read_screen_z(void);
 extern void gte_rot_trans_pers(void *);
 extern void gte_read_sxy_packed(void *);
-extern void gte_rot_trans_pers3(SVECTOR *, SVECTOR *, SVECTOR *);
+extern void gte_rot_trans_pers3(Re2SVec *, Re2SVec *, Re2SVec *);
 extern void gte_read_sxy3_packed(void *, void *, void *);
 extern void *prim_draw_poly_ft4_quad(void *, void *, u8);
 s32 esprnd_build_all_effects(void);
-u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx);
+u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, Re2EspWork *work, u32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx);
 void esprnd_emit_oriented_quads(Re2EspWork *work, s32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx);
 
 void esprnd_render_if_enabled(void) {
@@ -195,7 +145,7 @@ void esprnd_render_if_enabled(void) {
 }
 
 void esprnd_reset_quad_cursor(void) {
-    F5_PTR_SET(((EspRendererEsprndQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
+    F5_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
 }
 
 s32 esprnd_build_all_effects(void) {
@@ -207,7 +157,7 @@ s32 esprnd_build_all_effects(void) {
     s32 unused_param;
     u32 cam_proj_scale;
     s32 mtx_dirty;
-    EspWorkSlot *p;
+    Re2EspWork *p;
     u8 *dst;
     Re2GameState *g;
     EspMatrix *mat0;
@@ -219,8 +169,8 @@ s32 esprnd_build_all_effects(void) {
     g = (Re2GameState *)g_game_state;
     dst = g_esprnd_quad_pool_buf;
     {
-        u8 *cam = (u8 *)F5_PTR_GET(g->rdt_hdr, EspRoomCamData);
-        cam_proj_scale = ((EspRoomCamData *)(cam + (((Re2GameState *)g_game_state)->cam_id << 5)))->cam_proj_h >> 7;
+        u8 *cam = F5_PTR_GET(g->rdt_hdr, u8);
+        cam_proj_scale = ((EspCamCutEntry *)(cam + (((Re2GameState *)g_game_state)->cam_id << 5) + 0x68))->cam_proj_h >> 7;
     }
     p = g_esprnd_work_slots_base;
     cull_quad_ptr = g->room_light_ptr;
@@ -233,16 +183,16 @@ loop:
     p--;
     {
         u16 flags;
-        mode = p->world_x;
-        a2 = p->world_y;
-        a6 = p->world_z;
+        mode = p->pos_x;
+        a2 = p->pos_y;
+        a6 = p->pos_z;
         m2.t.x = mode;
         m2.t.y = a2;
         m2.t.z = a6;
         if (((u32)a2 << 1) & 1U) { a2 += 1; }
-        flags = p->slot_flags;
+        flags = p->be_flg;
         if (flags != 0) {
-            EspSpriteFrameInfo *info = &F5_PTR_GET(p->frame_info_tbl, EspSpriteFrameInfo)[p->cur_frame_idx];
+            EspSpriteFrameInfo *info = &F5_PTR_GET(p->keyframe_tbl, EspSpriteFrameInfo)[p->anim_frame];
             s32 cnt = info->quad_count;
             if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, F5_PTR(void, cull_quad_ptr)) != 0) {
                 if (cnt != 0) {
@@ -253,21 +203,21 @@ loop:
                     a2 = info->tile_size;
                     a6 = info->uv_start_idx;
                     if (flags & ESP_SLOT_FLAG_ORIENTED) {
-                        m2.t.x = p->base_x + p->ofs_x;
-                        m2.t.y = p->base_y + p->ofs_y;
-                        m2.t.z = p->base_z + p->ofs_z;
-                        gte_rot_matrix_yxz(&p->rot_vec_xy, &m2);
-                        gte_comp_matrix_asm(&p->parent_mtx, &m2, &m3);
+                        m2.t.x = p->local_x + p->ofs_x;
+                        m2.t.y = (s16)p->rel_y + p->ofs_y;
+                        m2.t.z = (s16)p->rel_z + p->ofs_z;
+                        gte_rot_matrix_yxz((s32 *)&p->rot_x, &m2);
+                        gte_comp_matrix_asm((EspMatrix *)&p->world_mtx_origin, &m2, &m3);
                         gte_comp_matrix_asm(mat0, &m3, &m1);
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
                         if (((Re2GameState *)g_game_state)->status_flg & ESP_EVENT_FLAG_MIRROR) {
                             if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + F5_PTR_ADDR(dst) < F5_PTR_ADDR(end_buf)) {
-                                esprnd_emit_oriented_quads((Re2EspWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
-                                pos2.x = p->world_x;
-                                pos2.y = p->world_y;
-                                pos2.z = p->world_z;
-                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, EspRoomCamData)->cam_cuts, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
+                                esprnd_emit_oriented_quads(p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
+                                pos2.x = p->pos_x;
+                                pos2.y = p->pos_y;
+                                pos2.z = p->pos_z;
+                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
                                     gte_comp_matrix_asm(mat1, &m3, &m1);
                                     gte_set_rot_matrix(&m1);
                                     gte_set_trans_matrix(&m1);
@@ -275,14 +225,14 @@ loop:
                                 }
                                 mtx_dirty = 1;
                             } else {
-                                p->slot_flags = 0;
+                                p->be_flg = 0;
                             }
                         } else if (dst + cnt * ESP_QUAD_POLY_SIZE < end_buf) {
                         call_e04:
-                            esprnd_emit_oriented_quads((Re2EspWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
+                            esprnd_emit_oriented_quads(p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
                             mtx_dirty = 1;
                         } else {
-                            p->slot_flags = 0;
+                            p->be_flg = 0;
                         }
                     } else {
                         if (mtx_dirty != 0) {
@@ -294,28 +244,28 @@ loop:
                             s32 sz = cnt * ESP_QUAD_POLY_SIZE;
                             u8 *next = dst + sz;
                             if (next + sz < end_buf) {
-                                if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, (EspBillboardWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
+                                if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
                                     dst = next;
                                 }
-                                pos2.x = p->world_x;
-                                pos2.y = p->world_y;
-                                pos2.z = p->world_z;
-                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, EspRoomCamData)->cam_cuts, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
+                                pos2.x = p->pos_x;
+                                pos2.y = p->pos_y;
+                                pos2.z = p->pos_z;
+                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
                                     gte_set_rot_matrix(mat1);
                                     gte_set_trans_matrix(mat1);
-                                    if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, (EspBillboardWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
+                                    if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
                                         dst += sz;
                                     }
                                     mtx_dirty = 1;
                                 }
                             } else {
-                                p->slot_flags = 0;
+                                p->be_flg = 0;
                             }
                         } else {
                             u8 *next = dst + cnt * ESP_QUAD_POLY_SIZE;
                             if (next >= end_buf) {
-                                p->slot_flags = 0;
-                            } else if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, (EspBillboardWork *)p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
+                                p->be_flg = 0;
+                            } else if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
                                 dst = next;
                             }
                         }
@@ -327,12 +277,12 @@ loop:
     if (p != g_esp_slot_pool) {
         goto loop;
     }
-    F5_PTR_SET(((EspRendererEsprndQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, dst);
+    F5_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, dst);
     ((Re2GameState *)g_game_state)->ot_cur = prim_draw_ft4_batch_sorted(((Re2GameState *)g_game_state)->ot_cur, g_esprnd_quad_pool_buf, dst);
     return ((Re2GameState *)g_game_state)->ot_cur;
 }
 
-u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx) {
+u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, Re2EspWork *work, u32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx) {
     struct { s32 a; s32 b; } sp;
     u32 w_scaled;
     u32 h_scaled;
@@ -352,9 +302,9 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 t
     u32 sub;
     u8 *p;
 
-    id = work->tex_id;
-    gte_rot_trans_pers(&work->world_pos_bytes);
-    tmp2 = work->size_scale;
+    id = work->bank_id;
+    gte_rot_trans_pers(&work->pos_x);
+    tmp2 = work->base_scale;
     t_scale = (s32)(tile_size * tmp2) * cam_proj_scale;
     tile_v_step = tile_size << 8;
     sp.b = quad_count;
@@ -392,7 +342,7 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, EspBillboardWork *work, u32 t
         tile_v_step -= ESP_TILE_V_UNIT;
     }
 
-    sub = work->sub_id;
+    sub = work->sub_id_flags;
     if (id == 3 || id == 4) {
         if (sub & 1) {
             code = 2;
@@ -481,7 +431,7 @@ loop:
 
 void esprnd_emit_oriented_quads(Re2EspWork *work, s32 tile_size, s32 quad_count, s32 cam_proj_scale, s32 unused_param, s32 prim_mode, s32 uv_start_idx) {
     QuadPkt pkt;
-    SVECTOR v[4];
+    Re2SVec v[4];
     s32 sx, sy;
     u32 dx, dy;
     union {
@@ -566,13 +516,13 @@ loop:
 }
 
 void esprnd_init_quad_pool(void) {
-    EspQuadPoolSlot *slot;
+    EspQuadPoly *slot;
     s32 count;
 
-    slot = (EspQuadPoolSlot *)g_esprnd_quad_pool_buf;
+    slot = ((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->slots;
     count = ESP_QUAD_POOL_SLOT_COUNT;
     do {
-        slot->active_flag = 0;
+        ((s16 *)slot)[ESP_POLY_S16_FLAG_IDX] = 0;
         count -= 1;
         slot += 1;
     } while (count != 0);

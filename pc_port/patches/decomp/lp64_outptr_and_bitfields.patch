@@ -1,19 +1,15 @@
 --- a/game/world/actor_kinematics.c
 +++ b/game/world/actor_kinematics.c
-@@ -242,8 +242,8 @@
-     s16 pad;
- } KinGrappleOfsSvec;
+@@ -146,22 +146,22 @@
+     u16 vz;
+ } KinGrappleSvec;
  typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
 -typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
--typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
 +typedef struct { u16 hdr_b; u16 hdr_a; u16 hdr_d; u16 hdr_c; } KinRootSampleIn;
-+typedef struct { u8 pad0[6]; u16 hdr_c; u16 hdr_f; u16 hdr_e; } KinRootSampleFrame;
  typedef struct {
-     u8 pad0[0x1E0];
-     s16 spd_x;
-@@ -263,24 +263,24 @@
-     s16 root_prev_z;
- } KinRootDeltaActor;
+     u16 frame_data_off;
+     u32 stride_word;
+ } KinRootDeltaDataHdr;
  typedef struct {
 +    u32 cnt : 16;
      u32 off : 16;
@@ -31,17 +27,18 @@
 -    u16 hdr_f;
  } KinRootDeltaFrame;
  typedef struct {
-     u8 pad[0x18270];
      union {
-         s32 w;
-         struct {
-+            u16 lo;
-             u16 hi;
--            u16 lo;
-         } h;
-     } rng_seed;
- } KinGameStateRand;
-@@ -1176,7 +1176,7 @@
+@@ -176,8 +176,8 @@
+ typedef union {
+     s32 w;
+     struct {
++        u16 lo;
+         u16 hi;
+-        u16 lo;
+     } h;
+ } KinRngSeed;
+ typedef union {
+@@ -713,7 +713,7 @@
      {
          u32 off1 = idx * 4;
          mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
@@ -50,56 +47,56 @@
          frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
      }
      x = frame->hdr_c;
-@@ -1194,7 +1194,7 @@
-             actor->root_prev_z = z;
-             off2 = actor->move_no * 4;
+@@ -731,7 +731,7 @@
+             ((KinRootPrev *)actor->pad_2a8)->z = z;
+             off2 = actor->anim_state.bytes.routine_0 * 4;
              mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
 -            frame = (KinRootDeltaFrame *)(anim_data + *(u16 *)anim_data);
 +            frame = (KinRootDeltaFrame *)(anim_data + ((u16 *)anim_data)[1]);
              frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
-             actor->root_prev.xy.x += frame->hdr_c;
-             actor->root_prev.xy.y += frame->hdr_f;
-@@ -1317,7 +1317,7 @@
+             ((KinRootPrev *)actor->pad_2a8)->u.xy.x += frame->hdr_c;
+             ((KinRootPrev *)actor->pad_2a8)->u.xy.y += frame->hdr_f;
+@@ -854,7 +854,7 @@
      }
  }
  
--void shadow_alloc_slot(ShadowAllocSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
-+void shadow_alloc_slot(F5_PTR_CELL(ShadowAllocSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
+-void shadow_alloc_slot(ShadowSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
++void shadow_alloc_slot(F5_PTR_CELL(ShadowSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
  
-     ShadowAllocSlot *slot;
+     ShadowSlot *slot;
      s32 rem;
-@@ -1330,16 +1330,16 @@
+@@ -867,16 +867,16 @@
              rem -= 1;
              slot++;
              if (rem == 0) {
 -                *out_slot = NULL;
-+                F5_PTR_SET(*out_slot, ShadowAllocSlot, NULL);
++                F5_PTR_SET(*out_slot, ShadowSlot, NULL);
                  return;
              }
          } while (slot->flags != 0);
      }
      if (rem == 0) {
 -        *out_slot = NULL;
-+        F5_PTR_SET(*out_slot, ShadowAllocSlot, NULL);
++        F5_PTR_SET(*out_slot, ShadowSlot, NULL);
          return;
      }
 -    *out_slot = slot;
-+    F5_PTR_SET(*out_slot, ShadowAllocSlot, slot);
++    F5_PTR_SET(*out_slot, ShadowSlot, slot);
      slot->flags = 5;
      F5_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
      if (color_rgb != 0) {
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c
-@@ -1071,7 +1071,7 @@
+@@ -894,7 +894,7 @@
      if (((u32)pass << 1) & 1U) { g13->cam_state_word = pass; }
  }
  
--void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
-+void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
+-void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
++void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
      u32 cur;
      u16 *p;
      u32 *out1;
-@@ -1083,7 +1083,7 @@
+@@ -906,7 +906,7 @@
      cur = (F5_PTR_ADDR(alloc_addr) + 3) & ~3;
      if (table_offset < 0) {
          *out_tex_addrs = 0;
@@ -108,7 +105,7 @@
          return F5_PTR(void, cur);
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
-@@ -1095,14 +1095,14 @@
+@@ -918,14 +918,14 @@
      }
      if (cnt1 == 0) {
          *out_tex_addrs = 0;
@@ -125,16 +122,16 @@
      cur += cnt1 * cnt2 * 4;
      j = 0;
      while (1) {
-@@ -1151,7 +1151,7 @@
+@@ -974,7 +974,7 @@
      return F5_PTR(void, (cur + 7) & ~7);
  }
  
--u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
-+u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
+-u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
++u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
      u32 cur;
      u16 *p;
      u16 *p2;
-@@ -1164,7 +1164,7 @@
+@@ -987,7 +987,7 @@
      cur = (alloc_addr + 3) & ~3;
      if (table_offset < 0) {
          *out_tex_addrs = 0;
@@ -143,7 +140,7 @@
          return cur;
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
-@@ -1179,14 +1179,14 @@
+@@ -1002,14 +1002,14 @@
      }
      if (cnt == 0) {
          *out_tex_addrs = 0;
@@ -234,9 +231,9 @@
      u8 pad0[0x19A78];
 --- a/enemies/licker_lab/em_licker_lab_util.c
 +++ b/enemies/licker_lab/em_licker_lab_util.c
-@@ -189,10 +189,10 @@
-     s16 pad;
- } LickerBloodVec3s;
+@@ -100,10 +100,10 @@
+     s32 words[0x7000];
+ } LickerGameStateWords;
  typedef struct {
 +    u32 a : 8;
 +    u32 b : 8;
@@ -246,5 +243,5 @@
 -    u32 b : 8;
 -    u32 a : 8;
  } LickerBloodColorState;
- typedef struct LickerLabUtilGameState {
-     u8 pad_0[0x199b8];
+ typedef struct { u8 count, base_a, base_b, rand_cnt, fx_id, fx_sub; u16 fx_param; } LickerDamageFxDesc;
+ typedef struct { s16 x, y, z, part; } LickerDamageFxEntry;
