@@ -656,31 +656,9 @@ int pc_virtual_advance_next_event(void)
                 g_stop_poller = 1;
                 return 0;
             }
-            int st_slot = 0;
-            int st_act = pc_interactive_pop_state_action(&st_slot);
-            if (st_act != 0) {
-                char dir[512], spath[1024];
-                dir[0] = 0;
-                const char *cfgp = pc_config_path();
-                if (cfgp && cfgp[0]) {
-                    snprintf(dir, sizeof(dir), "%s", cfgp);
-                    char *sl = strrchr(dir, '/');
-                    char *bs = strrchr(dir, '\\');
-                    if (bs && (!sl || bs > sl)) sl = bs;
-                    if (sl) *sl = 0;
-                }
-                if (!dir[0]) pc_config_exe_dir(dir, sizeof(dir));
-                pc_state_slot_path(dir[0] ? dir : ".", st_slot, spath, sizeof(spath));
-                ensure_parent_dir(spath);
-                if (st_act == 1) pc_state_request_save(spath, st_slot);
-                else if (st_act == 2) pc_state_request_load(spath, st_slot);
-            }
-            char smsg[160];
-            int serr = 0;
-            if (pc_state_poll_result(smsg, sizeof(smsg), &serr)) {
-                pc_interactive_notify_state_result(strstr(smsg, "Load") != NULL,
-                                                   pc_config_get()->state_slot,
-                                                   serr == 0, smsg);
+            if (pc_state_request_pending()) {
+                /* Let pc_hle_fiber_run service save/load immediately (even while paused). */
+                return 1;
             }
             if (!pc_interactive_paused()) break;
             re2_sleep_us(16000u);
@@ -720,33 +698,6 @@ static void *poller_thread_fn(void *arg)
                 pc_interactive_shutdown();
                 pc_gfx_shutdown();
                 exit(0);
-            }
-            /* Drain pending F5/F9 savestate actions */
-            int st_slot = 0;
-            int st_act = pc_interactive_pop_state_action(&st_slot);
-            if (st_act != 0) {
-                char dir[512], spath[1024];
-                dir[0] = 0;
-                const char *cfgp = pc_config_path();
-                if (cfgp && cfgp[0]) {
-                    snprintf(dir, sizeof(dir), "%s", cfgp);
-                    char *sl = strrchr(dir, '/');
-                    char *bs = strrchr(dir, '\\');
-                    if (bs && (!sl || bs > sl)) sl = bs;
-                    if (sl) *sl = 0;
-                }
-                if (!dir[0]) pc_config_exe_dir(dir, sizeof(dir));
-                pc_state_slot_path(dir[0] ? dir : ".", st_slot, spath, sizeof(spath));
-                ensure_parent_dir(spath);
-                if (st_act == 1) pc_state_request_save(spath, st_slot);
-                else if (st_act == 2) pc_state_request_load(spath, st_slot);
-            }
-            char smsg[160];
-            int serr = 0;
-            if (pc_state_poll_result(smsg, sizeof(smsg), &serr)) {
-                pc_interactive_notify_state_result(strstr(smsg, "Load") != NULL,
-                                                   pc_config_get()->state_slot,
-                                                   serr == 0, smsg);
             }
             if (pc_interactive_paused()) {
                 re2_sleep_us(16000u);

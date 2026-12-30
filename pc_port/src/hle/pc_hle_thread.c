@@ -1511,6 +1511,16 @@ void pc_hle_fiber_run(void)
                 tok_tls_in_service++;
                 int cont = pc_virtual_advance_next_event();
                 tok_tls_in_service--;
+                if (pc_state_request_pending && pc_state_request_pending()) {
+                    fiber_reap_dead_stack();
+                    g_tok_owner = NULL;
+                    g_tls_self_reg = NULL;
+                    pc_hle_set_current_thread(NULL);
+                    if (pc_state_service_pending)
+                        pc_state_service_pending();
+                    svc_tries = 0;
+                    continue;
+                }
                 if (cont) {
                     svc_tries = 0;
                     continue;
